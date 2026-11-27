@@ -5,7 +5,9 @@
 ; validacion pendiente
 ; pide tierra y barrera
 ; resuelto isla.activo
+; nota_playtest 27/11 (medido, no de Pablo; sin la ᛜ barrera en la demo): la tierra SOLA (sin barrera ni línea) también la resuelve (solucion B, 0,3 s): una losa de tierra pesa igual que el bloque. Con tierra + ᛁ no (es un haz de púas, no construye).
 ; prueba solucion A: golpe tierra isla con barrera desde 3:4 | espera isla activo | max 4 | espera cofre cerrado | max 4 | abre cofre
+; prueba solucion B: golpe tierra isla con ninguno desde 3:4 | espera isla activo | max 4 | espera cofre cerrado | max 4 | abre cofre
 ; prueba nada: nunca isla activo | durante 6
 ; prueba nada_agua: golpe agua isla desde 3:4 | nunca isla activo | durante 4
 ;  T1 del laboratorio de tierra («placa a distancia»). Una placa de peso (1) en una isla de una casilla rodeada de agua honda, fuera de alcance andando. Un bloque de tierra levantado encima la

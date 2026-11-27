@@ -3,6 +3,7 @@
 ; tipo premio
 ; necesita fuego+flecha
 ; validacion pendiente
+; nota_playtest 27/11 (medido, no de Pablo; sin la ᛜ barrera en la demo): la solucion B (tierra + barrera) no vale sin barrera (tierra sola, + posición o + ᛁ: el brasero se apaga a los 5,9 s); la solucion A (quemar la cuerda) sigue valiendo sin barrera.
 ; pide fuego (y tierra o fuego a la cuerda)
 ; resuelto cofre.abierto
 ; prueba solucion A: golpe fuego cuerda desde 4:4 | espera cuerda rota | max 4 | golpe fuego brasero desde 3:4 | espera brasero encendido | max 3 | nunca brasero apagado | durante 10 | abre cofre

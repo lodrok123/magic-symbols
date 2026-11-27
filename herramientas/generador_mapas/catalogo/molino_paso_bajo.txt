@@ -3,6 +3,7 @@
 ; tipo salida
 ; necesita tierra+barrera
 ; validacion pendiente
+; nota_playtest 27/11 (medido, no de Pablo; sin la ᛜ barrera en la demo): cerrar el desagüe necesita un BLOQUE (tierra + barrera). Con tierra sola o tierra + ᛁ la pasarela no se tiende (24 s).
 ; activa meta.pulsado
 ; pide tierra
 ; prueba mapa ancho=70 alto=60 sala_min=4 sala_max=7 estilo=cueva luz=cueva

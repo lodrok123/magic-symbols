@@ -3,6 +3,7 @@
 ; tipo premio
 ; necesita tierra+barrera
 ; validacion pendiente
+; nota_playtest 27/11 (medido, no de Pablo; sin la ᛜ barrera en la demo): la presa necesita un BLOQUE que cierre el cauce (tierra + barrera). Con tierra sola (losa), con tierra + posición y con tierra + ᛁ el nivel NO sube (A_S, A_P y A_LZ: «nivel alcanzado» no se cumple en 45 s): la losa no corta el agua y ᛁ es un haz. Ningún glifo de la demo sin barrera sirve.
 ; bioma cueva
 ; pide tierra y barrera
 ; resuelto nivel.alcanzado

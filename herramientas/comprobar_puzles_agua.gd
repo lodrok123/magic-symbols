@@ -19,7 +19,9 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##     golpe <elemento> <pieza|x:y> [con <glifo>[+<glifo>…]] [desde x:y] [, otro golpe …]
 ##         Lanza ese hechizo (por defecto con el glifo `flecha`) a la casilla de la pieza, en orden y separados por `,`. `desde` fija la casilla de tiro (la orilla de entrada);
 ##         sin él se usa la casilla pisable más cercana al blanco (mejor ponerlo: si no, puede elegir una orilla que la jugadora no alcanza). Con el glifo `barrera` (la
-##         tierra levantada en el blanco) el hechizo sale en el punto, como en la Cueva Resonante.
+##         tierra levantada en el blanco) el hechizo sale en el punto, como en la Cueva Resonante. 27/11: también salen en el punto `posicion` y la tierra/el hielo sin `flecha`;
+##         `con ninguno` = el sello solo, sin glifos (la tierra sola es una LOSA que solo «pesa»: no corta agua ni flechas); las rayas se piden con su nombre (`linea_x`, `linea_z`).
+##     muro_geometria                   27/11: enciende `Hechizo.MURO_POR_GEOMETRIA` solo para esa prueba (se apaga al empezar y al acabar cada una): agua + `linea_z` = muro sin barrera.
 ##         REGLA DE TIRO: antes de cada golpe de FUEGO se mira que entre la casilla de tiro y el blanco no haya agua (la flecha de fuego se apaga al cruzar agua).
 ##         Si la hay, FALLO con explicación: es un error de diseño de la plantilla.
 ##     reposo <s>                       espera esos segundos (antes de todo ya se esperan 4 s para que el agua se asiente).
@@ -99,6 +101,7 @@ func _plantilla(cid: String, e: Dictionary) -> void:
 func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) -> Dictionary:
 	var i: int = texto.find(":")
 	var cab: String = texto.substr(0, i).strip_edges() if i >= 0 else texto
+	Hechizo.MURO_POR_GEOMETRIA = false
 	var r: Dictionary = {"cid": cid, "sol": cab.trim_prefix("solucion").strip_edges(), "ancho": ancho, "ok": false, "t": -1.0, "nota": "", "nunca": false}
 	var clave: String = "%s/%d" % [cid, ancho]
 	if _sin_sala.has(clave):
@@ -133,6 +136,8 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 						return _fin(r, false, err)
 					t_golpe = reloj.t
 					await avanzar_s(0.3)
+			"muro_geometria":
+				Hechizo.MURO_POR_GEOMETRIA = true             # 27/11: enciende el «muro por geometría» solo para esta prueba (se apaga al empezar y al acabar cada una)
 			"reposo":
 				await avanzar_s(float(s["s"]))
 			"espera":
@@ -230,6 +235,7 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 
 
 func _fin(r: Dictionary, ok: bool, nota: String) -> Dictionary:
+	Hechizo.MURO_POR_GEOMETRIA = false
 	r["ok"] = ok
 	r["nota"] = nota
 	_ok("%s %s ancho %d:" % [r["cid"], r["sol"], int(r["ancho"])], ok, nota)
@@ -305,6 +311,8 @@ func _parsear(cuerpo: String) -> Dictionary:
 						return plan
 					golpes.append(g)
 				(plan["segs"] as Array).append({"k": "golpe", "golpes": golpes})
+			"muro_geometria":
+				(plan["segs"] as Array).append({"k": "muro_geometria"})
 			"reposo":
 				(plan["segs"] as Array).append({"k": "reposo", "s": t[1].to_float() if t.size() > 1 else 0.0})
 			"max":
@@ -347,7 +355,7 @@ func _parsear(cuerpo: String) -> Dictionary:
 					return plan
 				(plan["segs"] as Array).append({"k": "abre", "id": _id_pieza(t[1]), "desde": desde_c})
 			_:
-				plan["err"] = "paso desconocido «%s» (golpe, reposo, espera, nunca, max, durante, cruza, empuja, abre)" % t[0]
+				plan["err"] = "paso desconocido «%s» (golpe, reposo, espera, nunca, max, durante, cruza, empuja, usa, abre, muro_geometria)" % t[0]
 				return plan
 	if (plan["segs"] as Array).any(func(s: Dictionary) -> bool: return String(s["k"]) == "nunca") and float(plan["durante"]) <= 0.0:
 		plan["err"] = "un `nunca` necesita `durante <s>`"
@@ -374,7 +382,8 @@ func _parsear_golpe(txt: String) -> Dictionary:
 	var k: int = 2
 	while k < t.size():
 		if t[k] == "con" and k + 1 < t.size():
-			g["glifos"] = Array(t[k + 1].split("+", false))
+			# 27/11: `con ninguno` = el sello solo, sin glifos (la tierra sola levanta un escalón de una casilla)
+			g["glifos"] = [] if t[k + 1] == "ninguno" else Array(t[k + 1].split("+", false))
 			k += 2
 		elif t[k] == "desde" and k + 1 < t.size():
 			var d: Variant = _casilla(t[k + 1])
@@ -506,7 +515,9 @@ func _golpear(g: Dictionary) -> String:
 			return "ERROR DE DISEÑO DE LA PLANTILLA en «%s»: entre la orilla de tiro %s y el blanco %s hay agua (%s) y la flecha de fuego se apaga al cruzar agua" % [g["txt"], str(desde), str(objetivo), str(medio)]
 	var glifos: Array = g["glifos"]
 	var salio: bool = false
-	if glifos.has("barrera"):
+	# 27/11: sale «en el punto» lo que nace donde se apunta: la barrera, la posición y un sólido (tierra, hielo) sin flecha (escalón, bloque).
+	var en_punto: bool = glifos.has("barrera") or glifos.has("posicion") or (["tierra", "hielo"].has(elem) and not glifos.has("flecha"))
+	if en_punto:
 		salio = await _lanzar_en_punto(elem, glifos, objetivo, desde)
 	else:
 		salio = lanzar_a_celda(elem, glifos, objetivo, desde)

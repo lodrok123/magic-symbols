@@ -3,6 +3,7 @@
 ; tipo premio
 ; necesita tierra+barrera+agua+flecha
 ; validacion pendiente
+; nota_playtest 27/11 (medido, no de Pablo; sin la ᛜ barrera en la demo): el tapón necesita un BLOQUE (tierra + barrera). Con tierra sola, tierra + posición o tierra + ᛁ el vaso no sube (75 s): la losa no retiene agua y ᛁ es un haz de púas.
 ; pide tierra, barrera y agua
 ; resuelto nivel.alcanzado
 ; prueba solucion A: golpe tierra 3:3 con barrera desde 3:5 | golpe agua riego desde 3:5 | espera nivel alcanzado | espera cofre cerrado | max 25 | abre cofre
