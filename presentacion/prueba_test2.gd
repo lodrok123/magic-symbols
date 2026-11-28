@@ -2385,12 +2385,19 @@ func _actualizar_pozos(delta: float) -> void:
 
 ## cauce hondo · ¿se dibuja la casilla `c` como foso (PozoCauce3D, sin tapa)? Una cuenca abierta a la simulación, o cualquier `c` del cauce con `cauce_hondo` (también cuando ya pasó a «~»:
 ## el foso sigue siendo foso, ahora con agua). Y ¿con agua? Cuenca abierta, o letra de agua (`~`) / puente (`b`) en una casilla que fue `c`.
+## 28/11 (la crecida de la Coca, con el cauce A RAS): una `c` abierta a la simulación que `llenar_cauce` ya pasó a «~» dejaba de ser «cuenca» (la letra ya no es `c`) y, sin cauce hondo,
+## volvía a dibujarse con la TAPA del lecho seco encima del agua: la casilla era agua para el juego y se veía seca. Ahora sigue siendo pozo con agua (`_abierta_y_llena`).
 func _hueco_de(c: Vector2i) -> bool:
-	return (Terreno3D.cauce_hondo and not Terreno3D.cauces_a_ras.has(c)) or Terreno3D.es_cuenca(c)
+	return (Terreno3D.cauce_hondo and not Terreno3D.cauces_a_ras.has(c)) or Terreno3D.es_cuenca(c) or _abierta_y_llena(c)
 
 
 func _con_agua_de(c: Vector2i) -> bool:
-	return Terreno3D.es_cuenca(c) or (Terreno3D.cauce_hondo and not Terreno3D.cauces_a_ras.has(c) and _es_agua(_letra(c)))
+	return Terreno3D.es_cuenca(c) or _abierta_y_llena(c) or (Terreno3D.cauce_hondo and not Terreno3D.cauces_a_ras.has(c) and _es_agua(_letra(c)))
+
+
+## ¿Es una casilla que fue cauce seco, se abrió a la simulación y ya es agua (`~`)?
+func _abierta_y_llena(c: Vector2i) -> bool:
+	return Terreno3D.cauces_abiertos.has(c) and _es_agua(_letra(c))
 
 
 ## Pone al día lo que se dibuja de cada casilla `c` (tapa o foso, guijarros, bordes y paredes entre fosos vecinos) si su estado cambió desde la última vez. true = hubo cambios.

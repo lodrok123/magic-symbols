@@ -402,7 +402,8 @@ const SENALES: Dictionary = {
 	# X2 de PLAN_COMBATE (22/11): el Verraco (enemigos/verraco_3d.gd).
 	"verraco": {"derrotado": ["derrotado", 0, null], "embiste": ["embiste", 0, null], "choca": ["choca", 1, null], "frena": ["frena", 0, null], "expuesto": ["expuesto", 0, null]},
 	# 27/11: la Coca de Redondela, serpiente de agua que no muere, se calma (enemigos/coca_3d.gd).
-	"coca": {"calmada": ["calmada", 0, null], "emerge": ["emerge", 1, null], "chorro": ["chorro", 0, null], "varada": ["varada", 0, null]},
+	"coca": {"calmada": ["calmada", 0, null], "emerge": ["emerge", 1, null], "chorro": ["chorro", 0, null], "varada": ["varada", 0, null],
+		"fase2": ["fase_dos", 0, null], "fase3": ["fase_tres", 0, null]},      # 28/11: al bajar de 2/3 y de 1/3 de vida
 	"colmena": {"cae_panal": ["panal_cae", 0, null], "arde": ["arde", 0, null]},
 	"nube_veneno": {"disipada": ["disipada", 0, null]},
 	"respiradero": {"exhala": ["exhala", 0, null], "apagado": ["apagado", 0, null], "prende": ["prende", 0, null], "se_apaga_llama": ["se_apaga_llama", 0, null]},
@@ -597,7 +598,7 @@ const CLAVES: Dictionary = {
 	# X2 de PLAN_COMBATE (22/11): el Verraco, élite de granito que embiste (enemigos/verraco_3d.gd).
 	"verraco": {"mira": "s:n|e|s|o", "vida": "f"},
 	# 27/11: la Coca (enemigos/coca_3d.gd): `pozas` son las casillas de agua por las que emerge, `bajio` la poza poco profunda de la orilla (una casilla).
-	"coca": {"pozas": "celdas", "bajio": "celdas", "vida": "f", "huecos": "celdas"},      # 28/11: `huecos` = casillas de agua en el suelo por las que saca la cola (opcional)
+	"coca": {"pozas": "celdas", "bajio": "celdas", "vida": "f", "huecos": "celdas", "inunda": "celdas", "huecos3": "celdas"},      # 28/11: `inunda` = casillas `c` que se llenan en la fase 2; `huecos3` = casillas `c` que se abren como huecos en la fase 3      # 28/11: `huecos` = casillas de agua en el suelo por las que saca la cola (opcional)
 }
 ## C3: pieza del cofre, cuánto de cerca hay que estar para abrirlo con E (la casilla mide 2,3; igual que el Bosque), cada cuánto miran su estado
 ## las piezas lógicas (vigía, cerrojo, cofre) y los avisos de un vigía que no encuentra enemigos.
@@ -3309,7 +3310,7 @@ func _crear(pz: Pieza) -> void:
 			var pozas_c: Array = pz.p.get("pozas", [pz.celda])
 			var bajio_c: Array = pz.p.get("bajio", [pz.celda])
 			cc.preparar(pozas_c, (bajio_c[0] if not bajio_c.is_empty() else pz.celda) as Vector2i, float(pz.p.get("vida", Coca3D.VIDA)), mundo as Node,
-				pz.p.get("huecos", []) as Array)
+				pz.p.get("huecos", []) as Array, pz.p.get("inunda", []) as Array, pz.p.get("huecos3", []) as Array)
 			pz.nodo = cc
 		"dragon_jefe":
 			var dj := DragonJefe3D.new()

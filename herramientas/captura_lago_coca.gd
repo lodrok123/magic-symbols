@@ -137,6 +137,24 @@ func _escenario() -> void:
 	_poner(Vector2i(4, 6), true)
 	await avanzar_s(Coca3D.EMERGE_S + 1.5)
 	await _foto("05_varada")
+	# 12 · fases por vida: al bajar de 2/3 el lago sube y la fila de la orilla se inunda; al bajar de 1/3 se abre otro hueco
+	colocar_jugador(Vector2i(5, 9))
+	co.vida = co.vida_max * Coca3D.FASE_2_VIDA + 5.0
+	co.recibir(10.0)
+	await avanzar_s(1.6)
+	await _foto("12_fase2_el_lago_sube")
+	await avanzar_s(5.5)
+	_poner(Vector2i(8, 6), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	await _foto("13_fase2_orilla_inundada")
+	co.fase_vida = 2
+	co.vida = co.vida_max * Coca3D.FASE_3_VIDA + 5.0
+	co._cambiar(Coca3D.Fase.VARADA)
+	co.recibir(10.0)
+	await avanzar_s(4.5)
+	_poner(Vector2i(5, 5), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	await _foto("14_fase3_hueco_nuevo")
 	Coca3D.ACECHA_S = viejo[0]
 	Coca3D.POSE_S = viejo[1]
 	Coca3D.CHORRO_S = viejo[2]

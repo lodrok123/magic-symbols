@@ -12,6 +12,7 @@ zona_luz = "cueva"
 agua_fisica = true
 agua_corre = false
 kit = "pruebas"
+cauce_hondo = false
 camara_por_sala = true
 inclinacion_camara = 62.0
 zoom_camara = 14.0

@@ -10,6 +10,8 @@ extends "res://herramientas/escenario_base.gd"
 ##   6. con el hueco TAPADO (tierra + suelo + flecha real desde la casilla de al lado): golpea la tapa, la rompe, pierde DANO_TAPA y queda ATURDIDA;
 ##   7. aturdida, pasado ATURDIDA_S se hunde y sigue el ciclo.
 ##   8. el CHORRO deshace las losas que cruza (la tapa del hueco que queda en su línea) y deja en paz las que no; un muro de tierra delante lo recorta y la losa de detrás se salva.
+##   9. FASES POR VIDA: la fila de la orilla (cauce seco) se pisa y no es agua; al bajar de 2/3 de vida cambia a la fase 2, se hunde aunque esté aturdida, tarda más en salir y la orilla
+##      se INUNDA de verdad (agua del juego); al bajar de 1/3, fase 3: se abre otro hueco de cola, tapable; acecha menos tiempo; `reiniciar` la devuelve a la fase 1 y lo inundado se queda.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca_lago.gd
 
 const RUTA: String = "res://escenas/PruebaLagoCoca.tscn"
@@ -273,4 +275,87 @@ func _escenario() -> void:
 	await avanzar_s(0.3)
 	_ok("8 con un muro de tierra real delante (salió %s, en (5,7)) el chorro se recorta (%.1f u) y la losa de detrás se salva" % [str(muro8), co._largo_u],
 		muro8 and co.chorro_cortado() and co._largo_u < 2.2 * Terreno3D.casilla and co.losas_rotas == r1 and co.hueco_tapado(HUECOS[2]))
+	await _limpiar()
+
+	# --- 9 · fases por vida ---
+	var orilla: Array = []
+	for x in range(1, 10):
+		orilla.append(Vector2i(x, 7))
+	var seca: bool = true
+	for c in orilla:
+		seca = seca and not Lanzador3D.es_agua(c) and Terreno3D.letra_de(c) == "c" and not Terreno3D.bloqueada(c) and Terreno3D.y_pies(c) > Terreno3D.alto_suelo - 0.2      # a ras: no es un foso
+	var h3: Vector2i = Vector2i(2, 8)
+	_ok("9 en la fase 1 la fila de la orilla es cauce seco: se pisa y no es agua; y (2,8) todavía no es un hueco", seca and co.fase_vida == 1 and co.inunda.size() == 9 and co.huecos_fase3 == [h3]
+		and not Lanzador3D.es_agua(h3) and not co.huecos.has(h3) and co.huecos.size() == 3, "inunda %s" % str(co.inunda))
+	var dos: Array = [0]
+	var tres: Array = [0]
+	co.fase_dos.connect(func() -> void: dos[0] += 1)
+	co.fase_tres.connect(func() -> void: tres[0] += 1)
+	_poner_jugadora(Vector2i(5, 9))
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co._salir_por(POZAS[1], false)
+	co._dist_mordisco = 2.0
+	co._cambiar(Coca3D.Fase.ATURDIDA)
+	co.vida = co.vida_max * Coca3D.FASE_2_VIDA + 5.0
+	co.recibir(10.0)
+	_ok("9 al bajar de 2/3 de vida pasa a la FASE 2: señal `fase_dos` y se HUNDE aunque estuviera aturdida", co.fase_vida == 2 and dos[0] == 1 and tres[0] == 0 and co.cambios_fase == 1 and co.fase == Coca3D.Fase.HUNDE)
+	await _esperar_fase(Coca3D.Fase.SUMERGIDA, 2.0)
+	await avanzar_s(Coca3D.BAJO_AGUA_S + 0.6)
+	_ok("9 tras cambiar de fase tarda más en salir (sigue sumergida %.1f s después de hundirse)" % (Coca3D.BAJO_AGUA_S + 0.6), co.fase == Coca3D.Fase.SUMERGIDA)
+	co.set_physics_process(false)
+	var t_in: float = reloj.t
+	var llena: bool = false
+	while not llena and reloj.t - t_in < 15.0:
+		await avanzar_s(0.2)
+		llena = true
+		for c in orilla:
+			llena = llena and Lanzador3D.es_agua(c)
+	var hondo: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 7)) if Terreno3D.agua_sim != null else -1.0
+	_ok("9 EL LAGO SUBE: las 9 casillas de la orilla son agua de verdad a los %.1f s (profundidad %.2f u en (5,7)); la fila 8 sigue siendo suelo" % [reloj.t - t_in, hondo],
+		llena and hondo > 0.5 and not Lanzador3D.es_agua(Vector2i(4, 8)) and not Lanzador3D.es_agua(h3))
+	await avanzar_s(0.35 * 9.0 + 3.0)                             # lo que tarda la crecida entera, y el relleno del lago
+	var lago: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 4)) if Terreno3D.agua_sim != null else -1.0
+	var orilla_h: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 7)) if Terreno3D.agua_sim != null else -1.0
+	_ok("9 … y acabada la crecida el lago no se ha quedado más bajo por llenarla (profundidad %.2f u en (5,4) y %.2f en la orilla (5,7))" % [lago, orilla_h], lago > 0.8 and orilla_h > 0.8)
+	# fase 3
+	co.set_physics_process(true)
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co._salir_por(POZAS[1], false)
+	co._dist_mordisco = 2.0
+	co._cambiar(Coca3D.Fase.ATURDIDA)
+	co.vida = co.vida_max * Coca3D.FASE_3_VIDA + 5.0
+	co.recibir(10.0)
+	_ok("9 al bajar de 1/3 pasa a la FASE 3: señal `fase_tres`, se hunde, y (2,8) entra en sus huecos y admite la tapa", co.fase_vida == 3 and tres[0] == 1 and dos[0] == 1 and co.fase == Coca3D.Fase.HUNDE
+		and co.huecos.has(h3) and co.huecos.size() == 4 and lanzador.pozas_tapables.has(h3))
+	co.set_physics_process(false)
+	var t_h: float = reloj.t
+	while not Lanzador3D.es_agua(h3) and reloj.t - t_h < 10.0:
+		await avanzar_s(0.2)
+	_ok("9 … y el hueco nuevo (2,8) se llena de agua de verdad (%.1f s)" % (reloj.t - t_h), Lanzador3D.es_agua(h3))
+	co.set_physics_process(true)
+	# en la fase 3 acecha menos
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co._espera_extra = 0.0
+	_poner_jugadora(Vector2i(5, 10))
+	co._salir_por(POZAS[2], false)
+	await _esperar_fase(Coca3D.Fase.ACECHA, 2.0)
+	var t_ac: float = reloj.t
+	while co.fase == Coca3D.Fase.ACECHA and reloj.t - t_ac < 3.0:
+		await avanzar_s(1.0 / 30.0)
+	var acecho: float = reloj.t - t_ac
+	var esperado: float = Coca3D.ACECHA_S * float(Coca3D.ACECHA_POR_FASE[2])
+	_ok("9 en la fase 3 acecha menos: %.2f s (ACECHA_S × %.2f = %.2f)" % [acecho, float(Coca3D.ACECHA_POR_FASE[2]), esperado], absf(acecho - esperado) < 0.15)
+	# reiniciar
+	co.reiniciar()
+	var sigue_llena: bool = Lanzador3D.es_agua(h3)
+	for c in orilla:
+		sigue_llena = sigue_llena and Lanzador3D.es_agua(c)
+	_ok("9 `reiniciar` la devuelve a la fase 1 con toda la vida, y lo inundado se queda", co.fase_vida == 1 and is_equal_approx(co.vida, co.vida_max) and sigue_llena and co.huecos.size() == 4)
+	co.vida = co.vida_max * Coca3D.FASE_2_VIDA + 5.0
+	co._cambiar(Coca3D.Fase.VARADA)
+	co.recibir(10.0)
+	_ok("9 … y al volver a bajar de 2/3 cambia de fase otra vez (se hunde), sin repetir la señal de la sala", co.fase_vida == 2 and co.fase == Coca3D.Fase.HUNDE and dos[0] == 1)
 	await _limpiar()

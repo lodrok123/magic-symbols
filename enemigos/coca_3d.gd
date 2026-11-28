@@ -20,6 +20,8 @@ signal emerge(celda: Vector2i)
 signal chorro
 signal varada
 signal calmada
+signal fase_dos
+signal fase_tres
 
 enum Fase { SUMERGIDA, EMERGE, ACECHA, POSE, CHORRO, HUNDE, VARADA, CALMA, POSE_MORDISCO, MUERDE, MORDIDA, ATURDIDA, COLA_AVISO, COLA_GOLPE }
 
@@ -51,7 +53,16 @@ static var COLA_GOLPE_S: float = 0.8
 static var COLA_RADIO: float = 1.6                  ## radio (u) del barrido de la cola alrededor del hueco
 static var DANO_COLA: float = 15.0
 static var DANO_TAPA: float = 25.0                  ## lo que pierde al golpear la tapa de un hueco
-const COLA_HUECO_ESCALA: float = 1.25                ## la cola que sale por un hueco, respecto a la del lago (se ve de cerca y tiene que leerse)
+# FASES POR VIDA (28/11, Pablo: «Sí, fases»). Al bajar de FASE_2_VIDA y de FASE_3_VIDA (fracción de la vida) cambia de fase: suelta un rugido, se HUNDE aunque estuviera varada o aturdida
+# (la ventana de daño se corta ahí: no se la puede vaciar de una sentada), pasa CAMBIO_FASE_S más bajo el agua y la sala cambia:
+#   · fase 2 («el lago sube»): las casillas `inunda` de la pieza (cauce seco `c` en el mapa: se pisan) se llenan de agua de verdad (`PruebaTest2.llenar_cauce`). Señal `fase_dos`.
+#   · fase 3 («otro hueco»): las casillas `huecos3` (también `c`) se llenan y pasan a ser huecos de la cola. Señal `fase_tres`.
+# Y en cada fase acecha menos tiempo (ACECHA_POR_FASE). La sala no se seca: `reiniciar` la devuelve a la fase 1 de vida, pero lo inundado se queda.
+static var FASE_2_VIDA: float = 2.0 / 3.0
+static var FASE_3_VIDA: float = 1.0 / 3.0
+static var CAMBIO_FASE_S: float = 2.2                ## lo que tarda de más en volver a salir tras cambiar de fase
+static var ACECHA_POR_FASE: Array = [1.0, 0.85, 0.7] ## × ACECHA_S en las fases 1, 2 y 3
+const COLA_HUECO_ESCALA: float = 1.25               ## la cola que sale por un hueco, respecto a la del lago (se ve de cerca y tiene que leerse)
 const MORRO_DELANTE: float = 1.31                   ## lo que sobresale el morro por delante del final del cuello (u)
 
 static var VIDA: float = 150.0
@@ -233,7 +244,14 @@ var coletazos: int = 0
 var coletazos_jugadora: int = 0
 var golpes_tapa: int = 0
 var salpicaduras: int = 0
-var losas_rotas: int = 0                            ## casillas de losa que ha deshecho con el chorro
+var fase_vida: int = 1                              ## 1, 2 o 3 según la vida que le queda
+var cambios_fase: int = 0
+var inunda: Array[Vector2i] = []                    ## casillas `c` que se inundan al entrar en la fase 2
+var huecos_fase3: Array[Vector2i] = []              ## casillas `c` que se abren como huecos de la cola al entrar en la fase 3
+var _fase_max: int = 1                              ## la fase más alta a la que ha llegado (la sala no se seca al reiniciar)
+var _espera_extra: float = 0.0
+var _fase_recien: bool = false
+var losas_rotas: int = 0                           ## casillas de losa que ha deshecho con el chorro
 # El chorro dibujado con el haz de agua de la jugadora (28/11)
 static var CHORRO_CON_HAZ: bool = true              ## false = la caja azul del prototipo
 static var CHORRO_GLIFOS: int = 3                   ## cuántas ᛁ lleva el hechizo del dibujo: da el grosor del haz (1 = fino … más = grueso)
@@ -270,8 +288,14 @@ class CuerpoCoca extends Area3D:
 
 
 ## Lo monta la pieza `coca` de Puzle3D: `p_pozas` son las casillas de agua por las que emerge, `p_bajio` la poza poco profunda de la orilla.
-func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node, p_huecos: Array = []) -> void:
+func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node, p_huecos: Array = [], p_inunda: Array = [], p_huecos3: Array = []) -> void:
 	_mundo = p_mundo
+	inunda.clear()
+	for c in p_inunda:
+		inunda.append(c as Vector2i)
+	huecos_fase3.clear()
+	for c in p_huecos3:
+		huecos_fase3.append(c as Vector2i)
 	pozas.clear()
 	for c in p_pozas:
 		pozas.append(c as Vector2i)
@@ -358,14 +382,15 @@ func _physics_process(delta: float) -> void:
 		_registrar_pozas()
 	match fase:
 		Fase.SUMERGIDA:
-			if _t >= BAJO_AGUA_S:
+			if _t >= BAJO_AGUA_S + _espera_extra:
+				_espera_extra = 0.0
 				_elegir_poza()
 		Fase.EMERGE:
 			if _t >= EMERGE_S:
 				_cambiar(Fase.VARADA if _por_bajio else Fase.ACECHA)
 		Fase.ACECHA:
 			_girar(delta)
-			if _t >= ACECHA_S and _jugadora_viva():
+			if _t >= ACECHA_S * float(ACECHA_POR_FASE[clampi(fase_vida, 1, 3) - 1]) and _jugadora_viva():
 				_elegir_ataque()
 		Fase.POSE_MORDISCO:
 			if _t >= POSE_MORDISCO_S:
@@ -654,8 +679,72 @@ func recibir(d: float) -> void:
 		return
 	vida = maxf(vida - d, 0.0)
 	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.6, 0), str(int(round(d))), COLOR_DANO, 1.1)
+	_fase_recien = false
 	if vida <= 0.0:
 		_calmar()
+	else:
+		_mirar_fase()
+
+
+## ¿Ha bajado de un umbral de vida? Cambia de fase: se hunde ya (aunque estuviera varada o aturdida), tarda más en salir y la sala cambia la primera vez que llega a cada fase.
+func _mirar_fase() -> void:
+	var fr: float = vida / maxf(vida_max, 0.001)
+	var n: int = 3 if fr <= FASE_3_VIDA else (2 if fr <= FASE_2_VIDA else 1)
+	if n <= fase_vida:
+		return
+	fase_vida = n
+	cambios_fase += 1
+	_fase_recien = true
+	_espera_extra = CAMBIO_FASE_S
+	for k in range(_fase_max + 1, n + 1):
+		_aplicar_fase(k)
+	_fase_max = maxi(_fase_max, n)
+	_temblar(0.5)
+	PlayLog.event("coca_fase", {"fase": n, "vida": snappedf(vida, 0.1)})
+	_cambiar(Fase.HUNDE)
+
+
+## El lago SUBE, no se reparte: al abrirse las casillas nuevas el agua del lago entra en ellas y su nivel baja (medido: de 0,90 a 0,61 u). Pasados `segundos` (lo que tarda `llenar_cauce`),
+## toda el agua del mapa (las casillas `~`) vuelve a su nivel de siempre.
+func _rellenar_lago_en(segundos: float) -> void:
+	if not is_inside_tree():
+		return
+	get_tree().create_timer(segundos, false).timeout.connect(_rellenar_lago)
+
+
+func _rellenar_lago() -> void:
+	var sim: AguaSim3D = Terreno3D.agua_sim
+	if sim == null or not Terreno3D.hay_mundo():
+		return
+	for y in range(Terreno3D.mapa.size()):
+		for x in range(Terreno3D.mapa[y].length()):
+			var c := Vector2i(x, y)
+			if Terreno3D.letra_de(c) == "~" and not Terreno3D.plataformas_tierra.has(c) and Terreno3D.altura_en(c) == 0:
+				sim.llenar_casilla(c, Terreno3D.alto_agua)
+
+
+## Lo que le pasa a la sala al llegar por primera vez a la fase `n`.
+func _aplicar_fase(n: int) -> void:
+	var llenar: bool = _mundo != null and _mundo.has_method("llenar_cauce")
+	if n == 2:
+		if llenar and not inunda.is_empty():
+			_mundo.call("llenar_cauce", inunda.duplicate())
+			_rellenar_lago_en(0.35 * float(inunda.size()) + 1.4)
+			Combate3D.flotante(get_parent(), global_position + Vector3(0, 3.6, 0), "¡El lago sube!", COLOR_CREMA, 1.6)
+		fase_dos.emit()
+	elif n == 3:
+		if not huecos_fase3.is_empty():
+			if llenar:
+				_mundo.call("llenar_cauce", huecos_fase3.duplicate())
+				_rellenar_lago_en(0.35 * float(huecos_fase3.size()) + 1.4)
+			var l: Lanzador3D = lanzador()
+			for h in huecos_fase3:
+				if not huecos.has(h):
+					huecos.append(h)
+				if l != null:
+					l.registrar_poza(h)
+			Combate3D.flotante(get_parent(), global_position + Vector3(0, 3.6, 0), "¡Otro hueco!", COLOR_CREMA, 1.6)
+		fase_tres.emit()
 
 
 ## Vida a 0: no muere. Se yergue, la runa da media vuelta y se queda encendida; deja de atacar y de reaccionar.
@@ -676,6 +765,8 @@ func reiniciar() -> void:
 	position = casa
 	celda = pozas[0] if not pozas.is_empty() else bajio
 	vida = vida_max
+	fase_vida = 1                                               # vuelve a la fase 1 de vida; lo inundado y los huecos abiertos se quedan (`_fase_max`)
+	_espera_extra = 0.0
 	_ultima = Vector2i(-9999, -9999)
 	_por_bajio = false
 	_runa_enciende = false
@@ -775,7 +866,7 @@ func _danarse(d: float, texto: String) -> void:
 	_temblar(0.35)
 	Combate3D.flotante(get_parent(), global_position + Vector3(0, 3.2, 0), texto, COLOR_DANO, 1.2)
 	recibir(d)
-	if fase != Fase.CALMA:
+	if fase != Fase.CALMA and not _fase_recien:                # si ese daño la cambia de fase, se hunde en vez de quedar aturdida
 		_cambiar(Fase.ATURDIDA)
 
 
@@ -1328,7 +1419,7 @@ func _construir_modelo() -> bool:
 			_lejos.add_child(nc)
 		_colocar_lejos()
 	# La cola que sale por los huecos del suelo en el coletazo (otra copia de la misma pieza, algo menor).
-	if not cola.is_empty() and not huecos.is_empty():
+	if not cola.is_empty() and not (huecos.is_empty() and huecos_fase3.is_empty()):
 		_cola_hueco = Node3D.new()
 		_cola_hueco.name = "ColaHueco"
 		_cola_hueco.top_level = true
