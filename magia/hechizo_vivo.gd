@@ -253,7 +253,9 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 	if nuevo.casillas == 0 and not nuevo.proyectil and hechizo.resuena > 0.0 and not nuevo._rechazado:
 		nuevo._pulso_sin_volumen(origen)
 	if nuevo.casillas > 0:
-		if copia == 0 and hechizo.profundidad == 0:
+		# 28/11 (vídeo de Pablo en PtNuevos1: «tiembla la pantalla y me desplaza»): el retroceso, el hitstop y el temblor son de lo que lanza la JUGADORA. Una trampa de pared (dragón, flechas) lanza por
+		# su Lanzador con `linaje.ajeno`: sin este filtro cada chorro del dragón (uno cada 0,8 s, desde cualquier punto del nivel) la empujaba 1,6 u/s, la congelaba 3 fotogramas y sacudía su cámara.
+		if copia == 0 and hechizo.profundidad == 0 and not nuevo.linaje.ajeno:
 			Sensacion3D.juice_hechizo(hechizo.nivel_potencia, false, lanzador, dir, hechizo.haz)      # E1 (6/11): temblor e hitstop de la salida según su potencia; solo el hechizo lanzado, no sus hijos ni copias
 		nuevo.disparar_evento("al_nacer", origen, dir)
 		nuevo._arrancar_momentos(origen, dir)
