@@ -704,6 +704,61 @@ func _mirar_fase() -> void:
 	_cambiar(Fase.HUNDE)
 
 
+## Inunda `celdas` CON AVISO (28/11; medido: sin él, a la jugadora que estaba en la orilla se le abría el suelo de golpe, caía al fondo y quedaba nadando sin poder lanzar):
+## primero AVISO_CRECIDA_S de aviso rojo sobre las casillas (un rectángulo si están en fila; si no, un círculo por casilla) y después se llenan una tras otra (`PruebaTest2.llenar_cauce`,
+## 0,35 s entre casillas) EMPEZANDO POR LAS MÁS LEJANAS A LA JUGADORA: la suya es la última, así que tiene el aviso y lo que tarda el resto para salirse. Si aun así la pilla, nada
+## (no pierde vida, no puede lanzar) y sale andando hacia tierra.
+static var AVISO_CRECIDA_S: float = 1.5
+static var CRECIDA_ENTRE_S: float = 0.35            ## lo que tarda en empezar a llenarse cada casilla tras la anterior
+var crecidas: int = 0
+
+func _crecida(celdas: Array) -> void:
+	if celdas.is_empty() or not is_inside_tree() or get_parent() == null:
+		return
+	crecidas += 1
+	var cas: float = Terreno3D.casilla
+	var lo: Vector2i = celdas[0]
+	var hi: Vector2i = celdas[0]
+	for c in celdas:
+		lo = lo.min(c as Vector2i)
+		hi = hi.max(c as Vector2i)
+	var y: float = Terreno3D.alto_suelo
+	if (hi.y == lo.y or hi.x == lo.x) and (hi - lo).x + (hi - lo).y + 1 == celdas.size() and celdas.size() > 1:
+		var a_lo_largo: Vector3 = Vector3(1, 0, 0) if hi.y == lo.y else Vector3(0, 0, 1)
+		var origen: Vector3 = Terreno3D.centro_de(lo, y) - a_lo_largo * cas * 0.5
+		AvisoAtaque3D.rectangulo(get_parent(), origen, a_lo_largo, float(celdas.size()) * cas, cas * 0.5, AVISO_CRECIDA_S, self, 0.0)
+	else:
+		for c in celdas:
+			AvisoAtaque3D.circulo(get_parent(), Terreno3D.centro_de(c as Vector2i, y), cas * 0.5, AVISO_CRECIDA_S, self)
+	get_tree().create_timer(AVISO_CRECIDA_S, false).timeout.connect(_crecida_ya.bind(celdas.duplicate()))
+
+
+func _crecida_ya(celdas: Array) -> void:
+	if _mundo == null or not is_instance_valid(_mundo) or not _mundo.has_method("llenar_cauce"):
+		return
+	var j: Node3D = jugadora()
+	var orden: Array = celdas.duplicate()
+	if j != null:
+		var pj: Vector3 = j.global_position
+		orden.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			var pa: Vector3 = Terreno3D.centro_de(a, 0.0)
+			var pb: Vector3 = Terreno3D.centro_de(b, 0.0)
+			return Vector2(pa.x - pj.x, pa.z - pj.z).length_squared() > Vector2(pb.x - pj.x, pb.z - pj.z).length_squared())
+	# De una en una y cada una a su tiempo: `llenar_cauce` con la lista entera ABRE todas las casillas al agua en el acto (solo escalona el cambio de letra) y el lago entraba en la de la
+	# jugadora desde el primer instante (medido). Así cada casilla sigue siendo suelo firme hasta que le toca.
+	for i in orden.size():
+		if i == 0:
+			_llenar_una(orden[i])
+		else:
+			get_tree().create_timer(CRECIDA_ENTRE_S * float(i), false).timeout.connect(_llenar_una.bind(orden[i]))
+	_rellenar_lago_en(CRECIDA_ENTRE_S * float(orden.size()) + 1.4)
+
+
+func _llenar_una(c: Vector2i) -> void:
+	if _mundo != null and is_instance_valid(_mundo) and _mundo.has_method("llenar_cauce"):
+		_mundo.call("llenar_cauce", [c])
+
+
 ## El lago SUBE, no se reparte: al abrirse las casillas nuevas el agua del lago entra en ellas y su nivel baja (medido: de 0,90 a 0,61 u). Pasados `segundos` (lo que tarda `llenar_cauce`),
 ## toda el agua del mapa (las casillas `~`) vuelve a su nivel de siempre.
 func _rellenar_lago_en(segundos: float) -> void:
@@ -728,15 +783,13 @@ func _aplicar_fase(n: int) -> void:
 	var llenar: bool = _mundo != null and _mundo.has_method("llenar_cauce")
 	if n == 2:
 		if llenar and not inunda.is_empty():
-			_mundo.call("llenar_cauce", inunda.duplicate())
-			_rellenar_lago_en(0.35 * float(inunda.size()) + 1.4)
+			_crecida(inunda)
 			Combate3D.flotante(get_parent(), global_position + Vector3(0, 3.6, 0), "¡El lago sube!", COLOR_CREMA, 1.6)
 		fase_dos.emit()
 	elif n == 3:
 		if not huecos_fase3.is_empty():
 			if llenar:
-				_mundo.call("llenar_cauce", huecos_fase3.duplicate())
-				_rellenar_lago_en(0.35 * float(huecos_fase3.size()) + 1.4)
+				_crecida(huecos_fase3)
 			var l: Lanzador3D = lanzador()
 			for h in huecos_fase3:
 				if not huecos.has(h):

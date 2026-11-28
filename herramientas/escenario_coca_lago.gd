@@ -291,7 +291,7 @@ func _escenario() -> void:
 	var tres: Array = [0]
 	co.fase_dos.connect(func() -> void: dos[0] += 1)
 	co.fase_tres.connect(func() -> void: tres[0] += 1)
-	_poner_jugadora(Vector2i(5, 9))
+	_poner_jugadora(Vector2i(5, 7), 100.0)                      # EN LA ORILLA cuando llega la crecida
 	co._quitar_aviso()
 	co._cambiar(Coca3D.Fase.SUMERGIDA)
 	co._salir_por(POZAS[1], false)
@@ -300,10 +300,21 @@ func _escenario() -> void:
 	co.vida = co.vida_max * Coca3D.FASE_2_VIDA + 5.0
 	co.recibir(10.0)
 	_ok("9 al bajar de 2/3 de vida pasa a la FASE 2: señal `fase_dos` y se HUNDE aunque estuviera aturdida", co.fase_vida == 2 and dos[0] == 1 and tres[0] == 0 and co.cambios_fase == 1 and co.fase == Coca3D.Fase.HUNDE)
+	var rojos: Array = _avisos_vivos()
+	await avanzar_s(1.0)
+	var seca_aviso: bool = true
+	for c in orilla:
+		seca_aviso = seca_aviso and not Lanzador3D.es_agua(c)
+	_ok("9 la crecida AVISA: un rectángulo rojo sobre la fila durante AVISO_CRECIDA_S (%.1f s), y mientras tanto la orilla sigue seca y la jugadora de pie" % Coca3D.AVISO_CRECIDA_S,
+		rojos.size() == 1 and (rojos[0] as AvisoAtaque3D).forma == "rect" and is_equal_approx((rojos[0] as AvisoAtaque3D).largo, 9.0 * Terreno3D.casilla) and seca_aviso and not j.nadando and co.crecidas == 1)
 	await _esperar_fase(Coca3D.Fase.SUMERGIDA, 2.0)
 	await avanzar_s(Coca3D.BAJO_AGUA_S + 0.6)
 	_ok("9 tras cambiar de fase tarda más en salir (sigue sumergida %.1f s después de hundirse)" % (Coca3D.BAJO_AGUA_S + 0.6), co.fase == Coca3D.Fase.SUMERGIDA)
 	co.set_physics_process(false)
+	# La casilla de la jugadora es la ÚLTIMA en llenarse: a los 3,5 s del cambio las de los extremos ya son agua y ella sigue en seco.
+	await avanzar_s(0.6)
+	_ok("9 su casilla es la última en llenarse: a los ~3,5 s los extremos ya son agua y ella sigue de pie en seco",
+		Lanzador3D.es_agua(Vector2i(1, 7)) and Lanzador3D.es_agua(Vector2i(9, 7)) and not Lanzador3D.es_agua(Vector2i(5, 7)) and not j.nadando and celda_jugador() == Vector2i(5, 7))
 	var t_in: float = reloj.t
 	var llena: bool = false
 	while not llena and reloj.t - t_in < 15.0:
@@ -313,7 +324,12 @@ func _escenario() -> void:
 			llena = llena and Lanzador3D.es_agua(c)
 	var hondo: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 7)) if Terreno3D.agua_sim != null else -1.0
 	_ok("9 EL LAGO SUBE: las 9 casillas de la orilla son agua de verdad a los %.1f s (profundidad %.2f u en (5,7)); la fila 8 sigue siendo suelo" % [reloj.t - t_in, hondo],
-		llena and hondo > 0.5 and not Lanzador3D.es_agua(Vector2i(4, 8)) and not Lanzador3D.es_agua(h3))
+		llena and hondo > 0.05 and not Lanzador3D.es_agua(Vector2i(4, 8)) and not Lanzador3D.es_agua(h3))      # el nivel final se mide más abajo, acabada la crecida
+	await avanzar_s(2.0)                                         # el agua acaba de subir en su casilla
+	var vida_j: float = j.vida
+	_ok("9 si no se sale, la crecida la deja NADANDO: no pierde vida (%.0f) y no puede lanzar" % vida_j, j.nadando and not j.muerto and is_equal_approx(vida_j, 100.0) and not j.puede_lanzar())
+	var sale: bool = await mover_hacia(Vector2i(5, 9), 6.0)
+	_ok("9 … y sale andando hacia tierra: en (5,9) ya no nada y puede lanzar", sale and not j.nadando and j.puede_lanzar())
 	await avanzar_s(0.35 * 9.0 + 3.0)                             # lo que tarda la crecida entera, y el relleno del lago
 	var lago: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 4)) if Terreno3D.agua_sim != null else -1.0
 	var orilla_h: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(5, 7)) if Terreno3D.agua_sim != null else -1.0
