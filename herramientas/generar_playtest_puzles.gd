@@ -36,7 +36,10 @@ const GRUPOS: Array = [
 	["PtNuevos2", "Nuevos 2 · buscar", "pruebas", ["buscar_farol_movil"], {}],
 	# 28/11 (idea de Pablo: «muros gruesos para el límite del mapa y finos para el entrenivel»): seis puzles variados de tamaño en salas ADOSADAS, separadas por tabiques de una casilla (prueba de concepto; ver `muros_interiores` en el generador).
 	["PtTabiques", "Prueba · muros finos entre salas", "pruebas", ["braseros_premio", "pista_dos_piedras", "rele_braseros", "contrafuego", "peso_y_brasero", "buscar_farol_movil"],
-		{"lado_max": 16, "muros_interiores": "finos", "ancho": 40, "alto": 34, "n_salas": 8}],
+		{"lado_max": 16, "muros_interiores": "finos", "tamano": "auto", "n_salas": 8}],
+	# 28/11 (segunda tanda): lo mismo en RUINAS (muros finos del pack Stylescape). `barril_muro` y `vagoneta_pista` traen sus propias paredes gruesas; ver el informe.
+	["PtTabiquesRuinas", "Prueba · muros finos en ruinas", "pruebas", ["barril_muro", "vagoneta_pista", "braseros_puerta", "rele_braseros", "pista_dos_piedras", "contrafuego"],
+		{"estilo": "ruinas", "luz": "ruinas", "muros_interiores": "finos", "tamano": "auto", "n_salas": 8}],
 ]
 
 var _filas: Array = []          ## para el inventario: [mapa, orden, puzle, sala]
@@ -68,6 +71,16 @@ func _base(gr: Array) -> Dictionary:
 		"enemigos": 0.0, "arqueros": 0, "jarrones": 0.0, "braseros": 0.0, "charcas": 0, "tesoro": false, "llave": false, "salas_cerradas": 0,
 		"puzles": 0, "barreras": 0, "campamentos": 0, "sala_jefe": "no", "rotulo": true}
 	par.merge(gr[4] as Dictionary, true)
+	# 28/11: "tamano": "auto" = ancho × alto salen de las salas pedidas y los planos de sus puzles (`Generador.tamano_para`), sin afinarlos a mano.
+	if String(par.get("tamano", "")) == "auto":
+		var planos: Array = []
+		for cid in gr[3]:
+			var e: Dictionary = Catalogo.todos().get(cid, {})
+			if not e.is_empty():
+				planos.append(Vector2i(int(e["ancho"]), int(e["alto"])))
+		var t: Vector2i = Generador.tamano_para(int(par["n_salas"]), planos, int(par["lado_min"]))
+		par["ancho"] = t.x
+		par["alto"] = t.y
 	return par
 
 

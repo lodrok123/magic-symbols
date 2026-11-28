@@ -1,0 +1,92 @@
+############################################
+############################################
+############################################
+###................#........#............###
+###................#........#..#######...###
+###................#........#..###.###...###
+###................#........g..###.###...###
+###................#T.T.T.T.#............###
+###................g........#..zzzz......###
+###................#........#............###
+###................#........#............###
+###................#........#............###
+###................#........########g#######
+###................#........#............###
+########g##############g#####.##############
+###............#............#.###.###.######
+###............#...#####....#.###.###.######
+###............#...##.##....#.###.###.######
+###............#...##.##....g.###.###.######
+###............#...##.##....#.###.###.######
+###............#...##.##....#............###
+###............#...##.##....#............###
+###....T.T.....######g######################
+###............#...............#.........###
+###............#...............#..#####..###
+###............#...............#..##.##..###
+###............g.......S.......g..##.##..###
+###............#...............#..##.##..###
+###............#...............#..##.##..###
+###............#...............#..##.##..###
+###............#...............#.........###
+############################################
+############################################
+############################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-11-28. Nivel «PtTabiquesRuinas», 44 × 34, algoritmo «pagina», semilla 1.
+;  8 salas, 9 puertas, 0 enemigos, 3 cofres, 0 jarrones. Escena: escenas/PruebaPtTabiquesRuinas.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":34,"ancho":44,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"ruinas","metodo":"fractal","muros_interiores":"finos","n_salas":8,"nombre":"PtTabiquesRuinas","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano":"auto","tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 1>braseros_puerta 2>vagoneta_pista 3>pista_dos_piedras 4>barril_muro 6>rele_braseros 7>contrafuego
+; anadidos cofre|comun|oro:45|36,23 cofre|comun|oro:20|8,22 cofre|comun|oro:30|23,7
+; apariciones a0<pz2 a1<pz1 a2<pz6
+;
+; zona 1,1..42,32 ruinas mezcla=0.8 rotulo=PtTabiquesRuinas
+;
+; camara 16,23..30,30
+; camara 3,15..14,30
+; camara 32,23..40,30
+; camara 29,13..40,21
+; camara 16,15..27,21
+; camara 3,3..18,13
+; camara 20,3..27,13
+; camara 29,3..40,11
+;
+; pieza inicio entrada 23 26
+; pieza cat1_luces contador 8 23 de=7,22+9,22 modelo=totem
+; pieza cat2_vag vagoneta 36 27 rieles=36,25..36,27
+; pieza cat2_placa pulsador 36 25 modo=presencia peso=3
+; pieza cat3_pa pulsador 33 15 modo=presencia peso=3
+; pieza cat3_pb pulsador 37 15 modo=presencia peso=3
+; pieza cat3_ba bloque 33 17 material=piedra
+; pieza cat3_bb bloque 37 17 material=piedra
+; pieza cat3_verja puerta 37 19 modelo=reja
+; puzle cat3_abre cuando=cat3_pa.pulsado hace=cat3_verja.abrir
+; pieza cat3_cofre cofre 35 20 modelo=epico aparece_si=cat3_pa.activo+cat3_pb.activo abierto=pttabiquesruinas.cat3.cofre da=tabla:cofre_pequeno
+; pieza cat4_cofre cofre 21 17 abierto=pttabiquesruinas.cat4.cofre da=oro:30+pocion:1
+; pieza cat4_muro muro 21 18 golpes=2
+; pieza cat4_barril barril 21 19
+; pieza cat5_a brasero 20 7 rele=cat5_b
+; pieza cat5_b brasero 22 7 rele=cat5_c
+; pieza cat5_c brasero 24 7 rele=cat5_d
+; pieza cat5_d brasero 26 7 dura=6
+; pieza cat5_luces contador 23 8 de=20,7+26,7 modelo=totem
+; pieza cat6_barril barril 35 8
+; pieza cat6_puerta puerta 34 6
+; puzle cat6_marca cuando=cat6_barril.explota hace=flag.poner(pttabiquesruinas.cat6.hecho)
+; puzle cat6_abre cuando=flag.pttabiquesruinas.cat6.hecho hace=cat6_puerta.abrir
+; pieza cat6_cofre cofre 34 5 aparece_si=flag.pttabiquesruinas.cat6.hecho abierto=pttabiquesruinas.cat6.cofre da=oro:60+seta_asada:2
+; pieza cofre_m1 cofre 36 23 abierto=pttabiquesruinas.cofre_m1.abierto da=oro:45 aparece_si=flag.pttabiquesruinas.cofre_m1.pz2
+; pieza cofre_m2 cofre 8 22 abierto=pttabiquesruinas.cofre_m2.abierto da=oro:20 aparece_si=flag.pttabiquesruinas.cofre_m2.pz1
+; pieza cofre_m3 cofre 23 7 abierto=pttabiquesruinas.cofre_m3.abierto da=oro:30 aparece_si=flag.pttabiquesruinas.cofre_m3.pz6
+; puzle apa_cofre_m1_pz2 cuando=cat2_placa.pulsado hace=flag.poner(pttabiquesruinas.cofre_m1.pz2)
+; puzle apa_cofre_m2_pz1 cuando=cat1_luces.todos hace=flag.poner(pttabiquesruinas.cofre_m2.pz1)
+; puzle apa_cofre_m3_pz6 cuando=cat5_luces.todos hace=flag.poner(pttabiquesruinas.cofre_m3.pz6)
+; zona 32,23..40,30 ruinas mezcla=0.5 nombre=pt_vagoneta_pista rotulo=1._Vagoneta_a_la_placa_a_mano
+; zona 3,15..14,30 ruinas mezcla=0.5 nombre=pt_braseros_puerta rotulo=2._Dos_braseros_que_abren
+; zona 20,3..27,13 ruinas mezcla=0.5 nombre=pt_rele_braseros rotulo=3._Relé_de_braseros
+; zona 16,15..27,21 ruinas mezcla=0.5 nombre=pt_barril_muro rotulo=4._Voladura_barril_contra_el_muro
+; zona 29,3..40,11 ruinas mezcla=0.5 nombre=pt_contrafuego rotulo=5._Contrafuego_setos_y_barril
+; zona 29,13..40,21 ruinas mezcla=0.5 nombre=pt_pista_dos_piedras rotulo=6._La_pista_de_las_dos_piedras

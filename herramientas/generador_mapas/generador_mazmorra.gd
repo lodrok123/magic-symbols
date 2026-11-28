@@ -249,6 +249,7 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	precipicio = []
 	barreras_precipicio = []
 	_tierra_puntos = []
+	tiro_stats = {}
 	match String(p["algoritmo"]):
 		"cueva":
 			_gen_cueva()
@@ -1515,10 +1516,33 @@ func _gen_pagina() -> void:
 ## (≈ n_salas × lado² + muros): el reparto llena SIEMPRE el rectángulo útil entero.
 const MARGEN_FINOS: int = 3
 
+## 28/11 (segunda tanda): ancho × alto del mapa para `muros_interiores` a partir del nº de salas y de los planos (ancho, alto) de los puzles pedidos: cada sala de puzle, su plano + 1 casilla de
+## margen por lado; las demás, `lado_min`². Como el reparto da salas de área parecida (no por plano), se pide por sala lo mayor entre la media con un 25 % de holgura y el 85 % de la mayor
+## plantilla; proporción 4:3, más los muros de 1 casilla y el borde de `MARGEN_FINOS`. No se puede hacer DENTRO de `generar`: `parametros_defecto` ya trae `ancho`/`alto` y los puzles se asignan a las
+## salas DESPUÉS de trazarlas (`_colocar_catalogo`), así que quien conoce la lista (p. ej. `generar_playtest_puzles.gd`, con `"tamano": "auto"`) llama a esta función y pasa el resultado.
+static func tamano_para(n_salas: int, planos: Array, lado_min: int = 7) -> Vector2i:
+	var suma: int = 0
+	var mayor: int = 0
+	for pl in planos:
+		var a: int = ((pl as Vector2i).x + 2) * ((pl as Vector2i).y + 2)
+		suma += a
+		mayor = maxi(mayor, a)
+	suma += maxi(0, n_salas - planos.size()) * lado_min * lado_min
+	var por_sala: float = maxf(float(suma) / maxf(1.0, float(n_salas)) * 1.25, float(mayor) * 0.85) * 1.2      # (el 1,2: holgura para que los cortes puedan escalonarse y no salgan cruces en +)
+	var util: float = por_sala * float(n_salas)
+	var alto_u: float = sqrt(util * 0.75)
+	var ancho_u: float = util / alto_u
+	var lado: float = sqrt(por_sala)
+	var cols: int = maxi(1, int(round(ancho_u / lado)))
+	var fils: int = maxi(1, int(round(alto_u / lado)))
+	return Vector2i(int(ceil(ancho_u)) + cols - 1 + 2 * MARGEN_FINOS, int(ceil(alto_u)) + fils - 1 + 2 * MARGEN_FINOS)
+
+
 func _gen_pagina_finos() -> void:
 	var lmin: int = clampi(int(p["lado_min"]), 3, 12)
 	var quiero: int = clampi(int(p["n_salas"]), 2, 40)
 	var hojas: Array = []
+	_cortes_finos = []
 	_finos_partir(Rect2i(MARGEN_FINOS, MARGEN_FINOS, w - 2 * MARGEN_FINOS, h - 2 * MARGEN_FINOS), quiero, lmin, hojas)
 	# La raíz (salas[0], la del inicio) es la más al sur; a igualdad, la más ancha.
 	hojas.sort_custom(func(a: Rect2i, b: Rect2i) -> bool:
@@ -1556,17 +1580,44 @@ func _gen_pagina_finos() -> void:
 		avisos.append("Solo caben %d salas de las %d pedidas en %d × %d con salas de al menos %d: agranda el mapa o achica las salas." % [salas.size(), quiero, w, h, lmin])
 
 
+## 28/11 (segunda tanda): `muros_irregulares` (0-100, de serie 100; SOLO con `muros_interiores`): con 0 es la partición recta de la primera prueba. Con más, (1) los cortes se reparten
+## con más desigualdad (salas de tamaños más distintos, alguna grande), (2) un corte nunca queda alineado (±1) con otro cortándose en cruz (+): `_corte_choca`, y (3) con ese % de
+## probabilidad un rectángulo de 5 salas o más se parte en MOLINETE (4 salas alrededor de una central: cada muro llega solo hasta el siguiente) en vez de con un muro de punta a punta.
+var _cortes_finos: Array = []         ## {v: bool, pos: int, lo: int, hi: int}: los muros ya trazados (v = columna), para no alinear los siguientes con ellos
+
+func _corte_choca(v: bool, pos: int, lo: int, hi: int) -> bool:
+	for c in _cortes_finos:
+		if bool(c["v"]) == v and absi(int(c["pos"]) - pos) <= 1 and int(c["lo"]) <= hi + 1 and int(c["hi"]) >= lo - 1:
+			return true
+	return false
+
+
 ## Parte `r` en `n` salas con muros de una casilla (ver `_gen_pagina_finos`): el eje largo manda, la proporción de la mitad sigue a la de salas que lleva, con algo de azar.
 func _finos_partir(r: Rect2i, n: int, lmin: int, hojas: Array) -> void:
 	if n <= 1:
 		hojas.append(r)
+		return
+	var irr: float = clampf(float(p.get("muros_irregulares", 100)), 0.0, 100.0)
+	if n >= 5 and irr > 0.0 and _pct(irr) and _finos_molinete(r, n, lmin, hojas):
 		return
 	var vertical: bool = r.size.x > r.size.y * 1.25 or (r.size.y <= r.size.x * 1.25 and _pct(50.0))   # vertical = el muro es una columna
 	for _intento in range(2):
 		var largo: int = r.size.x if vertical else r.size.y
 		if largo - 1 >= 2 * lmin:
 			var k: int = clampi(int(round(n * rng.randf_range(0.35, 0.65))), 1, n - 1)
-			var corte: int = clampi(int(round((largo - 1) * (float(k) / n + rng.randf_range(-0.06, 0.06)))), lmin, largo - 1 - lmin)
+			var holgura: float = 0.06 + 0.12 * irr / 100.0
+			var ideal: int = int(round((largo - 1) * (float(k) / n + rng.randf_range(-holgura, holgura))))
+			var corte: int = clampi(ideal, lmin, largo - 1 - lmin)
+			var ini: int = r.position.x if vertical else r.position.y
+			var lo: int = r.position.y if vertical else r.position.x
+			var hi: int = r.end.y - 1 if vertical else r.end.x - 1
+			if irr > 0.0:
+				for d in [0, 1, -1, 2, -2, 3, -3]:
+					var q: int = clampi(ideal + d, lmin, largo - 1 - lmin)
+					if not _corte_choca(vertical, ini + q, lo, hi):
+						corte = q
+						break
+			_cortes_finos.append({"v": vertical, "pos": ini + corte, "lo": lo, "hi": hi})
 			if vertical:
 				_finos_partir(Rect2i(r.position, Vector2i(corte, r.size.y)), k, lmin, hojas)
 				_finos_partir(Rect2i(r.position.x + corte + 1, r.position.y, largo - 1 - corte, r.size.y), n - k, lmin, hojas)
@@ -1576,6 +1627,144 @@ func _finos_partir(r: Rect2i, n: int, lmin: int, hojas: Array) -> void:
 			return
 		vertical = not vertical
 	hojas.append(r)          # no se puede partir más sin bajar de `lado_min`: queda una sala grande
+
+
+## Molinete: 4 salas en aspa y una central (muros en X1, Y1, X2, Y2; ninguno cruza el rectángulo entero). Las `n - 5` salas que sobran se reparten entre las cinco, a la más grande por sala.
+## false (sin tocar nada) si el rectángulo no da para cinco salas de `lmin`.
+func _finos_molinete(r: Rect2i, n: int, lmin: int, hojas: Array) -> bool:
+	var x0: int = r.position.x
+	var y0: int = r.position.y
+	var x1: int = r.end.x
+	var y1: int = r.end.y
+	if r.size.x < 3 * lmin + 2 or r.size.y < 3 * lmin + 2:
+		return false
+	var cx1: int = clampi(x0 + int(round(r.size.x * rng.randf_range(0.28, 0.42))), x0 + lmin, x1 - 2 * lmin - 2)
+	var cx2: int = clampi(x0 + int(round(r.size.x * rng.randf_range(0.58, 0.72))), cx1 + lmin + 1, x1 - 1 - lmin)
+	var cy1: int = clampi(y0 + int(round(r.size.y * rng.randf_range(0.28, 0.42))), y0 + lmin, y1 - 2 * lmin - 2)
+	var cy2: int = clampi(y0 + int(round(r.size.y * rng.randf_range(0.58, 0.72))), cy1 + lmin + 1, y1 - 1 - lmin)
+	var piezas: Array = [
+		Rect2i(x0, y0, cx1 - x0, cy2 - y0),                       # arriba a la izquierda (alta)
+		Rect2i(cx1 + 1, y0, x1 - cx1 - 1, cy1 - y0),              # arriba a la derecha (ancha)
+		Rect2i(cx2 + 1, cy1 + 1, x1 - cx2 - 1, y1 - cy1 - 1),     # abajo a la derecha (alta)
+		Rect2i(x0, cy2 + 1, cx2 - x0, y1 - cy2 - 1),              # abajo a la izquierda (ancha)
+		Rect2i(cx1 + 1, cy1 + 1, cx2 - cx1 - 1, cy2 - cy1 - 1)]   # la central
+	var espejo: bool = _pct(50.0)
+	if espejo:
+		for i in range(piezas.size()):
+			var q: Rect2i = piezas[i]
+			piezas[i] = Rect2i(x0 + x1 - q.end.x, q.position.y, q.size.x, q.size.y)
+	var reparto: Array = [1, 1, 1, 1, 1]
+	for _i in range(n - 5):
+		var mejor: int = 0
+		var ma: float = -1.0
+		for i in range(5):
+			var a: float = float((piezas[i] as Rect2i).get_area()) / float(reparto[i])
+			if a > ma:
+				ma = a
+				mejor = i
+		reparto[mejor] += 1
+	# los cuatro muros (en coordenadas ya espejadas) para que los siguientes cortes no se alineen con ellos
+	var mx1: int = x0 + x1 - 1 - cx1 if espejo else cx1
+	var mx2: int = x0 + x1 - 1 - cx2 if espejo else cx2
+	_cortes_finos.append({"v": true, "pos": mx1, "lo": y0, "hi": cy2})
+	_cortes_finos.append({"v": true, "pos": mx2, "lo": cy1 + 1, "hi": y1 - 1})
+	_cortes_finos.append({"v": false, "pos": cy1, "lo": mini(mx1, mx2) , "hi": x1 - 1})
+	_cortes_finos.append({"v": false, "pos": cy2, "lo": x0, "hi": maxi(mx1, mx2)})
+	for i in range(5):
+		_finos_partir(piezas[i], int(reparto[i]), lmin, hojas)
+	return true
+
+
+## 28/11 (segunda tanda, SOLO con `muros_interiores`): ninguna puerta de un tabique en línea recta (misma fila o columna, sin pared en medio, a `TIRO_ALCANCE` casillas o menos) con una pieza
+## que reacciona a un hechizo ni con la boca de una trampa de pared: si no, una flecha desde la sala de al lado enciende el brasero o prende el barril por el hueco y se salta el puzle.
+## Se aplica justo después de estampar las plantillas (las puertas se pusieron antes, en el centro del solape). Si en el tabique hay otro sitio sin tiro, la puerta se mueve allí (la más
+## cercana a su sitio); si no, se queda donde menos piezas ve y se emite un AVISO. `puertas_sin_tiro: false` lo apaga (para medir el «antes»).
+const DISPARABLES: Array[String] = ["brasero", "barril", "seto", "cristal", "receptor", "geoda", "prisma", "mural", "muro", "trampa_dragon", "trampa_flechas"]
+const TIRO_ALCANCE: int = 7
+var tiro_stats: Dictionary = {}         ## {antes, despues, movidas, sin_sitio}: puertas en línea de tiro antes y después de la regla (solo con `muros_interiores`)
+
+func _disparables() -> Dictionary:
+	var res: Dictionary = {}
+	for l in lineas:
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
+			if DISPARABLES.has(t[2]) or (t[2] == "pulsador" and String(l).contains("modo=magia")):
+				res[Vector2i(t[3].to_int(), t[4].to_int())] = t[2]
+	for c in letras:
+		if String(letras[c]) == "T" or String(letras[c]) == "z":
+			res[c] = "brasero" if String(letras[c]) == "T" else "seto"
+	return res
+
+
+## Cuántas piezas disparables hay en línea recta con la puerta `c` (eje `d`), hasta `TIRO_ALCANCE` casillas por cada lado y sin atravesar pared (una trampa de pared cuenta: es la que corta).
+func _tiros_en(c: Vector2i, d: Vector2i, dis: Dictionary) -> int:
+	var n: int = 0
+	for sg in [-1, 1]:
+		for k in range(1, TIRO_ALCANCE + 1):
+			var q: Vector2i = c + d * sg * k
+			if not _dentro(q):
+				break
+			if dis.has(q):
+				n += 1
+			if _tipo(q) == MURO:
+				break
+	return n
+
+
+func _puertas_sin_tiro() -> void:
+	tiro_stats = {}
+	if String(p.get("muros_interiores", "")) != "finos":
+		return
+	var dis: Dictionary = _disparables()
+	var ocupadas: Dictionary = {}
+	for o in objetos:
+		ocupadas[o["c"]] = true
+	for c in letras:
+		ocupadas[c] = true
+	for c in _bloqueos:
+		ocupadas[c] = true
+	var antes: int = 0
+	var despues: int = 0
+	var movidas: int = 0
+	var sin_sitio: int = 0
+	var encendida: bool = bool(p.get("puertas_sin_tiro", true))
+	for pu in puertas:
+		var c0: Vector2i = pu["c"]
+		var d: Vector2i = Vector2i(0, 1) if (_tipo(c0 + Vector2i(-1, 0)) == MURO and _tipo(c0 + Vector2i(1, 0)) == MURO) else Vector2i(1, 0)
+		var perp: Vector2i = Vector2i(d.y, d.x)
+		var n0: int = _tiros_en(c0, d, dis)
+		antes += 1 if n0 > 0 else 0
+		if n0 == 0 or not encendida:
+			despues += 1 if n0 > 0 else 0
+			continue
+		var mejor: Vector2i = c0
+		var mejor_n: int = n0
+		for sg in [1, -1]:
+			var q: Vector2i = c0
+			while true:
+				q += perp * sg
+				if _tipo(q) != MURO or _tipo(q - d) != SUELO or _tipo(q + d) != SUELO or ocupadas.has(q) or ocupadas.has(q - d) or ocupadas.has(q + d):
+					break
+				var junto: bool = false
+				for otra in puertas:
+					if otra != pu and absi((otra["c"] as Vector2i).x - q.x) <= 1 and absi((otra["c"] as Vector2i).y - q.y) <= 1:
+						junto = true
+				if junto:
+					continue
+				var nq: int = _tiros_en(q, d, dis)
+				if nq < mejor_n or (nq == mejor_n and mejor != c0 and (q - c0).length_squared() < (mejor - c0).length_squared()):
+					mejor = q
+					mejor_n = nq
+		if mejor != c0:
+			g[c0.y * w + c0.x] = MURO
+			g[mejor.y * w + mejor.x] = SUELO
+			pu["c"] = mejor
+			movidas += 1
+		if mejor_n > 0:
+			despues += 1
+			sin_sitio += 1
+			avisos.append("Puerta en %d,%d (salas %s): queda en línea de tiro con %d pieza(s) que reaccionan a hechizos y el tabique no deja otro sitio." % [mejor.x, mejor.y, str(pu["salas"]), mejor_n])
+	tiro_stats = {"puertas": puertas.size(), "antes": antes, "despues": despues, "movidas": movidas, "sin_sitio": sin_sitio}
 
 
 ## Dónde empieza un tramo de largo `l` pegado a otro que va de `p0` con largo `pl`: centrado la mitad de las veces; si no, donde caiga con solape.
@@ -2556,7 +2745,8 @@ func _poblar() -> void:
 				sb["rol"] = "salida"
 	# 1b · Puzles del catalogo: antes de repartir papeles, porque cambian el suelo de su sala.
 	_colocar_catalogo(vivas, nv)
-	_poner_cabana(vivas)                                # 26/11: la cabaña del guardabosques (bosque): reserva su claro antes de repartir enemigos y jarrones
+	_puertas_sin_tiro()                                 # 28/11: con `muros_interiores`, las puertas de los tabiques fuera de la línea de tiro de las piezas (no hace nada sin esa opción)
+	_poner_cabana(vivas)                               # 26/11: la cabaña del guardabosques (bosque): reserva su claro antes de repartir enemigos y jarrones
 	# 2 · Distancia de cada sala al inicio.
 	var dist: PackedInt32Array = _distancias(inicio)
 	var dmax: int = 1
@@ -4055,7 +4245,7 @@ func _resultado() -> Dictionary:
 	var pisable: int = w * h - g.count(MURO)
 	var cam: Array = _salas_camara()
 	return {
-		"salas_camara": cam,
+		"salas_camara": cam, "tiro": tiro_stats,
 		"parametros": p.duplicate(), "ancho": w, "alto": h, "filas": filas, "inicio": inicio,
 		"salas": _vivas(), "puertas": puertas, "objetos": objetos, "lineas": lineas, "avisos": avisos,
 		"arqueros": bool(p.get("_arqueros", false)), "retoques": _retoques,
