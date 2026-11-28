@@ -228,6 +228,19 @@ func _escenario() -> void:
 	_ok("5 el segundo ataque, con la jugadora junto al hueco (7,9), es el COLETAZO: aviso circular de radio COLA_RADIO en el hueco",
 		en_cola and co._hueco == HUECOS[1] and av_c.size() == 1 and (av_c[0] as AvisoAtaque3D).forma == "circulo" and is_equal_approx((av_c[0] as AvisoAtaque3D).radio, Coca3D.COLA_RADIO)
 		and Vector2((av_c[0] as AvisoAtaque3D).global_position.x - p_h.x, (av_c[0] as AvisoAtaque3D).global_position.z - p_h.z).length() < 0.1)
+	# 28/11 (Pablo: «un burbujeo de anticipación donde va a salir la cola, acompañándolo a la serpiente metiendo la cola por el agua»): el aviso va en dos tiempos.
+	var nodo_cola: Node3D = co._lejos.get_node("Cola") as Node3D
+	var y_cola0: float = nodo_cola.position.y
+	var bur0: int = co.burbujeos
+	var sal0: int = co.salpicaduras
+	await avanzar_s(Coca3D.COLA_AVISO_S * Coca3D.COLA_METE * 0.7)
+	_ok("5 primero LEVANTA la cola del lago (sube %.2f u) y el hueco todavía no burbujea" % (nodo_cola.position.y - y_cola0),
+		co.fase == Coca3D.Fase.COLA_AVISO and nodo_cola.position.y - y_cola0 > 0.4 and not co._cola_metida and co.burbujeos == bur0 and not co._anillo.visible)
+	await avanzar_s(Coca3D.COLA_AVISO_S * (0.78 - Coca3D.COLA_METE * 0.7))
+	var p_anc: Vector3 = co._anillo.global_position
+	_ok("5 luego la METE en el agua (salpicón, la cola del lago ya no asoma) y ENTONCES el hueco burbujea (%d) y se abre su anillo" % (co.burbujeos - bur0),
+		co.fase == Coca3D.Fase.COLA_AVISO and co._cola_metida and co.salpicaduras == sal0 + 1 and nodo_cola.position.y < y_cola0 - 1.5 and co.burbujeos - bur0 >= 2
+		and co._anillo.visible and Vector2(p_anc.x - p_h.x, p_anc.z - p_h.z).length() < 0.1)
 	var vj5: float = j.vida
 	_poner_jugadora(Vector2i(7, 10), vj5)
 	j.global_position = Terreno3D.centro_de(HUECOS[1], j.global_position.y) + Vector3(0.0, 0.0, 1.6)      # al borde del hueco, dentro del radio
@@ -457,6 +470,26 @@ func _escenario() -> void:
 
 	# --- 8e · la barra de vida del jefe, y el muro de tierra sobre agua ---
 	var pres: PresentacionJefe = co.presentacion
+	# 28/11 (Pablo: «la runa, en textura; ahora parece una cosa flotante»): va pintada en la textura de la cabeza y brilla con su máscara; no hay ninguna pieza encima.
+	var piezas_runa: int = 0
+	for tr in co._runa_giro.get_children():
+		if tr is MeshInstance3D:
+			piezas_runa += 1
+	var mat_cab: StandardMaterial3D = co._mat_cuerpo
+	_ok("8e la runa va PINTADA en la textura de la cabeza (textura propia + máscara de emisión) y no hay ninguna pieza flotando sobre ella (%d)" % piezas_runa,
+		co._runa_en_textura and piezas_runa == 0 and mat_cab != null and mat_cab.albedo_texture != null and mat_cab.albedo_texture.resource_path == Coca3D.TEX_CABEZA_RUNA
+		and mat_cab.emission_enabled and mat_cab.emission_texture != null and mat_cab.emission_texture.resource_path == Coca3D.TEX_CABEZA_RUNA_LUZ)
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co._salir_por(POZAS[1], false)
+	await _esperar_fase(Coca3D.Fase.ACECHA, 2.0)
+	await avanzar_s(0.6)
+	var apagada: float = co.brillo_runa()
+	co._dist_mordisco = 2.0
+	co._cambiar(Coca3D.Fase.ATURDIDA)
+	await avanzar_s(0.8)
+	_ok("8e acechando la runa pintada está apagada (brillo %.2f) y aturdida se enciende (brillo %.2f, con su luz)" % [apagada, co.brillo_runa()],
+		apagada < 0.05 and co.brillo_runa() > Coca3D.RUNA_BRILLO * 0.9 and co._luz_runa != null and co._luz_runa.light_energy > 1.0)
 	_ok("8e la Coca lleva la barra de vida de jefe y ya está a la vista (ha emergido), con el rótulo presentado una sola vez", pres != null and pres.barra_visible and co._presentada)
 	co._quitar_aviso()
 	co._cambiar(Coca3D.Fase.SUMERGIDA)

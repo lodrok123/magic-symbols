@@ -107,6 +107,11 @@ static var EPITETO_JEFE: String = "La serpiente del Lago Termal"
 ##     (`hiere`): fuego + flecha, tierra + flecha. El agua le resbala; un muro, un haz o un suelo no son flechas.
 static var RADIO_RUNA: float = 1.0                  ## radio (u) del volumen de la runa: la cabeza entera, para que una flecha a la altura de la mano la alcance
 static var ATURDIDA_ALCANCE: float = 5.5            ## hasta dónde tiende la cabeza hacia la jugadora al quedar aturdida (u)
+## 28/11 (Pablo: «haz un burbujeo de anticipación donde va a salir la cola, acompañándolo a la serpiente metiendo la cola por el agua»): el aviso del coletazo en dos tiempos.
+##   1.º hasta COLA_METE (fracción de COLA_AVISO_S): la cola que asoma a su lado en el lago se LEVANTA, colea y se ZAMBULLE con un salpicón.
+##   2.º desde ahí: el hueco por el que va a salir BURBUJEA cada vez más y se abren los anillos. (El círculo rojo del suelo está todo el tiempo.)
+static var COLA_METE: float = 0.42
+static var COLA_SUBE: float = 1.0                   ## cuánto levanta la cola antes de meterla (u)
 static var FRACCION_RECOGER: float = 0.65           ## qué parte de la pose (del chorro y del mordisco) tarda en echarse atrás; el resto, quieta y temblando
 static var TEMBLOR_POSE: float = 0.09               ## cuánto tiembla la cabeza (u) al final de la pose, cuando ya va a soltar
 static var VARADA_S: float = 5.0
@@ -177,6 +182,22 @@ const MOD_ALA_BOLA: Vector3 = Vector3(-0.44, 0.10, 0.0)      ## la bola del homb
 const ALA_T: float = 0.45                                    ## a qué altura del cuello (0..1 de la curva) nacen las alas
 const ALA_HOMBRO: Vector3 = Vector3(0.38, 0.0, -0.38)        ## el hombro respecto al eje del cuello (X a cada lado, −Z = el lomo)
 const ESCALA_RUNA_MODELO: float = 2.2
+## La runa ᛃ (Jera) en su cuadro de −0,5..0,5 (x a la derecha, y hacia la nuca): un gancho «‹» arriba a la izquierda y otro «›» abajo a la derecha, con los brazos paralelos y sin tocarse.
+## Girada media vuelta (lo que hace al calmarse) es la misma runa: el ciclo.
+const RUNA_JERA: Array = [
+	[Vector2(0.02, 0.5), Vector2(-0.36, 0.14), Vector2(0.02, -0.22)],
+	[Vector2(-0.02, 0.22), Vector2(0.36, -0.14), Vector2(-0.02, -0.5)],
+]
+## 28/11 (Pablo: «lo mejor es que la runa la metas en textura; ahora mismo parece una cosa flotante. Con un color creíble, parecido a una runa que se ha dibujado»): en el modelo la runa
+## NO es una pieza: va PINTADA en la textura de la cabeza (almagre, como pigmento sobre la piedra) y se enciende con una máscara de emisión de esa misma pintura. Las dos texturas las
+## hornea `arte/meshy/pintar_runa_coca.py` a partir de `coca_cabeza.glb` (ahí se mueve, se agranda o se cambia de color). Si faltan, salen los trazos de antes sobre la cabeza.
+const TEX_CABEZA_RUNA: String = "res://arte/meshy/coca_cabeza_runa.png"
+const TEX_CABEZA_RUNA_LUZ: String = "res://arte/meshy/coca_cabeza_runa_luz.png"
+static var RUNA_BRILLO: float = 4.0                 ## energía de la emisión de la runa pintada cuando está encendida
+static var RUNA_LUZ: float = 1.6                    ## energía de la lucecita ámbar que la acompaña (para que se note de lejos)
+const RUNA_TAM: float = 0.27                        ## alto de la runa antes de la escala del nodo (en el modelo, × ESCALA_RUNA_MODELO ≈ 0,6 u: lo que mide el escudo de la coronilla)
+const RUNA_GROSOR: float = 0.028                    ## ancho del trazo que se enciende (el surco de alrededor, algo más del doble)
+const COLOR_SURCO: Color = Color(0.20, 0.15, 0.10)
 
 ## Las poses para el modelo: la curva acaba en el PIVOTE de la cabeza (la nuca), y la cabeza lleva su propio cabeceo (`CABECEO`), porque en el modelo mira en perpendicular al cuello.
 const POSES_MODELO: Dictionary = {
@@ -286,8 +307,11 @@ var _anillo: MeshInstance3D = null                  ## el anillo de aviso en el 
 var _mat_anillo: StandardMaterial3D = null
 var _t_estela: float = 0.0
 var nados: int = 0                                  ## viajes a nado empezados
+var _runa_en_textura: bool = false                  ## la runa va pintada en la textura de la cabeza (no hay trazos sueltos)
+var _luz_runa: OmniLight3D = null
 var presentacion: PresentacionJefe = null            ## el rótulo y la barra de vida
 var _presentada: bool = false
+var _cola_metida: bool = false                      ## en el aviso del coletazo: ya ha metido la cola en el agua
 var _poza_avisada: bool = false                      ## ya ha elegido por dónde sale y está avisando (burbujeo)
 var _proxima: Vector2i = Vector2i.ZERO
 var _proxima_bajio: bool = false
@@ -498,7 +522,11 @@ func _physics_process(delta: float) -> void:
 			if _t >= ATURDIDA_S:
 				_cambiar(Fase.HUNDE)
 		Fase.COLA_AVISO:
-			_burbujear(_centro_agua(_hueco), clampf(_t / maxf(COLA_AVISO_S, 0.01), 0.0, 1.0), delta)      # el hueco burbujea cada vez más: por ahí va a salir la cola
+			if not _cola_metida and _t >= COLA_AVISO_S * COLA_METE:
+				_cola_metida = true                                  # la cola entra en el agua: salpicón donde estaba
+				_salpicar(_cola_lago_en(), 1.7)
+			if _cola_metida:
+				_burbujear(_centro_agua(_hueco), clampf((_t / maxf(COLA_AVISO_S, 0.01) - COLA_METE) / maxf(1.0 - COLA_METE, 0.01), 0.0, 1.0), delta)      # y entonces el hueco burbujea cada vez más: por ahí va a salir
 			if _t >= COLA_AVISO_S:
 				_golpear_con_cola()
 		Fase.COLA_GOLPE:
@@ -878,6 +906,13 @@ func _ancla_mundo() -> Vector3:
 	return _ancla.global_position if _ancla != null and is_instance_valid(_ancla) else global_position + Vector3(0, 1.0, 0)
 
 
+## Lo que brilla la runa ahora mismo (la energía de emisión de lo que se dibuja: la pintura de la cabeza o, sin ella, los trazos).
+func brillo_runa() -> float:
+	if _runa_en_textura and _mat_cuerpo != null:
+		return _mat_cuerpo.emission_energy_multiplier
+	return _mat_runa.emission_energy_multiplier if _mat_runa != null else 0.0
+
+
 ## ¿Le quitan vida los hechizos ahora? Varada, y con la cabeza tendida tras morder o tras hacerse daño.
 func vulnerable() -> bool:
 	return fase == Fase.VARADA or fase == Fase.MUERDE or fase == Fase.MORDIDA or fase == Fase.ATURDIDA
@@ -1170,11 +1205,18 @@ func _romper_tierra_en(p: Vector3) -> void:
 
 func _empezar_coletazo(h: Vector2i) -> void:
 	_hueco = h
+	_cola_metida = false
 	_cambiar(Fase.COLA_AVISO)
 	_quitar_aviso()
 	if is_inside_tree() and get_parent() != null:
 		var p: Vector3 = _centro_agua(h)
 		_aviso = AvisoAtaque3D.circulo(get_parent(), Vector3(p.x, Terreno3D.alto_suelo, p.z), COLA_RADIO, COLA_AVISO_S, self)
+
+
+## Dónde asoma su cola en el lago (mundo); sin modelo, su propia poza.
+func _cola_lago_en() -> Vector3:
+	var n: Node3D = _lejos.get_node_or_null("Cola") as Node3D if _lejos != null else null
+	return n.global_position if n != null else global_position
 
 
 ## ¿Está tapado el hueco `h` con la losa de tierra + suelo?
@@ -1415,7 +1457,7 @@ func _construir() -> void:
 
 
 ## La runa: dos trazos de material propio (oscuro apagado, emisivo ámbar encendido) que giran juntos; con `parche`, sobre un cuadrado de ese material (las primitivas; en el modelo el parche es el escudo craneal).
-func _construir_runa(padre: Node3D, pos: Vector3, giro_x: float, escala: float, parche_mat: Material) -> void:
+func _construir_runa(padre: Node3D, pos: Vector3, giro_x: float, escala: float, parche_mat: Material, con_trazos: bool = true) -> void:
 	_runa = Node3D.new()
 	_runa.name = "Runa"
 	_runa.position = pos
@@ -1434,16 +1476,32 @@ func _construir_runa(padre: Node3D, pos: Vector3, giro_x: float, escala: float, 
 	_runa_giro.name = "Giro"
 	_runa_giro.position = Vector3(0.0, 0.0, 0.005)
 	_runa.add_child(_runa_giro)
-	for lado in [-1.0, 1.0]:
-		var trazo := MeshInstance3D.new()
-		trazo.name = "Trazo"
-		var qt := QuadMesh.new()
-		qt.size = Vector2(0.05, 0.2)
-		trazo.mesh = qt
-		trazo.material_override = _mat_runa
-		trazo.position = Vector3(0.05 * float(lado), 0.045 * float(lado), 0.0)
-		trazo.rotation.z = 0.45
-		_runa_giro.add_child(trazo)
+	# 28/11 (Pablo: «créale al modelo inscrita la runa en la cabeza»): la ᛃ (Jera) de verdad, GRABADA: dos ganchos en ángulo, uno abierto a cada lado, encajados sin tocarse. Cada trazo es un
+	# surco oscuro (el borde de la talla, siempre igual) y, dentro, el fondo del surco con el material de la runa: oscuro apagada, ámbar que brilla encendida. Antes eran dos rayas sueltas.
+	var mat_surco := StandardMaterial3D.new()
+	mat_surco.albedo_color = COLOR_SURCO
+	mat_surco.roughness = 1.0
+	var n_trazo: int = 0
+	for gancho in (RUNA_JERA if con_trazos else []):                  # con la runa pintada en la textura no hay trazos: quedan los nodos vacíos
+		var pts: Array = gancho as Array
+		for i in range(pts.size() - 1):
+			var p0: Vector2 = (pts[i] as Vector2) * RUNA_TAM
+			var p1: Vector2 = (pts[i + 1] as Vector2) * RUNA_TAM
+			var largo_t: float = p0.distance_to(p1)
+			var medio: Vector2 = (p0 + p1) * 0.5
+			var ang: float = (p1 - p0).angle()
+			for capa in [["Surco", RUNA_GROSOR * 2.1, mat_surco, 0.0, 0.5], ["Trazo", RUNA_GROSOR, _mat_runa, 0.004, 0.25]]:
+				var trazo := MeshInstance3D.new()
+				trazo.name = "%s%d" % [String(capa[0]), n_trazo]
+				var qt := QuadMesh.new()
+				qt.size = Vector2(largo_t + float(capa[1]) * float(capa[4]) * 2.0, float(capa[1]))      # algo más largo que el tramo: las esquinas de cada gancho cierran
+				trazo.mesh = qt
+				trazo.material_override = capa[2] as Material
+				trazo.position = Vector3(medio.x, medio.y, float(capa[3]))
+				trazo.rotation.z = ang
+				trazo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				_runa_giro.add_child(trazo)
+			n_trazo += 1
 
 
 ## El cuerpo que recibe los hechizos.
@@ -1552,7 +1610,13 @@ func _dibujar(_delta: float) -> void:
 		_mandibula.rotation.x = _apertura
 	_mat_runa.albedo_color = COLOR_RUNA_APAGADA.lerp(COLOR_AMBAR, _runa_luz)
 	_mat_runa.emission_energy_multiplier = 3.0 * _runa_luz
-	if _mat_cuerpo != null:
+	if _mat_cuerpo != null and _runa_en_textura:
+		# La emisión del material es la RUNA pintada (su máscara); el destello de daño se hace aclarando el color, no con emisión.
+		_mat_cuerpo.emission_energy_multiplier = RUNA_BRILLO * _runa_luz
+		_mat_cuerpo.albedo_color = Color(2.4, 2.4, 2.4) if _destello > 0.0 else Color.WHITE
+		if _luz_runa != null:
+			_luz_runa.light_energy = RUNA_LUZ * _runa_luz
+	elif _mat_cuerpo != null:
 		_mat_cuerpo.emission_enabled = _destello > 0.0
 		_mat_cuerpo.emission = Color.WHITE
 		_mat_cuerpo.emission_energy_multiplier = 1.5
@@ -1657,6 +1721,15 @@ func _construir_modelo() -> bool:
 	var am := ArrayMesh.new()
 	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
 	var mat: Material = (datos[1] as Material).duplicate() if datos[1] != null else null
+	var mat_std: StandardMaterial3D = mat as StandardMaterial3D
+	if mat_std != null and ResourceLoader.exists(TEX_CABEZA_RUNA) and ResourceLoader.exists(TEX_CABEZA_RUNA_LUZ):
+		mat_std.albedo_texture = load(TEX_CABEZA_RUNA) as Texture2D           # la misma textura de Meshy, con la runa pintada en la coronilla
+		mat_std.emission_enabled = true
+		mat_std.emission_texture = load(TEX_CABEZA_RUNA_LUZ) as Texture2D     # solo brilla donde hay pintura
+		mat_std.emission_operator = BaseMaterial3D.EMISSION_OP_MULTIPLY       # por defecto SUMA: brillaba la cabeza entera
+		mat_std.emission = COLOR_AMBAR
+		mat_std.emission_energy_multiplier = 0.0
+		_runa_en_textura = true
 	am.surface_set_material(0, mat)
 	_mat_cuerpo = mat as StandardMaterial3D                      # el destello blanco al recibir daño
 	_esq = Skeleton3D.new()
@@ -1690,7 +1763,16 @@ func _construir_modelo() -> bool:
 	_ancla.name = "AnclaCabeza"
 	_raiz.add_child(_ancla)
 	# La runa, sobre el escudo craneal (sin parche: el parche es el escudo), inclinada como él.
-	_construir_runa(_ancla, (MOD_CORONILLA - MOD_PIVOTE_CABEZA) * MOD_ESCALA + Vector3(0.0, 0.03, 0.0), -PI * 0.5 + MOD_INCL_CORONILLA, ESCALA_RUNA_MODELO, null)
+	_construir_runa(_ancla, (MOD_CORONILLA - MOD_PIVOTE_CABEZA) * MOD_ESCALA + Vector3(0.0, 0.03, 0.0), -PI * 0.5 + MOD_INCL_CORONILLA, ESCALA_RUNA_MODELO, null, not _runa_en_textura)
+	if _runa_en_textura:
+		_luz_runa = OmniLight3D.new()                                # una luz pequeña sobre la coronilla, solo mientras la runa está encendida
+		_luz_runa.name = "LuzRuna"
+		_luz_runa.light_color = COLOR_AMBAR
+		_luz_runa.omni_range = 2.6
+		_luz_runa.light_energy = 0.0
+		_luz_runa.shadow_enabled = false
+		_luz_runa.position = (MOD_CORONILLA - MOD_PIVOTE_CABEZA) * MOD_ESCALA + Vector3(0.0, 0.5, 0.2)
+		_ancla.add_child(_luz_runa)
 	# El volumen de la RUNA: una esfera en la cabeza (entre la nuca y la coronilla, algo hacia el morro), que la sigue. Solo está activo con la runa encendida (`_ajustar_cuerpo`).
 	_runa_area = CuerpoCoca.new()
 	_runa_area.name = "RunaGolpeable"
@@ -1883,12 +1965,19 @@ func _dibujar_modelo(se_ve: bool) -> void:
 			var es_cola: bool = nodo.name == "Cola"
 			var alto: float = COLA_ESCALA if es_cola else ARCO_ESCALA * 0.6
 			var fuera: float = _k_fuera
+			var sube_cola: float = 0.0
+			var colea: float = 0.0
 			if es_cola and (fase == Fase.COLA_AVISO or fase == Fase.COLA_GOLPE):
-				fuera = clampf(1.0 - _t / 0.3, 0.0, 1.0) if fase == Fase.COLA_AVISO else 0.0      # la cola del lago se hunde: va a salir por el hueco
-			nodo.position.y = (-0.5 if es_cola else -0.25) - (1.0 - fuera) * (alto + 0.3) + 0.12 * sin(_tiempo * 1.8 + (2.1 if es_cola else 0.0))
+				# La cola del lago: primero se levanta y colea (se ve que va a hacer algo con ella) y luego se zambulle; ya no vuelve a asomar hasta que acaba el coletazo.
+				var ka: float = _t / maxf(COLA_AVISO_S, 0.01) if fase == Fase.COLA_AVISO else 1.0
+				var k_sube: float = clampf(ka / maxf(COLA_METE * 0.8, 0.01), 0.0, 1.0)
+				fuera = 1.0 - smoothstep(COLA_METE * 0.8, COLA_METE * 1.1, ka)
+				sube_cola = COLA_SUBE * sin(k_sube * PI * 0.5) * fuera
+				colea = k_sube * fuera
+			nodo.position.y = (-0.5 if es_cola else -0.25) - (1.0 - fuera) * (alto + 0.3) + 0.12 * sin(_tiempo * 1.8 + (2.1 if es_cola else 0.0)) + sube_cola
 			if es_cola:
-				nodo.rotation.x = 0.10 * sin(_tiempo * 1.3)
-				nodo.rotation.z = 0.08 * sin(_tiempo * 1.7 + 1.0)
+				nodo.rotation.x = 0.10 * sin(_tiempo * 1.3) + 0.45 * colea * sin(_tiempo * 11.0)
+				nodo.rotation.z = 0.08 * sin(_tiempo * 1.7 + 1.0) + 0.30 * colea * sin(_tiempo * 9.0 + 0.7)
 	_dibujar_nado()
 	_dibujar_anillo()
 	if _estrellas != null:
@@ -1957,8 +2046,8 @@ func _dibujar_anillo() -> void:
 	if fase == Fase.SUMERGIDA and _aviso_ok:
 		k = clampf((_t - (BAJO_AGUA_S + _espera_extra)) / maxf(AVISO_EMERGE_S, 0.01), 0.0, 1.0)
 		centro = _centro_agua(_proxima)
-	elif fase == Fase.COLA_AVISO:
-		k = clampf(_t / maxf(COLA_AVISO_S, 0.01), 0.0, 1.0)
+	elif fase == Fase.COLA_AVISO and _cola_metida:
+		k = clampf((_t / maxf(COLA_AVISO_S, 0.01) - COLA_METE) / maxf(1.0 - COLA_METE, 0.01), 0.0, 1.0)
 		centro = _centro_agua(_hueco)
 		radio = 1.0
 	_anillo.visible = k >= 0.0

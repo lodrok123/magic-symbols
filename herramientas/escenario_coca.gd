@@ -379,7 +379,7 @@ func _escenario() -> void:
 	var t_ini: float = reloj.t
 	await avanzar_s(0.6)
 	_ok("5 queda VARADA (señal `varada`), con la runa encendida, el cuerpo tendido hacia delante y el volumen de la runa activo", co.fase == Coca3D.Fase.VARADA and _varadas == varadas0 + 1 and co._runa_luz > 0.99
-		and co._mat_runa.emission_energy_multiplier > 2.5 and (co._forma.shape as BoxShape3D).size.z > 2.0 and co._cuerpo.collision_layer == Lanzador3D.CAPA_REACTIVO
+		and co.brillo_runa() > 2.5 and (co._forma.shape as BoxShape3D).size.z > 2.0 and co._cuerpo.collision_layer == Lanzador3D.CAPA_REACTIVO
 		and co._runa_area != null and co._runa_area.collision_layer == Lanzador3D.CAPA_REACTIVO)
 	_ok("5 varada no hay ningún aviso rojo vivo", _avisos_vivos() == 0)
 	var v3: float = co.vida
@@ -578,7 +578,7 @@ func _escenario() -> void:
 	_ok("8 a vida 0 NO muere: pasa a CALMA, emite `calmada` y sigue en el árbol", co.fase == Coca3D.Fase.CALMA and is_equal_approx(co.vida, 0.0) and _calmadas == 1 and co.calmada_ya
 		and co.is_inside_tree() and not co.is_queued_for_deletion() and co._cuerpo.collision_layer == 0)
 	await avanzar_s(Coca3D.T_CALMA + 0.2)
-	_ok("8 la runa gira 180° en 1 s y se queda encendida", absf(co._runa_giro.rotation.z - PI) < 0.01 and co._runa_luz > 0.99 and co._mat_runa.emission_energy_multiplier > 2.5)
+	_ok("8 la runa gira 180° en 1 s y se queda encendida", absf(co._runa_giro.rotation.z - PI) < 0.01 and co._runa_luz > 0.99 and co.brillo_runa() > 2.5)
 	var ch0: int = co.chorros
 	var cs0: int = _chorros
 	var em0: int = co.emergencias
@@ -610,4 +610,4 @@ func _escenario() -> void:
 
 func _runa_apagada() -> bool:
 	await avanzar_s(0.6)
-	return co._runa_luz < 0.01 and co._mat_runa.emission_energy_multiplier < 0.05
+	return co._runa_luz < 0.01 and co.brillo_runa() < 0.05
