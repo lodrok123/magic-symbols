@@ -9,6 +9,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   5. COLETAZO: el segundo ataque, con la jugadora junto a un hueco: aviso circular en el hueco y la cola hiere a quien esté a COLA_RADIO; lejos del hueco no hiere;
 ##   6. con el hueco TAPADO (tierra + suelo + flecha real desde la casilla de al lado): golpea la tapa, la rompe, pierde DANO_TAPA y queda ATURDIDA;
 ##   7. aturdida, pasado ATURDIDA_S se hunde y sigue el ciclo.
+##   8. el CHORRO deshace las losas que cruza (la tapa del hueco que queda en su línea) y deja en paz las que no; un muro de tierra delante lo recorta y la losa de detrás se salva.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca_lago.gd
 
 const RUTA: String = "res://escenas/PruebaLagoCoca.tscn"
@@ -239,4 +240,37 @@ func _escenario() -> void:
 		sigue_tapado and en_atur6 and co.golpes_tapa == 1 and is_equal_approx(v6 - co.vida, Coca3D.DANO_TAPA) and is_equal_approx(j.vida, vj7))
 	await avanzar_s(0.4)
 	_ok("6 … la tapa se rompe (el hueco vuelve a estar abierto) y, aturdida, es vulnerable", not co.hueco_tapado(HUECOS[1]) and co.vulnerable())
+	await _limpiar()
+
+	# --- 8 · el chorro deshace las losas que cruza ---
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	var en_linea: Array[Vector2i] = [HUECOS[2]]                 # (5,8): en la línea de la poza (5,5) a la jugadora en (5,10)
+	var fuera: Array[Vector2i] = [HUECOS[1]]                    # (7,9): a un lado
+	lanzador.levantar_plataforma_tierra(en_linea, 600.0, Terreno3D.alto_suelo)
+	lanzador.levantar_plataforma_tierra(fuera, 600.0, Terreno3D.alto_suelo)
+	_poner_jugadora(Vector2i(5, 10))
+	await _emerger(POZAS[1])
+	var r0: int = co.losas_rotas
+	await _esperar_fase(Coca3D.Fase.CHORRO, 3.5)
+	await avanzar_s(0.3)
+	_ok("8 el chorro DESHACE la losa que cruza (la tapa del hueco (5,8), en su línea) y deja la del hueco (7,9), que está a un lado (losas rotas %d)" % (co.losas_rotas - r0),
+		co.fase == Coca3D.Fase.CHORRO and co.losas_rotas - r0 == 1 and not co.hueco_tapado(HUECOS[2]) and co.hueco_tapado(HUECOS[1]), "losas %s" % str(Terreno3D.plataformas_tierra.keys()))
+	await _esperar_fase(Coca3D.Fase.HUNDE, 2.0)
+	# con un muro de tierra delante, la losa de detrás se salva
+	await _limpiar()
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	_poner_jugadora(Vector2i(5, 9))
+	await avanzar_s(0.3)
+	var muro8: bool = _lanzar_ya("tierra", ["linea_z"], Terreno3D.centro_de(Vector2i(5, 7), Terreno3D.y_pies(Vector2i(5, 7))), NORTE)
+	await avanzar_s(0.8)
+	lanzador.levantar_plataforma_tierra(en_linea, 600.0, Terreno3D.alto_suelo)
+	_poner_jugadora(Vector2i(5, 10))
+	await _emerger(POZAS[1])
+	var r1: int = co.losas_rotas
+	await _esperar_fase(Coca3D.Fase.CHORRO, 3.5)
+	await avanzar_s(0.3)
+	_ok("8 con un muro de tierra real delante (salió %s, en (5,7)) el chorro se recorta (%.1f u) y la losa de detrás se salva" % [str(muro8), co._largo_u],
+		muro8 and co.chorro_cortado() and co._largo_u < 2.2 * Terreno3D.casilla and co.losas_rotas == r1 and co.hueco_tapado(HUECOS[2]))
 	await _limpiar()

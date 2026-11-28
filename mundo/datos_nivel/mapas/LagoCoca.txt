@@ -20,6 +20,8 @@
 ;      Si lo TAPAS antes (tierra + suelo + flecha desde la casilla de al lado, mirando al hueco), la cola golpea la tapa por debajo: la rompe, se hace daño y queda aturdida y vulnerable.
 ;    · MORDISCO (desde las pozas de la orilla el muro cabe entre las dos: tú en la fila 8, el muro en la 7): si estás a 2 casillas y pico de ella cuando acaba de acechar, se recoge (círculo rojo donde estás) y se lanza a morder. Un MURO (tierra + ᛁ vertical) entre las dos, o unas
 ;      PÚAS (tierra + ᛁ horizontal) que le lleguen mientras se recoge, hacen que se haga daño ella y quede aturdida. Después de morder se queda un momento con la cabeza tendida: vulnerable.
+;    · EL CHORRO DESHACE LAS LOSAS que cruza (tierra + agua = barro): no vale tapar una poza o un hueco en su línea de tiro. Se tapa a un lado, o se le pone antes un muro delante
+;      (el muro recorta el chorro y lo de detrás se salva).
 ;    · Las tres filas de pared de arriba son aire para la cámara: el jefe mide 4 u y, tumbada la cámara, su cabeza se proyecta hacia arriba en pantalla.
 ;    · La escena (escenas/PruebaLagoCoca.tscn) lleva la cámara más tumbada (`inclinacion_camara`), confinada a la sala (`camara_por_sala` y la línea `; camara` de abajo) y con el zoom
 ;      abierto (`zoom_camara`): la sala entera cabe en pantalla y la cámara casi no se mueve.

@@ -233,6 +233,7 @@ var coletazos: int = 0
 var coletazos_jugadora: int = 0
 var golpes_tapa: int = 0
 var salpicaduras: int = 0
+var losas_rotas: int = 0                            ## casillas de losa que ha deshecho con el chorro
 # El chorro dibujado con el haz de agua de la jugadora (28/11)
 static var CHORRO_CON_HAZ: bool = true              ## false = la caja azul del prototipo
 static var CHORRO_GLIFOS: int = 3                   ## cuántas ᛁ lleva el hechizo del dibujo: da el grosor del haz (1 = fino … más = grueso)
@@ -533,9 +534,43 @@ func _empezar_chorro() -> void:
 	chorros += 1
 	_dibujar_chorro()
 	_golpear_con_chorro()
+	_romper_losas_del_chorro()
 	_temblar(TEMBLOR_CHORRO)
 	PlayLog.event("coca_chorro", {"largo": snappedf(_largo_u, 0.01)})
 	chorro.emit()
+
+
+## 28/11 (Pablo, de las ideas de puzle: «Rompe tapas con chorro»): el chorro DESHACE las losas de tierra que cruza (tierra + agua = barro): las tapas de las pozas y de los huecos que queden en su
+## línea, hasta donde llega (un muro que lo recorte protege lo que tiene detrás). Así no vale tapar en su línea de tiro: hay que tapar a un lado, o ponerle antes un muro delante.
+## Se miran la línea central y los dos bordes del rectángulo del aviso. Una losa de varias casillas (un tramo) cae entera.
+func _romper_losas_del_chorro() -> void:
+	var l: Lanzador3D = lanzador()
+	if l == null or Terreno3D.plataformas_tierra.is_empty():
+		return
+	var lado: Vector3 = Vector3(-dir.z, 0.0, dir.x)
+	var paso: float = Terreno3D.casilla * 0.25
+	var tocadas: Dictionary = {}
+	var s: float = paso
+	while s <= _largo_u:
+		for k in [0.0, -ANCHO_CHORRO, ANCHO_CHORRO]:
+			var c: Vector2i = Terreno3D.celda_de(global_position + dir * s + lado * float(k))
+			if Terreno3D.plataformas_tierra.has(c):
+				tocadas[c] = true
+		s += paso
+	if tocadas.is_empty():
+		return
+	for pl in l._plataformas_tierra.duplicate():
+		var cae: bool = false
+		for c in (pl["celdas"] as Array):
+			cae = cae or tocadas.has(c)
+		if not cae:
+			continue
+		for c in (pl["celdas"] as Array):
+			losas_rotas += 1
+			_salpicar(Terreno3D.centro_de(c as Vector2i, Terreno3D.alto_suelo), 1.2)
+			Combate3D.flotante(get_parent(), Terreno3D.centro_de(c as Vector2i, Terreno3D.alto_suelo + 1.0), "Barro", COLOR_CREMA, 0.9)
+		l._deshacer_plataforma_tierra(pl)
+	PlayLog.event("coca_rompe_losas", {"casillas": tocadas.size()})
 
 
 ## ¿Hay algo sólido en `c` (donde el punto `p`) que pare el chorro? Pared, árbol, tierra apilada o una barrera viva de la jugadora.
