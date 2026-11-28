@@ -46,6 +46,19 @@ static var DANO_MORDISCO: float = 25.0
 static var RADIO_MORDISCO: float = 1.0              ## radio (u) del círculo del mordisco
 static var DANO_MURO: float = 0.0                  ## lo que pierde al estrellarse contra un sólido
 static var DANO_PUAS: float = 0.0                  ## lo que pierde al clavarse las púas
+## 28/11 (Pablo: «haz impact frames cuando dañas al enemigo, con parpadeo y temblor sutil. Da espacio para hacerle al menos 3 flechas seguidas»).
+## Cada flecha que hiere en la runa: ella se queda CLAVADA en blanco un instante (IMPACTO_PARON_S, el fotograma de impacto), luego PARPADEA blanco/normal (IMPACTO_PARPADEO_S a
+## IMPACTO_PARPADEO_HZ) mientras el cuerpo tiembla un poco (IMPACTO_SACUDE, en u, apagándose) y la cámara da un toque (IMPACTO_TEMBLOR). La jugadora se clava una fracción.
+static var IMPACTO_PARON_S: float = 0.09
+static var IMPACTO_PARPADEO_S: float = 0.36
+static var IMPACTO_PARPADEO_HZ: float = 11.0
+static var IMPACTO_SACUDE: float = 0.07
+static var IMPACTO_TEMBLOR: float = 0.1
+static var IMPACTO_PARON_JUGADORA: float = 0.5      ## fracción del parón que se clava también ella
+## Sitio para TRES flechas seguidas: la flecha recarga en 1 s, así que en cada ventana (varada, mordida, aturdida) las FLECHAS_SEGUIDAS − 1 primeras flechas que la hieren le dejan,
+## como poco, RESPIRO_FLECHA_S más con la runa encendida (el reloj de la ventana retrocede si le quedaba menos). La que hace FLECHAS_SEGUIDAS ya no alarga: la ventana no es infinita.
+static var FLECHAS_SEGUIDAS: int = 3
+static var RESPIRO_FLECHA_S: float = 1.8
 static var ATURDIDA_S: float = 3.5
 static var COLA_ALCANCE_CASILLAS: float = 2.5       ## a cuánto de la jugadora tiene que haber un hueco para que use la cola
 static var COLA_AVISO_S: float = 2.2                ## antes 0,9
@@ -275,6 +288,10 @@ var _chorro_mesh: MeshInstance3D = null
 var _cuerpo: CuerpoCoca = null
 var _forma: CollisionShape3D = null
 var _destello: float = 0.0
+var _paron: float = 0.0                             ## s que le quedan clavada en el fotograma de impacto (tiempo real)
+var _parpadeo: float = 0.0                          ## s que le quedan parpadeando y temblando tras el impacto
+var _golpes_ventana: int = 0                        ## flechas que la han herido en esta ventana (runa encendida)
+var respiros: int = 0                               ## veces que una flecha le ha alargado la ventana (para las pruebas)
 var _registrada: bool = false                       ## las pozas ya están dichas al Lanzador (tierra tapable)
 var _lanz_reg: Lanzador3D = null
 var _marcas_raiz: Node3D = null                     ## las piedras y burbujas de las pozas (top_level: no siguen a la Coca)
@@ -471,6 +488,12 @@ static func _centro_agua(c: Vector2i) -> Vector3:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_parpadeo = maxf(0.0, _parpadeo - delta)
+	if _paron > 0.0:
+		# Fotograma de impacto: no avanza nada suyo (ni el reloj de la fase, ni la pose); solo se la ve en blanco.
+		_paron -= delta
+		_impacto_visual()
+		return
 	delta *= RITMO
 	_t += delta
 	_tiempo += delta
@@ -554,12 +577,15 @@ func _physics_process(delta: float) -> void:
 			if _t >= VARADA_S:
 				_cambiar(Fase.HUNDE)
 	_animar(delta)
+	_impacto_visual()
 
 
 ## Cambia de fase y deja dispuesto lo que ella hace en la nueva: la pose a la que va, la runa, el cuerpo que recibe hechizos.
 func _cambiar(nueva: int) -> void:
 	var anterior: int = fase
 	fase = nueva
+	if not (anterior == Fase.VARADA or anterior == Fase.MUERDE or anterior == Fase.MORDIDA or anterior == Fase.ATURDIDA):
+		_golpes_ventana = 0                                      # ventana nueva: vuelve a haber sitio para tres flechas
 	_t = 0.0
 	_t_burbuja = 0.0
 	if nueva == Fase.SUMERGIDA:
@@ -899,6 +925,47 @@ func golpe_en_runa(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hech
 	golpes_dano += 1
 	_destello = 0.1
 	recibir(d)
+	_impacto()
+	if vulnerable() and fase != Fase.MUERDE:
+		_golpes_ventana += 1
+		if _golpes_ventana < FLECHAS_SEGUIDAS:
+			var dura: float = VARADA_S if fase == Fase.VARADA else (MORDIDA_S if fase == Fase.MORDIDA else ATURDIDA_S)
+			if _t > dura - RESPIRO_FLECHA_S:
+				_t = dura - RESPIRO_FLECHA_S                        # le queda sitio para la flecha siguiente
+				respiros += 1
+
+
+## El fotograma de impacto de una flecha que la hiere: parón, parpadeo, temblor del cuerpo y un toque de cámara.
+func _impacto() -> void:
+	_paron = IMPACTO_PARON_S
+	_parpadeo = IMPACTO_PARON_S + IMPACTO_PARPADEO_S
+	_temblar(IMPACTO_TEMBLOR)
+	var j: Node3D = jugadora()
+	if j != null and j.has_method("hitstop"):
+		j.call("hitstop", IMPACTO_PARON_S * IMPACTO_PARON_JUGADORA)
+	_impacto_visual()
+
+
+## ¿Se la ve en blanco ahora? Clavada en el fotograma de impacto, sí; después parpadea; y el destello corto de siempre (cuando se hace daño ella sola).
+func _blanco() -> bool:
+	if _paron > 0.0:
+		return true
+	if _parpadeo > 0.0:
+		return fmod(_parpadeo * IMPACTO_PARPADEO_HZ, 1.0) > 0.5
+	return _destello > 0.0
+
+
+## Lo que se ve del impacto: el blanco del cuerpo y el temblor (se va apagando). Va aparte de `_dibujar` porque durante el parón no se dibuja nada más.
+func _impacto_visual() -> void:
+	if _raiz == null:
+		return
+	if _mat_cuerpo != null:
+		if _runa_en_textura:
+			_mat_cuerpo.albedo_color = Color(2.4, 2.4, 2.4) if _blanco() else Color.WHITE
+		else:
+			_mat_cuerpo.emission_enabled = _blanco()
+	var k: float = clampf(_parpadeo / maxf(IMPACTO_PARON_S + IMPACTO_PARPADEO_S, 0.01), 0.0, 1.0)
+	_raiz.position = Vector3(randf_range(-1.0, 1.0), randf_range(-0.4, 0.4), randf_range(-1.0, 1.0)) * IMPACTO_SACUDE * k if k > 0.0 else Vector3.ZERO
 
 
 ## Dónde está la cabeza (mundo): para los textos.

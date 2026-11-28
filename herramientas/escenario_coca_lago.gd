@@ -203,6 +203,52 @@ func _escenario() -> void:
 	var salio_fl: bool = await lanzar("fuego", ["flecha"], hacia_cab)
 	await avanzar_s(0.8)
 	_ok("6b una flecha de fuego DE VERDAD lanzada hacia su cabeza da en la runa y le quita vida (%.1f → %.1f)" % [v_real, co.vida], salio_fl and co.vida < v_real and co.golpes_dano >= 3, "salió %s · golpes en la runa %d" % [str(salio_fl), co.golpes_runa])
+	# 6c · 28/11 (Pablo: «impact frames con parpadeo y temblor sutil; espacio para al menos 3 flechas seguidas»)
+	var v_guarda: float = co.vida
+	var f2: float = Coca3D.FASE_2_VIDA
+	var f3: float = Coca3D.FASE_3_VIDA
+	Coca3D.FASE_2_VIDA = 0.0                                      # que estas flechas de más no la cambien de fase
+	Coca3D.FASE_3_VIDA = 0.0
+	co._golpes_ventana = 0
+	co._t = 0.5
+	var t_antes: float = co._t
+	co.golpe_en_runa(rd_fu, Vector3.ZERO, hz_fu)
+	var clavada: bool = co._paron > 0.0 and co._blanco()
+	await avanzar_s(Coca3D.IMPACTO_PARON_S * 0.6)
+	var quieta: bool = is_equal_approx(co._t, t_antes) and co._blanco()
+	var blancos: int = 0
+	var normales: int = 0
+	var movida: float = 0.0
+	for _n in range(12):
+		await avanzar_s(1.0 / 30.0)
+		if co._paron <= 0.0 and co._parpadeo > 0.0:
+			if co._blanco():
+				blancos += 1
+			else:
+				normales += 1
+			movida = maxf(movida, co._raiz.position.length())
+	await avanzar_s(0.3)
+	_ok("6c la flecha que la hiere deja un FOTOGRAMA DE IMPACTO: clavada en blanco (su reloj no corre), luego parpadea (%d blancos, %d normales) temblando poco (hasta %.3f u) y vuelve a su sitio" % [blancos, normales, movida],
+		clavada and quieta and blancos >= 2 and normales >= 2 and movida > 0.005 and movida <= Coca3D.IMPACTO_SACUDE * 1.5 and co._raiz.position.length() < 0.0001 and not co._blanco() and co._t > t_antes)
+	co._golpes_ventana = 0
+	var resp0: int = co.respiros
+	co._t = Coca3D.ATURDIDA_S - 0.1
+	co.golpe_en_runa(rd_fu, Vector3.ZERO, hz_fu)
+	var q1: float = Coca3D.ATURDIDA_S - co._t
+	co._t = Coca3D.ATURDIDA_S - 0.1
+	co.golpe_en_runa(rd_fu, Vector3.ZERO, hz_fu)
+	var q2: float = Coca3D.ATURDIDA_S - co._t
+	co._t = Coca3D.ATURDIDA_S - 0.4
+	co.golpe_en_runa(rd_fu, Vector3.ZERO, hz_fu)
+	var q3: float = Coca3D.ATURDIDA_S - co._t
+	_ok("6c hay sitio para TRES flechas seguidas: a punto de recogerse, la 1.ª y la 2.ª le dejan %.1f y %.1f s más con la runa encendida (la flecha con sello recarga en %.1f s); la 3.ª ya no alarga (%.1f s)" % [q1, q2, maxf(hz_fu.recarga, hz_ti.recarga), q3],
+		co.fase == Coca3D.Fase.ATURDIDA and q1 >= Coca3D.RESPIRO_FLECHA_S - 0.01 and q2 >= Coca3D.RESPIRO_FLECHA_S - 0.01 and q3 < 0.5 and co.respiros == resp0 + 2
+		and Coca3D.RESPIRO_FLECHA_S >= maxf(hz_fu.recarga, hz_ti.recarga) + 0.5, "recarga de la flecha de fuego %.2f s y de la de tierra %.2f s" % [hz_fu.recarga, hz_ti.recarga])
+	Coca3D.FASE_2_VIDA = f2
+	Coca3D.FASE_3_VIDA = f3
+	co.vida = v_guarda
+	if co.presentacion != null:
+		co.presentacion.fijar_vida(co.vida / maxf(co.vida_max, 0.001))
 	var hundio: bool = await _esperar_fase(Coca3D.Fase.HUNDE, Coca3D.ATURDIDA_S + 1.0)
 	_ok("7 pasado el aturdimiento se hunde y sigue el ciclo", hundio)
 
