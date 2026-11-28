@@ -1,7 +1,8 @@
 class_name Coca3D
 extends Node3D
 
-## LA COCA DE REDONDELA (arte/meshy/PROMPTS_COCA.md §0; DC-04 de docs/INVENTARIO_MONTE_SUMICIO.md). Dueño: Juego. PROTOTIPO DE PRIMITIVAS (sin AnimationPlayer ni esqueleto).
+## LA COCA DE REDONDELA (arte/meshy/PROMPTS_COCA.md §0; DC-04 de docs/INVENTARIO_MONTE_SUMICIO.md). Dueño: Juego. Desde el 28/11 se dibuja con los MODELOS DE MESHY (cabeza y cuello,
+## alas, arco y cola: ver «LOS MODELOS DE MESHY» más abajo); el prototipo de primitivas queda de reserva (USAR_MODELO = false, o si falta el .glb). Sin AnimationPlayer: todo se mueve por código.
 ##
 ## Serpiente de agua, jefe de la Cueva del Lago Termal. Para la historia es la amiga encantada de la Moura: NO MUERE, SE CALMA.
 ##   · SUMERGIDA (BAJO_AGUA_S): bajo el agua no se la ve ni reacciona a nada. Elige una POZA LIBRE (agua que no tapa un sólido de la jugadora), distinta de la última si hay más de una.
@@ -63,6 +64,58 @@ const POSES: Dictionary = {
 }
 enum Suave { SUAVE, REBOTE }
 
+# ---------------------------------------------------------------------------------------------------------------------
+#  LOS MODELOS DE MESHY (28/11; arte/meshy/PROMPTS_COCA.md): cuatro piezas sueltas, sin rig, cada una normalizada a 1 en su eje largo.
+#    · `coca_cabeza` (cabeza + cuello en columna vertical, hocico hacia +Z): se le pone por código un esqueleto de HUESOS_CUELLO huesos a lo largo del cuello + cabeza + mandíbula,
+#      con pesos sacados de la geometría (como `TrampaPared3D._modelo_con_huesos`), y los huesos siguen la MISMA Bézier de las poses.
+#    · `coca_ala` (abierta y plana, la bola del hombro en −X): rígida, dos copias en espejo que giran en una bisagra en el hombro, a media altura del cuello.
+#    · `coca_arco` (un lomo en arco, en el plano XY) y `coca_cola` (vertical, la punta en gancho): rígidas, asoman del agua hacia el centro del lago y se hunden con ella.
+#  Si falta `coca_cabeza.glb` (o USAR_MODELO = false) se dibuja el prototipo de primitivas de siempre.
+# ---------------------------------------------------------------------------------------------------------------------
+const MODELO_CABEZA: String = "res://arte/meshy/coca_cabeza.glb"
+const MODELO_ALA: String = "res://arte/meshy/coca_ala.glb"
+const MODELO_ARCO: String = "res://arte/meshy/coca_arco.glb"
+const MODELO_COLA: String = "res://arte/meshy/coca_cola.glb"
+static var USAR_MODELO: bool = true
+static var MOD_ESCALA: float = 3.8                  ## alto (u) de la pieza cabeza + cuello: el cuello mide 0,64 de eso y la cabeza 1,35 u de hocico a nuca
+static var ALA_ESCALA: float = 3.0                  ## envergadura (u) de cada ala
+static var ARCO_ESCALA: float = 2.6                 ## ancho (u) del arco de lomo
+static var COLA_ESCALA: float = 3.0                 ## alto (u) de la cola
+static var ARCO_LEJOS: float = 2.1                  ## a cuánto (u) de ella asoma el arco, y la cola
+static var COLA_LEJOS: float = 3.9
+const HUESOS_CUELLO: int = 8
+const T_BASE_CUELLO: float = -0.12                  ## el corte de abajo del cuello queda bajo el agua (la curva se alarga hacia abajo ese tanto)
+# Medidas en las coordenadas del modelo (alto 1, de y −0,5 a 0,5):
+const MOD_Y_BASE: float = -0.5
+const MOD_Y_NUCA: float = 0.14                      ## donde acaba el cuello y empieza la cabeza
+const MOD_EJE_Z: float = -0.095                     ## el eje de la columna del cuello (va de z −0,24 a 0,05)
+const MOD_PIVOTE_CABEZA: Vector3 = Vector3(0.0, 0.16, -0.095)
+const MOD_BISAGRA: Vector3 = Vector3(0.0, 0.205, 0.03)       ## la articulación de la mandíbula
+const MOD_BOCA: Vector3 = Vector3(0.0, 0.21, 0.255)          ## la punta del hocico, en la línea de la boca
+const MOD_CORONILLA: Vector3 = Vector3(0.0, 0.437, -0.02)    ## el centro del escudo craneal (donde va la runa)
+const MOD_INCL_CORONILLA: float = 0.38                       ## lo que cae el escudo hacia el hocico (rad)
+const MOD_ALA_BOLA: Vector3 = Vector3(-0.44, 0.10, 0.0)      ## la bola del hombro del ala
+const ALA_T: float = 0.45                                    ## a qué altura del cuello (0..1 de la curva) nacen las alas
+const ALA_HOMBRO: Vector3 = Vector3(0.38, 0.0, -0.38)        ## el hombro respecto al eje del cuello (X a cada lado, −Z = el lomo)
+const ESCALA_RUNA_MODELO: float = 2.2
+
+## Las poses para el modelo: la curva acaba en el PIVOTE de la cabeza (la nuca), y la cabeza lleva su propio cabeceo (`CABECEO`), porque en el modelo mira en perpendicular al cuello.
+const POSES_MODELO: Dictionary = {
+	"hundida": [Vector3(0, -4.8, 0), Vector3(0, -4.2, 0), Vector3(0, -3.6, 0), Vector3(0, -3.0, 0)],
+	"erguida": [Vector3(0, 0, 0), Vector3(0, 0.9, -0.35), Vector3(0, 1.8, -0.35), Vector3(0, 2.5, 0.0)],
+	"recogida": [Vector3(0, 0, 0), Vector3(0, 1.1, -0.9), Vector3(0, 2.2, -1.3), Vector3(0, 2.7, -0.9)],
+	"lanzada": [Vector3(0, 0, 0), Vector3(0, 1.0, 0.4), Vector3(0, 0.5, 1.6), Vector3(0, 0.95, 2.1)],      # baja: el haz de agua sale horizontal de la boca, a la altura del pecho de la jugadora
+	"varada": [Vector3(0, 0, 0), Vector3(0, 0.9, 0.7), Vector3(0, 0.45, 1.9), Vector3(0, 0.7, 2.6)],
+	"calma": [Vector3(0, 0, 0), Vector3(0, 0.9, -0.3), Vector3(0, 1.7, -0.2), Vector3(0, 2.3, 0.2)],
+}
+## Cabeceo de la cabeza en cada pose (rad; 0 = hocico horizontal, positivo = mira hacia abajo).
+const CABECEO: Dictionary = {"hundida": 0.0, "erguida": 0.35, "recogida": -0.2, "lanzada": 0.08, "varada": 0.05, "calma": 0.5}
+## Las alas en cada fase: [barrido hacia atrás (rad; 0 = abiertas de lado, 1,4 = plegadas contra el lomo), alzado (rad; positivo = puntas arriba)].
+const ALAS_FASE: Dictionary = {
+	Fase.SUMERGIDA: [1.4, -0.9], Fase.EMERGE: [1.0, -0.35], Fase.ACECHA: [0.9, -0.25], Fase.POSE: [0.15, 0.35],
+	Fase.CHORRO: [0.45, 0.1], Fase.HUNDE: [1.4, -0.9], Fase.VARADA: [0.1, -0.35], Fase.CALMA: [1.2, -0.6],
+}
+
 var fase: int = Fase.SUMERGIDA
 var vida: float = VIDA
 var vida_max: float = VIDA
@@ -121,6 +174,27 @@ var _lanz_reg: Lanzador3D = null
 var _marcas_raiz: Node3D = null                     ## las piedras y burbujas de las pozas (top_level: no siguen a la Coca)
 var _burbujas: Dictionary = {}                      ## poza → Node3D con sus burbujas (visible solo si la poza está libre)
 var _t_marcas: float = 0.0
+# El modelo de Meshy
+var _con_modelo: bool = false
+var _esq: Skeleton3D = null
+var _ancla: Node3D = null                           ## sigue al hueso de la cabeza (lleva la runa)
+var _ancla_alas: Node3D = null                      ## sigue al cuello a la altura ALA_T
+var _alas: Array[Node3D] = []                       ## las dos bisagras
+var _ala_barrido: float = 1.4
+var _ala_alzado: float = -0.9
+var _lejos: Node3D = null                           ## el arco y la cola (top_level: en el agua, hacia el centro del lago)
+var _cabeceo: float = 0.0
+# El chorro dibujado con el haz de agua de la jugadora (28/11)
+static var CHORRO_CON_HAZ: bool = true              ## false = la caja azul del prototipo
+static var CHORRO_GLIFOS: int = 3                   ## cuántas ᛁ lleva el hechizo del dibujo: da el grosor del haz (1 = fino … más = grueso)
+var chorro_desde: Vector3 = Vector3.ZERO            ## de dónde a dónde va el último chorro (mundo): la boca y el final del rectángulo del aviso
+var chorro_hasta: Vector3 = Vector3.ZERO
+var chorros_con_haz: int = 0
+var chorro_choques: Array = []                      ## contra qué chocó el último chorro: [{punto, normal, tipo}] (el tope que lo recorta, la jugadora si la pilla)
+var _chorro_toy: Node3D = null
+var _hechizo_chorro: Hechizo = null
+var _cab_desde: float = 0.0
+var _cab_hasta: float = 0.0
 
 
 ## El cuerpo que reciben los hechizos (capa de reactivos, como el del verraco).
@@ -157,6 +231,7 @@ func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node) -
 	celda = pozas[0] if not pozas.is_empty() else bajio
 	casa = _centro_agua(celda)
 	position = casa
+	_con_modelo = USAR_MODELO and ResourceLoader.exists(MODELO_CABEZA)
 	_poner_pose("hundida")
 	_construir()
 	_construir_marcas()
@@ -287,12 +362,16 @@ func _jugadora_viva() -> bool:
 	return j != null and not bool(j.get("muerto"))
 
 
-## ¿Sigue siendo una poza por la que puede salir? Es agua y no la tapa un sólido de la jugadora (tierra apilada o una barrera viva).
+## ¿Sigue siendo una poza por la que puede salir? Es agua y no la tapa la losa de tierra + suelo de la jugadora (ni tierra apilada).
 func poza_libre(c: Vector2i) -> bool:
 	if not Terreno3D.en_mapa(c) or not Lanzador3D.es_agua(c):
 		return false
+	if Terreno3D.plataformas_tierra.has(c):
+		return false                                               # 28/11: la losa de tierra + suelo la tapa (lo único que la tapa en el juego)
 	if Terreno3D.celda_solida(c, 0):
 		return false
+	if not Lanzador3D.POZAS_CON_MURO:
+		return true                                                # un muro (ᛁ vertical) plantado en el agua no la tapa
 	var l: Lanzador3D = lanzador()
 	return l == null or l.solidez_en(Vector3(_centro_agua(c).x, Terreno3D.alto_suelo + 0.8, _centro_agua(c).z)) == null
 
@@ -326,6 +405,7 @@ func _salir_por(c: Vector2i, por_bajio: bool) -> void:
 	ultimo_emerger = c
 	position = _centro_agua(c)
 	_mirar_a_la_jugadora(true)
+	_colocar_lejos()
 	emergencias += 1
 	PlayLog.event("coca_emerge", {"celda": [c.x, c.y], "bajio": por_bajio})
 	emerge.emit(c)
@@ -401,9 +481,8 @@ func _golpear_con_chorro() -> void:
 	var rel: Vector3 = j.global_position - global_position
 	rel.y = 0.0
 	var lado: Vector3 = Vector3(-dir.z, 0.0, dir.x)
-	var a: float = rel.dot(dir)
 	var l: float = rel.dot(lado)
-	if a < 0.0 or a > _largo_u or absf(l) > ANCHO_CHORRO + RADIO_JUGADORA:
+	if not jugadora_en_chorro():
 		return
 	var vida0: float = float(j.get("vida"))
 	if j.has_method("recibir_dano"):
@@ -493,21 +572,31 @@ func _temblar(intensidad: float) -> void:
 #  Poses y dibujo (primitivas: una cadena de esferas sobre una Bézier cúbica)
 # ---------------------------------------------------------------------------------------------------------------------
 
+## Las poses que tocan: las del modelo o las de las primitivas.
+func _tabla_poses() -> Dictionary:
+	return POSES_MODELO if _con_modelo else POSES
+
+
 func _poner_pose(nombre: String) -> void:
 	_pose.clear()
-	for p in (POSES[nombre] as Array):
+	for p in (_tabla_poses()[nombre] as Array):
 		_pose.append(p as Vector3)
 	_pose_desde = _pose.duplicate()
 	_pose_hasta = _pose.duplicate()
 	_pose_t = 1.0
 	_pose_dur = 0.001
+	_cabeceo = float(CABECEO[nombre])
+	_cab_desde = _cabeceo
+	_cab_hasta = _cabeceo
 
 
 ## Cambiar de pose: interpola los 4 puntos desde la que se dibuja ahora hasta la de `nombre`, en `dur` s.
 func _pose_hacia(nombre: String, dur: float, suave: int = Suave.SUAVE) -> void:
 	_pose_desde = _pose.duplicate()
+	_cab_desde = _cabeceo
+	_cab_hasta = float(CABECEO[nombre])
 	_pose_hasta.clear()
-	for p in (POSES[nombre] as Array):
+	for p in (_tabla_poses()[nombre] as Array):
 		_pose_hasta.append(p as Vector3)
 	_pose_dur = maxf(dur, 0.001)
 	_pose_t = 0.0
@@ -575,6 +664,10 @@ func _construir() -> void:
 	_mat_runa.emission_enabled = true
 	_mat_runa.emission = COLOR_AMBAR
 	_mat_runa.emission_energy_multiplier = 0.0
+	if _con_modelo and _construir_modelo():
+		_construir_cuerpo_hechizos()
+		return
+	_con_modelo = false
 	# El cuello: SEGMENTOS esferas, de RADIO_BASE a RADIO_PUNTA.
 	for i in range(SEGMENTOS):
 		var r: float = lerpf(RADIO_BASE, RADIO_PUNTA, float(i) / float(SEGMENTOS - 1))
@@ -593,18 +686,37 @@ func _construir() -> void:
 		var cr: MeshInstance3D = _caja("Cresta%d" % k, Vector3(0.06, 0.34, 0.16), Vector3(0.0, 0.3, 0.05 + 0.25 * float(k)), _mat_cuerpo, _cabeza)
 		cr.rotation.x = -0.35
 	# La runa (ᛃ Jera, a grandes rasgos): un parche crema en la frente con dos trazos que son su material propio, oscuro apagado y emisivo ámbar encendido.
+	_construir_runa(_cabeza, Vector3(0.0, 0.21, 0.55), -PI * 0.5, 1.0, crema)      # el quad mira hacia arriba
+	# Dos arcos de cuerpo detrás de la poza (5 esferas en semicírculo cada uno): suben y bajan con desfase y se hunden con ella.
+	for k in range(2):
+		var arco := Node3D.new()
+		arco.name = "Arco%d" % k
+		_raiz.add_child(arco)
+		var zc: float = -2.4 - 2.2 * float(k)
+		for j in range(5):
+			var a: float = PI * float(j) / 4.0
+			var e: MeshInstance3D = _esfera("Lomo%d" % j, 0.34, _mat_cuerpo, arco)
+			e.position = Vector3(0.0, 0.9 * sin(a) - 0.2, zc + 0.9 * cos(a))
+		_arcos.append(arco)
+	_construir_cuerpo_hechizos()
+
+
+## La runa: dos trazos de material propio (oscuro apagado, emisivo ámbar encendido) que giran juntos; con `parche`, sobre un cuadrado de ese material (las primitivas; en el modelo el parche es el escudo craneal).
+func _construir_runa(padre: Node3D, pos: Vector3, giro_x: float, escala: float, parche_mat: Material) -> void:
 	_runa = Node3D.new()
 	_runa.name = "Runa"
-	_runa.position = Vector3(0.0, 0.21, 0.55)
-	_runa.rotation.x = -PI * 0.5                                  # el quad mira hacia arriba
-	_cabeza.add_child(_runa)
-	var parche := MeshInstance3D.new()
-	parche.name = "Parche"
-	var qp := QuadMesh.new()
-	qp.size = Vector2(0.3, 0.3)
-	parche.mesh = qp
-	parche.material_override = crema
-	_runa.add_child(parche)
+	_runa.position = pos
+	_runa.rotation.x = giro_x
+	_runa.scale = Vector3.ONE * escala
+	padre.add_child(_runa)
+	if parche_mat != null:
+		var parche := MeshInstance3D.new()
+		parche.name = "Parche"
+		var qp := QuadMesh.new()
+		qp.size = Vector2(0.3, 0.3)
+		parche.mesh = qp
+		parche.material_override = parche_mat
+		_runa.add_child(parche)
 	_runa_giro = Node3D.new()
 	_runa_giro.name = "Giro"
 	_runa_giro.position = Vector3(0.0, 0.0, 0.005)
@@ -619,18 +731,10 @@ func _construir() -> void:
 		trazo.position = Vector3(0.05 * float(lado), 0.045 * float(lado), 0.0)
 		trazo.rotation.z = 0.45
 		_runa_giro.add_child(trazo)
-	# Dos arcos de cuerpo detrás de la poza (5 esferas en semicírculo cada uno): suben y bajan con desfase y se hunden con ella.
-	for k in range(2):
-		var arco := Node3D.new()
-		arco.name = "Arco%d" % k
-		_raiz.add_child(arco)
-		var zc: float = -2.4 - 2.2 * float(k)
-		for j in range(5):
-			var a: float = PI * float(j) / 4.0
-			var e: MeshInstance3D = _esfera("Lomo%d" % j, 0.34, _mat_cuerpo, arco)
-			e.position = Vector3(0.0, 0.9 * sin(a) - 0.2, zc + 0.9 * cos(a))
-		_arcos.append(arco)
-	# El cuerpo que recibe los hechizos.
+
+
+## El cuerpo que recibe los hechizos.
+func _construir_cuerpo_hechizos() -> void:
 	_cuerpo = CuerpoCoca.new()
 	_cuerpo.name = "Cuerpo"
 	add_child(_cuerpo)
@@ -649,6 +753,9 @@ func _ajustar_cuerpo() -> void:
 	if fase == Fase.VARADA:
 		caja.size = Vector3(1.4, 1.3, 4.0)
 		_forma.position = Vector3(0.0, 0.45, 1.6)
+	elif _con_modelo:
+		caja.size = Vector3(1.6, 4.0, 2.2)                           # el modelo es más alto y la cabeza sale hacia delante
+		_forma.position = Vector3(0.0, 1.9, 0.3)
 	else:
 		caja.size = Vector3(1.4, 3.0, 1.6)
 		_forma.position = Vector3(0.0, 1.3, 0.1)
@@ -663,6 +770,10 @@ func _animar(delta: float) -> void:
 	var k: float = _suavizar(_pose_t / _pose_dur, _pose_suave)
 	for i in range(4):
 		_pose[i] = _pose_desde[i].lerp(_pose_hasta[i], k)
+	_cabeceo = lerpf(_cab_desde, _cab_hasta, k)
+	var alas: Array = ALAS_FASE[fase]
+	_ala_barrido = move_toward(_ala_barrido, float(alas[0]), delta * 3.5)
+	_ala_alzado = move_toward(_ala_alzado, float(alas[1]), delta * 3.5)
 	# Lo que asoma del agua, la luz de la runa, la boca y la onda.
 	var objetivo_fuera: float = 0.0 if (fase == Fase.SUMERGIDA or fase == Fase.HUNDE) else 1.0
 	_k_fuera = move_toward(_k_fuera, objetivo_fuera, delta / maxf(EMERGE_S if objetivo_fuera > _k_fuera else HUNDE_S, 0.05))
@@ -681,37 +792,299 @@ func _dibujar(_delta: float) -> void:
 	if _raiz == null:
 		return
 	var visible_cuello: bool = fase != Fase.SUMERGIDA
-	for i in range(SEGMENTOS):
-		var t: float = float(i) / float(SEGMENTOS)
-		var p: Vector3 = bezier(_pose, t)
-		p.x += 0.08 * t * sin(_tiempo * 2.0 - t * 4.0) * _amp
-		_segmentos[i].position = p
-		_segmentos[i].visible = visible_cuello
-	var pc: Vector3 = bezier(_pose, 1.0)
-	pc.x += 0.08 * sin(_tiempo * 2.0 - 4.0) * _amp
-	var tg: Vector3 = tangente(_pose, 1.0)
-	_cabeza.position = pc
-	_cabeza.visible = visible_cuello
-	if tg.length() > 0.001:
-		var z: Vector3 = tg.normalized()
-		var ref: Vector3 = Vector3.UP if absf(z.dot(Vector3.UP)) < 0.98 else Vector3.BACK
-		var x: Vector3 = ref.cross(z).normalized()
-		_cabeza.basis = Basis(x, z.cross(x), z)
-	_mandibula.rotation.x = _apertura
+	if _con_modelo:
+		_dibujar_modelo(visible_cuello)
+	else:
+		for i in range(SEGMENTOS):
+			var t: float = float(i) / float(SEGMENTOS)
+			var p: Vector3 = bezier(_pose, t)
+			p.x += 0.08 * t * sin(_tiempo * 2.0 - t * 4.0) * _amp
+			_segmentos[i].position = p
+			_segmentos[i].visible = visible_cuello
+		var pc: Vector3 = bezier(_pose, 1.0)
+		pc.x += 0.08 * sin(_tiempo * 2.0 - 4.0) * _amp
+		var tg: Vector3 = tangente(_pose, 1.0)
+		_cabeza.position = pc
+		_cabeza.visible = visible_cuello
+		if tg.length() > 0.001:
+			var z: Vector3 = tg.normalized()
+			var ref: Vector3 = Vector3.UP if absf(z.dot(Vector3.UP)) < 0.98 else Vector3.BACK
+			var x: Vector3 = ref.cross(z).normalized()
+			_cabeza.basis = Basis(x, z.cross(x), z)
+		_mandibula.rotation.x = _apertura
 	_mat_runa.albedo_color = COLOR_RUNA_APAGADA.lerp(COLOR_AMBAR, _runa_luz)
 	_mat_runa.emission_energy_multiplier = 3.0 * _runa_luz
-	_mat_cuerpo.emission_enabled = _destello > 0.0
-	_mat_cuerpo.emission = Color.WHITE
-	_mat_cuerpo.emission_energy_multiplier = 1.5
+	if _mat_cuerpo != null:
+		_mat_cuerpo.emission_enabled = _destello > 0.0
+		_mat_cuerpo.emission = Color.WHITE
+		_mat_cuerpo.emission_energy_multiplier = 1.5
 	for n in range(_arcos.size()):
 		var arco: Node3D = _arcos[n]
 		arco.visible = _k_fuera > 0.01
 		arco.position.y = 0.15 * sin(_tiempo * 1.8 + float(n) * 2.1) - (1.0 - _k_fuera) * 2.5
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+#  El modelo de Meshy: montaje y pose
+# ---------------------------------------------------------------------------------------------------------------------
+
+## La primera malla de un .glb y su material: [Mesh, Material], o [] si no está.
+static func _malla_glb(ruta: String) -> Array:
+	if not ResourceLoader.exists(ruta):
+		return []
+	var escena: PackedScene = load(ruta) as PackedScene
+	if escena == null:
+		return []
+	var suelto: Node = escena.instantiate()
+	var pila: Array = [suelto]
+	var res: Array = []
+	while not pila.is_empty() and res.is_empty():
+		var n: Node = pila.pop_back()
+		pila.append_array(n.get_children())
+		var mi: MeshInstance3D = n as MeshInstance3D
+		if mi != null and mi.mesh != null:
+			res = [mi.mesh, mi.get_active_material(0)]
+	suelto.free()
+	return res
+
+
+## La misma malla reflejada en X (vértices y normales con la X cambiada de signo y los triángulos dados la vuelta), con su material.
+static func _malla_espejada(m: Mesh) -> ArrayMesh:
+	var a: Array = m.surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var nor: PackedVector3Array = a[Mesh.ARRAY_NORMAL] if a[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+	for i in v.size():
+		v[i].x = -v[i].x
+	for i in nor.size():
+		nor[i].x = -nor[i].x
+	a[Mesh.ARRAY_VERTEX] = v
+	if not nor.is_empty():
+		a[Mesh.ARRAY_NORMAL] = nor
+	a[Mesh.ARRAY_TANGENT] = null                                  # sin mapa de normales no hacen falta
+	if a[Mesh.ARRAY_INDEX] != null:
+		var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
+		for t in range(0, idx.size() - 2, 3):
+			var tmp: int = idx[t + 1]
+			idx[t + 1] = idx[t + 2]
+			idx[t + 2] = tmp
+		a[Mesh.ARRAY_INDEX] = idx
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	am.surface_set_material(0, m.surface_get_material(0))
+	return am
+
+
+## Una pieza rígida (ala, arco, cola): su malla tal cual, a `escala`, con `centro` (coordenadas del modelo) puesto en el origen del nodo.
+static func _pieza_rigida(nombre: String, datos: Array, escala: float, centro: Vector3) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.name = nombre
+	mi.mesh = datos[0] as Mesh
+	mi.scale = Vector3.ONE * escala
+	mi.position = -centro * escala
+	return mi
+
+
+## Monta la cabeza con su esqueleto, la runa en el escudo, las alas, el arco y la cola. Devuelve false si no hay modelo de cabeza (y entonces se dibujan las primitivas).
+func _construir_modelo() -> bool:
+	var datos: Array = _malla_glb(MODELO_CABEZA)
+	if datos.is_empty():
+		return false
+	var a: Array = (datos[0] as Mesh).surface_get_arrays(0)
+	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
+	var n: int = HUESOS_CUELLO
+	var huesos := PackedInt32Array()
+	var ws := PackedFloat32Array()
+	huesos.resize(v.size() * 4)
+	ws.resize(v.size() * 4)
+	for i in v.size():
+		var p: Vector3 = v[i]
+		# Cabeza: por encima de una línea inclinada (la garganta, delante, empieza más abajo que la nuca, detrás). Mandíbula: de la cabeza, lo que queda bajo la línea de la boca y por delante de la bisagra.
+		var w_cab: float = smoothstep(0.12, 0.26, p.y + 0.5 * (p.z - MOD_EJE_Z))
+		var w_man: float = w_cab * (1.0 - smoothstep(0.19, 0.215, p.y)) * smoothstep(0.03, 0.10, p.z)
+		var u: float = clampf((p.y - MOD_Y_BASE) / (MOD_Y_NUCA - MOD_Y_BASE), 0.0, 1.0) * float(n - 1)
+		var k0: int = mini(int(floor(u)), n - 2)
+		var f: float = u - float(k0)
+		huesos[i * 4] = k0
+		huesos[i * 4 + 1] = k0 + 1
+		huesos[i * 4 + 2] = n
+		huesos[i * 4 + 3] = n + 1
+		ws[i * 4] = (1.0 - w_cab) * (1.0 - f)
+		ws[i * 4 + 1] = (1.0 - w_cab) * f
+		ws[i * 4 + 2] = w_cab - w_man
+		ws[i * 4 + 3] = w_man
+		v[i] = p * MOD_ESCALA
+	a[Mesh.ARRAY_VERTEX] = v
+	a[Mesh.ARRAY_BONES] = huesos
+	a[Mesh.ARRAY_WEIGHTS] = ws
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, a)
+	var mat: Material = (datos[1] as Material).duplicate() if datos[1] != null else null
+	am.surface_set_material(0, mat)
+	_mat_cuerpo = mat as StandardMaterial3D                      # el destello blanco al recibir daño
+	_esq = Skeleton3D.new()
+	_esq.name = "Esqueleto"
+	_raiz.add_child(_esq)
+	var skin := Skin.new()
+	for k in range(n):                                           # los del cuello van sueltos (sin padre): cada uno se coloca sobre la curva
+		_esq.add_bone("Cuello%d" % k)
+		var piv: Vector3 = Vector3(0.0, lerpf(MOD_Y_BASE, MOD_Y_NUCA, float(k) / float(n - 1)), MOD_EJE_Z) * MOD_ESCALA
+		_esq.set_bone_rest(k, Transform3D(Basis(), piv))
+		skin.add_bind(k, Transform3D(Basis(), piv).affine_inverse())
+	_esq.add_bone("Cabeza")
+	_esq.set_bone_rest(n, Transform3D(Basis(), MOD_PIVOTE_CABEZA * MOD_ESCALA))
+	skin.add_bind(n, Transform3D(Basis(), MOD_PIVOTE_CABEZA * MOD_ESCALA).affine_inverse())
+	_esq.add_bone("Mandibula")
+	_esq.set_bone_parent(n + 1, n)
+	_esq.set_bone_rest(n + 1, Transform3D(Basis(), (MOD_BISAGRA - MOD_PIVOTE_CABEZA) * MOD_ESCALA))
+	skin.add_bind(n + 1, Transform3D(Basis(), MOD_BISAGRA * MOD_ESCALA).affine_inverse())
+	_esq.reset_bone_poses()
+	var malla := MeshInstance3D.new()
+	malla.name = "Malla"
+	malla.mesh = am
+	malla.skin = skin
+	_esq.add_child(malla)
+	malla.skeleton = NodePath("..")
+	# `_cabeza`: un nodo vacío con +Z hacia el hocico y la punta de la boca en (0, 0, PUNTA_CABEZA_Z), como la cabeza de primitivas (de ahí sale el chorro: `punta_boca`).
+	_cabeza = Node3D.new()
+	_cabeza.name = "Cabeza"
+	_raiz.add_child(_cabeza)
+	_ancla = Node3D.new()
+	_ancla.name = "AnclaCabeza"
+	_raiz.add_child(_ancla)
+	# La runa, sobre el escudo craneal (sin parche: el parche es el escudo), inclinada como él.
+	_construir_runa(_ancla, (MOD_CORONILLA - MOD_PIVOTE_CABEZA) * MOD_ESCALA + Vector3(0.0, 0.03, 0.0), -PI * 0.5 + MOD_INCL_CORONILLA, ESCALA_RUNA_MODELO, null)
+	# Las alas: una malla, dos copias en espejo, cada una con su bisagra en la bola del hombro.
+	var ala: Array = _malla_glb(MODELO_ALA)
+	if not ala.is_empty():
+		_ancla_alas = Node3D.new()
+		_ancla_alas.name = "AnclaAlas"
+		_raiz.add_child(_ancla_alas)
+		# La izquierda es una malla espejada de verdad (no una escala negativa: con ella el ala salía a oscuras).
+		var ala_izq: Array = [_malla_espejada(ala[0] as Mesh), ala[1]]
+		for lado in [1.0, -1.0]:
+			var bisagra := Node3D.new()
+			bisagra.name = "AlaDerecha" if lado > 0.0 else "AlaIzquierda"
+			bisagra.position = Vector3(ALA_HOMBRO.x * float(lado), ALA_HOMBRO.y, ALA_HOMBRO.z)
+			_ancla_alas.add_child(bisagra)
+			bisagra.add_child(_pieza_rigida("Ala", ala if lado > 0.0 else ala_izq, ALA_ESCALA, Vector3(MOD_ALA_BOLA.x * float(lado), MOD_ALA_BOLA.y, MOD_ALA_BOLA.z)))
+			_alas.append(bisagra)
+	# El arco de lomo y la cola: en el agua, en coordenadas del mundo (no giran con ella cuando acecha).
+	var arco: Array = _malla_glb(MODELO_ARCO)
+	var cola: Array = _malla_glb(MODELO_COLA)
+	if not arco.is_empty() or not cola.is_empty():
+		_lejos = Node3D.new()
+		_lejos.name = "ArcoYCola"
+		_lejos.top_level = true
+		add_child(_lejos)
+		if not arco.is_empty():
+			var pa: MeshInstance3D = _pieza_rigida("Arco", arco, ARCO_ESCALA, Vector3(0.0, -0.3, 0.0))      # los pies del arco (y −0,3) en el origen
+			var na := Node3D.new()
+			na.name = "Arco"
+			na.position = Vector3(0.0, -0.25, ARCO_LEJOS)
+			na.rotation.y = PI * 0.5                                 # el arco viene en el plano XY: se pone a lo largo de la línea hacia la cola
+			na.add_child(pa)
+			_lejos.add_child(na)
+		if not cola.is_empty():
+			var pc: MeshInstance3D = _pieza_rigida("Cola", cola, COLA_ESCALA, Vector3(0.0, -0.5, 0.0))      # la base de la cola en el origen
+			var nc := Node3D.new()
+			nc.name = "Cola"
+			nc.position = Vector3(0.0, -0.5, COLA_LEJOS)
+			nc.rotation.y = -PI * 0.5                                # el gancho de la punta (hacia +X en el modelo) mira hacia fuera
+			nc.add_child(pc)
+			_lejos.add_child(nc)
+		_colocar_lejos()
+	return true
+
+
+## El arco y la cola asoman a un costado, en casillas de AGUA que no sean la suya; si no caben los dos, se prueban otros rumbos (el otro costado, y algo hacia atrás o hacia delante).
+func _colocar_lejos() -> void:
+	if _lejos == null:
+		return
+	var centro: Vector3 = Vector3.ZERO
+	for c in pozas:
+		centro += _centro_agua(c)
+	# De LADO respecto a donde mira (no delante: taparían su cabeza y el chorro), por el costado que da al centro del lago.
+	var al_centro: Vector3 = (centro / float(maxi(pozas.size(), 1))) - position
+	var lado: Vector3 = Vector3(-dir.z, 0.0, dir.x)
+	var hacia: Vector3 = lado if al_centro.dot(lado) >= 0.0 else -lado
+	var mejor: Vector3 = hacia
+	var mejor_n: int = -1
+	for ang in [0.0, 0.4, -0.4, PI, PI - 0.4, PI + 0.4, 0.9, -0.9, PI - 0.9, PI + 0.9]:
+		var d: Vector3 = hacia.rotated(Vector3.UP, float(ang))
+		var cuantas: int = 0
+		for lejos in [ARCO_LEJOS, COLA_LEJOS]:
+			var c: Vector2i = Terreno3D.celda_de(position + d * float(lejos))
+			if c != celda and Terreno3D.en_mapa(c) and Lanzador3D.es_agua(c) and not Terreno3D.celda_solida(c, 0) and not Terreno3D.plataformas_tierra.has(c):
+				cuantas += 1
+		if cuantas > mejor_n:
+			mejor_n = cuantas
+			mejor = d
+		if cuantas == 2:
+			break
+	_lejos.global_transform = Transform3D(Basis(Vector3.UP, atan2(mejor.x, mejor.z)), position)
+
+
+## Un punto de la curva del cuello; por debajo de 0 sigue recta hacia abajo (el tramo sumergido).
+func _punto_curva(t: float) -> Vector3:
+	var p: Vector3 = (_pose[0] + tangente(_pose, 0.0) * t) if t < 0.0 else bezier(_pose, t)
+	p.x += 0.10 * maxf(t, 0.0) * sin(_tiempo * 2.0 - t * 4.0) * _amp
+	return p
+
+
+## Lo que se inclina el cuello hacia delante en ese punto de la curva (rad; 0 = vertical, PI/2 = tendido hacia +Z con el vientre abajo).
+func _inclinacion_curva(t: float) -> float:
+	var tg: Vector3 = tangente(_pose, clampf(t, 0.0, 1.0))
+	return atan2(tg.z, tg.y) if tg.length() > 0.001 else 0.0
+
+
+## Coloca los huesos sobre la curva de la pose, la cabeza con su cabeceo, la mandíbula, las alas, el arco y la cola.
+func _dibujar_modelo(se_ve: bool) -> void:
+	_esq.visible = se_ve
+	var n: int = HUESOS_CUELLO
+	for k in range(n):
+		var fr: float = float(k) / float(n - 1)
+		var t: float = lerpf(T_BASE_CUELLO, 1.0, fr)
+		# Los últimos huesos van girando hacia el cabeceo de la cabeza, para que la nuca no haga un codo.
+		var incl: float = lerpf(_inclinacion_curva(t), _cabeceo, 0.5 * smoothstep(0.6, 1.0, fr))
+		_esq.set_bone_pose_position(k, _punto_curva(t))
+		_esq.set_bone_pose_rotation(k, Quaternion(Vector3.RIGHT, incl))
+	var pc: Vector3 = _punto_curva(1.0)
+	var giro := Quaternion(Vector3.RIGHT, _cabeceo)
+	_esq.set_bone_pose_position(n, pc)
+	_esq.set_bone_pose_rotation(n, giro)
+	_esq.set_bone_pose_rotation(n + 1, Quaternion(Vector3.RIGHT, _apertura))
+	_ancla.transform = Transform3D(Basis(giro), pc)
+	_ancla.visible = se_ve
+	_cabeza.transform = _ancla.transform * Transform3D(Basis(), (MOD_BOCA - MOD_PIVOTE_CABEZA) * MOD_ESCALA - Vector3(0.0, -0.05, PUNTA_CABEZA_Z))
+	if _ancla_alas != null:
+		_ancla_alas.visible = se_ve
+		_ancla_alas.transform = Transform3D(Basis(Vector3.RIGHT, _inclinacion_curva(ALA_T)), _punto_curva(ALA_T))
+		for i in range(_alas.size()):
+			var bate: float = 0.06 * sin(_tiempo * 1.6 + float(i) * 0.4) * _amp
+			var lado: float = 1.0 if i == 0 else -1.0                # la izquierda gira al revés (es la espejada)
+			_alas[i].basis = Basis(Vector3.UP, _ala_barrido * lado) * Basis(Vector3.BACK, (_ala_alzado + bate) * lado)
+	if _lejos != null:
+		_lejos.visible = _k_fuera > 0.01
+		for h in _lejos.get_children():
+			var nodo: Node3D = h as Node3D
+			var es_cola: bool = nodo.name == "Cola"
+			var alto: float = COLA_ESCALA if es_cola else ARCO_ESCALA * 0.6
+			nodo.position.y = (-0.5 if es_cola else -0.25) - (1.0 - _k_fuera) * (alto + 0.3) + 0.12 * sin(_tiempo * 1.8 + (2.1 if es_cola else 0.0))
+			if es_cola:
+				nodo.rotation.x = 0.10 * sin(_tiempo * 1.3)
+				nodo.rotation.z = 0.08 * sin(_tiempo * 1.7 + 1.0)
+
+
 ## El chorro: una caja azul claro semitransparente desde la boca hasta el primer sólido (o el alcance).
 func _dibujar_chorro() -> void:
 	_quitar_chorro()
+	# De dónde a dónde: de la boca (donde queda al acabar de lanzarse) al final del rectángulo del aviso.
+	var boca: Vector3 = _boca_lanzada()
+	chorro_desde = global_transform * boca
+	chorro_hasta = global_position + dir * maxf(_largo_u, boca.z + 0.5)
+	chorro_hasta.y = Terreno3D.alto_suelo
+	if CHORRO_CON_HAZ and _dibujar_chorro_haz():
+		return
 	_chorro_mesh = MeshInstance3D.new()
 	_chorro_mesh.name = "Chorro"
 	var bm := BoxMesh.new()
@@ -727,6 +1100,61 @@ func _dibujar_chorro() -> void:
 	_chorro_mesh.material_override = mat
 	add_child(_chorro_mesh)
 	_colocar_chorro()
+
+
+## 28/11 (Pablo: «para el chorro usa el mismo haz de agua»): el chorro se dibuja con el MISMO haz de agua de un hechizo de la jugadora (agua + ᛁ horizontal: `VfxToyJuego.haz_suelto`, con su gas,
+## su salpicadura y su rocío). Solo es el dibujo: el daño sigue siendo el del rectángulo del aviso. Devuelve false si el juego no dibuja el agua con toys (y entonces sale la caja del prototipo).
+func _dibujar_chorro_haz() -> bool:
+	var toys: VfxToyJuego = _mundo.get_node_or_null("VfxToyJuego") as VfxToyJuego if _mundo != null else null
+	if toys == null:
+		return false
+	if _hechizo_chorro == null:
+		var runa: RuneData = load("res://nucleo/water_rune.tres") as RuneData
+		if runa == null:
+			return false
+		_hechizo_chorro = Hechizo.construir(runa, {"linea_x": maxi(CHORRO_GLIFOS, 1)})
+	# 28/11 (Pablo: «haz que el agua choque volumétricamente»): el haz sabe contra qué choca. El sólido que lo recorta (pared, muro de tierra) es su TOPE: el gas se abre contra él; y la jugadora
+	# es un cuerpo sólido para este haz: el agua la rodea en vez de atravesarla, y si la pilla, salpica en ella.
+	chorro_choques = []
+	var cuerpos: Array = []
+	if chorro_cortado():
+		var tope: Vector3 = global_position + dir * (_largo_u + Terreno3D.casilla * 0.125)
+		var en_x: bool = absf(dir.x) >= absf(dir.z)                # la cara golpeada, recta como las casillas
+		chorro_choques.append({"punto": Vector3(tope.x, chorro_desde.y, tope.z), "normal": Vector3(-signf(dir.x), 0.0, 0.0) if en_x else Vector3(0.0, 0.0, -signf(dir.z)), "tipo": "muro"})
+	var j: Node3D = jugadora()
+	if j != null and not bool(j.get("muerto")):
+		cuerpos.append(j)
+		if jugadora_en_chorro():
+			chorro_choques.append({"punto": Vector3(j.global_position.x, chorro_desde.y, j.global_position.z), "normal": -dir, "tipo": "enemigo"})
+	_chorro_toy = toys.haz_suelto("agua", _hechizo_chorro, chorro_desde, chorro_hasta, Terreno3D.alto_suelo, CHORRO_S, chorro_choques, cuerpos)
+	if _chorro_toy == null:
+		return false
+	chorros_con_haz += 1
+	return true
+
+
+## ¿El chorro se ha recortado contra un sólido antes de su alcance?
+func chorro_cortado() -> bool:
+	return _largo_u < ALCANCE_CHORRO_CASILLAS * Terreno3D.casilla - 0.01
+
+
+## ¿Está la jugadora dentro del rectángulo del chorro (el del aviso)? Es la misma cuenta del golpe.
+func jugadora_en_chorro() -> bool:
+	var j: Node3D = jugadora()
+	if j == null:
+		return false
+	var rel: Vector3 = j.global_position - global_position
+	rel.y = 0.0
+	var a: float = rel.dot(dir)
+	return a >= 0.0 and a <= _largo_u and absf(rel.dot(Vector3(-dir.z, 0.0, dir.x))) <= ANCHO_CHORRO + RADIO_JUGADORA
+
+
+## Dónde queda la boca (local de la Coca) con la pose «lanzada» ya puesta: de ahí nace el haz (la cabeza tarda T_CHORRO_A_LANZADA en llegar).
+func _boca_lanzada() -> Vector3:
+	if not _con_modelo:
+		return punta_boca()
+	var fin: Vector3 = (POSES_MODELO["lanzada"] as Array)[3] as Vector3
+	return fin + Basis(Vector3.RIGHT, float(CABECEO["lanzada"])) * ((MOD_BOCA - MOD_PIVOTE_CABEZA) * MOD_ESCALA)
 
 
 ## La punta de la boca (local de la Coca): el morro del cráneo (centrado en z 0,4 y largo 1,0, así que acaba en 0,9), un poco por debajo del eje de la cabeza.

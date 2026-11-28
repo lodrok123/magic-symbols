@@ -8,17 +8,19 @@ extends "res://herramientas/escenario_base.gd"
 ##   5. con las 3 pozas tapadas emerge por el bajío y queda VARADA con la runa encendida: los tres elementos le quitan vida (×1);
 ##   6. pasados VARADA_S se hunde y vuelve al ciclo;
 ##   7. `reiniciar` (y la muerte de la jugadora) la devuelven al principio;
-##   7b. la TIERRA DE VERDAD (tierra + barrera, `lanzar_pagina_ya`) se levanta sobre una poza (`Lanzador3D.pozas_tapables`, las registra la Coca; el bajío NO) y la deja no libre; sobre agua que no es
-##       poza se sigue rechazando («es agua»); la losa no sube a una poza; sobre ella emergida («está la Coca») no se construye; al caducar, la poza vuelve a ser agua y queda libre; y tres
-##       hechizos reales (uno por poza) la mandan al bajío, VARADA;
+##   7b. 28/11 (Pablo: «tiene que salir con suelo + tierra, no con línea. Línea I es un muro, la línea horizontal púas que salen»): la poza se tapa con la LOSA de tierra + suelo + flecha
+##       tendida desde la orilla (`GlifoSuelo.plan_tramo`; las pozas las registra la Coca en `Lanzador3D.pozas_tapables`, el bajío NO): salta el agua de en medio, deja la poza no libre, caduca sola,
+##       no se tiende con la Coca emergida ahí ni hacia agua sin poza; a 3 casillas hace falta una línea más; el muro (ᛁ vertical) y las púas (ᛁ horizontal) NO la tapan; y tres hechizos reales
+##       (uno por poza) la mandan al bajío, VARADA;
 ##   8. a vida 0 NO muere: se CALMA (runa girada 180° y encendida), emite `calmada`, no ataca ni reacciona más, y `reiniciar` no la despierta.
 ##   + el chorro SALE DE LA BOCA (su caja arranca a < 0,4 u de la punta de la cabeza y sigue la dirección horizontal del aviso) y NO queda ningún aviso rojo vivo en VARADA, CALMA ni SUMERGIDA.
-## Los apartados 3b, 4 y 5 TAPAN las pozas a mano (una `Lanzador3D.SolidezV2`, la misma clase que levanta la barrera, y `Terreno3D.alturas`) para no depender del tiempo de lanzar; el 7b es el camino real.
+## El apartado 5 TAPA las pozas a mano (la misma losa, con `Lanzador3D.levantar_plataforma_tierra`) para no depender del tiempo de lanzar; el 7b es el camino real. El 3b pone una `SolidezV2` en tierra firme para cortar el chorro.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca.gd
 
 const RUTA: String = "res://escenas/PruebaSalaCoca.tscn"
 const POZAS: Array = [Vector2i(5, 4), Vector2i(7, 5), Vector2i(9, 4)]
 const BAJIO: Vector2i = Vector2i(3, 6)
+const NORTE: Vector3 = Vector3(0, 0, -1)
 var co: Coca3D = null
 var j: Jugador3D = null
 var _tapas: Array = []
@@ -55,7 +57,32 @@ func _tapar(c: Vector2i) -> Lanzador3D.SolidezV2:
 	return s
 
 
+## La losa de tierra + suelo sobre la poza `c`, puesta a mano (dura 600 s).
+func _tapar_poza(c: Vector2i) -> void:
+	var cs: Array[Vector2i] = [c]
+	lanzador.levantar_plataforma_tierra(cs, 600.0, Terreno3D.alto_suelo)
+
+
+## Lanza de verdad (como el libro) `elemento` + `glifos` con la jugadora en `desde` apuntando hacia `dir` (lo que nace de ella: el suelo, el tramo).
+func _lanzar_hacia(elemento: String, glifos: Array, desde: Vector2i, dir: Vector3) -> bool:
+	colocar_jugador(desde)
+	lanzador.select_page(0)
+	lanzador.clear_sequence()
+	lanzador.place_element(elemento)
+	for g in glifos:
+		lanzador.place_sigil(String(g))
+	lanzador.cooldown_left[0] = 0.0
+	var pies: Vector3 = Terreno3D.centro_de(desde, Terreno3D.y_pies(desde))
+	return lanzador.lanzar_pagina_ya(0, pies + dir.normalized() * Terreno3D.casilla, dir.normalized())
+
+
+func _quitar_losas() -> void:
+	for pl in lanzador._plataformas_tierra.duplicate():
+		lanzador._deshacer_plataforma_tierra(pl)
+
+
 func _destapar() -> void:
+	_quitar_losas()
 	for s in _tapas:
 		if is_instance_valid(s):
 			lanzador._solideces_v2.erase(s)
@@ -104,6 +131,7 @@ func _marcas_bien() -> bool:
 
 ## Deshace los bloques de tierra y las barreras vivas que dejaron los hechizos (no las `_tapas` de a mano).
 func _limpiar_hechizos() -> void:
+	_quitar_losas()
 	for b in lanzador._bloques.duplicate():
 		lanzador._deshacer_bloque(b)
 	for sv in lanzador._solideces_v2.duplicate():
@@ -158,6 +186,9 @@ func _escenario() -> void:
 	_ok("0 la Coca registra sus 3 pozas en el Lanzador como tapables, y no el bajío", registradas, str(lanzador.pozas_tapables.keys()))
 	_ok("0 el anillo de piedras y las burbujas están montados en las 3 pozas (6 piedras y 3 burbujas cada una) y en el bajío no hay marca",
 		co._burbujas.size() == 3 and not co._burbujas.has(BAJIO) and co._marcas_raiz != null and co._marcas_raiz.get_child_count() == 3 and _marcas_bien())
+	_ok("0 el modelo de Meshy está montado: esqueleto de %d huesos (cuello + cabeza + mandíbula), dos alas, arco y cola, y la runa sobre la cabeza" % (Coca3D.HUESOS_CUELLO + 2),
+		co._con_modelo and co._esq != null and co._esq.get_bone_count() == Coca3D.HUESOS_CUELLO + 2 and co._alas.size() == 2 and co._lejos != null and co._lejos.get_child_count() == 2
+		and co._runa != null and co._runa.get_parent() == co._ancla)
 	co.emerge.connect(func(c: Vector2i) -> void: _emergidas.append(c))
 	co.varada.connect(func() -> void: _varadas += 1)
 	co.calmada.connect(func() -> void: _calmadas += 1)
@@ -209,6 +240,14 @@ func _escenario() -> void:
 	co._salir_por(Vector2i(5, 4), false)
 	_ok("2 emerge por (5,4) mirando a la jugadora", Terreno3D.celda_de(co.global_position) == Vector2i(5, 4) and absf(angle_difference(co.rotation.y, 0.0)) < 0.05)
 	await _esperar_fase(Coca3D.Fase.ACECHA, 2.0)
+	var lejos_bien: bool = co._lejos != null and co._lejos.visible
+	var lejos_donde: String = ""
+	if co._lejos != null:
+		for h in co._lejos.get_children():
+			var cl: Vector2i = Terreno3D.celda_de((h as Node3D).global_position)
+			lejos_bien = lejos_bien and Lanzador3D.es_agua(cl) and cl != co.celda
+			lejos_donde += " %s %s" % [h.name, cl]
+	_ok("2 emergida, el arco y la cola asoman en casillas de AGUA que no son la suya", lejos_bien, lejos_donde)
 	_poner_jugadora(Vector2i(13, 4))
 	var yaw0: float = co.rotation.y
 	await avanzar_s(0.3)
@@ -224,6 +263,7 @@ func _escenario() -> void:
 	var yaw_pose: float = co.rotation.y
 	await avanzar_s(Coca3D.POSE_S * 0.5)
 	_ok("2 en la pose se queda quieta (ni se mueve ni gira)", co.fase == Coca3D.Fase.POSE and co.global_position.distance_to(p_pose) < 0.01 and absf(angle_difference(co.rotation.y, yaw_pose)) < 0.001)
+	_ok("2 en la pose abre las alas (barrido %.2f rad; plegadas son 1,40)" % co._ala_barrido, co._ala_barrido < 0.3 and co._ala_alzado > 0.2)
 	_ok("2 el chorro llega a ALCANCE_CHORRO_CASILLAS o hasta la pared (largo %.1f)" % co._largo_u, co._largo_u > 3.0 * Terreno3D.casilla and co._largo_u <= Coca3D.ALCANCE_CHORRO_CASILLAS * Terreno3D.casilla + 0.01)
 
 	# --- 3 · el chorro hiere a la jugadora en la línea ---
@@ -232,25 +272,36 @@ func _escenario() -> void:
 	await _esperar_fase(Coca3D.Fase.CHORRO, 2.0)
 	var vj: float = j.vida
 	_ok("3 el chorro hiere a la jugadora en la línea (DANO_CHORRO %.0f) y la aparta" % Coca3D.DANO_CHORRO, co.fase == Coca3D.Fase.CHORRO and co.golpes_jugadora == golpes0 + 1 and vj < v0, "vida %.1f → %.1f" % [v0, vj])
-	_ok("3 en CHORRO hay una caja de chorro desde la boca y desaparece al acabar", co._chorro_mesh != null and is_instance_valid(co._chorro_mesh))
+	# 28/11 (Pablo: «para el chorro usa el mismo haz de agua»): el dibujo es el haz de agua de un hechizo de la jugadora (un AguaToy de VfxToyJuego), no la caja azul del prototipo.
+	var toy_c: Node3D = co._chorro_toy
+	_ok("3 en CHORRO el dibujo es el haz de agua de la jugadora (un AguaToy; %d haces) y no hay caja" % co.chorros_con_haz,
+		toy_c != null and is_instance_valid(toy_c) and toy_c is AguaToy and co.chorros_con_haz >= 1 and co._chorro_mesh == null)
 	await avanzar_s(0.3)                                        # la cabeza ya está en su sitio (T_CHORRO_A_LANZADA = 0,15 s)
-	var cm: MeshInstance3D = co._chorro_mesh
-	if cm != null and is_instance_valid(cm) and co.fase == Coca3D.Fase.CHORRO:
-		var gt: Transform3D = cm.global_transform
-		var largo_c: float = (cm.mesh as BoxMesh).size.z
-		var origen_c: Vector3 = gt.origin + gt.basis.z * (largo_c * 0.5)          # looking_at apunta -Z hacia el final: +Z es la boca
-		var fin_c: Vector3 = gt.origin - gt.basis.z * (largo_c * 0.5)
-		var punta: Vector3 = co._cabeza.global_transform * Vector3(0.0, 0.0, 0.9)    # el morro del cráneo (centrado en z 0,4 y de largo 1,0)
-		var horiz: Vector3 = Vector3(fin_c.x - origen_c.x, 0.0, fin_c.z - origen_c.z).normalized()
-		var a_fin: float = Vector3(fin_c.x - co.global_position.x, 0.0, fin_c.z - co.global_position.z).length()
-		_ok("3 el origen del chorro está a menos de 0,4 u de la punta de la cabeza (%.2f u)" % origen_c.distance_to(punta), origen_c.distance_to(punta) < 0.4)
-		_ok("3 el chorro sigue la dirección horizontal del aviso (dot %.3f), acaba donde el rectángulo (%.2f u de %.2f) y cae poco desde la boca (%.2f u)" % [horiz.dot(co.dir), a_fin, co._largo_u, origen_c.y - fin_c.y],
-			horiz.dot(co.dir) > 0.99 and absf(a_fin - co._largo_u) < 0.1 and origen_c.y - fin_c.y >= 0.0 and origen_c.y - fin_c.y < 1.6)
+	if co.fase == Coca3D.Fase.CHORRO:
+		var punta: Vector3 = co._cabeza.global_transform * Vector3(0.0, 0.0, 0.9)    # la punta del hocico
+		var horiz: Vector3 = Vector3(co.chorro_hasta.x - co.chorro_desde.x, 0.0, co.chorro_hasta.z - co.chorro_desde.z).normalized()
+		var a_fin: float = Vector3(co.chorro_hasta.x - co.global_position.x, 0.0, co.chorro_hasta.z - co.global_position.z).length()
+		var sobre_suelo: float = co.chorro_desde.y - Terreno3D.alto_suelo
+		_ok("3 el haz nace a menos de 0,4 u de la punta de la cabeza (%.2f u)" % co.chorro_desde.distance_to(punta), co.chorro_desde.distance_to(punta) < 0.4)
+		_ok("3 el haz sigue la dirección horizontal del aviso (dot %.3f), acaba donde el rectángulo (%.2f u de %.2f) y sale a la altura de la jugadora (%.2f u sobre el suelo)" % [horiz.dot(co.dir), a_fin, co._largo_u, sobre_suelo],
+			horiz.dot(co.dir) > 0.99 and absf(a_fin - co._largo_u) < 0.1 and sobre_suelo > 0.2 and sobre_suelo < 1.6)
 	else:
 		_ok("3 el chorro sigue en pie 0,3 s después de empezar (para medir su origen)", false)
+	# 28/11 (Pablo: «haz que el agua choque volumétricamente»): el haz sabe contra qué choca: la jugadora que pilla y la pared donde acaba.
+	var tipos_c: Array = []
+	for ch in co.chorro_choques:
+		tipos_c.append(String((ch as Dictionary)["tipo"]))
+	var en_ella: bool = false
+	for ch in co.chorro_choques:
+		if String((ch as Dictionary)["tipo"]) == "enemigo":
+			var pc: Vector3 = (ch as Dictionary)["punto"]
+			en_ella = Vector2(pc.x - j.global_position.x, pc.z - j.global_position.z).length() < 2.5      # el empuje ya la ha apartado algo
+	_ok("3 el haz choca con la jugadora que pilla (un choque sobre ella) y con la pared donde acaba (su tope): %s" % str(tipos_c), en_ella and tipos_c.has("muro") and co.chorro_cortado())
 	await _esperar_fase(Coca3D.Fase.HUNDE, 2.0)
-	await avanzar(3)
-	_ok("3 el chorro desaparece al acabar", co._chorro_mesh == null or co._chorro_mesh.is_queued_for_deletion())
+	var t_haz: float = 0.0
+	while is_instance_valid(toy_c) and t_haz < 4.0:
+		t_haz += await avanzar_s(0.1)
+	_ok("3 el haz se apaga solo al acabar el chorro (%.1f s después de hundirse)" % t_haz, not is_instance_valid(toy_c))
 	_ok("3 y no queda ningún aviso rojo vivo al hundirse", _avisos_vivos() == 0)
 
 	# --- 3b · con un sólido en medio, no ---
@@ -268,6 +319,13 @@ func _escenario() -> void:
 	_ok("3 con una barrera en medio el chorro NO hiere a la jugadora", co.golpes_jugadora == golpes1 and is_equal_approx(j.vida, v1), "vida %.1f → %.1f" % [v1, j.vida])
 	_ok("3 y el aviso y el chorro se recortan en el primer sólido (largo %.1f < la distancia a la jugadora %.1f)" % [largo_tapado, 3.5 * Terreno3D.casilla],
 		largo_tapado < 3.5 * Terreno3D.casilla and is_equal_approx(largo_aviso, largo_tapado))
+	var tope_b: Dictionary = co.chorro_choques[0] if not co.chorro_choques.is_empty() else {}
+	var d_tope: float = Vector2((tope_b["punto"] as Vector3).x - co.global_position.x, (tope_b["punto"] as Vector3).z - co.global_position.z).length() if not tope_b.is_empty() else -1.0
+	var pilla: bool = false
+	for ch in co.chorro_choques:
+		pilla = pilla or String((ch as Dictionary)["tipo"]) == "enemigo"
+	_ok("3 con la barrera en medio el tope del haz es la barrera (a %.2f u; el chorro mide %.2f) y no hay choque con la jugadora" % [d_tope, largo_tapado],
+		not tope_b.is_empty() and String(tope_b["tipo"]) == "muro" and d_tope >= largo_tapado and d_tope < largo_tapado + Terreno3D.casilla * 0.3 and not pilla)
 	await _destapar()
 
 	# --- 4 · fuera de VARADA es invulnerable; sumergida no reacciona ---
@@ -306,9 +364,8 @@ func _escenario() -> void:
 
 	# --- 5 · tapadas las pozas: sale por el bajío y queda varada ---
 	_sumergir()
-	_tapar(Vector2i(5, 4))
-	_tapar(Vector2i(7, 5))
-	Terreno3D.alturas[Vector2i(9, 4)] = 1                       # la tercera, con la tierra apilada (lo que levantaría un bloque)
+	for c5 in POZAS:
+		_tapar_poza(c5)                                          # la losa de tierra + suelo, puesta a mano
 	await avanzar(2)
 	var libres: int = co.pozas_libres().size()
 	_poner_jugadora(Vector2i(3, 8))
@@ -316,7 +373,7 @@ func _escenario() -> void:
 	var varadas0: int = _varadas
 	co._t = 99.0
 	await avanzar(2)
-	_ok("5 con las 3 pozas tapadas (2 barreras y 1 con tierra) ninguna está libre y emerge por el bajío", libres == 0 and co.fase == Coca3D.Fase.EMERGE and co.celda == BAJIO and _emergidas == [BAJIO], "libres %d · celda %s" % [libres, co.celda])
+	_ok("5 con las 3 pozas tapadas (tres losas de tierra) ninguna está libre y emerge por el bajío", libres == 0 and co.fase == Coca3D.Fase.EMERGE and co.celda == BAJIO and _emergidas == [BAJIO], "libres %d · celda %s" % [libres, co.celda])
 	await _esperar_fase(Coca3D.Fase.VARADA, 2.0)
 	var t_ini: float = reloj.t
 	await avanzar_s(0.6)
@@ -371,88 +428,70 @@ func _escenario() -> void:
 	_ok("7 al reaparecer la jugadora (G1) vuelve a empezar", co.reinicios == rein0 + 2 and is_equal_approx(co.vida, co.vida_max) and co.fase == Coca3D.Fase.SUMERGIDA)
 	_poner_jugadora(Vector2i(3, 8), 100.0)
 
-	# --- 7b · la TIERRA DE VERDAD sobre las pozas (tierra + barrera lanzada con `lanzar_pagina_ya`, como el libro) ---
+	# --- 7b · 28/11 (Pablo: «tiene que salir con suelo + tierra, no con línea. Línea I es un muro, la línea horizontal púas que salen»): la poza se tapa con la LOSA de tierra + suelo + flecha, y con nada más ---
 	co.set_physics_process(false)                               # quieta y sumergida mientras se mide (se reanuda al final)
+	Hechizo.MURO_POR_GEOMETRIA = true
 	await _destapar()
 	_limpiar_hechizos()
 	_sumergir()
-	var mot_poza: String = lanzador.puede_construir_en(POZAS[1])
-	var mot_agua: String = lanzador.puede_construir_en(Vector2i(6, 5))
-	var mot_bajio: String = lanzador.puede_construir_en(BAJIO)
-	_ok("7b `puede_construir_en`: la poza (7,5) admite tierra («%s»); el agua del lago que no es poza (6,5) («%s») y el bajío («%s») se siguen rechazando" % [mot_poza, mot_agua, mot_bajio],
-		mot_poza == "" and mot_agua == "es agua" and mot_bajio == "es agua")
-	# Tierra real sobre la poza (7,5), desde 3 casillas.
-	var lago0: float = _agua_lago()
-	var t_lanz: float = reloj.t
-	var salio: bool = _lanzar_en("tierra", ["barrera"], POZAS[1], Vector2i(7, 8))
+	await avanzar_s(0.5)
+	# Desde la orilla (7,7) hacia el norte: (7,6) es agua sin poza (se salta) y (7,5) es la poza, a 2 casillas: el tramo base (2) la alcanza.
+	var salio: bool = _lanzar_hacia("tierra", ["suelo", "flecha"], Vector2i(7, 7), NORTE)
 	await avanzar_s(0.8)
-	var bl: Dictionary = _bloque_en(POZAS[1])
-	var duracion: float = float(bl["resta"]) + (reloj.t - t_lanz) if not bl.is_empty() else 0.0
-	var visible_bloque: bool = false
-	if not bl.is_empty():
-		for nodo in (bl["nodos"] as Array):
-			var n3: Node3D = nodo as Node3D
-			visible_bloque = visible_bloque or (is_instance_valid(n3) and n3.is_inside_tree() and n3.visible and n3.global_position.y > Terreno3D.alto_agua)
-	_ok("7b tierra + barrera real sobre la poza (7,5) SALE y levanta un bloque (%d bloque, altura %d, dura ~%.1f s)" % [lanzador._bloques.size(), Terreno3D.altura_en(POZAS[1]), duracion],
-		salio and not bl.is_empty() and Terreno3D.altura_en(POZAS[1]) >= 1 and visible_bloque)
-	_ok("7b … y la deja NO libre: ya no es agua, la Coca no saldrá por ella, y las otras dos siguen libres", not co.poza_libre(POZAS[1]) and not Lanzador3D.es_agua(POZAS[1]) and co.poza_libre(POZAS[0]) and co.poza_libre(POZAS[2]))
-	var lago1: float = _agua_lago()
-	_ok("7b el agua que aparta no se pierde (lago %.3f → %.3f)" % [lago0, lago1], absf(lago1 - lago0) < 0.02 * maxf(lago0, 0.001))
-	_limpiar_hechizos()
-	await avanzar_s(0.5)
-	_ok("7b al deshacerse el bloque, la poza vuelve a admitir tierra", lanzador.puede_construir_en(POZAS[1]) == "")
-	# La Coca emergida en una poza: ahí no se construye.
-	co._salir_por(POZAS[2], false)                              # emerge por (9,4): ahí está la Coca
-	var mot_coca: String = lanzador.puede_construir_en(POZAS[2])
-	var salio_coca: bool = _lanzar_en("tierra", ["barrera"], POZAS[2], Vector2i(9, 7))
-	await avanzar_s(0.8)
-	_ok("7b con la Coca emergida en la poza (9,4) no se construye («%s»): el hechizo se rechaza antes de cobrar, sin bloque ni barrera, y la poza sigue libre" % mot_coca,
-		mot_coca == "está la Coca" and not salio_coca and _bloque_en(POZAS[2]).is_empty() and Terreno3D.altura_en(POZAS[2]) == 0 and co.poza_libre(POZAS[2]), "el hechizo salió: %s" % str(salio_coca))
-	_limpiar_hechizos()
-	_sumergir()
-	await avanzar_s(0.5)
-	# Agua que NO es poza: se rechaza con el hechizo real.
-	var salio_agua: bool = _lanzar_en("tierra", ["barrera"], Vector2i(6, 5), Vector2i(6, 8))
-	await avanzar_s(0.8)
-	_ok("7b tierra + barrera real sobre agua que NO es poza (6,5): no levanta bloque ni altura y sigue siendo agua", _bloque_en(Vector2i(6, 5)).is_empty() and Terreno3D.altura_en(Vector2i(6, 5)) == 0 and Lanzador3D.es_agua(Vector2i(6, 5)), "el hechizo salió: %s" % str(salio_agua))
-	_limpiar_hechizos()
-	await avanzar_s(0.5)
-	# La losa (tierra sola) no sube a una poza.
-	var salio_losa: bool = _lanzar_en("tierra", [], POZAS[1], Vector2i(7, 8))
-	await avanzar_s(0.5)
-	_ok("7b tierra sola (la losa) sobre la poza no levanta ninguna losa ni bloque, y la poza sigue siendo agua libre", Terreno3D.plataformas_tierra.is_empty() and _bloque_en(POZAS[1]).is_empty() and co.poza_libre(POZAS[1]), "el hechizo salió: %s" % str(salio_losa))
-	# Caduca: la poza vuelve a ser agua y queda libre.
-	await avanzar_s(0.5)
-	_lanzar_en("tierra", ["barrera"], POZAS[1], Vector2i(7, 8))
-	await avanzar_s(0.6)
-	var hubo: bool = not _bloque_en(POZAS[1]).is_empty() and not co.poza_libre(POZAS[1])
+	_ok("7b tierra + suelo + flecha desde la orilla (7,7) tiende una losa sobre la poza (7,5), y no sobre el agua de en medio (7,6)",
+		salio and Terreno3D.plataformas_tierra.has(POZAS[1]) and not Terreno3D.plataformas_tierra.has(Vector2i(7, 6)), "salió %s · losas %s" % [str(salio), str(Terreno3D.plataformas_tierra.keys())])
+	_ok("7b … y la deja NO libre; las otras dos siguen libres", not co.poza_libre(POZAS[1]) and co.poza_libre(POZAS[0]) and co.poza_libre(POZAS[2]))
 	var t_cad: float = reloj.t
-	while not _bloque_en(POZAS[1]).is_empty() and reloj.t - t_cad < 40.0:
+	while Terreno3D.plataformas_tierra.has(POZAS[1]) and reloj.t - t_cad < 40.0:
 		await avanzar_s(1.0 / 30.0)
-	var caducado: float = reloj.t - t_cad
-	_ok("7b el bloque caduca solo (%.1f s más tarde) y se va: altura 0" % caducado, hubo and _bloque_en(POZAS[1]).is_empty() and Terreno3D.altura_en(POZAS[1]) == 0)
-	var t_agua: float = reloj.t
-	while not (Lanzador3D.es_agua(POZAS[1]) and co.poza_libre(POZAS[1])) and reloj.t - t_agua < 30.0:
-		await avanzar_s(1.0 / 30.0)
-	var vuelta: float = reloj.t - t_agua
-	var lago2: float = _agua_lago()
-	_ok("7b al caducar, la poza vuelve a ser agua y queda libre (%.1f s después; profundidad %.2f u; lago %.3f → %.3f)" % [vuelta, Terreno3D.agua_sim.profundidad_casilla(POZAS[1]), lago0, lago2],
-		Lanzador3D.es_agua(POZAS[1]) and co.poza_libre(POZAS[1]) and absf(lago2 - lago0) < 0.05 * maxf(lago0, 0.001))
-	await avanzar_s(3.0)
-	_aviso("7b el agua tras 3 s más de asentarse", "poza (7,5) %.3f u · vecinas (6,5) %.3f (8,5) %.3f (7,4) %.3f (7,6) %.3f · lago %.3f" % [Terreno3D.agua_sim.profundidad_casilla(POZAS[1]), Terreno3D.agua_sim.profundidad_casilla(Vector2i(6, 5)),
-		Terreno3D.agua_sim.profundidad_casilla(Vector2i(8, 5)), Terreno3D.agua_sim.profundidad_casilla(Vector2i(7, 4)), Terreno3D.agua_sim.profundidad_casilla(Vector2i(7, 6)), _agua_lago()])
-	# Las tres pozas tapadas con hechizos reales: sale por el bajío y queda varada (¿da tiempo dentro de lo que dura la tierra?).
+	var duro: float = reloj.t - t_cad + 0.8
+	_ok("7b la losa caduca sola (duró %.1f s) y la poza vuelve a quedar libre" % duro, not Terreno3D.plataformas_tierra.has(POZAS[1]) and co.poza_libre(POZAS[1]) and duro > 2.0)
+	# Con la Coca emergida en esa poza no se tiende.
+	co._salir_por(POZAS[1], false)
+	var salio_coca: bool = _lanzar_hacia("tierra", ["suelo", "flecha"], Vector2i(7, 7), NORTE)
+	await avanzar_s(0.6)
+	_ok("7b con la Coca emergida en la poza (7,5) no se tiende: se rechaza antes de cobrar y la poza sigue libre", not salio_coca and not Terreno3D.plataformas_tierra.has(POZAS[1]) and co.poza_libre(POZAS[1]), "el hechizo salió: %s" % str(salio_coca))
+	_sumergir()
 	_limpiar_hechizos()
 	await avanzar_s(0.5)
+	# Hacia agua sin ninguna poza al alcance: el agua corta el tramo, como siempre.
+	var salio_agua: bool = _lanzar_hacia("tierra", ["suelo", "flecha"], Vector2i(6, 7), NORTE)
+	await avanzar_s(0.6)
+	_ok("7b hacia agua sin poza al alcance (desde (6,7)) no se tiende nada", not salio_agua and Terreno3D.plataformas_tierra.is_empty(), "el hechizo salió: %s · losas %s" % [str(salio_agua), str(Terreno3D.plataformas_tierra.keys())])
+	_limpiar_hechizos()
+	await avanzar_s(0.5)
+	# La poza (5,4) está a 3 casillas de la orilla: el tramo de 2 no llega; con una línea más (3), sí.
+	var salio_corta: bool = _lanzar_hacia("tierra", ["suelo", "flecha"], Vector2i(5, 7), NORTE)
+	await avanzar_s(0.6)
+	var corta_tapa: bool = Terreno3D.plataformas_tierra.has(POZAS[0])
+	_limpiar_hechizos()
+	await avanzar_s(0.5)
+	var salio_larga: bool = _lanzar_hacia("tierra", ["suelo", "flecha", "linea_x"], Vector2i(5, 7), NORTE)
+	await avanzar_s(0.8)
+	_ok("7b la poza (5,4) está a 3 casillas: el tramo de 2 no la tapa y con una línea más (3) sí", not corta_tapa and salio_larga and Terreno3D.plataformas_tierra.has(POZAS[0]) and not co.poza_libre(POZAS[0]),
+		"corto salió %s y tapó %s · largo salió %s" % [str(salio_corta), str(corta_tapa), str(salio_larga)])
+	_limpiar_hechizos()
+	await avanzar_s(0.5)
+	# El muro y las púas no tapan.
+	var salio_muro: bool = _lanzar_en("tierra", ["linea_z"], POZAS[1], Vector2i(7, 8))
+	await avanzar_s(0.8)
+	_ok("7b tierra + ᛁ vertical (el muro) NO tapa la poza: sigue libre, sin bloque ni altura", co.poza_libre(POZAS[1]) and _bloque_en(POZAS[1]).is_empty() and Terreno3D.altura_en(POZAS[1]) == 0, "el hechizo salió: %s" % str(salio_muro))
+	_limpiar_hechizos()
+	await avanzar_s(0.5)
+	var salio_puas: bool = _lanzar_en("tierra", ["linea_x"], POZAS[1], Vector2i(7, 8))
+	await avanzar_s(0.8)
+	_ok("7b tierra + ᛁ horizontal (las púas) tampoco la tapa", co.poza_libre(POZAS[1]) and _bloque_en(POZAS[1]).is_empty(), "el hechizo salió: %s" % str(salio_puas))
+	_limpiar_hechizos()
+	await avanzar_s(1.0)
+	# Las tres pozas con hechizos reales (uno por poza, desde la orilla): sale por el bajío y queda varada.
 	var t_tres: float = reloj.t
 	var tiempos: Array = []
 	var lanzados: int = 0
-	var lanza: Array = [[Vector2i(5, 4), Vector2i(5, 7)], [Vector2i(7, 5), Vector2i(7, 8)], [Vector2i(9, 4), Vector2i(9, 7)]]
-	for par in lanza:
+	for par in [[Vector2i(5, 7), ["suelo", "flecha", "linea_x"]], [Vector2i(7, 7), ["suelo", "flecha"]], [Vector2i(9, 7), ["suelo", "flecha", "linea_x"]]]:
 		var intentos: float = 0.0
 		var hecho: bool = false
 		while not hecho and intentos < 8.0:
-			hecho = _lanzar_en("tierra", ["barrera"], par[0], par[1])
+			hecho = _lanzar_hacia("tierra", par[1], par[0], NORTE)
 			if not hecho:
 				intentos += await avanzar_s(0.2)
 		if hecho:
@@ -461,13 +500,11 @@ func _escenario() -> void:
 			await avanzar_s(0.3)
 			while not jugador.puede_lanzar() and reloj.t - t_tres < 12.0:
 				await avanzar_s(0.1)
-	var t_lanzar: float = reloj.t - t_tres
 	var tapadas: int = 3 - co.pozas_libres().size()
 	var restan: Array = []
-	for c in POZAS:
-		var bq: Dictionary = _bloque_en(c)
-		restan.append(snappedf(float(bq["resta"]), 0.1) if not bq.is_empty() else -1.0)
-	_ok("7b las tres pozas se tapan con hechizos reales (lanzados %d de 3 en %.1f s, instantes %s; dura la tierra %.1f s; les quedaba %s s)" % [lanzados, t_lanzar, str(tiempos), duracion, str(restan)], lanzados == 3 and tapadas == 3)
+	for pl in lanzador._plataformas_tierra:
+		restan.append(snappedf(float(pl["resta"]), 0.1))
+	_ok("7b las tres pozas se tapan con tres hechizos reales de tierra + suelo + flecha (lanzados %d de 3 en %.1f s, instantes %s; a las losas les quedaba %s s)" % [lanzados, reloj.t - t_tres, str(tiempos), str(restan)], lanzados == 3 and tapadas == 3)
 	if tapadas == 3:
 		_poner_jugadora(Vector2i(3, 8), 1.0e6)
 		_emergidas.clear()
@@ -480,70 +517,16 @@ func _escenario() -> void:
 		await avanzar_s(0.3)
 		_ok("7b … y queda VARADA con la runa encendida (y sin aviso rojo)", co.fase == Coca3D.Fase.VARADA and _varadas == var0 + 1 and co._runa_luz > 0.5 and _avisos_vivos() == 0)
 	else:
-		_aviso("7b no se pudieron tapar las tres a tiempo: sin esa comprobación", "tapadas %d · lanzados %d · %.1f s" % [tapadas, lanzados, t_lanzar])
+		_aviso("7b no se pudieron tapar las tres a tiempo: sin esa comprobación", "tapadas %d · lanzados %d" % [tapadas, lanzados])
 	_limpiar_hechizos()
 	co.set_physics_process(true)
 	co.reiniciar()
 	await avanzar(3)
 	_poner_jugadora(Vector2i(3, 8), 100.0)
 	_sumergir()
-	var t_lib: float = reloj.t
-	while co.pozas_libres().size() < 3 and reloj.t - t_lib < 30.0:
-		await avanzar_s(1.0 / 30.0)
-	_ok("7b tras limpiar, las tres pozas vuelven a estar libres (agua otra vez en %.1f s)" % (reloj.t - t_lib), co.pozas_libres().size() == 3, "libres %s" % str(co.pozas_libres()))
-
-	# --- 7d · 28/11 (Pablo: «la línea vertical levanta también el muro de tierra»; barrera fuera de la demo): tierra + ᛁ VERTICAL tapa la poza igual que tierra + barrera ---
-	Hechizo.MURO_POR_GEOMETRIA = true
-	await _destapar()
-	_limpiar_hechizos()
-	_sumergir()
-	await avanzar_s(0.5)
-	var lago_d: float = _agua_lago()
-	var salio_d: bool = _lanzar_en("tierra", ["linea_z"], POZAS[1], Vector2i(7, 8))
-	await avanzar_s(0.8)
-	var bl_d: Dictionary = _bloque_en(POZAS[1])
-	_ok("7d tierra + ᛁ vertical real sobre la poza (7,5) SALE y levanta un bloque (%d bloque, altura %d)" % [lanzador._bloques.size(), Terreno3D.altura_en(POZAS[1])],
-		salio_d and not bl_d.is_empty() and Terreno3D.altura_en(POZAS[1]) >= 1)
-	_ok("7d … y la deja NO libre (ya no es agua) mientras las otras dos siguen libres", not co.poza_libre(POZAS[1]) and not Lanzador3D.es_agua(POZAS[1]) and co.poza_libre(POZAS[0]) and co.poza_libre(POZAS[2]))
-	_ok("7d el agua que aparta no se pierde (lago %.3f → %.3f)" % [lago_d, _agua_lago()], absf(_agua_lago() - lago_d) < 0.02 * maxf(lago_d, 0.001))
-	_limpiar_hechizos()
-	await avanzar_s(0.5)
-	co._salir_por(POZAS[2], false)
-	var salio_coca_d: bool = _lanzar_en("tierra", ["linea_z"], POZAS[2], Vector2i(9, 7))
-	await avanzar_s(0.8)
-	_ok("7d con la Coca emergida en la poza (9,4) tampoco se construye con ᛁ vertical (se rechaza antes de cobrar)", not salio_coca_d and _bloque_en(POZAS[2]).is_empty() and Terreno3D.altura_en(POZAS[2]) == 0 and co.poza_libre(POZAS[2]), "el hechizo salió: %s" % str(salio_coca_d))
-	_limpiar_hechizos()
-	_sumergir()
-	await avanzar_s(0.5)
-	var salio_agua_d: bool = _lanzar_en("tierra", ["linea_z"], Vector2i(6, 5), Vector2i(6, 8))
-	await avanzar_s(0.8)
-	_ok("7d tierra + ᛁ vertical sobre agua que NO es poza (6,5): no levanta nada y sigue siendo agua", _bloque_en(Vector2i(6, 5)).is_empty() and Terreno3D.altura_en(Vector2i(6, 5)) == 0 and Lanzador3D.es_agua(Vector2i(6, 5)), "el hechizo salió: %s" % str(salio_agua_d))
-	_limpiar_hechizos()
-	await avanzar_s(0.5)
-	var salio_h: bool = _lanzar_en("tierra", ["linea_x"], POZAS[1], Vector2i(7, 8))      # la horizontal es el haz de púas: no construye
-	await avanzar_s(0.8)
-	_ok("7d tierra + ᛁ HORIZONTAL (el haz de púas) no tapa la poza", _bloque_en(POZAS[1]).is_empty() and co.poza_libre(POZAS[1]), "el hechizo salió: %s" % str(salio_h))
-	_limpiar_hechizos()
-	await avanzar_s(0.5)
-	# las tres pozas con hechizos reales de tierra + ᛁ vertical → la Coca queda varada
-	var t_tres_d: float = reloj.t
-	var lanzados_d: int = 0
-	for par_d in [[Vector2i(5, 4), Vector2i(5, 7)], [Vector2i(7, 5), Vector2i(7, 8)], [Vector2i(9, 4), Vector2i(9, 7)]]:
-		var intentos_d: float = 0.0
-		var hecho_d: bool = false
-		while not hecho_d and intentos_d < 8.0:
-			hecho_d = _lanzar_en("tierra", ["linea_z"], par_d[0], par_d[1])
-			if not hecho_d:
-				intentos_d += await avanzar_s(0.2)
-		if hecho_d:
-			lanzados_d += 1
-			await avanzar_s(0.3)
-			while not jugador.puede_lanzar() and reloj.t - t_tres_d < 12.0:
-				await avanzar_s(0.1)
-	var tapadas_d: int = 3 - co.pozas_libres().size()
-	_ok("7d las tres pozas se tapan con tierra + ᛁ vertical reales (lanzados %d de 3, tapadas %d, en %.1f s)" % [lanzados_d, tapadas_d, reloj.t - t_tres_d], lanzados_d == 3 and tapadas_d == 3)
-	_limpiar_hechizos()
 	await avanzar_s(1.0)
+	_ok("7b tras limpiar, las tres pozas vuelven a estar libres", co.pozas_libres().size() == 3, "libres %s" % str(co.pozas_libres()))
+
 	# --- 7c · el aviso rojo solo vive en POSE (y su destello en CHORRO): en cualquier otra fase se quita ---
 	co.set_physics_process(false)
 	_poner_jugadora(Vector2i(5, 8), 100.0)

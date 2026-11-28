@@ -1,0 +1,112 @@
+extends "res://herramientas/escenario_base.gd"
+## Fotos del LAGO DE LA COCA (escenas/PruebaLagoCoca.tscn, 28/11) CON LA CÁMARA DEL JUEGO (la de la sala, más tumbada): lo que ve la jugadora desde la orilla.
+## Acechando en cada poza, la pose del aviso con las alas abiertas, el chorro (el haz de agua) y varada en el bajío.
+## NECESITA VENTANA:
+##   godot --path . --resolution 1280x720 --script res://herramientas/captura_lago_coca.gd -- [carpeta] [inclinación]   (por defecto res://docs/capturas/coca_lago y la de la escena)
+
+var _dir: String = "res://docs/capturas/coca_lago"
+var co: Coca3D = null
+
+
+func _foto(archivo: String) -> void:
+	await RenderingServer.frame_post_draw
+	var img: Image = root.get_viewport().get_texture().get_image()
+	img.save_png(_dir.path_join(archivo + ".png"))
+	print("foto ", archivo, "  fase ", co.fase, "  haces ", co.chorros_con_haz, "  ", img.get_size())
+
+
+func _poner(c: Vector2i, por_bajio: bool) -> void:
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co.reiniciar()
+	co._salir_por(c, por_bajio)
+
+
+func _escenario() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() > 0 and args[0] != "":
+		_dir = args[0]
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_dir) if _dir.begins_with("res://") else _dir)
+	Flags.nuevo()
+	Estado.nuevo()
+	await cargar("res://escenas/PruebaLagoCoca.tscn", true)
+	if maqueta == null:
+		return
+	if args.size() > 1 and float(args[1]) > 0.0:
+		maqueta.set("inclinacion_camara", float(args[1]))
+	var z: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
+	co = z.nodo("coca") as Coca3D
+	(jugador as Jugador3D).vida = 1.0e9
+	for cl in root.find_children("*", "CanvasLayer", true, false):
+		(cl as CanvasLayer).visible = false
+	var viejo: Array = [Coca3D.ACECHA_S, Coca3D.POSE_S, Coca3D.CHORRO_S, Coca3D.VARADA_S, Coca3D.BAJO_AGUA_S]
+	Coca3D.BAJO_AGUA_S = 999.0
+	Coca3D.ACECHA_S = 999.0
+	print("inclinación ", maqueta.get("_incl"), "  zoom ", maqueta.get("_tam_camara"), "  suelo ", Terreno3D.alto_suelo, "  agua ", Terreno3D.alto_agua)
+	# 1 · acechando en la poza del centro, la jugadora en el inicio
+	colocar_jugador(Vector2i(5, 9))
+	_poner(Vector2i(5, 4), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	await _foto("01_acecha_centro")
+	# 2 · en la poza de la derecha, la jugadora en la otra punta de la orilla
+	colocar_jugador(Vector2i(3, 8))
+	_poner(Vector2i(8, 5), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	await _foto("02_acecha_derecha")
+	# 3 · la pose del aviso (alas abiertas, rectángulo rojo)
+	Coca3D.POSE_S = 999.0
+	colocar_jugador(Vector2i(6, 10))
+	_poner(Vector2i(5, 4), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	co._empezar_pose()
+	await avanzar_s(0.7)
+	await _foto("03_aviso")
+	# 4 · el chorro: el haz de agua
+	Coca3D.CHORRO_S = 3.0
+	co._quitar_aviso()
+	co._empezar_chorro()
+	await avanzar_s(0.6)
+	await _foto("04_chorro_haz")
+	await avanzar_s(0.5)
+	await _foto("04b_chorro_haz_despues")
+	# 4c · el chorro contra un muro de tierra (tierra + ᛁ vertical, de pie): el agua se abre contra él y no llega a la jugadora
+	Coca3D.CHORRO_S = viejo[2]
+	_poner(Vector2i(5, 4), false)
+	await avanzar_s(1.6)                                     # el haz anterior se apaga
+	Repertoire.activate_all()
+	colocar_jugador(Vector2i(5, 9))
+	await avanzar_s(0.3)
+	lanzador.select_page(0)
+	lanzador.clear_sequence()
+	lanzador.place_element("tierra")
+	lanzador.place_sigil("linea_z")
+	lanzador.cooldown_left[0] = 0.0
+	var muro: bool = lanzador.lanzar_pagina_ya(0, Terreno3D.centro_de(Vector2i(5, 8), Terreno3D.y_pies(Vector2i(5, 8))), Vector3(0, 0, -1))
+	await avanzar_s(1.5)
+	await _foto("06_muro_de_tierra_de_pie")
+	Coca3D.CHORRO_S = 3.0
+	co._mirar_a_la_jugadora(true)
+	co._empezar_pose()
+	co._quitar_aviso()
+	co._empezar_chorro()
+	await avanzar_s(0.9)
+	print("muro lanzado ", muro, "  chorro cortado ", co.chorro_cortado(), "  largo ", snappedf(co._largo_u, 0.01), "  choques ", co.chorro_choques.size(), "  golpes a la jugadora ", co.golpes_jugadora)
+	await _foto("07_chorro_contra_muro")
+	for b in lanzador._bloques.duplicate():
+		lanzador._deshacer_bloque(b)
+	for sv in lanzador._solideces_v2.duplicate():
+		if is_instance_valid(sv):
+			lanzador._solideces_v2.erase(sv)
+			(sv as Node).queue_free()
+	await avanzar_s(1.0)
+	# 5 · varada en el bajío
+	Coca3D.VARADA_S = 999.0
+	colocar_jugador(Vector2i(8, 9))
+	_poner(Vector2i(6, 6), true)
+	await avanzar_s(Coca3D.EMERGE_S + 1.5)
+	await _foto("05_varada")
+	Coca3D.ACECHA_S = viejo[0]
+	Coca3D.POSE_S = viejo[1]
+	Coca3D.CHORRO_S = viejo[2]
+	Coca3D.VARADA_S = viejo[3]
+	Coca3D.BAJO_AGUA_S = viejo[4]

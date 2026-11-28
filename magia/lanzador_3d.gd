@@ -2651,6 +2651,9 @@ static func reaccion_burbuja(barrera: String, recibido: String, punto: Vector3) 
 
 ## 27/11 (decisión de Pablo): la tierra puede levantarse sobre agua SOLO en las POZAS de la Coca (casilla → true). Las registra `Coca3D` (`registrar_poza`) y las olvida al salir del árbol.
 var pozas_tapables: Dictionary = {}
+## 28/11 (Pablo: «tiene que salir con suelo + tierra, no con línea. Línea I es un muro, la línea horizontal púas que salen»): las pozas se tapan SOLO con la losa de tierra + suelo + flecha
+## (`GlifoSuelo.plan_tramo`). El muro (ᛁ vertical o barrera) ya no levanta su bloque sobre una poza: para él es agua, como cualquier otra. `true` devuelve lo del 27/11 (el bloque del muro tapa la poza).
+static var POZAS_CON_MURO: bool = false
 
 
 func registrar_poza(c: Vector2i) -> void:
@@ -2671,7 +2674,7 @@ func _la_coca_ocupa(c: Vector2i) -> bool:
 
 ## ¿Lo ÚNICO que bloquea la casilla `c` es su agua? Solo se pregunta de una poza registrada: sin barrera viva encima, el bloqueo de la letra «~» no cuenta.
 func _solo_agua_bloquea(c: Vector2i) -> bool:
-	if not pozas_tapables.has(c) or letra_de(c) != "~":
+	if not POZAS_CON_MURO or not pozas_tapables.has(c) or letra_de(c) != "~":
 		return false
 	return solidez_en(centro_de(c, Terreno3D.alto_suelo + 0.8)) == null
 
@@ -2688,7 +2691,7 @@ func puede_construir_en(c: Vector2i, niveles: int = 1, sobre_agua: bool = false)
 	if Terreno3D.plataformas_tierra.has(c):
 		return "ya hay una plataforma"
 	# 27/11 (la Coca): una POZA registrada (`registrar_poza`) admite la tierra aunque sea agua: ni «es agua», ni la letra «~», ni el bloqueo que es solo del agua. El agua que no es poza, igual que siempre.
-	var poza: bool = pozas_tapables.has(c)
+	var poza: bool = POZAS_CON_MURO and pozas_tapables.has(c)
 	if poza and _la_coca_ocupa(c):
 		return "está la Coca"
 	# El agua de un río está «bloqueada» por sí misma: el hielo que la hiela no se rechaza por eso (hielo quieto sobre agua = helarla, como antes), la tierra sí.

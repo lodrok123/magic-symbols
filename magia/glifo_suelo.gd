@@ -9,7 +9,7 @@ extends Node3D
 ##                                                        Se dibuja con la placa ya hecha (`HieloToy.Figura.SUELO`). Al acabar el tiempo el hielo se suelta solo y el agua vuelve (camino de siempre: `Lanzador3D._derretir`).
 ##          · cualquier otra casilla de suelo         →  CAPA DE ESCARCHA: hace PATINAR (`Combate3D.patinar`) a los enemigos pequeños y medianos (masa ≤ `Combate3D.MASA_MAX_PATINA`), no a los grandes.
 ##   TIERRA · casilla de VACÍO (hueco, foso)          →  PLATAFORMA DE TIERRA: la losa de siempre (`Lanzador3D.levantar_plataforma_tierra`), que se pisa mientras dura (`persiste` + `permanencia`: 8 s la tierra).
-##          · casilla de AGUA                         →  NADA (la tierra no cuaja: se rechaza antes de cobrar).
+##          · casilla de AGUA                         →  NADA (la tierra no cuaja: se rechaza antes de cobrar). Salvo las POZAS de la Coca (28/11): tierra + suelo + flecha tiende una losa sobre la poza que alcanza (`plan_tramo`).
 ##          · cualquier otra casilla de suelo         →  CAPA DE TIERRA: RALENTIZA a los enemigos (`Combate3D.lento`, el estado que ya existe) mientras la pisan.
 ##   DEMÁS elementos (fuego, agua, rayo, magma, viento, naturaleza) →  TRAMPA de un solo uso: un símbolo discreto en el suelo. Cuando un ENEMIGO entra en su casilla se ilumina con el color del elemento y
 ##                                                        EXPLOTA (`RADIO_TRAMPA_CAS` casillas): el golpe del hechizo (`Lanzador3D._golpear` → `Combate3D.golpe`, con su daño y su estado) a lo que haya, y desaparece. Sin pisar,
@@ -136,6 +136,20 @@ static func plan_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: V
 			break
 		if Terreno3D.plataformas_tierra.has(c):
 			continue                                                # ya hay una losa: se sigue por ella
+		# 28/11 (Pablo, la Coca: «tiene que salir con suelo + tierra, no con línea»): una POZA de la Coca (`Lanzador3D.pozas_tapables`) SÍ admite la losa, a la cota de la orilla, y es lo único que la tapa.
+		# El agua que hay entre la orilla y una poza que el tramo alcanza se salta (no se construye nada en ella); sin poza por delante, el agua corta el tramo como siempre.
+		if lanzador != null and Terreno3D.es_agua(c):
+			if lanzador.pozas_tapables.has(c):
+				if lanzador._la_coca_ocupa(c):
+					primero = primero if primero != "" else "está la Coca"
+					break
+				(plan["pasos"] as Array).append({"c": c, "caso": Caso.PLATAFORMA_TIERRA})
+				continue
+			var poza_delante: bool = false
+			for j in range(i + 1, largo_tramo(h) + 1):
+				poza_delante = poza_delante or lanzador.pozas_tapables.has(c0 + paso * j)
+			if poza_delante:
+				continue
 		var caso_: int = decidir("tierra", c)
 		if caso_ == Caso.NADA:
 			primero = primero if primero != "" else ("la tierra no cuaja sobre el agua" if Terreno3D.es_agua(c) else "no hay suelo")

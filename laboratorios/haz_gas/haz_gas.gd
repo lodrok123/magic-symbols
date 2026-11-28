@@ -221,6 +221,8 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	for gi in find_children("*", "GeometryInstance3D", true, false):
+		(gi as GeometryInstance3D).material_override = null      # 28/11: sin esto, al liberar el gas (cada haz de fuego o agua que acaba) salían 4 errores «Parameter "material" is null»: una pieza seguía apuntando a un material ya liberado
 	for c in [_cam, camara_juego]:
 		if c != null and is_instance_valid(c) and c.compositor == _compositor:
 			c.compositor = null

@@ -60,13 +60,17 @@ func _escenario() -> void:
 	colocar_jugador(Vector2i(8, 8))                          # a un lado de la línea del chorro (5,4)→(5,8) para que no estorbe en la foto
 	# 6 - una poza tapada por un bloque de tierra REAL (la Coca sigue sumergida: BAJO_AGUA_S = 999) y otra libre con sus burbujas. Se hace primero para que la Coca no estorbe.
 	var tapada: Vector2i = Vector2i(7, 5)
-	colocar_jugador(Vector2i(7, 8))
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)                       # al cargar ya ha podido emerger por esa poza, y con ella dentro no se tiende la losa
+	colocar_jugador(Vector2i(7, 7))                          # en la orilla, de cara a la poza (a 2 casillas)
+	await avanzar_s(0.3)
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element("tierra")
-	lanzador.place_sigil("barrera")
+	lanzador.place_sigil("suelo")                            # 28/11 (Pablo): la poza se tapa con tierra + suelo (+ flecha: el tramo desde la orilla), no con la línea
+	lanzador.place_sigil("flecha")
 	lanzador.cooldown_left[0] = 0.0
-	var salio: bool = lanzador.lanzar_pagina_ya(0, Terreno3D.centro_de(tapada, Terreno3D.y_pies(tapada)), Vector3(0, 0, -1))
+	var salio: bool = lanzador.lanzar_pagina_ya(0, Terreno3D.centro_de(Vector2i(7, 6), Terreno3D.alto_suelo), Vector3(0, 0, -1))
 	await avanzar_s(1.2)
 	colocar_jugador(Vector2i(12, 8))
 	cam.size = 11.0
@@ -77,6 +81,8 @@ func _escenario() -> void:
 	await avanzar_s(0.3)
 	print("poza tapada: lanzo ", salio, " | libre ", co.poza_libre(tapada), " | otras libres ", co.pozas_libres())
 	await _foto("06_poza_tapada")
+	for pl in lanzador._plataformas_tierra.duplicate():
+		lanzador._deshacer_plataforma_tierra(pl)
 	for bq in lanzador._bloques.duplicate():
 		lanzador._deshacer_bloque(bq)
 	for sv in lanzador._solideces_v2.duplicate():
@@ -98,6 +104,13 @@ func _escenario() -> void:
 	await avanzar_s(0.7)
 	_encuadrar(9.0, 1.2)
 	await _foto("02_recogida")
+	# 2b · la misma pose desde la orilla, de frente y algo desde arriba (como la ve la jugadora): las alas abiertas
+	cam.size = 11.0
+	cam.global_position = co.global_position + Vector3(0.0, 7.0, 9.0)
+	cam.look_at(co.global_position + Vector3(0.0, 1.8, 0.0), Vector3.UP)
+	cam.make_current()
+	await avanzar_s(0.2)
+	await _foto("02b_aviso_alas_abiertas")
 	# 3 · lanzada con el chorro
 	Coca3D.CHORRO_S = 999.0
 	colocar_jugador(Vector2i(8, 8))

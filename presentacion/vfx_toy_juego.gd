@@ -29,7 +29,8 @@ const CARGA_RADIO_MAX: float = 0.45           ## la bola de la mano de lo que NO
 const ALTO_BOLA_QUIETA_MIN: float = 0.3
 const MAX_AGUA_ELECTRICA: int = 24            ## casillas de suelo electrificado que se dibujan a la vez (cada una, un EstadoRayoToy SUPERFICIE)
 const T_ENTIDAD_ELECTRICA: float = 1.2        ## s que dura el estado electrificado dibujado en una entidad tras cada descarga (renovable)
-const TIERRA_PILAR_EXTENSION: float = 1.7     ## 422: cuánto sobresale el PILAR del TierraToy respecto a su semieje (roca central ×1,5 + las cuatro de alrededor a ×1,15): para que un pilar de una casilla la cubra justa
+const TIERRA_MURO_FONDO_MIN: float = 0.2      ## semifondo mínimo (m) con que se dibuja el muro de tierra de una casilla de fondo
+const TIERRA_PILAR_EXTENSION: float = 1.7    ## 422: cuánto sobresale el PILAR del TierraToy respecto a su semieje (roca central ×1,5 + las cuatro de alrededor a ×1,15): para que un pilar de una casilla la cubra justa
 
 ## Cuántos toys ha creado de cada elemento y el último (las pruebas y la captura lo leen).
 var creados: Dictionary = {"fuego": 0, "agua": 0, "hielo": 0, "rayo": 0, "magma": 0, "viento": 0, "tierra": 0}
@@ -653,6 +654,11 @@ func _tierra_sobre_celdas(h: Hechizo, g: Dictionary, sitios: Array, d: Vector3, 
 			giro = PI * 0.5                            # el muro se alarga por su X: lo largo va a lo largo del tiro
 			sx = float(fondo_cas) * cas * 0.5
 			sz = float(ancho_cas) * cas * 0.5
+		# 28/11 (Pablo: «el muro sale tumbado; en comparativa vfx el muro salía bien»): el MURO de una casilla de fondo se dibujaba con las rocas estiradas a TODA la casilla (2,3 u de fondo
+		# por ~0,7 de ancho y 1 de alto: troncos tumbados a lo largo del tiro). El fondo del DIBUJO es el fino del hechizo, el mismo que usa el lab (`FuegoToy.describir`: 0,23 u de semieje);
+		# el ancho y el alto siguen siendo los de las casillas y los niveles reales. La lógica (la casilla que ocupa el bloque) no cambia.
+		if fig == FuegoToy.Figura.MURO and sz <= cas * 0.5 + 0.01:
+			sz = minf(sz, maxf(float(FuegoToy.describir(h, cas)["z"]), TIERRA_MURO_FONDO_MIN))
 		var t: Node3D = _nuevo("tierra")
 		t.call("desde_hechizo", h)
 		t.call("definir", fig, sx, alto, sz, false)
@@ -744,6 +750,20 @@ func _orbes(elemento: String, hv: HechizoVivo, o: Dictionary) -> void:
 		if i > 0:
 			_sin_luz(t)
 		_orbes_vivos.append({"toy": weakref(t), "hv": weakref(hv), "i": i})
+
+
+## 28/11 (la Coca): el MISMO haz que dibuja un hechizo de la jugadora, pedido desde fuera (un enemigo que escupe): de `desde` (la boca) a `hasta`, con el eje a la altura de `desde` sobre `suelo`.
+## Solo dibuja; el daño lo pone quien lo pide. Devuelve el toy (o null si no se dibuja con toys ese elemento o no caben más).
+## `choques`: dónde choca según quien lo pide, con el formato de `HechizoVivo._haz_choques` ([{punto, normal, tipo «muro» | «enemigo» | «objeto»}]): el agua se abre ahí (salpicadura del toy, tope del gas).
+## `cuerpos`: nodos que el gas trata como obstáculo sólido solo en este haz (la jugadora): el agua los rodea de verdad, no los atraviesa.
+func haz_suelto(elemento: String, h: Hechizo, desde: Vector3, hasta: Vector3, suelo: float, vida: float, choques: Array = [], cuerpos: Array = []) -> Node3D:
+	if h == null or not activo() or not usa_toy(elemento) or _mundo == null or not is_instance_valid(_mundo) or _vivos >= MAX_VIVOS:
+		return null
+	var antes: int = int(creados[elemento])
+	var largo: float = Vector3(hasta.x - desde.x, 0.0, hasta.z - desde.z).length()
+	h.set_meta(META_VIDA_EXACTA, true)
+	_haz(elemento, h, {"desde": desde, "hasta": hasta, "largo": largo, "choques": choques, "cuerpos_solidos": cuerpos}, suelo, vida, desde)
+	return ultimo if int(creados[elemento]) > antes else null
 
 
 ## Un haz (ᛁ): del cast point a la punta que calculó la lógica; su largo es el recorrido real (se para en un muro), la altura de su eje la de la mano.

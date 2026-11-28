@@ -1150,6 +1150,18 @@ var _panel_luz: PanelLuz3D = null                   ## F3: panel de luz del mapa
 var _foco: Vector3 = Vector3.ZERO
 var _tam_camara: float = ZOOM_INICIAL
 var _incl: float = INCLINACION
+## 28/11 (Pablo, sala de la Coca: «el enemigo es poco visible, usaría una cámara más inclinada»): inclinación y zoom PROPIOS de la sala, fijos durante todo el nivel (la cámara sigue sin girar ni
+## cambiar de vista jugando). `inclinacion_camara` son grados desde la vertical (como INCLINACION: más = más tumbada, se ve más de lado y más lejos); 0 = la de siempre. `zoom_camara` 0 = el de siempre.
+@export var inclinacion_camara: float = 0.0:
+	set(v):
+		inclinacion_camara = v
+		if v > 0.0:
+			_incl = v
+@export var zoom_camara: float = 0.0:
+	set(v):
+		zoom_camara = v
+		if v > 0.0:
+			_tam_camara = v
 ## 4/11 (Pablo, tras el Bosque 02): la cámara queda FIJA mirando al norte. `true` devuelve el giro de 90° con Z/C (_giro_cam).
 @export var camara_gira: bool = false
 var _giro_cam: float = 0.0              ## giro de la cámara en pasos de 90° (Z/C): para ver qué tapa algo desde el otro lado

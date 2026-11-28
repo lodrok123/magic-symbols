@@ -13,7 +13,7 @@
 ;  Lo que se prueba a mano:
 ;    · Un lago (x 3..10, y 3..6) con tres POZAS (5,4) (7,5) (9,4) y un BAJÍO junto a la orilla (3,6).
 ;    · La Coca emerge por una poza, te acecha (gira hacia ti), se recoge (POSE, quieta, con el aviso del chorro en el suelo) y escupe un CHORRO que te hiere y te aparta. Una barrera en medio lo recorta.
-;    · Fuera de VARADA es invulnerable («Escamas»). Si TAPAS las tres pozas (un sólido sobre el agua) sale por el bajío y queda VARADA 4 s con la runa encendida: ahí recibe daño de todo.
+;    · Fuera de VARADA es invulnerable («Escamas»). Si TAPAS las tres pozas (tierra + suelo + flecha desde la orilla, mirando a la poza: una losa sobre ella; 28/11: el muro de ᛁ ya no las tapa) sale por el bajío y queda VARADA 4 s con la runa encendida: ahí recibe daño de todo.
 ;    · A vida 0 no muere: se calma (se yergue, la runa da media vuelta) y deja de atacar.
 ; ======================================================================================================================================================
 ; # pared · . suelo · ~ agua · S inicio

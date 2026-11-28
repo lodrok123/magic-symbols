@@ -1,0 +1,28 @@
+###########
+###########
+###########
+#~~~~~~~~~#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#.........#
+#.........#
+#....S....#
+#.........#
+###########
+; ======================================================================================================================================================
+;  EL LAGO DE LA COCA (28/11/2026; Pablo: «haría que el mapa sean dos mitades: la mitad jugable, abajo con cueva, y la parte de arriba todo agua donde se mueve el jefe»).
+;  La arena del jefe (enemigos/coca_3d.gd). La Sala de la Coca (SalaCoca.txt) sigue siendo el banco de pruebas de `escenario_coca`. Kit `pruebas`.
+;    · ARRIBA (y 3..6): todo agua, de pared a pared. Tres POZAS (2,5) (5,4) (8,5), a 2 o 3 casillas de la orilla, y el BAJÍO (6,6), pegado a la orilla.
+;    · Las pozas se tapan con TIERRA + SUELO + FLECHA desde la orilla, mirando a la poza: tiende una losa sobre ella (2 casillas de alcance; con una línea más, 3). El muro (ᛁ vertical) y las púas (ᛁ horizontal) no las tapan.
+;    · ABAJO (y 7..10): la cueva, donde se mueve la jugadora. La orilla es la fila 7.
+;    · Las tres filas de pared de arriba son aire para la cámara: el jefe mide 4 u y, tumbada la cámara, su cabeza se proyecta hacia arriba en pantalla.
+;    · La escena (escenas/PruebaLagoCoca.tscn) lleva la cámara más tumbada (`inclinacion_camara`), confinada a la sala (`camara_por_sala` y la línea `; camara` de abajo) y con el zoom
+;      abierto (`zoom_camara`): la sala entera cabe en pantalla y la cámara casi no se mueve.
+; ======================================================================================================================================================
+; # pared · . suelo · ~ agua · S inicio
+;
+; zona 1,3..9,10 cueva mezcla=0.8
+; camara 1,0..9,10
+;
+; pieza coca coca 5 4 pozas=2,5+5,4+8,5 bajio=6,6 vida=150

@@ -89,15 +89,14 @@ func _construir() -> void:
 	_cuerpo.add_child(_etiqueta("Glifos:"))
 	var rejilla_g := GridContainer.new()
 	rejilla_g.columns = 4
-	for nombre in GestureLibrary.SIGILS:
-		if not Repertoire.sigil_active(nombre):
-			continue
-		var b := _boton(Sigils.nombre_visible(String(nombre)).capitalize())
-		var icono: Texture2D = Sigils.GLYPHS.get(nombre)
+	for glifo in glifos_que_pone():
+		var sello: String = Sigils.repertorio_de(String(glifo))
+		var b := _boton(String(ROTULOS_LINEA.get(glifo, Sigils.nombre_visible(String(glifo)).capitalize())))
+		var icono: Texture2D = Sigils.GLYPHS.get(sello)
 		if icono != null:
 			b.icon = icono
 			b.add_theme_constant_override("icon_max_width", 16)
-		b.pressed.connect(func(): _caster.place_sigil(nombre))
+		b.pressed.connect(func(): _caster.place_sigil(glifo))
 		rejilla_g.add_child(b)
 	_cuerpo.add_child(rejilla_g)
 
@@ -134,6 +133,25 @@ func _construir() -> void:
 	# A la esquina de abajo a la izquierda, ya con su tamaño.
 	reset_size()
 	call_deferred("_colocar")
+
+
+## 28/11 (Pablo: «mira cómo no sale el muro»): la línea tiene DOS usos según cómo se dibuja la raya (`Sigils.orientacion_linea`): vertical (`linea_z`) = muro, horizontal (`linea_x`) = haz (con la tierra, púas).
+## La paleta ponía el sello del repertorio (`linea`), que no es ninguno de los dos y la receta lo ignoraba: tierra + «Línea» se quedaba en tierra sola, la losa. Ahora hay un botón por orientación.
+const ROTULOS_LINEA: Dictionary = {"linea_z": "Línea | muro", "linea_x": "Línea — haz"}
+
+
+## Los glifos que pone cada botón, en orden: los sellos activos del repertorio, con la línea desdoblada en sus dos orientaciones.
+func glifos_que_pone() -> Array:
+	var lista: Array = []
+	for nombre in GestureLibrary.SIGILS:
+		if not Repertoire.sigil_active(nombre):
+			continue
+		if String(nombre) == "linea":
+			lista.append("linea_z")
+			lista.append("linea_x")
+		else:
+			lista.append(String(nombre))
+	return lista
 
 
 func _colocar() -> void:

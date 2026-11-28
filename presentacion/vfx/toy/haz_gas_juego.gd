@@ -34,6 +34,7 @@ const DESTELLO_MAX_S: float = 0.2
 ## de la mano). Para el agua, la casilla del TOPE sube al menos hasta la mano + esto (casillas). El fuego, el viento y el rayo no cambian.
 const AGUA_TOPE_SOBRE_MANO_CAS: float = 0.3
 const MAX_INSTANCIAS: int = 2
+const RADIO_CUERPO_EXTRA: float = 0.3          ## radio (m) de la cápsula de un cuerpo `extra` (la jugadora ante el chorro de un enemigo)
 const APAGADO_S: float = 2.5                   ## s que la masa tarda en deshacerse tras el último haz (se libera después)
 const REUSO_DIST_CAS: float = 0.35             ## casillas: un haz nuevo reutiliza el dominio si sale a menos de esto del anterior...
 const REUSO_ANG_DEG: float = 10.0              ## ...y apunta a menos de estos grados...
@@ -111,6 +112,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 				and absf(float(e["d_tope"]) - d_tope) < REUSO_TOPE_CAS * cas and absf(float(e.get("k", 1.0)) - k) < 0.01:      # 12/11: y del mismo tamaño (HazGas.escala_de)
 			e["fin_haz"] = ahora + int(maxf(vida, 0.3) * 1000.0)
 			e["fin_todo"] = int(e["fin_haz"]) + int(APAGADO_S * 1000.0)
+			e["extra"] = hz.get("cuerpos_solidos", [])
 			g0.chorro(true)
 			_rayo_al_lanzar(g0, e, hz, vida)
 			reusados += 1
@@ -135,6 +137,7 @@ func haz(h: Hechizo, hz: Dictionary, suelo: float, vida: float, elemento: String
 	e2["fin_todo"] = int(e2["fin_haz"]) + int(APAGADO_S * 1000.0)
 	e2["est"] = primitivas_estaticas(g, tope, dir, suelo, desde.y + AGUA_TOPE_SOBRE_MANO_CAS * cas if elemento == "agua" else -INF)
 	e2["firma"] = -1
+	e2["extra"] = hz.get("cuerpos_solidos", [])              # 28/11: cuerpos que solo son obstáculo de este haz (la jugadora, en el chorro de la Coca)
 	_gases.append(e2)
 	_actualizar_dinamicas(e2, true)
 	_rayo_al_lanzar(g, e2, hz, vida)
@@ -273,13 +276,28 @@ static func primitivas_estaticas(g: HazGas, tope: Dictionary, dir: Vector3, suel
 
 
 ## Lo que se mueve: enemigos (cápsulas) y bloques empujables (cajas) dentro del dominio.
-static func primitivas_dinamicas(g: HazGas, mundo: Node) -> PackedFloat32Array:
+## `extra` (28/11, el chorro de la Coca): cuerpos que solo cuentan para ESTE haz (la jugadora, cuando el haz es de un enemigo: en sus propios haces no puede ser un obstáculo, nacen en su mano).
+static func primitivas_dinamicas(g: HazGas, mundo: Node, extra: Array = []) -> PackedFloat32Array:
 	var r: PackedFloat32Array = PackedFloat32Array()
 	if mundo == null or not mundo.is_inside_tree():
 		return r
 	var inv: Transform3D = g.global_transform.affine_inverse()
 	var lo: Vector3 = g.mundo_lo - Vector3.ONE
 	var hi: Vector3 = g.mundo_lo + g.mundo_tam + Vector3.ONE
+	for n in extra:
+		var cuerpo: Node3D = n as Node3D
+		if cuerpo == null or not is_instance_valid(cuerpo) or not cuerpo.is_inside_tree():
+			continue
+		var alto_c: float = float(cuerpo.call("alto_modelo")) * cuerpo.scale.y if cuerpo.has_method("alto_modelo") else 1.2
+		var radio_c: float = RADIO_CUERPO_EXTRA
+		var centro_c: Vector3 = cuerpo.global_position + Vector3(0, alto_c * 0.5, 0)
+		var cdc: Vector3 = inv * centro_c
+		if cdc.x < lo.x or cdc.x > hi.x or cdc.z < lo.z or cdc.z > hi.z:
+			continue
+		var media_c: float = maxf(alto_c * 0.5 - radio_c, 0.0)
+		var ac: Vector3 = inv * (centro_c - Vector3(0, media_c, 0))
+		var bc: Vector3 = inv * (centro_c + Vector3(0, media_c, 0))
+		r.append_array([ac.x, ac.y, ac.z, 1.0, bc.x, bc.y, bc.z, radio_c / g.metros_por_unidad, 0, 0, 0, 0])
 	for n in mundo.get_tree().get_nodes_in_group("combate3d"):
 		if not (n is Node3D) or not (n as Node3D).is_inside_tree():
 			continue
@@ -332,7 +350,7 @@ static func _caja(r: PackedFloat32Array, inv: Transform3D, cen: Vector3, semi: V
 
 func _actualizar_dinamicas(e: Dictionary, forzar: bool) -> void:
 	var g: HazGas = e["g"]
-	var din: PackedFloat32Array = primitivas_dinamicas(g, _mundo)
+	var din: PackedFloat32Array = primitivas_dinamicas(g, _mundo, e.get("extra", []) as Array)
 	var firma: int = 0
 	for i in din.size():
 		firma = (firma * 31 + int(round(din[i] * 20.0))) & 0x7FFFFFFF
