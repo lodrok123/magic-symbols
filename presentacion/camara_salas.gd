@@ -22,6 +22,11 @@ const VELOCIDAD_ZOOM: float = 3.0
 const RAPIDEZ_LIMITE: float = 7.0
 ## Desplazamiento máximo del foco por segundo mientras cambia el límite (que no dé un tirón al cruzar una puerta).
 const VELOCIDAD_FOCO: float = 8.0
+## 28/11 (salto de cámara al cruzar una puerta): velocidad máxima del foco (u/s; ~2,8 veces lo que anda la jugadora, 1,6 u/s) desde que un límite de sala SUELTA la cámara hasta que alcanza a la
+## jugadora. A 30 fps son 0,15 u por fotograma. Sin esto, al pisar la puerta la cámara recuperaba de un fotograma los ~4 u que el límite le había retenido.
+const VELOCIDAD_SOLTAR_FOCO: float = 4.5
+## Distancia (u) entre el foco libre y el limitado a partir de la cual se considera que un límite está RETENIENDO la cámara.
+const UMBRAL_RETENIDA: float = 0.02
 ## Margen al norte (la cabeza del personaje se proyecta hacia arriba en pantalla) y al sur, en casillas.
 const MARGEN_NORTE: float = 0.5
 const MARGEN_SUR: float = 0.25

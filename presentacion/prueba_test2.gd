@@ -959,6 +959,10 @@ var _vel_zoom: Array = [0.0]           ## velocidad del zoom automático (amorti
 var _dt_camara: float = 0.0            ## el delta del fotograma (para suavizar)
 var _camara_salto: bool = true         ## colocar sin suavizar la próxima vez (al montar o teletransportar)
 var _t_cruce_sala: float = 0.0
+## 28/11 (salto de cámara al cruzar una puerta): el foco FINAL del fotograma anterior (tras los límites) y si la cámara estaba RETENIDA por un límite o SUELTÁNDOLO. Ver `_confinar_camara_sala`, punto 3.
+var _foco_final: Vector3 = Vector3.ZERO
+var _foco_retenido: bool = false
+var _foco_soltando: bool = false
 ## 21/10 (V3 de PLAN_EOW_VISUAL): el LABIO redondeado de la arista de arriba de los bordes (orillas del agua, escalones de `Terreno3D.alturas`, borde del
 ## mapa y huecos del mapa): una tira de `BORDE_LABIO_ANCHO` u por encima del bloque (ver BordePiedras3D). Desmarcar = las aristas vivas de antes.
 @export var bisel_suelo: bool = true
@@ -6944,18 +6948,41 @@ func _confinar_camara_sala() -> void:
 			_camara.size = _zoom_vista
 		var v1: Rect2 = CamaraSalas.huella_desde_foco(_camara, _foco, ALTO)
 		_foco = Vector3(destino.get_center().x - v1.get_center().x, _foco.y, destino.get_center().y - v1.get_center().y)
+		_foco_final = _foco
 		return
 	# 3 · Foco: dentro del límite; mientras cambia de sala se acerca a velocidad limitada (sin tirón).
 	var vista: Rect2 = CamaraSalas.huella_desde_foco(_camara, _foco, ALTO)
 	var limitado: Vector3 = CamaraSalas.limitar(_foco, _limites_vista_cam, vista)
-	if not inmediato and _t_cruce_sala > 0.0:
-		var suave: Vector3 = _foco.lerp(limitado, 1.0 - exp(-9.0 * dt))
-		_foco = _foco.move_toward(suave, CamaraSalas.VELOCIDAD_FOCO * dt)
-	else:
-		_foco = limitado
+	# 28/11 (salto de cámara al cruzar una puerta; medido en PruebaPtTabiques y PruebaPtNuevos1: 1,36 u en UN fotograma con el paso normal de 0,053 u): el límite de la sala retiene la
+	# cámara mientras la jugadora sale hacia la puerta, y en cuanto pisa la casilla de la puerta (que no es de ninguna sala) el límite se suelta y `_process` (que ya movió el foco
+	# hacia ella con su seguimiento) deja que la cámara recupere de golpe los ~4 u de retraso. Ahora, desde que un límite SUELTA la cámara (o durante `_t_cruce_sala`), el foco final no se
+	# mueve más de `VELOCIDAD_SOLTAR_FOCO` por segundo respecto al del fotograma anterior, hasta que el tope deja de mandar (la cámara alcanzó a la jugadora o el límite de la sala nueva). Retener y soltar NO se mezclan: si la sala nueva retiene la cámara mientras el tope manda, sigue el tope (sin chasquido).
+	# La jugadora sigue entera en pantalla porque `_mantener_jugadora_visible` va DESPUÉS. Los niveles sin cámara por sala no pasan por aquí.
+	var retenida: bool = Vector2(limitado.x - _foco.x, limitado.z - _foco.z).length() > CamaraSalas.UMBRAL_RETENIDA
+	if inmediato:
+		_foco_retenido = false
+		_foco_soltando = false
+	elif retenida:
+		_foco_retenido = true
+	elif _foco_retenido:
+		_foco_retenido = false
+		_foco_soltando = true
+	if _t_cruce_sala > 0.0 and not inmediato:
+		_foco_soltando = true
+	_foco = limitado
+	if _foco_soltando:
+		var paso: Vector2 = Vector2(_foco.x - _foco_final.x, _foco.z - _foco_final.z)
+		var tope: float = CamaraSalas.VELOCIDAD_SOLTAR_FOCO * dt
+		if paso.length() > tope:
+			paso = paso.normalized() * tope
+			_foco.x = _foco_final.x + paso.x
+			_foco.z = _foco_final.z + paso.y
+		elif _t_cruce_sala <= 0.0:
+			_foco_soltando = false          # el tope ya no manda: la cámara alcanzó su sitio (la jugadora o el límite de la sala nueva)
 	# La jugadora siempre entera en pantalla (la cabeza cruza el umbral antes que los pies), y nunca fuera del mapa.
 	_foco = _mantener_jugadora_visible(_foco, vista)
 	_foco = CamaraSalas.limitar(_foco, _limites_mapa_cam, vista)
+	_foco_final = _foco
 
 
 func _mantener_jugadora_visible(foco: Vector3, vista: Rect2) -> Vector3:
