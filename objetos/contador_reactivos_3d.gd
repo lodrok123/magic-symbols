@@ -69,15 +69,78 @@ func _ready() -> void:
 
 # --- TÓTEM (24/11, Pablo en el playtest de PtFuego: «¿hay una manera mejor de enseñar el progreso? Un tótem que vaya encendiendo los símbolos») ----------
 ## POR DEFECTO (24/11, Pablo: «sí, en todos»; `modelo=placa` vuelve a lo de antes): en vez de la placa con gemas y el rótulo «ENCENDIDAS 2/3», el TÓTEM de piedra del pack Lost Cave (`lost_totem_a`) con un SÍMBOLO tallado
-## por cada reactivo que hace falta (hasta TOTEM_MAX; las pinturas rupestres del pack: espiral, ojo, figura). Se encienden de abajo arriba, en naranja de fuego,
-## según arden; con todos, el tótem entero brilla. Va al fondo de su casilla (no la tapa: no bloquea). Sin el pack, la placa de siempre.
+## por cada reactivo que hace falta (hasta TOTEM_MAX). Va al fondo de su casilla (no la tapa: no bloquea). Sin el pack, la placa de siempre.
+## 28/11 (Pablo, foto con tres zonas rodeadas): los símbolos que se encienden son los RELIEVES TALLADOS del propio modelo, en AMARILLO brillante, uno por activación:
+## primero un hombro, luego el otro y el medallón de arriba el último (es el «completo»). Con 1 reactivo solo el medallón; con 2, un hombro y el medallón; con 3, los tres.
+## Con más de 3 (hasta TOTEM_MAX) las primeras activaciones encienden símbolos PINTADOS (espiral, ojo; los de antes, ahora también amarillos) y las tres últimas los relieves.
+## Cómo: la cara delantera del modelo es casi un plano y el relieve va en la textura, así que no hay geometría que separar. Se pone sobre la malla un segundo pase
+## (`next_pass`, aditivo) con la máscara horneada `totem_relieve_mascaras.png` (herramientas/hornear_totem_relieve.gd): una máscara por UV con el detalle del relieve
+## (surcos y nudos ~1, piedra lisa de la zona casi 0), así que brilla el tallado y no un parche. Los dos hombros comparten isla de UV (espejo): el lado lo decide
+## el shader por la posición en la malla. El segundo pase repite el círculo de transparencia de `Ocluso3D` (cuando el tótem tapa a la jugadora, también se aclara).
+## Apagado no se ve: sin energía el pase no suma nada y la piedra queda tal cual.
 const TOTEM: String = "res://arte/lostcave/piezas/lost_totem_a.tscn"
+const MASCARAS_RELIEVE: String = "res://presentacion/vfx/totem_relieve_mascaras.png"
+## Zonas con relieve, en el ORDEN en que se encienden (las últimas N si N < 3): 0 = hombro izquierdo, 1 = hombro derecho, 2 = medallón de la cabeza (el «completo»).
+const ZONAS_RELIEVE: int = 3
+const COLOR_RELIEVE_ENCENDIDO: Color = Color(1.0, 0.85, 0.2, 1.0)    ## amarillo brillante (Pablo lo pide aquí explícitamente; para el fuego siguen los naranjas)
+const COLOR_LUZ_TOTEM: Color = Color(1.0, 0.8, 0.28, 1.0)             ## amarillo cálido de la luz que echa el tótem
+const BRILLO_RELIEVE: float = 0.75             ## energía de cada relieve encendido (con 3 el glow lo quemaba hasta un borrón amarillo y no se leían los nudos)
+const BRILLO_RELIEVE_COMPLETO: float = 1.1    ## al completar, todos brillan algo más
+const DESTELLO_RELIEVE: float = 1.8            ## el pico de brillo (× lo normal) al encenderse
+const T_ENCENDER: float = 0.35                 ## s de la transición (el destello ocupa los primeros 0,15)
+const T_DESTELLO: float = 0.15
+## Símbolos pintados de apoyo (a partir de la 4.ª activación): posición en la pieza (x; y de la fila), lado y las imágenes. Van en la placa lisa de abajo, a los lados del botón.
+const SIMBOLOS_EXTRA_X: Array[float] = [-0.27, 0.27]
+const SIMBOLOS_EXTRA_Y: float = 0.30
+const SIMBOLOS_EXTRA_LADO: float = 0.24
+const SHADER_RELIEVE: String = """
+shader_type spatial;
+render_mode blend_add, unshaded, depth_draw_never, cull_back;
+global uniform vec4 oc_jugador;
+uniform sampler2D mascaras : filter_linear_mipmap, repeat_disable;
+uniform vec4 color : source_color = vec4(1.0, 0.85, 0.2, 1.0);
+uniform vec3 nivel = vec3(0.0);         // energía de: hombro izquierdo, hombro derecho, medallón
+uniform float eje = 0.0;                // z de la malla que separa los hombros (centro del modelo)
+uniform float alfa_min = 0.2;
+uniform float margen = 0.1;
+varying float lado;
+void vertex() {
+	lado = VERTEX.z - eje;
+	VERTEX += NORMAL * 0.004;          // un pelo por delante de la piedra: evita el z-fighting del segundo pase
+}
+void fragment() {
+	vec3 m = texture(mascaras, UV).rgb;
+	float s = smoothstep(-0.03, 0.03, lado);
+	float e = m.r * mix(nivel.x, nivel.y, s) + m.b * nivel.z;
+	ALBEDO = color.rgb * e;
+	ALPHA = 1.0;
+	if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {
+		vec3 pv = (VIEW_MATRIX * vec4(oc_jugador.xyz, 1.0)).xyz;
+		vec2 f = VERTEX.xy;
+		if (PROJECTION_MATRIX[3][3] < 0.5) {
+			f = VERTEX.xy * (pv.z / VERTEX.z);
+		}
+		float r = oc_jugador.w;
+		float d = length(f - pv.xy);
+		bool delante = (-VERTEX.z) < (-pv.z - margen);
+		if (delante && d < r) {
+			float k = smoothstep(r * 0.55, r, d);
+			float alfa = mix(alfa_min, 1.0, k);
+			float ruido = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+			if (alfa < ruido) {
+				discard;
+			}
+		}
+	}
+}
+"""
+static var _shader_relieve: Shader = null
 const SIMBOLOS: Array[String] = ["res://arte/lostcave/texturas/T_Symbol_c_BC.png", "res://arte/lostcave/texturas/T_Symbol_b_BC.png", "res://arte/lostcave/texturas/T_Symbol_a_BC.png"]
 const TOTEM_ESCALA: float = 0.6
 const TOTEM_FONDO: float = 0.3               ## fracción de casilla que se corre hacia el fondo (norte)
 const TOTEM_MAX: int = 5
 const COLOR_APAGADO: Color = Color(0.05, 0.04, 0.035, 1.0)        ## un trazo tallado en la piedra (opaco: de día, en el bosque, a 0,85 casi no se veía)
-const COLOR_ENCENDIDO: Color = Color(1.0, 0.38, 0.1, 1.0)         ## naranja de brasa (Pablo: rojos y naranjas, nunca amarillo)
+const COLOR_ENCENDIDO: Color = COLOR_RELIEVE_ENCENDIDO            ## 28/11: los símbolos pintados de apoyo, del mismo amarillo que los relieves
 const BRILLO_ENCENDIDO: float = 2.4
 const SHADER_SIMBOLO: String = """
 shader_type spatial;
@@ -94,7 +157,11 @@ void fragment() {
 """
 static var _shader: Shader = null
 var _totem: Node3D = null
-var _simbolos: Array = []                    ## ShaderMaterial de cada símbolo, de abajo arriba
+var _simbolos: Array = []                    ## ShaderMaterial de cada símbolo PINTADO (solo con más de 3 reactivos), en orden de activación
+var _relieve: ShaderMaterial = null          ## el segundo pase con las máscaras de los relieves (null sin las máscaras)
+var _zonas: Array[int] = []                  ## las zonas de relieve en uso, en orden de activación (índices de ZONAS_RELIEVE)
+var _niveles: Array[float] = [0.0, 0.0, 0.0] ## energía actual de cada zona de relieve (la que se manda al shader)
+var _tweens_zona: Array = [null, null, null]
 var _luz_totem: OmniLight3D = null
 var _encendidos_vistos: int = -1
 
@@ -117,16 +184,38 @@ func _poner_totem() -> bool:
 	# La cara de delante (+Z, hacia la cámara) y su alto, en las unidades de la pieza.
 	var caja: AABB = malla.transform * malla.mesh.get_aabb()
 	var cuantos: int = clampi(minimo, 1, TOTEM_MAX)
-	var alto_util: float = caja.size.y * 0.62
-	var lado: float = minf(caja.size.x * 0.42, alto_util / float(cuantos) * 0.85)
+	# Segundo pase con los relieves (si falta la máscara horneada, todo se hace con símbolos pintados como antes de 28/11).
+	var con_relieve: bool = ResourceLoader.exists(MASCARAS_RELIEVE)
+	var n_relieve: int = mini(cuantos, ZONAS_RELIEVE) if con_relieve else 0
+	_zonas.clear()
+	for z in range(ZONAS_RELIEVE - n_relieve, ZONAS_RELIEVE):
+		_zonas.append(z)                            # las ÚLTIMAS n zonas: con 1 solo el medallón, con 2 un hombro y el medallón
+	if n_relieve > 0:
+		if _shader_relieve == null:
+			_shader_relieve = Shader.new()
+			_shader_relieve.code = SHADER_RELIEVE
+		_relieve = ShaderMaterial.new()
+		_relieve.shader = _shader_relieve
+		_relieve.set_shader_parameter("mascaras", load(MASCARAS_RELIEVE))
+		_relieve.set_shader_parameter("color", COLOR_RELIEVE_ENCENDIDO)
+		_relieve.set_shader_parameter("nivel", Vector3.ZERO)
+		_relieve.set_shader_parameter("eje", malla.mesh.get_aabb().get_center().z)
+		_relieve.set_shader_parameter("alfa_min", Ocluso3D.ALFA_MIN)
+		_relieve.set_shader_parameter("margen", Ocluso3D.MARGEN_PROFUNDIDAD)
+		var base: Material = malla.get_surface_override_material(0)      # ya convertido por Ocluso3D (copia propia de esta instancia)
+		if base == null:
+			base = malla.get_active_material(0).duplicate() as Material
+			malla.set_surface_override_material(0, base)
+		base.next_pass = _relieve
+	# Símbolos pintados: las activaciones que sobran por encima de los 3 relieves (se encienden las primeras).
 	if _shader == null:
 		_shader = Shader.new()
 		_shader.code = SHADER_SIMBOLO
 	_simbolos.clear()
-	for i in cuantos:
+	for i in cuantos - n_relieve:
 		var q := MeshInstance3D.new()
 		var qm := QuadMesh.new()
-		qm.size = Vector2(lado, lado)
+		qm.size = Vector2(SIMBOLOS_EXTRA_LADO, SIMBOLOS_EXTRA_LADO)
 		q.mesh = qm
 		var mat := ShaderMaterial.new()
 		mat.shader = _shader
@@ -135,12 +224,11 @@ func _poner_totem() -> bool:
 		mat.set_shader_parameter("brillo", 1.0)
 		q.material_override = mat
 		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var y: float = caja.position.y + caja.size.y * 0.2 + (alto_util / float(cuantos)) * (float(i) + 0.5)
-		q.position = Vector3(caja.get_center().x, y, caja.end.z + 0.03)
+		q.position = Vector3(SIMBOLOS_EXTRA_X[i % SIMBOLOS_EXTRA_X.size()], SIMBOLOS_EXTRA_Y, caja.end.z + 0.03)
 		n.add_child(q)
 		_simbolos.append(mat)
 	_luz_totem = OmniLight3D.new()
-	_luz_totem.light_color = COLOR_ENCENDIDO
+	_luz_totem.light_color = COLOR_RELIEVE_ENCENDIDO
 	_luz_totem.omni_range = 3.0
 	_luz_totem.light_energy = 0.0
 	_luz_totem.position = Vector3(0.0, caja.get_center().y * TOTEM_ESCALA, -TOTEM_FONDO * Terreno3D.casilla + caja.end.z * TOTEM_ESCALA + 0.5)
@@ -148,32 +236,68 @@ func _poner_totem() -> bool:
 	return true
 
 
-## Enciende tantos símbolos (de abajo arriba) como reactivos arden; con todos, más brillo y más luz.
+## Una activación = un símbolo: primero los pintados de apoyo (si hay), luego los relieves (hombro, hombro, medallón). Con todos, más brillo y la luz amarilla cálida.
 func _pintar_totem() -> void:
 	var de: int = maxi(minimo, 1)
-	var cuantos: int = _simbolos.size()
+	var cuantos: int = _simbolos.size() + _zonas.size()
 	var luces: int = int(floor(float(mini(encendidos, de)) * cuantos / float(de)))
-	for i in cuantos:
+	var animar: bool = is_inside_tree() and _encendidos_vistos >= 0
+	for i in _simbolos.size():
 		var mat: ShaderMaterial = _simbolos[i]
 		var on: bool = i < luces
 		var objetivo_color: Color = COLOR_ENCENDIDO if on else COLOR_APAGADO
 		var objetivo_brillo: float = (BRILLO_ENCENDIDO * (1.5 if completo else 1.0)) if on else 1.0
-		if is_inside_tree() and _encendidos_vistos >= 0:
+		if animar:
 			var tw: Tween = create_tween().set_parallel(true)
-			tw.tween_property(mat, "shader_parameter/color", objetivo_color, 0.35)
-			tw.tween_property(mat, "shader_parameter/brillo", objetivo_brillo, 0.35)
+			tw.tween_property(mat, "shader_parameter/color", objetivo_color, T_ENCENDER)
+			tw.tween_property(mat, "shader_parameter/brillo", objetivo_brillo, T_ENCENDER)
 		else:
 			mat.set_shader_parameter("color", objetivo_color)
 			mat.set_shader_parameter("brillo", objetivo_brillo)
+	for k in _zonas.size():
+		var zona: int = _zonas[k]
+		var objetivo: float = 0.0
+		if _simbolos.size() + k < luces:
+			objetivo = BRILLO_RELIEVE_COMPLETO if completo else BRILLO_RELIEVE
+		_mover_zona(zona, objetivo, animar)
 	if _luz_totem != null:
 		var e: float = (2.2 if completo else 0.5 * float(luces))
-		if is_inside_tree() and _encendidos_vistos >= 0:
-			create_tween().tween_property(_luz_totem, "light_energy", e, 0.35)
+		var luz_color: Color = COLOR_LUZ_TOTEM if completo else COLOR_RELIEVE_ENCENDIDO      # al completar, amarillo cálido
+		if animar:
+			var tl: Tween = create_tween().set_parallel(true)
+			tl.tween_property(_luz_totem, "light_energy", e, T_ENCENDER)
+			tl.tween_property(_luz_totem, "light_color", luz_color, T_ENCENDER)
 		else:
 			_luz_totem.light_energy = e
+			_luz_totem.light_color = luz_color
 	if completo and _encendidos_vistos >= 0 and _encendidos_vistos < de and is_inside_tree():
 		Sfx.play(self, "sello_ok")
 	_encendidos_vistos = encendidos
+
+
+## Lleva la energía de una zona de relieve a `objetivo`. Al ENCENDERSE (sube desde casi nada) hace un destello: pico de DESTELLO_RELIEVE× en T_DESTELLO y asienta hasta
+## el brillo normal en lo que queda de T_ENCENDER. Apagar o cambiar de nivel es un fundido simple.
+func _mover_zona(zona: int, objetivo: float, animar: bool) -> void:
+	if _relieve == null:
+		return
+	var tw_viejo: Variant = _tweens_zona[zona]
+	if tw_viejo != null and (tw_viejo as Tween).is_valid():
+		(tw_viejo as Tween).kill()
+	if not animar:
+		_poner_nivel(objetivo, zona)
+		return
+	var tw: Tween = create_tween()
+	_tweens_zona[zona] = tw
+	if objetivo > _niveles[zona] and _niveles[zona] < 0.05:
+		tw.tween_method(_poner_nivel.bind(zona), _niveles[zona], objetivo * DESTELLO_RELIEVE, T_DESTELLO)
+		tw.tween_method(_poner_nivel.bind(zona), objetivo * DESTELLO_RELIEVE, objetivo, T_ENCENDER - T_DESTELLO)
+	else:
+		tw.tween_method(_poner_nivel.bind(zona), _niveles[zona], objetivo, T_ENCENDER)
+
+
+func _poner_nivel(v: float, zona: int) -> void:
+	_niveles[zona] = v
+	_relieve.set_shader_parameter("nivel", Vector3(_niveles[0], _niveles[1], _niveles[2]))
 
 
 func total() -> int:

@@ -25,7 +25,8 @@ func _escenario() -> void:
 	if ct == null:
 		return
 	_ok("es un tótem (sin rótulo de texto)", ct.get("_totem") != null and ct.get("_rotulo") == null)
-	_ok("tiene 3 símbolos", (ct.get("_simbolos") as Array).size() == 3)
+	# 28/11: con 3 reactivos los símbolos son los 3 RELIEVES tallados del modelo (no hay pintados); ver captura_totem_relieves.gd
+	_ok("tiene 3 símbolos (3 relieves)", (ct.get("_zonas") as Array).size() + (ct.get("_simbolos") as Array).size() == 3)
 	var p: Vector3 = ct.global_position
 	colocar_jugador(Terreno3D.celda_de(p) + Vector2i(0, 2))
 	await avanzar_s(1.0)
@@ -46,6 +47,8 @@ func _encendidos(ct: ContadorReactivos3D) -> int:
 	for m in ct.get("_simbolos"):
 		var c: Color = (m as ShaderMaterial).get_shader_parameter("color")
 		n += 1 if c.r > 0.5 else 0
+	for e in ct.get("_niveles"):           # 28/11: los relieves se cuentan por su energía
+		n += 1 if float(e) > 0.1 else 0
 	return n
 
 
