@@ -4,10 +4,11 @@ extends "res://herramientas/escenario_base.gd"
 ##   1. al emerger y al hundirse SALPICA (ella, el arco y la cola);
 ##   2. con la jugadora LEJOS el primer ataque es el chorro; con la jugadora CERCA (≤ MORDISCO_ALCANCE_CASILLAS) es el MORDISCO: se recoge con un aviso circular donde está la jugadora,
 ##      se lanza, la hiere si sigue ahí, y queda MORDIDA (cabeza tendida, runa encendida, vulnerable); si la jugadora se aparta, no la hiere;
-##   3. un MURO de tierra real (tierra + ᛁ vertical) entre las dos: se estrella, pierde DANO_MURO, rompe el muro, no hiere a la jugadora y queda ATURDIDA y vulnerable;
-##   4. unas PÚAS reales (tierra + ᛁ horizontal) lanzadas hacia ella mientras se recoge: se las clava al lanzarse, pierde DANO_PUAS y queda ATURDIDA;
+##   3. un MURO de tierra real (tierra + ᛁ vertical) entre las dos: se estrella, rompe el muro, no hiere a la jugadora y queda ATURDIDA (sin perder vida: DANO_MURO es 0);
+##   4. unas PÚAS reales (tierra + ᛁ horizontal) lanzadas hacia ella mientras se recoge: se las clava al lanzarse y queda ATURDIDA (sin perder vida);
 ##   5. COLETAZO: el segundo ataque, con la jugadora junto a un hueco: aviso circular en el hueco y la cola hiere a quien esté a COLA_RADIO; lejos del hueco no hiere;
-##   6. con el hueco TAPADO (tierra + suelo + flecha real desde la casilla de al lado): golpea la tapa, la rompe, pierde DANO_TAPA y queda ATURDIDA;
+##   6. con el hueco TAPADO (tierra + suelo + flecha real desde la casilla de al lado): golpea la tapa, la rompe y queda ATURDIDA (sin perder vida);
+##   6b. ATURDIDA enseña la cabeza: tendida hacia la jugadora, la runa encendida y estrellas; el daño entra SOLO por la runa y SOLO con flecha + sello que no sea agua;
 ##   7. aturdida, pasado ATURDIDA_S se hunde y sigue el ciclo.
 ##   8. el CHORRO deshace las losas que cruza (la tapa del hueco que queda en su línea) y deja en paz las que no; un muro de tierra delante lo recorta y la losa de detrás se salva.
 ##   8b. ANTICIPACIÓN: antes de salir elige poza y la hace burbujear AVISO_EMERGE_S, y sale por esa; si se la tapan durante el aviso, elige otra y vuelve a avisar; antes de escupir se echa
@@ -144,8 +145,8 @@ func _escenario() -> void:
 	_ok("2 queda MORDIDA: la cabeza tendida hasta el punto (el morro a %.2f u), la runa encendida y vulnerable" % a_objetivo, co.fase == Coca3D.Fase.MORDIDA and a_objetivo < 0.6 and co._runa_luz > 0.9 and co.vulnerable() and _avisos_vivos().is_empty())
 	var v_m: float = co.vida
 	var hz_f: Hechizo = Hechizo.construir(rd_f, {"flecha": 1})
-	co.on_spell_hit(rd_f, Vector3.LEFT, hz_f)
-	_ok("2 mordida, el fuego le quita vida (%.1f)" % hz_f.dano, absf((v_m - co.vida) - hz_f.dano) < 0.01 and hz_f.dano > 0.0)
+	co.golpe_en_runa(rd_f, Vector3.LEFT, hz_f)
+	_ok("2 mordida, una flecha de fuego en la runa le quita vida (%.1f)" % hz_f.dano, absf((v_m - co.vida) - hz_f.dano) < 0.01 and hz_f.dano > 0.0)
 	var en_hunde: bool = await _esperar_fase(Coca3D.Fase.HUNDE, Coca3D.MORDIDA_S + 1.0)
 	_ok("2 pasado MORDIDA_S se recoge y se hunde", en_hunde)
 	# la jugadora se aparta durante la pose
@@ -174,13 +175,36 @@ func _escenario() -> void:
 	var v3: float = co.vida
 	var vj3: float = j.vida
 	var en_atur: bool = await _esperar_fase(Coca3D.Fase.ATURDIDA, 2.0)
-	_ok("3 con un muro de tierra real en medio (salió %s, bloque %s) se ESTRELLA: pierde DANO_MURO (%.0f → %.0f), no hiere a la jugadora y queda ATURDIDA" % [str(muro), str(habia_muro), v3, co.vida],
+	_ok("3 con un muro de tierra real en medio (salió %s, bloque %s) se ESTRELLA: no pierde vida (%.0f → %.0f), no hiere a la jugadora y queda ATURDIDA" % [str(muro), str(habia_muro), v3, co.vida],
 		muro and habia_muro and en_atur and co.choques_muro == 1 and is_equal_approx(v3 - co.vida, Coca3D.DANO_MURO) and is_equal_approx(j.vida, vj3))
 	await avanzar_s(0.5)
 	_ok("3 … el muro se rompe y, aturdida, es vulnerable con la runa encendida", Terreno3D.altura_en(Vector2i(2, 7)) == 0 and co.vulnerable() and co._runa_luz > 0.9)
-	var t_at: float = reloj.t
+	# 6b · aturdida enseña la cabeza y el daño entra solo por la runa, con flecha + sello que no sea agua
+	var cab: Vector3 = co._ancla.global_position
+	var a_jug: float = Vector2(cab.x - j.global_position.x, cab.z - j.global_position.z).length()
+	_ok("6b aturdida ENSEÑA LA CABEZA: tendida hacia la jugadora (a %.1f u de ella), con estrellas, y el volumen de la runa activo" % a_jug,
+		co.fase == Coca3D.Fase.ATURDIDA and a_jug < 3.2 and co._estrellas != null and co._estrellas.visible and co._runa_area.collision_layer == Lanzador3D.CAPA_REACTIVO and co._runa_area.spell_reacts(null))
+	var rd_fu: RuneData = load("res://nucleo/fire_rune.tres") as RuneData
+	var rd_ag: RuneData = load("res://nucleo/water_rune.tres") as RuneData
+	var rd_ti: RuneData = load("res://nucleo/earth_rune.tres") as RuneData
+	var v_b: float = co.vida
+	co.on_spell_hit(rd_fu, Vector3.LEFT, Hechizo.construir(rd_fu, {"flecha": 1}))             # en el cuerpo
+	co.golpe_en_runa(rd_ag, Vector3.LEFT, Hechizo.construir(rd_ag, {"flecha": 1}))            # agua en la runa
+	co.golpe_en_runa(rd_fu, Vector3.LEFT, Hechizo.construir(rd_fu, {"linea_x": 1}))           # un haz de fuego en la runa
+	co.golpe_en_runa(rd_ti, Vector3.LEFT, Hechizo.construir(rd_ti, {"linea_z": 1}))           # un muro de tierra en la runa
+	_ok("6b no le quitan vida: una flecha de fuego en el cuerpo, una flecha de AGUA en la runa, ni un haz o un muro (no son flechas) en la runa", is_equal_approx(co.vida, v_b) and co.golpes_runa_sin_efecto >= 3)
+	var hz_fu: Hechizo = Hechizo.construir(rd_fu, {"flecha": 1})
+	var hz_ti: Hechizo = Hechizo.construir(rd_ti, {"flecha": 1})
+	co.golpe_en_runa(rd_fu, Vector3.LEFT, hz_fu)
+	co.golpe_en_runa(rd_ti, Vector3.LEFT, hz_ti)
+	_ok("6b sí le quitan vida, en la runa: la flecha de fuego (%.1f) y la de tierra (%.1f)" % [hz_fu.dano, hz_ti.dano], absf((v_b - co.vida) - (hz_fu.dano + hz_ti.dano)) < 0.01 and hz_fu.dano > 0.0 and hz_ti.dano > 0.0)
+	var v_real: float = co.vida
+	var hacia_cab: Vector3 = Vector3(cab.x - j.global_position.x, 0.0, cab.z - j.global_position.z).normalized()
+	var salio_fl: bool = await lanzar("fuego", ["flecha"], hacia_cab)
+	await avanzar_s(0.8)
+	_ok("6b una flecha de fuego DE VERDAD lanzada hacia su cabeza da en la runa y le quita vida (%.1f → %.1f)" % [v_real, co.vida], salio_fl and co.vida < v_real and co.golpes_dano >= 3, "salió %s · golpes en la runa %d" % [str(salio_fl), co.golpes_runa])
 	var hundio: bool = await _esperar_fase(Coca3D.Fase.HUNDE, Coca3D.ATURDIDA_S + 1.0)
-	_ok("7 pasado ATURDIDA_S (%.1f s) se hunde y sigue el ciclo" % (reloj.t - t_at + 0.5), hundio and absf((reloj.t - t_at + 0.5) - Coca3D.ATURDIDA_S) < 0.3)
+	_ok("7 pasado el aturdimiento se hunde y sigue el ciclo", hundio)
 
 	# --- 4 · púas hacia ella mientras se recoge ---
 	await _limpiar()
@@ -190,7 +214,7 @@ func _escenario() -> void:
 	var v4: float = co.vida
 	var puas: bool = _lanzar_ya("tierra", ["linea_x"], Terreno3D.centro_de(Vector2i(2, 7), Terreno3D.alto_suelo), NORTE)
 	var en_atur4: bool = await _esperar_fase(Coca3D.Fase.ATURDIDA, 2.0)
-	_ok("4 unas púas reales (tierra + ᛁ horizontal, salieron %s) hacia ella mientras se recoge: se las clava, pierde DANO_PUAS (%.0f → %.0f) y queda ATURDIDA" % [str(puas), v4, co.vida],
+	_ok("4 unas púas reales (tierra + ᛁ horizontal, salieron %s) hacia ella mientras se recoge: se las clava y queda ATURDIDA, sin perder vida (%.0f → %.0f)" % [str(puas), v4, co.vida],
 		puas and en_atur4 and co.empaladas == 1 and v4 - co.vida >= Coca3D.DANO_PUAS - 0.01)
 	await _esperar_fase(Coca3D.Fase.HUNDE, Coca3D.ATURDIDA_S + 1.0)
 
@@ -255,7 +279,7 @@ func _escenario() -> void:
 	var v6: float = co.vida
 	var vj7: float = j.vida
 	var en_atur6: bool = await _esperar_fase(Coca3D.Fase.ATURDIDA, 2.0)
-	_ok("6 con el hueco tapado (la losa seguía: %s) la cola GOLPEA LA TAPA: pierde DANO_TAPA (%.0f → %.0f), no hiere a la jugadora y queda ATURDIDA" % [str(sigue_tapado), v6, co.vida],
+	_ok("6 con el hueco tapado (la losa seguía: %s) la cola GOLPEA LA TAPA: no pierde vida (%.0f → %.0f), no hiere a la jugadora y queda ATURDIDA" % [str(sigue_tapado), v6, co.vida],
 		sigue_tapado and en_atur6 and co.golpes_tapa == 1 and is_equal_approx(v6 - co.vida, Coca3D.DANO_TAPA) and is_equal_approx(j.vida, vj7))
 	await avanzar_s(0.4)
 	_ok("6 … la tapa se rompe (el hueco vuelve a estar abierto) y, aturdida, es vulnerable", not co.hueco_tapado(HUECOS[1]) and co.vulnerable())

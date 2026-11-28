@@ -44,15 +44,15 @@ static var MUERDE_S: float = 0.35
 static var MORDIDA_S: float = 2.6
 static var DANO_MORDISCO: float = 25.0
 static var RADIO_MORDISCO: float = 1.0              ## radio (u) del círculo del mordisco
-static var DANO_MURO: float = 20.0                  ## lo que pierde al estrellarse contra un sólido
-static var DANO_PUAS: float = 20.0                  ## lo que pierde al clavarse las púas
+static var DANO_MURO: float = 0.0                  ## lo que pierde al estrellarse contra un sólido
+static var DANO_PUAS: float = 0.0                  ## lo que pierde al clavarse las púas
 static var ATURDIDA_S: float = 3.5
 static var COLA_ALCANCE_CASILLAS: float = 2.5       ## a cuánto de la jugadora tiene que haber un hueco para que use la cola
 static var COLA_AVISO_S: float = 2.2                ## antes 0,9
 static var COLA_GOLPE_S: float = 1.1
 static var COLA_RADIO: float = 1.6                  ## radio (u) del barrido de la cola alrededor del hueco
 static var DANO_COLA: float = 15.0
-static var DANO_TAPA: float = 25.0                  ## lo que pierde al golpear la tapa de un hueco
+static var DANO_TAPA: float = 0.0                  ## lo que pierde al golpear la tapa de un hueco
 # FASES POR VIDA (28/11, Pablo: «Sí, fases»). Al bajar de FASE_2_VIDA y de FASE_3_VIDA (fracción de la vida) cambia de fase: suelta un rugido, se HUNDE aunque estuviera varada o aturdida
 # (la ventana de daño se corta ahí: no se la puede vaciar de una sentada), pasa CAMBIO_FASE_S más bajo el agua y la sala cambia:
 #   · fase 2 («el lago sube»): las casillas `inunda` de la pieza (cauce seco `c` en el mapa: se pisan) se llenan de agua de verdad (`PruebaTest2.llenar_cauce`). Señal `fase_dos`.
@@ -100,6 +100,13 @@ static var CABEZA_SUBE: float = 0.3                 ## cuánto levanta el morro 
 static var NOMBRE_JEFE: String = "Coca"
 static var BARRA_BAJA: float = 66.0                 ## px que baja la barra (y el rótulo) respecto a su sitio: arriba del todo pisaba los textos de depuración de las salas de prueba
 static var EPITETO_JEFE: String = "La serpiente del Lago Termal"
+## 28/11 (Pablo: «haz que el jefe quede aturdido y enseñando la cabeza. El daño se hace con flecha + sello (salvo agua)» y «el daño se le hace pegándole a la runa»):
+##   · El muro, las púas y la tapa ya NO le quitan vida (DANO_MURO / DANO_PUAS / DANO_TAPA a 0): la dejan ATURDIDA, con la cabeza tendida hacia la jugadora y la runa a la vista.
+##   · El CUERPO rebota siempre («Escamas»), también aturdida o varada.
+##   · Solo le quita vida un golpe EN LA RUNA (`RunaCoca`: un volumen en la cabeza, activo mientras la runa está encendida) y solo si es una FLECHA con sello que no sea agua
+##     (`hiere`): fuego + flecha, tierra + flecha. El agua le resbala; un muro, un haz o un suelo no son flechas.
+static var RADIO_RUNA: float = 1.0                  ## radio (u) del volumen de la runa: la cabeza entera, para que una flecha a la altura de la mano la alcance
+static var ATURDIDA_ALCANCE: float = 5.5            ## hasta dónde tiende la cabeza hacia la jugadora al quedar aturdida (u)
 static var FRACCION_RECOGER: float = 0.65           ## qué parte de la pose (del chorro y del mordisco) tarda en echarse atrás; el resto, quieta y temblando
 static var TEMBLOR_POSE: float = 0.09               ## cuánto tiembla la cabeza (u) al final de la pose, cuando ya va a soltar
 static var VARADA_S: float = 5.0
@@ -304,6 +311,10 @@ var huecos_fase3: Array[Vector2i] = []              ## casillas `c` que se abren
 var _fase_max: int = 1                              ## la fase más alta a la que ha llegado (la sala no se seca al reiniciar)
 var _espera_extra: float = 0.0
 var _fase_recien: bool = false
+var golpes_runa: int = 0                            ## golpes que han dado en la runa encendida
+var golpes_runa_sin_efecto: int = 0                 ## … de los que no eran flecha + sello, o eran de agua
+var _runa_area: CuerpoCoca = null                   ## el volumen de la runa (en la cabeza)
+var _estrellas: Node3D = null                       ## las estrellas que le dan vueltas a la cabeza mientras está aturdida
 var losas_rotas: int = 0                           ## casillas de losa que ha deshecho con el chorro
 # El chorro dibujado con el haz de agua de la jugadora (28/11)
 static var CHORRO_CON_HAZ: bool = true              ## false = la caja azul del prototipo
@@ -321,6 +332,7 @@ var _cab_hasta: float = 0.0
 ## El cuerpo que reciben los hechizos (capa de reactivos, como el del verraco).
 class CuerpoCoca extends Area3D:
 	var coca: Coca3D = null
+	var es_runa: bool = false                          ## el volumen de la runa: lo que da aquí puede herir
 
 	func montar(c: Coca3D) -> void:
 		coca = c
@@ -331,9 +343,14 @@ class CuerpoCoca extends Area3D:
 
 	func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 		if coca != null:
-			coca.on_spell_hit(rune_data, direccion, hechizo)
+			if es_runa:
+				coca.golpe_en_runa(rune_data, direccion, hechizo)
+			else:
+				coca.on_spell_hit(rune_data, direccion, hechizo)
 
 	func spell_reacts(_r: RuneData, _d: Vector3 = Vector3.ZERO, _h: Hechizo = null) -> bool:
+		if es_runa:
+			return coca != null and coca.vulnerable()
 		return coca != null and coca.fase != Coca3D.Fase.SUMERGIDA and coca.fase != Coca3D.Fase.CALMA
 
 	func carried_element() -> RuneData:
@@ -556,7 +573,7 @@ func _cambiar(nueva: int) -> void:
 			_runa_enciende = true
 		Fase.ATURDIDA:
 			_runa_enciende = true
-			_pose_a_puntos(_puntos_tendida(_dist_mordisco, 0.6), 0.3, 0.25)
+			_pose_a_puntos(_puntos_tendida(_dist_mordisco, 0.95), 0.85, 0.35, Suave.REBOTE)      # se desploma con el morro abajo y la coronilla (la runa) hacia quien la mira
 		Fase.COLA_AVISO:
 			_pose_hacia("amenaza", COLA_AVISO_S * FRACCION_RECOGER)        # se alza con las alas abiertas mientras la cola busca el hueco
 		Fase.VARADA:
@@ -819,24 +836,46 @@ func _golpear_con_chorro() -> void:
 #  Hechizos
 # ---------------------------------------------------------------------------------------------------------------------
 
-## Solo varada recibe daño (de cualquier elemento, ×1); en cualquier otra fase, golpe sordo y «Escamas». Sumergida y calmada no reaccionan.
+## Un hechizo ha dado en el CUERPO: golpe sordo y «Escamas», siempre (28/11: el daño entra solo por la runa, `golpe_en_runa`). Sumergida y calmada no reaccionan.
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if fase == Fase.SUMERGIDA or fase == Fase.CALMA:
 		return
 	if fase == Fase.POSE_MORDISCO and hechizo != null and hechizo.elemento == "tierra" and hechizo.haz:
 		_puas_esperan = true                                       # las púas hacia ella: se las clava al lanzarse (`_morder`)
+	# El cuerpo rebota siempre: el daño solo entra por la runa (`golpe_en_runa`).
+	golpes_sin_efecto += 1
+	Sensacion3D.golpe_sordo(self)
+	if golpes_sin_efecto % 3 == 1:
+		Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.4, 0), "Escamas", Contacto.COLOR_INEFICAZ, 0.9)
+
+
+## ¿Este hechizo hiere a la Coca si da en la runa? Solo una FLECHA (lleva el glifo `flecha`) con un sello que no sea agua.
+static func hiere(hechizo: Hechizo) -> bool:
+	return hechizo != null and hechizo.glifos.has("flecha") and hechizo.elemento != "agua"
+
+
+## Un hechizo ha dado en la RUNA (el volumen de la cabeza). Con la runa apagada no pasa nada (ese volumen ni siquiera está activo); encendida, hiere si es flecha + sello que no sea agua.
+func golpe_en_runa(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if not vulnerable():
-		golpes_sin_efecto += 1
-		Sensacion3D.golpe_sordo(self)
-		if golpes_sin_efecto % 3 == 1:
-			Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.4, 0), "Escamas", Contacto.COLOR_INEFICAZ, 0.9)
 		return
-	var d: float = hechizo.dano if hechizo != null else 0.0
+	golpes_runa += 1
+	if not hiere(hechizo):
+		golpes_runa_sin_efecto += 1
+		Sensacion3D.golpe_sordo(self)
+		var porque: String = "El agua le resbala" if (hechizo != null and hechizo.elemento == "agua") else "Solo flechas"
+		Combate3D.flotante(get_parent(), _ancla_mundo() + Vector3(0, 1.6, 0), porque, Contacto.COLOR_INEFICAZ, 1.0)
+		return
+	var d: float = hechizo.dano
 	if d <= 0.0 and rune_data != null and rune_data.get("damage") != null:
 		d = float(rune_data.get("damage"))
 	golpes_dano += 1
 	_destello = 0.1
 	recibir(d)
+
+
+## Dónde está la cabeza (mundo): para los textos.
+func _ancla_mundo() -> Vector3:
+	return _ancla.global_position if _ancla != null and is_instance_valid(_ancla) else global_position + Vector3(0, 1.0, 0)
 
 
 ## ¿Le quitan vida los hechizos ahora? Varada, y con la cabeza tendida tras morder o tras hacerse daño.
@@ -1098,7 +1137,20 @@ func _danarse(d: float, texto: String) -> void:
 	Combate3D.flotante(get_parent(), global_position + Vector3(0, 3.2, 0), texto, COLOR_DANO, 1.2)
 	recibir(d)
 	if fase != Fase.CALMA and not _fase_recien:                # si ese daño la cambia de fase, se hunde en vez de quedar aturdida
+		_caer_hacia_la_jugadora()                                # siempre cae hacia ella, enseñando la cabeza (el muro ya está roto)
 		_cambiar(Fase.ATURDIDA)
+
+
+## Para quedar aturdida enseñando la cabeza: se vuelve hacia la jugadora y la tiende hacia ella, hasta quedarse a un paso (o hasta donde le da el cuello, ATURDIDA_ALCANCE).
+func _caer_hacia_la_jugadora() -> void:
+	_mirar_a_la_jugadora(true)
+	var j: Node3D = jugadora()
+	var lejos: float = ATURDIDA_ALCANCE
+	if j != null:
+		var rel: Vector3 = j.global_position - global_position
+		rel.y = 0.0
+		lejos = rel.length() - 1.6
+	_dist_mordisco = clampf(lejos, 2.0, ATURDIDA_ALCANCE)
 
 
 ## Deshace el bloque de tierra de la casilla de `p` (el muro contra el que se ha estrellado), si lo hay.
@@ -1110,6 +1162,10 @@ func _romper_tierra_en(p: Vector3) -> void:
 	for b in l._bloques.duplicate():
 		if (b["celda"] as Vector2i) == c:
 			l._deshacer_bloque(b)
+	# … y la barrera viva del muro (su `SolidezV2`): si quedara en pie, pararía las flechas que van a la runa.
+	var sv: Lanzador3D.SolidezV2 = l.solidez_en(Vector3(p.x, Terreno3D.alto_suelo + 0.8, p.z))
+	if sv != null and is_instance_valid(sv):
+		sv.golpe(1.0e6)
 
 
 func _empezar_coletazo(h: Vector2i) -> void:
@@ -1138,7 +1194,6 @@ func _golpear_con_cola() -> void:
 				if (pl["celdas"] as Array).has(_hueco):
 					l._deshacer_plataforma_tierra(pl)
 		_salpicar(centro, 1.2)
-		_dist_mordisco = 2.2
 		_danarse(DANO_TAPA, "¡Tapa!")
 		PlayLog.event("coca_tapa", {"hueco": [_hueco.x, _hueco.y]})
 		return
@@ -1408,12 +1463,14 @@ func _ajustar_cuerpo() -> void:
 	if _cuerpo == null:
 		return
 	var caja: BoxShape3D = _forma.shape as BoxShape3D
+	# Con la runa encendida el cuerpo acaba ANTES de la cabeza: la cabeza es del volumen de la runa (si el cuerpo la cubriera, pararía él las flechas).
 	if fase == Fase.VARADA:
-		caja.size = Vector3(1.4, 1.3, 4.0)
-		_forma.position = Vector3(0.0, 0.45, 1.6)
+		caja.size = Vector3(1.4, 1.3, 2.4 if _con_modelo else 4.0)
+		_forma.position = Vector3(0.0, 0.45, 0.8 if _con_modelo else 1.6)
 	elif fase == Fase.MUERDE or fase == Fase.MORDIDA or fase == Fase.ATURDIDA:
-		caja.size = Vector3(1.5, 1.6, _dist_mordisco + 1.2)        # el cuello tendido hasta donde ha llegado el morro
-		_forma.position = Vector3(0.0, 0.8, (_dist_mordisco + 1.2) * 0.5 - 0.4)
+		var hasta: float = maxf(_dist_mordisco - MORRO_DELANTE - 0.5, 0.8)      # el cuello tendido, sin la cabeza
+		caja.size = Vector3(1.5, 1.6, hasta + 0.4)
+		_forma.position = Vector3(0.0, 0.8, (hasta + 0.4) * 0.5 - 0.4)
 	elif _con_modelo:
 		caja.size = Vector3(1.6, 4.0, 2.2)                           # el modelo es más alto y la cabeza sale hacia delante
 		_forma.position = Vector3(0.0, 1.9, 0.3)
@@ -1421,6 +1478,8 @@ func _ajustar_cuerpo() -> void:
 		caja.size = Vector3(1.4, 3.0, 1.6)
 		_forma.position = Vector3(0.0, 1.3, 0.1)
 	_cuerpo.collision_layer = 0 if (fase == Fase.SUMERGIDA or fase == Fase.CALMA) else Lanzador3D.CAPA_REACTIVO
+	if _runa_area != null:
+		_runa_area.collision_layer = Lanzador3D.CAPA_REACTIVO if vulnerable() else 0
 
 
 func _animar(delta: float) -> void:
@@ -1632,6 +1691,31 @@ func _construir_modelo() -> bool:
 	_raiz.add_child(_ancla)
 	# La runa, sobre el escudo craneal (sin parche: el parche es el escudo), inclinada como él.
 	_construir_runa(_ancla, (MOD_CORONILLA - MOD_PIVOTE_CABEZA) * MOD_ESCALA + Vector3(0.0, 0.03, 0.0), -PI * 0.5 + MOD_INCL_CORONILLA, ESCALA_RUNA_MODELO, null)
+	# El volumen de la RUNA: una esfera en la cabeza (entre la nuca y la coronilla, algo hacia el morro), que la sigue. Solo está activo con la runa encendida (`_ajustar_cuerpo`).
+	_runa_area = CuerpoCoca.new()
+	_runa_area.name = "RunaGolpeable"
+	_ancla.add_child(_runa_area)
+	_runa_area.montar(self)
+	_runa_area.es_runa = true
+	_runa_area.collision_layer = 0
+	_runa_area.position = (MOD_CORONILLA - MOD_PIVOTE_CABEZA) * MOD_ESCALA * 0.5 + Vector3(0.0, 0.0, 0.45)
+	var forma_r := CollisionShape3D.new()
+	var esfera_r := SphereShape3D.new()
+	esfera_r.radius = RADIO_RUNA
+	forma_r.shape = esfera_r
+	_runa_area.add_child(forma_r)
+	# Las ESTRELLAS del aturdimiento: tres bolitas ámbar que giran sobre la cabeza.
+	_estrellas = Node3D.new()
+	_estrellas.name = "Estrellas"
+	_estrellas.position = (MOD_CORONILLA - MOD_PIVOTE_CABEZA) * MOD_ESCALA + Vector3(0.0, 0.7, 0.0)
+	_estrellas.visible = false
+	_ancla.add_child(_estrellas)
+	var mat_e := StandardMaterial3D.new()
+	mat_e.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_e.albedo_color = Color(1.0, 0.85, 0.3)
+	for k in range(3):
+		var est: MeshInstance3D = _esfera("Estrella%d" % k, 0.13, mat_e, _estrellas)
+		est.position = Vector3(cos(TAU * float(k) / 3.0), 0.0, sin(TAU * float(k) / 3.0)) * 0.75
 	# Las alas: una malla, dos copias en espejo, cada una con su bisagra en la bola del hombro.
 	var ala: Array = _malla_glb(MODELO_ALA)
 	if not ala.is_empty():
@@ -1807,6 +1891,9 @@ func _dibujar_modelo(se_ve: bool) -> void:
 				nodo.rotation.z = 0.08 * sin(_tiempo * 1.7 + 1.0)
 	_dibujar_nado()
 	_dibujar_anillo()
+	if _estrellas != null:
+		_estrellas.visible = fase == Fase.ATURDIDA
+		_estrellas.rotation.y = _tiempo * 5.0
 	if _cola_hueco != null:
 		# El coletazo: la cola sale de golpe por el hueco, inclinada, y barre en redondo; al acabar se hunde.
 		var sale: bool = fase == Fase.COLA_GOLPE

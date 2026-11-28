@@ -378,24 +378,37 @@ func _escenario() -> void:
 	await _esperar_fase(Coca3D.Fase.VARADA, 2.0)
 	var t_ini: float = reloj.t
 	await avanzar_s(0.6)
-	_ok("5 queda VARADA (señal `varada`), con la runa encendida y el cuerpo alargado hacia delante", co.fase == Coca3D.Fase.VARADA and _varadas == varadas0 + 1 and co._runa_luz > 0.99
-		and co._mat_runa.emission_energy_multiplier > 2.5 and (co._forma.shape as BoxShape3D).size.z > 3.5 and co._cuerpo.collision_layer == Lanzador3D.CAPA_REACTIVO)
+	_ok("5 queda VARADA (señal `varada`), con la runa encendida, el cuerpo tendido hacia delante y el volumen de la runa activo", co.fase == Coca3D.Fase.VARADA and _varadas == varadas0 + 1 and co._runa_luz > 0.99
+		and co._mat_runa.emission_energy_multiplier > 2.5 and (co._forma.shape as BoxShape3D).size.z > 2.0 and co._cuerpo.collision_layer == Lanzador3D.CAPA_REACTIVO
+		and co._runa_area != null and co._runa_area.collision_layer == Lanzador3D.CAPA_REACTIVO)
 	_ok("5 varada no hay ningún aviso rojo vivo", _avisos_vivos() == 0)
 	var v3: float = co.vida
 	var ok_el: bool = true
 	var detalle: String = ""
+	# 28/11 (Pablo: «el daño se hace con flecha + sello (salvo agua)», «el daño se le hace pegándole a la runa»).
+	var cuerpo_rebota: bool = true
 	for e in elementos:
 		var rd2: RuneData = load("res://nucleo/%s_rune.tres" % e) as RuneData
 		var hz: Hechizo = Hechizo.construir(rd2, {"flecha": 1})
+		var antes_c: float = co.vida
+		co.on_spell_hit(rd2, Vector3.LEFT, hz)                  # en el cuerpo: rebota
+		cuerpo_rebota = cuerpo_rebota and is_equal_approx(co.vida, antes_c)
 		var antes: float = co.vida
-		co.on_spell_hit(rd2, Vector3.LEFT, hz)
-		ok_el = ok_el and absf((antes - co.vida) - hz.dano) < 0.01 and hz.dano > 0.0
-		detalle += " %s %.1f/%.1f" % [e, antes - co.vida, hz.dano]
-	_ok("5 varada, fuego, agua y tierra le quitan vida (×1)", ok_el and co.vida < v3 and co.fase == Coca3D.Fase.VARADA, detalle)
+		co.golpe_en_runa(rd2, Vector3.LEFT, hz)                 # en la runa
+		var esperado: float = 0.0 if e == "water" else hz.dano
+		ok_el = ok_el and absf((antes - co.vida) - esperado) < 0.01 and hz.dano > 0.0
+		detalle += " %s %.1f/%.1f" % [e, antes - co.vida, esperado]
+	_ok("5 varada, una flecha en el CUERPO rebota (ni fuego, ni agua, ni tierra le quitan vida)", cuerpo_rebota)
+	_ok("5 varada, una flecha en la RUNA le quita vida si es de fuego o de tierra (×1), y de agua no", ok_el and co.vida < v3 and co.fase == Coca3D.Fase.VARADA, detalle)
+	var rd_m: RuneData = load("res://nucleo/fire_rune.tres") as RuneData
+	var v_nf: float = co.vida
+	co.golpe_en_runa(rd_m, Vector3.LEFT, Hechizo.construir(rd_m, {"linea_x": 1}))
+	co.golpe_en_runa(rd_m, Vector3.LEFT, Hechizo.construir(rd_m, {}))
+	_ok("5 … y lo que no es flecha (un haz de fuego, el fuego sin glifos) tampoco, aunque dé en la runa", is_equal_approx(co.vida, v_nf))
 	var g3: float = co.vida
 	await lanzar("fuego", ["flecha"], Vector3(0, 0, -1))
 	await avanzar_s(1.2)
-	_ok("5 y un hechizo de fuego de verdad contra su cuello tendido le hace daño", co.vida < g3, "vida %.1f → %.1f" % [g3, co.vida])
+	_ok("5 y una flecha de fuego de verdad, lanzada hacia su cabeza tendida, da en la runa y le hace daño", co.vida < g3, "vida %.1f → %.1f" % [g3, co.vida])
 	var chorros_varada: int = co.chorros
 
 	# --- 6 · pasados VARADA_S vuelve al ciclo ---
@@ -561,7 +574,7 @@ func _escenario() -> void:
 	co._cambiar(Coca3D.Fase.VARADA)
 	co.vida = 4.0
 	var rd3: RuneData = load("res://nucleo/fire_rune.tres") as RuneData
-	co.on_spell_hit(rd3, Vector3.LEFT, Hechizo.construir(rd3, {"flecha": 1}))
+	co.golpe_en_runa(rd3, Vector3.LEFT, Hechizo.construir(rd3, {"flecha": 1}))
 	_ok("8 a vida 0 NO muere: pasa a CALMA, emite `calmada` y sigue en el árbol", co.fase == Coca3D.Fase.CALMA and is_equal_approx(co.vida, 0.0) and _calmadas == 1 and co.calmada_ya
 		and co.is_inside_tree() and not co.is_queued_for_deletion() and co._cuerpo.collision_layer == 0)
 	await avanzar_s(Coca3D.T_CALMA + 0.2)

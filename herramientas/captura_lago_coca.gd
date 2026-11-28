@@ -150,6 +150,16 @@ func _escenario() -> void:
 	Coca3D.HUNDE_S = n_viejo[0]
 	Coca3D.BAJO_AGUA_S = n_viejo[1]
 	Coca3D.AVISO_EMERGE_S = n_viejo[2]
+	# 18 · aturdida: la cabeza tendida hacia la jugadora, la runa encendida y las estrellas (ahí es donde hay que darle, con flecha + sello)
+	var at_viejo: float = Coca3D.ATURDIDA_S
+	Coca3D.ATURDIDA_S = 999.0
+	colocar_jugador(Vector2i(2, 9))
+	_poner(Vector2i(2, 6), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	co._danarse(0.0, "¡Crac!")
+	await avanzar_s(1.2)
+	await _foto("18_aturdida_ensena_la_runa")
+	Coca3D.ATURDIDA_S = at_viejo
 	# 5 · varada en el bajío
 	Coca3D.VARADA_S = 999.0
 	colocar_jugador(Vector2i(8, 9))
