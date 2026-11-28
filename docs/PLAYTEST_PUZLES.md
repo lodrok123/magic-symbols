@@ -161,7 +161,7 @@ El orden de las salas lo da la cercanía al inicio (no el de la lista del grupo)
 
 | Orden | Sala | Puzle | Necesita | Estado |
 |---|---|---|---|---|
-| 1 | — | **La pista de las dos piedras** (`pista_dos_piedras`) | empujar | pendiente |
+| 1 | — | **La pista de las dos piedras** (`pista_dos_piedras`) | empujar | aceptado |
 | 2 | — | **Peso y brasa** (`peso_y_brasero`) | fuego + flecha | pendiente |
 | 3 | — | **La roca tras el seto** (`roca_tras_seto`) | fuego + flecha | pendiente |
 | 4 | — | **Dos rocas, dos placas** (`rocas_dos_placas`) | empujar | pendiente |
@@ -225,7 +225,7 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | Peso y brasa (`peso_y_brasero`) | premio | fuego + flecha | PtNuevos1 · 2 | pendiente |
 | Bloque de piedra en la pista (`piedra_pista`) | salida | empujar | PtEmpujePulso · 1 | pendiente |
 | Peso de la piedra (cofre) (`piedra_premio`) | premio | empujar | PtEmpujePulso · 2 | pendiente |
-| La pista de las dos piedras (`pista_dos_piedras`) | premio | empujar | PtNuevos1 · 1 | pendiente |
+| La pista de las dos piedras (`pista_dos_piedras`) | premio | empujar | PtNuevos1 · 1 | aceptado |
 | La placa de la isla (`placa_isla`) | premio | tierra | PtTierra2 · 3 | pendiente |
 | La placa de peso y el botón de magia (`placa_y_boton`) | premio | fuego + flecha, o agua + flecha, o tierra + flecha | — | pendiente |
 | Presa: el barril rompe el muro del agua (`presa_barril`) | premio | fuego + flecha | PtAguaTierra · 7 | ajustes |
