@@ -21,6 +21,22 @@ const MEDALLON_RADIO: float = 0.545          ## aro con nudo celta + disco centr
 ## Medido sobre la foto frontal de 900x1000 px de este mismo script (modo debug): px = (x + 0,8908) * 330,4 + 20 ; py = 980 - y * 330,4.
 const HOMBRO_IZQ_PX: PackedVector2Array = [Vector2(15, 490), Vector2(40, 400), Vector2(100, 318), Vector2(135, 300), Vector2(205, 395), Vector2(190, 450),
 		Vector2(165, 500), Vector2(150, 560), Vector2(160, 610), Vector2(110, 640), Vector2(55, 655), Vector2(15, 560)]
+## v5: TRENZA del aro del medallón generada por fórmula (dos listones que se cruzan alrededor del aro; cada liston se dibuja con sus dos BORDES, que son los surcos tallados; en cada
+## cruce el liston «de abajo» se corta donde lo tapa el de arriba). Medida sobre la tira polar (`anillo_polar.png`, modo debug): centro algo por debajo del círculo del medallón,
+## radio medio de la hebra, 18 cruces (= 9 periodos), un cruce hacia los 3 grados. Se retoca con los argumentos `ring_*=`.
+var _ring_cx: float = 0.011
+var _ring_cy: float = 2.336
+var _ring_r: float = 0.46                    ## radio medio de la trenza (m)
+var _ring_a: float = 0.04                    ## amplitud de cada hebra (m)
+var _ring_hw: float = 0.011                  ## medio ancho del liston (el surco va en cada borde) (m)
+var _ring_n: int = 9                         ## periodos de la trenza (cruces = 2N)
+var _ring_th0: float = 12.0                  ## ángulo (grados) de un cruce
+var _linea_m: float = 0.009                  ## ANCHO_LINEA de la trenza en metros (ancho total del trazo)
+var _ring_ajuste: bool = false             ## `ring_ajuste=1`: busca por rejilla los parámetros que mejor caen sobre el surco real
+var _ring_rmin: float = 0.36
+var _ring_rmax: float = 0.56
+const RPOLAR_MIN: float = 0.28
+const RPOLAR_MAX: float = 0.56
 const FOTO_X_MIN: float = -0.8908
 const FOTO_ESCALA: float = 330.4
 const EJE_ESPEJO: float = 0.011
@@ -30,15 +46,21 @@ var _radio_a: int = 3                        ## radio del desenfoque con el que 
 const RADIO_NORMAL: int = 8
 const DILATAR: int = 1                       ## texels que engorda el trazo (que a distancia de juego no se rompa en puntos)
 const SUAVIZAR: int = 1                      ## desenfoque final del borde (contra el parpadeo del mipmap)
-var _fuente: String = "a"
-var _u0: float = 0.02                        ## umbral inferior/superior del trazo sobre el detalle elegido (albedo: p90 ≈ 0,043; ~14 % de la zona queda como trazo)
+var _fuente: String = "n"
+var _u0: float = 0.13                        ## umbral inferior/superior del trazo sobre el detalle elegido (albedo: p90 ≈ 0,043; ~14 % de la zona queda como trazo)
 var _u1: float = 0.05
 var _signo_n: float = 1.0
-var _umax: float = 0.3                       ## v4: cavidad de la normal por encima de la cual es un BISEL (borde de panel), no un surco de nudo
+var _umax: float = 0.0                       ## v4: cavidad de la normal por encima de la cual es un BISEL (borde de panel), no un surco de nudo
+var _modo: String = "esqueleto"              ## v5: "esqueleto" = líneas vectorizadas (esqueleto de la cavidad, sin cabos, cortes unidos) a ANCHO_LINEA constante; "umbral" = la v4
+var _u_lo: float = 0.1                       ## v5: umbral bajo (más completo) con el que se busca el surco antes de adelgazarlo a esqueleto
+var _cierre_lo: int = 3
+var _ancho: int = 3                          ## ANCHO_LINEA: radio en texels (2048) de la línea; el ancho total es 2*radio+1
+var _poda: int = 14                          ## cabos de esqueleto más cortos que esto se podan
+var _puente: int = 24                        ## texels máximos para unir el cabo de una línea con otra línea cercana
 var _salida: String = ""                     ## ruta absoluta alternativa (`salida=`): para probar sin tocar el PNG bueno
-var _banda_borde: int = 14                   ## v4: ancho (texels) de la franja junto al borde de la zona donde una línea se considera contorno del panel
+var _banda_borde: int = 7                   ## v4: ancho (texels) de la franja junto al borde de la zona donde una línea se considera contorno del panel
 var _margen_bisel: int = 4                  ## texels que se engorda el bisel antes de restarlo
-var _area_min: int = 60                      ## v4: componentes de línea con menos texels que esto se tiran (motas sueltas)
+var _area_min: int = 150                     ## v4: componentes de línea con menos texels que esto se tiran (motas sueltas)
 var _cierre: int = 2                         ## v4: texels del cierre morfológico (une cortes pequeños de una línea)
 var _cache: String = ""                      ## fichero donde se guarda/lee el raster de zonas (tarda un minuto; con la misma geometría vale siempre)
 
@@ -54,6 +76,30 @@ func _initialize() -> void:
 			_u0 = String(a).substr(3).to_float()
 		if String(a).begins_with("u1="):
 			_u1 = String(a).substr(3).to_float()
+		if String(a).begins_with("ring_"):
+			var kv: PackedStringArray = String(a).substr(5).split("=")
+			match kv[0]:
+				"cx": _ring_cx = kv[1].to_float()
+				"cy": _ring_cy = kv[1].to_float()
+				"r": _ring_r = kv[1].to_float()
+				"a": _ring_a = kv[1].to_float()
+				"hw": _ring_hw = kv[1].to_float()
+				"n": _ring_n = kv[1].to_int()
+				"th0": _ring_th0 = kv[1].to_float()
+				"ancho": _linea_m = kv[1].to_float()
+				"ajuste": _ring_ajuste = kv[1] == "1"
+		if String(a).begins_with("modo="):
+			_modo = String(a).substr(5)
+		if String(a).begins_with("lo="):
+			_u_lo = String(a).substr(3).to_float()
+		if String(a).begins_with("cierrelo="):
+			_cierre_lo = String(a).substr(9).to_int()
+		if String(a).begins_with("ancho="):
+			_ancho = String(a).substr(6).to_int()
+		if String(a).begins_with("poda="):
+			_poda = String(a).substr(5).to_int()
+		if String(a).begins_with("puente="):
+			_puente = String(a).substr(7).to_int()
 		if String(a).begins_with("salida="):
 			_salida = String(a).substr(7)
 		if String(a).begins_with("banda="):
@@ -144,9 +190,17 @@ func _initialize() -> void:
 	var choques: int = 0
 	var neg: PackedByteArray = PackedByteArray()      # texels que alguna cara frontal NO quiere en ninguna zona
 	neg.resize(TAM * TAM)
+	var pos_x: PackedFloat32Array = PackedFloat32Array()
+	var pos_y: PackedFloat32Array = PackedFloat32Array()
+	pos_x.resize(TAM * TAM)
+	pos_y.resize(TAM * TAM)
 	var cargada: bool = _cache != "" and FileAccess.file_exists(_cache)
 	if cargada:
-		zona = FileAccess.get_file_as_bytes(_cache)
+		var fc0: FileAccess = FileAccess.open(_cache, FileAccess.READ)
+		zona = fc0.get_buffer(TAM * TAM)
+		pos_x = fc0.get_buffer(TAM * TAM * 4).to_float32_array()
+		pos_y = fc0.get_buffer(TAM * TAM * 4).to_float32_array()
+		fc0.close()
 	for t in range(0, 0 if cargada else idx.size(), 3):
 		var pa: Vector3 = xf * v[idx[t]]
 		var pb: Vector3 = xf * v[idx[t + 1]]
@@ -184,6 +238,8 @@ func _initialize() -> void:
 					if antes != 0 and antes != z:
 						choques += 1                    # el mismo texel lo piden dos zonas (UV compartida entre dos caras)
 					zona[y * TAM + x] = z
+					pos_x[y * TAM + x] = p.x
+					pos_y[y * TAM + x] = p.y
 	print("texels con conflicto entre zonas (medallón/hombros): ", choques)
 	var contaminados: int = 0
 	for i in TAM * TAM:
@@ -193,6 +249,8 @@ func _initialize() -> void:
 	if _cache != "" and not cargada:
 		var fc: FileAccess = FileAccess.open(_cache, FileAccess.WRITE)
 		fc.store_buffer(zona)
+		fc.store_buffer(pos_x.to_byte_array())
+		fc.store_buffer(pos_y.to_byte_array())
 		fc.close()
 	# Percentiles de cada señal DENTRO de las zonas (para elegir el umbral).
 	for nombre in ["a", "n"]:
@@ -242,6 +300,16 @@ func _initialize() -> void:
 			if zona[i] == 0:
 				m[i] = 0.0
 		lineas_por[nombre] = _caja(m, SUAVIZAR)
+		if nombre == "n" and _modo == "esqueleto":
+			lineas_por[nombre] = _lineas_esqueleto(campo2, zona)
+			if _ring_ajuste:
+				_ajustar_trenza(pos_x, pos_y, zona, campo2)
+			var trenza: PackedFloat32Array = _anillo_trenza(pos_x, pos_y, zona)
+			var lp: PackedFloat32Array = lineas_por[nombre]
+			for i in TAM * TAM:
+				if zona[i] == 3:
+					lp[i] = trenza[i]        # el aro va por fórmula; los hombros, del esqueleto del surco
+			lineas_por[nombre] = lp
 	var detalle: PackedFloat32Array = lineas_por[_fuente]
 	var cuenta: Array = [0, 0, 0, 0]
 	var img: Image = Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
@@ -267,6 +335,8 @@ func _initialize() -> void:
 				if zona[i] != 0:
 					im2.set_pixel(i % TAM, i / TAM, Color(0.0, dd[i], 0.0))
 			_debug(debug, nombre, malla, v, uv, idx, im2, alb)
+		var im0: Image = Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
+		_debug(debug, "alb", malla, v, uv, idx, im0, alb)
 	quit()
 
 
@@ -289,6 +359,296 @@ func _maximo(src: PackedFloat32Array, r: int) -> PackedFloat32Array:
 				m = maxf(m, tmp[k * TAM + x])
 			dst[y * TAM + x] = m
 	return dst
+
+
+## v5: la trenza del aro por fórmula. Para cada texel del medallón (posición en la pieza -> polares alrededor del centro del aro) se mide la distancia, perpendicular a la hebra, a los dos
+## bordes de cada uno de los dos listones r_k(t) = R + A * sin(N * (t - t0) + k * PI); el liston de abajo se corta donde lo tapa el de arriba (el de arriba alterna en cada cruce).
+func _anillo_trenza(pos_x: PackedFloat32Array, pos_y: PackedFloat32Array, zona: PackedByteArray) -> PackedFloat32Array:
+	var res: PackedFloat32Array = PackedFloat32Array()
+	res.resize(TAM * TAM)
+	for i in TAM * TAM:
+		if zona[i] == 3:
+			res[i] = _valor_trenza(pos_x[i], pos_y[i])
+	return res
+
+
+## Valor 0..1 de la trenza en un punto de la pieza (x, y en metros).
+func _valor_trenza(x: float, y: float) -> float:
+	var t0: float = deg_to_rad(_ring_th0)
+	var nn: float = float(_ring_n)
+	var suav: float = 0.0012
+	var dx: float = x - _ring_cx
+	var dy: float = y - _ring_cy
+	var r: float = sqrt(dx * dx + dy * dy)
+	if r < _ring_rmin or r > _ring_rmax:
+		return 0.0
+	var th: float = atan2(dy, dx)
+	var fase: float = nn * (th - t0)
+	var j: int = int(round(fase / PI))
+	var arriba: int = posmod(j, 2)         # qué hebra queda por encima en el cruce más cercano (alterna)
+	var dist_eje: Array = [0.0, 0.0]
+	for k in 2:
+		var ph: float = fase + float(k) * PI
+		var rk: float = _ring_r + _ring_a * sin(ph)
+		var sl: float = _ring_a * nn * cos(ph) / maxf(r, 0.05)
+		dist_eje[k] = (r - rk) / sqrt(1.0 + sl * sl)
+	var d_arriba: float = absf(float(dist_eje[arriba]))
+	var mejor: float = 1e9
+	for k in 2:
+		for e in [-1.0, 1.0]:
+			var d: float = absf(float(dist_eje[k]) - e * _ring_hw)
+			if k != arriba and d_arriba < _ring_hw + _linea_m * 0.5:
+				continue                        # el liston de abajo no se ve dentro del cuerpo del de arriba
+			mejor = minf(mejor, d)
+	return 1.0 - smoothstep(_linea_m * 0.5 - suav, _linea_m * 0.5 + suav, mejor)
+
+
+## Busca los parámetros de la trenza que mejor caen sobre los surcos reales (cavidad de la normal): media de la cavidad a lo largo de la línea, con muestreo de 1 texel de cada 3.
+func _ajustar_trenza(pos_x: PackedFloat32Array, pos_y: PackedFloat32Array, zona: PackedByteArray, campo: PackedFloat32Array) -> void:
+	var pts: PackedInt32Array = PackedInt32Array()
+	for y in range(0, TAM, 3):
+		for x in range(0, TAM, 3):
+			if zona[y * TAM + x] == 3:
+				pts.append(y * TAM + x)
+	var mejor_p: Array = []
+	var mejor_s: float = -1.0
+	var th0_orig: float = _ring_th0
+	var r_orig: float = _ring_r
+	var a_orig: float = _ring_a
+	var hw_orig: float = _ring_hw
+	var cy_orig: float = _ring_cy
+	var cx_orig: float = _ring_cx
+	for cy in [cy_orig - 0.006, cy_orig, cy_orig + 0.006]:
+		for cx in [cx_orig - 0.006, cx_orig, cx_orig + 0.006]:
+			for rr in [r_orig - 0.01, r_orig, r_orig + 0.01]:
+				for aa in [a_orig - 0.01, a_orig, a_orig + 0.01]:
+					for hw in [hw_orig - 0.003, hw_orig, hw_orig + 0.003]:
+						for th in range(0, 20, 2):
+							_ring_cx = cx
+							_ring_cy = cy
+							_ring_r = rr
+							_ring_a = aa
+							_ring_hw = hw
+							_ring_th0 = float(th)
+							var suma: float = 0.0
+							var peso: float = 0.0
+							for i in pts:
+								var v: float = _valor_trenza(pos_x[i], pos_y[i])
+								if v > 0.0:
+									suma += v * minf(campo[i], 0.4)
+									peso += v
+							var sc: float = suma / maxf(peso, 1.0)
+							if sc > mejor_s:
+								mejor_s = sc
+								mejor_p = [cx, cy, rr, aa, hw, float(th)]
+	print("AJUSTE TRENZA: puntuación %.4f  cx=%.4f cy=%.4f r=%.4f a=%.4f hw=%.4f th0=%.1f" % [mejor_s, mejor_p[0], mejor_p[1], mejor_p[2], mejor_p[3], mejor_p[4], mejor_p[5]])
+	_ring_cx = mejor_p[0]
+	_ring_cy = mejor_p[1]
+	_ring_r = mejor_p[2]
+	_ring_a = mejor_p[3]
+	_ring_hw = mejor_p[4]
+	_ring_th0 = mejor_p[5]
+
+
+## v5: líneas vectorizadas. 1) los contornos de bisel se detectan con el umbral alto y la regla de la franja de borde, y se restan engordados; 2) con un umbral más bajo se busca el
+## surco completo, se cierra y se limpia; 3) se adelgaza a esqueleto (Zhang-Suen), se podan los cabos cortos y se UNEN los cortes (cabo -> línea cercana); 4) se engorda a ancho constante
+## (círculo de radio _ancho) y se suaviza el borde (antialias + una caída corta que hace de halo).
+func _lineas_esqueleto(campo: PackedFloat32Array, zona: PackedByteArray) -> PackedFloat32Array:
+	var m0: PackedFloat32Array = PackedFloat32Array()
+	m0.resize(TAM * TAM)
+	for i in TAM * TAM:
+		m0[i] = 1.0 if (zona[i] != 0 and campo[i] > _u0) else 0.0
+	m0 = _minimo(m0, 1)
+	m0 = _maximo(m0, 1)
+	var zin: PackedFloat32Array = PackedFloat32Array()
+	zin.resize(TAM * TAM)
+	for i in TAM * TAM:
+		zin[i] = 1.0 if zona[i] != 0 else 0.0
+	zin = _minimo(zin, _banda_borde)
+	var banda: PackedFloat32Array = PackedFloat32Array()
+	banda.resize(TAM * TAM)
+	for i in TAM * TAM:
+		banda[i] = 1.0 if (zona[i] != 0 and zin[i] < 0.5) else 0.0
+	var k1: PackedFloat32Array = _quitar_motas(m0, _area_min)
+	var k2: PackedFloat32Array = _quitar_motas(m0, _area_min, banda)
+	var bis: PackedFloat32Array = PackedFloat32Array()
+	bis.resize(TAM * TAM)
+	for i in TAM * TAM:
+		bis[i] = 1.0 if (k1[i] > 0.5 and k2[i] < 0.5) else 0.0
+	bis = _maximo(bis, _margen_bisel)
+	var lo: PackedFloat32Array = PackedFloat32Array()
+	lo.resize(TAM * TAM)
+	for i in TAM * TAM:
+		lo[i] = 1.0 if (zona[i] != 0 and campo[i] > _u_lo and bis[i] < 0.5) else 0.0
+	if _cierre_lo > 0:
+		lo = _maximo(lo, _cierre_lo)
+		lo = _minimo(lo, _cierre_lo)
+	for i in TAM * TAM:
+		if zona[i] == 0 or bis[i] > 0.5:
+			lo[i] = 0.0
+	lo = _quitar_motas(lo, _area_min)
+	var sk: PackedByteArray = _esqueleto(lo)
+	_podar(sk, _poda)
+	_unir_cortes(sk, _puente)
+	_podar(sk, 6)
+	var fin: PackedFloat32Array = PackedFloat32Array()
+	fin.resize(TAM * TAM)
+	for i in TAM * TAM:
+		fin[i] = 1.0 if (sk[i] != 0 and zona[i] != 0) else 0.0
+	fin = _maximo(fin, _ancho)
+	fin = _caja(fin, 1)
+	for i in TAM * TAM:
+		fin[i] = smoothstep(0.25, 0.75, fin[i]) if zona[i] != 0 else 0.0
+	return _caja(fin, SUAVIZAR)
+
+
+const _VECINOS8: Array[Vector2i] = [Vector2i(0, -1), Vector2i(1, -1), Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1), Vector2i(-1, 0), Vector2i(-1, -1)]
+
+
+## Adelgazado de Zhang-Suen sobre una máscara 0/1: devuelve 1 en el esqueleto de 1 texel.
+func _esqueleto(src: PackedFloat32Array) -> PackedByteArray:
+	var g: PackedByteArray = PackedByteArray()
+	g.resize(TAM * TAM)
+	var fg: PackedInt32Array = PackedInt32Array()
+	for i in TAM * TAM:
+		if src[i] > 0.5 and (i % TAM) > 1 and (i % TAM) < TAM - 2 and (i / TAM) > 1 and (i / TAM) < TAM - 2:
+			g[i] = 1
+			fg.append(i)
+	var cambio: bool = true
+	while cambio:
+		cambio = false
+		for paso in 2:
+			var borrar: PackedInt32Array = PackedInt32Array()
+			for i in fg:
+				var p2: int = g[i - TAM]
+				var p3: int = g[i - TAM + 1]
+				var p4: int = g[i + 1]
+				var p5: int = g[i + TAM + 1]
+				var p6: int = g[i + TAM]
+				var p7: int = g[i + TAM - 1]
+				var p8: int = g[i - 1]
+				var p9: int = g[i - TAM - 1]
+				var b: int = p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9
+				if b < 2 or b > 6:
+					continue
+				var a: int = (1 if (p2 == 0 and p3 == 1) else 0) + (1 if (p3 == 0 and p4 == 1) else 0) + (1 if (p4 == 0 and p5 == 1) else 0) + (1 if (p5 == 0 and p6 == 1) else 0) \
+						+ (1 if (p6 == 0 and p7 == 1) else 0) + (1 if (p7 == 0 and p8 == 1) else 0) + (1 if (p8 == 0 and p9 == 1) else 0) + (1 if (p9 == 0 and p2 == 1) else 0)
+				if a != 1:
+					continue
+				if paso == 0:
+					if p2 * p4 * p6 != 0 or p4 * p6 * p8 != 0:
+						continue
+				else:
+					if p2 * p4 * p8 != 0 or p2 * p6 * p8 != 0:
+						continue
+				borrar.append(i)
+			if not borrar.is_empty():
+				cambio = true
+				for i in borrar:
+					g[i] = 0
+				var resto: PackedInt32Array = PackedInt32Array()
+				for i in fg:
+					if g[i] != 0:
+						resto.append(i)
+				fg = resto
+	return g
+
+
+func _n_vecinos(g: PackedByteArray, i: int) -> int:
+	var n: int = 0
+	for d in _VECINOS8:
+		n += g[i + d.y * TAM + d.x]
+	return n
+
+
+## Recorre desde un cabo (1 vecino) hasta un cruce (>= 3 vecinos) o `max_len` texels; devuelve los índices recorridos y si llegó a un cruce.
+func _recorrer_cabo(g: PackedByteArray, ini: int, max_len: int) -> Dictionary:
+	var camino: PackedInt32Array = PackedInt32Array([ini])
+	var previo: int = -1
+	var actual: int = ini
+	var cruce: bool = false
+	for _k in max_len:
+		var sig: int = -1
+		var cuantos: int = 0
+		for d in _VECINOS8:
+			var j: int = actual + d.y * TAM + d.x
+			if g[j] != 0 and j != previo and not camino.has(j):
+				sig = j
+				cuantos += 1
+		if cuantos == 0:
+			break
+		if cuantos > 1 or _n_vecinos(g, sig) >= 3:
+			cruce = true
+			break
+		previo = actual
+		actual = sig
+		camino.append(actual)
+	return {"camino": camino, "cruce": cruce}
+
+
+## Poda los cabos de esqueleto más cortos que `largo` que acaban en un cruce (las «barbas»).
+func _podar(g: PackedByteArray, largo: int) -> void:
+	for _pasada in 2:
+		var extremos: PackedInt32Array = PackedInt32Array()
+		for i in range(TAM * 2, TAM * (TAM - 2)):
+			if g[i] != 0 and (i % TAM) > 1 and (i % TAM) < TAM - 2 and _n_vecinos(g, i) == 1:
+				extremos.append(i)
+		for e in extremos:
+			if g[e] == 0:
+				continue
+			var r: Dictionary = _recorrer_cabo(g, e, largo)
+			if r["cruce"]:
+				for c in (r["camino"] as PackedInt32Array):
+					g[c] = 0
+
+
+## Une cada extremo suelto con el punto de otra línea más cercano (hasta `dist` texels, hacia delante) trazando un segmento recto: arregla los cortes de la cavidad.
+func _unir_cortes(g: PackedByteArray, dist: int) -> void:
+	var extremos: PackedInt32Array = PackedInt32Array()
+	for i in range(TAM * 2, TAM * (TAM - 2)):
+		if g[i] != 0 and (i % TAM) > 1 and (i % TAM) < TAM - 2 and _n_vecinos(g, i) == 1:
+			extremos.append(i)
+	for e in extremos:
+		var propio: Dictionary = _recorrer_cabo(g, e, dist + 6)
+		var camino: PackedInt32Array = propio["camino"]
+		var ex: int = e % TAM
+		var ey: int = e / TAM
+		var dirx: float = 0.0
+		var diry: float = 0.0
+		if camino.size() > 4:
+			var c4: int = camino[mini(camino.size() - 1, 6)]
+			dirx = float(ex - c4 % TAM)
+			diry = float(ey - c4 / TAM)
+			var l: float = sqrt(dirx * dirx + diry * diry)
+			if l > 0.0:
+				dirx /= l
+				diry /= l
+		var mejor: int = -1
+		var mejor_d: float = 1e9
+		for yy in range(maxi(ey - dist, 2), mini(ey + dist, TAM - 3) + 1):
+			for xx in range(maxi(ex - dist, 2), mini(ex + dist, TAM - 3) + 1):
+				var j: int = yy * TAM + xx
+				if g[j] == 0 or camino.has(j):
+					continue
+				var vx: float = float(xx - ex)
+				var vy: float = float(yy - ey)
+				var d: float = sqrt(vx * vx + vy * vy)
+				if d < 2.0 or d > float(dist):
+					continue
+				if (vx * dirx + vy * diry) / d < 0.4:
+					continue                    # solo hacia donde sigue la línea
+				if d < mejor_d:
+					mejor_d = d
+					mejor = j
+		if mejor >= 0:
+			var x0: int = ex
+			var y0: int = ey
+			var x1: int = mejor % TAM
+			var y1: int = mejor / TAM
+			var pasos: int = maxi(absi(x1 - x0), absi(y1 - y0))
+			for k in pasos + 1:
+				var t: float = float(k) / float(maxi(pasos, 1))
+				g[int(round(lerpf(float(y0), float(y1), t))) * TAM + int(round(lerpf(float(x0), float(x1), t)))] = 1
 
 
 ## Mínimo separable (adelgaza lo brillante r texels).
@@ -425,5 +785,23 @@ func _debug(dir: String, nombre: String, malla: MeshInstance3D, v: PackedVector3
 				# v4: solo el canal G (las líneas) en amarillo sobre la piedra apagada; así se ve exactamente lo que encendería el juego
 				out.set_pixel(x, y, (base * 0.35).lerp(Color(1.0, 0.9, 0.25), m.g))
 	out.save_png(dir.path_join("lineas_frente_%s.png" % nombre))
+	if nombre == "alb":
+		var plano: Image = Image.create(W, H, false, Image.FORMAT_RGB8)
+		plano.copy_from(out)
+		# tira polar del aro: x = ángulo (0..2π desde +x, antihorario visto de frente), y = radio de RPOLAR_MIN a RPOLAR_MAX
+		var pw: int = 3600
+		var ph: int = int((RPOLAR_MAX - RPOLAR_MIN) * s)
+		var polar: Image = Image.create(pw, ph, false, Image.FORMAT_RGB8)
+		for yy in ph:
+			var rr: float = RPOLAR_MAX - float(yy) / s
+			for xx in pw:
+				var th: float = TAU * float(xx) / float(pw)
+				var qx: float = MEDALLON_CENTRO.x + rr * cos(th)
+				var qy: float = MEDALLON_CENTRO.y + rr * sin(th)
+				var ix: int = int((qx - xmin) * s + 20.0 * esc)
+				var iy: int = int(980.0 * esc - qy * s)
+				if ix >= 0 and iy >= 0 and ix < W and iy < H:
+					polar.set_pixel(xx, yy, plano.get_pixel(ix, iy))
+		polar.save_png(dir.path_join("anillo_polar.png"))
 	var zona_alta: Image = out.get_region(Rect2i(0, int(250 * esc), W, int(450 * esc)))     # medallón y hombros
 	zona_alta.save_png(dir.path_join("lineas_zonas_%s.png" % nombre))
