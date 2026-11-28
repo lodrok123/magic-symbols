@@ -2,7 +2,8 @@
 ; titulo La pista de las dos piedras
 ; tipo premio
 ; necesita -
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Aceptado en playtest (dicho a Claude el 28/11).
 ; pide empujar (sin hechizos)
 ; resuelto cofre.abierto
 ; prueba solucion A: empuja ba n 2 | espera verja abierta | max 4 | empuja bb n 2 | espera cofre cerrado | max 5 | abre cofre
