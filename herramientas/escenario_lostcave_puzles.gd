@@ -214,16 +214,12 @@ func _lc3() -> void:
 	await _en(Vector2i(15, 10))
 	var sin_puente: bool = await mover_hacia(Vector2i(15, 4), 4.0)
 	_ok("3 LC3 [legible]: andando no se cruza", not sin_puente and celda_jugador().y >= 8, str(celda_jugador()))
-	await _en(Vector2i(15, 9))
-	# 28/11: el PUENTE de tierra es hoy `tierra + barrera + ᛁ` y la demo ya no entrega la barrera: DECISIÓN ABIERTA de Pablo (DIARIO 561, `prueba_puente_sin_barrera`). Este paso comprueba que el puente
-	# sigue funcionando con la barrera dada A MANO; si Pablo elige otra receta para cruzar el hueco, se cambia aquí.
-	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
-	Repertoire.kit_de_demo = false
-	Repertoire.unlock_sigil("barrera")
-	_ok("3 LC3: tierra + barrera + 2 líneas desde el borde (15,8) hacia el norte sale",
-		await _lanzar("tierra", ["barrera", "linea_x", "linea_z"], Vector2i(15, 8), true))
+	# 28/11 (Pablo): el puente es TIERRA + SUELO + FLECHA lanzado desde el borde firme, hacia el vacío (2 casillas, +1 por línea). Sin barrera: el kit demo trae tierra, suelo y flecha.
+	_ok("3 LC3: el kit demo trae tierra, suelo y flecha (sin dárselos a mano)", Repertoire.element_active("tierra") and Repertoire.sigil_active("suelo") and Repertoire.sigil_active("flecha") and not Repertoire.sigil_active("barrera"))
+	await _en(Vector2i(15, 8))
+	_ok("3 LC3: tierra + suelo + flecha desde el borde (15,8) hacia el norte sale", await _lanzar("tierra", ["suelo", "flecha"], Vector2i(15, 4)))
 	await avanzar_s(0.5)
-	_ok("3 LC3: el puente de tierra cubre las dos casillas del vacío", Terreno3D.plataformas_tierra.has(huecos[0]) and Terreno3D.plataformas_tierra.has(huecos[1]),
+	_ok("3 LC3: el puente de tierra (un solo hechizo) cubre las dos casillas del vacío", Terreno3D.plataformas_tierra.has(huecos[0]) and Terreno3D.plataformas_tierra.has(huecos[1]),
 		str(Terreno3D.plataformas_tierra.keys()))
 	await avanzar_s(1.0)
 	var pasos: Array = []
@@ -231,9 +227,6 @@ func _lc3() -> void:
 		pasos.append("%s:%s" % [str(meta), await mover_hacia(meta, 8.0)])
 	_ok("3 LC3: se cruza andando al santuario", celda_jugador().y <= 5, "%s en %s, y_pies(15,8)=%.2f y_pies(15,9)=%.2f" % [str(pasos), str(celda_jugador()),
 		Terreno3D.y_pies(Vector2i(15, 8)), Terreno3D.y_pies(Vector2i(15, 9))])
-	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
-	Repertoire.kit_de_demo = true
-	Repertoire.lock_sigil("barrera")
 
 
 # --- LC6 · SANTUARIO · los tres sellos ----------------------------------------------------------------------------------

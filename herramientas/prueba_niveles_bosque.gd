@@ -6,7 +6,7 @@ extends "res://herramientas/escenario_base.gd"
 ##      el suelo es suelo, las paredes bloquean y el agua es agua;
 ##   3. la cabaña: la huella que bloquea el juego es la que reservó el generador, la guardabosques está donde dice el plano y habla;
 ##   4. desde la entrada se llega ANDANDO (teclas de verdad, con el mismo ruteo de casillas que usa el juego) a cada claro y a cada salida; el precipicio del paso de
-##      tierra se cruza con el puente de tierra de verdad (hechizo tierra + barrera + línea);
+##      tierra se cruza con el puente de tierra de verdad (hechizo tierra + suelo + flecha);
 ##   5. el viaje 01 → 02 → cabaña funciona (fundido, escena nueva, llegada en la entrada con nombre) y también la vuelta cabaña → 02 → 01.
 ## Los enemigos se apartan (el recorrido prueba el mapa, no el combate) y las partidas se guardan en una carpeta de prueba (no toca las ranuras de Pablo).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_niveles_bosque.gd
@@ -544,7 +544,7 @@ func _andar(ruta: Array) -> bool:
 	return true
 
 
-## El camino a `meta` está cortado por el precipicio: se anda hasta el borde y se lanza tierra + barrera + línea hacia el vacío (hasta que se pisa al otro lado).
+## El camino a `meta` está cortado por el precipicio: se anda hasta el borde y se lanza tierra + suelo + flecha hacia el vacío (hasta que se pisa al otro lado).
 func _tender_puente(desde: Vector2i, previo: Dictionary, meta: Vector2i) -> bool:
 	var hueco: Array = _m.get("precipicio", [])
 	if hueco.is_empty() or _puente_hecho and false:
@@ -566,7 +566,7 @@ func _tender_puente(desde: Vector2i, previo: Dictionary, meta: Vector2i) -> bool
 		return false
 	if not await _andar(_ruta(previo, desde, mejor)):
 		return false
-	# Cada hechizo tiende barrera + una línea = 2 casillas de puente (ver prueba_barrera_tierra_plataforma.gd); se repite desde el último trozo tendido hasta pisar al otro lado.
+	# Cada hechizo tiende 2 casillas de puente (tierra + suelo + flecha; ver prueba_puente_sin_barrera.gd); se repite desde el último trozo tendido hasta pisar al otro lado.
 	var desde_b: Vector2i = mejor
 	for _vez in range(4):
 		jugador.set("vida", 9999.0)
@@ -589,26 +589,18 @@ func _tender_puente(desde: Vector2i, previo: Dictionary, meta: Vector2i) -> bool
 	return false
 
 
-## Prepara la página 0 con tierra + barrera + dos líneas y la lanza desde el BORDE (`desde`: la casilla de suelo pegada al vacío) hacia `dir`, como el puente de tierra del juego
-## (la receta de escenario_lostcave_puzles.gd, LC3: la jugadora una casilla detrás del borde, el hechizo nace en el punto apuntado y cubre las dos casillas del vacío).
+## Prepara la página 0 con tierra + suelo + flecha y la lanza desde el BORDE (`desde`: la casilla firme pegada al vacío, o la última losa tendida) hacia `dir`: el puente de tierra del juego (28/11, Pablo: «suelo + tierra + mover
+## crea suelo pisable en una dirección»; 2 casillas, +1 por línea). La jugadora lanza DESDE `desde` (el suelo nace a sus pies y se tiende hacia delante); sin barrera: el kit `demo` de BosqueGen02 trae tierra, suelo y flecha.
 func _lanzar_puente(desde: Vector2i, dir: Vector2i) -> bool:
 	if lanzador.modo_lanzar:
 		lanzador._cancelar_modo()
-	var detras: Vector2i = desde - dir
-	if _pisable(detras):
-		colocar_jugador(detras)
+	colocar_jugador(desde)
 	jugador.tinta.actual = jugador.tinta.maxima
-	# 28/11: el PUENTE de tierra es `tierra + barrera + ᛁ` y la demo ya no entrega la barrera (`Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`): receta del puente = DECISIÓN ABIERTA de Pablo
-	# (DIARIO 561, `prueba_puente_sin_barrera`). Mientras tanto la prueba da la barrera A MANO para comprobar que el precipicio sigue siendo cruzable con ella.
-	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
-	Repertoire.kit_de_demo = false
-	Repertoire.unlock_sigil("barrera")
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element("tierra")
-	lanzador.place_sigil("barrera")
-	lanzador.place_sigil("linea_x")
-	lanzador.place_sigil("linea_z")
+	lanzador.place_sigil("suelo")
+	lanzador.place_sigil("flecha")
 	lanzador.cooldown_left[0] = 0.0
 	var origen: Vector3 = Terreno3D.centro_de(desde, Terreno3D.y_pies(desde))
 	return lanzador.lanzar_pagina_ya(0, origen, Vector3(dir.x, 0.0, dir.y))

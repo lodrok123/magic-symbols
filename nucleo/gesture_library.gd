@@ -63,7 +63,7 @@ const SIGILS: PackedStringArray = [
 	"perforar",    # ᚦ thurisaz (30/10, H5): el proyectil atraviesa enemigos. Sin muestras hasta que Pablo las grabe con G
 	"retorno",     # ᛃ jera (30/10, H5): el proyectil vuelve al acabar la ida. Sin muestras ni PNG todavía
 	"buscar",      # ᚨ ansuz (30/10, H5): el proyectil gira hacia el enemigo más cercano. Sin muestras hasta que Pablo las grabe con G
-	"suelo",       # ᛒ berkana (18/11, diseño de Pablo): el hechizo se PLANTA en la casilla apuntada (plataforma, capa o trampa según el elemento). Sin muestras hasta que Pablo las grabe con G
+	"suelo",       # ᛒ berkana (18/11, diseño de Pablo): el hechizo se PLANTA a los pies de la jugadora (28/11; en la apuntada solo con posición) (plataforma, capa o trampa según el elemento). Sin muestras hasta que Pablo las grabe con G
 ]
 
 ## El orden en que las teclas 1..9 los seleccionan al grabar. Primero

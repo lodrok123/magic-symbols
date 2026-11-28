@@ -1203,6 +1203,19 @@ func _gen_bosque() -> void:
 	# 8 · El paso de tierra, al final (que nada lo vuelva a abrir).
 	if k_tierra >= 1 and rutas.has(k_tierra):
 		_poner_precipicio(rutas[k_tierra], centros[k_tierra], r)
+		_avisar_si_falta_puente()
+
+
+## 28/11 (Pablo): el puente de tierra es TIERRA + SUELO + FLECHA (la barrera sale de la demo). Un precipicio solo se puede cruzar si la jugadora tiene esas tres runas: se avisa (una vez) si el kit o las runas elegidas no las tienen.
+const RUNAS_PUENTE: Array = ["tierra", "suelo", "flecha"]
+func _avisar_si_falta_puente() -> void:
+	var tengo: Array = runas()
+	for r in RUNAS_PUENTE:
+		if not tengo.has(r):
+			var msg: String = "Hay un precipicio y se cruza con tierra + suelo + flecha (+1 casilla por línea), pero las runas elegidas no tienen «%s»." % r
+			if not avisos.has(msg):
+				avisos.append(msg)
+			return
 
 
 ## La menor distancia de `c` a los centros que ya hay (INF si no hay ninguno).
@@ -1301,7 +1314,7 @@ func _suelo_cerca(c: Vector2i) -> Vector2i:
 ## EL PASO DE TIERRA (24/11, Pablo: «el agua es un muro natural; que sea un PRECIPICIO lo que te permita hacer un puente, y el puente se crea
 ## DESDE la tierra que existe, no de la nada»): en el último tramo del camino de esa salida que ya está fuera de los dos claros, una franja de
 ## VACÍO (letra « », sin suelo) de `ancho_precipicio` casillas de hondo que corta el camino de lado a lado. Se cruza con el puente de tierra
-## (barrera + líneas) lanzado desde la casilla del borde: nace sobre ese suelo y se tiende sobre el vacío (eso último es trabajo de HECHIZOS).
+## (tierra + suelo + flecha, +1 casilla por línea; 28/11, antes barrera + líneas) lanzado desde la casilla del borde: nace sobre ese suelo y se tiende sobre el vacío (eso último es trabajo de HECHIZOS).
 ## Si aún se puede rodear, la grieta se alarga a los lados (solo por suelo: los árboles la frenan) hasta que, sin cruzarla, desde el claro de
 ## dentro no se llega al de la salida. Para el resto del generador las casillas del precipicio son suelo ocupado (nada se pone encima) y al
 ## escribir el plano salen como « ».
@@ -3622,7 +3635,7 @@ func _pasos_candidatos() -> Array:
 
 
 ## 24/11 (Pablo: «mételo como un puente más»): la barrera PRECIPICIO. Las casillas del paso pasan a ser vacío (letra « ») y se cruzan con el
-## puente de tierra (barrera + líneas) lanzado desde el suelo de un lado: no hay activador ni reglas, lo abre el hechizo. Se ahonda a lo largo
+## puente de tierra (tierra + suelo + flecha, +1 casilla por línea) lanzado desde el suelo de un lado: no hay activador ni reglas, lo abre el hechizo. Se ahonda a lo largo
 ## del paso hasta `ancho_precipicio` casillas mientras siga siendo un pasillo (pared a los dos lados), así en una puerta de sala queda de 1 y en
 ## un pasillo de cueva o de bosque, del hondo pedido. Tiene que quedar suelo libre delante y detrás (de donde nace el puente y donde llega).
 func _barrera_precipicio(celdas: Array, n: int) -> bool:
@@ -3672,6 +3685,7 @@ func _barrera_precipicio(celdas: Array, n: int) -> bool:
 		precipicio.append(c)
 		_suelo_bosque.erase(c)
 	barreras_precipicio.append({"id": bid, "celdas": todas, "hondo": capas.size(), "pos": c0})
+	_avisar_si_falta_puente()
 	return true
 
 

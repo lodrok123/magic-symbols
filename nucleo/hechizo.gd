@@ -196,7 +196,7 @@ var rebotes: int = 0                   ## cambios de dirección al chocar
 var elasticidad: float = 0.2           ## 0–1: velocidad que conserva al rebotar · ESPEC §1.4 (aún no la lee nadie)
 var retorna: bool = false              ## vuelve al lanzador al acabar · HC4
 var en_punto: bool = false            ## nace donde apunta el cursor (dentro del anillo de alcance) y no en el lanzador · 18/10 diseño de Pablo («cast on point»)
-var suelo: bool = false                ## ᛒ «suelo» (18/11, diseño de Pablo): no viaja ni nace en la mano: se PLANTA en la casilla apuntada (plataforma, capa o trampa según elemento y casilla: `GlifoSuelo`)
+var suelo: bool = false                ## ᛒ «suelo» (18/11, diseño de Pablo; 28/11: a los pies de la jugadora, o en la apuntada solo con `posicion`): no viaja ni nace en la mano: se PLANTA (plataforma, capa o trampa según elemento y casilla: `GlifoSuelo`)
 var busca: float = 0.0                 ## fuerza de giro hacia un objetivo (0 = recto) · HC4
 
 # --- Daño y combate ---
@@ -794,7 +794,7 @@ func _derivar() -> void:
 		origen[campo] = "derivado"
 	# Un sólido quieto nace donde apuntas. Lo que ya puso un glifo (la barrera) o el laboratorio se respeta; si el laboratorio lo hace viajar después, se retira lo que puso esta regla.
 	if SOLIDO_QUIETO_EN_PUNTO and String(origen.get("en_punto", "")) != "lab":
-		if solido_quieto and not en_punto:
+		if solido_quieto and not suelo and not en_punto:       # 28/11: el suelo se planta a los pies; solo `posicion` lo lleva al punto apuntado
 			en_punto = true
 			origen["en_punto"] = ORIGEN_EN_PUNTO_SOLIDO
 		elif not solido_quieto and String(origen.get("en_punto", "")) == ORIGEN_EN_PUNTO_SOLIDO:

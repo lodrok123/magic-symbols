@@ -430,11 +430,11 @@ const GLIFOS: Dictionary = {
 	"retardo": {"cuenta_dano": CARGA_PESO_DANO, "repertorio": "retardo", "cooldown": 1.0, "tinta": {"por_glifo": 0.0, "tope": 0.0}, "momento": "inicio", "paso": 3, "modificadores": [{"campo": "retardo", "op": "suma", "valor": 1.0, "tope": 3.0},
 		{"campo": "semiejes.x", "op": "multiplica", "valor": CRECER_TOPE_V2 * CRECER_TOPE_V2, "hasta": CARGA_RANGO_V2}, {"campo": "semiejes.y", "op": "multiplica", "valor": CRECER_TOPE_V2 * CRECER_TOPE_V2, "hasta": CARGA_RANGO_V2},
 		{"campo": "semiejes.z", "op": "multiplica", "valor": CRECER_TOPE_V2 * CRECER_TOPE_V2, "hasta": CARGA_RANGO_V2}, {"campo": "potencia", "op": "multiplica", "valor": CARGA_POTENCIA_V2, "hasta": CARGA_RANGO_V2}]},
-	# ᛒ suelo (18/11, diseño de Pablo): el hechizo NO viaja ni nace en la mano: se PLANTA en la casilla del suelo a la que apuntas (`en_punto`) y hace lo que toque según su ELEMENTO y lo que haya en ella
+	# ᛒ suelo (18/11, diseño de Pablo; 28/11: a los PIES de la jugadora, o donde apuntas SOLO con `posicion`): el hechizo NO viaja ni nace en la mano: se PLANTA en una casilla y hace lo que toque según su ELEMENTO y lo que haya en ella
 	# (`GlifoSuelo`: hielo sobre agua = plataforma; hielo en suelo = escarcha que hace patinar; tierra sobre vacío = plataforma; tierra sobre agua = nada; tierra en suelo = capa que ralentiza;
-	# el resto = trampa de un solo uso que explota con el color del elemento). Los campos que fija: `suelo` y `en_punto`. Cuenta para el daño (la trampa pega con el daño del hechizo).
+	# el resto = trampa de un solo uso que explota con el color del elemento). El campo que fija: `suelo` (tierra + suelo + flecha tiende un tramo en una dirección). Cuenta para el daño (la trampa pega con el daño del hechizo).
 	"suelo": {"repertorio": "suelo", "cooldown": 2.0, "tinta": {"por_glifo": 3.0, "tope": 3.0}, "momento": "inicio", "paso": 3, "modificadores": [
-		{"campo": "suelo", "op": "fija", "valor": true}, {"campo": "en_punto", "op": "fija", "valor": true}]},
+		{"campo": "suelo", "op": "fija", "valor": true}]},       # 28/11 (Pablo): ya NO fija `en_punto`: el suelo se planta a los pies de la jugadora; con `posicion` (que sí lo fija), en la casilla apuntada
 	# Experimental. La Sala del Chamán lo añade desde su página de combate.
 	"posicion": {"cuenta_dano": false, "repertorio": "posicion", "cooldown": 0.0, "tinta": {"por_glifo": 4.0, "tope": 4.0}, "momento": "inicio", "paso": 1,
 		"modificadores": [{"campo": "en_punto", "op": "fija", "valor": true}]},

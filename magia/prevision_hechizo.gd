@@ -62,6 +62,8 @@ static func prever(lanzador: Lanzador3D, datos: Dictionary, origen: Vector3, dir
 	ultimo_recorrido = {}
 	if h == null:
 		return res
+	if GlifoSuelo.es_tramo(h):
+		return res                                               # 28/11: tierra + suelo + flecha tiende suelo, no vuela: no hay recorrido que simular (el indicador pinta las casillas del tramo)
 	if (h.solido_quieto or h.glifos.has("posicion")) and lanzador.rechazo_de_construccion(datos, origen, dir) != "":
 		return res                                           # el lanzamiento se negaría: no pasa nada
 	var rune: RuneData = datos["rune"]

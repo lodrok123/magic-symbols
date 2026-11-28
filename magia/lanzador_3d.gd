@@ -940,7 +940,9 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:
-		salida.append("Se planta en el suelo")
+		salida.append("Se planta en el suelo donde apuntas" if hechizo.glifos.has("posicion") else "Se planta a tus pies")
+		if GlifoSuelo.es_tramo(hechizo):
+			salida.append("Tiende suelo: %d casillas hacia donde apuntas" % GlifoSuelo.largo_tramo(hechizo))
 	if hechizo != null:
 		var largo: int = hechizo.longitud_plataforma_tierra()
 		if largo > 1:
@@ -1920,7 +1922,7 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 	var alto: float = Terreno3D.ALTO_NIVEL * float(GeometriaV2.niveles(g) - 1)
 	var motivo: String = ""
 	var plataforma: bool = hechizo != null and hechizo.es_plataforma_tierra()
-	if valido and (alto > 0.0 or bool(_preparado.get("en_punto", false))):
+	if valido and (alto > 0.0 or bool(_preparado.get("en_punto", false)) or (hechizo != null and hechizo.suelo)):
 		motivo = rechazo_de_construccion(_preparado, origen, dir)
 	var prevision: Array = PrevisionHechizo.prever_rapido(self, _preparado, origen, dir) if valido and motivo == "" else []
 	var recorrido: Dictionary = PrevisionHechizo.ultimo_recorrido if valido and motivo == "" else {}
@@ -1931,6 +1933,14 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 		cs = celdas_plataforma_tierra(hechizo, origen, dir)
 		if cs.is_empty():
 			cs = [celda_de(origen)]
+	if hechizo != null and hechizo.suelo and motivo == "":
+		# 28/11: el suelo se planta a tus pies (o en el punto con posición): una casilla, o las del tramo de tierra + suelo + flecha
+		if GlifoSuelo.es_tramo(hechizo):
+			cs = []
+			for p_s in (GlifoSuelo.plan_tramo(self, hechizo, origen, dir)["pasos"] as Array):
+				cs.append(p_s["c"])
+		else:
+			cs = [GlifoSuelo.celda_de_plantar(self, hechizo, origen)]
 	var no_vale: bool = not valido or motivo != ""
 	_mostrar_prevision_casteo(_con_cambios(hechizo_de(_preparado)), origen, dir, not no_vale)
 	while _prev_casillas.size() < cs.size():
@@ -1982,9 +1992,9 @@ func lanzar_hechizo(hechizo: Hechizo, origen: Vector3, dir: Vector3) -> int:
 	if hechizo == null:
 		return 0                                            # p. ej. una runa cinemática sin permiso (Hechizo.construir devolvió null)
 	hechizo = _con_cambios(hechizo)
-	# ᛒ suelo (18/11, diseño de Pablo): no viaja ni nace en la mano: se PLANTA en la casilla apuntada y hace lo que toque según el elemento (GlifoSuelo). Los demás glifos de forma no la cambian.
+	# ᛒ suelo (18/11, diseño de Pablo; 28/11: a los PIES de la jugadora, o en la apuntada solo con posición): no viaja ni nace en la mano: se PLANTA y hace lo que toque según el elemento (GlifoSuelo). Los demás glifos de forma no la cambian.
 	if hechizo.suelo and hechizo.profundidad == 0:
-		return GlifoSuelo.plantar(self, hechizo, origen)
+		return GlifoSuelo.plantar(self, hechizo, origen, dir)
 	# C2: ráfaga en fila (ᛇ antes de ᚠ). HechizoVivo no admite retardo entre copias, así que se lanza AQUÍ la primera sola y las demás cada `intervalo_copias` s por la misma línea (cada una un
 	# HechizoVivo de una copia). Sin esto las copias saldrían todas a la vez y la fila sería un solo disparo más grueso.
 	if hechizo.rafaga and hechizo.proyectil and hechizo.copias > 1 and hechizo.profundidad == 0 and hechizo.intervalo_copias > 0.0 and is_inside_tree():
@@ -2713,7 +2723,17 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	if h == null:
 		return ""
 	if h.suelo:
-		return GlifoSuelo.rechazo(self, h, origen)       # ᛒ suelo: lo que no se puede plantar ahí (agua con tierra, vacío, casilla ocupada…) se dice ANTES de cobrar
+		if h.glifos.has("posicion"):
+			# 28/11: con posición el suelo se planta en la casilla apuntada, con los mismos rechazos de alcance y línea libre que la posición de siempre (lo del vacío o el agua lo dice `GlifoSuelo.rechazo`)
+			var yo_s: Vector3 = (jugador as Node3D).position
+			var distancia_s: float = Vector2(origen.x - yo_s.x, origen.z - yo_s.z).length()
+			if distancia_s < RADIO_MIN_POSICION * Terreno3D.casilla or celda_de(origen) == celda_de(yo_s):
+				return "Posición: apunta al menos a una casilla de ti"
+			if distancia_s > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
+				return "queda fuera de tu alcance"
+			if not linea_libre(yo_s, origen):
+				return "algo tapa el punto"
+		return GlifoSuelo.rechazo(self, h, origen, dir)       # ᛒ suelo: lo que no se puede plantar ahí (agua con tierra, vacío, casilla ocupada…) se dice ANTES de cobrar
 	if h.glifos.has("posicion"):
 		var yo: Vector3 = (jugador as Node3D).position
 		var distancia: float = Vector2(origen.x - yo.x, origen.z - yo.z).length()
@@ -2936,10 +2956,32 @@ func construir_tierra(c: Vector2i, dibujar: bool = true, opc: Dictionary = {}) -
 ## ᛒ suelo (18/11): apunta lo recién plantado (GlifoSuelo) y retira el más antiguo si ya hay `GlifoSuelo.MAX_VIVOS` (el suelo se mantiene legible: nunca una alfombra de trampas).
 func registrar_suelo(s: GlifoSuelo) -> void:
 	_suelos.append(s)
-	while _suelos.size() > GlifoSuelo.MAX_VIVOS:
+	# 28/11: las capas de un mismo TRAMO (tierra + suelo + flecha, `grupo` ≠ 0) cuentan como UN solo suelo para el tope
+	while _suelos_contados() > GlifoSuelo.MAX_VIVOS:
 		var viejo: GlifoSuelo = _suelos.pop_front()
 		if is_instance_valid(viejo):
+			var g: int = viejo.grupo
 			viejo.retirar("desalojado")
+			if g != 0:
+				for otro in _suelos.duplicate():
+					if is_instance_valid(otro) and (otro as GlifoSuelo).grupo == g:
+						(otro as GlifoSuelo).retirar("desalojado")
+						_suelos.erase(otro)
+
+
+## Cuántos suelos cuentan para `GlifoSuelo.MAX_VIVOS`: cada suelo suelto, y cada tramo como uno.
+func _suelos_contados() -> int:
+	var grupos: Dictionary = {}
+	var sueltos: int = 0
+	for s in _suelos:
+		if not is_instance_valid(s):
+			continue
+		var g: int = (s as GlifoSuelo).grupo
+		if g == 0:
+			sueltos += 1
+		else:
+			grupos[g] = true
+	return sueltos + grupos.size()
 
 
 ## Lo plantado que sigue en pie (ni gastado, ni caducado, ni retirado).

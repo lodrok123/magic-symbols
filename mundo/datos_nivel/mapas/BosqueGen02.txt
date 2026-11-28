@@ -67,13 +67,13 @@
 #############################,.~~~,###############..gg.v##################################
 ##########################################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-11-26. Nivel «BosqueGen02», 90 × 68, algoritmo «bosque», semilla 1.
+;  GENERADO por herramientas/generador_mapas. 2026-11-28. Nivel «BosqueGen02», 90 × 68, algoritmo «bosque», semilla 1.
 ;  12 salas, 0 puertas, 9 enemigos, 2 cofres, 12 jarrones. Escena: escenas/PruebaBosqueGen02.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R vado de piedras · ~ río
-; PASO DE TIERRA: precipicio de 6 casillas (letra espacio, sin suelo) desde (9, 11), 2 de hondo en el camino: se cruza con el puente de tierra (barrera + líneas) lanzado desde el borde.
+; PASO DE TIERRA: precipicio de 6 casillas (letra espacio, sin suelo) desde (9, 11), 2 de hondo en el camino: se cruza con el puente de tierra (tierra + suelo + flecha, +1 casilla por línea) lanzado desde el borde.
 ; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":68,"ancho":90,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":40,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":60,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":1,"charcas":0,"claros":10,"decorado":true,"densidad_salas":1.0,"enemigos":0.8,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":3.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"s,n","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueGen02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":2,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"BosqueGen01:desde_02=desde_01,BosqueCabana:desde_02=desde_cabana","semilla":1,"silueta":60,"simetria":true,"sinuosidad":60,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"El bosque profundo","titulos_claros":"1=La senda de la cabaña;2=El calvero de los goblins;3=El claro de la emboscada"}
 ; puzles 4>choque_termico 5>dos_riegos 6>escudo_flechas 8>placa_isla 9>riega_pulsador 10>setas_veneno 11>puente_raices
 ; anadidos cofre|comun|oro:45|51,41

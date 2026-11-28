@@ -22,7 +22,9 @@ func _pos(c: Vector2i) -> Vector3:
 	return Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 
 
-func _h(archivo: String, glifos: Dictionary = {"suelo": 1}) -> Hechizo:
+## 28/11 (Pablo: «todos los hechizos de base nacen de la jugadora; para que nazca en otro lado, posición»): el suelo se planta a los pies de la jugadora y SOLO con `posicion` en la casilla apuntada. Esta prueba,
+## que planta en casillas elegidas, lleva `posicion` salvo en la sección «a los pies» (`_a_los_pies`).
+func _h(archivo: String, glifos: Dictionary = {"suelo": 1, "posicion": 1}) -> Hechizo:
 	return Hechizo.construir(load("res://nucleo/%s_rune.tres" % archivo), glifos)
 
 
@@ -123,6 +125,17 @@ func _limpiar() -> void:
 	await avanzar(2)
 
 
+## Como `_preparar` con ᛒ y la POSICIÓN. OJO: `posicion` aún no se puede dibujar ni equipar en el libro (no está en `GestureLibrary.SIGILS`: la usa la Sala del Chamán), así que se prepara la página con ᛒ y se le cambia el
+## hechizo por el de ᛒ + posición, que es lo que haría la receta con el glifo (el resto del camino es el del juego).
+func _preparar_pos(elemento: String, archivo: String) -> Dictionary:
+	var datos: Dictionary = _preparar(elemento, ["suelo"])
+	if datos.is_empty():
+		return datos
+	datos["hechizo"] = _h(archivo)
+	datos["en_punto"] = true
+	return datos
+
+
 ## Prepara la página 0 con `elemento` y los glifos dados, por el libro (como el juego), sin entrar en el modo de apuntar. Devuelve `_preparado` (vacío si se negó).
 func _preparar(elemento: String, glifos: Array) -> Dictionary:
 	colocar_jugador(_libre)
@@ -168,6 +181,7 @@ func _escenario() -> void:
 	await _trampas()
 	await _caducidad_trampa()
 	await _tope()
+	await _a_los_pies()
 	Repertoire.libro = _libro_previo
 	await _limpiar()
 
@@ -205,13 +219,16 @@ func _glifo() -> void:
 	var res: Dictionary = TrazosRectos.reconocer(_dibujo(String(TrazosRectos.SELLOS["suelo"])), TrazosRectos.SELLOS)
 	_ok("G6 un ᛒ dibujado se RECONOCE como suelo", bool(res["accepted"]) and String(res["name"]) == "suelo", str(res))
 	var h: Hechizo = _h("fire")
-	_ok("G7 un hechizo con ᛒ lleva `suelo` y nace donde apuntas, y no viaja", h != null and h.suelo and h.en_punto and not h.viaja and h.glifos.has("suelo"))
+	_ok("G7 un hechizo con ᛒ + posición lleva `suelo`, nace donde apuntas y no viaja", h != null and h.suelo and h.en_punto and not h.viaja and h.glifos.has("suelo"))
+	var h_pies: Hechizo = _h("fire", {"suelo": 1})
+	_ok("G7b un hechizo con ᛒ SIN posición lleva `suelo`, NO nace donde apuntas (a los pies) y no viaja (28/11)", h_pies.suelo and not h_pies.en_punto and not h_pies.viaja)
+	_ok("G7c tampoco la tierra + ᛒ (un sólido quieto nace en el punto, pero el suelo no)", not _h("earth", {"suelo": 1}).en_punto and _h("earth", {"suelo": 1, "posicion": 1}).en_punto)
 	_ok("G8 sin ᛒ no hay `suelo`", not Hechizo.construir(load("res://nucleo/fire_rune.tres"), {"flecha": 1}).suelo)
 	_ok("G9 los pasos de la regla: hielo y tierra distinguen casilla; el resto es trampa en suelo", GlifoSuelo.decidir("fuego", _libre) == GlifoSuelo.Caso.TRAMPA and GlifoSuelo.decidir("hielo", _libre) == GlifoSuelo.Caso.CAPA_HIELO
 		and GlifoSuelo.decidir("tierra", _libre) == GlifoSuelo.Caso.CAPA_TIERRA)
 	_ok("G10 los colores de la trampa son los del juego (fuego y agua distintos)", GlifoSuelo.color_de(_h("fire")) == Combate3D.COLORES["fuego"] and GlifoSuelo.color_de(_h("water")) == Combate3D.COLORES["agua"]
 		and GlifoSuelo.color_de(_h("fire")) != GlifoSuelo.color_de(_h("water")))
-	var cuesta: Hechizo = _h("fire", {"suelo": 1, "permanencia": 1})
+	var cuesta: Hechizo = _h("fire", {"suelo": 1, "posicion": 1, "permanencia": 1})
 	_ok("G11 la trampa dura TRAMPA_VIDA_S + la permanencia del hechizo (%.1f s)" % GlifoSuelo.vida_de(GlifoSuelo.Caso.TRAMPA, cuesta), _c(GlifoSuelo.TRAMPA_VIDA_S, 20.0) and GlifoSuelo.vida_de(GlifoSuelo.Caso.TRAMPA, cuesta) > 20.0
 		and _c(GlifoSuelo.vida_de(GlifoSuelo.Caso.TRAMPA, _h("fire")), 20.0))
 
@@ -301,7 +318,7 @@ func _tierra_agua() -> void:
 		and Terreno3D.plataformas_tierra.size() == plataformas and lanzador.bloques_de_tierra() == bloques)
 	await avanzar(3)
 	_ok("A3 el agua sigue siendo agua", Terreno3D.es_agua(agua) and not Terreno3D.pisable(agua, 0, false, 1, false) and not Terreno3D.plataformas_tierra.has(agua))
-	var datos: Dictionary = _preparar("tierra", ["suelo"])
+	var datos: Dictionary = _preparar_pos("tierra", "earth")
 	_ok("A4 la página se prepara por el libro (el glifo entra en la receta)", not datos.is_empty() and (datos["hechizo"] as Hechizo).suelo)
 	if not datos.is_empty():
 		var tinta_antes: float = lanzador.tinta.actual if lanzador.tinta != null else 0.0
@@ -336,7 +353,7 @@ func _trampa(elemento: String, archivo: String, estado: Callable) -> void:
 	var cerca: Combate3D = _goblin(c + Vector2i(1, 0))          # a una casilla de la trampa: dentro del radio
 	var lejos: Combate3D = _goblin(c + Vector2i(4, 0))          # a cuatro: fuera
 	_ok("%s1 el %s sobre suelo es una TRAMPA (según la regla)" % [elemento, elemento], GlifoSuelo.decidir(elemento, c) == GlifoSuelo.Caso.TRAMPA)
-	var datos: Dictionary = _preparar(elemento, ["suelo"])
+	var datos: Dictionary = _preparar_pos(elemento, archivo)
 	_ok("%s2 la página se prepara por el libro y se lanza por el camino del juego" % elemento, not datos.is_empty() and lanzador.lanzar_ahora(datos, _pos(c), ESTE))
 	var vivos: Array = lanzador.suelos_vivos()
 	_ok("%s3 queda UNA trampa plantada en la casilla" % elemento, vivos.size() == 1 and (vivos[0] as GlifoSuelo).caso == GlifoSuelo.Caso.TRAMPA and (vivos[0] as GlifoSuelo).celda == c)
@@ -387,7 +404,7 @@ func _caducidad_trampa() -> void:
 	_ok("C3 a los 20 s sin que nadie la pise DESAPARECE, sin explotar", not s.activo and not s.disparada and lanzador.suelos_vivos().is_empty() and g.health >= vida0)
 	await _limpiar()
 	# con ᛉ permanencia dura más
-	var hp: Hechizo = _h("fire", {"suelo": 1, "permanencia": 1})
+	var hp: Hechizo = _h("fire", {"suelo": 1, "posicion": 1, "permanencia": 1})
 	_ok("C4 con ᛉ la trampa sigue a los 20,5 s y se va a los %.1f s" % GlifoSuelo.vida_de(GlifoSuelo.Caso.TRAMPA, hp), lanzador.lanzar_hechizo(hp, _pos(c), ESTE) == 1)
 	var sp: GlifoSuelo = lanzador.suelos_vivos()[0]
 	lanzador._avanzar_caducidades(20.5)
@@ -413,4 +430,39 @@ func _tope() -> void:
 		a = lanzador.suelos_vivos()[0]
 	lanzador.lanzar_hechizo(_h("water"), _pos(c0), ESTE)
 	_ok("P3 una casilla, un suelo: el nuevo sustituye al anterior", a != null and not a.activo and lanzador.suelos_vivos().size() == 1 and (lanzador.suelos_vivos()[0] as GlifoSuelo).elemento == "agua")
+	await _limpiar()
+
+
+# ---------------------------------------------------------------------------------------------------------------- 28/11: a los pies
+
+## La regla nueva: sin `posicion` el suelo se planta en la casilla de la JUGADORA, lo apuntes donde lo apuntes; con `posicion`, en la apuntada. La propia jugadora no cuenta como «casilla ocupada».
+func _a_los_pies() -> void:
+	colocar_jugador(_libre)
+	var lejos: Vector3 = _pos(_libre + Vector2i(3, 0))
+	var yo: Vector2i = Terreno3D.celda_de(jugador.position)
+	var tierra: Hechizo = _h("earth", {"suelo": 1})
+	_ok("P1 la casilla de plantar sin posición es la de la jugadora aunque se apunte lejos", GlifoSuelo.celda_de_plantar(lanzador, tierra, lejos) == yo)
+	_ok("P2 con posición es la apuntada", GlifoSuelo.celda_de_plantar(lanzador, _h("earth"), lejos) == Terreno3D.celda_de(lejos))
+	_ok("P3 la jugadora NO cuenta como casilla ocupada: sobre suelo firme no hay rechazo (tierra «%s», fuego «%s»)" % [GlifoSuelo.rechazo(lanzador, tierra, lejos), GlifoSuelo.rechazo(lanzador, _h("fire", {"suelo": 1}), lejos)],
+		GlifoSuelo.rechazo(lanzador, tierra, lejos) == "" and GlifoSuelo.rechazo(lanzador, _h("fire", {"suelo": 1}), lejos) == "")
+	_ok("P4 apuntando al AGUA sin posición no se rechaza (se planta a los pies, no en el agua)", _buscar_agua().x < 0 or GlifoSuelo.rechazo(lanzador, tierra, Terreno3D.centro_de(_buscar_agua())) == "")
+	var antes: int = lanzador.suelos_vivos().size()
+	_ok("P5 tierra + ᛒ sin posición planta UNA capa a los pies (aunque se apunte a 3 casillas)", lanzador.lanzar_hechizo(tierra, lejos, ESTE) == 1 and lanzador.suelos_vivos().size() == antes + 1)
+	var vivos: Array = lanzador.suelos_vivos()
+	var s: GlifoSuelo = vivos.back() as GlifoSuelo
+	_ok("P6 …en la casilla de la jugadora y no en la apuntada", s.celda == yo and s.caso == GlifoSuelo.Caso.CAPA_TIERRA)
+	await _limpiar()
+	colocar_jugador(_libre)
+	_ok("P7 fuego + ᛒ sin posición: una TRAMPA a los pies", lanzador.lanzar_hechizo(_h("fire", {"suelo": 1}), lejos, ESTE) == 1 and (lanzador.suelos_vivos().back() as GlifoSuelo).celda == yo and (lanzador.suelos_vivos().back() as GlifoSuelo).caso == GlifoSuelo.Caso.TRAMPA)
+	await _limpiar()
+	colocar_jugador(_libre)
+	_ok("P8 con posición se planta en la apuntada", lanzador.lanzar_hechizo(_h("fire"), lejos, ESTE) == 1 and (lanzador.suelos_vivos().back() as GlifoSuelo).celda == Terreno3D.celda_de(lejos))
+	await _limpiar()
+	# por el camino del juego (el libro): el rechazo mira la casilla de la jugadora; con posición, el alcance y la línea libre
+	var datos: Dictionary = _preparar("tierra", ["suelo"])
+	_ok("P9 la página tierra + ᛒ se prepara y se lanza a los pies por el camino del juego", not datos.is_empty() and lanzador.rechazo_de_construccion(datos, lejos, ESTE) == "" and lanzador.lanzar_ahora(datos, lejos, ESTE))
+	await _limpiar()
+	var datos_p: Dictionary = _preparar_pos("tierra", "earth")
+	_ok("P10 con posición, demasiado lejos se rechaza por alcance («%s»)" % lanzador.rechazo_de_construccion(datos_p, _pos(_libre + Vector2i(9, 0)), ESTE), not datos_p.is_empty() and lanzador.rechazo_de_construccion(datos_p, _pos(_libre + Vector2i(9, 0)), ESTE) == "queda fuera de tu alcance")
+	_ok("P11 con posición, en la propia casilla se rechaza («%s»)" % lanzador.rechazo_de_construccion(datos_p, _pos(_libre), ESTE), lanzador.rechazo_de_construccion(datos_p, _pos(_libre), ESTE) != "")
 	await _limpiar()

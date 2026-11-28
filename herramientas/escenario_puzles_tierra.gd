@@ -355,16 +355,19 @@ func _t4() -> void:
 	if modo == "botones":
 		await _t4_botones(q)
 		return
-	# Una sola losa no basta.
-	_ok("T4.4 tierra + ᛒ suelo apuntando a (28,5) desde (28,6) sale", _lanzar_en("tierra", ["suelo"], Vector2i(28, 5), Vector2i(28, 6)))
+	# 28/11 (Pablo: «suelo + tierra genera suelo a los pies; suelo + tierra + mover crea suelo pisable en una dirección», 2 casillas + 1 por línea): ya no se planta la losa apuntada (eso es con posición):
+	# tierra + ᛒ sola nace a tus pies; tierra + ᛒ + flecha desde el borde tiende las DOS losas del foso con un solo hechizo.
+	_ok("T4.4 tierra + ᛒ suelo apuntando a (28,5) desde (28,6) sale, pero nace a los pies de la jugadora (28,6)", _lanzar_en("tierra", ["suelo"], Vector2i(28, 5), Vector2i(28, 6)))
+	await avanzar_s(0.3)
+	_ok("T4.5 no se planta ninguna losa en el foso: queda una capa a los pies (losas %s)" % str(Terreno3D.plataformas_tierra.keys()), Terreno3D.plataformas_tierra.is_empty() and not lanzador.suelos_vivos().is_empty() and (lanzador.suelos_vivos().back() as GlifoSuelo).celda == Vector2i(28, 6))
+	_ok("T4.6 con eso aún no se llega al otro lado", not _alcanzable(Vector2i(28, 6), Vector2i(28, 3)))
+	# El puente: tierra + suelo + flecha hacia el norte desde el borde (28,6).
+	lanzador.cooldown_left[0] = 0.0
+	_ok("T4.7 tierra + ᛒ suelo + flecha hacia el norte desde (28,6) sale", _lanzar_en("tierra", ["suelo", "flecha"], Vector2i(28, 4), Vector2i(28, 6), Vector3(0, 0, -1)))
 	await avanzar_s(0.3)
 	var vida_losa: float = float((lanzador._plataformas_tierra[0] as Dictionary)["resta"]) if not lanzador._plataformas_tierra.is_empty() else 0.0
-	_ok("T4.5 se planta UNA losa de tierra en (28,5) (losas %s, %.1f s de vida)" % [str(Terreno3D.plataformas_tierra.keys()), vida_losa], Terreno3D.plataformas_tierra.has(Vector2i(28, 5)) and Terreno3D.plataformas_tierra.size() == 1)
-	_ok("T4.6 con una sola losa aún no se llega al otro lado (queda la casilla (28,4) de vacío)", not _alcanzable(Vector2i(28, 6), Vector2i(28, 3)) and _alcanzable(Vector2i(28, 6), Vector2i(28, 5)))
-	# La segunda losa y a cruzar.
-	_ok("T4.7 la segunda losa en (28,4), apuntada desde (28,6) (a 2 casillas), sale", _lanzar_en("tierra", ["suelo"], Vector2i(28, 4), Vector2i(28, 6)))
 	var t_losas: float = reloj.t
-	_ok("T4.8 con las dos losas el cofre se alcanza andando (en el mapa de casillas)", Terreno3D.plataformas_tierra.size() == 2 and _alcanzable(Vector2i(28, 6), Vector2i(28, 3)))
+	_ok("T4.8 UN hechizo tiende las dos losas (%s, %.1f s de vida) y el cofre se alcanza andando (en el mapa de casillas)" % [str(Terreno3D.plataformas_tierra.keys()), vida_losa], Terreno3D.plataformas_tierra.size() == 2 and Terreno3D.plataformas_tierra.has(Vector2i(28, 5)) and Terreno3D.plataformas_tierra.has(Vector2i(28, 4)) and _alcanzable(Vector2i(28, 6), Vector2i(28, 3)))
 	var llego: bool = await _andar_ruta([Vector2i(28, 5), Vector2i(28, 4), Vector2i(28, 3)], 6.0)
 	_ok("T4.9 se cruza el foso ANDANDO de verdad hasta (28,3) a los %.1f s de la segunda losa (duran 8 s)" % (reloj.t - t_losas), llego and reloj.t - t_losas < 7.5)
 	var t0: float = reloj.t

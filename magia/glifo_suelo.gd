@@ -1,7 +1,7 @@
 class_name GlifoSuelo
 extends Node3D
 
-## ᛒ SUELO (18/11/2026, diseño de Pablo). Un hechizo con el glifo `suelo` no viaja: se PLANTA en la casilla del suelo a la que apuntas (`Hechizo.suelo`, que además lo hace nacer donde apuntas), y qué hace depende
+## ᛒ SUELO (18/11/2026, diseño de Pablo). Un hechizo con el glifo `suelo` no viaja: se PLANTA en la casilla del suelo (`Hechizo.suelo`), y qué hace depende
 ## del ELEMENTO y de lo que haya en esa casilla. La decisión es `decidir(elemento, casilla)`; todo lo que se pisa, ralentiza o explota es lógica del juego (terreno, Combate3D, `Lanzador3D._golpear`) y lo que se ve
 ## lo pone `GlifoSueloVfx` (que no decide nada).
 ##
@@ -14,13 +14,20 @@ extends Node3D
 ##   DEMÁS elementos (fuego, agua, rayo, magma, viento, naturaleza) →  TRAMPA de un solo uso: un símbolo discreto en el suelo. Cuando un ENEMIGO entra en su casilla se ilumina con el color del elemento y
 ##                                                        EXPLOTA (`RADIO_TRAMPA_CAS` casillas): el golpe del hechizo (`Lanzador3D._golpear` → `Combate3D.golpe`, con su daño y su estado) a lo que haya, y desaparece. Sin pisar,
 ##                                                        se va a los `TRAMPA_VIDA_S` s (+ la `permanencia` que sume el hechizo).
-## Sobre el vacío o el agua (sin ser plataforma) no se planta nada que no se pueda sostener: no hay trampa ni capa ahí. Un hechizo con ᛒ ignora el resto de formas (flecha, barrera, líneas…): ᛒ manda.
+## Sobre el vacío o el agua (sin ser plataforma) no se planta nada que no se pueda sostener: no hay trampa ni capa ahí. Un hechizo con ᛒ ignora el resto de formas (barrera, líneas…): ᛒ manda.
+## 28/11/2026 (Pablo: «todos los hechizos de base nacen de la jugadora; para que nazca en otro lado tendrías que usar posición»): el suelo se planta en la CASILLA DE LA JUGADORA (a sus pies); solo con el glifo
+## `posicion` se planta en la casilla apuntada (con los rechazos de alcance y línea libre de posición). La regla por casilla (`decidir`) no cambia.
+## TIERRA + SUELO + FLECHA («suelo + tierra + mover crea suelo pisable en una dirección»): `plan_tramo` tiende suelo desde la casilla de la jugadora (o la apuntada, con posición) en la dirección apuntada (eje dominante, como
+## `Lanzador3D.celdas_plataforma_tierra`): las `TRAMO_BASE_CAS` casillas siguientes + 1 por cada línea (cualquier orientación), con tope `TRAMO_MAX_CAS`. En cada casilla manda `decidir`: vacío → losa pisable a la cota del borde,
+## suelo firme → capa de tierra que ralentiza, agua o pared → el tramo se corta ahí. La casilla de la jugadora tiene que ser suelo firme (el suelo nace de tierra que existe). Para los demás elementos la flecha se IGNORA (cuestión abierta).
 ## Lo plantado vive en `Lanzador3D._suelos` (como mucho `MAX_VIVOS`: al pasarse se retira lo más antiguo) y avanza con `Lanzador3D._avanzar_caducidades`.
 
 enum Caso { NADA, PLATAFORMA_HIELO, CAPA_HIELO, PLATAFORMA_TIERRA, CAPA_TIERRA, TRAMPA }
 const NOMBRES_CASO: PackedStringArray = ["nada", "plataforma_hielo", "capa_hielo", "plataforma_tierra", "capa_tierra", "trampa"]
 
-const MAX_VIVOS: int = 6                       ## trampas, capas y placas de hielo vivas a la vez (el suelo se mantiene legible)
+const MAX_VIVOS: int = 6                       ## trampas, capas y placas de hielo vivas a la vez (el suelo se mantiene legible). Un TRAMO de tierra (suelo + flecha) cuenta como UNO (sus capas comparten `grupo`); las losas no cuentan, como siempre
+const TRAMO_BASE_CAS: int = 2                  ## casillas que cubre tierra + suelo + flecha sin líneas (28/11, Pablo)
+const TRAMO_MAX_CAS: int = 8                   ## tope del tramo (2 + hasta 6 líneas): un puente de 8 casillas ya cruza cualquier precipicio que genera el mapa (`ancho_precipicio` ≤ 5)
 const TRAMPA_VIDA_S: float = 20.0              ## lo que espera una trampa sin que nadie la pise
 const VIDA_MIN_S: float = 1.0                  ## una plataforma o capa dura al menos esto (aunque la runa no traiga `persiste`)
 const RADIO_TRAMPA_CAS: float = 1.0            ## radio (casillas) de la explosión de la trampa
@@ -38,6 +45,8 @@ var vida: float = 0.0                          ## s que dura en total
 var resta: float = 0.0                         ## s que le quedan
 var activo: bool = true                        ## vivo (false: gastado, caducado, deshecho o desalojado). Lo que no está activo ya no hace nada
 var disparada: bool = false                    ## trampa que ha explotado
+var grupo: int = 0                             ## 0 = suelo suelto; ≠ 0 = capas de un mismo tramo (cuentan como un solo suelo para `MAX_VIVOS`)
+static var _grupos_creados: int = 0
 var _t: float = 0.0
 var _vfx: Node3D = null
 var _lado_m: float = 0.0
@@ -76,11 +85,80 @@ static func vida_de(caso_: int, h: Hechizo) -> float:
 	return maxf(h.persiste + h.permanencia, VIDA_MIN_S)
 
 
-## Por qué NO se puede plantar `h` en el punto `origen` ("" = se puede). Se pregunta antes de cobrar tinta y recarga (`Lanzador3D.rechazo_de_construccion`).
-static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) -> String:
-	var c: Vector2i = Terreno3D.celda_de(origen)
+## La casilla donde se planta: la de la JUGADORA (28/11, Pablo), o la apuntada (`origen`) solo si el hechizo lleva `posicion`.
+static func celda_de_plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) -> Vector2i:
+	if h.glifos.has("posicion") or lanzador == null or lanzador.jugador == null:
+		return Terreno3D.celda_de(origen)
+	return Terreno3D.celda_de((lanzador.jugador as Node3D).global_position)
+
+
+## ¿Es tierra + suelo + flecha (el tramo de suelo pisable en una dirección)?
+static func es_tramo(h: Hechizo) -> bool:
+	return h != null and h.suelo and h.elemento == "tierra" and h.glifos.has("flecha")
+
+
+## Cuántas casillas cubre el tramo: `TRAMO_BASE_CAS` + 1 por línea (cualquier orientación), con tope `TRAMO_MAX_CAS`.
+static func largo_tramo(h: Hechizo) -> int:
+	return mini(TRAMO_BASE_CAS + h.glifos_linea(), TRAMO_MAX_CAS)
+
+
+## El paso (1 casilla) del tramo: el eje dominante de `dir` (como `Lanzador3D.celdas_plataforma_tierra`). Sin dirección, hacia el norte del mapa (0, -1).
+static func paso_de(dir: Vector3) -> Vector2i:
+	var paso := Vector2i(0, -1)
+	if absf(dir.x) > absf(dir.z):
+		paso = Vector2i(1 if dir.x > 0.0 else -1, 0)
+	elif dir.z > 0.0:
+		paso.y = 1
+	return paso
+
+
+## El plan de un tramo: {c0, base, pasos: [{c, caso}], motivo}. `motivo` ≠ "" = no se puede (ninguna casilla, o la de la jugadora no es suelo firme). Solo mira: no construye nada.
+static func plan_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Dictionary:
+	var c0: Vector2i = celda_de_plantar(lanzador, h, origen)
+	var plan: Dictionary = {"c0": c0, "base": 0.0, "pasos": [], "motivo": ""}
+	if not Terreno3D.en_mapa(c0):
+		plan["motivo"] = "fuera del mapa"
+		return plan
+	if Terreno3D.es_agua(c0):
+		plan["motivo"] = "el suelo se tiende desde tierra firme, no desde el agua"
+		return plan
+	if (Terreno3D.es_vacio(c0) or Terreno3D.es_hueco_cauce(c0)) and not Terreno3D.plataformas_tierra.has(c0):
+		plan["motivo"] = "el suelo se tiende desde tierra firme: aquí no hay suelo"
+		return plan
+	var base: float = Terreno3D.y_pies(c0)
+	plan["base"] = base
+	var paso: Vector2i = paso_de(dir)
+	var primero: String = ""
+	for i in range(1, largo_tramo(h) + 1):
+		var c: Vector2i = c0 + paso * i
+		if not Terreno3D.en_mapa(c):
+			primero = primero if primero != "" else "fuera del mapa"
+			break
+		if Terreno3D.plataformas_tierra.has(c):
+			continue                                                # ya hay una losa: se sigue por ella
+		var caso_: int = decidir("tierra", c)
+		if caso_ == Caso.NADA:
+			primero = primero if primero != "" else ("la tierra no cuaja sobre el agua" if Terreno3D.es_agua(c) else "no hay suelo")
+			break
+		if caso_ == Caso.PLATAFORMA_TIERRA:
+			(plan["pasos"] as Array).append({"c": c, "caso": caso_})          # sobre el vacío no se mira `bloqueada` (hay precipicios marcados como bloqueo: como `celdas_plataforma_tierra`)
+			continue
+		if Terreno3D.bloqueada(c) or not is_equal_approx(Terreno3D.y_pies(c), base):
+			primero = primero if primero != "" else ("la casilla está ocupada" if Terreno3D.bloqueada(c) else "el suelo cambia de altura")
+			break
+		(plan["pasos"] as Array).append({"c": c, "caso": caso_})
+	if (plan["pasos"] as Array).is_empty():
+		plan["motivo"] = primero if primero != "" else "no hay dónde tender el suelo"
+	return plan
+
+
+## Por qué NO se puede plantar `h` (""= se puede). Se pregunta antes de cobrar tinta y recarga (`Lanzador3D.rechazo_de_construccion`). `origen` es el punto apuntado (solo cuenta con `posicion`); `dir`, hacia dónde se tiende un tramo.
+static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3 = Vector3.ZERO) -> String:
+	var c: Vector2i = celda_de_plantar(lanzador, h, origen)
 	if not Terreno3D.en_mapa(c):
 		return "fuera del mapa"
+	if es_tramo(h):
+		return String(plan_tramo(lanzador, h, origen, dir)["motivo"])
 	var caso_: int = decidir(h.elemento, c)
 	if caso_ == Caso.NADA:
 		if Terreno3D.es_agua(c):
@@ -95,13 +173,15 @@ static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) -> String
 	return ""
 
 
-## Planta `h` en la casilla de `origen` (la apuntada). Devuelve las casillas que ocupa (1) o 0 si no se pudo (ver `rechazo`).
-static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) -> int:
-	var c: Vector2i = Terreno3D.celda_de(origen)
-	var motivo: String = rechazo(lanzador, h, origen)
+## Planta `h` en la casilla de la jugadora (o la apuntada, con posición); tierra + flecha tiende un tramo. Devuelve las casillas que ocupa o 0 si no se pudo (ver `rechazo`).
+static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3 = Vector3.ZERO) -> int:
+	var c: Vector2i = celda_de_plantar(lanzador, h, origen)
+	var motivo: String = rechazo(lanzador, h, origen, dir)
 	if motivo != "":
 		PlayLog.event("suelo_rechazado", {"elemento": h.elemento, "celda": [c.x, c.y], "motivo": motivo})
 		return 0
+	if es_tramo(h):
+		return _plantar_tramo(lanzador, h, origen, dir)
 	var caso_: int = decidir(h.elemento, c)
 	var duracion: float = vida_de(caso_, h)
 	var punto: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
@@ -122,6 +202,41 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) -> int:
 	lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", punto)
 	PlayLog.event("suelo_plantado", {"elemento": h.elemento, "caso": NOMBRES_CASO[caso_], "celda": [c.x, c.y], "dura": snappedf(duracion, 0.1)})
 	return 1
+
+
+## Tierra + suelo + flecha: las losas (vacío) se levantan por tramos contiguos a la cota del borde (`levantar_plataforma_tierra`) y las capas de tierra (suelo firme) comparten `grupo`.
+static func _plantar_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> int:
+	var plan: Dictionary = plan_tramo(lanzador, h, origen, dir)
+	var duracion: float = vida_de(Caso.PLATAFORMA_TIERRA, h)
+	_grupos_creados += 1
+	var grupo_id: int = _grupos_creados
+	var tramo_losas: Array = []
+	var losas_runs: Array = []
+	for p in (plan["pasos"] as Array):
+		var c: Vector2i = p["c"]
+		for s in lanzador.suelos_vivos():
+			if (s as GlifoSuelo).celda == c:
+				(s as GlifoSuelo).retirar("sustituido")
+		if int(p["caso"]) == Caso.PLATAFORMA_TIERRA:
+			if not tramo_losas.is_empty() and (c - tramo_losas.back()).abs() != Vector2i(1, 0) and (c - tramo_losas.back()).abs() != Vector2i(0, 1):
+				losas_runs.append(tramo_losas)
+				tramo_losas = []
+			tramo_losas.append(c)
+		else:
+			if not tramo_losas.is_empty():
+				losas_runs.append(tramo_losas)
+				tramo_losas = []
+			_montar(lanzador, h, c, int(p["caso"]), duracion, grupo_id)
+	if not tramo_losas.is_empty():
+		losas_runs.append(tramo_losas)
+	for run in losas_runs:
+		var tipado: Array[Vector2i] = []
+		tipado.assign(run)
+		lanzador.levantar_plataforma_tierra(tipado, duracion, float(plan["base"]))
+	var c0: Vector2i = plan["c0"]
+	lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(c0, Terreno3D.y_pies(c0)))
+	PlayLog.event("suelo_tramo", {"celda": [c0.x, c0.y], "casillas": (plan["pasos"] as Array).size(), "dura": snappedf(duracion, 0.1)})
+	return (plan["pasos"] as Array).size()
 
 
 ## Hiela el agua de la casilla `duracion` s con el hielo de siempre (la simulación lo cuenta y lo suelta). Devuelve si quedó helada.
@@ -145,8 +260,9 @@ static func _helar_agua(lanzador: Lanzador3D, c: Vector2i, duracion: float) -> b
 	return true
 
 
-static func _montar(lanzador: Lanzador3D, h: Hechizo, c: Vector2i, caso_: int, duracion: float) -> GlifoSuelo:
+static func _montar(lanzador: Lanzador3D, h: Hechizo, c: Vector2i, caso_: int, duracion: float, grupo_id: int = 0) -> GlifoSuelo:
 	var s := GlifoSuelo.new()
+	s.grupo = grupo_id
 	s.name = "Suelo_%s" % NOMBRES_CASO[caso_]
 	s.caso = caso_
 	s.celda = c

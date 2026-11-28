@@ -33,7 +33,7 @@ const FICHAS: Dictionary = {
 	"barrera": {"verbo": "Solidez", "frase": "Lo vuelve sólido: para lo que te lanzan.", "bases": "bola, flecha, haz"},
 	"raido": {"verbo": "Pulso", "frase": "Suelta una onda de su elemento.", "bases": "flecha (al chocar), barrera (sin parar)"},
 	"perforar": {"verbo": "Atraviesa", "frase": "Sigue de largo tras el primer golpe.", "bases": "flecha, haz"},
-	"suelo": {"verbo": "Planta", "frase": "Se planta en el suelo que apuntas.", "bases": "cualquier elemento"},
+	"suelo": {"verbo": "Planta", "frase": "Se planta a tus pies.", "bases": "cualquier elemento"},
 	"retardo": {"verbo": "Carga", "frase": "Espera y sale más fuerte.", "bases": "cualquier forma"},
 }
 
