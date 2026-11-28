@@ -177,7 +177,7 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 
 | Orden | Sala | Puzle | Necesita | Estado |
 |---|---|---|---|---|
-| 1 | 1 | **El farol que no para** (`buscar_farol_movil`) | fuego + flecha + buscar | pendiente |
+| 1 | 1 | **El farol que no para** (`buscar_farol_movil`) | fuego + flecha + buscar | aceptado |
 
 ## Inventario completo
 
@@ -188,7 +188,7 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | Braseros en orden y mural de barro (`braseros_orden`) | premio | fuego + agua + flecha | PtFuego2 · 2 | pendiente |
 | Tres braseros y un cofre (`braseros_premio`) | premio | fuego + flecha | PtFuego · 2 | aceptado |
 | Dos braseros que abren (`braseros_puerta`) | salida | fuego + flecha | PtFuego · 1 | aceptado |
-| El farol que no para (`buscar_farol_movil`) | premio | fuego + flecha + buscar | PtNuevos2 · 1 | pendiente |
+| El farol que no para (`buscar_farol_movil`) | premio | fuego + flecha + buscar | PtNuevos2 · 1 | aceptado |
 | Charca que hay que helar (`charca_helada`) | paso | hielo + flecha | PtHielo · 1 | pendiente |
 | Choque térmico: la roca al rojo (`choque_termico`) | premio | fuego + agua + flecha | PtFuego2 · 5 | pendiente |
 | El cofre que viene a ti (`cofre_balsa`) | premio | agua + flecha, o fuego + flecha | PtAgua2 · 6 | pendiente |

@@ -2,7 +2,8 @@
 ; titulo El farol que no para
 ; tipo premio
 ; necesita fuego+flecha+buscar
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Probado y aceptado (dicho a Claude el 28/11).
 ; bioma bosque
 ; pide fuego, flecha y buscar
 ; resuelto cofre.abierto
