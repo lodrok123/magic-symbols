@@ -95,6 +95,11 @@ static var BOCA_CHORRO: float = 0.95                ## apertura media de la mand
 static var BOCA_BUCLE: float = 0.3                  ## cuánto se abre y se cierra alrededor de esa media (rad)
 static var BOCA_HZ: float = 4.0                     ## boqueadas por segundo
 static var CABEZA_SUBE: float = 0.3                 ## cuánto levanta el morro por cada rad de boca abierta (solo en el dibujo: el chorro sigue saliendo de donde decía)
+## 28/11 (Pablo: «tiene que aparecer la vida que tiene»): la BARRA DE VIDA de jefe (`PresentacionJefe`, la misma del dragón), arriba en el centro. Sale con el rótulo la primera vez que
+## emerge y ya no se va hasta que se calma. La parte blanca es la vida recién perdida.
+static var NOMBRE_JEFE: String = "Coca"
+static var BARRA_BAJA: float = 66.0                 ## px que baja la barra (y el rótulo) respecto a su sitio: arriba del todo pisaba los textos de depuración de las salas de prueba
+static var EPITETO_JEFE: String = "La serpiente del Lago Termal"
 static var FRACCION_RECOGER: float = 0.65           ## qué parte de la pose (del chorro y del mordisco) tarda en echarse atrás; el resto, quieta y temblando
 static var TEMBLOR_POSE: float = 0.09               ## cuánto tiembla la cabeza (u) al final de la pose, cuando ya va a soltar
 static var VARADA_S: float = 5.0
@@ -274,6 +279,8 @@ var _anillo: MeshInstance3D = null                  ## el anillo de aviso en el 
 var _mat_anillo: StandardMaterial3D = null
 var _t_estela: float = 0.0
 var nados: int = 0                                  ## viajes a nado empezados
+var presentacion: PresentacionJefe = null            ## el rótulo y la barra de vida
+var _presentada: bool = false
 var _poza_avisada: bool = false                      ## ya ha elegido por dónde sale y está avisando (burbujeo)
 var _proxima: Vector2i = Vector2i.ZERO
 var _proxima_bajio: bool = false
@@ -360,6 +367,8 @@ func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node, p
 	_construir_marcas()
 	_dibujar(0.0)
 	_registrar_pozas()
+	presentacion = PresentacionJefe.crear(self, EPITETO_JEFE, NOMBRE_JEFE)
+	presentacion.offset = Vector2(0.0, BARRA_BAJA)
 
 
 func _ready() -> void:
@@ -674,6 +683,12 @@ func _salir_por(c: Vector2i, por_bajio: bool) -> void:
 	_colocar_lejos()
 	_salpicar_todo()
 	_estallido(global_position, 1.3, 6, 1.0)             # sale reventando el agua
+	if presentacion != null and not calmada_ya:
+		if not _presentada:
+			_presentada = true
+			presentacion.mostrar_titulo()                        # el rótulo, solo la primera vez que asoma
+		presentacion.mostrar_barra()
+		presentacion.fijar_vida(vida / maxf(vida_max, 0.001))
 	_temblar(0.3)
 	emergencias += 1
 	PlayLog.event("coca_emerge", {"celda": [c.x, c.y], "bajio": por_bajio})
@@ -835,6 +850,8 @@ func recibir(d: float) -> void:
 	vida = maxf(vida - d, 0.0)
 	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.6, 0), str(int(round(d))), COLOR_DANO, 1.1)
 	_fase_recien = false
+	if presentacion != null:
+		presentacion.fijar_vida(vida / maxf(vida_max, 0.001))
 	if vida <= 0.0:
 		_calmar()
 	else:
@@ -959,6 +976,8 @@ func _aplicar_fase(n: int) -> void:
 func _calmar() -> void:
 	_quitar_aviso()
 	calmada_ya = true
+	if presentacion != null and is_inside_tree():
+		get_tree().create_timer(2.0, false).timeout.connect(presentacion.ocultar_barra)      # calmada ya no es un combate: la barra se va
 	_cambiar(Fase.CALMA)
 	_temblar(0.3)
 	PlayLog.event("coca_calmada", {})
@@ -973,6 +992,8 @@ func reiniciar() -> void:
 	position = casa
 	celda = pozas[0] if not pozas.is_empty() else bajio
 	vida = vida_max
+	if presentacion != null:
+		presentacion.fijar_vida(1.0)
 	_viaja = false
 	_poza_avisada = false
 	fase_vida = 1                                               # vuelve a la fase 1 de vida; lo inundado y los huecos abiertos se quedan (`_fase_max`)

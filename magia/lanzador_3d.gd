@@ -2764,11 +2764,20 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 			var d2 := Vector2(dir.x, dir.z)
 			if d2.length() < 0.001:
 				d2 = Vector2.RIGHT
+			var casillas_muro: int = 0
+			var en_agua: int = 0
 			for c in GeometriaV2.celdas(h.geo(), Vector2(origen.x, origen.z), d2.normalized(), Terreno3D.casilla):
 				if Terreno3D.plataformas_tierra.has(c):
 					return "ya hay una plataforma"
 				if pozas_tapables.has(c) and _la_coca_ocupa(c):
 					return "está la Coca"        # 27/11: la barrera de tierra no se levanta (ni su bloque ni su muro) sobre la poza de la que sale la Coca
+				casillas_muro += 1
+				if en_mapa(c) and es_agua(c):
+					en_agua += 1
+			# 28/11 (playtest de Pablo en el Lago de la Coca: «¿por qué aparece esto?»): un muro de tierra lanzado ENTERO sobre agua salía, cobraba y dibujaba una cúpula marrón con rocas
+			# flotando, sin ningún bloque debajo (la tierra no cuaja en el agua) y con su solidez puesta. Si no tiene ni una casilla donde apoyarse, se rechaza antes de cobrar.
+			if casillas_muro > 0 and en_agua == casillas_muro and h.elemento == "tierra" and not POZAS_CON_MURO:
+				return "la tierra no cuaja sobre el agua"
 		return ""
 	if h.en_punto:
 		var lejos: Vector3 = origen - (jugador as Node3D).position
@@ -2819,7 +2828,9 @@ func celdas_plataforma_tierra(h: Hechizo, origen: Vector3, dir: Vector3) -> Arra
 
 
 ## `base_y` (18/11, ᛒ suelo): la cota del suelo en que se apoya la losa; sin ella (INF), la de pies de la primera casilla. Sobre el FONDO de un foso hay que pasarla (el nivel del borde), o la losa quedaría a ras del fondo.
-func levantar_plataforma_tierra(celdas: Array[Vector2i], vida: float, base_y: float = INF) -> void:
+## `emerge_s` (ronda 4, el tramo de tierra + suelo + flecha y las losas sueltas del suelo): ≥ 0 = la losa EMERGE desde abajo en `emerge_s` s y NO se pisa (no está en `Terreno3D.plataformas_tierra`) hasta que se asienta; entonces
+## suelta su impacto de tierra (`GlifoSuelo.efecto_asentar`) y dura `vida` s CONTADOS DESDE QUE SE ASIENTA. Con el valor de siempre (< 0) se pisa desde el primer instante, como antes.
+func levantar_plataforma_tierra(celdas: Array[Vector2i], vida: float, base_y: float = INF, emerge_s: float = -1.0) -> void:
 	var base: float = y_pies(celdas[0]) if base_y == INF else base_y
 	var centro: Vector3 = (centro_de(celdas[0], base) + centro_de(celdas.back(), base)) * 0.5
 	var ext: Vector2i = (celdas.back() - celdas[0]).abs() + Vector2i.ONE
@@ -2849,14 +2860,61 @@ func levantar_plataforma_tierra(celdas: Array[Vector2i], vida: float, base_y: fl
 		pieza.add_child(visual)
 	mundo.add_child(pieza)
 	pieza.global_position = centro - Vector3.UP * ALTO_PLATAFORMA_TIERRA * 0.5
-	pieza.create_tween().tween_property(pieza, "global_position:y", centro.y + ALTO_PLATAFORMA_TIERRA * 0.5, 0.25)
-	for c in celdas:
-		Terreno3D.plataformas_tierra[c] = base + ALTO_PLATAFORMA_TIERRA
-	_plataformas_tierra.append({"celdas": celdas, "nodo": pieza, "resta": maxf(vida, 1.0)})
+	var emergiendo: bool = emerge_s >= 0.0
+	pieza.create_tween().tween_property(pieza, "global_position:y", centro.y + ALTO_PLATAFORMA_TIERRA * 0.5, emerge_s if emerge_s > 0.0 else 0.25)
+	if not emergiendo:
+		for c in celdas:
+			Terreno3D.plataformas_tierra[c] = base + ALTO_PLATAFORMA_TIERRA
+	var entrada: Dictionary = {"celdas": celdas, "nodo": pieza, "resta": maxf(vida, 1.0) + (maxf(emerge_s, 0.0) if emergiendo else 0.0)}
+	if emergiendo:
+		entrada["asienta"] = maxf(emerge_s, 0.0)
+		entrada["cota"] = base + ALTO_PLATAFORMA_TIERRA
+		entrada["base"] = base
+	_plataformas_tierra.append(entrada)
+
+
+## ¿Hay una losa levantándose (emergiendo, aún sin pisar) en `c`?
+func losa_en_camino(c: Vector2i) -> bool:
+	for pl in _plataformas_tierra:
+		if (pl as Dictionary).has("asienta") and ((pl as Dictionary)["celdas"] as Array).has(c):
+			return true
+	return false
+
+
+## Tramos de tierra + suelo + flecha que están CRECIENDO (ronda 4): {h, pasos, i, t, base, dura, grupo, paso, dir3, polvo, c0}. La casilla `i` sale cuando `t` llega a `i × GlifoSuelo.TRAMO_PASO_S`.
+var _tramos: Array[Dictionary] = []
+
+
+func iniciar_tramo(tramo: Dictionary) -> void:
+	_tramos.append(tramo)
+	_avanzar_tramos(0.0)                                  # la casilla 0 sale en el mismo instante del lanzamiento
+
+
+## Hace crecer los tramos con el reloj del juego (el mismo de las caducidades: determinista, lo miden las pruebas). Si una casilla ya no cabe, el resto del tramo se corta.
+func _avanzar_tramos(delta: float) -> void:
+	for tr in _tramos.duplicate():
+		tr["t"] = float(tr["t"]) + delta
+		var n: int = (tr["pasos"] as Array).size()
+		while int(tr["i"]) < n and float(tr["t"]) + 0.000001 >= float(int(tr["i"])) * GlifoSuelo.TRAMO_PASO_S:
+			if GlifoSuelo.paso_tramo(self, tr):
+				tr["i"] = int(tr["i"]) + 1
+			else:
+				PlayLog.event("suelo_tramo_cortado", {"en": int(tr["i"]), "de": n})
+				tr["i"] = n
+		if int(tr["i"]) >= n:
+			GlifoSuelo.fin_tramo(tr)
+			_tramos.erase(tr)
 
 
 func _avanzar_plataformas_tierra(delta: float) -> void:
 	for plataforma in _plataformas_tierra.duplicate():
+		if plataforma.has("asienta"):
+			plataforma["asienta"] = float(plataforma["asienta"]) - delta
+			if float(plataforma["asienta"]) <= 0.0:
+				plataforma.erase("asienta")                     # ya subió: se pisa desde ahora y suelta su anillo y sus cascotes
+				for c_a in (plataforma["celdas"] as Array):
+					Terreno3D.plataformas_tierra[c_a] = float(plataforma["cota"])
+					GlifoSuelo.efecto_asentar(self, c_a, float(plataforma["cota"]))
 		plataforma["resta"] = float(plataforma["resta"]) - delta
 		var resta: float = plataforma["resta"]
 		var pieza: Area3D = plataforma["nodo"]
@@ -3076,6 +3134,7 @@ func _recalcular(c: Vector2i) -> void:
 ## =====================================================================================================
 
 func _avanzar_caducidades(delta: float) -> void:
+	_avanzar_tramos(delta)
 	_avanzar_plataformas_tierra(delta)
 	_avanzar_suelos(delta)
 	for b in _bloques.duplicate():

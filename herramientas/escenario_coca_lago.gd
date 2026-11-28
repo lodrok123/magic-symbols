@@ -15,6 +15,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   8c. ESCONDERSE, NADAR Y SALIR (referencias de Pablo): al esconderse ya sabe a qué poza va, gira hacia ella y hace un arco por encima del agua; sumergida se la ve nadar (lomos que
 ##       culebrean entre las dos pozas, siempre sobre agua); al llegar se abre el anillo de aviso en la poza de destino y sale por ahí; y pasa por las tres pozas antes de repetir.
 ##   8d. CÁMARA: la sala entera cabe en pantalla y la cámara no se mueve aunque la jugadora cruce la sala de punta a punta.
+##   8e. BARRA DE VIDA: aparece al emerger por primera vez (con el rótulo) y sigue la vida que le queda; y un muro de tierra lanzado entero sobre agua se rechaza antes de cobrar.
 ##   9. FASES POR VIDA: la fila de la orilla (cauce seco) se pisa y no es agua; al bajar de 2/3 de vida cambia a la fase 2, se hunde aunque esté aturdida, tarda más en salir y la orilla
 ##      se INUNDA de verdad (agua del juego); al bajar de 1/3, fase 3: se abre otro hueco de cola, tapable; acecha menos tiempo; `reiniciar` la devuelve a la fase 1 y lo inundado se queda.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca_lago.gd
@@ -428,6 +429,32 @@ func _escenario() -> void:
 	await avanzar_s(0.5)
 	_ok("8d la sala entera cabe en pantalla (ventana %d×%d, zoom %.1f; sus esquinas en píxeles:%s) y la cámara no se mueve cuando la jugadora cruza de (1,10) a (9,8)" % [int(vp.x), int(vp.y), tam_a, detalle_c],
 		dentro and camj.global_position.distance_to(pos_a) < 0.01 and is_equal_approx(camj.size, tam_a))
+	await _limpiar()
+
+	# --- 8e · la barra de vida del jefe, y el muro de tierra sobre agua ---
+	var pres: PresentacionJefe = co.presentacion
+	_ok("8e la Coca lleva la barra de vida de jefe y ya está a la vista (ha emergido), con el rótulo presentado una sola vez", pres != null and pres.barra_visible and co._presentada)
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co.vida = co.vida_max
+	co._salir_por(POZAS[1], false)
+	co._cambiar(Coca3D.Fase.VARADA)
+	co.recibir(30.0)
+	_ok("8e la barra sigue su vida: tras perder 30 de %.0f marca %.2f" % [co.vida_max, pres.vida_fr], is_equal_approx(pres.vida_fr, (co.vida_max - 30.0) / co.vida_max))
+	co.vida = co.vida_max
+	pres.fijar_vida(1.0)
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co.set_physics_process(false)
+	_poner_jugadora(Vector2i(5, 7))                             # en la orilla, mirando al lago
+	await avanzar_s(0.3)
+	var tinta0: float = float(lanzador.get("ink")) if lanzador.get("ink") != null else -1.0
+	var sol0: int = lanzador._solideces_v2.size()
+	var muro_agua: bool = _lanzar_ya("tierra", ["linea_z"], Terreno3D.centro_de(Vector2i(5, 6), Terreno3D.alto_suelo), NORTE)
+	await avanzar_s(0.8)
+	_ok("8e un muro de tierra lanzado ENTERO sobre agua (5,6) se rechaza antes de cobrar: ni bloque, ni solidez, ni cúpula flotando", not muro_agua and lanzador._bloques.is_empty() and lanzador._solideces_v2.size() == sol0
+		and (tinta0 < 0.0 or is_equal_approx(float(lanzador.get("ink")), tinta0)), "salió %s · solideces %d" % [str(muro_agua), lanzador._solideces_v2.size()])
+	co.set_physics_process(true)
 	await _limpiar()
 
 	# --- 9 · fases por vida ---
