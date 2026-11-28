@@ -21,7 +21,38 @@ signal chorro
 signal varada
 signal calmada
 
-enum Fase { SUMERGIDA, EMERGE, ACECHA, POSE, CHORRO, HUNDE, VARADA, CALMA }
+enum Fase { SUMERGIDA, EMERGE, ACECHA, POSE, CHORRO, HUNDE, VARADA, CALMA, POSE_MORDISCO, MUERDE, MORDIDA, ATURDIDA, COLA_AVISO, COLA_GOLPE }
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  28/11 (Pablo: «que estire la cabeza hacia la jugadora intentando morderla; ponerle un muro o púas hacia ella le hace daño» y «huecos en el escenario donde ponga la cola; si los tapas
+#  golpea la tapa y se hace daño»). Al acabar de ACECHAR elige ataque (`_elegir_ataque`):
+#    · MORDISCO, si la jugadora está a MORDISCO_ALCANCE_CASILLAS o menos: POSE_MORDISCO (se recoge; aviso CIRCULAR donde está la jugadora en ese instante) → se lanza a ese punto.
+#        - Si hay un SÓLIDO en el camino (muro de tierra, pared): se estrella, pierde DANO_MURO, rompe la tierra y queda ATURDIDA.
+#        - Si durante la pose le han llegado PÚAS (tierra + ᛁ horizontal): se las clava al lanzarse, pierde DANO_PUAS y queda ATURDIDA.
+#        - Si no: MUERDE (hiere a quien siga en el círculo; la voltereta la libra) y se queda con la cabeza tendida, MORDIDA (MORDIDA_S), hasta recogerse y hundirse.
+#      MUERDE, MORDIDA y ATURDIDA son VULNERABLES como VARADA (la runa encendida): cualquier hechizo le quita vida.
+#    · COLETAZO, uno de cada dos ataques si hay `huecos` y alguno queda a COLA_ALCANCE_CASILLAS de la jugadora: COLA_AVISO (aviso circular en el hueco) → COLA_GOLPE (la cola sale por el hueco
+#      y barre COLA_RADIO a su alrededor). Si el hueco está TAPADO con la losa de tierra + suelo: la cola golpea la tapa por debajo, la rompe, pierde DANO_TAPA y queda ATURDIDA.
+#    · CHORRO, en los demás casos (lo de siempre).
+#  Y al emerger y al hundirse SALPICA (ella, el arco y la cola): `Vfx3D.salpicadura`.
+# ---------------------------------------------------------------------------------------------------------------------
+static var MORDISCO_ALCANCE_CASILLAS: float = 2.4
+static var POSE_MORDISCO_S: float = 0.7
+static var MUERDE_S: float = 0.25
+static var MORDIDA_S: float = 1.4
+static var DANO_MORDISCO: float = 25.0
+static var RADIO_MORDISCO: float = 1.0              ## radio (u) del círculo del mordisco
+static var DANO_MURO: float = 20.0                  ## lo que pierde al estrellarse contra un sólido
+static var DANO_PUAS: float = 20.0                  ## lo que pierde al clavarse las púas
+static var ATURDIDA_S: float = 2.5
+static var COLA_ALCANCE_CASILLAS: float = 2.5       ## a cuánto de la jugadora tiene que haber un hueco para que use la cola
+static var COLA_AVISO_S: float = 0.9
+static var COLA_GOLPE_S: float = 0.8
+static var COLA_RADIO: float = 1.6                  ## radio (u) del barrido de la cola alrededor del hueco
+static var DANO_COLA: float = 15.0
+static var DANO_TAPA: float = 25.0                  ## lo que pierde al golpear la tapa de un hueco
+const COLA_HUECO_ESCALA: float = 1.25                ## la cola que sale por un hueco, respecto a la del lago (se ve de cerca y tiene que leerse)
+const MORRO_DELANTE: float = 1.31                   ## lo que sobresale el morro por delante del final del cuello (u)
 
 static var VIDA: float = 150.0
 static var BAJO_AGUA_S: float = 1.2
@@ -114,6 +145,8 @@ const CABECEO: Dictionary = {"hundida": 0.0, "erguida": 0.35, "recogida": -0.2, 
 const ALAS_FASE: Dictionary = {
 	Fase.SUMERGIDA: [1.4, -0.9], Fase.EMERGE: [1.0, -0.35], Fase.ACECHA: [0.9, -0.25], Fase.POSE: [0.15, 0.35],
 	Fase.CHORRO: [0.45, 0.1], Fase.HUNDE: [1.4, -0.9], Fase.VARADA: [0.1, -0.35], Fase.CALMA: [1.2, -0.6],
+	Fase.POSE_MORDISCO: [0.3, 0.3], Fase.MUERDE: [1.0, -0.2], Fase.MORDIDA: [0.4, -0.3], Fase.ATURDIDA: [0.2, -0.4],
+	Fase.COLA_AVISO: [0.6, 0.2], Fase.COLA_GOLPE: [0.6, 0.2],
 }
 
 var fase: int = Fase.SUMERGIDA
@@ -184,6 +217,22 @@ var _ala_barrido: float = 1.4
 var _ala_alzado: float = -0.9
 var _lejos: Node3D = null                           ## el arco y la cola (top_level: en el agua, hacia el centro del lago)
 var _cabeceo: float = 0.0
+# Mordisco y coletazo (28/11)
+var huecos: Array[Vector2i] = []                    ## casillas de agua en el suelo de la sala por las que saca la cola
+var _objetivo: Vector3 = Vector3.ZERO               ## dónde muerde (mundo): donde estaba la jugadora al empezar la pose
+var _dist_mordisco: float = 0.0                     ## de ella a ese punto (u)
+var _puas_esperan: bool = false                     ## le han llegado púas durante la pose del mordisco: se las clava al lanzarse
+var _hueco: Vector2i = Vector2i(-9999, -9999)       ## el hueco del coletazo en curso
+var _ataques: int = 0
+var _cola_hueco: Node3D = null                      ## la cola que sale por el hueco (top_level)
+var mordiscos: int = 0
+var mordiscos_jugadora: int = 0
+var choques_muro: int = 0
+var empaladas: int = 0
+var coletazos: int = 0
+var coletazos_jugadora: int = 0
+var golpes_tapa: int = 0
+var salpicaduras: int = 0
 # El chorro dibujado con el haz de agua de la jugadora (28/11)
 static var CHORRO_CON_HAZ: bool = true              ## false = la caja azul del prototipo
 static var CHORRO_GLIFOS: int = 3                   ## cuántas ᛁ lleva el hechizo del dibujo: da el grosor del haz (1 = fino … más = grueso)
@@ -220,11 +269,14 @@ class CuerpoCoca extends Area3D:
 
 
 ## Lo monta la pieza `coca` de Puzle3D: `p_pozas` son las casillas de agua por las que emerge, `p_bajio` la poza poco profunda de la orilla.
-func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node) -> void:
+func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node, p_huecos: Array = []) -> void:
 	_mundo = p_mundo
 	pozas.clear()
 	for c in p_pozas:
 		pozas.append(c as Vector2i)
+	huecos.clear()
+	for c in p_huecos:
+		huecos.append(c as Vector2i)
 	bajio = p_bajio
 	vida = p_vida if p_vida > 0.0 else VIDA
 	vida_max = vida
@@ -257,6 +309,8 @@ func _registrar_pozas() -> void:
 		return
 	for c in pozas:
 		l.registrar_poza(c)
+	for c in huecos:
+		l.registrar_poza(c)                                      # 28/11: los huecos de la cola también admiten la losa de tierra + suelo (la tapa)
 	_lanz_reg = l
 	_registrada = true
 
@@ -264,6 +318,8 @@ func _registrar_pozas() -> void:
 func _olvidar_pozas() -> void:
 	if _registrada and _lanz_reg != null and is_instance_valid(_lanz_reg):
 		for c in pozas:
+			_lanz_reg.olvidar_poza(c)
+		for c in huecos:
 			_lanz_reg.olvidar_poza(c)
 	_registrada = false
 	_lanz_reg = null
@@ -309,7 +365,25 @@ func _physics_process(delta: float) -> void:
 		Fase.ACECHA:
 			_girar(delta)
 			if _t >= ACECHA_S and _jugadora_viva():
-				_empezar_pose()
+				_elegir_ataque()
+		Fase.POSE_MORDISCO:
+			if _t >= POSE_MORDISCO_S:
+				_morder()
+		Fase.MUERDE:
+			if _t >= MUERDE_S:
+				_cambiar(Fase.MORDIDA)
+		Fase.MORDIDA:
+			if _t >= MORDIDA_S:
+				_cambiar(Fase.HUNDE)
+		Fase.ATURDIDA:
+			if _t >= ATURDIDA_S:
+				_cambiar(Fase.HUNDE)
+		Fase.COLA_AVISO:
+			if _t >= COLA_AVISO_S:
+				_golpear_con_cola()
+		Fase.COLA_GOLPE:
+			if _t >= COLA_GOLPE_S:
+				_cambiar(Fase.HUNDE)
 		Fase.POSE:
 			if _t >= POSE_S:
 				_empezar_chorro()
@@ -345,6 +419,19 @@ func _cambiar(nueva: int) -> void:
 		Fase.HUNDE:
 			_runa_enciende = false
 			_pose_hacia("hundida", HUNDE_S)
+			_salpicar_todo()
+		Fase.POSE_MORDISCO:
+			_pose_hacia("recogida", T_POSE_A_RECOGIDA)
+		Fase.MUERDE:
+			_runa_enciende = true
+			_pose_a_puntos(_puntos_tendida(_dist_mordisco, 0.75), 0.15, MUERDE_S * 0.6)
+		Fase.MORDIDA:
+			_runa_enciende = true
+		Fase.ATURDIDA:
+			_runa_enciende = true
+			_pose_a_puntos(_puntos_tendida(_dist_mordisco, 0.6), 0.3, 0.25)
+		Fase.COLA_AVISO:
+			_pose_hacia("erguida", 0.3)
 		Fase.VARADA:
 			_runa_enciende = true
 			_pose_hacia("varada", T_VARADA_A_TENDIDA)
@@ -406,6 +493,7 @@ func _salir_por(c: Vector2i, por_bajio: bool) -> void:
 	position = _centro_agua(c)
 	_mirar_a_la_jugadora(true)
 	_colocar_lejos()
+	_salpicar_todo()
 	emergencias += 1
 	PlayLog.event("coca_emerge", {"celda": [c.x, c.y], "bajio": por_bajio})
 	emerge.emit(c)
@@ -460,7 +548,11 @@ func _solido_en(c: Vector2i, p: Vector3) -> bool:
 
 ## Largo (u) del chorro desde ella: ALCANCE_CHORRO_CASILLAS, recortado donde entra en la primera casilla sólida de la línea.
 func _largo_chorro() -> float:
-	var maximo: float = ALCANCE_CHORRO_CASILLAS * Terreno3D.casilla
+	return _largo_libre(ALCANCE_CHORRO_CASILLAS * Terreno3D.casilla)
+
+
+## Cuánto (u) hay libre desde ella hacia `dir`, hasta `maximo`: se corta donde entra en la primera casilla sólida de la línea (pared, tierra apilada, muro vivo).
+func _largo_libre(maximo: float) -> float:
 	var paso: float = Terreno3D.casilla * 0.25
 	var propia: Vector2i = Terreno3D.celda_de(global_position)
 	var s: float = paso
@@ -501,7 +593,9 @@ func _golpear_con_chorro() -> void:
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if fase == Fase.SUMERGIDA or fase == Fase.CALMA:
 		return
-	if fase != Fase.VARADA:
+	if fase == Fase.POSE_MORDISCO and hechizo != null and hechizo.elemento == "tierra" and hechizo.haz:
+		_puas_esperan = true                                       # las púas hacia ella: se las clava al lanzarse (`_morder`)
+	if not vulnerable():
 		golpes_sin_efecto += 1
 		Sensacion3D.golpe_sordo(self)
 		if golpes_sin_efecto % 3 == 1:
@@ -513,6 +607,11 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	golpes_dano += 1
 	_destello = 0.1
 	recibir(d)
+
+
+## ¿Le quitan vida los hechizos ahora? Varada, y con la cabeza tendida tras morder o tras hacerse daño.
+func vulnerable() -> bool:
+	return fase == Fase.VARADA or fase == Fase.MUERDE or fase == Fase.MORDIDA or fase == Fase.ATURDIDA
 
 
 func recibir(d: float) -> void:
@@ -548,6 +647,199 @@ func reiniciar() -> void:
 	_runa_luz = 0.0
 	reinicios += 1
 	_cambiar(Fase.SUMERGIDA)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Elegir ataque · mordisco · coletazo · salpicaduras (28/11)
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _elegir_ataque() -> void:
+	_ataques += 1
+	var j: Node3D = jugadora()
+	var rel: Vector3 = (j.global_position - global_position) if j != null else Vector3(999.0, 0.0, 0.0)
+	rel.y = 0.0
+	if rel.length() <= MORDISCO_ALCANCE_CASILLAS * Terreno3D.casilla:
+		_empezar_mordisco(j.global_position, rel.length())
+		return
+	if not huecos.is_empty() and _ataques % 2 == 0:
+		var h: Vector2i = hueco_cercano()
+		if huecos.has(h):
+			_empezar_coletazo(h)
+			return
+	_empezar_pose()
+
+
+## El hueco más cercano a la jugadora, si está a COLA_ALCANCE_CASILLAS o menos; si no, (-9999, -9999).
+func hueco_cercano() -> Vector2i:
+	var j: Node3D = jugadora()
+	var mejor: Vector2i = Vector2i(-9999, -9999)
+	if j == null:
+		return mejor
+	var dist: float = COLA_ALCANCE_CASILLAS * Terreno3D.casilla
+	for h in huecos:
+		var p: Vector3 = _centro_agua(h)
+		var d: float = Vector2(p.x - j.global_position.x, p.z - j.global_position.z).length()
+		if d <= dist:
+			dist = d
+			mejor = h
+	return mejor
+
+
+func _empezar_mordisco(punto: Vector3, distancia: float) -> void:
+	dir = Vector3(sin(rotation.y), 0.0, cos(rotation.y))       # se fija: muerde hacia donde mira ahora
+	_dist_mordisco = maxf(distancia, 1.6)
+	_objetivo = global_position + dir * _dist_mordisco
+	_objetivo.y = punto.y
+	_puas_esperan = false
+	_cambiar(Fase.POSE_MORDISCO)
+	_quitar_aviso()
+	if is_inside_tree() and get_parent() != null:
+		_aviso = AvisoAtaque3D.circulo(get_parent(), Vector3(_objetivo.x, Terreno3D.alto_suelo, _objetivo.z), RADIO_MORDISCO, POSE_MORDISCO_S, self)
+
+
+## Se lanza al punto del aviso. Por orden: las púas que le esperan, el sólido que haya en el camino, y si no, el mordisco.
+func _morder() -> void:
+	mordiscos += 1
+	var libre: float = _largo_libre(_dist_mordisco)
+	if _puas_esperan:
+		_puas_esperan = false
+		empaladas += 1
+		_dist_mordisco = maxf(minf(libre, _dist_mordisco), 1.6)
+		_danarse(DANO_PUAS, "¡Púas!")
+		PlayLog.event("coca_puas", {})
+		return
+	if libre < _dist_mordisco - 0.3:
+		choques_muro += 1
+		_romper_tierra_en(global_position + dir * (libre + Terreno3D.casilla * 0.3))
+		_dist_mordisco = maxf(libre, 1.6)
+		_danarse(DANO_MURO, "¡Crac!")
+		PlayLog.event("coca_muro", {"a": snappedf(libre, 0.01)})
+		return
+	_cambiar(Fase.MUERDE)
+	_temblar(0.2)
+	PlayLog.event("coca_muerde", {"a": snappedf(_dist_mordisco, 0.01)})
+	var j: Node3D = jugadora()
+	if j == null or bool(j.get("muerto")):
+		return
+	var rel: Vector3 = j.global_position - _objetivo
+	rel.y = 0.0
+	if rel.length() > RADIO_MORDISCO + RADIO_JUGADORA:
+		return
+	var vida0: float = float(j.get("vida"))
+	if j.has_method("recibir_dano"):
+		j.call("recibir_dano", DANO_MORDISCO, global_position)
+	if float(j.get("vida")) < vida0:
+		mordiscos_jugadora += 1
+		if j.has_method("push"):
+			j.call("push", dir, EMPUJE_JUGADORA * 0.6)
+
+
+## Se hace daño ella sola (el muro, las púas, la tapa): pierde vida aunque no esté varada y queda ATURDIDA, con la cabeza tendida y la runa encendida (vulnerable). Si llega a 0, se calma.
+func _danarse(d: float, texto: String) -> void:
+	_destello = 0.15
+	_temblar(0.35)
+	Combate3D.flotante(get_parent(), global_position + Vector3(0, 3.2, 0), texto, COLOR_DANO, 1.2)
+	recibir(d)
+	if fase != Fase.CALMA:
+		_cambiar(Fase.ATURDIDA)
+
+
+## Deshace el bloque de tierra de la casilla de `p` (el muro contra el que se ha estrellado), si lo hay.
+func _romper_tierra_en(p: Vector3) -> void:
+	var l: Lanzador3D = lanzador()
+	if l == null:
+		return
+	var c: Vector2i = Terreno3D.celda_de(p)
+	for b in l._bloques.duplicate():
+		if (b["celda"] as Vector2i) == c:
+			l._deshacer_bloque(b)
+
+
+func _empezar_coletazo(h: Vector2i) -> void:
+	_hueco = h
+	_cambiar(Fase.COLA_AVISO)
+	_quitar_aviso()
+	if is_inside_tree() and get_parent() != null:
+		var p: Vector3 = _centro_agua(h)
+		_aviso = AvisoAtaque3D.circulo(get_parent(), Vector3(p.x, Terreno3D.alto_suelo, p.z), COLA_RADIO, COLA_AVISO_S, self)
+
+
+## ¿Está tapado el hueco `h` con la losa de tierra + suelo?
+func hueco_tapado(h: Vector2i) -> bool:
+	return Terreno3D.plataformas_tierra.has(h)
+
+
+## La cola sale por el hueco: si está tapado, golpea la tapa por debajo (la rompe y se hace daño); si no, barre COLA_RADIO a su alrededor.
+func _golpear_con_cola() -> void:
+	coletazos += 1
+	var centro: Vector3 = _centro_agua(_hueco)
+	if hueco_tapado(_hueco):
+		golpes_tapa += 1
+		var l: Lanzador3D = lanzador()
+		if l != null:
+			for pl in l._plataformas_tierra.duplicate():
+				if (pl["celdas"] as Array).has(_hueco):
+					l._deshacer_plataforma_tierra(pl)
+		_salpicar(centro, 1.2)
+		_dist_mordisco = 2.2
+		_danarse(DANO_TAPA, "¡Tapa!")
+		PlayLog.event("coca_tapa", {"hueco": [_hueco.x, _hueco.y]})
+		return
+	_cambiar(Fase.COLA_GOLPE)
+	_salpicar(centro, 1.6)
+	_temblar(0.25)
+	PlayLog.event("coca_coletazo", {"hueco": [_hueco.x, _hueco.y]})
+	var j: Node3D = jugadora()
+	if j == null or bool(j.get("muerto")):
+		return
+	var rel: Vector3 = j.global_position - centro
+	rel.y = 0.0
+	if rel.length() > COLA_RADIO + RADIO_JUGADORA:
+		return
+	var vida0: float = float(j.get("vida"))
+	if j.has_method("recibir_dano"):
+		j.call("recibir_dano", DANO_COLA, centro)
+	if float(j.get("vida")) < vida0:
+		coletazos_jugadora += 1
+		if j.has_method("push"):
+			j.call("push", rel.normalized() if rel.length() > 0.05 else dir, EMPUJE_JUGADORA * 0.6)
+
+
+## Una salpicadura del agua del juego en `p` (mundo).
+func _salpicar(p: Vector3, tam: float) -> void:
+	salpicaduras += 1
+	var fx: Variant = _mundo.get("_fx") if _mundo != null else null
+	if fx is Vfx3D:
+		(fx as Vfx3D).salpicadura(Vector3(p.x, Terreno3D.alto_agua, p.z), tam)
+
+
+## Al emerger y al hundirse: salpica ella y, si están, el arco y la cola.
+func _salpicar_todo() -> void:
+	if not is_inside_tree():
+		return
+	_salpicar(global_position, 2.0)
+	if _lejos != null:
+		for h in _lejos.get_children():
+			_salpicar((h as Node3D).global_position, 1.2)
+
+
+## Los 4 puntos del cuello tendido hacia delante hasta `d` u (ahí llega el morro), con el final a `alto_fin` de alto.
+func _puntos_tendida(d: float, alto_fin: float) -> Array:
+	var z: float = maxf(d - (MORRO_DELANTE if _con_modelo else PUNTA_CABEZA_Z), 0.8)
+	return [Vector3(0, 0, 0), Vector3(0, 1.1, 0.25 * z), Vector3(0, 0.7, 0.7 * z), Vector3(0, alto_fin, z)]
+
+
+## Cambiar a una pose dada por sus 4 puntos y su cabeceo (las que dependen de la distancia: el mordisco).
+func _pose_a_puntos(puntos: Array, cabeceo: float, dur: float, suave: int = Suave.SUAVE) -> void:
+	_pose_desde = _pose.duplicate()
+	_cab_desde = _cabeceo
+	_cab_hasta = cabeceo
+	_pose_hasta.clear()
+	for p in puntos:
+		_pose_hasta.append(p as Vector3)
+	_pose_dur = maxf(dur, 0.001)
+	_pose_t = 0.0
+	_pose_suave = suave
 
 
 func _quitar_aviso() -> void:
@@ -753,6 +1045,9 @@ func _ajustar_cuerpo() -> void:
 	if fase == Fase.VARADA:
 		caja.size = Vector3(1.4, 1.3, 4.0)
 		_forma.position = Vector3(0.0, 0.45, 1.6)
+	elif fase == Fase.MUERDE or fase == Fase.MORDIDA or fase == Fase.ATURDIDA:
+		caja.size = Vector3(1.5, 1.6, _dist_mordisco + 1.2)        # el cuello tendido hasta donde ha llegado el morro
+		_forma.position = Vector3(0.0, 0.8, (_dist_mordisco + 1.2) * 0.5 - 0.4)
 	elif _con_modelo:
 		caja.size = Vector3(1.6, 4.0, 2.2)                           # el modelo es más alto y la cabeza sale hacia delante
 		_forma.position = Vector3(0.0, 1.9, 0.3)
@@ -779,8 +1074,12 @@ func _animar(delta: float) -> void:
 	_k_fuera = move_toward(_k_fuera, objetivo_fuera, delta / maxf(EMERGE_S if objetivo_fuera > _k_fuera else HUNDE_S, 0.05))
 	_runa_luz = move_toward(_runa_luz, 1.0 if _runa_enciende else 0.0, delta * 3.0)
 	var abre: float = 0.55 if fase == Fase.CHORRO else (0.12 if fase == Fase.VARADA else 0.0)
-	_apertura = move_toward(_apertura, abre, delta * 4.0)
-	_amp = move_toward(_amp, 0.3 if fase == Fase.VARADA else 1.0, delta * 3.0)
+	if fase == Fase.POSE_MORDISCO:
+		abre = 0.7                                                 # abre la boca al recogerse; al morder la cierra de golpe
+	elif fase == Fase.ATURDIDA:
+		abre = 0.2
+	_apertura = move_toward(_apertura, abre, delta * (12.0 if fase == Fase.MUERDE else 4.0))
+	_amp = move_toward(_amp, 0.3 if (fase == Fase.VARADA or fase == Fase.MORDIDA or fase == Fase.ATURDIDA) else 1.0, delta * 3.0)
 	_runa_giro.rotation.z = PI * clampf(_t / T_CALMA, 0.0, 1.0) if fase == Fase.CALMA else 0.0     # en CALMA da media vuelta y se queda así
 	_dibujar(delta)
 	_colocar_chorro()
@@ -993,6 +1292,14 @@ func _construir_modelo() -> bool:
 			nc.add_child(pc)
 			_lejos.add_child(nc)
 		_colocar_lejos()
+	# La cola que sale por los huecos del suelo en el coletazo (otra copia de la misma pieza, algo menor).
+	if not cola.is_empty() and not huecos.is_empty():
+		_cola_hueco = Node3D.new()
+		_cola_hueco.name = "ColaHueco"
+		_cola_hueco.top_level = true
+		_cola_hueco.visible = false
+		add_child(_cola_hueco)
+		_cola_hueco.add_child(_pieza_rigida("Cola", cola, COLA_ESCALA * COLA_HUECO_ESCALA, Vector3(0.0, -0.5, 0.0)))
 	return true
 
 
@@ -1069,10 +1376,21 @@ func _dibujar_modelo(se_ve: bool) -> void:
 			var nodo: Node3D = h as Node3D
 			var es_cola: bool = nodo.name == "Cola"
 			var alto: float = COLA_ESCALA if es_cola else ARCO_ESCALA * 0.6
-			nodo.position.y = (-0.5 if es_cola else -0.25) - (1.0 - _k_fuera) * (alto + 0.3) + 0.12 * sin(_tiempo * 1.8 + (2.1 if es_cola else 0.0))
+			var fuera: float = _k_fuera
+			if es_cola and (fase == Fase.COLA_AVISO or fase == Fase.COLA_GOLPE):
+				fuera = clampf(1.0 - _t / 0.3, 0.0, 1.0) if fase == Fase.COLA_AVISO else 0.0      # la cola del lago se hunde: va a salir por el hueco
+			nodo.position.y = (-0.5 if es_cola else -0.25) - (1.0 - fuera) * (alto + 0.3) + 0.12 * sin(_tiempo * 1.8 + (2.1 if es_cola else 0.0))
 			if es_cola:
 				nodo.rotation.x = 0.10 * sin(_tiempo * 1.3)
 				nodo.rotation.z = 0.08 * sin(_tiempo * 1.7 + 1.0)
+	if _cola_hueco != null:
+		# El coletazo: la cola sale de golpe por el hueco, inclinada, y barre en redondo; al acabar se hunde.
+		var sale: bool = fase == Fase.COLA_GOLPE
+		_cola_hueco.visible = sale
+		if sale:
+			var k: float = clampf(_t / 0.15, 0.0, 1.0) * clampf((COLA_GOLPE_S - _t) / 0.2, 0.0, 1.0)
+			var c: Vector3 = _centro_agua(_hueco)
+			_cola_hueco.global_transform = Transform3D(Basis(Vector3.UP, _tiempo * 9.0) * Basis(Vector3.RIGHT, 0.45), Vector3(c.x, c.y - 0.3 - (1.0 - k) * COLA_ESCALA * COLA_HUECO_ESCALA, c.z))
 
 
 ## El chorro: una caja azul claro semitransparente desde la boca hasta el primer sólido (o el alcance).

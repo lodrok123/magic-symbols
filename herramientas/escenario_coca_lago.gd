@@ -1,0 +1,242 @@
+extends "res://herramientas/escenario_base.gd"
+## LA COCA EN SU ARENA (escenas/PruebaLagoCoca.tscn, mundo/datos_nivel/mapas/LagoCoca.txt): lo que se añadió el 28/11 (Pablo): salpicaduras, mordisco y coletazo por huecos.
+##   0. la pieza monta los 3 huecos de la cola, que son agua y admiten la losa (están en `Lanzador3D.pozas_tapables`), y la Coca no emerge por ellos;
+##   1. al emerger y al hundirse SALPICA (ella, el arco y la cola);
+##   2. con la jugadora LEJOS el primer ataque es el chorro; con la jugadora CERCA (≤ MORDISCO_ALCANCE_CASILLAS) es el MORDISCO: se recoge con un aviso circular donde está la jugadora,
+##      se lanza, la hiere si sigue ahí, y queda MORDIDA (cabeza tendida, runa encendida, vulnerable); si la jugadora se aparta, no la hiere;
+##   3. un MURO de tierra real (tierra + ᛁ vertical) entre las dos: se estrella, pierde DANO_MURO, rompe el muro, no hiere a la jugadora y queda ATURDIDA y vulnerable;
+##   4. unas PÚAS reales (tierra + ᛁ horizontal) lanzadas hacia ella mientras se recoge: se las clava al lanzarse, pierde DANO_PUAS y queda ATURDIDA;
+##   5. COLETAZO: el segundo ataque, con la jugadora junto a un hueco: aviso circular en el hueco y la cola hiere a quien esté a COLA_RADIO; lejos del hueco no hiere;
+##   6. con el hueco TAPADO (tierra + suelo + flecha real desde la casilla de al lado): golpea la tapa, la rompe, pierde DANO_TAPA y queda ATURDIDA;
+##   7. aturdida, pasado ATURDIDA_S se hunde y sigue el ciclo.
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca_lago.gd
+
+const RUTA: String = "res://escenas/PruebaLagoCoca.tscn"
+const POZAS: Array = [Vector2i(2, 6), Vector2i(5, 5), Vector2i(8, 6)]
+const HUECOS: Array = [Vector2i(3, 9), Vector2i(7, 9), Vector2i(5, 8)]
+const NORTE: Vector3 = Vector3(0, 0, -1)
+var co: Coca3D = null
+var j: Jugador3D = null
+
+
+func _poner_jugadora(c: Vector2i, vida: float = 1000.0) -> void:
+	colocar_jugador(c)
+	j.vida = vida
+	j._t_inv = 0.0
+
+
+func _esperar_fase(f: int, max_s: float) -> bool:
+	var t: float = 0.0
+	while co.fase != f and t < max_s:
+		t += await avanzar_s(1.0 / 30.0)
+	return co.fase == f
+
+
+func _avisos_vivos() -> Array:
+	var vivos: Array = []
+	for h in co.get_parent().get_children():
+		var a: AvisoAtaque3D = h as AvisoAtaque3D
+		if a != null and not a.cancelado and not a.is_queued_for_deletion():
+			vivos.append(a)
+	return vivos
+
+
+func _limpiar() -> void:
+	for pl in lanzador._plataformas_tierra.duplicate():
+		lanzador._deshacer_plataforma_tierra(pl)
+	for b in lanzador._bloques.duplicate():
+		lanzador._deshacer_bloque(b)
+	for sv in lanzador._solideces_v2.duplicate():
+		if is_instance_valid(sv):
+			lanzador._solideces_v2.erase(sv)
+			(sv as Node).queue_free()
+	await avanzar_s(0.5)
+
+
+## La Coca, entera, emerge por `poza` y se la deja en ACECHA (con `ataques` ataques ya contados, para elegir cuál toca).
+func _emerger(poza: Vector2i, ataques: int = 0) -> void:
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co.vida = co.vida_max
+	co._ataques = ataques
+	co._salir_por(poza, false)
+	await _esperar_fase(Coca3D.Fase.ACECHA, 2.0)
+
+
+## Lanza de verdad `elemento` + `glifos` con la jugadora (ya colocada) apuntando a `punto` en la dirección `dir`.
+func _lanzar_ya(elemento: String, glifos: Array, punto: Vector3, dir: Vector3) -> bool:
+	lanzador.select_page(0)
+	lanzador.clear_sequence()
+	lanzador.place_element(elemento)
+	for g in glifos:
+		lanzador.place_sigil(String(g))
+	lanzador.cooldown_left[0] = 0.0
+	return lanzador.lanzar_pagina_ya(0, punto, dir.normalized())
+
+
+func _escenario() -> void:
+	Flags.nuevo()
+	Estado.nuevo()
+	await cargar(RUTA, true)
+	if maqueta == null or lanzador == null:
+		return
+	var z: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
+	co = z.nodo("coca") as Coca3D if z != null else null
+	j = jugador as Jugador3D
+	_ok("0 la pieza `coca` monta la Coca con sus 3 huecos de cola", co != null and co.huecos.size() == 3 and co.huecos.has(HUECOS[0]) and co.huecos.has(HUECOS[1]) and co.huecos.has(HUECOS[2]), str(z.avisos) if z != null else "")
+	if co == null:
+		return
+	Repertoire.activate_all()
+	Hechizo.MURO_POR_GEOMETRIA = true
+	var agua_y_tapables: bool = true
+	for h in HUECOS:
+		agua_y_tapables = agua_y_tapables and Lanzador3D.es_agua(h) and lanzador.pozas_tapables.has(h) and not co.pozas.has(h)
+	_ok("0 los huecos son agua, admiten la losa (están en `pozas_tapables`) y no son pozas por las que emerja", agua_y_tapables and co.pozas.size() == 3)
+
+	# --- 1 · salpica al emerger y al hundirse ---
+	_poner_jugadora(Vector2i(5, 9))
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	var s0: int = co.salpicaduras
+	co._salir_por(POZAS[1], false)
+	var s_emerge: int = co.salpicaduras - s0
+	_ok("1 al emerger salpica ella, el arco y la cola (%d salpicaduras)" % s_emerge, s_emerge == 3)
+	await _esperar_fase(Coca3D.Fase.ACECHA, 2.0)
+	var s1: int = co.salpicaduras
+	co._cambiar(Coca3D.Fase.HUNDE)
+	_ok("1 al hundirse vuelve a salpicar (%d)" % (co.salpicaduras - s1), co.salpicaduras - s1 == 3)
+
+	# --- 2 · lejos: chorro; cerca: mordisco ---
+	_poner_jugadora(Vector2i(5, 9))                             # a 4 casillas de la poza (5,5)
+	await _emerger(POZAS[1])
+	await _esperar_fase(Coca3D.Fase.POSE, 2.5)
+	_ok("2 con la jugadora lejos (4 casillas) el primer ataque es el chorro", co.fase == Coca3D.Fase.POSE and co.mordiscos == 0 and co.coletazos == 0)
+	_poner_jugadora(Vector2i(2, 8))                             # a 2 casillas de la poza (2,6), con la orilla (2,7) en medio
+	await _emerger(POZAS[0])
+	var en_pose: bool = await _esperar_fase(Coca3D.Fase.POSE_MORDISCO, 2.5)
+	var avisos: Array = _avisos_vivos()
+	var av: AvisoAtaque3D = avisos[0] if avisos.size() == 1 else null
+	var en_ella: float = Vector2(co._objetivo.x - j.global_position.x, co._objetivo.z - j.global_position.z).length()
+	_ok("2 con la jugadora a 2 casillas se recoge para MORDER, con un aviso circular donde está ella (a %.2f u)" % en_ella,
+		en_pose and av != null and av.forma == "circulo" and is_equal_approx(av.radio, Coca3D.RADIO_MORDISCO) and en_ella < 0.3)
+	var g_sordos: int = co.golpes_sin_efecto
+	var rd_f: RuneData = load("res://nucleo/fire_rune.tres") as RuneData
+	var v_pose: float = co.vida
+	co.on_spell_hit(rd_f, Vector3.LEFT, Hechizo.construir(rd_f, {"flecha": 1}))
+	_ok("2 mientras se recoge sigue siendo invulnerable al fuego («Escamas»)", is_equal_approx(co.vida, v_pose) and co.golpes_sin_efecto == g_sordos + 1 and not co.vulnerable())
+	var vj: float = j.vida
+	await _esperar_fase(Coca3D.Fase.MUERDE, 2.0)
+	_ok("2 MUERDE: hiere a la jugadora que sigue en el círculo (DANO_MORDISCO %.0f)" % Coca3D.DANO_MORDISCO, co.fase == Coca3D.Fase.MUERDE and co.mordiscos == 1 and co.mordiscos_jugadora == 1 and j.vida < vj, "vida %.1f → %.1f" % [vj, j.vida])
+	await _esperar_fase(Coca3D.Fase.MORDIDA, 2.0)
+	await avanzar_s(0.4)
+	var punta: Vector3 = co._cabeza.global_transform * Vector3(0.0, 0.0, 0.9)
+	var a_objetivo: float = Vector2(punta.x - co._objetivo.x, punta.z - co._objetivo.z).length()
+	_ok("2 queda MORDIDA: la cabeza tendida hasta el punto (el morro a %.2f u), la runa encendida y vulnerable" % a_objetivo, co.fase == Coca3D.Fase.MORDIDA and a_objetivo < 0.6 and co._runa_luz > 0.9 and co.vulnerable() and _avisos_vivos().is_empty())
+	var v_m: float = co.vida
+	var hz_f: Hechizo = Hechizo.construir(rd_f, {"flecha": 1})
+	co.on_spell_hit(rd_f, Vector3.LEFT, hz_f)
+	_ok("2 mordida, el fuego le quita vida (%.1f)" % hz_f.dano, absf((v_m - co.vida) - hz_f.dano) < 0.01 and hz_f.dano > 0.0)
+	var en_hunde: bool = await _esperar_fase(Coca3D.Fase.HUNDE, Coca3D.MORDIDA_S + 1.0)
+	_ok("2 pasado MORDIDA_S se recoge y se hunde", en_hunde)
+	# la jugadora se aparta durante la pose
+	_poner_jugadora(Vector2i(2, 8))
+	await _emerger(POZAS[0])
+	await _esperar_fase(Coca3D.Fase.POSE_MORDISCO, 2.5)
+	_poner_jugadora(Vector2i(1, 10))
+	var vj2: float = j.vida
+	var m0: int = co.mordiscos_jugadora
+	await _esperar_fase(Coca3D.Fase.MUERDE, 2.0)
+	_ok("2 si la jugadora se aparta del círculo durante la pose, el mordisco no la hiere", co.fase == Coca3D.Fase.MUERDE and co.mordiscos_jugadora == m0 and is_equal_approx(j.vida, vj2))
+
+	# --- 3 · un muro de tierra entre las dos ---
+	await _limpiar()
+	_poner_jugadora(Vector2i(2, 8))                             # el muro va en la orilla (2,7), entre las dos
+	await avanzar_s(0.2)
+	var muro: bool = _lanzar_ya("tierra", ["linea_z"], Terreno3D.centro_de(Vector2i(2, 7), Terreno3D.y_pies(Vector2i(2, 7))), NORTE)
+	await avanzar_s(0.8)
+	var habia_muro: bool = Terreno3D.altura_en(Vector2i(2, 7)) >= 1
+	co.vida = co.vida_max
+	co._ataques = 0
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co._salir_por(POZAS[0], false)
+	await _esperar_fase(Coca3D.Fase.POSE_MORDISCO, 3.5)
+	var v3: float = co.vida
+	var vj3: float = j.vida
+	var en_atur: bool = await _esperar_fase(Coca3D.Fase.ATURDIDA, 2.0)
+	_ok("3 con un muro de tierra real en medio (salió %s, bloque %s) se ESTRELLA: pierde DANO_MURO (%.0f → %.0f), no hiere a la jugadora y queda ATURDIDA" % [str(muro), str(habia_muro), v3, co.vida],
+		muro and habia_muro and en_atur and co.choques_muro == 1 and is_equal_approx(v3 - co.vida, Coca3D.DANO_MURO) and is_equal_approx(j.vida, vj3))
+	await avanzar_s(0.5)
+	_ok("3 … el muro se rompe y, aturdida, es vulnerable con la runa encendida", Terreno3D.altura_en(Vector2i(2, 7)) == 0 and co.vulnerable() and co._runa_luz > 0.9)
+	var t_at: float = reloj.t
+	var hundio: bool = await _esperar_fase(Coca3D.Fase.HUNDE, Coca3D.ATURDIDA_S + 1.0)
+	_ok("7 pasado ATURDIDA_S (%.1f s) se hunde y sigue el ciclo" % (reloj.t - t_at + 0.5), hundio and absf((reloj.t - t_at + 0.5) - Coca3D.ATURDIDA_S) < 0.3)
+
+	# --- 4 · púas hacia ella mientras se recoge ---
+	await _limpiar()
+	_poner_jugadora(Vector2i(2, 8))
+	await _emerger(POZAS[0])
+	await _esperar_fase(Coca3D.Fase.POSE_MORDISCO, 2.5)
+	var v4: float = co.vida
+	var puas: bool = _lanzar_ya("tierra", ["linea_x"], Terreno3D.centro_de(Vector2i(2, 7), Terreno3D.alto_suelo), NORTE)
+	var en_atur4: bool = await _esperar_fase(Coca3D.Fase.ATURDIDA, 2.0)
+	_ok("4 unas púas reales (tierra + ᛁ horizontal, salieron %s) hacia ella mientras se recoge: se las clava, pierde DANO_PUAS (%.0f → %.0f) y queda ATURDIDA" % [str(puas), v4, co.vida],
+		puas and en_atur4 and co.empaladas == 1 and v4 - co.vida >= Coca3D.DANO_PUAS - 0.01)
+	await _esperar_fase(Coca3D.Fase.HUNDE, Coca3D.ATURDIDA_S + 1.0)
+
+	# --- 5 · coletazo por el hueco ---
+	await _limpiar()
+	_poner_jugadora(Vector2i(7, 10))                            # junto al hueco (7,9), lejos de la poza (2,6)
+	await _emerger(POZAS[0], 1)                                 # el segundo ataque: toca cola
+	var en_cola: bool = await _esperar_fase(Coca3D.Fase.COLA_AVISO, 2.5)
+	var av_c: Array = _avisos_vivos()
+	var p_h: Vector3 = Terreno3D.centro_de(HUECOS[1], 0.0)
+	_ok("5 el segundo ataque, con la jugadora junto al hueco (7,9), es el COLETAZO: aviso circular de radio COLA_RADIO en el hueco",
+		en_cola and co._hueco == HUECOS[1] and av_c.size() == 1 and (av_c[0] as AvisoAtaque3D).forma == "circulo" and is_equal_approx((av_c[0] as AvisoAtaque3D).radio, Coca3D.COLA_RADIO)
+		and Vector2((av_c[0] as AvisoAtaque3D).global_position.x - p_h.x, (av_c[0] as AvisoAtaque3D).global_position.z - p_h.z).length() < 0.1)
+	var vj5: float = j.vida
+	_poner_jugadora(Vector2i(7, 10), vj5)
+	j.global_position = Terreno3D.centro_de(HUECOS[1], j.global_position.y) + Vector3(0.0, 0.0, 1.6)      # al borde del hueco, dentro del radio
+	await _esperar_fase(Coca3D.Fase.COLA_GOLPE, 2.0)
+	_ok("5 la cola sale por el hueco y hiere a la jugadora que está a menos de COLA_RADIO (DANO_COLA %.0f)" % Coca3D.DANO_COLA, co.fase == Coca3D.Fase.COLA_GOLPE and co.coletazos == 1 and co.coletazos_jugadora == 1 and j.vida < vj5,
+		"vida %.1f → %.1f · fase %d · coletazos %d · a la jugadora %d" % [vj5, j.vida, co.fase, co.coletazos, co.coletazos_jugadora])
+	await avanzar_s(0.2)
+	_ok("5 … y se ve la cola en el hueco (y no hay golpe a la tapa)", co._cola_hueco != null and co._cola_hueco.visible and co.golpes_tapa == 0
+		and Vector2(co._cola_hueco.global_position.x - p_h.x, co._cola_hueco.global_position.z - p_h.z).length() < 0.1)
+	await _esperar_fase(Coca3D.Fase.HUNDE, 2.0)
+	_poner_jugadora(Vector2i(7, 10))
+	await _emerger(POZAS[0], 1)
+	await _esperar_fase(Coca3D.Fase.COLA_AVISO, 2.5)
+	_poner_jugadora(Vector2i(4, 10))                            # se aparta 3 casillas
+	var vj6: float = j.vida
+	var c0: int = co.coletazos_jugadora
+	await _esperar_fase(Coca3D.Fase.COLA_GOLPE, 2.0)
+	_ok("5 si la jugadora se aparta del hueco, el coletazo no la hiere", co.coletazos_jugadora == c0 and is_equal_approx(j.vida, vj6))
+	await _esperar_fase(Coca3D.Fase.HUNDE, 2.0)
+	_poner_jugadora(Vector2i(1, 7))                             # a más de COLA_ALCANCE_CASILLAS de los tres huecos y lejos de la poza (8,6)
+	await _emerger(POZAS[2], 1)
+	await _esperar_fase(Coca3D.Fase.POSE, 2.5)
+	_ok("5 sin ningún hueco a COLA_ALCANCE_CASILLAS de la jugadora, el segundo ataque es el chorro", co.fase == Coca3D.Fase.POSE, "fase %d · hueco cercano %s" % [co.fase, str(co.hueco_cercano())])
+
+	# --- 6 · el hueco tapado ---
+	await _limpiar()
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	_poner_jugadora(Vector2i(7, 10))                            # la casilla de al sur del hueco (7,9), mirando al norte
+	await avanzar_s(0.3)
+	var tapa: bool = _lanzar_ya("tierra", ["suelo", "flecha"], Terreno3D.centro_de(HUECOS[1], Terreno3D.alto_suelo), NORTE)
+	await avanzar_s(0.6)
+	_ok("6 tierra + suelo + flecha real desde la casilla de al lado TAPA el hueco (7,9) con una losa", tapa and co.hueco_tapado(HUECOS[1]), "salió %s · losas %s" % [str(tapa), str(Terreno3D.plataformas_tierra.keys())])
+	co.vida = co.vida_max
+	co._ataques = 1
+	co._salir_por(POZAS[0], false)
+	await _esperar_fase(Coca3D.Fase.COLA_AVISO, 3.5)
+	var sigue_tapado: bool = co.hueco_tapado(HUECOS[1])
+	var v6: float = co.vida
+	var vj7: float = j.vida
+	var en_atur6: bool = await _esperar_fase(Coca3D.Fase.ATURDIDA, 2.0)
+	_ok("6 con el hueco tapado (la losa seguía: %s) la cola GOLPEA LA TAPA: pierde DANO_TAPA (%.0f → %.0f), no hiere a la jugadora y queda ATURDIDA" % [str(sigue_tapado), v6, co.vida],
+		sigue_tapado and en_atur6 and co.golpes_tapa == 1 and is_equal_approx(v6 - co.vida, Coca3D.DANO_TAPA) and is_equal_approx(j.vida, vj7))
+	await avanzar_s(0.4)
+	_ok("6 … la tapa se rompe (el hueco vuelve a estar abierto) y, aturdida, es vulnerable", not co.hueco_tapado(HUECOS[1]) and co.vulnerable())
+	await _limpiar()

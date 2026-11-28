@@ -45,18 +45,18 @@ func _escenario() -> void:
 	print("inclinación ", maqueta.get("_incl"), "  zoom ", maqueta.get("_tam_camara"), "  suelo ", Terreno3D.alto_suelo, "  agua ", Terreno3D.alto_agua)
 	# 1 · acechando en la poza del centro, la jugadora en el inicio
 	colocar_jugador(Vector2i(5, 9))
-	_poner(Vector2i(5, 4), false)
+	_poner(Vector2i(5, 5), false)
 	await avanzar_s(Coca3D.EMERGE_S + 0.8)
 	await _foto("01_acecha_centro")
 	# 2 · en la poza de la derecha, la jugadora en la otra punta de la orilla
 	colocar_jugador(Vector2i(3, 8))
-	_poner(Vector2i(8, 5), false)
+	_poner(Vector2i(8, 6), false)
 	await avanzar_s(Coca3D.EMERGE_S + 0.8)
 	await _foto("02_acecha_derecha")
 	# 3 · la pose del aviso (alas abiertas, rectángulo rojo)
 	Coca3D.POSE_S = 999.0
-	colocar_jugador(Vector2i(6, 10))
-	_poner(Vector2i(5, 4), false)
+	colocar_jugador(Vector2i(6, 9))
+	_poner(Vector2i(5, 5), false)
 	await avanzar_s(Coca3D.EMERGE_S + 0.8)
 	co._empezar_pose()
 	await avanzar_s(0.7)
@@ -71,17 +71,17 @@ func _escenario() -> void:
 	await _foto("04b_chorro_haz_despues")
 	# 4c · el chorro contra un muro de tierra (tierra + ᛁ vertical, de pie): el agua se abre contra él y no llega a la jugadora
 	Coca3D.CHORRO_S = viejo[2]
-	_poner(Vector2i(5, 4), false)
+	_poner(Vector2i(5, 5), false)
 	await avanzar_s(1.6)                                     # el haz anterior se apaga
 	Repertoire.activate_all()
-	colocar_jugador(Vector2i(5, 9))
+	colocar_jugador(Vector2i(6, 9))                          # la columna 5 tiene un hueco de la cola en (5,8)
 	await avanzar_s(0.3)
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element("tierra")
 	lanzador.place_sigil("linea_z")
 	lanzador.cooldown_left[0] = 0.0
-	var muro: bool = lanzador.lanzar_pagina_ya(0, Terreno3D.centro_de(Vector2i(5, 8), Terreno3D.y_pies(Vector2i(5, 8))), Vector3(0, 0, -1))
+	var muro: bool = lanzador.lanzar_pagina_ya(0, Terreno3D.centro_de(Vector2i(6, 8), Terreno3D.y_pies(Vector2i(6, 8))), Vector3(0, 0, -1))
 	await avanzar_s(1.5)
 	await _foto("06_muro_de_tierra_de_pie")
 	Coca3D.CHORRO_S = 3.0
@@ -99,10 +99,42 @@ func _escenario() -> void:
 			lanzador._solideces_v2.erase(sv)
 			(sv as Node).queue_free()
 	await avanzar_s(1.0)
+	# 8 · el mordisco: se recoge con el círculo donde está la jugadora, y muerde (queda con la cabeza tendida)
+	var m_viejo: Array = [Coca3D.POSE_MORDISCO_S, Coca3D.MORDIDA_S, Coca3D.COLA_AVISO_S, Coca3D.COLA_GOLPE_S]
+	Coca3D.POSE_MORDISCO_S = 999.0
+	Coca3D.MORDIDA_S = 999.0
+	colocar_jugador(Vector2i(2, 8))
+	_poner(Vector2i(2, 6), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	var jp: Vector3 = (jugador as Node3D).global_position
+	co._empezar_mordisco(jp, Vector2(jp.x - co.global_position.x, jp.z - co.global_position.z).length())
+	await avanzar_s(0.7)
+	await _foto("08_mordisco_aviso")
+	colocar_jugador(Vector2i(4, 9))                          # se aparta: se ve la cabeza tendida en el suelo
+	co._morder()
+	await avanzar_s(0.6)
+	await _foto("09_mordisco_cabeza_tendida")
+	# 10 · el coletazo: aviso en el hueco y la cola saliendo por él
+	Coca3D.COLA_AVISO_S = 999.0
+	Coca3D.COLA_GOLPE_S = 3.0
+	colocar_jugador(Vector2i(7, 10))
+	_poner(Vector2i(5, 5), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	co._empezar_coletazo(Vector2i(7, 9))
+	await avanzar_s(0.7)
+	await _foto("10_coletazo_aviso")
+	colocar_jugador(Vector2i(5, 10))
+	co._golpear_con_cola()
+	await avanzar_s(0.45)
+	await _foto("11_coletazo")
+	Coca3D.POSE_MORDISCO_S = m_viejo[0]
+	Coca3D.MORDIDA_S = m_viejo[1]
+	Coca3D.COLA_AVISO_S = m_viejo[2]
+	Coca3D.COLA_GOLPE_S = m_viejo[3]
 	# 5 · varada en el bajío
 	Coca3D.VARADA_S = 999.0
 	colocar_jugador(Vector2i(8, 9))
-	_poner(Vector2i(6, 6), true)
+	_poner(Vector2i(4, 6), true)
 	await avanzar_s(Coca3D.EMERGE_S + 1.5)
 	await _foto("05_varada")
 	Coca3D.ACECHA_S = viejo[0]
