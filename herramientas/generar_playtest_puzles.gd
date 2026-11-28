@@ -7,6 +7,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Sin enemigos, braseros sueltos, jarrones ni barreras: solo los puzles. Exporta mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn, los carga y
 ## comprueba que Puzle3D no da avisos. Escribe el inventario en docs/PLAYTEST_PUZLES.md.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/generar_playtest_puzles.gd
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/generar_playtest_puzles.gd -- solo=PtNuevos1     (28/11: solo ese grupo; NO reescribe el documento ni toca los demás niveles)
 ## Rehacerlo cambia los mapas (y pierde lo que se haya retocado a mano en ellos).
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
@@ -29,6 +30,8 @@ const GRUPOS: Array = [
 	["PtJefeCueva", "Jefe de la cueva", "demo", [], {"sala_jefe": "jefe_golem", "campamentos": 1, "n_salas": 6}],
 	["PtJefeBosque", "Jefe del bosque", "demo", [], {"algoritmo": "bosque", "estilo": "bosque", "luz": "bosque", "sala_jefe": "jefe_elemental", "campamentos": 1, "claros": 5, "ancho": 50, "alto": 44}],
 	["PtHielo", "Hielo (fuera de la demo)", "pruebas", ["charca_helada"], {}],
+	# 28/11 (seis plantillas nuevas: rebote, rocas, seto, reja, chorro y dos pistas). Kit "pruebas": el kit "demo" no tiene rebote. "lado_max": 16 porque el plano del rebote mide 15 de ancho (el reparto de las salas es de 11 como mucho).
+	["PtNuevos1", "Nuevos 1 · bosques (rebote y empujar)", "pruebas", ["rebote_brasero_pared", "roca_tras_seto", "peso_y_brasero", "rocas_dos_placas", "roca_tapa_chorro", "pista_dos_piedras"], {"lado_max": 16}],
 ]
 
 var _filas: Array = []          ## para el inventario: [mapa, orden, puzle, sala]
@@ -37,9 +40,21 @@ var _jefes: Array = []
 
 func _escenario() -> void:
 	Catalogo.recargar()
+	# 28/11: -- solo=<Nombre> genera solo ese grupo (para no pisar los retoques a mano de los demás niveles) y no reescribe el documento.
+	var solo: String = ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("solo="):
+			solo = a.substr(5)
+	if solo != "":
+		_ok("solo=%s: es un grupo conocido" % solo, GRUPOS.any(func(g: Array) -> bool: return String(g[0]) == solo))
 	for gr in GRUPOS:
+		if solo != "" and String(gr[0]) != solo:
+			continue
 		await _grupo(gr)
-	_escribir_doc()
+	if solo == "":
+		_escribir_doc()
+	else:
+		print("solo=%s: documento sin tocar (docs/PLAYTEST_PUZLES.md)" % solo)
 
 
 func _base(gr: Array) -> Dictionary:

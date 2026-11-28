@@ -150,6 +150,24 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 |---|---|---|---|---|
 | 1 | 1 | **Charca que hay que helar** (`charca_helada`) | hielo + flecha | pendiente |
 
+## PtNuevos1 · Nuevos 1 · bosques (rebote y empujar)
+
+Kit «pruebas» (el kit «demo» no tiene rebote). Semilla 4, `lado_max` 16 (el plano del rebote mide 15 de ancho). Generado el 28/11 con `-- solo=PtNuevos1` (solo ese nivel; este documento no se reescribe). Abrir:
+```
+E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res://escenas/PruebaPtNuevos1.tscn
+```
+
+El orden de las salas lo da la cercanía al inicio (no el de la lista del grupo): cada plano va a la primera sala libre donde cabe.
+
+| Orden | Sala | Puzle | Necesita | Estado |
+|---|---|---|---|---|
+| 1 | — | **La pista de las dos piedras** (`pista_dos_piedras`) | empujar | pendiente |
+| 2 | — | **Peso y brasa** (`peso_y_brasero`) | fuego + flecha | pendiente |
+| 3 | — | **La roca tras el seto** (`roca_tras_seto`) | fuego + flecha | pendiente |
+| 4 | — | **Dos rocas, dos placas** (`rocas_dos_placas`) | empujar | pendiente |
+| 5 | — | **El brasero tras la pared** (`rebote_brasero_pared`) | fuego + flecha + rebote | pendiente |
+| 6 | — | **La roca contra el chorro** (`roca_tapa_chorro`) | empujar | pendiente |
+
 ## Inventario completo
 
 | Puzle | Tipo | Necesita | Nivel de playtest | Estado |
@@ -192,8 +210,10 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | Muestrario de las ruinas · suelos, escaleras, pilares y escombros (`muestrario_ruinas_resto`) | premio | empujar | — | pendiente |
 | El muro que tapa el cauce y la balsa (`muro_cauce_balsa`) | premio | tierra + flecha | — | pendiente |
 | Pared hueca y nicho (ᚱ) (`pared_hueca_nicho`) | premio | fuego + raido, o agua + raido, o tierra + raido | PtEmpujePulso · 3 | pendiente |
+| Peso y brasa (`peso_y_brasero`) | premio | fuego + flecha | PtNuevos1 · 2 | pendiente |
 | Bloque de piedra en la pista (`piedra_pista`) | salida | empujar | PtEmpujePulso · 1 | pendiente |
 | Peso de la piedra (cofre) (`piedra_premio`) | premio | empujar | PtEmpujePulso · 2 | pendiente |
+| La pista de las dos piedras (`pista_dos_piedras`) | premio | empujar | PtNuevos1 · 1 | pendiente |
 | La placa de la isla (`placa_isla`) | premio | tierra | PtTierra2 · 3 | pendiente |
 | La placa de peso y el botón de magia (`placa_y_boton`) | premio | fuego + flecha, o agua + flecha, o tierra + flecha | — | pendiente |
 | Presa: el barril rompe el muro del agua (`presa_barril`) | premio | fuego + flecha | PtAguaTierra · 7 | ajustes |
@@ -201,10 +221,14 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | El puente y el aliviadero (`puente_aliviadero`) | paso | fuego + flecha | PtAgua2 · 5 | pendiente |
 | Puente plegado: agua o fuego (`puente_cuerda`) | paso | agua + flecha, o fuego + flecha | PtAguaTierra · 3 | pendiente |
 | El puente de zarcillos (`puente_raices`) | paso | agua + flecha | PtAgua2 · 3 | pendiente |
+| El brasero tras la pared (`rebote_brasero_pared`) | premio | fuego + flecha + rebote | PtNuevos1 · 5 | pendiente |
 | Relé de braseros (`rele_braseros`) | salida | fuego + flecha | PtFuego · 3 | aceptado |
 | Retener el agua: tapón de tierra (`retener_cuenca`) | premio | tierra + linea + agua + flecha | PtTierra2 · 4 | pendiente |
 | Riega la placa (`riega_pulsador`) | salida | agua + flecha | PtAguaTierra · 1 | pendiente |
 | Río de lava (`rio_lava`) | paso | agua + flecha, o hielo + flecha | PtAguaTierra · 2 | pendiente |
+| La roca contra el chorro (`roca_tapa_chorro`) | premio | empujar | PtNuevos1 · 6 | pendiente |
+| La roca tras el seto (`roca_tras_seto`) | premio | fuego + flecha | PtNuevos1 · 3 | pendiente |
+| Dos rocas, dos placas (`rocas_dos_placas`) | premio | empujar | PtNuevos1 · 4 | pendiente |
 | El pasillo de las setas de veneno (`setas_veneno`) | premio | fuego + flecha, o agua + flecha | PtFuego2 · 4 | pendiente |
 | El tótem que enciende el brasero (`totem_a_favor`) | premio | empujar | — | pendiente |
 | Vagoneta y aguja: elige el ramal (mecanismo) (`vagoneta_aguja`) | salida | fuego + flecha, o agua + flecha, o tierra + flecha | PtVagonetas · 4 | aceptado |

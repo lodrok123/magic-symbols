@@ -1,0 +1,39 @@
+; catalogo rebote_brasero_pared
+; titulo El brasero tras la pared
+; tipo premio
+; necesita fuego+flecha+rebote
+; validacion pendiente
+; pide fuego y rebote
+; resuelto cofre.abierto
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8
+; prueba solucion A: golpe fuego 14:3 con flecha+flecha+flecha+flecha+rebote desde 9:4 | espera br encendido | max 6 | abre cofre
+; prueba nd_8_4: golpe fuego br con flecha+flecha+flecha+flecha+flecha desde 8:4 | nunca br encendido | durante 3
+; prueba nd_8_3: golpe fuego br con flecha+flecha+flecha+flecha+flecha desde 8:3 | nunca br encendido | durante 3
+; prueba nd_8_5: golpe fuego br con flecha+flecha+flecha+flecha+flecha desde 8:5 | nunca br encendido | durante 3
+; prueba nd_7_4: golpe fuego br con flecha+flecha+flecha+flecha+flecha desde 7:4 | nunca br encendido | durante 3
+; prueba nd_6_4: golpe fuego br con flecha+flecha+flecha+flecha+flecha desde 6:4 | nunca br encendido | durante 3
+; prueba nada_sin_rebote: golpe fuego 14:3 con flecha+flecha+flecha+flecha desde 9:4 | nunca br encendido | durante 5
+; prueba nada_rebote_mal: golpe fuego 14:4 con flecha+flecha+flecha+flecha+rebote desde 9:4 | nunca br encendido | durante 5
+; prueba nada_cofre: nunca cofre cerrado | durante 5
+;  Pablo (27/11): «pones una pared y un brasero siendo imposible encenderlo sin un rebote». Una sala y, en su pared de la derecha, un TÚNEL de dos casillas que da a una capilla pequeña (2x3); el brasero
+;  está apagado dentro, pegado a la pared de arriba y justo encima de la salida del túnel. Por el grosor de la pared (dos casillas) ninguna casilla de la SALA tiene tiro al brasero (el comprobador lo mide
+;  desde 8:3, 8:4, 8:5, 7:4 y 6:4 con cinco flechas: no lo enciende) y una flecha que entra por el túnel pasa por DEBAJO de él. Solución: flecha de fuego CON REBOTE hacia la pared del fondo de la capilla (la
+;  de la derecha): entra por el túnel algo inclinada hacia arriba, rebota y vuelve hacia arriba y a la izquierda hasta dar en el brasero. La prueba apunta a la casilla 14:3 (justo detrás de esa pared, el «brasero
+;  espejo»: el rebote es la recta hasta ahí) desde la primera casilla del túnel (9:4). Sin el glifo de rebote la flecha muere en la pared; apuntando recto por la fila del túnel rebota y vuelve por donde vino.
+;  Al encenderse el brasero aparece un cofre en la sala.
+;  ALCANCE: el trayecto con rebote mide unas 5 casillas y una flecha llega a 2,8 con un glifo y +1 casilla por cada glifo más (hasta 6): hacen falta CUATRO flechas con el rebote (fuego + ᛇᛇᛇᛇ + rebote).
+;  LIMITACIÓN conocida: la capilla se puede pisar (el túnel es de una casilla de ancho). Desde cualquier casilla del túnel (9:4 y 10:4) o desde dentro de la capilla se enciende sin rebote (medido: desde 9:4 con cuatro
+;  flechas directo al brasero, el trazo roza la esquina del túnel y lo alcanza). El motor no tiene una casilla que no se pise y que no pare las flechas (el agua apaga el fuego; lo demás que bloquea el paso
+;  es sólido también para el hechizo), así que no se puede cerrar del todo; lo decide Pablo en el playtest.
+###############
+###############
+##.......######
+##.......##T.##
+##...........##
+##.......##..##
+##.......######
+##.......######
+.........######
+; pieza br brasero 11 3
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 8 2 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

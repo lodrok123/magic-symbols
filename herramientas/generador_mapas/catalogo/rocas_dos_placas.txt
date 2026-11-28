@@ -1,0 +1,29 @@
+; catalogo rocas_dos_placas
+; titulo Dos rocas, dos placas
+; tipo premio
+; necesita -
+; validacion pendiente
+; pide empujar (sin hechizos)
+; resuelto cofre.abierto
+; prueba solucion A: empuja rm e 1 | empuja rm n 4 | empuja rp o 1 | empuja rp n 3 | espera cofre cerrado | max 5 | abre cofre
+; prueba nada: nunca cofre cerrado | durante 5
+; prueba nada_orden_malo: empuja rp o 1 | empuja rp n 4 | empuja rm e 1 | empuja rm n 3 | nunca cofre cerrado | durante 5
+; prueba nada_solo_una: empuja rm e 1 | empuja rm n 4 | nunca cofre cerrado | durante 5
+;  Un claro estrecho: un pasillo de una casilla hacia arriba con DOS placas de peso, una al fondo del todo (pide peso 2) y otra a media altura (pide peso 1), y abajo una sala con dos rocas, una a cada lado de la
+;  columna del pasillo: la MEDIANA (pesa 2) a la izquierda y la PEQUEÑA (pesa 1) a la derecha. Las dos placas bajadas a la vez hacen aparecer el cofre. El pasillo es de una sola casilla: la primera roca que se
+;  mete llega hasta el fondo y la segunda no puede pasarla. Solución: la mediana primero (un empujón al este hasta la columna del pasillo y cuatro al norte hasta el fondo, que pesa 2) y luego la pequeña (uno al oeste y
+;  tres al norte, hasta la placa de en medio). Si se mete primero la pequeña llega al fondo sin bajar la placa de peso 2 y tapa el camino de la mediana: ya no se resuelve (no hay forma de sacarla de allí).
+;  La jugadora sola no baja ninguna placa (no cuenta).
+#########
+####.####
+####.####
+####.####
+##.....##
+##.....##
+##.....##
+.........
+; pieza pb pulsador 4 1 modo=presencia peso=2 $MODELO
+; pieza pa pulsador 4 2 modo=presencia peso=1 $MODELO
+; pieza rm roca_empujable 3 5 tam=mediana
+; pieza rp roca_empujable 5 5 tam=pequena
+; pieza cofre cofre 6 6 aparece_si=pa.activo+pb.activo abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

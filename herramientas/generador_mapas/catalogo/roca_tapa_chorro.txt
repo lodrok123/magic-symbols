@@ -1,0 +1,28 @@
+; catalogo roca_tapa_chorro
+; titulo La roca contra el chorro
+; tipo premio
+; necesita -
+; validacion pendiente
+; pide empujar (sin hechizos)
+; resuelto cofre.abierto
+; prueba solucion A: empuja roca n 2 | cruza 4:6 a 4:3 sin_dano | abre cofre
+; prueba nada: reposo 3 | cruza 4:6 a 4:3 con_dano
+; prueba nada_cofre: nunca cofre abierto | durante 5
+;  Una sala de cuatro casillas de ancho con el cofre al fondo (arriba) y, cortando la sala de pared a pared, un chorro continuo de fuego (90 s encendido, 1 s de pausa: no hay hueco) de una cabeza de dragón metida en
+;  el muro de la izquierda. Cruzar la fila del chorro hiere (10 por haz). Abajo hay una roca pequeña en la columna de al lado de la cabeza. Solución: empujarla hacia el norte (dos empujones, de pie siempre fuera de la
+;  fila del chorro) hasta ponerla en la fila del chorro, en la SEGUNDA casilla contando desde la cabeza: el haz se para contra ella (la roca es sólida, como un muro: `largo_chorro_u` y el trazo del haz la cortan) y
+;  detrás queda una sombra sin fuego por la que se cruza hasta el cofre. Sin la roca, cruzar hiere. (Por el código, con la roca en la PRIMERA casilla, pegada a la cabeza, el daño también se corta; no se prueba: esa casilla no se alcanza
+;  empujando desde la fila de abajo en este plano.)
+########
+########
+##....##
+##....##
+##....##
+##....##
+##....##
+##....##
+##....##
+........
+; pieza dragon trampa_dragon 1 5 mira=e ciclo=90,1 alcance=5
+; pieza roca roca_empujable 3 7 tam=pequena
+; pieza cofre cofre 4 2 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

@@ -1,0 +1,30 @@
+; catalogo pista_dos_piedras
+; titulo La pista de las dos piedras
+; tipo premio
+; necesita -
+; validacion pendiente
+; pide empujar (sin hechizos)
+; resuelto cofre.abierto
+; prueba solucion A: empuja ba n 2 | espera verja abierta | max 4 | empuja bb n 2 | espera cofre cerrado | max 5 | abre cofre
+; prueba nada: nunca cofre cerrado | durante 5
+; prueba nada_reja: nunca verja abierta | durante 4
+; prueba nada_solo_a: empuja ba n 2 | nunca cofre cerrado | durante 5
+;  La versión difícil de «Bloque de piedra en la pista». La regla de la Sala del Empuje (prueba del generador): todo bloque vive en una pista de UNA casilla cerrada por paredes. Con dos bloques en la MISMA
+;  pista no hay solución: el de atrás tapa la entrada y la jugadora no puede ponerse detrás del de delante. Por eso son DOS pistas, una al lado de otra, con un giro: la reja de la segunda pista está cerrada y se
+;  abre sola cuando se baja la placa de la primera (regla `pulsado`, una vez abierta ya no vuelve a cerrarse). Cada pista lleva su bloque de piedra y su placa al fondo, pegada a la pared (peso 3: la jugadora no la
+;  baja). Hay que llevar primero la piedra de la izquierda; con ella en su placa se abre la reja de la derecha y se puede entrar a empujar la otra. Las dos placas a la vez hacen aparecer el cofre ÉPICO
+;  a la salida de las pistas, como en «Peso de la piedra (cofre)». Cada pista cumple la regla: bloque con paredes a los dos lados, cerrada arriba y abierta abajo.
+###########
+###.###.###
+###.###.###
+###.###.###
+###.###.###
+###.###.###
+...........
+; pieza pa pulsador 3 1 modo=presencia peso=3 $MODELO
+; pieza pb pulsador 7 1 modo=presencia peso=3 $MODELO
+; pieza ba bloque 3 3 material=piedra
+; pieza bb bloque 7 3 material=piedra
+; pieza verja puerta 7 5 modelo=reja
+; puzle abre cuando=pa.pulsado hace=verja.abrir
+; pieza cofre cofre 5 6 modelo=epico aparece_si=pa.activo+pb.activo abierto=$NIVEL.$ID.cofre da=tabla:cofre_pequeno

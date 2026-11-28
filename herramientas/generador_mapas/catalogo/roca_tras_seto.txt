@@ -1,0 +1,27 @@
+; catalogo roca_tras_seto
+; titulo La roca tras el seto
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego
+; resuelto cofre.abierto
+; prueba solucion A: golpe fuego seto desde 4:6 | espera seto ardiendo | max 6 | espera seto no ardiendo | max 25 | empuja roca e 2 | espera cofre cerrado | max 5 | abre cofre
+; prueba nada: nunca cofre cerrado | durante 5
+; prueba nada_solo_quemar: golpe fuego seto desde 4:6 | espera seto ardiendo | max 6 | espera seto no ardiendo | max 25 | nunca cofre cerrado | durante 5
+;  Una sala pequeña con una fila de tres cosas: una ROCA a la izquierda, un SETO seco en medio y una placa de peso en el suelo a la derecha. La roca está a un paso de la placa, pero el seto (muro hasta que se
+;  quema) le cierra el camino: empujada contra él no se mueve. Solución: fuego (con flecha) al seto desde la fila de abajo (la roca no estorba el tiro: está a un lado) y, cuando se consume, dos empujones
+;  al este desde la casilla de la izquierda: la roca cruza donde estaba el seto y para sobre la placa (peso 1). La placa bajada hace aparecer el cofre. Quemar sin empujar o empujar sin quemar no resuelven nada.
+;  (El comprobador no puede expresar «empujar sin quemar» porque su paso `empuja` da FALLO si la roca no cede.)
+#########
+#########
+##.....##
+##.....##
+##..z..##
+##.....##
+##.....##
+.........
+; pieza roca roca_empujable 3 4 tam=pequena
+; pieza seto seto 4 4
+; pieza placa pulsador 5 4 modo=presencia peso=1 $MODELO
+; puzle marca cuando=placa.pulsado hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 5 2 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

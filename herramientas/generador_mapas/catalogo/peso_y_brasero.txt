@@ -1,0 +1,31 @@
+; catalogo peso_y_brasero
+; titulo Peso y brasa
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; pide empujar y fuego
+; resuelto cofre.abierto
+; prueba solucion A: empuja roca e 3 | espera verja abierta | max 4 | golpe fuego br desde 4:4 | espera br encendido | max 6 | espera cofre cerrado | max 5 | abre cofre
+; prueba nada_reja_cerrada: golpe fuego br desde 4:4 | nunca br encendido | durante 5
+; prueba nada_solo_roca: empuja roca e 3 | espera verja abierta | max 4 | nunca br encendido | durante 5
+; prueba nada: nunca cofre cerrado | durante 5
+;  Un nicho de una casilla en la pared del fondo (a dos casillas de la reja: una flecha de un glifo llega a 2,8) guarda un brasero apagado; delante, cerrándolo, hay una REJA (se ve el brasero a través de los
+;  barrotes, pero la flecha no pasa). A un lado de la sala hay una placa de peso (1) y, al otro, una roca pequeña. Solución: empujar la roca (tres empujones al este) hasta ponerla sobre la placa: la reja se abre
+;  mientras la placa esté pisada (la roca se queda ahí, así que se queda abierta) y entonces se dispara fuego con flecha desde la casilla de delante de la reja (4:4) hasta el brasero; al encenderse aparece el cofre
+;  en la sala, fuera de la reja. La reja se cierra si la placa se suelta (regla `soltado`): la jugadora sola no la baja (no cuenta), la roca sí. Disparar a la reja cerrada o dejar solo la roca no enciende nada.
+#########
+#########
+####T####
+####.####
+##.....##
+##.....##
+##.....##
+.........
+; pieza br brasero 4 2
+; pieza verja puerta 4 3 modelo=reja
+; pieza roca roca_empujable 3 5 tam=pequena
+; pieza placa pulsador 6 5 modo=presencia peso=1 $MODELO
+; puzle abre cuando=placa.pulsado hace=verja.abrir
+; puzle cierra cuando=placa.soltado hace=verja.cerrar
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 6 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

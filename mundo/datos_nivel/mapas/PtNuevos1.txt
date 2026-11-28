@@ -1,0 +1,105 @@
+########################################################
+########################################################
+########################################################
+######.............#####################################
+######.............#####################################
+######.............#####################################
+######.............###.......###########################
+######.............###.......##T.#######################
+######.............###...........#######################
+######.............###.......##..#######################
+############g#########.......#########.###.#############
+#######...........####.......#########.###.#############
+#######.########..##.........#########.###.#############
+#######.########..###............#####.###.#############
+#######.##....##..###............#####.###.#############
+#######.##....##..########g########...........##########
+#######.##....##..##..............#####g################
+#######.##....##..##..............#...........##########
+#######.##....##..##..#########...#.#########.##########
+#######.##....##..##..#########...#.####.####.##########
+#######.##....##..##..##.....##...#.####.####.##########
+#######...........##..##.....##...g.####.####.##########
+#######...........##..##..z..##...#.##.....##.##########
+############g#######..##.....##...#.##.....##.##########
+######.............#..##.....##...#.##.....##.##########
+######..#########..g..............#...........##########
+######..#########..#..............######################
+######..####T####..#..............######################
+######..####.####..#######g#############################
+######..##.....##..#...............#####################
+######..##.....##..#...............#####################
+######..##.....##..#...............#####################
+######.............#...............#####################
+###########g########...............#####################
+######............##...............#####################
+######............##...............#####################
+######............##.......S.......#####################
+######............##...............#####################
+######............##...............#####################
+######............##...............#####################
+######............##...............#####################
+######............##...............#####################
+####################...............#####################
+####################...............#####################
+####################...............#####################
+########################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-11-28. Nivel «PtNuevos1», 56 × 46, algoritmo «pagina», semilla 4.
+;  9 salas, 8 puertas, 0 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtNuevos1.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":46,"ancho":56,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":16,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"PtNuevos1","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":4,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 1>roca_tras_seto 2>rebote_brasero_pared 3>peso_y_brasero 4>rocas_dos_placas 5>roca_tapa_chorro 8>pista_dos_piedras
+;
+; zona 1,1..54,44 cueva mezcla=0.8 rotulo=PtNuevos1
+;
+; camara 20,29..34,44
+; camara 20,16..33,27
+; camara 20,6..32,14
+; camara 6,24..18,32
+; camara 35,17..45,25
+; camara 7,11..17,22
+; camara 6,34..17,41
+; camara 6,3..18,9
+; camara 35,10..45,15
+;
+; pieza inicio entrada 27 36
+; pieza cat1_roca roca_empujable 25 22 tam=pequena
+; pieza cat1_seto seto 26 22
+; pieza cat1_placa pulsador 27 22 modo=presencia peso=1 modelo=cueva
+; puzle cat1_marca cuando=cat1_placa.pulsado hace=flag.poner(ptnuevos1.cat1.hecho)
+; pieza cat1_cofre cofre 27 20 aparece_si=flag.ptnuevos1.cat1.hecho abierto=ptnuevos1.cat1.cofre da=oro:35+pocion:1
+; pieza cat2_br brasero 31 7
+; puzle cat2_marca cuando=cat2_br.encendido hace=flag.poner(ptnuevos1.cat2.hecho)
+; pieza cat2_cofre cofre 28 6 aparece_si=flag.ptnuevos1.cat2.hecho abierto=ptnuevos1.cat2.cofre da=oro:40+pocion:1
+; pieza cat3_br brasero 12 27
+; pieza cat3_verja puerta 12 28 modelo=reja
+; pieza cat3_roca roca_empujable 11 30 tam=pequena
+; pieza cat3_placa pulsador 14 30 modo=presencia peso=1 modelo=cueva
+; puzle cat3_abre cuando=cat3_placa.pulsado hace=cat3_verja.abrir
+; puzle cat3_cierra cuando=cat3_placa.soltado hace=cat3_verja.cerrar
+; puzle cat3_marca cuando=cat3_br.encendido hace=flag.poner(ptnuevos1.cat3.hecho)
+; pieza cat3_cofre cofre 14 31 aparece_si=flag.ptnuevos1.cat3.hecho abierto=ptnuevos1.cat3.cofre da=oro:40+pocion:1
+; pieza cat4_pb pulsador 40 19 modo=presencia peso=2 modelo=cueva
+; pieza cat4_pa pulsador 40 20 modo=presencia peso=1 modelo=cueva
+; pieza cat4_rm roca_empujable 39 23 tam=mediana
+; pieza cat4_rp roca_empujable 41 23 tam=pequena
+; pieza cat4_cofre cofre 42 24 aparece_si=cat4_pa.activo+cat4_pb.activo abierto=ptnuevos1.cat4.cofre da=oro:40+pocion:1
+; pieza cat5_dragon trampa_dragon 9 17 mira=e ciclo=90,1 alcance=5
+; pieza cat5_roca roca_empujable 11 19 tam=pequena
+; pieza cat5_cofre cofre 12 14 abierto=ptnuevos1.cat5.cofre da=oro:40+pocion:1
+; pieza cat6_pa pulsador 38 10 modo=presencia peso=3 modelo=cueva
+; pieza cat6_pb pulsador 42 10 modo=presencia peso=3 modelo=cueva
+; pieza cat6_ba bloque 38 12 material=piedra
+; pieza cat6_bb bloque 42 12 material=piedra
+; pieza cat6_verja puerta 42 14 modelo=reja
+; puzle cat6_abre cuando=cat6_pa.pulsado hace=cat6_verja.abrir
+; pieza cat6_cofre cofre 40 15 modelo=epico aparece_si=cat6_pa.activo+cat6_pb.activo abierto=ptnuevos1.cat6.cofre da=tabla:cofre_pequeno
+; zona 35,9..45,15 cueva mezcla=0.5 nombre=pt_pista_dos_piedras rotulo=1._La_pista_de_las_dos_piedras
+; zona 6,24..18,32 cueva mezcla=0.5 nombre=pt_peso_y_brasero rotulo=2._Peso_y_brasa
+; zona 20,16..33,27 cueva mezcla=0.5 nombre=pt_roca_tras_seto rotulo=3._La_roca_tras_el_seto
+; zona 35,17..45,25 cueva mezcla=0.5 nombre=pt_rocas_dos_placas rotulo=4._Dos_rocas_dos_placas
+; zona 20,4..34,14 cueva mezcla=0.5 nombre=pt_rebote_brasero_pared rotulo=5._El_brasero_tras_la_pared
+; zona 7,11..17,22 cueva mezcla=0.5 nombre=pt_roca_tapa_chorro rotulo=6._La_roca_contra_el_chorro
