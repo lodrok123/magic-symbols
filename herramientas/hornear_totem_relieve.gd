@@ -25,6 +25,7 @@ const FOTO_X_MIN: float = -0.8908
 const FOTO_ESCALA: float = 330.4
 const EJE_ESPEJO: float = 0.011
 const PISO_LISO: float = 0.0                ## 28/11 v2: la piedra lisa de la zona no brilla nada (solo el trazo tallado)
+const BORDE_ZONA: int = 3                    ## v3: texels de suavizado del borde de la zona (hacia dentro)
 const RADIO_ALBEDO: int = 5
 const RADIO_NORMAL: int = 8
 const DILATAR: int = 1                       ## texels que engorda el trazo (que a distancia de juego no se rompa en puntos)
@@ -166,6 +167,13 @@ func _initialize() -> void:
 		crudo = _caja(crudo, SUAVIZAR)
 	for i in TAM * TAM:
 		detalle[i] = crudo[i]
+	var zf: PackedFloat32Array = PackedFloat32Array()
+	zf.resize(TAM * TAM)
+	for i in TAM * TAM:
+		zf[i] = 1.0 if zona[i] != 0 else 0.0
+	var zsoft: PackedFloat32Array = _caja(zf, BORDE_ZONA)
+	for i in TAM * TAM:
+		zsoft[i] *= zf[i]
 	var cuenta: Array = [0, 0, 0, 0]
 	var img: Image = Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for i in TAM * TAM:
@@ -173,8 +181,10 @@ func _initialize() -> void:
 		cuenta[z] += 1
 		if z == 0:
 			continue
-		var val: float = PISO_LISO + (1.0 - PISO_LISO) * detalle[i]
-		img.set_pixel(i % TAM, i / TAM, Color(val if z == 1 else 0.0, 0.0, val if z == 3 else 0.0))
+		# v3 (Pablo: «ilumina la textura»): R = zona de los hombros, B = zona del medallón (suaves hacia dentro: el borde no se corta en seco), G = detalle del trazo
+		# (surcos/nudos ~1) para dar contraste. El shader pone encima el ALBEDO del tótem: la piedra brilla, no un trazo plano.
+		var zs: float = zsoft[i]
+		img.set_pixel(i % TAM, i / TAM, Color(zs if z == 1 else 0.0, detalle[i], zs if z == 3 else 0.0))
 	print("texels por zona (ninguna, izq, der, medallon): ", cuenta)
 	_dilatar(img, zona)
 	var dir_salida: String = ProjectSettings.globalize_path(SALIDA).get_base_dir()
