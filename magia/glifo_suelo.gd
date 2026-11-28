@@ -28,7 +28,16 @@ const NOMBRES_CASO: PackedStringArray = ["nada", "plataforma_hielo", "capa_hielo
 const MAX_VIVOS: int = 6                       ## trampas, capas y placas de hielo vivas a la vez (el suelo se mantiene legible). Un TRAMO de tierra (suelo + flecha) cuenta como UNO (sus capas comparten `grupo`); las losas no cuentan, como siempre
 const TRAMO_BASE_CAS: int = 2                  ## casillas que cubre tierra + suelo + flecha sin líneas (28/11, Pablo)
 const TRAMO_MAX_CAS: int = 8                   ## tope del tramo (2 + hasta 6 líneas): un puente de 8 casillas ya cruza cualquier precipicio que genera el mapa (`ancho_precipicio` ≤ 5)
+## 28/11 (ronda 4, de la referencia que pasó Pablo en vídeo): el tramo NO sale de golpe, CRECE casilla a casilla desde la jugadora, como un frente: la casilla i sale a los `i × TRAMO_PASO_S` s del lanzamiento (la 0, al
+## instante), con el reloj del juego (`Lanzador3D._avanzar_caducidades`: una cola de tramos, sin timers sueltos). Cada losa es su propia pieza, EMERGE desde abajo en `TRAMO_EMERGE_S` s y se pisa desde que se asienta,
+## cuando suelta un impacto de tierra (anillo + cascotes: `ImpactoTierraToy` GOLPE); por delante del frente corre una nubecilla de polvo. Duración: cada losa dura lo de siempre CONTADO DESDE QUE SE ASIENTA, así que se
+## deshacen en el mismo orden en que salieron (por detrás de la jugadora). Sonido: uno al lanzar y otro al asentarse la última (no uno por losa). Un tramo cuenta como UNO para `MAX_VIVOS`. La previsión sigue pintando todas
+## las casillas de una vez (es el aviso). Al llegarle el turno a una casilla se vuelve a mirar si se puede (`paso_tramo`): si entretanto ya no cabe, el resto del tramo se corta.
+const TRAMO_PASO_S: float = 0.15               ## retardo entre una casilla del tramo y la siguiente (la referencia: ~0,15-0,18 s por casilla)
+const TRAMO_EMERGE_S: float = 0.25             ## lo que tarda una losa en subir y asentarse (hasta entonces no se pisa)
+const RADIO_IMPACTO_LOSA: float = 0.55         ## radio (m) del impacto de tierra (anillo + cascotes) de una losa al asentarse
 const TRAMPA_VIDA_S: float = 20.0              ## lo que espera una trampa sin que nadie la pise
+const HumoToy = preload("res://presentacion/vfx/toy/humo_toy.gd")
 const VIDA_MIN_S: float = 1.0                  ## una plataforma o capa dura al menos esto (aunque la runa no traiga `persiste`)
 const RADIO_TRAMPA_CAS: float = 1.0            ## radio (casillas) de la explosión de la trampa
 const LENTO_CAPA_S: float = 0.35               ## `lento` que deja la capa de tierra a quien la pisa (se renueva mientras sigue encima)
@@ -219,7 +228,7 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	if tapa != SIN_TAPA:
 		var celdas_t: Array[Vector2i] = [tapa]
 		var dura_t: float = vida_de(Caso.PLATAFORMA_TIERRA, h)
-		lanzador.levantar_plataforma_tierra(celdas_t, dura_t, Terreno3D.y_pies(c))
+		lanzador.levantar_plataforma_tierra(celdas_t, dura_t, Terreno3D.y_pies(c), TRAMO_EMERGE_S)       # ronda 4: una losa suelta sale con la misma emersión, anillo y cascotes que las del tramo
 		lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(tapa, Terreno3D.y_pies(c)))
 		PlayLog.event("suelo_tapa", {"celda": [tapa.x, tapa.y], "desde": [c.x, c.y], "dura": snappedf(dura_t, 0.1)})
 		return 1
@@ -232,7 +241,7 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	match caso_:
 		Caso.PLATAFORMA_TIERRA:
 			var celdas: Array[Vector2i] = [c]
-			lanzador.levantar_plataforma_tierra(celdas, duracion, Terreno3D.alto_suelo)
+			lanzador.levantar_plataforma_tierra(celdas, duracion, Terreno3D.alto_suelo, TRAMO_EMERGE_S)
 		Caso.PLATAFORMA_HIELO:
 			if not _helar_agua(lanzador, c, duracion):
 				PlayLog.event("suelo_rechazado", {"elemento": h.elemento, "celda": [c.x, c.y], "motivo": "poca agua para helar"})
@@ -245,39 +254,87 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	return 1
 
 
-## Tierra + suelo + flecha: las losas (vacío) se levantan por tramos contiguos a la cota del borde (`levantar_plataforma_tierra`) y las capas de tierra (suelo firme) comparten `grupo`.
+## Tierra + suelo + flecha: el tramo CRECE casilla a casilla (ver la cabecera: `TRAMO_PASO_S`). Aquí solo se decide y se encola (el plan, el cobro y el rechazo no cambian); lo pone `Lanzador3D._avanzar_tramos` con `paso_tramo`.
 static func _plantar_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> int:
 	var plan: Dictionary = plan_tramo(lanzador, h, origen, dir)
 	var duracion: float = vida_de(Caso.PLATAFORMA_TIERRA, h)
 	_grupos_creados += 1
-	var grupo_id: int = _grupos_creados
-	var tramo_losas: Array = []
-	var losas_runs: Array = []
-	for p in (plan["pasos"] as Array):
-		var c: Vector2i = p["c"]
-		for s in lanzador.suelos_vivos():
-			if (s as GlifoSuelo).celda == c:
-				(s as GlifoSuelo).retirar("sustituido")
-		if int(p["caso"]) == Caso.PLATAFORMA_TIERRA:
-			if not tramo_losas.is_empty() and (c - tramo_losas.back()).abs() != Vector2i(1, 0) and (c - tramo_losas.back()).abs() != Vector2i(0, 1):
-				losas_runs.append(tramo_losas)
-				tramo_losas = []
-			tramo_losas.append(c)
-		else:
-			if not tramo_losas.is_empty():
-				losas_runs.append(tramo_losas)
-				tramo_losas = []
-			_montar(lanzador, h, c, int(p["caso"]), duracion, grupo_id)
-	if not tramo_losas.is_empty():
-		losas_runs.append(tramo_losas)
-	for run in losas_runs:
-		var tipado: Array[Vector2i] = []
-		tipado.assign(run)
-		lanzador.levantar_plataforma_tierra(tipado, duracion, float(plan["base"]))
 	var c0: Vector2i = plan["c0"]
-	lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(c0, Terreno3D.y_pies(c0)))
+	var paso: Vector2i = paso_de(dir)
+	var tramo: Dictionary = {"h": h, "pasos": plan["pasos"], "i": 0, "t": 0.0, "base": float(plan["base"]), "dura": duracion, "grupo": _grupos_creados,
+		"paso": paso, "dir3": Vector3(paso.x, 0.0, paso.y), "polvo": null, "c0": c0}
 	PlayLog.event("suelo_tramo", {"celda": [c0.x, c0.y], "casillas": (plan["pasos"] as Array).size(), "dura": snappedf(duracion, 0.1)})
+	lanzador.iniciar_tramo(tramo)                 # la casilla 0 sale ya; las demás, cada TRAMO_PASO_S
 	return (plan["pasos"] as Array).size()
+
+
+## Pone la casilla `tramo["i"]` del tramo (la llama `Lanzador3D._avanzar_tramos` cuando le toca). Vuelve a mirar si se puede: si ya no cabe (algo la ocupa, el agua la cubre, la Coca emergió),
+## devuelve false y el resto del tramo se corta. Una casilla que ya tiene losa (o la está levantando otra) no se repite pero NO corta.
+static func paso_tramo(lanzador: Lanzador3D, tramo: Dictionary) -> bool:
+	var i: int = int(tramo["i"])
+	var p: Dictionary = (tramo["pasos"] as Array)[i]
+	var c: Vector2i = p["c"]
+	var h: Hechizo = tramo["h"]
+	var ultimo: bool = i == (tramo["pasos"] as Array).size() - 1
+	if Terreno3D.plataformas_tierra.has(c) or lanzador.losa_en_camino(c):
+		_polvo_frente(lanzador, tramo, c)
+		return true
+	var base: float = float(tramo["base"])
+	var losa: bool = int(p["caso"]) == Caso.PLATAFORMA_TIERRA
+	if losa:
+		var poza: bool = Terreno3D.es_agua(c) and lanzador.pozas_tapables.has(c) and not lanzador._la_coca_ocupa(c)
+		if decidir("tierra", c) != Caso.PLATAFORMA_TIERRA and not poza:
+			return false
+	else:
+		if decidir("tierra", c) == Caso.NADA or Terreno3D.bloqueada(c) or not is_equal_approx(Terreno3D.y_pies(c), base):
+			return false
+	for s in lanzador.suelos_vivos():
+		if (s as GlifoSuelo).celda == c:
+			(s as GlifoSuelo).retirar("sustituido")
+	_polvo_frente(lanzador, tramo, c)
+	if losa:
+		var celdas: Array[Vector2i] = [c]
+		lanzador.levantar_plataforma_tierra(celdas, float(tramo["dura"]), base, TRAMO_EMERGE_S)
+	else:
+		_montar(lanzador, h, c, int(p["caso"]), float(tramo["dura"]), int(tramo["grupo"]))
+		efecto_asentar(lanzador, c, Terreno3D.y_pies(c))
+	if i == 0 or ultimo:
+		lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(c, base))        # uno al lanzar y otro con la última casilla: no uno por losa
+	return true
+
+
+## El impacto de tierra de una losa al asentarse (anillo que se abre + cascotes + polvo: `ImpactoTierraToy` GOLPE, que se libera solo). `y` = la cota de su cara de arriba.
+static func efecto_asentar(lanzador: Lanzador3D, c: Vector2i, y: float) -> void:
+	if lanzador == null or lanzador.mundo == null or not is_instance_valid(lanzador.mundo):
+		return
+	var imp: Node3D = ImpactoTierraToy.crear(ImpactoTierraToy.Variante.GOLPE, Vector3.UP, RADIO_IMPACTO_LOSA)
+	lanzador.mundo.add_child(imp)
+	imp.global_position = Terreno3D.centro_de(c, y)
+
+
+## La nubecilla de polvo (humo toon de tierra) que corre por DELANTE del frente: una bocanada al llegar el turno de cada casilla, sobre ella y empujada hacia donde va el tramo. Un solo nodo por tramo.
+static func _polvo_frente(lanzador: Lanzador3D, tramo: Dictionary, c: Vector2i) -> void:
+	if lanzador == null or lanzador.mundo == null or not is_instance_valid(lanzador.mundo):
+		return
+	var humo: Node3D = tramo["polvo"] as Node3D
+	if humo == null or not is_instance_valid(humo):
+		humo = HumoToy.new()
+		humo.name = "PolvoTramo"
+		lanzador.mundo.add_child(humo)
+		humo.call("montar", 24, TierraToy.polvo_params(0.5, 1.5, 1.0, Vector3(0.0, 0.25, 0.0), true))
+		tramo["polvo"] = humo
+	var dir3: Vector3 = tramo["dir3"]
+	var base: float = float(tramo["base"])
+	humo.call("emitir", Terreno3D.centro_de(c, base + 0.25) + dir3 * Terreno3D.casilla * 0.45, dir3 * 1.6 + Vector3(0.0, 0.3, 0.0), 1.0, 0.9)
+
+
+## El tramo ha acabado de crecer (o se cortó): el polvo se libera solo un rato después.
+static func fin_tramo(tramo: Dictionary) -> void:
+	var humo: Node3D = tramo["polvo"] as Node3D
+	if humo != null and is_instance_valid(humo) and humo.is_inside_tree():
+		var tw: Tween = humo.create_tween()
+		tw.tween_interval(2.5)
+		tw.tween_callback(humo.queue_free)
 
 
 ## Hiela el agua de la casilla `duracion` s con el hielo de siempre (la simulación lo cuenta y lo suelta). Devuelve si quedó helada.

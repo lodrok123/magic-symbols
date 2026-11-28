@@ -117,7 +117,14 @@ func _lanzar(glifos: Array, con_posicion: bool, objetivo: Vector2i) -> Dictionar
 		origen = Terreno3D.centro_de(objetivo, Terreno3D.y_pies(borde))                  # con posición, la casilla apuntada
 	var motivo: String = lanzador.rechazo_de_construccion(datos, origen, dir)
 	var salio: bool = motivo == "" and lanzador.lanzar_ahora(datos, origen, dir)
+	_correr(2.0)                       # ronda 4: el tramo CRECE casilla a casilla (0,15 s por casilla) y cada losa tarda en asentarse: se deja correr el reloj del juego hasta que acaba
 	return {"salio": salio, "rechazo": motivo}
+
+
+## Hace correr el reloj del juego `seg` s en pasos de 1/30 s (lo que avanzan los tramos, las losas que emergen y las que caducan).
+func _correr(seg: float) -> void:
+	for _k in range(int(round(seg * 30.0))):
+		lanzador._avanzar_caducidades(1.0 / 30.0)
 
 
 func _cubiertas(n: int) -> int:
@@ -197,6 +204,71 @@ func _reglas_del_tramo() -> void:
 	colocar_jugador(_primera)
 	var largo: Hechizo = Hechizo.construir(rune, {"suelo": 1, "flecha": 1, "linea_x": 3})
 	var n: int = lanzador.lanzar_hechizo(largo, jugador.position, dir)
-	_ok("un tramo de 5 sobre suelo firme planta 5 capas (plantadas %d)" % n, n == 5 and lanzador.suelos_vivos().size() == 5)
+	_ok("un tramo de 5 sobre suelo firme: sale la 1.ª capa al lanzar y las demás van saliendo (a los 0 s hay %d de %d)" % [lanzador.suelos_vivos().size(), n], n == 5 and lanzador.suelos_vivos().size() == 1)
+	_correr(1.0)
+	_ok("…a los 1,0 s están las 5 capas (hay %d)" % lanzador.suelos_vivos().size(), lanzador.suelos_vivos().size() == 5)
 	_ok("…y cuenta como UN solo suelo para el tope de %d (cuenta %d)" % [GlifoSuelo.MAX_VIVOS, lanzador._suelos_contados()], lanzador._suelos_contados() == 1)
 	lanzador._avanzar_caducidades(60.0)
+	await _crecimiento(rune, dir)
+	_restaurar()
+
+
+## RONDA 4 (la referencia en vídeo): el tramo CRECE casilla a casilla desde la jugadora. Hueco de 2 + 1 línea = losa, losa, capa de suelo firme (casillas 3, 4 y 5 de la tira). Se mide con el reloj del juego.
+func _crecimiento(rune: RuneData, dir: Vector3) -> void:
+	_cortar(2)
+	var c3: Vector2i = _primera + _paso * 3
+	var c4: Vector2i = _primera + _paso * 4
+	var c5: Vector2i = _primera + _paso * 5
+	var borde: Vector2i = _primera + _paso * 2
+	var h: Hechizo = Hechizo.construir(rune, {"suelo": 1, "flecha": 1, "linea_x": 1})
+	colocar_jugador(borde)
+	var n: int = lanzador.lanzar_hechizo(h, jugador.position, dir)
+	_ok("el tramo (losa, losa, capa) se lanza: %d casillas" % n, n == 3)
+	_ok("a los 0,00 s solo ha salido la primera losa (c3) y todavía EMERGE: no se pisa", lanzador.losa_en_camino(c3) and not Terreno3D.plataformas_tierra.has(c3) and not lanzador.losa_en_camino(c4) and not Terreno3D.plataformas_tierra.has(c4))
+	# se anota cuándo se pisa cada una y cuándo sale cada una
+	var t: float = 0.0
+	var sale: Dictionary = {}
+	var pisa: Dictionary = {}
+	var capa_t: float = -1.0
+	var mitad_ok: bool = false
+	for _k in range(60):
+		lanzador._avanzar_caducidades(1.0 / 30.0)
+		t += 1.0 / 30.0
+		for c in [c3, c4]:
+			if lanzador.losa_en_camino(c) and not sale.has(c):
+				sale[c] = t
+			if Terreno3D.plataformas_tierra.has(c) and not pisa.has(c):
+				pisa[c] = t
+		if capa_t < 0.0 and not lanzador.suelos_vivos().is_empty():
+			capa_t = t
+		if absf(t - 0.27) < 0.017:
+			mitad_ok = Terreno3D.plataformas_tierra.has(c3) and not Terreno3D.plataformas_tierra.has(c4) and lanzador.losa_en_camino(c4) and lanzador.suelos_vivos().is_empty()
+	_ok("a mitad de tramo (0,27 s) la 1.ª losa ya se pisa, la 2.ª está subiendo y la capa del final aún no ha salido", mitad_ok)
+	_ok("las losas se asientan en orden desde la jugadora: c3 a %.2f s, c4 a %.2f s" % [float(pisa.get(c3, -1.0)), float(pisa.get(c4, -1.0))], pisa.has(c3) and pisa.has(c4) and float(pisa[c3]) < float(pisa[c4]))
+	_ok("…separadas por el paso del tramo (%.2f s, esperado %.2f ±1 fotograma)" % [float(pisa.get(c4, 0.0)) - float(pisa.get(c3, 0.0)), GlifoSuelo.TRAMO_PASO_S], absf((float(pisa.get(c4, 0.0)) - float(pisa.get(c3, 0.0))) - GlifoSuelo.TRAMO_PASO_S) <= 1.0 / 30.0 + 0.001)
+	_ok("…y cada una tarda %.2f s en asentarse desde que sale (esperado %.2f)" % [float(pisa.get(c3, 0.0)) - float(sale.get(c3, 0.0)), GlifoSuelo.TRAMO_EMERGE_S], pisa.has(c3) and absf((float(pisa[c3]) - float(sale.get(c3, 0.0))) - GlifoSuelo.TRAMO_EMERGE_S) <= 2.0 / 30.0)
+	_ok("la capa del final sale a los %.2f s (la 3.ª casilla: 2 × %.2f)" % [capa_t, GlifoSuelo.TRAMO_PASO_S], capa_t > 0.0 and absf(capa_t - 2.0 * GlifoSuelo.TRAMO_PASO_S) <= 1.0 / 30.0 + 0.001)
+	_ok("a los 2 s está todo: las dos losas y la capa, y ya no queda ningún tramo en marcha", Terreno3D.plataformas_tierra.has(c3) and Terreno3D.plataformas_tierra.has(c4) and lanzador.suelos_vivos().size() == 1 and lanzador._tramos.is_empty())
+	# las losas se deshacen en el mismo orden en que salieron (cada una dura lo de siempre DESDE QUE SE ASIENTA)
+	var cad: Dictionary = {}
+	var t2: float = 0.0
+	for _k in range(600):
+		lanzador._avanzar_caducidades(1.0 / 30.0)
+		t2 += 1.0 / 30.0
+		for c in [c3, c4]:
+			if not Terreno3D.plataformas_tierra.has(c) and not cad.has(c):
+				cad[c] = t2
+		if cad.size() == 2:
+			break
+	_ok("caducan en el mismo orden en que salieron (c3 a %.2f s, c4 a %.2f s)" % [float(cad.get(c3, -1.0)), float(cad.get(c4, -1.0))], cad.has(c3) and cad.has(c4) and float(cad[c3]) < float(cad[c4]))
+	_restaurar()
+	# si se corta a mitad no sigue: tras salir la 1.ª losa, la casilla 4 deja de ser vacío (algo la tapa) y el resto del tramo se queda sin hacer
+	_cortar(2)
+	colocar_jugador(borde)
+	lanzador.lanzar_hechizo(Hechizo.construir(rune, {"suelo": 1, "flecha": 1, "linea_x": 1}), jugador.position, dir)
+	_correr(0.05)
+	var letra4: String = String(_antes[4])
+	Terreno3D.poner_letra(c4, letra4)                # la casilla 4 ya no es vacío: el tramo, cuando le toque, ya no cabe
+	_correr(1.5)
+	_ok("si la casilla del medio ya no cabe, el tramo se CORTA: la 1.ª losa está y ni la 2.ª ni la capa del final salen", Terreno3D.plataformas_tierra.has(c3) and not Terreno3D.plataformas_tierra.has(c4) and not Terreno3D.plataformas_tierra.has(c5) and lanzador.suelos_vivos().is_empty() and lanzador._tramos.is_empty())
+	_restaurar()

@@ -364,7 +364,7 @@ func _t4() -> void:
 	# El puente: tierra + suelo + flecha hacia el norte desde el borde (28,6).
 	lanzador.cooldown_left[0] = 0.0
 	_ok("T4.7 tierra + ᛒ suelo + flecha hacia el norte desde (28,6) sale", _lanzar_en("tierra", ["suelo", "flecha"], Vector2i(28, 4), Vector2i(28, 6), Vector3(0, 0, -1)))
-	await avanzar_s(0.3)
+	await avanzar_s(0.8)                                  # ronda 4: el tramo crece casilla a casilla (0,15 s) y cada losa tarda 0,25 s en asentarse
 	var vida_losa: float = float((lanzador._plataformas_tierra[0] as Dictionary)["resta"]) if not lanzador._plataformas_tierra.is_empty() else 0.0
 	var t_losas: float = reloj.t
 	_ok("T4.8 UN hechizo tiende las dos losas (%s, %.1f s de vida) y el cofre se alcanza andando (en el mapa de casillas)" % [str(Terreno3D.plataformas_tierra.keys()), vida_losa], Terreno3D.plataformas_tierra.size() == 2 and Terreno3D.plataformas_tierra.has(Vector2i(28, 5)) and Terreno3D.plataformas_tierra.has(Vector2i(28, 4)) and _alcanzable(Vector2i(28, 6), Vector2i(28, 3)))

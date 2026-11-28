@@ -293,6 +293,9 @@ func _tierra_vacio() -> void:
 	var vida: float = h.persiste + h.permanencia
 	_ok("V1 la tierra sobre un vacío es una PLATAFORMA (según la regla)", GlifoSuelo.decidir("tierra", v) == GlifoSuelo.Caso.PLATAFORMA_TIERRA and GlifoSuelo.rechazo(lanzador, h, Terreno3D.centro_de(v, Terreno3D.alto_suelo)) == "")
 	_ok("V2 se planta (1 casilla)", lanzador.lanzar_hechizo(h, Terreno3D.centro_de(v, Terreno3D.alto_suelo), ESTE) == 1)
+	_ok("V2b ronda 4: la losa EMERGE (en camino, aún no se pisa) y se asienta a los %.2f s" % GlifoSuelo.TRAMO_EMERGE_S, lanzador.losa_en_camino(v) and not Terreno3D.plataformas_tierra.has(v))
+	lanzador._avanzar_caducidades(GlifoSuelo.TRAMO_EMERGE_S + 0.04)
+	_ok("V2c …y ya no está en camino: se pisa", not lanzador.losa_en_camino(v) and Terreno3D.plataformas_tierra.has(v))
 	await avanzar(3)
 	_ok("V3 la casilla SE PISA mientras dura (cota %.2f sobre un suelo de %.2f)" % [Terreno3D.y_pies(v), Terreno3D.alto_suelo], Terreno3D.plataformas_tierra.has(v) and Terreno3D.pisable(v, 0, false, 1, false)
 		and _c(Terreno3D.y_pies(v), Terreno3D.alto_suelo + Lanzador3D.ALTO_PLATAFORMA_TIERRA))
