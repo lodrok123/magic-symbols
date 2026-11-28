@@ -83,12 +83,13 @@ func _recorrer(ct: ContadorReactivos3D, patron: String, tres: bool) -> void:
 			else:
 				_ok("completo: los tres relieves encendidos", ct.completo and niv[0] > 0.5 and niv[1] > 0.5 and niv[2] > 0.5)
 				await _foto(p, (patron % "3_completo") + sufijo + ".png")
+				await _foto(p, (patron % "3_completo_cerca") + sufijo + ".png", true)      # 28/11 v2: primer plano, para ver el trazo
 		elif i == ct.lista.size() - 1:
 			_ok("completo: el medallón encendido y, con 2, un solo hombro", ct.completo and niv[2] > 0.5 and (ct.minimo != 2 or (niv[0] < 0.01 and niv[1] > 0.5)))
 			await _foto(p, patron + sufijo + ".png")
 
 
-func _foto(p: Vector3, nombre: String) -> void:
+func _foto(p: Vector3, nombre: String, cerca: bool = false) -> void:
 	var cam_juego: Camera3D = root.get_viewport().get_camera_3d()
 	for cl in root.find_children("*", "CanvasLayer", true, false):
 		(cl as CanvasLayer).visible = false           # los rótulos del puzle («¡Puzle resuelto!») salen después de la carga
@@ -96,8 +97,8 @@ func _foto(p: Vector3, nombre: String) -> void:
 	cam.fov = 40.0
 	maqueta.add_child(cam)
 	# Más cerca que la cámara de captura de 24/11, con la inclinación de la del juego (mira a ~30° sobre el suelo).
-	cam.global_position = p + Vector3(0.0, 1.9, 3.6)
-	cam.look_at(p + Vector3(0.0, 0.95, -0.2))
+	cam.global_position = p + (Vector3(0.0, 1.6, 1.9) if cerca else Vector3(0.0, 1.9, 3.6))
+	cam.look_at(p + (Vector3(0.0, 1.1, -0.2) if cerca else Vector3(0.0, 0.95, -0.2)))
 	cam.current = true
 	await avanzar(8)
 	await RenderingServer.frame_post_draw

@@ -84,8 +84,11 @@ const MASCARAS_RELIEVE: String = "res://presentacion/vfx/totem_relieve_mascaras.
 const ZONAS_RELIEVE: int = 3
 const COLOR_RELIEVE_ENCENDIDO: Color = Color(1.0, 0.85, 0.2, 1.0)    ## amarillo brillante (Pablo lo pide aquí explícitamente; para el fuego siguen los naranjas)
 const COLOR_LUZ_TOTEM: Color = Color(1.0, 0.8, 0.28, 1.0)             ## amarillo cálido de la luz que echa el tótem
-const BRILLO_RELIEVE: float = 0.75             ## energía de cada relieve encendido (con 3 el glow lo quemaba hasta un borrón amarillo y no se leían los nudos)
-const BRILLO_RELIEVE_COMPLETO: float = 1.1    ## al completar, todos brillan algo más
+const BRILLO_RELIEVE: float = 2.6              ## energía de cada relieve encendido. 28/11 v2: ahora solo brilla el trazo tallado (~14 % de la zona), así que más que con el relleno (0,75)
+const BRILLO_RELIEVE_COMPLETO: float = 3.6     ## al completar, todos brillan algo más
+const LUZ_POR_RELIEVE: float = 0.12            ## v2: la luz del tótem teñía todo el cuerpo de dorado; ahora solo deja un resplandor suave en el suelo
+const LUZ_COMPLETO: float = 0.5
+const LUZ_ALCANCE: float = 2.0
 const DESTELLO_RELIEVE: float = 1.8            ## el pico de brillo (× lo normal) al encenderse
 const T_ENCENDER: float = 0.35                 ## s de la transición (el destello ocupa los primeros 0,15)
 const T_DESTELLO: float = 0.15
@@ -229,7 +232,7 @@ func _poner_totem() -> bool:
 		_simbolos.append(mat)
 	_luz_totem = OmniLight3D.new()
 	_luz_totem.light_color = COLOR_RELIEVE_ENCENDIDO
-	_luz_totem.omni_range = 3.0
+	_luz_totem.omni_range = LUZ_ALCANCE
 	_luz_totem.light_energy = 0.0
 	_luz_totem.position = Vector3(0.0, caja.get_center().y * TOTEM_ESCALA, -TOTEM_FONDO * Terreno3D.casilla + caja.end.z * TOTEM_ESCALA + 0.5)
 	add_child(_luz_totem)
@@ -261,7 +264,7 @@ func _pintar_totem() -> void:
 			objetivo = BRILLO_RELIEVE_COMPLETO if completo else BRILLO_RELIEVE
 		_mover_zona(zona, objetivo, animar)
 	if _luz_totem != null:
-		var e: float = (2.2 if completo else 0.5 * float(luces))
+		var e: float = (LUZ_COMPLETO if completo else LUZ_POR_RELIEVE * float(luces))
 		var luz_color: Color = COLOR_LUZ_TOTEM if completo else COLOR_RELIEVE_ENCENDIDO      # al completar, amarillo cálido
 		if animar:
 			var tl: Tween = create_tween().set_parallel(true)

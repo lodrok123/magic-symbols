@@ -24,9 +24,14 @@ const HOMBRO_IZQ_PX: PackedVector2Array = [Vector2(15, 490), Vector2(40, 400), V
 const FOTO_X_MIN: float = -0.8908
 const FOTO_ESCALA: float = 330.4
 const EJE_ESPEJO: float = 0.011
-const PISO_LISO: float = 0.12               ## brillo de la piedra lisa dentro de la zona (los surcos van a 1)
-const GANANCIA_ALBEDO: float = 26.0          ## 28/11: con 9 los nudos casi no se encendían (solo los bordes biselados)
-const GANANCIA_NORMAL: float = 1.2
+const PISO_LISO: float = 0.0                ## 28/11 v2: la piedra lisa de la zona no brilla nada (solo el trazo tallado)
+const RADIO_ALBEDO: int = 5
+const RADIO_NORMAL: int = 8
+const DILATAR: int = 1                       ## texels que engorda el trazo (que a distancia de juego no se rompa en puntos)
+const SUAVIZAR: int = 1                      ## desenfoque final del borde (contra el parpadeo del mipmap)
+var _fuente: String = "a"
+var _u0: float = 0.02                        ## umbral inferior/superior del trazo sobre el detalle elegido (albedo: p90 ≈ 0,043; ~14 % de la zona queda como trazo)
+var _u1: float = 0.05
 
 
 func _initialize() -> void:
@@ -34,6 +39,12 @@ func _initialize() -> void:
 	for a in OS.get_cmdline_user_args():
 		if String(a).begins_with("debug="):
 			debug = String(a).substr(6)
+		if String(a).begins_with("fuente="):
+			_fuente = String(a).substr(7)
+		if String(a).begins_with("u0="):
+			_u0 = String(a).substr(3).to_float()
+		if String(a).begins_with("u1="):
+			_u1 = String(a).substr(3).to_float()
 	var n: Node3D = (load(PIEZA) as PackedScene).instantiate()
 	var malla: MeshInstance3D = n.find_children("*", "MeshInstance3D", true, false)[0]
 	var arr: Array = (malla.mesh as ArrayMesh).surface_get_arrays(0)
@@ -69,13 +80,22 @@ func _initialize() -> void:
 			lum[y * TAM + x] = c.r * 0.2126 + c.g * 0.7152 + c.b * 0.0722
 			var q: Color = nor.get_pixel(x, y)
 			ndev[y * TAM + x] = Vector2(q.r - 0.5, q.g - 0.5).length() * 2.0
-	var borroso: PackedFloat32Array = _caja(lum, 6)
-	var ndev_b: PackedFloat32Array = _caja(ndev, 1)
+	# 28/11 v2 (Pablo: «solo las inscripciones»): el detalle ya no es un relleno sino el TRAZO. Dos candidatos, se elige con `fuente=` (a = surco del albedo, n = curvatura de la normal, an = los dos):
+	#   a: |albedo - albedo desenfocado| (los surcos son más claros/oscuros que la piedra de al lado); n: la desviación de la normal menos su media local (quita los biseles anchos).
+	var borroso: PackedFloat32Array = _caja(lum, RADIO_ALBEDO)
+	var d_a: PackedFloat32Array = PackedFloat32Array()
+	d_a.resize(TAM * TAM)
+	for i in TAM * TAM:
+		d_a[i] = absf(lum[i] - borroso[i])
+	d_a = _caja(d_a, 1)
+	var nb: PackedFloat32Array = _caja(ndev, RADIO_NORMAL)
+	var d_n: PackedFloat32Array = PackedFloat32Array()
+	d_n.resize(TAM * TAM)
+	for i in TAM * TAM:
+		d_n[i] = maxf(ndev[i] - nb[i], 0.0)
+	d_n = _caja(d_n, 1)
 	var detalle: PackedFloat32Array = PackedFloat32Array()
 	detalle.resize(TAM * TAM)
-	for i in TAM * TAM:
-		var hp: float = absf(lum[i] - borroso[i]) * GANANCIA_ALBEDO
-		detalle[i] = clampf(maxf(hp, ndev_b[i] * GANANCIA_NORMAL), 0.0, 1.0)
 
 	# --- zonas por texel ---
 	var zona: PackedByteArray = PackedByteArray()      # 0 ninguna, 1 hombro izq, 2 hombro der, 3 medallón
@@ -126,6 +146,26 @@ func _initialize() -> void:
 		if zona[i] != 0 and neg[i] != 0:
 			contaminados += 1
 	print("texels de zona que otra cara frontal usa FUERA de la zona (se encenderían ahí también): ", contaminados)
+	# Percentiles del detalle DENTRO de las zonas (para elegir umbrales) y el trazo: umbral duro -> dilatar -> suavizar.
+	for nombre in ["a", "n"]:
+		var campo: PackedFloat32Array = d_a if nombre == "a" else d_n
+		var vals: PackedFloat32Array = PackedFloat32Array()
+		for i in TAM * TAM:
+			if zona[i] != 0:
+				vals.append(campo[i])
+		vals.sort()
+		print("detalle ", nombre, " en zonas: p50=%.4f p70=%.4f p80=%.4f p90=%.4f p95=%.4f" % [vals[int(vals.size() * 0.5)], vals[int(vals.size() * 0.7)], vals[int(vals.size() * 0.8)], vals[int(vals.size() * 0.9)], vals[int(vals.size() * 0.95)]])
+	var crudo: PackedFloat32Array = PackedFloat32Array()
+	crudo.resize(TAM * TAM)
+	for i in TAM * TAM:
+		var d: float = d_a[i] if _fuente == "a" else (d_n[i] if _fuente == "n" else maxf(d_a[i], d_n[i]))
+		crudo[i] = smoothstep(_u0, _u1, d) if zona[i] != 0 else 0.0
+	if DILATAR > 0:
+		crudo = _maximo(crudo, DILATAR)
+	if SUAVIZAR > 0:
+		crudo = _caja(crudo, SUAVIZAR)
+	for i in TAM * TAM:
+		detalle[i] = crudo[i]
 	var cuenta: Array = [0, 0, 0, 0]
 	var img: Image = Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for i in TAM * TAM:
@@ -144,6 +184,27 @@ func _initialize() -> void:
 	if debug != "":
 		_debug(debug, malla, v, uv, idx, img, alb)
 	quit()
+
+
+## Máximo separable (engorda lo brillante r texels).
+func _maximo(src: PackedFloat32Array, r: int) -> PackedFloat32Array:
+	var tmp: PackedFloat32Array = PackedFloat32Array()
+	tmp.resize(TAM * TAM)
+	var dst: PackedFloat32Array = PackedFloat32Array()
+	dst.resize(TAM * TAM)
+	for y in TAM:
+		for x in TAM:
+			var m: float = 0.0
+			for k in range(maxi(x - r, 0), mini(x + r, TAM - 1) + 1):
+				m = maxf(m, src[y * TAM + k])
+			tmp[y * TAM + x] = m
+	for y in TAM:
+		for x in TAM:
+			var m: float = 0.0
+			for k in range(maxi(y - r, 0), mini(y + r, TAM - 1) + 1):
+				m = maxf(m, tmp[k * TAM + x])
+			dst[y * TAM + x] = m
+	return dst
 
 
 ## Desenfoque de caja separable (radio r) sobre un campo TAM×TAM.
