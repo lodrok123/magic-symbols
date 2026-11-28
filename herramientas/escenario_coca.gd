@@ -38,6 +38,7 @@ func _poner_jugadora(c: Vector2i, vida: float = 1.0e6) -> void:
 
 func _esperar_fase(f: int, max_s: float) -> bool:
 	var t: float = 0.0
+	max_s *= 3.0                                                 # 28/11: los tiempos de la Coca son mucho más largos; esto es solo el tope de espera
 	while co.fase != f and t < max_s:
 		t += await avanzar_s(1.0 / 30.0)
 	return co.fase == f
@@ -204,7 +205,7 @@ func _escenario() -> void:
 	var seguidas: bool = true
 	var t_ciclo: float = 0.0
 	var aviso_de_mas: int = 0                                   # fotogramas en que hay un aviso rojo vivo sin estar en POSE ni CHORRO (su destello)
-	while t_ciclo < 11.0:                                      # 28/11: con la anticipación (aviso de salida, pose larga) el ciclo dura ~8,7 s
+	while t_ciclo < 18.0:                                      # 28/11: con la anticipación (aviso de salida, pose larga) el ciclo dura ~13 s
 		t_ciclo += await avanzar_s(1.0 / 30.0)
 		if co.fase != fases.back():
 			fases.append(co.fase)

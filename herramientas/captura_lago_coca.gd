@@ -54,12 +54,12 @@ func _escenario() -> void:
 	await avanzar_s(Coca3D.EMERGE_S + 0.8)
 	await _foto("02_acecha_derecha")
 	# 3 · la pose del aviso (alas abiertas, rectángulo rojo)
-	Coca3D.POSE_S = 999.0
+	Coca3D.POSE_S = 6.0                                      # se recoge despacio (FRACCION_RECOGER): hay que esperar a que acabe
 	colocar_jugador(Vector2i(6, 9))
 	_poner(Vector2i(5, 5), false)
 	await avanzar_s(Coca3D.EMERGE_S + 0.8)
 	co._empezar_pose()
-	await avanzar_s(0.7)
+	await avanzar_s(5.4)
 	await _foto("03_aviso")
 	# 4 · el chorro: el haz de agua
 	Coca3D.CHORRO_S = 3.0
@@ -101,27 +101,27 @@ func _escenario() -> void:
 	await avanzar_s(1.0)
 	# 8 · el mordisco: se recoge con el círculo donde está la jugadora, y muerde (queda con la cabeza tendida)
 	var m_viejo: Array = [Coca3D.POSE_MORDISCO_S, Coca3D.MORDIDA_S, Coca3D.COLA_AVISO_S, Coca3D.COLA_GOLPE_S]
-	Coca3D.POSE_MORDISCO_S = 999.0
+	Coca3D.POSE_MORDISCO_S = 6.0
 	Coca3D.MORDIDA_S = 999.0
 	colocar_jugador(Vector2i(2, 8))
 	_poner(Vector2i(2, 6), false)
 	await avanzar_s(Coca3D.EMERGE_S + 0.8)
 	var jp: Vector3 = (jugador as Node3D).global_position
 	co._empezar_mordisco(jp, Vector2(jp.x - co.global_position.x, jp.z - co.global_position.z).length())
-	await avanzar_s(0.7)
+	await avanzar_s(5.4)
 	await _foto("08_mordisco_aviso")
 	colocar_jugador(Vector2i(4, 9))                          # se aparta: se ve la cabeza tendida en el suelo
 	co._morder()
 	await avanzar_s(0.6)
 	await _foto("09_mordisco_cabeza_tendida")
 	# 10 · el coletazo: aviso en el hueco y la cola saliendo por él
-	Coca3D.COLA_AVISO_S = 999.0
+	Coca3D.COLA_AVISO_S = 6.0
 	Coca3D.COLA_GOLPE_S = 3.0
 	colocar_jugador(Vector2i(7, 10))
 	_poner(Vector2i(5, 5), false)
 	await avanzar_s(Coca3D.EMERGE_S + 0.8)
 	co._empezar_coletazo(Vector2i(7, 9))
-	await avanzar_s(0.7)
+	await avanzar_s(5.4)
 	await _foto("10_coletazo_aviso")
 	colocar_jugador(Vector2i(5, 10))
 	co._golpear_con_cola()

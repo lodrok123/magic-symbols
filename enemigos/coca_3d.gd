@@ -39,17 +39,17 @@ enum Fase { SUMERGIDA, EMERGE, ACECHA, POSE, CHORRO, HUNDE, VARADA, CALMA, POSE_
 #  Y al emerger y al hundirse SALPICA (ella, el arco y la cola): `Vfx3D.salpicadura`.
 # ---------------------------------------------------------------------------------------------------------------------
 static var MORDISCO_ALCANCE_CASILLAS: float = 2.4
-static var POSE_MORDISCO_S: float = 1.2             ## 28/11 (Pablo: «falta más anticipación, todo es muy rápido»): antes 0,7
-static var MUERDE_S: float = 0.25
-static var MORDIDA_S: float = 1.8
+static var POSE_MORDISCO_S: float = 2.0             ## 28/11 (Pablo: «falta más anticipación, todo es muy rápido»): antes 0,7
+static var MUERDE_S: float = 0.35
+static var MORDIDA_S: float = 2.6
 static var DANO_MORDISCO: float = 25.0
 static var RADIO_MORDISCO: float = 1.0              ## radio (u) del círculo del mordisco
 static var DANO_MURO: float = 20.0                  ## lo que pierde al estrellarse contra un sólido
 static var DANO_PUAS: float = 20.0                  ## lo que pierde al clavarse las púas
-static var ATURDIDA_S: float = 2.5
+static var ATURDIDA_S: float = 3.5
 static var COLA_ALCANCE_CASILLAS: float = 2.5       ## a cuánto de la jugadora tiene que haber un hueco para que use la cola
-static var COLA_AVISO_S: float = 1.4                ## antes 0,9
-static var COLA_GOLPE_S: float = 0.8
+static var COLA_AVISO_S: float = 2.2                ## antes 0,9
+static var COLA_GOLPE_S: float = 1.1
 static var COLA_RADIO: float = 1.6                  ## radio (u) del barrido de la cola alrededor del hueco
 static var DANO_COLA: float = 15.0
 static var DANO_TAPA: float = 25.0                  ## lo que pierde al golpear la tapa de un hueco
@@ -66,23 +66,26 @@ const COLA_HUECO_ESCALA: float = 1.25               ## la cola que sale por un h
 const MORRO_DELANTE: float = 1.31                   ## lo que sobresale el morro por delante del final del cuello (u)
 
 static var VIDA: float = 150.0
-static var BAJO_AGUA_S: float = 1.2
+## 28/11, tras el playtest grabado de Pablo («mucho más lento»): de un salir del agua al siguiente pasaban ~9 s y no daba tiempo a preparar nada (tapar, levantar un muro). Ahora el ciclo del
+## chorro dura ~13 s, con más descanso bajo el agua. `RITMO` multiplica TODO a la vez (1 = estos tiempos; 0,8 = un 20 % más lenta todavía; 1,25 = más viva).
+static var RITMO: float = 1.0
+static var BAJO_AGUA_S: float = 2.5
 ## 28/11 (Pablo: «falta más anticipación, todo es muy rápido. Haz movimientos exagerados»): la PREPARACIÓN de cada cosa es larga y amplia y el golpe sigue siendo seco (T_CHORRO_A_LANZADA, MUERDE_S).
 ## Antes: emerger 0,7 · acechar 1,5 · pose 0,6 · hundirse 0,6, y salía del agua sin avisar.
-static var AVISO_EMERGE_S: float = 1.0              ## antes de salir, la poza elegida BURBUJEA y salpica este tiempo (se ve por dónde va a salir)
-static var EMERGE_S: float = 1.0
-static var ACECHA_S: float = 1.8
-static var POSE_S: float = 1.2
-static var CHORRO_S: float = 0.8
-static var HUNDE_S: float = 0.9
+static var AVISO_EMERGE_S: float = 1.8              ## antes de salir, la poza elegida BURBUJEA y salpica este tiempo (se ve por dónde va a salir)
+static var EMERGE_S: float = 1.4
+static var ACECHA_S: float = 3.0
+static var POSE_S: float = 2.0
+static var CHORRO_S: float = 1.0
+static var HUNDE_S: float = 1.2
 static var FRACCION_RECOGER: float = 0.65           ## qué parte de la pose (del chorro y del mordisco) tarda en echarse atrás; el resto, quieta y temblando
 static var TEMBLOR_POSE: float = 0.09               ## cuánto tiembla la cabeza (u) al final de la pose, cuando ya va a soltar
-static var VARADA_S: float = 4.0
+static var VARADA_S: float = 5.0
 static var ALCANCE_CHORRO_CASILLAS: float = 6.0
 static var ANCHO_CHORRO: float = 0.5                ## media anchura del aviso y de su golpe
 static var DANO_CHORRO: float = 20.0
 static var EMPUJE_JUGADORA: float = 2200.0          ## la unidad de `Jugador3D.push` (la misma que el verraco)
-static var GIRO_RAD_S: float = 2.5
+static var GIRO_RAD_S: float = 1.6                  ## gira más despacio: corriendo de lado se le saca ventaja
 static var TEMBLOR_CHORRO: float = 0.3
 const RADIO_JUGADORA: float = 0.3                   ## lo que suma a la media anchura para saber si el chorro la pilla
 const PUNTA_CABEZA_Z: float = 0.9                   ## el morro, en el eje de la cabeza (el cráneo, centrado en 0,4 y de largo 1,0)
@@ -389,6 +392,7 @@ static func _centro_agua(c: Vector2i) -> Vector3:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	delta *= RITMO
 	_t += delta
 	_tiempo += delta
 	_destello = maxf(0.0, _destello - delta)
@@ -761,7 +765,7 @@ func _mirar_fase() -> void:
 ## 0,35 s entre casillas) EMPEZANDO POR LAS MÁS LEJANAS A LA JUGADORA: la suya es la última, así que tiene el aviso y lo que tarda el resto para salirse. Si aun así la pilla, nada
 ## (no pierde vida, no puede lanzar) y sale andando hacia tierra.
 static var AVISO_CRECIDA_S: float = 2.5
-static var CRECIDA_ENTRE_S: float = 0.35            ## lo que tarda en empezar a llenarse cada casilla tras la anterior
+static var CRECIDA_ENTRE_S: float = 0.5            ## lo que tarda en empezar a llenarse cada casilla tras la anterior
 var crecidas: int = 0
 
 func _crecida(celdas: Array) -> void:

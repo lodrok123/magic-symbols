@@ -32,6 +32,7 @@ func _poner_jugadora(c: Vector2i, vida: float = 1000.0) -> void:
 
 func _esperar_fase(f: int, max_s: float) -> bool:
 	var t: float = 0.0
+	max_s *= 3.0                                                 # 28/11: los tiempos de la Coca son mucho más largos; esto es solo el tope de espera
 	while co.fase != f and t < max_s:
 		t += await avanzar_s(1.0 / 30.0)
 	return co.fase == f
@@ -232,6 +233,16 @@ func _escenario() -> void:
 	var tapa: bool = _lanzar_ya("tierra", ["suelo", "flecha"], Terreno3D.centro_de(HUECOS[1], Terreno3D.alto_suelo), NORTE)
 	await avanzar_s(0.6)
 	_ok("6 tierra + suelo + flecha real desde la casilla de al lado TAPA el hueco (7,9) con una losa", tapa and co.hueco_tapado(HUECOS[1]), "salió %s · losas %s" % [str(tapa), str(Terreno3D.plataformas_tierra.keys())])
+	# 28/11 (playtest de Pablo): tierra + suelo SIN flecha, de pie junto al hueco y mirándolo, también lo tapa; mirando a otro lado sigue plantando la capa a los pies.
+	await _limpiar()
+	_poner_jugadora(Vector2i(7, 10))
+	await avanzar_s(0.3)
+	var capa: bool = _lanzar_ya("tierra", ["suelo"], Terreno3D.centro_de(Vector2i(7, 10), Terreno3D.alto_suelo), Vector3(1, 0, 0))
+	await avanzar_s(0.6)
+	_ok("6 tierra + suelo sin flecha mirando a suelo firme (al este) planta la capa a los pies, como siempre, y no tapa el hueco", capa and not co.hueco_tapado(HUECOS[1]) and Terreno3D.plataformas_tierra.is_empty())
+	var tapa_sola: bool = _lanzar_ya("tierra", ["suelo"], Terreno3D.centro_de(HUECOS[1], Terreno3D.alto_suelo), NORTE)
+	await avanzar_s(0.6)
+	_ok("6 tierra + suelo SIN flecha, de pie junto al hueco (7,9) y mirándolo, lo TAPA con una losa", tapa_sola and co.hueco_tapado(HUECOS[1]), "salió %s · losas %s" % [str(tapa_sola), str(Terreno3D.plataformas_tierra.keys())])
 	co.vida = co.vida_max
 	co._ataques = 1
 	co._salir_por(POZAS[0], false)

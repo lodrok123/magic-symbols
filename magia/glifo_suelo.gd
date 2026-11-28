@@ -166,6 +166,22 @@ static func plan_tramo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: V
 	return plan
 
 
+## 28/11, del playtest grabado de Pablo en el Lago de la Coca: lanzó tierra + suelo (SIN flecha) ocho veces de pie junto a un hueco de la cola y las ocho se quedó en una capa a sus pies
+## (`suelo_plantado … capa_tierra`): no tapó ninguno. Si la casilla de AL LADO, hacia donde apunta, es una poza o un hueco tapable (`Lanzador3D.pozas_tapables`) con agua y sin losa,
+## tierra + suelo pone la losa AHÍ (la tapa) en vez de la capa a los pies. Solo esa casilla contigua; para llegar más lejos sigue haciendo falta la flecha (el tramo).
+const SIN_TAPA: Vector2i = Vector2i(-9999, -9999)
+
+static func tapa_vecina(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Vector2i:
+	if lanzador == null or h == null or h.elemento != "tierra" or not h.suelo or es_tramo(h) or h.glifos.has("posicion") or lanzador.pozas_tapables.is_empty():
+		return SIN_TAPA
+	if Vector2(dir.x, dir.z).length() < 0.001:
+		return SIN_TAPA
+	var vecina: Vector2i = celda_de_plantar(lanzador, h, origen) + paso_de(dir)
+	if lanzador.pozas_tapables.has(vecina) and Terreno3D.es_agua(vecina) and not Terreno3D.plataformas_tierra.has(vecina):
+		return vecina
+	return SIN_TAPA
+
+
 ## Por qué NO se puede plantar `h` (""= se puede). Se pregunta antes de cobrar tinta y recarga (`Lanzador3D.rechazo_de_construccion`). `origen` es el punto apuntado (solo cuenta con `posicion`); `dir`, hacia dónde se tiende un tramo.
 static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3 = Vector3.ZERO) -> String:
 	var c: Vector2i = celda_de_plantar(lanzador, h, origen)
@@ -173,6 +189,9 @@ static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 		return "fuera del mapa"
 	if es_tramo(h):
 		return String(plan_tramo(lanzador, h, origen, dir)["motivo"])
+	var tapa: Vector2i = tapa_vecina(lanzador, h, origen, dir)
+	if tapa != SIN_TAPA:
+		return "está la Coca" if lanzador._la_coca_ocupa(tapa) else ""
 	var caso_: int = decidir(h.elemento, c)
 	if caso_ == Caso.NADA:
 		if Terreno3D.es_agua(c):
@@ -196,6 +215,14 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 		return 0
 	if es_tramo(h):
 		return _plantar_tramo(lanzador, h, origen, dir)
+	var tapa: Vector2i = tapa_vecina(lanzador, h, origen, dir)
+	if tapa != SIN_TAPA:
+		var celdas_t: Array[Vector2i] = [tapa]
+		var dura_t: float = vida_de(Caso.PLATAFORMA_TIERRA, h)
+		lanzador.levantar_plataforma_tierra(celdas_t, dura_t, Terreno3D.y_pies(c))
+		lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", Terreno3D.centro_de(tapa, Terreno3D.y_pies(c)))
+		PlayLog.event("suelo_tapa", {"celda": [tapa.x, tapa.y], "desde": [c.x, c.y], "dura": snappedf(dura_t, 0.1)})
+		return 1
 	var caso_: int = decidir(h.elemento, c)
 	var duracion: float = vida_de(caso_, h)
 	var punto: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
