@@ -2180,6 +2180,47 @@ func _construir_suelo(dibujar: bool = true) -> void:
 	_construir_bisel_mapa()
 	_construir_precipicio()
 	reconstruir_bordes_cauce()      # labio cauce
+	_construir_relleno_cueva()
+
+
+## 28/11 (Pablo, opción B: muros más estrechos): con las caras de los muros estrechadas quedan huecos entre ellas y la roca de detrás, y por ellos se veía la textura del suelo (bajo
+## cada `#` hay un bloque de suelo igual que bajo el resto). Un único plano oscuro (una malla, una llamada de dibujo) sobre todas las casillas `#` a `ALTO_RELLENO_CUEVA` sobre el suelo
+## lo tapa. Sin sombras ni colisión. Los tabiques (muro de 1 casilla entre dos suelos) quedan sin plano: su lámina centrada deja suelo a los dos lados, que es lo que se ve.
+## Solo el kit de cueva generado desde letras (no el lostcave, ni las ruinas, ni un nivel horneado o con escena propia).
+func _construir_relleno_cueva() -> void:
+	if estilo != "cueva" or _lostcave() or _ruinas_ss() or _modo_nivel or (usar_escena and ResourceLoader.exists(_ruta_escena())) or not RELLENO_CUEVA_ACTIVO:
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var r: float = S * 0.5
+	var y: float = ALTO + ALTO_RELLENO_CUEVA
+	var n_cel: int = 0
+	for cy in range(_mapa.size()):
+		for cx in range(String(_mapa[cy]).length()):
+			var c := Vector2i(cx, cy)
+			if _letra(c) != "#":
+				continue
+			var n_s: bool = _suelo_de_cueva(c + Vector2i(0, -1))
+			var s_s: bool = _suelo_de_cueva(c + Vector2i(0, 1))
+			var o_s: bool = _suelo_de_cueva(c + Vector2i(-1, 0))
+			var e_s: bool = _suelo_de_cueva(c + Vector2i(1, 0))
+			if (n_s and s_s) or (o_s and e_s):
+				continue        # tabique
+			var p: Vector3 = _centro_celda(c, y)
+			_quad(st, p + Vector3(-r, 0, -r), p + Vector3(r, 0, -r), p + Vector3(r, 0, r), p + Vector3(-r, 0, r), Vector3.UP)
+			n_cel += 1
+	if n_cel == 0:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = COLOR_RELLENO_CUEVA
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	st.set_material(mat)
+	var mi := MeshInstance3D.new()
+	mi.name = "RellenoCueva"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
 
 
 ## 9.7 · LECHO DEL CAUCE SECO: bloque hundido ALTO_CAUCE con la piedra del suelo oscurecida y parda (material propio) y
@@ -4234,7 +4275,12 @@ const FONDO_PARED_CUEVA: float = 0.5
 const SOLAPE_PARED_CUEVA: float = 1.2
 ## 28/11: false = el estrechamiento solo vale para los TABIQUES (muro de 1 casilla entre dos suelos). En muros de 2+ casillas estrechar la cara deja un hueco con el suelo
 ## a la vista entre ella y la roca de detrás (fotos en docs/capturas/muros_cueva_2026-11-28/*opcion_todo_estrecho*). Ponerlo a true para ver ese resultado.
-const ESTRECHAR_MUROS_GRUESOS: bool = false
+const ESTRECHAR_MUROS_GRUESOS: bool = true
+## 28/11: el relleno oscuro de las casillas `#` (ver `_construir_relleno_cueva`): interruptor, altura sobre el suelo en u (la roca mide ~2,2; cerca de la coronación se lee como macizo, a ras
+## de suelo como un foso) y color (casi negro con un punto del azul de la penumbra de la cueva).
+const RELLENO_CUEVA_ACTIVO: bool = true
+const ALTO_RELLENO_CUEVA: float = 0.05
+const COLOR_RELLENO_CUEVA: Color = Color(0.045, 0.07, 0.15)
 const DECOR_CUEVA: Array =["estalagmitas_a", "estalagmitas_b", "rocas_pequenas", "estalagmitas_a", "piedras"]
 
 
