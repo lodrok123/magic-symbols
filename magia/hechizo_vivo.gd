@@ -2304,6 +2304,7 @@ func _rebotar() -> void:
 
 ## `busca`: gira la velocidad hacia el enemigo vivo más cercano del cono delante (`BUSCA_COS`, más abierto con más `busca`) y dentro de BUSCA_ALCANCE_CAS, hasta `busca × GIRO_BASE` rad/s.
 ## Ignora a los ya golpeados en este tramo (así un hijo que encadena no vuelve al que acaba de herir).
+## 28/11: además, si el hechizo enciende braseros, también los braseros APAGADOS cuentan como blanco (el más cercano de enemigos y braseros).
 func _buscar(dt: float) -> void:
 	if lanz == null or not lanz.is_inside_tree():
 		return
@@ -2323,6 +2324,21 @@ func _buscar(dt: float) -> void:
 		if dist < mejor_d:
 			mejor_d = dist
 			mejor = a / dist
+	# 28/11 (Pablo): `busca` también persigue BRASEROS APAGADOS, pero solo si este hechizo los enciende de verdad (`reaccion_a` == "enciende": el fuego, el magma… no el agua ni la tierra, y un brasero
+	# ya encendido no atrae). Mismo cono y alcance que con enemigos; gana el más cercano de todos. Se apunta a la misma altura a la que `_golpes_del_paso` mide el acierto (pies + CENTRO_ENEMIGO_U).
+	# Solo se recorre el grupo `brasero3d` (los braseros), no todos los reactivos.
+	for b in lanz.get_tree().get_nodes_in_group(Reactivo3D.GRUPO_BRASERO):
+		if not is_instance_valid(b) or golpeados.has((b as Object).get_instance_id()) or not b.has_method("reaccion_a"):
+			continue
+		if b.reaccion_a(data, h) != "enciende":
+			continue
+		var ab: Vector3 = (b as Node3D).global_position + Vector3(0.0, CENTRO_ENEMIGO_U, 0.0) - p
+		var dist_b: float = ab.length()
+		if dist_b < 0.01 or dist_b > BUSCA_ALCANCE_CAS * Terreno3D.casilla or dir.dot(ab / dist_b) < cos_cono:
+			continue
+		if dist_b < mejor_d:
+			mejor_d = dist_b
+			mejor = ab / dist_b
 	if mejor_d == INF:
 		return
 	var ang: float = dir.angle_to(mejor)

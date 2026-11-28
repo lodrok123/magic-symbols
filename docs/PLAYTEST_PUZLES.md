@@ -168,6 +168,17 @@ El orden de las salas lo da la cercanía al inicio (no el de la lista del grupo)
 | 5 | — | **El brasero tras la pared** (`rebote_brasero_pared`) | fuego + flecha + rebote | pendiente |
 | 6 | — | **La roca contra el chorro** (`roca_tapa_chorro`) | empujar | pendiente |
 
+## PtNuevos2 · Nuevos 2 · buscar
+
+Kit «pruebas» (el kit «demo» no tiene buscar). Semilla 1. Generado el 28/11 con `-- solo=PtNuevos2` (solo ese nivel; este documento no se reescribe). Abrir:
+```
+E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res://escenas/PruebaPtNuevos2.tscn
+```
+
+| Orden | Sala | Puzle | Necesita | Estado |
+|---|---|---|---|---|
+| 1 | 1 | **El farol que no para** (`buscar_farol_movil`) | fuego + flecha + buscar | pendiente |
+
 ## Inventario completo
 
 | Puzle | Tipo | Necesita | Nivel de playtest | Estado |
@@ -177,6 +188,7 @@ El orden de las salas lo da la cercanía al inicio (no el de la lista del grupo)
 | Braseros en orden y mural de barro (`braseros_orden`) | premio | fuego + agua + flecha | PtFuego2 · 2 | pendiente |
 | Tres braseros y un cofre (`braseros_premio`) | premio | fuego + flecha | PtFuego · 2 | aceptado |
 | Dos braseros que abren (`braseros_puerta`) | salida | fuego + flecha | PtFuego · 1 | aceptado |
+| El farol que no para (`buscar_farol_movil`) | premio | fuego + flecha + buscar | PtNuevos2 · 1 | pendiente |
 | Charca que hay que helar (`charca_helada`) | paso | hielo + flecha | PtHielo · 1 | pendiente |
 | Choque térmico: la roca al rojo (`choque_termico`) | premio | fuego + agua + flecha | PtFuego2 · 5 | pendiente |
 | El cofre que viene a ti (`cofre_balsa`) | premio | agua + flecha, o fuego + flecha | PtAgua2 · 6 | pendiente |

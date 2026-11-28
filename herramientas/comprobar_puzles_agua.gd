@@ -25,6 +25,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##         REGLA DE TIRO: antes de cada golpe de FUEGO se mira que entre la casilla de tiro y el blanco no haya agua (la flecha de fuego se apaga al cruzar agua).
 ##         Si la hay, FALLO con explicación: es un error de diseño de la plantilla.
 ##     reposo <s>                       espera esos segundos (antes de todo ya se esperan 4 s para que el agua se asiente).
+##     reinicia <pieza>                 28/11: pone un brasero con `ruta` (el farol que no para) en su casilla de salida; con un `reposo` después, el instante del tiro es siempre el mismo.
 ##     espera <condición>               espera a que se cumpla; el tiempo se mide desde el ÚLTIMO golpe.
 ##     nunca <condición>                comprueba que NO se cumple en ningún momento durante lo que dura `durante`.
 ##     max <s>                          tope para las `espera` (cuenta desde el último golpe). Si no se cumple a tiempo, FALLO (se sigue esperando hasta 3 × el tope solo para medir cuánto
@@ -142,6 +143,12 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 				Hechizo.MURO_POR_GEOMETRIA = true             # 27/11: enciende el «muro por geometría» solo para esta prueba (se apaga al empezar y al acabar cada una)
 			"reposo":
 				await avanzar_s(float(s["s"]))
+			"reinicia":
+				# 28/11: pone la pieza móvil (el farol) en su casilla de salida: así el instante del tiro cuenta desde aquí y la prueba da lo mismo en cada pasada
+				var movil: Node = _z.nodo(String(s["id"]))
+				if movil == null or not movil.has_method("reiniciar_vaiven"):
+					return _fin(r, false, "`reinicia`: la pieza «%s» no es una pieza móvil (brasero con `ruta`)" % String(s["id"]))
+				movil.call("reiniciar_vaiven")
 			"espera":
 				var cond: Dictionary = s["cond"]
 				var resta: float = tope - (reloj.t - t_golpe)
@@ -319,6 +326,11 @@ func _parsear(cuerpo: String) -> Dictionary:
 				(plan["segs"] as Array).append({"k": "reposo", "s": t[1].to_float() if t.size() > 1 else 0.0})
 			"max":
 				plan["max"] = t[1].to_float() if t.size() > 1 else MAX_DEFECTO
+			"reinicia":
+				if t.size() < 2 or _id_pieza(t[1]) == "":
+					plan["err"] = "«%s»: se escribe `reinicia <pieza>` (un brasero con `ruta` de la plantilla)" % p
+					return plan
+				(plan["segs"] as Array).append({"k": "reinicia", "id": _id_pieza(t[1])})
 			"durante":
 				plan["durante"] = t[1].to_float() if t.size() > 1 else 0.0
 			"espera", "nunca":
@@ -357,7 +369,7 @@ func _parsear(cuerpo: String) -> Dictionary:
 					return plan
 				(plan["segs"] as Array).append({"k": "abre", "id": _id_pieza(t[1]), "desde": desde_c})
 			_:
-				plan["err"] = "paso desconocido «%s» (golpe, reposo, espera, nunca, max, durante, cruza, empuja, usa, abre, muro_geometria)" % t[0]
+				plan["err"] = "paso desconocido «%s» (golpe, reposo, reinicia, espera, nunca, max, durante, cruza, empuja, usa, abre, muro_geometria)" % t[0]
 				return plan
 	if (plan["segs"] as Array).any(func(s: Dictionary) -> bool: return String(s["k"]) == "nunca") and float(plan["durante"]) <= 0.0:
 		plan["err"] = "un `nunca` necesita `durante <s>`"

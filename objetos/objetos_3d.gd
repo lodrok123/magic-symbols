@@ -72,6 +72,7 @@ signal enredado_cambio(si: bool)     ## la naturaleza lo traba / el fuego lo lib
 
 const GRUPO_ARDE: String = "flammable3d"
 const GRUPO_REACTIVO: String = "reactivo3d"
+const GRUPO_BRASERO: String = "brasero3d"       ## 28/11: solo los braseros (cualquiera del juego): el glifo `busca` los recorre sin mirar todos los reactivos
 const GRUPO_SACUDIBLE: String = "sacudible3d"
 const GRUPO_PESO: String = "peso"          ## lo que pesa lo tiene que poner el Juego (bloque de tierra) y el empujable
 const S: float = 2.3                       ## lado de una casilla (el de PruebaTest2.S)
@@ -407,6 +408,8 @@ func cambiar_visual(nuevo: Node3D, datos: Array = []) -> void:
 
 func _ready() -> void:
 	add_to_group(GRUPO_REACTIVO)
+	if tipo == "brasero":
+		add_to_group(GRUPO_BRASERO)          # 28/11: `busca` persigue braseros apagados (HechizoVivo._buscar)
 	var reacciona: bool = tipo != "puente"
 	collision_layer = Lanzador3D.CAPA_REACTIVO if reacciona else 0
 	collision_mask = 0xFFFFF if tipo == "placa" else 0
@@ -1356,6 +1359,54 @@ func _apagar_fuente(motivo: String = Mundo3D.R_APAGADO_AGUA) -> void:
 	llama.emit(false)
 
 
+## --- 28/11 · BRASERO QUE VA Y VIENE (`; pieza … brasero ruta=<casillas> vel=<u/s>`) ---
+## «El farol que no para»: un brasero colgado de algo que no deja de moverse. Va de su casilla (la de la maqueta, la primera) por la `ruta` casilla a casilla a `vel` u/s y, al llegar a la última, vuelve
+## por donde vino, sin parar nunca (también encendido: la llama y la luz son hijas suyas y lo siguen). Sin `ruta` no se llama a nada de esto y el brasero es el de siempre. La flecha de fuego a 4 u/s
+## tarda en llegar: lo que se mueve más rápido que ella se le escapa en línea recta, y `busca` (ᚨ) sí lo alcanza (`HechizoVivo._buscar` mira el grupo de braseros apagados).
+const VAIVEN_VEL_DEFECTO: float = 2.5
+const VAIVEN_COTA_U: float = 0.02          ## u a las que se da por llegado a una casilla de la ruta
+var _vaiven: Array[Vector3] = []           ## puntos del recorrido (en el espacio del padre); el 0 es donde nace
+var _vaiven_vel: float = VAIVEN_VEL_DEFECTO
+var _vaiven_i: int = 0                     ## punto al que se dirige
+var _vaiven_sentido: int = 1               ## +1 ida, -1 vuelta
+
+
+## `celdas`: la casilla de nacimiento y las de la ruta, en orden. Se llama una vez, al montar el nivel (Puzle3D). Conserva la altura que ya tiene.
+func configurar_vaiven(celdas: Array, vel: float = VAIVEN_VEL_DEFECTO) -> void:
+	_vaiven.clear()
+	if celdas.size() < 2:
+		return
+	var base: Vector3 = Terreno3D.centro_de(celdas[0] as Vector2i, 0.0)
+	for c in celdas:
+		var q: Vector3 = Terreno3D.centro_de(c as Vector2i, 0.0) - base
+		q.y = 0.0
+		_vaiven.append(position + q)
+	_vaiven_vel = maxf(vel, 0.1)
+	_vaiven_i = 1
+	_vaiven_sentido = 1
+	set_physics_process(true)
+
+
+## Lo devuelve a su casilla de salida, yendo hacia la ruta (las pruebas del comprobador: el instante del tiro tiene que ser el mismo en cada pasada; en el juego no se llama).
+func reiniciar_vaiven() -> void:
+	if _vaiven.size() < 2:
+		return
+	position = _vaiven[0]
+	_vaiven_i = 1
+	_vaiven_sentido = 1
+	celda = Terreno3D.celda_de(position)
+
+
+func _mover_vaiven(delta: float) -> void:
+	var meta: Vector3 = _vaiven[_vaiven_i]
+	position = position.move_toward(meta, _vaiven_vel * delta)
+	if position.distance_to(meta) <= VAIVEN_COTA_U:
+		if _vaiven_i + _vaiven_sentido < 0 or _vaiven_i + _vaiven_sentido >= _vaiven.size():
+			_vaiven_sentido = -_vaiven_sentido
+		_vaiven_i += _vaiven_sentido
+	celda = Terreno3D.celda_de(position)            # `celda` sigue al brasero (lo que lo busque por casilla lo encuentra donde está)
+
+
 ## --- Brasero con relé (Fase 14.6) ---
 
 ## Convierte este brasero en uno con relé: `siguiente` (puede ser null: un brasero que solo se apaga solo) se enciende `espera` s después
@@ -2067,7 +2118,11 @@ func pesar() -> void:
 	activado.emit("placa", "")
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if _vaiven.size() > 1:
+		_mover_vaiven(delta)         # 28/11: solo los braseros con `ruta` (el resto no entra aquí)
+		if tipo != "placa":
+			return                   # lo de abajo es de la placa (el brasero no monitoriza áreas: get_overlapping_* daría error)
 	if usado:
 		set_physics_process(false)
 		return

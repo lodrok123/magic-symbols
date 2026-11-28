@@ -94,6 +94,28 @@ func _enemigo(c: Vector2i) -> Combate3D:
 	return e
 
 
+## 28/11: un brasero APAGADO de verdad (Reactivo3D, el de los mapas) en la casilla `c`, para el glifo `busca`.
+func _brasero(c: Vector2i) -> Reactivo3D:
+	var b := Reactivo3D.new()
+	b.preparar("brasero", c, "", null, null)
+	b.position = Lanzador3D.centro_de(c, Terreno3D.y_pies(c))
+	_m.add_child(b)
+	b.is_lit = false
+	return b
+
+
+## 28/11: avanza a mano hasta que acabe y devuelve cuánto llegó a girar (rad) respecto a su dirección de salida.
+func _correr_giro(v: HechizoVivo) -> float:
+	var dir0: Vector3 = v.v.normalized()
+	var giro_max: float = 0.0
+	var n: int = 0
+	while v.activo and n < 3000:
+		v.paso(DT)
+		n += 1
+		giro_max = maxf(giro_max, dir0.angle_to(v.v.normalized()))
+	return giro_max
+
+
 func _origen(c: Vector2i = SALIDA) -> Vector3:
 	return Lanzador3D.centro_de(c, Terreno3D.y_pies(c) + 0.8)
 
@@ -380,6 +402,57 @@ func _buscar() -> void:
 		var g_l: Array = _correr_contando(l2, [lat])
 		_ok("buscar×%d + flecha: un enemigo a 2 casillas y %.0f° %s (%s, motivo «%s»)" % [n_a, a_grados, "lo alcanza" if bool(caso[2]) else "no lo alcanza", str(g_l), l2.motivo_fin], (g_l == [1]) == bool(caso[2]))
 		await _limpiar(l2)
+	# 28/11 (Pablo): `busca` también persigue BRASEROS APAGADOS cuando el hechizo los enciende (fuego). Origen (5,8), a la derecha.
+	# a) fuego + flecha×4 + buscar×1: un brasero apagado a 18° (3 casillas) lo alcanza y lo enciende; sin buscar pasa de largo (el brasero queda apagado)
+	for n_b in [0, 1]:
+		_montar()
+		var br: Reactivo3D = _brasero(Vector2i(8, 9))
+		var gl_b: Dictionary = {"flecha": 4}
+		if n_b > 0:
+			gl_b["buscar"] = n_b
+		var vb: HechizoVivo = _lanzar(_hz(gl_b))
+		var giro_b: float = _correr_giro(vb)
+		_ok("fuego + flecha + buscar×%d: brasero apagado a 18° %s (giro máx %.0f°, encendido: %s, motivo «%s»)" % [n_b, "lo enciende" if n_b > 0 else "pasa de largo", rad_to_deg(giro_b), str(br.is_lit), vb.motivo_fin], br.is_lit == (n_b > 0) and (giro_b > deg_to_rad(5.0)) == (n_b > 0))
+		await _limpiar(vb)
+	# b) un brasero ya ENCENDIDO no atrae: la flecha sigue recta (giro nulo) y no lo golpea
+	_montar()
+	var br_e: Reactivo3D = _brasero(Vector2i(8, 9))
+	br_e.is_lit = true
+	var vbe: HechizoVivo = _lanzar(_hz({"flecha": 4, "buscar": 1}))
+	var giro_be: float = _correr_giro(vbe)
+	_ok("fuego + flecha + buscar: un brasero ENCENDIDO a 18° no atrae (giro máx %.1f°, motivo «%s»)" % [rad_to_deg(giro_be), vbe.motivo_fin], giro_be < deg_to_rad(0.5) and vbe.motivo_fin != "golpe")
+	await _limpiar(vbe)
+	# c) agua (y tierra) + flecha + buscar: no se desvían hacia un brasero apagado (el agua no lo enciende); el brasero sigue apagado
+	for ruta in ["res://nucleo/water_rune.tres", "res://nucleo/earth_rune.tres"]:
+		_montar()
+		var br_a: Reactivo3D = _brasero(Vector2i(8, 9))
+		var va: HechizoVivo = _lanzar(_hz({"flecha": 4, "buscar": 1}, load(ruta)))
+		var giro_a: float = _correr_giro(va)
+		_ok("%s + flecha + buscar: no gira hacia un brasero apagado a 18° (giro máx %.1f°, encendido: %s)" % [ruta.get_file(), rad_to_deg(giro_a), str(br_a.is_lit)], giro_a < deg_to_rad(0.5) and not br_a.is_lit)
+		await _limpiar(va)
+	# d) enemigo y brasero a la vez: elige el MÁS CERCANO de los dos. Brasero a 18° y 3,2 casillas; enemigo a -31° y 5,8 casillas, y al revés
+	for caso_c in [[Vector2i(8, 9), Vector2i(10, 5), true], [Vector2i(10, 5), Vector2i(8, 9), false]]:
+		_montar()
+		var br_c: Reactivo3D = _brasero(caso_c[0])
+		var en_c: Combate3D = _enemigo(caso_c[1])
+		var vc: HechizoVivo = _lanzar(_hz({"flecha": 4, "buscar": 1}))
+		var g_c2: Array = _correr_contando(vc, [en_c])
+		var brasero_gana: bool = bool(caso_c[2])
+		_ok("fuego + flecha + buscar con enemigo y brasero: gana el más cercano (%s): enemigo golpeado %s, brasero encendido %s" % ["el brasero" if brasero_gana else "el enemigo", str(g_c2), str(br_c.is_lit)], br_c.is_lit == brasero_gana and g_c2 == [0 if brasero_gana else 1])
+		await _limpiar(vc)
+	# e) la previsión en seco (`HechizoVivo.prever`, la línea de puntería) ve lo mismo: con buscar el golpe llega al brasero; sin buscar, no
+	for n_s in [0, 1]:
+		_montar()
+		var br_s: Reactivo3D = _brasero(Vector2i(8, 9))
+		var gl_s: Dictionary = {"flecha": 4}
+		if n_s > 0:
+			gl_s["buscar"] = n_s
+		var pv: Dictionary = HechizoVivo.prever(_hz(gl_s), _l, _origen(), Vector3.RIGHT)
+		var golpea_br: bool = false
+		for g_p in (pv.get("golpes", []) as Array):
+			if (g_p as Dictionary).get("obj") == br_s:
+				golpea_br = true
+		_ok("previsión en seco con buscar×%d: %s al brasero apagado a 18° (golpes: %d) y no lo enciende de verdad (%s)" % [n_s, "llega" if n_s > 0 else "no llega", (pv.get("golpes", []) as Array).size(), str(br_s.is_lit)], golpea_br == (n_s > 0) and not br_s.is_lit)
 	# buscar + volumen quieto: no hay proyectil, no hace nada (se acepta)
 	_montar()
 	var q: HechizoVivo = _lanzar(_hz({"buscar": 2}))

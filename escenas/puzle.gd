@@ -59,6 +59,7 @@ extends Node
 ##                                                                                   `espera` s después y él se apaga a los `dura` s; `dura` sin `rele` = se apaga solo.
 ##                                                                                   `luz=<x>` (24/10): la llama alumbra x veces más (en la Cueva, `luz=2.2`). Un pulso de FUEGO lo enciende
 ##                                                                                   `encendido=si` (26/11): nace ardiendo (alumbra una sala que no es de fuego)
+##   brasero    ruta=<lista de casillas> vel=<u/s> (2,5)   28/11: «el farol que no para»: va de su casilla por la `ruta` y vuelve, sin parar, a `vel` u/s (Reactivo3D.configurar_vaiven). La flecha va a 4 u/s: un farol que cruza más rápido se le escapa en línea recta y solo `busca` lo alcanza. Sin `ruta` es el de siempre
 ##   seto       mojable (no)                                                         el seto de la MAQUETA (letra «z»), enlazado por casilla. `mojable=si`: el agua lo
 ##                                                                                   moja y no prende en Reactivo3D.T_MOJADO s (el cortafuegos)
 ##   contador   de=<lista de casillas>  minimo=<n> (todos)                           ContadorReactivos3D: cuenta lo que arde (`is_lit`) en esas casillas (braseros,
@@ -532,7 +533,7 @@ const CLAVES: Dictionary = {
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
 	"tinaja": {"canal": "celdas"},
 	"totem": {},
-	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva", "por_hierba": "b", "encendido": "b"},
+	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
 	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f"},
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
@@ -3378,6 +3379,8 @@ func _crear(pz: Pieza) -> void:
 				return
 			br.mult_luz = maxf(float(pz.p.get("luz", 1.0)), 0.1)
 			br.enciende_por_hierba = bool(pz.p.get("por_hierba", false))
+			if pz.p.has("ruta"):
+				br.configurar_vaiven([pz.celda] + (pz.p["ruta"] as Array), float(pz.p.get("vel", Reactivo3D.VAIVEN_VEL_DEFECTO)))     # 28/11: el farol que no para (va y viene por la ruta)
 			if br.enciende_por_hierba:
 				br.add_to_group(Reactivo3D.GRUPO_ARDE)
 			if String(pz.p.get("modelo", "")) == "cueva":

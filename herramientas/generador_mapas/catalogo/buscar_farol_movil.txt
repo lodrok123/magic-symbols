@@ -1,0 +1,41 @@
+; catalogo buscar_farol_movil
+; titulo El farol que no para
+; tipo premio
+; necesita fuego+flecha+buscar
+; validacion pendiente
+; bioma bosque
+; pide fuego, flecha y buscar
+; resuelto cofre.abierto
+; prueba solucion A: reinicia br | golpe fuego br con flecha+flecha+buscar desde 2:4 | espera br encendido | max 8 | abre cofre
+; prueba solucion B: reinicia br | reposo 2.8 | golpe fuego 5:2 con flecha+flecha+buscar desde 5:4 | espera br encendido | max 8 | abre cofre
+; prueba solucion C: reinicia br | reposo 5.2 | golpe fuego 8:2 con flecha+flecha+buscar desde 8:4 | espera br encendido | max 8 | abre cofre
+; prueba solucion D: reinicia br | reposo 8.3 | golpe fuego 5:2 con flecha+flecha+buscar desde 5:4 | espera br encendido | max 8 | abre cofre
+; prueba solucion E: reinicia br | reposo 2.8 | golpe fuego 5:2 con flecha+buscar desde 5:4 | espera br encendido | max 8 | abre cofre
+; prueba nada_sin_buscar_1: reinicia br | golpe fuego br con flecha+flecha+flecha desde 2:4 | nunca br encendido | durante 6
+; prueba nada_sin_buscar_2: reinicia br | reposo 2.8 | golpe fuego 5:2 con flecha+flecha+flecha desde 5:4 | nunca br encendido | durante 6
+; prueba nada_sin_buscar_3: reinicia br | reposo 5.2 | golpe fuego 8:2 con flecha+flecha+flecha desde 8:4 | nunca br encendido | durante 6
+; prueba nada_sin_buscar_4: reinicia br | reposo 8.3 | golpe fuego 5:2 con flecha+flecha+flecha desde 5:4 | nunca br encendido | durante 6
+; prueba nada_sin_buscar_5: reinicia br | reposo 1 | golpe fuego 3:2 con flecha+flecha+flecha desde 3:5 | nunca br encendido | durante 6
+; prueba nada_cofre: nunca cofre cerrado | durante 5
+;  Pablo (28/11): «un farol colgado de una vagoneta que no deja de moverse: solo la flecha que busca lo alcanza». Una sala de siete casillas de ancho con una VÍA en la fila de arriba: un brasero
+;  apagado (el farol) va y viene sin parar de un extremo al otro de la vía (7 casillas, a 2,5 u/s, una pasada cada 5,5 s; pieza `brasero` con `ruta` y `vel`, lo único nuevo del motor). La flecha de
+;  fuego va a 4 u/s: tarda más de un segundo en cruzar dos casillas y, cuando llega, el farol ya no está donde se apuntó, así que en línea recta pasa de largo. Con ᚨ (buscar) la flecha gira hacia el brasero
+;  APAGADO más cercano (hasta 6 casillas, cono de 60°) y lo persigue. Al encenderse el farol aparece un cofre en la sala.
+;  ALCANCE: una flecha llega a 2,8 casillas con un glifo y +1 por cada flecha más. Desde la fila a dos casillas de la vía bastan fuego + flecha + buscar (solución E, 3 glifos; medido: se enciende a los 1,2 s
+;  del golpe). Desde más lejos (el farol en un extremo, o 3 o 4 filas de distancia) hacen falta dos flechas (soluciones A a D, medido: 1,1 a 1,4 s). El comprobador usa `reinicia br` para que el instante del
+;  tiro sea siempre el mismo (el farol sale de 2:2 hacia la derecha: pasa por 5:2 a los 2,8 s, llega a 8:2 a los 5,5 s y vuelve a pasar por 5:2 a los 8,3 s).
+;  LIMITACIONES: (1) la vía se puede pisar (el motor no tiene una casilla que no se pise y deje pasar las flechas): quien entra en la fila del farol le dispara a lo largo de la vía y lo alcanza sin buscar
+;  (razonado, no medido). (2) Hay tiros rectos cronometrados: la flecha y el farol van a velocidad fija, así que apuntando a donde estará el farol al llegar la flecha se enciende sin ᚨ. MEDIDO en una versión anterior de la sala (9 de ancho, sin repetir en esta): desde 7:6 con
+;  tres flechas a 7:2, lanzada a los 5,5 s del reinicio, lo enciende a los 3,4 s del golpe (esa prueba se quitó de las `nada` porque FALLA: es el tiro con suerte). Las cinco `nada_sin_buscar_*` miden el tiro
+;  ingenuo (apuntar al farol o a donde está, desde varias casillas e instantes): ninguno acierta, pero no prueban todos los instantes. Pablo decide en el playtest si el cronometraje es aceptable.
+###########
+###########
+##T......##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza br brasero 2 2 ruta=3,2+4,2+5,2+6,2+7,2+8,2 vel=2.5
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 7 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

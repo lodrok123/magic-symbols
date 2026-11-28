@@ -32,6 +32,8 @@ const GRUPOS: Array = [
 	["PtHielo", "Hielo (fuera de la demo)", "pruebas", ["charca_helada"], {}],
 	# 28/11 (seis plantillas nuevas: rebote, rocas, seto, reja, chorro y dos pistas). Kit "pruebas": el kit "demo" no tiene rebote. "lado_max": 16 porque el plano del rebote mide 15 de ancho (el reparto de las salas es de 11 como mucho).
 	["PtNuevos1", "Nuevos 1 · bosques (rebote y empujar)", "pruebas", ["rebote_brasero_pared", "roca_tras_seto", "peso_y_brasero", "rocas_dos_placas", "roca_tapa_chorro", "pista_dos_piedras"], {"lado_max": 16}],
+	# 28/11: el farol que no para (brasero con `ruta`, hay que usar ᚨ buscar). Kit "pruebas" (todo): el kit "demo" no tiene buscar.
+	["PtNuevos2", "Nuevos 2 · buscar", "pruebas", ["buscar_farol_movil"], {}],
 ]
 
 var _filas: Array = []          ## para el inventario: [mapa, orden, puzle, sala]
