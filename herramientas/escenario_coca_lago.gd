@@ -316,6 +316,26 @@ func _escenario() -> void:
 	var atras: float = co._pose[3].z
 	_ok("8b antes de escupir se echa MUY atrás (el final del cuello a %.2f u por detrás de la poza y a %.2f de alto), abre la boca (%.2f rad) y tiembla (%.3f u)" % [-atras, co._pose[3].y, co._apertura, co._tiembla],
 		co.fase == Coca3D.Fase.POSE and atras < -1.5 and co._pose[3].y > 3.0 and co._apertura > 0.3 and co._tiembla > 0.05)
+	# 28/11 (Pablo: «un bucle para que parezca que abre la boca cuando escupe»): durante el chorro la mandíbula boquea, siempre bien abierta.
+	await _esperar_fase(Coca3D.Fase.CHORRO, 2.0)
+	await avanzar_s(0.2)
+	var boca_min: float = 9.0
+	var boca_max: float = 0.0
+	var cambios_boca: int = 0
+	var antes_b: float = co._apertura
+	var sube_b: bool = true
+	var t_b: float = 0.0
+	while t_b < 0.7 and co.fase == Coca3D.Fase.CHORRO:
+		t_b += await avanzar_s(1.0 / 30.0)
+		boca_min = minf(boca_min, co._apertura)
+		boca_max = maxf(boca_max, co._apertura)
+		var ahora_sube: bool = co._apertura > antes_b
+		if ahora_sube != sube_b:
+			cambios_boca += 1
+		sube_b = ahora_sube
+		antes_b = co._apertura
+	_ok("8b mientras escupe BOQUEA en bucle: la boca va de %.2f a %.2f rad (nunca cerrada) y cambia de sentido %d veces en %.1f s" % [boca_min, boca_max, cambios_boca, t_b],
+		boca_min > 0.45 and boca_max - boca_min > 0.3 and cambios_boca >= 3)
 	await _esperar_fase(Coca3D.Fase.HUNDE, 3.0)
 	# le tapan la poza anunciada durante el aviso
 	co._quitar_aviso()

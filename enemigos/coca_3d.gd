@@ -88,6 +88,13 @@ static var NADO_ANCHO: float = 0.7                  ## cuánto culebrea a cada l
 static var NADO_ONDA: float = 1.1                   ## rad de onda por u de camino (más = eses más cortas)
 static var GIRO_ZAMBULLIDA_RAD_S: float = 6.0       ## lo que gira hacia su destino mientras hace el arco para esconderse
 const FRACCION_ARCO: float = 0.55                   ## qué parte de HUNDE_S dura el arco; el resto, la entrada al agua
+## 28/11 (Pablo: «haz un bucle para que parezca que abre la boca cuando escupe; no tiene que quedar perfecto, se va a tapar con el agua»): mientras dura el chorro la mandíbula no se queda
+## fija: se abre mucho y BOQUEA en bucle (BOCA_HZ veces por segundo), y la cabeza se echa un poco hacia arriba al compás, como si empujara el agua. El modelo viene con la boca cerrada y la
+## mandíbula se abre estirando la malla, así que de cerca no es limpio; el haz de agua sale justo de ahí y lo tapa.
+static var BOCA_CHORRO: float = 0.95                ## apertura media de la mandíbula durante el chorro (rad)
+static var BOCA_BUCLE: float = 0.3                  ## cuánto se abre y se cierra alrededor de esa media (rad)
+static var BOCA_HZ: float = 4.0                     ## boqueadas por segundo
+static var CABEZA_SUBE: float = 0.3                 ## cuánto levanta el morro por cada rad de boca abierta (solo en el dibujo: el chorro sigue saliendo de donde decía)
 static var FRACCION_RECOGER: float = 0.65           ## qué parte de la pose (del chorro y del mordisco) tarda en echarse atrás; el resto, quieta y temblando
 static var TEMBLOR_POSE: float = 0.09               ## cuánto tiembla la cabeza (u) al final de la pose, cuando ya va a soltar
 static var VARADA_S: float = 5.0
@@ -1418,7 +1425,9 @@ func _animar(delta: float) -> void:
 		abre = 0.95                                                 # abre la boca al recogerse; al morder la cierra de golpe
 	elif fase == Fase.ATURDIDA:
 		abre = 0.2
-	_apertura = move_toward(_apertura, abre, delta * (12.0 if fase == Fase.MUERDE else 4.0))
+	if fase == Fase.CHORRO:
+		abre = BOCA_CHORRO + BOCA_BUCLE * sin(_t * TAU * BOCA_HZ)       # el bucle: boquea mientras escupe
+	_apertura = move_toward(_apertura, abre, delta * (16.0 if fase == Fase.CHORRO else (12.0 if fase == Fase.MUERDE else 4.0)))
 	var amp_obj: float = 0.3 if (fase == Fase.VARADA or fase == Fase.MORDIDA or fase == Fase.ATURDIDA) else (2.4 if fase == Fase.ACECHA else 1.0)      # acechando se balancea de lado a lado, mucho
 	_amp = move_toward(_amp, amp_obj, delta * 3.0)
 	# Al final de la pose, cuando ya se ha recogido del todo, TIEMBLA: está a punto de soltar.
@@ -1748,8 +1757,10 @@ func _dibujar_modelo(se_ve: bool) -> void:
 	var pc: Vector3 = _punto_curva(1.0)
 	var giro := Quaternion(Vector3.RIGHT, _cabeceo)
 	_esq.set_bone_pose_position(n, pc)
-	_esq.set_bone_pose_rotation(n, giro)
-	_esq.set_bone_pose_rotation(n + 1, Quaternion(Vector3.RIGHT, _apertura))
+	# Solo en el dibujo: con la boca abierta en el chorro, el morro sube un poco (la mandíbula de abajo baja lo mismo de más): la boca se abre hacia los dos lados.
+	var sube: float = _apertura * CABEZA_SUBE if fase == Fase.CHORRO else 0.0
+	_esq.set_bone_pose_rotation(n, Quaternion(Vector3.RIGHT, _cabeceo - sube))
+	_esq.set_bone_pose_rotation(n + 1, Quaternion(Vector3.RIGHT, _apertura + sube))
 	_ancla.transform = Transform3D(Basis(giro), pc)
 	_ancla.visible = se_ve
 	_cabeza.transform = _ancla.transform * Transform3D(Basis(), (MOD_BOCA - MOD_PIVOTE_CABEZA) * MOD_ESCALA - Vector3(0.0, -0.05, PUNTA_CABEZA_Z))
