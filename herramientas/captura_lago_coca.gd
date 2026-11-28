@@ -131,6 +131,25 @@ func _escenario() -> void:
 	Coca3D.MORDIDA_S = m_viejo[1]
 	Coca3D.COLA_AVISO_S = m_viejo[2]
 	Coca3D.COLA_GOLPE_S = m_viejo[3]
+	# 15 · esconderse en arco, nadar a la otra poza y el anillo de aviso (referencias de Pablo)
+	var n_viejo: Array = [Coca3D.HUNDE_S, Coca3D.BAJO_AGUA_S, Coca3D.AVISO_EMERGE_S]
+	Coca3D.HUNDE_S = 4.0
+	Coca3D.BAJO_AGUA_S = 6.0
+	Coca3D.AVISO_EMERGE_S = 6.0
+	colocar_jugador(Vector2i(5, 9))
+	_poner(Vector2i(2, 6), false)
+	await avanzar_s(Coca3D.EMERGE_S + 0.8)
+	co._cambiar(Coca3D.Fase.HUNDE)
+	await avanzar_s(4.0 * Coca3D.FRACCION_ARCO * 0.97)
+	await _foto("15_arco_al_esconderse")
+	await avanzar_s(4.0 * (1.0 - Coca3D.FRACCION_ARCO) + 0.2 + 3.0)
+	print("nadando hacia ", co._proxima, "  viaja ", co._viaja, "  nado visible ", co._nado.visible if co._nado != null else false)
+	await _foto("16_nadando")
+	await avanzar_s(3.0 + 3.3)
+	await _foto("17_anillo_de_salida")
+	Coca3D.HUNDE_S = n_viejo[0]
+	Coca3D.BAJO_AGUA_S = n_viejo[1]
+	Coca3D.AVISO_EMERGE_S = n_viejo[2]
 	# 5 · varada en el bajío
 	Coca3D.VARADA_S = 999.0
 	colocar_jugador(Vector2i(8, 9))

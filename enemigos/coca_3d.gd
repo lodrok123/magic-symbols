@@ -78,6 +78,16 @@ static var ACECHA_S: float = 3.0
 static var POSE_S: float = 2.0
 static var CHORRO_S: float = 1.0
 static var HUNDE_S: float = 1.2
+## 28/11 (Pablo, con dos vídeos de referencia: «que haya un movimiento cuando se esconde y se desplaza; una referencia para moverse y otra para salir»):
+##   · ESCONDERSE: no se hunde en vertical; hace un ARCO por encima del agua hacia la poza a la que va y entra de cabeza (referencia de salir/entrar: el jefe que salta en arco).
+##   · DESPLAZARSE: mientras está sumergida se la ve NADAR de una poza a la otra: lomos que asoman y se hunden en fila, culebreando en S, con la cola detrás y estela (referencia de moverse).
+##   · SALIR: en la poza de destino, ANILLOS que se abren en el agua además del burbujeo, y al salir un estallido de salpicaduras alrededor.
+static var NADO_LOMOS: int = 3                      ## lomos que asoman al nadar
+static var NADO_SEPARA: float = 1.7                 ## u entre un lomo y el siguiente
+static var NADO_ANCHO: float = 0.7                  ## cuánto culebrea a cada lado (u)
+static var NADO_ONDA: float = 1.1                   ## rad de onda por u de camino (más = eses más cortas)
+static var GIRO_ZAMBULLIDA_RAD_S: float = 6.0       ## lo que gira hacia su destino mientras hace el arco para esconderse
+const FRACCION_ARCO: float = 0.55                   ## qué parte de HUNDE_S dura el arco; el resto, la entrada al agua
 static var FRACCION_RECOGER: float = 0.65           ## qué parte de la pose (del chorro y del mordisco) tarda en echarse atrás; el resto, quieta y temblando
 static var TEMBLOR_POSE: float = 0.09               ## cuánto tiembla la cabeza (u) al final de la pose, cuando ya va a soltar
 static var VARADA_S: float = 5.0
@@ -155,13 +165,15 @@ const POSES_MODELO: Dictionary = {
 	"erguida": [Vector3(0, 0, 0), Vector3(0, 0.9, -0.35), Vector3(0, 1.8, -0.35), Vector3(0, 2.5, 0.0)],
 	"recogida": [Vector3(0, 0, 0), Vector3(0, 1.3, -1.5), Vector3(0, 2.8, -2.2), Vector3(0, 3.3, -1.7)],      # 28/11: mucho más atrás y más alta (antes acababa en 2,7 / −0,9): se ve que va a escupir
 	"amenaza": [Vector3(0, 0, 0), Vector3(0, 1.6, -1.1), Vector3(0, 3.2, -1.2), Vector3(0, 3.7, -0.2)],       # antes de morder: se alza todo lo que da y mira abajo, a la jugadora
+	"zambullida": [Vector3(0, 0, 0), Vector3(0, 2.5, 0.4), Vector3(0, 2.7, 2.1), Vector3(0, 0.4, 3.0)],       # el arco para esconderse: sube, pasa por encima y baja de cabeza por delante (delante = hacia su destino)
+	"bajo_delante": [Vector3(0, -1.4, 0.7), Vector3(0, -1.1, 1.7), Vector3(0, -1.6, 2.7), Vector3(0, -3.4, 3.5)],   # y entra en el agua por ahí
 	"asoma": [Vector3(0, 0, 0), Vector3(0, 1.2, -0.3), Vector3(0, 2.5, -0.3), Vector3(0, 3.4, 0.1)],          # al emerger se pasa de alta y luego se asienta en «erguida»
 	"lanzada": [Vector3(0, 0, 0), Vector3(0, 1.0, 0.4), Vector3(0, 0.5, 1.6), Vector3(0, 0.95, 2.1)],      # baja: el haz de agua sale horizontal de la boca, a la altura del pecho de la jugadora
 	"varada": [Vector3(0, 0, 0), Vector3(0, 0.9, 0.7), Vector3(0, 0.45, 1.9), Vector3(0, 0.7, 2.6)],
 	"calma": [Vector3(0, 0, 0), Vector3(0, 0.9, -0.3), Vector3(0, 1.7, -0.2), Vector3(0, 2.3, 0.2)],
 }
 ## Cabeceo de la cabeza en cada pose (rad; 0 = hocico horizontal, positivo = mira hacia abajo).
-const CABECEO: Dictionary = {"hundida": 0.0, "erguida": 0.35, "recogida": -0.55, "amenaza": 0.75, "asoma": 0.1, "lanzada": 0.08, "varada": 0.05, "calma": 0.5}
+const CABECEO: Dictionary = {"hundida": 0.0, "erguida": 0.35, "recogida": -0.55, "amenaza": 0.75, "asoma": 0.1, "zambullida": 1.35, "bajo_delante": 1.5, "lanzada": 0.08, "varada": 0.05, "calma": 0.5}
 ## Las alas en cada fase: [barrido hacia atrás (rad; 0 = abiertas de lado, 1,4 = plegadas contra el lomo), alzado (rad; positivo = puntas arriba)].
 const ALAS_FASE: Dictionary = {
 	Fase.SUMERGIDA: [1.4, -0.9], Fase.EMERGE: [0.1, 0.6], Fase.ACECHA: [0.9, -0.25], Fase.POSE: [0.0, 0.75],        # 28/11: sale con las alas abiertas de golpe y las abre del todo al recogerse
@@ -245,6 +257,16 @@ var _dist_mordisco: float = 0.0                     ## de ella a ese punto (u)
 var _puas_esperan: bool = false                     ## le han llegado púas durante la pose del mordisco: se las clava al lanzarse
 var _hueco: Vector2i = Vector2i(-9999, -9999)       ## el hueco del coletazo en curso
 var _ataques: int = 0
+var _viaja: bool = false                            ## se esconde para ir a OTRA poza: hace el arco hacia ella y luego se la ve nadar
+var _hunde_2: bool = false                          ## ya ha pasado del arco a la entrada al agua
+var _nado_desde: Vector3 = Vector3.ZERO             ## de dónde sale nadando (mundo)
+var _aviso_ok: bool = false                         ## ya ha empezado a avisar en la poza de destino (anillos y burbujeo)
+var _bolsa: Array[Vector2i] = []                    ## las pozas por las que aún no ha salido en esta vuelta: pasa por todas antes de repetir
+var _nado: Node3D = null                            ## los lomos y la cola que se ven al nadar (top_level)
+var _anillo: MeshInstance3D = null                  ## el anillo de aviso en el agua (top_level)
+var _mat_anillo: StandardMaterial3D = null
+var _t_estela: float = 0.0
+var nados: int = 0                                  ## viajes a nado empezados
 var _poza_avisada: bool = false                      ## ya ha elegido por dónde sale y está avisando (burbujeo)
 var _proxima: Vector2i = Vector2i.ZERO
 var _proxima_bajio: bool = false
@@ -400,15 +422,25 @@ func _physics_process(delta: float) -> void:
 		_registrar_pozas()
 	match fase:
 		Fase.SUMERGIDA:
-			# 28/11: primero ELIGE por dónde va a salir y esa poza burbujea AVISO_EMERGE_S; luego sale. Si se la tapan mientras avisa, elige otra y vuelve a avisar.
+			# El destino viene elegido de cuando se escondió (`_preparar_viaje`); si no viene de esconderse (arranque, reinicio, una prueba), se elige ahora y no hay viaje.
+			# Pasado el tiempo bajo el agua (en el que se la ve nadar hacia allí), AVISA en esa poza AVISO_EMERGE_S (anillos y burbujeo) y sale. Si el destino ya no vale al empezar a
+			# avisar, elige otro sin esperar; si se lo tapan DURANTE el aviso, elige otro y vuelve a avisar.
 			var listo: float = BAJO_AGUA_S + _espera_extra
-			if _t >= listo and not _poza_avisada:
+			if not _poza_avisada:
+				_viaja = false
 				_elegir_poza()
-			if _poza_avisada:
+			if _t >= listo:
+				if not _aviso_ok:
+					if not _destino_vale():
+						_viaja = false
+						_elegir_poza()
+					_aviso_ok = true
 				_burbujear(_centro_agua(_proxima), clampf((_t - listo) / maxf(AVISO_EMERGE_S, 0.01), 0.0, 1.0), delta)
 				if _t >= listo + AVISO_EMERGE_S:
-					if not _proxima_bajio and not poza_libre(_proxima):
-						_poza_avisada = false
+					if not _destino_vale():
+						_aviso_ok = false
+						_viaja = false
+						_elegir_poza()
 						_t = listo
 					else:
 						_espera_extra = 0.0
@@ -446,6 +478,15 @@ func _physics_process(delta: float) -> void:
 			if _t >= CHORRO_S:
 				_cambiar(Fase.HUNDE)
 		Fase.HUNDE:
+			if _viaja:
+				# El arco: gira hacia la poza a la que va mientras sube y pasa por encima; a mitad, entra en el agua de cabeza (con su salpicón).
+				var hacia: Vector3 = _centro_agua(_proxima) - global_position
+				if Vector2(hacia.x, hacia.z).length() > 0.1:
+					rotation.y += clampf(angle_difference(rotation.y, atan2(hacia.x, hacia.z)), -GIRO_ZAMBULLIDA_RAD_S * delta, GIRO_ZAMBULLIDA_RAD_S * delta)
+				if not _hunde_2 and _t >= HUNDE_S * FRACCION_ARCO:
+					_hunde_2 = true
+					_pose_hacia("bajo_delante", HUNDE_S * (1.0 - FRACCION_ARCO))
+					_salpicar(global_position + Vector3(sin(rotation.y), 0.0, cos(rotation.y)) * 3.0, 1.8)
 			if _t >= HUNDE_S:
 				_cambiar(Fase.SUMERGIDA)
 		Fase.VARADA:
@@ -456,11 +497,17 @@ func _physics_process(delta: float) -> void:
 
 ## Cambia de fase y deja dispuesto lo que ella hace en la nueva: la pose a la que va, la runa, el cuerpo que recibe hechizos.
 func _cambiar(nueva: int) -> void:
+	var anterior: int = fase
 	fase = nueva
 	_t = 0.0
 	_t_burbuja = 0.0
 	if nueva == Fase.SUMERGIDA:
-		_poza_avisada = false
+		_aviso_ok = false
+		if anterior != Fase.HUNDE:
+			_poza_avisada = false                                   # solo conserva el destino si viene de esconderse (lo eligió entonces)
+			_viaja = false
+		elif _viaja:
+			nados += 1
 	if nueva != Fase.CHORRO:
 		_quitar_chorro()
 	if nueva != Fase.POSE and nueva != Fase.CHORRO:
@@ -478,7 +525,11 @@ func _cambiar(nueva: int) -> void:
 			_pose_hacia("lanzada", T_CHORRO_A_LANZADA, Suave.REBOTE)        # el latigazo: seco y pasándose
 		Fase.HUNDE:
 			_runa_enciende = false
-			_pose_hacia("hundida", HUNDE_S, Suave.ANTICIPA)                # se alza un poco y se zambulle
+			_preparar_viaje()
+			if _viaja:
+				_pose_hacia("zambullida", HUNDE_S * FRACCION_ARCO, Suave.ANTICIPA)      # toma impulso y hace el arco hacia donde va
+			else:
+				_pose_hacia("hundida", HUNDE_S, Suave.ANTICIPA)                # no va a ningún sitio: se alza un poco y se zambulle en vertical
 			_salpicar_todo()
 		Fase.POSE_MORDISCO:
 			_pose_hacia("amenaza", POSE_MORDISCO_S * FRACCION_RECOGER)
@@ -542,7 +593,36 @@ func _elegir_poza() -> void:
 			candidatas.append(c)
 	if candidatas.is_empty():
 		candidatas = libres
-	_avisar_salida(candidatas[_rng.randi() % candidatas.size()], false)
+	# 28/11 (revisión del bucle; en el playtest de Pablo salió por (8,6) y (5,5) seis veces seguidas sin pisar la tercera): pasa por TODAS las pozas antes de repetir.
+	var de_bolsa: Array[Vector2i] = []
+	for c in candidatas:
+		if _bolsa.has(c):
+			de_bolsa.append(c)
+	if de_bolsa.is_empty():
+		_bolsa = pozas.duplicate()
+		for c in candidatas:
+			if _bolsa.has(c):
+				de_bolsa.append(c)
+	var elegida: Vector2i = de_bolsa[_rng.randi() % de_bolsa.size()] if not de_bolsa.is_empty() else candidatas[_rng.randi() % candidatas.size()]
+	_bolsa.erase(elegida)
+	_avisar_salida(elegida, false)
+
+
+## ¿Sigue valiendo el destino elegido? Una poza, si sigue libre; el bajío, solo si sigue sin haber ninguna poza libre.
+func _destino_vale() -> bool:
+	return pozas_libres().is_empty() if _proxima_bajio else poza_libre(_proxima)
+
+
+## Al esconderse: elige YA por dónde va a salir y, si es otro sitio, viaja (arco hacia allí y nado visible). Calmada no elige nada.
+func _preparar_viaje() -> void:
+	_hunde_2 = false
+	_viaja = false
+	if calmada_ya or not is_inside_tree():
+		return
+	_nado_desde = global_position
+	_elegir_poza()
+	var hacia: Vector3 = _centro_agua(_proxima) - global_position
+	_viaja = Vector2(hacia.x, hacia.z).length() > 1.0
 
 
 ## Apunta por dónde va a salir; el burbujeo lo hace `_physics_process` mientras sigue sumergida.
@@ -552,6 +632,16 @@ func _avisar_salida(c: Vector2i, por_bajio: bool) -> void:
 	_poza_avisada = true
 	_t_burbuja = 0.0
 	avisos_salida += 1
+
+
+## Un corro de salpicaduras alrededor de `p` (no cuentan en `salpicaduras`: son adorno del estallido al salir).
+func _estallido(p: Vector3, radio: float, cuantas: int, tam: float) -> void:
+	var fx: Variant = _mundo.get("_fx") if _mundo != null else null
+	if not (fx is Vfx3D):
+		return
+	for i in cuantas:
+		var a: float = TAU * float(i) / float(maxi(cuantas, 1))
+		(fx as Vfx3D).salpicadura(Vector3(p.x + cos(a) * radio, Terreno3D.alto_agua, p.z + sin(a) * radio), tam)
 
 
 ## Burbujeo de aviso en `p`: salpicaduras pequeñas cada vez más seguidas y más grandes (`k` de 0 a 1).
@@ -576,6 +666,8 @@ func _salir_por(c: Vector2i, por_bajio: bool) -> void:
 	_mirar_a_la_jugadora(true)
 	_colocar_lejos()
 	_salpicar_todo()
+	_estallido(global_position, 1.3, 6, 1.0)             # sale reventando el agua
+	_temblar(0.3)
 	emergencias += 1
 	PlayLog.event("coca_emerge", {"celda": [c.x, c.y], "bajio": por_bajio})
 	emerge.emit(c)
@@ -874,6 +966,8 @@ func reiniciar() -> void:
 	position = casa
 	celda = pozas[0] if not pozas.is_empty() else bajio
 	vida = vida_max
+	_viaja = false
+	_poza_avisada = false
 	fase_vida = 1                                               # vuelve a la fase 1 de vida; lo inundado y los huecos abiertos se quedan (`_fase_max`)
 	_espera_extra = 0.0
 	_ultima = Vector2i(-9999, -9999)
@@ -1104,9 +1198,15 @@ func _tabla_poses() -> Dictionary:
 	return POSES_MODELO if _con_modelo else POSES
 
 
+## Los 4 puntos de una pose: los de la tabla que toca y, si ahí no está (las poses nuevas solo se han dibujado para el modelo), los del modelo.
+func _puntos_de(nombre: String) -> Array:
+	var tabla: Dictionary = _tabla_poses()
+	return (tabla[nombre] if tabla.has(nombre) else POSES_MODELO[nombre]) as Array
+
+
 func _poner_pose(nombre: String) -> void:
 	_pose.clear()
-	for p in (_tabla_poses()[nombre] as Array):
+	for p in _puntos_de(nombre):
 		_pose.append(p as Vector3)
 	_pose_desde = _pose.duplicate()
 	_pose_hasta = _pose.duplicate()
@@ -1123,7 +1223,7 @@ func _pose_hacia(nombre: String, dur: float, suave: int = Suave.SUAVE) -> void:
 	_cab_desde = _cabeceo
 	_cab_hasta = float(CABECEO[nombre])
 	_pose_hasta.clear()
-	for p in (_tabla_poses()[nombre] as Array):
+	for p in _puntos_de(nombre):
 		_pose_hasta.append(p as Vector3)
 	_pose_dur = maxf(dur, 0.001)
 	_pose_t = 0.0
@@ -1542,6 +1642,45 @@ func _construir_modelo() -> bool:
 			nc.add_child(pc)
 			_lejos.add_child(nc)
 		_colocar_lejos()
+	# El NADO: los lomos (la pieza del arco, algo menor) y la cola que se ven ir de una poza a otra mientras está sumergida.
+	if not arco.is_empty():
+		_nado = Node3D.new()
+		_nado.name = "Nado"
+		_nado.top_level = true
+		_nado.visible = false
+		add_child(_nado)
+		for i in range(maxi(NADO_LOMOS, 1)):
+			var lomo := Node3D.new()
+			lomo.name = "Lomo%d" % i
+			var pl: MeshInstance3D = _pieza_rigida("Arco", arco, ARCO_ESCALA * 0.8, Vector3(0.0, -0.3, 0.0))
+			pl.rotation.y = PI * 0.5                             # el arco, a lo largo de la marcha (+Z del nodo)
+			lomo.add_child(pl)
+			_nado.add_child(lomo)
+		if not cola.is_empty():
+			var rabo := Node3D.new()
+			rabo.name = "Rabo"
+			var pr: MeshInstance3D = _pieza_rigida("Cola", cola, COLA_ESCALA * 0.65, Vector3(0.0, -0.5, 0.0))
+			pr.rotation.x = -1.05                                # tendida hacia atrás, la punta fuera del agua
+			rabo.add_child(pr)
+			_nado.add_child(rabo)
+	# El ANILLO de aviso en el agua: se abre y se desvanece, tres veces, donde va a salir (y, más pequeño, en el hueco del coletazo).
+	_anillo = MeshInstance3D.new()
+	_anillo.name = "AnilloAviso"
+	_anillo.top_level = true
+	_anillo.visible = false
+	var toro := TorusMesh.new()
+	toro.inner_radius = 0.88
+	toro.outer_radius = 1.0
+	toro.rings = 40
+	toro.ring_segments = 6
+	_anillo.mesh = toro
+	_mat_anillo = StandardMaterial3D.new()
+	_mat_anillo.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_anillo.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_anillo.albedo_color = Color(0.85, 0.98, 1.0, 0.0)
+	_anillo.material_override = _mat_anillo
+	_anillo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_anillo)
 	# La cola que sale por los huecos del suelo en el coletazo (otra copia de la misma pieza, algo menor).
 	if not cola.is_empty() and not (huecos.is_empty() and huecos_fase3.is_empty()):
 		_cola_hueco = Node3D.new()
@@ -1634,6 +1773,8 @@ func _dibujar_modelo(se_ve: bool) -> void:
 			if es_cola:
 				nodo.rotation.x = 0.10 * sin(_tiempo * 1.3)
 				nodo.rotation.z = 0.08 * sin(_tiempo * 1.7 + 1.0)
+	_dibujar_nado()
+	_dibujar_anillo()
 	if _cola_hueco != null:
 		# El coletazo: la cola sale de golpe por el hueco, inclinada, y barre en redondo; al acabar se hunde.
 		var sale: bool = fase == Fase.COLA_GOLPE
@@ -1642,6 +1783,72 @@ func _dibujar_modelo(se_ve: bool) -> void:
 			var k: float = clampf(_t / 0.15, 0.0, 1.0) * clampf((COLA_GOLPE_S - _t) / 0.2, 0.0, 1.0)
 			var c: Vector3 = _centro_agua(_hueco)
 			_cola_hueco.global_transform = Transform3D(Basis(Vector3.UP, _tiempo * 9.0) * Basis(Vector3.RIGHT, 0.45), Vector3(c.x, c.y - 0.3 - (1.0 - k) * COLA_ESCALA * COLA_HUECO_ESCALA, c.z))
+
+
+## El nado: mientras está sumergida y viaja, los lomos van de `_nado_desde` a la poza de destino en fila, culebreando en S y asomando y hundiéndose uno tras otro; detrás, la cola. Deja estela.
+## Cada pieza solo se ve mientras está entre las dos pozas (sale por la de origen y se pierde en la de destino).
+func _dibujar_nado() -> void:
+	if _nado == null:
+		return
+	var nada: bool = fase == Fase.SUMERGIDA and _viaja and _poza_avisada and not _aviso_ok      # al empezar el aviso ya ha llegado: no queda nada nadando
+	_nado.visible = nada
+	if not nada:
+		return
+	var a: Vector3 = _nado_desde
+	var b: Vector3 = _centro_agua(_proxima)
+	a.y = b.y
+	var largo: float = a.distance_to(b)
+	if largo < 0.5:
+		_nado.visible = false
+		return
+	var d: Vector3 = (b - a) / largo
+	var lado: Vector3 = Vector3(-d.z, 0.0, d.x)
+	var piezas: Array = _nado.get_children()
+	var tren: float = NADO_SEPARA * float(piezas.size())
+	var u: float = smoothstep(0.0, 1.0, clampf(_t / maxf(BAJO_AGUA_S + _espera_extra, 0.1), 0.0, 1.0))
+	var frente: float = u * (largo + tren)
+	for i in piezas.size():
+		var nodo: Node3D = piezas[i] as Node3D
+		var s: float = frente - NADO_SEPARA * (float(i) + 0.5)
+		nodo.visible = s > 0.3 and s < largo - 0.3
+		if not nodo.visible:
+			continue
+		var fase_onda: float = s * NADO_ONDA - _tiempo * 3.0
+		var p: Vector3 = a + d * s + lado * NADO_ANCHO * sin(fase_onda)
+		var es_rabo: bool = nodo.name == "Rabo"
+		var asoma_k: float = 0.5 + 0.5 * sin(_tiempo * 5.0 - float(i) * 1.6)
+		p.y = b.y - (0.35 if es_rabo else ARCO_ESCALA * 0.8 * 0.6 * (0.8 - 0.55 * asoma_k))      # el lomo sube y baja: entre casi hundido y medio fuera
+		var rumbo: float = atan2(d.x, d.z) + atan(NADO_ANCHO * NADO_ONDA * cos(fase_onda)) * 0.8
+		nodo.global_transform = Transform3D(Basis(Vector3.UP, rumbo), p)
+	if _tiempo - _t_estela > 0.28:
+		_t_estela = _tiempo
+		var fx: Variant = _mundo.get("_fx") if _mundo != null else null
+		if fx is Vfx3D and frente > 0.3 and frente < largo:
+			var pe: Vector3 = a + d * frente
+			(fx as Vfx3D).salpicadura(Vector3(pe.x, Terreno3D.alto_agua, pe.z), 0.5)
+
+
+## El anillo de aviso: tres ondas que se abren y se apagan en la poza por la que va a salir (mientras burbujea) y, más pequeñas, en el hueco del coletazo.
+func _dibujar_anillo() -> void:
+	if _anillo == null:
+		return
+	var k: float = -1.0
+	var centro: Vector3 = Vector3.ZERO
+	var radio: float = 1.6
+	if fase == Fase.SUMERGIDA and _aviso_ok:
+		k = clampf((_t - (BAJO_AGUA_S + _espera_extra)) / maxf(AVISO_EMERGE_S, 0.01), 0.0, 1.0)
+		centro = _centro_agua(_proxima)
+	elif fase == Fase.COLA_AVISO:
+		k = clampf(_t / maxf(COLA_AVISO_S, 0.01), 0.0, 1.0)
+		centro = _centro_agua(_hueco)
+		radio = 1.0
+	_anillo.visible = k >= 0.0
+	if k < 0.0:
+		return
+	var f: float = fposmod(k * 3.0, 1.0)
+	var e: float = radio * lerpf(0.25, 1.0, f)
+	_anillo.global_transform = Transform3D(Basis.from_scale(Vector3(e, 0.35, e)), Vector3(centro.x, Terreno3D.alto_agua + 0.05, centro.z))
+	_mat_anillo.albedo_color.a = (1.0 - f) * 0.85
 
 
 ## El chorro: una caja azul claro semitransparente desde la boca hasta el primer sólido (o el alcance).

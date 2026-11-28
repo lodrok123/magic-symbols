@@ -12,6 +12,9 @@ extends "res://herramientas/escenario_base.gd"
 ##   8. el CHORRO deshace las losas que cruza (la tapa del hueco que queda en su línea) y deja en paz las que no; un muro de tierra delante lo recorta y la losa de detrás se salva.
 ##   8b. ANTICIPACIÓN: antes de salir elige poza y la hace burbujear AVISO_EMERGE_S, y sale por esa; si se la tapan durante el aviso, elige otra y vuelve a avisar; antes de escupir se echa
 ##       muy atrás, abre la boca y tiembla.
+##   8c. ESCONDERSE, NADAR Y SALIR (referencias de Pablo): al esconderse ya sabe a qué poza va, gira hacia ella y hace un arco por encima del agua; sumergida se la ve nadar (lomos que
+##       culebrean entre las dos pozas, siempre sobre agua); al llegar se abre el anillo de aviso en la poza de destino y sale por ahí; y pasa por las tres pozas antes de repetir.
+##   8d. CÁMARA: la sala entera cabe en pantalla y la cámara no se mueve aunque la jugadora cruce la sala de punta a punta.
 ##   9. FASES POR VIDA: la fila de la orilla (cauce seco) se pisa y no es agua; al bajar de 2/3 de vida cambia a la fase 2, se hunde aunque esté aturdida, tarda más en salir y la orilla
 ##      se INUNDA de verdad (agua del juego); al bajar de 1/3, fase 3: se abre otro hueco de cola, tapable; acecha menos tiempo; `reiniciar` la devuelve a la fase 1 y lo inundado se queda.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca_lago.gd
@@ -324,6 +327,87 @@ func _escenario() -> void:
 	await _esperar_fase(Coca3D.Fase.EMERGE, 4.0)
 	_ok("8b si le tapan la poza anunciada %s durante el aviso, elige otra y vuelve a avisar: sale por %s" % [str(anunciada2), str(co.celda)],
 		co.fase == Coca3D.Fase.EMERGE and co.celda != anunciada2 and POZAS.has(co.celda) and co.avisos_salida >= av0 + 3)
+	await _limpiar()
+
+	# --- 8c · esconderse, nadar y salir (28/11, con las dos referencias de Pablo) ---
+	_poner_jugadora(Vector2i(5, 10))
+	co._quitar_aviso()
+	co.vida = co.vida_max
+	co._ataques = 0
+	co._espera_extra = 0.0
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	co._salir_por(POZAS[0], false)
+	await _esperar_fase(Coca3D.Fase.ACECHA, 2.0)
+	var nados0: int = co.nados
+	var origen_n: Vector3 = co.global_position
+	co._cambiar(Coca3D.Fase.HUNDE)
+	var destino: Vector2i = co._proxima
+	var p_dest: Vector3 = Terreno3D.centro_de(destino, co.global_position.y)
+	_ok("8c al esconderse ya ha elegido a qué otra poza va (%s) y va a viajar" % str(destino), co._viaja and POZAS.has(destino) and destino != POZAS[0])
+	await avanzar_s(Coca3D.HUNDE_S * Coca3D.FRACCION_ARCO * 0.95)
+	var rumbo: Vector3 = Vector3(sin(co.rotation.y), 0.0, cos(co.rotation.y))
+	var hacia_d: Vector3 = (p_dest - co.global_position).normalized()
+	_ok("8c hace el ARCO hacia su destino: mira hacia él (dot %.2f) y la cabeza pasa por delante y por encima del agua (a %.1f u por delante y %.1f de alto)" % [rumbo.dot(hacia_d), co._pose[3].z, co._pose[3].y],
+		co.fase == Coca3D.Fase.HUNDE and rumbo.dot(hacia_d) > 0.9 and co._pose[3].z > 2.0 and co._pose[3].y > 0.2 and co._pose[2].y > 2.0)
+	await _esperar_fase(Coca3D.Fase.SUMERGIDA, 2.0)
+	var total: float = Vector2(p_dest.x - origen_n.x, p_dest.z - origen_n.z).length()
+	var eje: Vector3 = (p_dest - origen_n).normalized()
+	var max_vistas: int = 0
+	var en_agua: bool = true
+	var entre: bool = true
+	var culebreo: float = 0.0
+	var t_n: float = 0.0
+	while t_n < Coca3D.BAJO_AGUA_S * 0.9:
+		t_n += await avanzar_s(0.1)
+		var vistas: int = 0
+		if co._nado != null and co._nado.visible:
+			for pz in co._nado.get_children():
+				var n3: Node3D = pz as Node3D
+				if not n3.visible:
+					continue
+				vistas += 1
+				var rel_n: Vector3 = n3.global_position - origen_n
+				var s_n: float = Vector2(rel_n.x, rel_n.z).dot(Vector2(eje.x, eje.z))
+				entre = entre and s_n > 0.0 and s_n < total
+				en_agua = en_agua and Lanzador3D.es_agua(Terreno3D.celda_de(n3.global_position))
+				culebreo = maxf(culebreo, absf(Vector2(rel_n.x, rel_n.z).dot(Vector2(-eje.z, eje.x))))
+		max_vistas = maxi(max_vistas, vistas)
+	_ok("8c sumergida se la ve NADAR: hasta %d piezas asoman a la vez, siempre entre la poza de origen y la de destino y sobre agua, culebreando hasta %.2f u de lado" % [max_vistas, culebreo],
+		co.fase == Coca3D.Fase.SUMERGIDA and co.nados == nados0 + 1 and max_vistas >= 2 and entre and en_agua and culebreo > 0.3)
+	await avanzar_s(Coca3D.BAJO_AGUA_S * 0.1 + Coca3D.AVISO_EMERGE_S * 0.5)
+	var p_an: Vector3 = co._anillo.global_position if co._anillo != null else Vector3.ZERO
+	_ok("8c al llegar, el ANILLO de aviso se abre en la poza de destino (y ya no se ve el nado)", co.fase == Coca3D.Fase.SUMERGIDA and co._anillo != null and co._anillo.visible
+		and Vector2(p_an.x - p_dest.x, p_an.z - p_dest.z).length() < 0.1 and not co._nado.visible)
+	await _esperar_fase(Coca3D.Fase.EMERGE, 3.0)
+	_ok("8c … y sale por ahí", co.celda == destino)
+	co._bolsa.clear()
+	var tres_pozas: Array = []
+	for _i in range(3):
+		co._quitar_aviso()
+		co._cambiar(Coca3D.Fase.SUMERGIDA)
+		co._t = 99.0
+		await avanzar(2)
+		tres_pozas.append(co.celda)
+	_ok("8c pasa por las TRES pozas antes de repetir: %s" % str(tres_pozas), tres_pozas.has(POZAS[0]) and tres_pozas.has(POZAS[1]) and tres_pozas.has(POZAS[2]))
+
+	# --- 8d · la cámara encuadra la sala entera y no se mueve ---
+	var camj: Camera3D = maqueta.get("_camara") as Camera3D
+	var vp: Vector2 = camj.get_viewport().get_visible_rect().size
+	_poner_jugadora(Vector2i(1, 10))
+	await avanzar_s(0.5)
+	var pos_a: Vector3 = camj.global_position
+	var tam_a: float = camj.size
+	var dentro: bool = true
+	var detalle_c: String = ""
+	for esquina in [Vector2(1, 1), Vector2(10, 1), Vector2(1, 11), Vector2(10, 11)]:      # las cuatro esquinas del suelo de la sala (casillas 1..9 × 1..10)
+		var pe3: Vector3 = Vector3(esquina.x * Terreno3D.casilla, Terreno3D.alto_suelo, esquina.y * Terreno3D.casilla)
+		var px: Vector2 = camj.unproject_position(pe3)
+		dentro = dentro and px.x >= -1.0 and px.x <= vp.x + 1.0 and px.y >= -1.0 and px.y <= vp.y + 1.0
+		detalle_c += " (%d,%d)" % [int(px.x), int(px.y)]
+	_poner_jugadora(Vector2i(9, 8))
+	await avanzar_s(0.5)
+	_ok("8d la sala entera cabe en pantalla (ventana %d×%d, zoom %.1f; sus esquinas en píxeles:%s) y la cámara no se mueve cuando la jugadora cruza de (1,10) a (9,8)" % [int(vp.x), int(vp.y), tam_a, detalle_c],
+		dentro and camj.global_position.distance_to(pos_a) < 0.01 and is_equal_approx(camj.size, tam_a))
 	await _limpiar()
 
 	# --- 9 · fases por vida ---

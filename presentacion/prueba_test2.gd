@@ -944,6 +944,9 @@ const ESCALA_VFX_NUEVO: float = 0.6
 ## pasillos, en el del mapa) y en las salas que no caben en el encuadre se acerca poco a poco. Apagado de serie; lo encienden
 ## las escenas del generador de mapas.
 @export var camara_por_sala: bool = false
+## 28/11 (Pablo, arena de la Coca: «arregla que el jefe se corte por el borde»): con `camara_por_sala`, en vez de moverse dentro de la sala la cámara se queda QUIETA en su centro con el zoom
+## justo para que la sala ENTERA (la línea `; camara` del mapa) quepa en pantalla, sea cual sea la forma de la ventana. Para arenas de jefe: nada se sale por un borde, esté donde esté la jugadora.
+@export var camara_encuadra_sala: bool = false
 const CamaraSalas = preload("res://presentacion/camara_salas.gd")
 var _salas_camara: Array[Rect2i] = []
 var _sala_camara: int = -1
@@ -6832,6 +6835,15 @@ func _confinar_camara_sala() -> void:
 	else:
 		_zoom_vista = CamaraSalas.paso_zoom(_zoom_vista, zoom_obj, _vel_zoom, dt)
 	_camara.size = _zoom_vista
+	if camara_encuadra_sala and _sala_camara >= 0:
+		# La sala entera en pantalla y la cámara quieta: el zoom es el MENOR con el que el suelo que se ve cubre la sala en los dos ejes, y el foco, el que la centra.
+		var v0: Rect2 = CamaraSalas.huella(_camara)
+		if v0.size.x > 0.0 and v0.size.y > 0.0:
+			_zoom_vista = _camara.size * maxf(destino.size.x / v0.size.x, destino.size.y / v0.size.y) * 1.02
+			_camara.size = _zoom_vista
+		var v1: Rect2 = CamaraSalas.huella_desde_foco(_camara, _foco, ALTO)
+		_foco = Vector3(destino.get_center().x - v1.get_center().x, _foco.y, destino.get_center().y - v1.get_center().y)
+		return
 	# 3 · Foco: dentro del límite; mientras cambia de sala se acerca a velocidad limitada (sin tirón).
 	var vista: Rect2 = CamaraSalas.huella_desde_foco(_camara, _foco, ALTO)
 	var limitado: Vector3 = CamaraSalas.limitar(_foco, _limites_vista_cam, vista)

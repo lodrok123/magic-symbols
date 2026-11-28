@@ -26,12 +26,12 @@
 ;      ya no cabe un muro entre las pozas de la orilla y tú, y la poza del centro queda a 3 casillas (hace falta una línea más en el tramo). Al bajar de 1/3 se abre OTRO HUECO de cola en (2,8),
 ;      justo donde te ponías para la poza de la izquierda. En cada fase acecha menos tiempo. Si mueres vuelve a tener toda la vida, pero lo inundado se queda.
 ;    · Las tres filas de pared de arriba son aire para la cámara: el jefe mide 4 u y, tumbada la cámara, su cabeza se proyecta hacia arriba en pantalla.
-;    · La escena (escenas/PruebaLagoCoca.tscn) lleva la cámara más tumbada (`inclinacion_camara`), confinada a la sala (`camara_por_sala` y la línea `; camara` de abajo) y con el zoom
-;      abierto (`zoom_camara`): la sala entera cabe en pantalla y la cámara casi no se mueve.
+;    · La escena (escenas/PruebaLagoCoca.tscn) lleva la cámara más tumbada (`inclinacion_camara`) y QUIETA encuadrando la sala entera (`camara_por_sala` + `camara_encuadra_sala` y la
+;      línea `; camara` de abajo): el jefe no se sale por ningún borde, esté donde esté la jugadora.
 ; ======================================================================================================================================================
 ; # pared · . suelo · ~ agua · c cauce seco (se pisa; se llena al cambiar de fase) · S inicio
 ;
 ; zona 1,3..9,10 cueva mezcla=0.8
-; camara 1,0..9,10
+; camara 1,1..9,10
 ;
 ; pieza coca coca 5 4 pozas=2,6+5,5+8,6 bajio=4,6 vida=150 huecos=3,9+7,9+5,8 inunda=1,7..9,7 huecos3=2,8
