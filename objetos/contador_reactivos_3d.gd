@@ -82,19 +82,16 @@ const TOTEM: String = "res://arte/lostcave/piezas/lost_totem_a.tscn"
 const MASCARAS_RELIEVE: String = "res://presentacion/vfx/totem_relieve_mascaras.png"
 ## Zonas con relieve, en el ORDEN en que se encienden (las últimas N si N < 3): 0 = hombro izquierdo, 1 = hombro derecho, 2 = medallón de la cabeza (el «completo»).
 const ZONAS_RELIEVE: int = 3
-## v3 (Pablo: «ilumina la textura; así parece pintado encima»): el brillo sale de la luminancia del ALBEDO del tótem dentro de la zona (sus surcos oscuros y su volumen
-## pintado), con contraste (gamma) y algo del detalle horneado; la máscara solo dice QUÉ zona. Va como segundo pase porque el shader de Ocluso3D tiene una única emisión global.
-const ALBEDO_TOTEM: String = "res://arte/lostcave/texturas/T_Totem_a_BC.png"
-const ALBEDO_GANANCIA: float = 3.5
-const ALBEDO_GAMMA: float = 2.0
-const MEZCLA_DETALLE: float = 1.0
+## v4 (Pablo, con referencias tipo Genshin: «solo tienes que hacer brillar el relieve; ahí brilla toda la pieza»): la piedra queda intacta y SOLO se encienden los CANALES TALLADOS,
+## como líneas finas y limpias de un amarillo plano (sin multiplicar por el albedo ni velo de zona). La línea sale del propio surco: la máscara (herramientas/hornear_totem_relieve.gd)
+## usa la cavidad del mapa de normales (lo hundido), la limpia (quita motas, une cortes, tira los contornos de bisel del panel) y la deja en el canal G; R y B solo dicen la zona.
 const COLOR_RELIEVE_ENCENDIDO: Color = Color(1.0, 0.85, 0.2, 1.0)    ## amarillo brillante (Pablo lo pide aquí explícitamente; para el fuego siguen los naranjas)
 const COLOR_LUZ_TOTEM: Color = Color(1.0, 0.8, 0.28, 1.0)             ## amarillo cálido de la luz que echa el tótem
-const BRILLO_RELIEVE: float = 1.1              ## energía de cada relieve encendido (v3: multiplica la textura de la piedra de toda la zona)
-const BRILLO_RELIEVE_COMPLETO: float = 1.6    ## al completar, todos brillan algo más
-const LUZ_POR_RELIEVE: float = 0.12            ## v2: la luz del tótem teñía todo el cuerpo de dorado; ahora solo deja un resplandor suave en el suelo
-const LUZ_COMPLETO: float = 0.5
-const LUZ_ALCANCE: float = 2.0
+const BRILLO_RELIEVE: float = 2.0              ## energía de la línea encendida (v4: es lo único que emite; el bloom del juego pone el halo)
+const BRILLO_RELIEVE_COMPLETO: float = 2.6    ## al completar, todos brillan algo más
+const LUZ_POR_RELIEVE: float = 0.03            ## v2: la luz del tótem teñía todo el cuerpo de dorado; ahora solo deja un resplandor suave en el suelo
+const LUZ_COMPLETO: float = 0.1             ## v4: la piedra del tótem no debe aclararse ni teñirse; apenas un resplandor en el suelo
+const LUZ_ALCANCE: float = 1.6
 const DESTELLO_RELIEVE: float = 1.8            ## el pico de brillo (× lo normal) al encenderse
 const T_ENCENDER: float = 0.35                 ## s de la transición (el destello ocupa los primeros 0,15)
 const T_DESTELLO: float = 0.15
@@ -109,10 +106,6 @@ global uniform vec4 oc_jugador;
 uniform sampler2D mascaras : filter_linear_mipmap, repeat_disable;
 uniform vec4 color : source_color = vec4(1.0, 0.85, 0.2, 1.0);
 uniform vec3 nivel = vec3(0.0);         // energía de: hombro izquierdo, hombro derecho, medallón
-uniform sampler2D tex_albedo : source_color, filter_linear_mipmap, repeat_enable;
-uniform float ganancia_albedo = 3.0;
-uniform float gamma_albedo = 1.5;
-uniform float mezcla_detalle = 1.0;
 uniform float eje = 0.0;               // z de la malla que separa los hombros (centro del modelo)
 uniform float alfa_min = 0.2;
 uniform float margen = 0.1;
@@ -124,11 +117,9 @@ void vertex() {
 void fragment() {
 	vec3 m = texture(mascaras, UV).rgb;
 	float s = smoothstep(-0.03, 0.03, lado);
+	// v4: R/B = zona (binaria: hombros / medallón); G = la LÍNEA tallada con 1-2 texels de borde suave (el halo corto). Color plano y uniforme, nada de albedo.
 	float zona = m.r * mix(nivel.x, nivel.y, s) + m.b * nivel.z;
-	// v3: la propia textura de la piedra es la que brilla (su luminancia con contraste), con algo del detalle horneado (m.g: surcos y nudos) para que se lea el tallado.
-	float l = dot(texture(tex_albedo, UV).rgb, vec3(0.2126, 0.7152, 0.0722));
-	float tex = pow(clamp(l * ganancia_albedo, 0.0, 2.0), gamma_albedo);
-	float e = zona * tex * (1.0 + mezcla_detalle * m.g);
+	float e = zona * m.g;
 	ALBEDO = color.rgb * e;
 	ALPHA = 1.0;
 	if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {
@@ -216,10 +207,6 @@ func _poner_totem() -> bool:
 		_relieve.set_shader_parameter("mascaras", load(MASCARAS_RELIEVE))
 		_relieve.set_shader_parameter("color", COLOR_RELIEVE_ENCENDIDO)
 		_relieve.set_shader_parameter("nivel", Vector3.ZERO)
-		_relieve.set_shader_parameter("tex_albedo", load(ALBEDO_TOTEM))
-		_relieve.set_shader_parameter("ganancia_albedo", ALBEDO_GANANCIA)
-		_relieve.set_shader_parameter("gamma_albedo", ALBEDO_GAMMA)
-		_relieve.set_shader_parameter("mezcla_detalle", MEZCLA_DETALLE)
 		_relieve.set_shader_parameter("eje", malla.mesh.get_aabb().get_center().z)
 		_relieve.set_shader_parameter("alfa_min", Ocluso3D.ALFA_MIN)
 		_relieve.set_shader_parameter("margen", Ocluso3D.MARGEN_PROFUNDIDAD)
