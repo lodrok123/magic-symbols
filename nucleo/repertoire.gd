@@ -34,7 +34,7 @@ const P0_SIGILS: PackedStringArray = ["flecha", "barrera"]
 ## `Hechizo.MURO_POR_GEOMETRIA` (encendido de serie): lo que pedía «barrera» se pide ahora con «línea vertical».
 static var DEMO_SIN_BARRERA_NI_ALTURA: bool = true
 const GLIFOS_FUERA_DE_DEMO: PackedStringArray = ["barrera", "altura", "levitacion"]      # `levitacion` es el alias de `altura`
-const KITS_DE_DEMO: PackedStringArray = ["demo", "demo_inicio"]
+const KITS_DE_DEMO: PackedStringArray = ["demo", "demo_inicio", "proto_bosques"]
 ## true mientras el repertorio montado es de un kit de demo (lo pone `Lanzador3D.aplicar_progresion`).
 static var kit_de_demo: bool = false
 

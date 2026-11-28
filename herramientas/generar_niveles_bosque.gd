@@ -56,6 +56,27 @@ const NIVELES: Array = [
 		"puzles": ["braseros_orden", "escondite_muro", "dragon_brasero", "cofre_balsa", "estatuas_sellos", "puente_aliviadero"],
 		"cofre": "epico", "avisos_ok": [],
 	},
+	# 28/11 (ronda 6, Pablo: «los niveles Bosque 01 y 02 de la demo generados EN PROTO para jugar todos sus puzles juntos»): la propuesta de docs/MAPA CONCEPTUAL DEMO.xlsx (hoja PROPUESTA NIVELES) a los tamaños que
+	# midió `sonda_bosques_demo.gd`. NO pisan BosqueGen01/02 ni BosqueCabana. Kit `proto_bosques`: se puede resolver TODO desde que se entra (fuego y agua + flecha, línea, rebote y buscar; sin barrera ni altura, sin cofres de
+	# glifo: las recompensas van después). Los puzles se dejan como estén en el catálogo (aceptados y pendientes: `solo_aceptados` false).
+	{
+		"nombre": "BosqueProto01", "semilla_ini": 1, "semilla": 19,           # semilla fija: la primera en que cabe todo sin avisos (buscar → `-- buscar`)
+		"descripcion": "Bosque 01 (proto): los 10 puzles de la propuesta, de fuego y empujar, con el del rebote al final.",
+		"params": {"titulo_nivel": "Bosque 01 (proto)", "ancho": 96, "alto": 80, "claros": 13, "tamano_claro": 6, "sinuosidad": 45, "bucles_claros": 25, "apertura": 60, "rio": "ns", "paso_tierra": 0,
+			"enemigos": 0.6, "arqueros": 25, "jarrones": 3.0, "campamentos": 0, "barreras": 0, "tesoro": true, "kit": "proto_bosques",
+			"salida_a": "Cueva_Terrafina:llegada_m1=desde_cueva,BosqueProto02:desde_proto01=desde_proto02", "lados_salida": "n,e"},
+		"puzles": ["braseros_premio", "piedra_premio", "braseros_puerta", "contrafuego", "rele_braseros", "piedra_pista", "dragon_brasero", "puente_cuerda", "setas_veneno", "rebote_brasero_pared"],
+		"cofre": "comun", "avisos_ok": [],
+	},
+	{
+		"nombre": "BosqueProto02", "semilla_ini": 1, "semilla": 3,
+		"descripcion": "Bosque 02 (proto): los 12 puzles de la propuesta (empujar y fuego; los dos de agua, al final), campamento goblin y sala del jefe (elemental del bosque).",
+		"params": {"titulo_nivel": "Bosque 02 (proto)", "ancho": 96, "alto": 84, "claros": 15, "tamano_claro": 6, "sinuosidad": 60, "bucles_claros": 60, "apertura": 40, "rio": "ns", "paso_tierra": 0,
+			"enemigos": 0.8, "arqueros": 30, "jarrones": 3.0, "campamentos": 1, "barreras": 0, "tesoro": false, "kit": "proto_bosques", "sala_jefe": "jefe_elemental",
+			"salida_a": "BosqueProto01:desde_proto02=desde_proto01,MonteSumicio:desde_fraga=desde_proto02", "lados_salida": "o,n"},
+		"puzles": ["gotera_brasero", "vagoneta_curva", "puente_aliviadero", "cofre_balsa", "rocas_dos_placas", "roca_tras_seto", "peso_y_brasero", "roca_tapa_chorro", "pista_dos_piedras", "buscar_farol_movil", "riega_pulsador", "dos_riegos"],
+		"cofre": "comun", "avisos_ok": [],
+	},
 ]
 
 var _solo: String = ""

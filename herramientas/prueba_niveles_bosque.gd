@@ -165,7 +165,7 @@ func _comprobar_estatico() -> void:
 	_ok("2 %s: hay zonas con rótulo (la del mapa y las de los claros con papel)" % nombre, n_rotulos >= 3, "%d zonas, %d con rótulo" % [n_zonas, n_rotulos])
 	var letras: int = 0
 	for fila in m["filas"]:
-		letras += String(fila).count("W") + String(fila).count("A")
+		letras += String(fila).count("W") + String(fila).count("A") + String(fila).count("G")       # 28/11: la G es el elemental del bosque (sala de jefe de BosqueProto02): también es un enemigo montado
 	var montados: int = get_nodes_in_group("combate3d").size()
 	# 27/11: los enemigos que no van por letra (limo, gólem, chamán… en la cueva de los niveles de revisión de assets) se montan desde su `; pieza`: también cuentan (en los niveles de bosque no hay ninguno).
 	for linea_e in m["lineas"]:

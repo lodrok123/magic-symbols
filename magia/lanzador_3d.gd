@@ -142,6 +142,10 @@ const PROGRESIONES: Dictionary = {
 	# Monte Sumicio). Lo demás se gana: cofres `glifo=` / `sello=` (flags global.glifo.* / global.sello.*, que Puzle3D._restaurar_glifos rearma en cada nivel),
 	# el agua de Marimanta y las hojas de grimorio (mejora `paginas`, que suma encima de estas 2). La barrera y la segunda página son las del TUTORIAL
 	# (una minimazmorra-cueva que aún no existe, Pablo 22/11): mientras no exista, este kit las da; cuando exista, salen de aquí y las dan sus cofres.
+	# 28/11 (ronda 6, Pablo): kit de los niveles PROTO de Bosque 01 y 02 (`BosqueProto01/02`): es para PROBAR puzles, así que se puede resolver TODO desde que se entra: fuego y agua + flecha, línea, rebote y buscar.
+	# Sin barrera ni altura (es kit de demo: `Repertoire.KITS_DE_DEMO` filtra `GLIFOS_FUERA_DE_DEMO`) y sin cofres de glifo: las recompensas van después.
+	"proto_bosques": {"sellos": ["fuego", "agua"], "glifos": ["flecha", "linea", "rebote", "buscar"],
+		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
 		"paginas": 2, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO},
 }

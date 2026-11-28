@@ -32,6 +32,10 @@ const ESCENAS: Dictionary = {
 	"BosqueGen01": "res://escenas/PruebaBosqueGen01.tscn",
 	"BosqueGen02": "res://escenas/PruebaBosqueGen02.tscn",
 	"BosqueCabana": "res://escenas/PruebaBosqueCabana.tscn",
+	# 28/11 (ronda 6): los dos bosques de la demo generados EN PROTO (herramientas/generar_niveles_bosque.gd), con todos sus puzles juntos: Proto01 → Proto02.
+	"Cueva_Terrafina": "res://escenas/PruebaCueva_Terrafina.tscn",     # 28/11 (ronda 6): el nivel a mano de Terrafina, para que la entrada de BosqueProto01 (← Cueva_Terrafina) lleve a algún sitio
+	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
+	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
 }
 const NIVEL_INICIAL: String = "Bosque_02"   ## donde entra «Nueva partida» del menú principal (era Bosque_01_v01 hasta el 3/11; antes, la `run/main_scene`)
 const T_FUNDIDO: float = 0.35
