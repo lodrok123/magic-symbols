@@ -134,11 +134,19 @@ func _demo() -> void:
 	_ok("13 demo: sellos exactamente fuego, agua y tierra", sellos.size() == 3 and sellos.has("fuego") and sellos.has("agua") and sellos.has("tierra"), str(sellos))
 	_ok("13 demo: sin viento, hielo ni rayo", not Repertoire.element_active("viento") and not Repertoire.element_active("hielo") and not Repertoire.element_active("rayo"))
 	var glifos: PackedStringArray = Repertoire.active_sigils()
-	var esperados: Array = ["flecha", "linea", "barrera", "altura", "raido", "suelo"]
+	var esperados: Array = ["flecha", "linea", "raido", "suelo"]          # 28/11 (Pablo): barrera y altura FUERA de la demo (`Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`); el muro sale de ᛁ vertical
 	var coinciden: bool = glifos.size() == esperados.size()
 	for g in esperados:
 		coinciden = coinciden and glifos.has(g)
-	_ok("13 demo: glifos exactamente flecha, linea, barrera, altura, raido y suelo", coinciden, str(glifos))
+	_ok("13 demo: glifos exactamente flecha, linea, raido y suelo (sin barrera ni altura: 28/11)", coinciden, str(glifos))
+	_ok("13 demo: la barrera y la altura no se entregan por ningún camino (unlock_sigil las rechaza, también el alias levitacion)",
+		not Repertoire.unlock_sigil("barrera") and not Repertoire.unlock_sigil("altura") and not Repertoire.unlock_sigil("levitacion") and not Repertoire.sigil_active("barrera"))
+	# el interruptor lo revierte: con `false` el kit vuelve a ser el de antes (flecha, linea, barrera, altura, raido, suelo)
+	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
+	var antes: Array = Lanzador3D.glifos_del_kit("demo")
+	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
+	_ok("13 demo: con DEMO_SIN_BARRERA_NI_ALTURA = false vuelven barrera y altura al kit", antes.has("barrera") and antes.has("altura") and antes.size() == 6, str(antes))
+	_ok("13 los kits que NO son de demo conservan barrera y altura (pruebas, todo, nivel1)", Lanzador3D.glifos_del_kit("pruebas").has("barrera") and Lanzador3D.glifos_del_kit("todo").has("altura") and Lanzador3D.glifos_del_kit("nivel1").has("barrera"))
 	_ok("13 demo: tres páginas, seis glifos por página", Repertoire.max_pages == 3 and Repertoire.max_sigils_per_page == 6)
 	_ok("13 demo: libro «avanzado» (23/11: el oficial en todos los kits)", Repertoire.libro == "avanzado", Repertoire.libro)
 	var m := MundoFalso.new()
@@ -154,21 +162,22 @@ func _demo_inicio() -> void:
 	var clave: String = Lanzador3D.aplicar_progresion("demo_inicio")
 	_ok("14 demo_inicio: progresión «demo_inicio»", clave == "demo_inicio")
 	_ok("14 demo_inicio: solo fuego", Repertoire.active_elements() == PackedStringArray(["fuego"]), str(Repertoire.active_elements()))
-	_ok("14 demo_inicio: flecha y barrera", Repertoire.active_sigils() == PackedStringArray(["flecha", "barrera"]), str(Repertoire.active_sigils()))
+	_ok("14 demo_inicio: solo flecha (28/11: sin la barrera; el muro sale de ᛁ vertical)", Repertoire.active_sigils() == PackedStringArray(["flecha"]), str(Repertoire.active_sigils()))
 	_ok("14 demo_inicio: dos páginas y dos glifos por página, libro «avanzado»", Repertoire.max_pages == 2 and Repertoire.max_sigils_per_page == 2 and Repertoire.libro == "avanzado",
 		"%d páginas, %d huecos, %s" % [Repertoire.max_pages, Repertoire.max_sigils_per_page, Repertoire.libro])
 	_ok("14 demo_inicio: capacidad del primer libro (4 y 6)", Repertoire.max_elementos == 4 and Repertoire.max_glifos == 6)
 	# El techo de la demo cabe entero sobre el arranque: ningún glifo ni sello del kit «demo» choca con la capacidad.
 	var techo: Dictionary = Lanzador3D.PROGRESIONES["demo"]
 	var caben: bool = true
-	for g in techo["glifos"]:
+	for g in Lanzador3D.glifos_del_kit("demo"):
 		Repertoire.unlock_sigil(String(g))
 		caben = caben and Repertoire.sigil_active(String(g))
 	for e in techo["sellos"]:
 		Repertoire.unlock_element(String(e))
 		caben = caben and Repertoire.element_active(String(e))
 	_ok("14 todo lo del kit «demo» cabe en el libro de arranque", caben, str(Repertoire.active_sigils()))
-	_ok("14 y un séptimo glifo (ᛉ) NO cabe: P3 aplazada", not Repertoire.unlock_sigil("permanencia"))
+	# 28/11: sin barrera ni altura el techo de la demo son 4 glifos (antes 6, y ᛉ era el séptimo: P3 aplazada). La capacidad del libro sigue siendo 6: caben dos más y el séptimo no.
+	_ok("14 el libro de arranque sigue admitiendo 6 glifos: caben ᛉ y ᚢ (5.º y 6.º) y un séptimo NO", Repertoire.unlock_sigil("permanencia") and Repertoire.unlock_sigil("rebote") and not Repertoire.unlock_sigil("pulso") and Repertoire.active_sigils().size() == 6, str(Repertoire.active_sigils()))
 	# Las escenas de la ruta llevan el kit.
 	for n in ["PruebaBosque01_v01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaResonante", "PruebaMonteSumicio"]:
 		var txt: String = FileAccess.get_file_as_string("res://escenas/%s.tscn" % n)

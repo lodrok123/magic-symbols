@@ -20,8 +20,8 @@ func _escenario() -> void:
 	_ok("0 Puzle3D monta Lost Cave sin avisos", _pz != null and _pz.avisos.is_empty(), str(_pz.avisos) if _pz != null else "sin Puzle3D")
 	if _pz == null:
 		return
-	_ok("0 kit demo: fuego, agua, tierra, barrera, línea y ᚱ", Repertoire.element_active("fuego") and Repertoire.element_active("agua")
-		and Repertoire.element_active("tierra") and Repertoire.sigil_active("barrera") and Repertoire.sigil_active("linea") and Repertoire.sigil_active("raido"))
+	_ok("0 kit demo (28/11: sin barrera ni altura): fuego, agua, tierra, línea y ᚱ", Repertoire.element_active("fuego") and Repertoire.element_active("agua")
+		and Repertoire.element_active("tierra") and not Repertoire.sigil_active("barrera") and Repertoire.sigil_active("linea") and Repertoire.sigil_active("raido"))
 	await avanzar_s(0.5)
 	await _lc7()
 	await _lc5()
@@ -170,7 +170,7 @@ func _lc2() -> void:
 	_ok("2 LC2 [legible]: con dos placas de tres la reja sigue cerrada", not reja.abierta)
 	# La tercera, con tierra.
 	await _en(Vector2i(6, 8))
-	_ok("2 LC2: tierra + barrera (nace donde apuntas) sobre la tercera placa (6,6)", await _lanzar("tierra", ["barrera"], Vector2i(6, 6), true))
+	_ok("2 LC2: tierra + ᛁ vertical (28/11: antes barrera; nace donde apuntas) sobre la tercera placa (6,6)", await _lanzar("tierra", ["linea_z"], Vector2i(6, 6), true))
 	var abre: bool = await _esperar(func() -> bool: return reja.abierta, 4.0)
 	_ok("2 LC2: el bloque de tierra pesa 1, las tres placas pisadas abren la reja del nicho", abre, "placa C %s (peso %d)" % [c.activo, c.peso_en_casilla()])
 
@@ -215,6 +215,11 @@ func _lc3() -> void:
 	var sin_puente: bool = await mover_hacia(Vector2i(15, 4), 4.0)
 	_ok("3 LC3 [legible]: andando no se cruza", not sin_puente and celda_jugador().y >= 8, str(celda_jugador()))
 	await _en(Vector2i(15, 9))
+	# 28/11: el PUENTE de tierra es hoy `tierra + barrera + ᛁ` y la demo ya no entrega la barrera: DECISIÓN ABIERTA de Pablo (DIARIO 561, `prueba_puente_sin_barrera`). Este paso comprueba que el puente
+	# sigue funcionando con la barrera dada A MANO; si Pablo elige otra receta para cruzar el hueco, se cambia aquí.
+	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
+	Repertoire.kit_de_demo = false
+	Repertoire.unlock_sigil("barrera")
 	_ok("3 LC3: tierra + barrera + 2 líneas desde el borde (15,8) hacia el norte sale",
 		await _lanzar("tierra", ["barrera", "linea_x", "linea_z"], Vector2i(15, 8), true))
 	await avanzar_s(0.5)
@@ -226,6 +231,9 @@ func _lc3() -> void:
 		pasos.append("%s:%s" % [str(meta), await mover_hacia(meta, 8.0)])
 	_ok("3 LC3: se cruza andando al santuario", celda_jugador().y <= 5, "%s en %s, y_pies(15,8)=%.2f y_pies(15,9)=%.2f" % [str(pasos), str(celda_jugador()),
 		Terreno3D.y_pies(Vector2i(15, 8)), Terreno3D.y_pies(Vector2i(15, 9))])
+	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
+	Repertoire.kit_de_demo = true
+	Repertoire.lock_sigil("barrera")
 
 
 # --- LC6 · SANTUARIO · los tres sellos ----------------------------------------------------------------------------------

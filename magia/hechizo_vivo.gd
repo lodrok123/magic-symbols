@@ -584,7 +584,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				var ce: Vector2i = Terreno3D.celda_de((pe["obj"] as Node3D).global_position)
 				if ce != c0 and not celdas.has(ce) and Lanzador3D.en_mapa(ce) and not Lanzador3D.celda_solida(ce, 0):
 					celdas.append(ce)                       # el suelo bajo el enemigo golpeado también recibe el estado
-				for n in get_tree().get_nodes_in_group("combate3d"):
+				for n in lanz.get_tree().get_nodes_in_group("combate3d"):       # 28/11: `lanz`, no `self`: en la previsión (seco) este HechizoVivo no está en el árbol y `get_tree()` era null (error y sin cinta al apuntar un haz con un enemigo delante)
 					if n != pe["obj"]:
 						ya_tocados[n.get_instance_id()] = true
 				cortes.append(Vector2(fin2.x, fin2.y))

@@ -28,6 +28,29 @@ extends RefCounted
 const P0_ELEMENTS: PackedStringArray = ["fuego", "agua", "viento", "rayo"]
 const P0_SIGILS: PackedStringArray = ["flecha", "barrera"]
 
+## 28/11/2026 (Pablo: «barrera y altura quedan fuera de la demo; los muros salen del glifo línea»). UN SOLO INTERRUPTOR, REVERSIBLE: con `true`, en los kits de la demo (`KITS_DE_DEMO`) la jugadora NO recibe los glifos
+## de `GLIFOS_FUERA_DE_DEMO` por ningún camino (kit de inicio, cofres, tiendas, partida cargada): `unlock_sigil` los rechaza (devuelve false, como un glifo que ya se tiene). Con `false` todo vuelve a como era.
+## El CÓDIGO de la barrera y de la altura NO se toca (enemigos, pruebas, laboratorios y niveles a mano lo siguen usando; los kits «pruebas», «todo», «barrera»…, no son de demo). El muro sale de ᛁ vertical con
+## `Hechizo.MURO_POR_GEOMETRIA` (encendido de serie): lo que pedía «barrera» se pide ahora con «línea vertical».
+static var DEMO_SIN_BARRERA_NI_ALTURA: bool = true
+const GLIFOS_FUERA_DE_DEMO: PackedStringArray = ["barrera", "altura", "levitacion"]      # `levitacion` es el alias de `altura`
+const KITS_DE_DEMO: PackedStringArray = ["demo", "demo_inicio"]
+## true mientras el repertorio montado es de un kit de demo (lo pone `Lanzador3D.aplicar_progresion`).
+static var kit_de_demo: bool = false
+
+
+## ¿Este glifo está fuera de la demo (y por tanto no se entrega) con el repertorio de ahora?
+static func fuera_de_demo(sigil_name: String) -> bool:
+	return DEMO_SIN_BARRERA_NI_ALTURA and kit_de_demo and GLIFOS_FUERA_DE_DEMO.has(sigil_name)
+
+
+## Los glifos de un kit sin los que la demo no entrega (o tal cual si no es un kit de demo o el interruptor está apagado).
+static func glifos_de_kit(nombre_kit: String, glifos: Array) -> Array:
+	if not DEMO_SIN_BARRERA_NI_ALTURA or not KITS_DE_DEMO.has(nombre_kit):
+		return glifos
+	return glifos.filter(func(g: Variant) -> bool: return not GLIFOS_FUERA_DE_DEMO.has(String(g)))
+
+
 static var _elements: PackedStringArray = PackedStringArray(["fuego", "agua", "viento", "rayo"])
 static var _sigils: PackedStringArray = PackedStringArray(["flecha", "barrera"])
 
@@ -140,6 +163,8 @@ static func unlock_sigil(sigil_name: String) -> bool:
 		return false
 	if _sigils.has(sigil_name):
 		return false
+	if fuera_de_demo(sigil_name):
+		return false                       # 28/11: barrera y altura no se entregan en la demo (ver `DEMO_SIN_BARRERA_NI_ALTURA`)
 	if max_glifos > 0 and _sigils.size() >= max_glifos:
 		_avisar_lleno("glifos", sigil_name, max_glifos)
 		return false
@@ -208,6 +233,7 @@ static func lock_sigil(sigil_name: String) -> void:
 ## probar: no es el juego del micronivel. Quita la capacidad del libro (si no, la paleta de pruebas se quedaría en 4 y 6).
 static func activate_all() -> void:
 	fijar_capacidad(0, 0)
+	kit_de_demo = false                  # 28/11: «todo lo que existe» incluye la barrera y la altura (banco de pruebas, no es un kit de demo)
 	set_active(GestureLibrary.ELEMENTS, GestureLibrary.SIGILS)
 
 

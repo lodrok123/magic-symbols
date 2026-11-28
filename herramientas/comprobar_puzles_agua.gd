@@ -21,7 +21,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##         sin él se usa la casilla pisable más cercana al blanco (mejor ponerlo: si no, puede elegir una orilla que la jugadora no alcanza). Con el glifo `barrera` (la
 ##         tierra levantada en el blanco) el hechizo sale en el punto, como en la Cueva Resonante. 27/11: también salen en el punto `posicion` y la tierra/el hielo sin `flecha`;
 ##         `con ninguno` = el sello solo, sin glifos (la tierra sola es una LOSA que solo «pesa»: no corta agua ni flechas); las rayas se piden con su nombre (`linea_x`, `linea_z`).
-##     muro_geometria                   27/11: enciende `Hechizo.MURO_POR_GEOMETRIA` solo para esa prueba (se apaga al empezar y al acabar cada una): agua + `linea_z` = muro sin barrera.
+##     muro_geometria                   27/11: enciende `Hechizo.MURO_POR_GEOMETRIA` para esa prueba (cada prueba restaura el valor de serie al empezar y al acabar; con el de serie encendido es redundante): agua + `linea_z` = muro sin barrera.
 ##         REGLA DE TIRO: antes de cada golpe de FUEGO se mira que entre la casilla de tiro y el blanco no haya agua (la flecha de fuego se apaga al cruzar agua).
 ##         Si la hay, FALLO con explicación: es un error de diseño de la plantilla.
 ##     reposo <s>                       espera esos segundos (antes de todo ya se esperan 4 s para que el agua se asiente).
@@ -55,10 +55,12 @@ const RADIO_TIRO: int = 4                              ## hasta dónde busca una
 var _resultados: Array = []
 var _sin_sala: Dictionary = {}                         ## "plantilla/ancho" → por qué no se pudo montar (para no repetir la búsqueda)
 var _n: int = 0
+var _muro_defecto: bool = true                          ## el valor de serie de `Hechizo.MURO_POR_GEOMETRIA` (cada prueba lo restaura al empezar y al acabar)
 var _vida_prueba: float = 100.0                        ## la vida de la jugadora al empezar la prueba (para `jugador herido|sano`)
 
 
 func _escenario() -> void:
+	_muro_defecto = Hechizo.MURO_POR_GEOMETRIA
 	prefijo = "CatComp%d_" % (OS.get_process_id() % 100000)       # 26/11: único por proceso (se pueden lanzar varias pasadas a la vez sin pisarse los mapas temporales)
 	_limpiar()
 	var solo: PackedStringArray = OS.get_cmdline_user_args()
@@ -101,7 +103,7 @@ func _plantilla(cid: String, e: Dictionary) -> void:
 func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) -> Dictionary:
 	var i: int = texto.find(":")
 	var cab: String = texto.substr(0, i).strip_edges() if i >= 0 else texto
-	Hechizo.MURO_POR_GEOMETRIA = false
+	Hechizo.MURO_POR_GEOMETRIA = _muro_defecto
 	var r: Dictionary = {"cid": cid, "sol": cab.trim_prefix("solucion").strip_edges(), "ancho": ancho, "ok": false, "t": -1.0, "nota": "", "nunca": false}
 	var clave: String = "%s/%d" % [cid, ancho]
 	if _sin_sala.has(clave):
@@ -235,7 +237,7 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 
 
 func _fin(r: Dictionary, ok: bool, nota: String) -> Dictionary:
-	Hechizo.MURO_POR_GEOMETRIA = false
+	Hechizo.MURO_POR_GEOMETRIA = _muro_defecto
 	r["ok"] = ok
 	r["nota"] = nota
 	_ok("%s %s ancho %d:" % [r["cid"], r["sol"], int(r["ancho"])], ok, nota)

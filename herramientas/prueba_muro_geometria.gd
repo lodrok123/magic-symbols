@@ -1,8 +1,8 @@
 extends SceneTree
 ## Prueba de la variante EXPERIMENTAL «muro por geometría» (27/11/2026), sin ventana.
 ##   godot --headless --path . --script res://herramientas/prueba_muro_geometria.gd
-## Con `Hechizo.MURO_POR_GEOMETRIA` apagado (el de serie) el juego es el de siempre. Encendido, una raya vertical (`linea_z`) sin `barrera` ni flecha hace un MURO (`muro_geo`) con la duración base de
-## una barrera; el elemento decide la protección: el agua (líquido) bloquea (solidez 1,5), el fuego (plasma) solo quema lo que lo cruza (solidez 0). La tierra y el hielo (sólidos) no se tocan.
+## Con `Hechizo.MURO_POR_GEOMETRIA` apagado a mano el juego es el de antes del 27/11; desde el 28/11 viene ENCENDIDO de serie. Encendido, una raya vertical (`linea_z`) sin `barrera` ni flecha hace un MURO (`muro_geo`) con la duración base de
+## una barrera; el elemento decide la protección: el agua (líquido) bloquea (solidez 1,5), el fuego (plasma) solo quema lo que lo cruza (solidez 0). 27/11 (ronda 2, aprobado por Pablo): la TIERRA también (su ᛁ vertical levanta el muro de tierra como `tierra + barrera`; su ᛁ horizontal sigue siendo el haz de púas). El hielo no se toca.
 
 var fallos: int = 0
 var comparaciones: int = 0
@@ -34,22 +34,24 @@ func _initialize() -> void:
 	await process_frame
 	for e in ["fire", "water", "earth", "ice", "wind"]:
 		_runes[e] = load("res://nucleo/%s_rune.tres" % e)
+	_ok(Hechizo.MURO_POR_GEOMETRIA, "el interruptor viene ENCENDIDO de serie (28/11: sustituye a la barrera en la demo)")
 	Hechizo.MURO_POR_GEOMETRIA = false
 	_apagado()
 	_encendido()
 	_no_aplica()
 	_posicion()
+	_tierra()
 	_idempotencia()
 	_geometria_y_dibujo()
 	_equivalencia_con_barrera()
 	_sin_dano_propio()
-	Hechizo.MURO_POR_GEOMETRIA = false
+	Hechizo.MURO_POR_GEOMETRIA = true
 	print("%d comprobaciones · FALLOS: %d" % [comparaciones, fallos])
 	quit(1 if fallos > 0 else 0)
 
 
 func _apagado() -> void:
-	_ok(not Hechizo.MURO_POR_GEOMETRIA, "el interruptor viene apagado de serie")
+	_ok(not Hechizo.MURO_POR_GEOMETRIA, "apagado a mano: el juego de antes")
 	var f: Hechizo = _h("fire", {"linea_z": 1})
 	_ok(f.haz, "apagado: fuego + ᛁz es un haz")
 	_ok(not f.muro_geo, "apagado: fuego + ᛁz no es muro_geo")
@@ -111,7 +113,7 @@ func _no_aplica() -> void:
 	_ok(not sin_nada.muro_geo, "fuego sin glifos: no es muro_geo")
 	var alta: Hechizo = _h("fire", {"altura": 2})
 	_ok(not alta.muro_geo, "fuego + ᛏᛏ sin raya: no es muro_geo")
-	var casos: Array = [["earth", {"linea_z": 1}], ["earth", {"linea_z": 2, "altura": 2}], ["ice", {"linea_z": 1}], ["fire", {"barrera": 1, "linea_z": 1}], ["water", {"barrera": 1, "linea_z": 2, "altura": 3}],
+	var casos: Array = [["earth", {"linea_x": 2}], ["earth", {"barrera": 1, "linea_x": 2}], ["earth", {"barrera": 1}], ["earth", {}], ["ice", {"linea_z": 1}], ["ice", {"linea_z": 2, "altura": 2}], ["fire", {"barrera": 1, "linea_z": 1}], ["water", {"barrera": 1, "linea_z": 2, "altura": 3}],
 		["fire", {"barrera": 1, "linea_z": 2, "altura": 3}], ["fire", {"linea_x": 2}], ["fire", {"linea_z": 1, "flecha": 1}]]
 	var encendido: Array = []
 	for c in casos:
@@ -121,7 +123,7 @@ func _no_aplica() -> void:
 		var apagado: Array = _foto(_h(String((casos[i] as Array)[0]), (casos[i] as Array)[1] as Dictionary))
 		_ok(apagado == encendido[i], "idéntico con el interruptor apagado y encendido: %s" % str(casos[i]))
 	Hechizo.MURO_POR_GEOMETRIA = true
-	_ok(not _h("earth", {"linea_z": 1}).muro_geo, "tierra + ᛁz: no es muro_geo")
+	_ok(_h("earth", {"linea_z": 1}).muro_geo, "tierra + ᛁz: SÍ es muro_geo (ronda 2)")
 	_ok(not _h("ice", {"linea_z": 1}).muro_geo, "hielo + ᛁz: no es muro_geo")
 	_ok(not _h("fire", {"barrera": 1, "linea_z": 1}).muro_geo, "fuego + barrera + ᛁz: no es muro_geo (manda la barrera)")
 	Hechizo.MURO_POR_GEOMETRIA = false
@@ -137,6 +139,46 @@ func _posicion() -> void:
 	_ok(f.figura() == "barrera", "fuego + ᛁz + posición: figura «barrera»")
 	var a: Hechizo = _h("water", {"linea_z": 1, "posicion": 1})
 	_ok(a.en_punto and a.muro_geo and a.solidez > 0.0, "agua + ᛁz + posición: en_punto, muro_geo y solidez")
+	Hechizo.MURO_POR_GEOMETRIA = false
+
+
+## Ronda 2 (27/11, Pablo: «sí, hazlo»): tierra + ᛁ vertical = muro de tierra construido, como `tierra + barrera`; tierra + ᛁ horizontal sigue siendo el haz de púas; apagado, todo como antes.
+func _tierra() -> void:
+	var ref: Hechizo = _h("earth", {"barrera": 1})                     # el bloque de siempre (referencia, sin interruptor)
+	Hechizo.MURO_POR_GEOMETRIA = false
+	var apagado_z: Hechizo = _h("earth", {"linea_z": 1})
+	_ok(apagado_z.haz and not apagado_z.muro_geo and apagado_z.solidez <= 0.0 and apagado_z.figura() == "haz", "apagado: tierra + ᛁz es el haz de púas de siempre")
+	Hechizo.MURO_POR_GEOMETRIA = true
+	var t: Hechizo = _h("earth", {"linea_z": 1})
+	_ok(t.muro_geo and not t.haz, "tierra + ᛁz: muro_geo y no haz")
+	_ok(t.solido_quieto and t.en_punto and not t.es_muro, "tierra + ᛁz: sólido quieto que nace donde apuntas (como tierra + barrera)")
+	_ok(not t.es_plataforma_tierra(), "tierra + ᛁz: NO es la losa/puente (eso es barrera + ᛁ)")
+	_ok(_casi(t.solidez, ref.solidez) and t.solidez > 0.0, "tierra + ᛁz: la solidez de la 1.ª barrera · %s / %s" % [t.solidez, ref.solidez])
+	_ok(_casi(t.permanencia, ref.permanencia), "tierra + ᛁz: la duración de tierra + barrera · %s / %s" % [t.permanencia, ref.permanencia])
+	_ok(t.figura() == "barrera" and not t.geo()["haz"] and t.geo()["props"].has("solidez"), "tierra + ᛁz: se dibuja y se materializa como barrera")
+	_ok(t.alcance_haz == 0.0 and not t.viaja, "tierra + ᛁz: sin alcance de haz ni vuelo")
+	_ok(int(FuegoToy.describir(t)["figura"]) == int(FuegoToy.Figura.MURO), "tierra + ᛁz: se dibuja como MURO")
+	# la misma geometría de casillas que la barrera de tierra con el mismo ancho: tierra + ᛁz ancho = lo que daría una barrera con esos semiejes
+	var ancho: Hechizo = _h("earth", {"linea_z": 3})
+	_ok(ancho.muro_geo and ancho.semieje_x > t.semieje_x - 0.0001 and ancho.solidez > 0.0, "tierra + 3 ᛁz: más ancha · %s vs %s" % [ancho.semieje_x, t.semieje_x])
+	_ok(ancho.semieje_z <= t.semieje_z + 0.0001, "tierra + 3 ᛁz: el fondo no crece (las verticales dan el ancho)")
+	# la horizontal sigue siendo el haz de púas; mixto con más verticales, muro; con flecha, no
+	var h: Hechizo = _h("earth", {"linea_x": 2})
+	_ok(h.haz and not h.muro_geo and h.solidez <= 0.0 and h.figura() == "haz", "tierra + ᛁx: sigue siendo el haz de púas")
+	_ok(not _h("earth", {"linea_z": 1, "flecha": 1}).muro_geo, "tierra + ᛁz + flecha: no es muro")
+	_ok(not _h("earth", {"barrera": 1, "linea_z": 1}).muro_geo, "tierra + barrera + ᛁz: manda la barrera")
+	_ok(_h("earth", {"barrera": 1, "linea_x": 2}).es_plataforma_tierra(), "tierra + barrera + ᛁ: sigue siendo el puente")
+	# con posición nace donde apuntas y sigue siendo muro
+	var p: Hechizo = _h("earth", {"linea_z": 1, "posicion": 1})
+	_ok(p.muro_geo and p.en_punto and p.solidez > 0.0 and not p.haz, "tierra + ᛁz + posición: en_punto y muro")
+	# con() y copiar() no cambian ni duplican
+	var perm: float = t.permanencia
+	t.con({}).con({"copias": 1})
+	_ok(_casi(t.permanencia, perm) and _casi(t.solidez, ref.solidez), "tierra + ᛁz: con() repetido no duplica duración ni solidez")
+	var cp: Hechizo = t.copiar()
+	_ok(cp.muro_geo and _casi(cp.permanencia, perm), "tierra + ᛁz: copiar() conserva el muro")
+	# el hielo no entra
+	_ok(not _h("ice", {"linea_z": 1}).muro_geo and not _h("ice", {"linea_z": 1}).haz, "hielo + ᛁz: no es muro_geo (y sigue siendo el bloque largo)")
 	Hechizo.MURO_POR_GEOMETRIA = false
 
 

@@ -135,8 +135,12 @@ func _forma() -> void:
 			if SIN_HAZ.has(el):
 				_ok("1 %s + %s NO es haz: es un sólido quieto que nace donde apuntas (con la mano al frente, «%s»)" % [el, g, h.forma], not h.haz and h.solido_quieto and h.en_punto and h.forma == "x_mano")
 				continue
+			if g == "linea_z" and Hechizo.MURO_POR_GEOMETRIA:
+				# 28/11 (Pablo): con el interruptor de serie ENCENDIDO la ᛁ VERTICAL ya no es haz: levanta el muro (la horizontal es el haz). Ver `prueba_muro_geometria`.
+				_ok("1 %s + %s = MURO, no haz (figura «%s»), ya que la ᛁ vertical levanta el muro (28/11)" % [el, g, h.figura()], h.muro_geo and not h.haz and h.figura() == "barrera")
+				continue
 			_ok("1 %s + %s = haz (figura «%s», cast point de mano al frente «%s»)" % [el, g, h.figura(), h.forma], h.haz and h.figura() == "haz" and h.forma == "x_mano" and not h.protege and not h.viaja)
-	_ok("1 ᛁ en horizontal y en vertical suman al mismo haz (sin importar el orden)", _hz("agua", {"linea_x": 1, "linea_z": 1}).haz and _hz("agua", {"linea_z": 2}).alcance_haz == _hz("agua", {"linea_x": 2}).alcance_haz)
+	_ok("1 varias ᛁ en horizontal suman al mismo haz, y una vertical de menos no lo cambia (ᛁᛁ + ᛁ vertical sigue siendo haz)", _hz("agua", {"linea_x": 2, "linea_z": 1}).haz and _hz("agua", {"linea_x": 2, "linea_z": 1}).alcance_haz == _hz("agua", {"linea_x": 3}).alcance_haz)
 	# 6/11 (Pablo, «sí, haz de púas»): la tierra es el sólido que SÍ hace haz. Ni se queda quieta ni nace en el punto: sale de la mano y es instantánea (no `persistente`)
 	var t_haz: Hechizo = _hz("tierra", {"linea_x": 2})
 	_ok("1 tierra + ᛁᛁ = HAZ DE PÚAS aunque sea sólida (`SOLIDOS_CON_HAZ`): ni sólido quieto, ni en el punto, ni se queda (figura «%s», alcance %.1f m)" % [t_haz.figura(), t_haz.alcance_haz],

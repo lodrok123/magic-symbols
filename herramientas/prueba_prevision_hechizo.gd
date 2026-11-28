@@ -343,7 +343,7 @@ func _caso_enemigos(oeste: Vector3) -> void:
 	_limpiar()
 	await avanzar(5)
 	# rayo a un goblin mojado (electrocutado ×1,5) y a uno seco
-	r = await _contra_goblin("4 rayo a goblin mojado", "rayo", ["linea_z"], "", "", 2.2, func(gg: Combate3D) -> void: gg.mojado = 6.0)
+	r = await _contra_goblin("4 rayo a goblin mojado", "rayo", ["linea_x"], "", "", 2.2, func(gg: Combate3D) -> void: gg.mojado = 6.0)
 	g = r["g"]
 	e = _entrada(r["prev"], "enemigo", g)
 	_ok("4 rayo (mojado): se prevé «electrocuta» con el daño ×1,5", not e.is_empty() and e["reaccion"] == "electrocuta", _resumen(r["prev"]))
@@ -352,7 +352,7 @@ func _caso_enemigos(oeste: Vector3) -> void:
 	var dano_mojado: float = float(e["extra"]["dano"]) if e.has("extra") else 0.0
 	_limpiar()
 	await avanzar(5)
-	r = await _contra_goblin("5 rayo a goblin seco", "rayo", ["linea_z"], "", "", 2.2)
+	r = await _contra_goblin("5 rayo a goblin seco", "rayo", ["linea_x"], "", "", 2.2)
 	g = r["g"]
 	e = _entrada(r["prev"], "enemigo", g)
 	_ok("5 rayo (seco): se prevé «electrocuta» pero con menos daño que mojado (%.1f < %.1f)" % [float(e["extra"]["dano"]) if e.has("extra") else -1.0, dano_mojado], not e.is_empty() and e["reaccion"] == "electrocuta"
@@ -584,7 +584,7 @@ func _caso_suelo(oeste: Vector3) -> void:
 	for el in ["agua"]:
 		var est: String = EstadosSuelo3D.MOJADA if el == "agua" else EstadosSuelo3D.HELADA
 		var jh := Vector2i(13 if el == "agua" else 12, 29 if el == "agua" else 28)
-		datos = _preparar(jh, el, ["linea_z"])
+		datos = _preparar(jh, el, ["linea_x"])
 		prev = _predecir("18d haz de %s" % el, datos, oeste)
 		var antes_e: Array = _con_estado(est)
 		_lanzar_real(datos, oeste)
@@ -689,7 +689,7 @@ func _caso_piezas(oeste: Vector3) -> void:
 	# --- una pasada por todos los elementos × formas: prever nunca cambia nada ni falla ---
 	var goblin: Combate3D = _goblin(Vector2i(9, 31), "", "")
 	goblin.mojado = 3.0
-	var formas: Array = [["flecha"], ["linea_z"], ["barrera"], ["flecha", "rebote"], ["flecha", "repeticion"], ["pulso"], ["altura"], ["flecha", "flecha", "flecha"]]
+	var formas: Array = [["flecha"], ["linea_x"], ["barrera"], ["flecha", "rebote"], ["flecha", "repeticion"], ["pulso"], ["altura"], ["flecha", "flecha", "flecha"]]
 	var n: int = 0
 	var cambios: PackedStringArray = []
 	for el in ["fuego", "agua", "viento", "tierra", "rayo", "hielo"]:
@@ -719,7 +719,7 @@ func _coste(oeste: Vector3) -> void:
 	await avanzar(3)
 	var _g1: Combate3D = _goblin(Vector2i(9, 31), "", "")
 	var _g2: Combate3D = _goblin(Vector2i(8, 32), "", "")
-	var recetas: Array = [["fuego", ["flecha"]], ["agua", ["flecha"]], ["viento", ["flecha"]], ["rayo", ["linea_z"]], ["fuego", ["flecha", "flecha", "flecha"]], ["tierra", ["barrera"]]]
+	var recetas: Array = [["fuego", ["flecha"]], ["agua", ["flecha"]], ["viento", ["flecha"]], ["rayo", ["linea_x"]], ["fuego", ["flecha", "flecha", "flecha"]], ["tierra", ["barrera"]]]
 	var peor: float = 0.0
 	for rc in recetas:
 		var datos: Dictionary = _preparar(Vector2i(11, 31), rc[0], rc[1])

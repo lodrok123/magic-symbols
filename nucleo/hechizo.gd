@@ -387,7 +387,10 @@ var _tocados: Dictionary = {}          ## campos que algún glifo ha tocado (par
 
 ## 27/11/2026 · EXPERIMENTAL «muro por geometría» (apagado en todo el juego; solo lo enciende la escena de prueba de la Sala del Chamán, `paginas_combate_prueba.gd`, tecla B). Encendido, un muro defensivo ya no necesita
 ## el glifo `barrera`: lo decide la GEOMETRÍA (una raya vertical `linea_z`, ver `muro_geo`) y la protección la decide el ELEMENTO (el agua bloquea, el fuego solo quema). Apagado, todo es exactamente como antes.
-static var MURO_POR_GEOMETRIA: bool = false
+## 28/11/2026 (Pablo: «apagamos barrera»; ronda 2): ENCENDIDO DE SERIE. Es el interruptor que sustituye a la barrera en la demo: ᛁ VERTICAL (`linea_z`) sin barrera ni flecha = MURO (agua, fuego, viento…) o BLOQUE DE TIERRA
+## (como `tierra + barrera`); ᛁ horizontal (`linea_x`) sigue siendo el haz (de púas, con la tierra). Para volver a lo de antes (ᛁ vertical = haz, muro solo con `barrera`): `Hechizo.MURO_POR_GEOMETRIA = false`
+## (y `Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false` para devolver la barrera y la altura a los kits de la demo).
+static var MURO_POR_GEOMETRIA: bool = true
 
 
 ## Cuántas veces se ha llamado a `construir` (H1 del PLAN_SISTEMA_HECHIZOS, 29/10). Solo lo leen las pruebas: un lanzamiento del libro construye UNA vez (`_preparar_pagina`) y la previsión, ninguna.
@@ -576,7 +579,9 @@ var es_muro: bool:
 var muro_geo: bool:
 	get:
 		var verticales: int = maxi(int(glifos.get("linea_z", 0)), 0)
-		return MURO_POR_GEOMETRIA and not glifos.has("barrera") and estado_materia != "solido" and verticales > 0 and verticales >= maxi(int(glifos.get("linea_x", 0)), 0) and distancia_max <= 0.0 and not suelo and not orbita
+		# 27/11 (ronda 2, aprobado por Pablo: «sí, hazlo»): la TIERRA entra (su ᛁ vertical levanta el muro de tierra como la barrera; su ᛁ horizontal sigue siendo el haz de púas del 6/11).
+		# El HIELO no (no está en la demo): `SOLIDOS_CON_HAZ` decide qué sólido entra.
+		return MURO_POR_GEOMETRIA and not glifos.has("barrera") and (estado_materia != "solido" or SOLIDOS_CON_HAZ.has(elemento)) and verticales > 0 and verticales >= maxi(int(glifos.get("linea_x", 0)), 0) and distancia_max <= 0.0 and not suelo and not orbita
 
 
 ## 27/11/2026 · experimental: muro por geometría, ronda 2. `linea_z` suma al semieje Z (fondo) y un muro necesita ANCHO de través: en un `muro_geo` las rayas verticales dan el ancho y las horizontales el fondo, es decir,
@@ -615,7 +620,7 @@ func _muro_geo_derivar() -> void:
 		permanencia = minf(permanencia + Sigils.BARRERA_DURA_BASE_S, maxf(LIM_VIDA_S - persiste, 0.0))
 		if String(origen.get("permanencia", "defecto")) in ["", "defecto"]:
 			origen["permanencia"] = "forma:muro_geo"
-	if estado_materia == "liquido" and solidez <= 0.0:
+	if (estado_materia == "liquido" or estado_materia == "solido") and solidez <= 0.0:       # ronda 2: el sólido (tierra) también: es lo que da la 1.ª barrera, y con ello lo construye `Lanzador3D` como «tierra + barrera»
 		solidez = 1.5
 		_tocados["solidez"] = true          # cuenta como propiedad usada: HechizoVivo lee la solidez de `geo()["props"]`
 		origen["solidez"] = "forma:muro_geo"

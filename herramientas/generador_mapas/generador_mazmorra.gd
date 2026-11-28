@@ -1994,8 +1994,10 @@ static func runas_de(par: Dictionary) -> Array:
 			if String(t).strip_edges() != "":
 				r.append(String(t).strip_edges())
 		return r
-	var kit: Dictionary = Lanzador3D.PROGRESIONES.get(String(par.get("kit", "pruebas")), {})
-	return (kit.get("sellos", []) as Array) + (kit.get("glifos", []) as Array)
+	var nombre_kit: String = String(par.get("kit", "pruebas"))
+	var kit: Dictionary = Lanzador3D.PROGRESIONES.get(nombre_kit, {})
+	# 28/11: sin la barrera ni la altura en los kits de demo (`Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`): un puzle que las pida ya no se reparte con ese kit
+	return (kit.get("sellos", []) as Array) + (Lanzador3D.glifos_del_kit(nombre_kit) if not kit.is_empty() else [])
 
 
 # =====================================================================================================================

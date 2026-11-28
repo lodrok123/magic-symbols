@@ -22,7 +22,7 @@ const FICHAS: Dictionary = {
 	"rayo": {"verbo": "Rayo", "frase": "Descarga y salta por lo mojado.", "bases": "cualquier glifo"},
 	"hielo": {"titulo": "Naudiz", "verbo": "Hielo", "frase": "Congela y hace suelo que resbala.", "bases": "cualquier glifo"},
 	"flecha": {"verbo": "Viaja", "frase": "Lanza el hechizo hacia donde apuntas.", "bases": "bola, barrera (muro que avanza)"},
-	"linea": {"verbo": "Línea", "frase": "Lo alarga en línea recta.", "bases": "bola (chorro), barrera (muro)"},
+	"linea": {"verbo": "Línea", "frase": "Lo alarga en línea o, en vertical, lo levanta.", "bases": "bola (chorro), tierra o agua (muro)"},
 	"altura": {"verbo": "Altura", "frase": "Lo hace más alto.", "bases": "bloque, barrera"},
 	"pulso": {"verbo": "Crecer", "frase": "Crece mientras vive.", "bases": "bola, barrera"},
 	"permanencia": {"verbo": "Dura", "frase": "Dura más tiempo.", "bases": "barrera, bloque, zona"},

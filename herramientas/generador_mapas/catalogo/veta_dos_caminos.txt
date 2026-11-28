@@ -3,10 +3,9 @@
 ; tipo salida
 ; necesita fuego+flecha
 ; validacion pendiente
-; nota_playtest 27/11 (medido, no de Pablo; sin la ᛜ barrera en la demo): la solucion A (tierra + barrera en el hueco) no vale sin barrera: la losa de tierra sola, + posición o + ᛁ no cierra la veta (receptor sin activar en 30 s); las soluciones B y C (girar el prisma, o golpear el prisma con fuego) siguen valiendo sin barrera.
 ; activa receptor.activado
 ; pide tierra y fuego
-; prueba solucion A: golpe tierra 5:5 con barrera desde 5:6 | golpe fuego cristal desde 2:6 | espera receptor activo | max 10
+; prueba solucion A: muro_geometria | golpe tierra 5:5 con linea_z desde 5:6 | golpe fuego cristal desde 2:6 | espera receptor activo | max 10
 ; prueba solucion B: usa prisma | golpe fuego cristal desde 2:6 | espera receptor activo | max 12
 ; prueba solucion C: golpe fuego prisma desde 2:3 | reposo 1 | golpe fuego cristal desde 2:6 | espera receptor activo | max 12
 ; prueba nada: golpe fuego cristal desde 2:6 | nunca receptor activo | durante 8

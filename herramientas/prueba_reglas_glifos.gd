@@ -558,8 +558,15 @@ func _linea_mas_larga() -> void:
 	print("      TABLA ᛁ: n = 1..6 · semieje x = %s · ancho total = %s casillas · casillas de ancho del muro (ᛜ + ᛁ) = %s" % [str(xs), str(anchos), str(casillas_muro)])
 	_ok("B · la 1.ª ᛁ alarga 1 casilla (semieje +0,50) y cada siguiente 0,5 casillas (+0,25): %s" % str(xs), xs == [0.6, 0.85, 1.1, 1.35, 1.6, 1.85])
 	_ok("B · ᛜ + 5 ᛁ = muro de ≥ 3 casillas (%d) con los 6 glifos de una página; con 3 ᛁ ya (%d)" % [casillas_muro[4], casillas_muro[2]], int(casillas_muro[4]) >= 3 and int(casillas_muro[2]) >= 3 and int(casillas_muro[1]) == 1)
+	# 28/11: con el muro por geometría (encendido de serie) la ᛁ vertical da el ANCHO del muro (ejes intercambiados): el fondo «igual» se mide con el interruptor apagado, y el muro con él encendido
+	var muro_antes: bool = Hechizo.MURO_POR_GEOMETRIA
+	Hechizo.MURO_POR_GEOMETRIA = false
 	var z: Hechizo = _hz("fuego", {"linea_z": 3})
-	_ok("B · linea_z igual (fondo): 3 ᛁ = semieje z %.2f" % z.semieje_z, is_equal_approx(z.semieje_z, 1.1))
+	Hechizo.MURO_POR_GEOMETRIA = muro_antes
+	_ok("B · linea_z igual (fondo, sin muro por geometría): 3 ᛁ = semieje z %.2f" % z.semieje_z, is_equal_approx(z.semieje_z, 1.1))
+	if muro_antes:
+		var zm: Hechizo = _hz("fuego", {"linea_z": 3})
+		_ok("B · con el muro por geometría, 3 ᛁ verticales = ancho (semieje x %.2f)" % zm.semieje_x, zm.muro_geo and is_equal_approx(zm.semieje_x, 1.1))
 	# el HAZ no cambia: alcance 3 m + 1 m por ᛁ (tope 6)
 	var alcances: Array = []
 	for n in range(1, 7):

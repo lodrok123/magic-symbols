@@ -36,6 +36,7 @@ func _casi(a: float, b: float) -> bool:
 
 
 func _initialize() -> void:
+	Hechizo.MURO_POR_GEOMETRIA = false       # 28/11: esta prueba mide la receta y el volumen GENÉRICOS (ᛁz = fondo, con oráculo del camino antiguo); la regla del muro por geometría (encendida de serie) la cubre `prueba_muro_geometria`
 	await process_frame
 	var runes: Dictionary = {}
 	for e in ELEMENTOS:

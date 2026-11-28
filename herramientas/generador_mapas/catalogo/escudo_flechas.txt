@@ -1,17 +1,16 @@
 ; catalogo escudo_flechas
 ; titulo Escudo de tierra contra las flechas
 ; tipo premio
-; necesita tierra+barrera
+; necesita tierra+linea | agua+linea
 ; validacion pendiente
-; nota_playtest 27/11 (medido, no de Pablo; sin la ᛜ barrera en la demo): el bloque de tierra con barrera tapa las flechas. Con tierra sola (la losa no las para: pierde 12 de vida) o tierra + ᛁ no vale. Solo para flechas vale un muro de AGUA por geometría (agua + ᛁ vertical con `Hechizo.MURO_POR_GEOMETRIA` encendido; solucion B, comprobada con el paso `muro_geometria`), que hoy está apagado.
-; pide tierra y barrera
+; pide tierra y línea vertical (o agua y línea vertical)
 ; resuelto cofre.abierto
-; prueba solucion A: golpe tierra 3:6 con barrera desde 3:3 | cruza 3:2 a 4:5 sin_dano | abre cofre
+; prueba solucion A: muro_geometria | golpe tierra 3:6 con linea_z desde 3:3 | reposo 1 | cruza 3:2 a 4:5 sin_dano | abre cofre
 ; prueba solucion B: muro_geometria | golpe agua 3:6 con linea_z desde 3:3 | cruza 3:2 a 4:5 sin_dano | abre cofre
 ; prueba nada: cruza 3:1 a 3:3 | reposo 3 | espera jugador herido | max 2; prueba nada_cofre: nunca cofre abierto | durante 5
 ;  T5 del laboratorio de tierra («protegerse construyendo»). Una antecámara y un pasillo de una casilla que baja hasta un mascarón de piedra metido en el muro del fondo, que dispara una flecha normal
 ;  cada segundo por el pasillo (12 de daño y aturde: cada flechazo deja a la jugadora en la línea de tiro y no se llega). El pasillo gira al este justo antes de la boca, hacia un cofre. Duerme (`cerca=4`)
-;  hasta que la jugadora entra en el pasillo. Solución: levantar un BLOQUE DE TIERRA (tierra + barrera) justo delante de la boca desde tres casillas: tapa todas las flechas mientras dura y
+;  hasta que la jugadora entra en el pasillo. Solución: levantar un BLOQUE DE TIERRA (tierra + línea vertical) justo delante de la boca desde tres casillas: tapa todas las flechas mientras dura y
 ;  se cruza en ~2 s hasta el codo, que sigue en la línea pero detrás del bloque. Sin él, las flechas dan.
 .......
 .......

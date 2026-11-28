@@ -598,6 +598,11 @@ func _lanzar_puente(desde: Vector2i, dir: Vector2i) -> bool:
 	if _pisable(detras):
 		colocar_jugador(detras)
 	jugador.tinta.actual = jugador.tinta.maxima
+	# 28/11: el PUENTE de tierra es `tierra + barrera + ᛁ` y la demo ya no entrega la barrera (`Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`): receta del puente = DECISIÓN ABIERTA de Pablo
+	# (DIARIO 561, `prueba_puente_sin_barrera`). Mientras tanto la prueba da la barrera A MANO para comprobar que el precipicio sigue siendo cruzable con ella.
+	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
+	Repertoire.kit_de_demo = false
+	Repertoire.unlock_sigil("barrera")
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element("tierra")

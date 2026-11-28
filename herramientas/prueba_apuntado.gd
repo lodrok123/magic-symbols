@@ -61,7 +61,7 @@ func _caso_fantasmas() -> void:
 	await _apuntar(Vector2i(12, 31), "fuego", ["flecha"], oeste, 3.0)
 	_ok("8 un proyectil no deja fantasma (se ve su recorrido y su retícula)", _ap().fantasmas_dibujados.is_empty())
 	await _soltar_sin_lanzar()
-	await _apuntar(Vector2i(12, 32), "rayo", ["linea_z"], oeste, 3.0)
+	await _apuntar(Vector2i(12, 32), "rayo", ["linea_x"], oeste, 3.0)
 	_ok("8 un haz no deja fantasma", _ap().fantasmas_dibujados.is_empty())
 	await _soltar_sin_lanzar()
 
@@ -156,7 +156,7 @@ func _caso_barrera() -> void:
 func _caso_haz() -> void:
 	_goblin(Vector2i(9, 32))
 	await avanzar(3)
-	await _apuntar(Vector2i(12, 32), "rayo", ["linea_z"], Vector3(-1, 0, 0), 3.0)
+	await _apuntar(Vector2i(12, 32), "rayo", ["linea_x"], Vector3(-1, 0, 0), 3.0)
 	var ap: Apuntado3D = _ap()
 	_ok("6 haz: un recorrido (de la mano a la punta) y sin cajas", ap.caminos_dibujados.size() == 1 and ap.caminos_dibujados[0].size() == 2 and _cajas_visibles() == 0,
 		"%d recorridos · %d cajas" % [ap.caminos_dibujados.size(), _cajas_visibles()])

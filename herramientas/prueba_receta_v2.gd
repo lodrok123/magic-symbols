@@ -53,6 +53,7 @@ func _ok(cond: bool, msg: String) -> void:
 
 
 func _initialize() -> void:
+	Hechizo.MURO_POR_GEOMETRIA = false       # 28/11: esta prueba mide la receta y el volumen GENÉRICOS (ᛁz = fondo, con oráculo del camino antiguo); la regla del muro por geometría (encendida de serie) la cubre `prueba_muro_geometria`
 	await process_frame
 	var nombres: Array = GLIFOS_DE_LA_V2
 	print("Glifos V2: ", nombres)

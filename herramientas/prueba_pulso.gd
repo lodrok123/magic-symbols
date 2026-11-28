@@ -359,7 +359,7 @@ func _momento_de_ejecucion() -> void:
 		["permanencia → continuo", fuego, {"raido": 1, "permanencia": 1}, "continuo"],
 		["tierra (sólido) → continuo", tierra, {"raido": 1}, "continuo"],
 		["tierra + flecha → final", tierra, {"raido": 1, "flecha": 1}, "final"],
-		["haz (ᛁ + fuego) → inicio", fuego, {"raido": 1, "linea_z": 1}, "inicio"],
+		["haz (ᛁ + fuego) → inicio", fuego, {"raido": 1, "linea_x": 1}, "inicio"],
 		["crecer → inicio", fuego, {"raido": 1, "pulso": 1}, "inicio"],
 	]
 	for c in casos:

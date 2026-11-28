@@ -611,6 +611,13 @@ static func progresion_de(p_mundo: Node) -> String:
 	return "todo"
 
 
+## Los glifos con los que ARRANCA un kit, ya sin los que la demo no entrega (barrera y altura en los kits de demo, mientras `Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`). Lo usan `aplicar_progresion` y el
+## generador de mapas (para saber qué puzles se pueden resolver con ese kit). Un kit desconocido vale «todo».
+static func glifos_del_kit(nombre_kit: String) -> Array:
+	var clave: String = nombre_kit if PROGRESIONES.has(nombre_kit) else (nombre_kit.to_lower() if PROGRESIONES.has(nombre_kit.to_lower()) else "todo")
+	return Repertoire.glifos_de_kit(clave, (PROGRESIONES[clave]["glifos"] as Array).duplicate())
+
+
 ## Fija el repertorio (qué sellos y glifos se enseñan y se pueden usar), cuántas páginas hay y cuántos glifos caben en una.
 ## Devuelve el nombre de la progresión que se aplicó. Un nombre desconocido aplica «todo».
 static func aplicar_progresion(nombre: String) -> String:
@@ -625,7 +632,8 @@ static func aplicar_progresion(nombre: String) -> String:
 		Repertoire.libro = String(p.get("libro", ""))
 	var cap: Array = p.get("capacidad", [0, 0])
 	Repertoire.fijar_capacidad(int(cap[0]), int(cap[1]))
-	Repertoire.set_active(PackedStringArray(p["sellos"]), PackedStringArray(p["glifos"]))
+	Repertoire.kit_de_demo = Repertoire.KITS_DE_DEMO.has(clave)          # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`)
+	Repertoire.set_active(PackedStringArray(p["sellos"]), PackedStringArray(glifos_del_kit(clave)))
 	return clave
 
 

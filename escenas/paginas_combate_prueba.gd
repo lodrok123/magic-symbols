@@ -42,7 +42,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
-	Hechizo.MURO_POR_GEOMETRIA = false      # 27/11: que el interruptor experimental no se filtre a otras escenas ni pruebas
+	Hechizo.MURO_POR_GEOMETRIA = true      # 28/11: el valor de serie (encendido); la tecla B lo apaga para comparar con la barrera y esto lo devuelve al salir
 
 
 func _montar() -> void:

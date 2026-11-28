@@ -492,6 +492,58 @@ func _escenario() -> void:
 		await avanzar_s(1.0 / 30.0)
 	_ok("7b tras limpiar, las tres pozas vuelven a estar libres (agua otra vez en %.1f s)" % (reloj.t - t_lib), co.pozas_libres().size() == 3, "libres %s" % str(co.pozas_libres()))
 
+	# --- 7d · 28/11 (Pablo: «la línea vertical levanta también el muro de tierra»; barrera fuera de la demo): tierra + ᛁ VERTICAL tapa la poza igual que tierra + barrera ---
+	Hechizo.MURO_POR_GEOMETRIA = true
+	await _destapar()
+	_limpiar_hechizos()
+	_sumergir()
+	await avanzar_s(0.5)
+	var lago_d: float = _agua_lago()
+	var salio_d: bool = _lanzar_en("tierra", ["linea_z"], POZAS[1], Vector2i(7, 8))
+	await avanzar_s(0.8)
+	var bl_d: Dictionary = _bloque_en(POZAS[1])
+	_ok("7d tierra + ᛁ vertical real sobre la poza (7,5) SALE y levanta un bloque (%d bloque, altura %d)" % [lanzador._bloques.size(), Terreno3D.altura_en(POZAS[1])],
+		salio_d and not bl_d.is_empty() and Terreno3D.altura_en(POZAS[1]) >= 1)
+	_ok("7d … y la deja NO libre (ya no es agua) mientras las otras dos siguen libres", not co.poza_libre(POZAS[1]) and not Lanzador3D.es_agua(POZAS[1]) and co.poza_libre(POZAS[0]) and co.poza_libre(POZAS[2]))
+	_ok("7d el agua que aparta no se pierde (lago %.3f → %.3f)" % [lago_d, _agua_lago()], absf(_agua_lago() - lago_d) < 0.02 * maxf(lago_d, 0.001))
+	_limpiar_hechizos()
+	await avanzar_s(0.5)
+	co._salir_por(POZAS[2], false)
+	var salio_coca_d: bool = _lanzar_en("tierra", ["linea_z"], POZAS[2], Vector2i(9, 7))
+	await avanzar_s(0.8)
+	_ok("7d con la Coca emergida en la poza (9,4) tampoco se construye con ᛁ vertical (se rechaza antes de cobrar)", not salio_coca_d and _bloque_en(POZAS[2]).is_empty() and Terreno3D.altura_en(POZAS[2]) == 0 and co.poza_libre(POZAS[2]), "el hechizo salió: %s" % str(salio_coca_d))
+	_limpiar_hechizos()
+	_sumergir()
+	await avanzar_s(0.5)
+	var salio_agua_d: bool = _lanzar_en("tierra", ["linea_z"], Vector2i(6, 5), Vector2i(6, 8))
+	await avanzar_s(0.8)
+	_ok("7d tierra + ᛁ vertical sobre agua que NO es poza (6,5): no levanta nada y sigue siendo agua", _bloque_en(Vector2i(6, 5)).is_empty() and Terreno3D.altura_en(Vector2i(6, 5)) == 0 and Lanzador3D.es_agua(Vector2i(6, 5)), "el hechizo salió: %s" % str(salio_agua_d))
+	_limpiar_hechizos()
+	await avanzar_s(0.5)
+	var salio_h: bool = _lanzar_en("tierra", ["linea_x"], POZAS[1], Vector2i(7, 8))      # la horizontal es el haz de púas: no construye
+	await avanzar_s(0.8)
+	_ok("7d tierra + ᛁ HORIZONTAL (el haz de púas) no tapa la poza", _bloque_en(POZAS[1]).is_empty() and co.poza_libre(POZAS[1]), "el hechizo salió: %s" % str(salio_h))
+	_limpiar_hechizos()
+	await avanzar_s(0.5)
+	# las tres pozas con hechizos reales de tierra + ᛁ vertical → la Coca queda varada
+	var t_tres_d: float = reloj.t
+	var lanzados_d: int = 0
+	for par_d in [[Vector2i(5, 4), Vector2i(5, 7)], [Vector2i(7, 5), Vector2i(7, 8)], [Vector2i(9, 4), Vector2i(9, 7)]]:
+		var intentos_d: float = 0.0
+		var hecho_d: bool = false
+		while not hecho_d and intentos_d < 8.0:
+			hecho_d = _lanzar_en("tierra", ["linea_z"], par_d[0], par_d[1])
+			if not hecho_d:
+				intentos_d += await avanzar_s(0.2)
+		if hecho_d:
+			lanzados_d += 1
+			await avanzar_s(0.3)
+			while not jugador.puede_lanzar() and reloj.t - t_tres_d < 12.0:
+				await avanzar_s(0.1)
+	var tapadas_d: int = 3 - co.pozas_libres().size()
+	_ok("7d las tres pozas se tapan con tierra + ᛁ vertical reales (lanzados %d de 3, tapadas %d, en %.1f s)" % [lanzados_d, tapadas_d, reloj.t - t_tres_d], lanzados_d == 3 and tapadas_d == 3)
+	_limpiar_hechizos()
+	await avanzar_s(1.0)
 	# --- 7c · el aviso rojo solo vive en POSE (y su destello en CHORRO): en cualquier otra fase se quita ---
 	co.set_physics_process(false)
 	_poner_jugadora(Vector2i(5, 8), 100.0)

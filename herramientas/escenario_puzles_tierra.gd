@@ -1,13 +1,14 @@
 extends "res://herramientas/escenario_base.gd"
 ## Escenario · los siete PUZLES DE TIERRA del LABORATORIO (21/11/2026, Juego): T1 «Placa a distancia», T2 «Dos placas, una roca y la tierra», T3 «Desvía el arroyo», T4 «Puente de suelo», T5 «Escudo contra flechas»,
-## T6 «Bloque de enlace» y T7 «Sella la mámoa». Carga laboratorios/LabPuzlesTierra3D.tscn (kit `demo`: fuego, agua y tierra; flecha, línea, barrera, altura, ᚱ y ᛒ) y juega cada sala con hechizos de verdad (los que saldrían del libro:
+## T6 «Bloque de enlace» y T7 «Sella la mámoa». Carga laboratorios/LabPuzlesTierra3D.tscn (kit `demo`: fuego, agua y tierra; flecha, línea, ᚱ y ᛒ: 28/11, sin barrera ni altura) y juega cada sala con hechizos de verdad (los que saldrían del libro:
 ## `place_element` + `place_sigil` + `lanzar_pagina_ya`, con el origen en el punto apuntado para lo que nace donde apuntas) y andando de verdad con las teclas. Dos pasadas, como los demás escenarios de laboratorio:
 ##   · `natural`  (por defecto): la vía de la jugadora (hechizos), con sus CONTROLES (lo que NO debe resolver el puzle: el hechizo equivocado, el sitio equivocado, la tierra caducada).
 ##   · `botones`  (escenario_puzles_tierra_botones.gd): el botón `!` y la placa `@` de cada sala, que separan «falla el hechizo» de «falla el disparador».
 ## Lo que se abre, se llena o se rompe no se deshace, así que cada vía que necesita la sala intacta RECARGA la escena (`_recargar`: libera la maqueta y vuelve a cargarla).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_puzles_tierra.gd
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_puzles_tierra_botones.gd
-## CÓMO SE LANZA (lo que se mide en el lab, no lo que dice el papel): un sólido quieto de tierra (tierra sola = losa, tierra + barrera = bloque) NACE DONDE SE APUNTA (a ≤ 3 casillas) y dura 7 s (no los 25 s de `construir_tierra`: el volumen V2 trae su
+## 28/11 (Pablo: «la línea vertical levanta también el muro de tierra»; barrera fuera de la demo): el BLOQUE de tierra que antes era `tierra + barrera` se lanza ahora con `tierra + ᛁ vertical` (`Hechizo.MURO_POR_GEOMETRIA`, encendido de serie); el resto de la prueba no cambia.
+## CÓMO SE LANZA (lo que se mide en el lab, no lo que dice el papel): un sólido quieto de tierra (tierra sola = losa, tierra + ᛁ vertical = bloque) NACE DONDE SE APUNTA (a ≤ 3 casillas) y dura 7 s (no los 25 s de `construir_tierra`: el volumen V2 trae su
 ## `persiste`); tierra + flecha es un proyectil que NO construye; tras lanzar la jugadora queda ~1,6 s quieta. Por eso `_lanzar_en` pasa el origen = la casilla apuntada.
 
 const RUTA_LAB: String = "res://laboratorios/LabPuzlesTierra3D.tscn"
@@ -187,8 +188,8 @@ func _t1() -> void:
 	_ok("T1.6 tierra + flecha sale (es un proyectil: no construye nada)", _lanzar_en("tierra", ["flecha"], Vector2i(7, 6), Vector2i(4, 6)))
 	await avanzar_s(2.0)
 	_ok("T1.7 tierra + flecha no levanta tierra (bloques %d, losas %d): la placa sigue libre" % [_bloques_vivos(), Terreno3D.plataformas_tierra.size()], not _activo(peso) and not _abierta(puerta) and _bloques_vivos() == 0 and Terreno3D.plataformas_tierra.is_empty())
-	# La vía natural: tierra + barrera nace donde se apunta (la casilla de la isla, a 3 casillas).
-	_ok("T1.8 tierra + barrera apuntando a la isla (7,6) desde (4,6) sale", _lanzar_en("tierra", ["barrera"], Vector2i(7, 6), Vector2i(4, 6)))
+	# La vía natural: tierra + ᛁ vertical nace donde se apunta (la casilla de la isla, a 3 casillas).
+	_ok("T1.8 tierra + ᛁ vertical apuntando a la isla (7,6) desde (4,6) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(7, 6), Vector2i(4, 6)))
 	await avanzar_s(0.8)
 	_ok("T1.9 el bloque de tierra (%d vivos) PESA sobre la placa: la pisa (activa %s)" % [_bloques_vivos(), str(_activo(peso))], _bloques_vivos() == 1 and _activo(peso))
 	_ok("T1.10 … y la puerta se abre", _abierta(puerta) and not Terreno3D.bloqueada(Vector2i(4, 3)))
@@ -252,7 +253,7 @@ func _t2() -> void:
 		_ok("T2.21 la placa @ (15,7) abre la puerta por su regla", q["placa"].veces == 1 and _abierta(q["puerta"]))
 		return
 	# (a) Solo la tierra, sin roca: no basta.
-	_ok("T2.3 tierra + barrera sobre la placa B (14,5) desde (12,6) sale", _lanzar_en("tierra", ["barrera"], Vector2i(14, 5), Vector2i(12, 6)))
+	_ok("T2.3 tierra + ᛁ vertical sobre la placa B (14,5) desde (12,6) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(14, 5), Vector2i(12, 6)))
 	await avanzar_s(0.8)
 	_ok("T2.4 el bloque pisa la placa B pero con la A libre la puerta sigue CERRADA", _activo(pb) and not _activo(pa) and not _abierta(puerta))
 	var cae_a: float = await _esperar(func() -> bool: return not _activo(pb), 12.0)
@@ -261,7 +262,7 @@ func _t2() -> void:
 	_ok("T2.6 se empuja la roca al norte sobre la placa A (10,5)", await _empujar_roca_t2(roca))
 	_ok("T2.7 la roca pesa 1 y pisa la placa A (la jugadora no cuenta) pero con la B libre la puerta sigue cerrada", _activo(pa) and not _activo(pb) and not _abierta(puerta))
 	# (c) Las dos a la vez.
-	_ok("T2.8 tierra + barrera sobre la placa B desde (12,6) sale otra vez", _lanzar_en("tierra", ["barrera"], Vector2i(14, 5), Vector2i(12, 6)))
+	_ok("T2.8 tierra + ᛁ vertical sobre la placa B desde (12,6) sale otra vez", _lanzar_en("tierra", ["linea_z"], Vector2i(14, 5), Vector2i(12, 6)))
 	var t_bloque: float = reloj.t
 	await avanzar_s(0.8)
 	_ok("T2.9 con la roca en A y la tierra en B la puerta se ABRE", _activo(pa) and _activo(pb) and _abierta(puerta))
@@ -272,9 +273,9 @@ func _t2() -> void:
 	# (d) La tierra también vale para las dos: dos bloques.
 	await _recargar()
 	q = _sala("T2")
-	_lanzar_en("tierra", ["barrera"], Vector2i(10, 5), Vector2i(11, 7))
+	_lanzar_en("tierra", ["linea_z"], Vector2i(10, 5), Vector2i(11, 7))
 	await avanzar_s(0.4)
-	_lanzar_en("tierra", ["barrera"], Vector2i(14, 5), Vector2i(13, 7))
+	_lanzar_en("tierra", ["linea_z"], Vector2i(14, 5), Vector2i(13, 7))
 	await avanzar_s(0.8)
 	_ok("T2.12 dos bloques de tierra (uno en cada placa) también abren la puerta (la roca no es la única forma): bloques %d" % _bloques_vivos(), _activo(q["pa"]) and _activo(q["pb"]) and _abierta(q["puerta"]))
 
@@ -314,7 +315,7 @@ func _t3() -> void:
 	_ok("T3.3 sin presa el arroyo corre al sumidero y el vaso se queda en %.2f (< 0,30): la puerta sigue cerrada" % mx0, mx0 < 0.3 and not _abierta(puerta))
 	_ok("T3.4 el arroyo es poco profundo en la casilla de la presa (21,3): se puede construir ahí (motivo de rechazo: «%s»)" % lanzador.puede_construir_en(Vector2i(21, 3)), lanzador.puede_construir_en(Vector2i(21, 3)) == "")
 	# Control: una presa ANTES del brazo (aguas arriba) lo deja seco.
-	_ok("T3.5 tierra + barrera en el cauce ANTES del brazo (18,3) desde (18,5) sale", _lanzar_en("tierra", ["barrera"], Vector2i(18, 3), Vector2i(18, 5)))
+	_ok("T3.5 tierra + ᛁ vertical en el cauce ANTES del brazo (18,3) desde (18,5) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(18, 3), Vector2i(18, 5)))
 	var mx1: float = 0.0
 	t0 = reloj.t
 	while reloj.t - t0 < 8.5:
@@ -323,7 +324,7 @@ func _t3() -> void:
 	_ok("T3.6 la presa aguas arriba corta el agua al brazo: el vaso no sube (máx. %.2f) y la puerta sigue cerrada" % mx1, mx1 < 0.3 and not _abierta(puerta))
 	await _esperar(func() -> bool: return _bloques_vivos() == 0, 5.0)
 	# La vía natural: la presa DESPUÉS del brazo.
-	_ok("T3.7 tierra + barrera en el cauce DESPUÉS del brazo (21,3) desde (21,5) sale", _lanzar_en("tierra", ["barrera"], Vector2i(21, 3), Vector2i(21, 5)))
+	_ok("T3.7 tierra + ᛁ vertical en el cauce DESPUÉS del brazo (21,3) desde (21,5) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(21, 3), Vector2i(21, 5)))
 	var t_presa: float = reloj.t
 	await avanzar_s(1.5)
 	var seco_abajo: float = Terreno3D.agua_sim.profundidad_casilla(Vector2i(22, 3))
@@ -442,7 +443,7 @@ func _t5() -> void:
 	tr = q["trampa"]
 	cofre = q["cofre"]
 	colocar_jugador(Vector2i(4, 14))
-	_ok("T5.5 tierra + barrera apuntando a la casilla de delante de la boca (4,17) desde (4,14) sale", _lanzar_en("tierra", ["barrera"], Vector2i(4, 17), Vector2i(4, 14)))
+	_ok("T5.5 tierra + ᛁ vertical apuntando a la casilla de delante de la boca (4,17) desde (4,14) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(4, 17), Vector2i(4, 14)))
 	await avanzar_s(1.0)
 	_ok("T5.6 el bloque de tierra está en (4,17) (bloques %d)" % _bloques_vivos(), _bloques_vivos() == 1 and Terreno3D.altura_en(Vector2i(4, 17)) >= 1)
 	t0 = reloj.t
@@ -486,7 +487,7 @@ func _t6() -> void:
 	await avanzar_s(2.5)
 	_ok("T6.4 el cristal late (%d) pero sin nada sobre el HUECO (12,12) el pulso no pasa: receptor libre, puerta cerrada" % cristal.latidos, cristal.latidos >= 1 and not _activo(receptor) and not _abierta(puerta))
 	# Control 2: con el bloque pero con un pulso de FUEGO el receptor de tierra no lo acepta.
-	_ok("T6.5 tierra + barrera sobre el hueco (12,12) desde (12,11) sale", _lanzar_en("tierra", ["barrera"], Vector2i(12, 12), Vector2i(12, 11)))
+	_ok("T6.5 tierra + ᛁ vertical sobre el hueco (12,12) desde (12,11) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(12, 12), Vector2i(12, 11)))
 	await avanzar_s(0.5)
 	var lat0: int = cristal.latidos
 	_ok("T6.6 fuego + flecha al cristal sale", _lanzar_en("fuego", ["flecha"], Vector2i(9, 12), Vector2i(9, 13)))
@@ -494,7 +495,7 @@ func _t6() -> void:
 	_ok("T6.7 con el hueco tendido el pulso de FUEGO llega, pero el receptor pide tierra: libre, puerta cerrada (latidos %d → %d)" % [lat0, cristal.latidos], cristal.latidos > lat0 and not _activo(receptor) and not _abierta(puerta))
 	# La vía natural: el hueco tendido (el bloque aún vive: 7 s) y un hechizo de tierra al cristal.
 	if _bloques_vivos() == 0:
-		_lanzar_en("tierra", ["barrera"], Vector2i(12, 12), Vector2i(12, 11))
+		_lanzar_en("tierra", ["linea_z"], Vector2i(12, 12), Vector2i(12, 11))
 		await avanzar_s(0.5)
 	_ok("T6.8 tierra + flecha al cristal con el bloque sobre el hueco sale", _lanzar_en("tierra", ["flecha"], Vector2i(9, 12), Vector2i(9, 13)))
 	var t_pulso: float = await _esperar(func() -> bool: return _activo(receptor), 4.0)
@@ -505,7 +506,7 @@ func _t6() -> void:
 	# Otra forma: el pulso de la propia jugadora (tierra + flecha + ᚱ) sobre la veta, con el hueco tendido.
 	await _recargar()
 	q = _sala("T6")
-	_lanzar_en("tierra", ["barrera"], Vector2i(12, 12), Vector2i(12, 11))
+	_lanzar_en("tierra", ["linea_z"], Vector2i(12, 12), Vector2i(12, 11))
 	await avanzar_s(0.5)
 	_ok("T6.12 tierra + flecha + ᚱ pulso lanzado a la veta (10,12) desde (10,13) sale", _lanzar_en("tierra", ["flecha", "raido"], Vector2i(10, 12), Vector2i(10, 13), Vector3(1, 0, 0)))
 	var t_propio: float = await _esperar(func() -> bool: return _activo(q["receptor"]), 4.0)
@@ -550,7 +551,7 @@ func _t7() -> void:
 	_ok("T7.3 vencerlo con la mámoa abierta NO lo mata: se deshace (latente %s) y espera volver" % str(mouro.latente), not mouro.muerto and mouro.latente)
 	await avanzar_s(5.0)
 	_ok("T7.4 a los pocos segundos VUELVE de la mámoa con la vida llena (%.0f) y el cofre sigue oculto" % mouro.health, not mouro.latente and not mouro.muerto and is_equal_approx(mouro.health, 45.0) and bool(cofre.get("es_oculto")) and mouro.rebrotes_gastados == 1)
-	# Sellando: tierra + barrera sobre la mámoa y luego vencerlo.
+	# Sellando: tierra + ᛁ vertical sobre la mámoa y luego vencerlo.
 	await _recargar()
 	q = _sala("T7")
 	mamoa = q["mamoa"]
@@ -558,7 +559,7 @@ func _t7() -> void:
 	cofre = q["cofre"]
 	colocar_jugador(Vector2i(20, 11))
 	await avanzar_s(1.0)
-	_ok("T7.5 tierra + barrera sobre la mámoa (20,14) desde (20,11) (a 5 casillas del mouro: no despierta) sale", _lanzar_en("tierra", ["barrera"], Vector2i(20, 14), Vector2i(20, 11)))
+	_ok("T7.5 tierra + ᛁ vertical sobre la mámoa (20,14) desde (20,11) (a 5 casillas del mouro: no despierta) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(20, 14), Vector2i(20, 11)))
 	await avanzar_s(0.6)
 	_ok("T7.6 el bloque la TAPA (abierta = %s)" % str(mamoa.abierta), not mamoa.abierta)
 	mouro.receive_damage(1000.0)

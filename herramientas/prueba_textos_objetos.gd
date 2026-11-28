@@ -127,7 +127,8 @@ func _glifos() -> void:
 	var x: String = TextosObjetos.glifo("linea_x")
 	_ok("4 ᛁ (3/11): la 1.ª alarga 1 casilla (semieje %.2f) y cada siguiente 0,5 casillas (semieje %.2f)" % [Sigils.PASO_ANCHO_V2, Sigils.PASO_LUEGO_V2],
 		is_equal_approx(Sigils.PASO_ANCHO_V2, 0.5) and is_equal_approx(Sigils.PASO_LUEGO_V2, 0.25) and x.contains("1 casilla") and x.contains("0,5 casillas"))
-	_ok("4 ᛁ: un muro de 3 casillas pide %d (GLIFOS_ANCHO_MURO_3_V2) y el texto dice 9" % Sigils.GLIFOS_ANCHO_MURO_3_V2, Sigils.GLIFOS_ANCHO_MURO_3_V2 == 3 and x.contains("pide 3"))
+	var z: String = TextosObjetos.glifo("linea_z")      # 28/11: el muro sale de la ᛁ VERTICAL (sin barrera): su texto dice cuánto pide
+	_ok("4 ᛁ vertical (28/11): levanta un muro; uno de 3 casillas pide %d (GLIFOS_ANCHO_MURO_3_V2) y el texto lo dice" % Sigils.GLIFOS_ANCHO_MURO_3_V2, Sigils.GLIFOS_ANCHO_MURO_3_V2 == 3 and z.contains("pide 3") and z.contains("muro") and z.contains("1 casilla") and z.contains("0,5 casillas"))
 	var h: String = TextosObjetos.glifo("altura")
 	_ok("4 ᛏ (3/11): %.2f m el 1.º y cada siguiente un 15 %% menos, sin tope; 3 = 2 niveles, 6 = 3" % Sigils.PASO_ALTURA_V2, is_equal_approx(Sigils.PASO_ALTURA_V2, 0.30) and Sigils.GLIFOS_ALTURA_DOS_NIVELES_V2 == 3 and Sigils.GLIFOS_ALTURA_CUATRO_NIVELES_V2 == 11
 		and h.contains("0,30") and h.contains("3 = 2 niveles") and h.contains("6 = 3 niveles") and h.contains("decreciente"))

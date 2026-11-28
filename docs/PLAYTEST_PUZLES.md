@@ -54,8 +54,8 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | 2 | 2 | **Río de lava** (`rio_lava`) | agua + flecha, o hielo + flecha | pendiente |
 | 3 | 3 | **Puente plegado: agua o fuego** (`puente_cuerda`) | agua + flecha, o fuego + flecha | pendiente |
 | 4 | 4 | **Escondite tras el muro agrietado** (`escondite_muro`) | tierra + flecha | pendiente |
-| 5 | 7 | **Bloque de hielo en la pista** (`hielo_pista`) | tierra + barrera | pendiente |
-| 6 | 5 | **Balanza: dos rocas y un bloque de tierra** (`balanza_rocas`) | tierra + barrera | ajustes |
+| 5 | 7 | **Bloque de hielo en la pista** (`hielo_pista`) | tierra + linea | pendiente |
+| 6 | 5 | **Balanza: dos rocas y un bloque de tierra** (`balanza_rocas`) | tierra | ajustes |
 | 7 | 9 | **Presa: el barril rompe el muro del agua** (`presa_barril`) | fuego + flecha | ajustes |
 
 ## PtEmpujePulso · Empuje y pulso
@@ -115,10 +115,10 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 
 | Orden | Sala | Puzle | Necesita | Estado |
 |---|---|---|---|---|
-| 1 | 2 | **El molino y la pasarela** (`molino_paso_bajo`) | tierra + barrera | pendiente |
-| 2 | 3 | **Escudo de tierra contra las flechas** (`escudo_flechas`) | tierra + barrera | pendiente |
-| 3 | 4 | **La placa de la isla** (`placa_isla`) | tierra + barrera | pendiente |
-| 4 | 5 | **Retener el agua: tapón de tierra** (`retener_cuenca`) | tierra + barrera + agua + flecha | pendiente |
+| 1 | 2 | **El molino y la pasarela** (`molino_paso_bajo`) | tierra + linea | pendiente |
+| 2 | 3 | **Escudo de tierra contra las flechas** (`escudo_flechas`) | tierra + linea, o agua + linea | pendiente |
+| 3 | 4 | **La placa de la isla** (`placa_isla`) | tierra | pendiente |
+| 4 | 5 | **Retener el agua: tapón de tierra** (`retener_cuenca`) | tierra + linea + agua + flecha | pendiente |
 | 5 | 7 | **El molino tras la compuerta de hielo** (`molino_hielo`) | fuego + flecha | pendiente |
 
 ## PtJefeCueva · Jefe de la cueva
@@ -154,7 +154,7 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 
 | Puzle | Tipo | Necesita | Nivel de playtest | Estado |
 |---|---|---|---|---|
-| Balanza: dos rocas y un bloque de tierra (`balanza_rocas`) | premio | tierra + barrera | PtAguaTierra · 6 | ajustes |
+| Balanza: dos rocas y un bloque de tierra (`balanza_rocas`) | premio | tierra | PtAguaTierra · 6 | ajustes |
 | Voladura: barril contra el muro (`barril_muro`) | premio | fuego + flecha | PtFuego · 5 | aceptado |
 | Braseros en orden y mural de barro (`braseros_orden`) | premio | fuego + agua + flecha | PtFuego2 · 2 | pendiente |
 | Tres braseros y un cofre (`braseros_premio`) | premio | fuego + flecha | PtFuego · 2 | aceptado |
@@ -162,34 +162,51 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | Charca que hay que helar (`charca_helada`) | paso | hielo + flecha | PtHielo · 1 | pendiente |
 | Choque térmico: la roca al rojo (`choque_termico`) | premio | fuego + agua + flecha | PtFuego2 · 5 | pendiente |
 | El cofre que viene a ti (`cofre_balsa`) | premio | agua + flecha, o fuego + flecha | PtAgua2 · 6 | pendiente |
+| La columna que se tumba de puente (`columna_puente_lava`) | premio | fuego + flecha, o agua + flecha, o tierra + flecha | — | pendiente |
 | Contrafuego: setos y barril (`contrafuego`) | premio | fuego + flecha | PtFuego · 4 | aceptado |
 | Cristal dormido y receptor de fuego (`cristal_receptor`) | salida | fuego + flecha | PtFuego · 6 | aceptado |
+| El arroyo y la presa de tierra (`desvia_arroyo`) | premio | tierra + linea | — | pendiente |
+| El pozo con la placa bajo el agua (`dique_pozo_placa`) | premio | tierra + flecha | — | pendiente |
+| El cofre que pide dos placas a la vez (`dos_placas_cofre`) | premio | empujar | — | pendiente |
 | Dos riegos a la vez (`dos_riegos`) | premio | agua + linea | PtAgua2 · 1 | pendiente |
+| El dragón que se apaga con agua y la reja del botón (`dragon_agua_reja`) | premio | agua + flecha | — | pendiente |
 | El brasero tras el chorro (`dragon_brasero`) | premio | fuego + flecha | PtFuego2 · 3 | pendiente |
+| El chorro que espera tras el muro (`dragon_muro_brasero`) | premio | tierra + flecha | — | pendiente |
 | El dragón que enciende la mecha (`dragon_seto_cofre`) | premio | agua + flecha | PtAgua2 · 4 | pendiente |
 | Escondite tras el muro agrietado (`escondite_muro`) | premio | tierra + flecha | PtAguaTierra · 4 | pendiente |
-| Escudo de tierra contra las flechas (`escudo_flechas`) | premio | tierra + barrera | PtTierra2 · 2 | pendiente |
+| Escudo de tierra contra las flechas (`escudo_flechas`) | premio | tierra + linea, o agua + linea | PtTierra2 · 2 | pendiente |
 | Tres estatuas: fuego, agua, tierra (ᚱ) (`estatuas_sellos`) | premio | fuego + agua + tierra + raido + flecha | PtEmpujePulso · 4 | pendiente |
+| La fuga y la reja con plazo (`fuga_reja_reloj`) | premio | agua + flecha | — | pendiente |
 | La geoda que tumba la columna (`geoda_columna`) | premio | fuego + flecha, o agua + flecha, o tierra + flecha | PtFuego2 · 6 | pendiente |
 | Brasero bajo la gotera (`gotera_brasero`) | premio | fuego + flecha | PtFuego2 · 1 | pendiente |
-| Bloque de hielo en la pista (`hielo_pista`) | salida | tierra + barrera | PtAguaTierra · 5 | pendiente |
+| Bloque de hielo en la pista (`hielo_pista`) | salida | tierra + linea | PtAguaTierra · 5 | pendiente |
 | La roca sobre la lava enfriada (`lava_roca_peso`) | premio | agua + flecha | PtAgua2 · 2 | pendiente |
+| Los mascarones y las dos placas (`mascarones_relevo`) | premio | empujar | — | pendiente |
 | El molino tras la compuerta de hielo (`molino_hielo`) | premio | fuego + flecha | PtTierra2 · 5 | pendiente |
-| El molino y la pasarela (`molino_paso_bajo`) | salida | tierra + barrera | PtTierra2 · 1 | pendiente |
+| El molino y la pasarela (`molino_paso_bajo`) | salida | tierra + linea | PtTierra2 · 1 | pendiente |
+| Muestrario de la cueva · el kit propio (`muestrario_cueva_kit`) | premio | empujar | — | pendiente |
+| Muestrario de Lost Cave · estructuras (`muestrario_lc_estructura`) | premio | empujar | — | pendiente |
+| Muestrario de Lost Cave · la mina (`muestrario_lc_mina`) | premio | empujar | — | pendiente |
+| Muestrario de Lost Cave · vegetación, atrezo y cristales (`muestrario_lc_vida`) | premio | empujar | — | pendiente |
+| Muestrario de las ruinas · muros, arcos y puertas (`muestrario_ruinas_muros`) | premio | empujar | — | pendiente |
+| Muestrario de las ruinas · suelos, escaleras, pilares y escombros (`muestrario_ruinas_resto`) | premio | empujar | — | pendiente |
+| El muro que tapa el cauce y la balsa (`muro_cauce_balsa`) | premio | tierra + flecha | — | pendiente |
 | Pared hueca y nicho (ᚱ) (`pared_hueca_nicho`) | premio | fuego + raido, o agua + raido, o tierra + raido | PtEmpujePulso · 3 | pendiente |
 | Bloque de piedra en la pista (`piedra_pista`) | salida | empujar | PtEmpujePulso · 1 | pendiente |
 | Peso de la piedra (cofre) (`piedra_premio`) | premio | empujar | PtEmpujePulso · 2 | pendiente |
-| La placa de la isla (`placa_isla`) | premio | tierra + barrera | PtTierra2 · 3 | pendiente |
+| La placa de la isla (`placa_isla`) | premio | tierra | PtTierra2 · 3 | pendiente |
+| La placa de peso y el botón de magia (`placa_y_boton`) | premio | fuego + flecha, o agua + flecha, o tierra + flecha | — | pendiente |
 | Presa: el barril rompe el muro del agua (`presa_barril`) | premio | fuego + flecha | PtAguaTierra · 7 | ajustes |
 | Prisma: rojo y azul (`prisma_rojo_azul`) | premio | fuego + agua + flecha | PtEmpujePulso · 5 | pendiente |
 | El puente y el aliviadero (`puente_aliviadero`) | paso | fuego + flecha | PtAgua2 · 5 | pendiente |
 | Puente plegado: agua o fuego (`puente_cuerda`) | paso | agua + flecha, o fuego + flecha | PtAguaTierra · 3 | pendiente |
 | El puente de zarcillos (`puente_raices`) | paso | agua + flecha | PtAgua2 · 3 | pendiente |
 | Relé de braseros (`rele_braseros`) | salida | fuego + flecha | PtFuego · 3 | aceptado |
-| Retener el agua: tapón de tierra (`retener_cuenca`) | premio | tierra + barrera + agua + flecha | PtTierra2 · 4 | pendiente |
+| Retener el agua: tapón de tierra (`retener_cuenca`) | premio | tierra + linea + agua + flecha | PtTierra2 · 4 | pendiente |
 | Riega la placa (`riega_pulsador`) | salida | agua + flecha | PtAguaTierra · 1 | pendiente |
 | Río de lava (`rio_lava`) | paso | agua + flecha, o hielo + flecha | PtAguaTierra · 2 | pendiente |
 | El pasillo de las setas de veneno (`setas_veneno`) | premio | fuego + flecha, o agua + flecha | PtFuego2 · 4 | pendiente |
+| El tótem que enciende el brasero (`totem_a_favor`) | premio | empujar | — | pendiente |
 | Vagoneta y aguja: elige el ramal (mecanismo) (`vagoneta_aguja`) | salida | fuego + flecha, o agua + flecha, o tierra + flecha | PtVagonetas · 4 | aceptado |
 | Vagoneta lanzada contra el muro (mecanismo) (`vagoneta_boton`) | premio | fuego + flecha, o agua + flecha, o tierra + flecha | PtVagonetas · 3 | aceptado |
 | Vagoneta por la curva (a mano) (`vagoneta_curva`) | premio | empujar | PtVagonetas · 2 | pendiente |

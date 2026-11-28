@@ -47,6 +47,7 @@ func _ok(nombre: String, bien: bool, info: String = "") -> void:
 
 
 func _initialize() -> void:
+	Hechizo.MURO_POR_GEOMETRIA = false       # 28/11: esta prueba mide la receta y el volumen GENÉRICOS (ᛁz = fondo, con oráculo del camino antiguo); la regla del muro por geometría (encendida de serie) la cubre `prueba_muro_geometria`
 	await process_frame
 	Sigils.EJE_DECRECIENTE_ACTIVO = false      # 30/10: esta prueba construye volúmenes grandes con ᛁ: sin la serie decreciente (cada ᛁ suma 0,25 fijo) se llega a ellos
 	Sigils.HAZ_ACTIVO = false         # 21/10: ᛁ sola ahora es un rayo (prueba_haz.gd); esta prueba mide la materia de los VOLÚMENES estirados (X×6, Z×6…), que siguen existiendo con barrera o por el laboratorio
