@@ -4275,10 +4275,12 @@ const FONDO_PARED_CUEVA: float = 0.5
 const SOLAPE_PARED_CUEVA: float = 1.2
 ## 28/11: false = el estrechamiento solo vale para los TABIQUES (muro de 1 casilla entre dos suelos). En muros de 2+ casillas estrechar la cara deja un hueco con el suelo
 ## a la vista entre ella y la roca de detrás (fotos en docs/capturas/muros_cueva_2026-11-28/*opcion_todo_estrecho*). Ponerlo a true para ver ese resultado.
-const ESTRECHAR_MUROS_GRUESOS: bool = true
+## Pablo (28/11, vistas las fotos con relleno): se queda en false, «tabiques finos». El objetivo es que la masa visual de los muros no sea elevada (es terreno no útil salvo para esconder
+## tesoros): eso se consigue en el MAPA (menos casillas de muro macizo, más tabiques), no vaciando las piezas.
+const ESTRECHAR_MUROS_GRUESOS: bool = false
 ## 28/11: el relleno oscuro de las casillas `#` (ver `_construir_relleno_cueva`): interruptor, altura sobre el suelo en u (la roca mide ~2,2; cerca de la coronación se lee como macizo, a ras
 ## de suelo como un foso) y color (casi negro con un punto del azul de la penumbra de la cueva).
-const RELLENO_CUEVA_ACTIVO: bool = true
+const RELLENO_CUEVA_ACTIVO: bool = false      # 28/11: descartado con los muros gruesos estrechos (se leía como láminas con franjas oscuras); se deja el código por si se retoma
 const ALTO_RELLENO_CUEVA: float = 0.05
 const COLOR_RELLENO_CUEVA: Color = Color(0.045, 0.07, 0.15)
 const DECOR_CUEVA: Array =["estalagmitas_a", "estalagmitas_b", "rocas_pequenas", "estalagmitas_a", "piedras"]
