@@ -298,7 +298,7 @@ func _tierra_vacio() -> void:
 	_ok("V2c …y ya no está en camino: se pisa", not lanzador.losa_en_camino(v) and Terreno3D.plataformas_tierra.has(v))
 	await avanzar(3)
 	_ok("V3 la casilla SE PISA mientras dura (cota %.2f sobre un suelo de %.2f)" % [Terreno3D.y_pies(v), Terreno3D.alto_suelo], Terreno3D.plataformas_tierra.has(v) and Terreno3D.pisable(v, 0, false, 1, false)
-		and _c(Terreno3D.y_pies(v), Terreno3D.alto_suelo + Lanzador3D.ALTO_PLATAFORMA_TIERRA))
+		and _c(Terreno3D.y_pies(v), Terreno3D.alto_suelo + Lanzador3D.ALTO_LOSA_SUELO))       # ronda 5: las losas del suelo, a 0,20 m (no a los 0,45 del escalón de tierra)
 	lanzador._avanzar_caducidades(vida - 0.5)
 	_ok("V4 a falta de medio segundo sigue ahí", Terreno3D.plataformas_tierra.has(v))
 	lanzador._avanzar_caducidades(1.0)

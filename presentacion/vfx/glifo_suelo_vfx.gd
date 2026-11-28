@@ -16,6 +16,13 @@ const T_ILUMINA_S: float = 0.08
 const T_APAGA_S: float = 0.45
 const COLOR_ESCARCHA: Color = Color(0.86, 0.93, 0.99)       ## la de `HieloPaleta.ESCARCHA`
 const COLOR_POLVO: Color = Color(0.55, 0.40, 0.26)          ## tierra del mundo: la de `Combate3D.COLORES["tierra"]` algo más oscura
+## 28/11 (ronda 5, Pablo: «deja un anillo más fino»; la referencia en vídeo): el ANILLO de una losa del suelo al asentarse, claro y fino, que se abre desde el centro hasta poco más que el borde de la losa y se apaga.
+const ANILLO_ABRE_S: float = 0.22               ## lo que tarda en abrirse del centro al borde
+const ANILLO_DURA_S: float = 0.30               ## lo que dura en total (se apaga en el último tramo)
+const ANILLO_GROSOR: float = 0.07               ## grosor del trazo, relativo al radio (el 7 %)
+const ANILLO_RADIO_CAS: float = 0.58            ## radio final (× casilla): poco más que el borde de la losa (0,5)
+const ANILLO_CASCOTES_M: float = 0.13           ## radio de los pocos cascotes pequeños (`ImpactoTierraToy` REBOTE)
+const ANILLO_LADOS: int = 20                    ## lados del borde (muchos: se lee redondo; `tierra_anillo.gdshader` lo hace facetado)
 const ALTO_CAPA_M: float = 0.03                ## cuánto sobre el suelo se tumba lo dibujado (para no pisarse con él)
 
 static var _tex_anillo: ImageTexture = null
@@ -227,3 +234,26 @@ static func placa_hielo(lado_m: float) -> HieloToy:
 	p.name = "PlacaHielo"
 	p.definir(HieloToy.Figura.SUELO, lado_m * 0.5, 0.14, lado_m * 0.5, false)
 	return p
+
+
+
+## El anillo fino de una losa que se asienta en `pos` (la cara de arriba de la losa), hijo de `padre`: un aro claro (el claro de la tierra del juego, `ImpactoTierraToy.CENTRO_CLARO`) que se abre en `ANILLO_ABRE_S` s hasta
+## poco más que el borde y se apaga a los `ANILLO_DURA_S`, más unos pocos cascotes pequeños. Sin disco relleno ni púas (no es el GOLPE). Devuelve el aro (se libera solo).
+static func anillo_losa(padre: Node, pos: Vector3, casilla_m: float) -> Node3D:
+	if padre == null or not is_instance_valid(padre):
+		return null
+	var radio: float = casilla_m * ANILLO_RADIO_CAS
+	var aro: MeshInstance3D = TierraToy.crear_quad_suelo("AnilloLosa", 2.0 * radio, 2.0 * radio, "res://presentacion/vfx/toy/tierra_anillo.gdshader",
+		{"apertura": 0.12, "vida": 1.0, "semilla": randf(), "lados": ANILLO_LADOS, "ancho_borde": ANILLO_GROSOR, "solo_borde": 1.0, "color_borde": ImpactoTierraToy.CENTRO_CLARO}, Vector3.ZERO, 1)
+	padre.add_child(aro)
+	aro.global_position = pos + Vector3(0.0, 0.03, 0.0)
+	aro.rotation.y = randf() * TAU
+	var m: ShaderMaterial = aro.material_override as ShaderMaterial
+	var tw: Tween = aro.create_tween().set_parallel(true)
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("apertura", v), 0.12, 1.0, ANILLO_ABRE_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("vida", v), 1.0, 0.0, ANILLO_DURA_S * 0.5).set_delay(ANILLO_DURA_S * 0.5)
+	tw.chain().tween_callback(aro.queue_free)
+	var cascotes: Node3D = ImpactoTierraToy.crear(ImpactoTierraToy.Variante.REBOTE, Vector3.UP, ANILLO_CASCOTES_M)
+	padre.add_child(cascotes)
+	cascotes.global_position = pos
+	return aro

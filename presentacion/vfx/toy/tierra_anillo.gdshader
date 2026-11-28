@@ -10,6 +10,7 @@ uniform float vida : hint_range(0.0, 1.0) = 1.0;
 uniform float semilla = 0.0;
 uniform int lados = 9;
 uniform float ancho_borde : hint_range(0.02, 0.4) = 0.16;
+uniform float solo_borde : hint_range(0.0, 1.0) = 0.0;        // 28/11 (ronda 5): 1 = SOLO el borde, un ANILLO fino sin el disco de dentro (`GlifoSueloVfx.anillo_losa`); 0 = el disco de siempre
 uniform vec3 color_borde : source_color = vec3(0.76, 0.58, 0.40);
 uniform vec3 color_interior : source_color = vec3(0.40, 0.27, 0.16);
 uniform vec3 color_grieta : source_color = vec3(0.06, 0.04, 0.03);
@@ -44,6 +45,9 @@ void fragment() {
 		discard;
 	}
 	float borde = 1.0 - step(ancho_borde * apertura, rpol - r);
+	if (solo_borde > 0.5 && borde < 0.5) {
+		discard;
+	}
 	// grietas radiales negras en el interior
 	float g = 0.0;
 	for (int k = 0; k < 6; k++) {

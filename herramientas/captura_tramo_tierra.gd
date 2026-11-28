@@ -8,6 +8,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Por defecto guarda en la carpeta de capturas temporales de la sesión (fuera del repo).
 
 const RUTA: String = "res://escenas/PruebaLostCave.tscn"
+const SUFIJO: String = "_r5"          ## ronda 5 (losas a 0,20 m y anillo fino): no pisa las fotos de la ronda 4
 var _dir: String = "C:/Users/pablo/AppData/Local/Temp/claude/1a9309d146e88cf9/704388a3-b15f-4c4f-8355-cdc11c35c74d/scratchpad/tramo_capturas"
 var _cam: Camera3D = null
 
@@ -15,7 +16,7 @@ var _cam: Camera3D = null
 func _foto(nombre: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_viewport().get_texture().get_image()
-	img.save_png(_dir.path_join(nombre + ".png"))
+	img.save_png(_dir.path_join(nombre + SUFIJO + ".png"))
 	print("foto ", nombre, "  t=", snappedf(reloj.t, 0.001), "  ", img.get_size())
 
 
@@ -73,10 +74,12 @@ func _escenario() -> void:
 	_lanzar_tramo()
 	await avanzar_s(0.10)
 	await _foto("tramo_2_primera_losa")
-	await avanzar_s(0.30)
+	await avanzar_s(0.18)
 	await _foto("tramo_3_mitad")
-	await avanzar_s(0.22)
-	await _foto("tramo_4_ultima_con_anillo")
+	await avanzar_s(0.07)
+	await _foto("tramo_3b_anillo_a_medio_abrir")          # la 1.ª losa se asentó a 0,25 s: su anillo lleva ~0,10 s abriéndose
+	await avanzar_s(0.12)
+	await _foto("tramo_4_ultima_con_anillo")             # la 2.ª se asienta a 0,40 s
 	await avanzar_s(1.4)
 	await _foto("tramo_5_asentado")
 	_limpiar_losas()
@@ -89,7 +92,9 @@ func _escenario() -> void:
 	lanzador.lanzar_hechizo(h, Terreno3D.centro_de(Vector2i(15, 7), Terreno3D.y_pies(Vector2i(15, 8))), Vector3(0, 0, -1))
 	await avanzar_s(0.12)
 	await _foto("losa_2_emergiendo")
-	await avanzar_s(0.22)
+	await avanzar_s(0.21)
+	await _foto("losa_3_anillo_a_medio_abrir")
+	await avanzar_s(0.09)
 	await _foto("losa_3_asentada_con_anillo")
 	await avanzar_s(0.5)
 	await _foto("losa_4_reposo")

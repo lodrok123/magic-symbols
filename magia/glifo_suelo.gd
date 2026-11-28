@@ -35,7 +35,6 @@ const TRAMO_MAX_CAS: int = 8                   ## tope del tramo (2 + hasta 6 l�
 ## las casillas de una vez (es el aviso). Al llegarle el turno a una casilla se vuelve a mirar si se puede (`paso_tramo`): si entretanto ya no cabe, el resto del tramo se corta.
 const TRAMO_PASO_S: float = 0.15               ## retardo entre una casilla del tramo y la siguiente (la referencia: ~0,15-0,18 s por casilla)
 const TRAMO_EMERGE_S: float = 0.25             ## lo que tarda una losa en subir y asentarse (hasta entonces no se pisa)
-const RADIO_IMPACTO_LOSA: float = 0.55         ## radio (m) del impacto de tierra (anillo + cascotes) de una losa al asentarse
 const TRAMPA_VIDA_S: float = 20.0              ## lo que espera una trampa sin que nadie la pise
 const HumoToy = preload("res://presentacion/vfx/toy/humo_toy.gd")
 const VIDA_MIN_S: float = 1.0                  ## una plataforma o capa dura al menos esto (aunque la runa no traiga `persiste`)
@@ -303,13 +302,12 @@ static func paso_tramo(lanzador: Lanzador3D, tramo: Dictionary) -> bool:
 	return true
 
 
-## El impacto de tierra de una losa al asentarse (anillo que se abre + cascotes + polvo: `ImpactoTierraToy` GOLPE, que se libera solo). `y` = la cota de su cara de arriba.
+## Lo que suelta una losa (o una capa de suelo firme) al asentarse: un ANILLO FINO claro que se abre y se apaga + unos pocos cascotes pequeños (`GlifoSueloVfx.anillo_losa`; ronda 5, antes el GOLPE de `ImpactoTierraToy`,
+## un disco con púas más ancho que la losa). `y` = la cota de su cara de arriba.
 static func efecto_asentar(lanzador: Lanzador3D, c: Vector2i, y: float) -> void:
 	if lanzador == null or lanzador.mundo == null or not is_instance_valid(lanzador.mundo):
 		return
-	var imp: Node3D = ImpactoTierraToy.crear(ImpactoTierraToy.Variante.GOLPE, Vector3.UP, RADIO_IMPACTO_LOSA)
-	lanzador.mundo.add_child(imp)
-	imp.global_position = Terreno3D.centro_de(c, y)
+	GlifoSueloVfx.anillo_losa(lanzador.mundo, Terreno3D.centro_de(c, y), Terreno3D.casilla)
 
 
 ## La nubecilla de polvo (humo toon de tierra) que corre por DELANTE del frente: una bocanada al llegar el turno de cada casilla, sobre ella y empujada hacia donde va el tramo. Un solo nodo por tramo.

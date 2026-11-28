@@ -237,6 +237,9 @@ var _solideces_v2: Array = []           ## SolidezV2 vivas: lo que bloquea proye
 var _plataformas_tierra: Array[Dictionary] = []
 var _suelos: Array = []                 ## ᛒ suelo (18/11): lo plantado en una casilla que sigue vivo (GlifoSuelo: placa de hielo, capas de escarcha y de tierra, trampas). El más antiguo se retira al pasar de GlifoSuelo.MAX_VIVOS
 const ALTO_PLATAFORMA_TIERRA: float = 0.45
+## Ronda 5 (Pablo, probando el tramo: «están un poco altas»): lo que sobresale la losa que pone el glifo SUELO (el tramo con flecha, la losa suelta y la tapa de poza: las que pasan `emerge_s`) sobre la cota del borde.
+## La plataforma de tierra sola (el escalón) y el puente antiguo de barrera siguen con `ALTO_PLATAFORMA_TIERRA`. Una cota menor solo facilita andar (`Jugador3D.TOLERANCIA_SUELO` = 0,55 de escalón sin saltar).
+const ALTO_LOSA_SUELO: float = 0.20
 var _columnas: Array = []               ## alturas temporales de columnas: {celda, niveles, resta, nodo}
 var _hielo: Dictionary = {}             ## Vector2i -> {agua}: casillas heladas por un hechizo, para soltar el vapor al acabar (SIN contador: C2, 3/11)
 var _t_hielo: float = 0.0
@@ -2832,9 +2835,10 @@ func celdas_plataforma_tierra(h: Hechizo, origen: Vector3, dir: Vector3) -> Arra
 ## suelta su impacto de tierra (`GlifoSuelo.efecto_asentar`) y dura `vida` s CONTADOS DESDE QUE SE ASIENTA. Con el valor de siempre (< 0) se pisa desde el primer instante, como antes.
 func levantar_plataforma_tierra(celdas: Array[Vector2i], vida: float, base_y: float = INF, emerge_s: float = -1.0) -> void:
 	var base: float = y_pies(celdas[0]) if base_y == INF else base_y
+	var alto: float = ALTO_LOSA_SUELO if emerge_s >= 0.0 else ALTO_PLATAFORMA_TIERRA       # ronda 5: las losas del suelo son más bajas que el escalón de tierra
 	var centro: Vector3 = (centro_de(celdas[0], base) + centro_de(celdas.back(), base)) * 0.5
 	var ext: Vector2i = (celdas.back() - celdas[0]).abs() + Vector2i.ONE
-	var tamano := Vector3(float(ext.x) * Terreno3D.casilla, ALTO_PLATAFORMA_TIERRA, float(ext.y) * Terreno3D.casilla)
+	var tamano := Vector3(float(ext.x) * Terreno3D.casilla, alto, float(ext.y) * Terreno3D.casilla)
 	var pieza := Area3D.new()
 	pieza.name = "PlataformaTierra"
 	pieza.collision_layer = 1
@@ -2859,16 +2863,16 @@ func levantar_plataforma_tierra(celdas: Array[Vector2i], vida: float, base_y: fl
 			Vector3(en_pieza.x, -tamano.y * 0.5, en_pieza.z))
 		pieza.add_child(visual)
 	mundo.add_child(pieza)
-	pieza.global_position = centro - Vector3.UP * ALTO_PLATAFORMA_TIERRA * 0.5
+	pieza.global_position = centro - Vector3.UP * alto * 0.5
 	var emergiendo: bool = emerge_s >= 0.0
-	pieza.create_tween().tween_property(pieza, "global_position:y", centro.y + ALTO_PLATAFORMA_TIERRA * 0.5, emerge_s if emerge_s > 0.0 else 0.25)
+	pieza.create_tween().tween_property(pieza, "global_position:y", centro.y + alto * 0.5, emerge_s if emerge_s > 0.0 else 0.25)
 	if not emergiendo:
 		for c in celdas:
-			Terreno3D.plataformas_tierra[c] = base + ALTO_PLATAFORMA_TIERRA
-	var entrada: Dictionary = {"celdas": celdas, "nodo": pieza, "resta": maxf(vida, 1.0) + (maxf(emerge_s, 0.0) if emergiendo else 0.0)}
+			Terreno3D.plataformas_tierra[c] = base + alto
+	var entrada: Dictionary = {"celdas": celdas, "nodo": pieza, "alto": alto, "resta": maxf(vida, 1.0) + (maxf(emerge_s, 0.0) if emergiendo else 0.0)}
 	if emergiendo:
 		entrada["asienta"] = maxf(emerge_s, 0.0)
-		entrada["cota"] = base + ALTO_PLATAFORMA_TIERRA
+		entrada["cota"] = base + alto
 		entrada["base"] = base
 	_plataformas_tierra.append(entrada)
 
@@ -2938,7 +2942,7 @@ func _deshacer_plataforma_tierra(plataforma: Dictionary) -> void:
 	pieza.remove_from_group("peso")
 	pieza.set_deferred("monitorable", false)
 	var tw: Tween = pieza.create_tween()
-	tw.tween_property(pieza, "position:y", pieza.position.y - ALTO_PLATAFORMA_TIERRA, 0.2)
+	tw.tween_property(pieza, "position:y", pieza.position.y - float(plataforma.get("alto", ALTO_PLATAFORMA_TIERRA)), 0.2)       # baja lo que subió
 	tw.tween_callback(pieza.queue_free)
 
 

@@ -248,6 +248,14 @@ func _crecimiento(rune: RuneData, dir: Vector3) -> void:
 	_ok("…separadas por el paso del tramo (%.2f s, esperado %.2f ±1 fotograma)" % [float(pisa.get(c4, 0.0)) - float(pisa.get(c3, 0.0)), GlifoSuelo.TRAMO_PASO_S], absf((float(pisa.get(c4, 0.0)) - float(pisa.get(c3, 0.0))) - GlifoSuelo.TRAMO_PASO_S) <= 1.0 / 30.0 + 0.001)
 	_ok("…y cada una tarda %.2f s en asentarse desde que sale (esperado %.2f)" % [float(pisa.get(c3, 0.0)) - float(sale.get(c3, 0.0)), GlifoSuelo.TRAMO_EMERGE_S], pisa.has(c3) and absf((float(pisa[c3]) - float(sale.get(c3, 0.0))) - GlifoSuelo.TRAMO_EMERGE_S) <= 2.0 / 30.0)
 	_ok("la capa del final sale a los %.2f s (la 3.ª casilla: 2 × %.2f)" % [capa_t, GlifoSuelo.TRAMO_PASO_S], capa_t > 0.0 and absf(capa_t - 2.0 * GlifoSuelo.TRAMO_PASO_S) <= 1.0 / 30.0 + 0.001)
+	_ok("ronda 5: las losas del tramo quedan a %.2f m sobre la cota del borde (ALTO_LOSA_SUELO %.2f)" % [Terreno3D.y_pies(c3) - Terreno3D.y_pies(borde), Lanzador3D.ALTO_LOSA_SUELO], absf((Terreno3D.y_pies(c3) - Terreno3D.y_pies(borde)) - Lanzador3D.ALTO_LOSA_SUELO) < 0.001 and absf((Terreno3D.y_pies(c4) - Terreno3D.y_pies(borde)) - Lanzador3D.ALTO_LOSA_SUELO) < 0.001)
+	var escalon: Array[Vector2i] = [_primera + _paso * 6]
+	lanzador.levantar_plataforma_tierra(escalon, 5.0, Terreno3D.y_pies(borde))
+	_ok("…y la plataforma de tierra sola (el escalón, sin emersión) sigue a %.2f m (ALTO_PLATAFORMA_TIERRA)" % (Terreno3D.y_pies(escalon[0]) - Terreno3D.y_pies(borde)), absf((Terreno3D.y_pies(escalon[0]) - Terreno3D.y_pies(borde)) - Lanzador3D.ALTO_PLATAFORMA_TIERRA) < 0.001)
+	Terreno3D.plataformas_tierra.erase(escalon[0])
+	for pl in lanzador._plataformas_tierra.duplicate():
+		if (pl["celdas"] as Array).has(escalon[0]):
+			lanzador._deshacer_plataforma_tierra(pl)
 	_ok("a los 2 s está todo: las dos losas y la capa, y ya no queda ningún tramo en marcha", Terreno3D.plataformas_tierra.has(c3) and Terreno3D.plataformas_tierra.has(c4) and lanzador.suelos_vivos().size() == 1 and lanzador._tramos.is_empty())
 	# las losas se deshacen en el mismo orden en que salieron (cada una dura lo de siempre DESDE QUE SE ASIENTA)
 	var cad: Dictionary = {}
