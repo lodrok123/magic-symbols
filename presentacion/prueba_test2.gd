@@ -3603,7 +3603,7 @@ func _borde_de_muro(c: Vector2i) -> bool:
 				return true
 	return false
 
-func _poner(id_pedido: String, c: Vector2i, y: float, bloquea: bool, variar: bool = true, giro_fijo: float = -1.0) -> Node3D:
+func _poner(id_pedido: String, c: Vector2i, y: float, bloquea: bool, variar: bool = true, giro_fijo: float = -1.0, forma_local: Vector3 = Vector3.ONE, desp_local: float = 0.0) -> Node3D:
 	var id: String = _id_real(id_pedido)
 	var p: Vector3 = _centro_celda(c, y if PLANAS.has(id) else y - HUNDIR)
 	var h: int = _hash(c.x, c.y, id_pedido.length())
@@ -3612,13 +3612,20 @@ func _poner(id_pedido: String, c: Vector2i, y: float, bloquea: bool, variar: boo
 		p += Vector3(float(h % 61 - 30) / 100.0, 0.0, float((h >> 6) % 61 - 30) / 100.0) * S * 0.5
 		escala = 0.88 + float(h % 25) / 100.0
 	var giro: float = float(_giros[c]) if _giros.has(c) else (giro_fijo if giro_fijo >= 0.0 else _giro_por_defecto(id_pedido, h))
-	_registro.append([id_pedido, c, Transform3D(Basis(Vector3.UP, deg_to_rad(giro)).scaled(Vector3.ONE * escala), p), bloquea,
+	# 28/11: `forma_local` estira la pieza en SUS ejes (x = a lo largo de la cara, z = fondo; las paredes de cueva lo usan para estrecharse) y `desp_local` la
+	# desplaza en su +Z (hacia el frente). Con los valores por defecto la transformación es idéntica a la de siempre. Una escala de mundo no valdría: el eje de
+	# fondo depende del giro de cada pieza.
+	var base_giro := Basis(Vector3.UP, deg_to_rad(giro))
+	if forma_local != Vector3.ONE:
+		p += base_giro * Vector3(0.0, 0.0, desp_local)
+	var base: Basis = (base_giro * Basis.from_scale(forma_local)).scaled(Vector3.ONE * escala)
+	_registro.append([id_pedido, c, Transform3D(base, p), bloquea,
 		"marcador" if _en_marcador else "decor"])
 	if _modo_escena or (_modo_nivel and not _en_marcador):
 		return null         # el nivel viene del .tscn: lo coloca _instanciar_escena (y de ahí sale qué bloquea)
 	if bloquea:
 		_bloqueadas[c] = true
-	var t_pieza := Transform3D(Basis(Vector3.UP, deg_to_rad(giro)).scaled(Vector3.ONE * escala), p)
+	var t_pieza := Transform3D(base, p)
 	if _en_marcador and _marca_tf.has(c):
 		# 13/10: el marcador tal cual (posición, giro y escala), como lo dibuja el editor. También en los lotes: el decorado
 		# va por lotes (decorado_por_lotes) y antes el lote se llenaba con el centro de la casilla, sin la escala del marcador.
@@ -4219,6 +4226,15 @@ func _colocar_empujables() -> void:
 const GIRO_CUEVA: Dictionary = {"cueva_pared": 0.0, "cueva_esquina_ext": 0.0, "cueva_esquina_int": 0.0}
 ## Las piezas que `_pared_cueva` pone en una casilla `#`. En un nivel horneado bloquean su casilla entera (ver `_instanciar_nivel`).
 const PAREDES_CUEVA: Array = ["cueva_pared", "cueva_esquina_ext", "cueva_esquina_int"]
+## 28/11: cuánto de hondo (fondo, perpendicular a la cara que da al suelo) es ahora la pared de cueva respecto al modelo original: 1.0 = como era, 0.5 = la mitad
+## (Pablo pidió «muros más estrechos» / mitad de masa visual). Solo el kit de cueva (`paredes: kit`). Con `ESTRECHAR_MUROS_GRUESOS = false` solo afecta a los tabiques (que quedan
+## centrados en su casilla: su cara se retira ~0,5 u del borde, la colisión sigue en el borde); con true también a las caras de los muros gruesos (la cara se queda donde estaba).
+const FONDO_PARED_CUEVA: float = 0.5
+## 28/11: cuánto se alarga la pared a lo largo de su cara para solaparse con la contigua (1.0 = sin solape; con 1,08 no mejoraba nada: las rendijas de la silueta de las rocas son mayores). Medido: 1,0 → 261 juntas con hueco en la cara, 1,2 → 101. Solo las rectas.
+const SOLAPE_PARED_CUEVA: float = 1.2
+## 28/11: false = el estrechamiento solo vale para los TABIQUES (muro de 1 casilla entre dos suelos). En muros de 2+ casillas estrechar la cara deja un hueco con el suelo
+## a la vista entre ella y la roca de detrás (fotos en docs/capturas/muros_cueva_2026-11-28/*opcion_todo_estrecho*). Ponerlo a true para ver ese resultado.
+const ESTRECHAR_MUROS_GRUESOS: bool = false
 const DECOR_CUEVA: Array =["estalagmitas_a", "estalagmitas_b", "rocas_pequenas", "estalagmitas_a", "piedras"]
 
 
@@ -4253,7 +4269,44 @@ func _pared_cueva(c: Vector2i) -> void:
 					id = "cueva_esquina_int"
 					giro = 45.0 + 90.0 * float(i)
 					break
-	_poner(id, c, ALTO, true, false, fposmod(giro + float(GIRO_CUEVA.get(id, 0.0)), 360.0))
+	# 28/11 (Pablo: «ocupen la mitad de masa visual», «muros más estrechos» y «que enganchen unos con otros»): la pieza se estrecha en FONDO (z local, el eje
+	# perpendicular a la cara que mira al suelo) y se ensancha un poco a lo LARGO (x local) para que las contiguas se solapen. El alto no se toca.
+	# La cara que da al suelo se queda donde estaba (se escala alrededor del frente de la pieza y se compensa con `desp`): lo que se recorta es la parte de atrás.
+	# Las casillas sin cara al suelo (roca maciza, pilares de 3-4 vecinas) se quedan como siempre: son las que tapan el vacío detrás de los muros estrechos.
+	var f: float = FONDO_PARED_CUEVA
+	var largo: float = SOLAPE_PARED_CUEVA if id == "cueva_pared" else 1.0          # las esquinas no se alargan: asoman en diagonal e invadirían el suelo
+	var forma := Vector3(largo, 1.0, f)
+	var desp: float = _frente_pared_cueva(id) * (1.0 - f)
+	var tabique: bool = libres.size() == 2 and (int(libres[0]) + 2) % 4 == int(libres[1])
+	if tabique:
+		desp = 0.0          # tabique entre dos salas: queda centrado en la casilla (un trozo de roca de cada lado, no pegado a una de las dos caras)
+	elif libres.size() >= 3 or (libres.size() == 0 and id == "cueva_pared"):
+		forma = Vector3.ONE
+		desp = 0.0
+	elif not ESTRECHAR_MUROS_GRUESOS:
+		# Probado el 28/11: en un muro de 2 o más casillas, estrechar solo la cara deja entre ella y la roca maciza de detrás (o entre las dos caras de un muro de 2) un
+		# hueco por el que se ve el suelo; y las esquinas estrechadas abren más rendijas con sus vecinas. Solo se estrechan los
+		# tabiques; aquí queda el solape a lo largo y el fondo de siempre.
+		forma = Vector3(largo, 1.0, 1.0)
+		desp = 0.0
+	_poner(id, c, ALTO, true, false, fposmod(giro + float(GIRO_CUEVA.get(id, 0.0)), 360.0), forma, desp)
+
+
+## 28/11: cuánto avanza hacia el suelo el frente de la pieza `id` desde su centro (z máxima de su caja, en u, a escala 1). Con eso se estrecha la pared sin mover su cara.
+var _frente_cueva: Dictionary = {}
+func _frente_pared_cueva(id: String) -> float:
+	if _frente_cueva.has(id):
+		return float(_frente_cueva[id])
+	var zmax: float = -1e9
+	for parte in _plantilla(id):
+		var m: Mesh = (parte as Array)[0] as Mesh
+		if m == null:
+			continue
+		zmax = maxf(zmax, (((parte as Array)[1] as Transform3D) * m.get_aabb()).end.z)
+	if zmax < -1e8:
+		zmax = 0.0
+	_frente_cueva[id] = zmax
+	return zmax
 
 
 func _suelo_de_cueva(q: Vector2i) -> bool:
