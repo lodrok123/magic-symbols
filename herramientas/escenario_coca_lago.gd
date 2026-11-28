@@ -10,6 +10,8 @@ extends "res://herramientas/escenario_base.gd"
 ##   6. con el hueco TAPADO (tierra + suelo + flecha real desde la casilla de al lado): golpea la tapa, la rompe, pierde DANO_TAPA y queda ATURDIDA;
 ##   7. aturdida, pasado ATURDIDA_S se hunde y sigue el ciclo.
 ##   8. el CHORRO deshace las losas que cruza (la tapa del hueco que queda en su línea) y deja en paz las que no; un muro de tierra delante lo recorta y la losa de detrás se salva.
+##   8b. ANTICIPACIÓN: antes de salir elige poza y la hace burbujear AVISO_EMERGE_S, y sale por esa; si se la tapan durante el aviso, elige otra y vuelve a avisar; antes de escupir se echa
+##       muy atrás, abre la boca y tiembla.
 ##   9. FASES POR VIDA: la fila de la orilla (cauce seco) se pisa y no es agua; al bajar de 2/3 de vida cambia a la fase 2, se hunde aunque esté aturdida, tarda más en salir y la orilla
 ##      se INUNDA de verdad (agua del juego); al bajar de 1/3, fase 3: se abre otro hueco de cola, tapable; acecha menos tiempo; `reiniciar` la devuelve a la fase 1 y lo inundado se queda.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca_lago.gd
@@ -275,6 +277,42 @@ func _escenario() -> void:
 	await avanzar_s(0.3)
 	_ok("8 con un muro de tierra real delante (salió %s, en (5,7)) el chorro se recorta (%.1f u) y la losa de detrás se salva" % [str(muro8), co._largo_u],
 		muro8 and co.chorro_cortado() and co._largo_u < 2.2 * Terreno3D.casilla and co.losas_rotas == r1 and co.hueco_tapado(HUECOS[2]))
+	await _limpiar()
+
+	# --- 8b · anticipación (28/11, Pablo: «falta más anticipación, todo es muy rápido. Haz movimientos exagerados») ---
+	_poner_jugadora(Vector2i(5, 10))
+	co._quitar_aviso()
+	co.vida = co.vida_max
+	co._ataques = 0
+	co._espera_extra = 0.0
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	var av0: int = co.avisos_salida
+	var bu0: int = co.burbujeos
+	var em0: int = co.emergencias
+	await avanzar_s(Coca3D.BAJO_AGUA_S + 0.5)
+	var anunciada: Vector2i = co._proxima
+	_ok("8b antes de salir AVISA: a mitad del aviso ya ha elegido poza %s, la hace burbujear (%d salpicaduras) y sigue sumergida" % [str(anunciada), co.burbujeos - bu0],
+		co.fase == Coca3D.Fase.SUMERGIDA and co.avisos_salida == av0 + 1 and co.burbujeos - bu0 >= 2 and POZAS.has(anunciada) and co.emergencias == em0)
+	var t_av: float = reloj.t
+	await _esperar_fase(Coca3D.Fase.EMERGE, 2.0)
+	var aviso_duro: float = reloj.t - t_av + 0.5
+	_ok("8b … y sale por la poza anunciada, AVISO_EMERGE_S después (%.2f s de %.1f)" % [aviso_duro, Coca3D.AVISO_EMERGE_S], co.celda == anunciada and absf(aviso_duro - Coca3D.AVISO_EMERGE_S) < 0.15)
+	await _esperar_fase(Coca3D.Fase.POSE, Coca3D.EMERGE_S + Coca3D.ACECHA_S + 1.0)
+	await avanzar_s(Coca3D.POSE_S * 0.92)
+	var atras: float = co._pose[3].z
+	_ok("8b antes de escupir se echa MUY atrás (el final del cuello a %.2f u por detrás de la poza y a %.2f de alto), abre la boca (%.2f rad) y tiembla (%.3f u)" % [-atras, co._pose[3].y, co._apertura, co._tiembla],
+		co.fase == Coca3D.Fase.POSE and atras < -1.5 and co._pose[3].y > 3.0 and co._apertura > 0.3 and co._tiembla > 0.05)
+	await _esperar_fase(Coca3D.Fase.HUNDE, 3.0)
+	# le tapan la poza anunciada durante el aviso
+	co._quitar_aviso()
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	await avanzar_s(Coca3D.BAJO_AGUA_S + 0.4)
+	var anunciada2: Vector2i = co._proxima
+	var tapa2: Array[Vector2i] = [anunciada2]
+	lanzador.levantar_plataforma_tierra(tapa2, 600.0, Terreno3D.alto_suelo)
+	await _esperar_fase(Coca3D.Fase.EMERGE, 4.0)
+	_ok("8b si le tapan la poza anunciada %s durante el aviso, elige otra y vuelve a avisar: sale por %s" % [str(anunciada2), str(co.celda)],
+		co.fase == Coca3D.Fase.EMERGE and co.celda != anunciada2 and POZAS.has(co.celda) and co.avisos_salida >= av0 + 3)
 	await _limpiar()
 
 	# --- 9 · fases por vida ---

@@ -204,7 +204,7 @@ func _escenario() -> void:
 	var seguidas: bool = true
 	var t_ciclo: float = 0.0
 	var aviso_de_mas: int = 0                                   # fotogramas en que hay un aviso rojo vivo sin estar en POSE ni CHORRO (su destello)
-	while t_ciclo < 7.0:
+	while t_ciclo < 11.0:                                      # 28/11: con la anticipación (aviso de salida, pose larga) el ciclo dura ~8,7 s
 		t_ciclo += await avanzar_s(1.0 / 30.0)
 		if co.fase != fases.back():
 			fases.append(co.fase)

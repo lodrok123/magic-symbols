@@ -39,16 +39,16 @@ enum Fase { SUMERGIDA, EMERGE, ACECHA, POSE, CHORRO, HUNDE, VARADA, CALMA, POSE_
 #  Y al emerger y al hundirse SALPICA (ella, el arco y la cola): `Vfx3D.salpicadura`.
 # ---------------------------------------------------------------------------------------------------------------------
 static var MORDISCO_ALCANCE_CASILLAS: float = 2.4
-static var POSE_MORDISCO_S: float = 0.7
+static var POSE_MORDISCO_S: float = 1.2             ## 28/11 (Pablo: «falta más anticipación, todo es muy rápido»): antes 0,7
 static var MUERDE_S: float = 0.25
-static var MORDIDA_S: float = 1.4
+static var MORDIDA_S: float = 1.8
 static var DANO_MORDISCO: float = 25.0
 static var RADIO_MORDISCO: float = 1.0              ## radio (u) del círculo del mordisco
 static var DANO_MURO: float = 20.0                  ## lo que pierde al estrellarse contra un sólido
 static var DANO_PUAS: float = 20.0                  ## lo que pierde al clavarse las púas
 static var ATURDIDA_S: float = 2.5
 static var COLA_ALCANCE_CASILLAS: float = 2.5       ## a cuánto de la jugadora tiene que haber un hueco para que use la cola
-static var COLA_AVISO_S: float = 0.9
+static var COLA_AVISO_S: float = 1.4                ## antes 0,9
 static var COLA_GOLPE_S: float = 0.8
 static var COLA_RADIO: float = 1.6                  ## radio (u) del barrido de la cola alrededor del hueco
 static var DANO_COLA: float = 15.0
@@ -60,18 +60,23 @@ static var DANO_TAPA: float = 25.0                  ## lo que pierde al golpear 
 # Y en cada fase acecha menos tiempo (ACECHA_POR_FASE). La sala no se seca: `reiniciar` la devuelve a la fase 1 de vida, pero lo inundado se queda.
 static var FASE_2_VIDA: float = 2.0 / 3.0
 static var FASE_3_VIDA: float = 1.0 / 3.0
-static var CAMBIO_FASE_S: float = 2.2                ## lo que tarda de más en volver a salir tras cambiar de fase
+static var CAMBIO_FASE_S: float = 3.0                ## lo que tarda de más en volver a salir tras cambiar de fase
 static var ACECHA_POR_FASE: Array = [1.0, 0.85, 0.7] ## × ACECHA_S en las fases 1, 2 y 3
 const COLA_HUECO_ESCALA: float = 1.25               ## la cola que sale por un hueco, respecto a la del lago (se ve de cerca y tiene que leerse)
 const MORRO_DELANTE: float = 1.31                   ## lo que sobresale el morro por delante del final del cuello (u)
 
 static var VIDA: float = 150.0
 static var BAJO_AGUA_S: float = 1.2
-static var EMERGE_S: float = 0.7
-static var ACECHA_S: float = 1.5
-static var POSE_S: float = 0.6
+## 28/11 (Pablo: «falta más anticipación, todo es muy rápido. Haz movimientos exagerados»): la PREPARACIÓN de cada cosa es larga y amplia y el golpe sigue siendo seco (T_CHORRO_A_LANZADA, MUERDE_S).
+## Antes: emerger 0,7 · acechar 1,5 · pose 0,6 · hundirse 0,6, y salía del agua sin avisar.
+static var AVISO_EMERGE_S: float = 1.0              ## antes de salir, la poza elegida BURBUJEA y salpica este tiempo (se ve por dónde va a salir)
+static var EMERGE_S: float = 1.0
+static var ACECHA_S: float = 1.8
+static var POSE_S: float = 1.2
 static var CHORRO_S: float = 0.8
-static var HUNDE_S: float = 0.6
+static var HUNDE_S: float = 0.9
+static var FRACCION_RECOGER: float = 0.65           ## qué parte de la pose (del chorro y del mordisco) tarda en echarse atrás; el resto, quieta y temblando
+static var TEMBLOR_POSE: float = 0.09               ## cuánto tiembla la cabeza (u) al final de la pose, cuando ya va a soltar
 static var VARADA_S: float = 4.0
 static var ALCANCE_CHORRO_CASILLAS: float = 6.0
 static var ANCHO_CHORRO: float = 0.5                ## media anchura del aviso y de su golpe
@@ -104,7 +109,7 @@ const POSES: Dictionary = {
 	"varada": [Vector3(0, 0, 0), Vector3(0, 0.5, 0.8), Vector3(0, 0.3, 2.0), Vector3(0, 0.35, 3.0)],
 	"calma": [Vector3(0, 0, 0), Vector3(0, 1.0, -0.2), Vector3(0, 1.9, 0.1), Vector3(0, 1.9, 0.8)],
 }
-enum Suave { SUAVE, REBOTE }
+enum Suave { SUAVE, REBOTE, ANTICIPA }
 
 # ---------------------------------------------------------------------------------------------------------------------
 #  LOS MODELOS DE MESHY (28/11; arte/meshy/PROMPTS_COCA.md): cuatro piezas sueltas, sin rig, cada una normalizada a 1 en su eje largo.
@@ -145,19 +150,21 @@ const ESCALA_RUNA_MODELO: float = 2.2
 const POSES_MODELO: Dictionary = {
 	"hundida": [Vector3(0, -4.8, 0), Vector3(0, -4.2, 0), Vector3(0, -3.6, 0), Vector3(0, -3.0, 0)],
 	"erguida": [Vector3(0, 0, 0), Vector3(0, 0.9, -0.35), Vector3(0, 1.8, -0.35), Vector3(0, 2.5, 0.0)],
-	"recogida": [Vector3(0, 0, 0), Vector3(0, 1.1, -0.9), Vector3(0, 2.2, -1.3), Vector3(0, 2.7, -0.9)],
+	"recogida": [Vector3(0, 0, 0), Vector3(0, 1.3, -1.5), Vector3(0, 2.8, -2.2), Vector3(0, 3.3, -1.7)],      # 28/11: mucho más atrás y más alta (antes acababa en 2,7 / −0,9): se ve que va a escupir
+	"amenaza": [Vector3(0, 0, 0), Vector3(0, 1.6, -1.1), Vector3(0, 3.2, -1.2), Vector3(0, 3.7, -0.2)],       # antes de morder: se alza todo lo que da y mira abajo, a la jugadora
+	"asoma": [Vector3(0, 0, 0), Vector3(0, 1.2, -0.3), Vector3(0, 2.5, -0.3), Vector3(0, 3.4, 0.1)],          # al emerger se pasa de alta y luego se asienta en «erguida»
 	"lanzada": [Vector3(0, 0, 0), Vector3(0, 1.0, 0.4), Vector3(0, 0.5, 1.6), Vector3(0, 0.95, 2.1)],      # baja: el haz de agua sale horizontal de la boca, a la altura del pecho de la jugadora
 	"varada": [Vector3(0, 0, 0), Vector3(0, 0.9, 0.7), Vector3(0, 0.45, 1.9), Vector3(0, 0.7, 2.6)],
 	"calma": [Vector3(0, 0, 0), Vector3(0, 0.9, -0.3), Vector3(0, 1.7, -0.2), Vector3(0, 2.3, 0.2)],
 }
 ## Cabeceo de la cabeza en cada pose (rad; 0 = hocico horizontal, positivo = mira hacia abajo).
-const CABECEO: Dictionary = {"hundida": 0.0, "erguida": 0.35, "recogida": -0.2, "lanzada": 0.08, "varada": 0.05, "calma": 0.5}
+const CABECEO: Dictionary = {"hundida": 0.0, "erguida": 0.35, "recogida": -0.55, "amenaza": 0.75, "asoma": 0.1, "lanzada": 0.08, "varada": 0.05, "calma": 0.5}
 ## Las alas en cada fase: [barrido hacia atrás (rad; 0 = abiertas de lado, 1,4 = plegadas contra el lomo), alzado (rad; positivo = puntas arriba)].
 const ALAS_FASE: Dictionary = {
-	Fase.SUMERGIDA: [1.4, -0.9], Fase.EMERGE: [1.0, -0.35], Fase.ACECHA: [0.9, -0.25], Fase.POSE: [0.15, 0.35],
-	Fase.CHORRO: [0.45, 0.1], Fase.HUNDE: [1.4, -0.9], Fase.VARADA: [0.1, -0.35], Fase.CALMA: [1.2, -0.6],
-	Fase.POSE_MORDISCO: [0.3, 0.3], Fase.MUERDE: [1.0, -0.2], Fase.MORDIDA: [0.4, -0.3], Fase.ATURDIDA: [0.2, -0.4],
-	Fase.COLA_AVISO: [0.6, 0.2], Fase.COLA_GOLPE: [0.6, 0.2],
+	Fase.SUMERGIDA: [1.4, -0.9], Fase.EMERGE: [0.1, 0.6], Fase.ACECHA: [0.9, -0.25], Fase.POSE: [0.0, 0.75],        # 28/11: sale con las alas abiertas de golpe y las abre del todo al recogerse
+	Fase.CHORRO: [1.2, -0.35], Fase.HUNDE: [1.4, -0.9], Fase.VARADA: [0.1, -0.35], Fase.CALMA: [1.2, -0.6],
+	Fase.POSE_MORDISCO: [0.0, 0.8], Fase.MUERDE: [1.3, -0.5], Fase.MORDIDA: [0.4, -0.3], Fase.ATURDIDA: [0.2, -0.4],
+	Fase.COLA_AVISO: [0.1, 0.65], Fase.COLA_GOLPE: [0.9, -0.2],
 }
 
 var fase: int = Fase.SUMERGIDA
@@ -235,6 +242,13 @@ var _dist_mordisco: float = 0.0                     ## de ella a ese punto (u)
 var _puas_esperan: bool = false                     ## le han llegado púas durante la pose del mordisco: se las clava al lanzarse
 var _hueco: Vector2i = Vector2i(-9999, -9999)       ## el hueco del coletazo en curso
 var _ataques: int = 0
+var _poza_avisada: bool = false                      ## ya ha elegido por dónde sale y está avisando (burbujeo)
+var _proxima: Vector2i = Vector2i.ZERO
+var _proxima_bajio: bool = false
+var _t_burbuja: float = 0.0
+var avisos_salida: int = 0
+var burbujeos: int = 0
+var _tiembla: float = 0.0                          ## temblor de la cabeza al final de una pose (u)
 var _cola_hueco: Node3D = null                      ## la cola que sale por el hueco (top_level)
 var mordiscos: int = 0
 var mordiscos_jugadora: int = 0
@@ -382,9 +396,19 @@ func _physics_process(delta: float) -> void:
 		_registrar_pozas()
 	match fase:
 		Fase.SUMERGIDA:
-			if _t >= BAJO_AGUA_S + _espera_extra:
-				_espera_extra = 0.0
+			# 28/11: primero ELIGE por dónde va a salir y esa poza burbujea AVISO_EMERGE_S; luego sale. Si se la tapan mientras avisa, elige otra y vuelve a avisar.
+			var listo: float = BAJO_AGUA_S + _espera_extra
+			if _t >= listo and not _poza_avisada:
 				_elegir_poza()
+			if _poza_avisada:
+				_burbujear(_centro_agua(_proxima), clampf((_t - listo) / maxf(AVISO_EMERGE_S, 0.01), 0.0, 1.0), delta)
+				if _t >= listo + AVISO_EMERGE_S:
+					if not _proxima_bajio and not poza_libre(_proxima):
+						_poza_avisada = false
+						_t = listo
+					else:
+						_espera_extra = 0.0
+						_salir_por(_proxima, _proxima_bajio)
 		Fase.EMERGE:
 			if _t >= EMERGE_S:
 				_cambiar(Fase.VARADA if _por_bajio else Fase.ACECHA)
@@ -405,6 +429,7 @@ func _physics_process(delta: float) -> void:
 			if _t >= ATURDIDA_S:
 				_cambiar(Fase.HUNDE)
 		Fase.COLA_AVISO:
+			_burbujear(_centro_agua(_hueco), clampf(_t / maxf(COLA_AVISO_S, 0.01), 0.0, 1.0), delta)      # el hueco burbujea cada vez más: por ahí va a salir la cola
 			if _t >= COLA_AVISO_S:
 				_golpear_con_cola()
 		Fase.COLA_GOLPE:
@@ -429,6 +454,9 @@ func _physics_process(delta: float) -> void:
 func _cambiar(nueva: int) -> void:
 	fase = nueva
 	_t = 0.0
+	_t_burbuja = 0.0
+	if nueva == Fase.SUMERGIDA:
+		_poza_avisada = false
 	if nueva != Fase.CHORRO:
 		_quitar_chorro()
 	if nueva != Fase.POSE and nueva != Fase.CHORRO:
@@ -437,27 +465,29 @@ func _cambiar(nueva: int) -> void:
 		Fase.SUMERGIDA:
 			_poner_pose("hundida")
 		Fase.EMERGE:
-			_pose_hacia("erguida", EMERGE_S, Suave.REBOTE)
+			_pose_hacia("asoma", EMERGE_S, Suave.REBOTE)                 # sale disparada, más alta de la cuenta
+		Fase.ACECHA:
+			_pose_hacia("erguida", 0.6)                                   # y se asienta
 		Fase.POSE:
-			_pose_hacia("recogida", T_POSE_A_RECOGIDA)
+			_pose_hacia("recogida", POSE_S * FRACCION_RECOGER)             # se echa atrás DESPACIO: es la anticipación
 		Fase.CHORRO:
-			_pose_hacia("lanzada", T_CHORRO_A_LANZADA)
+			_pose_hacia("lanzada", T_CHORRO_A_LANZADA, Suave.REBOTE)        # el latigazo: seco y pasándose
 		Fase.HUNDE:
 			_runa_enciende = false
-			_pose_hacia("hundida", HUNDE_S)
+			_pose_hacia("hundida", HUNDE_S, Suave.ANTICIPA)                # se alza un poco y se zambulle
 			_salpicar_todo()
 		Fase.POSE_MORDISCO:
-			_pose_hacia("recogida", T_POSE_A_RECOGIDA)
+			_pose_hacia("amenaza", POSE_MORDISCO_S * FRACCION_RECOGER)
 		Fase.MUERDE:
 			_runa_enciende = true
-			_pose_a_puntos(_puntos_tendida(_dist_mordisco, 0.75), 0.15, MUERDE_S * 0.6)
+			_pose_a_puntos(_puntos_tendida(_dist_mordisco, 0.75), 0.15, MUERDE_S * 0.6, Suave.REBOTE)
 		Fase.MORDIDA:
 			_runa_enciende = true
 		Fase.ATURDIDA:
 			_runa_enciende = true
 			_pose_a_puntos(_puntos_tendida(_dist_mordisco, 0.6), 0.3, 0.25)
 		Fase.COLA_AVISO:
-			_pose_hacia("erguida", 0.3)
+			_pose_hacia("amenaza", COLA_AVISO_S * FRACCION_RECOGER)        # se alza con las alas abiertas mientras la cola busca el hueco
 		Fase.VARADA:
 			_runa_enciende = true
 			_pose_hacia("varada", T_VARADA_A_TENDIDA)
@@ -500,7 +530,7 @@ func pozas_libres() -> Array[Vector2i]:
 func _elegir_poza() -> void:
 	var libres: Array[Vector2i] = pozas_libres()
 	if libres.is_empty():
-		_salir_por(bajio, true)
+		_avisar_salida(bajio, true)
 		return
 	var candidatas: Array[Vector2i] = []
 	for c in libres:
@@ -508,7 +538,29 @@ func _elegir_poza() -> void:
 			candidatas.append(c)
 	if candidatas.is_empty():
 		candidatas = libres
-	_salir_por(candidatas[_rng.randi() % candidatas.size()], false)
+	_avisar_salida(candidatas[_rng.randi() % candidatas.size()], false)
+
+
+## Apunta por dónde va a salir; el burbujeo lo hace `_physics_process` mientras sigue sumergida.
+func _avisar_salida(c: Vector2i, por_bajio: bool) -> void:
+	_proxima = c
+	_proxima_bajio = por_bajio
+	_poza_avisada = true
+	_t_burbuja = 0.0
+	avisos_salida += 1
+
+
+## Burbujeo de aviso en `p`: salpicaduras pequeñas cada vez más seguidas y más grandes (`k` de 0 a 1).
+func _burbujear(p: Vector3, k: float, delta: float) -> void:
+	_t_burbuja -= delta
+	if _t_burbuja > 0.0:
+		return
+	_t_burbuja = lerpf(0.34, 0.12, k)
+	var fx: Variant = _mundo.get("_fx") if _mundo != null else null
+	burbujeos += 1
+	if fx is Vfx3D:
+		var a: float = _rng.randf() * TAU
+		(fx as Vfx3D).salpicadura(Vector3(p.x + cos(a) * 0.5 * k, Terreno3D.alto_agua, p.z + sin(a) * 0.5 * k), lerpf(0.35, 1.1, k))
 
 
 func _salir_por(c: Vector2i, por_bajio: bool) -> void:
@@ -708,7 +760,7 @@ func _mirar_fase() -> void:
 ## primero AVISO_CRECIDA_S de aviso rojo sobre las casillas (un rectángulo si están en fila; si no, un círculo por casilla) y después se llenan una tras otra (`PruebaTest2.llenar_cauce`,
 ## 0,35 s entre casillas) EMPEZANDO POR LAS MÁS LEJANAS A LA JUGADORA: la suya es la última, así que tiene el aviso y lo que tarda el resto para salirse. Si aun así la pilla, nada
 ## (no pierde vida, no puede lanzar) y sale andando hacia tierra.
-static var AVISO_CRECIDA_S: float = 1.5
+static var AVISO_CRECIDA_S: float = 2.5
 static var CRECIDA_ENTRE_S: float = 0.35            ## lo que tarda en empezar a llenarse cada casilla tras la anterior
 var crecidas: int = 0
 
@@ -1080,6 +1132,9 @@ static func _suavizar(k: float, tipo: int) -> float:
 		var c1: float = 1.70158
 		var c3: float = c1 + 1.0
 		return 1.0 + c3 * pow(k - 1.0, 3.0) + c1 * pow(k - 1.0, 2.0)      # ease out back
+	if tipo == Suave.ANTICIPA:
+		var a1: float = 2.6
+		return (a1 + 1.0) * k * k * k - a1 * k * k                    # ease in back: primero va un poco al revés (toma impulso) y luego sale disparado
 	return k * k * (3.0 - 2.0 * k)
 
 
@@ -1252,13 +1307,25 @@ func _animar(delta: float) -> void:
 	var objetivo_fuera: float = 0.0 if (fase == Fase.SUMERGIDA or fase == Fase.HUNDE) else 1.0
 	_k_fuera = move_toward(_k_fuera, objetivo_fuera, delta / maxf(EMERGE_S if objetivo_fuera > _k_fuera else HUNDE_S, 0.05))
 	_runa_luz = move_toward(_runa_luz, 1.0 if _runa_enciende else 0.0, delta * 3.0)
-	var abre: float = 0.55 if fase == Fase.CHORRO else (0.12 if fase == Fase.VARADA else 0.0)
-	if fase == Fase.POSE_MORDISCO:
-		abre = 0.7                                                 # abre la boca al recogerse; al morder la cierra de golpe
+	var abre: float = 0.75 if fase == Fase.CHORRO else (0.12 if fase == Fase.VARADA else 0.0)
+	if fase == Fase.POSE:
+		abre = 0.5 * clampf(_t / maxf(POSE_S, 0.01), 0.0, 1.0)      # va abriendo la boca mientras se echa atrás
+	elif fase == Fase.POSE_MORDISCO:
+		abre = 0.95                                                 # abre la boca al recogerse; al morder la cierra de golpe
 	elif fase == Fase.ATURDIDA:
 		abre = 0.2
 	_apertura = move_toward(_apertura, abre, delta * (12.0 if fase == Fase.MUERDE else 4.0))
-	_amp = move_toward(_amp, 0.3 if (fase == Fase.VARADA or fase == Fase.MORDIDA or fase == Fase.ATURDIDA) else 1.0, delta * 3.0)
+	var amp_obj: float = 0.3 if (fase == Fase.VARADA or fase == Fase.MORDIDA or fase == Fase.ATURDIDA) else (2.4 if fase == Fase.ACECHA else 1.0)      # acechando se balancea de lado a lado, mucho
+	_amp = move_toward(_amp, amp_obj, delta * 3.0)
+	# Al final de la pose, cuando ya se ha recogido del todo, TIEMBLA: está a punto de soltar.
+	var tiembla_obj: float = 0.0
+	if fase == Fase.POSE:
+		tiembla_obj = TEMBLOR_POSE * smoothstep(FRACCION_RECOGER * 0.7, 1.0, _t / maxf(POSE_S, 0.01))
+	elif fase == Fase.POSE_MORDISCO:
+		tiembla_obj = TEMBLOR_POSE * smoothstep(FRACCION_RECOGER * 0.7, 1.0, _t / maxf(POSE_MORDISCO_S, 0.01))
+	elif fase == Fase.COLA_AVISO:
+		tiembla_obj = TEMBLOR_POSE * 0.6 * smoothstep(0.5, 1.0, _t / maxf(COLA_AVISO_S, 0.01))
+	_tiembla = tiembla_obj
 	_runa_giro.rotation.z = PI * clampf(_t / T_CALMA, 0.0, 1.0) if fase == Fase.CALMA else 0.0     # en CALMA da media vuelta y se queda así
 	_dibujar(delta)
 	_colocar_chorro()
@@ -1514,6 +1581,7 @@ func _colocar_lejos() -> void:
 func _punto_curva(t: float) -> Vector3:
 	var p: Vector3 = (_pose[0] + tangente(_pose, 0.0) * t) if t < 0.0 else bezier(_pose, t)
 	p.x += 0.10 * maxf(t, 0.0) * sin(_tiempo * 2.0 - t * 4.0) * _amp
+	p.x += _tiembla * maxf(t, 0.0) * sin(_tiempo * 46.0)
 	return p
 
 
