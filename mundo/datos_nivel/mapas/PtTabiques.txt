@@ -1,0 +1,96 @@
+########################################
+########################################
+########################################
+###############...........#..........###
+###############...........#.############
+#####T......###..#######..#.############
+#####.......###..###.###..#.####T#######
+#####.......###..###.###..#.####.#######
+#####.......###...........g.##.....#####
+#####.......###..zzzz.....#.##.....#####
+###...........#...........#.##.....#####
+###...........#...........#..........###
+###...........#...........#..........###
+###...........#...........#..........###
+########g###############g###############
+###............#.......#.............###
+##############.#.......#.............###
+######.###.###.#.......#....T...T....###
+######.###.###.g.......g.............###
+######.###.###.#.......#......T......###
+######.###.###.#.......#.............###
+######.###.###.#.......#.............###
+###............#T.T.T.T#.............###
+################.......#######g#########
+###............#.......#.............###
+###............#.......#.............###
+###............#.......#.............###
+###............g.......#......S......###
+###............#.......#.............###
+###............#.......#.............###
+###............#.......#.............###
+########################################
+########################################
+########################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-11-28. Nivel «PtTabiques», 40 × 34, algoritmo «pagina», semilla 20.
+;  8 salas, 7 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtTabiques.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":34,"ancho":40,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":16,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","muros_interiores":"finos","n_salas":8,"nombre":"PtTabiques","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":20,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 2>rele_braseros 3>braseros_premio 4>pista_dos_piedras 5>buscar_farol_movil 6>contrafuego 7>peso_y_brasero
+; anadidos cofre|comun|oro:20|19,22
+; apariciones a0<pz2
+;
+; zona 1,1..38,32 cueva mezcla=0.8 rotulo=PtTabiques
+;
+; camara 24,24..36,30
+; camara 3,24..14,30
+; camara 16,15..22,30
+; camara 24,15..36,22
+; camara 3,15..14,22
+; camara 3,5..13,13
+; camara 15,3..25,13
+; camara 27,3..36,13
+;
+; pieza inicio entrada 30 27
+; pieza cat1_a brasero 16 22 rele=cat1_b modelo=cueva
+; pieza cat1_b brasero 18 22 rele=cat1_c modelo=cueva
+; pieza cat1_c brasero 20 22 rele=cat1_d modelo=cueva
+; pieza cat1_d brasero 22 22 dura=6 modelo=cueva
+; pieza cat1_luces contador 19 23 de=16,22+22,22 modelo=totem
+; pieza cat2_luces contador 30 17 de=28,17+32,17+30,19 modelo=totem
+; pieza cat2_premio cofre 30 18 aparece_si=flag.pttabiques.cat2.hecho abierto=pttabiques.cat2.cofre da=oro:40
+; puzle cat2_listo cuando=cat2_luces.todos hace=flag.poner(pttabiques.cat2.hecho)
+; pieza cat3_pa pulsador 6 17 modo=presencia peso=3 modelo=cueva
+; pieza cat3_pb pulsador 10 17 modo=presencia peso=3 modelo=cueva
+; pieza cat3_ba bloque 6 19 material=piedra
+; pieza cat3_bb bloque 10 19 material=piedra
+; pieza cat3_verja puerta 10 21 modelo=reja
+; puzle cat3_abre cuando=cat3_pa.pulsado hace=cat3_verja.abrir
+; pieza cat3_cofre cofre 8 22 modelo=epico aparece_si=cat3_pa.activo+cat3_pb.activo abierto=pttabiques.cat3.cofre da=tabla:cofre_pequeno
+; pieza cat4_br brasero 5 5 ruta=6,5+7,5+8,5+9,5+10,5+11,5 vel=2.5
+; puzle cat4_marca cuando=cat4_br.encendido hace=flag.poner(pttabiques.cat4.hecho)
+; pieza cat4_cofre cofre 10 9 aparece_si=flag.pttabiques.cat4.hecho abierto=pttabiques.cat4.cofre da=oro:40+pocion:1
+; pieza cat5_barril barril 21 9
+; pieza cat5_puerta puerta 20 7
+; puzle cat5_marca cuando=cat5_barril.explota hace=flag.poner(pttabiques.cat5.hecho)
+; puzle cat5_abre cuando=flag.pttabiques.cat5.hecho hace=cat5_puerta.abrir
+; pieza cat5_cofre cofre 20 6 aparece_si=flag.pttabiques.cat5.hecho abierto=pttabiques.cat5.cofre da=oro:60+seta_asada:2
+; pieza cat6_br brasero 32 6
+; pieza cat6_verja puerta 32 7 modelo=reja
+; pieza cat6_roca roca_empujable 31 9 tam=pequena
+; pieza cat6_placa pulsador 34 9 modo=presencia peso=1 modelo=cueva
+; puzle cat6_abre cuando=cat6_placa.pulsado hace=cat6_verja.abrir
+; puzle cat6_cierra cuando=cat6_placa.soltado hace=cat6_verja.cerrar
+; puzle cat6_marca cuando=cat6_br.encendido hace=flag.poner(pttabiques.cat6.hecho)
+; pieza cat6_cofre cofre 34 10 aparece_si=flag.pttabiques.cat6.hecho abierto=pttabiques.cat6.cofre da=oro:40+pocion:1
+; pieza cofre_m1 cofre 19 22 abierto=pttabiques.cofre_m1.abierto da=oro:20 aparece_si=flag.pttabiques.cofre_m1.pz2
+; puzle apa_cofre_m1_pz2 cuando=cat1_luces.todos hace=flag.poner(pttabiques.cofre_m1.pz2)
+; zona 24,15..36,22 cueva mezcla=0.5 nombre=pt_braseros_premio rotulo=1._Tres_braseros_y_un_cofre
+; zona 16,15..22,30 cueva mezcla=0.5 nombre=pt_rele_braseros rotulo=2._Relé_de_braseros
+; zona 15,3..25,13 cueva mezcla=0.5 nombre=pt_contrafuego rotulo=3._Contrafuego_setos_y_barril
+; zona 3,15..14,22 cueva mezcla=0.5 nombre=pt_pista_dos_piedras rotulo=4._La_pista_de_las_dos_piedras
+; zona 27,3..36,13 cueva mezcla=0.5 nombre=pt_peso_y_brasero rotulo=5._Peso_y_brasa
+; zona 3,3..13,13 cueva mezcla=0.5 nombre=pt_buscar_farol_movil rotulo=6._El_farol_que_no_para

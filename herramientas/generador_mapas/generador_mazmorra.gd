@@ -1415,6 +1415,9 @@ func _gen_pagina() -> void:
 	g = PackedByteArray()
 	g.resize(w * h)
 	g.fill(MURO)
+	if String(p.get("muros_interiores", "")) == "finos":
+		_gen_pagina_finos()
+		return
 	var lmin: int = clampi(int(p["lado_min"]), 2, 12)
 	var lmax: int = clampi(int(p["lado_max"]), lmin, 16)
 	var quiero: int = clampi(int(p["n_salas"]), 2, 40)
@@ -1502,6 +1505,77 @@ func _gen_pagina() -> void:
 		g[int(pu["c"].y) * w + int(pu["c"].x)] = SUELO
 	if salas.size() < quiero:
 		avisos.append("Solo caben %d salas de las %d pedidas en %d × %d: agranda el mapa o achica las salas." % [salas.size(), quiero, w, h])
+
+
+## 28/11 (idea de Pablo: «muros gruesos para el límite del mapa y finos para el entrenivel»; la masa de muro no es terreno útil): `muros_interiores` = "finos" (NO está en `parametros_defecto`
+## a propósito, como `salas_grandes`: así la línea `; generador` de los mapas que ya existen no cambia; apagado = el «pagina» de siempre). Las salas se reparten en el mapa por PARTICIÓN
+## BINARIA (se corta el rectángulo útil con un muro de UNA casilla, y cada mitad con otro, hasta tener `n_salas`), así que no queda roca maciza entre ellas: cada pareja de salas vecinas
+## comparte un tabique de una casilla. Alrededor, un borde de roca de `MARGEN_FINOS` casillas. Las puertas son huecos en el tabique: un árbol que une todas las salas (bucles % de las demás parejas).
+## Usa `ancho`, `alto`, `n_salas`, `lado_min` y `bucles`; ignora `lado_max`, `pasillos` y `simetria`. Para que las salas midan lo que se quiere, el mapa tiene que ser del tamaño justo
+## (≈ n_salas × lado² + muros): el reparto llena SIEMPRE el rectángulo útil entero.
+const MARGEN_FINOS: int = 3
+
+func _gen_pagina_finos() -> void:
+	var lmin: int = clampi(int(p["lado_min"]), 3, 12)
+	var quiero: int = clampi(int(p["n_salas"]), 2, 40)
+	var hojas: Array = []
+	_finos_partir(Rect2i(MARGEN_FINOS, MARGEN_FINOS, w - 2 * MARGEN_FINOS, h - 2 * MARGEN_FINOS), quiero, lmin, hojas)
+	# La raíz (salas[0], la del inicio) es la más al sur; a igualdad, la más ancha.
+	hojas.sort_custom(func(a: Rect2i, b: Rect2i) -> bool:
+		return a.end.y > b.end.y or (a.end.y == b.end.y and a.size.x > b.size.x))
+	for r in hojas:
+		_nueva_sala(r)
+		for yy in range(r.position.y, r.end.y):
+			for xx in range(r.position.x, r.end.x):
+				g[yy * w + xx] = SUELO
+	salas[0]["eje"] = true
+	# Parejas de salas vecinas (con tabique de una casilla y solape): un árbol (Kruskal al azar) y, de las demás, los bucles.
+	var pares: Array = []
+	for i in range(salas.size()):
+		for j in range(i + 1, salas.size()):
+			var pc: Vector2i = _puerta_entre(salas[i]["rect"], salas[j]["rect"])
+			if pc.x >= 0:
+				pares.append([i, j, pc])
+	_barajar(pares)
+	var padre: Array = range(salas.size())
+	var bucles: float = clampf(float(p["bucles"]), 0.0, 100.0)
+	for par in pares:
+		var a: int = int(par[0])
+		var b: int = int(par[1])
+		while padre[a] != a:
+			a = padre[a]
+		while padre[b] != b:
+			b = padre[b]
+		if a != b:
+			padre[a] = b
+		elif not _pct(bucles):
+			continue
+		puertas.append({"c": par[2], "salas": [par[0], par[1]], "tipo": "paso"})
+		g[int((par[2] as Vector2i).y) * w + int((par[2] as Vector2i).x)] = SUELO
+	if salas.size() < quiero:
+		avisos.append("Solo caben %d salas de las %d pedidas en %d × %d con salas de al menos %d: agranda el mapa o achica las salas." % [salas.size(), quiero, w, h, lmin])
+
+
+## Parte `r` en `n` salas con muros de una casilla (ver `_gen_pagina_finos`): el eje largo manda, la proporción de la mitad sigue a la de salas que lleva, con algo de azar.
+func _finos_partir(r: Rect2i, n: int, lmin: int, hojas: Array) -> void:
+	if n <= 1:
+		hojas.append(r)
+		return
+	var vertical: bool = r.size.x > r.size.y * 1.25 or (r.size.y <= r.size.x * 1.25 and _pct(50.0))   # vertical = el muro es una columna
+	for _intento in range(2):
+		var largo: int = r.size.x if vertical else r.size.y
+		if largo - 1 >= 2 * lmin:
+			var k: int = clampi(int(round(n * rng.randf_range(0.35, 0.65))), 1, n - 1)
+			var corte: int = clampi(int(round((largo - 1) * (float(k) / n + rng.randf_range(-0.06, 0.06)))), lmin, largo - 1 - lmin)
+			if vertical:
+				_finos_partir(Rect2i(r.position, Vector2i(corte, r.size.y)), k, lmin, hojas)
+				_finos_partir(Rect2i(r.position.x + corte + 1, r.position.y, largo - 1 - corte, r.size.y), n - k, lmin, hojas)
+			else:
+				_finos_partir(Rect2i(r.position, Vector2i(r.size.x, corte)), k, lmin, hojas)
+				_finos_partir(Rect2i(r.position.x, r.position.y + corte + 1, r.size.x, largo - 1 - corte), n - k, lmin, hojas)
+			return
+		vertical = not vertical
+	hojas.append(r)          # no se puede partir más sin bajar de `lado_min`: queda una sala grande
 
 
 ## Dónde empieza un tramo de largo `l` pegado a otro que va de `p0` con largo `pl`: centrado la mitad de las veces; si no, donde caiga con solape.
@@ -4141,6 +4215,13 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		for x in range(tw):
 			if String(filas[y])[x] != " " and (_ocupada.has(sitio + Vector2i(x, y)) or _retoques.has(sitio + Vector2i(x, y))):
 				return false                             # ni encima de otra cosa ni de un retoque pintado a mano
+	if String(p.get("muros_interiores", "")) == "finos":
+		# 28/11: con salas adosadas la plantilla suele llenar la sala de lado a lado, y una pared suya junto a una puerta del tabique la dejaría CIEGA (un hueco que da a un muro).
+		for pu in puertas:
+			for d in DIRS:
+				var q: Vector2i = (pu["c"] as Vector2i) + d - sitio
+				if q.x >= 0 and q.y >= 0 and q.x < tw and q.y < th and String(filas[q.y])[q.x] == "#":
+					return false
 	var foto: Array = [g.duplicate(), lineas.duplicate(), objetos.duplicate(), _ocupada.duplicate(), _bloqueos.duplicate(), letras.duplicate(),
 		_puentes.duplicate(), _activadores.duplicate(), _letras_extra]
 	_n_cat += 1

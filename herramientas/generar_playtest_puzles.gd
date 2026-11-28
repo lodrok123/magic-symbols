@@ -34,6 +34,9 @@ const GRUPOS: Array = [
 	["PtNuevos1", "Nuevos 1 · bosques (rebote y empujar)", "pruebas", ["rebote_brasero_pared", "roca_tras_seto", "peso_y_brasero", "rocas_dos_placas", "roca_tapa_chorro", "pista_dos_piedras"], {"lado_max": 16}],
 	# 28/11: el farol que no para (brasero con `ruta`, hay que usar ᚨ buscar). Kit "pruebas" (todo): el kit "demo" no tiene buscar.
 	["PtNuevos2", "Nuevos 2 · buscar", "pruebas", ["buscar_farol_movil"], {}],
+	# 28/11 (idea de Pablo: «muros gruesos para el límite del mapa y finos para el entrenivel»): seis puzles variados de tamaño en salas ADOSADAS, separadas por tabiques de una casilla (prueba de concepto; ver `muros_interiores` en el generador).
+	["PtTabiques", "Prueba · muros finos entre salas", "pruebas", ["braseros_premio", "pista_dos_piedras", "rele_braseros", "contrafuego", "peso_y_brasero", "buscar_farol_movil"],
+		{"lado_max": 16, "muros_interiores": "finos", "ancho": 40, "alto": 34, "n_salas": 8}],
 ]
 
 var _filas: Array = []          ## para el inventario: [mapa, orden, puzle, sala]
