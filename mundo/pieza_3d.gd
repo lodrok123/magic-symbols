@@ -227,45 +227,142 @@ static func _constantes() -> Dictionary:
 		"MEDIDA_ANCHO": MEDIDA_ANCHO, "PLANAS": PLANAS}
 
 
+## Abre TODAS las bibliotecas y las deja en `_bibliotecas` (para las herramientas que las recorren enteras). El juego ya no lo usa: ver `preparar_indice`.
 static func _cargar_bibliotecas() -> void:
 	if not _bibliotecas.is_empty():
 		return
-	var t: Dictionary = _constantes()
+	for r in rutas_bibliotecas():
+		var b: Node3D = biblioteca(String(r))
+		if b != null:
+			_bibliotecas.append(b)
+
+
+## 29/11: BIBLIOTECAS BAJO DEMANDA. Antes, la primera pieza que se pedía (y cada montaje de la maqueta) leía e instanciaba los 217 GLB sueltos (250 MB) y las 7 bibliotecas
+## grandes, los usara el nivel o no (2,5-3 s en frío). Ahora un ÍNDICE «id de pieza → primer archivo que la trae» (en el orden de búsqueda de siempre: sueltas por nombre y
+## luego `BIBLIOTECAS`) dice qué archivo abrir, y `nodo_de` abre solo ese. El índice se guarda en `RUTA_INDICE` con una FIRMA (archivos, fechas y tamaños): si cambia un GLB
+## se rehace solo, leyéndolo todo una vez como antes. Hay GLB sueltos con varias piezas dentro (bosque_flora, praderas, lamina_1…): no vale fiarse del nombre del archivo.
+## Lo abierto se queda abierto hasta cerrar el juego (igual que `_bibliotecas` antes) y lo comparten el editor, las piezas de puzle y la maqueta.
+const RUTA_INDICE: String = "user://indice_piezas.json"
+static var _indice: Dictionary = {}              ## id -> ruta de la primera biblioteca en la que `find_child(id)` da un Node3D
+static var _indice_firma: String = ""            ## la firma con la que se hizo `_indice` ("" = sin índice todavía)
+static var _abiertas: Dictionary = {}            ## ruta -> Node3D instanciado (null si no carga)
+
+
+## Las bibliotecas que existen, en orden de búsqueda.
+static func rutas_bibliotecas() -> Array:
 	var rutas: Array = []
-	var carpeta: String = String(t.get("CARPETA_PIEZAS", ""))
-	if carpeta != "" and DirAccess.dir_exists_absolute(carpeta):
+	if DirAccess.dir_exists_absolute(CARPETA_PIEZAS):
 		var sueltas: Array = []
-		for f in DirAccess.get_files_at(carpeta):
+		for f in DirAccess.get_files_at(CARPETA_PIEZAS):
 			var nombre: String = String(f).trim_suffix(".import").trim_suffix(".remap")
-			if nombre.get_extension().to_lower() == "glb" and not sueltas.has(carpeta + nombre):
-				sueltas.append(carpeta + nombre)
+			if nombre.get_extension().to_lower() == "glb" and not sueltas.has(CARPETA_PIEZAS + nombre):
+				sueltas.append(CARPETA_PIEZAS + nombre)
 		sueltas.sort()
 		rutas.append_array(sueltas)
-	rutas.append_array(t.get("BIBLIOTECAS", []) as Array)
-	for r in rutas:
+	for r in BIBLIOTECAS:
 		if ResourceLoader.exists(String(r)):
-			var escena: PackedScene = load(String(r)) as PackedScene
-			if escena != null:
-				_bibliotecas.append(escena.instantiate() as Node3D)
+			rutas.append(String(r))
+	return rutas
+
+
+## Deja el índice listo: el de memoria si la firma no ha cambiado, el guardado si vale o, si no, uno nuevo (abre todas las bibliotecas una vez).
+## `revisar` vuelve a mirar los archivos aunque ya haya índice (la maqueta lo pide una vez por montaje; mirar las 224 fechas cuesta unos 30 ms, demasiado para cada pieza).
+static func preparar_indice(revisar: bool = false) -> void:
+	if _indice_firma != "" and not revisar:
+		return
+	var rutas: Array = rutas_bibliotecas()
+	var firma: String = _firma(rutas)
+	if _indice_firma == firma:
+		return
+	var guardado: Variant = JSON.parse_string(FileAccess.get_file_as_string(RUTA_INDICE)) if FileAccess.file_exists(RUTA_INDICE) else null
+	if guardado is Dictionary and String((guardado as Dictionary).get("firma", "")) == firma and (guardado as Dictionary).get("piezas") is Dictionary:
+		_indice = (guardado as Dictionary)["piezas"]
+		_indice_firma = firma
+		return
+	_indexar(rutas, firma)
+
+
+## Lo que identifica al conjunto de bibliotecas: cada archivo con la fecha y el tamaño de su GLB, y el ejecutable (en un juego exportado los GLB van en el paquete y no tienen fecha).
+static func _firma(rutas: Array) -> String:
+	var partes: PackedStringArray = PackedStringArray()
+	partes.append("v1|%d" % FileAccess.get_modified_time(OS.get_executable_path()))
+	for r in rutas:
+		var f: FileAccess = FileAccess.open(String(r), FileAccess.READ) if FileAccess.file_exists(String(r)) else null
+		partes.append("%s|%d|%d" % [String(r), FileAccess.get_modified_time(String(r)), f.get_length() if f != null else 0])
+	return "\n".join(partes).md5_text()
+
+
+static func _indexar(rutas: Array, firma: String) -> void:
+	var indice: Dictionary = {}
+	for r in rutas:
+		var b: Node3D = biblioteca(String(r))
+		if b != null:
+			_apuntar(b, String(r), indice, {})
+	_indice = indice
+	_indice_firma = firma
+	var f: FileAccess = FileAccess.open(RUTA_INDICE, FileAccess.WRITE)
+	if f != null:
+		f.store_string(JSON.stringify({"firma": firma, "piezas": indice}))
+	print("Índice de piezas rehecho: ", indice.size(), " piezas en ", rutas.size(), " bibliotecas")
+
+
+## Lo que encontraría `find_child` en esta biblioteca: por cada nombre, el PRIMER nodo que lo lleva (en su mismo orden de recorrido), y solo si es un Node3D.
+## `vistos` son los nombres ya mirados en esta biblioteca; en `indice` gana la primera biblioteca que llega con cada nombre.
+static func _apuntar(n: Node, ruta: String, indice: Dictionary, vistos: Dictionary) -> void:
+	for h in n.get_children():
+		var nombre: String = String(h.name)
+		if not vistos.has(nombre):
+			vistos[nombre] = true
+			if h is Node3D and not indice.has(nombre):
+				indice[nombre] = ruta
+		_apuntar(h, ruta, indice, vistos)
+
+
+## La biblioteca de `ruta`, instanciada (se abre la primera vez que se pide y se queda abierta). null si no carga.
+static func biblioteca(ruta: String) -> Node3D:
+	if _abiertas.has(ruta):
+		return _abiertas[ruta]
+	var escena: PackedScene = load(ruta) as PackedScene if ResourceLoader.exists(ruta) else null
+	var b: Node3D = escena.instantiate() as Node3D if escena != null else null
+	_abiertas[ruta] = b
+	return b
+
+
+## La biblioteca que trae la pieza `id` ("" si ninguna).
+static func ruta_de_pieza(id: String) -> String:
+	preparar_indice()
+	return String(_indice.get(id, ""))
+
+
+## El nodo de la pieza `id` dentro de su biblioteca (para duplicarlo; no se toca), o null si ninguna la trae.
+static func nodo_de(id: String) -> Node3D:
+	var n: Node3D = _nodo_del_indice(id)
+	if n == null and _indice.has(id):
+		# El índice dice que está y el archivo no la trae: no vale (no debería pasar: la firma mira fecha y tamaño). Se rehace y se mira otra vez.
+		_indexar(rutas_bibliotecas(), _indice_firma)
+		n = _nodo_del_indice(id)
+	return n
+
+
+static func _nodo_del_indice(id: String) -> Node3D:
+	var ruta: String = ruta_de_pieza(id)
+	if ruta == "":
+		return null
+	var b: Node3D = biblioteca(ruta)
+	return b.find_child(id, true, false) as Node3D if b != null else null
 
 
 static func _hay(id: String) -> bool:
-	for b in _bibliotecas:
-		if (b as Node).find_child(id, true, false) is Node3D:
-			return true
-	return false
+	return nodo_de(id) != null
 
 
 ## El id que se usa de verdad (la sustituta si existe en alguna biblioteca), igual que `_id_real` de la maqueta.
 static func id_real(id: String) -> String:
-	_cargar_bibliotecas()
-	var nuevo: String = String((_constantes().get("SUSTITUTAS", {}) as Dictionary).get(id, ""))
+	var nuevo: String = String(SUSTITUTAS.get(id, ""))
 	if nuevo != "" and _hay(nuevo):
-		var carpeta: String = String(_constantes().get("CARPETA_PIEZAS", ""))
-		if _hay(id):
-			for b in _bibliotecas:
-				if String((b as Node).scene_file_path).begins_with(carpeta) and (b as Node).find_child(id, true, false) is Node3D:
-					return id
+		# Una regenerada suelta con el id viejo gana a la sustituta (las sueltas van primero en el índice: si alguna la trae, es la que sale).
+		if _hay(id) and ruta_de_pieza(id).begins_with(CARPETA_PIEZAS):
+			return id
 		return nuevo
 	return id
 
@@ -309,13 +406,12 @@ static func crear_visual(id_pedido: String, usar_aprobados: bool = true) -> Node
 			var suelto_n: Node3D = escena_suelta.instantiate() as Node3D
 			suelto_n.rotation.y = deg_to_rad(giro_de(id))
 			return _normalizar(suelto_n, id)
-	for b in _bibliotecas:
-		var n: Node = (b as Node).find_child(id, true, false)
-		if n != null and n is Node3D:
-			var copia: Node3D = (n as Node3D).duplicate() as Node3D
-			copia.transform = Transform3D.IDENTITY
-			copia.rotation.y = deg_to_rad(giro_de(id))       # 4/11: enderezar el modelo (GIRO_MODELO), antes de medirlo en _normalizar
-			return _normalizar(copia, id)
+	var n: Node3D = nodo_de(id)
+	if n != null:
+		var copia: Node3D = n.duplicate() as Node3D
+		copia.transform = Transform3D.IDENTITY
+		copia.rotation.y = deg_to_rad(giro_de(id))       # 4/11: enderezar el modelo (GIRO_MODELO), antes de medirlo en _normalizar
+		return _normalizar(copia, id)
 	return null
 
 

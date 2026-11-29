@@ -1416,6 +1416,7 @@ func _ready() -> void:
 	for b in _bibliotecas:
 		b.free()
 	_bibliotecas.clear()
+	_bibliotecas_cerradas = true
 	_busqueda_piezas.clear()      # guardaba nodos de las bibliotecas que se acaban de liberar
 	# El .tscn del nivel se instancia fuera del árbol solo para leerlo: hay que liberarlo a mano. Si no, todas sus piezas,
 	# mallas y marcadores se quedaban vivos hasta cerrar el juego (Godot lo avisa al parar: «mesh is null», «leaked»).
@@ -3379,16 +3380,17 @@ func _multimalla(malla: Mesh, transformaciones: Array[Transform3D]) -> void:
 
 ## --- Decorado: bibliotecas de Meshy ---
 
+## 29/11: las bibliotecas se abren BAJO DEMANDA (el índice «pieza → archivo» y lo abierto viven en Pieza3D: ver `Pieza3D.preparar_indice`). Antes cada montaje leía e
+## instanciaba aquí los 217 GLB sueltos y las 7 bibliotecas grandes, los usara el nivel o no, y los soltaba al acabar.
+var _bibliotecas_cerradas: bool = true           ## antes de `_cargar_bibliotecas` y acabado el montaje `_buscar_pieza` no encuentra nada (como antes, con las bibliotecas ya liberadas)
+
 func _cargar_bibliotecas() -> void:
 	_busqueda_piezas.clear()
-	for ruta in rutas_piezas_sueltas() + BIBLIOTECAS:
-		var r: String = String(ruta)
-		if not ResourceLoader.exists(r):
-			_avisos.append("falta " + r.get_file())
-			continue
-		var escena: PackedScene = load(r) as PackedScene
-		if escena != null:
-			_bibliotecas.append(escena.instantiate() as Node3D)
+	_bibliotecas_cerradas = false
+	for ruta in BIBLIOTECAS:
+		if not ResourceLoader.exists(String(ruta)):
+			_avisos.append("falta " + String(ruta).get_file())
+	Pieza3D.preparar_indice(true)
 
 
 ## Los GLB de meshy/piezas/ (piezas regeneradas, una por archivo, con el nodo llamado como su id).
@@ -3422,16 +3424,8 @@ var _busqueda_piezas: Dictionary = {}
 func _buscar_pieza(id: String) -> Array:
 	if _busqueda_piezas.has(id):
 		return _busqueda_piezas[id]
-	var primero: Node3D = null
-	var suelta: bool = false
-	for b in _bibliotecas:
-		var n: Node = b.find_child(id, true, false)
-		if n is Node3D:
-			if primero == null:
-				primero = n as Node3D
-			if String(b.scene_file_path).begins_with(CARPETA_PIEZAS):
-				suelta = true
-				break
+	var primero: Node3D = null if _bibliotecas_cerradas else Pieza3D.nodo_de(id)
+	var suelta: bool = primero != null and Pieza3D.ruta_de_pieza(id).begins_with(CARPETA_PIEZAS)
 	var res: Array = [primero, suelta]
 	_busqueda_piezas[id] = res
 	return res
