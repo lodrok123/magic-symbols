@@ -81,9 +81,9 @@ func _ready() -> void:
 const TOTEM: String = "res://arte/lostcave/piezas/lost_totem_a.tscn"
 const MASCARAS_RELIEVE: String = "res://presentacion/vfx/totem_relieve_mascaras.png"
 ## v6 (29/11, Pablo con una flecha roja al círculo pequeño de la base: «enlaza los 3 a los 3 círculos; el círculo grande cuando se completa»): las activaciones van a TRES
-## INDICADORES: 0 = hombro izquierdo, 1 = hombro derecho, 2 = el círculo pequeño de la base (el «botón»); y el ARO grande del medallón (zona 3, ZONA_ARO) deja de contar: se
+## INDICADORES: 0 = hombro izquierdo, 1 = hombro derecho, 2 = la BANDA DE NUDOS curvada (el panel con la trenza celta entre el círculo mediano y el pequeño de la base; v7: Pablo la rodeó en rojo, «ES ESTE»); y el ARO grande del medallón (zona 3, ZONA_ARO) deja de contar: se
 ## enciende SOLO cuando el puzle está COMPLETO (con su destello: es el premio) y se apaga si deja de estarlo.
-##   minimo 1 -> indicador de la base · minimo 2 -> los dos hombros · minimo 3 -> hombro, hombro, base · minimo > 3 -> los tres indicadores para las tres últimas activaciones y
+##   minimo 1 -> la banda · minimo 2 -> los dos hombros · minimo 3 -> hombro, hombro, banda · minimo > 3 -> los tres indicadores para las tres últimas activaciones y
 ##   símbolos pintados de apoyo para las primeras. Al completar, además, el aro.
 const ZONAS_RELIEVE: int = 4                   ## zonas de la máscara: 0, 1, 2 = indicadores; 3 = aro
 const ZONA_ARO: int = 3
@@ -111,7 +111,7 @@ render_mode blend_add, unshaded, depth_draw_never, cull_back;
 global uniform vec4 oc_jugador;
 uniform sampler2D mascaras : filter_linear_mipmap, repeat_disable;
 uniform vec4 color : source_color = vec4(1.0, 0.85, 0.2, 1.0);
-uniform vec4 nivel = vec4(0.0);         // energía de: hombro izquierdo, hombro derecho, círculo de la base, aro del medallón
+uniform vec4 nivel = vec4(0.0);         // energía de: hombro izquierdo, hombro derecho, banda de nudos, aro del medallón
 uniform float eje = 0.0;               // z de la malla que separa los hombros (centro del modelo)
 uniform float alfa_min = 0.2;
 uniform float margen = 0.1;
@@ -124,7 +124,7 @@ void fragment() {
 	vec3 m = texture(mascaras, UV).rgb;
 	float s = smoothstep(-0.03, 0.03, lado);
 	// v4: G = la LÍNEA tallada con 1-2 texels de borde suave (el halo corto). Color plano y uniforme, nada de albedo.
-	// v6: R = hombros, B = aro, R y B a la vez = círculo de la base.
+	// v6: R = hombros, B = aro, R y B a la vez = banda de nudos.
 	float rs = step(0.5, m.r);
 	float bs = step(0.5, m.b);
 	float zona = rs * (1.0 - bs) * mix(nivel.x, nivel.y, s) + rs * bs * nivel.z + bs * (1.0 - rs) * nivel.w;
@@ -177,7 +177,7 @@ var _totem: Node3D = null
 var _simbolos: Array = []                    ## ShaderMaterial de cada símbolo PINTADO (solo con más de 3 reactivos), en orden de activación
 var _relieve: ShaderMaterial = null          ## el segundo pase con las máscaras de los relieves (null sin las máscaras)
 var _zonas: Array[int] = []                  ## los INDICADORES de relieve en uso, en orden de activación (0, 1, 2; el aro, ZONA_ARO, va aparte)
-var _niveles: Array[float] = [0.0, 0.0, 0.0, 0.0] ## energía actual de cada zona de relieve (la que se manda al shader): hombro izq, hombro der, base, aro
+var _niveles: Array[float] = [0.0, 0.0, 0.0, 0.0] ## energía actual de cada zona de relieve (la que se manda al shader): hombro izq, hombro der, banda, aro
 var _tweens_zona: Array = [null, null, null, null]
 var _luz_totem: OmniLight3D = null
 var _encendidos_vistos: int = -1

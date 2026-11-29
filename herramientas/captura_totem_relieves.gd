@@ -85,7 +85,7 @@ func _recorrer(ct: ContadorReactivos3D, patron: String, tres: bool) -> void:
 				await _foto(p, (patron % "3") + sufijo + ".png")
 				await _foto(p, (patron % "3_completo_cerca") + sufijo + ".png", true)      # 28/11 v2: primer plano, para ver el trazo
 		elif i == ct.lista.size() - 1:
-			_ok("completo: el aro encendido y, con 2, los dos hombros y la base apagada", ct.completo and niv[3] > 0.5 and (ct.minimo != 2 or (niv[0] > 0.5 and niv[1] > 0.5 and niv[2] < 0.01)))
+			_ok("completo: el aro encendido y, con 2, los dos hombros y la banda apagada", ct.completo and niv[3] > 0.5 and (ct.minimo != 2 or (niv[0] > 0.5 and niv[1] > 0.5 and niv[2] < 0.01)))
 			await _foto(p, patron + sufijo + ".png")
 
 

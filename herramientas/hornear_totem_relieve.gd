@@ -36,6 +36,17 @@ var _ring_ajuste: bool = false             ## `ring_ajuste=1`: busca por rejilla
 var _ring_rmin: float = 0.36
 var _ring_rmax: float = 0.56
 ## v6: CÍRCULO PEQUEÑO DE LA BASE (los anillos concéntricos tallados del «botón» de abajo): cuarta zona. Se marca en el PNG con R y B a la vez (R = hombros, B = medallón, R+B = base).
+## v7 (Pablo: «ES ESTE», rodeando la banda de nudos curvada bajo el círculo mediano): la zona 4 ya NO es el círculo de la base sino la BANDA DE NUDOS (el panel con la trenza celta entre
+## el círculo mediano y el círculo pequeño). Polígono medido sobre la foto frontal de depuración a doble resolución (1800x2000: x = (px-40)/660,8 - 0,8908 ; y = (1960-py)/660,8).
+const BANDA_PX: PackedVector2Array = [Vector2(235, 1450), Vector2(300, 1390), Vector2(420, 1320), Vector2(540, 1285), Vector2(640, 1275), Vector2(740, 1285), Vector2(860, 1320),
+		Vector2(980, 1390), Vector2(1040, 1450), Vector2(1030, 1510), Vector2(960, 1560), Vector2(840, 1610), Vector2(740, 1635), Vector2(640, 1645), Vector2(540, 1635),
+		Vector2(440, 1610), Vector2(320, 1560), Vector2(250, 1510)]
+## La trenza de la banda es regular: dos listones que se cruzan a lo largo de una curva (parábola) casi horizontal. Parámetros en metros de la pieza: u0 = x del cruce central,
+## y0 = y de la curva en u0, k = curvatura (y = y0 + k·u²), A = amplitud de cada hebra, hw = medio ancho del liston (los surcos van en sus bordes), P = periodo (dos cruces por periodo),
+## L = semilargo del tramo trenzado. Se ajustan con `banda_ajuste=1` (descenso por coordenadas sobre la cavidad de la normal) y se pueden fijar con `banda_<clave>=valor`.
+var _bn: Dictionary = {"u0": -0.003, "y0": 0.7067, "k": 0.369, "A": 0.0694, "hw": 0.0208, "P": 0.4253, "L": 0.42}
+var _banda_modo: String = "trenza"           ## «trenza» (fórmula) o «esqueleto»
+var _banda_ajuste: bool = false
 const BASE_CENTRO: Vector2 = Vector2(0.011, 0.2875)
 const BASE_RADIO_ZONA: float = 0.16
 var _base_cx: float = 0.008                  ## v6: ajustados por rejilla sobre la cavidad de la normal (`base_ajuste=1`)
@@ -62,9 +73,12 @@ var _u1: float = 0.05
 var _signo_n: float = 1.0
 var _umax: float = 0.0                       ## v4: cavidad de la normal por encima de la cual es un BISEL (borde de panel), no un surco de nudo
 var _modo: String = "esqueleto"              ## v5: "esqueleto" = líneas vectorizadas (esqueleto de la cavidad, sin cabos, cortes unidos) a ANCHO_LINEA constante; "umbral" = la v4
-var _u_lo: float = 0.1                       ## v5: umbral bajo (más completo) con el que se busca el surco antes de adelgazarlo a esqueleto
-var _cierre_lo: int = 3
+var _u_lo: float = 0.13                      ## v5: umbral bajo (más completo) con el que se busca el surco antes de adelgazarlo a esqueleto
+var _cierre_lo: int = 2
 var _ancho: int = 3                          ## ANCHO_LINEA: radio en texels (2048) de la línea; el ancho total es 2*radio+1
+var _poda_final: int = 12                    ## v7: poda final de ramas cortas (antes 6)
+var _esq_min: int = 80                       ## v7: esqueleto con menos texels (engordado 1) que esto = punto suelto, se tira
+var _ancho_h: int = 2                        ## v7: radio de la línea de los HOMBROS (más fina que la banda)
 var _poda: int = 14                          ## cabos de esqueleto más cortos que esto se podan
 var _puente: int = 24                        ## texels máximos para unir el cabo de una línea con otra línea cercana
 var _salida: String = ""                     ## ruta absoluta alternativa (`salida=`): para probar sin tocar el PNG bueno
@@ -98,6 +112,14 @@ func _initialize() -> void:
 				"th0": _ring_th0 = kv[1].to_float()
 				"ancho": _linea_m = kv[1].to_float()
 				"ajuste": _ring_ajuste = kv[1] == "1"
+		if String(a).begins_with("banda_"):
+			var kbn: PackedStringArray = String(a).substr(6).split("=")
+			if kbn[0] == "modo":
+				_banda_modo = kbn[1]
+			elif kbn[0] == "ajuste":
+				_banda_ajuste = kbn[1] == "1"
+			else:
+				_bn[kbn[0]] = kbn[1].to_float()
 		if String(a).begins_with("base_"):
 			var kb: PackedStringArray = String(a).substr(5).split("=")
 			match kb[0]:
@@ -119,6 +141,12 @@ func _initialize() -> void:
 			_cierre_lo = String(a).substr(9).to_int()
 		if String(a).begins_with("ancho="):
 			_ancho = String(a).substr(6).to_int()
+		if String(a).begins_with("podafinal="):
+			_poda_final = String(a).substr(10).to_int()
+		if String(a).begins_with("esqmin="):
+			_esq_min = String(a).substr(7).to_int()
+		if String(a).begins_with("anchoh="):
+			_ancho_h = String(a).substr(7).to_int()
 		if String(a).begins_with("poda="):
 			_poda = String(a).substr(5).to_int()
 		if String(a).begins_with("puente="):
@@ -151,6 +179,9 @@ func _initialize() -> void:
 	var xf: Transform3D = malla.transform
 	var der:PackedVector2Array = PackedVector2Array()
 	var izq: PackedVector2Array = PackedVector2Array()
+	var banda_poly: PackedVector2Array = PackedVector2Array()
+	for bp in BANDA_PX:
+		banda_poly.append(Vector2((bp.x - 40.0) / 660.8 + FOTO_X_MIN, (1960.0 - bp.y) / 660.8))
 	for p in HOMBRO_IZQ_PX:
 		var m := Vector2((p.x - 20.0) / FOTO_ESCALA + FOTO_X_MIN, (980.0 - p.y) / FOTO_ESCALA)
 		izq.append(m)
@@ -252,7 +283,7 @@ func _initialize() -> void:
 				var z: int = 0
 				if q.distance_to(MEDALLON_CENTRO) < MEDALLON_RADIO:
 					z = 3
-				elif q.distance_to(BASE_CENTRO) < BASE_RADIO_ZONA:
+				elif Geometry2D.is_point_in_polygon(q, banda_poly):
 					z = 4
 				elif Geometry2D.is_point_in_polygon(q, izq) or Geometry2D.is_point_in_polygon(q, der):
 					z = 1       # los dos hombros comparten isla de UV (espejo): una sola máscara, el lado lo decide el shader por la posición
@@ -341,6 +372,9 @@ func _initialize() -> void:
 				_aro_radios = fa.slice(2)
 				_ring_cx = fa[0]
 				_ring_cy = fa[1]
+			if _banda_modo == "trenza" and _banda_ajuste:
+				_ajustar_banda(pos_x, pos_y, zona, campo2)
+			print("BANDA: ", str(_bn))
 			print("BASE: cx=%.4f cy=%.4f radios=%s   ARO bordes: cx=%.4f cy=%.4f radios=%s" % [_base_cx, _base_cy, str(_base_radios), _ring_cx, _ring_cy, str(_aro_radios)])
 			for i in TAM * TAM:
 				if zona[i] == 3:
@@ -351,8 +385,8 @@ func _initialize() -> void:
 						lp[i] = vb
 					else:
 						lp[i] = maxf(vb, trenza[i])
-				elif zona[i] == 4:
-					lp[i] = _valor_circulos(pos_x[i], pos_y[i], _base_cx, _base_cy, _base_radios)
+				elif zona[i] == 4 and _banda_modo == "trenza":
+					lp[i] = _valor_banda(pos_x[i], pos_y[i])
 			lineas_por[nombre] = lp
 	var detalle: PackedFloat32Array = lineas_por[_fuente]
 	var cuenta: Array = [0, 0, 0, 0, 0]
@@ -469,6 +503,72 @@ func _ajustar_circulos(pos_x: PackedFloat32Array, pos_y: PackedFloat32Array, zon
 				mejor = [cx, cy] + elegidos
 	print("AJUSTE CIRCULOS zona %d: puntuación %.4f  %s" % [zid, mejor_total, str(mejor)])
 	return mejor
+
+
+## Valor 0..1 de la trenza de la banda en un punto de la pieza (misma construcción que el aro, pero a lo largo de una parábola).
+func _valor_banda(x: float, y: float) -> float:
+	var u: float = x - float(_bn["u0"])
+	if absf(u) > float(_bn["L"]):
+		return 0.0
+	var a: float = float(_bn["A"])
+	var hw: float = float(_bn["hw"])
+	var w: float = TAU / float(_bn["P"])
+	var yc: float = float(_bn["y0"]) + float(_bn["k"]) * u * u
+	var sl_c: float = 2.0 * float(_bn["k"]) * u
+	var v: float = y - yc
+	var fase: float = w * u
+	var j: int = int(round(fase / PI))
+	var arriba: int = posmod(j, 2)
+	var dist_eje: Array = [0.0, 0.0]
+	for k in 2:
+		var ph: float = fase + float(k) * PI
+		var vk: float = a * sin(ph)
+		var sl: float = a * w * cos(ph) + sl_c
+		dist_eje[k] = (v - vk) / sqrt(1.0 + sl * sl)
+	var d_arriba: float = absf(float(dist_eje[arriba]))
+	var mejor: float = 1e9
+	for k in 2:
+		for e in [-1.0, 1.0]:
+			var d: float = absf(float(dist_eje[k]) - e * hw)
+			if k != arriba and d_arriba < hw + _linea_m * 0.5:
+				continue
+			mejor = minf(mejor, d)
+	return 1.0 - smoothstep(_linea_m * 0.5 - 0.0012, _linea_m * 0.5 + 0.0012, mejor)
+
+
+## Descenso por coordenadas de los parámetros de la trenza de la banda: media de la cavidad a lo largo de la línea (con una cobertura mínima para que no se encoja).
+func _ajustar_banda(pos_x: PackedFloat32Array, pos_y: PackedFloat32Array, zona: PackedByteArray, campo: PackedFloat32Array) -> void:
+	var pts: PackedInt32Array = PackedInt32Array()
+	for y in range(0, TAM, 4):
+		for x in range(0, TAM, 4):
+			if zona[y * TAM + x] == 4:
+				pts.append(y * TAM + x)
+	var claves: Array = ["u0", "y0", "k", "A", "hw", "P"]
+	var pasos: Dictionary = {"u0": 0.02, "y0": 0.02, "k": 0.12, "A": 0.015, "hw": 0.006, "P": 0.03}
+	var peso0: float = -1.0
+	var mejor_s: float = -1.0
+	for ronda in 4:
+		for cl in claves:
+			var base_v: float = float(_bn[cl])
+			var st: float = float(pasos[cl]) / pow(2.0, float(ronda))
+			var elegido: float = base_v
+			for cand in [base_v - st, base_v, base_v + st]:
+				_bn[cl] = cand
+				var suma: float = 0.0
+				var peso: float = 0.0
+				for i in pts:
+					var v: float = _valor_banda(pos_x[i], pos_y[i])
+					if v > 0.0:
+						suma += v * minf(campo[i], 0.4)
+						peso += v
+				if peso0 < 0.0:
+					peso0 = maxf(peso, 1.0)
+				var sc: float = suma / maxf(peso, 1.0) * minf(1.0, peso / (0.8 * peso0))
+				if sc > mejor_s:
+					mejor_s = sc
+					elegido = cand
+			_bn[cl] = elegido
+		print("  ronda %d: puntuación %.4f  %s" % [ronda, mejor_s, str(_bn)])
 
 
 ## Valor 0..1 de la trenza en un punto de la pieza (x, y en metros).
@@ -589,12 +689,20 @@ func _lineas_esqueleto(campo: PackedFloat32Array, zona: PackedByteArray) -> Pack
 	var sk: PackedByteArray = _esqueleto(lo)
 	_podar(sk, _poda)
 	_unir_cortes(sk, _puente)
-	_podar(sk, 6)
+	_podar(sk, _poda_final)
 	var fin: PackedFloat32Array = PackedFloat32Array()
 	fin.resize(TAM * TAM)
 	for i in TAM * TAM:
 		fin[i] = 1.0 if (sk[i] != 0 and zona[i] != 0) else 0.0
-	fin = _maximo(fin, _ancho)
+	# v7: fuera los trozos de esqueleto muy cortos (puntos sueltos): se engordan 1 texel, se quitan los componentes pequeños y se vuelve al esqueleto
+	var unidos: PackedFloat32Array = _quitar_motas(_maximo(fin, 1), _esq_min)
+	for i in TAM * TAM:
+		if unidos[i] < 0.5:
+			fin[i] = 0.0
+	var fin_h: PackedFloat32Array = _maximo(fin, _ancho_h)
+	var fin_b: PackedFloat32Array = _maximo(fin, _ancho)
+	for i in TAM * TAM:
+		fin[i] = fin_b[i] if zona[i] == 4 else fin_h[i]
 	fin = _caja(fin, 1)
 	for i in TAM * TAM:
 		fin[i] = smoothstep(0.25, 0.75, fin[i]) if zona[i] != 0 else 0.0

@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## PRUEBA DE LA LÓGICA DE LOS RELIEVES DEL TÓTEM (28/11/2026; v6 29/11): tres indicadores (hombro izq, hombro der, círculo de la base): con 1 solo la base, con 2 los hombros,
+## PRUEBA DE LA LÓGICA DE LOS RELIEVES DEL TÓTEM (28/11/2026; v6 29/11): tres indicadores (hombro izq, hombro der, banda de nudos): con 1 solo la banda, con 2 los hombros,
 ## con 3 los tres; con más de 3, símbolos pintados primero; el aro grande se enciende SOLO al completar. El segundo pase convive con el material de Ocluso3D. Sirve en headless:
 ##   godot --headless --path . --script res://herramientas/prueba_totem_relieves.gd
 
@@ -38,7 +38,7 @@ func _caso(cuenta: int, celda: Vector2i) -> void:
 	await avanzar(2)
 	var zonas: Array = ct.get("_zonas")
 	var pintados: Array = ct.get("_simbolos")
-	# v6: los indicadores son hombro izq (0), hombro der (1) y círculo de la base (2); con 1 solo la base, con 2 los hombros, con 3 o más los tres. El aro (3) es el premio.
+	# v6: los indicadores son hombro izq (0), hombro der (1) y banda de nudos (2); con 1 solo la banda, con 2 los hombros, con 3 o más los tres. El aro (3) es el premio.
 	var esperadas: Array = [[2], [0, 1], [0, 1, 2]][mini(cuenta, 3) - 1]
 	_ok("cuenta %d: indicadores %s y %d símbolos pintados" % [cuenta, str(esperadas), maxi(cuenta - 3, 0)], zonas == esperadas and pintados.size() == maxi(cuenta - 3, 0), str(zonas))
 	var malla: MeshInstance3D = (ct.get("_totem") as Node).find_children("*", "MeshInstance3D", true, false)[0]
