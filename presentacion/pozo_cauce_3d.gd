@@ -22,6 +22,13 @@ const HUECO: float = 0.004
 ## Color de la pared abajo (multiplica la piedra): más oscuro y frío, para que se lea la profundidad.
 const COLOR_PIE: Color = Color(0.50, 0.58, 0.64)
 
+## 29/11 (profundidad del cauce hondo; solo dibujo, ponerlas ANTES de `construir`): `inclinacion` = cuánto se retranquea el PIE de la pared hacia dentro (u; 0 = vertical, como siempre), con lo que desde arriba
+## se ve una franja de pared; `color_pie`, `color_medio` y `color_boca` = el degradado vertical de la pared (el pie oscuro y frío; la boca, bajo el vuelo del labio, en sombra).
+## `color_medio` = Color.TRANSPARENT: sin tramo medio (dos paradas, como antes).
+var inclinacion: float = 0.0
+var color_pie: Color = COLOR_PIE
+var color_medio: Color = Color.TRANSPARENT
+var color_boca: Color = Color.WHITE
 var lado: float = 2.3
 var y_fondo: float = 0.0
 var y_borde: float = 1.0
@@ -110,6 +117,11 @@ func poner_nivel(y_agua: float) -> void:
 		mi.visible = true
 		mi.scale = Vector3(1.0, h, 1.0)
 		mi.position.y = y_fondo + h * 0.5
+		if inclinacion > 0.0:
+			# pared retranqueada (29/11): la marca sigue su inclinación (z de la lámina a media altura de la marca)
+			var alto_p: float = maxf(y_borde - y_fondo, 0.01)
+			mi.rotation.x = -atan(inclinacion / alto_p)
+			mi.position.z = (lado * 0.5 - HUECO - 0.003) - inclinacion * (1.0 - h / (2.0 * alto_p))
 		var filo: MeshInstance3D = mi.get_node("Filo")
 		filo.scale = Vector3(1.0, 1.0 / h, 1.0)               # el filo no debe estirarse con la lámina
 		filo.position.y = 0.5 - 0.0175 / h
@@ -128,12 +140,25 @@ func _malla_lado(r: float, m_pared: Material, m_borde: Material, con_bordillo: b
 	var sp := SurfaceTool.new()
 	sp.begin(Mesh.PRIMITIVE_TRIANGLES)
 	sp.set_material(m_pared)
-	var a := Vector3(r, y_fondo, z)
-	var b := Vector3(-r, y_fondo, z)
-	var c := Vector3(-r, y_borde, z)
-	var d := Vector3(r, y_borde, z)
-	var n := Vector3(0, 0, -1)       # hacia dentro del pozo
-	var verts: Array = [[a, COLOR_PIE], [b, COLOR_PIE], [c, Color.WHITE], [a, COLOR_PIE], [c, Color.WHITE], [d, Color.WHITE]]
+	var alto_p: float = maxf(y_borde - y_fondo, 0.01)
+	var n := Vector3(0.0, inclinacion / alto_p, -1.0).normalized()       # hacia dentro del pozo (y algo hacia arriba si la pared está retranqueada)
+	var verts: Array = []
+	if color_medio.a > 0.0:
+		var ym: float = lerpf(y_fondo, y_borde, 0.5)
+		var a1 := Vector3(r, y_fondo, z - inclinacion)
+		var b1 := Vector3(-r, y_fondo, z - inclinacion)
+		var a2 := Vector3(r, ym, z - inclinacion * 0.5)
+		var b2 := Vector3(-r, ym, z - inclinacion * 0.5)
+		var c3 := Vector3(-r, y_borde, z)
+		var d3 := Vector3(r, y_borde, z)
+		verts = [[a1, color_pie], [b1, color_pie], [b2, color_medio], [a1, color_pie], [b2, color_medio], [a2, color_medio],
+			[a2, color_medio], [b2, color_medio], [c3, color_boca], [a2, color_medio], [c3, color_boca], [d3, color_boca]]
+	else:
+		var a := Vector3(r, y_fondo, z - inclinacion)
+		var b := Vector3(-r, y_fondo, z - inclinacion)
+		var c := Vector3(-r, y_borde, z)
+		var d := Vector3(r, y_borde, z)
+		verts = [[a, color_pie], [b, color_pie], [c, color_boca], [a, color_pie], [c, color_boca], [d, color_boca]]
 	for v in verts:
 		sp.set_normal(n)
 		sp.set_color(v[1] as Color)

@@ -2471,7 +2471,14 @@ func _sincronizar_pozos() -> bool:
 			add_child(p)
 			if Terreno3D.cauce_hondo:
 				var natural_pozo: bool = _cauce_natural()      # 29/11: pared de roca oscura y sin el bordillo recto (lo sustituye el labio irregular)
-				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _pared_cauce_roca() if natural_pozo else _mat_piedra_pozo_hondo, _mat_lecho_cauce, _malla_tapa_oscurecida(c, ALTO_AGUA - Terreno3D.LECHO_AGUA) if cauce_profundo else null, not natural_pozo)
+				var hondo_pozo: bool = natural_pozo and ORILLA_NATURAL.hondo_activo      # 29/11: sensación de profundidad (pared retranqueada con degradado, fondo oscuro y frío, agua más oscura)
+				if hondo_pozo:
+					p.inclinacion = HONDO_INCLINACION
+					p.color_pie = HONDO_COLOR_PIE
+					p.color_medio = HONDO_COLOR_MEDIO
+					p.color_boca = HONDO_COLOR_BOCA
+					_ajustar_agua_hondo()
+				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _pared_cauce_roca() if natural_pozo else _mat_piedra_pozo_hondo, _mat_fondo_hondo() if hondo_pozo else _mat_lecho_cauce, _malla_tapa_oscurecida(c, ALTO_AGUA - Terreno3D.LECHO_AGUA) if cauce_profundo else null, not natural_pozo)
 			else:
 				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _mat_piedra_pozo, _mat_lecho_cauce)
 			_pozos_cauce[c] = p
@@ -2576,6 +2583,42 @@ func _pared_cauce_roca() -> StandardMaterial3D:
 		_mat_pared_cauce.uv1_scale = Vector3(1.0, PARED_FOSO_ESCALA_V, 1.0) / (S * 2.0)
 		_mat_pared_cauce.albedo_color = _mat_pared_cauce.albedo_color * PARED_FOSO_BRILLO
 	return _mat_pared_cauce
+
+
+## 29/11 · PROFUNDIDAD DEL CAUCE HONDO (Pablo: «faltaría una sensación de profundidad»; solo dibujo; se apaga con `ORILLA_NATURAL.hondo_activo = false` o `orilla_natural = false`).
+## Lleno, el foso de ~0,94 u se leía como una alfombra de losas azuladas a ras de la hierba: el agua lo aclaraba a propósito (`filtro_realce` 1,7 y velo turquesa 0,5, del 23/10) y no había pared a la vista.
+## Pistas: pared retranqueada por abajo (se ve una franja de pared desde arriba) con degradado vertical (boca en sombra bajo el vuelo del labio, pie oscuro y frío), fondo más oscuro y frío,
+## y en el agua de este foso (solo donde `cauce` = 1): más absorción, menos realce/velo, y una banda de oclusión pegada a las paredes. Sin luces nuevas: color de vértice y parámetros de shader.
+const HONDO_INCLINACION: float = 0.42
+const HONDO_COLOR_PIE: Color = Color(0.26, 0.32, 0.42)
+const HONDO_COLOR_MEDIO: Color = Color(0.52, 0.58, 0.68)
+const HONDO_COLOR_BOCA: Color = Color(0.58, 0.58, 0.62)
+const HONDO_FONDO_TINTE: Color = Color(0.45, 0.55, 0.80)
+const HONDO_AGUA_DENS: float = 3.0
+const HONDO_AGUA_OSCURO: float = 0.50
+const HONDO_AGUA_REALCE: float = 1.0
+const HONDO_AGUA_VELO: float = 0.35
+const HONDO_AGUA_BORDE: float = 0.80
+const HONDO_AGUA_BORDE_ANCHO: float = 0.80
+var _mat_fondo_hondo_cache: StandardMaterial3D = null
+
+
+func _mat_fondo_hondo() -> Material:
+	if _mat_fondo_hondo_cache == null:
+		_mat_fondo_hondo_cache = _mat_lecho_cauce.duplicate() as StandardMaterial3D
+		_mat_fondo_hondo_cache.albedo_color = _mat_lecho_cauce.albedo_color * HONDO_FONDO_TINTE
+	return _mat_fondo_hondo_cache
+
+
+func _ajustar_agua_hondo() -> void:
+	if _agua_render == null:
+		return
+	_agua_render.ajustar("cauce_dens", HONDO_AGUA_DENS)
+	_agua_render.ajustar("cauce_oscuro", HONDO_AGUA_OSCURO)
+	_agua_render.ajustar("filtro_realce", HONDO_AGUA_REALCE)
+	_agua_render.ajustar("filtro_velo", HONDO_AGUA_VELO)
+	_agua_render.ajustar("cauce_borde", HONDO_AGUA_BORDE)
+	_agua_render.ajustar("cauce_borde_ancho", HONDO_AGUA_BORDE_ANCHO)
 
 
 func _montar_labio_cauce(bordes: Array) -> void:

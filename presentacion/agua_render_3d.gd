@@ -317,7 +317,13 @@ uniform float filtro_franjas_umbral = 0.62;  // 22/10: valor del ruido de franja
 uniform float filtro_franjas = 0.20;       // 22/10: opacidad máxima (0-1) de las franjas de la corriente en el agua filtro (FILTRO_FRANJAS); 23/10: ahora es la luz que suma una veta (emisión)
 uniform sampler2D cauce : filter_linear, hint_default_black, repeat_disable;   // 23/10: R = 1 en los trocitos de un cauce hondo abierto/lleno (`_montar_cauce`); 0 en el resto
 uniform float filtro_realce = 1.0;          // 23/10: cuánto se aclara el fondo que se ve a través del agua fuera del río (FILTRO_REALCE; 1 = nada)
-uniform float filtro_velo = 0.0;             // y el velo turquesa que se le suma, por profundidad (FILTRO_VELO)
+// 29/11 (PROFUNDIDAD DEL CAUCE HONDO; solo donde `cauce` = 1, por defecto todo igual): `cauce_dens` multiplica la absorción de Beer (más = más oscuro y más azul), `cauce_oscuro` multiplica lo que se ve (1 = nada)
+// y `cauce_borde` oscurece una banda pegada a las paredes (oclusión; 0 = nada) de `cauce_borde_ancho` u.
+uniform float cauce_dens = 1.0;
+uniform float cauce_oscuro = 1.0;
+uniform float cauce_borde = 0.0;
+uniform float cauce_borde_ancho = 0.55;
+uniform float filtro_velo = 0.0;            // y el velo turquesa que se le suma, por profundidad (FILTRO_VELO)
 uniform float filtro_flujo_0 = 0.12;        // 23/10: corriente (u/s) a la que empiezan las vetas con el agua filtro (FILTRO_FLUJO_0)…
 uniform float filtro_flujo_1 = 0.70;       // …y a la que llevan toda su fuerza (FILTRO_FLUJO_1)
 // 22/10 (agua EoW) · TERCERA ESCALA DE OLAS (ver OLA3_* en GDScript). ola3_altura = 0 la apaga.
@@ -971,7 +977,8 @@ void fragment() {
 			// y solo en lo hondo un poco de color propio (dispersión). La espuma, el menisco y el hielo van encima con su propia opacidad.
 			float pf = max(v_prof, 0.0);
 			pf = mix(pf, min(pf, max(bajo, 0.0)), bueno * filtro_tinte_visto);     // banda oscura: la columna es la de lo que se ve (la pared de la orilla queda poco bajo la lámina)
-			vec3 trans = exp(-filtro_k * filtro_dens * pf);
+			pf *= mix(1.0, cauce_dens, cauce_f);          // 29/11: más columna aparente en el cauce hondo (1 = nada)
+				vec3 trans = exp(-filtro_k * filtro_dens * pf);
 			float scat = (1.0 - exp(-pf / filtro_prof_max)) * filtro_opacidad;
 			// 22/10 (movimiento): las franjas del flow map también se ven con el filtro (antes solo teñían `ce`, que aquí no se ve): vetas claras y suaves que corren con la corriente.
 			// 23/10: la veta ya no mezcla el ALBEDO hacia el blanco (iluminado por el sol y el ambiente salía blanco opaco con solo un 0,4 y tapaba el fondo en parches con borde de
@@ -991,6 +998,12 @@ void fragment() {
 			float of2 = ruido(qo * 2.3 + deforma * 2.0 + 3.1 - TIME * vec2(sombra_org_vel * 0.8, sombra_org_vel));
 			float mancha_o = smoothstep(0.45, 0.56, of1 * 0.7 + of2 * 0.3) * smoothstep(0.08, 0.45, v_prof) * (1.0 - hielo);
 			visto = mix(visto, visto * vec3(0.22, 0.46, 0.58), mancha_o * sombra_org_fuerza);
+			// 29/11: profundidad del cauce hondo: oscurecer lo que se ve y una banda de oclusión junto a las paredes (la textura `cauce` vale 0 fuera del foso: 4 muestras a `cauce_borde_ancho` u)
+			if (cauce_f > 0.01 && (cauce_oscuro < 0.999 || cauce_borde > 0.001)) {
+				vec2 tamc = lado_trocito * vec2(textureSize(cauce, 0));
+				float dentro = texture(cauce, (pm.xz + vec2(cauce_borde_ancho, 0.0)) / tamc).r * texture(cauce, (pm.xz - vec2(cauce_borde_ancho, 0.0)) / tamc).r * texture(cauce, (pm.xz + vec2(0.0, cauce_borde_ancho)) / tamc).r * texture(cauce, (pm.xz - vec2(0.0, cauce_borde_ancho)) / tamc).r;
+				visto *= mix(1.0, cauce_oscuro, cauce_f) * (1.0 - cauce_borde * cauce_f * (1.0 - dentro));
+			}
 			EMISSION = visto * (1.0 - scat) * (1.0 - a_x) + vec3(0.80, 0.95, 1.0) * a_franja * (1.0 - a_x) + luz_fx * (1.0 - a_x);
 			ALPHA = 1.0;
 			v_spec = mix(filtro_espec, 1.0, hielo);

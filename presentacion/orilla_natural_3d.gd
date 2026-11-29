@@ -18,6 +18,8 @@ extends RefCounted
 
 ## Interruptor global: lo mira la maqueta al montar el nivel. Un escenario puede ponerlo a false ANTES de cargar para sacar el «antes».
 static var activa: bool = true
+## Interruptor de la sensación de profundidad del cauce hondo (pared retranqueada, fondo y agua más oscuros; ver `prueba_test2.gd`, «PROFUNDIDAD DEL CAUCE HONDO»). Solo actúa con `activa`.
+static var hondo_activo: bool = true
 ## Estilos de la maqueta a los que se aplica. Cueva y ruinas (cuencas, fosos y canales de puzle) conservan su borde recto A PROPÓSITO.
 const ESTILOS: Array = ["bosque"]
 
