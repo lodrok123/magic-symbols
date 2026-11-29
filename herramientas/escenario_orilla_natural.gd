@@ -14,7 +14,10 @@ const NIVEL: String = "res://escenas/PruebaBosqueProto01.tscn"
 
 
 func _escenario() -> void:
-	_ok("4 cueva y ruinas no usan la orilla natural, el bosque sí", not OrillaNatural.aplica_a("cueva") and not OrillaNatural.aplica_a("ruinas") and OrillaNatural.aplica_a("bosque"))
+	_ok("4 sistema general: rige en cualquier nivel salvo las EXCEPCIONES explícitas (LagoCoca)", OrillaNatural.aplica_a("Bosque_01") and OrillaNatural.aplica_a("PtAgua2") and OrillaNatural.aplica_a("RuinasGen") and not OrillaNatural.aplica_a("LagoCoca"))
+	_ok("4 el perfil sale del material: hierba de bosque = natural, roca de cueva = roca, barro de pantano = blando, losas = construido (recto)",
+		OrillaNatural.perfil_de("bosque", 0) == "natural" and OrillaNatural.perfil_de("cueva", 0) == "roca" and OrillaNatural.perfil_de("pantano", 1) == "blando"
+		and OrillaNatural.perfil_de("bosque", 3) == "construido" and OrillaNatural.perfil_de("cueva", 3) == "construido" and OrillaNatural.perfil_de("ruinas", 3) == "construido")
 	# --- antes
 	OrillaNatural.activa = false
 	var antes: Dictionary = await _cargar_y_medir()
@@ -37,7 +40,7 @@ func _escenario() -> void:
 	print("COSTE antes:   ", _resumen(antes))
 	print("COSTE después: ", _resumen(desp))
 	print("SUPERFICIES DE MALLA VISIBLES antes %d · después %d" % [antes["visibles"], desp["visibles"]])
-	_ok("5 la orilla nueva no añade superficies visibles (playa, talud y cantos = 3; la vieja oculta quita faldas, labio, ribera curva y cantos)", int(desp["visibles"]) <= int(antes["visibles"]), "%d → %d" % [antes["visibles"], desp["visibles"]])
+	_ok("5 la orilla nueva añade como mucho 4 superficies visibles (playa, talud y cantos = 3; el borde viejo solo queda en las aristas de obra y se quita la ribera curva)", int(desp["visibles"]) <= int(antes["visibles"]) + 4, "%d → %d" % [antes["visibles"], desp["visibles"]])
 
 
 func _resumen(d: Dictionary) -> String:
@@ -98,7 +101,7 @@ func _cargar_y_medir() -> Dictionary:
 	return {
 		"montada": bool(mq._orilla_natural_montada), "nodo_malla": malla != null, "superficies": malla.mesh.get_surface_count() if malla != null else 0,
 		"bordes": int(medida.get("bordes", 0)), "tris": int(medida.get("tris", 0)), "cantos": int(medida.get("cantos", 0)),
-		"vieja_oculta": bordes != null and not bordes.visible and (curva == null or not curva.visible),
+		"vieja_oculta": bordes != null and (not bordes.visible or (bordes as BordePiedras3D).n_bordes() < int(medida.get("bordes", 0))) and (curva == null or not curva.visible),      # 29/11: con perfiles, las aristas de obra (vados, losas) conservan el borde viejo recto
 		"visibles": visibles, "letras": letras, "bloqueadas": str((mq._bloqueadas as Dictionary).keys().map(func(k): return "%d,%d" % [k.x, k.y])), "n_bloq": (mq._bloqueadas as Dictionary).size(),
 		"pisable": pisable, "pies": pies,
 		"llamadas": _media(llam), "objetos": _media(obj), "prim": _media(prim), "nodos": nodos, "fps": 90.0 / maxf(seg, 0.001), "carga_ms": carga_ms,
@@ -188,6 +191,38 @@ func _bosque_01() -> void:
 	_ok("6 Bosque_01: mismo pisable y mismas alturas de pies, vacío y lleno", a["pisable"] == d["pisable"] and a["pies"] == d["pies"] and a["pisable_lleno"] == d["pisable_lleno"] and a["pies_lleno"] == d["pies_lleno"])
 	_ok("6 Bosque_01: con la orilla nueva se cruza andando por el tronco del estanque lleno", bool(d["cruza"]), "jugador en %s" % str(d["fin"]))
 	_ok("6 Bosque_01: y también sin ella (referencia)", bool(a["cruza"]), "jugador en %s" % str(a["fin"]))
+	# 7 · UN NIVEL POR BIOMA: mismas letras, bloqueadas, pisable y alturas de pies con el sistema general apagado y encendido
+	for caso in NIVELES_BIOMA:
+		OrillaNatural.activa = false
+		var antes: Dictionary = await _estado_nivel(String(caso[1]), bool(caso[2]))
+		OrillaNatural.activa = true
+		var despues: Dictionary = await _estado_nivel(String(caso[1]), bool(caso[2]))
+		_ok("7 %s (%s): mismas letras, bloqueadas, pisable y alturas con el sistema general" % [caso[0], caso[1].get_file()], antes["letras"] == despues["letras"] and antes["bloq"] == despues["bloq"] and antes["pisable"] == despues["pisable"] and antes["pies"] == despues["pies"],
+			"bordes de orilla %d, labio de cauce %d, bloqueadas %d" % [despues["orilla"], despues["labio"], despues["n_bloq"]])
+
+
+## [bioma, escena, usar_escena]
+const NIVELES_BIOMA: Array = [
+	["bosque generado", "res://escenas/PruebaBosqueProto02.tscn", false],
+	["cueva (puzle con cuenca)", "res://escenas/PruebaPtAgua2.tscn", false],
+	["ruinas", "res://escenas/PruebaRuinasGen.tscn", false],
+	["pantano", "res://escenas/PruebaPantano.tscn", false],
+	["lago de la Coca (excepción)", "res://escenas/PruebaLagoCoca.tscn", false],
+]
+
+
+func _estado_nivel(ruta: String, usar: bool) -> Dictionary:
+	if maqueta != null and is_instance_valid(maqueta):
+		maqueta.queue_free()
+		await avanzar(5)
+	Flags.nuevo()
+	Estado.nuevo()
+	await cargar(ruta, usar)
+	await avanzar(40)
+	var e: Dictionary = _b01_foto_estado(maqueta)
+	e["orilla"] = int(maqueta.orilla_natural_medida.get("bordes", 0))
+	e["labio"] = int(maqueta.cauce_labio_medida.get("bordes", 0))
+	return e
 
 
 func _b01_medir() -> Dictionary:

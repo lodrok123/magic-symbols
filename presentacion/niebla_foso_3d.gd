@@ -95,7 +95,7 @@ static func montar_agua(maqueta: Node3D, color: Color = Color(0.66, 0.82, 0.74),
 
 
 ## Crea la niebla de los cauces hondos de la maqueta. Devuelve el nodo (o null si no hay ningún cauce hondo).
-static func montar(maqueta: Node3D) -> NieblaFoso3D:
+static func montar(maqueta: Node3D, color: Color = COLOR, alfa: float = ALFA) -> NieblaFoso3D:
 	var lado: int = int(maqueta.get("_lado"))
 	var celdas: Array[Vector2i] = []
 	for y in range(lado):
@@ -108,6 +108,8 @@ static func montar(maqueta: Node3D) -> NieblaFoso3D:
 	var n := NieblaFoso3D.new()
 	n.name = "NieblaFoso3D"
 	n._celdas = celdas
+	n._color = color
+	n._alfa = alfa
 	maqueta.add_child(n)
 	return n
 

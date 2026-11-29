@@ -20,8 +20,33 @@ extends RefCounted
 static var activa: bool = true
 ## Interruptor de la sensación de profundidad del cauce hondo (pared retranqueada, fondo y agua más oscuros; ver `prueba_test2.gd`, «PROFUNDIDAD DEL CAUCE HONDO»). Solo actúa con `activa`.
 static var hondo_activo: bool = true
-## Estilos de la maqueta a los que se aplica. Cueva y ruinas (cuencas, fosos y canales de puzle) conservan su borde recto A PROPÓSITO.
-const ESTILOS: Array = ["bosque"]
+## ── SISTEMA GENERAL (29/11, Pablo: «debe ser una solución general, no del mapa») ──
+## Se aplica a TODA el agua física de cualquier nivel y bioma (hecho a mano, horneado o generado). Lo que cambia de un sitio a otro NO es el nombre del nivel sino el MATERIAL del terreno que rodea
+## el agua en cada arista: `perfil_de(estilo, tipo de suelo)` elige un PERFIL de `PERFILES` (datos, fáciles de ampliar):
+##   natural    hierba, arena y tierra: playa suave y labio con vuelo (lo que había solo en bosque)      roca     la roca de la cueva: costa más corta y labio de roca
+##   blando     el barro del pantano: orilla más ancha y blanda                                          construido  piedra tallada (losas, vados, canales, pozos de obra): borde RECTO (no se toca; el agua sí gana profundidad)
+## La profundidad (agua más oscura, banda de oclusión junto a las paredes, pared retranqueada con degradado) no depende del perfil sino de la masa de agua: ver `INTENSIDAD_PROFUNDIDAD`.
+## EXCEPCIONES: niveles cuyo aspecto aprobado por Pablo no se toca (dato explícito con su motivo).
+const EXCEPCIONES: Dictionary = {
+	"LagoCoca": "lago de la Coca: aspecto propio aprobado (cauces a ras, cuenca con su luz y su agua); decide Pablo si entra en el sistema",
+}
+## Perfil: alcance = distancia de la línea de agua al canto (min, max, u); talud = cuánto baja más allá hasta el lecho; vuelo = lo que el labio de un foso entra sobre él (min, max, u); recta = no se toca.
+const PERFILES: Dictionary = {
+	"natural": {"alcance": Vector2(0.06, 0.88), "talud": 0.55, "vuelo": Vector2(0.03, 0.30), "recta": false},
+	"roca": {"alcance": Vector2(0.03, 0.40), "talud": 0.45, "vuelo": Vector2(0.02, 0.16), "recta": false},
+	"blando": {"alcance": Vector2(0.15, 1.00), "talud": 0.60, "vuelo": Vector2(0.05, 0.40), "recta": false},
+	"construido": {"alcance": Vector2(0.0, 0.0), "talud": 0.0, "vuelo": Vector2(0.0, 0.0), "recta": true},
+}
+## Tipos de suelo de la maqueta (`_tipo_suelo`: 0 hierba, 1 camino/arena, 2 tierra, 3 piedra) → familia de material; y familia → perfil. Los estilos que cambian el material de todo el suelo lo dicen aquí.
+const FAMILIA_DE_TIPO: Array = ["hierba", "arena", "tierra", "piedra"]
+const PERFIL_DE_FAMILIA: Dictionary = {"hierba": "natural", "arena": "natural", "tierra": "natural", "piedra": "construido", "roca": "roca", "barro": "blando"}
+const FAMILIA_POR_ESTILO: Dictionary = {
+	"cueva": {"hierba": "roca", "arena": "roca", "tierra": "roca"},        # en la cueva todo el suelo es roca (y la «piedra» de losas sigue siendo obra)
+	"pantano": {"hierba": "barro", "arena": "barro", "tierra": "barro"},    # en el pantano el suelo es barro
+}
+## Intensidad de la PROFUNDIDAD (0-1) por tipo de masa de agua (se escribe por trocito en la textura `cauce` del agua): un foso o cuenca hondos, el máximo; un río o charca de lecho
+## visible, un efecto suave (la misma columna de agua se ve más clara porque no hay paredes que la encierren); lo demás, nada.
+const INTENSIDAD_PROFUNDIDAD: Dictionary = {"foso": 1.0, "rio": 0.35}
 
 ## Cuánto se adentra la playa hacia dentro de la casilla de tierra (u): arranca un poco antes del canto para tapar la arista (1 cm por encima de la cara de arriba: no titila).
 const ENTRANTE: float = 0.08
@@ -50,9 +75,17 @@ const COLOR_TALUD_MEDIO: Color = Color(0.56, 0.50, 0.40)
 const COLOR_TALUD_FONDO: Color = Color(0.40, 0.38, 0.33)
 
 
-## ¿Se aplica a este estilo?
-static func aplica_a(estilo: String) -> bool:
-	return activa and ESTILOS.has(estilo)
+## ¿Se aplica al nivel? (interruptor global y excepciones explícitas; ya NO depende del estilo ni del nombre)
+static func aplica_a(nivel: String) -> bool:
+	return activa and not EXCEPCIONES.has(nivel)
+
+
+## El perfil de orilla que corresponde a una casilla de tierra de ese estilo y tipo de suelo (datos en `PERFILES`, `FAMILIA_*`, `PERFIL_DE_FAMILIA`).
+static func perfil_de(estilo: String, tipo_suelo: int) -> String:
+	var fam: String = String(FAMILIA_DE_TIPO[clampi(tipo_suelo, 0, FAMILIA_DE_TIPO.size() - 1)])
+	var por_estilo: Dictionary = FAMILIA_POR_ESTILO.get(estilo, {})
+	fam = String(por_estilo.get(fam, fam))
+	return String(PERFIL_DE_FAMILIA.get(fam, "natural"))
 
 
 static func ruido_costa() -> FastNoiseLite:
@@ -66,9 +99,9 @@ static func ruido_costa() -> FastNoiseLite:
 
 
 ## Alcance de la línea de agua (u) en un punto de mundo, ya sin recoger extremos.
-static func alcance_en(ruido: FastNoiseLite, p: Vector3) -> float:
+static func alcance_en(ruido: FastNoiseLite, p: Vector3, rango: Vector2 = Vector2(ALCANCE_MIN, ALCANCE_MAX)) -> float:
 	var n: float = clampf(ruido.get_noise_2d(p.x, p.z) * 1.5, -1.0, 1.0) * 0.5 + 0.5
-	return lerpf(ALCANCE_MIN, ALCANCE_MAX, n)
+	return lerpf(rango.x, rango.y, n)
 
 
 ## `bordes`: [{c: Vector2i (casilla de TIERRA), v: Vector2i (hacia el agua), y_alto, y_bajo}], los de BordePiedras3D. `y_agua`: la y de la lámina de agua.
@@ -106,6 +139,11 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 		var y_bajo: float = float(b["y_bajo"])
 		if y_alto - y_bajo < 0.2:
 			continue          # sin pared de verdad (agua poco profunda o puente): nada que suavizar
+		var perfil: Dictionary = PERFILES.get(String(b.get("perfil", "natural")), PERFILES["natural"])
+		if bool(perfil["recta"]):
+			continue          # obra de piedra: su borde recto no se toca (lo sigue dibujando BordePiedras3D)
+		var rango: Vector2 = perfil["alcance"]
+		var talud_k: float = float(perfil["talud"])
 		var tg := Vector2i(absi(v.y), absi(v.x))
 		var clave := Vector4i(celda.x, celda.y, v.x, v.y)
 		var paso := Vector4i(tg.x, tg.y, 0, 0)
@@ -127,9 +165,9 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 				f *= smoothstep(0.0, RECOGE_EXTREMO, t)
 			if not hay_despues:
 				f *= smoothstep(0.0, RECOGE_EXTREMO, 1.0 - t)
-			var a: float = alcance_en(ruido, centro) * f
+			var a: float = alcance_en(ruido, centro, rango) * f
 			var n2: float = clampf(ruido.get_noise_2d(centro.x + 91.7, centro.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
-			var e: float = TALUD_ALCANCE * (0.75 + 0.5 * n2) * (0.4 + 0.6 * f)
+			var e: float = talud_k * (0.75 + 0.5 * n2) * (0.4 + 0.6 * f)
 			var d_toe: float = minf(a + e, tope)
 			a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a
 			var y_linea: float = y_agua - 0.012
@@ -168,7 +206,7 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 			rng.seed = sal + RUIDO_SEMILLA
 			for k in range(1 + sal % 2):
 				var p: Vector3 = inicio + eje * rng.randf_range(0.15, 0.85) * lado
-				var aq: float = alcance_en(ruido, p)
+				var aq: float = alcance_en(ruido, p, rango)
 				var diam: float = rng.randf_range(CANTO_MIN, CANTO_MAX)
 				p += hacia * aq * rng.randf_range(0.7, 1.1)
 				p.y = y_agua - 0.02 + diam * 0.12
@@ -285,6 +323,7 @@ static func construir_labio_cauce(bordes: Array, lado: float, mat_suelo: Materia
 		var celda: Vector2i = b["c"]
 		var v: Vector2i = b["v"]
 		var ya: float = float(b["y_alto"])
+		var vuelo: Vector2 = (PERFILES.get(String(b.get("perfil", "natural")), PERFILES["natural"]) as Dictionary)["vuelo"]
 		var tg := Vector2i(absi(v.y), absi(v.x))
 		var clave := Vector4i(celda.x, celda.y, v.x, v.y)
 		var paso := Vector4i(tg.x, tg.y, 0, 0)
@@ -304,7 +343,7 @@ static func construir_labio_cauce(bordes: Array, lado: float, mat_suelo: Materia
 			if not hay_despues:
 				f *= smoothstep(0.0, RECOGE_EXTREMO, 1.0 - t)
 			var n: float = clampf(ruido.get_noise_2d(centro.x, centro.z) * 1.5, -1.0, 1.0) * 0.5 + 0.5
-			var ov: float = lerpf(LABIO_VUELO_MIN, LABIO_VUELO_MAX, n) * f
+			var ov: float = lerpf(vuelo.x, vuelo.y, n) * f
 			var lab: Array = [Vector2(-ENTRANTE, ya + ELEVA_ARRANQUE), Vector2(ov * 0.5, ya + 0.004), Vector2(ov, ya - 0.05)]
 			var fre: Array = [Vector2(ov, ya - 0.05), Vector2(ov * 0.9, ya - 0.05 - LABIO_CAIDA * 0.45), Vector2(ov * 0.75, ya - LABIO_CAIDA)]
 			var colf: Array = [LABIO_COLOR_ALTO, LABIO_COLOR_MEDIO, LABIO_COLOR_BAJO]

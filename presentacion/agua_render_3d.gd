@@ -1001,7 +1001,7 @@ void fragment() {
 			// 29/11: profundidad del cauce hondo: oscurecer lo que se ve y una banda de oclusión junto a las paredes (la textura `cauce` vale 0 fuera del foso: 4 muestras a `cauce_borde_ancho` u)
 			if (cauce_f > 0.01 && (cauce_oscuro < 0.999 || cauce_borde > 0.001)) {
 				vec2 tamc = lado_trocito * vec2(textureSize(cauce, 0));
-				float dentro = texture(cauce, (pm.xz + vec2(cauce_borde_ancho, 0.0)) / tamc).r * texture(cauce, (pm.xz - vec2(cauce_borde_ancho, 0.0)) / tamc).r * texture(cauce, (pm.xz + vec2(0.0, cauce_borde_ancho)) / tamc).r * texture(cauce, (pm.xz - vec2(0.0, cauce_borde_ancho)) / tamc).r;
+				float dentro = smoothstep(0.0, 0.2, texture(cauce, (pm.xz + vec2(cauce_borde_ancho, 0.0)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz - vec2(cauce_borde_ancho, 0.0)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz + vec2(0.0, cauce_borde_ancho)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz - vec2(0.0, cauce_borde_ancho)) / tamc).r);
 				visto *= mix(1.0, cauce_oscuro, cauce_f) * (1.0 - cauce_borde * cauce_f * (1.0 - dentro));
 			}
 			EMISSION = visto * (1.0 - scat) * (1.0 - a_x) + vec3(0.80, 0.95, 1.0) * a_franja * (1.0 - a_x) + luz_fx * (1.0 - a_x);
@@ -1542,8 +1542,9 @@ func _leer(primera: bool) -> void:
 ## 23/10 (agua del cauce hondo lleno) · Textura R8 por trocito con 1 en los trocitos de las casillas de cauce abiertas a la simulación (`Terreno3D.cauces_abiertos`, y se quedan ahí
 ## cuando pasan a «~»): el sombreado (`cauce`) aclara el fondo que se ve a través de esa agua y usa las vetas de corriente nuevas. Se rehace solo si cambia el número de casillas abiertas.
 var _n_cauces: int = 0
+var intensidad_extra: Dictionary = {}      ## 29/11: Vector2i → intensidad 0-1 de la profundidad en esa casilla (vacío = como antes); ponerlo ANTES de la primera lectura de la simulación
 func _actualizar_cauce() -> void:
-	var n: int = Terreno3D.cauces_abiertos.size()
+	var n: int = Terreno3D.cauces_abiertos.size() + intensidad_extra.size() * 1000
 	if n == _n_cauces or sim == null or _mat == null:
 		return
 	_n_cauces = n
@@ -1555,6 +1556,14 @@ func _actualizar_cauce() -> void:
 			for x in range(roundi(float(v.x) * por_casilla), roundi(float(v.x + 1) * por_casilla)):
 				if x >= 0 and y >= 0 and x < sim.w and y < sim.h:
 					img.set_pixel(x, y, Color(1.0, 0.0, 0.0))
+	# 29/11 (profundidad general): otras masas de agua con su intensidad (0-1) por casilla (la pone la maqueta según el TIPO de agua; ver OrillaNatural3D.INTENSIDAD_PROFUNDIDAD).
+	for c in intensidad_extra.keys():
+		var v2: Vector2i = c
+		var k: float = float(intensidad_extra[c])
+		for y in range(roundi(float(v2.y) * por_casilla), roundi(float(v2.y + 1) * por_casilla)):
+			for x in range(roundi(float(v2.x) * por_casilla), roundi(float(v2.x + 1) * por_casilla)):
+				if x >= 0 and y >= 0 and x < sim.w and y < sim.h and img.get_pixel(x, y).r < k:
+					img.set_pixel(x, y, Color(k, 0.0, 0.0))
 	_mat.set_shader_parameter("cauce", ImageTexture.create_from_image(img))
 
 

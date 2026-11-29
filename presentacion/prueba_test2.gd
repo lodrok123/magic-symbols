@@ -1500,7 +1500,10 @@ func _ready() -> void:
 	AmbienteZona.montar(self)
 	# Bloque 3 EoW: bruma baja en el fondo de los cauces secos hondos (NieblaFoso3D); se va cuando se llenan.
 	if niebla_fosos:
-		NieblaFoso3D.montar(self)
+		if _orilla_general() and ORILLA_NATURAL.hondo_activo:
+			NieblaFoso3D.montar(self, HONDO_NIEBLA_COLOR, HONDO_NIEBLA_ALFA)      # 29/11: bruma más fría y tenue (con el foso oscuro, la gris pálida de siempre se leía como bandas)
+		else:
+			NieblaFoso3D.montar(self)
 	if niebla_agua:
 		NieblaFoso3D.montar_agua(self)
 	_ocultar_correa_mochila()
@@ -2523,7 +2526,7 @@ func reconstruir_bordes_cauce() -> void:
 				if _es_agua(l) or l == "#" or l == " " or l == "c" or not _en_mapa(n) or Terreno3D.altura_en(n) > 0:
 					continue
 				# La casilla ALTA es la de suelo (n) y el lado bajo queda hacia la `c`: dirección -v.
-				var b: Dictionary = {"c": n, "v": -(v as Vector2i), "y_alto": ALTO, "y_bajo": y_fondo_pozo if hueco else ALTO_CAUCE}
+				var b: Dictionary = {"c": n, "v": -(v as Vector2i), "y_alto": ALTO, "y_bajo": y_fondo_pozo if hueco else ALTO_CAUCE, "perfil": ORILLA_NATURAL.perfil_de(estilo, _tipo_suelo(n))}
 				if not bordes_blandos:
 					b["solo_labio"] = true
 				(abiertos if abierta else secos).append(b)
@@ -2572,8 +2575,14 @@ var _mat_pared_cauce: StandardMaterial3D = null
 var cauce_labio_medida: Dictionary = {}
 
 
+## ¿Rige el sistema general de orilla y profundidad en este nivel? (29/11: sin condiciones de estilo ni de nombre; solo capacidades —hay bordes blandos y suelo con shader— y las
+## EXCEPCIONES explícitas de `OrillaNatural3D`.)
+func _orilla_general() -> bool:
+	return orilla_natural and bordes_blandos and bisel_suelo and _mat_suelo != null and ORILLA_NATURAL.aplica_a(nivel)
+
+
 func _cauce_natural() -> bool:
-	return orilla_natural and bordes_blandos and bisel_suelo and _mat_suelo != null and Terreno3D.cauce_hondo and ORILLA_NATURAL.aplica_a(estilo)
+	return _orilla_general() and Terreno3D.cauce_hondo
 
 
 ## La pared del pozo hondo con la roca oscura y rugosa de la pared de foso (`pared_foso_cueva.png`, la misma que ya usan los costados en la cueva), que casa con el lecho de losas.
@@ -2589,16 +2598,18 @@ func _pared_cauce_roca() -> StandardMaterial3D:
 ## Lleno, el foso de ~0,94 u se leía como una alfombra de losas azuladas a ras de la hierba: el agua lo aclaraba a propósito (`filtro_realce` 1,7 y velo turquesa 0,5, del 23/10) y no había pared a la vista.
 ## Pistas: pared retranqueada por abajo (se ve una franja de pared desde arriba) con degradado vertical (boca en sombra bajo el vuelo del labio, pie oscuro y frío), fondo más oscuro y frío,
 ## y en el agua de este foso (solo donde `cauce` = 1): más absorción, menos realce/velo, y una banda de oclusión pegada a las paredes. Sin luces nuevas: color de vértice y parámetros de shader.
-const HONDO_INCLINACION: float = 0.42
+const HONDO_NIEBLA_COLOR: Color = Color(0.50, 0.60, 0.74)
+const HONDO_NIEBLA_ALFA: float = 0.08
+const HONDO_INCLINACION: float = 0.30
 const HONDO_COLOR_PIE: Color = Color(0.26, 0.32, 0.42)
 const HONDO_COLOR_MEDIO: Color = Color(0.52, 0.58, 0.68)
 const HONDO_COLOR_BOCA: Color = Color(0.58, 0.58, 0.62)
 const HONDO_FONDO_TINTE: Color = Color(0.45, 0.55, 0.80)
-const HONDO_AGUA_DENS: float = 3.0
-const HONDO_AGUA_OSCURO: float = 0.50
-const HONDO_AGUA_REALCE: float = 1.0
-const HONDO_AGUA_VELO: float = 0.35
-const HONDO_AGUA_BORDE: float = 0.80
+const HONDO_AGUA_DENS: float = 2.0
+const HONDO_AGUA_OSCURO: float = 0.75
+const HONDO_AGUA_REALCE: float = 1.5
+const HONDO_AGUA_VELO: float = 0.25
+const HONDO_AGUA_BORDE: float = 0.65
 const HONDO_AGUA_BORDE_ANCHO: float = 0.80
 var _mat_fondo_hondo_cache: StandardMaterial3D = null
 
@@ -2854,7 +2865,7 @@ func _construir_bordes_agua(mat_lado: Material) -> void:
 				continue
 			for v in dirs:
 				if _letra(c + (v as Vector2i)) == "~":
-					bordes.append({"c": c, "v": v, "y_alto": ALTO, "y_bajo": y_bajo})
+					bordes.append({"c": c, "v": v, "y_alto": ALTO, "y_bajo": y_bajo, "perfil": ORILLA_NATURAL.perfil_de(estilo, _tipo_suelo(c))})      # 29/11: el perfil sale del MATERIAL de la casilla de tierra
 	_bordes = BordePiedras3D.new()
 	_bordes.name = "BordesAgua"
 	_bordes.ancho_labio = BORDE_LABIO_ANCHO
@@ -2862,7 +2873,7 @@ func _construir_bordes_agua(mat_lado: Material) -> void:
 	add_child(_bordes)
 	_bordes.construir(bordes, S, mat_lado, _mat_suelo if bisel_suelo else null)     # V3: el labio lleva el shader del suelo (la tapa continúa por encima de la arista)
 	_orilla_natural_montada = false
-	if orilla_natural and agua_fisica and bisel_suelo and _mat_suelo != null and not bordes.is_empty() and ORILLA_NATURAL.aplica_a(estilo):
+	if agua_fisica and _orilla_general() and not bordes.is_empty():
 		_montar_orilla_natural(bordes, mat_lado, y_bajo)
 	if _contacto_tex != null and agua_fisica and not bordes.is_empty():
 		_ribera_curva = MeshInstance3D.new()
@@ -2907,7 +2918,12 @@ func _montar_orilla_natural(bordes: Array, mat_lado: Material, y_bajo: float) ->
 		_orilla_cantos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(_orilla_cantos)
 		n_cantos = (res["cantos"] as MultiMesh).instance_count
-	_bordes.visible = false
+	# Las aristas de obra (perfil «construido»: losas, vados, canales y pozos de piedra) se quedan con el borde recto de siempre; el resto lo dibuja la orilla natural.
+	var rectas: Array = bordes.filter(func(b: Dictionary) -> bool: return bool(ORILLA_NATURAL.PERFILES[String(b.get("perfil", "natural"))]["recta"]))
+	if rectas.is_empty():
+		_bordes.visible = false
+	else:
+		_bordes.construir(rectas, S, mat_lado, _mat_suelo if bisel_suelo else null)
 	_orilla_natural_montada = true
 	orilla_natural_medida = {"bordes": int(res["bordes"]), "tris": int(res["tris"]), "cantos": n_cantos}
 
@@ -7518,6 +7534,15 @@ func _montar_agua_fisica() -> void:
 		_agua_render.enlazar_lecho(_mat_lecho_agua)         # el lecho lee la profundidad del agua para sus cáusticas
 	if _adornos_lecho != null:
 		_agua_render.enlazar_adornos(_adornos_lecho)        # adornos agua: las algas siguen la corriente
+	# 29/11 · PROFUNDIDAD GENERAL: la intensidad sale del TIPO de agua (foso/cuenca = 1, río o charca = suave); sin `if estilo`. Ver `OrillaNatural3D.INTENSIDAD_PROFUNDIDAD`.
+	if _orilla_general() and ORILLA_NATURAL.hondo_activo:
+		var extra: Dictionary = {}
+		for yy in range(_lado):
+			for xx in range(String(_mapa[yy]).length()):
+				if _letra(Vector2i(xx, yy)) == "~":
+					extra[Vector2i(xx, yy)] = float(ORILLA_NATURAL.INTENSIDAD_PROFUNDIDAD["rio"])
+		_agua_render.intensidad_extra = extra
+		_ajustar_agua_hondo()
 	add_child(_agua_render)
 	_ajustar_filo_ribera()
 	if _contacto_tex != null:
