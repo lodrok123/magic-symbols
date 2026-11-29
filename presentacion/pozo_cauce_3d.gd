@@ -31,8 +31,9 @@ var _y_max: float = -1000.0                  ## la cota más alta que ha alcanza
 
 
 ## `piedra`: el material triplanar de piedra (se duplica para la pared y el bordillo); `mat_fondo`: el del lecho.
+## `con_bordillo` (29/11): false = sin el bordillo de piedra del borde (lo sustituye el labio irregular de OrillaNatural3D; solo dibujo).
 ## `fondo_malla` (cauce hondo, 22/10): el fondo ya hecho (con la oclusión en el color de vértice) en vez del cuadrado liso; sus vértices van en el espacio del nodo, a `y_fondo`.
-func construir(p_lado: float, p_y_fondo: float, p_y_borde: float, piedra: StandardMaterial3D, mat_fondo: Material, fondo_malla: Mesh = null) -> void:
+func construir(p_lado: float, p_y_fondo: float, p_y_borde: float, piedra: StandardMaterial3D, mat_fondo: Material, fondo_malla: Mesh = null, con_bordillo: bool = true) -> void:
 	lado = p_lado
 	y_fondo = p_y_fondo
 	y_borde = p_y_borde
@@ -53,7 +54,7 @@ func construir(p_lado: float, p_y_fondo: float, p_y_borde: float, piedra: Standa
 	m_pared.albedo_color = piedra.albedo_color * Color(0.9, 0.9, 0.92)
 	var m_borde: StandardMaterial3D = piedra.duplicate() as StandardMaterial3D
 	m_borde.albedo_color = piedra.albedo_color * Color(1.45, 1.4, 1.32)
-	var malla_lado: ArrayMesh = _malla_lado(r, m_pared, m_borde)
+	var malla_lado: ArrayMesh = _malla_lado(r, m_pared, m_borde, con_bordillo)
 	for i in range(LADOS.size()):
 		var mi := MeshInstance3D.new()
 		mi.name = "Lado%d" % i
@@ -121,7 +122,7 @@ func mostrar_lado(i: int, visible_: bool) -> void:
 
 
 ## La pared y el bordillo del lado +Z (en local); los otros tres son esta misma malla girada.
-func _malla_lado(r: float, m_pared: Material, m_borde: Material) -> ArrayMesh:
+func _malla_lado(r: float, m_pared: Material, m_borde: Material, con_bordillo: bool = true) -> ArrayMesh:
 	var malla := ArrayMesh.new()
 	var z: float = r - HUECO
 	var sp := SurfaceTool.new()
@@ -139,6 +140,8 @@ func _malla_lado(r: float, m_pared: Material, m_borde: Material) -> ArrayMesh:
 		sp.set_uv(Vector2((v[0] as Vector3).x, (v[0] as Vector3).y))
 		sp.add_vertex(v[0] as Vector3)
 	sp.commit(malla)
+	if not con_bordillo:
+		return malla
 	# Bordillo: tapa, cara interior y cara exterior (la que mira a la tierra de al lado).
 	var sb := SurfaceTool.new()
 	sb.begin(Mesh.PRIMITIVE_TRIANGLES)

@@ -32,6 +32,7 @@ func _escenario() -> void:
 	# --- andando
 	await _andar_por_vado()
 	await _andar_por_puente()
+	await _bosque_01()
 	# --- coste
 	print("COSTE antes:   ", _resumen(antes))
 	print("COSTE después: ", _resumen(desp))
@@ -172,3 +173,67 @@ func _andar_por_puente() -> void:
 	await avanzar(20)
 	var llego: bool = await mover_hacia(b, 14.0, 0.35)
 	_ok("3 se cruza andando por el puente tendido con la orilla natural", llego, "jugador en %s" % str(celda_jugador()))
+
+## 29/11 · BOSQUE_01 (nivel horneado, el estanque de cauce hondo con el tronco): con el labio irregular y la pared de roca, las letras, bloqueadas, pisable y alturas de pies son las mismas (vacío y lleno), el labio
+## se rehace al llenar y se cruza ANDANDO por el tronco con el estanque lleno.
+func _bosque_01() -> void:
+	OrillaNatural.activa = false
+	var a: Dictionary = await _b01_medir()
+	OrillaNatural.activa = true
+	var d: Dictionary = await _b01_medir()
+	_ok("6 Bosque_01 con la orilla apagada no hay labio de cauce", int(a["labio_bordes"]) == 0)
+	_ok("6 Bosque_01 con la orilla encendida hay labio irregular en el cauce hondo (vacío y lleno)", int(d["labio_bordes"]) > 0 and int(d["labio_bordes_lleno"]) > 0, "%d aristas, %d tris, %d cantos; lleno %d aristas" % [d["labio_bordes"], d["labio_tris"], d["labio_cantos"], d["labio_bordes_lleno"]])
+	_ok("6 Bosque_01: mismas letras", a["letras"] == d["letras"])
+	_ok("6 Bosque_01: mismas casillas bloqueadas, vacío y lleno", a["bloq"] == d["bloq"] and a["bloq_lleno"] == d["bloq_lleno"], "%d / %d" % [d["n_bloq"], d["n_bloq_lleno"]])
+	_ok("6 Bosque_01: mismo pisable y mismas alturas de pies, vacío y lleno", a["pisable"] == d["pisable"] and a["pies"] == d["pies"] and a["pisable_lleno"] == d["pisable_lleno"] and a["pies_lleno"] == d["pies_lleno"])
+	_ok("6 Bosque_01: con la orilla nueva se cruza andando por el tronco del estanque lleno", bool(d["cruza"]), "jugador en %s" % str(d["fin"]))
+	_ok("6 Bosque_01: y también sin ella (referencia)", bool(a["cruza"]), "jugador en %s" % str(a["fin"]))
+
+
+func _b01_medir() -> Dictionary:
+	if maqueta != null and is_instance_valid(maqueta):
+		maqueta.queue_free()
+		await avanzar(5)
+	Flags.nuevo()
+	Estado.nuevo()
+	await cargar("res://escenas/PruebaBosque01.tscn", true)
+	await avanzar(60)
+	var mq: Node = maqueta
+	var r: Dictionary = {}
+	var vacio: Dictionary = _b01_foto_estado(mq)
+	r["labio_bordes"] = int(mq.cauce_labio_medida.get("bordes", 0))
+	r["labio_tris"] = int(mq.cauce_labio_medida.get("tris", 0))
+	r["labio_cantos"] = int(mq.cauce_labio_medida.get("cantos", 0))
+	r["letras"] = vacio["letras"]
+	r["bloq"] = vacio["bloq"]
+	r["n_bloq"] = vacio["n_bloq"]
+	r["pisable"] = vacio["pisable"]
+	r["pies"] = vacio["pies"]
+	colocar_jugador(Vector2i(16, 9))            # la losa del estanque (como en escenario_bosque_01 §9): el manantial llena el cauce y el tronco sube a ras
+	await avanzar_s(60.0)
+	var lleno: Dictionary = _b01_foto_estado(mq)
+	r["labio_bordes_lleno"] = int(mq.cauce_labio_medida.get("bordes", 0))
+	r["bloq_lleno"] = lleno["bloq"]
+	r["n_bloq_lleno"] = lleno["n_bloq"]
+	r["pisable_lleno"] = lleno["pisable"]
+	r["pies_lleno"] = lleno["pies"]
+	colocar_jugador(Vector2i(15, 14))
+	await avanzar(20)
+	r["cruza"] = await mover_hacia(Vector2i(17, 14), 15.0, 0.4)
+	r["fin"] = celda_jugador()
+	return r
+
+
+func _b01_foto_estado(mq: Node) -> Dictionary:
+	var letras: String = ""
+	var pisable: String = ""
+	var pies: String = ""
+	for y in range(int(mq._lado)):
+		letras += String(mq._mapa[y]) + "|"
+		for x in range(String(mq._mapa[y]).length()):
+			var c := Vector2i(x, y)
+			pisable += "1" if Terreno3D.pisable(c, 0, false, 1, false) else "0"
+			pies += "%.2f," % Terreno3D.y_pies(c)
+	var bq: Array = (mq._bloqueadas as Dictionary).keys().map(func(k): return "%d,%d" % [k.x, k.y])
+	bq.sort()
+	return {"letras": letras, "bloq": str(bq), "n_bloq": bq.size(), "pisable": pisable, "pies": pies}

@@ -219,3 +219,138 @@ static func _quad(st: SurfaceTool, p0: Array, p1: Array, p2: Array, p3: Array, h
 				st.set_uv2(vt[1] as Vector2)
 			st.add_vertex(pos)
 	return 2
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  LABIO IRREGULAR DEL CAUCE HONDO (estanque de Bosque_01; 29/11, opción «labio irregular y color» de Pablo)
+# ---------------------------------------------------------------------------------------------------------------------
+## El cauce hondo (casillas `c` dibujadas como foso, PozoCauce3D) tiene una pared de 0,94 u y su arista de arriba recta. Aquí una malla de DOS superficies para todo el cauce, SOLO dibujo:
+##   · LABIO (material del suelo, UV2 en espejo): la hierba/tierra de la casilla de al lado ENTRA sobre el foso `LABIO_VUELO_MIN`..`LABIO_VUELO_MAX` u según un ruido de coordenadas de mundo
+##     (las casillas vecinas casan) y cae un poco, como un borde de tierra con vuelo; arranca `ENTRANTE` u antes del canto, 1 cm sobre la cara de arriba.
+##   · FRENTE del vuelo (el material de la pared del pozo, con color por vértice de tierra clara a oscura): baja `LABIO_CAIDA` u y deja la pared de roca oscura debajo.
+##   · CANTOS rodados encima del labio (la malla de canto de siempre).
+## No cambia alturas, colisión, estados del foso ni el agua. La maqueta lo reconstruye cada vez que cambia el estado de una casilla `c` (como los bordes de BordePiedras3D).
+const LABIO_VUELO_MIN: float = 0.03
+const LABIO_VUELO_MAX: float = 0.30
+const LABIO_CAIDA: float = 0.30
+const LABIO_RUIDO_FRECUENCIA: float = 0.55
+const LABIO_RUIDO_SEMILLA: int = 29112027
+const LABIO_COLOR_ALTO: Color = Color(0.85, 0.78, 0.65)
+const LABIO_COLOR_MEDIO: Color = Color(0.55, 0.50, 0.42)
+const LABIO_COLOR_BAJO: Color = Color(0.34, 0.32, 0.30)
+const LABIO_CANTOS_DE_CADA_5: int = 2
+## Cuánto se «dobla» la textura del suelo bajo el labio (UV2 = −hacia × este factor × lo que sale del canto): 2 = en espejo, 1 = se arrastra la del canto.
+const LABIO_UV2_ESPEJO: float = 1.0
+
+
+static func ruido_labio() -> FastNoiseLite:
+	var r := FastNoiseLite.new()
+	r.seed = LABIO_RUIDO_SEMILLA
+	r.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	r.frequency = LABIO_RUIDO_FRECUENCIA
+	r.fractal_type = FastNoiseLite.FRACTAL_FBM
+	r.fractal_octaves = 2
+	return r
+
+
+## `bordes`: [{c: casilla de TIERRA, v: hacia el foso, y_alto}]. Devuelve {malla, cantos, tris, bordes} como `construir`.
+static func construir_labio_cauce(bordes: Array, lado: float, mat_suelo: Material, mat_frente: Material, ruido: FastNoiseLite = null) -> Dictionary:
+	var res: Dictionary = {"malla": null, "cantos": null, "tris": 0, "bordes": 0}
+	if bordes.is_empty():
+		return res
+	if ruido == null:
+		ruido = ruido_labio()
+	var tramos: Dictionary = {}
+	for b in bordes:
+		var cc: Vector2i = b["c"]
+		var vv: Vector2i = b["v"]
+		tramos[Vector4i(cc.x, cc.y, vv.x, vv.y)] = true
+	var st_labio := SurfaceTool.new()
+	st_labio.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st_labio.set_material(mat_suelo)
+	var st_frente := SurfaceTool.new()
+	st_frente.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mf: Material = mat_frente
+	if mat_frente is BaseMaterial3D:
+		var d: BaseMaterial3D = (mat_frente as BaseMaterial3D).duplicate() as BaseMaterial3D
+		d.vertex_color_use_as_albedo = true
+		mf = d
+	st_frente.set_material(mf)
+	var tfs: Array[Transform3D] = []
+	var cols: Array[Color] = []
+	var tris: int = 0
+	for b in bordes:
+		var celda: Vector2i = b["c"]
+		var v: Vector2i = b["v"]
+		var ya: float = float(b["y_alto"])
+		var tg := Vector2i(absi(v.y), absi(v.x))
+		var clave := Vector4i(celda.x, celda.y, v.x, v.y)
+		var paso := Vector4i(tg.x, tg.y, 0, 0)
+		var hay_antes: bool = tramos.has(clave - paso) or not tramos.has(Vector4i(celda.x, celda.y, -tg.x, -tg.y))
+		var hay_despues: bool = tramos.has(clave + paso) or not tramos.has(Vector4i(celda.x, celda.y, tg.x, tg.y))
+		var hacia := Vector3(v.x, 0.0, v.y)
+		var eje := Vector3(tg.x, 0.0, tg.y)
+		var inicio: Vector3 = Vector3(celda.x + 0.5, 0.0, celda.y + 0.5) * lado + (hacia - eje) * lado * 0.5
+		var prev_l: Array = []
+		var prev_f: Array = []
+		for i in range(PASOS + 1):
+			var t: float = float(i) / PASOS
+			var centro: Vector3 = inicio + eje * t * lado
+			var f: float = 1.0
+			if not hay_antes:
+				f *= smoothstep(0.0, RECOGE_EXTREMO, t)
+			if not hay_despues:
+				f *= smoothstep(0.0, RECOGE_EXTREMO, 1.0 - t)
+			var n: float = clampf(ruido.get_noise_2d(centro.x, centro.z) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+			var ov: float = lerpf(LABIO_VUELO_MIN, LABIO_VUELO_MAX, n) * f
+			var lab: Array = [Vector2(-ENTRANTE, ya + ELEVA_ARRANQUE), Vector2(ov * 0.5, ya + 0.004), Vector2(ov, ya - 0.05)]
+			var fre: Array = [Vector2(ov, ya - 0.05), Vector2(ov * 0.9, ya - 0.05 - LABIO_CAIDA * 0.45), Vector2(ov * 0.75, ya - LABIO_CAIDA)]
+			var colf: Array = [LABIO_COLOR_ALTO, LABIO_COLOR_MEDIO, LABIO_COLOR_BAJO]
+			var pl: Array = []
+			for q in lab:
+				var qq: Vector2 = q
+				pl.append([centro + hacia * qq.x + Vector3.UP * qq.y, Vector2(-v.x, -v.y) * LABIO_UV2_ESPEJO * maxf(qq.x, 0.0)])
+			var pf: Array = []
+			for k in range(3):
+				var q2: Vector2 = fre[k]
+				pf.append([centro + hacia * q2.x + Vector3.UP * q2.y, colf[k]])
+			if not prev_l.is_empty():
+				for j in range(2):
+					tris += _quad(st_labio, prev_l[j], pl[j], pl[j + 1], prev_l[j + 1], hacia, false)
+					tris += _quad(st_frente, prev_f[j], pf[j], pf[j + 1], prev_f[j + 1], hacia, true)
+			prev_l = pl
+			prev_f = pf
+		var sal: int = absi((celda.x * 73856093) ^ (celda.y * 19349663) ^ ((v.x * 3 + v.y * 5 + 17) * 83492791))
+		if sal % 5 < LABIO_CANTOS_DE_CADA_5:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = sal + LABIO_RUIDO_SEMILLA
+			for k in range(1 + sal % 2):
+				var p: Vector3 = inicio + eje * rng.randf_range(0.15, 0.85) * lado
+				var diam: float = rng.randf_range(CANTO_MIN, CANTO_MAX)
+				p += hacia * rng.randf_range(0.0, 0.2)
+				p.y = ya + diam * 0.12
+				tfs.append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(diam, diam * 0.57, diam * 0.79)), p))
+				cols.append(Color("777564").lerp(Color("AEA48A"), rng.randf()))
+	if tris == 0:
+		return res
+	st_labio.index()
+	st_labio.generate_normals()
+	st_frente.index()
+	st_frente.generate_normals()
+	var malla := ArrayMesh.new()
+	st_labio.commit(malla)
+	st_frente.commit(malla)
+	res["malla"] = malla
+	res["tris"] = tris
+	res["bordes"] = bordes.size()
+	if not tfs.is_empty():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = BordePiedras3D._malla_canto(true)
+		mm.instance_count = tfs.size()
+		for i in range(tfs.size()):
+			mm.set_instance_transform(i, tfs[i])
+			mm.set_instance_color(i, cols[i])
+		res["cantos"] = mm
+	return res

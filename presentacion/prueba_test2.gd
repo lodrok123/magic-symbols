@@ -2470,7 +2470,8 @@ func _sincronizar_pozos() -> bool:
 			p.position = _centro_celda(c, 0.0)
 			add_child(p)
 			if Terreno3D.cauce_hondo:
-				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _mat_piedra_pozo_hondo, _mat_lecho_cauce, _malla_tapa_oscurecida(c, ALTO_AGUA - Terreno3D.LECHO_AGUA) if cauce_profundo else null)
+				var natural_pozo: bool = _cauce_natural()      # 29/11: pared de roca oscura y sin el bordillo recto (lo sustituye el labio irregular)
+				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _pared_cauce_roca() if natural_pozo else _mat_piedra_pozo_hondo, _mat_lecho_cauce, _malla_tapa_oscurecida(c, ALTO_AGUA - Terreno3D.LECHO_AGUA) if cauce_profundo else null, not natural_pozo)
 			else:
 				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _mat_piedra_pozo, _mat_lecho_cauce)
 			_pozos_cauce[c] = p
@@ -2545,7 +2546,69 @@ func reconstruir_bordes_cauce() -> void:
 	_bordes_cauce_abierto.labio_pie_arriba = PIE_LABIO_CAUCE if (cauce_profundo and Terreno3D.cauce_hondo) else BordePiedras3D.LABIO_PIE_ARRIBA
 	_bordes_cauce_abierto.labio_proyecta_sombra = cauce_profundo and Terreno3D.cauce_hondo
 	_bordes_cauce.construir(secos, S, _mat_falda_cauce if (cauce_profundo and _mat_falda_cauce != null) else _mat_lecho_cauce, _mat_suelo)
-	_bordes_cauce_abierto.construir(abiertos, S, _mat_lado_suelo, _mat_suelo)
+	# 29/11: la franja naranja a los lados del agua era la FALDA de este nodo (0,3 u al pie de la pared, con el costado `cuerpo.png` de los bloques de tierra): con la orilla natural lleva la roca oscura del pozo.
+	var natural: bool = _cauce_natural()
+	_bordes_cauce_abierto.construir(abiertos, S, _pared_cauce_roca() if natural else _mat_lado_suelo, _mat_suelo)
+	if natural:
+		for nodo in [_bordes_cauce, _bordes_cauce_abierto]:
+			var lb: Node3D = (nodo as Node3D).get_node_or_null("labio") as Node3D
+			if lb != null:
+				lb.visible = false          # el labio recto de siempre lo sustituye el irregular de `_montar_labio_cauce` (los nodos y sus cuentas se quedan)
+	_montar_labio_cauce(secos + abiertos if natural else [])
+
+
+## 29/11 · LABIO IRREGULAR DEL CAUCE HONDO (OrillaNatural3D.construir_labio_cauce): una malla de 2 superficies + cantos para todo el cauce, rehecha con cada cambio de estado. Solo con `orilla_natural`,
+## estilo bosque y `Terreno3D.cauce_hondo` (el estanque de Bosque_01); cueva y ruinas no. Solo las aristas hacia un foso hondo (no las del lecho seco de 10 cm).
+var _cauce_labio: MeshInstance3D = null
+var _cauce_labio_cantos: MultiMeshInstance3D = null
+var _mat_pared_cauce: StandardMaterial3D = null
+var cauce_labio_medida: Dictionary = {}
+
+
+func _cauce_natural() -> bool:
+	return orilla_natural and bordes_blandos and bisel_suelo and _mat_suelo != null and Terreno3D.cauce_hondo and ORILLA_NATURAL.aplica_a(estilo)
+
+
+## La pared del pozo hondo con la roca oscura y rugosa de la pared de foso (`pared_foso_cueva.png`, la misma que ya usan los costados en la cueva), que casa con el lecho de losas.
+func _pared_cauce_roca() -> StandardMaterial3D:
+	if _mat_pared_cauce == null:
+		_mat_pared_cauce = _mat_triplanar(SUELO + "pared_foso_cueva.png", Color(0.3, 0.33, 0.4))
+		_mat_pared_cauce.uv1_scale = Vector3(1.0, PARED_FOSO_ESCALA_V, 1.0) / (S * 2.0)
+		_mat_pared_cauce.albedo_color = _mat_pared_cauce.albedo_color * PARED_FOSO_BRILLO
+	return _mat_pared_cauce
+
+
+func _montar_labio_cauce(bordes: Array) -> void:
+	for n in [_cauce_labio, _cauce_labio_cantos]:
+		if n != null and is_instance_valid(n):
+			(n as Node).queue_free()
+	_cauce_labio = null
+	_cauce_labio_cantos = null
+	cauce_labio_medida = {}
+	var y_pozo: float = ALTO_AGUA - Terreno3D.LECHO_AGUA
+	var hondos: Array = []
+	for b in bordes:
+		if absf(float((b as Dictionary)["y_bajo"]) - y_pozo) < 0.01:
+			hondos.append(b)
+	if hondos.is_empty():
+		return
+	var res: Dictionary = ORILLA_NATURAL.construir_labio_cauce(hondos, S, _mat_suelo, _pared_cauce_roca())
+	if res["malla"] == null:
+		return
+	_cauce_labio = MeshInstance3D.new()
+	_cauce_labio.name = "CauceLabio"
+	_cauce_labio.mesh = res["malla"]
+	_cauce_labio.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_cauce_labio)
+	var n_c: int = 0
+	if res["cantos"] != null:
+		_cauce_labio_cantos = MultiMeshInstance3D.new()
+		_cauce_labio_cantos.name = "CauceLabioCantos"
+		_cauce_labio_cantos.multimesh = res["cantos"]
+		_cauce_labio_cantos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_cauce_labio_cantos)
+		n_c = (res["cantos"] as MultiMesh).instance_count
+	cauce_labio_medida = {"bordes": int(res["bordes"]), "tris": int(res["tris"]), "cantos": n_c}
 
 
 ## Los 9 guijarros de una casilla: sobre el lecho (cerrada) o en el fondo del pozo (abierta).
