@@ -80,8 +80,14 @@ func _ready() -> void:
 ## Apagado no se ve: sin energía el pase no suma nada y la piedra queda tal cual.
 const TOTEM: String = "res://arte/lostcave/piezas/lost_totem_a.tscn"
 const MASCARAS_RELIEVE: String = "res://presentacion/vfx/totem_relieve_mascaras.png"
-## Zonas con relieve, en el ORDEN en que se encienden (las últimas N si N < 3): 0 = hombro izquierdo, 1 = hombro derecho, 2 = medallón de la cabeza (el «completo»).
-const ZONAS_RELIEVE: int = 3
+## v6 (29/11, Pablo con una flecha roja al círculo pequeño de la base: «enlaza los 3 a los 3 círculos; el círculo grande cuando se completa»): las activaciones van a TRES
+## INDICADORES: 0 = hombro izquierdo, 1 = hombro derecho, 2 = el círculo pequeño de la base (el «botón»); y el ARO grande del medallón (zona 3, ZONA_ARO) deja de contar: se
+## enciende SOLO cuando el puzle está COMPLETO (con su destello: es el premio) y se apaga si deja de estarlo.
+##   minimo 1 -> indicador de la base · minimo 2 -> los dos hombros · minimo 3 -> hombro, hombro, base · minimo > 3 -> los tres indicadores para las tres últimas activaciones y
+##   símbolos pintados de apoyo para las primeras. Al completar, además, el aro.
+const ZONAS_RELIEVE: int = 4                   ## zonas de la máscara: 0, 1, 2 = indicadores; 3 = aro
+const ZONA_ARO: int = 3
+const INDICADORES_POR_CUENTA: Dictionary = {1: [2], 2: [0, 1], 3: [0, 1, 2]}
 ## v4 (Pablo, con referencias tipo Genshin: «solo tienes que hacer brillar el relieve; ahí brilla toda la pieza»): la piedra queda intacta y SOLO se encienden los CANALES TALLADOS,
 ## como líneas finas y limpias de un amarillo plano (sin multiplicar por el albedo ni velo de zona). La línea sale del propio surco: la máscara (herramientas/hornear_totem_relieve.gd)
 ## usa la cavidad del mapa de normales (lo hundido), la limpia (quita motas, une cortes, tira los contornos de bisel del panel) y la deja en el canal G; R y B solo dicen la zona.
@@ -105,7 +111,7 @@ render_mode blend_add, unshaded, depth_draw_never, cull_back;
 global uniform vec4 oc_jugador;
 uniform sampler2D mascaras : filter_linear_mipmap, repeat_disable;
 uniform vec4 color : source_color = vec4(1.0, 0.85, 0.2, 1.0);
-uniform vec3 nivel = vec3(0.0);         // energía de: hombro izquierdo, hombro derecho, medallón
+uniform vec4 nivel = vec4(0.0);         // energía de: hombro izquierdo, hombro derecho, círculo de la base, aro del medallón
 uniform float eje = 0.0;               // z de la malla que separa los hombros (centro del modelo)
 uniform float alfa_min = 0.2;
 uniform float margen = 0.1;
@@ -117,8 +123,11 @@ void vertex() {
 void fragment() {
 	vec3 m = texture(mascaras, UV).rgb;
 	float s = smoothstep(-0.03, 0.03, lado);
-	// v4: R/B = zona (binaria: hombros / medallón); G = la LÍNEA tallada con 1-2 texels de borde suave (el halo corto). Color plano y uniforme, nada de albedo.
-	float zona = m.r * mix(nivel.x, nivel.y, s) + m.b * nivel.z;
+	// v4: G = la LÍNEA tallada con 1-2 texels de borde suave (el halo corto). Color plano y uniforme, nada de albedo.
+	// v6: R = hombros, B = aro, R y B a la vez = círculo de la base.
+	float rs = step(0.5, m.r);
+	float bs = step(0.5, m.b);
+	float zona = rs * (1.0 - bs) * mix(nivel.x, nivel.y, s) + rs * bs * nivel.z + bs * (1.0 - rs) * nivel.w;
 	float e = zona * m.g;
 	ALBEDO = color.rgb * e;
 	ALPHA = 1.0;
@@ -167,9 +176,9 @@ static var _shader: Shader = null
 var _totem: Node3D = null
 var _simbolos: Array = []                    ## ShaderMaterial de cada símbolo PINTADO (solo con más de 3 reactivos), en orden de activación
 var _relieve: ShaderMaterial = null          ## el segundo pase con las máscaras de los relieves (null sin las máscaras)
-var _zonas: Array[int] = []                  ## las zonas de relieve en uso, en orden de activación (índices de ZONAS_RELIEVE)
-var _niveles: Array[float] = [0.0, 0.0, 0.0] ## energía actual de cada zona de relieve (la que se manda al shader)
-var _tweens_zona: Array = [null, null, null]
+var _zonas: Array[int] = []                  ## los INDICADORES de relieve en uso, en orden de activación (0, 1, 2; el aro, ZONA_ARO, va aparte)
+var _niveles: Array[float] = [0.0, 0.0, 0.0, 0.0] ## energía actual de cada zona de relieve (la que se manda al shader): hombro izq, hombro der, base, aro
+var _tweens_zona: Array = [null, null, null, null]
 var _luz_totem: OmniLight3D = null
 var _encendidos_vistos: int = -1
 
@@ -194,10 +203,11 @@ func _poner_totem() -> bool:
 	var cuantos: int = clampi(minimo, 1, TOTEM_MAX)
 	# Segundo pase con los relieves (si falta la máscara horneada, todo se hace con símbolos pintados como antes de 28/11).
 	var con_relieve: bool = ResourceLoader.exists(MASCARAS_RELIEVE)
-	var n_relieve: int = mini(cuantos, ZONAS_RELIEVE) if con_relieve else 0
+	var n_relieve: int = mini(cuantos, 3) if con_relieve else 0
 	_zonas.clear()
-	for z in range(ZONAS_RELIEVE - n_relieve, ZONAS_RELIEVE):
-		_zonas.append(z)                            # las ÚLTIMAS n zonas: con 1 solo el medallón, con 2 un hombro y el medallón
+	if n_relieve > 0:
+		for z in (INDICADORES_POR_CUENTA[n_relieve] as Array):
+			_zonas.append(int(z))                   # 1: base · 2: los dos hombros · 3 (o más): hombro, hombro, base
 	if n_relieve > 0:
 		if _shader_relieve == null:
 			_shader_relieve = Shader.new()
@@ -206,7 +216,7 @@ func _poner_totem() -> bool:
 		_relieve.shader = _shader_relieve
 		_relieve.set_shader_parameter("mascaras", load(MASCARAS_RELIEVE))
 		_relieve.set_shader_parameter("color", COLOR_RELIEVE_ENCENDIDO)
-		_relieve.set_shader_parameter("nivel", Vector3.ZERO)
+		_relieve.set_shader_parameter("nivel", Vector4.ZERO)
 		_relieve.set_shader_parameter("eje", malla.mesh.get_aabb().get_center().z)
 		_relieve.set_shader_parameter("alfa_min", Ocluso3D.ALFA_MIN)
 		_relieve.set_shader_parameter("margen", Ocluso3D.MARGEN_PROFUNDIDAD)
@@ -244,7 +254,7 @@ func _poner_totem() -> bool:
 	return true
 
 
-## Una activación = un símbolo: primero los pintados de apoyo (si hay), luego los relieves (hombro, hombro, medallón). Con todos, más brillo y la luz amarilla cálida.
+## Una activación = un indicador: primero los símbolos pintados de apoyo (si hay), luego los indicadores de relieve (ver INDICADORES_POR_CUENTA). Al completar se enciende además el aro.
 func _pintar_totem() -> void:
 	var de: int = maxi(minimo, 1)
 	var cuantos: int = _simbolos.size() + _zonas.size()
@@ -268,6 +278,8 @@ func _pintar_totem() -> void:
 		if _simbolos.size() + k < luces:
 			objetivo = BRILLO_RELIEVE_COMPLETO if completo else BRILLO_RELIEVE
 		_mover_zona(zona, objetivo, animar)
+	# El aro grande: el premio de completar el puzle (con su destello); se apaga si deja de estarlo.
+	_mover_zona(ZONA_ARO, BRILLO_RELIEVE_COMPLETO if completo else 0.0, animar)
 	if _luz_totem != null:
 		var e: float = (LUZ_COMPLETO if completo else LUZ_POR_RELIEVE * float(luces))
 		var luz_color: Color = COLOR_LUZ_TOTEM if completo else COLOR_RELIEVE_ENCENDIDO      # al completar, amarillo cálido
@@ -305,7 +317,7 @@ func _mover_zona(zona: int, objetivo: float, animar: bool) -> void:
 
 func _poner_nivel(v: float, zona: int) -> void:
 	_niveles[zona] = v
-	_relieve.set_shader_parameter("nivel", Vector3(_niveles[0], _niveles[1], _niveles[2]))
+	_relieve.set_shader_parameter("nivel", Vector4(_niveles[0], _niveles[1], _niveles[2], _niveles[3]))
 
 
 func total() -> int:

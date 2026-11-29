@@ -24,8 +24,8 @@ const HOMBRO_IZQ_PX: PackedVector2Array = [Vector2(15, 490), Vector2(40, 400), V
 ## v5: TRENZA del aro del medallón generada por fórmula (dos listones que se cruzan alrededor del aro; cada liston se dibuja con sus dos BORDES, que son los surcos tallados; en cada
 ## cruce el liston «de abajo» se corta donde lo tapa el de arriba). Medida sobre la tira polar (`anillo_polar.png`, modo debug): centro algo por debajo del círculo del medallón,
 ## radio medio de la hebra, 18 cruces (= 9 periodos), un cruce hacia los 3 grados. Se retoca con los argumentos `ring_*=`.
-var _ring_cx: float = 0.011
-var _ring_cy: float = 2.336
+var _ring_cx: float = 0.007
+var _ring_cy: float = 2.332
 var _ring_r: float = 0.46                    ## radio medio de la trenza (m)
 var _ring_a: float = 0.04                    ## amplitud de cada hebra (m)
 var _ring_hw: float = 0.011                  ## medio ancho del liston (el surco va en cada borde) (m)
@@ -35,6 +35,16 @@ var _linea_m: float = 0.009                  ## ANCHO_LINEA de la trenza en metr
 var _ring_ajuste: bool = false             ## `ring_ajuste=1`: busca por rejilla los parámetros que mejor caen sobre el surco real
 var _ring_rmin: float = 0.36
 var _ring_rmax: float = 0.56
+## v6: CÍRCULO PEQUEÑO DE LA BASE (los anillos concéntricos tallados del «botón» de abajo): cuarta zona. Se marca en el PNG con R y B a la vez (R = hombros, B = medallón, R+B = base).
+const BASE_CENTRO: Vector2 = Vector2(0.011, 0.2875)
+const BASE_RADIO_ZONA: float = 0.16
+var _base_cx: float = 0.008                  ## v6: ajustados por rejilla sobre la cavidad de la normal (`base_ajuste=1`)
+var _base_cy: float = 0.2815
+var _base_radios: Array = [0.1245, 0.0745]    ## circunferencias de luz: borde exterior del anillo y borde del botón central (m)
+var _base_ajuste: bool = false
+var _aro_modo: String = "bordes"            ## «trenza» (v5), «bordes» (dos circunferencias sobre el borde exterior e interior reales del aro) o «ambos»
+var _aro_radios: Array = [0.5095, 0.405]     ## radios de los bordes exterior e interior del aro (m)
+var _aro_ajuste_c: bool = false
 const RPOLAR_MIN: float = 0.28
 const RPOLAR_MAX: float = 0.56
 const FOTO_X_MIN: float = -0.8908
@@ -88,6 +98,19 @@ func _initialize() -> void:
 				"th0": _ring_th0 = kv[1].to_float()
 				"ancho": _linea_m = kv[1].to_float()
 				"ajuste": _ring_ajuste = kv[1] == "1"
+		if String(a).begins_with("base_"):
+			var kb: PackedStringArray = String(a).substr(5).split("=")
+			match kb[0]:
+				"cx": _base_cx = kb[1].to_float()
+				"cy": _base_cy = kb[1].to_float()
+				"r": _base_radios = Array(kb[1].split(",")).map(func(t): return float(t))
+				"ajuste": _base_ajuste = kb[1] == "1"
+		if String(a).begins_with("aro_"):
+			var ka: PackedStringArray = String(a).substr(4).split("=")
+			match ka[0]:
+				"modo": _aro_modo = ka[1]
+				"r": _aro_radios = Array(ka[1].split(",")).map(func(t): return float(t))
+				"ajuste": _aro_ajuste_c = ka[1] == "1"
 		if String(a).begins_with("modo="):
 			_modo = String(a).substr(5)
 		if String(a).begins_with("lo="):
@@ -229,6 +252,8 @@ func _initialize() -> void:
 				var z: int = 0
 				if q.distance_to(MEDALLON_CENTRO) < MEDALLON_RADIO:
 					z = 3
+				elif q.distance_to(BASE_CENTRO) < BASE_RADIO_ZONA:
+					z = 4
 				elif Geometry2D.is_point_in_polygon(q, izq) or Geometry2D.is_point_in_polygon(q, der):
 					z = 1       # los dos hombros comparten isla de UV (espejo): una sola máscara, el lado lo decide el shader por la posición
 				if z == 0:
@@ -306,12 +331,31 @@ func _initialize() -> void:
 				_ajustar_trenza(pos_x, pos_y, zona, campo2)
 			var trenza: PackedFloat32Array = _anillo_trenza(pos_x, pos_y, zona)
 			var lp: PackedFloat32Array = lineas_por[nombre]
+			if _base_ajuste:
+				var fb: Array = _ajustar_circulos(pos_x, pos_y, zona, campo2, 4, _base_cx, _base_cy, _base_radios, 0.006, 0.012)
+				_base_cx = fb[0]
+				_base_cy = fb[1]
+				_base_radios = fb.slice(2)
+			if _aro_ajuste_c:
+				var fa: Array = _ajustar_circulos(pos_x, pos_y, zona, campo2, 3, _ring_cx, _ring_cy, _aro_radios, 0.008, 0.02)
+				_aro_radios = fa.slice(2)
+				_ring_cx = fa[0]
+				_ring_cy = fa[1]
+			print("BASE: cx=%.4f cy=%.4f radios=%s   ARO bordes: cx=%.4f cy=%.4f radios=%s" % [_base_cx, _base_cy, str(_base_radios), _ring_cx, _ring_cy, str(_aro_radios)])
 			for i in TAM * TAM:
 				if zona[i] == 3:
-					lp[i] = trenza[i]        # el aro va por fórmula; los hombros, del esqueleto del surco
+					var vb: float = _valor_circulos(pos_x[i], pos_y[i], _ring_cx, _ring_cy, _aro_radios)
+					if _aro_modo == "trenza":
+						lp[i] = trenza[i]        # el aro por fórmula de trenza
+					elif _aro_modo == "bordes":
+						lp[i] = vb
+					else:
+						lp[i] = maxf(vb, trenza[i])
+				elif zona[i] == 4:
+					lp[i] = _valor_circulos(pos_x[i], pos_y[i], _base_cx, _base_cy, _base_radios)
 			lineas_por[nombre] = lp
 	var detalle: PackedFloat32Array = lineas_por[_fuente]
-	var cuenta: Array = [0, 0, 0, 0]
+	var cuenta: Array = [0, 0, 0, 0, 0]
 	var img: Image = Image.create(TAM, TAM, false, Image.FORMAT_RGB8)
 	for i in TAM * TAM:
 		var z: int = zona[i]
@@ -319,8 +363,8 @@ func _initialize() -> void:
 		if z == 0:
 			continue
 		# v4: R = zona de los hombros, B = zona del medallón (binarias: dicen QUÉ zona es, no se ve), G = LÍNEA tallada (surco) con el borde suave.
-		img.set_pixel(i % TAM, i / TAM, Color(1.0 if z == 1 else 0.0, detalle[i], 1.0 if z == 3 else 0.0))
-	print("texels por zona (ninguna, hombros, -, medallon): ", cuenta)
+		img.set_pixel(i % TAM, i / TAM, Color(1.0 if (z == 1 or z == 4) else 0.0, detalle[i], 1.0 if (z == 3 or z == 4) else 0.0))
+	print("texels por zona (ninguna, hombros, -, medallon, base): ", cuenta)
 	_dilatar(img, zona)
 	var ruta_png: String = _salida if _salida != "" else ProjectSettings.globalize_path(SALIDA)
 	var dir_salida: String = ruta_png.get_base_dir()
@@ -370,6 +414,61 @@ func _anillo_trenza(pos_x: PackedFloat32Array, pos_y: PackedFloat32Array, zona: 
 		if zona[i] == 3:
 			res[i] = _valor_trenza(pos_x[i], pos_y[i])
 	return res
+
+
+## Valor 0..1 de un juego de circunferencias concéntricas (radios en m, ancho `_linea_m`) en el punto (x, y) de la pieza.
+func _valor_circulos(x: float, y: float, cx: float, cy: float, radios: Array) -> float:
+	var dx: float = x - cx
+	var dy: float = y - cy
+	var r: float = sqrt(dx * dx + dy * dy)
+	var mejor: float = 1e9
+	for rr in radios:
+		mejor = minf(mejor, absf(r - float(rr)))
+	return 1.0 - smoothstep(_linea_m * 0.5 - 0.0012, _linea_m * 0.5 + 0.0012, mejor)
+
+
+## Ajusta por rejilla el centro y los radios de circunferencias a los surcos reales (cavidad de la normal): para cada centro, cada radio se busca por separado en +-`rango` (paso 1/4 del rango).
+func _ajustar_circulos(pos_x: PackedFloat32Array, pos_y: PackedFloat32Array, zona: PackedByteArray, campo: PackedFloat32Array, zid: int, cx0: float, cy0: float, radios0: Array, rango_c: float, rango_r: float) -> Array:
+	var pts: PackedInt32Array = PackedInt32Array()
+	for y in range(0, TAM, 2):
+		for x in range(0, TAM, 2):
+			if zona[y * TAM + x] == zid:
+				pts.append(y * TAM + x)
+	var mejor_total: float = -1.0
+	var mejor: Array = []
+	var pasos_c: Array = [-1.0, -0.5, 0.0, 0.5, 1.0]
+	for ix in pasos_c:
+		for iy in pasos_c:
+			var cx: float = cx0 + float(ix) * rango_c
+			var cy: float = cy0 + float(iy) * rango_c
+			# radio de cada texel respecto a este centro y la cavidad ahí
+			var total: float = 0.0
+			var elegidos: Array = []
+			for r0 in radios0:
+				var mejor_r: float = float(r0)
+				var mejor_s: float = -1.0
+				for kr in range(-8, 9):
+					var rr: float = float(r0) + rango_r * float(kr) / 8.0
+					var suma: float = 0.0
+					var peso: float = 0.0
+					for i in pts:
+						var dx: float = pos_x[i] - cx
+						var dy: float = pos_y[i] - cy
+						var d: float = absf(sqrt(dx * dx + dy * dy) - rr)
+						if d < _linea_m * 0.5:
+							suma += minf(campo[i], 0.4)
+							peso += 1.0
+					var sc: float = suma / maxf(peso, 1.0)
+					if sc > mejor_s:
+						mejor_s = sc
+						mejor_r = rr
+				total += mejor_s
+				elegidos.append(mejor_r)
+			if total > mejor_total:
+				mejor_total = total
+				mejor = [cx, cy] + elegidos
+	print("AJUSTE CIRCULOS zona %d: puntuación %.4f  %s" % [zid, mejor_total, str(mejor)])
+	return mejor
 
 
 ## Valor 0..1 de la trenza en un punto de la pieza (x, y en metros).
