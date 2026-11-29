@@ -97,7 +97,9 @@ func _menu_principal() -> void:
 	await avanzar(2)
 	_ok("A1 sin ninguna ranura: no hay «Continuar»", m.ids() == ["nueva", "cargar", "ajustes", "salir"], str(m.ids()))
 	_ok("A1 (control) ni siquiera existe la ranura más reciente", Partida.ranura_mas_reciente() == -1)
-	_ok("A1 la escena es la principal del proyecto", ProjectSettings.get_setting("application/run/main_scene") == "res://escenas/MenuPrincipal.tscn")
+	# 29/11: la escena principal es la pantalla de arranque (escenas/arranque.gd), que lee este menú en segundo plano y salta a él.
+	_ok("A1 la escena principal del proyecto es el arranque, y existe", ProjectSettings.get_setting("application/run/main_scene") == "res://escenas/Arranque.tscn" and ResourceLoader.exists("res://escenas/Arranque.tscn"))
+	_ok("A1 el arranque lleva a este menú", (load("res://escenas/arranque.gd") as GDScript).get_script_constant_map().get("MENU", "") == MenuPausa.RUTA_MENU_PRINCIPAL)
 	_ok("A1 el fondo y el título están", m.get_node_or_null("Fondo") != null and m.get_node_or_null("Titulo") != null)
 	_ok("A1 entra con tween (en marcha, panel aún transparente)", m.animando() and m._panel.modulate.a < 1.0, "alfa %.2f" % m._panel.modulate.a)
 	await avanzar(10)
