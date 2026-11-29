@@ -414,7 +414,8 @@ func _nueva_partida() -> void:
 func _ir_a(escena: String) -> void:
 	destino = escena
 	if CAMBIAR_ESCENA and is_inside_tree():
-		get_tree().change_scene_to_file(escena)
+		set_process_input(false)                  # 29/11: mientras funde a negro el menú ya no atiende teclas
+		Niveles.entrar(get_tree(), escena)        # fundido con «Cargando…» hasta que el nivel se puede jugar (antes: change_scene_to_file a pelo)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

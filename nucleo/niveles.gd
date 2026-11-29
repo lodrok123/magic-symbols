@@ -261,6 +261,33 @@ static func _escena_cargada(arbol: SceneTree, ruta: String) -> PackedScene:
 	return ps
 
 
+## 29/11: ENTRAR A UN NIVEL DESDE EL MENÚ con el mismo fundido que los viajes. Antes el menú cambiaba de escena a pelo: su último fotograma se quedaba congelado los 10-15 s
+## del montaje y luego saltaba el velo de «Preparando efectos…». Ahora: fundido a negro con «Cargando…», se cambia de escena, se espera a que el nivel sea jugable
+## (`_lista`: jugadora, velo de precalentado levantado y puzles montados) y se levanta el negro. No coloca a la jugadora (eso lo hace el nivel o la partida cargada).
+static var entrando: bool = false
+
+static func entrar(arbol: SceneTree, ruta: String) -> void:
+	if entrando or en_curso or arbol == null:
+		return
+	entrando = true
+	var negro: ColorRect = _velo(arbol)
+	await _fundir(negro, 1.0)
+	await arbol.process_frame                      # que el negro con su rótulo llegue a pantalla antes de bloquear con la carga
+	_t_negro = Time.get_ticks_msec()
+	var vieja: Node = arbol.current_scene
+	arbol.change_scene_to_file(ruta)
+	var t0: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < ESPERA_MAX_MS and (arbol.current_scene == null or arbol.current_scene == vieja or not _lista(arbol, arbol.current_scene)):
+		await arbol.process_frame
+	for _i in range(FOTOGRAMAS_ASENTAR):
+		await arbol.process_frame
+	if OS.get_environment("MS_MEDIR_MONTAJE") == "1":
+		print("[entrar] %s: %d ms en negro" % [ruta.get_file(), Time.get_ticks_msec() - _t_negro])
+	await _fundir(negro, 0.0)
+	negro.get_parent().queue_free()
+	entrando = false
+
+
 ## La escena nueva ya está en el árbol: espera a que esté lista, pone a la jugadora en su entrada y levanta el fundido.
 static func _llegar(arbol: SceneTree, nueva: Node, negro: ColorRect) -> void:
 	var t0: int = Time.get_ticks_msec()
