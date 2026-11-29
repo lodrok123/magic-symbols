@@ -645,6 +645,8 @@ static func malla_con_hueco(malla: Mesh) -> Mesh:
 	if not _listo or malla == null:
 		return malla
 	var res: Mesh = malla.duplicate() as Mesh
+	# 29/11: de qué malla sale la copia (su ruta, o su id si va dentro de otra escena): MallaReducida3D guarda por ella el cálculo de la malla de sombra.
+	res.set_meta("malla_origen", malla.resource_path if malla.resource_path != "" else str(malla.get_instance_id()))
 	for i in range(res.get_surface_count()):
 		var mat: Material = res.surface_get_material(i)
 		if mat != null:

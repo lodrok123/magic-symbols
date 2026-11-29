@@ -328,6 +328,20 @@ static func biblioteca(ruta: String) -> Node3D:
 	return b
 
 
+## 29/11: la escena de un modelo de pieza (GLB suelto, variante del pack, visual aprobado), que se queda en memoria hasta cerrar el juego. Sin esto, al cambiar de nivel nadie
+## la sujetaba: Godot la soltaba con el nivel viejo y el nuevo volvía a leerla del disco y a subirla a la gráfica (unos 30 ms por árbol del pack). `RETENER_ESCENAS = false` = como antes.
+const RETENER_ESCENAS: bool = true
+static var _escenas: Dictionary = {}             ## ruta -> PackedScene
+
+static func escena(ruta: String) -> PackedScene:
+	if _escenas.has(ruta):
+		return _escenas[ruta]
+	var ps: PackedScene = load(ruta) as PackedScene
+	if RETENER_ESCENAS and ps != null:
+		_escenas[ruta] = ps
+	return ps
+
+
 ## La biblioteca que trae la pieza `id` ("" si ninguna).
 static func ruta_de_pieza(id: String) -> String:
 	preparar_indice()
@@ -380,7 +394,7 @@ static var giro_activo: bool = true
 static func visual_aprobado(id: String) -> Node3D:
 	var ruta: String = String(VISUALES_APROBADOS.get(id,""))
 	if ruta == "" or not ResourceLoader.exists(ruta): return null
-	var ps: PackedScene = load(ruta) as PackedScene
+	var ps: PackedScene = escena(ruta)
 	if ps == null: return null
 	return _normalizar(ps.instantiate() as Node3D,id)
 
@@ -401,7 +415,7 @@ static func crear_visual(id_pedido: String, usar_aprobados: bool = true) -> Node
 	# del nodo raíz que deje el importador.
 	var suelto: String = CARPETA_PIEZAS + id + ".glb"
 	if ResourceLoader.exists(suelto):
-		var escena_suelta: PackedScene = load(suelto) as PackedScene
+		var escena_suelta: PackedScene = escena(suelto)
 		if escena_suelta != null:
 			var suelto_n: Node3D = escena_suelta.instantiate() as Node3D
 			suelto_n.rotation.y = deg_to_rad(giro_de(id))
@@ -514,7 +528,7 @@ static func visual_decorado(id: String) -> Node3D:
 	var ruta: String = TablaDecorado.ruta_de(id)
 	if ruta == "" or not ResourceLoader.exists(ruta):
 		return null
-	var ps: PackedScene = load(ruta) as PackedScene
+	var ps: PackedScene = escena(ruta)
 	if ps == null:
 		return null
 	var v: Node3D = ps.instantiate() as Node3D
@@ -532,7 +546,7 @@ static func visual_decorado(id: String) -> Node3D:
 static func visual_variante(id: String, ruta: String) -> Node3D:
 	if ruta == "":
 		return null
-	var ps: PackedScene = load(ruta) as PackedScene
+	var ps: PackedScene = escena(ruta)
 	if ps == null:
 		return null
 	var v: Node3D = ps.instantiate() as Node3D

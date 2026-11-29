@@ -3510,7 +3510,7 @@ func _pieza(id: String, con_variantes: bool = true) -> Node3D:
 	# 12/10: modelo suelto `meshy/piezas/<id>.glb` (p. ej. el cristal de la fuente eléctrica): se usa tal cual, sin depender del nombre del nodo.
 	var suelto: String = "res://arte/meshy/piezas/" + id + ".glb"
 	if ResourceLoader.exists(suelto):
-		var escena_suelta: PackedScene = load(suelto) as PackedScene
+		var escena_suelta: PackedScene = Pieza3D.escena(suelto)      # 29/11: se queda en memoria entre niveles (ver Pieza3D.escena)
 		if escena_suelta != null:
 			var suelto_n: Node3D = escena_suelta.instantiate() as Node3D
 			suelto_n.rotation.y = deg_to_rad(Pieza3D.giro_de(id))      # giro por modelo: lo endereza (ver Pieza3D.GIRO_MODELO), antes de medirlo en _normalizar

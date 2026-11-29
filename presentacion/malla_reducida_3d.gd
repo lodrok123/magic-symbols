@@ -19,13 +19,45 @@ extends RefCounted
 static var _cache: Dictionary = {}      ## "<id de instancia>|<fracción>" -> ArrayMesh
 
 
+## 29/11: lo caro (soldar vértices y calcular niveles de detalle) se guarda por la malla de ORIGEN, no por la copia. La maqueta reduce una copia nueva de cada malla en
+## cada nivel (`Ocluso3D.malla_con_hueco`, que le apunta de dónde sale en el meta `malla_origen`): con la clave de antes (el id de la copia) la caché no acertaba nunca
+## entre niveles y además se quedaba con todas las mallas reducidas de los niveles ya visitados. Aquí se guardan solo los arrays; la malla se monta de nuevo (barato)
+## con los materiales de la copia que se pide.
+static var _cache_arrays: Dictionary = {}      ## "<origen>|<fracción>" -> Array con los arrays de cada superficie ([] = no se puede reducir)
+
+
 static func reducir(malla: Mesh, fraccion: float = 0.125) -> Mesh:
 	if malla == null or not (malla is ArrayMesh):
 		return malla
+	var origen: String = String(malla.get_meta("malla_origen", ""))
+	if origen != "":
+		var clave_o: String = "%s|%.3f" % [origen, fraccion]
+		if not _cache_arrays.has(clave_o):
+			var hecha: Mesh = _reducir_sin_cache(malla as ArrayMesh, fraccion)
+			var guardar: Array = []
+			if hecha != malla:
+				for s in range(hecha.get_surface_count()):
+					guardar.append(hecha.surface_get_arrays(s))
+			_cache_arrays[clave_o] = guardar
+			return hecha
+		var superficies: Array = _cache_arrays[clave_o]
+		if superficies.is_empty() or superficies.size() != malla.get_surface_count():
+			return malla
+		var montada := ArrayMesh.new()
+		for s in range(superficies.size()):
+			montada.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, superficies[s])
+			montada.surface_set_material(s, malla.surface_get_material(s))
+		return montada
 	var clave: String = "%d|%.3f" % [malla.get_instance_id(), fraccion]
 	if _cache.has(clave):
 		return _cache[clave]
-	var am: ArrayMesh = malla as ArrayMesh
+	var salida_c: Mesh = _reducir_sin_cache(malla as ArrayMesh, fraccion)
+	_cache[clave] = salida_c
+	return salida_c
+
+
+static func _reducir_sin_cache(malla: ArrayMesh, fraccion: float) -> Mesh:
+	var am: ArrayMesh = malla
 	var soldadas: Array = []
 	var im := ImporterMesh.new()
 	for s in range(am.get_surface_count()):
@@ -51,9 +83,7 @@ static func reducir(malla: Mesh, fraccion: float = 0.125) -> Mesh:
 			reducida = true
 		res.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		res.surface_set_material(s, am.surface_get_material(s))
-	var salida: Mesh = res if reducida else malla
-	_cache[clave] = salida
-	return salida
+	return res if reducida else malla
 
 
 ## Une los vértices que están en la misma posición (a 0,1 mm) y devuelve arrays con solo posición, normales suaves e índices.
