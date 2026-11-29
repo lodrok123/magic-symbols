@@ -155,6 +155,7 @@ static func _viaje(mundo: Node, nivel: String, entrada: String) -> void:
 	await _fundir(negro, 1.0)
 	_t_negro = Time.get_ticks_msec()
 	entrada_pendiente = entrada
+	_por_precargar.clear()                         # lo que pedían las salidas del nivel que se deja y no dio tiempo a leer
 	PlayLog.viaje_en_curso = true
 	var padre: Node = mundo.get_parent()
 	padre.remove_child(mundo)
@@ -187,12 +188,62 @@ static func _marca_viaje(que: String) -> void:
 	_t_marca = ahora
 
 
-static func precargar(nivel: String) -> void:
+## 29/11: la lectura en segundo plano ya NO empieza al pedirla. Pedida desde el `_ready` de cada salida (con el nivel a medio montar) y con subhilos, dejaba el juego
+## COLGADO al acabar el montaje: el hilo principal seguía leyendo modelos y scripts mientras los hilos de carga leían Monte Sumicio (medido en BosqueProto02: 3 de 3
+## pasadas colgadas con la precarga, 0 de 3 sin ella). Ahora se apunta en `_por_precargar` y `_precarga_diferida` la lee cuando el nivel ya se puede jugar
+## (`_lista`) y han pasado `ESPERA_PRECARGA_S`, de una en una y sin subhilos. `mundo` es la raíz del nivel que la pide (sin él, la escena en curso).
+const ESPERA_PRECARGA_S: float = 1.5
+const TOPE_PRECARGA_MS: int = 60000                ## si el nivel no llega a estar listo en este tiempo, no se precarga (al viajar se lee en el momento)
+static var _por_precargar: Array = []              ## rutas pedidas y aún sin leer
+static var _precarga_en_marcha: bool = false
+static var _mundo_precarga: Node = null
+
+
+static func precargar(nivel: String, mundo: Node = null) -> void:
 	var ruta: String = escena_de(nivel)
-	if ruta == "" or _precargadas.has(ruta) or not ResourceLoader.exists(ruta):
+	if ruta == "" or _precargadas.has(ruta) or _por_precargar.has(ruta) or not ResourceLoader.exists(ruta):
 		return
-	if ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
-		ResourceLoader.load_threaded_request(ruta, "PackedScene", true)
+	if ResourceLoader.load_threaded_get_status(ruta) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+		return                                     # ya se está leyendo o ya está leída
+	_por_precargar.append(ruta)
+	if mundo != null:
+		_mundo_precarga = mundo
+	if not _precarga_en_marcha:
+		_precarga_diferida()
+
+
+## Lee lo apuntado en `_por_precargar` cuando el nivel ya está montado y en calma (corre sola: no se espera).
+static func _precarga_diferida() -> void:
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	if arbol == null:
+		_por_precargar.clear()
+		return
+	_precarga_en_marcha = true
+	while not _por_precargar.is_empty():
+		var t0: int = Time.get_ticks_msec()
+		while not _en_calma(arbol) and Time.get_ticks_msec() - t0 < TOPE_PRECARGA_MS:
+			await arbol.process_frame
+		if not _en_calma(arbol):
+			_por_precargar.clear()
+			break
+		await arbol.create_timer(ESPERA_PRECARGA_S).timeout
+		if not _en_calma(arbol) or _por_precargar.is_empty():
+			continue                               # ha empezado un viaje mientras tanto: se vuelve a esperar al nivel nuevo
+		var ruta: String = _por_precargar.pop_front()
+		if _precargadas.has(ruta) or ResourceLoader.load_threaded_get_status(ruta) != ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+			continue
+		ResourceLoader.load_threaded_request(ruta, "PackedScene", false)
+		while ResourceLoader.load_threaded_get_status(ruta) == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+			await arbol.process_frame
+	_precarga_en_marcha = false
+
+
+## ¿Se puede leer en segundo plano sin estorbar? Sin viaje en curso y con el nivel ya jugable.
+static func _en_calma(arbol: SceneTree) -> bool:
+	if en_curso:
+		return false
+	var mundo: Node = _mundo_precarga if is_instance_valid(_mundo_precarga) and _mundo_precarga.is_inside_tree() else arbol.current_scene
+	return mundo != null and _lista(arbol, mundo)
 
 
 ## La escena del nivel: la precargada si está, la que se está leyendo en segundo plano (esperando sin bloquear el fundido) o, si no, leída ahora.
