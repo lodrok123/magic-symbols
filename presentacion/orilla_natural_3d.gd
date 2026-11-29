@@ -1,0 +1,221 @@
+class_name OrillaNatural3D
+extends RefCounted
+## ORILLA NATURAL DEL RÍO Y LAS CHARCAS DEL BOSQUE (29/11/2026; Pablo: «revisa cómo queda la orilla: es demasiado recta y cuadrada»).
+##
+## POR QUÉ SE VEÍA CUADRADA. Cada casilla de agua `~` es un bloque a ras del suelo (la lámina de agua queda 4 cm por debajo de la cara de arriba de la tierra) con el lecho
+## 0,9 u más abajo, así que la orilla es el costado del bloque de tierra: una pared vertical a escuadra, y la línea de agua (la arista de la casilla) cae exactamente en el
+## canto del bloque, recta como una regla. Lo que había para suavizarlo (la «ribera curva» de BordePiedras3D) trae `ribera_ruido` SIN asignar en todos los niveles
+## generados, así que su ancho era siempre 0,48 u y la silueta salía recta igual (solo desplazada 0,4 u).
+##
+## QUÉ HACE. Una playa y un talud pegados a cada arista tierra ↔ agua, en UNA malla de dos superficies para todo el mapa (no un nodo por casilla):
+##   · PLAYA (material del suelo, con UV2 en espejo para que siga la textura y el tipo de casilla de la orilla sin rayas): sale del canto de la tierra y baja casi plana hasta
+##     la lámina de agua. Donde la corta es la LÍNEA DE AGUA, y su distancia al canto (`ALCANCE_MIN`..`ALCANCE_MAX`) varía con un ruido de coordenadas de MUNDO: la costa se
+##     entra y se sale como una orilla de verdad, y es estable (misma semilla del ruido = mismo dibujo; las casillas vecinas casan porque muestrean el mismo punto).
+##   · TALUD (material del costado con color por vértice: arena húmeda → barro → fondo oscuro): de la línea de agua al lecho, inclinado en vez de vertical. Se ve a través del agua.
+##   · CANTOS rodados sueltos en la línea de agua (un MultiMesh con la malla de canto que ya usa el lecho del río), para romper aún más la línea.
+## SOLO ES DIBUJO: ni colisión ni casillas pisables ni la simulación de agua cambian. Cubre como mucho `REACH_MAX` u de la casilla de agua desde cada lado (una charca de una
+## casilla no se cierra), no pasa del lecho y se deshace con el interruptor `activa` (o `orilla_natural = false` en la escena) volviendo a la pared de siempre.
+
+## Interruptor global: lo mira la maqueta al montar el nivel. Un escenario puede ponerlo a false ANTES de cargar para sacar el «antes».
+static var activa: bool = true
+## Estilos de la maqueta a los que se aplica. Cueva y ruinas (cuencas, fosos y canales de puzle) conservan su borde recto A PROPÓSITO.
+const ESTILOS: Array = ["bosque"]
+
+## Cuánto se adentra la playa hacia dentro de la casilla de tierra (u): arranca un poco antes del canto para tapar la arista (1 cm por encima de la cara de arriba: no titila).
+const ENTRANTE: float = 0.08
+const ELEVA_ARRANQUE: float = 0.012
+## Distancia de la línea de agua al canto de la casilla de tierra (u), de la entrada más cerrada a la más abierta de la costa.
+const ALCANCE_MIN: float = 0.06
+const ALCANCE_MAX: float = 0.88
+## Cuánto más allá de la línea de agua baja el talud hasta el lecho (u, según el ruido) y tope de lo que cubre desde el canto (fracción de casilla: 0,46 → dos orillas no se tocan
+## en una charca de una casilla).
+const TALUD_ALCANCE: float = 0.55
+const REACH_MAX: float = 0.46
+## Frecuencia del ruido de la costa (ciclos por unidad de mundo: 0,42 = una entrada cada ~2,4 u, algo más que una casilla) y semilla.
+const RUIDO_FRECUENCIA: float = 0.30
+const RUIDO_SEMILLA: int = 29112026
+## Pasos por lado de casilla: con 6 la costa tiene un vértice cada ~0,4 u.
+const PASOS: int = 6
+## Los extremos de un tramo sin continuación (esquina de la tierra) recogen la playa con este tramo de t (0–1): ahí la pared queda asomando como un bisel.
+const RECOGE_EXTREMO: float = 0.55
+## Cantos: probabilidad por arista (de 5) y rango de diámetro (u).
+const CANTOS_DE_CADA_5: int = 2
+const CANTO_MIN: float = 0.16
+const CANTO_MAX: float = 0.40
+## Colores por vértice del talud (se multiplican por la textura del costado): húmedo junto a la línea de agua, barro a media altura, fondo oscuro.
+const COLOR_TALUD_ALTO: Color = Color(0.78, 0.70, 0.56)
+const COLOR_TALUD_MEDIO: Color = Color(0.56, 0.50, 0.40)
+const COLOR_TALUD_FONDO: Color = Color(0.40, 0.38, 0.33)
+
+
+## ¿Se aplica a este estilo?
+static func aplica_a(estilo: String) -> bool:
+	return activa and ESTILOS.has(estilo)
+
+
+static func ruido_costa() -> FastNoiseLite:
+	var r := FastNoiseLite.new()
+	r.seed = RUIDO_SEMILLA
+	r.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	r.frequency = RUIDO_FRECUENCIA
+	r.fractal_type = FastNoiseLite.FRACTAL_FBM
+	r.fractal_octaves = 2
+	return r
+
+
+## Alcance de la línea de agua (u) en un punto de mundo, ya sin recoger extremos.
+static func alcance_en(ruido: FastNoiseLite, p: Vector3) -> float:
+	var n: float = clampf(ruido.get_noise_2d(p.x, p.z) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+	return lerpf(ALCANCE_MIN, ALCANCE_MAX, n)
+
+
+## `bordes`: [{c: Vector2i (casilla de TIERRA), v: Vector2i (hacia el agua), y_alto, y_bajo}], los de BordePiedras3D. `y_agua`: la y de la lámina de agua.
+## `mat_playa`: material del suelo (con UV2). `mat_talud`: material del costado (se duplica y se le pone el color por vértice).
+## Devuelve {malla: ArrayMesh (2 superficies), cantos: MultiMesh, tris: int, bordes: int}; malla null si no hay nada que dibujar.
+static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Material, mat_talud: Material, ruido: FastNoiseLite = null) -> Dictionary:
+	var res: Dictionary = {"malla": null, "cantos": null, "tris": 0, "bordes": 0}
+	if bordes.is_empty():
+		return res
+	if ruido == null:
+		ruido = ruido_costa()
+	var tramos: Dictionary = {}
+	for b in bordes:
+		var cc: Vector2i = b["c"]
+		var vv: Vector2i = b["v"]
+		tramos[Vector4i(cc.x, cc.y, vv.x, vv.y)] = true
+	var st_playa := SurfaceTool.new()
+	st_playa.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st_playa.set_material(mat_playa)
+	var st_talud := SurfaceTool.new()
+	st_talud.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var mt: Material = mat_talud
+	if mat_talud is BaseMaterial3D:
+		var d: BaseMaterial3D = (mat_talud as BaseMaterial3D).duplicate() as BaseMaterial3D
+		d.vertex_color_use_as_albedo = true
+		mt = d
+	st_talud.set_material(mt)
+	var tfs: Array[Transform3D] = []
+	var cols: Array[Color] = []
+	var tris: int = 0
+	for b in bordes:
+		var celda: Vector2i = b["c"]
+		var v: Vector2i = b["v"]
+		var y_alto: float = float(b["y_alto"])
+		var y_bajo: float = float(b["y_bajo"])
+		if y_alto - y_bajo < 0.2:
+			continue          # sin pared de verdad (agua poco profunda o puente): nada que suavizar
+		var tg := Vector2i(absi(v.y), absi(v.x))
+		var clave := Vector4i(celda.x, celda.y, v.x, v.y)
+		var paso := Vector4i(tg.x, tg.y, 0, 0)
+		# Solo se recoge la playa en las esquinas CONVEXAS de la tierra (la casilla también da al agua por ese lado): en una esquina cóncava la otra orilla ya cierra el rincón y
+		# recogerla pellizcaba la costa en forma de pajarita.
+		var hay_antes: bool = tramos.has(clave - paso) or not tramos.has(Vector4i(celda.x, celda.y, -tg.x, -tg.y))
+		var hay_despues: bool = tramos.has(clave + paso) or not tramos.has(Vector4i(celda.x, celda.y, tg.x, tg.y))
+		var hacia := Vector3(v.x, 0.0, v.y)
+		var eje := Vector3(tg.x, 0.0, tg.y)
+		var inicio: Vector3 = Vector3(celda.x + 0.5, 0.0, celda.y + 0.5) * lado + (hacia - eje) * lado * 0.5
+		var tope: float = lado * REACH_MAX
+		var pf_prev: Array = []
+		var pt_prev: Array = []
+		for i in range(PASOS + 1):
+			var t: float = float(i) / PASOS
+			var centro: Vector3 = inicio + eje * t * lado
+			var f: float = 1.0
+			if not hay_antes:
+				f *= smoothstep(0.0, RECOGE_EXTREMO, t)
+			if not hay_despues:
+				f *= smoothstep(0.0, RECOGE_EXTREMO, 1.0 - t)
+			var a: float = alcance_en(ruido, centro) * f
+			var n2: float = clampf(ruido.get_noise_2d(centro.x + 91.7, centro.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+			var e: float = TALUD_ALCANCE * (0.75 + 0.5 * n2) * (0.4 + 0.6 * f)
+			var d_toe: float = minf(a + e, tope)
+			a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a
+			var y_linea: float = y_agua - 0.012
+			# (distancia fuera del canto, y)
+			var playa: Array = [
+				Vector2(-ENTRANTE, y_alto + ELEVA_ARRANQUE),
+				Vector2(a * 0.5, lerpf(y_alto, y_linea, 0.3)),
+				Vector2(a, y_linea),
+			]
+			var talud: Array = [
+				Vector2(a, y_linea),
+				Vector2((a + d_toe) * 0.5, lerpf(y_linea, y_bajo, 0.5)),
+				Vector2(d_toe, y_bajo + 0.01),
+			]
+			var colores: Array = [COLOR_TALUD_ALTO, COLOR_TALUD_MEDIO, COLOR_TALUD_FONDO]
+			var pf: Array = []     # [posición, normal inicial, uv2]
+			for q in playa:
+				var qq: Vector2 = q
+				var pos: Vector3 = centro + hacia * qq.x + Vector3.UP * qq.y
+				var fuera: float = maxf(qq.x, 0.0)
+				pf.append([pos, Vector2(-v.x, -v.y) * 2.0 * fuera])
+			var pt: Array = []
+			for k in range(talud.size()):
+				var qq2: Vector2 = talud[k]
+				pt.append([centro + hacia * qq2.x + Vector3.UP * qq2.y, colores[k]])
+			if not pf_prev.is_empty():
+				for j in range(2):
+					tris += _quad(st_playa, pf_prev[j], pf[j], pf[j + 1], pf_prev[j + 1], hacia, false)
+					tris += _quad(st_talud, pt_prev[j], pt[j], pt[j + 1], pt_prev[j + 1], hacia, true)
+			pf_prev = pf
+			pt_prev = pt
+		# Cantos sueltos en la línea de agua.
+		var sal: int = absi((celda.x * 73856093) ^ (celda.y * 19349663) ^ ((v.x * 3 + v.y * 5 + 11) * 83492791))
+		if sal % 5 < CANTOS_DE_CADA_5:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = sal + RUIDO_SEMILLA
+			for k in range(1 + sal % 2):
+				var p: Vector3 = inicio + eje * rng.randf_range(0.15, 0.85) * lado
+				var aq: float = alcance_en(ruido, p)
+				var diam: float = rng.randf_range(CANTO_MIN, CANTO_MAX)
+				p += hacia * aq * rng.randf_range(0.7, 1.1)
+				p.y = y_agua - 0.02 + diam * 0.12
+				var giro := Basis(Vector3.UP, rng.randf() * TAU)
+				tfs.append(Transform3D(giro.scaled(Vector3(diam, diam * 0.57, diam * 0.79)), p))
+				cols.append(Color("777564").lerp(Color("AEA48A"), rng.randf()))
+	if tris == 0:
+		return res
+	st_playa.index()
+	st_playa.generate_normals()
+	st_talud.index()
+	st_talud.generate_normals()
+	var malla := ArrayMesh.new()
+	st_playa.commit(malla)
+	st_talud.commit(malla)
+	res["malla"] = malla
+	res["tris"] = tris
+	res["bordes"] = bordes.size()
+	if not tfs.is_empty():
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = BordePiedras3D._malla_canto(true)
+		mm.instance_count = tfs.size()
+		for i in range(tfs.size()):
+			mm.set_instance_transform(i, tfs[i])
+			mm.set_instance_color(i, cols[i])
+		res["cantos"] = mm
+	return res
+
+
+## Un cuadrilátero p0 p1 p2 p3 (cada punto [posición, uv2 | color]) con la cara frontal hacia (fuera + arriba). Devuelve los triángulos añadidos (2).
+static func _quad(st: SurfaceTool, p0: Array, p1: Array, p2: Array, p3: Array, hacia: Vector3, con_color: bool) -> int:
+	var ref: Vector3 = hacia + Vector3.UP
+	for tri in [[p0, p1, p2], [p0, p2, p3]]:
+		var a: Vector3 = tri[0][0]
+		var b: Vector3 = tri[1][0]
+		var c: Vector3 = tri[2][0]
+		var geo: Vector3 = (b - a).cross(c - a)
+		if geo.length_squared() < 0.0000001:
+			continue
+		var orden: Array = [0, 1, 2] if geo.dot(ref) < 0.0 else [0, 2, 1]
+		for i in orden:
+			var vt: Array = tri[i]
+			var pos: Vector3 = vt[0]
+			st.set_uv(Vector2(pos.x, pos.z))
+			if con_color:
+				st.set_color(vt[1] as Color)
+			else:
+				st.set_uv2(vt[1] as Vector2)
+			st.add_vertex(pos)
+	return 2

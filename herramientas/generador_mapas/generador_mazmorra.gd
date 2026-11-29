@@ -1157,9 +1157,21 @@ func _gen_bosque() -> void:
 		var rio_celdas: Array = []
 		var prev_lo: int = -1
 		var prev_hi: int = -1
+		# 29/11 (Pablo: «la orilla es demasiado recta»; ver `docs/capturas/orilla_rio_2026-11-29`): `rio_sinuoso` (0-100, NO está en `parametros_defecto`: de serie 0 = el río de siempre, idéntico
+		# casilla a casilla) añade meandros cortos (un segundo ruido, más rápido) y un ancho que respira entre `ancho_rio - 1` y `ancho_rio + 1`. Los ruidos solo se LEEN: no tocan `rng`.
+		var sinuoso: float = clampf(float(p.get("rio_sinuoso", 0)), 0.0, 100.0) / 100.0
 		for t in range(1, largo_eje - 1):
-			var lo: int = roundi(base_r + ruido.get_noise_1d(fase + t * 0.6) * ancho_eje * 0.18 - (anch - 1) * 0.5)
-			var hi: int = lo + anch - 1
+			var desp: float = ruido.get_noise_1d(fase + t * 0.6) * ancho_eje * 0.18
+			var anch_t: int = anch
+			if sinuoso > 0.0:
+				desp += ruido.get_noise_1d(fase + 311.0 + t * 1.9) * ancho_eje * 0.08 * sinuoso
+				var resp: float = ruido.get_noise_1d(fase + 677.0 + t * 0.9)
+				if resp > 0.30 - 0.25 * sinuoso:
+					anch_t = mini(anch + 1, 4)
+				elif resp < -0.30 + 0.25 * sinuoso:
+					anch_t = maxi(anch - 1, 1)
+			var lo: int = roundi(base_r + desp - (anch_t - 1) * 0.5)
+			var hi: int = lo + anch_t - 1
 			if prev_lo >= 0:                             # que cada fila toque la anterior por un lado (sin saltos en diagonal)
 				lo = mini(lo, prev_hi)
 				hi = maxi(hi, prev_lo)

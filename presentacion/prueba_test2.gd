@@ -919,6 +919,9 @@ const ESCALA_VFX_NUEVO: float = 0.6
 @export_range(0.2, 1.0) var diorama_nitidez: float = 0.6
 ## 16/10 (Fase 14.2, b): falda biselada al pie de cada escalón y borde de agua + anillo de cantos rodados en el labio (BordePiedras3D).
 @export var bordes_blandos: bool = true
+## 29/11 (Pablo: «la orilla es demasiado recta y cuadrada»): playa + talud con costa irregular (ruido de mundo) en vez de la pared vertical a escuadra del río y las charcas `~` del
+## estilo bosque (OrillaNatural3D; solo dibujo). false = la orilla de antes (labio, falda y ribera curva de BordePiedras3D). Cueva y ruinas no la usan nunca.
+@export var orilla_natural: bool = true
 ## 17/11: el acabado del terreno, en todos los niveles (antes cada parte estaba atada a un nivel). `orilla_integrada`: la orilla del agua como
 ## en Bosque 01 v01 (orilla integrada, ribera curva con cantos, juntas suaves; ver `_preparar_contacto_suelo`). `juntas_entremezcladas`: las
 ## juntas y los bordes de Monte Sumicio (ver `_aplicar_juntas_entremezcladas`). Poner a false en la escena de un nivel para dejarlo como estaba.
@@ -2752,6 +2755,9 @@ func _construir_bordes_agua(mat_lado: Material) -> void:
 	_bordes.sobresale_labio = BORDE_LABIO_SOBRESALE
 	add_child(_bordes)
 	_bordes.construir(bordes, S, mat_lado, _mat_suelo if bisel_suelo else null)     # V3: el labio lleva el shader del suelo (la tapa continúa por encima de la arista)
+	_orilla_natural_montada = false
+	if orilla_natural and agua_fisica and bisel_suelo and _mat_suelo != null and not bordes.is_empty() and ORILLA_NATURAL.aplica_a(estilo):
+		_montar_orilla_natural(bordes, mat_lado, y_bajo)
 	if _contacto_tex != null and agua_fisica and not bordes.is_empty():
 		_ribera_curva = MeshInstance3D.new()
 		_ribera_curva.name = "RiberaCurva"
@@ -2761,7 +2767,53 @@ func _construir_bordes_agua(mat_lado: Material) -> void:
 		_aplicar_forma_ribera()
 
 
+## 29/11: la orilla natural (OrillaNatural3D) sustituye a la pared recta del río y las charcas: una malla de playa y talud + unos cantos para todo el mapa. Los nodos viejos de la orilla
+## (BordePiedras3D: labio, falda y ribera curva) se QUEDAN construidos —las pruebas los cuentan— pero ocultos: no dibujan ni cuestan llamadas.
+const ORILLA_NATURAL = preload("res://presentacion/orilla_natural_3d.gd")      # preload: el nombre de clase global no existe hasta que el editor reescanea el proyecto
+var _orilla_natural_montada: bool = false
+var _orilla_natural: MeshInstance3D = null
+var _orilla_cantos: MultiMeshInstance3D = null
+var orilla_natural_medida: Dictionary = {}      ## {bordes, tris, cantos}: para las pruebas
+
+
+func _montar_orilla_natural(bordes: Array, mat_lado: Material, y_bajo: float) -> void:
+	for n in [_orilla_natural, _orilla_cantos]:
+		if n != null and is_instance_valid(n):
+			(n as Node).queue_free()
+	_orilla_natural = null
+	_orilla_cantos = null
+	# El talud lleva el material del LECHO del río (cantos + cáusticas, el mismo del bloque del fondo) para que la orilla baje al fondo sin cambio de color: con el costado naranja
+	# de los bloques (`cuerpo.png`) se veía como una pared de tierra opaca justo bajo la línea de agua, donde el filtro turquesa aún casi no tiñe.
+	var mat_talud: Material = _mat_lecho_agua if (_mat_lecho_agua != null and agua_filtro and not Engine.is_editor_hint()) else mat_lado
+	var res: Dictionary = ORILLA_NATURAL.construir(bordes, S, ALTO_AGUA, _mat_suelo, mat_talud)
+	if res["malla"] == null:
+		return
+	_orilla_natural = MeshInstance3D.new()
+	_orilla_natural.name = "OrillaNatural"
+	_orilla_natural.mesh = res["malla"]
+	_orilla_natural.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_orilla_natural)
+	var n_cantos: int = 0
+	if res["cantos"] != null:
+		_orilla_cantos = MultiMeshInstance3D.new()
+		_orilla_cantos.name = "OrillaCantos"
+		_orilla_cantos.multimesh = res["cantos"]
+		_orilla_cantos.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(_orilla_cantos)
+		n_cantos = (res["cantos"] as MultiMesh).instance_count
+	_bordes.visible = false
+	_orilla_natural_montada = true
+	orilla_natural_medida = {"bordes": int(res["bordes"]), "tris": int(res["tris"]), "cantos": n_cantos}
+
+
 func _aplicar_forma_ribera() -> void:
+	if _ribera_curva == null:
+		return
+	if _orilla_natural_montada:
+		_ribera_curva.visible = false
+		if _cantos_ribera != null:
+			_cantos_ribera.visible = false
+		return
 	if _forma_ribera_activa:
 		_ribera_curva.mesh = BordePiedras3D.malla_ribera_curva(
 			_tramos_ribera, S, _mat_suelo, ribera_ruido, ribera_ancho, ribera_amplitud
@@ -2992,6 +3044,9 @@ func aplicar_agua_filtro() -> void:
 		_agua_render.agua_filtro = agua_filtro
 	if _malla_lecho_agua != null:
 		_malla_lecho_agua.surface_set_material(0, _mat_lecho_agua if (agua_filtro and not Engine.is_editor_hint()) else _mat_suelo_lecho)
+	if _orilla_natural != null and is_instance_valid(_orilla_natural) and _orilla_natural.mesh.get_surface_count() > 1:
+		# 29/11: el talud de la orilla natural lleva el material del lecho (con el filtro) o el del costado (sin él)
+		_orilla_natural.mesh.surface_set_material(1, _mat_lecho_agua if (agua_filtro and not Engine.is_editor_hint()) else _mat_lado_suelo)
 	if not _celdas_agua.is_empty():
 		_construir_lecho_rio(_celdas_agua)
 
