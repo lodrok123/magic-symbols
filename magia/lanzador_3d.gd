@@ -139,7 +139,7 @@ const PROGRESIONES: Dictionary = {
 	# 30/11 (Pablo: «mete en el kit el grimorio nv 1»): `grimorio` = nivel del libro con el que arranca el kit (`Equipo3D.nivel_grimorio`: 1 verde de aprendiz, un sello por página · 2 azul · 3 rojo).
 	# Los tres kits de demo llevan el 1; un kit sin la clave lleva el de partida de siempre (`GRIMORIO_POR_DEFECTO`).
 	"demo": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "linea", "barrera", "altura", "raido", "suelo"],
-		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1},
+		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	# 22/11 (docs/PLAN_HECHIZOS_2026-11-22.md §2): el ARRANQUE de la demo, el kit de todas las escenas de la ruta (Bosque 01 v01, Bosque 02, Cueva, Cueva Resonante,
 	# Monte Sumicio). Lo demás se gana: cofres `glifo=` / `sello=` (flags global.glifo.* / global.sello.*, que Puzle3D._restaurar_glifos rearma en cada nivel),
 	# el agua de Marimanta y las hojas de grimorio (mejora `paginas`, que suma encima de estas 2). La barrera y la segunda página son las del TUTORIAL
@@ -147,10 +147,15 @@ const PROGRESIONES: Dictionary = {
 	# 28/11 (ronda 6, Pablo): kit de los niveles PROTO de Bosque 01 y 02 (`BosqueProto01/02`): es para PROBAR puzles, así que se puede resolver TODO desde que se entra: fuego y agua + flecha, línea, rebote y buscar.
 	# Sin barrera ni altura (es kit de demo: `Repertoire.KITS_DE_DEMO` filtra `GLIFOS_FUERA_DE_DEMO`) y sin cofres de glifo: las recompensas van después.
 	"proto_bosques": {"sellos": ["fuego", "agua"], "glifos": ["flecha", "linea", "rebote", "buscar"],
-		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1},
+		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
-		"paginas": 2, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1},
+		"paginas": 2, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 }
+## 30/11 (Pablo: «el libro rojo en los niveles demo, debería ser el verde»): `libro_ui` = estilo del libro NUEVO (`LibroRojo`: «rojo» o «verde») que sustituye al de siempre
+## (`spellbook.gd`, que sigue montado en `libro` pero ya no se abre) en los niveles con ese kit. Sin la clave, el libro de siempre. Lo fija `aplicar_progresion`;
+## `construir_interfaz` lo monta. Los tres kits de demo llevan «verde» (el color del grimorio de nivel 1).
+static var libro_ui_del_kit: String = ""
+var libro_rojo: LibroRojo = null              ## el libro nuevo de este nivel (null = el nivel usa el de siempre)
 const GRIMORIO_POR_DEFECTO: int = 2            ## nivel del libro de los kits que no dicen `grimorio` (el azul, el de partida desde el 12/11)
 const PROGRESION_FORZADA: String = ""          ## «nivel1», «todo»…: manda sobre el nombre del nivel (para probar)
 ## 22/11: SOLO PARA LAS PRUEBAS. {kit de la escena: kit que se usa en su lugar}. `escenario_base.cargar` pone {"demo_inicio": "pruebas"} para que los escenarios escritos con el
@@ -643,7 +648,8 @@ static func aplicar_progresion(nombre: String) -> String:
 	var cap: Array = p.get("capacidad", [0, 0])
 	Repertoire.fijar_capacidad(int(cap[0]), int(cap[1]))
 	Equipo3D.nivel_grimorio = clampi(int(p.get("grimorio", GRIMORIO_POR_DEFECTO)), 1, 3)      # 30/11: el libro (el del cinto y la lámina del libro abierto) es el del kit; el modelo ya montado lo refresca `Jugador3D.montar`
-	Repertoire.kit_de_demo = Repertoire.KITS_DE_DEMO.has(clave)          # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`)
+	libro_ui_del_kit = String(p.get("libro_ui", ""))
+	Repertoire.kit_de_demo = Repertoire.KITS_DE_DEMO.has(clave)         # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`)
 	Repertoire.set_active(PackedStringArray(p["sellos"]), PackedStringArray(glifos_del_kit(clave)))
 	return clave
 
@@ -692,6 +698,21 @@ func construir_interfaz() -> void:
 	libro.set_script(load("res://presentacion/ui/spellbook.gd"))
 	capa_ui.add_child(libro)
 	libro.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+	# 30/11: en los kits con `libro_ui` (los de demo) el libro que se abre con la tecla del libro es el NUEVO (`LibroRojo`), en su propia capa por encima de todo. El de siempre
+	# queda montado (`libro`: mucho código y pruebas lo usan) pero `spellbook.gd` se aparta mientras exista este (`tiene_libro_nuevo`). El lab del libro rojo lo monta él mismo (L).
+	if libro_ui_del_kit != "":
+		var capa_libro := CanvasLayer.new()
+		capa_libro.name = "CapaLibroNuevo"
+		capa_libro.layer = 20
+		capa_libro.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(capa_libro)
+		libro_rojo = LibroRojo.new()
+		libro_rojo.name = "LibroRojo"
+		libro_rojo.estilo = libro_ui_del_kit
+		libro_rojo.modo_demo = Repertoire.kit_de_demo
+		libro_rojo.accion_abrir = "libro"
+		capa_libro.add_child(libro_rojo)
 
 	_aviso = Label.new()
 	_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -862,6 +883,16 @@ func _fin_libro_lento() -> void:
 
 func libro_abierto() -> bool:
 	return libro != null and bool(libro.get("is_open"))
+
+
+## 30/11: ¿el nivel usa el libro NUEVO? (entonces `spellbook.gd` no abre ni cierra nada con la tecla del libro) y ¿está abierto? El nuevo pausa el árbol entero, así que no
+## entra en `libro_abierto()` (que hace que `_process` despause): las demás pantallas ya se apartan por `get_tree().paused`.
+func tiene_libro_nuevo() -> bool:
+	return libro_rojo != null and is_instance_valid(libro_rojo)
+
+
+func libro_nuevo_abierto() -> bool:
+	return tiene_libro_nuevo() and libro_rojo.abierto
 
 
 ## C4 (28/10): la escala de tiempo que pide el lanzamiento AHORA (apuntando: la del modo; con el libro abierto: TIEMPO_LIBRO; si no, 1). La usa `TiempoBruja` al acabar,

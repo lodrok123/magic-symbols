@@ -34,6 +34,16 @@ const CONDICIONES: Array = [["al_impactar", "al impactar"], ["al_acabar", "al ac
 ## Medido sobre los píxeles (pergamino): izquierda x 97–722, y 53–824 · derecha x 782–1409, y 56–824 · lomo x 722–782. Las de abajo llevan margen para no pisar las
 ## esquinas redondeadas ni los bordes ondulados.
 const LAMINA: String = "res://art/ui/grimorio_rojo.png"
+## 30/11 (Pablo: «el libro rojo en los niveles demo debería ser el verde»): dos estilos con la MISMA lámina recoloreada (herramientas/generar_libro_verde.py: mismo tamaño,
+## las coordenadas valen). El rojo es el del lab; el verde, el de los niveles con kit de demo (`Lanzador3D.PROGRESIONES[…]["libro_ui"]`). {estilo: [lámina, acento, selección]}.
+const ESTILOS: Dictionary = {
+	"rojo": ["res://art/ui/grimorio_rojo.png", Color(0.70, 0.08, 0.12), Color(0.70, 0.08, 0.12, 0.85)],
+	"verde": ["res://art/ui/grimorio_verde.png", Color(0.10, 0.42, 0.20), Color(0.10, 0.42, 0.20, 0.85)],
+}
+## La hoja de las notas (chuleta): PNG generado por `herramientas/generar_libro_verde.py` con un trozo del pergamino de la lámina y el borde de página (irregular, dorado,
+## con filo oscuro). Se pinta como 9-patch con este margen (px del PNG).
+const HOJA_NOTA: String = "res://art/ui/hoja_nota.png"
+const HOJA_MARGEN: float = 30.0
 const LAMINA_TAM: Vector2 = Vector2(1513.0, 926.0)
 const PAGINA_IZQ_LAM: Rect2 = Rect2(115.0, 75.0, 590.0, 730.0)
 const PAGINA_DER_LAM: Rect2 = Rect2(800.0, 75.0, 590.0, 730.0)
@@ -68,6 +78,9 @@ static func verbo_de(id: String) -> String:
 ## Los nombres son VERBOS de lo que hace cada runa (el boceto de Pablo), no el nombre del hechizo: los hechizos guardados se BAUTIZAN (H16).
 const UNION: Array = [["al impactar", "El segundo círculo nace donde choca el primero."], ["al acabar", "Nace cuando el primero se acaba."],
 	["a la vez", "Salen los dos casi juntos (≈ 0,17 s)."], ["combinar", "Dos sellos en el mismo núcleo: un solo hechizo (magma, naturaleza…)."]]
+## Lo que la demo puede llegar a dar (`Lanzador3D.PROGRESIONES` demo/proto_bosques, sin los glifos de `Repertoire.GLIFOS_FUERA_DE_DEMO`): para el «por descubrir» de las notas.
+const UNIVERSO_DEMO_SELLOS: Array = ["fuego", "agua", "tierra"]
+const UNIVERSO_DEMO_GLIFOS: Array = ["flecha", "linea", "rebote", "buscar", "raido", "suelo"]
 const NOTAS_ANCHO_K: float = 0.205             ## parte del ancho de pantalla para las notas (el libro se aparta a la derecha)
 const T_PRACTICA_CUADERNO: float = 0.75        ## pausa que cierra el gesto en el recuadro de práctica del cuaderno
 
@@ -83,6 +96,23 @@ const RUBI: Color = Color(0.70, 0.08, 0.12)
 const SELECCION: Color = Color(0.70, 0.08, 0.12, 0.85)
 const RECHAZO: Color = Color(0.55, 0.45, 0.40, 0.9)
 
+## Estilo del libro: "rojo" (el del lab) o "verde" (los niveles de demo). Cambia la lámina y los colores de acento (selección, guías, ✓).
+var estilo: String = "rojo":
+	set(v):
+		estilo = v if ESTILOS.has(v) else "rojo"
+		_tex_lamina = null
+		_c_acento = ESTILOS[estilo][1]
+		_c_sel = ESTILOS[estilo][2]
+		queue_redraw()
+## MODO DEMO (30/11): la demo solo tiene fuego, agua y tierra, SIN reacciones ni anidación. Con `true` no hay botón «Anidar» ni anidación, no se combinan dos sellos
+## (ni la marca «+» ni el destino `nucleo2`) y las notas no llevan la hoja «Unión». El lab lo deja en `false` y lo enseña todo.
+var modo_demo: bool = false
+## Acción de entrada (p. ej. «libro», la T) que abre y cierra el libro cuando lo monta el `Lanzador3D` en un nivel. Con "" (el lab) es la tecla L, como siempre.
+## En juego, además, no se abre en combate ni encima de otra pantalla que ya pausa, y cuenta en `Estadisticas` como el libro de siempre.
+var accion_abrir: String = ""
+var _c_acento: Color = ESTILOS["rojo"][1]
+var _c_sel: Color = ESTILOS["rojo"][2]
+var _tex_hoja: Texture2D = null
 var abierto: bool = false
 ## Destinos: "nucleo", "nucleo2" (el segundo sello: combinar), "hueco:<i>"; en la anidación, además, "hijo_nucleo", "hijo_hueco:<i>" y "condicion".
 var destino: String = "nucleo"
@@ -138,6 +168,14 @@ func caster() -> Grimorio:
 func abrir() -> void:
 	if abierto:
 		return
+	if en_juego():
+		# En un nivel: no se abre con otra pantalla que ya pausa (muerte, victoria, mochila, pausa) ni en combate (el libro es para preparar; ahí se lanza con 1/2/3).
+		if get_tree().paused:
+			return
+		var lz: Node = get_tree().get_first_node_in_group("spellcaster")
+		if lz != null and lz.has_method("libro_bloqueado_por_combate") and bool(lz.call("libro_bloqueado_por_combate")):
+			return
+		Estadisticas.libro_abierto()
 	abierto = true
 	visible = true
 	_libro_previo = Repertoire.libro
@@ -157,14 +195,23 @@ func cerrar() -> void:
 	_trazo = PackedVector2Array()
 	_dibujando = false
 	catalogo_abierto = false
+	_prac_dibujando = false
 	get_tree().paused = false
+	if en_juego():
+		Estadisticas.libro_cerrado()
 	Sfx.play_ui("libro_cierra")
+
+
+## ¿Lo monta el lanzador en un nivel (con `accion_abrir`) y no el lab?
+func en_juego() -> bool:
+	return accion_abrir != ""
 
 
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		var k: Key = (ev as InputEventKey).keycode
-		if k == KEY_L:
+		var es_abrir: bool = ev.is_action(accion_abrir) if en_juego() else k == KEY_L
+		if es_abrir:
 			if abierto:
 				cerrar()
 			else:
@@ -183,9 +230,38 @@ var _tex_lamina: Texture2D = null
 
 
 func lamina() -> Texture2D:
-	if _tex_lamina == null and ResourceLoader.exists(LAMINA):
-		_tex_lamina = load(LAMINA) as Texture2D
+	var ruta: String = String(ESTILOS[estilo][0])
+	if _tex_lamina == null and ResourceLoader.exists(ruta):
+		_tex_lamina = load(ruta) as Texture2D
 	return _tex_lamina
+
+
+func hoja_nota() -> Texture2D:
+	if _tex_hoja == null and ResourceLoader.exists(HOJA_NOTA):
+		_tex_hoja = load(HOJA_NOTA) as Texture2D
+	return _tex_hoja
+
+
+## Una hoja de las notas con el aspecto de las páginas del libro: el PNG del pergamino con su borde, como 9-patch (esquinas y lados fijos, centro estirado).
+## `tinte` oscurece (la sombra) o cambia el tono. Sin PNG, el rectángulo plano de antes.
+func _hoja(r: Rect2, tinte: Color = Color.WHITE) -> void:
+	var tex: Texture2D = hoja_nota()
+	if tex == null:
+		draw_rect(r, PERGAMINO if tinte == Color.WHITE else tinte)
+		return
+	var ts: Vector2 = tex.get_size()
+	var m: float = minf(HOJA_MARGEN, minf(r.size.x, r.size.y) * 0.5)
+	var ms: float = HOJA_MARGEN
+	var xs: Array = [0.0, ms, ts.x - ms, ts.x]
+	var ys: Array = [0.0, ms, ts.y - ms, ts.y]
+	var xd: Array = [r.position.x, r.position.x + m, r.end.x - m, r.end.x]
+	var yd: Array = [r.position.y, r.position.y + m, r.end.y - m, r.end.y]
+	for j in range(3):
+		for i in range(3):
+			var dst := Rect2(Vector2(xd[i], yd[j]), Vector2(xd[i + 1] - xd[i], yd[j + 1] - yd[j]))
+			if dst.size.x <= 0.0 or dst.size.y <= 0.0:
+				continue
+			draw_texture_rect_region(tex, dst, Rect2(Vector2(xs[i], ys[j]), Vector2(xs[i + 1] - xs[i], ys[j + 1] - ys[j])), tinte)
 
 
 ## El libro en pantalla, con la PROPORCIÓN de la lámina (1513 / 926 ≈ 1,63, más ancha que la del libro de siempre): se escala igual en X y en Y, sin deformarse.
@@ -221,9 +297,31 @@ func ids_de_tab(tab: String) -> Array:
 	return salida
 
 
-func por_descubrir(tab: String) -> int:
+## Las hojas de las notas [id, título] en el orden de las pestañas. En la demo no hay hoja «Unión» (no hay reacciones ni anidación).
+func hojas_notas() -> Array:
+	var salida: Array = [["sellos", "Sellos"]]
+	if not modo_demo:
+		salida.append(["union", "Unión"])
+	salida.append(["glifos", "Glifos"])
+	return salida
+
+
+## Lo que puede llegar a tener el personaje en una hoja: todo el catálogo en el lab; en la demo solo lo que la demo entrega (3 sellos y sus glifos), para que el
+## «N por descubrir» no cuente viento, rayo, hielo ni glifos que la demo no da.
+func universo_de_tab(tab: String) -> Array:
 	var fuente: Array = FAMILIA_SELLOS if tab == "sellos" else (FAMILIA_FORMA + FAMILIA_POTENCIA if tab == "glifos" else [])
-	return fuente.size() - ids_de_tab(tab).size()
+	if not modo_demo:
+		return fuente
+	var permitidos: Array = UNIVERSO_DEMO_SELLOS if tab == "sellos" else UNIVERSO_DEMO_GLIFOS
+	return fuente.filter(func(id: Variant) -> bool: return permitidos.has(String(id)))
+
+
+func por_descubrir(tab: String) -> int:
+	var n: int = 0
+	for id in universo_de_tab(tab):
+		if not conocido(String(id)):
+			n += 1
+	return n
 
 
 ## Un rectángulo de la lámina (px de la imagen) en pantalla.
@@ -439,6 +537,8 @@ func sector_de_destino() -> Vector2:
 
 
 func elegir_destino(d: String) -> void:
+	if modo_demo and (d == "nucleo2" or d == "condicion" or d.begins_with("hijo_")):
+		return                                   # la demo no combina sellos ni anida
 	destino = d
 	_trazos.clear()
 	_trazo_rechazado = false
@@ -509,6 +609,8 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 	if ver_anidacion and familia_esperada() == "glifo" and n_glifos_total() >= tope_total():
 		return _rechazar(crudos, "Ya hay %d glifos en total: quita o mueve uno" % tope_total(), lectura)
 	var combinar: bool = destino == "nucleo2"
+	if combinar and modo_demo:
+		return false
 	var libro_antes: String = Repertoire.libro
 	if combinar:
 		Repertoire.libro = "avanzado"            # el segundo sello va a `element2`, con la lógica de combinación de siempre
@@ -973,7 +1075,7 @@ func _clic(p: Vector2) -> bool:
 	elif p.distance_to(centro_conjuro()) <= radio_nucleo():
 		elegir_destino("nucleo")
 		return true
-	if not _pagina_tiene_dos_sellos() and int(_ficha().get("element", Runes.Type.NONE)) != Runes.Type.NONE and p.distance_to(pos_marca_combinar()) <= radio_conjuro() * 0.09:
+	if not modo_demo and not _pagina_tiene_dos_sellos() and int(_ficha().get("element", Runes.Type.NONE)) != Runes.Type.NONE and p.distance_to(pos_marca_combinar()) <= radio_conjuro() * 0.09:
 		elegir_destino("nucleo2")
 		return true
 	for g in glifos_en_huecos():
@@ -1054,6 +1156,8 @@ func _pulsar(nombre: String) -> void:
 		"orden":
 			cambiar_orden(not orden_por_huecos)
 		"anidacion":
+			if modo_demo:
+				return                           # prototipo que la demo no tiene (ni se lanza)
 			ver_anidacion = not ver_anidacion
 			elegir_destino("nucleo")
 		"vaciar":
@@ -1135,7 +1239,7 @@ func _draw() -> void:
 		draw_rect(b.grow(10.0), CUERO_CLARO, false, 3.0)
 		for esquina in [b.position, Vector2(b.end.x, b.position.y), b.end, Vector2(b.position.x, b.end.y)]:
 			draw_circle(esquina, 9.0, BRONCE)
-			draw_circle(esquina, 5.0, RUBI)
+			draw_circle(esquina, 5.0, _c_acento)
 		for pag in [pagina_izq(), pagina_der()]:
 			draw_rect((pag as Rect2).grow(6.0), PERGAMINO_SOMBRA)
 			draw_rect(pag, PERGAMINO)
@@ -1170,8 +1274,8 @@ func _doble_contorno(c: Vector2, r: float, col: Color = TINTA, grosor: float = 2
 
 func _boton(nombre: String, r: Rect2, texto: String, activo: bool = false) -> void:
 	_botones[nombre] = r
-	draw_rect(r, Color(PERGAMINO_SOMBRA, 0.9) if not activo else Color(RUBI, 0.2))
-	draw_rect(r, SELECCION if activo else Color(TINTA, 0.5), false, 1.5)
+	draw_rect(r, Color(PERGAMINO_SOMBRA, 0.9) if not activo else Color(_c_acento, 0.2))
+	draw_rect(r, _c_sel if activo else Color(TINTA, 0.5), false, 1.5)
 	_texto(Vector2(r.get_center().x, r.get_center().y + 6.0), texto, 15, TINTA, true, r.size.x - 8.0)
 
 
@@ -1287,7 +1391,7 @@ func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
 	for linea in lineas:
 		var l: PackedVector2Array = linea
 		var pts := PackedVector2Array([origen + l[0] * lado])
-		draw_circle(pts[0], 4.0, Color(RUBI, 0.6))
+		draw_circle(pts[0], 4.0, Color(_c_acento, 0.6))
 		for j in range(1, l.size()):
 			if hasta <= 0.0:
 				break
@@ -1295,8 +1399,8 @@ func _guia_animada(texto: String, caja: Rect2, k: float) -> void:
 			pts.append(origen + l[j - 1].lerp(l[j], clampf(hasta / seg, 0.0, 1.0)) * lado)
 			hasta -= seg
 		if pts.size() >= 2:
-			draw_polyline(pts, Color(RUBI, 0.55), 3.0, true)
-			draw_circle(pts[pts.size() - 1], 4.5, Color(RUBI, 0.8))
+			draw_polyline(pts, Color(_c_acento, 0.55), 3.0, true)
+			draw_circle(pts[pts.size() - 1], 4.5, Color(_c_acento, 0.8))
 		if hasta <= 0.0:
 			break
 
@@ -1350,7 +1454,7 @@ func _dibujar_conjuro() -> void:
 	var pulso: float = 0.0
 	if _t_combinar >= T_COMBINAR:
 		pulso = 1.0 - clampf((_t_combinar - T_COMBINAR) / 0.35, 0.0, 1.0)
-	_doble_contorno(cc, rc, Color(TINTA.lerp(RUBI, pulso), 1.0), 2.0 + 2.0 * pulso)
+	_doble_contorno(cc, rc, Color(TINTA.lerp(_c_acento, pulso), 1.0), 2.0 + 2.0 * pulso)
 	# Los huecos de la corona (los abiertos).
 	for g in glifos_en_huecos():
 		var i: int = int(g["i"])
@@ -1363,12 +1467,12 @@ func _dibujar_conjuro() -> void:
 	if ps.size() == 1:
 		var e1: String = c._gesture_name_of(f["element"]) if not f.is_empty() else ""
 		_alojamiento(cc, radio_nucleo(), "nucleo", e1)
-		if e1 != "":
+		if e1 != "" and not modo_demo:
 			# La marca para combinar un segundo sello (estructura B).
 			var mc: Vector2 = pos_marca_combinar()
 			var selc: bool = destino == "nucleo2"
 			draw_circle(mc, rc * 0.075, PERGAMINO)
-			draw_arc(mc, rc * 0.075, 0.0, TAU, 32, SELECCION if selc else Color(TINTA, 0.6), 1.6, true)
+			draw_arc(mc, rc * 0.075, 0.0, TAU, 32, _c_sel if selc else Color(TINTA, 0.6), 1.6, true)
 			draw_line(mc - Vector2(rc * 0.04, 0.0), mc + Vector2(rc * 0.04, 0.0), Color(TINTA, 0.7), 1.6)
 			draw_line(mc - Vector2(0.0, rc * 0.04), mc + Vector2(0.0, rc * 0.04), Color(TINTA, 0.7), 1.6)
 	else:
@@ -1393,9 +1497,9 @@ func _dibujar_conjuro() -> void:
 func _hueco(p: Vector2, radio: float, d: String, nombre: String) -> void:
 	var sel: bool = destino == d
 	draw_circle(p, radio, Color(PERGAMINO_SOMBRA, 0.35))
-	draw_arc(p, radio, 0.0, TAU, 48, SELECCION if sel else Color(TINTA, 0.45), 2.5 if sel else 1.2, true)
+	draw_arc(p, radio, 0.0, TAU, 48, _c_sel if sel else Color(TINTA, 0.45), 2.5 if sel else 1.2, true)
 	if sel:
-		draw_arc(p, radio * 1.18, 0.0, TAU, 48, Color(SELECCION, 0.5), 1.2, true)       # doble borde: no depende solo del color
+		draw_arc(p, radio * 1.18, 0.0, TAU, 48, Color(_c_sel, 0.5), 1.2, true)       # doble borde: no depende solo del color
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
 
@@ -1403,9 +1507,9 @@ func _hueco(p: Vector2, radio: float, d: String, nombre: String) -> void:
 func _alojamiento(p: Vector2, radio: float, d: String, nombre: String) -> void:
 	var sel: bool = destino == d
 	draw_circle(p, radio, Color(PERGAMINO_SOMBRA, 0.4))
-	draw_arc(p, radio, 0.0, TAU, 64, SELECCION if sel else TINTA, 2.5 if sel else 1.6, true)
+	draw_arc(p, radio, 0.0, TAU, 64, _c_sel if sel else TINTA, 2.5 if sel else 1.6, true)
 	if sel:
-		draw_arc(p, radio * 1.1, 0.0, TAU, 64, Color(SELECCION, 0.5), 1.2, true)
+		draw_arc(p, radio * 1.1, 0.0, TAU, 64, Color(_c_sel, 0.5), 1.2, true)
 	if nombre != "":
 		_simbolo(nombre, p, radio * 0.62, d)
 
@@ -1478,7 +1582,7 @@ func _dibujar_coste(centro: Vector2, ancho: float) -> void:
 	var r := Rect2(centro - Vector2(ancho * 0.5, 0.0), Vector2(ancho, 10.0))
 	draw_rect(r, Color(TINTA, 0.10))
 	draw_rect(Rect2(r.position, Vector2(ancho * clampf(coste / tope, 0.0, 1.0), r.size.y)), Color(RUBI, 0.75) if coste > hay else Color(TINTA, 0.65))
-	draw_line(Vector2(r.position.x + ancho * clampf(hay / tope, 0.0, 1.0), r.position.y - 3.0), Vector2(r.position.x + ancho * clampf(hay / tope, 0.0, 1.0), r.end.y + 3.0), RUBI, 2.0)
+	draw_line(Vector2(r.position.x + ancho * clampf(hay / tope, 0.0, 1.0), r.position.y - 3.0), Vector2(r.position.x + ancho * clampf(hay / tope, 0.0, 1.0), r.end.y + 3.0), _c_acento, 2.0)
 	_texto(Vector2(centro.x, r.end.y + 20.0), "tinta %d de %d" % [int(ceil(coste)), int(hay)], 14, Color(TINTA, 0.8))
 
 
@@ -1489,56 +1593,55 @@ func _dibujar_notas() -> void:
 	if r.size.x < 80.0:
 		return
 	actualizar_candidatos()
-	var tabs: Array = [["sellos", "Sellos"], ["union", "Unión"], ["glifos", "Glifos"]]
+	var tabs: Array = hojas_notas()
 	var delante: String = tab_notas()
-	# Las hojas de detrás asoman arriba con su pestaña (clic = abre el cuaderno por esa pestaña).
+	# Las hojas de detrás asoman arriba con su pestaña (clic = abre el cuaderno por esa pestaña). Las hojas llevan el aspecto de las páginas del libro (`_hoja`).
 	var k: int = 0
 	for t in tabs:
 		if String(t[0]) == delante:
 			continue
 		var hoja := Rect2(r.position + Vector2(6.0 + float(k) * 14.0, float(k) * 30.0), Vector2(r.size.x - 20.0, 60.0))
-		draw_rect(hoja, PERGAMINO_SOMBRA)
-		draw_rect(hoja, Color(TINTA, 0.25), false, 1.0)
-		_texto(Vector2(hoja.position.x + 12.0, hoja.position.y + 22.0), String(t[1]), 15, Color(TINTA, 0.7), false, hoja.size.x - 20.0)
+		_hoja(hoja, Color(0.86, 0.80, 0.68))
+		_texto(Vector2(hoja.position.x + 20.0, hoja.position.y + 24.0), String(t[1]), 15, Color(TINTA, 0.75), false, hoja.size.x - 40.0)
 		_botones["tabc:%s" % String(t[0])] = Rect2(hoja.position, Vector2(hoja.size.x, 28.0))
 		k += 1
-	# La hoja de delante.
+	# La hoja de delante: tapa a las de detrás (su sombra recortada con su propio borde irregular).
 	var f := Rect2(r.position + Vector2(0.0, 62.0), r.size - Vector2(0.0, 62.0))
-	draw_rect(f.grow(2.0), Color(0.0, 0.0, 0.0, 0.18))
-	draw_rect(f, PERGAMINO)
-	draw_rect(f, Color(TINTA, 0.30), false, 1.0)
+	_hoja(Rect2(f.position + Vector2(3.0, 4.0), f.size), Color(0.0, 0.0, 0.0, 0.30))
+	_hoja(f)
 	var titulo: String = {"sellos": "Sellos", "union": "Unión", "glifos": "Glifos"}[delante]
-	_texto(Vector2(f.get_center().x, f.position.y + 34.0), titulo, 24, TINTA, true, f.size.x - 20.0)
-	draw_line(Vector2(f.position.x + 20.0, f.position.y + 44.0), Vector2(f.end.x - 20.0, f.position.y + 44.0), Color(TINTA, 0.5), 1.0)
-	var y: float = f.position.y + 56.0
+	var x_in: float = f.position.x + 22.0
+	_texto(Vector2(f.get_center().x, f.position.y + 42.0), titulo, 24, TINTA, true, f.size.x - 50.0)
+	draw_line(Vector2(x_in, f.position.y + 52.0), Vector2(f.end.x - 22.0, f.position.y + 52.0), Color(TINTA, 0.5), 1.0)
+	var y: float = f.position.y + 62.0
 	if delante == "union":
 		for u in UNION:
-			_texto(Vector2(f.position.x + 14.0, y + 14.0), String(u[0]), 16, TINTA, false, f.size.x - 24.0)
-			_texto(Vector2(f.position.x + 14.0, y + 32.0), String(u[1]), 11, Color(TINTA, 0.65), false, f.size.x - 24.0)
+			_texto(Vector2(x_in, y + 14.0), String(u[0]), 16, TINTA, false, f.size.x - 48.0)
+			_texto(Vector2(x_in, y + 32.0), String(u[1]), 11, Color(TINTA, 0.65), false, f.size.x - 48.0)
 			y += 48.0
 		return
 	var ids: Array = ids_de_tab(delante)
-	var alto: float = clampf((f.end.y - 30.0 - y) / maxf(float(ids.size()), 1.0), 20.0, 40.0)
+	var alto: float = clampf((f.end.y - 40.0 - y) / maxf(float(ids.size()), 1.0), 20.0, 40.0)
 	for id in ids:
 		var vivo: bool = candidato_vivo(String(id))
 		var lider: bool = candidato_lider() == String(id)
 		var col: Color = Color(TINTA, 1.0 if vivo else 0.22)
-		var caja := Rect2(Vector2(f.position.x + 10.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
+		var caja := Rect2(Vector2(x_in - 4.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
 		var t: String = TrazosRectos.texto_guia(String(id), delante == "sellos")
 		if t != "":
 			TrazosRectos.dibujar_guia(self, t, caja, col, 1.4)          # con el punto de inicio y la flecha: cómo se dibuja
-		_texto(Vector2(caja.end.x + 8.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, col, false, f.size.x - alto - 40.0)
+		_texto(Vector2(caja.end.x + 8.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, col, false, f.size.x - alto - 74.0)
 		if lider:
-			_texto(Vector2(f.end.x - 18.0, y + alto * 0.5 + 6.0), "✓", 18, RUBI)
-			draw_line(Vector2(caja.end.x + 8.0, y + alto - 4.0), Vector2(f.end.x - 26.0, y + alto - 4.0), Color(RUBI, 0.6), 1.2)
+			_texto(Vector2(f.end.x - 34.0, y + alto * 0.5 + 6.0), "✓", 18, _c_acento)
+			draw_line(Vector2(caja.end.x + 8.0, y + alto - 4.0), Vector2(f.end.x - 40.0, y + alto - 4.0), Color(_c_acento, 0.6), 1.2)
 		# El último intento fallido, TACHADO junto a la runa que parecía.
 		if ultimo_rechazo.get("tab", "") == delante and String(ultimo_rechazo.get("parece", "")) == String(id):
-			_tachon(Rect2(Vector2(f.end.x - alto - 6.0, y + 2.0), Vector2(alto - 6.0, alto - 6.0)), ultimo_rechazo.get("trazos", []))
-		_botones["nota:%s" % String(id)] = Rect2(Vector2(f.position.x, y), Vector2(f.size.x, alto))
+			_tachon(Rect2(Vector2(f.end.x - alto - 22.0, y + 2.0), Vector2(alto - 6.0, alto - 6.0)), ultimo_rechazo.get("trazos", []))
+		_botones["nota:%s" % String(id)] = Rect2(Vector2(f.position.x + 12.0, y), Vector2(f.size.x - 24.0, alto))
 		y += alto
 	var faltan: int = por_descubrir(delante)
 	if faltan > 0:
-		_texto(Vector2(f.get_center().x, f.end.y - 12.0), "%d por descubrir" % faltan, 12, Color(TINTA, 0.5), true, f.size.x - 20.0)
+		_texto(Vector2(f.get_center().x, f.end.y - 22.0), "%d por descubrir" % faltan, 12, Color(TINTA, 0.55), true, f.size.x - 50.0)
 
 
 ## Un trazo en miniatura dentro de `caja`, tachado con una X: el intento que no se reconoció.
@@ -1589,9 +1692,9 @@ func _dibujar_cuaderno() -> void:
 	_texto(Vector2(c.position.x + mitad * 0.5, c.position.y + 36.0), "Cuaderno de runas", 22, TINTA, true, mitad - 30.0)
 	_texto(Vector2(c.position.x + mitad * 0.5, c.position.y + 56.0), texto_capacidad(), 12, Color(TINTA, 0.55), true, mitad - 30.0)
 	# Pestañas.
-	var tabs: Array = [["sellos", "Sellos"], ["union", "Unión"], ["glifos", "Glifos"]]
+	var tabs: Array = hojas_notas()
 	for k in range(tabs.size()):
-		var rr := Rect2(Vector2(c.position.x + 20.0 + float(k) * ((mitad - 40.0) / 3.0), c.position.y + 66.0), Vector2((mitad - 40.0) / 3.0 - 6.0, 26.0))
+		var rr := Rect2(Vector2(c.position.x + 20.0 + float(k) * ((mitad - 40.0) / float(tabs.size())), c.position.y + 66.0), Vector2((mitad - 40.0) / float(tabs.size()) - 6.0, 26.0))
 		_boton("tabc:%s" % String(tabs[k][0]), rr, String(tabs[k][1]), cuaderno_tab == String(tabs[k][0]))
 	_boton("cerrar_cuaderno", Rect2(Vector2(c.end.x - 110.0, c.position.y + 14.0), Vector2(96.0, 26.0)), "Cerrar")
 	# Índice.
@@ -1609,7 +1712,7 @@ func _dibujar_cuaderno() -> void:
 		var sel: bool = sel_catalogo == String(id)
 		var caja := Rect2(Vector2(c.position.x + 24.0, y + 2.0), Vector2(alto - 4.0, alto - 4.0))
 		if sel:
-			draw_rect(Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto)), Color(RUBI, 0.10))
+			draw_rect(Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto)), Color(_c_acento, 0.10))
 		TrazosRectos.dibujar_guia(self, TrazosRectos.texto_guia(String(id), cuaderno_tab == "sellos"), caja, TINTA, 1.3)
 		_texto(Vector2(caja.end.x + 10.0, y + alto * 0.5 + 5.0), verbo_de(id), 15, TINTA, false, mitad - alto - 60.0)
 		_botones["cat:%s" % String(id)] = Rect2(Vector2(c.position.x + 16.0, y), Vector2(mitad - 32.0, alto))
@@ -1722,7 +1825,7 @@ func abrir_cuaderno(id: String = "", tab: String = "") -> void:
 		sel_catalogo = id
 		cuaderno_tab = "sellos" if FAMILIA_SELLOS.has(id) else "glifos"
 	elif tab != "":
-		cuaderno_tab = tab
+		cuaderno_tab = "glifos" if (modo_demo and tab == "union") else tab
 	_prac_trazos.clear()
 	prac_resultado = ""
 	_t_practica = 0.0
@@ -1785,7 +1888,7 @@ func _fila_familia(titulo: String, nota: String, ids: Array, x0: float, y: float
 		var sel: bool = sel_catalogo == id
 		var tiene: bool = conocido(id)
 		draw_circle(p, r, Color(PERGAMINO_SOMBRA, 0.35) if tiene else Color(TINTA, 0.06))
-		draw_arc(p, r, 0.0, TAU, 32, SELECCION if sel else Color(TINTA, 0.40 if tiene else 0.20), 2.0 if sel else 1.0, true)
+		draw_arc(p, r, 0.0, TAU, 32, _c_sel if sel else Color(TINTA, 0.40 if tiene else 0.20), 2.0 if sel else 1.0, true)
 		_botones["cat:%s" % id] = Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0)
 		if tiene:
 			var tex: Texture2D = _textura_de(id)
@@ -1850,7 +1953,7 @@ func _dibujar_anidacion() -> void:
 	var selc: bool = destino == "condicion"
 	var rombo := PackedVector2Array([m + Vector2(0, -16), m + Vector2(16, 0), m + Vector2(0, 16), m + Vector2(-16, 0), m + Vector2(0, -16)])
 	draw_colored_polygon(rombo, PERGAMINO)
-	draw_polyline(rombo, SELECCION if selc else TINTA, 2.5 if selc else 2.0, true)
+	draw_polyline(rombo, _c_sel if selc else TINTA, 2.5 if selc else 2.0, true)
 	draw_circle(m, 4.0, TINTA)
 	var flecha: Vector2 = a.lerp(bfin, 0.80)
 	var d: Vector2 = (bfin - a).normalized()
@@ -1883,8 +1986,9 @@ func _dibujar_botones() -> void:
 	var w: float = (l.size.x - 36.0 - 30.0) / 4.0
 	# Etiquetas cortas: con las notas a la izquierda el libro es más estrecho y las largas se cortaban («Orden: dibuj»).
 	_boton("orden", Rect2(Vector2(x, y), Vector2(w, 32.0)), "Huecos" if orden_por_huecos else "Dibujo", orden_por_huecos)
-	_boton("anidacion", Rect2(Vector2(x + (w + 10.0), y), Vector2(w, 32.0)), "Anidar", ver_anidacion)
-	_boton("vaciar", Rect2(Vector2(x + (w + 10.0) * 2.0, y), Vector2(w, 32.0)), "Vaciar")
+	if not modo_demo:
+		_boton("anidacion", Rect2(Vector2(x + (w + 10.0), y), Vector2(w, 32.0)), "Anidar", ver_anidacion)
+	_boton("vaciar", Rect2(Vector2(x + (w + 10.0) * (1.0 if modo_demo else 2.0), y), Vector2(w, 32.0)), "Vaciar")
 	if ver_anidacion:
 		_boton("mover", Rect2(Vector2(x + (w + 10.0) * 3.0, y), Vector2(w, 32.0)), "Mover")
 	elif _pagina_tiene_dos_sellos():

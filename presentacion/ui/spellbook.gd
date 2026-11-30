@@ -555,6 +555,14 @@ func _glifo_bajo(pos: Vector2) -> String:
 
 
 func _input(event: InputEvent) -> void:
+	# 30/11: en los niveles con libro NUEVO (`Lanzador3D.libro_rojo`, kits de demo) este libro sigue montado pero no se abre: la tecla del libro es del nuevo, y con el nuevo
+	# abierto las teclas 1/2/3 tampoco lanzan desde aquí.
+	var lz_nuevo: Node = _spellcaster()
+	if lz_nuevo != null and lz_nuevo.has_method("tiene_libro_nuevo") and bool(lz_nuevo.call("tiene_libro_nuevo")):
+		if bool(lz_nuevo.call("libro_nuevo_abierto")):
+			return
+		if event is InputEventKey and event.is_action("libro"):
+			return
 	if event is InputEventMouseMotion and is_open:
 		elegir_glifo(_glifo_bajo(get_local_mouse_position()))
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action("libro"):
