@@ -53,6 +53,8 @@ func construir(p_lado: float, p_y_fondo: float, p_y_borde: float, piedra: Standa
 	var fondo := MeshInstance3D.new()
 	fondo.name = "Fondo"
 	fondo.mesh = fondo_malla if fondo_malla != null else st.commit()
+	if fondo_malla != null and mat_fondo != null:
+		fondo.material_override = mat_fondo      # 30/11: el material del fondo viene de quien construye (por perfil); la malla ya hecha lleva el suyo por defecto, que es el mismo de siempre
 	fondo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(fondo)
 	# Materiales de la pared (con color por vértice) y del bordillo.

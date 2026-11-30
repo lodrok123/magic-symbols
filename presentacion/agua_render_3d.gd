@@ -322,6 +322,7 @@ uniform float filtro_realce = 1.0;          // 23/10: cuánto se aclara el fondo
 uniform float cauce_dens = 1.0;
 uniform float cauce_oscuro = 1.0;
 uniform float cauce_borde = 0.0;
+uniform float cauce_centro = 1.0;           // 30/11: multiplicador extra de lo que se ve en el CENTRO del foso (< 1 = más oscuro al centro, más claro y transparente junto a las paredes)
 uniform float cauce_borde_ancho = 0.55;
 uniform float filtro_velo = 0.0;            // y el velo turquesa que se le suma, por profundidad (FILTRO_VELO)
 uniform float filtro_flujo_0 = 0.12;        // 23/10: corriente (u/s) a la que empiezan las vetas con el agua filtro (FILTRO_FLUJO_0)…
@@ -1002,7 +1003,7 @@ void fragment() {
 			if (cauce_f > 0.01 && (cauce_oscuro < 0.999 || cauce_borde > 0.001)) {
 				vec2 tamc = lado_trocito * vec2(textureSize(cauce, 0));
 				float dentro = smoothstep(0.0, 0.2, texture(cauce, (pm.xz + vec2(cauce_borde_ancho, 0.0)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz - vec2(cauce_borde_ancho, 0.0)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz + vec2(0.0, cauce_borde_ancho)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz - vec2(0.0, cauce_borde_ancho)) / tamc).r);
-				visto *= mix(1.0, cauce_oscuro, cauce_f) * (1.0 - cauce_borde * cauce_f * (1.0 - dentro));
+				visto *= mix(1.0, cauce_oscuro, cauce_f) * (1.0 - cauce_borde * cauce_f * (1.0 - dentro)) * mix(1.0, cauce_centro, cauce_f * dentro);
 			}
 			EMISSION = visto * (1.0 - scat) * (1.0 - a_x) + vec3(0.80, 0.95, 1.0) * a_franja * (1.0 - a_x) + luz_fx * (1.0 - a_x);
 			ALPHA = 1.0;

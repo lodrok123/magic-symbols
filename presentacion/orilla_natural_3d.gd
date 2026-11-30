@@ -257,6 +257,7 @@ static func _quad(st: SurfaceTool, p0: Array, p1: Array, p2: Array, p3: Array, h
 				st.set_color(vt[1] as Color)
 			else:
 				st.set_uv2(vt[1] as Vector2)
+				st.set_color(Color(0.0, 0.0, 0.0, 1.0))      # negro = «textura con la posición real del mundo» en el shader del suelo (ver pm_tex)
 			st.add_vertex(pos)
 	return 2
 
@@ -280,7 +281,7 @@ const LABIO_COLOR_MEDIO: Color = Color(0.55, 0.50, 0.42)
 const LABIO_COLOR_BAJO: Color = Color(0.34, 0.32, 0.30)
 const LABIO_CANTOS_DE_CADA_5: int = 2
 ## Cuánto se «dobla» la textura del suelo bajo el labio (UV2 = −hacia × este factor × lo que sale del canto): 2 = en espejo, 1 = se arrastra la del canto.
-const LABIO_UV2_ESPEJO: float = 1.0
+const LABIO_UV2_ESPEJO: float = 2.0
 
 
 static func ruido_labio() -> FastNoiseLite:
@@ -395,3 +396,13 @@ static func construir_labio_cauce(bordes: Array, lado: float, mat_suelo: Materia
 			mm.set_instance_color(i, cols[i])
 		res["cantos"] = mm
 	return res
+
+## Parámetros del AGUA según el perfil dominante del suelo del nivel (profundidad general, v2 30/11). dens = absorción extra, oscuro = multiplicador de lo que se ve, centro = oscurecimiento
+## extra en el centro del foso (el borde queda más claro y transparente), borde/ancho = banda de oclusión junto a las paredes, realce/velo = aclarado del fondo y velo de color, hondo = color propio del agua profunda.
+## En cueva (roca) menos oscuridad y color propio más vivo y claro: el agua tiene que SEGUIR VIÉNDOSE en una sala casi a oscuras.
+const AGUA_POR_PERFIL: Dictionary = {
+	"natural": {"dens": 1.8, "oscuro": 0.9, "centro": 0.7, "realce": 1.6, "velo": 0.25, "borde": 0.15, "ancho": 0.8},
+	"blando": {"dens": 1.5, "oscuro": 0.9, "centro": 0.8, "realce": 1.5, "velo": 0.3, "borde": 0.15, "ancho": 0.8},
+	"roca": {"dens": 1.0, "oscuro": 1.0, "centro": 0.85, "realce": 2.4, "velo": 1.1, "borde": 0.0, "ancho": 0.8, "hondo": Color(0.10, 0.52, 0.72)},
+	"construido": {"dens": 1.8, "oscuro": 0.9, "centro": 0.7, "realce": 1.6, "velo": 0.25, "borde": 0.15, "ancho": 0.8},
+}

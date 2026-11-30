@@ -230,7 +230,8 @@ var corre_real: bool = false                 ## 4/11: va CORRIENDO de verdad (la
 ## --- Sonido (Sfx3D): pasos, río y oyente. Todo en `_actualizar_sonido` y `_sonar_pasos`, más abajo. ---
 const DIST_PASO_ANDAR: float = 0.85          ## u recorridas entre dos pasos andando (a 1,6 u/s: ~1,9 pasos por segundo)
 const DIST_PASO_CORRER: float = 1.1          ## corriendo (a 3 u/s: ~2,7 pasos por segundo)
-const RADIO_AGUA_CASILLAS: int = 4           ## a cuántas casillas de agua empieza a oírse el río
+const AguaCorriente3D = preload("res://mundo/agua_corriente_3d.gd")   # 30/11: qué agua corre y cuánto suena (sin class_name: no depende de la caché de clases)
+const RADIO_AGUA_CASILLAS: int = AguaCorriente3D.RADIO_CASILLAS   ## a cuántas casillas de agua que corre empieza a oírse el río (30/11: lo decide AguaCorriente3D)
 const DB_AGUA: float = -8.0                  ## volumen del río con el agua pegada (estimado, no medido en el juego)
 var _dist_paso: float = 0.0
 var _oyente: AudioListener3D = null
@@ -238,6 +239,7 @@ var _rio: AudioStreamPlayer = null
 var _t_rio: float = 0.0
 var _vol_rio: float = 0.0
 var _vol_rio_obj: float = 0.0
+var _inten_rio: float = 0.0                  ## 30/11: intensidad (0-1) del agua que más suena (el tono del bucle)
 
 
 ## Lo monta todo: Lanzador3D, Jugador3D, los goblins con Combate3D, las mediciones y la vida en pantalla.
@@ -1266,6 +1268,10 @@ func _actualizar_sonido(delta: float) -> void:
 			_rio = AudioStreamPlayer.new()
 			_rio.stream = flujo
 			_rio.volume_db = -60.0
+			# 30/11: en el bus «Mundo» como las capas de AmbienteZona y los bucles de Sfx3D (antes iba al Master y no le llegaba el volumen «Mundo» del menú de pausa).
+			# No hay reverberación de cueva en ningún bus: lo que hacen las cuevas hoy es el ambiente de zona, que también va por «Mundo».
+			Sfx3D._asegurar_buses()
+			_rio.bus = Sfx3D.BUS_MUNDO
 			add_child(_rio)
 	var cam: Camera3D = get_viewport().get_camera_3d()
 	if cam != null:
@@ -1275,14 +1281,12 @@ func _actualizar_sonido(delta: float) -> void:
 	_t_rio -= delta
 	if _t_rio <= 0.0:
 		_t_rio = 0.2                         # 81 casillas cada 0,2 s: casi nada, y el agua no cambia más deprisa
-		var c0: Vector2i = Terreno3D.celda_de(position)
-		var cerca: float = float(RADIO_AGUA_CASILLAS) + 1.0
-		for dy in range(-RADIO_AGUA_CASILLAS, RADIO_AGUA_CASILLAS + 1):
-			for dx in range(-RADIO_AGUA_CASILLAS, RADIO_AGUA_CASILLAS + 1):
-				var c: Vector2i = c0 + Vector2i(dx, dy)
-				if Terreno3D.en_mapa(c) and Terreno3D.es_agua(c):
-					cerca = minf(cerca, Vector2(dx, dy).length())
-		_vol_rio_obj = 1.0 if nadando else clampf(1.0 - cerca / float(RADIO_AGUA_CASILLAS + 1), 0.0, 1.0)
+		# 30/11 (Pablo: integrar el sfx nuevo del agua corriendo «en el generador»): antes sonaba CUALQUIER casilla de agua (una cuenca llena y en calma sonaba a río).
+		# Ahora solo el agua que CORRE (río/arroyo por su forma, o cualquier casilla con corriente en la simulación), por el máximo de las casillas y no por su
+		# número; ver AguaCorriente3D. Nadar en un río sigue dando el volumen pleno (la casilla propia está a distancia 0); en agua quieta, silencio.
+		var oido: Vector2 = AguaCorriente3D.oido(Terreno3D.celda_de(position))
+		_vol_rio_obj = oido.x
+		_inten_rio = oido.y
 	_vol_rio = move_toward(_vol_rio, _vol_rio_obj, delta * 1.2)      # sube y baja en ~1 s: no entra de golpe al pisar la orilla
 	if _vol_rio <= 0.01:
 		if _rio.playing:
@@ -1291,6 +1295,7 @@ func _actualizar_sonido(delta: float) -> void:
 	if not _rio.playing:
 		_rio.play(randf() * _rio.stream.get_length())
 	_rio.volume_db = DB_AGUA + linear_to_db(_vol_rio)
+	_rio.pitch_scale = AguaCorriente3D.tono(_inten_rio)      # 30/11: más caudal, algo más agudo
 
 
 ## La velocidad sobre hielo tras `delta`: se acerca al objetivo (lo que piden las teclas) con HIELO_ACEL si hay teclas, o con

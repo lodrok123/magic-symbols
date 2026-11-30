@@ -418,7 +418,11 @@ float joint_migas(float fila, vec4 p, float sdp, vec4 k, vec3 nrm, vec2 c, vec2 
 }
 void fragment() {
 	vec3 pm = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec2 pm_real = pm.xz;
 	pm.xz += UV2;     // V3: el labio de BordePiedras3D «dobla» la textura de la tapa por la pared (sin rayas); la malla del bloque no trae UV2 y vale 0
+	// 30/11 (v2): las mallas de OrillaNatural3D (playa y labio) van con COLOR NEGRO: el TIPO de casilla y el ruido se leen en el punto doblado (UV2, para que sigan la tierra de al lado), pero la
+	// TEXTURA se proyecta con la posición REAL del mundo (misma densidad y continua con el suelo vecino: sin tiras ni peine). El resto de mallas (COLOR blanco o de color) no cambian.
+	vec2 pm_tex = mix(pm.xz, pm_real, step(COLOR.r + COLOR.g + COLOR.b, 0.01));
 	vec2 c = pm.xz / celda;
 	vec4 r = texture(campo, c / lado);
 	vec2 uvm = (c + (r.rg - 0.5) * 2.0 * ruido) / lado;
@@ -453,7 +457,7 @@ void fragment() {
 		junta_piedra = smoothstep(0.01, 0.18, w0.a) * smoothstep(0.01, 0.18, w0.r + w0.g + w0.b) * apaga;
 		w = mix(w, w0 / max(dot(w0, vec4(1.0)), 0.0001), junta_piedra);
 	}
-	vec2 t = pm.xz / tam_tex;
+	vec2 t = pm_tex / tam_tex;
 	float m = smoothstep(0.3, 0.7, r.b);
 	vec3 losa = mp(t, m);
 	if (ruina_integrada && junta_piedra > 0.0) {
@@ -677,7 +681,7 @@ void fragment() {
 	SPECULAR = max(espec, humedad_ribera * 0.22);
 	// Relieve: dos escalas del mismo mapa (gruesa y fina) para que no se vea la repetición; la escarcha lo alisa,
 	// la hierba lo suaviza (sus briznas ya dan textura) y la piedra lo marca más.
-	vec2 tr = pm.xz / tam_rugosidad;
+	vec2 tr = pm_tex / tam_rugosidad;
 	vec3 n1 = texture(normal_suelo, tr).rgb * 2.0 - 1.0;
 	vec3 n2 = texture(normal_suelo, tr * 3.1 + vec2(0.5, 0.25)).rgb * 2.0 - 1.0;
 	vec3 nr = normalize(vec3(n1.xy * 0.65 + n2.xy * 0.35, 1.0));
@@ -1500,9 +1504,8 @@ func _ready() -> void:
 	AmbienteZona.montar(self)
 	# Bloque 3 EoW: bruma baja en el fondo de los cauces secos hondos (NieblaFoso3D); se va cuando se llenan.
 	if niebla_fosos:
-		if _orilla_general() and ORILLA_NATURAL.hondo_activo:
-			NieblaFoso3D.montar(self, HONDO_NIEBLA_COLOR, HONDO_NIEBLA_ALFA)      # 29/11: bruma más fría y tenue (con el foso oscuro, la gris pálida de siempre se leía como bandas)
-		else:
+		# 30/11 (v2): con el sistema general NO hay bruma de foso: eran láminas con borde recto por casilla («bandas grises» y «bloques», en la cueva tapaban el agua). La profundidad la dan la pared, el fondo y el agua.
+		if not (_orilla_general() and ORILLA_NATURAL.hondo_activo):
 			NieblaFoso3D.montar(self)
 	if niebla_agua:
 		NieblaFoso3D.montar_agua(self)
@@ -2481,7 +2484,7 @@ func _sincronizar_pozos() -> bool:
 					p.color_medio = HONDO_COLOR_MEDIO
 					p.color_boca = HONDO_COLOR_BOCA
 					_ajustar_agua_hondo()
-				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _pared_cauce_roca() if natural_pozo else _mat_piedra_pozo_hondo, _mat_fondo_hondo() if hondo_pozo else _mat_lecho_cauce, _malla_tapa_oscurecida(c, ALTO_AGUA - Terreno3D.LECHO_AGUA) if cauce_profundo else null, not natural_pozo)
+				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _pared_cauce_roca() if natural_pozo else _mat_piedra_pozo_hondo, _mat_fondo_hondo(_perfil_de_pozo(c)) if hondo_pozo else _mat_lecho_cauce, _malla_tapa_oscurecida(c, ALTO_AGUA - Terreno3D.LECHO_AGUA) if cauce_profundo else null, not natural_pozo)
 			else:
 				p.construir(S, ALTO_AGUA - Terreno3D.LECHO_AGUA, ALTO, _mat_piedra_pozo, _mat_lecho_cauce)
 			_pozos_cauce[c] = p
@@ -2591,6 +2594,11 @@ func _pared_cauce_roca() -> StandardMaterial3D:
 		_mat_pared_cauce = _mat_triplanar(SUELO + "pared_foso_cueva.png", Color(0.3, 0.33, 0.4))
 		_mat_pared_cauce.uv1_scale = Vector3(1.0, PARED_FOSO_ESCALA_V, 1.0) / (S * 2.0)
 		_mat_pared_cauce.albedo_color = _mat_pared_cauce.albedo_color * PARED_FOSO_BRILLO
+		# 30/11: emisión mínima con la propia textura (ver `PARED_EMISION`): la pared nunca sale negra plana aunque la luz no baje al foso.
+		_mat_pared_cauce.emission_enabled = true
+		_mat_pared_cauce.emission_texture = _mat_pared_cauce.albedo_texture
+		_mat_pared_cauce.emission = Color(0.62, 0.70, 0.85)
+		_mat_pared_cauce.emission_energy_multiplier = PARED_EMISION
 	return _mat_pared_cauce
 
 
@@ -2601,35 +2609,83 @@ func _pared_cauce_roca() -> StandardMaterial3D:
 const HONDO_NIEBLA_COLOR: Color = Color(0.50, 0.60, 0.74)
 const HONDO_NIEBLA_ALFA: float = 0.08
 const HONDO_INCLINACION: float = 0.30
-const HONDO_COLOR_PIE: Color = Color(0.26, 0.32, 0.42)
-const HONDO_COLOR_MEDIO: Color = Color(0.52, 0.58, 0.68)
-const HONDO_COLOR_BOCA: Color = Color(0.58, 0.58, 0.62)
-const HONDO_FONDO_TINTE: Color = Color(0.45, 0.55, 0.80)
-const HONDO_AGUA_DENS: float = 2.0
-const HONDO_AGUA_OSCURO: float = 0.75
-const HONDO_AGUA_REALCE: float = 1.5
-const HONDO_AGUA_VELO: float = 0.25
-const HONDO_AGUA_BORDE: float = 0.65
-const HONDO_AGUA_BORDE_ANCHO: float = 0.80
-var _mat_fondo_hondo_cache: StandardMaterial3D = null
+## 30/11 (v2): la pared salía NEGRA PURA: textura de roca ya oscura × albedo ×0,55 × color de vértice (0,26–0,58) × 0,9 y sin luz que llegara al fondo del foso. Ahora los colores de vértice son más claros y la
+## pared lleva una EMISIÓN mínima con su propia textura (`PARED_EMISION`): nunca negra plana, se lee la roca y su relieve aunque la luz no llegue.
+const HONDO_COLOR_PIE: Color = Color(0.32, 0.38, 0.50)
+const HONDO_COLOR_MEDIO: Color = Color(0.70, 0.74, 0.82)
+const HONDO_COLOR_BOCA: Color = Color(0.62, 0.62, 0.66)
+const PARED_EMISION: float = 0.12
+## Fondo del foso por PERFIL de orilla (no losas en todos: un estanque natural no lleva losas talladas): tinte frío y escala de la textura (u por mosaico).
+## natural → lecho de cantos del río (`LechoRio3D`), roca → roca de cueva, blando → barro, construido → las losas de siempre.
+const HONDO_FONDO_TINTE: Color = Color(0.32, 0.40, 0.56)
+const HONDO_FONDO_TINTE_LOSAS: Color = Color(0.55, 0.62, 0.80)
+var _mats_fondo_hondo: Dictionary = {}
 
 
-func _mat_fondo_hondo() -> Material:
-	if _mat_fondo_hondo_cache == null:
-		_mat_fondo_hondo_cache = _mat_lecho_cauce.duplicate() as StandardMaterial3D
-		_mat_fondo_hondo_cache.albedo_color = _mat_lecho_cauce.albedo_color * HONDO_FONDO_TINTE
-	return _mat_fondo_hondo_cache
+## El perfil de orilla de un foso: el de su primera casilla de tierra vecina (o el del suelo «hierba» del estilo).
+func _perfil_de_pozo(c: Vector2i) -> String:
+	for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+		var n: Vector2i = c + (d as Vector2i)
+		var l: String = _letra(n)
+		if _en_mapa(n) and l != "c" and l != "#" and l != " " and not _es_agua(l):
+			return ORILLA_NATURAL.perfil_de(estilo, _tipo_suelo(n))
+	return ORILLA_NATURAL.perfil_de(estilo, 0)
 
 
+func _mat_fondo_hondo(perfil: String) -> Material:
+	if not _mats_fondo_hondo.has(perfil):
+		var m: StandardMaterial3D = null
+		var ruta: String = ""
+		var tex: Texture2D = null
+		var escala_u: float = 4.0
+		match perfil:
+			"natural":
+				tex = LechoRio3D.textura()
+				escala_u = LechoRio3D.TAM_TEXTURA_ARCHIVO_U if LechoRio3D.hay_textura_archivo() else LechoRio3D.TAM_TEXTURA_U
+			"roca":
+				ruta = SUELO + "roca_cueva_arriba.png"
+				escala_u = S * 2.0
+			"blando":
+				tex = _textura_barro()
+				escala_u = S * 2.0
+		if ruta != "" and ResourceLoader.exists(ruta):
+			tex = _tex(ruta)
+		if tex != null:
+			m = StandardMaterial3D.new()
+			m.albedo_texture = tex
+			m.uv1_triplanar = true
+			m.uv1_world_triplanar = true
+			m.uv1_scale = Vector3.ONE / escala_u
+			m.roughness = 1.0
+			m.metallic_specular = 0.0
+			m.vertex_color_use_as_albedo = true       # la oclusión del fondo va en el color de vértice
+			m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+			m.albedo_color = Color(OSCURECER_SUELO, OSCURECER_SUELO, OSCURECER_SUELO) * HONDO_FONDO_TINTE
+			m.emission_enabled = true      # un mínimo propio de visibilidad (en la cueva a oscuras el fondo del foso se intuye)
+			m.emission_texture = tex
+			m.emission = Color(0.55, 0.65, 0.85)
+			m.emission_energy_multiplier = PARED_EMISION * 0.6
+		else:
+			m = _mat_lecho_cauce.duplicate() as StandardMaterial3D       # construido: las losas de siempre, algo más oscuras y frías
+			m.albedo_color = _mat_lecho_cauce.albedo_color * HONDO_FONDO_TINTE_LOSAS
+		_mats_fondo_hondo[perfil] = m
+	return _mats_fondo_hondo[perfil]
+
+
+## Parámetros del agua del nivel según el perfil dominante de su suelo (`OrillaNatural3D.AGUA_POR_PERFIL`): en cueva menos oscuridad y más color propio, para que el agua SE VEA.
 func _ajustar_agua_hondo() -> void:
 	if _agua_render == null:
 		return
-	_agua_render.ajustar("cauce_dens", HONDO_AGUA_DENS)
-	_agua_render.ajustar("cauce_oscuro", HONDO_AGUA_OSCURO)
-	_agua_render.ajustar("filtro_realce", HONDO_AGUA_REALCE)
-	_agua_render.ajustar("filtro_velo", HONDO_AGUA_VELO)
-	_agua_render.ajustar("cauce_borde", HONDO_AGUA_BORDE)
-	_agua_render.ajustar("cauce_borde_ancho", HONDO_AGUA_BORDE_ANCHO)
+	var p: Dictionary = ORILLA_NATURAL.AGUA_POR_PERFIL[ORILLA_NATURAL.perfil_de(estilo, 0)]
+	_agua_render.ajustar("cauce_dens", float(p["dens"]))
+	_agua_render.ajustar("cauce_oscuro", float(p["oscuro"]))
+	_agua_render.ajustar("cauce_centro", float(p["centro"]))
+	_agua_render.ajustar("filtro_realce", float(p["realce"]))
+	_agua_render.ajustar("filtro_velo", float(p["velo"]))
+	_agua_render.ajustar("cauce_borde", float(p["borde"]))
+	_agua_render.ajustar("cauce_borde_ancho", float(p["ancho"]))
+	if p.has("hondo"):
+		_agua_render.ajustar("filtro_hondo", p["hondo"])
 
 
 func _montar_labio_cauce(bordes: Array) -> void:
