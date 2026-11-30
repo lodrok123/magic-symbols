@@ -599,7 +599,7 @@ const CLAVES: Dictionary = {
 	# X2 de PLAN_COMBATE (22/11): el Verraco, élite de granito que embiste (enemigos/verraco_3d.gd).
 	"verraco": {"mira": "s:n|e|s|o", "vida": "f", "barda": "s:madera|piedra"},      # 30/11: barda de piedra (débil a tierra) por defecto o de madera (débil a fuego)
 	# 27/11: la Coca (enemigos/coca_3d.gd): `pozas` son las casillas de agua por las que emerge, `bajio` la poza poco profunda de la orilla (una casilla).
-	"coca": {"pozas": "celdas", "bajio": "celdas", "vida": "f", "huecos": "celdas", "inunda": "celdas", "huecos3": "celdas"},      # 28/11: `inunda` = casillas `c` que se llenan en la fase 2; `huecos3` = casillas `c` que se abren como huecos en la fase 3      # 28/11: `huecos` = casillas de agua en el suelo por las que saca la cola (opcional)
+	"coca": {"pozas": "celdas", "bajio": "celdas", "vida": "f", "huecos": "celdas", "inunda": "celdas", "huecos3": "celdas", "modo": "s:sin_agua", "cano": "celdas"},      # 28/11: `inunda` = casillas `c` que se llenan en la fase 2; `huecos3` = casillas `c` que se abren como huecos en la fase 3      # 28/11: `huecos` = casillas de agua en el suelo por las que saca la cola (opcional)
 }
 ## C3: pieza del cofre, cuánto de cerca hay que estar para abrirlo con E (la casilla mide 2,3; igual que el Bosque), cada cuánto miran su estado
 ## las piezas lógicas (vigía, cerrojo, cofre) y los avisos de un vigía que no encuentra enemigos.
@@ -3324,6 +3324,8 @@ func _crear(pz: Pieza) -> void:
 			var bajio_c: Array = pz.p.get("bajio", [pz.celda])
 			cc.preparar(pozas_c, (bajio_c[0] if not bajio_c.is_empty() else pz.celda) as Vector2i, float(pz.p.get("vida", Coca3D.VIDA)), mundo as Node,
 				pz.p.get("huecos", []) as Array, pz.p.get("inunda", []) as Array, pz.p.get("huecos3", []) as Array)
+			if String(pz.p.get("modo", "")) == "sin_agua":
+				cc.activar_sin_agua(pz.p.get("cano", []) as Array)      # 30/11: la variante «déjala sin agua» (CocaSinAgua)
 			pz.nodo = cc
 		"dragon_jefe":
 			var dj := DragonJefe3D.new()

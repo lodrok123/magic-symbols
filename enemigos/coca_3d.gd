@@ -347,6 +347,20 @@ var golpes_tapa: int = 0
 var salpicaduras: int = 0
 var fase_vida: int = 1                              ## 1, 2 o 3 según la vida que le queda
 var cambios_fase: int = 0
+## 30/11 · «DÉJALA SIN AGUA» (la variante en gris con varias soluciones; ver `CocaSinAgua`). Con `sin_agua` puesto (pieza `coca` con `modo=sin_agua`), una poza tampoco vale si está CALIENTE
+## o el lago está SECO. Antes de salir TANTEA cada poza recién cerrada (va hasta ella, la rechaza a la vista: «¡Quema!», «Tapada», «Seca») y solo cuando no le queda ninguna se vara.
+## Al volver al agua tras vararse todo se reabre (pozas frías, tapas rotas, caño abierto). Al cambiar de fase SE ADAPTA a lo que más se ha usado contra ella.
+var sin_agua: CocaSinAgua = null
+var _tantea: bool = false                           ## va hacia una poza cerrada, a comprobarla
+var _probadas: Dictionary = {}                      ## pozas cerradas que ya ha tanteado (se olvidan al reabrirse)
+var _rompe_tapas: bool = false                      ## adaptación: al tantear una poza tapada, rompe la tapa (una por salida)
+var _tapa_rota: bool = false
+var rechazos: int = 0
+var ultimo_rechazo: String = ""
+var usos: Dictionary = {}                           ## motivo -> pozas cerradas así en las varadas de esta fase
+var ultima_varada: Dictionary = {}                  ## lo mismo, solo de la última varada (para las pruebas y el registro)
+var adaptaciones: Array[String] = []
+var pozas_enfriadas: int = 0
 var inunda: Array[Vector2i] = []                    ## casillas `c` que se inundan al entrar en la fase 2
 var huecos_fase3: Array[Vector2i] = []              ## casillas `c` que se abren como huecos de la cola al entrar en la fase 3
 var _fase_max: int = 1                              ## la fase más alta a la que ha llegado (la sala no se seca al reiniciar)
@@ -436,6 +450,17 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_olvidar_pozas()
+	if sin_agua != null and is_instance_valid(sin_agua):
+		sin_agua.queue_free()
+
+
+## Lo llama la pieza `coca` con `modo=sin_agua`: monta las pozas calentables, los mojones y el caño (`p_cano`: su casilla, o vacío si no hay).
+func activar_sin_agua(p_cano: Array = []) -> void:
+	if sin_agua != null or get_parent() == null:
+		return
+	sin_agua = CocaSinAgua.new()
+	get_parent().add_child(sin_agua)
+	sin_agua.montar(self, pozas, p_cano, _mundo)
 
 
 ## 27/11: la tierra de la jugadora puede levantarse sobre el agua de estas pozas (y solo de ellas; el bajío NO): se las dice al Lanzador. Si aún no existe, se reintenta en `_physics_process`.
@@ -509,7 +534,10 @@ func _physics_process(delta: float) -> void:
 			if not _poza_avisada:
 				_viaja = false
 				_elegir_poza()
-			if _t >= listo:
+			if _t >= listo and _tantea and not poza_libre(_proxima):
+				_rechazar()                                          # ha llegado a una poza cerrada: la rechaza a la vista y busca otra
+			elif _t >= listo:
+				_tantea = false
 				if not _aviso_ok:
 					if not _destino_vale():
 						_viaja = false
@@ -518,10 +546,13 @@ func _physics_process(delta: float) -> void:
 				_burbujear(_centro_agua(_proxima), clampf((_t - listo) / maxf(AVISO_EMERGE_S, 0.01), 0.0, 1.0), delta)
 				if _t >= listo + AVISO_EMERGE_S:
 					if not _destino_vale():
-						_aviso_ok = false
-						_viaja = false
-						_elegir_poza()
-						_t = listo
+						if sin_agua != null and not _proxima_bajio:
+							_rechazar()                                  # se la han cerrado cuando ya iba a salir
+						else:
+							_aviso_ok = false
+							_viaja = false
+							_elegir_poza()
+							_t = listo
 					else:
 						_espera_extra = 0.0
 						_salir_por(_proxima, _proxima_bajio)
@@ -584,6 +615,8 @@ func _physics_process(delta: float) -> void:
 func _cambiar(nueva: int) -> void:
 	var anterior: int = fase
 	fase = nueva
+	if anterior == Fase.VARADA and nueva != Fase.VARADA and sin_agua != null:
+		_reabrir_pozas()                                         # vuelve al agua: todo como al principio
 	if not (anterior == Fase.VARADA or anterior == Fase.MUERDE or anterior == Fase.MORDIDA or anterior == Fase.ATURDIDA):
 		_golpes_ventana = 0                                      # ventana nueva: vuelve a haber sitio para tres flechas
 	_t = 0.0
@@ -651,6 +684,8 @@ func _jugadora_viva() -> bool:
 func poza_libre(c: Vector2i) -> bool:
 	if not Terreno3D.en_mapa(c) or not Lanzador3D.es_agua(c):
 		return false
+	if sin_agua != null and sin_agua.estado(c) != "":
+		return false                                               # 30/11: caliente, o el lago seco
 	if Terreno3D.plataformas_tierra.has(c):
 		return false                                               # 28/11: la losa de tierra + suelo la tapa (lo único que la tapa en el juego)
 	if Terreno3D.celda_solida(c, 0):
@@ -670,6 +705,25 @@ func pozas_libres() -> Array[Vector2i]:
 
 
 func _elegir_poza() -> void:
+	_tantea = false
+	if sin_agua != null:
+		# Primero va a comprobar la poza cerrada más cercana que aún no haya tanteado: así se VE por qué no sale por ahí.
+		for c in _probadas.keys():
+			if poza_libre(c):
+				_probadas.erase(c)
+		var mejor: Vector2i = Vector2i(-9999, -9999)
+		var mejor_d: float = INF
+		for c in pozas:
+			if poza_libre(c) or _probadas.has(c):
+				continue
+			var d: float = _centro_agua(c).distance_to(position)
+			if d < mejor_d:
+				mejor_d = d
+				mejor = c
+		if pozas.has(mejor):
+			_tantea = true
+			_avisar_salida(mejor, false)
+			return
 	var libres: Array[Vector2i] = pozas_libres()
 	if libres.is_empty():
 		_avisar_salida(bajio, true)
@@ -697,7 +751,112 @@ func _elegir_poza() -> void:
 
 ## ¿Sigue valiendo el destino elegido? Una poza, si sigue libre; el bajío, solo si sigue sin haber ninguna poza libre.
 func _destino_vale() -> bool:
+	if _tantea:
+		return true                                                # va a una poza cerrada a propósito
 	return pozas_libres().is_empty() if _proxima_bajio else poza_libre(_proxima)
+
+
+## Por qué no puede salir por `c`: "tapada", "calor", "seca" o "" si puede.
+func motivo(c: Vector2i) -> String:
+	if Terreno3D.plataformas_tierra.has(c) or Terreno3D.celda_solida(c, 0):
+		return "tapada"
+	if sin_agua != null and sin_agua.estado(c) != "":
+		return sin_agua.estado(c)
+	return "" if poza_libre(c) else "tapada"
+
+
+## Ha llegado a una poza cerrada: se nota por qué (texto, vapor o salpicón) y nada hacia la siguiente. Adaptada, rompe una tapa por salida.
+func _rechazar() -> void:
+	var c: Vector2i = _proxima
+	var por: String = motivo(c)
+	_probadas[c] = true
+	rechazos += 1
+	ultimo_rechazo = por
+	var texto: String = "¡Quema!" if por == "calor" else ("Seca" if por == "seca" else "Tapada")
+	if por == "tapada" and _rompe_tapas and not _tapa_rota and _romper_tapa(c):
+		_tapa_rota = true
+		texto = "¡Rompe la tapa!"
+		_probadas.erase(c)
+	if por == "calor":
+		sin_agua._vapor(c)
+	else:
+		_salpicar(_centro_agua(c), 1.2)
+	_temblar(0.12)
+	Combate3D.flotante(get_parent(), _centro_agua(c) + Vector3(0, 1.6, 0), texto, COLOR_CREMA, 1.2)
+	PlayLog.event("coca_rechaza", {"celda": [c.x, c.y], "por": por})
+	_nado_desde = _centro_agua(c)
+	position = _centro_agua(c)
+	_elegir_poza()
+	var hacia: Vector3 = _centro_agua(_proxima) - _nado_desde
+	_viaja = Vector2(hacia.x, hacia.z).length() > 1.0
+	_aviso_ok = false
+	_espera_extra = 0.0
+	_t = 0.0
+
+
+## Deshace la losa que tapa la poza `c`, si la hay.
+func _romper_tapa(c: Vector2i) -> bool:
+	var l: Lanzador3D = lanzador()
+	if l == null:
+		return false
+	for pl in l._plataformas_tierra.duplicate():
+		if (pl["celdas"] as Array).has(c):
+			l._deshacer_plataforma_tierra(pl)
+			_salpicar(_centro_agua(c), 1.4)
+			losas_rotas += 1
+			return true
+	return false
+
+
+## Vuelve al agua después de vararse: pozas frías, tapas rotas y caño abierto.
+func _reabrir_pozas() -> void:
+	sin_agua.reiniciar()
+	for c in pozas:
+		_romper_tapa(c)
+	_probadas.clear()
+
+
+## Al cambiar de fase encarece la solución que más se ha usado contra ella desde el cambio anterior (no la prohíbe).
+func _adaptarse() -> void:
+	var cual: String = ""
+	var cuantas: int = 0
+	for m in ["calor", "tapada", "seca"]:
+		if int(usos.get(m, 0)) > cuantas:
+			cuantas = int(usos.get(m, 0))
+			cual = m
+	usos.clear()
+	var texto: String = ""
+	match cual:
+		"calor":
+			sin_agua.calor_k *= 0.6
+			texto = "Las pozas se enfrían antes"
+		"tapada":
+			_rompe_tapas = true
+			texto = "Ahora rompe una tapa"
+		"seca":
+			sin_agua.tapon_k *= 0.6
+			texto = "El tapón aguanta menos"
+	if cual == "":
+		return
+	adaptaciones.append(cual)
+	Combate3D.flotante(get_parent(), global_position + Vector3(0, 4.2, 0), texto, COLOR_CREMA, 2.2)
+	PlayLog.event("coca_se_adapta", {"a": cual})
+
+
+## El chorro enfría las pozas calientes que cruza.
+func _enfriar_con_chorro() -> void:
+	if sin_agua == null:
+		return
+	var lado: Vector3 = Vector3(-dir.z, 0.0, dir.x)
+	for c in pozas:
+		if c == celda or not sin_agua.caliente(c):
+			continue
+		var rel: Vector3 = _centro_agua(c) - global_position
+		rel.y = 0.0
+		var s: float = rel.dot(dir)
+		if s > 0.0 and s <= _largo_u and absf(rel.dot(lado)) <= ANCHO_CHORRO + Terreno3D.casilla * 0.45:
+			sin_agua.enfriar(c, true)
+			pozas_enfriadas += 1
 
 
 ## Al esconderse: elige YA por dónde va a salir y, si es otro sitio, viaja (arco hacia allí y nado visible). Calmada no elige nada.
@@ -745,6 +904,16 @@ func _burbujear(p: Vector3, k: float, delta: float) -> void:
 
 
 func _salir_por(c: Vector2i, por_bajio: bool) -> void:
+	_tapa_rota = false
+	_tantea = false
+	if por_bajio and sin_agua != null:
+		ultima_varada = {}
+		for p in pozas:
+			var m: String = motivo(p)
+			if m != "":
+				ultima_varada[m] = int(ultima_varada.get(m, 0)) + 1
+				usos[m] = int(usos.get(m, 0)) + 1
+		PlayLog.event("coca_sin_agua", ultima_varada)
 	celda = c
 	_ultima = c
 	_por_bajio = por_bajio
@@ -801,6 +970,7 @@ func _empezar_chorro() -> void:
 	_dibujar_chorro()
 	_golpear_con_chorro()
 	_romper_losas_del_chorro()
+	_enfriar_con_chorro()
 	_temblar(TEMBLOR_CHORRO)
 	PlayLog.event("coca_chorro", {"largo": snappedf(_largo_u, 0.01)})
 	chorro.emit()
@@ -1093,6 +1263,8 @@ func _rellenar_lago() -> void:
 
 ## Lo que le pasa a la sala al llegar por primera vez a la fase `n`.
 func _aplicar_fase(n: int) -> void:
+	if sin_agua != null:
+		_adaptarse()
 	var llenar: bool = _mundo != null and _mundo.has_method("llenar_cauce")
 	if n == 2:
 		if llenar and not inunda.is_empty():
@@ -1144,6 +1316,9 @@ func reiniciar() -> void:
 	_runa_enciende = false
 	_runa_luz = 0.0
 	reinicios += 1
+	if sin_agua != null:
+		_reabrir_pozas()
+		_tantea = false
 	_cambiar(Fase.SUMERGIDA)
 
 

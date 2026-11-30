@@ -1,0 +1,34 @@
+###########
+###########
+###########
+#~~~~~~~~~#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#~~~~~~~~~#
+#ccccccccc#
+#.c..~....#
+#..~.S.~..#
+#.........#
+###########
+; ======================================================================================================================================================
+;  EL LAGO DE LA COCA · «DÉJALA SIN AGUA» (30/11/2026; Pablo: «la idea sería que haya varias soluciones al jefe» → «monta la 1 en gris con las cuatro soluciones»).
+;  La misma arena que LagoCoca.txt (que no se toca), con la pieza en `modo=sin_agua` (enemigos/coca_sin_agua.gd). TODO EN GRIS: cajas y cilindros, sin arte.
+;    · UN OBJETIVO: que no le quede ninguna poza por la que salir. Entonces se vara en el bajío (4,6) con la runa a la vista y se le pega (flecha + sello que no sea agua, en la runa).
+;    · CUATRO CAMINOS, que se pueden mezclar:
+;        1. CALENTAR una poza: cualquier hechizo de FUEGO que pase por encima. Disco rojizo, aro al rojo y columna de vapor que baja según se enfría (22 s).
+;           El AGUA de la jugadora la enfría, y el CHORRO de la Coca enfría las que cruza.
+;        2. TAPARLA: tierra + suelo (la losa de siempre).
+;        3. VACIAR EL LAGO: un hechizo de TIERRA al CAÑO de la pared izquierda (1,6). El lago baja en 8 s y todas las pozas quedan secas; el tapón aguanta 18 s (se va encogiendo).
+;        4. SACARLA TÚ: provocar el mordisco con un muro o unas púas por medio (se queda aturdida con la cabeza en la orilla). Como en LagoCoca.
+;    · CÓMO SE LEE: detrás de cada poza hay un MOJÓN con un farol. Farol ENCENDIDO = esa poza está cerrada para ella. Los tres encendidos = se vara.
+;      Antes de vararse va a comprobar cada poza recién cerrada y la rechaza a la vista («¡Quema!», «Tapada», «Seca»).
+;    · Tras vararse y volver al agua todo se reabre (pozas frías, tapas rotas, caño abierto).
+;    · SE ADAPTA: al cambiar de fase (2/3 y 1/3 de vida) encarece lo que más se ha usado: las pozas se enfrían antes, rompe una tapa por salida, o el tapón aguanta menos.
+;    · Lo demás (huecos de la cola, mordisco, fases, crecida) es lo de LagoCoca.
+; ======================================================================================================================================================
+; # pared · . suelo · ~ agua · c cauce seco (se pisa; se llena al cambiar de fase) · S inicio
+;
+; zona 1,3..9,10 cueva mezcla=0.8
+; camara 1,1..9,10
+;
+; pieza coca coca 5 4 pozas=2,6+5,5+8,6 bajio=4,6 vida=150 huecos=3,9+7,9+5,8 inunda=1,7..9,7 huecos3=2,8 modo=sin_agua cano=1,6
