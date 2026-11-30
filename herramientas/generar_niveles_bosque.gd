@@ -23,6 +23,9 @@ const BASE: Dictionary = {
 	"rotulo": true, "rotulos_claros": true,
 	"ancho_camino": 2, "ancho_rio": 2, "hierba_alta": 15, "solo_aceptados": false, "runas": "",     # solo_aceptados = false: hay puzles «pendientes» a propósito (ver el doc)
 	"braseros": 0.0, "jarrones": 1.0, "charcas": 0, "salas_cerradas": 0, "llave": false, "sala_jefe": "no", "puzles": 0, "barreras": 0,
+	# 30/11 (Pablo: «mete el inventario de objetos proceduralmente en el generador bosque 01»): recolectables del bosque (3 grupos de 1 a 3 plantas por claro libre), jarrones que dan el ingrediente de la zona
+	# y cofres comunes y del tesoro variados (ver `parametros_defecto` del generador). En BASE porque vale para todos los bosques; cada nivel puede pisarlos en sus `params`.
+	"recolectables": 3.0, "jarrones_zona": true, "cofres_variados": true,
 }
 
 ## NIVELES. `puzles` = ids del catálogo, EN ORDEN (el primero, en el claro más cercano a la entrada): dificultad creciente. `cofre` = calidad del cofre común que se enlaza

@@ -139,10 +139,15 @@ static func texto_mapa(m: Dictionary) -> String:
 			tap.append("%s<%s" % [String(ap["cofre"]), "+".join(PackedStringArray(ap["enemigos"]))])
 		l.append("; apariciones " + " ".join(tap))
 	l.append(";")
+	# 30/11 (`jarrones_zona`): con él, las zonas declaran `botin=<bioma>` y los jarrones de `botin=zona` tiran la tabla `jarron_<bioma>`.
+	var botin_zona: String = (" botin=" + String(m["botin_zona"])) if String(m.get("botin_zona", "")) != "" else ""
 	if bool(p["rotulo"]):
 		# 26/11: `titulo_nivel` (opcional, no sale en el panel: se escribe en el `; generador` del .txt o lo pone la herramienta) = el rótulo del mapa entero en vez del nombre del nivel.
 		var rotulo_nivel: String = String(p.get("titulo_nivel", "")).strip_edges()
-		l.append("; zona 1,1..%d,%d %s mezcla=0.8 rotulo=%s" % [int(m["ancho"]) - 2, int(m["alto"]) - 2, String(p["luz"]), rotulo_nivel.replace(" ", "_") if rotulo_nivel != "" else nombre])
+		l.append("; zona 1,1..%d,%d %s mezcla=0.8 rotulo=%s%s" % [int(m["ancho"]) - 2, int(m["alto"]) - 2, String(p["luz"]), rotulo_nivel.replace(" ", "_") if rotulo_nivel != "" else nombre, botin_zona])
+		l.append(";")
+	elif botin_zona != "":
+		l.append("; zona 1,1..%d,%d %s mezcla=0.8%s" % [int(m["ancho"]) - 2, int(m["alto"]) - 2, String(p["luz"]), botin_zona])
 		l.append(";")
 	# 20/11: las salas de cámara (CamaraSalas): la cámara se frena en su borde y se acerca en las pequeñas.
 	var cam: Array = m.get("salas_camara", [])

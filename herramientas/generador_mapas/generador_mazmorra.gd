@@ -117,6 +117,13 @@ static func parametros_defecto() -> Dictionary:
 		#   `rotulos_claros` = una zona con rótulo por cada claro con papel (la entrada, cada puzle, el campamento…); `titulos_claros` = «id=Título;id=Título» para
 		#   ponerles nombre a mano (el id de sala sale en la pestaña de salas; las palabras se unen solas).
 		"cabana": "", "cabana_en": "", "rotulos_claros": false, "titulos_claros": "",
+		# (30/11, Pablo: «mete el inventario de objetos proceduralmente en el generador, como recolectables o como recompensas de cofres». Los tres parámetros de objetos son OPCIONALES y
+		# están APAGADOS: como `ruinas_completas`, no están aquí a propósito para que la línea `; generador {…}` de los mapas que ya existen no cambie; el código los lee con `p.get(…)`.)
+		#   `recolectables` (float, 0 = ninguno): grupos de recolectables DEL BIOMA por sala (`RECOLECTABLES_POR_BIOMA`: 1.0 = uno por sala; cada grupo, de 1 a 3 plantas del mismo tipo con
+		#   `rebrota=90`), con la semilla del mapa. Sobre suelo libre, preferentemente en el borde de la sala, sin tocar inicio, entradas, salidas, puertas, piezas ni salas de puzle/campamento/cabaña/jefe.
+		#   `jarrones_zona` (bool): los jarrones llevan `botin=zona` (en vez de oro / poción) y las zonas del mapa llevan `botin=<bioma>`: se tira `jarron_bosque|ruinas|cueva` de botin_tablas.tsv.
+		#   `cofres_variados` (bool): los cofres comunes sorteados y el del tesoro eligen de `COFRES_VARIADOS_*` (siempre con oro; sin hielo/rayo/viento/pulso ni lanzables pendientes) sin repetir
+		#   premio dos veces seguidas; y, con un kit de demo, el cofre épico del campamento no da la capa de escarcha. No toca épicos ni legendarios por lo demás.
 	}
 
 
@@ -195,6 +202,39 @@ const COFRES: Dictionary = {
 		"glifo:permanencia": "Glifo «permanencia»", "fragmento_savia:1": "Sin glifo: un fragmento de savia más",
 		"fragmento_tintero:1": "Sin glifo: un fragmento de tintero más"}},
 }
+## 30/11 · OBJETOS PROCEDURALES (inventario docs/INVENTARIO_OBJETOS_2026-11-30.html). Tres parámetros opcionales y apagados: `recolectables`, `jarrones_zona`, `cofres_variados`.
+## Bioma (para las tablas de abajo y el `botin=` de las zonas): `bioma_de(p)`: estilo «cueva» → cueva, «ruinas» → ruinas, cualquier otro (bosque, pantano) → bosque.
+## RECOLECTABLES_POR_BIOMA: [pieza de mapa (`escenas/puzle.gd`), peso]. Solo piezas con modelo 3D (`arte/piezas`) y sin condición de hielo ni de viento (`colmena`, `nido` piden viento; `alga` pide
+## suelo helado; `basalto`, lava enfriada: quedan fuera). Todas con `rebrota=90` (como en Bosque_02). La seta alterna sus tres variantes (roja, azul, marrón).
+const RECOLECTABLES_BOSQUE: Array = [["seta", 3], ["flor", 2], ["raiz", 2], ["lavanda", 2], ["bayas", 2], ["helecho", 2], ["flor_silvestre", 2]]
+const RECOLECTABLES_POR_BIOMA: Dictionary = {
+	"bosque": RECOLECTABLES_BOSQUE,
+	"ruinas": RECOLECTABLES_BOSQUE,
+	"cueva": [["musgo", 2], ["helecho_cueva", 2], ["seta_palida", 1]],
+}
+const RECOLECTABLE_REBROTA: int = 90
+const RECOLECTABLE_GRUPO_MAX: int = 3          ## plantas del mismo tipo por grupo (de 1 a este número)
+const RECOLECTABLE_DIST_INICIO: int = 4        ## casillas (manhattan, y radio) que se dejan libres alrededor del inicio, las entradas y las salidas
+const VARIANTES_SETA: Array[String] = ["roja", "azul", "marron"]
+## Premios de los cofres COMUNES con `cofres_variados` (siempre con oro: «un cofre siempre vale la pena»). Cada id está validado contra el catálogo en `prueba_generador_objetos.gd`: nada de
+## hielo, rayo, viento ni pulso (la demo solo tiene fuego, agua y tierra), ni lanzables con `lanzamiento_pendiente` (odre_rocio, piedra_repique, ovillo_raices, saquito_vendaval, semilla_imantada), ni
+## bola_helada, fruto_chispa, abrigo, savia_aislante, elixir_filtro ni elixir_templado. Son los de siempre (menos `pocion:2` sin oro y la esquirla, que es de cueva) más los nuevos.
+const COFRES_VARIADOS_TODOS: Array[String] = [
+	"oro:20", "oro:30", "oro:45", "oro:25+pocion:1", "oro:15+pocion:2", "oro:15+tonico_tinta:1", "oro:20+antidoto:1", "tabla:cofre_pequeno",
+	"oro:25+pigmento_carmesi:1", "oro:25+pigmento_rocio:1", "oro:25+pigmento_ocre:1", "oro:20+bulbo_luz:2", "oro:20+bomba_resina:2", "oro:20+bomba_humo:2",
+	"oro:20+tarro_baba:2", "oro:20+cebo_miel:1", "oro:25+balsamo_protector:1", "oro:25+infusion_brezo:1", "oro:20+frescor:1", "oro:20+seta_asada:2", "oro:20+resina:2",
+]
+## Los ingredientes que se suman según el bioma (los de sus plantas y su botín de jarrón).
+const COFRES_VARIADOS_BIOMA: Dictionary = {
+	"bosque": ["oro:20+baya:3", "oro:20+lavanda:2", "oro:20+flor_luna:2", "oro:20+raiz:2", "oro:20+helecho:2", "oro:20+flor_silvestre:2"],
+	"ruinas": ["oro:20+flor_luna:2", "oro:20+esquirla_cristal:2"],
+	"cueva": ["oro:20+esquirla_cristal:2", "oro:20+musgo_cueva:2", "oro:20+helecho_cueva:2", "oro:20+seta_palida:2"],
+}
+const ORO_TESORO: int = 60                      ## el oro del cofre del tesoro con `cofres_variados` (el de siempre: `oro:60+pocion:1`)
+const EPICO_FUERA_DE_DEMO: Array[String] = ["capa_escarcha"]     ## el cofre épico del campamento, con un kit de demo y `cofres_variados`: no da esto (inmune al frío: no hay hielo en la demo)
+var recolectables_hechos: Array = []            ## {c, id, pieza, sala}: lo que `_poner_recolectables` puso
+var _ultimo_premio: String = ""                 ## el último premio común sorteado con `cofres_variados` (para no repetirlo dos veces seguidas)
+
 ## Lo añadido a mano que se pide: [{que: "enemigo" | "cofre", tipo, premio (cofres), c: Vector2i}]. Ver `_aplicar_anadidos`.
 var _anadidos_pedidos: Array = []
 var anadidos_hechos: Array = []         ## lo que de verdad se puso, con su casilla final (la pedida o la válida más cercana)
@@ -229,6 +269,8 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	anadidos_hechos = []
 	_n_barriles = 0
 	_cabana_hecha = {}
+	recolectables_hechos = []
+	_ultimo_premio = ""
 	puzles_puestos = {}
 	_puzles_mano = puzles_mano.duplicate()
 	_n_cat = 0
@@ -2668,6 +2710,8 @@ func _campamento_en(s: Dictionary, n: int, nv: String) -> bool:
 	s["vigia"] = true
 	# El tintero no sale de un campamento: es de cofres de secreto y de puzle (la savia es la de combate). Pablo, 24/11.
 	var premios: Array = (COFRES["epico"]["premios"] as Dictionary).keys().filter(func(k) -> bool: return not String(k).contains("tintero"))
+	if bool(p.get("cofres_variados", false)) and Repertoire.KITS_DE_DEMO.has(String(p.get("kit", ""))):
+		premios = premios.filter(func(k) -> bool: return not EPICO_FUERA_DE_DEMO.has(String(k).get_slice(":", 0)))      # 30/11: sin la capa de escarcha en la demo (no hay hielo)
 	var premio: String = String(premios[_azar(0, premios.size() - 1)])
 	var cc2: Vector2i = _sitio_bloqueo({"rect": patio}, true)       # dentro de la cerca (en un claro, la sala es más grande que el campamento)
 	if cc2.x >= 0:
@@ -2930,7 +2974,9 @@ func _poblar() -> void:
 		if ct.x >= 0:
 			_ocupar(ct, true)
 			_objeto(ct, "cofre_tesoro", "tesoro")
-			lineas.append("; pieza tesoro cofre %d %d abierto=%s.tesoro.cofre da=oro:60+pocion:1" % [ct.x, ct.y, nv])
+			# 30/11: con `cofres_variados` el tesoro lleva 60 de oro y un premio de la lista ampliada (el de siempre sin el parámetro: `oro:60+pocion:1`).
+			var da_tesoro: String = _premio_variado("tesoro", true) if bool(p.get("cofres_variados", false)) else "oro:60+pocion:1"
+			lineas.append("; pieza tesoro cofre %d %d abierto=%s.tesoro.cofre da=%s" % [ct.x, ct.y, nv, da_tesoro])
 		else:
 			avisos.append("No cabe el cofre en la sala del tesoro.")
 	# 7 · Enemigos: más cuanto mayor es la sala y más lejos está. La sala del tesoro con llave es premio: sin guardia.
@@ -3025,13 +3071,17 @@ func _poblar() -> void:
 				_ocupar(c, true)
 				var jid: String = _id("jarron")
 				_objeto(c, "jarron", jid)
-				lineas.append("; pieza %s jarron %d %d botin=%s" % [jid, c.x, c.y, "pocion" if _pct(20.0) else "oro"])
+				var botin_j: String = "pocion" if _pct(20.0) else "oro"       # (la tirada se hace siempre: el resto del mapa no cambia con `jarrones_zona`)
+				if bool(p.get("jarrones_zona", false)):
+					botin_j = "zona"                       # 30/11: ingrediente de la zona en vez de la poción (tabla `jarron_<bioma>`)
+				lineas.append("; pieza %s jarron %d %d botin=%s" % [jid, c.x, c.y, botin_j])
 				quiero_j -= 1
 	p["_arqueros"] = hay_arquero
 	_aplicar_movidos()
 	_aplicar_anadidos(nv)
 	_aplicar_apariciones(nv)
 	_emitir_barreras(nv)
+	_poner_recolectables()                             # 30/11: los recolectables del bioma (parámetro `recolectables`; apagado = no hace nada)
 	_pintar_terreno()
 	_rotulos_de_claros()
 
@@ -3231,7 +3281,168 @@ func _rotulos_de_claros() -> void:
 			continue
 		var txt: String = titulo.replace(":", "").replace("(", "").replace(")", "").replace(",", "").replace("«", "").replace("»", "").strip_edges().replace(" ", "_")
 		var r: Rect2i = s["rect"]
-		lineas.append("; zona %d,%d..%d,%d %s mezcla=0.5 nombre=%s rotulo=%s" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, String(p["luz"]), nombre, txt])
+		# 30/11 (`jarrones_zona`): la zona declara el botín de su bioma (el campamento, el suyo: esta zona, declarada después, pisaría la del campamento).
+		var botin_z: String = "" if botin_zona() == "" else " botin=" + ("campamento" if rol == "campamento" else botin_zona())
+		lineas.append("; zona %d,%d..%d,%d %s mezcla=0.5 nombre=%s rotulo=%s%s" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, String(p["luz"]), nombre, txt, botin_z])
+
+
+# =====================================================================================================================
+#  Objetos procedurales (30/11): recolectables del bioma, jarrones de zona y cofres variados
+# =====================================================================================================================
+
+## El bioma del mapa para las tablas de recolectables y de botín: «cueva» y «ruinas» tal cual; el bosque y el pantano, «bosque» (no hay tabla de jarrón del pantano).
+static func bioma_de(par: Dictionary) -> String:
+	match String(par.get("estilo", "bosque")):
+		"cueva":
+			return "cueva"
+		"ruinas":
+			return "ruinas"
+	return "bosque"
+
+
+## El `botin=` que llevan las zonas del mapa ("" = ninguno): solo con `jarrones_zona`.
+func botin_zona() -> String:
+	return bioma_de(p) if bool(p.get("jarrones_zona", false)) else ""
+
+
+## Los premios que puede dar un cofre común con `cofres_variados`: los de todos los biomas más los ingredientes del suyo.
+func premios_variados() -> Array:
+	var res: Array = COFRES_VARIADOS_TODOS.duplicate()
+	for q in (COFRES_VARIADOS_BIOMA.get(bioma_de(p), []) as Array):
+		if not res.has(q):
+			res.append(q)
+	return res
+
+
+## Sortea el premio de un cofre (`clave` = «cofre 3», «tesoro»): con la semilla del mapa y la clave, así que sale siempre el mismo; si coincide con el del cofre anterior,
+## pasa al siguiente de la lista. El tesoro solo sortea entre los que llevan algo más que oro y siempre lleva `ORO_TESORO`.
+func _premio_variado(clave: String, tesoro: bool) -> String:
+	var lista: Array = premios_variados()
+	if tesoro:
+		lista = lista.filter(func(q: Variant) -> bool: return String(q).contains("+") or String(q).begins_with("tabla:"))
+	var dado: RandomNumberGenerator = RandomNumberGenerator.new()
+	dado.seed = hash("premio variado de %s en la semilla %d" % [clave, int(p["semilla"])])
+	var i: int = int(dado.randi() % lista.size())
+	if lista.size() > 1 and String(lista[i]) == _ultimo_premio:
+		i = (i + 1) % lista.size()
+	var premio: String = String(lista[i])
+	_ultimo_premio = premio
+	if not tesoro:
+		return premio
+	var partes: PackedStringArray = PackedStringArray()
+	var con_oro: bool = false
+	for t in premio.split("+"):
+		if t.begins_with("oro:"):
+			partes.append("oro:%d" % ORO_TESORO)
+			con_oro = true
+		else:
+			partes.append(t)
+	if not con_oro:
+		partes.insert(0, "oro:%d" % ORO_TESORO)
+	return "+".join(partes)
+
+
+## Reparte los recolectables del bioma (parámetro `recolectables`, ver `parametros_defecto`). Va casi al final de `_poblar` (nada que ya estuviera colocado se mueve) y usa su propio
+## dado, sembrado con la semilla del mapa: no gasta del generador general, así que el resto del mapa es el mismo con o sin recolectables.
+func _poner_recolectables() -> void:
+	recolectables_hechos = []
+	var dens: float = clampf(float(p.get("recolectables", 0.0)), 0.0, 6.0)
+	if dens <= 0.0:
+		return
+	var tabla: Array = RECOLECTABLES_POR_BIOMA[bioma_de(p)]
+	var peso_total: int = 0
+	for t in tabla:
+		peso_total += int((t as Array)[1])
+	var dado: RandomNumberGenerator = RandomNumberGenerator.new()
+	dado.seed = hash("recolectables de la semilla %d" % int(p["semilla"]))
+	# Casillas vedadas: a una de cualquier pieza ya escrita y a RECOLECTABLE_DIST_INICIO - 1 del inicio, las entradas y las salidas (que no tapen por dónde se llega ni por dónde se va).
+	var vedada: Dictionary = {}
+	for o in objetos:
+		var radio: int = RECOLECTABLE_DIST_INICIO - 1 if ["inicio", "entrada", "salida"].has(String(o["tipo"])) else 1
+		_vedar(vedada, o["c"], radio)
+	for l in lineas:
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
+			_vedar(vedada, Vector2i(t[3].to_int(), t[4].to_int()), 3 if t[2] == "entrada" or t[2] == "salida" else 1)
+	var n_seta: int = 0
+	var ultimo: String = ""
+	for s in _vivas():
+		var rol: String = String(s["rol"])
+		if rol == "puzle" or rol == "campamento" or rol == "cabana" or rol == "jefe" or s.has("activador"):
+			continue                                  # donde hay un puzle (o su gente) nada estorba: lo mismo que hacen los jarrones y los enemigos
+		var validas: Dictionary = {}
+		var orden: Array = []
+		for c in _celdas_sala(s):
+			if not _libre(c) or letras.has(c) or vedada.has(c) or _cerca_de_puerta(c, 2) or _puentes.has(c):
+				continue
+			var suelo: String = String(_suelo_bosque.get(c, ""))
+			if suelo == "g" or suelo == "R":
+				continue                              # ni en el camino ni en el vado
+			validas[c] = true
+			orden.append(c)
+		var quiero: int = int(dens) + (1 if dado.randf() < fmod(dens, 1.0) else 0)
+		for _k in range(quiero):
+			var urnas: Array = []                     # cada casilla vale una papeleta, tres si es de borde (toca pared o árbol)
+			for c in orden:
+				if not validas.has(c):
+					continue
+				var borde: bool = false
+				for d in DIRS:
+					borde = borde or _tipo(c + d) == MURO
+				for _r in range(3 if borde else 1):
+					urnas.append(c)
+			if urnas.is_empty():
+				break
+			var tipo: String = _tipo_recolectable(tabla, peso_total, dado)
+			if tipo == ultimo and tabla.size() > 1:
+				tipo = _tipo_recolectable(tabla, peso_total, dado)
+			ultimo = tipo
+			var grupo: Array = [urnas[int(dado.randi() % urnas.size())]]
+			var n: int = 1 + int(dado.randi() % RECOLECTABLE_GRUPO_MAX)
+			while grupo.size() < n:
+				var vecinas: Array = []
+				for gc in grupo:
+					for dy in range(-1, 2):
+						for dx in range(-1, 2):
+							var v: Vector2i = (gc as Vector2i) + Vector2i(dx, dy)
+							if validas.has(v) and not grupo.has(v) and not vecinas.has(v):
+								vecinas.append(v)
+				if vecinas.is_empty():
+					break
+				grupo.append(vecinas[int(dado.randi() % vecinas.size())])
+			for c in grupo:
+				var id: String = _id("rec")
+				var linea: String = "; pieza %s %s %d %d" % [id, tipo, c.x, c.y]
+				if tipo == "seta":
+					linea += " variante=" + VARIANTES_SETA[n_seta % VARIANTES_SETA.size()]
+					n_seta += 1
+				lineas.append(linea + " rebrota=%d" % RECOLECTABLE_REBROTA)
+				_ocupar(c)
+				_objeto(c, "recolectable", id)
+				(objetos.back() as Dictionary)["pieza"] = tipo
+				recolectables_hechos.append({"c": c, "id": id, "pieza": tipo, "sala": int(s["id"])})
+			for c in grupo:                           # el siguiente grupo, a más de dos casillas de este: se reparten, no se amontonan
+				_vedar(validas, c, 2, true)
+
+
+## Marca (o, con `quitar`, desmarca) el cuadrado de radio `radio` alrededor de `c` en `d`.
+func _vedar(d: Dictionary, c: Vector2i, radio: int, quitar: bool = false) -> void:
+	for dy in range(-radio, radio + 1):
+		for dx in range(-radio, radio + 1):
+			if quitar:
+				d.erase(c + Vector2i(dx, dy))
+			else:
+				d[c + Vector2i(dx, dy)] = true
+
+
+## La pieza de una tirada ponderada de la tabla del bioma.
+func _tipo_recolectable(tabla: Array, peso_total: int, dado: RandomNumberGenerator) -> String:
+	var r: int = int(dado.randi() % maxi(1, peso_total))
+	for t in tabla:
+		r -= int((t as Array)[1])
+		if r < 0:
+			return String((t as Array)[0])
+	return String((tabla[0] as Array)[0])
 
 
 # =====================================================================================================================
@@ -3310,6 +3521,8 @@ func _aplicar_anadidos(nv: String) -> void:
 				dado.seed = hash("cofre %d de la semilla %d" % [n_cofre, int(p["semilla"])])
 				var bolsa: Array = def["premios"]
 				premio = String(bolsa[dado.randi() % bolsa.size()])
+				if bool(p.get("cofres_variados", false)):
+					premio = _premio_variado("cofre %d" % n_cofre, false)         # 30/11: la lista ampliada, sin repetir el anterior
 				da = premio
 			else:
 				if not (def["premios"] as Dictionary).has(premio):
@@ -4309,6 +4522,7 @@ func _resultado() -> Dictionary:
 		"arqueros": bool(p.get("_arqueros", false)) or _arqueros_cat, "retoques": _retoques,
 		"errores": errores, "enlaces": enlaces, "enlaces_mano": _enlaces_mano, "activadores": _activadores.keys(), "barreras": _barreras.size(),
 		"puzles": puzles_puestos, "puzles_mano": _puzles_mano, "cruzables": _puentes.keys(), "letras_extra": _letras_extra, "precipicio": precipicio, "barreras_precipicio": barreras_precipicio,
+		"recolectables": recolectables_hechos, "botin_zona": botin_zona(),
 		"cabana": _cabana_hecha, "movidos": movidos_hechos, "movidos_pedidos": _movidos_pedidos, "anadidos": anadidos_hechos, "apariciones": apariciones_hechas, "salas_enlazables": _salas_enlazables(),
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
 			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},
