@@ -146,8 +146,18 @@ func _escenario() -> void:
 	_ok("5 aunque se forzara nucleo2, el gesto se rechaza", not _lr.cerrar_gesto(_trazos("tierra")) and _lr._pagina_tiene_dos_sellos() == antes_dos)
 	_lr.elegir_destino("nucleo")
 	_ok("5 «por descubrir» cuenta solo lo de la demo (sellos: tierra)", _lr.por_descubrir("sellos") == 1, "faltan %d" % _lr.por_descubrir("sellos"))
+	# 30/11 (Pablo: «cerrar y lanzar»): Escape cierra sin lanzar; la T cierra y lanza la página (fuego + flecha).
+	# «Lanzar» es lo de siempre (`cast_current`): se entra en el modo de apuntar con esa página, y el hechizo sale al soltar.
+	await _pulsar_tecla(KEY_ESCAPE)
+	await avanzar(10)
+	_ok("5 Escape cierra sin lanzar", not _lr.abierto and not paused and not lanzador.modo_lanzar)
 	await _pulsar_tecla(KEY_T)
+	await _pulsar_tecla(KEY_T)
+	await avanzar(4)
 	_ok("5 T cierra otra vez", not _lr.abierto and not paused)
+	_ok("5 y cerrar con la T lanza la página (entra en el modo de apuntar)", lanzador.modo_lanzar)
+	lanzador.call("_cancelar_modo")
+	await avanzar(4)
 
 	# 6 · Un nivel con kit de pruebas sigue con el libro de siempre.
 	maqueta.queue_free()

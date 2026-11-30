@@ -186,9 +186,11 @@ func abrir() -> void:
 	queue_redraw()
 
 
-func cerrar() -> void:
+## `lanzar` (30/11, Pablo: «cerrar y lanzar»): en un nivel, cerrar con la tecla del libro lanza la página que se ve, como hacía el libro de siempre. Escape cierra sin lanzar.
+func cerrar(lanzar: bool = false) -> void:
 	if not abierto:
 		return
+	var lz: Grimorio = caster() if lanzar and en_juego() else null
 	abierto = false
 	visible = false
 	_trazos.clear()
@@ -200,6 +202,8 @@ func cerrar() -> void:
 	if en_juego():
 		Estadisticas.libro_cerrado()
 	Sfx.play_ui("libro_cierra")
+	if lz != null:
+		lz.cast_current()          # ya sin pausa; una página vacía no lanza nada (lo decide el lanzador)
 
 
 ## ¿Lo monta el lanzador en un nivel (con `accion_abrir`) y no el lab?
@@ -213,7 +217,7 @@ func _input(ev: InputEvent) -> void:
 		var es_abrir: bool = ev.is_action(accion_abrir) if en_juego() else k == KEY_L
 		if es_abrir:
 			if abierto:
-				cerrar()
+				cerrar(true)
 			else:
 				abrir()
 			get_viewport().set_input_as_handled()
