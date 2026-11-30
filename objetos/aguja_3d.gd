@@ -213,7 +213,9 @@ func cambiar() -> void:
 	en_b = not en_b
 	cambios += 1
 	_pintar()
-	Sfx.play(self, "boton")
+	# 30/11 (auditoría «generados al día»): antes pedía «boton», que no existe en `Sfx.CATALOGO` (la aguja callaba en todos los niveles, también en los
+	# generados con vagoneta_aguja, puzle aceptado). Ahora suena el clic de los demás pulsadores del motor de puzles (`boton_clic`).
+	Sfx.play(self, "boton_clic")
 	cambia.emit("b" if en_b else "a")
 
 

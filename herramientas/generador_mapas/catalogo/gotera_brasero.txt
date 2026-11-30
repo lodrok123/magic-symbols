@@ -19,7 +19,7 @@
 .T.....
 .......
 ; pieza gotera trampa_dragon 1 1 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
-; pieza brasero brasero 1 4
+; pieza brasero brasero 1 4 $MODELO
 ; pieza cuerda cuerda 4 2
 ; pieza cofre cofre 5 4 abre_si=brasero.encendido abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
 ; puzle corta cuando=cuerda.rota hace=gotera.apagar

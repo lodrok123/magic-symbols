@@ -20,6 +20,6 @@
 ##...##
 ##...##
 ; pieza dragon trampa_dragon 1 3 mira=e ciclo=90,1 alcance=3
-; pieza brasero brasero 4 2 dura=3
+; pieza brasero brasero 4 2 dura=3 $MODELO
 ; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
 ; puzle apaga cuando=brasero.encendido hace=dragon.apagar(4)

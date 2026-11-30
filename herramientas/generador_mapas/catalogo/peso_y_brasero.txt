@@ -21,7 +21,7 @@
 ##.....##
 ##.....##
 .........
-; pieza br brasero 4 2
+; pieza br brasero 4 2 $MODELO
 ; pieza verja puerta 4 3 modelo=reja
 ; pieza roca roca_empujable 3 5 tam=pequena
 ; pieza placa pulsador 6 5 modo=presencia peso=1 $MODELO

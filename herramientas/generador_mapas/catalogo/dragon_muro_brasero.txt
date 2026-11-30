@@ -26,5 +26,5 @@
 ..........
 ; pieza dragon trampa_dragon 1 3 mira=e ciclo=1.5,2.0 alcance=6
 ; pieza muro muro 6 3 golpes=2
-; pieza br brasero 7 3
+; pieza br brasero 7 3 $MODELO
 ; pieza cofre cofre 3 5 aparece_si=br.encendido abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

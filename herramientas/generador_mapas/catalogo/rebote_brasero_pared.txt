@@ -34,6 +34,6 @@
 ##.......######
 ##.......######
 .........######
-; pieza br brasero 11 3
+; pieza br brasero 11 3 $MODELO
 ; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
 ; pieza cofre cofre 8 2 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
