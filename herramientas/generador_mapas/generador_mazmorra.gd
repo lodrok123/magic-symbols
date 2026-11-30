@@ -141,14 +141,20 @@ var movidos_hechos: Dictionary = {}     ## lo que de verdad se movió: casilla d
 ## Lo que se puede mover a mano. Las puertas, los puentes y los cerrojos no (son la forma del mapa); las piezas de un puzle del catálogo
 ## tampoco: el puzle entero se mueve de sala en la pestaña «Puzles».
 const MOVIBLES: Array[String] = ["guerrero", "arquero", "brasero", "jarron", "cofre_tesoro", "cofre_llave", "salida", "entrada", "inicio",
-	"limo", "golem", "chaman", "mouro", "elemental", "cofre_comun", "cofre_epico", "cofre_legendario", "gatopedro", "barril"]
+	"limo", "golem", "chaman", "mouro", "elemental", "cofre_comun", "cofre_epico", "cofre_legendario", "gatopedro", "barril", "verraco"]
 
 ## ENEMIGOS que se pueden añadir a mano (18/11, pestaña «Enemigos»). Son los que el juego sabe montar desde un mapa de letras sin guion
-## de nivel: los goblins y el elemental van por LETRA; limo, gólem, chamán y mouro, por línea `; pieza` (escenas/puzle.gd).
+## de nivel: los goblins y el elemental van por LETRA; limo, gólem, chamán, mouro, gatopedro y jabalí (verraco), por línea `; pieza` (escenas/puzle.gd).
 ## No están el loberno, el canouro ni el goblin asesino: esos los crea el guion de cada nivel hecho a mano leyendo `; marcador`, y un
 ## mapa generado no lleva guion. Tampoco la Santa Compaña (pide un camino de casillas). `icono` = el tipo con que se dibuja.
-const ORDEN_ENEMIGOS: Array[String] = ["guerrero", "arquero", "limo", "limo_fuego", "limo_agua", "limo_tierra", "limo_grande", "golem", "chaman", "mouro", "gatopedro", "elemental"]
+const ORDEN_ENEMIGOS: Array[String] = ["guerrero", "arquero", "limo", "limo_fuego", "limo_agua", "limo_tierra", "limo_grande", "golem", "chaman", "mouro", "gatopedro", "verraco_piedra", "verraco_madera", "elemental"]
 const GATOPEDRO_SUELO_MIN: int = 30     ## 24/11: casillas de suelo a 4 o menos que pide un gatopedro para huir sin atascarse (el círculo de radio 4 tiene 49)
+## 30/11 (Pablo: «un enemigo jabalí con 2 variantes»): el VERRACO a mano. No huye: acecha, se planta y EMBISTE en línea recta (VISTA 7 casillas, pasada de 2), así que pide
+## sitio para coger carrera, no un círculo ancho. Se avisa (no se descarta) si a su alrededor hay menos de VERRACO_SUELO_MIN casillas de suelo a 3 o menos (el círculo
+## de radio 3 tiene 29) o si no tiene en ninguna de las cuatro direcciones VERRACO_CARRIL_MIN casillas de suelo libres seguidas (sin carril no hay embestida, y es lo que le
+## arranca la barda al chocar). Una pared o una columna cerca es buena: es contra lo que se estrella.
+const VERRACO_SUELO_MIN: int = 20
+const VERRACO_CARRIL_MIN: int = 4
 var _n_barriles: int = 0
 const ENEMIGOS: Dictionary = {
 	"guerrero": {"titulo": "Goblin guerrero", "letra": "W", "icono": "guerrero"},
@@ -163,6 +169,10 @@ const ENEMIGOS: Dictionary = {
 	"mouro": {"titulo": "Mouro (espectro)", "pieza": "mouro", "icono": "mouro"},
 	# 24/11 (Pablo): el lince cornudo de Terra Fina. No ataca: huye a tramos y cae con 2 flechas de fuego. Blanco del tutorial (disparar desde las páginas).
 	"gatopedro": {"titulo": "Gatopedro (huye; 2 flechas de fuego)", "pieza": "gatopedro", "icono": "gatopedro"},
+	# 30/11 (Pablo): el jabalí con barda (enemigos/verraco_3d.gd, 2 variantes). Con la barda puesta no le hace daño nada salvo su debilidad (2 golpes la tiran); los choques contra paredes también se la arrancan.
+	# OJO: no es un Combate3D, así que un VIGÍA no lo cuenta: el cofre enlazado a él aparece por su señal `derrotado` (ver `_aplicar_apariciones`).
+	"verraco_piedra": {"titulo": "Jabalí con barda de piedra (débil a tierra)", "pieza": "verraco", "extra": " barda=piedra", "icono": "verraco"},
+	"verraco_madera": {"titulo": "Jabalí con barda de madera (débil a fuego)", "pieza": "verraco", "extra": " barda=madera", "icono": "verraco"},
 	"elemental": {"titulo": "Elemental del bosque (jefe)", "letra": "G", "icono": "elemental"},
 }
 
@@ -194,7 +204,7 @@ var _indice_hecho: Array = []           ## por cada añadido pedido, su sitio en
 ## generador puso el elemento (aunque después se haya movido). Ver `_aplicar_apariciones`.
 var _apariciones_pedidas: Array = []
 var apariciones_hechas: Array = []
-const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro"]
+const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco"]
 const COFRES_ENLAZABLES: Array[String] = ["cofre_tesoro", "cofre_comun", "cofre_epico", "cofre_legendario"]
 var _arqueros_cat: bool = false         ## 30/11: alguna plantilla del catálogo trae goblins arqueros (letra A) en su plano
 var _ultimo_act: String = ""            ## el activador que dejó la última plantilla `salida` estampada
@@ -3354,6 +3364,22 @@ func _aplicar_anadidos(nv: String) -> void:
 							suelo_cerca += 1
 				if suelo_cerca < GATOPEDRO_SUELO_MIN:
 					avisos.append("El gatopedro de (%d, %d) tiene poco sitio para huir (%d casillas de suelo a 4 o menos; pide %d): ponlo en una sala más abierta." % [puesto.x, puesto.y, suelo_cerca, GATOPEDRO_SUELO_MIN])
+			if tipo.begins_with("verraco"):
+				# Su mecánica es la embestida en línea recta: pide un carril libre y algo de sitio alrededor (no se descarta: solo se avisa).
+				var suelo_v: int = 0
+				for dy in range(-3, 4):
+					for dx in range(-3, 4):
+						if Vector2(dx, dy).length() <= 3.0 and _dentro(puesto + Vector2i(dx, dy)) and _tipo(puesto + Vector2i(dx, dy)) == SUELO:
+							suelo_v += 1
+				var carril_max: int = 0
+				for dir_v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var largo: int = 0
+					while largo < 8 and _dentro(puesto + dir_v * (largo + 1)) and _libre(puesto + dir_v * (largo + 1)) and not letras.has(puesto + dir_v * (largo + 1)):
+						largo += 1
+					carril_max = maxi(carril_max, largo)
+				if suelo_v < VERRACO_SUELO_MIN or carril_max < VERRACO_CARRIL_MIN:
+					avisos.append("El jabalí de (%d, %d) tiene poco sitio para embestir (%d casillas de suelo a 3 o menos, pide %d; carril libre más largo %d, pide %d): ponlo en una sala más abierta." % [
+						puesto.x, puesto.y, suelo_v, VERRACO_SUELO_MIN, carril_max, VERRACO_CARRIL_MIN])
 		objetos[objetos.size() - 1]["anadido"] = anadidos_hechos.size()       # para que la herramienta sepa cuál de la lista es
 		_indice_hecho[_indice_hecho.size() - 1] = anadidos_hechos.size()
 		anadidos_hechos.append(hecho)
@@ -3617,6 +3643,16 @@ func _aplicar_apariciones(nv: String) -> void:
 				nombres.append(e_txt)
 				continue
 			var ee: Array = _extremo(e_txt)
+			# 30/11: el jabalí (Verraco3D) NO es un Combate3D: el vigía no lo ve. Cuenta como un puzle más: una regla pone la flag cuando da su señal `derrotado`.
+			var o_verraco: Dictionary = _objeto_en(ee[0], ["verraco"]) if (ee[0] as Vector2i).x >= 0 else {}
+			if not o_verraco.is_empty():
+				var ya: bool = false
+				for pa in puzles_ap:
+					ya = ya or (pa["celda"] as Vector2i) == (ee[0] as Vector2i)
+				if not ya:
+					puzles_ap.append({"nombre": "jabali%d" % puzles_ap.size(), "senal": String(o_verraco["id"]) + ".derrotado", "flag": "", "celda": ee[0]})
+					nombres.append(e_txt)
+				continue
 			if (ee[0] as Vector2i).x >= 0 and not _objeto_en(ee[0], TIPOS_ENEMIGO).is_empty() and not celdas.has(ee[0]):
 				celdas.append(ee[0])
 				nombres.append(ee[1])
@@ -4249,7 +4285,7 @@ func _resultado() -> Dictionary:
 	var n_jarrones: int = 0
 	for o in objetos:
 		match String(o["tipo"]):
-			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro":
+			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco":
 				n_enem += 1
 			"cofre_tesoro", "cofre_llave", "cofre_comun", "cofre_epico", "cofre_legendario":
 				n_cofres += 1
@@ -4508,7 +4544,7 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			if t[2] != "brasero":
 				# 30/11: los enemigos por pieza (limo, chamán…) y el cerrojo de una sala de combate se dibujan (y cuentan) como lo que son.
 				var icono: String = String({"bloque": "bloque", "pulsador": "placa", "contador": "contador", "limo": "limo", "chaman": "chaman", "gatopedro": "gatopedro", "mouro": "mouro",
-					"golem": "golem", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
+					"golem": "golem", "verraco": "verraco", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
 				objetos.append({"c": cp, "tipo": icono, "id": t[1], "txt": t[2].substr(0, 1).to_upper()})
 			for k in range(5, t.size()):
 				if t[2] == "contador" and t[k].begins_with("de="):

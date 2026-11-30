@@ -1,0 +1,25 @@
+; catalogo jabali_barda_madera
+; titulo El jabalí de la barda de madera
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; solo_mano si
+; pide fuego
+; resuelto jabali.derrotado
+; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 4:6 | max 10
+; prueba nada: vida 9999 | cruza 4:7 a 4:6 | nunca cofre cerrado | durante 6 | max 10
+;  COMBATE 8 (30/11/2026, Pablo: «un enemigo jabalí con 2 variantes»). La misma sala que `jabali_barda_piedra` (5 × 6, una columna de 2 × 2 a un lado, el VERRACO al fondo) con la barda de MADERA: su debilidad es
+;  el FUEGO (la primera flecha de fuego la chamusca, la segunda la tira y la madera arde en el suelo unos segundos; ojo con pisarla). Lo demás es igual: los choques contra paredes y la columna le arrancan una placa
+;  cada vez, y sin barda cualquier hechizo le hace daño (90 de vida). Cifras: 1 jabalí; la embestida pega 25 y te aparta.
+;  SIN VIGÍA a propósito (el vigía solo cuenta a los Combate3D): una regla pone la flag con su señal `derrotado` y esa flag hace aparecer el cofre (común). NO se reparte sola (`solo_mano si`).
+#########
+##.....##
+##.....##
+##.##..##
+##.##..##
+##.....##
+##.....##
+.........
+; pieza jabali verraco 4 1 mira=s barda=madera
+; puzle gana cuando=jabali.derrotado hace=flag.poner($NIVEL.$ID.limpio)
+; pieza cofre cofre 4 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40+esquirla_cristal:2

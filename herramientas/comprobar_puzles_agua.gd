@@ -38,7 +38,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##     abre <cofre> [desde x:y]         26/11: la jugadora se pone junto al cofre y pulsa E de verdad; el cofre tiene que abrirse (sellado por `abre_si` o sin aparecer, no abre).
 ##     vida <n>                         30/11 (salas de combate): pone la vida de la jugadora en n (9999 = no se muere mientras la sala pelea; es lo mismo que hace `prueba_niveles_bosque` al andar). Va antes de los demás pasos.
 ##     derrota todos                    30/11 (salas de combate): deja fuera de juego a todos los enemigos cuya casilla de partida cae dentro de la plantilla, con el daño de verdad (`receive_damage(10000)`, como
-##                                      `prueba_sala_cerrada`); repite hasta 5 pasadas por si nacen hijos (limos). FALLO si no había ninguno. Es lo que sustituye a «pelear»: el comprobador mira el cerrojo, el vigía y el premio, no la pelea.
+##                                      `prueba_sala_cerrada`); repite hasta 5 pasadas por si nacen hijos (limos); 30/11: también al JABALÍ (`verraco`, que no es un Combate3D). FALLO si no había ninguno. Es lo que sustituye a «pelear»: el comprobador mira el cerrojo, el vigía y el premio, no la pelea.
 ##     no_abre <cofre> [desde x:y]      30/11: lo contrario de `abre`: con E de verdad el cofre NO se abre (está sellado por `abre_si`, o sin aparecer). Para el cofre a la vista y sellado de una sala de combate.
 ##   Condiciones:
 ##     cuenca <pieza> <op> <u>          nivel de agua de las casillas de una pieza `cuenca` (sus `celdas`, o la suya), en u. Operadores: `bajo` / `sobre` (la MEDIA de sus casillas),
@@ -266,6 +266,11 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 			"derrota":
 				var zona_d: Rect2i = Rect2i(_o, Vector2i(_tw, _th))
 				var total_d: int = 0
+				# 30/11: el jabalí (Verraco3D) no es un Combate3D: se le quita la vida con `recibir` (que no mira la barda), como a los demás con `receive_damage`.
+				for nv in get_nodes_in_group("verraco"):
+					if nv is Verraco3D and is_instance_valid(nv) and (nv as Verraco3D).fase != Verraco3D.Fase.MUERTO and zona_d.has_point((nv as Verraco3D).celda):
+						(nv as Verraco3D).recibir(10000.0)
+						total_d += 1
 				for _pasada in range(5):
 					var vivos: Array = []
 					for grupo in ["combate3d", "goblins"]:

@@ -23,6 +23,8 @@ const COMBATES: Dictionary = {
 	"limos_entre_columnas": {"limo": 3},
 	"ruinas_trampa_viva": {"guerrero": 3},
 }
+## 30/11: las dos del jabalí (Verraco3D): sin vigía (no es un Combate3D) y `; solo_mano si`; se prueban aparte en prueba_generador_verraco.gd.
+const JABALIES: Array = ["jabali_barda_piedra", "jabali_barda_madera"]
 const BIOMA: Dictionary = {"limos_entre_columnas": "cueva", "ruinas_trampa_viva": "ruinas"}
 const ENEMIGOS: Array = ["guerrero", "arquero", "limo", "chaman", "gatopedro", "mouro", "golem", "elemental"]
 
@@ -75,9 +77,9 @@ func _leer_tipo() -> void:
 	var cat: Dictionary = Catalogo.todos()
 	var combates: Array = cat.keys().filter(func(c) -> bool: return Catalogo.es_combate(cat[c]))
 	combates.sort()
-	var esperados: Array = COMBATES.keys()
+	var esperados: Array = COMBATES.keys() + JABALIES
 	esperados.sort()
-	_ok(combates == esperados, "1 las plantillas de combate del catálogo son exactamente las seis", str(combates))
+	_ok(combates == esperados, "1 las plantillas de combate del catálogo son las seis con vigía y los dos jabalíes (esos, sin vigía y `solo_mano`, los prueba prueba_generador_verraco)", str(combates))
 	var puzles: int = cat.size() - combates.size()
 	_ok(puzles >= 60, "1 el resto del catálogo (%d plantillas) sigue siendo de puzle: ninguna cambió de tipo" % puzles)
 	var conteo: Dictionary = Catalogo.contar_tipos({1: "emboscada_goblins", 2: "braseros_premio", 3: "arena_reactiva", 4: Generador.CAMPAMENTO, 5: "jefe_elemental"}, Generador.CAMPAMENTO, Generador.JEFES.keys())

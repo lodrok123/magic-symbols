@@ -1,0 +1,27 @@
+; catalogo jabali_barda_piedra
+; titulo El jabalí de la barda de piedra
+; tipo combate
+; necesita fuego+flecha | tierra+flecha
+; validacion pendiente
+; solo_mano si
+; pide tierra (o fuego y paciencia)
+; resuelto jabali.derrotado
+; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 4:6 | max 10
+; prueba nada: vida 9999 | cruza 4:7 a 4:6 | nunca cofre cerrado | durante 6 | max 10
+;  COMBATE 7 (30/11/2026, Pablo: «un enemigo jabalí con 2 variantes»). Una sala de 5 × 6 con una COLUMNA de roca de 2 × 2 (#) a un lado y el VERRACO (enemigos/verraco_3d.gd) al fondo con la barda de PIEDRA:
+;  con ella puesta ningún hechizo le hace daño salvo su debilidad, la TIERRA (dos flechas de tierra la tiran entera; la primera la agrieta), y cada vez que se estrella contra una pared o la columna pierde una placa
+;  (a la tercera cae también). Con la barda fuera, cualquier hechizo le hace daño (90 de vida). Cifras: 1 jabalí; la embestida pega 25 y te aparta. Se juega a esconderse tras la columna para que se la dé.
+;  `; necesita` dice las dos maneras: con TIERRA + flecha (su debilidad: atajo de dos flechas) o solo con FUEGO + flecha (esquivando hasta que se estrelle tres veces y luego a flechazos): así vale con el kit de los bosques, que no trae tierra.
+;  SIN VIGÍA a propósito: el vigía solo cuenta a los Combate3D y el jabalí no lo es. Una regla pone la flag al dar su señal `derrotado` y esa flag hace aparecer el cofre (común), a la vista cuando cae.
+;  NO se reparte sola (`solo_mano si`): se pide a mano. La variante de madera es `jabali_barda_madera`.
+#########
+##.....##
+##.....##
+##.##..##
+##.##..##
+##.....##
+##.....##
+.........
+; pieza jabali verraco 4 1 mira=s barda=piedra
+; puzle gana cuando=jabali.derrotado hace=flag.poner($NIVEL.$ID.limpio)
+; pieza cofre cofre 4 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40+esquirla_cristal:2

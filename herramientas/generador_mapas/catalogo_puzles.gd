@@ -13,6 +13,8 @@ extends RefCounted
 ##                                   LO QUE PUEDE LLEVAR UNA SALA DE COMBATE (todo con las piezas que el juego ya tiene, nada nuevo en el formato):
 ##                                     · enemigos goblin por LETRA en el plano: `W` guerrero, `A` arquero (suelo con esa letra; el generador los cuenta como enemigos);
 ##                                     · enemigos por PIEZA: `; pieza <id> limo|chaman|gatopedro|mouro|golem x y [elemento=…]` (se cuentan igual y se dibujan con su icono);
+##                                       · el JABALÍ: `; pieza <id> verraco x y mira=s barda=piedra|madera`. OJO: no es un Combate3D, así que un VIGÍA NO lo cuenta: su sala no lleva vigía y la flag de limpieza
+##                                         la pone una regla `; puzle <r> cuando=<id>.derrotado hace=flag.poner($NIVEL.$ID.limpio)` (ver `jabali_barda_piedra`);
 ##                                     · un VIGÍA: `; pieza vg vigia x y de=x0,y0..x1,y1 flag=$NIVEL.$ID.limpio [puesto=si]` (cuenta a los enemigos que NACEN dentro de `de` y pone la flag cuando han
 ##                                       caído todos; `puesto=si`: sus arqueros no persiguen). La sala con vigía no deja sacar de ella a sus enemigos al moverlos a mano;
 ##                                     · un CERROJO (opcional): `; pieza cj cerrojo x y celdas=x,y sala=x0,y0..x1,y1 hasta=$NIVEL.$ID.limpio` + `; puzle abre cuando=vg.todos_derrotados hace=cj.abrir`
