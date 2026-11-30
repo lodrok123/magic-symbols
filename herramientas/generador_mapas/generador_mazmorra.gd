@@ -196,6 +196,7 @@ var _apariciones_pedidas: Array = []
 var apariciones_hechas: Array = []
 const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro"]
 const COFRES_ENLAZABLES: Array[String] = ["cofre_tesoro", "cofre_comun", "cofre_epico", "cofre_legendario"]
+var _arqueros_cat: bool = false         ## 30/11: alguna plantilla del catálogo trae goblins arqueros (letra A) en su plano
 var _ultimo_act: String = ""            ## el activador que dejó la última plantilla `salida` estampada
 var _nv: String = ""                    ## el nombre del nivel en minúsculas (para las flags)
 var _letras_extra: String = ""
@@ -4255,17 +4256,26 @@ func _resultado() -> Dictionary:
 			"jarron":
 				n_jarrones += 1
 	var pisable: int = w * h - g.count(MURO)
+	# 30/11: cuántas salas lleva el mapa de cada tipo (puzle · combate del catálogo · campamento · jefe), para contar y repartir combate y puzle por separado.
+	var tipos_sala: Dictionary = Catalogo.contar_tipos(puzles_puestos, CAMPAMENTO, JEFES.keys())
+	tipos_sala["campamento"] = 0
+	tipos_sala["jefe"] = 0
+	for sv in _vivas():
+		if String(sv["rol"]) == "campamento":
+			tipos_sala["campamento"] = int(tipos_sala["campamento"]) + 1
+		elif String(sv["rol"]) == "jefe":
+			tipos_sala["jefe"] = int(tipos_sala["jefe"]) + 1
 	var cam: Array = _salas_camara()
 	return {
 		"salas_camara": cam, "tiro": tiro_stats,
 		"parametros": p.duplicate(), "ancho": w, "alto": h, "filas": filas, "inicio": inicio,
 		"salas": _vivas(), "puertas": puertas, "objetos": objetos, "lineas": lineas, "avisos": avisos,
-		"arqueros": bool(p.get("_arqueros", false)), "retoques": _retoques,
+		"arqueros": bool(p.get("_arqueros", false)) or _arqueros_cat, "retoques": _retoques,
 		"errores": errores, "enlaces": enlaces, "enlaces_mano": _enlaces_mano, "activadores": _activadores.keys(), "barreras": _barreras.size(),
 		"puzles": puzles_puestos, "puzles_mano": _puzles_mano, "cruzables": _puentes.keys(), "letras_extra": _letras_extra, "precipicio": precipicio, "barreras_precipicio": barreras_precipicio,
 		"cabana": _cabana_hecha, "movidos": movidos_hechos, "movidos_pedidos": _movidos_pedidos, "anadidos": anadidos_hechos, "apariciones": apariciones_hechas, "salas_enlazables": _salas_enlazables(),
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
-			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h))},
+			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},
 	}
 
 
@@ -4309,13 +4319,27 @@ func _colocar_catalogo(vivas: Array, nv: String) -> void:
 			elif cat.has(cid) and bool(p.get("solo_aceptados", false)) and not Catalogo.aceptado(cat[cid]):
 				avisos.append("El puzle «%s» de la sala %d aún no está ACEPTADO en playtest (está «%s»): este mapa pide solo aceptados." % [cid, int(sid), String(cat[cid]["validacion"])])
 	_reservar_jefe(vivas)                               # 24/11: la sala del jefe, antes de los automáticos (que se quedaban con las salas grandes)
-	var quiero: int = clampi(int(p["puzles"]), 0, 12)
-	if quiero <= 0 or cat.is_empty():
+	if cat.is_empty():
 		return
-	var ids: Array = cat.keys().filter(func(cid) -> bool: return _vale_plantilla(cat[cid]))     # 24/11: solo las que se resuelven con las runas elegidas (y aceptadas, si se pide)
+	var quiero: int = clampi(int(p["puzles"]), 0, 12)
+	if quiero > 0:
+		_repartir_catalogo(vivas, nv, cat, quiero, false)
+	# 30/11 (Pablo: «generar salas de combate como un puzzle más»): las plantillas `; tipo combate` se reparten aparte, con `puzles_combate` (parámetro opcional: no está en los de serie, así que la línea
+	# `; generador {…}` de los mapas que ya existen no cambia). `puzles` NUNCA las reparte: los mapas de siempre salen igual. A mano (pestaña «Puzles», `; puzles` de las tablas) valen como cualquier id.
+	var quiero_c: int = clampi(int(p.get("puzles_combate", 0)), 0, 12)
+	if quiero_c > 0:
+		_repartir_catalogo(vivas, nv, cat, quiero_c, true)
+
+
+## El reparto automático de plantillas en salas libres: `combate` = las de `; tipo combate`; si no, todas las demás (los puzles de siempre).
+func _repartir_catalogo(vivas: Array, nv: String, cat: Dictionary, quiero: int, combate: bool) -> void:
+	var ids: Array = cat.keys().filter(func(cid) -> bool: return Catalogo.es_combate(cat[cid]) == combate and _vale_plantilla(cat[cid]))     # 24/11: solo las que se resuelven con las runas elegidas (y aceptadas, si se pide)
 	ids.sort()
 	if ids.is_empty():
-		avisos.append("Ningún puzle del catálogo se puede resolver con las runas elegidas%s: no se reparte ninguno." % (" y está aceptado" if bool(p.get("solo_aceptados", false)) else ""))
+		if combate:
+			avisos.append("Ninguna sala de combate del catálogo se puede resolver con las runas elegidas%s: no se reparte ninguna." % (" y está aceptada" if bool(p.get("solo_aceptados", false)) else ""))
+		else:
+			avisos.append("Ningún puzle del catálogo se puede resolver con las runas elegidas%s: no se reparte ninguno." % (" y está aceptado" if bool(p.get("solo_aceptados", false)) else ""))
 		return
 	_barajar(ids)
 	var libres: Array = vivas.filter(func(s: Dictionary) -> bool: return String(s["rol"]) == "")
@@ -4331,7 +4355,7 @@ func _colocar_catalogo(vivas: Array, nv: String) -> void:
 				turno += k + 1
 				break
 	if puestos < quiero:
-		avisos.append("Solo caben %d puzles del catálogo de los %d pedidos." % [puestos, quiero])
+		avisos.append("Solo caben %d %s del catálogo de los %d pedidos." % [puestos, "salas de combate" if combate else "puzles", quiero])
 
 
 ## Pone el puzle `cid` en la sala `s`. Devuelve "" si se pudo; si no, por qué.
@@ -4460,7 +4484,9 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 					g[c.y * w + c.x] = SUELO
 					letras[c] = ch
 					_ocupar(c, ch == "T" or ch == "z")   # un brasero bloquea su casilla; un seto seco (contrafuego) también
-					objetos.append({"c": c, "tipo": "brasero" if ch == "T" else "catalogo", "id": inst, "txt": ch})
+					# 30/11 (salas de combate como plantillas): una `W` / `A` del plano es un goblin guerrero / arquero de verdad (cuenta como enemigo y se dibuja como tal); el resto, como siempre.
+					var tipo_letra: String = "brasero" if ch == "T" else ("guerrero" if ch == "W" else ("arquero" if ch == "A" else "catalogo"))
+					objetos.append({"c": c, "tipo": tipo_letra, "id": inst, "txt": ch})
 					if not _letras_extra.contains(ch) and not "#.~SWAT".contains(ch):
 						_letras_extra += ch
 	var mal: bool = false
@@ -4480,7 +4506,9 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			_ocupar(cp)
 			# Un brasero con línea propia ya está dibujado por su letra T. Lo demás, con el icono de su tipo si lo tiene.
 			if t[2] != "brasero":
-				var icono: String = String({"bloque": "bloque", "pulsador": "placa", "contador": "contador"}.get(t[2], "catalogo"))
+				# 30/11: los enemigos por pieza (limo, chamán…) y el cerrojo de una sala de combate se dibujan (y cuentan) como lo que son.
+				var icono: String = String({"bloque": "bloque", "pulsador": "placa", "contador": "contador", "limo": "limo", "chaman": "chaman", "gatopedro": "gatopedro", "mouro": "mouro",
+					"golem": "golem", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
 				objetos.append({"c": cp, "tipo": icono, "id": t[1], "txt": t[2].substr(0, 1).to_upper()})
 			for k in range(5, t.size()):
 				if t[2] == "contador" and t[k].begins_with("de="):
@@ -4515,6 +4543,10 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		_ultimo_act = inst + "_" + String(e["activa"]).split(".")[0]
 	s["activador"] = true
 	s["rect"] = r.merge(zona)
+	if "\n".join(PackedStringArray(todas)).contains(" vigia "):
+		s["vigia"] = true                           # 30/11: una sala de combate lleva su vigía: un enemigo suyo no sale de ella al moverlo a mano (`_aplicar_movidos`)
+	if "".join(PackedStringArray(filas)).contains("A"):
+		_arqueros_cat = true                        # 30/11: una `A` en el plano de la plantilla = arquero: la escena exportada pide los arqueros (aparte de `p["_arqueros"]`, que `_poblar` recalcula después)
 	if not de_barrera:
 		s["rol"] = "puzle"
 		s["inst"] = inst                            # 24/11: para enlazar un cofre a este puzle (`_aplicar_apariciones`, extremo `pz<sala>`)

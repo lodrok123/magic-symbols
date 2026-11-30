@@ -280,12 +280,15 @@ func _inventariar(cfg: Dictionary, m: Dictionary, asign: Dictionary, semilla: in
 		cuenta[String(o["tipo"])] = int(cuenta.get(String(o["tipo"]), 0)) + 1
 	_inventario.append("## %s · %d × %d · semilla %d · %d claros · %d enemigos · %d cofres · %d jarrones" % [String(cfg["nombre"]), int(m["ancho"]), int(m["alto"]), semilla,
 		(m["salas"] as Array).size(), int(st["enemigos"]), int(st["cofres"]), int(st["jarrones"])])
+	var ts: Dictionary = st.get("tipos_sala", {})
+	if not ts.is_empty():                  # 30/11: cuántas salas de cada tipo lleva el mapa
+		_inventario.append("  salas por tipo: %d de puzle · %d de combate · %d campamentos · %d de jefe" % [int(ts["puzle"]), int(ts["combate"]), int(ts["campamento"]), int(ts["jefe"])])
 	var ids: Array = asign.keys()
 	ids.sort_custom(func(a, b) -> bool: return int(salas[a]["dist"]) < int(salas[b]["dist"]))
 	for sid in ids:
 		var e: Dictionary = cat[String(asign[sid])]
 		var nec: String = Catalogo.necesita_dicho(e)
-		_inventario.append("  claro %d (%s) · %s (`%s`) · %s · %s" % [int(sid), str(salas[sid]["rect"]), String(e["titulo"]), String(asign[sid]), nec if nec != "" else "empujar", String(e["validacion"])])
+		_inventario.append("  claro %d (%s) · %s%s (`%s`) · %s · %s" % [int(sid), str(salas[sid]["rect"]), "⚔ " if Catalogo.es_combate(e) else "", String(e["titulo"]), String(asign[sid]), nec if nec != "" else "empujar", String(e["validacion"])])
 	for s in m["salas"]:
 		_inventario.append("  sala %d rol=%s rect=%s dist=%s enemigos=%d" % [int(s["id"]), String(s["rol"]), str(s["rect"]), str(s.get("dist", -1)), int(s["enemigos"])])
 	_inventario.append("  objetos: " + str(cuenta))

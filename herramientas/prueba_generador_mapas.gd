@@ -626,10 +626,22 @@ func _revisar(par: Dictionary, retoques: Dictionary = {}, puzles: Dictionary = {
 					for x in range(r[0].to_int(), r[2].to_int() + 1):
 						if filas[y][x] == "W" or filas[y][x] == "A":
 							n += 1
+				# 30/11 (salas de combate del catálogo): también cuentan los enemigos por PIEZA (limo, chamán…) cuya casilla cae en la zona.
+				for l2 in m["lineas"]:
+					var t2: PackedStringArray = String(l2).substr(1).strip_edges().split(" ", false)
+					if t2.size() >= 5 and t2[0] == "pieza" and ["limo", "chaman", "gatopedro", "mouro", "golem"].has(t2[2]) and t2[3].to_int() >= r[0].to_int() and t2[3].to_int() <= r[2].to_int() and t2[4].to_int() >= r[1].to_int() and t2[4].to_int() <= r[3].to_int():
+						n += 1
 			_ok(n > 0, "el vigía %s tiene enemigos en su zona: %s" % [t[1], quien])
 		if t.size() >= 5 and t[2] == "cerrojo":
-			var num: String = t[1].trim_prefix("cerrojo_")
-			_ok(txt.contains("vigia_%s vigia" % num) and txt.contains("hace=cerrojo_%s.abrir" % num), "el cerrojo %s tiene vigía y regla que lo abre: %s" % [t[1], quien])
+			# 30/11: el cerrojo tiene una regla `cuando=<vigía>.todos_derrotados hace=<él>.abrir` y ese vigía existe (sirve igual para `cerrojo_N`/`vigia_N` del generador que para el `cat<n>_cj`/`cat<n>_vg` de una plantilla).
+			var regla_ok: bool = false
+			for l3 in m["lineas"]:
+				var t3: PackedStringArray = String(l3).substr(1).strip_edges().split(" ", false)
+				if t3.size() >= 4 and t3[0] == "puzle" and t3.has("hace=%s.abrir" % t[1]):
+					for k3 in t3:
+						if k3.begins_with("cuando=") and k3.ends_with(".todos_derrotados") and txt.contains("pieza %s vigia" % k3.substr(7).trim_suffix(".todos_derrotados")):
+							regla_ok = true
+			_ok(regla_ok, "el cerrojo %s tiene vigía y regla que lo abre: %s" % [t[1], quien])
 	return m
 
 

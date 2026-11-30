@@ -40,6 +40,9 @@ const GRUPOS: Array = [
 	# 28/11 (segunda tanda): lo mismo en RUINAS (muros finos del pack Stylescape). `barril_muro` y `vagoneta_pista` traen sus propias paredes gruesas; ver el informe.
 	["PtTabiquesRuinas", "Prueba · muros finos en ruinas", "pruebas", ["barril_muro", "vagoneta_pista", "braseros_puerta", "rele_braseros", "pista_dos_piedras", "contrafuego"],
 		{"estilo": "ruinas", "luz": "ruinas", "muros_interiores": "finos", "tamano": "auto", "n_salas": 8}],
+	# 30/11 (Pablo: «generar salas de combate como un puzzle más»): las seis SALAS DE COMBATE del catálogo (`; tipo combate`), una por sala y de menos a más dura desde el inicio. Kit «proto_bosques» (fuego, agua, flecha, línea,
+	# rebote y buscar; sin barrera ni altura): todas se ganan con fuego + flecha. Los enemigos y el vigía vienen en las propias plantillas (la base de este generador no pone ninguno); el premio aparece al limpiar cada sala.
+	["PtCombate1", "Combate 1 · seis salas de combate", "proto_bosques", ["arena_reactiva", "emboscada_goblins", "limos_entre_columnas", "guardia_del_cofre", "arqueros_a_cubierto", "ruinas_trampa_viva"], {"lado_max": 11}],
 ]
 
 var _filas: Array = []          ## para el inventario: [mapa, orden, puzle, sala]

@@ -1,0 +1,23 @@
+; catalogo guardia_del_cofre
+; titulo La guardia del cofre
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera vg todos | abre cofre desde 4:2 | max 10
+; prueba nada: vida 9999 | cruza 4:7 a 4:6 | nunca vg todos | durante 5 | no_abre cofre desde 4:2 | max 10
+;  COMBATE 4 (30/11/2026). El cofre está A LA VISTA, al fondo de la sala, pero SELLADO (`abre_si`: la flag de limpieza del vigía): E avisa y no lo abre mientras quede alguien vivo. Lo guardan un CHAMÁN
+;  goblin delante y dos guerreros (W) a los lados. No hay cerrojo: se puede huir. Cifras: 1 chamán y 2 guerreros (quien deje al chamán para el final se las ve con los dos guerreros a la vez). Es la de
+;  mejor botín de las seis (oro:60 y una poción).
+#########
+##.....##
+##.....##
+##.....##
+##.W.W.##
+##.....##
+##.....##
+.........
+; pieza ch chaman 4 3
+; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 4 1 abre_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:60+pocion:1

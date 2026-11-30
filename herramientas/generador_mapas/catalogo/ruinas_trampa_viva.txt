@@ -1,0 +1,26 @@
+; catalogo ruinas_trampa_viva
+; titulo Ruinas: el dragón del muro también les quema
+; tipo combate
+; necesita fuego+flecha
+; bioma ruinas
+; validacion pendiente
+; pide fuego
+; resuelto vg.todos_derrotados
+; prueba mapa estilo=ruinas luz=ruinas
+; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:5 | max 10
+; prueba nada: vida 9999 | cruza 4:7 a 4:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  COMBATE 6 (30/11/2026, bioma RUINAS). Una cabeza de dragón metida en el muro del fondo escupe un chorro de fuego por el centro de la sala (1,5 s de fuego, 3 de descanso, 5 casillas de alcance; duerme
+;  hasta que la jugadora está a 8 casillas) y hace daño a TODO lo que pille: la jugadora (10 por tick) y los goblins (el chorro es el haz real de los hechizos). Tres guerreros: uno justo en el chorro (se
+;  chamusca solo) y dos a los lados; la gracia es llevarlos al chorro. El cofre (común) está fuera de la línea y APARECE al limpiar. Cifras: 3 guerreros y el chorro; si el chorro mata a uno, el vigía lo
+;  cuenta igual (caído es caído).
+#########
+##.....##
+##.W.W.##
+##..W..##
+##.....##
+##.....##
+##.....##
+.........
+; pieza dragon trampa_dragon 4 0 mira=s ciclo=1.5,3.0 alcance=5 cerca=8
+; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 6 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+antidoto:1

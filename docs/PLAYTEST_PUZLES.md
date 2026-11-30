@@ -179,10 +179,30 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 |---|---|---|---|---|
 | 1 | 1 | **El farol que no para** (`buscar_farol_movil`) | fuego + flecha + buscar | aceptado |
 
+## PtCombate1 · Combate 1 · seis salas de combate
+
+Kit «proto_bosques» (fuego, agua, flecha, línea, rebote y buscar; sin barrera ni altura: todas se ganan con fuego + flecha). Semilla 30, `lado_max` 11. Generado el 30/11 con `-- solo=PtCombate1` (solo ese nivel; este documento no se reescribe). Sala de combate = plantilla `; tipo combate` del catálogo: sus enemigos y su vigía vienen en la plantilla, y el premio (cofre común) aparece, o se abre, al limpiarla. Abrir:
+```
+E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res://escenas/PruebaPtCombate1.tscn
+```
+
+El orden de las salas lo da la cercanía al inicio (no el de la lista del grupo): cada plano va a la primera sala libre donde cabe. Alt + número lleva a cada una.
+
+| Orden | Sala | Sala de combate | Enemigos | Necesita | Estado |
+|---|---|---|---|---|---|
+| 1 | — | **Arena reactiva: barriles y setos** (`arena_reactiva`) | 3 guerreros, 2 barriles, 3 setos secos | fuego + flecha | pendiente |
+| 2 | — | **Emboscada: la sala que se cierra** (`emboscada_goblins`) | 3 guerreros, cerrojo | fuego + flecha | pendiente |
+| 3 | — | **Limos entre columnas** (`limos_entre_columnas`) | 3 limos (con hijos, 5 o 6 cuerpos) | fuego + flecha | pendiente |
+| 4 | — | **Arqueros a cubierto** (`arqueros_a_cubierto`) | 3 arqueros de puesto tras setos | fuego + flecha | pendiente |
+| 5 | — | **La guardia del cofre** (`guardia_del_cofre`) | 1 chamán, 2 guerreros; cofre a la vista y sellado | fuego + flecha | pendiente |
+| 6 | — | **Ruinas: el dragón del muro también les quema** (`ruinas_trampa_viva`) | 3 guerreros y un chorro de dragón | fuego + flecha | pendiente |
+
 ## Inventario completo
 
 | Puzle | Tipo | Necesita | Nivel de playtest | Estado |
 |---|---|---|---|---|
+| Arena reactiva: barriles y setos (`arena_reactiva`) | combate | fuego + flecha | PtCombate1 · 1 | pendiente |
+| Arqueros a cubierto (`arqueros_a_cubierto`) | combate | fuego + flecha | PtCombate1 · 4 | pendiente |
 | Balanza: dos rocas y un bloque de tierra (`balanza_rocas`) | premio | tierra | PtAguaTierra · 6 | ajustes |
 | Voladura: barril contra el muro (`barril_muro`) | premio | fuego + flecha | PtFuego · 5 | aceptado |
 | Braseros en orden y mural de barro (`braseros_orden`) | premio | fuego + agua + flecha | PtFuego2 · 2 | pendiente |
@@ -203,14 +223,17 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | El brasero tras el chorro (`dragon_brasero`) | premio | fuego + flecha | PtFuego2 · 3 | pendiente |
 | El chorro que espera tras el muro (`dragon_muro_brasero`) | premio | tierra + flecha | — | pendiente |
 | El dragón que enciende la mecha (`dragon_seto_cofre`) | premio | agua + flecha | PtAgua2 · 4 | pendiente |
+| Emboscada: la sala que se cierra (`emboscada_goblins`) | combate | fuego + flecha | PtCombate1 · 2 | pendiente |
 | Escondite tras el muro agrietado (`escondite_muro`) | premio | tierra + flecha | PtAguaTierra · 4 | pendiente |
 | Escudo de tierra contra las flechas (`escudo_flechas`) | premio | tierra + linea, o agua + linea | PtTierra2 · 2 | pendiente |
 | Tres estatuas: fuego, agua, tierra (ᚱ) (`estatuas_sellos`) | premio | fuego + agua + tierra + raido + flecha | PtEmpujePulso · 4 | pendiente |
 | La fuga y la reja con plazo (`fuga_reja_reloj`) | premio | agua + flecha | — | pendiente |
 | La geoda que tumba la columna (`geoda_columna`) | premio | fuego + flecha, o agua + flecha, o tierra + flecha | PtFuego2 · 6 | pendiente |
 | Brasero bajo la gotera (`gotera_brasero`) | premio | fuego + flecha | PtFuego2 · 1 | pendiente |
+| La guardia del cofre (`guardia_del_cofre`) | combate | fuego + flecha | PtCombate1 · 5 | pendiente |
 | Bloque de hielo en la pista (`hielo_pista`) | salida | tierra + linea | PtAguaTierra · 5 | pendiente |
 | La roca sobre la lava enfriada (`lava_roca_peso`) | premio | agua + flecha | PtAgua2 · 2 | pendiente |
+| Limos entre columnas (`limos_entre_columnas`) | combate | fuego + flecha | PtCombate1 · 3 | pendiente |
 | Los mascarones y las dos placas (`mascarones_relevo`) | premio | empujar | — | pendiente |
 | El molino tras la compuerta de hielo (`molino_hielo`) | premio | fuego + flecha | PtTierra2 · 5 | pendiente |
 | El molino y la pasarela (`molino_paso_bajo`) | salida | tierra + linea | PtTierra2 · 1 | pendiente |
@@ -241,6 +264,7 @@ E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols res
 | La roca contra el chorro (`roca_tapa_chorro`) | premio | empujar | PtNuevos1 · 6 | pendiente |
 | La roca tras el seto (`roca_tras_seto`) | premio | fuego + flecha | PtNuevos1 · 3 | pendiente |
 | Dos rocas, dos placas (`rocas_dos_placas`) | premio | empujar | PtNuevos1 · 4 | pendiente |
+| Ruinas: el dragón del muro también les quema (`ruinas_trampa_viva`) | combate | fuego + flecha | PtCombate1 · 6 | pendiente |
 | El pasillo de las setas de veneno (`setas_veneno`) | premio | fuego + flecha, o agua + flecha | PtFuego2 · 4 | pendiente |
 | El tótem que enciende el brasero (`totem_a_favor`) | premio | empujar | — | pendiente |
 | Vagoneta y aguja: elige el ramal (mecanismo) (`vagoneta_aguja`) | salida | fuego + flecha, o agua + flecha, o tierra + flecha | PtVagonetas · 4 | aceptado |

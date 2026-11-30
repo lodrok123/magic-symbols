@@ -36,6 +36,10 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##     empuja <pieza> n|e|s|o [veces]   26/11: un empujón (o varios) de verdad a una roca, un bloque o una vagoneta, desde la casilla de atrás (como `r.empujar(dir, true)`).
 ##     usa <pieza> [veces]              26/11: E de verdad junto a la pieza (girar un prisma, cambiar una aguja…).
 ##     abre <cofre> [desde x:y]         26/11: la jugadora se pone junto al cofre y pulsa E de verdad; el cofre tiene que abrirse (sellado por `abre_si` o sin aparecer, no abre).
+##     vida <n>                         30/11 (salas de combate): pone la vida de la jugadora en n (9999 = no se muere mientras la sala pelea; es lo mismo que hace `prueba_niveles_bosque` al andar). Va antes de los demás pasos.
+##     derrota todos                    30/11 (salas de combate): deja fuera de juego a todos los enemigos cuya casilla de partida cae dentro de la plantilla, con el daño de verdad (`receive_damage(10000)`, como
+##                                      `prueba_sala_cerrada`); repite hasta 5 pasadas por si nacen hijos (limos). FALLO si no había ninguno. Es lo que sustituye a «pelear»: el comprobador mira el cerrojo, el vigía y el premio, no la pelea.
+##     no_abre <cofre> [desde x:y]      30/11: lo contrario de `abre`: con E de verdad el cofre NO se abre (está sellado por `abre_si`, o sin aparecer). Para el cofre a la vista y sellado de una sala de combate.
 ##   Condiciones:
 ##     cuenca <pieza> <op> <u>          nivel de agua de las casillas de una pieza `cuenca` (sus `celdas`, o la suya), en u. Operadores: `bajo` / `sobre` (la MEDIA de sus casillas),
 ##                                      `todas_bajo` (TODAS por debajo: es la que dice si un cauce largo se pisa entero) y `alguna_sobre`. Con 0,25 u o más una casilla no se pisa.
@@ -236,6 +240,47 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 				if not await _pulsar_e_cofre(cofre, 6.0):
 					return _fin(r, false, "`abre`: con E desde %s el cofre «%s» no se abre (alcance, sellado o sin aparecer)" % [str(mejor), String(s["id"])])
 				t_fin = maxf(t_fin, 0.0)
+			"no_abre":
+				var cofre_n: Node = _z.nodo(String(s["id"]))
+				if cofre_n == null:
+					return _fin(r, false, "`no_abre`: no hay pieza «%s»" % String(s["id"]))
+				var pc_n: Vector3 = (cofre_n as Node3D).global_position
+				var junto_n: Vector2i = s["desde"] as Vector2i
+				if junto_n == Vector2i(-1, -1):
+					var zona_n: Array = []
+					var cc_n: Vector2i = Terreno3D.celda_de(pc_n)
+					for yy in range(cc_n.y - 3, cc_n.y + 4):
+						for xx in range(cc_n.x - 3, cc_n.x + 4):
+							zona_n.append(Vector2i(xx, yy))
+					junto_n = _mas_cerca(pc_n, zona_n)["c"] as Vector2i
+				if junto_n == Vector2i(-1, -1):
+					return _fin(r, false, "`no_abre`: no hay casilla pisable junto al cofre «%s»" % String(s["id"]))
+				colocar_jugador(junto_n)
+				await avanzar_s(0.3)
+				if await _pulsar_e_cofre(cofre_n, 3.0):
+					return _fin(r, false, "`no_abre`: con E desde %s el cofre «%s» SE ABRE y tenía que seguir sellado" % [str(junto_n), String(s["id"])])
+				t_fin = maxf(t_fin, 0.0)
+			"vida":
+				jugador.set("vida", float(s["n"]))
+				_vida_prueba = float(s["n"])
+			"derrota":
+				var zona_d: Rect2i = Rect2i(_o, Vector2i(_tw, _th))
+				var total_d: int = 0
+				for _pasada in range(5):
+					var vivos: Array = []
+					for grupo in ["combate3d", "goblins"]:
+						for nd in get_nodes_in_group(grupo):
+							if nd is Combate3D and is_instance_valid(nd) and not bool((nd as Combate3D).muerto) and zona_d.has_point(Terreno3D.celda_de((nd as Combate3D).casa)) and not vivos.has(nd):
+								vivos.append(nd)
+					if vivos.is_empty():
+						break
+					for nd in vivos:
+						(nd as Combate3D).receive_damage(10000.0)
+						total_d += 1
+					await avanzar_s(0.6)
+				if total_d == 0:
+					return _fin(r, false, "`derrota`: no hay ningún enemigo vivo con su casilla de partida dentro de la plantilla (%s)" % str(zona_d))
+				t_golpe = reloj.t
 	if t_fin < 0.0 and not segs.any(func(s: Dictionary) -> bool: return String(s["k"]) == "cruza"):
 		return _fin(r, false, "la prueba no tiene ninguna `espera`, `nunca` ni `cruza`: no comprueba nada")
 	r["t"] = t_fin
@@ -368,8 +413,29 @@ func _parsear(cuerpo: String) -> Dictionary:
 					plan["err"] = "«%s»: se escribe `abre <cofre> [desde x:y]` (con una pieza de la plantilla)" % p
 					return plan
 				(plan["segs"] as Array).append({"k": "abre", "id": _id_pieza(t[1]), "desde": desde_c})
+			"no_abre":
+				# no_abre <cofre> [desde x:y]: lo contrario de `abre` (30/11): el cofre sellado NO se abre con E.
+				var desde_n: Variant = Vector2i(-1, -1)
+				if t.size() > 3 and t[2] == "desde":
+					desde_n = _casilla(t[3])
+				if t.size() < 2 or _id_pieza(t[1]) == "" or desde_n == null:
+					plan["err"] = "«%s»: se escribe `no_abre <cofre> [desde x:y]` (con una pieza de la plantilla)" % p
+					return plan
+				(plan["segs"] as Array).append({"k": "no_abre", "id": _id_pieza(t[1]), "desde": desde_n})
+			"vida":
+				# vida <n> (30/11): la vida de la jugadora, para que una sala de combate no la mate durante la prueba.
+				if t.size() < 2 or not t[1].is_valid_float():
+					plan["err"] = "«%s»: se escribe `vida <n>`" % p
+					return plan
+				(plan["segs"] as Array).append({"k": "vida", "n": t[1].to_float()})
+			"derrota":
+				# derrota todos (30/11): deja fuera de juego a los enemigos de la plantilla, con el daño de verdad.
+				if t.size() < 2 or t[1] != "todos":
+					plan["err"] = "«%s»: se escribe `derrota todos`" % p
+					return plan
+				(plan["segs"] as Array).append({"k": "derrota"})
 			_:
-				plan["err"] = "paso desconocido «%s» (golpe, reposo, reinicia, espera, nunca, max, durante, cruza, empuja, usa, abre, muro_geometria)" % t[0]
+				plan["err"] = "paso desconocido «%s» (golpe, reposo, reinicia, espera, nunca, max, durante, cruza, empuja, usa, abre, no_abre, vida, derrota, muro_geometria)" % t[0]
 				return plan
 	if (plan["segs"] as Array).any(func(s: Dictionary) -> bool: return String(s["k"]) == "nunca") and float(plan["durante"]) <= 0.0:
 		plan["err"] = "un `nunca` necesita `durante <s>`"

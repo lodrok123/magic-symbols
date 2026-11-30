@@ -4,9 +4,22 @@ extends RefCounted
 ##
 ##   ; catalogo <id>                 nombre corto (el del archivo)
 ##   ; titulo <texto>                lo que se lee en la herramienta
-##   ; tipo premio | paso | salida   premio: al resolverlo aparece algo dentro de la sala · paso: el puzle ES la barrera (se cruza al
+##   ; tipo premio | paso | salida | combate   premio: al resolverlo aparece algo dentro de la sala · paso: el puzle ES la barrera (se cruza al
 ##                                   resolverlo; su agua cuenta como cruzable) · salida: al resolverlo emite una señal que se puede
 ##                                   enlazar a una puerta o un puente del mapa (pincel «enlazar»)
+##                                   · combate (30/11): SALA DE COMBATE, una plantilla más del catálogo (se pide en la pestaña «Puzles», en las tablas de los generadores de niveles y con el
+##                                   parámetro `puzles_combate`; el reparto automático `puzles` NO las reparte). Se comporta como `premio` (su cofre aparece, o se abre, al limpiar la sala) y
+##                                   el generador las cuenta aparte (`stats.tipos_sala`: puzle · combate · campamento · jefe). Sin `; tipo` vale «premio»: todo lo que no es combate es «puzle».
+##                                   LO QUE PUEDE LLEVAR UNA SALA DE COMBATE (todo con las piezas que el juego ya tiene, nada nuevo en el formato):
+##                                     · enemigos goblin por LETRA en el plano: `W` guerrero, `A` arquero (suelo con esa letra; el generador los cuenta como enemigos);
+##                                     · enemigos por PIEZA: `; pieza <id> limo|chaman|gatopedro|mouro|golem x y [elemento=…]` (se cuentan igual y se dibujan con su icono);
+##                                     · un VIGÍA: `; pieza vg vigia x y de=x0,y0..x1,y1 flag=$NIVEL.$ID.limpio [puesto=si]` (cuenta a los enemigos que NACEN dentro de `de` y pone la flag cuando han
+##                                       caído todos; `puesto=si`: sus arqueros no persiguen). La sala con vigía no deja sacar de ella a sus enemigos al moverlos a mano;
+##                                     · un CERROJO (opcional): `; pieza cj cerrojo x y celdas=x,y sala=x0,y0..x1,y1 hasta=$NIVEL.$ID.limpio` + `; puzle abre cuando=vg.todos_derrotados hace=cj.abrir`
+##                                       (se cierra al pisar `sala`, se abre al limpiar); la puerta tiene que ser un pasillo de dos casillas entre paredes (la prueba del generador no admite paredes «de punta»);
+##                                     · el PREMIO: un cofre `aparece_si=flag.$NIVEL.$ID.limpio` (aparece al limpiar) o `abre_si=flag.$NIVEL.$ID.limpio` (a la vista, sellado hasta limpiar);
+##                                     · `; resuelto vg.todos_derrotados` (para enlazar otro cofre con el pincel «enlazar»), `; necesita` (lo mínimo para ganar) y `; bioma` si el enemigo es de un bioma.
+##                                   Para el comprobador (`comprobar_puzles_agua.gd`): los pasos `vida`, `derrota todos` y `no_abre` (ver ese archivo).
 ##   ; pide <elementos>              qué necesita la jugadora (solo informativo)
 ##   ; necesita <runas>              (24/11) lo que tiene que tener la jugadora para RESOLVERLO, en runas del libro: sellos (fuego, agua, tierra…)
 ##                                   y glifos (flecha, linea, barrera, raido…) unidos con «+»; varias maneras, separadas con «|».
@@ -51,7 +64,7 @@ extends RefCounted
 ## (última columna y fila de la plantilla ya estirada), `$XC` (la columna central de la plantilla ya estirada, `(ancho-1)/2` entero; 23/11) y `$MODELO` (`modelo=cueva` si el estilo del mapa es «cueva»; si no, nada). Añadir un puzle = añadir un archivo; no hay que tocar código.
 
 const CARPETA: String = "res://herramientas/generador_mapas/catalogo/"
-const TIPOS: Array[String] = ["premio", "paso", "salida"]
+const TIPOS: Array[String] = ["premio", "paso", "salida", "combate"]
 const VALIDACIONES: Array[String] = ["pendiente", "ajustes", "aceptado", "rechazado"]
 ## Cómo se ve cada estado en la herramienta.
 const MARCA_VALIDACION: Dictionary = {"pendiente": "○", "ajustes": "✎", "aceptado": "✔", "rechazado": "✖"}
@@ -67,6 +80,29 @@ static func vale_en_estilo(e: Dictionary, estilo: String) -> bool:
 		return false
 	var b: Array = e.get("bioma", [])
 	return b.is_empty() or b.has(estilo)
+
+## 30/11: ¿es una SALA DE COMBATE (`; tipo combate`)? Todo lo demás (premio, paso, salida) es «puzle».
+static func es_combate(e: Dictionary) -> bool:
+	return String(e.get("tipo", "premio")) == "combate"
+
+
+## 30/11: cuántas salas de cada tipo hay en `puestos` (sala → id del catálogo, el `puzles` del mapa generado): {puzle, combate, campamento, jefe}. El campamento y las salas del
+## jefe no son del catálogo: se les pasa su id (`campamento_id`) y los ids de jefe (`jefes`).
+static func contar_tipos(puestos: Dictionary, campamento_id: String = "campamento", jefes: Array = []) -> Dictionary:
+	var res: Dictionary = {"puzle": 0, "combate": 0, "campamento": 0, "jefe": 0}
+	var cat: Dictionary = todos()
+	for sid in puestos:
+		var id: String = String(puestos[sid])
+		if id == campamento_id:
+			res["campamento"] = int(res["campamento"]) + 1
+		elif jefes.has(id):
+			res["jefe"] = int(res["jefe"]) + 1
+		elif cat.has(id) and es_combate(cat[id]):
+			res["combate"] = int(res["combate"]) + 1
+		else:
+			res["puzle"] = int(res["puzle"]) + 1
+	return res
+
 
 static var _cache: Dictionary = {}
 

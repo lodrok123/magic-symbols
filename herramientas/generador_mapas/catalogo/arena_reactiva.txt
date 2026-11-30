@@ -1,0 +1,27 @@
+; catalogo arena_reactiva
+; titulo Arena reactiva: barriles y setos
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 4:6 | max 10
+; prueba solucion B: vida 9999 | golpe fuego 4:3 desde 4:5 | espera b1 explotado | espera b2 explotado | max 15
+; prueba nada: vida 9999 | cruza 4:7 a 4:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  COMBATE 3 (30/11/2026): el entorno hace el daño si se lanza bien (la identidad del juego: hechizo + entorno). Tres goblins guerreros (W) en fila (50 de vida cada uno) y, debajo, una fila de SETOS SECOS
+;  (z) con un BARRIL de pólvora en cada extremo, a la altura de los goblins de los lados: una flecha de fuego al seto del medio, desde dos casillas, enciende la fila, la mecha tarda 1,2 s y revientan los dos
+;  barriles (35 de daño a los enemigos, 20 a la jugadora si está a una casilla y pico; desde donde se dispara no llega). Los de los lados quedan a 15 de vida y el del medio se chamusca con los setos: una
+;  flecha o dos los rematan. OJO: en el comprobador el tiro prende a dos casillas y NO a tres (puede ser cosa del comprobador y no del juego; sin aclarar): la prueba dispara desde dos. El cofre (común) está oculto y APARECE al limpiar la sala.
+;  Cifras: 3 guerreros. Prueba B: la reacción en cadena (los dos barriles revientan con UNA flecha al seto del medio) sin matar a nadie a mano; lo que dejan los goblins (cuánto caen) está sin verificar.
+#########
+##.....##
+##W.W.W##
+##.zzz.##
+##.....##
+##.....##
+##.....##
+.........
+; pieza b1 barril 2 3
+; pieza b2 barril 6 3
+; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 4 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:35+seta_asada:2

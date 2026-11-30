@@ -1,0 +1,25 @@
+; catalogo emboscada_goblins
+; titulo Emboscada: la sala que se cierra
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego (y algo de puntería)
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 4:5 a 3:4 | espera cj cerrado | derrota todos | espera cj abierto | espera cofre cerrado | abre cofre desde 4:2 | max 10
+; prueba nada: vida 9999 | cruza 4:5 a 3:4 | espera cj cerrado | nunca cofre cerrado | nunca cj abierto | durante 6 | max 10
+;  COMBATE 1 (30/11/2026, Pablo: «generar salas de combate como un puzzle más»). Una sala cerrada de 5 × 4 con tres goblins guerreros (W) y un solo hueco al sur (un pasillo de dos casillas), con un CERROJO
+;  en él: al pisar la sala (no la propia puerta) el cerrojo se CIERRA y no se abre hasta que el VIGÍA ve caídos a los tres. El cofre (común) está oculto y APARECE al limpiarla. Nada de trampa: es la pelea
+;  sola, con el entorno de siempre (fuego a flechazos, un goblin que carga…). Cifras: 3 guerreros (el golpe del goblin pega 20 a la jugadora; con 100 de vida caben cuatro); para endurecerla, sube a 4
+;  guerreros o cambia uno por un arquero (A). La fila de abajo es la antesala libre; las paredes son de dos casillas de grueso donde hace falta (la prueba del generador no admite paredes «de punta»).
+#########
+##.....##
+##.W.W.##
+##..W..##
+##.....##
+####.####
+####.####
+.........
+; pieza vg vigia 2 1 de=2,1..6,4 flag=$NIVEL.$ID.limpio
+; pieza cj cerrojo 4 5 celdas=4,5 sala=2,1..6,4 hasta=$NIVEL.$ID.limpio
+; puzle abre cuando=vg.todos_derrotados hace=cj.abrir
+; pieza cofre cofre 4 1 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1

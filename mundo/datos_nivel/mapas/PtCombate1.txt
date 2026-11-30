@@ -1,0 +1,95 @@
+########################################################
+########################################################
+########################################################
+###############.....####################################
+###############.W.W.####################################
+###############..W..####################################
+###############.....####################################
+###############.....####################################
+###############.....####################################
+#############.........##################################
+##############.......###################################
+##############.......###################################
+##############.......###################################
+#################g######################################
+###############..........###############################
+########################.#.##A.A.A##.###################
+#################.....##.#.##zz.zz##.###################
+#################.....##.#.##.....##.###################
+#################.....##.g.##.##..##.###################
+#################.W.W.##.#.##.##..##.###################
+#################.....##.#.##.....##.###################
+#################.....##.#...........###################
+###############..........###############################
+###############..........###############################
+###################g####################################
+####...........#.......#################################
+####.#########.#.......#.......#.#######################
+####.##.....##.#.......#.......#.##.....################
+####.##.##..##.#.......#.......#.##.W.W.################
+####.##.##..##.g.......g.......g.##..W..################
+####.##.....##.#.......#.......#.##.....################
+####.##...####.#.......#.......#.####.##################
+####.##...####.#.......#.......#.####.##################
+####...........#.......#.......#..........##############
+####...........#.......####g############################
+################.......#.......#..........##############
+########################.......#.#######################
+########################.......#.##.....################
+########################.......#.##W.W.W################
+########################...S...g.##.zzz.################
+########################.......#.##.....################
+########################.......#.##.....################
+########################.......#.##.....################
+########################.......#..........##############
+########################.......#..........##############
+########################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-11-30. Nivel «PtCombate1», 56 × 46, algoritmo «pagina», semilla 30.
+;  9 salas, 8 puertas, 18 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtCombate1.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":46,"ancho":56,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"proto_bosques","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"PtCombate1","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":30,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 1>arena_reactiva 4>limos_entre_columnas 5>guardia_del_cofre 6>ruinas_trampa_viva 7>emboscada_goblins 8>arqueros_a_cubierto
+;
+; zona 1,1..54,44 cueva mezcla=0.8 rotulo=PtCombate1
+;
+; camara 24,35..30,44
+; camara 32,35..41,44
+; camara 24,26..30,33
+; camara 16,25..22,35
+; camara 4,25..14,34
+; camara 15,14..24,23
+; camara 13,3..21,12
+; camara 32,26..41,33
+; camara 26,15..36,21
+;
+; pieza inicio entrada 27 39
+; pieza cat1_b1 barril 35 39
+; pieza cat1_b2 barril 39 39
+; pieza cat1_vg vigia 35 37 de=35,37..39,42 flag=ptcombate1.cat1.limpio
+; pieza cat1_cofre cofre 37 41 aparece_si=flag.ptcombate1.cat1.limpio abierto=ptcombate1.cat1.cofre da=oro:35+seta_asada:2
+; pieza cat2_l1 limo 9 27
+; pieza cat2_l2 limo 7 30
+; pieza cat2_l3 limo 11 29
+; pieza cat2_vg vigia 7 27 de=7,27..11,32 flag=ptcombate1.cat2.limpio
+; pieza cat2_cofre cofre 9 31 aparece_si=flag.ptcombate1.cat2.limpio abierto=ptcombate1.cat2.cofre da=oro:30+esquirla_cristal:2
+; pieza cat3_ch chaman 19 18
+; pieza cat3_vg vigia 17 16 de=17,16..21,21 flag=ptcombate1.cat3.limpio
+; pieza cat3_cofre cofre 19 16 abre_si=flag.ptcombate1.cat3.limpio abierto=ptcombate1.cat3.cofre da=oro:60+pocion:1
+; pieza cat4_dragon trampa_dragon 17 2 mira=s ciclo=1.5,3.0 alcance=5 cerca=8
+; pieza cat4_vg vigia 15 3 de=15,3..19,8 flag=ptcombate1.cat4.limpio
+; pieza cat4_cofre cofre 19 7 aparece_si=flag.ptcombate1.cat4.limpio abierto=ptcombate1.cat4.cofre da=oro:50+antidoto:1
+; pieza cat5_vg vigia 35 27 de=35,27..39,30 flag=ptcombate1.cat5.limpio
+; pieza cat5_cj cerrojo 37 31 celdas=37,31 sala=35,27..39,30 hasta=ptcombate1.cat5.limpio
+; puzle cat5_abre cuando=cat5_vg.todos_derrotados hace=cat5_cj.abrir
+; pieza cat5_cofre cofre 37 27 aparece_si=flag.ptcombate1.cat5.limpio abierto=ptcombate1.cat5.cofre da=oro:45+pocion:1
+; pieza cat6_vg vigia 30 15 de=29,15..33,20 flag=ptcombate1.cat6.limpio puesto=si
+; pieza cat6_cofre cofre 31 17 aparece_si=flag.ptcombate1.cat6.limpio abierto=ptcombate1.cat6.cofre da=oro:40+tonico_tinta:1
+; zona 32,35..41,44 cueva mezcla=0.5 nombre=pt_arena_reactiva rotulo=1._Arena_reactiva_barriles_y_setos
+; zona 32,26..41,33 cueva mezcla=0.5 nombre=pt_emboscada_goblins rotulo=2._Emboscada_la_sala_que_se_cierra
+; zona 4,25..14,34 cueva mezcla=0.5 nombre=pt_limos_entre_columnas rotulo=3._Limos_entre_columnas
+; zona 26,14..36,21 cueva mezcla=0.5 nombre=pt_arqueros_a_cubierto rotulo=4._Arqueros_a_cubierto
+; zona 15,14..24,23 cueva mezcla=0.5 nombre=pt_guardia_del_cofre rotulo=5._La_guardia_del_cofre
+; zona 13,2..21,12 cueva mezcla=0.5 nombre=pt_ruinas_trampa_viva rotulo=6._Ruinas_el_dragón_del_muro_también_les_quema

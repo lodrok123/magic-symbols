@@ -1,0 +1,23 @@
+; catalogo arqueros_a_cubierto
+; titulo Arqueros a cubierto
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego (acercarse por el pilar, o quemar los setos)
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:3 | max 10
+; prueba nada: vida 9999 | cruza 4:7 a 4:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  COMBATE 2 (30/11/2026). Tres arqueros goblin (A) en fila contra el fondo, de PUESTO (`puesto=si` del vigía: no persiguen, baten desde donde nacen). Delante de ellos, una fila de SETOS SECOS (z) con un
+;  solo hueco en el centro: los de los lados quedan tapados y el del centro tiene la línea limpia. Para cubrirse, un PILAR de roca de 2 × 2 (#) en la mitad de abajo, justo en la línea del arquero del
+;  centro. Se gana acercándose por los lados, o con fuego: una flecha de fuego a un seto lo quema (el fuego corre por la fila, hace daño al arquero de detrás y el seto deja de taparle); con línea o
+;  rebote se les llega sin cruzar el hueco. Cifras: 3 arqueros; la flecha del arquero pega 12 (cabe una docena en 100 de vida). El cofre (común) está en medio de la sala y APARECE al limpiarla.
+#########
+##A.A.A##
+##zz.zz##
+##.....##
+##.##..##
+##.##..##
+##.....##
+.........
+; pieza vg vigia 3 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio puesto=si
+; pieza cofre cofre 4 3 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40+tonico_tinta:1

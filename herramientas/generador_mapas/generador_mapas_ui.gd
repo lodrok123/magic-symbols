@@ -909,6 +909,9 @@ func _regenerar() -> void:
 		int(_mapa["ancho"]) * 2.3, int(_mapa["alto"]) * 2.3, int(_par["semilla"]), ms])
 	l.append("%d salas · %d puertas · %d enemigos · %d cofres · %d jarrones · %d casillas pisables (%d %% del mapa, %d de agua)" % [int(st["salas"]), int(st["puertas"]),
 		int(st["enemigos"]), int(st["cofres"]), int(st["jarrones"]), int(st["suelo"]), int(round(float(st["ocupacion"]) * 100.0)), int(st["agua"])])
+	var ts: Dictionary = st.get("tipos_sala", {})
+	if not ts.is_empty():
+		l.append("Salas por tipo: %d de puzle · %d de combate del catálogo · %d campamentos · %d de jefe" % [int(ts["puzle"]), int(ts["combate"]), int(ts["campamento"]), int(ts["jefe"])])
 	if not _retoques.is_empty():
 		l.append("%d casillas retocadas a mano." % _retoques.size())
 	if not _movidos.is_empty():
@@ -1811,7 +1814,7 @@ func _refrescar_puzles() -> void:
 				fuera += 1
 				continue
 			var val: String = String(e.get("validacion", "pendiente"))
-			que.add_item("%s %s%s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), "" if vale else "⚠ ", String(e["titulo"])])
+			que.add_item("%s %s%s%s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), "" if vale else "⚠ ", "⚔ " if Catalogo.es_combate(e) else "", String(e["titulo"])])      # ⚔ = sala de combate (30/11)
 			que.set_item_metadata(que.item_count - 1, String(cid))
 			var nec: String = Catalogo.necesita_dicho(e)
 			que.set_item_tooltip(que.item_count - 1, "%s · tipo «%s» · necesita %s · %d × %d casillas\nPlaytest: %s%s%s" % [String(cid), String(e["tipo"]),
