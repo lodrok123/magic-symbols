@@ -401,7 +401,7 @@ const SENALES: Dictionary = {
 	"trampa_flechas": {"dispara": ["dispara", 0, null], "apagada": ["apagada", 0, null]},
 	"dragon_jefe": {"derrotado": ["derrotado", 0, null], "presentado": ["presentado", 0, null], "aliento": ["aliento_empieza", 0, null], "aturdido": ["aturdido", 0, null], "expuesto": ["expuesto", 0, null]},
 	# X2 de PLAN_COMBATE (22/11): el Verraco (enemigos/verraco_3d.gd).
-	"verraco": {"derrotado": ["derrotado", 0, null], "embiste": ["embiste", 0, null], "choca": ["choca", 1, null], "frena": ["frena", 0, null], "expuesto": ["expuesto", 0, null]},
+	"verraco": {"derrotado": ["derrotado", 0, null], "embiste": ["embiste", 0, null], "choca": ["choca", 1, null], "frena": ["frena", 0, null], "expuesto": ["expuesto", 0, null], "agrietada": ["se_agrieta", 0, null]},
 	# 27/11: la Coca de Redondela, serpiente de agua que no muere, se calma (enemigos/coca_3d.gd).
 	"coca": {"calmada": ["calmada", 0, null], "emerge": ["emerge", 1, null], "chorro": ["chorro", 0, null], "varada": ["varada", 0, null],
 		"fase2": ["fase_dos", 0, null], "fase3": ["fase_tres", 0, null]},      # 28/11: al bajar de 2/3 y de 1/3 de vida
@@ -597,7 +597,7 @@ const CLAVES: Dictionary = {
 	# 21/11 (Pablo): dragón jefe placeholder (objetos/dragon_jefe_3d.gd): presentación con rótulo y aliento que barre, se bloquea con barrera.
 	"dragon_jefe": {"mira": "s:n|e|s|o", "alcance": "f", "cerca": "f", "vida": "f", "nombre": "nombre", "epiteto": "nombre"},
 	# X2 de PLAN_COMBATE (22/11): el Verraco, élite de granito que embiste (enemigos/verraco_3d.gd).
-	"verraco": {"mira": "s:n|e|s|o", "vida": "f"},
+	"verraco": {"mira": "s:n|e|s|o", "vida": "f", "barda": "s:madera|piedra"},      # 30/11: barda de piedra (débil a tierra) por defecto o de madera (débil a fuego)
 	# 27/11: la Coca (enemigos/coca_3d.gd): `pozas` son las casillas de agua por las que emerge, `bajio` la poza poco profunda de la orilla (una casilla).
 	"coca": {"pozas": "celdas", "bajio": "celdas", "vida": "f", "huecos": "celdas", "inunda": "celdas", "huecos3": "celdas"},      # 28/11: `inunda` = casillas `c` que se llenan en la fase 2; `huecos3` = casillas `c` que se abren como huecos en la fase 3      # 28/11: `huecos` = casillas de agua en el suelo por las que saca la cola (opcional)
 }
@@ -3314,7 +3314,7 @@ func _crear(pz: Pieza) -> void:
 			var vr := Verraco3D.new()
 			vr.name = pz.id
 			cont.add_child(vr)
-			vr.preparar(pz.celda, String(pz.p.get("mira", "s")), float(pz.p.get("vida", Verraco3D.VIDA)), mundo as Node)
+			vr.preparar(pz.celda, String(pz.p.get("mira", "s")), float(pz.p.get("vida", Verraco3D.VIDA)), mundo as Node, String(pz.p.get("barda", "")))
 			pz.nodo = vr
 		"coca":
 			var cc := Coca3D.new()

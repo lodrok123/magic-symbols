@@ -29,7 +29,8 @@ extends Node3D
 ## Con el gato fuera, todos los modelos usan PERFIL_LOBERNO (`_cambiar_modelo` lo aplica a todo id distinto de «gato»); el canouro viene retargeteado al rig del lobo.
 const MODELOS: Dictionary = {"loberno": "res://arte/modelos/emberheart.glb",
 	"lince": "res://arte/modelos/lince.glb",
-	"canouro": "res://arte/modelos/canouro.glb"}
+	"canouro": "res://arte/modelos/canouro.glb",
+	"jabali": "res://arte/modelos/jabali.glb"}     ## 30/11: el jabalí de Meshy con el esqueleto «Wolf» ajustado (herramientas/rig/rigar_jabali.py)
 const ALTO: float = 1.0            ## el gato se escala a esta altura (en el nivel mide 0,55; aquí más grande para verlo bien)
 const DELANTERAS: Array = ["Bone_030", "Bone_029", "Bone_028", "Bone_027", "Bone_035", "Bone_034", "Bone_033", "Bone_032"]
 const TRASERAS: Array = ["Bone_009", "Bone_008", "Bone_007", "Bone_006", "Bone_014", "Bone_013", "Bone_012", "Bone_011"]

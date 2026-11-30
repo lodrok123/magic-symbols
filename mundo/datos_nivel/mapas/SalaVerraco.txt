@@ -23,4 +23,4 @@
 ;
 ; zona 1,1..15,7 cueva mezcla=0.8
 ;
-; pieza verraco verraco 14 2 mira=o vida=90
+; pieza verraco verraco 14 2 mira=o vida=90 barda=madera

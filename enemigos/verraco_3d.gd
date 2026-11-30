@@ -21,6 +21,7 @@ signal choca(placas: int)
 signal frena
 signal expuesto
 signal derrotado
+signal se_agrieta                             ## el primer golpe de su debilidad (piedra + tierra, madera + fuego)
 
 enum Fase { ACECHA, POSE, EMBISTE, ATURDIDO, MUERTO }
 
@@ -39,6 +40,37 @@ static var EMPUJE_JUGADORA: float = 2200.0    ## la unidad de `Jugador3D.push` (
 static var DANO_CHOQUE: float = 20.0           ## lo que se hace al chocar sin armadura
 static var DANO_BARRERA: float = 40.0         ## lo que le quita a la barrera contra la que se estrella
 static var TEMBLOR_CHOQUE: float = 0.45
+## 30/11: el cuerpo es el jabalí de Meshy (arte/modelos/jabali.glb, esqueleto «Wolf» del loberno ajustado, herramientas/rig/rigar_jabali.py).
+## false = el jabalí de primitivas de antes. La barda sigue siendo de cajas hasta que lleguen las piezas de Meshy.
+static var MODELO_JABALI: bool = true
+static var LARGO_MODELO: float = 2.5          ## u, del hocico a la punta de la cola
+static var VEL_CLIP_GALOPE: float = 1.6       ## velocidad del clip Gallop durante la embestida
+## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con el reposo.
+static var CLIPS: Dictionary = {"acecha": "Idle", "pose": "Idle_2_HeadLow", "embiste": "Gallop", "aturdido": "Idle_HitReact1", "muerto": "Death"}
+const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
+## 30/11: la barda es de MADERA o de PIEDRA (piezas de Meshy encajadas en el jabalí, herramientas/rig/encajar_barda.py, colgadas de los huesos).
+## Cada una tiene una debilidad: el 1.er golpe de ese elemento la agrieta (piedra: modelo agrietado; madera: se chamusca) y el
+## GOLPES_DEBILIDAD-ésimo la tira entera (queda sin armadura, como al último choque). Los demás elementos siguen sin hacerle nada.
+static var BARDA_POR_DEFECTO: String = "piedra"
+static var GOLPES_DEBILIDAD: int = 2
+const DEBILIDAD: Dictionary = {"madera": "fuego", "piedra": "tierra"}
+const RUTA_BARDA: String = "res://arte/modelos/barda_%s.glb"              ## piezas «testera», «lomera», «flanquera» (la izquierda)
+const RUTA_BARDA_GRIETAS: String = "res://arte/modelos/barda_%s_grietas.glb"
+## Hueso del que cuelga cada pieza, en el orden en que se caen con los choques (la testera, que es la que choca, la última).
+const HUESO_PIEZA: Dictionary = {"flanquera": "Torso", "lomera": "Torso", "testera": "Head"}
+const ORDEN_PIEZAS: Array = ["flanquera", "lomera", "testera"]
+static var COLOR_CHAMUSCADO: Color = Color(0.05, 0.02, 0.01, 0.78)   ## capa sobre la madera tras el 1.er golpe de fuego (alfa = cuánto se oscurece)
+## Cómo caen las piezas sueltas (clase PiezaSuelta, abajo):
+static var PIEDRA_REPOSO_S: float = 0.7        ## s que la piedra se queda en el suelo antes de desmoronarse en polvo
+static var MADERA_ARDE_S: float = 3.0          ## s que arde la madera en el suelo antes de consumirse
+static var MADERA_ARDE_SIEMPRE: bool = false   ## false = solo arde si la barda ya recibió fuego; true = toda pieza de madera que cae se prende
+static var LLAMA_PIEZA: float = 0.42           ## escala de la lamida de FuegoToy sobre cada pieza (1 = 0,9 u de alto)
+## El jabalí chamuscado al soltar la madera ardiendo (solo se ve):
+static var QUEMADO_S: float = 6.0              ## s que le dura (0 = nunca)
+static var QUEMADO_OSCURO: float = 0.4         ## cuánto oscurece la piel al principio (alfa de la capa)
+## [hueso, cuánto sube sobre él (u), escala de la lamida]: dos lamidas pequeñas en el lomo
+static var LENGUAS_QUEMADO: Array = [["Torso2", 0.42, 0.30], ["Back", 0.38, 0.24]]
+const VfxPuzle = preload("res://presentacion/vfx_puzle_3d.gd")
 const ANCHO_LINEA: float = 0.55               ## media anchura de la línea del suelo y de su golpe
 const RADIO_CUERPO: float = 0.75
 const COLOR_CERDA: Color = Color(0.27, 0.18, 0.12)          ## cerda marrón oscuro
@@ -78,6 +110,21 @@ var _placas: Array[Node3D] = []              ## testuz, lomo, flancos: una se oc
 var _mat: StandardMaterial3D = null
 var _cuerpo: CuerpoVerraco = null
 var _destello: float = 0.0
+var _modelo: Node3D = null                   ## el jabalí de Meshy (null = primitivas)
+var _ap: AnimationPlayer = null
+var _mallas_modelo: Array[MeshInstance3D] = []
+var _mat_destello: StandardMaterial3D = null
+var clip_actual: String = ""                 ## para las pruebas
+var barda: String = ""                        ## «madera» o «piedra»
+var golpes_debilidad: int = 0
+var agrietada: bool = false
+var _piezas_sanas: Array[MeshInstance3D] = []
+var _piezas_grietas: Array[MeshInstance3D] = []
+var _mat_chamuscado: StandardMaterial3D = null
+var quemado_t: float = 0.0                    ## > 0 mientras el jabalí sigue chamuscado (madera)
+var _lenguas_quemado: Array = []
+var _brasas_quemado: GPUParticles3D = null
+var _mat_quemado: StandardMaterial3D = null
 
 
 ## El cuerpo que reciben los hechizos (capa de reactivos, como los cristales del dragón).
@@ -109,9 +156,10 @@ class CuerpoVerraco extends Area3D:
 
 
 ## Lo monta la pieza `verraco` de Puzle3D: en la casilla `p_celda`, mirando hacia `p_mira` (n, e, s, o).
-func preparar(p_celda: Vector2i, p_mira: String, p_vida: float, p_mundo: Node) -> void:
+func preparar(p_celda: Vector2i, p_mira: String, p_vida: float, p_mundo: Node, p_barda: String = "") -> void:
 	celda = p_celda
 	_mundo = p_mundo
+	barda = p_barda if DEBILIDAD.has(p_barda) else BARDA_POR_DEFECTO
 	vida = p_vida if p_vida > 0.0 else VIDA
 	vida_max = vida
 	match p_mira:
@@ -158,6 +206,7 @@ func _physics_process(delta: float) -> void:
 			if _t >= ATURDIDO_S:
 				_cambiar(Fase.ACECHA)
 	_animar(delta)
+	_seguir_quemado(delta)
 
 
 func _cambiar(nueva: int) -> void:
@@ -324,6 +373,10 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if fase == Fase.MUERTO:
 		return
 	if not sin_armadura:
+		var el: String = hechizo.elemento if hechizo != null else ""
+		if el != "" and el == String(DEBILIDAD.get(barda, "")):
+			_golpe_debilidad()
+			return
 		golpes_sin_efecto += 1
 		Sensacion3D.golpe_sordo(self)
 		if golpes_sin_efecto % 3 == 1:
@@ -335,6 +388,33 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	golpes_dano += 1
 	_destello = 0.1
 	recibir(d * (MULT_NUCLEO if fase == Fase.ATURDIDO else 1.0))
+
+
+## La debilidad de su barda: el primer golpe la agrieta, el GOLPES_DEBILIDAD-ésimo la tira entera. Sin daño a la vida.
+func _golpe_debilidad() -> void:
+	golpes_debilidad += 1
+	_temblar(TEMBLOR_CHOQUE * 0.5)
+	if golpes_debilidad >= GOLPES_DEBILIDAD:
+		PlayLog.event("verraco_barda_rota", {"barda": barda, "golpes": golpes_debilidad})
+		placas_rotas = PLACAS
+		_pintar_placas()
+		_soltar_armadura()
+		return
+	agrietada = true
+	_pintar_grietas()
+	var texto: String = "¡Se agrieta!" if barda == "piedra" else "¡Se chamusca!"
+	Combate3D.flotante(get_parent(), global_position + Vector3(0, 2.0, 0), texto, COLOR_DANO, 1.1)
+	PlayLog.event("verraco_agrieta", {"barda": barda})
+	se_agrieta.emit()
+
+
+func _pintar_grietas() -> void:
+	var hay_grietas: bool = not _piezas_grietas.is_empty()
+	for m in _piezas_sanas:
+		m.visible = not (agrietada and hay_grietas)
+		m.material_overlay = _mat_chamuscado if agrietada and not hay_grietas else null
+	for m in _piezas_grietas:
+		m.visible = agrietada
 
 
 func recibir(d: float) -> void:
@@ -355,6 +435,12 @@ func _morir() -> void:
 	_temblar(TEMBLOR_CHOQUE * 1.5)
 	PlayLog.event("verraco_derrotado", {})
 	derrotado.emit()
+	_apagar_quemado()
+	if _ap != null:
+		_poner_clip(String(CLIPS.get("muerto", "Death")))   # cae de lado con el clip
+		for p in _placas:
+			p.visible = false                                # la barda de cajas no sigue al clip: fuera
+		return
 	var tw: Tween = create_tween()
 	tw.tween_property(_raiz, "scale", Vector3(1.2, 0.05, 1.2), 0.6).set_ease(Tween.EASE_IN)
 
@@ -368,7 +454,11 @@ func reiniciar() -> void:
 	vida = vida_max
 	placas_rotas = 0
 	sin_armadura = false
+	golpes_debilidad = 0
+	agrietada = false
+	_apagar_quemado()
 	_pintar_placas()
+	_pintar_grietas()
 	reinicios += 1
 	_cambiar(Fase.ACECHA)
 
@@ -423,6 +513,151 @@ func _construir() -> void:
 	var cuero := StandardMaterial3D.new()
 	cuero.albedo_color = COLOR_PLACA
 	cuero.roughness = 0.9
+	var escena: PackedScene = load(RUTA_MODELO) as PackedScene if MODELO_JABALI and ResourceLoader.exists(RUTA_MODELO) else null
+	if escena != null:
+		_montar_modelo(escena, cuero)
+	else:
+		_construir_primitivas(oscuro, cuero)
+	_cuerpo = CuerpoVerraco.new()
+	_cuerpo.name = "Cuerpo"
+	add_child(_cuerpo)
+	_cuerpo.montar(self)
+
+
+## El jabalí de Meshy: escalado a LARGO_MODELO, pies en y = 0 y centrado; la barda de cajas se ajusta a su talla.
+func _montar_modelo(escena: PackedScene, cuero: Material) -> void:
+	_modelo = escena.instantiate() as Node3D
+	_modelo.name = "Jabali"
+	_raiz.add_child(_modelo)
+	var caja: AABB = _caja_modelo(_modelo)
+	var k: float = LARGO_MODELO / maxf(caja.size.z, 0.01)
+	_modelo.scale = Vector3.ONE * k
+	_modelo.position = Vector3(-caja.get_center().x * k, -caja.position.y * k, -caja.get_center().z * k)
+	for n in _modelo.find_children("*", "MeshInstance3D", true, false):
+		_mallas_modelo.append(n as MeshInstance3D)
+	_ap = _modelo.find_child("AnimationPlayer", true, false) as AnimationPlayer
+	if _ap != null:
+		for nombre in [CLIPS.get("acecha", ""), CLIPS.get("pose", ""), CLIPS.get("embiste", "")]:
+			if _ap.has_animation(String(nombre)):
+				_ap.get_animation(String(nombre)).loop_mode = Animation.LOOP_LINEAR
+		_poner_clip(String(CLIPS.get("acecha", "Idle")))
+	_mat_destello = StandardMaterial3D.new()
+	_mat_destello.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_destello.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_destello.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	_mat_destello.albedo_color = Color(1, 1, 1, 0.6)
+	_cabeza = Node3D.new()
+	_cabeza.name = "Cabeza"
+	_raiz.add_child(_cabeza)
+	if _montar_barda():
+		return
+	var ancho: float = caja.size.x * k
+	var alto: float = caja.size.y * k
+	var largo: float = LARGO_MODELO
+	_cabeza.position = Vector3(0.0, alto * 0.62, largo * 0.33)
+	_placa("PlacaTestuz", cuero, _cabeza, [[Vector3(ancho * 0.5, 0.12, largo * 0.14), Vector3(0.0, 0.0, 0.0)]])
+	_placa("PlacaLomo", cuero, _raiz, [[Vector3(ancho * 0.75, 0.12, largo * 0.36), Vector3(0.0, alto * 0.78, -largo * 0.05)]])
+	_placa("PlacaFlancos", cuero, _raiz, [[Vector3(0.08, alto * 0.3, largo * 0.34), Vector3(-ancho * 0.42, alto * 0.48, -largo * 0.03)],
+		[Vector3(0.08, alto * 0.3, largo * 0.34), Vector3(ancho * 0.42, alto * 0.48, -largo * 0.03)]])
+
+
+## La barda de Meshy de `barda` colgada de los huesos del jabalí (BoneAttachment3D): sigue a los clips.
+## Las piezas vienen en el espacio del modelo del jabalí (encajar_barda.py), así que cada una se pone con la inversa del reposo
+## de su hueso. La flanquera derecha es la izquierda reflejada. Devuelve false si falta el GLB (se usan las cajas).
+func _montar_barda() -> bool:
+	var ruta: String = RUTA_BARDA % barda
+	var sk: Skeleton3D = _modelo.find_child("Skeleton3D", true, false) as Skeleton3D
+	if sk == null or not ResourceLoader.exists(ruta):
+		return false
+	var sanas: Dictionary = _piezas_de(ruta)
+	var grietas: Dictionary = _piezas_de(RUTA_BARDA_GRIETAS % barda) if ResourceLoader.exists(RUTA_BARDA_GRIETAS % barda) else {}
+	# skeleton respecto a la raíz del GLB (las piezas están en el espacio de esa raíz)
+	var sk_rel := Transform3D.IDENTITY
+	var p: Node = sk
+	while p != _modelo and p is Node3D:
+		sk_rel = (p as Node3D).transform * sk_rel
+		p = p.get_parent()
+	var espejo := Transform3D(Basis.from_scale(Vector3(-1, 1, 1)), Vector3.ZERO)
+	for nombre in ORDEN_PIEZAS:
+		if not sanas.has(nombre):
+			continue
+		var hueso: int = sk.find_bone(String(HUESO_PIEZA[nombre]))
+		if hueso < 0:
+			continue
+		var ba := BoneAttachment3D.new()
+		ba.name = "Barda_" + String(nombre)
+		ba.bone_name = String(HUESO_PIEZA[nombre])
+		sk.add_child(ba)
+		var inv: Transform3D = (sk_rel * sk.get_bone_global_rest(hueso)).affine_inverse()
+		var lados: Array = [Transform3D.IDENTITY, espejo] if nombre == "flanquera" else [Transform3D.IDENTITY]
+		for lado in lados:
+			for par in [[sanas, _piezas_sanas], [grietas, _piezas_grietas]]:
+				var fuente: Dictionary = par[0]
+				if not fuente.has(nombre):
+					continue
+				var m := MeshInstance3D.new()
+				m.name = String(nombre) + ("_grieta" if fuente == grietas else "")
+				m.mesh = fuente[nombre][0] as Mesh
+				m.transform = inv * (lado as Transform3D) * (fuente[nombre][1] as Transform3D)
+				ba.add_child(m)
+				(par[1] as Array).append(m)
+		_placas.append(ba)
+	_mat_chamuscado = StandardMaterial3D.new()
+	_mat_chamuscado.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_chamuscado.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_chamuscado.albedo_color = COLOR_CHAMUSCADO                          # madera chamuscada (no hay modelo quemado)
+	_pintar_grietas()
+	return not _placas.is_empty()
+
+
+## {nombre de pieza: [Mesh, transform respecto a la raíz del GLB]} de un GLB de barda.
+func _piezas_de(ruta: String) -> Dictionary:
+	var out: Dictionary = {}
+	var escena: PackedScene = load(ruta) as PackedScene
+	if escena == null:
+		return out
+	var raiz: Node3D = escena.instantiate() as Node3D
+	for n in raiz.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var q: Node = n
+		while q != raiz and q is Node3D:
+			t = (q as Node3D).transform * t
+			q = q.get_parent()
+		for nombre in ORDEN_PIEZAS:
+			if String(n.name).begins_with(String(nombre)):
+				out[nombre] = [(n as MeshInstance3D).mesh, t]     # el recurso, no el nodo (la escena se libera aquí)
+	raiz.free()
+	return out
+
+
+## Caja de las mallas de `raiz` en su propio espacio (sin estar en el árbol todavía).
+func _caja_modelo(raiz: Node3D) -> AABB:
+	var caja := AABB()
+	var hay: bool = false
+	for n in raiz.find_children("*", "MeshInstance3D", true, false):
+		var t := Transform3D.IDENTITY
+		var p: Node = n
+		while p != raiz and p is Node3D:
+			t = (p as Node3D).transform * t
+			p = p.get_parent()
+		var c: AABB = t * (n as MeshInstance3D).get_aabb()
+		caja = c if not hay else caja.merge(c)
+		hay = true
+	return caja
+
+
+func _poner_clip(nombre: String) -> void:
+	if _ap == null or nombre == clip_actual or not _ap.has_animation(nombre):
+		return
+	clip_actual = nombre
+	_ap.speed_scale = VEL_CLIP_GALOPE if nombre == String(CLIPS.get("embiste", "")) else 1.0
+	_ap.play(nombre, 0.15)
+	if nombre == String(CLIPS.get("aturdido", "")) and _ap.has_animation(String(CLIPS.get("acecha", ""))):
+		_ap.queue(String(CLIPS.get("acecha", "")))
+
+
+## El jabalí de primitivas de antes (MODELO_JABALI = false o sin GLB).
+func _construir_primitivas(oscuro: Material, cuero: Material) -> void:
 	_caja("Lomo", Vector3(1.1, 0.9, 1.7), Vector3(0.0, 0.95, 0.0), _mat, _raiz)
 	_caja("Cruz", Vector3(1.0, 0.35, 0.6), Vector3(0.0, 1.5, 0.45), _mat, _raiz)            # la joroba del jabalí
 	for x in [-0.35, 0.35]:
@@ -443,15 +678,207 @@ func _construir() -> void:
 	_placa("PlacaTestuz", cuero, _cabeza, [[Vector3(0.86, 0.2, 0.55), Vector3(0.0, 0.36, 0.2)]])
 	_placa("PlacaLomo", cuero, _raiz, [[Vector3(1.2, 0.14, 1.2), Vector3(0.0, 1.43, -0.15)]])
 	_placa("PlacaFlancos", cuero, _raiz, [[Vector3(0.1, 0.65, 1.3), Vector3(-0.58, 0.95, 0.0)], [Vector3(0.1, 0.65, 1.3), Vector3(0.58, 0.95, 0.0)]])
-	_cuerpo = CuerpoVerraco.new()
-	_cuerpo.name = "Cuerpo"
-	add_child(_cuerpo)
-	_cuerpo.montar(self)
 
 
 func _pintar_placas() -> void:
 	for i in range(_placas.size()):
-		_placas[i].visible = i >= placas_rotas
+		var ver: bool = i >= placas_rotas
+		if _placas[i].visible and not ver and _modelo != null:
+			_soltar_pieza(_placas[i])
+		_placas[i].visible = ver
+
+
+## Una pieza de la barda que se suelta: una copia (`PiezaSuelta`) cae de verdad al suelo y allí hace lo suyo; la de verdad solo se oculta.
+## PIEDRA: rebota, se queda un momento y se desmorona en polvo. MADERA que ha recibido fuego (o siempre, con MADERA_ARDE_SIEMPRE): se prende en el
+## suelo, se carboniza y se consume; si se la arrancó un choque sin fuego, cae y se desvanece. Si se suelta ardiendo, el jabalí se queda chamuscado un rato.
+func _soltar_pieza(pieza: Node3D) -> void:
+	if not is_inside_tree() or get_parent() == null:
+		return
+	var arde: bool = barda == "madera" and (golpes_debilidad > 0 or MADERA_ARDE_SIEMPRE)
+	for m in pieza.get_children():
+		if not (m is MeshInstance3D) or not (m as MeshInstance3D).visible:
+			continue
+		var p := PiezaSuelta.new()
+		get_parent().add_child(p)
+		p.empezar(m as MeshInstance3D, global_position, global_position.y, barda, arde)
+	if arde:
+		_empezar_quemado()
+
+
+## El jabalí chamuscado tras soltar la barda de madera ardiendo: dos lamidas pequeñas en el lomo, unas brasas y la piel algo
+## oscurecida, que se van apagando en QUEMADO_S. Solo se ve (no quema ni hace daño).
+func _empezar_quemado() -> void:
+	if _modelo == null or QUEMADO_S <= 0.0:
+		return
+	quemado_t = QUEMADO_S
+	if not _lenguas_quemado.is_empty():
+		return
+	var sk: Skeleton3D = _modelo.find_child("Skeleton3D", true, false) as Skeleton3D
+	if sk == null:
+		return
+	for d in LENGUAS_QUEMADO:
+		var h: int = sk.find_bone(String(d[0]))
+		if h < 0:
+			continue
+		var llama: FuegoToy = VfxReaccion3D.llama_vertical(self, Vector3.ZERO, 0.3, 0.9, 0.0, -1.0)   # tamaño de referencia de FuegoToy, y se escala
+		llama.name = "Quemado_" + String(d[0])
+		llama.chispas = 0.0
+		llama_limpia(llama)
+		var k: float = float(d[2])
+		llama.scale = Vector3(k * 0.8, k, k * 0.8)
+		_lenguas_quemado.append({"nodo": llama, "hueso": h, "sube": float(d[1]), "sk": sk})
+	_brasas_quemado = VfxPuzle._emisor(self, Vector3(0.0, LARGO_MODELO * 0.42, 0.0), "brasa", 8, 1.0, 0.05, 0.45,
+		{"color": Color(1.0, 0.36, 0.08, 1.0), "aditivo": true, "hdr": 1.6, "gravedad": 0.9, "abanico": 25.0, "continuo": true, "radio_emision": LARGO_MODELO * 0.18})
+	_mat_quemado = StandardMaterial3D.new()
+	_mat_quemado.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mat_quemado.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_quemado.albedo_color = Color(0.04, 0.02, 0.01, 0.0)
+
+
+func _seguir_quemado(delta: float) -> void:
+	if quemado_t <= 0.0 and _lenguas_quemado.is_empty():
+		return
+	quemado_t = maxf(0.0, quemado_t - delta)
+	var f: float = clampf(quemado_t / maxf(QUEMADO_S * 0.35, 0.01), 0.0, 1.0)      # se apaga en el último tercio
+	if _mat_quemado != null:
+		_mat_quemado.albedo_color.a = QUEMADO_OSCURO * f
+	for l in _lenguas_quemado:
+		var n: FuegoToy = l["nodo"] as FuegoToy
+		var sk: Skeleton3D = l["sk"] as Skeleton3D
+		if n != null and is_instance_valid(n) and is_instance_valid(sk) and sk.is_inside_tree():
+			n.global_position = (sk.global_transform * sk.get_bone_global_pose(int(l["hueso"]))).origin + Vector3.UP * float(l["sube"])
+	if quemado_t <= 0.0:
+		_apagar_quemado()
+
+
+func _apagar_quemado() -> void:
+	quemado_t = 0.0
+	for l in _lenguas_quemado:
+		var n: FuegoToy = l["nodo"] as FuegoToy
+		if n != null and is_instance_valid(n):
+			n.morir()
+	_lenguas_quemado.clear()
+	if _brasas_quemado != null and is_instance_valid(_brasas_quemado):
+		_brasas_quemado.emitting = false
+		var b: GPUParticles3D = _brasas_quemado
+		get_tree().create_timer(1.2, false).timeout.connect(func() -> void: if is_instance_valid(b): b.queue_free())
+	_brasas_quemado = null
+	_mat_quemado = null
+
+
+## Las lamidas de FuegoToy del verraco: sin las partes de suelo del pilar (ArdiendoToy.quitar_suelo) y sin los aros de choque de su base
+## (Cuerpo/Adorno/AroBase*), que vistos desde arriba salían como dianas naranjas sobre la pieza y el lomo.
+static func llama_limpia(llama: FuegoToy) -> void:
+	ArdiendoToy.quitar_suelo(llama)
+	var adorno: Node = llama.get_node_or_null("Cuerpo/Adorno")
+	if adorno == null:
+		return
+	for n in adorno.get_children():
+		if n is Node3D and String(n.name).begins_with("AroBase"):
+			(n as Node3D).visible = false
+
+
+## Una pieza suelta de la barda, en el mundo (hermana del verraco). Cae con gravedad desde donde estaba, girando, hacia fuera del cuerpo.
+class PiezaSuelta extends Node3D:
+	var malla: MeshInstance3D = null
+	var barda: String = ""
+	var arde: bool = false
+	var suelo_y: float = 0.0
+	var vel: Vector3 = Vector3.ZERO
+	var giro: Vector3 = Vector3.ZERO
+	var botes: int = 0
+	var fase: String = "cae"                    ## cae → suelo → (arde) → fin
+	var t: float = 0.0
+	var llamas: Array = []
+	var brasas: GPUParticles3D = null
+	var mat_carbon: StandardMaterial3D = null
+
+	func empezar(m: MeshInstance3D, centro_cuerpo: Vector3, p_suelo: float, p_barda: String, p_arde: bool) -> void:
+		add_to_group("verraco_pieza_suelta")
+		barda = p_barda
+		arde = p_arde
+		suelo_y = p_suelo
+		var c: Vector3 = m.global_transform * m.get_aabb().get_center()      # el pivote, en el centro de la pieza (su origen es el del modelo)
+		global_position = c
+		malla = MeshInstance3D.new()
+		malla.mesh = m.mesh
+		malla.material_overlay = m.material_overlay
+		add_child(malla)
+		malla.global_transform = m.global_transform
+		var fuera: Vector3 = (c - centro_cuerpo) * Vector3(1, 0, 1)
+		fuera = fuera.normalized() if fuera.length() > 0.05 else Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized()
+		vel = fuera * randf_range(1.4, 2.2) + Vector3.UP * randf_range(1.2, 2.0)
+		giro = Vector3(randf_range(-4, 4), randf_range(-2, 2), randf_range(-4, 4))
+
+	func _process(delta: float) -> void:
+		t += delta
+		match fase:
+			"cae":
+				vel.y -= 14.0 * delta
+				global_position += vel * delta
+				rotation += giro * delta
+				if global_position.y <= suelo_y + 0.12 and vel.y < 0.0:
+					global_position.y = suelo_y + 0.12
+					if barda == "piedra" and botes == 0:
+						botes = 1                              # un bote seco: la piedra pesa
+						vel = Vector3(vel.x * 0.45, -vel.y * 0.32, vel.z * 0.45)
+						giro *= 0.4
+						Sensacion3D.golpe_sordo(self)
+					else:
+						_al_suelo()
+			"suelo":
+				if barda == "piedra" and t >= Verraco3D.PIEDRA_REPOSO_S:
+					VfxPuzle._emisor(get_parent(), global_position, "polvo", 10, 0.9, 0.5, 1.0,
+						{"color": Color(0.62, 0.6, 0.58, 0.65), "gravedad": 0.0, "abanico": 80.0, "direccion": Vector3(0, 0.3, 0), "crece": true, "radio_emision": 0.25, "amortigua": 1.6})
+					VfxPuzle._emisor(get_parent(), global_position, "piedrecitas", 10, 0.7, 0.1, 2.0,
+						{"color": Color(0.55, 0.53, 0.5, 1.0), "gravedad": -9.0, "abanico": 70.0, "radio_emision": 0.25})
+					_fin(0.3)
+				elif barda == "madera" and not arde and t >= 0.6:
+					_fin(0.5)
+			"arde":
+				var k: float = clampf(t / Verraco3D.MADERA_ARDE_S, 0.0, 1.0)
+				if mat_carbon != null:
+					mat_carbon.albedo_color.a = 0.85 * k              # se va carbonizando
+				if t >= Verraco3D.MADERA_ARDE_S:
+					for l in llamas:
+						if is_instance_valid(l):
+							(l as FuegoToy).morir()
+					if brasas != null and is_instance_valid(brasas):
+						brasas.emitting = false
+					_fin(0.8)
+
+	func _al_suelo() -> void:
+		vel = Vector3.ZERO
+		t = 0.0
+		fase = "suelo"
+		if not arde:
+			return
+		# se prende: lamidas de FuegoToy repartidas por la pieza, brasas y la madera que se oscurece
+		fase = "arde"
+		var tam: Vector3 = malla.get_aabb().size * malla.global_transform.basis.get_scale()
+		var n: int = 2 if maxf(tam.x, tam.z) > 0.7 else 1
+		for i in n:
+			var off := Vector3(randf_range(-0.2, 0.2), 0.0, randf_range(-0.2, 0.2)) * maxf(tam.x, tam.z)
+			var llama: FuegoToy = VfxReaccion3D.llama_vertical(get_parent(), (get_parent() as Node3D).to_local(global_position + off - Vector3(0, 0.1, 0)),
+				0.3, 0.9, 0.35 if i == 0 else 0.0, Verraco3D.MADERA_ARDE_S + 0.6)
+			llama.chispas = 0.0
+			Verraco3D.llama_limpia(llama)
+			var e: float = Verraco3D.LLAMA_PIEZA * randf_range(0.85, 1.15)
+			llama.scale = Vector3(e * 0.9, e, e * 0.9)
+			llamas.append(llama)
+		brasas = VfxPuzle._emisor(self, Vector3.ZERO, "brasa", 10, 1.0, 0.045, 0.6,
+			{"color": Color(1.0, 0.36, 0.08, 1.0), "aditivo": true, "hdr": 1.8, "gravedad": 1.2, "abanico": 30.0, "continuo": true, "radio_emision": 0.25})
+		mat_carbon = StandardMaterial3D.new()
+		mat_carbon.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat_carbon.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat_carbon.albedo_color = Color(0.05, 0.02, 0.01, 0.0)
+		malla.material_overlay = mat_carbon
+
+	func _fin(s: float) -> void:
+		fase = "fin"
+		var tw: Tween = create_tween()
+		tw.tween_property(malla, "scale", malla.scale * Vector3(1.0, 0.05, 1.0) * 0.6, s).set_ease(Tween.EASE_IN)
+		tw.tween_callback(queue_free)
 
 
 func _orientar() -> void:
@@ -482,6 +909,15 @@ func _animar(_delta: float) -> void:
 			return
 	if fase != Fase.ATURDIDO:
 		_raiz.rotation.z = 0.0
+	if _modelo != null:
+		# El clip hace el galope y la cabeza; aquí solo la inclinación de la pose y el tambaleo.
+		var clave: String = {Fase.ACECHA: "acecha", Fase.POSE: "pose", Fase.EMBISTE: "embiste", Fase.ATURDIDO: "aturdido"}.get(fase, "acecha")
+		_poner_clip(String(CLIPS.get(clave, "")))
+		_raiz.rotation.x = inclina * 0.5
+		var flash: Material = _mat_destello if _destello > 0.0 else _mat_quemado
+		for m in _mallas_modelo:
+			m.material_overlay = flash
+		return
 	_raiz.rotation.x = inclina
 	_raiz.position.y = sube
 	_cabeza.rotation.x = cabeza_x

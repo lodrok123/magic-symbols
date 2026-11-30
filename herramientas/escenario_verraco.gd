@@ -8,9 +8,15 @@ extends "res://herramientas/escenario_base.gd"
 ##   6. la voltereta a 0,4 s de arrancar no da tiempo bruja; a 0,2 s, sí;
 ##   7. al morir la jugadora vuelve a su sitio entero y con la armadura puesta (G1);
 ##   8. D1: un goblin empujado fuerte contra la pared pierde vida y queda aturdido; empujado flojo, no.
+##   9. (30/11) la barda de PIEDRA y la de MADERA, colgadas de los huesos del jabalí: los otros elementos no le hacen nada; el 1.er golpe de su
+##      debilidad (tierra / fuego) la agrieta (piedra: piezas agrietadas a la vista; madera: chamuscada) sin quitar vida; el 2.º la tira entera;
+##      después ese elemento ya hace daño; al reiniciar vuelve entera y sin grietas. Por defecto el verraco lleva la de piedra.
+##  10. (30/11) las piezas sueltas: la piedra cae con un bote y se desmorona; la madera con fuego se prende en el suelo y se consume, y el jabalí queda
+##      chamuscado QUEMADO_S (lamidas en el lomo); la madera arrancada por un choque sin fuego no arde.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_verraco.gd
 
 const RUTA: String = "res://escenas/PruebaSalaVerraco.tscn"
+const ELEMENTO: Dictionary = {"fire": "fuego", "water": "agua", "earth": "tierra"}    ## runa → `Hechizo.elemento`
 var vr: Verraco3D = null
 var j: Jugador3D = null
 
@@ -46,16 +52,18 @@ func _escenario() -> void:
 		return
 	Repertoire.activate_all()
 	var fuego: Hechizo = Hechizo.construir(load("res://nucleo/fire_rune.tres") as RuneData, {"flecha": 1})
-	# --- 1 · con armadura ---
+	# --- 1 · con armadura (los elementos que NO son su debilidad; la debilidad va en la 9) ---
 	var elementos: Array = ["fire", "water", "earth"]
+	var no_debiles: Array = elementos.filter(func(e: String) -> bool: return ELEMENTO[e] != String(Verraco3D.DEBILIDAD.get(vr.barda, "")))
 	var sin_dano: bool = true
 	var v0: float = vr.vida
 	var golpes0: int = vr.golpes_sin_efecto
-	for e in elementos:
+	for e in no_debiles:
 		var rd: RuneData = load("res://nucleo/%s_rune.tres" % e) as RuneData
 		vr.on_spell_hit(rd, Vector3.LEFT, Hechizo.construir(rd, {"flecha": 1}))
 		sin_dano = sin_dano and is_equal_approx(vr.vida, v0)
-	_ok("1 con armadura: fuego, agua y tierra no le quitan vida", sin_dano and vr.golpes_sin_efecto == golpes0 + 3 and not vr.sin_armadura and vr.placas_rotas == 0)
+	_ok("1 con armadura de %s: %s no le quitan vida ni la agrietan" % [vr.barda, str(no_debiles)], sin_dano and vr.golpes_sin_efecto == golpes0 + no_debiles.size()
+		and not vr.sin_armadura and vr.placas_rotas == 0 and not vr.agrietada)
 	# --- 2 · contra la pared (la jugadora junto a ella: la embestida se pasa 2 casillas y llega al muro) ---
 	await _poner(Vector2i(6, 2), Vector2i(2, 2))
 	var en_pose: bool = await _esperar_fase(Verraco3D.Fase.POSE, 2.0)
@@ -173,3 +181,93 @@ func _escenario() -> void:
 	g._empuje = Vector3(-9.0, 0, 0)                         # fuerte, hacia la pared oeste
 	await avanzar_s(0.8)
 	_ok("8 D1: empujado fuerte contra la pared pierde vida y queda aturdido", g.choques_pared == 1 and g.health < 100.0, "choques %d · vida %.1f" % [g.choques_pared, g.health])
+	# --- 9 · barda de piedra y de madera: debilidad ---
+	_ok("9 el verraco de la sala lleva la barda que pide el mapa (barda=madera); sin parámetro sería piedra", vr.barda == "madera" and Verraco3D.BARDA_POR_DEFECTO == "piedra")
+	var runa_de: Dictionary = {"tierra": "earth", "fuego": "fire"}
+	for b in ["piedra", "madera"]:
+		var v := Verraco3D.new()
+		v.name = "Verraco_" + b
+		maqueta.add_child(v)
+		v.preparar(Vector2i(10, 6), "s", 90.0, maqueta, b)
+		v.set_physics_process(false)
+		await avanzar(2)
+		var n_grietas: int = 4 if b == "piedra" else 0                # flanquera izq. y der., lomera, testera
+		_ok("9 %s: tres piezas de Meshy colgadas de los huesos (4 mallas, %d agrietadas)" % [b, n_grietas],
+			v._placas.size() == 3 and v._piezas_sanas.size() == 4 and v._piezas_grietas.size() == n_grietas and v._placas.all(func(p: Node) -> bool: return p is BoneAttachment3D),
+			"placas %d · sanas %d · grietas %d" % [v._placas.size(), v._piezas_sanas.size(), v._piezas_grietas.size()])
+		var debil: String = String(Verraco3D.DEBILIDAD[b])
+		var otro: String = "agua"
+		var rd_otro: RuneData = load("res://nucleo/water_rune.tres") as RuneData
+		v.on_spell_hit(rd_otro, Vector3.LEFT, Hechizo.construir(rd_otro, {"flecha": 1}))
+		_ok("9 %s: el %s no la agrieta" % [b, otro], not v.agrietada and v.golpes_debilidad == 0 and is_equal_approx(v.vida, 90.0))
+		var rd: RuneData = load("res://nucleo/%s_rune.tres" % runa_de[debil]) as RuneData
+		var hz: Hechizo = Hechizo.construir(rd, {"flecha": 1})
+		v.on_spell_hit(rd, Vector3.LEFT, hz)
+		var hay: bool = v._piezas_sanas.size() == 4 and v._piezas_grietas.size() == n_grietas      # (sin piezas, los «all» de abajo pasarían en vacío)
+		var se_ve: bool = false
+		if b == "piedra":
+			se_ve = hay and v._piezas_grietas.all(func(m: Node3D) -> bool: return m.visible) and v._piezas_sanas.all(func(m: Node3D) -> bool: return not m.visible)
+		else:
+			se_ve = hay and v._piezas_sanas.all(func(m: MeshInstance3D) -> bool: return m.visible and m.material_overlay != null)
+		_ok("9 %s: 1.er golpe de %s la agrieta sin quitar vida (%s)" % [b, debil, "piezas agrietadas" if b == "piedra" else "chamuscada"],
+			v.agrietada and not v.sin_armadura and is_equal_approx(v.vida, 90.0) and se_ve)
+		v.on_spell_hit(rd, Vector3.LEFT, hz)
+		_ok("9 %s: 2.º golpe de %s la tira entera (sin armadura, sin quitar vida)" % [b, debil],
+			v.sin_armadura and v.placas_rotas == Verraco3D.PLACAS and v._placas.all(func(p: Node3D) -> bool: return not p.visible) and is_equal_approx(v.vida, 90.0))
+		v.on_spell_hit(rd, Vector3.LEFT, hz)
+		_ok("9 %s: sin armadura, la %s ya le quita vida" % [b, debil], v.vida < 90.0, "vida %.1f" % v.vida)
+		v.reiniciar()
+		_ok("9 %s: al reiniciar vuelve entera y sin grietas" % b, hay and not v.agrietada and v.golpes_debilidad == 0 and not v.sin_armadura
+			and v._placas.all(func(p: Node3D) -> bool: return p.visible) and v._piezas_sanas.all(func(m: MeshInstance3D) -> bool: return m.visible and m.material_overlay == null))
+		v.queue_free()
+	# --- 10 · cómo caen las piezas: la piedra rebota y se desmorona; la madera con fuego arde en el suelo y el jabalí queda chamuscado un rato ---
+	for b in ["piedra", "madera"]:
+		for n in get_nodes_in_group("verraco_pieza_suelta"):
+			n.queue_free()
+		await avanzar(1)
+		var v := Verraco3D.new()
+		v.name = "VerracoCae_" + b
+		maqueta.add_child(v)
+		v.preparar(Vector2i(10, 6), "s", 90.0, maqueta, b)
+		v.set_physics_process(false)
+		await avanzar(2)
+		var rd: RuneData = load("res://nucleo/%s_rune.tres" % ("earth" if b == "piedra" else "fire")) as RuneData
+		var hz: Hechizo = Hechizo.construir(rd, {"flecha": 1})
+		v.on_spell_hit(rd, Vector3.LEFT, hz)
+		v.on_spell_hit(rd, Vector3.LEFT, hz)                   # 2.º golpe: la barda entera cae
+		var sueltas: Array = get_nodes_in_group("verraco_pieza_suelta")
+		_ok("10 %s: al caer la barda salen 4 piezas sueltas al mundo" % b, sueltas.size() == 4, "%d" % sueltas.size())
+		var y0: float = v.global_position.y
+		await avanzar_s(0.9)
+		sueltas = get_nodes_in_group("verraco_pieza_suelta")
+		var en_suelo: bool = sueltas.all(func(p: Node3D) -> bool: return p.get("fase") != "cae" and absf(p.global_position.y - (y0 + 0.12)) < 0.05)
+		if b == "piedra":
+			_ok("10 piedra: caen al suelo con un bote", en_suelo and sueltas.all(func(p: Node) -> bool: return int(p.get("botes")) == 1), str(sueltas.map(func(p: Node) -> String: return "%s/%d" % [p.get("fase"), int(p.get("botes"))])))
+			await avanzar_s(Verraco3D.PIEDRA_REPOSO_S + 0.6)
+			_ok("10 piedra: se desmoronan y desaparecen", get_nodes_in_group("verraco_pieza_suelta").is_empty(), "%d quedan" % get_nodes_in_group("verraco_pieza_suelta").size())
+			_ok("10 piedra: el jabalí no queda chamuscado", v.quemado_t == 0.0 and v._lenguas_quemado.is_empty())
+		else:
+			v._animar(0.0)                                          # (sin _physics_process: la capa se pone a mano)
+			var con_fuego: bool = sueltas.all(func(p: Node) -> bool: return p.get("fase") == "arde" and not (p.get("llamas") as Array).is_empty())
+			_ok("10 madera: caen al suelo y se prenden (FuegoToy en cada pieza)", en_suelo and con_fuego, str(sueltas.map(func(p: Node) -> String: return "%s/%d" % [p.get("fase"), (p.get("llamas") as Array).size()])))
+			_ok("10 madera: el jabalí queda chamuscado (%d lamidas en el lomo, %.0f s)" % [Verraco3D.LENGUAS_QUEMADO.size(), Verraco3D.QUEMADO_S],
+				v.quemado_t > 0.0 and v._lenguas_quemado.size() == Verraco3D.LENGUAS_QUEMADO.size() and v._brasas_quemado != null and v._mallas_modelo[0].material_overlay == v._mat_quemado,
+				"t %.1f · lamidas %d" % [v.quemado_t, v._lenguas_quemado.size()])
+			await avanzar_s(Verraco3D.MADERA_ARDE_S + 0.6)
+			_ok("10 madera: se consumen y desaparecen", get_nodes_in_group("verraco_pieza_suelta").is_empty(), "%d quedan" % get_nodes_in_group("verraco_pieza_suelta").size())
+			v._seguir_quemado(Verraco3D.QUEMADO_S)              # (sin _physics_process: el reloj a mano)
+			v._animar(0.0)
+			_ok("10 madera: pasado QUEMADO_S el jabalí se apaga", v.quemado_t == 0.0 and v._lenguas_quemado.is_empty() and v._mallas_modelo[0].material_overlay == null)
+		v.queue_free()
+	# madera arrancada por un choque, sin fuego: no arde
+	var vc := Verraco3D.new()
+	maqueta.add_child(vc)
+	vc.preparar(Vector2i(10, 6), "s", 90.0, maqueta, "madera")
+	vc.set_physics_process(false)
+	await avanzar(2)
+	vc.placas_rotas = 1
+	vc._pintar_placas()
+	await avanzar_s(0.9)
+	var sc: Array = get_nodes_in_group("verraco_pieza_suelta")
+	_ok("10 madera arrancada por un choque (sin fuego): cae y no arde", not sc.is_empty() and sc.all(func(p: Node) -> bool: return p.get("fase") != "arde") and vc.quemado_t == 0.0, "%d piezas" % sc.size())
+	vc.queue_free()
