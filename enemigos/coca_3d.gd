@@ -439,6 +439,7 @@ func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node, p
 	_construir_marcas()
 	_dibujar(0.0)
 	_registrar_pozas()
+	AmbienteZona.pedir_tipo(_mundo, "lago")                    # 30/11: en su lago suena agua fluyendo, bajito, en vez del goteo de la cueva
 	presentacion = PresentacionJefe.crear(self, EPITETO_JEFE, NOMBRE_JEFE)
 	presentacion.offset = Vector2(0.0, BARRA_BAJA)
 

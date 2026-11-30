@@ -21,7 +21,13 @@ static var TIPO_POR_LUZ: Dictionary = {
 	"cueva": "cueva", "cueva_lava": "cueva", "cueva_goblin": "cueva", "cueva_hielo": "cueva", "cueva_ruinas": "cueva",
 	"santuario": "sala"}
 static var TIPO_DEFECTO: String = "bosque"                           ## una luz que no está en la tabla
-const SONIDO_POR_TIPO: Dictionary = {"bosque": "amb_bosque", "cueva": "amb_cueva", "sala": "amb_sala", "grillos": "amb_grillos"}
+const SONIDO_POR_TIPO: Dictionary = {"bosque": "amb_bosque", "cueva": "amb_cueva", "sala": "amb_sala", "grillos": "amb_grillos", "lago": "amb_lago"}
+## 30/11 (Pablo, en el lago de la Coca: «el sonido del agua es muy irritante; usa el agua fluyendo pero más sutil»): el tipo «lago» sustituye el goteo de la cueva por el bucle de agua
+## fluyendo (el ambiente «agua» de `Sfx3D.AMBIENTES`, la referencia de Pablo), bastante más bajo que las otras capas. No sale de la luz de la zona: lo pide quien monta la sala con
+## `AmbienteZona.pedir_tipo(maqueta, "lago")` (lo hace `Coca3D.preparar`). `Sfx.AJUSTES["amb_lago"]` manda sobre `DB_LAGO`, como en las demás.
+## El archivo de referencia viene muy bajo (−37 dBFS de media; el bucle de cueva, −20): con −12 dB queda unos 11 dB por debajo de lo que sonaba el goteo.
+static var DB_LAGO: float = -12.0
+const META_TIPO: StringName = &"ambiente_tipo"
 const SONIDO_PAJAROS: String = "amb_pajaros"
 
 var tipo_actual: String = ""                  ## el tipo de zona de ahora ("" = aún ninguno)
@@ -45,6 +51,24 @@ static func montar(maqueta: Node) -> AmbienteZona:
 	a._m = maqueta
 	maqueta.add_child(a)
 	return a
+
+
+## Fija el tipo de ambiente de toda la sala, diga lo que diga la luz de la zona ("" lo quita). Vale antes o después de montar el nodo.
+static func pedir_tipo(maqueta: Node, tipo: String) -> void:
+	if maqueta == null or not is_instance_valid(maqueta):
+		return
+	if tipo == "":
+		maqueta.remove_meta(META_TIPO)
+	else:
+		maqueta.set_meta(META_TIPO, tipo)
+
+
+## Los dB de una capa: los del catálogo de `Sfx` (o su ajuste en vivo); el lago, `DB_LAGO`.
+static func db_de_capa(clave: String) -> float:
+	var sonido: String = String(SONIDO_POR_TIPO[clave])
+	if clave == "lago":
+		return float(Sfx.AJUSTES.get(sonido, DB_LAGO))
+	return Sfx.db_de(sonido)
 
 
 ## El tipo de zona de una luz de `LuzZona3D.ZONAS`.
@@ -94,6 +118,8 @@ func reproductor(clave: String) -> AudioStreamPlayer:
 
 
 func _tipo_ahora() -> String:
+	if _m != null and is_instance_valid(_m) and _m.has_meta(META_TIPO) and SONIDO_POR_TIPO.has(String(_m.get_meta(META_TIPO))):
+		return String(_m.get_meta(META_TIPO))
 	var luz: String = ""
 	if _zonas != null and is_instance_valid(_zonas) and _zonas.has_method("luz_actual"):
 		luz = String(_zonas.call("luz_actual"))
@@ -124,15 +150,16 @@ func _mover_capas(metas: Dictionary, dt: float) -> void:
 				p.queue_free()
 				c["p"] = null
 			else:
-				p.volume_db = Sfx.db_de(String(SONIDO_POR_TIPO[clave])) + linear_to_db(nivel)
+				p.volume_db = db_de_capa(String(clave)) + linear_to_db(nivel)
 		_capas[clave] = c
 		if nivel <= 0.0 and float(c["meta"]) <= 0.0 and c["p"] == null:
 			_capas.erase(clave)
 
 
 func _arrancar(sonido: String) -> AudioStreamPlayer:
-	var flujo: AudioStream = Sfx.flujo_en_bucle(sonido)
-	Sfx._anotar(sonido, Sfx.db_de(sonido), 1.0)
+	var es_lago: bool = sonido == String(SONIDO_POR_TIPO["lago"])
+	var flujo: AudioStream = Sfx3D.bucle("agua") if es_lago else Sfx.flujo_en_bucle(sonido)
+	Sfx._anotar(sonido, db_de_capa("lago") if es_lago else Sfx.db_de(sonido), 1.0)
 	if flujo == null:
 		return null                                               # sin importar aún: calla, nunca falla
 	var p := AudioStreamPlayer.new()
