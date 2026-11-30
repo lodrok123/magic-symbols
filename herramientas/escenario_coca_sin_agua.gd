@@ -9,6 +9,8 @@ extends "res://herramientas/escenario_base.gd"
 ##   6. lo que ENFRÍA: el agua de la jugadora (flecha de verdad) y el chorro de la Coca al cruzar la poza;
 ##   7. SE ADAPTA: al cambiar de fase encarece lo más usado (calor: enfría antes; tapas: rompe una por salida y sale por ella; seca: el tapón aguanta menos).
 ## La cuarta solución (provocar el mordisco con un muro o púas) es la de siempre: la prueba `escenario_coca_lago` (4 y 5).
+##   8. SONIDO (30/11, Pablo: «el cambio de fase y cuando evaporan son sonidos molestos»): ni la crecida ni el lago bajando y subiendo tocan el «glu-glu» de llenado de pozo;
+##      mientras el agua se mueve suena un único rumor de agua fluyendo, que se apaga al acabar.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/escenario_coca_sin_agua.gd
 
 const RUTA: String = "res://escenas/PruebaLagoCocaSinAgua.tscn"
@@ -210,3 +212,30 @@ func _escenario() -> void:
 	sale = await _esperar_fase(Coca3D.Fase.EMERGE, 20.0)
 	_ok("7 se adapta a las tapas: con las TRES tapadas rompe una y sale por ella (%s), sin vararse; las otras dos siguen tapadas" % str(co.celda),
 		co._rompe_tapas and sale and co.varadas == v0 and POZAS.has(co.celda) and not Terreno3D.plataformas_tierra.has(co.celda) and Terreno3D.plataformas_tierra.size() == 2)
+
+	# --- 8 · el sonido del agua que se mueve ---
+	await _de_nuevo()
+	Coca3D.BAJO_AGUA_S = 999.0
+	co._cambiar(Coca3D.Fase.SUMERGIDA)
+	Sfx.REGISTRAR = true
+	Sfx.CONTEO.clear()
+	var callada: bool = co._snd_agua == null or not co._snd_agua.playing
+	sa.taponar()
+	await avanzar_s(2.0)
+	var suena_baja: bool = co._snd_agua != null and co._snd_agua.playing and co._snd_agua.volume_db > Coca3D.AGUA_MUEVE_DB - 1.0
+	await avanzar_s(CocaSinAgua.VACIAR_S)
+	sa.reiniciar()
+	await avanzar_s(CocaSinAgua.LLENAR_S * 0.5)
+	var suena_sube: bool = co._snd_agua != null and co._snd_agua.playing and co._snd_agua.volume_db > Coca3D.AGUA_MUEVE_DB - 1.0
+	await avanzar_s(CocaSinAgua.LLENAR_S * 0.5 + 2.5)
+	var se_apaga: bool = co._snd_agua != null and not co._snd_agua.playing
+	_ok("8 el lago baja y vuelve a subir SIN el «glu-glu» de llenado de pozo (%d veces) y con un único rumor de agua fluyendo, que entra, sigue y se apaga al acabar" % int(Sfx.CONTEO.get("llenado", 0)),
+		callada and suena_baja and suena_sube and se_apaga and int(Sfx.CONTEO.get("llenado", 0)) == 0)
+	Sfx.CONTEO.clear()
+	co._crecida_ya(co.inunda)
+	await avanzar_s(2.0)
+	var suena_crecida: bool = co._snd_agua.playing and co._snd_agua.volume_db > Coca3D.AGUA_MUEVE_DB - 1.0
+	await avanzar_s(Coca3D.CRECIDA_ENTRE_S * float(co.inunda.size()) + 4.0)
+	_ok("8 la crecida del cambio de fase inunda la orilla (%s es agua) sin «glu-glu» (%d veces), con el mismo rumor, y se apaga" % [str(co.inunda[0]), int(Sfx.CONTEO.get("llenado", 0))],
+		Lanzador3D.es_agua(co.inunda[0]) and suena_crecida and not co._snd_agua.playing and int(Sfx.CONTEO.get("llenado", 0)) == 0)
+	Sfx.REGISTRAR = false

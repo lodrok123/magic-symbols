@@ -351,6 +351,15 @@ var cambios_fase: int = 0
 ## o el lago está SECO. Antes de salir TANTEA cada poza recién cerrada (va hasta ella, la rechaza a la vista: «¡Quema!», «Tapada», «Seca») y solo cuando no le queda ninguna se vara.
 ## Al volver al agua tras vararse todo se reabre (pozas frías, tapas rotas, caño abierto). Al cambiar de fase SE ADAPTA a lo que más se ha usado contra ella.
 var sin_agua: CocaSinAgua = null
+## 30/11 (Pablo, con el vídeo del playtest: «el cambio de fase y cuando evaporan son sonidos molestos»). Medido: era el «glu-glu» de llenado de pozo (`Sfx.llenado`, −10 dB y subiendo
+## de tono), que la maqueta toca cada 0,8 s POR CADA casilla abierta que sube: 33 veces en la crecida de la fase 2, 44 en la 3 y 57 cada vez que el lago volvía a llenarse tras secarlo.
+## Aquí se calla en las casillas de la Coca (`_callar_pozos`) y en su lugar suena UN rumor de agua fluyendo (el bucle «agua» de `Sfx3D`, más grave), que entra y sale con un fundido
+## mientras el agua se mueve: la crecida, el lago que baja y el lago que sube.
+static var AGUA_MUEVE_DB: float = -4.0              ## el archivo viene a −37 dBFS de media: queda discreto, algo por encima del ambiente del lago
+static var AGUA_MUEVE_TONO: float = 0.8
+static var AGUA_MUEVE_FUNDIDO_DB_S: float = 45.0    ## dB por segundo del fundido (de −60 a su nivel en ~1,2 s)
+var _snd_agua: AudioStreamPlayer = null
+var _agua_mueve_t: float = 0.0                      ## s que le quedan de agua moviéndose (la crecida)
 var _tantea: bool = false                           ## va hacia una poza cerrada, a comprobarla
 var _probadas: Dictionary = {}                      ## pozas cerradas que ya ha tanteado (se olvidan al reabrirse)
 var _rompe_tapas: bool = false                      ## adaptación: al tantear una poza tapada, rompe la tapa (una por salida)
@@ -439,6 +448,7 @@ func preparar(p_pozas: Array, p_bajio: Vector2i, p_vida: float, p_mundo: Node, p
 	_construir_marcas()
 	_dibujar(0.0)
 	_registrar_pozas()
+	_callar_pozos()
 	AmbienteZona.pedir_tipo(_mundo, "lago")                    # 30/11: en su lago suena agua fluyendo, bajito, en vez del goteo de la cueva
 	presentacion = PresentacionJefe.crear(self, EPITETO_JEFE, NOMBRE_JEFE)
 	presentacion.offset = Vector2(0.0, BARRA_BAJA)
@@ -514,6 +524,7 @@ static func _centro_agua(c: Vector2i) -> Vector3:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
+	_sonar_agua(delta)
 	_parpadeo = maxf(0.0, _parpadeo - delta)
 	if _paron > 0.0:
 		# Fotograma de impacto: no avanza nada suyo (ni el reloj de la fase, ni la pose); solo se la ve en blanco.
@@ -1220,6 +1231,8 @@ func _crecida(celdas: Array) -> void:
 func _crecida_ya(celdas: Array) -> void:
 	if _mundo == null or not is_instance_valid(_mundo) or not _mundo.has_method("llenar_cauce"):
 		return
+	_callar_pozos()
+	_agua_mueve_t = CRECIDA_ENTRE_S * float(celdas.size()) + 2.5      # el rumor de agua dura lo que la crecida
 	var j: Node3D = jugadora()
 	var orden: Array = celdas.duplicate()
 	if j != null:
@@ -1236,6 +1249,47 @@ func _crecida_ya(celdas: Array) -> void:
 		else:
 			get_tree().create_timer(CRECIDA_ENTRE_S * float(i), false).timeout.connect(_llenar_una.bind(orden[i]))
 	_rellenar_lago_en(CRECIDA_ENTRE_S * float(orden.size()) + 1.4)
+
+
+## Calla el «glu-glu» de llenado de pozo en las casillas que inunda la Coca (la maqueta lo toca por casilla; ver arriba). Es su reloj de espera, puesto muy lejos.
+func _callar_pozos() -> void:
+	if _mundo == null or not is_instance_valid(_mundo):
+		return
+	var relojes: Variant = _mundo.get("_t_sonido_pozo")
+	if not (relojes is Dictionary):
+		return
+	for c in inunda + huecos + huecos_fase3:
+		(relojes as Dictionary)[c] = 1.0e9
+
+
+## ¿Se está moviendo el agua de la sala ahora? (La crecida, o el lago bajando o subiendo.)
+func agua_moviendose() -> bool:
+	return _agua_mueve_t > 0.0 or (sin_agua != null and is_instance_valid(sin_agua) and sin_agua.moviendose())
+
+
+## El rumor de agua fluyendo mientras el agua se mueve: un solo reproductor, con fundido de entrada y de salida.
+func _sonar_agua(delta: float) -> void:
+	_agua_mueve_t = maxf(0.0, _agua_mueve_t - delta)
+	var suena: bool = agua_moviendose()
+	if _snd_agua == null:
+		if not suena:
+			return
+		var flujo: AudioStream = Sfx3D.bucle("agua")
+		if flujo == null:
+			return
+		_snd_agua = AudioStreamPlayer.new()
+		_snd_agua.name = "AguaMueve"
+		_snd_agua.stream = flujo
+		_snd_agua.bus = Sfx3D.BUS_MUNDO if AudioServer.get_bus_index(Sfx3D.BUS_MUNDO) >= 0 else &"Master"
+		_snd_agua.pitch_scale = AGUA_MUEVE_TONO
+		_snd_agua.volume_db = -60.0
+		add_child(_snd_agua)
+	var meta: float = AGUA_MUEVE_DB if suena else -60.0
+	_snd_agua.volume_db = move_toward(_snd_agua.volume_db, meta, AGUA_MUEVE_FUNDIDO_DB_S * delta)
+	if suena and not _snd_agua.playing:
+		_snd_agua.play()
+	elif not suena and _snd_agua.playing and _snd_agua.volume_db <= -59.5:
+		_snd_agua.stop()
 
 
 func _llenar_una(c: Vector2i) -> void:

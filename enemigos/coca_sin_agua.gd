@@ -113,6 +113,11 @@ func caliente(c: Vector2i) -> bool:
 	return float(calor.get(c, 0.0)) > 0.0
 
 
+## ¿Está bajando o subiendo el lago ahora mismo?
+func moviendose() -> bool:
+	return (tapon > 0.0 and nivel > 0.0) or (tapon <= 0.0 and nivel < 1.0)
+
+
 func seca() -> bool:
 	return nivel <= NIVEL_SECO
 
