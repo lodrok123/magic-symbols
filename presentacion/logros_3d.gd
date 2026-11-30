@@ -68,6 +68,9 @@ static var _hitstop_id: int = 0
 static var _zoom_tw: Tween = null
 static var _zoom_cam: Camera3D = null
 static var _zoom_base: float = 0.0
+## 30/11 (cámara al cofre, `ViajeCamaraCofre`): con el mundo en pausa mientras la cámara viaja a un cofre, los destellos del logro `cofre_aparece` tienen que colgar de un nodo que SIGA vivo en la pausa
+## (si no, el aro y la luz, que son tweens, se quedarían congelados hasta volver la cámara). El viaje pone aquí su nodo mientras dura y lo quita al acabar; null = como siempre (`padre_fx`).
+static var padre_fx_forzado: Node3D = null
 ## Cuántas veces se ha ejecutado cada logro desde que arrancó el juego (para las pruebas y el HUD de los laboratorios).
 static var total: Dictionary = {}
 
@@ -104,6 +107,8 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 		return {}
 	total[nombre] = int(total.get(nombre, 0)) + 1
 	var padre: Node3D = padre_fx
+	if padre_fx_forzado != null and is_instance_valid(padre_fx_forzado) and padre_fx_forzado.is_inside_tree():
+		padre = padre_fx_forzado
 	if padre == null or not is_instance_valid(padre) or not padre.is_inside_tree():
 		padre = (nodo.get_parent() as Node3D) if nodo != null and is_instance_valid(nodo) and nodo.get_parent() is Node3D else (nodo as Node3D)
 	fila["hizo_sfx"] = false
@@ -256,6 +261,11 @@ static func restaurar_tiempo() -> void:
 
 static func hitstop_activo() -> bool:
 	return _hitstop_activo
+
+
+## 30/11: ¿hay un acercamiento de cámara (el de «sala despejada») en marcha? `ViajeCamaraCofre` espera a que acabe antes de pausar el mundo.
+static func zoom_activo() -> bool:
+	return _zoom_tw != null and _zoom_tw.is_valid() and _zoom_tw.is_running()
 
 
 ## Quien tenía el tiempo antes del hitstop (la cámara lenta del último enemigo) sigue contando por debajo: cambia lo que se devolverá al acabar. Sin hitstop no hace nada.

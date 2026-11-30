@@ -80,6 +80,7 @@ const ALCANCE_E: float = 2.7             ## unidades: hablar con el alquimista y
 const COLOR_FUEGO: Color = Color(1.0, 0.45, 0.15)
 const COLOR_APAGADO: Color = Color(0.42, 0.42, 0.48)
 const COFRE_ESCENA: String = "res://arte/piezas/cofre.tscn"
+const ViajeCamaraCofre = preload("res://presentacion/viaje_camara_cofre.gd")      ## 30/11: la cámara viaja al cofre que aparece fuera de pantalla
 
 const DIALOGO_ALQUIMISTA: Array = [
 	"Una muestra gratis, que luego no digas. Bébela cuando duela (Q).",
@@ -621,7 +622,19 @@ func _aparecer_cofre(i: int) -> void:
 	var materializa: bool = false
 	if ctrl != null and nodo.is_inside_tree():
 		ctrl.ocultar()
-		materializa = ctrl.aparecer()
+		# 30/11: la cámara viaja al cofre si aparece fuera de pantalla (`ViajeCamaraCofre`): el efecto lo hace él cuando llega, o al instante si está a la vista.
+		nodo.visible = false
+		var efecto: Callable = func() -> void:
+			if not is_instance_valid(nodo) or not is_instance_valid(ctrl):
+				return
+			nodo.visible = true
+			if not ctrl.aparecer():
+				nodo.scale = Vector3.ONE * 0.01
+				nodo.create_tween().tween_property(nodo, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		m.call("_bloquear", c)
+		_cofres[i] = nodo
+		ViajeCamaraCofre.aparecer_con_aviso(m, nodo, efecto)
+		return
 	if not materializa:
 		nodo.scale = Vector3.ONE * 0.01
 		create_tween().tween_property(nodo, "scale", Vector3.ONE, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

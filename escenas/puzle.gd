@@ -604,6 +604,8 @@ const CLAVES: Dictionary = {
 ## C3: pieza del cofre, cuánto de cerca hay que estar para abrirlo con E (la casilla mide 2,3; igual que el Bosque), cada cuánto miran su estado
 ## las piezas lógicas (vigía, cerrojo, cofre) y los avisos de un vigía que no encuentra enemigos.
 const ESCENA_COFRE: String = "res://arte/piezas/cofre.tscn"
+## 30/11: la cámara viaja al cofre que aparece fuera de pantalla (un solo punto: `ViajeCamaraCofre.aparecer_con_aviso`; interruptor `ViajeCamaraCofre.activo`).
+const ViajeCamaraCofre = preload("res://presentacion/viaje_camara_cofre.gd")
 ## 23/10: cofres de la Cueva (hoja D2). `modelo=legendario|epico` en un cofre usa su escena (misma API: cuerpo + tapa con la bisagra en el origen de la tapa).
 const ESCENAS_COFRE_CUEVA: Dictionary = {"legendario": "res://arte/piezas/cofre_legendario.tscn", "epico": "res://arte/piezas/cofre_epico.tscn"}
 const ALCANCE_COFRE: float = 2.7
@@ -2022,14 +2024,24 @@ class CofrePuzle extends Node3D:
 		es_oculto = false
 		es_cerrado = true
 		_colision(true)
+		# 30/11 (Pablo: «cuando aparezca un cofre la cámara se mueve momentáneamente al cofre», como Link's Awakening): el estado lógico cambia YA (la colisión, la señal, las pruebas), pero el
+		# EFECTO (pop del modelo, destello, columna de luz, logro «cofre_aparece» con su aviso) lo hace `ViajeCamaraCofre` cuando la cámara ya ha llegado, o al instante si el cofre está a la vista,
+		# lejísimos, el viaje está apagado o no hay cámara (pruebas con un mundo falso). Un solo punto para todos los cofres del motor de puzles. Ver presentacion/viaje_camara_cofre.gd.
+		ViajeCamaraCofre.aparecer_con_aviso(mundo, self, _efecto_aparecer)
+		aparecido.emit()
+		return true
+
+	## El efecto de aparición (lo que `aparecer` hacía de golpe): modelo visible, `Cofre3D.aparecer`, columna de luz y el logro con su aviso. No hace nada si el cofre ya no está «cerrado»
+	## (se abrió, se ocultó o se cargó una partida mientras la cámara viajaba).
+	func _efecto_aparecer() -> void:
+		if not es_cerrado or es_abierto:
+			return
 		if modelo != null:
 			modelo.visible = true
 		if ctrl != null:
 			ctrl.call("aparecer")
 		_columna_actualizar()
 		Puzle3D._logro("cofre_aparece", self)
-		aparecido.emit()
-		return true
 
 	## Abre el cofre (E del jugador o la acción `abrir`). La flag se pone cuando TERMINA de abrirse (la señal `abierto` de Cofre3D).
 	func abrir() -> bool:
