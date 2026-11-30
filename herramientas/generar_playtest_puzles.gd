@@ -30,15 +30,15 @@ const GRUPOS: Array = [
 	["PtJefeCueva", "Jefe de la cueva", "demo", [], {"sala_jefe": "jefe_golem", "campamentos": 1, "n_salas": 6}],
 	["PtJefeBosque", "Jefe del bosque", "demo", [], {"algoritmo": "bosque", "estilo": "bosque", "luz": "bosque", "sala_jefe": "jefe_elemental", "campamentos": 1, "claros": 5, "ancho": 50, "alto": 44}],
 	["PtHielo", "Hielo (fuera de la demo)", "pruebas", ["charca_helada"], {}],
-	# 28/11 (seis plantillas nuevas: rebote, rocas, seto, reja, chorro y dos pistas). Kit "pruebas": el kit "demo" no tiene rebote. "lado_max": 16 porque el plano del rebote mide 15 de ancho (el reparto de las salas es de 11 como mucho).
-	["PtNuevos1", "Nuevos 1 · bosques (rebote y empujar)", "pruebas", ["rebote_brasero_pared", "roca_tras_seto", "peso_y_brasero", "rocas_dos_placas", "roca_tapa_chorro", "pista_dos_piedras"], {"lado_max": 16}],
-	# 28/11: el farol que no para (brasero con `ruta`, hay que usar ᚨ buscar). Kit "pruebas" (todo): el kit "demo" no tiene buscar.
-	["PtNuevos2", "Nuevos 2 · buscar", "pruebas", ["buscar_farol_movil"], {}],
+	# 28/11 (seis plantillas nuevas: rebote, rocas, seto, reja, chorro y dos pistas). Kit "proto_bosques" desde el 30/11 (antes "pruebas"): el kit "demo" no tiene rebote, y con "pruebas" se podía resolver con lo que la demo no da. "lado_max": 16 porque el plano del rebote mide 15 de ancho (el reparto de las salas es de 11 como mucho).
+	["PtNuevos1", "Nuevos 1 · bosques (rebote y empujar)", "proto_bosques", ["rebote_brasero_pared", "roca_tras_seto", "peso_y_brasero", "rocas_dos_placas", "roca_tapa_chorro", "pista_dos_piedras"], {"lado_max": 16}],
+	# 28/11: el farol que no para (brasero con `ruta`, hay que usar ᚨ buscar). Kit "proto_bosques" desde el 30/11: el kit "demo" no tiene buscar.
+	["PtNuevos2", "Nuevos 2 · buscar", "proto_bosques", ["buscar_farol_movil"], {}],
 	# 28/11 (idea de Pablo: «muros gruesos para el límite del mapa y finos para el entrenivel»): seis puzles variados de tamaño en salas ADOSADAS, separadas por tabiques de una casilla (prueba de concepto; ver `muros_interiores` en el generador).
-	["PtTabiques", "Prueba · muros finos entre salas", "pruebas", ["braseros_premio", "pista_dos_piedras", "rele_braseros", "contrafuego", "peso_y_brasero", "buscar_farol_movil"],
+	["PtTabiques", "Prueba · muros finos entre salas", "proto_bosques", ["braseros_premio", "pista_dos_piedras", "rele_braseros", "contrafuego", "peso_y_brasero", "buscar_farol_movil"],
 		{"lado_max": 16, "muros_interiores": "finos", "tamano": "auto", "n_salas": 8}],
 	# 28/11 (segunda tanda): lo mismo en RUINAS (muros finos del pack Stylescape). `barril_muro` y `vagoneta_pista` traen sus propias paredes gruesas; ver el informe.
-	["PtTabiquesRuinas", "Prueba · muros finos en ruinas", "pruebas", ["barril_muro", "vagoneta_pista", "braseros_puerta", "rele_braseros", "pista_dos_piedras", "contrafuego"],
+	["PtTabiquesRuinas", "Prueba · muros finos en ruinas", "proto_bosques", ["barril_muro", "vagoneta_pista", "braseros_puerta", "rele_braseros", "pista_dos_piedras", "contrafuego"],
 		{"estilo": "ruinas", "luz": "ruinas", "muros_interiores": "finos", "tamano": "auto", "n_salas": 8}],
 	# 30/11 (Pablo: «generar salas de combate como un puzzle más»): las seis SALAS DE COMBATE del catálogo (`; tipo combate`), una por sala y de menos a más dura desde el inicio. Kit «proto_bosques» (fuego, agua, flecha, línea,
 	# rebote y buscar; sin barrera ni altura): todas se ganan con fuego + flecha. Los enemigos y el vigía vienen en las propias plantillas (la base de este generador no pone ninguno); el premio aparece al limpiar cada sala.

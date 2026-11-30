@@ -279,7 +279,10 @@ static func montar(p_mundo: Node3D) -> Jugador3D:
 	l.tinta = j.tinta
 	l.camara = p_mundo.get("_camara")
 	j.lanz = l
+	var grimorio_antes: int = Equipo3D.nivel_grimorio
 	p_mundo.add_child(l)
+	if Equipo3D.nivel_grimorio != grimorio_antes:
+		modelo.reequipar()      # 30/11: el kit decide el nivel del grimorio (`Lanzador3D.PROGRESIONES[…]["grimorio"]`) y el modelo se equipó antes de saberlo
 	l.construir_interfaz()
 	if l.fx != null:
 		# H4: el impacto pasa por el Lanzador, que descarta agua/hielo sobre casillas elevadas y luego llama a

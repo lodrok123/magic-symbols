@@ -100,6 +100,12 @@ func _bosque() -> void:
 	# Con kit: todo, hielo incluido.
 	clave = Lanzador3D.aplicar_progresion("pruebas")
 	_ok("3 con kit: progresión «pruebas»", clave == "pruebas")
+	# 30/11 (Pablo: «mete en el kit el grimorio nv 1»): los kits de demo arrancan con el libro verde (nivel 1) y los demás con el azul (2).
+	_ok("3b «pruebas» lleva el grimorio de nivel 2 (azul)", Equipo3D.nivel_grimorio == 2, str(Equipo3D.nivel_grimorio))
+	for kit_demo in Repertoire.KITS_DE_DEMO:
+		Lanzador3D.aplicar_progresion(kit_demo)
+		_ok("3b «%s» lleva el grimorio de nivel 1 (verde, un sello por página)" % kit_demo, Equipo3D.nivel_grimorio == 1 and int(load("res://presentacion/ui/laminas_grimorio.gd").sellos_oficiales(Equipo3D.nivel_grimorio)) == 1, str(Equipo3D.nivel_grimorio))
+	Lanzador3D.aplicar_progresion("pruebas")
 	_ok("3 el repertorio tiene hielo", Repertoire.element_active("hielo"))
 	_ok("3 seis sellos", Repertoire.active_elements().size() == 6, str(Repertoire.active_elements()))
 	# R3 (17/10): `tamano` se retira (cada eje tiene su glifo), así que el kit de pruebas tiene ocho glifos y no nueve.
