@@ -30,7 +30,7 @@ const ICONOS: Dictionary = {
 	"bloque": ["B", Color(0.4, 0.38, 0.36), 1, "bloque empujable"], "catalogo": ["?", Color(0.1, 0.5, 0.48), 1, "pieza de un puzle del catálogo"],
 	"guerrero": ["W", Color(0.8, 0.25, 0.2), 0, "goblin guerrero"], "arquero": ["A", Color(0.85, 0.45, 0.15), 0, "goblin arquero"],
 	"brasero": ["T", Color(0.95, 0.6, 0.15), 0, "brasero"], "jarron": ["j", Color(0.6, 0.5, 0.38), 0, "jarrón"],
-	"recolectable": ["r", Color(0.45, 0.72, 0.3), 0, "recolectable (planta que se coge con E)"],       # 30/11: parámetro `recolectables`
+	"recolectable": ["r", Color(0.45, 0.72, 0.3), 0, "recolectable: sitio posible (al cargar el nivel se sortea cuáles se ocupan)"],       # 30/11: parámetro `recolectables` (1/12: sitios candidatos, no plantas fijas)
 	"fuente": ["f", Color(0.55, 0.38, 0.2), 1, "fuente de ingredientes (árbol, colmena, nido, veta, cristal)"],       # 1/12: parámetro `fuentes_reactivas`
 	"cofre_tesoro": ["$", Color(0.9, 0.7, 0.1), 1, "cofre del tesoro"], "cofre_llave": ["K", Color(0.6, 0.4, 0.85), 1, "cofre de la llave"],
 	"puerta_llave": ["L", Color(0.6, 0.4, 0.85), 1, "puerta con llave"], "cerrojo": ["X", Color(0.85, 0.3, 0.25), 1, "cerrojo de sala"],
@@ -332,14 +332,18 @@ class Vista extends Control:
 				ic = ["R", Color(0.85, 0.36, 0.1), 1, "lava"]          # el basalto bajo la lava de un puzle: en naranja, que se lea como río
 			var oc: Vector2i = o["c"]
 			var cen: Vector2 = origen + (Vector2(oc) + Vector2(0.5, 0.5)) * e
+			# 1/12: un SITIO candidato de recolectable (el juego sortea cuáles se ocupan al cargar) se dibuja más tenue que una planta fija.
+			var tenue: float = 0.4 if bool(o.get("sitio", false)) else 1.0
+			var c_tinta: Color = Color(C_TINTA, tenue)
+			var c_ic: Color = Color(ic[1], tenue)
 			if int(ic[2]) == 1:
-				draw_rect(Rect2(cen - Vector2(e, e) * 0.4, Vector2(e, e) * 0.8), C_TINTA)
-				draw_rect(Rect2(cen - Vector2(e, e) * 0.34, Vector2(e, e) * 0.68), ic[1])
+				draw_rect(Rect2(cen - Vector2(e, e) * 0.4, Vector2(e, e) * 0.8), c_tinta)
+				draw_rect(Rect2(cen - Vector2(e, e) * 0.34, Vector2(e, e) * 0.68), c_ic)
 			else:
-				draw_circle(cen, e * 0.4, C_TINTA)
-				draw_circle(cen, e * 0.34, ic[1])
+				draw_circle(cen, e * 0.4, c_tinta)
+				draw_circle(cen, e * 0.34, c_ic)
 			if e >= 9.0:
-				draw_string(fuente, cen + Vector2(-e * 0.5, tam_letra * 0.36), String(o.get("txt", ic[0])), HORIZONTAL_ALIGNMENT_CENTER, e, tam_letra, Color.WHITE)
+				draw_string(fuente, cen + Vector2(-e * 0.5, tam_letra * 0.36), String(o.get("txt", ic[0])), HORIZONTAL_ALIGNMENT_CENTER, e, tam_letra, Color(Color.WHITE, tenue))
 		_dibujar_salidas(filas, e, fuente)
 		if e >= 12.0:
 			for s in mapa["salas"]:

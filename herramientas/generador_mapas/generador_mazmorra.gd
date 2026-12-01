@@ -119,8 +119,9 @@ static func parametros_defecto() -> Dictionary:
 		"cabana": "", "cabana_en": "", "rotulos_claros": false, "titulos_claros": "",
 		# (30/11, Pablo: «mete el inventario de objetos proceduralmente en el generador, como recolectables o como recompensas de cofres». Los tres parámetros de objetos son OPCIONALES y
 		# están APAGADOS: como `ruinas_completas`, no están aquí a propósito para que la línea `; generador {…}` de los mapas que ya existen no cambie; el código los lee con `p.get(…)`.)
-		#   `recolectables` (float, 0 = ninguno): grupos de recolectables DEL BIOMA por sala (`RECOLECTABLES_POR_BIOMA`: 1.0 = uno por sala; cada grupo, de 1 a 3 plantas del mismo tipo con
-		#   `rebrota=90`), con la semilla del mapa. Sobre suelo libre, preferentemente en el borde de la sala, sin tocar inicio, entradas, salidas, puertas, piezas ni salas de puzle/campamento/cabaña/jefe.
+		#   `recolectables` (float, 0 = ninguno): densidad de recolectables DEL BIOMA (1.0 = ~2 plantas por sala). 1/12: el mapa lleva solo los SITIOS CANDIDATOS (una pieza `rec_zona zona_recolectables`
+		#   con `sitios=`, `min=` y `max=`); el juego sortea al cargar cuáles se ocupan y con qué planta (mundo/recolectables_azar.gd). Sitios sobre suelo libre, preferentemente en el borde de la sala, sin
+		#   tocar inicio, entradas, salidas, puertas, piezas ni salas de puzle/campamento/cabaña/jefe; los mismos con la misma semilla.
 		#   `jarrones_zona` (bool): los jarrones llevan `botin=zona` (en vez de oro / poción) y las zonas del mapa llevan `botin=<bioma>`: se tira `jarron_bosque|ruinas|cueva` de botin_tablas.tsv.
 		#   `fuentes_reactivas` (float, 0 = ninguna; 1/12): grupos de FUENTES de ingredientes por sala (`FUENTES_REACTIVAS_POR_BIOMA`: árbol, colmena y nido en el bosque; veta con mineral y cristal resonante en la cueva;
 		#   1.0 = una por sala), con un dado propio de la semilla. Cada una es una pieza de mapa de las de siempre (`; pieza fte_N arbol x y modelo=…`). Los árboles y cristales bloquean su casilla: solo en el borde y
@@ -209,19 +210,20 @@ const COFRES: Dictionary = {
 }
 ## 30/11 · OBJETOS PROCEDURALES (inventario docs/INVENTARIO_OBJETOS_2026-11-30.html). Tres parámetros opcionales y apagados: `recolectables`, `jarrones_zona`, `cofres_variados`.
 ## Bioma (para las tablas de abajo y el `botin=` de las zonas): `bioma_de(p)`: estilo «cueva» → cueva, «ruinas» → ruinas, cualquier otro (bosque, pantano) → bosque.
-## RECOLECTABLES_POR_BIOMA: [pieza de mapa (`escenas/puzle.gd`), peso]. Solo piezas con modelo 3D (`arte/piezas`) y sin condición de hielo ni de viento (`colmena`, `nido` piden viento; `alga` pide
-## suelo helado; `basalto`, lava enfriada: quedan fuera). Todas con `rebrota=90` (como en Bosque_02). La seta sale siempre ROJA (1/12, inventario visual: se acepta el enlace «seta ↔ setas rojas»;
-## las azules son la base de la seta empapada/helada y las marrones no encajan con ningún objeto).
-const RECOLECTABLES_BOSQUE: Array = [["seta", 3], ["flor", 2], ["raiz", 2], ["lavanda", 2], ["bayas", 2], ["helecho", 2], ["flor_silvestre", 2]]
-const RECOLECTABLES_POR_BIOMA: Dictionary = {
-	"bosque": RECOLECTABLES_BOSQUE,
-	"ruinas": RECOLECTABLES_BOSQUE,
-	"cueva": [["musgo", 2], ["helecho_cueva", 2], ["seta_palida", 1]],
-}
-const RECOLECTABLE_REBROTA: int = 90
-const RECOLECTABLE_GRUPO_MAX: int = 3          ## plantas del mismo tipo por grupo (de 1 a este número)
+## 1/12 · RECOLECTABLES AL AZAR (Pablo: «que cada vez que cargues el mapa meta los objetos aleatoriamente en ciertos lugares»): el generador ya NO escribe cada planta, sino los SITIOS CANDIDATOS en una
+## sola pieza `; pieza rec_zona zona_recolectables x y bioma=… min=… max=… rebrota=90 sitios=x,y+x,y+…`; el juego sortea cuáles se ocupan y con qué planta al cargar el nivel (mundo/recolectables_azar.gd).
+## La tabla de plantas por bioma (pieza de mapa, peso) vive ÚNICAMENTE en `RecolectablesAzar.POR_BIOMA`; aquí solo se referencia.
+const RecAzar = preload("res://mundo/recolectables_azar.gd")
+const RECOLECTABLES_POR_BIOMA: Dictionary = RecAzar.POR_BIOMA
+const RECOLECTABLE_REBROTA: int = RecAzar.REBROTA
+const RECOLECTABLE_GRUPO_MAX: int = RecAzar.GRUPO_MAX
+const VARIANTE_SETA: String = RecAzar.VARIANTE_SETA
 const RECOLECTABLE_DIST_INICIO: int = 4        ## casillas (manhattan, y radio) que se dejan libres alrededor del inicio, las entradas y las salidas
-const VARIANTE_SETA: String = "roja"
+## Sitios candidatos: por sala elegible, `recolectables × 2 × FACTOR` (el doble de plantas por grupo que salían antes × FACTOR veces más sitios que plantas), separados por 2 casillas o más (Chebyshev).
+## Plantas por carga: entre `MIN_PCT` y `MAX_PCT` de `recolectables × 2 × salas elegibles` (lo que salía antes), acotado al número de sitios.
+const RECOLECTABLE_SITIOS_FACTOR: float = 2.7
+const RECOLECTABLE_MIN_PCT: float = 0.7
+const RECOLECTABLE_MAX_PCT: float = 1.3
 ## 1/12 · FUENTES REACTIVAS (inventario visual docs/INVENTARIO_VISUAL_INGREDIENTES_2026-12-01.html: la FUENTE de cada ingrediente en el mundo). Parámetro opcional y apagado `fuentes_reactivas`.
 ## FUENTES_REACTIVAS_POR_BIOMA: [pieza de mapa (`escenas/puzle.gd`), extra de la línea, peso, elemento que pide ("" = ninguno), ¿bloquea su casilla?]. Solo piezas que funcionan SUELTAS en un mapa generado:
 ##   · `arbol` (bosque): un golpe F suelta la tabla `tronco_golpe` (resina, corteza). Bloquea: solo en casillas de borde y donde `_puede_bloquear` (no parte el mapa ni tapa puertas).
@@ -256,7 +258,8 @@ const COFRES_VARIADOS_BIOMA: Dictionary = {
 }
 const ORO_TESORO: int = 60                      ## el oro del cofre del tesoro con `cofres_variados` (el de siempre: `oro:60+pocion:1`)
 const EPICO_FUERA_DE_DEMO: Array[String] = ["capa_escarcha"]     ## el cofre épico del campamento, con un kit de demo y `cofres_variados`: no da esto (inmune al frío: no hay hielo en la demo)
-var recolectables_hechos: Array = []            ## {c, id, pieza, sala}: lo que `_poner_recolectables` puso
+var recolectables_hechos: Array = []            ## {c, sala}: los SITIOS candidatos que `_poner_recolectables` dejó (el juego sortea cuáles se ocupan al cargar)
+var zona_recolectables: Dictionary = {}         ## {id, bioma, min, max, rebrota, sitios}: la pieza `rec_zona` ({} = ninguna)
 var fuentes_hechas: Array = []                  ## {c, id, pieza, sala}: lo que `_poner_fuentes_reactivas` puso
 var _ultimo_premio: String = ""                 ## el último premio común sorteado con `cofres_variados` (para no repetirlo dos veces seguidas)
 
@@ -295,6 +298,7 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	_n_barriles = 0
 	_cabana_hecha = {}
 	recolectables_hechos = []
+	zona_recolectables = {}
 	fuentes_hechas = []
 	_ultimo_premio = ""
 	puzles_puestos = {}
@@ -3369,26 +3373,29 @@ func _premio_variado(clave: String, tesoro: bool) -> String:
 	return "+".join(partes)
 
 
-## Reparte los recolectables del bioma (parámetro `recolectables`, ver `parametros_defecto`). Va casi al final de `_poblar` (nada que ya estuviera colocado se mueve) y usa su propio
-## dado, sembrado con la semilla del mapa: no gasta del generador general, así que el resto del mapa es el mismo con o sin recolectables.
+## Deja los SITIOS CANDIDATOS de los recolectables del bioma (parámetro `recolectables`, ver `parametros_defecto`) y la pieza `rec_zona` que los lleva; el juego sortea cuáles se ocupan y con qué
+## planta cada vez que carga el nivel (mundo/recolectables_azar.gd). Va casi al final de `_poblar` (nada que ya estuviera colocado se mueve) y usa su propio dado, sembrado con la semilla del mapa:
+## no gasta del generador general, así que el resto del mapa es el mismo con o sin recolectables, y los sitios salen siempre iguales con la misma semilla.
+## Sitios: las mismas casillas válidas de siempre (suelo libre, sin puertas, camino `g` ni vado `R`, lejos de inicio, entradas, salidas y piezas; ni salas de puzle, campamento, cabaña o jefe),
+## con preferencia de borde, separados por una casilla como mínimo. `min`/`max`: entre el 70 % y el 130 % de las plantas que salían fijas antes (`recolectables × 2` por sala elegible).
 func _poner_recolectables() -> void:
 	recolectables_hechos = []
+	zona_recolectables = {}
 	var dens: float = clampf(float(p.get("recolectables", 0.0)), 0.0, 6.0)
 	if dens <= 0.0:
 		return
-	var tabla: Array = RECOLECTABLES_POR_BIOMA[bioma_de(p)]
-	var peso_total: int = 0
-	for t in tabla:
-		peso_total += int((t as Array)[1])
 	var dado: RandomNumberGenerator = RandomNumberGenerator.new()
 	dado.seed = hash("recolectables de la semilla %d" % int(p["semilla"]))
 	# Casillas vedadas: a una de cualquier pieza ya escrita y a RECOLECTABLE_DIST_INICIO - 1 del inicio, las entradas y las salidas (que no tapen por dónde se llega ni por dónde se va).
 	var vedada: Dictionary = _casillas_vedadas()
-	var ultimo: String = ""
+	var por_sala: int = int(ceil(dens * 2.0 * RECOLECTABLE_SITIOS_FACTOR))
+	var salas_elegibles: int = 0
+	var sitios: Array = []
 	for s in _vivas():
 		var rol: String = String(s["rol"])
 		if rol == "puzle" or rol == "campamento" or rol == "cabana" or rol == "jefe" or s.has("activador"):
 			continue                                  # donde hay un puzle (o su gente) nada estorba: lo mismo que hacen los jarrones y los enemigos
+		salas_elegibles += 1
 		var validas: Dictionary = {}
 		var orden: Array = []
 		for c in _celdas_sala(s):
@@ -3399,8 +3406,7 @@ func _poner_recolectables() -> void:
 				continue                              # ni en el camino ni en el vado
 			validas[c] = true
 			orden.append(c)
-		var quiero: int = int(dens) + (1 if dado.randf() < fmod(dens, 1.0) else 0)
-		for _k in range(quiero):
+		for _k in range(por_sala):
 			var urnas: Array = []                     # cada casilla vale una papeleta, tres si es de borde (toca pared o árbol)
 			for c in orden:
 				if not validas.has(c):
@@ -3412,35 +3418,25 @@ func _poner_recolectables() -> void:
 					urnas.append(c)
 			if urnas.is_empty():
 				break
-			var tipo: String = _tipo_recolectable(tabla, peso_total, dado)
-			if tipo == ultimo and tabla.size() > 1:
-				tipo = _tipo_recolectable(tabla, peso_total, dado)
-			ultimo = tipo
-			var grupo: Array = [urnas[int(dado.randi() % urnas.size())]]
-			var n: int = 1 + int(dado.randi() % RECOLECTABLE_GRUPO_MAX)
-			while grupo.size() < n:
-				var vecinas: Array = []
-				for gc in grupo:
-					for dy in range(-1, 2):
-						for dx in range(-1, 2):
-							var v: Vector2i = (gc as Vector2i) + Vector2i(dx, dy)
-							if validas.has(v) and not grupo.has(v) and not vecinas.has(v):
-								vecinas.append(v)
-				if vecinas.is_empty():
-					break
-				grupo.append(vecinas[int(dado.randi() % vecinas.size())])
-			for c in grupo:
-				var id: String = _id("rec")
-				var linea: String = "; pieza %s %s %d %d" % [id, tipo, c.x, c.y]
-				if tipo == "seta":
-					linea += " variante=" + VARIANTE_SETA
-				lineas.append(linea + " rebrota=%d" % RECOLECTABLE_REBROTA)
-				_ocupar(c)
-				_objeto(c, "recolectable", id)
-				(objetos.back() as Dictionary)["pieza"] = tipo
-				recolectables_hechos.append({"c": c, "id": id, "pieza": tipo, "sala": int(s["id"])})
-			for c in grupo:                           # el siguiente grupo, a más de dos casillas de este: se reparten, no se amontonan
-				_vedar(validas, c, 2, true)
+			var sitio: Vector2i = urnas[int(dado.randi() % urnas.size())]
+			sitios.append(sitio)
+			_ocupar(sitio)
+			_objeto(sitio, "recolectable")
+			(objetos.back() as Dictionary)["sitio"] = true       # la vista lo dibuja tenue: es un sitio posible, no una planta
+			recolectables_hechos.append({"c": sitio, "sala": int(s["id"])})
+			_vedar(validas, sitio, 1, true)           # el siguiente sitio, a una casilla como mínimo de este
+	if sitios.is_empty():
+		return
+	var base: float = dens * 2.0 * float(salas_elegibles)
+	var minimo: int = clampi(int(round(base * RECOLECTABLE_MIN_PCT)), 1, sitios.size())
+	var maximo: int = clampi(int(round(base * RECOLECTABLE_MAX_PCT)), minimo, sitios.size())
+	var bioma: String = bioma_de(p)
+	var trozos: PackedStringArray = PackedStringArray()
+	for c in sitios:
+		trozos.append("%d,%d" % [(c as Vector2i).x, (c as Vector2i).y])
+	var primero: Vector2i = sitios[0]
+	lineas.append("; pieza %s zona_recolectables %d %d bioma=%s min=%d max=%d rebrota=%d sitios=%s" % [RecAzar.ID_ZONA, primero.x, primero.y, bioma, minimo, maximo, RECOLECTABLE_REBROTA, "+".join(trozos)])
+	zona_recolectables = {"id": RecAzar.ID_ZONA, "bioma": bioma, "min": minimo, "max": maximo, "rebrota": RECOLECTABLE_REBROTA, "sitios": sitios.duplicate()}
 
 
 ## Casillas vedadas para lo que se reparte suelto (recolectables y fuentes): a una de cualquier objeto o pieza ya escritos y a `RECOLECTABLE_DIST_INICIO - 1` del inicio, las entradas y las salidas
@@ -3449,10 +3445,12 @@ func _casillas_vedadas() -> Dictionary:
 	var vedada: Dictionary = {}
 	for o in objetos:
 		var radio: int = RECOLECTABLE_DIST_INICIO - 1 if ["inicio", "entrada", "salida"].has(String(o["tipo"])) else 1
+		if bool(o.get("sitio", false)):
+			radio = 0                                 # un SITIO candidato de recolectable solo ocupa su casilla (si vedara una más, no cabría ninguna fuente entre tantos sitios)
 		_vedar(vedada, o["c"], radio)
 	for l in lineas:
 		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
-		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
+		if t.size() >= 5 and t[0] == "pieza" and t[1] != RecAzar.ID_ZONA and t[3].is_valid_int() and t[4].is_valid_int():
 			_vedar(vedada, Vector2i(t[3].to_int(), t[4].to_int()), 3 if t[2] == "entrada" or t[2] == "salida" else 1)
 	return vedada
 
@@ -3561,16 +3559,6 @@ func _vedar(d: Dictionary, c: Vector2i, radio: int, quitar: bool = false) -> voi
 				d.erase(c + Vector2i(dx, dy))
 			else:
 				d[c + Vector2i(dx, dy)] = true
-
-
-## La pieza de una tirada ponderada de la tabla del bioma.
-func _tipo_recolectable(tabla: Array, peso_total: int, dado: RandomNumberGenerator) -> String:
-	var r: int = int(dado.randi() % maxi(1, peso_total))
-	for t in tabla:
-		r -= int((t as Array)[1])
-		if r < 0:
-			return String((t as Array)[0])
-	return String((tabla[0] as Array)[0])
 
 
 # =====================================================================================================================
@@ -4650,7 +4638,7 @@ func _resultado() -> Dictionary:
 		"arqueros": bool(p.get("_arqueros", false)) or _arqueros_cat, "retoques": _retoques,
 		"errores": errores, "enlaces": enlaces, "enlaces_mano": _enlaces_mano, "activadores": _activadores.keys(), "barreras": _barreras.size(),
 		"puzles": puzles_puestos, "puzles_mano": _puzles_mano, "cruzables": _puentes.keys(), "letras_extra": _letras_extra, "precipicio": precipicio, "barreras_precipicio": barreras_precipicio,
-		"recolectables": recolectables_hechos, "fuentes": fuentes_hechas, "botin_zona": botin_zona(),
+		"recolectables": recolectables_hechos, "zona_recolectables": zona_recolectables, "fuentes": fuentes_hechas, "botin_zona": botin_zona(),
 		"cabana": _cabana_hecha, "movidos": movidos_hechos, "movidos_pedidos": _movidos_pedidos, "anadidos": anadidos_hechos, "apariciones": apariciones_hechas, "salas_enlazables": _salas_enlazables(),
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
 			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},

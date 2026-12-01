@@ -108,36 +108,11 @@
 ; pieza jarron_12 jarron 52 12 botin=zona
 ; pieza cofre_m1 cofre 54 45 abierto=bosquegen01.cofre_m1.abierto da=oro:15+pocion:2 aparece_si=flag.bosquegen01.cofre_m1.pz3
 ; puzle apa_cofre_m1_pz3 cuando=cat2_luces.todos hace=flag.poner(bosquegen01.cofre_m1.pz3)
-; pieza rec_1 bayas 21 51 rebrota=90
-; pieza rec_2 raiz 16 52 rebrota=90
-; pieza rec_3 raiz 15 52 rebrota=90
-; pieza rec_4 raiz 17 52 rebrota=90
-; pieza rec_5 lavanda 13 56 rebrota=90
-; pieza rec_6 lavanda 13 55 rebrota=90
-; pieza rec_7 lavanda 57 5 rebrota=90
-; pieza rec_8 lavanda 57 6 rebrota=90
-; pieza rec_9 lavanda 58 4 rebrota=90
-; pieza rec_10 raiz 66 5 rebrota=90
-; pieza rec_11 raiz 66 4 rebrota=90
-; pieza rec_12 seta 66 9 variante=roja rebrota=90
-; pieza rec_13 seta 66 8 variante=roja rebrota=90
-; pieza rec_14 seta 65 9 variante=roja rebrota=90
-; pieza rec_15 flor_silvestre 35 11 rebrota=90
-; pieza rec_16 seta 37 19 variante=roja rebrota=90
-; pieza rec_17 seta 36 20 variante=roja rebrota=90
-; pieza rec_18 seta 36 21 variante=roja rebrota=90
-; pieza rec_19 flor_silvestre 31 19 rebrota=90
-; pieza rec_20 flor_silvestre 32 20 rebrota=90
-; pieza rec_21 seta 55 15 variante=roja rebrota=90
-; pieza rec_22 flor 46 16 rebrota=90
-; pieza rec_23 flor 47 16 rebrota=90
-; pieza rec_24 bayas 47 11 rebrota=90
-; pieza rec_25 bayas 48 12 rebrota=90
-; pieza rec_26 bayas 49 13 rebrota=90
-; pieza fte_1 arbol 22 49 modelo=arbol_redondo
-; pieza fte_2 arbol 63 9 modelo=pino
-; pieza fte_3 arbol 38 15 modelo=pino
-; pieza fte_4 arbol 52 20 modelo=pino
+; pieza rec_zona zona_recolectables 14 49 bioma=bosque min=17 max=31 rebrota=90 sitios=14,49+22,54+17,51+22,49+21,58+13,55+22,52+13,57+22,56+15,51+67,1+66,6+66,8+63,9+57,7+57,4+61,9+67,3+63,7+30,20+34,19+37,20+33,14+38,15+31,18+34,11+34,21+35,13+29,16+32,20+46,16+47,11+48,21+50,14+50,19+55,15+48,15+55,17+48,13+51,21+50,12+47,19
+; pieza fte_1 arbol 14 50 modelo=arbol_redondo
+; pieza fte_2 arbol 57 8 modelo=pino
+; pieza fte_3 arbol 38 19 modelo=pino
+; pieza fte_4 arbol 46 19 modelo=pino
 ; zona 13,49..22,58 bosque mezcla=0.5 nombre=claro_0 rotulo=El_umbral_del_bosque botin=bosque
 ; zona 57,1..67,9 bosque mezcla=0.5 nombre=claro_1 rotulo=El_camino_al_bosque_profundo botin=bosque
 ; zona 2,4..11,12 bosque mezcla=0.5 nombre=pz_barril_muro rotulo=Voladura_barril_contra_el_muro botin=bosque

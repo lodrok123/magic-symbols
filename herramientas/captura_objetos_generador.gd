@@ -37,9 +37,11 @@ func _escenario() -> void:
 		elif s.begins_with("; pieza fte_"):
 			var pf: PackedStringArray = s.substr(1).strip_edges().split(" ", false)
 			fuentes.append([pf[2], Vector2i(pf[3].to_int(), pf[4].to_int())])
-		elif s.begins_with("; pieza rec_"):
-			var p: PackedStringArray = s.substr(1).strip_edges().split(" ", false)
-			recs.append([p[2], Vector2i(p[3].to_int(), p[4].to_int())])
+	# 1/12: los recolectables ya no son líneas del .txt: salen del sorteo de la carga (`Puzle3D.reparto_azar`, ver captura_recolectables_azar.gd).
+	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
+	if pz != null:
+		for r in pz.reparto_azar():
+			recs.append([r["tipo"], r["celda"]])
 	print("recolectables en el mapa: ", recs.size())
 	await _arriba(Rect2i(0, 0, ancho, filas), 2000, "%s/%s_arriba.png" % [_dir, NIVEL])
 	# Tres planos cercanos: el primer recolectable de tres claros distintos (a más de 12 casillas unos de otros).

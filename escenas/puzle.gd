@@ -85,6 +85,10 @@ extends Node
 ##   seta       variante=roja|azul|marron (la que toque por casilla)  rebrota=<s> (0)  madura=si (no)   Recolectable3D (la Cueva): setas que se cogen con E y dan
 ##              un ingrediente; un elemento lanzado antes las transforma (Objetos.PLANTAS). Sin variante se intercalan por casilla.
 ##              `madura=si` (24/10): un PULSO que la toca la hace brillar y la MADURA a `seta_resonante` (si aún no la había transformado un elemento)
+##   zona_recolectables   sitios=<lista de casillas> bioma=bosque|ruinas|cueva  min=<n> max=<n>  rebrota=<s> (0)     1/12: recolectables AL AZAR. NO es una planta: lleva los SITIOS CANDIDATOS (la x,y es uno de ellos) y,
+##              AL MONTAR el nivel (cada carga), sortea con azar de verdad entre `min` y `max` sitios y qué planta del bioma va en cada uno (tabla y reglas en mundo/recolectables_azar.gd; con
+##              `RecolectablesAzar.semilla_forzada` >= 0, siempre el mismo reparto: las pruebas). Cada elegido es un Recolectable3D normal llamado `rec_azar_N`: NO es una pieza del mapa (sin id
+##              estable, no se enlaza en reglas, no guarda nada). Lo repartido: `reparto_azar()`
 ##   alga, basalto   coge_si=<expresión de si=>  rebrota=<s> (0)                         Recolectable3D con CONDICIÓN (docs/MATERIALES_CUEVA.md): solo se ve y se coge mientras se cumple
 ##              `coge_si` (alga: casilla(x,y).helada · basalto: casilla(x,y).roca). Si la condición se pierde, desaparece; si vuelve, reaparece (salvo si ya se cogió)
 ##   muro       golpes=<n> (2)                                                       MuroAgrietado3D (bloque 2 EoW): bloque de piedra que tapa su casilla;
@@ -553,6 +557,7 @@ const CLAVES: Dictionary = {
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
 	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b"},
+	"zona_recolectables": {"bioma": "s:bosque|ruinas|cueva", "min": "f", "max": "f", "rebrota": "f", "sitios": "celdas"},      # 1/12: recolectables AL AZAR (mundo/recolectables_azar.gd): se sortea al cargar
 	"alga": {"coge_si": "expr", "rebrota": "f"},
 	"basalto": {"coge_si": "expr", "rebrota": "f"},
 	"musgo": {"coge_si": "expr", "rebrota": "f"},
@@ -2219,6 +2224,7 @@ var _piezas: Dictionary = {}                     ## id -> Pieza
 var _orden: Array = []                           ## las piezas en el orden del .txt
 var _reglas: Array = []                          ## Dictionary: {nombre, cuando_id, senal, si_id, si_cond, acciones, n, veces, ignoradas}
 var _hielos: Dictionary = {}                     ## Vector2i -> s que le quedan a un hielo puesto por una regla
+var _azar: Array = []                            ## 1/12: lo que sorteó `zona_recolectables` en esta carga: {celda, tipo, nodo}
 var _flags_al_montar: Array = []                 ## reglas `cuando=flag.…` cuya flag ya estaba puesta al montar: saltan una vez al acabar `iniciar`
 var _iniciado: bool = false
 var listo: bool = false                         ## `iniciar` terminó: todas las piezas montadas y las reglas conectadas (Niveles espera a esto antes de colocar a la jugadora en una entrada)
@@ -2487,6 +2493,7 @@ const RUTA_PIEZAS_ARTE: String = "res://arte/piezas/"
 const RUTA_PIEZAS_LOSTCAVE: String = "res://arte/lostcave/piezas/"
 const RUTA_PIEZAS_STYLESCAPE: String = "res://arte/stylescape/piezas/"
 const MUESTRARIO = preload("res://objetos/muestrario_piezas_3d.gd")
+const RecAzar = preload("res://mundo/recolectables_azar.gd")        # 1/12: la tabla y el sorteo de los recolectables al azar
 
 static func _ruta_pieza_arte(id: String) -> String:
 	# 27/11: también las `ss_*` del pack Stylescape: Ruins (arte/stylescape/piezas) pueden ir de `decorado` (las salas muestrario y los niveles de revisión de assets)
@@ -3182,6 +3189,8 @@ func _crear(pz: Pieza) -> void:
 			se.preparar(pz.celda, String(pz.p.get("variante", "")), float(pz.p.get("rebrota", 0.0)), mundo as Node)
 			cont.add_child(se)
 			pz.nodo = se
+		"zona_recolectables":
+			_montar_recolectables_azar(pz, cont)
 		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre":
 			# Materiales de la Cueva (docs/MATERIALES_CUEVA.md): un Recolectable3D que solo existe mientras se cumple `coge_si`.
 			# 11/11: y las plantas del bosque (REVISION_OBJETOS_SINTESIS §4): flor (de luna), raíz, lavanda, bayas, helecho y flor silvestre. Un elemento lanzado
@@ -3883,6 +3892,50 @@ func _crear(pz: Pieza) -> void:
 			ph.preparar(pz.celda, String(pz.p.get("flag", "")), mundo as Node, String(pz.p.get("mira", "")))
 			cont.add_child(ph)
 			pz.nodo = ph
+
+
+## 1/12 · RECOLECTABLES AL AZAR: sortea el reparto de la pieza `zona_recolectables` (azar de verdad en cada carga; `RecolectablesAzar.semilla_forzada` >= 0 lo fija) y monta cada elegido con el
+## camino de siempre (`_crear` de una pieza de planta), SIN registrarlo entre las piezas del mapa (`rec_azar_N` no es enlazable ni estable entre cargas). `pz.nodo` es un marcador vacío.
+func _montar_recolectables_azar(pz: Pieza, cont: Node) -> void:
+	var sitios: Array = []
+	for c in (pz.p.get("sitios", [pz.celda]) as Array):
+		var v: Vector2i = c
+		if Terreno3D.hay_mundo() and (not Terreno3D.en_mapa(v) or Terreno3D.letra_de(v) == "#" or Terreno3D.letra_de(v) == " "):
+			_avisar_pieza(pz, "el sitio %s no es suelo" % v)
+			continue
+		sitios.append(v)
+	var bioma: String = String(pz.p.get("bioma", "bosque"))
+	var maximo: int = int(pz.p.get("max", float(sitios.size())))
+	var minimo: int = int(pz.p.get("min", float(maximo)))
+	var rebrota: float = float(pz.p.get("rebrota", float(RecAzar.REBROTA)))
+	var reparto: Array = RecAzar.sortear(sitios, bioma, minimo, maximo, RecAzar.nuevo_dado())
+	var marcador := Node3D.new()
+	marcador.name = pz.id
+	cont.add_child(marcador)
+	pz.nodo = marcador
+	_azar = []
+	var n: int = 0
+	for r in reparto:
+		n += 1
+		var rp := Pieza.new()
+		rp.id = "%s%d" % [RecAzar.PREFIJO_ID, n]
+		rp.tipo = String((r as Dictionary)["tipo"])
+		rp.celda = (r as Dictionary)["celda"]
+		rp.p = {"rebrota": rebrota}
+		if String((r as Dictionary)["variante"]) != "":
+			rp.p["variante"] = String((r as Dictionary)["variante"])
+		_crear(rp)
+		if rp.nodo != null:
+			_azar.append({"celda": rp.celda, "tipo": rp.tipo, "nodo": rp.nodo})
+	var ultimo: Array = []
+	for a in _azar:
+		ultimo.append({"celda": (a as Dictionary)["celda"], "tipo": (a as Dictionary)["tipo"], "variante": RecAzar.variante_de(String((a as Dictionary)["tipo"]))})
+	RecAzar.ultimo_reparto = ultimo
+
+
+## Lo repartido por `zona_recolectables` en esta carga: [{celda, tipo, nodo}].
+func reparto_azar() -> Array:
+	return _azar.duplicate()
 
 
 ## Un árbol de primitivas (tronco y copa) para la pieza `arbol` cuando la maqueta no tiene modelo.

@@ -5,13 +5,14 @@ extends "res://herramientas/escenario_base.gd"
 ## 1. APAGADO (ausente o a 0) el mapa es el mismo que el de disco sin el parámetro; ENCENDIDO solo añade líneas `; pieza fte_…` (el plano, los avisos y el resto de líneas, igual).
 ## 2. DEMO: con un kit de demo no sale ninguna fuente que pida hielo, rayo, viento o pulso (bosque: solo árboles; cueva: solo vetas); fuera de la demo salen colmenas, nidos y cristales.
 ## 3. ÁRBOLES (y cristales): bloquean su casilla pero no cortan el paso: todo el suelo alcanzable desde el inicio sin ellos lo sigue siendo con ellos, y ninguno junto a una puerta, al inicio o a una entrada.
-## 4. VETAS: una casilla suelta, `mineral=si`, lejos de cualquier otra pieza. 5. SETA: siempre `variante=roja`. 6. COFRES: los ingredientes nuevos existen, son comunes y valen en la demo.
+## 4. VETAS: una casilla suelta, `mineral=si`, lejos de cualquier otra pieza. 5. SETA: siempre `variante=roja` (1/12: la sortea el juego al cargar; aquí, en 40 sorteos de la tabla). 6. COFRES: los ingredientes nuevos existen, son comunes y valen en la demo.
 ## 7. EN EL JUEGO: BosqueGen01 (con las fuentes encendidas en disco) carga sin avisos de Puzle3D, las fuentes son `Reactivo3D` y un árbol sacudido suelta su tabla `tronco_golpe`; y una seta puesta por
-##    el generador, quemada, da `seta_asada` (las reacciones salen solas de las plantas ya colocadas).
+##    el sorteo de la carga (`RecolectablesAzar`, semilla forzada), quemada, da `seta_asada` (las reacciones salen solas de las plantas ya colocadas).
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
+const RecAzar = preload("res://mundo/recolectables_azar.gd")
 const ZONA_TEXTO: String = "res://mundo/datos_nivel/mapas/%s.txt"
 const PIDEN_FUERA: Array = ["hielo", "rayo", "viento", "pulso"]
 const DECORADO_SIN_PIEZA: Array = ["sin pieza seta_amarilla_alta", "sin pieza musgo_suelo", "sin pieza flor_heliconia", "sin pieza seta_amarilla_fina", "sin pieza margarita_amarilla_suelo",
@@ -268,15 +269,20 @@ func _vetas_y_cristales() -> void:
 
 func _seta_y_cofres() -> void:
 	var m: Dictionary = _gen("BosqueGen01", {"recolectables": 6.0})
+	var sitios: Array = []
+	for r in (m["recolectables"] as Array):
+		sitios.append(r["c"])
 	var setas: int = 0
 	var no_rojas: PackedStringArray = PackedStringArray()
-	for l in m["lineas"]:
-		var pc: Array = _pieza_celda(String(l))
-		if not pc.is_empty() and String(pc[1]) == "seta":
-			setas += 1
-			if not String(l).contains(" variante=roja"):
-				no_rojas.append(String(l))
-	_ok("5 %d setas del generador (recolectables 6,0): todas `variante=roja`" % setas, setas > 0 and no_rojas.is_empty(), "\n".join(no_rojas.slice(0, 3)))
+	for semilla in range(1, 41):                       # 40 sorteos del juego sobre los sitios de la zona
+		var dado := RandomNumberGenerator.new()
+		dado.seed = semilla
+		for r in RecAzar.sortear(sitios, "bosque", 1, sitios.size(), dado):
+			if String(r["tipo"]) == "seta":
+				setas += 1
+				if String(r["variante"]) != "roja":
+					no_rojas.append("semilla %d: %s" % [semilla, str(r)])
+	_ok("5 %d setas en 40 sorteos de BosqueGen01 (recolectables 6,0): todas `variante=roja`" % setas, setas > 0 and no_rojas.is_empty(), "\n".join(no_rojas.slice(0, 3)))
 	# Cofres: los ingredientes nuevos están en las listas, existen, son comunes y valen en la demo (hielo/rayo/viento/pulso fuera).
 	var por_bioma: Dictionary = {"bosque": ["corteza", "cristal_tierra", "piedra", "carbon", "resina"], "ruinas": ["piedra", "carbon"], "cueva": ["mineral_veta", "piedra", "esquirla_cristal"]}
 	for bioma in por_bioma:
@@ -310,7 +316,9 @@ func _en_el_juego() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	var texto: String = _texto("BosqueGen01")
+	RecAzar.semilla_forzada = 1                       # el reparto de recolectables de esta carga, fijo (que haya seta lo comprueba la prueba)
 	await cargar(Exportador.ruta_escena("BosqueGen01"), true)
+	RecAzar.semilla_forzada = -1
 	if maqueta == null:
 		return
 	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
@@ -320,15 +328,12 @@ func _en_el_juego() -> void:
 	_ok("7 la maqueta no avisa de ninguna pieza sin modelo", nuevos_avisos.is_empty(), str(nuevos_avisos.slice(0, 6)))
 	await avanzar_s(0.5)
 	var fuentes: Array = []
-	var setas: Array = []
 	for l in texto.split("\n"):
 		var pc: Array = _pieza_celda(l)
 		if pc.is_empty():
 			continue
 		if String(pc[0]).begins_with("fte_"):
 			fuentes.append(pc)
-		elif String(pc[0]).begins_with("rec_") and String(pc[1]) == "seta":
-			setas.append(pc)
 	_ok("7 el mapa de disco trae fuentes (%d)" % fuentes.size(), fuentes.size() >= 3)
 	var no_son: PackedStringArray = PackedStringArray()
 	for pc in fuentes:
@@ -357,11 +362,11 @@ func _en_el_juego() -> void:
 		_ok("7 con la tirada 0,95 suelta `corteza`", _cuenta(l4, "corteza") == 1, str(l4))
 	# Una seta puesta por el generador: fuego → seta asada (las reacciones salen solas de las plantas ya colocadas).
 	var nodo_seta: Recolectable3D = null
-	for pc in setas:
-		nodo_seta = pz.nodo(String(pc[0])) as Recolectable3D
-		if nodo_seta != null:
+	for r in pz.reparto_azar():
+		if String(r["tipo"]) == "seta":
+			nodo_seta = r["nodo"] as Recolectable3D
 			break
-	_ok("7 hay una seta colocada por el generador", nodo_seta != null)
+	_ok("7 hay una seta en el reparto sorteado de la carga (semilla 1)", nodo_seta != null)
 	if nodo_seta != null:
 		var fuego: RuneData = load("res://nucleo/fire_rune.tres") as RuneData
 		var h: Hechizo = Hechizo.construir(fuego, {})
