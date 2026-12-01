@@ -103,7 +103,22 @@ static func nuevo(c: Combate3D, epiteto: String = "", nombre: String = "") -> El
 	j.nombre_jefe = nombre if nombre != "" else NOMBRE
 	j.presentacion = PresentacionJefe.crear(c, j.epiteto, j.nombre_jefe)
 	c.nombre = j.nombre_jefe.replace("_", " ")
+	j._a_camara(true)
 	return j
+
+
+## 1/12 (Pablo: «que el jefe sea visible siempre»): la cámara de la maqueta lo mantiene en pantalla junto a la jugadora mientras viva (prueba_test2 `camara_tambien_ver`).
+func _a_camara(ver: bool) -> void:
+	var m: Node = _c.mundo
+	var n: Node3D = _c.pj if _c.pj != null else _c
+	if m == null or not m.has_method("camara_tambien_ver") or n == null:
+		return
+	if ver:
+		if _c.pj != null:
+			n.set_meta("alto_camara", _c.pj.alto_modelo() * _c.pj.scale.y)
+		m.call("camara_tambien_ver", n)
+	else:
+		m.call("camara_dejar_de_ver", n)
 
 
 ## Fracción de vida (0..1).
@@ -527,5 +542,6 @@ func al_morir() -> void:
 		return
 	_muerto_visto = true
 	estado = Modo.LIBRE
+	_a_camara(false)
 	if presentacion != null and is_instance_valid(presentacion):
 		presentacion.ocultar_barra()

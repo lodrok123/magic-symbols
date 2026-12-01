@@ -48,5 +48,9 @@ func _escenario() -> void:
 	colocar_jugador(Vector2i(12, 7))
 	await avanzar_s(1.0)
 	await _foto("incl_%d%s_02_cerca" % [int(incl), zm])
+	# 3 · lo más lejos posible, en el borde opuesto de la arena circular (la cámara abre el zoom para que el jefe siga en pantalla)
+	colocar_jugador(Vector2i(6, 7))
+	await avanzar_s(1.5)
+	await _foto("incl_%d%s_03_lejos" % [int(incl), zm])
 	print("Fotos guardadas en ", ProjectSettings.globalize_path(_dir) if _dir.begins_with("res://") else _dir)
 	# Al cerrar, Godot imprime avisos de «leaked at exit» (RID, ObjectDB…): son de recursos estáticos del juego, inofensivos; las fotos ya están guardadas.

@@ -970,6 +970,17 @@ var _t_cruce_sala: float = 0.0
 var _foco_final: Vector3 = Vector3.ZERO
 var _foco_retenido: bool = false
 var _foco_soltando: bool = false
+## 1/12 (Pablo, arena del elemental jefe: «que el jefe sea visible siempre»): nodos que la cámara mantiene EN PANTALLA además de la jugadora (`camara_tambien_ver`). Mientras haya
+## alguno, la cámara centra el conjunto (pies y cabeza de cada uno, con margen) y abre el zoom lo justo para que quepan, nunca por debajo del pedido (`_tam_camara`) ni por encima de
+## `ZOOM_TAMBIEN_MAX` veces ese. Manda sobre el confinamiento por sala. Al irse el último (muerto o liberado) vuelve poco a poco al zoom y al seguimiento normales.
+## El alto de cada nodo sale de su metadato `alto_camara` (si no, `ALTO_TAMBIEN`).
+const ZOOM_TAMBIEN_MAX := 2.0
+const MARGEN_TAMBIEN := 0.1            ## fracción de pantalla libre en cada borde
+const ALTO_TAMBIEN := 2.5
+const RAPIDEZ_TAMBIEN := 4.0           ## suavizado del foco y del zoom (1/s)
+var _camara_tambien: Array[Node3D] = []
+var _foco_tambien: Vector3 = Vector3.ZERO
+var _zoom_tambien: float = -1.0
 ## 21/10 (V3 de PLAN_EOW_VISUAL): el LABIO redondeado de la arista de arriba de los bordes (orillas del agua, escalones de `Terreno3D.alturas`, borde del
 ## mapa y huecos del mapa): una tira de `BORDE_LABIO_ANCHO` u por encima del bloque (ver BordePiedras3D). Desmarcar = las aristas vivas de antes.
 @export var bisel_suelo: bool = true
@@ -7109,9 +7120,79 @@ func _colocar_camara() -> void:
 	var e: float = deg_to_rad(90.0 - _incl)
 	var dir: Vector3 = (-Vector3(0.0, sin(e), cos(e))).rotated(Vector3.UP, deg_to_rad(_giro_cam))
 	_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * 40.0)
+	if _encuadrar_tambien():
+		_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * 40.0)
+		return
 	if camara_por_sala and _camara_sala_lista and _jugador != null:
 		_confinar_camara_sala()
 		_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * 40.0)
+
+
+## Que la cámara mantenga `n` en pantalla junto a la jugadora (ver `_camara_tambien`). Para jefes.
+func camara_tambien_ver(n: Node3D) -> void:
+	if n != null and not _camara_tambien.has(n):
+		_camara_tambien.append(n)
+
+
+func camara_dejar_de_ver(n: Node3D) -> void:
+	_camara_tambien.erase(n)
+
+
+## Encuadra a la jugadora y a los nodos de `_camara_tambien`. Devuelve true si ha colocado el foco (y entonces no se confina por sala).
+func _encuadrar_tambien() -> bool:
+	var vivos: Array[Node3D] = []
+	for n in _camara_tambien:
+		if is_instance_valid(n) and n.is_inside_tree() and n.visible:
+			vivos.append(n)
+	_camara_tambien = vivos
+	var dt: float = _dt_camara
+	var inmediato: bool = _camara_salto or dt <= 0.0
+	if vivos.is_empty() or _jugador == null:
+		if _zoom_tambien > 0.0:
+			# Vuelta al zoom normal, poco a poco (el foco ya lo devuelve a la jugadora el seguimiento de `_process`).
+			_zoom_tambien = lerpf(_zoom_tambien, _tam_camara, 1.0 - exp(-RAPIDEZ_TAMBIEN * dt)) if not inmediato else _tam_camara
+			if absf(_zoom_tambien - _tam_camara) < 0.02:
+				_zoom_tambien = -1.0
+				_zoom_vista = -1.0
+			_camara.size = _tam_camara if _zoom_tambien < 0.0 else _zoom_tambien
+		return false
+	_camara_salto = false
+	var b: Basis = _camara.global_basis
+	var der: Vector3 = b.x
+	var arr: Vector3 = b.y
+	var pts: Array[Vector3] = [_jugador.position, _jugador.position + Vector3(0.0, _jugador.alto_modelo() * _jugador.scale.y, 0.0)]
+	for n in vivos:
+		var alto: float = float(n.get_meta("alto_camara", ALTO_TAMBIEN))
+		pts.append(n.global_position)
+		pts.append(n.global_position + Vector3(0.0, alto, 0.0))
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in pts:
+		var q := Vector2(p.dot(der), p.dot(arr))
+		lo = lo.min(q)
+		hi = hi.max(q)
+	var vp: Vector2 = Vector2(get_viewport().get_visible_rect().size)
+	var aspecto: float = vp.x / maxf(vp.y, 1.0)
+	var util: float = 1.0 - 2.0 * MARGEN_TAMBIEN
+	var tam: Vector2 = (hi - lo) / util
+	var zoom_obj: float = maxf(tam.y, tam.x / aspecto) if _camara.keep_aspect == Camera3D.KEEP_HEIGHT else maxf(tam.x, tam.y * aspecto)
+	zoom_obj = clampf(zoom_obj, _tam_camara, _tam_camara * ZOOM_TAMBIEN_MAX)
+	var centro: Vector2 = (lo + hi) * 0.5
+	var f_obj: Vector3 = _foco + der * (centro.x - _foco.dot(der)) + arr * (centro.y - _foco.dot(arr))
+	if inmediato:
+		_foco_tambien = f_obj
+		_zoom_tambien = zoom_obj
+	elif _zoom_tambien < 0.0:
+		_foco_tambien = _foco              # al empezar a encuadrar, desde donde estaba la cámara (sin tirón)
+		_zoom_tambien = _camara.size
+	var k: float = 1.0 if inmediato else 1.0 - exp(-RAPIDEZ_TAMBIEN * dt)
+	_foco_tambien = _foco_tambien.lerp(f_obj, k)
+	_zoom_tambien = lerpf(_zoom_tambien, zoom_obj, k)
+	_foco = _foco_tambien
+	_foco_final = _foco
+	_zoom_vista = _zoom_tambien
+	_camara.size = _zoom_tambien
+	return true
 
 
 ## 20/11: lee las salas de cámara del mapa (líneas `; camara`) y coloca la cámara de golpe la primera vez.

@@ -1,6 +1,7 @@
 extends SceneTree
-## 1/12 (Juego): ¿la escena de prueba PruebaPtJefeElemental crea de verdad al elemental JEFE desde la pieza `elemental_jefe` del mapa? Sin ventana:
-##   godot --headless --path . --script res://herramientas/comprobar_escena_jefe_elemental.gd
+## 1/12 (Juego): ¿la escena de prueba PruebaPtJefeElemental crea de verdad al elemental JEFE desde la pieza `elemental_jefe` del mapa? ¿Y la cámara lo deja siempre en pantalla?
+## CON VENTANA 16:9 (sin ventana la pantalla sale cuadrada, 1152 × 1152, y no se puede cambiar; ahí lo horizontal no cabe):
+##   godot --path . --resolution 1280x720 --script res://herramientas/comprobar_escena_jefe_elemental.gd
 
 const ESCENA: String = "res://escenas/PruebaPtJefeElemental.tscn"
 
@@ -12,7 +13,8 @@ func _initialize() -> void:
 		print("FALLO no carga la escena " + ESCENA)
 		quit(1)
 		return
-	root.add_child(ps.instantiate())
+	var maq: Node = ps.instantiate()
+	root.add_child(maq)
 	for i in 30:
 		await process_frame
 	var jefes: Array = []
@@ -40,5 +42,36 @@ func _initialize() -> void:
 		print(("OK    " if barra else "FALLO ") + "una sola barra (la de la presentación)")
 		if not barra:
 			fallos += 1
+		fallos += await _jefe_siempre_visible(maq, j)
 	print("FALLOS: %d" % fallos)
 	quit(1 if fallos > 0 else 0)
+
+
+## 1/12 (Pablo: «que el jefe sea visible siempre»): con la jugadora en los bordes de la arena circular, el jefe y ella (pies y cabeza) caen dentro de la pantalla.
+func _jefe_siempre_visible(maq: Node, j: Combate3D) -> int:
+	var cam: Camera3D = maq.get("_camara") as Camera3D
+	var jug: Pj3D = maq.get("_jugador") as Pj3D
+	var base: float = float(maq.get("_tam_camara"))
+	if cam == null or jug == null or j.pj == null:
+		print("FALLO no encuentro la cámara, la jugadora o el modelo del jefe")
+		return 1
+	j.quieto = true
+	var fallos: int = 0
+	var rect: Rect2 = cam.get_viewport().get_visible_rect()
+	for celda in [Vector2i(6, 7), Vector2i(9, 2), Vector2i(14, 2), Vector2i(9, 13), Vector2i(14, 13), Vector2i(17, 8), Vector2i(12, 7)]:
+		maq.call("ir_a", celda)
+		for i in 3:
+			await process_frame
+		var pts: Array[Vector3] = [jug.position, jug.position + Vector3(0.0, jug.alto_modelo() * jug.scale.y, 0.0),
+			j.pj.global_position, j.pj.global_position + Vector3(0.0, j.pj.alto_modelo() * j.pj.scale.y, 0.0)]
+		var fuera: int = 0
+		for p in pts:
+			if not rect.has_point(cam.unproject_position(p)):
+				fuera += 1
+		var zoom_bien: bool = cam.size >= base - 0.01 and cam.size <= base * 2.0 + 0.01
+		var ok: bool = fuera == 0 and zoom_bien
+		print(("OK    " if ok else "FALLO ") + "jugadora en %s: los dos en pantalla  puntos fuera %d, zoom %.1f (base %.1f)" % [str(celda), fuera, cam.size, base])
+		if not ok:
+			fallos += 1
+			print("      pantalla ", rect, "  en pantalla: ", pts.map(func(p: Vector3) -> Vector2: return cam.unproject_position(p)))
+	return fallos
