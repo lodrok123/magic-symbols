@@ -1,28 +1,31 @@
 ########################
 ########################
 ########################
-######,,........,,######
-######.vv..~~..vv.######
-######.v..........######
+######............######
+######.....~~.....######
+######............######
 ######............######
 ######.S..........######
-######.......v....######
-######.......vv...######
 ######............######
-######...v.~~.....######
-######..v.........######
+######............######
+######............######
+######.....~~.....######
+######............######
 ########################
 ########################
 ########################
 ; ======================================================================================================================
 ;  Nivel de prueba «PtJefeElemental» (a mano: no lleva la palabra que autoriza al generador a reescribirlo). 24 × 16.
-;  El claro de salida de Cueva_Terrafina con el elemental del bosque como JEFE (pieza `elemental_jefe`, enemigos/elemental_jefe.gd): arena de 12 × 10 casillas,
-;  cuatro manchas de hierba alta (v, arde) y dos charcas pequeñas (~, el agua a la que va a beber en las fases 2 y 3). Kit de la demo: fuego, flecha, línea vertical (muro) y horizontal (haz).
-;  Escena: escenas/PruebaPtJefeElemental.tscn. Prueba: herramientas/prueba_elemental_jefe.gd.
+;  La sala de salida de Cueva_Terrafina con el elemental del bosque como JEFE (pieza `elemental_jefe`, enemigos/elemental_jefe.gd): arena de 12 × 10 casillas
+;  con el bioma de CUEVA (1/12, Pablo; sin hierba, como Cueva_Terrafina) y dos charcas pequeñas (~, el agua a la que va a beber en las fases 2 y 3).
+;  Kit de la demo: fuego, flecha, línea vertical (muro) y horizontal (haz). Cámara propia de sala de jefe, más inclinada (la escena: inclinacion_camara / zoom_camara).
+;  Escena: escenas/PruebaPtJefeElemental.tscn. Pruebas: herramientas/prueba_elemental_jefe.gd y comprobar_escena_jefe_elemental.gd.
 ; ======================================================================================================================
-; # pared · . claro · , hierba corta · v hierba alta (arde) · ~ charca (agua) · S inicio
+; # pared · . suelo · ~ charca (agua) · S inicio
 ;
-; zona 6,3..17,12 bosque mezcla=0.8 rotulo=PtJefeElemental
+; zona 1,1..22,14 cueva mezcla=0.8 rotulo=PtJefeElemental
+;
+; camara 6,3..17,12
 ;
 ; pieza inicio entrada 7 7
 ; (el parámetro `epiteto=` solo admite letras sin acentos y «_»; sin él sale el de serie, «Guardián de la boca de la cueva»)
