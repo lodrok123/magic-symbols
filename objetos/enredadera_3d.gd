@@ -69,6 +69,9 @@ var _tw_q: Tween = null               ## el avance de `quemado`
 var _llamas: Array = []
 var _alto_real: float = 0.3
 var _restos: Array = []               ## MeshInstance3D de los restos (solo variante «bloqueo»): se ven al quemarse
+## 1/12 (Pablo, presentación de jefe): las enredaderas que CIERRAN las bocas de la arena no pueden arder mientras viva el jefe. Con esto en true `quemar()` no hace nada (el fuego las atraviesa);
+## solo `deshacer()` las quita. Las enredaderas de siempre lo llevan en false y no cambian.
+var inmune_fuego: bool = false
 
 
 ## `fx`: el Vfx3D para las llamas (opcional). `variante`: "" = la enredadera normal; "espinosa" = la grande con espinas y restos
@@ -150,6 +153,8 @@ func brotar() -> void:
 
 ## Le llega el fuego: arde sin alterarse, genera focos, se quema y se deshace. Una sola vez.
 func quemar() -> void:
+	if inmune_fuego:
+		return                                    # 1/12 (Pablo): enredadera de cierre de un jefe: no arde
 	if fase != Fase.VIVA and fase != Fase.BROTANDO:
 		return
 	if _tw != null:

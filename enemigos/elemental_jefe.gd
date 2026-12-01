@@ -176,6 +176,15 @@ func _actualizar_presentacion() -> void:
 	var p: PresentacionJefe = presentacion
 	if p == null or not is_instance_valid(p):
 		return
+	if secuencia != null:
+		# 1/12 (Pablo): con secuencia, el rótulo y la cámara los manda SecuenciaJefe (`seq_*`); aquí solo la vida y la barra (visible desde que se abre el combate hasta que muere).
+		p.fijar_vida(_fraccion())
+		var ver_s: bool = _abierta and not _c.muerto
+		if ver_s and not p.barra_visible:
+			p.mostrar_barra()
+		elif not ver_s and p.barra_visible:
+			p.ocultar_barra()
+		return
 	if not _presentado and _c.objetivo != null:
 		_presentado = true
 		titulos_mostrados += 1
@@ -194,6 +203,162 @@ func _actualizar_presentacion() -> void:
 
 func _al_acabar_titulo() -> void:
 	_titulo_en_curso = false
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  1b · Secuencia de presentación (1/12, Pablo: «inspirada en Zelda»). OPT-IN: la pieza `elemental_jefe ... secuencia=si`.
+#  El DIRECTOR genérico es SecuenciaJefe (disparo por fila, cierre de bocas, control, cámara guionizada, rótulo, soltar); aquí vive lo ESPECÍFICO del elemental: estar hundido
+#  bajo el suelo con un montículo de vegetación encima, subir (o levantarse con la muerte al revés), girar hacia ella, rotular y abrir el combate con raíces.
+# ---------------------------------------------------------------------------------------------------------------------
+
+const MONTICULO_PIEZAS: Array = [["arbusto_frutos", Vector3(0.0, 0.0, 0.0), 2.0, 0.0], ["arbusto_hojas", Vector3(-1.0, 0.0, 0.5), 1.5, 0.9],
+		["arbusto_hojas", Vector3(1.0, 0.0, -0.4), 1.6, -0.7], ["raiz_grande", Vector3(0.2, 0.0, 1.0), 1.3, 2.2]]   ## [pieza de PiezaBosque3D, desplazamiento, escala, giro]: el montículo provisional
+const HUNDIMIENTO_EXTRA: float = 0.4            ## u por debajo del suelo (además de su altura) a las que espera hundido
+const POLVO_APARICION: float = 2.2              ## radio del polvo al salir
+const TEMBLOR_APARICION: float = 0.4            ## temblor de cámara al salir (0..1)
+
+var secuencia: SecuenciaJefe = null             ## el director, si la pieza lleva `secuencia=si`
+var modo_aparicion: String = "suelo"            ## «suelo» (sube desde debajo del suelo) o «muerte» (el clip `death` AL REVÉS: de tumbado a de pie)
+var _abierta: bool = false                      ## el combate está abierto (barra visible)
+var _monticulo: Node3D = null
+var _tw_aparicion: Tween = null
+var _t_alerta: float = 0.0                      ## s que le quedan de ir tras ella aunque la vea más lejos de RADIO_SOLTAR (se pone al abrir la secuencia)
+const T_PRIMERAS_RAICES: float = 1.5            ## s tras abrir el combate hasta sus primeras raíces (antes salían en el mismo fotograma en que ella recuperaba el control)
+const T_ALERTA_APERTURA: float = 6.0           ## s tras abrir el combate en los que, si ella sigue lejos, él avanza hacia ella en vez de perderla de vista
+
+
+## Activa la secuencia de presentación en este jefe (lo llama la pieza de mapa justo tras crearlo; la jugadora ya no ve a la cámara encuadrarlo hasta que la secuencia lo diga).
+## `op`: «cierra» (Array de Vector2i: casillas de las bocas a cerrar), «aparicion» («suelo»/«muerte»), «clave» (nombre de la flag de «presentación vista», vacío = «jefes.elemental.presentado»).
+func configurar_secuencia(op: Dictionary) -> SecuenciaJefe:
+	_a_camara(false)                             # `nuevo` ya lo apuntó a la cámara: con secuencia no se encuadra hasta abrir el combate
+	modo_aparicion = String(op.get("aparicion", "suelo"))
+	if modo_aparicion != "muerte":
+		modo_aparicion = "suelo"
+	secuencia = SecuenciaJefe.crear(_c, self, op)
+	return secuencia
+
+
+## (anfitrión) Deja al jefe como espera: quieto, sin barra y, si es la primera vez, hundido bajo el suelo con un montículo en su casilla. `corta` = ya se vio la presentación (de pie).
+func seq_preparar(corta: bool) -> void:
+	var c: Combate3D = _c
+	c.quieto = true
+	_abierta = false
+	if presentacion != null and is_instance_valid(presentacion):
+		presentacion.ocultar_barra()
+	if corta or c.pj == null:
+		return
+	c.pj.visible = false                         # además de hundido, oculto: nada se asoma por una esquina del suelo
+	c.respingo = Vector3(0.0, -(c.altura + HUNDIMIENTO_EXTRA), 0.0)
+	c.monitorable = false                        # no recibe golpes mientras duerme
+	_monticulo = _crear_monticulo()
+
+
+## El montículo provisional: arbustos y raíces del bosque (PiezaBosque3D) apilados en su casilla. Si faltan las láminas, una enredadera normal viva (vale como provisional).
+func _crear_monticulo() -> Node3D:
+	var c: Combate3D = _c
+	var raiz := Node3D.new()
+	raiz.name = "MonticuloJefe"
+	c.mundo.add_child(raiz)
+	raiz.position = Vector3(c.position.x, Terreno3D.y_pies(Terreno3D.celda_de(c.position)), c.position.z)
+	var n: int = 0
+	for d in MONTICULO_PIEZAS:
+		var m: MeshInstance3D = PiezaBosque3D.crear(String(d[0]))
+		if m == null:
+			continue
+		m.position = d[1]
+		m.scale = Vector3.ONE * float(d[2])
+		m.rotation.y = float(d[3])
+		raiz.add_child(m)
+		n += 1
+	if n == 0:
+		var e := Enredadera3D.new()
+		raiz.add_child(e)
+		e.preparar(c.mundo.get("_fx") as Vfx3D, 2.0)
+		e.brotar()
+	return raiz
+
+
+## (anfitrión) Dónde mira la cámara en el primer plano: el centro del cuerpo del jefe.
+func seq_foco_camara() -> Vector3:
+	return _c.position + Vector3(0.0, _c.altura * 0.55, 0.0)
+
+
+## (anfitrión) Sale del suelo en `dur` s con polvo y temblor; el montículo desaparece a la vez. «suelo»: el modelo sube desde debajo del suelo. «muerte»: el clip `death` al revés.
+func seq_aparecer(dur: float) -> void:
+	var c: Combate3D = _c
+	if c.pj == null:
+		return
+	c.pj.visible = true
+	Sensacion3D.polvo(c.mundo, c.position, POLVO_APARICION)
+	Sensacion3D.temblor_cuerpo_grande(c, TEMBLOR_APARICION)
+	Sfx3D.play(c, "impacto_suelo", 0.0, 0.8)
+	if _tw_aparicion != null and _tw_aparicion.is_valid():
+		_tw_aparicion.kill()
+	_tw_aparicion = c.create_tween()
+	c._t_anim = dur + 0.1                        # que `_animar` no lo pase a idle a mitad de la subida
+	if modo_aparicion == "muerte":
+		c.respingo = Vector3.ZERO
+		c.pj.animacion_actual = ""
+		c.pj.set_velocidad_animacion(1.0)
+		if c.pj.jugar_invertido("death", dur) <= 0.0:
+			modo_aparicion = "suelo"             # sin clip `death` (o sin árbol): se sube desde el suelo
+			c.respingo = Vector3(0.0, -(c.altura + HUNDIMIENTO_EXTRA), 0.0)
+	if modo_aparicion == "suelo":
+		_tw_aparicion.tween_property(c, "respingo:y", 0.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	else:
+		_tw_aparicion.tween_interval(dur)
+	_tw_aparicion.parallel().tween_callback(func() -> void: Sensacion3D.polvo(c.mundo, c.position, POLVO_APARICION * 0.7)).set_delay(dur * 0.5)
+	if _monticulo != null and is_instance_valid(_monticulo):
+		var mt: Node3D = _monticulo
+		_monticulo = null
+		var tm: Tween = mt.create_tween()
+		tm.tween_property(mt, "scale", Vector3.ONE * 0.05, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tm.parallel().tween_property(mt, "position:y", mt.position.y - 0.6, dur)
+		tm.tween_callback(mt.queue_free)
+
+
+## (anfitrión) Gira hacia la jugadora (cada fotograma mientras dura el primer plano).
+func seq_mirar(delta: float) -> void:
+	var c: Combate3D = _c
+	if c.jugador == null or not is_instance_valid(c.jugador) or c.pj == null:
+		return
+	var d: Vector3 = c.jugador.position - c.position
+	d.y = 0.0
+	if d.length() < 0.01:
+		return
+	c.mirada = d.normalized()
+	c.pj.mirar(c.mirada, delta)
+
+
+## (anfitrión) El rótulo con los tiempos de la secuencia (entra / se queda / sale, en s). Cuenta como «presentado».
+func seq_rotulo(entra: float, dura: float, sale: float) -> void:
+	_presentado = true
+	titulos_mostrados += 1
+	PlayLog.event("elemental_jefe_presentacion", {"epiteto": epiteto, "secuencia": true})
+	if presentacion != null and is_instance_valid(presentacion):
+		presentacion.mostrar_titulo(entra, dura, sale)
+
+
+## (anfitrión) Abre el combate: la cámara pasa al encuadre de combate (suave), barra, ya no está quieto y su primera acción es un ataque: las RAÍCES bajo la jugadora (recarga a cero y objetivo
+## puesto: `_quiere_raices` las lanza en cuanto toque). `corta`: la versión corta (no se había hundido ni hay primer plano).
+func seq_abrir(_corta: bool) -> void:
+	var c: Combate3D = _c
+	_abierta = true
+	c.monitorable = true
+	c.quieto = false
+	c._t_anim = 0.0
+	if c.pj != null:
+		c.pj.animacion_actual = ""
+		c.pj.visible = true
+	c.respingo = Vector3.ZERO
+	if c.jugador != null and is_instance_valid(c.jugador):
+		c.objetivo = c.jugador
+		c.estado = "persigue"
+		c.vista_perdida = 0.0
+		c.ultima_pos = c.jugador.position
+	c._cd_raices = T_PRIMERAS_RAICES             # su primera acción: las raíces (con su aviso), pero no en el mismo instante en que ella recupera el control
+	_t_alerta = T_ALERTA_APERTURA
+	_a_camara(true)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -289,6 +454,25 @@ func en_marcha() -> bool:
 ## Lo llama `Combate3D._ia` en «persigue»: devuelve true si él lleva el movimiento este fotograma (va hacia la charca) y false si sigue la IA de siempre.
 func ia(delta: float, vel: float) -> bool:
 	var c: Combate3D = _c
+	if _t_alerta > 0.0 and estado == Modo.LIBRE and c.jugador != null and is_instance_valid(c.jugador):
+		# 1/12 (Pablo, apertura de la presentación): ella puede estar más lejos de RADIO_SOLTAR (la fila de disparo está a ~11,5 u): sin esto la perdería de vista en el acto y volvería a casa.
+		# Durante T_ALERTA_APERTURA s, o hasta que esté a tiro de su IA de siempre, la sigue andando hacia ella (y las raíces, con recarga a cero, salen en cuanto la tenga a RADIO_SOLTAR).
+		_t_alerta -= delta
+		if c._dist(c.jugador.position) > Combate3D.RADIO_SOLTAR - 1.0:
+			c.objetivo = c.jugador
+			c.estado = "persigue"
+			c.vista_perdida = 0.0
+			var d_a: Vector3 = c.jugador.position - c.position
+			d_a.y = 0.0
+			var dir_a: Vector3 = d_a.normalized()
+			c.mirada = dir_a
+			c._carga = 0.0
+			c.moviendo = 1
+			c._v_avance = c.v_base("run") * vel
+			c._modo_marcha = ""
+			c._mover_paso(dir_a * c._v_avance * delta, false, false)
+			return true
+		_t_alerta = 0.0
 	if estado == Modo.LIBRE:
 		if fase < 2 or not _quiere:
 			return false

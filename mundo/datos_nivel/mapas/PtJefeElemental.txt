@@ -26,7 +26,7 @@
 ;  de diámetro (1/12, Pablo) con el bioma de CUEVA (sin hierba, como Cueva_Terrafina) y dos charcas pequeñas (~, el agua a la que va a beber en las fases 2 y 3).
 ;  Kit de la demo: fuego, flecha, línea vertical (muro) y horizontal (haz). Cámara propia de sala de jefe, más inclinada (la escena: inclinacion_camara / zoom_camara),
 ;  que además mantiene al jefe siempre en pantalla (prueba_test2 `camara_tambien_ver`: centra a los dos y abre el zoom lo justo).
-;  Escena: escenas/PruebaPtJefeElemental.tscn. Pruebas: herramientas/prueba_elemental_jefe.gd y comprobar_escena_jefe_elemental.gd.
+;  Escena: escenas/PruebaPtJefeElemental.tscn. Pruebas: herramientas/prueba_elemental_jefe.gd, comprobar_escena_jefe_elemental.gd y prueba_secuencia_jefe_elemental.gd (la presentación).
 ; ======================================================================================================================
 ; # pared · . suelo · ~ charca (agua) · S entrada (sur, desde la cueva) · la salida es el pasillo del norte · T brasero de cueva (antorcha, encendido de serie)
 ;
@@ -39,7 +39,9 @@
 ; 1/12 (Pablo): sale al NORTE; lo que viene después de la cueva es Bosque_01 (como la salida m1 de Cueva_Terrafina)
 ; pieza a_bosque salida 11 1 celdas=11,1+12,1 a=Bosque_01:inicio
 ; (el parámetro `epiteto=` solo admite letras sin acentos y «_»; sin él sale el de serie, «Guardián de la boca de la cueva»)
-; pieza jefe elemental_jefe 11 8 nombre=Elemental_del_bosque
+; 1/12 (Pablo): PRESENTACIÓN «inspirada en Zelda» (secuencia=si, enemigos/secuencia_jefe.gd): el jefe espera hundido bajo un montículo; al llegar ella a la fila 13 (o más al norte) crujido, se cierran las DOS bocas con
+; enredaderas (cierra=: pasillo norte (11,4)+(12,4) y entrada sur (11,17)+(12,17); no arden y se abren al morir), sale del suelo, primer plano, rótulo y combate. `aparicion=muerte` = el clip de muerte al revés (para comparar).
+; pieza jefe elemental_jefe 11 8 nombre=Elemental_del_bosque secuencia=si aparicion=suelo cierra=11,4+12,4+11,17+12,17
 ;
 ; 1/12 (Pablo, «antorchas alrededor de su arena para que haya luz ambiental»): ocho braseros de cueva encendidos en el borde del círculo
 ; pieza antorcha_1 brasero 8 6 modelo=cueva encendido=si luz=2.2

@@ -2437,6 +2437,52 @@ const ESTADO_DE: Dictionary = {"walk": "andar", "run": "correr", "swim": "nadar"
 
 static func estado_de(rol: String) -> String:
 	if ESTADO_DE.has(rol):
+## 1/12 (Pablo, aparición «b» del elemental jefe): reproduce el clip del rol `nombre` AL REVÉS (de su última pose a la primera: la muerte vista del revés es levantarse del suelo).
+## El árbol no admite tiempo negativo en sus estados (recorte `start_offset`/`timeline_length`), así que se construye una copia INVERTIDA del clip (`<clip>__inverso`: cada pista con sus
+## claves en orden contrario; las curvas de transición de cada clave se pierden, queda interpolación lineal/la de la pista) y se pide como estado «<estado>_inverso» (pasa el grafo reducido,
+## que admite «muerto_*»). Sin bucle: se queda en la última pose (la de pie). `dur` > 0 = lo que debe durar (s, con la velocidad global del árbol ya puesta). Devuelve lo que durará, o 0 si no se pudo.
+## Cuando acabe, quien llame debe poner `animacion_actual = ""` para que el clip normal (idle) vuelva a pedirse.
+func jugar_invertido(nombre: String, dur: float = 0.0) -> float:
+	if _arbol == null or _ap == null:
+		return 0.0
+	var clip: String = _buscar_clip(nombre)
+	if clip == "" or not _ap.has_animation(clip):
+		return 0.0
+	var inv: String = clip.replace("/", "_") + "__inverso"
+	if not _ap.has_animation(inv):
+		var lib: AnimationLibrary = _ap.get_animation_library("") if _ap.has_animation_library("") else null
+		if lib == null:
+			lib = AnimationLibrary.new()
+			_ap.add_animation_library("", lib)
+		lib.add_animation(inv, _invertir_animacion(_ap.get_animation(clip)))
+	var largo: float = _ap.get_animation(inv).length
+	var vel: float = 1.0 if dur <= 0.0 else largo / dur / maxf(_arbol.vel_global, 0.05)
+	if _arbol.pedir(estado_de(nombre) + "_inverso", inv, {"bucle": Animation.LOOP_NONE, "vel": vel, "reiniciar": true}):
+		animacion_actual = nombre + "_inverso"
+		return largo / (vel * maxf(_arbol.vel_global, 0.05))
+	return 0.0
+
+
+## Copia de `src` con el tiempo al revés (solo las pistas de posición, rotación y escala 3D, de valor y de forma de mezcla; el resto no se copia).
+func _invertir_animacion(src: Animation) -> Animation:
+	var r := Animation.new()
+	r.length = src.length
+	r.step = src.step
+	r.loop_mode = Animation.LOOP_NONE
+	for i in range(src.get_track_count()):
+		var tipo: int = src.track_get_type(i)
+		if tipo != Animation.TYPE_POSITION_3D and tipo != Animation.TYPE_ROTATION_3D and tipo != Animation.TYPE_SCALE_3D \
+				and tipo != Animation.TYPE_VALUE and tipo != Animation.TYPE_BLEND_SHAPE:
+			continue
+		var t: int = r.add_track(tipo)
+		r.track_set_path(t, src.track_get_path(i))
+		r.track_set_interpolation_type(t, src.track_get_interpolation_type(i))
+		r.track_set_enabled(t, src.track_is_enabled(i))
+		for k in range(src.track_get_key_count(i) - 1, -1, -1):
+			r.track_insert_key(t, src.length - src.track_get_key_time(i, k), src.track_get_key_value(i, k))
+	return r
+
+
 		return String(ESTADO_DE[rol])
 	if rol.begins_with("cast_"):
 		return "lanzar_" + rol.substr(5)

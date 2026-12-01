@@ -134,15 +134,16 @@ func _montar_barra(nombre: String) -> void:
 
 
 ## Enseña el rótulo (fundido, espera, fundido) y avisa con `titulo_terminado` al acabar.
-func mostrar_titulo() -> void:
+## 1/12 (Pablo, secuencia de presentación): `entra`, `dura` y `sale` (s) opcionales para ESTA llamada (la secuencia lo quiere de ~2 s en total); con -1 valen ENTRA_S, DURA_S y SALE_S de siempre.
+func mostrar_titulo(entra: float = -1.0, dura: float = -1.0, sale: float = -1.0) -> void:
 	if _tween != null and _tween.is_valid():
 		_tween.kill()
 	titulo_visible = true
 	_rotulo.modulate.a = 0.0
 	_tween = create_tween()
-	_tween.tween_property(_rotulo, "modulate:a", 1.0, ENTRA_S)
-	_tween.tween_interval(DURA_S)
-	_tween.tween_property(_rotulo, "modulate:a", 0.0, SALE_S)
+	_tween.tween_property(_rotulo, "modulate:a", 1.0, ENTRA_S if entra < 0.0 else entra)
+	_tween.tween_interval(DURA_S if dura < 0.0 else dura)
+	_tween.tween_property(_rotulo, "modulate:a", 0.0, SALE_S if sale < 0.0 else sale)
 	_tween.tween_callback(_fin_titulo)
 
 

@@ -42,6 +42,24 @@ func _initialize() -> void:
 		print(("OK    " if barra else "FALLO ") + "una sola barra (la de la presentación)")
 		if not barra:
 			fallos += 1
+		# 1/12 (Pablo): la pieza lleva `secuencia=si`: el jefe empieza hundido y la cámara no lo encuadra hasta que acaba la presentación. Se la dispara (la jugadora a la fila 13) y se espera a que
+		# se abra el combate; a partir de ahí se comprueba lo de siempre (los dos en pantalla desde cualquier casilla de la arena).
+		var seq: SecuenciaJefe = j._jefe_elem.secuencia
+		var con_secuencia: bool = seq != null
+		print(("OK    " if con_secuencia else "FALLO ") + "la pieza del mapa lleva la secuencia de presentación (secuencia=si)")
+		if not con_secuencia:
+			fallos += 1
+		else:
+			maq.call("ir_a", Vector2i(11, 13))
+			var t_fin: int = Time.get_ticks_msec() + 20000
+			while seq.fase != SecuenciaJefe.Fase.LISTA and Time.get_ticks_msec() < t_fin:
+				await process_frame
+			var abierta: bool = seq.fase == SecuenciaJefe.Fase.LISTA and j._jefe_elem.presentacion.barra_visible
+			print(("OK    " if abierta else "FALLO ") + "la secuencia se abre sola al llegar a la fila de disparo")
+			if not abierta:
+				fallos += 1
+			for i in 90:
+				await process_frame             # que la cámara acabe de volver al encuadre de combate
 		fallos += await _jefe_siempre_visible(maq, j)
 	print("FALLOS: %d" % fallos)
 	quit(1 if fallos > 0 else 0)

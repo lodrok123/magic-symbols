@@ -981,6 +981,16 @@ const RAPIDEZ_TAMBIEN := 4.0           ## suavizado del foco y del zoom (1/s)
 var _camara_tambien: Array[Node3D] = []
 var _foco_tambien: Vector3 = Vector3.ZERO
 var _zoom_tambien: float = -1.0
+## 1/12 (Pablo, presentación de jefe «inspirada en Zelda»): CÁMARA GUIONIZADA. Mientras está activa (`camara_guion`), el foco y el zoom van (suave, exponencial) a lo que pida el guion y MANDAN
+## sobre `_encuadrar_tambien` y sobre el confinamiento por sala. NO gira ni cambia de ángulo (decisión de Pablo): solo foco y zoom. `camara_guion_soltar` la deja en manos de lo de siempre,
+## empalmando sin tirón (el foco y el zoom del guion son los de partida de `_encuadrar_tambien`). Sin guion, todo igual que antes.
+const RAPIDEZ_GUION := 5.0             ## suavizado por defecto del foco y del zoom del guion (1/s)
+var _guion_activo: bool = false
+var _guion_foco: Vector3 = Vector3.ZERO     ## adónde va el foco
+var _guion_zoom: float = 6.0                ## adónde va el zoom (`_camara.size`)
+var _guion_rapidez: float = RAPIDEZ_GUION
+var _guion_foco_ahora: Vector3 = Vector3.ZERO
+var _guion_zoom_ahora: float = 6.0
 ## 21/10 (V3 de PLAN_EOW_VISUAL): el LABIO redondeado de la arista de arriba de los bordes (orillas del agua, escalones de `Terreno3D.alturas`, borde del
 ## mapa y huecos del mapa): una tira de `BORDE_LABIO_ANCHO` u por encima del bloque (ver BordePiedras3D). Desmarcar = las aristas vivas de antes.
 @export var bisel_suelo: bool = true
@@ -7120,12 +7130,59 @@ func _colocar_camara() -> void:
 	var e: float = deg_to_rad(90.0 - _incl)
 	var dir: Vector3 = (-Vector3(0.0, sin(e), cos(e))).rotated(Vector3.UP, deg_to_rad(_giro_cam))
 	_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * 40.0)
+	if _guion_activo:
+		_aplicar_guion()
+		_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * 40.0)
+		return
 	if _encuadrar_tambien():
 		_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * 40.0)
 		return
 	if camara_por_sala and _camara_sala_lista and _jugador != null:
 		_confinar_camara_sala()
 		_camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), _foco - dir * 40.0)
+
+
+## 1/12 (Pablo): pone la cámara guionizada: el foco va a `foco` y el zoom (`_camara.size`) a `zoom`, con suavizado exponencial `rapidez` (1/s). Se puede llamar cada vez que cambie el destino; la primera
+## vez parte de donde está la cámara ahora. El ángulo no se toca.
+func camara_guion(foco: Vector3, zoom: float, rapidez: float = RAPIDEZ_GUION) -> void:
+	if not _guion_activo:
+		_guion_activo = true
+		_guion_foco_ahora = _foco
+		_guion_zoom_ahora = _camara.size if _camara != null else _tam_camara
+	_guion_foco = foco
+	_guion_zoom = zoom
+	_guion_rapidez = rapidez
+
+
+## 1/12 (Pablo): suelta la cámara guionizada. El foco y el zoom de ESE momento pasan a `_encuadrar_tambien` / al seguimiento normal, que los llevan suavemente a su sitio (sin tirón).
+func camara_guion_soltar() -> void:
+	if not _guion_activo:
+		return
+	_guion_activo = false
+	_foco = _guion_foco_ahora
+	_foco_tambien = _guion_foco_ahora
+	_zoom_tambien = _guion_zoom_ahora
+	_zoom_vista = _guion_zoom_ahora
+
+
+func camara_guion_activa() -> bool:
+	return _guion_activo
+
+
+## Un paso del guion (desde `_colocar_camara`): mismo suavizado exponencial que `_encuadrar_tambien`; manda sobre él y sobre el confinamiento por sala.
+func _aplicar_guion() -> void:
+	var dt: float = _dt_camara
+	var inmediato: bool = _camara_salto or dt <= 0.0
+	_camara_salto = false
+	var k: float = 1.0 if inmediato else 1.0 - exp(-_guion_rapidez * dt)
+	_guion_foco_ahora = _guion_foco_ahora.lerp(_guion_foco, k)
+	_guion_zoom_ahora = lerpf(_guion_zoom_ahora, _guion_zoom, k)
+	_foco = _guion_foco_ahora
+	_foco_final = _foco
+	_foco_tambien = _foco
+	_zoom_tambien = _guion_zoom_ahora
+	_zoom_vista = _guion_zoom_ahora
+	_camara.size = _guion_zoom_ahora
 
 
 ## Que la cámara mantenga `n` en pantalla junto a la jugadora (ver `_camara_tambien`). Para jefes.
