@@ -141,7 +141,9 @@ extends Node
 ##              naturaleza a los goblins cercanos; el fuego lo quema) y luego se mantiene lejos tirando bolas de veneno. Si le pegan trazando, la runa se rompe. Es un Combate3D: el vigía lo cuenta
 ##   asesino    quieto=si (no)                                                      1/12: el goblin asesino (`Combate3D.invocar_asesino`): cuerpo a cuerpo como el guerrero, con puñalada doble. Lleva el «sigilo» (casi invisible; lo revelan el fuego
 ##              y la luz). Es un Combate3D: el vigía lo cuenta. No bloquea su casilla. Sin su modelo sale un goblin guerrero
-##   mamoa      agrietada=si (no)  tapada=si (no)                                Mamoa3D (E4): el brocal de pozo del que vuelve el mouro. Se TAPA con un bloque empujable encima, la tierra o el hielo de un hechizo vivo, o la
+##   elemental_jefe  quieto=si (no)  epiteto=…  nombre=…                               1/12: el elemental del bosque como JEFE (`Combate3D.invocar_elemental_jefe`, enemigos/elemental_jefe.gd): rótulo con `epiteto` y `nombre`
+##              (los «_» son espacios; de serie «Guardián de la boca de la cueva» / «Elemental del bosque»), tres fases por vida, va a beber a las charcas (`~`) del mapa, lo aturde el muro de fuego. Es un Combate3D: el vigía lo cuenta
+##   mamoa      agrietada=si (no)  tapada=si (no)                            Mamoa3D (E4): el brocal de pozo del que vuelve el mouro. Se TAPA con un bloque empujable encima, la tierra o el hielo de un hechizo vivo, o la
 ##              acción `tapar` (la destapa `destapar`); tapada se ve la losa. 21/11: también la tapa CUALQUIER cosa sólida en su casilla (roca, caja, jarrón soltado…) y el AGUA: con su
 ##              casilla mojada o helada el pozo se inunda y queda tapado para siempre. `agrietada=si` nace en su estado final (el mouro ya no vuelve). Sellada con un mouro dentro suelta las reliquias.
 ##              Señales `tapada`, `destapada`, `agrietada`. No bloquea su casilla (el bloque tiene que poder llegar)
@@ -592,6 +594,7 @@ const CLAVES: Dictionary = {
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
 	"asesino": {"quieto": "b"},             # 1/12: goblin asesino (Combate3D.invocar_asesino)
+	"elemental_jefe": {"quieto": "b", "epiteto": "nombre", "nombre": "nombre"},       # 1/12: el elemental del bosque como JEFE (Combate3D.invocar_elemental_jefe, enemigos/elemental_jefe.gd)
 	"mamoa": {"agrietada": "b", "tapada": "b"},
 	"mouro": {"mamoa": "id", "quieto": "b"},
 	"compana": {"animas": "f", "camino": "celdas"},
@@ -3597,6 +3600,19 @@ func _crear(pz: Pieza) -> void:
 			asn.quieto = bool(pz.p.get("quieto", false))
 			asn.name = pz.id
 			pz.nodo = asn
+		"elemental_jefe":
+			# 1/12 (Pablo, jefe al salir de Cueva_Terrafina): `Combate3D.invocar_elemental_jefe`, colgado del MUNDO como el asesino. Rótulo con `epiteto` y `nombre` (los «_» son espacios;
+			# de serie «Guardián de la boca de la cueva» / «Elemental del bosque»), tres fases y charcas del mapa. Es un Combate3D: el vigía lo cuenta.
+			var cel_ej: Vector2i = pz.celda
+			var lz_ej: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+			var jug_ej: Jugador3D = lz_ej.jugador as Jugador3D if lz_ej != null else null
+			var ej: Combate3D = Combate3D.invocar_elemental_jefe(mundo as Node3D, jug_ej, lz_ej, Terreno3D.centro_de(cel_ej, Terreno3D.y_pies(cel_ej)), String(pz.p.get("epiteto", "")), String(pz.p.get("nombre", ""))) if mundo is Node3D and mundo.has_method("_personaje") else null
+			if ej == null:
+				_avisar_pieza(pz, "el elemental jefe no se ha podido crear (falta el modelo «elemental_bosque» o el mundo no monta personajes)")
+				return
+			ej.quieto = bool(pz.p.get("quieto", false))
+			ej.name = pz.id
+			pz.nodo = ej
 		"mamoa":
 			# E4: el brocal del que vuelve el mouro. Sin su modelo avisa pero funciona igual (la lógica de tapada/abierta no depende del dibujo). Cuelga del decorado, como las demás piezas fijas.
 			if not ResourceLoader.exists(Mamoa3D.BROCAL):

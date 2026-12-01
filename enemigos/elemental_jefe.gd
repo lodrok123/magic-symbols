@@ -1,0 +1,531 @@
+class_name ElementalJefe
+extends RefCounted
+## EL ELEMENTAL DEL BOSQUE COMO JEFE (1/12/2026, Pablo aprobó docs/PROPUESTA_JEFES_ELEMENTAL_GOLEM_2026-12-01.md, sección 1). OPT-IN: solo el elemental creado con
+## `Combate3D.invocar_elemental_jefe` (o la pieza de mapa `elemental_jefe`) lo lleva (`Combate3D._jefe_elem`); el elemental normal no cambia en nada.
+## Jefe «Guardián de la boca de la cueva», al salir de Cueva_Terrafina. La jugadora solo tiene fuego + flecha + línea vertical (muro) + línea horizontal (haz).
+##
+## Patrón de AsesinoSigilo y CanouroV2: Combate3D solo guarda `_jefe_elem` y lo llama en `_physics_process` (`tick`), en `_ia` (`ia`), en `_brotar_enredaderas`
+## (`n_enredaderas`, `punto_enredadera`), en `_lanzar_raices` (`k_raices_cd`), en `_enredadera_arde` (`al_arder_enredadera`), en `EnlaceEnredadera.on_spell_hit`
+## (`al_golpe_enredadera`) y en `_morir_elemental` (`al_morir`). Todo lo demás del V2 (enfurecido al arder, corteza delantera, tirantes, raíces, enredaderas que curan) se queda igual.
+##
+## REGLAS:
+##  1. PRESENTACIÓN: `PresentacionJefe` (epíteto + nombre al ver a la jugadora por primera vez, y su barra). Sustituye a la barra grande de Combate3D (`_construir_barra_jefe`), que aquí se quita.
+##  2. FASES por vida (solo avanzan, aunque beba y se cure): F1 100-60 %, F2 60-25 %, F3 < 25 %. `fase_cambiada`, PlayLog «elemental_jefe_fase» y un texto corto.
+##  3. CHARCAS (F2 y F3): el agua que lo cura es la del escenario. Cada T_IR_A_CHARCA s, o al cruzar de fase, va a la casilla de agua más cercana a la que llegue en línea recta
+##     (no rutea: el elemental no cabe por los pasos de una casilla), bebe T_BEBER s y entonces `_agua_elemental()` (cura y crece la primera vez). Lo aturden, lo congelan, lo empujan
+##     o recibe un golpe de DANO_ABANDONA o más de una vez → lo deja. Sin agua en el mapa no hace nada.
+##  4. EL MURO DE FUEGO LO ATURDE: si su cuerpo toca una casilla de un muro de fuego de la jugadora (la zona del `muro_geo` de fuego, `ZonaV2.sin_dano_propio`; o la solidez de una
+##     barrera de fuego) se prende y queda ELEM_BARRERA_ATURDE s aturdido por el mismo camino que la barrera (`_aturdir_barrera`), con recarga T_RECARGA_MURO s. Cancela lo de la charca.
+##     Además el muro de fuego quema las enredaderas que cubre.
+##  5. F3: las raíces bajo la jugadora tienen la mitad de recarga y el conjuro saca 3 enredaderas EN FILA a lo largo de la recta él-jugadora (el haz las quema de una pasada).
+##  6. LAS ENREDADERAS SON UNA DEFENSA (cambio de Pablo, mismo día): quemarlas YA NO le quita vida (en el elemental normal siguen costándole ELEM_DANO_ENREDADERA_ARDE). Paran lo que
+##     no es línea: una flecha que cruza su casilla se detiene contra ella (el mecanismo de siempre: `EnlaceEnredadera` es un reactivo, y el proyectil se acaba en el primer reactivo que
+##     golpea, `HechizoVivo._golpes_areas`); un hechizo con línea (haz, muro) las atraviesa. Aquí solo se les añade el aviso: texto «¡Enredadera!» y golpe seco.
+
+static var JEFE_ELEMENTAL: bool = true          ## interruptor: false = `Combate3D.invocar_elemental_jefe` crea un elemental normal
+
+const EPITETO: String = "Guardián de la boca de la cueva"
+const NOMBRE: String = "Elemental del bosque"
+
+## --- Fases (fracción de vida) ---
+const F2_VIDA: float = 0.60                     ## por debajo de esta fracción de vida, fase 2 (va a beber)
+const F3_VIDA: float = 0.25                     ## por debajo de esta, fase 3 (raíces al doble y enredaderas de tres en tres, en fila)
+
+## --- Charcas ---
+const T_IR_A_CHARCA: float = 12.0               ## s entre una salida a beber y la siguiente (en F2 y F3); además sale al entrar en cada fase
+const T_BEBER: float = 2.5                      ## s quieto bebiendo (clip `cast`); al acabar, `_agua_elemental()`
+const T_CAMINATA_MAX: float = 25.0             ## si no llega en tanto tiempo, lo deja
+const T_ATASCO: float = 1.0                     ## s sin avanzar (choca con algo) y lo deja
+const MARGEN_BEBER: float = 0.5                 ## u: bebe cuando el borde de su cuerpo está a esta distancia de la casilla de agua (su cuerpo no entra en el agua)
+const DANO_ABANDONA: float = 40.0               ## un golpe de tanta vida o más de una vez mientras va a beber o bebe: lo deja
+const RADIO_BUSQUEDA_CAS: int = 14              ## casillas a la redonda en las que busca agua
+const MAX_CANDIDATAS: int = 16                  ## cuántas casillas de agua (de las más cercanas) comprueba hasta dar con una a la que llegue en línea recta
+const FRENO_MURO: float = 0.4                   ## u por delante de su cuerpo a las que se frena ante un muro de fuego (no lo cruza andando a la charca)
+const PASO_COMPROBAR: float = 0.4              ## u entre muestras al comprobar que el camino recto está libre
+
+## --- Muro de fuego ---
+const T_RECARGA_MURO: float = 4.0               ## s que tarda en poder volver a aturdirse con un muro de fuego (no se encadena)
+
+## --- F3 ---
+const RAICES_CD_F3: float = 0.5                 ## × ELEM_RAICES_CD
+const NUM_ENREDADERAS_F3: int = 3               ## enredaderas del conjuro (2 normal)
+const FILA_SEPARACION: float = 2.3              ## u entre enredaderas de la fila (una casilla: cada una en la suya)
+const FILA_HUECO_JUGADORA: float = 1.2          ## u que dejan libres delante de la jugadora (no brotan encima de ella)
+
+## --- Enredadera como defensa ---
+const T_TEXTO_ENREDADERA: float = 1.2           ## s mínimos entre un «¡Enredadera!» y el siguiente (sin llenar la pantalla)
+
+enum Modo { LIBRE, A_CHARCA, BEBIENDO }          ## (no se llama Estado: ese nombre es el autoload del juego)
+
+signal fase_cambiada(fase: int)
+
+var epiteto: String = EPITETO                   ## lo que se rotula (con «_» por espacios en el mapa); la receta lo guarda para recrearlo
+var nombre_jefe: String = NOMBRE
+var fase: int = 1
+var estado: Modo = Modo.LIBRE
+var presentacion: PresentacionJefe = null
+var titulos_mostrados: int = 0                  ## cuántas veces ha salido el rótulo (una)
+var charcas_bebidas: int = 0                    ## cuántas veces ha acabado de beber (pruebas)
+var no_pudo_beber: int = 0                      ## cuántas veces un muro de fuego le ha impedido beber (pruebas)
+var abandonos: int = 0                         ## cuántas veces ha dejado lo de la charca (pruebas)
+var sin_agua: bool = false                      ## la última búsqueda no encontró agua
+var celda_charca: Vector2i = Vector2i(-1, -1)
+var aturdidos_por_muro: int = 0
+var paradas_enredadera: int = 0                 ## flechas (o lo que no es línea) que ha parado una enredadera suya (pruebas)
+
+var _c: Combate3D = null
+var _quiere: bool = false                       ## le toca ir a beber
+var _t_charca: float = 0.0
+var _t_camino: float = 0.0
+var _t_atasco: float = 0.0
+var _t_beber: float = 0.0
+var _id_ataque: int = -1
+var _cd_muro: float = 0.0
+var _cd_texto: float = 0.0
+var _cd_texto_beber: float = 0.0
+var _vida_previa: float = -1.0
+var _presentado: bool = false
+var _titulo_en_curso: bool = false
+var _muerto_visto: bool = false
+
+
+## Convierte en jefe al elemental `c`. null si el interruptor está apagado o `c` no es un elemental. Quita su barra grande (la de la presentación la sustituye).
+static func nuevo(c: Combate3D, epiteto: String = "", nombre: String = "") -> ElementalJefe:
+	if not JEFE_ELEMENTAL or c == null or not c.elemental:
+		return null
+	var j := ElementalJefe.new()
+	j._c = c
+	j._vida_previa = c.health
+	if c._jefe_capa != null and is_instance_valid(c._jefe_capa):
+		c._jefe_capa.queue_free()               # que no salgan dos barras
+	c._jefe_capa = null
+	j.epiteto = epiteto if epiteto != "" else EPITETO
+	j.nombre_jefe = nombre if nombre != "" else NOMBRE
+	j.presentacion = PresentacionJefe.crear(c, j.epiteto, j.nombre_jefe)
+	c.nombre = j.nombre_jefe.replace("_", " ")
+	return j
+
+
+## Fracción de vida (0..1).
+func _fraccion() -> float:
+	return clampf(_c.health / maxf(_c.vida_max, 1.0), 0.0, 1.0)
+
+
+## Lo llama `Combate3D._physics_process` cada fotograma (con la IA parada por hitstop no).
+func tick(delta: float) -> void:
+	var c: Combate3D = _c
+	if c.muerto:
+		return
+	_cd_muro = maxf(0.0, _cd_muro - delta)
+	_cd_texto = maxf(0.0, _cd_texto - delta)
+	_cd_texto_beber = maxf(0.0, _cd_texto_beber - delta)
+	var caida: float = (_vida_previa - c.health) if _vida_previa >= 0.0 else 0.0
+	_vida_previa = c.health
+	_actualizar_presentacion()
+	_actualizar_fase()
+	_vigilar_muro_de_fuego()
+	if fase >= 2:
+		_t_charca += delta
+		if not _quiere and estado == Modo.LIBRE and _t_charca >= T_IR_A_CHARCA:
+			_quiere = true
+	if estado != Modo.LIBRE:
+		_vigilar_charca(delta, caida)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  1 · Presentación
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _actualizar_presentacion() -> void:
+	var p: PresentacionJefe = presentacion
+	if p == null or not is_instance_valid(p):
+		return
+	if not _presentado and _c.objetivo != null:
+		_presentado = true
+		titulos_mostrados += 1
+		_titulo_en_curso = true
+		p.titulo_terminado.connect(_al_acabar_titulo)
+		p.mostrar_titulo()
+		PlayLog.event("elemental_jefe_presentacion", {"epiteto": EPITETO})
+	p.fijar_vida(_fraccion())
+	if _presentado and not _titulo_en_curso:
+		var ver: bool = not _c.muerto and (_c.objetivo != null or _c._barra_t > 0.0)
+		if ver and not p.barra_visible:
+			p.mostrar_barra()
+		elif not ver and p.barra_visible:
+			p.ocultar_barra()
+
+
+func _al_acabar_titulo() -> void:
+	_titulo_en_curso = false
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  2 · Fases
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _actualizar_fase() -> void:
+	var fr: float = _fraccion()
+	var nueva: int = 3 if fr < F3_VIDA else (2 if fr < F2_VIDA else 1)
+	if nueva <= fase:
+		return                                   # las fases solo avanzan: beber no lo devuelve a la anterior
+	fase = nueva
+	_c.texto("Fase %d" % fase, Color(0.95, 0.8, 0.45), 0.3)
+	PlayLog.event("elemental_jefe_fase", {"fase": fase, "vida": snappedf(_c.health, 0.1)})
+	if fase >= 2:
+		_quiere = true                           # cruzar el umbral lo manda a beber (si hay agua)
+		_t_charca = 0.0
+	if fase >= 3:
+		_c._cd_raices = minf(_c._cd_raices, Combate3D.ELEM_RAICES_CD * RAICES_CD_F3)
+	fase_cambiada.emit(fase)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  3 · Charcas
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Radio de su cuerpo (el mismo que usa `Combate3D._cabe_con_cuerpo`).
+func _radio() -> float:
+	return 0.7 * _c.altura / Combate3D.ELEM_ALTO_REF
+
+
+## Distancia (en el suelo) de `p` al rectángulo de la casilla `celda`.
+func _distancia_a_celda(p: Vector3, celda: Vector2i) -> float:
+	var cas: float = Terreno3D.casilla
+	var x0: float = float(celda.x) * cas
+	var z0: float = float(celda.y) * cas
+	var dx: float = maxf(maxf(x0 - p.x, p.x - (x0 + cas)), 0.0)
+	var dz: float = maxf(maxf(z0 - p.z, p.z - (z0 + cas)), 0.0)
+	return Vector2(dx, dz).length()
+
+
+func _llegado(desde: Vector3, celda: Vector2i) -> bool:
+	return _distancia_a_celda(desde, celda) <= _radio() + MARGEN_BEBER
+
+
+## ¿Puede ir en línea recta hasta beber en `celda`? Comprueba cada PASO_COMPROBAR u con las mismas reglas con las que anda (`_puede_estar_desde`).
+func _camino_libre(celda: Vector2i) -> bool:
+	var c: Combate3D = _c
+	var meta: Vector3 = Terreno3D.centro_de(celda, c.position.y)
+	var largo: float = Vector2(meta.x - c.position.x, meta.z - c.position.z).length()
+	var pasos: int = maxi(1, int(ceil(largo / PASO_COMPROBAR)))
+	var previo: Vector3 = c.position
+	for i in range(1, pasos + 1):
+		var s: Vector3 = Vector3(lerpf(c.position.x, meta.x, float(i) / float(pasos)), c.position.y, lerpf(c.position.z, meta.z, float(i) / float(pasos)))
+		if _llegado(s, celda):
+			return true
+		if not c._puede_estar_desde(previo, s, false, false):
+			return false
+		previo = s
+	return true
+
+
+## Busca la casilla de agua más cercana a la que llegue en línea recta. Devuelve false (y `sin_agua = true`) si no hay ninguna.
+func _planear() -> bool:
+	var c: Combate3D = _c
+	var lado: int = Terreno3D.lado_del_mapa()
+	var yo: Vector2i = Terreno3D.celda_de(c.position)
+	var cand: Array = []
+	for y in range(maxi(0, yo.y - RADIO_BUSQUEDA_CAS), mini(lado, yo.y + RADIO_BUSQUEDA_CAS + 1)):
+		for x in range(maxi(0, yo.x - RADIO_BUSQUEDA_CAS), mini(lado, yo.x + RADIO_BUSQUEDA_CAS + 1)):
+			var q := Vector2i(x, y)
+			if Terreno3D.es_agua(q):
+				cand.append([_distancia_a_celda(c.position, q), q])
+	cand.sort_custom(func(a: Array, b: Array) -> bool: return float(a[0]) < float(b[0]))
+	var probadas: int = 0
+	for k in cand:
+		if probadas >= MAX_CANDIDATAS:
+			break
+		probadas += 1
+		if _camino_libre(k[1] as Vector2i):
+			celda_charca = k[1] as Vector2i
+			sin_agua = false
+			return true
+	sin_agua = true
+	return false
+
+
+## ¿Está yendo a beber (o bebiendo)? Combate3D le deja la IA aunque de camino pierda de vista a la jugadora («busca»).
+func en_marcha() -> bool:
+	return estado != Modo.LIBRE
+
+
+## Lo llama `Combate3D._ia` en «persigue»: devuelve true si él lleva el movimiento este fotograma (va hacia la charca) y false si sigue la IA de siempre.
+func ia(delta: float, vel: float) -> bool:
+	var c: Combate3D = _c
+	if estado == Modo.LIBRE:
+		if fase < 2 or not _quiere:
+			return false
+		if not _planear():
+			_quiere = false                      # sin agua (o sin camino): nada raro; lo vuelve a intentar dentro de T_IR_A_CHARCA s
+			_t_charca = 0.0
+			return false
+		estado = Modo.A_CHARCA
+		_t_camino = 0.0
+		_t_atasco = 0.0
+		c.texto("¡Va a beber!", Color(0.45, 0.8, 1.0), 0.3)
+		PlayLog.event("elemental_jefe_va_a_beber", {"celda": [celda_charca.x, celda_charca.y], "vida": snappedf(c.health, 0.1)})
+	if estado != Modo.A_CHARCA:
+		return estado == Modo.BEBIENDO
+	_t_camino += delta
+	if _t_camino > T_CAMINATA_MAX:
+		_abandonar("tarda")
+		return false
+	var muros: Dictionary = celdas_de_muro_de_fuego()
+	if _llegado(c.position, celda_charca):
+		if _muro_en_el_trago(muros):
+			_no_puede_beber()                    # un muro de fuego cubre la charca o el sitio donde bebe: se queda ahí plantado hasta que se apague (o se canse)
+			c.moviendo = 0
+			return true
+		_empezar_a_beber()
+		return true
+	var meta: Vector3 = Terreno3D.centro_de(celda_charca, c.position.y)
+	var d: Vector3 = meta - c.position
+	d.y = 0.0
+	var dir: Vector3 = d.normalized()
+	c.mirada = dir
+	c._carga = 0.0
+	if not muros.is_empty() and not muros.has(Terreno3D.celda_de(c.position)) and muros.has(Terreno3D.celda_de(c.position + dir * (_radio() + FRENO_MURO))):
+		c.moviendo = 0                           # frenado delante del muro de fuego: no lo cruza por su propio pie
+		_t_atasco = 0.0
+		_no_puede_beber()
+		return true
+	c.moviendo = 1                               # el elemental anda siempre (no tiene clip de correr)
+	c._v_avance = c.v_base("run") * vel
+	c._modo_marcha = ""
+	var antes: Vector3 = c.position
+	c._mover_paso(dir * c._v_avance * delta, false, false)
+	if antes.distance_to(c.position) < c._v_avance * delta * 0.25:
+		_t_atasco += delta
+		if _t_atasco > T_ATASCO:
+			_abandonar("atascado")
+			return false
+	else:
+		_t_atasco = 0.0
+	return true
+
+
+func _empezar_a_beber() -> void:
+	var c: Combate3D = _c
+	estado = Modo.BEBIENDO
+	var meta: Vector3 = Terreno3D.centro_de(celda_charca, c.position.y)
+	var d: Vector3 = meta - c.position
+	d.y = 0.0
+	if d.length() > 0.01:
+		c.mirada = d.normalized()
+	c.moviendo = 0
+	c._ataque = T_BEBER + 0.05                   # el mismo bloqueo que el conjuro: ni anda ni pega mientras bebe
+	c._t_anim = T_BEBER + 0.05
+	c.anim_orden = "cast"
+	c._ataque_id += 1
+	_id_ataque = c._ataque_id
+	_t_beber = T_BEBER
+
+
+## Mientras va a beber o bebe: ¿algo lo interrumpe?
+func _vigilar_charca(delta: float, caida: float) -> void:
+	var c: Combate3D = _c
+	if c.stun_timer > 0.0 or c.congelado > 0.0 or c._fase_empuje != Combate3D.FASE_NINGUNA or c.interrupcion > 0.0:
+		_abandonar("aturdido")
+		return
+	if caida >= DANO_ABANDONA:
+		_abandonar("golpe")
+		return
+	if estado == Modo.A_CHARCA:
+		if c.estado != "persigue" and c.estado != "busca":
+			_abandonar("sin objetivo")             # la perdió del todo (vuelve a casa)
+		return
+	# BEBIENDO
+	if c._ataque_id != _id_ataque:
+		_abandonar("cortado")                    # algo canceló el clip (`_cancelar_ataque` cambia el id)
+		return
+	_t_beber -= delta
+	if _t_beber <= 0.0:
+		if _muro_en_el_trago(celdas_de_muro_de_fuego()):
+			_no_puede_beber()
+			_abandonar("muro de fuego")          # le han puesto el muro mientras bebía: no se cura
+			return
+		estado = Modo.LIBRE
+		_quiere = false
+		_t_charca = 0.0
+		charcas_bebidas += 1
+		c._agua_elemental()                      # cura ELEM_CURA_AGUA y crece la primera vez
+		PlayLog.event("elemental_jefe_bebe", {"vida": snappedf(c.health, 0.1), "celda": [celda_charca.x, celda_charca.y]})
+
+
+func _abandonar(motivo: String) -> void:
+	if estado == Modo.LIBRE:
+		return
+	var c: Combate3D = _c
+	var bebiendo: bool = estado == Modo.BEBIENDO
+	estado = Modo.LIBRE
+	_quiere = false
+	_t_charca = 0.0                              # no insiste hasta dentro de T_IR_A_CHARCA s
+	abandonos += 1
+	if bebiendo:
+		c._cancelar_ataque()
+		c.texto("¡Interrumpido!", Color(0.9, 0.9, 1.0), 0.3)
+	PlayLog.event("elemental_jefe_abandona_charca", {"motivo": motivo})
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  4 · Muro de fuego
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Las casillas de los muros de fuego vivos de la jugadora (Dictionary Vector2i -> true): la zona del `muro_geo` de fuego (`sin_dano_propio`: el flag que solo ponen los muros de la
+## jugadora, no las explosiones de una flecha ni las zonas ajenas) y la solidez de una barrera de fuego. No cuentan el suelo quemado ni las llamas de las enredaderas.
+func celdas_de_muro_de_fuego() -> Dictionary:
+	var r: Dictionary = {}
+	var l: Lanzador3D = _c.lanz
+	if l == null or not is_instance_valid(l):
+		return r
+	for z in l._zonas_v2:
+		if is_instance_valid(z) and not (z as Node).is_queued_for_deletion() and String(z.elemento) == "fuego" and bool(z.sin_dano_propio) and float(z.vida) > 0.0:
+			r.merge(z.celdas)
+	for s in l._solideces_v2:
+		if is_instance_valid(s) and not (s as Node).is_queued_for_deletion() and String(s.elemento) == "fuego" and not s.retraida():
+			r.merge(s.celdas)
+	return r
+
+
+## ¿Hay una casilla de `muros` en la recta de `a` a `b` (sin contar la de `a`)? Se muestrea a un cuarto de casilla.
+func _muro_entre(muros: Dictionary, a: Vector3, b: Vector3) -> bool:
+	if muros.is_empty():
+		return false
+	var inicio: Vector2i = Terreno3D.celda_de(a)
+	var pasos: int = maxi(1, ceili(Vector2(b.x - a.x, b.z - a.z).length() / (Terreno3D.casilla * 0.25)))
+	for i in range(1, pasos + 1):
+		var cq: Vector2i = Terreno3D.celda_de(a.lerp(b, float(i) / float(pasos)))
+		if cq != inicio and muros.has(cq):
+			return true
+	return false
+
+
+## ¿Un muro de fuego le impide beber? Si cubre la casilla de la charca, la suya o alguna de la recta entre las dos (donde bebe).
+func _muro_en_el_trago(muros: Dictionary) -> bool:
+	if muros.is_empty():
+		return false
+	var c: Combate3D = _c
+	return muros.has(celda_charca) or muros.has(Terreno3D.celda_de(c.position)) or _muro_entre(muros, c.position, Terreno3D.centro_de(celda_charca, c.position.y))
+
+
+func _no_puede_beber() -> void:
+	if _cd_texto_beber > 0.0:
+		return
+	no_pudo_beber += 1                           # una vez por aviso (no por fotograma)
+	_cd_texto_beber = T_TEXTO_ENREDADERA
+	_c.texto("¡No puede beber!", Color(1.0, 0.55, 0.25), 0.3)
+	PlayLog.event("elemental_jefe_no_bebe", {"motivo": "muro de fuego"})
+
+
+## ¿Esta enredadera suya no lo cura porque un muro de fuego corta la recta entre los dos? (su tirante se corta mientras tanto). Vale con el muro puesto sobre ella o entre medias.
+func enredadera_cortada(vid: Enredadera3D) -> bool:
+	if vid == null or not is_instance_valid(vid):
+		return false
+	var muros: Dictionary = celdas_de_muro_de_fuego()
+	if muros.is_empty():
+		return false
+	var p: Vector3 = vid.global_position
+	return muros.has(Terreno3D.celda_de(p)) or _muro_entre(muros, _c.position, p)
+
+
+func _vigilar_muro_de_fuego() -> void:
+	var c: Combate3D = _c
+	var celdas: Dictionary = celdas_de_muro_de_fuego()
+	if celdas.is_empty():
+		return
+	# El muro quema las enredaderas que cubre (la zona golpea lo que está en sus casillas, pero la enredadera no es un Reactivo3D).
+	for v in c._vides:
+		if is_instance_valid(v) and (v as Enredadera3D).fase in [Enredadera3D.Fase.VIVA, Enredadera3D.Fase.BROTANDO] \
+				and celdas.has(Terreno3D.celda_de((v as Node3D).global_position)):
+			(v as Enredadera3D).quemar()
+	if _cd_muro > 0.0 or c.congelado > 0.0:
+		return
+	var r: float = _radio() * 0.8
+	for o in [Vector3.ZERO, Vector3(r, 0.0, 0.0), Vector3(-r, 0.0, 0.0), Vector3(0.0, 0.0, r), Vector3(0.0, 0.0, -r)]:
+		if celdas.has(Terreno3D.celda_de(c.position + o)):
+			_aturdir_por_muro()
+			return
+
+
+func _aturdir_por_muro() -> void:
+	var c: Combate3D = _c
+	_cd_muro = T_RECARGA_MURO
+	aturdidos_por_muro += 1
+	c.prender_por_contacto()                     # se prende (quemando) si puede: mojado o congelado no
+	_abandonar("muro")
+	c._aturdir_barrera()                         # el mismo aturdimiento de la barrera (`_aturdido_v2`, ELEM_BARRERA_ATURDE s)
+	PlayLog.event("elemental_jefe_muro_fuego", {"s": Combate3D.ELEM_BARRERA_ATURDE})
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  5 · F3: raíces y enredaderas
+# ---------------------------------------------------------------------------------------------------------------------
+
+## × la recarga de las raíces (0,5 en F3).
+func k_raices_cd() -> float:
+	return RAICES_CD_F3 if fase >= 3 else 1.0
+
+
+## Cuántas enredaderas saca el conjuro (3 en F3).
+func n_enredaderas(base: int) -> int:
+	return maxi(base, NUM_ENREDADERAS_F3) if fase >= 3 else base
+
+
+## Dónde brota la enredadera `i` de `n`. Antes de F3 se queda donde la dejaba el conjuro (`p_defecto`). En F3 van EN FILA a lo largo de la recta él-jugadora (delante de él, sin
+## pasar de la jugadora): el haz las cruza todas. Devuelve Vector3.INF si esa no cabe (se salta).
+func punto_enredadera(i: int, n: int, p_defecto: Vector3) -> Vector3:
+	if fase < 3:
+		return p_defecto
+	var c: Combate3D = _c
+	var f := Vector3(c.mirada.x, 0.0, c.mirada.z)
+	f = f.normalized() if f.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
+	var d0: float = Combate3D.ELEM_ALTO_REF * c._k_ref()
+	var tope: float = 1.0e9
+	if c.jugador != null and is_instance_valid(c.jugador):
+		tope = c._dist(c.jugador.position) - FILA_HUECO_JUGADORA
+	var sep: float = FILA_SEPARACION
+	if n > 1 and tope < 1.0e8:
+		sep = clampf((tope - d0) / float(n - 1), 1.0, FILA_SEPARACION)
+	var dist: float = d0 + sep * float(i)
+	if dist > tope:
+		return Vector3.INF
+	return c.position + f * dist
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  6 · Las enredaderas, una defensa
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Una enredadera suya ha ardido. En el jefe NO le quita vida. Devuelve true (= ya está atendido, que Combate3D no haga su daño).
+func al_arder_enredadera() -> bool:
+	if _cd_texto <= 0.0:
+		_cd_texto = T_TEXTO_ENREDADERA
+		_c.texto("¡Quemada!", Combate3D.COLORES["fuego"], 0.3)
+	return true
+
+
+## Algo golpea una enredadera suya (`EnlaceEnredadera.on_spell_hit`). Lo que no es línea se queda ahí (la flecha se acaba contra ella: eso ya lo hace el proyectil); aquí solo
+## se hace que se lea: texto corto y golpe seco, con pausa. La línea (haz, muro) pasa de largo y no avisa de nada.
+func al_golpe_enredadera(vid: Enredadera3D, hechizo: Hechizo) -> void:
+	if hechizo != null and hechizo.glifos_linea() > 0:
+		return
+	if vid == null or not is_instance_valid(vid) or not vid.is_inside_tree():
+		return
+	paradas_enredadera += 1
+	if _cd_texto > 0.0:
+		return
+	_cd_texto = T_TEXTO_ENREDADERA
+	var p: Vector3 = vid.global_position
+	Combate3D.flotante(_c.mundo, p + Vector3(0.0, 1.2, 0.0), "¡Enredadera!", Color(0.55, 0.85, 0.35))
+	Sfx3D.play(vid, "impacto_suelo", -3.0, 1.2)
+	Sensacion3D.polvo(_c.mundo, p, Sensacion3D.POLVO_CAIDA)
+
+
+func al_morir() -> void:
+	if _muerto_visto:
+		return
+	_muerto_visto = true
+	estado = Modo.LIBRE
+	if presentacion != null and is_instance_valid(presentacion):
+		presentacion.ocultar_barra()

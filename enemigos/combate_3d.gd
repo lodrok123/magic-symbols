@@ -494,6 +494,7 @@ var _k_golpe: float = 1.0               ## tarea P: fuerza visual del último em
 var es_goblin: bool = false             ## 28/10: de la familia goblin (modelo `goblin_*`): lleva RITMO_GOBLIN
 var _niebla: NieblaCanouro3D = null   ## 5/11: niebla negra a ras de las patas del canouro (NieblaCanouro3D); null en el resto
 var _cv2: CanouroV2 = null              ## 6/11: el rediseño del canouro (acecho en círculo, niebla con juego; CanouroV2); null en el resto y con CanouroV2.CANOURO_V2 = false
+var _jefe_elem: ElementalJefe = null    ## 1/12: el elemental como JEFE (fases, charcas, muro de fuego; ElementalJefe, `invocar_elemental_jefe`); null en el elemental normal y con ElementalJefe.JEFE_ELEMENTAL = false
 var _marcha: MarchaCuadrupedo3D = null  ## 4/11: la marcha del animal (loberno = lobo, canouro = hiena); null en el resto y con MarchaCuadrupedo3D.MARCHA_ANIMAL = false
 var _modo_marcha: String = ""           ## «» | «acecho» | «atras»: lo que pide la conducta del animal a la animación de andar
 var _ataque_visto: float = 0.0          ## `_ataque` del fotograma anterior (para saber cuándo acaba el ataque de un animal)
@@ -567,6 +568,10 @@ func receta() -> Dictionary:
 		r["clase"] = "chaman"
 	elif elemental:
 		r["clase"] = "elemental"
+		if _jefe_elem != null:
+			r["clase"] = "elemental_jefe"                   # 1/12: sigue siendo jefe al recrearlo
+			r["epiteto"] = _jefe_elem.epiteto
+			r["nombre_jefe"] = _jefe_elem.nombre_jefe
 	elif guion == Combate3D:
 		r["clase"] = "asesino" if pj.id.begins_with("goblin_asesino") else "combate"
 	else:
@@ -589,6 +594,8 @@ static func recrear(r: Dictionary, p_mundo: Node3D, p_jugador: Jugador3D, p_lanz
 			c = Chaman3D.invocar_chaman(p_mundo, pos, p_jugador, p_lanz)
 		"elemental":
 			c = invocar_elemental(p_mundo, p_jugador, p_lanz, pos)
+		"elemental_jefe":
+			c = invocar_elemental_jefe(p_mundo, p_jugador, p_lanz, pos, String(r.get("epiteto", "")), String(r.get("nombre_jefe", "")))
 		"asesino":
 			c = invocar_asesino(p_mundo, p_jugador, p_lanz, pos)
 		"combate":
@@ -787,6 +794,14 @@ static func invocar_elemental(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lan
 	if lista is Array:
 		(lista as Array).append(modelo)
 	return equipar(modelo, p_mundo, p_jugador, p_lanz)
+
+
+## 1/12: el elemental como JEFE (ElementalJefe: presentación, tres fases, charcas, muro de fuego). `epiteto` y `nombre` vacíos = los de serie. Con ElementalJefe.JEFE_ELEMENTAL = false sale normal.
+static func invocar_elemental_jefe(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D, pos: Vector3, epiteto: String = "", nombre: String = "") -> Combate3D:
+	var c: Combate3D = invocar_elemental(p_mundo, p_jugador, p_lanz, pos)
+	if c != null:
+		c._jefe_elem = ElementalJefe.nuevo(c, epiteto, nombre)
+	return c
 
 
 ## Crea un goblin asesino en `pos` (banco de pruebas: Alt+F11 en el Jugador3D; ningún nivel lo coloca todavía). Mismo comportamiento cuerpo a cuerpo que el guerrero.
@@ -1672,6 +1687,8 @@ func _physics_process(delta: float) -> void:
 	_efectos(delta)
 	if _cv2 != null:
 		_cv2.tick(delta)                            # 6/11: los relojes de la niebla del canouro
+	if _jefe_elem != null:
+		_jefe_elem.tick(delta)                      # 1/12: el elemental jefe (fases, charcas, muro de fuego; ElementalJefe)
 	_ia(delta)
 	if _aviso_carga and _carga <= 0.0:
 		_quitar_aviso()                             # A1: la carga se cortó sin atacar (se alejó, le pegaron, lo perdió de vista): el aviso no avisa de nada
@@ -2091,6 +2108,8 @@ func _ia(delta: float) -> void:
 	_forzar_ruta = maxf(0.0, _forzar_ruta - delta)
 	if _huir_del_fuego(delta, vel):
 		return                                     # 21/11: el miedo al fuego manda sobre perseguir y patrullar (no sobre el cebo)
+	if _jefe_elem != null and (_jefe_elem.en_marcha() or (estado == "persigue" and objetivo != null)) and _jefe_elem.ia(delta, vel):
+		return                                     # 1/12 (jefe): va a la charca a beber (ElementalJefe); manda sobre perseguir aunque de camino la jugadora quede lejos
 	var ve: bool = _ve(RADIO_DETECCION if objetivo == null else RADIO_SOLTAR)
 	if ve:
 		if objetivo == null:
@@ -3735,7 +3754,8 @@ func _efectos_elemental(delta: float) -> void:
 			vivas.append(v)
 			var e: Enredadera3D = v
 			if e.fase == Enredadera3D.Fase.VIVA:
-				cura += ELEM_CURA_ENREDADERA
+				if _jefe_elem == null or not _jefe_elem.enredadera_cortada(e):      # 1/12 (jefe): un muro de fuego entre los dos corta la cura
+					cura += ELEM_CURA_ENREDADERA
 				if (e.global_position - position).length() > ELEM_VINCULO:
 					e.deshacer()                 # se ha alejado demasiado de quien la conjuró
 	_vides = vivas
@@ -3770,7 +3790,7 @@ func _tirantes_elemental() -> void:
 	var vivos: Dictionary = {}
 	if not muerto:
 		for v in _vides:
-			if is_instance_valid(v) and (v as Enredadera3D).fase == Enredadera3D.Fase.VIVA:
+			if is_instance_valid(v) and (v as Enredadera3D).fase == Enredadera3D.Fase.VIVA and (_jefe_elem == null or not _jefe_elem.enredadera_cortada(v)):       # 1/12 (jefe): sin tirante si un muro de fuego corta la cura
 				vivos[(v as Node).get_instance_id()] = v
 	for id in _tirantes.keys():
 		if not vivos.has(id) or not is_instance_valid(_tirantes[id]):
@@ -3819,7 +3839,7 @@ func _quiere_raices() -> bool:
 
 ## Marca el círculo bajo los pies de la jugadora AHORA (donde está, no donde irá: hay que moverse). No para al elemental: sigue andando.
 func _lanzar_raices() -> void:
-	_cd_raices = ELEM_RAICES_CD
+	_cd_raices = ELEM_RAICES_CD * (_jefe_elem.k_raices_cd() if _jefe_elem != null else 1.0)       # 1/12 (jefe): en F3 la mitad
 	_t_raices = ELEM_RAICES_AVISO
 	_centro_raices = Vector3(jugador.position.x, Terreno3D.y_pies(Terreno3D.celda_de(jugador.position)), jugador.position.z)
 	raices_lanzadas += 1
@@ -3960,10 +3980,14 @@ func _brotar_enredaderas() -> void:
 	f = f.normalized() if f.length() > 0.01 else Vector3(0, 0, 1)
 	var der: Vector3 = Vector3(-f.z, 0.0, f.x)
 	var fx: Variant = mundo.get("_fx")
-	var n: int = clampi(ELEM_NUM_ENREDADERAS, 1, 3)
+	var n: int = clampi(_jefe_elem.n_enredaderas(ELEM_NUM_ENREDADERAS) if _jefe_elem != null else ELEM_NUM_ENREDADERAS, 1, 3)       # 1/12 (jefe): F3 saca tres
 	for i in range(n):
 		var lateral: float = (float(i) - float(n - 1) * 0.5) * 1.6
 		var p: Vector3 = position + f * (ELEM_ALTO_REF + 0.35 * float(i % 2)) * _k_ref() + der * lateral
+		if _jefe_elem != null:
+			p = _jefe_elem.punto_enredadera(i, n, p)         # 1/12 (jefe): en F3, en fila a lo largo de la recta él-jugadora (INF = no cabe)
+			if p == Vector3.INF:
+				continue
 		var c: Vector2i = Terreno3D.celda_de(p)
 		if not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c) or Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) > 0:
 			continue
@@ -3991,6 +4015,8 @@ func _brotar_enredaderas() -> void:
 func _enredadera_arde() -> void:
 	if muerto:
 		return
+	if _jefe_elem != null and _jefe_elem.al_arder_enredadera():
+		return                                          # 1/12 (jefe): la enredadera es su defensa, no su punto débil: quemarla no le quita vida
 	texto("¡Su enredadera arde!", COLORES["fuego"], 0.3)
 	receive_damage(ELEM_DANO_ENREDADERA_ARDE)
 
@@ -4020,6 +4046,8 @@ func _morir_elemental() -> void:
 		if is_instance_valid(v):
 			(v as Enredadera3D).deshacer()
 	_vides.clear()
+	if _jefe_elem != null:
+		_jefe_elem.al_morir()                           # 1/12 (jefe): apaga la barra de PresentacionJefe
 	if _jefe_capa != null:
 		_jefe_capa.visible = false
 
@@ -4051,6 +4079,8 @@ class EnlaceEnredadera extends Area3D:
 		return Materia.via(Materia.de(hechizo if hechizo != null else rune)) == "fuego"
 
 	func on_spell_hit(rune: RuneData, _dir: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
+		if dueno != null and dueno._jefe_elem != null:
+			dueno._jefe_elem.al_golpe_enredadera(vid, hechizo)      # 1/12 (jefe): la flecha se para aquí y se lee («¡Enredadera!»); la línea pasa de largo
 		if vid != null and is_instance_valid(vid) and spell_reacts(rune, _dir, hechizo):
 			vid.quemar()
 

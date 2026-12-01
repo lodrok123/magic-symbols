@@ -1,0 +1,732 @@
+extends SceneTree
+## 1/12/2026 (Pablo aprobó docs/PROPUESTA_JEFES_ELEMENTAL_GOLEM_2026-12-01.md, sección 1): EL ELEMENTAL DEL BOSQUE COMO JEFE (enemigos/elemental_jefe.gd). Sin ventana:
+##   godot --headless --path . --script res://herramientas/prueba_elemental_jefe.gd
+## Una sección por regla (los números son los de ElementalJefe; el elemental NORMAL no debe hacer nada de esto):
+##   1. Presentación: el rótulo sale UNA vez al ver a la jugadora; la barra de PresentacionJefe sustituye a la grande (una sola).
+##   2. Fases por vida: F1 ≥ 60 %, F2 < 60 %, F3 < 25 %; solo avanzan.
+##   3. Charcas: en F2 va a la casilla de agua más cercana, bebe y se cura; sin agua no hace nada; lo aturden o lo golpean fuerte y lo deja; el normal no va.
+##   4. El muro de fuego lo aturde (y lo prende), con recarga; se detecta con un muro REAL (fuego + linea_z); una zona que no es muro de la jugadora no lo aturde.
+##   5. F3: las raíces con la mitad de recarga y tres enredaderas EN FILA en la recta él-jugadora.
+##   6. Las enredaderas son una defensa: quemarlas no le quita vida (al normal sí: 90); la flecha se para contra ellas; el haz las cruza todas y llega a él; el muro de fuego sobre una la quema.
+##   7. Muro de fuego = no se cura: entre él y la charca (o sobre ella) no bebe; entre él y una enredadera, esa no lo cura y su tirante se corta.
+##   8. Receta / recrear conservan que es jefe.
+
+const DT: float = 1.0 / 60.0
+const S: float = 2.3
+const LADO: int = 24
+const Y: int = 12                                ## fila de las pruebas en línea
+
+class MundoFalso extends Node3D:
+	var _lado: int = 24
+	var _helada: Dictionary = {}
+	var _bloqueadas: Dictionary = {}
+	var _mapa: PackedStringArray = []
+	func _letra(c: Vector2i) -> String:
+		return String(_mapa[c.y][c.x])
+	func _al_impactar(_elemento: String, _punto: Vector3) -> void:
+		pass
+	## Lo que pide `Combate3D.invocar_elemental*`: un modelo sin malla con el id pedido.
+	func _personaje(ids: Array, pos: Vector3) -> Pj3D:
+		var m := Pj3D.new()
+		m.id = String(ids[0])
+		m.position = pos
+		add_child(m)
+		return m
+
+class JugadorFalso extends Jugador3D:
+	pass
+
+var _fallos: int = 0
+var _m: MundoFalso = null
+var _l: Lanzador3D = null
+var _jug: JugadorFalso = null
+var _runas: Dictionary = {}
+var _nodos: Array = []
+
+
+func _ok(nombre: String, bien: bool, info: String = "") -> void:
+	print(("OK    " if bien else "FALLO ") + nombre + "  " + info)
+	if not bien:
+		_fallos += 1
+
+
+func _initialize() -> void:
+	ProjectSettings.set_setting(VfxToyJuego.AJUSTE, false)
+	await process_frame
+	_runas["fuego"] = load("res://nucleo/fire_rune.tres") as RuneData
+	_runas["agua"] = load("res://nucleo/water_rune.tres") as RuneData
+	await _presentacion()
+	_fases()
+	await _charcas()
+	await _muro_aturde()
+	await _fase3()
+	await _defensa()
+	await _muro_no_cura()
+	await _receta()
+	print("FALLOS: %d" % _fallos)
+	quit(1 if _fallos > 0 else 0)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Montaje
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Un claro de LADO × LADO con paredes en el borde y `agua` casillas de charca (`~`).
+func _montar(agua: Array = []) -> void:
+	for n in _nodos:
+		if is_instance_valid(n):
+			n.free()
+	_nodos.clear()
+	for n in [_l, _m, _jug]:
+		if n != null and is_instance_valid(n):
+			n.free()
+	Terreno3D.alturas.clear()
+	Terreno3D.conductores.clear()
+	Terreno3D.plataformas_tierra.clear()
+	var filas: PackedStringArray = []
+	for y in range(LADO):
+		var f: String = ""
+		for x in range(LADO):
+			if x == 0 or y == 0 or x == LADO - 1 or y == LADO - 1:
+				f += "#"
+			elif agua.has(Vector2i(x, y)):
+				f += "~"
+			else:
+				f += "."
+		filas.append(f)
+	_m = MundoFalso.new()
+	_m._mapa = filas
+	root.add_child(_m)
+	Lanzador3D.configurar(_m)
+	for y in range(LADO):
+		for x in range(LADO):
+			if filas[y][x] == "#":
+				_m._bloqueadas[Vector2i(x, y)] = true
+	_jug = JugadorFalso.new()
+	root.add_child(_jug)
+	_poner_jugadora(Vector2i(2, 2))
+	_l = Lanzador3D.new()
+	_l.mundo = _m
+	_l.jugador = _jug
+	root.add_child(_l)
+	_jug.lanz = _l
+
+
+func _pos(c: Vector2i) -> Vector3:
+	return Lanzador3D.centro_de(c, Terreno3D.y_pies(c))
+
+
+func _poner_jugadora(c: Vector2i) -> void:
+	_jug.position = _pos(c)
+	_jug.vida = 100.0
+
+
+## Un elemental (jefe o normal) en `c`, sin física propia (se avanza a mano con `_pasos`), mirando al este y sin raíces ni conjuro (cada sección pone lo que prueba).
+func _nuevo(c: Vector2i, jefe: bool = true) -> Combate3D:
+	var g: Combate3D
+	if jefe:
+		g = Combate3D.invocar_elemental_jefe(_m, _jug, _l, _pos(c))
+	else:
+		g = Combate3D.invocar_elemental(_m, _jug, _l, _pos(c))
+	g.set_physics_process(false)
+	g.altura = 1.7
+	g.casa = g.position
+	g.mirada = Vector3(1, 0, 0)
+	g._cd_conjuro = 9999.0
+	g._cd_raices = 9999.0
+	_nodos.append(g)
+	return g
+
+
+func _pasos(g: Combate3D, n: int) -> void:
+	for _i in range(n):
+		if is_instance_valid(g):
+			g._physics_process(DT)
+
+
+func _persigue(g: Combate3D) -> void:
+	g.objetivo = _jug
+	g.estado = "persigue"
+	g.vista_perdida = 0.0
+
+
+func _hz(el: String, glifos: Dictionary) -> Hechizo:
+	return Hechizo.construir(_runas[el], glifos)
+
+
+func _origen(c: Vector2i) -> Vector3:
+	return Lanzador3D.centro_de(c, Terreno3D.y_pies(c) + 0.8)
+
+
+## Un muro de fuego «de la jugadora» sin lanzar nada: la zona con el mismo marcador que pone un `muro_geo` (`sin_dano_propio`).
+func _zona_muro(celdas: Array, propio: bool = true) -> Lanzador3D.ZonaV2:
+	var z := Lanzador3D.ZonaV2.new()
+	z.elemento = "fuego"
+	z.vida = 999.0
+	z.sin_dano_propio = propio
+	for c in celdas:
+		z.celdas[c] = true
+	_l._zonas_v2.append(z)
+	_nodos.append(z)
+	return z
+
+
+func _quitar_zonas() -> void:
+	for z in _l._zonas_v2:
+		if is_instance_valid(z):
+			z.free()
+	_l._zonas_v2.clear()
+
+
+func _columna(x: int, y0: int, y1: int) -> Array:
+	var r: Array = []
+	for y in range(y0, y1 + 1):
+		r.append(Vector2i(x, y))
+	return r
+
+
+func _vid(p: Vector3) -> Enredadera3D:
+	var e := Enredadera3D.new()
+	_m.add_child(e)
+	e.position = p
+	e.fase = Enredadera3D.Fase.VIVA
+	_nodos.append(e)
+	return e
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  1 · Presentación
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _presentacion() -> void:
+	_montar()
+	PresentacionJefe.ENTRA_S = 0.05
+	PresentacionJefe.DURA_S = 0.1
+	PresentacionJefe.SALE_S = 0.05
+	var g := _nuevo(Vector2i(4, Y))
+	var j: ElementalJefe = g._jefe_elem
+	_ok("1 invocar_elemental_jefe da un elemental con ElementalJefe", g.elemental and j != null)
+	_ok("1 epíteto y nombre de serie", j.epiteto == "Guardián de la boca de la cueva" and j.nombre_jefe == "Elemental del bosque" and g.nombre == "Elemental del bosque")
+	var capas: int = 0
+	for n in g.get_children():
+		if n is PresentacionJefe:
+			capas += 1
+	_ok("1 una sola barra: lleva la de PresentacionJefe y no la grande de Combate3D", capas == 1 and g._jefe_capa == null)
+	var normal := _nuevo(Vector2i(4, 6), false)
+	_ok("1 el elemental normal conserva su barra grande y no lleva presentación", normal._jefe_capa != null and normal._jefe_elem == null)
+	for _i in range(3):
+		j.tick(DT)
+	_ok("1 sin haber visto a la jugadora no sale el rótulo", j.titulos_mostrados == 0 and not j.presentacion.titulo_visible)
+	_persigue(g)
+	for _i in range(5):
+		j.tick(DT)
+	_ok("1 al verla sale el rótulo, una vez", j.titulos_mostrados == 1 and j.presentacion.titulo_visible)
+	_ok("1 y la barra espera a que acabe el rótulo", not j.presentacion.barra_visible)
+	await create_timer(0.5).timeout
+	for _i in range(3):
+		j.tick(DT)
+	_ok("1 acabado el rótulo no vuelve a salir (sigue en 1) y aparece la barra", j.titulos_mostrados == 1 and j.presentacion.barra_visible)
+	g.health = g.vida_max * 0.5
+	j.tick(DT)
+	_ok("1 la barra sigue su vida (0,50)", absf(j.presentacion.vida_fr - 0.5) < 0.001, "%.3f" % j.presentacion.vida_fr)
+	PresentacionJefe.ENTRA_S = 0.6
+	PresentacionJefe.DURA_S = 3.2
+	PresentacionJefe.SALE_S = 0.8
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  2 · Fases
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _fases() -> void:
+	_montar()
+	var g := _nuevo(Vector2i(4, Y))
+	var j: ElementalJefe = g._jefe_elem
+	var vistas: Array = []
+	j.fase_cambiada.connect(func(f: int) -> void: vistas.append(f))
+	j.tick(DT)
+	_ok("2 con la vida llena: F1", j.fase == 1)
+	g.health = g.vida_max * 0.61
+	j.tick(DT)
+	_ok("2 al 61 %: sigue en F1", j.fase == 1)
+	g.health = g.vida_max * 0.59
+	j.tick(DT)
+	_ok("2 al 59 %: F2", j.fase == 2)
+	g.health = g.vida_max * 0.26
+	j.tick(DT)
+	_ok("2 al 26 %: sigue en F2", j.fase == 2)
+	g.health = g.vida_max * 0.24
+	j.tick(DT)
+	_ok("2 al 24 %: F3", j.fase == 3)
+	g.health = g.vida_max * 0.9
+	j.tick(DT)
+	_ok("2 las fases solo avanzan: curado al 90 % sigue en F3", j.fase == 3)
+	_ok("2 cada cambio avisa una vez (F2, F3)", vistas == [2, 3], str(vistas))
+	var normal := _nuevo(Vector2i(4, 6), false)
+	normal.health = normal.vida_max * 0.2
+	_pasos(normal, 3)
+	_ok("2 el normal no tiene fases", normal._jefe_elem == null)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  3 · Charcas
+# ---------------------------------------------------------------------------------------------------------------------
+
+const CHARCA: Array = [Vector2i(14, 12), Vector2i(15, 12)]
+
+## El jefe en F2 en (8, 12), la jugadora cerca (8, 9) y una charca al este.
+func _escena_charca(con_agua: bool = true, jefe: bool = true) -> Combate3D:
+	_montar(CHARCA if con_agua else [])
+	_poner_jugadora(Vector2i(8, 9))
+	var g := _nuevo(Vector2i(8, Y), jefe)
+	g.health = g.vida_max * 0.5
+	_persigue(g)
+	return g
+
+
+func _charcas() -> void:
+	var g := _escena_charca()
+	var j: ElementalJefe = g._jefe_elem
+	var vida0: float = g.health
+	_pasos(g, 3)
+	_ok("3 en F2 sale hacia la charca (estado a_charca) y la elige: la más cercana", j.fase == 2 and j.estado == ElementalJefe.Modo.A_CHARCA and j.celda_charca == Vector2i(14, 12), "%s %s" % [str(j.estado), str(j.celda_charca)])
+	var x0: float = g.position.x
+	_pasos(g, 60)
+	_ok("3 y anda hacia ella (al este)", g.position.x > x0 + 0.5, "%.2f u" % (g.position.x - x0))
+	var bebio: bool = false
+	for _i in range(1800):
+		g._physics_process(DT)
+		if j.estado == ElementalJefe.Modo.BEBIENDO:
+			bebio = true
+			break
+	_ok("3 llega y se pone a beber", bebio, "x %.2f, charca desde x %.2f" % [g.position.x, 14.0 * S])
+	_ok("3 su cuerpo no entra en el agua: se para a ≤ radio + margen del borde", bebio and j._distancia_a_celda(g.position, j.celda_charca) <= j._radio() + ElementalJefe.MARGEN_BEBER + 0.05 and Terreno3D.celda_de(g.position).x < 14)
+	var parado: float = g.position.x
+	_pasos(g, 30)
+	_ok("3 bebiendo no anda y no cura todavía", absf(g.position.x - parado) < 0.01 and j.charcas_bebidas == 0 and absf(g.health - vida0) < 30.0, "vida %.1f → %.1f" % [vida0, g.health])
+	var vida_antes: float = g.health
+	_pasos(g, int((ElementalJefe.T_BEBER + 0.3) / DT))
+	_ok("3 al terminar de beber se cura +%d" % int(Combate3D.ELEM_CURA_AGUA), j.charcas_bebidas == 1 and g.health >= vida_antes + Combate3D.ELEM_CURA_AGUA - 1.0, "vida %.1f → %.1f" % [vida_antes, g.health])
+	_ok("3 y crece (el agua lo agranda la primera vez)", g._ya_crecio and g._potenciado)
+	_ok("3 vuelve a su IA (libre) y no repite hasta pasado el intervalo", j.estado == ElementalJefe.Modo.LIBRE)
+	_pasos(g, 120)
+	_ok("3 pasados 2 s sigue sin volver (faltan %.0f s)" % ElementalJefe.T_IR_A_CHARCA, j.estado == ElementalJefe.Modo.LIBRE and j.charcas_bebidas == 1)
+	# cada T_IR_A_CHARCA s vuelve a querer beber (aunque no haya cruzado ningún umbral nuevo)
+	j._t_charca = ElementalJefe.T_IR_A_CHARCA - 0.05
+	g.health = g.vida_max * 0.5
+	_poner_jugadora(Vector2i(12, 10))            # (con la jugadora lejos ya se había rendido y volvía a casa)
+	_persigue(g)
+	_pasos(g, 8)
+	_ok("3 cada %.0f s vuelve a ir (ya está junto al agua: vuelve a beber)" % ElementalJefe.T_IR_A_CHARCA, j.estado != ElementalJefe.Modo.LIBRE, "estado %s quiere %s fase %d sin_agua %s t_charca %.2f g.estado %s obj %s ataque %.2f" % [str(j.estado), str(j._quiere), j.fase, str(j.sin_agua), j._t_charca, g.estado, str(g.objetivo != null), g._ataque])
+
+	# a) lo aturden por el camino: lo deja
+	g = _escena_charca()
+	j = g._jefe_elem
+	_pasos(g, 90)
+	_ok("3a (preparación) va hacia la charca", j.estado == ElementalJefe.Modo.A_CHARCA)
+	g._aturdir_barrera()
+	_pasos(g, 20)
+	_ok("3a aturdido en el camino: abandona (y no bebe)", j.estado == ElementalJefe.Modo.LIBRE and j.abandonos == 1 and j.charcas_bebidas == 0, "estado %s, abandonos %d, stun %.2f, hitstop %.2f" % [str(j.estado), j.abandonos, g.stun_timer, g._hitstop])
+
+	# b) un golpe grande
+	g = _escena_charca()
+	j = g._jefe_elem
+	_pasos(g, 90)
+	g.receive_damage(ElementalJefe.DANO_ABANDONA + 5.0)
+	_pasos(g, 2)
+	_ok("3b un golpe de %.0f o más en el camino: abandona" % ElementalJefe.DANO_ABANDONA, j.estado == ElementalJefe.Modo.LIBRE and j.abandonos == 1)
+	# un golpe pequeño no
+	g = _escena_charca()
+	j = g._jefe_elem
+	_pasos(g, 90)
+	g.receive_damage(ElementalJefe.DANO_ABANDONA - 10.0)
+	_pasos(g, 2)
+	_ok("3b uno pequeño (%.0f) no lo para" % (ElementalJefe.DANO_ABANDONA - 10.0), j.estado == ElementalJefe.Modo.A_CHARCA and j.abandonos == 0)
+
+	# c) lo aturden BEBIENDO: no se cura
+	g = _escena_charca()
+	j = g._jefe_elem
+	for _i in range(1800):
+		g._physics_process(DT)
+		if j.estado == ElementalJefe.Modo.BEBIENDO:
+			break
+	var v1: float = g.health
+	g._aturdir_barrera()
+	_pasos(g, int((ElementalJefe.T_BEBER + 0.5) / DT))
+	_ok("3c aturdido mientras bebe: lo deja y no se cura", j.charcas_bebidas == 0 and j.abandonos >= 1 and g.health < v1 + 50.0, "vida %.1f → %.1f" % [v1, g.health])
+
+	# d) sin agua no hace nada raro
+	g = _escena_charca(false)
+	j = g._jefe_elem
+	var p0: Vector3 = g.position
+	_pasos(g, 60)
+	_ok("3d sin agua en el mapa: lo intenta, no encuentra y sigue con lo suyo", j.sin_agua and j.estado == ElementalJefe.Modo.LIBRE and j.charcas_bebidas == 0 and j.abandonos == 0)
+	_ok("3d y no bebe ni se cura", g.health <= g.vida_max * 0.5 + 0.5, "vida %.1f" % g.health)
+	_ok("3d (sigue persiguiendo a la jugadora: se acerca a ella)", g.position.distance_to(_jug.position) < p0.distance_to(_jug.position) + 0.01)
+
+	# e) el elemental NORMAL no va a la charca
+	g = _escena_charca(true, false)
+	var x_ini: float = g.position.x
+	_pasos(g, 600)
+	_ok("3e el elemental normal con la vida a la mitad no va a beber ni cura", g._jefe_elem == null and g.position.x < x_ini + 2.0 and g.health <= g.vida_max * 0.5 + 0.5 and not g._ya_crecio, "x %.2f → %.2f" % [x_ini, g.position.x])
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  4 · El muro de fuego lo aturde
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _muro_aturde() -> void:
+	_montar()
+	_poner_jugadora(Vector2i(5, Y))
+	# el muro REAL: fuego + línea vertical (muro_geo), hacia el este
+	var h: Hechizo = _hz("fuego", {"linea_z": 3})
+	_ok("4 (el hechizo) fuego + linea_z es un muro por geometría y no un haz", h.muro_geo and not h.haz)
+	HechizoVivo.crear(h, _origen(Vector2i(5, Y)), Vector3.RIGHT, _l, null, {}, true)
+	var j0: ElementalJefe = null
+	var g := _nuevo(Vector2i(12, 4))
+	j0 = g._jefe_elem
+	var celdas: Dictionary = j0.celdas_de_muro_de_fuego()
+	_ok("4 el muro de fuego de la jugadora se detecta (zona `muro_geo` de fuego): %d casillas" % celdas.size(), celdas.size() >= 1, str(celdas.keys()))
+	if celdas.is_empty():
+		return
+	var cm: Vector2i = celdas.keys()[0]
+	g.position = _pos(cm)
+	g.quemando = 0.0
+	g.stun_timer = 0.0
+	var vida0: float = g.health
+	j0.tick(DT)
+	_ok("4 su cuerpo dentro del muro: queda aturdido %.1f s por el camino de la barrera" % Combate3D.ELEM_BARRERA_ATURDE, is_equal_approx(g.stun_timer, Combate3D.ELEM_BARRERA_ATURDE) and g._aturdido_v2 and j0.aturdidos_por_muro == 1, "stun %.2f" % g.stun_timer)
+	_ok("4 y se prende (quemando)", g.quemando > 0.0)
+	_ok("4 el aturdimiento no lo daña por sí mismo", absf(g.health - vida0) < 0.01)
+	g._physics_process(DT)
+	_ok("4 aturdido no actúa", g.moviendo == 0 and g.stun_timer > 0.0)
+	g.stun_timer = 0.0
+	g._aturdido_v2 = false
+	for _i in range(int(2.0 / DT)):
+		j0.tick(DT)
+	_ok("4 recarga: a los 2 s dentro del muro aún no se vuelve a aturdir (recarga %.0f s)" % ElementalJefe.T_RECARGA_MURO, j0.aturdidos_por_muro == 1 and g.stun_timer <= 0.0)
+	for _i in range(int(2.1 / DT)):
+		j0.tick(DT)
+	_ok("4 pasada la recarga, si sigue en el muro, se aturde otra vez", j0.aturdidos_por_muro == 2 and g.stun_timer > 0.0)
+	# fuera del muro, nada
+	g.stun_timer = 0.0
+	g._aturdido_v2 = false
+	g.position = _pos(Vector2i(20, 4))
+	j0._cd_muro = 0.0
+	j0.tick(DT)
+	_ok("4 fuera del muro no se aturde", j0.aturdidos_por_muro == 2 and g.stun_timer <= 0.0)
+	# lo que no es un muro de la jugadora (explosión, zona ajena) no cuenta
+	_quitar_zonas()
+	_zona_muro([cm], false)
+	g.position = _pos(cm)
+	j0._cd_muro = 0.0
+	j0.tick(DT)
+	_ok("4 una zona de fuego que no es muro de la jugadora (sin `sin_dano_propio`) no lo aturde", j0.aturdidos_por_muro == 2 and g.stun_timer <= 0.0)
+	# el normal
+	_quitar_zonas()
+	_zona_muro([cm])
+	var normal := _nuevo(Vector2i(12, 8), false)
+	normal.position = _pos(cm)
+	_pasos(normal, 10)
+	_ok("4 el elemental normal dentro del mismo muro no se aturde", normal.stun_timer <= 0.0 and not normal._aturdido_v2)
+	# cancela lo de la charca
+	_quitar_zonas()
+	_montar(CHARCA)
+	_poner_jugadora(Vector2i(8, 9))
+	var g2 := _nuevo(Vector2i(8, Y))
+	g2.health = g2.vida_max * 0.5
+	_persigue(g2)
+	_pasos(g2, 90)
+	var j2: ElementalJefe = g2._jefe_elem
+	_ok("4 (preparación) va a la charca", j2.estado == ElementalJefe.Modo.A_CHARCA)
+	_zona_muro([_cel(g2)])
+	_pasos(g2, 2)
+	_ok("4 el muro de fuego sobre él cancela lo de la charca", j2.estado == ElementalJefe.Modo.LIBRE and j2.aturdidos_por_muro == 1)
+
+
+func _cel(g: Combate3D) -> Vector2i:
+	return Terreno3D.celda_de(g.position)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  5 · F3: raíces y enredaderas en fila
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _fase3() -> void:
+	_montar()
+	_poner_jugadora(Vector2i(10, Y))
+	var g := _nuevo(Vector2i(3, Y))
+	var j: ElementalJefe = g._jefe_elem
+	_persigue(g)
+	g._lanzar_raices()
+	_ok("5 F1: la recarga de las raíces es la de siempre (%.1f s)" % Combate3D.ELEM_RAICES_CD, is_equal_approx(g._cd_raices, Combate3D.ELEM_RAICES_CD))
+	g._cancelar_raices()
+	g._brotar_enredaderas()
+	var lat: Array = []
+	for v in g._vides:
+		lat.append(snappedf((v as Node3D).position.z, 0.01))
+	_ok("5 F1: dos enredaderas, a los lados (z distintas)", g._vides.size() == 2 and lat[0] != lat[1], str(lat))
+	for v in g._vides:
+		(v as Node).free()
+	g._vides.clear()
+	g.health = g.vida_max * 0.2
+	g._cd_raices = 9999.0
+	j.tick(DT)
+	_ok("5 F3: tras cruzar el umbral, la recarga que quedaba se recorta a la mitad", j.fase == 3 and is_equal_approx(g._cd_raices, Combate3D.ELEM_RAICES_CD * 0.5))
+	g._lanzar_raices()
+	_ok("5 F3: las raíces tienen la mitad de recarga (%.1f s)" % (Combate3D.ELEM_RAICES_CD * 0.5), is_equal_approx(g._cd_raices, Combate3D.ELEM_RAICES_CD * 0.5), "%.2f" % g._cd_raices)
+	g._cancelar_raices()
+	g.mirada = (_jug.position - g.position).normalized()
+	g._brotar_enredaderas()
+	_ok("5 F3: el conjuro saca 3 enredaderas", g._vides.size() == 3, str(g._vides.size()))
+	var f: Vector3 = g.mirada
+	var en_fila: bool = true
+	var distintas: Dictionary = {}
+	var lejos: bool = true
+	var ult: float = 0.0
+	var crece: bool = true
+	for v in g._vides:
+		var rel: Vector3 = (v as Node3D).position - g.position
+		rel.y = 0.0
+		var lado: float = absf(rel.dot(Vector3(-f.z, 0.0, f.x)))
+		var delante: float = rel.dot(f)
+		en_fila = en_fila and lado < 0.01
+		crece = crece and delante > ult
+		ult = delante
+		distintas[Terreno3D.celda_de((v as Node3D).position)] = true
+		lejos = lejos and Vector2((v as Node3D).position.x - _jug.position.x, (v as Node3D).position.z - _jug.position.z).length() > 1.0
+	_ok("5 F3: están EN FILA, en la recta él-jugadora (ninguna a un lado), cada vez más lejos de él", en_fila and crece)
+	_ok("5 F3: cada una en su casilla y ninguna encima de la jugadora", distintas.size() == 3 and lejos)
+	for v in g._vides:
+		(v as Node).free()
+	g._vides.clear()
+	# con la jugadora pegada solo caben las que no la pisan
+	_poner_jugadora(Vector2i(6, Y))
+	g.mirada = (_jug.position - g.position).normalized()
+	g._brotar_enredaderas()
+	var cerca_ok: bool = true
+	for v in g._vides:
+		cerca_ok = cerca_ok and Vector2((v as Node3D).position.x - _jug.position.x, (v as Node3D).position.z - _jug.position.z).length() >= ElementalJefe.FILA_HUECO_JUGADORA - 0.05
+	_ok("5 F3 con la jugadora cerca: las que no caben delante se saltan, ninguna encima de ella", cerca_ok and g._vides.size() <= 3, "%d" % g._vides.size())
+	for v in g._vides:
+		(v as Node).free()
+	g._vides.clear()
+	# el normal
+	var normal := _nuevo(Vector2i(3, 6), false)
+	normal.health = normal.vida_max * 0.2
+	_poner_jugadora(Vector2i(10, 6))
+	normal._lanzar_raices()
+	_ok("5 el normal con la vida al 20 %: raíces con la recarga de siempre", is_equal_approx(normal._cd_raices, Combate3D.ELEM_RAICES_CD))
+	normal._cancelar_raices()
+	normal.mirada = Vector3(1, 0, 0)
+	normal._brotar_enredaderas()
+	_ok("5 y 2 enredaderas, no 3", normal._vides.size() == 2, str(normal._vides.size()))
+	for v in normal._vides:
+		(v as Node).free()
+	normal._vides.clear()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  6 · Las enredaderas, una defensa
+# ---------------------------------------------------------------------------------------------------------------------
+
+## El jefe (o el normal) en (3, 12) con tres enredaderas reales en fila hacia la jugadora (JUG_FILA, 12), ya con su zona de golpe registrada en la física.
+## La jugadora está a 4 casillas: la flecha tiene un alcance corto (2 casillas) y tiene que llegar a la enredadera más cercana.
+const JUG_FILA: Vector2i = Vector2i(7, 12)
+
+func _fila(jefe: bool, fase3: bool = true) -> Combate3D:
+	_montar()
+	_poner_jugadora(JUG_FILA)
+	var g := _nuevo(Vector2i(3, Y), jefe)
+	if jefe and fase3:
+		g.health = g.vida_max * 0.2
+		g._jefe_elem.tick(DT)
+	_persigue(g)
+	g.mirada = (_jug.position - g.position).normalized()
+	g._brotar_enredaderas()
+	for v in g._vides:
+		(v as Enredadera3D).fase = Enredadera3D.Fase.VIVA
+	await physics_frame
+	await physics_frame
+	return g
+
+
+func _defensa() -> void:
+	# quemar una enredadera suya
+	var g: Combate3D = await _fila(true, false)
+	var vida0: float = g.health
+	(g._vides[0] as Enredadera3D).quemar()
+	_ok("6 jefe: quemar una enredadera suya NO le quita vida", g.health >= vida0 - 0.01, "vida %.1f → %.1f" % [vida0, g.health])
+	g = await _fila(false)
+	vida0 = g.health
+	g._vides.clear()
+	g.mirada = Vector3(1, 0, 0)
+	g._brotar_enredaderas()
+	(g._vides[0] as Enredadera3D).quemar()
+	_ok("6 normal: quemar una enredadera sigue costándole %d" % int(Combate3D.ELEM_DANO_ENREDADERA_ARDE), absf((vida0 - g.health) - Combate3D.ELEM_DANO_ENREDADERA_ARDE) < 0.5, "vida %.1f → %.1f" % [vida0, g.health])
+
+	# la flecha de fuego se para contra la enredadera
+	g = await _fila(true)
+	var vid_a: Enredadera3D = g._vides[g._vides.size() - 1]            # la más cercana a la jugadora
+	var vida1: float = g.health
+	_ok("6 (preparación) tres enredaderas vivas en fila", g._vides.size() == 3)
+	var flecha: HechizoVivo = HechizoVivo.crear(_hz("fuego", {"flecha": 1}), _origen(JUG_FILA), Vector3.LEFT, _l, null, {}, true)
+	for _i in range(900):
+		if not flecha.activo:
+			break
+		flecha.paso(DT)
+	_ok("6 la flecha de fuego se detiene contra la enredadera (no llega a él: x %.2f > x de la enredadera %.2f)" % [flecha.p.x, vid_a.position.x - 0.8], not flecha.activo and flecha.p.x > vid_a.position.x - 0.8)
+	_ok("6 …y el elemental no pierde vida", g.health >= vida1 - 0.01, "vida %.1f → %.1f" % [vida1, g.health])
+	_ok("6 …y la enredadera golpeada arde (una flecha de fuego la puede prender)", vid_a.fase != Enredadera3D.Fase.VIVA)
+	_ok("6 la parada se ha anotado (para el texto «¡Enredadera!»)", g._jefe_elem.paradas_enredadera >= 1, str(g._jefe_elem.paradas_enredadera))
+	# una flecha de agua también se para (lo que no es línea) y no la quema
+	g = await _fila(true)
+	vid_a = g._vides[g._vides.size() - 1]
+	var vida2: float = g.health
+	var fl2: HechizoVivo = HechizoVivo.crear(_hz("agua", {"flecha": 1}), _origen(JUG_FILA), Vector3.LEFT, _l, null, {}, true)
+	for _i in range(900):
+		if not fl2.activo:
+			break
+		fl2.paso(DT)
+	_ok("6 una flecha de agua también se para contra ella, sin quemarla ni dañarlo", not fl2.activo and fl2.p.x > vid_a.position.x - 0.8 and vid_a.fase == Enredadera3D.Fase.VIVA and g.health >= vida2 - 0.01, "x %.2f" % fl2.p.x)
+
+	# el haz las atraviesa: las quema todas y llega a él
+	g = await _fila(true)
+	var todas: Array = g._vides.duplicate()
+	var vida3: float = g.health
+	HechizoVivo.crear(_hz("fuego", {"linea_x": 5}), _origen(JUG_FILA), Vector3.LEFT, _l, null, {}, true)
+	var ardidas: int = 0
+	for v in todas:
+		if (v as Enredadera3D).fase != Enredadera3D.Fase.VIVA:
+			ardidas += 1
+	_ok("6 el haz de fuego cruza las 3 enredaderas de la fila y las quema todas de una pasada", ardidas == 3, "%d de 3" % ardidas)
+	_ok("6 …y llega hasta él (le hace daño)", g.health < vida3, "vida %.1f → %.1f" % [vida3, g.health])
+
+	# el muro de fuego levantado sobre una la quema
+	g = await _fila(true)
+	var una: Enredadera3D = g._vides[1]
+	var cm: Vector2i = Terreno3D.celda_de(una.position)
+	_zona_muro(_columna(cm.x, cm.y - 1, cm.y + 1))
+	g._jefe_elem.tick(DT)
+	_ok("6 un muro de fuego sobre una enredadera la quema", una.fase != Enredadera3D.Fase.VIVA)
+	# un muro REAL (fuego + linea_z) tendido sobre otra
+	g = await _fila(true)
+	HechizoVivo.crear(_hz("fuego", {"linea_z": 3}), _origen(JUG_FILA), Vector3.LEFT, _l, null, {}, true)
+	var muro: Dictionary = g._jefe_elem.celdas_de_muro_de_fuego()
+	var sobre: int = 0
+	for v in g._vides:
+		if muro.has(Terreno3D.celda_de((v as Node3D).position)):
+			sobre += 1
+	g._jefe_elem.tick(DT)
+	var quemadas: int = 0
+	for v in g._vides:
+		if muro.has(Terreno3D.celda_de((v as Node3D).position)) and (v as Enredadera3D).fase != Enredadera3D.Fase.VIVA:
+			quemadas += 1
+	_ok("6 un muro real de fuego (linea_z) quema las enredaderas que cubre (%d cubiertas, %d quemadas)" % [sobre, quemadas], sobre >= 1 and quemadas == sobre)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  7 · Con un muro de fuego delante no se cura
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _muro_no_cura() -> void:
+	# a) muro entre él y la charca: frena y no bebe; sin muro, sí
+	var g := _escena_charca()
+	var j: ElementalJefe = g._jefe_elem
+	var muro: Lanzador3D.ZonaV2 = _zona_muro(_columna(11, 9, 15))
+	_pasos(g, 400)
+	var vida0: float = g.health
+	_ok("7 con un muro de fuego entre él y la charca se queda frenado delante (x %.2f < %.2f)" % [g.position.x, 11.0 * S], g.position.x < 11.0 * S and j.estado == ElementalJefe.Modo.A_CHARCA and j.aturdidos_por_muro == 0)
+	_pasos(g, 300)
+	_ok("7 y no bebe ni se cura mientras dure el muro", j.charcas_bebidas == 0 and g.health <= vida0 + 0.5 and not g._ya_crecio, "vida %.1f" % g.health)
+	_quitar_zonas()
+	_nodos.erase(muro)
+	var bebio: bool = false
+	for _i in range(1800):
+		g._physics_process(DT)
+		if j.charcas_bebidas >= 1:
+			bebio = true
+			break
+	_ok("7 al apagarse el muro todo vuelve a la normalidad: llega, bebe y se cura", bebio and g.health >= vida0 + Combate3D.ELEM_CURA_AGUA - 5.0, "vida %.1f → %.1f" % [vida0, g.health])
+
+	# b) muro sobre la charca / el sitio donde bebe: llega pero no bebe («¡No puede beber!»)
+	g = _escena_charca()
+	j = g._jefe_elem
+	var cubre: Array = []
+	for c in CHARCA:
+		cubre.append(c)
+		cubre.append(c + Vector2i(-1, 0))
+		cubre.append(c + Vector2i(-1, -1))
+		cubre.append(c + Vector2i(-1, 1))
+	_zona_muro(cubre)
+	_pasos(g, 1500)
+	_ok("7 con un muro sobre la charca no bebe y lo dice (no_pudo_beber = %d)" % j.no_pudo_beber, j.charcas_bebidas == 0 and j.no_pudo_beber >= 1 and g.health <= g.vida_max * 0.5 + 0.5, "vida %.1f, estado %s" % [g.health, str(j.estado)])
+	# c) le ponen el muro mientras bebe
+	_quitar_zonas()
+	g = _escena_charca()
+	j = g._jefe_elem
+	for _i in range(1800):
+		g._physics_process(DT)
+		if j.estado == ElementalJefe.Modo.BEBIENDO:
+			break
+	var v1: float = g.health
+	_zona_muro([j.celda_charca])
+	_pasos(g, int((ElementalJefe.T_BEBER + 0.4) / DT))
+	_ok("7 si le ponen el muro mientras bebe, no se cura", j.charcas_bebidas == 0 and g.health <= v1 + 1.0, "vida %.1f → %.1f" % [v1, g.health])
+
+	# d) el muro entre él y una enredadera: esa no cura y su tirante se corta
+	_montar()
+	_poner_jugadora(Vector2i(8, 6))
+	g = _nuevo(Vector2i(4, Y))
+	j = g._jefe_elem
+	var e1: Enredadera3D = _vid(_pos(Vector2i(9, Y)))
+	var e2: Enredadera3D = _vid(_pos(Vector2i(4, 17)))
+	g._vides = [e1, e2]
+	g.health = g.vida_max * 0.5
+	var h0: float = g.health
+	g._efectos_elemental(1.0)
+	_ok("7 sin muro, dos enredaderas vivas curan %d/s y tienen su tirante" % int(2.0 * Combate3D.ELEM_CURA_ENREDADERA), absf((g.health - h0) - 2.0 * Combate3D.ELEM_CURA_ENREDADERA) < 0.01 and g.n_tirantes() == 2, "+%.2f, tirantes %d" % [g.health - h0, g.n_tirantes()])
+	_zona_muro(_columna(6, 9, 15))                                            # entre él (4, 12) y la de (9, 12); no corta la de (4, 17)
+	h0 = g.health
+	g._efectos_elemental(1.0)
+	_ok("7 con un muro entre él y UNA enredadera, solo cura la otra (%d/s)" % int(Combate3D.ELEM_CURA_ENREDADERA), absf((g.health - h0) - Combate3D.ELEM_CURA_ENREDADERA) < 0.01, "+%.2f" % (g.health - h0))
+	_ok("7 y el tirante de la cortada se va (queda 1)", g.n_tirantes() == 1 and not g._tirantes.has(e1.get_instance_id()) and g._tirantes.has(e2.get_instance_id()), "tirantes %d" % g.n_tirantes())
+	_quitar_zonas()
+	h0 = g.health
+	g._efectos_elemental(1.0)
+	_ok("7 al irse el muro vuelven la cura (+%d) y el tirante (2)" % int(2.0 * Combate3D.ELEM_CURA_ENREDADERA), absf((g.health - h0) - 2.0 * Combate3D.ELEM_CURA_ENREDADERA) < 0.01 and g.n_tirantes() == 2)
+	# el normal no corta nada
+	var normal := _nuevo(Vector2i(4, 6), false)
+	var e3: Enredadera3D = _vid(_pos(Vector2i(9, 6)))
+	normal._vides = [e3]
+	normal.health = normal.vida_max * 0.5
+	_zona_muro(_columna(6, 3, 9))
+	var h1: float = normal.health
+	normal._efectos_elemental(1.0)
+	_ok("7 el normal con un muro de fuego en medio sigue curándose por su enredadera (+%d)" % int(Combate3D.ELEM_CURA_ENREDADERA), absf((normal.health - h1) - Combate3D.ELEM_CURA_ENREDADERA) < 0.01 and normal.n_tirantes() == 1)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  8 · Receta
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _receta() -> void:
+	_montar()
+	var g: Combate3D = Combate3D.invocar_elemental_jefe(_m, _jug, _l, _pos(Vector2i(6, 6)), "El_epiteto_nuevo", "Otro_nombre")
+	g.set_physics_process(false)
+	var r: Dictionary = g.receta()
+	_ok("8 la receta del jefe dice «elemental_jefe» y guarda epíteto y nombre", String(r.get("clase", "")) == "elemental_jefe" and String(r.get("epiteto", "")) == "El_epiteto_nuevo" and String(r.get("nombre_jefe", "")) == "Otro_nombre", str(r.get("clase", "")))
+	var c2: Combate3D = Combate3D.recrear(r, _m, _jug, _l)
+	_ok("8 recrear lo devuelve como jefe, con lo mismo", c2 != null and c2._jefe_elem != null and c2._jefe_elem.epiteto == "El_epiteto_nuevo" and c2._jefe_elem.nombre_jefe == "Otro_nombre")
+	if c2 != null:
+		c2.set_physics_process(false)
+	var n: Combate3D = Combate3D.invocar_elemental(_m, _jug, _l, _pos(Vector2i(8, 8)))
+	n.set_physics_process(false)
+	var rn: Dictionary = n.receta()
+	var n2: Combate3D = Combate3D.recrear(rn, _m, _jug, _l)
+	_ok("8 el normal sigue siendo «elemental» y se recrea normal", String(rn.get("clase", "")) == "elemental" and n2 != null and n2._jefe_elem == null)
+	ElementalJefe.JEFE_ELEMENTAL = false
+	var off: Combate3D = Combate3D.invocar_elemental_jefe(_m, _jug, _l, _pos(Vector2i(10, 10)))
+	off.set_physics_process(false)
+	ElementalJefe.JEFE_ELEMENTAL = true
+	_ok("8 con JEFE_ELEMENTAL = false sale un elemental normal", off._jefe_elem == null and off._jefe_capa != null)
