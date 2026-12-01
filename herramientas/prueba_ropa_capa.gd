@@ -1,4 +1,9 @@
 ﻿extends SceneTree
+## 2/12: desde el 1/12 el uniforme de Monte Sumicio es la túnica verde y UNA pieza roja, capa y capucha juntas (arte/modelos/ropa_capucha.glb; sale de
+## herramientas/rig/encajar_ropa.py con herramientas/rig/ropa_capa_capucha_pieza.json y tools/punta_capucha_pieza.py). Esta prueba mira esa pieza: «la capa» es
+## la pieza entera (su borde es el de la capelina) y «la capucha», la misma pieza por encima del corte. La capa roja suelta (ropa_capa.glb) ya no la lleva
+## ningún atuendo y no se prueba. La pieza NO lleva muelles (CapaMuelles3D le quitaría la cabeza a la capucha): (f) y (g) miran la pieza sin ellos.
+## Lo de abajo es la historia de la capa suelta; las letras siguen valiendo.
 ## PRUEBA de la forma de la capa y la capucha de la jugadora base (arte/modelos/ropa_capa.glb, ropa_capucha.glb; salen de herramientas/rig/encajar_ropa.py con
 ## herramientas/rig/ropa_jugadora_base.json y herramientas/montar_ropa_glb.gd). El concept y arte/meshy/PROMPTS_JUGADORA_BASE.md §2a piden una capelina que cubre
 ## hombros y brazos, TERMINA EN EL CODO y abre hacia abajo, y una capucha pegada a la cabeza. Sin ventana:
@@ -17,8 +22,11 @@
 ## se mueve al girar la cabeza y, en idle y andando, no se despega del torso más de LEJOS_TORSO_MAX (el ala de la nuca). Cuesta ~40 s sin ventana.
 
 const CAPTURA := preload("res://herramientas/captura_jugadora_base.gd")
-const GLB_CAPA: String = "res://arte/modelos/ropa_capa.glb"
+## 2/12: capa y capucha son la misma pieza.
 const GLB_CAPUCHA: String = "res://arte/modelos/ropa_capucha.glb"
+const GLB_CAPA: String = GLB_CAPUCHA
+## Lo que se pone la prueba vestida: el uniforme de Sumicio (nucleo/datos/objetos.tsv).
+const PRENDAS_UNIFORME: Array = ["tunica", "capucha"]
 const GLB_BASE: String = "res://arte/modelos/jugadora_base.glb"
 const ZONAS: String = "res://arte/modelos/jugadora_base_zonas.res"
 ## (a) el borde de la capa, a la altura del codo (LeftForeArm a 0,896) en TODO el contorno: en cada uno de los 8 sectores de ángulo (el centro es el de la banda
@@ -64,23 +72,21 @@ const LADOS: Array = ["Left", "Right"]
 const POSES_PLAN: Array = ["brazos_arriba", "sentadilla", "zancada", "giro_cintura", "cabeza_izquierda", "cabeza_derecha"]
 const RODAJE: Array = ["cast_proyectil", "idle", "walk", "run"]
 const FOTOGRAMAS: Array = [0.2, 0.5, 0.8]
-## (f) muelles de la capa (CapaMuelles3D) con los clips reproduciéndose a FPS.
+## (f) la pieza (sin muelles) con los clips reproduciéndose a FPS.
 const CLIPS_MUELLES: Array = ["idle", "walk", "run", "cast_proyectil", "roll"]
 const MUESTRAS_CLIP: int = 5
 const FPS: float = 30.0
 const ZONAS_CHOQUE: Array = ["torso", "chaleco", "cinturon", "brazos", "piernas"]
 const PENETRACION_MAX: float = 0.005
-const MECE_MIN: float = 0.01
-const IDLE_ASENTAR: float = 2.0
-const REPOSO_TOL: float = 0.01
-const MEDIR_FOTOGRAMAS: int = 60
-## (g) la capa sin cabeza (CapaMuelles3D «SIN CABEZA»): giro de cabeza con que se mira que la parte alta no se estire, lo más que puede moverse, y lo más lejos
-## que puede quedar del torso (segmento Spine1–Neck) un vértice de la nuca en idle y andando. Medido el 25/10: antes 0,40 en idle y walk (el ala), después 0,30.
+## (g) 2/12: giro de cabeza con que se mira que la capelina no se mueva y la capucha sí. La capelina es lo que queda por debajo de CAPELINA_Y (el paso de
+## cabeza a torso de ropa_capa_capucha_pieza.json empieza en 1,06) salvo la punta (por detrás de PUNTA_Z, como en tools/punta_capucha_pieza.py); la capucha,
+## lo que queda por encima de CAPUCHA_Y.
 const GIRO_CABEZA: float = 50.0
-## La nuca: por encima de PESO_DESDE y a más de NUCA_ANGULO grados de delante alrededor del eje del cuello (los lados son la campana de los hombros).
-const NUCA_ANGULO: float = 135.0
 const ESTIRA_MAX: float = 0.002
-const LEJOS_TORSO_MAX: float = 0.34
+const CAPELINA_Y: float = 1.05
+const PUNTA_Z: float = -0.30
+const CAPUCHA_Y: float = 1.40
+const SIGUE_CABEZA_MIN: float = 0.05
 
 var _fallos: int = 0
 ## (e) la cabeza como en el juego (ver `_preparar_cabeza`).
@@ -165,12 +171,12 @@ func _initialize() -> void:
 	# (e) en reposo, nada dentro del cuerpo
 	var t0: int = Time.get_ticks_msec()
 	# Sin el pelo (lo apaga la capucha): es lo que se ve con el traje completo. Cuenta. La capucha va entera a Head: encoge con la cabeza (ver `_cabeza_del_juego`).
-	var capucha_juego := PackedVector3Array()
-	for v in capucha:
-		capucha_juego.append(_cabeza + (v - _cabeza) * _escala_cabeza)
+	# 2/12: la pieza única pesa en Head solo en la capucha (y la punta); cada vértice encoge con la cabeza según su peso en Head (con el resto del esqueleto
+	# en reposo, la mezcla lineal de la piel es justo esto).
+	var capucha_juego: PackedVector3Array = _pieza_en_juego(GLB_CAPUCHA, sk_b, esc)
 	_montar_rejilla(zonas, esc, ZONAS_PELO_SUMICIO)
 	_voxelizar()
-	for par in [["capa", capa], ["capucha", capucha_juego]]:
+	for par in [["pieza", capucha_juego]]:
 		var r: Dictionary = _dentro(par[1] as PackedVector3Array)
 		_ok(int(r["hondo"]) + int(r["piel"]) == 0, "(e) %s en reposo: %d vértices dentro del cuerpo sin el pelo (%d en vóxeles cerrados, %d bajo la piel; distancia con signo mínima junto a la piel %.4f; %d junto a las orejas, fuera de la cuenta)" % [
 			par[0], int(r["hondo"]) + int(r["piel"]), int(r["hondo"]), int(r["piel"]), float(r["minima"]), int(r["orejas"])])
@@ -180,7 +186,7 @@ func _initialize() -> void:
 	# Con el pelo: el volumen cerrado del pelo y la cabeza, y el lado de dentro de las tiras. Solo aviso (el pelo son tiras dobles y la capucha lo apaga).
 	_montar_rejilla(zonas, esc, [])
 	_voxelizar()
-	for par in [["capa", capa], ["capucha", capucha_juego]]:
+	for par in [["pieza", capucha_juego]]:
 		var r: Dictionary = _dentro(par[1] as PackedVector3Array)
 		print("INFO  %s con el pelo: %d vértices en vóxeles cerrados (por altura %s) y %d por el lado de dentro de una tira de pelo (aviso, no cuenta)" % [par[0],
 			int(r["hondo"]), r["por_altura"], int(r["pelo"])])
@@ -201,19 +207,18 @@ func _prueba_antebrazos() -> void:
 	var p := Pj3D.new()
 	mundo.add_child(p)
 	var cargo: bool = p.cargar("jugadora_base")
-	for prenda in ["piernas", "capa", "capucha"]:     # 12/11: la ropa por defecto vuelve a ser el atuendo verde (Atuendos); esta prueba es de la capa roja
+	for prenda in ["capa_verde", "capucha_verde"]:     # 12/11: la ropa por defecto es el atuendo verde; 2/12: se viste el uniforme de Sumicio
+		p.quitar_ropa(prenda)
+	for prenda in PRENDAS_UNIFORME:
 		p.poner_ropa(prenda)
-	_ok(cargo and Ropa3D.puesta(p, "capa") != null, "jugadora_base carga vestida con la capa")
+	_ok(cargo and Ropa3D.puesta(p, "capucha") != null and _mismos(p.ropa_puesta(), PRENDAS_UNIFORME), "jugadora_base carga vestida con el uniforme %s (%s)" % [
+		PRENDAS_UNIFORME, p.ropa_puesta()])
 	await process_frame
 	var sk: Skeleton3D = p.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 	var esc: float = (sk.get_parent() as Node3D).scale.y
-	var capa: MeshInstance3D = Ropa3D.puesta(p, "capa")
+	var capa: MeshInstance3D = Ropa3D.puesta(p, "capucha")
 	var cuerpo: MeshInstance3D = Ropa3D.cuerpo(p)
-	var muelles: CapaMuelles3D = Ropa3D.muelles(p, "capa")
-	_ok(muelles != null, "la capa lleva su simulador de muelles (CapaMuelles3D)")
-	# (e) es la capa con el muelle en reposo (las cadenas en su pose de enlace): el simulador se apaga y se enciende para (f).
-	if muelles != null:
-		muelles.active = false
+	_ok(Ropa3D.muelles(p, "capucha") == null, "la pieza no lleva muelles (CapaMuelles3D le quitaría la cabeza a la capucha)")
 	_quieto(p, sk)
 	var casos: Array = [["reposo"]]
 	for pose in CAPTURA.POSES:
@@ -295,150 +300,82 @@ func _prueba_antebrazos() -> void:
 		_ok(dentro == 0, "(e) %s: el borde de la capa no entra en los antebrazos (%d vértices dentro; distancia con signo mínima a su piel %s%s)" % [nombre, dentro,
 			"%.3f" % peor if peor < INF else "> %.2f" % RADIO_ANTEBRAZO_MAX, ", el vértice está en reposo en %s" % (verts[peor_v] * esc) if dentro > 0 else ""])
 	print("INFO  %d poses y fotogramas en %.1f s" % [casos.size(), (Time.get_ticks_msec() - t0) / 1000.0])
-	if muelles != null:
-		await _prueba_muelles(p, sk, muelles, malla_capa, hem, cuerpo, esc)
+	await _prueba_clips(p, sk, malla_capa, hem, cuerpo, esc)
 	p.queue_free()
 
 
-## (f) con los muelles en marcha y los clips reproduciéndose de verdad (fotogramas a 30 por segundo): (i) el borde no entra más de PENETRACION_MAX en el cuerpo
-## (sin cabeza, pelo ni botas: brazos, torso, chaleco, cinturón y piernas); (ii) al correr el borde se mece respecto a Spine2 al menos MECE_MIN entre
-## fotogramas mirados; (iii) tras IDLE_ASENTAR s de idle vuelve a ±REPOSO_TOL del reposo. Y el coste del simulador por fotograma.
-func _prueba_muelles(p: Pj3D, sk: Skeleton3D, muelles: CapaMuelles3D, malla_capa: Dictionary, hem: PackedInt32Array, cuerpo: MeshInstance3D, esc: float) -> void:
+func _mismos(a: Array, b: Array) -> bool:
+	var x: Array = a.duplicate()
+	var y: Array = b.duplicate()
+	x.sort()
+	y.sort()
+	return x == y
+
+
+## (f) 2/12, la pieza sin muelles con los clips reproduciéndose de verdad (fotogramas a 30 por segundo): (i) el borde no entra más de PENETRACION_MAX en el
+## cuerpo (sin cabeza, pelo ni botas: brazos, torso, chaleco, cinturón y piernas). Ya no hay mecerse ni asentarse: sin muelles el borde va pegado a los huesos.
+## (g) la capucha sigue a la cabeza y la capelina no: al girar la cabeza GIRO_CABEZA, (i) los vértices de la capelina (por debajo de CAPELINA_Y y fuera de la
+## punta) se mueven como mucho ESTIRA_MAX, y (ii) la capucha (por encima de CAPUCHA_Y) se mueve al menos SIGUE_CABEZA_MIN.
+func _prueba_clips(p: Pj3D, sk: Skeleton3D, malla_capa: Dictionary, hem: PackedInt32Array, cuerpo: MeshInstance3D, esc: float) -> void:
 	var zonas: Array = []
 	for s in cuerpo.mesh.get_surface_count():
 		if ZONAS_CHOQUE.has(String(cuerpo.mesh.surface_get_name(s))):
 			var mz: Dictionary = _malla_con_piel(cuerpo, sk, s)
 			mz["zona"] = String(cuerpo.mesh.surface_get_name(s))
 			zonas.append(mz)
-	var spine2: int = sk.find_bone("mixamorig_Spine2")
 	_quieto(p, sk)
-	muelles.active = false
 	sk.force_update_all_bone_transforms()
-	var reposo: PackedVector3Array = _borde_en_spine2(sk, spine2, malla_capa, hem, esc)
-	# (g) 25/10 (Pablo: «Los pesos están mal… ni idle ni walking»; CapaMuelles3D «SIN CABEZA»): la capa no pesa en la cabeza, no se estira al girarla y su parte
-	# alta (por encima de PESO_DESDE: cuello, nuca y hombros) no se despega del torso andando ni en idle (antes hacía un ala en la nuca a 40 cm del cuello)
 	var cab: int = sk.find_bone("mixamorig_Head")
-	var y_cuello: float = sk.get_bone_global_rest(sk.find_bone("mixamorig_Neck")).origin.y * esc
-	var z_cuello: float = sk.get_bone_global_rest(sk.find_bone("mixamorig_Neck")).origin.z * esc
-	var alta := PackedInt32Array()
-	var nuca := PackedInt32Array()
-	var head_max: float = 0.0
-	var head_bajo: int = 0
-	for v in (malla_capa["v"] as PackedVector3Array).size():
-		var y: float = (malla_capa["v"] as PackedVector3Array)[v].y * esc
-		var h: float = _peso_en(malla_capa, v, cab)
-		head_max = maxf(head_max, h)
-		if y < y_cuello and h > CapaMuelles3D.HEAD_MAX_BAJO_CUELLO:
-			head_bajo += 1
-		if y >= CapaMuelles3D.PESO_DESDE:
-			alta.append(v)
-			var q: Vector3 = (malla_capa["v"] as PackedVector3Array)[v] * esc
-			if absf(rad_to_deg(atan2(q.x, q.z - z_cuello))) >= NUCA_ANGULO:
-				nuca.append(v)
-	_ok(head_bajo == 0, "(g-i) ningún vértice de la capa bajo el cuello (y < %.3f) pesa más de %.2f en Head: %d (máximo en toda la capa %.4f)" % [y_cuello,
-		CapaMuelles3D.HEAD_MAX_BAJO_CUELLO, head_bajo, head_max])
-	var alta0: PackedVector3Array = _posados(sk, malla_capa, alta, esc)
+	var capelina := PackedInt32Array()
+	var capucha := PackedInt32Array()
+	var vs: PackedVector3Array = malla_capa["v"]
+	for v in vs.size():
+		var q: Vector3 = vs[v] * esc
+		if q.y < CAPELINA_Y and q.z > PUNTA_Z:
+			capelina.append(v)
+		elif q.y > CAPUCHA_Y:
+			capucha.append(v)
+	var capelina0: PackedVector3Array = _posados(sk, malla_capa, capelina, esc)
+	var capucha0: PackedVector3Array = _posados(sk, malla_capa, capucha, esc)
 	var giro0: Quaternion = sk.get_bone_pose_rotation(cab)
 	sk.set_bone_pose_rotation(cab, giro0 * Quaternion(Vector3.UP, deg_to_rad(GIRO_CABEZA)))
-	var alta1: PackedVector3Array = _posados(sk, malla_capa, alta, esc)
+	sk.force_update_all_bone_transforms()
+	var capelina1: PackedVector3Array = _posados(sk, malla_capa, capelina, esc)
+	var capucha1: PackedVector3Array = _posados(sk, malla_capa, capucha, esc)
 	sk.set_bone_pose_rotation(cab, giro0)
 	var estira: float = 0.0
-	for i in alta0.size():
-		estira = maxf(estira, (alta1[i] - alta0[i]).length())
-	_ok(estira <= ESTIRA_MAX, "(g-ii) al girar la cabeza %.0f° (sin muelles) la parte alta de la capa se mueve como mucho %.4f (máx %.3f)" % [GIRO_CABEZA, estira, ESTIRA_MAX])
-	print("INFO  (g) reposo: la parte alta de la capa llega a %.3f del torso (Spine1–Neck) y la nuca a %.3f" % [
-		_lejos_del_torso(sk, malla_capa, alta, esc), _lejos_del_torso(sk, malla_capa, nuca, esc)])
-	muelles.active = true
+	for i in capelina0.size():
+		estira = maxf(estira, (capelina1[i] - capelina0[i]).length())
+	var sigue: float = 0.0
+	for i in capucha0.size():
+		sigue = maxf(sigue, (capucha1[i] - capucha0[i]).length())
+	_ok(capelina.size() > 0 and estira <= ESTIRA_MAX, "(g-i) al girar la cabeza %.0f° la capelina (%d vértices bajo %.2f, fuera de la punta) se mueve como mucho %.4f (máx %.3f)" % [
+		GIRO_CABEZA, capelina.size(), CAPELINA_Y, estira, ESTIRA_MAX])
+	_ok(capucha.size() > 0 and sigue >= SIGUE_CABEZA_MIN, "(g-ii) y la capucha (%d vértices sobre %.2f) la sigue: se mueve hasta %.3f (mín %.2f)" % [
+		capucha.size(), CAPUCHA_Y, sigue, SIGUE_CABEZA_MIN])
 	for rol in CLIPS_MUELLES:
 		var clip: String = p.clip_de(String(rol))
 		if clip == "":
 			_ok(false, "(f) el rol %s tiene clip" % rol)
 			continue
 		_quieto(p, sk)
-		muelles.reset()
 		p._ap.active = true
 		p._ap.play(clip)
 		var largo: float = p._ap.get_animation(clip).length
 		var fotos: int = maxi(1, int(largo * FPS))
 		var peor_pen: float = 0.0
 		var donde: String = ""
-		var mece: float = 0.0
-		var anterior := PackedVector3Array()
-		var lejos: float = 0.0
 		for k in MUESTRAS_CLIP:
 			var hasta: int = int(float(fotos) * float(k + 1) / float(MUESTRAS_CLIP + 1))
 			while int(p._ap.current_animation_position * FPS) < hasta and p._ap.is_playing():
 				await process_frame
-			# los modificadores del esqueleto solo valen durante su actualización: se mide al emitir skeleton_updated
 			await sk.skeleton_updated
-			lejos = maxf(lejos, _lejos_del_torso(sk, malla_capa, nuca, esc))
 			var pen: float = _penetracion(sk, zonas, malla_capa, hem, esc)
 			if pen > peor_pen:
 				peor_pen = pen
 				donde = "%s, al %d %%" % [_peor_donde, int(100.0 * float(k + 1) / float(MUESTRAS_CLIP + 1))]
-			var ahora: PackedVector3Array = _borde_en_spine2(sk, spine2, malla_capa, hem, esc)
-			if not anterior.is_empty():
-				var media: float = 0.0
-				for i in ahora.size():
-					media += (ahora[i] - anterior[i]).length()
-				mece = maxf(mece, media / ahora.size())
-			anterior = ahora
 		_ok(peor_pen <= PENETRACION_MAX, "(f-i) %s (%s), %d fotogramas: el borde entra como mucho %.4f en el cuerpo y los brazos (máx %.3f)%s" % [rol, clip, MUESTRAS_CLIP,
 			peor_pen, PENETRACION_MAX, ": " + donde if peor_pen > PENETRACION_MAX else ""])
-		if rol in ["idle", "walk"]:
-			_ok(lejos <= LEJOS_TORSO_MAX, "(g-iii) %s: la nuca de la capa (por encima de %.2f, a más de %.0f° de delante) llega como mucho a %.3f del torso (Spine1–Neck) (máx %.2f)" % [
-				rol, CapaMuelles3D.PESO_DESDE, NUCA_ANGULO, lejos, LEJOS_TORSO_MAX])
-		else:
-			print("INFO  (g) %s: la nuca de la capa llega a %.3f del torso" % [rol, lejos])
-		if rol == "run":
-			_ok(mece >= MECE_MIN, "(f-ii) al correr el borde se mece respecto a Spine2: %.4f de media entre fotogramas (mín %.2f)" % [mece, MECE_MIN])
-	# (iii) idle un rato y comparar con el reposo
-	_quieto(p, sk)
-	muelles.reset()
-	p._ap.active = true
-	p._ap.play(p.clip_de("idle"))
-	for i in int(IDLE_ASENTAR * FPS):
-		await process_frame
-	var t_con: float = await _ms_por_fotograma(MEDIR_FOTOGRAMAS)
-	var desvio: float = 0.0
-	await sk.skeleton_updated
-	var en_idle: PackedVector3Array = _borde_en_spine2(sk, spine2, malla_capa, hem, esc)
-	# 25/10: con COLGAR la capa ya no vuelve a la campana del encaje (ese es el cambio pedido), así que «su sitio» es donde se asienta colgando: se exige que
-	# tras asentarse esté QUIETA (entre IDLE_ASENTAR s y medio segundo más se mueve < REPOSO_TOL respecto a Spine2), no que coincida con la pose sin muelles.
-	# con el clip PARADO: el idle mueve los brazos y el borde los acompaña, y eso no es «no asentarse»
-	var t_clip: float = p._ap.current_animation_position
-	p._ap.pause()
-	for i in int(0.5 * FPS):
-		await process_frame
-	await sk.skeleton_updated
-	var mas_tarde: PackedVector3Array = _borde_en_spine2(sk, spine2, malla_capa, hem, esc)
-	for i in en_idle.size():
-		desvio = maxf(desvio, (en_idle[i] - mas_tarde[i]).length())
-	_ok(desvio <= REPOSO_TOL, "(f-iii) tras %.0f s de idle el borde está asentado: con el clip parado, en el medio segundo siguiente se mueve como mucho %.4f (máx %.2f)" % [IDLE_ASENTAR, desvio, REPOSO_TOL])
-	muelles.active = false
-	p._ap.play(p.clip_de("idle"))
-	p._ap.seek(t_clip, true)
-	await sk.skeleton_updated
-	var t_sin: float = await _ms_por_fotograma(MEDIR_FOTOGRAMAS)
-	print("INFO  coste: %.3f ms por fotograma con los muelles y %.3f sin ellos (diferencia %.3f ms)" % [t_con, t_sin, t_con - t_sin])
-	muelles.active = true
-
-
-func _ms_por_fotograma(n: int) -> float:
-	var t0: int = Time.get_ticks_usec()
-	for i in n:
-		await process_frame
-	return float(Time.get_ticks_usec() - t0) / 1000.0 / n
-
-
-## Posiciones (u del modelo) de los vértices del borde en el espacio de Spine2.
-func _borde_en_spine2(sk: Skeleton3D, spine2: int, malla_capa: Dictionary, hem: PackedInt32Array, esc: float) -> PackedVector3Array:
-	var inv: Transform3D = sk.get_bone_global_pose(spine2).affine_inverse()
-	var xf: Array = _transformadas(malla_capa, sk)
-	var res := PackedVector3Array()
-	for v in hem:
-		res.append((inv * _posar(malla_capa, xf, v)) * esc)
-	return res
 
 
 ## (g) Posiciones (u del modelo) de los vértices `ids` de la capa con el esqueleto como esté.
@@ -448,16 +385,6 @@ func _posados(sk: Skeleton3D, m: Dictionary, ids: PackedInt32Array, esc: float) 
 	for v in ids:
 		res.append(_posar(m, xf, v) * esc)
 	return res
-
-
-## (g) Lo más lejos (u del modelo) que queda un vértice de `ids` del segmento Spine1–Neck puesto en la pose.
-func _lejos_del_torso(sk: Skeleton3D, m: Dictionary, ids: PackedInt32Array, esc: float) -> float:
-	var a: Vector3 = sk.get_bone_global_pose(sk.find_bone("mixamorig_Spine1")).origin * esc
-	var b: Vector3 = sk.get_bone_global_pose(sk.find_bone("mixamorig_Neck")).origin * esc
-	var peor: float = 0.0
-	for q in _posados(sk, m, ids, esc):
-		peor = maxf(peor, (q - Geometry3D.get_closest_point_to_segment(q, a, b)).length())
-	return peor
 
 
 ## Lo más que entra un vértice del borde en el cuerpo puesto en la pose (distancia con signo negativa a menos de RADIO_ANTEBRAZO_MAX de la piel).
@@ -573,6 +500,22 @@ func _posar_normal(m: Dictionary, xf: Array, v: int) -> Vector3:
 		if w > 0.0:
 			res += ((xf[(m["b"] as PackedInt32Array)[v * por + k]] as Transform3D).basis * (m["n"] as PackedVector3Array)[v]) * w
 	return res.normalized()
+
+
+## (e) 2/12: la pieza en reposo como en el juego (u del modelo): cada vértice se acerca al origen de Head según su peso en Head, como encoge la cabeza.
+func _pieza_en_juego(ruta: String, sk_b: Skeleton3D, esc: float) -> PackedVector3Array:
+	var res := PackedVector3Array()
+	var cab: int = sk_b.find_bone("mixamorig_Head")
+	var n: Node = (load(ruta) as PackedScene).instantiate()
+	for mi in n.find_children("*", "MeshInstance3D", true, false):
+		for s in (mi as MeshInstance3D).mesh.get_surface_count():
+			var m: Dictionary = _malla_con_piel(mi as MeshInstance3D, sk_b, s)
+			var vs: PackedVector3Array = m["v"]
+			for v in vs.size():
+				var q: Vector3 = vs[v] * esc
+				res.append(q + (_cabeza + (q - _cabeza) * _escala_cabeza - q) * _peso_en(m, v, cab))
+	n.free()
+	return res
 
 
 func _vertices(ruta: String, esc: float) -> PackedVector3Array:
