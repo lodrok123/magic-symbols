@@ -26,6 +26,7 @@ static var JEFE_ELEMENTAL: bool = true          ## interruptor: false = `Combate
 
 const EPITETO: String = "Guardián de la boca de la cueva"
 const NOMBRE: String = "Elemental del bosque"
+const ESCALA_JEFE: float = 1.7                  ## 1/12 (Pablo): el jefe es un 70 % más grande que el elemental normal
 
 ## --- Fases (fracción de vida) ---
 const F2_VIDA: float = 0.60                     ## por debajo de esta fracción de vida, fase 2 (va a beber)
@@ -103,8 +104,28 @@ static func nuevo(c: Combate3D, epiteto: String = "", nombre: String = "") -> El
 	j.nombre_jefe = nombre if nombre != "" else NOMBRE
 	j.presentacion = PresentacionJefe.crear(c, j.epiteto, j.nombre_jefe)
 	c.nombre = j.nombre_jefe.replace("_", " ")
+	j._agrandar(ESCALA_JEFE)
 	j._a_camara(true)
 	return j
+
+
+## 1/12 (Pablo: «el modelo del elemental más grande, un 70 % más»): el modelo, su altura y su cápsula de choque. Su altura nueva pasa a ser la de base (la del agua crece
+## desde ella), y lo que en Combate3D escala con `altura / ELEM_ALTO_REF` (alcance y golpe del puño, brotes, enredaderas) crece con él.
+func _agrandar(k: float) -> void:
+	var c: Combate3D = _c
+	if c.pj == null or k <= 0.0 or is_equal_approx(k, 1.0):
+		return
+	var a: float = c.altura * k
+	c.pj.set_alto(a)
+	c.altura = a
+	c._alto_base = a
+	if c._col != null and c._col.shape is CapsuleShape3D:
+		var forma := CapsuleShape3D.new()
+		forma.radius = 0.7 * a / Combate3D.ELEM_ALTO_REF
+		forma.height = maxf(a, 0.7)
+		c._col.shape = forma
+		c._col.position = Vector3(0.0, forma.height * 0.5, 0.0)
+		c._col.scale = Vector3.ONE
 
 
 ## 1/12 (Pablo: «que el jefe sea visible siempre»): la cámara de la maqueta lo mantiene en pantalla junto a la jugadora mientras viva (prueba_test2 `camara_tambien_ver`).
