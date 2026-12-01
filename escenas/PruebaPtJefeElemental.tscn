@@ -26,8 +26,8 @@ shadow_enabled = true
 omni_attenuation = 0.48
 script = ExtResource("3_luz")
 radio_base = 4.5
-ambiente_oscuro = 0.45
-sol_oscuro = 0.4
+ambiente_oscuro = 0.25
+sol_oscuro = 0.22
 
 [node name="Puzles" type="Node" parent="."]
 script = ExtResource("2_pz")
