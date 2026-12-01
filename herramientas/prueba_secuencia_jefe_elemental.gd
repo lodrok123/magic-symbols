@@ -54,13 +54,37 @@ func _escenario() -> void:
 	var pasa: bool = true
 	for c in [Vector2i(11, 4), Vector2i(12, 4)]:
 		pasa = pasa and Terreno3D.bloqueada(c)
-	await avanzar_s(0.9)
+	await avanzar_s(1.3)
+	# La cámara guionizada enseña la boca principal (la norte: la más lejana a la jugadora) mientras se cierra; la verja de raíces ya ha reventado.
+	var rect_c: Rect2 = cam.get_viewport().get_visible_rect()
+	var pb: Vector3 = _seq.boca_principal
+	var norte_en_pantalla: bool = rect_c.grow(-4.0).has_point(cam.unproject_position(pb)) and rect_c.has_point(cam.unproject_position(Terreno3D.centro_de(Vector2i(11, 4), 0.0))) \
+		and rect_c.has_point(cam.unproject_position(Terreno3D.centro_de(Vector2i(12, 4), 0.0)))
+	_ok("2 la cámara va a la boca NORTE y la enseña en pantalla durante el cierre", _seq.fase == SecuenciaJefe.Fase.CIERRE and norte_en_pantalla and pb.z < Terreno3D.centro_de(Vector2i(11, 8), 0.0).z,
+		"boca %s, zoom %.1f, fase %s" % [str(pb), cam.size, str(_seq.fase)])
+	var raices_vivas: int = 0
+	for r in _seq.raices_verja:
+		if is_instance_valid(r):
+			raices_vivas += 1
+	_ok("2 la verja: revientan raíces en las dos bocas (6 por boca)", raices_vivas == 12, "%d" % raices_vivas)
+	var col_extra: int = 0
+	for r in _seq.raices_verja:
+		col_extra += (r as Node).find_children("*", "CollisionObject3D", true, false).size()
+	_ok("2 las raíces de la verja son solo malla (sin colisión ni daño)", col_extra == 0)
+	var extra_bloq: int = 0
+	for cc in _seq.celdas_bloqueadas:
+		extra_bloq += 0 if BOCAS.has(cc) else 1
+	_ok("2 solo se bloquean las casillas de `cierra` (ninguna de más)", extra_bloq == 0 and _seq.celdas_bloqueadas.size() == 4, "%d casillas" % _seq.celdas_bloqueadas.size())
+	var madura: int = 0
+	for e in _seq.vides:
+		madura += 1 if (e as Enredadera3D).fase in [Enredadera3D.Fase.BROTANDO, Enredadera3D.Fase.VIVA] else 0
+	_ok("2 el matorral de bloqueo remata la verja", madura == 4, "%d de 4" % madura)
 	# no arden con fuego: explícito e impacto de fuego real sobre sus casillas
 	var arden: int = 0
 	for e in _seq.vides:
 		(e as Enredadera3D).quemar()
 		lanzador.impacto_filtrado("fuego", (e as Node3D).global_position)
-	await avanzar_s(0.5)
+	await avanzar_s(0.2)
 	for e in _seq.vides:
 		if (e as Enredadera3D).fase in [Enredadera3D.Fase.ARDIENDO, Enredadera3D.Fase.QUEMADA, Enredadera3D.Fase.DESHACIENDO]:
 			arden += 1
@@ -99,7 +123,7 @@ func _escenario() -> void:
 	_ok("4 el rótulo sale una sola vez", rotulo_visto and _jefe._jefe_elem.titulos_mostrados == 1, "veces %d" % _jefe._jefe_elem.titulos_mostrados)
 	_ok("4 sin control y sin barra durante la presentación", control_en_presentacion and not barra_antes)
 	_ok("4 la flag «presentación vista» queda puesta", Flags.i().tiene(_seq.clave_flag), _seq.clave_flag)
-	_ok("5 duración total del control quitado ≈ 6,5 s (6-7,6)", t_total > 6.0 and t_total < 7.6, "%.2f s" % t_total)
+	_ok("5 duración total del control quitado ≈ 7,2 s (6,8-7,8)", t_total > 6.8 and t_total < 7.8, "%.2f s" % t_total)
 	_ok("5 al final: control libre, barra visible y jefe no quieto", not (jugador as Jugador3D).bloqueado and _jefe._jefe_elem.presentacion.barra_visible and not _jefe.quieto)
 	await avanzar_s(2.0)
 	_ok("5 primera acción: lanza sus raíces", _jefe.raices_lanzadas >= 1 or _jefe._t_raices > 0.0, "raíces %d" % _jefe.raices_lanzadas)
@@ -134,6 +158,12 @@ func _escenario() -> void:
 			deshechas += 1
 	_ok("6 las enredaderas se deshacen solas", deshechas == vides_antes.size(), "%d de %d" % [deshechas, vides_antes.size()])
 	_ok("6 el control sigue libre", not (jugador as Jugador3D).bloqueado)
+	await avanzar_s(maxf(SecuenciaJefe.VERJA_HUNDE, Enredadera3D.DURA_DESHACER) + 0.5)
+	var raices_quedan: int = 0
+	for r in _seq.raices_verja:
+		if is_instance_valid(r):
+			raices_quedan += 1
+	_ok("6 las raíces de la verja se hunden y se borran", raices_quedan == 0, "%d quedan" % raices_quedan)
 	# --- 7 · versión corta (la flag sigue puesta) ---
 	await _desmontar()
 	await _montar()
@@ -148,6 +178,12 @@ func _escenario() -> void:
 		if Terreno3D.bloqueada(c):
 			tapadas += 1
 	_ok("7 las dos bocas se cierran también", tapadas == 4, "%d" % tapadas)
+	_ok("7 la versión corta NO mueve la cámara a la boca", not bool(maqueta.call("camara_guion_activa")))
+	await avanzar_s(0.3)
+	var r7: int = 0
+	for r in _seq.raices_verja:
+		r7 += 1 if is_instance_valid(r) else 0
+	_ok("7 también revienta la verja de raíces (más rápida)", r7 == 12, "%d" % r7)
 	var t_sin: float = 0.0
 	while (jugador as Jugador3D).bloqueado and reloj.t - t0 < 4.0:
 		await process_frame

@@ -8,13 +8,14 @@ extends "res://herramientas/escenario_base.gd"
 
 var _dir: String = "res://docs/capturas/jefe_elemental"
 var _modo: String = "suelo"
+var _sufijo: String = ""
 
 
 func _foto(archivo: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_viewport().get_texture().get_image()
-	img.save_png(_dir.path_join("seq_%s_%s.png" % [_modo, archivo]))
-	print("foto seq_%s_%s  %s" % [_modo, archivo, str(img.get_size())])
+	img.save_png(_dir.path_join("seq_%s_%s%s.png" % [_modo, archivo, _sufijo]))
+	print("foto seq_%s_%s%s  %s" % [_modo, archivo, _sufijo, str(img.get_size())])
 
 
 ## Avanza fotogramas hasta que la secuencia está en `fase` (tope en s de reloj) y `extra` s más.
@@ -31,6 +32,10 @@ func _escenario() -> void:
 	for a in args:
 		if String(a).begins_with("aparicion="):
 			_modo = String(a).substr(10)
+		elif String(a).begins_with("verja="):
+			SecuenciaJefe.VERJA_MODELO = String(a).substr(6)         # raices | enredadera | pieza (ver SecuenciaJefe.VERJA_MODELO)
+		elif String(a).begins_with("sufijo="):
+			_sufijo = String(a).substr(7)                            # se añade al nombre de cada foto (p. ej. «_alt»)
 		elif String(a) != "":
 			_dir = String(a)
 	if _modo != "muerte":
@@ -57,8 +62,12 @@ func _escenario() -> void:
 	await _foto("01_camino")
 	# 2 · enredaderas cerrando (crujido, a mitad del brote)
 	colocar_jugador(Vector2i(11, 13))
-	await _hasta(seq, SecuenciaJefe.Fase.CIERRE, 0.55)
-	await _foto("02_cierre")
+	await _hasta(seq, SecuenciaJefe.Fase.CIERRE, 0.25)
+	await _foto("02a_cierre_inicio")
+	await avanzar_s(0.45)
+	await _foto("02b_cierre_mitad")
+	await avanzar_s(0.75)
+	await _foto("02c_cierre_cerrado")
 	# 3 · el jefe saliendo (a mitad de la aparición)
 	await _hasta(seq, SecuenciaJefe.Fase.APARICION, SecuenciaJefe.T_APARICION * 0.5)
 	await _foto("03_sale")

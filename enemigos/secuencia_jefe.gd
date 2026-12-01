@@ -32,7 +32,23 @@ enum Fase { ESPERA, CIERRE, APARICION, PRIMER_PLANO, ROTULO, APERTURA, CIERRE_CO
 
 ## --- Ajustes (todos en segundos o unidades; confirmados por Pablo el 1/12) ---
 static var FILA_DISPARO: int = 13                  ## fila del mapa (crece hacia el sur) a la que, o más al norte, salta la secuencia
-static var T_CIERRE: float = 1.0                   ## crujido y cierre de las bocas
+static var T_CIERRE: float = 1.7                   ## crujido y cierre de las bocas (1/12, Pablo: «enséñalo»: la verja de raíces ~0,75 s + el matorral que brota 0,75 s + un respiro)
+static var ZOOM_CIERRE: float = 6.5                ## `_camara.size` con el que la cámara enseña la boca principal mientras se cierra
+static var RAPIDEZ_CIERRE: float = 7.0             ## suavizado de la cámara hacia la boca (1/s: rápida pero suave)
+static var VERJA_N: int = 6                        ## raíces de la verja por boca (se reparten a lo ancho de la boca)
+static var VERJA_PASO: float = 0.13                ## s entre una raíz y la siguiente (de los DOS lados hacia el centro)
+static var VERJA_PASO_CORTO: float = 0.04          ## lo mismo en la versión corta
+static var VERJA_BROTE: float = 0.18               ## s que tarda una raíz en reventar del suelo
+static var VERJA_ESCALA: float = 1.5               ## × el tamaño de la pieza `raiz_grande` (1,4 × 0,72 × 1,45)
+static var VERJA_MODELO: String = "enredadera"    ## qué son las raíces de la verja: «raices» (el visual del ataque del elemental, RaicesElemental3D), «enredadera» (Enredadera3D: tallos verdes) o «pieza» (`raiz_grande` de PiezaBosque3D: se leía como patatas)
+static var VERJA_RADIO_RAICES: float = 0.9         ## modelo «raices»: radio del ramillete de puntas de cada una
+static var VERJA_ANCHO_ENREDADERA: float = 2.8     ## modelo «enredadera»: ancho en el mundo de cada tallo
+static var VERJA_ESPINOSA: bool = false            ## modelo «enredadera»: true = la variante espinosa
+static var LUZ_COLOR: Color = Color(0.85, 0.95, 0.8)    ## luz de lectura sobre la boca al cerrarse (neutra: no amarillea)
+static var LUZ_PICO: float = 2.2                   ## su energía en lo más fuerte del cierre
+static var LUZ_RESTO: float = 1.0                  ## y la que se queda hasta que se abre
+static var LUZ_RANGO: float = 9.0
+static var VERJA_HUNDE: float = 0.5               ## s que tardan en hundirse las raíces al abrirse las bocas
 static var T_APARICION: float = 1.5                ## el jefe sale
 static var T_PRIMER_PLANO: float = 1.0             ## cámara al jefe + giro + pausa hasta el rótulo
 static var T_ROTULO: float = 2.0                   ## el rótulo entero (se reparte en ROTULO_ENTRA + ROTULO_DURA + ROTULO_SALE)
@@ -56,6 +72,10 @@ var clave_flag: String = "jefes.elemental.presentado"
 var corta: bool = false                            ## versión corta (la flag estaba puesta al crearla)
 var vides: Array = []                              ## Enredadera3D de cierre
 var celdas_bloqueadas: Array = []                  ## Vector2i que esta secuencia bloqueó (y liberará)
+var raices_verja: Array = []                       ## Node3D: las raíces decorativas de la verja (solo malla: ni dañan ni bloquean; se hunden al abrirse)
+var boca_principal: Vector3 = Vector3.ZERO         ## centro (en el suelo) de la boca a la que va la cámara al cerrar
+var luces_verja: Array = []                        ## OmniLight3D de las bocas mientras están cerradas
+var _eventos: Array = []                        ## [s que faltan, Callable]: la verja escalonada y el matorral que la remata
 var cierre_activo: bool = false
 var control_bloqueado: bool = false
 var en_combate: bool = false
@@ -107,6 +127,14 @@ func _process(delta: float) -> void:
 	if not _vivo():
 		_acabar(true)
 		return
+	var i_ev: int = _eventos.size() - 1
+	while i_ev >= 0:
+		_eventos[i_ev][0] -= delta
+		if _eventos[i_ev][0] <= 0.0:
+			var ev: Array = _eventos[i_ev]
+			_eventos.remove_at(i_ev)
+			(ev[1] as Callable).call()
+		i_ev -= 1
 	match fase:
 		Fase.ESPERA:
 			_vigilar_disparo()
@@ -162,7 +190,9 @@ func _crujido_y_cierre(fuerte: bool) -> void:
 		Sfx3D.play(jefe, String(s[0]), float(s[1]) - (0.0 if fuerte else 4.0), float(s[2]))
 	Sensacion3D.temblor_cuerpo_grande(jefe, TEMBLOR_CRUJIDO * (1.0 if fuerte else 0.6))
 	_bloquear_control(true)
-	_cerrar_bocas()
+	_cerrar_bocas(not fuerte)
+	if fuerte:
+		_camara_a_la_boca()
 
 
 func _bloquear_control(b: bool) -> void:
@@ -171,10 +201,66 @@ func _bloquear_control(b: bool) -> void:
 		_jugador.bloquear(b)
 
 
-## Una enredadera de la variante «bloqueo» en cada casilla de `cierra`: bloquea la casilla (si no está ya bloqueada ni la pisa la jugadora), no arde y se deshace sola al morir el jefe.
-func _cerrar_bocas() -> void:
+## Las BOCAS: grupos de casillas de `cierra` pegadas entre sí (8 vecinos). Cada una es un array de Vector2i.
+func _bocas() -> Array:
+	var pend: Array = []
+	for c in cierra:
+		if Terreno3D.en_mapa(c as Vector2i):
+			pend.append(c)
+	var grupos: Array = []
+	while not pend.is_empty():
+		var g: Array = [pend.pop_back()]
+		var i: int = 0
+		while i < g.size():
+			var a: Vector2i = g[i]
+			for k in range(pend.size() - 1, -1, -1):
+				var b: Vector2i = pend[k]
+				if absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1:
+					g.append(b)
+					pend.remove_at(k)
+			i += 1
+		grupos.append(g)
+	return grupos
+
+
+## Centro (en el suelo) de un grupo de casillas.
+func _centro_boca(g: Array) -> Vector3:
+	var s := Vector3.ZERO
+	for c in g:
+		s += Terreno3D.centro_de(c as Vector2i, Terreno3D.y_pies(c as Vector2i))
+	return s / float(maxi(g.size(), 1))
+
+
+## BOCA PRINCIPAL (la que enseña la cámara): la más LEJANA a la jugadora en el momento del disparo, o sea la salida por la que no ha entrado (con ella a la fila 13, la norte). Con una sola boca, esa.
+func _elegir_boca_principal(grupos: Array) -> Vector3:
+	var mejor: Vector3 = Vector3.ZERO
+	var d_mejor: float = -1.0
+	for g in grupos:
+		var c: Vector3 = _centro_boca(g)
+		var d: float = Vector2(c.x - _jugador.position.x, c.z - _jugador.position.z).length() if _jugador != null and is_instance_valid(_jugador) else 0.0
+		if d > d_mejor:
+			d_mejor = d
+			mejor = c
+	return mejor
+
+
+## La cámara guionizada va (rápido pero suave) a la boca principal para que se vea cerrarse. Después `_pasar_a_aparicion` la lleva al jefe.
+func _camara_a_la_boca() -> void:
+	if boca_principal != Vector3.ZERO and _maqueta.has_method("camara_guion"):
+		_maqueta.call("camara_guion", boca_principal + Vector3(0.0, 0.6, 0.0), ZOOM_CIERRE, RAPIDEZ_CIERRE)
+
+
+## Cierra cada boca CON INTENCIÓN: primero revientan del suelo raíces (`raiz_grande`) repartidas a lo ancho, escalonadas de los DOS lados hacia el centro como una verja que se cierra, con polvo y un golpe
+## seco cada una; al acabar, el matorral de bloqueo (Enredadera3D «bloqueo», una por casilla de `cierra`) brota y remata. Las raíces se quedan como parte de la verja (rodean el matorral) y se hunden al abrirse.
+## Solo son malla: no dañan ni bloquean. Quienes bloquean son las casillas de `cierra` (si no están ya bloqueadas ni las pisa la jugadora); el matorral no arde y se deshace solo al morir el jefe.
+## `rapida`: versión corta (todo más deprisa).
+func _cerrar_bocas(rapida: bool) -> void:
 	cierre_activo = true
 	var fx: Variant = _maqueta.get("_fx")
+	var paso: float = VERJA_PASO_CORTO if rapida else VERJA_PASO
+	var grupos: Array = _bocas()
+	boca_principal = _elegir_boca_principal(grupos)
+	var t_fin_verja: float = paso * float(VERJA_N - 1) + VERJA_BROTE * 0.6
 	for c in cierra:
 		var cel: Vector2i = c as Vector2i
 		if not Terreno3D.en_mapa(cel):
@@ -185,12 +271,126 @@ func _cerrar_bocas() -> void:
 		e.position = Terreno3D.centro_de(cel, Terreno3D.y_pies(cel))
 		e.inmune_fuego = true
 		e.preparar(fx as Vfx3D if fx is Vfx3D else null, ANCHO_CIERRE, "bloqueo")
-		e.brotar()
 		vides.append(e)
+		_eventos.append([t_fin_verja, func() -> void:
+			if is_instance_valid(e):
+				e.brotar()])                            # el matorral remata cuando la verja está casi cerrada
 		var pisa: bool = _jugador != null and Terreno3D.celda_de(_jugador.position) == cel
 		if not Terreno3D.bloqueada(cel) and not pisa:
 			Terreno3D.bloquear_celda(cel)
 			celdas_bloqueadas.append(cel)
+	for g in grupos:
+		_verja(g, paso)
+		_luz_boca(g, paso)
+
+
+## Un golpe de luz cálida sobre la boca (los pasillos de la cueva están a oscuras y el cierre no se leía): sube con la verja y se queda tenue mientras dura el cierre.
+func _luz_boca(g: Array, paso: float) -> void:
+	var l := OmniLight3D.new()
+	l.name = "LuzCierreJefe"
+	l.light_color = LUZ_COLOR
+	l.light_energy = 0.0
+	l.omni_range = LUZ_RANGO
+	l.shadow_enabled = false
+	_maqueta.add_child(l)
+	l.position = _centro_boca(g) + Vector3(0.0, 2.0, 0.0)
+	luces_verja.append(l)
+	var tw: Tween = l.create_tween()
+	tw.tween_property(l, "light_energy", LUZ_PICO, 0.25)
+	tw.tween_interval(paso * float(VERJA_N))
+	tw.tween_property(l, "light_energy", LUZ_RESTO, 0.6)
+
+
+## La verja de una boca: VERJA_N raíces a lo ancho (en X si las casillas se reparten en X, si no en Z), alternando izquierda y derecha hacia el centro.
+func _verja(g: Array, paso: float) -> void:
+	var cen: Vector3 = _centro_boca(g)
+	var lo := Vector2(1.0e9, 1.0e9)
+	var hi := Vector2(-1.0e9, -1.0e9)
+	for c in g:
+		var p: Vector3 = Terreno3D.centro_de(c as Vector2i, 0.0)
+		lo = lo.min(Vector2(p.x, p.z))
+		hi = hi.max(Vector2(p.x, p.z))
+	var med: float = Terreno3D.casilla * 0.5 - 0.35               # un poco hacia dentro: las raíces de los extremos nacen pegadas a la pared
+	var en_x: bool = (hi.x - lo.x) >= (hi.y - lo.y)
+	var largo: float = ((hi.x - lo.x) if en_x else (hi.y - lo.y)) + 2.0 * med
+	var orden: Array = []
+	for k in range(VERJA_N / 2 + VERJA_N % 2):
+		orden.append(k)
+		if VERJA_N - 1 - k != k:
+			orden.append(VERJA_N - 1 - k)
+	var j: int = 0
+	for idx in orden:
+		var f: float = (float(idx) + 0.5) / float(VERJA_N) - 0.5     # -0,5..0,5 a lo ancho
+		var off: float = f * largo
+		var lado: float = 0.45 * (1.0 if idx % 2 == 0 else -1.0)      # alternan delante y detrás para que no formen una fila recta
+		var pos: Vector3 = cen + (Vector3(off, 0.0, lado) if en_x else Vector3(lado, 0.0, off))
+		var hacia: Vector3 = (Vector3(-signf(off), 0.0, 0.0) if en_x else Vector3(0.0, 0.0, -signf(off)))     # se inclinan hacia el centro de la boca
+		var retraso: float = paso * float(j)
+		_eventos.append([retraso, func() -> void: _brota_raiz(pos, hacia, idx)])
+		j += 1
+
+
+## Una raíz de la verja revienta del suelo: sube con un golpe, polvo y un golpe seco.
+func _brota_raiz(pos: Vector3, hacia: Vector3, idx: int) -> void:
+	if _maqueta == null or not is_instance_valid(_maqueta):
+		return
+	if VERJA_MODELO == "raices":
+		_brota_raices_ataque(pos, idx)
+		return
+	if VERJA_MODELO == "enredadera":
+		_brota_enredadera_verja(pos, idx)
+		return
+	var m: MeshInstance3D = PiezaBosque3D.crear("raiz_grande")
+	if m == null or _maqueta == null or not is_instance_valid(_maqueta):
+		return
+	var raiz := Node3D.new()
+	raiz.name = "RaizVerja"
+	_maqueta.add_child(raiz)
+	raiz.position = Vector3(pos.x, Terreno3D.y_pies(Terreno3D.celda_de(pos)), pos.z)
+	var yaw: float = 0.9 * float(idx) + 0.3
+	var eje: Vector3 = Vector3.UP.cross(hacia)
+	var inclina: Basis = Basis(eje.normalized(), deg_to_rad(16.0)) if eje.length() > 0.01 else Basis()
+	raiz.basis = inclina * Basis(Vector3.UP, yaw)
+	m.scale = Vector3.ONE * VERJA_ESCALA
+	raiz.add_child(m)
+	raices_verja.append(raiz)
+	var y0: float = raiz.position.y
+	raiz.position.y = y0 - 0.9
+	raiz.scale = Vector3(1.0, 0.2, 1.0)
+	var tw: Tween = raiz.create_tween()
+	tw.tween_property(raiz, "position:y", y0, VERJA_BROTE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(raiz, "scale", Vector3.ONE, VERJA_BROTE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sensacion3D.polvo(_maqueta, Vector3(pos.x, y0, pos.z), 0.5)
+	Sfx3D.play(raiz, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
+
+
+## Modelo «raices»: el visual de las raíces del ataque del elemental (RaicesElemental3D, el que Pablo ya conoce de combate) usado SOLO como visual: un ramillete de puntas pardas que se dispara y se
+## queda. No daña ni sujeta: es un Node3D con mallas, sin colisión ni aviso rojo. Se esconde su mancha del suelo. Al abrirse se hunden (`_dur` = ahora + T_HUNDIR).
+func _brota_raices_ataque(pos: Vector3, idx: int) -> void:
+	var y: float = Terreno3D.y_pies(Terreno3D.celda_de(pos))
+	var r: RaicesElemental3D = RaicesElemental3D.avisar(_maqueta, Vector3(pos.x, y, pos.z), VERJA_RADIO_RAICES, 0.05)
+	if r._mancha != null:
+		r._mancha.visible = false
+	r.brotar(99999.0)
+	raices_verja.append(r)
+	Sensacion3D.polvo(_maqueta, Vector3(pos.x, y, pos.z), 0.5)
+	Sfx3D.play(r, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
+
+
+## Modelo «enredadera»: tallos (Enredadera3D de siempre, verdes y alargadas) que brotan escalonados; inmunes al fuego y sin colisión. Al abrirse se deshacen solas.
+func _brota_enredadera_verja(pos: Vector3, idx: int) -> void:
+	var fx: Variant = _maqueta.get("_fx")
+	var e := Enredadera3D.new()
+	e.name = "VerjaEnredadera"
+	_maqueta.add_child(e)
+	e.position = Vector3(pos.x, Terreno3D.y_pies(Terreno3D.celda_de(pos)), pos.z)
+	e.rotation.y = 0.9 * float(idx) + 0.3
+	e.inmune_fuego = true
+	e.preparar(fx as Vfx3D if fx is Vfx3D else null, VERJA_ANCHO_ENREDADERA, "espinosa" if VERJA_ESPINOSA else "")
+	e.brotar()
+	raices_verja.append(e)
+	Sensacion3D.polvo(_maqueta, e.position, 0.5)
+	Sfx3D.play(e, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
 
 
 func _pasar_a_aparicion() -> void:
@@ -257,10 +457,31 @@ func _abrir_bocas() -> void:
 	for cel in celdas_bloqueadas:
 		Terreno3D.liberar_celda(cel as Vector2i)
 	celdas_bloqueadas.clear()
+	_eventos.clear()                                  # lo que quedara por brotar ya no brota
 	for e in vides:
 		if is_instance_valid(e):
-			(e as Enredadera3D).deshacer()
+			if (e as Enredadera3D).fase == Enredadera3D.Fase.OCULTA:
+				(e as Enredadera3D).queue_free()      # nunca llegó a brotar
+			else:
+				(e as Enredadera3D).deshacer()
 	vides.clear()
+	# Las raíces de la verja se hunden (con polvo) y se borran.
+	for r in raices_verja:
+		if r is Enredadera3D and is_instance_valid(r):
+			(r as Enredadera3D).deshacer()
+		elif r is RaicesElemental3D and is_instance_valid(r):
+			(r as RaicesElemental3D)._dur = (r as RaicesElemental3D).t + RaicesElemental3D.T_HUNDIR
+		elif is_instance_valid(r):
+			var rn: Node3D = r
+			var tw: Tween = rn.create_tween()
+			tw.tween_property(rn, "position:y", rn.position.y - 1.0, VERJA_HUNDE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			tw.parallel().tween_property(rn, "scale", Vector3(1.0, 0.2, 1.0), VERJA_HUNDE)
+			tw.tween_callback(rn.queue_free)
+			Sensacion3D.polvo(_maqueta, rn.position, 0.7)
+	for l in luces_verja:
+		if is_instance_valid(l):
+			(l as Node).queue_free()
+	luces_verja.clear()
 	cierre_abierto.emit()
 
 
