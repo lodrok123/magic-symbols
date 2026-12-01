@@ -300,10 +300,14 @@ func _dormir() -> bool:
 ## SENTADO_PAREJAS: [sentado, levantarse, ¿con roca?]. La 0 (ELEGIDA) es Sitting_Dazed + Stand_Up_2: sentado en el SUELO con las piernas abiertas y la cabeza caída, adormilado: se lee clarísimo como «sentado reposando»;
 ## su levantarse (8,3 s) se acelera hasta T_LEVANTARSE_MAX y empalma menos limpio (empieza encogido, con polvo que lo tapa). La 1 (alternativa) es Sitting_Idle_3 + Sit_To_Stand: empalman al milímetro (0,5° de media)
 ## y el levantarse dura 2,3 s, pero el sentado es un chair-sit (en cuclillas, sin silla): se lee como «agachado», y la roca baja que se le pone detrás casi no se ve desde la cámara.
-const SENTADO_PAREJAS: Array = [["Mixamo_ElemSentado", "Mixamo_ElemIncorpora", false], ["Mixamo_ElemSentado2", "Mixamo_ElemIncorpora2", true]]
+## Cada pareja: [clip sentado, clip levantarse, ¿roca?, desde, hasta (s del clip de levantarse a usar; hasta 0 = entero), mezcla cruzada del sentado al levantarse (s)].
+## 1/12 (Pablo, «arréglalo»): Stand_Up_2 parte TUMBADO y sus primeros ~4 s son un arrastrarse (cadera a 0,09 con el sentado a 0,17: el cuerpo se hundía a la mitad de la altura de la cadera sentado). Se usa solo el tramo 4,0-6,2 s
+## (cadera 0,24 → 0,97: ya nunca por debajo del sentado) con una mezcla cruzada de 0,5 s desde el sentado. Medido en `docs/capturas/jefe_elemental/sentado_cand_par_*`.
+const SENTADO_PAREJAS: Array = [["Mixamo_ElemSentado", "Mixamo_ElemIncorpora", false, 4.0, 6.2, 0.5], ["Mixamo_ElemSentado2", "Mixamo_ElemIncorpora2", true, 0.0, 0.0, 0.15]]
 static var SENTADO_PAREJA: int = 0              ## cuál de SENTADO_PAREJAS se usa (0 = sentado en el suelo, elegida; 1 = cuclillas sobre una roca, alternativa)
 const SENTADO_GIRO: float = 0.0                 ## ° de giro del modelo sentado (0 = mira al sur, hacia la entrada de la arena)
 const T_LEVANTARSE_MAX: float = 3.0             ## s: tope de lo que dura el levantarse (más largo se acelera)
+const POLVO_SENTADO: float = 0.6                ## radio del golpe de polvo al empezar a levantarse sentado (0 = sin polvo; el grande de los otros modos lo tapaba entero)
 const SENTADO_MEZCLA_IDLE: float = 0.35         ## s de mezcla del final del levantarse al idle de pie
 const ROCA_PIEZA: String = "roca_musgo_g"       ## PiezaBosque3D de la roca baja (1,2 × 0,8 × 0,94)
 const ROCA_ESCALA: float = 1.9                  ## × su tamaño (a 1,9 queda con ~1,5 u de alto y 2,3 de ancho: asoma por los lados del cuerpo en cuclillas)
@@ -355,7 +359,8 @@ func seq_duracion_aparicion() -> float:
 	var par: Array = _clips_sentado()
 	if ap == null or not ap.has_animation(String(par[1])):
 		return -1.0
-	return minf(ap.get_animation(String(par[1])).length, T_LEVANTARSE_MAX)
+	var largo_tramo: float = (float(par[4]) if float(par[4]) > 0.0 else ap.get_animation(String(par[1])).length) - float(par[3])
+	return minf(largo_tramo, T_LEVANTARSE_MAX)
 
 func _congelar_pose() -> void:
 	var c: Combate3D = _c
@@ -478,7 +483,7 @@ func seq_aparecer(dur: float) -> void:
 	if c.pj == null:
 		return
 	c.pj.visible = true
-	Sensacion3D.polvo(c.mundo, c.position, POLVO_APARICION)
+	Sensacion3D.polvo(c.mundo, c.position, POLVO_SENTADO if modo_aparicion == "sentado" else POLVO_APARICION)
 	Sensacion3D.temblor_cuerpo_grande(c, TEMBLOR_APARICION)
 	Sfx3D.play(c, "impacto_suelo", 0.0, 0.8)
 	if _tw_aparicion != null and _tw_aparicion.is_valid():
@@ -494,8 +499,8 @@ func seq_aparecer(dur: float) -> void:
 		c.pj.set_velocidad_animacion(1.0, false)
 		var par: Array = _clips_sentado()
 		var ap: AnimationPlayer = _ap_pj()
-		var largo: float = ap.get_animation(String(par[1])).length
-		c.pj.arbol().pedir("idle_incorpora", String(par[1]), {"bucle": Animation.LOOP_NONE, "vel": largo / maxf(dur, 0.1), "mezcla": 0.1, "reiniciar": true})
+		var largo: float = (float(par[4]) if float(par[4]) > 0.0 else ap.get_animation(String(par[1])).length) - float(par[3])
+		c.pj.arbol().pedir("idle_incorpora", String(par[1]), {"bucle": Animation.LOOP_NONE, "vel": largo / maxf(dur, 0.1), "mezcla": float(par[5]), "reiniciar": true, "desde": float(par[3]), "hasta": float(par[4])})
 		c.pj.animacion_actual = "incorpora"
 		# Al acabar el clip se mezcla despacio con el idle de pie (el último fotograma del levantarse no es la pose del idle: sin esto, un tirón).
 		_tw_aparicion.tween_callback(func() -> void:
@@ -513,7 +518,8 @@ func seq_aparecer(dur: float) -> void:
 		_tw_aparicion.tween_property(c, "respingo:y", 0.0, dur).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	else:
 		_tw_aparicion.tween_interval(dur)
-	_tw_aparicion.parallel().tween_callback(func() -> void: Sensacion3D.polvo(c.mundo, c.position, POLVO_APARICION * 0.7)).set_delay(dur * 0.5)
+	if modo_aparicion != "sentado":
+		_tw_aparicion.parallel().tween_callback(func() -> void: Sensacion3D.polvo(c.mundo, c.position, POLVO_APARICION * 0.7)).set_delay(dur * 0.5)
 	if _monticulo != null and is_instance_valid(_monticulo):
 		var mt: Node3D = _monticulo
 		_monticulo = null

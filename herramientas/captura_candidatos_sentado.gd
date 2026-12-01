@@ -7,6 +7,7 @@ extends "res://herramientas/escenario_base.gd"
 ## Sin argumentos: todos los clips del GLB uno a uno.
 
 const MAX_S: float = 6.0
+const MEZCLA_PAR: float = 0.5            ## s de mezcla cruzada del sentado al levantarse en las parejas (la de la secuencia: ElementalJefe.SENTADO_MEZCLA_SUBE)
 const N_FOTOS: int = 8
 var _dir: String = "res://docs/capturas/jefe_elemental"
 var _jefe: Combate3D = null
@@ -59,10 +60,10 @@ func _escenario() -> void:
 	print("Fotos guardadas en ", ProjectSettings.globalize_path(_dir))
 
 
-func _pedir(clip: String, bucle: int, vel: float) -> void:
+func _pedir(clip: String, bucle: int, vel: float, desde: float = 0.0, hasta: float = 0.0, mezcla: float = 0.15) -> void:
 	_jefe._t_anim = 1.0e9
 	_jefe.pj.set_velocidad_animacion(1.0, false)
-	_jefe.pj.arbol().pedir("idle_cand", clip, {"bucle": bucle, "vel": vel, "reiniciar": true})
+	_jefe.pj.arbol().pedir("idle_cand", clip, {"bucle": bucle, "vel": vel, "reiniciar": true, "desde": desde, "hasta": hasta, "mezcla": mezcla})
 
 
 func _volver_a_idle() -> void:
@@ -89,6 +90,12 @@ func _clip(ap: AnimationPlayer, clip: String) -> void:
 ## «sentado+levantarse[@vel]»: el sentado en bucle 1 s y luego el levantarse entero (más 1 s de idle de pie al final para ver el empalme).
 func _pareja(ap: AnimationPlayer, par: String) -> void:
 	var vel: float = 1.0
+	var desde: float = 0.0
+	var hasta: float = 0.0
+	if par.contains(":"):                          # «A+B@vel:desde-hasta»: recorte del levantarse (s del clip original)
+		desde = float(par.get_slice(":", 1).get_slice("-", 0))
+		hasta = float(par.get_slice(":", 1).get_slice("-", 1))
+		par = par.get_slice(":", 0)
 	if par.contains("@"):
 		vel = float(par.get_slice("@", 1))
 		par = par.get_slice("@", 0)
@@ -97,18 +104,18 @@ func _pareja(ap: AnimationPlayer, par: String) -> void:
 	if not ap.has_animation(s) or not ap.has_animation(l):
 		print("FALTA ", par)
 		return
-	var dur: float = ap.get_animation(l).length / vel
+	var dur: float = ((hasta if hasta > 0.0 else ap.get_animation(l).length) - desde) / vel
 	var fila := Image.create(224 * (N_FOTOS + 2), 240, false, Image.FORMAT_RGBA8)
 	_pedir(s, Animation.LOOP_LINEAR, 1.0)
 	await avanzar_s(1.0)
 	fila.blit_rect(await _recorte(), Rect2i(0, 0, 224, 240), Vector2i(0, 0))
-	_pedir(l, Animation.LOOP_NONE, vel)
+	_pedir(l, Animation.LOOP_NONE, vel, desde, hasta, MEZCLA_PAR)
 	for k in N_FOTOS:
 		await avanzar(1) if k == 0 else await avanzar_s(dur / float(N_FOTOS - 1))
 		fila.blit_rect(await _recorte(), Rect2i(0, 0, 224, 240), Vector2i((k + 1) * 224, 0))
 	_volver_a_idle()
 	await avanzar_s(0.6)
 	fila.blit_rect(await _recorte(), Rect2i(0, 0, 224, 240), Vector2i((N_FOTOS + 1) * 224, 0))
-	var nombre: String = "sentado_cand_par_%s__%s%s.png" % [s, l, ("_x%s" % str(vel)) if vel != 1.0 else ""]
+	var nombre: String = "sentado_cand_par_%s__%s%s%s.png" % [s, l, ("_x%s" % str(vel)) if vel != 1.0 else "", ("_%s-%s" % [str(desde), str(hasta)]) if hasta > 0.0 else ""]
 	fila.save_png(_dir.path_join(nombre))
 	print("foto %s  (levantarse %.2f s)" % [nombre, dur])

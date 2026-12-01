@@ -325,7 +325,7 @@ func _bloque_sentado() -> void:
 	var pj: Pj3D = _jefe.pj
 	var je: ElementalJefe = _jefe._jefe_elem
 	var par: Array = je._clips_sentado()
-	var largo_lev: float = (pj.get("_ap") as AnimationPlayer).get_animation(String(par[1])).length
+	var largo_lev: float = (float(par[4]) if float(par[4]) > 0.0 else (pj.get("_ap") as AnimationPlayer).get_animation(String(par[1])).length) - float(par[3])     # el tramo del clip que se usa
 	_ok("11 el mapa lo trae en modo sentado, en (13,5), fila 8", je.modo_aparicion == "sentado" and Terreno3D.celda_de(_jefe.position) == Vector2i(13, 5) and _seq.fila_disparo == 8, "%s %s" % [je.modo_aparicion, str(Terreno3D.celda_de(_jefe.position))])
 	_ok("11 está a la vista, sentado con el clip de Mixamo en bucle (el clip va a velocidad normal) y quieto", pj.visible and je._sentado and _jefe.quieto and pj.arbol().estado == "idle_sentado" and pj.arbol().clip_actual() == String(par[0]) and pj.arbol().vel_global > 0.0,
 		"estado %s, clip %s" % [pj.arbol().estado, pj.arbol().clip_actual()])
@@ -367,7 +367,7 @@ func _bloque_sentado() -> void:
 	_ok("11 la aparición dura lo que el clip de levantarse (con tope)", absf(_seq.duracion_aparicion - minf(largo_lev, ElementalJefe.T_LEVANTARSE_MAX)) < 0.05, "%.2f s (clip %.2f)" % [_seq.duracion_aparicion, largo_lev])
 	_ok("11 acaba de pie en su casilla (13,5)", celda_pie == Vector2i(13, 5), str(celda_pie))
 	_ok("11 el rótulo sale una sola vez", rotulo and je.titulos_mostrados == 1, "%d" % je.titulos_mostrados)
-	_ok("11 duración total ≈ 8,7 s (8,0-9,4)", t_total > 8.0 and t_total < 9.4, "%.2f s" % t_total)
+	_ok("11 duración total ≈ 8,0 s (7,4-8,7)", t_total > 7.4 and t_total < 8.7, "%.2f s" % t_total)
 	_ok("11 combate abierto: control libre, barra, no quieto", not (jugador as Jugador3D).bloqueado and je.presentacion.barra_visible and not _jefe.quieto)
 	await avanzar_s(0.8)
 	_ok("11 el clip de levantarse ya ha pasado a otro (idle de pie o lo que haga en combate)", pj.arbol().estado != "idle_incorpora" and pj.arbol().estado != "idle_sentado", pj.arbol().estado)
