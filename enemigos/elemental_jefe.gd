@@ -157,6 +157,8 @@ func tick(delta: float) -> void:
 	_cd_texto_beber = maxf(0.0, _cd_texto_beber - delta)
 	var caida: float = (_vida_previa - c.health) if _vida_previa >= 0.0 else 0.0
 	_vida_previa = c.health
+	if _durmiendo:
+		_tick_dormido(delta, caida)
 	_actualizar_presentacion()
 	_actualizar_fase()
 	_vigilar_muro_de_fuego()
@@ -222,6 +224,19 @@ var modo_aparicion: String = "suelo"            ## «suelo» (sube desde debajo 
 var _abierta: bool = false                      ## el combate está abierto (barra visible)
 var _monticulo: Node3D = null
 var _tw_aparicion: Tween = null
+## --- Modo `dormido` (1/12, Pablo) ---
+const DORMIDO_GIRO: float = 0.0                 ## ° de giro (eje Y) del modelo tumbado: de qué lado queda la cabeza (ver capturas; ajustable)
+const DORMIDO_Y: float = 0.0                    ## u de ajuste vertical del modelo tumbado (si la pose lo deja hundido o flotando)
+const DORMIDO_RESPIRA: float = 0.03             ## amplitud de la respiración (fracción de la escala vertical del modelo)
+const DORMIDO_T_RESPIRA: float = 2.6            ## s por respiración
+const DORMIDO_Z: bool = true                    ## false = sin las «Z» flotando
+var _zetas: Array = []                          ## las «Z» vivas (se apagan al despertar)
+const DORMIDO_T_Z: float = 1.6                  ## s entre una «Z» y la siguiente
+const DORMIDO_Z_ALTO: float = 1.3               ## u sobre su casilla a las que nace cada «Z»
+var _durmiendo: bool = false
+var _escala_base: Vector3 = Vector3.ONE
+var _t_resp: float = 0.0
+var _t_z: float = 0.0
 var _t_alerta: float = 0.0                      ## s que le quedan de ir tras ella aunque la vea más lejos de RADIO_SOLTAR (se pone al abrir la secuencia)
 const T_PRIMERAS_RAICES: float = 1.5            ## s tras abrir el combate hasta sus primeras raíces (antes salían en el mismo fotograma en que ella recuperaba el control)
 const T_ALERTA_APERTURA: float = 6.0           ## s tras abrir el combate en los que, si ella sigue lejos, él avanza hacia ella en vez de perderla de vista
@@ -232,7 +247,7 @@ const T_ALERTA_APERTURA: float = 6.0           ## s tras abrir el combate en los
 func configurar_secuencia(op: Dictionary) -> SecuenciaJefe:
 	_a_camara(false)                             # `nuevo` ya lo apuntó a la cámara: con secuencia no se encuadra hasta abrir el combate
 	modo_aparicion = String(op.get("aparicion", "suelo"))
-	if modo_aparicion != "muerte":
+	if modo_aparicion != "muerte" and modo_aparicion != "dormido":
 		modo_aparicion = "suelo"
 	secuencia = SecuenciaJefe.crear(_c, self, op)
 	return secuencia
@@ -247,10 +262,111 @@ func seq_preparar(corta: bool) -> void:
 		presentacion.ocultar_barra()
 	if corta or c.pj == null:
 		return
-	c.pj.visible = false                         # además de hundido, oculto: nada se asoma por una esquina del suelo
+	if modo_aparicion == "dormido":
+		if _dormir():
+			return
+		modo_aparicion = "suelo"                     # sin clip `death`: se hunde como siempre
+	c.pj.visible = false                        # además de hundido, oculto: nada se asoma por una esquina del suelo
 	c.respingo = Vector3(0.0, -(c.altura + HUNDIMIENTO_EXTRA), 0.0)
 	c.monitorable = false                        # no recibe golpes mientras duerme
 	_monticulo = _crear_monticulo()
+
+
+## 1/12 (Pablo, «que el elemental esté DORMIDO cerca de la salida»): modo `aparicion=dormido`. Está a la vista, TUMBADO (la última pose del clip `death`, que aquí se ve como dormido porque respira
+## y le salen «Z») junto a la salida, quieto, sin barra y sin que la cámara lo encuadre. La pose es el clip `death` AL REVÉS congelado en su primer instante (velocidad de animación 0): así, al
+## levantarse, se reproduce el mismo clip invertido desde ahí sin saltos (ver `Pj3D.jugar_invertido`). Sigue siendo golpeable: si ella le PEGA, el golpe NO le quita vida (se le devuelve) y
+## despierta a la secuencia (`SecuenciaJefe.despertar`). Devuelve false si no hay clip `death`.
+func _dormir() -> bool:
+	var c: Combate3D = _c
+	c.pj.set_velocidad_animacion(1.0)
+	if c.pj.jugar_invertido("death", 1.0) <= 0.0:
+		return false
+	_durmiendo = true
+	_escala_base = c.pj.scale
+	_t_z = 0.0
+	c.pj.rotation.y = deg_to_rad(DORMIDO_GIRO)
+	c.respingo = Vector3(0.0, DORMIDO_Y, 0.0)
+	_congelar_pose()
+	return true
+
+
+func _congelar_pose() -> void:
+	var c: Combate3D = _c
+	c._t_anim = 1.0e9                            # `_animar` no le pide nada mientras duerme
+	c.anim_orden = ""                            # ni un «hit» pendiente
+	c.pj.set_velocidad_animacion(0.0)            # clip congelado en su primer instante (tumbado)
+
+
+## Cada fotograma mientras duerme: pose congelada, respiración (escala del modelo), «Z» y el golpe que lo despierta.
+func _tick_dormido(delta: float, caida: float) -> void:
+	var c: Combate3D = _c
+	_congelar_pose()
+	_t_resp += delta
+	var k: float = 1.0 + DORMIDO_RESPIRA * sin(TAU * _t_resp / DORMIDO_T_RESPIRA)
+	c.pj.scale = _escala_base * Vector3(1.0, k, 1.0)
+	if DORMIDO_Z:
+		_t_z -= delta
+		if _t_z <= 0.0:
+			_t_z = DORMIDO_T_Z
+			_lanzar_z()
+	if caida > 0.0 and secuencia != null:
+		c.health += caida                        # el golpe no le hace daño: solo lo despierta
+		_vida_previa = c.health
+		secuencia.despertar()
+
+
+## Una «Z» que sube y se desvanece sobre su cabeza (Label3D con billboard).
+func _lanzar_z() -> void:
+	var c: Combate3D = _c
+	var l := Label3D.new()
+	l.text = "Z"
+	l.font_size = 96
+	l.pixel_size = 0.01
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.modulate = Color(0.85, 0.92, 1.0, 0.0)
+	l.outline_modulate = Color(0.1, 0.12, 0.25, 0.0)
+	l.outline_size = 12
+	l.no_depth_test = true
+	c.mundo.add_child(l)
+	var p0: Vector3 = c.position + Vector3(0.0, DORMIDO_Z_ALTO, 0.0) + Vector3(randf_range(-0.3, 0.3), 0.0, randf_range(-0.3, 0.3))
+	l.position = p0
+	_zetas.append(l)
+	var tw: Tween = l.create_tween()
+	tw.tween_property(l, "position:y", p0.y + 1.4, 2.2)
+	tw.parallel().tween_property(l, "modulate:a", 0.9, 0.5)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.9, 0.5)
+	tw.parallel().tween_property(l, "modulate:a", 0.0, 0.9).set_delay(1.3)
+	tw.parallel().tween_property(l, "outline_modulate:a", 0.0, 0.9).set_delay(1.3)
+	tw.tween_callback(l.queue_free)
+
+
+## Deja de estar dormido (se levanta o se reconfigura): escala y animación normales.
+func _despertar_pose() -> void:
+	if not _durmiendo:
+		return
+	_durmiendo = false
+	# Las «Z» que aún flotan se quitan: que no sigan sobre él mientras se levanta (su tween se va con el nodo).
+	for z in _zetas:
+		if is_instance_valid(z):
+			(z as Node).queue_free()
+	_zetas.clear()
+	var c: Combate3D = _c
+	c.pj.scale = _escala_base
+	c.pj.set_velocidad_animacion(1.0)
+	c._t_anim = 0.0
+
+
+## (pruebas y herramientas) Vuelve a dejar al jefe esperando en otro modo de aparición (por si el mapa lo trae en otro). Colóquese antes donde se quiera que espere.
+func reconfigurar(modo: String) -> void:
+	_despertar_pose()
+	if _monticulo != null and is_instance_valid(_monticulo):
+		_monticulo.queue_free()
+	_monticulo = null
+	_c.respingo = Vector3.ZERO
+	_c.pj.visible = true
+	_c.pj.animacion_actual = ""
+	modo_aparicion = modo
+	seq_preparar(secuencia != null and secuencia.corta)
 
 
 ## El montículo provisional: arbustos y raíces del bosque (PiezaBosque3D) apilados en su casilla. Si faltan las láminas, una enredadera normal viva (vale como provisional).
@@ -296,7 +412,10 @@ func seq_aparecer(dur: float) -> void:
 		_tw_aparicion.kill()
 	_tw_aparicion = c.create_tween()
 	c._t_anim = dur + 0.1                        # que `_animar` no lo pase a idle a mitad de la subida
-	if modo_aparicion == "muerte":
+	if _durmiendo:
+		_despertar_pose()
+		c._t_anim = dur + 0.1
+	if modo_aparicion == "muerte" or modo_aparicion == "dormido":
 		c.respingo = Vector3.ZERO
 		c.pj.animacion_actual = ""
 		c.pj.set_velocidad_animacion(1.0)

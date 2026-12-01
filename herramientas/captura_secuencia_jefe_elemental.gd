@@ -38,7 +38,7 @@ func _escenario() -> void:
 			_sufijo = String(a).substr(7)                            # se añade al nombre de cada foto (p. ej. «_alt»)
 		elif String(a) != "":
 			_dir = String(a)
-	if _modo != "muerte":
+	if _modo != "muerte" and _modo != "dormido":
 		_modo = "suelo"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_dir) if _dir.begins_with("res://") else _dir)
 	Flags.nuevo()
@@ -53,15 +53,37 @@ func _escenario() -> void:
 	if jefe == null or jefe._jefe_elem.secuencia == null:
 		_ok("el escenario tiene al jefe con secuencia", false)
 		return
-	jefe._jefe_elem.modo_aparicion = _modo
 	var seq: SecuenciaJefe = jefe._jefe_elem.secuencia
+	var celda_camino: Vector2i = Vector2i(11, 15)
+	var celda_disparo: Vector2i = Vector2i(11, 13)
+	if _modo == "dormido":
+		celda_camino = Vector2i(11, 9)              # a la vista del jefe dormido junto a la salida, sin disparar (fila > 8)
+		celda_disparo = Vector2i(12, 8)
+	else:
+		# El mapa trae el modo `dormido`: para las otras formas se coloca al jefe en (11,8) con la fila 13 y se reconfigura.
+		jefe.position = Terreno3D.centro_de(Vector2i(11, 8), Terreno3D.y_pies(Vector2i(11, 8)))
+		seq.fila_disparo = 13
+		seq.radio_disparo = 0.0
+		jefe._jefe_elem.reconfigurar(_modo)
+		await avanzar(3)
 	(jugador as Jugador3D).vida = 1.0e9
 	# 1 · camino despejado: entrando, a mitad del pasillo hacia la arena
-	colocar_jugador(Vector2i(11, 15))
+	colocar_jugador(celda_camino)
 	await avanzar_s(1.2)
 	await _foto("01_camino")
+	if _modo == "dormido":
+		# Vista amplia (cámara guionizada solo para la foto): el jefe dormido junto a la salida y el camino de ella.
+		maqueta.call("camara_guion", (jefe.position + jugador.position) * 0.5, 11.0, 20.0)
+		await avanzar_s(1.0)
+		await _foto("01a_vista_amplia")
+		# Primer plano del jefe dormido (cámara guionizada solo para la foto) para ver si se lee como dormido.
+		maqueta.call("camara_guion", jefe.position + Vector3(0.0, 0.8, 0.0), 5.0, 20.0)
+		await avanzar_s(1.0)
+		await _foto("01b_dormido_cerca")
+		maqueta.call("camara_guion_soltar")
+		await avanzar_s(1.2)
 	# 2 · enredaderas cerrando (crujido, a mitad del brote)
-	colocar_jugador(Vector2i(11, 13))
+	colocar_jugador(celda_disparo)
 	await _hasta(seq, SecuenciaJefe.Fase.CIERRE, 0.25)
 	await _foto("02a_cierre_inicio")
 	await avanzar_s(0.45)

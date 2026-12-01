@@ -33,8 +33,9 @@ enum Fase { ESPERA, CIERRE, APARICION, PRIMER_PLANO, ROTULO, APERTURA, CIERRE_CO
 ## --- Ajustes (todos en segundos o unidades; confirmados por Pablo el 1/12) ---
 static var FILA_DISPARO: int = 13                  ## fila del mapa (crece hacia el sur) a la que, o más al norte, salta la secuencia
 static var T_CIERRE: float = 1.7                   ## crujido y cierre de las bocas (1/12, Pablo: «enséñalo»: la verja de raíces ~0,75 s + el matorral que brota 0,75 s + un respiro)
-static var ZOOM_CIERRE: float = 6.5                ## `_camara.size` con el que la cámara enseña la boca principal mientras se cierra
-static var RAPIDEZ_CIERRE: float = 7.0             ## suavizado de la cámara hacia la boca (1/s: rápida pero suave)
+static var ZOOM_CIERRE: float = 7.0                ## `_camara.size` con el que la cámara enseña la boca principal mientras se cierra
+static var CIERRE_JEFE_CERCA: float = 8.5          ## u: si el jefe está a menos de esto de la boca principal, la cámara del cierre apunta entre los dos
+static var RAPIDEZ_CIERRE: float = 7.0            ## suavizado de la cámara hacia la boca (1/s: rápida pero suave)
 static var VERJA_N: int = 6                        ## raíces de la verja por boca (se reparten a lo ancho de la boca)
 static var VERJA_PASO: float = 0.13                ## s entre una raíz y la siguiente (de los DOS lados hacia el centro)
 static var VERJA_PASO_CORTO: float = 0.04          ## lo mismo en la versión corta
@@ -67,6 +68,7 @@ var fase: Fase = Fase.ESPERA
 var jefe: Combate3D = null
 var anfitrion: Object = null
 var fila_disparo: int = FILA_DISPARO
+var radio_disparo: float = 0.0                     ## u: además de la fila, salta si ella se acerca al jefe a menos de esto (0 = solo la fila)
 var cierra: Array = []                             ## Vector2i: casillas a cerrar (una enredadera en cada una)
 var clave_flag: String = "jefes.elemental.presentado"
 var corta: bool = false                            ## versión corta (la flag estaba puesta al crearla)
@@ -91,6 +93,7 @@ static func crear(p_jefe: Combate3D, p_anfitrion: Object, op: Dictionary = {}) -
 	s.jefe = p_jefe
 	s.anfitrion = p_anfitrion
 	s.fila_disparo = int(op.get("fila", FILA_DISPARO))
+	s.radio_disparo = float(op.get("radio", 0.0))
 	s.cierra = (op.get("cierra", []) as Array).duplicate()
 	var clave: String = String(op.get("clave", ""))
 	if clave != "":
@@ -171,8 +174,19 @@ func _process(delta: float) -> void:
 func _vigilar_disparo() -> void:
 	if _jugador == null or not is_instance_valid(_jugador) or _jugador.muerto:
 		return
-	if Terreno3D.celda_de(_jugador.position).y > fila_disparo:
+	var cerca: bool = radio_disparo > 0.0 and jefe != null and Vector2(_jugador.position.x - jefe.position.x, _jugador.position.z - jefe.position.z).length() <= radio_disparo
+	if Terreno3D.celda_de(_jugador.position).y > fila_disparo and not cerca:
 		return
+	_disparar()
+
+
+## 1/12 (Pablo, jefe DORMIDO): despierta al jefe como si ella hubiera llegado a la fila (le han pegado). No hace nada si ya empezó.
+func despertar() -> void:
+	if fase == Fase.ESPERA and _vivo():
+		_disparar()
+
+
+func _disparar() -> void:
 	disparada.emit()
 	PlayLog.event("secuencia_jefe_disparo", {"corta": corta, "fila": fila_disparo})
 	_crujido_y_cierre(not corta)
@@ -231,14 +245,15 @@ func _centro_boca(g: Array) -> Vector3:
 	return s / float(maxi(g.size(), 1))
 
 
-## BOCA PRINCIPAL (la que enseña la cámara): la más LEJANA a la jugadora en el momento del disparo, o sea la salida por la que no ha entrado (con ella a la fila 13, la norte). Con una sola boca, esa.
+## BOCA PRINCIPAL (la que enseña la cámara): la más CERCANA AL JEFE, o sea la salida que guarda (con el jefe junto al pasillo norte, la norte, esté donde esté la jugadora). Con una sola boca, esa.
 func _elegir_boca_principal(grupos: Array) -> Vector3:
 	var mejor: Vector3 = Vector3.ZERO
-	var d_mejor: float = -1.0
+	var d_mejor: float = 1.0e9
+	var ref: Vector3 = jefe.position if jefe != null and is_instance_valid(jefe) else (_jugador.position if _jugador != null and is_instance_valid(_jugador) else Vector3.ZERO)
 	for g in grupos:
 		var c: Vector3 = _centro_boca(g)
-		var d: float = Vector2(c.x - _jugador.position.x, c.z - _jugador.position.z).length() if _jugador != null and is_instance_valid(_jugador) else 0.0
-		if d > d_mejor:
+		var d: float = Vector2(c.x - ref.x, c.z - ref.z).length()
+		if d < d_mejor:
 			d_mejor = d
 			mejor = c
 	return mejor
@@ -247,7 +262,12 @@ func _elegir_boca_principal(grupos: Array) -> Vector3:
 ## La cámara guionizada va (rápido pero suave) a la boca principal para que se vea cerrarse. Después `_pasar_a_aparicion` la lleva al jefe.
 func _camara_a_la_boca() -> void:
 	if boca_principal != Vector3.ZERO and _maqueta.has_method("camara_guion"):
-		_maqueta.call("camara_guion", boca_principal + Vector3(0.0, 0.6, 0.0), ZOOM_CIERRE, RAPIDEZ_CIERRE)
+		var foco: Vector3 = boca_principal + Vector3(0.0, 0.6, 0.0)
+		# Si el jefe está cerca de la boca (dormido junto a la salida), el foco queda entre los dos para que salgan en pantalla a la vez.
+		var fj: Variant = _llamar("seq_foco_camara")
+		if fj is Vector3 and Vector2((fj as Vector3).x - foco.x, (fj as Vector3).z - foco.z).length() < CIERRE_JEFE_CERCA:
+			foco = (foco + (fj as Vector3)) * 0.5
+		_maqueta.call("camara_guion", foco, ZOOM_CIERRE, RAPIDEZ_CIERRE)
 
 
 ## Cierra cada boca CON INTENCIÓN: primero revientan del suelo raíces (`raiz_grande`) repartidas a lo ancho, escalonadas de los DOS lados hacia el centro como una verja que se cierra, con polvo y un golpe
