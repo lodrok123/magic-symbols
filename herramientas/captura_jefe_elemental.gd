@@ -40,16 +40,16 @@ func _escenario() -> void:
 	var incl: float = float(maqueta.get("_incl"))
 	print("inclinación ", incl, "  zoom ", maqueta.get("_tam_camara"))
 	# 1 · la jugadora en el inicio, el jefe al otro lado de la arena
-	colocar_jugador(Vector2i(7, 7))
+	colocar_jugador(Vector2i(11, 18))
 	await avanzar_s(1.5)
 	var zm: String = "_z%d" % int(float(maqueta.get("zoom_camara"))) if args.size() > 2 else ""
 	await _foto("incl_%d%s_01_arena" % [int(incl), zm])
 	# 2 · cara a cara, a tres casillas
-	colocar_jugador(Vector2i(12, 7))
+	colocar_jugador(Vector2i(11, 11))
 	await avanzar_s(1.0)
 	await _foto("incl_%d%s_02_cerca" % [int(incl), zm])
 	# 3 · lo más lejos posible, en el borde opuesto de la arena circular (la cámara abre el zoom para que el jefe siga en pantalla)
-	colocar_jugador(Vector2i(6, 7))
+	colocar_jugador(Vector2i(6, 11))
 	await avanzar_s(1.5)
 	await _foto("incl_%d%s_03_lejos" % [int(incl), zm])
 	print("Fotos guardadas en ", ProjectSettings.globalize_path(_dir) if _dir.begins_with("res://") else _dir)

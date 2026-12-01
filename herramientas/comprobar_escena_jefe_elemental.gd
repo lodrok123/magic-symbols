@@ -34,8 +34,8 @@ func _initialize() -> void:
 	if jefes.size() == 1:
 		var j: Combate3D = jefes[0]
 		var celda: Vector2i = Terreno3D.celda_de(j.position)
-		var bien_puesto: bool = celda == Vector2i(15, 7)
-		print(("OK    " if bien_puesto else "FALLO ") + "está en su casilla del mapa (15,7)  " + str(celda))
+		var bien_puesto: bool = celda == Vector2i(11, 8)
+		print(("OK    " if bien_puesto else "FALLO ") + "está en su casilla del mapa (11,8)  " + str(celda))
 		if not bien_puesto:
 			fallos += 1
 		var barra: bool = j._jefe_capa == null and j._jefe_elem.presentacion != null
@@ -58,7 +58,7 @@ func _jefe_siempre_visible(maq: Node, j: Combate3D) -> int:
 	j.quieto = true
 	var fallos: int = 0
 	var rect: Rect2 = cam.get_viewport().get_visible_rect()
-	for celda in [Vector2i(6, 7), Vector2i(9, 2), Vector2i(14, 2), Vector2i(9, 13), Vector2i(14, 13), Vector2i(17, 8), Vector2i(12, 7)]:
+	for celda in [Vector2i(11, 19), Vector2i(11, 16), Vector2i(6, 11), Vector2i(17, 11), Vector2i(9, 16), Vector2i(14, 5), Vector2i(12, 9)]:
 		maq.call("ir_a", celda)
 		for i in 3:
 			await process_frame

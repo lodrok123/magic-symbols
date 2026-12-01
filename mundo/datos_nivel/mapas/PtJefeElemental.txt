@@ -1,43 +1,52 @@
 ########################
-########################
+###########..###########
+###########..###########
+###########..###########
+###########..###########
 #########......#########
 ########T......T########
 #######....~~....#######
 ######T..........T######
 ######............######
-######.S..........######
+######............######
 ######............######
 ######............######
 ######T..........T######
 #######....~~....#######
 ########T......T########
 #########......#########
-########################
+###########..###########
+###########..###########
+###########S.###########
+###########..###########
 ########################
 ; ======================================================================================================================
-;  Nivel de prueba «PtJefeElemental» (a mano: no lleva la palabra que autoriza al generador a reescribirlo). 24 × 16.
+;  Nivel de prueba «PtJefeElemental» (a mano: no lleva la palabra que autoriza al generador a reescribirlo). 24 × 22.
 ;  La sala de salida de Cueva_Terrafina con el elemental del bosque como JEFE (pieza `elemental_jefe`, enemigos/elemental_jefe.gd): arena CIRCULAR de 12 casillas
 ;  de diámetro (1/12, Pablo) con el bioma de CUEVA (sin hierba, como Cueva_Terrafina) y dos charcas pequeñas (~, el agua a la que va a beber en las fases 2 y 3).
 ;  Kit de la demo: fuego, flecha, línea vertical (muro) y horizontal (haz). Cámara propia de sala de jefe, más inclinada (la escena: inclinacion_camara / zoom_camara),
 ;  que además mantiene al jefe siempre en pantalla (prueba_test2 `camara_tambien_ver`: centra a los dos y abre el zoom lo justo).
 ;  Escena: escenas/PruebaPtJefeElemental.tscn. Pruebas: herramientas/prueba_elemental_jefe.gd y comprobar_escena_jefe_elemental.gd.
 ; ======================================================================================================================
-; # pared · . suelo · ~ charca (agua) · S inicio · T brasero de cueva (antorcha, encendido de serie)
+; # pared · . suelo · ~ charca (agua) · S entrada (sur, desde la cueva) · la salida es el pasillo del norte · T brasero de cueva (antorcha, encendido de serie)
 ;
-; zona 1,1..22,14 cueva mezcla=0.8 rotulo=PtJefeElemental
+; zona 1,1..22,20 cueva mezcla=0.8 rotulo=PtJefeElemental
 ;
-; camara 6,2..17,13
+; camara 6,5..17,16
 ;
-; pieza inicio entrada 7 7
+; pieza inicio entrada 11 19 mira=n
+; pieza desde_cueva entrada 11 19 mira=n
+; 1/12 (Pablo): sale al NORTE; lo que viene después de la cueva es Bosque_01 (como la salida m1 de Cueva_Terrafina)
+; pieza a_bosque salida 11 1 celdas=11,1+12,1 a=Bosque_01:inicio
 ; (el parámetro `epiteto=` solo admite letras sin acentos y «_»; sin él sale el de serie, «Guardián de la boca de la cueva»)
-; pieza jefe elemental_jefe 15 7 nombre=Elemental_del_bosque
+; pieza jefe elemental_jefe 11 8 nombre=Elemental_del_bosque
 ;
 ; 1/12 (Pablo, «antorchas alrededor de su arena para que haya luz ambiental»): ocho braseros de cueva encendidos en el borde del círculo
-; pieza antorcha_1 brasero 8 3 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_2 brasero 15 3 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_3 brasero 6 5 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_4 brasero 17 5 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_5 brasero 6 10 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_6 brasero 17 10 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_7 brasero 8 12 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_8 brasero 15 12 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_1 brasero 8 6 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_2 brasero 15 6 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_3 brasero 6 8 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_4 brasero 17 8 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_5 brasero 6 13 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_6 brasero 17 13 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_7 brasero 8 15 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_8 brasero 15 15 modelo=cueva encendido=si luz=2.2
