@@ -108,7 +108,10 @@
 ; pieza jarron_12 jarron 52 12 botin=zona
 ; pieza cofre_m1 cofre 54 45 abierto=bosquegen01.cofre_m1.abierto da=oro:15+pocion:2 aparece_si=flag.bosquegen01.cofre_m1.pz3
 ; puzle apa_cofre_m1_pz3 cuando=cat2_luces.todos hace=flag.poner(bosquegen01.cofre_m1.pz3)
-; pieza rec_zona zona_recolectables 14 49 bioma=bosque min=17 max=31 rebrota=90 sitios=14,49+22,54+17,51+22,49+21,58+13,55+22,52+13,57+22,56+15,51+67,1+66,6+66,8+63,9+57,7+57,4+61,9+67,3+63,7+30,20+34,19+37,20+33,14+38,15+31,18+34,11+34,21+35,13+29,16+32,20+46,16+47,11+48,21+50,14+50,19+55,15+48,15+55,17+48,13+51,21+50,12+47,19
+; pieza rec_zona_0 zona_recolectables 14 49 bioma=bosque min=4 max=8 rebrota=90 sitios=14,49+22,54+17,51+22,49+21,58+13,55+22,52+13,57+22,56+15,51
+; pieza rec_zona_1 zona_recolectables 67 1 bioma=bosque min=4 max=8 rebrota=90 sitios=67,1+66,6+66,8+63,9+57,7+57,4+61,9+67,3+63,7
+; pieza rec_zona_4 zona_recolectables 30 20 bioma=bosque min=4 max=8 rebrota=90 sitios=30,20+34,19+37,20+33,14+38,15+31,18+34,11+34,21+35,13+29,16+32,20
+; pieza rec_zona_8 zona_recolectables 46 16 bioma=bosque min=4 max=8 rebrota=90 sitios=46,16+47,11+48,21+50,14+50,19+55,15+48,15+55,17+48,13+51,21+50,12+47,19
 ; pieza fte_1 arbol 14 50 modelo=arbol_redondo
 ; pieza fte_2 arbol 57 8 modelo=pino
 ; pieza fte_3 arbol 38 19 modelo=pino

@@ -2,8 +2,9 @@ class_name RecolectablesAzar
 extends RefCounted
 
 ## RECOLECTABLES AL AZAR (1/12/2026, Pablo: «haz que lo recogible sea procedural: cada vez que cargues el mapa que meta aleatoriamente en ciertos lugares los objetos»).
-## El generador de mapas (`generador_mazmorra.gd`, parámetro `recolectables`) ya NO escribe cada planta: deja en el mapa una sola pieza con los SITIOS CANDIDATOS,
-##   `; pieza rec_zona zona_recolectables <x> <y> bioma=bosque min=<a> max=<b> rebrota=90 sitios=x,y+x,y+…`   (<x> <y> = el primer sitio)
+## El generador de mapas (`generador_mazmorra.gd`, parámetro `recolectables`) ya NO escribe cada planta: deja en el mapa UNA pieza POR SALA (claro) con sus SITIOS CANDIDATOS,
+##   `; pieza rec_zona_<sala> zona_recolectables <x> <y> bioma=bosque min=<a> max=<b> rebrota=90 sitios=x,y+x,y+…`   (<x> <y> = el primer sitio; min >= 1: ningún claro queda sin plantas)
+## (los mapas antiguos con una sola `rec_zona` para todo el mapa siguen montando igual)
 ## y el reparto se sortea AL CARGAR el nivel (`Puzle3D._montar_recolectables_azar`): cuántos sitios se ocupan (entre `min` y `max`), cuáles y qué planta del bioma en cada uno
 ## (pesos de `POR_BIOMA`; la seta, siempre roja; con cierta probabilidad un sitio vecino recibe la misma planta, para que sigan saliendo matas de 2 o 3). Cada elegido se monta
 ## como un `Recolectable3D` normal con el camino de siempre de Puzle3D (`_crear`), con nombre `rec_azar_N`. Dentro de una carga el reparto no cambia (lo cogido rebrota en su sitio).
@@ -25,11 +26,11 @@ const PROB_VECINO: float = 0.55         ## probabilidad de sumar otra planta del
 const RADIO_VECINO: int = 2             ## casillas (Chebyshev) a las que un sitio cuenta como vecino (los sitios están separados por 2 o más)
 const VARIANTE_SETA: String = "roja"
 const PREFIJO_ID: String = "rec_azar_"
-const ID_ZONA: String = "rec_zona"      ## el id de la pieza que lleva los sitios
+const ID_ZONA: String = "rec_zona"      ## prefijo del id de la pieza que lleva los sitios de un claro: `rec_zona_<sala>` (un mapa antiguo usaba `rec_zona` a secas)
 
 ## Para las pruebas: con un valor >= 0 el reparto se sortea con ESA semilla (mismo reparto cada vez); con -1, azar de verdad (`randomize()`).
 static var semilla_forzada: int = -1
-## Lo repartido en la última carga: [{celda: Vector2i, tipo: String, variante: String}]. Lo rellena Puzle3D al montar.
+## Lo repartido en la última carga (todas las zonas): [{celda: Vector2i, tipo: String, variante: String, zona: String}]. Lo vacía Puzle3D al empezar a montar y lo rellena pieza a pieza.
 static var ultimo_reparto: Array = []
 
 
@@ -49,11 +50,11 @@ static func variante_de(tipo: String) -> String:
 	return VARIANTE_SETA if tipo == "seta" else ""
 
 
-## El dado de una carga: con semilla forzada, esa; si no, azar de verdad.
-static func nuevo_dado() -> RandomNumberGenerator:
+## El dado de una carga (o de una zona de ella): con semilla forzada, esa (combinada con el id de la zona, si se da: cada zona sortea distinto pero reproducible); si no, azar de verdad.
+static func nuevo_dado(zona: String = "") -> RandomNumberGenerator:
 	var d := RandomNumberGenerator.new()
 	if semilla_forzada >= 0:
-		d.seed = semilla_forzada
+		d.seed = semilla_forzada if zona == "" else hash("%d|%s" % [semilla_forzada, zona])
 	else:
 		d.randomize()
 	return d

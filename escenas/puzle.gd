@@ -2224,7 +2224,8 @@ var _piezas: Dictionary = {}                     ## id -> Pieza
 var _orden: Array = []                           ## las piezas en el orden del .txt
 var _reglas: Array = []                          ## Dictionary: {nombre, cuando_id, senal, si_id, si_cond, acciones, n, veces, ignoradas}
 var _hielos: Dictionary = {}                     ## Vector2i -> s que le quedan a un hielo puesto por una regla
-var _azar: Array = []                            ## 1/12: lo que sorteó `zona_recolectables` en esta carga: {celda, tipo, nodo}
+var _azar: Array = []                            ## 1/12: lo que sortearon TODAS las `zona_recolectables` en esta carga: {celda, tipo, nodo, zona}
+var _azar_n: int = 0                             ## contador de `rec_azar_N` (único en todo el nivel)
 var _flags_al_montar: Array = []                 ## reglas `cuando=flag.…` cuya flag ya estaba puesta al montar: saltan una vez al acabar `iniciar`
 var _iniciado: bool = false
 var listo: bool = false                         ## `iniciar` terminó: todas las piezas montadas y las reglas conectadas (Niveles espera a esto antes de colocar a la jugadora en una entrada)
@@ -2262,6 +2263,9 @@ func iniciar(p_mundo: Variant, p_nivel: String = "", p_texto: String = "") -> vo
 		_orden.append(pz)
 		_piezas[(pz as Pieza).id] = pz
 	_reglas = r["reglas"]
+	_azar = []                                # 1/12: el reparto al azar de ESTE nivel se va acumulando zona a zona
+	_azar_n = 0
+	RecAzar.ultimo_reparto = []
 	for pz in _orden:
 		_crear(pz as Pieza)
 	for pz in _orden:
@@ -3908,17 +3912,15 @@ func _montar_recolectables_azar(pz: Pieza, cont: Node) -> void:
 	var maximo: int = int(pz.p.get("max", float(sitios.size())))
 	var minimo: int = int(pz.p.get("min", float(maximo)))
 	var rebrota: float = float(pz.p.get("rebrota", float(RecAzar.REBROTA)))
-	var reparto: Array = RecAzar.sortear(sitios, bioma, minimo, maximo, RecAzar.nuevo_dado())
+	var reparto: Array = RecAzar.sortear(sitios, bioma, minimo, maximo, RecAzar.nuevo_dado(pz.id))
 	var marcador := Node3D.new()
 	marcador.name = pz.id
 	cont.add_child(marcador)
 	pz.nodo = marcador
-	_azar = []
-	var n: int = 0
 	for r in reparto:
-		n += 1
+		_azar_n += 1
 		var rp := Pieza.new()
-		rp.id = "%s%d" % [RecAzar.PREFIJO_ID, n]
+		rp.id = "%s%d" % [RecAzar.PREFIJO_ID, _azar_n]
 		rp.tipo = String((r as Dictionary)["tipo"])
 		rp.celda = (r as Dictionary)["celda"]
 		rp.p = {"rebrota": rebrota}
@@ -3926,11 +3928,8 @@ func _montar_recolectables_azar(pz: Pieza, cont: Node) -> void:
 			rp.p["variante"] = String((r as Dictionary)["variante"])
 		_crear(rp)
 		if rp.nodo != null:
-			_azar.append({"celda": rp.celda, "tipo": rp.tipo, "nodo": rp.nodo})
-	var ultimo: Array = []
-	for a in _azar:
-		ultimo.append({"celda": (a as Dictionary)["celda"], "tipo": (a as Dictionary)["tipo"], "variante": RecAzar.variante_de(String((a as Dictionary)["tipo"]))})
-	RecAzar.ultimo_reparto = ultimo
+			_azar.append({"celda": rp.celda, "tipo": rp.tipo, "nodo": rp.nodo, "zona": pz.id})
+			RecAzar.ultimo_reparto.append({"celda": rp.celda, "tipo": rp.tipo, "variante": RecAzar.variante_de(rp.tipo), "zona": pz.id})
 
 
 ## Lo repartido por `zona_recolectables` en esta carga: [{celda, tipo, nodo}].

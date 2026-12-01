@@ -160,20 +160,24 @@ func _revisar_recolectables(titulo: String, m: Dictionary, bioma: String) -> voi
 	var inicio: Vector2i = m["inicio"]
 	var otras: Array = []                              # [id, tipo, celda] de todas las piezas que no son la zona de recolectables
 	var cercanas: Array = []                            # entradas y salidas
-	var linea_zona: String = ""
-	var n_zonas: int = 0
+	var lineas_zona: Array = []                         # 1/12: una pieza `rec_zona_<sala> zona_recolectables` por claro elegible con sitios
+	var mal_formadas: PackedStringArray = PackedStringArray()
 	for l in m["lineas"]:
 		var pc: Array = _pieza_celda(String(l))
 		if pc.is_empty():
 			continue
 		if String(pc[0]).begins_with("rec_"):
-			linea_zona = String(l)
-			n_zonas += 1
+			lineas_zona.append(String(l))
+			if not String(pc[0]).begins_with("rec_zona_") or String(pc[1]) != "zona_recolectables":
+				mal_formadas.append(String(l).substr(0, 60))
 		else:
 			otras.append(pc)
 			if String(pc[1]) == "entrada" or String(pc[1]) == "salida":
 				cercanas.append(pc[2])
-	_ok("2 %s: una sola pieza `rec_zona zona_recolectables` y ninguna planta fija `rec_N`" % titulo, n_zonas == 1 and linea_zona.begins_with("; pieza rec_zona zona_recolectables "), linea_zona)
+	var salas_con_sitios: Dictionary = {}
+	for r in sitios:
+		salas_con_sitios[int((r as Dictionary)["sala"])] = true
+	_ok("2 %s: una pieza `rec_zona_<sala> zona_recolectables` por claro con sitios (%d) y ninguna planta fija `rec_N`" % [titulo, salas_con_sitios.size()], lineas_zona.size() == salas_con_sitios.size() and not lineas_zona.is_empty() and mal_formadas.is_empty(), "\n".join(mal_formadas))
 	var celdas: Dictionary = {}
 	var malas: PackedStringArray = PackedStringArray()
 	for r in sitios:
@@ -206,26 +210,48 @@ func _revisar_recolectables(titulo: String, m: Dictionary, bioma: String) -> voi
 	_ok("2 %s: ningún sitio se repite ni toca a otro (separados por una casilla como mínimo)" % titulo, celdas.size() == sitios.size() and juntas.is_empty(), "\n".join(juntas.slice(0, 4)))
 	_ok("2 %s: todos los sitios están en la lista de objetos del generador (icono `r`, marcados como sitio)" % titulo, _n_objetos(m, "recolectable") == sitios.size() and _n_sitios(m) == sitios.size())
 	# La línea: bioma, min, max, rebrota y los mismos sitios que el mapa.
-	var kv: Dictionary = {}
-	for tr in linea_zona.split(" ", false):
-		if tr.contains("="):
-			kv[tr.get_slice("=", 0)] = tr.substr(tr.find("=") + 1)
 	var en_linea: Dictionary = {}
-	for tr in String(kv.get("sitios", "")).split("+", false):
-		en_linea[Vector2i(tr.get_slice(",", 0).to_int(), tr.get_slice(",", 1).to_int())] = true
-	var mn: int = int(kv.get("min", "0"))
-	var mx: int = int(kv.get("max", "0"))
-	_ok("2 %s: la línea dice bioma=%s, rebrota=90, 1 <= min (%d) <= max (%d) <= nº de sitios (%d) y lleva los mismos sitios" % [titulo, bioma, mn, mx, sitios.size()],
-		String(kv.get("bioma", "")) == bioma and String(kv.get("rebrota", "")) == "90" and mn >= 1 and mn <= mx and mx <= sitios.size() and en_linea.size() == sitios.size() and en_linea.keys().all(func(c: Variant) -> bool: return celdas.has(c)),
-		linea_zona.substr(0, 200))
+	var detalle: PackedStringArray = PackedStringArray()
+	var malas_lineas: PackedStringArray = PackedStringArray()
+	for lz in lineas_zona:
+		var kv: Dictionary = {}
+		for tr in String(lz).split(" ", false):
+			if tr.contains("="):
+				kv[tr.get_slice("=", 0)] = tr.substr(tr.find("=") + 1)
+		var propios: Dictionary = {}
+		for tr in String(kv.get("sitios", "")).split("+", false):
+			var c: Vector2i = Vector2i(tr.get_slice(",", 0).to_int(), tr.get_slice(",", 1).to_int())
+			propios[c] = true
+			en_linea[c] = true
+		var sala: int = String(String(lz).split(" ", false)[2]).trim_prefix("rec_zona_").to_int()
+		var de_sala: int = 0                       # los sitios que el generador contó para esa sala: la pieza lleva exactamente esos
+		for r in sitios:
+			if int((r as Dictionary)["sala"]) == sala:
+				de_sala += 1 if propios.has((r as Dictionary)["c"]) else 100
+		var mn: int = int(kv.get("min", "0"))
+		var mx: int = int(kv.get("max", "0"))
+		detalle.append("sala %d: %d sitios, %d-%d" % [sala, propios.size(), mn, mx])
+		if String(kv.get("bioma", "")) != bioma or String(kv.get("rebrota", "")) != "90" or mn < 1 or mn > mx or mx > propios.size() or de_sala != propios.size():
+			malas_lineas.append(String(lz).substr(0, 120))
+	_ok("2 %s: cada línea dice bioma=%s, rebrota=90, 1 <= min <= max <= los sitios de SU sala, y entre todas llevan exactamente los sitios del mapa (%s)" % [titulo, bioma, " · ".join(detalle)],
+		malas_lineas.is_empty() and en_linea.size() == sitios.size() and en_linea.keys().all(func(c: Variant) -> bool: return celdas.has(c)), "\n".join(malas_lineas.slice(0, 3)))
+	var texto_zonas: String = "\n".join(PackedStringArray(lineas_zona))
 	# Una sola tabla: la del generador ES la de RecolectablesAzar, y todas sus plantas son piezas de mapa que Puzle3D monta.
 	var fuera: PackedStringArray = PackedStringArray()
 	for t in (Generador.RECOLECTABLES_POR_BIOMA[bioma] as Array):
 		if not Puzle3D.CLAVES.has(String((t as Array)[0])):
 			fuera.append(String((t as Array)[0]))
 	_ok("2 %s: la tabla del bioma es la de `RecolectablesAzar` (una sola) y todas sus plantas son piezas de mapa" % titulo, Generador.RECOLECTABLES_POR_BIOMA == RecAzar.POR_BIOMA and fuera.is_empty(), ", ".join(fuera))
-	_ok("2 %s: Puzle3D lee la línea sin avisos" % titulo, (Puzle3D.parsear(linea_zona)["avisos"] as Array).is_empty() and (Puzle3D.parsear(linea_zona)["piezas"] as Array).size() == 1, str(Puzle3D.parsear(linea_zona)["avisos"]))
+	_ok("2 %s: Puzle3D lee la línea sin avisos" % titulo, (Puzle3D.parsear(texto_zonas)["avisos"] as Array).is_empty() and (Puzle3D.parsear(texto_zonas)["piezas"] as Array).size() == lineas_zona.size(), str(Puzle3D.parsear(texto_zonas)["avisos"]))
 	_ok("2 %s: el mapa pasa la validación del exportador" % titulo, Exportador.validar(m).is_empty(), "\n".join(Exportador.validar(m)))
+
+
+## La suma de los `max` de todas las zonas de recolectables de un mapa generado (las plantas que pueden salir como mucho en una carga).
+func _suma_max(m: Dictionary) -> int:
+	var n: int = 0
+	for z in (m["zonas_recolectables"] as Array):
+		n += int((z as Dictionary)["max"])
+	return n
 
 
 func _n_sitios(m: Dictionary) -> int:
@@ -252,9 +278,9 @@ func _recolectables_en_bosque() -> void:
 	var m3: Dictionary = _gen("BosqueGen01", ENCENDIDOS.merged({"semilla": 2}, true), NUEVOS)[0]
 	_ok("2 BosqueGen01: otra semilla da otros sitios", str(m["recolectables"]) != str(m3["recolectables"]))
 	var mas: Dictionary = _gen("BosqueGen01", ENCENDIDOS.merged({"recolectables": 1.0}, true), NUEVOS)[0]
-	_ok("2 BosqueGen01: más densidad, más sitios y más plantas por carga (%d sitios y hasta %d con 1 · %d y %d con 3)" % [(mas["recolectables"] as Array).size(), int((mas["zona_recolectables"] as Dictionary)["max"]),
-		(m["recolectables"] as Array).size(), int((m["zona_recolectables"] as Dictionary)["max"])],
-		(m["recolectables"] as Array).size() > (mas["recolectables"] as Array).size() and int((m["zona_recolectables"] as Dictionary)["max"]) > int((mas["zona_recolectables"] as Dictionary)["max"]))
+	_ok("2 BosqueGen01: más densidad, más sitios y más plantas por carga (%d sitios y hasta %d con 1 · %d y %d con 3)" % [(mas["recolectables"] as Array).size(), _suma_max(mas),
+		(m["recolectables"] as Array).size(), _suma_max(m)],
+		(m["recolectables"] as Array).size() > (mas["recolectables"] as Array).size() and _suma_max(m) > _suma_max(mas))
 	_revisar_recolectables("BosqueGen01 (1,0)", mas, "bosque")
 	# Los otros bosques de la demo (con puzles, campamento…).
 	for nivel in ["BosqueGen02", "BosqueCabana"]:
@@ -270,7 +296,7 @@ func _otros_biomas() -> void:
 	var salas: Dictionary = Generador.new().generar({"algoritmo": "salas", "semilla": 4, "estilo": "bosque", "luz": "bosque", "nombre": "ZzObjetosSalas", "recolectables": 1.0, "campamentos": 1})
 	_revisar_recolectables("salas (bosque)", salas, "bosque")
 	var sin: Dictionary = Generador.new().generar(base.merged({"recolectables": 0.0}, true))
-	_ok("2 con recolectables = 0 no hay ningún sitio (ni pieza `rec_zona`)", (sin["recolectables"] as Array).is_empty() and (sin["zona_recolectables"] as Dictionary).is_empty() and not Exportador.texto_mapa(sin).contains("rec_"))
+	_ok("2 con recolectables = 0 no hay ningún sitio (ni pieza `rec_zona`)", (sin["recolectables"] as Array).is_empty() and (sin["zonas_recolectables"] as Array).is_empty() and not Exportador.texto_mapa(sin).contains("rec_"))
 
 
 # --- 3 · jarrones y zonas ---------------------------------------------------------------------------------------------------
@@ -480,11 +506,11 @@ func _en_el_juego() -> void:
 		var pc: Array = _pieza_celda(l)
 		if pc.is_empty():
 			continue
-		if String(pc[0]) == "rec_zona":
+		if String(pc[0]).begins_with("rec_zona") and String(pc[1]) == "zona_recolectables":
 			zonas.append(pc)
 		elif String(pc[1]) == "jarron":
 			jarrones.append(pc)
-	_ok("5 el mapa de disco trae la zona de recolectables (%d) y jarrones (%d)" % [zonas.size(), jarrones.size()], zonas.size() == 1 and jarrones.size() >= 6)
+	_ok("5 el mapa de disco trae las zonas de recolectables (%d, una por claro) y jarrones (%d)" % [zonas.size(), jarrones.size()], zonas.size() >= 2 and jarrones.size() >= 6)
 	# Los recolectables salen del sorteo de la carga (rec_azar_N): son Recolectable3D visibles que se pueden coger.
 	var recs: Array = pz.reparto_azar()
 	_ok("5 la carga sortea recolectables (%d)" % recs.size(), recs.size() >= 4)

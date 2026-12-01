@@ -27,7 +27,7 @@ func _escenario() -> void:
 		if not s.begins_with(";") and s.length() > 20:
 			filas += 1
 			ancho = maxi(ancho, s.length())
-		elif s.begins_with("; pieza rec_zona "):
+		elif s.begins_with("; pieza rec_zona") and s.contains(" zona_recolectables "):      # una por claro (`rec_zona_<sala>`) o la única antigua
 			for tr in s.split(" ", false):
 				if tr.begins_with("sitios="):
 					for q in tr.substr(7).split("+", false):
