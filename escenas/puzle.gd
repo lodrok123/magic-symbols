@@ -139,7 +139,9 @@ extends Node
 ##              mientras arde, se quema el brazo y no ataca; consumido, pelea sin escudo. Es un Combate3D: el vigía lo cuenta. No bloquea su casilla
 ##   chaman     quieto=si (no)                                                      Chaman3D (E2, 28/10): el chamán goblin. Escuda primero (traza un rombo en el suelo con el bastón, lo clava y una onda verde da un escudo de
 ##              naturaleza a los goblins cercanos; el fuego lo quema) y luego se mantiene lejos tirando bolas de veneno. Si le pegan trazando, la runa se rompe. Es un Combate3D: el vigía lo cuenta
-##   mamoa      agrietada=si (no)  tapada=si (no)                                   Mamoa3D (E4): el brocal de pozo del que vuelve el mouro. Se TAPA con un bloque empujable encima, la tierra o el hielo de un hechizo vivo, o la
+##   asesino    quieto=si (no)                                                      1/12: el goblin asesino (`Combate3D.invocar_asesino`): cuerpo a cuerpo como el guerrero, con puñalada doble. Lleva el «sigilo» (casi invisible; lo revelan el fuego
+##              y la luz). Es un Combate3D: el vigía lo cuenta. No bloquea su casilla. Sin su modelo sale un goblin guerrero
+##   mamoa      agrietada=si (no)  tapada=si (no)                                Mamoa3D (E4): el brocal de pozo del que vuelve el mouro. Se TAPA con un bloque empujable encima, la tierra o el hielo de un hechizo vivo, o la
 ##              acción `tapar` (la destapa `destapar`); tapada se ve la losa. 21/11: también la tapa CUALQUIER cosa sólida en su casilla (roca, caja, jarrón soltado…) y el AGUA: con su
 ##              casilla mojada o helada el pozo se inunda y queda tapado para siempre. `agrietada=si` nace en su estado final (el mouro ya no vuelve). Sellada con un mouro dentro suelta las reliquias.
 ##              Señales `tapada`, `destapada`, `agrietada`. No bloquea su casilla (el bloque tiene que poder llegar)
@@ -589,6 +591,7 @@ const CLAVES: Dictionary = {
 	# B1 de PLAN_COMBATE (22/11): guerrero con coraza de elemento (`CorazaElemento3D`); de serie, de barro (la rompe la tierra).
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
+	"asesino": {"quieto": "b"},             # 1/12: goblin asesino (Combate3D.invocar_asesino)
 	"mamoa": {"agrietada": "b", "tapada": "b"},
 	"mouro": {"mamoa": "id", "quieto": "b"},
 	"compana": {"animas": "f", "camino": "celdas"},
@@ -3581,6 +3584,19 @@ func _crear(pz: Pieza) -> void:
 			ch.quieto = bool(pz.p.get("quieto", false))
 			ch.name = pz.id
 			pz.nodo = ch
+		"asesino":
+			# 1/12 (Pablo: el goblin asesino en el generador): `Combate3D.invocar_asesino`, colgado del MUNDO como el goblin con escudo (necesita jugadora y lanzador para verla y atacar).
+			# Es un Combate3D: el vigía lo cuenta. Sin su modelo sale un goblin guerrero (lo decide invocar_asesino).
+			var cel_as: Vector2i = pz.celda
+			var lz_as: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+			var jug_as: Jugador3D = lz_as.jugador as Jugador3D if lz_as != null else null
+			var asn: Combate3D = Combate3D.invocar_asesino(mundo as Node3D, jug_as, lz_as, Terreno3D.centro_de(cel_as, Terreno3D.y_pies(cel_as))) if mundo is Node3D and mundo.has_method("_personaje") else null
+			if asn == null:
+				_avisar_pieza(pz, "el goblin asesino no se ha podido crear (faltan sus modelos «goblin_asesino» y «goblin_warrior_chibi» o el mundo no monta personajes)")
+				return
+			asn.quieto = bool(pz.p.get("quieto", false))
+			asn.name = pz.id
+			pz.nodo = asn
 		"mamoa":
 			# E4: el brocal del que vuelve el mouro. Sin su modelo avisa pero funciona igual (la lógica de tapada/abierta no depende del dibujo). Cuelga del decorado, como las demás piezas fijas.
 			if not ResourceLoader.exists(Mamoa3D.BROCAL):

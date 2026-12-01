@@ -12,7 +12,7 @@ extends RefCounted
 ##                                   el generador las cuenta aparte (`stats.tipos_sala`: puzle · combate · campamento · jefe). Sin `; tipo` vale «premio»: todo lo que no es combate es «puzle».
 ##                                   LO QUE PUEDE LLEVAR UNA SALA DE COMBATE (todo con las piezas que el juego ya tiene, nada nuevo en el formato):
 ##                                     · enemigos goblin por LETRA en el plano: `W` guerrero, `A` arquero (suelo con esa letra; el generador los cuenta como enemigos);
-##                                     · enemigos por PIEZA: `; pieza <id> limo|chaman|gatopedro|mouro|golem x y [elemento=…]` (se cuentan igual y se dibujan con su icono);
+##                                     · enemigos por PIEZA: `; pieza <id> limo|chaman|gatopedro|mouro|golem|asesino x y [elemento=…]` (se cuentan igual y se dibujan con su icono; el `asesino` (1/12) es un Combate3D que el vigía cuenta, pero va casi invisible: lo revela el fuego o la luz);
 ##                                       · el JABALÍ: `; pieza <id> verraco x y mira=s barda=piedra|madera`. OJO: no es un Combate3D, así que un VIGÍA NO lo cuenta: su sala no lleva vigía y la flag de limpieza
 ##                                         la pone una regla `; puzle <r> cuando=<id>.derrotado hace=flag.poner($NIVEL.$ID.limpio)` (ver `jabali_barda_piedra`);
 ##                                     · un VIGÍA: `; pieza vg vigia x y de=x0,y0..x1,y1 flag=$NIVEL.$ID.limpio [puesto=si]` (cuenta a los enemigos que NACEN dentro de `de` y pone la flag cuando han

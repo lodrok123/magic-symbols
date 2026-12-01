@@ -148,13 +148,13 @@ var movidos_hechos: Dictionary = {}     ## lo que de verdad se movió: casilla d
 ## Lo que se puede mover a mano. Las puertas, los puentes y los cerrojos no (son la forma del mapa); las piezas de un puzle del catálogo
 ## tampoco: el puzle entero se mueve de sala en la pestaña «Puzles».
 const MOVIBLES: Array[String] = ["guerrero", "arquero", "brasero", "jarron", "cofre_tesoro", "cofre_llave", "salida", "entrada", "inicio",
-	"limo", "golem", "chaman", "mouro", "elemental", "cofre_comun", "cofre_epico", "cofre_legendario", "gatopedro", "barril", "verraco"]
+	"limo", "golem", "chaman", "mouro", "elemental", "cofre_comun", "cofre_epico", "cofre_legendario", "gatopedro", "barril", "verraco", "asesino"]
 
 ## ENEMIGOS que se pueden añadir a mano (18/11, pestaña «Enemigos»). Son los que el juego sabe montar desde un mapa de letras sin guion
-## de nivel: los goblins y el elemental van por LETRA; limo, gólem, chamán, mouro, gatopedro y jabalí (verraco), por línea `; pieza` (escenas/puzle.gd).
-## No están el loberno, el canouro ni el goblin asesino: esos los crea el guion de cada nivel hecho a mano leyendo `; marcador`, y un
-## mapa generado no lleva guion. Tampoco la Santa Compaña (pide un camino de casillas). `icono` = el tipo con que se dibuja.
-const ORDEN_ENEMIGOS: Array[String] = ["guerrero", "arquero", "limo", "limo_fuego", "limo_agua", "limo_tierra", "limo_grande", "golem", "chaman", "mouro", "gatopedro", "verraco_piedra", "verraco_madera", "elemental"]
+## de nivel: los goblins y el elemental van por LETRA; limo, gólem, chamán, mouro, gatopedro, jabalí (verraco) y goblin asesino, por línea `; pieza` (escenas/puzle.gd).
+## No están el loberno ni el canouro: esos los crea el guion de cada nivel hecho a mano leyendo `; marcador`, y un
+## mapa generado no lleva guion (el goblin asesino también salía de un `; marcador`; desde 1/12 tiene su pieza `asesino`). Tampoco la Santa Compaña (pide un camino de casillas). `icono` = el tipo con que se dibuja.
+const ORDEN_ENEMIGOS: Array[String] = ["guerrero", "arquero", "limo", "limo_fuego", "limo_agua", "limo_tierra", "limo_grande", "golem", "chaman", "asesino", "mouro", "gatopedro", "verraco_piedra", "verraco_madera", "elemental"]
 const GATOPEDRO_SUELO_MIN: int = 30     ## 24/11: casillas de suelo a 4 o menos que pide un gatopedro para huir sin atascarse (el círculo de radio 4 tiene 49)
 ## 30/11 (Pablo: «un enemigo jabalí con 2 variantes»): el VERRACO a mano. No huye: acecha, se planta y EMBISTE en línea recta (VISTA 7 casillas, pasada de 2), así que pide
 ## sitio para coger carrera, no un círculo ancho. Se avisa (no se descarta) si a su alrededor hay menos de VERRACO_SUELO_MIN casillas de suelo a 3 o menos (el círculo
@@ -174,6 +174,8 @@ const ENEMIGOS: Dictionary = {
 	"golem": {"titulo": "Gólem de piedra", "pieza": "golem", "icono": "golem"},
 	"chaman": {"titulo": "Chamán goblin", "pieza": "chaman", "icono": "chaman"},
 	"mouro": {"titulo": "Mouro (espectro)", "pieza": "mouro", "icono": "mouro"},
+	# 1/12 (Pablo): el goblin asesino. Es un Combate3D (el vigía lo cuenta). Lleva «sigilo»: casi invisible, lo revelan el fuego y la luz (braseros, bulbo de luz).
+	"asesino": {"titulo": "Goblin asesino (casi invisible; lo revela el fuego)", "pieza": "asesino", "icono": "asesino"},
 	# 24/11 (Pablo): el lince cornudo de Terra Fina. No ataca: huye a tramos y cae con 2 flechas de fuego. Blanco del tutorial (disparar desde las páginas).
 	"gatopedro": {"titulo": "Gatopedro (huye; 2 flechas de fuego)", "pieza": "gatopedro", "icono": "gatopedro"},
 	# 30/11 (Pablo): el jabalí con barda (enemigos/verraco_3d.gd, 2 variantes). Con la barda puesta no le hace daño nada salvo su debilidad (2 golpes la tiran); los choques contra paredes también se la arrancan.
@@ -244,7 +246,7 @@ var _indice_hecho: Array = []           ## por cada añadido pedido, su sitio en
 ## generador puso el elemento (aunque después se haya movido). Ver `_aplicar_apariciones`.
 var _apariciones_pedidas: Array = []
 var apariciones_hechas: Array = []
-const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco"]
+const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino"]
 const COFRES_ENLAZABLES: Array[String] = ["cofre_tesoro", "cofre_comun", "cofre_epico", "cofre_legendario"]
 var _arqueros_cat: bool = false         ## 30/11: alguna plantilla del catálogo trae goblins arqueros (letra A) en su plano
 var _ultimo_act: String = ""            ## el activador que dejó la última plantilla `salida` estampada
@@ -4498,7 +4500,7 @@ func _resultado() -> Dictionary:
 	var n_jarrones: int = 0
 	for o in objetos:
 		match String(o["tipo"]):
-			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco":
+			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino":
 				n_enem += 1
 			"cofre_tesoro", "cofre_llave", "cofre_comun", "cofre_epico", "cofre_legendario":
 				n_cofres += 1
@@ -4758,7 +4760,7 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			if t[2] != "brasero":
 				# 30/11: los enemigos por pieza (limo, chamán…) y el cerrojo de una sala de combate se dibujan (y cuentan) como lo que son.
 				var icono: String = String({"bloque": "bloque", "pulsador": "placa", "contador": "contador", "limo": "limo", "chaman": "chaman", "gatopedro": "gatopedro", "mouro": "mouro",
-					"golem": "golem", "verraco": "verraco", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
+					"golem": "golem", "verraco": "verraco", "asesino": "asesino", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
 				objetos.append({"c": cp, "tipo": icono, "id": t[1], "txt": t[2].substr(0, 1).to_upper()})
 			for k in range(5, t.size()):
 				if t[2] == "contador" and t[k].begins_with("de="):
