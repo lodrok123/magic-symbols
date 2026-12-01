@@ -244,7 +244,7 @@ func _se_para() -> void:
 	_montar()
 	var e_n: Combate3D = _enemigo(Vector2i(5, 11))
 	var vn: float = e_n.health
-	_lanzar(_hz("fuego", {"linea_x": 1}), Vector3(0.0, 0.0, 1.0))
+	_lanzar(_hz("fuego", {"linea_x": 2}), Vector3(0.0, 0.0, 1.0))      # 1/12/2026: con 1 ᛁ el rayo ya mide 2 m y el enemigo está a 3 casillas; aquí se mide la DIRECCIÓN, no el alcance
 	_ok("4 apunta donde se le dice: hacia +Z hiere al enemigo de esa columna (%.0f → %.1f)" % [vn, e_n.health], e_n.health < vn)
 
 	# 30/10 (playtest de Pablo): ᚦ perforar sin flecha deja ATRAVESAR `perfora` casillas sólidas: fuego + ᛁ×4 + ᚦ atraviesa una pared de 1 casilla y quema lo que hay detrás;

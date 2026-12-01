@@ -567,11 +567,11 @@ func _linea_mas_larga() -> void:
 	if muro_antes:
 		var zm: Hechizo = _hz("fuego", {"linea_z": 3})
 		_ok("B · con el muro por geometría, 3 ᛁ verticales = ancho (semieje x %.2f)" % zm.semieje_x, zm.muro_geo and is_equal_approx(zm.semieje_x, 1.1))
-	# el HAZ no cambia: alcance 3 m + 1 m por ᛁ (tope 6)
+	# el HAZ: 1/12/2026 (Pablo) el tope de 6 m se reparte en tres ᛁ: 2 · 4 · 6 m (antes 3 + 1 por ᛁ)
 	var alcances: Array = []
 	for n in range(1, 7):
 		alcances.append(_hz("fuego", {"linea_x": n}).alcance_haz)
-	_ok("B · el alcance del HAZ no cambia: %s m (3 + 1 por ᛁ, tope 6)" % str(alcances), alcances == [3.0, 4.0, 5.0, 6.0, 6.0, 6.0])
+	_ok("B · alcance del HAZ: %s m (2 por ᛁ, tope 6 con la 3.ª)" % str(alcances), alcances == [2.0, 4.0, 6.0, 6.0, 6.0, 6.0])
 	# el muro de 3 casillas nace delante y no se solapa con la jugadora
 	_montar()
 	var muro: Hechizo = _hz("fuego", {"barrera": 1, "linea_x": 5})

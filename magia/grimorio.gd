@@ -11,6 +11,10 @@
 class_name Grimorio
 extends Node3D
 
+## 1/12/2026 · regla del mundo «rayo o muro» (`Sigils.LINEAS_SIN_MEZCLA`): se escribió la ᛁ contraria y el libro borró todas las ᛁ de la página.
+## `sectores` = los huecos que se vaciaron (Vector2) y `nuevo` = la ᛁ que no llegó a entrar (con su hueco en `sector_nuevo`). Para el VFX sutil del libro (aún sin hacer).
+signal lineas_anuladas(sectores: Array, nuevo: String, sector_nuevo: Vector2)
+
 # El enum de tipos de runa ahora vive en runes.gd (clase Runes),
 # para que otros scripts (RuneData, Enemy, Spell, futuros objetos
 # del mundo) puedan usarlo sin depender de este nodo.
@@ -854,6 +858,12 @@ func add_sigil(sector: Vector2, sigil_name: String, calidad: float = 1.0) -> voi
 		PlayLog.event("fallo", {"tipo": "hueco_ocupado", "nuevo": sigil_name, "ocupado": puesto})
 		return
 
+	# REGLA DEL MUNDO «rayo o muro» (1/12/2026, Pablo): la ᛁ contraria a las que ya hay borra todas las ᛁ de la página y no entra. Va después de los
+	# rechazos de siempre: si el hueco estaba ocupado o la página llena, ese es el motivo y no se borra nada.
+	if Sigils.LINEAS_SIN_MEZCLA and _hay_glifo(Sigils.linea_contraria(sigil_name)):
+		_anular_lineas(sigil_name, sector)
+		return
+
 	var component := _component_at(sector)
 	component["sigils"].append(sigil_name)
 	component["quality"].append(clampf(calidad, 0.0, 1.0))
@@ -862,6 +872,56 @@ func add_sigil(sector: Vector2, sigil_name: String, calidad: float = 1.0) -> voi
 	print("Sello '", sigil_name, "' hacia ", sector,
 		"  ->  ", component["sigils"])
 	_actualizar_resumen(page)
+
+
+## ¿La página activa lleva algún glifo que cuente como `glifo_v2` (con alias resueltos)? "" = no.
+func _hay_glifo(glifo_v2: String) -> bool:
+	if glifo_v2 == "":
+		return false
+	for component in current_components:
+		for s in (component["sigils"] as Array):
+			if Sigils.glifo_v2(String(s)) == glifo_v2:
+				return true
+	return false
+
+
+## Regla «rayo o muro»: quita de la página activa TODAS las ᛁ (las dos orientaciones) con su calidad y su paso de deshacer; la nueva (`nuevo`) no se escribe.
+## Rechazo sutil: el sonido de pasar página (no el «sello_no» de un error), un aviso corto y la señal `lineas_anuladas` para el VFX.
+func _anular_lineas(nuevo: String, sector_nuevo: Vector2) -> void:
+	var vaciados: Array = []
+	var quitados: Array = []
+	for component in current_components.duplicate():
+		var sellos: Array = component["sigils"]
+		var calidades: Array = component["quality"]
+		var n_quitados: int = 0
+		for k in range(sellos.size() - 1, -1, -1):
+			if Sigils.linea_contraria(String(sellos[k])) != "":
+				quitados.append(String(sellos[k]))
+				sellos.remove_at(k)
+				if k < calidades.size():
+					calidades.remove_at(k)
+				n_quitados += 1
+		if n_quitados == 0:
+			continue
+		var dir: Vector2 = component["direction"]
+		vaciados.append(dir)
+		# El historial de deshacer quita «el último sello de su sector»: se le retiran tantos pasos de ese sector como sellos se han ido, empezando por los más recientes.
+		var hist: Array = undo_history
+		for k in range(hist.size() - 1, -1, -1):
+			if n_quitados == 0:
+				break
+			var paso: Dictionary = hist[k]
+			if String(paso.get("kind", "")) == "sigil" and (paso["direction"] as Vector2).is_equal_approx(dir):
+				hist.remove_at(k)
+				n_quitados -= 1
+		if sellos.is_empty():
+			current_components.erase(component)
+	Sfx.play_ui("pagina", DB_DESHACER)
+	_feedback("El rayo y el muro se anulan")
+	print("Regla «rayo o muro»: '", nuevo, "' choca con ", quitados, "; se borran las líneas de la página.")
+	PlayLog.event("fallo", {"tipo": "lineas_anuladas", "nuevo": nuevo, "borrados": quitados})
+	_actualizar_resumen(page)
+	lineas_anuladas.emit(vaciados, nuevo, sector_nuevo)
 
 
 ## --- PONER RUNAS DIRECTAMENTE (pruebas) ---
@@ -1070,6 +1130,9 @@ func equipar_glifo_nuevo(id: String) -> int:
 		var antes: int = page
 		select_page(int(k))
 		if page != int(k):
+			continue
+		if Sigils.LINEAS_SIN_MEZCLA and _hay_glifo(Sigils.linea_contraria(nombre)):
+			select_page(antes)                    # regla «rayo o muro»: escribir aquí la ᛁ nueva borraría las del jugador; se prueba la siguiente página
 			continue
 		var usados: int = sigils_used()
 		add_sigil(hueco as Vector2, nombre, 1.0)

@@ -84,8 +84,10 @@ const VELOCIDAD_VIAJE_DEFECTO: float = 8.0
 ## en el código la forma se llama `haz`. Es INSTANTÁNEO (aplica el golpe del elemento a todo el recorrido al nacer) y se queda dibujado `HAZ_DURA_S` s (+ `permanencia`). Se para en casillas
 ## sólidas y en barreras. Alcance: `HAZ_ALCANCE_BASE` m con una ᛁ y +`HAZ_ALCANCE_POR_GLIFO` por cada ᛁ sucesiva (X o Z da igual), tope `HAZ_ALCANCE_MAX`. Con barrera es un muro y con flecha un
 ## proyectil largo: no hay haz. El ancho lo pone el dibujo (`HAZ_ANCHO`); el recorrido es de una casilla de ancho.
-const HAZ_ALCANCE_BASE: float = 3.0           ## m con una sola ᛁ
-const HAZ_ALCANCE_POR_GLIFO: float = 1.0      ## m más por cada ᛁ sucesiva
+## 1/12/2026 (Pablo: «que el máximo de línea sea 6 m y esté dividido por 3»): el tope de 6 m se reparte en tres ᛁ iguales: 2 · 4 · 6 m. Antes 3 m + 1 m por ᛁ (3 · 4 · 5 · 6).
+## Una 4.ª ᛁ ya no alarga (pendiente: quizá una curva que reparta el tope entre los 6 glifos de la página).
+const HAZ_ALCANCE_BASE: float = 2.0           ## m con una sola ᛁ
+const HAZ_ALCANCE_POR_GLIFO: float = 2.0      ## m más por cada ᛁ sucesiva
 const HAZ_ALCANCE_MAX: float = 6.0            ## m (≤ LIM_DISTANCIA)
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)

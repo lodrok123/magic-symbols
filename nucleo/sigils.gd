@@ -468,6 +468,23 @@ static func glifo_v2(sigil_name: String) -> String:
 	return String(ALIAS_V2.get(sigil_name, sigil_name))
 
 
+## 1/12/2026 (Pablo: «puedes poner 2 líneas pero no línea + muro»; «que sea una regla del mundo, con un rechazo sutil en el propio libro borrando los dos»):
+## REGLA DEL MUNDO «rayo o muro». En una página no conviven las dos orientaciones de ᛁ: la horizontal (`linea_x`, rayo) y la vertical (`linea_z`, muro).
+## Repetir la misma sí (más largo o más ancho). Si se escribe la contraria, el libro BORRA todas las ᛁ de la página y la nueva no entra (`Grimorio._anular_lineas`).
+## false = como antes (se mezclan y en empate gana el muro, `Hechizo.muro_geo`). Solo lo aplica el libro: `Hechizo.construir` y los laboratorios no lo miran.
+static var LINEAS_SIN_MEZCLA: bool = true
+
+
+## La orientación de ᛁ que choca con `sigil_name` según la regla «rayo o muro» («linea_z» para «linea_x» y al revés); "" si no es una línea.
+static func linea_contraria(sigil_name: String) -> String:
+	match glifo_v2(sigil_name):
+		"linea_x":
+			return "linea_z"
+		"linea_z":
+			return "linea_x"
+	return ""
+
+
 ## Volumen del elipsoide en casillas cúbicas. Lo usa el coste y `Lanzador3D.GeometriaV2.volumen`.
 static func volumen_v2(g: Dictionary) -> float:
 	return 4.0 / 3.0 * PI * float(g["x"]) * float(g["y"]) * float(g["z"])
