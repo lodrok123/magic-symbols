@@ -12,20 +12,29 @@ extends SceneTree
 
 const GLB_BASE: String = "res://arte/modelos/jugadora_base.glb"
 const SALIDA: String = "res://arte/modelos/jugadora_base_zonas.res"
-const ZONAS: Array = ["cabeza", "pelo", "torso", "chaleco", "cinturon", "brazos", "piernas", "botas", "bullon", "pelo_sumicio"]
+const ZONAS: Array = ["cabeza", "pelo", "torso", "chaleco", "cinturon", "brazos", "piernas", "botas", "bullon", "pelo_sumicio", "orejas", "pelo_verde", "pelo_bajo"]
+## 1/12 (Pablo, con la capa-caperuza de una pieza: «ajusta los trozos de la cara que están sin textura dentro de la capucha (oreja derecha y oreja izquierda)»):
+## `orejas` (la caja de OREJA_*, que antes iba a `pelo`) y `pelo_verde` (lo que se ve con la pieza de Sumicio pero no con la capucha verde) solo los apaga la
+## capucha verde. Con la de Sumicio las orejas quedan dentro de la tela y su caja, que llega a la sien, ya no deja un hueco por el que se veía el forro rojo.
+## `pelo_bajo` = las puntas de la melena (regla de PELO_BAJO_Z, antes en `pelo`): la pieza de Sumicio apaga SOLO esto. Apagar `pelo` dejaba huecos entre
+## los mechones del flequillo por los que se veía el forro rojo (la abertura de esta capucha es grande), y el pelo no atraviesa su tela (prueba_ropa_capa).
 ## 12/11 (Pablo, atuendo del loberno: «apagar bullón»): `bullon` = lo alto de la manga abullonada (brazo y hombro, por encima de BULLON_Z_MIN, color de manga):
 ## por la sisa del chaleco del loberno asomaba como una ventana (la sisa de Meshy cae a la altura del hombro de la chibi). Solo la apaga esa túnica.
 const BULLON_Z_MIN: float = 0.96
 ## Unidades de la malla -> unidades del modelo (1,7 de alto).
 const ESCALA_MALLA: float = 100.0
 ## Orejas (a `pelo` siempre: con la capucha asomaban por la pared lateral). Están a y = +0,05, x = ±0,34, z = 1,33 (la piel llega a |x| 0,343, z 1,30–1,34).
-const OREJA_X_MIN: float = 0.29
+## 1/12 (Pablo: «arregla de paso los huecos con la capucha verde»): de 0,29 a 0,315. Desde 0,29 la caja se llevaba la sien y la base de la oreja, y con la
+## capucha verde quedaba un hueco junto a la mejilla por el que se veía el forro; desde 0,315 solo se apaga lo que atraviesa la pared lateral.
+const OREJA_X_MIN: float = 0.315
 const OREJA_Z_MIN: float = 1.27
 const OREJA_Z_MAX: float = 1.40
 const OREJA_ATRAS_MAX: float = 0.12
 ## Puntas de la melena (ver _zona_triangulo): por debajo de esta altura y de aquí hacia atrás (la cara está en atras ≈ −0,25).
 const PELO_BAJO_Z: float = 1.33
 const PELO_BAJO_ATRAS_MIN: float = -0.30      # −0,08 dejaba fuera los mechones que caen por delante de la oreja
+## 1/12: el `pelo` por delante de esto (atras < 0: la mitad de la cabeza del lado de la cara, que está en atras ≈ −0,25) pasa a `pelo_verde`.
+const PELO_DELANTE_ATRAS_MAX: float = 0.0
 ## VISIBILIDAD (26/10, Pablo: «también una textura rota en la cara»). Hasta hoy el pelo era lo de detrás de un plano más unas cajas junto a las orejas y el
 ## cuello; la última caja (|x| > 0,18, de z 1,10 a 1,55 y hasta 20 cm por delante de la cara) partía por la mitad los mechones que enmarcan la cara y con la
 ## capucha quedaban trozos de pelo sueltos y parches de la piel de debajo. Ahora un triángulo de la cabeza es `pelo` si NO SE VE desde fuera con la capucha y la
@@ -39,7 +48,9 @@ const GLB_CAPUCHA: String = "res://arte/modelos/ropa_capucha.glb"
 const GLB_CAPA: String = "res://arte/modelos/ropa_capa.glb"
 ## Las dos capuchas ocultan `pelo`. Sumicio oculta además `pelo_sumicio`, que recoge los
 ## triángulos que atraviesan la capucha roja o quedan debajo de ella y se ven con la verde.
-const CONJUNTO_SUMICIO: Array = [GLB_CAPUCHA, GLB_CAPA]
+## 1/12: el uniforme de Sumicio es ahora UNA pieza (capa y capucha juntas, en ropa_capucha.glb; arte/meshy/PROMPTS_CAPUCHA_ROJA.md versión 2) y ya no lleva
+## ropa_capa.glb: contarla tapaba pelo que con la pieza nueva se ve (la frente salía pelada y el flequillo a trozos).
+const CONJUNTO_SUMICIO: Array = [GLB_CAPUCHA]
 const CONJUNTO_VERDE: Array = ["res://arte/modelos/ropa_capucha_verde.glb", "res://arte/modelos/ropa_capa_verde.glb"]
 const VIS_DIRECCIONES: int = 96
 const VIS_Y_MIN: float = -0.45
@@ -105,6 +116,12 @@ func _partir() -> void:
 		var z: int = _zona_triangulo(pos, uv, dominante, img, idx[t], idx[t + 1], idx[t + 2], visible_sumicio or visible_verde)
 		if z == ZONAS.find("cabeza") and not visible_sumicio:
 			z = ZONAS.find("pelo_sumicio")
+		elif z == ZONAS.find("cabeza") and not visible_verde:
+			z = ZONAS.find("pelo_verde")
+		elif z == ZONAS.find("pelo") and -(pos[idx[t]].z + pos[idx[t + 1]].z + pos[idx[t + 2]].z) / 3.0 * ESCALA_MALLA < PELO_DELANTE_ATRAS_MAX:
+			# 1/12: el `pelo` de la mitad delantera (junto a las mejillas y las sienes) se ve por los huecos del flequillo con la abertura grande de Sumicio,
+			# aunque los rayos lo den por tapado: solo lo apaga la capucha verde.
+			z = ZONAS.find("pelo_verde")
 		zona_tri.append(z)
 		cuenta[z] += 1
 	for i in ZONAS.size():
@@ -357,13 +374,13 @@ func _zona_triangulo(pos: PackedVector3Array, uv: PackedVector2Array, dominante:
 	if _es_cabeza(h):
 		var oreja: bool = absf(x) > OREJA_X_MIN and altura > OREJA_Z_MIN and altura < OREJA_Z_MAX and atras < OREJA_ATRAS_MAX
 		if oreja:
-			# La capucha también tapa las orejas (se asomaban por la pared lateral): van a `pelo`, que solo se apaga con la capucha puesta.
-			return ZONAS.find("pelo")
+			# La capucha verde tapa las orejas (se asomaban por la pared lateral): van a `orejas`, que solo apaga ella (1/12; antes `pelo`).
+			return ZONAS.find("orejas")
 		# 19/11 (Pablo, maniquí con la capa verde: «hay pelos hacia afuera»): las puntas de la melena que cuelgan por los lados y por detrás a la altura del
 		# cuello asomaban entre la capucha y la capa. Lo que es PELO (por color: ni piel ni tela clara), cae por debajo de PELO_BAJO_Z y no está delante de
 		# la cara va a `pelo`, se vea o no: con capucha la melena queda recogida dentro.
 		if altura < PELO_BAJO_Z and atras > PELO_BAJO_ATRAS_MIN and _es_pelo(_color(img, uv[a], uv[b], uv[c])):
-			return ZONAS.find("pelo")
+			return ZONAS.find("pelo_bajo")
 		# 26/10 (Pablo: «también una textura rota en la cara»): lo demás, por VISIBILIDAD y no por cajas. Las cajas de las hebras (|x| > 0,18 hasta 20 cm por
 		# delante del plano de la cara) cortaban por la mitad los mechones que enmarcan la cara: con la capucha se veían trozos de pelo sueltos y la piel de debajo.
 		return ZONAS.find("cabeza" if visible else "pelo")

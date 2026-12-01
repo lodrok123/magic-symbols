@@ -43,7 +43,8 @@ const CAPUCHA_NUCA_Z_MIN: float = -0.45
 const CORTE_CAPUCHA_Y: float = 1.22
 ## (e) en reposo: vóxeles de 1 cm, zona del pelo y orejas (ejes de Godot: la Z de Blender es aquí la Y).
 const VOXEL: float = 0.01
-const ZONAS_PELO_SUMICIO: Array = ["pelo", "pelo_sumicio"]
+## 1/12: lo que apaga la capucha de Sumicio en arte/modelos/ropa.json (capa y capucha en una pieza; la melena es ahora `pelo_bajo`).
+const ZONAS_PELO_SUMICIO: Array = ["pelo", "pelo_bajo"]
 const OREJA_X: float = 0.27
 const OREJA_Y: float = 1.30
 ## Rejilla de triángulos para el más cercano.

@@ -12,7 +12,7 @@
 		"capa": "exterior",
 		"oculta": [
 			"pelo",
-			"pelo_sumicio"
+			"pelo_bajo"
 		]
 	},
 	"tunica": {
@@ -45,7 +45,9 @@
 		"glb": "ropa_capucha_verde",
 		"capa": "exterior",
 		"oculta": [
-			"pelo"
+			"pelo",
+			"orejas",
+			"pelo_bajo"
 		]
 	},
 	"tunica_lobo": {

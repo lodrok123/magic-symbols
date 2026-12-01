@@ -60,8 +60,8 @@ func _probar() -> void:
 	_ok("2 con el objeto en la mochila, se tiene", Atuendos.tiene("atuendo_sumicio"))
 	var puso: bool = Atuendos.poner(pj, "atuendo_sumicio")
 	var puestas: Array = pj.ropa_puesta()
-	_ok("2 ponerse el uniforme quita lo verde y pone capa y capucha (19/11: sin bombachos)", puso and Atuendos.puesto(pj) == "atuendo_sumicio" and puestas.size() == 2
-		and puestas.has("capa") and puestas.has("capucha") and not puestas.has("piernas") and not puestas.has("tunica") and not puestas.has("capa_verde"), str(puestas))
+	_ok("2 ponerse el uniforme quita lo verde y pone la capucha (19/11: sin bombachos; 1/12: capa y capucha en una pieza)", puso and Atuendos.puesto(pj) == "atuendo_sumicio" and puestas.size() == 1
+		and not puestas.has("capa") and puestas.has("capucha") and not puestas.has("piernas") and not puestas.has("tunica") and not puestas.has("capa_verde"), str(puestas))
 	Estado.i().agregar("atuendo_lobo")
 	puso = Atuendos.poner(pj, "atuendo_lobo")
 	puestas = pj.ropa_puesta()
@@ -110,7 +110,7 @@ func _probar() -> void:
 	# 5 · la partida guarda lo puesto con cualquier atuendo
 	Atuendos.poner(pj, "atuendo_sumicio")
 	var d: Dictionary = {"ropa_puesta": pj.ropa_puesta()}
-	_ok("5 lo puesto que guarda la partida es el uniforme entero", (d["ropa_puesta"] as Array).size() == 2 and (d["ropa_puesta"] as Array).has("capucha"))
+	_ok("5 lo puesto que guarda la partida es el uniforme entero", (d["ropa_puesta"] as Array) == ["capucha"], str(d["ropa_puesta"]))
 	# 12/11 (Pablo: «se ven mallas estiradas, agujeros»): poner una prenda quita la que ocupaba su ranura (al cargar una partida con el loberno, la túnica del
 	# lobo se ponía encima de la de viaje) y el cargado de la partida quita antes todo lo de serie.
 	var pj2 := Pj3D.new()

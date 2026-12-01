@@ -43,10 +43,14 @@ const TRIS_PRENDA_MIN: int = 7000
 ## capa lleva ~12 400 y la capucha ~7 600; la túnica ~9 000.
 const TRIS_PRENDA_MAX: Dictionary = {"tunica": 12000, "capa_verde": 14000, "capucha_verde": 9500}
 ## Zonas del cuerpo (Ropa3D, herramientas/partir_base_zonas.gd) y las que tapa cada prenda puesta.
-const ZONAS_CUERPO: Array = ["cabeza", "pelo", "torso", "chaleco", "cinturon", "brazos", "piernas", "botas", "bullon", "pelo_sumicio"]
-const ZONAS_TAPADAS_TODAS: Array = ["pelo", "chaleco", "cinturon"]
-const ZONAS_TAPADAS_TUNICA: Array = ["chaleco", "cinturon"]
-const ZONAS_TAPADAS_CAPUCHA: Array = ["pelo"]
+## 1/12: zonas de herramientas/partir_base_zonas.gd tras la capucha roja de una pieza (orejas, pelo_verde y pelo_bajo aparte).
+## El maniquí no tiene chaleco ni cinturón (19/11): esas zonas quedan sin triángulos y no salen como superficie, y la túnica no apaga nada.
+const ZONAS_CUERPO: Array = ["cabeza", "pelo", "torso", "brazos", "piernas", "botas", "bullon", "pelo_sumicio", "orejas", "pelo_verde", "pelo_bajo"]
+const ZONAS_TAPADAS_TODAS: Array = ["pelo", "orejas", "pelo_bajo"]
+const ZONAS_TAPADAS_TUNICA: Array = []
+const ZONAS_TAPADAS_CAPUCHA: Array = ["pelo", "orejas", "pelo_bajo"]
+## La capucha roja de Sumicio (capa y capucha en una pieza) deja ver las orejas, que quedan dentro de la tela.
+const ZONAS_TAPADAS_SUMICIO: Array = ["pelo", "pelo_bajo"]
 ## Capa y brazos: peso mínimo en el brazo de algún vértice del hombro de la capa, y cuánto se aparta (u del modelo) un vértice de la capa al levantar el brazo.
 const CAPA_PESO_BRAZO_MIN: float = 0.25
 const CAPA_BRAZO_ARRIBA_GRADOS: float = 125.0
@@ -262,7 +266,7 @@ func _prueba_zonas(p: Pj3D) -> void:
 	p.quitar_ropa("capucha_verde")
 	_ok(Ropa3D.zonas_apagadas(p).is_empty(), "sin prendas no se apaga ninguna zona (apagadas: %s)" % [Ropa3D.zonas_apagadas(p)])
 	p.poner_ropa("capucha")
-	_ok(_mismos(Ropa3D.zonas_apagadas(p), ["pelo", "pelo_sumicio"]), "Sumicio oculta también su zona de pelo")
+	_ok(_mismos(Ropa3D.zonas_apagadas(p), ZONAS_TAPADAS_SUMICIO), "la capucha de Sumicio apaga %s (apagadas: %s)" % [ZONAS_TAPADAS_SUMICIO, Ropa3D.zonas_apagadas(p)])
 	p.quitar_ropa("capucha")
 	_ok(Ropa3D.zonas_apagadas(p).is_empty(), "al quitar la capucha de Sumicio vuelve todo el pelo")
 	p.poner_ropa("capa_verde")

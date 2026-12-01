@@ -2,24 +2,23 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://beicbj0lc1k7t"
-path.s3tc="res://.godot/imported/ropa_capucha_ropa_albedo.jpg-dd1adaa5b993e82ded2b1b480a268c6b.s3tc.ctex"
+uid="uid://cx7351nc5lq4f"
+path="res://.godot/imported/ropa_capucha_ropa_albedo.jpg-dd1adaa5b993e82ded2b1b480a268c6b.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 generator_parameters={
-"md5": "6de11a9294365affc3cab4a0e47103c0"
+"md5": "75883b8a4917fbfd1ca2ad3b16727651"
 }
 
 [deps]
 
 source_file="res://arte/modelos/ropa_capucha_ropa_albedo.jpg"
-dest_files=["res://.godot/imported/ropa_capucha_ropa_albedo.jpg-dd1adaa5b993e82ded2b1b480a268c6b.s3tc.ctex"]
+dest_files=["res://.godot/imported/ropa_capucha_ropa_albedo.jpg-dd1adaa5b993e82ded2b1b480a268c6b.ctex"]
 
 [params]
 
-compress/mode=2
+compress/mode=0
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -41,4 +40,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=0
+detect_3d/compress_to=1

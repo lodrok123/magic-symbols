@@ -1,0 +1,39 @@
+{
+	"_prendas": ["capa"],
+	"_notas": [
+		"1/12 (Pablo: «prueba, no separes la capa»): capa-caperuza roja en UNA pieza, del concepto de Pablo del 1/12 (arte/meshy/PROMPTS_CAPUCHA_ROJA.md, versión 2).",
+		"Entrada: Meshy_AI_Crimson_Hooded_Cape_20261201_texture.glb, normalizado a ±0,5 en alto, de frente hacia -Y en Blender. Se monta entera como `capucha`",
+		"(tapa el pelo) y el uniforme deja de llevar `capa` aparte. Sin muelles: CapaMuelles3D quita el peso de Head a la capa y la capucha dejaría de seguir a la cabeza.",
+		"Perfil: la capucha de Meshy es estrecha de lado (±0,24) y honda (±0,42 con la punta); la cabeza de la jugadora es ancha: X ×1,6 en la capucha y Y ×0,85–0,9.",
+		"La capelina de Meshy está adelantada 0,145 respecto al centro de la caja (la capucha y su punta tiran hacia atrás): el 4.º valor la centra en el cuerpo.",
+		"Nudos: -0,50 bajo de la capelina (codo, 0,86), -0,25 su parte alta, -0,12 el cuello (lo más estrecho), 0,00–0,45 la capucha, 0,50 la cima (1,77; máx 1,78).",
+		"1/12, 2.ª pasada: cuello de 1,20 a 1,14 (y la parte alta de la capelina a 1,04, el paso de cabeza a torso a 1,06–1,18): la V del ribete tapaba la barbilla",
+		"con la cabeza a 0,80. Tras encajar, `tools/punta_capucha_pieza.py <carpeta> -0.36 0.3` pone la punta entera en Head y la recoge hacia la espalda (z ≥ −0,44).",
+		"1/12, 3.ª pasada (Pablo: «ajusta la capelina con los brazos arriba»): `brazo.peso` de 0,9 a 0,45. Sin muelles (quitarían la cabeza a la capucha), con 0,9 los",
+		"lados de la capelina subían con el brazo hasta taparle la cara; a cambio el brazo atraviesa algo más la tela al moverlo."
+	],
+	"capa": {
+		"tris": 9000,
+		"parte": "todo",
+		"perfil": [
+			[-0.50, 0.86, [1.12, 1.00, 1.00], 0.145],
+			[-0.25, 1.04, [1.25, 1.00, 1.00], 0.13],
+			[-0.12, 1.14, [1.60, 1.00, 1.00], 0.10],
+			[0.00, 1.27, [1.60, 0.95, 0.85], 0.03],
+			[0.15, 1.45, [1.60, 0.90, 0.85], 0.0],
+			[0.30, 1.60, [1.60, 0.90, 0.85], 0.0],
+			[0.45, 1.73, [1.50, 0.90, 0.85], 0.0],
+			[0.50, 1.77, [1.50, 0.90, 0.85], 0.0]
+		],
+		"nivela_borde": {"z": 0.86, "z_hasta": 0.98, "sectores": 48},
+		"destino": [0.0, 0.0, 0.0],
+		"margen": 0.016,
+		"normal_suave": true,
+		"profundidad_max": 0.06,
+		"pasadas_piel": 8,
+		"margen_casco": 0.012,
+		"cabeza": {"huesos": ["mixamorig_Head"], "a": "mixamorig_Spine2", "z0": 1.06, "z1": 1.18},
+		"brazo": {"x0": 0.03, "x1": 0.22, "peso": 0.45, "z_baja0": 1.10, "z_baja1": 1.22, "parte_clavicula": 0.3,
+			"borde": {"z0": 0.87, "z1": 1.10, "y0": -0.20, "y1": 0.0, "quita_brazo": 0.9, "pasadas": 60}}
+	}
+}
