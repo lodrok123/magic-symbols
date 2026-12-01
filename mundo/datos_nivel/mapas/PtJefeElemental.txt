@@ -1,16 +1,16 @@
 ########################
 ########################
 #########......#########
-########........########
+########T......T########
 #######....~~....#######
-######............######
+######T..........T######
 ######............######
 ######.S..........######
 ######............######
 ######............######
-######............######
+######T..........T######
 #######....~~....#######
-########........########
+########T......T########
 #########......#########
 ########################
 ########################
@@ -22,7 +22,7 @@
 ;  que además mantiene al jefe siempre en pantalla (prueba_test2 `camara_tambien_ver`: centra a los dos y abre el zoom lo justo).
 ;  Escena: escenas/PruebaPtJefeElemental.tscn. Pruebas: herramientas/prueba_elemental_jefe.gd y comprobar_escena_jefe_elemental.gd.
 ; ======================================================================================================================
-; # pared · . suelo · ~ charca (agua) · S inicio
+; # pared · . suelo · ~ charca (agua) · S inicio · T brasero de cueva (antorcha, encendido de serie)
 ;
 ; zona 1,1..22,14 cueva mezcla=0.8 rotulo=PtJefeElemental
 ;
@@ -31,3 +31,13 @@
 ; pieza inicio entrada 7 7
 ; (el parámetro `epiteto=` solo admite letras sin acentos y «_»; sin él sale el de serie, «Guardián de la boca de la cueva»)
 ; pieza jefe elemental_jefe 15 7 nombre=Elemental_del_bosque
+;
+; 1/12 (Pablo, «antorchas alrededor de su arena para que haya luz ambiental»): ocho braseros de cueva encendidos en el borde del círculo
+; pieza antorcha_1 brasero 8 3 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_2 brasero 15 3 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_3 brasero 6 5 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_4 brasero 17 5 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_5 brasero 6 10 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_6 brasero 17 10 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_7 brasero 8 12 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_8 brasero 15 12 modelo=cueva encendido=si luz=2.2
