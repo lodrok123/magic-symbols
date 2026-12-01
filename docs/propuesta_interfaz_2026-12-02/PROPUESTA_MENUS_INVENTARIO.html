@@ -1,0 +1,392 @@
+<title>Menús e inventario de Magic Symbols</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700&family=Alegreya+SC:wght@500;700&display=swap">
+<style>
+/* Maqueta: columna de lectura con láminas de pergamino; las opciones se comparan en pestañas como las del propio menú del juego */
+:root{
+  --papel:#efe6d4; --papel-2:#f6efe1; --cuero:#6b4426; --tinta:#4e3a26; --tinta-suave:#7d6a55;
+  --dorado:#c9962b; --dorado-suave:#f1cc80; --linea:#cdbb9c; --fondo:#e5dccb;
+  --ok:#4f7a3a; --aviso:#b5652b; --mal:#a3402f;
+  --f-titulo:"Alegreya SC", Georgia, serif; --f-texto:"Alegreya Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --papel:#2d241b; --papel-2:#372c21; --cuero:#1d150e; --tinta:#efe2c9; --tinta-suave:#bba98c;
+  --dorado:#e0ad48; --dorado-suave:#6d5222; --linea:#5a4a37; --fondo:#211a13;
+  --ok:#8cbf6e; --aviso:#e39a5c; --mal:#e07a66; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --papel:#2d241b; --papel-2:#372c21; --cuero:#1d150e; --tinta:#efe2c9; --tinta-suave:#bba98c;
+  --dorado:#e0ad48; --dorado-suave:#6d5222; --linea:#5a4a37; --fondo:#211a13;
+  --ok:#8cbf6e; --aviso:#e39a5c; --mal:#e07a66; color-scheme:dark}
+body{background:var(--fondo);color:var(--tinta);font-family:var(--f-texto);font-size:17px;line-height:1.5}
+.pagina{max-width:1040px;margin:0 auto;padding-block:32px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:28px}
+h1,h2,h3{font-family:var(--f-titulo);font-weight:700;text-wrap:balance;margin:0;line-height:1.15}
+h1{font-size:2.2rem}
+h2{font-size:1.55rem}
+h3{font-size:1.15rem}
+p{margin:0;max-width:68ch}
+.sub{color:var(--tinta-suave)}
+.lamina{background:var(--papel);border:3px solid var(--cuero);border-radius:14px;padding:22px clamp(16px,3vw,30px);display:grid;gap:16px;box-shadow:inset 0 0 0 2px var(--papel),inset 0 0 0 4px var(--linea)}
+.cabecera{display:grid;gap:8px}
+.etiqueta{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--dorado);font-weight:700}
+ul{margin:0;padding-left:1.2em;display:grid;gap:6px}
+li{max-width:70ch}
+code{font-size:.88em;background:var(--papel-2);border:1px solid var(--linea);border-radius:4px;padding:0 4px}
+/* Tablas */
+.tabla{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.95rem;min-width:560px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--linea);vertical-align:top}
+th{font-weight:700;color:var(--tinta-suave);font-size:.82rem;letter-spacing:.05em;text-transform:uppercase}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.8rem;font-weight:700;border:1px solid currentColor;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.aviso{color:var(--aviso)} .pill.mal{color:var(--mal)}
+/* Capturas */
+.capturas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+figure{margin:0;display:grid;gap:6px}
+figure img{border-radius:8px;border:1px solid var(--linea);display:block;width:100%;height:auto}
+figcaption{font-size:.88rem;color:var(--tinta-suave)}
+.problemas{display:grid;gap:10px;counter-reset:p}
+.problema{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start}
+.problema b{font-weight:700}
+.marca{width:10px;height:10px;border-radius:50%;margin-top:.45em;background:var(--mal)}
+.marca.m{background:var(--aviso)}
+/* Juegos */
+.juegos{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.juego{background:var(--papel-2);border:1px solid var(--linea);border-radius:10px;padding:12px 14px;display:grid;gap:4px;align-content:start}
+.juego h3{font-size:1.02rem}
+.juego .copiar{font-size:.92rem;color:var(--tinta)}
+.juego .copiar::before{content:"Para nosotros: ";font-weight:700;color:var(--dorado)}
+/* Pestañas de opciones */
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-weight:700;color:var(--tinta);background:var(--papel-2);border:2px solid var(--linea);border-radius:10px;padding:8px 14px;cursor:pointer;display:grid;text-align:left;gap:0}
+.tab small{font-weight:400;color:var(--tinta-suave)}
+.tab[aria-selected="true"]{border-color:var(--dorado);background:var(--dorado-suave)}
+.tab:focus-visible{outline:3px solid var(--dorado);outline-offset:2px}
+.opcion{display:grid;gap:16px}
+.ficha{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.ficha > div{display:grid;gap:6px;align-content:start}
+.coste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem}
+/* ===== Maquetas: imitan el menú del juego ===== */
+.maqueta-marco{overflow-x:auto;padding-bottom:4px}
+.mq{width:760px;background:#efe6d4;color:#4e3a26;border:6px solid #6b4426;border-radius:16px;padding:16px 20px;display:grid;gap:12px;font-size:14px;line-height:1.3;box-shadow:inset 0 0 0 2px #efe6d4,inset 0 0 0 3px #b99b6f}
+.mq .t{font-family:var(--f-titulo);font-size:22px}
+.mq .s{color:#8a7660;font-size:12px}
+.mq .fila{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mq .pst{padding:4px 10px;border-radius:8px;color:#6d5a45}
+.mq .pst.on{border:2px solid #c9962b;background:#f6e3b8;color:#4e3a26;font-weight:700}
+.mq .tecla{border:1px solid #6b4426;background:#6b4426;color:#f6efe1;border-radius:6px;padding:0 6px;font-size:12px}
+.mq .chip{border:1px solid #b99b6f;border-radius:999px;padding:1px 10px;font-size:12px}
+.mq .chip.on{background:#4e3a26;color:#f6efe1;border-color:#4e3a26}
+.mq .cuerpo{display:grid;grid-template-columns:auto 1fr;gap:14px}
+.mq .rej{display:grid;grid-template-columns:repeat(6,48px);gap:6px;align-content:start}
+.mq .h{width:48px;height:48px;border-radius:9px;border:2px solid #b99b6f;background:#f6efe1;position:relative;display:grid;place-items:center}
+.mq .h.vacio{border-style:dashed;background:transparent}
+.mq .h.sel{border-color:#c9962b;box-shadow:0 0 0 2px #f1cc80}
+.mq .h .n{position:absolute;right:3px;bottom:0;font-size:11px;font-weight:700}
+.mq .h .nuevo{position:absolute;left:3px;top:3px;width:8px;height:8px;border-radius:50%;background:#c0492f}
+.mq .h .tq{position:absolute;right:-5px;top:-7px;font-size:10px;background:#6b4426;color:#fff;border-radius:5px;padding:0 4px}
+.mq .ic{width:24px;height:24px;border-radius:50%}
+.mq .ic.pot{border-radius:40% 40% 50% 50%}
+.mq .det{border:2px solid #b99b6f;border-radius:12px;padding:12px;display:grid;gap:6px;align-content:start;background:#f6efe1}
+.mq .det .grande{width:64px;height:64px;border-radius:12px;background:#efe6d4;border:2px solid #b99b6f;display:grid;place-items:center;justify-self:center}
+.mq .det .grande .ic{width:38px;height:38px}
+.mq .acc{display:flex;gap:6px;flex-wrap:wrap}
+.mq .btn{border:1px solid #6b4426;border-radius:8px;padding:2px 8px;font-size:12px;background:#efe6d4}
+.mq .btn.p{background:#c36a43;color:#fff;border-color:#8e4428}
+.mq .pie{font-size:12px;color:#8a7660;text-align:center}
+.mq .gris{opacity:.35;filter:grayscale(1)}
+.mq .cord{display:flex;gap:6px;align-items:center;border-top:2px dotted #8a6a45;padding-top:8px}
+.mq .bolsillo{border:2px solid #8a6a45;border-radius:14px 14px 20px 20px;padding:10px;display:grid;gap:6px;background:#e6d6b8}
+.mq .bolsillo .lbl{font-size:12px;font-weight:700;color:#6b4426}
+.mq .libro{display:grid;grid-template-columns:1fr 1fr;gap:0;border-radius:6px;overflow:hidden;border:2px solid #3f6b3a;background:#3f6b3a;padding:6px;position:relative}
+.mq .libro .hoja{background:#f3ead6;padding:12px;min-height:200px;display:grid;gap:6px;align-content:start}
+.mq .libro .hoja + .hoja{border-left:1px solid #cdbb9c}
+.mq .cintas{position:absolute;right:-2px;top:16px;display:grid;gap:4px}
+.mq .cinta{writing-mode:vertical-rl;font-size:11px;padding:6px 2px;border-radius:0 6px 6px 0;color:#fff;transform:translateX(100%)}
+.mq .glifo{font-size:22px;font-family:serif;color:#6b4426}
+.mq .tres{display:grid;grid-template-columns:200px 1fr 190px;gap:12px}
+.mq .col{display:grid;gap:8px;align-content:start}
+.mq .caja{border:2px solid #b99b6f;border-radius:10px;padding:8px;background:#f6efe1;display:grid;gap:6px}
+.mq .eq{display:flex;gap:8px;align-items:center}
+.mq .mapa{height:90px;border-radius:8px;background:repeating-linear-gradient(45deg,#e6d6b8 0 6px,#efe6d4 6px 12px);border:1px solid #b99b6f;position:relative}
+.mq .mapa::after{content:"";position:absolute;left:46%;top:40%;width:10px;height:10px;border-radius:50%;background:#c0492f;box-shadow:0 0 0 3px #f6e3b8}
+.mq .abanico{display:flex;gap:10px;justify-content:center;align-items:flex-end;padding:12px;background:rgba(40,30,20,.75);border-radius:12px}
+.mq .abanico .h{background:#f6efe1}
+.mq .abanico .h:nth-child(1),.mq .abanico .h:nth-child(5){transform:translateY(-6px)}
+.mq .abanico .h:nth-child(3){transform:translateY(8px) scale(1.15);border-color:#c9962b}
+.nota-mq{font-size:.88rem;color:var(--tinta-suave)}
+.recom{border-left:5px solid var(--dorado);padding:4px 0 4px 16px;display:grid;gap:8px}
+.pasos{display:grid;gap:10px}
+.paso{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+.paso .num{font-family:var(--f-titulo);font-size:1.3rem;color:var(--dorado);line-height:1.2}
+.fuentes{font-size:.85rem;color:var(--tinta-suave);display:flex;flex-wrap:wrap;gap:4px 14px}
+.fuentes a{color:var(--tinta-suave)}
+@media (prefers-reduced-motion: no-preference){.tab{transition:background .15s,border-color .15s}}
+</style>
+
+<main class="pagina">
+
+<header class="cabecera">
+  <span class="etiqueta">Revisión de interfaz · 2 de diciembre de 2026</span>
+  <h1>Menús e inventario de Magic Symbols</h1>
+  <p class="sub">He capturado los menús tal como están hoy, he mirado cómo lo resuelven nueve juegos parecidos y propongo tres direcciones con maqueta. Al final, lo que recomiendo y las decisiones que te tocan a ti.</p>
+</header>
+
+<!-- ============ SONIDOS ============ -->
+<section class="lamina" aria-labelledby="t-sonidos">
+  <h2 id="t-sonidos">Sonidos del inventario: funcionan y son sutiles</h2>
+  <p>He pasado la prueba de la mochila sobre el Bosque real (<code>prueba_mochila_sensacion</code>), que cuenta cada sonido y mide sus dB, y las de tienda y cofre. Todos los sonidos de la interfaz van además al bus «Interfaz», que baja otros 6 dB: el tic de mover el cursor queda a −26 dB en total.</p>
+  <div class="tabla"><table>
+    <thead><tr><th>Acción</th><th>Sonido</th><th>Nivel</th><th>Estado</th></tr></thead>
+    <tbody>
+      <tr><td>Abrir y cerrar la mochila (I)</td><td>bolsa de tela; al cerrar, más grave (tono ×0,85)</td><td class="num">−10 dB</td><td><span class="pill ok">suena</span></td></tr>
+      <tr><td>Mover el cursor entre huecos</td><td>clic Kenney, uno por movimiento</td><td class="num">−20 dB</td><td><span class="pill ok">suena</span></td></tr>
+      <tr><td>Cambiar de pestaña (Q / E)</td><td>página corta</td><td class="num">−14 dB</td><td><span class="pill ok">suena</span></td></tr>
+      <tr><td>Equipar un consumible (Enter)</td><td>equipar, variante 2 aprobada</td><td class="num">−12 dB</td><td><span class="pill ok">suena</span></td></tr>
+      <tr><td>Enter sobre un material u objeto clave</td><td>rechazo sutil, opción C aprobada</td><td class="num">−14 dB</td><td><span class="pill ok">suena</span></td></tr>
+      <tr><td>Entra oro con el menú abierto</td><td>monedas</td><td class="num">−14 dB</td><td><span class="pill ok">suena</span></td></tr>
+      <tr><td>Abrir Misiones (J)</td><td>libro que se abre y se cierra</td><td class="num">−7 dB</td><td><span class="pill ok">suena</span></td></tr>
+      <tr><td>Tienda y cofre mágico</td><td>clic, compra o venta, rechazo</td><td class="num">catálogo</td><td><span class="pill ok">pruebas pasan</span></td></tr>
+      <tr><td>Con «Sensación» apagada</td><td>se quitan animaciones, los sonidos siguen</td><td class="num">—</td><td><span class="pill ok">suena</span></td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li><b>Dos fallos en la prueba, y los dos vienen de la prueba, no del sonido.</b> Espera 20 huecos y ahora hay 24 (6 × 4 desde el 14/11). También espera que el clic varíe de tono un ±4 %, pero el clic aprobado en la escucha va con tono fijo. Hay que poner la prueba al día; no lo he tocado sin que lo digas.</li>
+    <li><b>Qué he comprobado.</b> En modo sin ventana se cuenta cada sonido y se lee su nivel, pero no se oye. Las pruebas de tienda y cofre comprueban que funcionan; sus sonidos los he revisado leyendo el código, no con registro.</li>
+    <li><b>Ojo: no está guardado en git.</b> Las marcas «validado» de estos sonidos en <code>nucleo/sfx.gd</code> están en tu copia de trabajo sin commit (vienen de la sesión de SFX). Sirven para que ninguna llamada antigua suba el volumen aprobado.</li>
+    <li><b>Una idea de los otros juegos, para que decidas.</b> Al mantener una flecha pulsada, un clic siempre idéntico suena a traqueteo. Un ±3 % de tono lo suaviza sin hacerlo más fuerte.</li>
+  </ul>
+</section>
+
+<!-- ============ DIAGNÓSTICO ============ -->
+<section class="lamina" aria-labelledby="t-hoy">
+  <h2 id="t-hoy">Cómo está hoy</h2>
+  <p>Ahora mismo hay tres estilos visuales distintos. Las mismas cosas se ven de forma distinta según la pantalla, y un tercio de las pestañas está vacío.</p>
+  <div class="capturas">
+    <figure><img src="img/pestana_0_inventario.png" alt="Inventario: rejilla de 6 por 4 con panel de detalle a la derecha" loading="lazy"><figcaption>Inventario. El icono del detalle no es el del hueco, y 12 de los 24 huecos están bloqueados.</figcaption></figure>
+    <figure><img src="img/pestana_2_grimorio.png" alt="Pestaña Grimorio con el aviso Próximamente" loading="lazy"><figcaption>Grimorio, Síntesis y Ajustes: «Próximamente», aunque las tres cosas ya existen en otro sitio.</figcaption></figure>
+    <figure><img src="img/pausa.png" alt="Menú de pausa oscuro con deslizadores de volumen" loading="lazy"><figcaption>Pausa: panel oscuro con otro estilo. Aquí están los ajustes que faltan en la pestaña Ajustes.</figcaption></figure>
+    <figure><img src="img/sintesis.png" alt="Pantalla de síntesis con el tema por defecto de Godot" loading="lazy"><figcaption>Síntesis: tema por defecto de Godot. 5 de 7 objetos sin icono, y «flor» sale con su id en minúscula.</figcaption></figure>
+    <figure><img src="img/tienda.png" alt="Tienda del alquimista en pergamino con lista y detalle" loading="lazy"><figcaption>Tienda: es la pantalla mejor resuelta, pero usa una lista y el inventario una rejilla.</figcaption></figure>
+    <figure><img src="img/almacen.png" alt="Cofre mágico con dos columnas de lista" loading="lazy"><figcaption>Cofre mágico: listas de nuevo. La columna del cofre vacío ocupa media pantalla.</figcaption></figure>
+  </div>
+  <div class="problemas">
+    <div class="problema"><span class="marca"></span><div><b>Pestañas muertas.</b> De las 8 pestañas, 3 dicen «Próximamente». El Grimorio ya es el libro verde (T), la Síntesis es su propia pantalla en el caldero y los Ajustes están en la pausa. El menú promete cosas que el juego ya hace en otro sitio.</div></div>
+    <div class="problema"><span class="marca"></span><div><b>Tres estilos.</b> El pergamino del inventario, la tienda y el cofre; el panel oscuro de la pausa; y el tema por defecto de la síntesis. La síntesis es la que más se nota: parece una herramienta de depuración.</div></div>
+    <div class="problema"><span class="marca"></span><div><b>Un objeto, dos dibujos.</b> En el hueco, las bayas son un racimo pintado. En el detalle, tres círculos sobre un cuadrado negro. Pasa lo mismo con cada objeto que tiene icono pintado.</div></div>
+    <div class="problema"><span class="marca m"></span><div><b>Rejilla poco útil.</b> Se ven 12 huecos bloqueados que no aportan nada. Todo va mezclado, sin filtro por tipo ni marca de «nuevo». «Usos conocidos» dice «Ingrediente de síntesis (próximamente)», aunque la síntesis ya existe.</div></div>
+    <div class="problema"><span class="marca m"></span><div><b>Cada pantalla explica los controles a su manera.</b> «[Q/E] pestaña», «Tab» encima de un botón, «Esc · Salir», «Cerrar · Esc». Cada pantalla tiene su propia forma.</div></div>
+    <div class="problema"><span class="marca m"></span><div><b>Síntesis y cofre no se hablan.</b> La síntesis solo lee la mochila. En Little Witch in the Woods es la queja número uno: guardas algo en el cofre y luego no puedes usarlo para sintetizar.</div></div>
+  </div>
+</section>
+
+<!-- ============ REFERENCIAS ============ -->
+<section class="lamina" aria-labelledby="t-otros">
+  <h2 id="t-otros">Qué hacen juegos parecidos</h2>
+  <div class="juegos">
+    <div class="juego"><h3>Zelda: Echoes of Wisdom</h3><p>Es nuestra referencia actual: pestañas, rejilla y detalle. Lo más criticado fue la fila larga de ecos, que tuvo que arreglar un parche con favoritos.</p><p class="copiar">favoritos y «último usado» en cuanto haya más de unos 20 objetos.</p></div>
+    <div class="juego"><h3>Link's Awakening (2019)</h3><p>Una sola subpantalla. Cada objeto clave tiene su sitio fijo, y un hueco vacío es algo que aún te falta.</p><p class="copiar">huecos fijos para los objetos clave, con su silueta en gris hasta tenerlos.</p></div>
+    <div class="juego"><h3>Tears of the Kingdom</h3><p>Mantienes un botón, eliges en un abanico con el stick y sueltas. Ordenas siempre con la misma tecla.</p><p class="copiar">elegir un consumible sin abrir el menú.</p></div>
+    <div class="juego"><h3>Ni no Kuni</h3><p>El libro del mago guarda hechizos, bestiario y objetos, y tiene páginas perdidas que buscar.</p><p class="copiar">el libro verde como casa del grimorio, las misiones y el bestiario.</p></div>
+    <div class="juego"><h3>Tunic</h3><p>El manual es un objeto del mundo: sus páginas se encuentran y explican mecánicas de verdad. Pero a veces calla lo básico.</p><p class="copiar">páginas del libro como coleccionable, con los controles siempre a la vista.</p></div>
+    <div class="juego"><h3>Hades</h3><p>Cada menú es un objeto del mundo, con su propio sonido. Las decisiones se toman entre 2 o 3 cartas grandes.</p><p class="copiar">un sonido distinto para la bolsa, el libro y el caldero (ya lo tenemos a medias).</p></div>
+    <div class="juego"><h3>Hollow Knight</h3><p>Una pantalla por pestaña. El coste se ve en el propio hueco. El mapa se pasa a limpio al descansar.</p><p class="copiar">que el mapa que se dibuja andando se «pase a limpio» en el banco o la hoguera.</p></div>
+    <div class="juego"><h3>Atelier Ryza</h3><p>Al elegir un hueco de la receta, la lista se filtra sola a lo que encaja. Tiene botón de rellenar automático.</p><p class="copiar">síntesis con filtro automático, que lea de la mochila y del cofre.</p></div>
+    <div class="juego"><h3>Dredge</h3><p>Rejilla con formas: el espacio es tensión.</p><p class="copiar">no para nosotros. El juego es blando, y llenar la mochila no debe agobiar.</p></div>
+  </div>
+</section>
+
+<!-- ============ OPCIONES ============ -->
+<section class="lamina" aria-labelledby="t-opciones">
+  <h2 id="t-opciones">Tres direcciones</h2>
+  <p>Las tres usan el pergamino del juego. Lo que cambia es dónde vive cada cosa. Las maquetas son esquemas para comparar, no arte final.</p>
+  <div class="tabs" role="tablist" aria-label="Opciones">
+    <button class="tab" role="tab" id="tab-a" aria-controls="op-a" aria-selected="true">A · Un solo pergamino<small>Pulir lo que hay</small></button>
+    <button class="tab" role="tab" id="tab-b" aria-controls="op-b" aria-selected="false">B · La bolsa y el libro<small>Dos objetos del mundo</small></button>
+    <button class="tab" role="tab" id="tab-c" aria-controls="op-c" aria-selected="false">C · Mesa de aventura<small>Todo en una pantalla</small></button>
+  </div>
+
+  <!-- A -->
+  <div class="opcion" role="tabpanel" id="op-a" aria-labelledby="tab-a">
+    <div class="maqueta-marco"><div class="mq" aria-label="Maqueta de la opción A">
+      <div class="fila" style="justify-content:space-between"><div><div class="t">Inventario</div><div class="s">Tus objetos y consumibles</div></div><div class="fila s">Tintero 0/3 · Savia 3/3 · <b style="color:#4e3a26">85 oro</b></div></div>
+      <div class="fila"><span class="tecla">Q</span><span class="pst on">Inventario</span><span class="pst">Vestuario</span><span class="pst">Mapa</span><span class="pst">Misiones</span><span class="pst">Diario</span><span class="tecla">E</span></div>
+      <div class="fila"><span class="chip on">Todo</span><span class="chip">Consumibles 3</span><span class="chip">Materiales 4</span><span class="chip">Clave 1</span><span class="s" style="margin-left:auto">R · ordenar: tipo</span></div>
+      <div class="cuerpo">
+        <div class="rej">
+          <div class="h sel"><span class="ic pot" style="background:#c8423a"></span><span class="n">2</span><span class="tq">Q</span></div>
+          <div class="h"><span class="ic pot" style="background:#5aa84a"></span><span class="n">1</span></div>
+          <div class="h"><span class="ic pot" style="background:#3d7fd0"></span><span class="n">2</span><span class="nuevo"></span></div>
+          <div class="h"><span class="ic" style="background:#b8333d"></span><span class="n">5</span></div>
+          <div class="h"><span class="ic" style="background:#d8c9a8"></span><span class="n">3</span></div>
+          <div class="h"><span class="ic" style="background:#8d8d8d"></span><span class="n">4</span></div>
+          <div class="h"><span class="ic" style="background:#e6b0d0"></span><span class="n">2</span><span class="nuevo"></span></div>
+          <div class="h vacio"></div><div class="h vacio"></div><div class="h vacio"></div><div class="h vacio"></div><div class="h vacio"></div>
+          <div class="s" style="grid-column:1/-1">7 / 12 huecos · sin filas bloqueadas a la vista</div>
+        </div>
+        <div class="det">
+          <div class="grande"><span class="ic pot" style="background:#c8423a"></span></div>
+          <b style="text-align:center;font-size:16px">Poción de vida</b>
+          <span class="s" style="text-align:center">Consumible · equipada en Q</span>
+          <span>Cura 40 de vida al beberla, 1,5 s quieta; un golpe la interrumpe.</span>
+          <span class="s">Usos: se hace en el caldero (receta real del juego).</span>
+          <div class="acc"><span class="btn p">Enter · Beber</span><span class="btn">Q · Equipar</span><span class="btn">Al cofre</span></div>
+        </div>
+      </div>
+      <div class="pie">Q E pestaña · ↑↓←→ elegir · Enter usar · R ordenar · I / Esc cerrar</div>
+    </div></div>
+    <div class="ficha">
+      <div><h3>Qué cambia</h3><ul>
+        <li>De 8 pestañas a 5: fuera Grimorio, Síntesis y Ajustes; Estadísticas pasa a llamarse «Diario».</li>
+        <li>El inventario solo enseña los huecos que tienes, más una línea que dice cómo crecer.</li>
+        <li>Filtros por tipo, «R» para ordenar, punto rojo de «nuevo», y la letra Q sobre lo equipado.</li>
+        <li>El icono del detalle es el mismo dibujo del hueco, en grande.</li>
+        <li>Pausa, síntesis, tienda y cofre pasan al mismo pergamino, con el mismo pie de controles.</li>
+      </ul></div>
+      <div><h3>A favor y en contra</h3><ul>
+        <li>Es lo más barato: casi todo es cambiar lo que ya hay. Se nota en el siguiente playtest.</li>
+        <li>No rompe nada de lo que ya funciona (pruebas, atajos I y J).</li>
+        <li>En contra: sigue siendo «el menú de Echoes of Wisdom». El libro verde, que es lo que hace único al juego, queda aparte.</li>
+      </ul>
+      <div class="coste"><span class="pill ok">coste bajo</span><span class="sub">unas 2–3 tareas</span></div></div>
+    </div>
+  </div>
+
+  <!-- B -->
+  <div class="opcion" role="tabpanel" id="op-b" aria-labelledby="tab-b" hidden>
+    <div class="maqueta-marco"><div class="mq" aria-label="Maqueta de la opción B, la bolsa">
+      <div class="fila" style="justify-content:space-between"><div><div class="t">La bolsa</div><div class="s">I · lo que llevas encima</div></div><b>85 oro</b></div>
+      <div style="display:grid;grid-template-columns:200px 1fr 210px;gap:12px">
+        <div class="bolsillo"><span class="lbl">Bolsillo de pociones · Q / R</span>
+          <div class="fila"><div class="h sel"><span class="ic pot" style="background:#c8423a"></span><span class="n">2</span><span class="tq">Q</span></div><div class="h"><span class="ic pot" style="background:#5aa84a"></span><span class="n">1</span></div><div class="h"><span class="ic pot" style="background:#3d7fd0"></span><span class="n">2</span></div></div>
+          <span class="s">3 de 4 hebillas</span></div>
+        <div class="bolsillo"><span class="lbl">Zurrón de materiales</span>
+          <div class="rej" style="grid-template-columns:repeat(5,48px)">
+            <div class="h"><span class="ic" style="background:#b8333d"></span><span class="n">5</span></div><div class="h"><span class="ic" style="background:#d8c9a8"></span><span class="n">3</span></div><div class="h"><span class="ic" style="background:#8d8d8d"></span><span class="n">4</span></div><div class="h"><span class="ic" style="background:#e6b0d0"></span><span class="n">2</span><span class="nuevo"></span></div><div class="h vacio"></div><div class="h vacio"></div><div class="h vacio"></div><div class="h vacio"></div>
+          </div></div>
+        <div class="det"><b>Bayas ×5</b><span class="s">Material común</span><span>Dulces y rojas. Van en la Poción de vida y en el Antídoto.</span><span class="s">En el cofre: 12 más</span></div>
+      </div>
+      <div class="cord"><span class="lbl s" style="font-weight:700;color:#6b4426">Objetos clave</span><div class="h"><span class="ic" style="background:#c9962b"></span></div><div class="h gris"><span class="ic" style="background:#6b4426"></span></div><div class="h gris"><span class="ic" style="background:#6b4426"></span></div><div class="h gris"><span class="ic" style="background:#6b4426"></span></div><span class="s">siluetas: lo que aún no tienes</span></div>
+    </div></div>
+    <div class="maqueta-marco"><div class="mq" style="background:#2f4a2b;border-color:#24361f" aria-label="Maqueta de la opción B, el libro verde">
+      <div class="libro">
+        <div class="hoja"><span class="t" style="font-size:18px">Misiones</span><span class="s">J abre aquí</span><span>◆ <b>Hierbas para Marimanta</b> · 3/5 hierbas</span><span class="s">◇ La Torre Verde · habla con el guarda</span><span class="s">◇ Encargo del alquimista</span></div>
+        <div class="hoja"><span class="s">Hierbas para Marimanta</span><span>Texto de ejemplo: la ficha de la misión con su mapa al lado.</span><div class="mapa"></div><span class="s">Enter · seguir en el HUD</span></div>
+        <div class="cintas"><span class="cinta" style="background:#8e3b2e">Glifos</span><span class="cinta" style="background:#c9962b">Misiones</span><span class="cinta" style="background:#3d6f8e">Mapa</span><span class="cinta" style="background:#6b4426">Bestiario</span><span class="cinta" style="background:#7a6a55">Atuendos</span></div>
+      </div>
+      <div class="pie" style="color:#d9ccb0">T abre en Glifos · J en Misiones · M en Mapa · las cintas son las pestañas</div>
+    </div></div>
+    <div class="ficha">
+      <div><h3>Qué cambia</h3><ul>
+        <li>Dos objetos, cada uno con su sonido: la <b>bolsa</b> (I) para lo que llevas, y el <b>libro verde</b> (T, J, M) para lo que sabes.</li>
+        <li>Bolsa: bolsillo de pociones con huecos fijos atados a Q y R, zurrón de materiales, y un cordel de objetos clave con siluetas (a lo Link's Awakening).</li>
+        <li>Libro: Glifos (lo de ahora), Misiones, Mapa, Bestiario y Atuendos como páginas con cinta de marcapáginas.</li>
+        <li>Pausa queda como tarjeta pequeña: continuar, ajustes, salir.</li>
+        <li>El detalle de un material dice cuántos tienes en el cofre, y la síntesis lee de los dos.</li>
+      </ul></div>
+      <div><h3>A favor y en contra</h3><ul>
+        <li>Desaparecen las pestañas vacías sin esfuerzo: cada cosa está en su objeto.</li>
+        <li>Refuerza la identidad del juego (escribir, libro, tinta) y encaja con las páginas perdidas como coleccionable.</li>
+        <li>En contra: es más trabajo. Hay que mover Misiones y Mapa al libro, y decidir qué pasa con la pausa del libro mientras escribes.</li>
+      </ul>
+      <div class="coste"><span class="pill aviso">coste medio</span><span class="sub">en 3 tandas; la primera es la opción A</span></div></div>
+    </div>
+  </div>
+
+  <!-- C -->
+  <div class="opcion" role="tabpanel" id="op-c" aria-labelledby="tab-c" hidden>
+    <div class="maqueta-marco"><div class="mq" aria-label="Maqueta de la opción C">
+      <div class="fila" style="justify-content:space-between"><div class="t">Equipo</div><span class="s">I · todo en una pantalla · Tab cambia al mapa grande</span></div>
+      <div class="tres">
+        <div class="col">
+          <div class="caja"><span class="s">Equipado</span>
+            <div class="eq"><div class="h sel"><span class="ic pot" style="background:#c8423a"></span><span class="tq">Q</span></div><span>Poción de vida ×2</span></div>
+            <div class="eq"><div class="h"><span class="ic" style="background:#3f6b3a"></span></div><span>Atuendo de viaje</span></div>
+            <div class="eq"><div class="h"><span class="glifo">ᚠ</span></div><span>Página 1 · Fuego</span></div>
+          </div>
+          <div class="caja"><span class="s">Vida 100/120 · Tinta 3/3</span><span class="s">Savia 3/3 · Tintero 0/3</span></div>
+        </div>
+        <div class="col">
+          <div class="fila"><span class="chip on">Consumibles</span><span class="chip">Materiales</span><span class="chip">Clave</span></div>
+          <div class="rej">
+            <div class="h sel"><span class="ic pot" style="background:#c8423a"></span><span class="n">2</span></div><div class="h"><span class="ic pot" style="background:#5aa84a"></span><span class="n">1</span></div><div class="h"><span class="ic pot" style="background:#3d7fd0"></span><span class="n">2</span></div><div class="h vacio"></div><div class="h vacio"></div><div class="h vacio"></div>
+          </div>
+          <div class="caja"><b>Poción de vida</b><span class="s">Cura 40 de vida · Enter equipa · Espacio bebe</span></div>
+        </div>
+        <div class="col">
+          <div class="caja"><span class="s">Bosque 02</span><div class="mapa"></div></div>
+          <div class="caja"><span class="s">Misión seguida</span><span>Hierbas para Marimanta · 3/5</span></div>
+        </div>
+      </div>
+    </div></div>
+    <div class="maqueta-marco"><div class="mq" style="background:transparent;border-color:transparent;box-shadow:none;padding:0" aria-label="Maqueta del abanico rápido">
+      <div class="abanico"><div class="h"><span class="ic pot" style="background:#5aa84a"></span></div><div class="h"><span class="ic pot" style="background:#3d7fd0"></span></div><div class="h"><span class="ic pot" style="background:#c8423a"></span></div><div class="h"><span class="ic pot" style="background:#e08a2c"></span></div><div class="h gris"><span class="ic pot" style="background:#999"></span></div></div>
+      <p class="nota-mq" style="text-align:center;margin-top:6px">En juego: mantener R abre el abanico, ←→ eligen y al soltar queda en Q (como Tears of the Kingdom), sin pausar.</p>
+    </div></div>
+    <div class="ficha">
+      <div><h3>Qué cambia</h3><ul>
+        <li>Desaparecen las pestañas: una pantalla con lo equipado, la mochila filtrada, un mapa pequeño y la misión seguida.</li>
+        <li>Mapa grande y diario de misiones con su propia tecla (M, J).</li>
+        <li>Abanico rápido en juego para cambiar de consumible sin abrir nada.</li>
+      </ul></div>
+      <div><h3>A favor y en contra</h3><ul>
+        <li>Lo más rápido de manejar: todo a un vistazo, pensado ya para el mando.</li>
+        <li>En contra: pantalla densa. A 1152 × 648 ya hay poco sitio, y con más objetos se llena. El libro verde sigue aparte.</li>
+        <li>El abanico vale para cualquiera de las tres opciones.</li>
+      </ul>
+      <div class="coste"><span class="pill aviso">coste medio</span><span class="sub">rehacer el menú de pestañas desde cero</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RECOMENDACIÓN ============ -->
+<section class="lamina" aria-labelledby="t-recom">
+  <h2 id="t-recom">Lo que recomiendo</h2>
+  <div class="recom">
+    <p><b>Ir hacia la B, en tres tandas, empezando por la A.</b> El libro verde es lo que distingue al juego. Si el libro es la casa de los glifos, las misiones y el mapa, las pestañas vacías desaparecen solas y el menú deja de parecer el de otro juego. La primera tanda vale para cualquier camino. Si después del playtest prefieres quedarte ahí, no se pierde nada.</p>
+  </div>
+  <div class="pasos">
+    <div class="paso"><span class="num">1</span><div><b>Arreglos que valen para todo.</b> Quitar las 3 pestañas vacías. Usar el mismo icono en el hueco y en el detalle. Pasar la síntesis y la pausa al pergamino. Unificar el pie de controles. Enseñar solo los huecos que tienes. Rellenar «Usos conocidos» con las recetas reales. Que la síntesis lea también del cofre. Que el menú recuerde la última pestaña y el último hueco.</div></div>
+    <div class="paso"><span class="num">2</span><div><b>La bolsa.</b> Bolsillo de pociones atado a Q y R, zurrón de materiales con filtro por tipo y «nuevo», y cordel de objetos clave con siluetas.</div></div>
+    <div class="paso"><span class="num">3</span><div><b>El libro.</b> Misiones, Mapa, Bestiario y Atuendos como páginas con cinta. J y M abren en su página. Y si te gusta, el abanico rápido de la opción C.</div></div>
+  </div>
+  <h3>Lo que tienes que decidir</h3>
+  <ul>
+    <li>Qué dirección: A, B o C.</li>
+    <li>Si Vestuario se queda en la bolsa (lo que llevas puesto) o pasa al libro (página de Atuendos).</li>
+    <li>Si el clic de mover el cursor lleva un ±3 % de tono, o se queda fijo como se aprobó.</li>
+    <li>Si pongo al día la prueba de la mochila (24 huecos, tono fijo).</li>
+  </ul>
+</section>
+
+<footer class="fuentes" aria-label="Fuentes">
+  <span>Fuentes:</span>
+  <a href="https://www.nintendolife.com/news/2024/11/zelda-echoes-of-wisdom-devs-explain-the-method-behind-the-menu-madness">Nintendo Life · EoW</a>
+  <a href="https://gmtk.substack.com/p/can-i-fix-zeldas-ui-using-unity">GMTK · arreglar el menú de Zelda</a>
+  <a href="https://zeldawiki.wiki/wiki/Quick_Equip">Zelda Wiki · Quick Equip</a>
+  <a href="https://www.gamedeveloper.com/road-to-igf-2023/how-tunic-weaves-wondrous-unknowable-worlds-inspired-by-inscrutable-nes-manuals">Game Developer · Tunic</a>
+  <a href="https://www.koeitecmoamerica.com/manual/ryza/en/4100.html">Manual de Atelier Ryza</a>
+  <a href="https://hollowknight.wiki/w/Map">Hollow Knight Wiki · Mapa</a>
+  <a href="https://vaporlens.app/app/1594940/little_witch_in_the_woods">Reseñas de Little Witch in the Woods</a>
+  <a href="https://sfxengine.com/blog/best-practices-for-game-ui-sounds">Sonido de interfaz</a>
+</footer>
+</main>
+
+<script>
+(function(){
+  var tabs=[].slice.call(document.querySelectorAll('.tab'));
+  function elegir(t){
+    tabs.forEach(function(x){
+      var on=x===t; x.setAttribute('aria-selected',on?'true':'false'); x.tabIndex=on?0:-1;
+      document.getElementById(x.getAttribute('aria-controls')).hidden=!on;
+    });
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){elegir(t)});
+    t.addEventListener('keydown',function(e){
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();var n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];elegir(n);n.focus();}
+    });
+  });
+  elegir(tabs[0]);
+})();
+</script>
