@@ -15,7 +15,7 @@ extends "res://herramientas/escenario_base.gd"
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
-const NUEVOS: Array = ["recolectables", "jarrones_zona", "cofres_variados"]
+const NUEVOS: Array = ["recolectables", "jarrones_zona", "cofres_variados", "fuentes_reactivas"]      # (las fuentes tienen su propia prueba: prueba_generador_fuentes.gd)
 const ENCENDIDOS: Dictionary = {"recolectables": 3.0, "jarrones_zona": true, "cofres_variados": true}
 ## Lo que la demo (fuego, agua y tierra) no tiene: lanzamientos de hielo, rayo, viento o imán, y objetos hechos para eso (aunque en el catálogo estén como utilizables).
 const LANZA_FUERA: Array = ["hielo", "rayo", "viento", "iman", "ruido", "raices"]
@@ -235,11 +235,11 @@ func _revisar_recolectables(titulo: String, m: Dictionary, bioma: String) -> voi
 		if (comp as Array).size() > Generador.RECOLECTABLE_GRUPO_MAX or tipos.size() != 1:
 			grupo_mal.append("%s: %d casillas, %s" % [str(comp[0]), (comp as Array).size(), str(tipos.keys())])
 	_ok("2 %s: %d grupos de 1 a %d plantas del mismo tipo" % [titulo, grupos.size(), Generador.RECOLECTABLE_GRUPO_MAX], grupo_mal.is_empty(), "\n".join(grupo_mal.slice(0, 4)))
-	if seta_var.size() > 1:
+	if seta_var.size() > 0:
 		var distintas: Dictionary = {}
 		for v in seta_var:
 			distintas[v] = true
-		_ok("2 %s: las setas alternan variante (%s)" % [titulo, str(distintas.keys())], distintas.size() > 1)
+		_ok("2 %s: todas las setas son rojas (enlace aceptado del inventario visual; %d setas)" % [titulo, seta_var.size()], distintas.keys() == ["roja"])
 	_ok("2 %s: el mapa pasa la validación del exportador" % titulo, Exportador.validar(m).is_empty(), "\n".join(Exportador.validar(m)))
 
 

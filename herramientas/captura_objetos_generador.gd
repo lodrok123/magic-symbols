@@ -3,11 +3,11 @@ extends "res://herramientas/escenario_base.gd"
 ## planos cercanos, en ángulo de juego, de los claros con recolectables (se lee de `; pieza rec_*` del propio .txt: los dos primeros grupos de cada claro).
 ## NECESITA VENTANA (no --headless):
 ##   godot --path . --script res://herramientas/captura_objetos_generador.gd -- [carpeta]
-## Por defecto escribe en docs/capturas/objetos_generador_2026-11-30/.
+## Por defecto escribe en docs/capturas/objetos_generador_2026-12-01/ (con planos de las fuentes `fte_*`: árboles que se sacuden, desde el 1/12).
 
 const S: float = 2.3
 const NIVEL: String = "BosqueGen01"
-var _dir: String = "res://docs/capturas/objetos_generador_2026-11-30"
+var _dir: String = "res://docs/capturas/objetos_generador_2026-12-01"
 
 
 func _escenario() -> void:
@@ -28,11 +28,15 @@ func _escenario() -> void:
 	var filas: int = 0
 	var ancho: int = 0
 	var recs: Array = []
+	var fuentes: Array = []                              # 1/12: [pieza, casilla] de las líneas `; pieza fte_*` (parámetro `fuentes_reactivas`)
 	for l in t.split("\n"):
 		var s: String = String(l)
 		if not s.begins_with(";") and s.length() > 20:
 			filas += 1
 			ancho = maxi(ancho, s.length())
+		elif s.begins_with("; pieza fte_"):
+			var pf: PackedStringArray = s.substr(1).strip_edges().split(" ", false)
+			fuentes.append([pf[2], Vector2i(pf[3].to_int(), pf[4].to_int())])
 		elif s.begins_with("; pieza rec_"):
 			var p: PackedStringArray = s.substr(1).strip_edges().split(" ", false)
 			recs.append([p[2], Vector2i(p[3].to_int(), p[4].to_int())])
@@ -49,6 +53,17 @@ func _escenario() -> void:
 			centros.append(c)
 	for i in range(mini(3, centros.size())):
 		await _cerca(centros[i], "%s/%s_recolectables_%d.png" % [_dir, NIVEL, i + 1])
+	# 1/12: planos cercanos de las fuentes (los dos primeros árboles u otras piezas `fte_`, a más de 8 casillas entre sí).
+	print("fuentes en el mapa: ", fuentes.size())
+	var hechas: Array = []
+	for f in fuentes:
+		var c2: Vector2i = f[1]
+		var lejos2: bool = true
+		for q in hechas:
+			lejos2 = lejos2 and maxi(absi(c2.x - (q as Vector2i).x), absi(c2.y - (q as Vector2i).y)) > 8
+		if lejos2 and hechas.size() < 3:
+			hechas.append(c2)
+			await _cerca(c2, "%s/%s_fuente_%s_%d.png" % [_dir, NIVEL, String(f[0]), hechas.size()])
 	maqueta.get_parent().remove_child(maqueta)
 	maqueta.queue_free()
 	maqueta = null
