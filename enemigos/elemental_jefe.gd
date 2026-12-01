@@ -247,7 +247,7 @@ const T_ALERTA_APERTURA: float = 6.0           ## s tras abrir el combate en los
 func configurar_secuencia(op: Dictionary) -> SecuenciaJefe:
 	_a_camara(false)                             # `nuevo` ya lo apuntó a la cámara: con secuencia no se encuadra hasta abrir el combate
 	modo_aparicion = String(op.get("aparicion", "suelo"))
-	if modo_aparicion != "muerte" and modo_aparicion != "dormido":
+	if modo_aparicion != "muerte" and modo_aparicion != "dormido" and modo_aparicion != "sentado":
 		modo_aparicion = "suelo"
 	secuencia = SecuenciaJefe.crear(_c, self, op)
 	return secuencia
@@ -266,6 +266,10 @@ func seq_preparar(corta: bool) -> void:
 		if _dormir():
 			return
 		modo_aparicion = "suelo"                     # sin clip `death`: se hunde como siempre
+	elif modo_aparicion == "sentado":
+		if _sentar():
+			return
+		modo_aparicion = "suelo"                     # sin los clips de Mixamo: se hunde como siempre
 	c.pj.visible = false                        # además de hundido, oculto: nada se asoma por una esquina del suelo
 	c.respingo = Vector3(0.0, -(c.altura + HUNDIMIENTO_EXTRA), 0.0)
 	c.monitorable = false                        # no recibe golpes mientras duerme
@@ -290,11 +294,75 @@ func _dormir() -> bool:
 	return true
 
 
+## 1/12 (Pablo, «que esté sentado»): modo `aparicion=sentado`. Está a la vista SENTADO (clip de Mixamo en bucle: ya trae su respiración) junto a la salida; sin «Z» ni escala. Un golpe: lo mismo
+## que dormido (sin daño, despierta a la secuencia). Cuando toca, se INCORPORA con el clip de levantarse de su pareja (se acelera si pasa de T_LEVANTARSE_MAX), pasa a idle con una mezcla larga
+## y sigue la secuencia (primer plano, rótulo, combate). Clips: arte/meshy/elemental_mixamo_clips.glb (ClipsFamilia.FUENTE_ELEMENTAL_SENTADO), sin tocar Pj3D (se piden al árbol de animación).
+## SENTADO_PAREJAS: [sentado, levantarse, ¿con roca?]. La 0 (ELEGIDA) es Sitting_Dazed + Stand_Up_2: sentado en el SUELO con las piernas abiertas y la cabeza caída, adormilado: se lee clarísimo como «sentado reposando»;
+## su levantarse (8,3 s) se acelera hasta T_LEVANTARSE_MAX y empalma menos limpio (empieza encogido, con polvo que lo tapa). La 1 (alternativa) es Sitting_Idle_3 + Sit_To_Stand: empalman al milímetro (0,5° de media)
+## y el levantarse dura 2,3 s, pero el sentado es un chair-sit (en cuclillas, sin silla): se lee como «agachado», y la roca baja que se le pone detrás casi no se ve desde la cámara.
+const SENTADO_PAREJAS: Array = [["Mixamo_ElemSentado", "Mixamo_ElemIncorpora", false], ["Mixamo_ElemSentado2", "Mixamo_ElemIncorpora2", true]]
+static var SENTADO_PAREJA: int = 0              ## cuál de SENTADO_PAREJAS se usa (0 = sentado en el suelo, elegida; 1 = cuclillas sobre una roca, alternativa)
+const SENTADO_GIRO: float = 0.0                 ## ° de giro del modelo sentado (0 = mira al sur, hacia la entrada de la arena)
+const T_LEVANTARSE_MAX: float = 3.0             ## s: tope de lo que dura el levantarse (más largo se acelera)
+const SENTADO_MEZCLA_IDLE: float = 0.35         ## s de mezcla del final del levantarse al idle de pie
+const ROCA_PIEZA: String = "roca_musgo_g"       ## PiezaBosque3D de la roca baja (1,2 × 0,8 × 0,94)
+const ROCA_ESCALA: float = 1.9                  ## × su tamaño (a 1,9 queda con ~1,5 u de alto y 2,3 de ancho: asoma por los lados del cuerpo en cuclillas)
+const ROCA_DETRAS: float = 0.45                 ## u detrás de él (en dirección contraria a su mirada)
+var _sentado: bool = false
+var _roca: Node3D = null
+
+
+func _clips_sentado() -> Array:
+	return SENTADO_PAREJAS[clampi(SENTADO_PAREJA, 0, SENTADO_PAREJAS.size() - 1)]
+
+
+func _ap_pj() -> AnimationPlayer:
+	return _c.pj.get("_ap") as AnimationPlayer if _c.pj != null else null
+
+
+## Sienta al jefe en su casilla (bucle del clip sentado, una roca baja detrás si la pareja la lleva). false si faltan los clips.
+func _sentar() -> bool:
+	var c: Combate3D = _c
+	var ap: AnimationPlayer = _ap_pj()
+	var par: Array = _clips_sentado()
+	if ap == null or c.pj.arbol() == null or not ap.has_animation(String(par[0])) or not ap.has_animation(String(par[1])):
+		return false
+	c.pj.set_velocidad_animacion(1.0, false)
+	c.pj.rotation.y = deg_to_rad(SENTADO_GIRO)
+	c.pj.arbol().pedir("idle_sentado", String(par[0]), {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "reiniciar": true})
+	c.pj.animacion_actual = "sentado"
+	_durmiendo = true
+	_sentado = true
+	_escala_base = c.pj.scale
+	c.respingo = Vector3.ZERO
+	c._t_anim = 1.0e9
+	if bool(par[2]):
+		_roca = PiezaBosque3D.crear(ROCA_PIEZA)
+		if _roca != null:
+			c.mundo.add_child(_roca)
+			var atras: Vector3 = -Vector3(sin(c.pj.rotation.y), 0.0, cos(c.pj.rotation.y)) * ROCA_DETRAS
+			_roca.position = Vector3(c.position.x + atras.x, Terreno3D.y_pies(Terreno3D.celda_de(c.position)), c.position.z + atras.z)
+			_roca.scale = Vector3.ONE * ROCA_ESCALA
+			_roca.rotation.y = deg_to_rad(SENTADO_GIRO) + 0.4
+	return true
+
+
+## (anfitrión) Lo que dura el levantarse en la secuencia: el clip de levantarse de la pareja (tope T_LEVANTARSE_MAX). -1 = que mande SecuenciaJefe.T_APARICION (los demás modos).
+func seq_duracion_aparicion() -> float:
+	if modo_aparicion != "sentado":
+		return -1.0
+	var ap: AnimationPlayer = _ap_pj()
+	var par: Array = _clips_sentado()
+	if ap == null or not ap.has_animation(String(par[1])):
+		return -1.0
+	return minf(ap.get_animation(String(par[1])).length, T_LEVANTARSE_MAX)
+
 func _congelar_pose() -> void:
 	var c: Combate3D = _c
 	c._t_anim = 1.0e9                            # `_animar` no le pide nada mientras duerme
 	c.anim_orden = ""                            # ni un «hit» pendiente
-	c.pj.set_velocidad_animacion(0.0)            # clip congelado en su primer instante (tumbado)
+	if not _sentado:
+		c.pj.set_velocidad_animacion(0.0)        # clip congelado en su primer instante (tumbado); sentado respira con su propio clip
 
 
 ## Cada fotograma mientras duerme: pose congelada, respiración (escala del modelo), «Z» y el golpe que lo despierta.
@@ -302,9 +370,10 @@ func _tick_dormido(delta: float, caida: float) -> void:
 	var c: Combate3D = _c
 	_congelar_pose()
 	_t_resp += delta
-	var k: float = 1.0 + DORMIDO_RESPIRA * sin(TAU * _t_resp / DORMIDO_T_RESPIRA)
-	c.pj.scale = _escala_base * Vector3(1.0, k, 1.0)
-	if DORMIDO_Z:
+	if not _sentado:
+		var k: float = 1.0 + DORMIDO_RESPIRA * sin(TAU * _t_resp / DORMIDO_T_RESPIRA)
+		c.pj.scale = _escala_base * Vector3(1.0, k, 1.0)
+	if DORMIDO_Z and not _sentado:
 		_t_z -= delta
 		if _t_z <= 0.0:
 			_t_z = DORMIDO_T_Z
@@ -345,6 +414,7 @@ func _despertar_pose() -> void:
 	if not _durmiendo:
 		return
 	_durmiendo = false
+	_sentado = false
 	# Las «Z» que aún flotan se quitan: que no sigan sobre él mientras se levanta (su tween se va con el nodo).
 	for z in _zetas:
 		if is_instance_valid(z):
@@ -362,6 +432,9 @@ func reconfigurar(modo: String) -> void:
 	if _monticulo != null and is_instance_valid(_monticulo):
 		_monticulo.queue_free()
 	_monticulo = null
+	if _roca != null and is_instance_valid(_roca):
+		_roca.queue_free()
+	_roca = null
 	_c.respingo = Vector3.ZERO
 	_c.pj.visible = true
 	_c.pj.animacion_actual = ""
@@ -415,6 +488,20 @@ func seq_aparecer(dur: float) -> void:
 	if _durmiendo:
 		_despertar_pose()
 		c._t_anim = dur + 0.1
+	if modo_aparicion == "sentado":
+		c.respingo = Vector3.ZERO
+		c.pj.animacion_actual = ""
+		c.pj.set_velocidad_animacion(1.0, false)
+		var par: Array = _clips_sentado()
+		var ap: AnimationPlayer = _ap_pj()
+		var largo: float = ap.get_animation(String(par[1])).length
+		c.pj.arbol().pedir("idle_incorpora", String(par[1]), {"bucle": Animation.LOOP_NONE, "vel": largo / maxf(dur, 0.1), "mezcla": 0.1, "reiniciar": true})
+		c.pj.animacion_actual = "incorpora"
+		# Al acabar el clip se mezcla despacio con el idle de pie (el último fotograma del levantarse no es la pose del idle: sin esto, un tirón).
+		_tw_aparicion.tween_callback(func() -> void:
+			c.pj.arbol().pedir("idle", "idle", {"mezcla": SENTADO_MEZCLA_IDLE})
+			c.pj.animacion_actual = "idle"
+			c._t_anim = 0.0).set_delay(dur)
 	if modo_aparicion == "muerte" or modo_aparicion == "dormido":
 		c.respingo = Vector3.ZERO
 		c.pj.animacion_actual = ""
@@ -659,6 +746,7 @@ func _empezar_a_beber() -> void:
 	c._ataque_id += 1
 	_id_ataque = c._ataque_id
 	_t_beber = T_BEBER
+	c.get_node("SonidoElemental").call("empezar_bebida")
 
 
 ## Mientras va a beber o bebe: ¿algo lo interrumpe?
@@ -688,6 +776,7 @@ func _vigilar_charca(delta: float, caida: float) -> void:
 		_quiere = false
 		_t_charca = 0.0
 		charcas_bebidas += 1
+		c.get_node("SonidoElemental").call("parar_bebida")
 		c._agua_elemental()                      # cura ELEM_CURA_AGUA y crece la primera vez
 		PlayLog.event("elemental_jefe_bebe", {"vida": snappedf(c.health, 0.1), "celda": [celda_charca.x, celda_charca.y]})
 
@@ -697,6 +786,7 @@ func _abandonar(motivo: String) -> void:
 		return
 	var c: Combate3D = _c
 	var bebiendo: bool = estado == Modo.BEBIENDO
+	c.get_node("SonidoElemental").call("parar_bebida")
 	estado = Modo.LIBRE
 	_quiere = false
 	_t_charca = 0.0                              # no insiste hasta dentro de T_IR_A_CHARCA s
@@ -847,6 +937,11 @@ func al_arder_enredadera() -> bool:
 ## Algo golpea una enredadera suya (`EnlaceEnredadera.on_spell_hit`). Lo que no es línea se queda ahí (la flecha se acaba contra ella: eso ya lo hace el proyectil); aquí solo
 ## se hace que se lea: texto corto y golpe seco, con pausa. La línea (haz, muro) pasa de largo y no avisa de nada.
 func al_golpe_enredadera(vid: Enredadera3D, hechizo: Hechizo) -> void:
+	# La voz pertenece al elemento del hechizo; las flechas ya suenan al detenerse.
+	if hechizo != null and not hechizo.proyectil and is_instance_valid(vid) and vid.is_inside_tree():
+		var sfx: String = "%s_impacto" % hechizo.elemento
+		if Sfx.CATALOGO.has(sfx):
+			Sfx.play_en(vid, sfx, vid.global_position)
 	if hechizo != null and hechizo.glifos_linea() > 0:
 		return
 	if vid == null or not is_instance_valid(vid) or not vid.is_inside_tree():
@@ -857,7 +952,6 @@ func al_golpe_enredadera(vid: Enredadera3D, hechizo: Hechizo) -> void:
 	_cd_texto = T_TEXTO_ENREDADERA
 	var p: Vector3 = vid.global_position
 	Combate3D.flotante(_c.mundo, p + Vector3(0.0, 1.2, 0.0), "¡Enredadera!", Color(0.55, 0.85, 0.35))
-	Sfx3D.play(vid, "impacto_suelo", -3.0, 1.2)
 	Sensacion3D.polvo(_c.mundo, p, Sensacion3D.POLVO_CAIDA)
 
 

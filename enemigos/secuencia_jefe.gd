@@ -68,6 +68,7 @@ var fase: Fase = Fase.ESPERA
 var jefe: Combate3D = null
 var anfitrion: Object = null
 var fila_disparo: int = FILA_DISPARO
+var duracion_aparicion: float = 0.0                ## lo que ha durado (o va a durar) la aparición de esta vez
 var radio_disparo: float = 0.0                     ## u: además de la fila, salta si ella se acerca al jefe a menos de esto (0 = solo la fila)
 var cierra: Array = []                             ## Vector2i: casillas a cerrar (una enredadera en cada una)
 var clave_flag: String = "jefes.elemental.presentado"
@@ -415,8 +416,14 @@ func _brota_enredadera_verja(pos: Vector3, idx: int) -> void:
 
 func _pasar_a_aparicion() -> void:
 	fase = Fase.APARICION
-	_t = T_APARICION
-	_llamar("seq_aparecer", [T_APARICION])
+	# Lo que dura la aparición lo puede decir el anfitrión (el levantarse de un clip tiene su propia duración); si no, T_APARICION.
+	var d_ap: float = T_APARICION
+	var d_h: Variant = _llamar("seq_duracion_aparicion")
+	if d_h is float and float(d_h) > 0.0:
+		d_ap = float(d_h)
+	duracion_aparicion = d_ap
+	_t = d_ap
+	_llamar("seq_aparecer", [d_ap])
 	# La cámara empieza a ir hacia donde sale (con el zoom de ahora): desde la fila de disparo el jefe queda fuera de pantalla y la aparición no se vería.
 	var foco: Variant = _llamar("seq_foco_camara")
 	if foco is Vector3 and _maqueta.has_method("camara_guion"):

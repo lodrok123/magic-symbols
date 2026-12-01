@@ -141,7 +141,7 @@ extends Node
 ##              naturaleza a los goblins cercanos; el fuego lo quema) y luego se mantiene lejos tirando bolas de veneno. Si le pegan trazando, la runa se rompe. Es un Combate3D: el vigía lo cuenta
 ##   asesino    quieto=si (no)                                                      1/12: el goblin asesino (`Combate3D.invocar_asesino`): cuerpo a cuerpo como el guerrero, con puñalada doble. Lleva el «sigilo» (casi invisible; lo revelan el fuego
 ##              y la luz). Es un Combate3D: el vigía lo cuenta. No bloquea su casilla. Sin su modelo sale un goblin guerrero
-##   elemental_jefe  quieto=si (no)  epiteto=…  nombre=…  secuencia=si (no)  aparicion=suelo|muerte|dormido (suelo)  cierra=c,f+c,f…  fila=<n> (13)  radio=<u> (0)    1/12: el elemental del bosque como JEFE (`Combate3D.invocar_elemental_jefe`, enemigos/elemental_jefe.gd): rótulo con `epiteto` y `nombre`
+##   elemental_jefe  quieto=si (no)  epiteto=…  nombre=…  secuencia=si (no)  aparicion=suelo|muerte|dormido|sentado (suelo)  cierra=c,f+c,f…  fila=<n> (13)  radio=<u> (0)    1/12: el elemental del bosque como JEFE (`Combate3D.invocar_elemental_jefe`, enemigos/elemental_jefe.gd): rótulo con `epiteto` y `nombre`
 ##              `secuencia=si` (Pablo): PRESENTACIÓN DE JEFE (enemigos/secuencia_jefe.gd): hundido bajo un montículo; al llegar la jugadora a la fila `fila` (o más al norte) crujido, `cierra` (casillas de las bocas, una enredadera
 ##              de cierre en cada una: bloquean, no arden, se abren al morir), sale del suelo (`aparicion=suelo`) o se levanta con el clip `death` al revés (`aparicion=muerte`), o está DORMIDO a la vista (tumbado, respira, «Z»; salta por `fila`/`radio` o si le pegan: `aparicion=dormido`), primer plano, rótulo y combate. Segunda vez (flag): versión corta. Sin `secuencia=si`, como antes
 ##              (los «_» son espacios; de serie «Guardián de la boca de la cueva» / «Elemental del bosque»), tres fases por vida, va a beber a las charcas (`~`) del mapa, lo aturde el muro de fuego. Es un Combate3D: el vigía lo cuenta
@@ -596,7 +596,7 @@ const CLAVES: Dictionary = {
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
 	"asesino": {"quieto": "b"},             # 1/12: goblin asesino (Combate3D.invocar_asesino)
-	"elemental_jefe": {"quieto": "b", "epiteto": "nombre", "nombre": "nombre", "secuencia": "b", "aparicion": "s:suelo|muerte|dormido", "cierra": "celdas", "fila": "f", "radio": "f"},       # 1/12: el elemental del bosque como JEFE (Combate3D.invocar_elemental_jefe, enemigos/elemental_jefe.gd)
+	"elemental_jefe": {"quieto": "b", "epiteto": "nombre", "nombre": "nombre", "secuencia": "b", "aparicion": "s:suelo|muerte|dormido|sentado", "cierra": "celdas", "fila": "f", "radio": "f"},       # 1/12: el elemental del bosque como JEFE (Combate3D.invocar_elemental_jefe, enemigos/elemental_jefe.gd)
 	"mamoa": {"agrietada": "b", "tapada": "b"},
 	"mouro": {"mamoa": "id", "quieto": "b"},
 	"compana": {"animas": "f", "camino": "celdas"},

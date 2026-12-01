@@ -43,8 +43,9 @@
 ; enredaderas (cierra=: pasillo norte (11,4)+(12,4) y entrada sur (11,17)+(12,17); no arden y se abren al morir), sale del suelo, primer plano, rótulo y combate. `aparicion=muerte` = el clip de muerte al revés (para comparar).
 ; 1/12 (Pablo, experimento «dormido»): el jefe DUERME tumbado a la vista junto a la salida, en (13,5) (suelo del borde noreste de la arena, pegado al pasillo norte —columnas 11-12— pero lejos de los braseros (8,6) y (15,6), que lo prenderían: tumbado a lo largo
 ; del eje norte-sur no tapa el paso ni se mete en la pared). Salta al pasar ella por la fila 8 (`fila=8`: la boca norte está en la 4), si se acerca a menos de 5 u de él (`radio=5`) o si le PEGA. Se levanta (clip de muerte al revés), primer plano, rótulo y combate.
+; 1/12 (Pablo): ahora paricion=sentado (en cuclillas sobre una roca baja, clip de Mixamo; sin «Z»; el golpe lo despierta igual). paricion=dormido = tumbado con «Z».
 ; Para volver a las otras formas de aparecer: `aparicion=suelo` (hundido bajo un montículo, pónlo en (11,8) y `fila=13`) o `aparicion=muerte`.
-; pieza jefe elemental_jefe 13 5 nombre=Elemental_del_bosque secuencia=si aparicion=dormido fila=8 radio=5 cierra=11,4+12,4+11,17+12,17
+; pieza jefe elemental_jefe 13 5 nombre=Elemental_del_bosque secuencia=si aparicion=sentado fila=8 radio=5 cierra=11,4+12,4+11,17+12,17
 ;
 ; 1/12 (Pablo, «antorchas alrededor de su arena para que haya luz ambiental»): ocho braseros de cueva encendidos en el borde del círculo
 ; pieza antorcha_1 brasero 8 6 modelo=cueva encendido=si luz=2.2

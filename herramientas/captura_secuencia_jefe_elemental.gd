@@ -34,11 +34,13 @@ func _escenario() -> void:
 			_modo = String(a).substr(10)
 		elif String(a).begins_with("verja="):
 			SecuenciaJefe.VERJA_MODELO = String(a).substr(6)         # raices | enredadera | pieza (ver SecuenciaJefe.VERJA_MODELO)
+		elif String(a).begins_with("pareja="):
+			ElementalJefe.SENTADO_PAREJA = int(String(a).substr(7))   # sentado: 0 = suelo (elegida), 1 = cuclillas sobre roca
 		elif String(a).begins_with("sufijo="):
 			_sufijo = String(a).substr(7)                            # se añade al nombre de cada foto (p. ej. «_alt»)
 		elif String(a) != "":
 			_dir = String(a)
-	if _modo != "muerte" and _modo != "dormido":
+	if _modo != "muerte" and _modo != "dormido" and _modo != "sentado":
 		_modo = "suelo"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(_dir) if _dir.begins_with("res://") else _dir)
 	Flags.nuevo()
@@ -56,7 +58,9 @@ func _escenario() -> void:
 	var seq: SecuenciaJefe = jefe._jefe_elem.secuencia
 	var celda_camino: Vector2i = Vector2i(11, 15)
 	var celda_disparo: Vector2i = Vector2i(11, 13)
-	if _modo == "dormido":
+	if _modo == "dormido" or _modo == "sentado":
+		jefe._jefe_elem.reconfigurar(_modo)          # (el mapa trae uno de los dos: se reconfigura en el pedido, en la misma casilla)
+		await avanzar(3)
 		celda_camino = Vector2i(11, 9)              # a la vista del jefe dormido junto a la salida, sin disparar (fila > 8)
 		celda_disparo = Vector2i(12, 8)
 	else:
@@ -71,7 +75,7 @@ func _escenario() -> void:
 	colocar_jugador(celda_camino)
 	await avanzar_s(1.2)
 	await _foto("01_camino")
-	if _modo == "dormido":
+	if _modo == "dormido" or _modo == "sentado":
 		# Vista amplia (cámara guionizada solo para la foto): el jefe dormido junto a la salida y el camino de ella.
 		maqueta.call("camara_guion", (jefe.position + jugador.position) * 0.5, 11.0, 20.0)
 		await avanzar_s(1.0)

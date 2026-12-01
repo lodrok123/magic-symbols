@@ -126,6 +126,16 @@ const FUENTE_MIXAMO_SURGIR: Dictionary = {
 const FUENTE_MIXAMO_NPC: Dictionary = {
 	"ruta": RUTA_CLIPS_MIXAMO, "referencia": "Idle", "centrar": ["Bartending"], "clips": {"Mixamo_Tabernero": "Bartending"}}   # la cadera a 0,49 alturas hacia atrás; se mueve 0,39 por la barra
 
+## 1/12 (Pablo, jefe elemental «SENTADO»): clips de Mixamo (arte/meshy/elemental_mixamo_clips.glb, herramientas/mixamo_clips_a_glb.gd; para probar salen del espejo Linzhan/Mixamo-Animations-Characters,
+## para el juego final se bajan de mixamo.com «Without Skin») para el elemental del bosque (28 huesos de Meshy: se copian los que tiene). Ver ElementalJefe (`aparicion=sentado`).
+const RUTA_CLIPS_ELEMENTAL: String = "res://arte/meshy/elemental_mixamo_clips.glb"
+const FUENTE_ELEMENTAL_SENTADO: Dictionary = {
+	"ruta": RUTA_CLIPS_ELEMENTAL, "clips": {
+		# Pareja elegida: sentado en el suelo, adormilado (Sitting_Dazed, bucle 8,3 s) y su levantarse (Stand_Up_2, 8,3 s: se acelera). Alternativa: en cuclillas (Sitting_Idle_3, 4,3 s) y Sit_To_Stand (2,3 s; empalman a 0,5°).
+		"Mixamo_ElemSentado": "Sitting_Dazed", "Mixamo_ElemIncorpora": "Stand_Up_2",
+		"Mixamo_ElemSentado2": "Sitting_Idle_3", "Mixamo_ElemIncorpora2": "Sit_To_Stand",
+	}}
+
 ## Modelos que SÍ traen AnimationPlayer propio (la elfa jugadora) y solo reciben clips de más: id de GLB -> fuentes (mismo formato que FUENTES). Nunca pisan un clip que ya tenga.
 const EXTRAS: Dictionary = {
 	"woodland_wanderer_suave": [FUENTE_CLIPS_JUGADORA, FUENTE_CLIPS_CARGA],
@@ -137,6 +147,7 @@ const EXTRAS: Dictionary = {
 	"goblin_warrior_chibi": [FUENTE_MIXAMO_GOBLIN],
 	"marimanta": [FUENTE_MIXAMO_ANCIANA],
 	"alchemist_elf": [FUENTE_MIXAMO_NPC],
+	"elemental_bosque": [FUENTE_ELEMENTAL_SENTADO],        # 1/12: sentado y levantarse del jefe (ver FUENTE_ELEMENTAL_SENTADO)
 }
 
 ## Modelo (id de GLB) -> de dónde toma sus clips. Solo para modelos que NO traen AnimationPlayer propio. Cada fuente es un GLB de la familia (mismos
