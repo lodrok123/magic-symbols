@@ -37,7 +37,10 @@
       "capa": 1,
       "tunica": 1,
       "llave": 1
-    }
+    },
+    "bolsillo": ["pocion", "", "", ""],
+    "bolsillo_vistos": ["pocion"],
+    "claves_vistas": ["llave"]
   },
   "mejoras": {
     "vida_max": 1,

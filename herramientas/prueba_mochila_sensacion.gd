@@ -102,25 +102,31 @@ func _caso_abrir() -> void:
 	for hv in _menu._huecos:
 		if (hv as Control).visible:
 			visibles += 1
-	_ok("1 se ven tantos huecos como la capacidad de la mochila (sin bloqueados a la vista)", visibles == Estado.i().capacidad, "%d de %d" % [visibles, Estado.i().capacidad])
+	var en_zurron: int = Estado.i().capacidad - MenuPestanas.huecos_bolsillo(Estado.i())        # 2/12 (tanda 2): lo del bolsillo ocupa sus huecos
+	_ok("1 el zurrón enseña la capacidad menos el bolsillo (sin bloqueados a la vista)", visibles == en_zurron, "%d de %d" % [visibles, en_zurron])
 
 
 # --- 2 · navegar --------------------------------------------------------------------------------------------------------
 func _caso_navegar() -> void:
+	# 2/12 (tanda 2): las pilas son poción y tónico (bolsillo) y lavanda, núcleo y seta (zurrón). Se navega por el zurrón: lavanda → núcleo → seta.
+	_ok("2 el aro empieza sobre el hueco 0", _menu._anillo.visible and _menu._anillo.position.is_equal_approx(MenuPestanas.pos_en_pagina(_menu.hueco(0))))
+	var i0: int = _indice("lavanda")
+	_menu._elegir(i0, false)
+	await avanzar(8)
 	Sfx.vaciar_registro()
-	_ok("2 el aro empieza sobre el hueco 0", _menu._anillo.visible and _menu._anillo.position.is_equal_approx(_menu.hueco(0).position))
-	for k in range(3):
+	for k in range(2):
 		await _pausa()
 		_menu.mover(Vector2.RIGHT)
 		if k == 0:
-			_ok("2 al mover, el aro se desliza (tween vivo) y aún no ha llegado", _viva(_menu._tw_anillo) and not _menu._anillo.position.is_equal_approx(_menu.hueco(1).position),
+			_ok("2 al mover, el aro se desliza (tween vivo) y aún no ha llegado", _viva(_menu._tw_anillo) and not _menu._anillo.position.is_equal_approx(MenuPestanas.pos_en_pagina(_menu.hueco(i0 + 1))),
 				str(_menu._anillo.position))
-	_ok("2 tres movimientos = tres «ui_tick»", Sfx.veces("ui_tick") == 3, str(Sfx.CONTEO))
+	_ok("2 dos movimientos = dos «ui_tick»", Sfx.veces("ui_tick") == 2, str(Sfx.CONTEO))
 	_ok("2 el tic va a −20 dB", is_equal_approx(float(Sfx.ULTIMOS.back()["db"]), -20.0))
-	_ok("2 el hueco elegido es el 3", _menu.elegido() == 3)
+	var i3: int = i0 + 2
+	_ok("2 el hueco elegido es el de la seta", _menu.elegido() == i3 and String(_menu.pilas()[i3][0]) == "seta")
 	await avanzar(8)                                   # 0,08 s = 3 fotogramas a 30 fps
-	_ok("2 el aro acaba sobre el hueco 3", _menu._anillo.position.is_equal_approx(_menu.hueco(3).position), "%s vs %s" % [_menu._anillo.position, _menu.hueco(3).position])
-	_ok("2 el hueco ya no pinta su propio aro (lo pinta el control aparte)", _menu.hueco(3).sin_aro and _menu.hueco(3).elegido)
+	_ok("2 el aro acaba sobre ese hueco", _menu._anillo.position.is_equal_approx(MenuPestanas.pos_en_pagina(_menu.hueco(i3))), "%s vs %s" % [_menu._anillo.position, MenuPestanas.pos_en_pagina(_menu.hueco(i3))])
+	_ok("2 el hueco ya no pinta su propio aro (lo pinta el control aparte)", _menu.hueco(i3).sin_aro and _menu.hueco(i3).elegido)
 	_menu.mover(Vector2.RIGHT)                         # el borde: no cambia nada, no suena
 	_ok("2 el icono del detalle funde al cambiar de objeto", _viva(_menu._detalle._tw_icono))
 

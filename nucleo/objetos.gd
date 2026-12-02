@@ -196,6 +196,21 @@ static func categoria_bd(id: String) -> String:
 	return String((DATOS.get(id, {}) as Dictionary).get("categoria", ""))
 
 
+## 2/12 (revisión de interfaz, tanda 2 «la bolsa»): los objetos clave de verdad (llaves, cosas de misión y glifos: categorías `clave` y `glifo` de la tabla)
+## cuelgan del CORDEL de la bolsa, con su silueta mientras no los tienes, y NO ocupan hueco (como las piezas de mejora): una llave siempre cabe.
+static func va_al_cordel(id: String) -> bool:
+	return ["clave", "glifo"].has(categoria_bd(id))
+
+
+## Los objetos del cordel en el orden de la tabla.
+static func cordel() -> Array:
+	var r: Array = []
+	for id in DATOS.keys():
+		if va_al_cordel(String(id)):
+			r.append(String(id))
+	return r
+
+
 ## Cuántas unidades caben en un hueco de la mochila (columna `pila`); 9 si el objeto no está en la tabla.
 static func pila(id: String) -> int:
 	return maxi(1, int((DATOS.get(id, {}) as Dictionary).get("pila", PILA_DEFECTO)))

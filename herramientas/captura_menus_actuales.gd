@@ -22,7 +22,7 @@ func _correr() -> void:
 	Flags.nuevo()
 	var e: Estado = Estado.i()
 	e.oro = 85
-	for par in [["baya", 5], ["pocion", 2], ["seta", 3], ["antidoto", 1], ["tonico_tinta", 2], ["flor", 2], ["piedra", 4]]:
+	for par in [["baya", 5], ["pocion", 2], ["seta", 3], ["antidoto", 1], ["tonico_tinta", 2], ["flor", 2], ["piedra", 4], ["llave_goblin", 1]]:
 		e.agregar(String(par[0]), int(par[1]))
 
 	var fondo := ColorRect.new()
@@ -45,10 +45,17 @@ func _correr() -> void:
 		_guardar("pestana_%d_%s" % [i, String(MenuPestanas.PESTANAS[i]["id"])])
 	if menu.has_method("cambiar_filtro"):
 		menu.cambiar_pestana(0)
-		menu.cambiar_filtro(2)
+		menu.cambiar_filtro(1)                       # «Materiales» (2/12, tanda 2: es el segundo filtro del zurrón)
 		await _esperar(0.4)
 		_guardar("pestana_0_inventario_materiales")
 		menu.cambiar_filtro(0)
+	if menu.has_method("zona"):                      # 2/12, tanda 2 (la bolsa): un material del zurrón y la llave del cordel elegidos
+		for objetivo in [["baya", "zurron"], ["llave_goblin", "cordel"]]:
+			for i in range(menu.pilas().size()):
+				if String(menu.pilas()[i][0]) == String(objetivo[0]) and menu.zona(i) == String(objetivo[1]):
+					menu._elegir(i, false)
+			await _esperar(0.4)
+			_guardar("pestana_0_inventario_%s" % String(objetivo[0]))
 	menu.cerrar()
 	await _esperar(0.4)
 

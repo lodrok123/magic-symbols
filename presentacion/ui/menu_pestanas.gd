@@ -9,6 +9,9 @@ extends CanvasLayer
 ## Ajustes) se quitaron: el grimorio es el libro verde (T), la síntesis el caldero y los ajustes la pausa (Esc). Plan: docs/propuesta_interfaz_2026-12-02/.
 ## Inventario 2/12: filtros (F), orden (R), solo los huecos que tienes, punto de «nuevo», plaquita «Q» sobre lo equipado, el mismo dibujo en hueco y detalle,
 ## «Usos conocidos» sacados de las recetas conocidas y, en el detalle, cuántos hay en el cofre mágico.
+## LA BOLSA (2/12, tanda 2): la página se reparte en BOLSILLO de pociones (hebillas fijas: Q usa la equipada, R pasa a la siguiente; Enter sobre un frasco del
+## zurrón lo cuelga y lo equipa, X lo saca), ZURRÓN (lo demás, con los filtros y el orden) y CORDEL de objetos clave (con silueta si aún no los tienes; no
+## ocupan hueco). `pilas()` va en ese orden: hebillas, zurrón, cordel; `hueco(i)` es el hueco de la pila `i` y `zona(i)` dónde está.
 ##   · Vestuario (12/11, encargo de Pablo): una carta por atuendo (`Atuendos`: el de viaje verde, el uniforme de Monte Sumicio y el del lobo) con su icono
 ##     (`arte/iconos/<id>.png`), sus prendas y si lo tienes y lo llevas. ←→ (o el ratón) eligen; Enter (o un segundo clic) te lo pone: quita lo puesto y pone
 ##     sus prendas en la jugadora (`Atuendos.poner`). Los que no tienes salen velados y dicen quién los vende. Enter sobre un atuendo en Inventario hace lo mismo.
@@ -26,12 +29,26 @@ const ANCHO: float = 860.0
 const ALTO: float = 540.0
 const CUERPO_POS: Vector2 = Vector2(48.0, 156.0)
 const CUERPO_TAM: Vector2 = Vector2(764.0, 322.0)
-const COLUMNAS: int = 6
-const FILAS: int = 4                               ## 6 × 4 = Estado.CAPACIDAD_MAX (24 desde el 14/11)
-const TAM_HUECO: float = 56.0
-const SEP_HUECO: float = 6.0
-const ANCHO_DETALLE: float = 392.0
-const ALTO_CHIPS: float = 34.0                     ## 2/12: la fila de filtros sobre la rejilla
+const COLUMNAS: int = 8                            ## 2/12 (tanda 2): el zurrón, 8 × 3 = Estado.CAPACIDAD_MAX (24)
+const FILAS: int = 3
+const TAM_HUECO: float = 48.0
+const SEP_HUECO: float = 5.0
+const ANCHO_DETALLE: float = 302.0
+const ALTO_CHIPS: float = 30.0                     ## 2/12: la fila de filtros sobre la rejilla del zurrón
+## LA BOLSA (2/12, tanda 2 de la revisión de interfaz): la página de Inventario se reparte en tres sitios. Arriba el BOLSILLO DE POCIONES (las hebillas de
+## `Estado.bolsillo`: Q usa la equipada, R pasa a la siguiente), en medio el ZURRÓN (todo lo demás, con filtros y orden) y abajo el CORDEL de objetos
+## clave (`Objetos.cordel()`, con su silueta si aún no los tienes). Las medidas, en px dentro de la página.
+const BOLSILLO_POS: Vector2 = Vector2(0.0, 0.0)
+const BOLSILLO_TAM: Vector2 = Vector2(254.0, 78.0)
+const BOLSILLO_Y_HEBILLAS: float = 26.0            ## deja sitio al rótulo y a las hebillas doradas
+const TAM_HEBILLA: float = 46.0
+const SEP_HEBILLA: float = 10.0
+const ZURRON_Y: float = 84.0
+const CORDEL_Y: float = 284.0
+const TAM_CORDEL: float = 32.0
+const SEP_CORDEL: float = 9.0
+const MAX_CORDEL: int = 8
+const ANCHO_IZQ: float = 450.0                     ## lo que queda a la izquierda del detalle
 const ALPHA_VELO: float = 0.45
 const T_ABRIR_S: float = 0.22
 const T_CERRAR_S: float = 0.16
@@ -56,11 +73,13 @@ const PESTANAS: Array = [
 ]
 
 ## FILTROS DEL INVENTARIO (2/12): id, rótulo y la categoría de `Objetos.categoria` que deja pasar ("" = todas). Se cambian con F o con un clic.
+## 2/12 (tanda 2): filtran solo el ZURRÓN (el bolsillo y el cordel están siempre a la vista): «Frascos» = consumibles fuera del bolsillo, pigmentos y lanzables;
+## «Otros» = la ropa y lo demás de la categoría clave que no cuelga del cordel.
 const FILTROS: Array = [
 	{"id": "todo", "nombre": "Todo", "cat": ""},
-	{"id": "pociones", "nombre": "Consumibles", "cat": "pociones"},
 	{"id": "componentes", "nombre": "Materiales", "cat": "componentes"},
-	{"id": "clave", "nombre": "Clave", "cat": "clave"},
+	{"id": "pociones", "nombre": "Frascos", "cat": "pociones"},
+	{"id": "clave", "nombre": "Otros", "cat": "clave"},
 ]
 ## ORDEN DEL INVENTARIO (2/12): se cambia con R. «tipo» es el de siempre (`BolsaUI.ordenar`).
 const ORDENES: Array = [
@@ -108,7 +127,14 @@ var _col_total: GridContainer
 var _col_nivel: GridContainer
 var _pie_est: Label
 var _rejilla: Control
-var _huecos: Array = []
+var _huecos: Array = []                            ## los huecos del ZURRÓN (COLUMNAS × FILAS, creados una vez)
+var _bolsillo: Control                             ## 2/12: las hebillas del bolsillo
+var _hebillas: Array = []
+var _cordel: Control                               ## 2/12: el cordel de objetos clave
+var _nudos: Array = []
+var _de_pila: Array = []                           ## 2/12: el hueco (hebilla, del zurrón o del cordel) de cada pila de `_pilas`, en el mismo orden
+var _aviso_bolsa: String = ""                      ## 2/12: lo que dice el detalle tras un «no puedes» («El bolsillo está lleno…»)
+var _fondo_bolsa: Control = null
 var _detalle: Control
 var _pie_huecos: Label
 var _savia: SaviaMenu                             ## 24/11: la gota de savia partida en tres (fragmentos que llevas y los que faltan), arriba a la derecha de la página de inventario
@@ -193,20 +219,36 @@ func _construir_inventario() -> void:
 	_pag_inv.size = CUERPO_TAM
 	_pag_inv.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cuerpo.add_child(_pag_inv)
+	# 2/12 (tanda 2): primero el dibujo de los tres sitios (bolsillo, zurrón, cordel), debajo de todo.
+	var fondo_bolsa := FondoBolsa.new()
+	fondo_bolsa.menu = self
+	fondo_bolsa.size = Vector2(ANCHO_IZQ, CUERPO_TAM.y)
+	_pag_inv.add_child(fondo_bolsa)
+	_fondo_bolsa = fondo_bolsa
+	_bolsillo = Control.new()
+	_bolsillo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_bolsillo.position = BOLSILLO_POS + Vector2(14.0, BOLSILLO_Y_HEBILLAS)
+	_bolsillo.size = Vector2(float(Estado.HEBILLAS) * (TAM_HEBILLA + SEP_HEBILLA), TAM_HEBILLA)
+	_pag_inv.add_child(_bolsillo)
 	_rejilla = Control.new()
 	_rejilla.size = Vector2(float(COLUMNAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO, float(FILAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO)
 	_rejilla.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rejilla.position = Vector2(0.0, ALTO_CHIPS)
+	_rejilla.position = Vector2(12.0, ZURRON_Y + ALTO_CHIPS + 6.0)
 	_pag_inv.add_child(_rejilla)
-	# 2/12: encima de la rejilla, los filtros (Todo · Consumibles · Materiales · Clave) con cuántos hay de cada.
+	# Encima de la rejilla del zurrón, los filtros (Todo · Materiales · Frascos · Otros) con cuántos hay de cada.
 	_chips = Chips.new()
 	_chips.menu = self
-	_chips.size = Vector2(_rejilla.size.x, ALTO_CHIPS - 8.0)
+	_chips.position = Vector2(12.0, ZURRON_Y + 8.0)
+	_chips.size = Vector2(_rejilla.size.x, ALTO_CHIPS - 6.0)
 	_pag_inv.add_child(_chips)
-	# Bajo la rejilla: cuántos huecos se usan y el orden, y el oro (moneda + cifra) a la derecha.
-	var bajo: float = _rejilla.position.y + _rejilla.size.y
+	_cordel = Control.new()
+	_cordel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cordel.position = Vector2(110.0, CORDEL_Y + 5.0)
+	_cordel.size = Vector2(ANCHO_IZQ - 110.0, TAM_CORDEL)
+	_pag_inv.add_child(_cordel)
+	# A la derecha del bolsillo: los huecos que usas y el orden del zurrón, y el oro (moneda + cifra).
 	_pie_huecos = BolsaUI._etiqueta(14)
-	_pie_huecos.position = Vector2(2.0, bajo + 12.0)
+	_pie_huecos.position = Vector2(BOLSILLO_TAM.x + 16.0, 42.0)
 	_pag_inv.add_child(_pie_huecos)
 	_savia = SaviaMenu.new()
 	_savia.name = "SaviaMenu"
@@ -217,10 +259,10 @@ func _construir_inventario() -> void:
 	_tintero.position = Vector2(_savia.position.x - _tintero.size.x - 10.0, _savia.position.y)
 	_pag_inv.add_child(_tintero)
 	var moneda := BolsaUI.Moneda.new()
-	moneda.position = Vector2(_rejilla.size.x - 96.0, bajo + 8.0)
+	moneda.position = Vector2(BOLSILLO_TAM.x + 16.0, 8.0)
 	_pag_inv.add_child(moneda)
 	_oro = BolsaUI._etiqueta(20)
-	_oro.position = Vector2(_rejilla.size.x - 58.0, bajo + 5.0)
+	_oro.position = Vector2(BOLSILLO_TAM.x + 54.0, 5.0)
 	_oro.tooltip_text = "Oro"
 	_pag_inv.add_child(_oro)
 	_detalle = Detalle.new()
@@ -349,12 +391,40 @@ func orden_id() -> String:
 	return String((ORDENES[orden] as Dictionary)["id"])
 
 
-## Cuántos objetos distintos de cada filtro llevas: {todo: n, pociones: n, …}.
+## 2/12 (tanda 2): ¿va `id` al zurrón? Todo lo que llevas menos lo del bolsillo, lo del cordel y las piezas de mejora (que también cuelgan del cordel).
+static func va_al_zurron(id: String, e: Estado) -> bool:
+	return e.cuenta(id) > 0 and not e.en_bolsillo(id) and not Objetos.va_al_cordel(id) and not Objetos.es_pieza(id)
+
+
+## Lo que cuelga del cordel: los objetos clave de la tabla (los tengas o no: los que no, en silueta) y luego las piezas de mejora que lleves
+## (menos los fragmentos de savia y de tintero, que tienen su gota y su cuenco arriba). Como mucho `MAX_CORDEL`.
+static func ids_cordel(e: Estado) -> Array:
+	var r: Array = Objetos.cordel()
+	for id in e.items.keys():
+		var s: String = String(id)
+		if Objetos.es_pieza(s) and s != SaviaMenu.FRAGMENTO and s != TinteroMenu.FRAGMENTO and not r.has(s):
+			r.append(s)
+	return r.slice(0, MAX_CORDEL)
+
+
+## Huecos de la mochila que ocupa lo del bolsillo (el bolsillo es dónde va, no sitio extra).
+static func huecos_bolsillo(e: Estado) -> int:
+	var n: int = 0
+	for id in e.bolsillo:
+		if String(id) != "" and e.cuenta(String(id)) > 0:
+			n += int(ceil(float(e.cuenta(String(id))) / float(Objetos.pila(String(id)))))
+	return n
+
+
+## Cuántos objetos distintos de cada filtro hay EN EL ZURRÓN: {todo: n, pociones: n, …}.
 func cuentas_filtro() -> Dictionary:
 	var r: Dictionary = {}
 	for f in FILTROS:
 		r[String(f["id"])] = 0
-	for id in Estado.i().items.keys():
+	var e: Estado = Estado.i()
+	for id in e.items.keys():
+		if not va_al_zurron(String(id), e):
+			continue
 		r["todo"] = int(r["todo"]) + 1
 		var cat: String = Objetos.categoria(String(id))
 		if r.has(cat):
@@ -398,12 +468,14 @@ func hay_nuevo() -> bool:
 	return false
 
 
-## Las pilas de la mochila en el orden y con el filtro de ahora.
+## Las pilas del ZURRÓN en el orden y con el filtro de ahora.
 func _pilas_filtradas() -> Array:
 	var e: Estado = Estado.i()
 	var cat: String = String((FILTROS[filtro] as Dictionary)["cat"])
 	var items: Dictionary = {}
 	for id in e.items.keys():
+		if not va_al_zurron(String(id), e):
+			continue
 		if cat == "" or Objetos.categoria(String(id)) == cat:
 			items[id] = e.items[id]
 	var p: Array = BolsaUI.ordenar(items)
@@ -450,8 +522,29 @@ func elegido() -> int:
 	return _sel
 
 
+## El hueco que enseña la pila `i` de `pilas()`: una hebilla del bolsillo, un hueco del zurrón o un nudo del cordel (2/12).
 func hueco(i: int) -> BolsaUI.Hueco:
-	return _huecos[i] as BolsaUI.Hueco if i >= 0 and i < _huecos.size() else null
+	return _de_pila[i] as BolsaUI.Hueco if i >= 0 and i < _de_pila.size() else null
+
+
+## Dónde está la pila `i`: "bolsillo", "zurron" o "cordel" ("" si no hay).
+func zona(i: int) -> String:
+	var h: BolsaUI.Hueco = hueco(i)
+	if h == null:
+		return ""
+	if _hebillas.has(h):
+		return "bolsillo"
+	return "cordel" if _nudos.has(h) else "zurron"
+
+
+## Todos los huecos de la página (hebillas, zurrón y cordel).
+func _todos_huecos() -> Array:
+	return _hebillas + _huecos + _nudos
+
+
+## La esquina del hueco `h` dentro de la página de inventario (sus padres cuelgan directamente de ella).
+static func pos_en_pagina(h: Control) -> Vector2:
+	return h.position + (h.get_parent() as Control).position
 
 
 ## Lo que enseña el panel de detalle del objeto elegido: {id, nombre, calidad, tipo, desc, usos, cantidad, equipado}. {} si no hay ninguno.
@@ -462,7 +555,7 @@ func detalle() -> Dictionary:
 	var cal: String = MarcoCalidad.normalizar(BolsaUI.calidad_de(id))
 	return {"id": id, "nombre": Objetos.nombre(id), "calidad": cal, "tipo": tipo_texto(id), "desc": Objetos.descripcion(id), "usos": usos_de(id),
 		"cantidad": Estado.i().cuenta(id), "equipado": Objetos.es_consumible(id) and _consumibles.equipado() == id,
-		"en_cofre": Estado.i().en_almacen(id)}
+		"en_cofre": Estado.i().en_almacen(id), "zona": zona(_sel), "aviso": _aviso_bolsa}
 
 
 ## «Usos conocidos» de verdad (2/12): las frases de la tabla que no prometen algo «próximamente», más las recetas YA CONOCIDAS en las que entra
@@ -506,7 +599,7 @@ static func color_tipo(cal: String) -> Color:
 func pista() -> String:
 	match pestana:
 		INDICE_INVENTARIO:
-			return TemaInterfaz.pie([["Q/E", "pestaña"], ["↑↓←→", "elegir"], ["Enter", "equipar / usar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
+			return TemaInterfaz.pie([["Q/E", "pestaña"], ["↑↓←→", "elegir"], ["Enter", "equipar"], ["X", "sacar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
 		INDICE_VESTUARIO:
 			return TemaInterfaz.pie([["Q/E", "pestaña"], ["←→", "elegir"], ["Enter", "ponerse"], ["I / Esc", "cerrar"]])
 		INDICE_MISIONES:
@@ -715,9 +808,13 @@ func _input(event: InputEvent) -> void:
 	elif pestana == INDICE_INVENTARIO and k.keycode == KEY_R:
 		get_viewport().set_input_as_handled()
 		cambiar_orden()
+	elif pestana == INDICE_INVENTARIO and (k.keycode == KEY_X or k.keycode == KEY_DELETE or k.keycode == KEY_BACKSPACE):
+		get_viewport().set_input_as_handled()
+		sacar_del_bolsillo()
 
 
-## Flechas: en Inventario mueven la elección por la rejilla (solo entre objetos que hay); en Misiones ↑↓ cambian de misión.
+## Flechas: en Inventario mueven la elección entre los objetos que hay (hebillas, zurrón y cordel: al más cercano en esa dirección, en un cono de ±60°;
+## en el borde no se mueve); en Misiones ↑↓ cambian de misión.
 func mover(dir: Vector2) -> void:
 	if pestana == INDICE_VESTUARIO:
 		if dir.x != 0.0 and _pag_vest != null:
@@ -732,19 +829,25 @@ func mover(dir: Vector2) -> void:
 	if _sel < 0:
 		_elegir(0)
 		return
-	var f: int = _sel / COLUMNAS
-	var c: int = _sel % COLUMNAS
+	var desde: Control = hueco(_sel)
+	if desde == null:
+		return
+	var a: Vector2 = pos_en_pagina(desde) + desde.size * 0.5
+	var d: Vector2 = dir.normalized()
 	var destino: int = _sel
-	if dir.x < 0.0 and c > 0:
-		destino = _sel - 1
-	elif dir.x > 0.0 and c < COLUMNAS - 1 and _sel + 1 < _pilas.size():
-		destino = _sel + 1
-	elif dir.y < 0.0 and f > 0:
-		destino = _sel - COLUMNAS
-	elif dir.y > 0.0 and _sel + COLUMNAS < _pilas.size():
-		destino = _sel + COLUMNAS
-	elif dir.y > 0.0 and f < (_pilas.size() - 1) / COLUMNAS:
-		destino = _pilas.size() - 1                 # la fila de abajo está a medias: baja al último
+	var mejor: float = INF
+	for j in range(_de_pila.size()):
+		if j == _sel:
+			continue
+		var h: Control = _de_pila[j]
+		var v: Vector2 = pos_en_pagina(h) + h.size * 0.5 - a
+		var largo: float = v.length()
+		if largo < 0.001 or v.normalized().dot(d) < 0.5:
+			continue
+		var coste: float = largo + 1.5 * absf(v.cross(d))
+		if coste < mejor:
+			mejor = coste
+			destino = j
 	_elegir(destino)
 
 
@@ -760,6 +863,11 @@ func accion() -> void:
 		return
 	var d: Dictionary = detalle()
 	if d.is_empty():
+		return
+	_aviso_bolsa = ""
+	if Objetos.es_consumible(String(d["id"])) and String(d["zona"]) == "zurron":
+		# 2/12 (tanda 2): un consumible del zurrón va al bolsillo (a la primera hebilla libre) y se equipa. Con el bolsillo lleno, «no puedes».
+		al_bolsillo(String(d["id"]))
 		return
 	if Atuendos.es_atuendo(String(d["id"])):
 		# 12/11: un atuendo de la mochila se pone desde aquí también (lo mismo que en Vestuario).
@@ -790,6 +898,54 @@ func accion() -> void:
 				hud.call("destello_equipado")
 
 
+## 2/12 (tanda 2): mete el consumible `id` en la primera hebilla libre del bolsillo y lo equipa (Q lo usará). false (con «no puedes», el hueco tiembla y el detalle
+## dice por qué) si el bolsillo está lleno o no es un consumible.
+func al_bolsillo(id: String) -> bool:
+	var e: Estado = Estado.i()
+	if not Objetos.es_consumible(id) or (not e.en_bolsillo(id) and not e.bolsillo.has("")):
+		_aviso_bolsa = "El bolsillo está lleno: saca uno con [X]" if Objetos.es_consumible(id) else ""
+		Sfx.play_ui("no_puedes_ui", DB_NO_PUEDES)
+		var hm: BolsaUI.Hueco = hueco(_sel)
+		if hm != null:
+			hm.temblar()
+		if _detalle != null:
+			_detalle.mostrar(detalle())
+		return false
+	e.poner_en_bolsillo(id)                         # (emite Estado.cambiado: el refresco lo pasa a su hebilla y la elección lo sigue)
+	_consumibles.equipar(id)
+	Sfx.play_ui("ui_equipar")
+	for k in range(_pilas.size()):
+		if String(_pilas[k][0]) == id and zona(k) == "bolsillo":
+			_elegir(k, false)
+			hueco(k).pop()
+			break
+	var hud: Node = get_tree().get_first_node_in_group("hud_eow") if is_inside_tree() else null
+	if hud != null and hud.has_method("destello_equipado"):
+		hud.call("destello_equipado")
+	return true
+
+
+## 2/12 (tanda 2): X (o Supr) saca del bolsillo el consumible elegido: su hebilla queda libre y él vuelve al zurrón (sigue en la mochila). Si era el equipado,
+## Q pasa al siguiente del bolsillo. Fuera del bolsillo, «no puedes».
+func sacar_del_bolsillo() -> bool:
+	var d: Dictionary = detalle()
+	if d.is_empty() or String(d["zona"]) != "bolsillo":
+		Sfx.play_ui("no_puedes_ui", DB_NO_PUEDES)
+		var hm: BolsaUI.Hueco = hueco(_sel)
+		if hm != null:
+			hm.temblar()
+		return false
+	var id: String = String(d["id"])
+	_aviso_bolsa = ""
+	Estado.i().quitar_de_bolsillo(id)
+	if _consumibles.equipado() == id:
+		var disp: Array = _consumibles.disponibles()
+		if not disp.is_empty() and Estado.i().en_bolsillo(String(disp[0])):
+			_consumibles.equipar(String(disp[0]))
+	Sfx.play_ui("bolsa", -16.0, 1.2)                # un roce de tela, más bajo y agudo que abrir la bolsa
+	return true
+
+
 ## --- Inventario ---
 
 func _al_cambiar_mochila() -> void:
@@ -804,7 +960,7 @@ func _refrescar(animar: bool = true) -> void:
 		return
 	var e: Estado = Estado.i()
 	_poner_oro(e.oro, animar)
-	_pie_huecos.text = "%d/%d huecos   ·   orden: %s" % [e.huecos_usados(), e.capacidad, String((ORDENES[orden] as Dictionary)["nombre"])]
+	_pie_huecos.text = "%d/%d huecos\norden: %s" % [e.huecos_usados(), e.capacidad, String((ORDENES[orden] as Dictionary)["nombre"])]
 	if not _vistos_listos:
 		_tomar_vistos()
 	if _savia != null:
@@ -812,38 +968,84 @@ func _refrescar(animar: bool = true) -> void:
 	if _tintero != null:
 		_tintero.poner(e.cuenta(TinteroMenu.FRAGMENTO), Mejoras.nivel(TinteroMenu.MEJORA, e), Mejoras.tope(TinteroMenu.MEJORA), animar)
 	var id_elegido: String = String(_pilas[_sel][0]) if _sel >= 0 and _sel < _pilas.size() else ""
-	_pilas = _pilas_filtradas()
+	var zona_elegida: String = zona(_sel)
 	if _huecos.is_empty():
 		_crear_huecos()
 	var equipado: String = _consumibles.equipado()
+	_pilas = []
+	_de_pila = []
+	# 2/12 (tanda 2) · EL BOLSILLO: cada hebilla con su consumible (aunque se haya acabado: la hebilla lo recuerda, velado y sin cifra).
+	for k in range(_hebillas.size()):
+		var hb: BolsaUI.Hueco = _hebillas[k]
+		hb.id = String(e.bolsillo[k]) if k < e.bolsillo.size() else ""
+		hb.cantidad = e.cuenta(hb.id) if hb.id != "" else 0
+		hb.cura = hb.id != "" and Objetos.cura(hb.id)
+		hb.self_modulate = Color(1, 1, 1, 0.45) if hb.id != "" and hb.cantidad <= 0 else Color.WHITE
+		hb.tooltip_text = "" if hb.id != "" else "Hebilla libre: Enter sobre un frasco del zurrón lo cuelga aquí"
+		_poner_en_lista(hb, hb.cantidad)
+	# EL ZURRÓN: solo se ven los huecos que quedan tras el bolsillo (2/12: los bloqueados no se enseñan).
+	var del_zurron: Array = _pilas_filtradas()
+	var visibles: int = clampi(maxi(e.capacidad - huecos_bolsillo(e), del_zurron.size()), 0, _huecos.size())
 	for i in range(_huecos.size()):
 		var h: BolsaUI.Hueco = _huecos[i]
-		# 2/12: solo se ven los huecos que tienes (antes salían también los 12 bloqueados, que no decían nada).
-		h.bloqueado = i >= e.capacidad
+		h.bloqueado = i >= visibles
 		h.visible = not h.bloqueado
-		if i < _pilas.size() and not h.bloqueado:
-			h.id = String(_pilas[i][0])
-			h.cantidad = int(_pilas[i][1])
+		if i < del_zurron.size() and not h.bloqueado:
+			h.id = String(del_zurron[i][0])
+			h.cantidad = int(del_zurron[i][1])
 			h.cura = Objetos.cura(h.id)
 		else:
 			h.id = ""
 			h.cantidad = 0
 			h.cura = false
-		h.nuevo = h.id != "" and es_nuevo(h.id)
-		h.marca = "Q" if h.id != "" and h.id == equipado and Objetos.es_consumible(h.id) else ""
 		h.tooltip_text = ""
-		h.refrescar_datos()
+		_poner_en_lista(h, h.cantidad)
+	# EL CORDEL: lo que tienes, en color; lo que ya usaste, velado; lo que nunca has tenido, en silueta (ni se elige ni dice qué es).
+	var cordel: Array = ids_cordel(e)
+	for k in range(_nudos.size()):
+		var hn: BolsaUI.Hueco = _nudos[k]
+		hn.visible = k < cordel.size()
+		hn.id = String(cordel[k]) if k < cordel.size() else ""
+		hn.cantidad = e.cuenta(hn.id) if hn.id != "" else 0
+		hn.cura = false
+		var tiene: bool = hn.cantidad > 0
+		hn.silueta = hn.id != "" and not tiene and not e.claves_vistas.has(hn.id)
+		if hn.id == "" or tiene:
+			hn.self_modulate = Color.WHITE
+			hn.tooltip_text = ""
+		elif e.claves_vistas.has(hn.id):
+			hn.self_modulate = Color(1, 1, 1, 0.35)
+			hn.tooltip_text = "%s · ya la usaste" % Objetos.nombre(hn.id)
+		else:
+			hn.self_modulate = Color(0.2, 0.14, 0.08, 0.5)          # silueta: el dibujo en tinta muy oscura y medio transparente
+			hn.tooltip_text = "Aún no lo tienes"
+		if tiene and hn.cantidad == 1:
+			hn.cantidad = 0                               # una llave sola no lleva cifra
+		if tiene:
+			_poner_en_lista(hn, e.cuenta(hn.id))
+		else:
+			hn.indice = -1
+			hn.nuevo = false
+			hn.marca = ""
+			hn.refrescar_datos()
+	for h in _todos_huecos():
+		var hh: BolsaUI.Hueco = h
+		var elegible: bool = hh.indice >= 0 and hh.id != ""
+		hh.nuevo = elegible and es_nuevo(hh.id)
+		hh.marca = "Q" if elegible and hh.id == equipado and Objetos.es_consumible(hh.id) else ""
+		hh.refrescar_datos()
 	if _chips != null:
 		_chips.queue_redraw()
 	if _barra != null:
 		_barra.queue_redraw()
-	# La elección sigue en su objeto si aún está; si no, en el primero (o en ninguno).
+	if _fondo_bolsa != null:
+		_fondo_bolsa.queue_redraw()
+	# La elección sigue en su objeto si aún está (en su misma zona si puede ser: al pasar al bolsillo, lo sigue allí); si no, en el primero (o en ninguno).
 	var nuevo: int = -1
 	if id_elegido != "":
 		for i in range(_pilas.size()):
-			if String(_pilas[i][0]) == id_elegido:
+			if String(_pilas[i][0]) == id_elegido and (nuevo < 0 or zona(i) == zona_elegida):
 				nuevo = i
-				break
 	if nuevo < 0 and not _pilas.is_empty():
 		nuevo = clampi(_sel, 0, _pilas.size() - 1) if _sel >= 0 else 0
 	if not animar:
@@ -854,30 +1056,53 @@ func _refrescar(animar: bool = true) -> void:
 		for id in e.items.keys():
 			if int(e.items[id]) > int(_cuentas.get(id, 0)):
 				for i in range(_pilas.size() - 1, -1, -1):
-					if String(_pilas[i][0]) == String(id) and i < _huecos.size() and not (_huecos[i] as BolsaUI.Hueco).bloqueado:
-						(_huecos[i] as BolsaUI.Hueco).pop()
-						(_huecos[i] as BolsaUI.Hueco).brillar(T_BRILLO_NUEVO_S)
+					if String(_pilas[i][0]) == String(id):
+						hueco(i).pop()
+						hueco(i).brillar(T_BRILLO_NUEVO_S)
 						break
 	_cuentas = e.items.duplicate()
 
 
-## Los 20 huecos y el aro dorado que se desliza por encima (M2).
+## 2/12: apunta el hueco `h` (si tiene objeto) como la pila siguiente de `_pilas`; si no, lo deja sin índice (ni se elige ni responde al ratón).
+func _poner_en_lista(h: BolsaUI.Hueco, cantidad: int) -> void:
+	if h.id == "":
+		h.indice = -1
+		return
+	h.indice = _pilas.size()
+	_pilas.append([h.id, cantidad])
+	_de_pila.append(h)
+
+
+## Un hueco que avisa al menú por su ÍNDICE DE PILA de ahora (`indice`, que cambia en cada refresco): -1 = no se elige.
+func _nuevo_hueco(tam: float, padre: Control, pos: Vector2) -> BolsaUI.Hueco:
+	var h := BolsaUI.Hueco.new()
+	h.tam = tam
+	h.indice = -1
+	h.sin_aro = true
+	h.pulsado = func(_id: String) -> void:
+		if h.indice >= 0:
+			_clic(h.indice)
+	h.al_pasar = func(i: int) -> void:
+		if i >= 0:
+			_elegir(i)
+	h.size = Vector2(tam, tam)
+	h.position = pos
+	padre.add_child(h)
+	return h
+
+
+## Las hebillas del bolsillo, los 24 huecos del zurrón, los nudos del cordel y el aro dorado que se desliza por encima de todos (M2). Se crean UNA vez.
 func _crear_huecos() -> void:
+	for k in range(Estado.HEBILLAS):
+		_hebillas.append(_nuevo_hueco(TAM_HEBILLA, _bolsillo, Vector2(float(k) * (TAM_HEBILLA + SEP_HEBILLA), 0.0)))
 	for i in range(COLUMNAS * FILAS):
-		var h := BolsaUI.Hueco.new()
-		h.tam = TAM_HUECO
-		h.indice = i
-		h.sin_aro = true
-		h.pulsado = func(_id: String) -> void: _clic(i)
-		h.al_pasar = _elegir
-		h.size = Vector2(TAM_HUECO, TAM_HUECO)
-		h.position = Vector2(float(i % COLUMNAS), float(i / COLUMNAS)) * (TAM_HUECO + SEP_HUECO)
-		_rejilla.add_child(h)
-		_huecos.append(h)
+		_huecos.append(_nuevo_hueco(TAM_HUECO, _rejilla, Vector2(float(i % COLUMNAS), float(i / COLUMNAS)) * (TAM_HUECO + SEP_HUECO)))
+	for k in range(MAX_CORDEL):
+		_nudos.append(_nuevo_hueco(TAM_CORDEL, _cordel, Vector2(float(k) * (TAM_CORDEL + SEP_CORDEL), 0.0)))
 	_anillo = Anillo.new()
 	_anillo.size = Vector2(TAM_HUECO, TAM_HUECO)
 	_anillo.visible = false
-	_rejilla.add_child(_anillo)                         # el último hijo: se pinta por encima de los huecos
+	_pag_inv.add_child(_anillo)                         # después de las tres zonas: se pinta por encima de los huecos
 
 
 ## M5: el contador de oro cuenta hacia el valor nuevo en `T_ORO_S` s y hace pop; `moneda` al subir (el sonido suena aunque la sensación esté apagada).
@@ -915,9 +1140,12 @@ func _elegir(i: int, sonar: bool = true) -> void:
 		i = _sel
 	var cambia: bool = i != _sel
 	_sel = i
-	for k in range(_huecos.size()):
-		var h: BolsaUI.Hueco = _huecos[k]
-		var ahora: bool = k == _sel and h.id != ""
+	if cambia:
+		_aviso_bolsa = ""
+	var elegido_h: BolsaUI.Hueco = hueco(_sel)
+	for o in _todos_huecos():
+		var h: BolsaUI.Hueco = o
+		var ahora: bool = h == elegido_h and h.id != ""
 		if h.elegido != ahora:
 			h.elegido = ahora
 			h.queue_redraw()
@@ -936,7 +1164,7 @@ func _marcar_visto(i: int) -> void:
 	if h == null or h.id == "" or _vistos.has(h.id):
 		return
 	_vistos[h.id] = true
-	for o in _huecos:
+	for o in _todos_huecos():
 		var ho: BolsaUI.Hueco = o
 		if ho.id == h.id and ho.nuevo:
 			ho.nuevo = false
@@ -957,11 +1185,14 @@ func _mover_anillo() -> void:
 	if not ver:
 		_anillo_colocado = false
 		return
-	if _anillo_colocado and Sensacion3D.ACTIVA and not _anillo.position.is_equal_approx(h.position):
-		_tw_anillo = create_tween().set_ignore_time_scale(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-		_tw_anillo.tween_property(_anillo, "position", h.position, T_ANILLO_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	var destino: Vector2 = pos_en_pagina(h)            # 2/12: el aro vive en la página y salta entre hebillas, zurrón y cordel (de tamaños distintos)
+	if _anillo_colocado and Sensacion3D.ACTIVA and not _anillo.position.is_equal_approx(destino):
+		_tw_anillo = create_tween().set_ignore_time_scale(true).set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
+		_tw_anillo.tween_property(_anillo, "position", destino, T_ANILLO_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		_tw_anillo.tween_property(_anillo, "size", h.size, T_ANILLO_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	else:
-		_anillo.position = h.position
+		_anillo.position = destino
+		_anillo.size = h.size
 	_anillo_colocado = true
 
 
@@ -971,6 +1202,7 @@ func _mover_anillo() -> void:
 class Anillo extends Control:
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		resized.connect(queue_redraw)
 
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
@@ -1079,6 +1311,65 @@ class PaginaVestuario extends Control:
 			draw_string(f, Vector2(r.position.x, r.end.y - 14.0), estado, HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14, col)
 
 
+## LA BOLSA (2/12, tanda 2): el dibujo de los tres sitios de la página de Inventario, por debajo de sus huecos.
+##   · el BOLSILLO: un bolsillo de cuero cosido (abajo redondeado), con una hebilla dorada encima de cada hueco y su rótulo «Bolsillo · Q usa · R cambia»;
+##   · el ZURRÓN: una caja de pergamino con su rótulo sobre el borde;
+##   · el CORDEL: «Objetos clave» y una cuerda que cuelga un poco, con un nudo encima de cada objeto.
+class FondoBolsa extends Control:
+	var menu: MenuPestanas
+
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var f: Font = TemaInterfaz.fuente()
+		# Bolsillo
+		var rb := Rect2(MenuPestanas.BOLSILLO_POS, MenuPestanas.BOLSILLO_TAM)
+		var bols := BolsaUI._caja(Color(BolsaUI.SOLAPA, 0.55), BolsaUI.CUERO, 2, 10)
+		bols.corner_radius_bottom_left = 22
+		bols.corner_radius_bottom_right = 22
+		bols.draw(get_canvas_item(), rb)
+		BolsaUI.discontinuo(self, BolsaUI.camino(rb.grow(-5.0), 9.0), Color(BolsaUI.CUERO, 0.55), 1.5, 5.0, 4.0)
+		draw_string(f, Vector2(rb.position.x + 14.0, rb.position.y + 16.0), "Bolsillo", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, MenuPestanas.TINTA)
+		draw_string(f, Vector2(rb.position.x + 74.0, rb.position.y + 16.0), "Q usa · R cambia", HORIZONTAL_ALIGNMENT_LEFT, rb.size.x - 84.0, 12, MenuPestanas.TINTA_SUAVE)
+		# Zurrón
+		var rz := Rect2(Vector2(0.0, MenuPestanas.ZURRON_Y), Vector2(menu._rejilla.size.x + 24.0, MenuPestanas.CORDEL_Y - MenuPestanas.ZURRON_Y - 8.0)) if menu != null \
+			else Rect2(Vector2(0.0, MenuPestanas.ZURRON_Y), Vector2(size.x, 190.0))
+		BolsaUI._caja(Color(BolsaUI.PERGAMINO_CLARO, 0.7), Color(BolsaUI.LINEA, 0.8), 1, 10).draw(get_canvas_item(), rz)
+		var rotulo: String = "Zurrón"
+		var ancho_r: float = f.get_string_size(rotulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
+		draw_rect(Rect2(Vector2(rz.end.x - ancho_r - 22.0, rz.position.y - 7.0), Vector2(ancho_r + 12.0, 14.0)), BolsaUI.PERGAMINO, true)
+		draw_string(f, Vector2(rz.end.x - ancho_r - 16.0, rz.position.y + 4.0), rotulo, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MenuPestanas.TINTA_SUAVE)
+		# Cordel
+		var y0: float = MenuPestanas.CORDEL_Y
+		draw_string(f, Vector2(2.0, y0 + 20.0), "Objetos clave", HORIZONTAL_ALIGNMENT_LEFT, 104.0, 13, MenuPestanas.TINTA)
+		var x0: float = 100.0
+		var x1: float = size.x - 4.0
+		var cuerda := PackedVector2Array()
+		for k in range(17):
+			var t: float = float(k) / 16.0
+			cuerda.append(Vector2(lerpf(x0, x1, t), y0 + 3.0 + 5.0 * sin(t * PI)))
+		draw_polyline(cuerda, BolsaUI.CUERO, 2.0, true)
+		if menu == null:
+			return
+		for h in menu._nudos:
+			var hn: Control = h
+			if not hn.visible:
+				continue
+			var cx: float = MenuPestanas.pos_en_pagina(hn).x + hn.size.x * 0.5
+			var t2: float = clampf((cx - x0) / (x1 - x0), 0.0, 1.0)
+			var yc: float = y0 + 3.0 + 5.0 * sin(t2 * PI)
+			draw_line(Vector2(cx, yc), Vector2(cx, MenuPestanas.pos_en_pagina(hn).y), BolsaUI.CUERO, 1.5, true)
+			draw_circle(Vector2(cx, yc), 2.6, BolsaUI.CUERO_SOMBRA)
+		# Una hebilla dorada encima de cada hueco del bolsillo.
+		for h in menu._hebillas:
+			var hb: Control = h
+			var p: Vector2 = MenuPestanas.pos_en_pagina(hb)
+			var r := Rect2(Vector2(p.x + hb.size.x * 0.5 - 9.0, p.y - 6.0), Vector2(18.0, 9.0))
+			draw_rect(r, BolsaUI.HEBILLA, false, 2.0)
+			draw_line(Vector2(r.position.x + 9.0, r.position.y), Vector2(r.position.x + 9.0, r.end.y), BolsaUI.CUERO_SOMBRA, 1.5)
+
+
 ## El marco del menú: cuero con costura, interior de pergamino, y el título de la pestaña.
 class Fondo extends Control:
 	var menu: MenuPestanas
@@ -1169,7 +1460,8 @@ class BarraPestanas extends Control:
 
 ## El panel de detalle del Inventario: icono grande con marco, nombre, tipo y calidad, descripción y «Usos conocidos».
 class Detalle extends Control:
-	const LADO_ICONO_PX: float = 88.0
+	const LADO_ICONO_PX: float = 72.0                ## 2/12 (tanda 2): el panel es más estrecho (302 px); todo sube un poco para que quepan los usos
+	const Y_LINEA_MIN: float = 182.0
 	var menu: MenuPestanas
 	var _icono: Control
 	var _nombre: Label
@@ -1188,17 +1480,17 @@ class Detalle extends Control:
 		var ancho: float = size.x - 36.0
 		_icono = IconoGrande.new()
 		_icono.size = Vector2(LADO_ICONO_PX, LADO_ICONO_PX)
-		_icono.position = Vector2((size.x - LADO_ICONO_PX) * 0.5, 12.0)
+		_icono.position = Vector2((size.x - LADO_ICONO_PX) * 0.5, 10.0)
 		add_child(_icono)
-		_nombre = _texto(ancho, 24, 108.0)
+		_nombre = _texto(ancho, 22, 86.0)
 		_nombre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_tipo = _texto(ancho, 14, 138.0)
+		_tipo = _texto(ancho, 13, 114.0)
 		_tipo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		_desc = _texto(ancho, 15, 172.0)
+		_desc = _texto(ancho, 14, 138.0)
 		_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		_titulo_usos = _texto(ancho, 15, 222.0)
+		_titulo_usos = _texto(ancho, 14, 190.0)
 		_titulo_usos.text = "Usos conocidos"
-		_usos = _texto(ancho, 14, 246.0)
+		_usos = _texto(ancho, 13, 212.0)
 		_usos.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_pista = _texto(ancho, 13, size.y - 26.0)
 		_pista.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1246,9 +1538,9 @@ class Detalle extends Control:
 		_desc.size.y = 24.0
 		# B4: las descripciones nuevas son de 1-2 frases y ocupan más de una línea: «Usos conocidos» y su línea bajan lo que haga falta.
 		var alto_desc: float = maxf(_desc.get_minimum_size().y, 24.0)
-		_y_linea = maxf(214.0, _desc.position.y + alto_desc + 10.0)
-		_titulo_usos.position.y = _y_linea + 8.0
-		_usos.position.y = _y_linea + 32.0
+		_y_linea = maxf(Y_LINEA_MIN, _desc.position.y + alto_desc + 8.0)
+		_titulo_usos.position.y = _y_linea + 6.0
+		_usos.position.y = _y_linea + 27.0
 		var usos: Array = d["usos"]
 		if usos.is_empty():
 			_usos.text = "Aún no se le conoce ningún uso."
@@ -1261,11 +1553,20 @@ class Detalle extends Control:
 			_usos.add_theme_color_override("font_color", MenuPestanas.TINTA)
 		_usos.size.y = 24.0
 		var partes: PackedStringArray = []
-		if Objetos.es_consumible(String(d["id"])):
-			partes.append("Equipado: Q lo usa  ·  [Enter] usar ahora" if bool(d["equipado"]) else "[Enter] equipar (Q lo usará)")
+		if String(d.get("aviso", "")) != "":
+			partes.append(String(d["aviso"]))                 # 2/12: por qué no se pudo («El bolsillo está lleno…»)
+		elif Objetos.es_consumible(String(d["id"])):
+			match String(d.get("zona", "")):
+				"zurron":
+					partes.append("[Enter] al bolsillo (Q y R)")
+				_:
+					partes.append("Q lo usa  ·  [Enter] usar ahora" if bool(d["equipado"]) else "[Enter] equipar  ·  [X] sacar")
+		elif String(d.get("zona", "")) == "cordel":
+			partes.append("Objeto clave: no ocupa hueco")
 		if int(d.get("en_cofre", 0)) > 0:
 			partes.append("En el cofre mágico: %d más" % int(d["en_cofre"]))          # 2/12: la síntesis también tira del cofre
-		_pista.text = "   ·   ".join(partes)
+		_pista.text = "\n".join(partes)
+		_pista.position.y = size.y - 26.0 - 18.0 * float(partes.size() - 1) if not partes.is_empty() else size.y - 26.0
 
 	func _draw() -> void:
 		BolsaUI._caja(BolsaUI.PERGAMINO_CLARO, BolsaUI.LINEA, 2, 12).draw(get_canvas_item(), Rect2(Vector2.ZERO, size))

@@ -26,6 +26,15 @@ func _tecla(m: MenuPestanas, k: Key) -> void:
 	m._input(ev)
 
 
+## Los ids de las pilas del zurrón, en orden.
+func _zurron(m: MenuPestanas) -> Array:
+	var r: Array = []
+	for i in range(m.pilas().size()):
+		if m.zona(i) == "zurron":
+			r.append(String(m.pilas()[i][0]))
+	return r
+
+
 func _probar() -> void:
 	Estado.nuevo()
 	Flags.nuevo()
@@ -55,27 +64,28 @@ func _probar() -> void:
 	for h in m._huecos:
 		if (h as Control).visible:
 			visibles += 1
-	_ok("2 se ven tantos huecos como la capacidad", visibles == e.capacidad, "%d / %d" % [visibles, e.capacidad])
+	# 2/12 (tanda 2, la bolsa): el zurrón enseña la capacidad menos lo que ocupa el bolsillo (la poción, 1 hueco).
+	_ok("2 se ven tantos huecos del zurrón como la capacidad menos el bolsillo", visibles == e.capacidad - MenuPestanas.huecos_bolsillo(e), "%d / %d" % [visibles, e.capacidad])
 
-	# 3 · filtros y orden
-	_ok("3 empieza en «Todo» con las tres pilas", m.filtro_id() == "todo" and m.pilas().size() == 3, str(m.pilas()))
+	# 3 · filtros y orden (2/12, tanda 2: filtran y ordenan el ZURRÓN; la poción está en el bolsillo)
+	_ok("3 empieza en «Todo» con las tres pilas (poción en el bolsillo, bayas y seta en el zurrón)", m.filtro_id() == "todo" and m.pilas().size() == 3 and _zurron(m).size() == 2, str(m.pilas()))
 	_tecla(m, KEY_F)
-	_ok("3 F pasa a «Consumibles» y solo queda la poción", m.filtro_id() == "pociones" and m.pilas().size() == 1 and String(m.pilas()[0][0]) == "pocion", str(m.pilas()))
+	_ok("3 F pasa a «Materiales»: bayas y seta", m.filtro_id() == "componentes" and _zurron(m).size() == 2, str(_zurron(m)))
 	_tecla(m, KEY_F)
-	_ok("3 F otra vez: «Materiales» (bayas y seta)", m.filtro_id() == "componentes" and m.pilas().size() == 2, str(m.pilas()))
+	_ok("3 F otra vez: «Frascos», vacío (la poción va en el bolsillo, que sigue a la vista)", m.filtro_id() == "pociones" and _zurron(m).is_empty() and m.pilas().size() == 1, str(m.pilas()))
 	var c: Dictionary = m.cuentas_filtro()
-	_ok("3 las cuentas de cada filtro", int(c["todo"]) == 3 and int(c["pociones"]) == 1 and int(c["componentes"]) == 2, str(c))
+	_ok("3 las cuentas de cada filtro (solo el zurrón)", int(c["todo"]) == 2 and int(c["pociones"]) == 0 and int(c["componentes"]) == 2, str(c))
 	m.cambiar_filtro(0)
 	_tecla(m, KEY_R)
 	_ok("3 R cambia el orden a «nombre»", m.orden_id() == "nombre")
 	var nombres: Array = []
-	for p in m.pilas():
-		nombres.append(Objetos.nombre(String(p[0])))
+	for id in _zurron(m):
+		nombres.append(Objetos.nombre(String(id)))
 	var ordenados: Array = nombres.duplicate()
 	ordenados.sort()
-	_ok("3 y las pilas salen por nombre", nombres == ordenados, str(nombres))
+	_ok("3 y las pilas del zurrón salen por nombre", nombres == ordenados, str(nombres))
 	_tecla(m, KEY_R)
-	_ok("3 R otra vez: «cantidad», la pila mayor primero", m.orden_id() == "cantidad" and int(m.pilas()[0][1]) == 3, str(m.pilas()))
+	_ok("3 R otra vez: «cantidad», la pila mayor primero", m.orden_id() == "cantidad" and _zurron(m)[0] == "baya", str(_zurron(m)))
 	_tecla(m, KEY_R)
 	_ok("3 y R vuelve a «tipo»", m.orden_id() == "tipo")
 	_ok("3 el pie dice el orden", m._pie_huecos.text.contains("orden: tipo"), m._pie_huecos.text)
@@ -103,7 +113,7 @@ func _probar() -> void:
 	await process_frame
 	_ok("5 al equipar la poción su hueco lleva «Q»", i_poc >= 0 and m.hueco(i_poc).marca == "Q", m.hueco(i_poc).marca if i_poc >= 0 else "")
 	var otras_con_q: int = 0
-	for h in m._huecos:
+	for h in m._todos_huecos():
 		if (h as BolsaUI.Hueco).marca != "" and (h as BolsaUI.Hueco).id != "pocion":
 			otras_con_q += 1
 	_ok("5 ningún otro hueco la lleva", otras_con_q == 0)
@@ -154,7 +164,7 @@ func _probar() -> void:
 
 	# 8 · pie común
 	_ok("8 el pie común", TemaInterfaz.pie([["Esc", "cerrar"], ["Enter", "usar"]]) == "[Esc] cerrar   [Enter] usar")
-	_ok("8 el inventario usa el pie común con F y R", m.pista().contains("[F] filtrar") and m.pista().contains("[R] ordenar"), m.pista())
+	_ok("8 el inventario usa el pie común con F, R y X", m.pista().contains("[F] filtrar") and m.pista().contains("[R] ordenar") and m.pista().contains("[X] sacar"), m.pista())
 
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)

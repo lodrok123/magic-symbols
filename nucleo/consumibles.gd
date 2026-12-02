@@ -65,9 +65,16 @@ func cantidad(id: String) -> int:
 	return _est().cuenta(id)
 
 
-## Los consumibles de los que queda alguna unidad, en el orden de `Objetos.CONSUMIBLES` (el de R).
+## Los consumibles de los que queda alguna unidad y que R recorre. 2/12 (tanda 2 «la bolsa»): los del BOLSILLO, en el orden de sus hebillas (`Estado.bolsillo`).
+## Si en el bolsillo no queda ninguno con unidades, todos los que tengas en el orden de `Objetos.CONSUMIBLES` (lo de antes; así Q nunca se queda muda con
+## pociones en la mochila).
 func disponibles() -> Array:
 	var r: Array = []
+	for id in _est().bolsillo:
+		if String(id) != "" and cantidad(String(id)) > 0:
+			r.append(String(id))
+	if not r.is_empty():
+		return r
 	for id in Objetos.CONSUMIBLES:
 		if cantidad(String(id)) > 0:
 			r.append(String(id))
@@ -296,7 +303,7 @@ func absorber(cant: float) -> bool:
 	if escudo_t <= 0.0 or cant <= 0.0:
 		return false
 	escudo_t = 0.0
-	Sfx.play_ui("escudo_golpe")                       # gamefeel U7: el bálsamo se come el golpe
+	Sfx.play_ui("burbuja_rota")                       # protección mágica consumida, no impacto de madera
 	aviso.emit("¡El bálsamo ha absorbido el golpe!", Color(1.0, 0.85, 0.45))
 	cambiado.emit()
 	return true
@@ -326,7 +333,7 @@ func actualizar(delta: float) -> void:
 	if escudo_t > 0.0:
 		escudo_t = maxf(0.0, escudo_t - delta)
 		if escudo_t <= 0.0:
-			Sfx.play_ui("escudo_roto")                # gamefeel U7: el bálsamo se agotó sin recibir golpe
+			Sfx.play_ui("burbuja_rota")                # el bálsamo se agotó sin recibir golpe
 			aviso.emit("El bálsamo se ha agotado", COLOR_NO)
 			cambiado.emit()
 	if regen_t > 0.0 and jugador != null:

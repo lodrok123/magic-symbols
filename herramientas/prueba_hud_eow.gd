@@ -271,9 +271,11 @@ func _menu() -> void:
 	var ids: Array = []
 	for p in m.pilas():
 		ids.append(p[0])
-	_ok(ids == ["lavanda", "nucleo_eco", "seta", "pocion"], "la rejilla va en orden de categoría y nombre: %s" % str(ids))
-	var total_h: int = MenuPestanas.COLUMNAS * MenuPestanas.FILAS          # 24 desde el 14/11 (antes 20)
-	_ok(m._huecos.size() == total_h and m.hueco(0).id == "lavanda" and m.hueco(0).cantidad == 1 and m.hueco(2).cantidad == 3, "%d huecos, cada uno con su objeto y su contador" % total_h)
+	# 2/12 (tanda 2, la bolsa): primero el bolsillo (la poción, que entró sola en su hebilla) y luego el zurrón, por categoría y nombre.
+	_ok(ids == ["pocion", "lavanda", "nucleo_eco", "seta"], "el bolsillo y luego el zurrón en orden de categoría y nombre: %s" % str(ids))
+	var total_h: int = MenuPestanas.COLUMNAS * MenuPestanas.FILAS          # 24 (8 × 3 desde la tanda 2)
+	_ok(m._huecos.size() == total_h and m.zona(0) == "bolsillo" and m.hueco(1).id == "lavanda" and m.hueco(1).cantidad == 1 and m.hueco(3).cantidad == 3,
+		"%d huecos en el zurrón, cada uno con su objeto y su contador" % total_h)
 	var bloq: int = 0
 	var bloq_visibles: int = 0
 	for h in m._huecos:
@@ -281,22 +283,25 @@ func _menu() -> void:
 			bloq += 1
 			if (h as Control).visible:
 				bloq_visibles += 1
-	_ok(bloq == total_h - Estado.i().capacidad and bloq_visibles == 0, "con capacidad %d, %d huecos bloqueados y ninguno a la vista (2/12) (%d, %d visibles)" % [Estado.i().capacidad, total_h - Estado.i().capacidad, bloq, bloq_visibles])
-	_ok(m.hueco(1).calidad == "epico" and m.hueco(0).calidad == "comun", "cada hueco lleva el marco de su calidad (el núcleo de eco, épico)")
+	var en_zurron: int = Estado.i().capacidad - MenuPestanas.huecos_bolsillo(Estado.i())
+	_ok(bloq == total_h - en_zurron and bloq_visibles == 0, "con capacidad %d (1 en el bolsillo), %d huecos bloqueados y ninguno a la vista (%d, %d visibles)" % [Estado.i().capacidad, total_h - en_zurron, bloq, bloq_visibles])
+	_ok(m.hueco(2).calidad == "epico" and m.hueco(1).calidad == "comun", "cada hueco lleva el marco de su calidad (el núcleo de eco, épico)")
 	var d: Dictionary = m.detalle()
-	_ok(m.elegido() == 0 and d["id"] == "lavanda" and d["nombre"] == "Lavanda" and d["tipo"] == "Material común" and d["cantidad"] == 1, "el detalle del primero: %s · %s" % [d["nombre"], d["tipo"]])
+	_ok(m.elegido() == 0 and d["id"] == "pocion" and d["tipo"] == "Consumible", "al abrir se elige el primero, la poción del bolsillo: %s · %s" % [d["nombre"], d["tipo"]])
+	m._elegir(1)
+	d = m.detalle()
+	_ok(d["id"] == "lavanda" and d["nombre"] == "Lavanda" and d["tipo"] == "Material común" and d["cantidad"] == 1, "el detalle de la lavanda: %s · %s" % [d["nombre"], d["tipo"]])
 	_ok((d["usos"] as Array).size() == 2 and String(d["desc"]) != "", "el detalle lleva descripción y «Usos conocidos» (%d)" % (d["usos"] as Array).size())
 	m.mover(Vector2.RIGHT)
 	d = m.detalle()
-	_ok(m.elegido() == 1 and d["id"] == "nucleo_eco" and d["tipo"] == "Material épico", "→ elige el siguiente y el detalle cambia: %s · %s" % [d["nombre"], d["tipo"]])
+	_ok(m.elegido() == 2 and d["id"] == "nucleo_eco" and d["tipo"] == "Material épico", "→ elige el siguiente y el detalle cambia: %s · %s" % [d["nombre"], d["tipo"]])
 	m.mover(Vector2.LEFT)
 	m.mover(Vector2.LEFT)
-	_ok(m.elegido() == 0, "← en el borde no se sale")
+	_ok(m.elegido() == 1, "← en el borde no se sale")
 	m.mover(Vector2.DOWN)
-	_ok(m.elegido() == 3 or m.elegido() == 0, "↓ con una sola fila de objetos no se pierde (%d)" % m.elegido())
-	m._elegir(2)
-	m.mover(Vector2.RIGHT)
-	_ok(m.elegido() == 3 and m.detalle()["tipo"] == "Consumible", "la poción es «Consumible»")
+	_ok(m.elegido() == 1, "↓ con una sola fila de objetos (y el cordel en silueta) no se pierde (%d)" % m.elegido())
+	m._elegir(0)
+	_ok(m.elegido() == 0 and m.detalle()["tipo"] == "Consumible", "la poción es «Consumible»")
 	_ok(not bool(m.detalle()["equipado"]) and e.consumible_equipado == "", "antes de equiparla no lo está")
 	m.accion()
 	await process_frame

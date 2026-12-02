@@ -264,6 +264,7 @@ class Hueco extends Control:
 	var tween_tembl: Tween = null
 	var nuevo: bool = false                            ## 2/12: el objeto llegó y aún no lo has mirado (punto rojo)
 	var marca: String = ""                             ## 2/12: tecla del equipado («Q») en una plaquita; "" = sin plaquita
+	var silueta: bool = false                          ## 2/12 (tanda 2, el cordel): aún no lo tienes: hueco vacío (discontinuo) y el dibujo en sombra, sin marco ni cifra
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(tam, tam)
@@ -318,7 +319,7 @@ class Hueco extends Control:
 		if tembl_x != 0.0:
 			draw_set_transform(Vector2(tembl_x, 0.0), 0.0, Vector2.ONE)
 		var r := Rect2(Vector2.ZERO, size)
-		var estado: String = "bloqueado" if bloqueado else ("encima" if _encima else ("lleno" if id != "" else "vacio"))
+		var estado: String = "bloqueado" if bloqueado else ("vacio" if silueta else ("encima" if _encima else ("lleno" if id != "" else "vacio")))
 		var arte: Texture2D = BolsaUI.tex("mochila_hueco" if estado == "lleno" else "mochila_hueco_" + estado)
 		if arte != null:
 			draw_texture_rect(arte, r, false)
@@ -335,6 +336,10 @@ class Hueco extends Control:
 				_:
 					BolsaUI.discontinuo(self, BolsaUI.camino(r.grow(-1.5), rad), BolsaUI.LINEA, 2.0, 6.0, 4.0)
 		if bloqueado or id == "":
+			return
+		if silueta:
+			# Solo el dibujo, sin marco ni cifra: el `self_modulate` oscuro que le pone el menú lo vuelve sombra.
+			BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -1), size.x * 0.9)
 			return
 		# El marco de la calidad del objeto, encima del hueco (común sobrio, épico morado, legendario dorado con destello).
 		MarcoCalidad.dibujar(self, r, calidad)

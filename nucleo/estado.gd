@@ -45,6 +45,15 @@ const HUECOS_RUEDA: int = 6
 const PILA_PIEZAS: int = 99                 ## 11/11: lo que cabe de una pieza de mejora (no ocupa hueco)
 ## 11/11: se juntaron las piezas de una mejora y ha subido (`mejora` = id de mejoras.tsv). La UI lo anuncia («¡+20 de vida máxima!»).
 signal pieza_completada(objeto: String, mejora: String)
+## 2/12 (revisión de interfaz, tanda 2 «la bolsa»): EL BOLSILLO DE POCIONES, HEBILLAS huecos fijos para consumibles ("" = libre). R recorre SOLO lo que va
+## en el bolsillo (`Consumibles.disponibles`) y Q usa el equipado. El primero de cada consumible que coges entra solo en una hebilla libre (`bolsillo_vistos`); luego
+## manda la jugadora desde la bolsa (`poner_en_bolsillo` / `quitar_de_bolsillo`). La hebilla recuerda su consumible aunque se acabe. Lo del bolsillo sigue
+## ocupando sus huecos de la mochila: el bolsillo es dónde va, no sitio extra. `claves_vistas`: los objetos del cordel que has tenido alguna vez (una llave
+## gastada sale como «usada», no como silueta). Los tres viajan dentro de la sección `bolsa` de la partida.
+const HEBILLAS: int = 4
+var bolsillo: Array = ["", "", "", ""]
+var bolsillo_vistos: Array = []
+var claves_vistas: Array = []
 var rueda: Array = ["", "", "", "", "", ""]
 var rueda_elegido: int = 0
 var rueda_vistos: Array = []
@@ -81,16 +90,16 @@ func cuenta(id: String) -> int:
 func huecos_usados() -> int:
 	var n: int = 0
 	for id in items:
-		if Objetos.es_pieza(String(id)):
-			continue                          # 11/11: las piezas de mejora no ocupan hueco (como las llaves de Zelda)
+		if Objetos.es_pieza(String(id)) or Objetos.va_al_cordel(String(id)):
+			continue                          # 11/11: las piezas de mejora no ocupan hueco (como las llaves de Zelda); 2/12: los objetos clave del cordel, tampoco
 		n += int(ceil(float(items[id]) / float(Objetos.pila(String(id)))))
 	return n
 
 
 ## Cuántas unidades de `id` caben todavía: los huecos libres a la pila de ESE objeto, más lo que le falta a su última pila para llenarse.
 func sitio_para(id: String) -> int:
-	if Objetos.es_pieza(id):
-		return PILA_PIEZAS                    # 11/11: una pieza de mejora siempre cabe
+	if Objetos.es_pieza(id) or Objetos.va_al_cordel(id):
+		return PILA_PIEZAS                    # 11/11: una pieza de mejora siempre cabe; 2/12: un objeto clave, también
 	var pila: int = Objetos.pila(id)
 	var libres: int = capacidad - huecos_usados()
 	var actual: int = cuenta(id)
@@ -105,6 +114,7 @@ func agregar(id: String, n: int = 1) -> int:
 		return 0
 	items[id] = cuenta(id) + cabe
 	_rueda_al_coger(id)
+	_bolsillo_al_coger(id)
 	objeto_conseguido.emit(id)
 	_pieza_al_coger(id)
 	cambiado.emit()
@@ -168,6 +178,7 @@ func sacar_de_almacen(id: String, n: int) -> int:
 		almacen.erase(id)
 	else:
 		almacen[id] = resto
+	_bolsillo_al_coger(id)
 	cambiado.emit()
 	return k
 
@@ -203,7 +214,8 @@ func subir_capacidad(n: int) -> void:
 ## desde `mejoras` al cargar (F3). Los frascos de tinta viajan en la sección `tinta` (`Tinta.a_dic`), que a su vez los deja en `frascos_tinta`.
 func a_dic() -> Dictionary:
 	return {
-		"bolsa": {"oro": oro, "capacidad": capacidad, "items": items.duplicate()},
+		"bolsa": {"oro": oro, "capacidad": capacidad, "items": items.duplicate(),
+			"bolsillo": bolsillo.duplicate(), "bolsillo_vistos": bolsillo_vistos.duplicate(), "claves_vistas": claves_vistas.duplicate()},
 		"mejoras": mejoras.duplicate(),
 		"consumible_equipado": consumible_equipado,
 		"rueda": {"huecos": rueda.duplicate(), "elegido": rueda_elegido, "vistos": rueda_vistos.duplicate()},
@@ -231,6 +243,7 @@ func desde_dic(d: Dictionary) -> void:
 	for id in mj:
 		mejoras[String(id)] = int(mj[id])
 	consumible_equipado = String(d.get("consumible_equipado", ""))
+	_bolsillo_desde(b)
 	var r: Dictionary = d.get("rueda", {}) if d.get("rueda", {}) is Dictionary else {}
 	rueda = []
 	var huecos: Array = r.get("huecos", []) if r.get("huecos", []) is Array else []
@@ -270,6 +283,82 @@ func desde_dic(d: Dictionary) -> void:
 
 ## Pone `id` en el hueco `hueco` (0..HUECOS_RUEDA-1). Un objeto solo está en un hueco: si ya estaba en otro, sale de él; si el hueco estaba ocupado, los dos
 ## cambian de sitio. false si `id` no es un lanzable o el hueco no existe.
+## --- El bolsillo de pociones (2/12, tanda 2 «la bolsa») ---
+
+## Lee el bolsillo de la sección `bolsa`. Una partida de antes no lo trae: se llena con los consumibles que ya llevas (el equipado primero), como si los
+## hubieras cogido ahora. También apunta en el cordel lo que ya llevabas.
+func _bolsillo_desde(b: Dictionary) -> void:
+	bolsillo = []
+	var h: Array = b.get("bolsillo", []) if b.get("bolsillo", []) is Array else []
+	for k in range(HEBILLAS):
+		var id: String = String(h[k]) if k < h.size() else ""
+		bolsillo.append(id if Objetos.es_consumible(id) else "")
+	bolsillo_vistos = []
+	for v in (b.get("bolsillo_vistos", []) if b.get("bolsillo_vistos", []) is Array else []):
+		bolsillo_vistos.append(String(v))
+	claves_vistas = []
+	for v in (b.get("claves_vistas", []) if b.get("claves_vistas", []) is Array else []):
+		claves_vistas.append(String(v))
+	for id in items.keys():
+		if Objetos.va_al_cordel(String(id)) and not claves_vistas.has(String(id)):
+			claves_vistas.append(String(id))
+	if not b.has("bolsillo"):
+		if Objetos.es_consumible(consumible_equipado) and cuenta(consumible_equipado) > 0:
+			_bolsillo_al_coger(consumible_equipado)
+		for id in Objetos.CONSUMIBLES:
+			if cuenta(String(id)) > 0:
+				_bolsillo_al_coger(String(id))
+
+
+## El primero de cada consumible entra solo en una hebilla libre; un objeto del cordel queda apuntado como «visto».
+func _bolsillo_al_coger(id: String) -> void:
+	if Objetos.va_al_cordel(id) and not claves_vistas.has(id):
+		claves_vistas.append(id)
+	if not Objetos.es_consumible(id) or bolsillo_vistos.has(id):
+		return
+	bolsillo_vistos.append(id)
+	if bolsillo.has(id):
+		return
+	var libre: int = bolsillo.find("")
+	if libre >= 0:
+		bolsillo[libre] = id
+
+
+## Pone `id` en la hebilla `hebilla` (-1 = la primera libre). Si ya estaba en otra, se cambian de sitio. false si no es un consumible o no hay hebilla libre.
+func poner_en_bolsillo(id: String, hebilla: int = -1) -> bool:
+	if not Objetos.es_consumible(id):
+		return false
+	var antes: int = bolsillo.find(id)
+	if hebilla < 0:
+		if antes >= 0:
+			return true
+		hebilla = bolsillo.find("")
+	if hebilla < 0 or hebilla >= HEBILLAS:
+		return false
+	var habia: String = String(bolsillo[hebilla])
+	bolsillo[hebilla] = id
+	if antes >= 0 and antes != hebilla:
+		bolsillo[antes] = habia
+	if not bolsillo_vistos.has(id):
+		bolsillo_vistos.append(id)
+	cambiado.emit()
+	return true
+
+
+## Saca `id` del bolsillo (su hebilla queda libre; las unidades siguen en la mochila). false si no estaba.
+func quitar_de_bolsillo(id: String) -> bool:
+	var k: int = bolsillo.find(id)
+	if k < 0:
+		return false
+	bolsillo[k] = ""
+	cambiado.emit()
+	return true
+
+
+func en_bolsillo(id: String) -> bool:
+	return id != "" and bolsillo.has(id)
+
+
 func poner_en_rueda(id: String, hueco: int) -> bool:
 	if not Objetos.es_lanzable(id) or hueco < 0 or hueco >= HUECOS_RUEDA:
 		return false
