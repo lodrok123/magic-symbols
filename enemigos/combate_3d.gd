@@ -1690,6 +1690,8 @@ func _physics_process(delta: float) -> void:
 	if _jefe_elem != null:
 		_jefe_elem.tick(delta)                      # 1/12: el elemental jefe (fases, charcas, muro de fuego; ElementalJefe)
 	_ia(delta)
+	if _jefe_elem != null:
+		_jefe_elem.post_ia(delta)                   # 2/12 (Pablo): el jefe remata el paso si la IA no anduvo este fotograma (inercia; ElementalJefe)
 	if _aviso_carga and _carga <= 0.0:
 		_quitar_aviso()                             # A1: la carga se cortó sin atacar (se alejó, le pegaron, lo perdió de vista): el aviso no avisa de nada
 	if _carga <= 0.0 and not _golpe_pendiente and CoordinadorEncuentro.tiene(self):
@@ -1723,7 +1725,8 @@ func _sonar_pasos() -> void:
 	_paso_acc += d
 	if _paso_acc >= zancada_sonido:
 		_paso_acc = fmod(_paso_acc, zancada_sonido)
-		Sfx3D.play(self, snd_paso)
+		if _jefe_elem == null or not _jefe_elem.al_pisada():       # 2/12 (Pablo): la pisada del jefe pesa (más grave, temblor y polvo; ElementalJefe)
+			Sfx3D.play(self, snd_paso)
 
 
 ## Congela a este enemigo `t` s (si ya estaba congelado más rato, no se acorta). La animación se para con velocidad 0.
@@ -3187,6 +3190,8 @@ func _ve(radio: float) -> bool:
 func _mover_paso(paso: Vector3, empujado: bool = false, por_ruta: bool = false) -> bool:
 	if paso.length() < 0.0001:
 		return false
+	if _jefe_elem != null and not empujado:
+		paso = _jefe_elem.paso_pesado(paso, 0.0)      # 2/12 (Pablo): el jefe anda con inercia (acelera, remata el paso, giro limitado; ElementalJefe)
 	for v in [paso, Vector3(paso.x, 0.0, 0.0), Vector3(0.0, 0.0, paso.z)]:
 		var vv: Vector3 = v
 		if vv.length() < 0.0001:
@@ -3352,12 +3357,16 @@ func _animar() -> void:
 		if mirada.length() > 0.01:
 			pj.mirar(_marcha.rumbo_vec(), 0.05)
 		return
+	if _jefe_elem != null and moviendo == 0 and _jefe_elem.deslizando():
+		moviendo = 1                              # 2/12 (Pablo): el jefe remata el paso con inercia: el clip de andar sigue hasta que se para
 	if elemental and moviendo == 1:
 		# Pies resbalando: el clip `walk` (5,5 s) a velocidad 1 va más lento que el suelo. Se acelera lo justo.
 		var dur: float = pj.duracion("walk")
 		if dur > 0.0:
 			var vel_real: float = VEL_PERSEGUIR * ELEM_VEL * vel_mult() * (ELEM_FURIA_VEL if enfurecido() else 1.0)
 			pj.set_velocidad_animacion(clampf(vel_real * dur / ELEM_ZANCADA_WALK, 0.5, 2.5))
+			if _jefe_elem != null:
+				pj.set_velocidad_animacion(_jefe_elem.vel_anim(dur))      # 2/12 (Pablo): la del jefe sigue su velocidad real (inercia) y su zancada grande
 	var clip_andar: String = "run" if moviendo == 2 else "walk"
 	if es_goblin and moviendo > 0:
 		# 28/10 · sin patinar: el clip va a lo que pide el suelo (u/s reales, con ritmo y estados) · duración / zancada medida (ZANCADA_GOBLIN). Sin ritmo extra: ya va incluido en `_v_avance`.

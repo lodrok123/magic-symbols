@@ -105,6 +105,8 @@ static func nuevo(c: Combate3D, epiteto: String = "", nombre: String = "") -> El
 	j.presentacion = PresentacionJefe.crear(c, j.epiteto, j.nombre_jefe)
 	c.nombre = j.nombre_jefe.replace("_", " ")
 	j._agrandar(ESCALA_JEFE)
+	if PESADO:
+		c.zancada_sonido *= ZANCADA_K               # 2/12 (Pablo): zancada del modelo grande (pisadas más separadas)
 	j._a_camara(true)
 	return j
 
@@ -152,6 +154,7 @@ func tick(delta: float) -> void:
 	var c: Combate3D = _c
 	if c.muerto:
 		return
+	_inercia_tick(delta)                            # 2/12 (Pablo): movimiento pesado, remate del paso si la IA no anduvo el fotograma anterior
 	_cd_muro = maxf(0.0, _cd_muro - delta)
 	_cd_texto = maxf(0.0, _cd_texto - delta)
 	_cd_texto_beber = maxf(0.0, _cd_texto_beber - delta)
@@ -969,3 +972,161 @@ func al_morir() -> void:
 	_a_camara(false)
 	if presentacion != null and is_instance_valid(presentacion):
 		presentacion.ocultar_barra()
+	_parar_pesado()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  9 · Movimiento pesado (2/12, Pablo: «haz que el elemental tenga un movimiento pesado»). Solo el jefe.
+#  Inercia (arranca poco a poco, no frena en seco, giro limitado), pisadas que se notan (temblor de cámara y polvo, solo si ella está cerca) y animación de andar al ritmo real.
+#  Combate3D solo llama: `paso_pesado` (en `_mover_paso`), `al_pisada` (en `_sonar_pasos`), `deslizando` y `vel_anim` (en `_animar`). El elemental normal no pasa por nada de esto.
+# ---------------------------------------------------------------------------------------------------------------------
+
+const PESADO: bool = true                       ## false = el jefe se mueve como el elemental normal (comparar a ojo)
+const K_VEL: float = 0.9                        ## × la velocidad que pide la IA (el normal: 0,7 × goblin; el jefe, ~1,5 u/s): algo menor, que pese pero no sea un caracol
+const T_ARRANQUE: float = 0.9                   ## s que tarda en pasar de parado a su velocidad de marcha
+const T_FRENADO: float = 0.45                   ## s que tarda en pararse del todo desde su velocidad de marcha (remata el paso; corto)
+const GIRO_MAX_GRADOS_S: float = 110.0          ## ° por segundo que puede girar su rumbo al andar (media vuelta en ~1,6 s)
+const V_MIN_DESLIZ: float = 0.05                ## u/s por debajo de los cuales se da por parado
+const ZANCADA_K: float = ESCALA_JEFE            ## la zancada del clip `walk` crece con el modelo (ELEM_ZANCADA_WALK × esto) y la distancia entre pisadas también
+const ANIM_MIN: float = 0.2                     ## velocidad mínima de la animación de andar (al arrancar)
+const ANIM_MAX: float = 2.5
+const TEMBLOR_PASO: float = 0.15                ## temblor de cámara (0..1) de una pisada con la jugadora pegada a él (la caída de un cuerpo grande es 0,3)
+const RADIO_TEMBLOR_PASO: float = 14.0          ## u: a esta distancia o más de la jugadora la pisada no sacude la cámara; entre medias baja linealmente
+const POLVO_PASO: float = 0.55                  ## radio (u) del polvo a ras de suelo en el pie que pisa (0 = sin polvo)
+const RADIO_POLVO_PASO: float = 16.0            ## u: más lejos de la jugadora no se levanta polvo (no se ve)
+const PIE_LADO: float = 0.55                    ## u a un lado del eje del cuerpo a las que cae cada pie (alternando izquierdo y derecho)
+const PIE_ADELANTE: float = 0.4                 ## u por delante del centro
+const V_MIN_PISADA: float = 0.3                 ## u/s: por debajo, al arrancar o rematar, el paso no es una pisada con peso (suena la de siempre)
+const TONO_PASO: float = 0.78                   ## × el tono de `elemental_paso` solo para el jefe (más grave)
+const DB_PASO: float = 2.0                      ## dB de más del paso del jefe
+
+var pisadas: int = 0                            ## cuántas pisadas con peso ha dado (pruebas)
+var temblores_paso: int = 0                     ## cuántas con temblor de cámara pedido (pruebas)
+var polvos_paso: int = 0                        ## cuántas con polvo pedido (pruebas)
+var ultimo_temblor_paso: float = 0.0            ## la intensidad de la última pisada (pruebas)
+var velocidad: float = 0.0                      ## u/s que lleva ahora (inercia)
+var rumbo: Vector3 = Vector3.ZERO               ## hacia dónde anda ahora (ZERO = parado)
+var _dt: float = 1.0 / 60.0
+var _ticks: int = 0
+var _paso_tick: int = -1                        ## el `tick` en que `paso_pesado` movió por última vez
+var _largo_paso: float = 0.0
+var _en_deslizo: bool = false
+var _pie: float = 1.0
+
+
+## Velocidad de marcha de referencia (u/s) con la que se mide la aceleración: la persecución normal del jefe.
+static func velocidad_marcha() -> float:
+	return Combate3D.VEL_PERSEGUIR * Combate3D.ELEM_VEL * K_VEL
+
+
+## ¿Puede moverse con peso ahora? No en la presentación, sentado o dormido, bebiendo, aturdido, congelado, empujado, muerto…
+func _pesado_activo() -> bool:
+	var c: Combate3D = _c
+	if not PESADO or c == null or c.muerto or c.quieto:
+		return false
+	if _durmiendo or _sentado or (secuencia != null and not _abierta) or estado == Modo.BEBIENDO:
+		return false
+	if c.stun_timer > 0.0 or c.congelado > 0.0 or c._fase_empuje != Combate3D.FASE_NINGUNA or c.interrupcion > 0.0:
+		return false
+	return true
+
+
+func _parar_pesado() -> void:
+	velocidad = 0.0
+	rumbo = Vector3.ZERO
+	_largo_paso = 0.0
+
+
+## Cada fotograma, ANTES de la IA (lo llama `tick`): cuenta el fotograma y, si no puede pesar ahora (aturdido, sentado…), suelta la inercia.
+func _inercia_tick(delta: float) -> void:
+	_dt = delta
+	_ticks += 1
+	if not _pesado_activo():
+		_parar_pesado()
+
+
+## Cada fotograma, DESPUÉS de la IA (`Combate3D._physics_process`): si la IA no ha andado este fotograma (atacando, en rango, charca…), remata el paso frenando poco a poco.
+func post_ia(delta: float) -> void:
+	if not _pesado_activo():
+		return
+	if velocidad <= 0.0 or _paso_tick == _ticks:
+		return
+	velocidad = maxf(0.0, velocidad - velocidad_marcha() / T_FRENADO * delta)
+	if velocidad < V_MIN_DESLIZ:
+		_parar_pesado()
+		return
+	_en_deslizo = true
+	_c._mover_paso(rumbo * velocidad * delta, false, false)
+	_en_deslizo = false
+
+
+## Lo llama `Combate3D._mover_paso` con el paso que pide la IA (dirección × velocidad × delta): devuelve el que da de verdad (acelerando, con el giro limitado).
+func paso_pesado(paso: Vector3, delta: float) -> Vector3:
+	if _en_deslizo or not _pesado_activo():
+		return paso
+	var plano := Vector3(paso.x, 0.0, paso.z)
+	if plano.length() < 0.0001:
+		return paso
+	if delta <= 0.0:
+		delta = _dt
+	var dir: Vector3 = plano.normalized()
+	if _paso_tick == _ticks:
+		return dir * _largo_paso                  # segunda llamada del mismo fotograma (rodear un obstáculo): misma longitud, la dirección que pide
+	_paso_tick = _ticks
+	var v_obj: float = plano.length() / delta * K_VEL
+	if rumbo == Vector3.ZERO or velocidad < V_MIN_DESLIZ:
+		rumbo = dir                                # parado: arranca ya mirando hacia donde va (el giro limitado es para cambiar de rumbo andando)
+	else:
+		var ang: float = rumbo.angle_to(dir)
+		var tope: float = deg_to_rad(GIRO_MAX_GRADOS_S) * delta
+		if ang > tope:
+			var lado: float = 1.0 if rumbo.cross(dir).y >= 0.0 else -1.0
+			rumbo = rumbo.rotated(Vector3.UP, lado * tope).normalized()
+		else:
+			rumbo = dir
+	if v_obj > velocidad:
+		velocidad = minf(v_obj, velocidad + velocidad_marcha() / T_ARRANQUE * delta)
+	else:
+		velocidad = maxf(v_obj, velocidad - velocidad_marcha() / T_FRENADO * delta)
+	_largo_paso = velocidad * delta
+	_c.mirada = rumbo                             # el cuerpo mira hacia donde anda de verdad (si no, giraría de golpe aunque el rumbo no)
+	return rumbo * _largo_paso
+
+
+## `_animar`: mientras remata el paso (la IA ya no pide andar) el clip de andar sigue.
+func deslizando() -> bool:
+	return PESADO and velocidad >= V_MIN_DESLIZ and _paso_tick != _ticks and _pesado_activo()
+
+
+## Velocidad de la animación de `walk` (duración `dur` s) para que los pies no patinen con la velocidad que lleva ahora.
+func vel_anim(dur: float) -> float:
+	var v: float = velocidad
+	if not PESADO or (v < V_MIN_DESLIZ and not _pesado_activo()):
+		v = velocidad_marcha()                    # sin inercia (interruptor apagado, o anda sin que cuente: aturdido…): la de marcha
+	return clampf(v * dur / (Combate3D.ELEM_ZANCADA_WALK * ZANCADA_K), ANIM_MIN, ANIM_MAX)
+
+
+## `Combate3D._sonar_pasos`, en cada pisada (por distancia recorrida: `zancada_sonido`, igual que la zancada del clip). Devuelve true si el sonido ya lo ha dado él (más grave y fuerte);
+## false = que suene el de siempre (parado, arrancando o rematando un paso demasiado flojo para pesar).
+func al_pisada() -> bool:
+	var c: Combate3D = _c
+	if not _pesado_activo() or velocidad < V_MIN_PISADA:
+		return false
+	_pie = -_pie
+	pisadas += 1
+	Sfx3D.play(c, c.snd_paso, DB_PASO, TONO_PASO)
+	var d: float = RADIO_TEMBLOR_PASO + RADIO_POLVO_PASO
+	if c.jugador != null and is_instance_valid(c.jugador):
+		d = c._dist(c.jugador.position)
+	var fuerza: float = clampf(velocidad / velocidad_marcha(), 0.5, 1.0)
+	var k: float = clampf(1.0 - d / RADIO_TEMBLOR_PASO, 0.0, 1.0)
+	ultimo_temblor_paso = TEMBLOR_PASO * k * fuerza
+	if ultimo_temblor_paso > 0.0:
+		temblores_paso += 1
+		Sensacion3D.temblor_cuerpo_grande(c, ultimo_temblor_paso)
+	if POLVO_PASO > 0.0 and d <= RADIO_POLVO_PASO:
+		var dir: Vector3 = rumbo if rumbo != Vector3.ZERO else Vector3(0.0, 0.0, 1.0)
+		var lado := Vector3(-dir.z, 0.0, dir.x)
+		polvos_paso += 1
+		Sensacion3D.polvo(c.mundo, c.position + lado * PIE_LADO * _pie + dir * PIE_ADELANTE, POLVO_PASO)
+	return true
