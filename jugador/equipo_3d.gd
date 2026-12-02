@@ -73,6 +73,13 @@ const NUCLEO_GOLEM_GIRO: Vector3 = Vector3(-37.6, 0.0, 0.0)
 ## Grimorio de la jugadora nueva, en el espacio del hueso Hips (unidades del modelo, 1,7 de alto): +Y arriba (inclinado 7,5° hacia atrás), +Z delante.
 const GRIMORIO_JUGADORA_POS: Vector3 = Vector3(0.0, -0.08, -0.21)
 const GRIMORIO_JUGADORA_GIRO: Vector3 = Vector3(24.5, 180.0, 0.0)
+## 3/12 (Pablo, con la skin roja de capa larga: «revisa si con esta skin puedes recolocar el libro»): en la jugadora nueva el libro NO va a la espalda
+## (la capa lo tapa y lo atravesaba): cuelga delante de la cadera DERECHA, en diagonal, por fuera de la falda de la túnica y lejos del zurrón (cadera
+## izquierda). En el espacio del hueso Hips (−X = su derecha, +Z = delante), en unidades del modelo (1,7 de alto). Algo más pequeño: el libro se hizo para
+## la chibi y en esta cadera, más estrecha, tapaba medio muslo.
+const GRIMORIO_INTERMEDIA_POS: Vector3 = Vector3(-0.17, -0.11, 0.1)
+const GRIMORIO_INTERMEDIA_GIRO: Vector3 = Vector3(8.0, -60.0, 0.0)
+const GRIMORIO_INTERMEDIA_ESCALA: Vector3 = Vector3(0.8, 0.8, 0.8)
 
 ## Por personaje: [id de la pieza, hueso (final del nombre), posición, giro en grados, (opcional) multiplicador de escala por eje] en el espacio del hueso.
 ## Los huesos de mano de Mixamo apuntan con +Y hacia los dedos.
@@ -178,7 +185,7 @@ const EQUIPO: Dictionary = {
 	# 3/12: la jugadora de proporción intermedia. Su esqueleto copia los ejes de hueso de jugadora_base (tools/autorig_jugadora_intermedia.py) y su .glb mide lo mismo
 	# (1,7): el mismo punto de la cadera. Sin afinar a ojo: su cadera es más estrecha.
 	"jugadora_intermedia": [
-		["grimorio", "Hips", GRIMORIO_JUGADORA_POS, GRIMORIO_JUGADORA_GIRO],
+		["grimorio", "Hips", GRIMORIO_INTERMEDIA_POS, GRIMORIO_INTERMEDIA_GIRO, GRIMORIO_INTERMEDIA_ESCALA],
 	],
 	"chibi_test": [
 		["grimorio", "Hips", Vector3(0.36, 0.02, -0.06), Vector3(0.0, 90.0, -8.0)],
