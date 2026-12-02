@@ -698,7 +698,8 @@ def pesos_brazo(p: Vector, cfg: dict) -> float:
 
 
 def pesos_desde_base(o: bpy.types.Object, base: bpy.types.Object, arbol: BVHTree, verts_b: list, tris_b: list, ids: list, vecinos: list,
-                     atenuar_piernas: bool, brazo: dict = None, cabeza: dict = None, sin_brazos: bool = False, con_clavicula: bool = False) -> list:
+                     atenuar_piernas: bool, brazo: dict = None, cabeza: dict = None, sin_brazos: bool = False, con_clavicula: bool = False,
+                     mangas: dict = None) -> list:
     """Pesos por vértice de la prenda: [{hueso: peso}] (ya suavizados, recortados a 4 y normalizados)."""
     nombres = {g.index: g.name for g in base.vertex_groups}
     pesos_b = [{nombres[g.group]: g.weight for g in v.groups} for v in base.data.vertices]
@@ -791,6 +792,24 @@ def pesos_desde_base(o: bpy.types.Object, base: bpy.types.Object, arbol: BVHTree
                     quitado += d[hueso] * (1.0 - atenua)
                     d[hueso] *= atenua
             d["mixamorig_Hips"] = d.get("mixamorig_Hips", 0.0) + quitado
+        if mangas is not None:
+            # `mangas_brazo` (2/12, túnica de mangas de campana; Pablo: «una parte de la manga queda estática, la parte interior»): la parte de dentro de una
+            # manga ancha cuelga junto a la cadera, y por cercanía se llevaba peso de cadera, tronco y pierna: el brazo se movía y esa tela no. Lo que queda por
+            # fuera de |x| = x0 (rampa hasta x1) es MANGA y pesa solo en el brazo de su lado: brazo o antebrazo según por dónde cae sobre el eje
+            # hombro → codo → muñeca (`eje`, lado +X, en el mundo), con el paso de uno a otro repartido alrededor del codo. Más allá de la muñeca, antebrazo.
+            pm = o.matrix_world @ v.co
+            tm = max(0.0, min(1.0, (abs(pm.x) - float(mangas["x0"])) / (float(mangas["x1"]) - float(mangas["x0"]))))
+            if tm > 0.0:
+                lado = "Left" if pm.x >= 0.0 else "Right"
+                q = Vector((abs(pm.x), pm.y, pm.z))
+                e0, e1, e2 = (Vector(x) for x in mangas["eje"])
+                u0 = (q - e0).dot(e1 - e0) / (e1 - e0).length_squared
+                u1 = (q - e1).dot(e2 - e1) / (e2 - e1).length_squared
+                tt = max(0.0, u0) if u1 < 0.0 else 1.0 + u1
+                f = suave((tt - 0.8) / 0.4)
+                d = {k: x * (1.0 - tm) for k, x in d.items()}
+                d["mixamorig_%sArm" % lado] = d.get("mixamorig_%sArm" % lado, 0.0) + tm * (1.0 - f)
+                d["mixamorig_%sForeArm" % lado] = d.get("mixamorig_%sForeArm" % lado, 0.0) + tm * f
         top = sorted(d.items(), key=lambda kv: -kv[1])[:INFLUENCIAS]
         tot = sum(w for _, w in top)
         if tot < 1e-9:
@@ -1219,7 +1238,7 @@ def main() -> None:
         if punta is not None:
             ids, vecinos = adyacencia_soldada(o)
         pesos = pesos_desde_base(o, base, arbol, verts_b, tris_b, ids, vecinos, bool(c.get("atenuar_piernas", False)), c.get("brazo"),
-                                 c.get("cabeza"), bool(c.get("sin_brazos", False)), bool(c.get("con_clavicula", False)))
+                                 c.get("cabeza"), bool(c.get("sin_brazos", False)), bool(c.get("con_clavicula", False)), mangas=c.get("mangas_brazo"))
         borde = (c.get("brazo") or {}).get("borde")
         if borde is not None:
             pesos, con_gradiente = suavizar_borde_trasero(o, pesos, ids, vecinos, borde)

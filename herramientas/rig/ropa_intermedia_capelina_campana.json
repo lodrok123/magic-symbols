@@ -10,7 +10,9 @@
 	"_notas": [
 		"2/12, noche: capelina corta con capucha, oliva con ribete crema y botón de madera (Meshy «Olive Hooded Cloak» del 2/12; prompts 5b), sobre jugadora_intermedia, encima del conjunto y de la túnica de campana.",
 		"MEDIDO (±0,5 de alto): capucha de semiancho 0,32; capelina 0,47 en el bajo; broche en z −0,215. En la imagen vestida la capelina medía casi lo mismo que la capucha de ancho; en la imagen de la prenda sola y en el 3D, 1,47 veces: el vuelo ha crecido al quedarse sin cuerpo.",
-		"UN factor, ×0,60, sin empuje ni casco: capucha ±0,19 (la cabeza visible, ±0,145 con el pelo de los lados apagado), cima en 1,74, broche en 1,31 (el cuello) y bajo de la capelina en 1,14, con ±0,28 de vuelo."
+		"UN factor, ×0,60, sin empuje ni casco: capucha ±0,19 (la cabeza visible, ±0,145 con el pelo de los lados apagado), cima en 1,74, broche en 1,31 (el cuello) y bajo de la capelina en 1,14, con ±0,28 de vuelo.",
+		"2.ª pasada (Pablo: «la capucha es desproporcionalmente grande»): de ×0,60 a ×0,52, con el broche en el mismo sitio (el cuello, 1,31): capucha ±0,166, cima en 1,68 y bajo de la capelina en 1,16 con ±0,245 de vuelo. Sigue siendo un solo factor: la capelina encoge con la capucha.",
+		"3.ª pasada: con la capucha más pequeña asomaba un mechón de la coronilla por arriba. La capelina sube 1,5 cm (cima en 1,70) y el cuerpo apaga el pelo bajo la capucha desde 0,928 de alto (antes 0,955; tools/autorig_jugadora_intermedia.py)."
 	],
 	"capelina_campana": {
 		"tris": 20000,
@@ -18,21 +20,21 @@
 		"perfil": [
 			[
 				-0.5,
-				1.14,
+				1.177,
 				[
-					0.6,
-					0.6,
-					0.6
+					0.52,
+					0.52,
+					0.52
 				],
 				0.03
 			],
 			[
 				0.5,
-				1.74,
+				1.697,
 				[
-					0.6,
-					0.6,
-					0.6
+					0.52,
+					0.52,
+					0.52
 				],
 				0.03
 			]
