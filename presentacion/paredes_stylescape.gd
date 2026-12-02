@@ -470,7 +470,7 @@ static func _tramo_con_suelo(c: Vector2i, d: Vector2i, es_suelo: Callable) -> bo
 
 ## Tramo horizontal que es la pared SUR de una sala o pasillo (ver la cabecera). Se mira la columna de `c` y la de la vecina: basta una.
 static func _es_bajo(c: Vector2i, d: Vector2i, es_suelo: Callable, es_muro: Callable) -> bool:
-	if d.y != 0:
+	if d.y != 0 or corte_sur >= 2.0:      # (2/12: `corte_sur` 2 = sin recorte: la pared sur a su altura normal)
 		return false
 	if interior:
 		# 2/12: en interior no hay «hierba abierta detrás»: todo tramo horizontal con suelo al norte tapa algo de la sala y va cortado.
@@ -487,6 +487,7 @@ static var interior: bool = false
 const ESCALA_SUR_INTERIOR: float = 0.35
 ## 2/12, más tarde (Pablo, ante la pared sur cortada a 0,3 u: «¿tú crees que esto es un muro?»): el corte en uso. De serie, `ESCALA_SUR_INTERIOR`; la maqueta
 ## lo cambia con `ruinas_corte_pared_sur` (1 = el medio muro del pack entero, 0,86 u, sin aplastar el ladrillo: se lee como un muro bajo y no como un bordillo).
+## 2 = SIN RECORTE (Pablo, 2/12: «quita el recorte al muro, deja su altura normal»): la pared sur es un muro entero como los demás (`_es_bajo`).
 static var corte_sur: float = ESCALA_SUR_INTERIOR
 
 

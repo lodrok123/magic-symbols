@@ -16,7 +16,7 @@ ruinas_completas = true
 ruinas_interior = true
 ruinas_muros_gruesos = true
 inclinacion_camara = 60.0
-ruinas_corte_pared_sur = 1.0
+ruinas_corte_pared_sur = 2.0
 
 [node name="Puzles" type="Node" parent="."]
 script = ExtResource("2_pz")
