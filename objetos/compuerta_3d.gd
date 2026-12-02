@@ -128,6 +128,45 @@ func _dibujar() -> void:
 	_y_cerrada = ALTO * 0.5 - Terreno3D.LECHO_AGUA * 0.5
 	_losa.position = Vector3(0.0, _y_cerrada, 0.0)
 	add_child(_losa)
+	_poner_pieza()
+
+
+## 2/12/2026 (Pablo, revisando las ruinas: la compuerta de hielo era una caja celeste lisa, «un papel pintado»): la compuerta se DIBUJA con la pieza
+## que ya existía para ella (PiezaPuzle3D: marco de piedra y hoja de hielo, de madera o de hierro, con sus estados y su vapor al derretirse) en vez
+## de la caja. La caja (`_losa`) se queda, oculta: la lógica y las pruebas siguen moviéndola. La roca (`abre_con=explosion`) no cambia.
+## La base de la pieza va en el lecho del cauce. `USAR_PIEZA = false` vuelve a la caja.
+const USAR_PIEZA: bool = true
+var _pieza: PiezaPuzle3D = null
+func _poner_pieza() -> void:
+	if not USAR_PIEZA or abre_con == "explosion":
+		return
+	var hielo: bool = abre_con == "fuego"
+	_pieza = PiezaPuzle3D.crear("compuerta_hielo" if hielo else "compuerta")
+	if _pieza == null:
+		return
+	_pieza.sonido = hielo            # la de madera ya suena aquí (`compuerta_baja`); el hielo trae su crujido y su vapor
+	_pieza.orientar(vertical)
+	_pieza.position = Vector3(0.0, -Terreno3D.LECHO_AGUA, 0.0)
+	add_child(_pieza)
+	_losa.visible = false
+
+
+func _estado_pieza(animar: bool) -> void:
+	if _pieza == null:
+		return
+	if _pieza.familia != "compuerta_hielo":
+		_pieza.poner_estado("abierta" if abierta else "cerrada", animar)
+	elif not abierta:
+		_pieza.poner_estado("entera", animar)
+	elif not animar or not is_inside_tree():
+		_pieza.poner_estado("nada", false)
+	else:
+		_pieza.poner_estado("derritiendose", true)
+		var tw: Tween = create_tween()
+		tw.tween_interval(PiezaPuzle3D.T_DERRETIR)
+		tw.tween_callback(func() -> void:
+			if abierta and is_instance_valid(_pieza):
+				_pieza.poner_estado("nada", true))
 
 
 ## El muro de sillares (la pieza del muro agrietado, con el material común para que se vea a través al tapar a la jugadora). false sin modelo.
@@ -319,6 +358,7 @@ func _aplicar(animar: bool) -> void:
 		return
 	if _losa == null:
 		return
+	_estado_pieza(animar)
 	var y_obj: float = _y_cerrada - (ALTO + Terreno3D.LECHO_AGUA) * 0.92 if abierta else _y_cerrada
 	if animar and is_inside_tree():
 		var tw: Tween = create_tween()
