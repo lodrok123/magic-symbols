@@ -1,0 +1,18 @@
+; tipo premio
+; resuelto cofre.abierto
+;  Placa de peso 2: la roca mediana o la vagoneta (pesa 3). La losa de tierra (1) no basta.
+###########
+##.......##
+##.......##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza cofre cofre 8 1 abre_si=pa.activo+pb.activo abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza pa pulsador 2 6 modo=presencia peso=2 $MODELO
+; pieza pb pulsador 7 1 modo=presencia $MODELO
+; pieza roca roca_empujable 4 6 tam=mediana
+; pieza vag vagoneta 2 3 rieles=2,3..2,6 sentido=s
+; pieza boton pulsador 4 2 modo=magia rearme=1
+; puzle lanza cuando=boton.pulsado hace=vag.rodar

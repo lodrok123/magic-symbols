@@ -1,0 +1,13 @@
+; tipo premio
+; resuelto cofre.aparecido
+;  Dos riegos; una gotera moja el segundo cada pocos segundos.
+#######
+.......
+.......
+.......
+; pieza gotera trampa_dragon 4 0 mira=s elemento=agua alcance=1 ciclo=1.5,4.5
+; pieza riego_a pulsador 2 1 modo=agua rearme=3.5
+; pieza riego_b pulsador 4 1 modo=agua rearme=3.5
+; puzle a_luego_b cuando=riego_a.pulsado si=riego_b.activo hace=flag.poner($NIVEL.$ID.riegos)
+; puzle b_luego_a cuando=riego_b.pulsado si=riego_a.activo hace=flag.poner($NIVEL.$ID.riegos)
+; pieza cofre cofre 2 3 aparece_si=flag.$NIVEL.$ID.riegos abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1

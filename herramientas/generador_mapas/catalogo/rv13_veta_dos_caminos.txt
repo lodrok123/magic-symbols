@@ -1,0 +1,30 @@
+; catalogo rv13_veta_dos_caminos
+; titulo 13 El atajo de piedra y el rodeo del pulso
+; tipo premio
+; necesita tierra+linea+fuego+flecha | fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente veta_dos_caminos
+; diseno Completar el conductor corto con tierra o girar el prisma y usar la ruta larga.
+; resuelto receptor.activado
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 5:5 con linea_z desde 5:6 | golpe fuego cristal desde 2:6 | espera receptor activo | max 12 | abre cofre
+; alternativa Enlace: Completar el conductor corto con tierra o girar el prisma y usar la ruta larga.
+; prueba solucion B: usa prisma | golpe fuego cristal desde 2:6 | espera receptor activo | max 14 | abre cofre
+; alternativa Prisma: Completar el conductor corto con tierra o girar el prisma y usar la ruta larga.
+; prueba nada: golpe fuego cristal desde 2:6 | nunca receptor activo | durante 5
+###########
+##.......##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza cristal cristal 2 5 cada=0 alcance=16
+; pieza corta veta 3 5 celdas=3,5..4,5+6,5..7,5 enlaces=5,5
+; pieza larga veta 2 4 celdas=2,2..2,4+3,1..8,1+8,2..8,4
+; pieza prisma prisma 2 1 dir=n
+; pieza receptor receptor 8 5 elemento=fuego flag=$NIVEL.$ID.hecho
+; puzle recompensa cuando=receptor.activado hace=flag.poner($NIVEL.$ID.premio)
+; pieza cofre cofre 7 3 aparece_si=flag.$NIVEL.$ID.premio abierto=$NIVEL.$ID.cofre da=oro:40

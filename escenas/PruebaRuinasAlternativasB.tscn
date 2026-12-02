@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[ext_resource type="Script" path="res://escenas/ruinas_alternativas_control.gd" id="9_alt"]
+
+[node name="PruebaRuinasAlternativasB" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "RuinasAlternativasB"
+estilo = "ruinas"
+zona_luz = "mazmorra"
+agua_fisica = true
+agua_corre = false
+kit = "demo"
+ruinas_completas = true
+ruinas_interior = true
+camara_zona_muerta = Vector2(2.0, 1.39999997615814)
+camara_por_sala = true
+metadata/generador_mapas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="RuinasAlternativas" type="Node" parent="."]
+script = ExtResource("9_alt")
+destinos = [{
+"celda": Vector2i(46, 41),
+"id": "rv17_riegos_gotera",
+"numero": 17,
+"titulo": "Un chorro o la gotera"
+}, {
+"celda": Vector2i(27, 41),
+"id": "rv18_gotera_brasero",
+"numero": 18,
+"titulo": "La llama bajo la lluvia"
+}, {
+"celda": Vector2i(59, 52),
+"id": "rv19_roca_tiro",
+"numero": 19,
+"titulo": "La roca que abre el tiro"
+}, {
+"celda": Vector2i(46, 52),
+"id": "rv20_placas_vagoneta",
+"numero": 20,
+"titulo": "Una ayudante de piedra o de hierro"
+}, {
+"celda": Vector2i(60, 40),
+"id": "rv21_eco_mazo",
+"numero": 21,
+"titulo": "Escuchar tras el mazo"
+}, {
+"celda": Vector2i(42, 29),
+"id": "rv22_puente_cuerda",
+"numero": 22,
+"titulo": "Cuerda y contrapeso"
+}, {
+"celda": Vector2i(28, 30),
+"id": "rv23_vagoneta_aguja",
+"numero": 23,
+"titulo": "La vía buena: motor o manos"
+}]

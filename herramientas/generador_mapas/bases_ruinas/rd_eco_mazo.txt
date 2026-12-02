@@ -1,0 +1,15 @@
+; tipo premio
+; resuelto hueca.abierta
+;  La pared hueca solo se abre con el pulso de la jugadora. Un mazo barre la veta.
+#####
+##.##
+##.##
+##.##
+##.##
+##.##
+##.##
+##.##
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza hueca pared_hueca 2 2 flag=$NIVEL.$ID.hueca mira=s
+; pieza veta veta 2 3 celdas=2,3..2,4
+; pieza mazo mecanismo 2 4 tipo=pendulo dir=n cada=1.5

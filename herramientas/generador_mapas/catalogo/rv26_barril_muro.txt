@@ -1,0 +1,27 @@
+; catalogo rv26_barril_muro
+; titulo 26 Pólvora o puntería
+; tipo premio
+; necesita fuego+flecha | tierra+flecha | fuego+flecha+rebote
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente barril_muro
+; diseno Encender el barril desde abajo o apuntar tierra al muro desde el hueco lateral.
+; resuelto muro.roto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego barril desde 3:4 | espera muro roto | max 8 | abre cofre
+; alternativa Polvora: Encender el barril desde abajo o apuntar tierra al muro desde el hueco lateral.
+; prueba solucion B: golpe tierra muro desde 3:3 | golpe tierra muro desde 3:3 | espera muro roto | max 7 | abre cofre
+; alternativa Tierra: Encender el barril desde abajo o apuntar tierra al muro desde el hueco lateral.
+; prueba solucion C: golpe fuego 7:3 con flecha+flecha+flecha+flecha+rebote desde 3:4 | espera muro roto | max 9 | abre cofre
+; alternativa Rebote: Encender el barril desde abajo o apuntar tierra al muro desde el hueco lateral.
+; prueba nada: nunca muro roto | durante 4
+#######
+##.####
+##.####
+##...##
+##...##
+.......
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza muro muro 2 2 golpes=2
+; pieza barril barril 2 3

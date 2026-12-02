@@ -136,6 +136,16 @@ static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, 
 			var mitad: Vector3 = centro + Vector3(float(d.x), 0.0, float(d.y)) * S * 0.25
 			res.append([id_de(_de(BAJOS_2 if bajo2 else ALTOS_2, h + i * 7)), _xf(mitad, 0.0 if d.y == 0 else 90.0, h + i)])
 		res.append([id_de(POSTE_BAJO if todos_bajos and res.size() > 0 else POSTE_ALTO), Transform3D(Basis.IDENTITY, centro)])
+	if interior:
+		# 2/12: corta los tramos bajos (la pared sur) en las ruinas de interior. Antes del contrafuerte: ese no se corta.
+		var bajos: Array = [id_de(POSTE_BAJO), id_de("SM_Wall_Half_04")]
+		for nombre in BAJOS_4 + BAJOS_2:
+			bajos.append(id_de(String(nombre)))
+		for p in res:
+			if bajos.has(String(p[0])):
+				var t: Transform3D = p[1]
+				t.basis = t.basis.scaled(Vector3(1.0, ESCALA_SUR_INTERIOR, 1.0))
+				p[1] = t
 	if contrafuerte != Vector2i.ZERO:
 		res.append_array(contrafuerte_de(c, contrafuerte, y, bool(une[0][1]) or bool(une[1][1])))
 	res.append_array(sombras_base(c, une, es_suelo, centro, contrafuerte))
@@ -416,7 +426,19 @@ static func _tramo_con_suelo(c: Vector2i, d: Vector2i, es_suelo: Callable) -> bo
 static func _es_bajo(c: Vector2i, d: Vector2i, es_suelo: Callable, es_muro: Callable) -> bool:
 	if d.y != 0:
 		return false
+	if interior:
+		# 2/12: en interior no hay «hierba abierta detrás»: todo tramo horizontal con suelo al norte tapa algo de la sala y va cortado.
+		return es_suelo.call(c + Vector2i(0, -1)) or es_suelo.call(c + d + Vector2i(0, -1))
 	return _cierra_sala(c, es_suelo, es_muro) or _cierra_sala(c + d, es_suelo, es_muro)
+
+
+## 2/12/2026 (Pablo: «revisa los muros del sur que podrían bloquear la visión; o cortarlos o hacerlos transparentes»): RUINAS DE INTERIOR. La maqueta
+## lo pone a `ruinas_interior` antes de vestir los muros. Con la cámara del juego (unos 30° sobre el suelo), un muro de 3 m tapa ~1,3 casillas detrás
+## de él y uno bajo de 1,5 m, ~0,65: justo la fila donde se pisa junto a la pared sur. En interior la pared sur se CORTA a `ESCALA_SUR_INTERIOR` de su
+## altura baja (como en las mazmorras vistas desde arriba: se ve el canto, no la cara). Los contrafuertes de las trampas de pared no se cortan.
+static var interior: bool = false
+## Altura de la pared sur cortada, sobre la del muro bajo (1,5 m): 0,35 = unos 0,5 m.
+const ESCALA_SUR_INTERIOR: float = 0.35
 
 
 ## ¿Es el muro `c` el fondo sur de un espacio cerrado? Suelo justo al norte y, subiendo por la columna, otro muro a FONDO_SALA_MIN..FONDO_SALA_MAX

@@ -1,0 +1,324 @@
+extends Node3D
+## Mecanismos de las ruinas: pinchos de presión, mazo pendular, prensa vertical y roca rodante.
+## Aviso -> golpe -> recuperación, sin azar. Desde el 2/12/2026 son una PIEZA del puzle
+## (`; pieza m mecanismo x y tipo=pendulo dir=e cada=2.4 desfase=0 largo=2`) y trabajan
+## con el resto del mundo por las vías que ya existen, sin mirar recetas ni glifos:
+##   · lo SÓLIDO con peso (roca, bloque, vagoneta, la tierra del hechizo) en su recorrido lo ATASCA;
+##   · su golpe hiere a la jugadora y a los enemigos (los pinchos también saltan con un enemigo encima);
+##   · su golpe ROMPE lo `explosionable` de las casillas que barre (muro agrietado, jarrones, cajas),
+##     RASGA las cuerdas (se queman y caen) y la prensa prende la mecha de un barril;
+##   · la prensa, mientras está abajo, PESA 2: pisa la placa que tenga debajo.
+## El agua no apaga mecanismos de piedra.
+
+signal golpea
+signal atasco_cambio(atascada: bool)
+
+const AVISO: float = 0.9
+const GOLPE: float = 0.65
+const DESCANSO: float = 2.4
+const PESO_PRENSA: int = 2
+const ROCA_RODANTE: String = "res://arte/piezas/roca_est_0.tscn"
+const DIAMETRO_ROCA: float = 1.3
+const DANO: Dictionary = {"pinchos": 12.0, "pendulo": 18.0, "prensa": 22.0, "roca": 16.0}
+const DIRS: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "o": Vector2i(-1, 0)}
+var tipo: String = "pinchos"
+var celda: Vector2i
+var jugador: Node3D
+var fase: String = "reposo"
+var tiempo: float = 0.0
+var impactos: int = 0
+var golpes: Dictionary = {}
+var habilitada: bool = true
+var dir: Vector2i = Vector2i(1, 0)
+var largo: int = 2
+var descanso: float = DESCANSO
+## Prensa y pinchos: cuánto se quedan abajo (`dura`). La prensa pesa todo ese rato.
+var abajo: float = GOLPE
+var peso_valor: int = PESO_PRENSA
+## Condiciones del puzle (`atascada` | `libre`, `activa` | `apagada`).
+var atascada_ya: bool = false
+var activa: bool = true
+var _apagada_t: float = 0.0
+var _afectados: Dictionary = {}
+var _avance_roca: int = 0
+var cabeza: Node3D
+var brazo: Node3D
+var aviso_malla: MeshInstance3D
+var material_aviso: StandardMaterial3D
+var rotulo: Label3D
+var barrido: float = 1.0
+
+func preparar(p_tipo: String, p_celda: Vector2i, p_jugador: Node3D, opciones: Dictionary = {}) -> void:
+	tipo = p_tipo
+	celda = p_celda
+	jugador = p_jugador
+	dir = DIRS.get(String(opciones.get("dir", "e")), Vector2i(1, 0))
+	largo = clampi(int(opciones.get("largo", 2)), 1, 8)
+	descanso = maxf(0.3, float(opciones.get("cada", DESCANSO)))
+	abajo = maxf(0.2, float(opciones.get("dura", GOLPE)))
+	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda) if Terreno3D.hay_mundo() else Terreno3D.alto_suelo)
+	# El dibujo va en +X local: se gira hacia `dir` (n = -Z).
+	rotation.y = atan2(-float(dir.y), float(dir.x))
+	tiempo = maxf(0.0, float(opciones.get("desfase", 0.0)))
+
+func _ready() -> void:
+	_dibujar()
+	if tipo != "pinchos" and fase == "reposo" and tiempo <= 0.0: fase = "aviso"
+
+func _process(delta: float) -> void:
+	actualizar(delta)
+	_animar()
+
+func dir3() -> Vector3:
+	return Vector3(float(dir.x), 0.0, float(dir.y))
+
+func actualizar(delta: float) -> void:
+	if not habilitada:
+		return
+	if _apagada_t > 0.0:
+		_apagada_t -= delta
+		if _apagada_t <= 0.0: encender()
+		return
+	if not activa:
+		return
+	if not is_instance_valid(jugador) and is_inside_tree():
+		# Como pieza del puzle no recibe a la jugadora: la busca en el lanzador, como las placas.
+		var lanz: Node = get_tree().get_first_node_in_group("spellcaster")
+		if lanz != null and lanz.get("jugador") != null: jugador = lanz.get("jugador") as Node3D
+	var con_peso: bool = hay_peso()
+	if con_peso != atascada_ya:
+		atascada_ya = con_peso
+		atasco_cambio.emit(con_peso)
+	if con_peso:
+		_salir_de_golpe()
+		fase = "atascada"
+		tiempo = 0
+		return
+	if fase == "atascada":
+		fase = "reposo"
+		tiempo = 0
+	tiempo += delta
+	match fase:
+		"reposo":
+			if (tipo == "pinchos" and _alguien_encima()) or (tipo != "pinchos" and tiempo >= descanso):
+				fase = "aviso"
+				tiempo = 0
+		"aviso":
+			if tiempo >= AVISO:
+				fase = "golpe"
+				tiempo = 0
+				barrido *= -1.0
+				golpes.clear()
+				_afectados.clear()
+				_avance_roca = 0
+				if tipo == "prensa": add_to_group("peso")
+				golpea.emit()
+		"golpe":
+			var punto: Vector3 = punto_peligro()
+			if tipo == "roca":
+				# La roca avanza casilla a casilla; lo que la para (muro, roca, jarrón) recibe el golpe.
+				var paso: int = clampi(int(tiempo / duracion_golpe() * float(largo) + 0.5), 0, largo)
+				while _avance_roca < paso:
+					_avance_roca += 1
+					var c: Vector2i = celda + dir * _avance_roca
+					if (Terreno3D.hay_mundo() and Terreno3D.bloqueada(c)) or _hay_rompible(c):
+						_afectar(c, punto)
+						_salir_de_golpe()
+						fase = "recuperacion"
+						tiempo = 0
+						return
+			else:
+				for c in celdas_golpe(): _afectar(c, punto)
+			_golpear(jugador, punto)
+			if is_inside_tree():
+				for enemigo in get_tree().get_nodes_in_group("combate3d"):
+					if enemigo is Combate3D and not enemigo.muerto and enemigo.pj != null and _cerca(enemigo.pj, punto, 0.55):
+						if not golpes.has(enemigo.get_instance_id()):
+							golpes[enemigo.get_instance_id()] = true
+							enemigo.receive_damage(DANO[tipo])
+			if tiempo >= duracion_golpe():
+				_salir_de_golpe()
+				fase = "recuperacion"
+				tiempo = 0
+		"recuperacion":
+			if tiempo >= 0.65:
+				fase = "reposo"
+				tiempo = 0
+
+func _salir_de_golpe() -> void:
+	if is_in_group("peso"): remove_from_group("peso")
+
+func duracion_golpe() -> float:
+	return float(largo) if tipo == "roca" else (1.4 if tipo == "pendulo" else abajo)
+
+## Las casillas que barre el golpe (las de la roca, las de su recorrido).
+func celdas_golpe() -> Array:
+	match tipo:
+		"pendulo": return [celda - dir, celda, celda + dir]
+		"roca":
+			var r: Array = []
+			for i in range(1, largo + 1): r.append(celda + dir * i)
+			return r
+	return [celda]
+
+func punto_peligro() -> Vector3:
+	if tipo == "roca": return global_position + dir3() * clampf(tiempo / duracion_golpe(), 0, 1) * Terreno3D.casilla * float(largo)
+	if tipo == "pendulo": return global_position + dir3() * sin((clampf(tiempo / 1.4, 0, 1) - 0.5) * PI) * Terreno3D.casilla * 0.9 * barrido
+	return global_position
+
+## Lo que atasca: algo con peso en su casilla (o, el mazo, a sus lados; la roca, en su recorrido).
+func hay_peso() -> bool:
+	if not is_inside_tree(): return false
+	var vigiladas: Array = celdas_golpe() if tipo != "prensa" and tipo != "pinchos" else [celda]
+	if tipo == "pendulo": vigiladas = [celda - dir, celda, celda + dir]
+	for peso in get_tree().get_nodes_in_group("peso"):
+		if peso == self or not (peso is Node3D): continue
+		if Terreno3D.celda_de((peso as Node3D).global_position) in vigiladas:
+			return true
+	return false
+
+func _alguien_encima() -> bool:
+	if _cerca(jugador, global_position, 0.6): return true
+	if not is_inside_tree(): return false
+	for enemigo in get_tree().get_nodes_in_group("combate3d"):
+		if enemigo is Combate3D and not enemigo.muerto and enemigo.pj != null and _cerca(enemigo.pj, global_position, 0.6):
+			return true
+	return false
+
+## Una vez por golpe y casilla: rompe lo explosionable, rasga cuerdas y la prensa prende barriles.
+func _afectar(c: Vector2i, punto: Vector3) -> void:
+	if _afectados.has(c) or not is_inside_tree(): return
+	_afectados[c] = true
+	for n in get_tree().get_nodes_in_group("explosionable"):
+		if n is Node3D and is_instance_valid(n) and _celda_de(n) == c and n.has_method("recibir_explosion"):
+			n.call("recibir_explosion", punto)
+	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE):
+		if n is Cuerda3D and is_instance_valid(n) and (n as Cuerda3D).celda == c:
+			(n as Cuerda3D).quemar()
+	if tipo == "prensa":
+		for n in get_tree().get_nodes_in_group("barriles_polvora"):
+			if n is Node3D and is_instance_valid(n) and _celda_de(n) == c and n.has_method("encender"):
+				n.call("encender")
+
+## Algo que la roca rompe al chocar (muro agrietado entero, jarrón, caja): la para aunque la casilla no conste como bloqueada.
+func _hay_rompible(c: Vector2i) -> bool:
+	if not is_inside_tree(): return false
+	for n in get_tree().get_nodes_in_group("explosionable"):
+		if n is Node3D and is_instance_valid(n) and _celda_de(n) == c and not bool(n.get("roto_ya")):
+			return true
+	return false
+
+
+func _celda_de(n: Node) -> Vector2i:
+	var c: Variant = n.get("celda")
+	if c is Vector2i: return c
+	return Terreno3D.celda_de((n as Node3D).global_position)
+
+func _cerca(actor: Node3D, punto: Vector3, radio: float) -> bool:
+	if not is_instance_valid(actor): return false
+	var cuerpo: Node3D = actor.get("pj") as Node3D if actor.get("pj") != null else actor
+	var d: Vector3 = cuerpo.global_position - punto
+	return absf(d.y) < 1.3 and Vector2(d.x, d.z).length() < Terreno3D.casilla * radio
+
+func _golpear(actor: Node3D, punto: Vector3) -> void:
+	if not _cerca(actor, punto, 0.55) or golpes.has(actor.get_instance_id()): return
+	golpes[actor.get_instance_id()] = true
+	if actor.has_method("recibir_dano"):
+		actor.recibir_dano(DANO[tipo], punto + Vector3(0, 1, -0.5))
+		impactos += 1
+
+## Acciones del puzle: `apagar(s)` (sin s, hasta `encender`) y `encender`.
+func apagar(segundos: float = 0.0) -> void:
+	activa = false
+	_salir_de_golpe()
+	fase = "reposo"
+	tiempo = 0
+	_apagada_t = segundos
+
+func encender() -> void:
+	activa = true
+	_apagada_t = 0.0
+
+func _pieza(malla: Mesh, pos: Vector3, color: Color, padre: Node3D = null) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = malla
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.85
+	mi.material_override = mat
+	mi.position = pos
+	(padre if padre != null else self).add_child(mi)
+	return mi
+
+func _caja(tam: Vector3, pos: Vector3, padre: Node3D = null) -> MeshInstance3D:
+	var m := BoxMesh.new()
+	m.size = tam
+	return _pieza(m, pos, Color(0.37, 0.34, 0.3), padre)
+
+func _dibujar() -> void:
+	var placa := BoxMesh.new()
+	var largo_aviso: float = float(largo + 1) if tipo == "roca" else (3.0 if tipo == "pendulo" else 0.85)
+	placa.size = Vector3(Terreno3D.casilla * largo_aviso, 0.035, Terreno3D.casilla * 0.8)
+	aviso_malla = _pieza(placa, Vector3(Terreno3D.casilla * float(largo) * 0.5 if tipo == "roca" else 0.0, 0.06, 0), Color(0.4, 0.32, 0.15))
+	material_aviso = aviso_malla.material_override as StandardMaterial3D
+	material_aviso.emission_enabled = true
+	cabeza = Node3D.new()
+	add_child(cabeza)
+	match tipo:
+		"pinchos":
+			for x in [-0.42, 0.0, 0.42]:
+				for z in [-0.42, 0.0, 0.42]:
+					var punta := CylinderMesh.new()
+					punta.top_radius = 0
+					punta.bottom_radius = 0.14
+					punta.height = 0.8
+					_pieza(punta, Vector3(x, 0.4, z), Color(0.34, 0.4, 0.43), cabeza)
+		"pendulo":
+			brazo = Node3D.new()
+			brazo.position.y = 3.4
+			add_child(brazo)
+			_caja(Vector3(0.14, 2.8, 0.14), Vector3(0, -1.4, 0), brazo)
+			_caja(Vector3(1.0, 0.65, 0.85), Vector3(0, -2.85, 0), brazo)
+			_caja(Vector3(2.4, 0.2, 0.3), Vector3(0, 3.45, 0))
+		"prensa":
+			_caja(Vector3(1.5, 0.65, 1.5), Vector3.ZERO, cabeza)
+			for x in [-1.0, 1.0]: _caja(Vector3(0.17, 3.5, 0.17), Vector3(x, 1.75, 0))
+		"roca":
+			# 2/12 (docs/ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html): la roca estilizada `roca_est_0`, casi esférica, con el pivote en su
+			# centro para que gire sobre sí misma; sin ella, la esfera de antes.
+			if ResourceLoader.exists(ROCA_RODANTE):
+				var modelo: Node3D = (load(ROCA_RODANTE) as PackedScene).instantiate() as Node3D
+				for h in modelo.find_children("*", "CollisionObject3D", true, false):
+					h.queue_free()          # solo dibujo: la trampa no bloquea
+				cabeza.add_child(modelo)
+				var alto: float = Pulsador3D.encajar(modelo, DIAMETRO_ROCA)
+				modelo.position.y -= alto * 0.5
+			else:
+				var roca := SphereMesh.new()
+				roca.radius = DIAMETRO_ROCA * 0.5
+				roca.height = DIAMETRO_ROCA
+				_pieza(roca, Vector3.ZERO, Color(0.44, 0.39, 0.32), cabeza)
+	rotulo = Label3D.new()
+	rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	rotulo.font_size = 24
+	rotulo.pixel_size = 0.006
+	rotulo.position.y = 2.0 if tipo == "pinchos" or tipo == "roca" else 3.8
+	add_child(rotulo)
+	_animar()
+
+func _animar() -> void:
+	if material_aviso == null: return
+	var golpe: bool = fase == "golpe"
+	var color := Color(0.3, 0.55, 0.38) if fase == "atascada" else (Color(0.95, 0.25, 0.1) if golpe else Color(0.82, 0.63, 0.25))
+	if not activa: color = Color(0.25, 0.25, 0.25)
+	material_aviso.emission = color
+	material_aviso.emission_energy_multiplier = 0.15 if fase == "reposo" else (0.4 + absf(sin(tiempo * 12.0)) if fase == "aviso" else 0.8)
+	rotulo.text = tipo.to_upper() + (" · ATASCADA" if fase == "atascada" else (" · ¡AVISO!" if fase == "aviso" else (" · PARADA" if not activa else "")))
+	var hacia: float = (punto_peligro() - global_position).dot(dir3())
+	match tipo:
+		"pinchos": cabeza.scale.y = 1.0 if golpe else 0.04
+		"prensa": cabeza.position.y = 0.45 if golpe else 2.9
+		"pendulo": brazo.rotation.z = asin(clampf(hacia / 2.85, -0.95, 0.95)) if golpe else barrido * 1.15
+		"roca":
+			cabeza.position = Vector3(hacia, 0.65, 0) if golpe else Vector3(0, 0.65, 0)
+			cabeza.rotation.z = -tiempo * 4.0 if golpe else 0.0

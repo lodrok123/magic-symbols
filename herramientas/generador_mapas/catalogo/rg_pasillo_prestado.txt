@@ -1,0 +1,26 @@
+; catalogo rg_pasillo_prestado
+; titulo 04 El pasillo prestado
+; tipo premio
+; necesita tierra+linea | agua+flecha
+; validacion pendiente
+; bioma ruinas
+; resuelto cofre.abierto
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: golpe tierra 3:6 con linea_z desde 3:3 | reposo 0.6 | cruza 3:2 a 4:5 sin_dano | espera placa activo | max 4 | abre cofre
+; alternativa Muro: un muro de tierra en el pasillo intercepta las flechas para siempre.
+; prueba solucion B: golpe agua trampa con flecha+flecha desde 3:4 | espera trampa apagada | max 3 | reposo 1.2 | cruza 3:2 a 4:5 sin_dano | espera placa activo | max 4 | abre cofre
+; alternativa Mojar: el agua apaga el mascaron 8 s; hay que correr hasta el refugio antes de que vuelva.
+; prueba nada: cruza 3:1 a 3:3 | reposo 3 | espera jugador herido | max 3
+; La placa del refugio apaga el mascaron para la vuelta.
+.......
+.......
+###.###
+###.###
+###.###
+###...#
+###.###
+#######
+; pieza trampa trampa_flechas 3 7 mira=n cada=1 elemento=ninguno alcance=6 cerca=4
+; pieza placa pulsador 4 5 modo=presencia
+; pieza cofre cofre 5 5 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; puzle seguro cuando=placa.pulsado hace=trampa.apagar(3600)

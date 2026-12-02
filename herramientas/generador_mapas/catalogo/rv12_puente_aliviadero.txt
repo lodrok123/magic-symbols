@@ -1,0 +1,31 @@
+; catalogo rv12_puente_aliviadero
+; titulo 12 Puente alto, camino bajo
+; tipo paso
+; necesita fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente puente_aliviadero
+; diseno Tender el puente o abrir el desagüe: cambia el camino de cruce.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; estira x
+; ancho_min 5
+; prueba anchos 9
+; prueba solucion A: golpe fuego cuerda desde $XC-1:3 | espera puente tendido | max 7 | cruza $XC:3 a $XC:0 | abre cofre
+; alternativa Tender: Tender el puente o abrir el desagüe: cambia el camino de cruce.
+; prueba solucion B: golpe fuego tapon desde 1:3 | espera cuenca cauce todas_bajo 0.25 | max 25 | cruza $XC:3 a $XC:0 | abre cofre
+; alternativa Desaguar: Tender el puente o abrir el desagüe: cambia el camino de cruce.
+; prueba nada: nunca puente tendido | durante 4
+##.
+##c
+ccc
+.
+; pieza cauce cuenca 2 1 celdas=2,1..$X1,2 nivel=0.4
+; pieza tapon compuerta 1 2 abre_con=fuego tarda=8
+; pieza desague cuenca 0 2 fijo=0.02
+; pieza puente puente $XC 1 celdas=$XC,1..$XC,2
+; pieza cuerda cuerda $XC 3 sostiene=puente
+; puzle recompensa cuando=puente.tendido hace=flag.poner($NIVEL.$ID.premio)
+; puzle recompensa_desague cuando=tapon.abierta hace=flag.poner($NIVEL.$ID.premio)
+; pieza cofre cofre 2 0 aparece_si=flag.$NIVEL.$ID.premio abierto=$NIVEL.$ID.cofre da=oro:40

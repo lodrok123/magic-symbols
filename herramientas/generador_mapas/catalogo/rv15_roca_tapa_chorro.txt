@@ -1,0 +1,29 @@
+; catalogo rv15_roca_tapa_chorro
+; titulo 15 Apagar o tapar
+; tipo premio
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente roca_tapa_chorro
+; diseno Dos maneras físicas de cruzar el fuego: una roca duradera o agua temporal.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja roca n 2 | cruza 4:6 a 4:3 sin_dano | abre cofre
+; alternativa Roca: Dos maneras físicas de cruzar el fuego: una roca duradera o agua temporal.
+; prueba solucion B: golpe agua dragon con flecha+flecha desde 3:6 | espera dragon apagada | max 4 | cruza 4:6 a 4:3 sin_dano | abre cofre
+; alternativa Agua: Dos maneras físicas de cruzar el fuego: una roca duradera o agua temporal.
+; prueba nada: cruza 4:6 a 4:3 con_dano
+########
+########
+##....##
+##....##
+##....##
+##....##
+##....##
+##....##
+##....##
+........
+; pieza dragon trampa_dragon 1 5 mira=e ciclo=90,1 alcance=5
+; pieza roca roca_empujable 3 7 tam=pequena
+; pieza cofre cofre 4 2 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

@@ -1,0 +1,28 @@
+; catalogo rv21_eco_mazo
+; titulo 21 Escuchar tras el mazo
+; tipo premio
+; necesita tierra+flecha+raido | tierra+fuego+raido
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_eco_mazo
+; diseno Desde lejos, flecha y pulso pasan bajo el mazo; de cerca, hay que atascarlo y emitir el pulso a los pies.
+; resuelto hueca.abierta
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra hueca con flecha+raido desde 2:7 | espera hueca abierta | max 6 | abre cofre
+; alternativa A distancia: Desde lejos, flecha y pulso pasan bajo el mazo; de cerca, hay que atascarlo y emitir el pulso a los pies.
+; prueba solucion B: golpe tierra 2:5 con ninguno desde 2:7 | espera mazo atascada | max 3 | golpe fuego 2:3 con raido desde 2:4 | espera hueca abierta | max 6 | abre cofre
+; alternativa Atascar y escuchar: Desde lejos, flecha y pulso pasan bajo el mazo; de cerca, hay que atascarlo y emitir el pulso a los pies.
+; prueba nada_sin_pulso: golpe tierra hueca desde 2:7 | nunca hueca abierta | durante 4
+#####
+##.##
+##.##
+##.##
+##.##
+##.##
+##.##
+##.##
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza hueca pared_hueca 2 2 flag=$NIVEL.$ID.hueca mira=s
+; pieza veta veta 2 3 celdas=2,3..2,4
+; pieza mazo mecanismo 2 4 tipo=pendulo dir=n cada=1.5

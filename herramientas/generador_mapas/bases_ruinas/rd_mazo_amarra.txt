@@ -1,0 +1,18 @@
+; tipo paso
+; resuelto puente.tendido
+; estira x
+; ancho_min 7
+;  El mazo atascado por una roca junto a la amarra del puente. Libre, su barrido rasga la cuerda.
+.
+.
+.
+~
+~
+.
+.
+; pieza puente puente $X1 3 celdas=$X1,3+$X1,4
+; pieza cuerda cuerda 1 5 sostiene=puente
+; pieza mazo mecanismo 1 5 tipo=pendulo dir=n
+; pieza roca roca_empujable 1 6 tam=pequena
+; puzle marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)
+; puzle vuelve cuando=flag.$NIVEL.$ID.puente hace=puente.tender

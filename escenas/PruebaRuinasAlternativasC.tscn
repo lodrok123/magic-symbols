@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[ext_resource type="Script" path="res://escenas/ruinas_alternativas_control.gd" id="9_alt"]
+
+[node name="PruebaRuinasAlternativasC" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "RuinasAlternativasC"
+estilo = "ruinas"
+zona_luz = "mazmorra"
+agua_fisica = true
+agua_corre = false
+kit = "demo"
+ruinas_completas = true
+ruinas_interior = true
+camara_zona_muerta = Vector2(2.0, 1.39999997615814)
+camara_por_sala = true
+metadata/generador_mapas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="RuinasAlternativas" type="Node" parent="."]
+script = ExtResource("9_alt")
+destinos = [{
+"celda": Vector2i(18, 49),
+"id": "rv24_ariete_brasero",
+"numero": 24,
+"titulo": "El ariete y el farol"
+}, {
+"celda": Vector2i(32, 40),
+"id": "rv25_lava_canal",
+"numero": 25,
+"titulo": "El canal que enfría la lava"
+}, {
+"celda": Vector2i(48, 30),
+"id": "rv26_barril_muro",
+"numero": 26,
+"titulo": "Pólvora o puntería"
+}, {
+"celda": Vector2i(33, 30),
+"id": "rv27_seto_rodeo",
+"numero": 27,
+"titulo": "Quemar o rodear"
+}, {
+"celda": Vector2i(32, 15),
+"id": "rv28_rele_gotera",
+"numero": 28,
+"titulo": "La cadena bajo la gotera"
+}, {
+"celda": Vector2i(46, 16),
+"id": "rv29_geoda_columna",
+"numero": 29,
+"titulo": "Despertar el cristal o tocar la veta"
+}, {
+"celda": Vector2i(59, 28),
+"id": "rv30_termica_dragon",
+"numero": 30,
+"titulo": "Calor de dragón"
+}]

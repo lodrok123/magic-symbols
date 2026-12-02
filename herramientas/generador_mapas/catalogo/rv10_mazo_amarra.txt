@@ -1,0 +1,34 @@
+; catalogo rv10_mazo_amarra
+; titulo 10 El mazo que corta la amarra
+; tipo paso
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_mazo_amarra
+; diseno Quemar la cuerda o liberar el mazo atascado para que la rasgue él.
+; resuelto puente.tendido
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; estira x
+; ancho_min 7
+; prueba anchos 9
+; prueba solucion A: empuja roca e 1 | espera puente tendido | max 9 | abre cofre
+; alternativa Liberar el mazo: Quemar la cuerda o liberar el mazo atascado para que la rasgue él.
+; prueba solucion B: golpe fuego cuerda desde 2:5 | espera puente tendido | max 6 | abre cofre
+; alternativa Quemar: Quemar la cuerda o liberar el mazo atascado para que la rasgue él.
+; prueba nada: nunca puente tendido | durante 5
+.
+.
+.
+~
+~
+.
+.
+; pieza puente puente $X1 3 celdas=$X1,3+$X1,4
+; pieza cuerda cuerda 1 5 sostiene=puente
+; pieza mazo mecanismo 1 5 tipo=pendulo dir=n
+; pieza roca roca_empujable 1 6 tam=pequena
+; puzle marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)
+; puzle vuelve cuando=flag.$NIVEL.$ID.puente hace=puente.tender
+; puzle recompensa cuando=puente.tendido hace=flag.poner($NIVEL.$ID.premio)
+; pieza cofre cofre $X1 0 aparece_si=flag.$NIVEL.$ID.premio abierto=$NIVEL.$ID.cofre da=oro:40

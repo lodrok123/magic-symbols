@@ -1,0 +1,26 @@
+; catalogo rg_pila_esquina
+; titulo 02 La pila tras el mazo
+; tipo premio
+; necesita agua+flecha+rebote | tierra+agua+flecha
+; validacion pendiente
+; bioma ruinas
+; resuelto cofre.abierto
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: golpe agua 14:3 con flecha+flecha+flecha+flecha+rebote desde 9:4 | espera pila activo | max 8 | abre cofre
+; alternativa Rebote: desde fuera del mazo, el agua rebota en la pared del fondo y entra en el nicho. Premia flecha+rebote.
+; prueba solucion B: golpe tierra 10:4 con ninguno desde 8:4 | espera mazo atascada | max 3 | cruza 8:4 a 11:5 sin_dano | golpe agua pila desde 11:5 | espera pila activo | max 5 | abre cofre
+; alternativa Atascar: una losa en la boca del nicho lo atasca; se entra al nicho y se dispara de cerca. Cuesta dos hechizos.
+; prueba nada_sin_rebote: golpe agua 14:3 con flecha+flecha+flecha+flecha desde 9:4 | nunca pila activo | durante 5
+; Tambien vale cruzar al ritmo del mazo (playtest).
+###############
+###############
+##.......######
+##.......##..##
+##...........##
+##.......##..##
+##.......######
+##.......######
+.........######
+; pieza pila pulsador 11 3 modo=agua
+; pieza mazo mecanismo 11 4 tipo=pendulo dir=e
+; pieza cofre cofre 7 6 aparece_si=pila.activo abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

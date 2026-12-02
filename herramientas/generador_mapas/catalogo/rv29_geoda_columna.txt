@@ -1,0 +1,27 @@
+; catalogo rv29_geoda_columna
+; titulo 29 Despertar el cristal o tocar la veta
+; tipo premio
+; necesita fuego+flecha | tierra+flecha+raido
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente geoda_columna
+; diseno Un hechizo al cristal libera su pulso; el glifo Pulso permite saltarse el emisor.
+; resuelto columna.caida
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego cristal desde 4:5 | espera columna caida | max 8 | abre cofre
+; alternativa Cristal: Un hechizo al cristal libera su pulso; el glifo Pulso permite saltarse el emisor.
+; prueba solucion B: golpe tierra geoda con flecha+raido desde 4:4 | espera columna caida | max 8 | abre cofre
+; alternativa Pulso propio: Un hechizo al cristal libera su pulso; el glifo Pulso permite saltarse el emisor.
+; prueba nada: nunca columna caida | durante 4
+#######
+###.###
+###.###
+##...##
+##...##
+.......
+; pieza cofre cofre 3 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza columna columna 3 2 golpes=99 cae=s
+; pieza geoda geoda 3 3 flag=$NIVEL.$ID.geoda
+; pieza veta veta 2 3 celdas=2,3..2,4
+; pieza cristal cristal 2 5 cada=0

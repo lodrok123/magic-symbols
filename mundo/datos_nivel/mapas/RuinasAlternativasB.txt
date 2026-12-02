@@ -1,0 +1,134 @@
+####################################################################
+####################################################################
+####################################################################
+####################################################################
+####################################################################
+####################################################################
+##########################################...........###############
+##################################.......g...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+##########################################...........###############
+###############################################g####################
+######################.............######.............##############
+######################.............######.............##############
+######################...#######...######.............##############
+######################...#.....#...######.............##############
+######################...#.....#...######.............##############
+######################...#.....#...######.............##############
+######################...#.....#...######~~~~~~~~~~~~~##############
+######################...#.....#...######~~~~~~~~~~~~~##############
+######################...#.....#...######.............##############
+######################...###.###...######.............##############
+######################...###.###...######.............##############
+######################.............######.............##############
+######################.............######.............g...........##
+######################.............####################...#####...##
+################################g######################...##.##...##
+################################..#####################...##.##...##
+################################..#####################...##.##...##
+################################..#####################...##.##...##
+########################.......g..#####################...##.##...##
+########################.......#..###########.......###...##.##...##
+########################.T.....#..#####.....g.......###...##.##...##
+########################.......#..#####.....#.......###...........##
+################################..###########..########...........##
+################################g############g##############g#######
+############################...........#.............#.............#
+############################...........#.............#.............#
+############################...........#.###########.#.##########..#
+############################...........#.##.......##.#.##########..#
+############################...........#.##.......##.#.##....####..#
+############################...........g.##.......##.g.##.....T##..#
+############################.....S.....#.##.......##.#.##.....###..#
+############################...........#.##.......##.#.##......##..#
+############################...........#.##.......##.#.##.....###..#
+############################...........#.............#.............#
+############################...........#.............#.............#
+############################...........#.............#.............#
+############################...........#############################
+####################################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-02. Nivel «RuinasAlternativasB», 68 × 58, algoritmo «pagina», semilla 3.
+;  12 salas, 11 puertas, 0 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaRuinasAlternativasB.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":58,"ancho":68,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":25,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":14,"lado_min":11,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":12,"nombre":"RuinasAlternativasB","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"ruinas_completas":true,"runas":"fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Ala B - formas y punteria","titulos_claros":""}
+; puzles 1>rv20_placas_vagoneta 2>rv19_roca_tiro 3>rv21_eco_mazo 4>rv22_puente_cuerda 7>rv17_riegos_gotera 10>rv18_gotera_brasero 11>rv23_vagoneta_aguja
+;
+; zona 1,1..66,56 mazmorra mezcla=0.8 rotulo=Ala_B_-_formas_y_punteria
+;
+; camara 28,44..38,56
+; camara 40,44..52,55
+; camara 54,44..66,55
+; camara 55,32..65,42
+; camara 41,20..53,32
+; camara 42,6..52,18
+; camara 34,7..40,7
+; camara 45,39..51,42
+; camara 39,40..43,41
+; camara 32,35..33,42
+; camara 24,38..30,41
+; camara 22,20..34,33
+;
+; pieza inicio entrada 33 50
+; pieza cat1_cofre cofre 49 47 abre_si=cat1_pa.activo+cat1_pb.activo abierto=ruinasalternativasb.cat1.cofre da=oro:40+pocion:1
+; pieza cat1_pa pulsador 43 52 modo=presencia peso=2
+; pieza cat1_pb pulsador 48 47 modo=presencia
+; pieza cat1_roca roca_empujable 45 52 tam=mediana
+; pieza cat1_vag vagoneta 43 49 rieles=43,49..43,52 sentido=s
+; pieza cat1_boton pulsador 45 48 modo=magia rearme=1
+; puzle cat1_lanza cuando=cat1_boton.pulsado hace=cat1_vag.rodar
+; pieza cat2_dragon trampa_dragon 56 49 mira=e ciclo=1.5,2.0 alcance=6
+; pieza cat2_rodante mecanismo 61 52 tipo=roca dir=n largo=3 cada=2
+; pieza cat2_bl roca_empujable 61 51 tam=pequena
+; pieza cat2_muro muro 61 49 golpes=2
+; pieza cat2_br brasero 62 49
+; pieza cat2_cofre cofre 58 51 aparece_si=cat2_br.encendido abierto=ruinasalternativasb.cat2.cofre da=oro:35+pocion:1
+; pieza cat3_cofre cofre 60 34 abierto=ruinasalternativasb.cat3.cofre da=oro:30+pocion:1
+; pieza cat3_hueca pared_hueca 60 35 flag=ruinasalternativasb.cat3.hueca mira=s
+; pieza cat3_veta veta 60 36 celdas=60,36..60,37
+; pieza cat3_mazo mecanismo 60 37 tipo=pendulo dir=n cada=1.5
+; pieza cat4_puente puente 53 26 celdas=53,26+53,27
+; pieza cat4_placa pulsador 42 24 modo=agua
+; pieza cat4_cuerda cuerda 42 28 sostiene=cat4_puente
+; puzle cat4_tiende cuando=cat4_placa.pulsado hace=cat4_puente.tender
+; puzle cat4_marca cuando=cat4_puente.tendido hace=flag.poner(ruinasalternativasb.cat4.puente)
+; puzle cat4_vuelve cuando=flag.ruinasalternativasb.cat4.puente hace=cat4_puente.tender
+; puzle cat4_recompensa cuando=cat4_puente.tendido hace=flag.poner(ruinasalternativasb.cat4.premio)
+; pieza cat4_cofre cofre 53 23 aparece_si=flag.ruinasalternativasb.cat4.premio abierto=ruinasalternativasb.cat4.cofre da=oro:40
+; pieza cat5_gotera trampa_dragon 49 38 mira=s elemento=agua alcance=1 ciclo=1.5,4.5
+; pieza cat5_riego_a pulsador 47 39 modo=agua rearme=3.5
+; pieza cat5_riego_b pulsador 49 39 modo=agua rearme=3.5
+; puzle cat5_a_luego_b cuando=cat5_riego_a.pulsado si=cat5_riego_b.activo hace=flag.poner(ruinasalternativasb.cat5.riegos)
+; puzle cat5_b_luego_a cuando=cat5_riego_b.pulsado si=cat5_riego_a.activo hace=flag.poner(ruinasalternativasb.cat5.riegos)
+; pieza cat5_cofre cofre 47 41 aparece_si=flag.ruinasalternativasb.cat5.riegos abierto=ruinasalternativasb.cat5.cofre da=oro:30+pocion:1
+; pieza cat6_gotera trampa_dragon 25 37 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza cat6_brasero brasero 25 40
+; pieza cat6_cuerda cuerda 28 38
+; pieza cat6_cofre cofre 29 40 abre_si=cat6_brasero.encendido abierto=ruinasalternativasb.cat6.cofre da=oro:35+pocion:1
+; puzle cat6_corta cuando=cat6_cuerda.rota hace=cat6_gotera.apagar
+; pieza cat7_vag vagoneta 28 27 rieles=28,25..28,27+26,25..27,25+26,23..26,24+29,25..30,25+30,23..30,24 sentido=n
+; pieza cat7_aguja aguja 28 25 a=o b=e tronco=s
+; pieza cat7_placa pulsador 30 23 modo=presencia peso=3
+; pieza cat7_boton pulsador 26 28 modo=magia rearme=1
+; puzle cat7_lanza cuando=cat7_boton.pulsado hace=cat7_vag.rodar
+; puzle cat7_recompensa cuando=cat7_placa.pulsado hace=flag.poner(ruinasalternativasb.cat7.premio)
+; pieza cat7_cofre cofre 27 23 aparece_si=flag.ruinasalternativasb.cat7.premio abierto=ruinasalternativasb.cat7.cofre da=oro:40
+; zona 28,44..38,56 mazmorra mezcla=0.5 nombre=claro_0 rotulo=La_entrada
+; zona 40,44..52,55 mazmorra mezcla=0.5 nombre=pz_rv20_placas_vagoneta rotulo=20_Una_ayudante_de_piedra_o_de_hierro
+; zona 54,44..66,55 mazmorra mezcla=0.5 nombre=pz_rv19_roca_tiro rotulo=19_La_roca_que_abre_el_tiro
+; zona 55,32..65,42 mazmorra mezcla=0.5 nombre=pz_rv21_eco_mazo rotulo=21_Escuchar_tras_el_mazo
+; zona 41,20..53,32 mazmorra mezcla=0.5 nombre=pz_rv22_puente_cuerda rotulo=22_Cuerda_y_contrapeso
+; zona 45,38..51,42 mazmorra mezcla=0.5 nombre=pz_rv17_riegos_gotera rotulo=17_Un_chorro_o_la_gotera
+; zona 24,36..30,41 mazmorra mezcla=0.5 nombre=pz_rv18_gotera_brasero rotulo=18_La_llama_bajo_la_lluvia
+; zona 22,20..34,33 mazmorra mezcla=0.5 nombre=pz_rv23_vagoneta_aguja rotulo=23_La_vía_buena_motor_o_manos

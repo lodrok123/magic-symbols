@@ -10,8 +10,10 @@ const MARCA_ESCENA: String = "metadata/generador_mapas"
 const DIR_MAPAS: String = "res://mundo/datos_nivel/mapas/"
 const DIR_ESCENAS: String = "res://escenas/"
 const DIR_NIVELES: String = "res://mundo/datos_nivel/"
-const ESTILOS: Array[String] = ["cueva", "bosque", "pantano", "ruinas"]     ## 25/11: «ruinas» = bosque con muros finos del pack Stylescape
-const LUCES: Array[String] = ["cueva", "cueva_lava", "cueva_goblin", "cueva_hielo", "cueva_ruinas", "santuario", "ruinas", "bosque", "atardecer", "pantano", "hielo", "fuego", "agua", "clasico"]
+## 2/12: zona muerta de la cámara (casillas: ancho, fondo) de las ruinas de interior. La vista de serie es de ~4,6 × 3,7 casillas.
+const ZONA_MUERTA_RUINAS: Vector2 = Vector2(2.0, 1.4)
+const ESTILOS: Array[String] =["cueva", "bosque", "pantano", "ruinas"]     ## 25/11: «ruinas» = bosque con muros finos del pack Stylescape
+const LUCES: Array[String] = ["cueva", "cueva_lava", "cueva_goblin", "cueva_hielo", "cueva_ruinas", "santuario", "ruinas", "bosque", "atardecer", "pantano", "hielo", "fuego", "agua", "clasico", "mazmorra"]
 ## Letras que el generador puede poner en el plano.
 const LETRAS_VALIDAS: String = "#.~SWAT"
 
@@ -205,6 +207,13 @@ static func texto_escena(m: Dictionary) -> String:
 		# 27/11: el suelo de losas rotas y el vestido de piedra del bioma ruinas (presentacion/ruinas_completas_3d.gd). Apagado en la maqueta por defecto: las escenas de ruinas
 		# que ya estaban exportadas no cambian; solo las que se exportan con el parámetro `ruinas_completas`.
 		l.append("ruinas_completas = true")
+	if String(p["estilo"]) == "ruinas" and bool(p.get("ruinas_interior", true)):
+		# 2/12 (Pablo: «con ruinas no debe parecer un bosque sino un interior, como una mazmorra»): ruinas de INTERIOR, de serie en el estilo «ruinas»
+		# (presentacion/prueba_test2.gd, `ruinas_interior`): todo losa, sin bosque alrededor, fondo oscuro y la pared sur cortada. `ruinas_interior = false`
+		# en los parámetros del mapa = las ruinas al aire libre de antes.
+		l.append("ruinas_interior = true")
+		# 2/12: cámara más quieta en las salas grandes de las ruinas (ver `camara_zona_muerta` en prueba_test2.gd); ajustable aquí.
+		l.append("camara_zona_muerta = Vector2(%s, %s)" % [ZONA_MUERTA_RUINAS.x, ZONA_MUERTA_RUINAS.y])
 	if bool(p.get("camara_sala", true)):
 		# 20/11: cámara confinada a la sala; en los mapas sin líneas `; camara` (algoritmo cueva), solo al mapa.
 		l.append("camara_por_sala = true")

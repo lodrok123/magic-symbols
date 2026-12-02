@@ -941,6 +941,14 @@ const ESCALA_VFX_NUEVO: float = 0.6
 ## puerta y escombros sobre la hierba. Solo con `estilo = "ruinas"`; es aspecto (la colisión y la rejilla no cambian). false = como antes: los niveles ya
 ## exportados no cambian. El exportador del generador lo enciende con el parámetro `ruinas_completas`.
 @export var ruinas_completas: bool = false
+## 2/12/2026 (Pablo: «en el generador con ruinas no debe parecer un bosque sino un interior, como una mazmorra»): RUINAS DE INTERIOR. Solo con
+## `estilo = "ruinas"`. Todo el suelo de salas y pasillos es losa (sin hierba asomando, ni flores, ni setas, ni riqueza de bosque), los `#` que no
+## llevan muro fino no ponen árbol sino nada, con el suelo oscuro bajo ellos (`OSCURO_INTERIOR`) y fondo casi negro: fuera de las salas es roca
+## a oscuras. Y la pared SUR de las salas va CORTADA (ver `paredes_stylescape.gd`, `interior`). Es aspecto: colisión y rejilla no cambian.
+## El exportador del generador lo enciende con el parámetro `interior` (de serie en el estilo «ruinas»). false = las ruinas al aire libre de antes.
+@export var ruinas_interior: bool = false
+## Color del suelo bajo la masa de muro de las ruinas de interior (casi negro, algo cálido: la piedra de los muros es beige).
+const OSCURO_INTERIOR: Color = Color(0.045, 0.04, 0.035)
 ## 26/11 (Pablo: «que el suelo con hierba también genere hierba corta, flores pequeñas, etc.»): la CAPA DE RIQUEZA del suelo de hierba
 ## (`presentacion/riqueza_suelo_3d.gd`): matas de hierba corta de varios modelos, flores en corros, trébol y musgo, rocas pequeñas y ramas, y de vez
 ## en cuando un resto de ruina suelto. Solo decorado (sin colisión) y por lotes. false = apagada. Las constantes con nombre para afinarla, en ese script.
@@ -1359,7 +1367,7 @@ func _ready() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
 	env.background_color = Color(0.81, 0.91, 0.94)
-	if estilo == "cueva":
+	if estilo == "cueva" or _interior():
 		# Casi negro: lo que queda fuera del mapa o entre dos paredes es roca a oscuras, no cielo. Con el celeste de serie el agua lo
 		# reflejaba (manchas blancas en la charca) y se veía por los huecos entre las paredes.
 		env.background_color = Color(0.035, 0.04, 0.05)
@@ -1410,7 +1418,10 @@ func _ready() -> void:
 	_construir_suelo()
 	_crono("suelo")
 	_modo_escena = usar_escena and not _modo_nivel and ResourceLoader.exists(_ruta_escena())
+	PAREDES_SS.interior = _interior()      # 2/12: la pared sur cortada de las ruinas de interior
+	Pulsador3D.modelo_por_defecto = "ruinas" if estilo == "ruinas" else ""      # 2/12: placas, pilas y pedestales de las ruinas (objetos/pulsador_3d.gd)
 	_colocar_letras()
+	_suelo_oscuro_interior()      # 2/12: ruinas de interior (no hace nada fuera de ellas)
 	if _ruinas_ss():
 		_extras_ss()      # 26/11: piezas del pack puestas a mano (`; ss`) y el muestrario (`; muestrario_ss`)
 	if _ruinas_completas_activas():
@@ -1597,6 +1608,8 @@ func _tipo_suelo(c: Vector2i) -> int:
 	var l: String = _letra(c)
 	if _germinadas.has(c) and not _es_agua(l):
 		return 0            # germinada en juego (naturaleza sobre tierra mojada): suelo de hierba
+	if _interior() and (l == "#" or l == "." or l == "," or l == "v" or l == "g" or l == "R"):
+		return 3            # 2/12: ruinas de interior: todo es losa (bajo la masa de muro, `_suelo_oscuro_interior` la tapa)
 	if l == "#" and estilo == "ruinas":
 		# 25/11 (Pablo: «no está integrado el suelo con el muro»): el muro fino va por el eje de su casilla y la casilla `#` era hierba, así que entre el
 		# muro y las losas de la sala quedaba media casilla de hierba. En las ruinas, bajo el muro va el suelo de la sala de al lado: piedra si alguna
@@ -2055,8 +2068,8 @@ func _construir_suelo(dibujar: bool = true) -> void:
 			var t: int = _tipo_suelo(Vector2i(x, y))
 			if t == 0 and ORILLA_SIEMPRE and _junto_a_agua(Vector2i(x, y)):
 				t = 1       # 16/10 (Pablo): la orilla de arena va SIEMPRE alrededor del agua (solo el color del suelo: la hierba y su fuego no cambian)
-			if not _rc_tipo.is_empty() and _rc_tipo.has(Vector2i(x, y)):
-				t = int(_rc_tipo[Vector2i(x, y)])
+			if not _rc_tipo.is_empty() and _rc_tipo.has(Vector2i(x, y)) and not (_interior() and int(_rc_tipo[Vector2i(x, y)]) == 0):
+				t = int(_rc_tipo[Vector2i(x, y)])         # (2/12: en interior no asoma hierba por las losas que faltan)
 			img.set_pixel(x, y, Color(1.0 if t == 0 else 0.0, 1.0 if t == 1 else 0.0, 1.0 if t == 2 else 0.0, 1.0 if t == 3 else 0.0))
 	_img_mapa = img
 	_img_zona_v = null
@@ -3502,8 +3515,8 @@ func _bilineal(img: Image, uv: Vector2, repetir: bool) -> Color:
 func _peso_hierba(x: float, z: float) -> float:
 	var celda := Vector2i(floori(x / S), floori(z / S))
 	var l: String = _letra(celda)
-	if _es_agua(l) or (_bloqueadas.has(celda) and l != "#") or _sin_hierba.has(celda) or _rc_enlosada.has(celda):
-		return 0.0
+	if _es_agua(l) or (_bloqueadas.has(celda) and l != "#") or _sin_hierba.has(celda) or _rc_enlosada.has(celda) or _interior():
+		return 0.0          # (2/12: en las ruinas de interior no crece hierba)
 	var c := Vector2(x, z) / S
 	var r: Color = _bilineal(_img_campo, c / float(_lado), true)
 	var uvm: Vector2 = (c + Vector2(r.r - 0.5, r.g - 0.5) * 2.0 * 0.45) / float(_lado)
@@ -4648,6 +4661,55 @@ func _ruinas_ss() -> bool:
 	return estilo == "ruinas" and PAREDES_SS.disponible()
 
 
+## 2/12: ruinas de interior (ver `ruinas_interior`).
+func _interior() -> bool:
+	return ruinas_interior and estilo == "ruinas"
+
+
+## 2/12: el suelo OSCURO bajo la masa de muro de las ruinas de interior. Un único mallado de cuadrantes (media casilla) a ras de suelo, sin luz:
+## tapa cada cuarto de casilla `#` que no da a suelo (ni de lado ni en diagonal). Los cuartos que dan a suelo quedan con la losa: el muro fino va
+## por el eje de la casilla y la losa llega hasta él.
+func _suelo_oscuro_interior() -> void:
+	if not _interior():
+		return
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = 0
+	var es_suelo := func(q: Vector2i) -> bool: return _en_mapa(q) and _letra(q) != "#" and _letra(q) != " "
+	for y in range(_lado):
+		for x in range(_mapa[y].length()):
+			var c := Vector2i(x, y)
+			if _letra(c) != "#":
+				continue
+			for sx in [-1, 1]:
+				for sz in [-1, 1]:
+					if es_suelo.call(c + Vector2i(sx, 0)) or es_suelo.call(c + Vector2i(0, sz)) or es_suelo.call(c + Vector2i(sx, sz)):
+						continue
+					var x0: float = (float(x) + (0.0 if sx < 0 else 0.5)) * S
+					var z0: float = (float(y) + (0.0 if sz < 0 else 0.5)) * S
+					var y0: float = ALTO + 0.02
+					var a := Vector3(x0, y0, z0)
+					var b := Vector3(x0 + S * 0.5, y0, z0)
+					var d := Vector3(x0, y0, z0 + S * 0.5)
+					var e := Vector3(x0 + S * 0.5, y0, z0 + S * 0.5)
+					for v in [a, b, e, a, e, d]:
+						st.add_vertex(v)
+					n += 1
+	if n == 0:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = OSCURO_INTERIOR
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	var mi := MeshInstance3D.new()
+	mi.name = "SueloOscuroInterior"
+	mi.mesh = st.commit()
+	mi.material_override = mat
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	print("Ruinas de interior: ", n, " cuartos de casilla oscuros")
+
+
 ## 27/11: el suelo y el vestido de las «ruinas completas» (ver `presentacion/ruinas_completas_3d.gd`): solo con el interruptor, el estilo «ruinas» y el pack generado.
 const RuinasCompletas = preload("res://presentacion/ruinas_completas_3d.gd")
 func _ruinas_completas_activas() -> bool:
@@ -4846,6 +4908,8 @@ func _colocar_letras() -> void:
 						_paredes_lostcave(c)
 					elif _ruinas_ss() and _paredes_ss(c):
 						pass                       # 25/11: muro fino del pack Stylescape (los `#` sin suelo al lado siguen abajo: árbol)
+					elif _interior():
+						pass                       # 2/12: ruinas de interior: la masa de muro es oscuridad (`_suelo_oscuro_interior`), no bosque
 					elif estilo == "cueva":
 						_pared_cueva(c)
 					elif estilo == "pantano":
@@ -6250,7 +6314,7 @@ var riqueza_cuentas: Dictionary = {}
 
 func _sembrar_riqueza_suelo() -> void:
 	riqueza_cuentas = {}
-	if not riqueza_suelo or not decorado_por_lotes or estilo == "cueva":
+	if not riqueza_suelo or not decorado_por_lotes or estilo == "cueva" or _interior():
 		return
 	var t0: int = Time.get_ticks_msec()
 	riqueza_cuentas = RiquezaSuelo.new().sembrar(self, S, ALTO - HUNDIR, estilo, semilla_decorado, decorado_bioma)
@@ -6264,7 +6328,7 @@ func _sembrar_adornos() -> void:
 	_adornos_setas = 0
 	_adornos_piedras = 0
 	_adornos_pos.clear()
-	if not adornos_en_claros or not _solo_zona_v() or not decorado_por_lotes:
+	if not adornos_en_claros or not _solo_zona_v() or not decorado_por_lotes or _interior():
 		return
 	var variante: String = RocasEstilizadas.variante_de(estilo, nivel, String(get_meta("bioma", "")))
 	if variante != RocasEstilizadas.MUSGO:
@@ -7366,6 +7430,27 @@ func _mantener_jugadora_visible(foco: Vector3, vista: Rect2) -> Vector3:
 	return foco
 
 
+## 2/12/2026 (Pablo: «revisa si las salas permiten una cámara más fija»): ZONA MUERTA de la cámara, en casillas (ancho, fondo). Mientras la
+## jugadora se mueve dentro de ese rectángulo alrededor del foco, la cámara NO se mueve; al salir, la arrastra lo justo por el borde (y sin el
+## adelanto del gamefeel, que la movía con cada giro). Vector2.ZERO = como siempre. Medido el 2/12: con el zoom de serie se ven ~4,6 × 3,7
+## casillas y las salas de puzle de las ruinas miden 11–15: encuadrar la sala entera pediría alejar 3–4,5 veces; esto es lo más fijo que cabe.
+## El ángulo y el giro no cambian. El exportador la pone en las ruinas de interior (`ZONA_MUERTA_RUINAS` en exportador_mapa.gd).
+@export var camara_zona_muerta: Vector2 = Vector2.ZERO
+var _foco_muerto: Vector3 = Vector3.INF
+
+
+func _objetivo_foco() -> Vector3:
+	var j: Vector3 = _centro(_jugador)
+	if camara_zona_muerta == Vector2.ZERO:
+		return j + Sensacion3D.adelanto_actual * (_tam_camara / ZOOM_INICIAL)
+	if _foco_muerto == Vector3.INF:
+		_foco_muerto = j
+	var hx: float = camara_zona_muerta.x * S * 0.5
+	var hz: float = camara_zona_muerta.y * S * 0.5
+	_foco_muerto = Vector3(clampf(_foco_muerto.x, j.x - hx, j.x + hx), j.y, clampf(_foco_muerto.z, j.z - hz, j.z + hz))
+	return _foco_muerto
+
+
 func _process(delta: float) -> void:
 	_dt_camara = delta
 	_actualizar_pozos(delta)
@@ -7377,7 +7462,7 @@ func _process(delta: float) -> void:
 			# El radio crece con el zoom para que no se vea el borde de lo sembrado al alejar la cámara.
 			_hierba.set_radio(clampi(ceili(_tam_camara * 0.95 / _hierba.lado_bloque) + 1, 2, 7))
 			_hierba.actualizar(_jugador.position)
-		_foco = _foco.lerp(_centro(_jugador) + Sensacion3D.adelanto_actual * (_tam_camara / ZOOM_INICIAL), 1.0 - exp(-SEGUIMIENTO * delta))     # gamefeel lote 4: el foco se adelanta hacia donde va y apunta (la misma fracción de pantalla a cualquier zoom)
+		_foco = _foco.lerp(_objetivo_foco(), 1.0 - exp(-SEGUIMIENTO * delta))     # gamefeel lote 4: el foco se adelanta hacia donde va y apunta (la misma fracción de pantalla a cualquier zoom)
 		if transparencia_jugador and decorado_por_lotes:
 			Ocluso3D.actualizar(_jugador.position + Vector3(0.0, 0.8, 0.0), radio_transparencia)
 		var amb: Node = _efectos.get_node_or_null("Ambiente1")

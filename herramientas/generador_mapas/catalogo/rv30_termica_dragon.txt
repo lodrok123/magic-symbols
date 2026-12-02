@@ -1,0 +1,24 @@
+; catalogo rv30_termica_dragon
+; titulo 30 Calor de dragón
+; tipo premio
+; necesita fuego+flecha+agua | agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_termica_dragon
+; diseno La roca térmica se parte con fuego y luego agua: o los dos hechizos, o esperar a que el dragón la ponga al rojo y solo echar agua.
+; resuelto muro.roto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego muro desde 2:4 | golpe agua muro desde 2:4 | espera muro roto | max 7 | abre cofre
+; alternativa Fuego y agua: La roca térmica se parte con fuego y luego agua: o los dos hechizos, o esperar a que el dragón la ponga al rojo y solo echar agua.
+; prueba solucion B: espera muro caliente | max 10 | golpe agua muro desde 2:4 | espera muro roto | max 5 | abre cofre
+; alternativa Calor del dragon: La roca térmica se parte con fuego y luego agua: o los dos hechizos, o esperar a que el dragón la ponga al rojo y solo echar agua.
+; prueba nada: nunca muro roto | durante 8
+#####
+##.##
+##.##
+##.##
+.....
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza muro muro 2 2 termica=si
+; pieza dragon trampa_dragon 1 2 mira=e ciclo=1.5,3 alcance=3

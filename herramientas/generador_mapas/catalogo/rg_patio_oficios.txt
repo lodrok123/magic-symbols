@@ -1,0 +1,27 @@
+; catalogo rg_patio_oficios
+; titulo 09 El patio de la roca rodante
+; tipo premio
+; necesita - | tierra+flecha
+; validacion pendiente
+; bioma ruinas
+; resuelto cofre.abierto
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: empuja bl s 1 | espera muro roto | max 14 | abre cofre
+; alternativa Liberar el carril: un empujon (desde el hueco de arriba) saca al patio la roca que atasca la trampa; la roca rodante rompe el muro, pero sigue rodando por donde hay que pasar.
+; prueba solucion B: golpe tierra muro desde 5:3 | golpe tierra muro desde 5:3 | golpe tierra muro desde 5:3 | espera muro roto | max 6 | abre cofre
+; alternativa A golpes: tres hechizos de tierra rompen el muro y la trampa sigue atascada: el paso queda seguro.
+; prueba nada: nunca muro roto | durante 8
+###########
+#######.###
+###...#.###
+#.......###
+#.........#
+#.........#
+#.........#
+#.........#
+...........
+; pieza rodante mecanismo 3 3 tipo=roca dir=e largo=4 cada=2
+; pieza bl roca_empujable 4 3 tam=pequena
+; pieza muro muro 7 3 golpes=3
+; pieza pi mecanismo 5 6 tipo=pinchos
+; pieza cofre cofre 7 1 abierto=$NIVEL.$ID.cofre da=oro:60+pocion:2

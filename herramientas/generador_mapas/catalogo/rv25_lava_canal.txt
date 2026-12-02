@@ -1,0 +1,28 @@
+; catalogo rv25_lava_canal
+; titulo 25 El canal que enfría la lava
+; tipo premio
+; necesita agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_lava_canal
+; diseno Una flecha de agua enfría la lava 22 s y hay que empujar deprisa; regar la pila abre el canal viejo, que la mantiene fría sin prisa. La placa pide la roca mediana: la tierra no basta.
+; resuelto peso.activo
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua rio desde 2:2 | empuja roca e 5 | espera peso activo | max 20 | abre cofre
+; alternativa Flecha a la lava: Una flecha de agua enfría la lava 22 s y hay que empujar deprisa; regar la pila abre el canal viejo, que la mantiene fría sin prisa. La placa pide la roca mediana: la tierra no basta.
+; prueba solucion B: golpe agua riego desde 2:4 | espera rio apagada | max 20 | empuja roca e 5 | espera peso activo | max 20 | abre cofre
+; alternativa Canal: Una flecha de agua enfría la lava 22 s y hay que empujar deprisa; regar la pila abre el canal viejo, que la mantiene fría sin prisa. La placa pide la roca mediana: la tierra no basta.
+; prueba nada: nunca peso activo | durante 4
+...######
+...c#####
+........#
+...######
+...######
+; pieza rio lava 3 2 celdas=3,2..4,2 vuelve=22
+; pieza canal manantial 3 1 caudal=0.5 rampa=no inicia=no
+; pieza riego pulsador 0 4 modo=agua rearme=2
+; puzle abre_canal cuando=riego.pulsado hace=canal.abrir_cauce(0.5,0)
+; pieza roca roca_empujable 1 2 tam=mediana
+; pieza peso pulsador 6 2 modo=presencia peso=2 $MODELO
+; pieza cofre cofre 0 0 aparece_si=peso.activo abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

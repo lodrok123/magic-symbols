@@ -1,0 +1,29 @@
+; catalogo rv24_ariete_brasero
+; titulo 24 El ariete y el farol
+; tipo premio
+; necesita fuego+flecha+buscar | tierra+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_ariete_brasero
+; diseno El brasero que lanza el ariete es un farol que no para: flecha+buscar lo alcanza desde la entrada; o tres golpes de tierra al muro. La flecha recta llega tarde.
+; resuelto muro.roto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: reinicia br | reposo 0.3 | golpe fuego br con flecha+buscar desde 5:7 | espera br encendido | max 4 | espera muro roto | max 15 | abre cofre
+; alternativa Buscar: El brasero que lanza el ariete es un farol que no para: flecha+buscar lo alcanza desde la entrada; o tres golpes de tierra al muro. La flecha recta llega tarde.
+; prueba solucion B: golpe tierra muro desde 4:4 | golpe tierra muro desde 4:4 | golpe tierra muro desde 4:4 | espera muro roto | max 6 | abre cofre
+; alternativa Tierra: El brasero que lanza el ariete es un farol que no para: flecha+buscar lo alcanza desde la entrada; o tres golpes de tierra al muro. La flecha recta llega tarde.
+; prueba nada_recto: reinicia br | reposo 0.3 | golpe fuego br desde 5:7 | nunca br encendido | durante 4
+#########
+####.####
+####.####
+###...###
+###...###
+###...###
+#T......#
+.........
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza muro muro 4 2 golpes=3
+; pieza vag vagoneta 4 5 rieles=4,3..4,5 sentido=n
+; pieza br brasero 1 6 ruta=1,6+7,6 vel=5
+; puzle lanza cuando=br.encendido hace=vag.rodar

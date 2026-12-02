@@ -1,0 +1,32 @@
+; catalogo rv11_cofre_balsa
+; titulo 11 Traer el tesoro o bajar a buscarlo
+; tipo premio
+; necesita agua+flecha | fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente cofre_balsa
+; diseno Llenar y traer la balsa al muelle, o vaciar el foso y bajar.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua riego desde 2:7 | espera balsa atracada | espera alcanzable cofre | max 35 | abre cofre
+; alternativa Llenar: Llenar y traer la balsa al muelle, o vaciar el foso y bajar.
+; prueba solucion B: golpe fuego tapon desde 4:5 | espera cuenca foso todas_bajo 0.25 | espera alcanzable cofre | max 20 | abre cofre
+; alternativa Vaciar: Llenar y traer la balsa al muelle, o vaciar el foso y bajar.
+; prueba nada: nunca alcanzable cofre | durante 4
+#########
+#########
+###ccc###
+###ccc###
+###ccc###
+##...c.##
+##...c.##
+.........
+; pieza foso cuenca 3 2 celdas=3,2..5,4 nivel=0.35
+; pieza manantial manantial 3 2 caudal=0.6 volumen=0 rampa=no inicia=no
+; pieza riego pulsador 2 6 modo=agua rearme=2
+; puzle llena cuando=riego.pulsado hace=manantial.abrir_cauce(0.6,20)
+; pieza tapon compuerta 5 5 abre_con=fuego vertical=no
+; pieza desague cuenca 5 6 fijo=0.02
+; pieza balsa balsa 5 2 ruta=4,2+3,2+3,3+3,4 cofre=cofre calado=0.5 vel=1.5
+; pieza cofre cofre 5 2 abierto=$NIVEL.$ID.cofre da=oro:40

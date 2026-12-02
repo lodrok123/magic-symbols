@@ -1,0 +1,30 @@
+; catalogo rg_cisterna
+; titulo 08 Las dos bocas de la cisterna
+; tipo premio
+; necesita tierra+linea | agua+flecha
+; validacion pendiente
+; bioma ruinas
+; resuelto cofre.abierto
+; prueba mapa ancho=70 alto=60 sala_min=4 sala_max=7 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: golpe tierra 6:2 con linea_z desde 6:4 | espera nivel alcanzado | max 15 | abre cofre
+; alternativa Tapar: un muro DESPUES de la bifurcacion hace subir el agua hacia el detector.
+; prueba solucion B: golpe agua riego desde 7:6 | espera nivel alcanzado | max 25 | abre cofre
+; alternativa Llenar: el riego abre la segunda boca del manantial y el agua llega aunque el desague siga abierto.
+; prueba nada: nunca nivel alcanzado | durante 12
+; prueba nada_aguas_arriba: golpe tierra 3:2 con linea_z desde 3:4 | nunca nivel alcanzado | durante 12
+###########
+###########
+##ccccccc##
+##..c....##
+##..c....##
+##..c....##
+##.......##
+...........
+; pieza cauce cuenca 2 2 celdas=2,2..8,2+4,3..4,5
+; pieza manantial manantial 2 2 caudal=1 rampa=no
+; pieza sumidero cuenca 8 2 fijo=0.02
+; pieza nivel nivel 4 5 objetivo=0.3
+; pieza riego pulsador 7 4 modo=agua rearme=2
+; puzle llena cuando=riego.pulsado hace=manantial.abrir_cauce(3,60)
+; pieza cofre cofre 8 4 aparece_si=nivel.alcanzado abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza surtidor trampa_dragon 1 6 mira=e elemento=agua ciclo=1.2,2.4 alcance=3

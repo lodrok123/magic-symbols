@@ -1,0 +1,26 @@
+; catalogo rv17_riegos_gotera
+; titulo 17 Un chorro o la gotera
+; tipo premio
+; necesita agua+linea | agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_riegos_gotera
+; diseno Una línea moja los dos riegos a la vez; o se aprovecha que la gotera moja el segundo y solo se riega el primero a tiempo.
+; resuelto cofre.aparecido
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua riego_a con linea_x+linea_x desde 1:1 | espera cofre cerrado | max 5 | abre cofre
+; alternativa Linea: Una línea moja los dos riegos a la vez; o se aprovecha que la gotera moja el segundo y solo se riega el primero a tiempo.
+; prueba solucion B: espera riego_b activo | max 8 | golpe agua riego_a desde 2:3 | espera cofre cerrado | max 4 | abre cofre
+; alternativa Gotera: Una línea moja los dos riegos a la vez; o se aprovecha que la gotera moja el segundo y solo se riega el primero a tiempo.
+; prueba nada: nunca cofre cerrado | durante 7
+#######
+.......
+.......
+.......
+; pieza gotera trampa_dragon 4 0 mira=s elemento=agua alcance=1 ciclo=1.5,4.5
+; pieza riego_a pulsador 2 1 modo=agua rearme=3.5
+; pieza riego_b pulsador 4 1 modo=agua rearme=3.5
+; puzle a_luego_b cuando=riego_a.pulsado si=riego_b.activo hace=flag.poner($NIVEL.$ID.riegos)
+; puzle b_luego_a cuando=riego_b.pulsado si=riego_a.activo hace=flag.poner($NIVEL.$ID.riegos)
+; pieza cofre cofre 2 3 aparece_si=flag.$NIVEL.$ID.riegos abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1

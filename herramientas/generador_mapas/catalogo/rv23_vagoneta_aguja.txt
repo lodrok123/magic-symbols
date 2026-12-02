@@ -1,0 +1,32 @@
+; catalogo rv23_vagoneta_aguja
+; titulo 23 La vía buena: motor o manos
+; tipo premio
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente vagoneta_aguja
+; diseno Cambiar la aguja con E y lanzar la vagoneta, o conducirla empujando por el ramal elegido.
+; resuelto placa.pulsado
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: usa aguja | golpe fuego boton desde 1:5 | espera placa activo | max 25 | abre cofre
+; alternativa Motor: Cambiar la aguja con E y lanzar la vagoneta, o conducirla empujando por el ramal elegido.
+; prueba solucion B: usa aguja | empuja vag n 2 | empuja vag e 2 | empuja vag n 2 | espera placa activo | max 8 | abre cofre
+; alternativa Manos: Cambiar la aguja con E y lanzar la vagoneta, o conducirla empujando por el ramal elegido.
+; prueba nada: golpe fuego boton desde 1:5 | nunca placa activo | durante 12
+#######
+#.....#
+#.....#
+#.....#
+#.....#
+#.....#
+#.....#
+###.###
+###.###
+; pieza vag vagoneta 3 5 rieles=3,3..3,5+1,3..2,3+1,1..1,2+4,3..5,3+5,1..5,2 sentido=n
+; pieza aguja aguja 3 3 a=o b=e tronco=s
+; pieza placa pulsador 5 1 modo=presencia peso=3 $MODELO
+; pieza boton pulsador 1 6 modo=magia rearme=1
+; puzle lanza cuando=boton.pulsado hace=vag.rodar
+; puzle recompensa cuando=placa.pulsado hace=flag.poner($NIVEL.$ID.premio)
+; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.premio abierto=$NIVEL.$ID.cofre da=oro:40

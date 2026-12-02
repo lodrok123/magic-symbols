@@ -1,0 +1,13 @@
+; tipo salida
+; activa luces.todos
+;  Rele de cuatro braseros; una gotera apaga el segundo y corta la cadena.
+#######
+.......
+T.T.T.T
+.......
+; pieza gotera trampa_dragon 2 0 mira=s elemento=agua alcance=2 ciclo=30,0.5
+; pieza a brasero 0 2 rele=b $MODELO
+; pieza b brasero 2 2 rele=c $MODELO
+; pieza c brasero 4 2 rele=d $MODELO
+; pieza d brasero 6 2 dura=6 $MODELO
+; pieza luces contador 3 3 de=0,2+6,2 modelo=totem

@@ -1,0 +1,16 @@
+; tipo premio
+; resuelto muro.roto
+;  El brasero que lanza el ariete es un farol que no para: la flecha recta llega tarde y flecha+buscar lo alcanza. O tres golpes de tierra al muro.
+#########
+####.####
+####.####
+###...###
+###...###
+###...###
+#T......#
+.........
+; pieza cofre cofre 4 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza muro muro 4 2 golpes=3
+; pieza vag vagoneta 4 5 rieles=4,3..4,5 sentido=n
+; pieza br brasero 1 6 ruta=1,6+7,6 vel=5
+; puzle lanza cuando=br.encendido hace=vag.rodar

@@ -1,0 +1,35 @@
+; catalogo rg_fuego_elige
+; titulo 03 El fuego que elige
+; tipo premio
+; necesita fuego+flecha+buscar | fuego+flecha
+; validacion pendiente
+; bioma ruinas
+; resuelto cofre.abierto
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: golpe fuego 5:2 con flecha+flecha+flecha+buscar desde 5:5 | espera cercano encendido | max 6 | golpe fuego 5:2 con flecha+flecha+flecha+buscar desde 5:5 | espera lejano encendido | espera verja abierta | max 6 | abre cofre
+; alternativa Buscar: entre los dos pilares, a salvo del mazo, el fuego elige solo el brasero apagado.
+; prueba solucion B: golpe fuego cercano desde 4:4 | espera cercano encendido | max 4 | golpe fuego lejano desde 6:4 | espera lejano encendido | espera verja abierta | max 6 | abre cofre
+; alternativa Bajo el mazo: los pilares tapan el tiro recto; hay que ponerse en el barrido del mazo y disparar de cerca.
+; prueba maestria: reinicia farol | reposo 0.3 | golpe fuego farol con flecha+buscar desde 5:7 | espera farol encendido | max 4 | abre maestria
+; prueba nada_farol_recto: reinicia farol | reposo 0.3 | golpe fuego farol desde 5:7 | nunca farol encendido | durante 4
+; prueba nada_pilar: golpe fuego cercano desde 4:6 | nunca cercano encendido | durante 4
+; prueba nada_uno: golpe fuego 5:2 con flecha+flecha+flecha+buscar desde 5:5 | nunca verja abierta | durante 6
+; El farol que no para solo se alcanza con buscar: premio de maestria.
+...........
+...........
+......T....
+....T......
+...........
+....#.#....
+.T.........
+...........
+...........
+; pieza cercano brasero 4 3
+; pieza lejano brasero 6 2
+; pieza verja puerta 8 2 modelo=reja
+; pieza cofre cofre 8 1 abre_si=cercano.encendido+lejano.encendido abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; puzle abre_cercano cuando=cercano.encendido si=lejano.encendido hace=verja.abrir
+; puzle abre_lejano cuando=lejano.encendido si=cercano.encendido hace=verja.abrir
+; pieza mazo mecanismo 5 4 tipo=pendulo dir=e
+; pieza farol brasero 1 6 ruta=1,6+9,6 vel=5
+; pieza maestria cofre 0 1 aparece_si=farol.encendido abierto=$NIVEL.$ID.maestria da=oro:25+pocion:1

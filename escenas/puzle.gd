@@ -243,6 +243,11 @@ extends Node
 ##              que dispara cada `cada` s una FLECHA (fuego + ᛇ: hechizo real que vuela recto, prende lo inflamable y se para en muros y bloques; `elemento=ninguno`: flecha normal, 12 a la jugadora), con la ranura iluminada 0,35 s antes
 ##              18/11: `exenta=si` = TÓTEM DE RUINAS: x,y es una casilla de SUELO (no una `#`); el mascarón queda de pie en ella con un bloque de piedra detrás, la bloquea y dispara hacia `mira` desde su borde de delante.
 ##              Todo lo demás (cada, desfase, alcance, cerca, agua, apagar/encender) es igual. Ej.: `; pieza t1 trampa_flechas 17 18 mira=e exenta=si cada=3.0 desfase=0`
+##   mecanismo  tipo=pinchos|pendulo|prensa|roca (pinchos)  dir=n|e|s|o (e)  cada=<s> (2.4)  desfase=<s> (0)  largo=<casillas> (2)  dura=<s> (0,65: prensa y pinchos abajo)   2/12 (ruinas): objetos/trampa_mecanica_ruinas.gd. Aviso 0,9 s -> golpe -> recuperación.
+##              x,y es SUELO. pinchos: salta con la jugadora o un enemigo encima · pendulo: el mazo barre x,y y sus dos vecinas en el eje de `dir` · prensa: cae sobre x,y y, abajo, PESA 2 (pisa la placa
+##              que tenga debajo) · roca: rueda `largo` casillas hacia `dir` y se para en lo que bloquee. Hiere a la jugadora y a los enemigos. Algo con peso (roca, bloque, vagoneta, tierra del hechizo)
+##              en lo que barre lo ATASCA. Su golpe rompe lo `explosionable` de esas casillas (muro agrietado, jarrón, caja), rasga las cuerdas y la prensa prende la mecha de un barril.
+##              Señales `golpea`, `atascada`, `libre`; condiciones `atascada`|`libre`, `activa`|`apagada`; acciones `apagar(s)` | `encender`. El agua no la para
 ##
 
 ## SEÑALES (`cuando=<id>.<señal>`; sin señal vale la primera de cada fila):
@@ -360,6 +365,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"colmena": "cae_panal", "nube_veneno": "disipada", "respiradero": "exhala", "balsa": "atraca", "secuencia": "completa", "mural": "limpio", "nido": "suelta", "musgo": "recogida", "helecho_cueva": "recogida", "seta_palida": "recogida",
 	"flor": "recogida", "raiz": "recogida", "lavanda": "recogida", "bayas": "recogida", "helecho": "recogida", "flor_silvestre": "recogida",
 	"bancal": "germino", "mamoa": "tapada", "dragon_jefe": "derrotado", "verraco": "derrotado", "coca": "calmada",
+	"mecanismo": "golpea",
 }
 ## Señal de usuario → [señal de Godot, cuántos argumentos trae, filtro]: un filtro `true`/`false` deja pasar solo ese valor del primer argumento.
 const SENALES: Dictionary = {
@@ -418,6 +424,7 @@ const SENALES: Dictionary = {
 	"colmena": {"cae_panal": ["panal_cae", 0, null], "arde": ["arde", 0, null]},
 	"nube_veneno": {"disipada": ["disipada", 0, null]},
 	"respiradero": {"exhala": ["exhala", 0, null], "apagado": ["apagado", 0, null], "prende": ["prende", 0, null], "se_apaga_llama": ["se_apaga_llama", 0, null]},
+	"mecanismo": {"golpea": ["golpea", 0, null], "atascada": ["atasco_cambio", 1, true], "libre": ["atasco_cambio", 1, false]},
 	"balsa": {"atraca": ["atraca", 0, null], "flota": ["a_flote", 1, true], "se_hunde": ["a_flote", 1, false]},
 	"secuencia": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
 	"mural": {"limpio": ["limpio", 0, null]},
@@ -470,6 +477,7 @@ const CONDICIONES: Dictionary = {
 	"trampa_flechas": {"activa": ["activa", true], "apagada": ["activa", false]},
 	"colmena": {"colgada": ["colgada", true], "vacia": ["colgada", false]},
 	"respiradero": {"activo": ["activo", true], "apagado": ["activo", false], "ardiendo": ["ardiendo", true]},
+	"mecanismo": {"atascada": ["atascada_ya", true], "libre": ["atascada_ya", false], "activa": ["activa", true], "apagada": ["activa", false]},
 	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false]},
 	"secuencia": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
 	"mural": {"limpio": ["limpio_ya", true], "tapado": ["limpio_ya", false]},
@@ -523,6 +531,7 @@ const ACCIONES: Dictionary = {
 	"trampa_dragon": {"apagar": 1, "encender": 0},
 	"trampa_flechas": {"apagar": 1, "encender": 0},
 	"respiradero": {"apagar": 1, "encender": 0},
+	"mecanismo": {"apagar": 1, "encender": 0},
 	"mural": {"limpiar": 0},
 }
 ## Otros nombres de un tipo de pieza (se normalizan al leer la línea: la pieza queda con el tipo de la derecha, así que condiciones, acciones y señales son las suyas). 18/11: `seta_veneno` = `respiradero`.
@@ -569,6 +578,7 @@ const CLAVES: Dictionary = {
 	"bancal": {"flag": "flag", "modelo": "s:tocon|surco", "dir": "s:n|e|s|o"},
 	"nube_veneno": {"vida": "f", "radio": "f"},
 	"respiradero": {"cada": "f", "vida": "f", "radio": "f", "crece": "f", "dir": "s:n|e|s|o", "desfase": "f", "agua": "b", "quema": "f", "arde": "f"},
+	"mecanismo": {"tipo": "s:pinchos|pendulo|prensa|roca", "dir": "s:n|e|s|o", "cada": "f", "desfase": "f", "largo": "f", "dura": "f"},
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f"},
 	"secuencia": {"de": "celdas", "flag": "flag"},
 	"mural": {"de": "celdas", "flag": "flag"},
@@ -2497,6 +2507,7 @@ const RUTA_PIEZAS_ARTE: String = "res://arte/piezas/"
 const RUTA_PIEZAS_LOSTCAVE: String = "res://arte/lostcave/piezas/"
 const RUTA_PIEZAS_STYLESCAPE: String = "res://arte/stylescape/piezas/"
 const MUESTRARIO = preload("res://objetos/muestrario_piezas_3d.gd")
+const MECANISMO_RUINAS = preload("res://objetos/trampa_mecanica_ruinas.gd")      # 2/12: pieza `mecanismo`
 const RecAzar = preload("res://mundo/recolectables_azar.gd")        # 1/12: la tabla y el sorteo de los recolectables al azar
 
 static func _ruta_pieza_arte(id: String) -> String:
@@ -3890,6 +3901,14 @@ func _crear(pz: Pieza) -> void:
 			cont.add_child(ar)
 			Terreno3D.bloquear_celda(pz.celda)
 			pz.nodo = ar
+		"mecanismo":
+			# 2/12: los mecanismos de las ruinas (objetos/trampa_mecanica_ruinas.gd) como pieza: atasco por peso, golpe que rompe y la prensa que pisa.
+			var mc: Node3D = MECANISMO_RUINAS.new()
+			mc.name = pz.id
+			mc.call("preparar", String(pz.p.get("tipo", "pinchos")), pz.celda, null, {"dir": String(pz.p.get("dir", "e")), "cada": float(pz.p.get("cada", 2.4)),
+				"desfase": float(pz.p.get("desfase", 0.0)), "largo": int(pz.p.get("largo", 2)), "dura": float(pz.p.get("dura", 0.65))})
+			cont.add_child(mc)
+			pz.nodo = mc
 		"pared_hueca":
 			var ph := ParedHuecaPulso3D.new()
 			ph.name = pz.id
@@ -4873,7 +4892,7 @@ func _ejecutar(a: Dictionary) -> void:
 					nd.call("encender")
 		"apagar":
 			if nd != null:
-				if pz.tipo in TRAMPAS_PARED or pz.tipo == "respiradero":
+				if pz.tipo in TRAMPAS_PARED or pz.tipo == "respiradero" or pz.tipo == "mecanismo":
 					nd.call("apagar", float(args[0]) if args.size() > 0 else 0.0)        # `apagar(s)`: s segundos; sin argumento, hasta `encender`
 				else:
 					nd.call("apagar_llama" if pz.tipo == "brasero" else "apagar")

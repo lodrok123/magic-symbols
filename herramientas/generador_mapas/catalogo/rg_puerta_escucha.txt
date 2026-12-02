@@ -1,0 +1,29 @@
+; catalogo rg_puerta_escucha
+; titulo 06 La puerta que escucha
+; tipo premio
+; necesita tierra+flecha+raido | fuego+flecha+tierra+raido
+; validacion pendiente
+; bioma ruinas
+; resuelto cofre.abierto
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: golpe tierra 4:4 con flecha+raido desde 4:6 | espera receptor activo | espera verja abierta | max 8 | abre cofre
+; alternativa A distancia: la flecha lleva el pulso hasta el muro junto a la veta, lejos del gas. Premia flecha+raido.
+; prueba solucion B: golpe fuego seta desde 5:8 | espera seta ardiendo | max 3 | golpe tierra 4:5 con raido desde 4:6 | espera receptor activo | espera verja abierta | max 8 | abre cofre
+; alternativa Quemar y pisar: se quema el gas de la seta y se emite el pulso a los pies sobre la veta.
+; prueba nada_sin_pulso: golpe tierra 4:4 con flecha desde 4:6 | nunca verja abierta | durante 6
+; Tambien vale aguantar el veneno y emitir el pulso a los pies (playtest).
+###########
+########.##
+##.......##
+##.......##
+##..##.####
+##.......##
+##.......##
+##.......##
+...........
+; pieza veta veta 4 5 celdas=4,5+5,5+6,5+6,4
+; pieza receptor receptor 6 3 flag=$NIVEL.$ID.escucha
+; pieza verja puerta 8 2 modelo=reja
+; pieza cofre cofre 8 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; puzle abre cuando=receptor.activado hace=verja.abrir
+; pieza seta respiradero 5 6 cada=4 vida=3 radio=1 crece=1 agua=si

@@ -71,6 +71,12 @@ const ZONAS: Dictionary = {
 		"sol_color": Color(0.82, 0.95, 0.92), "sol_energia": 0.9, "sol_pitch": -62.0, "sol_yaw": 15.0,
 		"ambiente_arriba": Color(0.78, 0.90, 0.95), "ambiente_abajo": Color(0.60, 0.72, 0.58), "ambiente_energia": 0.6,
 	},
+	# 2/12/2026 · Ruinas de INTERIOR (mazmorra): una luz alta y neutra-cálida, como la que entra por un techo hundido, sin el verde del bosque;
+	# el ambiente baja algo para que la masa de muro oscura y la sala se separen. Los braseros siguen notándose.
+	"mazmorra": {
+		"sol_color": Color(0.96, 0.88, 0.76), "sol_energia": 0.75, "sol_pitch": -70.0, "sol_yaw": 15.0,
+		"ambiente_arriba": Color(0.74, 0.72, 0.74), "ambiente_abajo": Color(0.42, 0.38, 0.36), "ambiente_energia": 0.55,
+	},
 	# Cueva (23/10, docs/PLAN_BOSQUE_EOW.md §6): casi a oscuras. Un sol frío y débil (la luz que entra por arriba) y un ambiente bajo y azulado;
 	# lo que de verdad alumbra son los braseros y los cristales, que con este fondo se notan.
 	# 24/10 (fase 3 del Pulso, «brillo azul de la Cueva»): la sala se lee ILUMINADA EN AZUL y no solo junto a las piezas que brillan. Antes sol (0,62, 0,70, 0,86) y ambiente (0,42, 0,48, 0,60) /
@@ -121,7 +127,7 @@ const ZONAS: Dictionary = {
 }
 
 ## Orden fijo para recorrerlas con una tecla.
-const ORDEN: Array = ["bosque", "clasico", "atardecer", "ruinas", "hielo", "agua", "fuego", "cueva", "santuario", "cueva_lava", "cueva_goblin", "cueva_hielo", "cueva_ruinas", "pantano"]
+const ORDEN: Array = ["bosque", "clasico", "atardecer", "ruinas", "hielo", "agua", "fuego", "cueva", "santuario", "cueva_lava", "cueva_goblin", "cueva_hielo", "cueva_ruinas", "pantano", "mazmorra"]
 
 
 static func nombres() -> Array:

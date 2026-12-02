@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[ext_resource type="Script" path="res://escenas/ruinas_alternativas_control.gd" id="9_alt"]
+
+[node name="PruebaRuinasAlternativasA" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "RuinasAlternativasA"
+estilo = "ruinas"
+zona_luz = "mazmorra"
+agua_fisica = true
+agua_corre = false
+kit = "demo"
+ruinas_completas = true
+ruinas_interior = true
+camara_zona_muerta = Vector2(2.0, 1.39999997615814)
+camara_por_sala = true
+metadata/generador_mapas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="RuinasAlternativas" type="Node" parent="."]
+script = ExtResource("9_alt")
+destinos = [{
+"celda": Vector2i(44, 15),
+"id": "rv10_mazo_amarra",
+"numero": 10,
+"titulo": "El mazo que corta la amarra"
+}, {
+"celda": Vector2i(28, 30),
+"id": "rv11_cofre_balsa",
+"numero": 11,
+"titulo": "Traer el tesoro o bajar a buscarlo"
+}, {
+"celda": Vector2i(41, 42),
+"id": "rv12_puente_aliviadero",
+"numero": 12,
+"titulo": "Puente alto, camino bajo"
+}, {
+"celda": Vector2i(60, 52),
+"id": "rv13_veta_dos_caminos",
+"numero": 13,
+"titulo": "El atajo de piedra y el rodeo del pulso"
+}, {
+"celda": Vector2i(47, 29),
+"id": "rv14_setas_veneno",
+"numero": 14,
+"titulo": "Dos maneras de despejar la niebla"
+}, {
+"celda": Vector2i(46, 53),
+"id": "rv15_roca_tapa_chorro",
+"numero": 15,
+"titulo": "Apagar o tapar"
+}, {
+"celda": Vector2i(60, 39),
+"id": "rv16_prensa_placa",
+"numero": 16,
+"titulo": "La prensa que abre la reja"
+}]

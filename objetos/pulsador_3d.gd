@@ -102,7 +102,24 @@ func _ready() -> void:
 	set_process(true)
 
 
+## 2/12/2026 (docs/ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html): modelos de las RUINAS con piezas que ya existían, en vez de las cajas de
+## color. La maqueta lo pone a «ruinas» en el estilo ruinas (los pulsadores sin `modelo` lo toman); "" = como siempre. Solo aspecto: la
+## colisión, el rótulo, el hundimiento y la lógica no cambian.
+##   · placa de PESO -> `placa_peso` (redonda, borde de piedra); placa de presencia -> la losa de la Cueva (`placa_presion_cueva`).
+##   · pulsador de AGUA -> la pila de ofrenda tallada con una lámina de agua que se enciende al mojarla.
+##   · pulsador de MAGIA -> pedestal y botón hundible de `puzle_dungeon.glb` (`pulsador_base` + `pulsador_boton`) con un aro que brilla.
+static var modelo_por_defecto: String = ""
+const PLACA_PESO: String = "res://arte/piezas/placa_peso.tscn"
+const PILA_OFRENDA: String = "res://arte/piezas/pila_ofrenda.tscn"
+const PUZLE_DUNGEON: String = "res://arte/meshy/puzle/puzle_dungeon.glb"
+## Medidas a las que se encajan (u): placa = lado de la losa de siempre; pila y pedestal = ancho del botón de siempre.
+const ANCHO_PILA: float = 1.05
+const ANCHO_PEDESTAL: float = 1.1
+
+
 func _dibujar() -> void:
+	if (modelo if modelo != "" else modelo_por_defecto) == "ruinas" and _dibujar_ruinas():
+		return
 	if modo == "presencia" and modelo == "cueva" and ResourceLoader.exists(PLACA_CUEVA):
 		_cuerpo = (load(PLACA_CUEVA) as PackedScene).instantiate() as Node3D
 		add_child(_cuerpo)
@@ -137,6 +154,107 @@ func _dibujar() -> void:
 		cuerpo_malla.position = Vector3(0.0, ALTO_BOTON * 0.55 + ALTO_BOTON * 0.225, 0.0)
 	cuerpo_malla.material_override = _mat
 	add_child(cuerpo_malla)
+
+
+## Las piezas de las ruinas (ver `modelo_por_defecto`). false si falta alguna: se dibuja como siempre.
+func _dibujar_ruinas() -> bool:
+	match modo:
+		"presencia":
+			var ruta: String = PLACA_PESO if peso_min > 0 else PLACA_CUEVA
+			if not ResourceLoader.exists(ruta):
+				return false
+			_cuerpo = (load(ruta) as PackedScene).instantiate() as Node3D
+			add_child(_cuerpo)
+			encajar(_cuerpo, Terreno3D.casilla * 0.8)
+			return true
+		"agua":
+			if not ResourceLoader.exists(PILA_OFRENDA):
+				return false
+			var pila: Node3D = (load(PILA_OFRENDA) as PackedScene).instantiate() as Node3D
+			add_child(pila)
+			var alto: float = encajar(pila, ANCHO_PILA)
+			# La lámina de agua: es la parte que se hunde un poco y brilla al mojarla.
+			var lamina := MeshInstance3D.new()
+			var disco := CylinderMesh.new()
+			disco.top_radius = ANCHO_PILA * 0.3
+			disco.bottom_radius = ANCHO_PILA * 0.3
+			disco.height = 0.02
+			lamina.mesh = disco
+			_mat = StandardMaterial3D.new()
+			_mat.albedo_color = Color(0.3, 0.55, 0.85, 0.85)
+			_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			_mat.roughness = 0.1
+			lamina.material_override = _mat
+			lamina.position = Vector3(0.0, alto * 0.82, 0.0)
+			add_child(lamina)
+			_cuerpo = lamina
+			return true
+		"magia":
+			if not ResourceLoader.exists(PUZLE_DUNGEON):
+				return false
+			var glb: Node = (load(PUZLE_DUNGEON) as PackedScene).instantiate()
+			var base: Node3D = glb.find_child("pulsador_base", true, false) as Node3D
+			var boton: Node3D = glb.find_child("pulsador_boton", true, false) as Node3D
+			if base == null or boton == null:
+				glb.free()
+				return false
+			# Las dos piezas van juntas en el GLB: se sacan conservando su posición relativa y se encaja el pedestal.
+			var juntas := Node3D.new()
+			add_child(juntas)
+			var desplaza: Vector3 = base.position
+			for pieza in [base, boton]:
+				var p: Node3D = (pieza as Node3D).duplicate() as Node3D
+				p.position -= Vector3(desplaza.x, 0.0, desplaza.z)
+				juntas.add_child(p)
+				if pieza == boton:
+					_cuerpo = p
+			glb.free()
+			var alto_m: float = encajar(juntas, ANCHO_PEDESTAL)
+			var aro := MeshInstance3D.new()
+			var toro := TorusMesh.new()
+			toro.inner_radius = ANCHO_PEDESTAL * 0.36
+			toro.outer_radius = ANCHO_PEDESTAL * 0.42
+			aro.mesh = toro
+			_mat = StandardMaterial3D.new()
+			_mat.albedo_color = COLOR[modo].darkened(0.3)
+			_mat.roughness = 0.5
+			aro.material_override = _mat
+			aro.position = Vector3(0.0, alto_m * 0.55, 0.0)
+			aro.scale = Vector3(1.0, 0.4, 1.0)
+			add_child(aro)
+			return true
+	return false
+
+
+## Escala `n` (uniforme) para que su huella mayor mida `ancho` y apoya su base en y = 0. Devuelve la altura resultante.
+static func encajar(n: Node3D, ancho: float) -> float:
+	var caja: AABB = aabb_de(n)
+	if caja.size == Vector3.ZERO:
+		return 0.0
+	var k: float = ancho / maxf(caja.size.x, caja.size.z)
+	n.scale *= k
+	n.position += Vector3(-(caja.get_center().x) * k, -caja.position.y * k, -(caja.get_center().z) * k)
+	return caja.size.y * k
+
+
+## La caja de todas las mallas de `n`, en el espacio de `n` (sin su propia escala).
+static func aabb_de(n: Node3D) -> AABB:
+	var caja := AABB()
+	var primera: bool = true
+	for h in n.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = h as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		var t := Transform3D.IDENTITY
+		var x: Node = mi
+		while x != null and x != n:
+			if x is Node3D:
+				t = (x as Node3D).transform * t
+			x = x.get_parent()
+		var c: AABB = t * mi.mesh.get_aabb()
+		caja = c if primera else caja.merge(c)
+		primera = false
+	return caja
 
 
 ## --- Contrato con los hechizos (magia y agua) ---

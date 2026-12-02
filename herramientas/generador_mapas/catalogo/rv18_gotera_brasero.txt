@@ -1,0 +1,29 @@
+; catalogo rv18_gotera_brasero
+; titulo 18 La llama bajo la lluvia
+; tipo premio
+; necesita fuego+flecha | tierra+linea+fuego+flecha | fuego+linea+flecha+buscar
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente gotera_brasero
+; diseno Quemar la válvula, construir una cubierta o aprovechar el intervalo seco.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego cuerda desde 4:4 | espera cuerda rota | max 5 | golpe fuego brasero desde 3:4 | espera brasero encendido | max 5 | abre cofre
+; alternativa Valvula: Quemar la válvula, construir una cubierta o aprovechar el intervalo seco.
+; prueba solucion B: golpe tierra 1:2 con linea_z desde 3:2 | golpe fuego brasero desde 3:4 | espera brasero encendido | max 5 | nunca brasero apagado | durante 6 | abre cofre
+; alternativa Cubierta: Quemar la válvula, construir una cubierta o aprovechar el intervalo seco.
+; prueba solucion C: golpe fuego cuerda con linea_x desde 4:3 | espera cuerda rota | max 5 | golpe fuego brasero con flecha+buscar desde 3:4 | espera brasero encendido | max 5 | abre cofre
+; alternativa Disparo guiado: Quemar la válvula, construir una cubierta o aprovechar el intervalo seco.
+; prueba nada: golpe fuego brasero desde 3:4 | espera brasero encendido | max 4 | espera brasero apagado | max 12
+#######
+#######
+.......
+.......
+.T.....
+.......
+; pieza gotera trampa_dragon 1 1 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza brasero brasero 1 4 $MODELO
+; pieza cuerda cuerda 4 2
+; pieza cofre cofre 5 4 abre_si=brasero.encendido abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; puzle corta cuando=cuerda.rota hace=gotera.apagar

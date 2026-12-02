@@ -1,0 +1,11 @@
+; tipo premio
+; resuelto muro.roto
+;  Roca termica: el dragon la calienta cada pocos segundos; el agua la parte mientras esta al rojo.
+#####
+##.##
+##.##
+##.##
+.....
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza muro muro 2 2 termica=si
+; pieza dragon trampa_dragon 1 2 mira=e ciclo=1.5,3 alcance=3

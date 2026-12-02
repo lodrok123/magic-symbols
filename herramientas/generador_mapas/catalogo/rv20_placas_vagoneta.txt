@@ -1,0 +1,32 @@
+; catalogo rv20_placas_vagoneta
+; titulo 20 Una ayudante de piedra o de hierro
+; tipo premio
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_placas_vagoneta
+; diseno La placa pide peso 2: empujar la roca mediana o lanzar la vagoneta con el botón. La losa de tierra no basta.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja roca o 2 | cruza 5:3 a 7:1 | abre cofre desde 7:1
+; alternativa Roca: La placa pide peso 2: empujar la roca mediana o lanzar la vagoneta con el botón. La losa de tierra no basta.
+; prueba solucion B: golpe fuego boton desde 4:4 | espera pa activo | max 10 | cruza 5:3 a 7:1 | abre cofre desde 7:1
+; alternativa Vagoneta: La placa pide peso 2: empujar la roca mediana o lanzar la vagoneta con el botón. La losa de tierra no basta.
+; prueba nada: no_abre cofre desde 7:1
+; prueba nada_losa: golpe tierra pa con ninguno desde 3:5 | cruza 5:3 a 7:1 | no_abre cofre desde 7:1
+###########
+##.......##
+##.......##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza cofre cofre 8 1 abre_si=pa.activo+pb.activo abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza pa pulsador 2 6 modo=presencia peso=2 $MODELO
+; pieza pb pulsador 7 1 modo=presencia $MODELO
+; pieza roca roca_empujable 4 6 tam=mediana
+; pieza vag vagoneta 2 3 rieles=2,3..2,6 sentido=s
+; pieza boton pulsador 4 2 modo=magia rearme=1
+; puzle lanza cuando=boton.pulsado hace=vag.rodar

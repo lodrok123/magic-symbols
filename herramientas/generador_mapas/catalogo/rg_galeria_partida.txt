@@ -1,0 +1,28 @@
+; catalogo rg_galeria_partida
+; titulo 05 La galeria de las prensas
+; tipo premio
+; necesita tierra | fuego+flecha
+; validacion pendiente
+; bioma ruinas
+; resuelto cofre.abierto
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: golpe tierra 2:5 con ninguno desde 2:7 | golpe tierra 2:3 con ninguno desde 2:6 | espera p1 atascada | espera p2 atascada | max 3 | cruza 2:7 a 2:2 sin_dano | abre cofre
+; alternativa Atascar: una losa en cada prensa las deja quietas para siempre. Dos hechizos.
+; prueba solucion B: golpe fuego boton desde 4:7 | espera p1 apagada | max 2 | reposo 0.6 | cruza 2:7 a 2:2 sin_dano | abre cofre
+; alternativa Parar: el boton detiene las dos prensas 10 s; un hechizo, pero hay que correr.
+; prueba nada_vecina: golpe tierra 2:6 con ninguno desde 2:7 | nunca p1 atascada | durante 3
+; Tambien vale pasar al ritmo de las prensas (playtest).
+#########
+##.######
+##.######
+##.######
+##.######
+##.######
+##.######
+##.....##
+.........
+; pieza p1 mecanismo 2 5 tipo=prensa cada=1.2 dura=1.2
+; pieza p2 mecanismo 2 3 tipo=prensa cada=1.2 dura=1.2 desfase=1.2
+; pieza boton pulsador 6 7 modo=magia rearme=6
+; puzle para cuando=boton.pulsado hace=p1.apagar(10) y=p2.apagar(10)
+; pieza cofre cofre 2 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

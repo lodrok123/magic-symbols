@@ -1,0 +1,29 @@
+; catalogo rv14_setas_veneno
+; titulo 14 Dos maneras de despejar la niebla
+; tipo premio
+; necesita fuego+flecha | agua+linea
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente setas_veneno
+; diseno El fuego consume el gas; una línea de agua atasca ambas setas y permite esperar a que se disipe.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego seta_a desde 3:6 | reposo 1 | golpe fuego seta_b desde 3:4 | reposo 1.5 | cruza 3:7 a 3:1 sin_dano | abre cofre
+; alternativa Quemar: El fuego consume el gas; una línea de agua atasca ambas setas y permite esperar a que se disipe.
+; prueba solucion B: golpe agua seta_a con linea_x+linea_x+linea_x desde 3:6 | espera seta_a apagado | espera seta_b apagado | max 3 | reposo 10 | cruza 3:7 a 3:1 sin_dano | abre cofre
+; alternativa Atascar: El fuego consume el gas; una línea de agua atasca ambas setas y permite esperar a que se disipe.
+; prueba nada: cruza 3:7 a 3:1 con_dano
+###.###
+###.###
+###.###
+###.###
+###.###
+###.###
+###.###
+.......
+; pieza seta_b respiradero 3 2 cada=10 vida=9 radio=1 crece=1.5 desfase=7 quema=0.5 arde=6
+; pieza seta_a respiradero 3 4 cada=10 vida=9 radio=1 crece=1.5 desfase=8 quema=0.5 arde=6
+; pieza cofre cofre 3 0 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; puzle retiene_a cuando=seta_a.apagado hace=seta_a.apagar(18)
+; puzle retiene_b cuando=seta_b.apagado hace=seta_b.apagar(18)

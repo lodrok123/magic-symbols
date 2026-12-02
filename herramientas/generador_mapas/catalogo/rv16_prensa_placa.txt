@@ -1,0 +1,34 @@
+; catalogo rv16_prensa_placa
+; titulo 16 La prensa que abre la reja
+; tipo premio
+; necesita fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_prensa_placa
+; diseno La placa pide peso 2: la roca mediana la deja abierta; la prensa la pisa un momento y hay que disparar en esa ventana.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja roca e 3 | espera verja abierta | max 5 | golpe fuego br desde 4:4 | espera cofre cerrado | max 7 | abre cofre
+; alternativa Roca: La placa pide peso 2: la roca mediana la deja abierta; la prensa la pisa un momento y hay que disparar en esa ventana.
+; prueba solucion B: espera verja abierta | max 9 | golpe fuego br desde 4:4 | espera br encendido | max 3 | espera cofre cerrado | max 7 | abre cofre
+; alternativa Ventana de la prensa: La placa pide peso 2: la roca mediana la deja abierta; la prensa la pisa un momento y hay que disparar en esa ventana.
+; prueba nada: golpe fuego br desde 4:4 | nunca br encendido | durante 1.5
+; prueba nada_losa: golpe tierra placa con ninguno desde 5:6 | nunca verja abierta | durante 8
+#########
+#########
+####T####
+####.####
+##.....##
+##.....##
+##.....##
+.........
+; pieza br brasero 4 2 $MODELO
+; pieza verja puerta 4 3 modelo=reja
+; pieza roca roca_empujable 3 5 tam=mediana
+; pieza placa pulsador 6 5 modo=presencia peso=2 $MODELO
+; pieza pr mecanismo 6 5 tipo=prensa cada=3 dura=1.5
+; puzle abre cuando=placa.pulsado hace=verja.abrir
+; puzle cierra cuando=placa.soltado hace=verja.cerrar
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 6 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

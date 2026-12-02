@@ -1,0 +1,17 @@
+; tipo premio
+; resuelto cofre.abierto
+;  Roca mediana y placa de peso 2: quemar el seto o rodearlo por los pinchos.
+#########
+#########
+##.....##
+##.....##
+##..z..##
+##.....##
+##.....##
+.........
+; pieza roca roca_empujable 3 4 tam=mediana
+; pieza seto seto 4 4
+; pieza placa pulsador 5 4 modo=presencia peso=2 $MODELO
+; pieza pi mecanismo 4 5 tipo=pinchos
+; puzle marca cuando=placa.pulsado hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 5 2 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

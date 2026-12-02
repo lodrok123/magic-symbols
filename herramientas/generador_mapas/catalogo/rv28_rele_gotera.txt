@@ -1,0 +1,28 @@
+; catalogo rv28_rele_gotera
+; titulo 28 La cadena bajo la gotera
+; tipo premio
+; necesita tierra+linea+fuego+flecha | fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_rele_gotera
+; diseno La gotera apaga el segundo brasero y corta el relé: taparla con un muro de tierra o saltarse el eslabón mojado encendiendo el tercero.
+; resuelto luces.todos
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 2:1 con linea_z desde 4:1 | golpe fuego a desde 0:3 | espera luces todos | max 10 | abre cofre
+; alternativa Cubrir: La gotera apaga el segundo brasero y corta el relé: taparla con un muro de tierra o saltarse el eslabón mojado encendiendo el tercero.
+; prueba solucion B: golpe fuego a desde 0:3 | golpe fuego c desde 4:3 | espera luces todos | max 6 | abre cofre
+; alternativa Saltar el eslabon: La gotera apaga el segundo brasero y corta el relé: taparla con un muro de tierra o saltarse el eslabón mojado encendiendo el tercero.
+; prueba nada: golpe fuego a desde 0:3 | nunca luces todos | durante 8
+#######
+.......
+T.T.T.T
+.......
+; pieza gotera trampa_dragon 2 0 mira=s elemento=agua alcance=2 ciclo=30,0.5
+; pieza a brasero 0 2 rele=b $MODELO
+; pieza b brasero 2 2 rele=c $MODELO
+; pieza c brasero 4 2 rele=d $MODELO
+; pieza d brasero 6 2 dura=6 $MODELO
+; pieza luces contador 3 3 de=0,2+6,2 modelo=totem
+; puzle recompensa cuando=luces.todos hace=flag.poner($NIVEL.$ID.premio)
+; pieza cofre cofre 5 3 aparece_si=flag.$NIVEL.$ID.premio abierto=$NIVEL.$ID.cofre da=oro:40

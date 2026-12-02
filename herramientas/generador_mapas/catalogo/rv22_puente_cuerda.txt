@@ -1,0 +1,34 @@
+; catalogo rv22_puente_cuerda
+; titulo 22 Cuerda y contrapeso
+; tipo paso
+; necesita fuego+flecha | agua+linea
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente puente_cuerda
+; diseno Quemar el amarre de esta orilla o llevar agua al mecanismo de la otra.
+; resuelto puente.tendido
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; estira x
+; ancho_min 7
+; prueba anchos 9
+; prueba solucion A: golpe fuego cuerda desde 1:6 | espera puente tendido | max 6 | abre cofre
+; alternativa Amarre: Quemar el amarre de esta orilla o llevar agua al mecanismo de la otra.
+; prueba solucion B: golpe agua placa con linea_x+linea_x+linea_x desde 2:5 | espera puente tendido | max 9 | abre cofre
+; alternativa Contrapeso: Quemar el amarre de esta orilla o llevar agua al mecanismo de la otra.
+; prueba nada: nunca puente tendido | durante 4
+.
+.
+.
+~
+~
+.
+.
+; pieza puente puente $X1 3 celdas=$X1,3+$X1,4
+; pieza placa pulsador 1 1 modo=agua $MODELO
+; pieza cuerda cuerda 1 5 sostiene=puente
+; puzle tiende cuando=placa.pulsado hace=puente.tender
+; puzle marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)
+; puzle vuelve cuando=flag.$NIVEL.$ID.puente hace=puente.tender
+; puzle recompensa cuando=puente.tendido hace=flag.poner($NIVEL.$ID.premio)
+; pieza cofre cofre $X1 0 aparece_si=flag.$NIVEL.$ID.premio abierto=$NIVEL.$ID.cofre da=oro:40

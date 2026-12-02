@@ -1,0 +1,15 @@
+; tipo premio
+; resuelto peso.activo
+;  Franja de lava y placa de peso 2 (roca mediana). Una flecha de agua la enfria 22 s; el riego abre el canal viejo y la enfria mientras corra el agua.
+...######
+...c#####
+........#
+...######
+...######
+; pieza rio lava 3 2 celdas=3,2..4,2 vuelve=22
+; pieza canal manantial 3 1 caudal=0.5 rampa=no inicia=no
+; pieza riego pulsador 0 4 modo=agua rearme=2
+; puzle abre_canal cuando=riego.pulsado hace=canal.abrir_cauce(0.5,0)
+; pieza roca roca_empujable 1 2 tam=mediana
+; pieza peso pulsador 6 2 modo=presencia peso=2 $MODELO
+; pieza cofre cofre 0 0 aparece_si=peso.activo abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

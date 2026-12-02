@@ -1,0 +1,30 @@
+; catalogo rv19_roca_tiro
+; titulo 19 La roca que abre el tiro
+; tipo premio
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_roca_tiro
+; diseno Liberar la roca rodante para que tire el muro (lento y seguro) o romperlo a golpes de tierra plantado en el tiro del dragón (rápido y peligroso).
+; resuelto cofre.aparecido
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja bl o 1 | espera muro roto | espera br encendido | max 14 | abre cofre
+; alternativa Roca rodante: Liberar la roca rodante para que tire el muro (lento y seguro) o romperlo a golpes de tierra plantado en el tiro del dragón (rápido y peligroso).
+; prueba solucion B: golpe tierra muro desde 4:3 | golpe tierra muro desde 4:3 | espera br encendido | max 10 | abre cofre
+; alternativa A golpes: Liberar la roca rodante para que tire el muro (lento y seguro) o romperlo a golpes de tierra plantado en el tiro del dragón (rápido y peligroso).
+; prueba nada: nunca br encendido | durante 6
+##########
+##########
+##....####
+##.....T##
+##.....###
+##......##
+##.....###
+..........
+; pieza dragon trampa_dragon 1 3 mira=e ciclo=1.5,2.0 alcance=6
+; pieza rodante mecanismo 6 6 tipo=roca dir=n largo=3 cada=2
+; pieza bl roca_empujable 6 5 tam=pequena
+; pieza muro muro 6 3 golpes=2
+; pieza br brasero 7 3 $MODELO
+; pieza cofre cofre 3 5 aparece_si=br.encendido abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

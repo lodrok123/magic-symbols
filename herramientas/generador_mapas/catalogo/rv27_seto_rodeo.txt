@@ -1,0 +1,30 @@
+; catalogo rv27_seto_rodeo
+; titulo 27 Quemar o rodear
+; tipo premio
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; fuente rd_seto_rodeo
+; diseno Roca mediana y placa de peso 2: quemar el seto y empujar recto, o rodearlo empujando por encima de los pinchos.
+; resuelto cofre.abierto
+; prueba mapa algoritmo=pagina ancho=40 alto=34 n_salas=4 lado_min=11 lado_max=14 simetria=0 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego seto desde 4:6 | espera seto ardiendo | max 6 | espera seto no ardiendo | max 25 | empuja roca e 2 | espera cofre cerrado | max 5 | abre cofre
+; alternativa Quemar: Roca mediana y placa de peso 2: quemar el seto y empujar recto, o rodearlo empujando por encima de los pinchos.
+; prueba solucion B: empuja roca s 1 | empuja roca e 2 | empuja roca n 1 | espera cofre cerrado | max 6 | abre cofre
+; alternativa Rodear: Roca mediana y placa de peso 2: quemar el seto y empujar recto, o rodearlo empujando por encima de los pinchos.
+; prueba nada_losa: golpe tierra placa con ninguno desde 5:5 | nunca cofre cerrado | durante 4
+#########
+#########
+##.....##
+##.....##
+##..z..##
+##.....##
+##.....##
+.........
+; pieza roca roca_empujable 3 4 tam=mediana
+; pieza seto seto 4 4
+; pieza placa pulsador 5 4 modo=presencia peso=2 $MODELO
+; pieza pi mecanismo 4 5 tipo=pinchos
+; puzle marca cuando=placa.pulsado hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 5 2 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1

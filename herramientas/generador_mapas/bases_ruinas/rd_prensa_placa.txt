@@ -1,0 +1,20 @@
+; tipo premio
+; resuelto cofre.abierto
+;  La placa de peso 2 esta bajo una prensa: abajo, la prensa la pisa y la reja se abre un momento.
+#########
+#########
+####T####
+####.####
+##.....##
+##.....##
+##.....##
+.........
+; pieza br brasero 4 2 $MODELO
+; pieza verja puerta 4 3 modelo=reja
+; pieza roca roca_empujable 3 5 tam=mediana
+; pieza placa pulsador 6 5 modo=presencia peso=2 $MODELO
+; pieza pr mecanismo 6 5 tipo=prensa cada=3 dura=1.5
+; puzle abre cuando=placa.pulsado hace=verja.abrir
+; puzle cierra cuando=placa.soltado hace=verja.cerrar
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 6 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
