@@ -36,6 +36,7 @@ func _correr() -> void:
 	await _esperar(0.2)
 	e.agregar("helecho", 2)                       # llega con el menú montado: sale con el punto de «nuevo»
 	e.almacen = {"baya": 6, "seta": 2}            # algo en el cofre: lo enseñan el detalle y la síntesis
+	Estadisticas.total["enemigos"] = {"Goblin guerrero": 6, "Limo": 3, "Goblin arquero": 2, "Canouro": 1}     # para que el Bestiario (tanda 3) no salga vacío
 	for i in range(MenuPestanas.PESTANAS.size()):
 		if not menu.abierta:
 			menu.abrir(i)

@@ -566,6 +566,8 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and is_open:
 		elegir_glifo(_glifo_bajo(get_local_mouse_position()))
 	if event is InputEventKey and event.pressed and not event.echo and event.is_action("libro"):
+		if not is_open and get_tree().paused:
+			return          # 2/12 (interfaz, tanda 3): con la bolsa o las páginas del libro abiertas, T es de ellas (las lleva a los glifos); no se traga aquí
 		_toggle()
 		# Marcar el evento como atendido evita que llegue a nadie más.
 		get_viewport().set_input_as_handled()

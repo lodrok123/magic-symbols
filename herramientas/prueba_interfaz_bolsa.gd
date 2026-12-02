@@ -29,7 +29,7 @@ func _tecla(m: MenuPestanas, k: Key) -> void:
 
 ## Sfx no repite el mismo sonido antes de `VEDA_MS`: se espera un poco antes de contar otro.
 func _veda() -> void:
-	await create_timer(float(Sfx.VEDA_MS + 40) / 1000.0, true, false, true).timeout
+	await create_timer(maxf(0.25, float(Sfx.VEDA_MS + 40) / 1000.0), true, false, true).timeout
 
 
 func _indice(m: MenuPestanas, id: String, zona: String) -> int:

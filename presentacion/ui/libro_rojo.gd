@@ -215,6 +215,8 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		var k: Key = (ev as InputEventKey).keycode
 		var es_abrir: bool = ev.is_action(accion_abrir) if en_juego() else k == KEY_L
+		if es_abrir and not abierto and en_juego() and get_tree().paused:
+			return                     # 2/12 (interfaz, tanda 3): con la bolsa o las páginas del libro abiertas, T es de ellas (la cinta Glifos): no se traga aquí
 		if es_abrir:
 			if abierto:
 				cerrar(true)
@@ -1062,8 +1064,39 @@ func _gui_input(ev: InputEvent) -> void:
 		accept_event()
 
 
+## LAS CINTAS (2/12, interfaz tanda 3): en un nivel, el libro de hechizos es la página «Glifos» del libro verde y asoman por arriba las cintas de las demás
+## (Misiones, Mapa, Bestiario, Atuendos, Diario; las dibuja y las coloca `MenuPestanas`). Pulsar una cierra el libro SIN lanzar y abre esa página.
+func _con_cintas() -> bool:
+	return en_juego() and _menu_paginas() != null
+
+
+func _menu_paginas() -> Node:
+	var lz: Node = caster()
+	return lz.get("menu") as Node if lz != null and lz.get("menu") != null else null
+
+
+## Las cintas a la escala del libro en pantalla (la lámina mide 1513 px; en el menú, 930).
+func _k_cintas() -> float:
+	return libro_rect().size.x / MenuPestanas.LIBRO_LAMINA.size.x
+
+
+func _clic_cinta(p: Vector2) -> bool:
+	if not _con_cintas():
+		return false
+	var b: Rect2 = libro_rect()
+	var id: String = MenuPestanas.cinta_en(p, b.get_center().x, b.position.y + 6.0 * _k_cintas(), "glifos", _k_cintas())
+	if id == "" or id == "glifos":
+		return id == "glifos"
+	var menu: Node = _menu_paginas()
+	cerrar(false)
+	menu.call("abrir", MenuPestanas.indice_de(id))
+	return true
+
+
 ## Botones, pestañas y alojamientos. Devuelve true si el clic era de alguno.
 func _clic(p: Vector2) -> bool:
+	if _clic_cinta(p):
+		return true
 	for nombre in _botones:
 		if (_botones[nombre] as Rect2).has_point(p):
 			_pulsar(String(nombre))
@@ -1236,6 +1269,8 @@ func _draw() -> void:
 		for i in range(SOMBRA_CAPAS):
 			var abre: float = float(i + 1) * 5.0
 			draw_rect(Rect2(cuerpo.position + Vector2(-abre, abre * 0.6 + 6.0), cuerpo.size + Vector2(abre * 2.0, abre * 0.8)), Color(0.0, 0.0, 0.0, 0.07))
+		if _con_cintas():
+			MenuPestanas.dibujar_cintas(self, b.get_center().x, b.position.y + 6.0 * _k_cintas(), "glifos", _k_cintas())     # 2/12 (tanda 3): las mismas cintas que las páginas del libro
 		draw_texture_rect(tex, b, false)
 	else:
 		# Sin lámina: la tapa de cuero dibujada por código (la 1.ª vuelta).

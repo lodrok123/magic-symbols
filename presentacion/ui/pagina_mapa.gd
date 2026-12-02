@@ -124,7 +124,10 @@ func _centro_descubierto() -> Vector2:
 
 
 func _cerrada(f: Font) -> void:
-	var c := Vector2(size.x * 0.5, size.y * 0.36)
+	# 2/12 (interfaz, tanda 3): el Mapa es una página del libro: el aviso va en la página derecha, sin caer sobre el lomo.
+	var x0: float = MenuPestanas.LOMO_DER
+	var ancho: float = size.x - x0
+	var c := Vector2(x0 + ancho * 0.5, size.y * 0.36)
 	draw_circle(c, 70.0, Color(BolsaUI.PERGAMINO_CLARO, 0.9))
 	draw_arc(c, 70.0, 0.0, TAU, 48, Color(MenuPestanas.DORADO, 0.8), 3.0, true)
 	MenuPestanas.icono(self, "mapa", c, 36.0, Color(0.31, 0.23, 0.15, 0.6), BolsaUI.PERGAMINO_CLARO)
@@ -132,5 +135,6 @@ func _cerrada(f: Font) -> void:
 	var k := c + Vector2(44.0, 44.0)
 	draw_arc(k + Vector2(0, -10), 9.0, PI, TAU, 16, MenuPestanas.TINTA, 3.0, true)
 	draw_rect(Rect2(k + Vector2(-13, -10), Vector2(26, 20)), MenuPestanas.DORADO.darkened(0.2))
-	draw_string(f, Vector2(0.0, c.y + 112.0), "Sin cartografiar", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, MenuPestanas.DORADO.darkened(0.15))
-	draw_string(f, Vector2(80.0, c.y + 142.0), "La Maestre Marimanta te enseñará a cartografiar la Fraga.", HORIZONTAL_ALIGNMENT_CENTER, size.x - 160.0, 15, MenuPestanas.TINTA)
+	draw_string(f, Vector2(x0, c.y + 112.0), "Sin cartografiar", HORIZONTAL_ALIGNMENT_CENTER, ancho, 28, MenuPestanas.DORADO.darkened(0.15))
+	draw_string(f, Vector2(x0, c.y + 140.0), "La Maestre Marimanta te enseñará", HORIZONTAL_ALIGNMENT_CENTER, ancho, 15, MenuPestanas.TINTA)
+	draw_string(f, Vector2(x0, c.y + 160.0), "a cartografiar la Fraga.", HORIZONTAL_ALIGNMENT_CENTER, ancho, 15, MenuPestanas.TINTA)

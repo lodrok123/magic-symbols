@@ -50,7 +50,7 @@ func _probar() -> void:
 	var ids: PackedStringArray = []
 	for p in MenuPestanas.PESTANAS:
 		ids.append(String(p["id"]))
-	_ok("1 cinco pestañas en este orden", ids == PackedStringArray(["inventario", "vestuario", "mapa", "misiones", "estadisticas"]), str(ids))
+	_ok("1 la bolsa y las cinco páginas del libro (2/12, tanda 3), en este orden", ids == PackedStringArray(["inventario", "misiones", "mapa", "bestiario", "vestuario", "estadisticas"]), str(ids))
 	_ok("1 la última se llama «Diario»", String(MenuPestanas.PESTANAS[MenuPestanas.INDICE_ESTADISTICAS]["nombre"]) == "Diario")
 	var con_prox: bool = false
 	for p in MenuPestanas.PESTANAS:

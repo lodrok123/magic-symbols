@@ -321,23 +321,23 @@ func _menu() -> void:
 	var ids_p: PackedStringArray = []
 	for p in MenuPestanas.PESTANAS:
 		ids_p.append(String(p["id"]))
-	_ok(ids_p == PackedStringArray(["inventario", "vestuario", "mapa", "misiones", "estadisticas"]), "cinco pestañas, sin Grimorio, Síntesis ni Ajustes: " + str(ids_p))
+	_ok(ids_p == PackedStringArray(["inventario", "misiones", "mapa", "bestiario", "vestuario", "estadisticas"]), "la bolsa y las cinco páginas del libro (2/12, tanda 3): " + str(ids_p))
 	for i in range(MenuPestanas.PESTANAS.size()):
 		_ok(m.funcional(i), "pestaña %s funcional" % String(MenuPestanas.PESTANAS[i]["id"]))
 	m.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
 	_ok(m.pestana_id() == "misiones" and m.funcional(MenuPestanas.INDICE_MISIONES) and m._pag_mis.visible and not m._pag_inv.visible, "Misiones es funcional y enseña su página")
 	_ok(m._diario.filas().size() == 1 and m._diario.seleccionada == "a" and m._diario.ficha("a")["titulo"] == "Las cuatro tareas", "la lista y la ficha son las del diario de misiones")
-	m.cambiar_pestana(0)
+	# 2/12 (tanda 3): Q/E pasan de página DENTRO del libro (Misiones … Diario) y no salen a la bolsa.
 	m.siguiente_pestana(-1)
-	_ok(m.pestana_id() == "estadisticas", "Q desde la primera da la vuelta a la última (Diario)")
+	_ok(m.pestana_id() == "estadisticas", "Q desde la primera página del libro da la vuelta a la última (Diario)")
 	m.siguiente_pestana(1)
-	_ok(m.pestana_id() == "inventario", "E desde la última vuelve a la primera")
+	_ok(m.pestana_id() == "misiones", "E desde la última vuelve a la primera (Misiones), no a la bolsa")
 	# Teclas
 	m._input(_tecla(KEY_E))
-	_ok(m.pestana_id() == "vestuario", "la tecla E pasa a la pestaña siguiente (12/11: Vestuario)")
+	_ok(m.pestana_id() == "mapa", "la tecla E pasa a la página siguiente (Mapa)")
 	m._input(_tecla(KEY_Q))
 	m._input(_tecla(KEY_Q))
-	_ok(m.pestana_id() == "estadisticas", "la tecla Q vuelve a la anterior (dos veces desde Vestuario: da la vuelta al Diario)")
+	_ok(m.pestana_id() == "estadisticas", "la tecla Q vuelve a la anterior (dos veces desde Mapa: da la vuelta al Diario)")
 	m._input(_tecla(KEY_J))
 	_ok(m.abierta and m.pestana_id() == "misiones", "J con el menú abierto salta a Misiones")
 	m._input(_tecla(KEY_I))

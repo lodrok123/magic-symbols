@@ -24,6 +24,7 @@ const ACCIONES: Array = [
 	{"id": "lanzar_objeto", "texto": "Lanzar objeto de la rueda", "teclas": [KEY_G]},     # 10/11: lanza el lanzable elegido hacia el ratón (`Lanzables`)
 	{"id": "mochila", "texto": "Mochila", "teclas": [KEY_I]},
 	{"id": "misiones", "texto": "Misiones", "teclas": [KEY_J]},
+	{"id": "mapa", "texto": "Mapa", "teclas": [KEY_M]},           # 2/12 (interfaz, tanda 3): abre el libro en su página de Mapa
 	{"id": "libro", "texto": "Libro de hechizos", "teclas": [KEY_T]},
 	{"id": "pagina_1", "texto": "Hechizo / página 1", "teclas": [KEY_1]},
 	{"id": "pagina_2", "texto": "Hechizo / página 2", "teclas": [KEY_2]},

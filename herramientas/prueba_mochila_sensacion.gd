@@ -212,15 +212,23 @@ func _caso_nuevo() -> void:
 
 # --- 6 · pestañas -------------------------------------------------------------------------------------------------------
 func _caso_pestanas() -> void:
+	# 2/12 (tanda 3): de la bolsa al libro suena el libro; «pagina» es pasar de página DENTRO del libro.
 	Sfx.vaciar_registro()
-	_menu.cambiar_pestana(1)
-	_ok("6 cambiar de pestaña: «pagina» a −14 dB", Sfx.veces("pagina") == 1 and is_equal_approx(float(Sfx.ULTIMOS.back()["db"]), -14.0), str(Sfx.CONTEO))
+	_menu.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
+	_ok("6 de la bolsa al libro: suena «libro_abre», no «pagina»", Sfx.veces("libro_abre") == 1 and Sfx.veces("pagina") == 0, str(Sfx.CONTEO))
+	await avanzar(8)
+	await _pausa()
+	Sfx.vaciar_registro()
+	_menu.cambiar_pestana(MenuPestanas.INDICE_MAPA)
+	_ok("6 cambiar de página: «pagina» a −14 dB", Sfx.veces("pagina") == 1 and is_equal_approx(float(Sfx.ULTIMOS.back()["db"]), -14.0), str(Sfx.CONTEO))
 	_ok("6 el contenido entra desde 12 px a un lado (tween vivo)", _viva(_menu._tw_pagina) and is_equal_approx(_menu._cuerpo.position.x, MenuPestanas.CUERPO_POS.x + 12.0), str(_menu._cuerpo.position))
 	await avanzar(8)
 	_ok("6 y acaba en su sitio", is_equal_approx(_menu._cuerpo.position.x, MenuPestanas.CUERPO_POS.x))
 	await _pausa()
-	_menu.cambiar_pestana(0)
+	_menu.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
 	_ok("6 volver entra desde el otro lado", is_equal_approx(_menu._cuerpo.position.x, MenuPestanas.CUERPO_POS.x - 12.0))
+	await avanzar(8)
+	_menu.cambiar_pestana(0)
 	await avanzar(8)
 
 
@@ -350,7 +358,10 @@ func _caso_apagada() -> void:
 	_ok("12 apagada: el círculo no destella", _hud._circulo.tween_destello == destello_antes and is_equal_approx(_hud._circulo.fx_destello, 0.0))
 	_ok("12 apagada: el hueco del tónico no hace pop", _menu.hueco(_menu.elegido()).scale.is_equal_approx(Vector2.ONE))
 	await _pausa()
-	_menu.cambiar_pestana(1)
+	_menu.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
+	await _pausa()
+	Sfx.vaciar_registro()
+	_menu.cambiar_pestana(MenuPestanas.INDICE_MAPA)
 	_ok("12 apagada: «pagina» suena y el contenido no se desplaza", Sfx.veces("pagina") == 1 and is_equal_approx(_menu._cuerpo.position.x, MenuPestanas.CUERPO_POS.x))
 	_menu.cambiar_pestana(0)
 	Sfx.vaciar_registro()
