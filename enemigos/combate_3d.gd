@@ -2318,6 +2318,8 @@ func _dir_patrulla(delta: float) -> Vector3:
 
 
 func _rango_ataque() -> float:
+	if _jefe_elem != null:
+		return ELEM_RANGO * _k_ref() + _jefe_elem.rango_extra()      # 2/12 (Pablo, MS-206): con ella escondida tras una columna pega desde más lejos (ElementalJefe)
 	return ELEM_RANGO * _k_ref() if elemental else RANGO_ATAQUE
 
 
@@ -3180,6 +3182,8 @@ func _ve(radio: float) -> bool:
 		if zona.has("oscuridad") and not Mundo3D.iluminada(Terreno3D.celda_de(jugador.position)):
 			if _dist(jugador.position) > EstadoZona3D.numero(zona, "vista_enemigo_casillas") * Terreno3D.casilla:
 				return false
+	if _jefe_elem != null and _jefe_elem.columna_que_la_esconde() != null:
+		return true                                     # 2/12 (Pablo, MS-206): ve a la jugadora escondida tras una columna del puzle (si no, la perdería de vista y no pegaría)
 	return Terreno3D.linea_libre(position, jugador.position)
 
 
@@ -3910,6 +3914,8 @@ func _golpe_elemental() -> void:
 	var fx: Node = mundo.get("_fx")
 	if fx != null and Vfx3D.ELEMENTOS.has("tierra"):
 		fx.call("lanzar_forma", "onda", "tierra", centro, centro, {"radio": ELEM_ANCHO_GOLPE * k, "dura": 0.6})
+	if _jefe_elem != null and _jefe_elem.columna_golpeada(f, k):
+		return                                          # 2/12 (Pablo, MS-206): el puño da en una columna del puzle (la tumba hacia él) y no llega a la jugadora (ElementalJefe)
 	if jugador.muerto:
 		return
 	var rel: Vector3 = jugador.position - position

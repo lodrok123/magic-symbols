@@ -1130,3 +1130,106 @@ func al_pisada() -> bool:
 		polvos_paso += 1
 		Sensacion3D.polvo(c.mundo, c.position + lado * PIE_LADO * _pie + dir * PIE_ADELANTE, POLVO_PASO)
 	return true
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  10 · Puzle de la columna (2/12, Pablo, MS-206 «B: columna»). Combate3D solo llama: `rango_extra` (en `_rango_ataque`) y `columna_golpeada` (en `_golpe_elemental`).
+#  La pieza es ColumnaJefe3D (`; pieza <id> columna <x> <y> jefe=si`): si la jugadora se esconde detrás de una, en línea con él, su puñetazo da en la columna (no en ella), la columna
+#  se tumba HACIA él y, si su cuerpo queda bajo la caída, `al_aplastar`: daño grande y aturdimiento. Un solo uso por columna.
+# ---------------------------------------------------------------------------------------------------------------------
+
+const COLUMNA_DANO: float = 0.15                ## fracción de su vida máxima que le quita la columna al aplastarlo
+const T_ATURDIDO_COLUMNA: float = 4.0           ## s aturdido (el mismo aturdimiento que el muro de fuego y la barrera: `_aturdido_v2`; el de la barrera dura 1,5)
+const RANGO_EXTRA_COLUMNA: float = 2.0          ## u de más en su rango de golpe cuando ella está escondida tras una columna (él no puede acercarse: la casilla de la columna lo frena a ~2,3 u de su centro)
+const LADO_ESCONDITE: float = 1.4               ## u: ella está «detrás» de la columna si su centro queda a esto o menos del eje él-columna
+const LADO_COLUMNA: float = 1.5                 ## u a cada lado del eje de su puño en que da a una columna (como mucho el ancho del puño)
+const MARGEN_ALCANCE_COLUMNA: float = 0.5       ## u de más sobre lo que la columna le alcanza al caer (ALTO_COLUMNA + su radio): más lejos el puñetazo no cuenta como golpe a la columna
+
+var columnas_golpeadas: int = 0                 ## cuántas columnas ha tumbado con su puñetazo (pruebas)
+var aplastado_veces: int = 0                    ## cuántas veces le ha caído una encima (pruebas)
+
+
+## Las columnas del puzle que siguen en pie.
+func _columnas_en_pie() -> Array:
+	var r: Array = []
+	for n in _c.get_tree().get_nodes_in_group(ColumnaJefe3D.GRUPO):
+		if is_instance_valid(n) and n is ColumnaJefe3D and not (n as ColumnaJefe3D).roto_ya:
+			r.append(n)
+	return r
+
+
+## ¿Hay una columna en pie entre él y ella, con ella escondida detrás (a ≤ LADO_ESCONDITE del eje)? Devuelve la columna o null.
+func columna_que_la_esconde() -> ColumnaJefe3D:
+	var c: Combate3D = _c
+	if c.jugador == null or not is_instance_valid(c.jugador) or c.jugador.muerto:
+		return null
+	var hacia: Vector3 = c.jugador.position - c.position
+	hacia.y = 0.0
+	var dist: float = hacia.length()
+	if dist < 0.1:
+		return null
+	var f: Vector3 = hacia / dist
+	var lat := Vector3(-f.z, 0.0, f.x)
+	for col in _columnas_en_pie():
+		var rel: Vector3 = (col as Node3D).global_position - c.position
+		rel.y = 0.0
+		var delante: float = rel.dot(f)
+		if delante > 0.5 and delante < dist and absf(rel.dot(lat)) <= LADO_ESCONDITE:
+			return col
+	return null
+
+
+## `Combate3D._rango_ataque`: con ella escondida tras una columna pega desde más lejos (si no, la casilla de la columna le impediría acercarse lo bastante y nunca pegaría).
+func rango_extra() -> float:
+	return RANGO_EXTRA_COLUMNA if columna_que_la_esconde() != null else 0.0
+
+
+## `Combate3D._golpe_elemental`, al caer el puño (`f` = hacia dónde mira, `k` = su escala): si una columna en pie queda en el área del puñetazo y ella NO está delante de ella,
+## el puño da en la columna: la tumba hacia él y el puñetazo no llega a la jugadora (devuelve true: Combate3D no le hace daño). Si ella está más cerca que la columna, se lo lleva ella.
+func columna_golpeada(f: Vector3, k: float) -> bool:
+	var c: Combate3D = _c
+	var lat := Vector3(-f.z, 0.0, f.x)
+	var delante_j: float = INF
+	if c.jugador != null and is_instance_valid(c.jugador) and not c.jugador.muerto:
+		var rj: Vector3 = c.jugador.position - c.position
+		rj.y = 0.0
+		var dj: float = rj.dot(f)
+		if dj >= -0.3 and dj <= Combate3D.ELEM_ALCANCE_GOLPE * k and absf(rj.dot(lat)) <= Combate3D.ELEM_ANCHO_GOLPE * k:
+			delante_j = dj
+	var tope: float = minf(Combate3D.ELEM_ALCANCE_GOLPE * k, MuroAgrietado3D.ALTO_COLUMNA + _radio() + MARGEN_ALCANCE_COLUMNA)
+	var mejor: ColumnaJefe3D = null
+	var d_mejor: float = INF
+	for col in _columnas_en_pie():
+		var rel: Vector3 = (col as Node3D).global_position - c.position
+		rel.y = 0.0
+		var delante: float = rel.dot(f)
+		if delante < 0.0 or delante > tope or absf(rel.dot(lat)) > minf(Combate3D.ELEM_ANCHO_GOLPE * k, LADO_COLUMNA):
+			continue
+		if delante_j < delante - 0.3:
+			continue                                 # ella está por delante de la columna: el puño la alcanza a ella primero
+		if delante < d_mejor:
+			d_mejor = delante
+			mejor = col
+	if mejor == null or not mejor.golpeada_por_jefe(c):
+		return false
+	columnas_golpeadas += 1
+	PlayLog.event("elemental_jefe_golpea_columna", {"distancia": snappedf(d_mejor, 0.1)})
+	return true
+
+
+## La columna le ha caído encima: daño grande y aturdido (por el camino del muro de fuego/barrera: `_aturdido_v2`).
+func al_aplastar(_col: ColumnaJefe3D) -> void:
+	var c: Combate3D = _c
+	if c.muerto:
+		return
+	aplastado_veces += 1
+	_abandonar("columna")                            # si iba a beber o bebía, lo deja
+	c.receive_damage(c.vida_max * COLUMNA_DANO)
+	PlayLog.event("elemental_jefe_aplastado", {"vida": snappedf(c.health, 0.1), "s": T_ATURDIDO_COLUMNA})
+	if c.muerto:
+		return
+	c._cancelar_ataque()
+	c._aturdido_v2 = true
+	c._aturdir(T_ATURDIDO_COLUMNA)
+	c._cancelar_raices()
+	c.texto_grande("¡Aplastado!", Color(1.0, 0.7, 0.3), 0.2)

@@ -56,3 +56,10 @@
 ; pieza antorcha_6 brasero 17 13 modelo=cueva encendido=si luz=2.2
 ; pieza antorcha_7 brasero 8 15 modelo=cueva encendido=si luz=2.2
 ; pieza antorcha_8 brasero 15 15 modelo=cueva encendido=si luz=2.2
+;
+; 2/12 (Pablo, MS-206 «B: columna»): PUZLE ALTERNATIVO PARA DAÑAR AL JEFE. Tres columnas agrietadas (`jefe=si`, objetos/columna_jefe_3d.gd): si ella se esconde detrás de una, en línea con él, su puñetazo
+; da en la columna y esta se le cae encima (daño grande + aturdido; un solo uso; la casilla queda libre). No las rompe ningún hechizo. Repartidas: una a cada lado de la arena y una al sur, lejos de las charcas
+; (11,7) (12,7) (11,14) (12,14), de los pasillos (columnas 11-12) y de los braseros.
+; pieza columna_oeste columna 8 10 jefe=si
+; pieza columna_este columna 15 10 jefe=si
+; pieza columna_sur columna 14 12 jefe=si

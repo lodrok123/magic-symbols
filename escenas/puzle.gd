@@ -166,6 +166,7 @@ extends Node
 ##              sentido, ese tiempo, a quien pisa la veta cuando pasa el frente (C4); `mineral=si` la hace reactivo de tierra: un hechizo de tierra suelta un `mineral_veta` (una vez)
 ##   columna    golpes=<n> (2)  cae=n|e|s|o (s)                                      MuroAgrietado3D como COLUMNA (fase 3, C2): modelo `columna_agrietada`; la rompen los PULSOS (cada uno la agrieta, al
 ##              `golpes`-ésimo CAE hacia `cae`, deja su casilla libre y se deshace); la tierra y los hechizos no le hacen nada. Bloquea su casilla mientras está en pie.
+##              2/12 (Pablo, MS-206): `jefe=si` = COLUMNA DEL JEFE ELEMENTAL (objetos/columna_jefe_3d.gd): solo la rompe el puñetazo del elemental jefe y cae HACIA él (daño y aturdimiento); ni pulsos ni hechizos.
 ##              26/10: también la tumba una EXPLOSIÓN (`geoda`). `puente=<id de una lava>  largo=<casillas>  flag=<nombre>`: columna-PUENTE (C3): al caer se estira `largo` casillas hacia `cae`, NO se deshace y
 ##              cubre para siempre las casillas de esa lava que quedan bajo ella (se pisan y conducen el pulso); con `flag` se acuerda de que cayó (nace ya tendida). La lava tiene que estar ANTES en el archivo
 ##   geoda      flag=<nombre>  escala=<x> (1)  cerca=<casillas> (0)                                       GeodaPulso3D (26/10, Cueva): REACTIVO del pulso. El 1.er pulso que la toca (por su casilla o la de la veta de al lado) la CARGA 0,9 s y EXPLOTA una vez: a
@@ -586,7 +587,7 @@ const CLAVES: Dictionary = {
 	"arbol": {"modelo": "s:arbol_redondo|arbol_redondo_2|pino|pino_2"},
 	"cristal": {"cada": "f", "alcance": "f"},
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "f", "mineral": "b"},
-	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag"},
+	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag", "jefe": "b"},
 	"estalagmita": {"cae": "s:n|e|s|o", "flag": "flag"},
 	"geoda": {"flag": "flag", "escala": "f", "cerca": "f"},
 	"bloque": {"material": "s:piedra|hielo"},
@@ -3739,7 +3740,7 @@ func _crear(pz: Pieza) -> void:
 			cont.add_child(ve)
 			pz.nodo = ve
 		"columna":
-			var co := MuroAgrietado3D.new()
+			var co: MuroAgrietado3D = ColumnaJefe3D.new() if bool(pz.p.get("jefe", false)) else MuroAgrietado3D.new()      # 2/12 (Pablo, MS-206): `jefe=si` = la columna del puzle del jefe elemental (la tumba su puñetazo)
 			co.name = pz.id
 			co.como_columna(String(pz.p.get("cae", "s")))
 			if pz.p.has("puente"):
