@@ -30,7 +30,12 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var d: Dictionary = JSON.parse_string(f.get_as_text())
-	var escena: Node = (load(GLB_BASE) as PackedScene).instantiate()
+	# 2/12: `base=<res://...glb>` (en cualquier posición tras el 3.º) monta la prenda sobre OTRO cuerpo con el mismo esqueleto (jugadora_intermedia).
+	var glb_base: String = GLB_BASE
+	for x in a:
+		if String(x).begins_with("base="):
+			glb_base = String(x).substr(5)
+	var escena: Node = (load(glb_base) as PackedScene).instantiate()
 	var sk: Skeleton3D = escena.find_children("*", "Skeleton3D", true, false)[0]
 	var viejo: MeshInstance3D = escena.find_children("*", "MeshInstance3D", true, false)[0]
 	var skin: Skin = viejo.skin.duplicate() as Skin

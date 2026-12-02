@@ -45,6 +45,9 @@ EXTREMIDADES = {
 }
 # De la muñeca a la última articulación del dedo corazón (Middle4), lado izquierdo (x > 0): la mano cuelga casi en la línea del brazo.
 MANO_A_CORAZON = (0.059, 0.000, -0.070)
+# Alto del GLB que se exporta: el de jugadora_base. La cadena de ropa (herramientas/rig/encajar_ropa.py: márgenes, alturas de las configs) trabaja a esa
+# escala; el juego le da su alto con Pj3D.set_alto. Con carpeta de capturas (3.er argumento) el GLB sale a 1,0, que es como están puestas las cámaras.
+ALTO_GLB = 1.7
 # Por encima de esto todo es de Head (pelo, orejas); rampa desde el cuello. La barbilla queda a 0,78.
 UMBRAL_CABEZA = (0.762, 0.790)
 
@@ -188,7 +191,8 @@ def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     destino, salida = a[0], a[1]
     riggear(destino, salida, "JugadoraIntermedia", TRONCO, EXTREMIDADES, UMBRAL_CABEZA, ajustar, clips_base=(),
-            donante_glb="arte/modelos/jugadora_base.glb", corte_donante=None, alto_destino=1.0, encajar_fn=encajar, textura_max=2048)
+            donante_glb="arte/modelos/jugadora_base.glb", corte_donante=None, alto_destino=1.0, encajar_fn=encajar, textura_max=2048,
+            escala_final=None if len(a) > 2 else ALTO_GLB)
     print("ajustes: costado %d vertices; hombro %d vertices" % (tocados["costado"], tocados["hombro"]))
     if len(a) > 2:
         capturas(a[2])

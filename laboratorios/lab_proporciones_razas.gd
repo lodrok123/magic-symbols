@@ -14,7 +14,7 @@ extends Node3D
 
 const TAM_CAMARA_JUEGO: float = 6.0          ## PruebaTest2.ZOOM_INICIAL (alto de la ventana en u)
 const ELEVACION_JUEGO: float = 45.0          ## 90° − PruebaTest2.INCLINACION (45°)
-const TAM_CAMARA_CERCA: float = 2.6
+const TAM_CAMARA_CERCA: float = 3.0
 const ELEVACION_CERCA: float = 8.0
 const SEPARACION: float = 0.75               ## u entre figuras (de cerca)
 const SEPARACION_JUEGO: float = 1.1          ## u entre figuras con la cámara del juego
@@ -33,7 +33,8 @@ const VARIANTES: Array = [
 	{"nombre": "MODELO NUEVO", "id": "jugadora_intermedia", "alto": 1.0},
 	# «prendas»: ids de Ropa3D que se le ponen a la figura. 2/12: la túnica y la capucha de HOY (encajadas para jugadora_base) puestas tal cual sobre el
 	# cuerpo nuevo NO se ven (Ropa3D las da por puestas, pero están hechas para otro cuerpo y otra escala): la ropa del cuerpo nuevo hay que encajarla para él.
-	# {"nombre": "NUEVO + ROPA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["tunica", "capucha"]},
+	# Sí valen las prendas ENCAJADAS PARA ÉL (herramientas/rig/ropa_intermedia_*.json): el pantalón del 19/11 y la capa-caperuza roja del 1/12, de prueba.
+	{"nombre": "NUEVO + ROPA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["pantalon_int", "capucha_int"]},
 	{"nombre": "ESTILIZADA", "id": "jugadora_base", "alto": 1.0, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "EST. ALTA", "id": "jugadora_base", "alto": 1.2, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "GOBLIN", "id": "goblin_warrior_chibi", "alto": 0.85},

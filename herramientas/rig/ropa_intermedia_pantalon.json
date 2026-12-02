@@ -1,0 +1,24 @@
+{
+	"_prendas": ["pantalon"],
+	"_notas": [
+		"2/12 (Pablo: «tengo los modelos base de la túnica roja con los pantalones para probar»): el pantalón de Meshy «Olive Capri Leggings» del 19/11, hecho para",
+		"el cuerpo chibi, PROBADO sobre jugadora_intermedia (arte/modelos/jugadora_intermedia.glb, 1,7 de alto como jugadora_base). Entrada: el .fbx del zip pasado",
+		"por herramientas/rig/fbx_prenda_a_glb.py (±0,5 de alto; caja X ±0,308, Y ±0,199; perneras a x ±0,19 abajo).",
+		"Nudos: -0,5 el bajo, a 0,425 (bajo la rodilla, que está a 0,54); 0,5 la cintura, a 1,05. Con el alto ×0,625 la entrepierna de Meshy (≈ +0,18) cae en la",
+		"del cuerpo (0,85). X: abajo ×0,69 (centro de la pernera 0,19 → 0,13, el de la pantorrilla), arriba ×0,51 (cintura ±0,215 → ±0,11).",
+		"Y ×0,6 (muslo de ±0,14 a ±0,083); el 4.º valor lleva la cintura y el muslo sobre el cuerpo (centro en y = -0,02 a -0,04)."
+	],
+	"pantalon": {
+		"tris": 5000,
+		"parte": "todo",
+		"perfil": [
+			[-0.50, 0.425, [0.69, 0.60, 0.60], 0.0],
+			[0.50, 1.05, [0.51, 0.60, 0.60], -0.02]
+		],
+		"destino": [0.0, 0.0, 0.0],
+		"margen": 0.006,
+		"normal_suave": true,
+		"pasadas_piel": 4,
+		"sin_brazos": true
+	}
+}

@@ -1,4 +1,16 @@
 {
+	"pantalon_int": {
+		"nombre": "Pantalón (prueba sobre jugadora_intermedia)",
+		"glb": "ropa_int_pantalon",
+		"capa": "piernas",
+		"oculta": []
+	},
+	"capucha_int": {
+		"nombre": "Capa-caperuza roja (prueba sobre jugadora_intermedia)",
+		"glb": "ropa_int_capucha",
+		"capa": "exterior",
+		"oculta": []
+	},
 	"capa": {
 		"nombre": "Capa de Sumicio",
 		"glb": "ropa_capa",

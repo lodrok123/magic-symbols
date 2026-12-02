@@ -229,11 +229,11 @@ def hornear_clips(rig, pre, vertices, pesos, clips):
 
 def riggear(destino, salida, nombre, tronco, extremidades, umbral_cabeza, ajustar_pesos,
             clips_mixamo=None, animar=None, clips_base=CLIPS,
-            donante_glb="arte/modelos/goblin_base.glb", corte_donante=0.89, alto_destino=None, encajar_fn=None, textura_max=1024):
+            donante_glb="arte/modelos/goblin_base.glb", corte_donante=0.89, alto_destino=None, encajar_fn=None, textura_max=1024, escala_final=None):
     """2/12 (jugadora intermedia): parámetros nuevos, con el valor de siempre por defecto. `donante_glb`: de quién se copian esqueleto y pesos;
     `corte_donante`: ver pesos_goblin; `alto_destino`: escala la malla a ese alto (las tablas de articulaciones y los umbrales de pesos están
     pensados para ~1 u); `encajar_fn(huesos, pre) -> posiciones`: sustituye a `encajar` (dedos y huesos extra a medida); `textura_max`: lado
-    máximo de las texturas del GLB."""
+    máximo de las texturas del GLB; `escala_final`: escala del GLB que se exporta (jugadora_base mide 1,7 y la cadena de ropa trabaja a esa escala)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = 24
     fuentes = importar(str(RAIZ / donante_glb))
@@ -271,6 +271,19 @@ def riggear(destino, salida, nombre, tronco, extremidades, umbral_cabeza, ajusta
         animar(rig, pre)
     for o in fuentes:
         bpy.data.objects.remove(o, do_unlink=True)
+    if escala_final is not None:
+        # Todo el rig se hace a ~1 u (tablas y umbrales); el GLB sale a otra escala escalando los DATOS (vértices y huesos), sin tocar transformaciones.
+        for v in obj.data.vertices:
+            v.co *= escala_final
+        obj.data.update()
+        bpy.ops.object.select_all(action="DESELECT")
+        bpy.context.view_layer.objects.active = rig
+        rig.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        for hueso in rig.data.edit_bones:
+            hueso.head = hueso.head * escala_final
+            hueso.tail = hueso.tail * escala_final
+        bpy.ops.object.mode_set(mode="OBJECT")
     for material in obj.data.materials:
         for nodo in material.node_tree.nodes:
             if nodo.type == "BSDF_PRINCIPLED":
