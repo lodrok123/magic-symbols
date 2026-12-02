@@ -69,11 +69,13 @@ def mezclar(a, b, t):
     return {n: a.get(n, 0) * (1 - t) + b.get(n, 0) * t for n in a.keys() | b.keys()}
 
 
-def pesos_goblin(obj, pre, huesos, pos, vs, pesos, tris, umbral_cabeza, ajustar_pesos=None):
+def pesos_goblin(obj, pre, huesos, pos, vs, pesos, tris, umbral_cabeza, ajustar_pesos=None, corte_donante=0.89):
     origen = maniqui(vs, pesos, huesos, pos, escalas_hueso(huesos, pos))
     # Descarta del donante los triángulos de la punta del gorro. El pelo de la tendera
     # sigue la cabeza completa y no debe heredar pesos de un accesorio que no tiene.
-    tris = [t for t in tris if max(vs[i].z for i in t) < 0.89]
+    # (2/12: `corte_donante` None = no se descarta nada; el corte de 0,89 es del gorro de goblin_base.)
+    if corte_donante is not None:
+        tris = [t for t in tris if max(vs[i].z for i in t) < corte_donante]
     bvh = BVHTree.FromPolygons(origen, tris, all_triangles=True)
     etiquetas, vertices, vecinos = soldar(obj)
     colores_malla = color_por_vertice(obj) if ajustar_pesos else []
@@ -226,21 +228,33 @@ def hornear_clips(rig, pre, vertices, pesos, clips):
 
 
 def riggear(destino, salida, nombre, tronco, extremidades, umbral_cabeza, ajustar_pesos,
-            clips_mixamo=None, animar=None, clips_base=CLIPS):
+            clips_mixamo=None, animar=None, clips_base=CLIPS,
+            donante_glb="arte/modelos/goblin_base.glb", corte_donante=0.89, alto_destino=None, encajar_fn=None, textura_max=1024):
+    """2/12 (jugadora intermedia): parámetros nuevos, con el valor de siempre por defecto. `donante_glb`: de quién se copian esqueleto y pesos;
+    `corte_donante`: ver pesos_goblin; `alto_destino`: escala la malla a ese alto (las tablas de articulaciones y los umbrales de pesos están
+    pensados para ~1 u); `encajar_fn(huesos, pre) -> posiciones`: sustituye a `encajar` (dedos y huesos extra a medida); `textura_max`: lado
+    máximo de las texturas del GLB."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = 24
-    fuentes = importar(str(RAIZ / "arte/modelos/goblin_base.glb"))
+    fuentes = importar(str(RAIZ / donante_glb))
     donante, huesos, vs, pesos, tris, _ = datos_donante(fuentes)
     obj = leer_destino(destino)
     obj.name = nombre
+    if alto_destino is not None:
+        k_alto = alto_destino / max(v.co.z for v in obj.data.vertices)
+        for v in obj.data.vertices:
+            v.co *= k_alto
+        obj.data.update()
     comprobar_orientacion([v.co for v in obj.data.vertices], huesos, prefijo_de(huesos))
     pre = prefijo_de(huesos)
-    pos = encajar(huesos, pre, tronco, extremidades)
+    pos = encajar_fn(huesos, pre) if encajar_fn else encajar(huesos, pre, tronco, extremidades)
     rig = crear_armadura(huesos, pos)
     rig.name = "Esqueleto" + nombre
-    etiquetas, vertices, w = pesos_goblin(obj, pre, huesos, pos, vs, pesos, tris, umbral_cabeza, ajustar_pesos)
+    etiquetas, vertices, w = pesos_goblin(obj, pre, huesos, pos, vs, pesos, tris, umbral_cabeza, ajustar_pesos, corte_donante)
     aplicar_pesos(obj, rig, huesos, etiquetas, w)
-    if clips_mixamo is not None or animar is None:
+    if not clips_base and not clips_mixamo:
+        clips = {}
+    elif clips_mixamo is not None or animar is None:
         base = clips_de(donante)
         clips = {n: (donante, *base[n], False) for n in clips_base}
     else:
@@ -261,8 +275,8 @@ def riggear(destino, salida, nombre, tronco, extremidades, umbral_cabeza, ajusta
         for nodo in material.node_tree.nodes:
             if nodo.type == "BSDF_PRINCIPLED":
                 nodo.inputs["Roughness"].default_value = 0.82
-            if nodo.type == "TEX_IMAGE" and nodo.image and max(nodo.image.size) > 1024:
-                nodo.image.scale(1024, 1024)
+            if nodo.type == "TEX_IMAGE" and nodo.image and max(nodo.image.size) > textura_max:
+                nodo.image.scale(textura_max, textura_max)
     bpy.ops.object.select_all(action="DESELECT")
     rig.select_set(True)
     obj.select_set(True)

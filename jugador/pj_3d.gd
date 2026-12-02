@@ -121,6 +121,7 @@ const CLIPS_DE: Dictionary = {
 	# 5/11 (Pablo: «hay un roll que puedes sustituir por el Mixamo. El Drinking puedes usar el de Mixamo también»): la voltereta es Stand_To_Roll (2,37 s; RollDodge de la elfa, 1,83) y
 	# beber es Drinking (8,9 s; bebe con la MANO IZQUIERDA de 2,25 a 5,75 s, como la poción de PIEZAS_MANO; BEBER_DESDE/HASTA 2–6 le valen igual que a StandAndDrink). Ver ClipsFamilia.FUENTE_CLIPS_MIXAMO.
 	"jugadora_base": {"roll": "mixamo_voltereta", "drink": "mixamo_beber"},
+	"jugadora_intermedia": {"roll": "mixamo_voltereta", "drink": "mixamo_beber"},      # 2/12: prueba de laboratorio (proporción intermedia), como jugadora_base
 	"goblin_warrior_chibi": {"hit": "slapreaction"},
 	"goblin_espadachin": {"hit": "slapreaction"},
 	# El arquero no tiene clips de espada ni de retroceso con esos nombres: dispara con ArcheryShot y retrocede con Walk002.
@@ -240,6 +241,7 @@ const POSTURAS: Dictionary = {
 ## dedos en el reposo de Mixamo quedaban estirados detrás del mango, como apoyando la mano en él. Grados medidos con herramientas/medidas_palma_pieza.gd.
 const MANO_RELAJADA: Dictionary = {
 	"jugadora_base": [22.0, 8.0],
+	"jugadora_intermedia": [22.0, 8.0],      # 2/12: mismos dedos de Mixamo en reposo abierto
 	# 11/11: con el mango afinado (radio 0,019) cada falange, de 0,017, gira lo que abarca de su contorno: 0,017 / 0,023 rad ≈ 40°.
 	"santa_compana_cruz": [14.0, 6.0, 40.0, 18.0],
 }
@@ -322,7 +324,7 @@ static var contorno_activo: bool = true               ## el anillo claro alreded
 const SILUETA_SESGO_ALTURAS: float = 0.4           ## cuánto más cerca (en alturas del personaje) debe estar lo que lo tapa para dibujar la silueta
 const SOMBRA_DIAMETRO_ALTURAS: float = 0.7         ## diámetro de la mancha en alturas del modelo
 const SOMBRA_ALFA: float = 0.36
-const IDS_JUGADORA: Array = ["woodland_wanderer", "chibi_elf", "chibi_test", "jugadora_base"]   ## prefijos de id que son la jugadora (rol «jugadora»); jugadora_base (23/10) es la candidata a sustituirla
+const IDS_JUGADORA: Array = ["woodland_wanderer", "chibi_elf", "chibi_test", "jugadora_base", "jugadora_intermedia"]   ## prefijos de id que son la jugadora (rol «jugadora»); jugadora_base (23/10) es la candidata a sustituirla
 ## Ropa por piezas (Ropa3D) que lleva puesta un personaje al cargarlo: id -> [ids de prenda de arte/modelos/ropa.json]. Sin entrada, el modelo va como viene.
 ## 12/11 (atuendos, `Atuendos`): se empieza con el atuendo de viaje verde (túnica, capa corta y capucha, recuperadas de git como `capa_verde` y `capucha_verde`);
 ## el uniforme de Monte Sumicio (`piernas`, `capa`, `capucha`; 11/11) y el atuendo del lobo se compran a la librera y se ponen desde el Vestuario del menú.
@@ -2624,7 +2626,7 @@ static func tipo_de(p_id: String) -> String:
 		return "elemental"
 	if p_id.begins_with("lober") or p_id == "lince":
 		return "bestia"
-	if p_id.begins_with("chibi_elf") or p_id == "chibi_test" or p_id.begins_with("hero") or p_id.begins_with("woodland_wanderer") or p_id == "jugadora_base":
+	if p_id.begins_with("chibi_elf") or p_id == "chibi_test" or p_id.begins_with("hero") or p_id.begins_with("woodland_wanderer") or p_id == "jugadora_base" or p_id == "jugadora_intermedia":
 		return "heroe"
 	return "npc"
 

@@ -14,7 +14,7 @@ extends Node3D
 
 const TAM_CAMARA_JUEGO: float = 6.0          ## PruebaTest2.ZOOM_INICIAL (alto de la ventana en u)
 const ELEVACION_JUEGO: float = 45.0          ## 90° − PruebaTest2.INCLINACION (45°)
-const TAM_CAMARA_CERCA: float = 2.0
+const TAM_CAMARA_CERCA: float = 2.6
 const ELEVACION_CERCA: float = 8.0
 const SEPARACION: float = 0.75               ## u entre figuras (de cerca)
 const SEPARACION_JUEGO: float = 1.1          ## u entre figuras con la cámara del juego
@@ -28,6 +28,9 @@ const PESO_CABEZA_MIN: float = 0.5
 const VARIANTES: Array = [
 	{"nombre": "ACTUAL", "id": "jugadora_base", "alto": 1.0},
 	{"nombre": "INTERMEDIA", "id": "jugadora_base", "alto": 1.0, "cabeza": 0.66, "piernas": 1.35, "torso": 1.05, "brazos": 1.25},
+	# 2/12: el MODELO DE VERDAD con la proporción intermedia (Meshy «Coral Sprite», decimado por zonas y riggeado con tools/autorig_jugadora_intermedia.py).
+	# Cuerpo base descalzo, todavía sin ropa por piezas.
+	{"nombre": "MODELO NUEVO", "id": "jugadora_intermedia", "alto": 1.0},
 	{"nombre": "ESTILIZADA", "id": "jugadora_base", "alto": 1.0, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "EST. ALTA", "id": "jugadora_base", "alto": 1.2, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "GOBLIN", "id": "goblin_warrior_chibi", "alto": 0.85},

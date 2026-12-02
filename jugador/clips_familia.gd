@@ -188,6 +188,11 @@ const FUENTES: Dictionary = {
 		FUENTE_CLIPS_UAL,            # 25/11: los cuatro del conjuro de Quaternius (flecha + fuego; ver arriba)
 		FUENTE_CLIPS_UAL2,           # 25/11: abrir cofre pequeño y romper (ver arriba)
 	],
+	# Jugadora de proporción intermedia (2/12, prueba de laboratorio; tools/autorig_jugadora_intermedia.py): el mismo esqueleto que jugadora_base, sus mismos clips.
+	"jugadora_intermedia": [
+		{"ruta": "res://arte/modelos/chibi_elf.glb", "referencia": "Idle", "clips": {}},
+		FUENTE_CLIPS_JUGADORA, FUENTE_UNA_MANO, FUENTE_CLIPS_CARGA, FUENTE_CLIPS_MIXAMO, FUENTE_CLIPS_UAL, FUENTE_CLIPS_UAL2,
+	],
 	# Chamán goblin (28/10): el esqueleto de Marimanta (66 huesos con las MISMAS bases de hueso: tools/autorig_chaman.py) y sus 7 clips (idle, andar de anciana, hablar, tramar, correr); las reacciones
 	# (hit, death, ahogarse), del goblin guerrero como las del asesino. `trazar` y `clavar` los genera AnimacionesChaman. Con `{}` se traen todos los de Marimanta con su nombre.
 	"goblin_chaman_rig": [
@@ -281,6 +286,7 @@ const ALINEAR_REPOSO: Dictionary = {
 	# 25/10 (Pablo: «los pies están girados»): también el pie («Foot»: tramo tobillo → base de los dedos). Sin alinearlo, el pie izquierdo apuntaba 11,5° hacia
 	# DENTRO en idle y el derecho 1,4°, cuando la fuente los lleva hacia fuera; el tramo alineado copia la orientación del pie de la fuente.
 	"jugadora_base": ["UpLeg", "Leg", "Arm", "ForeArm", "Hand", "Foot"],
+	"jugadora_intermedia": ["UpLeg", "Leg", "Arm", "ForeArm", "Hand", "Foot"],      # 2/12: como jugadora_base (mismo esqueleto, otra pose A)
 	# 5/11 (Pablo: «en el alquimista revisa tabernero, están los brazos mal, no se posicionan adelante»): los rigs de Meshy de 27 huesos (alquimista, goblins) tienen el reposo de los
 	# brazos distinto al Y Bot de Mixamo y los clips de Mixamo (solo entran por EXTRAS: sus clips propios no pasan por aquí) les dejaban los brazos caídos y atrás. Solo brazos.
 	"alchemist_elf": ["Arm", "ForeArm", "Hand"],
