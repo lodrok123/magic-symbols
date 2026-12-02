@@ -44,7 +44,11 @@ const TODAS: Array = ["SM_Wall_04", "SM_Wall_Dmg_02", "SM_Wall_Windows_01", "SM_
 	"SM_Wall_02", "SM_Wall_Dmg_03_Alt", "SM_Wall_Dmg_04_Alt", "SM_Wall_Windows_Half",
 	"SM_Wall_Half_04", "SM_Wall_Half_02", "SM_Wall_Dmg_03_Half_01", "SM_Wall_Dmg_04_Half_02",
 	"SM_Wall_01_Corner", "SM_Wall_Half_Corner", "SM_Wall_Thick_04", "SM_Wall_Thick_Half_04", "SM_Wall_Loopholes_01", "SM_Wall_Loopholes_Half",
-	"SM_Pillar_04", "SM_Pillar_03", "SM_Wall_Ledge_Thick_04"] + ADORNOS      ## (las tres últimas: el marco de las trampas, ver contrafuerte_de)
+	"SM_Pillar_04", "SM_Pillar_03", "SM_Wall_Ledge_Thick_04",
+	# 2/12: los muros gruesos (`gruesos`): con cuerpo, como los finos
+	"SM_Wall_Thick_02", "SM_Wall_Thick_Dmg_02", "SM_Wall_Thick_Dmg_03", "SM_Wall_Thick_Dmg_03_Alt", "SM_Wall_Thick_Dmg_04", "SM_Wall_Thick_Dmg_04_Alt",
+	"SM_Wall_Windows_Thick_01", "SM_Wall_Windows_Half_Thick", "SM_Wall_Loopholes_Thick_01", "SM_Wall_Loopholes_Thick_Half", "SM_Wall_Thick_Half_02",
+	"SM_Wall_Thick_Dmg_03_Half_01", "SM_Wall_Thick_Dmg_04_Half_02", "SM_Wall_Corner_Thick_05"] + ADORNOS     ## (las tres últimas: el marco de las trampas, ver contrafuerte_de)
 ## 26/11: mallas del pack que NO se generan: el plano inclinado y el círculo del muestrario de Unreal (material de rejilla, no son ruina).
 const EXCLUIDAS: Array = ["SM_Slope", "SM_Circle_01"]
 ## 25/11 (Pablo: «pon los assets nuevos, no solo el muro»): adornos del pack, sin cuerpo (no bloquean). Ver `adornos_muro` y `adornos_suelo`.
@@ -148,8 +152,48 @@ static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, 
 				p[1] = t
 	if contrafuerte != Vector2i.ZERO:
 		res.append_array(contrafuerte_de(c, contrafuerte, y, bool(une[0][1]) or bool(une[1][1])))
+	if gruesos:
+		# 2/12: los mismos tramos, con las piezas GRUESAS del pack (ver `gruesos`). El poste de las esquinas pasa a ser el machón grueso (el bajo, a media altura).
+		var machon: String = id_de(MACHON_GRUESO)
+		for p in res:
+			var id: String = String(p[0])
+			if id == id_de(POSTE_ALTO) or id == id_de(POSTE_BAJO):
+				if id == id_de(POSTE_BAJO):
+					var tb: Transform3D = p[1]
+					tb.basis = tb.basis.scaled(Vector3(1.0, 0.5, 1.0))
+					p[1] = tb
+				p[0] = machon
+			elif _ids_gruesos().has(id):
+				p[0] = _ids_gruesos()[id]
 	res.append_array(sombras_base(c, une, es_suelo, centro, contrafuerte))
 	return res
+
+
+## 2/12/2026 (referencia «Ciudadela de Gondemunde»: «los muros siguen siendo gruesos y robustos […] un aspecto austero, casi monumental»): MUROS GRUESOS.
+## Con `gruesos` = true (la maqueta lo pone con `ruinas_muros_gruesos`), cada tramo usa la pieza gruesa equivalente del pack (1 m = 0,575 u de grueso,
+## el doble que el fino; mismas longitudes y alturas, medidas una a una) y las esquinas un machón. La casilla sigue bloqueada entera, como siempre.
+## Va contra la preferencia de poca masa de muro (28/11): por eso es un interruptor por nivel y no el valor de serie.
+static var gruesos: bool = false
+const MACHON_GRUESO: String = "SM_Wall_Corner_Thick_05"        ## 0,86 × 1,72 × 0,86 u
+const GRUESO: Dictionary = {
+	"SM_Wall_04": "SM_Wall_Thick_04", "SM_Wall_Dmg_02": "SM_Wall_Thick_Dmg_02", "SM_Wall_Windows_01": "SM_Wall_Windows_Thick_01", "SM_Wall_Dmg_04": "SM_Wall_Thick_Dmg_04",
+	"SM_Wall_Dmg_03": "SM_Wall_Thick_Dmg_03", "SM_Wall_Loopholes_01": "SM_Wall_Loopholes_Thick_01",
+	"SM_Wall_02": "SM_Wall_Thick_02", "SM_Wall_Dmg_03_Alt": "SM_Wall_Thick_Dmg_03_Alt", "SM_Wall_Dmg_04_Alt": "SM_Wall_Thick_Dmg_04_Alt",
+	"SM_Wall_Windows_Half": "SM_Wall_Windows_Half_Thick", "SM_Wall_Loopholes_Half": "SM_Wall_Loopholes_Thick_Half",
+	"SM_Wall_Half_04": "SM_Wall_Thick_Half_04", "SM_Wall_Half_02": "SM_Wall_Thick_Half_02", "SM_Wall_Dmg_03_Half_01": "SM_Wall_Thick_Dmg_03_Half_01",
+	"SM_Wall_Dmg_04_Half_02": "SM_Wall_Thick_Dmg_04_Half_02",
+}
+static var _ids_gruesos_cache: Dictionary = {}
+static func _ids_gruesos() -> Dictionary:
+	if _ids_gruesos_cache.is_empty():
+		for k in GRUESO:
+			_ids_gruesos_cache[id_de(String(k))] = id_de(String(GRUESO[k]))
+	return _ids_gruesos_cache
+
+
+## Medio grueso (u) del muro que se dibuja: el fino o el grueso. Lo usan las sombras de la base, la hiedra, las cornisas y los pilares.
+static func medio_grueso() -> float:
+	return 0.2875 if gruesos else MEDIO_GRUESO
 
 
 ## 25/11 (Pablo: «la base del muro acaba recta; una sombra estrecha y suave pegada a la base»): por cada brazo de muro de la casilla (del centro
@@ -165,7 +209,7 @@ static func sombras_base(c: Vector2i, une: Array, es_suelo: Callable, centro: Ve
 			if not (es_suelo.call(c + p) or es_suelo.call(c + a + p)):
 				continue
 			var p3 := Vector3(float(p.x), 0.0, float(p.y))
-			var fuera: float = S * 0.5 if p == contrafuerte else MEDIO_GRUESO
+			var fuera: float = S * 0.5 if p == contrafuerte else medio_grueso()
 			var pos: Vector3 = centro + Vector3(float(a.x), 0.0, float(a.y)) * S * 0.25 + p3 * fuera + Vector3(0.0, ALTO_SOMBRA, 0.0)
 			res.append([SOMBRA_BASE, Transform3D(Basis(Vector3.UP, atan2(p3.x, p3.z)), pos)])
 	return res
@@ -179,12 +223,12 @@ static func _adornos_tramo(c: Vector2i, lado: Vector2i, centro: Vector3, h: int)
 	var a_lo_largo := Vector3(1.0, 0.0, 0.0) if lado.y != 0 else Vector3(0.0, 0.0, 1.0)
 	var h2: int = _hash(c, 9)
 	if h2 % CADA_CORNISA == 0:
-		res.append([id_de(CORNISA), Transform3D(Basis(Vector3.UP, deg_to_rad(giro)), centro + n * (MEDIO_GRUESO + CORNISA_FONDO * 0.5) + Vector3(0.0, ALTO_MURO - CORNISA_ALTO - 0.04, 0.0))])
+		res.append([id_de(CORNISA), Transform3D(Basis(Vector3.UP, deg_to_rad(giro)), centro + n * (medio_grueso() + CORNISA_FONDO * 0.5) + Vector3(0.0, ALTO_MURO - CORNISA_ALTO - 0.04, 0.0))])
 	if (h2 >> 2) % CADA_HIEDRA == 0:
 		var hiedra: String = String(HIEDRAS[(h2 >> 4) % HIEDRAS.size()])
 		var dim: Vector2 = DIM_HIEDRA[hiedra]
 		var desliza: float = (float((h2 >> 7) % 61) / 60.0 - 0.5) * 0.9
-		var pos: Vector3 = centro + n * (MEDIO_GRUESO + CORNISA_FONDO + dim.y * 0.5 + 0.01) + a_lo_largo * desliza + Vector3(0.0, ALTO_MURO - dim.x - 0.02, 0.0)
+		var pos: Vector3 = centro + n * (medio_grueso() + CORNISA_FONDO + dim.y * 0.5 + 0.01) + a_lo_largo * desliza + Vector3(0.0, ALTO_MURO - dim.x - 0.02, 0.0)
 		res.append([id_de(hiedra), Transform3D(Basis(Vector3.UP, deg_to_rad(giro + (180.0 if lado.y < 0 or lado.x < 0 else 0.0))), pos)])
 	return res
 

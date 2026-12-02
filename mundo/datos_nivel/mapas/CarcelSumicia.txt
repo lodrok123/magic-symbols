@@ -1,0 +1,46 @@
+####################
+###....##....#######
+###....##....#######
+###....##....#######
+####g#####g#########
+#......T.....T...T.#
+#S.................#
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+; ======================================================================================================================================================
+;  CÁRCEL SUMICIA · PRIMER TRAMO (2/12/2026). Nivel de PRUEBA del bioma ruinas montado sobre la referencia «Ciudadela de Gondemunde» (la prisión: «corredores
+;  largos y relativamente estrechos, con muros de granito grisáceo», antorchas que se encienden con fuego y celdas a un lado). Todo con lo que ya hay:
+;  muros GRUESOS del pack Stylescape (`ruinas_muros_gruesos`), su suelo, sus puertas de madera y los braseros del juego como antorchas.
+;    · Corredor (1..18, 5..6), de oeste a este; se empieza en (1,6).
+;    · CELDA 1 (3..6, 1..3), puerta en (4,4): abierta, con la hoja de madera desencajada. Dentro, una vasija, una caja y escombros.
+;    · CELDA 2 (9..12, 1..3), puerta en (10,4): cerrada con una REJA. Se abre al encender la antorcha de enfrente (7,5) con fuego. Dentro, un cofre.
+;    · Tres antorchas en el corredor (braseros): la del fondo (17,5) ya encendida; las otras dos, apagadas.
+;  Lo que NO hay todavía (falta el asset): puerta de celda de roble con mirilla, grilletes, soportes de antorcha de pared, pintadas, raíces en el suelo.
+;  Lo lanza escenas/PruebaCarcelSumicia.tscn.
+; ======================================================================================================================================================
+; zona 1,1..18,6 mazmorra mezcla=0.8 rotulo=Carcel_sumicia
+; pieza ant_fondo brasero 17 5 encendido=si
+; pieza ant_celda brasero 7 5
+; pieza ant_medio brasero 13 5
+; pieza reja_celda2 puerta 10 4 modelo=reja
+; puzle abre_celda2 cuando=ant_celda.encendido hace=reja_celda2.abrir
+; pieza cofre_celda2 cofre 12 1 abierto=carcelsumicia.celda2.cofre da=oro:20
+; pieza vasija_celda1 jarron 6 1
+; pieza caja_celda1 caja 3 3 pequena=si
+; ss SM_WoodDoor_Single 4 4 giro=65 dx=-0.62 dz=0.35
+; ss SM_Rubble_01 5 2 dx=0.3 giro=40
+; ss SM_Stone_02 3 1 dx=0.4 dz=0.3
+; ss SM_Floor_Ceiling_2x2_03_Tilt 9 6 dx=0.3 dz=0.2 giro=20
+; ss SM_Floor_4x4_03_Dmg 15 6 dy=0.012
+; ss SM_Rubble_02 16 5 dz=-0.4 giro=120

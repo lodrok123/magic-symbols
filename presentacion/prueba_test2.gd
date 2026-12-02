@@ -1038,6 +1038,8 @@ var _guion_zoom_ahora: float = 6.0
 ## irregular por ruido (sin casillas), carbón y ceniza al quemarse, charco que refleja y escarcha con fresnel. Desmarcar = el shader de antes
 ## (bordes de casilla, quemado sin pintar, mojado y hielo sin reflejo; B2: lee el mismo estado oficial, solo cambia cómo se pinta).
 @export var estado_suelo_eow: bool = true
+## 2/12/2026 (referencia «Ciudadela de Gondemunde»): MUROS GRUESOS del pack (1 m en vez de 0,5 m) en el estilo «ruinas». Solo dibujo (ver `gruesos` en paredes_stylescape.gd).
+@export var ruinas_muros_gruesos: bool = false
 ## joints (PLAN_EOW_VISUAL §1.3, 22/10): TIRAS DE TRANSICIÓN entre suelos distintos, con el filo cortado por ruido (ver `JOINTS_PARES` y el bloque «joints» del shader
 ## del suelo). Desmarcar = el suelo de antes (sin migas ni matas nuevas). Se pone antes de añadir la maqueta al árbol.
 @export var joints_suelo: bool = true
@@ -1512,6 +1514,7 @@ func _ready() -> void:
 		_actualizar_aviso_contacto()
 	_precalentar(capa)
 	Jugador3D.montar(self)
+	PAREDES_SS.gruesos = ruinas_muros_gruesos and estilo == "ruinas"      # 2/12: muros gruesos del pack
 	# 16/10 (T6b): el VFX del conjuro (voluta del libro a la mano y forma en la mano, por elemento). Escucha `conjuro_fase` del Lanzador3D del Juego.
 	ConjuroVfx3D.conectar(get_node_or_null("Lanzador3D"), self)
 	# 18/10 (H5): el VFX por ESTADO de la receta V2 (VfxEstado3D, diario 155/162). Escucha `hechizo_v2` y dibuja el volumen X·Y·Z según el estado del

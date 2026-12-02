@@ -348,7 +348,7 @@ static func _pilar_en_union(m: Node, a: Vector2i, b: Vector2i, eje: int, S: floa
 	var normal := Vector3(float(lv2.x), 0.0, float(lv2.y))
 	# el punto de la costura: en el EJE de las dos casillas (entre sus centros)
 	var costura := Vector3((float(a.x) + 0.5 + 0.5 * float(d.x)) * S, y, (float(a.y) + 0.5 + 0.5 * float(d.y)) * S)
-	var pos: Vector3 = costura + normal * (PAREDES_SS.MEDIO_GRUESO + fondo * 0.5 + 0.01)
+	var pos: Vector3 = costura + normal * (PAREDES_SS.medio_grueso() + fondo * 0.5 + 0.01)
 	var giro: float = float((h >> 7) % 4) * 90.0
 	var base := Basis(Vector3.UP, deg_to_rad(giro)).scaled(Vector3.ONE * float(PILARES["escala"]))
 	m._poner_escena(id, a, Transform3D(base, pos), false)
