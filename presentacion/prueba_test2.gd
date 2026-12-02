@@ -4975,7 +4975,97 @@ func _extras_ss() -> void:
 				_poner_escena(String(p[0]), desde, p[1], false)
 		elif t.size() >= 4 and t[0] == "atrezo" and t[2].is_valid_int() and t[3].is_valid_int():
 			_atrezo_del_mapa(t)
+	_techos_del_mapa(FileAccess.get_file_as_string(ruta).split("\n"))
 	_en_marcador = en
+
+
+## 3/12/2026 (Pablo, tras la lámina de iluminaciones: «prueba metiéndole un techo; puede después ser transparente o pasado la cámara» y «Sí, pásalo»):
+## TECHO DE SOMBRA. Sin techo el sol entra por todas partes y no hay haces de luz. El techo NO se dibuja (la cámara sigue viendo la sala):
+## solo proyecta sombra, y por sus boquetes el sol cae a chorros. La bruma (polvo en el aire) va SOLO por debajo del techo: puesta en toda la
+## escena, la que queda entre la cámara y el techo se ilumina entera y lo tapa todo.
+##   ; techo x0 y0 x1 y1 [alto=u sobre el muro] [bruma=densidad] [polvo=rrggbb]     rectángulo de casillas que cubre (bruma=0: sin bruma)
+##   ; boquete cx cy radio                                                            agujero del techo, en casillas con decimales
+const TECHO_SUB: int = 6               ## losetas de techo por casilla y lado: el borde del boquete sale irregular, no en cuadros de casilla
+const TECHO_ALTO: float = 0.9          ## u por encima del muro (más bajo, la sombra se pierde sobre la coronación del muro)
+const TECHO_BRUMA: float = 0.2
+func _techos_del_mapa(lineas: PackedStringArray) -> void:
+	var boquetes: Array = []
+	var techos: Array = []
+	for linea in lineas:
+		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+		if t.size() >= 4 and t[0] == "boquete" and t[1].is_valid_float() and t[2].is_valid_float() and t[3].is_valid_float():
+			boquetes.append(Vector3(float(t[1]), float(t[2]), float(t[3])))
+		elif t.size() >= 5 and t[0] == "techo" and t[1].is_valid_int() and t[2].is_valid_int() and t[3].is_valid_int() and t[4].is_valid_int():
+			techos.append(t)
+	for t in techos:
+		var x0: int = mini(int(t[1]), int(t[3]))
+		var x1: int = maxi(int(t[1]), int(t[3]))
+		var y0: int = mini(int(t[2]), int(t[4]))
+		var y1: int = maxi(int(t[2]), int(t[4]))
+		var alto: float = TECHO_ALTO
+		var bruma: float = TECHO_BRUMA
+		var polvo := Color(0.95, 0.95, 0.92)
+		for k in t:
+			var kv: PackedStringArray = k.split("=")
+			if kv.size() != 2:
+				continue
+			match kv[0]:
+				"alto": alto = float(kv[1])
+				"bruma": bruma = maxf(float(kv[1]), 0.0)
+				"polvo": polvo = Color.html(kv[1]) if Color.html_is_valid(kv[1]) else polvo
+		var y_techo: float = ALTO + PAREDES_SS.ALTO_MURO + alto
+		var lado: float = S / TECHO_SUB
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(Vector4i(x0, y0, x1, y1))
+		var xfs: Array = []
+		for j in range(y0 * TECHO_SUB, (y1 + 1) * TECHO_SUB):
+			for i in range(x0 * TECHO_SUB, (x1 + 1) * TECHO_SUB):
+				var cx: float = (float(i) + 0.5) / TECHO_SUB       # en casillas: el centro de la casilla (x, y) es x + 0,5
+				var cz: float = (float(j) + 0.5) / TECHO_SUB
+				var hueco: bool = false
+				for b in boquetes:
+					if Vector2(cx - 0.5 - b.x, cz - 0.5 - b.y).length() < b.z + rng.randf_range(-0.16, 0.16):
+						hueco = true
+						break
+				if not hueco:
+					xfs.append(Transform3D(Basis.IDENTITY, Vector3(cx * S, y_techo, cz * S)))
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		var caja := BoxMesh.new()
+		caja.size = Vector3(lado, 0.25, lado)
+		mm.mesh = caja
+		mm.instance_count = xfs.size()
+		for k in range(xfs.size()):
+			mm.set_instance_transform(k, xfs[k])
+		var mi := MultiMeshInstance3D.new()
+		mi.name = "TechoSombra"
+		mi.multimesh = mm
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY     # no se ve: solo da sombra
+		add_child(mi)
+		if bruma > 0.0:
+			var vol := FogVolume.new()
+			vol.name = "BrumaTecho"
+			vol.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
+			var fondo: float = PAREDES_SS.ALTO_MURO + alto - 0.1
+			vol.size = Vector3(float(x1 - x0 + 1) * S, fondo, float(y1 - y0 + 1) * S)
+			vol.position = Vector3(float(x0 + x1 + 1) * 0.5 * S, ALTO + fondo * 0.5, float(y0 + y1 + 1) * 0.5 * S)
+			var fm := FogMaterial.new()
+			fm.density = bruma
+			fm.albedo = polvo
+			vol.material = fm
+			add_child(vol)
+			_bruma_techo_entorno.call_deferred()
+
+
+## La bruma del techo necesita la niebla volumétrica del entorno encendida, pero con densidad global 0: solo hay polvo dentro de los `BrumaTecho`.
+func _bruma_techo_entorno() -> void:
+	if _env == null:
+		return
+	_env.volumetric_fog_enabled = true
+	_env.volumetric_fog_density = 0.0
+	_env.volumetric_fog_anisotropy = 0.5
+	_env.volumetric_fog_length = 90.0
+	_env.volumetric_fog_ambient_inject = 0.0
 
 
 ## 3/12/2026 (Pablo: «me interesan los assets y crear lo que se necesita; es posible que con los últimos packs haya assets que se puedan usar»): ATREZO DEL MAPA.
@@ -4983,7 +5073,9 @@ func _extras_ss() -> void:
 ## Coloca en la casilla (x, y) CUALQUIER pieza de arte que ya exista, sin tener que darle un tipo de puzle: `lost_*` (Lost Cave), `ss_*` (Stylescape),
 ## `sh_*` (arte/sh_assets/atrezo), o el nombre de una pieza de arte/piezas o de arte/meshy/piezas. Es decorado: no bloquea ni reacciona.
 ## `escala` es UNIFORME (regla de Pablo: los assets no se deforman). Si la pieza no existe en esta máquina (packs fuera de git), se avisa y se sigue.
-const RUTAS_ATREZO: Array = ["res://arte/sh_assets/atrezo/%s.glb", "res://arte/pure_nature/piezas/%s.tscn", "res://arte/piezas/%s.tscn", "res://arte/meshy/piezas/%s.glb"]
+## 2/12/2026: también las `fe_*` (Fantasy Environment) y `shd_*` (Stylescape HD), ver docs/INVENTARIO_PACKS_FANTASY_STYLESCAPEHD_2026-12-02.md.
+const RUTAS_ATREZO: Array = ["res://arte/sh_assets/atrezo/%s.glb", "res://arte/pure_nature/piezas/%s.tscn", "res://arte/piezas/%s.tscn", "res://arte/meshy/piezas/%s.glb",
+	"res://arte/fantasy_env/piezas/%s.tscn", "res://arte/stylescape_hd/piezas/%s.tscn"]
 func _atrezo_del_mapa(t: PackedStringArray) -> void:
 	var id: String = t[1]
 	var c := Vector2i(int(t[2]), int(t[3]))

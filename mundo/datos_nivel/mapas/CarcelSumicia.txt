@@ -29,7 +29,17 @@
 ;  Lo que NO hay todavía (falta el asset): puerta de celda de roble con mirilla, grilletes, soportes de antorcha de pared, pintadas, raíces en el suelo.
 ;  Lo lanza escenas/PruebaCarcelSumicia.tscn.
 ; ======================================================================================================================================================
-; zona 1,1..18,6 mazmorra mezcla=0.8 rotulo=Carcel_sumicia
+; zona 1,1..18,6 mazmorra_techada mezcla=0.8 rotulo=Carcel_sumicia
+; --- 3/12: TECHO de sombra con boquetes y bruma (haces de luz). El techo no se dibuja; ver `_techos_del_mapa` en prueba_test2.gd ---
+; techo -1 -1 20 8
+; boquete 5.6 5.9 1.05
+; boquete 9.2 5.3 0.75
+; boquete 12.6 6.0 1.0
+; boquete 16.4 5.6 0.8
+; boquete 4.6 2.2 0.9
+; boquete 10.8 2.0 0.85
+; boquete 7.6 6.3 0.45
+; boquete 14.6 5.2 0.4
 ; pieza ant_fondo brasero 17 5 encendido=si
 ; pieza ant_celda brasero 7 5
 ; pieza ant_medio brasero 13 5
