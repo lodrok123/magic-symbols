@@ -1,0 +1,36 @@
+{
+	"_prendas": ["conjunto"],
+	"_notas": [
+		"2/12 (Pablo: «la ropa que llevaría base. Encima va lo demás»): camisa, pantalón y botas en UNA pieza hueca (Meshy «Equestrian Autumn Ensemble» del 2/12,",
+		"del prompt 4a de arte/meshy/PROMPTS_JUGADORA_INTERMEDIA.md) sobre jugadora_intermedia (1,7 de alto). Entrada: el .glb pasado por",
+		"herramientas/rig/fbx_prenda_a_glb.py (±0,5 de alto: suela −0,5, boca de la bota −0,21, rodilla −0,12, entrepierna 0,13, cintura 0,27, hombro 0,45, cuello 0,5;",
+		"puños en x ±0,255 a z 0,21; caja X ±0,271, Y ±0,095).",
+		"Nudos por alturas del cuerpo: suela 0, tobillo 0,10, boca de la bota 0,47 (bajo la rodilla, 0,54), entrepierna 0,85, cintura 1,05, hombro 1,24, cuello 1,31.",
+		"X: manda la LÍNEA DEL BRAZO (hombro → muñeca), no el tronco: ×1,25–1,30 entre la cintura y el hombro deja el puño en la muñeca (x 0,33); el tronco queda",
+		"algo estrecho y lo saca `sacar_de_la_piel`. Piernas: ×1,22 en la rodilla (centro 0,096 → 0,117), ×1,45 en la bota (0,103 → 0,15).",
+		"Y ×1,3 (×1,55 en el pie, que es más largo); el 4.º valor lleva cada altura sobre el cuerpo (tronco en y = −0,04; pantorrilla en +0,03).",
+		"El cuello de la camisa no sigue a la cabeza (`cabeza`).",
+		"2.ª pasada: en la 1.ª los dedos del pie asomaban por la puntera y la piel del brazo por la manga al lanzar. Puntera Y delante de ×1,55 a ×1,85 y margen",
+		"de 0,006 a 0,012. El cuerpo nuevo no tiene zonas que apagar bajo la ropa (Ropa3D solo parte el de jugadora_base): lo que asome se arregla con eso, no con margen."
+	],
+	"conjunto": {
+		"tris": 11000,
+		"parte": "todo",
+		"perfil": [
+			[-0.50, 0.00, [1.45, 1.85, 1.55], -0.04],
+			[-0.44, 0.10, [1.45, 1.60, 1.40], -0.03],
+			[-0.213, 0.47, [1.40, 1.30, 1.30], -0.02],
+			[-0.124, 0.544, [1.22, 1.30, 1.30], -0.03],
+			[0.13, 0.85, [1.47, 1.30, 1.30], -0.05],
+			[0.20, 0.95, [1.30, 1.30, 1.30], -0.055],
+			[0.268, 1.054, [1.25, 1.30, 1.30], -0.057],
+			[0.447, 1.235, [1.30, 1.30, 1.30], -0.05],
+			[0.50, 1.31, [1.20, 1.20, 1.20], -0.03]
+		],
+		"destino": [0.0, 0.0, 0.0],
+		"margen": 0.012,
+		"normal_suave": true,
+		"pasadas_piel": 4,
+		"cabeza": {"huesos": ["mixamorig_Head"], "a": "mixamorig_Spine2", "z0": 1.26, "z1": 1.34}
+	}
+}

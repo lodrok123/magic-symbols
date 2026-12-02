@@ -5,6 +5,12 @@
 		"capa": "piernas",
 		"oculta": []
 	},
+	"conjunto_int": {
+		"nombre": "Conjunto base: camisa, pantalón y botas (jugadora_intermedia)",
+		"glb": "ropa_int_conjunto",
+		"capa": "medio",
+		"oculta": []
+	},
 	"capucha_int": {
 		"nombre": "Capa-caperuza roja (prueba sobre jugadora_intermedia)",
 		"glb": "ropa_int_capucha",

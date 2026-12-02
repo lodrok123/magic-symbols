@@ -5,6 +5,8 @@
 		"(1,7 de alto como jugadora_base). Entrada: el .fbx del zip pasado por herramientas/rig/fbx_prenda_a_glb.py (±0,5 de alto; capelina X ±0,36, capucha X ±0,24,",
 		"Y ±0,43 con la punta). Punto de partida: ropa_capa_capucha_pieza.json, con las alturas del cuerpo nuevo (codo 1,06, hombro 1,21, cuello 1,30, barbilla 1,33,",
 		"coronilla 1,70) y la capucha ×0,6 respecto a la de la chibi (la cabeza nueva mide 0,40 de ancho con el pelo; la de jugadora_base, ~0,66).",
+		"2.ª pasada (mismo día): va SOBRE el conjunto base (`sobre`: se empuja fuera de la camisa, ../conjunto/conjunto.json) y la capucha, que quedaba grande,",
+		"baja de X ×0,95 a ×0,86 y de Y ×0,60/0,55 a ×0,56/0,50.",
 		"SIN el paso de tools/punta_capucha_pieza.py (sus alturas son las de jugadora_base): la punta y los pesos de la capelina van como salen de aquí."
 	],
 	"capa": {
@@ -14,12 +16,13 @@
 			[-0.50, 1.06, [0.92, 0.72, 0.72], 0.07],
 			[-0.25, 1.21, [0.82, 0.72, 0.72], 0.07],
 			[-0.12, 1.30, [0.80, 0.65, 0.60], 0.05],
-			[0.00, 1.36, [0.88, 0.62, 0.58], 0.03],
-			[0.15, 1.48, [0.95, 0.60, 0.55], 0.03],
-			[0.30, 1.60, [0.95, 0.60, 0.55], 0.03],
-			[0.45, 1.72, [0.92, 0.60, 0.55], 0.03],
-			[0.50, 1.76, [0.92, 0.60, 0.55], 0.03]
+			[0.00, 1.36, [0.84, 0.60, 0.55], 0.03],
+			[0.15, 1.48, [0.86, 0.56, 0.50], 0.03],
+			[0.30, 1.60, [0.86, 0.56, 0.50], 0.03],
+			[0.45, 1.72, [0.84, 0.56, 0.50], 0.03],
+			[0.50, 1.75, [0.84, 0.56, 0.50], 0.03]
 		],
+		"sobre": ["conjunto"],
 		"nivela_borde": {"z": 1.06, "z_hasta": 1.18, "sectores": 48},
 		"destino": [0.0, 0.0, 0.0],
 		"margen": 0.016,
