@@ -76,4 +76,7 @@
 ; atrezo calca_hexapetala_suelo 14 5
 ; atrezo calca_rueda_suelo 3 5
 ; atrezo calca_espiral_suelo 16 6
+; estandarte de Gondemunde con el trisquel (herramientas/generar_estandartes.gd): colgado del muro norte, como los faroles
+; atrezo estandarte_trisquel 8 4 dz=0.42
+; atrezo estandarte_trisquel 16 4 dz=0.42
 ; (raíces: probadas las de Lost Cave —son colgantes, de pie no valen— y las de Pure Nature —no se ven a este tamaño—; pendiente)
