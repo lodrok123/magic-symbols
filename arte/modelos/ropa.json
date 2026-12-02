@@ -5,7 +5,12 @@
 		"capa": "medio",
 		"oculta": [
 			"camisa_torso",
-			"camisa_costado"
+			"camisa_costado",
+			"camisa_pecho",
+			"camisa_tirantes",
+			"escote_tapado",
+			"cuello_tapado",
+			"cintura_tapada"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -16,6 +21,7 @@
 		"oculta": [
 			"camisa_cuello",
 			"capa_delante",
+			"cuello_tapado",
 			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_larga+capucha_verde",
 			"pelo_fuera_capa_larga",
@@ -33,7 +39,11 @@
 			"camisa_costado",
 			"camisa_hombros",
 			"camisa_brazo",
-			"camisa_cuello"
+			"camisa_cuello",
+			"camisa_pecho",
+			"cuello_tapado",
+			"camisa_tirantes_escote",
+			"camisa_pecho_escote"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -72,7 +82,8 @@
 		"oculta": [
 			"camisa_torso",
 			"pantalon_cadera",
-			"tunica_tapa_sisa"
+			"tunica_tapa_sisa",
+			"cintura_tapada"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -82,6 +93,7 @@
 		"capa": "exterior",
 		"oculta": [
 			"camisa_cuello",
+			"cuello_tapado",
 			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_larga+capucha_verde",
 			"pelo_fuera_capucha_verde",
@@ -99,7 +111,9 @@
 			"camisa_tirantes",
 			"camisa_costado",
 			"tunica_cuello",
-			"tunica_hombros"
+			"tunica_hombros",
+			"cuello_tapado",
+			"camisa_tirantes_escote"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},

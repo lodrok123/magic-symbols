@@ -79,6 +79,64 @@ func _initialize() -> void:
 		if not nombres_zona.has(String(r["nombre"])):
 			nombres_zona.append(String(r["nombre"]))
 	var color_zonas: Image = null
+	var mapas: Dictionary = {}
+	# `mapa_subdivide` (3/12): los triángulos que la máscara corta (unos vértices tapados y otros no) se parten en 4 esas veces ANTES de repartirlos en zonas.
+	# La camisa de Meshy tiene triángulos largos y finos: sin partirlos, el borde del recorte salía en dientes de sierra (picos blancos sobre el chaleco).
+	for r in reglas:
+		if not r.has("mapa") or mapas.has(String(r["mapa"])):
+			continue
+		var mapa_r: Image = Image.load_from_file(ProjectSettings.globalize_path(String(r["mapa"])))
+		mapas[String(r["mapa"])] = mapa_r
+		for pasada in int(r.get("mapa_subdivide", 0)):
+			var idx2: Array = []
+			var medio: Dictionary = {}
+			var partidos := 0
+			for t in range(0, idx.size(), 3):
+				var v: Array = [int(idx[t]), int(idx[t + 1]), int(idx[t + 2])]
+				var cen := Vector3.ZERO
+				for k in 3:
+					cen += Vector3(pos[v[k]][0], pos[v[k]][1], pos[v[k]][2]) / 3.0
+				var cuantos := 0
+				for k in 3:
+					if _tapado(mapa_r, r["mapa_caja"], Vector3(pos[v[k]][0], pos[v[k]][1], pos[v[k]][2]), float(r.get("mapa_margen", 0.01)), cen.z):
+						cuantos += 1
+				if cuantos == 0 or cuantos == 3:
+					idx2.append_array(v)
+					continue
+				partidos += 1
+				var m: Array = []
+				for k in 3:
+					var i0: int = v[k]
+					var i1: int = v[(k + 1) % 3]
+					var clave := Vector2i(mini(i0, i1), maxi(i0, i1))
+					if not medio.has(clave):
+						medio[clave] = pos.size()
+						var n := (Vector3(nor[i0][0], nor[i0][1], nor[i0][2]) + Vector3(nor[i1][0], nor[i1][1], nor[i1][2])).normalized()
+						pos.append([(pos[i0][0] + pos[i1][0]) * 0.5, (pos[i0][1] + pos[i1][1]) * 0.5, (pos[i0][2] + pos[i1][2]) * 0.5])
+						nor.append([n.x, n.y, n.z])
+						uv.append([(uv[i0][0] + uv[i1][0]) * 0.5, (uv[i0][1] + uv[i1][1]) * 0.5])
+						# pesos: media de los dos extremos, los 4 huesos que más pesan, normalizados
+						var suma: Dictionary = {}
+						for e in [i0, i1]:
+							for j in 4:
+								suma[int(jn[e][j])] = float(suma.get(int(jn[e][j]), 0.0)) + float(pe[e][j]) * 0.5
+						var orden: Array = suma.keys()
+						orden.sort_custom(func(x, y): return suma[x] > suma[y])
+						var js: Array = []
+						var ps: Array = []
+						var total := 0.0
+						for j in 4:
+							js.append(orden[j] if j < orden.size() else 0)
+							ps.append(float(suma[orden[j]]) if j < orden.size() else 0.0)
+							total += ps[j]
+						for j in 4:
+							ps[j] = ps[j] / total if total > 0.0 else 0.0
+						jn.append(js)
+						pe.append(ps)
+					m.append(int(medio[clave]))
+				idx2.append_array([v[0], m[0], m[2], m[0], v[1], m[1], m[2], m[1], v[2], m[0], m[1], m[2]])
+			idx = idx2
+			print("SUBDIVIDE pasada %d: %d triángulos partidos" % [pasada + 1, partidos])
 	var tris_zona: Array = []
 	for z in nombres_zona:
 		tris_zona.append([])      # Array y no PackedInt32Array: dentro de otro Array, el `append` sobre un Packed se hace sobre una copia
@@ -101,6 +159,24 @@ func _initialize() -> void:
 				var px: Color = color_zonas.get_pixel(clampi(int(uvc.x * color_zonas.get_width()), 0, color_zonas.get_width() - 1),
 						clampi(int(uvc.y * color_zonas.get_height()), 0, color_zonas.get_height() - 1))
 				if px.get_luminance() > float(r["luz_max"]):
+					continue
+			# `mapa` (3/12, la camisa bajo el chaleco de la skin roja): además, la mayor parte del triángulo queda TAPADA por otra prenda según
+			# la máscara de profundidad de herramientas/rig/mascara_tapado.py (rojo = de frente, verde = de espalda; `mapa_caja` = [x mínima, alto máximo, metros por píxel]).
+			# Con `"tapado": false` la regla es la contraria: el triángulo asoma por algún lado (el escote).
+			if r.has("mapa"):
+				var ruta_mapa := String(r["mapa"])
+				if not mapas.has(ruta_mapa):
+					mapas[ruta_mapa] = Image.load_from_file(ProjectSettings.globalize_path(ruta_mapa))
+				var margen_mapa := float(r.get("mapa_margen", 0.01))
+				var tapado := _tapado(mapas[ruta_mapa], r["mapa_caja"], cen, margen_mapa)
+				# El centro y `mapa_vertices` vértices (3 si no se dice) tienen que estar tapados.
+				var cuantos := 0
+				for k in 3:
+					var q2: Array = pos[int(idx[t + k])]
+					if _tapado(mapas[ruta_mapa], r["mapa_caja"], Vector3(q2[0], q2[1], q2[2]), margen_mapa, cen.z):
+						cuantos += 1
+				tapado = tapado and cuantos >= int(r.get("mapa_vertices", 3))
+				if tapado != bool(r.get("tapado", true)):
 					continue
 			if _en(r, "alto", cen.y) and _en(r, "x", absf(cen.x)) and _en(r, "fondo", -cen.z):
 				zona = nombres_zona.find(String(r["nombre"]))
@@ -188,6 +264,25 @@ func _initialize() -> void:
 		err = doc.write_to_filesystem(estado, a[2])
 	print("EXPORTADO %s (err %d): %d vértices, %d triángulos, %d huesos con peso" % [a[2], err, pos.size(), idx.size() / 3, huesos.size()])
 	quit(0 if err == OK else 1)
+
+
+## ¿Está el punto `p` (espacio de la base) tapado según la máscara? El lado (delante = z positiva) lo decide `z_lado` (el centro del triángulo), para que
+## los tres vértices se miren en el mismo canal.
+func _tapado(mapa: Image, caja: Array, p: Vector3, margen: float, z_lado: float = INF) -> bool:
+	if mapa == null:
+		return false
+	var i := int(floor((p.x - float(caja[0])) / float(caja[2])))
+	var j := int(floor((float(caja[1]) - p.y) / float(caja[2])))
+	if i < 0 or j < 0 or i >= mapa.get_width() or j >= mapa.get_height():
+		return false
+	var c := mapa.get_pixel(i, j)
+	# La máscara guarda el FONDO de la prenda (−0,25…0,25, delante negativo). Tapado = la prenda queda por delante del punto, o menos de `margen` por detrás
+	# (`mapa_margen` de la regla: la camisa del conjunto es más holgada que el chaleco y lo atraviesa hasta 4 cm; el forro de la espalda, que es lo que se ve
+	# por el escote, queda a más de 10).
+	var fondo := -p.z
+	if (p.z if z_lado == INF else z_lado) > 0.0:
+		return c.r < 0.999 and c.r * 0.5 - 0.25 < fondo + margen
+	return c.g > 0.001 and c.g * 0.5 - 0.25 > fondo - margen
 
 
 ## ¿Cumple `v` el intervalo [mín, máx] de la regla para `clave`? Sin esa clave, sí.

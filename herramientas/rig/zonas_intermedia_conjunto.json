@@ -1,5 +1,30 @@
 [
 	{
+		"nombre": "escote_tapado",
+		"alto": [
+			1.15,
+			1.26
+		],
+		"x": [
+			0.0,
+			0.045
+		],
+		"fondo": [
+			-9,
+			-0.02
+		],
+		"tapado": true,
+		"mapa": "res://herramientas/rig/tapado_chaleco_rojo.png",
+		"mapa_caja": [
+			-0.3,
+			1.4,
+			0.003
+		],
+		"mapa_margen": 0.06,
+		"mapa_vertices": 0,
+		"mapa_subdivide": 3
+	},
+	{
 		"nombre": "resto",
 		"alto": [
 			1.15,
@@ -13,6 +38,27 @@
 			-9,
 			-0.02
 		]
+	},
+	{
+		"nombre": "cuello_tapado",
+		"alto": [
+			1.245,
+			9
+		],
+		"x": [
+			0.0,
+			0.1
+		],
+		"tapado": true,
+		"mapa": "res://herramientas/rig/tapado_chaleco_rojo.png",
+		"mapa_caja": [
+			-0.3,
+			1.4,
+			0.003
+		],
+		"mapa_margen": 0.06,
+		"mapa_vertices": 0,
+		"mapa_subdivide": 3
 	},
 	{
 		"nombre": "camisa_cuello",
@@ -48,6 +94,27 @@
 		]
 	},
 	{
+		"nombre": "camisa_tirantes_escote",
+		"alto": [
+			1.19,
+			9
+		],
+		"x": [
+			0.06,
+			0.1
+		],
+		"tapado": false,
+		"mapa": "res://herramientas/rig/tapado_chaleco_rojo.png",
+		"mapa_caja": [
+			-0.3,
+			1.4,
+			0.003
+		],
+		"mapa_margen": 0.06,
+		"mapa_vertices": 0,
+		"mapa_subdivide": 3
+	},
+	{
 		"nombre": "camisa_tirantes",
 		"alto": [
 			1.19,
@@ -70,6 +137,38 @@
 		]
 	},
 	{
+		"nombre": "camisa_pecho_escote",
+		"alto": [
+			1.13,
+			1.245
+		],
+		"x": [
+			0.0,
+			0.06
+		],
+		"tapado": false,
+		"mapa": "res://herramientas/rig/tapado_chaleco_rojo.png",
+		"mapa_caja": [
+			-0.3,
+			1.4,
+			0.003
+		],
+		"mapa_margen": 0.06,
+		"mapa_vertices": 0,
+		"mapa_subdivide": 3
+	},
+	{
+		"nombre": "camisa_pecho",
+		"alto": [
+			1.13,
+			1.245
+		],
+		"x": [
+			0.0,
+			0.06
+		]
+	},
+	{
 		"nombre": "camisa_torso",
 		"alto": [
 			1.04,
@@ -79,6 +178,42 @@
 			0.0,
 			0.11
 		]
+	},
+	{
+		"nombre": "cintura_tapada",
+		"alto": [
+			0.95,
+			1.04
+		],
+		"x": [
+			0.0,
+			0.05
+		],
+		"fondo": [
+			-9,
+			0.0
+		]
+	},
+	{
+		"nombre": "cintura_tapada",
+		"alto": [
+			0.95,
+			1.04
+		],
+		"x": [
+			0.0,
+			0.24
+		],
+		"tapado": true,
+		"mapa": "res://herramientas/rig/tapado_chaleco_rojo.png",
+		"mapa_caja": [
+			-0.3,
+			1.4,
+			0.003
+		],
+		"mapa_margen": 0.06,
+		"mapa_vertices": 0,
+		"mapa_subdivide": 3
 	},
 	{
 		"nombre": "pantalon_cadera",

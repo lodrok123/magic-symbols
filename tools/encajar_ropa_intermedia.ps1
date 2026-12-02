@@ -26,6 +26,12 @@ foreach ($p in $prendas) {
 	"== encajar $($p[0])"
 	& $blender -b --factory-startup -P "$repo\herramientas\rig\encajar_ropa.py" -- "$entrada\$($p[1])" $base "$entrada\ropa\$($p[0])" "$repo\herramientas\rig\$($p[2])" 2>&1 |
 		Select-String -Pattern '^(INFORME|EXPORTADA)|Error|Traceback|line \d+' | ForEach-Object { $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
+	# 3/12: la camisa del conjunto se recorta con la silueta del chaleco ya encajado (regla `mapa` de sus zonas). Tras reencajar el chaleco hay que volver a
+	# lanzar `conjunto` para que la máscara y el recorte salgan con el chaleco nuevo.
+	if ($p[0] -eq 'conjunto' -and (Test-Path "$repo\arte\modelos\ropa_int_chaleco_rojo.glb")) {
+		& $blender -b --factory-startup --python "$repo\herramientas\rig\mascara_tapado.py" -- "$repo\arte\modelos\ropa_int_chaleco_rojo.glb" "$repo\herramientas\rig\tapado_chaleco_rojo.png" 2>&1 |
+			Select-String -Pattern '^MASCARA|Error|Traceback' | ForEach-Object { $_.Line }
+	}
 	"== montar $($p[0])"
 	$carpeta = ("$entrada\ropa\$($p[0])").Replace("\", "/")
 	$salida = ("$repo\arte\modelos\$($p[3]).glb").Replace("\", "/")
