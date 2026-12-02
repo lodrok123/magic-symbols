@@ -23,7 +23,8 @@
 		"5.ª pasada: sacar TODA la manga fuera de la piel la dejaba abultada y a jirones (el empuje por la normal en una malla sin reducir). Vuelve a empujarse solo el último tramo (x > 0,28, el antebrazo junto al puño), que es donde la piel de la mano empieza a verse (x 0,29).",
 		"6.ª pasada: el empuje, en el ANTEBRAZO entero (x > 0,24, del codo al puño, 7 mm): con solo el puño, la piel del antebrazo (visible desde x 0,30) asomaba junto a la manga al andar. El brazo y el hombro siguen sin empuje (ahí abultaba).",
 		"7.ª pasada (Pablo: «las manos cortadas», «las rodillas están mal»): (a) MEDIDO: la manga quedaba 5 cm por DELANTE del brazo (antebrazo de la prenda en y −0,062; el del cuerpo, en −0,008): el perfil coloca por alturas y a esa altura también está el tronco, que sí pedía ese adelanto. Por eso la mano salía por fuera del puño. `desplaza_brazos` lleva las mangas atrás en rampa (de x 0,14 a 0,30, 5,5 cm). (b) El pantalón se estrechaba de más en la rodilla (X ×1,22 entre ×1,40 de la bota y ×1,47 de la entrepierna) y, sin el empuje, se veía como una rodilla pellizcada: ×1,36.",
-		"ESCALA UNIFORME (2/12, Pablo: «¿está estirada la textura de la ropa?» · «haz una escala uniforme por prenda y vemos cómo queda»): hasta aquí cada tramo llevaba su escala en alto, ancho y fondo, y la textura salía estirada (la túnica y la capelina, 1,5–1,7 veces más anchas que altas). Ahora UN factor para toda la prenda, el mismo en los tres ejes: ×1,31 (de la suela en 0 al cuello en 1,31; el puño cae en la muñeca, la boca de la bota a 0,38 y la entrepierna a 0,83)."
+		"ESCALA UNIFORME (2/12, Pablo: «¿está estirada la textura de la ropa?» · «haz una escala uniforme por prenda y vemos cómo queda»): hasta aquí cada tramo llevaba su escala en alto, ancho y fondo, y la textura salía estirada (la túnica y la capelina, 1,5–1,7 veces más anchas que altas). Ahora UN factor para toda la prenda, el mismo en los tres ejes: ×1,31 (de la suela en 0 al cuello en 1,31; el puño cae en la muñeca, la boca de la bota a 0,38 y la entrepierna a 0,83).",
+		"8.ª pasada: con la túnica a su escala (más pequeña) el escote enseña la camisa: ya no se apaga el pecho de la camisa por encima de 1,13 (zonas). Antebrazo: empuje de 7 a 13 mm (la piel asomaba junto a la manga)."
 	],
 	"conjunto": {
 		"tris": 20000,
@@ -67,7 +68,7 @@
 				"x_min": 0.24,
 				"z_min": 0.86,
 				"z_max": 1.12,
-				"margen": 0.007
+				"margen": 0.013
 			}
 		],
 		"normal_suave": true,

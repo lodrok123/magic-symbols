@@ -16,7 +16,8 @@
 		"4.ª pasada: FUERA `quitar_forro` y las dos caras: se llevaba la pared interior del CINTURÓN y lo dejaba roto (negro y hebilla a trozos). La mancha de la sisa no era el forro entero sino una cazoleta casi negra que tapa cada sisa por dentro: se aparta por color y posición a la zona `tunica_tapa_sisa` (zonas_intermedia_tunica_verde.json, `luz_max`), que la propia túnica apaga.",
 		"5.ª pasada (Pablo: «texturas cortadas»; el CINTURÓN salía roto, negro y con la hebilla a trozos): no era el forro. El empuje fuera del conjunto sacaba la tela de la túnica a través del cinturón, que va encima y no estaba dentro. Cintura más holgada (X ×0,88, Y ×0,66: casi no hay que empujar) y el empuje repartido por CELDAS hasta 1,12 (`celdas`, lo mismo que la túnica del loberno): tela y cinturón salen juntos y conservan el orden.",
 		"ESCALA UNIFORME (2/12, Pablo: «¿está estirada la textura de la ropa?» · «haz una escala uniforme por prenda y vemos cómo queda»): hasta aquí cada tramo llevaba su escala en alto, ancho y fondo, y la textura salía estirada (la túnica y la capelina, 1,5–1,7 veces más anchas que altas). Ahora UN factor para toda la prenda, el mismo en los tres ejes: ×0,80, el que ajusta el ANCHO al cuerpo (cintura ±0,11, pecho ±0,17), con los hombros en 1,26. Es un vestido de torso largo: el cinturón cae a 0,91 (la cintura del cuerpo está a 1,05) y el bajo a 0,46, por debajo de la rodilla (0,54).",
-		"Recolocada (Pablo: «de momento solo reposiciónala. Ponla más arriba, no está en los hombros»): la misma escala ×0,80, 6 cm más arriba. La cima pasa de 1,26 a 1,32, el cinturón de 0,91 a 0,97 y el bajo de 0,46 a 0,52."
+		"Recolocada (Pablo: «de momento solo reposiciónala. Ponla más arriba, no está en los hombros»): la misma escala ×0,80, 6 cm más arriba. La cima pasa de 1,26 a 1,32, el cinturón de 0,91 a 0,97 y el bajo de 0,46 a 0,52.",
+		"MEDIDO (2/12, noche; Pablo: «vamos a probar con las verdes»): semiancho del tronco por alturas en la túnica, el conjunto y el cuerpo. El conjunto casa con el cuerpo (cintura 0,088 los dos). La túnica no: de hombro a cintura mide 2,9 veces su semiancho de cintura; el cuerpo, 1,9. Es un vestido de torso 1,5 veces más largo y ninguna escala uniforme lo arregla. Compromiso sin deformar: ×0,66 (cintura ±0,096, justo por fuera del cuerpo), cima en 1,27: la cintura de la prenda cae a 0,99 (la del cuerpo, 1,05–1,10) y el bajo a 0,61 (medio muslo). SIN empuje (`margen` −1): a esa escala queda por fuera del cuerpo y del conjunto, y el empuje era lo que la deformaba."
 	],
 	"tunica_verde": {
 		"tris": 20000,
@@ -24,21 +25,21 @@
 		"perfil": [
 			[
 				-0.5,
-				0.52,
+				0.61,
 				[
-					0.8,
-					0.8,
-					0.8
+					0.66,
+					0.66,
+					0.66
 				],
 				-0.025
 			],
 			[
 				0.5,
-				1.32,
+				1.27,
 				[
-					0.8,
-					0.8,
-					0.8
+					0.66,
+					0.66,
+					0.66
 				],
 				-0.025
 			]
@@ -51,7 +52,7 @@
 			0.0,
 			0.0
 		],
-		"margen": 0.01,
+		"margen": -1.0,
 		"normal_suave": true,
 		"pasadas_piel": 4,
 		"atenuar_piernas": true,
@@ -63,12 +64,6 @@
 			"a": "mixamorig_Spine2",
 			"z0": 1.26,
 			"z1": 1.34
-		},
-		"celdas": {
-			"sectores": 36,
-			"alto": 0.03,
-			"radio": 0.04,
-			"z_max": 1.06
 		}
 	}
 }

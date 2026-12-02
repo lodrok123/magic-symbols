@@ -29,8 +29,7 @@
 		"capa": "exterior",
 		"oculta": [
 			"pelo_atras",
-			"camisa_cuello",
-			"tunica_cuello"
+			"camisa_cuello"
 		]
 	},
 	"capucha_int": {

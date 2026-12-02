@@ -17,7 +17,8 @@
 		"`sin_brazos`: el cuello corto no sube con los brazos.",
 		"2.ª pasada: con X ×0,56 la capucha salía de ±0,26, como un casco; a ×0,48 (y Y ×0,38/0,42) queda ceñida al pelo, como la roja.",
 		"3.ª pasada (Pablo: el cuello, roto por detrás): como la capa roja, el cuello corto salía arrugado del empuje fuera de la túnica. Cuello de X ×0,55 a ×0,64 y sin empuje por debajo de 1,28; la túnica y la camisa se apagan bajo él desde 1,19 (`tunica_cuello`).",
-		"ESCALA UNIFORME (2/12, Pablo: «¿está estirada la textura de la ropa?» · «haz una escala uniforme por prenda y vemos cómo queda»): hasta aquí cada tramo llevaba su escala en alto, ancho y fondo, y la textura salía estirada (la túnica y la capelina, 1,5–1,7 veces más anchas que altas). Ahora UN factor para toda la prenda, el mismo en los tres ejes: ×0,52 (capucha ±0,21 para una cabeza de ±0,20), con la cima en 1,76: el bajo del cuello queda a 1,24."
+		"ESCALA UNIFORME (2/12, Pablo: «¿está estirada la textura de la ropa?» · «haz una escala uniforme por prenda y vemos cómo queda»): hasta aquí cada tramo llevaba su escala en alto, ancho y fondo, y la textura salía estirada (la túnica y la capelina, 1,5–1,7 veces más anchas que altas). Ahora UN factor para toda la prenda, el mismo en los tres ejes: ×0,52 (capucha ±0,21 para una cabeza de ±0,20), con la cima en 1,76: el bajo del cuello queda a 1,24.",
+		"2/12, noche: SIN empuje ni casco (el pelo de detrás y de los lados ya se apaga bajo la capucha: nada que rodear; el casco la inflaba de ±0,21 a ±0,25). Escala uniforme ×0,48 (±0,19), broche en el cuello (1,30): bajo del cuello a 1,24 y cima a 1,72."
 	],
 	"capucha_verde": {
 		"tris": 20000,
@@ -27,19 +28,19 @@
 				-0.5,
 				1.24,
 				[
-					0.52,
-					0.52,
-					0.52
+					0.48,
+					0.48,
+					0.48
 				],
 				0.03
 			],
 			[
 				0.5,
-				1.76,
+				1.72,
 				[
-					0.52,
-					0.52,
-					0.52
+					0.48,
+					0.48,
+					0.48
 				],
 				0.03
 			]
@@ -57,7 +58,6 @@
 		"normal_suave": true,
 		"profundidad_max": 0.06,
 		"pasadas_piel": 3,
-		"margen_casco": 0.008,
 		"sin_brazos": true,
 		"cabeza": {
 			"huesos": [
@@ -66,14 +66,6 @@
 			"a": "mixamorig_Spine2",
 			"z0": 1.24,
 			"z1": 1.32
-		},
-		"margen_zonas": [
-			{
-				"x_min": 0.0,
-				"z_min": 1.28,
-				"z_max": 9.0,
-				"margen": 0.012
-			}
-		]
+		}
 	}
 }

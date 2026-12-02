@@ -61,17 +61,6 @@
 	{
 		"nombre": "camisa_torso",
 		"alto": [
-			1.13,
-			9
-		],
-		"x": [
-			0.0,
-			0.06
-		]
-	},
-	{
-		"nombre": "camisa_torso",
-		"alto": [
 			1.04,
 			1.13
 		],
