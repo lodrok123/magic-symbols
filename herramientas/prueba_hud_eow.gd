@@ -272,12 +272,16 @@ func _menu() -> void:
 	for p in m.pilas():
 		ids.append(p[0])
 	_ok(ids == ["lavanda", "nucleo_eco", "seta", "pocion"], "la rejilla va en orden de categoría y nombre: %s" % str(ids))
-	_ok(m._huecos.size() == 20 and m.hueco(0).id == "lavanda" and m.hueco(0).cantidad == 1 and m.hueco(2).cantidad == 3, "20 huecos, cada uno con su objeto y su contador")
+	var total_h: int = MenuPestanas.COLUMNAS * MenuPestanas.FILAS          # 24 desde el 14/11 (antes 20)
+	_ok(m._huecos.size() == total_h and m.hueco(0).id == "lavanda" and m.hueco(0).cantidad == 1 and m.hueco(2).cantidad == 3, "%d huecos, cada uno con su objeto y su contador" % total_h)
 	var bloq: int = 0
+	var bloq_visibles: int = 0
 	for h in m._huecos:
 		if (h as BolsaUI.Hueco).bloqueado:
 			bloq += 1
-	_ok(bloq == 12, "con capacidad 8, 12 huecos salen bloqueados (%d)" % bloq)
+			if (h as Control).visible:
+				bloq_visibles += 1
+	_ok(bloq == total_h - Estado.i().capacidad and bloq_visibles == 0, "con capacidad %d, %d huecos bloqueados y ninguno a la vista (2/12) (%d, %d visibles)" % [Estado.i().capacidad, total_h - Estado.i().capacidad, bloq, bloq_visibles])
 	_ok(m.hueco(1).calidad == "epico" and m.hueco(0).calidad == "comun", "cada hueco lleva el marco de su calidad (el núcleo de eco, épico)")
 	var d: Dictionary = m.detalle()
 	_ok(m.elegido() == 0 and d["id"] == "lavanda" and d["nombre"] == "Lavanda" and d["tipo"] == "Material común" and d["cantidad"] == 1, "el detalle del primero: %s · %s" % [d["nombre"], d["tipo"]])
@@ -308,17 +312,19 @@ func _menu() -> void:
 	# Pestañas
 	m.cambiar_pestana(MenuPestanas.INDICE_VESTUARIO)
 	_ok(m.pestana_id() == "vestuario" and m.funcional(MenuPestanas.INDICE_VESTUARIO) and m._pag_vest.visible and not m._pag_inv.visible, "pestaña 2 = Vestuario (12/11), funcional")
-	m.cambiar_pestana(2)
-	_ok(m.pestana_id() == "grimorio" and not m.funcional(2) and m._pag_prox.visible and not m._pag_inv.visible, "pestaña 3 = Grimorio con su «Próximamente»")
-	for i in [3, 4, 7]:                             # 2/11: Estadísticas es funcional y Ajustes la última; 12/11: Vestuario corre todas una
-		m.cambiar_pestana(i)
-		_ok(not m.funcional(i) and m._pag_prox.visible and String(MenuPestanas.PESTANAS[i]["prox"]) != "", "pestaña %s = «Próximamente» con su texto" % m.pestana_id())
+	# 2/12 (revisión de interfaz A): ya no hay pestañas «Próximamente»; son cinco y todas funcionan.
+	var ids_p: PackedStringArray = []
+	for p in MenuPestanas.PESTANAS:
+		ids_p.append(String(p["id"]))
+	_ok(ids_p == PackedStringArray(["inventario", "vestuario", "mapa", "misiones", "estadisticas"]), "cinco pestañas, sin Grimorio, Síntesis ni Ajustes: " + str(ids_p))
+	for i in range(MenuPestanas.PESTANAS.size()):
+		_ok(m.funcional(i), "pestaña %s funcional" % String(MenuPestanas.PESTANAS[i]["id"]))
 	m.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
-	_ok(m.pestana_id() == "misiones" and m.funcional(MenuPestanas.INDICE_MISIONES) and m._pag_mis.visible and not m._pag_prox.visible, "Misiones es funcional y enseña su página")
+	_ok(m.pestana_id() == "misiones" and m.funcional(MenuPestanas.INDICE_MISIONES) and m._pag_mis.visible and not m._pag_inv.visible, "Misiones es funcional y enseña su página")
 	_ok(m._diario.filas().size() == 1 and m._diario.seleccionada == "a" and m._diario.ficha("a")["titulo"] == "Las cuatro tareas", "la lista y la ficha son las del diario de misiones")
 	m.cambiar_pestana(0)
 	m.siguiente_pestana(-1)
-	_ok(m.pestana_id() == "ajustes", "Q desde la primera da la vuelta a la última")
+	_ok(m.pestana_id() == "estadisticas", "Q desde la primera da la vuelta a la última (Diario)")
 	m.siguiente_pestana(1)
 	_ok(m.pestana_id() == "inventario", "E desde la última vuelve a la primera")
 	# Teclas
@@ -326,7 +332,7 @@ func _menu() -> void:
 	_ok(m.pestana_id() == "vestuario", "la tecla E pasa a la pestaña siguiente (12/11: Vestuario)")
 	m._input(_tecla(KEY_Q))
 	m._input(_tecla(KEY_Q))
-	_ok(m.pestana_id() == "ajustes", "la tecla Q vuelve a la anterior")
+	_ok(m.pestana_id() == "estadisticas", "la tecla Q vuelve a la anterior (dos veces desde Vestuario: da la vuelta al Diario)")
 	m._input(_tecla(KEY_J))
 	_ok(m.abierta and m.pestana_id() == "misiones", "J con el menú abierto salta a Misiones")
 	m._input(_tecla(KEY_I))

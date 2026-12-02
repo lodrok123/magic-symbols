@@ -4,7 +4,8 @@ extends SceneTree
 ## Ejecutar CON ventana (sin --headless), para que se dibuje:
 ##   E:\magic-symbols\tools\Godot_v4.7.2-stable_win64.exe --path E:\magic-symbols --script res://herramientas/captura_menus_actuales.gd
 
-const CARPETA: String = "res://docs/capturas/menus_actuales_2026-12-02/"
+## Carpeta de salida: la de por defecto, o la que se pase tras `--` (p. ej. `-- res://docs/capturas/menus_tanda_a_2026-12-02/`).
+var CARPETA: String = "res://docs/capturas/menus_actuales_2026-12-02/"
 
 
 func _initialize() -> void:
@@ -12,6 +13,9 @@ func _initialize() -> void:
 
 
 func _correr() -> void:
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if not args.is_empty():
+		CARPETA = args[0].trim_suffix("/") + "/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(CARPETA))
 	root.size = Vector2i(1152, 648)
 	Estado.nuevo()
@@ -30,6 +34,8 @@ func _correr() -> void:
 	var menu := MenuPestanas.new()
 	root.add_child(menu)
 	await _esperar(0.2)
+	e.agregar("helecho", 2)                       # llega con el menú montado: sale con el punto de «nuevo»
+	e.almacen = {"baya": 6, "seta": 2}            # algo en el cofre: lo enseñan el detalle y la síntesis
 	for i in range(MenuPestanas.PESTANAS.size()):
 		if not menu.abierta:
 			menu.abrir(i)
@@ -37,6 +43,12 @@ func _correr() -> void:
 			menu.cambiar_pestana(i)
 		await _esperar(0.6)
 		_guardar("pestana_%d_%s" % [i, String(MenuPestanas.PESTANAS[i]["id"])])
+	if menu.has_method("cambiar_filtro"):
+		menu.cambiar_pestana(0)
+		menu.cambiar_filtro(2)
+		await _esperar(0.4)
+		_guardar("pestana_0_inventario_materiales")
+		menu.cambiar_filtro(0)
 	menu.cerrar()
 	await _esperar(0.4)
 
@@ -75,9 +87,13 @@ func _correr() -> void:
 	var sint: CanvasLayer = (load("res://presentacion/ui/sintesis_ui.gd") as GDScript).new()
 	root.add_child(sint)
 	await _esperar(0.2)
-	sint.call("abrir", "caldero")
+	sint.call("abrir", "hoguera")
 	await _esperar(0.6)
 	_guardar("sintesis")
+	if sint.has_method("_auto_rellenar"):
+		sint.call("_auto_rellenar")
+		await _esperar(0.3)
+		_guardar("sintesis_rellena")
 	sint.call("cerrar")
 	await _esperar(0.3)
 	print("CAPTURAS HECHAS en ", ProjectSettings.globalize_path(CARPETA))

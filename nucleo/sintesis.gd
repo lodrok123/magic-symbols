@@ -23,6 +23,41 @@ signal sintesis_abierta(donde: String)
 static var _inst: Sintesis = null
 ## Estados del mundo de la zona actual («calor», «frio»...), que rellena el nivel. De momento una variable: F4 la conecta.
 static var estados_zona: Array = []
+## 2/12 (revisión de interfaz A): la síntesis tira también del COFRE MÁGICO (`Estado.almacen`), no solo de la mochila. Al hacer, gasta primero de la mochila
+## y lo que falte del cofre. Era la queja nº 1 de Little Witch in the Woods: guardar algo y no poder cocinarlo. false = solo la mochila (como antes).
+static var USA_ALMACEN: bool = true
+
+
+## Cuántas unidades de `id` hay para sintetizar: mochila + (si `USA_ALMACEN`) cofre mágico.
+static func disponible(id: String, e: Estado = null) -> int:
+	var est: Estado = e if e != null else Estado.i()
+	return est.cuenta(id) + (est.en_almacen(id) if USA_ALMACEN else 0)
+
+
+## El nombre de una receta para mostrarlo («Poción de vida»); el id si la tabla no trae nombre.
+static func nombre_receta(id: String) -> String:
+	return String(BD.receta(id).get("nombre", id))
+
+
+## Las recetas YA CONOCIDAS en las que entra `id` (como ancla o porque aporta a una etiqueta que piden), sin descubrir ninguna nueva. Para «Usos conocidos».
+static func recetas_que_usan(id: String) -> Array:
+	var res: Array = []
+	var ets: Array = Objetos.etiquetas(id)
+	for rid in BD.recetas():
+		var r: Dictionary = BD.recetas()[rid]
+		var conocida: bool = String(r.get("se_conoce", "siempre")) == "siempre" or Partida.recetas_conocidas.has(String(rid))
+		if not conocida:
+			continue
+		var usa: bool = ancla(String(rid)) == id
+		if not usa and Objetos.potencia(id) > 0:
+			var req: Dictionary = requisitos(String(rid))
+			for et in ets:
+				if req.has(String(et)):
+					usa = true
+					break
+		if usa:
+			res.append(String(rid))
+	return res
 
 
 static func i() -> Sintesis:
@@ -136,11 +171,11 @@ static func puede(id: String, eleccion: Dictionary, donde: String = "") -> Dicti
 		if f > 0:
 			(res["falta"] as Dictionary)[et] = f
 	var anc: String = ancla(id)
-	if anc != "" and (int(eleccion.get(anc, 0)) <= 0 or e.cuenta(anc) <= 0):
+	if anc != "" and (int(eleccion.get(anc, 0)) <= 0 or disponible(anc, e) <= 0):
 		res["ancla_falta"] = anc
 	res["oro_falta"] = maxi(0, int(r.get("oro", 0)) - e.oro)
 	for obj in eleccion:
-		var sobra: int = int(eleccion[obj]) - e.cuenta(String(obj))
+		var sobra: int = int(eleccion[obj]) - disponible(String(obj), e)
 		if sobra > 0:
 			(res["no_hay"] as Dictionary)[String(obj)] = sobra
 	var motivo: String = ""
@@ -179,10 +214,15 @@ static func sugerir(id: String) -> Dictionary:
 	var e: Estado = Estado.i()
 	var req: Dictionary = requisitos(id)
 	var anc: String = ancla(id)
-	if anc != "" and e.cuenta(anc) > 0:
+	if anc != "" and disponible(anc, e) > 0:
 		eleccion[anc] = 1
 	var cand: Array = []
-	for obj in e.items:
+	var ids: Array = e.items.keys()
+	if USA_ALMACEN:
+		for k in e.almacen.keys():
+			if not ids.has(k):
+				ids.append(k)
+	for obj in ids:
 		var o: String = String(obj)
 		if Objetos.calidad(o) != Objetos.CALIDAD_COMUN and o != anc:
 			continue                                              # los épicos y legendarios se gastan a propósito, no por sugerencia
@@ -197,7 +237,7 @@ static func sugerir(id: String) -> Dictionary:
 		var pb: int = Objetos.potencia(b)
 		return pa < pb or (pa == pb and a < b))
 	for o in cand:
-		while e.cuenta(o) > int(eleccion.get(o, 0)) and _sirve_aun(o, req, eleccion):
+		while disponible(o, e) > int(eleccion.get(o, 0)) and _sirve_aun(o, req, eleccion):
 			eleccion[o] = int(eleccion.get(o, 0)) + 1
 	return eleccion
 
@@ -223,9 +263,22 @@ static func hacer(id: String, eleccion: Dictionary, donde: String = "") -> bool:
 	var r: Dictionary = BD.receta(id)
 	var e: Estado = Estado.i()
 	var antes: Dictionary = e.items.duplicate()
+	var antes_cofre: Dictionary = e.almacen.duplicate()
 	for obj in eleccion:
-		if int(eleccion[obj]) > 0:
-			e.quitar(String(obj), int(eleccion[obj]))
+		var n_obj: int = int(eleccion[obj])
+		if n_obj <= 0:
+			continue
+		# 2/12: primero de la mochila; lo que falte, del cofre mágico.
+		var de_mochila: int = mini(n_obj, e.cuenta(String(obj)))
+		if de_mochila > 0:
+			e.quitar(String(obj), de_mochila)
+		var de_cofre: int = n_obj - de_mochila
+		if de_cofre > 0:
+			var resto: int = e.en_almacen(String(obj)) - de_cofre
+			if resto > 0:
+				e.almacen[String(obj)] = resto
+			else:
+				e.almacen.erase(String(obj))
 	var da: String = String(r.get("da", ""))
 	var dado: bool = false
 	if da.begins_with("mejora:"):
@@ -239,6 +292,7 @@ static func hacer(id: String, eleccion: Dictionary, donde: String = "") -> bool:
 			i().aviso.emit("No te cabe en la mochila")
 	if not dado:
 		e.items = antes                                          # nada se pierde
+		e.almacen = antes_cofre
 		e.cambiado.emit()
 		return false
 	if int(r.get("oro", 0)) > 0:

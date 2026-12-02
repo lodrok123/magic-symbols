@@ -214,12 +214,7 @@ class Lamina extends Control:
 				var sel: bool = ui.columna == col and ui.elegido[col] == i
 				_caja(fr, TiendaUI.AMBAR if sel else TiendaUI.FILA, TiendaUI.AMBAR_BORDE if sel else BolsaUI.LINEA, 2 if sel else 1, 9)
 				var id: String = l[i][0]
-				var t: Texture2D = BolsaUI.tex("objeto_" + id)
-				var c := fr.position + Vector2(28.0, fr.size.y * 0.5)
-				if t != null:
-					draw_texture_rect(t, Rect2(c - Vector2(17, 17), Vector2(34, 34)), false)
-				else:
-					Objetos.dibujar(self, id, c, 13.0)
+				BolsaUI.dibujar_objeto(self, id, fr.position + Vector2(28.0, fr.size.y * 0.5), 34.0 / 0.62)      # 2/12: el mismo dibujo que en el inventario
 				draw_string(f, fr.position + Vector2(56.0, 28.0), Objetos.nombre(id), HORIZONTAL_ALIGNMENT_LEFT, fr.size.x - 120.0, 17, MenuPestanas.TINTA)
 				draw_string(f, fr.position + Vector2(0.0, 28.0), "×%d  " % int(l[i][1]), HORIZONTAL_ALIGNMENT_RIGHT, fr.size.x - 10.0, 17, MenuPestanas.TINTA)
 			if ui._scroll[col] + AlmacenUI.FILAS_VISIBLES < l.size():
@@ -227,5 +222,5 @@ class Lamina extends Control:
 		# Flecha entre columnas: hacia dónde va lo elegido.
 		var cx: float = size.x * 0.5
 		draw_string(f, Vector2(cx - 30.0, AlmacenUI.COL_Y + 140.0), "→" if ui.columna == 0 else "←", HORIZONTAL_ALIGNMENT_CENTER, 60.0, 34, MenuPestanas.DORADO)
-		var ayuda := "[Enter] pasar la pila   [Espacio] pasar una   [← →] columna   [Esc] cerrar"
+		var ayuda := TemaInterfaz.pie([["Enter", "pasar la pila"], ["Espacio", "pasar una"], ["←→", "columna"], ["Esc", "cerrar"]])
 		draw_string(f, Vector2(0.0, size.y - 34.0), ui.mensaje if ui.mensaje != "" else ayuda, HORIZONTAL_ALIGNMENT_CENTER, size.x, 15, MenuPestanas.TINTA)

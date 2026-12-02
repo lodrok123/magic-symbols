@@ -131,6 +131,104 @@ static func tema() -> Theme:
 	return t
 
 
+## --- PERGAMINO (2/12, revisión de interfaz A): el mismo papel y cuero del menú con pestañas, para TODAS las pantallas que pausan (pausa, síntesis, tienda,
+## cofre). Antes la pausa iba en panel oscuro y la síntesis con el tema por defecto de Godot: tres estilos para lo mismo. ---
+const PAPEL: Color = Color("efe7d3")
+const PAPEL_CLARO: Color = Color("f3ebd7")
+const PAPEL_SOMBRA: Color = Color("e3dcc9")
+const PAPEL_LINEA: Color = Color("8b8273")
+const CUERO: Color = Color("7a4f2e")
+const CUERO_SOMBRA: Color = Color("5a3820")
+const AMBAR: Color = Color("f2c97a")                         ## la fila elegida (como en la tienda)
+const AMBAR_BORDE: Color = Color("c9963f")
+const TINTA_SUAVE: Color = Color(0.31, 0.23, 0.15, 0.78)
+const TINTA_PELIGRO: Color = Color("a3402f")
+static var _tema_pergamino: Theme = null
+
+
+## Caja de pergamino (o del color que se pida) con borde fino y esquinas redondas, sin sombra.
+static func caja_papel(fondo: Color = PAPEL_CLARO, borde: Color = PAPEL_LINEA, ancho: int = 1, radio: int = 10, margen: float = 10.0) -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = fondo
+	s.border_color = borde
+	s.set_border_width_all(ancho)
+	s.set_corner_radius_all(radio)
+	s.anti_aliasing = true
+	s.content_margin_left = margen
+	s.content_margin_right = margen
+	s.content_margin_top = margen * 0.6
+	s.content_margin_bottom = margen * 0.6
+	return s
+
+
+## El marco de cuero con el pergamino dentro (lo que rodea a toda pantalla que pausa). Para un PanelContainer: deja el margen del cuero.
+static func caja_marco() -> StyleBoxFlat:
+	var s := StyleBoxFlat.new()
+	s.bg_color = PAPEL
+	s.border_color = CUERO
+	s.set_border_width_all(14)
+	s.set_corner_radius_all(22)
+	s.anti_aliasing = true
+	s.shadow_color = Color(0, 0, 0, 0.35)
+	s.shadow_size = 10
+	s.shadow_offset = Vector2(0, 4)
+	s.content_margin_left = 34.0
+	s.content_margin_right = 34.0
+	s.content_margin_top = 26.0
+	s.content_margin_bottom = 22.0
+	return s
+
+
+## El Theme de pergamino: texto en tinta sin contorno, botones de papel, la elegida en ámbar.
+static func tema_pergamino() -> Theme:
+	if _tema_pergamino != null:
+		return _tema_pergamino
+	var t := Theme.new()
+	t.default_font = fuente()
+	t.default_font_size = TAM_FUENTE
+	for clase in ["Label", "Button", "ItemList", "CheckBox"]:
+		t.set_color("font_color", clase, TINTA_PERGAMINO)
+		t.set_constant("outline_size", clase, 0)
+	t.set_color("font_hover_color", "Button", TINTA_PERGAMINO)
+	t.set_color("font_pressed_color", "Button", TINTA_PERGAMINO)
+	t.set_color("font_focus_color", "Button", TINTA_PERGAMINO)
+	t.set_color("font_disabled_color", "Button", Color(TINTA_PERGAMINO, 0.4))
+	t.set_stylebox("panel", "PanelContainer", caja_marco())
+	t.set_stylebox("panel", "Panel", caja_papel())
+	t.set_stylebox("normal", "Button", caja_papel(PAPEL_CLARO, PAPEL_LINEA, 1, 10, 10.0))
+	t.set_stylebox("hover", "Button", caja_papel(Color("f6eedb"), AMBAR_BORDE, 2, 10, 10.0))
+	t.set_stylebox("pressed", "Button", caja_papel(AMBAR, AMBAR_BORDE, 2, 10, 10.0))
+	t.set_stylebox("focus", "Button", caja_papel(Color(0, 0, 0, 0), AMBAR_BORDE, 2, 10, 10.0))
+	t.set_stylebox("disabled", "Button", caja_papel(Color(PAPEL_SOMBRA, 0.6), Color(PAPEL_LINEA, 0.4), 1, 10, 10.0))
+	t.set_stylebox("panel", "ItemList", caja_papel(PAPEL_CLARO, PAPEL_LINEA, 1, 10, 8.0))
+	t.set_stylebox("focus", "ItemList", StyleBoxEmpty.new())
+	t.set_stylebox("selected", "ItemList", caja_papel(AMBAR, AMBAR_BORDE, 2, 8, 6.0))
+	t.set_stylebox("selected_focus", "ItemList", caja_papel(AMBAR, AMBAR_BORDE, 2, 8, 6.0))
+	t.set_stylebox("hovered", "ItemList", caja_papel(Color("f6eedb"), Color(PAPEL_LINEA, 0.5), 1, 8, 6.0))
+	t.set_color("font_selected_color", "ItemList", TINTA_PERGAMINO)
+	t.set_color("font_hovered_color", "ItemList", TINTA_PERGAMINO)
+	t.set_constant("v_separation", "ItemList", 8)
+	var tip: StyleBoxFlat = caja_papel(PAPEL_CLARO, CUERO, 2, 8, 8.0)
+	t.set_stylebox("panel", "TooltipPanel", tip)
+	t.set_color("font_color", "TooltipLabel", TINTA_PERGAMINO)
+	t.set_font_size("font_size", "TooltipLabel", TAM_FUENTE_PEQUENO + 2)
+	var linea := StyleBoxLine.new()
+	linea.color = Color(PAPEL_LINEA, 0.6)
+	linea.thickness = 2
+	t.set_stylebox("separator", "HSeparator", linea)
+	_tema_pergamino = t
+	return t
+
+
+## EL PIE DE CONTROLES, igual en todas las pantallas (2/12): `partes` = [[tecla, acción], …] → «[Q/E] pestaña   [Enter] usar   [Esc] cerrar».
+## Antes cada pantalla lo escribía a su manera («Tab» sobre un botón, «Esc · Salir», «Cerrar · Esc»).
+static func pie(partes: Array) -> String:
+	var trozos: PackedStringArray = []
+	for p in partes:
+		trozos.append("[%s] %s" % [String(p[0]), String(p[1])])
+	return "   ".join(trozos)
+
+
 ## Luminancia relativa WCAG (sRGB lineal).
 static func luminancia(c: Color) -> float:
 	var f := func(v: float) -> float: return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)

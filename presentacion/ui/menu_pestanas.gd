@@ -5,7 +5,10 @@ extends CanvasLayer
 ## Se abre con I (en Inventario) o con J (en Misiones); Esc o la misma tecla lo cierra. Q / E (y AvPág / RePág, o el clic) cambian de pestaña: son el L1 / R1 del mando.
 ## Pausa el mundo mientras está abierto, como la mochila y el diario a los que sustituye (los reanuda al cerrar y en `_exit_tree`).
 ##
-## PESTAÑAS. Funcionales: INVENTARIO, VESTUARIO (12/11), MISIONES y ESTADÍSTICAS. Las otras cuatro (Grimorio, Síntesis, Mapa, Ajustes) salen visibles con un «Próximamente» ilustrado.
+## PESTAÑAS (2/12, revisión de interfaz A): Inventario, Vestuario, Mapa, Misiones y Diario (las estadísticas). Las tres «Próximamente» (Grimorio, Síntesis,
+## Ajustes) se quitaron: el grimorio es el libro verde (T), la síntesis el caldero y los ajustes la pausa (Esc). Plan: docs/propuesta_interfaz_2026-12-02/.
+## Inventario 2/12: filtros (F), orden (R), solo los huecos que tienes, punto de «nuevo», plaquita «Q» sobre lo equipado, el mismo dibujo en hueco y detalle,
+## «Usos conocidos» sacados de las recetas conocidas y, en el detalle, cuántos hay en el cofre mágico.
 ##   · Vestuario (12/11, encargo de Pablo): una carta por atuendo (`Atuendos`: el de viaje verde, el uniforme de Monte Sumicio y el del lobo) con su icono
 ##     (`arte/iconos/<id>.png`), sus prendas y si lo tienes y lo llevas. ←→ (o el ratón) eligen; Enter (o un segundo clic) te lo pone: quita lo puesto y pone
 ##     sus prendas en la jugadora (`Atuendos.poner`). Los que no tienes salen velados y dicen quién los vende. Enter sobre un atuendo en Inventario hace lo mismo.
@@ -28,6 +31,7 @@ const FILAS: int = 4                               ## 6 × 4 = Estado.CAPACIDAD_
 const TAM_HUECO: float = 56.0
 const SEP_HUECO: float = 6.0
 const ANCHO_DETALLE: float = 392.0
+const ALTO_CHIPS: float = 34.0                     ## 2/12: la fila de filtros sobre la rejilla
 const ALPHA_VELO: float = 0.45
 const T_ABRIR_S: float = 0.22
 const T_CERRAR_S: float = 0.16
@@ -36,21 +40,33 @@ const DORADO: Color = Color("c9962b")
 const TINTA: Color = Color("4e3a26")
 const TINTA_SUAVE: Color = Color(0.31, 0.23, 0.15, 0.62)
 const INDICE_INVENTARIO: int = 0
-const INDICE_VESTUARIO: int = 1                    ## 12/11: los atuendos (Atuendos), tras Inventario; las demás corren una
-const INDICE_MAPA: int = 4                         ## 13/11: el mapa que se dibuja andando (PaginaMapa, Cartografia)
-const INDICE_MISIONES: int = 5
-const INDICE_ESTADISTICAS: int = 6                 ## 2/11 (tercera tanda A3): tras Misiones; Ajustes pasa a la 7
+const INDICE_VESTUARIO: int = 1                    ## 12/11: los atuendos (Atuendos), tras Inventario
+const INDICE_MAPA: int = 2                         ## 13/11: el mapa que se dibuja andando (PaginaMapa, Cartografia)
+const INDICE_MISIONES: int = 3
+const INDICE_ESTADISTICAS: int = 4                 ## 2/11 (A3); 2/12 se llama «Diario» (el id sigue siendo «estadisticas»)
 
-## id, nombre, subtítulo bajo el título, y (solo las que aún no funcionan) lo que dirá su «Próximamente».
+## id, nombre y subtítulo bajo el título. 2/12 (revisión de interfaz A, Pablo eligió «B empezando por A»): fuera las tres pestañas «Próximamente»
+## (Grimorio = el libro verde con T, Síntesis = el caldero, Ajustes = la pausa con Esc). Todas las que quedan funcionan.
 const PESTANAS: Array = [
 	{"id": "inventario", "nombre": "Inventario", "sub": "Tus objetos y consumibles"},
 	{"id": "vestuario", "nombre": "Vestuario", "sub": "Tus atuendos: elige qué te pones"},
-	{"id": "grimorio", "nombre": "Grimorio", "sub": "Los hechizos que dominas", "prox": "Aquí repasarás tus recetas de runas y las páginas de tu libro."},
-	{"id": "sintesis", "nombre": "Síntesis", "sub": "Combina materiales", "prox": "Aquí mezclarás los materiales que recojas para preparar tónicos y pigmentos."},
 	{"id": "mapa", "nombre": "Mapa", "sub": "Por dónde has pasado"},
-	{"id": "misiones", "nombre": "Misiones", "sub": "Tu diario de misiones"},
-	{"id": "estadisticas", "nombre": "Estadísticas", "sub": "Lo que llevas hecho"},
-	{"id": "ajustes", "nombre": "Ajustes", "sub": "Sonido, controles y pantalla", "prox": "Aquí ajustarás el sonido, los controles y la pantalla."},
+	{"id": "misiones", "nombre": "Misiones", "sub": "Lo que te han encargado"},
+	{"id": "estadisticas", "nombre": "Diario", "sub": "Lo que llevas hecho"},
+]
+
+## FILTROS DEL INVENTARIO (2/12): id, rótulo y la categoría de `Objetos.categoria` que deja pasar ("" = todas). Se cambian con F o con un clic.
+const FILTROS: Array = [
+	{"id": "todo", "nombre": "Todo", "cat": ""},
+	{"id": "pociones", "nombre": "Consumibles", "cat": "pociones"},
+	{"id": "componentes", "nombre": "Materiales", "cat": "componentes"},
+	{"id": "clave", "nombre": "Clave", "cat": "clave"},
+]
+## ORDEN DEL INVENTARIO (2/12): se cambia con R. «tipo» es el de siempre (`BolsaUI.ordenar`).
+const ORDENES: Array = [
+	{"id": "tipo", "nombre": "tipo"},
+	{"id": "nombre", "nombre": "nombre"},
+	{"id": "cantidad", "nombre": "cantidad"},
 ]
 
 ## GAMEFEEL M (31/10): sonidos y movimiento de la mochila. Todo lo afinable aquí; `Sensacion3D.ACTIVA = false` apaga los pops, deslizamientos y destellos pero NO los sonidos.
@@ -66,6 +82,11 @@ static var POP_ORO: float = 1.2                 ## escala inicial del pop del co
 
 var abierta: bool = false
 var pestana: int = INDICE_INVENTARIO
+var filtro: int = 0                                ## 2/12: índice en FILTROS (se recuerda entre aperturas)
+var orden: int = 0                                 ## 2/12: índice en ORDENES (se recuerda entre aperturas)
+var _vistos: Dictionary = {}                       ## 2/12: id -> true de lo que ya has mirado; lo que llega y no está aquí lleva el punto de «nuevo»
+var _vistos_listos: bool = false                   ## al montar, lo que ya llevas no cuenta como nuevo
+var _chips: Chips = null
 var _anillo: Anillo = null                       ## el aro dorado del hueco elegido (un control aparte por encima de la rejilla)
 var _anillo_colocado: bool = false
 var _tw_anillo: Tween = null
@@ -86,7 +107,6 @@ var _pag_est: Control                              ## A3: la pestaña Estadísti
 var _col_total: GridContainer
 var _col_nivel: GridContainer
 var _pie_est: Label
-var _pag_prox: Control
 var _rejilla: Control
 var _huecos: Array = []
 var _detalle: Control
@@ -140,10 +160,17 @@ func _ready() -> void:
 	_pag_mapa.size = CUERPO_TAM
 	_pag_mapa.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cuerpo.add_child(_pag_mapa)
-	_construir_proximamente()
 	get_viewport().size_changed.connect(_colocar)
 	Estado.i().cambiado.connect(_al_cambiar_mochila)
+	_tomar_vistos()
 	_mostrar_pagina()
+
+
+## Lo que ya llevas cuando se monta el menú (al cargar el nivel) no es «nuevo»; lo que llegue después, sí, aunque el menú aún no se haya abierto.
+func _tomar_vistos() -> void:
+	for id in Estado.i().items.keys():
+		_vistos[String(id)] = true
+	_vistos_listos = true
 
 
 func _exit_tree() -> void:
@@ -169,10 +196,17 @@ func _construir_inventario() -> void:
 	_rejilla = Control.new()
 	_rejilla.size = Vector2(float(COLUMNAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO, float(FILAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO)
 	_rejilla.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_rejilla.position = Vector2(0.0, ALTO_CHIPS)
 	_pag_inv.add_child(_rejilla)
-	# Bajo la rejilla: cuántos huecos se usan, y el oro (moneda + cifra) a la derecha.
+	# 2/12: encima de la rejilla, los filtros (Todo · Consumibles · Materiales · Clave) con cuántos hay de cada.
+	_chips = Chips.new()
+	_chips.menu = self
+	_chips.size = Vector2(_rejilla.size.x, ALTO_CHIPS - 8.0)
+	_pag_inv.add_child(_chips)
+	# Bajo la rejilla: cuántos huecos se usan y el orden, y el oro (moneda + cifra) a la derecha.
+	var bajo: float = _rejilla.position.y + _rejilla.size.y
 	_pie_huecos = BolsaUI._etiqueta(14)
-	_pie_huecos.position = Vector2(2.0, _rejilla.size.y + 12.0)
+	_pie_huecos.position = Vector2(2.0, bajo + 12.0)
 	_pag_inv.add_child(_pie_huecos)
 	_savia = SaviaMenu.new()
 	_savia.name = "SaviaMenu"
@@ -183,10 +217,10 @@ func _construir_inventario() -> void:
 	_tintero.position = Vector2(_savia.position.x - _tintero.size.x - 10.0, _savia.position.y)
 	_pag_inv.add_child(_tintero)
 	var moneda := BolsaUI.Moneda.new()
-	moneda.position = Vector2(_rejilla.size.x - 96.0, _rejilla.size.y + 8.0)
+	moneda.position = Vector2(_rejilla.size.x - 96.0, bajo + 8.0)
 	_pag_inv.add_child(moneda)
 	_oro = BolsaUI._etiqueta(20)
-	_oro.position = Vector2(_rejilla.size.x - 58.0, _rejilla.size.y + 5.0)
+	_oro.position = Vector2(_rejilla.size.x - 58.0, bajo + 5.0)
 	_oro.tooltip_text = "Oro"
 	_pag_inv.add_child(_oro)
 	_detalle = Detalle.new()
@@ -296,22 +330,95 @@ func _refrescar_estadisticas() -> void:
 	_pie_est.text = "\n".join(partes) if not partes.is_empty() else "Aún no has contado nada: sal a pelear."
 
 
-func _construir_proximamente() -> void:
-	_pag_prox = Proximamente.new()
-	_pag_prox.menu = self
-	_pag_prox.size = CUERPO_TAM
-	_pag_prox.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cuerpo.add_child(_pag_prox)
-
-
 ## --- Datos (y lo que usan las pruebas) ---
 
 func pestana_id() -> String:
 	return String((PESTANAS[pestana] as Dictionary)["id"])
 
 
+## 2/12: ya no quedan pestañas «Próximamente»; se conserva para las pruebas y por si vuelve alguna a medio hacer.
 func funcional(i: int) -> bool:
-	return i == INDICE_INVENTARIO or i == INDICE_VESTUARIO or i == INDICE_MISIONES or i == INDICE_ESTADISTICAS or i == INDICE_MAPA
+	return i >= 0 and i < PESTANAS.size()
+
+
+func filtro_id() -> String:
+	return String((FILTROS[filtro] as Dictionary)["id"])
+
+
+func orden_id() -> String:
+	return String((ORDENES[orden] as Dictionary)["id"])
+
+
+## Cuántos objetos distintos de cada filtro llevas: {todo: n, pociones: n, …}.
+func cuentas_filtro() -> Dictionary:
+	var r: Dictionary = {}
+	for f in FILTROS:
+		r[String(f["id"])] = 0
+	for id in Estado.i().items.keys():
+		r["todo"] = int(r["todo"]) + 1
+		var cat: String = Objetos.categoria(String(id))
+		if r.has(cat):
+			r[cat] = int(r[cat]) + 1
+	return r
+
+
+## F (o un clic en un filtro): cambia el filtro. `i` < 0 = el siguiente.
+func cambiar_filtro(i: int = -1) -> void:
+	var n: int = FILTROS.size()
+	var nuevo: int = (filtro + 1) % n if i < 0 else clampi(i, 0, n - 1)
+	if nuevo == filtro:
+		return
+	filtro = nuevo
+	_sel = -1
+	_refrescar(false)
+	if abierta:
+		Sfx.play_ui("ui_tick")
+	if _chips != null:
+		_chips.queue_redraw()
+
+
+## R: cambia el orden (tipo → nombre → cantidad).
+func cambiar_orden() -> void:
+	orden = (orden + 1) % ORDENES.size()
+	_refrescar(false)
+	if abierta:
+		Sfx.play_ui("ui_tick")
+
+
+## ¿Lleva el punto de «nuevo» el objeto `id`? (llegó y aún no lo has elegido).
+func es_nuevo(id: String) -> bool:
+	return _vistos_listos and not _vistos.has(id)
+
+
+## ¿Hay algo nuevo sin mirar? (el punto de la pestaña Inventario).
+func hay_nuevo() -> bool:
+	for id in Estado.i().items.keys():
+		if es_nuevo(String(id)):
+			return true
+	return false
+
+
+## Las pilas de la mochila en el orden y con el filtro de ahora.
+func _pilas_filtradas() -> Array:
+	var e: Estado = Estado.i()
+	var cat: String = String((FILTROS[filtro] as Dictionary)["cat"])
+	var items: Dictionary = {}
+	for id in e.items.keys():
+		if cat == "" or Objetos.categoria(String(id)) == cat:
+			items[id] = e.items[id]
+	var p: Array = BolsaUI.ordenar(items)
+	match orden_id():
+		"nombre":
+			p.sort_custom(func(a: Array, b: Array) -> bool:
+				var na: String = Objetos.nombre(String(a[0]))
+				var nb: String = Objetos.nombre(String(b[0]))
+				return na < nb if na != nb else int(a[1]) > int(b[1]))
+		"cantidad":
+			p.sort_custom(func(a: Array, b: Array) -> bool:
+				if int(a[1]) != int(b[1]):
+					return int(a[1]) > int(b[1])
+				return Objetos.nombre(String(a[0])) < Objetos.nombre(String(b[0])))
+	return p
 
 
 ## Vestuario (12/11): el atuendo elegido en la pestaña ("" si no hay).
@@ -353,8 +460,25 @@ func detalle() -> Dictionary:
 		return {}
 	var id: String = String(_pilas[_sel][0])
 	var cal: String = MarcoCalidad.normalizar(BolsaUI.calidad_de(id))
-	return {"id": id, "nombre": Objetos.nombre(id), "calidad": cal, "tipo": tipo_texto(id), "desc": Objetos.descripcion(id), "usos": Objetos.usos(id),
-		"cantidad": Estado.i().cuenta(id), "equipado": Objetos.es_consumible(id) and _consumibles.equipado() == id}
+	return {"id": id, "nombre": Objetos.nombre(id), "calidad": cal, "tipo": tipo_texto(id), "desc": Objetos.descripcion(id), "usos": usos_de(id),
+		"cantidad": Estado.i().cuenta(id), "equipado": Objetos.es_consumible(id) and _consumibles.equipado() == id,
+		"en_cofre": Estado.i().en_almacen(id)}
+
+
+## «Usos conocidos» de verdad (2/12): las frases de la tabla que no prometen algo «próximamente», más las recetas YA CONOCIDAS en las que entra
+## (`Sintesis.recetas_que_usan`, sin descubrir ninguna). Antes las bayas decían «Ingrediente de síntesis (próximamente)» con la síntesis ya hecha.
+static func usos_de(id: String) -> Array:
+	var r: Array = []
+	for u in Objetos.usos(id):
+		if not String(u).to_lower().contains("próximamente"):
+			r.append(String(u))
+	var recetas: Array = Sintesis.recetas_que_usan(id)
+	if not recetas.is_empty():
+		var nombres: PackedStringArray = []
+		for rid in recetas:
+			nombres.append(Sintesis.nombre_receta(String(rid)))
+		r.append("Entra en: " + ", ".join(nombres))
+	return r
 
 
 ## «Material común», «Consumible», «Objeto clave»… (como el «Material común» de la referencia).
@@ -382,14 +506,12 @@ static func color_tipo(cal: String) -> Color:
 func pista() -> String:
 	match pestana:
 		INDICE_INVENTARIO:
-			return "[Q/E] pestaña   [↑↓←→] elegir   [Enter] equipar / usar   [I / Esc] cerrar"
+			return TemaInterfaz.pie([["Q/E", "pestaña"], ["↑↓←→", "elegir"], ["Enter", "equipar / usar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
 		INDICE_VESTUARIO:
-			return "[Q/E] pestaña   [←→] elegir   [Enter] ponerse   [I / Esc] cerrar"
+			return TemaInterfaz.pie([["Q/E", "pestaña"], ["←→", "elegir"], ["Enter", "ponerse"], ["I / Esc", "cerrar"]])
 		INDICE_MISIONES:
-			return "[Q/E] pestaña   [↑↓] elegir   [Enter] seguir   [J / Esc] cerrar"
-		INDICE_ESTADISTICAS:
-			return "[Q/E] pestaña   [I / Esc] cerrar"
-	return "[Q/E] pestaña   [I / Esc] cerrar"
+			return TemaInterfaz.pie([["Q/E", "pestaña"], ["↑↓", "elegir"], ["Enter", "seguir"], ["J / Esc", "cerrar"]])
+	return TemaInterfaz.pie([["Q/E", "pestaña"], ["I / Esc", "cerrar"]])
 
 
 ## --- Abrir, cerrar, cambiar de pestaña ---
@@ -493,10 +615,8 @@ func _mostrar_pagina() -> void:
 		_pag_est.visible = pestana == INDICE_ESTADISTICAS
 		if _pag_est.visible:
 			_refrescar_estadisticas()
-	_pag_prox.visible = not funcional(pestana)
 	_fondo.queue_redraw()
 	_barra.queue_redraw()
-	_pag_prox.queue_redraw()
 
 
 func _colocar() -> Vector2:
@@ -589,6 +709,12 @@ func _input(event: InputEvent) -> void:
 	elif k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER or k.keycode == KEY_SPACE:
 		get_viewport().set_input_as_handled()
 		accion()
+	elif pestana == INDICE_INVENTARIO and k.keycode == KEY_F:
+		get_viewport().set_input_as_handled()
+		cambiar_filtro()
+	elif pestana == INDICE_INVENTARIO and k.keycode == KEY_R:
+		get_viewport().set_input_as_handled()
+		cambiar_orden()
 
 
 ## Flechas: en Inventario mueven la elección por la rejilla (solo entre objetos que hay); en Misiones ↑↓ cambian de misión.
@@ -678,18 +804,23 @@ func _refrescar(animar: bool = true) -> void:
 		return
 	var e: Estado = Estado.i()
 	_poner_oro(e.oro, animar)
-	_pie_huecos.text = "%d/%d huecos" % [e.huecos_usados(), e.capacidad]
+	_pie_huecos.text = "%d/%d huecos   ·   orden: %s" % [e.huecos_usados(), e.capacidad, String((ORDENES[orden] as Dictionary)["nombre"])]
+	if not _vistos_listos:
+		_tomar_vistos()
 	if _savia != null:
 		_savia.poner(e.cuenta(SaviaMenu.FRAGMENTO), Mejoras.nivel("vida_max", e), Mejoras.tope("vida_max"), animar)
 	if _tintero != null:
 		_tintero.poner(e.cuenta(TinteroMenu.FRAGMENTO), Mejoras.nivel(TinteroMenu.MEJORA, e), Mejoras.tope(TinteroMenu.MEJORA), animar)
 	var id_elegido: String = String(_pilas[_sel][0]) if _sel >= 0 and _sel < _pilas.size() else ""
-	_pilas = BolsaUI.ordenar(e.items)
+	_pilas = _pilas_filtradas()
 	if _huecos.is_empty():
 		_crear_huecos()
+	var equipado: String = _consumibles.equipado()
 	for i in range(_huecos.size()):
 		var h: BolsaUI.Hueco = _huecos[i]
+		# 2/12: solo se ven los huecos que tienes (antes salían también los 12 bloqueados, que no decían nada).
 		h.bloqueado = i >= e.capacidad
+		h.visible = not h.bloqueado
 		if i < _pilas.size() and not h.bloqueado:
 			h.id = String(_pilas[i][0])
 			h.cantidad = int(_pilas[i][1])
@@ -698,8 +829,14 @@ func _refrescar(animar: bool = true) -> void:
 			h.id = ""
 			h.cantidad = 0
 			h.cura = false
-		h.tooltip_text = "Hueco bloqueado: el alquimista puede ampliar la mochila" if h.bloqueado else ""
+		h.nuevo = h.id != "" and es_nuevo(h.id)
+		h.marca = "Q" if h.id != "" and h.id == equipado and Objetos.es_consumible(h.id) else ""
+		h.tooltip_text = ""
 		h.refrescar_datos()
+	if _chips != null:
+		_chips.queue_redraw()
+	if _barra != null:
+		_barra.queue_redraw()
 	# La elección sigue en su objeto si aún está; si no, en el primero (o en ninguno).
 	var nuevo: int = -1
 	if id_elegido != "":
@@ -787,8 +924,25 @@ func _elegir(i: int, sonar: bool = true) -> void:
 	_mover_anillo()
 	if cambia and sonar and abierta:
 		Sfx.play_ui("ui_tick")
+	if sonar and abierta:
+		_marcar_visto(_sel)
 	if _detalle != null:
 		_detalle.mostrar(detalle())
+
+
+## 2/12: elegir un objeto a propósito (flechas, ratón) le quita el punto de «nuevo», a él y a sus otras pilas.
+func _marcar_visto(i: int) -> void:
+	var h: BolsaUI.Hueco = hueco(i)
+	if h == null or h.id == "" or _vistos.has(h.id):
+		return
+	_vistos[h.id] = true
+	for o in _huecos:
+		var ho: BolsaUI.Hueco = o
+		if ho.id == h.id and ho.nuevo:
+			ho.nuevo = false
+			ho.queue_redraw()
+	if _barra != null:
+		_barra.queue_redraw()
 
 
 ## El aro dorado va al hueco elegido: se desliza en `T_ANILLO_S` s desde donde estaba (de golpe la primera vez, o con la sensación apagada).
@@ -983,6 +1137,10 @@ class BarraPestanas extends Control:
 			MenuPestanas.icono(self, String((MenuPestanas.PESTANAS[i] as Dictionary)["id"]), Vector2(r.position.x + w * 0.5 - 3.0, r.position.y + 21.0), 11.0, col,
 				BolsaUI.PERGAMINO_CLARO if elegida else BolsaUI.PERGAMINO)
 			draw_string(f, Vector2(r.position.x, r.position.y + 50.0), String((MenuPestanas.PESTANAS[i] as Dictionary)["nombre"]), HORIZONTAL_ALIGNMENT_CENTER, r.size.x, 14, col)
+			if i == MenuPestanas.INDICE_INVENTARIO and menu.hay_nuevo():
+				var pn := Vector2(r.position.x + w * 0.5 + 12.0, r.position.y + 10.0)       # 2/12: hay algo nuevo sin mirar
+				draw_circle(pn, 4.5, BolsaUI.COLOR_NUEVO)
+				draw_arc(pn, 4.5, 0.0, TAU, 16, BolsaUI.PERGAMINO, 1.5, true)
 
 	func _plaquita(f: Font, c: Vector2, letra: String) -> void:
 		var caja := BolsaUI._caja(BolsaUI.CUERO, BolsaUI.CUERO_SOMBRA, 2, 8)
@@ -1102,10 +1260,12 @@ class Detalle extends Control:
 			_usos.text = "\n".join(lineas)
 			_usos.add_theme_color_override("font_color", MenuPestanas.TINTA)
 		_usos.size.y = 24.0
+		var partes: PackedStringArray = []
 		if Objetos.es_consumible(String(d["id"])):
-			_pista.text = "Equipado: Q lo usa  ·  [Enter] usar ahora" if bool(d["equipado"]) else "[Enter] equipar (Q lo usará)"
-		else:
-			_pista.text = ""
+			partes.append("Equipado: Q lo usa  ·  [Enter] usar ahora" if bool(d["equipado"]) else "[Enter] equipar (Q lo usará)")
+		if int(d.get("en_cofre", 0)) > 0:
+			partes.append("En el cofre mágico: %d más" % int(d["en_cofre"]))          # 2/12: la síntesis también tira del cofre
+		_pista.text = "   ·   ".join(partes)
 
 	func _draw() -> void:
 		BolsaUI._caja(BolsaUI.PERGAMINO_CLARO, BolsaUI.LINEA, 2, 12).draw(get_canvas_item(), Rect2(Vector2.ZERO, size))
@@ -1322,7 +1482,8 @@ class TinteroMenu extends Control:
 		draw_string(f, Vector2(x, 47.0), subtexto(), HORIZONTAL_ALIGNMENT_LEFT, size.x - x, 13, MenuPestanas.TINTA_SUAVE)
 
 
-## El icono del objeto en grande: placa oscura redondeada, el icono dibujado a tamaño y el marco de su calidad (y el brillo animado de épico y legendario).
+## El icono del objeto en grande: placa de pergamino, el MISMO dibujo que en su hueco (`BolsaUI.dibujar_objeto`) y el marco de su calidad (y el brillo de épico y legendario).
+## 2/12: antes la placa era oscura y el dibujo el de código, distinto del hueco (las bayas: racimo en el hueco, tres círculos aquí).
 class IconoGrande extends Control:
 	var id: String = ""
 	var calidad: String = Objetos.CALIDAD_COMUN
@@ -1339,31 +1500,60 @@ class IconoGrande extends Control:
 			return
 		var r := Rect2(Vector2.ZERO, size)
 		var placa := StyleBoxFlat.new()
-		placa.bg_color = Color(0.07, 0.06, 0.11, 0.95)
+		placa.bg_color = BolsaUI.PERGAMINO_SOMBRA
+		placa.border_color = BolsaUI.LINEA
+		placa.set_border_width_all(2)
 		placa.set_corner_radius_all(int(MarcoCalidad.RADIO_PX) + 2)
 		placa.anti_aliasing = true
 		placa.draw(get_canvas_item(), r.grow(-MarcoCalidad.INSET))
-		Objetos.dibujar(self, id, size * 0.5 + Vector2(0.0, -2.0), size.x * 0.27)
+		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0.0, -2.0), size.x)
 		MarcoCalidad.dibujar(self, r, calidad)
 
 
-## «Próximamente» de las pestañas que aún no funcionan: el icono grande y apagado, un rótulo y lo que traerá.
-class Proximamente extends Control:
+## LOS FILTROS DEL INVENTARIO (2/12): una píldora por filtro con cuántos objetos distintos hay; la elegida en tinta. Un clic elige; F pasa a la siguiente.
+class Chips extends Control:
+	const ALTO_PX: float = 24.0
+	const SEP_PX: float = 6.0
 	var menu: MenuPestanas
 
-	func _draw() -> void:
-		if menu == null or menu.funcional(menu.pestana):
-			return
-		var d: Dictionary = MenuPestanas.PESTANAS[menu.pestana]
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+
+	func _rects() -> Array:
 		var f: Font = TemaInterfaz.fuente()
-		var c := Vector2(size.x * 0.5, size.y * 0.36)
-		# Medallón: dos aros y un filete discontinuo alrededor del icono.
-		draw_circle(c, 70.0, Color(BolsaUI.PERGAMINO_CLARO, 0.9))
-		draw_arc(c, 70.0, 0.0, TAU, 48, Color(MenuPestanas.DORADO, 0.8), 3.0, true)
-		draw_arc(c, 62.0, 0.0, TAU, 48, Color(BolsaUI.LINEA, 0.55), 1.5, true)
-		MenuPestanas.icono(self, String(d["id"]), c, 36.0, Color(0.31, 0.23, 0.15, 0.6), BolsaUI.PERGAMINO_CLARO)
-		draw_string(f, Vector2(0.0, c.y + 112.0), "Próximamente", HORIZONTAL_ALIGNMENT_CENTER, size.x, 28, MenuPestanas.DORADO.darkened(0.15))
-		draw_string(f, Vector2(80.0, c.y + 142.0), String(d.get("prox", "")), HORIZONTAL_ALIGNMENT_CENTER, size.x - 160.0, 15, MenuPestanas.TINTA)
+		var cuentas: Dictionary = menu.cuentas_filtro() if menu != null else {}
+		var x: float = 0.0
+		var r: Array = []
+		for i in MenuPestanas.FILTROS.size():
+			var d: Dictionary = MenuPestanas.FILTROS[i]
+			var texto: String = String(d["nombre"]) + ("  %d" % int(cuentas.get(String(d["id"]), 0)) if i > 0 else "")
+			var ancho: float = f.get_string_size(texto, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 22.0
+			r.append({"rect": Rect2(Vector2(x, 0.0), Vector2(ancho, ALTO_PX)), "texto": texto})
+			x += ancho + SEP_PX
+		return r
+
+	func _draw() -> void:
+		if menu == null:
+			return
+		var f: Font = TemaInterfaz.fuente()
+		var rs: Array = _rects()
+		for i in rs.size():
+			var rr: Rect2 = rs[i]["rect"]
+			var on: bool = i == menu.filtro
+			BolsaUI._caja(MenuPestanas.TINTA if on else BolsaUI.PERGAMINO_CLARO, MenuPestanas.TINTA if on else BolsaUI.LINEA, 1, 12).draw(get_canvas_item(), rr)
+			draw_string(f, Vector2(rr.position.x, rr.position.y + 17.0), String(rs[i]["texto"]), HORIZONTAL_ALIGNMENT_CENTER, rr.size.x, 13,
+				BolsaUI.PERGAMINO_CLARO if on else MenuPestanas.TINTA)
+
+	func _gui_input(ev: InputEvent) -> void:
+		var mb := ev as InputEventMouseButton
+		if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT or menu == null:
+			return
+		var rs: Array = _rects()
+		for i in rs.size():
+			if (rs[i]["rect"] as Rect2).has_point(mb.position):
+				accept_event()
+				menu.cambiar_filtro(i)
+				return
 
 
 ## Icono de pestaña dibujado en código (`tipo` = id de la pestaña), centrado en `p`, de radio `r`. `fondo` es el color del papel (para los huecos del dibujo).

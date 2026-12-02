@@ -396,10 +396,10 @@ func _en_el_nivel() -> void:
 
 	# --- A3 · la pestaña ---
 	var menu: MenuPestanas = lanzador.menu
-	_ok("A3 la pestaña Estadísticas va tras Misiones y antes de Ajustes", String(MenuPestanas.PESTANAS[MenuPestanas.INDICE_MISIONES + 1]["id"]) == "estadisticas" and String(MenuPestanas.PESTANAS[MenuPestanas.PESTANAS.size() - 1]["id"]) == "ajustes")
+	_ok("A3 la pestaña Estadísticas (2/12: «Diario») va tras Misiones y es la última", String(MenuPestanas.PESTANAS[MenuPestanas.INDICE_MISIONES + 1]["id"]) == "estadisticas" and String(MenuPestanas.PESTANAS[MenuPestanas.PESTANAS.size() - 1]["id"]) == "estadisticas")
 	menu.abrir(MenuPestanas.INDICE_ESTADISTICAS)
 	await avanzar(3)
-	_ok("A3 se abre y es funcional (no «Próximamente»)", menu.abierta and menu.pestana_id() == "estadisticas" and menu.funcional(MenuPestanas.INDICE_ESTADISTICAS) and menu._pag_est.visible and not menu._pag_prox.visible and not menu._pag_inv.visible and not menu._pag_mis.visible)
+	_ok("A3 se abre y es funcional (no «Próximamente»)", menu.abierta and menu.pestana_id() == "estadisticas" and menu.funcional(MenuPestanas.INDICE_ESTADISTICAS) and menu._pag_est.visible and not menu._pag_inv.visible and not menu._pag_mis.visible)
 	var f: Dictionary = menu.estadisticas_filas()
 	var colt: PackedStringArray = []
 	for h in menu._col_total.get_children():
@@ -409,7 +409,7 @@ func _en_el_nivel() -> void:
 	_ok("A3 en dos columnas: la partida y este nivel", menu._col_total.get_child_count() == f["total"].size() * 2 and menu._col_nivel.get_child_count() == f["nivel"].size() * 2 and f["total"].size() == 8)
 	_ok("A3 (el pie desglosa por tipo y elemento)", menu._pie_est.text.contains("Goblin 1") and menu._pie_est.text.contains("fuego"))
 	menu.cambiar_pestana(MenuPestanas.INDICE_ESTADISTICAS + 1)
-	_ok("A3 la pestaña siguiente (Ajustes) sí es «Próximamente»", menu.pestana_id() == "ajustes" and menu._pag_prox.visible and not menu._pag_est.visible)
+	_ok("A3 la siguiente da la vuelta a Inventario (2/12: ya no hay Ajustes «Próximamente»)", menu.pestana_id() == "inventario" and menu._pag_inv.visible and not menu._pag_est.visible)
 	menu.cerrar()
 	await avanzar(12)
 

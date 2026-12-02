@@ -54,6 +54,21 @@ const COLOR_CORAZON: Color = Color("a3242e")      ## rojo savia (24/11): el mism
 const COLOR_SILUETA: Color = Color("c9c2b0")            ## placeholder gris cálido hasta que llegue el PNG `mochila_silueta`
 const COLOR_SILUETA_BORDE: Color = Color("8b8273")
 const COLOR_ELEGIDO: Color = Color("e0a526")
+const COLOR_NUEVO: Color = Color("c0492f")              ## 2/12: el punto de «nuevo» en huecos y pestañas
+
+
+## EL DIBUJO DE UN OBJETO, igual en todas partes (2/12, revisión de interfaz A: antes el hueco ponía el arte de la lámina y el detalle el dibujo en código,
+## y las bayas salían como racimo en un sitio y como tres círculos en el otro). `centro` es el centro del dibujo y `lado` el lado del hueco que lo contiene:
+## el dibujo ocupa ~62 % de ese lado. Orden: icono de `arte/iconos/<id>.png` → arte `laminas/objeto_<id>.png` → dibujo en código de `Objetos`.
+static func dibujar_objeto(c: CanvasItem, id: String, centro: Vector2, lado: float) -> void:
+	if id == "":
+		return
+	var arte: Texture2D = null if Objetos.tiene_icono(id) else tex("objeto_" + id)
+	if arte != null:
+		var l: float = lado * 0.62
+		c.draw_texture_rect(arte, Rect2(centro - Vector2(l, l) * 0.5, Vector2(l, l)), false)
+	else:
+		Objetos.dibujar(c, id, centro, lado * 0.26)
 
 var abierta: bool = false
 var _velo: ColorRect
@@ -247,6 +262,8 @@ class Hueco extends Control:
 	var tween_pop: Tween = null
 	var tween_brillo: Tween = null
 	var tween_tembl: Tween = null
+	var nuevo: bool = false                            ## 2/12: el objeto llegó y aún no lo has mirado (punto rojo)
+	var marca: String = ""                             ## 2/12: tecla del equipado («Q») en una plaquita; "" = sin plaquita
 
 	func _ready() -> void:
 		custom_minimum_size = Vector2(tam, tam)
@@ -321,14 +338,7 @@ class Hueco extends Control:
 			return
 		# El marco de la calidad del objeto, encima del hueco (común sobrio, épico morado, legendario dorado con destello).
 		MarcoCalidad.dibujar(self, r, calidad)
-		# Arte propio del objeto (poc_25d/ui/objeto_<id>.png) si existe; si no, el dibujo en código de Objetos.
-		# Primero el icono de la lámina de inventario (arte/iconos/<id>.png, vía Objetos.dibujar); luego el arte de laminas/.
-		var icono: Texture2D = null if Objetos.tiene_icono(id) else BolsaUI.tex("objeto_" + id)
-		if icono != null:
-			var lado: float = size.x * 0.62
-			draw_texture_rect(icono, Rect2(size * 0.5 + Vector2(-lado * 0.5, -lado * 0.5 - 3.0), Vector2(lado, lado)), false)
-		else:
-			Objetos.dibujar(self, id, size * 0.5 + Vector2(0, -3), size.x * 0.26)
+		BolsaUI.dibujar_objeto(self, id, size * 0.5 + Vector2(0, -3), size.x)
 		if cura:
 			BolsaUI.corazon(self, Vector2(size.x * 0.2, size.y * 0.2), size.x * 0.11)
 		if brillo > 0.0:
@@ -345,6 +355,16 @@ class Hueco extends Control:
 			# Tinta oscura con halo de pergamino: se lee sobre el icono sea del color que sea.
 			draw_string_outline(f, pos, str(cantidad), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6.0, cuerpo, 5, BolsaUI.PERGAMINO)
 			draw_string(f, pos, str(cantidad), HORIZONTAL_ALIGNMENT_RIGHT, size.x - 6.0, cuerpo, BolsaUI.TINTA)
+		# 2/12 (revisión de interfaz A): punto rojo de «nuevo» arriba a la izquierda y plaquita con la tecla de lo equipado («Q») arriba a la derecha.
+		if nuevo:                                      # abajo a la izquierda: arriba a la izquierda va la gota de los que curan
+			var pn := Vector2(size.x * 0.18, size.y * 0.8)
+			draw_circle(pn, maxf(4.0, size.x * 0.08), BolsaUI.COLOR_NUEVO)
+			draw_arc(pn, maxf(4.0, size.x * 0.08), 0.0, TAU, 16, BolsaUI.PERGAMINO, 1.5, true)
+		if marca != "":
+			var fm: Font = TemaInterfaz.fuente()
+			var rm := Rect2(Vector2(size.x - 19.0, -5.0), Vector2(20.0, 16.0))
+			BolsaUI._caja(BolsaUI.CUERO, BolsaUI.CUERO_SOMBRA, 1, 5).draw(get_canvas_item(), rm)
+			draw_string(fm, Vector2(rm.position.x, rm.position.y + 12.5), marca, HORIZONTAL_ALIGNMENT_CENTER, rm.size.x, 11, BolsaUI.PERGAMINO)
 
 	func _process(_delta: float) -> void:
 		queue_redraw()

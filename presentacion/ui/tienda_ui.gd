@@ -399,7 +399,7 @@ class Lamina extends Control:
 			var activa: bool = ui.vendiendo == v
 			_caja(rp, TiendaUI.AMBAR if activa else TiendaUI.FILA, TiendaUI.AMBAR_BORDE if activa else BolsaUI.LINEA, 2 if activa else 1, 9)
 			draw_string(f, rp.position + Vector2(0.0, 25.0), "Vender" if v else "Comprar", HORIZONTAL_ALIGNMENT_CENTER, rp.size.x, 17, MenuPestanas.TINTA)
-		draw_string(f, Vector2(TiendaUI._rect_pestana(false).position.x, 40.0), "Tab", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MenuPestanas.TINTA_SUAVE)
+		draw_string(f, Vector2(TiendaUI._rect_pestana(false).position.x, 40.0), "[Tab] cambiar", HORIZONTAL_ALIGNMENT_LEFT, -1, 12, MenuPestanas.TINTA_SUAVE)      # 2/12: mismo formato que el pie común
 		var oro_txt: String = str(Estado.i().oro)
 		var w_oro: float = f.get_string_size(oro_txt, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x
 		_moneda(Vector2(size.x - TiendaUI.MARGEN - w_oro - 24.0, 64.0), 30.0)
@@ -489,4 +489,4 @@ class Lamina extends Control:
 		# Salir.
 		var rs: Rect2 = TiendaUI._rect_salir()
 		draw_line(Vector2(rs.position.x - 8.0, rs.position.y + 8.0), Vector2(rs.position.x - 8.0, rs.end.y - 8.0), BolsaUI.LINEA, 1.0)
-		draw_string(f, rs.position + Vector2(0.0, 30.0), "Esc · Salir", HORIZONTAL_ALIGNMENT_CENTER, rs.size.x, 15, MenuPestanas.TINTA_SUAVE)
+		draw_string(f, rs.position + Vector2(0.0, 30.0), TemaInterfaz.pie([["Esc", "salir"]]), HORIZONTAL_ALIGNMENT_CENTER, rs.size.x, 15, MenuPestanas.TINTA_SUAVE)

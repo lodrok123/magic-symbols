@@ -97,7 +97,12 @@ func _caso_abrir() -> void:
 	_ok("1 el hueco elegido hace pop (tween vivo, escala 1,15 al empezar)", _viva(h.tween_pop) and h.scale.x > 1.1, str(h.scale))
 	await avanzar(12)
 	_ok("1 el pop acaba en escala 1", h.scale.is_equal_approx(Vector2.ONE), str(h.scale))
-	_ok("1 los 20 huecos existen", _menu._huecos.size() == 20 and _menu._anillo != null)
+	_ok("1 los 24 huecos existen (6 × 4 desde el 14/11; 2/12: solo se ven los de la capacidad)", _menu._huecos.size() == MenuPestanas.COLUMNAS * MenuPestanas.FILAS and _menu._anillo != null)
+	var visibles: int = 0
+	for hv in _menu._huecos:
+		if (hv as Control).visible:
+			visibles += 1
+	_ok("1 se ven tantos huecos como la capacidad de la mochila (sin bloqueados a la vista)", visibles == Estado.i().capacidad, "%d de %d" % [visibles, Estado.i().capacidad])
 
 
 # --- 2 · navegar --------------------------------------------------------------------------------------------------------
@@ -402,7 +407,7 @@ func _caso_audio() -> void:
 	for nombre in ["bolsa", "pocion", "pocion_fin", "recoger", "golpe_ui", "comprar", "ui_tick", "ui_equipar", "moneda", "no_puedes"]:
 		var cfg: Dictionary = Sfx.CATALOGO.get(nombre, {})
 		_ok("14 «%s» está en el catálogo y su archivo carga" % nombre, not cfg.is_empty() and load(Sfx.CARPETA + String((cfg["f"] as Array)[0])) is AudioStream)
-	_ok("14 ui_tick: −20 dB, tono ±4 %", is_equal_approx(float(Sfx.CATALOGO["ui_tick"]["db"]), -20.0) and is_equal_approx(float(Sfx.CATALOGO["ui_tick"]["tono"]), 0.04))
+	_ok("14 ui_tick: −20 dB y tono fijo (el clic aprobado en la escucha del 25/11 va sin variación)", is_equal_approx(float(Sfx.CATALOGO["ui_tick"]["db"]), -20.0) and is_equal_approx(float(Sfx.CATALOGO["ui_tick"]["tono"]), 0.0))
 	_ok("14 ui_equipar: −12 dB", is_equal_approx(float(Sfx.CATALOGO["ui_equipar"]["db"]), -12.0))
 	_ok("14 pocion_fin: la poción con tono +15 %", Sfx.CATALOGO["pocion_fin"]["f"] == Sfx.CATALOGO["pocion"]["f"] and is_equal_approx(float(Sfx.CATALOGO["pocion_fin"]["pitch"]), 1.15))
 	_ok("14 el bus «Interfaz» existe (play_ui lo crea) y envía a Master", AudioServer.get_bus_index(Sfx.BUS_INTERFAZ) >= 0 and AudioServer.get_bus_send(AudioServer.get_bus_index(Sfx.BUS_INTERFAZ)) == &"Master")

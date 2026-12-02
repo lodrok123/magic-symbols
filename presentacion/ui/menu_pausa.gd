@@ -38,6 +38,7 @@ static var VOL_MIN_DB: float = -30.0
 static var VOL_MAX_DB: float = 6.0
 static var PASO_DB: float = 2.0                 ## lo que mueve ← → un deslizador
 static var DB_SONIDO: float = -12.0             ## libro_abre / libro_cierra
+const COLOR_TITULO: Color = Color("8a5a1c")     ## 2/12: el dorado oscuro que se lee sobre el pergamino (el dorado claro de antes era para el panel oscuro)
 
 var abierta: bool = false
 var fila: int = 0                               ## la fila elegida
@@ -76,7 +77,7 @@ func _ready() -> void:
 	_centro = CenterContainer.new()
 	_centro.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_centro.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_centro.theme = TemaInterfaz.tema()
+	_centro.theme = TemaInterfaz.tema_pergamino()     # 2/12 (revisión de interfaz A): pergamino y cuero como el resto de menús (antes, panel oscuro)
 	_centro.visible = false
 	add_child(_centro)
 	_panel = PanelContainer.new()
@@ -88,7 +89,7 @@ func _ready() -> void:
 	var titulo := Label.new()
 	titulo.text = "Pausa"
 	titulo.add_theme_font_size_override("font_size", 28)
-	titulo.add_theme_color_override("font_color", TemaInterfaz.BORDE_CALIDO)
+	titulo.add_theme_color_override("font_color", COLOR_TITULO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(titulo)
 	for i in range(FILAS.size()):
@@ -98,9 +99,9 @@ func _ready() -> void:
 	if sin_partida:
 		(_filas[0]["etiqueta"] as Label).text = "Volver"
 	var pie := Label.new()
-	pie.text = "[↑↓] elegir   [←→] ajustar   [Enter] aceptar   [Esc] " + ("volver" if sin_partida else "continuar")
+	pie.text = TemaInterfaz.pie([["↑↓", "elegir"], ["←→", "ajustar"], ["Enter", "aceptar"], ["Esc", "volver" if sin_partida else "continuar"]])
 	pie.add_theme_font_size_override("font_size", TemaInterfaz.TAM_FUENTE_PEQUENO)
-	pie.add_theme_color_override("font_color", TemaInterfaz.TEXTO_SUAVE)
+	pie.add_theme_color_override("font_color", TemaInterfaz.TINTA_SUAVE)
 	pie.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(pie)
 	Controles.registrar()
@@ -169,12 +170,12 @@ func _crear_fila(i: int) -> Control:
 
 func _estilo_deslizador(s: HSlider) -> void:
 	var fondo := StyleBoxFlat.new()
-	fondo.bg_color = Color(0.03, 0.03, 0.05, 0.9)
+	fondo.bg_color = TemaInterfaz.PAPEL_SOMBRA.darkened(0.12)
 	fondo.set_corner_radius_all(3)
 	fondo.content_margin_top = 3.0
 	fondo.content_margin_bottom = 3.0
 	var relleno := StyleBoxFlat.new()
-	relleno.bg_color = TemaInterfaz.BORDE_CALIDO
+	relleno.bg_color = TemaInterfaz.AMBAR_BORDE
 	relleno.set_corner_radius_all(3)
 	relleno.content_margin_top = 3.0
 	relleno.content_margin_bottom = 3.0
@@ -515,7 +516,7 @@ func _construir_controles() -> void:
 	var titulo := Label.new()
 	titulo.text = "Controles"
 	titulo.add_theme_font_size_override("font_size", 28)
-	titulo.add_theme_color_override("font_color", TemaInterfaz.BORDE_CALIDO)
+	titulo.add_theme_color_override("font_color", COLOR_TITULO)
 	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	caja.add_child(titulo)
 	_ctrl_scroll = ScrollContainer.new()
@@ -557,7 +558,7 @@ func _construir_controles() -> void:
 		_ctrl_filas.append({"panel": p, "nombre": nombre, "tecla": tecla})
 	_ctrl_aviso = Label.new()
 	_ctrl_aviso.add_theme_font_size_override("font_size", TemaInterfaz.TAM_FUENTE_PEQUENO)
-	_ctrl_aviso.add_theme_color_override("font_color", TemaInterfaz.TEXTO_SUAVE)
+	_ctrl_aviso.add_theme_color_override("font_color", TemaInterfaz.TINTA_SUAVE)
 	_ctrl_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ctrl_aviso.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_ctrl_aviso.custom_minimum_size = Vector2(480.0, 36.0)
@@ -685,26 +686,16 @@ func _refrescar_controles() -> void:
 	for i in range(_ctrl_filas.size()):
 		var reg: Dictionary = _ctrl_filas[i]
 		var p: PanelContainer = reg["panel"]
-		if i == ctrl_fila:
-			var caja: StyleBoxFlat = TemaInterfaz.caja_panel(TemaInterfaz.FONDO_PANEL.lightened(0.14), TemaInterfaz.BORDE_CALIDO, 2)
-			caja.shadow_size = 0
-			p.add_theme_stylebox_override("panel", caja)
-		else:
-			var libre := StyleBoxFlat.new()
-			libre.bg_color = Color(0, 0, 0, 0)
-			libre.set_content_margin_all(TemaInterfaz.MARGEN_Y_PX)
-			libre.content_margin_left = TemaInterfaz.MARGEN_X_PX
-			libre.content_margin_right = TemaInterfaz.MARGEN_X_PX
-			p.add_theme_stylebox_override("panel", libre)
+		p.add_theme_stylebox_override("panel", _caja_fila(i == ctrl_fila))
 		var tecla: Label = reg["tecla"]
 		if i < n:
 			var id: String = String(Controles.ACCIONES[i]["id"])
 			tecla.text = "…" if (capturando and i == ctrl_fila) else Controles.texto_teclas(id)
-			tecla.add_theme_color_override("font_color", TemaInterfaz.BORDE_CALIDO if (capturando and i == ctrl_fila) else (TemaInterfaz.TEXTO if Controles.modificada(id) else TemaInterfaz.TEXTO_SUAVE))
+			tecla.add_theme_color_override("font_color", COLOR_TITULO if (capturando and i == ctrl_fila) else (TemaInterfaz.TINTA_PERGAMINO if Controles.modificada(id) else TemaInterfaz.TINTA_SUAVE))
 		else:
 			tecla.text = ""
 	if _ctrl_aviso != null:
-		_ctrl_aviso.text = aviso_controles if aviso_controles != "" else "[↑↓] elegir   [Enter] cambiar la tecla   [Esc] volver"
+		_ctrl_aviso.text = aviso_controles if aviso_controles != "" else TemaInterfaz.pie([["↑↓", "elegir"], ["Enter", "cambiar la tecla"], ["Esc", "volver"]])
 	if _ctrl_scroll != null and ctrl_fila >= 0 and ctrl_fila < _ctrl_filas.size() and is_inside_tree():
 		_ctrl_scroll.ensure_control_visible(_ctrl_filas[ctrl_fila]["panel"])
 
@@ -719,17 +710,7 @@ func _refrescar() -> void:
 		var reg: Dictionary = _filas[i]
 		var elegida: bool = i == fila
 		var p: PanelContainer = reg["panel"]
-		if elegida:
-			var caja: StyleBoxFlat = TemaInterfaz.caja_panel(TemaInterfaz.FONDO_PANEL.lightened(0.14), TemaInterfaz.BORDE_CALIDO, 2)
-			caja.shadow_size = 0
-			p.add_theme_stylebox_override("panel", caja)
-		else:
-			var libre := StyleBoxFlat.new()
-			libre.bg_color = Color(0, 0, 0, 0)
-			libre.set_content_margin_all(TemaInterfaz.MARGEN_Y_PX)
-			libre.content_margin_left = TemaInterfaz.MARGEN_X_PX
-			libre.content_margin_right = TemaInterfaz.MARGEN_X_PX
-			p.add_theme_stylebox_override("panel", libre)
+		p.add_theme_stylebox_override("panel", _caja_fila(elegida))
 		var et: Label = reg["etiqueta"]
 		match String(d["tipo"]):
 			"volumen":
@@ -741,7 +722,14 @@ func _refrescar() -> void:
 				(reg["valor"] as Label).text = "sí" if Sensacion3D.ACTIVA else "no"
 			"peligro":
 				et.text = ("¿Seguro? Enter confirma, Esc cancela" if confirmando == String(d["id"]) else String(d["texto"]))
-				et.add_theme_color_override("font_color", Color(1.0, 0.55, 0.45) if confirmando == String(d["id"]) else TemaInterfaz.TEXTO)
+				et.add_theme_color_override("font_color", TemaInterfaz.TINTA_PELIGRO if confirmando == String(d["id"]) else TemaInterfaz.TINTA_PERGAMINO)
+
+
+## 2/12: la fila elegida en ámbar con filete (como la tienda); las demás, sin caja. Mismos márgenes en las dos para que nada salte.
+func _caja_fila(elegida: bool) -> StyleBoxFlat:
+	if elegida:
+		return TemaInterfaz.caja_papel(TemaInterfaz.AMBAR, TemaInterfaz.AMBAR_BORDE, 2, 10, TemaInterfaz.MARGEN_X_PX)
+	return TemaInterfaz.caja_papel(Color(0, 0, 0, 0), Color(0, 0, 0, 0), 2, 10, TemaInterfaz.MARGEN_X_PX)
 
 
 ## --- Teclado ---
