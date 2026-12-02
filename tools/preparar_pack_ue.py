@@ -82,6 +82,60 @@ def _con_alfa(ruta: str) -> bool:
 	return im.getchannel("A").getextrema()[0] < 128
 
 
+# ----------------------------------------------------------------------------------------------------------------------
+# ACERCAR LA PIEDRA Y LA MADERA A LAS DEL PROYECTO (3/12/2026, Pablo: «aproxima los materiales a los usados en el proyecto para que no
+# desentonen; la piedra y la madera en el pack son más oscuras»).
+# El color de referencia es la media de las texturas que ya viste el juego en las ruinas (arte/stylescape/texturas, medidas el 3/12):
+#   piedra  T_StoneRuins_D 125·118·107, T_WallTrim_NoMoss_D 113·106·96, T_WallTrim_Dmg_D 110·103·92  -> 116·109·98 (gris cálido, saturación 0,08)
+#   madera  T_Wood_D 124·93·67 (las puertas)
+# Medido en los packs, con su tinte: brasero de piedra 48·46·37, muralla 43·40·31, rocas de Fantasy 67·47·23, farol 52·42·40, cofres 82·77·74;
+# las rocas y troncos de Stylescape HD ya andan cerca (0,31-0,55 de luminosidad).
+# Qué se hace: a la textura de color de cada material de piedra o de madera se le multiplica cada canal para llevar SU media hacia la de
+# referencia (FUERZA = cuánto del camino: 1 la iguala, 0 la deja como viene), el tinte del pack queda horneado dentro y se guarda como
+# `aj__<material>.png`. La textura original no se toca. Es un cambio de nivel y de tono, no de dibujo: las vetas y las juntas son las del pack.
+# ----------------------------------------------------------------------------------------------------------------------
+OBJETIVO = {"piedra": (116.0, 109.0, 98.0), "madera": (124.0, 93.0, 67.0)}
+FUERZA = 0.75
+GANANCIA_MAX = 2.6
+## Por el nombre del material. Fuera a propósito: nieve, cañones de desierto (arenisca roja), el escaparate y lo que no es piedra ni madera.
+ES_PIEDRA = ("bigtorch", "mi_torch", "tower", "rocks", "mi_rock", "forestrock", "cliff", "stone_fence", "cobblestone", "mountain")
+ES_MADERA = ("barrelsandcoins", "chests", "woodplanks", "streetlight", "trunk", "bark", "fallenlog", "driftwood", "stump", "dead_tree", "mi_branches")
+NO_AJUSTAR = ("snow", "canyon", "platform", "impostor")
+
+
+def _clase_material(clave: str) -> str:
+	n = clave.split("__")[-1].lower()
+	if any(x in n for x in NO_AJUSTAR):
+		return ""
+	if any(x in n for x in ES_PIEDRA):
+		return "piedra"
+	if any(x in n for x in ES_MADERA):
+		return "madera"
+	return ""
+
+
+def _acercar_al_proyecto(clave: str, r: dict, dir_tex: str) -> None:
+	clase = _clase_material(clave)
+	if not clase or not r["albedo"] or r["recorte"]:
+		return
+	im = Image.open(os.path.join(dir_tex, r["albedo"] + ".png")).convert("RGB")
+	# el tinte de Unreal es lineal: sobre una textura sRGB equivale más o menos a multiplicar por tinte^(1/2,2)
+	tinte = [max(float(x), 0.0) ** (1.0 / 2.2) for x in r["tinte"]]
+	pequena = im.resize((64, 64), Image.BOX)
+	px = list(pequena.getdata()) if not hasattr(pequena, "get_flattened_data") else list(pequena.get_flattened_data())
+	media = [sum(p[i] for p in px) / len(px) * tinte[i] for i in range(3)]
+	ganancia = []
+	for i in range(3):
+		destino = media[i] + (OBJETIVO[clase][i] - media[i]) * FUERZA
+		ganancia.append(min(destino / max(media[i], 1.0), GANANCIA_MAX) * tinte[i])
+	canales = [c.point(lambda v, g=ganancia[i]: min(255, int(round(v * g)))) for i, c in enumerate(im.split())]
+	nombre = "aj__" + clave.replace("/", "_")
+	Image.merge("RGB", canales).save(os.path.join(dir_tex, nombre + ".png"))
+	r["ajuste"] = {"clase": clase, "media_pack": [round(x) for x in media], "ganancia": [round(g, 2) for g in ganancia], "albedo_original": r["albedo"]}
+	r["albedo"] = nombre
+	r["tinte"] = [1, 1, 1]
+
+
 def receta(clave: str, m: dict, informe: dict, destino: str) -> dict:
 	tx = m.get("texturas", {})
 	ve = m.get("vectores", {})
@@ -136,6 +190,7 @@ def receta(clave: str, m: dict, informe: dict, destino: str) -> dict:
 				r["albedo"] = nombre
 				r["recorte"] = True
 	r.pop("_opacidad", None)
+	_acercar_al_proyecto(clave, r, dir_tex)
 	if "Impostor" in clave:
 		r["nota"] += "impostor (cartel del árbol para lejos): no se usa; "
 	return r

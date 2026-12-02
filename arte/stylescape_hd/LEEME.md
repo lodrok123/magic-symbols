@@ -47,7 +47,7 @@ Nada todavía. Se pueden colocar en un mapa con `; atrezo shd_<pieza> x y` (la l
 
 ## Qué hay aquí (todo fuera de git, unos 300 MB)
 
-`mallas/` FBX · `texturas/` PNG a 1K (las `rec__*` son el color con la opacidad metida en el alfa) · `informe.json` lo que había en Unreal ·
+`mallas/` FBX · `texturas/` PNG a 1K (las `rec__*` son el color con la opacidad metida en el alfa; las `aj__*`, la piedra y la madera acercadas al tono de las ruinas del juego: ver `OBJETIVO` y `FUERZA` en `tools/preparar_pack_ue.py`) · `informe.json` lo que había en Unreal ·
 `recetas.json` la receta simple de cada material · `materiales/` `.tres` · `mallas_res/` · `piezas/` · `indice.json` pieza → carpeta del pack,
 caja, triángulos, materiales.
 
