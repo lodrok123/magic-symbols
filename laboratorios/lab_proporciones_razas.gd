@@ -31,6 +31,9 @@ const VARIANTES: Array = [
 	# 2/12: el MODELO DE VERDAD con la proporción intermedia (Meshy «Coral Sprite», decimado por zonas y riggeado con tools/autorig_jugadora_intermedia.py).
 	# Cuerpo base descalzo, todavía sin ropa por piezas.
 	{"nombre": "MODELO NUEVO", "id": "jugadora_intermedia", "alto": 1.0},
+	# «prendas»: ids de Ropa3D que se le ponen a la figura. 2/12: la túnica y la capucha de HOY (encajadas para jugadora_base) puestas tal cual sobre el
+	# cuerpo nuevo NO se ven (Ropa3D las da por puestas, pero están hechas para otro cuerpo y otra escala): la ropa del cuerpo nuevo hay que encajarla para él.
+	# {"nombre": "NUEVO + ROPA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["tunica", "capucha"]},
 	{"nombre": "ESTILIZADA", "id": "jugadora_base", "alto": 1.0, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "EST. ALTA", "id": "jugadora_base", "alto": 1.2, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "GOBLIN", "id": "goblin_warrior_chibi", "alto": 0.85},
@@ -146,6 +149,8 @@ func _montar_figura(v: Dictionary, x: float) -> Dictionary:
 			pj.quitar_ropa(r)
 		for p in PRENDAS:
 			pj.poner_ropa(String(p))
+	for p in (v.get("prendas", []) as Array):
+		print("PRENDA %s sobre %s: %s" % [p, id, "puesta" if pj.poner_ropa(String(p)) else "NO se pudo poner"])
 	pj.set_alto(float(v["alto"]))
 	var cabeza: float = float((Pj3D.PROPORCIONES.get(id, [1.0]) as Array)[0])
 	if v.has("cabeza") and pj.proporcion != null:
