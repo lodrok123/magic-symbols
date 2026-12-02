@@ -211,6 +211,7 @@ var start_lit: bool = false          ## fogata: nace encendida
 ## que alumbrar de verdad. Multiplica la energía y abre un poco el alcance (la mitad de lo que sube).
 var mult_luz: float = 1.0
 var enciende_por_hierba: bool = false
+var mult_emision: float = 1.0           ## 3/12: cuánto se tiñe el modelo al arder. Los braseros del pack (piedra, objetos/brasero_pack.gd) lo bajan: a 1 el pedestal entero salía naranja
 var datos_fuente: Array = []            ## 24/10: [alto de las llamas, escala, radio, alto del cuerpo] propios de este brasero (si el modelo no mide lo de siempre); vacío = la fila de FUENTES
 ## Lo que el nivel hace para que el fuego de un objeto prenda la hierba: (posicion: Vector3, radio: float, viento: Vector3).
 var hierba_cerca: Callable = Callable()
@@ -2180,7 +2181,7 @@ func _pintar_tinte(k: float, hacia: Color = APAGADO) -> void:
 
 func _pintar_emision(c: Color, energia: float) -> void:
 	for m in _mats:
-		Ocluso3D.poner_emision(m[0] as Material, c, energia)
+		Ocluso3D.poner_emision(m[0] as Material, c, energia * mult_emision)
 
 
 ## Lleva el chamuscado (combustibles) o el brillo (tótem) a `destino` en FUNDIDO s.

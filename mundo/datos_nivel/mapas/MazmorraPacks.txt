@@ -1,9 +1,9 @@
 ####################
-###....##....##...##
+###..T.##..T.##.T.##
 ###....##....##...##
 ###....##....##...##
 ####g#####g#####g###
-#............T...T.#
+#.T...T.T..T.T.T.T.#
 #S.................#
 ####################
 ####################
@@ -22,24 +22,32 @@
 ;  MAZMORRA DE PRUEBA DE LOS PACKS NUEVOS (3/12/2026, Pablo: «pruébalas; nos vienen bien las antorchas; mete un poco de todo por la mazmorra»).
 ;  Es la planta de la cárcel sumicia (CarcelSumicia.txt) con una tercera celda, y dentro SOLO piezas de los packs del 2/12:
 ;  `fe_*` (Fantasy Environment) y `shd_*` (Stylescape HD), colocadas con `; atrezo`. Sirve para ver tamaño, color y luz con la cámara del juego.
-;    · Corredor (1..18, 5..6): las antorchas. En (7,5) el brasero grande del pack SOLO y a tamaño nativo; en (13,5) y (17,5) el brasero del juego (apagado y
-;      encendido) con el del pack al lado a 1,5 y a 2, para comparar. En el muro norte, la antorcha de pared del pack a tamaño nativo y a 2,5. Farol de brazo junto a la entrada.
+;    · Corredor (1..18, 5..6): dos braseros de pie del pack (13,5 apagado; 17,5 encendido) y cinco antorchas de PARED en el muro norte.
+;      La de (8,5) abre la reja de la celda del tesoro. Farol de brazo junto a la entrada. Cada celda tiene su antorcha en el muro del fondo.
 ;    · CELDA 1 (3..6, 1..3), almacén: barriles, cubo, cofre cerrado, tablas, espada y escudo.
 ;    · CELDA 2 (9..12, 1..3), tesoro: cofres abiertos, monedas, armas, cráneo.
 ;    · CELDA 3 (15..17, 1..3), la naturaleza se cuela: helecho, rocas de granito, tocón, setas que brillan, hojarasca, trébol.
 ;  Lo lanza escenas/PruebaMazmorraPacks.tscn. Fotos: herramientas/captura_mazmorra_packs.gd.
 ; ======================================================================================================================================================
 ; zona 1,1..18,6 mazmorra mezcla=0.8 rotulo=Mazmorra_packs
+; --- 3/12: los braseros son YA los del pack (objetos/brasero_pack.gd): se encienden con fuego, se apagan con agua y dan luz ---
+; de pie (el de serie en las ruinas): uno apagado y uno encendido
 ; pieza ant_medio brasero 13 5
 ; pieza ant_fondo brasero 17 5 encendido=si
-; --- antorchas del pack ---
-; atrezo fe_bigtorch_01b 7 5
-; atrezo fe_bigtorch_01b 12 5 escala=1.5
-; atrezo fe_bigtorch_01b 18 5 escala=2
-; atrezo fe_torch_01a 5 4 dz=0.42 dy=0.45
-; atrezo fe_torch_01a 9 4 dz=0.42 dy=0.6 escala=2.5
-; atrezo fe_torch_01a 3 5 dz=-0.3 escala=2
-; atrezo fe_streetlight_01a 2 5 dz=-0.5
+; de PARED, repartidas por el muro norte del corredor (la casilla queda libre para pasar)
+; pieza ap_entrada brasero 2 5 modelo=pared encendido=si
+; pieza ap_celda1 brasero 6 5 modelo=pared
+; pieza ap_reja brasero 8 5 modelo=pared
+; pieza ap_celda2 brasero 11 5 modelo=pared encendido=si
+; pieza ap_celda3 brasero 15 5 modelo=pared
+; y una en el muro del fondo de cada celda
+; pieza ap_almacen brasero 5 1 modelo=pared encendido=si
+; pieza ap_tesoro brasero 11 1 modelo=pared
+; pieza ap_natura brasero 16 1 modelo=pared encendido=si
+; la celda del tesoro está cerrada con una reja: se abre al encender la antorcha de pared de su izquierda (8,5)
+; pieza reja_tesoro puerta 10 4 modelo=reja
+; puzle abre_tesoro cuando=ap_reja.encendido hace=reja_tesoro.abrir
+; atrezo fe_streetlight_01a 3 5 dz=-0.5
 ; --- corredor: suelo, restos ---
 ; atrezo shd_cobblestone_base_floor_broken_01 4 6 dy=0.01
 ; atrezo shd_cobblestone_base_floor_broken_03 10 6 dy=0.01 giro=70
@@ -48,7 +56,7 @@
 ; atrezo shd_stone_fence_01 15 6 dz=0.6
 ; atrezo shd_stone_fence_03 16 6 dz=0.6 dx=-0.3
 ; atrezo shd_animalskull_01 12 6 dx=0.3 dz=0.4
-; atrezo shd_granite_rocks_01 8 5 dz=-0.5
+; atrezo shd_granite_rocks_01 9 5 dz=-0.5
 ; atrezo fe_rock_01 14 6 dz=0.5 escala=2
 ; atrezo fe_barrel01 18 6 dx=0.3 dz=0.3
 ; atrezo fe_barrel02 18 6 dx=-0.4 dz=0.4

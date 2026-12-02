@@ -1,0 +1,93 @@
+class_name BraseroPack
+extends RefCounted
+## BRASEROS Y ANTORCHAS DE LAS RUINAS CON EL MODELO DEL PACK (3/12/2026, Pablo: «nos vienen bien las antorchas que hay» y «hay antorchas de
+## pared que puedes repartir»). Viste un brasero YA montado (el Reactivo3D de la letra «T») con una pieza del pack «Fantasy Environment»:
+##   pie    `fe_bigtorch_01b`: cesto de hierro sobre pedestal de piedra. Es el brasero de las ruinas de serie.
+##   pared  `fe_torch_01a`: cesto con soporte, colgado del muro que toca la casilla. La casilla queda libre para pasar.
+## Solo cambia el modelo (Reactivo3D.cambiar_visual): sigue siendo el mismo brasero, que se enciende con fuego, se apaga con agua, da luz y
+## dispara las reglas `; puzle … cuando=<id>.encendido`. Si el pack no está en esta máquina (va fuera de git) no hace nada: queda el del juego.
+## En el mapa: `; pieza <id> brasero x y modelo=pared` (o `modelo=pie`, o `modelo=juego` para el de siempre). Lo llaman PruebaTest2 (todas las
+## «T» de un nivel de estilo ruinas) y Puzle (la clave `modelo`).
+
+const RUTA: String = "res://arte/fantasy_env/piezas/%s.tscn"
+const S: float = 2.3
+## modelo -> [pieza, escala (uniforme: los assets no se deforman), datos de fuente = alto de las llamas, escala de la llama, radio, alto del cuerpo]
+## Tamaños medidos en escenas/PruebaMazmorraPacks: el de pie a 1,8 iguala al brasero del juego; el de pared a 2,5 se lee desde la cámara.
+const MODELOS: Dictionary = {
+	"pie": ["fe_bigtorch_01b", 1.8, [1.52, 0.6, 0.13, 1.7]],
+	"pared": ["fe_torch_01a", 2.5, [1.50, 0.5, 0.10, 1.8]],
+}
+## Antorcha de pared: a qué altura queda su pivote y cuánto se separa del centro del muro (media anchura del muro grueso del pack de ruinas).
+const PARED_ALTO: float = 0.80
+const PARED_SALIENTE: float = 0.42
+## Cuánto se tiñe de naranja el modelo al arder (1 = como el brasero de metal del juego; ahí el pedestal de piedra entero salía naranja).
+const EMISION_AL_ARDER: float = 0.2
+const PARED_SALIENTE_FINO: float = 0.16     ## con los muros finos (0,29 u de grueso)
+## Lado del muro -> [casilla vecina, giro en grados]. La pieza mira al sur tal cual (soporte al norte).
+const LADOS: Array = [[Vector2i(0, -1), 0.0], [Vector2i(-1, 0), 90.0], [Vector2i(1, 0), -90.0], [Vector2i(0, 1), 180.0]]
+
+
+static func disponible(modelo: String = "pie") -> bool:
+	return MODELOS.has(modelo) and ResourceLoader.exists(RUTA % String(MODELOS[modelo][0]))
+
+
+## Viste `br` con el modelo. `mundo` es la maqueta (para saber dónde hay muro) y `celda` la casilla del brasero. Devuelve false si no pudo.
+static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: Vector2i = Vector2i.ZERO) -> bool:
+	if br == null or not disponible(modelo):
+		return false
+	var m: Array = MODELOS[modelo]
+	var pieza: Node3D = (load(RUTA % String(m[0])) as PackedScene).instantiate() as Node3D
+	var visual := Node3D.new()
+	visual.name = "visual_" + String(m[0])
+	visual.add_child(pieza)
+	pieza.scale = Vector3.ONE * float(m[1])
+	if modelo == "pared":
+		# El brasero ENTERO se va al muro (no solo su dibujo): así la llama, la luz y la caja de acierto están donde se ve la antorcha, y todo lo
+		# que pregunta «qué hay en esta casilla» por la posición (las flechas, los haces) deja de encontrarla en mitad del pasillo. Probado el 3/12:
+		# moviendo solo el dibujo, una flecha lanzada desde su casilla chocaba con ella nada más salir. Su `celda` (la del mapa) no cambia: las
+		# reglas `; puzle` la siguen encontrando por ahí.
+		var lado: Array = _lado_con_muro(mundo, celda)
+		var hacia := Vector3(float((lado[0] as Vector2i).x), 0.0, float((lado[0] as Vector2i).y))
+		var gruesos: bool = mundo != null and bool(mundo.get("ruinas_muros_gruesos"))
+		br.position += hacia * (S - (PARED_SALIENTE if gruesos else PARED_SALIENTE_FINO))
+		visual.position = Vector3(0.0, PARED_ALTO, 0.0)
+		visual.rotation.y = deg_to_rad(float(lado[1]))
+	br.mult_emision = EMISION_AL_ARDER
+	br.cambiar_visual(visual, m[2])
+	br.set_meta("modelo_pack", modelo)
+	if modelo == "pared":
+		# La casilla queda libre: fuera el cuerpo sólido que la maqueta le puso al brasero de pie (con él, ni se pasaba ni salía una flecha
+		# lanzada desde esa casilla) y fuera la marca de casilla bloqueada. Se repite un poco después por si el cuerpo aún no estaba montado.
+		_liberar_casilla(mundo, br, celda)
+		if br.is_inside_tree():
+			for espera in [0.3, 1.5]:
+				br.get_tree().create_timer(float(espera)).timeout.connect(func() -> void:
+					if is_instance_valid(br):
+						_liberar_casilla(mundo, br, celda))
+	return true
+
+
+static func _liberar_casilla(mundo: Object, br: Reactivo3D, celda: Vector2i) -> void:
+	if mundo == null or not is_instance_valid(mundo):
+		return
+	if "_bloqueadas" in mundo:
+		(mundo.get("_bloqueadas") as Dictionary).erase(celda)
+	var solidos: Node = (mundo as Node).get_node_or_null("Solidos") if mundo is Node else null
+	if solidos != null:
+		var p: Vector3 = Terreno3D.centro_de(celda, 0.0)
+		for cuerpo in solidos.get_children():
+			if cuerpo is StaticBody3D and Vector2(cuerpo.global_position.x - p.x, cuerpo.global_position.z - p.z).length() < 0.6:
+				cuerpo.remove_from_group("bloquea")        # ya: la fuente de solidez por nodos lo cuenta mientras siga en el grupo
+				cuerpo.queue_free()
+				br.set_meta("cuerpos_quitados", int(br.get_meta("cuerpos_quitados", 0)) + 1)
+	Terreno3D.liberar_celda(celda)
+
+
+## El primer lado de la casilla que da a un muro (`#`), empezando por el norte, que es el que se ve desde la cámara.
+static func _lado_con_muro(mundo: Object, celda: Vector2i) -> Array:
+	if mundo != null and mundo.has_method("_letra") and mundo.has_method("_en_mapa"):
+		for lado in LADOS:
+			var c: Vector2i = celda + (lado[0] as Vector2i)
+			if bool(mundo.call("_en_mapa", c)) and String(mundo.call("_letra", c)) == "#":
+				return lado
+	return LADOS[0]
