@@ -260,7 +260,7 @@ static func _lote_de_escena(m: Node, id: String, copias: Array, S: float) -> int
 		if m.transparencia_jugador:
 			for i in range(malla.get_surface_count()):
 				var sm: Material = malla.surface_get_material(i)
-				if sm != null:
+				if sm != null and not (sm is ShaderMaterial):      # (2/12: el material maestro del pack no se convierte ni se tiñe)
 					var conv: Material = Ocluso3D.convertir(sm.duplicate() as Material)
 					if conv is ShaderMaterial:
 						(conv as ShaderMaterial).set_shader_parameter("color", ((conv as ShaderMaterial).get_shader_parameter("color") as Color) * TINTE_LOSA)

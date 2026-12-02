@@ -59,6 +59,8 @@ var _mats: Dictionary = {}
 
 
 func _initialize() -> void:
+	# el shader maestro declara el global del círculo de transparencia (Ocluso3D): que exista antes de cargarlo
+	RenderingServer.global_shader_parameter_add("oc_jugador", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO)
 	for d in [MATERIALES, MALLAS_RES, PAREDES.RUTA]:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(d))
 	if not ResourceLoader.exists(MALLAS + "SM_Wall_04.fbx"):
@@ -245,13 +247,10 @@ func _material(m: String) -> Material:
 	if _mats.has(m):
 		return _mats[m]
 	var r: Array = RECETAS.get(m, [])
-	if r.is_empty():
-		_mats[m] = null
-		return null
-	var mat := StandardMaterial3D.new()
-	mat.resource_name = m
 	var modo: String = String(r[3]) if r.size() > 3 else "beige"
 	if modo == "hiedra":
+		var mat := StandardMaterial3D.new()
+		mat.resource_name = m
 		# hojas en tarjetas: recorte por alfa, las dos caras, sin normal ni AORM
 		mat.albedo_texture = load(TEX + r[0] + ".png")
 		mat.albedo_color = TINTE_HIEDRA
@@ -262,28 +261,58 @@ func _material(m: String) -> Material:
 		ResourceSaver.save(mat, MATERIALES + m + ".tres")
 		_mats[m] = load(MATERIALES + m + ".tres")
 		return _mats[m]
-	mat.albedo_texture = _beige(r[0]) if modo == "beige" else (_losa_juntas(r[0], r[1]) if modo == "losa" else load(TEX + r[0] + ".png"))
-	mat.normal_enabled = true
-	mat.normal_texture = load(TEX + r[1] + ".png")
-	var orm: Texture2D = load(TEX + r[2] + ".png")
-	mat.ao_enabled = true
-	mat.ao_texture = orm
-	mat.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
-	mat.roughness = 1.0
-	mat.roughness_texture = orm
-	mat.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
-	mat.metallic = 0.0
-	if modo == "losa":
-		# 25/11: con la rugosidad del AORM el suelo brillaba como mojado (reflejos del cielo en una superficie grande y plana): mate.
-		mat.roughness_texture = null
-		mat.roughness = 1.0
-		mat.albedo_color = COLOR_LOSAS       # 25/11: calibrado en pantalla contra el ladrillo del muro
-		# 2.º (Pablo: «el suelo parece lavado, las juntas muy tenues»): la oclusión del AORM también con luz directa y más relieve: las juntas se leen.
-		mat.ao_light_affect = AO_LOSAS
-		mat.normal_scale = RELIEVE_LOSAS
-	ResourceSaver.save(mat, MATERIALES + m + ".tres")
+	# 2/12/2026 (Pablo: «los shaders del pack no están metidos; haz que se parezca TODO lo posible al pack»): el material MAESTRO del pack portado
+	# (presentacion/piedra_stylescape.gdshader) con las texturas ORIGINALES y los valores de cada instancia de Unreal (informe.json sobre los de
+	# serie del padre, informe_padres.json). Antes: StandardMaterial3D con el color sustituido por un tono liso (`_beige`, `_losa_juntas`).
+	var maestro: ShaderMaterial = _material_maestro(m)
+	if maestro == null:
+		_mats[m] = null
+		return null
+	ResourceSaver.save(maestro, MATERIALES + m + ".tres")
 	_mats[m] = load(MATERIALES + m + ".tres")
 	return _mats[m]
+
+
+## Parámetro de Unreal -> uniform de piedra_stylescape.gdshader.
+const UE_ESCALARES: Dictionary = {"Spec Power": "spec_potencia", "Roughness Power": "rug_potencia", "AO Power": "ao_potencia", "Normal Flatness": "normal_plana",
+	"Top Layer Opacity": "capa_opacidad", "Top Layer Tiling": "capa_mosaico", "Blend Normal": "capa_mezcla_normal", "Top Layer Min Blend": "capa_min",
+	"Top Layer Max Blend": "capa_max", "Top Layer Specular": "capa_spec", "Top Layer Roughness Contrast": "capa_rug_contraste",
+	"Top Layer Roughness Min": "capa_rug_min", "Top Layer Roughness Max": "capa_rug_max", "Top Layer Normal Softness": "capa_normal_suave", "Desaturation": "capa_desaturacion"}
+const UE_VECTORES: Dictionary = {"Tint": "tinte", "Top Layer Tint": "capa_tinte"}
+const UE_TEXTURAS: Dictionary = {"Diffuse": "tex_color", "Normal": "tex_normal", "AO_R_S": "tex_aors", "Top Layer Diffuse": "capa_color", "Top Layer Normal": "capa_normal"}
+const SHADER_MAESTRO: String = "res://presentacion/piedra_stylescape.gdshader"
+var _informe: Dictionary = {}
+var _padres: Dictionary = {}
+
+
+func _material_maestro(m: String) -> ShaderMaterial:
+	if _informe.is_empty():
+		_informe = JSON.parse_string(FileAccess.get_file_as_string("res://arte/stylescape/informe.json"))
+		_padres = JSON.parse_string(FileAccess.get_file_as_string("res://arte/stylescape/informe_padres.json"))
+	var info: Dictionary = (_informe["materiales"] as Dictionary).get(m, {})
+	if info.is_empty() or String(info.get("padre", "")) != "M_RuinsMaster":
+		return null
+	var padre: Dictionary = (_padres["padres"] as Dictionary)["M_RuinsMaster"]
+	var mat := ShaderMaterial.new()
+	mat.resource_name = m
+	mat.shader = load(SHADER_MAESTRO) as Shader
+	for grupo in ["texturas", "escalares", "vectores"]:
+		var valores: Dictionary = (padre[grupo] as Dictionary).duplicate()
+		valores.merge(info.get(grupo, {}) as Dictionary, true)
+		for k in valores:
+			if grupo == "texturas" and UE_TEXTURAS.has(k):
+				var ruta: String = TEX + String(valores[k]) + ".png"
+				if ResourceLoader.exists(ruta):
+					mat.set_shader_parameter(String(UE_TEXTURAS[k]), load(ruta))
+				else:
+					print("AVISO  %s: falta la textura %s" % [m, ruta])
+			elif grupo == "escalares" and UE_ESCALARES.has(k):
+				mat.set_shader_parameter(String(UE_ESCALARES[k]), float(valores[k]))
+			elif grupo == "vectores" and UE_VECTORES.has(k):
+				var v: Array = valores[k]
+				mat.set_shader_parameter(String(UE_VECTORES[k]), Color(float(v[0]), float(v[1]), float(v[2])).linear_to_srgb())      # en Unreal van en lineal
+	mat.set_shader_parameter("u_por_metro", ESCALA)
+	return mat
 
 
 func _xf(n: Node, raiz: Node) -> Transform3D:

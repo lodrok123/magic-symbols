@@ -4880,6 +4880,8 @@ func _poner_escena(id: String, c: Vector2i, t: Transform3D, bloquea: bool) -> No
 				continue
 			for s in range(mi.mesh.get_surface_count()):
 				var m: Material = mi.get_active_material(s)
+				if m is ShaderMaterial:
+					continue          # 2/12: el material maestro del pack (piedra_stylescape.gdshader) ya trae el círculo de transparencia: se queda tal cual (y compartido)
 				if m != null:
 					var conv: Material = Ocluso3D.convertir(m.duplicate() as Material)
 					if id.begins_with("ss_") and String(n.get_meta("categoria", "")) == "muro" and conv is ShaderMaterial:      # 25/11: el musgo, solo en los muros (no en losas, hiedra ni cajas)

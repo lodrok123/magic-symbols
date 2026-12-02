@@ -77,8 +77,12 @@ const ZONAS: Dictionary = {
 		# 2/12 (Pablo: «tonos grisáceos»): luz casi NEUTRA, con un punto cálido (antes sol 0,96·0,88·0,76 y rebote 0,42·0,38·0,36: teñían la piedra
 		# de pardo). Con una luz fría del todo (0,93·0,94·0,95) el gris salía de cemento y el muro verdoso. Lo cálido lo ponen los braseros.
 		# 2/12, 2.º (Pablo: «sin sensación de profundidad»): el sol baja de −70° a −52°: casi cenital no daba claroscuro a las juntas ni sombra a los muros.
-		"sol_color": Color(0.97, 0.94, 0.90), "sol_energia": 0.75, "sol_pitch": -52.0, "sol_yaw": 15.0,      # (probado yaw 160, sombras hacia la cámara: daba reflejos blancos en el agua)
-		"ambiente_arriba": Color(0.74, 0.74, 0.75), "ambiente_abajo": Color(0.40, 0.39, 0.38), "ambiente_energia": 0.55,
+		# 2/12, 3.º (Pablo: «que se parezca TODO lo posible al pack»): como en las imágenes del pack, SOL DURO y de lado (yaw 55: las sombras de los muros
+		# caen de costado sobre el suelo; con 15 caían detrás del muro y no se veían; con 100 y 160 el agua daba reflejos blancos y la cara de los muros
+		# que mira a la cámara quedaba negra), más fuerte (0,75 -> 1,25), ambiente más bajo (0,55 -> 0,42) y borde de sombra más nítido.
+		"sol_color": Color(1.0, 0.95, 0.88), "sol_energia": 1.25, "sol_pitch": -48.0, "sol_yaw": 55.0,
+		"ambiente_arriba": Color(0.70, 0.74, 0.80), "ambiente_abajo": Color(0.40, 0.39, 0.38), "ambiente_energia": 0.42,
+		"sombra_blur": 0.7,
 	},
 	# Cueva (23/10, docs/PLAN_BOSQUE_EOW.md §6): casi a oscuras. Un sol frío y débil (la luz que entra por arriba) y un ambiente bajo y azulado;
 	# lo que de verdad alumbra son los braseros y los cristales, que con este fondo se notan.

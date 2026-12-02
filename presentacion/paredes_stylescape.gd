@@ -312,7 +312,7 @@ static func _caja_pieza(id: String) -> AABB:
 
 ## --- la piedra de la trampa, como la de los muros ---
 const SHADER_PIEDRA = preload("res://presentacion/piedra_ruinas.gdshader")
-const TEX_PIEDRA: String = "res://arte/stylescape/texturas/T_WallTrim_NoMoss_D_beige.res"
+const TEX_PIEDRA: String = "res://arte/stylescape/texturas/T_WallTrim_NoMoss_D.png"      ## 2/12: la textura ORIGINAL del pack (antes la horneada, `_beige.res`)
 static var _color_piedra: Color = Color(0.0, 0.0, 0.0, 0.0)
 static var _lum_tex: Dictionary = {}       ## textura -> luminancia media de su piedra (lineal)
 
