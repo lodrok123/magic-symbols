@@ -1632,6 +1632,19 @@ class PuertaPuzle extends Node3D:
 	## 28/10 (Gruta Batida, `modelo=reja`): REJA de barrotes de hierro que DEJA VER lo que hay detrás (un brasero, una cuerda, la marca de un guardián) y sin rótulo.
 	## Tapa la casilla igual que la losa (para a la jugadora y a las flechas, que se paran en ella) y se hunde al abrir.
 	func _poner_reja() -> void:
+		# 3/12/2026 (decisión de Pablo, DIARIO): la REJA modelada que ya existía (PiezaPuzle3D «reja»: marco de piedra con escudo y hoja de barrotes con
+		# cerrojo) en vez de los siete barrotes sueltos. La hoja es lo que se hunde al abrir; el marco se queda. Sin modelos, los barrotes de siempre.
+		if PiezaPuzle3D.usar_modelos:
+			var pieza: PiezaPuzle3D = PiezaPuzle3D.crear("reja")
+			var hoja: Node3D = pieza.find_child("hoja", true, false) as Node3D if pieza != null else null
+			if hoja != null:
+				pieza.sonido = false
+				add_child(pieza)
+				_losa = hoja
+				_y0 = 0.0
+				return
+			if pieza != null:
+				pieza.free()
 		var reja := Node3D.new()
 		reja.name = "reja"
 		var mat := StandardMaterial3D.new()

@@ -124,6 +124,8 @@ func _dibujar() -> void:
 		_cuerpo = (load(PLACA_CUEVA) as PackedScene).instantiate() as Node3D
 		add_child(_cuerpo)
 		return
+	if USAR_PIEZA and PiezaPuzle3D.usar_modelos and _dibujar_pieza():
+		return
 	_mat = StandardMaterial3D.new()
 	_mat.albedo_color = COLOR[modo]
 	_mat.roughness = 0.6
@@ -154,6 +156,33 @@ func _dibujar() -> void:
 		cuerpo_malla.position = Vector3(0.0, ALTO_BOTON * 0.55 + ALTO_BOTON * 0.225, 0.0)
 	cuerpo_malla.material_override = _mat
 	add_child(cuerpo_malla)
+
+
+## 3/12/2026 (decisión de Pablo, DIARIO: «los pulsadores modelados se usan como interruptores»): fuera de las ruinas y de la Cueva el pulsador
+## era un cilindro de color y la placa una losa ocre. Ahora se dibujan con las piezas que ya existían para ellos (PiezaPuzle3D): el BOTÓN con
+## pedestal de piedra, teñido según el modo (magia rojo, agua azul), y la PLACA con su runa, que se enciende al pisarla. La placa de PESO usa
+## `placa_peso`. El hundimiento, el brillo y la vuelta los hace la propia pieza (sus estados); el sonido y los rótulos siguen siendo los de aquí.
+## `USAR_PIEZA = false` vuelve a los cilindros. Las pruebas sin modelos (`PiezaPuzle3D.usar_modelos = false`) tampoco pasan por aquí.
+const USAR_PIEZA: bool = true
+var _pieza: PiezaPuzle3D = null
+func _dibujar_pieza() -> bool:
+	if modo == "presencia" and peso_min > 0:
+		if not ResourceLoader.exists(PLACA_PESO):
+			return false
+		_cuerpo = (load(PLACA_PESO) as PackedScene).instantiate() as Node3D
+		add_child(_cuerpo)
+		encajar(_cuerpo, Terreno3D.casilla * 0.8)
+		return true
+	var familia: String = "placa" if modo == "presencia" else "pulsador"
+	var p: PiezaPuzle3D = PiezaPuzle3D.crear(familia, {} if modo == "presencia" else {"tinte": modo})
+	if p == null:
+		return false
+	p.sonido = false
+	add_child(p)
+	_pieza = p
+	_cuerpo = p.find_child("tapa" if modo == "presencia" else "boton", true, false) as Node3D
+	_mat = StandardMaterial3D.new()          # (sin dibujar: `_rechazar` lo pide para el temblor del botón)
+	return true
 
 
 ## Las piezas de las ruinas (ver `modelo_por_defecto`). false si falta alguna: se dibuja como siempre.
@@ -298,7 +327,9 @@ func _disparar(como: String) -> void:
 	veces += 1
 	Sfx.play(self, "boton_clic")     # 13/11 (inventario SFX): antes no sonaba
 	_t_rearme = rearme
-	if _cuerpo != null:
+	if _pieza != null:
+		_pieza.poner_estado("hundida" if modo == "presencia" else "hundido")      # 3/12: la pieza modelada se hunde y se enciende sola
+	elif _cuerpo != null:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
 		_hundimiento_visual = (0.12 if modo != "presencia" else HUNDIDO_PLACA)* (clampf(float(peso_en_casilla())/float(peso_min),0.35,1.25) if peso_min>0 else 1.0)
 		if _tween_hundimiento != null and _tween_hundimiento.is_valid(): _tween_hundimiento.kill()
@@ -347,7 +378,9 @@ func _rotulo(texto: String, color: Color) -> void:
 
 func _rearmar() -> void:
 	activo = false
-	if _cuerpo != null:
+	if _pieza != null:
+		_pieza.poner_estado("arriba")
+	elif _cuerpo != null:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
 		if _tween_hundimiento != null and _tween_hundimiento.is_valid(): _tween_hundimiento.kill()
 		_tween_hundimiento = create_tween()
