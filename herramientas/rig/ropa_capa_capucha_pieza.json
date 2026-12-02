@@ -10,7 +10,12 @@
 		"1/12, 2.ª pasada: cuello de 1,20 a 1,14 (y la parte alta de la capelina a 1,04, el paso de cabeza a torso a 1,06–1,18): la V del ribete tapaba la barbilla",
 		"con la cabeza a 0,80. Tras encajar, `tools/punta_capucha_pieza.py <carpeta> -0.36 0.3` pone la punta entera en Head y la recoge hacia la espalda (z ≥ −0,44).",
 		"1/12, 3.ª pasada (Pablo: «ajusta la capelina con los brazos arriba»): `brazo.peso` de 0,9 a 0,45. Sin muelles (quitarían la cabeza a la capucha), con 0,9 los",
-		"lados de la capelina subían con el brazo hasta taparle la cara; a cambio el brazo atraviesa algo más la tela al moverlo."
+		"lados de la capelina subían con el brazo hasta taparle la cara; a cambio el brazo atraviesa algo más la tela al moverlo.",
+		"2/12, 4.ª pasada (Pablo: «arréglalos», los cruces de prueba_ropa_capa): el paso de pesos va en `tools/punta_capucha_pieza.py <carpeta> -0.36 0.3 0.45 0 0.065`.",
+		"La capelina (bajo 1,05, fundido hasta 1,15) cuelga de Spine2: sin antebrazo, cadera, muslos ni cabeza (al girar la cabeza ya no se mueve); hombro + brazo",
+		"solo en su lado y como mucho 0,45; la falda se abre 6,5 cm en el borde y el centro de delante baja 2,5 cm. De 13 fallos a 5: quedan el antebrazo al",
+		"correr, lanzar y en la voltereta (1–2,4 cm). Probado y descartado: seguir a la cadera (peor en idle), seguir al muslo (peor andando), brazo 0,6 (peor andando",
+		"y con los brazos arriba) y abrir 8 cm (igual que 6,5)."
 	],
 	"capa": {
 		"tris": 9000,
