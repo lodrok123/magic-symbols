@@ -307,6 +307,13 @@ uniform float relieve_arena_k = 0.5;
 // (usa_normal_tierra = 0) la tierra usa el relieve genérico de arriba, como siempre.
 uniform sampler2D normal_tierra : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float usa_normal_tierra = 0.0;
+// 2/12/2026 (ruinas; Pablo: «las texturas como pintadas, sin profundidad»): relieve PROPIO de la piedra, sacado de sus losas (la junta hundida).
+// Con él la piedra se muestrea UNA vez (sin la segunda copia girada que se usa contra la repetición: sobre losas se leía como otro enlosado
+// en diagonal pintado encima), a su propio tamaño (`tam_piedra`, u por repetición), y el ruido genérico casi se apaga en ella.
+uniform sampler2D normal_piedra : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float usa_normal_piedra = 0.0;
+uniform float tam_piedra = 4.6;
+uniform float relieve_piedra_k = 1.8;     // cuánto se marca el bisel de las losas (1 = el del mapa de normales)
 vec3 muestra(sampler2D t, vec2 p, float mezcla) {
 	vec2 q = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 0.73 + vec2(0.37, 0.11);
 	return mix(texture(t, p).rgb, texture(t, q).rgb, mezcla);
@@ -459,7 +466,8 @@ void fragment() {
 	}
 	vec2 t = pm_tex / tam_tex;
 	float m = smoothstep(0.3, 0.7, r.b);
-	vec3 losa = mp(t, m);
+	vec2 tp = usa_normal_piedra > 0.5 ? pm_tex / tam_piedra : t;
+	vec3 losa = mp(tp, usa_normal_piedra > 0.5 ? 0.0 : m);
 	if (ruina_integrada && junta_piedra > 0.0) {
 		// El sedimento ocupa primero los tonos hundidos de la losa y deja visibles las caras claras.
 		float cerca_ruina = 1.0 - smoothstep(4.0, 8.0, distance(pm.xz, centro_ruina));
@@ -500,7 +508,7 @@ void fragment() {
 		float relieve_piedra = mix(1.0, 0.28, junta_piedra);
 		vec3 cg = mc(t, m);
 		vec3 cb = mt(t, m);
-		vec3 ca = mp(t, m);
+		vec3 ca = losa;          // 2/12: la misma muestra de piedra de arriba (antes `mp(t, m)`, que era idéntica; con relieve propio era la copia girada «fantasma»)
 		vec2 fino = texture(campo, c / lado * 3.7).rg;                           // ruido fino del filo (campo se repite)
 		float pw;
 		float sdp;
@@ -692,6 +700,10 @@ void fragment() {
 		vec2 g2 = transpose(giro) * (texture(normal_tierra, giro * t * 0.73 + vec2(0.37, 0.11)).xy * 2.0 - 1.0);
 		vec2 gt = mix(g1, g2, m);
 		nr = normalize(vec3(mix(nr.xy, gt + nr.xy * 0.3, w.b), 1.0));
+	}
+	if (usa_normal_piedra > 0.5) {
+		vec2 gp = texture(normal_piedra, tp).xy * 2.0 - 1.0;
+		nr = normalize(vec3(mix(nr.xy, gp * relieve_piedra_k + nr.xy * 0.12, w.a), 1.0));
 	}
 	// 14/11: `relieve_hierba` suma relieve SOLO en la hierba (w.r); 0 en todos los niveles salvo los que lo pidan (Monte Sumicio).
 	float fuerza = rugosidad * (0.5 + 0.5 * (w.g + w.b) + 0.8 * w.a + relieve_hierba * w.r) * (1.0 - he);
@@ -2102,6 +2114,11 @@ func _construir_suelo(dibujar: bool = true) -> void:
 	# (herramientas/generar_piezas_stylescape.gd las crea; sin ellas, las de siempre).
 	if estilo == "ruinas" and ResourceLoader.exists(LOSAS_RUINAS):
 		mat_suelo.set_shader_parameter("t_piedra", load(LOSAS_RUINAS) as Texture2D)
+		# 2/12: el relieve de esas losas (juntas hundidas) y su tamaño: 3 losas en 1,5 casillas = dos losas por casilla (antes 1,53 u cada una).
+		if ResourceLoader.exists(LOSAS_RUINAS_NORMAL):
+			mat_suelo.set_shader_parameter("normal_piedra", load(LOSAS_RUINAS_NORMAL) as Texture2D)
+			mat_suelo.set_shader_parameter("usa_normal_piedra", 1.0)
+			mat_suelo.set_shader_parameter("tam_piedra", S * TAM_LOSAS_RUINAS)
 	# Borde de hierba (15/10, DIARIO 84): si no está la textura el shader no pinta nada (borde_fuerza = 0).
 	if ResourceLoader.exists(SUELO + "hierba_borde.png"):
 		mat_suelo.set_shader_parameter("t_borde", load(SUELO + "hierba_borde.png") as Texture2D)
@@ -4651,6 +4668,8 @@ func _decor_lostcave(c: Vector2i) -> void:
 
 ## --- 25/11: estilo «ruinas»: muros finos del pack Stylescape: Ruins en los `#` que tocan suelo (presentacion/paredes_stylescape.gd) ---
 const PAREDES_SS = preload("res://presentacion/paredes_stylescape.gd")
+const LOSAS_RUINAS_NORMAL: String = "res://arte/stylescape/texturas/losas_piedra_ruinas_normal.res"      ## 2/12: su relieve (generar_piezas_stylescape.gd)
+const TAM_LOSAS_RUINAS: float = 1.5      ## casillas que mide una repetición de la textura (3 × 3 losas): 1,5 = dos losas por casilla · 2,0 = como antes
 const LOSAS_RUINAS: String = "res://arte/stylescape/texturas/losas_piedra_ruinas.res"      ## 25/11: las losas del suelo con el tono de los muros (estilo «ruinas»)
 ## Musgo de ruina (el `musgo_ruina` del shader común, el mismo verde que el arco en ruinas del Bosque) en los muros del pack. El arco usa 0,92;
 ## en estos muros cubría casi todo y se perdía el beige: 0,5.

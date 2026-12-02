@@ -76,7 +76,8 @@ const ZONAS: Dictionary = {
 	"mazmorra": {
 		# 2/12 (Pablo: «tonos grisáceos»): luz casi NEUTRA, con un punto cálido (antes sol 0,96·0,88·0,76 y rebote 0,42·0,38·0,36: teñían la piedra
 		# de pardo). Con una luz fría del todo (0,93·0,94·0,95) el gris salía de cemento y el muro verdoso. Lo cálido lo ponen los braseros.
-		"sol_color": Color(0.97, 0.94, 0.90), "sol_energia": 0.75, "sol_pitch": -70.0, "sol_yaw": 15.0,
+		# 2/12, 2.º (Pablo: «sin sensación de profundidad»): el sol baja de −70° a −52°: casi cenital no daba claroscuro a las juntas ni sombra a los muros.
+		"sol_color": Color(0.97, 0.94, 0.90), "sol_energia": 0.75, "sol_pitch": -52.0, "sol_yaw": 15.0,      # (probado yaw 160, sombras hacia la cámara: daba reflejos blancos en el agua)
 		"ambiente_arriba": Color(0.74, 0.74, 0.75), "ambiente_abajo": Color(0.40, 0.39, 0.38), "ambiente_energia": 0.55,
 	},
 	# Cueva (23/10, docs/PLAN_BOSQUE_EOW.md §6): casi a oscuras. Un sol frío y débil (la luz que entra por arriba) y un ambiente bajo y azulado;

@@ -130,6 +130,7 @@ func _losas_ruinas() -> bool:
 		print("FALLO  no está %s" % origen)
 		return false
 	im.convert(Image.FORMAT_RGB8)
+	var alt: Image = _altura_losas(im)          # 2/12: antes de teñir (la altura sale de la luminancia del dibujo original)
 	var media := Color(0, 0, 0)
 	var chica: Image = im.duplicate()
 	chica.resize(64, 64, Image.INTERPOLATE_BILINEAR)
@@ -142,12 +143,54 @@ func _losas_ruinas() -> bool:
 	for yy in range(im.get_height()):
 		for xx in range(im.get_width()):
 			var p: Color = im.get_pixel(xx, yy).srgb_to_linear()
-			im.set_pixel(xx, yy, Color(minf(p.r * k.x, 1.0), minf(p.g * k.y, 1.0), minf(p.b * k.z, 1.0)).linear_to_srgb())
+			# 2/12: la junta, más oscura (hundida no recibe luz): sin esto el relieve solo se leía con luz rasante
+			var hj: float = alt.get_pixel(xx * LADO_ALTURA / im.get_width(), yy * LADO_ALTURA / im.get_height()).r
+			var o: float = lerpf(JUNTA_OSCURA, 1.0, hj)
+			im.set_pixel(xx, yy, Color(minf(p.r * k.x * o, 1.0), minf(p.g * k.y * o, 1.0), minf(p.b * k.z * o, 1.0)).linear_to_srgb())
 	im.generate_mipmaps()
 	var ruta: String = TEX + "losas_piedra_ruinas.res"
 	ResourceSaver.save(ImageTexture.create_from_image(im), ruta)
+	_normal_losas(alt)
 	print("OK     losas del suelo teñidas: %s (media de las losas %s -> muro %s)" % [ruta, media.linear_to_srgb(), muro.linear_to_srgb()])
 	return true
+
+
+## 2/12/2026 (Pablo: «veo las texturas como pintadas, sin ninguna sensación de profundidad, como un panel pintado encima»): RELIEVE de las losas
+## del suelo. El suelo pintado no tenía relieve propio: llevaba el ruido genérico (un craquelado que cruzaba losas y juntas por igual). De la
+## luminancia del dibujo sale una ALTURA (la junta, oscura, queda hundida; la cara de la losa, plana arriba) y de ella un mapa de normales que
+## se repite sin costura (`losas_piedra_ruinas_normal.res`; lo usa el shader del suelo con `usa_normal_piedra`).
+const LADO_ALTURA: int = 512
+const JUNTA_LUM: Vector2 = Vector2(0.46, 0.64)     ## luminancia (sRGB) del fondo de la junta y de donde empieza la cara (medido: junta < 0,55, cara > 0,63)
+const RELIEVE_LOSAS_SUELO: float = 5.0            ## pendiente del bisel de la losa: más = junta más honda
+const JUNTA_OSCURA: float = 0.74                  ## (con 0,5 la junta salía como una raya de tinta negra) por cuánto se multiplica el color en el fondo de la junta
+
+
+## La altura (0 junta · 1 cara) de las losas, LADO_ALTURA × LADO_ALTURA, suavizada para que el canto de la losa sea un bisel y no un escalón.
+func _altura_losas(original: Image) -> Image:
+	var g: Image = original.duplicate()
+	g.resize(LADO_ALTURA, LADO_ALTURA, Image.INTERPOLATE_LANCZOS)
+	for yy in range(LADO_ALTURA):
+		for xx in range(LADO_ALTURA):
+			var p: Color = g.get_pixel(xx, yy)
+			var h: float = smoothstep(JUNTA_LUM.x, JUNTA_LUM.y, p.r * 0.299 + p.g * 0.587 + p.b * 0.114)
+			g.set_pixel(xx, yy, Color(h, h, h))
+	g.resize(LADO_ALTURA / 2, LADO_ALTURA / 2, Image.INTERPOLATE_BILINEAR)
+	g.resize(LADO_ALTURA, LADO_ALTURA, Image.INTERPOLATE_CUBIC)
+	return g
+
+
+## El mapa de normales (convención de Godot, Y+) de esa altura; los bordes dan la vuelta (la textura se repite).
+func _normal_losas(alt: Image) -> void:
+	var n := Image.create_empty(LADO_ALTURA, LADO_ALTURA, false, Image.FORMAT_RGB8)
+	for yy in range(LADO_ALTURA):
+		for xx in range(LADO_ALTURA):
+			var dx: float = alt.get_pixel(posmod(xx + 1, LADO_ALTURA), yy).r - alt.get_pixel(posmod(xx - 1, LADO_ALTURA), yy).r
+			var dy: float = alt.get_pixel(xx, posmod(yy + 1, LADO_ALTURA)).r - alt.get_pixel(xx, posmod(yy - 1, LADO_ALTURA)).r
+			var v := Vector3(-dx * RELIEVE_LOSAS_SUELO, dy * RELIEVE_LOSAS_SUELO, 1.0).normalized()
+			n.set_pixel(xx, yy, Color(v.x * 0.5 + 0.5, v.y * 0.5 + 0.5, v.z * 0.5 + 0.5))
+	n.generate_mipmaps()
+	ResourceSaver.save(ImageTexture.create_from_image(n), TEX + "losas_piedra_ruinas_normal.res")
+	print("OK     relieve de las losas del suelo: ", TEX + "losas_piedra_ruinas_normal.res")
 
 
 ## 25/11 (Pablo: «marca las juntas»): el beige de las losas con las juntas oscurecidas. Se sacan de la normal del pack: donde la superficie se

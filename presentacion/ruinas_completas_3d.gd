@@ -37,6 +37,15 @@ const PIEZAS: Dictionary = {"agujero": 0.4}
 const TINTE_LOSA: Color = Color(0.90, 0.90, 0.90)
 ## ids de la losa del pack; «encaja» en la revisión.
 const LOSA_AGUJERO: Array = ["ss_floor_4x4_01_dmg"]
+## 2/12/2026 (Pablo: «coge el asset y ponlo para que se genere en vez del suelo; para pintar con el asset en vez de con el grid»): EL SUELO DEL PACK.
+## Cada casilla enlosada lleva una losa del pack de una casilla (`ss_floor_4x4_topface_*`, la cara de arriba, sin grosor: 3 variantes × 4 giros) y, bajo
+## los muros finos, losas de un cuarto de casilla (`ss_floor_2x2_*_topface`) en los cuartos que dan a suelo. Van en MultiMesh por trozos (`_losas_por_lotes`).
+## El suelo pintado sigue debajo (se ve en las casillas que no se enlosan: orilla del agua, cauces, entrada). OJO: la losa TAPA el estado del suelo
+## pintado de su casilla (mojado, quemado, helado). false = el suelo pintado de antes.
+const SUELO_PACK: bool = true
+const LOSAS_PACK: Array = ["ss_floor_4x4_topface_01", "ss_floor_4x4_topface_02", "ss_floor_4x4_topface_03"]
+const LOSAS_PACK_CUARTO: Array = ["ss_floor_2x2_01_topface", "ss_floor_2x2_02_topface", "ss_floor_2x2_03_topface"]
+const ALTO_LOSA_PACK: float = 0.008     ## u por encima del suelo pintado (más los 0,004 de `_losas_por_lotes`)
 const TROZO_LOTE: int = 20             ## casillas de lado de cada trozo del mapa con su propio MultiMesh de losas (pocas losas: trozos grandes, pocos lotes)
 const ESCOMBRO: Array = ["ss_rubble_01", "ss_rubble_02", "ss_stone_01", "ss_stone_02", "ss_stone_03", "ss_edge_stones_01_half_01", "ss_edge_stones_01_half_02"]
 
@@ -74,7 +83,8 @@ static func planificar(m: Node) -> void:
 		for cx in range(lado):
 			var c := Vector2i(cx, cz)
 			var l: String = m._letra(c)
-			if LETRAS_ENLOSABLES.contains(l) and not m._junto_a_agua(c):
+			# (2/12: en interior también se enlosa la orilla del agua: la franja de grava del bosque no pinta nada en una mazmorra)
+			if LETRAS_ENLOSABLES.contains(l) and (not m._junto_a_agua(c) or (SUELO_PACK and m._interior())):
 				enlosable[c] = true
 	# 1) qué casillas llevan losa entera y cuáles no
 	var sin_losa: Dictionary = {}
@@ -96,7 +106,7 @@ static func planificar(m: Node) -> void:
 			umbral = 2.0                              # marcadores, braseros, enemigos: sobre losa entera
 		if _es_puerta(m, c):
 			umbral = 2.0
-		if ruido > umbral:
+		if ruido > umbral and not m._interior():      # 2/12: en las ruinas de interior no falta ninguna losa (no hay hierba que asome)
 			sin_losa[c] = true
 	# 2) el tipo que pinta el shader y las piezas sueltas
 	for c in enlosable:
@@ -115,6 +125,8 @@ static func planificar(m: Node) -> void:
 			continue
 		m._rc_tipo[c] = 3
 		m._rc_enlosada[c] = true
+		if SUELO_PACK:
+			m._rc_piezas.append([LOSAS_PACK[(h >> 5) % LOSAS_PACK.size()], c, 90.0 * float((h >> 9) % 4), ALTO_LOSA_PACK])
 	# 3) el suelo bajo los muros finos, con el MISMO criterio de `_tipo_suelo` de la maqueta pero mirando el suelo ya enlosado de las casillas vecinas: el tipo más alto de las vecinas que no son
 	# piedra; piedra solo si TODAS las vecinas de suelo son piedra. (Sin esto, junto a una puerta —`g`, tierra de siempre— el muro se quedaba sobre una mancha de tierra bajo el enlosado.)
 	for cz in range(lado):
@@ -137,6 +149,13 @@ static func planificar(m: Node) -> void:
 				m._rc_tipo[cm] = mejor
 			elif piedra:
 				m._rc_tipo[cm] = 3
+			# 2/12 (`SUELO_PACK`): bajo el muro fino, losas del pack de un cuarto de casilla en los cuartos que dan a una casilla enlosada
+			if SUELO_PACK:
+				for sx in [-1, 1]:
+					for sz in [-1, 1]:
+						if m._rc_enlosada.has(cm + Vector2i(sx, 0)) or m._rc_enlosada.has(cm + Vector2i(0, sz)) or m._rc_enlosada.has(cm + Vector2i(sx, sz)):
+							var hq: int = m._hash(cm.x * 2 + (sx + 1) / 2, cm.y * 2 + (sz + 1) / 2, sal + 23)
+							m._rc_piezas.append([LOSAS_PACK_CUARTO[hq % LOSAS_PACK_CUARTO.size()], cm, 90.0 * float((hq >> 2) % 4), ALTO_LOSA_PACK, Vector2(float(sx), float(sz)) * 0.25])
 
 
 ## ¿Es esta casilla una puerta (`g` con muro a los dos lados y suelo en los otros dos)? Devuelve la orientación del MURO: 0 = a lo largo de X (muros a E y O), 1 = a lo largo de Z.
@@ -205,7 +224,8 @@ static func _losas_por_lotes(m: Node, S: float, y: float, cuentas: Dictionary) -
 	for p in (m._rc_piezas as Array):
 		var id: String = String(p[0])
 		var c: Vector2i = p[1]
-		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2]))), Vector3((float(c.x) + 0.5) * S, y + 0.004 + float(p[3]), (float(c.y) + 0.5) * S))
+		var des: Vector2 = p[4] if (p as Array).size() > 4 else Vector2.ZERO        # 2/12: desplazamiento en casillas (las losas de un cuarto, bajo los muros)
+		var t := Transform3D(Basis(Vector3.UP, deg_to_rad(float(p[2]))), Vector3((float(c.x) + 0.5 + des.x) * S, y + 0.004 + float(p[3]), (float(c.y) + 0.5 + des.y) * S))
 		if not por_id.has(id):
 			por_id[id] = []
 		(por_id[id] as Array).append(t)
