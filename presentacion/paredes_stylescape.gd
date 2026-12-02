@@ -148,7 +148,7 @@ static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, 
 		for p in res:
 			if bajos.has(String(p[0])):
 				var t: Transform3D = p[1]
-				t.basis = t.basis.scaled(Vector3(1.0, ESCALA_SUR_INTERIOR, 1.0))
+				t.basis = t.basis.scaled(Vector3(1.0, corte_sur, 1.0))
 				p[1] = t
 	if contrafuerte != Vector2i.ZERO:
 		res.append_array(contrafuerte_de(c, contrafuerte, y, bool(une[0][1]) or bool(une[1][1])))
@@ -483,6 +483,9 @@ static func _es_bajo(c: Vector2i, d: Vector2i, es_suelo: Callable, es_muro: Call
 static var interior: bool = false
 ## Altura de la pared sur cortada, sobre la del muro bajo (1,5 m): 0,35 = unos 0,5 m.
 const ESCALA_SUR_INTERIOR: float = 0.35
+## 2/12, más tarde (Pablo, ante la pared sur cortada a 0,3 u: «¿tú crees que esto es un muro?»): el corte en uso. De serie, `ESCALA_SUR_INTERIOR`; la maqueta
+## lo cambia con `ruinas_corte_pared_sur` (1 = el medio muro del pack entero, 0,86 u, sin aplastar el ladrillo: se lee como un muro bajo y no como un bordillo).
+static var corte_sur: float = ESCALA_SUR_INTERIOR
 
 
 ## ¿Es el muro `c` el fondo sur de un espacio cerrado? Suelo justo al norte y, subiendo por la columna, otro muro a FONDO_SALA_MIN..FONDO_SALA_MAX

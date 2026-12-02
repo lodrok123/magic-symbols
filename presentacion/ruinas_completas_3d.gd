@@ -84,7 +84,8 @@ static func planificar(m: Node) -> void:
 			var c := Vector2i(cx, cz)
 			var l: String = m._letra(c)
 			# (2/12: en interior también se enlosa la orilla del agua: la franja de grava del bosque no pinta nada en una mazmorra)
-			if LETRAS_ENLOSABLES.contains(l) and (not m._junto_a_agua(c) or (SUELO_PACK and m._interior())):
+			# (2/12: y la casilla de inicio `S`, que si no se queda con la arena pintada del bosque en mitad del enlosado)
+			if (LETRAS_ENLOSABLES.contains(l) or (l == "S" and SUELO_PACK and m._interior())) and (not m._junto_a_agua(c) or (SUELO_PACK and m._interior())):
 				enlosable[c] = true
 	# 1) qué casillas llevan losa entera y cuáles no
 	var sin_losa: Dictionary = {}

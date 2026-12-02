@@ -1040,6 +1040,10 @@ var _guion_zoom_ahora: float = 6.0
 @export var estado_suelo_eow: bool = true
 ## 2/12/2026 (referencia «Ciudadela de Gondemunde»): MUROS GRUESOS del pack (1 m en vez de 0,5 m) en el estilo «ruinas». Solo dibujo (ver `gruesos` en paredes_stylescape.gd).
 @export var ruinas_muros_gruesos: bool = false
+## 2/12/2026: altura de la pared SUR de las ruinas de interior, sobre el medio muro del pack (0,86 u). 0 = el corte de siempre (0,35: un bordillo de 0,3 u); 1 = el medio muro entero.
+@export var ruinas_corte_pared_sur: float = 0.0
+## 2/12/2026 (referencia «Ciudadela de Gondemunde»): MUROS GRUESOS del pack (1 m en vez de 0,5 m) en el estilo «ruinas». Solo dibujo (ver `gruesos` en paredes_stylescape.gd).
+@export var ruinas_muros_gruesos: bool = false
 ## joints (PLAN_EOW_VISUAL §1.3, 22/10): TIRAS DE TRANSICIÓN entre suelos distintos, con el filo cortado por ruido (ver `JOINTS_PARES` y el bloque «joints» del shader
 ## del suelo). Desmarcar = el suelo de antes (sin migas ni matas nuevas). Se pone antes de añadir la maqueta al árbol.
 @export var joints_suelo: bool = true
@@ -1512,6 +1516,8 @@ func _ready() -> void:
 		_contacto_aviso.add_theme_constant_override("outline_size", 6)
 		_contacto_aviso.add_theme_color_override("font_outline_color", Color.BLACK)
 		_actualizar_aviso_contacto()
+	PAREDES_SS.gruesos = ruinas_muros_gruesos and estilo == "ruinas"      # 2/12: muros gruesos del pack
+	PAREDES_SS.corte_sur = ruinas_corte_pared_sur if ruinas_corte_pared_sur > 0.0 else PAREDES_SS.ESCALA_SUR_INTERIOR      # 2/12: altura de la pared sur
 	_precalentar(capa)
 	Jugador3D.montar(self)
 	PAREDES_SS.gruesos = ruinas_muros_gruesos and estilo == "ruinas"      # 2/12: muros gruesos del pack
