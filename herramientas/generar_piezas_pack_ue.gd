@@ -17,6 +17,8 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/generar_piezas_pack_ue.gd -- stylescape_hd
 
 const ESCALA: float = 0.575
+## Poner las texturas de rugosidad y de metal del pack. Apagado el 3/12 (ver _material): rocas mojadas y metal negro en el juego.
+const USAR_RUGOSIDAD_Y_METAL: bool = false
 const PACKS: Dictionary = {
 	"fantasy_env": {"prefijo": "fe", "origen": "Fantasy Environment (East Gate of Stratholme, Unreal)"},
 	"stylescape_hd": {"prefijo": "shd", "origen": "Stylescape HD (Fab, Unreal)"},
@@ -90,7 +92,10 @@ func _material(clave: String) -> Material:
 	if normal != null:
 		sm.normal_enabled = true
 		sm.normal_texture = normal
-	if r["rugosidad"] != null and _tex(r["rugosidad"][0]) != null:
+	# 3/12, visto en escenas/PruebaMazmorraPacks: con la textura de rugosidad del pack las rocas de Stylescape HD salían brillantes, como mojadas
+	# (lo mismo que pasó con Stylescape: Ruins: su rugosidad es muy baja y en Unreal la corrige el maestro), y con la de metal los herrajes,
+	# cofres y espadas de Fantasy salían NEGROS (el juego no tiene reflejos de entorno que les den color). Las dos se dejan sin poner: todo mate.
+	if USAR_RUGOSIDAD_Y_METAL and r["rugosidad"] != null and _tex(r["rugosidad"][0]) != null:
 		sm.roughness = 1.0
 		sm.roughness_texture = _tex(r["rugosidad"][0])
 		sm.roughness_texture_channel = CANAL[r["rugosidad"][1]]
@@ -98,7 +103,7 @@ func _material(clave: String) -> Material:
 		sm.ao_enabled = true
 		sm.ao_texture = _tex(r["oclusion"][0])
 		sm.ao_texture_channel = CANAL[r["oclusion"][1]]
-	if r["metal"] != null and _tex(r["metal"][0]) != null:
+	if USAR_RUGOSIDAD_Y_METAL and r["metal"] != null and _tex(r["metal"][0]) != null:
 		sm.metallic = 1.0
 		sm.metallic_texture = _tex(r["metal"][0])
 		sm.metallic_texture_channel = CANAL[r["metal"][1]]

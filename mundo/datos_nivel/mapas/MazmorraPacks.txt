@@ -1,0 +1,94 @@
+####################
+###....##....##...##
+###....##....##...##
+###....##....##...##
+####g#####g#####g###
+#............T...T.#
+#S.................#
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+####################
+; ======================================================================================================================================================
+;  MAZMORRA DE PRUEBA DE LOS PACKS NUEVOS (3/12/2026, Pablo: «pruébalas; nos vienen bien las antorchas; mete un poco de todo por la mazmorra»).
+;  Es la planta de la cárcel sumicia (CarcelSumicia.txt) con una tercera celda, y dentro SOLO piezas de los packs del 2/12:
+;  `fe_*` (Fantasy Environment) y `shd_*` (Stylescape HD), colocadas con `; atrezo`. Sirve para ver tamaño, color y luz con la cámara del juego.
+;    · Corredor (1..18, 5..6): las antorchas. En (7,5) el brasero grande del pack SOLO y a tamaño nativo; en (13,5) y (17,5) el brasero del juego (apagado y
+;      encendido) con el del pack al lado a 1,5 y a 2, para comparar. En el muro norte, la antorcha de pared del pack a tamaño nativo y a 2,5. Farol de brazo junto a la entrada.
+;    · CELDA 1 (3..6, 1..3), almacén: barriles, cubo, cofre cerrado, tablas, espada y escudo.
+;    · CELDA 2 (9..12, 1..3), tesoro: cofres abiertos, monedas, armas, cráneo.
+;    · CELDA 3 (15..17, 1..3), la naturaleza se cuela: helecho, rocas de granito, tocón, setas que brillan, hojarasca, trébol.
+;  Lo lanza escenas/PruebaMazmorraPacks.tscn. Fotos: herramientas/captura_mazmorra_packs.gd.
+; ======================================================================================================================================================
+; zona 1,1..18,6 mazmorra mezcla=0.8 rotulo=Mazmorra_packs
+; pieza ant_medio brasero 13 5
+; pieza ant_fondo brasero 17 5 encendido=si
+; --- antorchas del pack ---
+; atrezo fe_bigtorch_01b 7 5
+; atrezo fe_bigtorch_01b 12 5 escala=1.5
+; atrezo fe_bigtorch_01b 18 5 escala=2
+; atrezo fe_torch_01a 5 4 dz=0.42 dy=0.45
+; atrezo fe_torch_01a 9 4 dz=0.42 dy=0.6 escala=2.5
+; atrezo fe_torch_01a 3 5 dz=-0.3 escala=2
+; atrezo fe_streetlight_01a 2 5 dz=-0.5
+; --- corredor: suelo, restos ---
+; atrezo shd_cobblestone_base_floor_broken_01 4 6 dy=0.01
+; atrezo shd_cobblestone_base_floor_broken_03 10 6 dy=0.01 giro=70
+; atrezo shd_cobblestone_base_brick_01 5 6 dx=0.5 escala=3
+; atrezo shd_cobblestone_base_brick_03 9 6 dx=-0.6 dz=0.3 escala=3
+; atrezo shd_stone_fence_01 15 6 dz=0.6
+; atrezo shd_stone_fence_03 16 6 dz=0.6 dx=-0.3
+; atrezo shd_animalskull_01 12 6 dx=0.3 dz=0.4
+; atrezo shd_granite_rocks_01 8 5 dz=-0.5
+; atrezo fe_rock_01 14 6 dz=0.5 escala=2
+; atrezo fe_barrel01 18 6 dx=0.3 dz=0.3
+; atrezo fe_barrel02 18 6 dx=-0.4 dz=0.4
+; atrezo fe_woodenplanks02 6 6 dz=0.5 giro=15
+; --- celda 1: almacén ---
+; atrezo fe_barrel01 3 1 dx=-0.3 dz=-0.3
+; atrezo fe_barrel01 3 1 dx=0.35 dz=-0.35
+; atrezo fe_barrel01 3 2 dx=-0.3 escala=1.5
+; atrezo fe_barrel02 4 1 dz=-0.3
+; atrezo fe_chest01 6 1 dz=-0.3
+; atrezo fe_chest01 6 2 escala=1.5 giro=-90
+; atrezo fe_woodenplanks01 5 3 giro=30
+; atrezo fe_woodenplanks03 5 3 dx=0.2 dz=0.3 giro=-20
+; atrezo fe_sword01 5 1 dx=0.2 dz=-0.6
+; atrezo fe_shield01 4 0 dz=0.32 dy=0.5
+; atrezo fe_shield02 5 0 dz=0.32 dy=0.5 escala=1.5
+; --- celda 2: tesoro ---
+; atrezo fe_chest03 10 1 dz=-0.2
+; atrezo fe_chest02 12 1 dz=-0.2
+; atrezo fe_chest03 11 2 escala=1.5
+; atrezo fe_coin03 9 2
+; atrezo fe_coin03 10 3 dx=0.4 escala=2
+; atrezo fe_coin02 11 3 dx=-0.3 escala=2
+; atrezo fe_coin01 12 3 escala=3
+; atrezo fe_sword02 9 1 dz=-0.5
+; atrezo fe_sword01 12 2 dx=0.5 escala=1.5
+; atrezo shd_animalskull_02 9 3 dx=-0.3 dz=0.3
+; --- celda 3: la naturaleza se cuela ---
+; atrezo shd_fern_01 15 1
+; atrezo shd_fern_02 17 3 dx=0.3
+; atrezo shd_granite_rocks_03 17 1 dz=-0.2
+; atrezo shd_granite_rocks_02 16 1 dx=0.6 dz=-0.5
+; atrezo shd_forestrock_02 15 3 dx=-0.3
+; atrezo shd_stump_old_02 16 2
+; atrezo fe_mushroom_01a 16 2 dx=0.6 dz=0.3
+; atrezo fe_mushroom_01a 15 2 dx=-0.3 escala=1.6
+; atrezo fe_mushroom_01a 17 2 dx=0.4 dz=-0.2 escala=2.2
+; atrezo shd_leaf_scatter_01 16 3
+; atrezo shd_branches_01 15 2 dz=0.6
+; atrezo shd_clover_02 16 1 dz=0.5
+; atrezo shd_mossy_grass_02 17 2 dz=0.7
+; atrezo shd_forestplant_b_02 15 1 dx=0.6 dz=0.5
+; atrezo shd_flower_white_04 16 3 dx=0.6

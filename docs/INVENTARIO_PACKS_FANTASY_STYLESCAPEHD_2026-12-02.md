@@ -1,6 +1,6 @@
 # Inventario de los packs «Fantasy Environment» y «Stylescape HD» — 2/12/2026
 
-Generado por `python tools/inventario_packs_ue.py` (se puede repetir). Una fila por pieza en [`docs/fab_ue/inventario_piezas_packs_2026-12-02.tsv`](fab_ue/inventario_piezas_packs_2026-12-02.tsv), con las mismas columnas que el inventario del 26/11 más `triangulos` y `foto`. La categoría, el bioma y el uso son reglas de Claude por nombre y tamaño, revisadas contra las hojas de contacto pero **sin probar ninguna pieza dentro de un nivel**: Pablo decide.
+Generado por `python tools/inventario_packs_ue.py` (se puede repetir). Una fila por pieza en [`docs/fab_ue/inventario_piezas_packs_2026-12-02.tsv`](fab_ue/inventario_piezas_packs_2026-12-02.tsv), con las mismas columnas que el inventario del 26/11 más `triangulos` y `foto`. La categoría, el bioma y el uso son reglas de Claude por nombre y tamaño, revisadas contra las hojas de contacto y, 55 de ellas, dentro de la mazmorra de prueba: Pablo decide.
 
 Tamaños en **u de juego** (escala 0,575 u por metro, la de Pure Nature y Stylescape: Ruins; 1 casilla = 2,3 u; la jugadora mide 1 u). En cada foto, la cápsula roja mide 1 u y el cuadrado blanco es una casilla.
 
@@ -8,8 +8,8 @@ Tamaños en **u de juego** (escala 0,575 u por metro, la de Pure Nature y Styles
 
 | Pack | Piezas | Prefijo | Aprovechables | `no_usar` | Bosque | Pantano | Cueva | Ruinas | Usadas por el juego | Peso en `arte/` |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Fantasy Environment (East Gate of Stratholme) | 29 | `fe_` | 27 | 2 | 8 (+9) | 0 (+5) | 0 (+19) | 19 (+1) | 0 | 66 MB |
-| Stylescape HD | 224 | `shd_` | 177 | 47 | 105 (+32) | 25 (+34) | 2 (+23) | 13 (+24) | 0 | 320 MB |
+| Fantasy Environment (East Gate of Stratholme) | 29 | `fe_` | 27 | 2 | 8 (+9) | 0 (+5) | 0 (+19) | 19 (+1) | 20 | 66 MB |
+| Stylescape HD | 224 | `shd_` | 177 | 47 | 105 (+32) | 25 (+34) | 2 (+23) | 13 (+24) | 21 | 320 MB |
 
 En las columnas de bioma: piezas con ese bioma como principal y, entre paréntesis, las que lo tienen de secundario.
 
@@ -24,11 +24,11 @@ En las columnas de bioma: piezas con ese bioma como principal y, entre paréntes
 
 ## Lo que más aporta, cruzado con lo que falta en el tablero
 
-- **Pantano, «Piezas del pantano que hoy son postes con rótulo»** (árbol muerto, ciprés calvo, seta luminosa…): árboles secos `shd_dead_tree`, `shd_pine_dead_01`, `shd_pine_dead_02`, `shd_pine_dead_03`, `shd_pine_dead_04`; espadañas `shd_bulrush_01`, `shd_bulrush_02`, `shd_bulrush_03`, `shd_bulrush_04`, `shd_bulrush_05`; nenúfares `shd_waterlily_01`, `shd_waterlily_02`, `shd_waterlily_03`, `shd_waterlily_04`, `shd_waterlily_patch_01`, `shd_waterlily_patch_02`; tocones viejos `shd_stump_old_01`, `shd_stump_old_02`, `shd_stump_old_03`; seta que brilla `fe_mushroom_01a`. Siguen sin pieza: pasarelas, ciprés calvo, raíces en arco, flor carnívora y farolillo.
+- **Pantano, «Piezas del pantano que hoy son postes con rótulo»** (árbol muerto, ciprés calvo, seta luminosa…): árboles secos `shd_dead_tree`, `shd_pine_dead_01`, `shd_pine_dead_02`, `shd_pine_dead_03`, `shd_pine_dead_04`; espadañas `shd_bulrush_01`, `shd_bulrush_02`, `shd_bulrush_03`, `shd_bulrush_04`, `shd_bulrush_05`; nenúfares `shd_waterlily_01`, `shd_waterlily_02`, `shd_waterlily_03`, `shd_waterlily_04`, `shd_waterlily_patch_01`, `shd_waterlily_patch_02`; tocones viejos `shd_stump_old_01`, `shd_stump_old_02`, `shd_stump_old_03`; seta `fe_mushroom_01a` (en el juego no brilla). Siguen sin pieza: pasarelas, ciprés calvo, raíces en arco, flor carnívora y farolillo.
 - **Ruinas, «pulido visual pendiente»** (braseros del bosque en vez de antorchas): `fe_bigtorch_01b`, `fe_torch_01a` y el farol `fe_streetlight_01a`. Son de piedra gris, como el pack de ruinas.
 - **Ruinas 01 (Gondemunde), «assets que faltan»**: el portón. `fe_tower_01a` es un frente de muralla con portón de rastrillo y torre redonda, pero es una sola malla de 12 × 9 u (cinco casillas de ancho) y gris oscuro, no adamantio negro: vale de silueta o de telón, no de puerta de puzle. Para el suelo exterior, el camino empedrado `shd_cobblestone_base_floor`, `shd_cobblestone_base_floor_broken_01`, `shd_cobblestone_base_floor_broken_02`, `shd_cobblestone_base_floor_broken_03`, `shd_cobblestone_base_floor_broken_04`, `shd_cobblestone_floor_01`, `shd_cobblestone_floor_02`, `shd_cobblestone_floor_03`, `shd_cobblestone_floor_broken_nottileable`; para lindes, el muro de piedra seca `shd_stone_fence_01`, `shd_stone_fence_02`, `shd_stone_fence_03`, `shd_stone_fence_04`.
-- **Cueva, «Fuentes de luz»**: los mismos braseros y la seta emisiva. Huesos: `shd_animalskull_01` y `shd_animalskull_02`.
-- **Bosque**: robles `shd_oak_00`, `shd_oak_01`, `shd_oak_02`, `shd_oak_03`, `shd_oak_04` y arces `shd_maple_01`, `shd_maple_02`, `shd_maple_03`, `shd_maple_04` con plantones (masa con edades distintas); pinos `shd_pine_01`, `shd_pine_02`, `shd_pine_03`, `shd_pine_04` para un pinar; peñascos de dos casillas `shd_cliff_01`, `shd_cliff_02`, `shd_cliff_03`; flores, tréboles y hojarasca de suelo. El granito gris `shd_granite_rocks_01`, `shd_granite_rocks_02`, `shd_granite_rocks_03`, `shd_granite_rocks_04` es el tono de la referencia de Gondemunde.
+- **Cueva, «Fuentes de luz»**: los mismos braseros. Huesos: `shd_animalskull_01` y `shd_animalskull_02`.
+- **Bosque**: robles `shd_oak_00`, `shd_oak_01`, `shd_oak_02`, `shd_oak_03`, `shd_oak_04` y arces `shd_maple_01`, `shd_maple_02`, `shd_maple_03`, `shd_maple_04` con plantones (masa con edades distintas); pinos `shd_pine_01`, `shd_pine_02`, `shd_pine_03`, `shd_pine_04` para un pinar; peñascos de dos casillas `shd_cliff_01`, `shd_cliff_02`, `shd_cliff_03`; flores, tréboles y hojarasca de suelo. Rocas de granito `shd_granite_rocks_01`, `shd_granite_rocks_02`, `shd_granite_rocks_03`, `shd_granite_rocks_04` (pardas en el juego, no grises).
 - **Árbol único**: `fe_herotree` (9 u, raíces al aire, hoja roja) es una pieza de lugar, no de masa: candidato a hito de un claro.
 
 ## Fantasy Environment (East Gate of Stratholme) (29 piezas `fe_*`)
@@ -67,7 +67,7 @@ Proyecto de Unreal 4.27 (`EastGateOfStratholme.uproject`), abierto con Unreal 5.
 | `fe_grass_01a` | 0.21 × 0.21 × 0.17 u | 156 | bosque | hierba_corta | mata de hierba seca de 0,2 u; a tamaño nativo no se ve desde la cámara: solo en grupo o reescalada |
 | `fe_herotree` | 5.27 × 9.06 × 4.81 u | 71697 | bosque (+ruinas, pantano) | decor_claro | árbol retorcido de 9 u con raíces al aire y hoja roja: pieza única de lugar, no de masa. 71.697 triángulos |
 | `fe_mountain_01a` | 104.28 × 51.36 × 33.18 u | 1946 | ninguno | no_usar | montaña de fondo de 104 u |
-| `fe_mushroom_01a` | 0.30 × 0.35 × 0.30 u | 2294 | bosque (+cueva, pantano) | adorno_borde | seta de 0,35 u con textura de emisión (brilla): candidata a seta luminosa |
+| `fe_mushroom_01a` | 0.30 × 0.35 × 0.30 u | 2294 | bosque (+cueva, pantano) | adorno_borde | seta de 0,35 u; el pack le da brillo, pero en el juego (PruebaMazmorraPacks) sale parda y sin brillar |
 | `fe_planebasic` | 0.57 × 0.00 × 0.57 u | 32 | ninguno | no_usar | plano de 1 m del nivel de muestra |
 | `fe_rock_01` | 0.38 × 0.30 × 0.38 u | 1438 | bosque (+cueva) | roca | piedra parda de 0,4 u (el tinte naranja es del pack) |
 | `fe_rock_02` | 0.12 × 0.09 × 0.13 u | 758 | bosque (+cueva) | roca | guijarro de 0,1 u; a tamaño nativo no se ve desde la cámara: solo en grupo o reescalada |
@@ -204,9 +204,9 @@ Las más pesadas: `shd_pine_snow_03` 7438 triángulos, `shd_pine_snow_04` 6596 t
 
 ## Límites de esta integración
 
-- **Materiales simples.** Cada material es un `StandardMaterial3D` con color, relieve, rugosidad, oclusión, metal, emisión, tinte y recorte (lo arma `tools/preparar_pack_ue.py` en `recetas.json`). No lleva el grafo del maestro de Unreal: sin viento, sin la translucidez de las hojas, sin el musgo que el pack pinta por vértices en rocas y acantilados (Fantasy) ni la capa de musgo y tierra de las rocas (Stylescape HD). Se eligió así porque es el material que el juego sabe convertir al suyo (quemarse, mojarse, helarse). Portar los maestros, como se hizo con `M_RuinsMaster`, es trabajo aparte.
-- **Sin colisión y sin tabla.** Ninguna pieza está en `tabla_decorado_bioma.gd` ni en una plantilla del generador. La línea `; atrezo <id> x y` de los mapas ya busca en las dos carpetas nuevas (`RUTAS_ATREZO` de `prueba_test2.gd`), pero **no se ha probado dentro de un nivel**.
-- **Sin ver en el juego.** Las fotos son sobre un suelo gris con luz neutra, no con la luz, la rampa ni la cámara del juego.
+- **Materiales simples.** Cada material es un `StandardMaterial3D` con color, relieve, oclusión, emisión, tinte y recorte (lo arma `tools/preparar_pack_ue.py` en `recetas.json`). No lleva el grafo del maestro de Unreal: sin viento, sin la translucidez de las hojas, sin el musgo que el pack pinta por vértices en rocas y acantilados (Fantasy) ni la capa de musgo y tierra de las rocas (Stylescape HD). Se eligió así porque es el material que el juego sabe convertir al suyo (quemarse, mojarse, helarse). Portar los maestros, como se hizo con `M_RuinsMaster`, es trabajo aparte.
+- **Sin colisión y sin tabla.** Ninguna pieza está en `tabla_decorado_bioma.gd` ni en una plantilla del generador. La línea `; atrezo <id> x y` de los mapas ya busca en las dos carpetas nuevas (`RUTAS_ATREZO` de `prueba_test2.gd`), pero probada el 3/12 en `escenas/PruebaMazmorraPacks.tscn` con 55 piezas (fotos en `capturas/packs_2026-12-02/mazmorra/`).
+- **Visto en el juego solo en la mazmorra de prueba** (3/12): las piezas de menos de 0,5 u (monedas, trébol, hojarasca, adoquines) no se distinguen sobre las losas; barriles y cofres piden escala 1,5; el brasero `fe_bigtorch_01b`, entre 1,5 y 2 para igualar al del juego; la antorcha de pared `fe_torch_01a`, 2,5. Bosque, cueva y pantano, sin ver. Las fotos de las hojas de contacto son sobre suelo gris con luz neutra.
 - **Texturas a 1K** (el pack las trae a 2K y 4K). Si alguna malla es Nanite en Unreal, lo exportado sería su malla de respaldo, más pobre (no comprobado).
 - **Licencia sin confirmar.** No sé de dónde salió «Fantasy Environment» ni con qué licencia; su proyecto se llama «East Gate of Stratholme», que es un lugar de Warcraft (Blizzard): conviene mirarlo antes de que algo suyo salga en una build pública. Los dos packs quedan fuera de git, como los demás.
 

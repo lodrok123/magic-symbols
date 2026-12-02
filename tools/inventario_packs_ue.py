@@ -95,7 +95,7 @@ def bioma_uso_shd(n, carpeta, fina, horiz, alto):
         return "ninguno", [], ("roca" if fina == "roca" else "decor_claro"), "desierto: no hay bioma seco"
     if zona == "tropical":
         if fina == "roca":
-            return "bosque", ["cueva", "ruinas"], "roca", "granito gris: el tono de la referencia de Gondemunde"
+            return "bosque", ["cueva", "ruinas"], "roca", "rocas de granito; en el juego (PruebaMazmorraPacks) salen pardas, no grises"
         if fina in ("tronco_caido",) or n.startswith("driftwood"):
             return "pantano", ["bosque"], "tronco" if fina == "tronco_caido" else "adorno_borde", "madera de deriva, sin corteza"
         if n.startswith(("underbrush", "palm_plant")):
@@ -162,7 +162,7 @@ FE = {
     "rock_02": ("roca", "bosque", ["cueva"], "roca", "guijarro de 0,1 u"),
     "rock_03": ("roca", "bosque", ["cueva"], "roca", "piedra de 0,3 u"),
     "rock_04": ("roca", "bosque", ["cueva"], "roca", "guijarro de 0,1 u"),
-    "mushroom_01a": ("seta", "bosque", ["cueva", "pantano"], "adorno_borde", "seta de 0,35 u con textura de emisión (brilla): candidata a seta luminosa"),
+    "mushroom_01a": ("seta", "bosque", ["cueva", "pantano"], "adorno_borde", "seta de 0,35 u; el pack le da brillo, pero en el juego (PruebaMazmorraPacks) sale parda y sin brillar"),
     "grass_01a": ("hierba", "bosque", [], "hierba_corta", "mata de hierba seca de 0,2 u"),
     "firtree_01a": ("conifera", "bosque", [], "muro_arboles", "abeto estilizado de 6 u, ramas rojizas"),
     "herotree": ("arbol", "bosque", ["ruinas", "pantano"], "decor_claro",
@@ -276,7 +276,7 @@ def escribir_md(filas, extra):
     a("Generado por `python tools/inventario_packs_ue.py` (se puede repetir). Una fila por pieza en "
       "[`docs/fab_ue/inventario_piezas_packs_2026-12-02.tsv`](fab_ue/inventario_piezas_packs_2026-12-02.tsv), con las mismas columnas que el "
       "inventario del 26/11 más `triangulos` y `foto`. La categoría, el bioma y el uso son reglas de Claude por nombre y tamaño, "
-      "revisadas contra las hojas de contacto pero **sin probar ninguna pieza dentro de un nivel**: Pablo decide.")
+      "revisadas contra las hojas de contacto y, 55 de ellas, dentro de la mazmorra de prueba: Pablo decide.")
     a("")
     a("Tamaños en **u de juego** (escala 0,575 u por metro, la de Pure Nature y Stylescape: Ruins; 1 casilla = 2,3 u; la jugadora mide 1 u). "
       "En cada foto, la cápsula roja mide 1 u y el cuadrado blanco es una casilla.")
@@ -319,7 +319,7 @@ def escribir_md(filas, extra):
         return [r for r in por_pack[pack] if re.search(patron, r["id"])]
     shd, fe = "stylescape_hd", "fantasy_env"
     a("- **Pantano, «Piezas del pantano que hoy son postes con rótulo»** (árbol muerto, ciprés calvo, seta luminosa…): árboles secos %s; "
-      "espadañas %s; nenúfares %s; tocones viejos %s; seta que brilla `fe_mushroom_01a`. Siguen sin pieza: pasarelas, ciprés calvo, "
+      "espadañas %s; nenúfares %s; tocones viejos %s; seta `fe_mushroom_01a` (en el juego no brilla). Siguen sin pieza: pasarelas, ciprés calvo, "
       "raíces en arco, flor carnívora y farolillo." % (
           lista(de(shd, r"shd_(pine_dead_0|dead_tree)"), "shd"), lista(de(shd, r"bulrush"), "shd"), lista(de(shd, r"waterlily"), "shd"),
           lista(de(shd, r"stump_old"), "shd")))
@@ -329,9 +329,9 @@ def escribir_md(filas, extra):
       "redonda, pero es una sola malla de 12 × 9 u (cinco casillas de ancho) y gris oscuro, no adamantio negro: vale de silueta o de telón, "
       "no de puerta de puzle. Para el suelo exterior, el camino empedrado %s; para lindes, el muro de piedra seca %s." % (
           lista(de(shd, r"cobblestone_(floor|base_floor)"), "shd"), lista(de(shd, r"stone_fence"), "shd")))
-    a("- **Cueva, «Fuentes de luz»**: los mismos braseros y la seta emisiva. Huesos: `shd_animalskull_01` y `shd_animalskull_02`.")
+    a("- **Cueva, «Fuentes de luz»**: los mismos braseros. Huesos: `shd_animalskull_01` y `shd_animalskull_02`.")
     a("- **Bosque**: robles %s y arces %s con plantones (masa con edades distintas); pinos %s para un pinar; peñascos de dos casillas %s; "
-      "flores, tréboles y hojarasca de suelo. El granito gris %s es el tono de la referencia de Gondemunde." % (
+      "flores, tréboles y hojarasca de suelo. Rocas de granito %s (pardas en el juego, no grises)." % (
           lista(de(shd, r"shd_oak"), "shd"), lista(de(shd, r"shd_maple"), "shd"), lista(de(shd, r"shd_pine_0"), "shd"),
           lista(de(shd, r"shd_cliff"), "shd"), lista(de(shd, r"granite_rocks"), "shd")))
     a("- **Árbol único**: `fe_herotree` (9 u, raíces al aire, hoja roja) es una pieza de lugar, no de masa: candidato a hito de un claro.")
@@ -439,15 +439,18 @@ def escribir_md(filas, extra):
 
     a("## Límites de esta integración")
     a("")
-    a("- **Materiales simples.** Cada material es un `StandardMaterial3D` con color, relieve, rugosidad, oclusión, metal, emisión, tinte y "
+    a("- **Materiales simples.** Cada material es un `StandardMaterial3D` con color, relieve, oclusión, emisión, tinte y "
       "recorte (lo arma `tools/preparar_pack_ue.py` en `recetas.json`). No lleva el grafo del maestro de Unreal: sin viento, sin la "
       "translucidez de las hojas, sin el musgo que el pack pinta por vértices en rocas y acantilados (Fantasy) ni la capa de musgo y tierra "
       "de las rocas (Stylescape HD). Se eligió así porque es el material que el juego sabe convertir al suyo (quemarse, mojarse, helarse). "
       "Portar los maestros, como se hizo con `M_RuinsMaster`, es trabajo aparte.")
     a("- **Sin colisión y sin tabla.** Ninguna pieza está en `tabla_decorado_bioma.gd` ni en una plantilla del generador. La línea "
       "`; atrezo <id> x y` de los mapas ya busca en las dos carpetas nuevas (`RUTAS_ATREZO` de `prueba_test2.gd`), pero "
-      "**no se ha probado dentro de un nivel**.")
-    a("- **Sin ver en el juego.** Las fotos son sobre un suelo gris con luz neutra, no con la luz, la rampa ni la cámara del juego.")
+      "probada el 3/12 en `escenas/PruebaMazmorraPacks.tscn` con 55 piezas (fotos en `capturas/packs_2026-12-02/mazmorra/`).")
+    a("- **Visto en el juego solo en la mazmorra de prueba** (3/12): las piezas de menos de 0,5 u (monedas, trébol, hojarasca, adoquines) "
+      "no se distinguen sobre las losas; barriles y cofres piden escala 1,5; el brasero `fe_bigtorch_01b`, entre 1,5 y 2 para igualar al "
+      "del juego; la antorcha de pared `fe_torch_01a`, 2,5. Bosque, cueva y pantano, sin ver. Las fotos de las hojas de contacto son "
+      "sobre suelo gris con luz neutra.")
     a("- **Texturas a 1K** (el pack las trae a 2K y 4K). Si alguna malla es Nanite en Unreal, lo exportado sería su malla de respaldo, "
       "más pobre (no comprobado).")
     a("- **Licencia sin confirmar.** No sé de dónde salió «Fantasy Environment» ni con qué licencia; su proyecto se llama «East Gate of "
