@@ -744,6 +744,28 @@ def pesos_desde_base(o: bpy.types.Object, base: bpy.types.Object, arbol: BVHTree
             mezcla = {k: 0.5 * d.get(k, 0.0) + 0.5 * suma.get(k, 0.0) / tot for k in set(d) | set(suma)}
             nuevo[g] = mezcla
         por_grupo = nuevo
+    # `mangas_brazo` con `semilla_x` (2/12, 2.ª versión; Pablo, en vídeo: «te ha quedado algún vértice todavía fijado»): qué es manga se decide por
+    # CONECTIVIDAD y no por |x|. La parte de dentro de la campana cuelga pegada a la cadera, a la misma |x| que la falda: con un corte en x 0,18 esa tira se
+    # quedaba con la cadera y se estiraba al subir el brazo. Se inunda la malla desde lo que seguro es manga (|x| > semilla_x) por las aristas, sin pasar
+    # la SISA (la «puerta»: |x| < puerta_x por encima de puerta_z) ni acercarse al eje más que x_min.
+    es_manga = None
+    if mangas is not None and "semilla_x" in mangas:
+        pos_g = {}
+        for v in o.data.vertices:
+            pos_g.setdefault(ids[v.index], o.matrix_world @ v.co)
+        px, pz, xm = float(mangas["puerta_x"]), float(mangas["puerta_z"]), float(mangas.get("x_min", 0.10))
+        def pasa(q: Vector) -> bool:
+            return abs(q.x) > xm and not (abs(q.x) < px and q.z > pz)
+        es_manga = {g for g, q in pos_g.items() if abs(q.x) > float(mangas["semilla_x"])}
+        frente = list(es_manga)
+        while frente:
+            g = frente.pop()
+            for h in vecinos[g]:
+                if h not in es_manga and pasa(pos_g[h]):
+                    es_manga.add(h)
+                    frente.append(h)
+        dudosos = sum(1 for g in es_manga if abs(pos_g[g].x) < 0.18 and pos_g[g].z < 1.0)
+        print("MANGAS: %d de %d vértices soldados son manga; %d de ellos junto a la cadera (|x| < 0,18 y z < 1,0)" % (len(es_manga), len(pos_g), dudosos))
     res = []
     for v in o.data.vertices:
         d = dict(por_grupo[ids[v.index]])
@@ -798,7 +820,13 @@ def pesos_desde_base(o: bpy.types.Object, base: bpy.types.Object, arbol: BVHTree
             # fuera de |x| = x0 (rampa hasta x1) es MANGA y pesa solo en el brazo de su lado: brazo o antebrazo según por dónde cae sobre el eje
             # hombro → codo → muñeca (`eje`, lado +X, en el mundo), con el paso de uno a otro repartido alrededor del codo. Más allá de la muñeca, antebrazo.
             pm = o.matrix_world @ v.co
-            tm = max(0.0, min(1.0, (abs(pm.x) - float(mangas["x0"])) / (float(mangas["x1"]) - float(mangas["x0"]))))
+            if es_manga is not None:
+                # por CONECTIVIDAD (ver arriba): dentro de la manga, entero; junto a la sisa, rampa de 4 cm para que la costura del hombro no haga escalón
+                tm = 0.0
+                if ids[v.index] in es_manga:
+                    tm = 1.0 if pm.z <= float(mangas["puerta_z"]) else max(0.0, min(1.0, (abs(pm.x) - float(mangas["puerta_x"])) / 0.04))
+            else:
+                tm = max(0.0, min(1.0, (abs(pm.x) - float(mangas["x0"])) / (float(mangas["x1"]) - float(mangas["x0"]))))
             if tm > 0.0:
                 lado = "Left" if pm.x >= 0.0 else "Right"
                 q = Vector((abs(pm.x), pm.y, pm.z))

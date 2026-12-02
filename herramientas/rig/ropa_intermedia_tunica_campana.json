@@ -6,7 +6,8 @@
 		"2/12, noche (Pablo: «vamos a ver si el método funciona con algo así. Y si funciona podemos reservarlo como otra skin más»): túnica oliva de mangas de campana con cinturón y bolsa (Meshy «Woodland Sage Tunic» del 2/12; prompts 5a de arte/meshy/PROMPTS_JUGADORA_INTERMEDIA.md), sobre jugadora_intermedia y encima del conjunto.",
 		"MEDIDO antes de encajar (±0,5 de alto): cintura en z 0,08 con semiancho 0,157; hombro en 0,42; bajo en −0,5; mangas hasta x ±0,658. De hombro a cintura, 0,34: 2,2 veces el semiancho de la cintura (el cuerpo, 1,9; la túnica verde de la mañana, 2,9). Esta vez la proporción casi casa.",
 		"UN factor, ×0,57, sin empuje: la cintura de la prenda en la del cuerpo (1,07) con semiancho 0,089 (el cuerpo, 0,088–0,092); el hombro cae a 1,26 (el cuerpo, 1,25), el cuello a 1,31 y el bajo a 0,74. Las mangas llegan a x 0,375 (la muñeca está en 0,333).",
-		"2.ª pasada (Pablo: «una parte de la manga queda estática, la parte interior»): la parte de dentro de la campana cuelga junto a la cadera y por cercanía pesaba en cadera, tronco y pierna. `mangas_brazo`: lo que queda por fuera de x 0,18 (la falda acaba en 0,172) pesa solo en el brazo o el antebrazo de su lado."
+		"2.ª pasada (Pablo: «una parte de la manga queda estática, la parte interior»): la parte de dentro de la campana cuelga junto a la cadera y por cercanía pesaba en cadera, tronco y pierna. `mangas_brazo`: lo que queda por fuera de x 0,18 (la falda acaba en 0,172) pesa solo en el brazo o el antebrazo de su lado.",
+		"3.ª pasada (Pablo, en vídeo: «te ha quedado algún vértice todavía fijado. También la manga es un poco desviada, mira cómo veo la manga blanca interior»). (a) Qué es manga se decide por CONECTIVIDAD (`semilla_x`, `puerta_*`): con el corte en x 0,18 la tira de dentro de la campana, pegada a la cadera, seguía pesando en la cadera. (b) MEDIDO: la manga de la prenda sale del hombro centrada pero apunta más abajo que el brazo; en el codo su centro está 4–5 cm por debajo y hacia el cuerpo, y el puño de la camisa asomaba por arriba. `desplaza_brazos` la sube en rampa desde el hombro (x 0,175) hasta el codo (x 0,25): 3,2 cm hacia fuera y 2,6 hacia arriba; la campana sigue colgando algo más baja que el brazo."
 	],
 	"tunica_campana": {
 		"tris": 20000,
@@ -68,8 +69,17 @@
 					0.945
 				]
 			],
-			"x0": 0.18,
-			"x1": 0.21
+			"semilla_x": 0.26,
+			"puerta_x": 0.165,
+			"puerta_z": 1.08,
+			"x_min": 0.1
+		},
+		"desplaza_brazos": {
+			"x0": 0.175,
+			"x1": 0.25,
+			"dy": 0.0,
+			"dx": 0.032,
+			"dz": 0.026
 		}
 	}
 }
