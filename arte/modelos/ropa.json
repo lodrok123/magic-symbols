@@ -1,4 +1,24 @@
 {
+	"chaleco_rojo_int": {
+		"nombre": "Chaleco de cuero con zurrón (jugadora_intermedia)",
+		"glb": "ropa_int_chaleco_rojo",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"camisa_costado"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"capa_larga_int": {
+		"nombre": "Capa roja con esclavina y capucha (jugadora_intermedia)",
+		"glb": "ropa_int_capa_larga",
+		"capa": "exterior",
+		"oculta": [
+			"pelo_atras",
+			"camisa_cuello"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
 	"tunica_campana_int": {
 		"nombre": "Túnica oliva de mangas de campana (jugadora_intermedia)",
 		"glb": "ropa_int_tunica_campana",

@@ -22,7 +22,7 @@ const PRENDAS: Array = ["tunica", "capucha"]  ## uniforme de Monte Sumicio (1/12
 const ROLES: Array = ["idle", "walk", "run", "roll", "cast"]
 const GIROS: Array = [0.0, 40.0, 90.0, 180.0]
 const TAM_CAMARA_DETALLE: float = 1.45       ## tecla 3: solo las figuras de FIGURAS_DETALLE, grandes
-const FIGURAS_DETALLE: Array = ["NUEVO VERDE", "NUEVO CAMPANA"]      ## 2/12, noche: la roja (hecha para la chibi) sale del detalle; entra la de mangas de campana
+const FIGURAS_DETALLE: Array = ["NUEVO ROJA", "NUEVO CAMPANA"]      ## 2/12, noche: la roja (hecha para la chibi) sale del detalle; entra la de mangas de campana
 const PESO_CABEZA_MIN: float = 0.5
 
 ## Las figuras, de izquierda a derecha. Sin «cabeza», el personaje va como en el juego (Pj3D.PROPORCIONES). cabeza/piernas/torso/hombros: ver proporcion_chibi.gd;
@@ -43,7 +43,7 @@ const VARIANTES: Array = [
 	# «postura»: las rodillas estiradas 11°, como jugadora_base (Pj3D.POSTURA_JB_RODILLAS): los clips vienen de la elfa chibi, que en reposo las dobla.
 	{"nombre": "NUEVO VERDE", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_verde_int"],
 		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
-	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_int"],
+	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "chaleco_rojo_int", "capa_larga_int"],      # 3/12: la skin roja nueva (chaleco con zurrón y capa con esclavina); antes, la capa de la chibi
 		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
 	# 2/12, noche: prueba del método con la túnica antigua de mangas anchas y su capelina (otra skin si funciona).
 	{"nombre": "NUEVO CAMPANA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_campana_int", "capelina_campana_int"],
@@ -158,9 +158,11 @@ func _montar_figura(v: Dictionary, x: float) -> Dictionary:
 		pj.queue_free()
 		return {}
 	pj.position = Vector3(x, 0.0, 0.0)
+	# 3/12: el personaje viene vestido de serie (Pj3D.ROPA_POR_DEFECTO; la jugadora nueva, con la túnica de campana): se le quita para que cada figura lleve
+	# solo lo que dice su fila. La ropa fija (el conjunto de la jugadora nueva) no se quita.
+	for r in pj.ropa_puesta():
+		pj.quitar_ropa(r)
 	if id == "jugadora_base":
-		for r in pj.ropa_puesta():
-			pj.quitar_ropa(r)
 		for p in PRENDAS:
 			pj.poner_ropa(String(p))
 	# «postura»: [cabeza, cuello, columna, brazos, rodillas, pies, pelvis] en grados (Pj3D.set_postura), para probar aquí lo que luego iría a Pj3D.POSTURAS.

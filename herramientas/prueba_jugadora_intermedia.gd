@@ -33,6 +33,7 @@ func _escenario() -> void:
 	Flags.nuevo()
 	Estado.nuevo()
 	Estado.i().agregar("atuendo_sumicio")
+	Estado.i().agregar("atuendo_lobo")
 	await cargar(RUTA_BOSQUE, false)
 	if maqueta == null or jugador == null:
 		return
@@ -48,7 +49,7 @@ func _escenario() -> void:
 	pj.quitar_ropa("conjunto_int")
 	_ok("4 el conjunto es fijo: quitar_ropa no lo quita", Ropa3D.puesta(pj.get("_modelo") as Node3D, "conjunto_int") != null)
 	_ok("5 el Vestuario la reconoce con el atuendo de viaje", Atuendos.puesto(pj) == "atuendo_verde", Atuendos.puesto(pj))
-	_ok("6 un atuendo del cuerpo anterior (uniforme de Sumicio) no se le pone…", not Atuendos.poner(pj, "atuendo_sumicio"))
+	_ok("6 un atuendo que aún no existe para su cuerpo (el del loberno) no se le pone…", not Atuendos.poner(pj, "atuendo_lobo"))
 	_ok("6 …y no le quita lo que lleva", pj.ropa_puesta().size() == 2, str(pj.ropa_puesta()))
 	_ok("7 una prenda del cuerpo anterior no se le puede poner suelta", not pj.poner_ropa("tunica"))
 	# Lo que haría Partida al leer una partida guardada con la jugadora anterior: quitar lo puesto, intentar poner lo guardado y, si no queda nada, la de serie.
@@ -59,6 +60,11 @@ func _escenario() -> void:
 	if pj.ropa_puesta().is_empty():
 		pj.vestir_por_defecto()
 	_ok("8 con la ropa de una partida antigua (capa, tunica) acaba con su atuendo de serie", pj.ropa_puesta().size() == 2, str(pj.ropa_puesta()))
+	# 3/12: la skin roja nueva (chaleco con zurrón y capa con esclavina) es el uniforme de Monte Sumicio de este cuerpo.
+	_ok("8b el uniforme de Sumicio de su cuerpo se le pone desde el Vestuario", Atuendos.poner(pj, "atuendo_sumicio") and Atuendos.puesto(pj) == "atuendo_sumicio", str(pj.ropa_puesta()))
+	await avanzar_s(0.5)
+	_foto("juego_sumicio")
+	_ok("8c y vuelve al atuendo de viaje", Atuendos.poner(pj, "atuendo_verde") and Atuendos.puesto(pj) == "atuendo_verde", str(pj.ropa_puesta()))
 	_ok("9 mide 1,0 u de alto en el juego", absf(pj.alto_modelo() * pj.scale.y - 1.0) < 0.02, "%.3f" % (pj.alto_modelo() * pj.scale.y))
 	_ok("10 tiene los clips de andar, correr, voltereta y conjuro", pj.clip_de("walk") != "" and pj.clip_de("run") != "" and pj.clip_de("roll") != "" and pj.clip_de("cast") != "",
 		"%s %s %s %s" % [pj.clip_de("walk"), pj.clip_de("run"), pj.clip_de("roll"), pj.clip_de("cast")])
