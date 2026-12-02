@@ -43,3 +43,23 @@
 ; ss SM_Floor_Ceiling_2x2_03_Tilt 9 6 dx=0.3 dz=0.2 giro=20
 ; ss SM_Floor_4x4_03_Dmg 15 6 dy=0.012
 ; ss SM_Rubble_02 16 5 dz=-0.4 giro=120
+; --- 3/12: atrezo con piezas que ya existían y no se usaban (`; atrezo`, ver prueba_test2.gd) ---
+; faroles de pared (sh_assets) sobre cada antorcha, en la cara sur del muro del corredor
+; atrezo sh_farol_pared 7 4 dz=0.42 dy=0.45
+; atrezo sh_farol_pared 13 4 dz=0.42 dy=0.45
+; atrezo sh_farol_pared 17 4 dz=0.42 dy=0.45
+; grilletes: cadenas (sh_assets) en la pared del fondo de las dos celdas
+; atrezo sh_cadena 4 0 dz=0.32 dy=0.75 dx=-0.3
+; atrezo sh_cadena 4 0 dz=0.32 dy=0.75 dx=0.3
+; atrezo sh_cadena 11 0 dz=0.32 dy=0.75 dx=-0.3
+; atrezo sh_cadena 11 0 dz=0.32 dy=0.75 dx=0.3
+; pintadas de los presos: calcas de símbolos (Lost Cave). La calca se pone en la casilla de DELANTE de la pared y se proyecta sobre ella
+; atrezo lost_calca_symbol_a 5 1 dz=-1.0 dy=-0.3 color=a03020
+; atrezo lost_calca_symbol_c 10 1 dz=-1.0 dy=-0.3 color=a03020
+; atrezo lost_calca_symbol_d 12 1 dz=-1.0 dy=-0.3 color=1a1a1a
+; lo que queda en las celdas: cuenco, soga, y en el puesto del fondo del corredor mesa, silla y estante
+; atrezo sh_cuenco_d2 6 3 dx=0.3 dz=0.4 escala=0.5
+; atrezo lost_rope_a 5 1 dx=-0.4 dz=-0.3
+; atrezo lost_table 15 5 dz=-0.35
+; atrezo lost_chair 15 5 dx=0.9 dz=0.2 giro=200
+; (raíces: probadas las de Lost Cave —son colgantes, de pie no valen— y las de Pure Nature —no se ven a este tamaño—; pendiente)

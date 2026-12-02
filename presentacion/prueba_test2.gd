@@ -4973,7 +4973,64 @@ func _extras_ss() -> void:
 			var desde := Vector2i(int(t[1]), int(t[2]))
 			for p in PAREDES_SS.muestrario(desde, Vector2i(int(t[3]), int(t[4])), ALTO):
 				_poner_escena(String(p[0]), desde, p[1], false)
+		elif t.size() >= 4 and t[0] == "atrezo" and t[2].is_valid_int() and t[3].is_valid_int():
+			_atrezo_del_mapa(t)
 	_en_marcador = en
+
+
+## 3/12/2026 (Pablo: «me interesan los assets y crear lo que se necesita; es posible que con los últimos packs haya assets que se puedan usar»): ATREZO DEL MAPA.
+##   ; atrezo <id> x y [giro=grados] [dx=u] [dz=u] [dy=u] [escala=n]
+## Coloca en la casilla (x, y) CUALQUIER pieza de arte que ya exista, sin tener que darle un tipo de puzle: `lost_*` (Lost Cave), `ss_*` (Stylescape),
+## `sh_*` (arte/sh_assets/atrezo), o el nombre de una pieza de arte/piezas o de arte/meshy/piezas. Es decorado: no bloquea ni reacciona.
+## `escala` es UNIFORME (regla de Pablo: los assets no se deforman). Si la pieza no existe en esta máquina (packs fuera de git), se avisa y se sigue.
+const RUTAS_ATREZO: Array = ["res://arte/sh_assets/atrezo/%s.glb", "res://arte/pure_nature/piezas/%s.tscn", "res://arte/piezas/%s.tscn", "res://arte/meshy/piezas/%s.glb"]
+func _atrezo_del_mapa(t: PackedStringArray) -> void:
+	var id: String = t[1]
+	var c := Vector2i(int(t[2]), int(t[3]))
+	var giro: float = 0.0
+	var off := Vector3.ZERO
+	var escala: float = 1.0
+	var color_calca := Color(0, 0, 0, 0)
+	for k in t:
+		var kv: PackedStringArray = k.split("=")
+		if kv.size() != 2:
+			continue
+		match kv[0]:
+			"giro": giro = float(kv[1])
+			"dx": off.x = float(kv[1])
+			"dz": off.z = float(kv[1])
+			"dy": off.y = float(kv[1])
+			"escala": escala = maxf(float(kv[1]), 0.01)
+			"color": color_calca = Color.html(kv[1]) if Color.html_is_valid(kv[1]) else Color(0, 0, 0, 0)
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(giro)) * Basis.from_scale(Vector3.ONE * escala), _centro_celda(c, ALTO) + off)
+	if id.begins_with("lost_") or id.begins_with("ss_"):
+		var puesta: Node3D = _poner_escena(id, c, xf, false)
+		if puesta == null:
+			push_warning("atrezo: no está la pieza «%s» (¿pack sin generar?)" % id)
+		elif color_calca.a > 0.0:
+			# `color=rrggbb`: tinte de una CALCA (las pintadas: el trazo del pack es gris oscuro y sobre el ladrillo no se lee)
+			for dn in puesta.find_children("*", "Decal", true, false):
+				(dn as Decal).modulate = color_calca
+				(dn as Decal).albedo_mix = 1.0
+		return
+	for plantilla in RUTAS_ATREZO:
+		var ruta: String = String(plantilla) % id
+		if not ResourceLoader.exists(ruta):
+			continue
+		var n: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
+		n.transform = xf
+		if transparencia_jugador:
+			for h in n.find_children("*", "MeshInstance3D", true, false):
+				var mi: MeshInstance3D = h as MeshInstance3D
+				if mi.mesh == null:
+					continue
+				for s in range(mi.mesh.get_surface_count()):
+					var m: Material = mi.get_active_material(s)
+					if m != null and not (m is ShaderMaterial):
+						mi.set_surface_override_material(s, Ocluso3D.convertir(m.duplicate() as Material))
+		_props.add_child(n)
+		return
+	push_warning("atrezo: no está la pieza «%s»" % id)
 
 
 ## true si la casilla `#` se ha vestido con muros del pack (si no, la maqueta le pone su árbol como en el bosque).
