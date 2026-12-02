@@ -38,7 +38,6 @@
 ; pieza cofre_celda2 cofre 12 1 abierto=carcelsumicia.celda2.cofre da=oro:20
 ; pieza vasija_celda1 jarron 6 1
 ; pieza caja_celda1 caja 3 3 pequena=si
-; ss SM_WoodDoor_Single 4 4 giro=65 dx=-0.62 dz=0.35
 ; ss SM_Rubble_01 5 2 dx=0.3 giro=40
 ; ss SM_Stone_02 3 1 dx=0.4 dz=0.3
 ; ss SM_Floor_Ceiling_2x2_03_Tilt 9 6 dx=0.3 dz=0.2 giro=20

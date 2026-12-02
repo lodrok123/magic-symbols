@@ -212,7 +212,7 @@ static func vestir(m: Node, S: float, y: float) -> Dictionary:
 	m._en_marcador = false
 	cuentas["lotes"] = _losas_por_lotes(m, S, y, cuentas)
 	_pilares(m, S, y, cuentas)
-	_arcos(m, S, y, cuentas)
+	_puertas(m, S, y, cuentas)      # 2/12: el montaje de puerta del pack (antes `_arcos`)
 	_escombros(m, S, y, cuentas)
 	m._en_marcador = en
 	return cuentas
@@ -358,6 +358,62 @@ static func _pilar_en_union(m: Node, a: Vector2i, b: Vector2i, eje: int, S: floa
 
 ## Un arco sobre cada puerta (`g` con muros a los dos lados): `ss_arch_01`, ancho para que sus pies caigan sobre los postes de los muros que flanquean la puerta, y una hiedra
 ## colgando de su cara de cámara. El arco no tiene cuerpo: la puerta se cruza igual que antes.
+## 2/12/2026 (Pablo: «analiza cómo se monta el arco en la muestra del pack […] haz las puertas con el montaje del pack»). En los mapas de muestra del pack
+## (leídos de Unreal: 45 puertas en SS_Ruins_Demo) una puerta es SIEMPRE un tramo de muro con el hueco hecho (`SM_Wall_Door_01` / `_Thick_01`), un marco de
+## piedra centrado (`SM_DoorFrame_01`) y hojas de madera abiertas (`SM_WoodDoor_Single`). El arco `SM_Arch_01` NO es de puerta: mide 6,3 m, tiene el origen
+## en la clave y va en lo ALTO de los muros (no aparece ni una vez en el demo). Aquí estaba apoyado en el suelo y estirado sobre cada puerta: se quita.
+## EL HUECO Y LA CASILLA (Pablo: «¿por qué no alargas el muro o solapas el muro para cubrir el hueco faltante?»): el hueco de la pieza mide media casilla
+## (1,15 u) y la puerta del mapa una entera, que se pisa de lado a lado. El tramo se ALARGA `PUERTA_ANCHO` veces a lo largo del muro: el hueco pasa a 1,84 u
+## (queda una jamba de 0,23 u a cada lado dentro de la casilla, lo que mide el cuerpo de la jugadora) y lo que sobra del tramo se solapa con los muros vecinos.
+## Donde el mapa ya pone una pieza de puzle en la puerta (una reja, una puerta con llave, un cerrojo) no se monta: esa pieza trae su propio marco.
+const PUERTA_ANCHO: float = 1.6
+const PUERTA_HUECO: float = 1.05           ## u: ancho interior del marco del pack (sin alargar)
+const PUERTA_ALTO_HUECO: float = 1.42      ## u: alto interior del marco
+const HOJA_CAJA: Vector3 = Vector3(0.64, 1.56, 0.12)      ## la hoja de madera del pack (ancho, alto, grueso)
+const HOJAS_CADA: int = 2                  ## 1 de cada n puertas conserva sus hojas de madera (abiertas)
+static func _puertas(m: Node, S: float, y: float, cuentas: Dictionary) -> void:
+	var lado: int = int(m._lado)
+	var sal: int = 6100 + posmod(int(m.semilla_decorado), 997)
+	m._contrafuerte_ss(Vector2i(-1, -1))          # lee las piezas del mapa una vez (`_celdas_pieza_ss`)
+	for cz in range(lado):
+		for cx in range(lado):
+			var c := Vector2i(cx, cz)
+			var o: int = orientacion_puerta(m, c)
+			if o < 0 or (m._celdas_pieza_ss as Dictionary).has(c):
+				continue
+			var d: Vector2i = Vector2i(1, 0) if o == 0 else Vector2i(0, 1)
+			if not (_vestida(m, c + d) and _vestida(m, c - d)):
+				continue
+			if m._contrafuerte_ss(c + d) != Vector2i.ZERO or m._contrafuerte_ss(c - d) != Vector2i.ZERO:
+				continue
+			var h: int = m._hash(c.x, c.y, sal + 60)
+			var giro: float = 0.0 if o == 0 else PI * 0.5
+			var centro := Vector3((float(c.x) + 0.5) * S, y, (float(c.y) + 0.5) * S)
+			var base := Basis(Vector3.UP, giro) * Basis.from_scale(Vector3(PUERTA_ANCHO, 1.0, 1.0))
+			m._poner_escena("ss_wall_door_thick_01" if PAREDES_SS.gruesos else "ss_wall_door_01", c, Transform3D(base, centro), false)
+			m._poner_escena("ss_doorframe_01", c, Transform3D(base, centro), false)
+			cuentas["arcos"] = int(cuentas["arcos"]) + 1
+			(cuentas["arcos_en"] as Array).append(c)
+			if h % HOJAS_CADA != 0:
+				continue
+			# dos hojas con la bisagra en el canto interior del marco, abiertas hacia un lado del muro (el mismo las dos)
+			var a_lo_largo := Vector3(1.0, 0.0, 0.0) if o == 0 else Vector3(0.0, 0.0, 1.0)
+			var hacia := Vector3(0.0, 0.0, 1.0) if o == 0 else Vector3(1.0, 0.0, 0.0)
+			if (h >> 3) % 2 == 0:
+				hacia = -hacia
+			var medio: float = PUERTA_HUECO * PUERTA_ANCHO * 0.5
+			var esc := Vector3(medio / HOJA_CAJA.x, PUERTA_ALTO_HUECO / HOJA_CAJA.y, 1.0)
+			for lado_h in [-1.0, 1.0]:
+				var abre: float = deg_to_rad(100.0 + float((h >> (5 + int(lado_h + 1.0))) % 31))      # 100°–130° abierta
+				var dir: Vector3 = (a_lo_largo * (-lado_h) * cos(abre) + hacia * sin(abre)).normalized()      # de la bisagra hacia el canto libre
+				var bisagra: Vector3 = centro + a_lo_largo * (lado_h * medio)
+				var eje_x: Vector3 = dir * esc.x
+				var eje_z: Vector3 = dir.cross(Vector3.UP).normalized()
+				var b := Basis(eje_x, Vector3.UP * esc.y, eje_z)
+				m._poner_escena("ss_wooddoor_single", c, Transform3D(b, bisagra + dir * (medio * 0.5)), false)
+
+
+## (Hasta el 2/12: un arco `ss_arch_01` estirado sobre cada puerta. Se conserva sin llamar, por si se quiere el arco en lo alto de un pasillo.)
 static func _arcos(m: Node, S: float, y: float, cuentas: Dictionary) -> void:
 	var lado: int = int(m._lado)
 	var sal: int = 6100 + posmod(int(m.semilla_decorado), 997)
