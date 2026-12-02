@@ -1,5 +1,7 @@
 {
-	"_prendas": ["tunica_verde"],
+	"_prendas": [
+		"tunica_verde"
+	],
 	"_notas": [
 		"2/12 (Pablo: «esto sería el conjunto base de la jugadora. Con la capucha verde»): túnica verde sin mangas con cinturón (Meshy «Emerald Garden Dress» del 2/12)",
 		"sobre jugadora_intermedia (1,7 de alto) y ENCIMA del conjunto de camisa, pantalón y botas (`sobre`: ../conjunto/conjunto.json).",
@@ -9,24 +11,82 @@
 		"el del cuerpo, 0,17, y el brazo sale por la sisa); Y ×0,62–0,78. La falda no se parte entre las piernas (`atenuar_piernas`) y no sigue a los brazos",
 		"(`sin_brazos`: las manos cuelgan junto a la falda).",
 		"2.ª pasada (Pablo: «las mangas están mal cosidas»): por la sisa se veía el interior oscuro de la túnica, que quedaba ancha de pecho (un hueco entre la",
-		"camisa y la túnica). Pecho y hombro de X ×0,80/0,78 a ×0,74/0,72 y de Y ×0,62 a ×0,54; cintura ×0,80 y ×0,58. Sin reducir la malla (las motas)."
+		"camisa y la túnica). Pecho y hombro de X ×0,80/0,78 a ×0,74/0,72 y de Y ×0,62 a ×0,54; cintura ×0,80 y ×0,58. Sin reducir la malla (las motas).",
+		"3.ª pasada (Pablo: «las mangas están mal cosidas»): la mancha oscura de la sisa era el FORRO interior de la túnica (Meshy lo pinta casi negro), visto por la sisa, que es más grande que la manga. Se quita (`quitar_forro`) y la prenda se monta a dos caras (`doble_cara` en tools/encajar_ropa_intermedia.ps1): por la sisa se ve el revés verde.",
+		"4.ª pasada: FUERA `quitar_forro` y las dos caras: se llevaba la pared interior del CINTURÓN y lo dejaba roto (negro y hebilla a trozos). La mancha de la sisa no era el forro entero sino una cazoleta casi negra que tapa cada sisa por dentro: se aparta por color y posición a la zona `tunica_tapa_sisa` (zonas_intermedia_tunica_verde.json, `luz_max`), que la propia túnica apaga.",
+		"5.ª pasada (Pablo: «texturas cortadas»; el CINTURÓN salía roto, negro y con la hebilla a trozos): no era el forro. El empuje fuera del conjunto sacaba la tela de la túnica a través del cinturón, que va encima y no estaba dentro. Cintura más holgada (X ×0,88, Y ×0,66: casi no hay que empujar) y el empuje repartido por CELDAS hasta 1,12 (`celdas`, lo mismo que la túnica del loberno): tela y cinturón salen juntos y conservan el orden."
 	],
 	"tunica_verde": {
 		"tris": 20000,
 		"parte": "todo",
 		"perfil": [
-			[-0.50, 0.74, [0.85, 0.78, 0.78], -0.02],
-			[0.065, 1.06, [0.80, 0.58, 0.58], -0.027],
-			[0.254, 1.15, [0.74, 0.54, 0.54], -0.027],
-			[0.50, 1.26, [0.72, 0.54, 0.54], -0.02]
+			[
+				-0.5,
+				0.74,
+				[
+					0.85,
+					0.78,
+					0.78
+				],
+				-0.02
+			],
+			[
+				0.065,
+				1.06,
+				[
+					0.88,
+					0.66,
+					0.66
+				],
+				-0.027
+			],
+			[
+				0.254,
+				1.15,
+				[
+					0.74,
+					0.54,
+					0.54
+				],
+				-0.027
+			],
+			[
+				0.5,
+				1.26,
+				[
+					0.72,
+					0.54,
+					0.54
+				],
+				-0.02
+			]
 		],
-		"sobre": ["conjunto"],
-		"destino": [0.0, 0.0, 0.0],
-		"margen": 0.010,
+		"sobre": [
+			"conjunto"
+		],
+		"destino": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"margen": 0.01,
 		"normal_suave": true,
 		"pasadas_piel": 4,
 		"atenuar_piernas": true,
 		"sin_brazos": true,
-		"cabeza": {"huesos": ["mixamorig_Head"], "a": "mixamorig_Spine2", "z0": 1.26, "z1": 1.34}
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		},
+		"celdas": {
+			"sectores": 36,
+			"alto": 0.03,
+			"radio": 0.04,
+			"z_max": 1.12
+		}
 	}
 }

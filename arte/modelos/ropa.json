@@ -19,7 +19,8 @@
 		"capa": "medio",
 		"oculta": [
 			"camisa_torso",
-			"pantalon_cadera"
+			"pantalon_cadera",
+			"tunica_tapa_sisa"
 		]
 	},
 	"capucha_verde_int": {
@@ -39,6 +40,9 @@
 		"oculta": [
 			"pelo_atras",
 			"camisa_cuello",
+			"camisa_hombros",
+			"camisa_tirantes",
+			"camisa_costado",
 			"tunica_cuello",
 			"tunica_hombros"
 		]

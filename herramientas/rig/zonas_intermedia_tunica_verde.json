@@ -1,5 +1,6 @@
 [
-	{"nombre": "tunica_cuello", "alto": [1.215, 9]},
-	{"nombre": "resto", "alto": [1.10, 1.215], "x": [0.0, 0.06], "fondo": [-9, 0.0]},
-	{"nombre": "tunica_hombros", "alto": [1.10, 1.215]}
+	{"nombre": "tunica_tapa_sisa", "alto": [1.10, 1.29], "x": [0.07, 0.21], "luz_max": 0.09},
+	{"nombre": "tunica_cuello", "alto": [1.21, 9]},
+	{"nombre": "resto", "alto": [1.10, 1.21], "x": [0.0, 0.06], "fondo": [-9, 0.0]},
+	{"nombre": "tunica_hombros", "alto": [1.10, 1.21]}
 ]

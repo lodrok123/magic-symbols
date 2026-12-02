@@ -191,10 +191,17 @@ def colocar_con_perfil(o: bpy.types.Object, cfg: dict) -> None:
     ys = [v.co.y for v in o.data.vertices]
     cx, cy = (min(xs) + max(xs)) * 0.5, (min(ys) + max(ys)) * 0.5
     dx, dy = float(cfg["destino"][0]), float(cfg["destino"][1])
+    # `desplaza_brazos` (2/12, conjunto de jugadora_intermedia): {x0, x1, dy}. El perfil coloca por ALTURAS, y a la altura del brazo también está el tronco: las
+    # mangas de Meshy venían 5 cm por delante del brazo del cuerpo y la mano salía por fuera del puño. Desplaza en Y lo que queda por fuera de |x| = x0
+    # (nada) hasta x1 (dy entero), en rampa lineal, ya en el mundo.
+    brazos = cfg.get("desplaza_brazos")
     for v in o.data.vertices:
         z = v.co.z
         sy = interpolar(perfil, z, 3 if v.co.y < cy else 4)
         v.co = Vector(((v.co.x - cx) * interpolar(perfil, z, 2) + dx, (v.co.y - cy) * sy + dy + interpolar(perfil, z, 5), interpolar(perfil, z, 1)))
+        if brazos is not None:
+            t = (abs(v.co.x) - float(brazos["x0"])) / (float(brazos["x1"]) - float(brazos["x0"]))
+            v.co.y += float(brazos["dy"]) * max(0.0, min(1.0, t))
 
 
 def nivelar_borde(o: bpy.types.Object, cfg: dict, ids: list = None, excluir: set = None) -> None:

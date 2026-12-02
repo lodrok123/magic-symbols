@@ -1,7 +1,94 @@
 [
-	{"nombre": "resto", "alto": [1.15, 1.26], "x": [0.0, 0.045], "fondo": [-9, -0.02]},
-	{"nombre": "camisa_cuello", "alto": [1.245, 9], "x": [0.0, 0.10]},
-	{"nombre": "camisa_torso", "alto": [1.13, 9], "x": [0.0, 0.06]},
-	{"nombre": "camisa_torso", "alto": [1.04, 1.13], "x": [0.0, 0.16]},
-	{"nombre": "pantalon_cadera", "alto": [0.80, 1.04], "x": [0.0, 0.24]}
+	{
+		"nombre": "resto",
+		"alto": [
+			1.15,
+			1.26
+		],
+		"x": [
+			0.0,
+			0.045
+		],
+		"fondo": [
+			-9,
+			-0.02
+		]
+	},
+	{
+		"nombre": "camisa_cuello",
+		"alto": [
+			1.245,
+			9
+		],
+		"x": [
+			0.0,
+			0.1
+		]
+	},
+	{
+		"nombre": "camisa_hombros",
+		"alto": [
+			1.1,
+			9
+		],
+		"x": [
+			0.16,
+			9
+		]
+	},
+	{
+		"nombre": "camisa_tirantes",
+		"alto": [
+			1.19,
+			9
+		],
+		"x": [
+			0.06,
+			0.16
+		]
+	},
+	{
+		"nombre": "camisa_costado",
+		"alto": [
+			1.13,
+			1.19
+		],
+		"x": [
+			0.06,
+			0.16
+		]
+	},
+	{
+		"nombre": "camisa_torso",
+		"alto": [
+			1.13,
+			9
+		],
+		"x": [
+			0.0,
+			0.06
+		]
+	},
+	{
+		"nombre": "camisa_torso",
+		"alto": [
+			1.04,
+			1.13
+		],
+		"x": [
+			0.0,
+			0.11
+		]
+	},
+	{
+		"nombre": "pantalon_cadera",
+		"alto": [
+			0.8,
+			1.04
+		],
+		"x": [
+			0.0,
+			0.24
+		]
+	}
 ]

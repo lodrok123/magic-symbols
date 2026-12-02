@@ -40,8 +40,11 @@ const VARIANTES: Array = [
 	# y, encima, la capa-caperuza.
 	# 2/12, noche (Pablo: «esto sería el conjunto base de la jugadora. Con la capucha verde»): sobre el conjunto, la túnica verde y la capucha verde; y la
 	# misma con la capa-caperuza roja en lugar de la capucha verde. Todo se rehace con tools\encajar_ropa_intermedia.ps1.
-	{"nombre": "NUEVO VERDE", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_verde_int"]},
-	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_int"]},
+	# «postura»: las rodillas estiradas 11°, como jugadora_base (Pj3D.POSTURA_JB_RODILLAS): los clips vienen de la elfa chibi, que en reposo las dobla.
+	{"nombre": "NUEVO VERDE", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_verde_int"],
+		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
+	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_int"],
+		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
 	{"nombre": "ESTILIZADA", "id": "jugadora_base", "alto": 1.0, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "EST. ALTA", "id": "jugadora_base", "alto": 1.2, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "GOBLIN", "id": "goblin_warrior_chibi", "alto": 0.85},
@@ -157,6 +160,10 @@ func _montar_figura(v: Dictionary, x: float) -> Dictionary:
 			pj.quitar_ropa(r)
 		for p in PRENDAS:
 			pj.poner_ropa(String(p))
+	# «postura»: [cabeza, cuello, columna, brazos, rodillas, pies, pelvis] en grados (Pj3D.set_postura), para probar aquí lo que luego iría a Pj3D.POSTURAS.
+	if v.has("postura"):
+		var q: Array = v["postura"]
+		pj.set_postura(float(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), float(q[6]))
 	for p in (v.get("prendas", []) as Array):
 		print("PRENDA %s sobre %s: %s" % [p, id, "puesta" if pj.poner_ropa(String(p)) else "NO se pudo poner"])
 	pj.set_alto(float(v["alto"]))

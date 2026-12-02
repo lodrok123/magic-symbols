@@ -78,6 +78,7 @@ func _initialize() -> void:
 	for r in reglas:
 		if not nombres_zona.has(String(r["nombre"])):
 			nombres_zona.append(String(r["nombre"]))
+	var color_zonas: Image = null
 	var tris_zona: Array = []
 	for z in nombres_zona:
 		tris_zona.append([])      # Array y no PackedInt32Array: dentro de otro Array, el `append` sobre un Packed se hace sobre una copia
@@ -88,6 +89,19 @@ func _initialize() -> void:
 			cen += Vector3(q[0], q[1], q[2]) / 3.0
 		var zona: int = 0
 		for r in reglas:
+			# `luz_max` (2/12): además, el color de la textura en el centro del triángulo es más oscuro que eso (0–1). La túnica de Meshy trae las sisas TAPADAS por
+			# dentro con una cazoleta casi negra: se manda a una zona que la propia prenda apaga.
+			if r.has("luz_max"):
+				if color_zonas == null:
+					color_zonas = Image.load_from_file("%s/ropa_basecolor.png" % carpeta)
+				var uvc := Vector2.ZERO
+				for k in 3:
+					var w: Array = uv[int(idx[t + k])]
+					uvc += Vector2(w[0], w[1]) / 3.0
+				var px: Color = color_zonas.get_pixel(clampi(int(uvc.x * color_zonas.get_width()), 0, color_zonas.get_width() - 1),
+						clampi(int(uvc.y * color_zonas.get_height()), 0, color_zonas.get_height() - 1))
+				if px.get_luminance() > float(r["luz_max"]):
+					continue
 			if _en(r, "alto", cen.y) and _en(r, "x", absf(cen.x)) and _en(r, "fondo", -cen.z):
 				zona = nombres_zona.find(String(r["nombre"]))
 				break

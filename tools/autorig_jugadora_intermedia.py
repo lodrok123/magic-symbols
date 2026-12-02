@@ -126,10 +126,15 @@ def partir_en_zonas(obj, rig):
         if c.z >= 0.775:
             oreja = x > 0.100 and 0.83 < c.z < 0.90
             # de lado (x > 0,06) el corte va más adelante: los mechones laterales atravesaban la capucha ceñida; los de junto a la cara se quedan
-            if not oreja and (c.y > -0.010 or c.z > 0.955 or (x > 0.060 and c.y > -0.035)):
+            # 3.ª pasada (Pablo señaló un mechón atravesando el lateral de la capucha): todo lo que queda por fuera de x 0,085 (mechones laterales y orejas,
+            # que con la capucha puesta ya no se veían de frente) se apaga también.
+            if x > 0.085 or (not oreja and (c.y > -0.010 or c.z > 0.955 or (x > 0.060 and c.y > -0.035))):
                 zona = 2
         elif c.z < 0.745:
-            mano = x > 0.185 and 0.44 < c.z < 0.60
+            # (Pablo: «las manos cortadas») la piel visible empieza 3 cm antes de la muñeca (0,196), bajo el puño: con 0,185 quedaba un hueco entre puño y mano
+            # (4.ª pasada: con 0,165 asomaba medio antebrazo rosa alrededor de la manga, que es más fina que el brazo. A 0,180, y la manga se saca fuera de la
+            # piel en el encaje: `margen_zonas` de ropa_intermedia_conjunto.json.)
+            mano = x > 0.178 and 0.44 < c.z < 0.63
             escote = x < 0.040 and c.y < 0.0 and c.z > 0.700
             if not mano and not escote:
                 zona = 1
