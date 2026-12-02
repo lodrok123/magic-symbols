@@ -331,16 +331,56 @@ func _disparar(como: String) -> void:
 		_pieza.poner_estado("hundida" if modo == "presencia" else "hundido")      # 3/12: la pieza modelada se hunde y se enciende sola
 	elif _cuerpo != null:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
-		_hundimiento_visual = (0.12 if modo != "presencia" else HUNDIDO_PLACA)* (clampf(float(peso_en_casilla())/float(peso_min),0.35,1.25) if peso_min>0 else 1.0)
+		# 3/12 (Pablo: «deja un clic visible cuando pones peso y una animación de meterse para dentro»): la placa de PESO se hundía entre 1,4 y 5 cm en
+		# 0,09 s, que desde la cámara no se ve. Ahora baja `HUNDIDO_PESO` (10 cm, según el peso), se pasa un poco y se asienta (el «clac»).
+		var hondo: float = 0.12 if modo != "presencia" else (HUNDIDO_PESO if peso_min > 0 else HUNDIDO_PLACA)
+		_hundimiento_visual = hondo * (clampf(float(peso_en_casilla())/float(peso_min),0.5,1.25) if peso_min>0 else 1.0)
 		if _tween_hundimiento != null and _tween_hundimiento.is_valid(): _tween_hundimiento.kill()
 		_tween_hundimiento = create_tween()
-		_tween_hundimiento.tween_property(_cuerpo,"position:y",_y_sin_peso-_hundimiento_visual,0.09)
+		if peso_min > 0 and modo == "presencia":
+			_tween_hundimiento.tween_property(_cuerpo,"position:y",_y_sin_peso-_hundimiento_visual,0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		else:
+			_tween_hundimiento.tween_property(_cuerpo,"position:y",_y_sin_peso-_hundimiento_visual,0.09)
 		if _mat != null:
 			_mat.emission_enabled = true
 			_mat.emission = COLOR[modo]
 			_mat.emission_energy_multiplier = 0.8
-	_rotulo("PISADA" if modo == "presencia" else "¡CLIC!", Color(0.7, 1.0, 0.7))
+	if modo == "presencia":
+		_clic_visible()
+	_rotulo(("¡CLAC!" if peso_min > 0 else "PISADA") if modo == "presencia" else "¡CLIC!", Color(0.7, 1.0, 0.7))
 	pulsado.emit(como)
+
+
+## 3/12 (Pablo: «un clic visible cuando pones peso»): lo que se VE al hundirse una placa: un aro de luz que se abre desde el borde y se apaga,
+## una nubecilla de polvo y el golpe sordo de la piedra. Vale para la placa de peso y para la de presencia.
+const HUNDIDO_PESO: float = 0.10
+func _clic_visible() -> void:
+	if not is_inside_tree():
+		return
+	Sfx.play(self, "placa_hunde")
+	var radio: float = Terreno3D.casilla * 0.4
+	var toro := TorusMesh.new()
+	toro.inner_radius = radio * 0.88
+	toro.outer_radius = radio
+	toro.rings = 24
+	toro.ring_segments = 6
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(1.0, 0.9, 0.6, 0.9)
+	var aro := MeshInstance3D.new()
+	aro.mesh = toro
+	aro.material_override = mat
+	aro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	aro.position = Vector3(0.0, 0.08, 0.0)
+	aro.scale = Vector3(0.75, 0.3, 0.75)
+	add_child(aro)
+	var tw: Tween = create_tween()
+	tw.tween_property(aro, "scale", Vector3(1.3, 0.3, 1.3), 0.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(mat, "albedo_color:a", 0.0, 0.4)
+	tw.tween_callback(aro.queue_free)
+	if get_parent() is Node3D:
+		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, global_position + Vector3(0.0, 0.05, 0.0), "polvo", Color(0.6, 0.58, 0.52), 6, 0.7)
 
 
 ## Feedback de un golpe que no activa: el botón tiembla, se enciende gris un instante y dice por qué (rótulo que se desvanece).
