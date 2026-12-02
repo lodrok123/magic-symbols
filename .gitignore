@@ -97,6 +97,14 @@ arte/comparativa_bosque/*
 arte/pure_nature/*
 !arte/pure_nature/LEEME.md
 
+# Packs «Fantasy Environment» (East Gate of Stratholme) y «Stylescape HD» (2/12/2026): vienen como proyecto de Unreal entero.
+# Nada de assets sueltos en un repo público. Se regeneran con tools/ue_exportar_pack.py, tools/preparar_pack_ue.py y
+# herramientas/generar_piezas_pack_ue.gd (ver el LEEME de cada carpeta).
+arte/fantasy_env/*
+!arte/fantasy_env/LEEME.md
+arte/stylescape_hd/*
+!arte/stylescape_hd/LEEME.md
+
 # Python
 __pycache__/
 *.pyc

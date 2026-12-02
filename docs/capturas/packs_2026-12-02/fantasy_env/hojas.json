@@ -1,0 +1,39 @@
+{
+ "meshes__enormes.png": [
+  "fe_mountain_01a"
+ ],
+ "meshes__grandes.png": [
+  "fe_firtree_01a",
+  "fe_herotree",
+  "fe_tower_01a"
+ ],
+ "meshes__medianas.png": [
+  "fe_streetlight_01a"
+ ],
+ "meshes__pequenas.png": [
+  "fe_barrel01",
+  "fe_barrel02",
+  "fe_bigtorch_01b",
+  "fe_chest01",
+  "fe_chest02",
+  "fe_chest03",
+  "fe_coin01",
+  "fe_coin02",
+  "fe_coin03",
+  "fe_grass_01a",
+  "fe_mushroom_01a",
+  "fe_planebasic",
+  "fe_rock_01",
+  "fe_rock_02",
+  "fe_rock_03",
+  "fe_rock_04",
+  "fe_shield01",
+  "fe_shield02",
+  "fe_sword01",
+  "fe_sword02",
+  "fe_torch_01a",
+  "fe_woodenplanks01",
+  "fe_woodenplanks02",
+  "fe_woodenplanks03"
+ ]
+}

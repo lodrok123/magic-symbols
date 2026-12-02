@@ -1,0 +1,288 @@
+{
+ "foliage_alpine__grandes.png": [
+  "shd_fallen_pine_02",
+  "shd_pine_04",
+  "shd_pine_dead_04"
+ ],
+ "foliage_alpine__medianas.png": [
+  "shd_fallen_pine_01",
+  "shd_fern_01",
+  "shd_fern_02",
+  "shd_pine_01",
+  "shd_pine_02",
+  "shd_pine_03",
+  "shd_pine_dead_02",
+  "shd_pine_dead_03",
+  "shd_pine_shrub_02"
+ ],
+ "foliage_alpine__pequenas.png": [
+  "shd_clover_01",
+  "shd_clover_02",
+  "shd_mossy_grass_01",
+  "shd_mossy_grass_02",
+  "shd_needle_pile_01",
+  "shd_needle_pile_02",
+  "shd_pine_cone_01",
+  "shd_pine_cone_02",
+  "shd_pine_dead_01",
+  "shd_pine_shrub_01"
+ ],
+ "foliage_alpine_snow__grandes.png": [
+  "shd_fallen_pine_snow_02",
+  "shd_pine_dead_snow_04",
+  "shd_pine_snow_04"
+ ],
+ "foliage_alpine_snow__medianas.png": [
+  "shd_fallen_pine_snow_01",
+  "shd_forestrock_snow_03",
+  "shd_pine_dead_snow_02",
+  "shd_pine_dead_snow_03",
+  "shd_pine_shrub_snow_02",
+  "shd_pine_snow_01",
+  "shd_pine_snow_02",
+  "shd_pine_snow_03"
+ ],
+ "foliage_alpine_snow__pequenas.png": [
+  "shd_branches_snow_01",
+  "shd_branches_snow_02",
+  "shd_branches_snow_03",
+  "shd_forestrock_snow_01",
+  "shd_forestrock_snow_02",
+  "shd_forestrock_snow_04",
+  "shd_forestrock_snow_05",
+  "shd_mossy_grass_snow_01",
+  "shd_mossy_grass_snow_02",
+  "shd_pine_dead_snow_01",
+  "shd_pine_shrub_snow_01"
+ ],
+ "foliage_desert__grandes.png": [
+  "shd_canyon_arch",
+  "shd_canyon_butte_01",
+  "shd_canyon_butte_02",
+  "shd_canyon_butte_mound",
+  "shd_canyon_mesa",
+  "shd_canyon_mesa_mound"
+ ],
+ "foliage_desert__medianas.png": [
+  "shd_cactus_01",
+  "shd_cactus_02",
+  "shd_cactus_03",
+  "shd_cactus_04",
+  "shd_canyon_cliff_01",
+  "shd_canyon_cliff_02",
+  "shd_dead_tree"
+ ],
+ "foliage_desert__pequenas.png": [
+  "shd_animalskull_01",
+  "shd_animalskull_02",
+  "shd_canyon_rock_01",
+  "shd_canyon_rock_02",
+  "shd_desert_bush_01",
+  "shd_desert_bush_02",
+  "shd_desert_bush_03",
+  "shd_desert_grass",
+  "shd_desert_grass_group",
+  "shd_desert_plant_01",
+  "shd_desert_plant_02",
+  "shd_desert_rock_scatter_01",
+  "shd_desert_rock_scatter_02"
+ ],
+ "foliage_forest__grandes.png": [
+  "shd_maple_04"
+ ],
+ "foliage_forest__medianas.png": [
+  "shd_fallenlog_01",
+  "shd_fallenlog_02",
+  "shd_fallenlog_03",
+  "shd_forestrock_03",
+  "shd_maple_01",
+  "shd_maple_02",
+  "shd_maple_03"
+ ],
+ "foliage_forest__pequenas_1.png": [
+  "shd_branch_scatter_01",
+  "shd_branch_scatter_02",
+  "shd_branches_01",
+  "shd_branches_02",
+  "shd_branches_03",
+  "shd_forestbush_01",
+  "shd_forestbush_02",
+  "shd_forestplant_a_01",
+  "shd_forestplant_a_02",
+  "shd_forestplant_a_03",
+  "shd_forestplant_a_04",
+  "shd_forestplant_a_05",
+  "shd_forestplant_b_01",
+  "shd_forestplant_b_02",
+  "shd_forestrock_01",
+  "shd_forestrock_02",
+  "shd_forestrock_04",
+  "shd_forestrock_05",
+  "shd_forestrock_scatter_01",
+  "shd_forestrock_scatter_02",
+  "shd_forestrock_scatter_03",
+  "shd_forestrock_scatter_snow_01",
+  "shd_grassforest_01",
+  "shd_grassforest_02"
+ ],
+ "foliage_forest__pequenas_2.png": [
+  "shd_grassforest_03",
+  "shd_grassforest_dry_02",
+  "shd_leaf_scatter_01",
+  "shd_leaf_scatter_02",
+  "shd_leaf_scatter_03"
+ ],
+ "foliage_grassland__grandes.png": [
+  "shd_cliff_02",
+  "shd_cliff_03"
+ ],
+ "foliage_grassland__medianas.png": [
+  "shd_cliff_01",
+  "shd_oak_00",
+  "shd_oak_01",
+  "shd_oak_02",
+  "shd_oak_03",
+  "shd_oak_04",
+  "shd_waterlily_patch_02"
+ ],
+ "foliage_grassland__pequenas_1.png": [
+  "shd_bulrush_01",
+  "shd_bulrush_02",
+  "shd_bulrush_03",
+  "shd_bulrush_04",
+  "shd_bulrush_05",
+  "shd_bush_01",
+  "shd_bush_02",
+  "shd_bush_03",
+  "shd_bush_04",
+  "shd_flower_grass_01",
+  "shd_flower_grass_02",
+  "shd_flower_pink_01",
+  "shd_flower_pink_02",
+  "shd_flower_pink_03",
+  "shd_flower_pink_04",
+  "shd_flower_red_01",
+  "shd_flower_red_02",
+  "shd_flower_red_03",
+  "shd_flower_red_04",
+  "shd_flower_white_01",
+  "shd_flower_white_02",
+  "shd_flower_white_03",
+  "shd_flower_white_04",
+  "shd_grass_01"
+ ],
+ "foliage_grassland__pequenas_2.png": [
+  "shd_grass_02",
+  "shd_grass_03",
+  "shd_grass_04",
+  "shd_grass_05",
+  "shd_rock_01",
+  "shd_rock_02",
+  "shd_rock_03",
+  "shd_rock_04",
+  "shd_rock_05",
+  "shd_stump_cut_01",
+  "shd_stump_cut_02",
+  "shd_stump_cut_03",
+  "shd_stump_old_01",
+  "shd_stump_old_02",
+  "shd_stump_old_03",
+  "shd_waterlily_01",
+  "shd_waterlily_02",
+  "shd_waterlily_03",
+  "shd_waterlily_04",
+  "shd_waterlily_patch_01"
+ ],
+ "foliage_tropical__grandes.png": [
+  "shd_palm_04"
+ ],
+ "foliage_tropical__medianas.png": [
+  "shd_driftwood_log",
+  "shd_granite_rocks_03",
+  "shd_granite_rocks_04",
+  "shd_palm_01",
+  "shd_palm_02",
+  "shd_palm_03",
+  "shd_tropicaltree_01",
+  "shd_tropicaltree_02"
+ ],
+ "foliage_tropical__pequenas.png": [
+  "shd_banana_plant_01",
+  "shd_banana_plant_02",
+  "shd_coconut",
+  "shd_dead_palm_fronds_01",
+  "shd_dead_palm_fronds_02",
+  "shd_dead_palm_fronds_03",
+  "shd_dead_palm_fronds_04",
+  "shd_dead_palm_fronds_05",
+  "shd_dead_palm_fronds_06",
+  "shd_dead_palm_fronds_07",
+  "shd_dead_palm_fronds_08",
+  "shd_driftwood_branch_01",
+  "shd_driftwood_branch_02",
+  "shd_granite_rock_small_01",
+  "shd_granite_rocks_01",
+  "shd_granite_rocks_02",
+  "shd_palm_plant_01",
+  "shd_palm_plant_02",
+  "shd_underbrush_patch_01",
+  "shd_underbrush_patch_02",
+  "shd_underbrush_patch_03",
+  "shd_underbrush_patch_04"
+ ],
+ "misc_background__enormes.png": [
+  "shd_island_bg_01",
+  "shd_island_bg_02",
+  "shd_island_bg_03",
+  "shd_island_bg_04",
+  "shd_island_bg_05"
+ ],
+ "misc_demo_platform__grandes.png": [
+  "shd_platform_showcase"
+ ],
+ "misc_hotairballoon__grandes.png": [
+  "shd_airballoon_01",
+  "shd_airballoon_02",
+  "shd_airballoon_03",
+  "shd_airballoon_04",
+  "shd_airballoon_05"
+ ],
+ "misc_hotairballoon__medianas.png": [
+  "shd_airballoon_basket"
+ ],
+ "misc_jumppad__pequenas.png": [
+  "shd_jumppad"
+ ],
+ "misc_logoui_mesh__medianas.png": [
+  "shd_sshd_logo"
+ ],
+ "misc_paths__medianas.png": [
+  "shd_cobblestone_base_floor",
+  "shd_cobblestone_floor_01",
+  "shd_cobblestone_floor_02",
+  "shd_cobblestone_floor_03",
+  "shd_cobblestone_floor_broken_nottileable"
+ ],
+ "misc_paths__pequenas.png": [
+  "shd_cobblestone_base_brick_01",
+  "shd_cobblestone_base_brick_02",
+  "shd_cobblestone_base_brick_03",
+  "shd_cobblestone_base_brick_04",
+  "shd_cobblestone_base_floor_broken_01",
+  "shd_cobblestone_base_floor_broken_02",
+  "shd_cobblestone_base_floor_broken_03",
+  "shd_cobblestone_base_floor_broken_04"
+ ],
+ "misc_sky__enormes.png": [
+  "shd_sshd_skysphere"
+ ],
+ "misc_stonefence__pequenas.png": [
+  "shd_stone_fence_01",
+  "shd_stone_fence_02",
+  "shd_stone_fence_03",
+  "shd_stone_fence_04"
+ ],
+ "water__grandes.png": [
+  "shd_waterplane"
+ ]
+}
