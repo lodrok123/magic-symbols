@@ -87,3 +87,63 @@ Nombre al instalar: `jugadora_intermedia`.
 3. Ropa: reencajar `tunica` y `capucha` sobre el cuerpo nuevo con `herramientas/rig/encajar_ropa.py`.
 4. Meterla en `LabProporcionesRazas` junto a la de hoy y a la maqueta, y pasar `prueba_ropa_capa` sobre ella para comparar los fallos
    de antebrazo (hoy, 5 aceptados).
+
+---
+
+## 4. Ropa del cuerpo nuevo (2/12, Pablo: «dame un prompt para la ropa pantalones botas y camisa. Y otro para la túnica verde»)
+
+Dos generaciones. En las dos, la referencia es **la imagen de la base descalza** (misma pose y proporción) y el camino es el de siempre:
+imagen de la base con la prenda puesta → imagen de la prenda sola → Meshy **sin rig** → `herramientas/rig/encajar_ropa.py`.
+
+### 4a. Conjunto: camisa, pantalón y botas (una sola pieza)
+
+**Paso 1, la base vestida:**
+
+> Same character, same proportions and exactly the same A-pose as the reference image, now wearing a simple adventurer outfit over her
+> body: a cream long-sleeve shirt with a small open collar, sleeves close to the arms and gathered at the wrists; dark olive-green
+> fitted trousers with a high waist; brown leather knee boots with a folded cuff and one small buckle strap, the trousers tucked into
+> the boots. No vest, no belt, no tunic, no cloak, no hood, no gloves, no pouches, no props. The clothes follow the body closely with
+> a little thickness, no loose or hanging fabric. Bare hands, bare neck and head unchanged. Full body, front view, plain light grey
+> background, soft even lighting.
+
+**Paso 2, el conjunto solo** (con la imagen del paso 1 de referencia):
+
+> The same shirt, trousers and boots alone, worn by an invisible body: same A-pose, same size and same position as the reference
+> image, but with NO head, NO hair, NO hands and NO skin at all. The collar, the two cuffs and the waist are open and hollow, showing
+> the inside of the fabric. Shirt tucked into the trousers, trousers tucked into the boots, one continuous outfit. Nothing else in the
+> image. Front view, plain light grey background, soft even lighting.
+
+**Meshy, de imagen a 3D:**
+
+> adventurer outfit alone, cream long-sleeve shirt, olive green trousers, brown leather knee boots, hollow clothing without a body, A-pose, game asset
+
+Nombre: `ropa_conjunto_base`.
+
+### 4b. Túnica verde
+
+**Paso 1** (referencia: la imagen del paso 1 de 4a, para que caiga sobre la camisa y el pantalón):
+
+> Same character, same outfit and exactly the same A-pose as the reference image, now also wearing a forest-green sleeveless TUNIC over
+> the shirt: it starts at the shoulders with a V neck, is cinched at the waist by a slim brown leather belt with a small brass buckle,
+> and flares to mid-thigh with side slits up to the hip; cream trim along the neck and the hem, with a small embroidered leaf motif on
+> the chest and on the front of the hem. NO SLEEVES: the cream shirt sleeves stay visible. No cloak, no hood, no pouches, no props.
+> Full body, front view, plain light grey background, soft even lighting.
+
+**Paso 2, la túnica sola:**
+
+> The same green tunic with its belt alone, worn by an invisible body: same A-pose, same size and same position as the reference
+> image, with NO head, NO arms, NO legs, NO shirt, NO trousers and NO skin. The neck, the two armholes and the bottom are open and
+> hollow, showing the inside of the fabric. Nothing else in the image. Front view, plain light grey background, soft even lighting.
+
+**Meshy, de imagen a 3D:**
+
+> green sleeveless tunic with belt alone, side slits, cream trim, leaf embroidery, hollow clothing without a body, game asset
+
+Nombre: `ropa_tunica_intermedia`.
+
+### Si sale mal
+
+- **Sale con cuerpo dentro (manos, cuello):** *"clothing only, completely empty inside, no body parts"*.
+- **Mangas o perneras anchas:** *"sleeves and trousers close to the limbs, no baggy fabric"*.
+- **La túnica tapa las aberturas laterales:** *"clear side slits from the hem up to the hip"*.
+- **La prenda sola cambia de tamaño o de pose:** generar con la imagen del paso 1 **y** la de la base como referencias.
