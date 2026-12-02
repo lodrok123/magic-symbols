@@ -21,7 +21,11 @@ const ORIGEN: String = "Stylescape: Ruins (Stylescape, Fab)"
 
 ## El beige de nuestros muros (muro_ruina y muro_agrietado), calibrado en pantalla en LabStylescape (ver PIEDRA_MUROS allí), y cuánto
 ## claroscuro de la textura del pack sobrevive (el `detalle` del modo 3). El cálculo es el del shader del lab, en lineal.
-const BEIGE: Color = Color(0.715, 0.62, 0.555)
+## 2/12/2026 (Pablo: «los tonos deben de ser grisáceos», referencia: el granito de «Ciudadela de Gondemunde»): el tono pasa del beige de los
+## muros de Meshy (0,715·0,62·0,555) a un GRIS de granito apenas cálido, cerca del gris del propio pack (su textura mide 112·106·95, sat 0,15).
+## El nombre de la constante y el sufijo `_beige` de las texturas horneadas se quedan (los leen paredes_stylescape.gd y el laboratorio).
+## Para volver al beige: Color(0.715, 0.62, 0.555) y AJUSTE_LOSAS = Vector3(1.22, 1.06, 0.93), y regenerar.
+const BEIGE: Color = Color(0.62, 0.61, 0.59)
 const DETALLE: float = 0.75
 ## Material de Unreal -> [color, normal, AORM]
 const RECETAS: Dictionary = {
@@ -39,7 +43,8 @@ const RECETAS: Dictionary = {
 ## Las losas del pack (MI_Floors, la misma textura que los muros): reciben la luz de arriba y salen más claras que el frente del muro; esto las iguala.
 ## 25/11, 2.º (Pablo: «diferencia ligeramente el color del suelo»): un poco más oscuro y más gris que el ladrillo, para que muro y suelo no se fundan.
 ## (Antes Color(0,9·0,86·0,8) lo igualaba al muro: 43°·0,247·0,631 contra 44°·0,224·0,627.)
-const COLOR_LOSAS: Color = Color(0.84, 0.81, 0.78)
+## 2/12: neutro (antes 0,84·0,81·0,78, que casaba con el beige).
+const COLOR_LOSAS: Color = Color(0.82, 0.82, 0.82)
 ## 3.º (Pablo: «marca las juntas»): oclusión entera con luz directa y más relieve (antes 0,6 y 1,6). Con la luz de arriba eso apenas se notaba
 ## (las juntas de esta textura casi no tienen AO), así que además las juntas se OSCURECEN en el color (`_losa_juntas`).
 const AO_LOSAS: float = 1.0
@@ -113,7 +118,8 @@ func _sombra_base() -> bool:
 ## Calibrado en pantalla (25/11, docs/capturas/stylescape/trampas/2_patio_dragon.png, sin los píxeles de musgo): con el color medio tal cual el suelo
 ## salía 0,583·0,566·0,492 y el frente del muro 0,624·0,593·0,471 (al muro le da otra luz); se corrige con la razón de los dos, en lineal.
 ## 2.º ajuste (25/11, Pablo: «los colores no casan»), con el musgo del muro a 0,15: el suelo seguía más amarillo (tono 50°) que el ladrillo (42°): más rojo, menos verde.
-const AJUSTE_LOSAS: Vector3 = Vector3(1.22, 1.06, 0.93)
+## 2/12 (gris): sin corrección de tono. El 1,22 del rojo era lo que dejaba el suelo como barro cocido (en pantalla 155·114·84, sat 0,46).
+const AJUSTE_LOSAS: Vector3 = Vector3(1.0, 1.0, 1.0)
 ## 25/11 (Pablo: «integra el suelo exterior con el muro, los colores de las texturas son distintos»): las losas del suelo del juego (arte/suelo_meshy/
 ## losas_piedra.png, gris lila) TEÑIDAS con el color medio de los muros del pack: mismo dibujo, el tono de la piedra de los muros. Cada canal se
 ## multiplica por (color del muro / color medio de las losas), en lineal. La usa la maqueta en el suelo de piedra con estilo «ruinas».

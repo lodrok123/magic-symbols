@@ -33,7 +33,8 @@ const PARCHES: Dictionary = {"tam": 3.2, "umbral": 0.80, "peso_ruina": 0.55, "bo
 ## hierba), de llevar una losa con agujero (la hierba sale por él). Tapa el estado del suelo de su casilla (mojado, quemado…): por eso son pocas.
 const PIEZAS: Dictionary = {"agujero": 0.4}
 ## Tinte (se multiplica por el color de la losa del pack) para que case con las losas pintadas en el suelo, que son algo más pardas que el beige de los muros.
-const TINTE_LOSA: Color = Color(0.93, 0.90, 0.80)
+## 2/12: neutro (antes 0,93·0,90·0,80, pardo, del suelo beige).
+const TINTE_LOSA: Color = Color(0.90, 0.90, 0.90)
 ## ids de la losa del pack; «encaja» en la revisión.
 const LOSA_AGUJERO: Array = ["ss_floor_4x4_01_dmg"]
 const TROZO_LOTE: int = 20             ## casillas de lado de cada trozo del mapa con su propio MultiMesh de losas (pocas losas: trozos grandes, pocos lotes)

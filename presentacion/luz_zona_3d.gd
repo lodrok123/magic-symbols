@@ -74,8 +74,10 @@ const ZONAS: Dictionary = {
 	# 2/12/2026 · Ruinas de INTERIOR (mazmorra): una luz alta y neutra-cálida, como la que entra por un techo hundido, sin el verde del bosque;
 	# el ambiente baja algo para que la masa de muro oscura y la sala se separen. Los braseros siguen notándose.
 	"mazmorra": {
-		"sol_color": Color(0.96, 0.88, 0.76), "sol_energia": 0.75, "sol_pitch": -70.0, "sol_yaw": 15.0,
-		"ambiente_arriba": Color(0.74, 0.72, 0.74), "ambiente_abajo": Color(0.42, 0.38, 0.36), "ambiente_energia": 0.55,
+		# 2/12 (Pablo: «tonos grisáceos»): luz casi NEUTRA, con un punto cálido (antes sol 0,96·0,88·0,76 y rebote 0,42·0,38·0,36: teñían la piedra
+		# de pardo). Con una luz fría del todo (0,93·0,94·0,95) el gris salía de cemento y el muro verdoso. Lo cálido lo ponen los braseros.
+		"sol_color": Color(0.97, 0.94, 0.90), "sol_energia": 0.75, "sol_pitch": -70.0, "sol_yaw": 15.0,
+		"ambiente_arriba": Color(0.74, 0.74, 0.75), "ambiente_abajo": Color(0.40, 0.39, 0.38), "ambiente_energia": 0.55,
 	},
 	# Cueva (23/10, docs/PLAN_BOSQUE_EOW.md §6): casi a oscuras. Un sol frío y débil (la luz que entra por arriba) y un ambiente bajo y azulado;
 	# lo que de verdad alumbra son los braseros y los cristales, que con este fondo se notan.

@@ -948,7 +948,7 @@ const ESCALA_VFX_NUEVO: float = 0.6
 ## El exportador del generador lo enciende con el parámetro `interior` (de serie en el estilo «ruinas»). false = las ruinas al aire libre de antes.
 @export var ruinas_interior: bool = false
 ## Color del suelo bajo la masa de muro de las ruinas de interior (casi negro, algo cálido: la piedra de los muros es beige).
-const OSCURO_INTERIOR: Color = Color(0.045, 0.04, 0.035)
+const OSCURO_INTERIOR: Color = Color(0.04, 0.04, 0.042)      ## 2/12: neutro (la piedra pasa de beige a gris)
 ## 26/11 (Pablo: «que el suelo con hierba también genere hierba corta, flores pequeñas, etc.»): la CAPA DE RIQUEZA del suelo de hierba
 ## (`presentacion/riqueza_suelo_3d.gd`): matas de hierba corta de varios modelos, flores en corros, trébol y musgo, rocas pequeñas y ramas, y de vez
 ## en cuando un resto de ruina suelto. Solo decorado (sin colisión) y por lotes. false = apagada. Las constantes con nombre para afinarla, en ese script.
