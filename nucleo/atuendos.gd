@@ -10,6 +10,7 @@ extends RefCounted
 ## el objeto en Inventario hace lo mismo. Aquí solo las reglas; sin escena.
 
 const USO: String = "atuendo"
+const CUERPO_BASE: String = "jugadora_base"      ## el cuerpo para el que están hechas las prendas de `prendas=` (las de otro cuerpo van en `prendas_<cuerpo>=`)
 
 
 ## Los ids de los atuendos, en el orden de la tabla.
@@ -26,9 +27,12 @@ static func es_atuendo(id: String) -> bool:
 
 
 ## Las prendas (ids de ropa.json) del atuendo; [] si no es un atuendo.
-static func prendas(id: String) -> Array:
+## 3/12 (jugadora nueva): cada prenda está encajada para UN cuerpo. Con `cuerpo` (el id del personaje), si no es jugadora_base se usan las de
+## `prendas_<cuerpo>=` del efecto del atuendo; si no las trae, [] (ese atuendo todavía no existe para ese cuerpo).
+static func prendas(id: String, cuerpo: String = "") -> Array:
 	var r: Array = []
-	for p in String(Objetos.efecto(id).get("prendas", "")).split(","):
+	var clave: String = "prendas" if cuerpo == "" or cuerpo == CUERPO_BASE else "prendas_" + cuerpo
+	for p in String(Objetos.efecto(id).get(clave, "")).split(","):
 		var s: String = p.strip_edges()
 		if s != "":
 			r.append(s)
@@ -55,7 +59,7 @@ static func puesto(pj: Node) -> String:
 		return ""
 	var puestas: Array = pj.call("ropa_puesta")
 	for id in ids():
-		var ps: Array = prendas(String(id))
+		var ps: Array = prendas(String(id), cuerpo_de(pj))
 		if ps.is_empty():
 			continue
 		var todas: bool = true
@@ -72,12 +76,20 @@ static func puesto(pj: Node) -> String:
 static func poner(pj: Node, id: String, e: Estado = null) -> bool:
 	if pj == null or not tiene(id, e):
 		return false
+	var suyas: Array = prendas(id, cuerpo_de(pj))
+	if suyas.is_empty():
+		return false      # 3/12: este atuendo no existe para su cuerpo: no se le quita lo que lleva
 	for p in (pj.call("ropa_puesta") as Array).duplicate():
 		pj.call("quitar_ropa", String(p))
 	var bien: bool = true
-	for p in prendas(id):
+	for p in suyas:
 		bien = bool(pj.call("poner_ropa", String(p))) and bien
 	return bien
+
+
+## El cuerpo de `pj` para elegir prendas: su id de personaje ("" si no lo dice).
+static func cuerpo_de(pj: Node) -> String:
+	return String(pj.get("id")) if pj != null and pj.get("id") != null else ""
 
 
 ## El Pj3D de la jugadora en el árbol (por el lanzador, como hace Partida); null si no hay.

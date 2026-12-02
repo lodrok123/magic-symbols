@@ -68,7 +68,7 @@ const LUZ_AMBIENTE: float = 0.6
 const LUZ_SOL: float = 1.0
 
 ## Personajes: id del pipeline (res://arte/modelos/<id>.glb) y su alto en pantalla. Si falta, el sustituto.
-const PJ_JUGADOR: Array = ["jugadora_base", "woodland_wanderer", "chibi_elf_v2", "chibi_elf", "chibi_test"]   # 24/10: la jugadora nueva (jugadora_base, Mixamo + ropa por piezas) sustituye a la elfa de 100k (woodland_wanderer, 12/10), que queda de respaldo si falla la carga
+const PJ_JUGADOR: Array = ["jugadora_intermedia", "jugadora_base", "woodland_wanderer", "chibi_elf_v2", "chibi_elf", "chibi_test"]   # 24/10: la jugadora nueva (jugadora_base, Mixamo + ropa por piezas) sustituye a la elfa de 100k (woodland_wanderer, 12/10), que queda de respaldo si falla la carga
 const PJ_LIBRERA: Array = ["bookseller_chibi", "elfo_base", "chibi_test"]   # 22/10: elfo_base = el elfo básico de la familia (Tripo, clips de chibi_elf vía ClipsFamilia)
 const PJ_GOBLIN: Array = ["goblin_warrior_chibi", "goblin_warrior"]
 ## Espadachín: el mismo modelo del guerrero con espada (Pj3D.MODELO_DE + Equipo3D.EQUIPO). Ocupa las "A" del

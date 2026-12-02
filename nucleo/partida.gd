@@ -462,6 +462,10 @@ static func aplicar_continuar(mundo_nivel: Node, jug: Node) -> bool:
 			(pj as Object).call("quitar_ropa", String(id))
 		for id in j.get("ropa_puesta", []):
 			(pj as Object).call("poner_ropa", String(id))
+		# 3/12 (jugadora nueva): una partida guardada con la jugadora anterior trae prendas de su cuerpo, que el nuevo no admite: si no se ha podido poner
+		# ninguna, se viste con su ropa de serie en vez de quedarse en camisa.
+		if ((pj as Object).call("ropa_puesta") as Array).is_empty() and (pj as Object).has_method("vestir_por_defecto"):
+			(pj as Object).call("vestir_por_defecto")
 	var pos: Array = j.get("posicion", []) as Array
 	var por_entrada: bool = String(_dic(d.get("meta", {})).get("punto", "")) == PUNTO_VIAJE        # el autoguardado de un viaje apunta a la ENTRADA del nivel nuevo, no a la salida del viejo
 	if String(j.get("mapa_actual", "")) == nivel and pos.size() >= 3 and not por_entrada:

@@ -229,6 +229,9 @@ const POSTURAS: Dictionary = {
 	# (la cabeza de su reposo ya va 10° más atrás que la de chibi_elf: por eso no se corrige más). La columna ya queda a ≤5° de la de chibi_elf: 0.
 	# 12/11 (Pablo, con el atuendo del loberno: «separaría algo los brazos»): brazos 8° más abiertos en reposo, en todos los clips; la manga corta ya no se cose al brazo.
 	"jugadora_base": [POSTURA_JB_CABEZA, 0.0, 0.0, POSTURA_JB_BRAZOS, POSTURA_JB_RODILLAS, 0.0, 0.0],
+	# 3/12 (Pablo: «intégrala como la nueva jugadora base»): la jugadora de proporción intermedia lleva los mismos clips; solo las rodillas (los clips de la elfa
+	# chibi las doblan en reposo), el valor probado en laboratorios/LabProporcionesRazas.tscn. Sin abrir los brazos: sus mangas no rozan el costado.
+	"jugadora_intermedia": [0.0, 0.0, 0.0, 0.0, POSTURA_JB_RODILLAS, 0.0, 0.0],
 }
 
 ## MANO RELAJADA (24/10, Pablo: «tampoco está bien la postura de las manos al andar»). jugadora_base tiene 66 huesos con dedos (Mixamo), pero sus clips vienen de
@@ -330,6 +333,12 @@ const IDS_JUGADORA: Array = ["woodland_wanderer", "chibi_elf", "chibi_test", "ju
 ## el uniforme de Monte Sumicio (`piernas`, `capa`, `capucha`; 11/11) y el atuendo del lobo se compran a la librera y se ponen desde el Vestuario del menú.
 const ROPA_POR_DEFECTO: Dictionary = {
 	"jugadora_base": ["tunica", "capa_verde", "capucha_verde"],
+	"jugadora_intermedia": ["tunica_campana_int", "capelina_campana_int"],      # 3/12: el atuendo de viaje de la jugadora nueva (túnica de campana y capelina)
+}
+## Ropa FIJA (3/12): prendas que el personaje lleva SIEMPRE debajo de todo y que no cuentan como ropa puesta: ni se quitan (`quitar_ropa`), ni salen en
+## `ropa_puesta` (no se guardan en la partida ni las toca el Vestuario). La jugadora nueva es un cuerpo descalzo en ropa interior: su camisa, pantalón y botas.
+const ROPA_FIJA: Dictionary = {
+	"jugadora_intermedia": ["conjunto_int"],
 }
 
 var rol_visual: String = "npc"                     ## «jugadora» | «npc» | «enemigo»: decide el color del rim y si lleva silueta
@@ -394,8 +403,9 @@ func cargar(p_id: String) -> bool:
 	_crear_proporcion()
 	_equipo = Equipo3D.equipar(id, _modelo)
 	_marcar_equipo()
-	for prenda in (ROPA_POR_DEFECTO.get(id, []) as Array):
+	for prenda in (ROPA_FIJA.get(id, []) as Array):
 		poner_ropa(String(prenda))
+	vestir_por_defecto()
 	_crear_sombra()
 	set_rol_visual(_rol_por_defecto())
 	set_modo_luz(modo_luz)
@@ -483,17 +493,35 @@ static func glb_de(p_id: String) -> String:
 func poner_ropa(prenda_id: String) -> bool:
 	if _modelo == null:
 		return false
+	# 3/12: cada prenda está encajada para UN cuerpo (ropa.json «cuerpo»; sin él, jugadora_base). La del otro cuerpo no se pone: saldría deformada o invisible.
+	if (String(Ropa3D.datos_de(prenda_id).get("cuerpo", "jugadora_base")) == "jugadora_intermedia") != (glb_de(id) == "jugadora_intermedia"):
+		return false
 	return Ropa3D.poner(_modelo, prenda_id, _preparar_materiales) != null
 
 
+## Pone la ropa de serie del personaje (ROPA_POR_DEFECTO). La usa `cargar` y, al leer una partida, quien se quede sin nada puesto (3/12: una partida guardada
+## con la jugadora anterior trae prendas que el cuerpo nuevo no admite).
+func vestir_por_defecto() -> void:
+	for prenda in (ROPA_POR_DEFECTO.get(id, []) as Array):
+		poner_ropa(String(prenda))
+
+
 func quitar_ropa(prenda_id: String) -> void:
+	if (ROPA_FIJA.get(id, []) as Array).has(prenda_id):
+		return
 	if _modelo != null:
 		Ropa3D.quitar(_modelo, prenda_id)
 
 
 ## Ids de las prendas que lleva puestas.
 func ropa_puesta() -> Array[String]:
-	return Ropa3D.puestas(_modelo) if _modelo != null else ([] as Array[String])
+	var res: Array[String] = []
+	if _modelo != null:
+		var fija: Array = ROPA_FIJA.get(id, [])
+		for p in Ropa3D.puestas(_modelo):
+			if not fija.has(p):
+				res.append(p)
+	return res
 
 
 ## F3: lo que dice la ropa puesta (su `efecto` en objetos.tsv, ver `Ropa3D.efecto_de`): ¿te hace inmune a `estado`? y ¿cuánta DEF suma?
@@ -1221,6 +1249,13 @@ const POSE_LIBRO_BRAZO: Dictionary = {
 		"ForeArm": Vector3(-90.0, 0.0, -60.0),
 		"Hand": Vector3(0.0, 0.0, -30.0),
 	},
+	# 3/12: la jugadora nueva. Su brazo en reposo cuelga a 38° de la vertical (el de jugadora_base, a 31°): el giro del brazo lo compensa. Sin afinar a ojo todavía.
+	"jugadora_intermedia": {
+		"Shoulder": Vector3(0.0, 0.0, 0.0),
+		"Arm": Vector3(-10.0, 0.0, -38.0),
+		"ForeArm": Vector3(-90.0, 0.0, -60.0),
+		"Hand": Vector3(0.0, 0.0, -30.0),
+	},
 }
 var _libro: Node3D = null
 
@@ -1630,7 +1665,7 @@ const PASO_CORTO: Dictionary = {
 ## cortos de PASO_CORTO, a velocidad normal movía las patas demasiado deprisa para lo poco que avanzan.
 ## goblin_asesino: (28/10) ya no lleva factor aquí: el clip de andar de los goblins va a la velocidad que pide el suelo (Combate3D.ZANCADA_GOBLIN), sin patinar.
 ## jugadora_base roll 1.3 (5/11): la voltereta de Mixamo (Stand_To_Roll, 2,37 s) dura 0,91 s a ×2,6, lo mismo que la de la elfa (RollDodge 1,83 s a ×2); Jugador3D la recorta a 1,0 s como mucho.
-const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
+const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
 
 
 ## Factor de zancada por personaje y clip (12/10, Pablo con LabHumanoide3D): id -> {clip: {grupo: factor}}. Cada hueso del grupo gira solo

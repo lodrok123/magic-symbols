@@ -10,7 +10,8 @@
 			"camisa_hombros",
 			"camisa_brazo",
 			"camisa_cuello"
-		]
+		],
+		"cuerpo": "jugadora_intermedia"
 	},
 	"capelina_campana_int": {
 		"nombre": "Capelina oliva con capucha (jugadora_intermedia)",
@@ -18,13 +19,15 @@
 		"capa": "exterior",
 		"oculta": [
 			"pelo_atras"
-		]
+		],
+		"cuerpo": "jugadora_intermedia"
 	},
 	"pantalon_int": {
 		"nombre": "Pantalón (prueba sobre jugadora_intermedia)",
 		"glb": "ropa_int_pantalon",
 		"capa": "piernas",
-		"oculta": []
+		"oculta": [],
+		"cuerpo": "jugadora_intermedia"
 	},
 	"conjunto_int": {
 		"nombre": "Conjunto base: camisa, pantalón y botas (jugadora_intermedia)",
@@ -32,7 +35,8 @@
 		"capa": "medio",
 		"oculta": [
 			"piel_cuerpo"
-		]
+		],
+		"cuerpo": "jugadora_intermedia"
 	},
 	"tunica_verde_int": {
 		"nombre": "Túnica verde (jugadora_intermedia)",
@@ -42,7 +46,8 @@
 			"camisa_torso",
 			"pantalon_cadera",
 			"tunica_tapa_sisa"
-		]
+		],
+		"cuerpo": "jugadora_intermedia"
 	},
 	"capucha_verde_int": {
 		"nombre": "Capucha verde con ribete dorado (jugadora_intermedia)",
@@ -51,7 +56,8 @@
 		"oculta": [
 			"pelo_atras",
 			"camisa_cuello"
-		]
+		],
+		"cuerpo": "jugadora_intermedia"
 	},
 	"capucha_int": {
 		"nombre": "Capa-caperuza roja (prueba sobre jugadora_intermedia)",
@@ -65,7 +71,8 @@
 			"camisa_costado",
 			"tunica_cuello",
 			"tunica_hombros"
-		]
+		],
+		"cuerpo": "jugadora_intermedia"
 	},
 	"capa": {
 		"nombre": "Capa de Sumicio",

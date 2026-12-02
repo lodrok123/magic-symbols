@@ -175,6 +175,11 @@ const EQUIPO: Dictionary = {
 	"jugadora_base": [
 		["grimorio", "Hips", GRIMORIO_JUGADORA_POS, GRIMORIO_JUGADORA_GIRO],
 	],
+	# 3/12: la jugadora de proporción intermedia. Su esqueleto copia los ejes de hueso de jugadora_base (tools/autorig_jugadora_intermedia.py) y su .glb mide lo mismo
+	# (1,7): el mismo punto de la cadera. Sin afinar a ojo: su cadera es más estrecha.
+	"jugadora_intermedia": [
+		["grimorio", "Hips", GRIMORIO_JUGADORA_POS, GRIMORIO_JUGADORA_GIRO],
+	],
 	"chibi_test": [
 		["grimorio", "Hips", Vector3(0.36, 0.02, -0.06), Vector3(0.0, 90.0, -8.0)],
 	],
