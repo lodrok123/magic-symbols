@@ -37,6 +37,11 @@ foreach ($p in $prendas) {
 	Get-Content "$env:TEMP\montar_out.txt" -Encoding UTF8 | Where-Object { $_ -match 'EXPORTADO|^ZONA' }
 	if ($proc.ExitCode -ne 0) { "FALLO al montar $($p[0])"; exit 1 }
 }
+# El pelo que sobresale de cada capucha se calcula con las capuchas ya encajadas: se rehace el cuerpo (sus zonas) y se apuntan en ropa.json.
+"== zonas de pelo bajo las capuchas"
+& $blender -b --factory-startup --python "$repo\tools\autorig_jugadora_intermedia.py" -- "$entrada\decimada\jugadora_intermedia.glb" $base 2>&1 |
+	Select-String -Pattern '^zonas|Error|Traceback' | ForEach-Object { $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
+python "$repo\tools\zonas_pelo_intermedia.py"
 "== importar en Godot"
 $proc = Start-Process -FilePath $godot -ArgumentList @('--headless', '--path', $repo, '--import') -RedirectStandardOutput "$env:TEMP\montar_out.txt" -RedirectStandardError "$env:TEMP\montar_err.txt" -PassThru -Wait
 "import: salida $($proc.ExitCode)"

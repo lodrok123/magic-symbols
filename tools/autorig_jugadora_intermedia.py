@@ -105,42 +105,93 @@ def ajustar(p, color, w, pre):
     return w
 
 
+# Capuchas encajadas para este cuerpo: carpeta de herramientas/rig/encajar_ropa.py (arte/meshy/entrada/jugadora_intermedia/ropa/<carpeta>/<carpeta>.json)
+# -> id de la prenda en arte/modelos/ropa.json. Con ellas se calcula qué pelo sobresale de CADA capucha (ver partir_en_zonas).
+CAPUCHAS = {"capelina_campana": "capelina_campana_int", "capa_larga": "capa_larga_int", "capucha_verde": "capucha_verde_int", "capa": "capucha_int"}
+CARPETA_ROPA = Path(__file__).resolve().parents[1] / "arte/meshy/entrada/jugadora_intermedia/ropa"
+RUTA_ZONAS_PELO = Path(__file__).resolve().parents[1] / "arte/modelos/jugadora_intermedia_zonas.json"
+
+
+def _capuchas():
+    """[(id de prenda, árbol BVH de la capucha a alto 1,0)] de las capuchas que estén encajadas en esta máquina."""
+    import json
+    from mathutils.bvhtree import BVHTree
+    res = []
+    for carpeta, prenda in CAPUCHAS.items():
+        ruta = CARPETA_ROPA / carpeta / (carpeta + ".json")
+        if not ruta.exists():
+            continue
+        d = json.loads(ruta.read_text(encoding="utf-8"))
+        vs = [Vector((q[0], -q[2], q[1])) / ALTO_GLB for q in d["pos"]]        # espacio de la malla (Y arriba, 1,7) -> Blender a alto 1,0
+        tris = [tuple(d["idx"][k:k + 3]) for k in range(0, len(d["idx"]), 3)]
+        res.append((prenda, BVHTree.FromPolygons(vs, tris, all_triangles=True)))
+    return res
+
+
 def partir_en_zonas(obj, rig):
-    """El cuerpo en TRES materiales (= tres superficies con nombre al importarlo en Godot) para que la ropa apague lo que tapa (Ropa3D, `oculta` en ropa.json):
-      piel         lo que se ve siempre: cara, flequillo y mechones de delante, orejas, cuello, escote y manos;
-      piel_cuerpo  tronco, brazos hasta la muñeca, piernas y pies: lo tapa el conjunto base (camisa, pantalón y botas);
-      pelo_atras   la mitad de atrás y la coronilla de la cabeza (pelo incluido): lo tapan las capuchas.
+    """El cuerpo en varios materiales (= superficies con nombre al importarlo en Godot) para que la ropa apague lo que tapa (Ropa3D, `oculta` en ropa.json):
+      piel          lo que se ve siempre: cara, pelo, orejas, cuello, escote y manos;
+      piel_cuerpo   tronco, brazos hasta la muñeca, piernas y pies: lo tapa el conjunto base (camisa, pantalón y botas);
+      pelo_fuera_…  el pelo y las orejas que SOBRESALEN de una capucha (una zona por combinación de capuchas): los apaga esa capucha.
+    3/12 (Pablo, con la capa roja nueva: «lo peor es el hueco en la cabeza»): antes el pelo de la capucha se apagaba con un corte fijo por alturas, el mismo
+    para todas; con una capucha más alta o más ancha que el corte, el flequillo quedaba mordido y se veía el hueco. Ahora se calcula CON CADA CAPUCHA: una
+    cara de la cabeza se apaga bajo una capucha solo si está fuera de ella (un rayo hacia el centro de la cabeza choca con la capucha) o pegada por dentro a
+    menos de 4 mm. Lo que queda dentro de la capucha o en su abertura se ve entero. Escribe arte/modelos/jugadora_intermedia_zonas.json (zona -> prendas).
+    Sin capuchas encajadas en esta máquina (la carpeta de entrada no va en git), vale el corte fijo de antes como `pelo_atras`.
     Por la posición del centro de cada cara, a alto 1,0 (se llama antes de escalar)."""
+    import json
     me = obj.data
     base = me.materials[0]
     base.name = "piel"
-    for nombre in ("piel_cuerpo", "pelo_atras"):
-        copia = base.copy()
-        copia.name = nombre
-        me.materials.append(copia)
-    cuenta = [0, 0, 0]
+    indice = {"piel": 0}
+
+    def zona_de(nombre):
+        if nombre not in indice:
+            copia = base.copy()
+            copia.name = nombre
+            me.materials.append(copia)
+            indice[nombre] = len(indice)
+        return indice[nombre]
+
+    capuchas = _capuchas()
+    prendas_de = {}
     for p in me.polygons:
         c = p.center
         x = abs(c.x)
         zona = 0
         if c.z >= 0.775:
-            oreja = x > 0.100 and 0.83 < c.z < 0.90
-            # de lado (x > 0,06) el corte va más adelante: los mechones laterales atravesaban la capucha ceñida; los de junto a la cara se quedan
-            # 3.ª pasada (Pablo señaló un mechón atravesando el lateral de la capucha): todo lo que queda por fuera de x 0,085 (mechones laterales y orejas,
-            # que con la capucha puesta ya no se veían de frente) se apaga también.
-            if x > 0.085 or (x > 0.070 and c.y > -0.020 and 0.82 < c.z < 0.91) or (not oreja and (c.y > -0.010 or c.z > 0.928 or (x > 0.060 and c.y > -0.035))):
-                zona = 2
+            if capuchas:
+                centro = Vector((0.0, 0.012, min(0.94, max(0.86, c.z))))
+                d = centro - c
+                fuera = []
+                for prenda, arbol in capuchas:
+                    choca = d.length > 1e-4 and arbol.ray_cast(c + d.normalized() * 0.002, d.normalized(), d.length)[0] is not None
+                    cerca = arbol.find_nearest(c, 0.004)[0] is not None
+                    if choca or cerca:
+                        fuera.append(prenda)
+                if fuera:
+                    nombre = "pelo_fuera_" + "+".join(sorted(x_.replace("_int", "") for x_ in fuera))
+                    prendas_de[nombre] = sorted(fuera)
+                    zona = zona_de(nombre)
+            else:
+                oreja = x > 0.100 and 0.83 < c.z < 0.90
+                if x > 0.085 or (not oreja and (c.y > -0.010 or c.z > 0.955 or (x > 0.060 and c.y > -0.035))):
+                    zona = zona_de("pelo_atras")
         elif c.z < 0.745:
-            # (Pablo: «las manos cortadas») la piel visible empieza 3 cm antes de la muñeca (0,196), bajo el puño: con 0,185 quedaba un hueco entre puño y mano
-            # (4.ª pasada: con 0,165 asomaba medio antebrazo rosa alrededor de la manga, que es más fina que el brazo. A 0,180, y la manga se saca fuera de la
-            # piel en el encaje: `margen_zonas` de ropa_intermedia_conjunto.json.)
+            # (Pablo: «las manos cortadas») la piel visible empieza 3 cm antes de la muñeca (0,196), bajo el puño; la manga va centrada en el brazo y
+            # ensanchada en el encaje (ropa_intermedia_conjunto.json).
             mano = x > 0.178 and 0.44 < c.z < 0.63
             escote = x < 0.040 and c.y < 0.0 and c.z > 0.700
             if not mano and not escote:
-                zona = 1
+                zona = zona_de("piel_cuerpo")
         p.material_index = zona
-        cuenta[zona] += 1
-    print("zonas: piel %d caras, piel_cuerpo %d, pelo_atras %d" % tuple(cuenta))
+    cuenta = {n: 0 for n in indice}
+    nombres = {v: k for k, v in indice.items()}
+    for p in me.polygons:
+        cuenta[nombres[p.material_index]] += 1
+    print("zonas: " + ", ".join("%s %d" % (n, k) for n, k in cuenta.items()))
+    if capuchas:
+        RUTA_ZONAS_PELO.write_text(json.dumps(prendas_de, ensure_ascii=False, indent="\t") + "\n", encoding="utf-8")
 
 
 # ---------- capturas de prueba (malla ya riggeada, en poses) ----------

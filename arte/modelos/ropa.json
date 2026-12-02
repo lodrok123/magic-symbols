@@ -14,8 +14,12 @@
 		"glb": "ropa_int_capa_larga",
 		"capa": "exterior",
 		"oculta": [
-			"pelo_atras",
-			"camisa_cuello"
+			"camisa_cuello",
+			"capa_delante",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capelina_campana"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -38,7 +42,10 @@
 		"glb": "ropa_int_capelina_campana",
 		"capa": "exterior",
 		"oculta": [
-			"pelo_atras"
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capelina_campana"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -74,8 +81,11 @@
 		"glb": "ropa_int_capucha_verde",
 		"capa": "exterior",
 		"oculta": [
-			"pelo_atras",
-			"camisa_cuello"
+			"camisa_cuello",
+			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capucha_verde",
+			"pelo_fuera_capucha_verde",
+			"pelo_fuera_capelina_campana+capucha_verde"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -84,7 +94,6 @@
 		"glb": "ropa_int_capucha",
 		"capa": "exterior",
 		"oculta": [
-			"pelo_atras",
 			"camisa_cuello",
 			"camisa_hombros",
 			"camisa_tirantes",
