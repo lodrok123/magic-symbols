@@ -2,7 +2,7 @@ extends SceneTree
 ## CALCAS PROPIAS (3/12/2026, prueba pedida por Pablo): tallas que no vienen en ningún pack (el trisquel de Gondemunde), hechas como Decal
 ## —una imagen proyectada sobre el muro o el suelo, con normales para que la luz la marque como grabada—, sin modelar nada.
 ##
-## Lee los PNG de arte/calcas/fuente/ (los dibuja tools/dibujar_trisquel.py) y deja en arte/piezas/ dos piezas por dibujo:
+## Lee los PNG de arte/calcas/fuente/ (los dibuja tools/dibujar_calcas.py) y deja en arte/piezas/ dos piezas por dibujo:
 ##   calca_<nombre>_muro    proyecta hacia -Z: se pone en la casilla de DELANTE del muro (como las lost_calca_*), `; atrezo calca_trisquel_muro x y dz=-1.0`
 ##   calca_<nombre>_suelo   proyecta hacia abajo: se pone en la casilla, `; atrezo calca_trisquel_suelo x y`
 ##
@@ -10,7 +10,7 @@ extends SceneTree
 const FUENTE: String = "res://arte/calcas/fuente/"
 const DESTINO_TEX: String = "res://arte/calcas/"
 const DESTINO_PIEZAS: String = "res://arte/piezas/"
-const DIBUJOS: Array = ["trisquel"]
+const DIBUJOS: Array = ["trisquel", "hexapetala", "espiral", "petroglifo", "triquetra", "rueda"]
 const LADO_MURO: float = 1.5      ## u de lado en el muro (el muro mide 2,3 de ancho)
 const ALTO_MURO: float = 0.95     ## altura del centro sobre el suelo
 const FONDO_MURO: float = 3.0     ## alcance de la proyección, igual que las calcas de Lost Cave
@@ -23,7 +23,7 @@ func _init() -> void:
 		var d: Texture2D = _textura(nombre + "_D")
 		var n: Texture2D = _textura(nombre + "_N")
 		if d == null:
-			print("FALLO  falta %s%s_D.png (pasa antes tools/dibujar_trisquel.py)" % [FUENTE, nombre])
+			print("FALLO  falta %s%s_D.png (pasa antes tools/dibujar_calcas.py)" % [FUENTE, nombre])
 			continue
 		_pieza("calca_%s_muro" % nombre, d, n, Vector3(LADO_MURO, FONDO_MURO, LADO_MURO), Vector3(90, 0, 0), Vector3(0, ALTO_MURO, 0), 0.6)
 		_pieza("calca_%s_suelo" % nombre, d, n, Vector3(LADO_SUELO, FONDO_SUELO, LADO_SUELO), Vector3.ZERO, Vector3(0, 0.05, 0), 0.3)

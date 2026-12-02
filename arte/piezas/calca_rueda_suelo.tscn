@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://arte/calcas/rueda_D.res" id="1_cxl4n"]
+[ext_resource type="Texture2D" path="res://arte/calcas/rueda_N.res" id="2_h7qt4"]
+
+[node name="calca_rueda_suelo" type="Node3D" unique_id=2088971050]
+metadata/id = "calca_rueda_suelo"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "calca"
+
+[node name="calca" type="Decal" parent="." unique_id=1195168787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+size = Vector3(2.1, 0.5, 2.1)
+texture_albedo = ExtResource("1_cxl4n")
+texture_normal = ExtResource("2_h7qt4")
+normal_fade = 0.3

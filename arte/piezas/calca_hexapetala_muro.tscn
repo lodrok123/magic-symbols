@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://arte/calcas/hexapetala_D.res" id="1_eq5oa"]
+[ext_resource type="Texture2D" path="res://arte/calcas/hexapetala_N.res" id="2_oovx6"]
+
+[node name="calca_hexapetala_muro" type="Node3D" unique_id=1062534063]
+metadata/id = "calca_hexapetala_muro"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "calca"
+
+[node name="calca" type="Decal" parent="." unique_id=2071418431]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.95, 0)
+size = Vector3(1.5, 3, 1.5)
+texture_albedo = ExtResource("1_eq5oa")
+texture_normal = ExtResource("2_oovx6")
+normal_fade = 0.6

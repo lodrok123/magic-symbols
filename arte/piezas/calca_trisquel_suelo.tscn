@@ -3,14 +3,14 @@
 [ext_resource type="Texture2D" path="res://arte/calcas/trisquel_D.res" id="1_coyrs"]
 [ext_resource type="Texture2D" path="res://arte/calcas/trisquel_N.res" id="2_p7gqp"]
 
-[node name="calca_trisquel_suelo" type="Node3D" unique_id=2056263415]
+[node name="calca_trisquel_suelo" type="Node3D" unique_id=707228081]
 metadata/id = "calca_trisquel_suelo"
 metadata/bloquea = false
 metadata/reactivo = false
 metadata/inflamable = false
 metadata/categoria = "calca"
 
-[node name="calca" type="Decal" parent="." unique_id=2014684433]
+[node name="calca" type="Decal" parent="." unique_id=1609109952]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
 size = Vector3(2.1, 0.5, 2.1)
 texture_albedo = ExtResource("1_coyrs")

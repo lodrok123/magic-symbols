@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://arte/calcas/triquetra_D.res" id="1_fiv37"]
+[ext_resource type="Texture2D" path="res://arte/calcas/triquetra_N.res" id="2_tys8g"]
+
+[node name="calca_triquetra_muro" type="Node3D" unique_id=589177277]
+metadata/id = "calca_triquetra_muro"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "calca"
+
+[node name="calca" type="Decal" parent="." unique_id=571830940]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.95, 0)
+size = Vector3(1.5, 3, 1.5)
+texture_albedo = ExtResource("1_fiv37")
+texture_normal = ExtResource("2_tys8g")
+normal_fade = 0.6

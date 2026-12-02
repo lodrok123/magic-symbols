@@ -65,4 +65,15 @@
 ; --- 3/12: PRUEBA de tallas como calca propia (trisquel dibujado, herramientas/generar_calcas_propias.gd): una en el muro y un medallón en el suelo ---
 ; atrezo calca_trisquel_muro 2 5 dz=-1.0
 ; atrezo calca_trisquel_suelo 11 5
+; más símbolos (3/12, Pablo: «está bien y es reconocible, puedes seguir con más símbolos»): hexapétala, espiral, petroglifo, triquetra y rueda solar
+; atrezo calca_hexapetala_muro 6 5 dz=-1.0
+; atrezo calca_triquetra_muro 9 5 dz=-1.0
+; atrezo calca_rueda_muro 12 5 dz=-1.0
+; atrezo calca_espiral_muro 14 5 dz=-1.0
+; atrezo calca_petroglifo_muro 18 5 dz=-1.0
+; atrezo calca_petroglifo_suelo 5 5
+; atrezo calca_triquetra_suelo 9 5
+; atrezo calca_hexapetala_suelo 14 5
+; atrezo calca_rueda_suelo 3 5
+; atrezo calca_espiral_suelo 16 6
 ; (raíces: probadas las de Lost Cave —son colgantes, de pie no valen— y las de Pure Nature —no se ven a este tamaño—; pendiente)

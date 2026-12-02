@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://arte/calcas/espiral_D.res" id="1_qknok"]
+[ext_resource type="Texture2D" path="res://arte/calcas/espiral_N.res" id="2_yfaxb"]
+
+[node name="calca_espiral_muro" type="Node3D" unique_id=1130381082]
+metadata/id = "calca_espiral_muro"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "calca"
+
+[node name="calca" type="Decal" parent="." unique_id=180676087]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, -1, 0, 1, -4.371139e-08, 0, 0.95, 0)
+size = Vector3(1.5, 3, 1.5)
+texture_albedo = ExtResource("1_qknok")
+texture_normal = ExtResource("2_yfaxb")
+normal_fade = 0.6
