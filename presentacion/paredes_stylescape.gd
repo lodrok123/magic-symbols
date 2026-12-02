@@ -257,7 +257,12 @@ static func adornos_suelo(c: Vector2i, letra: String, es_muro: Callable, y: floa
 	var lado := Vector3(-hacia.z, 0.0, hacia.x)
 	var cual: String = CAJA if (h >> 8) % CADA_CAJA == 0 else String(ESCOMBROS[(h >> 9) % ESCOMBROS.size()])
 	var pos: Vector3 = centro + hacia * (S * 0.5 - 0.55) + lado * ((float((h >> 12) % 41) / 40.0 - 0.5) * 1.2)
-	res.append([id_de(cual), Transform3D(Basis(Vector3.UP, deg_to_rad(float((h >> 3) % 360))), pos)])
+	# 2/12 (Pablo: «veo las cajas raras»): los escombros y las piedras giran a cualquier ángulo (son cascotes), pero una CAJA a 34° sobre un enlosado
+	# en cuadrícula se leía torcida: las cajas van alineadas con las casillas, con un desvío de pocos grados para que no parezcan clavadas.
+	var giro_adorno: float = float((h >> 3) % 360)
+	if cual == CAJA:
+		giro_adorno = 90.0 * float((h >> 3) % 4) + float((h >> 5) % 13) - 6.0
+	res.append([id_de(cual), Transform3D(Basis(Vector3.UP, deg_to_rad(giro_adorno)), pos)])
 	if cual != CAJA and (h >> 15) % 2 == 0:
 		res.append([id_de("SM_Stone_0%d" % (1 + (h >> 16) % 3)), Transform3D(Basis(Vector3.UP, deg_to_rad(float((h >> 5) % 360))), pos + lado * 0.55 - hacia * 0.25)])
 	return res
