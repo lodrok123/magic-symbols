@@ -42,7 +42,10 @@ func _escenario() -> void:
 	await foto("10_glifos_con_cintas")
 	var b: Rect2 = lr.libro_rect()
 	var rs: Array = MenuPestanas.rects_cintas(b.get_center().x, b.position.y + 6.0 * lr._k_cintas(), "glifos", lr._k_cintas())
-	var p: Vector2 = (rs[1]["rect"] as Rect2).get_center()
+	var p: Vector2 = Vector2.ZERO
+	for d in rs:
+		if String(d["id"]) == "misiones":
+			p = (d["rect"] as Rect2).get_center()
 	_ok("2 la cinta Misiones está donde se dibuja", MenuPestanas.cinta_en(p, b.get_center().x, b.position.y + 6.0 * lr._k_cintas(), "glifos", lr._k_cintas()) == "misiones")
 	lr._clic(p)
 	await avanzar(12)
@@ -56,6 +59,8 @@ func _escenario() -> void:
 	_ok("5 M pasa al Mapa", menu.abierta and menu.pestana_id() == "mapa")
 	await _pulsa(KEY_I)
 	_ok("6 I pasa a la bolsa", menu.abierta and menu.pestana_id() == "inventario")
+	await avanzar(10)
+	await foto("12_bolsa_en_el_libro")
 	await _pulsa(KEY_ESCAPE)
 	await avanzar(10)
 	_ok("7 Esc cierra y el juego sigue", not menu.abierta and not paused)

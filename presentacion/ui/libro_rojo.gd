@@ -1066,8 +1066,16 @@ func _gui_input(ev: InputEvent) -> void:
 
 ## LAS CINTAS (2/12, interfaz tanda 3): en un nivel, el libro de hechizos es la página «Glifos» del libro verde y asoman por arriba las cintas de las demás
 ## (Misiones, Mapa, Bestiario, Atuendos, Diario; las dibuja y las coloca `MenuPestanas`). Pulsar una cierra el libro SIN lanzar y abre esa página.
+## EN COMBATE (2/12, Pablo: «en combate eso no aparece; solo estaría glifos y las chuletas»): sin cintas, y I/J/M no sacan del libro (ver `MenuPestanas._cerrar_libro_nuevo`).
 func _con_cintas() -> bool:
-	return en_juego() and _menu_paginas() != null
+	return en_juego() and _menu_paginas() != null and not en_combate()
+
+
+## ¿Hay enemigos persiguiendo a la jugadora? (`Sensacion3D.enemigos_en_combate`, el mismo criterio que decide si el libro se abre en combate).
+func en_combate() -> bool:
+	var lz: Node = caster()
+	var j: Variant = lz.get("jugador") if lz != null else null
+	return j is Node3D and is_instance_valid(j) and not Sensacion3D.enemigos_en_combate(j as Node3D).is_empty()
 
 
 func _menu_paginas() -> Node:

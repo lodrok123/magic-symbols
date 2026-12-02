@@ -409,7 +409,7 @@ func _en_el_nivel() -> void:
 	_ok("A3 en dos columnas: la partida y este nivel", menu._col_total.get_child_count() == f["total"].size() * 2 and menu._col_nivel.get_child_count() == f["nivel"].size() * 2 and f["total"].size() == 8)
 	_ok("A3 (el pie desglosa por tipo y elemento)", menu._pie_est.text.contains("Goblin 1") and menu._pie_est.text.contains("fuego"))
 	menu.siguiente_pestana(1)
-	_ok("A3 la siguiente da la vuelta a Misiones (2/12, tanda 3: el libro no sale a la bolsa)", menu.pestana_id() == "misiones" and menu._pag_mis.visible and not menu._pag_est.visible)
+	_ok("A3 la siguiente da la vuelta a la bolsa (2/12: todo el menú es el libro)", menu.pestana_id() == "inventario" and menu._pag_inv.visible and not menu._pag_est.visible)
 	menu.cerrar()
 	await avanzar(12)
 

@@ -212,10 +212,10 @@ func _caso_nuevo() -> void:
 
 # --- 6 · pestañas -------------------------------------------------------------------------------------------------------
 func _caso_pestanas() -> void:
-	# 2/12 (tanda 3): de la bolsa al libro suena el libro; «pagina» es pasar de página DENTRO del libro.
+	# 2/12: la bolsa es una sección del libro: pasar de ella a Misiones también es pasar de página.
 	Sfx.vaciar_registro()
 	_menu.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
-	_ok("6 de la bolsa al libro: suena «libro_abre», no «pagina»", Sfx.veces("libro_abre") == 1 and Sfx.veces("pagina") == 0, str(Sfx.CONTEO))
+	_ok("6 de la bolsa a Misiones: «pagina», sin sonido de abrir", Sfx.veces("pagina") == 1 and Sfx.veces("libro_abre") == 0, str(Sfx.CONTEO))
 	await avanzar(8)
 	await _pausa()
 	Sfx.vaciar_registro()

@@ -43,22 +43,25 @@ func _probar() -> void:
 	await process_frame
 
 	# 1 · bolsa y libro
-	_ok("1 la primera pestaña es la bolsa y las demás son del libro", not m.es_libro(0) and m.es_libro(MenuPestanas.INDICE_MISIONES) and m.es_libro(MenuPestanas.INDICE_ESTADISTICAS))
+	# 2/12 (Pablo: «que para el menú sea el libro»): la bolsa también es una sección del libro, con su cinta.
+	_ok("1 todas las secciones son del libro, la bolsa también", m.es_libro(MenuPestanas.INDICE_INVENTARIO) and m.es_libro(MenuPestanas.INDICE_MISIONES) and m.es_libro(MenuPestanas.INDICE_ESTADISTICAS))
 	_ok("1 los nombres: La bolsa, Misiones, Mapa, Bestiario, Atuendos, Diario", String(MenuPestanas.PESTANAS[0]["nombre"]) == "La bolsa"
 		and String(MenuPestanas.PESTANAS[MenuPestanas.INDICE_VESTUARIO]["nombre"]) == "Atuendos" and String(MenuPestanas.PESTANAS[MenuPestanas.INDICE_BESTIARIO]["nombre"]) == "Bestiario")
 	m.abrir()
 	await process_frame
-	_ok("1 en la bolsa no se ven las cintas", not m._barra.visible)
+	_ok("1 en la bolsa también se ven las cintas", m._barra.visible)
+	_ok("1 la bolsa no cruza el lomo: el zurrón en la página izquierda y el detalle en la derecha",
+		m._rejilla.position.x + m._rejilla.size.x <= MenuPestanas.LOMO_IZQ and m._detalle.position.x >= MenuPestanas.LOMO_DER and m._cordel.position.x + m._cordel.size.x <= MenuPestanas.LOMO_IZQ + 0.5,
+		"zurrón hasta %.0f · detalle desde %.0f" % [m._rejilla.position.x + m._rejilla.size.x, m._detalle.position.x])
 
 	# 2 · Q/E
 	m.siguiente_pestana(1)
-	_ok("2 E en la bolsa no hace nada (no hay pestañas)", m.pestana == MenuPestanas.INDICE_INVENTARIO)
-	m.cambiar_pestana(MenuPestanas.INDICE_MISIONES)
-	_ok("2 en el libro se ven las cintas", m._barra.visible)
+	_ok("2 E en la bolsa pasa a Misiones", m.pestana == MenuPestanas.INDICE_MISIONES, m.pestana_id())
 	m.siguiente_pestana(-1)
-	_ok("2 Q en Misiones da la vuelta hasta el Diario, sin pasar por la bolsa", m.pestana == MenuPestanas.INDICE_ESTADISTICAS, m.pestana_id())
+	m.siguiente_pestana(-1)
+	_ok("2 Q dos veces desde Misiones: la bolsa y luego, dando la vuelta, el Diario", m.pestana == MenuPestanas.INDICE_ESTADISTICAS, m.pestana_id())
 	m.siguiente_pestana(1)
-	_ok("2 E en el Diario vuelve a Misiones", m.pestana == MenuPestanas.INDICE_MISIONES, m.pestana_id())
+	_ok("2 E en el Diario vuelve a la bolsa", m.pestana == MenuPestanas.INDICE_INVENTARIO, m.pestana_id())
 	m.cerrar()
 	await _veda()
 
@@ -76,26 +79,33 @@ func _probar() -> void:
 	await _veda()
 	Sfx.vaciar_registro()
 	_tecla(m, KEY_I)
-	_ok("3 I desde el libro va a la bolsa (suena la bolsa, no una página)", m.pestana == MenuPestanas.INDICE_INVENTARIO and Sfx.veces("bolsa") == 1 and Sfx.veces("pagina") == 0, str(Sfx.CONTEO))
+	_ok("3 I desde el Mapa pasa a la bolsa (es pasar de página)", m.pestana == MenuPestanas.INDICE_INVENTARIO and Sfx.veces("pagina") == 1, str(Sfx.CONTEO))
 	_tecla(m, KEY_ESCAPE)
 	_ok("3 Esc cierra", not m.abierta)
+	await _veda()
+	Sfx.vaciar_registro()
+	_tecla(m, KEY_I)
+	_ok("3 I con todo cerrado abre el libro por la bolsa, y suena a bolsa", m.abierta and m.pestana == MenuPestanas.INDICE_INVENTARIO and Sfx.veces("bolsa") == 1, str(Sfx.CONTEO))
+	_tecla(m, KEY_I)
 	await _veda()
 	_ok("3 T sin libro de hechizos en el árbol no rompe nada", not m.ir_a_glifos())
 
 	# 4 · cintas
 	var rs: Array = MenuPestanas.rects_cintas(430.0, 0.0, "misiones")
-	_ok("4 seis cintas: Glifos y las cinco páginas", rs.size() == 6 and String(rs[0]["id"]) == "glifos" and String(rs[5]["id"]) == "estadisticas")
+	_ok("4 siete cintas: Bolsa, Glifos y las cinco páginas", rs.size() == 7 and String(rs[0]["id"]) == "inventario" and String(rs[1]["id"]) == "glifos" and String(rs[6]["id"]) == "estadisticas")
 	var solapan: bool = false
 	for i in range(rs.size() - 1):
 		solapan = solapan or (rs[i]["rect"] as Rect2).end.x > (rs[i + 1]["rect"] as Rect2).position.x
-	_ok("4 no se solapan", not solapan)
-	_ok("4 la elegida asoma más", (rs[1]["rect"] as Rect2).size.y > (rs[2]["rect"] as Rect2).size.y)
-	var centro: Vector2 = (rs[3]["rect"] as Rect2).get_center()
+	_ok("4 no se solapan y caben sobre el libro", not solapan and (rs[0]["rect"] as Rect2).position.x >= 430.0 - MenuPestanas.LIBRO_LAMINA.size.x * 0.5)
+	_ok("4 la elegida asoma más", (rs[2]["rect"] as Rect2).size.y > (rs[3]["rect"] as Rect2).size.y)
+	var centro: Vector2 = (rs[4]["rect"] as Rect2).get_center()
 	_ok("4 un clic sobre la del Bestiario la encuentra", MenuPestanas.cinta_en(centro, 430.0, 0.0, "misiones") == "bestiario")
 	m.elegir_cinta("bestiario")
 	_ok("4 elegirla abre esa página", m.abierta and m.pestana == MenuPestanas.INDICE_BESTIARIO and m._pag_best.visible)
 	m.elegir_cinta("vestuario")
 	_ok("4 y la de Atuendos, la suya", m.pestana == MenuPestanas.INDICE_VESTUARIO and m._pag_vest.visible)
+	m.elegir_cinta("inventario")
+	_ok("4 y la de la Bolsa, la bolsa", m.pestana == MenuPestanas.INDICE_INVENTARIO and m._pag_inv.visible)
 
 	# 5 · el lomo
 	var n: int = Atuendos.ids().size()

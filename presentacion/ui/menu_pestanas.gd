@@ -30,6 +30,9 @@ extends CanvasLayer
 ## libro de hechizos), con CINTAS de colores asomando por arriba: Glifos · Misiones · Mapa · Bestiario · Atuendos · Diario. J abre en Misiones y M en Mapa; Q/E pasan
 ## de página dentro del libro (no salen a la bolsa); la cinta Glifos (o T) cierra estas páginas y abre el libro de hechizos, que lleva las mismas cintas para volver.
 ## Las páginas no cruzan el lomo: lo de la izquierda acaba en `LOMO_IZQ` y lo de la derecha empieza en `LOMO_DER` (px del cuerpo).
+## 2/12 (Pablo: «que para el menú sea el libro; mete los marcapáginas como las secciones»): TODO el menú es el libro. La bolsa ya no es un objeto de cuero aparte
+## sino la primera sección, con su cinta «Bolsa»: bolsillo, zurrón y cordel en la página izquierda y el detalle del objeto en la derecha. Q/E recorren todas las
+## secciones (la bolsa incluida); I, J y M abren en la suya. Abrir por la bolsa suena a bolsa; por las demás, a libro; pasar de sección, a página.
 
 const ANCHO: float = 860.0
 const ALTO: float = 488.0                          ## 2/12 (tanda 3): sin la barra de pestañas el marco es 52 px más bajo
@@ -42,6 +45,7 @@ const LIBRO_RUTA: String = "res://art/ui/grimorio_verde.png"
 const LIBRO_CUERO: Color = Color(0.10, 0.30, 0.16)
 ## Las cintas del libro: id de pestaña (o «glifos», el libro de hechizos), rótulo y color. En el orden en que asoman.
 const CINTAS: Array = [
+	{"id": "inventario", "nombre": "Bolsa", "color": Color("8a5a2b")},
 	{"id": "glifos", "nombre": "Glifos", "color": Color("8e3b2e")},
 	{"id": "misiones", "nombre": "Misiones", "color": Color("c9962b")},
 	{"id": "mapa", "nombre": "Mapa", "color": Color("3d6f8e")},
@@ -55,9 +59,9 @@ const CINTA_ASOMA: float = 30.0                    ## lo que sobresale por encim
 const CUERPO_TAM: Vector2 = Vector2(764.0, 322.0)
 const COLUMNAS: int = 8                            ## 2/12 (tanda 2): el zurrón, 8 × 3 = Estado.CAPACIDAD_MAX (24)
 const FILAS: int = 3
-const TAM_HUECO: float = 48.0
-const SEP_HUECO: float = 5.0
-const ANCHO_DETALLE: float = 302.0
+const TAM_HUECO: float = 39.0                     ## 2/12 (la bolsa en el libro): el zurrón cabe entero en la página izquierda
+const SEP_HUECO: float = 4.0
+const ANCHO_DETALLE: float = 358.0                 ## = toda la página derecha (CUERPO_TAM.x - LOMO_DER)
 const ALTO_CHIPS: float = 30.0                     ## 2/12: la fila de filtros sobre la rejilla del zurrón
 ## LA BOLSA (2/12, tanda 2 de la revisión de interfaz): la página de Inventario se reparte en tres sitios. Arriba el BOLSILLO DE POCIONES (las hebillas de
 ## `Estado.bolsillo`: Q usa la equipada, R pasa a la siguiente), en medio el ZURRÓN (todo lo demás, con filtros y orden) y abajo el CORDEL de objetos
@@ -68,11 +72,11 @@ const BOLSILLO_Y_HEBILLAS: float = 26.0            ## deja sitio al rótulo y a 
 const TAM_HEBILLA: float = 46.0
 const SEP_HEBILLA: float = 10.0
 const ZURRON_Y: float = 84.0
-const CORDEL_Y: float = 284.0
+const CORDEL_Y: float = 262.0
 const TAM_CORDEL: float = 32.0
 const SEP_CORDEL: float = 9.0
-const MAX_CORDEL: int = 8
-const ANCHO_IZQ: float = 450.0                     ## lo que queda a la izquierda del detalle
+const MAX_CORDEL: int = 6
+const ANCHO_IZQ: float = 352.0                     ## la página izquierda (= LOMO_IZQ): bolsillo, zurrón y cordel
 const ALPHA_VELO: float = 0.45
 const T_ABRIR_S: float = 0.22
 const T_CERRAR_S: float = 0.16
@@ -265,22 +269,22 @@ func _construir_inventario() -> void:
 	_rejilla = Control.new()
 	_rejilla.size = Vector2(float(COLUMNAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO, float(FILAS) * (TAM_HUECO + SEP_HUECO) - SEP_HUECO)
 	_rejilla.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_rejilla.position = Vector2(12.0, ZURRON_Y + ALTO_CHIPS + 6.0)
+	_rejilla.position = Vector2(6.0, ZURRON_Y + ALTO_CHIPS + 6.0)
 	_pag_inv.add_child(_rejilla)
 	# Encima de la rejilla del zurrón, los filtros (Todo · Materiales · Frascos · Otros) con cuántos hay de cada.
 	_chips = Chips.new()
 	_chips.menu = self
-	_chips.position = Vector2(12.0, ZURRON_Y + 8.0)
+	_chips.position = Vector2(6.0, ZURRON_Y + 8.0)
 	_chips.size = Vector2(_rejilla.size.x, ALTO_CHIPS - 6.0)
 	_pag_inv.add_child(_chips)
 	_cordel = Control.new()
 	_cordel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_cordel.position = Vector2(110.0, CORDEL_Y + 5.0)
-	_cordel.size = Vector2(ANCHO_IZQ - 110.0, TAM_CORDEL)
+	_cordel.position = Vector2(100.0, CORDEL_Y + 5.0)
+	_cordel.size = Vector2(ANCHO_IZQ - 100.0, TAM_CORDEL)
 	_pag_inv.add_child(_cordel)
 	# A la derecha del bolsillo: los huecos que usas y el orden del zurrón, y el oro (moneda + cifra).
 	_pie_huecos = BolsaUI._etiqueta(14)
-	_pie_huecos.position = Vector2(BOLSILLO_TAM.x + 16.0, 42.0)
+	_pie_huecos.position = Vector2(BOLSILLO_TAM.x + 16.0, 34.0)
 	_pag_inv.add_child(_pie_huecos)
 	_savia = SaviaMenu.new()
 	_savia.name = "SaviaMenu"
@@ -622,7 +626,7 @@ static func color_tipo(cal: String) -> Color:
 func pista() -> String:
 	match pestana:
 		INDICE_INVENTARIO:
-			return TemaInterfaz.pie([["↑↓←→", "elegir"], ["Enter", "equipar"], ["X", "sacar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
+			return TemaInterfaz.pie([["Q/E", "página"], ["↑↓←→", "elegir"], ["Enter", "equipar"], ["X", "sacar"], ["F", "filtrar"], ["R", "ordenar"], ["I / Esc", "cerrar"]])
 		INDICE_VESTUARIO:
 			return TemaInterfaz.pie([["Q/E", "página"], ["←→", "elegir"], ["Enter", "ponerse"], ["T", "glifos"], ["Esc", "cerrar"]])
 		INDICE_MISIONES:
@@ -632,9 +636,10 @@ func pista() -> String:
 	return TemaInterfaz.pie([["Q/E", "página"], ["T", "glifos"], ["Esc", "cerrar"]])
 
 
-## 2/12 (tanda 3): ¿la pestaña `i` (por defecto la de ahora) es una página del libro verde? (todas menos la bolsa)
-func es_libro(i: int = -1) -> bool:
-	return (pestana if i < 0 else i) != INDICE_INVENTARIO
+## 2/12 (tanda 3): ¿la pestaña `i` (por defecto la de ahora) es una página del libro verde? Desde que el menú entero es el libro (Pablo, 2/12), todas lo son;
+## se conserva por si vuelve una sección que no lo sea.
+func es_libro(_i: int = -1) -> bool:
+	return true
 
 
 ## El índice de la pestaña con ese id (-1 si no hay).
@@ -725,7 +730,10 @@ func _cerrar_libro_nuevo() -> bool:
 	var lz: Node = get_tree().get_first_node_in_group("spellcaster")
 	if lz == null or not lz.has_method("libro_nuevo_abierto") or not bool(lz.call("libro_nuevo_abierto")):
 		return false
-	(lz.get("libro_rojo") as Node).call("cerrar", false)
+	var libro: Node = lz.get("libro_rojo")
+	if libro.has_method("en_combate") and bool(libro.call("en_combate")):
+		return false                                # 2/12 (Pablo): en combate el libro es solo glifos y chuletas; de ahí no se sale a otras secciones
+	libro.call("cerrar", false)
 	return true
 
 
@@ -753,7 +761,7 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 	if is_inside_tree():
 		get_tree().paused = true
 		_pausado_por_mi = true
-		Sfx.play_ui("libro_abre" if es_libro() else "bolsa")      # M1; 2/12 (tanda 3): todas las páginas del libro suenan a libro
+		Sfx.play_ui("bolsa" if pestana == INDICE_INVENTARIO else "libro_abre")      # M1: abrir por la bolsa suena a bolsa; por las demás secciones, a libro
 	_animar(true)
 	var h: BolsaUI.Hueco = hueco(_sel) if pestana == INDICE_INVENTARIO else null
 	if h != null and h.id != "":
@@ -763,7 +771,7 @@ func abrir(p_pestana: int = INDICE_INVENTARIO) -> void:
 func cerrar() -> void:
 	if not abierta:
 		return
-	var era_libro: bool = es_libro()
+	var era_libro: bool = pestana != INDICE_INVENTARIO
 	abierta = false
 	if _pausado_por_mi and is_inside_tree():
 		get_tree().paused = false
@@ -790,10 +798,7 @@ func cambiar_pestana(i: int) -> void:
 	pestana = ((i % n) + n) % n
 	_mostrar_pagina()
 	if pestana != antes and abierta and is_inside_tree():
-		if es_libro(antes) != es_libro():
-			Sfx.play_ui("libro_abre" if es_libro() else "bolsa")      # 2/12 (tanda 3): de la bolsa al libro (o al revés) es cambiar de objeto, no de página
-		else:
-			Sfx.play_ui("pagina", DB_PAGINA)        # M2
+		Sfx.play_ui("pagina", DB_PAGINA)            # M2 (2/12: la bolsa también es una sección del libro: siempre es pasar de página)
 		_entrada_pagina(1.0 if pestana > antes else -1.0)
 
 
@@ -812,12 +817,9 @@ func _entrada_pagina(dir: float) -> void:
 	_tw_pagina.tween_property(_cuerpo, "modulate:a", 1.0, T_PAGINA_S)
 
 
-## Q/E: la página anterior o siguiente DEL LIBRO, dando la vuelta (2/12, tanda 3: la bolsa no tiene pestañas y el libro no sale a ella).
+## Q/E: la sección anterior o siguiente del libro, dando la vuelta (2/12: la bolsa también es una sección).
 func siguiente_pestana(paso: int) -> void:
-	if not es_libro():
-		return
-	var n: int = PESTANAS.size() - 1                # las páginas del libro son 1..n
-	cambiar_pestana(1 + posmod(pestana - 1 + paso, n))
+	cambiar_pestana(posmod(pestana + paso, PESTANAS.size()))
 
 
 func _mostrar_pagina() -> void:
@@ -1528,7 +1530,7 @@ class FondoBolsa extends Control:
 		draw_string(f, Vector2(rb.position.x + 14.0, rb.position.y + 16.0), "Bolsillo", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, MenuPestanas.TINTA)
 		draw_string(f, Vector2(rb.position.x + 74.0, rb.position.y + 16.0), "Q usa · R cambia", HORIZONTAL_ALIGNMENT_LEFT, rb.size.x - 84.0, 12, MenuPestanas.TINTA_SUAVE)
 		# Zurrón
-		var rz := Rect2(Vector2(0.0, MenuPestanas.ZURRON_Y), Vector2(menu._rejilla.size.x + 24.0, MenuPestanas.CORDEL_Y - MenuPestanas.ZURRON_Y - 8.0)) if menu != null \
+		var rz := Rect2(Vector2(0.0, MenuPestanas.ZURRON_Y), Vector2(menu._rejilla.size.x + 12.0, MenuPestanas.CORDEL_Y - MenuPestanas.ZURRON_Y - 8.0)) if menu != null \
 			else Rect2(Vector2(0.0, MenuPestanas.ZURRON_Y), Vector2(size.x, 190.0))
 		BolsaUI._caja(Color(BolsaUI.PERGAMINO_CLARO, 0.7), Color(BolsaUI.LINEA, 0.8), 1, 10).draw(get_canvas_item(), rz)
 		var rotulo: String = "Zurrón"
