@@ -292,9 +292,8 @@ Nombre: `ropa_tunica_lobo_intermedia`.
 proporciones van escritas. Y dos cosas de aquel día: que las sisas no vengan tapadas por dentro con una cazoleta negra («NOT black»), y que el
 forro no sea negro.
 
-**Pendiente de decidir (tablero):** el atuendo del loberno de antes traía también unas mallas marrones con zapatos de hebilla. En el cuerpo nuevo el
-pantalón y las botas van fijos (el conjunto): o el loberno se lleva sobre el pantalón oliva y las botas de siempre, o las piernas pasan a ser
-cambiables y se genera otro conjunto.
+**Decidido (Pablo, 3/12):** «de momento la de loberno no va a integrar botas distintas, es una capa por encima». Va sobre el pantalón oliva y las
+botas de siempre (el conjunto fijo); no se generan mallas ni zapatos propios.
 
 ### 6c. (Opcional) Túnica verde sin mangas del uniforme
 
