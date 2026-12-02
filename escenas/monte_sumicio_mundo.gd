@@ -114,6 +114,44 @@ func _retirar_base_visual_torre() -> void:
 			suelo.set_cell_item(u, -1)
 
 
+## 2/12/2026 (Pablo, tras ver la pared del hueco de la Bajada con la arena pintada: «sí, los laterales»): los LADOS de los bloques de hierba y de tierra
+## del GridMap llevan la misma textura del terreno que su cara de arriba (presentacion/hierba_terreno.gd, tierra_terreno.gd), con su tinte. Antes:
+## hierba_arriba.png en los de hierba y path_arriba.png (arena) en los de tierra. El empedrado no cambia. `false` = los laterales de siempre.
+const LATERALES_TERRENO: bool = true
+
+## Devuelve la biblioteca que queda en el GridMap. Trabaja sobre una COPIA en memoria: suelo_monte_sumicio.tres no se toca.
+func _laterales_del_terreno(suelo: GridMap) -> MeshLibrary:
+	var lib: MeshLibrary = suelo.mesh_library
+	if not LATERALES_TERRENO or lib == null:
+		return lib
+	var nueva: MeshLibrary = lib.duplicate() as MeshLibrary
+	var hechas: Dictionary = {}       # malla original -> copia con el material nuevo (HIERBA y HIERBA_MEDIA comparten malla)
+	for id in nueva.get_item_list():
+		var nombre: String = nueva.get_item_name(id)
+		var capa: GDScript = HierbaTerreno if nombre.begins_with("HIERBA") else (TierraTerreno if nombre.begins_with("TIERRA") else null)
+		var malla: BoxMesh = lib.get_item_mesh(id) as BoxMesh
+		if capa == null or malla == null or not capa.activa(estilo):
+			continue
+		if not hechas.has(malla):
+			var mat: StandardMaterial3D = malla.material as StandardMaterial3D
+			if mat == null:
+				continue
+			mat = mat.duplicate() as StandardMaterial3D
+			mat.albedo_texture = load(capa.COLOR) as Texture2D
+			# el tinte de la receta es un multiplicador en lineal; el color del material se guarda en sRGB
+			var c: Color = mat.albedo_color.srgb_to_linear()
+			var t: Vector3 = capa.TINTE
+			mat.albedo_color = Color(c.r * t.x, c.g * t.y, c.b * t.z, c.a).linear_to_srgb()
+			var copia: BoxMesh = malla.duplicate() as BoxMesh
+			copia.material = mat
+			hechas[malla] = copia
+		nueva.set_item_mesh(id, hechas[malla])
+	if hechas.is_empty():
+		return lib
+	suelo.mesh_library = nueva
+	return nueva
+
+
 ## Costuras como en EoW: la cara de arriba de cada bloque del GridMap lleva el shader común del suelo
 ## (texturas en coordenadas de mundo + tiras «joint» con ruido entre tipos), así la unión hierba/camino
 ## no sigue la arista de la casilla. Los lados conservan el material de la loseta.
@@ -128,7 +166,7 @@ func _vestir_suelo() -> void:
 		_mat_suelo.set_shader_parameter("t_piedra", _tex(SUELO + "empedrado_sumicio.png"))
 	# Una malla aparte con la cara de arriba de cada columna (la biblioteca del GridMap no se toca).
 	var suelo: GridMap = $Maqueta.suelo
-	var lib := suelo.mesh_library
+	var lib := _laterales_del_terreno(suelo)
 	var tope: Dictionary = {}
 	for u in suelo.get_used_cells():
 		var item := suelo.get_cell_item(u)

@@ -314,6 +314,33 @@ uniform sampler2D normal_piedra : hint_normal, filter_linear_mipmap, repeat_enab
 uniform float usa_normal_piedra = 0.0;
 uniform float tam_piedra = 4.6;
 uniform float relieve_piedra_k = 1.8;     // cuánto se marca el bisel de las losas (1 = el del mapa de normales)
+// 2/12: hierba del terreno (presentacion/hierba_terreno.gd). De serie no cambia nada.
+uniform sampler2D normal_hierba : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float usa_normal_hierba = 0.0;
+uniform float relieve_hierba_tex = 1.0;   // fuerza del mapa de normales propio de la hierba
+uniform float esc_hierba = 1.0;           // repeticiones de la hierba por cada tam_tex de mundo
+uniform vec3 tinte_hierba = vec3(1.0);
+uniform float macro_hierba = 0.0;         // manchas de tono a gran escala (0 = ninguna)
+uniform vec3 macro_oscuro = vec3(0.80, 0.88, 0.82);
+uniform vec3 macro_claro = vec3(1.12, 1.08, 0.92);
+// 2/12: arena del terreno (presentacion/arena_terreno.gd): lo mismo para el suelo de «camino». De serie no cambia nada.
+uniform sampler2D normal_arena : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float usa_normal_arena = 0.0;
+uniform float relieve_arena_tex = 1.0;
+uniform float esc_arena = 1.0;
+uniform vec3 tinte_arena = vec3(1.0);
+uniform float macro_arena = 0.0;
+uniform vec3 macro_arena_oscuro = vec3(0.86, 0.82, 0.76);
+uniform vec3 macro_arena_claro = vec3(1.08, 1.06, 1.0);
+// 2/12: tierra del terreno (presentacion/tierra_terreno.gd): lo mismo para la tierra. De serie no cambia nada. `tierra_terreno` = 1 marca que
+// está puesta (lo leen las herramientas de captura); el relieve usa `normal_tierra`, el mismo hueco que la tierra de antes.
+uniform float tierra_terreno = 0.0;
+uniform float relieve_tierra_tex = 1.0;
+uniform float esc_tierra = 1.0;
+uniform vec3 tinte_tierra = vec3(1.0);
+uniform float macro_tierra = 0.0;
+uniform vec3 macro_tierra_oscuro = vec3(0.80, 0.78, 0.76);
+uniform vec3 macro_tierra_claro = vec3(1.12, 1.08, 1.0);
 vec3 muestra(sampler2D t, vec2 p, float mezcla) {
 	vec2 q = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 0.73 + vec2(0.37, 0.11);
 	return mix(texture(t, p).rgb, texture(t, q).rgb, mezcla);
@@ -323,9 +350,44 @@ vec3 alb_corr(sampler2D t, vec3 c, vec2 kv) {
 	vec3 med = textureLod(t, vec2(0.5), alb_mip).rgb;
 	return (med + (c - med) * kv.x) * kv.y;
 }
-vec3 mh(vec2 p, float mezcla) { return alb_corr(t_hierba, muestra(t_hierba, p, mezcla), alb_hierba); }
-vec3 mc(vec2 p, float mezcla) { return alb_corr(t_camino, muestra(t_camino, p, mezcla), alb_camino); }
-vec3 mt(vec2 p, float mezcla) { return alb_corr(t_tierra, muestra(t_tierra, p, mezcla), alb_tierra); }
+// 2/12: el ruido `campo` no casa de un borde al otro: repetido tal cual dejaba escalones de tono rectos en las manchas (se veían en la tierra lisa).
+// Con esto se repite en espejo y no hay salto.
+// Se queda medio texel dentro del borde: si no, el filtro mezcla con el borde contrario y deja una raya fina en cada pliegue.
+vec2 espejo(vec2 u) {
+	vec2 medio = 0.5 / vec2(textureSize(campo, 0));
+	return mix(medio, 1.0 - medio, abs(fract(u * 0.5) * 2.0 - 1.0));
+}
+// 2/12 (hierba del terreno, presentacion/hierba_terreno.gd): la hierba con su propia escala, un tinte y manchas de tono a gran escala. Con los valores
+// de serie (esc 1, tinte 1, macro 0) es la muestra de siempre.
+vec3 mh(vec2 p, float mezcla) {
+	vec3 ch = alb_corr(t_hierba, muestra(t_hierba, p * esc_hierba, mezcla), alb_hierba) * tinte_hierba;
+	if (macro_hierba > 0.0) {
+		vec2 q = p * tam_tex / (celda * lado);
+		float nm = texture(campo, espejo(q * 2.3 + vec2(0.21, 0.67))).a * 0.6 + texture(campo, espejo(q * 6.1 + vec2(0.58, 0.13))).b * 0.4;
+		ch *= mix(vec3(1.0), mix(macro_oscuro, macro_claro, smoothstep(0.3, 0.7, nm)), macro_hierba);
+	}
+	return ch;
+}
+// 2/12 (arena del terreno): como `mh`, con otras manchas (otro desfase del ruido) para que no coincidan con las de la hierba.
+vec3 mc(vec2 p, float mezcla) {
+	vec3 cc = alb_corr(t_camino, muestra(t_camino, p * esc_arena, mezcla), alb_camino) * tinte_arena;
+	if (macro_arena > 0.0) {
+		vec2 q = p * tam_tex / (celda * lado);
+		float nm = texture(campo, espejo(q * 2.9 + vec2(0.71, 0.33))).a * 0.6 + texture(campo, espejo(q * 7.3 + vec2(0.17, 0.82))).b * 0.4;
+		cc *= mix(vec3(1.0), mix(macro_arena_oscuro, macro_arena_claro, smoothstep(0.3, 0.7, nm)), macro_arena);
+	}
+	return cc;
+}
+// 2/12 (tierra del terreno): como `mh` y `mc`, con sus propias manchas.
+vec3 mt(vec2 p, float mezcla) {
+	vec3 ct = alb_corr(t_tierra, muestra(t_tierra, p * esc_tierra, mezcla), alb_tierra) * tinte_tierra;
+	if (macro_tierra > 0.0) {
+		vec2 q = p * tam_tex / (celda * lado);
+		float nm = texture(campo, espejo(q * 2.6 + vec2(0.43, 0.09))).a * 0.6 + texture(campo, espejo(q * 6.7 + vec2(0.91, 0.47))).b * 0.4;
+		ct *= mix(vec3(1.0), mix(macro_tierra_oscuro, macro_tierra_claro, smoothstep(0.3, 0.7, nm)), macro_tierra);
+	}
+	return ct;
+}
 vec3 mp(vec2 p, float mezcla) { return alb_corr(t_piedra, muestra(t_piedra, p, mezcla), alb_piedra); }
 // Una pareja de materiales. `k` selecciona los canales de `mapa` (+ el que lame, - el lamido): `d` = +1 dentro del que lame, -1 dentro del otro,
 // 0 en la frontera. De d y de su gradiente sale la distancia con signo `sd` (u; + = dentro del que lame) a la frontera, igual que el borde de hierba.
@@ -696,10 +758,27 @@ void fragment() {
 	if (usa_normal_tierra > 0.5) {
 		// Mismas dos muestras que el color (la segunda girada y a otra escala): la normal gira con ella.
 		mat2 giro = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
-		vec2 g1 = texture(normal_tierra, t).xy * 2.0 - 1.0;
-		vec2 g2 = transpose(giro) * (texture(normal_tierra, giro * t * 0.73 + vec2(0.37, 0.11)).xy * 2.0 - 1.0);
-		vec2 gt = mix(g1, g2, m);
+		vec2 tt = t * esc_tierra;
+		vec2 g1 = texture(normal_tierra, tt).xy * 2.0 - 1.0;
+		vec2 g2 = transpose(giro) * (texture(normal_tierra, giro * tt * 0.73 + vec2(0.37, 0.11)).xy * 2.0 - 1.0);
+		vec2 gt = mix(g1, g2, m) * relieve_tierra_tex;
 		nr = normalize(vec3(mix(nr.xy, gt + nr.xy * 0.3, w.b), 1.0));
+	}
+	if (usa_normal_hierba > 0.5) {
+		// 2/12: el relieve propio de la hierba del terreno, con las mismas dos muestras que su color.
+		mat2 giro_h = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+		vec2 th = t * esc_hierba;
+		vec2 h1 = texture(normal_hierba, th).xy * 2.0 - 1.0;
+		vec2 h2 = transpose(giro_h) * (texture(normal_hierba, giro_h * th * 0.73 + vec2(0.37, 0.11)).xy * 2.0 - 1.0);
+		nr = normalize(vec3(mix(nr.xy, mix(h1, h2, m) * relieve_hierba_tex + nr.xy * 0.3, w.r), 1.0));
+	}
+	if (usa_normal_arena > 0.5) {
+		// 2/12: el relieve propio de la arena del terreno, igual que el de la hierba.
+		mat2 giro_a = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8));
+		vec2 ta = t * esc_arena;
+		vec2 a1 = texture(normal_arena, ta).xy * 2.0 - 1.0;
+		vec2 a2 = transpose(giro_a) * (texture(normal_arena, giro_a * ta * 0.73 + vec2(0.37, 0.11)).xy * 2.0 - 1.0);
+		nr = normalize(vec3(mix(nr.xy, mix(a1, a2, m) * relieve_arena_tex + nr.xy * 0.3, w.g), 1.0));
 	}
 	if (usa_normal_piedra > 0.5) {
 		vec2 gp = texture(normal_piedra, tp).xy * 2.0 - 1.0;
@@ -1875,6 +1954,9 @@ func _preparar_contacto_suelo(mat: ShaderMaterial) -> void:
 ## En estilo «cueva» no se aplica: todo el suelo es roca y el borde de hierba ya está apagado.
 ## `juntas_entremezcladas = false` en la escena deja el nivel con las juntas de antes.
 const AcabadoSuelo = preload("res://presentacion/acabado_suelo.gd")
+const HierbaTerreno = preload("res://presentacion/hierba_terreno.gd")
+const ArenaTerreno = preload("res://presentacion/arena_terreno.gd")
+const TierraTerreno = preload("res://presentacion/tierra_terreno.gd")
 
 
 func _aplicar_juntas_entremezcladas() -> void:
@@ -2106,14 +2188,21 @@ func _construir_suelo(dibujar: bool = true) -> void:
 	_tex_mapa = ImageTexture.create_from_image(img)
 	mat_suelo.set_shader_parameter("mapa", _tex_mapa)
 	mat_suelo.set_shader_parameter("campo", ImageTexture.create_from_image(_img_campo))
-	mat_suelo.set_shader_parameter("t_hierba", _tex(SUELO + "hierba_arriba.png"))
-	mat_suelo.set_shader_parameter("t_camino", _tex(SUELO + "path_arriba.png"))
+	# 2/12: la hierba del TERRENO de Pure Nature en vez de la lámina pintada, si está (presentacion/hierba_terreno.gd).
+	var tex_hierba: Texture2D = HierbaTerreno.textura(_tex(SUELO + "hierba_arriba.png"), estilo)
+	mat_suelo.set_shader_parameter("t_hierba", tex_hierba)
+	HierbaTerreno.aplicar(mat_suelo, estilo)
+	# 2/12: la arena del TERRENO de Pure Nature en vez de la lámina pintada, si está (presentacion/arena_terreno.gd).
+	mat_suelo.set_shader_parameter("t_camino", ArenaTerreno.textura(_tex(SUELO + "path_arriba.png"), estilo))
+	ArenaTerreno.aplicar(mat_suelo, estilo)
 	# Tierra: la nueva (tierra_arriba.png + su normal) si está; si no, la de siempre.
 	var hay_tierra_nueva: bool = ResourceLoader.exists(SUELO + "tierra_arriba.png") and ResourceLoader.exists(SUELO + "tierra_arriba_normal.png")
-	mat_suelo.set_shader_parameter("t_tierra", _tex(SUELO + ("tierra_arriba.png" if hay_tierra_nueva else "dirt_arriba.png")))
+	mat_suelo.set_shader_parameter("t_tierra", TierraTerreno.textura(_tex(SUELO + ("tierra_arriba.png" if hay_tierra_nueva else "dirt_arriba.png")), estilo))
 	if hay_tierra_nueva:
 		mat_suelo.set_shader_parameter("normal_tierra", load(SUELO + "tierra_arriba_normal.png") as Texture2D)
 		mat_suelo.set_shader_parameter("usa_normal_tierra", 1.0)
+	# 2/12: la tierra del TERRENO de Pure Nature, si está (presentacion/tierra_terreno.gd): sustituye también ese mapa de normales.
+	TierraTerreno.aplicar(mat_suelo, estilo)
 	# 11/10 (Pablo): piedra = las losas que pasó Pablo (losas_piedra.png, 3×3 losas, se repite sin costura) si están; si no, la de siempre.
 	# Es el suelo de tipo 3: bajo el cristal, la tinaja, los canales y el cauce seco.
 	var piedra: String = "losas_piedra.png" if ResourceLoader.exists(SUELO + "losas_piedra.png") else "stone_arriba.png"
@@ -2148,7 +2237,7 @@ func _construir_suelo(dibujar: bool = true) -> void:
 	# El Pantano (8/11): la tierra (letra `g`) y la orilla de las aguas (el «camino» de arena) pasan a BARRO: `barro_arriba.png` si ya ha llegado de Meshy; si no, la tierra
 	# oscurecida y teñida de verde pantano (`_textura_barro`). Los demás estilos no pasan por aquí.
 	if estilo == "pantano":
-		mat_suelo.set_shader_parameter("t_hierba", _tintar(_tex(SUELO + "hierba_arriba.png"), HIERBA_PANTANO_TINTE, HIERBA_PANTANO_FUERZA, HIERBA_PANTANO_VALOR))
+		mat_suelo.set_shader_parameter("t_hierba", _tintar(tex_hierba, HIERBA_PANTANO_TINTE, HIERBA_PANTANO_FUERZA, HIERBA_PANTANO_VALOR))
 		# la orilla MOJADA (estado del suelo junto al agua) oscurece a barro húmedo; con el brillo y el tinte de siempre salia un pretil gris pálido
 		mat_suelo.set_shader_parameter("tinte_mojado", Vector3(0.52, 0.56, 0.44))
 		mat_suelo.set_shader_parameter("espec_mojado", 0.12)
