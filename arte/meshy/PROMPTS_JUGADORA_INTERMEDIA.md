@@ -299,3 +299,52 @@ botas de siempre (el conjunto fijo); no se generan mallas ni zapatos propios.
 
 Solo si Pablo quiere el uniforme de Sumicio con su túnica verde y no con la de campana: el prompt 4b, añadiéndole la frase de proporciones de 6b
 («PROPORTIONS OF THE GARMENT…») y «ends at mid-thigh».
+
+---
+
+## 7. La skin roja pasa al concepto nuevo de Pablo (3/12): chaleco con zurrón y capa roja con esclavina
+
+**Sustituye a 6a.** Pablo (3/12): «voy a modificar la túnica roja a este concepto» (imagen de la jugadora con capa roja larga con esclavina y capucha,
+chaleco de cuero con correa, cinturón y zurrón). Y, sobre las piernas: «vamos a dejar los pantalones como están ya»: el conjunto fijo (camisa
+ceñida, pantalón oliva y botas) NO cambia; del concepto solo salen el **chaleco** y la **capa**. Fuera el bombacho, las vendas, las botas de
+cordones, la camisa abullonada y las muñequeras.
+
+**Paso 1, la jugadora con la skin puesta.** Primera referencia: la jugadora con el conjunto de siempre (manda en proporción, pose y ropa de
+debajo). Segunda: el concepto (solo estilo, colores y detalles del chaleco y la capa).
+
+> Same character, same proportions and exactly the same A-pose as the first reference image, keeping HER OWN base outfit unchanged: the cream
+> fitted long-sleeve shirt, the olive-green fitted trousers and the brown knee boots. Over it she wears two garments in the style and colors
+> of the second reference image. 1) A dark brown laced leather VEST with a diagonal chest strap with a brass buckle, a wide brown belt with a
+> brass buckle exactly at the natural waist, and a leather satchel hanging on her left hip; short vest: the distance from the shoulder to
+> the belt is about the same as the shoulder width, and it ends just below the belt. 2) A dark red woven hooded CLOAK with cream
+> running-stitch trim and a round brass clasp at the chest: a short shoulder capelet that ends above the elbows and, under it, an open-front
+> cloak that hangs behind the body and ends at the KNEES. The hood is UP and SNUG, only a little bigger than her head with her hair, not
+> deep; her fringe and the side locks are visible inside. The lining of the cloak and the hood is the same red, slightly darker, NOT black.
+> No leg wraps, no baggy trousers, no lace-up boots, no wristbands, no puffed sleeves. Full body, front view, plain light grey background,
+> soft even lighting.
+
+**Paso 2a, el chaleco solo** (referencia: la imagen del paso 1):
+
+> The same dark brown laced leather vest from the reference image alone, with its diagonal chest strap with buckle, the wide belt with
+> brass buckle and the leather satchel on the left hip, worn by an invisible body: same size and same position as the reference. NO head,
+> NO arms, NO shirt, NO trousers, NO cloak and NO skin. The neck, the two armholes and the bottom are open and hollow, showing the inside
+> of the leather (brown, NOT black). Nothing else in the image. Front view, plain light grey background, soft even lighting.
+
+**Paso 2b, la capa sola** (referencia: la imagen del paso 1):
+
+> The same dark red hooded cloak from the reference image alone, with its cream running-stitch trim and the round brass clasp, worn by an
+> invisible body: same size and same position as the reference. The short shoulder capelet ends above the elbows; under it the open-front
+> cloak hangs behind the body and ends at the knees. The hood is up, snug and hollow. NO head, NO hair, NO ears, NO face, NO body, NO
+> clothes and NO skin. The face opening and the front of the cloak are open, showing the red inside. Nothing else in the image. Front
+> view, plain light grey background, soft even lighting.
+
+**Meshy** (sin rig, muchos polígonos, cada una por separado):
+
+> dark brown laced leather vest with chest strap, belt and satchel, hollow clothing without a body, game asset
+
+> dark red hooded cloak with shoulder capelet, cream stitch trim and brass clasp, knee length, open front, hollow clothing without a body, game asset
+
+Nombres: `ropa_chaleco_rojo_intermedia` y `ropa_capa_roja_intermedia`. En el juego, `atuendo_sumicio` del cuerpo nuevo.
+
+**Largo de la capa (sin decidir por Pablo; se ha escrito «a la rodilla»):** hasta el tobillo, como en el concepto, las piernas la atravesarán por
+detrás al correr y en la voltereta con pesos fijos. Para pedirla larga, cambiar `ends at the KNEES` / `ends at the knees` por `ends at the ankles`.
