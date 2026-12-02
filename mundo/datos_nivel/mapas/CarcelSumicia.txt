@@ -62,4 +62,7 @@
 ; atrezo lost_rope_a 5 1 dx=-0.4 dz=-0.3
 ; atrezo lost_table 15 5 dz=-0.35
 ; atrezo lost_chair 15 5 dx=0.9 dz=0.2 giro=200
+; --- 3/12: PRUEBA de tallas como calca propia (trisquel dibujado, herramientas/generar_calcas_propias.gd): una en el muro y un medallón en el suelo ---
+; atrezo calca_trisquel_muro 2 5 dz=-1.0
+; atrezo calca_trisquel_suelo 11 5
 ; (raíces: probadas las de Lost Cave —son colgantes, de pie no valen— y las de Pure Nature —no se ven a este tamaño—; pendiente)
