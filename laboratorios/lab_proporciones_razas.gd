@@ -9,7 +9,7 @@ extends Node3D
 ## modelos nuevos. Sirve para juzgar silueta, lectura a la distancia del juego y hueco entre brazo y cuerpo; NO para juzgar el acabado: al alargar un hueso la malla y
 ## la ropa se estiran con él (extremidades más finas, textura estirada) y la ropa está encajada para el cuerpo actual. No escribe nada ni cambia el juego.
 ##
-## Teclas: 1 cámara del juego · 2 de cerca · G giro (frente / tres cuartos / lado) · ←/→ clip · Espacio pausa.
+## Teclas: 1 cámara del juego · 2 de cerca · 3 detalle (solo el modelo nuevo vestido) · G giro (frente / tres cuartos / lado / espalda) · ←/→ clip · Espacio pausa.
 ## Abrir: laboratorios/LabProporcionesRazas.tscn y F6. Fotos: herramientas/captura_proporciones_razas.gd.
 
 const TAM_CAMARA_JUEGO: float = 6.0          ## PruebaTest2.ZOOM_INICIAL (alto de la ventana en u)
@@ -20,7 +20,9 @@ const SEPARACION: float = 0.75               ## u entre figuras (de cerca)
 const SEPARACION_JUEGO: float = 1.1          ## u entre figuras con la cámara del juego
 const PRENDAS: Array = ["tunica", "capucha"]  ## uniforme de Monte Sumicio (1/12: capa y capucha en una pieza)
 const ROLES: Array = ["idle", "walk", "run", "roll", "cast"]
-const GIROS: Array = [0.0, 40.0, 90.0]
+const GIROS: Array = [0.0, 40.0, 90.0, 180.0]
+const TAM_CAMARA_DETALLE: float = 1.45       ## tecla 3: solo las figuras de FIGURAS_DETALLE, grandes
+const FIGURAS_DETALLE: Array = ["NUEVO VERDE", "NUEVO ROJA"]
 const PESO_CABEZA_MIN: float = 0.5
 
 ## Las figuras, de izquierda a derecha. Sin «cabeza», el personaje va como en el juego (Pj3D.PROPORCIONES). cabeza/piernas/torso/hombros: ver proporcion_chibi.gd;
@@ -237,11 +239,24 @@ func poner_vista(nombre: String) -> void:
 	var foco := Vector3(0.0, 0.5 if juego else 0.62, 0.0)
 	_cam.size = TAM_CAMARA_JUEGO if juego else TAM_CAMARA_CERCA
 	_cam.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), foco - dir * 40.0)
-	# En la vista del juego las figuras se separan más: a esa distancia los rótulos se pisaban.
+	if nombre == "detalle":
+		_cam.size = TAM_CAMARA_DETALLE
+	# En la vista del juego las figuras se separan más: a esa distancia los rótulos se pisaban. Solo cuentan las visibles (ver `solo`).
 	var sep: float = SEPARACION_JUEGO if juego else SEPARACION
-	for i in range(figuras.size()):
-		(figuras[i]["pj"] as Pj3D).position.x = sep * (float(i) - float(figuras.size() - 1) * 0.5)
+	var visibles: Array = figuras.filter(func(f): return (f["pj"] as Pj3D).visible)
+	for i in range(visibles.size()):
+		(visibles[i]["pj"] as Pj3D).position.x = sep * (float(i) - float(visibles.size() - 1) * 0.5)
 	_refrescar_ayuda()
+
+
+## Deja a la vista solo las figuras con esos nombres (vacío = todas) y las recoloca. Tecla 3: las dos del modelo nuevo vestido, de cerca.
+func solo(nombres: Array) -> void:
+	for f in figuras:
+		var ver: bool = nombres.is_empty() or nombres.has(String(f["nombre"]))
+		(f["pj"] as Pj3D).visible = ver
+		if f.get("etiqueta") != null:
+			(f["etiqueta"] as Label).visible = ver
+	poner_vista(_vista)
 
 
 ## Todas las figuras con el clip del rol `rol` en bucle (la que no lo tenga se queda en idle).
@@ -285,7 +300,7 @@ func _clip(pj: Pj3D, rol: String) -> String:
 func _refrescar_ayuda() -> void:
 	if _ayuda == null:
 		return
-	_ayuda.text = "PROPORCIONES POR RAZA (maqueta: huesos estirados, no modelos nuevos)   cámara: %s   clip: %s\n1 juego · 2 cerca · G giro · ←/→ clip · Espacio pausa" % [
+	_ayuda.text = "PROPORCIONES POR RAZA (maqueta: huesos estirados, no modelos nuevos)   cámara: %s   clip: %s\n1 juego · 2 cerca · 3 detalle · G giro · ←/→ clip · Espacio pausa" % [
 		"del juego (tamaño 6, 45°)" if _vista == "juego" else "de cerca", String(ROLES[_rol])]
 
 
@@ -305,9 +320,14 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		return
 	match k.keycode:
 		KEY_1:
+			solo([])
 			poner_vista("juego")
 		KEY_2:
+			solo([])
 			poner_vista("cerca")
+		KEY_3:
+			solo(FIGURAS_DETALLE)
+			poner_vista("detalle")
 		KEY_G:
 			_giro = (_giro + 1) % GIROS.size()
 			poner_giro(float(GIROS[_giro]))

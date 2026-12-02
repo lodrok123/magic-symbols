@@ -25,8 +25,12 @@ foreach ($p in $prendas) {
 	"== montar $($p[0])"
 	$carpeta = ("$entrada\ropa\$($p[0])").Replace("\", "/")
 	$salida = ("$repo\arte\modelos\$($p[3]).glb").Replace("\", "/")
-	$proc = Start-Process -FilePath $godot -ArgumentList @('--headless', '--path', $repo, '--script', 'res://herramientas/montar_ropa_glb.gd', '--', $carpeta, $p[0], $salida, $p[4], 'base=res://arte/modelos/jugadora_intermedia.glb') -RedirectStandardOutput "$env:TEMP\montar_out.txt" -RedirectStandardError "$env:TEMP\montar_err.txt" -PassThru -Wait
-	Get-Content "$env:TEMP\montar_out.txt" -Encoding UTF8 | Where-Object { $_ -match 'EXPORTADO' }
+	$argumentos = @('--headless', '--path', $repo, '--script', 'res://herramientas/montar_ropa_glb.gd', '--', $carpeta, $p[0], $salida, $p[4], 'base=res://arte/modelos/jugadora_intermedia.glb')
+	# Si la prenda tiene reglas de zonas (herramientas/rig/zonas_intermedia_<prenda>.json), sale partida en superficies con nombre (Ropa3D apaga las tapadas).
+	$zonas = "$repo\herramientas\rig\zonas_intermedia_$($p[0]).json"
+	if (Test-Path $zonas) { $argumentos += ("zonas=" + $zonas.Replace("\", "/")) }
+	$proc = Start-Process -FilePath $godot -ArgumentList $argumentos -RedirectStandardOutput "$env:TEMP\montar_out.txt" -RedirectStandardError "$env:TEMP\montar_err.txt" -PassThru -Wait
+	Get-Content "$env:TEMP\montar_out.txt" -Encoding UTF8 | Where-Object { $_ -match 'EXPORTADO|^ZONA' }
 	if ($proc.ExitCode -ne 0) { "FALLO al montar $($p[0])"; exit 1 }
 }
 "== importar en Godot"

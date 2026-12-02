@@ -25,6 +25,7 @@ const PREFIJO_NODO: String = "Ropa_"
 const PREFIJO_MUELLES: String = "Muelles_"
 ## Metadato de la malla del cuerpo: el material con que se dibuja cada superficie de zona cuando no está oculta.
 const META_MATERIAL_ZONAS: String = "ropa_material_zonas"
+const META_ORIGINALES: String = "ropa_materiales_originales"      ## (mallas ya partidas) el material de cada superficie antes de apagar ninguna
 const SHADER_OCULTO: String = "shader_type spatial;\nrender_mode unshaded, cull_disabled;\nvoid vertex() {\n\tPOSITION = vec4(2.0, 2.0, 2.0, 1.0);\n}\n"
 
 static var _datos: Dictionary = {}
@@ -238,12 +239,34 @@ static func zonas_apagadas(modelo: Node3D) -> Array[String]:
 ## Parte el cuerpo en zonas (la primera vez) y apaga las que tapan las prendas puestas. Se llama sola al poner y quitar prendas. false si el cuerpo no se puede partir.
 static func actualizar_zonas(modelo: Node3D) -> bool:
 	var c: MeshInstance3D = cuerpo(modelo)
-	if c == null or not _partir_cuerpo(c):
+	if c == null:
 		return false
 	var tapadas: Array[String] = zonas_tapadas(modelo)
-	var normal: Material = c.get_meta(META_MATERIAL_ZONAS) as Material
-	for s in c.mesh.get_surface_count():
-		c.set_surface_override_material(s, _material_apagado() if tapadas.has(c.mesh.surface_get_name(s)) else normal)
+	if _partir_cuerpo(c):
+		var normal: Material = c.get_meta(META_MATERIAL_ZONAS) as Material
+		for s in c.mesh.get_surface_count():
+			c.set_surface_override_material(s, _material_apagado() if tapadas.has(c.mesh.surface_get_name(s)) else normal)
+		return true
+	# 2/12 (jugadora_intermedia): el cuerpo y las prendas que YA vienen partidos en superficies con nombre (el .glb trae una superficie por zona:
+	# tools/autorig_jugadora_intermedia.py y `zonas=` de herramientas/montar_ropa_glb.gd). Una prenda puede tapar zonas del cuerpo y de las prendas de debajo.
+	var hecho: bool = _apagar_superficies(c, tapadas)
+	for id in puestas(modelo):
+		hecho = _apagar_superficies(puesta(modelo, id), tapadas) or hecho
+	return hecho
+
+
+## Apaga las superficies de `mi` cuyo nombre está en `tapadas` y devuelve a las demás el material que tenían. false si la malla no está partida (una superficie).
+static func _apagar_superficies(mi: MeshInstance3D, tapadas: Array[String]) -> bool:
+	if mi == null or mi.mesh == null or mi.mesh.get_surface_count() < 2:
+		return false
+	if not mi.has_meta(META_ORIGINALES):
+		var originales: Array = []
+		for s in mi.mesh.get_surface_count():
+			originales.append(mi.get_surface_override_material(s))
+		mi.set_meta(META_ORIGINALES, originales)
+	var orig: Array = mi.get_meta(META_ORIGINALES)
+	for s in mi.mesh.get_surface_count():
+		mi.set_surface_override_material(s, _material_apagado() if tapadas.has(mi.mesh.surface_get_name(s)) else (orig[s] as Material))
 	return true
 
 

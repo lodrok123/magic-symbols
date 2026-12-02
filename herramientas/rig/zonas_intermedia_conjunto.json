@@ -1,0 +1,7 @@
+[
+	{"nombre": "resto", "alto": [1.15, 1.26], "x": [0.0, 0.045], "fondo": [-9, -0.02]},
+	{"nombre": "camisa_cuello", "alto": [1.245, 9], "x": [0.0, 0.10]},
+	{"nombre": "camisa_torso", "alto": [1.13, 9], "x": [0.0, 0.06]},
+	{"nombre": "camisa_torso", "alto": [1.04, 1.13], "x": [0.0, 0.16]},
+	{"nombre": "pantalon_cadera", "alto": [0.80, 1.04], "x": [0.0, 0.24]}
+]

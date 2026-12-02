@@ -7,16 +7,18 @@
 		"pecho ±0,215, bajo ±0,286; Y ±0,15 en la cintura, ±0,23 en el bajo).",
 		"Nudos: bajo a 0,74 (medio muslo: entrepierna 0,85, rodilla 0,54), cinturón a 1,06, sisa a 1,15, hombro a 1,26. X ×0,78–0,85 (el hombro de la túnica acaba en",
 		"el del cuerpo, 0,17, y el brazo sale por la sisa); Y ×0,62–0,78. La falda no se parte entre las piernas (`atenuar_piernas`) y no sigue a los brazos",
-		"(`sin_brazos`: las manos cuelgan junto a la falda)."
+		"(`sin_brazos`: las manos cuelgan junto a la falda).",
+		"2.ª pasada (Pablo: «las mangas están mal cosidas»): por la sisa se veía el interior oscuro de la túnica, que quedaba ancha de pecho (un hueco entre la",
+		"camisa y la túnica). Pecho y hombro de X ×0,80/0,78 a ×0,74/0,72 y de Y ×0,62 a ×0,54; cintura ×0,80 y ×0,58. Sin reducir la malla (las motas)."
 	],
 	"tunica_verde": {
-		"tris": 9000,
+		"tris": 20000,
 		"parte": "todo",
 		"perfil": [
 			[-0.50, 0.74, [0.85, 0.78, 0.78], -0.02],
-			[0.065, 1.06, [0.85, 0.65, 0.65], -0.027],
-			[0.254, 1.15, [0.80, 0.62, 0.62], -0.027],
-			[0.50, 1.26, [0.78, 0.62, 0.62], -0.02]
+			[0.065, 1.06, [0.80, 0.58, 0.58], -0.027],
+			[0.254, 1.15, [0.74, 0.54, 0.54], -0.027],
+			[0.50, 1.26, [0.72, 0.54, 0.54], -0.02]
 		],
 		"sobre": ["conjunto"],
 		"destino": [0.0, 0.0, 0.0],

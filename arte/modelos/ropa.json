@@ -9,25 +9,39 @@
 		"nombre": "Conjunto base: camisa, pantalón y botas (jugadora_intermedia)",
 		"glb": "ropa_int_conjunto",
 		"capa": "medio",
-		"oculta": []
+		"oculta": [
+			"piel_cuerpo"
+		]
 	},
 	"tunica_verde_int": {
 		"nombre": "Túnica verde (jugadora_intermedia)",
 		"glb": "ropa_int_tunica_verde",
 		"capa": "medio",
-		"oculta": []
+		"oculta": [
+			"camisa_torso",
+			"pantalon_cadera"
+		]
 	},
 	"capucha_verde_int": {
 		"nombre": "Capucha verde con ribete dorado (jugadora_intermedia)",
 		"glb": "ropa_int_capucha_verde",
 		"capa": "exterior",
-		"oculta": []
+		"oculta": [
+			"pelo_atras",
+			"camisa_cuello",
+			"tunica_cuello"
+		]
 	},
 	"capucha_int": {
 		"nombre": "Capa-caperuza roja (prueba sobre jugadora_intermedia)",
 		"glb": "ropa_int_capucha",
 		"capa": "exterior",
-		"oculta": []
+		"oculta": [
+			"pelo_atras",
+			"camisa_cuello",
+			"tunica_cuello",
+			"tunica_hombros"
+		]
 	},
 	"capa": {
 		"nombre": "Capa de Sumicio",

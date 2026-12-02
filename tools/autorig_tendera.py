@@ -229,11 +229,12 @@ def hornear_clips(rig, pre, vertices, pesos, clips):
 
 def riggear(destino, salida, nombre, tronco, extremidades, umbral_cabeza, ajustar_pesos,
             clips_mixamo=None, animar=None, clips_base=CLIPS,
-            donante_glb="arte/modelos/goblin_base.glb", corte_donante=0.89, alto_destino=None, encajar_fn=None, textura_max=1024, escala_final=None):
+            donante_glb="arte/modelos/goblin_base.glb", corte_donante=0.89, alto_destino=None, encajar_fn=None, textura_max=1024, escala_final=None, antes_de_exportar=None):
     """2/12 (jugadora intermedia): parámetros nuevos, con el valor de siempre por defecto. `donante_glb`: de quién se copian esqueleto y pesos;
     `corte_donante`: ver pesos_goblin; `alto_destino`: escala la malla a ese alto (las tablas de articulaciones y los umbrales de pesos están
     pensados para ~1 u); `encajar_fn(huesos, pre) -> posiciones`: sustituye a `encajar` (dedos y huesos extra a medida); `textura_max`: lado
-    máximo de las texturas del GLB; `escala_final`: escala del GLB que se exporta (jugadora_base mide 1,7 y la cadena de ropa trabaja a esa escala)."""
+    máximo de las texturas del GLB; `escala_final`: escala del GLB que se exporta (jugadora_base mide 1,7 y la cadena de ropa trabaja a esa escala); `antes_de_exportar(malla, esqueleto)`: último retoque, todavía a la escala del rig
+    (partir la malla en materiales por zona)."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.render.fps = 24
     fuentes = importar(str(RAIZ / donante_glb))
@@ -271,6 +272,8 @@ def riggear(destino, salida, nombre, tronco, extremidades, umbral_cabeza, ajusta
         animar(rig, pre)
     for o in fuentes:
         bpy.data.objects.remove(o, do_unlink=True)
+    if antes_de_exportar is not None:
+        antes_de_exportar(obj, rig)
     if escala_final is not None:
         # Todo el rig se hace a ~1 u (tablas y umbrales); el GLB sale a otra escala escalando los DATOS (vértices y huesos), sin tocar transformaciones.
         for v in obj.data.vertices:

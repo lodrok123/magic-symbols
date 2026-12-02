@@ -21,7 +21,7 @@ func _initialize() -> void:
 func _correr() -> void:
 	var a := OS.get_cmdline_user_args()
 	var referencia: bool = a.has("referencia")
-	if a.size() > 0 and a[0] != "" and not referencia:
+	if a.size() > 0 and a[0] != "" and not referencia and not a.has("detalle"):
 		_dir = a[0]
 	var carpeta: String = ProjectSettings.globalize_path(_dir)
 	DirAccess.make_dir_recursive_absolute(carpeta)
@@ -38,6 +38,23 @@ func _correr() -> void:
 	root.add_child(lab)
 	for i in 20:
 		await process_frame
+	if a.has("detalle"):
+		# Solo el modelo nuevo vestido, grande: una hoja por clip con frente, tres cuartos, lado y espalda (herramientas: tecla 3 del lab).
+		lab.call("solo", lab.get("FIGURAS_DETALLE"))
+		lab.call("poner_vista", "detalle")
+		for toma in [["idle", 0.2], ["walk", 0.3], ["run", 0.3], ["run", 0.8], ["cast", 0.5]]:
+			var hoja := Image.create_empty(640 * 4, 720, false, Image.FORMAT_RGB8)
+			var giros: Array = [0.0, 40.0, 90.0, 180.0]
+			for k in giros.size():
+				lab.call("poner_giro", float(giros[k]))
+				lab.call("poner_fraccion", String(toma[0]), float(toma[1]))
+				var foto: Image = await _foto()
+				foto.convert(Image.FORMAT_RGB8)
+				hoja.blit_rect(foto, Rect2i(320, 0, 640, 720), Vector2i(640 * k, 0))
+			hoja.save_png(carpeta.path_join("detalle_%s_%d.png" % [toma[0], int(float(toma[1]) * 100.0)]))
+			print("detalle ", toma[0])
+		quit(0)
+		return
 	for toma in TOMAS:
 		var rol: String = String(toma[0])
 		var frac: float = float(toma[1])

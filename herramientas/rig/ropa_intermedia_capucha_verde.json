@@ -12,7 +12,7 @@
 		"2.ª pasada: con X ×0,56 la capucha salía de ±0,26, como un casco; a ×0,48 (y Y ×0,38/0,42) queda ceñida al pelo, como la roja."
 	],
 	"capucha_verde": {
-		"tris": 8000,
+		"tris": 20000,
 		"parte": "todo",
 		"perfil": [
 			[-0.50, 1.20, [0.55, 0.45, 0.42], -0.02],

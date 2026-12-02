@@ -105,6 +105,39 @@ def ajustar(p, color, w, pre):
     return w
 
 
+def partir_en_zonas(obj, rig):
+    """El cuerpo en TRES materiales (= tres superficies con nombre al importarlo en Godot) para que la ropa apague lo que tapa (Ropa3D, `oculta` en ropa.json):
+      piel         lo que se ve siempre: cara, flequillo y mechones de delante, orejas, cuello, escote y manos;
+      piel_cuerpo  tronco, brazos hasta la muñeca, piernas y pies: lo tapa el conjunto base (camisa, pantalón y botas);
+      pelo_atras   la mitad de atrás y la coronilla de la cabeza (pelo incluido): lo tapan las capuchas.
+    Por la posición del centro de cada cara, a alto 1,0 (se llama antes de escalar)."""
+    me = obj.data
+    base = me.materials[0]
+    base.name = "piel"
+    for nombre in ("piel_cuerpo", "pelo_atras"):
+        copia = base.copy()
+        copia.name = nombre
+        me.materials.append(copia)
+    cuenta = [0, 0, 0]
+    for p in me.polygons:
+        c = p.center
+        x = abs(c.x)
+        zona = 0
+        if c.z >= 0.775:
+            oreja = x > 0.100 and 0.83 < c.z < 0.90
+            # de lado (x > 0,06) el corte va más adelante: los mechones laterales atravesaban la capucha ceñida; los de junto a la cara se quedan
+            if not oreja and (c.y > -0.010 or c.z > 0.955 or (x > 0.060 and c.y > -0.035)):
+                zona = 2
+        elif c.z < 0.745:
+            mano = x > 0.185 and 0.44 < c.z < 0.60
+            escote = x < 0.040 and c.y < 0.0 and c.z > 0.700
+            if not mano and not escote:
+                zona = 1
+        p.material_index = zona
+        cuenta[zona] += 1
+    print("zonas: piel %d caras, piel_cuerpo %d, pelo_atras %d" % tuple(cuenta))
+
+
 # ---------- capturas de prueba (malla ya riggeada, en poses) ----------
 
 def _camara(nombre, pos, mira, tam):
@@ -192,7 +225,7 @@ def main():
     destino, salida = a[0], a[1]
     riggear(destino, salida, "JugadoraIntermedia", TRONCO, EXTREMIDADES, UMBRAL_CABEZA, ajustar, clips_base=(),
             donante_glb="arte/modelos/jugadora_base.glb", corte_donante=None, alto_destino=1.0, encajar_fn=encajar, textura_max=2048,
-            escala_final=None if len(a) > 2 else ALTO_GLB)
+            escala_final=None if len(a) > 2 else ALTO_GLB, antes_de_exportar=partir_en_zonas)
     print("ajustes: costado %d vertices; hombro %d vertices" % (tocados["costado"], tocados["hombro"]))
     if len(a) > 2:
         capturas(a[2])

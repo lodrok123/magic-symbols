@@ -62,28 +62,72 @@ func _initialize() -> void:
 	var idx: Array = d["idx"]
 	if a.size() > 4 and a[4] == MUELLES:
 		_muelles(sk, skin, enlace_de, al_enlace, pos, jn, pe, idx)
-	var st := SurfaceTool.new()
-	st.set_skin_weight_count(SurfaceTool.SKIN_4_WEIGHTS)
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in pos.size():
-		st.set_normal(Vector3(nor[i][0], nor[i][1], nor[i][2]))
-		st.set_uv(Vector2(uv[i][0], uv[i][1]))
-		var bones := PackedInt32Array()
-		var weights := PackedFloat32Array()
-		for k in 4:
-			bones.append(int(al_enlace[int(jn[i][k])]))
-			weights.append(float(pe[i][k]))
-		st.set_bones(bones)
-		st.set_weights(weights)
-		st.add_vertex(Vector3(pos[i][0], pos[i][1], pos[i][2]))
-	# Godot tiene por cara delantera el sentido horario; Blender y glTF, el antihorario: se invierte cada triángulo.
+	# 2/12: `zonas=<ruta .json>` parte la prenda en SUPERFICIES CON NOMBRE (Ropa3D apaga las que tapa otra prenda de encima: `oculta` en ropa.json). El .json es
+	# una lista de reglas, la primera que cumple el centro del triángulo gana: {"nombre", "alto": [mín, máx], "x": [mín, máx] (|x|), "fondo": [mín, máx]
+	# (− = delante)}, en el espacio de la malla de la base; lo que no cumple ninguna va a la superficie `resto` (la primera). Sin `zonas`, una sola superficie.
+	var reglas: Array = []
+	for x in a:
+		if String(x).begins_with("zonas="):
+			var fz := FileAccess.open(String(x).substr(6), FileAccess.READ)
+			if fz == null:
+				push_error("no se pudo abrir " + String(x).substr(6))
+				quit(1)
+				return
+			reglas = JSON.parse_string(fz.get_as_text())
+	var nombres_zona: Array = ["resto"]
+	for r in reglas:
+		if not nombres_zona.has(String(r["nombre"])):
+			nombres_zona.append(String(r["nombre"]))
+	var tris_zona: Array = []
+	for z in nombres_zona:
+		tris_zona.append([])      # Array y no PackedInt32Array: dentro de otro Array, el `append` sobre un Packed se hace sobre una copia
 	for t in range(0, idx.size(), 3):
-		st.add_index(int(idx[t]))
-		st.add_index(int(idx[t + 2]))
-		st.add_index(int(idx[t + 1]))
-	st.generate_tangents()
-	var malla: ArrayMesh = st.commit()
+		var cen := Vector3.ZERO
+		for k in 3:
+			var q: Array = pos[int(idx[t + k])]
+			cen += Vector3(q[0], q[1], q[2]) / 3.0
+		var zona: int = 0
+		for r in reglas:
+			if _en(r, "alto", cen.y) and _en(r, "x", absf(cen.x)) and _en(r, "fondo", -cen.z):
+				zona = nombres_zona.find(String(r["nombre"]))
+				break
+		(tris_zona[zona] as Array).append(t)
 	var mat := StandardMaterial3D.new()
+	var malla := ArrayMesh.new()
+	var zonas_hechas: Array = []
+	for zi in nombres_zona.size():
+		var tris: Array = tris_zona[zi]
+		if tris.is_empty():
+			continue
+		var st := SurfaceTool.new()
+		st.set_skin_weight_count(SurfaceTool.SKIN_4_WEIGHTS)
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		var nuevo_de: Dictionary = {}
+		for t in tris:
+			# Godot tiene por cara delantera el sentido horario; Blender y glTF, el antihorario: se invierte cada triángulo.
+			for k in [0, 2, 1]:
+				var i: int = int(idx[t + k])
+				if not nuevo_de.has(i):
+					nuevo_de[i] = nuevo_de.size()
+					st.set_normal(Vector3(nor[i][0], nor[i][1], nor[i][2]))
+					st.set_uv(Vector2(uv[i][0], uv[i][1]))
+					var bones := PackedInt32Array()
+					var weights := PackedFloat32Array()
+					for j in 4:
+						bones.append(int(al_enlace[int(jn[i][j])]))
+						weights.append(float(pe[i][j]))
+					st.set_bones(bones)
+					st.set_weights(weights)
+					st.add_vertex(Vector3(pos[i][0], pos[i][1], pos[i][2]))
+				st.add_index(int(nuevo_de[i]))
+		st.generate_tangents()
+		st.commit(malla)
+		zonas_hechas.append(String(nombres_zona[zi]) if zi > 0 else (a[3] if a.size() > 3 else a[1]))
+		print("ZONA %s: %d triángulos" % [zonas_hechas[-1], tris.size()])
+	if malla.get_surface_count() == 0:
+		push_error("la prenda no tiene triángulos")
+		quit(1)
+		return
 	mat.resource_name = "ropa"
 	mat.albedo_texture = _textura("%s/ropa_basecolor.png" % carpeta)
 	mat.normal_enabled = true
@@ -103,7 +147,13 @@ func _initialize() -> void:
 		# 12/11 (túnica del loberno): sin forro y con las dos caras dibujadas. El forro de Meshy, a los mismos radios que la pared de fuera, peleaba con ella en
 		# el cuello y la espalda (bordes desgarrados); sin forro y con una sola cara, por la sisa se veía el hueco. Con luz plana el revés se ve del mismo color.
 		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	malla.surface_set_material(0, mat)
+	# Una copia del material por superficie, con el nombre de la zona: al importar el .glb, Godot da a cada superficie el nombre de su material.
+	for s in malla.get_surface_count():
+		var ms: StandardMaterial3D = mat if s == 0 and malla.get_surface_count() == 1 else (mat.duplicate() as StandardMaterial3D)
+		if malla.get_surface_count() > 1:
+			ms.resource_name = String(zonas_hechas[s])
+		malla.surface_set_name(s, String(zonas_hechas[s]))
+		malla.surface_set_material(s, ms)
 	var nuevo := MeshInstance3D.new()
 	nuevo.name = a[3] if a.size() > 3 else a[1]
 	nuevo.mesh = malla
@@ -124,6 +174,14 @@ func _initialize() -> void:
 		err = doc.write_to_filesystem(estado, a[2])
 	print("EXPORTADO %s (err %d): %d vértices, %d triángulos, %d huesos con peso" % [a[2], err, pos.size(), idx.size() / 3, huesos.size()])
 	quit(0 if err == OK else 1)
+
+
+## ¿Cumple `v` el intervalo [mín, máx] de la regla para `clave`? Sin esa clave, sí.
+func _en(regla: Dictionary, clave: String, v: float) -> bool:
+	if not regla.has(clave):
+		return true
+	var r: Array = regla[clave]
+	return v >= float(r[0]) and v <= float(r[1])
 
 
 ## Capa con muelles (CapaMuelles3D): añade al esqueleto que se exporta las cadenas `capa_<sector>_1/2/3` (hijas de Spine2, en reposo sobre la malla), mete sus
