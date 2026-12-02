@@ -353,7 +353,7 @@ func _disparar(como: String) -> void:
 
 ## 3/12 (Pablo: «un clic visible cuando pones peso»): lo que se VE al hundirse una placa: un aro de luz que se abre desde el borde y se apaga,
 ## una nubecilla de polvo y el golpe sordo de la piedra. Vale para la placa de peso y para la de presencia.
-const HUNDIDO_PESO: float = 0.10
+const HUNDIDO_PESO: float = 0.16          ## (3/12, Pablo: «hunde un poco el interruptor hacia el suelo cuando está pisado»: de 0,10 a 0,16; la placa mide 0,245 de alto)
 func _clic_visible() -> void:
 	if not is_inside_tree():
 		return
