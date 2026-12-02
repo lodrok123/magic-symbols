@@ -80,9 +80,34 @@ func _initialize() -> void:
 		if _pieza(String(nombre)):
 			bien += 1
 	print("RESULTADO piezas=%d de %d" % [bien, nombres.size()])
+	_piedra_repetible()
 	var losas: bool = _losas_ruinas()
 	var sombra: bool = _sombra_base()
 	quit(0 if bien == nombres.size() and losas and sombra else 1)
+
+
+## 2/12/2026 (foso, lecho y costados del agua de las ruinas con la piedra del pack): la textura de muro del pack es una HOJA DE BANDAS (molduras arriba,
+## cuatro paneles en medio, ladrillo abajo), no se puede repetir entera. De ella salen dos texturas CUADRADAS que sí se repiten, para los materiales
+## triplanares del foso (prueba_test2.gd, `_mat_piedra_pack`): la banda de ladrillo (filas 768–1023) y la de paneles (512–767), cada una apilada cuatro
+## veces (1024 × 1024 = 4 × 4 m del pack = una casilla). Con su mapa de normales. `ruinas_ladrillo_D/_N.res` y `ruinas_panel_D/_N.res`.
+const BANDAS_REPETIBLES: Dictionary = {"ruinas_ladrillo": 768, "ruinas_panel": 512}
+func _piedra_repetible() -> void:
+	for sufijo in ["_D", "_N"]:
+		var hoja := Image.load_from_file(ProjectSettings.globalize_path(TEX + "T_WallTrim_NoMoss" + sufijo + ".png"))
+		if hoja == null or hoja.is_empty():
+			print("AVISO  no está T_WallTrim_NoMoss%s.png: sin piedra repetible para el foso" % sufijo)
+			return
+		hoja.convert(Image.FORMAT_RGB8)
+		var lado: int = hoja.get_width()
+		var alto_banda: int = lado / 4
+		for nombre in BANDAS_REPETIBLES:
+			var y0: int = int(BANDAS_REPETIBLES[nombre]) * lado / 1024
+			var im := Image.create_empty(lado, lado, false, Image.FORMAT_RGB8)
+			for k in range(4):
+				im.blit_rect(hoja, Rect2i(0, y0, lado, alto_banda), Vector2i(0, k * alto_banda))
+			im.generate_mipmaps(sufijo == "_N")
+			ResourceSaver.save(ImageTexture.create_from_image(im), TEX + String(nombre) + sufijo + ".res")
+	print("OK     piedra repetible del pack: ruinas_ladrillo y ruinas_panel")
 
 
 ## 25/11 (Pablo: «una sombra estrecha y suave pegada a la base»): la franja de sombra de contacto (presentacion/sombra_base_ruinas.gdshader), de MEDIA

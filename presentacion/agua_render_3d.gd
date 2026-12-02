@@ -334,6 +334,11 @@ uniform float ola3_vel = 0.55;
 uniform vec2 ola3_dir = vec2(-0.94, -0.34);
 uniform vec2 ola3_dir2 = vec2(0.1, -0.99);
 varying float v_spec;                         // cuánto del brillo especular se ve: el alfa del agua con refracción (sin ella el alfa ya lo atenúa al mezclar), 1 sin ella
+// 2/12/2026: rizado fino con un mapa de normales de agua (ver el fragment). 0 = apagado (de serie: nada cambia). Lo enciende la maqueta con `ajustar`.
+uniform sampler2D normal_detalle : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform float normal_detalle_fuerza = 0.0;       // cuánto inclina la normal
+uniform float normal_detalle_tam = 2.3;          // u de mundo por repetición del mapa
+uniform float normal_detalle_luz = 0.35;         // cuánto claroscuro da al color
 
 // Ondas que reaccionan (11.8): textura de AguaOndas3D, R = altura (u). La pendiente y las crestas salen de ella. Sin ella, quedan a cero.
 uniform sampler2D ondas : filter_linear, hint_default_black, repeat_disable;
@@ -922,6 +927,16 @@ void fragment() {
 
 	float alfa_agua = mix(alfa_clara, alfa_rio, sqrt(hondo)) + espuma + men * 0.25;   // raíz: una lámina de 0,3 u ya se lee como agua
 	float rugosidad = 0.18;
+	if (normal_detalle_fuerza > 0.0) {
+		// 2/12/2026 (ruinas): RIZADO FINO de la superficie con un mapa de normales de agua (el del pack Lost Cave), dos capas que se cruzan despacio.
+		// Inclina la normal (brillo y reflejo) y da un claroscuro suave al color: la lámina deja de ser un cristal plano.
+		vec2 d1 = texture(normal_detalle, pm.xz / normal_detalle_tam + TIME * vec2(0.021, 0.013)).xy * 2.0 - 1.0;
+		vec2 d2 = texture(normal_detalle, pm.xz / (normal_detalle_tam * 0.61) + vec2(0.37, 0.11) - TIME * vec2(0.017, -0.011)).xy * 2.0 - 1.0;
+		vec2 dd = (d1 + d2) * normal_detalle_fuerza * (1.0 - hielo);
+		nm = normalize(nm + vec3(dd.x, 0.0, dd.y));
+		float lz = dot(normalize(vec3(dd.x, 1.0, dd.y)), normalize(vec3(0.45, 1.0, 0.3))) - 0.8743;
+		ce += vec3(0.75, 0.90, 1.0) * lz * normal_detalle_luz;
+	}
 	if (hielo > 0.0) {
 		// Facetas: celdas grandes, cada una con su tono y su inclinación (se ve tallado, no liso).
 		vec3 fa = celdas(pm.xz / tam_faceta_hielo);
