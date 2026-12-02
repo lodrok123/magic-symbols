@@ -21,7 +21,8 @@
 		"las texturas de Meshy van en islas diminutas y al colapsar aristas las UV saltan a la isla vecina; eso eran las motas). `brazo.peso` de 0,45 a 0,8:",
 		"la capelina sigue al brazo y la manga blanca deja de atravesarla (en la chibi no se podía: le tapaba la cara; aquí el cuello es más largo).",
 		"SIN el paso de tools/punta_capucha_pieza.py (sus alturas son las de jugadora_base): la punta y los pesos de la capelina van como salen de aquí.",
-		"5.ª pasada (Pablo: «está fatal… texturas cortadas»; huecos blancos y arrugas en la espalda de la capelina): las arrugas y los huecos salían del EMPUJE fuera de la túnica y la camisa (la capelina iba pequeña, ×0,92/0,72, y se sacaba a empujones). Capelina ×1,05/0,88 en el bajo y ×0,96/0,86 en el hombro, y SIN empuje por debajo de 1,28 (`margen` −1 con `margen_zonas` solo en cuello y capucha): lo que queda debajo (hombros de la camisa y de la túnica) lo apaga la prenda (`oculta` en ropa.json)."
+		"5.ª pasada (Pablo: «está fatal… texturas cortadas»; huecos blancos y arrugas en la espalda de la capelina): las arrugas y los huecos salían del EMPUJE fuera de la túnica y la camisa (la capelina iba pequeña, ×0,92/0,72, y se sacaba a empujones). Capelina ×1,05/0,88 en el bajo y ×0,96/0,86 en el hombro, y SIN empuje por debajo de 1,28 (`margen` −1 con `margen_zonas` solo en cuello y capucha): lo que queda debajo (hombros de la camisa y de la túnica) lo apaga la prenda (`oculta` en ropa.json).",
+		"ESCALA UNIFORME (2/12, Pablo: «¿está estirada la textura de la ropa?» · «haz una escala uniforme por prenda y vemos cómo queda»): hasta aquí cada tramo llevaba su escala en alto, ancho y fondo, y la textura salía estirada (la túnica y la capelina, 1,5–1,7 veces más anchas que altas). Ahora UN factor para toda la prenda, el mismo en los tres ejes: ×0,86, el que ajusta la CAPUCHA a la cabeza (±0,21), con la cima en 1,75. La pieza se hizo para la chibi, de cabeza enorme y cuerpo corto: a esa escala el cuello de la capa queda a 1,22 (el del cuerpo, a 1,30) y la capelina baja hasta 0,89, la cadera, en vez de al codo (1,06)."
 	],
 	"capa": {
 		"tris": 20000,
@@ -29,83 +30,23 @@
 		"perfil": [
 			[
 				-0.5,
-				1.06,
+				0.89,
 				[
-					1.05,
-					0.88,
-					0.88
-				],
-				0.07
-			],
-			[
-				-0.25,
-				1.21,
-				[
-					0.96,
+					0.86,
 					0.86,
 					0.86
 				],
-				0.07
-			],
-			[
-				-0.12,
-				1.3,
-				[
-					0.84,
-					0.7,
-					0.66
-				],
 				0.05
-			],
-			[
-				0.0,
-				1.36,
-				[
-					0.78,
-					0.56,
-					0.52
-				],
-				0.03
-			],
-			[
-				0.15,
-				1.48,
-				[
-					0.8,
-					0.52,
-					0.48
-				],
-				0.03
-			],
-			[
-				0.3,
-				1.6,
-				[
-					0.8,
-					0.52,
-					0.48
-				],
-				0.03
-			],
-			[
-				0.45,
-				1.72,
-				[
-					0.78,
-					0.52,
-					0.48
-				],
-				0.03
 			],
 			[
 				0.5,
 				1.75,
 				[
-					0.78,
-					0.52,
-					0.48
+					0.86,
+					0.86,
+					0.86
 				],
-				0.03
+				0.05
 			]
 		],
 		"sobre": [
@@ -113,8 +54,8 @@
 			"tunica_verde"
 		],
 		"nivela_borde": {
-			"z": 1.06,
-			"z_hasta": 1.18,
+			"z": 0.89,
+			"z_hasta": 1.01,
 			"sectores": 48
 		},
 		"destino": [
@@ -132,19 +73,19 @@
 				"mixamorig_Head"
 			],
 			"a": "mixamorig_Spine2",
-			"z0": 1.26,
-			"z1": 1.34
+			"z0": 1.24,
+			"z1": 1.32
 		},
 		"brazo": {
 			"x0": 0.03,
 			"x1": 0.22,
 			"peso": 0.8,
-			"z_baja0": 1.26,
-			"z_baja1": 1.34,
+			"z_baja0": 1.2,
+			"z_baja1": 1.3,
 			"parte_clavicula": 0.3,
 			"borde": {
-				"z0": 1.07,
-				"z1": 1.26,
+				"z0": 0.9,
+				"z1": 1.2,
 				"y0": -0.15,
 				"y1": 0.05,
 				"quita_brazo": 0.9,

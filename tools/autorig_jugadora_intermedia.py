@@ -128,7 +128,7 @@ def partir_en_zonas(obj, rig):
             # de lado (x > 0,06) el corte va más adelante: los mechones laterales atravesaban la capucha ceñida; los de junto a la cara se quedan
             # 3.ª pasada (Pablo señaló un mechón atravesando el lateral de la capucha): todo lo que queda por fuera de x 0,085 (mechones laterales y orejas,
             # que con la capucha puesta ya no se veían de frente) se apaga también.
-            if x > 0.085 or (not oreja and (c.y > -0.010 or c.z > 0.955 or (x > 0.060 and c.y > -0.035))):
+            if x > 0.085 or (x > 0.070 and c.y > -0.020 and 0.82 < c.z < 0.91) or (not oreja and (c.y > -0.010 or c.z > 0.955 or (x > 0.060 and c.y > -0.035))):
                 zona = 2
         elif c.z < 0.745:
             # (Pablo: «las manos cortadas») la piel visible empieza 3 cm antes de la muñeca (0,196), bajo el puño: con 0,185 quedaba un hueco entre puño y mano

@@ -16,7 +16,8 @@
 		"la cabeza con el pelo mide ±0,20); Y ×0,40 delante (el borde enmarca la cara) y ×0,45 detrás.",
 		"`sin_brazos`: el cuello corto no sube con los brazos.",
 		"2.ª pasada: con X ×0,56 la capucha salía de ±0,26, como un casco; a ×0,48 (y Y ×0,38/0,42) queda ceñida al pelo, como la roja.",
-		"3.ª pasada (Pablo: el cuello, roto por detrás): como la capa roja, el cuello corto salía arrugado del empuje fuera de la túnica. Cuello de X ×0,55 a ×0,64 y sin empuje por debajo de 1,28; la túnica y la camisa se apagan bajo él desde 1,19 (`tunica_cuello`)."
+		"3.ª pasada (Pablo: el cuello, roto por detrás): como la capa roja, el cuello corto salía arrugado del empuje fuera de la túnica. Cuello de X ×0,55 a ×0,64 y sin empuje por debajo de 1,28; la túnica y la camisa se apagan bajo él desde 1,19 (`tunica_cuello`).",
+		"ESCALA UNIFORME (2/12, Pablo: «¿está estirada la textura de la ropa?» · «haz una escala uniforme por prenda y vemos cómo queda»): hasta aquí cada tramo llevaba su escala en alto, ancho y fondo, y la textura salía estirada (la túnica y la capelina, 1,5–1,7 veces más anchas que altas). Ahora UN factor para toda la prenda, el mismo en los tres ejes: ×0,52 (capucha ±0,21 para una cabeza de ±0,20), con la cima en 1,76: el bajo del cuello queda a 1,24."
 	],
 	"capucha_verde": {
 		"tris": 20000,
@@ -24,53 +25,23 @@
 		"perfil": [
 			[
 				-0.5,
-				1.19,
+				1.24,
 				[
-					0.64,
-					0.54,
-					0.5
+					0.52,
+					0.52,
+					0.52
 				],
-				-0.02
-			],
-			[
-				-0.29,
-				1.3,
-				[
-					0.54,
-					0.46,
-					0.46
-				],
-				0.0
-			],
-			[
-				-0.1,
-				1.42,
-				[
-					0.47,
-					0.38,
-					0.42
-				],
-				0.02
-			],
-			[
-				0.2,
-				1.6,
-				[
-					0.48,
-					0.38,
-					0.42
-				],
-				0.02
+				0.03
 			],
 			[
 				0.5,
 				1.76,
 				[
-					0.48,
-					0.38,
-					0.42
+					0.52,
+					0.52,
+					0.52
 				],
-				0.02
+				0.03
 			]
 		],
 		"sobre": [
