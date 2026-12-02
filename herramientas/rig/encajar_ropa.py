@@ -1112,6 +1112,12 @@ def main() -> None:
                     cfg[k] = v
                 else:
                     cfg.setdefault(k, {}).update(v)
+    # 2/12 (jugadora_intermedia): `_constantes` en la config pisa las alturas y anchos de este archivo medidos para jugadora_base (OREJA_X, OREJA_Z, HULL_Z_MIN…):
+    # el cuerpo nuevo tiene la cabeza más pequeña y más alta. Sin `_constantes`, todo como siempre.
+    for k, v in cfg.get("_constantes", {}).items():
+        if k not in globals():
+            raise KeyError("_constantes: no existe %s" % k)
+        globals()[k] = float(v)
     prendas = list(cfg.get("_prendas", ["capa", "tunica"]))
     if len(a) > 4:
         prendas = [a[4]]      # 12/11: un 5.º argumento procesa SOLO esa prenda (una config con varias prendas, cada una con su .glb)

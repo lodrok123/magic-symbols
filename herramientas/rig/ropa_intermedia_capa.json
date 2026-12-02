@@ -1,5 +1,6 @@
 {
 	"_prendas": ["capa"],
+	"_constantes": {"OREJA_X": 0.175, "OREJA_Z": 1.40, "HULL_Z_MIN": 1.30},
 	"_notas": [
 		"2/12: la capa-caperuza roja de UNA pieza (Meshy «Crimson Hooded Cape» del 1/12, la del uniforme de Sumicio) PROBADA sobre jugadora_intermedia",
 		"(1,7 de alto como jugadora_base). Entrada: el .fbx del zip pasado por herramientas/rig/fbx_prenda_a_glb.py (±0,5 de alto; capelina X ±0,36, capucha X ±0,24,",
@@ -7,6 +8,9 @@
 		"coronilla 1,70) y la capucha ×0,6 respecto a la de la chibi (la cabeza nueva mide 0,40 de ancho con el pelo; la de jugadora_base, ~0,66).",
 		"2.ª pasada (mismo día): va SOBRE el conjunto base (`sobre`: se empuja fuera de la camisa, ../conjunto/conjunto.json) y la capucha, que quedaba grande,",
 		"baja de X ×0,95 a ×0,86 y de Y ×0,60/0,55 a ×0,56/0,50.",
+		"3.ª pasada (Pablo: «estrecha la capucha roja para que quede como el concept»): la capucha se ensanchaba por el casco de la cabeza, que contaba las",
+		"orejas (salen de x 0,175 a 0,21) y empezaba en 1,08 (hombros): `_constantes` las quita y sube el casco a 1,30; `margen_casco` de 0,012 a 0,006 y la",
+		"capucha de X ×0,86 a ×0,80 y Y ×0,56/0,50 a ×0,52/0,48. Las orejas atraviesan la capucha por los lados, como en el concept. Va también sobre la túnica verde.",
 		"SIN el paso de tools/punta_capucha_pieza.py (sus alturas son las de jugadora_base): la punta y los pesos de la capelina van como salen de aquí."
 	],
 	"capa": {
@@ -16,20 +20,20 @@
 			[-0.50, 1.06, [0.92, 0.72, 0.72], 0.07],
 			[-0.25, 1.21, [0.82, 0.72, 0.72], 0.07],
 			[-0.12, 1.30, [0.80, 0.65, 0.60], 0.05],
-			[0.00, 1.36, [0.84, 0.60, 0.55], 0.03],
-			[0.15, 1.48, [0.86, 0.56, 0.50], 0.03],
-			[0.30, 1.60, [0.86, 0.56, 0.50], 0.03],
-			[0.45, 1.72, [0.84, 0.56, 0.50], 0.03],
-			[0.50, 1.75, [0.84, 0.56, 0.50], 0.03]
+			[0.00, 1.36, [0.78, 0.56, 0.52], 0.03],
+			[0.15, 1.48, [0.80, 0.52, 0.48], 0.03],
+			[0.30, 1.60, [0.80, 0.52, 0.48], 0.03],
+			[0.45, 1.72, [0.78, 0.52, 0.48], 0.03],
+			[0.50, 1.75, [0.78, 0.52, 0.48], 0.03]
 		],
-		"sobre": ["conjunto"],
+		"sobre": ["conjunto", "tunica_verde"],
 		"nivela_borde": {"z": 1.06, "z_hasta": 1.18, "sectores": 48},
 		"destino": [0.0, 0.0, 0.0],
 		"margen": 0.016,
 		"normal_suave": true,
 		"profundidad_max": 0.06,
 		"pasadas_piel": 8,
-		"margen_casco": 0.012,
+		"margen_casco": 0.006,
 		"cabeza": {"huesos": ["mixamorig_Head"], "a": "mixamorig_Spine2", "z0": 1.26, "z1": 1.34},
 		"brazo": {"x0": 0.03, "x1": 0.22, "peso": 0.45, "z_baja0": 1.26, "z_baja1": 1.34, "parte_clavicula": 0.3,
 			"borde": {"z0": 1.07, "z1": 1.26, "y0": -0.15, "y1": 0.05, "quita_brazo": 0.9, "pasadas": 60}}

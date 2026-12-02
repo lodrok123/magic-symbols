@@ -11,6 +11,18 @@
 		"capa": "medio",
 		"oculta": []
 	},
+	"tunica_verde_int": {
+		"nombre": "Túnica verde (jugadora_intermedia)",
+		"glb": "ropa_int_tunica_verde",
+		"capa": "medio",
+		"oculta": []
+	},
+	"capucha_verde_int": {
+		"nombre": "Capucha verde con ribete dorado (jugadora_intermedia)",
+		"glb": "ropa_int_capucha_verde",
+		"capa": "exterior",
+		"oculta": []
+	},
 	"capucha_int": {
 		"nombre": "Capa-caperuza roja (prueba sobre jugadora_intermedia)",
 		"glb": "ropa_int_capucha",

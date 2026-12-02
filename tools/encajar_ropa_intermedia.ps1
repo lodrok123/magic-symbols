@@ -1,0 +1,34 @@
+# Rehace TODA la ropa de jugadora_intermedia (2/12): encaja cada prenda en Blender (herramientas/rig/encajar_ropa.py con su ropa_intermedia_*.json),
+# la monta como .glb sobre el esqueleto del cuerpo nuevo (herramientas/montar_ropa_glb.gd) y la importa en Godot. El orden importa: cada prenda se
+# empuja fuera de las de debajo (`sobre` en su config).
+#   powershell -ExecutionPolicy Bypass -File E:\magic-symbols\tools\encajar_ropa_intermedia.ps1 [prenda ...]
+# Sin argumentos, todas. Las entradas (los .glb de Meshy normalizados por herramientas/rig/fbx_prenda_a_glb.py) están en
+# arte\meshy\entrada\jugadora_intermedia, fuera de git.
+$repo = "E:\magic-symbols"
+$blender = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+$godot = "$repo\tools\Godot_v4.7.2-stable_win64.exe"
+$entrada = "$repo\arte\meshy\entrada\jugadora_intermedia"
+$base = "$repo\arte\modelos\jugadora_intermedia.glb"
+# prenda (clave de la config y carpeta) , .glb de Meshy normalizado , config , .glb del juego , nombre de la malla
+$prendas = @(
+	@("conjunto", "conjunto_meshy.glb", "ropa_intermedia_conjunto.json", "ropa_int_conjunto", "Conjunto"),
+	@("tunica_verde", "tunica_verde_meshy.glb", "ropa_intermedia_tunica_verde.json", "ropa_int_tunica_verde", "TunicaVerde"),
+	@("capucha_verde", "capucha_verde_meshy.glb", "ropa_intermedia_capucha_verde.json", "ropa_int_capucha_verde", "CapuchaVerde"),
+	@("capa", "capa_roja_meshy.glb", "ropa_intermedia_capa.json", "ropa_int_capucha", "Capucha")
+)
+Set-Location $repo
+foreach ($p in $prendas) {
+	if ($args.Count -gt 0 -and -not ($args -contains $p[0])) { continue }
+	"== encajar $($p[0])"
+	& $blender -b --factory-startup -P "$repo\herramientas\rig\encajar_ropa.py" -- "$entrada\$($p[1])" $base "$entrada\ropa\$($p[0])" "$repo\herramientas\rig\$($p[2])" 2>&1 |
+		Select-String -Pattern '^(INFORME|EXPORTADA)|Error|Traceback|line \d+' | ForEach-Object { $_.Line.Substring(0, [Math]::Min(200, $_.Line.Length)) }
+	"== montar $($p[0])"
+	$carpeta = ("$entrada\ropa\$($p[0])").Replace("\", "/")
+	$salida = ("$repo\arte\modelos\$($p[3]).glb").Replace("\", "/")
+	$proc = Start-Process -FilePath $godot -ArgumentList @('--headless', '--path', $repo, '--script', 'res://herramientas/montar_ropa_glb.gd', '--', $carpeta, $p[0], $salida, $p[4], 'base=res://arte/modelos/jugadora_intermedia.glb') -RedirectStandardOutput "$env:TEMP\montar_out.txt" -RedirectStandardError "$env:TEMP\montar_err.txt" -PassThru -Wait
+	Get-Content "$env:TEMP\montar_out.txt" -Encoding UTF8 | Where-Object { $_ -match 'EXPORTADO' }
+	if ($proc.ExitCode -ne 0) { "FALLO al montar $($p[0])"; exit 1 }
+}
+"== importar en Godot"
+$proc = Start-Process -FilePath $godot -ArgumentList @('--headless', '--path', $repo, '--import') -RedirectStandardOutput "$env:TEMP\montar_out.txt" -RedirectStandardError "$env:TEMP\montar_err.txt" -PassThru -Wait
+"import: salida $($proc.ExitCode)"

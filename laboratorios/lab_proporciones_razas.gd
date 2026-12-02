@@ -36,8 +36,10 @@ const VARIANTES: Array = [
 	# Sí valen las prendas ENCAJADAS PARA ÉL (herramientas/rig/ropa_intermedia_*.json): el pantalón del 19/11 y la capa-caperuza roja del 1/12, de prueba.
 	# (`pantalon_int` sigue en ropa.json para probarlo.) 2/12, tarde: el CONJUNTO BASE nuevo (camisa, pantalón y botas en una pieza, hecho ya para este cuerpo)
 	# y, encima, la capa-caperuza.
-	{"nombre": "NUEVO BASE", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int"]},
-	{"nombre": "NUEVO + CAPA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "capucha_int"]},
+	# 2/12, noche (Pablo: «esto sería el conjunto base de la jugadora. Con la capucha verde»): sobre el conjunto, la túnica verde y la capucha verde; y la
+	# misma con la capa-caperuza roja en lugar de la capucha verde. Todo se rehace con tools\encajar_ropa_intermedia.ps1.
+	{"nombre": "NUEVO VERDE", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_verde_int"]},
+	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_int"]},
 	{"nombre": "ESTILIZADA", "id": "jugadora_base", "alto": 1.0, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "EST. ALTA", "id": "jugadora_base", "alto": 1.2, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "GOBLIN", "id": "goblin_warrior_chibi", "alto": 0.85},
