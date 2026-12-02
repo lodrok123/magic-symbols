@@ -199,9 +199,37 @@ def colocar_con_perfil(o: bpy.types.Object, cfg: dict) -> None:
         z = v.co.z
         sy = interpolar(perfil, z, 3 if v.co.y < cy else 4)
         v.co = Vector(((v.co.x - cx) * interpolar(perfil, z, 2) + dx, (v.co.y - cy) * sy + dy + interpolar(perfil, z, 5), interpolar(perfil, z, 1)))
-        if brazos is not None:
+        if brazos is not None and v.co.z >= float(brazos.get("z_min", -math.inf)):      # `z_min`: por debajo no hay brazos (botas y cadera están a la misma |x|)
             t = (abs(v.co.x) - float(brazos["x0"])) / (float(brazos["x1"]) - float(brazos["x0"]))
-            v.co.y += float(brazos["dy"]) * max(0.0, min(1.0, t))
+            t = max(0.0, min(1.0, t))
+            v.co.y += float(brazos["dy"]) * t
+            # `dx` (hacia fuera, con el signo del lado) y `dz`: la manga entera puede venir desplazada del eje del brazo (medido: 2,6 cm hacia el cuerpo y abajo).
+            v.co.x += float(brazos.get("dx", 0.0)) * t * (1.0 if v.co.x >= 0.0 else -1.0)
+            v.co.z += float(brazos.get("dz", 0.0)) * t
+    # `ensancha_mangas` (2/12, Pablo: «revisa si es posible ensanchar la manga»): {eje: [[x, y, z] × 3] (hombro, codo y muñeca del lado +X, en el mundo), k, x0, x1}.
+    # Escala la sección de la manga alrededor del EJE DEL BRAZO (no del cuerpo): cada vértice se aleja de su punto más cercano del eje por k, con una rampa
+    # entre |x| = x0 (nada) y x1 (entero). Es una deformación: solo engorda el tubo, no cambia su largo.
+    mangas = cfg.get("ensancha_mangas")
+    if mangas is not None:
+        eje = [Vector(p) for p in mangas["eje"]]
+        k_m, x0_m, x1_m = float(mangas["k"]), float(mangas["x0"]), float(mangas["x1"])
+        for v in o.data.vertices:
+            t = max(0.0, min(1.0, (abs(v.co.x) - x0_m) / (x1_m - x0_m)))
+            if t <= 0.0 or v.co.z < float(mangas.get("z_min", -math.inf)):
+                continue
+            s = 1.0 if v.co.x >= 0.0 else -1.0
+            p = Vector((abs(v.co.x), v.co.y, v.co.z))
+            mejor = None
+            for a_, b_ in zip(eje, eje[1:]):
+                ab = b_ - a_
+                u = (p - a_).dot(ab) / ab.length_squared
+                # más allá de la muñeca se sigue por la recta del antebrazo (el puño)
+                u = max(0.0, u) if b_ is eje[-1] else max(0.0, min(1.0, u))
+                q = a_ + ab * u
+                if mejor is None or (p - q).length < (p - mejor).length:
+                    mejor = q
+            p = mejor + (p - mejor) * (1.0 + (k_m - 1.0) * t)
+            v.co = Vector((p.x * s, p.y, p.z))
 
 
 def nivelar_borde(o: bpy.types.Object, cfg: dict, ids: list = None, excluir: set = None) -> None:
