@@ -959,6 +959,10 @@ const ESCALA_VFX_NUEVO: float = 0.6
 ## a oscuras. Y la pared SUR de las salas va CORTADA (ver `paredes_stylescape.gd`, `interior`). Es aspecto: colisión y rejilla no cambian.
 ## El exportador del generador lo enciende con el parámetro `interior` (de serie en el estilo «ruinas»). false = las ruinas al aire libre de antes.
 @export var ruinas_interior: bool = false
+## 2/12/2026 (referencia «Ciudadela de Gondemunde»): MUROS GRUESOS del pack (1 m en vez de 0,5 m) en el estilo «ruinas». Solo dibujo (ver `gruesos` en paredes_stylescape.gd).
+@export var ruinas_muros_gruesos: bool = false
+## 2/12/2026: altura de la pared SUR de las ruinas de interior, sobre el medio muro del pack (0,86 u). 0 = el corte de siempre (0,35: un bordillo de 0,3 u); 1 = el medio muro entero.
+@export var ruinas_corte_pared_sur: float = 0.0
 ## Color del suelo bajo la masa de muro de las ruinas de interior (casi negro, algo cálido: la piedra de los muros es beige).
 const OSCURO_INTERIOR: Color = Color(0.04, 0.04, 0.042)      ## 2/12: neutro (la piedra pasa de beige a gris)
 ## 26/11 (Pablo: «que el suelo con hierba también genere hierba corta, flores pequeñas, etc.»): la CAPA DE RIQUEZA del suelo de hierba
@@ -1038,12 +1042,6 @@ var _guion_zoom_ahora: float = 6.0
 ## irregular por ruido (sin casillas), carbón y ceniza al quemarse, charco que refleja y escarcha con fresnel. Desmarcar = el shader de antes
 ## (bordes de casilla, quemado sin pintar, mojado y hielo sin reflejo; B2: lee el mismo estado oficial, solo cambia cómo se pinta).
 @export var estado_suelo_eow: bool = true
-## 2/12/2026 (referencia «Ciudadela de Gondemunde»): MUROS GRUESOS del pack (1 m en vez de 0,5 m) en el estilo «ruinas». Solo dibujo (ver `gruesos` en paredes_stylescape.gd).
-@export var ruinas_muros_gruesos: bool = false
-## 2/12/2026: altura de la pared SUR de las ruinas de interior, sobre el medio muro del pack (0,86 u). 0 = el corte de siempre (0,35: un bordillo de 0,3 u); 1 = el medio muro entero.
-@export var ruinas_corte_pared_sur: float = 0.0
-## 2/12/2026 (referencia «Ciudadela de Gondemunde»): MUROS GRUESOS del pack (1 m en vez de 0,5 m) en el estilo «ruinas». Solo dibujo (ver `gruesos` en paredes_stylescape.gd).
-@export var ruinas_muros_gruesos: bool = false
 ## joints (PLAN_EOW_VISUAL §1.3, 22/10): TIRAS DE TRANSICIÓN entre suelos distintos, con el filo cortado por ruido (ver `JOINTS_PARES` y el bloque «joints» del shader
 ## del suelo). Desmarcar = el suelo de antes (sin migas ni matas nuevas). Se pone antes de añadir la maqueta al árbol.
 @export var joints_suelo: bool = true
@@ -1439,6 +1437,8 @@ func _ready() -> void:
 	_crono("suelo")
 	_modo_escena = usar_escena and not _modo_nivel and ResourceLoader.exists(_ruta_escena())
 	PAREDES_SS.interior = _interior()      # 2/12: la pared sur cortada de las ruinas de interior
+	PAREDES_SS.gruesos = ruinas_muros_gruesos and estilo == "ruinas"      # 2/12: muros gruesos del pack
+	PAREDES_SS.corte_sur = ruinas_corte_pared_sur if ruinas_corte_pared_sur > 0.0 else PAREDES_SS.ESCALA_SUR_INTERIOR      # 2/12: altura de la pared sur
 	Pulsador3D.modelo_por_defecto = "ruinas" if estilo == "ruinas" else ""      # 2/12: placas, pilas y pedestales de las ruinas (objetos/pulsador_3d.gd)
 	_colocar_letras()
 	_suelo_oscuro_interior()      # 2/12: ruinas de interior (no hace nada fuera de ellas)
@@ -1516,11 +1516,8 @@ func _ready() -> void:
 		_contacto_aviso.add_theme_constant_override("outline_size", 6)
 		_contacto_aviso.add_theme_color_override("font_outline_color", Color.BLACK)
 		_actualizar_aviso_contacto()
-	PAREDES_SS.gruesos = ruinas_muros_gruesos and estilo == "ruinas"      # 2/12: muros gruesos del pack
-	PAREDES_SS.corte_sur = ruinas_corte_pared_sur if ruinas_corte_pared_sur > 0.0 else PAREDES_SS.ESCALA_SUR_INTERIOR      # 2/12: altura de la pared sur
 	_precalentar(capa)
 	Jugador3D.montar(self)
-	PAREDES_SS.gruesos = ruinas_muros_gruesos and estilo == "ruinas"      # 2/12: muros gruesos del pack
 	# 16/10 (T6b): el VFX del conjuro (voluta del libro a la mano y forma en la mano, por elemento). Escucha `conjuro_fase` del Lanzador3D del Juego.
 	ConjuroVfx3D.conectar(get_node_or_null("Lanzador3D"), self)
 	# 18/10 (H5): el VFX por ESTADO de la receta V2 (VfxEstado3D, diario 155/162). Escucha `hechizo_v2` y dibuja el volumen X·Y·Z según el estado del
@@ -2202,6 +2199,8 @@ func _construir_suelo(dibujar: bool = true) -> void:
 		mat_lado = _mat_triplanar(SUELO + "cuerpo.png", Color(0.85, 0.66, 0.5))
 		if estilo == "pantano":          # 8/11: los costados (la pared de las charcas, el borde del mapa) son barro oscuro, no la franja anaranjada del bosque
 			mat_lado.albedo_color = mat_lado.albedo_color * Color(0.55, 0.62, 0.52)
+		if _mat_piedra_pack("ruinas_ladrillo") != null:
+			mat_lado = _mat_piedra_pack("ruinas_ladrillo", Color(0.8, 0.8, 0.8))      # 2/12 (ruinas): los costados, con el ladrillo del pack
 	Ambiente3D.preparar_global()
 	_mat_agua = ShaderMaterial.new()
 	_mat_agua.shader = _shader_de(CODIGO_AGUA)
@@ -2291,8 +2290,6 @@ func _construir_relleno_cueva() -> void:
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.albedo_color = COLOR_RELLENO_CUEVA
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		if _mat_piedra_pack("ruinas_ladrillo") != null:
-			mat_lado = _mat_piedra_pack("ruinas_ladrillo", Color(0.8, 0.8, 0.8))      # 2/12 (ruinas): los costados, con el ladrillo del pack
 	st.set_material(mat)
 	var mi := MeshInstance3D.new()
 	mi.name = "RellenoCueva"
@@ -2342,6 +2339,8 @@ func _construir_cauce(celdas: Array[Vector2i], mat_lado: Material) -> void:
 	# Tapa propia (no el shader del suelo): piedra apagada y algo parda, que se lea «seco» al lado de la hierba y del río.
 	var mat_lecho: StandardMaterial3D = _mat_triplanar(SUELO + "stone_arriba.png", Color(0.5, 0.47, 0.42))
 	mat_lecho.albedo_color = mat_lecho.albedo_color * Color(0.72, 0.66, 0.58)
+	if _mat_piedra_pack("ruinas_panel") != null:
+		mat_lecho = _mat_piedra_pack("ruinas_panel", Color(0.86, 0.86, 0.86))      # 2/12 (ruinas): el lecho seco, con los paneles de piedra del pack (antes la piedra del bosque teñida de pardo)
 	# Un bloque por casilla (no un MultiMesh): cada uno se oculta cuando su casilla se abre y pasa a ser pozo.
 	_albedo_lecho_base = mat_lecho.albedo_color
 	mat_lecho.vertex_color_use_as_albedo = true      # cauce profundo: la oclusión va en el color de vértice (las mallas sin color lo dan blanco: no cambia nada)
@@ -2350,6 +2349,14 @@ func _construir_cauce(celdas: Array[Vector2i], mat_lado: Material) -> void:
 	_mat_piedra_pozo = _mat_triplanar(SUELO + "stone_arriba.png", Color(0.5, 0.47, 0.42))
 	_mat_piedra_pozo_hondo = _mat_piedra_pozo.duplicate() as StandardMaterial3D
 	_mat_piedra_pozo_hondo.albedo_color = _mat_piedra_pozo.albedo_color * Color(PARED_FOSO_OSCURA, PARED_FOSO_OSCURA, PARED_FOSO_OSCURA)
+	# 2/12 (ruinas): las paredes del foso, con el ladrillo del pack. El color de vértice del foso hondo (`HONDO_COLOR_*`) es frío a propósito (profundidad);
+	# sobre piedra gris la dejaba azul liso: el tinte de la pared lo compensa (queda el degradado de claro a oscuro, sin el azul).
+	var ladrillo: StandardMaterial3D = _mat_piedra_pack("ruinas_ladrillo")
+	if ladrillo != null:
+		ladrillo.vertex_color_use_as_albedo = true
+		_mat_piedra_pozo = ladrillo
+		_mat_piedra_pozo_hondo = ladrillo.duplicate() as StandardMaterial3D
+		_mat_piedra_pozo_hondo.albedo_color = Color(1.18, 1.10, 0.98) * PARED_FOSO_PACK
 	_malla_lecho_plano = _malla_bloque(ALTO_CAUCE, mat_lecho, mat_lado)
 	for c in celdas:
 		var tapa := MeshInstance3D.new()
@@ -2431,8 +2438,6 @@ func aplicar_cauce_profundo() -> void:
 		_estado_pozo[c] = false
 		_estado_abierta[c] = false
 		(_tapas_cauce[c] as MeshInstance3D).visible = true
-	if _mat_piedra_pack("ruinas_panel") != null:
-		mat_lecho = _mat_piedra_pack("ruinas_panel", Color(0.86, 0.86, 0.86))      # 2/12 (ruinas): el lecho seco, con los paneles de piedra del pack (antes la piedra del bosque teñida de pardo)
 	_rellenar_guijarros()
 	if not _sincronizar_pozos():
 		reconstruir_bordes_cauce()
@@ -2441,14 +2446,6 @@ func aplicar_cauce_profundo() -> void:
 ## cauce profundo · los guijarros del lecho seco. Con `cauce_profundo`: pocos, pequeños, de tonos tierra-gris (srgb: el color se lee como lo escrito, no como lineal, que salía casi
 ## blanco) y oscurecidos por la misma oclusión que el lecho. Sin él: los 9 de antes, sin tocar. Una casilla ya abierta a cuenca los lleva al fondo del pozo (`_mover_guijarros_cauce`).
 func _rellenar_guijarros() -> void:
-	# 2/12 (ruinas): las paredes del foso, con el ladrillo del pack. El color de vértice del foso hondo (`HONDO_COLOR_*`) es frío a propósito (profundidad);
-	# sobre piedra gris la dejaba azul liso: el tinte de la pared lo compensa (queda el degradado de claro a oscuro, sin el azul).
-	var ladrillo: StandardMaterial3D = _mat_piedra_pack("ruinas_ladrillo")
-	if ladrillo != null:
-		ladrillo.vertex_color_use_as_albedo = true
-		_mat_piedra_pozo = ladrillo
-		_mat_piedra_pozo_hondo = ladrillo.duplicate() as StandardMaterial3D
-		_mat_piedra_pozo_hondo.albedo_color = Color(1.18, 1.10, 0.98) * PARED_FOSO_PACK
 	if _guijarros == null:
 		return
 	var p: bool = cauce_profundo
@@ -2664,6 +2661,18 @@ func _cauce_natural() -> bool:
 
 ## La pared del pozo hondo con la roca oscura y rugosa de la pared de foso (`pared_foso_cueva.png`, la misma que ya usan los costados en la cueva), que casa con el lecho de losas.
 func _pared_cauce_roca() -> StandardMaterial3D:
+	if _mat_pared_cauce == null and _mat_piedra_pack("ruinas_ladrillo") != null:
+		# 2/12 (ruinas): la pared del foso, con el ladrillo del pack (antes la roca de la cueva con emisión azulada: se leía como un panel azul liso).
+		# El tinte compensa el frío del color de vértice del foso hondo; un mínimo de emisión neutra para que no salga negra al fondo.
+		_mat_pared_cauce = _mat_piedra_pack("ruinas_ladrillo", Color(1.18, 1.10, 0.98) * PARED_FOSO_PACK)
+		_mat_pared_cauce.vertex_color_use_as_albedo = true
+		# la pared del foso se ve de refilón y en sombra: con el ladrillo a su tamaño (24 hiladas por casilla) salía un gris liso. Hiladas ×2,5 y más relieve.
+		_mat_pared_cauce.uv1_scale = Vector3.ONE / (S * LADRILLO_FOSO_ESCALA)
+		_mat_pared_cauce.normal_scale = 1.6
+		_mat_pared_cauce.emission_enabled = true
+		_mat_pared_cauce.emission_texture = _mat_pared_cauce.albedo_texture
+		_mat_pared_cauce.emission = Color(0.8, 0.8, 0.8)
+		_mat_pared_cauce.emission_energy_multiplier = PARED_EMISION * 0.25
 	if _mat_pared_cauce == null:
 		_mat_pared_cauce = _mat_triplanar(SUELO + "pared_foso_cueva.png", Color(0.3, 0.33, 0.4))
 		_mat_pared_cauce.uv1_scale = Vector3(1.0, PARED_FOSO_ESCALA_V, 1.0) / (S * 2.0)
@@ -2753,18 +2762,6 @@ func _ajustar_agua_hondo() -> void:
 	var p: Dictionary = ORILLA_NATURAL.AGUA_POR_PERFIL[ORILLA_NATURAL.perfil_de(estilo, 0)]
 	_agua_render.ajustar("cauce_dens", float(p["dens"]))
 	_agua_render.ajustar("cauce_oscuro", float(p["oscuro"]))
-	if _mat_pared_cauce == null and _mat_piedra_pack("ruinas_ladrillo") != null:
-		# 2/12 (ruinas): la pared del foso, con el ladrillo del pack (antes la roca de la cueva con emisión azulada: se leía como un panel azul liso).
-		# El tinte compensa el frío del color de vértice del foso hondo; un mínimo de emisión neutra para que no salga negra al fondo.
-		_mat_pared_cauce = _mat_piedra_pack("ruinas_ladrillo", Color(1.18, 1.10, 0.98) * PARED_FOSO_PACK)
-		_mat_pared_cauce.vertex_color_use_as_albedo = true
-		# la pared del foso se ve de refilón y en sombra: con el ladrillo a su tamaño (24 hiladas por casilla) salía un gris liso. Hiladas ×2,5 y más relieve.
-		_mat_pared_cauce.uv1_scale = Vector3.ONE / (S * LADRILLO_FOSO_ESCALA)
-		_mat_pared_cauce.normal_scale = 1.6
-		_mat_pared_cauce.emission_enabled = true
-		_mat_pared_cauce.emission_texture = _mat_pared_cauce.albedo_texture
-		_mat_pared_cauce.emission = Color(0.8, 0.8, 0.8)
-		_mat_pared_cauce.emission_energy_multiplier = PARED_EMISION * 0.25
 	_agua_render.ajustar("cauce_centro", float(p["centro"]))
 	_agua_render.ajustar("filtro_realce", float(p["realce"]))
 	_agua_render.ajustar("filtro_velo", float(p["velo"]))
@@ -3637,6 +3634,30 @@ func _tintar(base: Texture2D, tinte: Color, fuerza: float, valor: float) -> Text
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
+## 2/12/2026 (Pablo: «mira el agua y el puente: es un papel pintado»): en el estilo «ruinas», el foso, el lecho seco y los costados del agua llevan la
+## PIEDRA DEL PACK Stylescape en vez de la piedra del bosque teñida (parda en el lecho, azulada en el foso). `banda` = "ruinas_ladrillo" (paredes) o
+## "ruinas_panel" (fondos): las crea herramientas/generar_piezas_stylescape.gd. Triplanar del mundo, una repetición por casilla, con su mapa de normales.
+## null si no es el estilo ruinas o el pack no está generado (entonces, lo de siempre).
+const PIEDRA_PACK: String = "res://arte/stylescape/texturas/"
+func _mat_piedra_pack(banda: String, tinte: Color = Color.WHITE) -> StandardMaterial3D:
+	if estilo != "ruinas" or not ResourceLoader.exists(PIEDRA_PACK + banda + "_D.res"):
+		return null
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = load(PIEDRA_PACK + banda + "_D.res") as Texture2D
+	m.albedo_color = tinte
+	if ResourceLoader.exists(PIEDRA_PACK + banda + "_N.res"):
+		m.normal_enabled = true
+		m.normal_texture = load(PIEDRA_PACK + banda + "_N.res") as Texture2D
+	m.roughness = 1.0
+	m.metallic_specular = 0.2
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.uv1_triplanar = true
+	m.uv1_world_triplanar = true
+	m.uv1_scale = Vector3.ONE / S
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	return m
+
+
 func _mat_triplanar(ruta: String, color_si_falta: Color) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.roughness = 1.0
@@ -3726,30 +3747,6 @@ static func rutas_piezas_sueltas() -> Array:
 
 
 ## El id que se usa de verdad: la sustituta si existe en alguna biblioteca.
-## 2/12/2026 (Pablo: «mira el agua y el puente: es un papel pintado»): en el estilo «ruinas», el foso, el lecho seco y los costados del agua llevan la
-## PIEDRA DEL PACK Stylescape en vez de la piedra del bosque teñida (parda en el lecho, azulada en el foso). `banda` = "ruinas_ladrillo" (paredes) o
-## "ruinas_panel" (fondos): las crea herramientas/generar_piezas_stylescape.gd. Triplanar del mundo, una repetición por casilla, con su mapa de normales.
-## null si no es el estilo ruinas o el pack no está generado (entonces, lo de siempre).
-const PIEDRA_PACK: String = "res://arte/stylescape/texturas/"
-func _mat_piedra_pack(banda: String, tinte: Color = Color.WHITE) -> StandardMaterial3D:
-	if estilo != "ruinas" or not ResourceLoader.exists(PIEDRA_PACK + banda + "_D.res"):
-		return null
-	var m := StandardMaterial3D.new()
-	m.albedo_texture = load(PIEDRA_PACK + banda + "_D.res") as Texture2D
-	m.albedo_color = tinte
-	if ResourceLoader.exists(PIEDRA_PACK + banda + "_N.res"):
-		m.normal_enabled = true
-		m.normal_texture = load(PIEDRA_PACK + banda + "_N.res") as Texture2D
-	m.roughness = 1.0
-	m.metallic_specular = 0.2
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.uv1_triplanar = true
-	m.uv1_world_triplanar = true
-	m.uv1_scale = Vector3.ONE / S
-	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
-	return m
-
-
 func _id_real(id: String) -> String:
 	var nuevo: String = String(SUSTITUTAS.get(id, ""))
 	if nuevo != "" and _hay_pieza(nuevo):
@@ -7870,6 +7867,33 @@ const TAM_CHISPAS_CANAL: float = 3.0
 func _ajustar_filo_ribera() -> void:
 	if _contacto_tex != null and _agua_render != null:
 		_agua_render.ajustar("filo_ribera", 0.42 if _ribera_activa else 1.0)
+	_rizado_agua_pack()
+
+
+## 2/12/2026 (Pablo: «mira el agua: es un papel pintado»): RIZADO FINO del agua con el mapa de normales de agua del pack Lost Cave (`T_Water_01_N`), solo en
+## el estilo «ruinas» (ver `normal_detalle` en agua_render_3d.gd). El mapa está en la carpeta fuente del pack (fuera de git y sin importar): se lee del
+## disco una vez; si no está, el agua queda como siempre. `fuerza` = cuánto inclina la normal · `tam` = u por repetición · `luz` = claroscuro en el color.
+const NORMAL_AGUA_PACK: String = "res://arte/lostcave/_fuente/texturas/T_Water_01_N.png"
+const RIZADO_AGUA: Dictionary = {"fuerza": 0.35, "tam": 2.6, "luz": 0.35}
+static var _tex_rizado_agua: ImageTexture = null
+func _rizado_agua_pack() -> void:
+	if estilo != "ruinas" or _agua_render == null:
+		return
+	if _tex_rizado_agua == null:
+		var ruta: String = ProjectSettings.globalize_path(NORMAL_AGUA_PACK)
+		if not FileAccess.file_exists(ruta):
+			return
+		var im := Image.load_from_file(ruta)
+		if im == null or im.is_empty():
+			return
+		if im.get_width() > 1024:
+			im.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
+		im.generate_mipmaps(true)
+		_tex_rizado_agua = ImageTexture.create_from_image(im)
+	_agua_render.ajustar("normal_detalle", _tex_rizado_agua)
+	_agua_render.ajustar("normal_detalle_fuerza", float(RIZADO_AGUA["fuerza"]))
+	_agua_render.ajustar("normal_detalle_tam", float(RIZADO_AGUA["tam"]))
+	_agua_render.ajustar("normal_detalle_luz", float(RIZADO_AGUA["luz"]))
 
 
 ## 12/10 (Fase 11.7) · Agua física: AguaRender3D dibuja la simulación del Lanzador. Si la simulación aún no existe (el Lanzador la crea
@@ -7959,33 +7983,6 @@ func _informar_capa_agua() -> void:
 ## después que el agua) y se queda como `_gotas_agua`.
 var _gotas_agua: AguaMetaballs3D = null
 
-	_rizado_agua_pack()
-
-
-## 2/12/2026 (Pablo: «mira el agua: es un papel pintado»): RIZADO FINO del agua con el mapa de normales de agua del pack Lost Cave (`T_Water_01_N`), solo en
-## el estilo «ruinas» (ver `normal_detalle` en agua_render_3d.gd). El mapa está en la carpeta fuente del pack (fuera de git y sin importar): se lee del
-## disco una vez; si no está, el agua queda como siempre. `fuerza` = cuánto inclina la normal · `tam` = u por repetición · `luz` = claroscuro en el color.
-const NORMAL_AGUA_PACK: String = "res://arte/lostcave/_fuente/texturas/T_Water_01_N.png"
-const RIZADO_AGUA: Dictionary = {"fuerza": 0.35, "tam": 2.6, "luz": 0.35}
-static var _tex_rizado_agua: ImageTexture = null
-func _rizado_agua_pack() -> void:
-	if estilo != "ruinas" or _agua_render == null:
-		return
-	if _tex_rizado_agua == null:
-		var ruta: String = ProjectSettings.globalize_path(NORMAL_AGUA_PACK)
-		if not FileAccess.file_exists(ruta):
-			return
-		var im := Image.load_from_file(ruta)
-		if im == null or im.is_empty():
-			return
-		if im.get_width() > 1024:
-			im.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
-		im.generate_mipmaps(true)
-		_tex_rizado_agua = ImageTexture.create_from_image(im)
-	_agua_render.ajustar("normal_detalle", _tex_rizado_agua)
-	_agua_render.ajustar("normal_detalle_fuerza", float(RIZADO_AGUA["fuerza"]))
-	_agua_render.ajustar("normal_detalle_tam", float(RIZADO_AGUA["tam"]))
-	_agua_render.ajustar("normal_detalle_luz", float(RIZADO_AGUA["luz"]))
 
 func _asegurar_gotas_agua() -> AguaMetaballs3D:
 	if not agua_fisica or Engine.is_editor_hint() or _camara == null:
