@@ -148,7 +148,9 @@ static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, 
 		for p in res:
 			if bajos.has(String(p[0])):
 				var t: Transform3D = p[1]
-				t.basis = t.basis.scaled(Vector3(1.0, corte_sur, 1.0))
+				# 2/12 (regla de Pablo: «los assets no los deformes o aplanes; mételos en el suelo o recórtalos»): la pieza baja se HUNDE en el suelo
+				# hasta que asome `corte_sur` de su altura (antes se aplastaba en Y y el ladrillo salía chafado).
+				t.origin.y -= ALTO_MURO * 0.5 * (1.0 - corte_sur)
 				p[1] = t
 	if contrafuerte != Vector2i.ZERO:
 		res.append_array(contrafuerte_de(c, contrafuerte, y, bool(une[0][1]) or bool(une[1][1])))
@@ -160,7 +162,7 @@ static func muros(c: Vector2i, es_suelo: Callable, es_muro: Callable, y: float, 
 			if id == id_de(POSTE_ALTO) or id == id_de(POSTE_BAJO):
 				if id == id_de(POSTE_BAJO):
 					var tb: Transform3D = p[1]
-					tb.basis = tb.basis.scaled(Vector3(1.0, 0.5, 1.0))
+					tb.origin.y -= ALTO_MURO * 0.5          # el machón entero, hundido media altura (sin aplastarlo)
 					p[1] = tb
 				p[0] = machon
 			elif _ids_gruesos().has(id):

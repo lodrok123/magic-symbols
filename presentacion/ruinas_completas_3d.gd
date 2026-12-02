@@ -364,10 +364,10 @@ static func _pilar_en_union(m: Node, a: Vector2i, b: Vector2i, eje: int, S: floa
 ## piedra centrado (`SM_DoorFrame_01`) y hojas de madera abiertas (`SM_WoodDoor_Single`). El arco `SM_Arch_01` NO es de puerta: mide 6,3 m, tiene el origen
 ## en la clave y va en lo ALTO de los muros (no aparece ni una vez en el demo). Aquí estaba apoyado en el suelo y estirado sobre cada puerta: se quita.
 ## EL HUECO Y LA CASILLA (Pablo: «¿por qué no alargas el muro o solapas el muro para cubrir el hueco faltante?»): el hueco de la pieza mide media casilla
-## (1,15 u) y la puerta del mapa una entera, que se pisa de lado a lado. El tramo se ALARGA `PUERTA_ANCHO` veces a lo largo del muro: el hueco pasa a 1,84 u
-## (queda una jamba de 0,23 u a cada lado dentro de la casilla, lo que mide el cuerpo de la jugadora) y lo que sobra del tramo se solapa con los muros vecinos.
+## (1,15 u) y la puerta del mapa una entera, que se pisa de lado a lado. Primero se alargó el tramo 1,6 veces; Pablo fijó después la regla «los assets no
+## los deformes o aplanes; mételos en el suelo o recórtalos», así que va A SU TAMAÑO: queda una jamba de 0,575 u a cada lado DENTRO de la casilla, que la
+## jugadora atraviesa si pasa pegada al borde. PENDIENTE de decidir: cerrar esas jambas al paso (`Terreno3D.bloquear_contorno`) o puertas de dos casillas.
 ## Donde el mapa ya pone una pieza de puzle en la puerta (una reja, una puerta con llave, un cerrojo) no se monta: esa pieza trae su propio marco.
-const PUERTA_ANCHO: float = 1.6
 const PUERTA_HUECO: float = 1.05           ## u: ancho interior del marco del pack (sin alargar)
 const PUERTA_ALTO_HUECO: float = 1.42      ## u: alto interior del marco
 const HOJA_CAJA: Vector3 = Vector3(0.64, 1.56, 0.12)      ## la hoja de madera del pack (ancho, alto, grueso)
@@ -390,9 +390,14 @@ static func _puertas(m: Node, S: float, y: float, cuentas: Dictionary) -> void:
 			var h: int = m._hash(c.x, c.y, sal + 60)
 			var giro: float = 0.0 if o == 0 else PI * 0.5
 			var centro := Vector3((float(c.x) + 0.5) * S, y, (float(c.y) + 0.5) * S)
-			var base := Basis(Vector3.UP, giro) * Basis.from_scale(Vector3(PUERTA_ANCHO, 1.0, 1.0))
+			var base := Basis(Vector3.UP, giro)          # 2/12 (regla de Pablo): sin estirar. El tramo mide una casilla y el hueco, media (ver arriba)
 			m._poner_escena("ss_wall_door_thick_01" if PAREDES_SS.gruesos else "ss_wall_door_01", c, Transform3D(base, centro), false)
 			m._poner_escena("ss_doorframe_01", c, Transform3D(base, centro), false)
+			# El muro de cada casilla vecina solo llega hasta su centro (une hacia el otro muro, no hacia la puerta): entre su poste y el tramo de la
+			# puerta quedaba media casilla al aire. Se cubre con medio tramo de muro del pack a cada lado (Pablo: «alarga o solapa el muro para cubrir el hueco»).
+			for lado_m in [-1.0, 1.0]:
+				var dir_m: Vector3 = (Vector3(1.0, 0.0, 0.0) if o == 0 else Vector3(0.0, 0.0, 1.0)) * (float(lado_m) * S * 0.75)
+				m._poner_escena("ss_wall_thick_02" if PAREDES_SS.gruesos else "ss_wall_02", c, Transform3D(base, centro + dir_m), false)
 			cuentas["arcos"] = int(cuentas["arcos"]) + 1
 			(cuentas["arcos_en"] as Array).append(c)
 			if h % HOJAS_CADA != 0:
@@ -402,8 +407,8 @@ static func _puertas(m: Node, S: float, y: float, cuentas: Dictionary) -> void:
 			var hacia := Vector3(0.0, 0.0, 1.0) if o == 0 else Vector3(1.0, 0.0, 0.0)
 			if (h >> 3) % 2 == 0:
 				hacia = -hacia
-			var medio: float = PUERTA_HUECO * PUERTA_ANCHO * 0.5
-			var esc := Vector3(medio / HOJA_CAJA.x, PUERTA_ALTO_HUECO / HOJA_CAJA.y, 1.0)
+			var medio: float = PUERTA_HUECO * 0.5
+			var esc := Vector3.ONE          # las hojas, a su tamaño (sin deformar)
 			for lado_h in [-1.0, 1.0]:
 				var abre: float = deg_to_rad(100.0 + float((h >> (5 + int(lado_h + 1.0))) % 31))      # 100°–130° abierta
 				var dir: Vector3 = (a_lo_largo * (-lado_h) * cos(abre) + hacia * sin(abre)).normalized()      # de la bisagra hacia el canto libre
@@ -411,7 +416,7 @@ static func _puertas(m: Node, S: float, y: float, cuentas: Dictionary) -> void:
 				var eje_x: Vector3 = dir * esc.x
 				var eje_z: Vector3 = dir.cross(Vector3.UP).normalized()
 				var b := Basis(eje_x, Vector3.UP * esc.y, eje_z)
-				m._poner_escena("ss_wooddoor_single", c, Transform3D(b, bisagra + dir * (medio * 0.5)), false)
+				m._poner_escena("ss_wooddoor_single", c, Transform3D(b, bisagra + dir * (HOJA_CAJA.x * 0.5)), false)
 
 
 ## (Hasta el 2/12: un arco `ss_arch_01` estirado sobre cada puerta. Se conserva sin llamar, por si se quiere el arco en lo alto de un pasillo.)
