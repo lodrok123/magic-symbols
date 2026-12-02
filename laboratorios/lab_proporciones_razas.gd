@@ -22,7 +22,7 @@ const PRENDAS: Array = ["tunica", "capucha"]  ## uniforme de Monte Sumicio (1/12
 const ROLES: Array = ["idle", "walk", "run", "roll", "cast"]
 const GIROS: Array = [0.0, 40.0, 90.0, 180.0]
 const TAM_CAMARA_DETALLE: float = 1.45       ## tecla 3: solo las figuras de FIGURAS_DETALLE, grandes
-const FIGURAS_DETALLE: Array = ["NUEVO VERDE", "NUEVO ROJA"]
+const FIGURAS_DETALLE: Array = ["NUEVO VERDE", "NUEVO CAMPANA"]      ## 2/12, noche: la roja (hecha para la chibi) sale del detalle; entra la de mangas de campana
 const PESO_CABEZA_MIN: float = 0.5
 
 ## Las figuras, de izquierda a derecha. Sin «cabeza», el personaje va como en el juego (Pj3D.PROPORCIONES). cabeza/piernas/torso/hombros: ver proporcion_chibi.gd;
@@ -44,6 +44,9 @@ const VARIANTES: Array = [
 	{"nombre": "NUEVO VERDE", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_verde_int"],
 		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
 	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_int"],
+		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
+	# 2/12, noche: prueba del método con la túnica antigua de mangas anchas y su capelina (otra skin si funciona).
+	{"nombre": "NUEVO CAMPANA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_campana_int", "capelina_campana_int"],
 		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
 	{"nombre": "ESTILIZADA", "id": "jugadora_base", "alto": 1.0, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},
 	{"nombre": "EST. ALTA", "id": "jugadora_base", "alto": 1.2, "cabeza": 0.55, "piernas": 1.7, "torso": 1.12, "brazos": 1.45},

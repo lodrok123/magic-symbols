@@ -37,6 +37,17 @@
 		]
 	},
 	{
+		"nombre": "camisa_brazo",
+		"alto": [
+			0.95,
+			1.1
+		],
+		"x": [
+			0.16,
+			0.27
+		]
+	},
+	{
 		"nombre": "camisa_tirantes",
 		"alto": [
 			1.19,

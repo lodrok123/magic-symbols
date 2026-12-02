@@ -1,0 +1,53 @@
+{
+	"_prendas": [
+		"tunica_campana"
+	],
+	"_notas": [
+		"2/12, noche (Pablo: «vamos a ver si el método funciona con algo así. Y si funciona podemos reservarlo como otra skin más»): túnica oliva de mangas de campana con cinturón y bolsa (Meshy «Woodland Sage Tunic» del 2/12; prompts 5a de arte/meshy/PROMPTS_JUGADORA_INTERMEDIA.md), sobre jugadora_intermedia y encima del conjunto.",
+		"MEDIDO antes de encajar (±0,5 de alto): cintura en z 0,08 con semiancho 0,157; hombro en 0,42; bajo en −0,5; mangas hasta x ±0,658. De hombro a cintura, 0,34: 2,2 veces el semiancho de la cintura (el cuerpo, 1,9; la túnica verde de la mañana, 2,9). Esta vez la proporción casi casa.",
+		"UN factor, ×0,57, sin empuje: la cintura de la prenda en la del cuerpo (1,07) con semiancho 0,089 (el cuerpo, 0,088–0,092); el hombro cae a 1,26 (el cuerpo, 1,25), el cuello a 1,31 y el bajo a 0,74. Las mangas llegan a x 0,375 (la muñeca está en 0,333)."
+	],
+	"tunica_campana": {
+		"tris": 20000,
+		"parte": "todo",
+		"perfil": [
+			[
+				-0.5,
+				0.739,
+				[
+					0.57,
+					0.57,
+					0.57
+				],
+				-0.03
+			],
+			[
+				0.5,
+				1.309,
+				[
+					0.57,
+					0.57,
+					0.57
+				],
+				-0.03
+			]
+		],
+		"destino": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"margen": -1.0,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"atenuar_piernas": true,
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		}
+	}
+}

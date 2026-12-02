@@ -1,4 +1,25 @@
 {
+	"tunica_campana_int": {
+		"nombre": "Túnica oliva de mangas de campana (jugadora_intermedia)",
+		"glb": "ropa_int_tunica_campana",
+		"capa": "medio",
+		"oculta": [
+			"camisa_torso",
+			"camisa_tirantes",
+			"camisa_costado",
+			"camisa_hombros",
+			"camisa_brazo",
+			"camisa_cuello"
+		]
+	},
+	"capelina_campana_int": {
+		"nombre": "Capelina oliva con capucha (jugadora_intermedia)",
+		"glb": "ropa_int_capelina_campana",
+		"capa": "exterior",
+		"oculta": [
+			"pelo_atras"
+		]
+	},
 	"pantalon_int": {
 		"nombre": "Pantalón (prueba sobre jugadora_intermedia)",
 		"glb": "ropa_int_pantalon",

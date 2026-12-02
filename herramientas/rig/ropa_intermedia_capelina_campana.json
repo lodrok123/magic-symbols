@@ -1,0 +1,65 @@
+{
+	"_prendas": [
+		"capelina_campana"
+	],
+	"_constantes": {
+		"OREJA_X": 0.175,
+		"OREJA_Z": 1.4,
+		"HULL_Z_MIN": 1.3
+	},
+	"_notas": [
+		"2/12, noche: capelina corta con capucha, oliva con ribete crema y botón de madera (Meshy «Olive Hooded Cloak» del 2/12; prompts 5b), sobre jugadora_intermedia, encima del conjunto y de la túnica de campana.",
+		"MEDIDO (±0,5 de alto): capucha de semiancho 0,32; capelina 0,47 en el bajo; broche en z −0,215. En la imagen vestida la capelina medía casi lo mismo que la capucha de ancho; en la imagen de la prenda sola y en el 3D, 1,47 veces: el vuelo ha crecido al quedarse sin cuerpo.",
+		"UN factor, ×0,60, sin empuje ni casco: capucha ±0,19 (la cabeza visible, ±0,145 con el pelo de los lados apagado), cima en 1,74, broche en 1,31 (el cuello) y bajo de la capelina en 1,14, con ±0,28 de vuelo."
+	],
+	"capelina_campana": {
+		"tris": 20000,
+		"parte": "todo",
+		"perfil": [
+			[
+				-0.5,
+				1.14,
+				[
+					0.6,
+					0.6,
+					0.6
+				],
+				0.03
+			],
+			[
+				0.5,
+				1.74,
+				[
+					0.6,
+					0.6,
+					0.6
+				],
+				0.03
+			]
+		],
+		"destino": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"margen": -1.0,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		},
+		"brazo": {
+			"x0": 0.03,
+			"x1": 0.22,
+			"peso": 0.8,
+			"z_baja0": 1.2,
+			"z_baja1": 1.3,
+			"parte_clavicula": 0.3
+		}
+	}
+}

@@ -14,7 +14,9 @@ $prendas = @(
 	@("conjunto", "conjunto_meshy.glb", "ropa_intermedia_conjunto.json", "ropa_int_conjunto", "Conjunto"),
 	@("tunica_verde", "tunica_verde_meshy.glb", "ropa_intermedia_tunica_verde.json", "ropa_int_tunica_verde", "TunicaVerde"),
 	@("capucha_verde", "capucha_verde_meshy.glb", "ropa_intermedia_capucha_verde.json", "ropa_int_capucha_verde", "CapuchaVerde"),
-	@("capa", "capa_roja_meshy.glb", "ropa_intermedia_capa.json", "ropa_int_capucha", "Capucha")
+	@("capa", "capa_roja_meshy.glb", "ropa_intermedia_capa.json", "ropa_int_capucha", "Capucha"),
+	@("tunica_campana", "tunica_campana_meshy.glb", "ropa_intermedia_tunica_campana.json", "ropa_int_tunica_campana", "TunicaCampana"),
+	@("capelina_campana", "capelina_campana_meshy.glb", "ropa_intermedia_capelina_campana.json", "ropa_int_capelina_campana", "CapelinaCampana")
 )
 Set-Location $repo
 foreach ($p in $prendas) {
