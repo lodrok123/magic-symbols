@@ -216,3 +216,87 @@ Nombre: `ropa_capelina_campana`.
    semiancho de la cintura (el cuerpo: 1,9). Si sale por encima de 2,4, la proporción ha vuelto a derivar: se dice y se regenera.
 2. Encajar con un solo factor de escala, sin empuje, con las mangas centradas en el eje del brazo (`desplaza_brazos`).
 3. Hojas de detalle en el lab (tecla 3) en reposo, andando, corriendo y lanzando, de frente, tres cuartos, lado y espalda, ampliadas.
+
+---
+
+## 6. Portar las demás skins al cuerpo nuevo (3/12, Pablo: «hay que portear el resto de skins al nuevo modelo. Primero la capucha roja y después la túnica de loberno»)
+
+Las prendas de esas skins están hechas para la jugadora anterior (chibi) y no se pueden reencajar: probado el 2/12 con la capa roja, a escala uniforme
+queda con la capucha enorme y la capelina hasta la cadera. Se **regeneran** con el método que funcionó con la túnica de campana (§5): prenda suelta,
+proporciones escritas, imagen vestida → imagen de la prenda sola → Meshy sin rig, con muchos polígonos.
+
+En las dos, la primera referencia es **la imagen de la jugadora vestida con la túnica de campana SIN capelina** (o la de la base con el conjunto):
+manda en proporción y pose. La segunda referencia es la de estilo.
+
+### 6a. Capa-caperuza roja del uniforme de Monte Sumicio
+
+Referencia de estilo: el concept de Pablo del 1/12 (capucha roja con ribete crema) o `arte/iconos/atuendo_sumicio.png`.
+
+**Paso 1, la jugadora con la capa puesta:**
+
+> Same character, same proportions, same clothes and exactly the same A-pose as the first reference image, now also wearing a deep wine-red
+> velvet hooded CAPELET in the style of the second reference image: a short cape that covers only the shoulders and ends just above the
+> elbows, closed at the chest with one small flat brass button; the hood is UP and SNUG, only a little bigger than her head with her hair
+> (not oversized, not deep), with a soft pointed tip that flops down and back like a sleeping cap, reaching the nape. A WIDE flat cream band
+> around the face opening and along the edge of the capelet. The inside lining is the same red, slightly darker, NOT black. Her fringe and
+> the side locks are visible inside the hood; her face is fully visible from the front and from the side. Full body, front view, plain light
+> grey background, soft even lighting.
+
+**Paso 2, la capa sola:**
+
+> The same wine-red hooded capelet from the reference image alone, with its cream band, brass button and flopping pointed tip, worn by an
+> invisible body: same size and same position as the reference, hood up and hollow. NO head, NO hair, NO ears, NO face, NO body, NO clothes
+> and NO skin. The face opening and the bottom of the capelet are open, showing the red inside of the fabric. Nothing else in the image.
+> Front view, plain light grey background, soft even lighting.
+
+**Meshy:**
+
+> wine red velvet hooded capelet with cream trim and brass button, hood up with soft pointed tip flopping back, hollow clothing without a body, game asset
+
+Nombre: `ropa_capa_roja_intermedia`. En el juego será el atuendo `atuendo_sumicio` del cuerpo nuevo (`prendas_jugadora_intermedia=`), sobre una túnica:
+de momento la de campana; si Pablo quiere la túnica verde sin mangas del uniforme, es una tercera prenda (ver 6c).
+
+**Lo que hay que vigilar** (las dos capuchas del 2/12 salieron grandes): que en la imagen de la prenda sola la capucha no crezca al quedarse sin
+cabeza y que la capelina no gane vuelo. Al recibir el .glb se mide el ancho de la capucha contra el de la capelina y contra la imagen vestida.
+
+### 6b. Túnica del loberno
+
+Referencia de estilo: `arte/iconos/atuendo_lobo.png` (chaleco azul cruzado, banda roja con greca dorada y broche redondo de loberno, fajín dorado y
+faldón rojo hasta la rodilla).
+
+**Paso 1, la jugadora con la túnica puesta:**
+
+> Same character, same proportions and exactly the same A-pose as the first reference image, wearing ONE garment over her shirt in the style
+> and colors of the second reference image: a deep blue sleeveless crossed VEST-TUNIC with a wide red sash that crosses the chest from her
+> left shoulder to her right hip, the sash and the skirt edged with a golden meander border; a round brass wolf-head brooch where the sash
+> meets the shoulder; a wide golden fabric belt tied at the natural waist; below the belt a red front panel and a blue skirt that end just
+> above the knees, with side slits up to the hip. PROPORTIONS OF THE GARMENT: short bodice, the distance from the shoulder to the belt is
+> about the same as the shoulder width; the belt sits exactly at the natural waist. NO SLEEVES: the cream shirt sleeves stay visible. No
+> hood, no cape. Bare head with her hair, bare hands, the same trousers and boots as the reference. Full body, front view, plain light
+> grey background, soft even lighting.
+
+**Paso 2, la túnica sola:**
+
+> The same blue and red vest-tunic with its sash, brooch and golden belt alone, worn by an invisible body: same A-pose, same size and same
+> position as the reference image, with NO head, NO arms, NO legs, NO shirt, NO trousers and NO skin. The neck, the two armholes and the
+> bottom are open and hollow, showing the inside of the fabric (same colors, NOT black). Nothing else in the image. Front view, plain light
+> grey background, soft even lighting.
+
+**Meshy:**
+
+> blue sleeveless crossed vest tunic with red sash, golden meander trim, brass wolf brooch, golden belt, hollow clothing without a body, game asset
+
+Nombre: `ropa_tunica_lobo_intermedia`.
+
+**Lo que hay que vigilar:** es una prenda SIN mangas, como el vestido verde del 2/12, que salió con el talle 1,5 veces más largo; por eso las
+proporciones van escritas. Y dos cosas de aquel día: que las sisas no vengan tapadas por dentro con una cazoleta negra («NOT black»), y que el
+forro no sea negro.
+
+**Pendiente de decidir (tablero):** el atuendo del loberno de antes traía también unas mallas marrones con zapatos de hebilla. En el cuerpo nuevo el
+pantalón y las botas van fijos (el conjunto): o el loberno se lleva sobre el pantalón oliva y las botas de siempre, o las piernas pasan a ser
+cambiables y se genera otro conjunto.
+
+### 6c. (Opcional) Túnica verde sin mangas del uniforme
+
+Solo si Pablo quiere el uniforme de Sumicio con su túnica verde y no con la de campana: el prompt 4b, añadiéndole la frase de proporciones de 6b
+(«PROPORTIONS OF THE GARMENT…») y «ends at mid-thigh».
