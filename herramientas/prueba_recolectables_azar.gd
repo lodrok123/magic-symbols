@@ -42,7 +42,7 @@ func _gen(extra: Dictionary = {}, quitar: Array = []) -> Dictionary:
 		par.erase(k)
 	par.merge(extra, true)
 	return Generador.new().generar(Exportador._tipar(par), Exportador.retoques_de(texto), Exportador.enlaces_de(texto), Exportador.puzles_de(texto), Exportador.movidos_de(texto),
-		Exportador.anadidos_de(texto), Exportador.apariciones_de(texto))
+		Exportador.anadidos_de(texto), Exportador.apariciones_de(texto), Exportador.plano_de(texto))       # 3/12: y el plano fijado, si lo guarda
 
 
 func _sin_cabecera(m: Dictionary) -> String:

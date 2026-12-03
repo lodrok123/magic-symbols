@@ -27,7 +27,7 @@ func _escenario() -> void:
 		Estado.nuevo()
 		var nombre: String = ala["nombre"]
 		var texto: String = FileAccess.get_file_as_string(E.ruta_mapa(nombre))
-		var mapa: Dictionary = G.new().generar(E._tipar(E.parametros_de(texto)), E.retoques_de(texto), E.enlaces_de(texto), E.puzles_de(texto), E.movidos_de(texto), E.anadidos_de(texto), E.apariciones_de(texto))
+		var mapa: Dictionary = E.generar_desde_texto(texto)       # 3/12: con el plano fijado si lo guarda
 		_ok(nombre + " se reproduce con el generador", E._sin_fecha(texto) == E._sin_fecha(E.texto_mapa(mapa)))
 		_ok(nombre + " contiene siete plantillas", mapa["puzles"].size() == 7)
 		_ok(nombre + " estilo ruinas", mapa["parametros"]["estilo"] == "ruinas" and mapa["parametros"]["algoritmo"] == "pagina")

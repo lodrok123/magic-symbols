@@ -18,7 +18,7 @@ func _escenario() -> void:
 	var texto: String = FileAccess.get_file_as_string(E.ruta_mapa("RuinasGlifos"))
 	_ok("existe el nivel generado", not texto.is_empty())
 	if texto.is_empty(): return
-	var mapa: Dictionary = G.new().generar(E._tipar(E.parametros_de(texto)), E.retoques_de(texto), E.enlaces_de(texto), E.puzles_de(texto), E.movidos_de(texto), E.anadidos_de(texto), E.apariciones_de(texto))
+	var mapa: Dictionary = E.generar_desde_texto(texto)       # 3/12: con el plano fijado si lo guarda
 	R.adaptar_huecos(mapa)
 	_ok("el mapa se reproduce desde el generador de ruinas", E._sin_fecha(texto) == E._sin_fecha(E.texto_mapa(mapa)))
 	_ok("nueve plantillas conservadas en puzles_mano", mapa["puzles"].size() == 9)

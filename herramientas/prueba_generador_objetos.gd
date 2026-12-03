@@ -53,7 +53,7 @@ func _gen(nivel: String, extra: Dictionary = {}, quitar: Array = []) -> Array:
 	par.merge(extra, true)
 	var gen: RefCounted = Generador.new()
 	var m: Dictionary = gen.generar(Exportador._tipar(par), Exportador.retoques_de(texto), Exportador.enlaces_de(texto), Exportador.puzles_de(texto), Exportador.movidos_de(texto),
-		Exportador.anadidos_de(texto), Exportador.apariciones_de(texto))
+		Exportador.anadidos_de(texto), Exportador.apariciones_de(texto), Exportador.plano_de(texto))       # 3/12: y el plano fijado, si lo guarda
 	return [m, gen]
 
 

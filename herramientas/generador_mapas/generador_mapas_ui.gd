@@ -7,6 +7,10 @@ extends Control
 ## Abajo: «Otra semilla» (F5), deshacer y rehacer (Ctrl+Z, Ctrl+Y o Ctrl+Mayús+Z), «Exportar a Godot» (escribe mundo/datos_nivel/mapas/<Nombre>.txt y
 ## escenas/Prueba<Nombre>.tscn) y «Probar en el juego» (exporta y abre el nivel en otra ventana). NADA se escribe en el proyecto hasta pulsar Exportar.
 ## El generador es `generador_mazmorra.gd` (datos puros) y lo que escribe los archivos, `exportador_mapa.gd`.
+## 3/12 (FASE 1, «que retocar sea barato»): candado del plano en la barra de abajo («Plano libre» / «Plano fijado»; el primer retoque a mano lo fija solo, y
+## con él F5 es «Otra tirada de contenido»); dados por etapa bajo CONTENIDO (pestaña Mapa); clic en una sala con el pincel «ninguno» = elegirla y retocarla
+## (panel «Sala N» a la derecha; clic derecho sin arrastrar = su menú): otra tirada, otro puzle, dejar vacía, fijar y «Jugar desde aquí»; y «Retoques sin
+## sitio» (panel derecho): nada se borra en silencio al cambiar la forma. Los mapas nuevos llevan `v: 2`; los antiguos se pasan con el aviso del panel derecho.
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
@@ -192,6 +196,23 @@ const CAMPOS_AVANZADOS: Array = [
 ## Valores de serie de los dos parámetros de ruinas que tienen casilla en «Mapa» pero no están en `parametros_defecto()` (sin ellos, abrir un mapa que no los guarda fallaba).
 const SERIE_RUINAS: Dictionary = {"ruinas_completas": false, "ruinas_interior": true}
 const MAX_PASOS_DESHACER: int = 100
+## 3/12 (fase 1): los dados por etapa (`semillas` del generador, con `v: 2`). [grupo, rótulo del botón, ayuda: qué cambia y qué no]. Las dependencias se dicen tal cual.
+const ETAPAS_DADO: Array = [
+	["puzles", "Puzles", "Otra tirada de los PUZLES del catálogo que se reparten solos (y de las salas de combate del catálogo).\nNo cambia el plano, ni los puestos a mano, ni las salas fijadas.\nOjo: las barreras eligen su activador entre los puzles, así que pueden cambiar con ellos."],
+	["barreras", "Barreras", "Otra tirada de las BARRERAS (puertas y puentes que abre un activador, y precipicios): dónde van y de qué tipo.\nNo cambia los puzles ni los enemigos.\nUna sala fijada o vacía nunca recibe el activador de una barrera."],
+	["campamentos", "Campamentos y jefe", "Otra tirada de qué salas son CAMPAMENTO goblin y cuál es la SALA DEL JEFE.\nNo cambia el plano ni los puzles. Una sala fijada o vacía nunca se vuelve campamento ni arena del jefe."],
+	["cofres", "Cofres", "Otra tirada de dónde pone el generador sus COFRES (el del tesoro y el de la llave).\nNo cambia los cofres añadidos a mano ni lo demás."],
+	["enemigos", "Enemigos", "Otra tirada de los ENEMIGOS que reparte el generador y de qué salas se cierran al entrar.\nNo cambia puzles, barreras, charcas ni decorado. Los enemigos añadidos a mano se quedan."],
+	["charcas", "Charcas", "Otra tirada de las CHARCAS (agua honda en medio de las salas grandes).\nNo cambia los enemigos ni lo demás."],
+	["decorado", "Decorado", "Otra tirada del DECORADO: braseros y jarrones.\nNo cambia enemigos, puzles ni cofres."],
+]
+## 3/12: los retoques que no han encontrado sitio en el plano nuevo se guardan DENTRO de los parámetros con esta clave (el generador no la lee): así viajan en la
+## línea `; generador` del .txt al exportar y vuelven al abrirlo, sin tocar el exportador. Solo está en `_par` cuando hay alguno.
+const CLAVE_SIN_SITIO: String = "retoques_sin_sitio"
+## 3/12: «Jugar desde aquí» exporta una copia temporal con este prefijo (mapas/TmpJugar_<Nombre>.txt y escenas/PruebaTmpJugar_<Nombre>.tscn). «Abrir» no la enseña
+## y se borra al volver a usar «Jugar desde aquí» o al cerrar la herramienta.
+const PREFIJO_JUGAR: String = "TmpJugar"
+const AYUDA_PLANO_FIJADO: String = "El plano está fijado: suéltalo (botón «Plano fijado», abajo) para cambiar la forma.\n\n"
 
 
 # =====================================================================================================================
@@ -206,6 +227,14 @@ class Vista extends Control:
 	signal soltada(c: Vector2i)
 	## Herramientas de las pestañas «Enemigos» y «Cofres» (pincel «poner:…» o «llevar»): un clic, sin arrastre.
 	signal clicada(c: Vector2i)
+	## 3/12 (fase 1): con el pincel «ninguno», un clic izquierdo elige la sala; un clic derecho SIN arrastrar abre su menú (arrastrando, sigue moviendo la vista).
+	signal sala_clicada(c: Vector2i)
+	signal menu_sala(c: Vector2i, pos: Vector2)
+	const UMBRAL_CLIC: float = 5.0                    ## píxeles que puede moverse el ratón con el botón derecho pulsado y seguir siendo un clic
+	var sala_sel: int = -1                            ## la sala elegida (borde azul)
+	var estado_salas: Dictionary = {}                 ## id de sala → {fija: bool, vacia: bool, tirada: int}: el candado, el rayado y el punto de la vista
+	var _derecho_de: Vector2 = Vector2.ZERO
+	var _derecho_lejos: bool = false
 	var resaltada: Vector2i = Vector2i(-1, -1)        ## el enemigo elegido para llevarlo a otro sitio
 	var arrastre_de: Vector2i = Vector2i(-1, -1)      ## casilla del elemento agarrado ((-1, -1) = ninguno)
 	var arrastre_a: Vector2i = Vector2i(-1, -1)       ## casilla bajo el cursor mientras se arrastra
@@ -291,8 +320,19 @@ class Vista extends Control:
 				escala = clampf(escala * (1.15 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15), 3.0, 64.0)
 				origen = b.position - antes * escala
 				queue_redraw()
-			elif b.button_index == MOUSE_BUTTON_RIGHT or b.button_index == MOUSE_BUTTON_MIDDLE:
+			elif b.button_index == MOUSE_BUTTON_RIGHT:
+				# 3/12: el botón derecho sigue moviendo la vista; si se suelta casi donde se pulsó, es un clic: el menú de la sala.
 				_moviendo = b.pressed
+				if b.pressed:
+					_derecho_de = b.position
+					_derecho_lejos = false
+				elif not _derecho_lejos:
+					menu_sala.emit(celda_en(b.position), b.global_position)
+			elif b.button_index == MOUSE_BUTTON_MIDDLE:
+				_moviendo = b.pressed
+			elif b.button_index == MOUSE_BUTTON_LEFT and pincel == "":
+				if b.pressed:
+					sala_clicada.emit(celda_en(b.position))
 			elif b.button_index == MOUSE_BUTTON_LEFT and (pincel.begins_with("poner") or pincel == "llevar"):
 				if b.pressed:
 					clicada.emit(celda_en(b.position))
@@ -312,6 +352,7 @@ class Vista extends Control:
 			var mm: InputEventMouseMotion = ev
 			if _moviendo:
 				origen += mm.relative
+				_derecho_lejos = _derecho_lejos or mm.position.distance_to(_derecho_de) > UMBRAL_CLIC
 				queue_redraw()
 			elif arrastre_de.x >= 0:
 				arrastre_a = celda_en(mm.position)
@@ -397,6 +438,7 @@ class Vista extends Control:
 				draw_string(fuente, esquina + Vector2(4, tam_num), num, HORIZONTAL_ALIGNMENT_LEFT, -1, tam_num, Color.WHITE)
 				if s.has("titulo"):
 					draw_string(fuente, esquina + Vector2(ancho_num + 5.0, tam_num), String(s["titulo"]), HORIZONTAL_ALIGNMENT_LEFT, -1, int(tam_letra * 0.75), Color(0, 0, 0, 0.7))
+		_dibujar_estado_salas(e, fuente)
 		# Elementos movidos a mano: una raya fina desde donde los puso el generador hasta donde están.
 		for de_m in (mapa.get("movidos", {}) as Dictionary):
 			var a_m: Vector2i = mapa["movidos"][de_m]
@@ -441,6 +483,46 @@ class Vista extends Control:
 			for o in mapa["objetos"]:
 				if String(o["id"]) == seleccion:
 					draw_arc(origen + (Vector2(o["c"]) + Vector2(0.5, 0.5)) * e, e * 0.62, 0.0, TAU, 32, Color(0.2, 0.9, 1.0), 3.0)
+
+	## 3/12 (fase 1): el estado de cada sala a la vista, sin abrir nada. Sala VACÍA: rayado suave en diagonal. FIJADA: un candado dorado en la esquina de
+	## arriba a la derecha. Con TIRADA PROPIA (distinta de 0): un punto rosa abajo a la izquierda, con su número si cabe. La sala ELEGIDA: borde azul grueso.
+	func _dibujar_estado_salas(e: float, fuente: Font) -> void:
+		var redondas: bool = ["cueva", "bosque"].has(String((mapa["parametros"] as Dictionary)["algoritmo"]))
+		var k: float = maxf(e, 14.0)                   # tamaño de las marcas: que se vean aunque el mapa esté lejos
+		for s in mapa["salas"]:
+			var id: int = int(s["id"])
+			var r: Rect2i = s["rect"]
+			var caja: Rect2 = Rect2(origen + Vector2(r.position) * e, Vector2(r.size) * e)
+			var est: Dictionary = estado_salas.get(id, {})
+			if bool(est.get("vacia", false)):
+				var paso: float = maxf(7.0, e * 0.9)
+				var t: float = -caja.size.y
+				while t < caja.size.x:
+					# El segmento (t, 0) → (t + alto, alto), recortado a la caja.
+					var s0: float = maxf(0.0, -t)
+					var s1: float = minf(caja.size.y, caja.size.x - t)
+					if s1 > s0:
+						draw_line(caja.position + Vector2(t + s0, s0), caja.position + Vector2(t + s1, s1), Color(0.12, 0.1, 0.09, 0.32), 1.5)
+					t += paso
+			if bool(est.get("fija", false)):
+				var cuerpo: Rect2 = Rect2(Vector2(caja.end.x - k * 0.95, caja.position.y + k * 0.5), Vector2(k * 0.7, k * 0.5))
+				var centro_arco: Vector2 = Vector2(cuerpo.get_center().x, cuerpo.position.y)
+				draw_arc(centro_arco, k * 0.22, PI, TAU, 12, C_TINTA, 4.0)
+				draw_arc(centro_arco, k * 0.22, PI, TAU, 12, Color(0.95, 0.78, 0.3), 2.0)
+				draw_rect(cuerpo.grow(1.5), C_TINTA)
+				draw_rect(cuerpo, Color(0.95, 0.78, 0.3))
+			var n: int = int(est.get("tirada", 0))
+			if n != 0:
+				var p: Vector2 = Vector2(caja.position.x + k * 0.5, caja.end.y - k * 0.5)
+				draw_circle(p, k * 0.24, C_TINTA)
+				draw_circle(p, k * 0.18, Color(0.95, 0.35, 0.75))
+				if e >= 12.0:
+					draw_string(fuente, p + Vector2(k * 0.3, k * 0.2), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(k * 0.5)), Color(0.95, 0.35, 0.75))
+			if id == sala_sel:
+				if redondas:
+					draw_arc(caja.get_center(), r.size.x * 0.5 * e + 3.0, 0.0, TAU, 48, Color(0.1, 0.9, 1.0), 4.0)
+				else:
+					draw_rect(caja.grow(2.0), Color(0.1, 0.9, 1.0), false, 4.0)
 
 	## 24/11 (Pablo: «que el mapa refleje las salidas: una flecha, una entrada y salida claras, y su nombre»). Cada salida, en el borde del
 	## mapa más cercano: dos flechas juntas, la que SALE (color de salida) y la que ENTRA (color de llegada), y fuera del mapa el nombre del
@@ -618,6 +700,23 @@ var _trazo_empujado: bool = false
 var _clave_texto: String = ""              ## el campo de texto que se está editando (los cambios seguidos en él se funden en un paso)
 var _clave_texto_ultima: String = ""
 var _t_foto_texto: float = 0.0
+# --- fase 1 (3/12): que retocar sea barato ---
+var _gen: RefCounted = null               ## el generador del mapa que se ve: para sus consultas (foto_plano, fijar_sala, alternativas_para, casilla_de_entrada…)
+var _plano: Dictionary = {}               ## el PLANO FIJADO (`foto_plano()`), que se pasa a `generar`; {} = plano libre (sale de la semilla). Entra en deshacer.
+var _reanclar_pendiente: bool = false     ## la próxima regeneración cambia la forma: hay que llevar los retoques de cada sala a la sala nueva del mismo sitio
+var _fijado_al_retocar: bool = false      ## el último retoque a mano acaba de fijar el plano: `_decir` lo cuenta
+var _sala_sel: int = -1                   ## la sala elegida con el pincel «ninguno» (NO entra en deshacer)
+var _btn_candado: Button = null
+var _btn_semilla: Button = null
+var _dados: Dictionary = {}               ## grupo de `semillas` → [botón de tirar, botón de volver a 0]
+var _aviso_v: HBoxContainer = null        ## «mapa antiguo: un solo dado» + «Pasar a dados por etapa»
+var _panel_sala: VBoxContainer = null
+var _panel_sin_sitio: VBoxContainer = null
+var _menu_sala: PopupMenu = null
+var _menu_otro: PopupMenu = null
+var _menu_sala_id: int = -1
+var _ayudas: Dictionary = {}              ## clave → la ayuda de su control (para ponerle delante «el plano está fijado» y quitárselo)
+var _jugar_nombre: String = ""            ## la copia temporal de «Jugar desde aquí» que hay en el disco ("" = ninguna)
 
 
 func _ready() -> void:
@@ -631,6 +730,7 @@ func _ready() -> void:
 	theme = Theme.new()
 	theme.default_font_size = 17 if DisplayServer.screen_get_size().x >= 2200 else 14      # en un monitor de 2560 la letra de serie queda pequeña
 	_par["semilla"] = int(Time.get_unix_time_from_system()) % 1000000
+	_par["v"] = 2                     # 3/12: un mapa NUEVO lleva un dado por etapa y por sala (los abiertos con «Abrir» se quedan como estaban)
 	_montar()
 	_ref = _foto()
 	_regenerar()
@@ -643,6 +743,11 @@ func _process(_delta: float) -> void:
 		_regenerar()
 	if _pid_horno > 0 and not OS.is_process_running(_pid_horno):
 		_fin_hornear()
+
+
+## 3/12: al cerrar la herramienta se borra la copia temporal de «Jugar desde aquí» (no debe quedarse en el proyecto).
+func _exit_tree() -> void:
+	_borrar_temporal_jugar()
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
@@ -669,13 +774,22 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 ## La foto del estado que el usuario edita: lo que hace falta para volver exactamente a un momento anterior.
 func _foto() -> Dictionary:
+	# 3/12: el plano fijado también (no se copia: nunca se cambia por dentro, se sustituye entero). Las semillas, tiradas, salas fijas y vacías y los retoques
+	# sin sitio viven en `_par`, así que ya entran.
 	return {"par": _par.duplicate(true), "retoques": _retoques.duplicate(true), "enlaces": _enlaces.duplicate(true), "puzles": _puzles.duplicate(true),
-		"movidos": _movidos.duplicate(true), "anadidos": _anadidos.duplicate(true), "apariciones": _apariciones.duplicate(true)}
+		"movidos": _movidos.duplicate(true), "anadidos": _anadidos.duplicate(true), "apariciones": _apariciones.duplicate(true), "plano": _plano}
+
+
+## 3/12: la foto en texto para comparar dos estados. El plano (grande) entra por su `hash`, no escrito entero: comparar fotos se hace en cada regeneración.
+func _firma(f: Dictionary) -> String:
+	var sin_plano: Dictionary = f.duplicate()
+	sin_plano.erase("plano")
+	return var_to_str(sin_plano) + "|plano %d" % (f.get("plano", {}) as Dictionary).hash()
 
 
 ## Antes de regenerar: si el estado ya no es el de `_ref`, `_ref` pasa a la pila de deshacer (un paso por cambio; un trazo de pincel entero o una escritura seguida en un campo, uno solo).
 func _registrar_paso() -> void:
-	if _ref.is_empty() or var_to_str(_foto()) == var_to_str(_ref):
+	if _ref.is_empty() or _firma(_foto()) == _firma(_ref):
 		return
 	var ahora: float = Time.get_ticks_msec() * 0.001
 	var seguido: bool = false
@@ -724,8 +838,11 @@ func _aplicar_foto(f: Dictionary) -> void:
 	_movidos = (f["movidos"] as Dictionary).duplicate(true)
 	_anadidos = (f["anadidos"] as Array).duplicate(true)
 	_apariciones = (f["apariciones"] as Array).duplicate(true)
+	_plano = f.get("plano", {})
+	_reanclar_pendiente = false              # volver a un estado guardado no lleva retoques a ningún sitio: ya estaban donde tocaba
 	_ref = _foto()
 	_poner_controles()
+	_actualizar_candado()
 	_enl_enemigo = ""
 	_vista.seleccion = ""
 	_vista.resaltada = Vector2i(-1, -1)
@@ -761,10 +878,11 @@ func _valor_par(k: String) -> Variant:
 #  Retoques que se perderían (2/12)
 # =====================================================================================================================
 
-## Cuánto trabajo a mano hay: lo que borran «Otra semilla» y los cambios de forma del mapa. (La fase 1 del análisis lo cambiará por un candado.)
+## Cuánto trabajo a mano hay. 3/12 (fase 1): ya no se borra nada al cambiar la forma (se lleva al plano nuevo o va a «Retoques sin sitio»); el recuento se
+## enseña al soltar el candado del plano. `salas` = salas fijadas, vacías o con tirada propia; `sin_sitio` = los retoques que esperan sitio.
 func _recuento_retoques() -> Dictionary:
 	return {"casillas": _retoques.size(), "puzles": _puzles.size(), "movidos": _movidos.size(), "anadidos": _anadidos.size(),
-		"enlaces": _enlaces.size(), "apariciones": _apariciones.size()}
+		"enlaces": _enlaces.size(), "apariciones": _apariciones.size(), "salas": _ids_con_estado().size(), "sin_sitio": _sin_sitio().size()}
 
 
 func _pl(n: int, uno: String, varios: String) -> String:
@@ -787,11 +905,16 @@ func _texto_recuento() -> String:
 		t.append(_pl(int(r["enlaces"]), "enlace de puerta o puente cambiado", "enlaces de puertas o puentes cambiados"))
 	if int(r["apariciones"]) > 0:
 		t.append(_pl(int(r["apariciones"]), "cofre enlazado a enemigos o puzles", "cofres enlazados a enemigos o puzles"))
+	if int(r["salas"]) > 0:
+		t.append(_pl(int(r["salas"]), "sala fijada, vacía o con tirada propia", "salas fijadas, vacías o con tirada propia"))
+	if int(r["sin_sitio"]) > 0:
+		t.append(_pl(int(r["sin_sitio"]), "retoque sin sitio", "retoques sin sitio"))
 	return ", ".join(t)
 
 
 ## Enseña el diálogo «Seguir / Cancelar». `seguir` y `cancelar` pueden estar vacíos.
-func _pedir_perder(titulo: String, texto: String, seguir: Callable, cancelar: Callable) -> void:
+func _pedir_perder(titulo: String, texto: String, seguir: Callable, cancelar: Callable, ok: String = "Seguir") -> void:
+	_confirmar_perder.ok_button_text = ok          # 3/12: el mismo diálogo sirve para soltar el plano y para pasar a dados por etapa
 	_confirmar_perder.title = titulo
 	_confirmar_perder.dialog_text = texto
 	_tras_perder = seguir
@@ -878,6 +1001,8 @@ func _montar() -> void:
 	_vista.agarrada.connect(_al_agarrar)
 	_vista.soltada.connect(_al_soltar)
 	_vista.sobre.connect(_al_pasar)
+	_vista.sala_clicada.connect(_al_clicar_sala)
+	_vista.menu_sala.connect(_al_menu_sala)
 	cuerpo.add_child(_vista)
 	# --- derecha: resumen y texto ---
 	var der: VBoxContainer = VBoxContainer.new()
@@ -889,6 +1014,21 @@ func _montar() -> void:
 	_resumen.fit_content = true
 	_resumen.custom_minimum_size = Vector2(0, 120)
 	der.add_child(_resumen)
+	# 3/12 (fase 1): el aviso de mapa antiguo (un solo dado), el panel de la sala elegida y los retoques sin sitio, encima de la leyenda.
+	_aviso_v = HBoxContainer.new()
+	var t_v: Label = _rotulo_pz("Mapa antiguo: un solo dado para todo el contenido. Los dados por etapa y las acciones de sala están apagados.", Color(0.9, 0.78, 0.4), 12)
+	t_v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_aviso_v.add_child(t_v)
+	_boton(_aviso_v, "Pasar a dados por etapa", _pedir_v2, "Da a este mapa un dado por etapa (puzles, barreras, enemigos…) y otro por sala, para poder volver a tirar\nsolo una parte. Antes de hacerlo te explica qué cambia: el reparto del contenido cambia UNA vez.")
+	_aviso_v.visible = false
+	der.add_child(_aviso_v)
+	_panel_sala = VBoxContainer.new()
+	_panel_sala.add_theme_constant_override("separation", 4)
+	der.add_child(_panel_sala)
+	_panel_sin_sitio = VBoxContainer.new()
+	_panel_sin_sitio.add_theme_constant_override("separation", 4)
+	_panel_sin_sitio.visible = false
+	der.add_child(_panel_sin_sitio)
 	var leyenda: RichTextLabel = RichTextLabel.new()
 	leyenda.bbcode_enabled = true
 	leyenda.fit_content = true
@@ -897,6 +1037,11 @@ func _montar() -> void:
 		partes.append("[bgcolor=#%s][color=white] %s [/color][/bgcolor] %s" % [(ICONOS[tipo][1] as Color).to_html(false), String(ICONOS[tipo][0]), String(ICONOS[tipo][3])])
 	for rol in ROLES:
 		partes.append("[color=#%s]▣[/color] sala: %s" % [(ROLES[rol][1] as Color).to_html(false), String(ROLES[rol][0])])
+	# 3/12: el estado de cada sala (ver Vista._dibujar_estado_salas).
+	partes.append("[color=#f2c64d]■[/color] candado: sala fijada")
+	partes.append("[color=#8c8070]▨[/color] rayado: sala vacía")
+	partes.append("[color=#f259bf]●[/color] punto: sala con tirada propia")
+	partes.append("[color=#1ae6ff]▢[/color] borde azul: sala elegida")
 	leyenda.text = "[b]Leyenda[/b]\n" + "   ".join(partes)
 	der.add_child(leyenda)
 	var rot: Label = Label.new()
@@ -912,7 +1057,10 @@ func _montar() -> void:
 	var pie: HBoxContainer = HBoxContainer.new()
 	pie.add_theme_constant_override("separation", 8)
 	todo.add_child(pie)
-	_boton(pie, "Otra semilla (F5)", _otra_semilla, "Genera otro mapa con los mismos parámetros.")
+	# 3/12 (fase 1): el candado del plano, bien a la vista, y «Otra semilla», que con el plano fijado pasa a ser «Otra tirada de contenido».
+	_btn_candado = _boton(pie, "□ Plano libre", _al_pulsar_candado, "")
+	_btn_candado.custom_minimum_size = Vector2(150, 0)
+	_btn_semilla = _boton(pie, "Otra semilla (F5)", _otra_semilla, "")
 	_btn_deshacer = _boton(pie, "Deshacer", _deshacer_paso, "")
 	_btn_rehacer = _boton(pie, "Rehacer", _rehacer_paso, "")
 	_actualizar_botones_deshacer()
@@ -925,7 +1073,7 @@ func _montar() -> void:
 	_pincel.tooltip_text = "Con un pincel elegido, el botón izquierdo pinta sobre la vista. El contenido (enemigos, cofres…) se recoloca solo."
 	_pincel.item_selected.connect(_al_elegir_pincel)
 	pie.add_child(_pincel)
-	_boton(pie, "Borrar retoques", _borrar_retoques, "Quita todo lo pintado a mano y los enlaces cambiados a mano.")
+	_boton(pie, "Borrar retoques", _borrar_retoques, "Quita TODOS los retoques a mano: lo pintado, los enlaces cambiados, los puzles puestos a mano, lo movido y lo añadido,\nlas salas fijadas, vacías o con tirada propia y la lista de «Retoques sin sitio». No suelta el plano ni toca los dados por etapa.\nSe puede deshacer con Ctrl+Z.")
 	var ver: CheckBox = CheckBox.new()
 	ver.text = "Contenido"
 	ver.button_pressed = true
@@ -969,7 +1117,19 @@ func _montar() -> void:
 	_confirmar_perder.confirmed.connect(_al_seguir_perder)
 	_confirmar_perder.canceled.connect(_al_cancelar_perdida)
 	add_child(_confirmar_perder)
-	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista.")
+	# 3/12: el menú de una sala (clic derecho sin arrastrar) y su submenú «Otro puzle», que se llena al abrirlo (probar las plantillas tarda un poco).
+	_menu_sala = PopupMenu.new()
+	_menu_sala.id_pressed.connect(_al_elegir_menu_sala)
+	add_child(_menu_sala)
+	_menu_otro = PopupMenu.new()
+	_menu_otro.id_pressed.connect(func(i: int) -> void:
+		var cid: Variant = _menu_otro.get_item_metadata(_menu_otro.get_item_index(i))
+		if cid != null and String(cid) != "":
+			_accion_sala(_menu_sala_id, "puzle", String(cid)))
+	_menu_otro.about_to_popup.connect(func() -> void: _llenar_otro_puzle(_menu_otro, _menu_sala_id))
+	_menu_sala.add_submenu_node_item("Otro puzle", _menu_otro, 100)
+	_actualizar_candado()
+	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista · clic en una sala (pincel «ninguno») = elegirla; clic derecho = su menú.")
 
 
 ## Rellena el desplegable de pinceles (los fijos, uno por plantilla del catálogo, el campamento, los jefes y «quitar puzle»). Se rehace al recargar el catálogo
@@ -1025,7 +1185,10 @@ func _borrar_retoques() -> void:
 	_movidos.clear()
 	_anadidos.clear()
 	_apariciones.clear()
+	for k in ["tiradas", "salas_fijas", "salas_vacias", CLAVE_SIN_SITIO]:       # 3/12: también lo de cada sala y lo que esperaba sitio
+		_par.erase(k)
 	_sucio = true
+	_decir("Retoques borrados (el plano y los dados siguen como estaban). Ctrl+Z los recupera.")
 
 
 func _copiar_texto() -> void:
@@ -1059,6 +1222,8 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 		caja.add_child(t)
 		lista.add_child(caja)
 		_filas.append([caja, alg])
+		if String(campo["r"]) == "CONTENIDO" and _dados.is_empty():
+			_fila_dados(lista)                 # 3/12: los dados por etapa, debajo del título CONTENIDO de la pestaña «Mapa»
 		return
 	var k: String = String(campo["k"])
 	var fila: HBoxContainer = HBoxContainer.new()
@@ -1111,25 +1276,29 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 			c = le
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.tooltip_text = fila.tooltip_text
+	_ayudas[k] = fila.tooltip_text
 	fila.add_child(c)
 	lista.add_child(fila)
 	_controles[k] = c
 	_filas.append([fila, alg])
 
 
-## Un control del panel ha cambiado. Si es de los que cambian la forma del mapa y hay retoques a mano que se perderían, antes se pregunta (2/12);
-## al cancelar, el control vuelve a su valor anterior.
+## 3/12: parámetros de la pestaña «Avanzado» que también cambian el PLANO (los lee la función de plano): con el plano fijado se apagan como los de CLAVES_FORMA.
+const CLAVES_FORMA_AVANZADAS: Array[String] = ["muros_interiores", "muros_irregulares", "tamano", "rio_sinuoso"]
+
+
+func _es_forma(k: String) -> bool:
+	return CLAVES_FORMA.has(k) or CLAVES_FORMA_AVANZADAS.has(k)
+
+
+## Un control del panel ha cambiado. 3/12 (fase 1): ya no se pregunta por los retoques (no se pierden: se llevan al plano nuevo o van a «Retoques sin sitio»).
+## Con el plano FIJADO, los controles de forma están apagados; si aun así llega un cambio de forma, se descarta y el control vuelve a su valor.
 func _cambio(k: String, valor: Variant) -> void:
 	if _cargando:
 		return
-	var anterior: Variant = _valor_par(k)
-	if CLAVES_FORMA.has(k) and _texto_recuento() != "":
-		if _confirmar_perder.visible:
-			_poner_control(k, anterior)             # ya hay una pregunta abierta: este cambio se descarta
-			return
-		_pedir_perder("Se perderían retoques",
-			"Cambiar «%s» rehace el mapa desde cero y se perderían:\n\n%s\n\n¿Seguir? (Después se puede deshacer con Ctrl+Z.)" % [String(_rotulos.get(k, k)), _texto_recuento()],
-			_aplicar_cambio.bind(k, valor), func() -> void: _poner_control(k, anterior))
+	if _es_forma(k) and not _plano.is_empty():
+		_poner_control(k, _valor_par(k))
+		_decir("El plano está fijado: suéltalo (botón «Plano fijado», abajo) para cambiar «%s»." % String(_rotulos.get(k, k)))
 		return
 	_aplicar_cambio(k, valor)
 
@@ -1149,15 +1318,8 @@ func _aplicar_cambio(k: String, valor: Variant) -> void:
 		_par.erase(k)                  # un parámetro avanzado con su valor de serie no se guarda: el `; generador` del .txt queda como el de siempre
 	else:
 		_par[k] = valor
-	if CLAVES_FORMA.has(k):
-		_enlaces.clear()
-		_puzles.clear()
-		_movidos.clear()
-		_anadidos.clear()
-		_apariciones.clear()
-	if CLAVES_FORMA.has(k) and not _retoques.is_empty():
-		_retoques.clear()
-		_decir("Ha cambiado la forma del mapa: los retoques pintados a mano se han borrado.")
+	if _es_forma(k):
+		_apartar_retoques_de_plano("Ha cambiado «%s»" % String(_rotulos.get(k, k)))       # 3/12: nada se borra (antes se borraba todo)
 	if k == "estilo" and Exportador.LUCES.has(String(valor)):
 		_poner_control("luz", String(valor))          # la luz sigue al estilo (se puede cambiar después)
 		_par["luz"] = String(valor)
@@ -1177,6 +1339,8 @@ func _aplicar_cambio(k: String, valor: Variant) -> void:
 func _tamano_automatico() -> void:
 	if String(_par.get("tamano", "")) != "auto" or String(_par["algoritmo"]) != "pagina" or String(_par.get("muros_interiores", "")) != "finos":
 		return
+	if not _plano.is_empty():
+		return                         # 3/12: con el plano fijado el tamaño no se mueve (cambiaría la forma y el plano dejaría de cuadrar)
 	var planos: Array = []
 	var cat: Dictionary = Catalogo.todos()
 	for sid in _puzles:
@@ -1210,26 +1374,932 @@ func _poner_control(k: String, valor: Variant) -> void:
 	_cargando = false
 
 
-## «Otra semilla» (F5): hace otro mapa. Si hay retoques a mano, que se perderían, pregunta antes.
+## «Otra semilla» (F5). 3/12 (fase 1): con el plano FIJADO es «Otra tirada de contenido» (sube todas las `semillas`: el plano y los retoques se quedan);
+## con el plano libre hace otro mapa y los retoques se llevan al plano nuevo (o van a «Retoques sin sitio»). Ya no pregunta: no se pierde nada.
 func _otra_semilla() -> void:
-	if _texto_recuento() != "":
-		if not _confirmar_perder.visible:
-			_pedir_perder("Se perderían retoques", "«Otra semilla» hace un mapa nuevo y se perderían:\n\n%s\n\n¿Seguir? (Después se puede deshacer con Ctrl+Z.)" % _texto_recuento(),
-				_hacer_otra_semilla, Callable())
+	if not _plano.is_empty():
+		_otra_tirada_contenido()
 		return
 	_hacer_otra_semilla()
 
 
 func _hacer_otra_semilla() -> void:
-	_retoques.clear()
-	_enlaces.clear()
-	_puzles.clear()
-	_movidos.clear()
-	_anadidos.clear()
-	_apariciones.clear()
 	_par["semilla"] = randi() % 1000000
 	_poner_control("semilla", _par["semilla"])
+	_apartar_retoques_de_plano("Otra semilla")
 	_sucio = true
+
+
+## Con el plano fijado: otra tirada de TODO el contenido (cada grupo de `semillas` sube 1). El plano, lo puesto a mano y las salas fijadas no cambian.
+func _otra_tirada_contenido() -> void:
+	if not _es_v2():
+		_decir("Este mapa es antiguo (un solo dado): para otra tirada de contenido con el plano fijado, pásalo antes a dados por etapa (aviso del panel derecho).")
+		return
+	var sem: Dictionary = (_par.get("semillas", {}) as Dictionary).duplicate()
+	for et in ETAPAS_DADO:
+		sem[String(et[0])] = int(sem.get(String(et[0]), 0)) + 1
+	_par["semillas"] = sem
+	_sucio = true
+	_decir("Otra tirada de contenido: puzles, barreras, campamentos, cofres, enemigos, charcas y decorado vuelven a tirarse. El plano, lo puesto a mano y las salas fijadas se quedan.")
+
+
+func _es_v2() -> bool:
+	return int(_par.get("v", 1)) >= 2
+
+
+# =====================================================================================================================
+#  Fase 1 (3/12): candado del plano, dados por etapa, retoques sin sitio
+# =====================================================================================================================
+
+## Botón del candado (barra de abajo): fija el plano o, si ya lo está, pide soltarlo.
+func _al_pulsar_candado() -> void:
+	if _plano.is_empty():
+		if _fijar_plano():
+			_decir("Plano fijado: la forma ya no cambia. «Otra tirada de contenido» (F5) y los dados vuelven a tirar solo el contenido.")
+	else:
+		_pedir_soltar()
+
+
+## Fija el plano del mapa que se ve (lo que devuelve `foto_plano()`). false si no había nada que fijar.
+func _fijar_plano() -> bool:
+	if not _plano.is_empty():
+		return false
+	if _sucio:
+		_regenerar()
+	if _gen == null:
+		return false
+	var f: Dictionary = _gen.foto_plano()
+	if f.is_empty():
+		return false
+	_plano = f
+	_sucio = true
+	_actualizar_candado()
+	return true
+
+
+## Lo llama cada retoque a mano ANTES de cambiar nada (pintar, poner, mover, enlazar, tocar una sala): el primero fija el plano solo, y `_decir` lo cuenta.
+func _fijar_por_retoque() -> void:
+	if _plano.is_empty() and _fijar_plano():
+		_fijado_al_retocar = true
+
+
+func _pedir_soltar() -> void:
+	var cuantos: String = _texto_recuento()
+	if cuantos == "":
+		_soltar_plano()
+		return
+	var n: int = 0
+	for v in _recuento_retoques().values():
+		n += int(v)
+	_pedir_perder("Soltar el plano",
+		"Hay %d retoques (%s).\n\nAl soltar el plano no cambia nada todavía. Pero al cambiar la forma o la semilla, el mapa se rehace y se intentarán llevar al plano nuevo:\n· lo de cada sala (puzles a mano, tiradas, salas fijas o vacías, títulos) pasa a la sala que quede en el mismo sitio;\n· lo pintado, los enlaces y lo movido esperan en «Retoques sin sitio» (panel derecho) para volver a aplicarlo o quitarlo;\n· nada se borra sin que lo digas. Ctrl+Z lo deshace.\n\n¿Soltar el plano?" % [n, cuantos],
+		_soltar_plano, Callable(), "Soltar")
+
+
+func _soltar_plano() -> void:
+	_plano = {}
+	_sucio = true
+	_actualizar_candado()
+	_decir("Plano libre: la forma y la semilla vuelven a cambiar el mapa. Los retoques se llevarán al plano nuevo cuando cambies algo.")
+
+
+## El botón del candado, el de «Otra semilla», los dados, el aviso de mapa antiguo y los controles de forma, según el estado.
+func _actualizar_candado() -> void:
+	if _btn_candado == null:
+		return
+	var fijo: bool = not _plano.is_empty()
+	_btn_candado.text = "■ Plano fijado" if fijo else "□ Plano libre"
+	var caja: StyleBoxFlat = StyleBoxFlat.new()
+	caja.bg_color = Color(0.62, 0.45, 0.12) if fijo else Color(0.25, 0.24, 0.23)
+	caja.border_color = Color(0.95, 0.78, 0.3) if fijo else Color(0.5, 0.5, 0.5)
+	caja.set_border_width_all(2)
+	caja.set_corner_radius_all(4)
+	caja.set_content_margin_all(5)
+	for estilo in ["normal", "hover", "pressed", "focus"]:
+		_btn_candado.add_theme_stylebox_override(estilo, caja)
+	_btn_candado.tooltip_text = ("PLANO FIJADO: las paredes, las salas y sus números ya no cambian (se guarda en el .txt al exportar).\nLos controles de forma están apagados. F5 es «Otra tirada de contenido».\nPúlsalo para SOLTAR el plano (si hay retoques, te pregunta antes)." if fijo else
+		"PLANO LIBRE: la forma sale de la semilla y de los parámetros de forma.\nPúlsalo para FIJAR el plano tal como se ve. El primer retoque a mano (pintar, poner, mover, enlazar o tocar una sala) lo fija solo.")
+	_btn_semilla.text = "Otra tirada de contenido (F5)" if fijo else "Otra semilla (F5)"
+	_btn_semilla.tooltip_text = ("Vuelve a tirar TODO el contenido (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) sin tocar el plano,\nlo puesto a mano ni las salas fijadas. Para una sola etapa, los dados de la pestaña Mapa." if fijo else
+		"Otra semilla: genera otro mapa con los mismos parámetros. Los retoques de cada sala se llevan a la sala del mismo sitio;\nlos que no encajen esperan en «Retoques sin sitio».")
+	for k in _controles:
+		if not _es_forma(String(k)):
+			continue
+		var c: Control = _controles[k]
+		if c is SpinBox:
+			(c as SpinBox).editable = not fijo
+		elif c is LineEdit:
+			(c as LineEdit).editable = not fijo
+		elif c is BaseButton:
+			(c as BaseButton).disabled = fijo
+		c.tooltip_text = (AYUDA_PLANO_FIJADO + String(_ayudas.get(k, ""))) if fijo else String(_ayudas.get(k, ""))
+	_actualizar_dados()
+
+
+## Los dados por etapa: debajo del título CONTENIDO de la pestaña «Mapa». Cada uno sube 1 la tirada de su grupo; el «0» (o clic derecho) la devuelve a 0.
+func _fila_dados(lista: VBoxContainer) -> void:
+	lista.add_child(_rotulo_pz("Otra tirada de una sola parte del contenido (el plano no cambia). El número es la tirada; «0» o clic derecho la devuelve a la de serie.", Color(0.75, 0.75, 0.75), 12))
+	var rejilla: GridContainer = GridContainer.new()
+	rejilla.columns = 2
+	for et in ETAPAS_DADO:
+		var grupo: String = String(et[0])
+		var fila: HBoxContainer = HBoxContainer.new()
+		fila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var b: Button = _boton(fila, "", func() -> void: _tirar_etapa(grupo, false), "")
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.gui_input.connect(func(ev: InputEvent) -> void:
+			if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and (ev as InputEventMouseButton).pressed:
+				_tirar_etapa(grupo, true))
+		var cero: Button = _boton(fila, "0", func() -> void: _tirar_etapa(grupo, true), "")
+		_dados[grupo] = [b, cero, String(et[1]), String(et[2])]
+		rejilla.add_child(fila)
+	lista.add_child(rejilla)
+
+
+func _actualizar_dados() -> void:
+	var v2: bool = _es_v2()
+	var sem: Dictionary = _par.get("semillas", {}) if _par.get("semillas", {}) is Dictionary else {}
+	for grupo in _dados:
+		var d: Array = _dados[grupo]
+		var n: int = int(sem.get(grupo, 0))
+		(d[0] as Button).text = "⚄ %s · tirada %d" % [String(d[2]), n]
+		(d[0] as Button).disabled = not v2
+		(d[1] as Button).disabled = not v2 or n == 0
+		var por_que: String = "" if v2 else "APAGADO: este mapa es antiguo (un solo dado para todo). Pásalo a dados por etapa con el aviso del panel derecho.\n\n"
+		(d[0] as Button).tooltip_text = por_que + String(d[3]) + "\n\nClic: tirada siguiente (ahora la %d). Clic derecho: vuelve a la 0." % n
+		(d[1] as Button).tooltip_text = por_que + "Vuelve la tirada de «%s» a la de serie (0)." % String(d[2])
+	if _aviso_v != null:
+		_aviso_v.visible = not v2
+
+
+## Sube en 1 (o devuelve a 0) la tirada de un grupo de `semillas`.
+func _tirar_etapa(grupo: String, a_cero: bool) -> void:
+	if not _es_v2():
+		_decir("Este mapa es antiguo (un solo dado): pásalo a dados por etapa (aviso del panel derecho) para tirar solo una parte.")
+		return
+	var sem: Dictionary = (_par.get("semillas", {}) as Dictionary).duplicate()
+	var n: int = 0 if a_cero else int(sem.get(grupo, 0)) + 1
+	if n == 0:
+		sem.erase(grupo)
+	else:
+		sem[grupo] = n
+	if sem.is_empty():
+		_par.erase("semillas")
+	else:
+		_par["semillas"] = sem
+	_sucio = true
+	_decir(("«%s»: tirada %d." % [grupo, n]) if n > 0 else ("«%s»: de vuelta a la tirada de serie." % grupo))
+
+
+## Aviso de mapa antiguo → «Pasar a dados por etapa», con confirmación.
+func _pedir_v2() -> void:
+	_pedir_perder("Pasar a dados por etapa",
+		"Este mapa usa un solo dado para todo el contenido: cambiar las charcas recoloca los enemigos, y no se puede volver a tirar una sola parte.\n\nCon dados por etapa, cada parte (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) y cada sala tiene el suyo.\n\nOJO: al pasar, el reparto del contenido CAMBIA UNA VEZ (otros enemigos, puzles repartidos solos, jarrones…). El plano y lo puesto a mano se quedan.\nSe puede deshacer con Ctrl+Z.\n\n¿Pasar a dados por etapa?",
+		func() -> void:
+			_par["v"] = 2
+			_sucio = true
+			_decir("Mapa pasado a dados por etapa: el contenido se ha repartido de nuevo una vez. Ya puedes usar los dados y las acciones de sala."),
+		Callable(), "Pasar")
+
+
+# --- retoques sin sitio (3/12) ---
+
+## La lista de retoques que esperan sitio (vive en `_par`, así entra en deshacer y viaja en el .txt). Cada uno: {tipo, sala (los de una sala), valor, motivo}.
+## Tipos: casillas · enlaces · movidos (los de un plano anterior, en bloque) · movido · anadido · aparicion (los que devuelve el generador) · puzle · tirada · fija ·
+## vacia · titulo (los de una sala que no ha encontrado pareja en el plano nuevo). Todo en tipos de JSON (las casillas, «x,y»).
+func _sin_sitio() -> Array:
+	var l: Variant = _par.get(CLAVE_SIN_SITIO, [])
+	return l if l is Array else []
+
+
+func _poner_sin_sitio(l: Array) -> void:
+	if l.is_empty():
+		_par.erase(CLAVE_SIN_SITIO)
+	else:
+		_par[CLAVE_SIN_SITIO] = l
+
+
+static func _xy(c: Vector2i) -> String:
+	return "%d,%d" % [c.x, c.y]
+
+
+static func _de_xy(t: String) -> Vector2i:
+	var p: PackedStringArray = t.split(",")
+	return Vector2i(p[0].to_int(), p[1].to_int()) if p.size() == 2 else Vector2i(-1, -1)
+
+
+## Las salas con algo propio: tirada distinta de 0, fijadas o vacías.
+func _ids_con_estado() -> Array:
+	var ids: Array = []
+	for k in (_par.get("tiradas", {}) as Dictionary):
+		if int(_par["tiradas"][k]) != 0 and not ids.has(int(k)):
+			ids.append(int(k))
+	for k in (_par.get("salas_fijas", {}) as Dictionary):
+		if not ids.has(int(k)):
+			ids.append(int(k))
+	for k in (_par.get("salas_vacias", []) as Array):
+		if not ids.has(int(k)):
+			ids.append(int(k))
+	return ids
+
+
+## La forma va a cambiar (otra semilla, o un parámetro de forma con el plano libre): lo que va por CASILLA (lo pintado, lo movido) y los enlaces de puertas
+## no significan nada en el plano nuevo: esperan en «Retoques sin sitio» para volver a aplicarlos o quitarlos. Lo de cada SALA se lleva después
+## (`_llevar_retoques`), y lo añadido a mano se queda (el generador lo pone en la casilla válida más cercana).
+func _apartar_retoques_de_plano(por_que: String) -> void:
+	var sin: Array = _sin_sitio().duplicate(true)
+	var n: int = 0
+	if not _retoques.is_empty():
+		var v: Dictionary = {}
+		for c in _retoques:
+			v[_xy(c)] = String(_retoques[c])
+		sin.append({"tipo": "casillas", "valor": v, "motivo": "pintadas sobre el plano anterior"})
+		n += 1
+		_retoques.clear()
+	if not _enlaces.is_empty():
+		sin.append({"tipo": "enlaces", "valor": _enlaces.duplicate(), "motivo": "las puertas y los activadores del plano nuevo pueden ser otros"})
+		n += 1
+		_enlaces.clear()
+	if not _movidos.is_empty():
+		var vm: Dictionary = {}
+		for de in _movidos:
+			vm[_xy(de)] = _xy(_movidos[de])
+		sin.append({"tipo": "movidos", "valor": vm, "motivo": "movidos en el plano anterior"})
+		n += 1
+		_movidos.clear()
+	_poner_sin_sitio(sin)
+	_reanclar_pendiente = true
+	if n > 0:
+		_decir("%s: el mapa se rehace. Lo pintado, los enlaces y lo movido esperan en «Retoques sin sitio» (panel derecho); lo de cada sala se lleva a la sala del mismo sitio." % por_que)
+
+
+## Tras regenerar con otra forma: empareja las salas de antes con las de ahora (`reanclar`, por posición) y lleva a su sala nueva los retoques de cada sala.
+## Los que no tienen pareja van a «Retoques sin sitio». true si algo ha cambiado (y hay que volver a generar con los retoques ya en su sitio).
+func _llevar_retoques(viejas: Array) -> bool:
+	var r: Dictionary = Generador.reanclar(viejas, _mapa["salas"])
+	var pares: Dictionary = r["pares"]
+	var antes: String = var_to_str([_puzles, _par.get("tiradas"), _par.get("salas_fijas"), _par.get("salas_vacias"), _par.get("titulos_claros"), _apariciones, _sin_sitio()])
+	var sin: Array = _sin_sitio().duplicate(true)
+	var motivo: String = "en el plano nuevo no hay ninguna sala donde estaba la sala %d"
+	# Puzles puestos a mano (sala → plantilla).
+	var pz: Dictionary = {}
+	for sid in _puzles:
+		if pares.has(int(sid)):
+			pz[int(pares[int(sid)])] = _puzles[sid]
+		else:
+			sin.append({"tipo": "puzle", "sala": int(sid), "valor": String(_puzles[sid]), "motivo": motivo % int(sid)})
+	_puzles = pz
+	# Tiradas y salas fijadas («id» → valor).
+	for par_t in [["tiradas", "tirada"], ["salas_fijas", "fija"]]:
+		var d: Variant = _par.get(String(par_t[0]), {})
+		if not d is Dictionary or (d as Dictionary).is_empty():
+			continue
+		var nuevo: Dictionary = {}
+		for k in d:
+			if pares.has(int(k)):
+				nuevo[str(int(pares[int(k)]))] = d[k]
+			else:
+				sin.append({"tipo": String(par_t[1]), "sala": int(k), "valor": d[k], "motivo": motivo % int(k)})
+		if nuevo.is_empty():
+			_par.erase(String(par_t[0]))
+		else:
+			_par[String(par_t[0])] = nuevo
+	# Salas vacías.
+	var vac: Variant = _par.get("salas_vacias", [])
+	if vac is Array and not (vac as Array).is_empty():
+		var nv: Array = []
+		for x in vac:
+			if pares.has(int(x)):
+				nv.append(int(pares[int(x)]))
+			else:
+				sin.append({"tipo": "vacia", "sala": int(x), "valor": true, "motivo": motivo % int(x)})
+		if nv.is_empty():
+			_par.erase("salas_vacias")
+		else:
+			_par["salas_vacias"] = nv
+	# Títulos de claros («3=El arroyo;5=Los tres fuegos»).
+	var tit: String = String(_par.get("titulos_claros", ""))
+	if tit.strip_edges() != "":
+		var partes: PackedStringArray = PackedStringArray()
+		for trozo in tit.split(";", false):
+			var kv: PackedStringArray = trozo.split("=", true, 1)
+			if kv.size() == 2 and kv[0].strip_edges().is_valid_int():
+				var id_t: int = kv[0].strip_edges().to_int()
+				if pares.has(id_t):
+					partes.append("%d=%s" % [int(pares[id_t]), kv[1].strip_edges()])
+				else:
+					sin.append({"tipo": "titulo", "sala": id_t, "valor": kv[1].strip_edges(), "motivo": motivo % id_t})
+			else:
+				partes.append(trozo)
+		_par["titulos_claros"] = ";".join(partes)
+		_poner_control("titulos_claros", _par["titulos_claros"])
+	# Cofres que aparecen al resolver el puzle de una sala (`pz<sala>`).
+	for ap in _apariciones:
+		var quedan: Array = []
+		for e in ap["enemigos"]:
+			var t: String = String(e)
+			if not t.begins_with("pz"):
+				quedan.append(t)
+			elif pares.has(t.substr(2).to_int()):
+				quedan.append("pz%d" % int(pares[t.substr(2).to_int()]))
+			else:
+				sin.append({"tipo": "aparicion", "valor": {"cofre": String(ap["cofre"]), "extremo": t}, "motivo": motivo % t.substr(2).to_int()})
+		ap["enemigos"] = quedan
+	_apariciones = _apariciones.filter(func(ap: Dictionary) -> bool: return not (ap["enemigos"] as Array).is_empty())
+	_poner_sin_sitio(sin)
+	if _sala_sel >= 0:
+		_sala_sel = int(pares.get(_sala_sel, -1))
+	return antes != var_to_str([_puzles, _par.get("tiradas"), _par.get("salas_fijas"), _par.get("salas_vacias"), _par.get("titulos_claros"), _apariciones, _sin_sitio()])
+
+
+## Tras regenerar: lo que el generador no ha podido colocar (`huerfanos`: movidos y cofres enlazados) y lo añadido a mano que no ha encontrado casilla pasan a
+## «Retoques sin sitio» en vez de perderse (la herramienta se queda con lo que de verdad se hizo). Los puzles a mano que no caben NO se copian: siguen pedidos
+## y la lista los enseña aparte (`_puzles_sin_sitio`).
+func _recoger_huerfanos(anadidos_pedidos: Array) -> void:
+	var sin: Array = _sin_sitio().duplicate(true)
+	var vistos: Dictionary = {}
+	for h in sin:
+		vistos[var_to_str([h.get("tipo"), h.get("valor")])] = true
+	var nuevos: Array = []
+	for h in _mapa.get("huerfanos", []):
+		var e: Dictionary = {}
+		match String(h["tipo"]):
+			"movido":
+				var a: Variant = h.get("a", Vector2i(-1, -1))
+				e = {"tipo": "movido", "valor": {"de": String(h["clave"]), "a": _xy(a) if a is Vector2i else String(a)}, "motivo": String(h.get("motivo", ""))}
+			"aparicion":
+				e = {"tipo": "aparicion", "valor": {"cofre": String(h["clave"]), "extremo": String(h.get("extremo", ""))}, "motivo": String(h.get("motivo", ""))}
+		if not e.is_empty():
+			nuevos.append(e)
+	var indices: Variant = _gen.get("_indice_hecho") if _gen != null else null
+	if indices is Array:
+		for i in range(mini((indices as Array).size(), anadidos_pedidos.size())):
+			if int(indices[i]) < 0:
+				var a2: Dictionary = (anadidos_pedidos[i] as Dictionary).duplicate()
+				a2["c"] = _xy(a2["c"])
+				nuevos.append({"tipo": "anadido", "valor": a2, "motivo": "no hay ninguna casilla válida cerca de donde estaba"})
+	for e in nuevos:
+		var clave: String = var_to_str([e["tipo"], e["valor"]])
+		if not vistos.has(clave):
+			vistos[clave] = true
+			sin.append(e)
+	_poner_sin_sitio(sin)
+
+
+## Los puzles puestos a mano (o de una sala fijada) que el generador no ha podido poner: siguen pedidos; se enseñan con los retoques sin sitio.
+func _puzles_sin_sitio() -> Array:
+	var res: Array = []
+	if _mapa.is_empty():
+		return res
+	for h in _mapa.get("huerfanos", []):
+		if String(h["tipo"]) == "puzle":
+			res.append({"tipo": "puzle_pedido", "sala": String(h["clave"]).to_int(), "valor": String(h.get("puzle", "")), "motivo": String(h.get("motivo", ""))})
+	return res
+
+
+func _titulo_puzle(cid: String) -> String:
+	var cat: Dictionary = Catalogo.todos()
+	if cat.has(cid):
+		return String(cat[cid]["titulo"])
+	if cid == Generador.CAMPAMENTO:
+		return Generador.CAMPAMENTO_TITULO
+	if Generador.JEFES.has(cid):
+		return String(Generador.JEFES[cid]["titulo"])
+	return cid
+
+
+## Un retoque sin sitio, dicho para leerlo.
+func _desc_sin_sitio(h: Dictionary) -> String:
+	var v: Variant = h.get("valor")
+	var sala: int = int(h.get("sala", -1))
+	var t: String = ""
+	match String(h["tipo"]):
+		"casillas":
+			t = _pl((v as Dictionary).size(), "casilla pintada a mano", "casillas pintadas a mano")
+		"enlaces":
+			t = _pl((v as Dictionary).size(), "enlace de puerta o puente cambiado a mano", "enlaces de puertas o puentes cambiados a mano")
+		"movidos":
+			t = _pl((v as Dictionary).size(), "objeto movido a mano", "objetos movidos a mano")
+		"movido":
+			var de: Vector2i = _de_xy(String(v["de"]))
+			var a: Vector2i = _de_xy(String(v["a"]))
+			t = "Lo movido de (%d, %d) a (%d, %d)" % [de.x, de.y, a.x, a.y]
+		"anadido":
+			var c: Vector2i = _de_xy(String(v["c"]))
+			var nombre: String = String(v["tipo"])
+			if String(v["que"]) == "enemigo" and Generador.ENEMIGOS.has(nombre):
+				nombre = String(Generador.ENEMIGOS[nombre]["titulo"])
+			elif String(v["que"]) == "cofre" and Generador.COFRES.has(nombre):
+				nombre = "cofre " + String(Generador.COFRES[nombre]["titulo"]).to_lower()
+			elif String(v["que"]) == "salida":
+				nombre = "salida a " + nombre
+			t = "%s añadido a mano en (%d, %d)" % [_mayus(nombre), c.x, c.y]
+		"aparicion":
+			var ex: String = String(v.get("extremo", ""))
+			t = "Cofre «%s» que aparecía %s" % [String(v["cofre"]), ("al resolver el puzle de la sala " + ex.substr(2)) if ex.begins_with("pz") else ("al caer un enemigo" if ex != "" else "al caer sus enemigos")]
+		"puzle", "puzle_pedido":
+			t = "Puzle «%s» de la sala %d" % [_titulo_puzle(String(v)), sala]
+		"tirada":
+			t = "Tirada %d de la sala %d" % [int(v), sala]
+		"fija":
+			t = "Sala %d fijada (su contenido congelado)" % sala
+		"vacia":
+			t = "Sala %d dejada vacía" % sala
+		"titulo":
+			t = "Título «%s» de la sala %d" % [String(v), sala]
+		_:
+			t = String(h["tipo"])
+	return t + ("\n   " + String(h.get("motivo", "")) if String(h.get("motivo", "")) != "" else "")
+
+
+func _quitar_sin_sitio(i: int) -> void:
+	var sin: Array = _sin_sitio().duplicate(true)
+	if i < 0 or i >= sin.size():
+		return
+	var desc: String = _desc_sin_sitio(sin[i]).split("\n")[0]
+	sin.remove_at(i)
+	_poner_sin_sitio(sin)
+	_sucio = true
+	_decir("Quitado de la lista: %s." % desc)
+
+
+## «Volver a aplicar» (lo que va por casilla o por id) o «Llevar a la sala…» (lo de una sala): el retoque vuelve a su sitio y sale de la lista.
+func _recolocar_sin_sitio(i: int, sala: int = -1) -> void:
+	var sin: Array = _sin_sitio().duplicate(true)
+	if i < 0 or i >= sin.size():
+		return
+	_fijar_por_retoque()
+	var h: Dictionary = sin[i]
+	var v: Variant = h.get("valor")
+	match String(h["tipo"]):
+		"casillas":
+			for k in v:
+				_retoques[_de_xy(String(k))] = String(v[k])
+		"enlaces":
+			for k in v:
+				_enlaces[String(k)] = String(v[k])
+		"movidos":
+			for k in v:
+				_movidos[_de_xy(String(k))] = _de_xy(String(v[k]))
+		"movido":
+			_movidos[_de_xy(String(v["de"]))] = _de_xy(String(v["a"]))
+		"anadido":
+			var a: Dictionary = (v as Dictionary).duplicate()
+			a["c"] = _de_xy(String(a["c"]))
+			_anadidos.append(a)
+		"puzle":
+			_puzles[sala] = String(v)
+		"tirada":
+			var tir: Dictionary = (_par.get("tiradas", {}) as Dictionary).duplicate()
+			tir[str(sala)] = int(v)
+			_par["tiradas"] = tir
+		"fija":
+			var fij: Dictionary = (_par.get("salas_fijas", {}) as Dictionary).duplicate()
+			fij[str(sala)] = v
+			_par["salas_fijas"] = fij
+		"vacia":
+			var vac: Array = (_par.get("salas_vacias", []) as Array).duplicate()
+			if not vac.has(sala):
+				vac.append(sala)
+			_par["salas_vacias"] = vac
+		"titulo":
+			_par["titulos_claros"] = (String(_par.get("titulos_claros", "")) + ";%d=%s" % [sala, String(v)]).trim_prefix(";")
+			_poner_control("titulos_claros", _par["titulos_claros"])
+		_:
+			return
+	sin.remove_at(i)
+	_poner_sin_sitio(sin)
+	_sucio = true
+	_decir(("Llevado a la sala %d. Si no encaja, volverá a esta lista." % sala) if sala >= 0 else "Vuelto a aplicar. Si algo no encaja, volverá a esta lista o lo dirá el aviso amarillo.")
+
+
+## Un puzle pedido que no cabe: quitarlo de su sala o llevarlo a otra.
+func _mover_puzle_pedido(de: int, a: int) -> void:
+	_fijar_por_retoque()
+	if _puzles.has(de):
+		var cid: String = String(_puzles[de])
+		_puzles.erase(de)
+		if a >= 0:
+			_puzles[a] = cid
+	else:
+		var fij: Dictionary = (_par.get("salas_fijas", {}) as Dictionary).duplicate()
+		if fij.get(str(de)) is Dictionary:
+			var f: Dictionary = (fij[str(de)] as Dictionary).duplicate()
+			var cid2: String = String(f.get("puzle", ""))
+			f.erase("puzle")
+			fij[str(de)] = f
+			_par["salas_fijas"] = fij
+			if a >= 0 and cid2 != "":
+				_puzles[a] = cid2
+	_sucio = true
+	_decir(("Puzle llevado de la sala %d a la sala %d." % [de, a]) if a >= 0 else "Puzle quitado de la sala %d." % de)
+
+
+## La lista «Retoques sin sitio (N)» del panel derecho (oculta si no hay ninguno).
+func _refrescar_sin_sitio() -> void:
+	if _panel_sin_sitio == null:
+		return
+	_vaciar(_panel_sin_sitio)
+	var sin: Array = _sin_sitio()
+	var pedidos: Array = _puzles_sin_sitio()
+	var n: int = sin.size() + pedidos.size()
+	_panel_sin_sitio.visible = n > 0
+	if n == 0:
+		return
+	var tit: Label = _rotulo_pz("RETOQUES SIN SITIO (%d)" % n, Color(1.0, 0.6, 0.4), 14)
+	tit.tooltip_text = "Retoques que no encajan en el mapa que ves (cambió la forma, o ya no hay nada en su casilla). No se borran solos:\nquítalos, vuelve a aplicarlos o llévalos a otra sala. Se guardan con el mapa al exportar."
+	tit.mouse_filter = Control.MOUSE_FILTER_PASS
+	_panel_sin_sitio.add_child(tit)
+	var lista: VBoxContainer = VBoxContainer.new()
+	var marco: ScrollContainer = ScrollContainer.new()
+	marco.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	marco.custom_minimum_size = Vector2(0, mini(220, 58 * n))
+	marco.add_child(lista)
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_panel_sin_sitio.add_child(marco)
+	var de_sala: Array[String] = ["puzle", "tirada", "fija", "vacia", "titulo"]
+	for i in range(sin.size() + pedidos.size()):
+		var h: Dictionary = sin[i] if i < sin.size() else pedidos[i - sin.size()]
+		var tipo: String = String(h["tipo"])
+		var fila: HBoxContainer = HBoxContainer.new()
+		var t: Label = _rotulo_pz(_desc_sin_sitio(h), Color(0.92, 0.92, 0.92), 12)
+		t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fila.add_child(t)
+		if tipo == "puzle_pedido":
+			var sid: int = int(h["sala"])
+			var llevar: OptionButton = _desplegable_salas("Llevar a la sala…")
+			llevar.tooltip_text = "Pide este puzle en otra sala libre (y lo quita de la sala %d)." % sid
+			llevar.item_selected.connect(func(k: int) -> void: _mover_puzle_pedido(sid, int(llevar.get_item_metadata(k))))
+			fila.add_child(llevar)
+			_boton(fila, "Quitar", func() -> void: _mover_puzle_pedido(sid, -1), "Deja de pedir este puzle en la sala %d." % sid)
+		else:
+			var idx: int = i
+			if de_sala.has(tipo):
+				var llevar2: OptionButton = _desplegable_salas("Llevar a la sala…")
+				if tipo != "puzle":
+					# (tiradas, fijas, vacías y títulos valen en cualquier sala, también en las que tienen papel)
+					llevar2.clear()
+					llevar2.add_item("Llevar a la sala…")
+					llevar2.set_item_metadata(0, -1)
+					for s in _mapa["salas"]:
+						llevar2.add_item(_nombre_sala(s))
+						llevar2.set_item_metadata(llevar2.item_count - 1, int(s["id"]))
+				llevar2.tooltip_text = "Pone este retoque en la sala elegida del mapa que ves (el número es el que lleva pintado)."
+				llevar2.item_selected.connect(func(k: int) -> void:
+					if int(llevar2.get_item_metadata(k)) >= 0:
+						_recolocar_sin_sitio(idx, int(llevar2.get_item_metadata(k))))
+				fila.add_child(llevar2)
+			elif tipo != "aparicion":
+				_boton(fila, "Volver a aplicar", func() -> void: _recolocar_sin_sitio(idx), "Lo vuelve a poner tal cual en este mapa (en las mismas casillas o con los mismos ids).\nSi no encaja, el aviso amarillo lo dice o vuelve a esta lista.")
+			_boton(fila, "Quitar", func() -> void: _quitar_sin_sitio(idx), "Lo borra de la lista (Ctrl+Z lo recupera).")
+		lista.add_child(fila)
+
+
+# --- la sala elegida (3/12) ---
+
+func _sala_por_id(id: int) -> Dictionary:
+	if _mapa.is_empty():
+		return {}
+	for s in _mapa["salas"]:
+		if int(s["id"]) == id:
+			return s
+	return {}
+
+
+## El candado, el rayado y el punto de cada sala, y la sala elegida, para la vista.
+func _actualizar_estado_salas() -> void:
+	var est: Dictionary = {}
+	var tir: Dictionary = _par.get("tiradas", {}) if _par.get("tiradas", {}) is Dictionary else {}
+	var fij: Dictionary = _par.get("salas_fijas", {}) if _par.get("salas_fijas", {}) is Dictionary else {}
+	var vac: Array = _par.get("salas_vacias", []) if _par.get("salas_vacias", []) is Array else []
+	for id in _ids_con_estado():
+		est[int(id)] = {"fija": fij.has(str(id)), "vacia": vac.has(id) or vac.has(float(id)), "tirada": int(tir.get(str(id), 0))}
+	if _vista != null:
+		_vista.estado_salas = est
+		_vista.sala_sel = _sala_sel
+		_vista.queue_redraw()
+
+
+func _al_clicar_sala(c: Vector2i) -> void:
+	if _sucio:
+		_regenerar()
+	if _gen == null:
+		return
+	_sala_sel = _gen.sala_en(c)
+	_refrescar_sala()
+	_actualizar_estado_salas()
+	if _sala_sel >= 0:
+		_decir("Sala %d elegida: sus acciones están en el panel derecho (o con clic derecho sobre ella)." % _sala_sel)
+	else:
+		_decir("Ahí no hay ninguna sala (es pasillo o pared).")
+
+
+## Clic derecho sin arrastrar: elige la sala y abre su menú, con las mismas acciones que el panel.
+func _al_menu_sala(c: Vector2i, pos: Vector2) -> void:
+	if _sucio:
+		_regenerar()
+	if _gen == null:
+		return
+	var id: int = _gen.sala_en(c)
+	if id < 0:
+		return
+	_sala_sel = id
+	_menu_sala_id = id
+	_refrescar_sala()
+	_actualizar_estado_salas()
+	_llenar_menu_sala(id)
+	_menu_sala.popup(Rect2i(Vector2i(pos), Vector2i.ZERO))
+
+
+## Lo que hay en la sala y qué se puede hacer con ella: {papel, puzle, a_mano, tirada, fija, vacia, puede_puzle}.
+func _info_sala(id: int) -> Dictionary:
+	var s: Dictionary = _sala_por_id(id)
+	var rol: String = String(s.get("rol", ""))
+	var tir: Dictionary = _par.get("tiradas", {}) if _par.get("tiradas", {}) is Dictionary else {}
+	var vac: Array = _par.get("salas_vacias", []) if _par.get("salas_vacias", []) is Array else []
+	return {"papel": String(ROLES[rol][0]) if ROLES.has(rol) else "sala libre", "rol": rol, "puzle": String((_mapa["puzles"] as Dictionary).get(id, "")),
+		"a_mano": _puzles.has(id), "tirada": int(tir.get(str(id), 0)), "fija": (_par.get("salas_fijas", {}) as Dictionary).has(str(id)),
+		"vacia": vac.has(id) or vac.has(float(id)), "puede_puzle": ["", "puzle", "grande", "campamento", "jefe"].has(rol)}
+
+
+func _llenar_menu_sala(id: int) -> void:
+	var info: Dictionary = _info_sala(id)
+	var v2: bool = _es_v2()
+	var no_v2: String = "Apagado: este mapa es antiguo (un solo dado). Pásalo a dados por etapa con el aviso del panel derecho."
+	_menu_sala.clear()
+	_menu_sala.add_separator("Sala %d · %s" % [id, String(info["papel"])])
+	_menu_sala.add_item("Otra tirada (ahora %d)" % int(info["tirada"]), 1)
+	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, no_v2 if not v2 else "Vuelve a tirar los enemigos, la charca, los braseros y los jarrones de ESTA sala (si es de puzle repartido solo, también su puzle).\nLas demás salas no cambian.")
+	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
+	if int(info["tirada"]) != 0:
+		_menu_sala.add_item("Volver a la tirada 0", 2)
+		_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
+	_menu_sala.add_submenu_node_item("Otro puzle", _menu_otro, 100)
+	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not bool(info["puede_puzle"]))
+	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Elige otra plantilla del catálogo que quepa en esta sala (se pone a mano)." if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
+	if Catalogo.todos().has(String(info["puzle"])):
+		_menu_sala.add_item("Quitar puzle", 3)
+	_menu_sala.add_item("Volver a llenar" if bool(info["vacia"]) else "Dejar vacía", 4)
+	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
+	_menu_sala.add_item("Soltar sala" if bool(info["fija"]) else "Fijar sala", 5)
+	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
+	_menu_sala.add_item("Jugar desde aquí", 6)
+	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Abre el juego con la jugadora en la entrada de esta sala, con una copia temporal del nivel (no toca el nivel exportado).")
+
+
+func _al_elegir_menu_sala(i: int) -> void:
+	var info: Dictionary = _info_sala(_menu_sala_id)
+	match i:
+		1:
+			_accion_sala(_menu_sala_id, "tirada")
+		2:
+			_accion_sala(_menu_sala_id, "tirada_0")
+		3:
+			_accion_sala(_menu_sala_id, "quitar_puzle")
+		4:
+			_accion_sala(_menu_sala_id, "llenar" if bool(info["vacia"]) else "vaciar")
+		5:
+			_accion_sala(_menu_sala_id, "soltar" if bool(info["fija"]) else "fijar")
+		6:
+			_jugar_desde(_menu_sala_id)
+
+
+## «Otro puzle»: las plantillas que caben en la sala (`alternativas_para`, en su orden de preferencia), sin las que ya usan otras salas.
+func _llenar_otro_puzle(menu: PopupMenu, id: int) -> void:
+	menu.clear()
+	if _sucio:
+		_regenerar()
+	if _gen == null or id < 0:
+		return
+	var alt: Array = _gen.alternativas_para(id)
+	var usadas: Dictionary = {}
+	var puestos: Dictionary = _mapa["puzles"]
+	for sid in puestos:
+		if int(sid) != id:
+			usadas[String(puestos[sid])] = true
+	var actual: String = String(puestos.get(id, ""))
+	var cat: Dictionary = Catalogo.todos()
+	for cid in alt:
+		if usadas.has(String(cid)) or not cat.has(String(cid)):
+			continue
+		var e: Dictionary = cat[cid]
+		var val: String = String(e.get("validacion", "pendiente"))
+		menu.add_item("%s %s%s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), String(e["titulo"]), "   (la de ahora)" if String(cid) == actual else ""])
+		menu.set_item_metadata(menu.item_count - 1, String(cid))
+		var nec: String = Catalogo.necesita_dicho(e)
+		menu.set_item_tooltip(menu.item_count - 1, "%s · %d × %d casillas · necesita %s\nPlaytest: %s" % [String(cid), int(e["ancho"]), int(e["alto"]), nec if nec != "" else "ninguna runa", val])
+		menu.set_item_disabled(menu.item_count - 1, String(cid) == actual)
+	if menu.item_count == 0:
+		menu.add_item("(ninguna otra plantilla cabe en esta sala con estas runas)")
+		menu.set_item_disabled(0, true)
+
+
+## Las acciones de una sala (panel o menú): tirada, tirada_0, puzle (dato = plantilla), quitar_puzle, vaciar, llenar, fijar, soltar. Tocar una sala es un retoque:
+## el primero fija el plano.
+func _accion_sala(id: int, accion: String, dato: String = "") -> void:
+	if id < 0:
+		return
+	if ["tirada", "tirada_0", "vaciar", "llenar", "fijar", "soltar"].has(accion) and not _es_v2():
+		_decir("Este mapa es antiguo (un solo dado): pásalo a dados por etapa (aviso del panel derecho) para usar las acciones de sala.")
+		return
+	_fijar_por_retoque()
+	if _sucio:
+		_regenerar()
+	var tir: Dictionary = (_par.get("tiradas", {}) as Dictionary).duplicate()
+	var fij: Dictionary = (_par.get("salas_fijas", {}) as Dictionary).duplicate()
+	var vac: Array = (_par.get("salas_vacias", []) as Array).duplicate()
+	var dicho: String = ""
+	match accion:
+		"tirada":
+			tir[str(id)] = int(tir.get(str(id), 0)) + 1
+			dicho = "Sala %d: tirada %d (otros enemigos, charca y decorado; el resto del mapa no cambia)." % [id, int(tir[str(id)])]
+			if fij.has(str(id)):
+				dicho += " OJO: la sala está fijada; la tirada no se nota hasta que la sueltes."
+		"tirada_0":
+			tir.erase(str(id))
+			dicho = "Sala %d: de vuelta a su tirada de serie." % id
+		"puzle":
+			_puzles[id] = dato
+			if fij.get(str(id)) is Dictionary:
+				var f: Dictionary = (fij[str(id)] as Dictionary).duplicate()
+				f.erase("puzle")                 # la plantilla elegida a mano manda sobre la congelada
+				fij[str(id)] = f
+			dicho = "Sala %d: puzle «%s» puesto a mano. Las demás salas no usarán esa plantilla." % [id, _titulo_puzle(dato)]
+		"quitar_puzle":
+			if _puzles.has(id):
+				_puzles.erase(id)
+				dicho = "Sala %d: quitado el puzle puesto a mano (el reparto automático puede ponerle otro: «Dejar vacía» para que no)." % id
+			elif _gen != null:
+				# Uno repartido solo: la sala se fija SIN plantilla, para que el reparto no le ponga otra (lo dice la ayuda).
+				var f2: Dictionary = _gen.fijar_sala(id)
+				f2.erase("puzle")
+				fij[str(id)] = f2
+				dicho = "Sala %d: quitado su puzle; la sala queda FIJADA sin puzle para que el reparto no le ponga otro (otra sala libre puede recibirlo; baja «Puzles del catálogo» si no lo quieres)." % id
+		"vaciar":
+			if not vac.has(id):
+				vac.append(id)
+			dicho = "Sala %d vacía: sin puzle automático, enemigos, charca, braseros ni jarrones (ni campamento, jefe o activador automáticos). Lo puesto a mano se queda." % id
+		"llenar":
+			vac.erase(id)
+			vac.erase(float(id))
+			dicho = "Sala %d: vuelve a llenarse como las demás." % id
+		"fijar":
+			if _gen != null:
+				fij[str(id)] = _gen.fijar_sala(id)
+				dicho = "Sala %d FIJADA: su contenido ya no cambia con las tiradas globales ni con los dados (candado dorado en el mapa)." % id
+		"soltar":
+			fij.erase(str(id))
+			dicho = "Sala %d suelta: vuelve a cambiar con las tiradas." % id
+	for par_k in [["tiradas", tir], ["salas_fijas", fij]]:
+		if (par_k[1] as Dictionary).is_empty():
+			_par.erase(String(par_k[0]))
+		else:
+			_par[String(par_k[0])] = par_k[1]
+	if vac.is_empty():
+		_par.erase("salas_vacias")
+	else:
+		_par["salas_vacias"] = vac
+	_sucio = true
+	_decir(dicho)
+
+
+## El panel «Sala N» (panel derecho, encima de la leyenda). Sin sala elegida, una línea que dice cómo elegirla.
+func _refrescar_sala() -> void:
+	if _panel_sala == null:
+		return
+	_vaciar(_panel_sala)
+	var s: Dictionary = _sala_por_id(_sala_sel)
+	if s.is_empty():
+		_sala_sel = -1
+		_panel_sala.add_child(_rotulo_pz("Clic en una sala (pincel «ninguno») para elegirla y retocarla; clic derecho = su menú.", Color(0.7, 0.7, 0.7), 12))
+		return
+	var id: int = _sala_sel
+	var info: Dictionary = _info_sala(id)
+	var v2: bool = _es_v2()
+	var no_v2: String = "APAGADO: este mapa es antiguo (un solo dado). Pásalo a dados por etapa con el aviso de arriba.\n\n"
+	var cab: HBoxContainer = HBoxContainer.new()
+	var t: Label = _rotulo_pz("SALA %d · %s" % [id, String(info["papel"]).to_upper()], Color(0.1, 0.9, 1.0), 15)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cab.add_child(t)
+	_boton(cab, "✕", func() -> void:
+		_sala_sel = -1
+		_refrescar_sala()
+		_actualizar_estado_salas(), "Deja de elegir esta sala.")
+	_panel_sala.add_child(cab)
+	var pz: String = String(info["puzle"])
+	var linea: String = "Puzle: " + (("%s (%s)" % [_titulo_puzle(pz), "puesto a mano" if bool(info["a_mano"]) else "repartido solo"]) if pz != "" else "ninguno")
+	var estado: PackedStringArray = PackedStringArray()
+	if bool(info["fija"]):
+		estado.append("fijada")
+	if bool(info["vacia"]):
+		estado.append("vacía")
+	if int(info["tirada"]) != 0:
+		estado.append("tirada %d" % int(info["tirada"]))
+	if not estado.is_empty():
+		linea += "  ·  " + ", ".join(estado)
+	_panel_sala.add_child(_rotulo_pz(linea, Color(0.92, 0.92, 0.92), 13))
+	var f1: HBoxContainer = HBoxContainer.new()
+	var b_t: Button = _boton(f1, "Otra tirada (%d)" % int(info["tirada"]), func() -> void: _accion_sala(id, "tirada"),
+		(no_v2 if not v2 else "") + "Vuelve a tirar los enemigos, la charca, los braseros y los jarrones de ESTA sala (si su puzle lo repartió el generador, también el puzle).\nNo toca las demás salas ni el plano. Clic derecho: vuelve a la tirada 0.")
+	b_t.disabled = not v2
+	b_t.gui_input.connect(func(ev: InputEvent) -> void:
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and (ev as InputEventMouseButton).pressed:
+			_accion_sala(id, "tirada_0"))
+	var otro: MenuButton = MenuButton.new()
+	otro.text = "Otro puzle ▾"
+	otro.flat = false
+	otro.disabled = not bool(info["puede_puzle"])
+	otro.tooltip_text = ("Elige otra plantilla del catálogo que QUEPA en esta sala (✔ aceptada en playtest · ○ pendiente). Se pone a mano: el reparto no la usará en otras salas.\nSolo salen las que no usa ya otra sala y se pueden resolver con las runas elegidas."
+		if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
+	otro.about_to_popup.connect(func() -> void: _llenar_otro_puzle(otro.get_popup(), id))
+	otro.get_popup().id_pressed.connect(func(k: int) -> void:
+		var cid: Variant = otro.get_popup().get_item_metadata(otro.get_popup().get_item_index(k))
+		if cid != null and String(cid) != "":
+			_accion_sala(id, "puzle", String(cid)))
+	f1.add_child(otro)
+	if Catalogo.todos().has(pz):
+		_boton(f1, "Quitar puzle", func() -> void: _accion_sala(id, "quitar_puzle"),
+			"Quita el puzle de esta sala. Si lo puso el generador, la sala queda fijada sin puzle para que no le ponga otro\n(el reparto puede llevarlo a otra sala libre: baja «Puzles del catálogo» si no lo quieres).")
+	_panel_sala.add_child(f1)
+	var f2: HBoxContainer = HBoxContainer.new()
+	var b_v: Button = _boton(f2, "Volver a llenar" if bool(info["vacia"]) else "Dejar vacía", func() -> void: _accion_sala(id, "llenar" if bool(info["vacia"]) else "vaciar"),
+		(no_v2 if not v2 else "") + ("Vuelve a llenarla como las demás salas." if bool(info["vacia"]) else
+		"La deja SIN puzle automático, enemigos, charca, braseros ni jarrones. Tampoco recibe campamento, jefe ni el activador de una barrera.\nLo que pongas a mano sí se queda."))
+	b_v.disabled = not v2
+	var b_f: Button = _boton(f2, "Soltar sala" if bool(info["fija"]) else "Fijar sala", func() -> void: _accion_sala(id, "soltar" if bool(info["fija"]) else "fijar"),
+		(no_v2 if not v2 else "") + ("La suelta: vuelve a cambiar con las tiradas." if bool(info["fija"]) else
+		"Congela esta sala TAL COMO ESTÁ (su puzle, sus enemigos, su charca y su decorado): las tiradas globales y los dados ya no la cambian.\nNo recibe campamento, jefe ni activador automáticos (si ya tenía uno, ese papel pasa a otra sala).\nOjo: lo que pone el PAPEL de la sala (el cofre del tesoro, la llave…) sigue su propio dado, y una barrera nueva junto a ella puede tocarla."))
+	b_f.disabled = not v2
+	_boton(f2, "Jugar desde aquí", func() -> void: _jugar_desde(id),
+		"Abre el juego con la jugadora en la entrada de esta sala (como «Probar en el juego»). Usa una COPIA TEMPORAL del nivel: no toca el nivel exportado.\nLa copia se borra al volver a usar este botón o al cerrar la herramienta.")
+	_panel_sala.add_child(f2)
+
+
+# --- «Jugar desde aquí» (3/12) ---
+
+func _nombre_jugar() -> String:
+	return (PREFIJO_JUGAR + "_" + String(_par["nombre"])).substr(0, 40)
+
+
+## Borra las copias temporales de «Jugar desde aquí» (mapa, escena y sus .uid; también las que quedaran de otra vez).
+func _borrar_temporal_jugar() -> void:
+	for carpeta in [[Exportador.DIR_MAPAS, PREFIJO_JUGAR], [Exportador.DIR_ESCENAS, "Prueba" + PREFIJO_JUGAR]]:
+		var d: DirAccess = DirAccess.open(String(carpeta[0]))
+		if d == null:
+			continue
+		for f in d.get_files():
+			if f.begins_with(String(carpeta[1])):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(String(carpeta[0]) + f))
+	_jugar_nombre = ""
+
+
+## Escribe la copia temporal con el inicio llevado a la entrada de la sala `id` (mismo plano, mismos retoques, mismas tiradas). No lanza nada.
+## {ok, error, nombre, mapa, escena, casilla}.
+func _preparar_jugar_desde(id: int) -> Dictionary:
+	if _sucio:
+		_regenerar()
+	_borrar_temporal_jugar()
+	if _gen == null:
+		return {"ok": false, "error": "No hay mapa."}
+	var destino: Vector2i = _gen.casilla_de_entrada(id)
+	if destino.x < 0:
+		return {"ok": false, "error": "La sala %d no tiene ninguna casilla libre a la que se llegue desde el inicio." % id}
+	# El mismo mapa (mismo plano, retoques y tiradas) con otro nombre. El inicio NO se lleva con `movidos`: el generador no lo deja salir de su sala
+	# (está «atado»), así que se cambia la S de sitio en el resultado, que es lo que lee el juego (la letra S del plano).
+	var par: Dictionary = _par.duplicate(true)
+	par["nombre"] = _nombre_jugar()
+	var g2: RefCounted = Generador.new()
+	var m: Dictionary = g2.generar(par, _retoques, _enlaces, _puzles, _movidos, _anadidos, _apariciones, _gen.foto_plano())
+	var ini: Vector2i = m["inicio"]
+	var filas: PackedStringArray = (m["filas"] as PackedStringArray).duplicate()
+	if ini.x < 0 or filas[ini.y][ini.x] != "S" or filas[destino.y][destino.x] == "#":
+		return {"ok": false, "error": "No se ha podido llevar el inicio a la sala %d." % id}
+	filas[ini.y] = filas[ini.y].substr(0, ini.x) + "." + filas[ini.y].substr(ini.x + 1)
+	filas[destino.y] = filas[destino.y].substr(0, destino.x) + "S" + filas[destino.y].substr(destino.x + 1)
+	m["filas"] = filas
+	m["inicio"] = destino
+	for o in m["objetos"]:
+		if String(o["tipo"]) == "inicio":
+			o["c"] = destino
+	var puesto: Vector2i = destino
+	var res: Dictionary = Exportador.exportar(m)
+	if not bool(res["ok"]):
+		return {"ok": false, "error": String(res["error"])}
+	_jugar_nombre = String(par["nombre"])
+	return {"ok": true, "error": "", "nombre": _jugar_nombre, "mapa": Exportador.ruta_mapa(_jugar_nombre), "escena": Exportador.ruta_escena(_jugar_nombre), "casilla": puesto}
+
+
+func _jugar_desde(id: int) -> void:
+	var r: Dictionary = _preparar_jugar_desde(id)
+	if not bool(r["ok"]):
+		_decir("No se puede jugar desde la sala %d: %s" % [id, String(r["error"])])
+		return
+	var pid: int = OS.create_process(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), String(r["escena"])])
+	if pid <= 0:
+		_decir("Copia temporal escrita, pero no se pudo abrir el juego. Ábrela a mano: " + String(r["escena"]))
+		return
+	_decir("Jugando desde la sala %d (copia temporal «%s»: el nivel «%s» no se toca; se borra al volver a usarlo o al cerrar la herramienta)." % [id, String(r["nombre"]), String(_par["nombre"])])
 
 
 func _regenerar() -> void:
@@ -1239,7 +2309,18 @@ func _regenerar() -> void:
 		(f[0] as Control).visible = String(f[1]) == "" or String(f[1]) == String(_par["algoritmo"])
 	_tamano_automatico()
 	var t0: int = Time.get_ticks_usec()
-	_mapa = Generador.new().generar(_par, _retoques, _enlaces, _puzles, _movidos, _anadidos, _apariciones)
+	# 3/12 (fase 1): si cambia la forma con el plano libre, las salas de antes, para llevar sus retoques a las salas nuevas del mismo sitio.
+	var viejas: Array = (_mapa["salas"] as Array).duplicate(true) if _reanclar_pendiente and not _mapa.is_empty() else []
+	_reanclar_pendiente = false
+	var anadidos_pedidos: Array = _anadidos.duplicate(true)
+	_gen = Generador.new()
+	_mapa = _gen.generar(_par, _retoques, _enlaces, _puzles, _movidos, _anadidos, _apariciones, _plano)
+	if not viejas.is_empty() and _llevar_retoques(viejas):
+		_gen = Generador.new()                                    # (otra vez, ya con los retoques de cada sala en su sala nueva)
+		_mapa = _gen.generar(_par, _retoques, _enlaces, _puzles, _movidos, _anadidos, _apariciones, _plano)
+	_recoger_huerfanos(anadidos_pedidos)
+	if not _plano.is_empty() and (_mapa["plano"] as Dictionary).is_empty():
+		_decir("OJO: el plano fijado no cuadra con los parámetros (mira el error de la derecha): el mapa ha salido de la semilla. Suelta el plano y vuelve a fijarlo.")
 	_apariciones = []                                             # los enlaces enemigo → cofre que siguen valiendo, con los nombres ya al día
 	for ap in _mapa["apariciones"]:
 		_apariciones.append({"cofre": String(ap["cofre"]), "enemigos": (ap["enemigos"] as Array).duplicate()})
@@ -1254,6 +2335,12 @@ func _regenerar() -> void:
 	_refrescar_enemigos()
 	_refrescar_cofres()
 	_refrescar_salidas()
+	if _sala_por_id(_sala_sel).is_empty():
+		_sala_sel = -1
+	_refrescar_sala()
+	_refrescar_sin_sitio()
+	_actualizar_estado_salas()
+	_actualizar_candado()
 	_texto.text = Exportador.texto_mapa(_mapa)
 	var st: Dictionary = _mapa["stats"]
 	var l: PackedStringArray = PackedStringArray()
@@ -1314,8 +2401,11 @@ func _al_pintar(c: Vector2i) -> void:
 			_retoques.erase(c)
 			_sucio = true
 	elif String(_retoques.get(c, "")) != letra:
+		_fijar_por_retoque()
 		_retoques[c] = letra
 		_sucio = true
+		if _fijado_al_retocar:
+			_decir("Pintado sobre el plano fijado.")
 
 
 ## Pincel «puzle: …»: un clic en una sala le pone ese puzle del catálogo (o se lo quita). Si no cabe, el generador ajusta el suelo;
@@ -1325,6 +2415,7 @@ func _puzle_en(c: Vector2i, cid: String) -> void:
 		if not (s["rect"] as Rect2i).has_point(c):
 			continue
 		var sid: int = int(s["id"])
+		_fijar_por_retoque()
 		if cid == "":
 			if _puzles.has(sid):
 				_puzles.erase(sid)
@@ -1358,6 +2449,7 @@ func _enlazar_en(c: Vector2i) -> void:
 				_decir("El cofre de la llave no se enlaza: ya aparece al limpiar su sala.")
 				return
 			var cofre: String = _extremo_de(o)
+			_fijar_por_retoque()
 			var hecho: bool = false
 			for ap in _apariciones:
 				if String(ap["cofre"]) == cofre:
@@ -1394,6 +2486,7 @@ func _enlazar_en(c: Vector2i) -> void:
 				_decir("Activador «%s» elegido: ahora haz clic en la puerta o el puente que debe abrir." % id)
 		elif tipo == "puerta" or tipo == "puente":
 			if String(_enlaces.get(id, "?")) != _vista.seleccion:
+				_fijar_por_retoque()
 				_enlaces[id] = _vista.seleccion
 				_decir(("«%s» enlazada con «%s»." % [id, _vista.seleccion]) if _vista.seleccion != "" else ("«%s» se queda sin enlace: elige antes un activador y vuelve a hacer clic en ella." % id))
 				_vista.seleccion = ""
@@ -1447,6 +2540,10 @@ func _al_pasar(c: Vector2i) -> void:
 
 
 func _decir(texto: String) -> void:
+	if _fijado_al_retocar:
+		# 3/12: el primer retoque a mano acaba de fijar el plano: que se sepa (y cómo soltarlo).
+		_fijado_al_retocar = false
+		texto = "PLANO FIJADO al retocar a mano (botón «Plano fijado», abajo, para soltarlo). " + texto
 	_estado.text = texto
 
 
@@ -1549,6 +2646,7 @@ func _al_soltar(c: Vector2i) -> void:
 func _mover_elemento(de: Vector2i, c: Vector2i) -> void:
 	if de.x < 0 or c == de:
 		return
+	_fijar_por_retoque()
 	# Algo añadido a mano no es un «movido»: se le cambia la casilla en su propia lista.
 	for o in _mapa["objetos"]:
 		if (o["c"] as Vector2i) == de and o.has("anadido") and int(o["anadido"]) < _anadidos.size():
@@ -1969,6 +3067,8 @@ func _premio_dicho(a: Dictionary) -> String:
 func _al_clicar(c: Vector2i) -> void:
 	if _mapa.is_empty() or c.x < 1 or c.y < 1 or c.x > int(_mapa["ancho"]) - 2 or c.y > int(_mapa["alto"]) - 2:
 		return
+	if _vista.pincel.begins_with("poner:"):
+		_fijar_por_retoque()                 # 3/12: poner algo a mano es un retoque: el primero fija el plano
 	match _vista.pincel:
 		"poner:enemigo":
 			if _en_tipo != "":
@@ -2022,6 +3122,7 @@ func _enemigos_de_cofre(o: Dictionary) -> Array:
 
 
 func _soltar_cofre(cofre: String) -> void:
+	_fijar_por_retoque()
 	for i in range(_apariciones.size() - 1, -1, -1):
 		if String(_apariciones[i]["cofre"]) == cofre:
 			_apariciones.remove_at(i)
@@ -2033,6 +3134,7 @@ func _soltar_cofre(cofre: String) -> void:
 func _editar_cofre(i: int, calidad: String, premio: String) -> void:
 	if i < 0 or i >= _anadidos.size() or String(_anadidos[i]["que"]) != "cofre" or not Generador.COFRES.has(calidad):
 		return
+	_fijar_por_retoque()
 	var premios = Generador.COFRES[calidad]["premios"]
 	if premio == "" and premios is Dictionary:
 		premio = String(_anadidos[i].get("premio", "")) if (premios as Dictionary).has(String(_anadidos[i].get("premio", ""))) else String((premios as Dictionary).keys()[0])
@@ -2045,6 +3147,7 @@ func _editar_cofre(i: int, calidad: String, premio: String) -> void:
 
 func _quitar_anadido(i: int) -> void:
 	if i >= 0 and i < _anadidos.size():
+		_fijar_por_retoque()
 		# Los enlaces enemigo → cofre nombran los añadidos por su número: los que apuntan a este se quitan y los posteriores bajan uno.
 		var renombrar: Callable = func(e: String) -> String:
 			if e.begins_with("a") and e.substr(1).is_valid_int():
@@ -2277,6 +3380,7 @@ func _pz_anadir() -> void:
 	if _pz_que == "" or _pz_sala < 0:
 		_decir("Elige primero un puzle y una sala.")
 		return
+	_fijar_por_retoque()
 	_puzles[_pz_sala] = _pz_que
 	_decir("Puzle «%s» pedido para la sala %d." % [_pz_que, _pz_sala])
 	_pz_sala = -1
@@ -2286,6 +3390,7 @@ func _pz_anadir() -> void:
 func _pz_mover(de: int, cid: String, a: int, a_mano: bool) -> void:
 	if a < 0 or a == de:
 		return
+	_fijar_por_retoque()
 	if a_mano:
 		_puzles.erase(de)
 	else:
@@ -2299,6 +3404,7 @@ func _pz_mover(de: int, cid: String, a: int, a_mano: bool) -> void:
 
 func _pz_quitar(sid: int) -> void:
 	if _puzles.has(sid):
+		_fijar_por_retoque()
 		_puzles.erase(sid)
 		_decir("Puzle quitado de la sala %d." % sid)
 		_sucio = true
@@ -2367,7 +3473,7 @@ func _fin_hornear() -> void:
 ## 2/12: ¿es un mapa temporal o una copia de seguridad? Esos no se ofrecen en «Abrir mapa generado»: los temporales son los de los comprobadores
 ## (`CatComp<pid>_P<n>`, `CatDemo…`) y las copias las deja el exportador al sobrescribir (`<Nombre>_copia_<fecha>`).
 func _es_temporal_o_copia(nombre: String) -> bool:
-	return nombre.contains("_copia_") or nombre.begins_with("CatComp") or nombre.begins_with("CatDemo")
+	return nombre.contains("_copia_") or nombre.begins_with("CatComp") or nombre.begins_with("CatDemo") or nombre.begins_with(PREFIJO_JUGAR)     # 3/12: y la copia de «Jugar desde aquí»
 
 
 ## Los mapas que exportó esta herramienta y se pueden abrir: sin copias ni temporales, el más recientemente modificado primero.
@@ -2405,7 +3511,12 @@ func _al_abrir(id: int) -> void:
 
 ## Recupera los parámetros y los retoques de un mapa exportado por la herramienta. Devuelve false si no guarda sus parámetros.
 func _abrir_mapa(nombre: String) -> bool:
-	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
+	return _abrir_texto(FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre)), nombre)
+
+
+## 3/12: abrir desde el TEXTO de un .txt (lo usa `_abrir_mapa`, y la prueba sin escribir nada en el proyecto). Recupera también el plano fijado (`; plano`: el
+## candado queda como estaba al exportar) y los retoques sin sitio (dentro de los parámetros, CLAVE_SIN_SITIO).
+func _abrir_texto(texto: String, nombre: String) -> bool:
 	var par: Dictionary = Exportador._tipar(Exportador.parametros_de(texto))
 	if par.is_empty():
 		_decir("%s no guarda sus parámetros: no se puede abrir." % nombre)
@@ -2425,7 +3536,14 @@ func _abrir_mapa(nombre: String) -> bool:
 	_movidos = Exportador.movidos_de(texto)
 	_anadidos = Exportador.anadidos_de(texto)
 	_apariciones = Exportador.apariciones_de(texto)
+	if _par.has(CLAVE_SIN_SITIO):
+		_par[CLAVE_SIN_SITIO] = Exportador._enteros(_par[CLAVE_SIN_SITIO])      # (el JSON devuelve los números como decimales)
+	_plano = Exportador.plano_de(texto)
+	_reanclar_pendiente = false
+	_sala_sel = -1
 	_poner_controles()
-	_decir("Abierto %s: mismos parámetros, semilla y retoques con los que se exportó." % nombre)
+	_actualizar_candado()
+	_decir("Abierto %s: mismos parámetros, semilla y retoques con los que se exportó%s%s." % [nombre, " · plano FIJADO" if not _plano.is_empty() else " · plano libre",
+		"" if _es_v2() else " · mapa antiguo (un solo dado: mira el aviso de la derecha)"])
 	_sucio = true
 	return true

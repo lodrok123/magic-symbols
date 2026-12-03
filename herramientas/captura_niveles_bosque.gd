@@ -37,9 +37,7 @@ func _quiero(foto: String) -> bool:
 ## El mapa tal como lo regenera el generador desde su .txt (con sus retoques, movidos, añadidos…).
 func _mapa_de(nombre: String) -> Dictionary:
 	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
-	var par: Dictionary = Exportador._tipar(Exportador.parametros_de(texto))
-	return Generador.new().generar(par, Exportador.retoques_de(texto), Exportador.enlaces_de(texto), Exportador.puzles_de(texto), Exportador.movidos_de(texto),
-		Exportador.anadidos_de(texto), Exportador.apariciones_de(texto))
+	return Exportador.generar_desde_texto(texto)       # 3/12: con TODO lo que guarda el .txt, también el plano fijado (`; plano`)
 
 
 func _nivel(nombre: String) -> void:

@@ -28,9 +28,7 @@ func _escenario() -> void:
 
 func _cruzar(nombre: String, vertical: bool) -> void:
 	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
-	var parametros: Dictionary = Exportador._tipar(Exportador.parametros_de(texto))
-	var m: Dictionary = Generador.new().generar(parametros, Exportador.retoques_de(texto), Exportador.enlaces_de(texto), Exportador.puzles_de(texto), Exportador.movidos_de(texto),
-		Exportador.anadidos_de(texto), Exportador.apariciones_de(texto))
+	var m: Dictionary = Exportador.generar_desde_texto(texto)       # 3/12: con TODO lo que guarda el .txt, también el plano fijado (`; plano`)
 	var filas: PackedStringArray = m["filas"]
 	# una puerta con suelo libre en línea recta 5 casillas a cada lado
 	var puerta: Vector2i = Vector2i(-1, -1)
