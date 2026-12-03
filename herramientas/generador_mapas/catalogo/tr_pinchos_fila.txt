@@ -1,0 +1,27 @@
+; catalogo tr_pinchos_fila
+; titulo La fila de pinchos
+; tipo premio
+; necesita tierra | fuego+flecha
+; bioma ruinas
+; validacion pendiente
+; diseno 3/12/2026 (Pablo: «para que sean puzles tiene que haber una solución con las herramientas del juego»). Una fila de tres placas de pinchos cruza la sala de pared a pared. O se ATASCA una con una losa de tierra y se pasa por ella, o se APAGAN las tres encendiendo el brasero.
+; resuelto cofre.abierto
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 3:3 con ninguno desde 3:6 | espera pc atascada | max 3 | cruza 3:6 a 3:2 sin_dano | abre cofre
+; alternativa Una losa: atascar la del centro y pasar justo por encima.
+; prueba solucion B: golpe fuego br desde 3:6 | espera br encendido | max 3 | espera pc apagada | max 2 | cruza 3:6 a 3:2 sin_dano | abre cofre
+; alternativa Apagar: el brasero apaga las tres para siempre.
+; prueba nada: cruza 3:6 a 3:2 con_dano
+#######
+##...##
+##...##
+##...##
+##...##
+#T....#
+.......
+; pieza pi mecanismo 2 3 tipo=pinchos
+; pieza pc mecanismo 3 3 tipo=pinchos
+; pieza pd mecanismo 4 3 tipo=pinchos
+; pieza br brasero 1 5 $MODELO
+; puzle apaga cuando=br.encendido hace=pi.apagar y=pc.apagar y=pd.apagar
+; pieza cofre cofre 3 1 abierto=$NIVEL.$ID.cofre da=oro:30

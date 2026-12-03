@@ -10,7 +10,7 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"semilla": 1
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -22,8 +22,8 @@
 					"barril_muro",
 					"cristal_receptor"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -50,8 +50,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						17,
-						34
+						17.0,
+						34.0
 					]
 				},
 				{
@@ -59,8 +59,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						17,
-						17
+						17.0,
+						17.0
 					]
 				},
 				{
@@ -68,8 +68,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						19,
-						8
+						19.0,
+						8.0
 					],
 					"forzar": true
 				}
@@ -101,7 +101,7 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"semilla": 9
+				"semilla": 9.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -111,8 +111,8 @@
 					"vagoneta_boton",
 					"vagoneta_aguja"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -137,8 +137,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						26,
-						29
+						26.0,
+						29.0
 					]
 				},
 				{
@@ -146,8 +146,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						50,
-						36
+						50.0,
+						36.0
 					]
 				}
 			],
@@ -172,7 +172,7 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"semilla": 1
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -185,8 +185,8 @@
 					"balanza_rocas",
 					"presa_barril"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -214,8 +214,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						18,
-						38
+						18.0,
+						38.0
 					]
 				},
 				{
@@ -223,8 +223,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						29,
-						23
+						29.0,
+						23.0
 					]
 				}
 			],
@@ -249,7 +249,7 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"semilla": 4
+				"semilla": 4.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -260,8 +260,8 @@
 					"prisma_rojo_azul",
 					"estatuas_sellos"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -287,8 +287,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						17,
-						31
+						17.0,
+						31.0
 					]
 				}
 			],
@@ -307,7 +307,7 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"semilla": 1
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -320,8 +320,8 @@
 					"choque_termico",
 					"veta_dos_caminos"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -349,8 +349,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						32,
-						6
+						32.0,
+						6.0
 					]
 				}
 			],
@@ -369,7 +369,7 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"semilla": 1
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -381,8 +381,8 @@
 					"cofre_balsa",
 					"puente_aliviadero"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -412,7 +412,7 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"semilla": 246
+				"semilla": 246.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -423,8 +423,8 @@
 					"retener_cuenca",
 					"molino_hielo"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -450,8 +450,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						31,
-						21
+						31.0,
+						21.0
 					]
 				}
 			],
@@ -471,15 +471,15 @@
 			"kit": "demo",
 			"parametros": {
 				"sala_jefe": "jefe_golem",
-				"campamentos": 1,
-				"n_salas": 6,
-				"semilla": 1
+				"campamentos": 1.0,
+				"n_salas": 6.0,
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
 				"puzles": [],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -506,17 +506,17 @@
 				"estilo": "bosque",
 				"luz": "bosque",
 				"sala_jefe": "jefe_elemental",
-				"campamentos": 1,
-				"claros": 5,
-				"ancho": 50,
-				"alto": 44,
-				"semilla": 1
+				"campamentos": 1.0,
+				"claros": 5.0,
+				"ancho": 50.0,
+				"alto": 44.0,
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
 				"puzles": [],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -539,15 +539,15 @@
 			"base": "prueba",
 			"kit": "pruebas",
 			"parametros": {
-				"semilla": 1
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
 				"puzles": [
 					"charca_helada"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -572,8 +572,8 @@
 			"base": "prueba",
 			"kit": "proto_bosques",
 			"parametros": {
-				"lado_max": 16,
-				"semilla": 4
+				"lado_max": 16.0,
+				"semilla": 4.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -585,8 +585,8 @@
 					"roca_tapa_chorro",
 					"pista_dos_piedras"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -616,15 +616,15 @@
 			"base": "prueba",
 			"kit": "proto_bosques",
 			"parametros": {
-				"semilla": 1
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
 				"puzles": [
 					"buscar_farol_movil"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -649,11 +649,11 @@
 			"base": "prueba",
 			"kit": "proto_bosques",
 			"parametros": {
-				"lado_max": 16,
+				"lado_max": 16.0,
 				"muros_interiores": "finos",
 				"tamano": "auto",
-				"n_salas": 8,
-				"semilla": 1
+				"n_salas": 8.0,
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -665,8 +665,8 @@
 					"peso_y_brasero",
 					"buscar_farol_movil"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -693,8 +693,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						38,
-						28
+						38.0,
+						28.0
 					]
 				}
 			],
@@ -717,8 +717,8 @@
 				"luz": "ruinas",
 				"muros_interiores": "finos",
 				"tamano": "auto",
-				"n_salas": 8,
-				"semilla": 1
+				"n_salas": 8.0,
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -730,8 +730,8 @@
 					"pista_dos_piedras",
 					"contrafuego"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -758,8 +758,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						36,
-						25
+						36.0,
+						25.0
 					]
 				},
 				{
@@ -767,8 +767,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						8,
-						23
+						8.0,
+						23.0
 					]
 				},
 				{
@@ -776,8 +776,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						23,
-						8
+						23.0,
+						8.0
 					]
 				}
 			],
@@ -808,8 +808,8 @@
 			"base": "prueba",
 			"kit": "proto_bosques",
 			"parametros": {
-				"lado_max": 11,
-				"semilla": 30
+				"lado_max": 11.0,
+				"semilla": 30.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -821,8 +821,8 @@
 					"arqueros_a_cubierto",
 					"ruinas_trampa_viva"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -852,9 +852,9 @@
 			"base": "prueba",
 			"kit": "demo",
 			"parametros": {
-				"lado_min": 12,
-				"lado_max": 12,
-				"semilla": 2
+				"lado_min": 12.0,
+				"lado_max": 12.0,
+				"semilla": 2.0
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -862,8 +862,8 @@
 					"lab_vaso_ancho",
 					"lab_vaso_ancho_estable"
 				],
-				"semilla_ini": 1,
-				"semillas_max": 399
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
 			},
 			"post_mapa": [
 				"zonas_playtest"
@@ -879,6 +879,50 @@
 			"puzles_mano": {
 				"1": "lab_vaso_ancho",
 				"4": "lab_vaso_ancho_estable"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtTrampas",
+			"titulo": "Prueba · trampas con solución",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "ruinas",
+				"muros_interiores": "finos",
+				"tamano": "auto",
+				"n_salas": 6.0,
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"tr_pinchos_paso",
+					"tr_prensa_paso",
+					"tr_mazo_paso",
+					"tr_pinchos_fila"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "tr_pinchos_paso",
+				"2": "tr_prensa_paso",
+				"3": "tr_pinchos_fila",
+				"4": "tr_mazo_paso"
 			},
 			"anadidos": [],
 			"apariciones": []
