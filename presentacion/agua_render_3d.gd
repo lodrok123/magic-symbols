@@ -1014,7 +1014,11 @@ void fragment() {
 			vec3 geo_n = norm_seguro(cross(dFdy(geo0), dFdx(geo0)));
 			float delante = smoothstep(0.0, refr_margen, (-v0.z) - (-VERTEX.z));      // solo lo que está detrás de la lámina
 			// La red va sobre el punto SIN refractar (geo0): la refracción salta de un trocito a otro y, sobre el refractado, la red salía cortada en columnas.
-			fondo_r += causticas_en(geo0, geo_n, pm.y - geo0.y, TIME) * delante * (1.0 - hielo);
+			// Es LUZ: multiplica el fondo (lo aclara con su propio color) y solo donde lo visto está al sol (luminancia: lo oscuro es sombra).
+			float c_luz = causticas_luz(geo0, geo_n, pm.y - geo0.y, nm.xz, TIME) * delante * (1.0 - hielo);
+			float c_sol = smoothstep(caus_proy_luz.x, caus_proy_luz.y, dot(fondo_r, vec3(0.299, 0.587, 0.114)));
+			vec3 c_sum = caus_proy_color * (c_luz * caus_proy * c_sol);
+			fondo_r = fondo_r * (vec3(1.0) + c_sum) + c_sum * caus_proy_suma;      // sobre todo multiplica; un poco de luz sumada para que se lea sobre piedra oscura
 		}
 		if (filtro > 0.5) {
 			// AGUA FILTRO: lo que se ve es el fondo refractado × la transmitancia de Beer de la columna de agua (por canal: el rojo se absorbe antes → turquesa),
@@ -1462,18 +1466,22 @@ func _aplicar_lecho() -> void:
 
 
 ## 3/12/2026 (Pablo: «cáusticas en todo lo sumergido»). true = el AGUA pinta la red de cáusticas sobre todo lo que se ve a través de ella
-## (agua_causticas.gdshaderinc: piedras, paredes del foso, los pies, el suelo del lab), con la red y los valores de LechoRio3D. Entonces se apagan
-## las cáusticas propias del lecho y de la capa de algas y rocas, para no pintarlas dos veces. false = como antes (solo el lecho y su capa).
+## (agua_causticas.gdshaderinc: piedras, paredes del foso, los pies, el suelo del lab). Entonces se apagan las cáusticas propias del lecho y
+## de la capa de algas y rocas, para no pintarlas dos veces. false = como antes (solo el lecho y su capa).
 ## Necesita leer la pantalla: solo con refracción o agua filtro; sin ellas se queda como antes.
+## Tarde del 3/12 (Pablo: «se ve peor que sin ellas, líneas azules por todos lados»): rehechas como LUZ que multiplica el fondo, finas, a manchas,
+## solo al sol y deformadas por las olas. Sus ajustes finos son los uniformes caus_proy_* del include; aquí solo la fuerza.
 const CAUSTICAS_PROYECTADAS: bool = true
+## Cuánto aclaran en lo más brillante: el fondo pasa a × (1 + esto). 1,0 = hasta el doble de luz en el centro de las líneas.
+const CAUSTICAS_FUERZA: float = 1.0
 
 
 func causticas_proyectadas() -> bool:
 	return CAUSTICAS_PROYECTADAS and (agua_refraccion or agua_filtro)
 
 
-## Fuerza de las cáusticas proyectadas (la de LechoRio3D por defecto). Para cambiarla en marcha: `ajustar("caus_proy", x)` (no se vuelve a pisar al leer la simulación).
-var causticas_fuerza: float = LechoRio3D.CAUS_FUERZA
+## Fuerza de las cáusticas proyectadas (CAUSTICAS_FUERZA por defecto). Para cambiarla en marcha: `ajustar("caus_proy", x)` (no se vuelve a pisar al leer la simulación).
+var causticas_fuerza: float = CAUSTICAS_FUERZA
 
 
 func _ajustar_causticas() -> void:
@@ -1481,11 +1489,6 @@ func _ajustar_causticas() -> void:
 	LechoRio3D.causticas_propias = not si
 	if _mat != null:
 		_mat.set_shader_parameter("caus_proy", causticas_fuerza if si else 0.0)
-		_mat.set_shader_parameter("caus_proy_escala", LechoRio3D.CAUS_ESCALA)
-		_mat.set_shader_parameter("caus_proy_vel", LechoRio3D.CAUS_VEL)
-		_mat.set_shader_parameter("caus_proy_color", LechoRio3D.CAUS_COLOR)
-		_mat.set_shader_parameter("caus_proy_prof_poca", LechoRio3D.CAUS_PROF_POCA)
-		_mat.set_shader_parameter("caus_proy_poca", LechoRio3D.CAUS_POCA)
 	if _mat_lecho != null:
 		_mat_lecho.set_shader_parameter("causticas", 0.0 if si else LechoRio3D.CAUS_FUERZA)
 	var capa: ShaderMaterial = LechoRio3D._mat_caus_capa

@@ -69,6 +69,13 @@ func _escenario() -> void:
 		fuera = maxf(fuera, float(p))
 	_ok("2 sin salirse de la piscina", fuera < 0.05, "máx. fuera %.3f u" % fuera)
 	await _foto("piscina_2_llena")
+	# Con y sin cáusticas, en el mismo sitio (para compararlas a ojo).
+	colocar_jugador(Vector2i(7, 7))
+	await avanzar_s(0.8)
+	for f in [0.0, render.causticas_fuerza, render.causticas_fuerza * 2.0]:
+		render.ajustar("caus_proy", f)
+		await _foto("piscina_2b_causticas_%s" % str(f).replace(".", "_"))
+	render.ajustar("caus_proy", render.causticas_fuerza)
 	# Vadear: de la orilla oeste a la este por el centro de la piscina, andando.
 	colocar_jugador(Vector2i(4, 6))
 	await avanzar_s(0.5)

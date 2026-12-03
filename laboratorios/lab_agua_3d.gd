@@ -486,7 +486,7 @@ func poner_mosaico(si: bool) -> void:
 func poner_causticas(si: bool) -> void:
 	causticas = si
 	if _render != null:
-		_render.causticas_fuerza = LechoRio3D.CAUS_FUERZA if si else 0.0
+		_render.causticas_fuerza = AguaRender3D.CAUSTICAS_FUERZA if si else 0.0
 		_render.ajustar("caus_proy", _render.causticas_fuerza if _render.causticas_proyectadas() else 0.0)
 
 

@@ -125,7 +125,7 @@ func _correr() -> void:
 	cam.size = 9.0
 	cam.look_at_from_position(foco + Vector3(0.0, 30.0, 22.0), foco)
 	await _esperar(500)
-	var n_caus: int = await _comparar(render, "causticas", "caus_proy", LechoRio3D.CAUS_FUERZA, 0.0)
+	var n_caus: int = await _comparar(render, "causticas", "caus_proy", AguaRender3D.CAUSTICAS_FUERZA, 0.0)
 	_ok("2 las cáusticas se ven en el río (fondo, piedras y pilar)", n_caus > 200, "máx. %d píxeles" % n_caus)
 	# Estela: la figura vadea.
 	lab.call("poner_vadeo", true)
