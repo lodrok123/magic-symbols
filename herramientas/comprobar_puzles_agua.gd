@@ -68,6 +68,7 @@ func _escenario() -> void:
 	_muro_defecto = Hechizo.MURO_POR_GEOMETRIA
 	prefijo = "CatComp%d_" % (OS.get_process_id() % 100000)       # 26/11: único por proceso (se pueden lanzar varias pasadas a la vez sin pisarse los mapas temporales)
 	_limpiar()
+	_barrer_restos()
 	var solo: PackedStringArray = OS.get_cmdline_user_args()
 	var t0: float = Time.get_ticks_msec() * 0.001
 	var cat: Dictionary = Catalogo.todos()
@@ -84,6 +85,20 @@ func _escenario() -> void:
 	_tabla()
 	_limpiar()
 	print("TIEMPO DE PARED: %.0f s" % (Time.get_ticks_msec() * 0.001 - t0))
+
+
+## 2/12: si una pasada se mata a medias (cierre de la ventana, fallo de Godot), sus mapas temporales `CatComp<pid>_P<n>` se quedaban para siempre en
+## mapas/ y escenas/ (llegaron a ser 43 y salían en el menú «Abrir» del generador). Al empezar se borran los de más de dos horas: así no se pisan los de
+## otra pasada que corra a la vez.
+func _barrer_restos() -> void:
+	var limite: int = int(Time.get_unix_time_from_system()) - 2 * 3600
+	for carpeta in [Exportador.DIR_MAPAS, Exportador.DIR_ESCENAS]:
+		var d: DirAccess = DirAccess.open(carpeta)
+		if d == null:
+			continue
+		for f in d.get_files():
+			if f.contains("CatComp") and (f.ends_with(".txt") or f.ends_with(".tscn") or f.ends_with(".uid")) and FileAccess.get_modified_time(carpeta + f) < limite:
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(carpeta + f))
 
 
 func _plantilla(cid: String, e: Dictionary) -> void:

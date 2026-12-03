@@ -1,10 +1,11 @@
 extends Control
-## GENERADOR DE MAPAS — la herramienta visual (17/11/2026). Se abre como una escena más:
+## GENERADOR DE MAPAS — la herramienta visual (17/11/2026). Se abre con GENERADOR_MAPAS.cmd (raíz del repo; 2/12), que lanza la escena:
 ##   tools\Godot_v4.7.2-stable_win64.exe --path . res://herramientas/generador_mapas/GeneradorMapas.tscn
-## Izquierda: los parámetros (cada cambio regenera al momento). Centro: la vista previa del mapa (rueda = zoom, botón derecho = mover,
+## Izquierda, en pestañas: «Mapa» (los parámetros; cada cambio regenera al momento), «Puzles», «Enemigos», «Cofres», «Salidas» y «Avanzado» (los parámetros
+## opcionales que antes solo se podían poner desde scripts). Centro: la vista previa del mapa (rueda = zoom, botón derecho = mover,
 ## botón izquierdo = pintar con el pincel elegido). Derecha: resumen, validación y el texto exacto del .txt que se escribiría.
-## Abajo: «Otra semilla» (F5), «Exportar a Godot» (escribe mundo/datos_nivel/mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn) y
-## «Probar en el juego» (exporta y abre el nivel en otra ventana). NADA se escribe en el proyecto hasta pulsar Exportar.
+## Abajo: «Otra semilla» (F5), deshacer y rehacer (Ctrl+Z, Ctrl+Y o Ctrl+Mayús+Z), «Exportar a Godot» (escribe mundo/datos_nivel/mapas/<Nombre>.txt y
+## escenas/Prueba<Nombre>.tscn) y «Probar en el juego» (exporta y abre el nivel en otra ventana). NADA se escribe en el proyecto hasta pulsar Exportar.
 ## El generador es `generador_mazmorra.gd` (datos puros) y lo que escribe los archivos, `exportador_mapa.gd`.
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
@@ -20,6 +21,9 @@ const C_TINTA: Color = Color(0.12, 0.1, 0.09)
 const ROLES: Dictionary = {
 	"inicio": ["inicio", Color(0.35, 0.75, 0.4)], "tesoro": ["tesoro", Color(0.95, 0.75, 0.2)],
 	"llave": ["llave", Color(0.65, 0.45, 0.9)], "combate": ["se cierra", Color(0.9, 0.35, 0.3)], "salida": ["otra salida", Color(0.25, 0.7, 0.8)], "puzle": ["puzle del catálogo", Color(0.1, 0.6, 0.55)],
+	# 2/12: estas cuatro salas no tenían color propio y se veían como una sala cualquiera.
+	"campamento": ["campamento goblin", Color(0.85, 0.45, 0.1)], "jefe": ["arena del jefe", Color(0.8, 0.2, 0.6)],
+	"grande": ["sala grande (muestrario)", Color(0.45, 0.55, 0.9)], "cabana": ["cabaña", Color(0.55, 0.38, 0.2)],
 }
 ## tipo de objeto → [letra que se pinta, color, forma (0 círculo, 1 cuadrado), nombre]
 const ICONOS: Dictionary = {
@@ -35,7 +39,7 @@ const ICONOS: Dictionary = {
 	"cofre_tesoro": ["$", Color(0.9, 0.7, 0.1), 1, "cofre del tesoro"], "cofre_llave": ["K", Color(0.6, 0.4, 0.85), 1, "cofre de la llave"],
 	"puerta_llave": ["L", Color(0.6, 0.4, 0.85), 1, "puerta con llave"], "cerrojo": ["X", Color(0.85, 0.3, 0.25), 1, "cerrojo de sala"],
 	# Enemigos y cofres añadidos a mano (pestañas «Enemigos» y «Cofres»).
-	"limo": ["l", Color(0.3, 0.7, 0.35), 0, "limo"], "golem": ["g", Color(0.5, 0.5, 0.55), 0, "gólem"], "chaman": ["c", Color(0.6, 0.3, 0.7), 0, "chamán"],
+	"limo": ["l", Color(0.3, 0.7, 0.35), 0, "limo"], "golem": ["g", Color(0.5, 0.5, 0.55), 0, "gólem"], "chaman": ["h", Color(0.6, 0.3, 0.7), 0, "chamán"],      # 2/12: «h» (de hechicero): la «c» era también el cofre común
 	"mouro": ["m", Color(0.35, 0.6, 0.75), 0, "mouro"], "elemental": ["G", Color(0.15, 0.45, 0.2), 0, "elemental del bosque (jefe)"],
 	"cofre_comun": ["c", Color(0.6, 0.42, 0.22), 1, "cofre común"], "cofre_epico": ["é", Color(0.55, 0.3, 0.8), 1, "cofre épico"],
 	"cofre_legendario": ["!", Color(0.95, 0.7, 0.1), 1, "cofre legendario"],
@@ -153,6 +157,41 @@ const CAMPOS: Array = [
 	{"k": "camara_sala", "r": "Cámara por sala", "t": "bool", "a": "La cámara se frena en el borde de cada sala (no enseña lo que hay detrás de las paredes) y en las salas\npequeñas se acerca poco a poco; al salir a una sala grande vuelve al zoom de antes. En los pasillos solo la frena el borde del mapa.\nCon el algoritmo cueva no hay salas cerradas: se frena solo en el borde del mapa. Las salas que obligan a acercar mucho salen en los avisos."},
 	{"k": "salida_a", "r": "Salidas (Nivel:entrada, …)", "t": "texto", "a": "Vacío = sin salida. Cada salida es Nivel:entrada, con el nombre del nivel tal como está en Niveles.ESCENAS (MonteSumicio, Bosque_02, Cueva…).\nVarias, separadas por comas: Bosque_02:boca_cueva, MonteSumicio:inicio\nLa primera va en la sala de inicio; cada una de las demás, en una sala lejana, con su propia llegada (entrada_2, entrada_3…).\nPara dar NOMBRE a la llegada (por donde se entra aquí viniendo de aquel nivel): Nivel:entrada=llegada.\nEjemplo para un Bosque 02 nuevo: MonteSumicio:desde_fraga=desde_sumicio, Cueva:desde_bosque=boca_cueva"},
 ]
+
+## Parámetros OPCIONALES con valor de serie que NO viven en `parametros_defecto()` (así la línea `; generador {…}` de los mapas ya exportados no cambia): solo entran en `_par` (y por tanto en
+## el .txt) cuando se ponen a un valor distinto del de serie ("serie"); al devolverlos a él se quitan. Pestaña «Avanzado» (2/12). Mismos campos que CAMPOS, más "serie".
+const CAMPOS_AVANZADOS: Array = [
+	{"t": "titulo", "r": "SALAS Y MUROS (salas, página)"},
+	{"k": "salas_grandes", "r": "Salas grandes (ancho x alto;…)", "t": "texto", "serie": "", "a": "Salas vacías extra de tamaño fijo (los muestrarios de piezas). Texto: <ancho>x<alto> en casillas, varias separadas por «;». Ejemplo: 32x22;32x23.\nSe tallan donde no pisen otra sala (los pasillos sí se pisan) y salen con papel «grande»: sin enemigos ni tesoro; solo se llenan si les pones un puzle a mano. Si no caben, avisa.\nVacío = ninguna."},
+	{"k": "muros_interiores", "r": "Muros interiores", "t": "opcion", "serie": "", "op": [["", "Gruesos (de siempre)"], ["finos", "Finos (tabiques de 1 casilla)"]], "alg": "pagina",
+		"a": "Solo con «Una página». Finos: las salas se reparten partiendo el mapa con muros de UNA casilla, sin roca maciza entre ellas, y las puertas son huecos del tabique.\nEl mapa tiene que tener el tamaño justo (mira «Tamaño del mapa»): el reparto llena siempre todo el rectángulo."},
+	{"k": "muros_irregulares", "r": "Muros irregulares (%)", "t": "int", "serie": 100, "min": 0, "max": 100, "paso": 5, "alg": "pagina",
+		"a": "Solo con muros finos y 5 salas o más: probabilidad de que un corte salga en «molinete» (cuatro salas girando) en vez de en línea recta. 100 = de serie; 0 = solo cortes rectos."},
+	{"k": "puertas_sin_tiro", "r": "Puertas sin línea de tiro", "t": "bool", "serie": true, "alg": "pagina",
+		"a": "Solo con muros finos. Encendido (de serie): una pasada mueve las puertas que dan a un tiro directo de arqueros o torres, para que no se te echen encima al abrirlas.\nApagado: las puertas quedan donde las puso el reparto."},
+	{"k": "tamano", "r": "Tamaño del mapa", "t": "opcion", "serie": "", "op": [["", "A mano (ancho y alto de arriba)"], ["auto", "Automático según las salas y los puzles"]], "alg": "pagina",
+		"a": "Solo con «Una página» y muros finos. Automático: el ancho y el alto salen del número de salas, el «Lado mínimo» y los planos de los puzles puestos a mano (pestaña «Puzles»), con la misma cuenta\nque los niveles de playtest. Al cambiar de puzle, el mapa se reajusta; «Ancho» y «Alto» se rellenan solos."},
+	{"t": "titulo", "r": "AGUA Y CONTENIDO"},
+	{"k": "rio_sinuoso", "r": "Río sinuoso (%)", "t": "int", "serie": 0, "min": 0, "max": 100, "paso": 5, "alg": "bosque",
+		"a": "Solo con el bosque abierto: meandros cortos en las orillas del río y un ancho que respira entre «ancho − 1» y «ancho + 1». 0 = el río recto de siempre, idéntico casilla a casilla."},
+	{"k": "puzles_combate", "r": "Salas de combate del catálogo", "t": "int", "serie": 0, "min": 0, "max": 12,
+		"a": "Cuántas plantillas de combate del catálogo (`; tipo combate`) se reparten solas en salas libres. «Puzles del catálogo» (pestaña Mapa) NUNCA las reparte. 0 = ninguna."},
+	{"k": "ancho_puzle", "r": "Ancho forzado de la franja (casillas)", "t": "int", "serie": 0, "min": 0, "max": 80,
+		"a": "Solo para plantillas «franja» (`; estira x`): fuerza el ancho al que se estiran, en vez del de la sala. Lo usa el comprobador de puzles de agua. 0 = el ancho de la sala."},
+	{"k": "recolectables", "r": "Recolectables (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 6.0, "paso": 0.5,
+		"a": "Plantas e ingredientes del bioma. 1,0 ≈ 2 sitios por sala. El mapa lleva solo los SITIOS posibles (se ven tenues en la vista); el juego sortea al cargar cuáles se ocupan. 0 = ninguno."},
+	{"k": "fuentes_reactivas", "r": "Fuentes de ingredientes (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 6.0, "paso": 0.5,
+		"a": "Grupos de fuentes por sala: árbol, colmena y nido en el bosque; veta y cristal en la cueva. 1,0 = una por sala. Con un kit de demo no sale ninguna que pida hielo, rayo, viento o pulso. 0 = ninguna."},
+	{"k": "jarrones_zona", "r": "Jarrones según el bioma", "t": "bool", "serie": false,
+		"a": "Los jarrones sueltan lo que dice la tabla del bioma del nivel (botin_tablas.tsv) en vez de oro y alguna poción."},
+	{"k": "cofres_variados", "r": "Cofres con premios variados", "t": "bool", "serie": false,
+		"a": "Los cofres comunes y el del tesoro eligen entre varios premios (siempre con oro, sin repetir dos veces seguidas). No toca los épicos ni los legendarios.\nCon un kit de demo, el cofre épico del campamento no da la capa de escarcha."},
+	{"t": "titulo", "r": "NIVEL"},
+	{"k": "titulo_nivel", "r": "Título del rótulo", "t": "texto", "serie": "", "a": "El texto del rótulo que sale la primera vez que se entra al mapa (con «Rótulo al entrar»), en vez del nombre del nivel. Vacío = el nombre del nivel."},
+]
+## Valores de serie de los dos parámetros de ruinas que tienen casilla en «Mapa» pero no están en `parametros_defecto()` (sin ellos, abrir un mapa que no los guarda fallaba).
+const SERIE_RUINAS: Dictionary = {"ruinas_completas": false, "ruinas_interior": true}
+const MAX_PASOS_DESHACER: int = 100
 
 
 # =====================================================================================================================
@@ -560,6 +599,25 @@ var _pid_horno: int = 0                ## el proceso que está horneando (0 = ni
 var _nombre_horno: String = ""
 var _mono: SystemFont = SystemFont.new()
 var _cargando: bool = false
+var _avanzados: Dictionary = {}          ## clave → campo de CAMPOS_AVANZADOS (para saber su valor de serie)
+var _pestanas: TabContainer = null
+var _rotulos: Dictionary = {}            ## clave → rótulo del control (para los diálogos)
+var _confirmar_perder: ConfirmationDialog = null   ## 2/12: «vas a perder retoques»: Seguir / Cancelar
+var _tras_perder: Callable = Callable()
+var _al_cancelar_perder: Callable = Callable()
+var _btn_deshacer: Button = null
+var _btn_rehacer: Button = null
+# --- deshacer y rehacer (2/12) ---
+# Una pila de fotos del estado editable. `_ref` es la foto del último estado «asentado» (tras regenerar, abrir o deshacer): cuando algo cambia y toca regenerar,
+# si el estado ya no coincide con `_ref`, `_ref` entra en la pila de deshacer. Así cada cambio del usuario sea por la vía que sea (control, pincel, botón de una pestaña…)
+# es un paso, sin tener que avisar en cada sitio. Un trazo de pincel entero es un solo paso (`_trazo_empujado`) y escribir en un campo de texto también (`_clave_texto`).
+var _deshacer: Array = []
+var _rehacer: Array = []
+var _ref: Dictionary = {}
+var _trazo_empujado: bool = false
+var _clave_texto: String = ""              ## el campo de texto que se está editando (los cambios seguidos en él se funden en un paso)
+var _clave_texto_ultima: String = ""
+var _t_foto_texto: float = 0.0
 
 
 func _ready() -> void:
@@ -574,10 +632,13 @@ func _ready() -> void:
 	theme.default_font_size = 17 if DisplayServer.screen_get_size().x >= 2200 else 14      # en un monitor de 2560 la letra de serie queda pequeña
 	_par["semilla"] = int(Time.get_unix_time_from_system()) % 1000000
 	_montar()
+	_ref = _foto()
 	_regenerar()
 
 
 func _process(_delta: float) -> void:
+	if _vista != null and not _vista._pintando:
+		_trazo_empujado = false                       # el trazo del pincel terminó: el siguiente será otro paso de deshacer
 	if _sucio:
 		_regenerar()
 	if _pid_horno > 0 and not OS.is_process_running(_pid_horno):
@@ -586,9 +647,172 @@ func _process(_delta: float) -> void:
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	var k: InputEventKey = ev as InputEventKey
-	if k != null and k.pressed and not k.echo and k.keycode == KEY_F5:
+	if k == null or not k.pressed or k.echo:
+		return
+	if k.keycode == KEY_F5:
 		_otra_semilla()
 		accept_event()
+	elif k.keycode == KEY_Z and (k.ctrl_pressed or k.meta_pressed):
+		if k.shift_pressed:
+			_rehacer_paso()
+		else:
+			_deshacer_paso()
+		accept_event()
+	elif k.keycode == KEY_Y and (k.ctrl_pressed or k.meta_pressed):
+		_rehacer_paso()
+		accept_event()
+
+
+# =====================================================================================================================
+#  Deshacer y rehacer (2/12)
+# =====================================================================================================================
+
+## La foto del estado que el usuario edita: lo que hace falta para volver exactamente a un momento anterior.
+func _foto() -> Dictionary:
+	return {"par": _par.duplicate(true), "retoques": _retoques.duplicate(true), "enlaces": _enlaces.duplicate(true), "puzles": _puzles.duplicate(true),
+		"movidos": _movidos.duplicate(true), "anadidos": _anadidos.duplicate(true), "apariciones": _apariciones.duplicate(true)}
+
+
+## Antes de regenerar: si el estado ya no es el de `_ref`, `_ref` pasa a la pila de deshacer (un paso por cambio; un trazo de pincel entero o una escritura seguida en un campo, uno solo).
+func _registrar_paso() -> void:
+	if _ref.is_empty() or var_to_str(_foto()) == var_to_str(_ref):
+		return
+	var ahora: float = Time.get_ticks_msec() * 0.001
+	var seguido: bool = false
+	if _vista != null and _vista._pintando:
+		seguido = _trazo_empujado
+		_trazo_empujado = true
+	elif _clave_texto != "" and _clave_texto == _clave_texto_ultima and ahora - _t_foto_texto < 1.5:
+		seguido = true
+	if not seguido:
+		_deshacer.append(_ref)
+		if _deshacer.size() > MAX_PASOS_DESHACER:
+			_deshacer.pop_front()
+		_rehacer.clear()
+	_clave_texto_ultima = _clave_texto
+	_t_foto_texto = ahora
+
+
+func _deshacer_paso() -> void:
+	if _sucio:
+		_regenerar()
+	if _deshacer.is_empty():
+		_decir("No hay nada que deshacer.")
+		return
+	_rehacer.append(_foto())
+	_aplicar_foto(_deshacer.pop_back())
+	_decir("Deshecho (quedan %d pasos para deshacer, %d para rehacer)." % [_deshacer.size(), _rehacer.size()])
+
+
+func _rehacer_paso() -> void:
+	if _sucio:
+		_regenerar()
+	if _rehacer.is_empty():
+		_decir("No hay nada que rehacer.")
+		return
+	_deshacer.append(_foto())
+	_aplicar_foto(_rehacer.pop_back())
+	_decir("Rehecho (quedan %d pasos para deshacer, %d para rehacer)." % [_deshacer.size(), _rehacer.size()])
+
+
+## Vuelve al estado de una foto y pone los controles del panel a sus valores, sin que eso cuente como un cambio nuevo.
+func _aplicar_foto(f: Dictionary) -> void:
+	_par = (f["par"] as Dictionary).duplicate(true)
+	_retoques = (f["retoques"] as Dictionary).duplicate(true)
+	_enlaces = (f["enlaces"] as Dictionary).duplicate(true)
+	_puzles = (f["puzles"] as Dictionary).duplicate(true)
+	_movidos = (f["movidos"] as Dictionary).duplicate(true)
+	_anadidos = (f["anadidos"] as Array).duplicate(true)
+	_apariciones = (f["apariciones"] as Array).duplicate(true)
+	_ref = _foto()
+	_poner_controles()
+	_enl_enemigo = ""
+	_vista.seleccion = ""
+	_vista.resaltada = Vector2i(-1, -1)
+	_sucio = true
+	_actualizar_botones_deshacer()
+
+
+## Todos los controles del panel al valor que tiene `_par` (o su valor de serie si `_par` no lo guarda).
+func _poner_controles() -> void:
+	for k in _controles:
+		_poner_control(String(k), _valor_par(String(k)))
+
+
+func _actualizar_botones_deshacer() -> void:
+	if _btn_deshacer != null:
+		_btn_deshacer.disabled = _deshacer.is_empty()
+		_btn_deshacer.tooltip_text = "Deshace el último cambio (Ctrl+Z). Pasos guardados: %d." % _deshacer.size()
+	if _btn_rehacer != null:
+		_btn_rehacer.disabled = _rehacer.is_empty()
+		_btn_rehacer.tooltip_text = "Rehace lo último que deshiciste (Ctrl+Y o Ctrl+Mayús+Z). Pasos guardados: %d." % _rehacer.size()
+
+
+## El valor de un parámetro tal como lo enseña su control: el de `_par` o, si no lo guarda, el de serie (los opcionales no están en `parametros_defecto()`).
+func _valor_par(k: String) -> Variant:
+	if _par.has(k):
+		return _par[k]
+	if _avanzados.has(k):
+		return (_avanzados[k] as Dictionary)["serie"]
+	return SERIE_RUINAS.get(k, null)
+
+
+# =====================================================================================================================
+#  Retoques que se perderían (2/12)
+# =====================================================================================================================
+
+## Cuánto trabajo a mano hay: lo que borran «Otra semilla» y los cambios de forma del mapa. (La fase 1 del análisis lo cambiará por un candado.)
+func _recuento_retoques() -> Dictionary:
+	return {"casillas": _retoques.size(), "puzles": _puzles.size(), "movidos": _movidos.size(), "anadidos": _anadidos.size(),
+		"enlaces": _enlaces.size(), "apariciones": _apariciones.size()}
+
+
+func _pl(n: int, uno: String, varios: String) -> String:
+	return "%d %s" % [n, uno if n == 1 else varios]
+
+
+## «3 casillas pintadas, 2 puzles puestos a mano, 1 objeto movido…»; vacío si no hay nada que perder.
+func _texto_recuento() -> String:
+	var r: Dictionary = _recuento_retoques()
+	var t: PackedStringArray = PackedStringArray()
+	if int(r["casillas"]) > 0:
+		t.append(_pl(int(r["casillas"]), "casilla pintada", "casillas pintadas"))
+	if int(r["puzles"]) > 0:
+		t.append(_pl(int(r["puzles"]), "puzle puesto a mano", "puzles puestos a mano"))
+	if int(r["movidos"]) > 0:
+		t.append(_pl(int(r["movidos"]), "objeto movido", "objetos movidos"))
+	if int(r["anadidos"]) > 0:
+		t.append(_pl(int(r["anadidos"]), "objeto añadido a mano (enemigo, cofre, barril o salida)", "objetos añadidos a mano (enemigos, cofres, barriles o salidas)"))
+	if int(r["enlaces"]) > 0:
+		t.append(_pl(int(r["enlaces"]), "enlace de puerta o puente cambiado", "enlaces de puertas o puentes cambiados"))
+	if int(r["apariciones"]) > 0:
+		t.append(_pl(int(r["apariciones"]), "cofre enlazado a enemigos o puzles", "cofres enlazados a enemigos o puzles"))
+	return ", ".join(t)
+
+
+## Enseña el diálogo «Seguir / Cancelar». `seguir` y `cancelar` pueden estar vacíos.
+func _pedir_perder(titulo: String, texto: String, seguir: Callable, cancelar: Callable) -> void:
+	_confirmar_perder.title = titulo
+	_confirmar_perder.dialog_text = texto
+	_tras_perder = seguir
+	_al_cancelar_perder = cancelar
+	_confirmar_perder.popup_centered()
+
+
+func _al_seguir_perder() -> void:
+	var c: Callable = _tras_perder
+	_tras_perder = Callable()
+	_al_cancelar_perder = Callable()
+	if c.is_valid():
+		c.call()
+
+
+func _al_cancelar_perdida() -> void:
+	var c: Callable = _al_cancelar_perder
+	_tras_perder = Callable()
+	_al_cancelar_perder = Callable()
+	if c.is_valid():
+		c.call()
 
 
 func _montar() -> void:
@@ -609,9 +833,10 @@ func _montar() -> void:
 	cuerpo.add_theme_constant_override("separation", 8)
 	todo.add_child(cuerpo)
 	# --- izquierda: parámetros ---
-	# Dos pestañas: «Mapa» (los parámetros de siempre) y «Puzles» (añadir, mover y quitar puzles del catálogo sin usar el pincel).
+	# Seis pestañas: «Mapa» (los parámetros de siempre), «Puzles» (añadir, mover y quitar puzles del catálogo sin usar el pincel), «Enemigos», «Cofres», «Salidas»
+	# y «Avanzado» (los parámetros opcionales que solo se ponían desde scripts).
 	var pestanas: TabContainer = TabContainer.new()
-	pestanas.custom_minimum_size = Vector2(440, 0)                # caben las cinco pestañas sin flechas de desplazar
+	pestanas.custom_minimum_size = Vector2(500, 0)                # caben las seis pestañas sin flechas de desplazar
 	cuerpo.add_child(pestanas)
 	var barra: ScrollContainer = ScrollContainer.new()
 	barra.name = "Mapa"
@@ -629,6 +854,8 @@ func _montar() -> void:
 	_lista_enemigos = _pestana(pestanas, "Enemigos")
 	_lista_cofres = _pestana(pestanas, "Cofres")
 	_lista_salidas = _pestana(pestanas, "Salidas")
+	var lista_av: VBoxContainer = _pestana(pestanas, "Avanzado")
+	lista_av.add_theme_constant_override("separation", 3)
 	pestanas.tab_changed.connect(func(_i: int) -> void: _herramienta(""))       # al cambiar de pestaña no se queda una herramienta puesta
 	var lista: VBoxContainer = VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -636,6 +863,12 @@ func _montar() -> void:
 	barra.add_child(lista)
 	for campo in CAMPOS:
 		_fila(lista, campo)
+	lista_av.add_child(_rotulo_pz("Parámetros opcionales: solo entran en el .txt cuando los cambias; con el valor de serie no aparecen (así los mapas ya exportados no cambian).", Color(0.75, 0.75, 0.75), 12))
+	for campo in CAMPOS_AVANZADOS:
+		if campo.has("k"):
+			_avanzados[String(campo["k"])] = campo
+		_fila(lista_av, campo)
+	_pestanas = pestanas
 	# --- centro: vista ---
 	_vista = Vista.new()
 	_vista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -680,25 +913,15 @@ func _montar() -> void:
 	pie.add_theme_constant_override("separation", 8)
 	todo.add_child(pie)
 	_boton(pie, "Otra semilla (F5)", _otra_semilla, "Genera otro mapa con los mismos parámetros.")
+	_btn_deshacer = _boton(pie, "Deshacer", _deshacer_paso, "")
+	_btn_rehacer = _boton(pie, "Rehacer", _rehacer_paso, "")
+	_actualizar_botones_deshacer()
 	_boton(pie, "Encajar vista", func() -> void: _vista.ajustar(), "Vuelve a ver el mapa entero.")
 	var lp: Label = Label.new()
 	lp.text = "   Pincel:"
 	pie.add_child(lp)
 	_pincel = OptionButton.new()
-	for it in [["", "ninguno"], ["#", "# pared"], [".", ". suelo"], ["~", "~ agua"], ["borrar", "goma (quita el retoque)"], ["enlazar", "enlazar (activador → puerta/puente · enemigo o puzle → cofre)"],
-			["mover", "mover un elemento (arrastrar)"]]:
-		_pincel.add_item(String(it[1]))
-		_pincel.set_item_metadata(_pincel.item_count - 1, String(it[0]))
-	for cid in Catalogo.todos():
-		_pincel.add_item("puzle: " + String(Catalogo.todos()[cid]["titulo"]))
-		_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + String(cid))
-	_pincel.add_item("puzle: " + Generador.CAMPAMENTO_TITULO)
-	_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + Generador.CAMPAMENTO)
-	for jid in Generador.JEFES:
-		_pincel.add_item("puzle: " + String(Generador.JEFES[jid]["titulo"]))
-		_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + String(jid))
-	_pincel.add_item("quitar puzle de la sala")
-	_pincel.set_item_metadata(_pincel.item_count - 1, "cat:")
+	_llenar_pincel()
 	_pincel.tooltip_text = "Con un pincel elegido, el botón izquierdo pinta sobre la vista. El contenido (enemigos, cofres…) se recoloca solo."
 	_pincel.item_selected.connect(_al_elegir_pincel)
 	pie.add_child(_pincel)
@@ -739,7 +962,55 @@ func _montar() -> void:
 	_confirmar.cancel_button_text = "Cancelar"
 	_confirmar.confirmed.connect(_al_confirmar)
 	add_child(_confirmar)
+	# 2/12: el aviso de «vas a perder retoques» (otra semilla o cambio de forma del mapa).
+	_confirmar_perder = ConfirmationDialog.new()
+	_confirmar_perder.ok_button_text = "Seguir"
+	_confirmar_perder.cancel_button_text = "Cancelar"
+	_confirmar_perder.confirmed.connect(_al_seguir_perder)
+	_confirmar_perder.canceled.connect(_al_cancelar_perdida)
+	add_child(_confirmar_perder)
 	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista.")
+
+
+## Rellena el desplegable de pinceles (los fijos, uno por plantilla del catálogo, el campamento, los jefes y «quitar puzle»). Se rehace al recargar el catálogo
+## y deja elegido el mismo pincel si sigue existiendo.
+func _llenar_pincel() -> void:
+	var antes: String = String(_pincel.get_item_metadata(_pincel.selected)) if _pincel.item_count > 0 and _pincel.selected >= 0 else ""
+	_pincel.clear()
+	for it in [["", "ninguno"], ["#", "# pared"], [".", ". suelo"], ["~", "~ agua"], ["borrar", "goma (quita el retoque)"], ["enlazar", "enlazar (activador → puerta/puente · enemigo o puzle → cofre)"],
+			["mover", "mover un elemento (arrastrar)"]]:
+		_pincel.add_item(String(it[1]))
+		_pincel.set_item_metadata(_pincel.item_count - 1, String(it[0]))
+	var cat: Dictionary = Catalogo.todos()
+	for cid in cat:
+		_pincel.add_item("puzle: " + String(cat[cid]["titulo"]))
+		_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + String(cid))
+	_pincel.add_item("puzle: " + Generador.CAMPAMENTO_TITULO)
+	_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + Generador.CAMPAMENTO)
+	for jid in Generador.JEFES:
+		_pincel.add_item("puzle: " + String(Generador.JEFES[jid]["titulo"]))
+		_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + String(jid))
+	_pincel.add_item("quitar puzle de la sala")
+	_pincel.set_item_metadata(_pincel.item_count - 1, "cat:")
+	var elegido: int = 0
+	for i in range(_pincel.item_count):
+		if String(_pincel.get_item_metadata(i)) == antes:
+			elegido = i
+	_pincel.select(elegido)
+	if _vista != null:
+		_vista.pincel = String(_pincel.get_item_metadata(elegido))
+
+
+## Botón «Recargar catálogo» (pestaña «Puzles»): vuelve a leer catalogo/*.txt (tras editar una plantilla ya no hace falta cerrar y abrir la herramienta),
+## rehace los pinceles y las listas que dependen de él y regenera.
+func _recargar_catalogo() -> void:
+	Catalogo.recargar()
+	var cat: Dictionary = Catalogo.todos()
+	if _pz_que != "" and not cat.has(_pz_que) and _pz_que != Generador.CAMPAMENTO and not Generador.JEFES.has(_pz_que):
+		_pz_que = ""
+	_llenar_pincel()
+	_sucio = true
+	_decir("Catálogo recargado desde el disco: %d plantillas." % cat.size())
 
 
 func _al_ver_contenido(si: bool) -> void:
@@ -798,6 +1069,9 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 	r.mouse_filter = Control.MOUSE_FILTER_PASS
 	fila.add_child(r)
 	var c: Control = null
+	_rotulos[k] = String(campo["r"])
+	# 2/12: el valor inicial sale de `_valor_par`: los parámetros opcionales (`ruinas_*` y los de «Avanzado») no están en `parametros_defecto()` y valen su valor de serie.
+	var inicial: Variant = _valor_par(k)
 	match String(campo["t"]):
 		"opcion":
 			var ob: OptionButton = OptionButton.new()
@@ -809,7 +1083,7 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 			for o in ops:
 				ob.add_item(String(o[1]))
 				ob.set_item_metadata(ob.item_count - 1, String(o[0]))
-				if String(o[0]) == String(_par[k]):
+				if String(o[0]) == String(inicial):
 					ob.select(ob.item_count - 1)
 			ob.item_selected.connect(func(i: int) -> void: _cambio(k, String(ob.get_item_metadata(i))))
 			c = ob
@@ -819,19 +1093,21 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 			sb.max_value = float(campo["max"])
 			sb.step = float(campo.get("paso", 1.0)) if String(campo["t"]) == "float" else 1.0
 			sb.custom_arrow_step = float(campo.get("paso", 1.0))
-			sb.value = float(_par[k])
+			sb.value = float(inicial)
 			var entero: bool = String(campo["t"]) == "int"
 			sb.value_changed.connect(func(val: float) -> void: _cambio(k, int(val) if entero else val))
 			c = sb
 		"bool":
 			var cb: CheckBox = CheckBox.new()
-			cb.button_pressed = bool(_par.get(k, k == "ruinas_interior"))      # (2/12: las ruinas de interior, de serie encendidas)      # (27/11: `ruinas_completas` es un parámetro opcional: no está en los de serie)
+			cb.button_pressed = bool(inicial)      # (2/12: las ruinas de interior, de serie encendidas; 27/11: `ruinas_completas` es un parámetro opcional que no está en los de serie)
 			cb.toggled.connect(func(si: bool) -> void: _cambio(k, si))
 			c = cb
 		"texto":
 			var le: LineEdit = LineEdit.new()
-			le.text = String(_par[k])
-			le.text_changed.connect(func(txt: String) -> void: _cambio(k, txt))
+			le.text = String(inicial)
+			le.text_changed.connect(func(txt: String) -> void:
+				_clave_texto = k                     # (escribir seguido en un campo es un solo paso de deshacer)
+				_cambio(k, txt))
 			c = le
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.tooltip_text = fila.tooltip_text
@@ -841,10 +1117,38 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 	_filas.append([fila, alg])
 
 
+## Un control del panel ha cambiado. Si es de los que cambian la forma del mapa y hay retoques a mano que se perderían, antes se pregunta (2/12);
+## al cancelar, el control vuelve a su valor anterior.
 func _cambio(k: String, valor: Variant) -> void:
 	if _cargando:
 		return
-	_par[k] = valor
+	var anterior: Variant = _valor_par(k)
+	if CLAVES_FORMA.has(k) and _texto_recuento() != "":
+		if _confirmar_perder.visible:
+			_poner_control(k, anterior)             # ya hay una pregunta abierta: este cambio se descarta
+			return
+		_pedir_perder("Se perderían retoques",
+			"Cambiar «%s» rehace el mapa desde cero y se perderían:\n\n%s\n\n¿Seguir? (Después se puede deshacer con Ctrl+Z.)" % [String(_rotulos.get(k, k)), _texto_recuento()],
+			_aplicar_cambio.bind(k, valor), func() -> void: _poner_control(k, anterior))
+		return
+	_aplicar_cambio(k, valor)
+
+
+## ¿Este valor es el de serie de un parámetro «Avanzado»? (los números se comparan como números: el JSON de un .txt los devuelve como decimales)
+func _es_serie(k: String, valor: Variant) -> bool:
+	var serie: Variant = (_avanzados[k] as Dictionary)["serie"]
+	if serie is bool or valor is bool:
+		return bool(valor) == bool(serie)
+	if serie is String:
+		return String(valor) == serie
+	return is_equal_approx(float(valor), float(serie))
+
+
+func _aplicar_cambio(k: String, valor: Variant) -> void:
+	if _avanzados.has(k) and _es_serie(k, valor):
+		_par.erase(k)                  # un parámetro avanzado con su valor de serie no se guarda: el `; generador` del .txt queda como el de siempre
+	else:
+		_par[k] = valor
 	if CLAVES_FORMA.has(k):
 		_enlaces.clear()
 		_puzles.clear()
@@ -868,10 +1172,29 @@ func _cambio(k: String, valor: Variant) -> void:
 	_sucio = true
 
 
+## Parámetro avanzado «Tamaño del mapa = automático» (2/12): ancho y alto salen del número de salas, el lado mínimo y los planos de los puzles puestos a mano,
+## con la misma cuenta que `generar_playtest_puzles.gd` (`Generador.tamano_para`). Solo tiene sentido con «Una página» y muros finos.
+func _tamano_automatico() -> void:
+	if String(_par.get("tamano", "")) != "auto" or String(_par["algoritmo"]) != "pagina" or String(_par.get("muros_interiores", "")) != "finos":
+		return
+	var planos: Array = []
+	var cat: Dictionary = Catalogo.todos()
+	for sid in _puzles:
+		var e: Dictionary = cat.get(String(_puzles[sid]), {})
+		if not e.is_empty():
+			planos.append(Vector2i(int(e["ancho"]), int(e["alto"])))
+	var t: Vector2i = Generador.tamano_para(int(_par["n_salas"]), planos, int(_par["lado_min"]))
+	if int(_par["ancho"]) != t.x or int(_par["alto"]) != t.y:
+		_par["ancho"] = t.x
+		_par["alto"] = t.y
+		_poner_control("ancho", t.x)
+		_poner_control("alto", t.y)
+
+
 ## Pone un valor en su control sin que el control vuelva a avisar del cambio.
 func _poner_control(k: String, valor: Variant) -> void:
 	var c: Control = _controles.get(k)
-	if c == null:
+	if c == null or valor == null:
 		return
 	_cargando = true
 	if c is OptionButton:
@@ -887,7 +1210,17 @@ func _poner_control(k: String, valor: Variant) -> void:
 	_cargando = false
 
 
+## «Otra semilla» (F5): hace otro mapa. Si hay retoques a mano, que se perderían, pregunta antes.
 func _otra_semilla() -> void:
+	if _texto_recuento() != "":
+		if not _confirmar_perder.visible:
+			_pedir_perder("Se perderían retoques", "«Otra semilla» hace un mapa nuevo y se perderían:\n\n%s\n\n¿Seguir? (Después se puede deshacer con Ctrl+Z.)" % _texto_recuento(),
+				_hacer_otra_semilla, Callable())
+		return
+	_hacer_otra_semilla()
+
+
+func _hacer_otra_semilla() -> void:
 	_retoques.clear()
 	_enlaces.clear()
 	_puzles.clear()
@@ -901,8 +1234,10 @@ func _otra_semilla() -> void:
 
 func _regenerar() -> void:
 	_sucio = false
+	_registrar_paso()
 	for f in _filas:
 		(f[0] as Control).visible = String(f[1]) == "" or String(f[1]) == String(_par["algoritmo"])
+	_tamano_automatico()
 	var t0: int = Time.get_ticks_usec()
 	_mapa = Generador.new().generar(_par, _retoques, _enlaces, _puzles, _movidos, _anadidos, _apariciones)
 	_apariciones = []                                             # los enlaces enemigo → cofre que siguen valiendo, con los nombres ya al día
@@ -910,6 +1245,9 @@ func _regenerar() -> void:
 		_apariciones.append({"cofre": String(ap["cofre"]), "enemigos": (ap["enemigos"] as Array).duplicate()})
 	_movidos = (_mapa["movidos"] as Dictionary).duplicate()       # lo que de verdad se movió (el sitio pedido puede haberse ajustado)
 	_anadidos = (_mapa["anadidos"] as Array).duplicate(true)      # y lo que de verdad se añadió, en su casilla final
+	_ref = _foto()                                                # el estado asentado (con lo anterior ya normalizado): el siguiente cambio vuelve a esto al deshacer
+	_clave_texto = ""
+	_actualizar_botones_deshacer()
 	var ms: float = (Time.get_ticks_usec() - t0) / 1000.0
 	_vista.poner(_mapa)
 	_refrescar_puzles()
@@ -1799,6 +2137,7 @@ func _refrescar_puzles() -> void:
 			_par["runas"] = ""
 			_sucio = true, "Vuelve a las runas del kit elegido en la pestaña Mapa.")
 	_lista_puzles.add_child(fila_k)
+	_boton(_lista_puzles, "Recargar catálogo", _recargar_catalogo, "Vuelve a leer herramientas/generador_mapas/catalogo/*.txt (tras editar una plantilla) y regenera el mapa.")
 	_lista_puzles.add_child(_rotulo_pz("\nAÑADIR UN PUZLE"))
 	# Buscador (24/11): filtra por título, id y lo que pide. «Incluir los que no se resuelven» = la búsqueda a mano para lo que pide runas que aún no hay.
 	var busca: LineEdit = LineEdit.new()
@@ -2025,16 +2364,34 @@ func _fin_hornear() -> void:
 
 # --- abrir un mapa generado ---
 
+## 2/12: ¿es un mapa temporal o una copia de seguridad? Esos no se ofrecen en «Abrir mapa generado»: los temporales son los de los comprobadores
+## (`CatComp<pid>_P<n>`, `CatDemo…`) y las copias las deja el exportador al sobrescribir (`<Nombre>_copia_<fecha>`).
+func _es_temporal_o_copia(nombre: String) -> bool:
+	return nombre.contains("_copia_") or nombre.begins_with("CatComp") or nombre.begins_with("CatDemo")
+
+
+## Los mapas que exportó esta herramienta y se pueden abrir: sin copias ni temporales, el más recientemente modificado primero.
+func _mapas_abribles() -> PackedStringArray:
+	var con_fecha: Array = []
+	var d: DirAccess = DirAccess.open(Exportador.DIR_MAPAS)
+	if d != null:
+		for f in d.get_files():
+			if f.ends_with(".txt") and not _es_temporal_o_copia(f.get_basename()) and FileAccess.get_file_as_string(Exportador.DIR_MAPAS + f).contains(Exportador.MARCA):
+				con_fecha.append([f.get_basename(), FileAccess.get_modified_time(Exportador.DIR_MAPAS + f)])
+	con_fecha.sort_custom(func(a: Array, b: Array) -> bool: return int(a[1]) > int(b[1]) or (int(a[1]) == int(b[1]) and String(a[0]) < String(b[0])))
+	var res: PackedStringArray = PackedStringArray()
+	for x in con_fecha:
+		res.append(String(x[0]))
+	return res
+
+
+## Se llama cada vez que se despliega el menú (`about_to_popup`): así sale lo que se exportó hace un momento.
 func _llenar_abrir() -> void:
 	var menu: PopupMenu = _abrir.get_popup()
 	menu.clear()
-	var d: DirAccess = DirAccess.open(Exportador.DIR_MAPAS)
-	if d != null:
-		var archivos: PackedStringArray = d.get_files()
-		archivos.sort()
-		for f in archivos:
-			if f.ends_with(".txt") and FileAccess.get_file_as_string(Exportador.DIR_MAPAS + f).contains(Exportador.MARCA):
-				menu.add_item(f.get_basename())
+	for nombre in _mapas_abribles():
+		menu.add_item(nombre)
+		menu.set_item_metadata(menu.item_count - 1, nombre)
 	if menu.item_count == 0:
 		menu.add_item("(todavía no hay ninguno)")
 		menu.set_item_disabled(0, true)
@@ -2042,21 +2399,33 @@ func _llenar_abrir() -> void:
 
 func _al_abrir(id: int) -> void:
 	var menu: PopupMenu = _abrir.get_popup()
-	var nombre: String = menu.get_item_text(menu.get_item_index(id))
+	var i: int = menu.get_item_index(id)
+	_abrir_mapa(String(menu.get_item_metadata(i)) if menu.get_item_metadata(i) != null else menu.get_item_text(i))
+
+
+## Recupera los parámetros y los retoques de un mapa exportado por la herramienta. Devuelve false si no guarda sus parámetros.
+func _abrir_mapa(nombre: String) -> bool:
 	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
 	var par: Dictionary = Exportador._tipar(Exportador.parametros_de(texto))
 	if par.is_empty():
 		_decir("%s no guarda sus parámetros: no se puede abrir." % nombre)
-		return
+		return false
 	_par = Generador.parametros_defecto()
 	_par.merge(par, true)
+	for k in _avanzados:
+		if _par.has(k):
+			var serie: Variant = (_avanzados[k] as Dictionary)["serie"]       # el JSON devuelve los números como decimales: cada uno a su tipo, para que el texto exportado no cambie
+			if serie is int:
+				_par[k] = int(_par[k])
+			elif serie is float:
+				_par[k] = float(_par[k])
 	_retoques = Exportador.retoques_de(texto)
 	_enlaces = Exportador.enlaces_de(texto)
 	_puzles = Exportador.puzles_de(texto)
 	_movidos = Exportador.movidos_de(texto)
 	_anadidos = Exportador.anadidos_de(texto)
 	_apariciones = Exportador.apariciones_de(texto)
-	for k in _controles:
-		_poner_control(String(k), _par[k])
+	_poner_controles()
 	_decir("Abierto %s: mismos parámetros, semilla y retoques con los que se exportó." % nombre)
 	_sucio = true
+	return true
