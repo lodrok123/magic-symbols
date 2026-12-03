@@ -3566,6 +3566,8 @@ static func bioma_de(par: Dictionary) -> String:
 			return "cueva"
 		"ruinas":
 			return "ruinas"
+		"pantano":
+			return "pantano"        # 3/12: el pantano tiene ya su tabla de recolectables (espadaña y nenúfar, RecolectablesAzar.POR_BIOMA)
 	return "bosque"
 
 

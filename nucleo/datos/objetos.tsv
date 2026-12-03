@@ -105,3 +105,5 @@ piernas_lobo	Mallas de montar	ropa	comun	1	-	0	ropa	ranura=piernas	todas	cristal
 atuendo_verde	Atuendo de viaje	ropa	comun	1	-	0	atuendo	prendas=tunica,capa_verde,capucha_verde;prendas_jugadora_intermedia=tunica_campana_int,capelina_campana_int;inicial	todas	cristal	#4F7A34	-	hay	Túnica, capa corta y capucha verdes: lo que llevas al salir de casa	-
 atuendo_sumicio	Uniforme de Monte Sumicio	ropa	epico	1	-	0	atuendo	prendas=tunica,capucha;prendas_jugadora_intermedia=chaleco_rojo_int,capa_larga_int	todas	cristal	#9E3444	-	hay	Capa roja con esclavina y capucha sobre un chaleco de cuero con zurrón: el uniforme de la escuela	-
 atuendo_lobo	Atuendo del loberno	ropa	epico	1	-	0	atuendo	prendas=piernas_lobo,tunica_lobo	todas	cristal	#C8502E	-	hay	Chaleco azul cruzado, banda roja con broche de loberno y mallas de montar	-
+nenufar	Nenúfar	planta	comun	20	agua,vital	1	ingrediente	-	pantano	hoja	#7FA65A	shd_waterlily_patch_01	nuevo	Flota en la orilla del pantano	-
+espadana	Espadaña	planta	comun	20	agua,tierra	1	ingrediente	-	pantano	hoja	#8C8A4D	shd_bulrush_02	nuevo	La anea del pantano: tallo y mazorca parda	-

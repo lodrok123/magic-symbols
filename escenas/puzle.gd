@@ -365,6 +365,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"guardian": "levanta", "puente": "tendido", "trampa_dragon": "escupe", "trampa_flechas": "dispara",
 	"colmena": "cae_panal", "nube_veneno": "disipada", "respiradero": "exhala", "balsa": "atraca", "secuencia": "completa", "mural": "limpio", "nido": "suelta", "musgo": "recogida", "helecho_cueva": "recogida", "seta_palida": "recogida",
 	"flor": "recogida", "raiz": "recogida", "lavanda": "recogida", "bayas": "recogida", "helecho": "recogida", "flor_silvestre": "recogida",
+	"nenufar": "recogida", "espadana": "recogida",      # 3/12: plantas del pantano (modelos del pack Stylescape HD)
 	"bancal": "germino", "mamoa": "tapada", "dragon_jefe": "derrotado", "verraco": "derrotado", "coca": "calmada",
 	"mecanismo": "golpea",
 }
@@ -436,6 +437,7 @@ const SENALES: Dictionary = {
 	"seta_palida": {"recogida": ["recogido", 1, null]},
 	"flor": {"recogida": ["recogido", 1, null]}, "raiz": {"recogida": ["recogido", 1, null]}, "lavanda": {"recogida": ["recogido", 1, null]},
 	"bayas": {"recogida": ["recogido", 1, null]}, "helecho": {"recogida": ["recogido", 1, null]}, "flor_silvestre": {"recogida": ["recogido", 1, null]},
+	"nenufar": {"recogida": ["recogido", 1, null]}, "espadana": {"recogida": ["recogido", 1, null]},
 }
 const CONDICIONES: Dictionary = {
 	"bancal": {"germinado": ["germinado", true], "pendiente": ["germinado", false]},
@@ -488,6 +490,7 @@ const CONDICIONES: Dictionary = {
 	"flor": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "raiz": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"lavanda": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "bayas": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"helecho": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "flor_silvestre": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
+	"nenufar": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "espadana": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 }
 ## Acción → cuántos argumentos admite como máximo.
 const ACCIONES: Dictionary = {
@@ -515,6 +518,7 @@ const ACCIONES: Dictionary = {
 	"helecho_cueva": {"recoger": 0},
 	"seta_palida": {"recoger": 0},
 	"flor": {"recoger": 0}, "raiz": {"recoger": 0}, "lavanda": {"recoger": 0}, "bayas": {"recoger": 0}, "helecho": {"recoger": 0}, "flor_silvestre": {"recoger": 0},
+	"nenufar": {"recoger": 0}, "espadana": {"recoger": 0},
 	"cristal": {"latir": 0},
 	"receptor": {"activar": 0, "apagar": 0},
 	"prisma": {"girar": 0},
@@ -553,7 +557,7 @@ const CLAVES: Dictionary = {
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
 	"tinaja": {"canal": "celdas"},
 	"totem": {},
-	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f"},
+	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
 	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f"},
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
@@ -567,7 +571,7 @@ const CLAVES: Dictionary = {
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
 	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b"},
-	"zona_recolectables": {"bioma": "s:bosque|ruinas|cueva", "min": "f", "max": "f", "rebrota": "f", "sitios": "celdas"},      # 1/12: recolectables AL AZAR (mundo/recolectables_azar.gd): se sortea al cargar
+	"zona_recolectables": {"bioma": "s:bosque|ruinas|cueva|pantano", "min": "f", "max": "f", "rebrota": "f", "sitios": "celdas"},      # 1/12: recolectables AL AZAR (mundo/recolectables_azar.gd): se sortea al cargar
 	"alga": {"coge_si": "expr", "rebrota": "f"},
 	"basalto": {"coge_si": "expr", "rebrota": "f"},
 	"musgo": {"coge_si": "expr", "rebrota": "f"},
@@ -575,6 +579,7 @@ const CLAVES: Dictionary = {
 	"seta_palida": {"coge_si": "expr", "rebrota": "f"},
 	"flor": {"coge_si": "expr", "rebrota": "f"}, "raiz": {"coge_si": "expr", "rebrota": "f"}, "lavanda": {"coge_si": "expr", "rebrota": "f"},
 	"bayas": {"coge_si": "expr", "rebrota": "f"}, "helecho": {"coge_si": "expr", "rebrota": "f"}, "flor_silvestre": {"coge_si": "expr", "rebrota": "f"},
+	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
 	"colmena": {},
 	"bancal": {"flag": "flag", "modelo": "s:tocon|surco", "dir": "s:n|e|s|o"},
 	"nube_veneno": {"vida": "f", "radio": "f"},
@@ -3220,7 +3225,7 @@ func _crear(pz: Pieza) -> void:
 			pz.nodo = se
 		"zona_recolectables":
 			_montar_recolectables_azar(pz, cont)
-		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre":
+		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre", "nenufar", "espadana":
 			# Materiales de la Cueva (docs/MATERIALES_CUEVA.md): un Recolectable3D que solo existe mientras se cumple `coge_si`.
 			# 11/11: y las plantas del bosque (REVISION_OBJETOS_SINTESIS §4): flor (de luna), raíz, lavanda, bayas, helecho y flor silvestre. Un elemento lanzado
 			# antes transforma las que tienen tabla (flor y raíz: Objetos.PLANTAS), como la seta.
@@ -3452,6 +3457,11 @@ func _crear(pz: Pieza) -> void:
 					raiz_b.remove_child(modelo_b)
 					raiz_b.free()
 					br.cambiar_visual(modelo_b, [0.80, 0.55, 0.12, 0.95])
+			elif String(pz.p.get("modelo", "")) in ["pie", "pared"]:
+				# 3/12: brasero de pie o antorcha de PARED del pack Fantasy Environment (objetos/brasero_pack.gd). La de pared deja la casilla libre.
+				BraseroPack.vestir(br, String(pz.p["modelo"]), mundo as Object, pz.celda)
+			elif String(pz.p.get("modelo", "")) == "juego" and br.has_meta("modelo_pack"):
+				_avisar_pieza(pz, "modelo=juego todavía no deshace el brasero del pack en un nivel de ruinas")
 			if bool(pz.p.get("encendido", false)):
 				br.call_deferred("encender_llama")          # 26/11: nace ardiendo (la luz de una sala de puzle que no es de fuego: la balanza)
 			pz.nodo = br

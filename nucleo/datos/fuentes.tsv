@@ -113,3 +113,5 @@ tunica_lobo	atuendo	atuendo_lobo	-	-	1	1	1	todas	-
 piernas_lobo	atuendo	atuendo_lobo	-	-	1	1	1	todas	-
 piernas	atuendo	atuendo_sumicio	-	-	1	1	1	todas	viene con el uniforme (Atuendos)
 atuendo_verde	inicial	atuendo_verde	-	-	1	1	1	todas	se tiene desde el principio (Atuendos: `inicial`)
+nenufar	recoger	nenufar	E	-	1	1	1	pantano	modelo shd_waterlily_patch_01 (Stylescape HD); solo en la orilla
+espadana	recoger	espadana	E	-	1	1	1	pantano	modelo shd_bulrush_02 (Stylescape HD)

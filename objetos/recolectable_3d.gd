@@ -31,6 +31,20 @@ const ESCALA_VISUAL: Dictionary = {"basalto": 1.5}
 ## 11/11: modelos de planta que solo están como escena en `arte/piezas` (no en las bibliotecas de la maqueta): se cargan de ahí sin preguntar a la maqueta,
 ## que si no avisaría «sin pieza» (las plantas del bosque: flor de luna, raíz, lavanda, bayas, flor silvestre).
 const SOLO_ESCENA: Array = ["flores_blancas", "raiz_reactiva", "planta_violeta", "arbusto_bayas", "flores_colores"]
+## 3/12/2026 (Pablo: «sí, hazlo», tarjeta «Packs nuevos: piezas que pueden ser recogibles»): MODELO PROPIO del pack Stylescape HD (arte/stylescape_hd/piezas,
+## fuera de git) para objetos que tomaban prestado otro. objeto -> [pieza, escala uniforme]. Cuando se le lanza un elemento y el objeto nuevo tiene aquí su
+## modelo, se CAMBIA el modelo (la flor de luna quemada pasa a ser la flor roja) en vez de teñir el de antes. Sin el pack, todo sale como antes.
+## Escalas medidas en escenas/PruebaRecogiblesPacks: a tamaño nativo las flores miden 0,3-0,6 u y se pierden junto a la jugadora (1 u).
+## Probado y descartado: el musgo de cueva con shd_mossy_grass_02 (desde la cámara son cuatro motas oscuras); sigue con el musgo colgante.
+const RUTA_PACK: String = "res://arte/stylescape_hd/piezas/%s.tscn"
+const MODELO_PACK: Dictionary = {
+	"flor_luna": ["shd_flower_white_04", 2.0],
+	"flor_ardiente": ["shd_flower_red_03", 1.6],
+	"petalos": ["shd_flower_pink_04", 1.5],
+	"lavanda": ["shd_flower_pink_03", 1.4],
+	"nenufar": ["shd_waterlily_patch_01", 1.0],
+	"espadana": ["shd_bulrush_02", 1.2],
+}
 ## F1 (29/10, PLAN_BASE_DATOS): el basalto cogido sobre roca que enfrió el HIELO es OBSIDIANA (`Lava3D.via_de_roca`). Se mira al estar disponible y al cogerlo.
 const OBJETO_ROCA_HIELO: String = "obsidiana"   ## la roca suelta se lee mal a la altura de la cámara: se agranda
 const CADA_CONDICION: float = 0.2      ## s entre mirada y mirada a `coge_si`
@@ -112,10 +126,28 @@ func _id_visual() -> String:
 	return m if m != "" and ResourceLoader.exists("res://arte/piezas/%s.tscn" % m) else ""
 
 
+## El modelo del pack para `obj`, ya a su escala, o null si no tiene o el pack no está en esta máquina.
+static func modelo_pack(obj: String) -> Node3D:
+	if not MODELO_PACK.has(obj):
+		return null
+	var m: Array = MODELO_PACK[obj]
+	var ruta: String = RUTA_PACK % String(m[0])
+	if not ResourceLoader.exists(ruta):
+		return null
+	var pieza: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
+	pieza.scale = Vector3.ONE * float(m[1])
+	var n := Node3D.new()
+	n.add_child(pieza)
+	Ocluso3D.convertir_nodo(n)          # el material del juego (se quema, se moja, transparencia junto a la jugadora)
+	return n
+
+
 func _poner_visual() -> void:
 	var id: String = _id_visual()
-	var n: Node3D = null
-	if planta == "bayas" and ResourceLoader.exists("res://arte/meshy/blender_interacciones/bayas_separadas.glb"):
+	var n: Node3D = modelo_pack(objeto)
+	if n != null:
+		n.set_meta("modelo_pack", objeto)
+	if n == null and planta == "bayas" and ResourceLoader.exists("res://arte/meshy/blender_interacciones/bayas_separadas.glb"):
 		n = (load("res://arte/meshy/blender_interacciones/bayas_separadas.glb") as PackedScene).instantiate()
 		Ocluso3D.convertir_nodo(n)
 	if n == null and id != "":
@@ -133,6 +165,8 @@ func _poner_visual() -> void:
 	n.rotation.y = deg_to_rad(90.0 * float(absi(celda.x * 31 + celda.y * 17) % 4))      # 4/11: múltiplo de 90° (antes % 360)
 	add_child(n)
 	_visual = n
+	if planta == "nenufar":
+		_al_agua(n)
 	if planta == "seta":
 		_reaccion_seta = preload("res://presentacion/reaccion_seta_3d.gd").new()
 		n.add_child(_reaccion_seta)
@@ -142,6 +176,19 @@ func _poner_visual() -> void:
 			Paleta3D.tintar(n, Objetos.color(objeto))
 		n.scale *= float(ESCALA_VISUAL.get(planta, 1.0))
 	n.visible = disponible and not recogido_ya
+
+
+## 3/12: el nenúfar crece en la orilla (RecolectablesAzar solo lo pone junto al agua): sus hojas se desplazan hacia la casilla de agua vecina y bajan a la
+## lámina, así flotan en vez de quedarse en el suelo seco. La casilla (y el alcance para cogerlo) siguen siendo los de la orilla.
+const NENUFAR_HACIA_AGUA: float = 1.75      ## u desde el centro de la orilla: el borde del agua está a 1,15 y las hojas abren 0,5 (con 1,0 se quedaban en la arena)
+func _al_agua(n: Node3D) -> void:
+	var c: Vector2i = RecolectablesAzar.agua_vecina(celda)
+	if c == celda:
+		return
+	var d := Vector3(float(c.x - celda.x), 0.0, float(c.y - celda.y)).normalized()
+	n.position = d * NENUFAR_HACIA_AGUA
+	if Terreno3D.hay_mundo():
+		n.position.y = minf(0.0, Terreno3D.alto_agua - Terreno3D.y_pies(celda) + 0.02)
 
 
 ## Sin pieza de decorado: una esfera pequeña del color del objeto (la misma salida que el botín del suelo).
@@ -210,7 +257,18 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 		Sfx.play(self,via)
 		return
 	var c: Color = (Objetos.DATOS.get(nuevo, {}) as Dictionary).get("color", Color.WHITE)
-	if _visual != null:
+	var propio: Node3D = modelo_pack(nuevo)
+	if propio != null and _visual != null:
+		# 3/12: el objeto nuevo tiene su propio modelo del pack (flor de luna + fuego = la flor roja): se cambia el modelo en vez de teñir
+		propio.name = "visual"
+		propio.rotation = _visual.rotation
+		propio.position = _visual.position
+		propio.set_meta("modelo_pack", nuevo)
+		remove_child(_visual)            # fuera ya, para que el nuevo se llame «visual» (con el viejo aún dentro, Godot lo renombraría)
+		_visual.queue_free()
+		add_child(propio)
+		_visual = propio
+	elif _visual != null:
 		Paleta3D.tintar(_visual, c)
 	if get_parent() is Node3D:
 		VfxKit3D.oro_motas(get_parent() as Node3D, global_position + Vector3(0.0, 0.4, 0.0), 8, 0.8, 0.1, 1.0, false, false, 0.2, Vector3.UP, 70.0)

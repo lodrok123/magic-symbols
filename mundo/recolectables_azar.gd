@@ -19,7 +19,12 @@ const POR_BIOMA: Dictionary = {
 	"bosque": TABLA_BOSQUE,
 	"ruinas": TABLA_BOSQUE,
 	"cueva": [["musgo", 2], ["helecho_cueva", 2], ["seta_palida", 1]],
+	# 3/12 (Pablo: «sí, hazlo»): el pantano tenía la del bosque. Espadaña y nenúfar del pack Stylescape HD; el nenúfar solo en la ORILLA (`SOLO_ORILLA`).
+	"pantano": [["espadana", 3], ["nenufar", 3], ["helecho", 1], ["seta", 1], ["raiz", 1]],
 }
+## Plantas que solo salen junto al agua (una casilla `~` en las 4 direcciones). En un sitio seco se cambian por la planta de al lado. Sin mapa cargado
+## (la vista del generador) no se comprueba.
+const SOLO_ORILLA: Dictionary = {"nenufar": "espadana"}
 const REBROTA: int = 90                 ## s que tarda en rebrotar lo cogido (la clave `rebrota=` de la pieza)
 const GRUPO_MAX: int = 3                ## plantas del mismo tipo por mata (de 1 a este número)
 const PROB_VECINO: float = 0.55         ## probabilidad de sumar otra planta del mismo tipo en un sitio vecino, por cada planta que aún cabe en la mata
@@ -99,6 +104,8 @@ static func sortear(sitios: Array, bioma: String, minimo: int, maximo: int, dado
 		if tipo == ultimo and tabla(bioma).size() > 1:
 			tipo = tipo_al_azar(bioma, dado)
 		ultimo = tipo
+		if SOLO_ORILLA.has(tipo) and agua_vecina(c) == c and Terreno3D.hay_mundo():
+			tipo = String(SOLO_ORILLA[tipo])
 		var mata: Array = [c]
 		ocupado[c] = true
 		while mata.size() < GRUPO_MAX and res.size() + mata.size() < cuantos and dado.randf() < PROB_VECINO:
@@ -113,5 +120,19 @@ static func sortear(sitios: Array, bioma: String, minimo: int, maximo: int, dado
 			mata.append(v)
 			ocupado[v] = true
 		for m in mata:
-			res.append({"celda": m, "tipo": tipo, "variante": variante_de(tipo)})
+			var t: String = tipo
+			if SOLO_ORILLA.has(t) and agua_vecina(m) == m and Terreno3D.hay_mundo():
+				t = String(SOLO_ORILLA[t])          # la mata llega a un sitio seco: ahí sale la otra planta
+			res.append({"celda": m, "tipo": t, "variante": variante_de(t)})
 	return res
+
+
+## La primera casilla de agua (`~`) en las 4 direcciones de `c`, o `c` si no hay ninguna (o no hay mapa cargado).
+static func agua_vecina(c: Vector2i) -> Vector2i:
+	if not Terreno3D.hay_mundo():
+		return c
+	for d in [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]:
+		var v: Vector2i = c + d
+		if Terreno3D.en_mapa(v) and Terreno3D.letra_de(v) == "~":
+			return v
+	return c

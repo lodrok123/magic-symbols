@@ -1,0 +1,25 @@
+################
+#..............#
+#..............#
+#..............#
+#S.............#
+#..........~~~~#
+#..........~~~~#
+################
+; ======================================================================================================================================================
+;  RECOGIBLES CON MODELO DEL PACK STYLESCAPE HD (3/12/2026, Pablo: «sí, hazlo», tarjeta «Packs nuevos: piezas que pueden ser recogibles»). Nivel de PRUEBA.
+;  Fila de arriba (y=2): flor de luna (blanca), la misma flor quemada (roja), con viento (pétalos, rosa), con agua (flor de rocío: no tiene modelo propio, se tiñe),
+;  lavanda y musgo de cueva. Abajo, en la orilla del agua (x=10): nenúfar y espadaña. Las transformaciones las hace herramientas/captura_recogibles_packs.gd.
+;  Lo lanza escenas/PruebaRecogiblesPacks.tscn.
+; ======================================================================================================================================================
+; pieza flor_blanca flor 2 2
+; pieza flor_fuego flor 4 2
+; pieza flor_viento flor 6 2
+; pieza flor_agua flor 8 2
+; pieza lavanda_1 lavanda 10 2
+; pieza musgo_1 musgo 12 2
+; pieza nenufar_1 nenufar 10 5
+; pieza nenufar_2 nenufar 10 6
+; pieza espadana_1 espadana 8 5
+; pieza espadana_2 espadana 8 6
+; pieza nenufar_seco nenufar 5 5
