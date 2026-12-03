@@ -33,6 +33,7 @@ func _initialize() -> void:
 	_huerfanos()
 	_alternativas()
 	_casilla_de_entrada()
+	_independencia()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -487,3 +488,110 @@ func _casilla_de_entrada() -> void:
 	_ok(gb0.sala_en(Vector2i(0, 0)) == -1 and gb0.casilla_de_entrada(999) == Vector2i(-1, -1), "D sala_en fuera de toda sala = -1; casilla_de_entrada de una sala que no existe = (-1, -1)")
 	var s0: Dictionary = m0["salas"][0]
 	_ok(gb0.sala_en((s0["rect"] as Rect2i).get_center()) >= 0, "D sala_en del centro de una sala la encuentra")
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# E · Independencia (3/12, fallos que encontró la interfaz de la fase 1): (1) una sala fijada no cambia con `semillas.barreras` ni `semillas.puzles`;
+# (2) las charcas no se mueven con `semillas.enemigos`; (3) `tiradas` de una sala no cambia los cerrojos de otras; (4) `fijar_sala` también congela los
+# recolectables y el cofre del tesoro; (5) `inicio_en` pone la S donde se pide sin cambiar nada más.
+
+const MAPAS_E: Array = [
+	{"algoritmo": "salas", "semilla": 5, "ancho": 50, "alto": 44, "sala_min": 3, "sala_max": 5, "v": 2, "puzles": 2, "barreras": 2, "charcas": 40, "salas_cerradas": 50, "enemigos": 1.5, "recolectables": 1.0},
+	{"algoritmo": "salas", "semilla": 17, "ancho": 50, "alto": 44, "sala_min": 3, "sala_max": 5, "v": 2, "puzles": 3, "barreras": 2, "charcas": 60, "salas_cerradas": 70, "enemigos": 1.5, "recolectables": 1.0},
+	{"algoritmo": "pagina", "semilla": 21, "ancho": 50, "alto": 44, "n_salas": 12, "lado_min": 5, "lado_max": 9, "v": 2, "puzles": 2, "barreras": 2, "charcas": 60, "salas_cerradas": 70, "enemigos": 1.5, "recolectables": 1.0},
+]
+
+
+func _agua(m: Dictionary) -> Array:
+	var res: Array = []
+	var filas: PackedStringArray = m["filas"]
+	for y in range(filas.size()):
+		for x in range(filas[y].length()):
+			if filas[y][x] == "~":
+				res.append(Vector2i(x, y))
+	return res
+
+
+func _independencia() -> void:
+	for par_base in MAPAS_E:
+		var rb: Array = _gen(par_base)
+		var gb: RefCounted = rb[0]
+		var base: Dictionary = rb[1]
+		var foto: Dictionary = gb.foto_plano()
+		var quien: String = "%s %d" % [String(par_base["algoritmo"]), int(par_base["semilla"])]
+		# (1) y (4): cada sala sin papel de mapa (enemigos, puzle, tesoro…), fijada: nada cambia dentro de su rectángulo con otras tiradas de barreras o puzles.
+		var fijas: Dictionary = {}
+		for s in base["salas"]:
+			if String(s["rol"]) != "inicio":
+				fijas[str(int(s["id"]))] = gb.fijar_sala(int(s["id"]))
+		var pf: Dictionary = par_base.duplicate(true)
+		pf["salas_fijas"] = fijas
+		var mf: Dictionary = _gen(pf, {}, foto)[1]
+		var mal1: Array = []
+		for tirada in [{"barreras": 1}, {"barreras": 2}, {"barreras": 3}, {"puzles": 1}, {"puzles": 2}, {"cofres": 1}, {"enemigos": 1, "charcas": 1, "decorado": 1}]:
+			var pt: Dictionary = pf.duplicate(true)
+			pt["semillas"] = tirada
+			var mt: Dictionary = _gen(pt, {}, foto)[1]
+			for s in mf["salas"]:
+				if not fijas.has(str(int(s["id"]))):
+					continue
+				var r: Rect2i = s["rect"]
+				if _zona(mt, r, true) != _zona(mf, r, true):
+					var za: Array = _zona(mf, r, true).filter(func(x: String) -> bool: return x.begins_with("o "))
+					var zb: Array = _zona(mt, r, true).filter(func(x: String) -> bool: return x.begins_with("o "))
+					mal1.append("sala %d con %s (antes %s, ahora %s)" % [int(s["id"]), str(tirada), str(za.filter(func(x): return not zb.has(x))), str(zb.filter(func(x): return not za.has(x)))])
+		_ok(mal1.is_empty(), "E(1)(4) %s: con todas las salas fijadas, ninguna tirada global cambia nada dentro de ellas (recolectables y tesoro incluidos) %s" % [quien, str(mal1.slice(0, 6))])
+		# (2) las charcas no se mueven con otra tirada de enemigos.
+		var pe: Dictionary = par_base.duplicate(true)
+		pe["semillas"] = {"enemigos": 1}
+		var me: Dictionary = _gen(pe, {}, foto)[1]
+		var agua_b: Array = gb._agua_charcas() if gb.has_method("_agua_charcas") else _agua(base)
+		var ge: RefCounted = Generador.new()
+		ge.generar(pe.duplicate(true), {}, {}, {}, {}, [], [], foto)
+		var agua_e: Array = ge._agua_charcas() if ge.has_method("_agua_charcas") else _agua(me)
+		_ok(agua_b == agua_e and _cosas(me, ENEMIGOS) != _cosas(base, ENEMIGOS), "E(2) %s: semillas.enemigos + 1 mueve los enemigos y no el agua de las charcas (%d casillas)" % [quien, agua_b.size()])
+		# (3) otra tirada de una sala no cambia los cerrojos de las demás.
+		var cerr_b: Array = _cosas(base, ["cerrojo"])
+		var mal3: Array = []
+		for s in base["salas"]:
+			var id: int = int(s["id"])
+			if int(s["enemigos"]) == 0:
+				continue
+			var r3: Rect2i = (s["rect"] as Rect2i).grow(1)
+			for n in [1, 2, 3]:
+				var p3: Dictionary = par_base.duplicate(true)
+				p3["tiradas"] = {str(id): n}
+				var m3: Dictionary = _gen(p3, {}, foto)[1]
+				var fuera_b: Array = cerr_b.filter(func(t: String) -> bool: return not r3.has_point(_casilla(t)))
+				var fuera_3: Array = _cosas(m3, ["cerrojo"]).filter(func(t: String) -> bool: return not r3.has_point(_casilla(t)))
+				if fuera_b != fuera_3:
+					mal3.append("tiradas[%d]=%d (antes %s, ahora %s; puzles %s → %s; barreras %s → %s)" % [id, n, str(fuera_b.filter(func(x): return not fuera_3.has(x))), str(fuera_3.filter(func(x): return not fuera_b.has(x))),
+						_puzles(base), _puzles(m3), str(_barreras(base)), str(_barreras(m3))])
+		_ok(mal3.is_empty(), "E(3) %s: otra tirada de una sala no cambia los cerrojos de puertas que no son suyas %s" % [quien, str(mal3.slice(0, 6))])
+	# (5) `inicio_en`: la S donde se pide y nada más cambia.
+	var rb5: Array = _gen(BASE_A)
+	var base5: Dictionary = rb5[1]
+	var foto5: Dictionary = (rb5[0] as RefCounted).foto_plano()
+	var destino: Vector2i = Vector2i(-1, -1)
+	for s in base5["salas"]:
+		if String(s["rol"]) != "inicio" and destino.x < 0:
+			destino = (rb5[0] as RefCounted).casilla_de_entrada(int(s["id"]))
+	var p5: Dictionary = BASE_A.duplicate(true)
+	p5["inicio_en"] = [destino.x, destino.y]
+	var m5: Dictionary = _gen(p5, {}, foto5)[1]
+	var filas_b: PackedStringArray = base5["filas"]
+	var filas_5: PackedStringArray = m5["filas"]
+	var solo_s: bool = filas_5[destino.y][destino.x] == "S" and (m5["inicio"] as Vector2i) == destino
+	var otras: int = 0
+	for y in range(filas_b.size()):
+		for x in range(filas_b[y].length()):
+			if filas_b[y][x] != filas_5[y][x] and Vector2i(x, y) != destino and Vector2i(x, y) != (base5["inicio"] as Vector2i):
+				otras += 1
+	var lineas_b: Array = Array(base5["lineas"]).filter(func(l: String) -> bool: return not l.begins_with("; pieza inicio "))
+	var lineas_5: Array = Array(m5["lineas"]).filter(func(l: String) -> bool: return not l.begins_with("; pieza inicio "))
+	_ok(solo_s and otras == 0 and lineas_b == lineas_5 and Exportador.validar(m5).is_empty(),
+		"E(5) inicio_en %s: la S va ahí, el resto del plano y las líneas no cambian y el mapa vale (%d casillas distintas)" % [str(destino), otras])
+	var p6: Dictionary = BASE_A.duplicate(true)
+	p6["inicio_en"] = [0, 0]
+	var m6: Dictionary = _gen(p6, {}, foto5)[1]
+	_ok((m6["inicio"] as Vector2i) == (base5["inicio"] as Vector2i) and "\n".join(m6["avisos"]).contains("inicio_en"), "E(5) inicio_en en una pared: se queda donde estaba y se avisa")

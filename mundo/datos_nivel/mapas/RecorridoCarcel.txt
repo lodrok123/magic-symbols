@@ -93,7 +93,7 @@
 ; atrezo calca_espiral_suelo 23 14
 ; atrezo estandarte_trisquel 15 12 dz=0.42
 ; atrezo estandarte_trisquel 23 12 dz=0.42
-; pieza cats1_luces contador 4 14 de=3,13+5,13 modelo=totem
+; pieza cats1_luces contador 4 14 de=5,13+3,13 modelo=totem
 ; pieza cats4_cofre cofre 32 4 abierto=recorridocarcel.cats4.cofre da=oro:30+pocion:1
 ; pieza cats4_muro muro 32 5 golpes=2
 ; pieza cats4_barril barril 32 6

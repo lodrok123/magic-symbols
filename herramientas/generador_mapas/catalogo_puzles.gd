@@ -79,6 +79,17 @@ extends RefCounted
 ##                                   enteras del mapa) y los comentarios no se trasladan.
 ##   ; recorte x1 y1 x2 y2           (solo con desde_mapa) el rectángulo (casillas del mapa de origen, ambas esquinas incluidas) en vez del automático.
 ##   ; pide_escena clave=valor …     opciones GLOBALES de la escena que el exportador pone si el mapa lleva el lugar (p. ej. `ruinas_completas=true`), salvo que ya estén.
+##
+## 3/12 · FASE 3 DEL GENERADOR («plantillas que rinden más»). Directivas nuevas, todas opcionales (las plantillas de antes no las llevan y salen igual):
+##   ; espejo si | no | auto         si se puede estampar REFLEJADA de este a oeste (solo con `v` >= 2; nunca un lugar). Sin la línea, `auto`: solo si TODAS sus letras,
+##                                   piezas y claves están en la tabla de reflejo (`ESPEJO_PIEZAS`, abajo) como seguras. `si` la refleja aunque algo sea «no se sabe»
+##                                   (lo que no se sabe reflejar se deja tal cual; lo decide Pablo). `no`, nunca. Ver `espejo_motivos`.
+##   ; dificultad 1..5               para los filtros de dificultad del reparto (parámetro `dificultad` y filtro de nodo de la receta). Sin ella: sin dificultad
+##                                   (pasa cualquier filtro, salvo que se pida `solo_con_dificultad`).
+##   ; peso <decimal>                cuánto la prefiere el reparto estable de v2 (1 sin la línea): peso 2 sale el doble de veces a la larga (ver
+##                                   `_plantillas_por_puntuacion` en el generador). 0 o negativo no vale.
+## Y `; entrada` (fase 2) ahora también cuenta fuera de «recorrido» (con v2): la plantilla que la declara solo se reparte sola en una sala con una puerta por
+## alguno de esos lados (reflejada: e↔o). `analizar_texto` comprueba un texto sin guardarlo; `guardar` lo valida, hace copia y recarga.
 
 const CARPETA: String = "res://herramientas/generador_mapas/catalogo/"
 const DIR_MAPAS: String = "res://mundo/datos_nivel/mapas/"
@@ -230,6 +241,10 @@ static func contar_tipos(puestos: Dictionary, campamento_id: String = "campament
 
 
 static var _cache: Dictionary = {}
+## 3/12: la carpeta de donde se lee y donde `guardar` escribe, y la de las copias. Son variables (no constantes) solo para que la prueba pueda trabajar en
+## una carpeta temporal sin tocar el catálogo de verdad; nadie más las cambia.
+static var carpeta: String = CARPETA
+static var dir_copias: String = "res://output/copias_plantillas/"
 
 
 static func todos() -> Dictionary:
@@ -244,12 +259,13 @@ static func recargar() -> void:
 
 static func _leer() -> Dictionary:
 	var res: Dictionary = {}
-	var archivos: PackedStringArray = DirAccess.get_files_at(CARPETA)
+	var archivos: PackedStringArray = DirAccess.get_files_at(carpeta)
 	archivos.sort()
 	for f in archivos:
 		if not f.ends_with(".txt"):
 			continue
-		var e: Dictionary = leer_texto(FileAccess.get_file_as_string(CARPETA + f), f.get_basename())
+		var e: Dictionary = leer_texto(FileAccess.get_file_as_string(carpeta + f), f.get_basename())
+		e["archivo"] = carpeta + f                   # 3/12: de dónde sale (`texto_de`, `guardar`): el id de `; catalogo` puede no ser el nombre del archivo
 		res[String(e["id"])] = e
 	return res
 
@@ -257,7 +273,8 @@ static func _leer() -> Dictionary:
 static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	var e: Dictionary = {"id": id_defecto, "titulo": id_defecto, "tipo": "premio", "pide": "", "activa": "", "resuelto": "", "estira": "", "ancho_min": 0, "barrera": false, "filas": [], "lineas": [], "lineas_cueva": [], "ancho": 0, "alto": 0,
 		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false,
-		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {}}       # 3/12: las de la fase 2 (ver arriba)
+		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {},       # 3/12: las de la fase 2 (ver arriba)
+		"espejo": "auto", "dificultad": 0, "peso": 1.0}                                       # 3/12: las de la fase 3 (0 = sin dificultad)
 	for linea in texto.split("\n"):
 		var l: String = String(linea).replace("\r", "")
 		if l.strip_edges() == "":
@@ -321,6 +338,13 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 					for lado in resto.split(" ", false):
 						if ["n", "e", "s", "o"].has(String(lado)) and not (e[p[0]] as Array).has(String(lado)):
 							(e[p[0]] as Array).append(String(lado))
+				"espejo":
+					e["espejo"] = resto if ["si", "no", "auto"].has(resto) else "auto"
+				"dificultad":
+					# 3/12: 1..5; lo demás se queda sin dificultad (`analizar_texto` lo dice como error)
+					e["dificultad"] = resto.to_int() if resto.is_valid_int() and resto.to_int() >= 1 and resto.to_int() <= 5 else 0
+				"peso":
+					e["peso"] = resto.to_float() if resto.is_valid_float() and resto.to_float() > 0.0 else 1.0
 				"desde_mapa":
 					e["desde_mapa"] = resto
 				"recorte":
@@ -344,6 +368,7 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	e["alto"] = (e["filas"] as Array).size()
 	if String(e["resuelto"]) == "" and String(e["activa"]).contains("."):
 		e["resuelto"] = e["activa"]                  # un activador está resuelto cuando da su señal
+	e["espejo_motivos"] = espejo_motivos(e)          # 3/12: por qué NO se puede reflejar en `auto` ([] = se puede); se calcula una vez al leer
 	return e
 
 
@@ -385,3 +410,568 @@ static func necesita_dicho(e: Dictionary) -> String:
 	for una in e.get("necesita", []):
 		partes.append(" + ".join(PackedStringArray(una)))
 	return ", o ".join(partes)
+
+
+# =====================================================================================================================
+#  3/12 · Fase 3: ESPEJO ESTE-OESTE de una plantilla (docs/ANALISIS_GENERADOR_2026-12-02.md, 3.5 y fase 3). Solo el espejo de izquierda a derecha: la
+#  cámara es fija y la pared sur va recortada, así que una sala GIRADA no se lee igual; reflejada este-oeste, sí.
+# =====================================================================================================================
+
+## LA TABLA DE REFLEJO. Revisada el 3/12 en el código del juego (escenas/puzle.gd: `_crear`, `CLAVES`, `ACCIONES`; y la clase de cada pieza en objetos/ y
+## enemigos/). Por tipo de pieza, cómo se refleja cada clave al pasar la plantilla de izquierda a derecha (x → ancho-1-x; la x de la pieza, siempre):
+##   nada     no depende de la orientación (números, flags, ids, elementos, materiales; modelos que el juego orienta solo o que no tienen lado)
+##   celdas   lista de casillas que es un CONJUNTO (al juego no le importa el orden): cada casilla se refleja; un rango x0,y0..x1,y1 (un rectángulo:
+##            `Puzle3D._lista_celdas`) se reescribe con las esquinas ordenadas (el mismo rectángulo)
+##   orden    lista de casillas cuyo ORDEN cuenta: cada casilla se refleja y un rango de VARIAS columnas se escribe casilla a casilla en el orden en que
+##            lo leía el juego (fila a fila, de izquierda a derecha), porque reflejado ese orden se invertiría. Un rango de una sola columna se queda en rango.
+##   dir      una dirección n|e|s|o: e ↔ o (n y s no cambian)
+##   angulo   grados de giro en Y (`rotation.y`): g → -g
+##   expr     una condición (`aparece_si=`, `cuando=`, `si=`…): solo cambia un `casilla(x,y)` (como la traducción de coordenadas del generador)
+##   no       NO SE SABE reflejarla con seguridad: en `auto` la plantilla no se refleja (con `; espejo si`, se deja tal cual)
+## Un tipo o una clave que no está en la tabla cuenta como «no». Por qué cada caso dudoso:
+##   · prisma (todo el tipo): `PrismaPulso3D.girar` gira SIEMPRE en sentido horario (ORDEN n→e→s→o). Reflejada, la solución pediría girar al revés: cambian los
+##     golpes que hacen falta (y las `; prueba`). Se puede reflejar a mano con `; espejo si` si Pablo lo da por bueno.
+##   · muestrario (todo el tipo): su x,y es la ESQUINA de arriba a la izquierda de una rejilla de `ancho` × `alto` donde coloca modelos en filas; no es una pieza de una casilla.
+##   · cofre.reto_en: el generador no traslada esas casillas (no está en su lista de claves con coordenadas): ya hoy no valdría en una plantilla.
+##   · vagoneta sin `sentido` y pared_hueca sin `mira`: el juego elige el primer lado libre en un orden fijo (n, e, s, o / s, e, n, o), que no es simétrico
+##     (ver ESPEJO_DEFECTOS). Con la clave escrita, sí se reflejan.
+##   · El agua (manantial, cuenca, compuerta, nivel, molino): la simulación (mundo/agua_sim_3d.gd `_paso`) calcula el caudal de cada casilla a sus 4 vecinas a la
+##     vez, sin barrido de izquierda a derecha, así que es simétrica; el único sentido escrito es el ORDEN del cauce de un manantial (la rampa baja de la primera
+##     casilla a la última: `Mundo3D.abrir_cauce`), que se conserva («orden»). El molino mide el caudal en valor absoluto (`absf(_w_agua)`): girar al revés da
+##     igual. `vertical` (compuerta, molino) es un EJE, no un sentido: no cambia.
+##   · puente.celdas es «orden»: el sentido de cada tramo sale de una casilla a la siguiente (`PuenteRaices3D._direccion`).
+const ESPEJO_PIEZAS: Dictionary = {
+	"aguja": {"a": "dir", "b": "dir", "tronco": "dir"},
+	"balsa": {"ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada"},
+	"bancal": {"flag": "nada", "modelo": "nada", "dir": "dir"},
+	"barril": {"tam": "nada"},
+	"bloque": {"material": "nada"},
+	"brasero": {"rele": "nada", "espera": "nada", "dura": "nada", "luz": "nada", "modelo": "nada", "por_hierba": "nada", "encendido": "nada", "ruta": "orden", "vel": "nada"},
+	"caja": {"botin": "nada", "cantidad": "nada", "pequena": "nada", "celdas": "orden"},
+	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "nada"},
+	"chaman": {"quieto": "nada"},
+	"cofre": {"aparece_si": "expr", "abierto": "nada", "modelo": "nada", "abre_si": "expr", "glifo": "nada", "sello": "nada", "da": "nada", "gasta": "nada", "reto": "nada", "reto_en": "no"},
+	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada"},
+	"compuerta": {"abierta": "nada", "abre_con": "nada", "cierra_con": "nada", "estrecha": "nada", "vertical": "nada", "modelo": "nada", "caudal": "nada", "tarda": "nada"},
+	"contador": {"de": "celdas", "minimo": "nada", "modelo": "nada"},
+	"cristal": {"cada": "nada", "alcance": "nada"},
+	"cuenca": {"celdas": "celdas", "nivel": "nada", "fijo": "nada", "fondo": "nada", "bordes": "nada", "estable": "nada", "tau": "nada"},
+	"cuerda": {"sostiene": "nada"},
+	"estatuas": {"celdas": "orden", "secuencia": "nada", "flag": "nada"},
+	"gatopedro": {},
+	"geoda": {"flag": "nada", "escala": "nada", "cerca": "nada"},
+	"goblin_escudo": {"quieto": "nada"},
+	"goblin_coraza": {"quieto": "nada", "coraza": "nada"},
+	"golem": {"quieto": "nada"},
+	"asesino": {"quieto": "nada"},
+	"jarron": {"botin": "nada", "cantidad": "nada", "alto": "nada", "celdas": "orden", "modelo": "nada"},
+	"lava": {"celdas": "celdas", "vuelve": "nada"},
+	"limo": {"elemento": "nada", "grande": "nada", "coraza": "nada"},
+	"manantial": {"caudal": "nada", "volumen": "nada", "rampa": "nada", "inicia": "nada", "celdas": "orden", "sin_piedra": "nada", "bloque": "celdas", "terraza": "nada", "pilares": "nada", "espuma": "nada"},
+	"mecanismo": {"tipo": "nada", "dir": "dir", "cada": "nada", "desfase": "nada", "largo": "nada", "dura": "nada"},
+	"molino": {"umbral": "nada", "vertical": "nada", "hechizo": "nada"},
+	"muestrario": {"_tipo": "no"},
+	"mural": {"de": "orden", "flag": "nada"},
+	"muro": {"golpes": "nada", "termica": "nada", "calor": "nada", "modelo": "nada", "flag": "nada"},
+	"nivel": {"objetivo": "nada", "banda": "nada", "invertido": "nada"},
+	"pared_hueca": {"flag": "nada", "mira": "dir"},
+	"prisma": {"_tipo": "no"},
+	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir"},
+	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada"},
+	"pulsador": {"modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada"},
+	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
+	"respiradero": {"cada": "nada", "vida": "nada", "radio": "nada", "crece": "nada", "dir": "dir", "desfase": "nada", "agua": "nada", "quema": "nada", "arde": "nada"},
+	"roca_empujable": {"tam": "nada", "variante": "nada", "forma": "nada"},
+	"secuencia": {"de": "orden", "flag": "nada"},
+	"seto": {"mojable": "nada"},
+	"trampa_dragon": {"mira": "dir", "ciclo": "nada", "desfase": "nada", "alcance": "nada", "elemento": "nada", "agua": "nada", "cerca": "nada"},
+	"trampa_flechas": {"mira": "dir", "cada": "nada", "desfase": "nada", "alcance": "nada", "vel": "nada", "elemento": "nada", "agua": "nada", "cerca": "nada", "exenta": "nada"},
+	"vagoneta": {"rieles": "celdas", "sentido": "dir"},
+	"verraco": {"mira": "dir", "vida": "nada", "barda": "nada"},
+	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "nada", "mineral": "nada"},
+	"vigia": {"de": "celdas", "flag": "nada", "puesto": "nada", "debil": "nada", "resiste": "nada"},
+}
+## Por qué un tipo o una clave es «no» (lo que sale en `espejo_motivos`).
+const ESPEJO_MOTIVOS: Dictionary = {
+	"prisma": "el prisma gira siempre en sentido horario: reflejado, la solución pide otros golpes",
+	"muestrario": "el muestrario coloca modelos en una rejilla desde su esquina de arriba a la izquierda",
+	"cofre.reto_en": "el generador no traslada las casillas de `reto_en`",
+}
+## Claves de dirección cuyo valor POR DEFECTO (sin escribirla) no es simétrico. Con "e" u "o": reflejada se escribe la contraria explícita. Con "": el juego
+## elige un lado en un orden fijo, que no es simétrico → «no se sabe» si falta.
+const ESPEJO_DEFECTOS: Dictionary = {
+	"mecanismo": {"dir": "e"},             # trampa_mecanica_ruinas.gd: sin dir, hacia el este
+	"aguja": {"b": "e"},                   # aguja_3d.gd: a = n y b = e por defecto; sin tronco, el opuesto de a (simétrico)
+	"vagoneta": {"sentido": ""},           # vagoneta_3d.gd `_sentido_libre`: primer lado con vía en el orden n, e, s, o
+	"pared_hueca": {"mira": ""},           # pared_hueca_pulso_3d.gd: primer vecino que no es roca en el orden s, e, n, o
+}
+## Las claves de una línea `; puzle` (escenas/puzle.gd `_leer_regla`): todas condiciones o acciones. Ninguna acción de ACCIONES lleva una dirección o una casilla
+## como argumento (son segundos, caudales y volúmenes), así que solo cambia un `casilla(x,y)`.
+const ESPEJO_REGLAS: Dictionary = {"cuando": "expr", "si": "expr", "hace": "expr", "y": "expr"}
+## Letras del plano que se pueden reflejar tal cual (no tienen lado): pared, suelo, agua, cauce, vacío, brasero, goblins, seto, vado/roca, suelos del bosque.
+## Las demás (p. ej. los trozos de canal `-` y `L` del juego, que sí tienen forma) cuentan como «no se sabe».
+const ESPEJO_LETRAS: String = "#.~c TWAzRgvb,"
+
+
+## 3/12: los lados n|e|s|o de `l`, reflejados este-oeste (e ↔ o).
+static func lado_reflejado(l: String) -> String:
+	return "o" if l == "e" else ("e" if l == "o" else l)
+
+
+static func lados_reflejados(lados: Array) -> Array:
+	var res: Array = []
+	for l in lados:
+		res.append(lado_reflejado(String(l)))
+	return res
+
+
+## 3/12: ¿por qué NO se puede reflejar sola (`; espejo auto`)? [] = se puede. Mira cada letra del plano, cada pieza y cada clave contra la tabla de arriba.
+## (No mira la directiva `; espejo`: eso lo hace `se_puede_reflejar`.)
+static func espejo_motivos(e: Dictionary) -> Array:
+	var mot: Dictionary = {}
+	if es_lugar(e):
+		return ["es un lugar único (sus líneas de atrezo y su mapa de origen no se reflejan)"]
+	for f in e.get("filas", []):
+		for i in range(String(f).length()):
+			var ch: String = String(f)[i]
+			if not ESPEJO_LETRAS.contains(ch):
+				mot["letra «%s» del plano: no se sabe reflejar" % ch] = true
+	for l in (e.get("lineas", []) as Array) + (e.get("lineas_cueva", []) as Array):
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() < 2:
+			continue
+		if t[0] == "puzle":
+			for i in range(2, t.size()):
+				var kv_r: PackedStringArray = t[i].split("=", true, 1)
+				if kv_r.size() == 2 and not ESPEJO_REGLAS.has(kv_r[0]):
+					mot["regla con la clave «%s»: no se sabe reflejar" % kv_r[0]] = true
+			continue
+		if t[0] != "pieza" or t.size() < 5:
+			continue
+		var tipo: String = t[2]
+		if not ESPEJO_PIEZAS.has(tipo):
+			mot["pieza «%s»: no está en la tabla de reflejo" % tipo] = true
+			continue
+		var tabla: Dictionary = ESPEJO_PIEZAS[tipo]
+		if String(tabla.get("_tipo", "")) == "no":
+			mot["pieza «%s»: %s" % [tipo, String(ESPEJO_MOTIVOS.get(tipo, "no se sabe reflejar"))]] = true
+			continue
+		var puestas: Dictionary = {}
+		for i in range(5, t.size()):
+			var kv: PackedStringArray = t[i].split("=", true, 1)
+			if kv.size() != 2:
+				continue                                 # `$MODELO` sin sustituir, o una palabra suelta: no lleva coordenadas
+			puestas[kv[0]] = true
+			var modo: String = String(tabla.get(kv[0], "no"))
+			if modo == "no":
+				mot["%s.%s: %s" % [tipo, kv[0], String(ESPEJO_MOTIVOS.get(tipo + "." + kv[0], "no está en la tabla de reflejo"))]] = true
+		var defs: Dictionary = ESPEJO_DEFECTOS.get(tipo, {})
+		for k in defs:
+			if not puestas.has(k) and String(defs[k]) == "":
+				mot["%s sin «%s»: el juego elige el lado en un orden que no es simétrico" % [tipo, k]] = true
+	return mot.keys()
+
+
+## 3/12: ¿se puede estampar reflejada? `; espejo no` → no; `si` → sí (aunque algo sea «no se sabe»); `auto` → solo sin motivos. Un lugar, nunca.
+static func se_puede_reflejar(e: Dictionary) -> bool:
+	if es_lugar(e):
+		return false
+	match String(e.get("espejo", "auto")):
+		"si":
+			return true
+		"no":
+			return false
+	var mot: Variant = e.get("espejo_motivos")
+	return (mot as Array).is_empty() if mot is Array else espejo_motivos(e).is_empty()
+
+
+## 3/12: una línea `; pieza` / `; puzle` de la plantilla REFLEJADA, con las casillas aún en coordenadas de la plantilla (`tw` = su ancho, ya estirada) y los
+## comodines ya sustituidos (así `$XC` y `$X1` se reflejan con su valor de verdad). Sigue ESPEJO_PIEZAS; lo que es «no» se deja como está.
+static func reflejar_linea(l: String, tw: int) -> String:
+	var t: PackedStringArray = l.substr(1).strip_edges().split(" ", false)
+	if t.size() < 2 or (t[0] != "pieza" and t[0] != "puzle"):
+		return l
+	var es_pieza: bool = t[0] == "pieza" and t.size() >= 5
+	var tabla: Dictionary = {}
+	if es_pieza:
+		tabla = ESPEJO_PIEZAS.get(t[2], {})
+		if t[3].is_valid_int():
+			t[3] = str(tw - 1 - t[3].to_int())
+	elif t[0] == "puzle":
+		tabla = ESPEJO_REGLAS
+	var puestas: Dictionary = {}
+	for i in range(5 if es_pieza else 2, t.size()):
+		var kv: PackedStringArray = t[i].split("=", true, 1)
+		if kv.size() != 2:
+			continue
+		puestas[kv[0]] = true
+		var v: String = kv[1]
+		match String(tabla.get(kv[0], "no")):
+			"celdas":
+				v = _reflejar_celdas(v, tw, false)
+			"orden":
+				v = _reflejar_celdas(v, tw, true)
+			"dir":
+				v = lado_reflejado(v)
+			"angulo":
+				if v.is_valid_float():
+					var g: float = -v.to_float()
+					v = str(int(g)) if is_equal_approx(g, roundf(g)) else str(g)
+					if v == "-0":
+						v = "0"
+			"expr":
+				v = _reflejar_casillas_expr(v, tw)
+		t[i] = kv[0] + "=" + v
+	if es_pieza:
+		var defs: Dictionary = ESPEJO_DEFECTOS.get(t[2], {})
+		for k in defs:
+			if not puestas.has(k) and (String(defs[k]) == "e" or String(defs[k]) == "o"):
+				t.append("%s=%s" % [k, lado_reflejado(String(defs[k]))])     # el defecto no es simétrico: reflejada se escribe el contrario
+	return "; " + " ".join(t)
+
+
+## «x,y+x0,y0..x1,y1+…» reflejado. `orden`: un rango de varias columnas se escribe casilla a casilla en el orden del juego (fila a fila, de izquierda a derecha
+## antes de reflejar). Lo que no son dos enteros (un comodín que quedara) se deja igual.
+static func _reflejar_celdas(v: String, tw: int, orden: bool) -> String:
+	var trozos: PackedStringArray = PackedStringArray()
+	for trozo in v.split("+", false):
+		var ext: PackedStringArray = String(trozo).split("..")
+		var a: Variant = _punto_txt(ext[0])
+		var b: Variant = a if ext.size() == 1 else (_punto_txt(ext[1]) if ext.size() == 2 else null)
+		if a == null or b == null:
+			trozos.append(String(trozo))
+			continue
+		var pa: Vector2i = a
+		var pb: Vector2i = b
+		if ext.size() == 1:
+			trozos.append("%d,%d" % [tw - 1 - pa.x, pa.y])
+		elif pa.x == pb.x or not orden:
+			var x0: int = mini(tw - 1 - pa.x, tw - 1 - pb.x)
+			var x1: int = maxi(tw - 1 - pa.x, tw - 1 - pb.x)
+			if pa.x == pb.x and orden:
+				trozos.append("%d,%d..%d,%d" % [tw - 1 - pa.x, pa.y, tw - 1 - pb.x, pb.y])     # una columna: el orden (de arriba abajo) no cambia
+			else:
+				trozos.append("%d,%d..%d,%d" % [x0, mini(pa.y, pb.y), x1, maxi(pa.y, pb.y)])
+		else:
+			for y in range(mini(pa.y, pb.y), maxi(pa.y, pb.y) + 1):
+				for x in range(mini(pa.x, pb.x), maxi(pa.x, pb.x) + 1):
+					trozos.append("%d,%d" % [tw - 1 - x, y])
+	return "+".join(trozos)
+
+
+static func _punto_txt(t: String) -> Variant:
+	var xy: PackedStringArray = t.split(",")
+	if xy.size() != 2 or not xy[0].strip_edges().is_valid_int() or not xy[1].strip_edges().is_valid_int():
+		return null
+	return Vector2i(xy[0].to_int(), xy[1].to_int())
+
+
+static func _reflejar_casillas_expr(v: String, tw: int) -> String:
+	var er: RegEx = RegEx.create_from_string("casilla\\((\\d+),(\\d+)\\)")
+	var res: String = ""
+	var desde: int = 0
+	for m in er.search_all(v):
+		res += v.substr(desde, m.get_start() - desde) + "casilla(%d,%d)" % [tw - 1 - m.get_string(1).to_int(), m.get_string(2).to_int()]
+		desde = m.get_end()
+	return res + v.substr(desde)
+
+
+# =====================================================================================================================
+#  3/12 · Fase 3: editar una plantilla desde la herramienta (`texto_de`, `analizar_texto`, `guardar`)
+# =====================================================================================================================
+
+## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
+## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
+const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso"]
+const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
+## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
+const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV"
+const ESTILOS: Array[String] = ["cueva", "bosque", "pantano", "ruinas"]
+
+
+## El `.txt` de la plantilla `id` tal cual ("" si no existe).
+static func texto_de(id: String) -> String:
+	var ruta: String = String(todos().get(id, {}).get("archivo", carpeta + id + ".txt"))
+	return FileAccess.get_file_as_string(ruta) if FileAccess.file_exists(ruta) else ""
+
+
+## Lo mismo que `leer_texto`, desde un texto en memoria, y además lo que está mal: `errores` y `avisos` (PackedStringArray, «línea N: …») y `hallazgos`
+## ([{linea, gravedad: "ERROR" | "AVISO", texto}]). ERROR = el generador o el juego no la pueden usar así (`guardar` no escribe); AVISO = vale, pero conviene mirarlo.
+## Comprueba: símbolos del plano, filas de ancho desigual, piezas fuera del plano o sobre pared/vacío, valores de las directivas, directivas que parecen mal
+## escritas, runas de `; necesita`, y cada línea `; pieza`/`; puzle` con el lector del propio juego (`Puzle3D.parsear`: tipo y claves, valores, ids repetidos,
+## reglas que citan una pieza que no existe…), con los comodines sustituidos por valores de ejemplo.
+static func analizar_texto(texto: String) -> Dictionary:
+	var e: Dictionary = leer_texto(texto, "")
+	var hall: Array = []
+	var lineas: PackedStringArray = texto.split("\n")
+	var filas_n: Array = []                       # [n de línea, fila]
+	var piezas: Array = []                        # [n, PackedStringArray]
+	var cueva_n: Dictionary = {}
+	for i in range(lineas.size()):
+		var n: int = i + 1
+		var l: String = String(lineas[i]).replace("\r", "")
+		if l.strip_edges() == "":
+			continue
+		if not l.begins_with(";"):
+			filas_n.append([n, l])
+			if l.contains("\t"):
+				_hallazgo(hall, n, "ERROR", "la fila del plano lleva un tabulador (usa espacios: el espacio es «no tocar»)")
+			continue
+		var t: String = l.substr(1).strip_edges()
+		var p: PackedStringArray = t.split(" ", false)
+		if p.is_empty():
+			continue
+		var resto: String = t.substr(p[0].length()).strip_edges()
+		match p[0]:
+			"tipo":
+				if not TIPOS.has(resto):
+					_hallazgo(hall, n, "ERROR", "`; tipo %s` no existe (valen: %s)" % [resto, ", ".join(PackedStringArray(TIPOS))])
+			"validacion":
+				if not VALIDACIONES.has(resto):
+					_hallazgo(hall, n, "ERROR", "`; validacion %s` no existe (valen: %s)" % [resto, ", ".join(PackedStringArray(VALIDACIONES))])
+			"espejo":
+				if not ["si", "no", "auto"].has(resto):
+					_hallazgo(hall, n, "ERROR", "`; espejo %s`: vale si, no o auto" % resto)
+			"dificultad":
+				if not resto.is_valid_int() or resto.to_int() < 1 or resto.to_int() > 5:
+					_hallazgo(hall, n, "ERROR", "`; dificultad %s`: tiene que ser un entero del 1 al 5" % resto)
+			"peso":
+				if not resto.is_valid_float() or resto.to_float() <= 0.0:
+					_hallazgo(hall, n, "ERROR", "`; peso %s`: tiene que ser un número mayor que 0" % resto)
+			"entrada", "bocas":
+				if resto == "":
+					_hallazgo(hall, n, "ERROR", "`; %s` sin lados (n, e, s, o)" % p[0])
+				for lado in resto.split(" ", false):
+					if not ["n", "e", "s", "o"].has(String(lado)):
+						_hallazgo(hall, n, "ERROR", "`; %s`: «%s» no es un lado (n, e, s, o)" % [p[0], lado])
+			"cofre_salida":
+				if p.size() < 3 or not p[1].is_valid_int() or not p[2].is_valid_int():
+					_hallazgo(hall, n, "ERROR", "`; cofre_salida` tiene que ser dos enteros (x y)")
+			"estira":
+				if resto != "x":
+					_hallazgo(hall, n, "ERROR", "`; estira %s`: solo existe `; estira x`" % resto)
+			"ancho_min":
+				if not resto.is_valid_int() or resto.to_int() < 0:
+					_hallazgo(hall, n, "ERROR", "`; ancho_min %s`: tiene que ser un entero" % resto)
+			"barrera", "solo_mano":
+				if resto != "si" and resto != "no":
+					_hallazgo(hall, n, "ERROR", "`; %s %s`: vale si o no" % [p[0], resto])
+			"bioma":
+				for b in resto.split(" ", false):
+					if not ESTILOS.has(String(b)):
+						_hallazgo(hall, n, "ERROR", "`; bioma`: «%s» no es un estilo (valen: %s)" % [b, ", ".join(PackedStringArray(ESTILOS))])
+			"necesita":
+				for alt in leer_necesita(resto):
+					for r in alt:
+						if String(r) == "-":
+							_hallazgo(hall, n, "ERROR", "`; necesita`: «-» solo significa «nada» como línea entera (`; necesita -`); dentro de una alternativa (`- | …`) se lee como una runa llamada «-» que nadie tiene, así que esa manera no cuenta")
+						elif not (GestureLibrary.ELEMENTS.has(String(r)) or GestureLibrary.SIGILS.has(String(r))):
+							_hallazgo(hall, n, "ERROR", "`; necesita`: «%s» no es una runa del libro (sellos: %s; glifos: %s)" % [r, ", ".join(GestureLibrary.ELEMENTS), ", ".join(GestureLibrary.SIGILS)])
+			"pieza":
+				piezas.append([n, p])
+			"cueva":
+				if p.size() >= 2 and p[1] == "pieza":
+					piezas.append([n, p.slice(1)])
+					cueva_n[n] = true
+			_:
+				if not DIRECTIVAS.has(p[0]) and not NOTAS_CONOCIDAS.has(p[0]):
+					var parecida: String = _parece_directiva(p[0])
+					if parecida != "":
+						_hallazgo(hall, n, "AVISO", "directiva desconocida «%s»%s (si es un comentario, no pasa nada)" % [p[0], "" if parecida == "?" else " (¿«%s»?)" % parecida])
+	# --- El plano ---
+	var desde_mapa: bool = String(e["desde_mapa"]) != ""
+	if filas_n.is_empty() and not desde_mapa:
+		_hallazgo(hall, 0, "ERROR", "la plantilla no tiene plano (ninguna fila que no empiece por «;»)")
+	var estira: bool = String(e["estira"]) == "x"
+	var ancho0: int = -1
+	for fn in filas_n:
+		var fila: String = String(fn[1])
+		for i in range(fila.length()):
+			if not LETRAS_CONOCIDAS.contains(fila[i]) and fila[i] != "\t":
+				_hallazgo(hall, int(fn[0]), "AVISO", "símbolo desconocido «%s» en la columna %d: el juego no le da sentido (queda suelo con esa letra)" % [fila[i], i])
+			elif fila[i] == "S":
+				_hallazgo(hall, int(fn[0]), "AVISO", "una «S» (inicio del mapa) en una plantilla: el mapa ya pone su inicio")
+		var largo: int = fila.rstrip(" ").length() if estira else fila.length()
+		if ancho0 < 0:
+			ancho0 = largo
+		elif largo != ancho0 and not estira:
+			_hallazgo(hall, int(fn[0]), "AVISO", "fila de ancho desigual (%d y la primera %d): lo que falta se rellena con espacios («no tocar»)" % [largo, ancho0])
+	# El ancho con que se prueban las piezas: el de la plantilla; estirada, el mínimo que admite.
+	var tw: int = ancho_de_prueba(e)
+	var th: int = int(e["alto"])
+	var filas_t: Array = _filas_estiradas(e, tw)
+	# --- Las piezas sobre el plano ---
+	for pn in piezas:
+		var n2: int = int(pn[0])
+		var t2: PackedStringArray = _con_comodines(" ".join(pn[1]), tw, th, cueva_n.has(n2)).split(" ", false)
+		if t2.size() < 5 or not t2[3].is_valid_int() or not t2[4].is_valid_int() or filas_t.is_empty():
+			continue                                     # (el lector del juego, abajo, dice si la casilla no son dos enteros)
+		var c: Vector2i = Vector2i(t2[3].to_int(), t2[4].to_int())
+		var trampa: bool = (t2[2] == "trampa_dragon" or t2[2] == "trampa_flechas") and not " ".join(t2).contains("exenta=si")
+		if c.x < 0 or c.y < 0 or c.x >= tw or c.y >= th:
+			_hallazgo(hall, n2, "ERROR", "la pieza «%s» (%d, %d) cae fuera del plano (%d × %d)" % [t2[1], c.x, c.y, tw, th])
+			continue
+		var ch: String = String(filas_t[c.y])[c.x]
+		if ch == "#" and not trampa:
+			_hallazgo(hall, n2, "ERROR", "la pieza «%s» (%d, %d) cae sobre una pared «#» (el generador no la estampa)" % [t2[1], c.x, c.y])
+		elif trampa and ch != "#":
+			_hallazgo(hall, n2, "ERROR", "la trampa de pared «%s» (%d, %d) tiene que ir metida en una «#» (o llevar exenta=si)" % [t2[1], c.x, c.y])
+		elif ch == " ":
+			_hallazgo(hall, n2, "AVISO", "la pieza «%s» (%d, %d) cae en un hueco «no tocar» del plano: lo que haya ahí depende de la sala" % [t2[1], c.x, c.y])
+	var cs: Vector2i = e["cofre_salida"]
+	if cs.x >= 0 and not filas_t.is_empty():
+		if cs.x >= tw or cs.y >= th or cs.y < 0:
+			_hallazgo(hall, _linea_de(lineas, "cofre_salida"), "ERROR", "`; cofre_salida %d %d` cae fuera del plano" % [cs.x, cs.y])
+		elif String(filas_t[cs.y])[cs.x] == "#" or String(filas_t[cs.y])[cs.x] == " ":
+			_hallazgo(hall, _linea_de(lineas, "cofre_salida"), "ERROR", "`; cofre_salida %d %d` no cae en suelo" % [cs.x, cs.y])
+	# --- Las líneas `; pieza` y `; puzle`, con el lector del juego (mismas líneas: los números de línea cuadran) ---
+	var normal: PackedStringArray = PackedStringArray()
+	var con_cueva: PackedStringArray = PackedStringArray()
+	for i in range(lineas.size()):
+		var l2: String = String(lineas[i]).replace("\r", "")
+		var t3: PackedStringArray = l2.substr(1).strip_edges().split(" ", false) if l2.begins_with(";") else PackedStringArray()
+		var es_normal: bool = not t3.is_empty() and (t3[0] == "pieza" or t3[0] == "puzle")
+		var es_cueva: bool = t3.size() >= 2 and t3[0] == "cueva" and (t3[1] == "pieza" or t3[1] == "puzle")
+		normal.append(_con_comodines(l2, tw, th, false) if es_normal else "")
+		con_cueva.append(_con_comodines(l2, tw, th, true) if es_normal else ("; " + _con_comodines(" ".join(t3.slice(1)), tw, th, true) if es_cueva else ""))
+	var vistos: Dictionary = {}
+	for av in (Puzle3D.parsear("\n".join(normal))["avisos"] as Array):
+		vistos[String(av)] = true
+		_hallazgo(hall, _n_de_aviso(String(av)), "ERROR", "el juego no la acepta: " + _sin_linea(String(av)))
+	for av in (Puzle3D.parsear("\n".join(con_cueva))["avisos"] as Array):
+		if not vistos.has(String(av)) and cueva_n.has(_n_de_aviso(String(av))):
+			_hallazgo(hall, _n_de_aviso(String(av)), "ERROR", "(estilo cueva) el juego no la acepta: " + _sin_linea(String(av)))
+	# --- Coherencia ---
+	if String(e["tipo"]) == "salida" and not String(e["activa"]).contains("."):
+		_hallazgo(hall, _linea_de(lineas, "tipo"), "AVISO", "`; tipo salida` sin `; activa <pieza>.<señal>`: no se puede enlazar a ninguna barrera")
+	if es_lugar(e) and String(e["espejo"]) == "si":
+		_hallazgo(hall, _linea_de(lineas, "espejo"), "AVISO", "un lugar no se refleja nunca: `; espejo si` no hace nada")
+	hall.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["linea"]) < int(b["linea"]))
+	var errores: PackedStringArray = PackedStringArray()
+	var avisos: PackedStringArray = PackedStringArray()
+	for h in hall:
+		var txt: String = "línea %d: %s" % [int(h["linea"]), String(h["texto"])] if int(h["linea"]) > 0 else String(h["texto"])
+		if String(h["gravedad"]) == "ERROR":
+			errores.append(txt)
+		else:
+			avisos.append(txt)
+	e["errores"] = errores
+	e["avisos"] = avisos
+	e["hallazgos"] = hall
+	return e
+
+
+## El ancho con que se comprueba la plantilla: el suyo; una franja (`estira x`), el primero de `; prueba anchos` o, sin él, el de una sala corriente
+## (ANCHO_FRANJA), y nunca menos de lo que pide (`ancho_min`, la fila más larga).
+const ANCHO_FRANJA: int = 7
+static func ancho_de_prueba(e: Dictionary) -> int:
+	if String(e["estira"]) != "x":
+		return int(e["ancho"])
+	var tw: int = int(e["ancho_min"])
+	for f in e["filas"]:
+		tw = maxi(tw, String(f).rstrip(" ").length())
+	var anchos: Array = e.get("anchos", [])
+	return maxi(tw, int(anchos[0]) if not anchos.is_empty() else ANCHO_FRANJA)
+
+
+static func _hallazgo(hall: Array, n: int, gravedad: String, texto: String) -> void:
+	hall.append({"linea": n, "gravedad": gravedad, "texto": texto})
+
+
+## El plano de `e` a `tw` columnas, como lo estampa el generador (`estira x`: la cabeza y la última letra repetida). Para comprobar casillas.
+static func _filas_estiradas(e: Dictionary, tw: int) -> Array:
+	var filas: Array = (e["filas"] as Array).duplicate()
+	if String(e["estira"]) != "x":
+		return filas
+	for i in range(filas.size()):
+		var fi: String = String(filas[i]).rstrip(" ")
+		if fi == "":
+			fi = " "
+		filas[i] = fi.substr(0, fi.length() - 1) + fi.substr(fi.length() - 1, 1).repeat(maxi(1, tw - fi.length() + 1))
+	return filas
+
+
+## Los comodines con valores de ejemplo (los mismos que pondría el generador en un nivel «nivel», instancia `cat1`, con la plantilla a `tw` × `th`).
+static func _con_comodines(l: String, tw: int, th: int, cueva: bool) -> String:
+	return l.replace("$NIVEL", "nivel").replace("$ID", "cat1").replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1)).replace("$MODELO", "modelo=cueva" if cueva else "")
+
+
+static func _n_de_aviso(av: String) -> int:
+	if av.begins_with("línea "):
+		var resto: String = av.substr(6)
+		return resto.substr(0, resto.find(":")).to_int()
+	return 0
+
+
+static func _sin_linea(av: String) -> String:
+	return av.substr(av.find(":") + 1).strip_edges() if av.begins_with("línea ") else av
+
+
+static func _linea_de(lineas: PackedStringArray, directiva: String) -> int:
+	for i in range(lineas.size()):
+		var t: PackedStringArray = String(lineas[i]).substr(1).strip_edges().split(" ", false) if String(lineas[i]).begins_with(";") else PackedStringArray()
+		if not t.is_empty() and t[0] == directiva:
+			return i + 1
+	return 0
+
+
+## ¿La primera palabra de un comentario parece una directiva mal escrita? Devuelve la directiva parecida, "?" si tiene pinta de directiva sin parecerse a
+## ninguna (minúsculas con «_»), o "" si es un comentario normal («; La placa…», «; una vez…»).
+static func _parece_directiva(w: String) -> String:
+	var re: RegEx = RegEx.create_from_string("^[a-z_]+$")
+	if re.search(w) == null:
+		return ""
+	for d in DIRECTIVAS:
+		if w.length() >= 3 and d.length() >= 4 and _distancia(w, d) <= 1:
+			return d
+	return "?" if w.contains("_") else ""
+
+
+static func _distancia(a: String, b: String) -> int:
+	var prev: Array = range(b.length() + 1)
+	for i in range(1, a.length() + 1):
+		var cur: Array = [i]
+		for j in range(1, b.length() + 1):
+			cur.append(mini(mini(int(prev[j]) + 1, int(cur[j - 1]) + 1), int(prev[j - 1]) + (0 if a[i - 1] == b[j - 1] else 1)))
+		prev = cur
+	return int(prev[b.length()])
+
+
+## Guarda `texto` como la plantilla `id`. "" si se ha guardado; si no, por qué (y no se ha escrito nada): el primer error de `analizar_texto`, un id que no vale
+## o un `; catalogo` que dice otro id. Antes de escribir, copia la versión anterior en `dir_copias` (<id>_<fecha>.txt). Después recarga el catálogo.
+static func guardar(id: String, texto: String) -> String:
+	var re: RegEx = RegEx.create_from_string("^[A-Za-z0-9_]+$")
+	if re.search(id) == null:
+		return "el id «%s» no vale: solo letras sin acentos, cifras y «_» (es el nombre del archivo)." % id
+	var a: Dictionary = analizar_texto(texto)
+	if not (a["errores"] as PackedStringArray).is_empty():
+		return String(a["errores"][0])
+	var dice: String = ""
+	for linea in texto.split("\n"):
+		var l: String = String(linea).replace("\r", "")
+		if l.begins_with("; catalogo ") or l.begins_with(";catalogo "):
+			dice = l.substr(l.find("catalogo") + 8).strip_edges()
+	if dice != "" and dice != id:
+		return "el texto dice `; catalogo %s` y se quiere guardar como «%s»: tienen que ser el mismo." % [dice, id]
+	var ruta: String = String(todos().get(id, {}).get("archivo", carpeta + id + ".txt"))
+	if FileAccess.file_exists(ruta):
+		DirAccess.make_dir_recursive_absolute(dir_copias)
+		var sello: String = Time.get_datetime_string_from_system(false, false).replace("-", "").replace(":", "").replace("T", "_")
+		var copia: String = dir_copias + "%s_%s.txt" % [id, sello]
+		var k: int = 1
+		while FileAccess.file_exists(copia):
+			k += 1
+			copia = dir_copias + "%s_%s_%d.txt" % [id, sello, k]
+		var fc: FileAccess = FileAccess.open(copia, FileAccess.WRITE)
+		if fc == null:
+			return "no se ha podido hacer la copia de la versión anterior en %s: no se guarda." % copia
+		fc.store_string(FileAccess.get_file_as_string(ruta))
+		fc.close()
+	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		return "no se ha podido escribir %s." % ruta
+	f.store_string(texto)
+	f.close()
+	recargar()
+	return ""

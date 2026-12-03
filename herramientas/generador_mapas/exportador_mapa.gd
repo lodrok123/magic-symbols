@@ -627,7 +627,7 @@ static func _tipar(par: Dictionary) -> Dictionary:
 			res[k] = int(par[k])
 		elif defecto.has(k) and defecto[k] is bool:
 			res[k] = bool(par[k])
-		elif CLAVES_FASE1.has(String(k)) or String(k) == "receta":
+		elif CLAVES_FASE1.has(String(k)) or CLAVES_FASE3.has(String(k)) or String(k) == "receta":
 			res[k] = _enteros(par[k])                 # 2/12: `v`, `semillas`, `tiradas`, `salas_fijas` y `salas_vacias` son enteros (las semillas fijadas, de hasta 48 bits); 3/12: y el `tam` de la receta
 		else:
 			res[k] = par[k]
@@ -636,6 +636,8 @@ static func _tipar(par: Dictionary) -> Dictionary:
 
 ## 2/12 · Las claves de la fase 1 del generador (no están en los parámetros de serie; ver generador_mazmorra.gd, junto a `generar`).
 const CLAVES_FASE1: Array[String] = ["v", "semillas", "tiradas", "salas_fijas", "salas_vacias"]
+## 3/12 · Las de la fase 3 que llevan números: `dificultad` (3 o [2, 4]) y `espejos` ({"sala": bool}; sus bool no cambian). `solo_con_dificultad` es bool.
+const CLAVES_FASE3: Array[String] = ["dificultad", "espejos", "inicio_en"]
 
 
 ## 3/12 · RECETAS DEL RECORRIDO (fase 2; formato en la sección «Fase 2» de generador_mazmorra.gd). La receta de un mapa viaja dentro de sus parámetros

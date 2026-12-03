@@ -43,6 +43,8 @@ const GRUPOS: Array = [
 	# 30/11 (Pablo: «generar salas de combate como un puzzle más»): las seis SALAS DE COMBATE del catálogo (`; tipo combate`), una por sala y de menos a más dura desde el inicio. Kit «proto_bosques» (fuego, agua, flecha, línea,
 	# rebote y buscar; sin barrera ni altura): todas se ganan con fuego + flecha. Los enemigos y el vigía vienen en las propias plantillas (la base de este generador no pone ninguno); el premio aparece al limpiar cada sala.
 	["PtCombate1", "Combate 1 · seis salas de combate", "proto_bosques", ["arena_reactiva", "emboscada_goblins", "limos_entre_columnas", "guardia_del_cofre", "arqueros_a_cubierto", "ruinas_trampa_viva"], {"lado_max": 11}],
+	# 2/12 (ensayo, no es para mapas oficiales): el mismo vaso ancho dos veces, sala 1 con el agua de siempre y sala 2 con `cuenca estable=si` (AguaSim3D.vaso_estable). Salas anchas para que se note.
+	["PtVasoEstable", "Ensayo · vaso estable (agua)", "demo", ["lab_vaso_ancho", "lab_vaso_ancho_estable"], {"lado_min": 12, "lado_max": 12}],      # las dos salas del MISMO ancho: si no, la comparación no vale
 ]
 
 var _filas: Array = []          ## para el inventario: [mapa, orden, puzle, sala]
@@ -68,23 +70,10 @@ func _escenario() -> void:
 		print("solo=%s: documento sin tocar (docs/PLAYTEST_PUZLES.md)" % solo)
 
 
+## 3/12: los parámetros y la colocación viven en el generador (`parametros_prueba`, `colocar_en_orden`), porque `Generador.mapa_de_plantilla` (probar una
+## plantilla sola desde la herramienta) monta su mapa igual. Mismo código que había aquí; los niveles salen igual.
 func _base(gr: Array) -> Dictionary:
-	var par: Dictionary = {"algoritmo": "pagina", "semilla": 1, "nombre": String(gr[0]), "kit": String(gr[2]), "estilo": "cueva", "luz": "cueva", "paredes": "kit",
-		"ancho": 56, "alto": 46, "n_salas": (gr[3] as Array).size() + 3, "lado_min": 7, "lado_max": 11, "simetria": false, "pasillos": 20, "bucles": 10,
-		"enemigos": 0.0, "arqueros": 0, "jarrones": 0.0, "braseros": 0.0, "charcas": 0, "tesoro": false, "llave": false, "salas_cerradas": 0,
-		"puzles": 0, "barreras": 0, "campamentos": 0, "sala_jefe": "no", "rotulo": true}
-	par.merge(gr[4] as Dictionary, true)
-	# 28/11: "tamano": "auto" = ancho × alto salen de las salas pedidas y los planos de sus puzles (`Generador.tamano_para`), sin afinarlos a mano.
-	if String(par.get("tamano", "")) == "auto":
-		var planos: Array = []
-		for cid in gr[3]:
-			var e: Dictionary = Catalogo.todos().get(cid, {})
-			if not e.is_empty():
-				planos.append(Vector2i(int(e["ancho"]), int(e["alto"])))
-		var t: Vector2i = Generador.tamano_para(int(par["n_salas"]), planos, int(par["lado_min"]))
-		par["ancho"] = t.x
-		par["alto"] = t.y
-	return par
+	return Generador.parametros_prueba(String(gr[0]), String(gr[2]), (gr[3] as Array).size(), gr[4] as Dictionary, gr[3] as Array)
 
 
 func _grupo(gr: Array) -> void:
@@ -161,89 +150,9 @@ func _poner_atajos(ruta: String) -> void:
 
 
 ## Pone los puzles de `lista` en salas libres, en orden de cercanía al inicio. Devuelve [sala → puzle, mapa final] o [] si no caben todos.
+## 3/12: el código está en `Generador.colocar_en_orden` (con el cofre común de las plantillas «salida»: `cofre_de_plantilla`, `junto_al_activador`).
 func _colocar(par: Dictionary, lista: Array) -> Array:
-	var base: Dictionary = Generador.new().generar(par)
-	if not (base["errores"] as Array).is_empty():
-		return []
-	var libres: Array = (base["salas"] as Array).filter(func(s: Dictionary) -> bool: return String(s["rol"]) == "")
-	libres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["dist"]) < int(b["dist"]))
-	var asign: Dictionary = {}
-	for cid in lista:
-		var puesto: bool = false
-		for s in libres:
-			var sid: int = int(s["id"])
-			if asign.has(sid):
-				continue
-			var prueba: Dictionary = asign.duplicate()
-			prueba[sid] = cid
-			var m: Dictionary = Generador.new().generar(par, {}, {}, prueba)
-			var todos: bool = true
-			for k in prueba:
-				todos = todos and String((m["puzles"] as Dictionary).get(k, "")) == String(prueba[k])
-			if todos:
-				asign = prueba
-				puesto = true
-				break
-		if not puesto:
-			return []
-	# Un cofre común enlazado a cada puzle de tipo «salida» (no tiene premio propio).
-	var anadidos: Array = []
-	var apariciones: Array = []
-	var m0: Dictionary = Generador.new().generar(par, {}, {}, asign)
-	var salas: Dictionary = {}
-	for s in m0["salas"]:
-		salas[int(s["id"])] = s
-	for sid in asign:
-		if String(Catalogo.todos()[asign[sid]]["tipo"]) == "salida":
-			var r: Rect2i = salas[sid]["rect"]
-			apariciones.append({"cofre": "a%d" % anadidos.size(), "enemigos": ["pz%d" % int(sid)]})
-			var dentro: Vector2i = _cofre_de_plantilla(m0, salas[sid], String(asign[sid]))
-			if dentro.x >= 0:
-				anadidos.append({"que": "cofre", "tipo": "comun", "premio": "", "c": dentro, "forzar": true})
-			else:
-				anadidos.append({"que": "cofre", "tipo": "comun", "premio": "", "c": _junto_al_activador(m0, salas[sid], String(asign[sid]), r)})
-	var m2: Dictionary = Generador.new().generar(par, {}, {}, asign, {}, anadidos, apariciones)
-	for k in asign:
-		if String((m2["puzles"] as Dictionary).get(k, "")) != String(asign[k]):
-			return []
-	if (m2["anadidos"] as Array).size() != anadidos.size() or (m2["apariciones"] as Array).size() != apariciones.size() or not (m2["errores"] as Array).is_empty():
-		return []
-	return [asign, m2]
-
-
-## Dónde se pide el cofre común de un puzle «salida»: en la casilla de la pieza que da la señal (el receptor, el tótem…); el generador lo deja en
-## el suelo libre más cercano que no corte el paso. 24/11, playtest del puzle 6 (cristal y receptor): antes iba a la esquina de abajo a la izquierda
-## de la sala, que en las plantillas con muro propio queda FUERA del muro, y no se veía al resolverlo. Sin pieza conocida, la esquina de antes.
-func _junto_al_activador(m: Dictionary, sala: Dictionary, cid: String, r: Rect2i) -> Vector2i:
-	var res: String = String(Catalogo.todos().get(cid, {}).get("resuelto", ""))
-	if sala.has("inst") and res.contains("."):
-		var pieza: String = String(sala["inst"]) + "_" + res.split(".")[0]
-		for o in m["objetos"]:
-			if String(o.get("id", "")) == pieza:
-				return o["c"]
-	return Vector2i(r.position.x + 1, r.end.y - 2)
-
-
-## La casilla `; cofre_salida x y` de la plantilla, ya en el mapa: el origen de la plantilla sale de la pieza que da la señal (su casilla en el
-## mapa menos la suya en la plantilla). (-1, -1) si la plantilla no la tiene o no se encuentra la pieza.
-func _cofre_de_plantilla(m: Dictionary, sala: Dictionary, cid: String) -> Vector2i:
-	var e: Dictionary = Catalogo.todos().get(cid, {})
-	var hueco: Vector2i = e.get("cofre_salida", Vector2i(-1, -1))
-	var res: String = String(e.get("resuelto", ""))
-	if hueco.x < 0 or not sala.has("inst") or not res.contains("."):
-		return Vector2i(-1, -1)
-	var local_id: String = res.split(".")[0]
-	var local: Vector2i = Vector2i(-1, -1)
-	for l in e["lineas"]:
-		var p: PackedStringArray = String(l).split(" ", false)
-		if p.size() >= 5 and p[1] == "pieza" and p[2] == local_id:
-			local = Vector2i(p[4].to_int(), p[5].to_int()) if p.size() >= 6 else Vector2i(-1, -1)
-	var pieza: String = String(sala["inst"]) + "_" + local_id
-	for l in m["lineas"]:
-		var q: PackedStringArray = String(l).split(" ", false)
-		if q.size() >= 6 and q[1] == "pieza" and q[2] == pieza and local.x >= 0:
-			return Vector2i(q[4].to_int(), q[5].to_int()) - local + hueco
-	return Vector2i(-1, -1)
+	return Generador.colocar_en_orden(par, lista)
 
 
 func _escribir_doc() -> void:
