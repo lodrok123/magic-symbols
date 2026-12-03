@@ -1,0 +1,21 @@
+{
+	"nodos": [
+		{"id": "inicio", "tipo": "inicio", "titulo": "Entrada a las ruinas", "pos": [0, 0]},
+		{"id": "braseros", "tipo": "puzle", "plantilla": "braseros_puerta", "titulo": "Los braseros de la reja", "pos": [250, 0]},
+		{"id": "guardia", "tipo": "combate", "titulo": "Cuerpo de guardia", "pos": [500, 0]},
+		{"id": "carcel", "tipo": "lugar", "plantilla": "lugar_carcel_sumicia", "titulo": "La cárcel sumicia", "pos": [750, 0]},
+		{"id": "pasillo", "tipo": "pasillo", "titulo": "Pasillo de las celdas", "pos": [1000, 0]},
+		{"id": "fuego", "tipo": "puzle", "filtro": {"necesita": "fuego", "tipo": "premio"}, "titulo": "Un puzle de fuego", "pos": [1000, 140]},
+		{"id": "tesoro", "tipo": "tesoro", "titulo": "El tesoro", "pos": [1250, 140]},
+		{"id": "salida", "tipo": "salida", "a": "MonteSumicio:inicio", "titulo": "Salida al monte", "pos": [750, 140]}
+	],
+	"uniones": [
+		{"de": "inicio", "a": "braseros"},
+		{"de": "braseros", "a": "guardia"},
+		{"de": "guardia", "a": "carcel", "cierre": "barrera", "abre": "braseros"},
+		{"de": "carcel", "a": "pasillo"},
+		{"de": "pasillo", "a": "fuego"},
+		{"de": "fuego", "a": "tesoro", "cierre": "llave", "abre": "guardia"},
+		{"de": "fuego", "a": "salida"}
+	]
+}

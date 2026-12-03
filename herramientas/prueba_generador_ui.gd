@@ -5,6 +5,9 @@ extends SceneTree
 ## Instancia la herramienta tal como la abre GENERADOR_MAPAS.cmd y la maneja llamando a sus funciones y a sus controles (los mismos que toca una persona).
 ## NO escribe nada en el proyecto (no exporta; «Jugar desde aquí» escribe su copia temporal TmpJugar_* y la prueba la borra). Cada línea es `OK …` o `FALLO …`; al final `FALLOS: N`.
 ## Tampoco se ve sin ventana (3/12): el aspecto del candado, del rayado y del punto de cada sala, ni que el menú de clic derecho se dibuje junto al ratón.
+## 3/12 (FASE 2, «el recorrido lo dibuja Pablo»): `_fase2` maneja el algoritmo «Recorrido», el editor del recorrido (añadir, unir, cierre, borrar, deshacer,
+## validación en vivo), guardar y abrir recetas y mapas, el plano fijado, «Ver recorrido» y los lugares únicos. Escribe UNA receta temporal
+## (recetas/PruebaUITmp.json) y la borra. Sin ventana no se ve el lienzo (cajas, líneas, iconos) ni se arrastra con el ratón: se llama a sus funciones.
 ## LO QUE NO SE PUEDE EJERCITAR SIN VENTANA (y no se finge): que el diálogo «Seguir / Cancelar» se vea y se pulse con el ratón (se comprueba su contenido y se
 ## emiten sus señales a mano), que el menú «Abrir» se despliegue de verdad (se emite su `about_to_popup`), el aspecto de la vista y las teclas reales (se le
 ## entrega a la herramienta un `InputEventKey` hecho a mano, pero no pasa por el foco de la ventana).
@@ -41,6 +44,7 @@ func _hacer() -> void:
 	await _menu_abrir()
 	await _recargar_catalogo()
 	await _colores_y_letras()
+	await _fase2()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -999,3 +1003,297 @@ func _fase1() -> void:
 	_contestar(true)
 	await _asentar()
 	_ok(int((_ui.get("_par") as Dictionary).get("v", 1)) == 2 and not (_ui.get("_aviso_v") as Control).visible and not (dados["puzles"][0] as Button).disabled, "al aceptar, el mapa pasa a `v: 2` y los dados se encienden")
+
+
+# --- fase 2 (3/12): el recorrido lo dibuja Pablo ---
+
+const RUTA_GENERADOR: String = "res://herramientas/generador_mapas/generador_mazmorra.gd"
+
+
+func _receta_ui() -> Dictionary:
+	var r: Variant = (_ui.get("_par") as Dictionary).get("receta", {})
+	return r if r is Dictionary else {}
+
+
+func _nodos_ui() -> Array:
+	return _receta_ui().get("nodos", [])
+
+
+func _uniones_ui() -> Array:
+	return _receta_ui().get("uniones", [])
+
+
+static func _iguales(a: Dictionary, b: Dictionary) -> bool:
+	return JSON.stringify(Exportador._enteros(a), "", true) == JSON.stringify(Exportador._enteros(b), "", true)
+
+
+func _errores_mapa() -> PackedStringArray:
+	return (_ui.get("_mapa") as Dictionary)["errores"]
+
+
+func _culpables() -> Dictionary:
+	return (_ui.get("_editor").call("validacion") as Dictionary)["culpables"]
+
+
+## Las líneas del mapa sin la de los parámetros (que lleva la receta, `pos` incluidas).
+static func _lineas_sin_generador(m: Dictionary) -> String:
+	var l: PackedStringArray = PackedStringArray()
+	for x in m["lineas"]:
+		if not String(x).begins_with("; generador"):
+			l.append(String(x))
+	return "\n".join(l)
+
+
+func _fase2() -> void:
+	var Gen: GDScript = load(RUTA_GENERADOR)
+	var ed = _ui.get("_editor")
+	await _limpiar({"algoritmo": "salas", "semilla": 5, "ancho": 40, "alto": 34, "nombre": "PruebaUI", "v": 2})
+	# 1 · elegir «Recorrido».
+	_ui.call("_cambio", "algoritmo", "recorrido")         # (lo mismo que el desplegable; al final se elige también desde él)
+	await _asentar()
+	var par: Dictionary = _ui.get("_par")
+	_ok(not _receta_ui().is_empty() and bool(par.get("tamano_auto", false)), "fase 2: elegir «Recorrido» pone una receta nueva y el tamaño automático")
+	_ok(bool(ed.visible), "…y abre el editor del recorrido")
+	_ok((_control("lado_min").get_parent() as Control).visible and not (_control("n_salas").get_parent() as Control).visible and (_control("tamano_auto").get_parent() as Control).visible,
+		"con «Recorrido» se ven «Lado mínimo», «Lado máximo» y «Tamaño automático», y no los campos de «Una página»")
+	_ok(_errores_mapa().is_empty(), "la receta nueva (inicio + sala) genera sin errores", str(_errores_mapa()))
+	_controles_cuadran("fase 2 · recorrido")
+	# 2 · cargar una receta guardada.
+	_ok(bool(_ui.call("_elegir_receta", "prueba_carcel")), "elegir la receta guardada «prueba_carcel»")
+	await _asentar()
+	var m: Dictionary = _ui.get("_mapa")
+	_ok(_errores_mapa().is_empty() and Exportador.validar(m).is_empty(), "«prueba_carcel» genera sin errores y el mapa pasa la validación", str(_errores_mapa()) + str(Exportador.validar(m)))
+	_ok(_iguales(_receta_ui(), Exportador.leer_receta("prueba_carcel")) and String(_ui.get("_receta_nombre")) == "prueba_carcel", "…la receta del mapa es la del archivo y el desplegable la nombra")
+	_ok(_iguales(ed.receta, _receta_ui()), "…y el editor enseña esa receta")
+	var dep: Dictionary = _ui.get("_gen").call("dependencias")
+	_ok(bool(dep["valida"]) and (dep["orden"] as Array).size() == 6, "dependencias(): receta válida y 6 nodos en el orden del recorrido", str(dep["orden"]))
+	_ok(ed.orden == dep["orden"], "el editor numera las cajas con orden_recorrido() (1º = «%s»)" % (String(dep["orden"][0]) if not (dep["orden"] as Array).is_empty() else "?"))
+	# 3 · añadir, unir, cierre y borrar desde las funciones del editor.
+	ed.seleccionar_nada()
+	var n0: int = _nodos_ui().size()
+	var u0: int = _uniones_ui().size()
+	var id_c: String = ed.anadir_nodo("combate")
+	await _asentar()
+	var ultimo: Dictionary = _nodos_ui().back()
+	_ok(id_c != "" and _nodos_ui().size() == n0 + 1 and String(ultimo["id"]) == id_c and String(ultimo["tipo"]) == "combate" and ultimo.get("pos") is Array,
+		"«+ Combate» añade una caja (con su `pos`) a la receta del mapa", str(ultimo))
+	_ok((_culpables()["nodos"] as Dictionary).has(id_c), "la validación en vivo marca la caja suelta («no está unida al inicio»)", str(_culpables()["nodos"]))
+	var todas_pos: bool = true
+	for nd in _nodos_ui():
+		todas_pos = todas_pos and (nd as Dictionary).get("pos") is Array
+	_ok(todas_pos, "tras la primera edición, todas las cajas guardan su `pos` (prueba_carcel no las traía)")
+	_ok(bool(ed.unir("tesoro", id_c)), "unir «tesoro» con la caja nueva")
+	await _asentar()
+	var un: Dictionary = _uniones_ui().back()
+	_ok(_uniones_ui().size() == u0 + 1 and String(un["de"]) == "tesoro" and String(un["a"]) == id_c, "…la unión entra en la receta", str(un))
+	_ok(not (_culpables()["nodos"] as Dictionary).has(id_c) and _errores_mapa().is_empty(), "…la caja ya no está suelta y el mapa genera sin errores", str(_errores_mapa()))
+	var k_n: int = _uniones_ui().size() - 1
+	_ok(bool(ed.poner_cierre(k_n, "cerrojo")), "poner «cerrojo» en esa unión")
+	await _asentar()
+	_ok(String(_uniones_ui()[k_n].get("cierre", "")) == "cerrojo", "…cambia el cierre en la receta")
+	var dep2: Dictionary = _ui.get("_gen").call("dependencias")
+	var puesta: bool = false
+	for u in dep2["uniones"]:
+		if String(u["de"]) == "tesoro" and String(u["a"]) == id_c:
+			puesta = String(u["cierre"]) == "cerrojo" and bool(u["puesta"])
+	_ok(puesta, "…y el mapa lleva de verdad ese cerrojo (dependencias: puesta)")
+	_ok(bool(ed.borrar_nodo(id_c)), "borrar la caja nueva")
+	await _asentar()
+	var menciona: bool = false
+	for u in _uniones_ui():
+		menciona = menciona or String(u["de"]) == id_c or String(u["a"]) == id_c
+	_ok(_nodos_ui().size() == n0 and _uniones_ui().size() == u0 and not menciona, "…la quita de la receta con sus uniones")
+	# 4 · deshacer y rehacer del editor (funciones y teclas con el foco en el lienzo).
+	_ok(bool(ed.deshacer()), "deshacer en el editor")
+	await _asentar()
+	_ok(_nodos_ui().size() == n0 + 1 and _uniones_ui().size() == u0 + 1, "…vuelve la caja borrada con su unión")
+	_ok(bool(ed.rehacer()), "rehacer en el editor")
+	await _asentar()
+	_ok(_nodos_ui().size() == n0, "…la vuelve a borrar")
+	var tecla: InputEventKey = InputEventKey.new()
+	tecla.keycode = KEY_Z
+	tecla.ctrl_pressed = true
+	tecla.pressed = true
+	ed._lienzo._gui_input(tecla)
+	await _asentar()
+	_ok(_nodos_ui().size() == n0 + 1, "Ctrl+Z con el foco en el lienzo deshace en el recorrido")
+	tecla.keycode = KEY_Y
+	ed._lienzo._gui_input(tecla)
+	await _asentar()
+	_ok(_nodos_ui().size() == n0, "Ctrl+Y con el foco en el lienzo rehace")
+	_ok(int(ed.max_pasos) == int(_ui.get_script().get_script_constant_map()["MAX_PASOS_DESHACER"]), "el deshacer del editor tiene el mismo tope que la herramienta (%d)" % int(ed.max_pasos))
+	# 5 · la validación marca al culpable: dos inicios y la llave detrás de su propia puerta.
+	ed.seleccionar_nada()
+	var id_i: String = ed.anadir_nodo("inicio")
+	await _asentar()
+	var cn: Dictionary = _culpables()["nodos"]
+	_ok(cn.has("inicio") and cn.has(id_i), "dos inicios: la validación marca las dos cajas de inicio", str(cn))
+	ed.deshacer()
+	await _asentar()
+	var k_llave: int = -1
+	for k in range(_uniones_ui().size()):
+		if String(_uniones_ui()[k].get("cierre", "")) == "llave":
+			k_llave = k
+	ed.poner_cierre(k_llave, "llave", "tesoro")
+	await _asentar()
+	var cu: Dictionary = _culpables()["uniones"]
+	var dice_detras: bool = false
+	for t in cu.get(k_llave, []):
+		dice_detras = dice_detras or String(t).contains("DETRÁS")
+	_ok(k_llave >= 0 and dice_detras, "llave dentro de la sala que cierra: la validación marca la UNIÓN culpable («queda DETRÁS»)", str(cu))
+	var i_lista: int = -1
+	var lista: Array = _culpables()["lista"]
+	for i in range(lista.size()):
+		if int(lista[i]["union"]) == k_llave and i_lista < 0:
+			i_lista = i
+	ed._al_elegir_error(i_lista)
+	_ok(i_lista >= 0 and int(ed.sel_union) == k_llave, "clic en ese error de la lista = elegir la unión culpable")
+	ed.deshacer()
+	await _asentar()
+	_ok(_culpables()["lista"].is_empty() and _errores_mapa().is_empty(), "deshacer deja la receta otra vez sin errores", str(_culpables()["lista"]))
+	# 6 · el generador ignora `pos`.
+	var par_p: Dictionary = (_ui.get("_par") as Dictionary).duplicate(true)
+	var sin_pos: Dictionary = par_p.duplicate(true)
+	for nd in (sin_pos["receta"] as Dictionary)["nodos"]:
+		(nd as Dictionary).erase("pos")
+	var m1: Dictionary = Gen.new().generar(par_p)
+	var m2: Dictionary = Gen.new().generar(sin_pos)
+	_ok(m1["filas"] == m2["filas"] and var_to_str(m1["objetos"]) == var_to_str(m2["objetos"]) and _lineas_sin_generador(m1) == _lineas_sin_generador(m2),
+		"el generador ignora `pos`: mismo plano, objetos y líneas con y sin las posiciones del editor")
+	# 7 · guardar y volver a abrir una receta y un mapa de recorrido.
+	var tmp: String = "PruebaUITmp"
+	_ok(bool(_ui.call("_guardar_receta_como", tmp)), "«Guardar como…» escribe la receta (%s)" % Exportador.ruta_receta(tmp))
+	_ok(_iguales(Exportador.leer_receta(tmp), _receta_ui()) and String(_ui.get("_receta_nombre")) == tmp, "…al leerla es la misma (con sus `pos`) y el desplegable la nombra")
+	var texto: String = (_ui.get("_texto") as TextEdit).text
+	var receta_mapa: Dictionary = _receta_ui().duplicate(true)
+	_ui.call("_poner_receta_desde_fuera", (load("res://herramientas/generador_mapas/editor_recorrido.gd") as GDScript).call("receta_nueva"), "")
+	await _asentar()
+	_ok(_nodos_ui().size() == 2, "«Nueva» deja una receta de dos cajas")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(Exportador.ruta_receta(tmp)))
+	_ok(bool(_ui.call("_abrir_texto", texto, "PruebaUI")), "abrir el .txt de un mapa de recorrido (con su receta ya borrada del disco)")
+	await _asentar()
+	_ok(_iguales(_receta_ui(), receta_mapa) and _iguales(ed.receta, receta_mapa), "…recupera la receta entera del .txt (también en el editor)")
+	_ok(Exportador._sin_fecha((_ui.get("_texto") as TextEdit).text).strip_edges() == Exportador._sin_fecha(texto).strip_edges(), "…y el mapa sale igual, línea a línea")
+	# 8 · el plano fijado: los cambios de forma se rechazan; títulos y cierres no.
+	_ui.call("_al_pulsar_candado")
+	await _asentar()
+	_ok(not (_ui.get("_plano") as Dictionary).is_empty() and bool(ed.plano_fijado) and bool(ed._banner.visible), "con el plano fijado, el editor lo sabe y lo avisa arriba")
+	var r_antes: Dictionary = _receta_ui().duplicate(true)
+	_ok(String(ed.anadir_nodo("libre")) == "" and _iguales(_receta_ui(), r_antes), "…añadir una caja se rechaza (cambia la forma)")
+	_ok(String(ed._estado.text).contains("fijado"), "…y dice por qué")
+	_ok(bool(ed.cambiar_nodo("pelea", "titulo", "La guardia")), "…cambiar un título sí se puede")
+	await _asentar()
+	_ok(String(_nodos_ui()[3].get("titulo", "")) == "La guardia" and not ((_ui.get("_mapa") as Dictionary)["plano"] as Dictionary).is_empty() and _errores_mapa().is_empty(),
+		"…y el mapa sale del plano fijado, sin errores", str(_errores_mapa()))
+	var k_cg: int = -1
+	for k in range(_uniones_ui().size()):
+		if String(_uniones_ui()[k]["de"]) == "carcel" and String(_uniones_ui()[k]["a"]) == "pelea":
+			k_cg = k
+	_ok(bool(ed.poner_cierre(k_cg, "cerrojo")), "…y poner un cerrojo en una unión también (no cambia el plano)")
+	await _asentar()
+	var dep3: Dictionary = _ui.get("_gen").call("dependencias")
+	var puesta3: bool = false
+	for u in dep3["uniones"]:
+		if String(u["de"]) == "carcel" and String(u["a"]) == "pelea":
+			puesta3 = bool(u["puesta"])
+	_ok(puesta3 and _errores_mapa().is_empty() and not ((_ui.get("_mapa") as Dictionary)["plano"] as Dictionary).is_empty(), "…el plano fijado lleva ese cerrojo puesto, sin errores", str(_errores_mapa()))
+	_ui.call("_soltar_plano")
+	await _asentar()
+	# 9 · «Ver recorrido», con receta y sin ella.
+	_ui.call("_al_ver_recorrido", true)
+	await _asentar()
+	var rec: Dictionary = (_ui.get("_vista") as Control).get("recorrido")
+	var nums: Array = []
+	for nd in rec.get("nodos", []):
+		nums.append(int(nd.get("num", 0)))
+	nums.sort()
+	_ok((rec.get("nodos", []) as Array).size() == _nodos_ui().size() and nums.front() == 1 and nums.back() == _nodos_ui().size() and (rec.get("aristas", []) as Array).size() == _uniones_ui().size(),
+		"«Ver recorrido» con receta: una chapa por caja numerada 1º…%dº y una línea por unión" % _nodos_ui().size(), str(nums))
+	var cierres: Array = []
+	for ar in rec["aristas"]:
+		cierres.append(String(ar["cierre"]))
+	_ok(cierres.has("barrera") and cierres.has("llave") and (rec["abre"] as Array).size() == 2, "…con el icono de la barrera y de la llave, y una flecha de lo que abre cada una", str(cierres))
+	for prueba in [["salas", {"semilla": 21, "ancho": 48, "alto": 40, "barreras": 2, "llave": true, "tesoro": true}], ["cueva", {"semilla": 3, "ancho": 40, "alto": 34}],
+			["bosque", {"semilla": 8, "ancho": 40, "alto": 40, "claros": 5}], ["pagina", {"semilla": 4, "ancho": 40, "alto": 34, "n_salas": 8}]]:
+		_ui.call("_cambio", "algoritmo", String(prueba[0]))
+		await _asentar()
+		await _limpiar(prueba[1])
+		var rec2: Dictionary = (_ui.get("_vista") as Control).get("recorrido")
+		var n_sal: int = ((_ui.get("_mapa") as Dictionary)["salas"] as Array).size()
+		var n_num: int = 0
+		var cie: Array = []
+		for nd in rec2.get("nodos", []):
+			n_num += 1 if int(nd.get("num", 0)) > 0 else 0
+		for ar in rec2.get("aristas", []):
+			if String(ar["cierre"]) != "" and not cie.has(String(ar["cierre"])):
+				cie.append(String(ar["cierre"]))
+		_ok(not rec2.is_empty() and n_num > 0 and _receta_ui().is_empty(),"«Ver recorrido» sin receta (%s): no rompe; %d salas, %d numeradas, %d líneas, cierres %s" % [String(prueba[0]), n_sal, n_num,
+			(rec2.get("aristas", []) as Array).size(), str(cie)])
+		if String(prueba[0]) == "salas":
+			_ok(cie.has("llave"), "…en «salas» con tesoro y llave, la línea de la puerta con llave lleva su candado", str(cie))
+	_ui.call("_al_ver_recorrido", false)
+	_ok(((_ui.get("_vista") as Control).get("recorrido") as Dictionary).is_empty(), "apagar «Ver recorrido» lo quita de la vista")
+	# 10 · lugares únicos a mano en un mapa sin receta (pestaña Puzles).
+	await _limpiar({"algoritmo": "pagina", "semilla": 4, "ancho": 60, "alto": 50, "n_salas": 8, "lado_min": 6, "lado_max": 14})
+	var tl: Vector2i = ed.tam_lugar("lugar_carcel_sumicia")
+	_ok(tl.x > 0 and tl.y > 0, "el tamaño de la cárcel (lugar que toma su plano de un mapa a mano) se resuelve: %d × %d" % [tl.x, tl.y])
+	var hay_seccion: bool = false
+	var hay_lugar_en_anadir: bool = false
+	for h in (_ui.get("_lista_puzles") as VBoxContainer).get_children():
+		if h is Label and String((h as Label).text).contains("LUGARES ÚNICOS"):
+			hay_seccion = true
+		if h is OptionButton:
+			for i in range((h as OptionButton).item_count):
+				hay_lugar_en_anadir = hay_lugar_en_anadir or String((h as OptionButton).get_item_metadata(i)) == "lugar_carcel_sumicia"
+	_ok(hay_seccion and not hay_lugar_en_anadir, "pestaña Puzles: sección «LUGARES ÚNICOS» y la cárcel ya no sale en «Añadir un puzle»")
+	var grande: int = -1
+	var area: int = 0
+	for s in (_ui.get("_mapa") as Dictionary)["salas"]:
+		var r: Rect2i = s["rect"]
+		if String(s["rol"]) == "" and r.size.x * r.size.y > area:
+			area = r.size.x * r.size.y
+			grande = int(s["id"])
+	_ui.call("_lugar_poner", "lugar_carcel_sumicia", grande)
+	await _asentar()
+	var m3: Dictionary = _ui.get("_mapa")
+	var puesto: bool = false
+	for lp in m3.get("lugares", []):
+		puesto = puesto or (String(lp["plantilla"]) == "lugar_carcel_sumicia" and int(lp["sala"]) == grande)
+	var dicho: bool = false
+	for a in m3["avisos"]:
+		dicho = dicho or String(a).contains("lugar_carcel_sumicia")
+	_ok(String((_ui.get("_puzles") as Dictionary).get(grande, "")) == "lugar_carcel_sumicia" and (puesto or dicho), "poner la cárcel a mano en la sala %d: %s" % [grande, "puesta" if puesto else "no cabe y el aviso lo dice"])
+	# 11 · la receta de ejemplo de la demo, en tres semillas.
+	var rec_e: Dictionary = Exportador.leer_receta("ejemplo_ruinas")
+	var an: Dictionary = Gen.call("analizar_receta", rec_e)
+	_ok(bool(an["valida"]), "«ejemplo_ruinas» es una receta válida", str(an["errores"]))
+	var tipos: Array = []
+	var cierres_e: Array = []
+	for nd in rec_e.get("nodos", []):
+		tipos.append(String(nd["tipo"]))
+	for u in rec_e.get("uniones", []):
+		cierres_e.append(String(u.get("cierre", "")))
+	_ok(["inicio", "puzle", "combate", "lugar", "tesoro", "salida"].all(func(t: String) -> bool: return tipos.has(t)) and cierres_e.has("barrera") and cierres_e.has("llave"),
+		"…enseña todas las piezas: inicio, puzle, combate, lugar, tesoro, salida, barrera y llave")
+	for sem in [1, 2, 3]:
+		var par_e: Dictionary = Gen.call("parametros_defecto")
+		par_e.merge({"algoritmo": "recorrido", "semilla": sem, "receta": rec_e, "tamano_auto": true, "v": 2, "nombre": "EjemploRuinas", "estilo": "ruinas", "luz": "mazmorra"}, true)
+		var me: Dictionary = Gen.new().generar(par_e)
+		_ok((me["errores"] as PackedStringArray).is_empty() and Exportador.validar(me).is_empty(), "«ejemplo_ruinas» genera sin errores con la semilla %d (%d × %d)" % [sem, int(me["ancho"]), int(me["alto"])],
+			str(me["errores"]) + str(Exportador.validar(me)))
+	# …y desde la herramienta, eligiendo el algoritmo en su desplegable (como lo hace una persona) y la receta en el suyo.
+	await _limpiar({"semilla": 2})
+	var ob_alg: OptionButton = _control("algoritmo")
+	for i in range(ob_alg.item_count):
+		if String(ob_alg.get_item_metadata(i)) == "recorrido":
+			ob_alg.select(i)
+			ob_alg.item_selected.emit(i)
+	await _asentar()
+	var sel: OptionButton = _ui.get("_sel_receta")
+	for i in range(sel.item_count):
+		if String(sel.get_item_metadata(i)) == "ejemplo_ruinas":
+			sel.select(i)
+			sel.item_selected.emit(i)
+	await _asentar()
+	_ok(_iguales(_receta_ui(), rec_e) and _errores_mapa().is_empty() and Exportador.validar(_ui.get("_mapa")).is_empty(), "desde los desplegables: «Recorrido» + «ejemplo_ruinas» genera sin errores", str(_errores_mapa()))
+	_controles_cuadran("fase 2 · ejemplo_ruinas")

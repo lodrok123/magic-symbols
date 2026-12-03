@@ -11,10 +11,14 @@ extends Control
 ## con él F5 es «Otra tirada de contenido»); dados por etapa bajo CONTENIDO (pestaña Mapa); clic en una sala con el pincel «ninguno» = elegirla y retocarla
 ## (panel «Sala N» a la derecha; clic derecho sin arrastrar = su menú): otra tirada, otro puzle, dejar vacía, fijar y «Jugar desde aquí»; y «Retoques sin
 ## sitio» (panel derecho): nada se borra en silencio al cambiar la forma. Los mapas nuevos llevan `v: 2`; los antiguos se pasan con el aviso del panel derecho.
+## 3/12 (FASE 2, «el recorrido lo dibuja Pablo»): algoritmo «Recorrido (receta)»: dibujas el grafo del nivel (cajas = salas, líneas = pasos con su cierre) en el
+## EDITOR DEL RECORRIDO (editor_recorrido.gd, encima de la vista) y el generador pone una sala por caja y la rellena. «Ver recorrido» (abajo) dibuja ese grafo
+## sobre cualquier mapa. Los lugares únicos (la cárcel…) se ponen a mano en la pestaña «Puzles» en los mapas sin receta. Recetas: generador_mapas/recetas/*.json.
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
+const EditorRecorrido = preload("res://herramientas/generador_mapas/editor_recorrido.gd")      # 3/12 (fase 2)
 
 const C_FONDO: Color = Color(0.13, 0.12, 0.11)
 const C_PANEL: Color = Color(0.17, 0.16, 0.15)
@@ -71,11 +75,16 @@ const CLAVES_FORMA: Array[String] = ["algoritmo", "semilla", "ancho", "alto", "s
 const CAMPOS: Array = [
 	{"t": "titulo", "r": "MAPA"},
 	{"k": "algoritmo", "r": "Algoritmo", "t": "opcion", "op": [["salas", "Salas y pasillos (donjon)"], ["cueva", "Cueva o claro de bosque (orgánico)"], ["pagina", "Una página (sala a sala)"],
-		["bosque", "Bosque abierto (claros y caminos)"]],
-		"a": "Salas y pasillos: rejilla de salas unidas por un laberinto podado.\nCueva: roca natural por autómata celular, con agua.\nUna página: crece desde la entrada pegando salas, con simetría y bucles.\nBosque abierto: claros unidos por caminos de tierra entre árboles, con hierba, río, salidas en el borde y paso de tierra. Sin puertas ni cerrojos."},
+		["bosque", "Bosque abierto (claros y caminos)"], ["recorrido", "Recorrido (receta: lo dibujas tú)"]],
+		"a": "Salas y pasillos: rejilla de salas unidas por un laberinto podado.\nCueva: roca natural por autómata celular, con agua.\nUna página: crece desde la entrada pegando salas, con simetría y bucles.\nBosque abierto: claros unidos por caminos de tierra entre árboles, con hierba, río, salidas en el borde y paso de tierra. Sin puertas ni cerrojos.\nRecorrido: TÚ dibujas el recorrido (qué salas hay, en qué orden y qué cierra cada paso) en el editor del recorrido;\nel generador pone una sala por caja y la rellena. Se guarda como receta (generador_mapas/recetas/)."},
 	{"k": "semilla", "r": "Semilla", "t": "int", "min": 0, "max": 9999999, "a": "La misma semilla con los mismos parámetros da siempre el mismo mapa."},
-	{"k": "ancho", "r": "Ancho (casillas)", "t": "int", "min": 12, "max": 120, "a": "Una casilla son 2,3 u del juego. La Cueva mide 27 × 25; el Bosque 02, 40 × 40."},
+	{"k": "ancho", "r": "Ancho (casillas)", "t": "int", "min": 12, "max": 120, "a": "Una casilla son 2,3 u del juego. La Cueva mide 27 × 25; el Bosque 02, 40 × 40.\nCon «Recorrido» y «Tamaño automático», no se usa."},
 	{"k": "alto", "r": "Alto (casillas)", "t": "int", "min": 12, "max": 120},
+	# 3/12 (fase 2): la receta del recorrido (fila hecha a mano en `_fila_receta`) y el tamaño automático. «Lado mínimo» y «Lado máximo» son los de «Una página».
+	{"t": "titulo", "r": "RECORRIDO (RECETA)", "alg": "recorrido"},
+	{"k": "receta", "r": "Receta", "t": "receta", "alg": "recorrido"},
+	{"k": "tamano_auto", "r": "Tamaño automático", "t": "bool", "alg": "recorrido",
+		"a": "Marcado: el mapa mide lo que ocupe el recorrido más 2 casillas de roca por lado (ancho y alto no se usan).\nDesmarcado: el recorrido se centra en un mapa de «Ancho» × «Alto» (si no cabe, lo dice)."},
 	{"t": "titulo", "r": "SALAS Y PASILLOS", "alg": "salas"},
 	{"k": "ancho_pasillo", "r": "Ancho de pasillo", "t": "int", "min": 1, "max": 3, "alg": "salas", "a": "Casillas de ancho de cada pasillo. Las salas crecen en la misma proporción. Con 1, los pasillos son de una sola casilla (difícil para combatir)."},
 	{"k": "sala_min", "r": "Sala mínima (huecos)", "t": "int", "min": 1, "max": 8, "alg": "salas", "a": "Lado mínimo de una sala, en huecos de pasillo. Con pasillo de 2, una sala de 3 huecos mide 8 casillas."},
@@ -98,8 +107,10 @@ const CAMPOS: Array = [
 	{"k": "agua", "r": "Agua (%)", "t": "int", "min": 0, "max": 40, "alg": "cueva", "a": "Parte del suelo que se inunda (lo más bajo). Si el agua parte la cueva, se abre un vado."},
 	{"t": "titulo", "r": "UNA PÁGINA", "alg": "pagina"},
 	{"k": "n_salas", "r": "Número de salas", "t": "int", "min": 2, "max": 40, "alg": "pagina", "a": "Pequeña 3-6, mediana 6-12, grande 12-25. Si no caben, avisa."},
-	{"k": "lado_min", "r": "Lado mínimo (casillas)", "t": "int", "min": 2, "max": 12, "alg": "pagina"},
-	{"k": "lado_max", "r": "Lado máximo (casillas)", "t": "int", "min": 2, "max": 16, "alg": "pagina"},
+	{"k": "lado_min", "r": "Lado mínimo (casillas)", "t": "int", "min": 2, "max": 12, "alg": "pagina,recorrido",
+		"a": "El lado más corto de una sala. Con «Recorrido»: el de las cajas sin tamaño a mano (inicio, combate, tesoro, salidas y salas libres; 3 como poco)."},
+	{"k": "lado_max", "r": "Lado máximo (casillas)", "t": "int", "min": 2, "max": 16, "alg": "pagina,recorrido",
+		"a": "El lado más largo de una sala. Con «Recorrido»: el de las cajas sin tamaño a mano."},
 	{"k": "simetria", "r": "Grupos simétricos", "t": "bool", "alg": "pagina", "a": "Las salas a los lados del eje de la entrada salen por parejas."},
 	{"k": "pasillos", "r": "Pasillos (%)", "t": "int", "min": 0, "max": 90, "paso": 5, "alg": "pagina", "a": "Cuántas de las «salas» nuevas son pasillos largos y estrechos."},
 	{"k": "bucles", "r": "Bucles (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "pagina", "a": "Puertas de más entre salas vecinas, para que no sea un árbol puro."},
@@ -195,6 +206,8 @@ const CAMPOS_AVANZADOS: Array = [
 ]
 ## Valores de serie de los dos parámetros de ruinas que tienen casilla en «Mapa» pero no están en `parametros_defecto()` (sin ellos, abrir un mapa que no los guarda fallaba).
 const SERIE_RUINAS: Dictionary = {"ruinas_completas": false, "ruinas_interior": true}
+## 3/12 (fase 2): `tamano_auto` tampoco está en `parametros_defecto()` (el generador lo lee con `get(…, false)`). Al elegir «Recorrido» se pone a true.
+const SERIE_RECORRIDO: Dictionary = {"tamano_auto": false}
 const MAX_PASOS_DESHACER: int = 100
 ## 3/12 (fase 1): los dados por etapa (`semillas` del generador, con `v: 2`). [grupo, rótulo del botón, ayuda: qué cambia y qué no]. Las dependencias se dicen tal cual.
 const ETAPAS_DADO: Array = [
@@ -248,6 +261,9 @@ class Vista extends Control:
 	var _tam: Vector2i = Vector2i.ZERO
 
 	var ver_contenido: bool = true
+	## 3/12 (fase 2): «Ver recorrido»: {nodos: [{c: Vector2 (casillas), num, nombre, mal, nudo}], aristas: [{a, b, cierre, icono: Vector2, mal}],
+	## abre: [{de, a, cierre}]} en casillas ({} = no se dibuja). Lo calcula la herramienta (`_datos_recorrido`).
+	var recorrido: Dictionary = {}
 	var seleccion: String = ""                     ## id del activador elegido con el pincel «enlazar»
 	var _papel: ColorRect = ColorRect.new()          ## el plano lo pinta un shader (papel_mapa.gdshader) detrás de lo que dibuja `_draw`
 	var _material: ShaderMaterial = ShaderMaterial.new()
@@ -383,6 +399,7 @@ class Vista extends Control:
 					# 23/11: el cauce del juego (letra `c`, plantillas del catálogo): un azul agua más claro que el del `~`, que se lea como «aquí se llena o se vacía».
 					draw_rect(Rect2(origen + Vector2(x, y) * e, Vector2(e, e)), Color(0.45, 0.78, 0.95, 0.75))
 		if not ver_contenido:
+			_dibujar_recorrido(e, get_theme_default_font())
 			return
 		# Salas: el papel que hacen (inicio, tesoro, llave, se cierra) y su número.
 		var fuente: Font = get_theme_default_font()
@@ -483,6 +500,45 @@ class Vista extends Control:
 			for o in mapa["objetos"]:
 				if String(o["id"]) == seleccion:
 					draw_arc(origen + (Vector2(o["c"]) + Vector2(0.5, 0.5)) * e, e * 0.62, 0.0, TAU, 32, Color(0.2, 0.9, 1.0), 3.0)
+		_dibujar_recorrido(e, fuente)
+
+	## 3/12 (fase 2): «Ver recorrido», encima de todo: una línea entre los centros de las salas unidas (roja si la unión está mal), el icono de su cierre
+	## en la puerta, una flecha punteada de lo que abre cada cierre y una chapa con el orden en que se llega a cada sala.
+	func _dibujar_recorrido(e: float, fuente: Font) -> void:
+		if recorrido.is_empty():
+			return
+		var k: float = clampf(e * 1.3, 18.0, 34.0)
+		for ar in recorrido.get("aristas", []):
+			var a: Vector2 = origen + (ar["a"] as Vector2) * e
+			var b: Vector2 = origen + (ar["b"] as Vector2) * e
+			var col: Color = Color(1.0, 0.3, 0.25) if bool(ar.get("mal", false)) else Color(1.0, 1.0, 1.0, 0.9)
+			draw_line(a, b, C_TINTA, 7.0)
+			draw_line(a, b, col, 3.5)
+		for ab in recorrido.get("abre", []):
+			EditorRecorrido._flecha_punteada(self, origen + (ab["de"] as Vector2) * e, origen + (ab["a"] as Vector2) * e,
+				EditorRecorrido.COLOR_CIERRE.get(String(ab["cierre"]), Color.WHITE), 1.0)
+		for ar in recorrido.get("aristas", []):
+			if String(ar.get("cierre", "")) != "":
+				EditorRecorrido.dibujar_cierre(self, String(ar["cierre"]), origen + (ar["icono"] as Vector2) * e, k, bool(ar.get("mal", false)))
+		for nd in recorrido.get("nodos", []):
+			var c: Vector2 = origen + (nd["c"] as Vector2) * e
+			if bool(nd.get("nudo", false)):
+				draw_circle(c, 5.0, C_TINTA)                  # un cruce de pasillos que une varias salas (mapas sin receta)
+				draw_circle(c, 3.5, Color.WHITE)
+				continue
+			var mal: bool = bool(nd.get("mal", false))
+			draw_circle(c, k * 0.62, C_TINTA)
+			draw_circle(c, k * 0.54, Color(1.0, 0.45, 0.4) if mal else Color(0.95, 0.85, 0.55))
+			var num: int = int(nd.get("num", 0))
+			var txt: String = ("%dº" % num) if num > 0 else "·"
+			draw_string(fuente, c + Vector2(-k, k * 0.2), txt, HORIZONTAL_ALIGNMENT_CENTER, k * 2.0, int(k * 0.5), C_TINTA)
+			var nombre: String = String(nd.get("nombre", ""))
+			if nombre != "":
+				var tam_n: int = int(clampf(k * 0.45, 10.0, 15.0))
+				var w_n: float = fuente.get_string_size(nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam_n).x
+				var p_n: Vector2 = c + Vector2(-w_n * 0.5, k * 0.62 + tam_n + 2.0)
+				draw_rect(Rect2(p_n - Vector2(3, tam_n), Vector2(w_n + 6, tam_n + 5)), Color(0.07, 0.08, 0.09, 0.8))
+				draw_string(fuente, p_n, nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, tam_n, Color.WHITE)
 
 	## 3/12 (fase 1): el estado de cada sala a la vista, sin abrir nada. Sala VACÍA: rayado suave en diagonal. FIJADA: un candado dorado en la esquina de
 	## arriba a la derecha. Con TIRADA PROPIA (distinta de 0): un punto rosa abajo a la izquierda, con su número si cabe. La sala ELEGIDA: borde azul grueso.
@@ -717,6 +773,17 @@ var _menu_otro: PopupMenu = null
 var _menu_sala_id: int = -1
 var _ayudas: Dictionary = {}              ## clave → la ayuda de su control (para ponerle delante «el plano está fijado» y quitárselo)
 var _jugar_nombre: String = ""            ## la copia temporal de «Jugar desde aquí» que hay en el disco ("" = ninguna)
+# 3/12 (fase 2): el recorrido.
+var _editor: EditorRecorrido = null       ## el editor del recorrido (encima de la vista; oculto hasta «Editar recorrido»)
+var _receta_nombre: String = ""           ## la receta guardada de la que viene la del mapa ("" = ninguna: nueva o la que traía el .txt)
+var _receta_aparcada: Dictionary = {}     ## la receta de antes de cambiar a otro algoritmo (vuelve si se elige «Recorrido» otra vez)
+var _sel_receta: OptionButton = null
+var _resumen_receta: Label = null
+var _btn_editar: Button = null
+var _dlg_guardar: ConfirmationDialog = null
+var _le_guardar: LineEdit = null
+var _ver_recorrido: bool = false          ## conmutador «Ver recorrido» de la barra de abajo
+var _cb_ver_recorrido: CheckBox = null
 
 
 func _ready() -> void:
@@ -871,6 +938,8 @@ func _valor_par(k: String) -> Variant:
 		return _par[k]
 	if _avanzados.has(k):
 		return (_avanzados[k] as Dictionary)["serie"]
+	if SERIE_RECORRIDO.has(k):
+		return SERIE_RECORRIDO[k]
 	return SERIE_RUINAS.get(k, null)
 
 
@@ -1003,7 +1072,23 @@ func _montar() -> void:
 	_vista.sobre.connect(_al_pasar)
 	_vista.sala_clicada.connect(_al_clicar_sala)
 	_vista.menu_sala.connect(_al_menu_sala)
-	cuerpo.add_child(_vista)
+	# 3/12 (fase 2): en el centro, el editor del recorrido (arriba, oculto hasta «Editar recorrido») y la vista del mapa debajo: cada cambio del grafo
+	# regenera el mapa y se ve al momento.
+	var centro: VBoxContainer = VBoxContainer.new()
+	centro.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	centro.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cuerpo.add_child(centro)
+	_editor = EditorRecorrido.new()
+	_editor.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_editor.size_flags_stretch_ratio = 1.5
+	_editor.max_pasos = MAX_PASOS_DESHACER
+	_editor.visible = false
+	_editor.cambiada.connect(_al_cambiar_receta)
+	_editor.aviso.connect(_decir)
+	_editor.pide_soltar_plano.connect(_pedir_soltar)
+	_editor.cerrar_pedido.connect(func() -> void: _mostrar_editor(false))
+	centro.add_child(_editor)
+	centro.add_child(_vista)
 	# --- derecha: resumen y texto ---
 	var der: VBoxContainer = VBoxContainer.new()
 	der.custom_minimum_size = Vector2(430, 0)
@@ -1080,6 +1165,11 @@ func _montar() -> void:
 	ver.tooltip_text = "Desmarcado se ve solo el mapa, sin enemigos, cofres ni salas marcadas."
 	ver.toggled.connect(_al_ver_contenido)
 	pie.add_child(ver)
+	_cb_ver_recorrido = CheckBox.new()
+	_cb_ver_recorrido.text = "Ver recorrido"
+	_cb_ver_recorrido.tooltip_text = "Dibuja sobre el mapa el RECORRIDO: una línea entre las salas unidas, el icono de cada cierre (candado = llave, puerta = barrera,\ncruz = cerrojo, abismo = precipicio), una flecha punteada de lo que abre cada cierre y el orden en que se llega a cada sala (1º, 2º…).\nCon receta es su grafo; sin receta, el que sale del mapa (pasillos, puertas, llave y barreras que puso el generador; el orden es aproximado)."
+	_cb_ver_recorrido.toggled.connect(_al_ver_recorrido)
+	pie.add_child(_cb_ver_recorrido)
 	_abrir = MenuButton.new()
 	_abrir.text = "Abrir mapa generado ▾"
 	_abrir.flat = false
@@ -1128,6 +1218,22 @@ func _montar() -> void:
 			_accion_sala(_menu_sala_id, "puzle", String(cid)))
 	_menu_otro.about_to_popup.connect(func() -> void: _llenar_otro_puzle(_menu_otro, _menu_sala_id))
 	_menu_sala.add_submenu_node_item("Otro puzle", _menu_otro, 100)
+	# 3/12 (fase 2): «Guardar como…» de la receta.
+	_dlg_guardar = ConfirmationDialog.new()
+	_dlg_guardar.title = "Guardar la receta como…"
+	_dlg_guardar.ok_button_text = "Guardar"
+	_dlg_guardar.cancel_button_text = "Cancelar"
+	var caja_g: VBoxContainer = VBoxContainer.new()
+	caja_g.add_child(_rotulo_pz("Nombre de la receta (letras sin acento, cifras y «_»). Se guarda en herramientas/generador_mapas/recetas/<nombre>.json.\nSi ya existe, se sobrescribe.", Color(0.85, 0.85, 0.85), 13))
+	_le_guardar = LineEdit.new()
+	_le_guardar.custom_minimum_size = Vector2(420, 0)
+	_le_guardar.text_submitted.connect(func(_t: String) -> void:
+		_dlg_guardar.hide()
+		_guardar_receta_como(_le_guardar.text))
+	caja_g.add_child(_le_guardar)
+	_dlg_guardar.add_child(caja_g)
+	_dlg_guardar.confirmed.connect(func() -> void: _guardar_receta_como(_le_guardar.text))
+	add_child(_dlg_guardar)
 	_actualizar_candado()
 	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista · clic en una sala (pincel «ninguno») = elegirla; clic derecho = su menú.")
 
@@ -1225,6 +1331,9 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 		if String(campo["r"]) == "CONTENIDO" and _dados.is_empty():
 			_fila_dados(lista)                 # 3/12: los dados por etapa, debajo del título CONTENIDO de la pestaña «Mapa»
 		return
+	if String(campo["t"]) == "receta":
+		_fila_receta(lista, alg)               # 3/12 (fase 2): no es un control de un valor: desplegable de recetas y botones
+		return
 	var k: String = String(campo["k"])
 	var fila: HBoxContainer = HBoxContainer.new()
 	fila.tooltip_text = String(campo.get("a", ""))
@@ -1284,7 +1393,7 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 
 
 ## 3/12: parámetros de la pestaña «Avanzado» que también cambian el PLANO (los lee la función de plano): con el plano fijado se apagan como los de CLAVES_FORMA.
-const CLAVES_FORMA_AVANZADAS: Array[String] = ["muros_interiores", "muros_irregulares", "tamano", "rio_sinuoso"]
+const CLAVES_FORMA_AVANZADAS: Array[String] = ["muros_interiores", "muros_irregulares", "tamano", "rio_sinuoso", "tamano_auto"]      # 3/12 (fase 2): y el tamaño automático del recorrido
 
 
 func _es_forma(k: String) -> bool:
@@ -1326,6 +1435,8 @@ func _aplicar_cambio(k: String, valor: Variant) -> void:
 	if k == "estilo" and String(valor) == "ruinas" and bool(_par.get("ruinas_interior", true)):
 		_poner_control("luz", "mazmorra")          # 2/12: las ruinas de interior, con luz de mazmorra
 		_par["luz"] = "mazmorra"
+	if k == "algoritmo":
+		_cambio_de_algoritmo(String(valor))
 	if k == "algoritmo" and String(valor) == "bosque":
 		# El bosque abierto se dibuja con árboles y luz de bosque, y sin salas que se cierren (se puede cambiar después).
 		for par_b in [["estilo", "bosque"], ["luz", "bosque"], ["salas_cerradas", 0]]:
@@ -1637,8 +1748,12 @@ func _apartar_retoques_de_plano(por_que: String) -> void:
 ## Tras regenerar con otra forma: empareja las salas de antes con las de ahora (`reanclar`, por posición) y lleva a su sala nueva los retoques de cada sala.
 ## Los que no tienen pareja van a «Retoques sin sitio». true si algo ha cambiado (y hay que volver a generar con los retoques ya en su sitio).
 func _llevar_retoques(viejas: Array) -> bool:
-	var r: Dictionary = Generador.reanclar(viejas, _mapa["salas"])
-	var pares: Dictionary = r["pares"]
+	return _llevar_retoques_con(Generador.reanclar(viejas, _mapa["salas"])["pares"])
+
+
+## 3/12 (fase 2): lo mismo con las parejas ya hechas (sala de antes → sala de ahora). Con receta, la sala i es el nodo i: al borrar o reordenar nodos, las
+## parejas salen de los ids de los nodos (`EditorRecorrido.pares_entre`), no de la posición.
+func _llevar_retoques_con(pares: Dictionary) -> bool:
 	var antes: String = var_to_str([_puzles, _par.get("tiradas"), _par.get("salas_fijas"), _par.get("salas_vacias"), _par.get("titulos_claros"), _apariciones, _sin_sitio()])
 	var sin: Array = _sin_sitio().duplicate(true)
 	var motivo: String = "en el plano nuevo no hay ninguna sala donde estaba la sala %d"
@@ -2306,7 +2421,8 @@ func _regenerar() -> void:
 	_sucio = false
 	_registrar_paso()
 	for f in _filas:
-		(f[0] as Control).visible = String(f[1]) == "" or String(f[1]) == String(_par["algoritmo"])
+		# 3/12 (fase 2): `alg` puede nombrar varios algoritmos («pagina,recorrido»: el lado de las salas vale para los dos).
+		(f[0] as Control).visible = String(f[1]) == "" or String(f[1]).split(",").has(String(_par["algoritmo"]))
 	_tamano_automatico()
 	var t0: int = Time.get_ticks_usec()
 	# 3/12 (fase 1): si cambia la forma con el plano libre, las salas de antes, para llevar sus retoques a las salas nuevas del mismo sitio.
@@ -2341,6 +2457,7 @@ func _regenerar() -> void:
 	_refrescar_sin_sitio()
 	_actualizar_estado_salas()
 	_actualizar_candado()
+	_refrescar_recorrido()
 	_texto.text = Exportador.texto_mapa(_mapa)
 	var st: Dictionary = _mapa["stats"]
 	var l: PackedStringArray = PackedStringArray()
@@ -3263,6 +3380,8 @@ func _refrescar_puzles() -> void:
 		var fuera: int = 0
 		for cid in ids:
 			var e: Dictionary = cat[cid]
+			if Catalogo.es_lugar(e):
+				continue                           # 3/12 (fase 2): los lugares únicos tienen su propia sección («LUGARES ÚNICOS», más abajo)
 			var vale: bool = Catalogo.se_puede(e, runas)
 			if t != "" and not ("%s %s %s %s" % [String(cid), String(e["titulo"]), String(e["pide"]), Catalogo.necesita_dicho(e)]).to_lower().contains(t):
 				continue
@@ -3312,6 +3431,7 @@ func _refrescar_puzles() -> void:
 	_boton(fila_a, "Añadir", _pz_anadir, "Pone el puzle elegido en la sala elegida. Si no cabe, se excava la roca de alrededor; si ni así, lo dice abajo.")
 	_lista_puzles.add_child(fila_a)
 	_lista_puzles.add_child(_rotulo_pz("El número de cada sala es el que lleva pintado en el mapa. Solo salen las salas libres: una sala lleva un puzle como mucho.", Color(0.75, 0.75, 0.75), 12))
+	_seccion_lugares(cat)
 	# Puestos a mano.
 	_lista_puzles.add_child(_rotulo_pz("\nPUESTOS A MANO (%d)" % _puzles.size()))
 	var a_mano: Array = _puzles.keys()
@@ -3541,9 +3661,513 @@ func _abrir_texto(texto: String, nombre: String) -> bool:
 	_plano = Exportador.plano_de(texto)
 	_reanclar_pendiente = false
 	_sala_sel = -1
+	# 3/12 (fase 2): la receta viaja en los parámetros; si es igual a una guardada, el desplegable la nombra. El deshacer del editor empieza de cero.
+	_receta_aparcada = {}
+	_receta_nombre = _nombre_de_receta(_par.get("receta", {}) if _par.get("receta") is Dictionary else {})
+	_editor.poner_receta(_par.get("receta", {}) if _par.get("receta") is Dictionary else {})
+	_editor._deshacer.clear()
+	_editor._rehacer.clear()
 	_poner_controles()
 	_actualizar_candado()
 	_decir("Abierto %s: mismos parámetros, semilla y retoques con los que se exportó%s%s." % [nombre, " · plano FIJADO" if not _plano.is_empty() else " · plano libre",
 		"" if _es_v2() else " · mapa antiguo (un solo dado: mira el aviso de la derecha)"])
 	_sucio = true
 	return true
+
+
+# =====================================================================================================================
+#  Fase 2 (3/12): el recorrido lo dibuja Pablo
+# =====================================================================================================================
+
+## La fila «Receta» de la sección RECORRIDO (pestaña Mapa): desplegable de recetas guardadas, «Nueva», «Guardar receta», «Guardar como…» y «Editar recorrido».
+func _fila_receta(lista: VBoxContainer, alg: String) -> void:
+	var caja: VBoxContainer = VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 4)
+	caja.add_child(_rotulo_pz("Dibuja el recorrido en el editor: cajas = salas (inicio, puzle, lugar, combate…), líneas = pasos con su cierre (llave, barrera…).\nEl generador pone una sala por caja, unidas como dicen las líneas, y las rellena.", Color(0.75, 0.75, 0.75), 12))
+	var f1: HBoxContainer = HBoxContainer.new()
+	var r: Label = Label.new()
+	r.text = "Receta"
+	r.custom_minimum_size = Vector2(175, 0)
+	f1.add_child(r)
+	_sel_receta = OptionButton.new()
+	_sel_receta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_sel_receta.tooltip_text = "Las recetas guardadas (herramientas/generador_mapas/recetas/). Elegir una la carga en este mapa (si el plano está fijado, suéltalo antes).\nLa receta del mapa viaja también dentro de su .txt: «Abrir» la recupera aunque no esté guardada aparte."
+	_sel_receta.item_selected.connect(func(i: int) -> void:
+		var n: String = String(_sel_receta.get_item_metadata(i))
+		if n != "":
+			_elegir_receta(n))
+	f1.add_child(_sel_receta)
+	_boton(f1, "Nueva", func() -> void: _poner_receta_desde_fuera(EditorRecorrido.receta_nueva(), ""), "Empieza una receta nueva: un inicio unido a una sala libre. Ctrl+Z la deshace.")
+	caja.add_child(f1)
+	var f2: HBoxContainer = HBoxContainer.new()
+	_boton(f2, "Guardar receta", _guardar_receta, "Guarda la receta con su nombre (la primera vez pregunta cuál). Así se puede usar en otros mapas.")
+	_boton(f2, "Guardar como…", _pedir_guardar_como, "Guarda la receta con otro nombre.")
+	_btn_editar = _boton(f2, "Editar recorrido", func() -> void: _mostrar_editor(not _editor.visible),
+		"Abre (o cierra) el EDITOR DEL RECORRIDO, encima del mapa: cajas que se arrastran, líneas entre ellas, el cierre de cada paso y lo que lo abre.")
+	_btn_editar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	caja.add_child(f2)
+	_resumen_receta = _rotulo_pz("", Color(0.75, 0.75, 0.75), 12)
+	caja.add_child(_resumen_receta)
+	lista.add_child(caja)
+	_filas.append([caja, alg])
+
+
+func _receta_actual() -> Dictionary:
+	return _par.get("receta", {}) if _par.get("receta") is Dictionary else {}
+
+
+static func _receta_igual(a: Dictionary, b: Dictionary) -> bool:
+	return JSON.stringify(Exportador._enteros(a), "", true) == JSON.stringify(Exportador._enteros(b), "", true)
+
+
+## El nombre de la receta guardada que es igual a esta ("" si ninguna).
+func _nombre_de_receta(r: Dictionary) -> String:
+	if r.is_empty():
+		return ""
+	for n in Exportador.recetas():
+		if _receta_igual(r, Exportador.leer_receta(n)):
+			return n
+	return ""
+
+
+## El desplegable de recetas, el resumen y el texto de «Editar recorrido».
+func _refrescar_receta_ui() -> void:
+	if _sel_receta == null:
+		return
+	var r: Dictionary = _receta_actual()
+	var guardada: bool = _receta_nombre != "" and _receta_igual(r, Exportador.leer_receta(_receta_nombre))
+	_sel_receta.clear()
+	_sel_receta.add_item("(receta sin guardar)" if _receta_nombre == "" else ("«%s» con cambios sin guardar" % _receta_nombre if not guardada else "(elige una receta)"))
+	_sel_receta.set_item_metadata(0, "")
+	for n in Exportador.recetas():
+		_sel_receta.add_item(n)
+		_sel_receta.set_item_metadata(_sel_receta.item_count - 1, n)
+		if guardada and n == _receta_nombre:
+			_sel_receta.select(_sel_receta.item_count - 1)
+	if not guardada:
+		_sel_receta.select(0)
+	if _resumen_receta != null:
+		var v: Dictionary = _editor.validacion()
+		var n_err: int = 0
+		for x in v["culpables"]["lista"]:
+			n_err += 1 if String(x["tipo"]) == "error" else 0
+		_resumen_receta.text = "%d cajas · %d uniones · %s" % [(r.get("nodos", []) as Array).size(), (r.get("uniones", []) as Array).size(),
+			"✔ receta válida" if n_err == 0 else "✖ %d errores (míralos en el editor)" % n_err]
+		_resumen_receta.add_theme_color_override("font_color", Color(0.5, 0.85, 0.55) if n_err == 0 else Color(1.0, 0.5, 0.42))
+	if _btn_editar != null:
+		_btn_editar.text = "Cerrar el editor" if _editor.visible else "Editar recorrido"
+
+
+func _elegir_receta(nombre: String) -> bool:
+	var r: Dictionary = Exportador.leer_receta(nombre)
+	if r.is_empty():
+		_decir("No se ha podido leer la receta «%s» (%s)." % [nombre, Exportador.ruta_receta(nombre)])
+		_refrescar_receta_ui()
+		return false
+	return _poner_receta_desde_fuera(r, nombre)
+
+
+## Una receta entera de fuera (una guardada o «Nueva»). Es un cambio de forma: con el plano fijado no se hace.
+func _poner_receta_desde_fuera(r: Dictionary, nombre: String) -> bool:
+	var vieja: Dictionary = _receta_actual()
+	var forma: bool = EditorRecorrido.firma_forma(r) != EditorRecorrido.firma_forma(vieja)
+	if forma and not _plano.is_empty():
+		_decir("El plano está fijado: suéltalo (botón «Plano fijado», abajo) para cambiar de receta.")
+		_refrescar_receta_ui()
+		return false
+	_editor.poner_receta(r, true)
+	_receta_nombre = nombre
+	_al_cambiar_receta(r.duplicate(true), forma, EditorRecorrido.pares_entre(vieja, r))
+	_decir(("Receta «%s» cargada." % nombre) if nombre != "" else "Receta nueva: un inicio y una sala. Añade cajas en el editor del recorrido.")
+	return true
+
+
+func _guardar_receta() -> void:
+	if _receta_nombre == "":
+		_pedir_guardar_como()
+		return
+	_guardar_receta_como(_receta_nombre)
+
+
+func _pedir_guardar_como() -> void:
+	_le_guardar.text = _receta_nombre if _receta_nombre != "" else String(_par["nombre"]).to_lower()
+	_dlg_guardar.popup_centered()
+	_le_guardar.grab_focus()
+
+
+func _guardar_receta_como(nombre: String) -> bool:
+	nombre = nombre.strip_edges()
+	var r: Dictionary = _receta_actual()
+	if r.is_empty():
+		_decir("No hay receta que guardar (elige el algoritmo «Recorrido»).")
+		return false
+	var mal: String = Exportador.escribir_receta(nombre, r)
+	if mal != "":
+		_decir("No se ha guardado la receta: " + mal)
+		return false
+	_receta_nombre = nombre
+	_refrescar_receta_ui()
+	_decir("Receta guardada en %s." % Exportador.ruta_receta(nombre))
+	return true
+
+
+func _mostrar_editor(si: bool) -> void:
+	_editor.visible = si and String(_par["algoritmo"]) == Generador.ALGORITMO_RECORRIDO
+	if _editor.visible:
+		if not _receta_igual(_editor.receta, _receta_actual()):
+			_editor.poner_receta(_receta_actual())
+		_editor.encajar.call_deferred()
+	_refrescar_receta_ui()
+	_vista.ajustar.call_deferred()
+
+
+## El editor ha cambiado la receta. Si cambia la forma, lo pintado y lo movido esperan en «Retoques sin sitio» (como con cualquier cambio de forma) y lo de
+## cada sala sigue a SU NODO (`pares`, por id): con receta, la sala i es el nodo i, así que no se empareja por posición.
+func _al_cambiar_receta(r: Dictionary, forma: bool, pares: Dictionary) -> void:
+	if forma:
+		var n_antes: int = (_receta_actual().get("nodos", []) as Array).size()
+		_apartar_retoques_de_plano("Ha cambiado el recorrido")
+		_reanclar_pendiente = false
+		var identidad: bool = n_antes == (r.get("nodos", []) as Array).size() and pares.size() == n_antes
+		for i in pares:
+			identidad = identidad and int(i) == int(pares[i])
+		if not identidad:
+			_llevar_retoques_con(pares)
+	_par["receta"] = r
+	_sucio = true
+	_refrescar_receta_ui()
+
+
+## Al cambiar de algoritmo: con «Recorrido», la receta (la de antes, si se había cambiado a otro, o una nueva) y el tamaño automático, y se abre el editor.
+## Con otro, la receta se aparta (el generador la ignoraría y avisaría) y vuelve si se elige «Recorrido» otra vez.
+func _cambio_de_algoritmo(alg: String) -> void:
+	_poner_control("algoritmo", alg)              # (por si el cambio no viene del desplegable)
+	if alg == Generador.ALGORITMO_RECORRIDO:
+		if _receta_actual().is_empty():
+			_par["receta"] = _receta_aparcada if not _receta_aparcada.is_empty() else EditorRecorrido.receta_nueva()
+		_receta_aparcada = {}
+		_par["tamano_auto"] = true
+		_poner_control("tamano_auto", true)
+		_editor.poner_receta(_receta_actual())
+		_mostrar_editor(true)
+		_decir("Recorrido: dibuja el recorrido en el editor de arriba (cajas = salas, líneas = pasos con su cierre). Cada cambio rehace el mapa.")
+	else:
+		if _par.has("receta"):
+			_receta_aparcada = _receta_actual()
+			_par.erase("receta")
+		_par.erase("tamano_auto")
+		_poner_control("tamano_auto", false)
+		_mostrar_editor(false)
+
+
+## Tras regenerar: el editor sigue a la receta de `_par` (deshacer de la herramienta, abrir…), con el plano fijado o no, el orden del recorrido y los
+## errores al generar; y «Ver recorrido».
+func _refrescar_recorrido() -> void:
+	var es_rec: bool = String(_par["algoritmo"]) == Generador.ALGORITMO_RECORRIDO
+	if _editor != null:
+		_editor.plano_fijado = not _plano.is_empty()
+		if not es_rec and _editor.visible:
+			_editor.visible = false
+		if es_rec and not _receta_igual(_receta_actual(), _editor.receta):
+			_editor.poner_receta(_receta_actual())
+		var errs: PackedStringArray = PackedStringArray()
+		if es_rec:
+			for e in _mapa.get("errores", PackedStringArray()):
+				errs.append(String(e))
+		_editor.poner_resultado(_gen.orden_recorrido() if es_rec and _gen != null else [], errs)
+	_refrescar_receta_ui()
+	_vista.recorrido = _datos_recorrido() if _ver_recorrido else {}
+	_vista.queue_redraw()
+
+
+func _al_ver_recorrido(si: bool) -> void:
+	_ver_recorrido = si
+	if _cb_ver_recorrido != null and _cb_ver_recorrido.button_pressed != si:
+		_cb_ver_recorrido.set_pressed_no_signal(si)
+	_vista.recorrido = _datos_recorrido() if si else {}
+	_vista.queue_redraw()
+	if si:
+		_decir("Ver recorrido: líneas entre salas unidas, icono de cada cierre, flecha punteada de lo que lo abre y orden de llegada (1º, 2º…)." +
+			("" if String(_par["algoritmo"]) == Generador.ALGORITMO_RECORRIDO else " Sin receta: sale del mapa y el orden es aproximado."))
+
+
+## Lo que dibuja «Ver recorrido» (ver `Vista.recorrido`). Con receta (y su plano), el grafo de `dependencias()`; si no, el que se deduce del mapa.
+func _datos_recorrido() -> Dictionary:
+	if _mapa.is_empty():
+		return {}
+	if _gen != null and String(_par["algoritmo"]) == Generador.ALGORITMO_RECORRIDO:
+		var dep: Dictionary = _gen.dependencias()
+		for nd in dep.get("nodos", []):
+			if (nd["rect"] as Rect2i).size != Vector2i.ZERO:
+				return _datos_recorrido_receta(dep)
+	return _datos_recorrido_mapa()
+
+
+func _datos_recorrido_receta(dep: Dictionary) -> Dictionary:
+	var num: Dictionary = {}
+	for i in range((dep["orden"] as Array).size()):
+		num[String(dep["orden"][i])] = i + 1
+	var culpa: Dictionary = _editor.validacion()["culpables"]["nodos"]
+	var centro: Dictionary = {}
+	var nodos: Array = []
+	for nd in dep["nodos"]:
+		var r: Rect2i = nd["rect"]
+		if r.size == Vector2i.ZERO:
+			continue
+		var id: String = String(nd["id"])
+		var c: Vector2 = Vector2(r.position) + Vector2(r.size) * 0.5
+		centro[id] = c
+		nodos.append({"c": c, "num": int(num.get(id, 0)), "nombre": String(nd["titulo"]) if String(nd["titulo"]) != "" else id, "mal": culpa.has(id)})
+	var aristas: Array = []
+	var abre: Array = []
+	for u in dep["uniones"]:
+		var de: String = String(u["de"])
+		var a: String = String(u["a"])
+		if not centro.has(de) or not centro.has(a):
+			continue
+		var icono: Vector2 = ((centro[de] as Vector2) + (centro[a] as Vector2)) * 0.5
+		if not (u["puertas"] as Array).is_empty():
+			icono = Vector2(u["puertas"][0]) + Vector2(0.5, 0.5)
+		var cierre: String = String(u["cierre"])
+		aristas.append({"a": centro[de], "b": centro[a], "cierre": cierre, "icono": icono, "mal": not bool(u["ok"])})
+		if (cierre == "llave" or cierre == "barrera") and centro.has(String(u["abre"])):
+			abre.append({"de": centro[String(u["abre"])], "a": icono, "cierre": cierre})
+	return {"nodos": nodos, "aristas": aristas, "abre": abre}
+
+
+## Sin receta: el grafo que se deduce del mapa. Cada pasillo (suelo fuera de las salas, unido) une las salas que toca: si toca dos, una línea entre ellas;
+## si toca más, un nudo en su centro con una línea a cada una. Los cierres son las puertas con llave y cerrojo, las barreras (puerta y puente) y los
+## precipicios del mapa; el orden es el de llegada sin abrir nada (aproximado). Las flechas del activador a su barrera ya las dibuja la vista.
+func _datos_recorrido_mapa() -> Dictionary:
+	var filas: PackedStringArray = _mapa["filas"]
+	var w: int = int(_mapa["ancho"])
+	var h: int = int(_mapa["alto"])
+	var de_sala: PackedInt32Array = PackedInt32Array()
+	de_sala.resize(w * h)
+	de_sala.fill(-1)
+	var centro: Dictionary = {}
+	for s in _mapa["salas"]:
+		var r: Rect2i = s["rect"]
+		centro[int(s["id"])] = Vector2(r.position) + Vector2(r.size) * 0.5
+		for y in range(maxi(0, r.position.y), mini(h, r.end.y)):
+			for x in range(maxi(0, r.position.x), mini(w, r.end.x)):
+				if filas[y][x] != "#":
+					de_sala[y * w + x] = int(s["id"])
+	# Los cierres, por casilla.
+	var cierre_en: Dictionary = {}
+	for pu in _mapa["puertas"]:
+		if String(pu["tipo"]) == "llave" or String(pu["tipo"]) == "cerrojo":
+			cierre_en[pu["c"]] = String(pu["tipo"])
+	for o in _mapa["objetos"]:
+		match String(o["tipo"]):
+			"puerta", "puente":
+				cierre_en[o["c"]] = "barrera"
+			"puerta_llave":
+				cierre_en[o["c"]] = "llave"
+	var comp: PackedInt32Array = PackedInt32Array()
+	comp.resize(w * h)
+	comp.fill(-1)
+	var vecinos: Dictionary = {}                    # id de sala → {id de sala vecina: true} (salas que se tocan sin pasillo)
+	var nodos: Array = []
+	var aristas: Array = []
+	var nudos: Dictionary = {}                      # índice de nudo → [salas]
+	var adj: Dictionary = {}                        # para el orden: sala o nudo («n3») → [vecinos]
+	var unir_adj: Callable = func(a: Variant, b: Variant) -> void:
+		if not adj.has(a):
+			adj[a] = []
+		if not adj.has(b):
+			adj[b] = []
+		if not (adj[a] as Array).has(b):
+			(adj[a] as Array).append(b)
+			(adj[b] as Array).append(a)
+	var n_comp: int = 0
+	for i0 in range(w * h):
+		var x0: int = i0 % w
+		var y0: int = i0 / w
+		if filas[y0][x0] == "#":
+			continue
+		if de_sala[i0] >= 0:
+			# Dos salas que se tocan directamente (sin pasillo ni puerta entre medias).
+			for d in [Vector2i(1, 0), Vector2i(0, 1)]:
+				var q: Vector2i = Vector2i(x0, y0) + d
+				if q.x < w and q.y < h and de_sala[q.y * w + q.x] >= 0 and de_sala[q.y * w + q.x] != de_sala[i0]:
+					var sa: int = de_sala[i0]
+					var sb: int = de_sala[q.y * w + q.x]
+					if not vecinos.has(sa):
+						vecinos[sa] = {}
+					(vecinos[sa] as Dictionary)[sb] = true
+			continue
+		if comp[i0] >= 0:
+			continue
+		# Un pasillo nuevo: lo recorre entero y apunta qué salas toca (y por qué casilla) y qué cierres lleva.
+		var toca: Dictionary = {}
+		var cierres: Array = []
+		var suma: Vector2 = Vector2.ZERO
+		var n_cel: int = 0
+		var cola: Array = [Vector2i(x0, y0)]
+		comp[i0] = n_comp
+		var q2: int = 0
+		while q2 < cola.size():
+			var c: Vector2i = cola[q2]
+			q2 += 1
+			suma += Vector2(c) + Vector2(0.5, 0.5)
+			n_cel += 1
+			if cierre_en.has(c):
+				cierres.append([c, String(cierre_en[c])])
+			elif filas[c.y][c.x] == " ":
+				cierres.append([c, "precipicio"])
+			for d2 in Generador.DIRS:
+				var v: Vector2i = c + d2
+				if v.x < 0 or v.y < 0 or v.x >= w or v.y >= h or filas[v.y][v.x] == "#":
+					continue
+				var iv: int = v.y * w + v.x
+				if de_sala[iv] >= 0:
+					if not toca.has(de_sala[iv]):
+						toca[de_sala[iv]] = Vector2(c) + Vector2(0.5, 0.5)
+				elif comp[iv] < 0:
+					comp[iv] = n_comp
+					cola.append(v)
+		var ids: Array = toca.keys()
+		if ids.size() == 2:
+			var cierre2: String = ""
+			var icono: Vector2 = ((centro[ids[0]] as Vector2) + (centro[ids[1]] as Vector2)) * 0.5
+			# (un precipicio de muchas casillas cuenta una vez; manda la llave, la barrera o el cerrojo si los hay)
+			for cr in cierres:
+				if cierre2 == "" or cierre2 == "precipicio":
+					cierre2 = String(cr[1])
+					icono = Vector2(cr[0]) + Vector2(0.5, 0.5)
+			aristas.append({"a": centro[ids[0]], "b": centro[ids[1]], "cierre": cierre2, "icono": icono, "mal": false})
+			unir_adj.call(ids[0], ids[1])
+		elif ids.size() > 2:
+			var cn: Vector2 = suma / float(maxi(1, n_cel))
+			nodos.append({"c": cn, "nudo": true})
+			nudos[n_comp] = ids
+			# Cada cierre del pasillo va en la línea de la sala cuya entrada le queda más cerca.
+			var cierre_de: Dictionary = {}
+			for cr in cierres:
+				var mejor: int = -1
+				var dm: float = INF
+				for sid in ids:
+					var dd: float = (toca[sid] as Vector2).distance_to(Vector2(cr[0]))
+					if dd < dm:
+						dm = dd
+						mejor = int(sid)
+				if not cierre_de.has(mejor) or String(cierre_de[mejor][1]) == "precipicio":
+					cierre_de[mejor] = cr
+			for sid in ids:
+				var cr2: Variant = cierre_de.get(int(sid))
+				aristas.append({"a": cn, "b": centro[sid], "cierre": String(cr2[1]) if cr2 != null else "",
+					"icono": (Vector2(cr2[0]) + Vector2(0.5, 0.5)) if cr2 != null else (cn + (centro[sid] as Vector2)) * 0.5, "mal": false})
+				unir_adj.call("n%d" % n_comp, sid)
+		n_comp += 1
+	for sa2 in vecinos:
+		for sb2 in vecinos[sa2]:
+			if int(sa2) < int(sb2):
+				aristas.append({"a": centro[sa2], "b": centro[sb2], "cierre": "", "icono": ((centro[sa2] as Vector2) + (centro[sb2] as Vector2)) * 0.5, "mal": false})
+				unir_adj.call(sa2, sb2)
+	# El orden: en anchura desde la sala del inicio, sin abrir nada (por eso «aproximado»).
+	var ini: int = -1
+	var c_ini: Vector2i = _mapa.get("inicio", Vector2i(-1, -1))
+	if c_ini.x >= 0 and c_ini.y >= 0 and c_ini.x < w and c_ini.y < h:
+		ini = de_sala[c_ini.y * w + c_ini.x]
+	for s2 in _mapa["salas"]:
+		if ini < 0 and String(s2["rol"]) == "inicio":
+			ini = int(s2["id"])
+	var num: Dictionary = {}
+	if ini >= 0:
+		var cola2: Array = [ini]
+		var visto: Dictionary = {ini: true}
+		var q3: int = 0
+		var n: int = 0
+		while q3 < cola2.size():
+			var x: Variant = cola2[q3]
+			q3 += 1
+			if x is int:
+				n += 1
+				num[int(x)] = n
+			for y in adj.get(x, []):
+				if not visto.has(y):
+					visto[y] = true
+					cola2.append(y)
+	for s3 in _mapa["salas"]:
+		var sid3: int = int(s3["id"])
+		nodos.append({"c": centro[sid3], "num": int(num.get(sid3, 0)), "nombre": String(s3.get("titulo", "")), "mal": false})
+	return {"nodos": nodos, "aristas": aristas, "abre": []}
+
+
+## Pestaña «Puzles»: los LUGARES ÚNICOS (plantillas `; tipo lugar`), para ponerlos a mano en una sala de un mapa sin receta. Cada uno con su tamaño (resuelto:
+## los que toman su plano de un mapa a mano miden 0 × 0 hasta leerlo) y, en el desplegable de salas, aviso de las que se le quedan pequeñas.
+func _seccion_lugares(cat: Dictionary) -> void:
+	_lista_puzles.add_child(_rotulo_pz("\nLUGARES ÚNICOS"))
+	var lugares: Array = []
+	for cid in cat:
+		if Catalogo.es_lugar(cat[cid]):
+			lugares.append(String(cid))
+	lugares.sort()
+	if String(_par["algoritmo"]) == Generador.ALGORITMO_RECORRIDO:
+		_lista_puzles.add_child(_rotulo_pz("Con «Recorrido», los lugares se ponen como cajas «Lugar único» en el editor del recorrido.", Color(0.75, 0.75, 0.75), 12))
+		return
+	if lugares.is_empty():
+		_lista_puzles.add_child(_rotulo_pz("No hay ninguno en el catálogo (plantillas con «; tipo lugar»).", Color(0.75, 0.75, 0.75), 12))
+		return
+	_lista_puzles.add_child(_rotulo_pz("Sitios hechos a mano (la cárcel…): no se reparten solos ni se repiten. Elige la sala donde va; si se le queda pequeña, se excava la roca de alrededor (y si ni así cabe, lo dice el aviso amarillo de la derecha).", Color(0.75, 0.75, 0.75), 12))
+	var puestos_l: Dictionary = {}
+	for lp in _mapa.get("lugares", []):
+		puestos_l[String(lp["plantilla"])] = int(lp["sala"])
+	for cid in lugares:
+		var e: Dictionary = cat[cid]
+		var tl: Vector2i = _editor.tam_lugar(cid)
+		var donde: int = -1
+		for sid in _puzles:
+			if String(_puzles[sid]) == cid:
+				donde = int(sid)
+		var marca: String = String(Catalogo.MARCA_VALIDACION.get(String(e.get("validacion", "pendiente")), "○"))
+		var estado: String = "sin poner"
+		var col: Color = Color(0.92, 0.92, 0.92)
+		if donde >= 0:
+			if int(puestos_l.get(cid, -1)) == donde:
+				estado = "en la sala %d" % donde
+			else:
+				estado = "✖ pedido en la sala %d, pero NO se ha podido poner (mira el aviso amarillo de la derecha)" % donde
+				col = Color(1.0, 0.48, 0.42)
+		_lista_puzles.add_child(_rotulo_pz("%s %s · %d × %d casillas — %s" % [marca, String(e["titulo"]), tl.x, tl.y, estado], col, 14))
+		var fila: HBoxContainer = HBoxContainer.new()
+		var ob: OptionButton = OptionButton.new()
+		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ob.add_item("Poner en la sala…" if donde < 0 else "Llevar a otra sala…")
+		ob.set_item_metadata(0, -1)
+		for s in _mapa["salas"]:
+			if String(s["rol"]) != "" and int(s["id"]) != donde:
+				continue
+			var r: Rect2i = s["rect"]
+			var cabe: bool = r.size.x >= tl.x and r.size.y >= tl.y
+			ob.add_item("%s%s" % [_nombre_sala(s), "" if cabe else "  ⚠ pequeña: se excava alrededor"])
+			ob.set_item_metadata(ob.item_count - 1, int(s["id"]))
+			ob.set_item_tooltip(ob.item_count - 1, ("Cabe: la sala mide %d × %d y el lugar %d × %d." if cabe else
+				"La sala mide %d × %d y el lugar %d × %d: se excavará la roca de alrededor (si ni así cabe, no se pone y lo dice).") % [r.size.x, r.size.y, tl.x, tl.y])
+		ob.tooltip_text = "Elige la sala donde va este lugar. Solo salen las salas libres (y la suya)."
+		var cid_l: String = cid
+		ob.item_selected.connect(func(i: int) -> void:
+			var sala: int = int(ob.get_item_metadata(i))
+			if sala >= 0:
+				_lugar_poner(cid_l, sala))
+		fila.add_child(ob)
+		if donde >= 0:
+			var sala_q: int = donde
+			_boton(fila, "Quitar", func() -> void: _pz_quitar(sala_q), "Quita el lugar de su sala.")
+		_lista_puzles.add_child(fila)
+
+
+## Pone un lugar único en una sala (como un puzle a mano; un lugar no se repite: si ya estaba en otra sala, se lleva).
+func _lugar_poner(cid: String, sala: int) -> void:
+	_fijar_por_retoque()
+	for sid in _puzles.keys():
+		if String(_puzles[sid]) == cid:
+			_puzles.erase(sid)
+	_puzles[sala] = cid
+	var tl: Vector2i = _editor.tam_lugar(cid)
+	var s: Dictionary = _sala_por_id(sala)
+	var r: Rect2i = s.get("rect", Rect2i())
+	var aviso_t: String = "" if (r.size.x >= tl.x and r.size.y >= tl.y) else " La sala (%d × %d) es más pequeña que el lugar (%d × %d): se excava alrededor; si no cabe, lo dice el aviso de la derecha." % [r.size.x, r.size.y, tl.x, tl.y]
+	_decir("Lugar «%s» pedido en la sala %d.%s" % [cid, sala, aviso_t])
+	_sucio = true
