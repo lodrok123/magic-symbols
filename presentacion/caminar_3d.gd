@@ -64,6 +64,8 @@ static var T_ONDA_NADO: float = 0.6
 ## 3/12/2026 (Pablo: «un rastro en V continuo en vez de un anillo en cada paso»): moviéndose por el agua (vadeando o nadando), la jugadora
 ## deja una ESTELA en V (AguaOndas3D.estela) y el paso ya no suelta su anillo. Quieta o muy despacio (< AguaOndas3D.ESTELA_VEL_MIN), los anillos de siempre.
 static var ESTELA_AGUA: bool = true
+## Agua mínima en los pies (u) para dejar estela vadeando una lámina que no llega a ser «agua» del juego (la piscina de PruebaPiscina, a 0,2 u).
+static var ESTELA_PROF_MIN: float = 0.08
 static var GOTAS_PASO: int = 3
 static var DB_CHAPOTEO_PASO: float = -16.0
 static var TONO_CHAPOTEO: Vector2 = Vector2(1.1, 1.3)
@@ -575,7 +577,9 @@ static func _agua(j, e: EstCam, delta: float) -> void:
 		v.y = 0.0
 		e.vel_agua = v if v.length() < 15.0 else Vector3.ZERO
 	e.pos_agua = j.position
-	if ESTELA_AGUA and Terreno3D.en_mapa(c) and Terreno3D.es_agua(c):
+	# Con agua en los pies, aunque sea poca: una cuenca a 0,2 u no es «agua» para el juego (se pisa, por debajo de UMBRAL_AGUA) pero se vadea y deja estela.
+	var en_agua_pies: bool = Terreno3D.en_mapa(c) and (Terreno3D.es_agua(c) or (Terreno3D.agua_sim != null and Terreno3D.agua_sim.profundidad_en(j.position) >= ESTELA_PROF_MIN))
+	if ESTELA_AGUA and en_agua_pies:
 		var o: AguaOndas3D = _ondas(j.mundo)
 		if o != null:
 			o.estela(j.get_instance_id(), Vector3(j.position.x, Terreno3D.superficie_agua(c), j.position.z), e.vel_agua, 1)

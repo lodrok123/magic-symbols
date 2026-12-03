@@ -1,0 +1,36 @@
+################
+#..............#
+#..............#
+#..............#
+#.....cccc.....#
+#.....cccc.....#
+#.....cccc.....#
+#.....cccc.....#
+#..............#
+#..S...........#
+#..............#
+#..............#
+################
+; ======================================================================================================================
+;  MICRO NIVEL «PISCINA» (3/12/2026). Pablo: «mete esto mismo en un micro nivel del juego: algo muy pequeño con una piscina en el
+;  centro y un activador». Para ver con la jugadora de verdad lo nuevo del agua: cáusticas sobre todo lo sumergido (fondo, paredes
+;  de la piscina, las dos rocas y los pies), destellos de sol, estela en V al vadear, olas sin mosaico y la orilla de Norn.
+;    · La piscina (4 × 4 casillas, foso de 0,94 u) empieza VACÍA.
+;    · El ACTIVADOR es la placa de la derecha: al pisarla, el manantial echa 17 u³ (unos 8 s) y la piscina se llena hasta ~0,2 u.
+;      Es de una vez (para volver a verlo, F6 de nuevo).
+;    · POCO HONDA A PROPÓSITO: con 0,25 u o más una casilla «c» es agua y solo se entra nadando, y nadar está desactivado (decisión de
+;      Pablo del 23/11). Con ~0,2 u la jugadora baja al foso y VADEA: se ven la estela en V y las cáusticas en sus pies.
+;      Para una piscina honda (que solo se mira), sube `volumen` a 60 en las dos líneas de la fuente.
+;    · Luz de bosque (hay sol): sin sol no hay destellos y las cáusticas no tienen de dónde salir.
+; ======================================================================================================================
+; # pared · . suelo · c foso de la piscina · S inicio
+;
+; zona 1,1..14,11 bosque mezcla=0.8 rotulo=Piscina
+; camara 1,1..14,11
+;
+; pieza piscina cuenca 6 4 celdas=6,4..9,7
+; pieza fuente manantial 6 4 caudal=2 volumen=17 rampa=no inicia=no
+; pieza activador pulsador 12 9 modo=presencia
+; puzle llenar cuando=activador.pulsado hace=fuente.abrir_cauce(2,17)
+; pieza roca_a decorado 7 5 modelo=roca_musgosa escala=0.7
+; pieza roca_b decorado 9 7 modelo=rocas_salpicadura escala=0.8
