@@ -24,6 +24,8 @@ extends RefCounted
 ## Uso:   var gen = preload("res://herramientas/generador_mapas/generador_mazmorra.gd").new()
 ##        var mapa: Dictionary = gen.generar({"algoritmo": "salas", "semilla": 7})
 ## `retoques` (casilla → "#", "." o "~") son los cambios pintados a mano en la herramienta: se aplican al plano antes de poblarlo.
+## 2/12: `gen.generar(par, …, plano)` con `plano = gen.foto_plano()` de otra vez = el mismo plano sin recalcularlo (PLANO CONGELADO); `v` = 2 en los
+## parámetros = un dado por etapa y por sala. Ver la sección «Fase 1» al final y las claves junto a `generar`.
 
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 
@@ -285,9 +287,36 @@ var _suelo_bosque: Dictionary = {}      ## casilla → letra de suelo del bosque
 var precipicio: Array = []              ## las casillas de VACÍO del paso de tierra (letra « »: sin suelo; se cruzan con el puente de tierra tendido desde el borde). Para el resto del generador son suelo ocupado
 var barreras_precipicio: Array = []     ## 24/11: las barreras que son precipicio {id, celdas, hondo, pos} (sus casillas también están en `precipicio`)
 
+## 2/12 · FASE 1 DEL GENERADOR (docs/ANALISIS_GENERADOR_2026-12-02.md, «que retocar sea barato»). Todo se enciende con claves NUEVAS de los parámetros, leídas con
+## `p.get(…)` y que NO están en `parametros_defecto()`: así la línea `; generador {…}` de los mapas que ya existen no cambia y salen igual, bit a bit
+## (lo vigila herramientas/prueba_generador_regresion.gd). Ver la sección «Fase 1» al final del archivo.
+##   `v` (int; 1 si falta): con 2 o más, UN DADO POR ETAPA y por sala (orden y dependencias en el comentario de `_poblar`). Con 1, el dado único de siempre, en fila.
+##   `semillas` ({grupo: int}): otra tirada de un grupo de etapas: puzles, barreras, campamentos, cofres, enemigos, charcas, decorado (ver ETAPAS_V2).
+##   `tiradas` ({"id de sala": int}): otra tirada de UNA sala: otro puzle si es de puzle; si no, otros enemigos, cerrojo, charca, braseros y jarrones.
+##   `salas_fijas` ({"id de sala": int | {paso: semilla, …, "puzle": id de plantilla}}): la sala usa esas semillas y no las de su etapa: ninguna tirada global la
+##             cambia. Para fijarla tal como está, guardar lo que devuelve `fijar_sala(id)`. Con un int, cada paso deriva su semilla de él (y la sala no recibe puzle
+##             automático: solo el de `puzle` o el de `puzles_mano`).
+##   `salas_vacias` ([id, …]): sin puzle automático, enemigos, charca, braseros ni jarrones (ni campamento, sala del jefe o activador de barrera automáticos).
+## Y el PLANO CONGELADO: `foto_plano()` y el último parámetro de `generar`.
+## Paso del contenido → grupo de `semillas` del que sale su dado.
+const ETAPAS_V2: Dictionary = {"puzles": "puzles", "combate": "puzles", "barreras": "barreras", "campamentos": "campamentos", "jefes": "campamentos",
+	"cofres": "cofres", "enemigos": "enemigos", "cerrojos": "enemigos", "charcas": "charcas", "braseros": "decorado", "jarrones": "decorado"}
+## Lo que NO entra en la foto del plano: lo que llega por los argumentos de `generar` (se aplica después), el dado (se guarda su estado aparte) y lo de esta fase.
+const _FUERA_DEL_PLANO: Array[String] = ["p", "rng", "_retoques", "_enlaces_mano", "_puzles_mano", "_movidos_pedidos", "_anadidos_pedidos", "_apariciones_pedidas",
+	"huerfanos", "_foto_plano", "_plano_dado", "_foto_catalogo"]
+## Los retoques que ya no encajan (2/12): en vez de perderse con un aviso de texto, quedan aquí para que la interfaz los enseñe y se puedan recolocar.
+## [{tipo: "movido" | "puzle" | "aparicion", clave: String (la casilla «x,y» de origen, el id de sala o el cofre), motivo: String}]
+var huerfanos: Array = []
+var _foto_plano: Dictionary = {}        ## el estado que dejó `_gen_*` en la última llamada (crudo; `foto_plano()` lo pasa a JSON)
+var _plano_dado: Dictionary = {}        ## el plano congelado con que se llamó a `generar` ({} = se generó desde la semilla)
+var _foto_catalogo: Dictionary = {}     ## el estado justo antes de poner los puzles del catálogo (para `alternativas_para`)
+
 
 func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_mano: Dictionary = {}, puzles_mano: Dictionary = {}, movidos: Dictionary = {},
-		anadidos: Array = [], apariciones: Array = []) -> Dictionary:
+		anadidos: Array = [], apariciones: Array = [], plano: Dictionary = {}) -> Dictionary:
+	huerfanos = []
+	_plano_dado = {}
+	_foto_catalogo = {}
 	_apariciones_pedidas = apariciones.duplicate(true)
 	apariciones_hechas = []
 	_indice_hecho = []
@@ -333,17 +362,26 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	barreras_precipicio = []
 	_tierra_puntos = []
 	tiro_stats = {}
-	match String(p["algoritmo"]):
-		"cueva":
-			_gen_cueva()
-		"pagina":
-			_gen_pagina()
-		"bosque":
-			_gen_bosque()
-		_:
-			p["algoritmo"] = "salas"
-			_gen_salas()
-	_tallar_salas_grandes()                  # 27/11: las salas grandes que se piden aparte (los muestrarios de piezas), si el parámetro `salas_grandes` está
+	# 2/12: con un PLANO CONGELADO (`foto_plano()` de otra vez, o las líneas `; plano` del .txt) no se llama a `_gen_*`: se carga su estado y se sigue igual
+	# desde aquí. Si no cuadra con los parámetros (otro tamaño u otro algoritmo), se dice en `errores` y el plano sale de la semilla como siempre.
+	var fallo_plano: String = _cargar_plano(plano) if not plano.is_empty() else "-"
+	if fallo_plano == "":
+		_plano_dado = plano.duplicate(true)
+	else:
+		match String(p["algoritmo"]):
+			"cueva":
+				_gen_cueva()
+			"pagina":
+				_gen_pagina()
+			"bosque":
+				_gen_bosque()
+			_:
+				p["algoritmo"] = "salas"
+				_gen_salas()
+		_foto_plano = {"vars": _foto_cruda(_FUERA_DEL_PLANO), "algoritmo": String(p["algoritmo"]), "ancho": int(p["ancho"]), "alto": int(p["alto"]), "rng": rng.state}
+		if not plano.is_empty():
+			errores.append(fallo_plano)
+	_tallar_salas_grandes()                 # 27/11: las salas grandes que se piden aparte (los muestrarios de piezas), si el parámetro `salas_grandes` está
 	_retoques = retoques.duplicate()
 	_aplicar_retoques(retoques)
 	_cerrar_borde()
@@ -2421,7 +2459,7 @@ func _reservar_jefe(vivas: Array) -> void:
 	var dist: PackedInt32Array = _distancias(inicio)
 	var orden: Array = vivas.filter(func(s: Dictionary) -> bool:
 		var r: Rect2i = s["rect"]
-		return String(s["rol"]) == "" and not s.has("activador") and r.size.x >= JEFE_LADO_MIN.x and r.size.y >= JEFE_LADO_MIN.y)
+		return String(s["rol"]) == "" and not s.has("activador") and r.size.x >= JEFE_LADO_MIN.x and r.size.y >= JEFE_LADO_MIN.y and not _reservada(int(s["id"])))
 	var lejos: Callable = func(s: Dictionary) -> int:
 		var c: Vector2i = _centro_libre(s)
 		return dist[c.y * w + c.x] if c.x >= 0 else -1
@@ -2530,6 +2568,7 @@ func _poner_campamentos(vivas: Array, dmax: int, nv: String) -> void:
 			continue
 		var r0: Rect2i = s["rect"]
 		s["rol"] = ""
+		_dado_sala("campamentos", int(s["id"]))
 		if r0.size.x < CAMP_LADO_MIN.x or r0.size.y < CAMP_LADO_MIN.y or not _campamento_en(s, hechos + 1, nv):
 			avisos.append("El campamento pedido en la sala %d no cabe (hace falta una sala de %d × %d o más que no parta el mapa)." % [int(s["id"]), CAMP_LADO_MIN.x, CAMP_LADO_MIN.y])
 			puzles_puestos.erase(int(s["id"]))
@@ -2544,7 +2583,7 @@ func _poner_campamentos(vivas: Array, dmax: int, nv: String) -> void:
 	var orden: Array = vivas.filter(func(s: Dictionary) -> bool:
 		var r: Rect2i = s["rect"]
 		# 24/11: ni en una sala con el activador de una barrera (sus braseros o su placa le quitaban sitio al cofre del campamento).
-		return String(s["rol"]) == "" and not s.has("activador") and r.size.x >= CAMP_LADO_MIN.x and r.size.y >= CAMP_LADO_MIN.y and float(s["dist"]) >= CAMP_DIST_MIN * dmax)
+		return String(s["rol"]) == "" and not s.has("activador") and r.size.x >= CAMP_LADO_MIN.x and r.size.y >= CAMP_LADO_MIN.y and float(s["dist"]) >= CAMP_DIST_MIN * dmax and not _reservada(int(s["id"])))
 	orden.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var aa: int = (a["rect"] as Rect2i).get_area()
 		var ab: int = (b["rect"] as Rect2i).get_area()
@@ -2553,6 +2592,7 @@ func _poner_campamentos(vivas: Array, dmax: int, nv: String) -> void:
 	for s in orden:
 		if hechos >= quiero:
 			break
+		_dado_sala("campamentos", int(s["id"]))
 		if _campamento_en(s, hechos + 1, nv):
 			hechos += 1
 			s["camp_n"] = hechos
@@ -2767,6 +2807,19 @@ func _deshacer_campamento(guardado: Array) -> void:
 	g = guardado[5]
 
 
+## ORDEN DE LAS ETAPAS Y QUÉ DEPENDE DE QUÉ (2/12, para el dado por etapa con `v` >= 2; con v1 el orden es el mismo salvo las charcas, que van en 5, y un solo dado en fila):
+##   1  inicio y salidas ........ sin dado (reglas fijas sobre el plano)
+##   2  distancias al inicio .... v2: medidas sobre el plano, ANTES de los puzles (v1: después, con sus paredes)
+##   1b puzles del catálogo ..... dado «puzles»/«combate»; la plantilla, por sala (`_repartir_v2`). Cambian el suelo y el `rect` de su sala.
+##   3-4 tesoro, llave .......... sin dado; dependen de los papeles (las salas de puzle no valen) y de las distancias.
+##   4c barreras ................ dado «barreras». DEPENDEN de los puzles: los activadores son plantillas en salas sin papel y el corte se mide con sus paredes.
+##   4d campamentos, 4e jefe .... dado «campamentos» por sala / «jefes». Dependen de los papeles y de las distancias.
+##   6  cofre del tesoro ........ dado «cofres» (hoy sin azar: el premio variado lleva su propio dado).
+##   7  enemigos ................ dado «enemigos» POR SALA. Cuántos: por el suelo libre de la sala y su distancia (por eso, en v2, antes que las charcas).
+##   8  vigías y cerrojos ....... dado «cerrojos» POR SALA. Una puerta compartida solo lleva un cerrojo: la sala de id menor decide antes que su vecina.
+##   5  charcas (v2: aquí) ...... dado «charcas» POR SALA. Evitan lo ya colocado (enemigos incluidos): cambian si cambian los enemigos, no al revés.
+##   9  braseros, jarrones ...... dados «braseros» y «jarrones» POR SALA. `_puede_bloquear` mira el mapa entero: muy de vez en cuando lo de una sala veta un rincón de otra.
+##   después: movidos, añadidos, apariciones, reglas de barreras, recolectables y fuentes (con su propio dado de la semilla), terreno y rótulos.
 func _poblar() -> void:
 	var vivas: Array = _vivas()
 	if vivas.is_empty():
@@ -2840,17 +2893,21 @@ func _poblar() -> void:
 			var sb: Dictionary = _sala_b(k)
 			if not sb.is_empty() and String(sb["rol"]) == "":
 				sb["rol"] = "salida"
+	# 2/12 (v2): las distancias, ANTES de estampar los puzles (sobre el plano): otra plantilla en una sala no cambia cuántos goblins lleva el resto.
+	var dist: PackedInt32Array = PackedInt32Array()
+	var dmax: int = 1
+	if _v2():
+		dist = _distancias(inicio)
+		dmax = _medir_distancias(vivas, dist)
 	# 1b · Puzles del catalogo: antes de repartir papeles, porque cambian el suelo de su sala.
+	_dado("puzles")
 	_colocar_catalogo(vivas, nv)
 	_puertas_sin_tiro()                                 # 28/11: con `muros_interiores`, las puertas de los tabiques fuera de la línea de tiro de las piezas (no hace nada sin esa opción)
 	_poner_cabana(vivas)                               # 26/11: la cabaña del guardabosques (bosque): reserva su claro antes de repartir enemigos y jarrones
 	# 2 · Distancia de cada sala al inicio.
-	var dist: PackedInt32Array = _distancias(inicio)
-	var dmax: int = 1
-	for s in vivas:
-		var c: Vector2i = _centro_libre(s)
-		s["dist"] = dist[c.y * w + c.x] if c.x >= 0 else 0
-		dmax = maxi(dmax, int(s["dist"]))
+	if not _v2():
+		dist = _distancias(inicio)
+		dmax = _medir_distancias(vivas, dist)
 	# 3 · Sala del tesoro: la más lejana; mejor una con una sola puerta, que se cierra con llave.
 	var s_tes: Dictionary = {}
 	var puerta_llave: Dictionary = {}
@@ -2953,6 +3010,7 @@ func _poblar() -> void:
 		if not puesta:
 			avisos.append("No queda sala libre para la salida a %s: añade salas o quita salidas." % destinos[k])
 	# 4c · Barreras: pasos obligados que se cierran con una puerta o un puente y se abren con un activador puesto ANTES de la barrera.
+	_dado("barreras")
 	var quiero_barreras: int = clampi(int(p["barreras"]), 0, 8)
 	if quiero_barreras > 0:
 		# 24/11: el PRECIPICIO es una barrera más (`b_precipicio`) que no necesita activador: la abre el puente de tierra de la jugadora.
@@ -2966,39 +3024,16 @@ func _poblar() -> void:
 			if _barreras.size() + barreras_precipicio.size() < quiero_barreras:
 				avisos.append("Solo caben %d barreras de las %d pedidas (hacen falta pasos obligados y salas libres para sus activadores)." % [_barreras.size() + barreras_precipicio.size(), quiero_barreras])
 	# 4d · Campamentos goblin (22/11): antes de las charcas y los enemigos, porque ponen su empalizada, su gente y su cofre.
+	_dado("campamentos")
 	_poner_campamentos(vivas, dmax, nv)
 	# 4e · Salas del jefe (24/11): gólem en la cueva, elemental en el bosque.
+	_dado("jefes")
 	_poner_jefes(vivas, dmax, nv)
-	# 5 · Charcas dentro de las salas grandes (dejando libre el anillo de las paredes: no cortan el paso).
-	for s in vivas:
-		var r: Rect2i = s["rect"]
-		if String(s["rol"]) == "inicio" or String(s["rol"]) == "puzle" or String(s["rol"]) == "campamento" or String(s["rol"]) == "jefe" or r.size.x < 5 or r.size.y < 5 or String(p["algoritmo"]) == "cueva" or bosque:
-			continue
-		if not _pct(float(p["charcas"])):
-			continue
-		var cw: int = _azar(2, maxi(2, r.size.x - 3))
-		var ch: int = _azar(2, maxi(2, r.size.y - 3))
-		var cx: int = _azar(r.position.x + 1, r.end.x - 1 - cw)
-		var cy: int = _azar(r.position.y + 1, r.end.y - 1 - ch)
-		var sin_charca: PackedByteArray = g.duplicate()
-		for y in range(cy, cy + ch):
-			for x in range(cx, cx + cw):
-				var esquina: bool = (x == cx or x == cx + cw - 1) and (y == cy or y == cy + ch - 1)
-				if esquina and cw >= 3 and ch >= 3:
-					continue
-				# Ni encima ni pegada a nada ya colocado (un cofre, un activador, la línea del bloque): el agua es pared y lo dejaría aislado.
-				var pegada: bool = false
-				for oy in range(-1, 2):
-					for ox in range(-1, 2):
-						pegada = pegada or _ocupada.has(Vector2i(x + ox, y + oy))
-				if pegada:
-					continue
-				g[y * w + x] = AGUA
-		# Los huecos que deja la regla anterior pueden quedar como una isla dentro de la charca: si la tierra se parte o el mapa
-		# deja de poder completarse, esta sala se queda sin charca.
-		if (_componentes(true, _bloqueos)[1] as Array).size() > 1 or not _resoluble():
-			g = sin_charca
+	# 5 · Charcas dentro de las salas grandes (dejando libre el anillo de las paredes: no cortan el paso). 2/12: con v2, después de los enemigos (ver arriba).
+	if not _v2():
+		_poner_charcas(vivas, bosque)
 	# 6 · Cofres (bloquean su casilla).
+	_dado("cofres")
 	if not s_tes.is_empty():
 		var ct: Vector2i = _sitio_bloqueo(s_tes, true)
 		if ct.x >= 0:
@@ -3010,12 +3045,16 @@ func _poblar() -> void:
 		else:
 			avisos.append("No cabe el cofre en la sala del tesoro.")
 	# 7 · Enemigos: más cuanto mayor es la sala y más lejos está. La sala del tesoro con llave es premio: sin guardia.
+	_dado("enemigos")
 	var fuerza: float = clampf(float(p["enemigos"]), 0.0, 4.0)
 	var hay_arquero: bool = false
 	for s in vivas:
 		var rol: String = String(s["rol"])
 		if rol == "inicio" or rol == "salida" or rol == "puzle" or rol == "campamento" or rol == "jefe" or rol == "cabana" or (rol == "tesoro" and not puerta_llave.is_empty()):
 			continue                               # donde se llega de otro nivel no espera nadie (el campamento ya trae su gente)
+		if _vacia(int(s["id"])):
+			continue                               # 2/12: `salas_vacias`
+		_dado_sala("enemigos", int(s["id"]))
 		var celdas: Array = _celdas_sala(s).filter(func(c: Vector2i) -> bool: return not _ocupada.has(c) and not _cerca_de_puerta(c) and absi(c.x - inicio.x) + absi(c.y - inicio.y) >= 5)
 		var n: int = clampi(int(round(celdas.size() / CASILLAS_POR_ENEMIGO * fuerza * (0.6 + 0.8 * int(s["dist"]) / float(dmax)))), 0, 5)
 		if rol == "llave" and fuerza > 0.0:
@@ -3042,6 +3081,7 @@ func _poblar() -> void:
 				celdas_puerta.append(pu)
 			elif String(pu["tipo"]) == "cerrojo":
 				compartida = true
+		_dado_sala("cerrojos", int(s["id"]))
 		var cierra: bool = rol != "tesoro" and not compartida and not celdas_puerta.is_empty() and r.get_area() >= 12 and _pct(float(p["salas_cerradas"]))
 		if not cierra and rol != "llave":
 			continue
@@ -3071,6 +3111,9 @@ func _poblar() -> void:
 		_objeto(sitio_llave, "cofre_llave", "cofre_llave")
 		var extra: String = " aparece_si=flag.%s.sala_%d.limpia" % [nv, int(s_llave["id"])] if s_llave.has("vigia") else ""
 		lineas.append("; pieza cofre_llave cofre %d %d%s abierto=%s.tesoro.llave" % [sitio_llave.x, sitio_llave.y, extra, nv])
+	# 5 (v2) · Las charcas, después de los enemigos: así subir o bajar `charcas` no los recoloca.
+	if _v2():
+		_poner_charcas(vivas, bosque)
 	# 9 · Braseros (letra T) en los rincones y jarrones contra la pared del fondo.
 	var n_bras: float = clampf(float(p["braseros"]), 0.0, 4.0)
 	var n_jar: float = clampf(float(p["jarrones"]), 0.0, 6.0)
@@ -3078,6 +3121,11 @@ func _poblar() -> void:
 		var r: Rect2i = s["rect"]
 		if r.size.x < 3 or r.size.y < 3 or String(s["rol"]) == "puzle" or String(s["rol"]) == "campamento" or String(s["rol"]) == "cabana":
 			continue
+		if _vacia(int(s["id"])):
+			continue                               # 2/12: `salas_vacias`
+		# 2/12: con v2, los ids llevan la sala (jarron_s4_1): un jarrón de más en una sala no renombra los de las demás.
+		var sufijo: String = "_s%d" % int(s["id"]) if _v2() else ""
+		_dado_sala("braseros", int(s["id"]))
 		var quiero_b: int = int(n_bras) + (1 if _pct(fmod(n_bras, 1.0) * 100.0) else 0)
 		var rincones: Array = [r.position, Vector2i(r.end.x - 1, r.position.y), Vector2i(r.position.x, r.end.y - 1), r.end - Vector2i.ONE]
 		_barajar(rincones)
@@ -3089,8 +3137,9 @@ func _poblar() -> void:
 				_ocupar(c, true)
 				_objeto(c, "brasero")
 				if cueva:
-					lineas.append("; pieza %s brasero %d %d luz=2.4 modelo=cueva" % [_id("brasero"), c.x, c.y])
+					lineas.append("; pieza %s brasero %d %d luz=2.4 modelo=cueva" % [_id("brasero" + sufijo), c.x, c.y])
 				quiero_b -= 1
+		_dado_sala("jarrones", int(s["id"]))
 		var quiero_j: int = int(n_jar) + (1 if _pct(fmod(n_jar, 1.0) * 100.0) else 0)
 		var fondo: Array = _celdas_sala(s).filter(func(c: Vector2i) -> bool: return _tipo(c + Vector2i(0, -1)) == MURO)
 		_barajar(fondo)
@@ -3099,7 +3148,7 @@ func _poblar() -> void:
 				break
 			if _puede_bloquear(c):
 				_ocupar(c, true)
-				var jid: String = _id("jarron")
+				var jid: String = _id("jarron" + sufijo)
 				_objeto(c, "jarron", jid)
 				var botin_j: String = "pocion" if _pct(20.0) else "oro"       # (la tirada se hace siempre: el resto del mapa no cambia con `jarrones_zona`)
 				if bool(p.get("jarrones_zona", false)):
@@ -3115,6 +3164,41 @@ func _poblar() -> void:
 	_poner_fuentes_reactivas()                         # 1/12: árboles, colmenas, nidos, vetas y cristales (parámetro `fuentes_reactivas`; apagado = no hace nada)
 	_pintar_terreno()
 	_rotulos_de_claros()
+
+
+## Las charcas de `_poblar` (paso 5), sacadas aquí el 2/12 para poder ponerlas después de los enemigos con v2 (con v1, en su sitio de siempre y sin cambios).
+func _poner_charcas(vivas: Array, bosque: bool) -> void:
+	for s in vivas:
+		var r: Rect2i = s["rect"]
+		if String(s["rol"]) == "inicio" or String(s["rol"]) == "puzle" or String(s["rol"]) == "campamento" or String(s["rol"]) == "jefe" or r.size.x < 5 or r.size.y < 5 or String(p["algoritmo"]) == "cueva" or bosque:
+			continue
+		if _vacia(int(s["id"])):
+			continue
+		_dado_sala("charcas", int(s["id"]))
+		if not _pct(float(p["charcas"])):
+			continue
+		var cw: int = _azar(2, maxi(2, r.size.x - 3))
+		var ch: int = _azar(2, maxi(2, r.size.y - 3))
+		var cx: int = _azar(r.position.x + 1, r.end.x - 1 - cw)
+		var cy: int = _azar(r.position.y + 1, r.end.y - 1 - ch)
+		var sin_charca: PackedByteArray = g.duplicate()
+		for y in range(cy, cy + ch):
+			for x in range(cx, cx + cw):
+				var esquina: bool = (x == cx or x == cx + cw - 1) and (y == cy or y == cy + ch - 1)
+				if esquina and cw >= 3 and ch >= 3:
+					continue
+				# Ni encima ni pegada a nada ya colocado (un cofre, un activador, la línea del bloque): el agua es pared y lo dejaría aislado.
+				var pegada: bool = false
+				for oy in range(-1, 2):
+					for ox in range(-1, 2):
+						pegada = pegada or _ocupada.has(Vector2i(x + ox, y + oy))
+				if pegada:
+					continue
+				g[y * w + x] = AGUA
+		# Los huecos que deja la regla anterior pueden quedar como una isla dentro de la charca: si la tierra se parte o el mapa
+		# deja de poder completarse, esta sala se queda sin charca.
+		if (_componentes(true, _bloqueos)[1] as Array).size() > 1 or not _resoluble():
+			g = sin_charca
 
 
 # =====================================================================================================================
@@ -3962,6 +4046,7 @@ func _aplicar_apariciones(nv: String) -> void:
 		var cofre: Dictionary = _objeto_en(ec[0], COFRES_ENLAZABLES) if (ec[0] as Vector2i).x >= 0 else {}
 		if cofre.is_empty():
 			avisos.append("Un cofre que aparecía al caer enemigos o al resolver un puzle ya no está en el mapa: ese enlace se descarta.")
+			huerfanos.append({"tipo": "aparicion", "clave": String(ap.get("cofre", "")), "motivo": "el cofre ya no está en el mapa"})
 			continue
 		var cc: Vector2i = ec[0]
 		var celdas: Array = []
@@ -3973,6 +4058,7 @@ func _aplicar_apariciones(nv: String) -> void:
 				var pzd: Dictionary = _puzle_de_sala(e_txt.substr(2).to_int(), nv)
 				if pzd.is_empty():
 					avisos.append("El puzle de la sala %s, enlazado al cofre de (%d, %d), ya no está o no tiene señal de resuelto: se quita de ese enlace." % [e_txt.substr(2), cc.x, cc.y])
+					huerfanos.append({"tipo": "aparicion", "clave": String(ap.get("cofre", "")), "extremo": e_txt, "motivo": "el puzle de esa sala ya no está o no tiene señal de resuelto"})
 					continue
 				pzd["nombre"] = e_txt
 				puzles_ap.append(pzd)
@@ -3994,6 +4080,7 @@ func _aplicar_apariciones(nv: String) -> void:
 				nombres.append(ee[1])
 			else:
 				avisos.append("Un enemigo enlazado al cofre de (%d, %d) ya no está en el mapa: se quita de ese enlace." % [cc.x, cc.y])
+				huerfanos.append({"tipo": "aparicion", "clave": String(ap.get("cofre", "")), "extremo": e_txt, "motivo": "el enemigo ya no está en el mapa"})
 		if celdas.is_empty() and puzles_ap.is_empty():
 			avisos.append("El cofre de (%d, %d) se ha quedado sin nada enlazado: vuelve a aparecer desde el principio." % [cc.x, cc.y])
 			continue
@@ -4094,6 +4181,7 @@ func _aplicar_movidos() -> void:
 			return (o["c"] as Vector2i) == (de as Vector2i) and MOVIBLES.has(String(o["tipo"])) and not String(o["id"]).begins_with("cat"))
 		if movidos_aqui.is_empty():
 			avisos.append("En (%d, %d) ya no hay nada que se pueda mover (el mapa ha cambiado): ese movimiento se descarta." % [(de as Vector2i).x, (de as Vector2i).y])
+			huerfanos.append({"tipo": "movido", "clave": "%d,%d" % [(de as Vector2i).x, (de as Vector2i).y], "a": pedido, "motivo": "ya no hay nada que mover en esa casilla"})
 			continue
 		var tipo: String = String(movidos_aqui[0]["tipo"])
 		var bloquea: bool = _bloqueos.has(de)
@@ -4139,6 +4227,7 @@ func _aplicar_movidos() -> void:
 		if puesto.x < 0:
 			avisos.append("No se ha podido mover lo de (%d, %d) cerca de (%d, %d): cortaría el paso, dejaría el mapa sin solución o no hay sitio%s. Se queda donde estaba." % [
 				(de as Vector2i).x, (de as Vector2i).y, pedido.x, pedido.y, " dentro de su sala" if atado else ""])
+			huerfanos.append({"tipo": "movido", "clave": "%d,%d" % [(de as Vector2i).x, (de as Vector2i).y], "a": pedido, "motivo": "no hay sitio válido cerca del pedido"})
 			continue
 		movidos_hechos[de] = puesto
 		if puesto != pedido:
@@ -4418,7 +4507,7 @@ func _intentar_barrera_b(paso: Dictionary, n: int, vivas: Array, cueva: bool) ->
 	var salas_antes: Array = []
 	for s in vivas:
 		var cs: Vector2i = _centro_libre(s)
-		if cs.x >= 0 and antes[cs.y * w + cs.x] >= 0 and not s.has("activador"):
+		if cs.x >= 0 and antes[cs.y * w + cs.x] >= 0 and not s.has("activador") and not _reservada(int(s["id"])):
 			s["_d"] = antes[cs.y * w + cs.x]
 			salas_antes.append(s)
 	salas_antes.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["_d"]) > int(b["_d"]) or (int(a["_d"]) == int(b["_d"]) and int(a["id"]) < int(b["id"])))
@@ -4647,6 +4736,8 @@ func _resultado() -> Dictionary:
 		"puzles": puzles_puestos, "puzles_mano": _puzles_mano, "cruzables": _puentes.keys(), "letras_extra": _letras_extra, "precipicio": precipicio, "barreras_precipicio": barreras_precipicio,
 		"recolectables": recolectables_hechos, "zonas_recolectables": zonas_recolectables, "fuentes": fuentes_hechas, "botin_zona": botin_zona(),
 		"cabana": _cabana_hecha, "movidos": movidos_hechos, "movidos_pedidos": _movidos_pedidos, "anadidos": anadidos_hechos, "apariciones": apariciones_hechas, "salas_enlazables": _salas_enlazables(),
+		"plano": _plano_dado, "huerfanos": huerfanos,       # 2/12: el plano congelado con que se generó ({} = desde la semilla; el exportador lo guarda en `; plano`) y los retoques que no encajan
+
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
 			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},
 	}
@@ -4659,9 +4750,33 @@ func _resultado() -> Dictionary:
 ## Los puzles pedidos a mano (sala → puzle) y después los automáticos (`puzles`), en salas que aún no tienen papel.
 func _colocar_catalogo(vivas: Array, nv: String) -> void:
 	var cat: Dictionary = Catalogo.todos()
+	# 2/12: el estado de justo antes de poner puzles, para probar plantillas sobre una copia (`alternativas_para`).
+	_foto_catalogo = _foto_cruda(["rng", "_foto_plano", "_plano_dado", "_foto_catalogo"])
+	_poner_a_mano(vivas, nv)
+	_reservar_jefe(vivas)                               # 24/11: la sala del jefe, antes de los automáticos (que se quedaban con las salas grandes)
+	if cat.is_empty():
+		return
+	var quiero: int = clampi(int(p["puzles"]), 0, 12)
+	# 30/11 (Pablo: «generar salas de combate como un puzzle más»): las plantillas `; tipo combate` se reparten aparte, con `puzles_combate` (parámetro opcional: no está en los de serie, así que la línea
+	# `; generador {…}` de los mapas que ya existen no cambia). `puzles` NUNCA las reparte: los mapas de siempre salen igual. A mano (pestaña «Puzles», `; puzles` de las tablas) valen como cualquier id.
+	var quiero_c: int = clampi(int(p.get("puzles_combate", 0)), 0, 12)
+	if _v2():
+		_repartir_v2(vivas, nv, cat, quiero, quiero_c)      # 2/12: reparto estable (ver `_repartir_v2`)
+		return
+	if quiero > 0:
+		_repartir_catalogo(vivas, nv, cat, quiero, false)
+	if quiero_c > 0:
+		_repartir_catalogo(vivas, nv, cat, quiero_c, true)
+
+
+## Los puzles pedidos a mano (`puzles_mano`), por orden de sala. `hasta` >= 0: solo los de salas de id menor (lo que va antes de esa sala; `alternativas_para`).
+func _poner_a_mano(vivas: Array, nv: String, hasta: int = -1) -> void:
+	var cat: Dictionary = Catalogo.todos()
 	var a_mano: Array = _puzles_mano.keys()
 	a_mano.sort()
 	for sid in a_mano:
+		if hasta >= 0 and int(sid) >= hasta:
+			continue
 		var cid: String = String(_puzles_mano[sid])
 		var s: Dictionary = {}
 		for v in vivas:
@@ -4669,8 +4784,10 @@ func _colocar_catalogo(vivas: Array, nv: String) -> void:
 				s = v
 		if s.is_empty():
 			avisos.append("El puzle «%s» estaba puesto en la sala %d, que ya no existe." % [cid, int(sid)])
+			huerfanos.append({"tipo": "puzle", "clave": str(int(sid)), "puzle": cid, "motivo": "la sala ya no existe"})
 		elif String(s["rol"]) != "" and String(s["rol"]) != "grande":
 			avisos.append("El puzle «%s» no se pone en la sala %d: es la sala de %s." % [cid, int(sid), String(s["rol"])])
+			huerfanos.append({"tipo": "puzle", "clave": str(int(sid)), "puzle": cid, "motivo": "es la sala de %s" % String(s["rol"])})
 		elif cid == CAMPAMENTO:
 			# 24/11 (Pablo: «los campamentos como "puzzles", para meter salas de enemigos temáticas»): la sala queda reservada y el
 			# campamento se monta en su paso (4d, `_poner_campamentos`), que pone su empalizada, su gente, su vigía y su cofre.
@@ -4686,22 +4803,12 @@ func _colocar_catalogo(vivas: Array, nv: String) -> void:
 			var motivo: String = _poner_puzle(s, cid, nv)
 			if motivo != "":
 				avisos.append("El puzle «%s» no se ha podido poner en la sala %d: %s" % [cid, int(sid), motivo])
+				huerfanos.append({"tipo": "puzle", "clave": str(int(sid)), "puzle": cid, "motivo": motivo})
 			elif cat.has(cid) and not Catalogo.se_puede(cat[cid], runas()):
 				# Puesto a mano aunque no se pueda resolver con las runas elegidas (la «búsqueda a mano» del panel lo permite): se dice.
 				avisos.append("El puzle «%s» de la sala %d NO se puede resolver con las runas elegidas: pide %s." % [cid, int(sid), Catalogo.necesita_dicho(cat[cid])])
 			elif cat.has(cid) and bool(p.get("solo_aceptados", false)) and not Catalogo.aceptado(cat[cid]):
 				avisos.append("El puzle «%s» de la sala %d aún no está ACEPTADO en playtest (está «%s»): este mapa pide solo aceptados." % [cid, int(sid), String(cat[cid]["validacion"])])
-	_reservar_jefe(vivas)                               # 24/11: la sala del jefe, antes de los automáticos (que se quedaban con las salas grandes)
-	if cat.is_empty():
-		return
-	var quiero: int = clampi(int(p["puzles"]), 0, 12)
-	if quiero > 0:
-		_repartir_catalogo(vivas, nv, cat, quiero, false)
-	# 30/11 (Pablo: «generar salas de combate como un puzzle más»): las plantillas `; tipo combate` se reparten aparte, con `puzles_combate` (parámetro opcional: no está en los de serie, así que la línea
-	# `; generador {…}` de los mapas que ya existen no cambia). `puzles` NUNCA las reparte: los mapas de siempre salen igual. A mano (pestaña «Puzles», `; puzles` de las tablas) valen como cualquier id.
-	var quiero_c: int = clampi(int(p.get("puzles_combate", 0)), 0, 12)
-	if quiero_c > 0:
-		_repartir_catalogo(vivas, nv, cat, quiero_c, true)
 
 
 ## El reparto automático de plantillas en salas libres: `combate` = las de `; tipo combate`; si no, todas las demás (los puzles de siempre).
@@ -4825,6 +4932,10 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		_puentes.duplicate(), _activadores.duplicate(), _letras_extra]
 	_n_cat += 1
 	var inst: String = "cat%d" % _n_cat
+	if _v2():
+		# 2/12: con v2 el prefijo sale de la sala (cats4, cats4b…) y no del orden de estampado: poner o quitar un puzle en otra sala no renombra las piezas de esta.
+		var n_inst: int = int(s.get("n_inst", 0))
+		inst = "cats%d%s" % [int(s["id"]), "" if n_inst == 0 else char(97 + n_inst)]
 	var paso: bool = String(e["tipo"]) == "paso"
 	var con_paredes: bool = "".join(filas).contains("#")
 	for y in range(th):
@@ -4915,6 +5026,8 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 	if String(e["tipo"]) == "salida" and String(e["activa"]).contains("."):
 		_ultimo_act = inst + "_" + String(e["activa"]).split(".")[0]
 	s["activador"] = true
+	if _v2():
+		s["n_inst"] = int(s.get("n_inst", 0)) + 1
 	s["rect"] = r.merge(zona)
 	if "\n".join(PackedStringArray(todas)).contains(" vigia "):
 		s["vigia"] = true                           # 30/11: una sala de combate lleva su vigía: un enemigo suyo no sale de ella al moverlo a mano (`_aplicar_movidos`)
@@ -4962,3 +5075,476 @@ func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String,
 		partes[i] = kv[0] + "=" + valor
 	partes[1] = inst + "_" + partes[1]
 	return "; " + " ".join(partes)
+
+
+# =====================================================================================================================
+#  Fase 1 (2/12, docs/ANALISIS_GENERADOR_2026-12-02.md): un dado por etapa, plano congelado, identidad de las salas y consultas para la interfaz.
+#  Las claves de parámetros, al lado de `generar`. Pruebas: herramientas/prueba_generador_fases.gd y prueba_generador_regresion.gd.
+# =====================================================================================================================
+
+func _v2() -> bool:
+	return int(p.get("v", 1)) >= 2
+
+
+## Un entero estable a partir de un texto: md5, igual en todas las máquinas y versiones (el `hash` de Godot no lo promete). 48 bits, positivo: cabe sin
+## perder nada en un número de JSON (la línea `; generador` guarda `salas_fijas` así).
+static func _h(texto: String) -> int:
+	return texto.md5_text().substr(0, 12).hex_to_int()
+
+
+## La semilla de un paso del contenido para todo el mapa: la del mapa, el nombre del paso y la tirada de su grupo (`semillas`).
+func _semilla_paso(paso: String) -> int:
+	var tir: Variant = p.get("semillas", {})
+	var extra: int = int((tir as Dictionary).get(String(ETAPAS_V2.get(paso, paso)), 0)) if tir is Dictionary else 0
+	return _h("%d|%s|%d" % [int(p["semilla"]), paso, extra])
+
+
+## La sala `id` en `salas_fijas` (lo guardado: un int o un diccionario), o null si no está fijada. Las claves pueden venir en texto (JSON) o en número.
+func _fija(id: int) -> Variant:
+	var f: Variant = p.get("salas_fijas", {})
+	if not f is Dictionary:
+		return null
+	if (f as Dictionary).has(str(id)):
+		return f[str(id)]
+	if (f as Dictionary).has(id):
+		return f[id]
+	return null
+
+
+## La semilla de un paso en UNA sala: la del paso, el id de la sala y su tirada (`tiradas`); o la congelada, si la sala está en `salas_fijas`.
+func _semilla_sala(paso: String, id: int) -> int:
+	var fija: Variant = _fija(id)
+	if fija is Dictionary:
+		if (fija as Dictionary).has(paso):
+			return int(fija[paso])
+		return _h("%d|%s|%d" % [int((fija as Dictionary).get("semilla", 0)), paso, id])
+	if fija != null:
+		return _h("%d|%s|%d" % [int(fija), paso, id])
+	var tir: Variant = p.get("tiradas", {})
+	var n: int = 0
+	if tir is Dictionary:
+		n = int((tir as Dictionary).get(str(id), (tir as Dictionary).get(id, 0)))
+	return _h("%d|%d|%d" % [_semilla_paso(paso), id, n])
+
+
+## Con v2, el dado vuelve a empezar al principio de cada paso (y, en los que van sala a sala, en cada sala). Con v1 no hace nada: el dado sigue en fila.
+func _dado(paso: String) -> void:
+	if _v2():
+		rng.seed = _semilla_paso(paso)
+
+
+func _dado_sala(paso: String, id: int) -> void:
+	if _v2():
+		rng.seed = _semilla_sala(paso, id)
+
+
+## ¿Está la sala en `salas_vacias`? (Vale también sin v2: solo existe en los mapas que la piden.)
+func _vacia(id: int) -> bool:
+	var l: Variant = p.get("salas_vacias", [])
+	if not l is Array:
+		return false
+	for x in l:
+		if int(x) == id:
+			return true
+	return false
+
+
+## Salas que los repartos automáticos de papeles (activador de barrera, campamento, sala del jefe) no pueden tomar: las vacías y las fijadas (si no, una
+## tirada de puzles que mueve una barrera podría plantar su activador en una sala fijada). Fijar una sala que YA lleva uno de esos papeles lo manda a otra.
+func _reservada(id: int) -> bool:
+	return _vacia(id) or _fija(id) != null
+
+
+## Las semillas que usa ahora cada paso en la sala `id` (las de v2; con v1 no se usan).
+func semillas_de_sala(id: int) -> Dictionary:
+	var res: Dictionary = {}
+	for paso in ETAPAS_V2:
+		res[paso] = _semilla_sala(String(paso), id)
+	return res
+
+
+## Lo que hay que guardar en `salas_fijas[str(id)]` para FIJAR la sala tal como está ahora (llamar después de `generar`, con v2): sus semillas y, si lleva una
+## plantilla del catálogo repartida sola, cuál ("puzle"). Una sala fijada se resuelve antes que las demás y ninguna tirada global la cambia.
+func fijar_sala(id: int) -> Dictionary:
+	var res: Dictionary = semillas_de_sala(id)
+	if puzles_puestos.has(id) and not _puzles_mano.has(id) and not _puzles_mano.has(str(id)) and Catalogo.todos().has(String(puzles_puestos[id])):
+		res["puzle"] = String(puzles_puestos[id])
+	return res
+
+
+func _sala_por_id(id: int) -> Dictionary:
+	for s in salas:
+		if int(s["id"]) == id and bool(s["viva"]):
+			return s
+	return {}
+
+
+## Reparto automático del catálogo con v2 (2/12): ESTABLE («rendezvous hashing»). Cada sala libre tiene una prioridad (hash de la semilla del paso y su id) y
+## cada plantilla, una puntuación en cada sala (hash de la semilla de esa sala y el id de la plantilla). Por orden de prioridad, cada sala se queda con la
+## plantilla de más puntuación que cabe y pasa los filtros, sin repetir plantilla en el nivel. Así:
+##   · añadir una plantilla al catálogo solo cambia las salas donde gana (y, de rebote, la que se quedara con la plantilla que esa sala suelta);
+##   · otra tirada de una sala (`tiradas`) solo cambia su plantilla (salvo que se quede con la de otra sala de menos prioridad);
+##   · las salas fijadas con "puzle" se ponen antes que nadie y cuentan para el número pedido; las fijadas sin él y las `salas_vacias` no reciben ninguna.
+func _repartir_v2(vivas: Array, nv: String, cat: Dictionary, quiero: int, quiero_c: int) -> void:
+	var usadas: Dictionary = {}
+	for sid in puzles_puestos:
+		usadas[String(puzles_puestos[sid])] = true
+	var faltan: Array = [quiero, quiero_c]           # [puzles, combate]
+	for s in vivas:
+		var fija: Variant = _fija(int(s["id"]))
+		if not fija is Dictionary or String((fija as Dictionary).get("puzle", "")) == "" or String(s["rol"]) != "":
+			continue
+		var cid: String = String(fija["puzle"])
+		var motivo: String = _poner_puzle(s, cid, nv) if cat.has(cid) else "no está en el catálogo."
+		if motivo == "":
+			usadas[cid] = true
+			var k: int = 1 if Catalogo.es_combate(cat[cid]) else 0
+			faltan[k] = int(faltan[k]) - 1
+		else:
+			avisos.append("La plantilla «%s» de la sala fijada %d no se ha podido poner: %s" % [cid, int(s["id"]), motivo])
+			huerfanos.append({"tipo": "puzle", "clave": str(int(s["id"])), "puzle": cid, "motivo": motivo})
+	for combate in [false, true]:
+		var pedido: int = quiero_c if combate else quiero
+		if pedido <= 0:
+			continue
+		var ids: Array = cat.keys().filter(func(cid) -> bool: return Catalogo.es_combate(cat[cid]) == combate and _vale_plantilla(cat[cid]))
+		if ids.is_empty():
+			if combate:
+				avisos.append("Ninguna sala de combate del catálogo se puede resolver con las runas elegidas%s: no se reparte ninguna." % (" y está aceptada" if bool(p.get("solo_aceptados", false)) else ""))
+			else:
+				avisos.append("Ningún puzle del catálogo se puede resolver con las runas elegidas%s: no se reparte ninguno." % (" y está aceptado" if bool(p.get("solo_aceptados", false)) else ""))
+			continue
+		var falta: int = int(faltan[1 if combate else 0])
+		if falta <= 0:
+			continue
+		var paso: String = "combate" if combate else "puzles"
+		var sp: int = _semilla_paso(paso)
+		var libres: Array = vivas.filter(func(s: Dictionary) -> bool: return String(s["rol"]) == "" and not _vacia(int(s["id"])) and _fija(int(s["id"])) == null)
+		var prio: Dictionary = {}
+		for s in libres:
+			prio[int(s["id"])] = _h("%d|sala|%d" % [sp, int(s["id"])])
+		libres.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			var pa: int = prio[int(a["id"])]
+			var pb: int = prio[int(b["id"])]
+			return pa > pb or (pa == pb and int(a["id"]) < int(b["id"])))
+		var puestos: int = 0
+		for s in libres:
+			if puestos >= falta:
+				break
+			for cid in _plantillas_por_puntuacion(ids, _semilla_sala(paso, int(s["id"]))):
+				if usadas.has(cid):
+					continue
+				if _poner_puzle(s, String(cid), nv) == "":
+					usadas[cid] = true
+					puestos += 1
+					break
+		if puestos < falta:
+			avisos.append("Solo caben %d %s del catálogo de los %d pedidos." % [puestos + pedido - falta, "salas de combate" if combate else "puzles", pedido])
+
+
+## Los ids de plantilla ordenados por su puntuación con esa semilla de sala (la mayor primero).
+static func _plantillas_por_puntuacion(ids: Array, semilla: int) -> Array:
+	var punt: Dictionary = {}
+	for cid in ids:
+		punt[cid] = _h("%d|%s" % [semilla, String(cid)])
+	var orden: Array = ids.duplicate()
+	orden.sort_custom(func(a: Variant, b: Variant) -> bool:
+		var pa: int = punt[a]
+		var pb: int = punt[b]
+		return pa > pb or (pa == pb and String(a) < String(b)))
+	return orden
+
+
+func _medir_distancias(vivas: Array, dist: PackedInt32Array) -> int:
+	var dmax: int = 1
+	for s in vivas:
+		var c: Vector2i = _centro_libre(s)
+		s["dist"] = dist[c.y * w + c.x] if c.x >= 0 else 0
+		dmax = maxi(dmax, int(s["dist"]))
+	return dmax
+
+
+# --- Plano congelado ---------------------------------------------------------------------------------------------------
+
+static func _copia(v: Variant) -> Variant:
+	if typeof(v) == TYPE_ARRAY or typeof(v) == TYPE_DICTIONARY:
+		return v.duplicate(true)
+	if typeof(v) >= TYPE_PACKED_BYTE_ARRAY and typeof(v) < TYPE_MAX:
+		return v.duplicate()              # los Packed*Array se comparten por referencia: sin copia, el generador los cambiaría después
+	return v
+
+
+## Copia de TODAS las variables del generador (menos `fuera` y los objetos). No es una lista escrita a mano a propósito: lo que escriba un `_gen_*`
+## de hoy o de mañana entra solo.
+func _foto_cruda(fuera: Array) -> Dictionary:
+	var res: Dictionary = {}
+	for prop in get_property_list():
+		if not (int(prop["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE):
+			continue
+		var k: String = String(prop["name"])
+		if fuera.has(k):
+			continue
+		var v: Variant = get(k)
+		if typeof(v) == TYPE_OBJECT or typeof(v) == TYPE_CALLABLE:
+			continue
+		res[k] = _copia(v)
+	return res
+
+
+func _poner_cruda(foto: Dictionary) -> void:
+	for k in foto:
+		set(k, _copia(foto[k]))
+
+
+## Un valor de Godot en algo que JSON guarda sin perder nada (ver `foto_plano`).
+static func _a_json(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_NIL, TYPE_BOOL, TYPE_STRING:
+			return v
+		TYPE_INT:
+			return v if absi(v) < (1 << 52) else {"i": str(v)}
+		TYPE_FLOAT:
+			return {"f": v} if is_finite(v) else {"var": var_to_str(v)}
+		TYPE_STRING_NAME:
+			return {"sn": String(v)}
+		TYPE_VECTOR2I:
+			return {"v": [v.x, v.y]}
+		TYPE_RECT2I:
+			return {"r": [v.position.x, v.position.y, v.size.x, v.size.y]}
+		TYPE_PACKED_BYTE_ARRAY:
+			return {"pb": Marshalls.raw_to_base64(v) if not (v as PackedByteArray).is_empty() else ""}       # (vacío, raw_to_base64 da error)
+		TYPE_PACKED_INT32_ARRAY:
+			return {"pi": Marshalls.raw_to_base64((v as PackedInt32Array).to_byte_array()) if not (v as PackedInt32Array).is_empty() else ""}
+		TYPE_PACKED_STRING_ARRAY:
+			return {"ps": Array(v)}
+		TYPE_ARRAY:
+			var a: Array = []
+			for x in v:
+				a.append(_a_json(x))
+			if (v as Array).is_typed():
+				if (v as Array).get_typed_builtin() == TYPE_OBJECT:
+					return {"var": var_to_str(v)}
+				return {"ta": a, "t": (v as Array).get_typed_builtin()}
+			return a
+		TYPE_DICTIONARY:
+			var pares: Array = []
+			for k in v:
+				pares.append([_a_json(k), _a_json(v[k])])
+			return {"d": pares}
+	return {"var": var_to_str(v)}
+
+
+## Lo contrario de `_a_json`. Un número suelto es un entero (JSON los devuelve como decimales).
+static func _de_json(v: Variant) -> Variant:
+	match typeof(v):
+		TYPE_FLOAT:
+			return int(v)
+		TYPE_ARRAY:
+			var a: Array = []
+			for x in v:
+				a.append(_de_json(x))
+			return a
+		TYPE_DICTIONARY:
+			var d: Dictionary = v
+			if d.has("f"):
+				return float(d["f"])
+			if d.has("i"):
+				return String(d["i"]).to_int()
+			if d.has("sn"):
+				return StringName(String(d["sn"]))
+			if d.has("v"):
+				return Vector2i(int(d["v"][0]), int(d["v"][1]))
+			if d.has("r"):
+				return Rect2i(int(d["r"][0]), int(d["r"][1]), int(d["r"][2]), int(d["r"][3]))
+			if d.has("pb"):
+				return Marshalls.base64_to_raw(String(d["pb"])) if String(d["pb"]) != "" else PackedByteArray()
+			if d.has("pi"):
+				return Marshalls.base64_to_raw(String(d["pi"])).to_int32_array() if String(d["pi"]) != "" else PackedInt32Array()
+			if d.has("ps"):
+				return PackedStringArray(d["ps"])
+			if d.has("ta"):
+				return Array(_de_json(d["ta"]) as Array, int(d["t"]), &"", null)
+			if d.has("d"):
+				var res: Dictionary = {}
+				for par in d["d"]:
+					res[_de_json(par[0])] = _de_json(par[1])
+				return res
+			if d.has("var"):
+				return str_to_var(String(d["var"]))
+			return {}
+	return v
+
+
+## EL PLANO CONGELADO (2/12): todo el estado que dejó la función de plano (`_gen_salas`, `_gen_cueva`, `_gen_pagina`, `_gen_bosque`) en la última llamada a
+## `generar`, ANTES del pos-proceso común (salas grandes, retoques, borde, zonas sueltas…), listo para pasar a JSON. Devuelto en el último parámetro de
+## `generar`, salta la función de plano: la semilla y los parámetros de forma dejan de mover muros, y una versión nueva del código del plano tampoco los mueve.
+## El contenido (puzles, enemigos…) sigue saliendo de la semilla; con el dado de entonces (se guarda su estado), así que el mapa sale idéntico.
+## Se guardan TODAS las variables del generador en ese momento (no una lista a mano: así no se olvida nada de lo que escribe un `_gen_*`), menos lo que
+## llega por los argumentos de `generar` (`_FUERA_DEL_PLANO`).
+## Formato: {version: 1, algoritmo, ancho, alto (los de los parámetros), rng: estado del dado (texto), vars: {variable: valor}}. Cada valor, en JSON con
+## etiquetas para lo que JSON no tiene: {"v": [x, y]} Vector2i · {"r": [x, y, ancho, alto]} Rect2i · {"f": n} decimal (un número suelto es entero) ·
+## {"pb": base64} PackedByteArray (la rejilla `g`: una casilla por byte, 0 pared, 1 suelo, 2 agua; fila a fila, `w` × `h`) · {"pi": base64} PackedInt32Array ·
+## {"ps": […]} PackedStringArray · {"d": [[clave, valor], …]} diccionario (en orden) · {"ta": […], "t": tipo} array con tipo · {"var": var_to_str} lo demás.
+## Las salas están en vars.salas ({"ta"/lista de {"d": …}} con id, rect, viva…) y las puertas en vars.puertas. {} si aún no se ha generado nada.
+func foto_plano() -> Dictionary:
+	if not _plano_dado.is_empty():
+		return _plano_dado.duplicate(true)
+	if _foto_plano.is_empty():
+		return {}
+	var vars: Dictionary = {}
+	var crudo: Dictionary = _foto_plano["vars"]
+	for k in crudo:
+		vars[k] = _a_json(crudo[k])
+	return {"version": 1, "algoritmo": String(_foto_plano["algoritmo"]), "ancho": int(_foto_plano["ancho"]), "alto": int(_foto_plano["alto"]),
+		"rng": str(int(_foto_plano["rng"])), "vars": vars}
+
+
+## Carga un plano congelado en lugar de llamar a `_gen_*`. "" si se cargó; si no, por qué (y no ha tocado nada).
+func _cargar_plano(plano: Dictionary) -> String:
+	var alg: String = String(p["algoritmo"]) if ALGORITMOS.has(String(p["algoritmo"])) else "salas"
+	if int(plano.get("version", 0)) != 1:
+		return "El plano congelado no es de una versión que este generador sepa leer: el plano se ha generado desde la semilla."
+	if String(plano.get("algoritmo", "")) != alg:
+		return "El plano congelado es del algoritmo «%s» y los parámetros piden «%s»: el plano se ha generado desde la semilla (descongélalo o vuelve a «%s»)." % [
+			String(plano.get("algoritmo", "")), alg, String(plano.get("algoritmo", ""))]
+	if int(plano.get("ancho", -1)) != int(p["ancho"]) or int(plano.get("alto", -1)) != int(p["alto"]):
+		return "El plano congelado mide %d × %d y los parámetros piden %d × %d: el plano se ha generado desde la semilla (descongélalo o vuelve a %d × %d)." % [
+			int(plano.get("ancho", -1)), int(plano.get("alto", -1)), int(p["ancho"]), int(p["alto"]), int(plano.get("ancho", -1)), int(plano.get("alto", -1))]
+	if not plano.get("vars") is Dictionary:
+		return "El plano congelado está roto (no trae sus variables): el plano se ha generado desde la semilla."
+	var dec: Dictionary = {}
+	var vars: Dictionary = plano["vars"]
+	for k in vars:
+		if not _FUERA_DEL_PLANO.has(String(k)):
+			dec[String(k)] = _de_json(vars[k])
+	var gg: Variant = dec.get("g")
+	if not gg is PackedByteArray or (gg as PackedByteArray).is_empty() or (gg as PackedByteArray).size() != int(dec.get("w", 0)) * int(dec.get("h", 0)):
+		return "El plano congelado está roto (la rejilla no cuadra con su tamaño): el plano se ha generado desde la semilla."
+	p["algoritmo"] = alg
+	for k in dec:
+		set(k, dec[k])
+	rng.state = String(plano.get("rng", "0")).to_int()
+	return ""
+
+
+# --- Identidad de las salas -------------------------------------------------------------------------------------------
+
+const UMBRAL_REANCLA: float = 0.35      ## fracción de la sala más pequeña de las dos que tiene que solaparse para emparejarlas sin contener el centro
+
+## IDENTIDAD DE LAS SALAS (2/12). Con el plano congelado los ids no cambian. Al DEScongelarlo y regenerar, las salas salen en otro orden: esto empareja cada sala
+## vieja con una nueva por POSICIÓN, para llevarle sus retoques (puzles a mano, títulos, salas fijas o vacías, tiradas…):
+##   · mejor la sala nueva que contiene el centro de la vieja (si hay varias, la de más solape);
+##   · si ninguna, la de más solape, si cubre al menos UMBRAL_REANCLA de la más pequeña de las dos;
+##   · si no, sin pareja: la vieja va a «huerfanos».
+## Cada sala nueva se empareja con una sola vieja (gana la de más solape). Acepta `rect` como Rect2i, [x, y, ancho, alto] o {"r": […]} (el del plano) y se salta
+## las que traen `viva` = false. Devuelve {"pares": {id_viejo: id_nuevo}, "huerfanos": [id_viejo, …]}.
+static func reanclar(salas_viejas: Array, salas_nuevas: Array) -> Dictionary:
+	var cand: Array = []
+	var viejas: Array = []
+	for sv in salas_viejas:
+		if not sv is Dictionary or not bool((sv as Dictionary).get("viva", true)):
+			continue
+		var rv: Rect2i = _rect_de(sv.get("rect"))
+		viejas.append(int(sv["id"]))
+		for sn in salas_nuevas:
+			if not sn is Dictionary or not bool((sn as Dictionary).get("viva", true)):
+				continue
+			var rn: Rect2i = _rect_de(sn.get("rect"))
+			var solape: int = rv.intersection(rn).get_area()
+			var frac: float = solape / float(maxi(1, mini(rv.get_area(), rn.get_area())))
+			var dentro: bool = rn.has_point(rv.get_center())
+			if dentro or frac >= UMBRAL_REANCLA:
+				cand.append([(2.0 if dentro else 0.0) + frac, int(sv["id"]), int(sn["id"])])
+	cand.sort_custom(func(a: Array, b: Array) -> bool:
+		return float(a[0]) > float(b[0]) or (float(a[0]) == float(b[0]) and (int(a[1]) < int(b[1]) or (int(a[1]) == int(b[1]) and int(a[2]) < int(b[2])))))
+	var pares: Dictionary = {}
+	var usadas: Dictionary = {}
+	for c in cand:
+		if pares.has(int(c[1])) or usadas.has(int(c[2])):
+			continue
+		pares[int(c[1])] = int(c[2])
+		usadas[int(c[2])] = true
+	var huerf: Array = []
+	for id in viejas:
+		if not pares.has(id):
+			huerf.append(id)
+	return {"pares": pares, "huerfanos": huerf}
+
+
+static func _rect_de(r: Variant) -> Rect2i:
+	if r is Rect2i:
+		return r
+	if r is Array and (r as Array).size() >= 4:
+		return Rect2i(int(r[0]), int(r[1]), int(r[2]), int(r[3]))
+	if r is Dictionary and (r as Dictionary).has("r"):
+		return _de_json(r)
+	return Rect2i()
+
+
+# --- Consultas para la interfaz ----------------------------------------------------------------------------------------
+
+## La sala viva que contiene la casilla `c` (-1 si ninguna). Si se solapan dos (una plantilla agranda su sala), la más pequeña.
+func sala_en(c: Vector2i) -> int:
+	var mejor: int = -1
+	var area: int = 0
+	for s in _vivas():
+		var r: Rect2i = s["rect"]
+		if r.has_point(c) and (mejor < 0 or r.get_area() < area):
+			mejor = int(s["id"])
+			area = r.get_area()
+	return mejor
+
+
+## «Jugar desde esta sala» (2/12): una casilla de suelo libre (sin nada encima) de la sala `id_sala`, alcanzable desde el inicio con todo abierto y lo más
+## cerca posible de su puerta más cercana al inicio (sin puertas —cueva, bosque—, la casilla de la sala que antes se alcanza). Llamar después de `generar`.
+## Vector2i(-1, -1) si la sala no existe o no tiene ninguna.
+func casilla_de_entrada(id_sala: int) -> Vector2i:
+	var s: Dictionary = _sala_por_id(id_sala)
+	if s.is_empty() or inicio.x < 0:
+		return Vector2i(-1, -1)
+	var dist: PackedInt32Array = _distancias(inicio)
+	var meta: Vector2i = Vector2i(-1, -1)
+	var dm: int = 1 << 30
+	for pu in _puertas_de(id_sala):
+		var pc: Vector2i = pu["c"]
+		var d: int = dist[pc.y * w + pc.x]
+		if d >= 0 and d < dm:
+			dm = d
+			meta = pc
+	var libres: Array = []
+	for c in _celdas_sala(s):
+		if not _ocupada.has(c) and not _bloqueos.has(c) and dist[c.y * w + c.x] >= 0:
+			libres.append(c)
+	if libres.is_empty():
+		return Vector2i(-1, -1)
+	libres.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: int = (a - meta).length_squared() if meta.x >= 0 else dist[a.y * w + a.x]
+		var db: int = (b - meta).length_squared() if meta.x >= 0 else dist[b.y * w + b.x]
+		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	return libres[0]
+
+
+## «Otras plantillas para esta sala» (2/12): ids de las plantillas del catálogo que se pueden poner A MANO (`puzles_mano`) en la sala `id_sala` sin que
+## salga «no cabe», que pasan los filtros del mapa (runas o kit, bioma, solo aceptados) y ordenadas por la puntuación estable del reparto con v2 (la primera
+## es la que esa sala prefiere). Se prueba de verdad, estampando cada una en una COPIA del generador con el estado de justo antes de poner los puzles (y los
+## puestos a mano en salas de id menor, que van antes): este mapa no se toca. Llamar después de `generar`. Sala con papel propio (inicio, salida…): [].
+## No quita las plantillas que ya usan otras salas (a mano se pueden repetir).
+func alternativas_para(id_sala: int) -> Array:
+	if _foto_catalogo.is_empty():
+		return []
+	var cat: Dictionary = Catalogo.todos()
+	var ids: Array = cat.keys().filter(func(cid) -> bool: return _vale_plantilla(cat[cid]))
+	var orden: Array = _plantillas_por_puntuacion(ids, _semilla_sala("puzles", id_sala))
+	var otro: RefCounted = get_script().new()
+	otro._poner_cruda(_foto_catalogo)
+	otro._poner_a_mano(otro._vivas(), otro._nv, id_sala)
+	var s: Dictionary = otro._sala_por_id(id_sala)
+	if s.is_empty() or (String(s["rol"]) != "" and String(s["rol"]) != "grande"):
+		return []
+	var base: Dictionary = otro._foto_cruda(["rng", "_foto_plano", "_plano_dado", "_foto_catalogo"])
+	var res: Array = []
+	for cid in orden:
+		if otro._poner_puzle(otro._sala_por_id(id_sala), String(cid), otro._nv) == "":
+			res.append(String(cid))
+			otro._poner_cruda(base)
+	return res

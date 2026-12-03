@@ -140,6 +140,7 @@ static func texto_mapa(m: Dictionary) -> String:
 		for ap in apa:
 			tap.append("%s<%s" % [String(ap["cofre"]), "+".join(PackedStringArray(ap["enemigos"]))])
 		l.append("; apariciones " + " ".join(tap))
+	l.append_array(lineas_plano(m.get("plano", {})))
 	l.append(";")
 	# 30/11 (`jarrones_zona`): con él, las zonas declaran `botin=<bioma>` y los jarrones de `botin=zona` tiran la tabla `jarron_<bioma>`.
 	var botin_zona: String = (" botin=" + String(m["botin_zona"])) if String(m.get("botin_zona", "")) != "" else ""
@@ -425,11 +426,79 @@ static func parametros_de(texto: String) -> Dictionary:
 
 ## Lo que saldría hoy de los parámetros guardados en `texto` (para saber si el archivo se ha retocado a mano).
 static func _regenerado(texto: String) -> String:
+	var m: Dictionary = generar_desde_texto(texto)
+	return texto_mapa(m) if not m.is_empty() else ""
+
+
+## 2/12: el mapa que sale de un .txt generado con TODO lo que guarda: parámetros, retoques, enlaces, puzles, movidos, añadidos, apariciones y, si lo
+## tiene, el plano congelado (`; plano`). {} si el texto no tiene la línea `; generador`. Lo que regenere un mapa desde su .txt debería usar esto.
+static func generar_desde_texto(texto: String) -> Dictionary:
 	var par: Dictionary = parametros_de(texto)
 	if par.is_empty():
-		return ""
+		return {}
 	var gen: RefCounted = load("res://herramientas/generador_mapas/generador_mazmorra.gd").new()
-	return texto_mapa(gen.generar(_tipar(par), retoques_de(texto), enlaces_de(texto), puzles_de(texto), movidos_de(texto), anadidos_de(texto), apariciones_de(texto)))
+	return gen.generar(_tipar(par), retoques_de(texto), enlaces_de(texto), puzles_de(texto), movidos_de(texto), anadidos_de(texto), apariciones_de(texto), plano_de(texto))
+
+
+## 2/12 · EL PLANO CONGELADO en el .txt (ver `foto_plano` en generador_mazmorra.gd). El diccionario va en JSON, comprimido (deflate) y en base64, troceado en
+## líneas de comentario que el juego no lee (HorneadorNivel se salta toda línea `;` que no conoce):
+##   ; plano v1 <bytes del JSON sin comprimir>
+##   ; plano <trozo de base64>          (las que hagan falta, de PLANO_TROZO caracteres; en orden)
+## Sin plano congelado no se escribe ninguna (los mapas de siempre no cambian).
+const PLANO_TROZO: int = 2000
+
+static func lineas_plano(plano: Dictionary) -> PackedStringArray:
+	var l: PackedStringArray = PackedStringArray()
+	if plano.is_empty():
+		return l
+	var bytes: PackedByteArray = JSON.stringify(plano, "", true, true).to_utf8_buffer()
+	var b64: String = Marshalls.raw_to_base64(bytes.compress(FileAccess.COMPRESSION_DEFLATE))
+	l.append("; plano v1 %d" % bytes.size())
+	for i in range(0, b64.length(), PLANO_TROZO):
+		l.append("; plano " + b64.substr(i, PLANO_TROZO))
+	return l
+
+
+## El plano congelado guardado en un mapa generado (las líneas `; plano`); {} si no tiene o no se puede leer.
+static func plano_de(texto: String) -> Dictionary:
+	var tam: int = -1
+	var b64: String = ""
+	for linea in texto.split("\n"):
+		var l: String = String(linea).strip_edges()
+		if not l.begins_with("; plano "):
+			continue
+		var t: PackedStringArray = l.substr(8).split(" ", false)
+		if t.size() == 2 and t[0] == "v1" and t[1].is_valid_int():
+			tam = t[1].to_int()
+		elif t.size() == 1:
+			b64 += t[0]
+	if tam <= 0 or b64 == "":
+		return {}
+	var bytes: PackedByteArray = Marshalls.base64_to_raw(b64).decompress(tam, FileAccess.COMPRESSION_DEFLATE)
+	if bytes.size() != tam:
+		return {}
+	var j: Variant = JSON.parse_string(bytes.get_string_from_utf8())
+	return _enteros(j) if j is Dictionary else {}
+
+
+## JSON devuelve todos los números como decimales: se vuelven enteros los que lo son, menos los marcados como decimales a propósito ({"f": n}, ver `foto_plano`).
+## Así el plano leído es igual al que se guardó y al volver a escribirlo sale el mismo texto.
+static func _enteros(v: Variant) -> Variant:
+	if v is float:
+		return int(v) if v == floorf(v) and absf(v) < 9.0e15 else v
+	if v is Array:
+		var a: Array = []
+		for x in v:
+			a.append(_enteros(x))
+		return a
+	if v is Dictionary:
+		if (v as Dictionary).size() == 1 and (v as Dictionary).has("f"):
+			return v
+		var d: Dictionary = {}
+		for k in v:
+			d[k] = _enteros(v[k])
+		return d
+	return v
 
 
 ## Los cofres que aparecen al caer enemigos (la línea `; apariciones cofre<enemigo+enemigo …`; cada extremo es `a<n>`, un añadido a
@@ -545,9 +614,15 @@ static func _tipar(par: Dictionary) -> Dictionary:
 			res[k] = int(par[k])
 		elif defecto.has(k) and defecto[k] is bool:
 			res[k] = bool(par[k])
+		elif CLAVES_FASE1.has(String(k)):
+			res[k] = _enteros(par[k])                 # 2/12: `v`, `semillas`, `tiradas`, `salas_fijas` y `salas_vacias` son enteros (las semillas fijadas, de hasta 48 bits)
 		else:
 			res[k] = par[k]
 	return res
+
+
+## 2/12 · Las claves de la fase 1 del generador (no están en los parámetros de serie; ver generador_mazmorra.gd, junto a `generar`).
+const CLAVES_FASE1: Array[String] = ["v", "semillas", "tiradas", "salas_fijas", "salas_vacias"]
 
 
 ## El texto sin la línea de la cabecera que lleva la fecha (dos exportaciones del mismo mapa en días distintos son el mismo mapa).
