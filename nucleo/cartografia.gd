@@ -24,8 +24,13 @@ static var _total := 0
 static var _vistas := 0
 
 
+## 3/12/2026 (Pablo, en las ruinas: «me he perdido… cartografía el mapa»): en las ruinas de interior el mapa va LIBRE, sin el encargo de
+## Marimanta. Lo pone la maqueta al montar cada nivel (true en ruinas de interior, false en el resto: el bosque sigue con su encargo).
+static var libre: bool = false
+
+
 static func desbloqueado() -> bool:
-	return EncargoMarimanta.recibido()
+	return libre or EncargoMarimanta.recibido()
 
 
 static func ancho() -> int:

@@ -1623,6 +1623,7 @@ func _ready() -> void:
 		Realce3D.montar(lz, self)
 	# Bloque 3 EoW (23/10): luz y cámara por área, de las líneas «; zona» del mapa del nivel (Zonas3D). Sin esas líneas no cambia nada.
 	Zonas3D.montar(self)
+	_ruinas_mapa_y_camara()
 	_montar_camara_salas()
 	# Tercera tanda (2/11): los puntos de objetivo de las misiones son de ESTE mundo (el nivel los pone al iniciarse, después de esta línea); el ciclo de día y noche solo en los mapas
 	# exteriores (Bosque*, nunca cueva ni salas: después de Zonas3D, que le da la luz de la zona que MULTIPLICA); y el ambiente sonoro por zona en todos.
@@ -7702,6 +7703,32 @@ func _encuadrar_tambien() -> bool:
 	return true
 
 
+## 3/12/2026 (Pablo, tras jugar las ruinas: «me he perdido. Cartografía el mapa. Haz que la cámara siga a la jugadora, no veo los bordes, tengo
+## que estar intuyendo»). En las RUINAS DE INTERIOR:
+##   · la cámara SIGUE a la jugadora con su zoom normal: sin el confinamiento a la sala (que la frenaba en el borde y la acercaba en las salas pequeñas)
+##     ni la zona muerta (que la dejaba atrás);
+##   · el mapa del nivel se CARTOGRAFÍA al andar (Cartografia: lo que ve alrededor y la ruta pisada) y se ve con la tecla del mapa (M), sin el encargo
+##     de Marimanta. Fuera de las ruinas de interior no cambia nada.
+const CARTO_CADA: float = 0.25
+var _t_carto: float = 0.0
+func _ruinas_mapa_y_camara() -> void:
+	Cartografia.libre = _interior()
+	if not _interior():
+		return
+	camara_por_sala = false
+	camara_zona_muerta = Vector2.ZERO
+	Cartografia.preparar_desde_mapa(nivel)
+
+
+func _cartografiar_ruinas(delta: float) -> void:
+	if not Cartografia.libre or _jugador == null:
+		return
+	_t_carto -= delta
+	if _t_carto <= 0.0:
+		_t_carto = CARTO_CADA
+		Cartografia.registrar(Terreno3D.celda_de(_jugador.position))
+
+
 ## 20/11: lee las salas de cámara del mapa (líneas `; camara`) y coloca la cámara de golpe la primera vez.
 func _montar_camara_salas() -> void:
 	if not camara_por_sala or _camara == null:
@@ -7862,6 +7889,7 @@ func _adelanto_muerto_paso() -> Vector3:
 
 func _process(delta: float) -> void:
 	_dt_camara = delta
+	_cartografiar_ruinas(delta)      # 3/12: el mapa de las ruinas se dibuja andando
 	_actualizar_pozos(delta)
 	_vigilar_alturas(delta)
 	if _jugador != null:

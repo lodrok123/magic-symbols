@@ -13,6 +13,7 @@ const C_AGUA := Color(0.30, 0.48, 0.66, 0.78)
 const C_PIEDRA := Color(0.52, 0.50, 0.47, 0.50)
 const C_CAMINO := Color(0.66, 0.50, 0.30, 0.55)
 const C_RUTA := Color(0.62, 0.16, 0.12, 0.85)
+const C_MURO := Color(0.24, 0.20, 0.16, 0.85)     ## 3/12: muro de las ruinas, a tinta
 const C_MID := Color(0.80, 0.12, 0.10)
 
 var menu: Node
@@ -36,12 +37,27 @@ func _draw() -> void:
 	o.x = clampf(o.x, vista.x - w * s, 0.0) if w * s > vista.x else (vista.x - w * s) * 0.5
 	o.y = clampf(o.y, vista.y - h * s, 0.0) if h * s > vista.y else (vista.y - h * s) * 0.5
 	# 1) Terreno descubierto.
+	# 3/12/2026 (ruinas de interior, `Cartografia.libre`): el `#` no es bosque sino MURO: se pinta a tinta solo donde da a suelo (la masa de muro
+	# queda en blanco) y el suelo es de piedra, no hierba. Así se leen las salas y sus puertas.
+	var ruinas: bool = Cartografia.libre
 	for y in range(h):
 		for x in range(w):
 			var c := Vector2i(x, y)
 			if not Cartografia.visto(c):
 				continue
 			var r := Rect2(o + Vector2(x, y) * s, Vector2(s, s))
+			if ruinas:
+				if Cartografia.letra(c) == "#":
+					for v in [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]:
+						var lv: String = Cartografia.letra(c + v)
+						if lv != "#" and lv != " " and lv != "":
+							draw_rect(r, C_MURO)
+							break
+				elif Cartografia.letra(c) == "~":
+					draw_rect(r, C_AGUA)
+				elif Cartografia.letra(c) != " ":
+					draw_rect(r, C_PIEDRA)
+				continue
 			match Cartografia.letra(c):
 				"#":
 					draw_circle(r.get_center(), s * 0.46, C_ARBOL)
