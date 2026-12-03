@@ -2578,6 +2578,7 @@ func _rellenar_guijarros() -> void:
 func _actualizar_pozos(delta: float) -> void:
 	if _tapas_cauce.is_empty():
 		return
+	_fundir_rumor_llenado(delta)
 	_t_pozos += delta
 	if _t_pozos < 0.1:
 		return
@@ -2594,11 +2595,57 @@ func _actualizar_pozos(delta: float) -> void:
 		pz.poner_nivel(sup)
 		var subiendo: bool = nivel > float(_nivel_pozo.get(c, 0.0)) + 0.004 and nivel < 0.97
 		_nivel_pozo[c] = nivel
+		if LLENADO_RUMOR:
+			if subiendo and float(_t_sonido_pozo.get(c, 0.0)) < 1.0e8:     # las casillas que calla la Coca (reloj a 1e9) llevan su propio rumor
+				_rumor_t = RUMOR_SOSTEN_S
+				_rumor_nivel = maxf(_rumor_nivel, nivel)
+			continue
 		var t_s: float = float(_t_sonido_pozo.get(c, 0.0)) - 0.1
 		if subiendo and t_s <= 0.0:
 			Sfx.llenado(pz, nivel)
 			t_s = 0.8
 		_t_sonido_pozo[c] = maxf(t_s, 0.0)
+
+
+## 3/12/2026 (Pablo: «el sonido es muy sintético y molesto»). Medido en PruebaAguaReferencia: al llenarse una piscina sonaban 16 «glu-glu» sintetizados
+## (`Sfx.llenado`, llenado.wav de gen_sfx) A LA VEZ, uno por casilla de pozo que sube, y repetidos cada 0,8 s; un hechizo de agua o una crecida, decenas.
+## Es lo mismo que el 30/11 molestó en la Coca, que lo cambió por un rumor de agua. Ahora vale para todo el juego: mientras ALGÚN pozo o cuenca sube suena
+## UN bucle de agua grabado (`Sfx3D.bucle("agua")`, la referencia de Pablo del 29/11) que entra y sale con fundido, con el tono algo más agudo cuanto más lleno
+## (como un vaso). LLENADO_RUMOR = false vuelve al «glu-glu» por casilla de antes.
+static var LLENADO_RUMOR: bool = true
+const RUMOR_DB: float = -6.0                 ## volumen del rumor (el archivo es flojo: ~−37 dBFS de media)
+const RUMOR_TONO: Vector2 = Vector2(0.8, 1.0) ## tono con el pozo vacío y casi lleno
+const RUMOR_SOSTEN_S: float = 0.6            ## s que sigue sonando tras la última subida (que no corte entre lecturas de la simulación)
+const RUMOR_FUNDIDO_DB_S: float = 45.0       ## dB por segundo del fundido (de −60 a su nivel en ~1,2 s)
+var _rumor: AudioStreamPlayer = null
+var _rumor_t: float = 0.0
+var _rumor_nivel: float = 0.0
+
+
+func _fundir_rumor_llenado(delta: float) -> void:
+	if not LLENADO_RUMOR:
+		return
+	_rumor_t = maxf(_rumor_t - delta, 0.0)
+	var suena: bool = _rumor_t > 0.0
+	if _rumor == null:
+		if not suena:
+			return
+		var flujo: AudioStream = Sfx3D.bucle("agua")
+		if flujo == null:
+			return
+		_rumor = AudioStreamPlayer.new()
+		_rumor.name = "RumorLlenado"
+		_rumor.stream = flujo
+		_rumor.bus = Sfx3D.BUS_MUNDO if AudioServer.get_bus_index(Sfx3D.BUS_MUNDO) >= 0 else &"Master"
+		_rumor.volume_db = -60.0
+		add_child(_rumor)
+	_rumor.pitch_scale = lerpf(RUMOR_TONO.x, RUMOR_TONO.y, clampf(_rumor_nivel, 0.0, 1.0))
+	_rumor.volume_db = move_toward(_rumor.volume_db, RUMOR_DB if suena else -60.0, RUMOR_FUNDIDO_DB_S * delta)
+	if suena and not _rumor.playing:
+		_rumor.play()
+	elif not suena and _rumor.playing and _rumor.volume_db <= -59.5:
+		_rumor.stop()
+		_rumor_nivel = 0.0
 
 
 ## cauce hondo · ¿se dibuja la casilla `c` como foso (PozoCauce3D, sin tapa)? Una cuenca abierta a la simulación, o cualquier `c` del cauce con `cauce_hondo` (también cuando ya pasó a «~»:

@@ -1173,7 +1173,18 @@ static func linea_libre(a: Vector3, b: Vector3) -> bool:
 static func configurar(p_mundo: Node3D) -> void:
 	mundo_s = p_mundo
 	fuente = FuenteCasillas.new()        # por defecto, lo de siempre (6.10)
-	var k: Dictionary = p_mundo.get_script().get_script_constant_map()
+	# 3/12/2026: con las constantes HEREDADAS. `get_script_constant_map()` solo da las del propio script: un nivel que es una subclase de la maqueta
+	# (PruebaAguaReferencia → nivel_jugable.gd extends prueba_test2.gd) se quedaba sin S, ALTO ni ALTO_AGUA y Terreno usaba sus valores por defecto
+	# (alto_agua 0,621 en vez de 0,995): la simulación ponía el fondo de los pozos 0,37 u por debajo de la losa que dibuja la maqueta y el agua somera
+	# quedaba tapada. Ahora se recorren los scripts base; manda el más derivado.
+	var k: Dictionary = {}
+	var guion: Script = p_mundo.get_script()
+	while guion != null:
+		var m: Dictionary = guion.get_script_constant_map()
+		for clave in m:
+			if not k.has(clave):
+				k[clave] = m[clave]
+		guion = guion.get_base_script()
 	casilla = float(k.get("S", casilla))
 	alto_suelo = float(k.get("ALTO", alto_suelo))
 	ALTO_NIVEL = alto_suelo
