@@ -12,6 +12,14 @@ La hoja maestra (docs/BD_INTERACTUABLES.xlsx, pestaña Puzzles) es donde Pablo d
         decision_pablo Rechazar            -> `; validacion rechazado`
         nota_pablo con texto y sin aceptar -> `; validacion ajustes` + `; nota_playtest <nota>`
         lo demás                           -> `; validacion pendiente`
+      3/12: y, si Pablo las ha rellenado, las columnas `dificultad` (1-5) y `bioma` (bosque, cueva, pantano, ruinas o varios; se pueden poner varios
+      separados por comas; «varios» = los cuatro) pasan a `; dificultad N` y `; bioma …` (se cambia la línea si está o se añade tras `; validacion` y sus
+      notas). Con la celda vacía la plantilla se queda como esté: nada más del archivo se toca.
+  python tools/validacion_puzles.py proponer
+      3/12: crea (si faltan) las columnas `dificultad`, `bioma` (las decide Pablo; doradas), `dificultad_propuesta` y `bioma_propuesto` (las rellena Claude) y
+      escribe las propuestas razonadas de cada fila `cat_<id>`. En `bioma` solo copia el `; bioma` que ya trae el .txt (si la celda está vacía); `dificultad`
+      no la toca nunca.
+  Opciones para probar sobre una copia: `--hoja <ruta.xlsx>` y `--catalogo <carpeta>` (por defecto, la hoja maestra y el catálogo de verdad).
 Con la hoja abierta en Excel no se puede guardar: ciérrala antes.
 """
 import os, re, sys
@@ -142,6 +150,24 @@ def sincronizar():
 			for k, trozo in enumerate(nota.splitlines()):
 				if trozo.strip():
 					nuevas.insert(i + 1 + k, "; nota_playtest " + trozo.strip())
+		# 3/12: la dificultad y el bioma que ha decidido Pablo (celda vacía = no se toca).
+		extra = []
+		if "dificultad" in col:
+			dif = dificultad_de_celda(f[col["dificultad"]])
+			if dif is None and str(f[col["dificultad"]] or "").strip():
+				print("AVISO %s: dificultad «%s» no es un número del 1 al 5: no se pasa" % (fid, f[col["dificultad"]]))
+			elif dif is not None:
+				nuevas = poner_directiva(nuevas, "dificultad", str(dif))
+				extra.append("dificultad %d" % dif)
+		if "bioma" in col:
+			bio, malos = biomas_de_celda(f[col["bioma"]])
+			if malos:
+				print("AVISO %s: bioma «%s» no vale (valen: %s): no se pasa" % (fid, ", ".join(malos), ", ".join(ESTILOS + ["varios"])))
+			elif bio:
+				nuevas = poner_directiva(nuevas, "bioma", " ".join(bio))
+				extra.append("bioma " + " ".join(bio))
+		if extra:
+			print("%s: %s" % (fid[4:], ", ".join(extra)))
 		if nuevas != lineas:
 			open(e["ruta"], "w", encoding="utf8", newline="\n").write("\n".join(nuevas))
 			cambios += 1
@@ -149,5 +175,201 @@ def sincronizar():
 	print("%d plantillas cambiadas" % cambios)
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# 3/12 · DIFICULTAD Y BIOMA (docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md, paso 5): los decide Pablo en la hoja; Claude propone.
+# ---------------------------------------------------------------------------------------------------------------------
+
+ESTILOS = ["bosque", "cueva", "pantano", "ruinas"]   # los de catalogo_puzles.gd (ESTILOS): los únicos que entiende `; bioma`
+COLUMNAS_NUEVAS = [  # (nombre, ancho, la decide Pablo)
+	("dificultad", 11, True),
+	("bioma", 14, True),
+	("dificultad_propuesta", 34, False),
+	("bioma_propuesto", 34, False),
+]
+LOGICA = {"cofre", "vigia", "contador", "cerrojo", "muestrario", "decorado"}   # piezas que no son algo que la jugadora tenga que resolver
+# Para el bioma propuesto: piezas y letras que delatan el estilo (lo que ya tiene cada bioma en el juego).
+PISTAS_BIOMA = {
+	"cueva": ({"veta", "cristal", "geoda", "lava", "vagoneta", "aguja", "estalagmita", "columna"}, "R", "vetas, cristales, lava o vagonetas de mina"),
+	"ruinas": ({"trampa_dragon", "trampa_flechas", "mecanismo", "estatuas", "mural", "secuencia", "pared_hueca", "puerta"}, "", "trampas, mecanismos, rejas o estatuas"),
+	"bosque": ({"seto", "bancal", "arbol", "colmena", "nido", "verraco"}, "z", "setos, raíces o jabalí"),
+	"pantano": ({"cuenca", "manantial", "balsa", "molino", "compuerta", "nivel"}, "c~", "agua que sube y baja, balsas o compuertas"),
+}
+
+
+def dificultad_de_celda(v):
+	"""1-5 o None (vacía o que no vale)."""
+	if v is None or str(v).strip() == "":
+		return None
+	try:
+		n = float(str(v).strip().replace(",", "."))
+	except ValueError:
+		return None
+	return int(n) if n == int(n) and 1 <= int(n) <= 5 else None
+
+
+def biomas_de_celda(v):
+	"""(estilos en el orden escritos, sin repetir; «varios» = los cuatro), (palabras que no valen)."""
+	res, malos = [], []
+	for w in re.split(r"[,;/\s]+", str(v or "").strip().lower()):
+		if not w:
+			continue
+		for x in (ESTILOS if w == "varios" else [w]):
+			if x not in ESTILOS:
+				malos.append(x)
+			elif x not in res:
+				res.append(x)
+	return res, malos
+
+
+def poner_directiva(lineas, nombre, valor):
+	"""Cambia `; <nombre> …` por `; <nombre> <valor>` (las repetidas se quitan) o la añade tras `; validacion` y sus `; nota_playtest` (si no hay
+	`; validacion`, tras `; necesita`, `; tipo`, `; titulo` o `; catalogo`). No toca ninguna otra línea."""
+	nueva = "; %s %s" % (nombre, valor)
+	es = lambda l: l.rstrip("\r") == "; " + nombre or l.startswith("; %s " % nombre)
+	idx = [k for k, l in enumerate(lineas) if es(l)]
+	if idx:
+		res = list(lineas)
+		res[idx[0]] = nueva + ("\r" if lineas[idx[0]].endswith("\r") else "")
+		for k in reversed(idx[1:]):
+			del res[k]
+		return res
+	pos = -1
+	for previa in (("validacion", "nota_playtest"), ("necesita",), ("tipo",), ("titulo",), ("catalogo",)):
+		for k, l in enumerate(lineas):
+			if any(l.startswith("; %s " % p) or l.rstrip("\r") == "; " + p for p in previa):
+				pos = k
+		if pos >= 0:
+			break
+	res = list(lineas)
+	res.insert(pos + 1, nueva)
+	return res
+
+
+def leer_plantilla(ruta):
+	"""Lo que hace falta para proponer: piezas, letras del plano, pasos de la solución, runas, bioma y dificultad del .txt."""
+	e = {"piezas": [], "letras": "", "pasos": None, "necesita": "", "bioma": [], "dificultad": None, "solo_mano": False}
+	for l in open(ruta, encoding="utf8"):
+		l = l.rstrip("\n").rstrip("\r")
+		if l.startswith(";"):
+			t = l[1:].strip().split()
+			if not t or t[0] == "cueva":
+				continue
+			if t[0] == "pieza" and len(t) > 2:
+				e["piezas"].append(t[2])
+			elif t[0] == "necesita":
+				e["necesita"] = " ".join(t[1:])
+			elif t[0] == "bioma":
+				e["bioma"] += t[1:]
+			elif t[0] == "dificultad" and len(t) > 1 and t[1].isdigit():
+				e["dificultad"] = int(t[1])
+			elif t[0] == "solo_mano":
+				e["solo_mano"] = t[1:] == ["si"]
+			elif t[0] == "prueba" and len(t) > 1 and t[1].startswith("solucion") and ":" in l:
+				n = len([s for s in l.split(":", 1)[1].split("|") if s.strip() and not s.strip().startswith("max")])
+				e["pasos"] = n if e["pasos"] is None else min(e["pasos"], n)
+		elif l.strip():
+			e["letras"] += "".join(ch for ch in l if ch not in "#. ")
+	return e
+
+
+def proponer_dificultad(e):
+	"""Puntos = 0,3 × piezas que resolver (sin cofres ni lógica, más braseros, goblins y setos del plano; tope 10) + 0,4 × pasos de la solución más corta
+	del comprobador (3 si no tiene `; prueba solucion`) + 0,5 × runas de la manera más barata de `; necesita`. Del 1 al 5 por tramos de un punto desde 2,6."""
+	piezas = len([p for p in e["piezas"] if p not in LOGICA]) + sum(1 for ch in e["letras"] if ch in "TWAz")
+	pasos = e["pasos"]
+	nec = e["necesita"].strip()
+	alts = [a.strip() for a in nec.split("|")] if nec not in ("", "-") else ["-"]
+	runas = min(0 if a in ("-", "") else len([r for r in a.split("+") if r.strip()]) for a in alts)
+	puntos = 0.3 * min(piezas, 10) + 0.4 * (pasos if pasos is not None else 3) + 0.5 * runas
+	dif = 1 if puntos < 2.6 else 2 if puntos < 3.6 else 3 if puntos < 4.6 else 4 if puntos < 5.6 else 5
+	return dif, "%d (%d piezas, %s, %d runas)" % (dif, piezas, ("%d pasos" % pasos) if pasos is not None else "sin prueba de solución", runas)
+
+
+def proponer_bioma(e):
+	if e["bioma"]:
+		return ", ".join(e["bioma"]) + " (lo dice el .txt)"
+	puntos = {}
+	for estilo, (piezas, letras, _) in PISTAS_BIOMA.items():
+		n = len([p for p in e["piezas"] if p in piezas]) + sum(1 for ch in e["letras"] if ch in letras)
+		if n:
+			puntos[estilo] = n
+	if not puntos:
+		return "varios (sin piezas de un bioma: braseros, placas, bloques o goblins valen en todos)"
+	orden = sorted(puntos, key=lambda k: (-puntos[k], ESTILOS.index(k)))
+	if len(orden) > 1 and puntos[orden[0]] == puntos[orden[1]]:
+		return "varios (%s a partes iguales)" % " y ".join("%s: %s" % (k, PISTAS_BIOMA[k][2]) for k in orden[:2])
+	return "%s (%s)" % (orden[0], PISTAS_BIOMA[orden[0]][2])
+
+
+def proponer():
+	from openpyxl.worksheet.datavalidation import DataValidation
+	wb = openpyxl.load_workbook(HOJA)
+	ws = wb["Puzzles"]
+	col = columnas(ws)
+	nuevas = []
+	for nombre, ancho, de_pablo in COLUMNAS_NUEVAS:
+		if nombre in col:
+			continue
+		c = ws.max_column + 1
+		ref = col["decision_pablo" if de_pablo else "propuesta_claude"] + 1   # dorada como las de revisión
+		cab = ws.cell(1, c)
+		cab.value = nombre
+		cab._style = copy(ws.cell(1, ref)._style)
+		ws.column_dimensions[cab.column_letter].width = ancho
+		for r in range(2, ws.max_row + 1):
+			ws.cell(r, c)._style = copy(ws.cell(r, ref)._style)
+		col[nombre] = c - 1
+		nuevas.append(nombre)
+	letra = lambda n: ws.cell(1, col[n] + 1).column_letter
+	if "dificultad" in nuevas:
+		dv = DataValidation(type="list", formula1='"1,2,3,4,5"', allow_blank=True)
+		dv.add("%s2:%s%d" % (letra("dificultad"), letra("dificultad"), ws.max_row))
+		ws.add_data_validation(dv)
+	if "bioma" in nuevas:
+		# Aviso, no error: se pueden escribir varios separados por comas («ruinas, cueva»).
+		dv = DataValidation(type="list", formula1='"bosque,cueva,pantano,ruinas,varios"', allow_blank=True, errorStyle="information")
+		dv.add("%s2:%s%d" % (letra("bioma"), letra("bioma"), ws.max_row))
+		ws.add_data_validation(dv)
+	if nuevas and ws.auto_filter.ref:
+		ini, fin = ws.auto_filter.ref.split(":")
+		ws.auto_filter.ref = "%s:%s%s" % (ini, ws.cell(1, ws.max_column).column_letter, re.sub(r"^[A-Z]+", "", fin))
+	n_prop = n_bioma = 0
+	for r in range(2, ws.max_row + 1):
+		fid = str(ws.cell(r, 1).value or "")
+		ruta = os.path.join(CATALOGO, fid[4:] + ".txt")
+		if not fid.startswith("cat_") or not os.path.exists(ruta):
+			continue
+		e = leer_plantilla(ruta)
+		ws.cell(r, col["dificultad_propuesta"] + 1).value = proponer_dificultad(e)[1]
+		ws.cell(r, col["bioma_propuesto"] + 1).value = proponer_bioma(e)
+		n_prop += 1
+		if e["bioma"] and str(ws.cell(r, col["bioma"] + 1).value or "").strip() == "":
+			ws.cell(r, col["bioma"] + 1).value = ", ".join(e["bioma"])
+			n_bioma += 1
+		if e["dificultad"] and str(ws.cell(r, col["dificultad"] + 1).value or "").strip() == "":
+			ws.cell(r, col["dificultad"] + 1).value = e["dificultad"]
+	wb.save(HOJA)
+	print("Puzzles: columnas nuevas %s; %d filas con propuesta; %d biomas copiados del .txt" % (", ".join(nuevas) or "ninguna", n_prop, n_bioma))
+
+
+def _opciones():
+	"""`--hoja <ruta>` y `--catalogo <carpeta>` (para probar sobre una copia). Devuelve la orden."""
+	global HOJA, CATALOGO
+	args = sys.argv[1:]
+	orden = ""
+	k = 0
+	while k < len(args):
+		if args[k] == "--hoja" and k + 1 < len(args):
+			HOJA = os.path.abspath(args[k + 1])
+			k += 2
+		elif args[k] == "--catalogo" and k + 1 < len(args):
+			CATALOGO = os.path.abspath(args[k + 1])
+			k += 2
+		else:
+			orden = orden or args[k]
+			k += 1
+	return orden
+
+
 if __name__ == "__main__":
-	{"alta": alta, "sincronizar": sincronizar}.get(sys.argv[1] if len(sys.argv) > 1 else "", lambda: print(__doc__))()
+	{"alta": alta, "sincronizar": sincronizar, "proponer": proponer}.get(_opciones(), lambda: print(__doc__))()

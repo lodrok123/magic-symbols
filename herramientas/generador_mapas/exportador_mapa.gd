@@ -93,8 +93,11 @@ static func texto_mapa(m: Dictionary) -> String:
 		l.append("; PRECIPICIO «%s» en (%d, %d): %d casillas sin suelo (letra espacio), %d de hondo. Barrera sin activador: se cruza con el puente de tierra (tierra + suelo + flecha, +1 casilla por línea) lanzado desde el borde." % [String(bp["id"]), pc.x, pc.y, (bp["celdas"] as Array).size(), int(bp["hondo"])])
 	var limpio: Dictionary = {}
 	for k in p:
-		if not String(k).begins_with("_"):
-			limpio[k] = p[k]
+		if String(k).begins_with("_"):
+			continue
+		if CLAVES_FASE4.has(String(k)) and (p[k] is Dictionary or p[k] is Array) and p[k].is_empty():
+			continue                                    # 3/12: un retoque de la fase 4 vacío no se escribe
+		limpio[k] = p[k]
 	l.append("; generador " + JSON.stringify(limpio))
 	var ret: Dictionary = m.get("retoques", {})
 	if not ret.is_empty():
@@ -969,7 +972,7 @@ static func _tipar(par: Dictionary) -> Dictionary:
 			res[k] = int(par[k])
 		elif defecto.has(k) and defecto[k] is bool:
 			res[k] = bool(par[k])
-		elif CLAVES_FASE1.has(String(k)) or CLAVES_FASE3.has(String(k)) or String(k) == "receta":
+		elif CLAVES_FASE1.has(String(k)) or CLAVES_FASE3.has(String(k)) or CLAVES_FASE4.has(String(k)) or String(k) == "receta":
 			res[k] = _enteros(par[k])                 # 2/12: `v`, `semillas`, `tiradas`, `salas_fijas` y `salas_vacias` son enteros (las semillas fijadas, de hasta 48 bits); 3/12: y el `tam` de la receta
 		else:
 			res[k] = par[k]
@@ -980,6 +983,9 @@ static func _tipar(par: Dictionary) -> Dictionary:
 const CLAVES_FASE1: Array[String] = ["v", "semillas", "tiradas", "salas_fijas", "salas_vacias"]
 ## 3/12 · Las de la fase 3 que llevan números: `dificultad` (3 o [2, 4]) y `espejos` ({"sala": bool}; sus bool no cambian). `solo_con_dificultad` es bool.
 const CLAVES_FASE3: Array[String] = ["dificultad", "espejos", "inicio_en"]
+## 3/12 · Las de la fase 4 (retoques menores; ver la sección «Fase 4» de generador_mazmorra.gd): `piezas_mano` lleva casillas ([x, y]) que vuelven a enteros;
+## las demás son textos. Vacías no se escriben en `; generador` (así un mapa al que se le quitan todos sus retoques vuelve a su línea de antes).
+const CLAVES_FASE4: Array[String] = ["piezas_mano", "quitados", "premios", "nombres_salas"]
 
 
 ## 3/12 · RECETAS DEL RECORRIDO (fase 2; formato en la sección «Fase 2» de generador_mazmorra.gd). La receta de un mapa viaja dentro de sus parámetros

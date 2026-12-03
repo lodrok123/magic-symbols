@@ -250,11 +250,13 @@ static var dir_copias: String = "res://output/copias_plantillas/"
 static func todos() -> Dictionary:
 	if _cache.is_empty():
 		_cache = _leer()
+		_facetas_cache = {}
 	return _cache
 
 
 static func recargar() -> void:
 	_cache = _leer()
+	_facetas_cache = {}                         # 3/12: las facetas se deducen otra vez del catálogo recién leído
 
 
 static func _leer() -> Dictionary:
@@ -975,3 +977,162 @@ static func guardar(id: String, texto: String) -> String:
 	f.close()
 	recargar()
 	return ""
+
+
+# =====================================================================================================================
+#  3/12 · FACETAS PARA FILTRAR (docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md, paso 5: «ningún filtro escala si las plantillas no traen los datos por los que
+#  filtrar»). Se DEDUCEN de cada plantilla al cargar el catálogo (la primera vez que se piden; `recargar` las vuelve a deducir) y NO se escriben en los .txt.
+#  `facetas(e)` → {
+#     tamano: [ancho, alto]            el plano de la plantilla (un lugar `desde_mapa`, el de su recorte en el mapa de origen; una franja `estira x`, su ancho de serie)
+#     elementos: [sello…]              los sellos (GestureLibrary.ELEMENTS) que pide `; necesita` en cualquiera de sus maneras; «ninguno» si alguna manera no pide
+#                                      ningún sello (o no hay `; necesita`, o es «-»). Los glifos (flecha, línea…) no son elementos.
+#     familia: [familia…]              por los tipos de pieza, las letras del plano y algunas claves (FAMILIAS_POR_PIEZA / _POR_LETRA / _POR_CLAVE); «otra» si nada
+#     bioma: [estilo…]                 de `; bioma`; «sin indicar» sin la línea (entonces el reparto la pone en cualquier estilo)
+#     dificultad: «1»…«5»              de `; dificultad`; «sin indicar» sin la línea
+#     validacion, tipo: texto          como en la plantilla (`tipo`: premio, paso, salida, combate, lugar)
+#     solo_mano, lugar: «si» | «no»
+#  }
+#  `valores_de_faceta(nombre)` → {valor: nº de plantillas}. Una plantilla sin dato cuenta como «sin indicar» (nunca desaparece de un filtro). En las facetas de UN
+#  valor (tamano, dificultad, validacion, tipo, solo_mano, lugar) la suma es el total de plantillas; en las de VARIOS (elementos, familia, bioma) cada plantilla
+#  cuenta en todos los suyos, así que suma lo mismo o más.
+# =====================================================================================================================
+
+const FACETAS: Array[String] = ["tamano", "elementos", "familia", "bioma", "dificultad", "validacion", "tipo", "solo_mano", "lugar"]
+const FACETAS_DE_VARIOS: Array[String] = ["elementos", "familia", "bioma"]
+const SIN_INDICAR: String = "sin indicar"
+## Tipo de pieza (`; pieza <id> <tipo>`, escenas/puzle.gd) → familia. Una plantilla tiene todas las familias de sus piezas. El cofre, el decorado y lo que no
+## está aquí no dan familia (casi todas llevan cofre: no distingue nada).
+const FAMILIAS_POR_PIEZA: Dictionary = {
+	"brasero": "braseros", "contador": "braseros",
+	"cuenca": "agua/cauce", "manantial": "agua/cauce", "nivel": "agua/cauce", "compuerta": "agua/cauce", "balsa": "agua/cauce", "molino": "agua/cauce",
+	"tinaja": "agua/cauce", "condensador": "agua/cauce", "liquidos": "agua/cauce",
+	"vagoneta": "vagonetas", "aguja": "vagonetas",
+	"roca_empujable": "empuje/bloques", "bloque": "empuje/bloques",
+	"pulsador": "placas",
+	"puerta": "puertas/rejas",
+	"vigia": "enemigos/combate", "cerrojo": "enemigos/combate", "limo": "enemigos/combate", "chaman": "enemigos/combate", "golem": "enemigos/combate",
+	"mouro": "enemigos/combate", "gatopedro": "enemigos/combate", "verraco": "enemigos/combate", "asesino": "enemigos/combate", "goblin_escudo": "enemigos/combate",
+	"goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
+	"trampa_dragon": "trampas", "trampa_flechas": "trampas", "mecanismo": "trampas", "respiradero": "trampas", "nube_veneno": "trampas",
+	"cristal": "cristales/receptores", "receptor": "cristales/receptores", "prisma": "cristales/receptores", "veta": "cristales/receptores",
+	"geoda": "cristales/receptores", "emisor": "cristales/receptores", "estatuas": "cristales/receptores",
+	"seto": "raíces/naturaleza", "bancal": "raíces/naturaleza", "arbol": "raíces/naturaleza", "colmena": "raíces/naturaleza", "nido": "raíces/naturaleza",
+	"lava": "lava",
+	"puente": "puentes/cuerdas", "cuerda": "puentes/cuerdas",
+	"muro": "muros rompibles", "pared_hueca": "muros rompibles", "columna": "muros rompibles", "estalagmita": "muros rompibles",
+	"barril": "barriles", "barril_almacen": "barriles",
+	"secuencia": "secuencias", "mural": "secuencias",
+	"muestrario": "muestrario",
+}
+## Letra del plano → familia (las letras de suelo —`g`, `R`, `,`, `v`, `b`— no dan familia: `R` es losa o basalto, con lava o sin ella).
+const FAMILIAS_POR_LETRA: Dictionary = {"T": "braseros", "c": "agua/cauce", "~": "agua/cauce", "W": "enemigos/combate", "A": "enemigos/combate", "z": "raíces/naturaleza"}
+## `clave=valor` de una pieza → familia (lo que el tipo solo no dice: un bloque de hielo).
+const FAMILIAS_POR_CLAVE: Dictionary = {"material=hielo": "hielo"}
+
+static var _facetas_cache: Dictionary = {}
+
+
+## Las facetas deducidas de una plantilla del catálogo (ver la cabecera de esta sección). Con caché por id para las del catálogo cargado.
+static func facetas(e: Dictionary) -> Dictionary:
+	var id: String = String(e.get("id", ""))
+	if _facetas_cache.has(id) and is_same(todos().get(id), e):
+		return _facetas_cache[id]
+	var res: Dictionary = _deducir_facetas(e)
+	if is_same(todos().get(id), e):
+		_facetas_cache[id] = res
+	return res
+
+
+static func _deducir_facetas(e: Dictionary) -> Dictionary:
+	var filas: Array = e.get("filas", [])
+	var lineas: Array = (e.get("lineas", []) as Array) + (e.get("lineas_cueva", []) as Array)
+	var tam: Array = [int(e.get("ancho", 0)), int(e.get("alto", 0))]
+	if es_lugar(e) and String(e.get("desde_mapa", "")) != "":
+		var r: Dictionary = resolver_lugar(e)           # el plano y las líneas del lugar salen de su mapa de origen
+		if String(r.get("error", "")) == "":
+			filas = r.get("filas", filas)
+			lineas = r.get("lineas", lineas)
+			tam = [int(r.get("ancho", 0)), int(r.get("alto", 0))]
+			if tam[0] == 0 and not filas.is_empty():
+				tam = [String(filas[0]).length(), filas.size()]
+	# Elementos: los sellos de cada manera de resolverla.
+	var elementos: Array = []
+	var nec: Array = e.get("necesita", [])
+	if nec.is_empty():
+		elementos.append("ninguno")
+	for una in nec:
+		var con_sello: bool = false
+		for runa in una:
+			if GestureLibrary.ELEMENTS.has(String(runa)):
+				con_sello = true
+				if not elementos.has(String(runa)):
+					elementos.append(String(runa))
+		if not con_sello and not elementos.has("ninguno"):
+			elementos.append("ninguno")
+	# Familia: piezas, letras del plano y claves.
+	var familia: Array = []
+	for l in lineas:
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 3 and t[0] == "pieza":
+			var f: String = String(FAMILIAS_POR_PIEZA.get(t[2], ""))
+			if f != "" and not familia.has(f):
+				familia.append(f)
+			for k in range(5, t.size()):
+				var fk: String = String(FAMILIAS_POR_CLAVE.get(t[k], ""))
+				if fk != "" and not familia.has(fk):
+					familia.append(fk)
+	for fila in filas:
+		for ch in String(fila):
+			var fl: String = String(FAMILIAS_POR_LETRA.get(ch, ""))
+			if fl != "" and not familia.has(fl):
+				familia.append(fl)
+	if familia.is_empty():
+		familia.append("otra")
+	var bioma: Array = (e.get("bioma", []) as Array).duplicate()
+	if bioma.is_empty():
+		bioma.append(SIN_INDICAR)
+	var dif: int = int(e.get("dificultad", 0))
+	return {"tamano": tam, "elementos": elementos, "familia": familia, "bioma": bioma, "dificultad": str(dif) if dif >= 1 and dif <= 5 else SIN_INDICAR,
+		"validacion": String(e.get("validacion", "pendiente")), "tipo": String(e.get("tipo", "premio")), "solo_mano": "si" if bool(e.get("solo_mano", false)) else "no",
+		"lugar": "si" if es_lugar(e) else "no"}
+
+
+## El valor (o valores) de una faceta como claves de recuento: el tamaño, «ancho×alto»; las de varios valores, cada uno.
+static func _valores_de(fc: Dictionary, nombre: String) -> Array:
+	var v: Variant = fc.get(nombre, SIN_INDICAR)
+	if nombre == "tamano":
+		return ["%d×%d" % [int(v[0]), int(v[1])]]
+	if v is Array:
+		return (v as Array).duplicate() if not (v as Array).is_empty() else [SIN_INDICAR]
+	return [String(v)]
+
+
+## Cuántas plantillas del catálogo hay con cada valor de la faceta `nombre` ({valor: n}), para que la biblioteca enseñe «Fuego · 23». Las que no tienen el dato
+## salen en «sin indicar» (así el filtro «solo con dificultad» enseña cuántas se quedarían fuera antes de vaciar la lista). {} si la faceta no existe.
+static func valores_de_faceta(nombre: String) -> Dictionary:
+	var res: Dictionary = {}
+	if not FACETAS.has(nombre):
+		return res
+	var cat: Dictionary = todos()
+	var ids: Array = cat.keys()
+	ids.sort()
+	for id in ids:
+		for v in _valores_de(facetas(cat[id]), nombre):
+			res[v] = int(res.get(v, 0)) + 1
+	return res
+
+
+## ¿Pasa la plantilla un filtro de facetas? `filtro` = {faceta: [valores aceptados]} (una faceta vacía o ausente no filtra; entre facetas, todas; dentro de una,
+## cualquiera). Para la biblioteca de la interfaz.
+static func pasa_facetas(e: Dictionary, filtro: Dictionary) -> bool:
+	var fc: Dictionary = facetas(e)
+	for nombre in filtro:
+		var aceptados: Array = filtro[nombre] if filtro[nombre] is Array else [filtro[nombre]]
+		if aceptados.is_empty():
+			continue
+		var alguno: bool = false
+		for v in _valores_de(fc, String(nombre)):
+			alguno = alguno or aceptados.has(v)
+		if not alguno:
+			return false
+	return true

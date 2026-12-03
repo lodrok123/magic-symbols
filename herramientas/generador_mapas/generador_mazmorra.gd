@@ -334,7 +334,8 @@ const ETAPAS_V2: Dictionary = {"puzles": "puzles", "combate": "puzles", "barrera
 const _FUERA_DEL_PLANO: Array[String] = ["p", "rng", "_retoques", "_enlaces_mano", "_puzles_mano", "_movidos_pedidos", "_anadidos_pedidos", "_apariciones_pedidas",
 	"huerfanos", "_foto_plano", "_plano_dado", "_foto_catalogo", "_rec", "lugares_puestos", "_lugares_cache",       # 3/12: lo de la fase 2 se recalcula de la receta en cada `generar`
 	"_usadas_barrera", "_charcas_hechas",                                                                           # 3/12: y lo de la fase 3 (se llena después del plano)
-	"_ocupado_bioma"]                                                                                               # 3/12: y lo del reparto por bioma
+	"_ocupado_bioma",                                                                                               # 3/12: y lo del reparto por bioma
+	"piezas_hechas", "quitados_hechos", "premios_hechos", "pincel_hecho"]                                          # 3/12: y lo de la fase 4 (se aplica al final de `_poblar`)
 ## Los retoques que ya no encajan (2/12): en vez de perderse con un aviso de texto, quedan aquí para que la interfaz los enseñe y se puedan recolocar.
 ## [{tipo: "movido" | "puzle" | "aparicion", clave: String (la casilla «x,y» de origen, el id de sala o el cofre), motivo: String}]
 var huerfanos: Array = []
@@ -366,6 +367,7 @@ var _barrera_de_fija: bool = false      ## 3/12: se está rehaciendo la barrera 
 func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_mano: Dictionary = {}, puzles_mano: Dictionary = {}, movidos: Dictionary = {},
 		anadidos: Array = [], apariciones: Array = [], plano: Dictionary = {}) -> Dictionary:
 	huerfanos = []
+	_reiniciar_fase4()
 	_plano_dado = {}
 	_foto_catalogo = {}
 	_apariciones_pedidas = apariciones.duplicate(true)
@@ -2157,6 +2159,8 @@ func _tallar_tramo(a: Vector2i, b: Vector2i, en_ele: bool) -> void:
 func _aplicar_retoques(retoques: Dictionary) -> void:
 	for c in retoques:
 		var t: int = LETRA.find(String(retoques[c]))
+		if t < 0 and String(retoques[c]).length() == 1 and LETRAS_TERRENO_MANO.contains(String(retoques[c])):
+			t = SUELO                               # 3/12: el pincel de terreno (g R , v) es suelo; su letra se pone al final de `_poblar` (`_pintar_a_mano`)
 		if t >= 0 and c is Vector2i:
 			_poner(c, t)
 
@@ -3300,6 +3304,7 @@ func _poblar() -> void:
 	_pintar_terreno()
 	_rotulos_de_claros()
 	_mover_inicio()                                    # 3/12: `inicio_en` (opcional): la S donde se pide, con todo lo demás ya puesto
+	_aplicar_retoques_finos()                          # 3/12 (fase 4): quitados, premios, piezas retocadas y pincel de terreno (sin las claves, nada)
 
 
 ## Las charcas de `_poblar` (paso 5), sacadas aquí el 2/12 para poder ponerlas después de los enemigos con v2 (con v1, en su sitio de siempre y sin cambios).
@@ -3496,16 +3501,18 @@ func _cabana_en(s: Dictionary, c: Vector2i, modelo: String, def: Dictionary) -> 
 
 ## Una zona con rótulo por cada claro con papel (`rotulos_claros`): la entrada, cada puzle (con su título), el campamento, la cabaña… Con `titulos_claros` («id=Título;id=Título»)
 ## se les pone nombre a mano, también a los claros sin papel. Cada zona lleva `nombre=` (sale en el diario de partida: PlayLog.zona).
+## 3/12 (fase 4): `nombres_salas` ({"id": «Título»}, cualquier algoritmo) se suma a `titulos_claros` y manda sobre él (`nombres_de_salas`). Sin `rotulos_claros`,
+## pero con rótulo en el mapa (`rotulo`), las salas de `nombres_salas` llevan su zona con rótulo y las demás no (los mapas de antes no tienen la clave: igual que siempre).
 func _rotulos_de_claros() -> void:
-	if not bool(p.get("rotulos_claros", false)):
+	var todas: bool = bool(p.get("rotulos_claros", false))
+	var nuevos: Dictionary = _nombres_nuevos()
+	if not todas and (nuevos.is_empty() or not bool(p["rotulo"])):
 		return
-	var manual: Dictionary = {}
-	for par in String(p.get("titulos_claros", "")).split(";", false):
-		var kv: PackedStringArray = par.split("=", true, 1)
-		if kv.size() == 2 and kv[0].strip_edges().is_valid_int():
-			manual[kv[0].strip_edges().to_int()] = kv[1].strip_edges()
+	var manual: Dictionary = nombres_de_salas()
 	for s in _vivas():
 		var id: int = int(s["id"])
+		if not todas and not nuevos.has(id):
+			continue
 		var rol: String = String(s["rol"])
 		var titulo: String = String(manual.get(id, ""))
 		var nombre: String = "claro_%d" % id
@@ -5338,6 +5345,8 @@ func _resultado() -> Dictionary:
 		"cabana": _cabana_hecha, "movidos": movidos_hechos, "movidos_pedidos": _movidos_pedidos, "anadidos": anadidos_hechos, "apariciones": apariciones_hechas, "salas_enlazables": _salas_enlazables(),
 		"plano": _plano_dado, "huerfanos": huerfanos,       # 2/12: el plano congelado con que se generó ({} = desde la semilla; el exportador lo guarda en `; plano`) y los retoques que no encajan
 		"lugares": lugares_puestos,                         # 3/12: los lugares únicos estampados ({plantilla, sala, inst, rect, marco, desplaza}; el exportador pone su `; pide_escena`)
+		# 3/12 (fase 4): lo que se ha aplicado de cada retoque nuevo (lo que no, está en `huerfanos`) y los nombres de las salas (de `titulos_claros` y `nombres_salas`).
+		"piezas_hechas": piezas_hechas, "quitados_hechos": quitados_hechos, "premios_hechos": premios_hechos, "pincel_hecho": pincel_hecho, "nombres_salas": nombres_de_salas(),
 
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
 			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},
@@ -7763,3 +7772,883 @@ func _mapa_de_plantilla(id: String, opciones: Dictionary, error_txt: String) -> 
 	errores = er
 	m0["plantilla"] = info
 	return m0
+
+
+# =====================================================================================================================
+#  Fase 4 (3/12, docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md, paso 4): RETOQUES MENORES DESDE EL GENERADOR, sin abrir el texto ni hornear.
+#  Prueba: herramientas/prueba_generador_retoques.gd.
+#
+#  Todo va en claves NUEVAS de los parámetros (no están en `parametros_defecto()`; se leen con `p.get`): viajan en la línea `; generador {…}` del .txt como lo de
+#  las fases 1-3, así que sobreviven a guardar, exportar, volver a abrir y regenerar con el plano fijado. Se aplican AL FINAL de `_poblar` (con todo ya puesto,
+#  movido y añadido) y sin tocar el dado: un mapa sin estas claves sale igual, bit a bit. Lo que deja de encajar va a `huerfanos` con su motivo (nunca se tira).
+#
+#  IDS ESTABLES (`id_estable(objeto)` los da para cualquier objeto de la vista):
+#    · pieza de un puzle o de un lugar: su id de pieza con el prefijo de la sala, `cats<sala>[b…]_<id local>` con v2. (Con v1 es `cat<n>_…` y depende del orden
+#      en que se estamparon los puzles: con v1 un retoque de pieza puede quedarse huérfano si cambia el reparto.)
+#    · lo que puso el generador (enemigos, jarrones, braseros, recolectables, fuentes, cofres): `x,y:tipo` = la casilla donde lo PUSO el generador (antes de
+#      moverlo a mano: la misma clave que usan `movidos` y `apariciones`) y el tipo de objeto de la vista (guerrero, jarron, recolectable, fuente…).
+#    · lo añadido a mano: `a<n>` (su número en `anadidos`, como en `apariciones`).
+#    · un cofre, para `premios`: su id de pieza (`objeto["id"]`: `tesoro`, `cofre_llave`, `camp1_cofre`, `jefe1_cofre`…).
+#    · una sala: `sala:<id>` (para `origen_de` y `enlaces_de`).
+#
+#  CLAVES NUEVAS:
+#    `piezas_mano` ({id_pieza: {"en": [x, y]?, "claves": {clave: valor}?}}): mover una pieza de puzle a otra casilla DENTRO de su sala y/o cambiar sus claves
+#        (valor "" = quitar la clave: la pieza usa su valor de serie). Las claves se validan con la tabla CLAVES de escenas/puzle.gd, leída de allí (ver
+#        `esquema_claves`), y con su mismo lector de valores. Lo que otras líneas de la misma plantilla citan de la casilla de la pieza en `de=` y `enlaces=` (listas
+#        de casillas de piezas) o en `casilla(x,y)` se lleva con ella; si la casilla forma parte de un área o un recorrido (`celdas=`, `camino=`, `rieles=`, `sala=`,
+#        `ruta=`, un rango `x0,y0..x1,y1` del que saldría…), se rechaza con el motivo: eso no se sabe rehacer sin tocar la plantilla.
+#    `quitados` ([id, …] con ids `x,y:tipo`): quitar enemigos, jarrones, braseros, recolectables (un sitio de su zona), fuentes y cofres comunes que puso el
+#        generador. NO piezas de puzle, cierres (puertas, cerrojos, barreras), inicio ni salidas, ni lo de un campamento o una sala del jefe; ni el último enemigo
+#        de una sala con vigía, ni algo enlazado a un cofre que aparece (primero se quita el enlace).
+#    `premios` ({id_cofre: premio}): el premio del cofre del tesoro, el de la llave y los repartidos (campamento, jefe…), uno de `premios_posibles(id)` (el mismo
+#        catálogo que los cofres añadidos: COFRES y, para los comunes, también los de `cofres_variados`). No los de una plantilla (eso es `piezas_mano` con `da=`)
+#        ni los añadidos a mano (su premio va en `anadidos`).
+#    `nombres_salas` ({"id de sala": "Título"}): el nombre de una sala, con cualquier algoritmo. Sustituye a `titulos_claros` («id=Título;…», que se sigue
+#        leyendo en los mapas viejos; si los dos nombran la misma sala, manda `nombres_salas`; "" le quita el nombre). Sale como rótulo al entrar en la sala si el
+#        mapa lleva `rotulos_claros` (como siempre) o, sin él, si el mapa lleva rótulo (`rotulo`): entonces solo las salas con nombre.
+#  Y en los retoques de siempre (`retoques`, la línea `; retoques`), además de `#`, `.` y `~`, el PINCEL DE TERRENO: `g` camino, `R` losa, `,` hierba y `v` hierba
+#  alta. La casilla pasa a suelo antes de poblar y su letra se pone al final, ENCIMA de la que puso `_pintar_terreno` o el suelo del bosque (que van antes y la
+#  pisarían: comprobado, `_pintar_terreno` escribe en `letras` toda casilla de suelo sin letra). Si al final hay algo encima (la S, un goblin, un brasero…) o ya
+#  no es suelo, va a `huerfanos`. (Un `.` pintado a mano sigue como siempre: el terreno automático puede volver a pintarlo.)
+#
+#  CONSULTAS para la interfaz (después de `generar`): `id_estable(objeto)`, `claves_de_pieza(id)`, `premios_posibles(id_cofre)`, `origen_de(id o casilla)`,
+#  `enlaces_de(id)`, `nombres_de_salas()`, y las estáticas `esquema_claves(tipo)` y `validar_clave(tipo, clave, valor)`.
+# =====================================================================================================================
+
+const LETRAS_TERRENO_MANO: String = "gR,v"      ## 3/12: las letras del pincel de terreno: camino, losa, hierba, hierba alta
+## 3/12: lo que se puede quitar, por tipo de objeto de la vista: los enemigos, jarrones, braseros, recolectables, fuentes y cofres comunes.
+const QUITABLES: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino", "goblin_escudo",
+	"goblin_coraza", "compana", "coca", "dragon_jefe", "jarron", "brasero", "recolectable", "fuente", "cofre_comun"]
+## 3/12: claves de pieza cuyas casillas son las de OTRAS piezas (contador de braseros, enlaces de vetas…): si una cita la casilla de la pieza movida, la cita la sigue.
+## Las demás claves de casillas (celdas, sala, camino, rieles, ruta, canal, bloque, en, pozas…) son áreas o recorridos: si citan la casilla, se rechaza el movimiento.
+const CLAVES_QUE_SIGUEN: Array[String] = ["de", "enlaces"]
+## 3/12: las letras de suelo que una pieza movida o el pincel pueden pisar (las demás letras son cosas: la S, goblins, braseros, el cauce…).
+const LETRAS_SUELO: String = "gR,vb"
+
+var piezas_hechas: Dictionary = {}      ## 3/12: id de pieza → {de: Vector2i, en: Vector2i, claves: {}}: lo de `piezas_mano` que se ha aplicado
+var quitados_hechos: Array = []         ## 3/12: los ids de `quitados` que se han quitado de verdad
+var premios_hechos: Dictionary = {}     ## 3/12: id de cofre → premio que se le ha puesto
+var pincel_hecho: Dictionary = {}       ## 3/12: casilla → letra del pincel de terreno que ha quedado puesta
+static var _puzle_gd: Script = null     ## 3/12: escenas/puzle.gd, cargado la primera vez que hace falta (su tabla CLAVES y su lector de valores)
+
+
+func _reiniciar_fase4() -> void:
+	piezas_hechas = {}
+	quitados_hechos = []
+	premios_hechos = {}
+	pincel_hecho = {}
+
+
+## escenas/puzle.gd: se carga en tiempo de ejecución (no con preload) para no atar la compilación del generador a la del juego.
+static func _script_puzle() -> Script:
+	if _puzle_gd == null:
+		_puzle_gd = load("res://escenas/puzle.gd")
+	return _puzle_gd
+
+
+static func _tabla_claves() -> Dictionary:
+	return _script_puzle().get_script_constant_map().get("CLAVES", {})
+
+
+## Las claves que admite un tipo de pieza y su clase («f», «b», «celdas», «s:a|b», «id», «flag», «da»…), tal como las lee el juego (Puzle3D.CLAVES, con sus
+## alias de tipo). {} si el tipo no existe.
+static func esquema_claves(tipo: String) -> Dictionary:
+	var alias: Dictionary = _script_puzle().get_script_constant_map().get("ALIAS_TIPO", {})
+	return (_tabla_claves().get(String(alias.get(tipo, tipo)), {}) as Dictionary).duplicate()
+
+
+## "" si `clave=valor` vale para una pieza de ese tipo (la clave existe y el valor es de su clase, con el mismo lector que el juego: `Puzle3D._valor`); si no, por qué.
+static func validar_clave(tipo: String, clave: String, valor: String) -> String:
+	var alias: Dictionary = _script_puzle().get_script_constant_map().get("ALIAS_TIPO", {})
+	var tabla: Dictionary = _tabla_claves()
+	var tipo_n: String = String(alias.get(tipo, tipo))
+	if not tabla.has(tipo_n):
+		return "el tipo de pieza «%s» no está en escenas/puzle.gd." % tipo
+	var esquema: Dictionary = tabla[tipo_n]
+	if not esquema.has(clave):
+		return "la pieza «%s» no tiene la clave «%s» (valen: %s)." % [tipo, clave, ", ".join(PackedStringArray(esquema.keys())) if not esquema.is_empty() else "ninguna"]
+	var r: Variant = _script_puzle().call("_valor", String(esquema[clave]), valor)
+	if r is Array and (r as Array).size() >= 3 and not bool(r[0]):
+		return "%s=%s: %s." % [clave, valor, String(r[2])]
+	return ""
+
+
+static func _tokens(l: String) -> PackedStringArray:
+	return l.substr(1).strip_edges().split(" ", false)
+
+
+## El valor de `clave=` en una línea partida ("" si no la lleva).
+static func _valor_en(t: PackedStringArray, clave: String) -> String:
+	for k in range(2, t.size()):
+		if t[k].begins_with(clave + "="):
+			return t[k].substr(clave.length() + 1)
+	return ""
+
+
+static func _con_clave(t: PackedStringArray, clave: String, valor: String) -> PackedStringArray:
+	for k in range(5, t.size()):
+		if t[k].begins_with(clave + "="):
+			t[k] = clave + "=" + valor
+			return t
+	t.append(clave + "=" + valor)
+	return t
+
+
+static func _sin_clave(t: PackedStringArray, clave: String) -> PackedStringArray:
+	for k in range(t.size() - 1, 4, -1):
+		if t[k].begins_with(clave + "="):
+			t.remove_at(k)
+	return t
+
+
+## «x,y+x0,y0..x1,y1» → todas sus casillas.
+static func _celdas_txt(v: String) -> Array:
+	var res: Array = []
+	for trozo in v.split("+", false):
+		var ext: PackedStringArray = String(trozo).split("..")
+		var a: PackedStringArray = ext[0].split(",")
+		if a.size() != 2 or not a[0].is_valid_int() or not a[1].is_valid_int():
+			continue
+		var c0: Vector2i = Vector2i(a[0].to_int(), a[1].to_int())
+		var c1: Vector2i = c0
+		if ext.size() == 2:
+			var b: PackedStringArray = ext[1].split(",")
+			if b.size() == 2 and b[0].is_valid_int() and b[1].is_valid_int():
+				c1 = Vector2i(b[0].to_int(), b[1].to_int())
+		for y in range(mini(c0.y, c1.y), maxi(c0.y, c1.y) + 1):
+			for x in range(mini(c0.x, c1.x), maxi(c0.x, c1.x) + 1):
+				res.append(Vector2i(x, y))
+	return res
+
+
+## Un valor de clave dado por la interfaz o por el JSON del .txt, como texto de línea `; pieza` (3.0 → «3», true → «si»).
+static func _valor_txt(v: Variant) -> String:
+	if v is bool:
+		return "si" if v else "no"
+	if v is float and v == floorf(v) and absf(v) < 1.0e9:
+		return str(int(v))
+	return str(v)
+
+
+## «x,y:tipo» → [Vector2i(x, y), tipo]; [] si no tiene esa forma.
+static func _partir_id_generador(id: String) -> Array:
+	var dos: PackedStringArray = id.split(":", true, 1)
+	if dos.size() != 2:
+		return []
+	var xy: PackedStringArray = dos[0].split(",")
+	if xy.size() != 2 or not xy[0].is_valid_int() or not xy[1].is_valid_int() or dos[1] == "":
+		return []
+	return [Vector2i(xy[0].to_int(), xy[1].to_int()), dos[1]]
+
+
+## El sitio en `lineas` de la pieza con ese id (-1 si no está).
+func _linea_de_pieza(id: String) -> int:
+	for i in range(lineas.size()):
+		var t: PackedStringArray = _tokens(lineas[i])
+		if t.size() >= 5 and t[0] == "pieza" and t[1] == id:
+			return i
+	return -1
+
+
+func _casilla_de_pieza(id: String) -> Vector2i:
+	var i: int = _linea_de_pieza(id)
+	if i < 0:
+		return Vector2i(-1, -1)
+	var t: PackedStringArray = _tokens(lineas[i])
+	return Vector2i(t[3].to_int(), t[4].to_int())
+
+
+## El prefijo de la instancia de plantilla de una pieza (`cats4_luces` → `cats4`, `cats4b_x` → `cats4b`, `cat3_x` → `cat3`); "" si no es de plantilla.
+static func _instancia(id: String) -> String:
+	var m: RegExMatch = RegEx.create_from_string("^(cats\\d+[a-z]?|cat\\d+)_").search(id)
+	return m.get_string(1) if m != null else ""
+
+
+## Lo de la fase 4 que traen los parámetros, con tipos limpios (el JSON del .txt trae los números como decimales; la interfaz puede pasar Vector2i). Normaliza
+## `p` en su sitio (solo las claves que existen) para que la línea `; generador` lo guarde igual: listas [x, y], textos.
+func _leer_fase4() -> Dictionary:
+	var res: Dictionary = {"piezas": {}, "quitados": [], "premios": {}, "nombres": {}}
+	var pm: Variant = p.get("piezas_mano")
+	if pm is Dictionary:
+		for id in pm:
+			var d: Variant = pm[id]
+			if not d is Dictionary:
+				continue
+			var ent: Dictionary = {}
+			var en: Variant = (d as Dictionary).get("en")
+			if en is Vector2i:
+				en = [(en as Vector2i).x, (en as Vector2i).y]
+			if en is Array and (en as Array).size() >= 2:
+				ent["en"] = [int(en[0]), int(en[1])]
+			var cl: Variant = (d as Dictionary).get("claves", {})
+			if cl is Dictionary and not (cl as Dictionary).is_empty():
+				var cl2: Dictionary = {}
+				for k in cl:
+					cl2[String(k)] = _valor_txt(cl[k])
+				ent["claves"] = cl2
+			res["piezas"][String(id)] = ent
+		p["piezas_mano"] = (res["piezas"] as Dictionary).duplicate(true)
+	var qu: Variant = p.get("quitados")
+	if qu is Array:
+		for x in qu:
+			if not (res["quitados"] as Array).has(String(x)):
+				res["quitados"].append(String(x))
+		p["quitados"] = (res["quitados"] as Array).duplicate()
+	var pr: Variant = p.get("premios")
+	if pr is Dictionary:
+		for k in pr:
+			res["premios"][String(k)] = String(pr[k])
+		p["premios"] = (res["premios"] as Dictionary).duplicate()
+	var ns: Variant = p.get("nombres_salas")
+	if ns is Dictionary:
+		for k in ns:
+			res["nombres"][str(int(String(k).to_int())) if String(k).is_valid_int() else String(k)] = String(ns[k]).strip_edges()
+		p["nombres_salas"] = (res["nombres"] as Dictionary).duplicate()
+	return res
+
+
+## Lo último de `_poblar`: quitar, premios, piezas retocadas, pincel de terreno y los nombres que ya no tienen sala. Sin las claves, no hace nada.
+func _aplicar_retoques_finos() -> void:
+	var f4: Dictionary = _leer_fase4()
+	for id in f4["quitados"]:
+		var motivo: String = _quitar(String(id))
+		if motivo == "":
+			quitados_hechos.append(String(id))
+		else:
+			avisos.append("No se quita «%s»: %s" % [String(id), motivo])
+			huerfanos.append({"tipo": "quitado", "clave": String(id), "motivo": motivo})
+	var ids_premio: Array = (f4["premios"] as Dictionary).keys()
+	ids_premio.sort()
+	for id in ids_premio:
+		var motivo_p: String = _poner_premio(String(id), String(f4["premios"][id]))
+		if motivo_p != "":
+			avisos.append("El premio del cofre «%s» no se cambia: %s" % [String(id), motivo_p])
+			huerfanos.append({"tipo": "premio", "clave": String(id), "premio": String(f4["premios"][id]), "motivo": motivo_p})
+	var ids_pieza: Array = (f4["piezas"] as Dictionary).keys()
+	ids_pieza.sort()
+	for id in ids_pieza:
+		var motivo_z: String = _retocar_pieza(String(id), f4["piezas"][id])
+		if motivo_z != "":
+			avisos.append("La pieza «%s» no se retoca: %s" % [String(id), motivo_z])
+			huerfanos.append({"tipo": "pieza", "clave": String(id), "pedido": (f4["piezas"][id] as Dictionary).duplicate(true), "motivo": motivo_z})
+	_pintar_a_mano()
+	for k in f4["nombres"]:
+		if String(k).is_valid_int() and _sala_por_id(String(k).to_int()).is_empty():
+			huerfanos.append({"tipo": "nombre", "clave": String(k), "nombre": String(f4["nombres"][k]), "motivo": "la sala ya no existe"})
+
+
+# --- Quitar lo que puso el generador -------------------------------------------------------------------------------------
+
+func _hay_objeto_en(c: Vector2i) -> bool:
+	for o in objetos:
+		if (o["c"] as Vector2i) == c:
+			return true
+	return false
+
+
+## Quita lo que nombra `id` («x,y:tipo»). "" si se ha quitado; si no, por qué (y no ha tocado nada).
+func _quitar(id: String) -> String:
+	var dt: Array = _partir_id_generador(id)
+	if dt.is_empty():
+		return "no es un id de algo que pone el generador («x,y:tipo»)."
+	var tipo: String = dt[1]
+	if not QUITABLES.has(tipo):
+		return "«%s» no se puede quitar (solo enemigos, jarrones, braseros, recolectables, fuentes y cofres comunes que puso el generador)." % tipo
+	var c: Vector2i = movidos_hechos.get(dt[0], dt[0])
+	var o: Dictionary = {}
+	for x in objetos:
+		if (x["c"] as Vector2i) == c and String(x["tipo"]) == tipo and not (x as Dictionary).has("anadido") and not String(x["id"]).begins_with("cat"):
+			o = x
+			break
+	if o.is_empty():
+		return "ya no hay %s en (%d, %d) (el mapa ha cambiado)." % [tipo, c.x, c.y]
+	var s: Dictionary = _sala_por_id(sala_en(c))
+	if String(o["id"]).begins_with("camp") or String(o["id"]).begins_with("jefe") or (not s.is_empty() and (String(s["rol"]) == "campamento" or String(s["rol"]) == "jefe")):
+		return "es parte de un campamento o de la sala del jefe: esas salas van enteras (se vacía la sala o se cambia su papel)."
+	for ap in apariciones_hechas:
+		if (ap.get("de", []) as Array).has(c) or (ap.get("c", Vector2i(-1, -1)) as Vector2i) == c:
+			return "está enlazado a un cofre que aparece (pincel «enlazar»): quita antes ese enlace."
+	for en in enlaces:
+		if bool(en.get("aparece", false)) and ((en["de"] as Vector2i) == c or (en["a"] as Vector2i) == c):
+			return "está enlazado a un cofre que aparece (pincel «enlazar»): quita antes ese enlace."
+	if TIPOS_DE_VIGIA.has(tipo):
+		for l in lineas:
+			var t: PackedStringArray = _tokens(l)
+			if t.size() < 5 or t[0] != "pieza" or t[2] != "vigia":
+				continue
+			var area: Array = _celdas_txt(_valor_en(t, "de"))
+			if not area.has(c):
+				continue
+			var quedan: int = 0
+			for x in objetos:
+				if x != o and TIPOS_DE_VIGIA.has(String(x["tipo"])) and area.has(x["c"]):
+					quedan += 1
+			if quedan == 0:
+				return "es el último enemigo que cuenta el vigía «%s»: su sala no se abriría nunca (deja al menos uno o vacía la sala)." % t[1]
+	objetos.erase(o)
+	var letra_de: Dictionary = {"guerrero": "W", "arquero": "A", "brasero": "T", "elemental": "G"}
+	if String(letras.get(c, "")) == String(letra_de.get(tipo, "-")):
+		letras.erase(c)
+	if tipo == "recolectable":
+		_quitar_sitio(c)
+	else:
+		var piezas_tipo: Array = [tipo]
+		if tipo == "fuente":
+			piezas_tipo = [String(o.get("pieza", ""))]
+		elif tipo == "cofre_comun":
+			piezas_tipo = ["cofre"]
+		elif tipo == "elemental":
+			piezas_tipo = ["elemental_jefe"]
+		for i in range(lineas.size() - 1, -1, -1):
+			var t2: PackedStringArray = _tokens(lineas[i])
+			if t2.size() >= 5 and t2[0] == "pieza" and piezas_tipo.has(t2[2]) and t2[3].to_int() == c.x and t2[4].to_int() == c.y and not t2[1].begins_with("cat"):
+				lineas.remove_at(i)
+		for i in range(fuentes_hechas.size() - 1, -1, -1):
+			if (fuentes_hechas[i]["c"] as Vector2i) == c:
+				fuentes_hechas.remove_at(i)
+	if not _hay_objeto_en(c):
+		_ocupada.erase(c)
+		_bloqueos.erase(c)
+	if not s.is_empty() and TIPOS_ENEMIGO.has(tipo):
+		s["enemigos"] = maxi(0, int(s["enemigos"]) - 1)
+	return ""
+
+
+## Quita un sitio candidato de recolectable de la pieza `rec_zona_<sala>` que lo lleva (si la zona se queda sin sitios, la pieza se va; su `min`/`max` se acotan).
+func _quitar_sitio(c: Vector2i) -> void:
+	var txt: String = "%d,%d" % [c.x, c.y]
+	for i in range(lineas.size()):
+		var t: PackedStringArray = _tokens(lineas[i])
+		if t.size() < 5 or t[0] != "pieza" or t[2] != "zona_recolectables":
+			continue
+		var sitios: PackedStringArray = _valor_en(t, "sitios").split("+", false)
+		if not sitios.has(txt):
+			continue
+		sitios.remove_at(sitios.find(txt))
+		for z in zonas_recolectables:
+			if String(z["id"]) == t[1]:
+				(z["sitios"] as Array).erase(c)
+				z["max"] = mini(int(z["max"]), sitios.size())
+				z["min"] = mini(int(z["min"]), int(z["max"]))
+		if sitios.is_empty():
+			lineas.remove_at(i)
+			zonas_recolectables = zonas_recolectables.filter(func(z: Dictionary) -> bool: return String(z["id"]) != t[1])
+		else:
+			var xy: PackedStringArray = sitios[0].split(",")
+			t[3] = xy[0]
+			t[4] = xy[1]
+			t = _con_clave(t, "sitios", "+".join(sitios))
+			var maximo: int = mini(_valor_en(t, "max").to_int(), sitios.size())
+			t = _con_clave(t, "max", str(maximo))
+			t = _con_clave(t, "min", str(mini(_valor_en(t, "min").to_int(), maximo)))
+			lineas[i] = "; " + " ".join(t)
+		break
+	recolectables_hechos = recolectables_hechos.filter(func(r: Dictionary) -> bool: return (r["c"] as Vector2i) != c)
+
+
+# --- Premios -------------------------------------------------------------------------------------------------------------
+
+## Los premios que se le pueden poner al cofre `id_cofre` (su id de pieza): [{premio, titulo}]. Según su modelo: épico y legendario, los de COFRES; los demás
+## (tesoro, llave, comunes), los comunes de COFRES más los de `cofres_variados` del bioma del mapa, sin repetir. [] si no es un cofre que se pueda cambiar
+## (de plantilla, añadido a mano o que no está). Llamar después de `generar`.
+func premios_posibles(id_cofre: String) -> Array:
+	var res: Array = []
+	if id_cofre.begins_with("cat") or id_cofre.begins_with("cofre_m"):
+		return res
+	var i: int = _linea_de_pieza(id_cofre)
+	if i < 0:
+		return res
+	var t: PackedStringArray = _tokens(lineas[i])
+	if t[2] != "cofre":
+		return res
+	var modelo: String = _valor_en(t, "modelo")
+	if modelo == "epico" or modelo == "legendario":
+		var dic: Dictionary = COFRES[modelo]["premios"]
+		for k in dic:
+			res.append({"premio": String(k), "titulo": String(dic[k])})
+		return res
+	var vistos: Dictionary = {}
+	for q in (COFRES["comun"]["premios"] as Array) + premios_variados():
+		if not vistos.has(String(q)):
+			vistos[String(q)] = true
+			res.append({"premio": String(q), "titulo": String(q).replace("+", " y ").replace(":", " ×")})
+	return res
+
+
+func _poner_premio(id: String, premio: String) -> String:
+	if id.begins_with("cat"):
+		return "es un cofre de una plantilla: su premio se cambia en la pieza (retoque de pieza, clave da=)."
+	if id.begins_with("cofre_m"):
+		return "es un cofre añadido a mano: su premio va con él."
+	var i: int = _linea_de_pieza(id)
+	if i < 0:
+		return "ese cofre ya no está en el mapa."
+	var t: PackedStringArray = _tokens(lineas[i])
+	if t[2] != "cofre":
+		return "«%s» no es un cofre." % id
+	var vale: bool = false
+	for d in premios_posibles(id):
+		vale = vale or String(d["premio"]) == premio
+	if not vale:
+		return "«%s» no es un premio de este cofre (ver `premios_posibles`)." % premio
+	if _valor_en(t, "modelo") == "legendario":
+		if premio.begins_with("glifo:"):
+			t = _con_clave(t, "glifo", premio.substr(6))
+		else:
+			t = _sin_clave(t, "glifo")
+			t = _con_clave(t, "da", (JEFE_DA if id.begins_with("jefe") else String(COFRES["legendario"]["da"])) + "+" + premio)
+	else:
+		t = _con_clave(t, "da", premio)
+	lineas[i] = "; " + " ".join(t)
+	premios_hechos[id] = premio
+	return ""
+
+
+# --- Piezas de un puzle --------------------------------------------------------------------------------------------------
+
+## Lo que la interfaz necesita para el formulario de una pieza: {id, tipo, en: Vector2i, sala, claves: {clave: texto} (las de ahora), esquema: {clave: clase}
+## (lo que admite, de escenas/puzle.gd), retocable (es de una plantilla), retocada (lleva retoque), en_muro}. {} si no hay pieza con ese id. Después de `generar`.
+func claves_de_pieza(id: String) -> Dictionary:
+	var i: int = _linea_de_pieza(id)
+	if i < 0:
+		return {}
+	var t: PackedStringArray = _tokens(lineas[i])
+	var claves: Dictionary = {}
+	for k in range(5, t.size()):
+		var kv: PackedStringArray = t[k].split("=", true, 1)
+		if kv.size() == 2:
+			claves[kv[0]] = kv[1]
+	var c: Vector2i = Vector2i(t[3].to_int(), t[4].to_int())
+	return {"id": id, "tipo": t[2], "en": c, "sala": sala_en(c), "claves": claves, "esquema": esquema_claves(t[2]), "retocable": _instancia(id) != "",
+		"retocada": piezas_hechas.has(id), "en_muro": _tipo(c) == MURO}
+
+
+## Aplica el retoque de una pieza (mover y/o claves) y lo valida como un estampado: conexión, tierra y `_resoluble`. "" si queda; si no, deshace y dice por qué.
+func _retocar_pieza(id: String, pedido: Dictionary) -> String:
+	if _instancia(id) == "":
+		return "no es una pieza de un puzle ni de un lugar (lo demás se mueve con «mover» o se quita)."
+	var i: int = _linea_de_pieza(id)
+	if i < 0:
+		return "la pieza ya no está en el mapa (su puzle ya no está en esa sala o ha cambiado de plantilla)."
+	var foto: Array = [lineas.duplicate(), objetos.duplicate(true), _ocupada.duplicate(), _activadores.duplicate(true), enlaces.duplicate(true), letras.duplicate(), _bloqueos.duplicate()]
+	var t: PackedStringArray = _tokens(lineas[i])
+	var de: Vector2i = Vector2i(t[3].to_int(), t[4].to_int())
+	var hecho: Dictionary = {"de": de, "en": de, "claves": {}}
+	var motivo: String = ""
+	if pedido.has("en"):
+		var a: Vector2i = Vector2i(int(pedido["en"][0]), int(pedido["en"][1]))
+		if a != de:
+			motivo = _mover_pieza(id, de, a)
+			hecho["en"] = a
+	if motivo == "" and pedido.has("claves"):
+		motivo = _cambiar_claves(id, pedido["claves"])
+		hecho["claves"] = (pedido["claves"] as Dictionary).duplicate()
+	if motivo == "" and ((_componentes()[1] as Array).size() > 1 or (_componentes(true, _bloqueos)[1] as Array).size() > 1 or not _resoluble()):
+		motivo = "dejaría el mapa partido o sin solución (algo que hay que tocar quedaría donde no se llega)."
+	if motivo != "":
+		lineas = foto[0]
+		objetos = foto[1]
+		_ocupada = foto[2]
+		_activadores = foto[3]
+		enlaces = foto[4]
+		letras = foto[5]
+		_bloqueos = foto[6]
+		return motivo
+	piezas_hechas[id] = hecho
+	return ""
+
+
+func _mover_pieza(id: String, de: Vector2i, a: Vector2i) -> String:
+	var s: Dictionary = _sala_por_id(sala_en(de))
+	if s.is_empty():
+		return "la pieza no está en ninguna sala."
+	if not (s["rect"] as Rect2i).has_point(a):
+		return "(%d, %d) está fuera de su sala: una pieza solo se mueve dentro de la suya." % [a.x, a.y]
+	var en_muro: bool = _tipo(de) == MURO                  # las trampas de pared van metidas en el muro: se mueven a otro muro
+	if _tipo(a) != (MURO if en_muro else SUELO) or precipicio.has(a):
+		return "(%d, %d) no es %s." % [a.x, a.y, "muro (la pieza va metida en la pared)" if en_muro else "suelo"]
+	if a == inicio or (letras.has(a) and not LETRAS_SUELO.contains(String(letras[a]))):
+		return "en (%d, %d) ya hay otra cosa (letra «%s»)." % [a.x, a.y, String(letras.get(a, "S"))]
+	if _bloqueos.has(a) or _hay_objeto_en(a) or _casilla_con_pieza(a):
+		return "en (%d, %d) ya hay otra cosa." % [a.x, a.y]
+	# Las citas de la casilla en las líneas: las de la misma plantilla en `de=`/`enlaces=`/`casilla()` la siguen; un área o un recorrido que la pierde, no se sabe rehacer.
+	var inst: String = _instancia(id)
+	var nuevas: PackedStringArray = lineas.duplicate()
+	for j in range(nuevas.size()):
+		var tj: PackedStringArray = _tokens(nuevas[j])
+		if tj.size() < 2 or (tj[0] != "pieza" and tj[0] != "puzle"):
+			continue
+		var r: Array = _rehacer_citas(tj, de, a, tj[1].begins_with(inst + "_"))
+		if not bool(r[0]):
+			return String(r[1])
+		nuevas[j] = "; " + " ".join(r[1] as PackedStringArray)
+	var i: int = -1
+	for j in range(nuevas.size()):
+		var tj2: PackedStringArray = _tokens(nuevas[j])
+		if tj2.size() >= 5 and tj2[0] == "pieza" and tj2[1] == id:
+			i = j
+	var t: PackedStringArray = _tokens(nuevas[i])
+	t[3] = str(a.x)
+	t[4] = str(a.y)
+	nuevas[i] = "; " + " ".join(t)
+	lineas = nuevas
+	for o in objetos:
+		if String(o["id"]) == id:
+			o["c"] = a
+	# Una pieza sobre una letra de la plantilla (el brasero `a` del relé está en una `T`): la letra, su dibujo y su bloqueo van con ella; si no, quedarían dos braseros.
+	var letra_vieja: String = String(letras.get(de, ""))
+	if letra_vieja != "" and not LETRAS_SUELO.contains(letra_vieja):
+		letras[a] = letra_vieja
+		letras.erase(de)
+		for o in objetos:
+			if (o["c"] as Vector2i) == de and String(o["id"]) == inst:
+				o["c"] = a
+		if _bloqueos.has(de):
+			_bloqueos.erase(de)
+			_bloqueos[a] = true
+	_ocupar(a)
+	for k in _activadores:
+		var act: Dictionary = _activadores[k]
+		if (act["pos"] as Vector2i) == de:
+			act["pos"] = a
+		var cs: Array = act["celdas"]
+		for n in range(cs.size()):
+			if (cs[n] as Vector2i) == de:
+				cs[n] = a
+	for en in enlaces:
+		if (en["de"] as Vector2i) == de:
+			en["de"] = a
+	return ""
+
+
+func _casilla_con_pieza(c: Vector2i) -> bool:
+	for l in lineas:
+		var t: PackedStringArray = _tokens(l)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].to_int() == c.x and t[4].to_int() == c.y and t[3].is_valid_int():
+			return true
+	return false
+
+
+## Las casillas que una línea cita de `de` (la casilla de la pieza que se mueve a `a`). Devuelve [true, línea rehecha] o [false, motivo].
+func _rehacer_citas(t: PackedStringArray, de: Vector2i, a: Vector2i, misma: bool) -> Array:
+	var es_pieza: bool = t[0] == "pieza" and t.size() >= 5
+	var esquema: Dictionary = esquema_claves(t[2]) if es_pieza else {}
+	var casilla: RegEx = RegEx.create_from_string("casilla\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*\\)")
+	for k in range(5 if es_pieza else 2, t.size()):
+		var kv: PackedStringArray = t[k].split("=", true, 1)
+		if kv.size() != 2:
+			continue
+		var valor: String = kv[1]
+		if valor.contains("casilla("):
+			var res: String = ""
+			var desde: int = 0
+			for m in casilla.search_all(valor):
+				var c: Vector2i = Vector2i(m.get_string(1).to_int(), m.get_string(2).to_int())
+				var trozo: String = m.get_string()
+				if c == de:
+					if not misma:
+						return [false, "«%s» (otra parte del mapa) mira la casilla (%d, %d): no se sabe rehacer." % [t[1], de.x, de.y]]
+					trozo = "casilla(%d,%d)" % [a.x, a.y]
+				res += valor.substr(desde, m.get_start() - desde) + trozo
+				desde = m.get_end()
+			t[k] = kv[0] + "=" + res + valor.substr(desde)
+			continue
+		if not es_pieza or String(esquema.get(kv[0], "")) != "celdas":
+			continue
+		var trozos: PackedStringArray = valor.split("+", false)
+		var cambia: bool = false
+		for n in range(trozos.size()):
+			var tr: String = trozos[n]
+			if tr.contains(".."):
+				var area: Array = _celdas_txt(tr)
+				if area.has(de) and not area.has(a):
+					return [false, "la casilla (%d, %d) está dentro de «%s=» de «%s» (un área) y (%d, %d) no: la pieza no puede salir de ella." % [de.x, de.y, kv[0], t[1], a.x, a.y]]
+				continue
+			var xy: PackedStringArray = tr.split(",")
+			if xy.size() == 2 and xy[0].to_int() == de.x and xy[1].to_int() == de.y:
+				if misma and CLAVES_QUE_SIGUEN.has(kv[0]):
+					trozos[n] = "%d,%d" % [a.x, a.y]
+					cambia = true
+				else:
+					return [false, "«%s=» de «%s» cita la casilla (%d, %d) como parte de un área o un recorrido: no se sabe rehacer sin tocar la plantilla." % [kv[0], t[1], de.x, de.y]]
+		if cambia:
+			t[k] = kv[0] + "=" + "+".join(trozos)
+	return [true, t]
+
+
+func _cambiar_claves(id: String, claves: Dictionary) -> String:
+	var i: int = _linea_de_pieza(id)
+	var t: PackedStringArray = _tokens(lineas[i])
+	var esquema: Dictionary = esquema_claves(t[2])
+	var ks: Array = claves.keys()
+	ks.sort()
+	for k in ks:
+		var v: String = String(claves[k])
+		if v == "":
+			t = _sin_clave(t, String(k))
+			continue
+		var mal: String = validar_clave(t[2], String(k), v)
+		if mal != "":
+			return mal
+		match String(esquema[k]):
+			"celdas":
+				for c in _celdas_txt(v):
+					if not _dentro(c):
+						return "%s=%s: (%d, %d) está fuera del mapa." % [String(k), v, (c as Vector2i).x, (c as Vector2i).y]
+			"id":
+				if _linea_de_pieza(v) < 0:
+					return "%s=%s: no hay ninguna pieza «%s» en el mapa." % [String(k), v, v]
+		t = _con_clave(t, String(k), v)
+	lineas[i] = "; " + " ".join(t)
+	return ""
+
+
+# --- Pincel de terreno -----------------------------------------------------------------------------------------------------
+
+func _pintar_a_mano() -> void:
+	var cs: Array = _retoques.keys()
+	cs.sort()
+	for c in cs:
+		var l: String = String(_retoques[c])
+		if l.length() != 1 or not LETRAS_TERRENO_MANO.contains(l) or not c is Vector2i:
+			continue
+		var motivo: String = ""
+		if _tipo(c) != SUELO or precipicio.has(c):
+			motivo = "ya no es suelo."
+		elif letras.has(c) and not LETRAS_SUELO.contains(String(letras[c])):
+			motivo = "hay algo encima (letra «%s»)." % String(letras[c])
+		if motivo != "":
+			huerfanos.append({"tipo": "pincel", "clave": "%d,%d" % [(c as Vector2i).x, (c as Vector2i).y], "letra": l, "motivo": motivo})
+			continue
+		letras[c] = l
+		pincel_hecho[c] = l
+		if not _letras_extra.contains(l):
+			_letras_extra += l
+
+
+# --- Nombres de las salas --------------------------------------------------------------------------------------------------
+
+## Los nombres de sala puestos a mano: {id (int): «Título»}, de `titulos_claros` (mapas viejos) y `nombres_salas` (manda; "" quita el nombre).
+func nombres_de_salas() -> Dictionary:
+	var res: Dictionary = {}
+	for par in String(p.get("titulos_claros", "")).split(";", false):
+		var kv: PackedStringArray = par.split("=", true, 1)
+		if kv.size() == 2 and kv[0].strip_edges().is_valid_int():
+			res[kv[0].strip_edges().to_int()] = kv[1].strip_edges()
+	var ns: Variant = p.get("nombres_salas", {})
+	if ns is Dictionary:
+		for k in ns:
+			if not String(k).is_valid_int():
+				continue
+			var titulo: String = String(ns[k]).strip_edges()
+			if titulo == "":
+				res.erase(String(k).to_int())
+			else:
+				res[String(k).to_int()] = titulo
+	return res
+
+
+## Solo los de `nombres_salas` (los que piden rótulo aunque el mapa no lleve `rotulos_claros`).
+func _nombres_nuevos() -> Dictionary:
+	var res: Dictionary = {}
+	var ns: Variant = p.get("nombres_salas", {})
+	if ns is Dictionary:
+		for k in ns:
+			if String(k).is_valid_int() and String(ns[k]).strip_edges() != "":
+				res[String(k).to_int()] = String(ns[k]).strip_edges()
+	return res
+
+
+# --- Origen y enlaces (para la ficha del ratón y el inspector) ---------------------------------------------------------------
+
+## El id estable de un objeto de la vista (`objetos` del resultado). Ver la cabecera de esta sección.
+func id_estable(o: Dictionary) -> String:
+	if o.has("anadido"):
+		return "a%d" % int(o["anadido"])
+	var id: String = String(o.get("id", ""))
+	var c: Vector2i = o["c"]
+	if id.begins_with("cat"):
+		return id if _linea_de_pieza(id) >= 0 else "%s@%d,%d" % [id, c.x, c.y]       # una letra de la plantilla (brasero T, goblin W…): su instancia y su casilla
+	var origen: Vector2i = c
+	for de in movidos_hechos:
+		if (movidos_hechos[de] as Vector2i) == c:
+			origen = de
+	return "%d,%d:%s" % [origen.x, origen.y, String(o["tipo"])]
+
+
+## ¿La sala `sid` tiene un papel puesto por la receta (un nodo que no es `libre` ni `pasillo`)?
+func _de_receta(sid: int) -> bool:
+	if not _receta_activa() or sid < 0:
+		return false
+	for nd in _rec["nodos"]:
+		if int(nd["i"]) == sid:
+			return not ["libre", "pasillo"].has(String(nd["tipo"]))
+	return false
+
+
+## Quién ha puesto una cosa: «automático», «receta» o «a mano: …» (añadido, movido, quitado, pincel, pieza retocada, premio, sala fijada, sala vacía, sala
+## (puzle puesto a mano), nombre). `x` es un id estable (String) o una casilla (Vector2i: lo que hay encima; si no hay nada, su terreno). Después de `generar`.
+func origen_de(x: Variant) -> String:
+	if x is Vector2i:
+		var c: Vector2i = x
+		for o in objetos:
+			if (o["c"] as Vector2i) == c:
+				return origen_de(id_estable(o))
+		if pincel_hecho.has(c) or _retoques.has(c):
+			return "a mano: pincel"
+		return "receta" if _receta_activa() else "automático"
+	var id: String = String(x)
+	if quitados_hechos.has(id):
+		return "a mano: quitado"
+	if id.begins_with("sala:"):
+		var sid: int = id.substr(5).to_int()
+		if _puzles_mano.has(sid) or _puzles_mano.has(str(sid)):
+			return "a mano: sala (puzle puesto a mano)"
+		if _fija(sid) != null:
+			return "a mano: sala fijada"
+		if _vacia(sid):
+			return "a mano: sala vacía"
+		if _de_receta(sid):
+			return "receta"
+		if _nombres_nuevos().has(sid) or nombres_de_salas().has(sid):
+			return "a mano: nombre"
+		return "automático"
+	if id.begins_with("a") and id.substr(1).is_valid_int():
+		return "a mano: añadido"
+	if piezas_hechas.has(id):
+		return "a mano: pieza retocada"
+	if premios_hechos.has(id):
+		return "a mano: premio"
+	var dt: Array = _partir_id_generador(id)
+	if not dt.is_empty():
+		if movidos_hechos.has(dt[0]):
+			return "a mano: movido"
+		return _origen_por_sala(sala_en(movidos_hechos.get(dt[0], dt[0])))
+	if id.contains("@"):
+		var xy: PackedStringArray = id.get_slice("@", 1).split(",")
+		return _origen_por_sala(sala_en(Vector2i(xy[0].to_int(), xy[1].to_int()))) if xy.size() == 2 else "automático"
+	for o in objetos:
+		if String(o["id"]) == id and (o as Dictionary).has("anadido"):
+			return "a mano: añadido"
+	var cp: Vector2i = _casilla_de_pieza(id)
+	return _origen_por_sala(sala_en(cp)) if cp.x >= 0 else "automático"
+
+
+## El origen de lo que el generador puso en una sala: el de la sala si es a mano o de la receta; si no, automático.
+func _origen_por_sala(sid: int) -> String:
+	if sid < 0:
+		return "automático"
+	var o: String = origen_de("sala:%d" % sid)
+	return "automático" if o == "a mano: nombre" else o
+
+
+## Lo que une una cosa con otras: [{sentido: "sale" | "entra", otro: id, tipo: "abre" | "aparece" | "cuenta", texto}]. «sale» = esto actúa sobre `otro`
+## (lo abre, lo hace aparecer, lo vigila); «entra» = `otro` actúa sobre esto. Reúne lo que ya está disperso en el mapa: las reglas `; puzle` (cuando → hace,
+## también a través de flags), las condiciones de las piezas (`aparece_si`, `abre_si`, `tendido_si`, `hasta`, `llave`…, contra quien pone esa flag: un vigía,
+## una regla, un cofre al abrirse) y los vigías (los enemigos que nacen en su `de=`). `id` es un id estable o un id de pieza. Después de `generar`.
+func enlaces_de(id: String) -> Array:
+	var ids: Array = [id]
+	var dt: Array = _partir_id_generador(id)
+	var c: Vector2i = Vector2i(-1, -1)
+	if not dt.is_empty():
+		c = movidos_hechos.get(dt[0], dt[0])
+	elif id.begins_with("a") and id.substr(1).is_valid_int():
+		for o in objetos:
+			if int(o.get("anadido", -1)) == id.substr(1).to_int():
+				c = o["c"]
+	if c.x >= 0:
+		for o in objetos:
+			if (o["c"] as Vector2i) == c and String(o["id"]) != "":
+				ids.append(String(o["id"]))         # un enemigo o un cofre que también es pieza (limo, jabalí, cofre…): sus reglas van por el id de pieza
+	var res: Array = []
+	for r in _relaciones():
+		if ids.has(r["de"]):
+			res.append({"sentido": "sale", "otro": r["a"], "tipo": r["tipo"], "texto": "%s: %s" % [{"abre": "abre", "aparece": "hace aparecer", "cuenta": "lo vigila"}[r["tipo"]], r["a"]]})
+		if ids.has(r["a"]):
+			res.append({"sentido": "entra", "otro": r["de"], "tipo": r["tipo"], "texto": "%s: %s" % [{"abre": "la abre", "aparece": "aparece al resolver o vencer", "cuenta": "cuenta a"}[r["tipo"]], r["de"]]})
+	return res
+
+
+## Todas las relaciones del mapa: [{de, a, tipo}] con ids de pieza (y `x,y:tipo` / `a<n>` para los enemigos que cuenta un vigía).
+func _relaciones() -> Array:
+	var piezas: Dictionary = {}
+	for l in lineas:
+		var t: PackedStringArray = _tokens(l)
+		if t.size() >= 5 and t[0] == "pieza":
+			piezas[t[1]] = t
+	var re_pieza: RegEx = RegEx.create_from_string("([A-Za-z0-9_]+)\\.[A-Za-z_]")
+	var re_flag: RegEx = RegEx.create_from_string("flag\\.([A-Za-z0-9_.]+)")
+	var re_poner: RegEx = RegEx.create_from_string("flag\\.poner\\(([^)]+)\\)")
+	var en_expr: Callable = func(v: String) -> Array:
+		var r: Array = []
+		for m in re_pieza.search_all(v):
+			if piezas.has(m.get_string(1)) and not r.has(m.get_string(1)):
+				r.append(m.get_string(1))
+		return r
+	var flags_en: Callable = func(v: String) -> Array:
+		var r: Array = []
+		for m in re_flag.search_all(v.replace("flag.poner(", "(")):
+			r.append(m.get_string(1).trim_suffix("."))
+		return r
+	# Quién pone cada flag: un vigía (`flag=`), un cofre al abrirse (`abierto=`) y las reglas (`hace=flag.poner(…)`, con lo que diga su `cuando=`).
+	var pone: Dictionary = {}
+	for pid in piezas:
+		var t2: PackedStringArray = piezas[pid]
+		for k in ["flag", "abierto"]:
+			var f: String = _valor_en(t2, k)
+			if f != "":
+				if not pone.has(f):
+					pone[f] = []
+				pone[f].append(pid)
+	var reglas: Array = []
+	for l in lineas:
+		var t3: PackedStringArray = _tokens(l)
+		if t3.size() >= 2 and t3[0] == "puzle":
+			reglas.append([_valor_en(t3, "cuando"), _valor_en(t3, "hace")])
+	for _vuelta in range(2):                       # dos vueltas: una regla puede ponerse en marcha con la flag que pone otra
+		for rg in reglas:
+			var origenes: Array = en_expr.call(String(rg[0]))
+			for f in flags_en.call(String(rg[0])):
+				for q in pone.get(f, []):
+					if not origenes.has(q):
+						origenes.append(q)
+			for m in re_poner.search_all(String(rg[1])):
+				var f2: String = m.get_string(1)
+				if not pone.has(f2):
+					pone[f2] = []
+				for q in origenes:
+					if not (pone[f2] as Array).has(q):
+						pone[f2].append(q)
+	var res: Array = []
+	var anadir: Callable = func(de: String, a: String, tipo: String) -> void:
+		if de == a:
+			return
+		for r in res:
+			if r["de"] == de and r["a"] == a and r["tipo"] == tipo:
+				return
+		res.append({"de": de, "a": a, "tipo": tipo})
+	for rg in reglas:
+		var origenes2: Array = en_expr.call(String(rg[0]))
+		for f in flags_en.call(String(rg[0])):
+			origenes2.append_array(pone.get(f, []))
+		for dest in en_expr.call(String(rg[1])):
+			for q in origenes2:
+				anadir.call(String(q), String(dest), "abre")
+	for pid in piezas:
+		var t4: PackedStringArray = piezas[pid]
+		for k in ["aparece_si", "abre_si", "tendido_si", "hasta", "llave", "coge_si"]:
+			var v: String = _valor_en(t4, k)
+			if v == "":
+				continue
+			var fl: Array = flags_en.call(v) if v.contains("flag.") else [v]        # `hasta=` y `llave=` llevan el nombre de la flag sin «flag.»
+			for f in fl:
+				for q in pone.get(f, []):
+					anadir.call(String(q), String(pid), "aparece" if k == "aparece_si" else "abre")
+			for q in en_expr.call(v):
+				anadir.call(String(q), String(pid), "aparece" if k == "aparece_si" else "abre")
+		if t4[2] == "vigia":
+			var area: Array = _celdas_txt(_valor_en(t4, "de"))
+			for o in objetos:
+				if TIPOS_DE_VIGIA.has(String(o["tipo"])) and area.has(o["c"]):
+					anadir.call(id_estable(o), String(pid), "cuenta")
+	return res
