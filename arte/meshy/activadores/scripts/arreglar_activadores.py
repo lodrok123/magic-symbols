@@ -72,8 +72,39 @@ def limpiar():
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
 
+# 3/12 (Pablo: «armoniza los colores para que no destaquen con el mapa»). Medido en el juego (RuinasCompactas): el suelo de las ruinas es
+# gris NEUTRO (~66, 65, 68 de 255) y la piedra de Meshy tiraba a lila (azul 25-30 puntos por encima: 86, 82, 110) y algo más clara.
+# La piedra se lleva a ese gris (sin nada del lila) y baja un 15 % de brillo: se sigue leyendo sobre el suelo sin saltar.
+# Solo cambia lo que es piedra lila o malva (azul por encima del verde; las losas salieron malva): bronce, cuerda, madera, hierro y musgo no se tocan.
+NEUTRO = np.array([1.04, 1.0, 0.88], dtype=np.float32)    # gris algo cálido: la luz de las ruinas es fría (con 1, 0,99, 1,03 salía azulada: 68, 70, 90)
+LILA_QUEDA = 0.0
+BRILLO_PIEDRA = 0.85
+
+
+def armonizar(img):
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
+    rgb = px[:, :3]
+    lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    # lila o malva: el azul por encima del verde y el rojo no muy por encima del azul (el bronce, la cuerda y el musgo no lo cumplen)
+    lila = np.clip((rgb[:, 2] - rgb[:, 1]) / 0.03, 0.0, 1.0) * np.clip((rgb[:, 2] - rgb[:, 0] + 0.04) / 0.04, 0.0, 1.0)
+    gris = lum[:, None] * NEUTRO[None, :]
+    nuevo = gris + (rgb - gris) * LILA_QUEDA
+    nuevo = nuevo * BRILLO_PIEDRA
+    rgb[:] = rgb * (1.0 - lila[:, None]) + nuevo * lila[:, None]
+    img.pixels[:] = np.clip(px, 0.0, 1.0).ravel()
+    img.pack()
+    print("ARMONIZADA", img.name, "píxeles de piedra lila: %.0f %%" % (100.0 * float((lila > 0.5).mean())))
+
+
+def armonizar_todo():
+    for i in bpy.data.images:
+        if i.size[0] > 0:
+            armonizar(i)
+
+
 # ---------------------------------------------------------------- campana
 o = C.importar(os.path.join(ORIG, "campana_meshy.glb"))
+armonizar_todo()
 ES_CAMPANA = lambda c: abs(c.x) < 0.2 and c.z < 0.262
 portico = partir(o, lambda c: not ES_CAMPANA(c), "portico")
 campana = partir(o, ES_CAMPANA, "campana")
@@ -91,6 +122,7 @@ print("GANCHO (sobre la base) =", tuple(round(v, 3) for v in gancho - b))
 # ---------------------------------------------------------------- losas
 limpiar()
 o = C.importar(os.path.join(ORIG, "losas_meshy.glb"))
+armonizar_todo()
 # Unas caras sueltas casi negras (tres triangulitos junto al talón derecho y la punta abierta de un listón del marco): toman el color
 # de la piedra de al lado (el UV del centro de la losa pequeña).
 img = [i for i in bpy.data.images if i.size[0] > 0][0]
@@ -141,6 +173,7 @@ for nombre, regla in (("losa_peso", lambda c: c.x < 0.08), ("losa_pisar", lambda
 # ---------------------------------------------------------------- torno
 limpiar()
 o = C.importar(os.path.join(ORIG, "torno_meshy.glb"))
+armonizar_todo()
 o.name = "torno"
 b, _ = base_de([o])
 centrar(o, b)
@@ -151,17 +184,18 @@ exportar([o], "torno")
 limpiar()
 o = C.importar(os.path.join(ORIG, "braseros_meshy.glb"))
 
-# 1) La piedra, hacia el gris lila de las ruinas (solo lo claro y poco saturado).
+# 1) La piedra salía casi blanca: se oscurece en gris (solo lo claro y poco saturado) y luego se armoniza como las demás.
 img = [i for i in bpy.data.images if i.size[0] > 0][0]
 px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
 rgb = px[:, :3]
 lum = rgb @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
 sat = rgb.max(1) - rgb.min(1)
 peso = np.clip((lum - 0.45) / 0.3, 0.0, 1.0) * np.clip(1.0 - sat / 0.25, 0.0, 1.0)
-TINTE = np.array([0.76, 0.73, 0.83], dtype=np.float32)
+TINTE = np.array([0.70, 0.675, 0.645], dtype=np.float32)
 rgb[:] = rgb * (1.0 - peso[:, None]) + rgb * TINTE[None, :] * peso[:, None]
 img.pixels[:] = px.ravel()
 img.pack()
+armonizar(img)
 
 # 2) El color del fondo de una muesca: el de las caras hundidas del primer brasero (la muesca de z -0.075..-0.04).
 me = o.data
