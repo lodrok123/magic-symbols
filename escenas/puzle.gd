@@ -177,7 +177,7 @@ extends Node
 ##              se acuerda de que cayó (la pone al caer; si ya está puesta nace caída). Señal `cae`; condición `caida`|`en_pie`. No bloquea su casilla (adorno que se rodea)
 ##   estatuas   celdas=<lista>  secuencia=<e1,e2,…>  flag=<nombre>                  EstatuasPulso3D (fase 3, secreto de C1): una estatua de piedra por casilla de `celdas`; piden pulsos de ESOS elementos, EN ESE
 ##              ORDEN (las dos listas, igual de largas: `secuencia=fuego,agua,tierra`); un fallo las apaga todas; al acabar ponen `flag`. Cada una lleva a sus pies el color del elemento que pide
-##   secuencia  de=<casillas EN ORDEN>  flag=<nombre>                                   SecuenciaBraseros3D (20/11, F15 del lab de fuego): braseros que hay que encender EN ESE ORDEN (el primero de `de`, luego el segundo…). Encender otro (o uno que aún no toca) los APAGA TODOS (también el nuevo)
+##   secuencia  de=<casillas EN ORDEN>  flag=<nombre>  muescas=si (no: el orden en el pie de cada brasero, 1-3 muescas)                                 SecuenciaBraseros3D (20/11, F15 del lab de fuego): braseros que hay que encender EN ESE ORDEN (el primero de `de`, luego el segundo…). Encender otro (o uno que aún no toca) los APAGA TODOS (también el nuevo)
 ##              y se empieza de nuevo; al encender el último en su sitio pone `flag` y emite `completa`. Hermana de `estatuas` (que pide pulsos de elementos). Vale cualquier forma de encender (hechizo, contagio, regla `encender`: las acciones de una
 ##              regla encienden en el orden escrito). x,y es solo el sitio del nodo. Señales `completa` | `falla` | `acierta`; condiciones `completa` | `pendiente`
 ##   mural      de=<casillas EN ORDEN>  flag=<nombre>                                   MuralPuzle3D (20/11, F15): una losa en el SUELO de x,y tapada de BARRO. Una casilla mojada (el suelo que moja una LÍNEA de agua, o un charco) o la acción `limpiar` quita el barro y deja ver el plano de la sala
@@ -586,7 +586,7 @@ const CLAVES: Dictionary = {
 	"respiradero": {"cada": "f", "vida": "f", "radio": "f", "crece": "f", "dir": "s:n|e|s|o", "desfase": "f", "agua": "b", "quema": "f", "arde": "f"},
 	"mecanismo": {"tipo": "s:pinchos|pendulo|prensa|roca", "dir": "s:n|e|s|o", "cada": "f", "desfase": "f", "largo": "f", "dura": "f"},
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f"},
-	"secuencia": {"de": "celdas", "flag": "flag"},
+	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
 	"arbol": {"modelo": "s:arbol_redondo|arbol_redondo_2|pino|pino_2"},
@@ -3822,6 +3822,16 @@ func _crear(pz: Pieza) -> void:
 			pr.preparar(pz.celda, String(pz.p.get("dir", PrismaPulso3D.DIR_DEFECTO)), mundo as Node)
 			cont.add_child(pr)
 			pz.nodo = pr
+			if bool(pz.p.get("muescas", false)):
+				# 3/12 (activadores legibles): el orden A LA VISTA: cada brasero lleva en el pie tantas muescas como su turno (1, 2, 3;
+				# arte/meshy/activadores/piezas/brasero_muescas_N). Sin el GLB, el brasero se queda como estaba.
+				for i_sq in range(mini(lista_sq.size(), 3)):
+					var pie_sq: Node3D = Pulsador3D.activador("brasero_muescas_%d" % (i_sq + 1))
+					if pie_sq != null:
+						var envol_sq := Node3D.new()
+						envol_sq.add_child(pie_sq)
+						Pulsador3D.encajar(pie_sq, 0.95)
+						(lista_sq[i_sq] as Reactivo3D).cambiar_visual(envol_sq, [1.02, 0.6, 0.15, 1.15])
 		"decorado":
 			# 24/10 (tercera tanda): una pieza de adorno sin mecánica (la geoda de C3, las estalagmitas de C4…): solo el modelo, en su casilla, a ras de suelo. No bloquea.
 			var modelo_dec: String = String(pz.p["modelo"]) if pz.p.has("modelo") else ""

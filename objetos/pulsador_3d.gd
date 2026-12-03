@@ -76,6 +76,8 @@ func _ready() -> void:
 	add_child(forma)
 	_dibujar()
 	if _cuerpo != null: _y_sin_peso = _cuerpo.position.y
+	if etiqueta == "" and _sin_rotulo:
+		etiqueta = "-"                         # 3/12: el activador modelado ya dice qué pide
 	if etiqueta == "":
 		etiqueta = {"magia": "CUALQUIER MAGIA", "agua": "SOLO AGUA", "presencia": "PÍSAME"}[modo]
 	if etiqueta != "-":
@@ -185,10 +187,49 @@ func _dibujar_pieza() -> bool:
 	return true
 
 
+## 3/12/2026 (Pablo: «no nos debería valer un botón de CUALQUIER MAGIA: debe ser legible sin cartel»; arte/meshy/PROMPTS_ACTIVADORES.md): los
+## ACTIVADORES de las ruinas que se entienden sin rótulo (arte/meshy/activadores/piezas, Meshy arreglado en Blender):
+##   · placa de presencia -> `losa_pisar` (losa con dos huellas talladas: «písame»);
+##   · placa de PESO      -> `losa_peso` (losa grande con la huella de un bloque y una argolla: «aquí va algo pesado»);
+##   · pulsador de MAGIA  -> `campana_portico` (pórtico con campana: «dale desde lejos»); al acertar, la campana se BALANCEA.
+## Con ellos no se pone el rótulo del modo (sí la `pista` y un `etiqueta` puesto a mano). Si falta el GLB, lo de antes.
+const ACTIVADOR: String = "res://arte/meshy/activadores/piezas/%s.glb"
+const ANCHO_LOSA_PISAR: float = 1.2
+const ANCHO_CAMPANA: float = 1.5
+var _campana: Node3D = null              ## la campana que cuelga del pórtico (se balancea sobre su gancho)
+var _sin_rotulo: bool = false
+
+
+static func activador(nombre: String) -> Node3D:
+	var ruta: String = ACTIVADOR % nombre
+	if not ResourceLoader.exists(ruta):
+		return null
+	return (load(ruta) as PackedScene).instantiate() as Node3D
+
+
+## Balanceo de la campana: `fuerza` en radianes del primer vaivén (acierto 0,5; golpe que no vale 0,15).
+func _tanir(fuerza: float) -> void:
+	if _campana == null or not is_inside_tree():
+		return
+	var tw: Tween = create_tween()
+	var a: float = fuerza
+	for i in range(4):
+		tw.tween_property(_campana, "rotation:x", a, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		a = -a * 0.55
+	tw.tween_property(_campana, "rotation:x", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+
+
 ## Las piezas de las ruinas (ver `modelo_por_defecto`). false si falta alguna: se dibuja como siempre.
 func _dibujar_ruinas() -> bool:
 	match modo:
 		"presencia":
+			var losa: Node3D = activador("losa_peso" if peso_min > 0 else "losa_pisar")
+			if losa != null:
+				add_child(losa)
+				encajar(losa, Terreno3D.casilla * 0.8 if peso_min > 0 else ANCHO_LOSA_PISAR)
+				_cuerpo = losa
+				_sin_rotulo = true
+				return true
 			var ruta: String = PLACA_PESO if peso_min > 0 else PLACA_CUEVA
 			if not ResourceLoader.exists(ruta):
 				return false
@@ -219,6 +260,15 @@ func _dibujar_ruinas() -> bool:
 			_cuerpo = lamina
 			return true
 		"magia":
+			var portico: Node3D = activador("campana_portico")
+			if portico != null:
+				add_child(portico)
+				encajar(portico, ANCHO_CAMPANA)
+				_campana = portico.find_child("campana", true, false) as Node3D
+				_cuerpo = _campana
+				_mat = StandardMaterial3D.new()      # (sin dibujar: `_rechazar` lo pide)
+				_sin_rotulo = true
+				return true
 			if not ResourceLoader.exists(PUZLE_DUNGEON):
 				return false
 			var glb: Node = (load(PUZLE_DUNGEON) as PackedScene).instantiate()
@@ -329,6 +379,8 @@ func _disparar(como: String) -> void:
 	_t_rearme = rearme
 	if _pieza != null:
 		_pieza.poner_estado("hundida" if modo == "presencia" else "hundido")      # 3/12: la pieza modelada se hunde y se enciende sola
+	elif _campana != null:
+		_tanir(0.5)
 	elif _cuerpo != null:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
 		# 3/12 (Pablo: «deja un clic visible cuando pones peso y una animación de meterse para dentro»): la placa de PESO se hundía entre 1,4 y 5 cm en
@@ -386,6 +438,10 @@ func _clic_visible() -> void:
 ## Feedback de un golpe que no activa: el botón tiembla, se enciende gris un instante y dice por qué (rótulo que se desvanece).
 func _rechazar(motivo: String) -> void:
 	if _cuerpo == null or _mat == null or not is_inside_tree():
+		return
+	if _campana != null:
+		_tanir(0.15)
+		_rotulo(motivo, Color(1.0, 0.85, 0.6))
 		return
 	var tw: Tween = create_tween()
 	tw.tween_property(_cuerpo, "position:x", 0.05, 0.05).set_trans(Tween.TRANS_SINE)

@@ -83,7 +83,19 @@ on lower edges, near-black charcoal forged iron with soft grey highlights, aged 
 Matte, no baked shadows, no glow, no text, no symbols, no runes. Single object, centered, no base, no ground plane,
 no water, no background, no outline.
 ```
-(Para bosque y cueva, el bloque de estilo de su bioma: maderas cálidas y musgo vivo en el bosque; basalto oscuro y cristal en la cueva.)
+```
+[ESTILO BOSQUE] Stylized hand-painted game asset, chunky rounded readable shapes, clean silhouette that reads from a high
+top-down camera. Warm brown weathered wood with visible bark, soft fresh green moss patches, small ferns at the foot only if
+natural, muted tan rope. Matte, no baked shadows, no glow, no text, no symbols, no runes. Single object, centered, no base,
+no ground plane, no water, no background, no outline.
+```
+```
+[ESTILO CUEVA] Stylized hand-painted game asset, chunky rounded readable shapes, clean silhouette that reads from a high
+top-down camera. Dark cool blue-grey basalt with soft rounded edges, faint pale mineral streaks, tiny teal crystal accents
+only where natural. Matte, no baked shadows, no glow, no text, no symbols, no runes. Single object, centered, no base,
+no ground plane, no water, no background, no outline.
+```
+(3/12: escritos para este documento; en Meshy, siempre al final del prompt.)
 
 **Prioridad:** 1) pila de agua de ruinas, 2) losa de peso 2, 3) torno con cuerda, 4) campana, 5) abrevadero de tronco, 6) cuenco de estalagmita, 7) pies de brasero con muescas.
 
@@ -127,3 +139,7 @@ Tres generaciones o una y se tallan las muescas en Blender.
 - `t3_prensa`, `t3_mazo` y `tr_prensa_paso`: el botón «cualquier magia» pasa a ser la **cuerda** que mueve el mecanismo (fuego la corta). Comprobado jugando.
 - Dos **salas combinadas** de 3 × 3 (`t3c_prensa_reja`, `t3c_pinchos_braseros`): atascar con tierra + encender con fuego, las dos obligatorias. Comprobado jugando (6 de 6).
 - Pendiente de los assets: cambiar los 7 botones de magia que quedan en otras plantillas y los 14 de agua y 26 de placa, plantilla a plantilla, al llegar los modelos.
+
+## Estado (3/12, noche)
+Pablo generó la campana, las dos losas, el torno y los tres braseros con muescas: arreglados y montados en el juego (`activadores/LEEME.md`).
+Falta generar la pila de agua de las ruinas y sus versiones de bosque y cueva (`pila_agua_ruinas`, `abrevadero_tronco`, `cuenco_estalagmita`).

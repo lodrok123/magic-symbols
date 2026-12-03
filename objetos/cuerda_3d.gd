@@ -127,6 +127,8 @@ func _montar_modelos() -> bool:
 	for id in ["cuerda_poste", "cuerda_tensa", "cuerda_cabo", "cuerda_caida"]:
 		if not PiezaFuego3D.usar_modelos or not PiezaFuego3D.hay_modelo(id):
 			return false
+	if Pulsador3D.modelo_por_defecto == "ruinas" and _montar_torno():
+		return true
 	var poste: PiezaFuego3D = PiezaFuego3D.crear("cuerda_poste")
 	poste.name = "poste"
 	add_child(poste)
@@ -141,6 +143,34 @@ func _montar_modelos() -> bool:
 	_caida = PiezaFuego3D.crear("cuerda_caida")
 	_caida.name = "cuerda_caida"
 	_caida.position = Vector3(ANILLA_MODELO.x, 0.0, ANILLA_MODELO.z)
+	_caida.visible = false
+	add_child(_caida)
+	_modelo = true
+	return true
+
+
+## 3/12/2026 (activadores legibles, arte/meshy/PROMPTS_ACTIVADORES.md): en las RUINAS la cuerda que mueve una trampa sale de un TORNO
+## (`torno`, arte/meshy/activadores/piezas) y SUBE hacia el mecanismo: la cuerda tensa cuelga de arriba hasta el tambor y no hay cabo.
+## Quemada, cae al suelo junto al torno como siempre. Sin el GLB, el poste de antes.
+const ANCHO_TORNO: float = 0.95
+const TORNO_TAMBOR: float = 0.62        ## alto del tambor (u, ya encajado): donde acaba la cuerda tensa
+func _montar_torno() -> bool:
+	var torno: Node3D = Pulsador3D.activador("torno")
+	if torno == null:
+		return false
+	torno.name = "poste"
+	add_child(torno)
+	Pulsador3D.encajar(torno, ANCHO_TORNO)
+	_cuerda = PiezaFuego3D.crear("cuerda_tensa")
+	_cuerda.name = "cuerda"
+	_cuerda.position = Vector3(0.0, TORNO_TAMBOR + 1.3, 0.0)
+	add_child(_cuerda)
+	_cabo = Node3D.new()                 # (sin cabo: la cuerda acaba enrollada en el tambor)
+	_cabo.name = "cabo"
+	add_child(_cabo)
+	_caida = PiezaFuego3D.crear("cuerda_caida")
+	_caida.name = "cuerda_caida"
+	_caida.position = Vector3(0.35, 0.0, 0.25)
 	_caida.visible = false
 	add_child(_caida)
 	_modelo = true
@@ -238,7 +268,7 @@ func arder() -> void:
 	_luz.light_color = Color(1.0, 0.6, 0.3)
 	_luz.light_energy = 0.9
 	_luz.omni_range = 3.0
-	_luz.position = (ANILLA_MODELO + Vector3(0.0, -0.7, 0.0)) if _modelo else Vector3(0.28, ALTO * 0.5, 0.0)
+	_luz.position = (_cuerda.position + Vector3(0.0, -0.7, 0.0)) if _modelo else Vector3(0.28, ALTO * 0.5, 0.0)
 	add_child(_luz)
 	LuzTitila3D.aplicar(_luz)
 	set_process(true)
