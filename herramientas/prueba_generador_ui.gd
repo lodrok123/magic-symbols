@@ -18,6 +18,11 @@ extends SceneTree
 ## lleva herramientas, que el editor del recorrido elige la plantilla de una caja con ella y su RENDIMIENTO con 500 plantillas falsas en memoria (copias de las de
 ## verdad con otro id; no se escribe nada en catalogo/). UMBRAL de rendimiento: filtrar + preparar las filas que se ven, de media MENOS DE 40 ms por cambio de filtro
 ## y ninguno de más de 150 ms (medido el 3/12 en la máquina «pablo»: ver la línea de la prueba). Sin ventana no se ve la lista dibujada (captura_generador_biblioteca.gd).
+## 3/12 (PASOS 3 y 4, «seleccionar y luego actuar» y retoques menores): `_paso3` elige nada, una sala, un objeto, una pieza y una puerta y mira que el inspector
+## enseñe lo suyo con su origen y que el menú de clic derecho ofrezca EXACTAMENTE las mismas acciones; quita un enemigo del generador, cambia el premio del
+## tesoro, nombra una sala, mueve una pieza y cambia una clave por el formulario (y una clave inválida se rechaza con su motivo a la vista); todo eso sobrevive a
+## «Todo el contenido» con la forma bloqueada y a exportar → abrir; «Volver a automático» deshace cada retoque; deshacer y rehacer de cada acción; los pinceles
+## de terreno; «Borrar retoques» con confirmación; los huérfanos nuevos en «Retoques sin sitio»; y que ya no existen las pestañas y controles que sustituye.
 ## LO QUE NO SE PUEDE EJERCITAR SIN VENTANA (y no se finge): que el diálogo «Seguir / Cancelar» se vea y se pulse con el ratón (se comprueba su contenido y se
 ## emiten sus señales a mano), que el menú «Abrir» se despliegue de verdad (se emite su `about_to_popup`), el aspecto de la vista y las teclas reales (se le
 ## entrega a la herramienta un `InputEventKey` hecho a mano, pero no pasa por el foco de la ventana).
@@ -42,6 +47,14 @@ func _hacer() -> void:
 	await _frames(5)
 	_ui.set("_par", _par_con(_ui.get("_par"), {"semilla": 11}))     # una semilla fija: la prueba se repite igual
 	_ui.set("_sucio", true)
+	if OS.get_environment("SOLO_PASO3") != "":
+		# 3/12: con SOLO_PASO3=1 en el entorno, solo los pasos 3 y 4 (para ir rápido mientras se trabaja en ellos; la red completa es sin la variable).
+		await _frames(3)
+		await _paso3()
+		print("%d comprobaciones en %d ms (SOLO_PASO3)" % [_hechas, Time.get_ticks_msec() - t0])
+		print("FALLOS: %d" % _fallos)
+		quit(1 if _fallos > 0 else 0)
+		return
 	await _frames(3)
 	_ok(int((_ui.get("_par") as Dictionary).get("v", 1)) == 2, "fase 1: un mapa nuevo de la herramienta lleva `v: 2` (un dado por etapa)")
 	await _abrir_mapa_antiguo()
@@ -59,6 +72,7 @@ func _hacer() -> void:
 	await _paso1()
 	await _paso1b()
 	await _paso2()
+	await _paso3()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -154,7 +168,7 @@ func _contestar(seguir: bool) -> void:
 ## 3/12: deja la herramienta en un mapa limpio: esos parámetros (sobre los de ahora), sin retoques, con el plano LIBRE y sin nada de la fase 1.
 func _limpiar(cambios: Dictionary) -> void:
 	var par: Dictionary = _par_con(_ui.call("_foto")["par"], cambios)
-	for k in ["semillas", "tiradas", "salas_fijas", "salas_vacias", "retoques_sin_sitio"]:
+	for k in ["semillas", "tiradas", "salas_fijas", "salas_vacias", "retoques_sin_sitio", "piezas_mano", "quitados", "premios", "nombres_salas", "espejos"]:      # 3/12 (paso 4): y los retoques finos
 		par.erase(k)
 	for k in (_ui.get("_avanzados") as Dictionary):          # (y los avanzados a su valor de serie: los recolectables, por ejemplo, no se fijan con la sala)
 		if not cambios.has(k):
@@ -745,9 +759,21 @@ func _sala_con_enemigos(menos: Array = []) -> int:
 	return mejor
 
 
+## Una casilla para hacer clic en la sala `id` y elegir la SALA: la más cercana a su centro sin nada encima (3/12, paso 3: un clic sobre un objeto elige el objeto,
+## no la sala; antes era el centro sin más).
 func _centro(id: int) -> Vector2i:
 	var r: Rect2i = _sala(id)["rect"]
-	return r.position + r.size / 2
+	var cen: Vector2i = r.position + r.size / 2
+	var celdas: Array = []
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			celdas.append(Vector2i(x, y))
+	celdas.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - cen).length_squared() < (b - cen).length_squared() or ((a - cen).length_squared() == (b - cen).length_squared() and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	for c in celdas:
+		var s: Dictionary = _ui.call("_seleccion_en", c)
+		if String(s.get("clase", "")) == "sala" and int(s.get("sala", -1)) == id:
+			return c
+	return cen
 
 
 func _fase1() -> void:
@@ -2205,7 +2231,8 @@ func _paso2() -> void:
 	var metas: Array = []
 	for i in pincel.item_count:
 		metas.append(String(pincel.get_item_metadata(i)))
-	_ok(metas == ["", "#", ".", "~", "g", "R", ",", "v", "borrar", "enlazar", "mover"], "el pincel ya no tiene entradas de plantilla: %d herramientas (elegir, pared, suelo, agua, camino, losa, hierba, hierba alta, goma, enlazar, mover)" % metas.size(), str(metas))
+	# 3/12 (paso 3): «enlazar» y «mover» ya no son pinceles (son acciones del inspector): el pincel solo pinta terreno.
+	_ok(metas == ["", "#", ".", "~", "g", "R", ",", "v", "borrar"], "el pincel ya no tiene entradas de plantilla ni «enlazar»/«mover»: %d (elegir, pared, suelo, agua, camino, losa, hierba, hierba alta, goma)" % metas.size(), str(metas))
 	pincel.select(4)
 	pincel.item_selected.emit(4)
 	var cel_t: Vector2i = _casilla_libre(5)
@@ -2402,4 +2429,600 @@ func _paso2() -> void:
 		(grande.get("entradas") as Array).size(), media, peor, tiempos.size(), t_cargar / 1000.0, lst.get_child_count(), n_vis], str(tiempos))
 	grande.queue_free()
 	_ui.call("_recargar_catalogo")
+	await _asentar()
+
+
+# --- pasos 3 y 4 (3/12): el inspector de la selección y los retoques menores ---
+
+func _sel_ui() -> Dictionary:
+	return _ui.get("_sel")
+
+
+func _insp_ui() -> Control:
+	return _ui.get("_insp")
+
+
+## Un clic izquierdo con el pincel «elegir» en `c` (y soltar en la misma casilla: es un clic, no un arrastre).
+func _elegir(c: Vector2i) -> void:
+	_ui.call("_al_clicar_sala", c)
+	_ui.call("_al_soltar", c)
+	(_ui.get("_vista") as Control).set("arrastre_de", Vector2i(-1, -1))
+
+
+## Las acciones que ofrece el inspector y las del menú de clic derecho sobre `c` (el menú se abre como con el ratón y se cierra): [inspector, menú].
+func _acciones_ambos(c: Vector2i) -> Array:
+	_ui.call("_al_menu_sala", c, Vector2(10, 10))
+	var menu: Array = _ui.call("ids_menu")
+	(_ui.get("_menu_sala") as PopupMenu).hide()
+	return [_insp_ui().call("ids_acciones"), menu]
+
+
+## Pulsa el botón de una acción del inspector (false si no está o está apagado).
+func _pulsar(id: String) -> bool:
+	var b: Button = (_insp_ui().get("botones_accion") as Dictionary).get(id)
+	if b == null or b.disabled:
+		return false
+	b.pressed.emit()
+	return true
+
+
+## Un control del inspector por su tipo y lo que dice su ayuda o su texto de ejemplo.
+func _control_insp(tipo: String, con: String) -> Control:
+	for n in _insp_ui().find_children("*", tipo, true, false):
+		var c: Control = n
+		if c.tooltip_text.contains(con) or (c is LineEdit and (c as LineEdit).placeholder_text.contains(con)):
+			return c
+	return null
+
+
+func _boton_insp(texto: String) -> Button:
+	for n in _insp_ui().find_children("*", "Button", true, false):
+		if (n as Button).text.begins_with(texto):
+			return n
+	return null
+
+
+func _firma_ui() -> String:
+	return String(_ui.call("_firma", _ui.call("_foto")))
+
+
+## Deshace y rehace el último paso y comprueba que se vuelve exactamente a `antes` y a `despues`.
+func _deshacer_rehacer(antes: String, despues: String, que: String) -> void:
+	_ui.call("_deshacer_paso")
+	await _asentar()
+	await _asentar()
+	var a: bool = _firma_ui() == antes
+	_ui.call("_rehacer_paso")
+	await _asentar()
+	await _asentar()
+	_ok(a and _firma_ui() == despues, "deshacer y rehacer: %s" % que, "deshacer vuelve: %s · rehacer vuelve: %s" % [str(a), str(_firma_ui() == despues)])
+
+
+## La línea `; pieza <id> …` del texto del mapa ("" si no está).
+func _linea_pieza(id: String) -> String:
+	for l in String((_ui.get("_texto") as TextEdit).text).split("\n"):
+		if l.begins_with("; pieza %s " % id):
+			return l
+	return ""
+
+
+## Casillas de suelo de la sala `id` sin nada encima (ni objeto ni puerta) que la herramienta elige como la sala.
+func _libres_de_sala(id: int, max_n: int = 12) -> Array:
+	var m: Dictionary = _ui.get("_mapa")
+	var ocup: Dictionary = {}
+	for o in m["objetos"]:
+		ocup[o["c"]] = true
+	for pu in m["puertas"]:
+		ocup[pu["c"]] = true
+	var r: Rect2i = _sala(id)["rect"]
+	var res: Array = []
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var c: Vector2i = Vector2i(x, y)
+			if res.size() < max_n and ".gR,v".contains(String(m["filas"][y])[x]) and not ocup.has(c) and int((_ui.get("_gen") as RefCounted).call("sala_en", c)) == id:
+				res.append(c)
+	return res
+
+
+func _par_ui() -> Dictionary:
+	return _ui.get("_par")
+
+
+func _paso3() -> void:
+	root.get_window().size = Vector2i(1800, 1000)
+	await _frames(2)
+	var barrera: Dictionary = {}
+	for sem in [21, 22, 23, 24, 25, 26, 27, 28]:
+		await _limpiar({"algoritmo": "salas", "semilla": sem, "ancho": 60, "alto": 50, "nombre": "PruebaUI", "v": 2, "enemigos": 1.5, "puzles": 2, "barreras": 2,
+			"b_braseros": true, "b_placa": true, "b_puente": false, "b_precipicio": false, "charcas": 0, "tesoro": true, "llave": false, "estilo": "cueva", "rotulo": true})
+		for en in (_ui.get("_mapa") as Dictionary)["enlaces"]:
+			if String(en.get("de_id", "")).begins_with("cat") and not bool(en.get("aparece", false)) and (en["de"] as Vector2i).x >= 0 and String(en.get("a_id", "")) != "":
+				barrera = en
+		if not barrera.is_empty():
+			break
+	_ok(not barrera.is_empty(), "paso 3: hay un mapa con una puerta que abre la pieza de un puzle")
+	_ui.get("_deshacer").clear()
+	_ui.get("_rehacer").clear()
+	var insp: Control = _insp_ui()
+	var m: Dictionary = _ui.get("_mapa")
+	var gen: RefCounted = _ui.get("_gen")
+	# A · lo que ya no existe.
+	var pest: TabContainer = _ui.get("_pestanas")
+	var titulos: Array = []
+	for i in pest.get_tab_count():
+		titulos.append(pest.get_tab_title(i))
+	var textos: PackedStringArray = PackedStringArray()
+	_textos_visibles(_ui, textos)
+	var todo: String = "\n".join(textos)
+	_ok(titulos == ["Mapa", "Biblioteca", "Avanzado"] and not _ui.has_method("_refrescar_enemigos") and not _ui.has_method("_refrescar_cofres") and not _ui.has_method("_refrescar_salidas")
+		and not _ui.has_method("_enlazar_en") and not _ui.has_method("_al_agarrar"), "paso 3: ya no existen las pestañas Enemigos, Cofres y Salidas (quedan %s) ni el pincel «enlazar» o «mover»" % str(titulos))
+	_ok(not todo.contains("MOVER UN ENEMIGO") and not todo.contains("(elige cuál)") and not todo.contains("PUESTOS A MANO") and not todo.contains("REPARTIDOS SOLOS") and not todo.contains("Mover a…")
+		and not todo.contains("pincel «enlazar»") and not todo.contains("pincel «mover»") and not todo.contains("pestaña «Cofres»"),
+		"…ni «Mover enemigo», ni las listas «Puestos a mano / Repartidos solos / Mover a…» de la biblioteca, ni textos que manden a ellos")
+	# B · nada elegido (clic en una pared fuera de las salas): el NIVEL.
+	var c_pared: Vector2i = Vector2i(-1, -1)
+	for y in range(2, int(m["alto"]) - 2):
+		for x in range(2, int(m["ancho"]) - 2):
+			if c_pared.x < 0 and String(m["filas"][y])[x] == "#" and int(gen.call("sala_en", Vector2i(x, y))) < 0 and int(_ui.call("_objeto_en", Vector2i(x, y))) < 0:
+				c_pared = Vector2i(x, y)
+	_elegir(c_pared)
+	var t_niv: String = _textos_de(insp)
+	var am: Array = _acciones_ambos(c_pared)
+	_ok(String(_sel_ui()["clase"]) == "nivel" and t_niv.contains("NIVEL «PruebaUI»") and t_niv.contains("LO PUESTO A MANO") and t_niv.contains("kit:"),
+		"paso 3: clic fuera de todo → el inspector enseña el NIVEL (nombre, kit, rótulo y lo puesto a mano)", t_niv.substr(0, 160))
+	_ok(am[0] == am[1] and not (am[0] as Array).is_empty(), "…y el menú de clic derecho ofrece las mismas acciones que el inspector: %s" % str(am[0]), "menú %s" % str(am[1]))
+	# C · una sala.
+	var sa: int = _sala_con_enemigos()
+	var c_sa: Vector2i = _centro(sa)
+	_elegir(c_sa)
+	var t_sa: String = _textos_de(insp)
+	am = _acciones_ambos(c_sa)
+	_ok(String(_sel_ui()["clase"]) == "sala" and int(_sel_ui()["sala"]) == sa and t_sa.contains("SALA %d" % sa) and String(insp.get("origen_visto")) == "automático" and t_sa.contains("LO QUE HAY EN LA SALA") and t_sa.contains("Goblin"),
+		"…clic en el suelo de la sala %d → la sala, con su origen («%s») y lo que hay dentro, agrupado" % [sa, String(insp.get("origen_visto"))])
+	_ok(am[0] == am[1] and (am[0] as Array).has("dado") and (am[0] as Array).has("jugar"), "…menú = inspector en la sala: %s" % str(am[0]), "menú %s" % str(am[1]))
+	# Clic en un chip de «lo que hay» elige esa cosa.
+	var chip: Button = null
+	for b in insp.find_children("*", "Button", true, false):
+		if chip == null and (b as Button).tooltip_text.begins_with("Goblin"):
+			chip = b
+	var hubo_chip: bool = chip != null                 # (el inspector se rehace al elegir: el botón ya no existe después)
+	if chip != null:
+		chip.pressed.emit()
+		await _frames(1)
+	_ok(hubo_chip and String(_sel_ui()["clase"]) == "objeto" and String(_sel_ui()["nombre"]).begins_with("Goblin"), "…y un clic en su fila «Goblin… ×N» elige ese goblin",
+		"chip %s · elegido %s" % [str(hubo_chip), str(_sel_ui())])
+	# D · un objeto (un goblin que puso el generador).
+	var gob: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return (["guerrero", "arquero"].has(String(o["tipo"])) and not o.has("anadido") and not String(o.get("id", "")).begins_with("cat")
+		and int(gen.call("sala_en", o["c"])) >= 0))
+	_elegir(gob["c"])
+	am = _acciones_ambos(gob["c"])
+	_ok(String(_sel_ui()["clase"]) == "objeto" and String(insp.get("origen_visto")) == "automático" and (am[0] as Array).has("mover") and (am[0] as Array).has("quitar") and am[0] == am[1],
+		"…un goblin del generador → objeto «%s», «automático», con mover y quitar; menú = inspector (%s)" % [String(_sel_ui()["nombre"]), str(am[0])], "menú %s" % str(am[1]))
+	# E · una pieza de un puzle (la que abre la puerta).
+	_elegir(barrera["de"])
+	am = _acciones_ambos(barrera["de"])
+	var campos: Dictionary = insp.get("campos")
+	_ok(String(_sel_ui()["clase"]) == "pieza" and not campos.is_empty() and String(insp.get("origen_visto")) == "automático" and am[0] == am[1] and (am[0] as Array).has("mover"),
+		"…la pieza «%s» → su formulario (%d claves: %s) y sus acciones; menú = inspector (%s)" % [String(_sel_ui().get("id", "")), campos.size(), ", ".join(PackedStringArray(campos.keys())).substr(0, 80), str(am[0])], "menú %s" % str(am[1]))
+	# F · la puerta: qué la abre (clic → elige el activador) y «Enlazar con otro activador…».
+	_elegir(barrera["a"])
+	var t_pu: String = _textos_de(insp)
+	am = _acciones_ambos(barrera["a"])
+	var fila_abre: Button = _boton_insp("→ la abre:")
+	_ok(String(_sel_ui()["clase"]) == "cierre" and fila_abre != null and (am[0] as Array).has("enlazar") and am[0] == am[1], "…la puerta → cierre, con «%s» y «Enlazar con otro activador…»; menú = inspector (%s)" % [fila_abre.text if fila_abre != null else "?", str(am[0])],
+		t_pu.substr(0, 200) + " · menú " + str(am[1]))
+	if fila_abre != null:
+		fila_abre.pressed.emit()
+		await _frames(1)
+	_ok(_sel_ui().get("c", Vector2i(-1, -1)) == barrera["de"], "…clic en esa fila elige lo que la abre (%s)" % str(barrera["de"]))
+	# G · enlazar a mano y volver a automático.
+	_elegir(barrera["a"])
+	var id_puerta: String = String(_sel_ui()["pieza"])
+	var f_antes: String = _firma_ui()
+	_pulsar("enlazar")
+	var eligiendo: bool = String((_ui.get("_eligiendo") as Dictionary).get("para", "")) == "enlace"
+	_ui.call("_al_clicar_sala", barrera["de"])
+	await _asentar()
+	await _asentar()
+	var f_enl: String = _firma_ui()
+	_elegir(barrera["a"])
+	_ok(eligiendo and String((_ui.get("_enlaces") as Dictionary).get(id_puerta, "")) != "" and String(insp.get("origen_visto")) == "a mano: enlace cambiado" and (insp.call("ids_acciones") as Array).has("volver_auto"),
+		"paso 3: «Enlazar con otro activador…» + clic en el activador → enlace a mano («%s» → «%s»), con su chip y «Volver a automático»" % [id_puerta, String((_ui.get("_enlaces") as Dictionary).get(id_puerta, ""))])
+	await _deshacer_rehacer(f_antes, f_enl, "enlazar una puerta")
+	_elegir(barrera["a"])
+	_pulsar("volver_auto")
+	await _asentar()
+	_ok(not (_ui.get("_enlaces") as Dictionary).has(id_puerta), "…«Volver a automático» quita el enlace a mano")
+	# H · QUITAR un enemigo que puso el generador (`quitados`).
+	var quitado: String = ""
+	var c_quitado: Vector2i = Vector2i(-1, -1)
+	var f_q0: String = ""
+	m = _ui.get("_mapa")
+	for o in (m["objetos"] as Array).duplicate():
+		if quitado != "" or not ["guerrero", "arquero"].has(String(o["tipo"])) or o.has("anadido") or String(o.get("id", "")).begins_with("cat"):
+			continue
+		_elegir(o["c"])
+		if String(_sel_ui()["clase"]) != "objeto":
+			continue
+		var id_q: String = String(_sel_ui()["id"])
+		f_q0 = _firma_ui()
+		if _pulsar("quitar"):
+			await _asentar()
+			await _asentar()
+			if (_par_ui().get("quitados", []) as Array).has(id_q):
+				quitado = id_q
+				c_quitado = o["c"]
+	var sigue: bool = false
+	for o in (_ui.get("_mapa") as Dictionary)["objetos"]:
+		sigue = sigue or String((_ui.get("_gen") as RefCounted).call("id_estable", o)) == quitado
+	var f_q1: String = _firma_ui()
+	_ok(quitado != "" and not sigue and String(_sel_ui()["clase"]) == "nivel" and _textos_de(insp).contains("quitado de"), "paso 4: «Quitar» un goblin del generador → `quitados` [%s]; ya no está y el nivel lo lista" % quitado)
+	await _deshacer_rehacer(f_q0, f_q1, "quitar un enemigo del generador")
+	# «Volver a poner» (lista del nivel) lo devuelve; Ctrl+Z lo vuelve a quitar (sigue haciendo falta para lo de abajo).
+	_ui.call("_seleccionar", {"clase": "nivel"})
+	var b_poner: Button = _boton_insp("Volver a poner")
+	var hubo_poner: bool = b_poner != null
+	if b_poner != null:
+		b_poner.pressed.emit()
+		await _asentar()
+	_ok(hubo_poner and not (_par_ui().get("quitados", []) as Array).has(quitado), "…«Volver a poner» (lista «Lo puesto a mano» del nivel) lo devuelve",
+		"botón %s · quitados %s" % [str(hubo_poner), str(_par_ui().get("quitados"))])
+	_ui.call("_deshacer_paso")
+	await _asentar()
+	# I · el PREMIO del tesoro (`premios`).
+	var tes: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return String(o["tipo"]) == "cofre_tesoro")
+	_elegir(tes.get("c", Vector2i(-1, -1)))
+	var id_tes: String = String(_sel_ui().get("pieza", ""))
+	var ob_pr: OptionButton = _control_insp("OptionButton", "retoque `premios`")
+	var premio: String = ""
+	var f_p0: String = _firma_ui()
+	if ob_pr != null and ob_pr.item_count > 2:
+		premio = String(ob_pr.get_item_metadata(2))
+		ob_pr.select(2)
+		ob_pr.item_selected.emit(2)
+		await _asentar()
+	var f_p1: String = _firma_ui()
+	_elegir(tes.get("c", Vector2i(-1, -1)))
+	_ok(premio != "" and String((_par_ui().get("premios", {}) as Dictionary).get(id_tes, "")) == premio and _linea_pieza(id_tes).contains("da=" + premio) and String(insp.get("origen_visto")) == "a mano: premio",
+		"paso 4: el premio del cofre del tesoro se elige en su inspector → `premios[%s] = %s`, su línea lo da y su chip dice «a mano: premio»" % [id_tes, premio], _linea_pieza(id_tes))
+	await _deshacer_rehacer(f_p0, f_p1, "cambiar el premio del tesoro")
+	# J · el NOMBRE de una sala (`nombres_salas`).
+	_elegir(_centro(sa))
+	var le: LineEdit = _control_insp("LineEdit", "sin nombre")
+	var hubo_le: bool = le != null
+	var f_n0: String = _firma_ui()
+	if le != null:
+		le.text = "La sala de prueba"
+		le.text_submitted.emit(le.text)
+		await _asentar()
+	var f_n1: String = _firma_ui()
+	var zona_n: String = ""
+	for l in String((_ui.get("_texto") as TextEdit).text).split("\n"):
+		if l.contains("prueba") and not l.begins_with("; generador"):
+			zona_n = l
+	_ok(hubo_le and String((_par_ui().get("nombres_salas", {}) as Dictionary).get(str(sa), "")) == "La sala de prueba" and String(((_ui.get("_gen") as RefCounted).call("nombres_de_salas") as Dictionary).get(sa, "")) == "La sala de prueba"
+		and zona_n != "", "paso 4: el campo «Nombre» de la sala %d → `nombres_salas` y sale en el texto del mapa (rótulo: «%s»)" % [sa, zona_n.substr(0, 120)],
+		"campo %s · par %s · motor %s" % [str(hubo_le), str(_par_ui().get("nombres_salas")), str((_ui.get("_gen") as RefCounted).call("nombres_de_salas"))])
+	await _deshacer_rehacer(f_n0, f_n1, "nombrar una sala")
+	# K · MOVER una pieza de un puzle (`piezas_mano.en`), con «Mover…» y un clic en el mapa. Primero se busca una pieza y una casilla que el motor acepte.
+	var pieza: String = ""
+	var destino: Vector2i = Vector2i(-1, -1)
+	var c_pieza: Vector2i = Vector2i(-1, -1)
+	m = _ui.get("_mapa")
+	var probadas: int = 0
+	for o in (m["objetos"] as Array).duplicate():
+		if pieza != "" or probadas >= 6 or not String(o.get("id", "")).begins_with("cats"):
+			continue
+		var info: Dictionary = (_ui.get("_gen") as RefCounted).call("claves_de_pieza", String(o["id"]))
+		if info.is_empty() or not bool(info["retocable"]) or bool(info["en_muro"]) or int(info["sala"]) < 0:
+			continue
+		probadas += 1
+		for t in _libres_de_sala(int(info["sala"]), 6):
+			if pieza != "":
+				break
+			var antes_n: int = (_ui.get("_deshacer") as Array).size()
+			_ui.call("_mover_pieza", String(o["id"]), t)
+			await _asentar()
+			if (_ui.get("_deshacer") as Array).size() > antes_n:
+				pieza = String(o["id"])
+				destino = t
+				c_pieza = o["c"]
+				_ui.call("_deshacer_paso")
+				await _asentar()
+	_ok(pieza != "", "paso 4: hay una pieza de puzle que se puede mover dentro de su sala («%s» → %s)" % [pieza, str(destino)])
+	if pieza != "":
+		_elegir(c_pieza)
+		var f_m0: String = _firma_ui()
+		var vista: Control = _ui.get("_vista")
+		_pulsar("mover")
+		var clic: InputEventMouseButton = InputEventMouseButton.new()
+		clic.button_index = MOUSE_BUTTON_LEFT
+		clic.pressed = true
+		clic.position = (vista.get("origen") as Vector2) + (Vector2(destino) + Vector2(0.5, 0.5)) * float(vista.get("escala"))
+		vista.call("_gui_input", clic)
+		await _asentar()
+		var f_m1: String = _firma_ui()
+		var en: Variant = ((_par_ui().get("piezas_mano", {}) as Dictionary).get(pieza, {}) as Dictionary).get("en", [])
+		var lin: PackedStringArray = _linea_pieza(pieza).split(" ")
+		_ok(en is Array and (en as Array).size() == 2 and int(en[0]) == destino.x and int(en[1]) == destino.y and lin.size() > 5 and int(lin[4]) == destino.x and int(lin[5]) == destino.y
+			and String(_sel_ui()["clase"]) == "pieza" and String(_sel_ui()["id"]) == pieza and String(insp.get("origen_visto")) == "a mano: pieza retocada",
+			"…«Mover…» + clic en %s → `piezas_mano[%s].en`, su línea va allí, sigue elegida y su chip dice «a mano: pieza retocada»" % [str(destino), pieza], _linea_pieza(pieza))
+		await _deshacer_rehacer(f_m0, f_m1, "mover una pieza")
+		# Fuera de su sala, no: no se mueve y se dice por qué.
+		var fuera: Vector2i = c_pared
+		_elegir(destino)
+		var n_d: int = (_ui.get("_deshacer") as Array).size()
+		_ui.call("_mover_pieza", pieza, fuera)
+		await _asentar()
+		_ok((_ui.get("_deshacer") as Array).size() == n_d and String((_ui.get("_estado") as Label).text).contains("no se mueve"), "…llevarla fuera de su sala se rechaza sin dejar paso de deshacer y dice por qué («%s»)" % String((_ui.get("_estado") as Label).text).substr(0, 110))
+	# L · cambiar una CLAVE por el formulario y M · una clave inválida, con su motivo junto al campo.
+	var clave_ok: String = ""
+	var valor_ok: String = ""
+	var pieza_c: String = ""
+	var mala: String = ""
+	var motivo_visto: String = ""
+	m = _ui.get("_mapa")
+	var f_c0: String = ""
+	var f_c1: String = ""
+	for o in (m["objetos"] as Array).duplicate():
+		if clave_ok != "" or not String(o.get("id", "")).begins_with("cats"):
+			continue
+		_elegir(o["c"])
+		if String(_sel_ui()["clase"]) != "pieza":
+			continue
+		var claves_p: Array = (insp.get("campos") as Dictionary).keys()
+		for k in claves_p:
+			if clave_ok != "":
+				break
+			_elegir(o["c"])                              # (cada intento rehace el inspector: los controles, otra vez)
+			var cs: Dictionary = insp.get("campos")
+			if not cs.has(k):
+				continue
+			var ctrl: Control = cs[k]["control"]
+			var v: String = ""
+			var antes_d: int = (_ui.get("_deshacer") as Array).size()
+			var f_intento: String = _firma_ui()
+			if ctrl is CheckBox:
+				v = "no" if (ctrl as CheckBox).button_pressed else "si"
+				(ctrl as CheckBox).button_pressed = not (ctrl as CheckBox).button_pressed       # (emite `toggled`, como el clic)
+			elif ctrl is OptionButton and (ctrl as OptionButton).item_count > 2:
+				var ob: OptionButton = ctrl
+				var idx: int = 1 if ob.selected != 1 else 2
+				v = String(ob.get_item_metadata(idx))
+				ob.select(idx)
+				ob.item_selected.emit(idx)
+			elif ctrl is SpinBox:
+				v = str(int((ctrl as SpinBox).value) + 1)
+				(ctrl as SpinBox).value = (ctrl as SpinBox).value + 1.0
+			else:
+				continue
+			await _asentar()
+			if (_ui.get("_deshacer") as Array).size() > antes_d:
+				clave_ok = String(k)
+				valor_ok = v
+				pieza_c = String(o["id"])
+				f_c0 = f_intento
+				f_c1 = _firma_ui()
+		# Una clave inválida en esta misma pieza: un número con letras, o un sí/no que no es ni sí ni no.
+		if mala == "":
+			_elegir(o["c"])
+			var cs3: Dictionary = insp.get("campos")
+			for k in cs3.keys():
+				var cl2: String = String(cs3[k]["clase"])
+				if mala == "" and (cl2 == "f" or cl2 == "b"):
+					mala = String(k)
+					var n_d2: int = (_ui.get("_deshacer") as Array).size()
+					var r: String = String(_ui.call("_cambiar_clave", String(_sel_ui()["id"]), String(((_ui.get("_gen") as RefCounted).call("claves_de_pieza", String(_sel_ui()["id"])) as Dictionary)["tipo"]), mala, "abc" if cl2 == "f" else "quizas"))
+					await _asentar()
+					var lab: Label = ((insp.get("campos") as Dictionary).get(mala, {}) as Dictionary).get("motivo")
+					motivo_visto = lab.text if lab != null and lab.visible else ""
+					_ok(r != "" and motivo_visto.contains(r.substr(0, 20)) and (_ui.get("_deshacer") as Array).size() == n_d2 and not var_to_str(_par_ui().get("piezas_mano", {})).contains("abc"),
+						"paso 4: una clave inválida («%s=%s») se rechaza, no se guarda y su motivo sale junto al campo: «%s»" % [mala, "abc" if cl2 == "f" else "quizas", motivo_visto])
+	_ok(clave_ok != "" and String((((_par_ui().get("piezas_mano", {}) as Dictionary).get(pieza_c, {}) as Dictionary).get("claves", {}) as Dictionary).get(clave_ok, "")) == valor_ok and _linea_pieza(pieza_c).contains(" %s=%s" % [clave_ok, valor_ok]),
+		"paso 4: cambiar una clave por el formulario → `piezas_mano[%s].claves.%s = %s` y su línea lo lleva" % [pieza_c, clave_ok, valor_ok], _linea_pieza(pieza_c))
+	_ok(mala != "", "…(había una clave numérica o de sí/no para probar el rechazo: «%s»)" % mala)
+	# Una clave de CASILLAS: «elegir en el mapa» marca y desmarca casillas con clics (se ven en la vista); «Dejar» no cambia nada.
+	var con_celdas: String = ""
+	var clave_cel: String = ""
+	var c_cel: Vector2i = Vector2i(-1, -1)
+	for o in (_ui.get("_mapa") as Dictionary)["objetos"]:
+		if con_celdas != "" or not String(o.get("id", "")).begins_with("cats"):
+			continue
+		var info_c: Dictionary = (_ui.get("_gen") as RefCounted).call("claves_de_pieza", String(o["id"]))
+		if info_c.is_empty() or not bool(info_c["retocable"]) or int(info_c["sala"]) < 0:
+			continue
+		for k in (info_c["esquema"] as Dictionary):
+			if con_celdas == "" and String(info_c["esquema"][k]) == "celdas":
+				con_celdas = String(o["id"])
+				clave_cel = String(k)
+				c_cel = o["c"]
+	if con_celdas != "":
+		_elegir(c_cel)
+		var f_e0: String = _firma_ui()
+		_ui.call("_empezar_casillas", con_celdas, clave_cel)
+		var n0: int = (((_ui.get("_eligiendo") as Dictionary).get("celdas", []) as Array)).size()
+		var dos: Array = _libres_de_sala(int(((_ui.get("_gen") as RefCounted).call("claves_de_pieza", con_celdas) as Dictionary)["sala"]), 2)
+		for c in dos:
+			_ui.call("_al_clicar_sala", c)
+		var marcadas: int = ((_ui.get("_vista") as Control).get("marcadas") as Array).size()
+		var cartel: bool = _textos_de(insp).contains("ELIGIENDO CASILLAS")
+		var b_dejar: Button = _boton_insp("Dejar")
+		var hubo_dejar: bool = b_dejar != null
+		if b_dejar != null:
+			b_dejar.pressed.emit()
+		await _asentar()
+		_ok(cartel and hubo_dejar and marcadas == n0 + dos.size() and (_ui.get("_eligiendo") as Dictionary).is_empty() and _firma_ui() == f_e0,
+			"paso 4: «elegir en el mapa» de «%s» (%s): cada clic marca una casilla (%d → %d, en la vista) y «Dejar» no cambia nada" % [clave_cel, con_celdas, n0, marcadas])
+	else:
+		print("NOTA  ninguna pieza de este mapa tiene una clave de casillas: «elegir en el mapa» NO se ha probado")
+	if clave_ok != "":
+		await _deshacer_rehacer(f_c0, f_c1, "cambiar una clave por el formulario")
+	# «Volver a automático» de la pieza (movida y con una clave): sin retoque y otra vez donde la pone la plantilla. Ctrl+Z la deja otra vez retocada.
+	if pieza != "":
+		_elegir(_ui.call("_casilla_de_id", pieza))
+		var habia_vp: bool = (insp.call("ids_acciones") as Array).has("volver_auto")
+		_pulsar("volver_auto")
+		await _asentar()
+		_ok(habia_vp and not (_par_ui().get("piezas_mano", {}) as Dictionary).has(pieza) and _linea_pieza(pieza).contains(" %d %d" % [c_pieza.x, c_pieza.y]), "«Volver a automático» de la pieza: sin retoque y otra vez en %s" % str(c_pieza), _linea_pieza(pieza))
+		_ui.call("_deshacer_paso")
+		await _asentar()
+	# N · todo eso sobrevive a «Todo el contenido» con la forma bloqueada (lo que ya no encaja, en «Retoques sin sitio», nunca perdido).
+	_ok(not (_ui.get("_plano") as Dictionary).is_empty(), "el primer retoque bloqueó la forma")
+	# Antes del dado, exportar → abrir con TODOS los retoques finos aplicados (pieza movida, clave, quitado, premio y nombre).
+	var texto0: String = String((_ui.get("_texto") as TextEdit).text)
+	var par0: Dictionary = _par_ui().duplicate(true)
+	_ui.call("_abrir_texto", texto0, "PruebaUI")
+	await _asentar()
+	await _asentar()
+	var igual0: bool = true
+	for k in ["piezas_mano", "quitados", "premios", "nombres_salas"]:
+		igual0 = igual0 and par0.has(k) and texto0.contains("\"%s\"" % k) and JSON.stringify(par0.get(k), "", true).replace(".0", "") == JSON.stringify(_par_ui().get(k), "", true).replace(".0", "")
+	_ok(igual0 and Exportador._sin_fecha(String((_ui.get("_texto") as TextEdit).text)) == Exportador._sin_fecha(texto0),
+		"paso 4: exportar → abrir conserva la pieza movida y su clave, el quitado, el premio y el nombre (los cuatro en el texto) y da el mismo texto",
+		"%s | %s" % [JSON.stringify(par0.get("piezas_mano")), JSON.stringify(_par_ui().get("piezas_mano"))])
+	# La sala de la pieza, con su puzle puesto a mano: así el dado de puzles no se lo cambia (con el puzle repartido solo, otro puzle = la pieza sin sitio, y
+	# eso es lo correcto).
+	var sala_pieza: int = int(((_ui.get("_gen") as RefCounted).call("claves_de_pieza", pieza if pieza != "" else pieza_c) as Dictionary).get("sala", -1))
+	var cid_pieza: String = String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sala_pieza, ""))
+	if cid_pieza != "" and not (_ui.get("_puzles") as Dictionary).has(sala_pieza):
+		_ui.call("_accion_sala", sala_pieza, "puzle", cid_pieza)
+		await _asentar()
+	_ui.call("_otra_tirada_contenido")
+	await _asentar()
+	await _asentar()
+	var g2: RefCounted = _ui.get("_gen")
+	var sin: Array = _ui.call("_sin_sitio")
+	var en_sin: Callable = func(tipo: String) -> bool:
+		return sin.any(func(h: Dictionary) -> bool: return String(h["tipo"]) == tipo)
+	var q_ok: bool = (g2.get("quitados_hechos") as Array).has(quitado) or en_sin.call("quitado")
+	var p_ok: bool = (g2.get("premios_hechos") as Dictionary).has(id_tes)
+	var n_ok: bool = String((g2.call("nombres_de_salas") as Dictionary).get(sa, "")) == "La sala de prueba"
+	# La pieza movida puede quedarse sin sitio aunque su sala esté fijada: el dado de decorado puede poner un brasero justo en su casilla nueva (el motor aplica los
+	# retoques de pieza al final y no reserva su casilla). Entonces va a «Retoques sin sitio» con el motivo: no se pierde. Se dice cuál de las dos ha pasado.
+	var z_aplicada: bool = pieza == "" or (g2.get("piezas_hechas") as Dictionary).has(pieza)
+	var z_ok: bool = z_aplicada or en_sin.call("pieza")
+	var k_ok: bool = (g2.get("piezas_hechas") as Dictionary).has(pieza_c) or en_sin.call("pieza")
+	_ok(q_ok and p_ok and n_ok and z_ok and k_ok, "paso 4: tras «⚄ Todo el contenido» con la forma bloqueada siguen el premio y el nombre; el quitado, la pieza movida y la clave, aplicados o en «Retoques sin sitio» (pieza: %s)" % ("aplicada" if z_aplicada else "sin sitio: " + ", ".join(PackedStringArray(sin.filter(func(h: Dictionary) -> bool: return String(h["tipo"]) == "pieza").map(func(h: Dictionary) -> String: return String(h["motivo"]))))),
+		"quitado %s · premio %s · nombre %s · pieza %s · clave %s · sin sitio: %s" % [str(q_ok), str(p_ok), str(n_ok), str(z_ok), str(k_ok), str(sin)])
+	# O · exportar → abrir los conserva (el texto que se exportaría, abierto con `_abrir_texto`).
+	var texto: String = String((_ui.get("_texto") as TextEdit).text)
+	var par_antes: Dictionary = _par_ui().duplicate(true)
+	await _limpiar({"algoritmo": "salas", "semilla": 5, "ancho": 40, "alto": 34})
+	_ui.call("_abrir_texto", texto, "PruebaUI")
+	await _asentar()
+	await _asentar()
+	var igual: bool = true
+	var claves_txt: PackedStringArray = PackedStringArray()
+	for k in ["piezas_mano", "quitados", "premios", "nombres_salas", "retoques_sin_sitio"]:
+		igual = igual and JSON.stringify(par_antes.get(k), "", true).replace(".0", "") == JSON.stringify(_par_ui().get(k), "", true).replace(".0", "")
+		if par_antes.has(k):
+			claves_txt.append(k)
+			igual = igual and texto.contains("\"%s\"" % k)
+	var t_ab: String = Exportador._sin_fecha(String((_ui.get("_texto") as TextEdit).text))
+	var l_ab: PackedStringArray = t_ab.split("\n")
+	var l_ex: PackedStringArray = Exportador._sin_fecha(texto).split("\n")
+	var dif_t: String = ""
+	for i in range(mini(l_ab.size(), l_ex.size())):
+		if l_ab[i] != l_ex[i] and dif_t == "":
+			dif_t = "línea %d: «%s» ≠ «%s»" % [i, l_ab[i].left(400), l_ex[i].left(400)]
+	_ok(igual and t_ab == Exportador._sin_fecha(texto) and claves_txt.has("premios") and claves_txt.has("nombres_salas"),
+		"paso 4: exportar → abrir conserva los retoques finos que lleva el texto (%s) y da el mismo texto" % ", ".join(claves_txt), "iguales %s · líneas %d / %d · %s" % [str(igual), l_ab.size(), l_ex.size(), dif_t])
+	# P · «Volver a automático» deshace cada retoque (el de la pieza, arriba, antes del dado).
+	_elegir(_ui.call("_casilla_de_id", id_tes))
+	var habia_v: bool = (insp.call("ids_acciones") as Array).has("volver_auto")
+	_pulsar("volver_auto")
+	await _asentar()
+	_ok(habia_v and not (_par_ui().get("premios", {}) as Dictionary).has(id_tes), "«Volver a automático» del tesoro: vuelve a su premio de serie")
+	_elegir(_centro(sa))
+	_pulsar("volver_auto")
+	await _asentar()
+	_ok(not (_par_ui().get("nombres_salas", {}) as Dictionary).has(str(sa)) and not (_par_ui().get("salas_fijas", {}) as Dictionary).has(str(sa)), "«Volver a automático» de la sala %d: sin nombre (ni nada más a mano)" % sa)
+	# Un movido: arrastrar un goblin y «Volver a automático».
+	var gob2: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return ["guerrero", "arquero"].has(String(o["tipo"])) and not o.has("anadido") and not String(o.get("id", "")).begins_with("cat") and int((_ui.get("_gen") as RefCounted).call("sala_en", o["c"])) >= 0)
+	var c_g: Vector2i = gob2.get("c", Vector2i(-1, -1))
+	var libres_g: Array = _libres_de_sala(int((_ui.get("_gen") as RefCounted).call("sala_en", c_g)), 4)
+	_ui.call("_al_clicar_sala", c_g)
+	_ui.call("_al_soltar", libres_g[0] if not libres_g.is_empty() else c_g)
+	await _asentar()
+	var movido: bool = not (_ui.get("_movidos") as Dictionary).is_empty()
+	_ok(movido and String(insp.get("origen_visto")).begins_with("a mano: movido"), "paso 3: arrastrar un goblin (pulsar sobre él y soltar en otra casilla) lo mueve; sigue elegido y su chip dice «%s»" % String(insp.get("origen_visto")))
+	_pulsar("volver_auto")
+	await _asentar()
+	_ok(movido and (_ui.get("_movidos") as Dictionary).is_empty(), "…y «Volver a automático» lo devuelve a su sitio")
+	# Q · los pinceles de terreno (camino, losa, hierba, hierba alta) en la barra.
+	var pincel: OptionButton = _ui.get("_pincel")
+	var mal_p: PackedStringArray = PackedStringArray()
+	var libres: Array = _libres_de_sala(_sala_con_enemigos(), 8)
+	var k_l: int = 0
+	for letra in ["g", "R", ",", "v"]:
+		var idx: int = -1
+		for i in pincel.item_count:
+			if String(pincel.get_item_metadata(i)) == letra:
+				idx = i
+		if idx < 0 or k_l >= libres.size():
+			mal_p.append("%s: sin pincel o sin casilla" % letra)
+			continue
+		var c_l: Vector2i = libres[k_l]
+		k_l += 1
+		pincel.select(idx)
+		pincel.item_selected.emit(idx)
+		_ui.call("_al_pintar", c_l)
+		await _asentar()
+		var fila: String = String(((_ui.get("_mapa") as Dictionary)["filas"] as PackedStringArray)[c_l.y])
+		if String((_ui.get("_retoques") as Dictionary).get(c_l, "")) != letra or fila[c_l.x] != letra:
+			mal_p.append("%s en %s: retoque «%s», plano «%s»" % [letra, str(c_l), String((_ui.get("_retoques") as Dictionary).get(c_l, "")), fila[c_l.x]])
+	pincel.select(0)
+	pincel.item_selected.emit(0)
+	_ok(mal_p.is_empty(), "paso 4: los pinceles camino, losa, hierba y hierba alta pintan su letra en el plano (retoque de terreno)", "; ".join(mal_p))
+	# R · «Borrar retoques»: pregunta con el recuento; Cancelar no toca nada; Seguir los borra; Ctrl+Z los recupera.
+	var f_b0: String = _firma_ui()
+	_ui.call("_pedir_borrar_retoques")
+	var dlg: ConfirmationDialog = _ui.get("_confirmar_perder")
+	var pregunta: String = dlg.dialog_text
+	_contestar(false)
+	await _asentar()
+	var intacto: bool = _firma_ui() == f_b0
+	_ui.call("_pedir_borrar_retoques")
+	_contestar(true)
+	await _asentar()
+	var vacio: bool = String(_ui.call("_texto_recuento")) == ""
+	_ui.call("_deshacer_paso")
+	await _asentar()
+	_ok(pregunta.contains("casillas pintadas") and intacto and vacio and _firma_ui() == f_b0, "«Borrar retoques» pregunta con el recuento («%s»); Cancelar no toca nada; Seguir los borra; Ctrl+Z los recupera" % pregunta.split("\n")[0].substr(0, 120))
+	# S · los huérfanos nuevos en «Retoques sin sitio»: nombre, quitado, premio, pieza y pincel, con su texto; «Volver a aplicar» y «Quitar».
+	var p_h: Dictionary = _par_ui()
+	p_h["nombres_salas"] = {"99": "Nadie"}
+	p_h["quitados"] = ["1,1:guerrero"]
+	p_h["premios"] = {"no_hay": "oro:20"}
+	p_h["piezas_mano"] = {"cats99_x": {"en": [2, 2]}}
+	var ini: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return String(o["tipo"]) == "inicio")
+	(_ui.get("_retoques") as Dictionary)[ini["c"]] = "g"
+	_ui.set("_sucio", true)
+	await _asentar()
+	await _asentar()
+	var tipos_sin: Array = []
+	for h in _ui.call("_sin_sitio"):
+		tipos_sin.append(String(h["tipo"]))
+	var t_sin: String = _textos_de(_ui.get("_panel_sin_sitio"))
+	_ok(tipos_sin.has("nombre") and tipos_sin.has("quitado") and tipos_sin.has("premio") and tipos_sin.has("pieza") and tipos_sin.has("pincel") and not _par_ui().has("quitados") and not _par_ui().has("piezas_mano")
+		and t_sin.contains("Nombre «Nadie» de la sala 99") and t_sin.contains("Goblin guerrero quitado de (1, 1)") and t_sin.contains("Premio «20 de oro»") and t_sin.contains("Pieza «cats99_x» retocada") and t_sin.contains("pintado a mano en"),
+		"paso 4: los huérfanos nuevos (nombre, quitado, premio, pieza, pincel) salen de lo pedido y van a «Retoques sin sitio» con su texto", str(tipos_sin) + " · " + t_sin.replace("\n", " | ").substr(0, 300))
+	var n_sin: int = (_ui.call("_sin_sitio") as Array).size()
+	var i_q: int = -1
+	var lista_sin: Array = _ui.call("_sin_sitio")
+	for i in range(lista_sin.size()):
+		if String(lista_sin[i]["tipo"]) == "quitado" and String(lista_sin[i]["valor"]) == "1,1:guerrero":
+			i_q = i
+	_ui.call("_recolocar_sin_sitio", i_q)
+	var vuelto: bool = (_par_ui().get("quitados", []) as Array).has("1,1:guerrero")
+	await _asentar()
+	await _asentar()
+	_ok(vuelto and (_ui.call("_sin_sitio") as Array).size() == n_sin, "…«Volver a aplicar» lo devuelve a lo pedido y, como sigue sin encajar, vuelve a la lista",
+		"vuelto %s · %d → %s" % [str(vuelto), n_sin, str(_ui.call("_sin_sitio"))])
+	_ui.call("_quitar_sin_sitio", 0)
+	await _asentar()
+	_ok((_ui.call("_sin_sitio") as Array).size() == n_sin - 1, "…y «Quitar» lo saca de la lista")
+	(_ui.get("_retoques") as Dictionary).clear()
+	_ui.call("_poner_sin_sitio", [])
+	_ui.set("_sucio", true)
 	await _asentar()
