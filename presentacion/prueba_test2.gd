@@ -7467,6 +7467,11 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_hornear_con_aviso()
 		KEY_F10:
 			_alternar_capa_agua()
+		KEY_V:
+			# 3/12: Alt+V alterna el agua entre el acabado C y el de antes (A), para comparar en cualquier nivel.
+			if k.alt_pressed and _agua_render != null:
+				_agua_render.acabado_c = not _agua_render.acabado_c
+				get_viewport().set_input_as_handled()
 		KEY_Z, KEY_C:
 			# Giro de 90° de la cámara (Z/C) para las escenas de prueba que lo habilitan.
 			if camara_gira:
@@ -8309,6 +8314,9 @@ func _montar_agua_fisica() -> void:
 	_agua_render.olas_tercera_escala = agua_olas_tercera
 	_agua_render.agua_filtro = agua_filtro                 # agua filtro (22/10): el agua como filtro turquesa sobre el lecho real
 	_agua_render.estilo_pantano = estilo == "pantano"      # 8/11: agua turbia verde parda (AguaRender3D.PANTANO)
+	# 3/12: acabado C del agua (AguaRender3D.ACABADO_C). En el pantano no: su agua es turbia y el lecho turquesa de C no casa. Sin sol (cueva, interiores) sin chispas.
+	_agua_render.acabado_c = AguaRender3D.ACABADO_C and estilo != "pantano"
+	_agua_render.ajustar("c_hay_sol", 0.0 if (estilo == "cueva" or _interior()) else 1.0)
 	if _mat_lecho_agua != null:
 		_agua_render.enlazar_lecho(_mat_lecho_agua)         # el lecho lee la profundidad del agua para sus cáusticas
 	if _adornos_lecho != null:

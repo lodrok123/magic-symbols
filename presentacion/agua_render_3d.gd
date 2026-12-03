@@ -1335,6 +1335,9 @@ func enlazar(p_sim: AguaSim3D) -> void:
 	_mat.set_shader_parameter("bajada_lamina", bajada_lamina)
 	_mat.set_shader_parameter("orilla_mov", orilla_mov)
 	_aplicar_eow()
+	# 3/12: diferido, para que valga también para el material de la orilla que AguaBase3D crea después de este enlazar. Sin C no se toca nada (el nivel de
+	# agua jugable lleva su propio modo C y no hay que pisárselo).
+	_c_al_enlazar.call_deferred()
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if proveedor_topes.is_valid() and _topes_casillas.is_empty():
 		var t: Variant = proveedor_topes.call()
@@ -1385,7 +1388,7 @@ func _aplicar_eow() -> void:
 	_mat.set_shader_parameter("filtro_suavidad", FILTRO_SUAVIDAD)
 	_mat.set_shader_parameter("filtro_manchas", FILTRO_MANCHAS)
 	_mat.set_shader_parameter("filtro_crestas", FILTRO_CRESTAS)
-	_mat.set_shader_parameter("filtro_espec", FILTRO_ESPECULAR)
+	_mat.set_shader_parameter("filtro_espec", C_ESPEC if acabado_c else FILTRO_ESPECULAR)     # 3/12: con el acabado C, sin el especular ancho
 	_mat.set_shader_parameter("filtro_fresnel", FILTRO_FRESNEL)
 	_mat.set_shader_parameter("filtro_tinte_visto", FILTRO_TINTE_VISTO)
 	_mat.set_shader_parameter("lecho", LECHO_FALSO_FILTRO if agua_filtro else LECHO_FALSO)
@@ -1550,6 +1553,35 @@ func causticas_proyectadas() -> bool:
 
 ## Fuerza de las cáusticas proyectadas (CAUSTICAS_FUERZA por defecto). Para cambiarla en marcha: `ajustar("caus_proy", x)` (no se vuelve a pisar al leer la simulación).
 var causticas_fuerza: float = CAUSTICAS_FUERZA
+
+## 3/12/2026 · ACABADO C EN EL JUEGO (Pablo: «seguir la línea del acabado C»; «Haz C»: probarlo en un nivel de verdad). El agua oficial más
+## presentacion/elementos/agua_acabado_c.gdshaderinc (chispas con sol virtual, agua somera visible, lecho teñido) y sin el especular ancho de A,
+## que hacía las manchas lechosas. Lo mismo que el modo C del nivel de agua jugable, ahora en todos los niveles. `ACABADO_C` = interruptor global
+## (false = el agua de antes, A); `acabado_c` = el de esta agua (la maqueta lo apaga en el pantano y Alt+V lo alterna para comparar).
+static var ACABADO_C: bool = true
+const C_ESPEC: float = 0.0             ## especular ancho del filtro con C (A: FILTRO_ESPECULAR 0,55)
+const C_DESTELLOS: float = 0.35        ## estrellas de destello con C (las chispas finas hacen su papel)
+const C_MICRO: Array = ["res://presentacion/elementos/texturas/agua_c_micro_a.res", "res://presentacion/elementos/texturas/agua_c_micro_b.res"]   ## herramientas/generar_micro_agua_c.gd
+var acabado_c: bool = ACABADO_C:
+	set(v):
+		acabado_c = v
+		if _mat != null:
+			_aplicar_acabado_c()
+
+
+func _c_al_enlazar() -> void:
+	if acabado_c and _mat != null:
+		_aplicar_acabado_c()
+
+
+func _aplicar_acabado_c() -> void:
+	var si: bool = acabado_c
+	ajustar("c_activo", 1.0 if si else 0.0)
+	if si:
+		ajustar("c_micro_a", load(C_MICRO[0]))
+		ajustar("c_micro_b", load(C_MICRO[1]))
+	ajustar("filtro_espec", C_ESPEC if si else FILTRO_ESPECULAR)
+	ajustar("destello_fuerza", C_DESTELLOS if si else 1.0)
 
 
 func _ajustar_causticas() -> void:

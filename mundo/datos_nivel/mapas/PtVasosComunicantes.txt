@@ -1,0 +1,40 @@
+##################
+#............#...#
+#............#...#
+#..cc....cc..#...#
+#..cccccccc......#
+#............#...#
+#............#...#
+#............#...#
+#............#...#
+#.......S....#...#
+#............#...#
+##################
+; SALA DE VASOS COMUNICANTES (3/12/2026; Pablo: «deja una pequeña sala con vasos comunicantes como puzzle»). Hecha a mano, bosque, con el acabado C del agua.
+; Tres vasos en fila unidos por dos compuertas: la RESERVA (oeste, 2x2, llena a 0,85 u) · compuerta · el VASO (2x1, con la marca) · compuerta · el FOSO (este, 2x2, vacío).
+; El agua de vasos unidos queda a la MISMA altura. Para que la marca del vaso (0,40 u) abra la reja hace falta unir la reserva SOLO con el vaso
+; (la casilla de cada compuerta abierta también se llena: cuenta como vaso):
+;   reserva + compuerta + vaso               → 4 × 0,85 / 7  = 0,49 u · la reja se abre
+;   reserva + compuerta + vaso + compuerta + foso → 4 × 0,85 / 12 = 0,28 u · la reja se cierra (el foso se ha llevado el agua)
+; Cada placa abre o cierra su compuerta (pisarla otra vez la cierra). Si el agua ya se fue al foso, el botón de la fuente (cualquier magia, cada 10 s) echa 8 u³ más en la reserva.
+; Letras: # muro · . suelo · c vaso (cuenca) · S inicio. La reja (13,4) cierra el nicho del cofre.
+; zona 1,1..16,10 bosque mezcla=0.8 rotulo=Vasos_comunicantes
+; camara 1,1..16,10
+; validacion pendiente
+; pieza reserva cuenca 3 3 celdas=3,3..4,4 nivel=0.85
+; pieza vaso cuenca 6 4 celdas=6,4..7,4
+; pieza foso cuenca 9 3 celdas=9,3..10,4
+; pieza paso_vaso compuerta 5 4 estrecha=no
+; pieza paso_foso compuerta 8 4 estrecha=no
+; pieza marca nivel 7 4 objetivo=0.40
+; pieza placa_vaso pulsador 5 6 modo=presencia
+; pieza placa_foso pulsador 8 6 modo=presencia
+; pieza fuente manantial 3 3 caudal=2 volumen=0 rampa=no inicia=no
+; pieza boton_fuente pulsador 2 6 modo=magia rearme=10
+; pieza reja puerta 13 4 modelo=reja
+; pieza premio cofre 15 4 abierto=ptvasoscomunicantes.vasos.cofre da=oro:5
+; puzle une_vaso cuando=placa_vaso.pulsado hace=paso_vaso.alternar
+; puzle une_foso cuando=placa_foso.pulsado hace=paso_foso.alternar
+; puzle rellena cuando=boton_fuente.pulsado hace=fuente.abrir_cauce(2,8)
+; puzle abre cuando=marca.alcanzado hace=reja.abrir
+; puzle cierra cuando=marca.perdido hace=reja.cerrar

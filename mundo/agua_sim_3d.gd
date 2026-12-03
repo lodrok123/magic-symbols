@@ -1344,6 +1344,10 @@ func _cero_caudal(i: int) -> void:
 
 ## Cerrar un trocito con agua dentro: el agua se reparte entre los vecinos abiertos (si no hay ninguno, se queda encima:
 ## no se destruye agua por levantar tierra en mitad de un lago cerrado).
+## 3/12: al cerrar una casilla su agua va a las vecinas que ya tienen agua (ver `_poner_cerrado`). false = a partes iguales a todas, como antes.
+static var REPARTO_A_VECINAS_CON_AGUA: bool = true
+
+
 func _poner_cerrado(i: int, si: bool) -> void:
 	if not si:
 		cerrado[i] = 0
@@ -1357,6 +1361,23 @@ func _poner_cerrado(i: int, si: bool) -> void:
 		var j: int = vecinos[i * 4 + k]
 		if j >= 0 and cerrado[j] == 0 and pared_borde[i * 4 + k] == 0:     # por un borde con pared no se reparte agua
 			abiertos.append(j)
+	# 3/12 (sala de vasos comunicantes): antes iba a partes iguales a las cuatro vecinas y, al cerrar una compuerta entre vasos, parte del agua caía
+	# en el suelo seco del pasillo: quedaba de lámina y el suelo se la bebía (0,5 u³ en la prueba). Ahora va a las vecinas que YA tienen agua (el
+	# vaso de al lado); si no hay, a las de suelo más bajo que esta agua; si tampoco, a todas, como antes. (Compuerta3D sube el suelo de su casilla a
+	# ras antes de cerrarla, así que comparar solo suelos no bastaba.)
+	var con_agua: Array[int] = []
+	var bajos: Array[int] = []
+	for j in abiertos:
+		if prof[j] > RETIENE:
+			con_agua.append(j)
+		elif suelo[j] < suelo[i] + prof[i]:
+			bajos.append(j)
+	if not REPARTO_A_VECINAS_CON_AGUA:
+		pass
+	elif not con_agua.is_empty():
+		abiertos = con_agua
+	elif not bajos.is_empty():
+		abiertos = bajos
 	if prof[i] > 0.0 and not abiertos.is_empty():
 		var parte: float = prof[i] / float(abiertos.size())
 		for j in abiertos:
