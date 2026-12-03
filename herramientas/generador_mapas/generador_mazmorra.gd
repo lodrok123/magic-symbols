@@ -154,13 +154,20 @@ var movidos_hechos: Dictionary = {}     ## lo que de verdad se movió: casilla d
 ## Lo que se puede mover a mano. Las puertas, los puentes y los cerrojos no (son la forma del mapa); las piezas de un puzle del catálogo
 ## tampoco: el puzle entero se mueve de sala en la pestaña «Puzles».
 const MOVIBLES: Array[String] = ["guerrero", "arquero", "brasero", "jarron", "cofre_tesoro", "cofre_llave", "salida", "entrada", "inicio",
-	"limo", "golem", "chaman", "mouro", "elemental", "cofre_comun", "cofre_epico", "cofre_legendario", "gatopedro", "barril", "verraco", "asesino"]
+	"limo", "golem", "chaman", "mouro", "elemental", "cofre_comun", "cofre_epico", "cofre_legendario", "gatopedro", "barril", "verraco", "asesino",
+	"goblin_escudo", "goblin_coraza", "dragon_jefe"]       # 3/12: la Compaña (su camino), la Coca (sus pozas) y las trampas (su muro) no: se quitan y se vuelven a poner
 
 ## ENEMIGOS que se pueden añadir a mano (18/11, pestaña «Enemigos»). Son los que el juego sabe montar desde un mapa de letras sin guion
 ## de nivel: los goblins y el elemental van por LETRA; limo, gólem, chamán, mouro, gatopedro, jabalí (verraco) y goblin asesino, por línea `; pieza` (escenas/puzle.gd).
 ## No están el loberno ni el canouro: esos los crea el guion de cada nivel hecho a mano leyendo `; marcador`, y un
-## mapa generado no lleva guion (el goblin asesino también salía de un `; marcador`; desde 1/12 tiene su pieza `asesino`). Tampoco la Santa Compaña (pide un camino de casillas). `icono` = el tipo con que se dibuja.
-const ORDEN_ENEMIGOS: Array[String] = ["guerrero", "arquero", "limo", "limo_fuego", "limo_agua", "limo_tierra", "limo_grande", "golem", "chaman", "asesino", "mouro", "gatopedro", "verraco_piedra", "verraco_madera", "elemental"]
+## mapa generado no lleva guion (el goblin asesino también salía de un `; marcador`; desde 1/12 tiene su pieza `asesino`). `icono` = el tipo con que se dibuja.
+## 3/12 (Pablo: «que estén todos los enemigos nuevos»): se añaden al final TODOS los demás que `escenas/puzle.gd` sabe montar desde una línea `; pieza` (tabla CLAVES): el goblin con
+## escudo y con coraza (barro y brasa), los limos con costra, la Santa Compaña (con un camino corto dentro de la sala, `_camino_compana`), el elemental como pieza de jefe,
+## el dragón jefe, la Coca (solo en agua honda con orilla, `_pozas_coca`) y las dos trampas de pared (van METIDAS en el muro más cercano y miran a la sala, `_pared_trampa`).
+## Se añaden al final y no se reordena: la lista guarda claves, pero así ningún índice de la pestaña cambia. `pared` = va en una casilla de muro.
+## Siguen fuera el loberno y el canouro: solo los crea el guion de su nivel leyendo `; marcador` (escenas/bosque_02_3d.gd), no hay pieza.
+const ORDEN_ENEMIGOS: Array[String] = ["guerrero", "arquero", "limo", "limo_fuego", "limo_agua", "limo_tierra", "limo_grande", "golem", "chaman", "asesino", "mouro", "gatopedro", "verraco_piedra", "verraco_madera", "elemental",
+	"goblin_escudo", "goblin_coraza_barro", "goblin_coraza_brasa", "limo_brasa", "limo_barro", "compana", "elemental_jefe", "dragon_jefe", "coca", "trampa_flechas", "trampa_dragon"]
 const GATOPEDRO_SUELO_MIN: int = 30     ## 24/11: casillas de suelo a 4 o menos que pide un gatopedro para huir sin atascarse (el círculo de radio 4 tiene 49)
 ## 30/11 (Pablo: «un enemigo jabalí con 2 variantes»): el VERRACO a mano. No huye: acecha, se planta y EMBISTE en línea recta (VISTA 7 casillas, pasada de 2), así que pide
 ## sitio para coger carrera, no un círculo ancho. Se avisa (no se descarta) si a su alrededor hay menos de VERRACO_SUELO_MIN casillas de suelo a 3 o menos (el círculo
@@ -189,7 +196,27 @@ const ENEMIGOS: Dictionary = {
 	"verraco_piedra": {"titulo": "Jabalí con barda de piedra (débil a tierra)", "pieza": "verraco", "extra": " barda=piedra", "icono": "verraco"},
 	"verraco_madera": {"titulo": "Jabalí con barda de madera (débil a fuego)", "pieza": "verraco", "extra": " barda=madera", "icono": "verraco"},
 	"elemental": {"titulo": "Elemental del bosque (jefe)", "letra": "G", "icono": "elemental"},
+	# 3/12: los que faltaban (ver ORDEN_ENEMIGOS). Todos son piezas de `escenas/puzle.gd` con claves de su tabla CLAVES.
+	"goblin_escudo": {"titulo": "Goblin con escudo (el fuego lo prende)", "pieza": "goblin_escudo", "icono": "goblin_escudo"},
+	"goblin_coraza_barro": {"titulo": "Goblin con coraza de barro (la rompe la tierra)", "pieza": "goblin_coraza", "extra": " coraza=barro", "icono": "goblin_coraza"},
+	"goblin_coraza_brasa": {"titulo": "Goblin con costra de brasa (la rompe el agua)", "pieza": "goblin_coraza", "extra": " coraza=brasa", "icono": "goblin_coraza"},
+	"limo_brasa": {"titulo": "Limo de fuego con costra de brasa (la rompe el agua)", "pieza": "limo", "extra": " elemento=fuego coraza=brasa", "icono": "limo"},
+	"limo_barro": {"titulo": "Limo de tierra con coraza de barro (la rompe la tierra)", "pieza": "limo", "extra": " elemento=tierra coraza=barro", "icono": "limo"},
+	# La procesión de ánimas: cada ánima es un Combate3D (el vigía las cuenta), pero se reponen si no caen todas en 2,5 s: su sala no se cierra sola (`sin_cerrar`).
+	"compana": {"titulo": "Santa Compaña (procesión de ánimas; camino corto por la sala)", "pieza": "compana", "extra": " animas=3", "icono": "compana"},
+	"elemental_jefe": {"titulo": "Elemental del bosque como pieza de jefe (rótulo y tres fases)", "pieza": "elemental_jefe", "icono": "elemental"},
+	# El dragón y la Coca no son Combate3D (como el jabalí): un cofre enlazado a ellos aparece por su señal (`derrotado` / `calmada`), ver SENAL_ENEMIGO.
+	"dragon_jefe": {"titulo": "Dragón jefe (aliento que barre; no es de vigía)", "pieza": "dragon_jefe", "extra": " mira=s", "icono": "dragon_jefe"},
+	"coca": {"titulo": "Coca (jefe del agua: en agua honda con orilla)", "pieza": "coca", "icono": "coca"},
+	"trampa_flechas": {"titulo": "Trampa de flechas (en la pared, mira a la sala)", "pieza": "trampa_flechas", "extra": " elemento=ninguno", "icono": "trampa_flechas", "pared": true},
+	"trampa_dragon": {"titulo": "Cabeza de dragón (en la pared, escupe fuego)", "pieza": "trampa_dragon", "icono": "trampa_dragon", "pared": true},
 }
+## 3/12: los enemigos que NO son Combate3D (un vigía no los ve): el cofre enlazado a uno aparece por su señal, con una regla (`_aplicar_apariciones`). Pieza → señal.
+const SENAL_ENEMIGO: Dictionary = {"verraco": "derrotado", "dragon_jefe": "derrotado", "coca": "calmada"}
+## 3/12: los que SÍ cuenta un vigía (Combate3D, o sus ánimas): no pueden salir de una sala con vigía al moverlos (`_aplicar_movidos`).
+const TIPOS_DE_VIGIA: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "asesino", "goblin_escudo", "goblin_coraza", "compana"]
+## 3/12: piezas de enemigo cuya línea `; pieza` se lleva con el dibujo al moverlas (solo con v2; ver `_trasladar`).
+const PIEZAS_ENEMIGO_MOVIBLES: Array[String] = ["limo", "golem", "chaman", "mouro", "gatopedro", "verraco", "asesino", "goblin_escudo", "goblin_coraza", "dragon_jefe", "elemental_jefe"]
 
 ## COFRES que se pueden añadir a mano (pestaña «Cofres»), por CALIDAD (Pablo, 18/11: «pedir calidad; recompensa aleatoria para los
 ## comunes y recompensas específicas para épico y legendario»).
@@ -274,7 +301,8 @@ var _indice_hecho: Array = []           ## por cada añadido pedido, su sitio en
 ## generador puso el elemento (aunque después se haya movido). Ver `_aplicar_apariciones`.
 var _apariciones_pedidas: Array = []
 var apariciones_hechas: Array = []
-const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino"]
+const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino",
+	"goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe"]       # 3/12: los nuevos de la pestaña «Enemigos» (las trampas no son enemigos)
 const COFRES_ENLAZABLES: Array[String] = ["cofre_tesoro", "cofre_comun", "cofre_epico", "cofre_legendario"]
 var _arqueros_cat: bool = false         ## 30/11: alguna plantilla del catálogo trae goblins arqueros (letra A) en su plano
 var _ultimo_act: String = ""            ## el activador que dejó la última plantilla `salida` estampada
@@ -305,7 +333,8 @@ const ETAPAS_V2: Dictionary = {"puzles": "puzles", "combate": "puzles", "barrera
 ## Lo que NO entra en la foto del plano: lo que llega por los argumentos de `generar` (se aplica después), el dado (se guarda su estado aparte) y lo de esta fase.
 const _FUERA_DEL_PLANO: Array[String] = ["p", "rng", "_retoques", "_enlaces_mano", "_puzles_mano", "_movidos_pedidos", "_anadidos_pedidos", "_apariciones_pedidas",
 	"huerfanos", "_foto_plano", "_plano_dado", "_foto_catalogo", "_rec", "lugares_puestos", "_lugares_cache",       # 3/12: lo de la fase 2 se recalcula de la receta en cada `generar`
-	"_usadas_barrera", "_charcas_hechas"]                                                                           # 3/12: y lo de la fase 3 (se llena después del plano)
+	"_usadas_barrera", "_charcas_hechas",                                                                           # 3/12: y lo de la fase 3 (se llena después del plano)
+	"_ocupado_bioma"]                                                                                               # 3/12: y lo del reparto por bioma
 ## Los retoques que ya no encajan (2/12): en vez de perderse con un aviso de texto, quedan aquí para que la interfaz los enseñe y se puedan recolocar.
 ## [{tipo: "movido" | "puzle" | "aparicion", clave: String (la casilla «x,y» de origen, el id de sala o el cofre), motivo: String}]
 var huerfanos: Array = []
@@ -390,6 +419,7 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	_lugares_cache = {}
 	_usadas_barrera = {}
 	_charcas_hechas = []
+	_ocupado_bioma = {}
 	_pasos_barrera = {}
 	_barrera_de_fija = false
 	var con_receta: bool = p.get("receta") is Dictionary and not (p["receta"] as Dictionary).is_empty()
@@ -3145,6 +3175,10 @@ func _poblar() -> void:
 		if bool(s.get("rec_cerrar", false)) and fuerza > 0.0:
 			n = maxi(n, 2)                         # 3/12: un nodo `combate` (o la sala de un `cerrojo`) de la receta: siempre hay pelea
 		_barajar(celdas)
+		if _v2() and bool(p.get("enemigos_bioma", false)):
+			# 3/12 (`enemigos_bioma`, solo v2): la mezcla del bioma con `n` como presupuesto de coste (ver ENEMIGOS_POR_BIOMA). Mismo dado de la sala.
+			hay_arquero = _enemigos_de_bioma(s, celdas, n, float(int(s["dist"])) / float(dmax)) or hay_arquero
+			continue
 		for k in range(mini(n, celdas.size())):
 			var c: Vector2i = celdas[k]
 			var arquero: bool = _pct(float(p["arqueros"]))
@@ -3177,6 +3211,8 @@ func _poblar() -> void:
 		var cierra: bool = rol != "tesoro" and not compartida and not celdas_puerta.is_empty() and r.get_area() >= 12 and _pct(float(p["salas_cerradas"]))
 		if bool(s.get("rec_cerrar", false)) and not compartida and not celdas_puerta.is_empty():
 			cierra = true                          # 3/12: la receta pide que esta sala se cierre (nodo `combate` o unión `cerrojo`)
+		if bool(s.get("sin_cerrar", false)):
+			cierra = false                         # 3/12: con jabalí (el vigía no lo ve) o Santa Compaña (se repone): cerrada, se podría quedar sin abrir. Solo pasa con v2 (dado por sala): las demás no cambian
 		if not cierra and rol != "llave":
 			continue
 		var n: int = int(s["id"])
@@ -3207,7 +3243,10 @@ func _poblar() -> void:
 		lineas.append("; pieza cofre_llave cofre %d %d%s abierto=%s.tesoro.llave" % [sitio_llave.x, sitio_llave.y, extra, nv])
 	# 5 (v2) · Las charcas, después de los enemigos: así subir o bajar `charcas` no los recoloca.
 	if _v2():
-		_poner_charcas(vivas, bosque, ocupada_pre)
+		var ocup_ch: Dictionary = ocupada_pre
+		if not _ocupado_bioma.is_empty():
+			ocup_ch = ocupada_pre.merged(_ocupado_bioma)       # 3/12: y esquivan las piezas del reparto por bioma (ver `_ocupado_bioma`)
+		_poner_charcas(vivas, bosque, ocup_ch)
 	# 9 · Braseros (letra T) en los rincones y jarrones contra la pared del fondo.
 	var n_bras: float = clampf(float(p["braseros"]), 0.0, 4.0)
 	var n_jar: float = clampf(float(p["jarrones"]), 0.0, 6.0)
@@ -3521,6 +3560,147 @@ static func bioma_de(par: Dictionary) -> String:
 	return "bosque"
 
 
+## 3/12 (Pablo: «que los mapas NUEVOS lleven de forma procedural los recogibles y objetos que dan densidad, y todos los enemigos nuevos en el reparto»): lo que la
+## herramienta mete en los parámetros de un mapa NUEVO, encima de `parametros_defecto()`. Ninguna de estas claves está en los de serie (los mapas que ya existen salen
+## igual) y todas se ven y se apagan en la pestaña «Avanzado». Los valores son los de los bosques del 30/11 (lotes/bosque.json, BosqueGen01…): recolectables 3,0
+## (≈ 6 plantas por sala, de 4 a 8 cada vez que se carga), una fuente por sala, jarrones y cofres del bioma. Y el reparto de enemigos por bioma (ENEMIGOS_POR_BIOMA).
+static func extras_mapa_nuevo() -> Dictionary:
+	return {"v": 2, "recolectables": 3.0, "fuentes_reactivas": 1.0, "jarrones_zona": true, "cofres_variados": true, "enemigos_bioma": true}
+
+
+## 3/12 · El bioma del mapa para el reparto de enemigos: el del estilo tal cual (el pantano tiene el suyo, a diferencia de `bioma_de`); cualquier otro, bosque.
+static func bioma_enemigos(par: Dictionary) -> String:
+	var e: String = String(par.get("estilo", "bosque"))
+	return e if ENEMIGOS_POR_BIOMA.has(e) else "bosque"
+
+
+## 3/12 · ENEMIGOS POR BIOMA (Pablo, 18/11, para la demo; parámetro `enemigos_bioma`, solo con v2 y encendido de serie en los mapas nuevos de la herramienta).
+## Cada sala que antes recibía goblins recibe una MEZCLA del bioma. `enemigos` sigue diciendo CUÁNTO: los goblins que le tocaban a la sala (por su suelo libre y su
+## distancia; 5 como mucho) son ahora un PRESUPUESTO de coste, y cada enemigo gasta el suyo (un gólem vale por tres goblins y un jabalí por cuatro). Fila:
+##   [clave de ENEMIGOS («goblin» = guerrero o arquero según `arqueros`), peso, coste, lejanía mínima (0..1: distancia de la sala / la mayor del mapa), casillas libres mínimas]
+## Los duros, más lejos del inicio. La demo solo tiene fuego, agua y tierra: los limos con elemento, solo de esos tres. Fuera del reparto (Pablo): el gatopedro, el elemental,
+## el dragón y la Coca (puzle o jefe) y las trampas. El chamán solo en las ruinas y solo donde ya hay algún goblin (escuda a los de alrededor; es de campamento).
+const ENEMIGOS_POR_BIOMA: Dictionary = {
+	"bosque": [["goblin", 10, 1, 0.0, 0], ["goblin_escudo", 2, 2, 0.25, 0], ["goblin_coraza_barro", 1, 2, 0.4, 0], ["limo", 3, 1, 0.0, 0], ["limo_tierra", 2, 1, 0.0, 0],
+		["limo_fuego", 1, 1, 0.2, 0], ["golem", 1, 3, 0.5, 30], ["verraco_madera", 1, 4, 0.5, 40], ["verraco_piedra", 1, 4, 0.6, 40], ["compana", 1, 3, 0.5, 30]],
+	"cueva": [["goblin", 5, 1, 0.0, 0], ["limo_fuego", 3, 1, 0.0, 0], ["limo_agua", 3, 1, 0.0, 0], ["limo_tierra", 3, 1, 0.0, 0], ["limo_grande", 1, 2, 0.4, 0],
+		["golem", 3, 3, 0.3, 20]],
+	"pantano": [["goblin", 6, 1, 0.0, 0], ["limo_agua", 5, 1, 0.0, 0], ["limo", 1, 1, 0.0, 0], ["mouro", 3, 3, 0.25, 12]],
+	"ruinas": [["goblin", 8, 1, 0.0, 0], ["asesino", 3, 2, 0.2, 0], ["goblin_escudo", 2, 2, 0.25, 0], ["chaman", 3, 2, 0.4, 0], ["golem", 2, 3, 0.4, 20]],
+}
+## Los que dejan su sala sin cerrojo (`sin_cerrar`) y no van a la sala de la llave ni a la que la receta obliga a cerrar: el jabalí no lo ve el vigía y la Compaña se repone.
+const ENEMIGOS_SIN_CERRAR: Array[String] = ["verraco_madera", "verraco_piedra", "compana"]
+## Las casillas (y su anillo) que el reparto por bioma ha dado a una PIEZA (no a un goblin de letra): enemigo, mámoa y camino de la Compaña. Las charcas de v2 las
+## esquivan: un goblin que cae en una charca se queda de pie en su isla (su letra manda en el plano), pero una pieza en el agua no se monta y la validación la rechaza.
+## Así las charcas dependen de dónde caen esas piezas (solo en los mapas con `enemigos_bioma`); las de los demás mapas, como antes.
+var _ocupado_bioma: Dictionary = {}
+
+
+## 3/12 · Reparte el presupuesto `n` de la sala `s` entre los enemigos de su bioma. `celdas` = sus casillas libres, ya barajadas con el dado de la sala; `lejania` = su
+## distancia / la mayor. Usa el dado de la sala (v2): otra tirada de una sala solo cambia esa sala. Cada uno va en la primera casilla libre que le vale (el jabalí, con
+## sitio para embestir; el mouro, con su mámoa al lado dentro de la sala; la Compaña, con su camino dentro de la sala); si no hay ninguna, ese tipo no sale en esta sala.
+## Devuelve si ha puesto algún arquero.
+func _enemigos_de_bioma(s: Dictionary, celdas: Array, n: int, lejania: float) -> bool:
+	var tabla: Array = ENEMIGOS_POR_BIOMA[bioma_enemigos(p)]
+	var sid: int = int(s["id"])
+	var r: Rect2i = s["rect"]
+	var solo_vigia: bool = String(s["rol"]) == "llave" or bool(s.get("rec_cerrar", false))
+	var vetados: Dictionary = {}
+	var hay_arquero: bool = false
+	var goblins: int = 0
+	var presupuesto: int = n
+	var i: int = 0
+	while presupuesto > 0:
+		while i < celdas.size() and not _libre(celdas[i]):
+			i += 1                                     # (un camino o una mámoa puestos antes pueden haber ocupado alguna)
+		if i >= celdas.size():
+			break
+		var opciones: Array = []
+		var peso_total: int = 0
+		for fila in tabla:
+			var clave: String = String(fila[0])
+			if vetados.has(clave) or int(fila[2]) > presupuesto or lejania < float(fila[3]) or celdas.size() < int(fila[4]):
+				continue
+			if (solo_vigia and ENEMIGOS_SIN_CERRAR.has(clave)) or (clave == "chaman" and goblins < 1):
+				continue
+			opciones.append(fila)
+			peso_total += int(fila[1])
+		if opciones.is_empty():
+			break
+		var tiro: int = _azar(0, peso_total - 1)
+		var elegida: Array = opciones[0]
+		for o in opciones:
+			tiro -= int(o[1])
+			if tiro < 0:
+				elegida = o
+				break
+		var clave_e: String = String(elegida[0])
+		if clave_e == "goblin":
+			var cg: Vector2i = celdas[i]
+			i += 1
+			var arquero: bool = _pct(float(p["arqueros"]))
+			letras[cg] = "A" if arquero else "W"
+			hay_arquero = hay_arquero or arquero
+			_ocupar(cg)
+			_objeto(cg, "arquero" if arquero else "guerrero")
+			s["enemigos"] = int(s["enemigos"]) + 1
+			goblins += 1
+			presupuesto -= 1
+			continue
+		var def_e: Dictionary = ENEMIGOS[clave_e]
+		var extra_e: String = String(def_e.get("extra", ""))
+		var mamoa: Vector2i = Vector2i(-1, -1)
+		var camino: Array = []
+		var k_sitio: int = -1
+		for k in range(i, celdas.size()):
+			var c: Vector2i = celdas[k]
+			if not _libre(c):
+				continue
+			if clave_e.begins_with("verraco"):
+				var esp: Vector2i = _espacio_verraco(c)
+				if esp.x < VERRACO_SUELO_MIN or esp.y < VERRACO_CARRIL_MIN:
+					continue
+			elif clave_e == "mouro":
+				mamoa = _sitio_mamoa(c, r)
+				if mamoa.x < 0:
+					continue
+			elif clave_e == "compana":
+				camino = _camino_compana(c, r)
+				if camino.is_empty():
+					continue
+			k_sitio = k
+			break
+		if k_sitio < 0:
+			vetados[clave_e] = true                    # no cabe en esta sala: se vuelve a elegir entre los demás
+			continue
+		var ce: Vector2i = celdas[k_sitio]
+		celdas[k_sitio] = celdas[i]
+		celdas[i] = ce
+		i += 1
+		var id_e: String = _id("enem_s%d" % sid)
+		if clave_e == "mouro":
+			var mid: String = _id("mamoa_s%d" % sid)
+			_ocupar(mamoa)
+			_ocupado_bioma[mamoa] = true
+			lineas.append("; pieza %s mamoa %d %d" % [mid, mamoa.x, mamoa.y])
+			_objeto(mamoa, "mamoa", mid)
+			extra_e += " mamoa=" + mid
+		elif clave_e == "compana":
+			_ocupar(ce)
+			_ocupar_camino(camino, _ocupado_bioma)
+			extra_e += " camino=" + "+".join(PackedStringArray(_celdas_texto(camino)))
+		if ENEMIGOS_SIN_CERRAR.has(clave_e):
+			s["sin_cerrar"] = true
+		_ocupar(ce)
+		_ocupado_bioma[ce] = true
+		lineas.append("; pieza %s %s %d %d%s" % [id_e, String(def_e["pieza"]), ce.x, ce.y, extra_e])
+		_objeto(ce, String(def_e["icono"]), id_e)
+		s["enemigos"] = int(s["enemigos"]) + 1
+		presupuesto -= int(elegida[2])
+	s["coste"] = n - presupuesto                       # lo gastado (lo mira herramientas/prueba_generador_densidad.gd: tiene que seguir a `enemigos`)
+	return hay_arquero
+
+
 ## El `botin=` que llevan las zonas del mapa ("" = ninguno): solo con `jarrones_zona`.
 func botin_zona() -> String:
 	return bioma_de(p) if bool(p.get("jarrones_zona", false)) else ""
@@ -3786,6 +3966,11 @@ func _aplicar_anadidos(nv: String) -> void:
 		if (es_cofre and not COFRES.has(tipo)) or (not es_cofre and not ENEMIGOS.has(tipo)):
 			avisos.append("Lo añadido a mano en (%d, %d) no se reconoce («%s»): se descarta." % [pedido.x, pedido.y, tipo])
 			continue
+		if not es_cofre and (bool((ENEMIGOS[tipo] as Dictionary).get("pared", false)) or tipo == "coca"):
+			# 3/12: las trampas van METIDAS en un muro y la Coca en el agua: no buscan suelo libre como los demás (ver `_anadir_enemigo_especial`).
+			if _anadir_enemigo_especial(tipo, pedido, n_enem + 1):
+				n_enem += 1
+			continue
 		var candidatos: Array = []
 		# 24/11 `forzar` (solo cofres, lo pide generar_playtest_puzles con `; cofre_salida` de la plantilla): la casilla pedida vale aunque sea
 		# suelo reservado de un puzle con paredes; quien la pide ya ha elegido una que no estorba. Sin letra encima y sin otro objeto.
@@ -3803,8 +3988,13 @@ func _aplicar_anadidos(nv: String) -> void:
 		var puesto: Vector2i = pedido if forzado else Vector2i(-1, -1)
 		if forzado:
 			_ocupar(pedido, true)
+		var camino_compana: Array = []
 		for c in candidatos.slice(0, 40):
 			if not es_cofre:
+				if tipo == "compana":
+					camino_compana = _camino_compana(c, _zona_de(c))       # 3/12: la Santa Compaña necesita su camino de ida y vuelta: la primera casilla donde cabe
+					if camino_compana.is_empty():
+						continue
 				puesto = c                               # un enemigo no bloquea: cualquier suelo libre vale
 				break
 			if not _puede_bloquear(c):
@@ -3869,19 +4059,21 @@ func _aplicar_anadidos(nv: String) -> void:
 				if tipo == "mouro":
 					# 21/11 (Pablo: el mouro «puede ponerse como generable»; resucita mientras su tumba no se tape): sin mámoa sería un enemigo normal, así que
 					# se le pone su MÁMOA en una casilla libre a dos pasos (no pegada: que dé tiempo a verla) y se enlaza.
-					var cm: Vector2i = Vector2i(-1, -1)
-					for d in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-						if _libre(puesto + d) and not _cerca_de_puerta(puesto + d):
-							cm = puesto + d
-							break
+					var cm: Vector2i = _sitio_mamoa(puesto)
 					if cm.x >= 0:
 						var mid: String = "mamoa_m%d" % n_enem
 						_ocupar(cm)
 						lineas.append("; pieza %s mamoa %d %d" % [mid, cm.x, cm.y])
 						extra_e += " mamoa=" + mid
+						objetos.insert(objetos.size() - 1, {"c": cm, "tipo": "mamoa", "id": mid})      # 3/12: la vista la dibuja (antes del mouro: el último objeto es el añadido)
 					else:
 						avisos.append("El mouro de (%d, %d) no tiene sitio para su mámoa al lado: sale sin tumba (muere a la primera). Muévelo a un sitio con más suelo." % [puesto.x, puesto.y])
+				elif tipo == "compana":
+					extra_e += " camino=" + "+".join(PackedStringArray(_celdas_texto(camino_compana)))       # 3/12: su camino, ya comprobado casilla a casilla
+					_ocupar_camino(camino_compana)
 				lineas.append("; pieza %s %s %d %d%s" % [eid, String(def_e["pieza"]), puesto.x, puesto.y, extra_e])
+			if tipo == "dragon_jefe":
+				_avisar_si_vigia(tipo, puesto)
 			if tipo == "gatopedro":
 				# Su mecánica: huye a tramos sin alejarse más de 9 u (unas 4 casillas) de su casilla. En un rincón estrecho se queda atascado y
 				# deja de ser un blanco que se mueve: se avisa si alrededor hay poco suelo.
@@ -3894,23 +4086,229 @@ func _aplicar_anadidos(nv: String) -> void:
 					avisos.append("El gatopedro de (%d, %d) tiene poco sitio para huir (%d casillas de suelo a 4 o menos; pide %d): ponlo en una sala más abierta." % [puesto.x, puesto.y, suelo_cerca, GATOPEDRO_SUELO_MIN])
 			if tipo.begins_with("verraco"):
 				# Su mecánica es la embestida en línea recta: pide un carril libre y algo de sitio alrededor (no se descarta: solo se avisa).
-				var suelo_v: int = 0
-				for dy in range(-3, 4):
-					for dx in range(-3, 4):
-						if Vector2(dx, dy).length() <= 3.0 and _dentro(puesto + Vector2i(dx, dy)) and _tipo(puesto + Vector2i(dx, dy)) == SUELO:
-							suelo_v += 1
-				var carril_max: int = 0
-				for dir_v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-					var largo: int = 0
-					while largo < 8 and _dentro(puesto + dir_v * (largo + 1)) and _libre(puesto + dir_v * (largo + 1)) and not letras.has(puesto + dir_v * (largo + 1)):
-						largo += 1
-					carril_max = maxi(carril_max, largo)
+				_avisar_si_vigia(tipo, puesto)
+				var esp_v: Vector2i = _espacio_verraco(puesto)
+				var suelo_v: int = esp_v.x
+				var carril_max: int = esp_v.y
 				if suelo_v < VERRACO_SUELO_MIN or carril_max < VERRACO_CARRIL_MIN:
 					avisos.append("El jabalí de (%d, %d) tiene poco sitio para embestir (%d casillas de suelo a 3 o menos, pide %d; carril libre más largo %d, pide %d): ponlo en una sala más abierta." % [
 						puesto.x, puesto.y, suelo_v, VERRACO_SUELO_MIN, carril_max, VERRACO_CARRIL_MIN])
 		objetos[objetos.size() - 1]["anadido"] = anadidos_hechos.size()       # para que la herramienta sepa cuál de la lista es
 		_indice_hecho[_indice_hecho.size() - 1] = anadidos_hechos.size()
 		anadidos_hechos.append(hecho)
+
+
+## 3/12 · Un enemigo añadido a mano que no va en suelo libre: las TRAMPAS de pared (en la casilla de muro más cercana a la pedida que tenga suelo delante; `mira`
+## apunta a ese suelo, como pide `Puzle3D._casilla_valida`) y la COCA (en agua honda «~» con orilla: sus `pozas` y su `bajio` salen de `_pozas_coca`; sin agua
+## así cerca no se pone y se dice por qué). `n` = su número (`enemigo_m<n>`). false si no se ha puesto.
+func _anadir_enemigo_especial(tipo: String, pedido: Vector2i, n: int) -> bool:
+	var def_e: Dictionary = ENEMIGOS[tipo]
+	var eid: String = "enemigo_m%d" % n
+	var puesto: Vector2i = Vector2i(-1, -1)
+	var extra: String = String(def_e.get("extra", ""))
+	if tipo == "coca":
+		var cands: Array = []
+		for dy in range(-6, 7):
+			for dx in range(-6, 7):
+				var c: Vector2i = pedido + Vector2i(dx, dy)
+				if _tipo(c) == AGUA and not _puentes.has(c) and _objeto_en(c, ["coca"]).is_empty():
+					cands.append(c)
+		cands.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			var da: int = (a - pedido).length_squared()
+			var db: int = (b - pedido).length_squared()
+			return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+		for c in cands:
+			var pz: Dictionary = _pozas_coca(c)
+			if pz.is_empty():
+				continue
+			puesto = c
+			extra += " pozas=%s bajio=%d,%d" % ["+".join(PackedStringArray(_celdas_texto(pz["pozas"]))), (pz["bajio"] as Vector2i).x, (pz["bajio"] as Vector2i).y]
+			break
+		if puesto.x < 0:
+			avisos.append("La Coca que ponías en (%d, %d) necesita AGUA HONDA («~») con orilla: una casilla de agua con al menos %d casillas de agua pegadas a tierra a %d o menos (sus pozas y su bajío). Aquí no la hay: no se añade. Ponla en un lago o un río ancho." % [
+				pedido.x, pedido.y, COCA_POZAS_MIN + 1, COCA_RADIO])
+			return false
+	else:
+		var pt: Array = _pared_trampa(pedido)
+		if pt.is_empty():
+			avisos.append("No se ha podido poner %s cerca de (%d, %d): no hay ningún muro con suelo libre delante a 6 casillas o menos. No se añade." % [String(def_e["titulo"]).to_lower(), pedido.x, pedido.y])
+			return false
+		puesto = pt[0]
+		extra += " mira=" + String(pt[1])
+	if puesto != pedido:
+		avisos.append("%s que ponías en (%d, %d) ha quedado en (%d, %d): %s." % [String(def_e["titulo"]), pedido.x, pedido.y, puesto.x, puesto.y,
+			"es el agua honda con orilla más cercana" if tipo == "coca" else "va metida en el muro más cercano, mirando al suelo de delante"])
+	lineas.append("; pieza %s %s %d %d%s" % [eid, String(def_e["pieza"]), puesto.x, puesto.y, extra])
+	if tipo == "coca":
+		_avisar_si_vigia(tipo, puesto)
+	_objeto(puesto, String(def_e["icono"]), eid)
+	objetos[objetos.size() - 1]["anadido"] = anadidos_hechos.size()
+	_indice_hecho[_indice_hecho.size() - 1] = anadidos_hechos.size()
+	anadidos_hechos.append({"que": "enemigo", "tipo": tipo, "c": puesto})
+	return true
+
+
+## 3/12 · La casilla de MURO más cercana a `pedido` (a 6 o menos, sin tocar el borde del mapa ni la empalizada de un campamento) con suelo pisable delante: [casilla,
+## mira («n» | «e» | «s» | «o»)], o [] si no hay. A igual distancia manda el orden de la rejilla (arriba primero) y, en la casilla, la dirección cuyo suelo queda más cerca
+## de lo pedido.
+const MIRAS_DIRS: Array[String] = ["n", "e", "s", "o"]          ## la `mira` de una pieza para cada una de DIRS, en su orden
+func _pared_trampa(pedido: Vector2i) -> Array:
+	var mejor: Array = []
+	var md: int = 1 << 30
+	for dy in range(-6, 7):
+		for dx in range(-6, 7):
+			var c: Vector2i = pedido + Vector2i(dx, dy)
+			if c.x < 1 or c.y < 1 or c.x > w - 2 or c.y > h - 2 or _tipo(c) != MURO or letras.has(c) or not _objeto_en(c, ["trampa_flechas", "trampa_dragon"]).is_empty():
+				continue
+			var dir_k: int = -1
+			var dd: int = 1 << 30
+			for k in range(4):
+				var v: Vector2i = c + DIRS[k]
+				if _tipo(v) != SUELO or precipicio.has(v) or _bloqueos.has(v):
+					continue
+				if (v - pedido).length_squared() < dd:
+					dd = (v - pedido).length_squared()
+					dir_k = k
+			if dir_k < 0:
+				continue
+			var dist: int = (c - pedido).length_squared() * 8 + dd
+			if dist < md:
+				md = dist
+				mejor = [c, MIRAS_DIRS[dir_k]]
+	return mejor
+
+
+## 3/12 · Agua para la COCA: desde `c` (agua honda «~», sin puente), las casillas de agua a COCA_RADIO o menos (Chebyshev) que tocan tierra pisable por un lado: de ellas,
+## hasta 3 POZAS separadas (dos casillas o más entre sí; por ellas emerge) y un BAJÍO (otra de la orilla: la poza poco profunda). {} si no llegan a COCA_POZAS_MIN + 1.
+const COCA_RADIO: int = 4
+const COCA_POZAS_MIN: int = 3
+func _pozas_coca(c: Vector2i) -> Dictionary:
+	if _tipo(c) != AGUA or _puentes.has(c):
+		return {}
+	var orilla: Array = []
+	for dy in range(-COCA_RADIO, COCA_RADIO + 1):
+		for dx in range(-COCA_RADIO, COCA_RADIO + 1):
+			var v: Vector2i = c + Vector2i(dx, dy)
+			if _tipo(v) != AGUA or _puentes.has(v):
+				continue
+			for d in DIRS:
+				if _tipo(v + d) == SUELO and not precipicio.has(v + d):
+					orilla.append(v)
+					break
+	if orilla.size() < COCA_POZAS_MIN + 1:
+		return {}
+	orilla.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: int = (a - c).length_squared()
+		var db: int = (b - c).length_squared()
+		return da < db or (da == db and (a.y < b.y or (a.y == b.y and a.x < b.x))))
+	var pozas: Array = []
+	for v in orilla:
+		var lejos: bool = true
+		for q in pozas:
+			lejos = lejos and maxi(absi((v as Vector2i).x - (q as Vector2i).x), absi((v as Vector2i).y - (q as Vector2i).y)) >= 2
+		if lejos:
+			pozas.append(v)
+		if pozas.size() >= 3:
+			break
+	if pozas.size() < COCA_POZAS_MIN:
+		return {}
+	for v in orilla:
+		if not pozas.has(v):
+			return {"pozas": pozas, "bajio": v}
+	return {}
+
+
+## 3/12 · La MÁMOA de un mouro: una casilla libre a dos pasos (no pegada: que dé tiempo a verla) o, si no, al lado; lejos de las puertas. Con `zona` (no vacía), dentro de
+## ella. (-1, -1) si no hay. Es la búsqueda que hacía el mouro añadido a mano el 21/11, sacada aquí para el reparto por bioma.
+func _sitio_mamoa(c: Vector2i, zona: Rect2i = Rect2i()) -> Vector2i:
+	for d in [Vector2i(2, 0), Vector2i(-2, 0), Vector2i(0, 2), Vector2i(0, -2), Vector2i(1, 1), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(-1, -1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if _libre(c + d) and not _cerca_de_puerta(c + d) and (zona.size == Vector2i.ZERO or zona.has_point(c + d)):
+			return c + d
+	return Vector2i(-1, -1)
+
+
+## 3/12 · El sitio del jabalí en `c`: Vector2i(casillas de suelo a 3 o menos, carril libre más largo en las cuatro direcciones, hasta 8). Lo que pedía el aviso del 30/11.
+func _espacio_verraco(c: Vector2i) -> Vector2i:
+	var suelo_v: int = 0
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			if Vector2(dx, dy).length() <= 3.0 and _dentro(c + Vector2i(dx, dy)) and _tipo(c + Vector2i(dx, dy)) == SUELO:
+				suelo_v += 1
+	var carril_max: int = 0
+	for dir_v in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var largo: int = 0
+		while largo < 8 and _dentro(c + dir_v * (largo + 1)) and _libre(c + dir_v * (largo + 1)) and not letras.has(c + dir_v * (largo + 1)):
+			largo += 1
+		carril_max = maxi(carril_max, largo)
+	return Vector2i(suelo_v, carril_max)
+
+
+## 3/12 · El CAMINO de la Santa Compaña que sale de `c` (su pieza): las esquinas de un rectángulo de 3 a 5 casillas de lado (la primera, `c`) o, si no cabe ninguno,
+## un ir y volver recto de 3 a 5. Todas las casillas de cada tramo, de suelo pisable (ni muro, ni agua, ni precipicio, ni nada que bloquee) y dentro de `zona`: la procesión
+## va en línea recta de esquina a esquina. [] si no cabe nada (sin camino, la pieza usa uno de serie que puede meterse en un muro: por eso no se pone).
+func _camino_compana(c: Vector2i, zona: Rect2i) -> Array:
+	for lados in [Vector2i(5, 4), Vector2i(4, 4), Vector2i(4, 3), Vector2i(3, 3), Vector2i(5, 2), Vector2i(3, 2)]:
+		for sx in [1, -1]:
+			for sy in [1, -1]:
+				var a: Vector2i = c + Vector2i(lados.x * sx, 0)
+				var b: Vector2i = c + Vector2i(lados.x * sx, lados.y * sy)
+				var d: Vector2i = c + Vector2i(0, lados.y * sy)
+				if _tramo_libre(c, a, zona) and _tramo_libre(a, b, zona) and _tramo_libre(b, d, zona) and _tramo_libre(d, c, zona):
+					return [c, a, b, d]
+	for largo in [5, 4, 3]:
+		for dir_c in DIRS:
+			if _tramo_libre(c, c + dir_c * largo, zona):
+				return [c, c + dir_c * largo]
+	return []
+
+
+## ¿Se pisa todo el tramo recto de `a` a `b` (mismo x o mismo y) dentro de `zona`? (Para el camino de la Compaña.)
+func _tramo_libre(a: Vector2i, b: Vector2i, zona: Rect2i) -> bool:
+	var paso: Vector2i = Vector2i(signi(b.x - a.x), signi(b.y - a.y))
+	var c: Vector2i = a
+	for _k in range(absi(b.x - a.x) + absi(b.y - a.y) + 1):
+		if not zona.has_point(c) or _tipo(c) != SUELO or precipicio.has(c) or _bloqueos.has(c) or _puentes.has(c):
+			return false
+		c += paso
+	return true
+
+
+## Las casillas de los tramos de un camino de la Compaña (ida y vuelta por sus esquinas), marcadas como ocupadas sin bloquear: que nada que se ponga después
+## (jarrones, braseros, recolectables) se le cruce.
+## `marca` (opcional): también se apuntan ahí (el reparto por bioma, para que las charcas las esquiven).
+func _ocupar_camino(camino: Array, marca: Dictionary = {}) -> void:
+	for i in range(camino.size()):
+		var a: Vector2i = camino[i]
+		var b: Vector2i = camino[(i + 1) % camino.size()]
+		var paso: Vector2i = Vector2i(signi(b.x - a.x), signi(b.y - a.y))
+		var c: Vector2i = a
+		while c != b:
+			_ocupar(c)
+			marca[c] = true
+			c += paso
+		_ocupar(b)
+		marca[b] = true
+
+
+## 3/12 (punto 4 del encargo: «que vigía y cerrojo cuenten bien a los enemigos nuevos»): un enemigo que NO es Combate3D (SENAL_ENEMIGO: jabalí, dragón, Coca)
+## añadido a mano en una sala con vigía no lo ve el vigía: la sala se da por limpia (y su cerrojo se abre) sin vencerlo. No se impide; se dice.
+func _avisar_si_vigia(tipo: String, c: Vector2i) -> void:
+	var pieza: String = String((ENEMIGOS.get(tipo, {}) as Dictionary).get("pieza", tipo))
+	if not SENAL_ENEMIGO.has(pieza):
+		return
+	for s in _vivas():
+		if (s["rect"] as Rect2i).has_point(c) and s.has("vigia"):
+			avisos.append("%s de (%d, %d) está en una sala con vigía (la %d): el vigía no lo cuenta (no es un Combate3D), así que esa sala se da por limpia sin vencerlo. Si quieres un cofre al vencerlo, enlázalo con «aparece al caer»." % [
+				String(ENEMIGOS[tipo]["titulo"]), c.x, c.y, int(s["id"])])
+			return
+
+
+## La sala (su `rect`) en que cae `c` o, fuera de las salas, un cuadrado de 13 × 13 a su alrededor.
+func _zona_de(c: Vector2i) -> Rect2i:
+	for s in _vivas():
+		if (s["rect"] as Rect2i).has_point(c):
+			return s["rect"]
+	return Rect2i(c - Vector2i(6, 6), Vector2i(13, 13))
 
 
 ## 24/11 (Pablo: «¿cómo añado un barril aquí?»): un OBJETO añadido a mano. Hoy solo el barril de pólvora (`; pieza barril`), que ocupa su casilla.
@@ -4174,13 +4572,16 @@ func _aplicar_apariciones(nv: String) -> void:
 				continue
 			var ee: Array = _extremo(e_txt)
 			# 30/11: el jabalí (Verraco3D) NO es un Combate3D: el vigía no lo ve. Cuenta como un puzle más: una regla pone la flag cuando da su señal `derrotado`.
-			var o_verraco: Dictionary = _objeto_en(ee[0], ["verraco"]) if (ee[0] as Vector2i).x >= 0 else {}
+			# 3/12: lo mismo el dragón jefe (`derrotado`) y la Coca (`calmada`): SENAL_ENEMIGO. El nombre del jabalí no cambia (los mapas que ya lo enlazan salen igual).
+			var o_verraco: Dictionary = _objeto_en(ee[0], SENAL_ENEMIGO.keys()) if (ee[0] as Vector2i).x >= 0 else {}
 			if not o_verraco.is_empty():
 				var ya: bool = false
 				for pa in puzles_ap:
 					ya = ya or (pa["celda"] as Vector2i) == (ee[0] as Vector2i)
 				if not ya:
-					puzles_ap.append({"nombre": "jabali%d" % puzles_ap.size(), "senal": String(o_verraco["id"]) + ".derrotado", "flag": "", "celda": ee[0]})
+					var tipo_s: String = String(o_verraco["tipo"])
+					var nom_s: String = "jabali" if tipo_s == "verraco" else tipo_s
+					puzles_ap.append({"nombre": "%s%d" % [nom_s, puzles_ap.size()], "senal": String(o_verraco["id"]) + "." + String(SENAL_ENEMIGO[tipo_s]), "flag": "", "celda": ee[0]})
 					nombres.append(e_txt)
 				continue
 			if (ee[0] as Vector2i).x >= 0 and not _objeto_en(ee[0], TIPOS_ENEMIGO).is_empty() and not celdas.has(ee[0]):
@@ -4298,8 +4699,10 @@ func _aplicar_movidos() -> void:
 		for s in _vivas():
 			if (s["rect"] as Rect2i).has_point(de):
 				sala_de = s
+		# 3/12: atado a su sala con vigía, TODO lo que el vigía cuenta (TIPOS_DE_VIGIA: antes solo el guerrero y el arquero; un limo o un gólem del reparto por
+		# bioma sacado de su sala dejaría al vigía sin él y la sala se abriría antes de tiempo).
 		var atado: bool = not sala_de.is_empty() and (tipo == "cofre_tesoro" or tipo == "cofre_llave" or tipo == "inicio"
-			or ((tipo == "guerrero" or tipo == "arquero") and sala_de.has("vigia")))
+			or (TIPOS_DE_VIGIA.has(tipo) and sala_de.has("vigia")))
 		# Candidatos: el sitio pedido y, si no vale, los de alrededor, de cerca a lejos.
 		# Lo que no puede salir de su sala se prueba en TODA su sala (soltarlo lejos lo lleva al borde más cercano de la sala).
 		var candidatos: Array = []
@@ -4352,9 +4755,14 @@ func _trasladar(de: Vector2i, a: Vector2i, bloquea: bool) -> void:
 	if letras.has(de):
 		letras[a] = letras[de]
 		letras.erase(de)
+	# 3/12 (v2): también la línea de un enemigo que es pieza (el reparto por bioma los escribe así: limo, gólem, mouro…). Antes solo se movía su dibujo y la pieza se
+	# quedaba donde estaba. Con v1 como siempre, para que los mapas que ya existen salgan igual.
+	var piezas_que_siguen: Array = ["jarron", "cofre", "salida", "entrada"]
+	if _v2():
+		piezas_que_siguen.append_array(PIEZAS_ENEMIGO_MOVIBLES)
 	for i in range(lineas.size()):
 		var t: PackedStringArray = lineas[i].substr(1).strip_edges().split(" ", false)
-		if t.size() >= 5 and t[0] == "pieza" and ["jarron", "cofre", "salida", "entrada"].has(t[2]) and t[3].to_int() == de.x and t[4].to_int() == de.y and not t[1].begins_with("cat"):
+		if t.size() >= 5 and t[0] == "pieza" and piezas_que_siguen.has(t[2]) and t[3].to_int() == de.x and t[4].to_int() == de.y and not t[1].begins_with("cat"):
 			t[3] = str(a.x)
 			t[4] = str(a.y)
 			lineas[i] = "; " + " ".join(t)
@@ -4894,7 +5302,7 @@ func _resultado() -> Dictionary:
 	var n_jarrones: int = 0
 	for o in objetos:
 		match String(o["tipo"]):
-			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino":
+			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino", "goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe":
 				n_enem += 1
 			"cofre_tesoro", "cofre_llave", "cofre_comun", "cofre_epico", "cofre_legendario":
 				n_cofres += 1

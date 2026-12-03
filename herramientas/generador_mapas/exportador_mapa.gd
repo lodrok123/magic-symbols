@@ -340,7 +340,7 @@ static func validar(m: Dictionary) -> PackedStringArray:
 		var trampa_en_muro: bool = (t[2] == "trampa_dragon" or t[2] == "trampa_flechas") and not String(linea).contains("exenta=si")
 		if cx < 1 or cy < 1 or cx > w - 2 or cy > h - 2 or (filas[cy][cx] == "#" and not trampa_en_muro):
 			err.append("La pieza %s cae en pared o fuera del mapa (%d, %d)." % [t[1], cx, cy])
-		elif filas[cy][cx] == "~" and t[2] != "puente" and not t[1].begins_with("cat"):
+		elif filas[cy][cx] == "~" and t[2] != "puente" and t[2] != "coca" and not t[1].begins_with("cat"):       # 3/12: la Coca vive en el agua honda (pestaña «Enemigos»)
 			err.append("La pieza %s cae en el agua (%d, %d)." % [t[1], cx, cy])
 	return err
 

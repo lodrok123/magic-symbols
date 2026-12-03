@@ -67,10 +67,16 @@ const ICONOS: Dictionary = {
 	"verraco": ["v", Color(0.55, 0.38, 0.22), 0, "jabalí con barda (embiste)"],
 	# 1/12 (Pablo): el goblin asesino (pestaña «Enemigos»): casi invisible, lo revelan el fuego y la luz.
 	"asesino": ["s", Color(0.2, 0.2, 0.28), 0, "goblin asesino (sigilo)"],
+	# 3/12 (Pablo: «que estén todos los enemigos nuevos»): los que faltaban en la pestaña «Enemigos» y en el reparto por bioma. Letras que no usa ningún otro icono ni el plano.
+	"goblin_escudo": ["D", Color(0.72, 0.3, 0.25), 0, "goblin con escudo"], "goblin_coraza": ["Q", Color(0.58, 0.42, 0.28), 0, "goblin con coraza (barro o brasa)"],
+	"compana": ["Ñ", Color(0.62, 0.66, 0.78), 0, "Santa Compaña (su camino va en el texto)"], "mamoa": ["M", Color(0.42, 0.46, 0.5), 1, "mámoa del mouro (tápala y no vuelve)"],
+	"coca": ["Ç", Color(0.15, 0.5, 0.45), 0, "Coca (jefe del agua)"], "dragon_jefe": ["J", Color(0.75, 0.15, 0.1), 0, "dragón jefe"],
+	"trampa_flechas": ["F", Color(0.45, 0.4, 0.3), 1, "trampa de flechas (en el muro)"], "trampa_dragon": ["Y", Color(0.85, 0.35, 0.1), 1, "cabeza de dragón (en el muro)"],
 	# 26/11: la cabaña del guardabosques (parámetro `cabana`: la casa, su atrezo y la guardabosques son objetos de este tipo).
 	"cabana": ["C", Color(0.6, 0.4, 0.22), 1, "cabaña del guardabosques (casa, atrezo o ella)"],
 }
-const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino"]
+const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino",
+	"goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe"]       # 3/12: los nuevos (los mismos que Generador.TIPOS_ENEMIGO)
 const TIPOS_COFRE: Array[String] = ["cofre_tesoro", "cofre_llave", "cofre_comun", "cofre_epico", "cofre_legendario"]
 ## Cambiar uno de estos cambia la forma del mapa: los retoques pintados a mano dejan de tener sentido y se borran.
 const CLAVES_FORMA: Array[String] = ["algoritmo", "semilla", "ancho", "alto", "sala_min", "sala_max", "reparto", "densidad_salas", "puertas", "recto", "callejones",
@@ -141,7 +147,7 @@ const CAMPOS: Array = [
 	{"k": "rotulos_claros", "r": "Rótulos por claro", "t": "bool", "alg": "bosque", "a": "Una zona con rótulo al entrar en cada claro con papel: la entrada, cada puzle (con su título), el campamento, la cabaña…"},
 	{"k": "titulos_claros", "r": "Títulos de claros (id=Título;…)", "t": "texto", "alg": "bosque", "a": "Pone nombre a mano a los claros: «3=El arroyo;5=Los tres fuegos». El id es el número de sala. Va con «Rótulos por claro»."},
 	{"t": "titulo", "r": "CONTENIDO"},
-	{"k": "enemigos", "r": "Enemigos", "t": "float", "min": 0.0, "max": 4.0, "paso": 0.1, "a": "0 = ninguno; 1 = un goblin por cada ~22 casillas de sala (más en las lejanas); 5 por sala como mucho."},
+	{"k": "enemigos", "r": "Enemigos", "t": "float", "min": 0.0, "max": 4.0, "paso": 0.1, "a": "0 = ninguno; 1 = un goblin por cada ~22 casillas de sala (más en las lejanas); 5 por sala como mucho.\nCon «Enemigos según el bioma» (Avanzado; de serie en un mapa nuevo) eso es el COSTE: un gólem o un mouro cuentan como tres goblins y un jabalí como cuatro."},
 	{"k": "arqueros", "r": "Arqueros (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Parte de los goblins que son arqueros (letra A) en vez de guerreros (W)."},
 	{"k": "salas_cerradas", "r": "Salas que se cierran (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Salas con enemigos que cierran sus puertas al entrar y se abren al vencer (cerrojo + vigía)."},
 	{"k": "puzles", "r": "Puzles del catálogo", "t": "int", "min": 0, "max": 12, "a": "Cuántos puzles del catálogo se reparten solos en salas libres. Para poner uno concreto en una sala: pincel «puzle: …» y clic en la sala.\nLas plantillas están en herramientas/generador_mapas/catalogo/ (un .txt por puzle)."},
@@ -199,14 +205,18 @@ const CAMPOS_AVANZADOS: Array = [
 		"a": "Cuántas plantillas de combate del catálogo (`; tipo combate`) se reparten solas en salas libres. «Puzles del catálogo» (pestaña Mapa) NUNCA las reparte. 0 = ninguna."},
 	{"k": "ancho_puzle", "r": "Ancho forzado de la franja (casillas)", "t": "int", "serie": 0, "min": 0, "max": 80,
 		"a": "Solo para plantillas «franja» (`; estira x`): fuerza el ancho al que se estiran, en vez del de la sala. Lo usa el comprobador de puzles de agua. 0 = el ancho de la sala."},
+	# 3/12: los cinco de abajo vienen ENCENDIDOS en un mapa nuevo (`Generador.extras_mapa_nuevo()`: los valores de los bosques del 30/11); «serie» es el valor de un mapa
+	# antiguo, el que no se guarda en el .txt. Apagados aquí, el mapa nuevo queda como uno antiguo en eso.
 	{"k": "recolectables", "r": "Recolectables (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 6.0, "paso": 0.5,
-		"a": "Plantas e ingredientes del bioma. 1,0 ≈ 2 sitios por sala. El mapa lleva solo los SITIOS posibles (se ven tenues en la vista); el juego sortea al cargar cuáles se ocupan. 0 = ninguno."},
+		"a": "Plantas e ingredientes del bioma. 1,0 ≈ 2 sitios por sala. El mapa lleva solo los SITIOS posibles (se ven tenues en la vista); el juego sortea al cargar cuáles se ocupan. 0 = ninguno.\nUn mapa nuevo empieza con 3,0 (como los bosques del 30/11): unas 6 plantas por sala, de 4 a 8 cada vez que se carga."},
 	{"k": "fuentes_reactivas", "r": "Fuentes de ingredientes (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 6.0, "paso": 0.5,
-		"a": "Grupos de fuentes por sala: árbol, colmena y nido en el bosque; veta y cristal en la cueva. 1,0 = una por sala. Con un kit de demo no sale ninguna que pida hielo, rayo, viento o pulso. 0 = ninguna."},
+		"a": "Grupos de fuentes por sala: árbol, colmena y nido en el bosque (y el pantano); veta y cristal en la cueva; las ruinas no tienen. 1,0 = una por sala.\nCon un kit de demo no sale ninguna que pida hielo, rayo, viento o pulso. 0 = ninguna. Un mapa nuevo empieza con 1,0."},
 	{"k": "jarrones_zona", "r": "Jarrones según el bioma", "t": "bool", "serie": false,
-		"a": "Los jarrones sueltan lo que dice la tabla del bioma del nivel (botin_tablas.tsv) en vez de oro y alguna poción."},
+		"a": "Los jarrones sueltan lo que dice la tabla del bioma del nivel (botin_tablas.tsv) en vez de oro y alguna poción. Un mapa nuevo empieza marcado."},
 	{"k": "cofres_variados", "r": "Cofres con premios variados", "t": "bool", "serie": false,
-		"a": "Los cofres comunes y el del tesoro eligen entre varios premios (siempre con oro, sin repetir dos veces seguidas). No toca los épicos ni los legendarios.\nCon un kit de demo, el cofre épico del campamento no da la capa de escarcha."},
+		"a": "Los cofres comunes y el del tesoro eligen entre varios premios (siempre con oro, sin repetir dos veces seguidas). No toca los épicos ni los legendarios.\nCon un kit de demo, el cofre épico del campamento no da la capa de escarcha. Un mapa nuevo empieza marcado."},
+	{"k": "enemigos_bioma", "r": "Enemigos según el bioma", "t": "bool", "serie": false,
+		"a": "Solo con dados por etapa (mapas nuevos). Marcado (de serie en un mapa nuevo): cada sala recibe una mezcla del bioma del estilo en vez de solo goblins:\nbosque: goblins (y, más raros, con escudo y con coraza), limos, gólem, jabalí y Santa Compaña (raros, lejos y en salas grandes); cueva: goblins, limos de fuego, agua y tierra, gólem;\npantano: goblins, limos de agua, mouro con su mámoa; ruinas: goblins, asesino, chamán, gólem.\n«Enemigos» sigue diciendo cuántos: un gólem cuenta como tres goblins y un jabalí como cuatro. «Arqueros (%)» vale dentro de los goblins.\nUna sala con jabalí o Compaña no se cierra (el vigía no ve al jabalí y la Compaña se repone). Tabla: ENEMIGOS_POR_BIOMA en generador_mazmorra.gd."},
 	{"t": "titulo", "r": "NIVEL"},
 	{"k": "titulo_nivel", "r": "Título del rótulo", "t": "texto", "serie": "", "a": "El texto del rótulo que sale la primera vez que se entra al mapa (con «Rótulo al entrar»), en vez del nombre del nivel. Vacío = el nombre del nivel."},
 ]
@@ -837,7 +847,9 @@ func _ready() -> void:
 	theme = Theme.new()
 	theme.default_font_size = 17 if DisplayServer.screen_get_size().x >= 2200 else 14      # en un monitor de 2560 la letra de serie queda pequeña
 	_par["semilla"] = int(Time.get_unix_time_from_system()) % 1000000
-	_par["v"] = 2                     # 3/12: un mapa NUEVO lleva un dado por etapa y por sala (los abiertos con «Abrir» se quedan como estaban)
+	# 3/12: un mapa NUEVO lleva un dado por etapa y por sala (los abiertos con «Abrir» se quedan como estaban) y, desde hoy, la densidad de serie: recolectables,
+	# fuentes, jarrones y cofres del bioma y los enemigos por bioma (Pablo: «que los mapas nuevos lleven de forma procedural los recogibles»). Ver `extras_mapa_nuevo`.
+	_par.merge(Generador.extras_mapa_nuevo(), true)
 	_montar()
 	_ref = _foto()
 	_regenerar()
@@ -3201,7 +3213,8 @@ func _refrescar_enemigos() -> void:
 		if _en_tipo != "" else "Elige un enemigo y haz clic en el mapa donde lo quieras. Si la casilla no vale, queda en la válida más cercana.",
 		Color(0.4, 0.9, 1.0) if _en_tipo != "" else Color(0.75, 0.75, 0.75), 12))
 	# Mover uno de los que ya están (los que repartió el generador y los añadidos).
-	var enemigos: Array = (_mapa["objetos"] as Array).filter(func(o: Dictionary) -> bool: return TIPOS_ENEMIGO.has(String(o["tipo"])))
+	# 3/12: solo los que se pueden mover (la Compaña y la Coca repartidas no: su camino y sus pozas; se quitan y se ponen a mano). Los añadidos, todos (se recolocan).
+	var enemigos: Array = (_mapa["objetos"] as Array).filter(func(o: Dictionary) -> bool: return TIPOS_ENEMIGO.has(String(o["tipo"])) and (o.has("anadido") or Generador.MOVIBLES.has(String(o["tipo"]))))
 	_lista_enemigos.add_child(_rotulo_pz("\nMOVER UN ENEMIGO DEL MAPA (%d)" % enemigos.size()))
 	var cual: OptionButton = OptionButton.new()
 	cual.add_item("(elige cuál)")
