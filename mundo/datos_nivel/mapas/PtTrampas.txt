@@ -82,8 +82,8 @@
 ; pieza cat1_cofre cofre 7 16 abierto=pttrampas.cat1.cofre da=oro:30
 ; pieza cat2_pr mecanismo 29 11 tipo=prensa cada=0.8 dura=1.3
 ; pieza cat2_pr2 mecanismo 29 10 tipo=prensa cada=0.8 dura=1.3 desfase=1.5
-; pieza cat2_boton pulsador 31 13 modo=magia rearme=10
-; puzle cat2_para cuando=cat2_boton.pulsado hace=cat2_pr.apagar(10) y=cat2_pr2.apagar(10)
+; pieza cat2_cuerda cuerda 31 13
+; puzle cat2_para cuando=cat2_cuerda.rota hace=cat2_pr.apagar y=cat2_pr2.apagar
 ; pieza cat2_cofre cofre 29 8 abierto=pttrampas.cat2.cofre da=oro:30
 ; pieza cat3_pi mecanismo 17 15 tipo=pinchos
 ; pieza cat3_pc mecanismo 18 15 tipo=pinchos

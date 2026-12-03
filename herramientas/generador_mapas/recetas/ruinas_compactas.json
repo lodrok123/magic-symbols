@@ -7,6 +7,9 @@
 		{"id": "p3", "tipo": "puzle", "plantilla": "t3_prensa"},
 		{"id": "c2", "tipo": "combate", "titulo": "Guardia"},
 		{"id": "p4", "tipo": "puzle", "filtro": {"tipo": "paso"}},
+		{"id": "p5", "tipo": "puzle", "plantilla": "t3c_prensa_reja"},
+		{"id": "c3", "tipo": "combate", "titulo": "Guardia"},
+		{"id": "p6", "tipo": "puzle", "plantilla": "t3c_pinchos_braseros"},
 		{"id": "tesoro", "tipo": "tesoro"}
 	],
 	"uniones": [
@@ -16,6 +19,9 @@
 		{"de": "p2", "a": "p3"},
 		{"de": "p3", "a": "c2"},
 		{"de": "c2", "a": "p4"},
-		{"de": "p4", "a": "tesoro"}
+		{"de": "p4", "a": "p5"},
+		{"de": "p5", "a": "c3"},
+		{"de": "c3", "a": "p6"},
+		{"de": "p6", "a": "tesoro"}
 	]
 }

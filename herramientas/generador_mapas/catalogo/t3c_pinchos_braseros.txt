@@ -1,0 +1,24 @@
+; catalogo t3c_pinchos_braseros
+; titulo Pinchos entre dos braseros
+; tipo paso
+; necesita tierra+fuego+flecha
+; bioma ruinas
+; validacion pendiente
+; entrada s
+; bocas n
+; espejo no
+; diseno 3/12/2026 (Pablo: «vamos a preparar salas combinadas de puzles»). Sala de 3 × 3 a ras con DOS cosas que resolver: la reja de la salida se abre con los DOS braseros encendidos, y la única casilla hasta ella es una placa de pinchos entre ellos. Hay que ATASCAR la placa con una losa de tierra y ENCENDER los dos braseros. Al pasar entre los dos encendidos, su calor quita algo de vida.
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pi atascada | max 3 | golpe fuego ba desde 1:2 | golpe fuego bb desde 1:2 | espera rj abierta | max 4 | cruza 1:2 a 1:0
+; alternativa Las dos: losa de tierra en la placa y fuego a cada brasero.
+; prueba nada_solo_braseros: golpe fuego ba desde 1:2 | golpe fuego bb desde 1:2 | espera rj abierta | max 4 | cruza 1:2 a 1:0 con_dano
+; prueba nada_un_brasero: golpe tierra 1:1 con ninguno desde 1:2 | golpe fuego ba desde 1:2 | nunca rj abierta | durante 3
+#R#
+T.T
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza ba brasero 0 1 $MODELO
+; pieza bb brasero 2 1 $MODELO
+; pieza pi mecanismo 1 1 tipo=pinchos
+; puzle abre1 cuando=ba.encendido si=bb.encendido hace=rj.abrir
+; puzle abre2 cuando=bb.encendido si=ba.encendido hace=rj.abrir
