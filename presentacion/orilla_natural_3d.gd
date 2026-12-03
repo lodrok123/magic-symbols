@@ -65,6 +65,13 @@ const RUIDO_SEMILLA: int = 29112026
 const PASOS: int = 6
 ## Los extremos de un tramo sin continuación (esquina de la tierra) recogen la playa con este tramo de t (0–1): ahí la pared queda asomando como un bisel.
 const RECOGE_EXTREMO: float = 0.55
+## 3/12/2026: en las esquinas convexas de la tierra la playa no se recoge: gira un cuarto de círculo (`_esquina_redonda`) en estos pasos. false = el bisel de antes.
+## Solo se recoge ya donde la esquina no se puede redondear (la otra orilla no lleva playa, o la casilla en diagonal es tierra).
+static var ESQUINAS_REDONDAS: bool = true
+const ESQUINA_PASOS: int = 6
+## Radio mínimo (u) del arco de una esquina de tierra (la playa crece hasta él cerca de la esquina) y radio del arco de arena que redondea un rincón del agua.
+const ESQUINA_ALCANCE_MIN: float = 0.5
+const RINCON_RADIO: float = 0.6
 ## Cantos: probabilidad por arista (de 5) y rango de diámetro (u).
 const CANTOS_DE_CADA_5: int = 2
 const CANTO_MIN: float = 0.16
@@ -114,10 +121,15 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 	if ruido == null:
 		ruido = ruido_costa()
 	var tramos: Dictionary = {}
+	var dibujados: Dictionary = {}       # 3/12: los tramos que de verdad llevan playa (con pared de verdad y perfil no recto), para las esquinas redondas
 	for b in bordes:
 		var cc: Vector2i = b["c"]
 		var vv: Vector2i = b["v"]
 		tramos[Vector4i(cc.x, cc.y, vv.x, vv.y)] = true
+		var pb: Dictionary = PERFILES.get(String(b.get("perfil", "natural")), PERFILES["natural"])
+		if float(b["y_alto"]) - float(b["y_bajo"]) >= 0.2 and not bool(pb["recta"]):
+			dibujados[Vector4i(cc.x, cc.y, vv.x, vv.y)] = true
+	var esquinas_hechas: Dictionary = {}
 	var st_playa := SurfaceTool.new()
 	st_playa.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st_playa.set_material(mat_playa)
@@ -155,6 +167,35 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 		var eje := Vector3(tg.x, 0.0, tg.y)
 		var inicio: Vector3 = Vector3(celda.x + 0.5, 0.0, celda.y + 0.5) * lado + (hacia - eje) * lado * 0.5
 		var tope: float = lado * REACH_MAX
+		# 3/12 (Pablo: «redondéalas»): en una esquina convexa de la tierra la playa ya no se recoge (dejaba la pared asomando en ángulo recto):
+		# llega entera a la esquina y un cuarto de círculo (`_esquina_redonda`) la une con la del otro lado.
+		var redondo_antes: bool = false
+		var redondo_despues: bool = false
+		if ESQUINAS_REDONDAS:
+			for lado_e in [-1, 1]:
+				var w: Vector2i = tg * lado_e
+				var punta: Vector3 = Vector3(celda.x + 0.5, 0.0, celda.y + 0.5) * lado + (hacia + Vector3(w.x, 0.0, w.y)) * lado * 0.5
+				var k_esq := Vector2i(roundi(punta.x / lado * 2.0), roundi(punta.z / lado * 2.0))
+				if (lado_e < 0 and hay_antes) or (lado_e > 0 and hay_despues):
+					# Rincón del AGUA (esquina cóncava de la tierra): la casilla de agua tiene tierra con playa también por el lado `w` (otra casilla, `otra`).
+					# Las dos playas se cortaban en ángulo recto: se rellena el rincón con un arco de arena (`_rincon_redondo`).
+					var otra: Vector2i = celda + v + w
+					if not tramos.has(Vector4i(celda.x, celda.y, w.x, w.y)) and dibujados.has(Vector4i(otra.x, otra.y, -w.x, -w.y)) and not esquinas_hechas.has(k_esq):
+						esquinas_hechas[k_esq] = true
+						tris += _rincon_redondo(st_playa, st_talud, punta, hacia, Vector3(w.x, 0.0, w.y), rango, talud_k, tope, float(b["y_alto"]), y_agua, y_bajo, ruido)
+					continue
+				if not _esquina_libre(celda, v, w, dibujados, tramos):
+					continue
+				if lado_e < 0:
+					hay_antes = true
+					redondo_antes = true
+				else:
+					hay_despues = true
+					redondo_despues = true
+				if esquinas_hechas.has(k_esq):
+					continue
+				esquinas_hechas[k_esq] = true
+				tris += _esquina_redonda(st_playa, st_talud, punta, hacia, Vector3(w.x, 0.0, w.y), rango, talud_k, tope, float(b["y_alto"]), y_bajo, y_agua, ruido)
 		var pf_prev: Array = []
 		var pt_prev: Array = []
 		for i in range(PASOS + 1):
@@ -166,6 +207,11 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 			if not hay_despues:
 				f *= smoothstep(0.0, RECOGE_EXTREMO, 1.0 - t)
 			var a: float = alcance_en(ruido, centro, rango) * f
+			# Junto a una esquina redonda la playa crece hasta `ESQUINA_ALCANCE_MIN` (el radio del arco): si el ruido daba poca playa justo ahí, el arco era un pellizco.
+			if redondo_antes:
+				a = maxf(a, ESQUINA_ALCANCE_MIN * (1.0 - smoothstep(0.0, 0.5, t)))
+			if redondo_despues:
+				a = maxf(a, ESQUINA_ALCANCE_MIN * (1.0 - smoothstep(0.0, 0.5, 1.0 - t)))
 			var n2: float = clampf(ruido.get_noise_2d(centro.x + 91.7, centro.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
 			var e: float = talud_k * (0.75 + 0.5 * n2) * (0.4 + 0.6 * f)
 			var d_toe: float = minf(a + e, tope)
@@ -236,6 +282,90 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 			mm.set_instance_color(i, cols[i])
 		res["cantos"] = mm
 	return res
+
+
+## ¿La esquina de `celda` entre sus orillas `v` y `w` (perpendiculares, las dos hacia el agua) se puede redondear? Las dos llevan playa y la casilla
+## en diagonal no es tierra (si lo fuera, el cuarto de círculo se metería en ella).
+static func _esquina_libre(celda: Vector2i, v: Vector2i, w: Vector2i, dibujados: Dictionary, tramos: Dictionary) -> bool:
+	if not dibujados.has(Vector4i(celda.x, celda.y, v.x, v.y)) or not dibujados.has(Vector4i(celda.x, celda.y, w.x, w.y)):
+		return false
+	var d: Vector2i = celda + v + w
+	return not tramos.has(Vector4i(d.x, d.y, -v.x, -v.y)) and not tramos.has(Vector4i(d.x, d.y, -w.x, -w.y))
+
+
+## 3/12/2026 · ESQUINA REDONDA (Pablo: «crea una piscina con formas redondeadas tipo orilla de una playa»; «redondéalas»). En la esquina convexa `punta` de una casilla de
+## tierra que da al agua por `v1` y por `v2`, la playa y el talud giran un cuarto de vuelta alrededor de la esquina con el mismo perfil con el que acaban los dos tramos ahí
+## (mismo ruido en `punta`, sin recoger), así que casan con ellos: la línea de agua dibuja un arco en vez del ángulo recto. Devuelve los triángulos añadidos.
+static func _esquina_redonda(st_playa: SurfaceTool, st_talud: SurfaceTool, punta: Vector3, v1: Vector3, v2: Vector3, rango: Vector2, talud_k: float, tope: float,
+		y_alto: float, y_bajo: float, y_agua: float, ruido: FastNoiseLite) -> int:
+	var a: float = maxf(alcance_en(ruido, punta, rango), ESQUINA_ALCANCE_MIN)
+	var n2: float = clampf(ruido.get_noise_2d(punta.x + 91.7, punta.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+	var e: float = talud_k * (0.75 + 0.5 * n2)
+	var d_toe: float = minf(a + e, tope)
+	a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a
+	var y_linea: float = y_agua - 0.012
+	# (distancia desde la esquina, y): como en `construir`, pero la playa arranca EN la esquina (un arco de radio −ENTRANTE se doblaría sobre sí mismo).
+	var playa: Array = [Vector2(0.0, y_alto + ELEVA_ARRANQUE), Vector2(a * 0.5, lerpf(y_alto, y_linea, 0.3)), Vector2(a, y_linea)]
+	var talud: Array = [Vector2(a, y_linea), Vector2((a + d_toe) * 0.5, lerpf(y_linea, y_bajo, 0.5)), Vector2(d_toe, y_bajo + 0.01)]
+	var colores: Array = [COLOR_TALUD_ALTO, COLOR_TALUD_MEDIO, COLOR_TALUD_FONDO]
+	var tris: int = 0
+	var pf_prev: Array = []
+	var pt_prev: Array = []
+	var dir_prev: Vector3 = v1
+	for i in range(ESQUINA_PASOS + 1):
+		var ang: float = PI * 0.5 * float(i) / ESQUINA_PASOS
+		var dir: Vector3 = v1 * cos(ang) + v2 * sin(ang)
+		var pf: Array = []
+		for q in playa:
+			var qq: Vector2 = q
+			pf.append([punta + dir * qq.x + Vector3.UP * qq.y, Vector2(-dir.x, -dir.z) * 2.0 * maxf(qq.x, 0.0)])
+		var pt: Array = []
+		for k in range(talud.size()):
+			var qq2: Vector2 = talud[k]
+			pt.append([punta + dir * qq2.x + Vector3.UP * qq2.y, colores[k]])
+		if not pf_prev.is_empty():
+			var medio: Vector3 = (dir + dir_prev).normalized()
+			for j in range(2):
+				tris += _quad(st_playa, pf_prev[j], pf[j], pf[j + 1], pf_prev[j + 1], medio, false)
+				tris += _quad(st_talud, pt_prev[j], pt[j], pt[j + 1], pt_prev[j + 1], medio, true)
+		pf_prev = pf
+		pt_prev = pt
+		dir_prev = dir
+	return tris
+
+
+## 3/12/2026 · RINCÓN REDONDO. En el rincón del agua `punta` (esquina de una casilla de agua con tierra por `v` —la playa avanza hacia `v`— y por `w` —la playa avanza hacia −`w`—)
+## las dos playas acaban con el mismo perfil (mismo ruido en `punta`) y se cortaban en ángulo recto. Se pone delante del rincón la misma playa y el mismo talud doblados en arco:
+## cada punto del perfil (canto, media playa, línea de agua, medio talud, pie) es un arco de radio `RINCON_RADIO` tangente a las dos orillas a esa distancia de los cantos.
+## En las tangencias coincide con las dos playas (misma altura), así que la línea de agua dibuja un arco sea cual sea la altura a la que se pinte la lámina. Devuelve los triángulos.
+static func _rincon_redondo(st_playa: SurfaceTool, st_talud: SurfaceTool, punta: Vector3, v: Vector3, w: Vector3, rango: Vector2, talud_k: float, tope: float,
+		y_alto: float, y_agua: float, y_bajo: float, ruido: FastNoiseLite) -> int:
+	var a: float = alcance_en(ruido, punta, rango)
+	var n2: float = clampf(ruido.get_noise_2d(punta.x + 91.7, punta.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+	var d_toe: float = minf(a + talud_k * (0.75 + 0.5 * n2), tope)
+	a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a
+	var y_linea: float = y_agua - 0.012
+	var playa: Array = [[0.0, y_alto + ELEVA_ARRANQUE], [a * 0.5, lerpf(y_alto, y_linea, 0.3)], [a, y_linea]]
+	var talud: Array = [[a, y_linea, COLOR_TALUD_ALTO], [(a + d_toe) * 0.5, lerpf(y_linea, y_bajo, 0.5), COLOR_TALUD_MEDIO], [d_toe, y_bajo + 0.01, COLOR_TALUD_FONDO]]
+	var hacia: Vector3 = (v - w).normalized()
+	var tris: int = 0
+	for parte in [[st_playa, playa, false], [st_talud, talud, true]]:
+		var filas: Array = []
+		for an in parte[1]:
+			var dist: float = float(an[0])
+			var cc: Vector3 = punta + (v - w) * (dist + RINCON_RADIO)
+			var fila: Array = []
+			for i in range(ESQUINA_PASOS + 1):
+				var ang: float = PI * 0.5 * float(i) / ESQUINA_PASOS
+				var pos: Vector3 = cc - v * RINCON_RADIO * cos(ang) + w * RINCON_RADIO * sin(ang)
+				pos.y = float(an[1])
+				# playa: UV2 en espejo hacia la tierra de `v` (como su tramo); talud: color por vértice.
+				fila.append([pos, an[2] if bool(parte[2]) else Vector2(-v.x, -v.z) * 2.0 * maxf((pos - punta).dot(v), 0.0)])
+			filas.append(fila)
+		for j in range(filas.size() - 1):
+			for i in range(ESQUINA_PASOS):
+				tris += _quad(parte[0], filas[j][i], filas[j][i + 1], filas[j + 1][i + 1], filas[j + 1][i], hacia, bool(parte[2]))
+	return tris
 
 
 ## Un cuadrilátero p0 p1 p2 p3 (cada punto [posición, uv2 | color]) con la cara frontal hacia (fuera + arriba). Devuelve los triángulos añadidos (2).
