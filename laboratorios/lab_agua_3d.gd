@@ -19,6 +19,9 @@ extends Node3D
 ##   clic derecho: levanta o quita tierra en esa casilla (presa)
 ##   H: hiela o deshiela la casilla que apuntas · F: abre o cierra el manantial · R: empezar de nuevo
 ##   rueda: zoom
+## 3/12/2026 (destellos y flotación, ideas del agua IWS):
+##   T: tronco · C: caja (flota alta) · N: piedra (se hunde), donde apuntas. Con clic izquierdo cerca, las ondas los mecen.
+##   D: destellos de sol sí/no (para comparar). Sus ajustes son los uniformes destello_* de agua_destellos.gdshaderinc.
 ## En pantalla: volumen total, ms por paso de la simulación y la casilla apuntada (profundidad, ¿agua?, ¿se nada?, corriente).
 
 const S: float = 2.3                     ## lado de casilla (el de PruebaTest2.S)
@@ -248,8 +251,8 @@ func _dibujar() -> void:
 		info = "casilla %s · prof %.2f · agua %s · nado %s · corriente %.2f u/s · mojada %s" % [c, agua.profundidad_casilla(c),
 			"sí" if agua.es_agua_casilla(c) else "no", "sí" if agua.se_nada_en(c) else "no", v.length(),
 			"sí" if agua.casilla_mojada(c) else "no"]
-	_texto.text = texto_referencia() + "\n" + "LAB AGUA · volumen %.1f u³ · %.2f ms por paso · manantial %s\n%s\nclic izq: agua · clic der: tierra · H: hielo · F: manantial · T: tronco · R: de nuevo · Y: cajas/dibujo · G: salpicadura · V: chorro" % [
-		agua.volumen_total(), _ms_paso, "abierto" if _manantial_abierto else "cerrado", info]
+	_texto.text = texto_referencia() + "\n" + "LAB AGUA · volumen %.1f u³ · %.2f ms por paso · manantial %s\n%s\nclic izq: agua · clic der: tierra · H: hielo · F: manantial · T: tronco · C: caja · N: piedra · D: destellos (%s) · R: de nuevo · Y: cajas/dibujo · G: salpicadura · V: chorro" % [
+		agua.volumen_total(), _ms_paso, "abierto" if _manantial_abierto else "cerrado", info, "sí" if destellos else "no"]
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -291,10 +294,13 @@ func _unhandled_input(ev: InputEvent) -> void:
 					for x in range(ANCHO):
 						if MAPA[y][x] == "M":
 							agua.fuente_en(Vector2i(x, y), CAUDAL_MANANTIAL if _manantial_abierto else 0.0)
-			KEY_T:
+			KEY_T, KEY_C, KEY_N:
 				var p: Vector3 = _punto_raton()
 				if p.x > 0.0 and p.z > 0.0:
-					echar_tronco(Vector3(p.x, 2.0, p.z))
+					var tipo: String = {KEY_T: "tronco", KEY_C: "caja", KEY_N: "piedra"}[k.keycode]
+					echar_tronco(Vector3(p.x, 2.0, p.z), tipo)
+			KEY_D:
+				poner_destellos(not destellos)
 			KEY_H:
 				var c: Vector2i = _casilla_raton()
 				if c.x >= 0 and not _es_pared(c):
@@ -388,9 +394,19 @@ func _con_colision(m: Node3D, tam: Vector3) -> void:
 	m.add_child(cuerpo)
 
 
-## Echa un tronco que flota (Flotador3D) a `pos`. T en el lab lo echa donde apuntas, a un par de unidades de altura.
-func echar_tronco(pos: Vector3) -> Flotador3D:
-	var f := Flotador3D.new()
+## Destellos de sol en el agua (D): enciende o apaga el uniforme destello_fuerza del dibujo del agua.
+var destellos: bool = true
+
+
+func poner_destellos(si: bool) -> void:
+	destellos = si
+	if _render != null and _render.material_agua() != null:
+		_render.material_agua().set_shader_parameter("destello_fuerza", 1.0 if si else 0.0)
+
+
+## Echa algo que flota (Flotador3D) a `pos`: "tronco", "caja" o "piedra". T, C y N en el lab lo echan donde apuntas, a un par de unidades de altura.
+func echar_tronco(pos: Vector3, tipo: String = "tronco") -> Flotador3D:
+	var f := Flotador3D.crear(tipo)
 	f.agua = agua
 	add_child(f)
 	f.global_position = pos

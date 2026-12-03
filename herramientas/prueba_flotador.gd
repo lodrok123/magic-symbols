@@ -45,6 +45,8 @@ func _initialize() -> void:
 	await _corriente()
 	await _en_seco()
 	await _lanzador()
+	await _densidades()
+	await _ondas_lo_mecen()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
@@ -127,6 +129,85 @@ func _en_seco() -> void:
 	f.global_position = Vector3(4.6, 1.5, 4.6)
 	await _esperar(3.0)
 	_ok("4 en seco no flota y apoya en el suelo", f.hundidas == 0 and f.global_position.y < 0.3, "y %.3f hundidas %d" % [f.global_position.y, f.hundidas])
+	raiz.queue_free()
+
+
+## 3/12/2026 (flotación IWS): la DENSIDAD manda lo que se hunde. Hoyo de 4 × 4 con 1,2 u de agua; caja, tronco y piedra sin vaivén.
+## La caja (0,45) flota más alta que el tronco (0,7) y la piedra (2,6) baja hasta el fondo, sin contar como «flota».
+func _densidades() -> void:
+	var raiz := Node3D.new()
+	root.add_child(raiz)
+	var a := AguaSim3D.new()
+	a.configurar(4, 4, 3, 2.3, func(_c): return 0.0, func(_c): return false)
+	for y in range(4):
+		for x in range(4):
+			a.llenar_casilla(Vector2i(x, y), 1.2)
+	_suelo_plano(raiz, 9.2, 0.0)
+	var cosas: Dictionary = {}
+	var sitio: Dictionary = {"caja": Vector3(2.0, 2.2, 2.0), "tronco": Vector3(6.0, 2.2, 3.0), "piedra": Vector3(4.6, 2.2, 7.0)}
+	for tipo in sitio:
+		var f := Flotador3D.crear(tipo)
+		f.vaiven = 0.0
+		f.agua = a
+		raiz.add_child(f)
+		f.global_position = sitio[tipo]
+		cosas[tipo] = f
+	var piedra_min_v: float = 0.0
+	for _i in range(60 * 8):
+		await physics_frame
+		a.paso(1.0 / 60.0)
+		piedra_min_v = minf(piedra_min_v, (cosas["piedra"] as Flotador3D).linear_velocity.y)
+	var caja: Flotador3D = cosas["caja"]
+	var tronco: Flotador3D = cosas["tronco"]
+	var piedra: Flotador3D = cosas["piedra"]
+	_ok("6 la caja flota con ~0,45 de su alto bajo el agua", absf(caja.columna_media - 0.45) < 0.06 and caja.flota(), "columna %.3f" % caja.columna_media)
+	_ok("6 el tronco con ~0,7 (como antes)", absf(tronco.columna_media - 0.7) < 0.06 and tronco.flota(), "columna %.3f" % tronco.columna_media)
+	var asoma_caja: float = caja.global_position.y + caja.tamano.y * 0.5 - 1.2
+	var asoma_tronco: float = tronco.global_position.y + tronco.tamano.y * 0.5 - 1.2
+	_ok("6 la caja asoma más que el tronco", asoma_caja > asoma_tronco + 0.2, "asoma caja %.3f · tronco %.3f u" % [asoma_caja, asoma_tronco])
+	_ok("7 la piedra se hunde hasta el fondo", piedra.global_position.y < piedra.tamano.y * 0.5 + 0.05 and not piedra.flota(), "y %.3f hundidas %d" % [piedra.global_position.y, piedra.hundidas])
+	_ok("7 el agua la frena (baja más despacio que en caída libre a 1,2 u: 4,9 u/s)", piedra_min_v > -4.0, "vel. mín. %.2f u/s" % piedra_min_v)
+	raiz.queue_free()
+
+
+## 3/12/2026: una onda que pasa (eco en CPU de AguaOndas3D) mece el tronco; sin onda se queda quieto (vaivén 0).
+func _ondas_lo_mecen() -> void:
+	var raiz := Node3D.new()
+	root.add_child(raiz)
+	var ondas := AguaOndas3D.new()
+	raiz.add_child(ondas)
+	var a := AguaSim3D.new()
+	a.configurar(6, 6, 3, 2.3, func(_c): return 0.0, func(_c): return false)
+	for y in range(6):
+		for x in range(6):
+			a.llenar_casilla(Vector2i(x, y), 0.8)
+	_suelo_plano(raiz, 13.8, 0.0)
+	var f := Flotador3D.crear("tronco")
+	f.vaiven = 0.0
+	f.salpica = false
+	f.agua = a
+	raiz.add_child(f)
+	f.global_position = Vector3(6.9, 1.2, 6.9)
+	for _i in range(60 * 6):
+		await physics_frame
+		a.paso(1.0 / 60.0)
+	var quieto: float = 0.0
+	var y0: float = f.global_position.y
+	for _i in range(60 * 2):
+		await physics_frame
+		a.paso(1.0 / 60.0)
+		quieto = maxf(quieto, absf(f.global_position.y - y0))
+	ondas.impulso(Vector3(6.9 - 3.0, 0.8, 6.9), 0.2, 0.9)
+	var meneo: float = 0.0
+	var eco_max: float = 0.0
+	for _i in range(60 * 3):
+		await physics_frame
+		a.paso(1.0 / 60.0)
+		meneo = maxf(meneo, absf(f.global_position.y - y0))
+		eco_max = maxf(eco_max, absf(AguaOndas3D.altura_eco(f.global_position)))
+	_ok("8 sin onda el tronco no se mueve", quieto < 0.005, "Δy máx %.4f" % quieto)
+	_ok("8 la onda llega al tronco (eco)", eco_max > 0.02, "eco máx %.3f u" % eco_max)
+	_ok("8 y lo mece", meneo > 0.015, "Δy máx %.4f u" % meneo)
 	raiz.queue_free()
 
 

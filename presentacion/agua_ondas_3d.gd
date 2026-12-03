@@ -140,8 +140,53 @@ func origen() -> Vector2:
 	return _origen
 
 
+## ECO EN CPU (3/12/2026, flotación tomada de IWS): la onda vive en la GPU y leerla de vuelta cuesta. Para que lo que flota
+## se mezca cuando pasa una onda, cada impulso deja aquí un «eco»: un anillo que se abre a la velocidad de la onda y se apaga
+## al mismo ritmo que ella (sale de `velocidad2`, `amortiguacion`, `lado`, `tam` y `pasos_por_segundo`). No es la ecuación
+## de ondas (no rebota ni lo corta la orilla), solo su frente: una cresta y detrás un valle. Lo lee `altura_eco` (Flotador3D).
+const ECO_VIDA_S: float = 4.0            ## s que dura un eco
+const ECO_MAX: int = 32                  ## ecos a la vez (los más viejos se tiran)
+const ECO_VALLE: float = 0.7             ## hondura del valle que va detrás de la cresta (fracción de la cresta)
+## La última AguaOndas3D lista (la del nivel). Flotador3D la usa para levantar ondas al caer al agua.
+static var actual: AguaOndas3D = null
+static var _ecos: Array = []             ## [pos (Vector3), fuerza, radio, segundo de nacer, velocidad u/s, apagado 1/s]
+
+
+func _enter_tree() -> void:
+	actual = self
+
+
+func _exit_tree() -> void:
+	if actual == self:
+		actual = null
+
+
+## Altura (u) que el eco de las ondas recientes levanta en `pos` ahora. 0 lejos de todo impulso.
+static func altura_eco(pos: Vector3) -> float:
+	var ahora: float = Time.get_ticks_msec() / 1000.0
+	var h: float = 0.0
+	for e in _ecos:
+		var edad: float = ahora - float(e[3])
+		if edad < 0.0 or edad > ECO_VIDA_S:
+			continue
+		var r: float = Vector2(pos.x - (e[0] as Vector3).x, pos.z - (e[0] as Vector3).z).length()
+		var radio: float = float(e[2])
+		var w: float = maxf(radio * 0.5, 0.25)
+		var x: float = r - float(e[4]) * edad                       # > 0: aún no ha llegado; < 0: ya pasó
+		var amp: float = float(e[1]) * exp(-float(e[5]) * edad) * sqrt(radio / maxf(r, radio))   # se reparte en un anillo cada vez más grande
+		h += amp * (exp(-(x / w) * (x / w)) - ECO_VALLE * exp(-pow((x + 1.6 * w) / w, 2.0)))
+	return h
+
+
 ## Levanta una onda en `pos` (mundo). `fuerza` = altura en el centro (u), `radio` = alcance (u). Se aplica en el siguiente paso.
 func impulso(pos: Vector3, fuerza: float, radio: float) -> void:
+	var ahora: float = Time.get_ticks_msec() / 1000.0
+	_ecos = _ecos.filter(func(e): return ahora - float(e[3]) <= ECO_VIDA_S)
+	if _ecos.size() >= ECO_MAX:
+		_ecos.pop_front()
+	var c: float = sqrt(velocidad2) * (lado / float(tam)) * pasos_por_segundo
+	var apaga: float = -log(clampf(amortiguacion, 0.5, 0.99999)) * pasos_por_segundo
+	_ecos.append([pos, fuerza, radio, ahora, c, apaga])
 	var uv := Vector2((pos.x - _origen.x) / lado, (pos.z - _origen.y) / lado)
 	if uv.x < -0.1 or uv.y < -0.1 or uv.x > 1.1 or uv.y > 1.1:
 		return                                                    # fuera de la zona: no se ve

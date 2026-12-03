@@ -372,6 +372,7 @@ varying float v_pend;                  // 23/10: pendiente de la profundidad (u/
 const float PEND_NORMAL_MAX = 0.30;       // 24/10: pendiente (u/u) a la que la normal suave de la lámina satura (por debajo se queda igual; ver `g_lim` en el fragmento)
 varying vec2 v_grad;                 // 24/10: pendiente de la altura de la superficie (dy/dx, dy/dz) de este vértice; continua entre triángulos (la normal por derivadas de pantalla es plana por triángulo)
 varying vec2 v_caida;                // x = cuánto sube el vecino más alto (base de una caída), y = cuánto baja el más bajo (labio); en pendiente (u de altura / u de trocito)
+#include "res://presentacion/elementos/agua_destellos.gdshaderinc"     // 3/12: destellos de sol (uniformes destello_*, varyings v_dest y v_dest_n)
 
 // 24/10 (cortes rectos en las vetas) · El hash de antes (fract(p·(123,34; 456,21)), p += dot(p, p+45,32), fract(p.x·p.y)) amplifica cualquier error de redondeo de 1e-4 en un valor
 // del todo distinto, y el mismo vértice de la rejilla del ruido salía distinto según el trozo de código que lo evaluaba (la GPU reordena las sumas y multiplicaciones): el ruido
@@ -1052,6 +1053,9 @@ void fragment() {
 	}
 	ROUGHNESS = rugosidad;
 	SPECULAR = 0.5 * v_spec;
+	vec4 d_dest = destello_fragmento(pm, nm, prof_e, hielo, espuma, TIME);     // 3/12: destellos de sol (agua_destellos.gdshaderinc)
+	v_dest_n = normalize((VIEW_MATRIX * vec4(d_dest.xyz, 0.0)).xyz);
+	v_dest = d_dest.w;
 }
 
 void light() {
@@ -1063,6 +1067,7 @@ void light() {
 	}
 	vec3 h = normalize(VIEW + LIGHT);
 	SPECULAR_LIGHT += pow(max(dot(NORMAL, h), 0.0), 60.0) * 0.5 * LIGHT_COLOR * ATTENUATION * v_spec;
+	SPECULAR_LIGHT += destello_luz(v_dest_n, v_dest, VIEW, LIGHT, LIGHT_COLOR, ATTENUATION, LIGHT_IS_DIRECTIONAL);
 }
 """
 
