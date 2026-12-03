@@ -45,12 +45,12 @@
 ####################...............#####################
 ########################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-11-28. Nivel «PtNuevos1», 56 × 46, algoritmo «pagina», semilla 4.
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «PtNuevos1», 56 × 46, algoritmo «pagina», semilla 4.
 ;  9 salas, 8 puertas, 0 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtNuevos1.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
-; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":46,"ancho":56,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":16,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"PtNuevos1","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":4,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":46,"ancho":56,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"proto_bosques","lado_max":16,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"PtNuevos1","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":4,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
 ; puzles 1>roca_tras_seto 2>rebote_brasero_pared 3>peso_y_brasero 4>rocas_dos_placas 5>roca_tapa_chorro 8>pista_dos_piedras
 ;
 ; zona 1,1..54,44 cueva mezcla=0.8 rotulo=PtNuevos1
@@ -71,10 +71,10 @@
 ; pieza cat1_placa pulsador 27 22 modo=presencia peso=1 modelo=cueva
 ; puzle cat1_marca cuando=cat1_placa.pulsado hace=flag.poner(ptnuevos1.cat1.hecho)
 ; pieza cat1_cofre cofre 27 20 aparece_si=flag.ptnuevos1.cat1.hecho abierto=ptnuevos1.cat1.cofre da=oro:35+pocion:1
-; pieza cat2_br brasero 31 7
+; pieza cat2_br brasero 31 7 modelo=cueva
 ; puzle cat2_marca cuando=cat2_br.encendido hace=flag.poner(ptnuevos1.cat2.hecho)
 ; pieza cat2_cofre cofre 28 6 aparece_si=flag.ptnuevos1.cat2.hecho abierto=ptnuevos1.cat2.cofre da=oro:40+pocion:1
-; pieza cat3_br brasero 12 27
+; pieza cat3_br brasero 12 27 modelo=cueva
 ; pieza cat3_verja puerta 12 28 modelo=reja
 ; pieza cat3_roca roca_empujable 11 30 tam=pequena
 ; pieza cat3_placa pulsador 14 30 modo=presencia peso=1 modelo=cueva

@@ -1,5 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
-## CAPTURAS DE LOS NIVELES DE REVISIÓN DE ASSETS (27/11/2026): RuinasPrueba, RuinasPruebaMuestrario, CuevaPrueba, CuevaPruebaLostCave (herramientas/generar_niveles_cueva_ruinas.gd). Por nivel:
+## CAPTURAS DE LOS NIVELES DE REVISIÓN DE ASSETS (27/11/2026): CuevaPrueba, CuevaPruebaLostCave (herramientas/generar_niveles_cueva_ruinas.gd). Por nivel:
+## (3/12: RuinasPrueba y RuinasPruebaMuestrario se borraron: niveles desfasados que el juego no usaba. El modo `completo` usa ahora RuinasGlifos, también con `ruinas_completas`.)
 ##   · `<Nivel>_arriba.jpg`   el mapa entero visto desde arriba;
 ##   · `<Nivel>_puzles.jpg`    una HOJA de contacto con una foto de cada sala de puzle hecha con la cámara del juego (la jugadora a dos tercios de la plantilla, miniaturas de 640 × 360 en rejilla de 3 columnas);
 ##   · `<Nivel>_muestrario_<n>.jpg`  una HOJA por sala muestrario: la cámara del juego con el zoom × `ZOOM_MUESTRARIO` recorre la sala en trozos (miniaturas de 640 × 360). Los ids no se leen en la miniatura: se leen en el juego.
@@ -9,7 +10,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   `sueltas`: guarda también las fotos sueltas de cada sala de puzle en `user://capturas_sueltas/` (fuera del repositorio; si no, solo la hoja).
 ## Salida: docs/capturas/cueva_ruinas_2026-11-27/. Lo que se lee del mapa se regenera con el generador desde el propio .txt.
 ##
-## MODO `completo` (27/11, «el ejemplo de un nivel completo de bioma ruinas»): solo RuinasPrueba, a `docs/capturas/ruinas_completo_2026-11-27/`: la vista cenital (`RuinasPrueba_arriba.jpg`) y
+## MODO `completo` (27/11, «el ejemplo de un nivel completo de bioma ruinas»): solo NIVEL_COMPLETO (RuinasGlifos), a `docs/capturas/ruinas_completo_2026-11-27/`: la vista cenital (`<nivel>_arriba.jpg`) y
 ## una foto SUELTA por sitio con la cámara del juego (1600 × 900, la jugadora en el sitio, los goblins a la vista): la entrada, una puerta con su arco, un pasillo, dos o tres salas de puzle,
 ## la sala de enemigos y la sala del tesoro (`NN_<sitio>.jpg`). Con `solo=zonas` + `zona=x,y` + `foto=nombre` hace una sola foto de esa casilla (para repasar un detalle).
 ##   godot --path . --script res://herramientas/captura_niveles_cueva_ruinas.gd -- completo
@@ -19,7 +20,8 @@ const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.g
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const DIR: String = "res://docs/capturas/cueva_ruinas_2026-11-27"
 const DIR_COMPLETO: String = "res://docs/capturas/ruinas_completo_2026-11-27"
-const NIVELES: Array = ["RuinasPrueba", "RuinasPruebaMuestrario", "CuevaPrueba", "CuevaPruebaLostCave"]
+const NIVELES: Array = ["CuevaPrueba", "CuevaPruebaLostCave"]
+const NIVEL_COMPLETO: String = "RuinasGlifos"     ## el del modo `completo` (hasta el 3/12, RuinasPrueba)
 const S: float = 2.3
 const ZOOM_PUZLE: float = 1.5            ## las fotos de las salas de puzle: la cámara del juego con el zoom × 1,35 (se ve entera la plantilla, que mide hasta 11 casillas de alto)
 const ZOOM_MUESTRARIO: float = 2.6       ## la cámara del juego con el zoom × 2,6 (cabe un trozo de unas 12 × 8 casillas)
@@ -58,9 +60,7 @@ func _escenario() -> void:
 	_dir_sueltas = ProjectSettings.globalize_path("user://capturas_sueltas")
 	DirAccess.make_dir_recursive_absolute(_dir_sueltas)
 	root.get_window().size = Vector2i(1600, 900)
-	for n in NIVELES:
-		if _completo and n != "RuinasPrueba":
-			continue
+	for n in ([NIVEL_COMPLETO] if _completo else NIVELES):
 		if nivel == "" or nivel == n:
 			await _nivel(n)
 

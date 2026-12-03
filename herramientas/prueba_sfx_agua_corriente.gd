@@ -7,6 +7,11 @@ extends "res://herramientas/escenario_base.gd"
 ## QUÉ NO PRUEBA: el OÍDO. Headless no suena nada: se comprueba el estado (reproductor encendido, qué audio tiene, volumen en dB, tono, bus), no lo que se oye.
 
 const AguaCorriente3D = preload("res://mundo/agua_corriente_3d.gd")
+const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
+const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
+## 3/12: las ruinas generadas del §5 eran PruebaRuinasGen.tscn, que se borró (desfasado, el juego no lo usaba). Se generan en memoria con sus mismos parámetros
+## (salas, semilla 3, 40 × 34, ruinas, con charcas) y se exportan con este nombre temporal, que se borra al acabar el §5.
+const RUINAS_TMP: Dictionary = {"nombre": "ZzSfxRuinasGen", "algoritmo": "salas", "semilla": 3, "ancho": 40, "alto": 34, "estilo": "ruinas", "luz": "ruinas"}
 const ARCHIVO_NUEVO: String = "agua_flujo_referencia_loop.wav"
 
 
@@ -247,7 +252,11 @@ func _estanque_bosque_01() -> void:
 # ---------------------------------------------------------------------------------------------------------------------
 
 func _ruinas_generadas() -> void:
-	await cargar("res://escenas/PruebaRuinasGen.tscn", false)
+	var par: Dictionary = Generador.parametros_defecto()
+	par.merge(RUINAS_TMP, true)
+	var nombre: String = String(RUINAS_TMP["nombre"])
+	_ok("5.0 se exportan unas ruinas generadas temporales (%s)" % nombre, bool(Exportador.exportar(Generador.new().generar(par), true)["ok"]))
+	await cargar(Exportador.ruta_escena(nombre), false)
 	await avanzar_s(3.0)
 	var agua: Array = []
 	for y in range(Terreno3D.lado_del_mapa()):
@@ -262,3 +271,6 @@ func _ruinas_generadas() -> void:
 		var r: AudioStreamPlayer = _rio_de_jugador()
 		_ok("5.2 junto al agua quieta de las ruinas generadas NO suena a río", not r.playing, _estado(r))
 	await _descargar()
+	for ruta in [Exportador.ruta_mapa(nombre), Exportador.ruta_escena(nombre)]:
+		if FileAccess.file_exists(ruta):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(ruta))

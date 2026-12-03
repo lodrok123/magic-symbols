@@ -3172,8 +3172,10 @@ func _poblar() -> void:
 		var n: int = clampi(int(round(celdas.size() / CASILLAS_POR_ENEMIGO * fuerza * (0.6 + 0.8 * int(s["dist"]) / float(dmax)))), 0, 5)
 		if rol == "llave" and fuerza > 0.0:
 			n = maxi(n, 1)
-		if bool(s.get("rec_cerrar", false)) and fuerza > 0.0:
-			n = maxi(n, 2)                         # 3/12: un nodo `combate` (o la sala de un `cerrojo`) de la receta: siempre hay pelea
+		if bool(s.get("rec_cerrar", false)):
+			# 3/12: un nodo `combate` (o la sala de un `cerrojo`) de la receta: siempre hay pelea, aunque «Enemigos» esté a 0 (antes, con 0, la sala
+			# quedaba vacía y el cerrojo pedido no se ponía, sin avisar).
+			n = maxi(n, 2)
 		_barajar(celdas)
 		if _v2() and bool(p.get("enemigos_bioma", false)):
 			# 3/12 (`enemigos_bioma`, solo v2): la mezcla del bioma con `n` como presupuesto de coste (ver ENEMIGOS_POR_BIOMA). Mismo dado de la sala.

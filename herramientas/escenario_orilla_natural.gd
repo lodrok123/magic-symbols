@@ -11,10 +11,15 @@ extends "res://herramientas/escenario_base.gd"
 
 const OrillaNatural = preload("res://presentacion/orilla_natural_3d.gd")
 const NIVEL: String = "res://escenas/PruebaBosqueProto01.tscn"
+const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
+const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
+## 3/12: el nivel de ruinas del §7 era PruebaRuinasGen.tscn, que se borró (desfasado, el juego no lo usaba). Se genera en memoria con sus mismos parámetros
+## (salas, semilla 3, 40 × 34, ruinas: pequeño, con charcas) y se exporta con este nombre temporal, que se borra al acabar el §7.
+const RUINAS_TMP: Dictionary = {"nombre": "ZzOrillaRuinasGen", "algoritmo": "salas", "semilla": 3, "ancho": 40, "alto": 34, "estilo": "ruinas", "luz": "ruinas"}
 
 
 func _escenario() -> void:
-	_ok("4 sistema general: rige en cualquier nivel salvo las EXCEPCIONES explícitas (LagoCoca)", OrillaNatural.aplica_a("Bosque_01") and OrillaNatural.aplica_a("PtAgua2") and OrillaNatural.aplica_a("RuinasGen") and not OrillaNatural.aplica_a("LagoCoca"))
+	_ok("4 sistema general: rige en cualquier nivel salvo las EXCEPCIONES explícitas (LagoCoca)", OrillaNatural.aplica_a("Bosque_01") and OrillaNatural.aplica_a("PtAgua2") and OrillaNatural.aplica_a("RuinasGlifos") and not OrillaNatural.aplica_a("LagoCoca"))
 	_ok("4 el perfil sale del material: hierba de bosque = natural, roca de cueva = roca, barro de pantano = blando, losas = construido (recto)",
 		OrillaNatural.perfil_de("bosque", 0) == "natural" and OrillaNatural.perfil_de("cueva", 0) == "roca" and OrillaNatural.perfil_de("pantano", 1) == "blando"
 		and OrillaNatural.perfil_de("bosque", 3) == "construido" and OrillaNatural.perfil_de("cueva", 3) == "construido" and OrillaNatural.perfil_de("ruinas", 3) == "construido")
@@ -192,6 +197,9 @@ func _bosque_01() -> void:
 	_ok("6 Bosque_01: con la orilla nueva se cruza andando por el tronco del estanque lleno", bool(d["cruza"]), "jugador en %s" % str(d["fin"]))
 	_ok("6 Bosque_01: y también sin ella (referencia)", bool(a["cruza"]), "jugador en %s" % str(a["fin"]))
 	# 7 · UN NIVEL POR BIOMA: mismas letras, bloqueadas, pisable y alturas de pies con el sistema general apagado y encendido
+	var par_r: Dictionary = Generador.parametros_defecto()
+	par_r.merge(RUINAS_TMP, true)
+	_ok("7 se exporta el nivel temporal de ruinas generadas (%s)" % RUINAS_TMP["nombre"], bool(Exportador.exportar(Generador.new().generar(par_r), true)["ok"]))
 	for caso in NIVELES_BIOMA:
 		OrillaNatural.activa = false
 		var antes: Dictionary = await _estado_nivel(String(caso[1]), bool(caso[2]))
@@ -199,13 +207,20 @@ func _bosque_01() -> void:
 		var despues: Dictionary = await _estado_nivel(String(caso[1]), bool(caso[2]))
 		_ok("7 %s (%s): mismas letras, bloqueadas, pisable y alturas con el sistema general" % [caso[0], caso[1].get_file()], antes["letras"] == despues["letras"] and antes["bloq"] == despues["bloq"] and antes["pisable"] == despues["pisable"] and antes["pies"] == despues["pies"],
 			"bordes de orilla %d, labio de cauce %d, bloqueadas %d" % [despues["orilla"], despues["labio"], despues["n_bloq"]])
+	if maqueta != null and is_instance_valid(maqueta):
+		maqueta.queue_free()
+		maqueta = null
+		await avanzar(5)
+	for r in [Exportador.ruta_mapa(String(RUINAS_TMP["nombre"])), Exportador.ruta_escena(String(RUINAS_TMP["nombre"]))]:
+		if FileAccess.file_exists(r):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(r))
 
 
 ## [bioma, escena, usar_escena]
 const NIVELES_BIOMA: Array = [
 	["bosque generado", "res://escenas/PruebaBosqueProto02.tscn", false],
 	["cueva (puzle con cuenca)", "res://escenas/PruebaPtAgua2.tscn", false],
-	["ruinas", "res://escenas/PruebaRuinasGen.tscn", false],
+	["ruinas generadas (temporal)", "res://escenas/PruebaZzOrillaRuinasGen.tscn", false],
 	["pantano", "res://escenas/PruebaPantano.tscn", false],
 	["lago de la Coca (excepción)", "res://escenas/PruebaLagoCoca.tscn", false],
 ]

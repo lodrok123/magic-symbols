@@ -16,54 +16,10 @@ const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra
 
 ## Diferencias entre lo que produce HOY el código (el lote; antes, el script) y lo que hay en disco, encontradas al pasar las tablas a lotes (3/12). NO se
 ## arreglan (cambiarían niveles que ya existen): se listan. Clave: "<Nivel>:<txt|escena>:<puro|fusion>" → por qué.
-const DIFERENCIAS_PREVIAS: Dictionary = {
-	# Las escenas de ruinas exportadas antes del 2/12 no llevan `ruinas_interior = true` ni `camara_zona_muerta` (el exportador los pone desde el 2/12).
-	"RuinasPrueba:escena:puro": "escena del 27/11, sin ruinas_interior ni camara_zona_muerta",
-	"RuinasPrueba:escena:fusion": "escena del 27/11, sin ruinas_interior ni camara_zona_muerta",
-	"RuinasPruebaMuestrario:escena:puro": "escena del 27/11, sin ruinas_interior ni camara_zona_muerta",
-	"RuinasPruebaMuestrario:escena:fusion": "escena del 27/11, sin ruinas_interior ni camara_zona_muerta",
-	"PtTabiquesRuinas:escena:puro": "escena del 28/11, sin ruinas_interior ni camara_zona_muerta",
-	"PtTabiquesRuinas:escena:fusion": "escena del 28/11, sin ruinas_interior ni camara_zona_muerta",
-	# BASE de generar_niveles_bosque.gd lleva desde el 30/11-1/12 recolectables, jarrones_zona, cofres_variados y fuentes_reactivas; solo BosqueGen01 se
-	# volvió a exportar. Los otros cuatro, regenerados hoy, ganarían recolectables, fuentes y cofres variados (y otro reparto de contenido).
-	"BosqueGen02:txt:puro": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	"BosqueGen02:txt:fusion": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	"BosqueCabana:txt:puro": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	"BosqueCabana:txt:fusion": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	"BosqueProto01:txt:puro": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	"BosqueProto01:txt:fusion": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	"BosqueProto02:txt:puro": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	"BosqueProto02:txt:fusion": "sin los parámetros de objetos del 30/11 (recolectables…)",
-	# Niveles Pt exportados el 26/11, antes de que `parametros_defecto()` tuviera cabana, cabana_en, rotulos_claros y titulos_claros: hoy su línea
-	# `; generador` los llevaría (y PtFuego2, además, `modelo=cueva` en dos braseros).
-	"PtFuego:txt:puro": "`; generador` sin cabana/cabana_en/rotulos_claros/titulos_claros",
-	"PtFuego:txt:fusion": "`; generador` sin cabana/cabana_en/rotulos_claros/titulos_claros",
-	"PtVagonetas:txt:puro": "`; generador` sin los parámetros de serie del 26/11",
-	"PtVagonetas:txt:fusion": "`; generador` sin los parámetros de serie del 26/11",
-	"PtEmpujePulso:txt:puro": "`; generador` sin los parámetros de serie del 26/11",
-	"PtEmpujePulso:txt:fusion": "`; generador` sin los parámetros de serie del 26/11",
-	"PtFuego2:txt:puro": "`; generador` sin los parámetros de serie del 26/11; braseros sin modelo=cueva",
-	"PtFuego2:txt:fusion": "`; generador` sin los parámetros de serie del 26/11; braseros sin modelo=cueva",
-	"PtAgua2:txt:puro": "`; generador` sin los parámetros de serie del 26/11",
-	"PtAgua2:txt:fusion": "`; generador` sin los parámetros de serie del 26/11",
-	"PtTierra2:txt:puro": "`; generador` sin los parámetros de serie del 26/11",
-	"PtTierra2:txt:fusion": "`; generador` sin los parámetros de serie del 26/11",
-	"PtJefeCueva:txt:puro": "`; generador` sin los parámetros de serie del 26/11",
-	"PtJefeCueva:txt:fusion": "`; generador` sin los parámetros de serie del 26/11",
-	"PtJefeBosque:txt:puro": "`; generador` sin los parámetros de serie del 26/11",
-	"PtJefeBosque:txt:fusion": "`; generador` sin los parámetros de serie del 26/11",
-	"PtHielo:txt:puro": "`; generador` sin los parámetros de serie del 26/11",
-	"PtHielo:txt:fusion": "`; generador` sin los parámetros de serie del 26/11",
-	# GRUPOS de generar_playtest_puzles.gd pasó estos cuatro al kit «proto_bosques» el 30/11 y no se volvieron a exportar (en disco: kit «pruebas»).
-	"PtNuevos1:txt:puro": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-	"PtNuevos1:txt:fusion": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-	"PtNuevos2:txt:puro": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-	"PtNuevos2:txt:fusion": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-	"PtTabiques:txt:puro": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-	"PtTabiques:txt:fusion": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-	"PtTabiquesRuinas:txt:puro": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-	"PtTabiquesRuinas:txt:fusion": "kit «pruebas» en disco, «proto_bosques» en la tabla desde el 30/11",
-}
+## 3/12: VACÍA. Las que había (escenas de ruinas sin ruinas_interior, bosques sin los parámetros de objetos del 30/11, Pt del 26/11 sin los parámetros de serie
+## y Pt con el kit viejo) se resolvieron al regenerar esos 18 niveles con `regenerar_niveles.gd -- --escribir` (copia en output/copias_niveles/2026-12-03/);
+## RuinasPrueba y RuinasPruebaMuestrario se borraron (decisión de Pablo).
+const DIFERENCIAS_PREVIAS: Dictionary = {}
 
 var _fallos: int = 0
 var _previas_vistas: Dictionary = {}
@@ -139,6 +95,8 @@ func _seccion_a() -> void:
 
 ## Un nivel pequeño de prueba que no existe en disco (todo en memoria).
 const NIVEL_TMP: String = "LoteTmpPrueba"
+## El nivel de un lote con varias salas muestrario puestas a mano (C4).
+const NIVEL_C4: String = "CuevaPruebaLostCave"
 
 
 func _lote_tmp(par: Dictionary) -> Dictionary:
@@ -222,24 +180,25 @@ func _seccion_b_c() -> void:
 	var a_mano: String = ret2.replace("GENERADO", "Adoptado")
 	var r3: Dictionary = Lotes.construir(lt["niveles"][0], lt, {"texto_txt": a_mano, "texto_escena": ""})
 	_ok("C3 sin la marca: estado «a_mano», sin mapa ni texto", String(r3["estado"]) == "a_mano" and (r3["mapa"] as Dictionary).is_empty() and String(r3["texto"]) == "", String(r3["estado"]))
-	# C4 · con `recolocar`, la capa de puzles retocada en el .txt sale como huérfana y manda la receta (RuinasPruebaMuestrario: 2 muestrarios, rápido).
-	var hm: Dictionary = Lotes.buscar_nivel("RuinasPruebaMuestrario")
+	# C4 · con `recolocar`, la capa de puzles retocada en el .txt sale como huérfana y manda la receta (CuevaPruebaLostCave: 3 muestrarios, rápido; se cambian
+	# de sala los dos últimos. Hasta el 3/12 era RuinasPruebaMuestrario, borrado).
+	var hm: Dictionary = Lotes.buscar_nivel(NIVEL_C4)
 	var lm: Dictionary = Lotes.leer_lote(String(hm["lote"]))
 	var em: Dictionary = hm["entrada"]
-	var txt_m: String = FileAccess.get_file_as_string(Exportador.ruta_mapa("RuinasPruebaMuestrario"))
+	var txt_m: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(NIVEL_C4))
 	var colm: Dictionary = Lotes.colocado(em)
 	var pz_cambiado: Dictionary = {}
 	for k in colm["puzles_mano"]:
 		pz_cambiado[k] = colm["puzles_mano"][k]
 	var ks: Array = pz_cambiado.keys()
-	if ks.size() == 2:
-		var tmp: String = pz_cambiado[ks[0]]
-		pz_cambiado[ks[0]] = pz_cambiado[ks[1]]
-		pz_cambiado[ks[1]] = tmp
+	if ks.size() >= 2:
+		var tmp: String = pz_cambiado[ks[-2]]
+		pz_cambiado[ks[-2]] = pz_cambiado[ks[-1]]
+		pz_cambiado[ks[-1]] = tmp
 	var lin_vieja: String = Lotes._capas(txt_m)["puzles"]
 	var lin_nueva: String = "; puzles " + " ".join(PackedStringArray(ks.map(func(k: Variant) -> String: return "%d>%s" % [int(k), String(pz_cambiado[k])])))
 	var txt_m2: String = txt_m.replace(lin_vieja, lin_nueva)
-	var r4: Dictionary = Lotes.construir(em, lm, {"texto_txt": txt_m2, "texto_escena": FileAccess.get_file_as_string(Exportador.ruta_escena("RuinasPruebaMuestrario"))})
+	var r4: Dictionary = Lotes.construir(em, lm, {"texto_txt": txt_m2, "texto_escena": FileAccess.get_file_as_string(Exportador.ruta_escena(NIVEL_C4))})
 	_ok("C4 los puzles retocados en el .txt mandan", (r4["retoques"] as Array).has("puzles") and String(r4["texto"]).contains(lin_nueva), str(r4["retoques"]) + " " + String(r4["error"]))
 	var r5: Dictionary = Lotes.construir(em, lm, {"texto_txt": txt_m2, "texto_escena": "", "recolocar": true})
 	var h5: bool = false

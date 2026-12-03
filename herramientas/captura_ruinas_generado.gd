@@ -2,22 +2,24 @@ extends "res://herramientas/escenario_base.gd"
 
 ## PRUEBA DE PUNTA A PUNTA (25/11/2026): un mapa del GENERADOR con estilo «ruinas» (muros finos del pack Stylescape: Ruins en los `#` que tocan
 ## suelo; presentacion/paredes_stylescape.gd). Genera una mazmorra (algoritmo «salas»), la exporta como el botón «Exportar» de la herramienta
-## (escenas/PruebaRuinasGen.tscn + mapas/RuinasGen.txt), la carga con la maqueta y comprueba: que la escena pide `estilo = "ruinas"`, que Puzle3D
+## (escenas/Prueba<nombre>.tscn + mapas/<nombre>.txt), la carga con la maqueta y comprueba: que la escena pide `estilo = "ruinas"`, que Puzle3D
 ## no da avisos, que salen muros del pack (al menos uno por casilla `#` que toca suelo de lado) y que con estilo «bosque» no sale ninguno.
-## Foto con la cámara del juego y desde arriba. DEJA lo exportado para pasearlo (con `-- borrar` lo borra al acabar).
+## Foto con la cámara del juego y desde arriba. 3/12: el nivel RuinasGen se borró (desfasado, el juego no lo usaba); ahora se exporta con un nombre temporal
+## (`ZzCapturaRuinasGen`) que se BORRA al acabar (con `-- dejar` se queda para pasearlo). Las fotos conservan el nombre «RuinasGen».
 ## Necesita ventana y el pack generado (arte/stylescape/LEEME.md):
-##   godot --path . --script res://herramientas/captura_ruinas_generado.gd [-- borrar]
+##   godot --path . --script res://herramientas/captura_ruinas_generado.gd [-- dejar]
 ## Fotos en docs/capturas/stylescape/generado/.
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const DIR: String = "res://docs/capturas/stylescape/generado"
 const S: float = 2.3
-const CASO: Dictionary = {"nombre": "RuinasGen", "algoritmo": "salas", "semilla": 3, "ancho": 40, "alto": 34, "estilo": "ruinas", "luz": "ruinas"}
+const FOTO: String = "RuinasGen"          # prefijo de las fotos
+const CASO: Dictionary = {"nombre": "ZzCapturaRuinasGen", "algoritmo": "salas", "semilla": 3, "ancho": 40, "alto": 34, "estilo": "ruinas", "luz": "ruinas"}
 
 
 func _escenario() -> void:
-	var borrar: bool = OS.get_cmdline_user_args().has("borrar")
+	var borrar: bool = not OS.get_cmdline_user_args().has("dejar")
 	var dir: String = ProjectSettings.globalize_path(DIR)
 	DirAccess.make_dir_recursive_absolute(dir)
 	var par: Dictionary = Generador.parametros_defecto()
@@ -55,8 +57,8 @@ func _escenario() -> void:
 		(cl as CanvasLayer).visible = false
 	root.get_window().size = Vector2i(1600, 900)
 	await avanzar(40)
-	root.get_viewport().get_texture().get_image().save_png(dir.path_join("%s_juego.png" % nombre))
-	print("captura: ", dir.path_join("%s_juego.png" % nombre))
+	root.get_viewport().get_texture().get_image().save_png(dir.path_join("%s_juego.png" % FOTO))
+	print("captura: ", dir.path_join("%s_juego.png" % FOTO))
 	# Con la jugadora dentro de una sala, a dos casillas de su pared sur (la baja) y a una (la que pasa por delante de ella).
 	for dist in [3, 1]:
 		var c: Vector2i = _junto_a_pared_sur(filas, dist)
@@ -64,10 +66,10 @@ func _escenario() -> void:
 			continue
 		colocar_jugador(c)
 		await avanzar(60)
-		var f: String = dir.path_join("%s_sala_%d.png" % [nombre, dist])
+		var f: String = dir.path_join("%s_sala_%d.png" % [FOTO, dist])
 		root.get_viewport().get_texture().get_image().save_png(f)
 		print("captura: ", f, " jugadora en ", c)
-	await _arriba(Rect2i(0, 0, int(m["ancho"]), int(m["alto"])), 2000, dir.path_join("%s_arriba.png" % nombre))
+	await _arriba(Rect2i(0, 0, int(m["ancho"]), int(m["alto"])), 2000, dir.path_join("%s_arriba.png" % FOTO))
 	maqueta.queue_free()
 	await avanzar(3)
 	if borrar:

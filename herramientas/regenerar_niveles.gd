@@ -5,6 +5,7 @@ extends SceneTree
 ##   godot --headless --path . --script res://herramientas/regenerar_niveles.gd -- --solo-comprobar           no escribe ningún nivel (es lo de serie)
 ##   godot --headless --path . --script res://herramientas/regenerar_niveles.gd -- --escribir                 escribe los que cambian
 ##   … -- --lote=bosque          solo los niveles de ese lote          … -- --recolocar     vuelve a colocar los puzles con la receta de cada lote
+##   … -- --solo=PtFuego,PtHielo solo esos niveles (por nombre, separados por comas; se puede juntar con --lote)
 ## Con --escribir, la copia de lo anterior va a output/copias_niveles/<fecha>/ (no a mapas/: no ensucia el menú «Abrir»). El informe, siempre, en
 ## output/regenerar_niveles_<fecha>.md. Solo genera TEXTO: no carga escenas (las ruinas grandes pesan 8-9 GB al cargarlas).
 
@@ -22,6 +23,8 @@ func _initialize() -> void:
 			opciones["recolocar"] = true
 		elif a.begins_with("--lote="):
 			opciones["lote"] = a.substr(7)
+		elif a.begins_with("--solo="):
+			opciones["solo"] = Array(a.substr(7).split(",", false))
 	var t0: int = Time.get_ticks_msec()
 	var r: Dictionary = Exportador.regenerar_todos(opciones)
 	for inf in r["niveles"]:

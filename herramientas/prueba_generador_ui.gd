@@ -186,7 +186,7 @@ func _casilla_libre(salto: int = 0) -> Vector2i:
 func _abrir_mapa_antiguo() -> void:
 	var nombres: PackedStringArray = _ui.call("_mapas_abribles")
 	var elegido: String = ""
-	for n in ["MazmorraGen", "Bosque_02", "Bosque01demo"]:
+	for n in ["CuevaPrueba", "PtCombate1", "BosqueGen01"]:     # 3/12: antes MazmorraGen y Bosque01demo (borrados); CuevaPrueba es también «salas», cueva y sin `v`
 		if nombres.has(n):
 			elegido = n
 			break

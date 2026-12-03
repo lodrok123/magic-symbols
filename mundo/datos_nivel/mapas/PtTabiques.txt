@@ -35,12 +35,12 @@
 ##############################################
 ##############################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-11-28. Nivel «PtTabiques», 46 × 36, algoritmo «pagina», semilla 1.
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «PtTabiques», 46 × 36, algoritmo «pagina», semilla 1.
 ;  8 salas, 9 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtTabiques.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
-; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":36,"ancho":46,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":16,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","muros_interiores":"finos","n_salas":8,"nombre":"PtTabiques","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano":"auto","tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":36,"ancho":46,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"proto_bosques","lado_max":16,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","muros_interiores":"finos","n_salas":8,"nombre":"PtTabiques","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano":"auto","tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
 ; puzles 1>pista_dos_piedras 2>rele_braseros 3>peso_y_brasero 4>braseros_premio 5>buscar_farol_movil 6>contrafuego
 ; anadidos cofre|comun|oro:45|38,27
 ; apariciones a0<pz2
@@ -69,7 +69,7 @@
 ; pieza cat2_c brasero 39 27 rele=cat2_d modelo=cueva
 ; pieza cat2_d brasero 41 27 dura=6 modelo=cueva
 ; pieza cat2_luces contador 38 28 de=35,27+41,27 modelo=totem
-; pieza cat3_br brasero 36 17
+; pieza cat3_br brasero 36 17 modelo=cueva
 ; pieza cat3_verja puerta 36 18 modelo=reja
 ; pieza cat3_roca roca_empujable 35 20 tam=pequena
 ; pieza cat3_placa pulsador 38 20 modo=presencia peso=1 modelo=cueva

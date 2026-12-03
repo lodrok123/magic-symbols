@@ -14,7 +14,7 @@ const SITIOS: Array = [
 	["b01_hondonada", "res://escenas/PruebaBosque01_v01.tscn", Vector2i(40, 19)],
 	["b01_escondite", "res://escenas/PruebaBosque01_v01.tscn", Vector2i(14, 26)],
 	["b02_plaza_oeste", "res://escenas/PruebaBosque02.tscn", Vector2i(9, 20)],
-	["ruinas_gen", "res://escenas/PruebaRuinasGen.tscn", Vector2i(-1, -1)],
+	["ruinas_gen", "res://escenas/PruebaPtTabiquesRuinas.tscn", Vector2i(-1, -1)],     # 3/12: era PruebaRuinasGen (borrado); unas ruinas generadas pequeñas que siguen
 	["ruinas_trampas", "res://escenas/PruebaRuinasTrampas.tscn", Vector2i(-1, -1)],
 ]
 const LUCES_FORZADAS: Array = ["bosque", "ruinas"]

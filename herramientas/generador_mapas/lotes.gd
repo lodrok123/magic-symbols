@@ -967,6 +967,8 @@ static func regenerar_todos(opciones: Dictionary = {}) -> Dictionary:
 		for n in de_lote:
 			if not nombres.has(n):
 				nombres.append(n)
+	if not (opciones.get("solo", []) as Array).is_empty():     # 3/12: "solo" = [nombres]: solo esos niveles (`-- --solo=A,B` en regenerar_niveles.gd)
+		nombres = nombres.filter(func(x): return (opciones["solo"] as Array).has(String(x)))
 	nombres.sort()
 	var res: Dictionary = {"niveles": [], "cuenta": {}, "informe": "", "escritos": [], "errores": [], "escribir": escribir}
 	for n in nombres:

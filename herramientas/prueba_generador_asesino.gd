@@ -35,8 +35,9 @@ const TEXTO_PLANTILLA: String = """; catalogo zz_asesino_prueba
 ; pieza cofre cofre 4 1 abre_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:60
 """
 ## Mapas generados que hay en disco: se regeneran desde su cabecera y tienen que salir igual (los que no sean generados se avisan y se saltan).
-## (MazmorraGen, RuinasGen y BosqueGenPrueba NO están: ya no se regeneran idénticos desde antes de esto, por cambios anteriores del generador —suelo `g`, textos de las notas de paso, parámetros—; no es cosa del asesino.)
-const EN_DISCO: Array = ["BosqueGen01", "BosqueGen02", "BosqueCabana", "CuevaPrueba", "RuinasPrueba"]
+## (BosqueGenPrueba NO está: ya no se regenera idéntico desde antes de esto, por cambios anteriores del generador —suelo `g`, textos de las notas de paso, parámetros—; no es cosa del asesino.)
+## 3/12: MazmorraGen, RuinasGen y RuinasPrueba se borraron (niveles desfasados que el juego no usaba); el de ruinas es ahora RuinasGlifos.
+const EN_DISCO: Array = ["BosqueGen01", "BosqueGen02", "BosqueCabana", "CuevaPrueba", "RuinasGlifos"]
 
 var _pz: Puzle3D = null
 var _nombre: String = "ZzAsesino"

@@ -13,7 +13,7 @@ extends "res://herramientas/escenario_base.gd"
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const DIR: String = "res://docs/capturas/camara_45_2026-11-27"
-const NIVELES: Array = ["BosqueGen01", "RuinasPrueba", "CuevaPrueba"]
+const NIVELES: Array = ["BosqueGen01", "RuinasGlifos", "CuevaPrueba"]     # 3/12: las ruinas eran RuinasPrueba (borrado)
 ## [sufijo del archivo, inclinación desde la vertical, zoom]
 const VARIANTES: Array = [["A60", 60.0, 6.0], ["B45", 45.0, 6.0], ["C45_zoom73", 45.0, 7.3]]
 

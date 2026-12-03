@@ -1,5 +1,7 @@
 extends "res://herramientas/prueba_niveles_bosque.gd"
 ## LOS NIVELES DE REVISIÓN DE ASSETS (27/11/2026) SE JUEGAN: RuinasPrueba, CuevaPrueba y CuevaPruebaLostCave, exportados por `generar_niveles_cueva_ruinas.gd`. Sin ventana (headless), con la escena de verdad.
+## 3/12: RuinasPrueba y RuinasPruebaMuestrario se borraron (desfasados, el juego no los usaba). Las ruinas se prueban ahora con RuinasGlifos (lote ruinas_glifos: mismo tamaño,
+## 76 × 66, «pagina» y `ruinas_completas`, con nueve puzles); la sala muestrario de las piezas de Stylescape ya no tiene nivel y no se prueba aquí.
 ## Hereda el armazón de `prueba_niveles_bosque.gd` (mismos pasos y mismas comprobaciones) y añade lo propio de estos niveles:
 ##   1. el .txt de cada nivel es exactamente lo que el generador saca de sus propios parámetros (los muestrarios y los puzles van en `; puzles`: sobreviven a «Exportar»);
 ##   2. carga sin avisos de Puzle3D / Zonas3D, cada `; pieza` existe como nodo, suelo es suelo, paredes bloquean, agua es agua (lo de la prueba de bosque);
@@ -10,7 +12,8 @@ extends "res://herramientas/prueba_niveles_bosque.gd"
 ## Acaba con «FALLOS: n».
 
 const MU = preload("res://objetos/muestrario_piezas_3d.gd")
-const NIVELES_REVISION: Array = ["RuinasPrueba", "RuinasPruebaMuestrario", "CuevaPrueba", "CuevaPruebaLostCave"]
+const NIVELES_REVISION: Array = [NIVEL_RUINAS, "CuevaPrueba", "CuevaPruebaLostCave"]
+const NIVEL_RUINAS: String = "RuinasGlifos"          ## el nivel de ruinas completas (hasta el 3/12, RuinasPrueba)
 
 
 func _escenario() -> void:
@@ -93,7 +96,7 @@ func _celdas_de_lineas(m: Dictionary, tipo: String) -> Array:
 	return res
 
 
-## La colisión y la rejilla de RuinasPrueba son EXACTAMENTE las mismas con y sin `ruinas_completas`: se carga la escena tal cual, se anota para cada casilla si está bloqueada y si se pisa, se vuelve a cargar la
+## La colisión y la rejilla de NIVEL_RUINAS (RuinasPrueba hasta el 3/12) son EXACTAMENTE las mismas con y sin `ruinas_completas`: se carga la escena tal cual, se anota para cada casilla si está bloqueada y si se pisa, se vuelve a cargar la
 ## misma escena SIN la línea `ruinas_completas = true` (copia en user://, no toca el repositorio) y se comparan las dos listas. Luego se deja cargado el nivel de verdad para el resto de la prueba.
 func _foto_colision(filas: PackedStringArray) -> PackedInt32Array:
 	var res := PackedInt32Array()
@@ -105,7 +108,7 @@ func _foto_colision(filas: PackedStringArray) -> PackedInt32Array:
 
 
 func _comparar_colision(nombre: String) -> void:
-	if nombre != "RuinasPrueba":
+	if nombre != NIVEL_RUINAS:
 		return
 	var filas: PackedStringArray = _m["filas"]
 	var con: PackedInt32Array = _foto_colision(filas)
@@ -136,7 +139,7 @@ func _comparar_colision(nombre: String) -> void:
 ## NO en el nivel hermano RuinasPruebaMuestrario (que se exportó sin el parámetro: sin suelo ni vestido nuevos, como los demás niveles de ruinas que ya existían).
 func _comprobar_ruinas_completas(nombre: String, texto: String) -> void:
 	var escena: String = FileAccess.get_file_as_string(Exportador.ruta_escena(nombre))
-	var quiere: bool = nombre == "RuinasPrueba"
+	var quiere: bool = nombre == NIVEL_RUINAS
 	_ok("6 %s: la escena %s `ruinas_completas = true`" % [nombre, "pide" if quiere else "NO pide"], escena.contains("ruinas_completas = true") == quiere)
 	_ok("6 %s: la maqueta %s ruinas_completas" % [nombre, "lleva" if quiere else "NO lleva"], bool(maqueta.get("ruinas_completas")) == quiere)
 	var rc_tipo: Dictionary = maqueta.get("_rc_tipo")
@@ -213,8 +216,8 @@ func _comprobar_revision(nombre: String) -> void:
 	var estilo: String = String(maqueta.get("estilo"))
 	var n_mu_pedidos: int = puestos.filter(func(c) -> bool: return String(c).begins_with("muestrario_")).size()
 	var n_puzles: int = puestos.size() - n_mu_pedidos
-	var espera_mu: bool = nombre != "RuinasPrueba"            # RuinasPrueba lleva solo los puzles: sus salas muestrario están en RuinasPruebaMuestrario (la memoria de los niveles de ruinas grandes)
-	var espera_pz: bool = nombre == "RuinasPrueba" or nombre == "CuevaPrueba"
+	var espera_mu: bool = nombre != NIVEL_RUINAS            # las ruinas llevan solo puzles; las dos cuevas, salas muestrario
+	var espera_pz: bool = nombre == NIVEL_RUINAS or nombre == "CuevaPrueba"
 	_ok("3 %s: lleva puzles (%d) y salas muestrario (%d) puestos a mano" % [nombre, n_puzles, n_mu_pedidos], (not espera_pz or n_puzles >= 3) and (not espera_mu or n_mu_pedidos >= 1), str(puestos))
 	var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
 	var n_mu: int = 0
@@ -251,7 +254,7 @@ func _comprobar_revision(nombre: String) -> void:
 		_ok("3 %s: el muestrario %s cabe en su rectángulo (%.1f de %.0f u de fondo) y no le falta ninguna pieza" % [nombre, t[1], float(plan["fondo"]), alto * 2.3], float(plan["fondo"]) <= alto * 2.3 and (plan["faltan"] as Array).is_empty(), str(plan["faltan"]))
 	_ok("3 %s: las salas muestrario montadas son las pedidas (%d)" % [nombre, n_mu], n_mu == n_mu_pedidos)
 	match nombre:
-		"RuinasPrueba", "RuinasPruebaMuestrario":
+		NIVEL_RUINAS:
 			_ok("4 %s: estilo ruinas" % nombre, estilo == "ruinas", estilo)
 			var muros: int = 0
 			for n in maqueta.find_children("*", "Node3D", true, false):

@@ -67,19 +67,19 @@
 #############################,.~~~,###############..gg.v##################################
 ##########################################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-11-28. Nivel «BosqueGen02», 90 × 68, algoritmo «bosque», semilla 1.
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «BosqueGen02», 90 × 68, algoritmo «bosque», semilla 1.
 ;  12 salas, 0 puertas, 9 enemigos, 2 cofres, 12 jarrones. Escena: escenas/PruebaBosqueGen02.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R vado de piedras · ~ río
 ; PASO DE TIERRA: precipicio de 6 casillas (letra espacio, sin suelo) desde (9, 11), 2 de hondo en el camino: se cruza con el puente de tierra (tierra + suelo + flecha, +1 casilla por línea) lanzado desde el borde.
-; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":68,"ancho":90,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":40,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":60,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":1,"charcas":0,"claros":10,"decorado":true,"densidad_salas":1.0,"enemigos":0.8,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":3.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"s,n","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueGen02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":2,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"BosqueGen01:desde_02=desde_01,BosqueCabana:desde_02=desde_cabana","semilla":1,"silueta":60,"simetria":true,"sinuosidad":60,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"El bosque profundo","titulos_claros":"1=La senda de la cabaña;2=El calvero de los goblins;3=El claro de la emboscada"}
+; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":68,"ancho":90,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":40,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":60,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":1,"charcas":0,"claros":10,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.8,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":3.0,"jarrones_zona":true,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"s,n","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueGen02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":2,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"BosqueGen01:desde_02=desde_01,BosqueCabana:desde_02=desde_cabana","semilla":1,"silueta":60,"simetria":true,"sinuosidad":60,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"El bosque profundo","titulos_claros":"1=La senda de la cabaña;2=El calvero de los goblins;3=El claro de la emboscada"}
 ; puzles 4>choque_termico 5>dos_riegos 6>escudo_flechas 8>placa_isla 9>riega_pulsador 10>setas_veneno 11>puente_raices
-; anadidos cofre|comun|oro:45|51,41
+; anadidos cofre|comun|oro:15+pocion:2|51,41
 ; apariciones a0<pz9
 ;
-; zona 1,1..88,66 bosque mezcla=0.8 rotulo=El_bosque_profundo
+; zona 1,1..88,66 bosque mezcla=0.8 rotulo=El_bosque_profundo botin=bosque
 ;
 ; pieza inicio entrada 52 64
 ; pieza a_salida_1 salida 52 66 a=BosqueGen01:desde_02
@@ -106,31 +106,39 @@
 ; pieza a_salida_2 salida 9 1 a=BosqueCabana:desde_02
 ; pieza desde_cabana entrada 9 3
 ; pieza camp1_vigia vigia 17 22 de=16,21..22,26 flag=bosquegen02.campamento_1.limpio
-; pieza camp1_cofre cofre 19 23 modelo=epico aparece_si=flag.bosquegen02.campamento_1.limpio abierto=bosquegen02.campamento_1.cofre da=capa_escarcha:1
+; pieza camp1_cofre cofre 19 23 modelo=epico aparece_si=flag.bosquegen02.campamento_1.limpio abierto=bosquegen02.campamento_1.cofre da=frasco_vacio:1+oro:40
 ; zona 16,21..22,26 fuego mezcla=1 id=campamento_1 titulo=El_campamento_goblin botin=campamento
-; pieza jarron_1 jarron 56 61 botin=oro
-; pieza jarron_2 jarron 54 58 botin=oro
-; pieza jarron_3 jarron 53 58 botin=oro
-; pieza jarron_4 jarron 13 3 botin=oro
-; pieza jarron_5 jarron 7 1 botin=pocion
-; pieza jarron_6 jarron 10 1 botin=pocion
-; pieza jarron_7 jarron 79 5 botin=oro
-; pieza jarron_8 jarron 75 4 botin=oro
-; pieza jarron_9 jarron 72 4 botin=oro
-; pieza jarron_10 jarron 10 39 botin=oro
-; pieza jarron_11 jarron 5 38 botin=oro
-; pieza jarron_12 jarron 9 39 botin=pocion
-; pieza cofre_m1 cofre 51 41 abierto=bosquegen02.cofre_m1.abierto da=oro:45 aparece_si=flag.bosquegen02.cofre_m1.pz9
+; pieza jarron_1 jarron 56 61 botin=zona
+; pieza jarron_2 jarron 54 58 botin=zona
+; pieza jarron_3 jarron 53 58 botin=zona
+; pieza jarron_4 jarron 13 3 botin=zona
+; pieza jarron_5 jarron 7 1 botin=zona
+; pieza jarron_6 jarron 10 1 botin=zona
+; pieza jarron_7 jarron 79 5 botin=zona
+; pieza jarron_8 jarron 75 4 botin=zona
+; pieza jarron_9 jarron 72 4 botin=zona
+; pieza jarron_10 jarron 10 39 botin=zona
+; pieza jarron_11 jarron 5 38 botin=zona
+; pieza jarron_12 jarron 9 39 botin=zona
+; pieza cofre_m1 cofre 51 41 abierto=bosquegen02.cofre_m1.abierto da=oro:15+pocion:2 aparece_si=flag.bosquegen02.cofre_m1.pz9
 ; puzle apa_cofre_m1_pz9 cuando=cat5_placa.pulsado hace=flag.poner(bosquegen02.cofre_m1.pz9)
-; zona 47,57..57,66 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada
-; zona 4,1..14,10 bosque mezcla=0.5 nombre=claro_1 rotulo=La_senda_de_la_cabaña
-; zona 71,4..79,12 bosque mezcla=0.5 nombre=claro_2 rotulo=El_calvero_de_los_goblins
-; zona 3,38..12,48 bosque mezcla=0.5 nombre=claro_3 rotulo=El_claro_de_la_emboscada
-; zona 37,19..46,29 bosque mezcla=0.5 nombre=pz_choque_termico rotulo=Choque_térmico_la_roca_al_rojo
-; zona 71,30..81,40 bosque mezcla=0.5 nombre=pz_dos_riegos rotulo=Dos_riegos_a_la_vez
-; zona 74,55..84,64 bosque mezcla=0.5 nombre=pz_escudo_flechas rotulo=Escudo_de_tierra_contra_las_flechas
-; zona 14,19..24,29 bosque mezcla=0.5 nombre=campamento_7 rotulo=El_campamento_goblin
-; zona 20,55..28,63 bosque mezcla=0.5 nombre=pz_placa_isla rotulo=La_placa_de_la_isla
-; zona 46,38..56,47 bosque mezcla=0.5 nombre=pz_riega_pulsador rotulo=Riega_la_placa
-; zona 52,11..62,20 bosque mezcla=0.5 nombre=pz_setas_veneno rotulo=El_pasillo_de_las_setas_de_veneno
-; zona 29,38..39,46 bosque mezcla=0.5 nombre=pz_puente_raices rotulo=El_puente_de_zarcillos
+; pieza rec_zona_0 zona_recolectables 57 65 bioma=bosque min=4 max=5 rebrota=90 sitios=57,65+47,59+54,60+47,63+50,57
+; pieza rec_zona_1 zona_recolectables 5 6 bioma=bosque min=4 max=8 rebrota=90 sitios=5,6+8,9+5,3+13,8+13,5+6,8+11,9+8,7+11,7
+; pieza rec_zona_2 zona_recolectables 71 6 bioma=bosque min=4 max=8 rebrota=90 sitios=71,6+79,10+79,8+71,10+74,7+71,8+77,9+76,6+77,4
+; pieza rec_zona_3 zona_recolectables 7 45 bioma=bosque min=4 max=8 rebrota=90 sitios=7,45+12,48+4,45+7,43+7,48+5,43+3,42+5,41+8,41+11,46+12,42
+; pieza fte_1 arbol 56 65 modelo=arbol_redondo
+; pieza fte_2 arbol 5 5 modelo=pino
+; pieza fte_3 arbol 71 9 modelo=pino
+; pieza fte_4 arbol 3 44 modelo=arbol_redondo
+; zona 47,57..57,66 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada botin=bosque
+; zona 4,1..14,10 bosque mezcla=0.5 nombre=claro_1 rotulo=La_senda_de_la_cabaña botin=bosque
+; zona 71,4..79,12 bosque mezcla=0.5 nombre=claro_2 rotulo=El_calvero_de_los_goblins botin=bosque
+; zona 3,38..12,48 bosque mezcla=0.5 nombre=claro_3 rotulo=El_claro_de_la_emboscada botin=bosque
+; zona 37,19..46,29 bosque mezcla=0.5 nombre=pz_choque_termico rotulo=Choque_térmico_la_roca_al_rojo botin=bosque
+; zona 71,30..81,40 bosque mezcla=0.5 nombre=pz_dos_riegos rotulo=Dos_riegos_a_la_vez botin=bosque
+; zona 74,55..84,64 bosque mezcla=0.5 nombre=pz_escudo_flechas rotulo=Escudo_de_tierra_contra_las_flechas botin=bosque
+; zona 14,19..24,29 bosque mezcla=0.5 nombre=campamento_7 rotulo=El_campamento_goblin botin=campamento
+; zona 20,55..28,63 bosque mezcla=0.5 nombre=pz_placa_isla rotulo=La_placa_de_la_isla botin=bosque
+; zona 46,38..56,47 bosque mezcla=0.5 nombre=pz_riega_pulsador rotulo=Riega_la_placa botin=bosque
+; zona 52,11..62,20 bosque mezcla=0.5 nombre=pz_setas_veneno rotulo=El_pasillo_de_las_setas_de_veneno botin=bosque
+; zona 29,38..39,46 bosque mezcla=0.5 nombre=pz_puente_raices rotulo=El_puente_de_zarcillos botin=bosque
