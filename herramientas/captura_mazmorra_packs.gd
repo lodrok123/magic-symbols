@@ -77,6 +77,17 @@ func _escenario() -> void:
 	lanzar_a_celda("agua", ["flecha"], Vector2i(13, 5), Vector2i(11, 5))
 	await avanzar_s(2.5)
 	_ok("8 una flecha de agua lo apaga", not pie.is_lit)
+	# la llama de los braseros del pack no lleva las lenguas de base, que salían de lado por fuera del cesto
+	var con_lenguas: Array = []
+	var con_llama: int = 0
+	for c in braseros:
+		var ll: Node3D = (braseros[c] as Reactivo3D).get("_llama") as Node3D
+		if (braseros[c] as Reactivo3D).is_lit and ll != null:
+			con_llama += 1
+			for capa in ll.find_children("BaseLenguas", "", true, false):
+				if (capa as Node3D).visible:
+					con_lenguas.append(c)
+	_ok("9 ninguna llama encendida lleva las lenguas de base", con_llama >= 4 and con_lenguas.is_empty(), "%d encendidas; con lenguas: %s" % [con_llama, con_lenguas])
 	for cl in root.find_children("*", "CanvasLayer", true, false):
 		(cl as CanvasLayer).visible = false
 	for p in PUNTOS:

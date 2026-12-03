@@ -58,6 +58,10 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 		br.position += hacia * (S - (PARED_SALIENTE if gruesos else PARED_SALIENTE_FINO))
 		visual.position = Vector3(0.0, PARED_ALTO, 0.0)
 		visual.rotation.y = deg_to_rad(float(lado[1]))
+	if not br.llama.is_connected(_al_cambiar_llama.bind(br)):
+		br.llama.connect(_al_cambiar_llama.bind(br))
+	if br.is_lit:
+		_al_cambiar_llama(true, br)
 	br.mult_emision = EMISION_AL_ARDER
 	br.cambiar_visual(visual, m[2])
 	br.set_meta("modelo_pack", modelo)
@@ -71,6 +75,37 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 					if is_instance_valid(br):
 						_liberar_casilla(mundo, br, celda))
 	return true
+
+
+## LLAMA PROPIA (3/12, Pablo: «sí, llama propia»). El fuego del brasero es el pilar de FuegoToy, pensado para arder A RAS DE SUELO: una de sus
+## capas, «BaseLenguas», son láminas tumbadas que lamen el suelo alrededor del pie del fuego. En el brasero del juego caen dentro de su
+## cuenco ancho; sobre el cesto estrecho de este salían de lado, al aire (visto capa a capa con herramientas/captura_llama_brasero_pack.gd).
+## Aquí se le quita esa capa a la llama de ESTE brasero cada vez que se enciende. FuegoToy no se toca: el resto de fuegos queda como estaba.
+const CAPAS_FUERA: Array = ["BaseLenguas"]
+
+
+static func _al_cambiar_llama(encendida: bool, br: Reactivo3D) -> void:
+	if not encendida or not is_instance_valid(br) or not br.is_inside_tree():
+		return
+	estrechar_llama(br.get("_llama") as Node3D)
+	# el pilar se construye (y se reconstruye) un poco después de encenderse: se repasa
+	for espera in [0.05, 0.3, 1.0]:
+		br.get_tree().create_timer(float(espera)).timeout.connect(func() -> void:
+			if is_instance_valid(br):
+				estrechar_llama(br.get("_llama") as Node3D))
+
+
+## Quita de una llama (FuegoToy) las capas que no caben en el cesto. Devuelve cuántas ha quitado.
+static func estrechar_llama(llama: Node3D) -> int:
+	if llama == null or not is_instance_valid(llama):
+		return 0
+	var n: int = 0
+	for nombre in CAPAS_FUERA:
+		for capa in llama.find_children(String(nombre), "", true, false):
+			if capa is Node3D and (capa as Node3D).visible:
+				(capa as Node3D).visible = false
+				n += 1
+	return n
 
 
 static func _liberar_casilla(mundo: Object, br: Reactivo3D, celda: Vector2i) -> void:
