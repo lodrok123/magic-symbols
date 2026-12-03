@@ -1539,6 +1539,7 @@ func _ready() -> void:
 	_crono("canal, agua, extras, nivel, empujables")
 	_sembrar_adornos()
 	_sembrar_riqueza_suelo()
+	_sembrar_exterior_ruinas()      # 3/12: vegetación baja sobre la masa de muro de las ruinas de interior
 	_crono("adornos")
 	_construir_lotes()
 	_crono("lotes")
@@ -4904,13 +4905,17 @@ func _suelo_oscuro_interior() -> void:
 					var d := Vector3(x0, y0, z0 + S * 0.5)
 					var e := Vector3(x0 + S * 0.5, y0, z0 + S * 0.5)
 					for v in [a, b, e, a, e, d]:
+						st.set_normal(Vector3.UP)
+						st.set_uv(Vector2(v.x, v.z) / (S * ExteriorRuinas.CASILLAS_POR_REPETICION))
 						st.add_vertex(v)
 					n += 1
 	if n == 0:
 		return
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.albedo_color = OSCURO_INTERIOR
+	var mat: StandardMaterial3D = ExteriorRuinas.material_suelo() if _exterior_ruinas_activo() else null      # 3/12: la hierba del terreno, oscurecida y con luz
+	if mat == null:
+		mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = OSCURO_INTERIOR
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	var mi := MeshInstance3D.new()
 	mi.name = "SueloOscuroInterior"
@@ -4919,6 +4924,25 @@ func _suelo_oscuro_interior() -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	print("Ruinas de interior: ", n, " cuartos de casilla oscuros")
+
+
+## 3/12/2026 (Pablo: «quiero que rellenes los bordes negros, puedes crear vegetación sutil exterior»): VEGETACIÓN DEL EXTERIOR de las ruinas de interior.
+## Sobre la masa de muro (los `#` sin suelo alrededor), tierra oscura con musgo y plantas bajas del pack Pure Nature: ver `presentacion/exterior_ruinas_3d.gd`.
+## Por lotes y sin colisión. false = la masa de muro negra de antes.
+@export var ruinas_exterior_vegetal: bool = true
+const ExteriorRuinas = preload("res://presentacion/exterior_ruinas_3d.gd")
+var exterior_cuentas: Dictionary = {}
+func _exterior_ruinas_activo() -> bool:
+	return _interior() and ruinas_exterior_vegetal and decorado_por_lotes
+
+
+func _sembrar_exterior_ruinas() -> void:
+	exterior_cuentas = {}
+	if not _exterior_ruinas_activo():
+		return
+	var t0: int = Time.get_ticks_msec()
+	exterior_cuentas = ExteriorRuinas.new().sembrar(self, S, ALTO, semilla_decorado)
+	print("Exterior de las ruinas: ", exterior_cuentas, " en ", Time.get_ticks_msec() - t0, " ms")
 
 
 ## 27/11: el suelo y el vestido de las «ruinas completas» (ver `presentacion/ruinas_completas_3d.gd`): solo con el interruptor, el estilo «ruinas» y el pack generado.
@@ -7810,7 +7834,30 @@ func _objetivo_foco() -> Vector3:
 	var hx: float = camara_zona_muerta.x * S * 0.5
 	var hz: float = camara_zona_muerta.y * S * 0.5
 	_foco_muerto = Vector3(clampf(_foco_muerto.x, j.x - hx, j.x + hx), j.y, clampf(_foco_muerto.z, j.z - hz, j.z + hz))
-	return _foco_muerto
+	return _foco_muerto + _adelanto_muerto_paso()
+
+
+## 3/12/2026 (Pablo, en las 30 salas: «es necesario que la cámara acompañe, aquí no se ve que la salida es en el norte»): con la zona muerta la cámara
+## se quedaba DETRÁS de la jugadora al andar (justo media zona muerta), y hacia el norte apenas se veía lo que venía. Ahora se ADELANTA hacia donde
+## anda: `ADELANTO_ANDAR` casillas al ir a paso normal o más. Sale de cuánto se DESPLAZA la jugadora cada fotograma, no de la mirada ni de apuntar: girarse
+## sin moverse no mueve la cámara (lo que se quitó el 2/12). Al pararse, el adelanto SE QUEDA (la cámara no se mueve sola con la jugadora quieta).
+const ADELANTO_ANDAR: float = 2.0          ## casillas por delante. Medido el 3/12 en RuinasGlifos andando al norte: con 1,3 la jugadora quedaba a media pantalla (la zona muerta se come 0,7); con 2,0, donde está en reposo
+const ADELANTO_ANDAR_SUAVE: float = 2.2    ## 1/s: lo que tarda en girar el adelanto al cambiar de rumbo
+var _adelanto_muerto: Vector3 = Vector3.ZERO
+var _pos_adelanto: Vector3 = Vector3.INF
+func _adelanto_muerto_paso() -> Vector3:
+	var v := Vector3.ZERO
+	if _jugador != null and _dt_camara > 0.0:
+		if _pos_adelanto != Vector3.INF:
+			v = (_jugador.position - _pos_adelanto) / _dt_camara
+		_pos_adelanto = _jugador.position
+	v.y = 0.0
+	if v.length() > 8.0:
+		v = Vector3.ZERO          # un teletransporte (colocar, cambiar de nivel) no es andar
+	if v.length() > 0.3:
+		var meta: Vector3 = v.normalized() * ADELANTO_ANDAR * S * clampf(v.length() / 1.6, 0.0, 1.0)
+		_adelanto_muerto = _adelanto_muerto.lerp(meta, 1.0 - exp(-ADELANTO_ANDAR_SUAVE * maxf(_dt_camara, 0.0)))
+	return _adelanto_muerto
 
 
 func _process(delta: float) -> void:
