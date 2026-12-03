@@ -178,6 +178,101 @@ static func altura_eco(pos: Vector3) -> float:
 	return h
 
 
+## ESTELA EN V (3/12/2026, Pablo: «un rastro en V continuo en vez de un anillo en cada paso»). Lo que se mueve por el agua llama a
+## `estela(id, pos, vel)` cada fotograma; aquí se guardan sus últimas posiciones (una cada ESTELA_CADA_S, hasta ESTELA_PUNTOS) con
+## su edad y su rumbo, y cada fotograma se pasan al dibujo del agua (uniformes estela_* de agua_estela.gdshaderinc), que dibuja
+## los dos brazos de la V. Caben 2 estelas a la vez: manda la `prioridad` (la jugadora 1, lo que flota 0) y luego la más reciente.
+## Además, cada ESTELA_ONDA_CADA_U u recorridas suelta una onda pequeña (la superficie se riza detrás, no solo se pinta).
+const ESTELA_CADA_S: float = 0.13
+const ESTELA_PUNTOS: int = 7             ## guardados; el shader recibe además el punto de ahora (8 por estela)
+const ESTELA_VIDA_S: float = 1.0         ## lo mismo que `estela_vida` del shader (se le pasa)
+const ESTELA_VEL_MIN: float = 0.6        ## u/s: más despacio no hay estela (el paso suelta su anillo de siempre)
+const ESTELA_ONDA_CADA_U: float = 0.45
+const ESTELA_ONDA_FUERZA: float = 0.02
+var _estelas: Dictionary = {}            ## id -> {"pts": [[x, z, segundo, rumbo]…], "pos": Vector3, "rumbo": float, "t": segundo de la última llamada, "prioridad": int, "recorrido": float}
+var _estela_enviada: bool = false
+
+
+## Lo que se mueve por el agua lo llama cada fotograma con su posición y su velocidad (u/s). Por debajo de ESTELA_VEL_MIN no deja rastro.
+func estela(id: int, pos: Vector3, vel: Vector3, prioridad: int = 0) -> void:
+	var vh := Vector2(vel.x, vel.z)
+	if vh.length() < ESTELA_VEL_MIN:
+		return
+	var ahora: float = Time.get_ticks_msec() / 1000.0
+	var e: Dictionary = _estelas.get(id, {})
+	if e.is_empty():
+		e = {"pts": [], "pos": pos, "rumbo": 0.0, "t": ahora, "prioridad": prioridad, "recorrido": 0.0}
+		_estelas[id] = e
+	var rumbo: float = vh.angle()
+	e["recorrido"] = float(e["recorrido"]) + Vector2(pos.x - (e["pos"] as Vector3).x, pos.z - (e["pos"] as Vector3).z).length()
+	e["pos"] = pos
+	e["rumbo"] = rumbo
+	e["t"] = ahora
+	e["prioridad"] = prioridad
+	var pts: Array = e["pts"]
+	if pts.is_empty() or ahora - float(pts[0][2]) >= ESTELA_CADA_S:
+		pts.push_front([pos.x, pos.z, ahora, rumbo])
+		if pts.size() > ESTELA_PUNTOS:
+			pts.pop_back()
+	if float(e["recorrido"]) >= ESTELA_ONDA_CADA_U:
+		e["recorrido"] = 0.0
+		var atras: Vector3 = pos - Vector3(cos(rumbo), 0.0, sin(rumbo)) * 0.3
+		impulso(atras, ESTELA_ONDA_FUERZA, 0.4)
+
+
+## Los uniformes de la estela para el dibujo del agua (también los usan las pruebas): {"pts": Array de 16 Vector4, "cuantos": Vector2i}.
+func datos_estela() -> Dictionary:
+	var ahora: float = Time.get_ticks_msec() / 1000.0
+	for id in _estelas.keys():
+		var e: Dictionary = _estelas[id]
+		var pts: Array = (e["pts"] as Array).filter(func(p): return ahora - float(p[2]) < ESTELA_VIDA_S)
+		e["pts"] = pts
+		if pts.is_empty():
+			_estelas.erase(id)
+	var ids: Array = _estelas.keys()
+	ids.sort_custom(_antes_estela)
+	var arr: Array = []
+	arr.resize(16)
+	arr.fill(Vector4.ZERO)
+	var cuantos := Vector2i.ZERO
+	for k in range(mini(ids.size(), 2)):
+		var e: Dictionary = _estelas[ids[k]]
+		var lista: Array = []
+		if ahora - float(e["t"]) < 0.1:                   # aún se mueve: el vértice de la V va pegado a ella
+			lista.append(Vector4((e["pos"] as Vector3).x, (e["pos"] as Vector3).z, 0.0, float(e["rumbo"])))
+		for p in e["pts"]:
+			if lista.size() >= 8:
+				break
+			lista.append(Vector4(float(p[0]), float(p[1]), ahora - float(p[2]), float(p[3])))
+		for i in range(lista.size()):
+			arr[k * 8 + i] = lista[i]
+		cuantos[k] = lista.size()
+	return {"pts": arr, "cuantos": cuantos}
+
+
+func _antes_estela(a, b) -> bool:
+	var ea: Dictionary = _estelas[a]
+	var eb: Dictionary = _estelas[b]
+	if int(ea["prioridad"]) != int(eb["prioridad"]):
+		return int(ea["prioridad"]) > int(eb["prioridad"])
+	return float(ea["t"]) > float(eb["t"])
+
+
+func _enviar_estela() -> void:
+	if _render == null:
+		return
+	if _estelas.is_empty():
+		if _estela_enviada:
+			_render.ajustar("estela_cuantos", Vector2i.ZERO)
+			_estela_enviada = false
+		return
+	var d: Dictionary = datos_estela()
+	_render.ajustar("estela_pts", d["pts"])
+	_render.ajustar("estela_cuantos", d["cuantos"])
+	_render.ajustar("estela_vida", ESTELA_VIDA_S)
+	_estela_enviada = true
+
+
 ## Levanta una onda en `pos` (mundo). `fuerza` = altura en el centro (u), `radio` = alcance (u). Se aplica en el siguiente paso.
 func impulso(pos: Vector3, fuerza: float, radio: float) -> void:
 	var ahora: float = Time.get_ticks_msec() / 1000.0
@@ -214,6 +309,7 @@ func _process(delta: float) -> void:
 		_paso()
 	if _render != null:
 		_render.fuente_ondas(textura(), _origen, lado, fuerza_dibujo)
+	_enviar_estela()
 
 
 func _paso() -> void:

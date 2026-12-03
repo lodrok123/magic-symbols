@@ -14,7 +14,7 @@ class_name Flotador3D
 ##     Con densidad 0,7 y alto 0,4 queda como antes (el centro a 0,08 u bajo la superficie).
 ##   · VAIVÉN: en agua quieta cabecea un poco (`vaiven` u, cada esquina con su fase), para que se lea que flota.
 ##   · ONDAS: sube y baja cuando pasa una onda (eco en CPU de AguaOndas3D, `reacciona_ondas`).
-##   · SALPICADURA Y ESTELA: al caer al agua levanta una onda según la velocidad; al moverse deja ondas detrás.
+##   · SALPICADURA Y ESTELA: al caer al agua levanta una onda según la velocidad; al moverse deja una estela en V (AguaOndas3D.estela).
 ##
 ## La altura sale SIEMPRE de AguaSim3D (CPU), nunca de la textura de ondas de la GPU: el juego tiene que saber dónde está
 ## el agua aunque el dibujo cambie. El vaivén y el eco de las ondas solo mueven el objeto, no cambian el agua.
@@ -30,7 +30,7 @@ const ARRASTRE_AGUA: float = 2.0   ## N por (u/s) que frena el agua a lo que se 
 const ARRASTRE_GIRO: float = 1.5   ## lo mismo para el giro (N·u por rad/s)
 const PROF_MIN_SONDA: float = 0.05 ## una lámina más fina que esto es suelo mojado, no agua que sostenga
 const SALPICA_VEL_MIN: float = 1.0 ## u/s hacia abajo para que caer al agua levante onda
-const ESTELA_VEL_MIN: float = 0.4  ## u/s para dejar estela
+const ESTELA_VEL_MIN: float = 0.6  ## u/s para dejar estela (la de AguaOndas3D)
 const ESTELA_CADA_S: float = 0.3
 
 ## Medidas de la caja (x largo, y alto, z ancho). Las sondas van en sus 4 esquinas a media altura.
@@ -198,10 +198,10 @@ func _salpicar_y_estela(a: AguaSim3D, dt: float) -> void:
 	if _antes_hundidas == 0 or (_reloj_estela <= 0.0 and vh > 0.25):
 		if get_parent() is Node3D:
 			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(), Vector3(global_position.x, sup + 0.015, global_position.z), "onda", Color(0.55, 0.75, 0.85), 2, maxf(tamano.x, 0.5))
-		if salpica and ondas != null and _antes_hundidas > 0 and vh > ESTELA_VEL_MIN:
-			var atras: Vector3 = global_position - Vector3(linear_velocity.x, 0.0, linear_velocity.z).normalized() * lado * 0.4
-			ondas.impulso(Vector3(atras.x, sup, atras.z), clampf(vh * 0.02, 0.01, 0.05), 0.5)
 		_reloj_estela = ESTELA_CADA_S
+	# 3/12: estela en V mientras la corriente (o un empujón) lo lleva (AguaOndas3D.estela; la jugadora tiene prioridad sobre esto).
+	if salpica and ondas != null and _antes_hundidas > 0 and vh > ESTELA_VEL_MIN:
+		ondas.estela(get_instance_id(), Vector3(global_position.x, sup, global_position.z), linear_velocity, 0)
 
 
 ## ¿Está flotando? (al menos 3 de las 4 sondas en el agua y no es de las que se hunden). Para decidir si se puede pisar como puente.

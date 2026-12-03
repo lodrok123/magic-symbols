@@ -61,6 +61,9 @@ static var ONDA_ENTRADA: float = 0.14                              ## al entrar 
 static var ONDA_NADO: float = 0.05                                 ## nadando, cada T_ONDA_NADO s
 static var ONDA_RADIO: float = 0.55                                ## u
 static var T_ONDA_NADO: float = 0.6
+## 3/12/2026 (Pablo: «un rastro en V continuo en vez de un anillo en cada paso»): moviéndose por el agua (vadeando o nadando), la jugadora
+## deja una ESTELA en V (AguaOndas3D.estela) y el paso ya no suelta su anillo. Quieta o muy despacio (< AguaOndas3D.ESTELA_VEL_MIN), los anillos de siempre.
+static var ESTELA_AGUA: bool = true
 static var GOTAS_PASO: int = 3
 static var DB_CHAPOTEO_PASO: float = -16.0
 static var TONO_CHAPOTEO: Vector2 = Vector2(1.1, 1.3)
@@ -139,6 +142,8 @@ class EstCam extends RefCounted:
 	var en_agua_prev: bool = false
 	var t_nado: float = 0.0
 	var t_entrada: float = 0.0
+	var pos_agua: Vector3 = Vector3.INF          ## posición del fotograma anterior (para la velocidad de la estela)
+	var vel_agua: Vector3 = Vector3.ZERO         ## u/s horizontales de la jugadora (de la posición, no del cuerpo)
 	# W5
 	var t_check: float = 0.0
 	var t_bloques: float = 0.0                 ## s hasta la próxima revisión de las partículas de los bloques
@@ -538,14 +543,20 @@ static func _onda(j, pos: Vector3, fuerza: float) -> void:
 		cuenta["onda_sin_agua"] = int(cuenta["onda_sin_agua"]) + 1
 
 
+## ¿Se está moviendo por el agua lo bastante deprisa para dejar estela en V? (entonces no hacen falta los anillos del paso ni del nado).
+static func _con_estela(e: EstCam) -> bool:
+	return ESTELA_AGUA and e.vel_agua.length() >= AguaOndas3D.ESTELA_VEL_MIN
+
+
 ## Un paso con los pies en agua poco profunda: onda, tres gotas y un chapoteo bajito más agudo.
 static func _paso_agua(j, _correr: bool) -> void:
 	var c: Vector2i = Terreno3D.celda_de(j.position)
 	var p := Vector3(j.position.x, Terreno3D.superficie_agua(c), j.position.z)
-	_onda(j, p, ONDA_PASO)                                              # las ondas son del mundo: no las apaga Sensacion3D.ACTIVA
+	var e: EstCam = estado(j)
+	if not _con_estela(e):
+		_onda(j, p, ONDA_PASO)                                          # las ondas son del mundo: no las apaga Sensacion3D.ACTIVA
 	if not Sensacion3D.ACTIVA or not AGUA_ACTIVA:
 		return
-	var e: EstCam = estado(j)
 	if e.gotas == null or not is_instance_valid(e.gotas):
 		e.gotas = _emisor(j, maxi(GOTAS_PASO, 1), 0.45, Vector2(0.05, 0.09), Vector2(1.2, 2.0), Vector3(0.0, -9.0, 0.0), Vector3.UP, 35.0, _textura("gota"), false, 0.06)
 	_disparar(e.gotas, p + Vector3(0.0, 0.05, 0.0), GOTAS_PASO, maxi(GOTAS_PASO, 1), Color(0.7, 0.88, 1.0, 0.9))
@@ -558,6 +569,16 @@ static func _paso_agua(j, _correr: bool) -> void:
 static func _agua(j, e: EstCam, delta: float) -> void:
 	e.t_entrada = maxf(0.0, e.t_entrada - delta)
 	var c: Vector2i = Terreno3D.celda_de(j.position)
+	# 3/12: velocidad horizontal por la posición (un salto de sitio, como reaparecer, no cuenta) y estela en V si está en el agua.
+	if e.pos_agua != Vector3.INF and delta > 0.0:
+		var v: Vector3 = (j.position - e.pos_agua) / delta
+		v.y = 0.0
+		e.vel_agua = v if v.length() < 15.0 else Vector3.ZERO
+	e.pos_agua = j.position
+	if ESTELA_AGUA and Terreno3D.en_mapa(c) and Terreno3D.es_agua(c):
+		var o: AguaOndas3D = _ondas(j.mundo)
+		if o != null:
+			o.estela(j.get_instance_id(), Vector3(j.position.x, Terreno3D.superficie_agua(c), j.position.z), e.vel_agua, 1)
 	if c != e.celda_prev:
 		e.celda_prev = c
 		var en_agua: bool = Terreno3D.en_mapa(c) and Terreno3D.es_agua(c)
@@ -575,7 +596,7 @@ static func _agua(j, e: EstCam, delta: float) -> void:
 		e.en_agua_prev = en_agua
 	if bool(j.nadando):
 		e.t_nado -= delta
-		if e.t_nado <= 0.0:
+		if e.t_nado <= 0.0 and not _con_estela(e):
 			e.t_nado = T_ONDA_NADO
 			var dir: Vector3 = j._mirada
 			dir.y = 0.0

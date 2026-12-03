@@ -373,6 +373,8 @@ const float PEND_NORMAL_MAX = 0.30;       // 24/10: pendiente (u/u) a la que la 
 varying vec2 v_grad;                 // 24/10: pendiente de la altura de la superficie (dy/dx, dy/dz) de este vértice; continua entre triángulos (la normal por derivadas de pantalla es plana por triángulo)
 varying vec2 v_caida;                // x = cuánto sube el vecino más alto (base de una caída), y = cuánto baja el más bajo (labio); en pendiente (u de altura / u de trocito)
 #include "res://presentacion/elementos/agua_destellos.gdshaderinc"     // 3/12: destellos de sol (uniformes destello_*, varyings v_dest y v_dest_n)
+#include "res://presentacion/elementos/agua_causticas.gdshaderinc"     // 3/12: cáusticas sobre todo lo sumergido (caus_proy_*)
+#include "res://presentacion/elementos/agua_estela.gdshaderinc"        // 3/12: estela en V al vadear (estela_*)
 
 // 24/10 (cortes rectos en las vetas) · El hash de antes (fract(p·(123,34; 456,21)), p += dot(p, p+45,32), fract(p.x·p.y)) amplifica cualquier error de redondeo de 1e-4 en un valor
 // del todo distinto, y el mismo vértice de la rejilla del ruido salía distinto según el trozo de código que lo evaluaba (la GPU reordena las sumas y multiplicaciones): el ruido
@@ -620,6 +622,7 @@ float ruido(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
 }
+#include "res://presentacion/elementos/agua_mosaico.gdshaderinc"      // 3/12: espuma y rizado sin mosaico (usa ruido)
 
 // 24/10 · normalize que no revienta: con un vector casi nulo o no finito devuelve «arriba». Una normal NaN en el agua daba UVs de refracción NaN y el fondo salía del
 // píxel de una esquina de la pantalla (menta uniforme al llenarse el cauce, parches marrón claro del tamaño de un trocito en el río).
@@ -628,11 +631,21 @@ vec3 norm_seguro(vec3 v) {
 	return l2 > 1.0e-12 ? v * inversesqrt(l2) : vec3(0.0, 1.0, 0.0);
 }
 
-float ola_est(vec2 p, float t) {
+float ola_est_recta(vec2 p, float t) {
 	float h = sin(p.x * 1.9 + t * 1.1) * 0.5 + sin(p.y * 2.3 - t * 0.9) * 0.35 + sin((p.x + p.y) * 1.3 + t * 0.7) * 0.25;
 	// Tercera escala (agua EoW): dos ondas largas que se cruzan, con su rumbo, velocidad y amplitud. Con ola3_altura = 0 no suma nada.
 	h += ola3_altura * (0.6 * sin(dot(p, ola3_dir) * ola3_k - t * ola3_vel) + 0.4 * sin(dot(p, ola3_dir2) * ola3_k * 0.8 - t * ola3_vel * 0.7 + 1.7));
 	return h;
+}
+// 3/12/2026 (sin mosaico): las olas son senos fijos y el brillo del sol se repetía en manchas regulares (cada ~3,3 u en x). Se mezcla la ola
+// recta con la misma girada 60° según el campo lento de agua_mosaico.gdshaderinc: en cada sitio manda una orientación y la cuadrícula de brillos se rompe.
+float ola_est(vec2 p, float t) {
+	float peso = mosaico_peso(p);
+	float a = ola_est_recta(p, t);
+	if (peso <= 0.001) {
+		return a;
+	}
+	return mix(a, ola_est_recta(MOSAICO_GIRO * p + vec2(3.17, 1.29), t), peso);
 }
 
 // Normal plana del triángulo de la rejilla de olas en el que cae `p` (la misma rejilla girada y sesgada del agua estilizada
@@ -859,8 +872,9 @@ void fragment() {
 	// Espuma: manchas de dos ruidos que corren en sentidos opuestos, más abundantes donde la corriente es fuerte.
 	vec2 pf0 = pm.xz - dir * avance * fase0 * adveccion_olas;      // la espuma también va con la corriente (dos fases)
 	vec2 pf1 = pm.xz - dir * avance * fase1 * adveccion_olas;
-	float s1 = mix(ruido(pf1 * 0.95 + TIME * vec2(0.09, 0.05)), ruido(pf0 * 0.95 + TIME * vec2(0.09, 0.05)), peso0);
-	float s2 = mix(ruido(pf1 * 1.35 - TIME * vec2(0.06, 0.08) + 7.3), ruido(pf0 * 1.35 - TIME * vec2(0.06, 0.08) + 7.3), peso0);
+	float pmos = mosaico_peso(pm.xz);      // 3/12: espuma sin cuadrícula (agua_mosaico.gdshaderinc)
+	float s1 = mix(ruido_sm(pf1 * 0.95 + TIME * vec2(0.09, 0.05), pmos), ruido_sm(pf0 * 0.95 + TIME * vec2(0.09, 0.05), pmos), peso0);
+	float s2 = mix(ruido_sm(pf1 * 1.35 - TIME * vec2(0.06, 0.08) + 7.3, pmos), ruido_sm(pf0 * 1.35 - TIME * vec2(0.06, 0.08) + 7.3, pmos), peso0);
 	float suma = s1 + s2 - 1.0;
 	float rompe = smoothstep(vel_espuma, vel_espuma + 0.9, vel);
 	// 16/10 (Pablo): las manchas salían con picos y también en agua quieta. Ahora el borde es un smoothstep (blando, redondeado) y las manchas
@@ -875,7 +889,7 @@ void fragment() {
 	}
 	// Orilla: espuma nítida donde la profundidad (interpolada hasta el borde) es casi cero; se funde con el agua hacia dentro.
 	// 13.9 (d): el ruido del borde lo arrastra la corriente (el mismo flow map), y por dentro de la orilla va el menisco: una franja ancha y tenue.
-	float borde = ruido(pm.xz * 2.2 - dir * TIME * clamp(vel, 0.0, 2.0) * 0.5 + TIME * 0.2);
+	float borde = ruido_sm(pm.xz * 2.2 - dir * TIME * clamp(vel, 0.0, 2.0) * 0.5 + TIME * 0.2, pmos);
 	// 20/10 (b): la franja de espuma respira con el vaivén (±30 % de su ancho a la amplitud por defecto); proporcional a `orilla_mov`.
 	float trans = transicion_orilla * (1.0 + 0.3 * v_oleaje * clamp(orilla_mov / 0.02, 0.0, 2.0));
 	// 24/10 (bordes EoW) · la línea clara de la orilla ondula despacio (ruido de baja frecuencia en el valor de la profundidad): sigue el contorno pero no es una recta de regla.
@@ -884,6 +898,7 @@ void fragment() {
 	linea *= linea * cerca_orilla * filo_ribera;      // 22/10: la espuma de orilla solo junto al contorno (una lámina somera lejos de él no es espuma)
 	float men = (1.0 - smoothstep(trans, trans * 3.5, prof_e)) * menisco * (0.55 + 0.45 * borde) * cerca_menisco;
 	float espuma = clamp(max(linea, max(manchas * 0.85, cresta * 0.8 * cr_f)), 0.0, 1.0);
+	espuma = max(espuma, estela_v(pm.xz) * smoothstep(0.03, 0.12, v_prof) * (1.0 - hielo));     // 3/12: estela en V al vadear (agua_estela.gdshaderinc)
 	// CAÍDAS (15/10): donde la superficie se inclina de verdad es una cascada: vetas blancas que bajan por ella; en la BASE (el trocito que
 	// tiene un vecino mucho más alto) niebla de espuma que se agita; en el LABIO (el que tiene uno mucho más bajo) un filo de agua rápida.
 	float pend_s = 1.0 - clamp(gn.y, 0.0, 1.0);
@@ -931,8 +946,8 @@ void fragment() {
 	if (normal_detalle_fuerza > 0.0) {
 		// 2/12/2026 (ruinas): RIZADO FINO de la superficie con un mapa de normales de agua (el del pack Lost Cave), dos capas que se cruzan despacio.
 		// Inclina la normal (brillo y reflejo) y da un claroscuro suave al color: la lámina deja de ser un cristal plano.
-		vec2 d1 = texture(normal_detalle, pm.xz / normal_detalle_tam + TIME * vec2(0.021, 0.013)).xy * 2.0 - 1.0;
-		vec2 d2 = texture(normal_detalle, pm.xz / (normal_detalle_tam * 0.61) + vec2(0.37, 0.11) - TIME * vec2(0.017, -0.011)).xy * 2.0 - 1.0;
+		vec2 d1 = detalle_sm(normal_detalle, pm.xz / normal_detalle_tam + TIME * vec2(0.021, 0.013), pmos);     // 3/12: sin mosaico
+		vec2 d2 = detalle_sm(normal_detalle, pm.xz / (normal_detalle_tam * 0.61) + vec2(0.37, 0.11) - TIME * vec2(0.017, -0.011), pmos);
 		vec2 dd = (d1 + d2) * normal_detalle_fuerza * (1.0 - hielo);
 		nm = normalize(nm + vec3(dd.x, 0.0, dd.y));
 		float lz = dot(normalize(vec3(dd.x, 1.0, dd.y)), normalize(vec3(0.45, 1.0, 0.3))) - 0.8743;
@@ -989,6 +1004,18 @@ void fragment() {
 		float bueno = smoothstep(0.0, refr_margen, detras) * smoothstep(0.0, refr_margen, bajo) * smoothstep(0.0, refr_borde, borde_p);
 		vec2 uv_f = mix(SCREEN_UV, uv_r, bueno);
 		vec3 fondo_r = texture(pantalla, uv_f).rgb;
+		if (caus_proy > 0.0) {
+			// 3/12: CÁUSTICAS sobre lo que se ve bajo el agua (agua_causticas.gdshaderinc): el punto visto se reconstruye con la profundidad de la escena.
+			// La normal sale del punto SIN refractar (la profundidad ahí es continua): con el refractado, los saltos de la refracción entre triángulos
+			// daban normales falsas y columnas con la red proyectada de lado (cortes verticales).
+			vec4 v0 = INV_PROJECTION_MATRIX * vec4(SCREEN_UV * 2.0 - 1.0, texture(prof_escena, SCREEN_UV).r, 1.0);
+			v0.xyz /= v0.w;
+			vec3 geo0 = (INV_VIEW_MATRIX * vec4(v0.xyz, 1.0)).xyz;
+			vec3 geo_n = norm_seguro(cross(dFdy(geo0), dFdx(geo0)));
+			float delante = smoothstep(0.0, refr_margen, (-v0.z) - (-VERTEX.z));      // solo lo que está detrás de la lámina
+			// La red va sobre el punto SIN refractar (geo0): la refracción salta de un trocito a otro y, sobre el refractado, la red salía cortada en columnas.
+			fondo_r += causticas_en(geo0, geo_n, pm.y - geo0.y, TIME) * delante * (1.0 - hielo);
+		}
 		if (filtro > 0.5) {
 			// AGUA FILTRO: lo que se ve es el fondo refractado × la transmitancia de Beer de la columna de agua (por canal: el rojo se absorbe antes → turquesa),
 			// y solo en lo hondo un poco de color propio (dispersión). La espuma, el menisco y el hielo van encima con su propia opacidad.
@@ -1345,6 +1372,7 @@ func _aplicar_eow() -> void:
 	_mat.set_shader_parameter("filtro_fresnel", FILTRO_FRESNEL)
 	_mat.set_shader_parameter("filtro_tinte_visto", FILTRO_TINTE_VISTO)
 	_mat.set_shader_parameter("lecho", LECHO_FALSO_FILTRO if agua_filtro else LECHO_FALSO)
+	_ajustar_causticas()
 	_mat.set_shader_parameter("orilla_dist_0", ORILLA_DIST_0)
 	_mat.set_shader_parameter("orilla_dist_1", ORILLA_DIST_1)
 	_mat.set_shader_parameter("orilla_grad_min", ORILLA_GRAD_MIN)
@@ -1404,6 +1432,7 @@ var _mat_lecho: ShaderMaterial = null
 
 func enlazar_lecho(m: ShaderMaterial) -> void:
 	_mat_lecho = m
+	_ajustar_causticas()
 	_aplicar_lecho()
 
 
@@ -1430,6 +1459,38 @@ func _aplicar_lecho() -> void:
 	_mat_lecho.set_shader_parameter("datos", _tex_b)
 	_mat_lecho.set_shader_parameter("lado_trocito", sim.l)
 	_mat_lecho.set_shader_parameter("usa_datos", 1.0)
+
+
+## 3/12/2026 (Pablo: «cáusticas en todo lo sumergido»). true = el AGUA pinta la red de cáusticas sobre todo lo que se ve a través de ella
+## (agua_causticas.gdshaderinc: piedras, paredes del foso, los pies, el suelo del lab), con la red y los valores de LechoRio3D. Entonces se apagan
+## las cáusticas propias del lecho y de la capa de algas y rocas, para no pintarlas dos veces. false = como antes (solo el lecho y su capa).
+## Necesita leer la pantalla: solo con refracción o agua filtro; sin ellas se queda como antes.
+const CAUSTICAS_PROYECTADAS: bool = true
+
+
+func causticas_proyectadas() -> bool:
+	return CAUSTICAS_PROYECTADAS and (agua_refraccion or agua_filtro)
+
+
+## Fuerza de las cáusticas proyectadas (la de LechoRio3D por defecto). Para cambiarla en marcha: `ajustar("caus_proy", x)` (no se vuelve a pisar al leer la simulación).
+var causticas_fuerza: float = LechoRio3D.CAUS_FUERZA
+
+
+func _ajustar_causticas() -> void:
+	var si: bool = causticas_proyectadas()
+	LechoRio3D.causticas_propias = not si
+	if _mat != null:
+		_mat.set_shader_parameter("caus_proy", causticas_fuerza if si else 0.0)
+		_mat.set_shader_parameter("caus_proy_escala", LechoRio3D.CAUS_ESCALA)
+		_mat.set_shader_parameter("caus_proy_vel", LechoRio3D.CAUS_VEL)
+		_mat.set_shader_parameter("caus_proy_color", LechoRio3D.CAUS_COLOR)
+		_mat.set_shader_parameter("caus_proy_prof_poca", LechoRio3D.CAUS_PROF_POCA)
+		_mat.set_shader_parameter("caus_proy_poca", LechoRio3D.CAUS_POCA)
+	if _mat_lecho != null:
+		_mat_lecho.set_shader_parameter("causticas", 0.0 if si else LechoRio3D.CAUS_FUERZA)
+	var capa: ShaderMaterial = LechoRio3D._mat_caus_capa
+	if capa != null:
+		capa.set_shader_parameter("causticas", 0.0 if si else LechoRio3D.CAUS_FUERZA * LechoRio3D.CAUS_SUMERGIDO)
 
 
 ## El material del agua (para las pruebas y los ajustes finos desde fuera).

@@ -22,6 +22,8 @@ extends Node3D
 ## 3/12/2026 (destellos y flotación, ideas del agua IWS):
 ##   T: tronco · C: caja (flota alta) · N: piedra (se hunde), donde apuntas. Con clic izquierdo cerca, las ondas los mecen.
 ##   D: destellos de sol sí/no (para comparar). Sus ajustes son los uniformes destello_* de agua_destellos.gdshaderinc.
+## 3/12/2026 (segunda tanda): el agua es la del juego, con la orilla de Norn (AguaBase3D). K: cáusticas proyectadas sí/no (dos piedras y un
+##   pilar en el río para verlas de lado). E: una figura vadea el río y deja la estela en V. M: rizado fino de las ruinas; J: sin mosaico sí/no.
 ## En pantalla: volumen total, ms por paso de la simulación y la casilla apuntada (profundidad, ¿agua?, ¿se nada?, corriente).
 
 const S: float = 2.3                     ## lado de casilla (el de PruebaTest2.S)
@@ -71,7 +73,9 @@ var _pozo_prevision: float = 0.0         ## s previstos al abrirlo: (capacidad �
 
 func _ready() -> void:
 	_montar_escena()
-	_empezar()
+	# 3/12: diferido. El agua del juego (AguaBase3D) cuelga su gestor de presupuesto de la raíz, y con el lab como escena principal la
+	# raíz aún está montando sus hijos durante este _ready (add_child fallaba y el agua se quedaba sin presupuesto).
+	_empezar.call_deferred()
 
 
 func _montar_escena() -> void:
@@ -146,10 +150,13 @@ func _empezar() -> void:
 				agua.fijar_nivel(c, -0.35)               # la salida: el agua que llega aquí se va del nivel
 			elif l == "M":
 				agua.fuente_en(c, CAUDAL_MANANTIAL if _manantial_abierto else 0.0)
+	_poner_sumergidos()
 	var mm: MultiMesh = _cajas.multimesh
 	mm.instance_count = agua.w * agua.h
 	if _render == null:
-		_render = AguaRender3D.new()
+		# 3/12/2026 (Pablo: «añádele el borde de Norn»): el lab usa el agua del juego (BaseElementos.crear_agua: AguaBase3D, con la orilla
+		# redondeada que avanza suave, la de Norn), no el AguaRender3D de bordes cuadrados de antes. Con `-- orilla-cpu` la orilla se calcula en CPU.
+		_render = preload("res://presentacion/elementos/base_elementos.gd").crear_agua()
 		add_child(_render)
 		_cajas.visible = false          # por defecto se ve el dibujo bueno; Y vuelve a las cajas de depuración
 	_render.enlazar(agua)
@@ -215,6 +222,7 @@ func _physics_process(delta: float) -> void:
 	var ms: float = float(Time.get_ticks_usec() - t0) / 1000.0
 	_ms_paso = lerpf(_ms_paso, ms, 0.1)
 	agua.cambios()                                   # en el juego, el Lanzador las usa; aquí solo se vacían
+	_mover_vadeo(delta)
 	if _pozo_abierto:
 		_pozo_t += delta
 		if _pozo_lleno_t < 0.0 and float(agua.recipiente(CASILLA_POZO).get("fraccion", 0.0)) >= 0.995:
@@ -251,8 +259,9 @@ func _dibujar() -> void:
 		info = "casilla %s · prof %.2f · agua %s · nado %s · corriente %.2f u/s · mojada %s" % [c, agua.profundidad_casilla(c),
 			"sí" if agua.es_agua_casilla(c) else "no", "sí" if agua.se_nada_en(c) else "no", v.length(),
 			"sí" if agua.casilla_mojada(c) else "no"]
-	_texto.text = texto_referencia() + "\n" + "LAB AGUA · volumen %.1f u³ · %.2f ms por paso · manantial %s\n%s\nclic izq: agua · clic der: tierra · H: hielo · F: manantial · T: tronco · C: caja · N: piedra · D: destellos (%s) · R: de nuevo · Y: cajas/dibujo · G: salpicadura · V: chorro" % [
-		agua.volumen_total(), _ms_paso, "abierto" if _manantial_abierto else "cerrado", info, "sí" if destellos else "no"]
+	_texto.text = texto_referencia() + "\n" + "LAB AGUA · volumen %.1f u³ · %.2f ms por paso · manantial %s\n%s\nclic izq: agua · clic der: tierra · H: hielo · F: manantial · T: tronco · C: caja · N: piedra · D: destellos (%s) · K: cáusticas (%s) · E: vadear · M: rizado ruinas (%s) · J: sin mosaico (%s)\nR: de nuevo · Y: cajas/dibujo · G: salpicadura · V: chorro" % [
+		agua.volumen_total(), _ms_paso, "abierto" if _manantial_abierto else "cerrado", info, "sí" if destellos else "no", "sí" if causticas else "no",
+		"sí" if rizado else "no", "sí" if mosaico else "no"]
 
 
 func _unhandled_input(ev: InputEvent) -> void:
@@ -301,6 +310,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 					echar_tronco(Vector3(p.x, 2.0, p.z), tipo)
 			KEY_D:
 				poner_destellos(not destellos)
+			KEY_K:
+				poner_causticas(not causticas)
+			KEY_E:
+				poner_vadeo(_vadeador == null)
+			KEY_M:
+				poner_rizado(not rizado)
+			KEY_J:
+				poner_mosaico(not mosaico)
 			KEY_H:
 				var c: Vector2i = _casilla_raton()
 				if c.x >= 0 and not _es_pared(c):
@@ -400,8 +417,111 @@ var destellos: bool = true
 
 func poner_destellos(si: bool) -> void:
 	destellos = si
-	if _render != null and _render.material_agua() != null:
-		_render.material_agua().set_shader_parameter("destello_fuerza", 1.0 if si else 0.0)
+	if _render != null:
+		_render.ajustar("destello_fuerza", 1.0 if si else 0.0)
+
+
+## 3/12/2026 · CÁUSTICAS: dos piedras y un pilar dentro del río, para ver la red de luz en sus caras (de lado y arriba) además de en el fondo.
+## K enciende y apaga las cáusticas proyectadas (para comparar). ESTELA: E manda o para a una figura que vadea el río de lado a lado.
+const SUMERGIDOS: Array = [[Vector2(3.4, 7.3), Vector3(0.9, 0.5, 0.7)], [Vector2(6.6, 8.2), Vector3(0.7, 0.4, 0.9)], [Vector2(8.5, 7.5), Vector3(0.45, 1.4, 0.45)]]
+const VADEO_VEL: float = 3.0              ## u/s de la figura que vadea (la jugadora anda a ~3)
+var causticas: bool = true
+var _vadeador: MeshInstance3D = null
+var _vadeo_dir: float = 1.0
+
+
+func _poner_sumergidos() -> void:
+	for s in SUMERGIDOS:
+		var c: Vector2 = s[0]
+		var tam: Vector3 = s[1]
+		var m := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = tam
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.55, 0.53, 0.5)
+		b.material = mat
+		m.mesh = b
+		m.position = Vector3(c.x * S, -0.5 * NIVEL + tam.y * 0.5, c.y * S)
+		_suelo_nodo.add_child(m)
+		_con_colision(m, tam)
+
+
+## 3/12/2026 · MOSAICO: M pone el rizado fino de las ruinas (mapa de normales del pack Lost Cave, el que usa PruebaTest2 en estilo «ruinas»;
+## si el pack no está en esta máquina, no hace nada) y J alterna la espuma y el rizado sin mosaico (mosaico_romper 1) o como antes (0).
+const NORMAL_AGUA_PACK: String = "res://arte/lostcave/_fuente/texturas/T_Water_01_N.png"
+var rizado: bool = false
+var mosaico: bool = true
+
+
+func poner_rizado(si: bool) -> bool:
+	rizado = false
+	if _render == null:
+		return false
+	if not si:
+		_render.ajustar("normal_detalle_fuerza", 0.0)
+		return true
+	var ruta: String = ProjectSettings.globalize_path(NORMAL_AGUA_PACK)
+	if not FileAccess.file_exists(ruta):
+		return false
+	var im := Image.load_from_file(ruta)
+	if im == null or im.is_empty():
+		return false
+	if im.get_width() > 1024:
+		im.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
+	im.generate_mipmaps(true)
+	_render.ajustar("normal_detalle", ImageTexture.create_from_image(im))
+	_render.ajustar("normal_detalle_fuerza", 0.35)
+	_render.ajustar("normal_detalle_tam", 2.6)
+	_render.ajustar("normal_detalle_luz", 0.35)
+	rizado = true
+	return true
+
+
+func poner_mosaico(si: bool) -> void:
+	mosaico = si
+	if _render != null:
+		_render.ajustar("mosaico_romper", 1.0 if si else 0.0)
+
+
+func poner_causticas(si: bool) -> void:
+	causticas = si
+	if _render != null:
+		_render.causticas_fuerza = LechoRio3D.CAUS_FUERZA if si else 0.0
+		_render.ajustar("caus_proy", _render.causticas_fuerza if _render.causticas_proyectadas() else 0.0)
+
+
+func poner_vadeo(si: bool) -> void:
+	if not si:
+		if _vadeador != null:
+			_vadeador.queue_free()
+		_vadeador = null
+		return
+	_vadeador = MeshInstance3D.new()
+	var cap := CapsuleMesh.new()
+	cap.radius = 0.25
+	cap.height = 1.3
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.75, 0.2, 0.18)
+	cap.material = mat
+	_vadeador.mesh = cap
+	add_child(_vadeador)
+	_vadeador.position = Vector3(1.5 * S, -0.5 * NIVEL + 0.65, 7.7 * S)
+	_vadeo_dir = 1.0
+
+
+func _mover_vadeo(delta: float) -> void:
+	if _vadeador == null:
+		return
+	var p: Vector3 = _vadeador.position
+	p.x += VADEO_VEL * _vadeo_dir * delta
+	if p.x > 9.5 * S:
+		_vadeo_dir = -1.0
+	elif p.x < 1.5 * S:
+		_vadeo_dir = 1.0
+	_vadeador.position = p
+	var sup: float = agua.superficie_en(p)
+	if sup > -INF and agua.profundidad_en(p) > 0.05:
+		_ondas.estela(_vadeador.get_instance_id(), Vector3(p.x, sup, p.z), Vector3(VADEO_VEL * _vadeo_dir, 0.0, 0.0), 1)
 
 
 ## Echa algo que flota (Flotador3D) a `pos`: "tronco", "caja" o "piedra". T, C y N en el lab lo echan donde apuntas, a un par de unidades de altura.

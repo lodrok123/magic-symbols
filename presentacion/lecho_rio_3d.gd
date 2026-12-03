@@ -294,6 +294,8 @@ void fragment() {
 }
 """
 static var _mat_caus_capa: ShaderMaterial = null
+## 3/12/2026: false cuando el agua ya proyecta las cáusticas sobre todo lo sumergido (AguaRender3D.CAUSTICAS_PROYECTADAS): la capa nace apagada.
+static var causticas_propias: bool = true
 
 
 ## La capa de cáusticas para lo sumergido (compartida: un solo material para todo). `agua_y` = la altura de la lámina del agua.
@@ -303,7 +305,7 @@ static func capa_causticas(agua_y: float) -> ShaderMaterial:
 		sh.code = CODIGO_CAUS_CAPA
 		_mat_caus_capa = ShaderMaterial.new()
 		_mat_caus_capa.shader = sh
-		_mat_caus_capa.set_shader_parameter("causticas", CAUS_FUERZA * CAUS_SUMERGIDO)
+		_mat_caus_capa.set_shader_parameter("causticas", CAUS_FUERZA * CAUS_SUMERGIDO if causticas_propias else 0.0)
 		_mat_caus_capa.set_shader_parameter("caus_escala", CAUS_ESCALA)
 		_mat_caus_capa.set_shader_parameter("caus_vel", CAUS_VEL)
 		_mat_caus_capa.set_shader_parameter("caus_color", CAUS_COLOR)
