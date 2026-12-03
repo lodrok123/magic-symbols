@@ -65,7 +65,7 @@
 ################################...........#################################
 ############################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-02. Nivel «RuinasGlifos», 76 × 66, algoritmo «pagina», semilla 9.
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «RuinasGlifos», 76 × 66, algoritmo «pagina», semilla 9.
 ;  13 salas, 12 puertas, 0 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaRuinasGlifos.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
@@ -73,7 +73,7 @@
 ; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":66,"ancho":76,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":25,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":16,"lado_min":11,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":13,"nombre":"RuinasGlifos","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"ruinas_completas":true,"runas":"fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":9,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Ruinas de los glifos - nueve salas","titulos_claros":""}
 ; puzles 1>rg_galeria_partida 2>rg_guardian_oficio 4>rg_patio_oficios 5>rg_pasillo_prestado 6>rg_pila_esquina 7>rg_cisterna 8>rg_fuego_elige 9>rg_perseguidor_losa 12>rg_puerta_escucha
 ;
-; zona 1,1..74,64 mazmorra mezcla=0.8 rotulo=Ruinas_de_los_glifos_-_nueve_salas
+; zona 1,1..74,64 mazmorra_techada mezcla=0.8 rotulo=Ruinas_de_los_glifos_-_nueve_salas
 ;
 ; camara 32,49..42,64
 ; camara 20,50..30,63
@@ -88,6 +88,78 @@
 ; camara 14,35..18,35
 ; camara 47,6..57,17
 ; camara 9,19..23,33
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 75 65
+; boquete 33.9 61.0 0.83
+; boquete 32.7 25.0 0.67
+; boquete 36.9 25.7 0.91
+; boquete 64.8 33.1 0.65
+; boquete 72.1 13.4 0.53
+; boquete 39.2 46.0 0.64
+; boquete 42.7 39.3 0.93
+; boquete 54.9 10.2 0.51
+; boquete 59.1 11.1 0.96
+; boquete 34.9 41.8 0.63
+; boquete 39.8 59.2 0.81
+; boquete 20.9 60.0 0.67
+; boquete 69.8 31.9 0.84
+; boquete 19.6 49.9 1.04
+; boquete 56.0 36.4 0.69
+; boquete 38.7 62.7 0.52
+; boquete 30.1 61.9 0.90
+; boquete 33.4 28.7 0.97
+; boquete 69.8 9.4 0.65
+; boquete 19.7 33.3 0.88
+; boquete 66.4 25.3 0.81
+; boquete 62.9 7.7 1.00
+; boquete 49.8 11.7 1.02
+; boquete 60.2 16.9 0.66
+; boquete 72.2 24.7 0.88
+; boquete 34.3 21.9 0.75
+; boquete 12.4 47.2 0.60
+; boquete 11.2 42.3 0.68
+; boquete 29.7 53.3 0.88
+; boquete 48.0 8.4 0.52
+; boquete 52.0 36.9 0.75
+; boquete 32.1 35.2 0.63
+; boquete 16.1 41.3 0.59
+; boquete 43.0 33.2 0.52
+; boquete 57.1 32.2 0.82
+; boquete 52.2 7.0 0.68
+; boquete 5.8 50.8 0.50
+; boquete 16.9 26.3 0.99
+; boquete 57.6 26.4 0.71
+; boquete 55.7 13.8 0.75
+; boquete 49.8 28.6 0.82
+; boquete 23.0 56.7 0.72
+; boquete 43.9 44.7 0.92
+; boquete 35.4 53.0 0.64
+; boquete 13.7 27.2 0.71
+; boquete 66.0 13.9 0.59
+; boquete 56.9 7.4 0.57
+; boquete 13.0 31.9 0.92
+; boquete 64.7 19.9 0.85
+; boquete 14.3 35.2 0.80
+; boquete 40.9 27.8 0.68
+; boquete 40.9 52.3 0.67
+; boquete 21.7 27.9 0.85
+; boquete 37.7 49.6 1.02
+; boquete 9.0 45.8 0.95
+; boquete 37.9 42.9 0.58
+; boquete 49.3 15.8 1.02
+; boquete 12.8 50.8 0.66
+; boquete 54.0 25.9 0.81
+; boquete 31.8 50.2 0.71
+; boquete 72.2 6.9 0.57
+; boquete 9.3 18.7 0.74
+; boquete 37.2 30.8 0.75
+; boquete 22.0 19.3 0.98
+; boquete 63.0 11.0 0.75
+; boquete 23.0 23.1 0.55
+; boquete 8.0 42.2 0.98
+; boquete 63.7 29.0 0.82
+; boquete 68.3 20.7 0.90
 ;
 ; pieza inicio entrada 37 56
 ; pieza cat1_p1 mecanismo 23 57 tipo=prensa cada=1.2 dura=1.2
@@ -144,13 +216,13 @@
 ; pieza cat9_cofre cofre 19 23 abierto=ruinasglifos.cat9.cofre da=oro:35+pocion:1
 ; puzle cat9_abre cuando=cat9_receptor.activado hace=cat9_verja.abrir
 ; pieza cat9_seta respiradero 16 28 cada=4 vida=3 radio=1 crece=1 agua=si
-; zona 32,49..42,64 mazmorra mezcla=0.5 nombre=claro_0 rotulo=La_entrada
-; zona 20,50..30,63 mazmorra mezcla=0.5 nombre=pz_rg_galeria_partida rotulo=05_La_galeria_de_las_prensas
-; zona 6,41..18,53 mazmorra mezcla=0.5 nombre=pz_rg_guardian_oficio rotulo=01_El_totem_prestado
-; zona 30,33..44,47 mazmorra mezcla=0.5 nombre=pz_rg_patio_oficios rotulo=09_El_patio_de_la_roca_rodante
-; zona 46,40..52,47 mazmorra mezcla=0.5 nombre=pz_rg_pasillo_prestado rotulo=04_El_pasillo_prestado
-; zona 30,19..44,31 mazmorra mezcla=0.5 nombre=pz_rg_pila_esquina rotulo=02_La_pila_tras_el_mazo
-; zona 50,25..62,38 mazmorra mezcla=0.5 nombre=pz_rg_cisterna rotulo=08_Las_dos_bocas_de_la_cisterna
-; zona 64,20..74,34 mazmorra mezcla=0.5 nombre=pz_rg_fuego_elige rotulo=03_El_fuego_que_elige
-; zona 59,6..73,18 mazmorra mezcla=0.5 nombre=pz_rg_perseguidor_losa rotulo=07_El_guardian_y_la_prensa
-; zona 9,19..23,33 mazmorra mezcla=0.5 nombre=pz_rg_puerta_escucha rotulo=06_La_puerta_que_escucha
+; zona 32,49..42,64 mazmorra_techada mezcla=0.5 nombre=claro_0 rotulo=La_entrada
+; zona 20,50..30,63 mazmorra_techada mezcla=0.5 nombre=pz_rg_galeria_partida rotulo=05_La_galeria_de_las_prensas
+; zona 6,41..18,53 mazmorra_techada mezcla=0.5 nombre=pz_rg_guardian_oficio rotulo=01_El_totem_prestado
+; zona 30,33..44,47 mazmorra_techada mezcla=0.5 nombre=pz_rg_patio_oficios rotulo=09_El_patio_de_la_roca_rodante
+; zona 46,40..52,47 mazmorra_techada mezcla=0.5 nombre=pz_rg_pasillo_prestado rotulo=04_El_pasillo_prestado
+; zona 30,19..44,31 mazmorra_techada mezcla=0.5 nombre=pz_rg_pila_esquina rotulo=02_La_pila_tras_el_mazo
+; zona 50,25..62,38 mazmorra_techada mezcla=0.5 nombre=pz_rg_cisterna rotulo=08_Las_dos_bocas_de_la_cisterna
+; zona 64,20..74,34 mazmorra_techada mezcla=0.5 nombre=pz_rg_fuego_elige rotulo=03_El_fuego_que_elige
+; zona 59,6..73,18 mazmorra_techada mezcla=0.5 nombre=pz_rg_perseguidor_losa rotulo=07_El_guardian_y_la_prensa
+; zona 9,19..23,33 mazmorra_techada mezcla=0.5 nombre=pz_rg_puerta_escucha rotulo=06_La_puerta_que_escucha

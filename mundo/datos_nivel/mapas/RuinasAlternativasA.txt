@@ -57,7 +57,7 @@
 ############################...........#############################
 ####################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-02. Nivel «RuinasAlternativasA», 68 × 58, algoritmo «pagina», semilla 3.
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «RuinasAlternativasA», 68 × 58, algoritmo «pagina», semilla 3.
 ;  12 salas, 11 puertas, 0 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaRuinasAlternativasA.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
@@ -65,7 +65,7 @@
 ; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":58,"ancho":68,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":25,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":14,"lado_min":11,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":12,"nombre":"RuinasAlternativasA","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"ruinas_completas":true,"runas":"fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Ala A - caminos y mecanismos","titulos_claros":""}
 ; puzles 1>rv15_roca_tapa_chorro 2>rv13_veta_dos_caminos 3>rv16_prensa_placa 4>rv14_setas_veneno 5>rv10_mazo_amarra 8>rv12_puente_aliviadero 11>rv11_cofre_balsa
 ;
-; zona 1,1..66,56 mazmorra mezcla=0.8 rotulo=Ala_A_-_caminos_y_mecanismos
+; zona 1,1..66,56 mazmorra_techada mezcla=0.8 rotulo=Ala_A_-_caminos_y_mecanismos
 ;
 ; camara 28,44..38,56
 ; camara 40,44..52,55
@@ -79,6 +79,51 @@
 ; camara 32,35..33,42
 ; camara 27,38..30,39
 ; camara 22,20..34,33
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 67 57
+; boquete 45.1 17.2 0.87
+; boquete 58.2 32.0 0.53
+; boquete 48.0 21.1 0.50
+; boquete 34.2 54.7 0.61
+; boquete 25.4 21.2 0.65
+; boquete 40.3 42.2 0.54
+; boquete 50.2 17.7 0.74
+; boquete 41.6 8.9 0.72
+; boquete 63.2 43.8 0.94
+; boquete 38.1 45.2 0.99
+; boquete 42.0 32.1 0.53
+; boquete 34.2 44.6 0.66
+; boquete 44.9 51.3 0.80
+; boquete 37.7 52.6 1.04
+; boquete 29.9 28.9 0.69
+; boquete 33.7 28.7 0.59
+; boquete 51.8 21.2 0.58
+; boquete 55.3 38.0 0.55
+; boquete 56.3 42.2 0.74
+; boquete 47.9 13.0 0.51
+; boquete 49.0 8.2 0.62
+; boquete 21.9 30.3 0.94
+; boquete 36.8 6.6 1.01
+; boquete 32.9 24.2 0.73
+; boquete 35.1 48.8 0.85
+; boquete 45.9 54.8 0.53
+; boquete 43.1 13.2 1.03
+; boquete 52.8 29.7 1.03
+; boquete 32.8 51.2 0.72
+; boquete 58.0 51.9 0.82
+; boquete 44.8 41.0 0.81
+; boquete 46.0 5.8 0.98
+; boquete 41.9 18.1 0.78
+; boquete 44.9 44.4 0.54
+; boquete 30.6 37.9 0.85
+; boquete 41.8 26.9 1.05
+; boquete 64.9 52.2 0.94
+; boquete 30.1 20.0 0.78
+; boquete 52.3 12.7 0.81
+; boquete 39.8 48.3 1.00
+; boquete 60.7 46.6 0.63
+; boquete 59.2 38.3 0.80
 ;
 ; pieza inicio entrada 33 50
 ; pieza cat1_dragon trampa_dragon 43 50 mira=e ciclo=90,1 alcance=5
@@ -129,11 +174,11 @@
 ; pieza cat7_desague cuenca 29 29 fijo=0.02
 ; pieza cat7_balsa balsa 29 25 ruta=28,25+27,25+27,26+27,27 cofre=cat7_cofre calado=0.5 vel=1.5
 ; pieza cat7_cofre cofre 29 25 abierto=ruinasalternativasa.cat7.cofre da=oro:40
-; zona 28,44..38,56 mazmorra mezcla=0.5 nombre=claro_0 rotulo=La_entrada
-; zona 40,44..52,55 mazmorra mezcla=0.5 nombre=pz_rv15_roca_tapa_chorro rotulo=15_Apagar_o_tapar
-; zona 54,44..66,55 mazmorra mezcla=0.5 nombre=pz_rv13_veta_dos_caminos rotulo=13_El_atajo_de_piedra_y_el_rodeo_del_pulso
-; zona 55,32..65,42 mazmorra mezcla=0.5 nombre=pz_rv16_prensa_placa rotulo=16_La_prensa_que_abre_la_reja
-; zona 41,20..53,32 mazmorra mezcla=0.5 nombre=pz_rv14_setas_veneno rotulo=14_Dos_maneras_de_despejar_la_niebla
-; zona 42,6..52,18 mazmorra mezcla=0.5 nombre=pz_rv10_mazo_amarra rotulo=10_El_mazo_que_corta_la_amarra
-; zona 39,39..43,42 mazmorra mezcla=0.5 nombre=pz_rv12_puente_aliviadero rotulo=12_Puente_alto_camino_bajo
-; zona 22,20..34,33 mazmorra mezcla=0.5 nombre=pz_rv11_cofre_balsa rotulo=11_Traer_el_tesoro_o_bajar_a_buscarlo
+; zona 28,44..38,56 mazmorra_techada mezcla=0.5 nombre=claro_0 rotulo=La_entrada
+; zona 40,44..52,55 mazmorra_techada mezcla=0.5 nombre=pz_rv15_roca_tapa_chorro rotulo=15_Apagar_o_tapar
+; zona 54,44..66,55 mazmorra_techada mezcla=0.5 nombre=pz_rv13_veta_dos_caminos rotulo=13_El_atajo_de_piedra_y_el_rodeo_del_pulso
+; zona 55,32..65,42 mazmorra_techada mezcla=0.5 nombre=pz_rv16_prensa_placa rotulo=16_La_prensa_que_abre_la_reja
+; zona 41,20..53,32 mazmorra_techada mezcla=0.5 nombre=pz_rv14_setas_veneno rotulo=14_Dos_maneras_de_despejar_la_niebla
+; zona 42,6..52,18 mazmorra_techada mezcla=0.5 nombre=pz_rv10_mazo_amarra rotulo=10_El_mazo_que_corta_la_amarra
+; zona 39,39..43,42 mazmorra_techada mezcla=0.5 nombre=pz_rv12_puente_aliviadero rotulo=12_Puente_alto_camino_bajo
+; zona 22,20..34,33 mazmorra_techada mezcla=0.5 nombre=pz_rv11_cofre_balsa rotulo=11_Traer_el_tesoro_o_bajar_a_buscarlo
