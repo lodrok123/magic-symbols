@@ -376,6 +376,7 @@ varying vec2 v_caida;                // x = cuánto sube el vecino más alto (ba
 #include "res://presentacion/elementos/agua_causticas.gdshaderinc"     // 3/12: cáusticas sobre todo lo sumergido (caus_proy_*)
 #include "res://presentacion/elementos/agua_estela.gdshaderinc"        // 3/12: estela en V al vadear (estela_*)
 #include "res://presentacion/elementos/agua_acabado_c.gdshaderinc"     // 3/12: acabado C (c_*), apagado por defecto
+#include "res://presentacion/elementos/agua_orilla_pared.gdshaderinc"     // 3/12: orilla contra pared (pared_mapa), apagado por defecto
 
 // 24/10 (cortes rectos en las vetas) · El hash de antes (fract(p·(123,34; 456,21)), p += dot(p, p+45,32), fract(p.x·p.y)) amplifica cualquier error de redondeo de 1e-4 en un valor
 // del todo distinto, y el mismo vértice de la rejilla del ruido salía distinto según el trozo de código que lo evaluaba (la GPU reordena las sumas y multiplicaciones): el ruido
@@ -898,6 +899,11 @@ void fragment() {
 	float linea = 1.0 - smoothstep(0.0, trans, prof_e + (borde - 0.5) * 0.04 + ondula_linea);
 	linea *= linea * cerca_orilla * filo_ribera;      // 22/10: la espuma de orilla solo junto al contorno (una lámina somera lejos de él no es espuma)
 	float men = (1.0 - smoothstep(trans, trans * 3.5, prof_e)) * menisco * (0.55 + 0.45 * borde) * cerca_menisco;
+	// 3/12 (agua_orilla_pared.gdshaderinc): contra una pared vertical no hay menisco ni franja de espuma (salía un marco lechoso); solo una línea de contacto fina.
+	float jp = junto_a_pared(pm.xz, lado_trocito);
+	linea *= 1.0 - jp;
+	men *= 1.0 - jp;
+	linea = max(linea, (1.0 - smoothstep(0.0, trans * contacto_ancho, prof_e)) * jp * contacto_luz);
 	float espuma = clamp(max(linea, max(manchas * 0.85, cresta * 0.8 * cr_f)), 0.0, 1.0);
 	espuma = max(espuma, estela_v(pm.xz) * smoothstep(0.03, 0.12, v_prof) * (1.0 - hielo));     // 3/12: estela en V al vadear (agua_estela.gdshaderinc)
 	// CAÍDAS (15/10): donde la superficie se inclina de verdad es una cascada: vetas blancas que bajan por ella; en la BASE (el trocito que
@@ -1465,11 +1471,66 @@ func _aplicar_adornos() -> void:
 
 
 func _aplicar_lecho() -> void:
+	_actualizar_mascara_pared()          # 3/12: se llama tras cada lectura de la simulación (AguaRender3D y AguaBase3D)
 	if _mat_lecho == null or _tex_b == null or sim == null:
 		return
 	_mat_lecho.set_shader_parameter("datos", _tex_b)
 	_mat_lecho.set_shader_parameter("lado_trocito", sim.l)
 	_mat_lecho.set_shader_parameter("usa_datos", 1.0)
+
+
+## 3/12/2026 (Pablo: «¿por qué la orilla no queda del todo natural?»). ORILLA CONTRA PARED: máscara R8 (un texel por trocito) para
+## agua_orilla_pared.gdshaderinc. Vale 1 en cada trocito con agua que toca, por uno de sus 4 lados, un ESCALÓN (vecino seco o cerrado cuyo
+## suelo está más de PARED_ESCALON u por encima del suyo: el foso de una piscina, un muro) o un borde de la simulación (`cuenca bordes=si`), y
+## también en ese vecino, para que el filtrado no se quede a medias justo en la arista. Una orilla en pendiente (el fondo sube poco a poco)
+## no cuenta y conserva su menisco y su espuma. Solo recorre la caja de trabajo; solo sube la textura si cambia. ORILLA_PARED = false: como antes.
+const ORILLA_PARED: bool = true
+const PARED_ESCALON: float = 0.15
+var _pared_bytes := PackedByteArray()
+var _pared_tex: ImageTexture = null
+
+
+func _actualizar_mascara_pared() -> void:
+	if not ORILLA_PARED or sim == null or sim.w <= 0 or sim.h <= 0:
+		return
+	var w: int = sim.w
+	var h: int = sim.h
+	var nuevo := PackedByteArray()
+	nuevo.resize(w * h)
+	var caja: Rect2i = sim.caja_trabajo() if sim.has_method("caja_trabajo") else Rect2i(0, 0, w, h)
+	var x0: int = maxi(0, caja.position.x - 1)
+	var y0: int = maxi(0, caja.position.y - 1)
+	var x1: int = mini(w - 1, caja.position.x + caja.size.x)
+	var y1: int = mini(h - 1, caja.position.y + caja.size.y)
+	var prof: PackedFloat32Array = sim.prof
+	var suelo: PackedFloat32Array = sim.suelo
+	var cerrado: PackedByteArray = sim.cerrado
+	var vec: PackedInt32Array = sim.vecinos
+	var minima: float = profundidad_minima
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			var i: int = y * w + x
+			if prof[i] < minima or cerrado[i] == 1:
+				continue
+			for k in range(4):
+				var j: int = vec[i * 4 + k]
+				var pared: bool = sim.borde_bloqueado(i, k)
+				if not pared and j >= 0 and (cerrado[j] == 1 or (prof[j] < minima and suelo[j] - suelo[i] > PARED_ESCALON)):
+					pared = true
+				if pared:
+					nuevo[i] = 255
+					if j >= 0:
+						nuevo[j] = 255
+	if _pared_tex != null and nuevo == _pared_bytes:
+		return
+	_pared_bytes = nuevo
+	var img := Image.create_from_data(w, h, false, Image.FORMAT_R8, nuevo)
+	if _pared_tex == null or _pared_tex.get_width() != w or _pared_tex.get_height() != h:
+		_pared_tex = ImageTexture.create_from_image(img)
+	else:
+		_pared_tex.update(img)
+	ajustar("pared_mapa", _pared_tex)
+	ajustar("pared_activa", 1.0)
 
 
 ## 3/12/2026 (Pablo: «cáusticas en todo lo sumergido»). true = el AGUA pinta la red de cáusticas sobre todo lo que se ve a través de ella
