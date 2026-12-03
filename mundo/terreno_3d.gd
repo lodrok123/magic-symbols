@@ -1060,7 +1060,7 @@ static func calcular_huellas(p_mundo: Node3D) -> int:
 	realces.clear()
 	var lotes: Variant = p_mundo.get("_lotes")
 	if not (lotes is Dictionary) or (lotes as Dictionary).is_empty():
-		return 0
+		return int(p_mundo.call("huellas_muros")) if p_mundo.has_method("huellas_muros") else 0      # 3/12: las de los muros de ruinas, aunque no haya decorado
 	var n: int = 0
 	for id in (lotes as Dictionary):
 		var partes: Array = p_mundo.call("_plantilla", String(id))
@@ -1097,6 +1097,9 @@ static func calcular_huellas(p_mundo: Node3D) -> int:
 							huellas[q] = []
 						(huellas[q] as Array).append(Vector3(centro.x, centro.z, r))
 						n += 1
+	# 3/12/2026: el mundo puede añadir huellas propias (las ruinas: el muro fino del pack por el eje de su casilla `#`; ver PruebaTest2.huellas_muros).
+	if p_mundo.has_method("huellas_muros"):
+		n += int(p_mundo.call("huellas_muros"))
 	return n
 
 

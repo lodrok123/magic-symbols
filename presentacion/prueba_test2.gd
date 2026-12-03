@@ -4984,6 +4984,42 @@ var _celdas_pieza_ss: Dictionary = {}      ## casillas con una pieza del mapa (`
 var _trampas_pared_leidas: bool = false
 
 
+## 3/12/2026 (Pablo: «hay colisiones fantasma porque estás colisionando por casilla, no por asset»): en las ruinas con el pack, la jugadora choca
+## con el MURO QUE SE VE, no con la casilla `#` entera. El muro fino del pack va por el EJE de la casilla (`paredes_stylescape.gd`): su casilla
+## lleva HUELLAS (Terreno3D.huellas, círculos en planta) en el centro y a lo largo de cada tramo hacia una vecina que también se viste, con la
+## misma regla con la que se ponen los tramos. Así se llega hasta la cara del muro (la media casilla del lado del suelo). Solo la jugadora usa las
+## huellas (Jugador3D._puede_estar): enemigos, hechizos y rutas siguen viendo la casilla entera. Sin huella (masa de muro, contrafuertes de las
+## trampas de pared, casillas con pieza): la casilla entera, como antes. Lo llama Terreno3D.calcular_huellas (que antes las borra).
+const HUELLA_PASO: float = 0.23          ## u entre círculos a lo largo de un tramo
+func huellas_muros() -> int:
+	if not _ruinas_ss():
+		return 0
+	_contrafuerte_ss(Vector2i(-1, -1))
+	var r: float = PAREDES_SS.MEDIO_GRUESO * (2.0 if PAREDES_SS.gruesos else 1.0)
+	var es_suelo := Callable(self, "_suelo_de_cueva")
+	var es_muro := Callable(self, "_muro_de_ruina")
+	var n: int = 0
+	for y in range(_lado):
+		for x in range(_mapa[y].length()):
+			var c := Vector2i(x, y)
+			if not PAREDES_SS.se_viste(c, es_suelo, es_muro) or _celdas_pieza_ss.has(c) or _contrafuerte_ss(c) != Vector2i.ZERO:
+				continue
+			var centro: Vector3 = _centro_celda(c, ALTO)
+			var lista: Array = [Vector3(centro.x, centro.z, r)]
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				if not (PAREDES_SS.se_viste(c + d, es_suelo, es_muro) and PAREDES_SS._tramo_con_suelo(c, d, es_suelo)):
+					continue
+				var k: float = HUELLA_PASO
+				while k <= S * 0.5 + 0.001:
+					lista.append(Vector3(centro.x + float(d.x) * k, centro.z + float(d.y) * k, r))
+					k += HUELLA_PASO
+			if not Terreno3D.huellas.has(c):
+				Terreno3D.huellas[c] = []
+			(Terreno3D.huellas[c] as Array).append_array(lista)
+			n += 1
+	return n
+
+
 func _contrafuerte_ss(c: Vector2i) -> Vector2i:
 	if not _trampas_pared_leidas:
 		_trampas_pared_leidas = true
