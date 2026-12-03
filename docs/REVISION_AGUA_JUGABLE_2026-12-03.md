@@ -54,3 +54,13 @@ Lo que ya es mejor en A: el color hondo, la simulación (llenado, corriente, hie
 - Comparación con capturas fijas; Echoes visto solo en una captura de la wiki (otra escala de cámara).
 - No he medido rendimiento. No he tocado el nivel ni el código de la otra sesión: solo una herramienta de captura nueva.
 - Las manchas blancas se han aislado en la piscina honda de este nivel; no he revisado ríos con corriente.
+
+## 5. Resultado del modo C (montado el 3/12 tras «Sí, monta el C»)
+
+- Código: presentacion/elementos/agua_acabado_c.gdshaderinc (uniformes c_*, apagado por defecto: A no cambia), enganchado en los tres fragmentos del agua oficial. En el nivel: Alt+V / «Comparar A/B/C» pasa por A → B → C (laboratorios/agua_efecto_referencia/agua_jugable.gd, poner_modo).
+- C = agua oficial + chispas con sol virtual (micro-normales de B) + especular ancho casi a 0 (filtro_espec 0,06; quita las manchas lechosas) + destellos de estrella al 35 % + lecho teñido + agua somera aclarada.
+- **Piscina honda, luz del juego:** azul saturado, fondo visible y chispas finas repartidas: la lectura de Echoes, sin girar el sol. Fotos bc_jugable/bosque_C_*.
+- **Agua somera:** en PruebaPiscina (0,2 u) pasa de cantos grises casi sin agua a turquesa claro con chispas y los cantos visibles. Fotos bc_jugable/somera_A_f* y somera_C_f* (herramientas/captura_piscina_c.gd).
+- **Fallo encontrado (no es de C):** en PruebaAguaReferencia la superficie de la piscina de 0,20 u **no se dibuja** con ningún modo (A, B ni C; tampoco en las capturas originales). Con el agua oculta la imagen es idéntica, y quitando las piezas del foso se ve el cielo. A partir de ~0,6 u sí se dibuja. Probado y descartado: quitar bordes/estable y llenarla con un manantial. En PruebaPiscina la misma lámina sí se dibuja. Por eso «el agua somera no se ve» de la sección 2 era en parte este fallo. Queda como tarjeta.
+- Ajustes: c_chispa_nitidez (900; más = menos y más pequeñas), c_chispa_fuerza (2,2), c_chispa_dir (dirección del reflejo virtual), c_somero_* y c_lecho_*.
+- Sin medir: rendimiento (el contador bajó de 56 a 35-41 fps en la captura con C, pero coincide con generar los mapas de normales en ese momento; no es una medida). Sin probar en ríos con corriente ni en la cueva (c_hay_sol = 0 para quitar las chispas sin sol).

@@ -375,6 +375,7 @@ varying vec2 v_caida;                // x = cuánto sube el vecino más alto (ba
 #include "res://presentacion/elementos/agua_destellos.gdshaderinc"     // 3/12: destellos de sol (uniformes destello_*, varyings v_dest y v_dest_n)
 #include "res://presentacion/elementos/agua_causticas.gdshaderinc"     // 3/12: cáusticas sobre todo lo sumergido (caus_proy_*)
 #include "res://presentacion/elementos/agua_estela.gdshaderinc"        // 3/12: estela en V al vadear (estela_*)
+#include "res://presentacion/elementos/agua_acabado_c.gdshaderinc"     // 3/12: acabado C (c_*), apagado por defecto
 
 // 24/10 (cortes rectos en las vetas) · El hash de antes (fract(p·(123,34; 456,21)), p += dot(p, p+45,32), fract(p.x·p.y)) amplifica cualquier error de redondeo de 1e-4 en un valor
 // del todo distinto, y el mismo vértice de la rejilla del ruido salía distinto según el trozo de código que lo evaluaba (la GPU reordena las sumas y multiplicaciones): el ruido
@@ -1052,7 +1053,13 @@ void fragment() {
 				float dentro = smoothstep(0.0, 0.2, texture(cauce, (pm.xz + vec2(cauce_borde_ancho, 0.0)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz - vec2(cauce_borde_ancho, 0.0)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz + vec2(0.0, cauce_borde_ancho)) / tamc).r) * smoothstep(0.0, 0.2, texture(cauce, (pm.xz - vec2(0.0, cauce_borde_ancho)) / tamc).r);
 				visto *= mix(1.0, cauce_oscuro, cauce_f) * (1.0 - cauce_borde * cauce_f * (1.0 - dentro)) * mix(1.0, cauce_centro, cauce_f * dentro);
 			}
-			EMISSION = visto * (1.0 - scat) * (1.0 - a_x) + vec3(0.80, 0.95, 1.0) * a_franja * (1.0 - a_x) + luz_fx * (1.0 - a_x);
+			// 3/12 (modo C, agua_acabado_c.gdshaderinc): lecho teñido, agua somera visible y chispas con sol virtual. c_activo = 0: como siempre.
+			vec3 c_fx = vec3(0.0);
+			if (c_activo > 0.5) {
+				visto = c_visto(visto, pf);
+				c_fx = c_chispa_color * c_chispas(pm, nm, pf, TIME) * (1.0 - hielo);
+			}
+			EMISSION = visto * (1.0 - scat) * (1.0 - a_x) + vec3(0.80, 0.95, 1.0) * a_franja * (1.0 - a_x) + luz_fx * (1.0 - a_x) + c_fx * (1.0 - a_x);
 			ALPHA = 1.0;
 			v_spec = mix(filtro_espec, 1.0, hielo);
 		} else {

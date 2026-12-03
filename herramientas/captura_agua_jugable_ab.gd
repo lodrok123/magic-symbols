@@ -1,5 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
-## COMPARATIVA A/B DEL AGUA (3/12/2026) en escenas/PruebaAguaReferencia.tscn, con las DOS luces. NECESITA VENTANA.
+## COMPARATIVA A/B/C DEL AGUA (3/12/2026) en escenas/PruebaAguaReferencia.tscn, con las DOS luces. NECESITA VENTANA.
+## C = agua oficial con el acabado C (presentacion/elementos/agua_acabado_c.gdshaderinc).
 ##   godot --path . --script res://herramientas/captura_agua_jugable_ab.gd -- <carpeta>
 ## A = agua oficial (BaseElementos), B = acabado del laboratorio de referencia. Luz «bosque» = la del juego; luz «ensayo» = el sol girado
 ## a −55°/165° que usa el nivel para que el reflejo entre en cámara. Por cada combinación: la vista entera desde el inicio, recortes
@@ -44,8 +45,8 @@ func _escenario() -> void:
 	for luz in ["bosque", "ensayo"]:
 		if (luz == "ensayo") != bool(maqueta.get("luz_ref")):
 			maqueta.call("cambiar_luz_prueba")
-		for modo in ["A", "B"]:
-			agua.call("poner_efecto", modo == "B")
+		for modo in ["A", "B", "C"]:
+			agua.call("poner_modo", ["A", "B", "C"].find(modo))
 			colocar_jugador(inicio)
 			await avanzar_s(1.2)
 			for f in 3:
