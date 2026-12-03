@@ -11,6 +11,9 @@ extends Control
 ## con él F5 es «Otra tirada de contenido»); dados por etapa bajo CONTENIDO (pestaña Mapa); clic en una sala con el pincel «ninguno» = elegirla y retocarla
 ## (panel «Sala N» a la derecha; clic derecho sin arrastrar = su menú): otra tirada, otro puzle, dejar vacía, fijar y «Jugar desde aquí»; y «Retoques sin
 ## sitio» (panel derecho): nada se borra en silencio al cambiar la forma. Los mapas nuevos llevan `v: 2`; los antiguos se pasan con el aviso del panel derecho.
+## 3/12 (FASE 3, «plantillas que rinden más»): en el panel de la sala, TRES ALTERNATIVAS con su dibujo (y «Más…»), «Reflejar (este ↔ oeste)» con tres estados y
+## «Editar esta plantilla»; en la pestaña Puzles, el rango de DIFICULTAD del reparto, «Editar plantilla…», «Nueva plantilla…» y «Comprobar plantillas»; el EDITOR DE
+## PLANTILLAS (editor_plantilla.gd: texto, hallazgos en vivo, vista previa con pinceles, guardar y probar) ocupa la herramienta hasta «Volver al mapa».
 ## 3/12 (FASE 2, «el recorrido lo dibuja Pablo»): algoritmo «Recorrido (receta)»: dibujas el grafo del nivel (cajas = salas, líneas = pasos con su cierre) en el
 ## EDITOR DEL RECORRIDO (editor_recorrido.gd, encima de la vista) y el generador pone una sala por caja y la rellena. «Ver recorrido» (abajo) dibuja ese grafo
 ## sobre cualquier mapa. Los lugares únicos (la cárcel…) se ponen a mano en la pestaña «Puzles» en los mapas sin receta. Recetas: generador_mapas/recetas/*.json.
@@ -19,6 +22,9 @@ const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const EditorRecorrido = preload("res://herramientas/generador_mapas/editor_recorrido.gd")      # 3/12 (fase 2)
+const EditorPlantilla = preload("res://herramientas/generador_mapas/editor_plantilla.gd")      # 3/12 (fase 3)
+const Comprobador = preload("res://herramientas/generador_mapas/comprobador_plantillas.gd")    # 3/12 (fase 3): lo mismo que herramientas/comprobar_plantillas.gd
+const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")                           # 3/12 (fase 4): «Regenerar niveles…»
 
 const C_FONDO: Color = Color(0.13, 0.12, 0.11)
 const C_PANEL: Color = Color(0.17, 0.16, 0.15)
@@ -574,6 +580,13 @@ class Vista extends Control:
 				draw_circle(p, k * 0.18, Color(0.95, 0.35, 0.75))
 				if e >= 12.0:
 					draw_string(fuente, p + Vector2(k * 0.3, k * 0.2), str(n), HORIZONTAL_ALIGNMENT_LEFT, -1, maxi(10, int(k * 0.5)), Color(0.95, 0.35, 0.75))
+			# 3/12 (fase 3): su plantilla va REFLEJADA (este ↔ oeste): una flecha doble discreta abajo a la derecha.
+			var esp: Dictionary = mapa.get("espejos", {}) if mapa.get("espejos", {}) is Dictionary else {}
+			if bool(esp.get(id, esp.get(str(id), false))):
+				var pe: Vector2 = Vector2(caja.end.x - k * 1.3, caja.end.y - k * 0.25)
+				var tam_e: int = maxi(12, int(k * 0.75))
+				draw_string(fuente, pe + Vector2(1, 1), "↔", HORIZONTAL_ALIGNMENT_LEFT, -1, tam_e, C_TINTA)
+				draw_string(fuente, pe, "↔", HORIZONTAL_ALIGNMENT_LEFT, -1, tam_e, Color(0.35, 0.85, 0.65))
 			if id == sala_sel:
 				if redondas:
 					draw_arc(caja.get_center(), r.size.x * 0.5 * e + 3.0, 0.0, TAU, 48, Color(0.1, 0.9, 1.0), 4.0)
@@ -784,6 +797,33 @@ var _dlg_guardar: ConfirmationDialog = null
 var _le_guardar: LineEdit = null
 var _ver_recorrido: bool = false          ## conmutador «Ver recorrido» de la barra de abajo
 var _cb_ver_recorrido: CheckBox = null
+# 3/12 (fase 3): plantillas que rinden más.
+var _editor_pl: EditorPlantilla = null    ## el editor de plantillas (oculto hasta abrir una)
+var _cuerpo: HBoxContainer = null         ## pestañas + vista + panel derecho (se ocultan con el editor abierto)
+var _pie: HFlowContainer = null
+var _alt_cache: Array = [-1, null, []]    ## [sala, generador, alternativas_detalle]: probar todas las plantillas tarda, se hace una vez por mapa y sala
+var _comprobacion: Dictionary = {}        ## lo último de «Comprobar plantillas» (Comprobador.comprobar_catalogo)
+var _dlg_comprobar: AcceptDialog = null
+var _lista_comprobar: VBoxContainer = null
+var _dlg_nueva: ConfirmationDialog = null
+var _le_nueva: LineEdit = null
+var _btn_mas: MenuButton = null           ## «Más…» del panel de sala
+var _sel_espejo: OptionButton = null      ## «Reflejar (este ↔ oeste)» del panel de sala
+var _btns_alt: Array = []                 ## los botones de las tres alternativas del panel de sala
+# 3/12 (fase 4): «Regenerar niveles…».
+var _dlg_regen: AcceptDialog = null
+var _regen_lote: OptionButton = null
+var _regen_lista: VBoxContainer = null
+var _regen_estado: Label = null
+var _regen_barra: ProgressBar = null
+var _regen_btn_comprobar: Button = null
+var _regen_btn_escribir: Button = null
+var _regen_confirmar: ConfirmationDialog = null
+var _regen_cola: Array = []               ## lo que falta por comprobar: [[nombre, entrada, lote], …] (uno por fotograma: la ventana no se congela)
+var _regen_res: Dictionary = {}           ## lo comprobado, como lo da `Lotes.regenerar_todos` (sin mapas)
+var _regen_total: int = 0
+var _regen_marcados: Dictionary = {}      ## nombre → true: los que se escribirán
+var _ultimo_lote: Dictionary = {}         ## (fase 4) lo que dijo el lote del último nivel exportado: {lote, estado, resumen}
 
 
 func _ready() -> void:
@@ -810,17 +850,22 @@ func _process(_delta: float) -> void:
 		_regenerar()
 	if _pid_horno > 0 and not OS.is_process_running(_pid_horno):
 		_fin_hornear()
+	if not _regen_cola.is_empty():
+		_regen_paso()                               # 3/12 (fase 4): un nivel por fotograma
 
 
 ## 3/12: al cerrar la herramienta se borra la copia temporal de «Jugar desde aquí» (no debe quedarse en el proyecto).
 func _exit_tree() -> void:
 	_borrar_temporal_jugar()
+	EditorPlantilla.borrar_temporales()          # 3/12 (fase 3): y el nivel temporal de «Probar esta plantilla»
 
 
 func _unhandled_key_input(ev: InputEvent) -> void:
 	var k: InputEventKey = ev as InputEventKey
 	if k == null or not k.pressed or k.echo:
 		return
+	if _editor_pl != null and _editor_pl.visible:
+		return                                    # 3/12: con el editor de plantillas abierto, F5 y Ctrl+Z no tocan el mapa de detrás
 	if k.keycode == KEY_F5:
 		_otra_semilla()
 		accept_event()
@@ -1024,6 +1069,16 @@ func _montar() -> void:
 	cuerpo.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	cuerpo.add_theme_constant_override("separation", 8)
 	todo.add_child(cuerpo)
+	_cuerpo = cuerpo
+	# 3/12 (fase 3): el editor de plantillas, con su propia vista; abierto, ocupa el sitio de `cuerpo` y de la barra de abajo.
+	_editor_pl = EditorPlantilla.new()
+	_editor_pl.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_editor_pl.visible = false
+	_editor_pl.montar(Vista.new(), _mono)
+	_editor_pl.guardada.connect(_al_guardar_plantilla)
+	_editor_pl.aviso.connect(_decir)
+	_editor_pl.cerrar_pedido.connect(_cerrar_editor_plantilla)
+	todo.add_child(_editor_pl)
 	# --- izquierda: parámetros ---
 	# Seis pestañas: «Mapa» (los parámetros de siempre), «Puzles» (añadir, mover y quitar puzles del catálogo sin usar el pincel), «Enemigos», «Cofres», «Salidas»
 	# y «Avanzado» (los parámetros opcionales que solo se ponían desde scripts).
@@ -1090,10 +1145,19 @@ func _montar() -> void:
 	centro.add_child(_editor)
 	centro.add_child(_vista)
 	# --- derecha: resumen y texto ---
+	# 3/12: la columna va dentro de un ScrollContainer. Con el panel de sala (tres alternativas) y la leyenda crecida, su alto mínimo pasaba
+	# del de la ventana y empujaba la barra de abajo fuera de la pantalla; ahora, si no cabe, la columna se desplaza.
+	var der_scroll: ScrollContainer = ScrollContainer.new()
+	der_scroll.custom_minimum_size = Vector2(440, 0)
+	der_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	der_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cuerpo.add_child(der_scroll)
 	var der: VBoxContainer = VBoxContainer.new()
 	der.custom_minimum_size = Vector2(430, 0)
+	der.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	der.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	der.add_theme_constant_override("separation", 6)
-	cuerpo.add_child(der)
+	der_scroll.add_child(der)
 	_resumen = RichTextLabel.new()
 	_resumen.bbcode_enabled = true
 	_resumen.fit_content = true
@@ -1127,6 +1191,7 @@ func _montar() -> void:
 	partes.append("[color=#8c8070]▨[/color] rayado: sala vacía")
 	partes.append("[color=#f259bf]●[/color] punto: sala con tirada propia")
 	partes.append("[color=#1ae6ff]▢[/color] borde azul: sala elegida")
+	partes.append("[color=#59d9a6]↔[/color] sala con su plantilla reflejada (este ↔ oeste)")      # 3/12 (fase 3)
 	leyenda.text = "[b]Leyenda[/b]\n" + "   ".join(partes)
 	der.add_child(leyenda)
 	var rot: Label = Label.new()
@@ -1135,13 +1200,18 @@ func _montar() -> void:
 	_texto = TextEdit.new()
 	_texto.editable = false
 	_texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_texto.custom_minimum_size = Vector2(0, 220)          # 3/12: dentro del ScrollContainer, sin mínimo se quedaría en cero
 	_texto.add_theme_font_override("font", _mono)
 	_texto.add_theme_font_size_override("font_size", 13)
 	der.add_child(_texto)
 	# --- abajo: acciones ---
-	var pie: HBoxContainer = HBoxContainer.new()
-	pie.add_theme_constant_override("separation", 8)
+	# 3/12: HFlowContainer y no HBox: con todos los botones la barra no cabía en una ventana de menos de ~2000 px y empujaba la columna
+	# derecha fuera de la pantalla. Ahora, si falta sitio, los botones bajan a una segunda fila.
+	var pie: HFlowContainer = HFlowContainer.new()
+	pie.add_theme_constant_override("h_separation", 8)
+	pie.add_theme_constant_override("v_separation", 4)
 	todo.add_child(pie)
+	_pie = pie
 	# 3/12 (fase 1): el candado del plano, bien a la vista, y «Otra semilla», que con el plano fijado pasa a ser «Otra tirada de contenido».
 	_btn_candado = _boton(pie, "□ Plano libre", _al_pulsar_candado, "")
 	_btn_candado.custom_minimum_size = Vector2(150, 0)
@@ -1177,12 +1247,10 @@ func _montar() -> void:
 	_abrir.about_to_popup.connect(_llenar_abrir)
 	_abrir.get_popup().id_pressed.connect(_al_abrir)
 	pie.add_child(_abrir)
-	var hueco: Control = Control.new()
-	hueco.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pie.add_child(hueco)
 	_boton(pie, "Copiar texto", _copiar_texto, "Copia el .txt al portapapeles sin escribir nada.")
 	_boton(pie, "Exportar a Godot", func() -> void: _exportar(false), "Escribe mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn.")
 	_boton(pie, "Probar en el juego", func() -> void: _exportar(true), "Exporta y abre el nivel en otra ventana.")
+	_boton(pie, "Regenerar niveles…", _abrir_regenerar, "Comprueba TODOS los niveles generados (o los de un lote) con el código de hoy: cuáles quedan igual, cuáles cambiarían y qué,\ny deja elegir cuáles reescribir (con copia de lo anterior). Los retoques de cada .txt mandan. Mientras comprueba, la herramienta sigue funcionando.")
 	_boton(pie, "Hornear", _hornear, "Exporta y convierte el nivel en mundo/datos_nivel/Nivel_<Nombre>.tscn, EDITABLE en Godot (mover, girar, borrar y añadir piezas a mano).\nEs lo mismo que pulsar F9 dentro del juego. Es el último paso: con el nivel horneado, la herramienta ya no vuelve a exportar ese nombre.")
 	var pie2: HBoxContainer = HBoxContainer.new()
 	todo.add_child(pie2)
@@ -1234,6 +1302,33 @@ func _montar() -> void:
 	_dlg_guardar.add_child(caja_g)
 	_dlg_guardar.confirmed.connect(func() -> void: _guardar_receta_como(_le_guardar.text))
 	add_child(_dlg_guardar)
+	# 3/12 (fase 3): «Nueva plantilla…» (pide el id) y el resultado de «Comprobar plantillas».
+	_dlg_nueva = ConfirmationDialog.new()
+	_dlg_nueva.title = "Nueva plantilla"
+	_dlg_nueva.ok_button_text = "Crear y editar"
+	_dlg_nueva.cancel_button_text = "Cancelar"
+	var caja_n: VBoxContainer = VBoxContainer.new()
+	caja_n.add_child(_rotulo_pz("Id de la plantilla nueva (letras sin acento, cifras y «_»): será catalogo/<id>.txt.\nSe abre en el editor con una cabecera mínima y un plano de 7 × 7; no se escribe nada hasta «Guardar».", Color(0.85, 0.85, 0.85), 13))
+	_le_nueva = LineEdit.new()
+	_le_nueva.custom_minimum_size = Vector2(420, 0)
+	_le_nueva.text_submitted.connect(func(_t: String) -> void:
+		_dlg_nueva.hide()
+		_nueva_plantilla(_le_nueva.text))
+	caja_n.add_child(_le_nueva)
+	_dlg_nueva.add_child(caja_n)
+	_dlg_nueva.confirmed.connect(func() -> void: _nueva_plantilla(_le_nueva.text))
+	add_child(_dlg_nueva)
+	_dlg_comprobar = AcceptDialog.new()
+	_dlg_comprobar.title = "Comprobar plantillas"
+	_dlg_comprobar.ok_button_text = "Cerrar"
+	var scroll_c: ScrollContainer = ScrollContainer.new()
+	scroll_c.custom_minimum_size = Vector2(900, 560)
+	scroll_c.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_lista_comprobar = VBoxContainer.new()
+	_lista_comprobar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll_c.add_child(_lista_comprobar)
+	_dlg_comprobar.add_child(scroll_c)
+	add_child(_dlg_comprobar)
 	_actualizar_candado()
 	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista · clic en una sala (pincel «ninguno») = elegirla; clic derecho = su menú.")
 
@@ -1291,7 +1386,7 @@ func _borrar_retoques() -> void:
 	_movidos.clear()
 	_anadidos.clear()
 	_apariciones.clear()
-	for k in ["tiradas", "salas_fijas", "salas_vacias", CLAVE_SIN_SITIO]:       # 3/12: también lo de cada sala y lo que esperaba sitio
+	for k in ["tiradas", "salas_fijas", "salas_vacias", CLAVE_SIN_SITIO, "espejos"]:       # 3/12: también lo de cada sala y lo que esperaba sitio (y el espejo de cada sala)
 		_par.erase(k)
 	_sucio = true
 	_decir("Retoques borrados (el plano y los dados siguen como estaban). Ctrl+Z los recupera.")
@@ -2155,6 +2250,8 @@ func _llenar_menu_sala(id: int) -> void:
 	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Elige otra plantilla del catálogo que quepa en esta sala (se pone a mano)." if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
 	if Catalogo.todos().has(String(info["puzle"])):
 		_menu_sala.add_item("Quitar puzle", 3)
+		_menu_sala.add_item("Editar esta plantilla", 7)          # 3/12 (fase 3)
+		_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Abre «%s» en el editor de plantillas." % String(info["puzle"]))
 	_menu_sala.add_item("Volver a llenar" if bool(info["vacia"]) else "Dejar vacía", 4)
 	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
 	_menu_sala.add_item("Soltar sala" if bool(info["fija"]) else "Fijar sala", 5)
@@ -2178,6 +2275,8 @@ func _al_elegir_menu_sala(i: int) -> void:
 			_accion_sala(_menu_sala_id, "soltar" if bool(info["fija"]) else "fijar")
 		6:
 			_jugar_desde(_menu_sala_id)
+		7:
+			_editar_plantilla(String(info["puzle"]))
 
 
 ## «Otro puzle»: las plantillas que caben en la sala (`alternativas_para`, en su orden de preferencia), sin las que ya usan otras salas.
@@ -2187,27 +2286,64 @@ func _llenar_otro_puzle(menu: PopupMenu, id: int) -> void:
 		_regenerar()
 	if _gen == null or id < 0:
 		return
-	var alt: Array = _gen.alternativas_para(id)
-	var usadas: Dictionary = {}
-	var puestos: Dictionary = _mapa["puzles"]
-	for sid in puestos:
-		if int(sid) != id:
-			usadas[String(puestos[sid])] = true
-	var actual: String = String(puestos.get(id, ""))
+	# 3/12 (fase 3): `alternativas_detalle` (las que caben, en el orden en que la sala las prefiere); las tres primeras libres llevan su dibujo, y las que usa
+	# otra sala salen al final, apagadas, diciendo cuál.
+	var actual: String = String((_mapa["puzles"] as Dictionary).get(id, ""))
 	var cat: Dictionary = Catalogo.todos()
-	for cid in alt:
-		if usadas.has(String(cid)) or not cat.has(String(cid)):
+	var n_dibujo: int = 0
+	var usadas: Array = []
+	for d in _alternativas(id):
+		if not cat.has(String(d["id"])):
 			continue
-		var e: Dictionary = cat[cid]
-		var val: String = String(e.get("validacion", "pendiente"))
-		menu.add_item("%s %s%s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), String(e["titulo"]), "   (la de ahora)" if String(cid) == actual else ""])
-		menu.set_item_metadata(menu.item_count - 1, String(cid))
-		var nec: String = Catalogo.necesita_dicho(e)
-		menu.set_item_tooltip(menu.item_count - 1, "%s · %d × %d casillas · necesita %s\nPlaytest: %s" % [String(cid), int(e["ancho"]), int(e["alto"]), nec if nec != "" else "ninguna runa", val])
-		menu.set_item_disabled(menu.item_count - 1, String(cid) == actual)
+		if int(d["usada_en"]) >= 0:
+			usadas.append(d)
+			continue
+		menu.add_item(_texto_alternativa(d, String(d["id"]) == actual))
+		var i: int = menu.item_count - 1
+		menu.set_item_metadata(i, String(d["id"]))
+		menu.set_item_tooltip(i, _ayuda_alternativa(d))
+		menu.set_item_disabled(i, String(d["id"]) == actual)
+		if n_dibujo < 3:
+			menu.set_item_icon(i, EditorPlantilla.miniatura(cat[String(d["id"])], bool(d["espejo"]), 40))
+			n_dibujo += 1
+	for d in usadas:
+		menu.add_item("%s   (la usa la sala %d)" % [_texto_alternativa(d, false), int(d["usada_en"])])
+		menu.set_item_metadata(menu.item_count - 1, "")
+		menu.set_item_tooltip(menu.item_count - 1, _ayuda_alternativa(d) + "\nLa usa la sala %d: una plantilla no se repite en el nivel. Quítala de allí primero si la quieres aquí." % int(d["usada_en"]))
+		menu.set_item_disabled(menu.item_count - 1, true)
 	if menu.item_count == 0:
 		menu.add_item("(ninguna otra plantilla cabe en esta sala con estas runas)")
 		menu.set_item_disabled(0, true)
+
+
+## 3/12 (fase 3): las plantillas que se pueden poner en la sala `id` (`alternativas_detalle`), guardadas mientras el mapa sea el mismo (probarlas tarda).
+func _alternativas(id: int) -> Array:
+	if _gen == null or id < 0:
+		return []
+	if int(_alt_cache[0]) != id or _alt_cache[1] != _gen:
+		_alt_cache = [id, _gen, _gen.alternativas_detalle(id)]
+	return _alt_cache[2]
+
+
+## Las tres que se ofrecen con su dibujo: las tres primeras de `alternativas_para` (las que no usa otra sala), con su detalle.
+func _tres_alternativas(id: int) -> Array:
+	var res: Array = []
+	for d in _alternativas(id):
+		if int(d["usada_en"]) < 0 and res.size() < 3:
+			res.append(d)
+	return res
+
+
+func _texto_alternativa(d: Dictionary, actual: bool) -> String:
+	return "%s %s · %s%s%s" % [String(Catalogo.MARCA_VALIDACION.get(String(d["validacion"]), "○")), String(d["titulo"]),
+		("dificultad %d" % int(d["dificultad"])) if int(d["dificultad"]) > 0 else "sin dificultad", " · ↔" if bool(d["espejo"]) else "", "   (la de ahora)" if actual else ""]
+
+
+func _ayuda_alternativa(d: Dictionary) -> String:
+	var nec: String = String(d["necesita_dicho"])
+	return "%s · %d × %d casillas · tipo %s · %s\nNecesita: %s · Playtest: %s%s" % [String(d["id"]), int(d["tam"][0]), int(d["tam"][1]), String(d["tipo"]),
+		("dificultad %d" % int(d["dificultad"])) if int(d["dificultad"]) > 0 else "sin dificultad", nec if nec != "" else "ninguna runa (empujar)", String(d["validacion"]),
+		"\nEn esta sala iría REFLEJADA (este ↔ oeste)." if bool(d["espejo"]) else ""]
 
 
 ## Las acciones de una sala (panel o menú): tirada, tirada_0, puzle (dato = plantilla), quitar_puzle, vaciar, llenar, fijar, soltar. Tocar una sala es un retoque:
@@ -2215,7 +2351,7 @@ func _llenar_otro_puzle(menu: PopupMenu, id: int) -> void:
 func _accion_sala(id: int, accion: String, dato: String = "") -> void:
 	if id < 0:
 		return
-	if ["tirada", "tirada_0", "vaciar", "llenar", "fijar", "soltar"].has(accion) and not _es_v2():
+	if ["tirada", "tirada_0", "vaciar", "llenar", "fijar", "soltar", "espejo"].has(accion) and not _es_v2():
 		_decir("Este mapa es antiguo (un solo dado): pásalo a dados por etapa (aviso del panel derecho) para usar las acciones de sala.")
 		return
 	_fijar_por_retoque()
@@ -2266,6 +2402,18 @@ func _accion_sala(id: int, accion: String, dato: String = "") -> void:
 		"soltar":
 			fij.erase(str(id))
 			dicho = "Sala %d suelta: vuelve a cambiar con las tiradas." % id
+		"espejo":
+			# 3/12 (fase 3): dato = auto | si | no → `espejos[str(id)]` (sin la clave = lo decide el generador).
+			var esp: Dictionary = (_par.get("espejos", {}) as Dictionary).duplicate() if _par.get("espejos", {}) is Dictionary else {}
+			if dato == "si" or dato == "no":
+				esp[str(id)] = dato == "si"
+			else:
+				esp.erase(str(id))
+			if esp.is_empty():
+				_par.erase("espejos")
+			else:
+				_par["espejos"] = esp
+			dicho = "Sala %d: %s." % [id, {"si": "su plantilla va REFLEJADA (este ↔ oeste)", "no": "su plantilla va SIN reflejar"}.get(dato, "el generador decide si su plantilla va reflejada")]
 	for par_k in [["tiradas", tir], ["salas_fijas", fij]]:
 		if (par_k[1] as Dictionary).is_empty():
 			_par.erase(String(par_k[0]))
@@ -2337,6 +2485,7 @@ func _refrescar_sala() -> void:
 		_boton(f1, "Quitar puzle", func() -> void: _accion_sala(id, "quitar_puzle"),
 			"Quita el puzle de esta sala. Si lo puso el generador, la sala queda fijada sin puzle para que no le ponga otro\n(el reparto puede llevarlo a otra sala libre: baja «Puzles del catálogo» si no lo quieres).")
 	_panel_sala.add_child(f1)
+	_seccion_alternativas(id, info)
 	var f2: HBoxContainer = HBoxContainer.new()
 	var b_v: Button = _boton(f2, "Volver a llenar" if bool(info["vacia"]) else "Dejar vacía", func() -> void: _accion_sala(id, "llenar" if bool(info["vacia"]) else "vaciar"),
 		(no_v2 if not v2 else "") + ("Vuelve a llenarla como las demás salas." if bool(info["vacia"]) else
@@ -2349,6 +2498,187 @@ func _refrescar_sala() -> void:
 	_boton(f2, "Jugar desde aquí", func() -> void: _jugar_desde(id),
 		"Abre el juego con la jugadora en la entrada de esta sala (como «Probar en el juego»). Usa una COPIA TEMPORAL del nivel: no toca el nivel exportado.\nLa copia se borra al volver a usar este botón o al cerrar la herramienta.")
 	_panel_sala.add_child(f2)
+
+
+## 3/12 (fase 3): en el panel de la sala, las TRES ALTERNATIVAS con su dibujo (las tres primeras de `alternativas_para`), «Más…» (todas, con las que usa otra
+## sala apagadas), «Editar esta plantilla» y «Reflejar (este ↔ oeste)» con sus tres estados.
+func _seccion_alternativas(id: int, info: Dictionary) -> void:
+	_btns_alt = []
+	_btn_mas = null
+	_sel_espejo = null
+	var cat: Dictionary = Catalogo.todos()
+	var pz: String = String(info["puzle"])
+	if bool(info["puede_puzle"]):
+		_panel_sala.add_child(_rotulo_pz("TRES ALTERNATIVAS PARA ESTA SALA (clic = ponerla)", Color(0.95, 0.75, 0.35), 12))
+		var fila: HBoxContainer = HBoxContainer.new()
+		var tres: Array = _tres_alternativas(id)
+		for d in tres:
+			var cid: String = String(d["id"])
+			var actual: bool = cid == pz
+			var b: Button = Button.new()
+			b.icon = EditorPlantilla.miniatura(cat.get(cid, {}), bool(d["espejo"]), 84)
+			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+			b.text = "%s %s\n%s%s" % [String(Catalogo.MARCA_VALIDACION.get(String(d["validacion"]), "○")), String(d["titulo"]),
+				("dificultad %d" % int(d["dificultad"])) if int(d["dificultad"]) > 0 else "sin dificultad", "\n(la de ahora)" if actual else ""]
+			b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			b.custom_minimum_size = Vector2(100, 160)
+			b.clip_text = true
+			b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			b.add_theme_font_size_override("font_size", 12)
+			b.tooltip_text = _ayuda_alternativa(d) + ("\n\nEs la que tiene ahora la sala." if actual else "\n\nClic: la pone en esta sala, a mano (el reparto no la usará en otras salas).\n✔ aceptada en playtest · ✎ con ajustes · ○ sin jugar.")
+			b.disabled = actual
+			b.pressed.connect(func() -> void: _accion_sala(id, "puzle", cid))
+			fila.add_child(b)
+			_btns_alt.append(b)
+		if tres.is_empty():
+			fila.add_child(_rotulo_pz("Ninguna plantilla cabe en esta sala con estas runas y filtros (runas, bioma, dificultad, «solo aceptados»).", Color(0.75, 0.75, 0.75), 12))
+		_panel_sala.add_child(fila)
+		var f: HBoxContainer = HBoxContainer.new()
+		_btn_mas = MenuButton.new()
+		_btn_mas.text = "Más… ▾"
+		_btn_mas.flat = false
+		_btn_mas.tooltip_text = "Todas las plantillas que caben en esta sala, en el orden en que la sala las prefiere, con su validación y su dificultad.\nLas que ya usa otra sala salen al final, apagadas (una plantilla no se repite en el nivel)."
+		var menu_mas: PopupMenu = _btn_mas.get_popup()
+		_btn_mas.about_to_popup.connect(func() -> void: _llenar_otro_puzle(menu_mas, id))
+		menu_mas.id_pressed.connect(func(k: int) -> void:
+			var cid2: Variant = menu_mas.get_item_metadata(menu_mas.get_item_index(k))
+			if cid2 != null and String(cid2) != "":
+				_accion_sala(id, "puzle", String(cid2)))
+		f.add_child(_btn_mas)
+		if cat.has(pz):
+			_boton(f, "Editar esta plantilla", func() -> void: _editar_plantilla(pz),
+				"Abre «%s» en el EDITOR DE PLANTILLAS: su texto, lo que tiene mal, una vista previa y pinceles para su plano.\nAl guardar, el catálogo se recarga y este mapa se regenera." % pz)
+		_panel_sala.add_child(f)
+	# Reflejar (este ↔ oeste): automático / sí / no → `espejos`.
+	var fe: HBoxContainer = HBoxContainer.new()
+	var r_e: Label = _rotulo_pz("Reflejar (este ↔ oeste):", Color(0.92, 0.92, 0.92), 13)
+	r_e.autowrap_mode = TextServer.AUTOWRAP_OFF               # (en una fila, un rótulo que parte líneas se queda de una letra de ancho)
+	fe.add_child(r_e)
+	_sel_espejo = OptionButton.new()
+	for it in [["auto", "Automático"], ["si", "Sí, reflejada"], ["no", "No, tal cual"]]:
+		_sel_espejo.add_item(String(it[1]))
+		_sel_espejo.set_item_metadata(_sel_espejo.item_count - 1, String(it[0]))
+	var esp: Dictionary = _par.get("espejos", {}) if _par.get("espejos", {}) is Dictionary else {}
+	var ahora: String = "auto" if not esp.has(str(id)) else ("si" if bool(esp[str(id)]) else "no")
+	_sel_espejo.select(["auto", "si", "no"].find(ahora))
+	var e: Dictionary = cat.get(pz, {})
+	var motivo: String = ""
+	if not _es_v2():
+		motivo = "APAGADO: este mapa es antiguo (un solo dado) y el generador solo refleja con `v: 2`. Pásalo a dados por etapa con el aviso de arriba."
+	elif e.is_empty():
+		motivo = "APAGADO: esta sala no lleva ninguna plantilla del catálogo; no hay nada que reflejar."
+	elif not Catalogo.se_puede_reflejar(e):
+		var mot: PackedStringArray = PackedStringArray(Catalogo.espejo_motivos(e)) if String(e.get("espejo", "auto")) != "no" else PackedStringArray(["la plantilla dice `; espejo no`"])
+		motivo = "APAGADO: «%s» no se puede reflejar: %s." % [String(e["titulo"]), "; ".join(mot)]
+	var refl_ahora: bool = bool((_mapa.get("espejos", {}) as Dictionary).get(id, false)) if _mapa.get("espejos", {}) is Dictionary else false
+	_sel_espejo.disabled = motivo != ""
+	_sel_espejo.tooltip_text = motivo if motivo != "" else ("Si la plantilla de esta sala se estampa REFLEJADA de este a oeste (un mismo puzle sirve para dos salas).\nAutomático: lo decide el generador (por la puerta de entrada o al azar estable). Sí / No: lo fijas tú.\nAhora va %s. La vista marca con ↔ las salas reflejadas." % ("reflejada" if refl_ahora else "sin reflejar"))
+	_sel_espejo.item_selected.connect(func(i: int) -> void: _accion_sala(id, "espejo", String(_sel_espejo.get_item_metadata(i))))
+	fe.add_child(_sel_espejo)
+	_panel_sala.add_child(fe)
+
+
+# --- Editor de plantillas y «Comprobar plantillas» (3/12, fase 3) ---
+
+## Abre la plantilla `cid` en el editor (ocupa la herramienta hasta «Volver al mapa»). `linea` > 0: lleva el cursor ahí.
+func _editar_plantilla(cid: String, linea: int = 0) -> bool:
+	if not Catalogo.todos().has(cid):
+		_decir("No hay ninguna plantilla «%s» en el catálogo." % cid)
+		return false
+	if _editor_pl.visible and _editor_pl.hay_cambios() and _editor_pl.id != cid:
+		_decir("El editor tiene cambios sin guardar en «%s»: guárdalos o pulsa «Volver al mapa» antes de abrir otra." % _editor_pl.id)
+		return false
+	if not _editor_pl.visible or _editor_pl.id != cid:
+		_editor_pl.abrir(cid)
+	_mostrar_editor_plantilla(true)
+	if linea > 0:
+		_editor_pl.ir_a_linea(linea)
+	_decir("Editando «%s». Los cambios no se escriben hasta «Guardar»; «Volver al mapa» vuelve (pregunta si hay cambios sin guardar)." % cid)
+	return true
+
+
+func _pedir_nueva_plantilla() -> void:
+	_le_nueva.text = "nueva_plantilla"
+	_dlg_nueva.popup_centered()
+	_le_nueva.grab_focus()
+
+
+func _nueva_plantilla(cid: String) -> bool:
+	var mal: String = _editor_pl.empezar_nueva(cid.strip_edges())
+	if mal != "":
+		_decir("No se crea: " + mal)
+		return false
+	_mostrar_editor_plantilla(true)
+	_decir("Plantilla nueva «%s» en el editor: aún no está en el disco (pulsa «Guardar»)." % cid.strip_edges())
+	return true
+
+
+func _mostrar_editor_plantilla(si: bool) -> void:
+	_editor_pl.visible = si
+	_cuerpo.visible = not si
+	_pie.visible = not si
+
+
+func _cerrar_editor_plantilla() -> void:
+	_mostrar_editor_plantilla(false)
+	_decir("De vuelta al mapa.")
+
+
+## Al guardar una plantilla: el catálogo se recarga (pinceles y listas) y el mapa se regenera.
+func _al_guardar_plantilla(_cid: String) -> void:
+	_alt_cache = [-1, null, []]
+	_recargar_catalogo()
+	_comprobacion = {}
+
+
+## «Comprobar plantillas»: la misma comprobación que herramientas/comprobar_plantillas.gd (Comprobador), con el resumen y los hallazgos por plantilla.
+func _comprobar_plantillas() -> Dictionary:
+	_comprobacion = Comprobador.new().comprobar_catalogo()
+	_alt_cache = [-1, null, []]
+	_vaciar(_lista_comprobar)
+	var c: Dictionary = _comprobacion["cuenta"]
+	_lista_comprobar.add_child(_rotulo_pz("%d plantillas · %d ERROR · %d AVISO · %d NOTA" % [int(_comprobacion["n"]), int(c["ERROR"]), int(c["AVISO"]), int(c["NOTA"])], Color(0.95, 0.75, 0.35), 16))
+	_lista_comprobar.add_child(_rotulo_pz("ERROR: el generador o el juego no la pueden usar así · AVISO: vale, pero conviene mirarlo · NOTA: lo que hace falta cruzar para llegar a algo (informativo).\nNo es un resolvedor: no demuestra que el puzle tenga solución. Es lo mismo que herramientas/comprobar_plantillas.gd. «Se reflejan»: %d de %d." % [int(_comprobacion["espejo_n"]), int(_comprobacion["n"])], Color(0.75, 0.75, 0.75), 12))
+	var por: Dictionary = {}
+	for h in _comprobacion["hallazgos"]:
+		var cid: String = String(h["plantilla"])
+		if not por.has(cid):
+			por[cid] = []
+		(por[cid] as Array).append(h)
+	var orden: Array = por.keys()
+	# Primero las que tienen errores, luego avisos, luego solo notas.
+	var peso: Callable = func(cid: String) -> int:
+		var p: int = 0
+		for h in por[cid]:
+			p = maxi(p, {"ERROR": 2, "AVISO": 1}.get(String(h["gravedad"]), 0))
+		return p
+	orden.sort_custom(func(a: String, b: String) -> bool: return int(peso.call(a)) > int(peso.call(b)) or (int(peso.call(a)) == int(peso.call(b)) and a < b))
+	for cid in orden:
+		var cab: HBoxContainer = HBoxContainer.new()
+		var tit: Label = _rotulo_pz("\n" + String(cid), Color(0.1, 0.9, 1.0), 14)
+		tit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cab.add_child(tit)
+		_lista_comprobar.add_child(cab)
+		for h in por[cid]:
+			var f: HBoxContainer = HBoxContainer.new()
+			var g: String = String(h["gravedad"])
+			var t: Label = _rotulo_pz("%s %s%s" % [{"ERROR": "✖ ERROR", "AVISO": "⚠ AVISO"}.get(g, "· NOTA"), ("línea %d: " % int(h["linea"])) if int(h["linea"]) > 0 else "", String(h["texto"])],
+				{"ERROR": Color(1.0, 0.5, 0.45), "AVISO": Color(0.95, 0.8, 0.4)}.get(g, Color(0.75, 0.75, 0.75)), 12)
+			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			f.add_child(t)
+			var cid_h: String = String(cid)
+			var n_h: int = int(h["linea"])
+			_boton(f, "Abrir en el editor", func() -> void:
+				_dlg_comprobar.hide()
+				_editar_plantilla(cid_h, n_h), "Abre «%s» en el editor de plantillas%s." % [cid_h, (", en la línea %d" % n_h) if n_h > 0 else ""])
+			_lista_comprobar.add_child(f)
+	if orden.is_empty():
+		_lista_comprobar.add_child(_rotulo_pz("✔ Ninguna plantilla tiene nada que decir.", Color(0.6, 0.9, 0.6), 14))
+	if DisplayServer.get_name() != "headless":
+		_dlg_comprobar.popup_centered()
+	_decir("Comprobadas %d plantillas: %d ERROR, %d AVISO, %d NOTA." % [int(_comprobacion["n"]), int(c["ERROR"]), int(c["AVISO"]), int(c["NOTA"])])
+	return _comprobacion
 
 
 # --- «Jugar desde aquí» (3/12) ---
@@ -2724,10 +3054,11 @@ func _hacer_exportar(probar: bool, sustituir: bool = false) -> void:
 		for ap in res["apartados"]:
 			nombres_ap.append(String(ap).get_file())
 		txt = "SUSTITUIDO «%s». Lo viejo queda en: %s" % [nombre, ", ".join(nombres_ap)]
+	var de_lote: String = _aviso_lote(nombre)         # 3/12 (fase 4): si el nivel es de un lote, si el lote lo pisaría
 	if load("res://nucleo/niveles.gd").ESCENAS.has(nombre):
-		_decir(txt + ".")
+		_decir(txt + "." + de_lote)
 	else:
-		_decir(txt + ". Para viajar a él desde otro nivel, añade «%s» a Niveles.ESCENAS." % nombre)
+		_decir(txt + ". Para viajar a él desde otro nivel, añade «%s» a Niveles.ESCENAS.%s" % [nombre, de_lote])
 	_sucio = true                  # el resumen pasa a decir que el archivo ya existe
 	if probar:
 		var pid: int = OS.create_process(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), Exportador.ruta_escena(nombre)])
@@ -3358,6 +3689,48 @@ func _refrescar_puzles() -> void:
 			_sucio = true, "Vuelve a las runas del kit elegido en la pestaña Mapa.")
 	_lista_puzles.add_child(fila_k)
 	_boton(_lista_puzles, "Recargar catálogo", _recargar_catalogo, "Vuelve a leer herramientas/generador_mapas/catalogo/*.txt (tras editar una plantilla) y regenera el mapa.")
+	# 3/12 (fase 3): las plantillas se editan, se crean y se comprueban sin salir de la herramienta.
+	var fila_pl: HBoxContainer = HBoxContainer.new()
+	_boton(fila_pl, "Editar plantilla…", func() -> void:
+		if _pz_que == "" or not cat.has(_pz_que):
+			_decir("Elige primero en «Añadir un puzle» (abajo) la plantilla que quieres editar.")
+		else:
+			_editar_plantilla(_pz_que), "Abre en el EDITOR DE PLANTILLAS la plantilla elegida en «Añadir un puzle» (abajo): su texto, lo que tiene mal, una vista previa\ny pinceles para su plano. También se abre desde el panel de una sala («Editar esta plantilla»).")
+	_boton(fila_pl, "Nueva plantilla…", _pedir_nueva_plantilla, "Crea una plantilla NUEVA: pide su id y la abre en el editor con la cabecera mínima (catalogo, titulo, tipo, validacion) y un plano de 7 × 7.\nNo se escribe nada hasta «Guardar».")
+	_boton(fila_pl, "Comprobar plantillas", _comprobar_plantillas, "Comprueba TODO el catálogo como herramientas/comprobar_plantillas.gd (lo mismo, aquí): símbolos, directivas, piezas fuera del plano o sobre pared,\nlíneas que el juego no acepta, a qué no se llega andando, activadores… y enseña el resumen y los hallazgos por plantilla, con «Abrir en el editor».")
+	_lista_puzles.add_child(fila_pl)
+	# 3/12 (fase 3): el rango de DIFICULTAD del reparto automático (`dificultad`, `solo_con_dificultad`).
+	_lista_puzles.add_child(_rotulo_pz("\nDIFICULTAD DEL REPARTO AUTOMÁTICO"))
+	var rango: Vector2i = Generador.rango_dificultad(_par.get("dificultad", []))
+	var fila_d: HBoxContainer = HBoxContainer.new()
+	fila_d.add_child(_rotulo_pz("De", Color(0.92, 0.92, 0.92), 13))
+	var d_min: SpinBox = SpinBox.new()
+	var d_max: SpinBox = SpinBox.new()
+	for sb in [d_min, d_max]:
+		(sb as SpinBox).min_value = 1
+		(sb as SpinBox).max_value = 5
+		(sb as SpinBox).step = 1
+	d_min.value = rango.x if rango.x > 0 else 1
+	d_max.value = rango.y if rango.y > 0 else 5
+	d_min.tooltip_text = "Dificultad MÍNIMA (1 = muy fácil … 5 = muy difícil) de las plantillas que el generador reparte SOLO. Las puestas a mano no se filtran."
+	d_max.tooltip_text = "Dificultad MÁXIMA de las plantillas que el generador reparte solo."
+	fila_d.add_child(d_min)
+	fila_d.add_child(_rotulo_pz("a", Color(0.92, 0.92, 0.92), 13))
+	fila_d.add_child(d_max)
+	var solo_d: CheckBox = CheckBox.new()
+	solo_d.text = "solo con dificultad"
+	solo_d.button_pressed = bool(_par.get("solo_con_dificultad", false))
+	solo_d.tooltip_text = "Marcado: el reparto automático deja fuera las plantillas que no dicen su dificultad (`; dificultad` en su texto).\nDesmarcado: las que no la dicen pasan siempre."
+	fila_d.add_child(solo_d)
+	var aplicar_d: Callable = func() -> void: _poner_dificultad(int(d_min.value), int(d_max.value), solo_d.button_pressed)
+	d_min.value_changed.connect(func(_v: float) -> void: aplicar_d.call())
+	d_max.value_changed.connect(func(_v: float) -> void: aplicar_d.call())
+	solo_d.toggled.connect(func(_si: bool) -> void: aplicar_d.call())
+	_lista_puzles.add_child(fila_d)
+	var n_con: int = 0
+	for cid_d in cat:
+		n_con += 1 if int(cat[cid_d].get("dificultad", 0)) > 0 else 0
+	_lista_puzles.add_child(_rotulo_pz("Solo filtra lo que el generador reparte solo (con `v: 2`). %d de %d plantillas dicen su dificultad; las demás pasan siempre, salvo con «solo con dificultad»." % [n_con, cat.size()], Color(0.75, 0.75, 0.75), 12))
 	_lista_puzles.add_child(_rotulo_pz("\nAÑADIR UN PUZLE"))
 	# Buscador (24/11): filtra por título, id y lo que pide. «Incluir los que no se resuelven» = la búsqueda a mano para lo que pide runas que aún no hay.
 	var busca: LineEdit = LineEdit.new()
@@ -3389,7 +3762,8 @@ func _refrescar_puzles() -> void:
 				fuera += 1
 				continue
 			var val: String = String(e.get("validacion", "pendiente"))
-			que.add_item("%s %s%s%s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), "" if vale else "⚠ ", "⚔ " if Catalogo.es_combate(e) else "", String(e["titulo"])])      # ⚔ = sala de combate (30/11)
+			que.add_item("%s %s%s%s%s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), "" if vale else "⚠ ", "⚔ " if Catalogo.es_combate(e) else "", String(e["titulo"]),      # ⚔ = sala de combate (30/11)
+				(" · dif. %d" % int(e.get("dificultad", 0))) if int(e.get("dificultad", 0)) > 0 else ""])                                                                       # 3/12: y su dificultad
 			que.set_item_metadata(que.item_count - 1, String(cid))
 			var nec: String = Catalogo.necesita_dicho(e)
 			que.set_item_tooltip(que.item_count - 1, "%s · tipo «%s» · necesita %s · %d × %d casillas\nPlaytest: %s%s%s" % [String(cid), String(e["tipo"]),
@@ -3465,6 +3839,8 @@ func _fila_puzle(sid: int, cid: String, a_mano: bool, bien: bool) -> Control:
 		titulo = "⚠ " + titulo + " (pide " + Catalogo.necesita_dicho(cat[cid]) + ")"
 	if cat.has(cid):
 		titulo = String(Catalogo.MARCA_VALIDACION.get(String(cat[cid].get("validacion", "pendiente")), "○")) + " " + titulo
+		if int(cat[cid].get("dificultad", 0)) > 0:
+			titulo += " · dif. %d" % int(cat[cid]["dificultad"])          # 3/12 (fase 3)
 	var sala_txt: String = "Sala %d" % sid
 	for s in _mapa["salas"]:
 		if int(s["id"]) == sid:
@@ -3494,6 +3870,25 @@ func _cambiar_runa(r: String, si: bool) -> void:
 	var iguales: bool = actuales.size() == del_kit.size() and actuales.all(func(x) -> bool: return del_kit.has(x))
 	_par["runas"] = "" if iguales else ",".join(PackedStringArray(actuales))
 	_sucio = true
+
+
+## 3/12 (fase 3): el rango de dificultad del reparto automático. De 1 a 5 sin «solo con dificultad» = sin filtro (las claves no se guardan).
+func _poner_dificultad(dmin: int, dmax: int, solo: bool) -> void:
+	var a: int = clampi(mini(dmin, dmax), 1, 5)
+	var b: int = clampi(maxi(dmin, dmax), 1, 5)
+	var antes: String = var_to_str([_par.get("dificultad"), _par.get("solo_con_dificultad")])
+	if a == 1 and b == 5 and not solo:
+		_par.erase("dificultad")
+	else:
+		_par["dificultad"] = [a, b]
+	if solo:
+		_par["solo_con_dificultad"] = true
+	else:
+		_par.erase("solo_con_dificultad")
+	if var_to_str([_par.get("dificultad"), _par.get("solo_con_dificultad")]) == antes:
+		return
+	_sucio = true
+	_decir("Reparto automático: %s%s." % ["cualquier dificultad" if a == 1 and b == 5 else "dificultad de %d a %d" % [a, b], ", solo plantillas que dicen su dificultad" if solo else ""])
 
 
 func _pz_anadir() -> void:
@@ -3593,7 +3988,8 @@ func _fin_hornear() -> void:
 ## 2/12: ¿es un mapa temporal o una copia de seguridad? Esos no se ofrecen en «Abrir mapa generado»: los temporales son los de los comprobadores
 ## (`CatComp<pid>_P<n>`, `CatDemo…`) y las copias las deja el exportador al sobrescribir (`<Nombre>_copia_<fecha>`).
 func _es_temporal_o_copia(nombre: String) -> bool:
-	return nombre.contains("_copia_") or nombre.begins_with("CatComp") or nombre.begins_with("CatDemo") or nombre.begins_with(PREFIJO_JUGAR)     # 3/12: y la copia de «Jugar desde aquí»
+	return nombre.contains("_copia_") or nombre.begins_with("CatComp") or nombre.begins_with("CatDemo") or nombre.begins_with(PREFIJO_JUGAR) \
+		or nombre.begins_with(EditorPlantilla.PREFIJO_PRUEBA) or nombre.begins_with("Tmp")      # 3/12: y los temporales (Tmp…: «Jugar desde aquí», «Probar esta plantilla», pruebas)
 
 
 ## Los mapas que exportó esta herramienta y se pueden abrir: sin copias ni temporales, el más recientemente modificado primero.
@@ -4171,3 +4567,241 @@ func _lugar_poner(cid: String, sala: int) -> void:
 	var aviso_t: String = "" if (r.size.x >= tl.x and r.size.y >= tl.y) else " La sala (%d × %d) es más pequeña que el lugar (%d × %d): se excava alrededor; si no cabe, lo dice el aviso de la derecha." % [r.size.x, r.size.y, tl.x, tl.y]
 	_decir("Lugar «%s» pedido en la sala %d.%s" % [cid, sala, aviso_t])
 	_sucio = true
+
+
+# =====================================================================================================================
+#  Fase 4 (3/12): «Regenerar niveles…» y los lotes al exportar
+# =====================================================================================================================
+
+const ESTADOS_REGEN: Dictionary = {"igual": ["= igual", Color(0.6, 0.85, 0.6)], "cambia": ["≠ cambia", Color(0.95, 0.8, 0.4)], "huerfanos": ["⚠ huérfanos", Color(1.0, 0.6, 0.3)],
+	"nuevo": ["+ nuevo", Color(0.5, 0.8, 1.0)], "a_mano": ["✋ hecho a mano", Color(0.75, 0.75, 0.75)], "error": ["✖ error", Color(1.0, 0.45, 0.4)]}
+const SE_ESCRIBEN: Array[String] = ["nuevo", "cambia", "huerfanos"]
+
+
+## Al exportar: si el nivel es de un LOTE, comprueba (sin escribir nada, `exportar_lote` con "escribir": false) qué haría el lote con él. El texto para la barra.
+func _aviso_lote(nombre: String) -> String:
+	_ultimo_lote = {}
+	var b: Dictionary = Lotes.buscar_nivel(nombre)
+	if b.is_empty():
+		return ""
+	var r: Dictionary = Lotes.exportar_lote(String(b["lote"]), {"escribir": false, "solo": nombre})
+	var inf: Dictionary = (r["niveles"] as Array)[0] if not (r["niveles"] as Array).is_empty() else {}
+	_ultimo_lote = {"lote": String(b["lote"]), "estado": String(inf.get("estado", "error")), "resumen": inf.get("resumen", [])}
+	match String(_ultimo_lote["estado"]):
+		"igual":
+			return " Es del lote «%s»: comprobado, al regenerar el lote tus retoques mandan y lo deja igual." % String(b["lote"])
+		"error":
+			return " Es del lote «%s», pero no se ha podido comprobar qué haría el lote: %s" % [String(b["lote"]), String(inf.get("error", "?"))]
+	return " OJO: es del lote «%s» y regenerar el lote lo CAMBIARÍA (%s): mira «Regenerar niveles…» antes de regenerarlo." % [String(b["lote"]), "; ".join(PackedStringArray(Array(inf.get("resumen", [])).slice(0, 2)))]
+
+
+func _montar_regenerar() -> void:
+	_dlg_regen = AcceptDialog.new()
+	_dlg_regen.title = "Regenerar niveles"
+	_dlg_regen.ok_button_text = "Cerrar"
+	var caja: VBoxContainer = VBoxContainer.new()
+	caja.custom_minimum_size = Vector2(1100, 620)
+	caja.add_child(_rotulo_pz("Comprueba los niveles generados con el código de hoy SIN ESCRIBIR NADA: «igual» = no cambia; «cambia» = cambiaría (y qué); «huérfanos» = hay retoques que ya no encajan;\n«nuevo» = el lote lo pide y aún no existe; «hecho a mano» = adoptado, no se toca. Los retoques de cada .txt mandan. Marca los que quieras reescribir (queda copia).", Color(0.85, 0.85, 0.85), 12))
+	var fila: HBoxContainer = HBoxContainer.new()
+	var r_n: Label = _rotulo_pz("Niveles:", Color(0.92, 0.92, 0.92), 13)
+	r_n.autowrap_mode = TextServer.AUTOWRAP_OFF
+	fila.add_child(r_n)
+	_regen_lote = OptionButton.new()
+	_regen_lote.tooltip_text = "Todos los niveles generados, o solo los de un lote (herramientas/generador_mapas/lotes/<lote>.json)."
+	fila.add_child(_regen_lote)
+	_regen_btn_comprobar = _boton(fila, "Comprobar", func() -> void: _regen_empezar(String(_regen_lote.get_item_metadata(_regen_lote.selected))),
+		"Vuelve a construir cada nivel en memoria y lo compara con su .txt. No escribe ningún nivel (solo el informe output/regenerar_niveles_<fecha>.md).\nTarda (un nivel por fotograma): puedes seguir usando la herramienta mientras tanto.")
+	_regen_barra = ProgressBar.new()
+	_regen_barra.custom_minimum_size = Vector2(220, 0)
+	_regen_barra.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	fila.add_child(_regen_barra)
+	_regen_estado = _rotulo_pz("", Color(0.9, 0.78, 0.4), 13)
+	_regen_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fila.add_child(_regen_estado)
+	_regen_btn_escribir = _boton(fila, "Escribir los marcados", _pedir_escribir_marcados, "Reescribe los niveles marcados (antes pide confirmación). Lo anterior queda copiado en output/copias_niveles/<fecha>/.")
+	caja.add_child(fila)
+	var scroll: ScrollContainer = ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_regen_lista = VBoxContainer.new()
+	_regen_lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_regen_lista)
+	caja.add_child(scroll)
+	_dlg_regen.add_child(caja)
+	add_child(_dlg_regen)
+	_regen_confirmar = ConfirmationDialog.new()
+	_regen_confirmar.title = "Escribir niveles"
+	_regen_confirmar.ok_button_text = "Escribir"
+	_regen_confirmar.cancel_button_text = "Cancelar"
+	_regen_confirmar.confirmed.connect(_escribir_marcados)
+	add_child(_regen_confirmar)
+
+
+func _abrir_regenerar() -> void:
+	if _dlg_regen == null:
+		_montar_regenerar()
+	var antes: String = String(_regen_lote.get_item_metadata(_regen_lote.selected)) if _regen_lote.item_count > 0 else ""
+	_regen_lote.clear()
+	_regen_lote.add_item("Todos los niveles generados")
+	_regen_lote.set_item_metadata(0, "")
+	for l in Lotes.lotes():
+		_regen_lote.add_item("Lote «%s»" % l)
+		_regen_lote.set_item_metadata(_regen_lote.item_count - 1, l)
+		if l == antes:
+			_regen_lote.select(_regen_lote.item_count - 1)
+	_pintar_regen()
+	if DisplayServer.get_name() != "headless":
+		_dlg_regen.popup_centered()
+
+
+## Empieza a comprobar (modo COMPROBAR: no escribe niveles). Los mismos niveles que `Lotes.regenerar_todos` (todos los .txt con la marca del generador, sin copias,
+## y los de los lotes que aún no tienen .txt; con `lote`, solo los suyos). `solo`: limita a esos nombres (la prueba). Avanza un nivel por fotograma (`_regen_paso`).
+func _regen_empezar(lote: String, solo: Array = []) -> void:
+	if _dlg_regen == null:
+		_montar_regenerar()
+	Catalogo.recargar()
+	var de_lote: Dictionary = {}
+	for l in Lotes.lotes():
+		if lote != "" and l != lote:
+			continue
+		var lt: Dictionary = Lotes.leer_lote(l)
+		for e in lt.get("niveles", []):
+			de_lote[String(e["nombre"])] = [e, lt]
+	var nombres: Array = []
+	if lote != "":
+		nombres = de_lote.keys()
+	else:
+		for f in DirAccess.get_files_at(Exportador.DIR_MAPAS):
+			var fs: String = String(f)
+			if fs.ends_with(".txt") and not fs.contains("_copia_") and FileAccess.get_file_as_string(Exportador.DIR_MAPAS + fs).contains(Exportador.MARCA):
+				nombres.append(fs.get_basename())
+		for n in de_lote:
+			if not nombres.has(n):
+				nombres.append(n)
+	if not solo.is_empty():
+		nombres = nombres.filter(func(n: String) -> bool: return solo.has(n))
+	nombres.sort()
+	_regen_cola = []
+	for n in nombres:
+		_regen_cola.append([n] + (de_lote[n] if de_lote.has(n) else [{"nombre": n, "desde": "mapa"}, {}]))
+	_regen_total = _regen_cola.size()
+	_regen_res = {"niveles": [], "cuenta": {}, "informe": "", "escritos": [], "errores": [], "escribir": false}
+	_regen_marcados = {}
+	_pintar_regen()
+	_decir("Comprobando %d niveles (sin escribir nada)…" % _regen_total)
+
+
+## Un nivel de la cola: se construye en memoria con `Lotes.construir` (lo mismo que hace `regenerar_todos`) y se apunta su estado.
+func _regen_paso() -> void:
+	var x: Array = _regen_cola.pop_front()
+	var inf: Dictionary = Lotes.construir(x[1], x[2], {})
+	inf["mapa"] = {}                            # no hace falta guardarlo: al escribir se vuelve a construir
+	(_regen_res["niveles"] as Array).append(inf)
+	_regen_res["cuenta"][inf["estado"]] = int(_regen_res["cuenta"].get(inf["estado"], 0)) + 1
+	if _regen_cola.is_empty():
+		_regen_res["informe"] = Lotes.escribir_informe(_regen_res)
+		_decir("Comprobados %d niveles: %s. Informe: %s" % [_regen_total, _texto_cuenta(_regen_res["cuenta"]), String(_regen_res["informe"])])
+	_pintar_regen()
+
+
+## Comprueba de una vez (sin repartir en fotogramas): lo usa la prueba.
+func _regen_comprobar_ya(lote: String, solo: Array = []) -> Dictionary:
+	_regen_empezar(lote, solo)
+	while not _regen_cola.is_empty():
+		_regen_paso()
+	return _regen_res
+
+
+func _texto_cuenta(cuenta: Dictionary) -> String:
+	var p: PackedStringArray = PackedStringArray()
+	for k in cuenta:
+		p.append("%d %s" % [int(cuenta[k]), String(ESTADOS_REGEN.get(k, [k])[0]).substr(2)])
+	return ", ".join(p)
+
+
+func _pintar_regen() -> void:
+	if _regen_lista == null:
+		return
+	_vaciar(_regen_lista)
+	var hechos: int = (_regen_res.get("niveles", []) as Array).size()
+	_regen_barra.max_value = maxi(1, _regen_total)
+	_regen_barra.value = hechos
+	_regen_barra.visible = _regen_total > 0
+	_regen_btn_comprobar.disabled = not _regen_cola.is_empty()
+	_regen_btn_escribir.disabled = not _regen_cola.is_empty() or _regen_marcados.is_empty()
+	_regen_btn_escribir.text = "Escribir los marcados (%d)" % _regen_marcados.size()
+	if not _regen_cola.is_empty():
+		_regen_estado.text = "Comprobando… %d de %d (sin escribir nada)" % [hechos, _regen_total]
+	elif _regen_total > 0:
+		_regen_estado.text = "%d niveles: %s" % [_regen_total, _texto_cuenta(_regen_res.get("cuenta", {}))]
+	else:
+		_regen_estado.text = "Pulsa «Comprobar»."
+	for inf in _regen_res.get("niveles", []):
+		var nombre: String = String(inf["nombre"])
+		var est: String = String(inf["estado"])
+		var f: HBoxContainer = HBoxContainer.new()
+		var cb: CheckBox = CheckBox.new()
+		cb.button_pressed = _regen_marcados.has(nombre)
+		cb.disabled = not SE_ESCRIBEN.has(est)
+		cb.tooltip_text = "Márcalo para reescribirlo con «Escribir los marcados»." if not cb.disabled else "No hay nada que escribir (%s)." % String(ESTADOS_REGEN.get(est, [est])[0])
+		cb.toggled.connect(func(si: bool) -> void:
+			if si:
+				_regen_marcados[nombre] = true
+			else:
+				_regen_marcados.erase(nombre)
+			_regen_btn_escribir.disabled = _regen_marcados.is_empty() or not _regen_cola.is_empty()
+			_regen_btn_escribir.text = "Escribir los marcados (%d)" % _regen_marcados.size())
+		cb.set_meta("nivel", nombre)
+		f.add_child(cb)
+		var bn: Button = _boton(f, nombre, func() -> void: _abrir_nivel_regen(nombre), "Abre «%s» en la herramienta (sus parámetros y retoques, como «Abrir mapa generado»)." % nombre)
+		bn.flat = true
+		bn.custom_minimum_size = Vector2(260, 0)
+		bn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		var ce: Array = ESTADOS_REGEN.get(est, [est, Color.WHITE])
+		var le: Label = _rotulo_pz(String(ce[0]), ce[1], 13)
+		le.custom_minimum_size = Vector2(120, 0)
+		f.add_child(le)
+		var res: PackedStringArray = PackedStringArray(inf.get("resumen", []))
+		if String(inf.get("lote", "")) != "":
+			res.insert(0, "lote «%s»" % String(inf["lote"]))
+		if est == "error":
+			res.append(String(inf.get("error", "")))
+		var lr: Label = _rotulo_pz(" · ".join(res), Color(0.85, 0.85, 0.85), 12)
+		lr.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		f.add_child(lr)
+		_regen_lista.add_child(f)
+
+
+func _abrir_nivel_regen(nombre: String) -> void:
+	if not FileAccess.file_exists(Exportador.ruta_mapa(nombre)):
+		_decir("«%s» todavía no tiene .txt (es un nivel nuevo del lote): no hay nada que abrir." % nombre)
+		return
+	if _abrir_mapa(nombre) and _dlg_regen != null:
+		_dlg_regen.hide()
+
+
+func _pedir_escribir_marcados() -> void:
+	if _regen_marcados.is_empty():
+		_decir("No hay ningún nivel marcado.")
+		return
+	_regen_confirmar.dialog_text = "Se reescriben %d nivel%s: %s.\nLo anterior (su .txt y su escena) queda copiado en %s." % [_regen_marcados.size(), "" if _regen_marcados.size() == 1 else "es",
+		", ".join(PackedStringArray(_regen_marcados.keys())), Lotes.dir_copias()]
+	_regen_confirmar.popup_centered()
+
+
+## Escribe los marcados: cada uno se vuelve a construir (con lo que haya en disco ahora) y se escribe con `Lotes.escribir_nivel` (copia en output/copias_niveles/).
+func _escribir_marcados() -> Dictionary:
+	var res: Dictionary = {"escritos": [], "errores": []}
+	for nombre in _regen_marcados.keys():
+		var b: Dictionary = Lotes.buscar_nivel(String(nombre))
+		var inf: Dictionary = Lotes.construir(b["entrada"], Lotes.leer_lote(String(b["lote"])), {}) if not b.is_empty() else Lotes.construir({"nombre": String(nombre), "desde": "mapa"}, {}, {})
+		var w: Dictionary = Lotes.escribir_nivel(inf)
+		if bool(w["ok"]):
+			(res["escritos"] as Array).append_array(w["escritos"])
+		else:
+			(res["errores"] as Array).append("%s: %s" % [nombre, String(w["error"])])
+	_decir("Escritos %d archivos (copia de lo anterior en %s)%s" % [(res["escritos"] as Array).size(), Lotes.dir_copias(),
+		"" if (res["errores"] as Array).is_empty() else ". ERRORES: " + "; ".join(PackedStringArray(res["errores"]))])
+	_regen_marcados = {}
+	_pintar_regen()
+	return res

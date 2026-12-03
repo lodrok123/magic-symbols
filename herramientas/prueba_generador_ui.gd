@@ -8,6 +8,10 @@ extends SceneTree
 ## 3/12 (FASE 2, «el recorrido lo dibuja Pablo»): `_fase2` maneja el algoritmo «Recorrido», el editor del recorrido (añadir, unir, cierre, borrar, deshacer,
 ## validación en vivo), guardar y abrir recetas y mapas, el plano fijado, «Ver recorrido» y los lugares únicos. Escribe UNA receta temporal
 ## (recetas/PruebaUITmp.json) y la borra. Sin ventana no se ve el lienzo (cajas, líneas, iconos) ni se arrastra con el ratón: se llama a sus funciones.
+## 3/12 (FASE 3, «plantillas que rinden más»): `_fase3` maneja las tres alternativas del panel de sala, «Reflejar» por sala, la dificultad del reparto, el editor de
+## plantillas (texto, hallazgos en vivo, pinceles sobre la vista previa normal y reflejada, guardar, guardar como, nueva, probar, volver) y «Comprobar plantillas»
+## (comparado con el script de consola, que se lanza como otro proceso). Crea plantillas TEMPORALES `zz_prueba_ui_<pid>*` en el catálogo y las borra al acabar,
+## con sus copias de output/copias_plantillas/ y el nivel TmpPlantilla_*. Sin ventana no se ve la vista previa ni las miniaturas (ver captura_generador_fase3.gd).
 ## LO QUE NO SE PUEDE EJERCITAR SIN VENTANA (y no se finge): que el diálogo «Seguir / Cancelar» se vea y se pulse con el ratón (se comprueba su contenido y se
 ## emiten sus señales a mano), que el menú «Abrir» se despliegue de verdad (se emite su `about_to_popup`), el aspecto de la vista y las teclas reales (se le
 ## entrega a la herramienta un `InputEventKey` hecho a mano, pero no pasa por el foco de la ventana).
@@ -45,6 +49,7 @@ func _hacer() -> void:
 	await _recargar_catalogo()
 	await _colores_y_letras()
 	await _fase2()
+	await _fase3()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -797,6 +802,8 @@ func _fase1() -> void:
 	_ui.set("_menu_sala_id", -1)
 	var der: InputEventMouseButton = clic.duplicate()
 	der.button_index = MOUSE_BUTTON_RIGHT
+	# 3/12 (fase 3): el panel de la sala ha crecido (las tres alternativas) y la vista se ha vuelto a encajar: la casilla se busca otra vez.
+	der.position = (vista.get("origen") as Vector2) + (Vector2(_centro(sa)) + Vector2(0.5, 0.5)) * float(vista.get("escala"))
 	vista.call("_gui_input", der)
 	var der_suelta: InputEventMouseButton = der.duplicate()
 	der_suelta.pressed = false
@@ -1297,3 +1304,368 @@ func _fase2() -> void:
 	await _asentar()
 	_ok(_iguales(_receta_ui(), rec_e) and _errores_mapa().is_empty() and Exportador.validar(_ui.get("_mapa")).is_empty(), "desde los desplegables: «Recorrido» + «ejemplo_ruinas» genera sin errores", str(_errores_mapa()))
 	_controles_cuadran("fase 2 · ejemplo_ruinas")
+
+
+# --- fase 3 (3/12): plantillas que rinden más ---
+
+const EditorPlantilla = preload("res://herramientas/generador_mapas/editor_plantilla.gd")
+const DIR_COPIAS_PL: String = "res://output/copias_plantillas/"
+
+
+## La plantilla temporal: 6 × 5 de suelo, asimétrica (un charco en x = 3 de la fila de abajo) para notar el espejo; brasero (letra T) y un bloque (pieza).
+## Sin paredes: así cabe en cualquier sala corriente sin partirla.
+func _texto_zz(cid: String, extra: String = "; espejo no") -> String:
+	return "\n".join(PackedStringArray(["; catalogo " + cid, "; titulo Prueba de la interfaz (temporal)", "; tipo premio", "; validacion pendiente", "; necesita -", "; dificultad 2", extra,
+		"......", "......", "..T...", "......", "...~..", "; pieza blq bloque 4 2 material=piedra"])) + "\n"
+
+
+func _escribir(ruta: String, texto: String) -> void:
+	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
+	f.store_string(texto)
+	f.close()
+
+
+## Borra las plantillas temporales `prefijo*` del catálogo y sus copias, y el nivel de «Probar esta plantilla».
+func _borrar_zz(prefijo: String) -> void:
+	for carpeta in [Catalogo.carpeta, DIR_COPIAS_PL]:
+		var d: DirAccess = DirAccess.open(String(carpeta))
+		if d == null:
+			continue
+		for f in d.get_files():
+			if f.begins_with(prefijo):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(String(carpeta) + f))
+	EditorPlantilla.borrar_temporales()
+	_ui.call("_recargar_catalogo")
+
+
+## La fila `y` del plano en el texto del editor.
+func _fila_texto(ed: Node, y: int) -> String:
+	var filas: Array = ed.call("lineas_del_plano")
+	return (ed.get("codigo") as CodeEdit).get_line(int(filas[y])) if y < filas.size() else ""
+
+
+func _fase3() -> void:
+	var zz: String = "zz_prueba_ui_%d" % OS.get_process_id()
+	_borrar_zz(zz)
+	var ruta_zz: String = Catalogo.carpeta + zz + ".txt"
+	_escribir(ruta_zz, _texto_zz(zz))
+	_ui.call("_recargar_catalogo")
+	_ok(Catalogo.todos().has(zz), "fase 3: plantilla temporal «%s» en el catálogo" % zz)
+	await _limpiar({"algoritmo": "salas", "semilla": 21, "ancho": 64, "alto": 52, "nombre": "PruebaUI", "v": 2, "enemigos": 1.5, "puzles": 2, "charcas": 30})
+	(_ui.get("_par") as Dictionary).erase("receta")
+	(_ui.get("_par") as Dictionary)["solo_aceptados"] = false       # (la temporal está «pendiente»; alguna prueba anterior deja «solo aceptados»)
+	_ui.set("_sucio", true)
+	await _asentar()
+	# 1 · TRES ALTERNATIVAS en el panel de la sala: las tres primeras de `alternativas_para`; un clic pone esa.
+	var sa: int = _sala_con_enemigos()
+	_ui.set("_sala_sel", sa)
+	_ui.call("_refrescar_sala")
+	var gen: RefCounted = _ui.get("_gen")
+	var esperadas: Array = (gen.alternativas_para(sa) as Array).slice(0, 3)
+	var botones: Array = _ui.get("_btns_alt")
+	var tres: Array = (_ui.call("_tres_alternativas", sa) as Array).map(func(d: Dictionary) -> String: return String(d["id"]))
+	var textos_ok: bool = botones.size() == esperadas.size()
+	for i in range(mini(botones.size(), esperadas.size())):
+		textos_ok = textos_ok and String((botones[i] as Button).text).contains(String(Catalogo.todos()[esperadas[i]]["titulo"])) and (botones[i] as Button).icon != null
+	_ok(esperadas.size() > 0 and tres == esperadas and textos_ok, "panel de la sala %d: tres alternativas = las tres primeras de `alternativas_para` (%s), con título y dibujo" % [sa, str(esperadas)], str(tres))
+	_ok(_textos_de(_ui.get("_panel_sala")).contains("TRES ALTERNATIVAS") and _ui.get("_btn_mas") != null and String((botones[0] as Button).text).contains("dificultad"),
+		"…con su rótulo, la dificultad en cada una y «Más…»")
+	var elegir: int = -1
+	for i in range(botones.size()):
+		if not (botones[i] as Button).disabled and elegir < 0:
+			elegir = i
+	if elegir >= 0:
+		var cid_e: String = String(esperadas[elegir])
+		(botones[elegir] as Button).pressed.emit()
+		await _asentar()
+		_ok(String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sa, "")) == cid_e and String((_ui.get("_puzles") as Dictionary).get(sa, "")) == cid_e,
+			"un clic en la alternativa «%s» la pone en la sala %d" % [cid_e, sa])
+	# «Más…»: todas, con las que usa otra sala apagadas y dicho cuál.
+	var mas: MenuButton = _ui.get("_btn_mas")
+	mas.about_to_popup.emit()
+	var pm: PopupMenu = mas.get_popup()
+	var usada_bien: bool = true
+	var n_usadas: int = 0
+	for i in range(pm.item_count):
+		if pm.get_item_text(i).contains("(la usa la sala"):
+			n_usadas += 1
+			usada_bien = usada_bien and pm.is_item_disabled(i)
+	_ok(pm.item_count >= botones.size() and usada_bien, "«Más…» lista %d plantillas; las %d que usa otra sala salen apagadas con «la usa la sala N»" % [pm.item_count, n_usadas])
+	# 2 · REFLEJAR por sala: automático / sí / no escriben `espejos`.
+	_ui.set("_sala_sel", sa)
+	_ui.call("_refrescar_sala")
+	var sel: OptionButton = _ui.get("_sel_espejo")
+	var pz_sa: String = String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sa, ""))
+	var reflejable: bool = Catalogo.todos().has(pz_sa) and Catalogo.se_puede_reflejar(Catalogo.todos()[pz_sa])
+	_ok(sel != null and sel.disabled == not reflejable, "«Reflejar (este ↔ oeste)» de la sala %d: %s («%s»)" % [sa, "encendido" if reflejable else "apagado", pz_sa])
+	if reflejable:
+		var bien_e: bool = true
+		for paso in [[1, true], [2, false], [0, null]]:
+			sel = _ui.get("_sel_espejo")
+			sel.select(int(paso[0]))
+			sel.item_selected.emit(int(paso[0]))
+			await _asentar()
+			var esp: Variant = ((_ui.get("_par") as Dictionary).get("espejos", {}) as Dictionary).get(str(sa))
+			var m_esp: bool = bool(((_ui.get("_mapa") as Dictionary).get("espejos", {}) as Dictionary).get(sa, false))
+			bien_e = bien_e and esp == paso[1] and (paso[1] == null or m_esp == bool(paso[1])) and (_ui.get("_sel_espejo") as OptionButton).selected == int(paso[0])
+		_ok(bien_e and not (_ui.get("_par") as Dictionary).has("espejos"), "los tres estados escriben `espejos` (sí = true y la sala sale reflejada; no = false; automático = sin la clave)")
+	# Una plantilla que NO se refleja (`; espejo no`): el control, apagado y con el motivo.
+	var sz: int = -1
+	for s in (_ui.get("_mapa") as Dictionary)["salas"]:
+		if sz < 0 and int(s["id"]) != sa and ((_ui.get("_gen") as RefCounted).alternativas_para(int(s["id"])) as Array).has(zz):
+			sz = int(s["id"])
+	_ui.call("_accion_sala", sz, "puzle", zz)
+	await _asentar()
+	var puesta_zz: bool = String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sz, "")) == zz
+	_ui.set("_sala_sel", sz)
+	_ui.call("_refrescar_sala")
+	sel = _ui.get("_sel_espejo")
+	_ok(puesta_zz and sel.disabled and sel.tooltip_text.contains("espejo no"), "con una plantilla que no se refleja (`; espejo no`) el control queda apagado y dice por qué (sala %d)" % sz,
+		"puesta %s · %s · avisos %s · par %s" % [str(puesta_zz), sel.tooltip_text, str((_ui.get("_mapa") as Dictionary)["avisos"]), JSON.stringify(_ui.get("_par"))])
+	_ok(_textos_de(_ui.get("_panel_sala")).contains("Editar esta plantilla"), "…y el panel ofrece «Editar esta plantilla»")
+	_ui.call("_accion_sala", sz, "quitar_puzle")
+	await _asentar()
+	# 3 · DIFICULTAD del reparto: 2..2 con «solo con dificultad» → solo la temporal (la única con `; dificultad 2`); 3..3 → ninguna; 1..5 sin «solo» → sin claves.
+	await _limpiar({"algoritmo": "salas", "semilla": 21, "ancho": 64, "alto": 52, "nombre": "PruebaUI", "v": 2, "enemigos": 1.5, "puzles": 2, "charcas": 30, "solo_aceptados": false})
+	var sin_filtro: int = ((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).size()
+	_ui.call("_poner_dificultad", 2, 2, true)
+	await _asentar()
+	var pz2: Dictionary = (_ui.get("_mapa") as Dictionary)["puzles"]
+	var todas_2: bool = not pz2.is_empty()
+	for k in pz2:
+		todas_2 = todas_2 and int(Catalogo.todos().get(String(pz2[k]), {}).get("dificultad", 0)) == 2
+	_ok(todas_2 and var_to_str((_ui.get("_par") as Dictionary).get("dificultad")) == var_to_str([2, 2]), "dificultad 2-2 «solo con dificultad»: el reparto solo pone plantillas de dificultad 2 (%s; sin filtro, %d)" % [str(pz2.values()), sin_filtro],
+		str((_ui.get("_mapa") as Dictionary)["avisos"]))
+	_ui.call("_poner_dificultad", 3, 3, true)
+	await _asentar()
+	_ok(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).is_empty(), "dificultad 3-3 «solo con dificultad»: ninguna plantilla la tiene, el reparto no pone ninguna")
+	_ui.call("_poner_dificultad", 1, 5, false)
+	await _asentar()
+	_ok(not (_ui.get("_par") as Dictionary).has("dificultad") and not (_ui.get("_par") as Dictionary).has("solo_con_dificultad") and ((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).size() == sin_filtro,
+		"de 1 a 5 sin «solo»: sin filtro (las claves se quitan y el reparto vuelve a ser el de antes)")
+	_ok(_textos_de(_ui.get("_lista_puzles")).contains("DIFICULTAD DEL REPARTO") and _textos_de(_ui.get("_lista_puzles")).contains("Comprobar plantillas"), "la pestaña Puzles tiene la dificultad, «Editar plantilla…», «Nueva plantilla…» y «Comprobar plantillas»")
+	await _editor_de_plantillas(zz, ruta_zz)
+	await _comprobar_desde_ui()
+	_borrar_zz(zz)
+	_ok(not FileAccess.file_exists(ruta_zz) and not Catalogo.todos().has(zz), "las plantillas temporales, sus copias y el nivel de prueba se han borrado")
+	_regenerar_niveles()
+
+
+# --- fase 4 (3/12): «Regenerar niveles…» y los lotes al exportar ---
+
+const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
+const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")
+
+
+## Las huellas (fecha y tamaño) de todo lo que hay en las carpetas de niveles y de lotes: para ver que «comprobar» no escribe nada.
+func _huellas() -> Dictionary:
+	var h: Dictionary = {}
+	for carpeta in [Exportador.DIR_MAPAS, Exportador.DIR_ESCENAS, "res://herramientas/generador_mapas/lotes/"]:
+		for f in DirAccess.get_files_at(String(carpeta)):
+			var r: String = String(carpeta) + f
+			h[r] = "%d|%d" % [FileAccess.get_modified_time(r), FileAccess.get_file_as_bytes(r).size()]
+	return h
+
+
+func _borrar_nivel_tmp(nombre: String) -> void:
+	for carpeta in [Exportador.DIR_MAPAS, Exportador.DIR_ESCENAS, Lotes.dir_copias()]:
+		if not DirAccess.dir_exists_absolute(String(carpeta)):
+			continue
+		for f in DirAccess.get_files_at(String(carpeta)):
+			if String(f).begins_with(nombre) or String(f).begins_with("Prueba" + nombre):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(String(carpeta) + f))
+
+
+func _regenerar_niveles() -> void:
+	var tmp: String = "TmpRegen%d" % OS.get_process_id()
+	_borrar_nivel_tmp(tmp)
+	var m: Dictionary = Generador.new().generar({"algoritmo": "salas", "semilla": 3, "ancho": 30, "alto": 26, "nombre": tmp, "v": 2})
+	var ex: Dictionary = Exportador.exportar(m)
+	var ruta: String = Exportador.ruta_mapa(tmp)
+	_ok(bool(ex["ok"]), "fase 4: nivel temporal %s exportado" % tmp, String(ex.get("error", "")))
+	# Un retoque «a mano» del .txt que el generador no reproduce: al regenerarlo, cambia.
+	var lineas: PackedStringArray = FileAccess.get_file_as_string(ruta).split("\n")
+	for i in range(1, lineas.size()):
+		if lineas[i].begins_with(";"):
+			break
+		var k: int = lineas[i].find(".")
+		if k >= 0:
+			lineas[i] = lineas[i].substr(0, k) + "#" + lineas[i].substr(k + 1)
+			break
+	_escribir(ruta, "\n".join(lineas))
+	var tocado: String = FileAccess.get_file_as_string(ruta)
+	_ui.call("_abrir_regenerar")
+	var antes: Dictionary = _huellas()
+	var lotes: PackedStringArray = Lotes.lotes()
+	var de_lote: Array = []
+	if not lotes.is_empty():
+		for e in Lotes.leer_lote(lotes[0]).get("niveles", []):
+			if de_lote.size() < 2:
+				de_lote.append(String(e["nombre"]))
+		var r1: Dictionary = _ui.call("_regen_comprobar_ya", lotes[0], de_lote)
+		_ok((r1["niveles"] as Array).size() == de_lote.size() and var_to_str(_huellas()) == var_to_str(antes), "«Regenerar niveles…» en modo COMPROBAR sobre el lote «%s» (%s): da su estado y no escribe nada (huellas iguales)" % [lotes[0], ", ".join(PackedStringArray(de_lote))])
+	var r2: Dictionary = _ui.call("_regen_comprobar_ya", "", [tmp])
+	var est: String = String(((r2["niveles"] as Array)[0] as Dictionary).get("estado", "")) if not (r2["niveles"] as Array).is_empty() else ""
+	_ok(est == "cambia" and FileAccess.get_file_as_string(ruta) == tocado and var_to_str(_huellas()) == var_to_str(antes), "el nivel temporal retocado sale «cambia» (con su resumen) y sigue sin escribirse nada")
+	var lista: VBoxContainer = _ui.get("_regen_lista")
+	var cb: CheckBox = null
+	for c in lista.find_children("*", "CheckBox", true, false):
+		if String((c as CheckBox).get_meta("nivel", "")) == tmp:
+			cb = c
+	_ok(cb != null and not cb.button_pressed and _textos_de(lista).contains("cambia"), "la tabla lo enseña con su estado, SIN marcar")
+	if cb == null:
+		_borrar_nivel_tmp(tmp)
+		return
+	cb.button_pressed = true
+	_ui.call("_pedir_escribir_marcados")
+	var dlg: ConfirmationDialog = _ui.get("_regen_confirmar")
+	_ok(dlg.dialog_text.contains("1 nivel") and dlg.dialog_text.contains("copias_niveles"), "«Escribir los marcados» pide confirmación: cuántos y dónde queda la copia («%s»)" % dlg.dialog_text.split("\n")[0])
+	dlg.hide()
+	var w: Dictionary = _ui.call("_escribir_marcados")
+	var copia: bool = false
+	for f in DirAccess.get_files_at(Lotes.dir_copias()):
+		copia = copia or String(f).begins_with(tmp)
+	_ok((w["errores"] as Array).is_empty() and FileAccess.get_file_as_string(ruta) != tocado and copia, "…y al aceptar escribe el nivel y deja copia del anterior en %s" % Lotes.dir_copias(), str(w["errores"]))
+	_ok(not (_ui.call("_mapas_abribles") as PackedStringArray).has(tmp), "«Abrir mapa generado» no lista el nivel temporal")
+	# (7) Al exportar: un nivel de un lote dice qué haría el lote; uno suelto, nada.
+	if not de_lote.is_empty():
+		var aviso: String = _ui.call("_aviso_lote", String(de_lote[0]))
+		_ok(aviso.contains("lote «%s»" % lotes[0]),"al exportar un nivel del lote «%s» se dice en la barra qué haría el lote con él (%s)" % [lotes[0], String((_ui.get("_ultimo_lote") as Dictionary).get("estado", "?"))])
+	_ok(String(_ui.call("_aviso_lote", tmp)) == "", "…y nada si el nivel no es de ningún lote")
+	_borrar_nivel_tmp(tmp)
+	_ok(not FileAccess.file_exists(ruta), "el nivel temporal y sus copias se han borrado")
+
+
+func _editor_de_plantillas(zz: String, ruta_zz: String) -> void:
+	var ed: Node = _ui.get("_editor_pl")
+	var codigo: CodeEdit = ed.get("codigo")
+	_ok(bool(_ui.call("_editar_plantilla", zz)) and (ed as Control).visible and not (_ui.get("_cuerpo") as Control).visible, "«Editar plantilla» abre el editor en lugar del mapa")
+	_ok(codigo.text == FileAccess.get_file_as_string(ruta_zz) and not bool(ed.call("hay_cambios")), "…con el texto del archivo, sin cambios")
+	var info: Dictionary = (ed.get("mapa") as Dictionary).get("plantilla", {})
+	_ok(String(info.get("error", "x")) == "" and (ed.get("sitio") as Vector2i).x >= 0, "la vista previa monta la plantilla en un mapa de prueba y se sabe dónde ha caído (%s)" % str(ed.get("sitio")), String(info.get("error", "")))
+	# Hallazgos en vivo: con un error escrito, tras el retraso, sale en la lista y su línea se marca.
+	var bien: String = codigo.text
+	codigo.text = bien.replace("; tipo premio", "; tipo raro")
+	codigo.text_changed.emit()
+	await create_timer(0.5).timeout
+	var lista: ItemList = ed.get("lista_hall")
+	var i_err: int = -1
+	for i in range(lista.item_count):
+		if lista.get_item_text(i).contains("raro") and i_err < 0:
+			i_err = i
+	var n_tipo: int = 3
+	_ok(i_err >= 0 and lista.get_item_text(i_err).begins_with("✖") and codigo.get_line_gutter_text(n_tipo - 1, int(ed.get("_gutter"))) == "✖",
+		"al escribir `; tipo raro`, tras el retraso sale «✖ línea 3…» en los hallazgos y la línea queda marcada en el margen")
+	lista.item_selected.emit(i_err)
+	_ok(codigo.get_caret_line() == n_tipo - 1, "un clic en el hallazgo lleva a su línea")
+	var antes_t: int = FileAccess.get_modified_time(ruta_zz)
+	var r_mal: String = ed.call("guardar")
+	_ok(r_mal.begins_with("NO se guarda") and FileAccess.get_file_as_string(ruta_zz) == bien and FileAccess.get_modified_time(ruta_zz) == antes_t, "«Guardar» con errores no escribe y dice por qué («%s»)" % r_mal.left(80))
+	codigo.text = bien
+	ed.call("refrescar_ya")
+	# Pinceles: «#» sobre la casilla (1, 1) del texto.
+	ed.call("elegir_pincel", "#")
+	var c11: Vector2i = ed.call("casilla_en_mapa", Vector2i(1, 1))
+	var filas_m: PackedStringArray = (ed.get("mapa") as Dictionary)["filas"]
+	var era: String = filas_m[c11.y][c11.x] if c11.x >= 0 else "?"
+	ed.call("pintar", c11)
+	_ok(era == "." and _fila_texto(ed, 1) == ".#...." and _fila_texto(ed, 0) == "......", "el pincel «# Pared» sobre la casilla (1, 1) de la vista cambia esa letra del plano en el texto («%s»)" % _fila_texto(ed, 1))
+	codigo.text = bien.replace("; espejo no", "; espejo si")
+	ed.call("refrescar_ya")
+	var cb: CheckBox = ed.get("cb_reflejada")
+	cb.button_pressed = true
+	await _frames(1)
+	var info_r: Dictionary = (ed.get("mapa") as Dictionary).get("plantilla", {})
+	var s_r: Vector2i = ed.get("sitio")
+	# Reflejada, el charco de abajo (x = 3 del texto) se ve en la columna 2 de la plantilla: lo comprobamos en el MAPA, no con la cuenta del editor.
+	var fm: PackedStringArray = (ed.get("mapa") as Dictionary)["filas"]
+	var hueco_visto: bool = s_r.x >= 0 and fm[s_r.y + 4][s_r.x + 2] == "~" and fm[s_r.y + 4][s_r.x + 3] != "~" and fm[s_r.y + 2][s_r.x + 3] == "T"
+	_ok(bool(info_r.get("espejo", false)) and hueco_visto, "«Reflejada»: la vista previa sale en espejo (el charco de x = 3 del texto se ve en la columna 2 y el brasero de x = 2, en la 3)")
+	ed.call("elegir_pincel", "~")
+	var c41: Vector2i = ed.call("casilla_en_mapa", Vector2i(4, 1))
+	ed.call("pintar", c41)
+	_ok(c41 == s_r + Vector2i(1, 1) and _fila_texto(ed, 1) == "....~.", "pintar agua sobre la vista REFLEJADA (columna 1) cambia la casilla espejo del texto, (4, 1) («%s»)" % _fila_texto(ed, 1))
+	ed.call("elegir_pincel", "borrar")
+	ed.call("pintar", ed.call("casilla_en_mapa", Vector2i(4, 3)))
+	_ok(_fila_texto(ed, 3) == ".... .", "«Borrar» pone un espacio («no tocar»)")
+	# Clic sin pincel sobre la pieza: selecciona su línea.
+	cb.button_pressed = false
+	codigo.text = bien
+	ed.call("refrescar_ya")
+	ed.call("elegir_pincel", "")
+	var n_blq: int = int(ed.call("elegir_en", ed.call("casilla_en_mapa", Vector2i(4, 2))))
+	_ok(n_blq > 0 and codigo.get_line(n_blq - 1).begins_with("; pieza blq") and codigo.get_caret_line() == n_blq - 1, "sin pincel, un clic sobre la pieza de la vista previa selecciona su línea `; pieza` (línea %d)" % n_blq)
+	# Guardar sin errores: escribe, hace copia, recarga el catálogo y regenera el mapa.
+	codigo.text = bien.replace("Prueba de la interfaz (temporal)", "Prueba guardada")
+	ed.call("refrescar_ya")
+	_ui.set("_sucio", false)
+	var r_bien: String = ed.call("guardar")
+	var copias: int = 0
+	for f in DirAccess.get_files_at(DIR_COPIAS_PL):
+		copias += 1 if String(f).begins_with(zz) else 0
+	_ok(r_bien == "" and FileAccess.get_file_as_string(ruta_zz) == codigo.text and String(Catalogo.todos()[zz]["titulo"]) == "Prueba guardada" and copias >= 1 and bool(_ui.get("_sucio")),
+		"«Guardar» sin errores escribe, deja copia, recarga el catálogo y pide regenerar el mapa", r_bien)
+	await _asentar()
+	# «Probar esta plantilla»: prepara el nivel temporal y no toca nada más.
+	var t_zz: int = FileAccess.get_modified_time(ruta_zz)
+	var real: String = Exportador.ruta_mapa("PruebaUI")
+	var real_t: int = FileAccess.get_modified_time(real) if FileAccess.file_exists(real) else 0
+	var rp: Dictionary = ed.call("preparar_prueba")
+	var nombre_p: String = String(rp.get("nombre", ""))
+	_ok(bool(rp["ok"]) and FileAccess.file_exists(String(rp["mapa"])) and FileAccess.file_exists(String(rp["escena"])) and nombre_p.begins_with("TmpPlantilla_"), "«Probar esta plantilla» prepara el nivel temporal %s (mapa y escena)" % nombre_p, String(rp.get("error", "")))
+	_ok(FileAccess.get_modified_time(ruta_zz) == t_zz and (not FileAccess.file_exists(real) or FileAccess.get_modified_time(real) == real_t) and bool(_ui.call("_es_temporal_o_copia", nombre_p)) and not (_ui.call("_mapas_abribles") as PackedStringArray).has(nombre_p),
+		"…sin tocar la plantilla ni el nivel real, y «Abrir» no lo lista")
+	EditorPlantilla.borrar_temporales()
+	_ok(not FileAccess.file_exists(String(rp.get("mapa", "x"))) and not FileAccess.file_exists(String(rp.get("escena", "x"))), "`borrar_temporales` (al cerrar la herramienta) quita ese nivel")
+	# «Guardar como nueva…»: no pisa una que existe; con un id nuevo, la crea.
+	var r_como_mal: String = ed.call("guardar_como", zz)
+	var zz_b: String = zz + "_b"
+	var r_como: String = ed.call("guardar_como", zz_b)
+	_ok(r_como_mal.contains("ya hay") and r_como == "" and FileAccess.file_exists(Catalogo.carpeta + zz_b + ".txt") and Catalogo.todos().has(zz_b) and codigo.text.contains("; catalogo " + zz_b) and String(ed.get("id")) == zz_b,
+		"«Guardar como nueva…» no pisa una que existe y con otro id la crea (y el editor sigue con la nueva)", "%s | %s" % [r_como_mal, r_como])
+	# «Nueva plantilla…»: cabecera correcta y plano de 7 × 7; sin errores; aún sin guardar.
+	var zz_c: String = zz + "_c"
+	_ok(bool(_ui.call("_nueva_plantilla", zz_c)), "«Nueva plantilla…» la abre en el editor")
+	var t_nueva: String = codigo.text
+	var plano7: bool = (ed.call("lineas_del_plano") as Array).size() == 7
+	for y in range(7):
+		plano7 = plano7 and _fila_texto(ed, y) == "......."
+	_ok(t_nueva.contains("; catalogo " + zz_c) and t_nueva.contains("; titulo ") and t_nueva.contains("; tipo premio") and t_nueva.contains("; validacion pendiente") and plano7
+		and (ed.call("errores") as PackedStringArray).is_empty() and bool(ed.call("hay_cambios")) and not FileAccess.file_exists(Catalogo.carpeta + zz_c + ".txt"),
+		"…con `; catalogo`, `; titulo`, `; tipo`, `; validacion pendiente` y un plano de 7 × 7, sin errores y sin escribir nada todavía")
+	_ok(String(ed.call("empezar_nueva", zz)).contains("ya hay") and String(ed.get("id")) == zz_c, "no deja crear una nueva con el id de una que existe (y el editor sigue como estaba)")
+	# «Volver al mapa» con cambios sin guardar: pregunta; al aceptar, vuelve.
+	ed.call("pedir_cerrar")
+	var dlg: ConfirmationDialog = ed.get("_dlg_salir")
+	_ok((ed as Control).visible and dlg.dialog_text.contains("sin guardar"), "«Volver al mapa» con cambios sin guardar pregunta antes («%s»)" % dlg.dialog_text.split("\n")[0])
+	dlg.confirmed.emit()
+	dlg.hide()
+	_ok(not (ed as Control).visible and (_ui.get("_cuerpo") as Control).visible and (_ui.get("_pie") as Control).visible, "al aceptar, vuelve al mapa")
+
+
+## «Comprobar plantillas» da lo mismo que herramientas/comprobar_plantillas.gd, lanzado como otro proceso de verdad.
+func _comprobar_desde_ui() -> void:
+	var r: Dictionary = _ui.call("_comprobar_plantillas")
+	var c: Dictionary = r["cuenta"]
+	var mio: String = "%d plantillas, %d ERROR, %d AVISO, %d NOTA" % [int(r["n"]), int(c["ERROR"]), int(c["AVISO"]), int(c["NOTA"])]
+	var salida: Array = []
+	OS.execute(OS.get_executable_path(), ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script", "res://herramientas/comprobar_plantillas.gd"], salida, true)
+	var suyo: String = ""
+	for bloque in salida:
+		for l in String(bloque).split("\n"):
+			if l.begins_with("--- ") and l.contains(" plantillas, "):
+				suyo = l.substr(4, l.find(" (") - 4)
+	_ok(suyo != "" and suyo == mio, "«Comprobar plantillas» da el mismo recuento que el script de consola («%s»)" % mio, "script: «%s»" % suyo)
+	var lista: VBoxContainer = _ui.get("_lista_comprobar")
+	var boton: Button = null
+	for b in lista.find_children("*", "Button", true, false):
+		if (b as Button).text == "Abrir en el editor" and boton == null:
+			boton = b
+	_ok(boton != null and _textos_de(lista).contains("ERROR"), "…con los hallazgos agrupados por plantilla y «Abrir en el editor» en cada uno")
+	if boton != null:
+		boton.pressed.emit()
+		var ed: Control = _ui.get("_editor_pl")
+		_ok(ed.visible and Catalogo.todos().has(String(ed.get("id"))), "«Abrir en el editor» abre esa plantilla («%s»)" % String(ed.get("id")))
+		ed.call("pedir_cerrar")
+		if ed.visible:
+			(ed.get("_dlg_salir") as ConfirmationDialog).confirmed.emit()

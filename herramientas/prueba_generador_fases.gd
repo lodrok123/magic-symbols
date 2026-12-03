@@ -595,3 +595,44 @@ func _independencia() -> void:
 	p6["inicio_en"] = [0, 0]
 	var m6: Dictionary = _gen(p6, {}, foto5)[1]
 	_ok((m6["inicio"] as Vector2i) == (base5["inicio"] as Vector2i) and "\n".join(m6["avisos"]).contains("inicio_en"), "E(5) inicio_en en una pared: se queda donde estaba y se avisa")
+	_fijar_con_barrera()
+
+
+## E(6) (3/12, fallo que encontró la prueba de la interfaz): FIJAR una sala que toca una barrera (el puente 11,5 del claro 2 del bosque 8) no puede quitársela,
+## y después ningún dado la cambia. Antes, las barreras de la tirada no podían tocar una sala fijada y la de la sala desaparecía al fijarla.
+func _fijar_con_barrera() -> void:
+	var mapas: Array = [{"algoritmo": "bosque", "semilla": 8, "ancho": 40, "alto": 40, "claros": 5, "v": 2, "kit": "pruebas", "estilo": "bosque", "barreras": 2,
+		"puzles": 2, "b_precipicio": true, "rio": "ns", "agua": 8, "hierba_alta": 15}]
+	mapas.append_array(MAPAS_E)
+	var probadas: int = 0
+	var mal: Array = []
+	for par_base in mapas:
+		var rb: Array = _gen(par_base)
+		var gb: RefCounted = rb[0]
+		var base: Dictionary = rb[1]
+		var foto: Dictionary = gb.foto_plano()
+		var barreras: Array = _cosas(base, ["puente", "puerta"])
+		for s in base["salas"]:
+			var r: Rect2i = s["rect"]
+			# (las salas con papel de mapa, como el activador de una barrera, lo pierden al fijarse: `_reservada`; como en la interfaz, solo las demás)
+			if not ["", "puzle", "combate"].has(String(s["rol"])) or s.has("activador") or barreras.filter(func(t: String) -> bool: return r.grow(1).has_point(_casilla(t))).is_empty():
+				continue
+			probadas += 1
+			var pf: Dictionary = par_base.duplicate(true)
+			pf["salas_fijas"] = {str(int(s["id"])): gb.fijar_sala(int(s["id"]))}
+			var mf: Dictionary = _gen(pf, {}, foto)[1]
+			var ba: Array = _cosas(base, ["puente", "puerta"]).filter(func(t: String) -> bool: return r.grow(1).has_point(_casilla(t)))
+			var bf: Array = _cosas(mf, ["puente", "puerta"]).filter(func(t: String) -> bool: return r.grow(1).has_point(_casilla(t)))
+			if ba != bf:
+				mal.append("%s %d sala %d: al fijarla, barreras %s → %s" % [String(par_base["algoritmo"]), int(par_base["semilla"]), int(s["id"]), str(ba), str(bf)])
+			# (y, ya fijada, ninguna tirada cambia nada dentro: lo que hay justo fuera de la sala puede vedar un sitio de recolectable al fijarla, no después)
+			var za: Array = _zona(mf, r, true).filter(func(x: String) -> bool: return x.begins_with("o "))
+			for tirada in [{"campamentos": 1}, {"cofres": 1, "enemigos": 1}, {"charcas": 1, "decorado": 1}, {"barreras": 1}, {"puzles": 1}]:
+				var pt: Dictionary = pf.duplicate(true)
+				pt["semillas"] = tirada
+				var mt: Dictionary = _gen(pt, {}, foto)[1]
+				var zb: Array = _zona(mt, r, true).filter(func(x: String) -> bool: return x.begins_with("o "))
+				if za != zb:
+					mal.append("%s %d sala %d con %s: falta %s, sobra %s" % [String(par_base["algoritmo"]), int(par_base["semilla"]), int(s["id"]), str(tirada),
+						str(za.filter(func(x): return not zb.has(x))), str(zb.filter(func(x): return not za.has(x)))])
+	_ok(probadas > 0 and mal.is_empty(), "E(6) fijar una sala con barrera no se la quita y ningún dado se la cambia (%d salas con barrera) %s" % [probadas, str(mal.slice(0, 6))])

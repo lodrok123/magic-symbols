@@ -329,6 +329,8 @@ var _lugares_cache: Dictionary = {}     ## id de plantilla lugar → `Catalogo.r
 ##   `solo_con_dificultad` (bool): con `dificultad`, deja fuera las plantillas que no la declaran.
 var _usadas_barrera: Dictionary = {}    ## 3/12: plantillas ya estampadas como activador de una barrera (con v2 no se repiten en el nivel)
 var _charcas_hechas: Array = []         ## 3/12: casillas de agua de las charcas (su plan; ver `_poner_charcas`)
+var _pasos_barrera: Dictionary = {}     ## 3/12: id de barrera → {tipo, celdas, tapiar} (el paso que cerró; `fijar_sala` lo congela si toca la sala)
+var _barrera_de_fija: bool = false      ## 3/12: se está rehaciendo la barrera congelada de una sala fijada (no cuenta `_toca_fija`)
 ## 3/12: `inicio_en` ([x, y], opcional, cualquier `v`): la S en esa casilla si es suelo libre, sin cambiar nada más (`_mover_inicio`). «Jugar desde esta sala».
 
 
@@ -388,6 +390,8 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	_lugares_cache = {}
 	_usadas_barrera = {}
 	_charcas_hechas = []
+	_pasos_barrera = {}
+	_barrera_de_fija = false
 	var con_receta: bool = p.get("receta") is Dictionary and not (p["receta"] as Dictionary).is_empty()
 	if String(p["algoritmo"]) == ALGORITMO_RECORRIDO:
 		if con_receta:
@@ -3091,6 +3095,9 @@ func _poblar() -> void:
 		if not bool(p["b_braseros"]) and not bool(p["b_placa"]) and not bool(p.get("b_precipicio", false)):
 			avisos.append("Hay barreras pedidas pero ningún activador permitido (braseros o placa) ni precipicios: no se pone ninguna.")
 		else:
+			if _v2() and p.get("salas_fijas") is Dictionary and not (p["salas_fijas"] as Dictionary).is_empty():
+				_barreras_de_fijas(vivas, cueva)            # 3/12: primero las congeladas con las salas fijadas; luego el dado de barreras, desde el principio
+				_dado("barreras")
 			for paso in _pasos_candidatos():
 				if _barreras.size() + barreras_precipicio.size() >= quiero_barreras:
 					break
@@ -4555,12 +4562,73 @@ func _intentar_barrera(paso: Dictionary, n: int, vivas: Array, cueva: bool) -> b
 	if not tap.is_empty() and (_componentes()[1] as Array).size() > 1:
 		g = g0
 		return false
+	var n_b: int = _barreras.size()
+	var n_bp: int = barreras_precipicio.size()
 	if _intentar_barrera_b(paso, n, vivas, cueva):
 		for pu in tap:
 			puertas.erase(pu)
+		# 3/12: el paso que cierra cada barrera, para que `fijar_sala` pueda congelar las que tocan la sala.
+		var nueva: Dictionary = _barreras.back() if _barreras.size() > n_b else (barreras_precipicio.back() if barreras_precipicio.size() > n_bp else {})
+		if not nueva.is_empty():
+			_pasos_barrera[String(nueva["id"])] = {"tipo": String(nueva.get("tipo", "precipicio")), "celdas": _celdas_texto(paso["celdas"]),
+				"tapiar": _celdas_texto(tap.map(func(pu: Dictionary) -> Vector2i: return pu["c"]))}
 		return true
 	g = g0
 	return false
+
+
+## 3/12: casillas ↔ texto «x,y» (lo que `fijar_sala` guarda: cabe en el JSON de la línea `; generador`).
+static func _celdas_texto(celdas: Array) -> Array:
+	var res: Array = []
+	for c in celdas:
+		res.append("%d,%d" % [int(c.x), int(c.y)])
+	return res
+
+
+static func _celdas_de_texto(textos: Variant) -> Array:
+	var res: Array = []
+	if textos is Array:
+		for t in textos:
+			var xy: PackedStringArray = String(t).split(",")
+			if xy.size() == 2:
+				res.append(Vector2i(int(xy[0]), int(xy[1])))
+	return res
+
+
+## 3/12 (v2): las barreras CONGELADAS con las salas fijadas (`salas_fijas[id].barreras`), antes que las de la tirada: una barrera que tocaba la sala al
+## fijarla se rehace en el mismo paso y del mismo tipo (su activador sí puede ir a otra sala libre). Sin esto, fijar una sala le quitaba la barrera (las de
+## la tirada no pueden tocar una sala fijada) y la sala cambiaba al fijarla. Lo que no se puede rehacer se avisa.
+func _barreras_de_fijas(vivas: Array, cueva: bool) -> void:
+	var f: Variant = p.get("salas_fijas", {})
+	if not _v2() or not f is Dictionary:
+		return
+	var ids: Array = (f as Dictionary).keys()
+	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return int(a) < int(b))
+	for k in ids:
+		var fija: Variant = f[k]
+		if not fija is Dictionary or not (fija as Dictionary).get("barreras") is Array:
+			continue
+		for bz in fija["barreras"]:
+			if not bz is Dictionary:
+				continue
+			var celdas: Array = _celdas_de_texto(bz.get("celdas"))
+			if celdas.is_empty():
+				continue
+			var paso: Dictionary = {"celdas": celdas, "puerta": null, "tipo": String(bz.get("tipo", ""))}
+			var tap_c: Array = _celdas_de_texto(bz.get("tapiar"))
+			var tap: Array = []
+			for pu in puertas:
+				if (pu["c"] as Vector2i) == celdas[0] and String(pu["tipo"]) == "paso":
+					paso["puerta"] = pu
+				elif tap_c.has(pu["c"]):
+					tap.append(pu)
+			if not tap.is_empty():
+				paso["tapiar"] = tap
+			_barrera_de_fija = true
+			var hecha: bool = _intentar_barrera(paso, _barreras.size() + barreras_precipicio.size() + 1, vivas, cueva)
+			_barrera_de_fija = false
+			if not hecha:
+				avisos.append("La barrera (%s) de la sala fijada %d en (%d, %d) no se ha podido rehacer: suelta la sala y vuelve a fijarla." % [String(bz.get("tipo", "")), int(k), celdas[0].x, celdas[0].y])
 
 
 func _intentar_barrera_b(paso: Dictionary, n: int, vivas: Array, cueva: bool) -> bool:
@@ -4601,6 +4669,8 @@ func _intentar_barrera_b(paso: Dictionary, n: int, vivas: Array, cueva: bool) ->
 		tipos.append("puente")
 	if bool(p.get("b_precipicio", false)):
 		tipos.append("precipicio")
+	if String(paso.get("tipo", "")) != "":
+		tipos = [String(paso["tipo"])] if tipos.has(String(paso["tipo"])) else []     # 3/12: la barrera congelada de una sala fijada, del mismo tipo
 	if tipos.is_empty():
 		return false
 	var tipo: String = String(tipos[_azar(0, tipos.size() - 1)])
@@ -5331,6 +5401,20 @@ func fijar_sala(id: int) -> Dictionary:
 	var res: Dictionary = semillas_de_sala(id)
 	if puzles_puestos.has(id) and not _puzles_mano.has(id) and not _puzles_mano.has(str(id)) and Catalogo.todos().has(String(puzles_puestos[id])):
 		res["puzle"] = String(puzles_puestos[id])
+	# 3/12: las barreras que tocan la sala (su rectángulo o su anillo de puertas) se congelan con ella: si no, al fijarla desaparecerían (ver `_barreras_de_fijas`).
+	var s: Dictionary = _sala_por_id(id)
+	if _v2() and not s.is_empty():
+		var r: Rect2i = (s["rect"] as Rect2i).grow(1)
+		var bzs: Array = []
+		for b in _barreras + barreras_precipicio:
+			if not _pasos_barrera.has(String(b["id"])):
+				continue
+			for c in b["celdas"]:
+				if r.has_point(c):
+					bzs.append((_pasos_barrera[String(b["id"])] as Dictionary).duplicate(true))
+					break
+		if not bzs.is_empty():
+			res["barreras"] = bzs
 	return res
 
 
@@ -7124,7 +7208,7 @@ static func cofre_de_plantilla(m: Dictionary, sala: Dictionary, cid: String) -> 
 ## ¿Toca la casilla `c` una sala FIJADA (su rectángulo o su anillo de puertas)? Con v2 una barrera no se pone ahí: una tirada de barreras no puede cambiar nada
 ## dentro de una sala fijada (ni tapiar sus puertas ni ahondar un precipicio en ella). Con v1, nunca.
 func _toca_fija(c: Vector2i) -> bool:
-	if not _v2():
+	if not _v2() or _barrera_de_fija:                # 3/12: la barrera congelada de una sala fijada sí va en ella (es suya: ver `_barreras_de_fijas`)
 		return false
 	for s in _vivas():
 		if _fija(int(s["id"])) != null and (s["rect"] as Rect2i).grow(1).has_point(c):
