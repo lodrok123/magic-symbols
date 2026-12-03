@@ -12,6 +12,12 @@ extends SceneTree
 ## plantillas (texto, hallazgos en vivo, pinceles sobre la vista previa normal y reflejada, guardar, guardar como, nueva, probar, volver) y «Comprobar plantillas»
 ## (comparado con el script de consola, que se lanza como otro proceso). Crea plantillas TEMPORALES `zz_prueba_ui_<pid>*` en el catálogo y las borra al acabar,
 ## con sus copias de output/copias_plantillas/ y el nivel TmpPlantilla_*. Sin ventana no se ve la vista previa ni las miniaturas (ver captura_generador_fase3.gd).
+## 3/12 (PASO 2, «una sola biblioteca con filtros»): `_paso2` maneja la BIBLIOTECA (biblioteca.gd): que lo lista todo, que cada faceta filtra y cuenta lo mismo que
+## `Catalogo.valores_de_faceta`, que «sin indicar» no esconde nada, la búsqueda, el orden con sala (= `alternativas_detalle`, y las tres alternativas son sus tres
+## primeros), que poner un puzle, un lugar, un enemigo y un cofre desde ella da lo mismo que el camino de antes (con sala, en la mano y arrastrando), que el pincel solo
+## lleva herramientas, que el editor del recorrido elige la plantilla de una caja con ella y su RENDIMIENTO con 500 plantillas falsas en memoria (copias de las de
+## verdad con otro id; no se escribe nada en catalogo/). UMBRAL de rendimiento: filtrar + preparar las filas que se ven, de media MENOS DE 40 ms por cambio de filtro
+## y ninguno de más de 150 ms (medido el 3/12 en la máquina «pablo»: ver la línea de la prueba). Sin ventana no se ve la lista dibujada (captura_generador_biblioteca.gd).
 ## LO QUE NO SE PUEDE EJERCITAR SIN VENTANA (y no se finge): que el diálogo «Seguir / Cancelar» se vea y se pulse con el ratón (se comprueba su contenido y se
 ## emiten sus señales a mano), que el menú «Abrir» se despliegue de verdad (se emite su `about_to_popup`), el aspecto de la vista y las teclas reales (se le
 ## entrega a la herramienta un `InputEventKey` hecho a mano, pero no pasa por el foco de la ventana).
@@ -52,6 +58,7 @@ func _hacer() -> void:
 	await _fase3()
 	await _paso1()
 	await _paso1b()
+	await _paso2()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -587,12 +594,17 @@ func _recargar_catalogo() -> void:
 	await _asentar()
 	await _asentar()
 	_ok(Catalogo.todos().size() == antes and antes > 0, "recargar el catálogo vuelve a leer las %d plantillas" % antes, str(Catalogo.todos().size()))
-	_ok(pincel.item_count == items_antes, "…y los pinceles de puzle siguen siendo los mismos (%d)" % items_antes)
+	_ok(pincel.item_count == items_antes, "…y los pinceles siguen siendo los mismos (%d)" % items_antes)
 	_ok(pincel.selected == 2 and String(_ui.get("_vista").get("pincel")) == ".", "…y el pincel elegido se conserva")
-	var hay_boton: bool = false
-	for h in (_ui.get("_lista_puzles") as VBoxContainer).get_children():
-		hay_boton = hay_boton or (h is Button and (h as Button).text == "Recargar catálogo")
-	_ok(hay_boton, "la pestaña «Puzles» tiene el botón «Recargar catálogo» (tras regenerar)")
+	# 3/12 (paso 2): «Recargar catálogo» está en el menú «⋯» de la biblioteca (antes, botón suelto de la pestaña «Puzles»): pulsarlo recarga de verdad.
+	var bib: Control = _ui.get("_biblio")
+	var pm: PopupMenu = (bib.get("_menu") as MenuButton).get_popup()
+	var hay_item: bool = pm.get_item_index(0) >= 0 and pm.get_item_text(pm.get_item_index(0)) == "Recargar catálogo"
+	var n_antes: int = (bib.get("entradas") as Array).size()
+	bib.set("entradas", [])
+	pm.id_pressed.emit(0)
+	await _asentar()
+	_ok(hay_item and (bib.get("entradas") as Array).size() == n_antes and n_antes > 0, "el menú «⋯» de la biblioteca tiene «Recargar catálogo» y rehace la biblioteca (%d entradas)" % n_antes)
 	_ok(not (_ui.get("_mapa") as Dictionary).is_empty() and (_ui.get("_mapa") as Dictionary).has("errores"), "el mapa se regenera tras recargar")
 
 
@@ -801,7 +813,7 @@ func _fase1() -> void:
 	await _asentar()
 	_ok(int(_ui.get("_sala_sel")) == sa and int(vista.get("sala_sel")) == sa, "un clic izquierdo con el pincel «ninguno» elige la sala (borde azul)")
 	var panel: String = _textos_de(_ui.get("_panel_sala"))
-	_ok(panel.contains("SALA %d" % sa) and panel.contains("⚄ Dado de la sala") and panel.contains("Otro puzle") and panel.contains("Dejar vacía") and panel.contains("Fijar sala") and panel.contains("Jugar desde aquí"),
+	_ok(panel.contains("SALA %d" % sa) and panel.contains("⚄ Dado de la sala") and panel.contains("Elegir puzle…") and panel.contains("Dejar vacía") and panel.contains("Fijar sala") and panel.contains("Jugar desde aquí"),
 		"el panel «Sala N» tiene sus acciones")
 	# Clic derecho SIN arrastrar: su menú. Con arrastre: no (mueve la vista).
 	_ui.set("_menu_sala_id", -1)
@@ -848,26 +860,29 @@ func _fase1() -> void:
 	_ok(cambio_dentro, "…y sí lo de dentro")
 	_ok(int(((_ui.get("_par") as Dictionary)["tiradas"] as Dictionary)[str(sa)]) == 3 and int(((vista.get("estado_salas") as Dictionary).get(sa, {}) as Dictionary).get("tirada", 0)) == 3,
 		"la tirada queda en `tiradas` y la vista la marca (punto con el 3)")
-	# 7 · «Otro puzle»: pone exactamente la plantilla elegida.
+	# 7 · «Elegir puzle…» (3/12, paso 2: antes «Otro puzle ▾»): la biblioteca, filtrada por «cabe en esta sala»; un clic pone exactamente la plantilla elegida.
 	var sb: int = _sala_con_enemigos([sa])
-	var menu: PopupMenu = PopupMenu.new()
-	_ui.add_child(menu)
-	_ui.call("_llenar_otro_puzle", menu, sb)
+	_ui.call("_elegir_puzle_para", sb)
+	var bib: Control = _ui.get("_biblio")
 	var elegido: String = ""
-	var usadas: Array = ((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).values()
+	var usadas: Array = []
+	var pz_mapa: Dictionary = (_ui.get("_mapa") as Dictionary)["puzles"]
+	for k in pz_mapa:
+		if int(k) != sb:
+			usadas.append(String(pz_mapa[k]))
 	var repite: bool = false
-	for i in menu.item_count:
-		var cid: Variant = menu.get_item_metadata(i)
-		if cid != null and not menu.is_item_disabled(i):
-			repite = repite or usadas.has(String(cid))
-			if elegido == "":
-				elegido = String(cid)
-	_ok(elegido != "" and not repite, "«Otro puzle» de la sala %d ofrece %d plantillas, ninguna de las que usan otras salas" % [sb, menu.item_count])
-	_ok(menu.get_item_text(0).begins_with("✔") or menu.get_item_text(0).begins_with("○") or menu.get_item_text(0).begins_with("✖") or menu.get_item_text(0).length() > 2, "…con su marca de validación delante («%s»)" % menu.get_item_text(0))
-	menu.queue_free()
-	_ui.call("_accion_sala", sb, "puzle", elegido)
+	var vista_b: Array = bib.call("visibles")
+	for en in vista_b:
+		if int(bib.call("usada_en", en)) < 0:
+			repite = repite or usadas.has(String(en["id"]))
+			if elegido == "" and String(en["id"]) != String(pz_mapa.get(sb, "")):
+				elegido = String(en["id"])
+	_ok(elegido != "" and not repite and int(_ui.get("_sala_sel")) == sb, "«Elegir puzle…» de la sala %d: la biblioteca ofrece %d plantillas; las que usan otras salas van marcadas" % [sb, vista_b.size()])
+	_ok(String(bib.call("marcas", vista_b[0])).begins_with("✔") or String(bib.call("marcas", vista_b[0])).begins_with("○") or String(bib.call("marcas", vista_b[0])).begins_with("✎"),
+		"…con su marca de validación delante («%s»)" % String(bib.call("marcas", vista_b[0])))
+	bib.call("elegir", bib.call("entrada", elegido))
 	await _asentar()
-	_ok(String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sb, "")) == elegido and String((_ui.get("_puzles") as Dictionary).get(sb, "")) == elegido, "«Otro puzle» pone exactamente «%s» en la sala %d" % [elegido, sb])
+	_ok(String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sb, "")) == elegido and String((_ui.get("_puzles") as Dictionary).get(sb, "")) == elegido, "un clic en la biblioteca pone exactamente «%s» en la sala %d" % [elegido, sb])
 	# 8 · «Dejar vacía»: ni enemigos, ni charca, ni braseros, ni jarrones.
 	var sc: int = _sala_con_enemigos([sa, sb])
 	_ui.call("_accion_sala", sc, "vaciar")
@@ -1249,15 +1264,13 @@ func _fase2() -> void:
 	await _limpiar({"algoritmo": "pagina", "semilla": 4, "ancho": 60, "alto": 50, "n_salas": 8, "lado_min": 6, "lado_max": 14})
 	var tl: Vector2i = ed.tam_lugar("lugar_carcel_sumicia")
 	_ok(tl.x > 0 and tl.y > 0, "el tamaño de la cárcel (lugar que toma su plano de un mapa a mano) se resuelve: %d × %d" % [tl.x, tl.y])
-	var hay_seccion: bool = false
-	var hay_lugar_en_anadir: bool = false
-	for h in (_ui.get("_lista_puzles") as VBoxContainer).get_children():
-		if h is Label and String((h as Label).text).contains("LUGARES ÚNICOS"):
-			hay_seccion = true
-		if h is OptionButton:
-			for i in range((h as OptionButton).item_count):
-				hay_lugar_en_anadir = hay_lugar_en_anadir or String((h as OptionButton).get_item_metadata(i)) == "lugar_carcel_sumicia"
-	_ok(hay_seccion and not hay_lugar_en_anadir, "pestaña Puzles: sección «LUGARES ÚNICOS» y la cárcel ya no sale en «Añadir un puzle»")
+	# 3/12 (paso 2): los lugares son la clase «Lugar» de la biblioteca (antes, sección «LUGARES ÚNICOS» de la pestaña Puzles); la cárcel no sale entre los puzles.
+	var bib_l: Control = _ui.get("_biblio")
+	bib_l.call("poner_clases", ["lugar"])
+	var en_lugar: bool = (bib_l.call("visibles") as Array).any(func(en: Dictionary) -> bool: return String(en["id"]) == "lugar_carcel_sumicia")
+	bib_l.call("poner_clases", ["puzle"])
+	var en_puzle: bool = (bib_l.call("visibles") as Array).any(func(en: Dictionary) -> bool: return String(en["id"]) == "lugar_carcel_sumicia")
+	_ok(en_lugar and not en_puzle, "biblioteca: la cárcel sale en la clase «Lugar» y no entre los puzles")
 	var grande: int = -1
 	var area: int = 0
 	for s in (_ui.get("_mapa") as Dictionary)["salas"]:
@@ -1265,7 +1278,9 @@ func _fase2() -> void:
 		if String(s["rol"]) == "" and r.size.x * r.size.y > area:
 			area = r.size.x * r.size.y
 			grande = int(s["id"])
-	_ui.call("_lugar_poner", "lugar_carcel_sumicia", grande)
+	# Desde la biblioteca, con la sala elegida (el mismo camino que `_lugar_poner`).
+	_ui.call("_al_clicar_sala", _centro(grande))
+	bib_l.call("elegir", bib_l.call("entrada", "lugar_carcel_sumicia"))
 	await _asentar()
 	var m3: Dictionary = _ui.get("_mapa")
 	var puesto: bool = false
@@ -1274,7 +1289,9 @@ func _fase2() -> void:
 	var dicho: bool = false
 	for a in m3["avisos"]:
 		dicho = dicho or String(a).contains("lugar_carcel_sumicia")
-	_ok(String((_ui.get("_puzles") as Dictionary).get(grande, "")) == "lugar_carcel_sumicia" and (puesto or dicho), "poner la cárcel a mano en la sala %d: %s" % [grande, "puesta" if puesto else "no cabe y el aviso lo dice"])
+	_ok(String((_ui.get("_puzles") as Dictionary).get(grande, "")) == "lugar_carcel_sumicia" and (puesto or dicho), "poner la cárcel desde la biblioteca en la sala %d: %s" % [grande, "puesta" if puesto else "no cabe y el aviso lo dice"])
+	_ui.set("_sala_sel", -1)
+	_ui.call("_refrescar_sala")
 	# 11 · la receta de ejemplo de la demo, en tres semillas.
 	var rec_e: Dictionary = Exportador.leer_receta("ejemplo_ruinas")
 	var an: Dictionary = Gen.call("analizar_receta", rec_e)
@@ -1373,8 +1390,8 @@ func _fase3() -> void:
 	for i in range(mini(botones.size(), esperadas.size())):
 		textos_ok = textos_ok and String((botones[i] as Button).text).contains(String(Catalogo.todos()[esperadas[i]]["titulo"])) and (botones[i] as Button).icon != null
 	_ok(esperadas.size() > 0 and tres == esperadas and textos_ok, "panel de la sala %d: tres alternativas = las tres primeras de `alternativas_para` (%s), con título y dibujo" % [sa, str(esperadas)], str(tres))
-	_ok(_textos_de(_ui.get("_panel_sala")).contains("TRES ALTERNATIVAS") and _ui.get("_btn_mas") != null and String((botones[0] as Button).text).contains("dificultad"),
-		"…con su rótulo, la dificultad en cada una y «Más…»")
+	_ok(_textos_de(_ui.get("_panel_sala")).contains("TRES ALTERNATIVAS") and _ui.get("_btn_elegir_pz") != null and String((botones[0] as Button).text).contains("dificultad"),
+		"…con su rótulo, la dificultad en cada una y «Elegir puzle…» (3/12, paso 2: en lugar de «Más…»)")
 	var elegir: int = -1
 	for i in range(botones.size()):
 		if not (botones[i] as Button).disabled and elegir < 0:
@@ -1385,17 +1402,21 @@ func _fase3() -> void:
 		await _asentar()
 		_ok(String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sa, "")) == cid_e and String((_ui.get("_puzles") as Dictionary).get(sa, "")) == cid_e,
 			"un clic en la alternativa «%s» la pone en la sala %d" % [cid_e, sa])
-	# «Más…»: todas, con las que usa otra sala apagadas y dicho cuál.
-	var mas: MenuButton = _ui.get("_btn_mas")
-	mas.about_to_popup.emit()
-	var pm: PopupMenu = mas.get_popup()
+	# «Elegir puzle…» (3/12, paso 2: lo que era «Más…»): todas las que caben, en el orden de la sala; las que usa otra sala, detrás y con «la usa la sala N».
+	(_ui.get("_btn_elegir_pz") as Button).pressed.emit()
+	var bib3: Control = _ui.get("_biblio")
+	var vista3: Array = bib3.call("visibles")
 	var usada_bien: bool = true
 	var n_usadas: int = 0
-	for i in range(pm.item_count):
-		if pm.get_item_text(i).contains("(la usa la sala"):
+	var vista_usada: bool = false
+	for en in vista3:
+		if int(bib3.call("usada_en", en)) >= 0:
 			n_usadas += 1
-			usada_bien = usada_bien and pm.is_item_disabled(i)
-	_ok(pm.item_count >= botones.size() and usada_bien, "«Más…» lista %d plantillas; las %d que usa otra sala salen apagadas con «la usa la sala N»" % [pm.item_count, n_usadas])
+			vista_usada = true
+			usada_bien = usada_bien and String(bib3.call("texto_ficha", en)).contains("La usa la sala %d" % int(bib3.call("usada_en", en)))
+		else:
+			usada_bien = usada_bien and not vista_usada            # ninguna libre detrás de una usada
+	_ok(vista3.size() >= botones.size() and usada_bien, "«Elegir puzle…» lista %d plantillas; las %d que usa otra sala van detrás y su ficha dice «La usa la sala N»" % [vista3.size(), n_usadas])
 	# 2 · REFLEJAR por sala: automático / sí / no escriben `espejos`.
 	_ui.set("_sala_sel", sa)
 	_ui.call("_refrescar_sala")
@@ -1448,7 +1469,12 @@ func _fase3() -> void:
 	await _asentar()
 	_ok(not (_ui.get("_par") as Dictionary).has("dificultad") and not (_ui.get("_par") as Dictionary).has("solo_con_dificultad") and ((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).size() == sin_filtro,
 		"de 1 a 5 sin «solo»: sin filtro (las claves se quitan y el reparto vuelve a ser el de antes)")
-	_ok(_textos_de(_ui.get("_lista_puzles")).contains("DIFICULTAD DEL REPARTO") and _textos_de(_ui.get("_lista_puzles")).contains("Comprobar plantillas"), "la pestaña Puzles tiene la dificultad, «Editar plantilla…», «Nueva plantilla…» y «Comprobar plantillas»")
+	# 3/12 (paso 2): la dificultad del reparto sigue en la pestaña (plegado de abajo); las acciones del catálogo, en el menú «⋯» de la biblioteca.
+	var acc_menu: PackedStringArray = PackedStringArray()
+	_textos_visibles((_ui.get("_biblio").get("_menu") as MenuButton).get_popup(), acc_menu)
+	var menu_cat: String = "\n".join(acc_menu)
+	_ok(_textos_de(_ui.get("_lista_puzles")).contains("DIFICULTAD DEL REPARTO") and menu_cat.contains("Comprobar plantillas") and menu_cat.contains("Nueva plantilla…") and menu_cat.contains("Recargar catálogo")
+		and menu_cat.contains("editor de plantillas"), "la pestaña Biblioteca tiene la dificultad del reparto; su menú «⋯», recargar, «Nueva plantilla…», «Comprobar plantillas» y abrir en el editor")
 	await _editor_de_plantillas(zz, ruta_zz)
 	await _comprobar_desde_ui()
 	_borrar_zz(zz)
@@ -2052,3 +2078,328 @@ func _paso1b() -> void:
 	_ok(repes.is_empty() and del_plano.is_empty(), "paso 1b: %d iconos (con variantes): ninguno repite letra y color, y ninguno usa g, v, # ni c" % todos.size(), ", ".join(repes + del_plano))
 	_ok(String(_ui.call("clave_icono", {"tipo": "verraco", "id": "x"})) == "verraco" and (consts["ICONOS_VARIANTES"] as Dictionary).has("verraco_madera") and (consts["ICONOS_VARIANTES"] as Dictionary).has("limo_brasa"),
 		"…los dos jabalíes y los limos con costra tienen su variante")
+
+
+# --- paso 2 (3/12): una sola biblioteca con filtros ---
+
+const Biblioteca = preload("res://herramientas/generador_mapas/biblioteca.gd")
+const Gen2 = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
+
+
+func _ids(l: Array) -> Array:
+	return l.map(func(en: Dictionary) -> String: return String(en["id"]))
+
+
+## Quita los valores con 0 (la biblioteca enseña «sin indicar» aunque nadie lo tenga) para comparar con `valores_de_faceta`.
+func _sin_ceros(d: Dictionary) -> Dictionary:
+	var r: Dictionary = {}
+	for k in d:
+		if int(d[k]) > 0:
+			r[String(k)] = int(d[k])
+	return r
+
+
+## La foto de lo que hay puesto a mano y de los objetos del mapa (para comparar el camino de la biblioteca con el de antes).
+func _huella_puesta() -> String:
+	var f: Dictionary = _ui.call("_foto")
+	return var_to_str([f["puzles"], f["anadidos"], _objetos()])
+
+
+func _paso2() -> void:
+	await _limpiar({"algoritmo": "salas", "semilla": 21, "ancho": 64, "alto": 52, "nombre": "PruebaUI", "v": 2, "enemigos": 1.5, "puzles": 2, "charcas": 30, "solo_aceptados": false})
+	(_ui.get("_par") as Dictionary).erase("receta")
+	_ui.set("_sala_sel", -1)
+	_ui.set("_sucio", true)
+	await _asentar()
+	_ui.call("_refrescar_sala")
+	var bib: Control = _ui.get("_biblio")
+	var cat: Dictionary = Catalogo.todos()
+	var niveles: Array = _ui.call("_niveles_juego")
+	# 1 · lo lista TODO: catálogo + campamento + jefes + enemigos + cofres + barril + una salida por nivel.
+	var total: int = cat.size() + 1 + Gen2.JEFES.size() + Gen2.ORDEN_ENEMIGOS.size() + Gen2.ORDEN_COFRES.size() + 1 + niveles.size()
+	bib.call("poner_solo_kit", false)
+	bib.call("poner_clases", [])
+	bib.call("poner_busca", "")
+	bib.set("filtro", {})
+	bib.call("filtrar")
+	_ok((bib.get("entradas") as Array).size() == total and (bib.call("visibles") as Array).size() == total,
+		"paso 2: la biblioteca lista todo: %d = %d plantillas + campamento + %d jefes + %d enemigos + %d cofres + barril + %d salidas" % [total, cat.size(), Gen2.JEFES.size(), Gen2.ORDEN_ENEMIGOS.size(), Gen2.ORDEN_COFRES.size(), niveles.size()],
+		str((bib.call("visibles") as Array).size()))
+	# 2 · las facetas plegadas al empezar, y solo las de la clase elegida.
+	var nueva: Control = Biblioteca.new()
+	root.add_child(nueva)
+	nueva.call("poner_catalogo", cat, niveles)
+	var plegadas: bool = true
+	for f in (nueva.get("_plegables") as Dictionary):
+		plegadas = plegadas and bool(((nueva.get("_plegables") as Dictionary)[f] as FoldableContainer).folded)
+	nueva.call("poner_clases", ["enemigo"])
+	var vis_en: Array = nueva.call("facetas_visibles")
+	nueva.call("poner_clases", ["puzle"])
+	var vis_pz: Array = nueva.call("facetas_visibles")
+	_ok(plegadas and (nueva.get("clases") as Array) == ["puzle"] and vis_en == ["familia", "bioma"] and vis_pz.has("elementos") and vis_pz.has("tipo") and not vis_en.has("tipo"),
+		"al empezar: clase «Puzle», todas las facetas plegadas; con «Enemigo» solo familia y bioma; con «Puzle», también tipo, elementos…", "%s / %s" % [str(vis_en), str(vis_pz)])
+	nueva.queue_free()
+	# 3 · cada faceta: su recuento = `valores_de_faceta` (con puzle + lugar = todo el catálogo, sin «solo con el kit») y al marcar un valor quedan justo esas.
+	bib.call("poner_clases", ["puzle", "lugar"])
+	var rec: Dictionary = bib.call("recuentos")
+	var mal_rec: PackedStringArray = PackedStringArray()
+	var mal_fil: PackedStringArray = PackedStringArray()
+	for f in ["tipo", "familia", "elementos", "bioma", "dificultad", "validacion", "solo_mano"]:
+		var suyo: Dictionary = _sin_ceros(rec.get(f, {}))
+		var del_cat: Dictionary = Catalogo.valores_de_faceta(f)
+		if JSON.stringify(suyo, "", true) != JSON.stringify(_sin_ceros(del_cat), "", true):       # (claves ordenadas: el orden de llegada no cuenta)
+			mal_rec.append("%s: %s ≠ %s" % [f, JSON.stringify(suyo, "", true), JSON.stringify(_sin_ceros(del_cat), "", true)])
+		for v in suyo:
+			bib.call("poner_filtro", f, [v])
+			var quedan: Array = bib.call("visibles")
+			var todas_pasan: bool = quedan.all(func(en: Dictionary) -> bool: return Catalogo.pasa_facetas(en["e"], {f: [v]}))
+			if quedan.size() != int(suyo[v]) or not todas_pasan:
+				mal_fil.append("%s=%s: %d (esperadas %d)" % [f, v, quedan.size(), int(suyo[v])])
+			bib.call("poner_filtro", f, [])
+	_ok(mal_rec.is_empty(), "las 7 facetas del catálogo cuentan lo mismo que `Catalogo.valores_de_faceta` (tipo, familia, elementos, bioma, dificultad, validación, solo a mano)", "; ".join(mal_rec))
+	_ok(mal_fil.is_empty(), "…y marcar cualquiera de sus valores deja justo esas plantillas (y todas pasan `Catalogo.pasa_facetas`)", "; ".join(mal_fil))
+	var t_sum: int = 0
+	for v in (rec.get("tamano", {}) as Dictionary):
+		t_sum += int(rec["tamano"][v])
+	_ok(t_sum == cat.size(), "el tamaño (pequeño, mediano, grande) reparte todo el catálogo (%d)" % t_sum)
+	# Los recuentos se actualizan al filtrar: con «Familia: braseros», el de elementos cuenta solo braseros.
+	bib.call("poner_filtro", "familia", ["braseros"])
+	var n_br: int = (bib.call("visibles") as Array).size()
+	var fuego_br: int = int(((bib.call("recuentos") as Dictionary).get("elementos", {}) as Dictionary).get("fuego", 0))
+	var fuego_esp: int = (bib.call("visibles") as Array).filter(func(en: Dictionary) -> bool: return ((en["v"] as Dictionary)["elementos"] as Array).has("fuego")).size()
+	_ok(n_br > 0 and fuego_br == fuego_esp, "con «Familia: braseros» (%d) el chip «Fuego» cuenta solo los braseros con fuego (%d)" % [n_br, fuego_br])
+	bib.call("poner_filtro", "familia", [])
+	# 4 · «sin indicar» siempre sale y no esconde nada por defecto.
+	var chips: Dictionary = bib.get("_chips")
+	var sin_bioma: int = cat.keys().filter(func(cid: String) -> bool: return (cat[cid].get("bioma", []) as Array).is_empty()).size()
+	var vistas_sin: int = (bib.call("visibles") as Array).filter(func(en: Dictionary) -> bool: return ((en["v"] as Dictionary)["bioma"] as Array).has(Catalogo.SIN_INDICAR)).size()
+	_ok((chips["bioma"] as Dictionary).has(Catalogo.SIN_INDICAR) and (chips["dificultad"] as Dictionary).has(Catalogo.SIN_INDICAR) and sin_bioma > 0 and vistas_sin == sin_bioma
+		and (bib.call("visibles") as Array).size() == cat.size(), "«sin indicar» sale en bioma y dificultad, y sin filtro no esconde nada (%d plantillas sin bioma, todas en la lista)" % sin_bioma)
+	# 5 · la búsqueda: por título y por lo que pide.
+	var con_pide: String = ""
+	for cid in cat:
+		if con_pide == "" and String(cat[cid].get("pide", "")).length() > 12 and not Catalogo.es_lugar(cat[cid]):
+			con_pide = String(cid)
+	var trozo_pide: String = String(cat[con_pide]["pide"]).substr(0, 12).to_lower()
+	bib.call("poner_busca", trozo_pide)
+	var por_pide: bool = _ids(bib.call("visibles")).has(con_pide)
+	var trozo_tit: String = String(cat[con_pide]["titulo"]).to_upper()
+	bib.call("poner_busca", trozo_tit)
+	var por_tit: bool = _ids(bib.call("visibles")).has(con_pide)
+	bib.call("poner_busca", "goblin con escudo")
+	bib.call("poner_clases", [])
+	var por_enemigo: bool = _ids(bib.call("visibles")).has("goblin_escudo")
+	bib.call("poner_busca", "")
+	_ok(por_pide and por_tit and por_enemigo, "la búsqueda encuentra «%s» por lo que pide («%s») y por su título (en mayúsculas), y un enemigo por su nombre" % [con_pide, trozo_pide])
+	# 6 · recuerda el último filtro por clase.
+	bib.call("poner_clases", ["puzle"])
+	bib.call("poner_filtro", "familia", ["braseros"])
+	bib.call("poner_clases", ["enemigo"])
+	var en_enemigo: Dictionary = (bib.get("filtro") as Dictionary).duplicate()
+	bib.call("poner_clases", ["puzle"])
+	_ok(en_enemigo.is_empty() and var_to_str(bib.get("filtro")) == var_to_str({"familia": ["braseros"]}), "recuerda el filtro de cada clase (puzle: braseros; enemigo: ninguno)")
+	bib.call("poner_filtro", "familia", [])
+	bib.call("poner_solo_kit", true)
+	# 7 · el pincel solo lleva herramientas.
+	var pincel: OptionButton = _ui.get("_pincel")
+	var metas: Array = []
+	for i in pincel.item_count:
+		metas.append(String(pincel.get_item_metadata(i)))
+	_ok(metas == ["", "#", ".", "~", "g", "R", ",", "v", "borrar", "enlazar", "mover"], "el pincel ya no tiene entradas de plantilla: %d herramientas (elegir, pared, suelo, agua, camino, losa, hierba, hierba alta, goma, enlazar, mover)" % metas.size(), str(metas))
+	pincel.select(4)
+	pincel.item_selected.emit(4)
+	var cel_t: Vector2i = _casilla_libre(5)
+	_ui.call("_al_pintar", cel_t)
+	await _asentar()
+	_ok(String((_ui.get("_retoques") as Dictionary).get(cel_t, "")) == "g", "el pincel «camino» pinta un retoque de terreno («g»)")
+	(_ui.get("_retoques") as Dictionary).erase(cel_t)
+	pincel.select(0)
+	pincel.item_selected.emit(0)
+	_ui.set("_sucio", true)
+	await _asentar()
+	# 8 · con sala: el orden es el de `alternativas_detalle` y las tres alternativas son sus tres primeros.
+	var sa: int = _sala_con_enemigos()
+	_ui.call("_al_clicar_sala", _centro(sa))
+	await _frames(1)
+	(_ui.get("_btn_elegir_pz") as Button).pressed.emit()
+	var gen: RefCounted = _ui.get("_gen")
+	var det: Array = gen.alternativas_detalle(sa)
+	var esperado: Array = Biblioteca.orden_de_sala(det).map(func(d: Dictionary) -> String: return String(d["id"]))
+	var visto: Array = _ids(bib.call("visibles"))
+	var tres: Array = (_ui.call("_tres_alternativas", sa) as Array).map(func(d: Dictionary) -> String: return String(d["id"]))
+	var alt_para: Array = (gen.alternativas_para(sa) as Array).slice(0, 3)
+	var botones: Array = _ui.get("_btns_alt")
+	var botones_bien: bool = botones.size() == tres.size()
+	for i in range(mini(botones.size(), tres.size())):
+		botones_bien = botones_bien and String((botones[i] as Button).text).contains(String(cat[tres[i]]["titulo"]))
+	_ok(not esperado.is_empty() and visto == esperado, "con la sala %d elegida, «Elegir puzle…»: la lista (%d) sigue el orden de `alternativas_detalle` (las libres y luego las que usa otra sala)" % [sa, visto.size()],
+		"%s ≠ %s" % [str(visto.slice(0, 5)), str(esperado.slice(0, 5))])
+	_ok(tres == visto.slice(0, tres.size()) and tres == alt_para and botones_bien, "…y las tres alternativas del panel son sus tres primeros (%s) = `alternativas_para`" % str(tres))
+	# 9 · poner desde la biblioteca = el camino de antes. Puzle (con sala): = «Otro puzle» (`_accion_sala`).
+	var f0: Dictionary = _ui.call("_foto")
+	var cid_p: String = ""
+	for id in visto:
+		if cid_p == "" and int(bib.call("usada_en", bib.call("entrada", id))) < 0 and String(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).get(sa, "")) != id:
+			cid_p = String(id)
+	bib.call("elegir", bib.call("entrada", cid_p))
+	await _asentar()
+	var por_bib: String = _huella_puesta()
+	var recientes_ok: bool = (bib.get("recientes") as Array).size() > 0 and String((bib.get("recientes") as Array)[0]) == cid_p
+	_ui.call("_aplicar_foto", f0)
+	await _asentar()
+	_ui.call("_accion_sala", sa, "puzle", cid_p)
+	await _asentar()
+	_ok(por_bib == _huella_puesta() and String((_ui.get("_puzles") as Dictionary).get(sa, "")) == cid_p, "poner el puzle «%s» desde la biblioteca (sala %d elegida) da lo mismo que «Otro puzle» de antes" % [cid_p, sa])
+	_ok(recientes_ok, "…y queda el primero en «Recientes»")
+	# Enemigo y cofre con sala: en el centro de la sala = el clic de las pestañas de antes en esa casilla.
+	var centro_s: Vector2i = (_sala(sa)["rect"] as Rect2i).get_center()
+	var vista: Control = _ui.get("_vista")
+	for prueba in [["goblin_escudo", "enemigo"], ["cofre_epico", "cofre"]]:
+		_ui.call("_aplicar_foto", f0)
+		await _asentar()
+		_ui.call("_al_clicar_sala", _centro(sa))
+		bib.call("elegir", bib.call("entrada", String(prueba[0])))
+		await _asentar()
+		var h_bib: String = _huella_puesta()
+		_ui.call("_aplicar_foto", f0)
+		await _asentar()
+		_ui.call("_herramienta", "")
+		if String(prueba[1]) == "enemigo":
+			_ui.set("_en_tipo", "goblin_escudo")
+			_ui.call("_herramienta", "poner:enemigo")
+		else:
+			_ui.set("_co_calidad", "epico")
+			_ui.set("_co_premio", String((Gen2.COFRES["epico"]["premios"] as Dictionary).keys()[0]))
+			_ui.call("_herramienta", "poner:cofre")
+		_ui.call("_al_clicar", centro_s)
+		_ui.call("_herramienta", "")
+		await _asentar()
+		_ok(h_bib == _huella_puesta() and (_ui.get("_anadidos") as Array).size() == 1, "poner «%s» desde la biblioteca (sala elegida, en su centro) da lo mismo que el clic de la pestaña de antes" % String(prueba[0]),
+			"%s\n≠\n%s" % [h_bib, _huella_puesta()])
+	# Lugar con sala: = `_lugar_poner`.
+	_ui.call("_aplicar_foto", f0)
+	await _asentar()
+	var lugares: Array = cat.keys().filter(func(cid: String) -> bool: return Catalogo.es_lugar(cat[cid]))
+	if not lugares.is_empty():
+		_ui.call("_al_clicar_sala", _centro(sa))
+		bib.call("elegir", bib.call("entrada", String(lugares[0])))
+		await _asentar()
+		var h_l: String = _huella_puesta()
+		_ui.call("_aplicar_foto", f0)
+		await _asentar()
+		_ui.call("_lugar_poner", String(lugares[0]), sa)
+		await _asentar()
+		_ok(h_l == _huella_puesta() and String((_ui.get("_puzles") as Dictionary).get(sa, "")) == String(lugares[0]), "poner el lugar «%s» desde la biblioteca da lo mismo que «Lugares únicos» de antes" % String(lugares[0]))
+	# 10 · SIN sala: en la mano. El siguiente clic lo pone; sigue en la mano; Esc lo suelta. Arrastrar y soltar también pone.
+	_ui.call("_aplicar_foto", f0)
+	await _asentar()
+	_ui.set("_sala_sel", -1)
+	_ui.call("_refrescar_sala")
+	bib.call("elegir", bib.call("entrada", "limo_agua"))
+	var en_mano: bool = String((_ui.get("_mano") as Dictionary).get("id", "")) == "limo_agua" and String(vista.get("pincel")) == "poner:enemigo" and (bib.get("_aviso") as Control).visible
+	var c1: Vector2i = _casilla_libre(3)
+	var c2: Vector2i = _casilla_libre(30)
+	_ui.call("_al_clicar", c1)
+	_ui.call("_al_clicar", c2)
+	await _asentar()
+	var dos: int = (_ui.get("_anadidos") as Array).filter(func(a: Dictionary) -> bool: return String(a["tipo"]) == "limo_agua").size()
+	var esc: InputEventKey = InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	_ui.call("_unhandled_key_input", esc)
+	_ok(en_mano and dos == 2 and (_ui.get("_mano") as Dictionary).is_empty() and String(vista.get("pincel")) == "" and not (bib.get("_aviso") as Control).visible,
+		"sin sala, un clic en la biblioteca lo deja EN LA MANO; dos clics en el mapa ponen dos; Esc lo suelta")
+	var en_cofre: Dictionary = bib.call("entrada", "cofre_comun")
+	var pos_px: Vector2 = (vista.get("origen") as Vector2) + (Vector2(c1) + Vector2(0.5, 0.5)) * float(vista.get("escala"))
+	var acepta: bool = bool(vista.call("_can_drop_data", pos_px, {"biblioteca": en_cofre}))
+	vista.call("_drop_data", pos_px, {"biblioteca": en_cofre})
+	await _asentar()
+	_ok(acepta and (_ui.get("_anadidos") as Array).any(func(a: Dictionary) -> bool: return String(a["que"]) == "cofre" and String(a["tipo"]) == "comun"), "arrastrar «Cofre común» de la lista y soltarlo en el mapa lo pone")
+	# Un puzle en la mano: el clic en una sala lo pone ahí.
+	_ui.call("_aplicar_foto", f0)
+	await _asentar()
+	bib.call("elegir", bib.call("entrada", cid_p))
+	var pincel_cat: String = String(vista.get("pincel"))
+	_ui.call("_al_clicar", _centro(sa))
+	await _asentar()
+	_ok(pincel_cat == "poner:catalogo" and String((_ui.get("_puzles") as Dictionary).get(sa, "")) == cid_p, "un puzle en la mano: el clic en la sala %d lo pone en ella" % sa)
+	_ui.call("_soltar_mano")
+	# 11 · el editor del recorrido elige la plantilla de una caja con la biblioteca (no con un desplegable de todo el catálogo). Con la forma libre (si no, no se añaden cajas).
+	await _limpiar({"algoritmo": "salas", "semilla": 21, "ancho": 52, "alto": 44, "nombre": "PruebaUI", "v": 2})
+	_poner_en_control(_control("algoritmo"), "recorrido")
+	await _asentar()
+	var ed: Control = _ui.get("_editor")
+	if not ed.visible:
+		(_ui.get("_btn_editar") as Button).pressed.emit()
+		await _frames(2)
+	var id_caja: String = String(ed.call("anadir_nodo", "puzle"))
+	ed.call("seleccionar_nodo", id_caja)
+	await _frames(2)
+	var props: VBoxContainer = ed.get("_props")
+	var btn_elegir: Button = null
+	var desplegable_grande: bool = false
+	for b in props.find_children("*", "Button", true, false):
+		if (b as Button).text == "Elegir…" and btn_elegir == null:
+			btn_elegir = b
+	for ob in props.find_children("*", "OptionButton", true, false):
+		desplegable_grande = desplegable_grande or (ob as OptionButton).item_count > 20
+	_ok(btn_elegir != null and not desplegable_grande, "la caja de puzle del editor del recorrido tiene «Elegir…» y ningún desplegable con el catálogo")
+	if btn_elegir != null:
+		btn_elegir.pressed.emit()
+		var destino: String = String(_ui.get("_destino_caja"))
+		var clases_b: Array = bib.get("clases")
+		bib.call("elegir", bib.call("entrada", "goblin_escudo"))          # de otra clase: no vale
+		var sigue: bool = String(_ui.get("_destino_caja")) == id_caja and String((ed.call("nodo", id_caja) as Dictionary).get("plantilla", "")) == ""
+		bib.call("elegir", bib.call("entrada", cid_p))
+		await _asentar()
+		_ok(destino == id_caja and clases_b == ["puzle"] and sigue and String((ed.call("nodo", id_caja) as Dictionary).get("plantilla", "")) == cid_p and String(_ui.get("_destino_caja")) == "",
+			"«Elegir…» abre la biblioteca con «Puzle»; un enemigo no vale; el clic en «%s» se lo pone a la caja «%s»" % [cid_p, id_caja])
+	_ui.get("_editor").emit_signal("cerrar_pedido")
+	# 12 · RENDIMIENTO con 500 plantillas falsas (copias en memoria de las de verdad con otro id; nada se escribe en catalogo/).
+	var falso: Dictionary = {}
+	var reales: Array = cat.keys()
+	var n: int = 0
+	while falso.size() < 500:
+		var e: Dictionary = (cat[reales[n % reales.size()]] as Dictionary).duplicate()
+		e["id"] = "falsa_%03d" % n
+		e["titulo"] = "%s (copia %d)" % [String(e["titulo"]), n]
+		falso[e["id"]] = e
+		n += 1
+	var grande: Control = Biblioteca.new()
+	grande.size = Vector2(480, 900)
+	root.add_child(grande)
+	var t_cargar: int = Time.get_ticks_usec()
+	grande.call("poner_catalogo", falso, niveles)
+	t_cargar = Time.get_ticks_usec() - t_cargar
+	await _frames(2)
+	var lst: Control = grande.get("lista")
+	lst.size = Vector2(480, 600)
+	var cambios: Array = [["busca", "brasero"], ["busca", ""], ["faceta", "familia", ["braseros"]], ["faceta", "elementos", ["fuego"]], ["faceta", "familia", []], ["faceta", "elementos", []],
+		["clases", ["puzle", "lugar", "jefe", "enemigo", "objeto", "salida"]], ["kit", false], ["busca", "agua"], ["busca", ""], ["clases", ["puzle"]], ["kit", true]]
+	var tiempos: Array = []
+	for cb in cambios:
+		var t0: int = Time.get_ticks_usec()
+		match String(cb[0]):
+			"busca":
+				grande.call("poner_busca", String(cb[1]))
+			"faceta":
+				grande.call("poner_filtro", String(cb[1]), cb[2])
+			"clases":
+				grande.call("poner_clases", cb[1])
+			"kit":
+				grande.call("poner_solo_kit", bool(cb[1]))
+		var vv: Vector2i = lst.call("visibles")
+		for i in range(vv.x, vv.y):
+			grande.call("_mini", (lst.get("filas") as Array)[i])         # pintar: las miniaturas de las filas que se ven (lo caro; el resto es texto)
+		tiempos.append((Time.get_ticks_usec() - t0) / 1000.0)
+	var media: float = 0.0
+	var peor: float = 0.0
+	for t in tiempos:
+		media += float(t) / tiempos.size()
+		peor = maxf(peor, float(t))
+	var n_vis: int = (grande.call("visibles") as Array).size()
+	_ok((grande.get("entradas") as Array).size() >= 500 and media < 40.0 and peor < 150.0, "RENDIMIENTO con 500 plantillas falsas (%d entradas): filtrar y preparar la lista, media %.1f ms y peor %.1f ms en %d cambios (umbral 40 / 150 ms); cargarlas %.0f ms; %d controles en la lista (virtual) para %d filas filtradas" % [
+		(grande.get("entradas") as Array).size(), media, peor, tiempos.size(), t_cargar / 1000.0, lst.get_child_count(), n_vis], str(tiempos))
+	grande.queue_free()
+	_ui.call("_recargar_catalogo")
+	await _asentar()

@@ -1,7 +1,7 @@
 extends Control
 ## GENERADOR DE MAPAS — la herramienta visual (17/11/2026). Se abre con GENERADOR_MAPAS.cmd (raíz del repo; 2/12), que lanza la escena:
 ##   tools\Godot_v4.7.2-stable_win64.exe --path . res://herramientas/generador_mapas/GeneradorMapas.tscn
-## Izquierda, en pestañas: «Mapa» (los parámetros; cada cambio regenera al momento), «Puzles», «Enemigos», «Cofres», «Salidas» y «Avanzado» (los parámetros
+## Izquierda, en pestañas: «Mapa» (los parámetros; cada cambio regenera al momento), «Biblioteca», «Enemigos», «Cofres», «Salidas» y «Avanzado» (los parámetros
 ## opcionales que antes solo se podían poner desde scripts). Centro: la vista previa del mapa (rueda = zoom, botón derecho = mover,
 ## botón izquierdo = pintar con el pincel elegido). Derecha: resumen, validación y el texto exacto del .txt que se escribiría.
 ## Abajo: «Otra semilla» (F5), deshacer y rehacer (Ctrl+Z, Ctrl+Y o Ctrl+Mayús+Z), «Exportar a Godot» (escribe mundo/datos_nivel/mapas/<Nombre>.txt y
@@ -16,14 +16,20 @@ extends Control
 ## PLANTILLAS (editor_plantilla.gd: texto, hallazgos en vivo, vista previa con pinceles, guardar y probar) ocupa la herramienta hasta «Volver al mapa».
 ## 3/12 (FASE 2, «el recorrido lo dibuja Pablo»): algoritmo «Recorrido (receta)»: dibujas el grafo del nivel (cajas = salas, líneas = pasos con su cierre) en el
 ## EDITOR DEL RECORRIDO (editor_recorrido.gd, encima de la vista) y el generador pone una sala por caja y la rellena. «Ver recorrido» (abajo) dibuja ese grafo
-## sobre cualquier mapa. Los lugares únicos (la cárcel…) se ponen a mano en la pestaña «Puzles» en los mapas sin receta. Recetas: generador_mapas/recetas/*.json.
+## sobre cualquier mapa. Los lugares únicos (la cárcel…) se ponen a mano desde la «Biblioteca» en los mapas sin receta. Recetas: generador_mapas/recetas/*.json.
 ## 3/12 (PASOS 1 y 1b de docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md): un nombre por cosa en todo lo que se lee (sala, puzle, lugar, dado, fijar solo salas, el candado
 ## es «Forma bloqueada» / «Forma libre», «libre» ya no se dice de las salas: «sala corriente»); el contenido de la pestaña Mapa en grupos con nombres paralelos; los controles que
 ## la receta (o el estilo) anula, apagados u ocultos con su motivo; el editor del recorrido se cierra solo desde su cabecera. Al dejar el ratón quieto sobre el mapa sale una
 ## FICHA (qué es, de qué sala, quién lo puso y con qué se enlaza: `describir_en` + `texto_ficha`, lo mismo que dice en corto la línea de abajo); la LEYENDA va detrás del botón
 ## «?» y solo lista lo que hay en el mapa; los iconos se distinguen por forma (familia) y color (elemento): ver ICONOS e ICONOS_VARIANTES.
+## 3/12 (PASO 2, «una sola biblioteca con filtros»): la pestaña «Puzles» es ahora la BIBLIOTECA (biblioteca.gd): buscador, clases y facetas con su recuento y una lista
+## virtual de todo lo que se puede poner (puzles, lugares, jefes y campamento, enemigos, cofres y barril, salidas). Con una sala elegida, clic = ponerlo en esa sala;
+## sin sala, queda «en la mano» y el siguiente clic en el mapa lo pone (Esc lo suelta); también se arrastra al mapa. Sustituye a los pinceles de puzle, «Añadir un
+## puzle», las casillas de runas, «Lugares únicos», «Otro puzle ▾», «Más… ▾», «Añadir enemigo», «Añadir cofre», «Poner barriles», el «Lleva a» de las salidas y el
+## desplegable de plantilla de las cajas del editor del recorrido («Elegir…»). El pincel solo lleva herramientas (y los terrenos: camino, losa, hierba, hierba alta).
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
+const Biblioteca = preload("res://herramientas/generador_mapas/biblioteca.gd")                 # 3/12 (paso 2)
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const EditorRecorrido = preload("res://herramientas/generador_mapas/editor_recorrido.gd")      # 3/12 (fase 2)
@@ -185,8 +191,8 @@ const CAMPOS: Array = [
 	{"k": "arqueros", "r": "· arqueros entre los goblins (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Parte de los goblins que son arqueros (letra A) en vez de guerreros (W)."},
 	{"k": "salas_cerradas", "r": "· salas que se cierran (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Salas con enemigos que cierran sus puertas al entrar y se abren al vencer (cerrojo + vigía)."},
 	{"t": "sub", "r": "PUZLES"},
-	{"k": "puzles", "r": "Puzles repartidos solos", "t": "int", "min": 0, "max": 12, "a": "Cuántos puzles del catálogo reparte el generador solo, en salas corrientes. Para poner uno concreto en una sala: panel de la sala («Otro puzle»),\npestaña «Puzles» o pincel «puzle: …» y clic en la sala. El catálogo está en herramientas/generador_mapas/catalogo/ (un .txt por puzle)."},
-	{"k": "solo_aceptados", "r": "· solo los aceptados", "t": "bool", "a": "Para MAPAS OFICIALES: el generador solo reparte (y usa de activador) los puzles que Pablo ha ACEPTADO en playtest\n(✔ en la pestaña Puzles; `; validacion aceptado` en su .txt). Los demás se pueden poner a mano, pero avisa."},
+	{"k": "puzles", "r": "Puzles repartidos solos", "t": "int", "min": 0, "max": 12, "a": "Cuántos puzles del catálogo reparte el generador solo, en salas corrientes. Para poner uno concreto en una sala: elige la sala y, en la pestaña «Biblioteca»,\nhaz clic en el puzle (o «Elegir puzle…» en el panel de la sala). El catálogo está en herramientas/generador_mapas/catalogo/ (un .txt por puzle)."},
+	{"k": "solo_aceptados", "r": "· solo los aceptados", "t": "bool", "a": "Para MAPAS OFICIALES: el generador solo reparte (y usa de activador) los puzles que Pablo ha ACEPTADO en playtest\n(✔ en la «Biblioteca»; `; validacion aceptado` en su .txt). Los demás se pueden poner a mano, pero avisa."},
 	{"t": "sub", "r": "PASOS CERRADOS"},
 	{"k": "barreras", "r": "Pasos cerrados (barreras)", "t": "int", "min": 0, "max": 8, "a": "Pasos obligados cerrados por una puerta o un puente que abre un activador (un puzle puesto antes del paso), o por un precipicio.\nLa flecha amarilla de la vista une cada activador con lo que abre. Con el pincel «enlazar» se cambia a mano."},
 	{"k": "b_braseros", "r": "· se abren con braseros", "t": "bool", "a": "Puzles del catálogo que acaban en un contador de braseros (braseros_puerta): al encenderlos, se abre."},
@@ -200,7 +206,7 @@ const CAMPOS: Array = [
 	{"k": "llave", "r": "· cerrada con llave", "t": "bool", "a": "La sala del tesoro se cierra con una puerta de llave; la llave está en el cofre de otra sala lejana, que aparece al limpiarla."},
 	{"k": "campamentos", "r": "Campamentos goblin", "t": "int", "min": 0, "max": 4, "a": "Salas grandes (7 × 6 o más) lejos del inicio que se vuelven campamento goblin: empalizada con puertas que arden,\nfogata, torre, tiendas, estandarte, guardias (y chamán si es grande), vigía y un cofre épico que aparece al limpiarlo."},
 	{"k": "sala_jefe", "r": "Sala del jefe", "t": "opcion", "op": [["no", "No"], ["auto", "Según el estilo (cueva: gólem · bosque: elemental)"], ["jefe_golem", "Gólem (cueva)"], ["jefe_elemental", "Elemental del bosque"]],
-		"a": "La sala grande (6 × 6 o más) más lejana del inicio se vuelve la arena de un enemigo grande, con vigía y un COFRE LEGENDARIO al vencerlo.\nGólem: con dos limos, y la sala se cierra al entrar (si tiene 6 casillas de boca o menos). Elemental: en una sala del bosque, sin cerrojo (zona abierta).\nTambién se pone a mano en una sala concreta: pestaña «Puzles», «Sala del jefe: …»."},
+		"a": "La sala grande (6 × 6 o más) más lejana del inicio se vuelve la arena de un enemigo grande, con vigía y un COFRE LEGENDARIO al vencerlo.\nGólem: con dos limos, y la sala se cierra al entrar (si tiene 6 casillas de boca o menos). Elemental: en una sala del bosque, sin cerrojo (zona abierta).\nTambién se pone a mano en una sala concreta: pestaña «Biblioteca», clase «Jefe o campamento»."},
 	{"t": "sub", "r": "DECORADO"},
 	{"k": "charcas", "r": "Salas con charca (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Salas de 5 × 5 o más con una charca de agua honda en medio."},
 	{"k": "braseros", "r": "Braseros por sala", "t": "float", "min": 0.0, "max": 4.0, "paso": 0.5, "a": "En los rincones. Nacen apagados: se encienden con fuego."},
@@ -212,7 +218,7 @@ const CAMPOS: Array = [
 	{"k": "luz", "r": "Luz", "t": "opcion", "op": [], "a": "La fila de LuzZona3D.ZONAS que ilumina el nivel."},
 	{"k": "kit", "r": "Kit de la jugadora", "t": "opcion", "op": [["pruebas", "Pruebas (todo)"], ["demo", "Demo: fuego, agua, tierra"], ["demo_inicio", "Arranque de la demo: fuego, flecha (sin barrera: 28/11)"], ["proto_bosques", "Proto de los bosques: fuego, agua, flecha, línea, rebote, buscar"],
 		["bosque", "Bosque: fuego y flecha"], ["nivel1", "Nivel 1: fuego, flecha, barrera"], ["gruta", "Gruta: fuego y flecha"], ["barrera", "Barrera: fuego, tierra, hielo"], ["todo", "Todo"]],
-		"a": "El kit con que empieza la jugadora en la escena exportada (Lanzador3D.PROGRESIONES).\nSus sellos y glifos son las RUNAS con que se filtran los puzles del catálogo: solo se reparten solos los que se pueden resolver.\nEn la pestaña «Puzles» se pueden marcar o desmarcar runas sueltas (lo que la jugadora ya habrá ganado, por ejemplo)."},
+		"a": "El kit con que empieza la jugadora en la escena exportada (Lanzador3D.PROGRESIONES).\nSus sellos y glifos son las RUNAS con que se filtran los puzles del catálogo: solo se reparten solos los que se pueden resolver.\nLa «Biblioteca» enseña de serie solo los puzles que se resuelven con este kit («Solo los que se resuelven con el kit»)."},
 	{"k": "rotulo", "r": "Rótulo al entrar", "t": "bool", "a": "Una zona que cubre el mapa y enseña el nombre la primera vez."},
 	{"k": "terreno", "r": "Pintar terreno", "t": "bool", "a": "Los pasillos van de tierra pisada y la sala del tesoro, enlosada (en estilo cueva no se enlosa).\nSin esto todo el suelo es igual y no hay juntas entre suelos que enseñar."},
 	{"k": "acabado", "r": "Acabado del terreno", "t": "bool", "a": "Orillas del agua como en Bosque 01 (orilla integrada, ribera curva con cantos) y juntas y bordes como en Monte Sumicio\n(más relieve, hierba entremezclada con la tierra y la piedra). En estilo cueva solo las orillas.\nEs el acabado de serie de todos los niveles del juego; sin la casilla, este nivel se exporta sin él."},
@@ -236,7 +242,7 @@ const CAMPOS_AVANZADOS: Array = [
 	{"k": "puertas_sin_tiro", "r": "Puertas sin línea de tiro", "t": "bool", "serie": true, "alg": "pagina",
 		"a": "Solo con muros finos. Encendido (de serie): una pasada mueve las puertas que dan a un tiro directo de arqueros o torres, para que no se te echen encima al abrirlas.\nApagado: las puertas quedan donde las puso el reparto."},
 	{"k": "tamano", "r": "Tamaño del mapa", "t": "opcion", "serie": "", "op": [["", "A mano (ancho y alto de arriba)"], ["auto", "Automático según las salas y los puzles"]], "alg": "pagina",
-		"a": "Solo con «Una página» y muros finos. Automático: el ancho y el alto salen del número de salas, el «Lado mínimo» y los planos de los puzles puestos a mano (pestaña «Puzles»), con la misma cuenta\nque los niveles de playtest. Al cambiar de puzle, el mapa se reajusta; «Ancho» y «Alto» se rellenan solos."},
+		"a": "Solo con «Una página» y muros finos. Automático: el ancho y el alto salen del número de salas, el «Lado mínimo» y los planos de los puzles puestos a mano (desde la «Biblioteca»), con la misma cuenta\nque los niveles de playtest. Al cambiar de puzle, el mapa se reajusta; «Ancho» y «Alto» se rellenan solos."},
 	{"t": "titulo", "r": "AGUA Y CONTENIDO"},
 	{"k": "rio_sinuoso", "r": "Río sinuoso (%)", "t": "int", "serie": 0, "min": 0, "max": 100, "paso": 5, "alg": "bosque",
 		"a": "Solo con el bosque abierto: meandros cortos en las orillas del río y un ancho que respira entre «ancho − 1» y «ancho + 1». 0 = el río recto de siempre, idéntico casilla a casilla."},
@@ -300,6 +306,8 @@ class Vista extends Control:
 	## 3/12 (fase 1): con el pincel «ninguno», un clic izquierdo elige la sala; un clic derecho SIN arrastrar abre su menú (arrastrando, sigue moviendo la vista).
 	signal sala_clicada(c: Vector2i)
 	signal menu_sala(c: Vector2i, pos: Vector2)
+	## 3/12 (paso 2): una fila de la biblioteca arrastrada y soltada sobre la casilla `c`.
+	signal soltada_biblioteca(c: Vector2i, entrada: Dictionary)
 	const UMBRAL_CLIC: float = 5.0                    ## píxeles que puede moverse el ratón con el botón derecho pulsado y seguir siendo un clic
 	var sala_sel: int = -1                            ## la sala elegida (borde azul)
 	var estado_salas: Dictionary = {}                 ## id de sala → {fija: bool, vacia: bool, tirada: int}: el candado, el rayado y el punto de la vista
@@ -409,6 +417,13 @@ class Vista extends Control:
 
 	func celda_en(pos: Vector2) -> Vector2i:
 		return Vector2i(((pos - origen) / escala).floor())
+
+	## 3/12 (paso 2): arrastrar desde la biblioteca y soltar en el mapa (la fila trae `{"biblioteca": entrada}`).
+	func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
+		return data is Dictionary and (data as Dictionary).has("biblioteca") and not mapa.is_empty()
+
+	func _drop_data(pos: Vector2, data: Variant) -> void:
+		soltada_biblioteca.emit(celda_en(pos), (data as Dictionary)["biblioteca"])
 
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton:
@@ -531,7 +546,7 @@ class Vista extends Control:
 		if e >= 12.0:
 			for s in mapa["salas"]:
 				var r2: Rect2i = s["rect"]
-				# El número de la sala, en una chapa oscura que se lea sobre cualquier fondo: es el que piden los desplegables de la pestaña «Puzles».
+				# El número de la sala, en una chapa oscura que se lea sobre cualquier fondo: es el que dicen la ficha, el panel de la sala y los desplegables «Mover a…».
 				var num: String = str(int(s["id"]))
 				var tam_num: int = maxi(11, int(tam_letra * 0.85))
 				var esquina: Vector2 = origen + Vector2(r2.position) * e + Vector2(2, 2)
@@ -900,12 +915,10 @@ var _pincel: OptionButton = null
 var _abrir: MenuButton = null
 var _confirmar: ConfirmationDialog = null
 var _tras_confirmar: Callable = Callable()
-var _lista_puzles: VBoxContainer = null  ## el contenido de la pestaña «Puzles» (se rehace cada vez que cambia el mapa)
-var _pz_que: String = ""                ## lo elegido en «Añadir»: qué puzle…
-var _pz_busca: String = ""              ## 24/11: el texto del buscador de puzles
-var _pz_todos: bool = false             ## 24/11: la lista de «Añadir» enseña también los que no se pueden resolver con las runas elegidas (búsqueda a mano)
-const SELLOS_TODOS: Array[String] = ["fuego", "agua", "tierra", "viento", "rayo", "hielo"]
-var _pz_sala: int = -1                  ## …y en qué sala
+var _lista_puzles: VBoxContainer = null  ## pestaña «Biblioteca», plegado de abajo: el reparto y los puzles de este mapa (se rehace cada vez que cambia el mapa)
+var _biblio: Biblioteca = null           ## 3/12 (paso 2): la biblioteca (pestaña «Biblioteca»)
+var _mano: Dictionary = {}               ## 3/12 (paso 2): la entrada de la biblioteca que está «en la mano» ({} = ninguna): el siguiente clic en el mapa la pone
+var _destino_caja: String = ""           ## 3/12 (paso 2): la caja del editor del recorrido para la que se elige en la biblioteca ("" = ninguna)
 var _pid_horno: int = 0                ## el proceso que está horneando (0 = ninguno)
 var _nombre_horno: String = ""
 var _mono: SystemFont = SystemFont.new()
@@ -947,7 +960,6 @@ var _aviso_v: HBoxContainer = null        ## «mapa antiguo: un solo dado» + «
 var _panel_sala: VBoxContainer = null
 var _panel_sin_sitio: VBoxContainer = null
 var _menu_sala: PopupMenu = null
-var _menu_otro: PopupMenu = null
 var _menu_sala_id: int = -1
 var _ayudas: Dictionary = {}              ## clave → la ayuda de su control (para ponerle delante «el plano está fijado» y quitárselo)
 var _jugar_nombre: String = ""            ## la copia temporal de «Jugar desde aquí» que hay en el disco ("" = ninguna)
@@ -972,7 +984,7 @@ var _dlg_comprobar: AcceptDialog = null
 var _lista_comprobar: VBoxContainer = null
 var _dlg_nueva: ConfirmationDialog = null
 var _le_nueva: LineEdit = null
-var _btn_mas: MenuButton = null           ## «Más…» del panel de sala
+var _btn_elegir_pz: Button = null         ## 3/12 (paso 2): «Elegir puzle…» del panel de sala (abre la biblioteca con «cabe en esta sala»)
 var _sel_espejo: OptionButton = null      ## «Reflejar (este ↔ oeste)» del panel de sala
 var _btns_alt: Array = []                 ## los botones de las tres alternativas del panel de sala
 # 3/12 (fase 4): «Regenerar niveles…».
@@ -1033,7 +1045,10 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 		return
 	if _editor_pl != null and _editor_pl.visible:
 		return                                    # 3/12: con el editor de plantillas abierto, F5 y Ctrl+Z no tocan el mapa de detrás
-	if k.keycode == KEY_F5:
+	if k.keycode == KEY_ESCAPE and (not _mano.is_empty() or _destino_caja != ""):
+		_soltar_mano()                            # 3/12 (paso 2): Esc suelta lo que está en la mano (o deja de elegir para una caja)
+		accept_event()
+	elif k.keycode == KEY_F5:
 		_otra_semilla()
 		accept_event()
 	elif k.keycode == KEY_Z and (k.ctrl_pressed or k.meta_pressed):
@@ -1247,8 +1262,8 @@ func _montar() -> void:
 	_editor_pl.cerrar_pedido.connect(_cerrar_editor_plantilla)
 	todo.add_child(_editor_pl)
 	# --- izquierda: parámetros ---
-	# Seis pestañas: «Mapa» (los parámetros de siempre), «Puzles» (añadir, mover y quitar puzles del catálogo sin usar el pincel), «Enemigos», «Cofres», «Salidas»
-	# y «Avanzado» (los parámetros opcionales que solo se ponían desde scripts).
+	# Seis pestañas: «Mapa» (los parámetros de siempre), «Biblioteca» (3/12, paso 2: todo lo que se puede poner, con filtros), «Enemigos», «Cofres», «Salidas»
+	# (lo que ya hay en el mapa) y «Avanzado» (los parámetros opcionales que solo se ponían desde scripts).
 	var pestanas: TabContainer = TabContainer.new()
 	pestanas.custom_minimum_size = Vector2(500, 0)                # caben las seis pestañas sin flechas de desplazar
 	cuerpo.add_child(pestanas)
@@ -1256,21 +1271,42 @@ func _montar() -> void:
 	barra.name = "Mapa"
 	barra.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	pestanas.add_child(barra)
+	# 3/12 (paso 2): la BIBLIOTECA ocupa la pestaña; debajo, plegado, el reparto automático y los puzles de este mapa (con «Mover a…» y «Quitar»).
+	var pest_bib: VBoxContainer = VBoxContainer.new()
+	pest_bib.name = "Biblioteca"
+	pest_bib.add_theme_constant_override("separation", 6)
+	pestanas.add_child(pest_bib)
+	_biblio = Biblioteca.new()
+	_biblio.pintor_icono = func(ci: CanvasItem, cen: Vector2, lado: float, clave: String, alt: String) -> void:
+		var cl: String = clave if ICONOS_VARIANTES.has(clave) or ICONOS.has(clave) else alt
+		var ic: Array = Vista.icono_de(cl)
+		Vista.dibujar_icono(ci, cen, lado, ic, String(ic[0]), ci.get_theme_default_font(), 12)
+	_biblio.elegida.connect(_al_elegir_biblioteca)
+	_biblio.pide_catalogo.connect(_al_pedir_catalogo)
+	_biblio.cancelada.connect(_soltar_mano)
+	pest_bib.add_child(_biblio)
+	var plegado_pz: FoldableContainer = FoldableContainer.new()
+	plegado_pz.title = "Reparto automático y puzles de este mapa"
+	plegado_pz.folded = true
 	var barra_pz: ScrollContainer = ScrollContainer.new()
-	barra_pz.name = "Puzles"
 	barra_pz.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pestanas.add_child(barra_pz)
+	barra_pz.custom_minimum_size = Vector2(0, 300)
+	plegado_pz.add_child(barra_pz)
+	pest_bib.add_child(plegado_pz)
 	_lista_puzles = VBoxContainer.new()
 	_lista_puzles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_lista_puzles.add_theme_constant_override("separation", 6)
 	barra_pz.add_child(_lista_puzles)
-	# «Enemigos» y «Cofres»: se elige en la pestaña y se pone con un clic en el mapa.
+	# «Enemigos», «Cofres» y «Salidas»: lo que ya hay en el mapa (añadir uno nuevo es de la biblioteca).
 	_lista_enemigos = _pestana(pestanas, "Enemigos")
 	_lista_cofres = _pestana(pestanas, "Cofres")
 	_lista_salidas = _pestana(pestanas, "Salidas")
 	var lista_av: VBoxContainer = _pestana(pestanas, "Avanzado")
 	lista_av.add_theme_constant_override("separation", 3)
-	pestanas.tab_changed.connect(func(_i: int) -> void: _herramienta(""))       # al cambiar de pestaña no se queda una herramienta puesta
+	# Al cambiar de pestaña no se queda una herramienta puesta (3/12: salvo lo que está en la mano o la caja para la que se elige: sus ajustes pueden estar en otra pestaña).
+	pestanas.tab_changed.connect(func(_i: int) -> void:
+		if _mano.is_empty() and _destino_caja == "":
+			_herramienta(""))
 	var lista: VBoxContainer = VBoxContainer.new()
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lista.add_theme_constant_override("separation", 3)
@@ -1294,6 +1330,7 @@ func _montar() -> void:
 	_vista.sobre.connect(_al_pasar)
 	_vista.sala_clicada.connect(_al_clicar_sala)
 	_vista.menu_sala.connect(_al_menu_sala)
+	_vista.soltada_biblioteca.connect(_al_soltar_biblioteca)             # 3/12 (paso 2)
 	_vista.describir = func(c: Vector2i) -> String: return texto_ficha(describir_en(c))       # 3/12 (paso 1b): la ficha al pasar el ratón
 	_vista.zona = _zona_ficha
 	# 3/12 (fase 2): en el centro, el editor del recorrido (arriba, oculto hasta «Editar recorrido») y la vista del mapa debajo: cada cambio del grafo
@@ -1311,6 +1348,7 @@ func _montar() -> void:
 	_editor.aviso.connect(_decir)
 	_editor.pide_soltar_plano.connect(_pedir_soltar)
 	_editor.cerrar_pedido.connect(func() -> void: _mostrar_editor(false))
+	_editor.pide_plantilla.connect(_elegir_para_caja)                    # 3/12 (paso 2): «Elegir…» de una caja abre la biblioteca
 	centro.add_child(_editor)
 	centro.add_child(_vista)
 	# --- derecha: resumen y texto ---
@@ -1440,17 +1478,11 @@ func _montar() -> void:
 	_confirmar_perder.confirmed.connect(_al_seguir_perder)
 	_confirmar_perder.canceled.connect(_al_cancelar_perdida)
 	add_child(_confirmar_perder)
-	# 3/12: el menú de una sala (clic derecho sin arrastrar) y su submenú «Otro puzle», que se llena al abrirlo (probar las plantillas tarda un poco).
+	# 3/12: el menú de una sala (clic derecho sin arrastrar). 3/12 (paso 2): su «Otro puzle» es «Elegir puzle…» (la biblioteca filtrada por «cabe en esta sala»).
 	_menu_sala = PopupMenu.new()
 	_menu_sala.id_pressed.connect(_al_elegir_menu_sala)
 	add_child(_menu_sala)
-	_menu_otro = PopupMenu.new()
-	_menu_otro.id_pressed.connect(func(i: int) -> void:
-		var cid: Variant = _menu_otro.get_item_metadata(_menu_otro.get_item_index(i))
-		if cid != null and String(cid) != "":
-			_accion_sala(_menu_sala_id, "puzle", String(cid)))
-	_menu_otro.about_to_popup.connect(func() -> void: _llenar_otro_puzle(_menu_otro, _menu_sala_id))
-	_menu_sala.add_submenu_node_item("Otro puzle", _menu_otro, 100)
+	_biblio.poner_catalogo(Catalogo.todos(), _niveles_juego())          # 3/12 (paso 2)
 	# 3/12 (fase 2): «Guardar como…» de la receta.
 	_dlg_guardar = ConfirmationDialog.new()
 	_dlg_guardar.title = "Guardar la receta como…"
@@ -1495,29 +1527,23 @@ func _montar() -> void:
 	_dlg_comprobar.add_child(scroll_c)
 	add_child(_dlg_comprobar)
 	_actualizar_candado()
-	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista · clic en una sala (pincel «ninguno») = elegirla; clic derecho = su menú.")
+	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista · clic en una sala (pincel «elegir») = elegirla; clic derecho = su menú · lo que se pone sale de la «Biblioteca».")
 
 
-## Rellena el desplegable de pinceles (los fijos, uno por plantilla del catálogo, el campamento, los jefes y «quitar puzle»). Se rehace al recargar el catálogo
-## y deja elegido el mismo pincel si sigue existiendo.
+## Los pinceles: SOLO herramientas (3/12, paso 2: poner puzles, lugares, jefes, enemigos y cofres es de la biblioteca). Elegir (ninguno), pintar pared, suelo y
+## agua, los terrenos pintados a mano del motor (camino, losa, hierba y hierba alta: Generador.LETRAS_TERRENO_MANO), la goma, enlazar y mover.
+const PINCELES: Array = [["", "elegir (clic en una sala)"], ["#", "# pared"], [".", ". suelo"], ["~", "~ agua"], ["g", "camino (tierra pisada)"], ["R", "losa"],
+	[",", "hierba"], ["v", "hierba alta"], ["borrar", "goma (quita el retoque)"], ["enlazar", "enlazar (activador → puerta/puente · enemigo o puzle → cofre)"],
+	["mover", "mover un elemento (arrastrar)"]]
+
+
+## Rellena el desplegable de pinceles y deja elegido el mismo pincel si sigue existiendo.
 func _llenar_pincel() -> void:
 	var antes: String = String(_pincel.get_item_metadata(_pincel.selected)) if _pincel.item_count > 0 and _pincel.selected >= 0 else ""
 	_pincel.clear()
-	for it in [["", "ninguno"], ["#", "# pared"], [".", ". suelo"], ["~", "~ agua"], ["borrar", "goma (quita el retoque)"], ["enlazar", "enlazar (activador → puerta/puente · enemigo o puzle → cofre)"],
-			["mover", "mover un elemento (arrastrar)"]]:
+	for it in PINCELES:
 		_pincel.add_item(String(it[1]))
 		_pincel.set_item_metadata(_pincel.item_count - 1, String(it[0]))
-	var cat: Dictionary = Catalogo.todos()
-	for cid in cat:
-		_pincel.add_item("puzle: " + String(cat[cid]["titulo"]))
-		_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + String(cid))
-	_pincel.add_item("puzle: " + Generador.CAMPAMENTO_TITULO)
-	_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + Generador.CAMPAMENTO)
-	for jid in Generador.JEFES:
-		_pincel.add_item("puzle: " + String(Generador.JEFES[jid]["titulo"]))
-		_pincel.set_item_metadata(_pincel.item_count - 1, "cat:" + String(jid))
-	_pincel.add_item("quitar puzle de la sala")
-	_pincel.set_item_metadata(_pincel.item_count - 1, "cat:")
 	var elegido: int = 0
 	for i in range(_pincel.item_count):
 		if String(_pincel.get_item_metadata(i)) == antes:
@@ -1527,14 +1553,16 @@ func _llenar_pincel() -> void:
 		_vista.pincel = String(_pincel.get_item_metadata(elegido))
 
 
-## Botón «Recargar catálogo» (pestaña «Puzles»): vuelve a leer catalogo/*.txt (tras editar una plantilla ya no hace falta cerrar y abrir la herramienta),
-## rehace los pinceles y las listas que dependen de él y regenera.
+## «Recargar catálogo» (menú «⋯» de la biblioteca): vuelve a leer catalogo/*.txt (tras editar una plantilla ya no hace falta cerrar y abrir la herramienta),
+## rehace la biblioteca y regenera.
 func _recargar_catalogo() -> void:
 	Catalogo.recargar()
 	var cat: Dictionary = Catalogo.todos()
-	if _pz_que != "" and not cat.has(_pz_que) and _pz_que != Generador.CAMPAMENTO and not Generador.JEFES.has(_pz_que):
-		_pz_que = ""
-	_llenar_pincel()
+	_alt_cache = [-1, null, []]
+	if _biblio != null:
+		_biblio.poner_catalogo(cat, _niveles_juego())
+	if not _mano.is_empty() and _biblio != null and _biblio.entrada(String(_mano["id"])).is_empty():
+		_soltar_mano()                                    # lo que estaba en la mano ya no existe
 	_sucio = true
 	_decir("Catálogo recargado desde el disco: %d plantillas." % cat.size())
 
@@ -2457,9 +2485,9 @@ func _llenar_menu_sala(id: int) -> void:
 	if int(info["tirada"]) != 0:
 		_menu_sala.add_item("Volver a la tirada 0", 2)
 		_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
-	_menu_sala.add_submenu_node_item("Otro puzle", _menu_otro, 100)
+	_menu_sala.add_item("Elegir puzle…", 8)
 	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not bool(info["puede_puzle"]))
-	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Elige otra plantilla del catálogo que quepa en esta sala (se pone a mano)." if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
+	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Abre la Biblioteca con los puzles que caben en esta sala, en el orden en que la sala los prefiere (clic = ponerlo a mano)." if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
 	if Catalogo.todos().has(String(info["puzle"])):
 		_menu_sala.add_item("Quitar puzle", 3)
 		_menu_sala.add_item("Abrir en el editor de plantillas", 7)          # 3/12 (fase 3)
@@ -2489,43 +2517,8 @@ func _al_elegir_menu_sala(i: int) -> void:
 			_jugar_desde(_menu_sala_id)
 		7:
 			_editar_plantilla(String(info["puzle"]))
-
-
-## «Otro puzle»: las plantillas que caben en la sala (`alternativas_para`, en su orden de preferencia), sin las que ya usan otras salas.
-func _llenar_otro_puzle(menu: PopupMenu, id: int) -> void:
-	menu.clear()
-	if _sucio:
-		_regenerar()
-	if _gen == null or id < 0:
-		return
-	# 3/12 (fase 3): `alternativas_detalle` (las que caben, en el orden en que la sala las prefiere); las tres primeras libres llevan su dibujo, y las que usa
-	# otra sala salen al final, apagadas, diciendo cuál.
-	var actual: String = String((_mapa["puzles"] as Dictionary).get(id, ""))
-	var cat: Dictionary = Catalogo.todos()
-	var n_dibujo: int = 0
-	var usadas: Array = []
-	for d in _alternativas(id):
-		if not cat.has(String(d["id"])):
-			continue
-		if int(d["usada_en"]) >= 0:
-			usadas.append(d)
-			continue
-		menu.add_item(_texto_alternativa(d, String(d["id"]) == actual))
-		var i: int = menu.item_count - 1
-		menu.set_item_metadata(i, String(d["id"]))
-		menu.set_item_tooltip(i, _ayuda_alternativa(d))
-		menu.set_item_disabled(i, String(d["id"]) == actual)
-		if n_dibujo < 3:
-			menu.set_item_icon(i, EditorPlantilla.miniatura(cat[String(d["id"])], bool(d["espejo"]), 40))
-			n_dibujo += 1
-	for d in usadas:
-		menu.add_item("%s   (la usa la sala %d)" % [_texto_alternativa(d, false), int(d["usada_en"])])
-		menu.set_item_metadata(menu.item_count - 1, "")
-		menu.set_item_tooltip(menu.item_count - 1, _ayuda_alternativa(d) + "\nLo usa la sala %d: un puzle no se repite en el nivel. Quítalo de allí primero si lo quieres aquí." % int(d["usada_en"]))
-		menu.set_item_disabled(menu.item_count - 1, true)
-	if menu.item_count == 0:
-		menu.add_item("(ningún otro puzle cabe en esta sala con estas runas)")
-		menu.set_item_disabled(0, true)
+		8:
+			_elegir_puzle_para(_menu_sala_id)
 
 
 ## 3/12 (fase 3): las plantillas que se pueden poner en la sala `id` (`alternativas_detalle`), guardadas mientras el mapa sea el mismo (probarlas tarda).
@@ -2537,18 +2530,19 @@ func _alternativas(id: int) -> Array:
 	return _alt_cache[2]
 
 
-## Las tres que se ofrecen con su dibujo: las tres primeras de `alternativas_para` (las que no usa otra sala), con su detalle.
+## Las tres que se ofrecen con su dibujo. 3/12 (paso 2): son las tres primeras de la vista «puzle + cabe en esta sala» de la biblioteca (`primeros_de_sala`: la
+## misma lista y la misma función de orden que «Elegir puzle…»), con su detalle de `alternativas_detalle`.
 func _tres_alternativas(id: int) -> Array:
-	var res: Array = []
+	if _biblio == null or _biblio.sala != id:
+		_contexto_biblioteca(id)
+	var por_id: Dictionary = {}
 	for d in _alternativas(id):
-		if int(d["usada_en"]) < 0 and res.size() < 3:
-			res.append(d)
+		por_id[String(d["id"])] = d
+	var res: Array = []
+	for en in _biblio.primeros_de_sala(3):
+		if por_id.has(String(en["id"])):
+			res.append(por_id[String(en["id"])])
 	return res
-
-
-func _texto_alternativa(d: Dictionary, actual: bool) -> String:
-	return "%s %s · %s%s%s" % [String(Catalogo.MARCA_VALIDACION.get(String(d["validacion"]), "○")), String(d["titulo"]),
-		("dificultad %d" % int(d["dificultad"])) if int(d["dificultad"]) > 0 else "sin dificultad", " · ↔" if bool(d["espejo"]) else "", "   (la de ahora)" if actual else ""]
 
 
 func _ayuda_alternativa(d: Dictionary) -> String:
@@ -2644,11 +2638,14 @@ func _refrescar_sala() -> void:
 	if _panel_sala == null:
 		return
 	_vaciar(_panel_sala)
+	_btn_elegir_pz = null
 	var s: Dictionary = _sala_por_id(_sala_sel)
 	if s.is_empty():
 		_sala_sel = -1
-		_panel_sala.add_child(_rotulo_pz("Clic en una sala (pincel «ninguno») para elegirla y retocarla; clic derecho = su menú.", Color(0.7, 0.7, 0.7), 12))
+		_contexto_biblioteca(-1)
+		_panel_sala.add_child(_rotulo_pz("Clic en una sala (pincel «elegir») para elegirla y retocarla; clic derecho = su menú.", Color(0.7, 0.7, 0.7), 12))
 		return
+	_contexto_biblioteca(_sala_sel)                  # 3/12 (paso 2): la biblioteca, con «cabe en esta sala» y el orden de la sala
 	var id: int = _sala_sel
 	var info: Dictionary = _info_sala(id)
 	var v2: bool = _es_v2()
@@ -2681,18 +2678,11 @@ func _refrescar_sala() -> void:
 	b_t.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and (ev as InputEventMouseButton).pressed:
 			_accion_sala(id, "tirada_0"))
-	var otro: MenuButton = MenuButton.new()
-	otro.text = "Otro puzle ▾"
-	otro.flat = false
-	otro.disabled = not bool(info["puede_puzle"])
-	otro.tooltip_text = ("Elige otro puzle del catálogo que QUEPA en esta sala (✔ aceptado en playtest · ○ pendiente). Se pone a mano: el reparto no lo usará en otras salas.\nSolo salen los que no usa ya otra sala y se pueden resolver con las runas elegidas."
-		if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
-	otro.about_to_popup.connect(func() -> void: _llenar_otro_puzle(otro.get_popup(), id))
-	otro.get_popup().id_pressed.connect(func(k: int) -> void:
-		var cid: Variant = otro.get_popup().get_item_metadata(otro.get_popup().get_item_index(k))
-		if cid != null and String(cid) != "":
-			_accion_sala(id, "puzle", String(cid)))
-	f1.add_child(otro)
+	# 3/12 (paso 2): «Otro puzle ▾» y «Más… ▾» eran dos listas más del catálogo: ahora «Elegir puzle…» abre la biblioteca filtrada por «cabe en esta sala».
+	_btn_elegir_pz = _boton(f1, "Elegir puzle…", func() -> void: _elegir_puzle_para(id),
+		("Abre la BIBLIOTECA con los puzles que caben en esta sala, en el orden en que la sala los prefiere (las tres de abajo son sus tres primeros).\nLos que usa otra sala salen detrás, marcados. Clic en uno = ponerlo aquí, a mano (el reparto no lo usará en otras salas)."
+		if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"])))
+	_btn_elegir_pz.disabled = not bool(info["puede_puzle"])
 	if Catalogo.todos().has(pz):
 		_boton(f1, "Quitar puzle", func() -> void: _accion_sala(id, "quitar_puzle"),
 			"Quita el puzle de esta sala. Si lo puso el generador, la sala queda fijada sin puzle para que no le ponga otro\n(el reparto puede llevarlo a otra sala corriente: baja «Puzles repartidos solos» si no lo quieres).")
@@ -2712,11 +2702,10 @@ func _refrescar_sala() -> void:
 	_panel_sala.add_child(f2)
 
 
-## 3/12 (fase 3): en el panel de la sala, las TRES ALTERNATIVAS con su dibujo (las tres primeras de `alternativas_para`), «Más…» (todas, con las que usa otra
-## sala apagadas), «Editar esta plantilla» y «Reflejar (este ↔ oeste)» con sus tres estados.
+## 3/12 (fase 3): en el panel de la sala, las TRES ALTERNATIVAS con su dibujo (3/12, paso 2: las tres primeras de la biblioteca para esta sala; el resto, con
+## «Elegir puzle…»), «Abrir en el editor de plantillas» y «Reflejar (este ↔ oeste)» con sus tres estados.
 func _seccion_alternativas(id: int, info: Dictionary) -> void:
 	_btns_alt = []
-	_btn_mas = null
 	_sel_espejo = null
 	var cat: Dictionary = Catalogo.todos()
 	var pz: String = String(info["puzle"])
@@ -2747,17 +2736,6 @@ func _seccion_alternativas(id: int, info: Dictionary) -> void:
 			fila.add_child(_rotulo_pz("Ningún puzle cabe en esta sala con estas runas y filtros (runas, bioma, dificultad, «solo aceptados»).", Color(0.75, 0.75, 0.75), 12))
 		_panel_sala.add_child(fila)
 		var f: HBoxContainer = HBoxContainer.new()
-		_btn_mas = MenuButton.new()
-		_btn_mas.text = "Más… ▾"
-		_btn_mas.flat = false
-		_btn_mas.tooltip_text = "Todos los puzles que caben en esta sala, en el orden en que la sala los prefiere, con su validación y su dificultad.\nLos que ya usa otra sala salen al final, apagados (un puzle no se repite en el nivel)."
-		var menu_mas: PopupMenu = _btn_mas.get_popup()
-		_btn_mas.about_to_popup.connect(func() -> void: _llenar_otro_puzle(menu_mas, id))
-		menu_mas.id_pressed.connect(func(k: int) -> void:
-			var cid2: Variant = menu_mas.get_item_metadata(menu_mas.get_item_index(k))
-			if cid2 != null and String(cid2) != "":
-				_accion_sala(id, "puzle", String(cid2)))
-		f.add_child(_btn_mas)
 		if cat.has(pz):
 			_boton(f, "Abrir en el editor de plantillas", func() -> void: _editar_plantilla(pz),
 				"Abre «%s» en el EDITOR DE PLANTILLAS: su texto, lo que tiene mal, una vista previa y pinceles para su plano.\nAl guardar, el catálogo se recarga y este mapa se regenera." % pz)
@@ -3054,9 +3032,7 @@ func _al_pintar(c: Vector2i) -> void:
 	if _mapa.is_empty() or c.x < 1 or c.y < 1 or c.x > int(_mapa["ancho"]) - 2 or c.y > int(_mapa["alto"]) - 2:
 		return
 	var letra: String = _vista.pincel
-	if letra.begins_with("cat:"):
-		_puzle_en(c, letra.substr(4))
-	elif letra == "enlazar":
+	if letra == "enlazar":
 		_enlazar_en(c)
 	elif letra == "borrar":
 		if _retoques.has(c):
@@ -3068,26 +3044,6 @@ func _al_pintar(c: Vector2i) -> void:
 		_sucio = true
 		if _fijado_al_retocar:
 			_decir("Pintado sobre la forma bloqueada.")
-
-
-## Pincel «puzle: …»: un clic en una sala le pone ese puzle del catálogo (o se lo quita). Si no cabe, el generador ajusta el suelo;
-## si ni así, lo dice en el panel de la derecha.
-func _puzle_en(c: Vector2i, cid: String) -> void:
-	for s in _mapa["salas"]:
-		if not (s["rect"] as Rect2i).has_point(c):
-			continue
-		var sid: int = int(s["id"])
-		_fijar_por_retoque()
-		if cid == "":
-			if _puzles.has(sid):
-				_puzles.erase(sid)
-				_decir("Puzle quitado de la sala %d." % sid)
-				_sucio = true
-		elif String(_puzles.get(sid, "")) != cid:
-			_puzles[sid] = cid
-			_decir("Puzle «%s» pedido para la sala %d. Si no aparece, mira el aviso amarillo del panel de la derecha." % [cid, sid])
-			_sucio = true
-		return
 
 
 ## Pincel «enlazar»: un clic en un activador (contador, sus braseros, placa o su bloque) lo elige; un clic en una puerta o un puente
@@ -3277,7 +3233,7 @@ func _al_agarrar(c: Vector2i) -> void:
 	var que: String = _movible_en(c)
 	if que == "":
 		_vista.arrastre_de = Vector2i(-1, -1)
-		_decir("Ahí no hay nada que se pueda mover. Se mueven enemigos, braseros, jarrones, cofres, el inicio, las salidas y sus llegadas; un puzle entero, en la pestaña «Puzles».")
+		_decir("Ahí no hay nada que se pueda mover. Se mueven enemigos, braseros, jarrones, cofres, el inicio, las salidas y sus llegadas; un puzle entero, con «Mover a…» (pestaña «Biblioteca», plegado de abajo).")
 		return
 	_vista.arrastre_de = c
 	_decir("Agarrado: %s de (%d, %d). Suéltalo donde lo quieras; si ese sitio no vale, se pone en el válido más cercano." % [que, c.x, c.y])
@@ -3327,8 +3283,8 @@ func _pestana(pestanas: TabContainer, nombre: String) -> VBoxContainer:
 	return lista
 
 
-## Pone la herramienta de una pestaña ("poner:enemigo", "poner:cofre", "llevar") o la quita (""). Con una puesta, el pincel de abajo
-## pasa a «ninguno»; al quitarla, vuelve a mandar el pincel de abajo.
+## Pone una herramienta de poner o llevar ("poner:enemigo", "poner:cofre", "poner:barril", "poner:salida", "poner:catalogo" —3/12, paso 2: lo que está en la mano de
+## la biblioteca— o "llevar") o la quita (""). Con una puesta, el pincel de abajo pasa a «elegir»; al quitarla, vuelve a mandar el pincel de abajo.
 func _herramienta(h: String) -> void:
 	if _pincel == null:
 		return
@@ -3338,6 +3294,9 @@ func _herramienta(h: String) -> void:
 		_ba_activo = false
 		_sa_nivel = ""
 		_llevar_c = Vector2i(-1, -1)
+		_mano = {}                                    # 3/12 (paso 2): lo de la mano se suelta con cualquier otra herramienta
+		if _biblio != null and _destino_caja == "":
+			_biblio.quitar_aviso()
 		_vista.resaltada = Vector2i(-1, -1)
 		_vista.pincel = String(_pincel.get_item_metadata(_pincel.selected))
 	else:
@@ -3378,24 +3337,9 @@ func _refrescar_enemigos() -> void:
 	if _lista_enemigos == null or _mapa.is_empty():
 		return
 	_vaciar(_lista_enemigos)
-	_lista_enemigos.add_child(_rotulo_pz("AÑADIR UN ENEMIGO"))
-	var que: OptionButton = OptionButton.new()
-	que.add_item("(ninguno)")
-	que.set_item_metadata(0, "")
-	for id in Generador.ORDEN_ENEMIGOS:
-		que.add_item(String(Generador.ENEMIGOS[id]["titulo"]))
-		que.set_item_metadata(que.item_count - 1, String(id))
-		if String(id) == _en_tipo:
-			que.select(que.item_count - 1)
-	que.item_selected.connect(func(i: int) -> void:
-		var elegido: String = String(que.get_item_metadata(i))
-		_herramienta("")
-		_en_tipo = elegido
-		if elegido != "":
-			_herramienta("poner:enemigo"))
-	_lista_enemigos.add_child(que)
-	_lista_enemigos.add_child(_rotulo_pz(("▶ Haz clic en el mapa donde quieras un «%s». Sigue puesto: cada clic añade otro. Para dejarlo, elige «(ninguno)»." % String(Generador.ENEMIGOS[_en_tipo]["titulo"]))
-		if _en_tipo != "" else "Elige un enemigo y haz clic en el mapa donde lo quieras. Si la casilla no vale, queda en la válida más cercana.",
+	# 3/12 (paso 2): «Añadir un enemigo» es de la biblioteca (clase «Enemigo», con su bioma y su familia).
+	_lista_enemigos.add_child(_rotulo_pz(("▶ En la mano: «%s». Clic en el mapa = otro más; Esc lo suelta." % String(Generador.ENEMIGOS[_en_tipo]["titulo"]))
+		if _en_tipo != "" else "Para AÑADIR un enemigo: pestaña «Biblioteca», clase «Enemigo». Aquí, los que ya hay en el mapa.",
 		Color(0.4, 0.9, 1.0) if _en_tipo != "" else Color(0.75, 0.75, 0.75), 12))
 	# Mover uno de los que ya están (los que repartió el generador y los añadidos).
 	# 3/12: solo los que se pueden mover (la Compaña y la Coca repartidas no: su camino y sus pozas; se quitan y se ponen a mano). Los añadidos, todos (se recolocan).
@@ -3444,25 +3388,11 @@ func _refrescar_cofres() -> void:
 	if _lista_cofres == null or _mapa.is_empty():
 		return
 	_vaciar(_lista_cofres)
-	_lista_cofres.add_child(_rotulo_pz("AÑADIR UN COFRE"))
-	var cal: OptionButton = OptionButton.new()
-	cal.add_item("(elige la calidad)")
-	cal.set_item_metadata(0, "")
-	for id in Generador.ORDEN_COFRES:
-		cal.add_item(String(Generador.COFRES[id]["titulo"]))
-		cal.set_item_metadata(cal.item_count - 1, String(id))
-		if String(id) == _co_calidad:
-			cal.select(cal.item_count - 1)
-	cal.item_selected.connect(func(i: int) -> void:
-		var elegida: String = String(cal.get_item_metadata(i))
-		_herramienta("")
-		_co_calidad = elegida
-		_co_premio = ""
-		if elegida != "":
-			if Generador.COFRES[elegida]["premios"] is Dictionary:
-				_co_premio = String((Generador.COFRES[elegida]["premios"] as Dictionary).keys()[0])
-			_herramienta("poner:cofre"))
-	_lista_cofres.add_child(cal)
+	# 3/12 (paso 2): añadir un cofre o un barril es de la biblioteca (clase «Cofre u objeto»); aquí, la recompensa del que está en la mano y los del mapa.
+	if _co_calidad == "" and not _ba_activo:
+		_lista_cofres.add_child(_rotulo_pz("Para AÑADIR un cofre o un barril: pestaña «Biblioteca», clase «Cofre u objeto». Aquí, los que ya hay en el mapa (calidad, recompensa, enlaces).", Color(0.75, 0.75, 0.75), 12))
+	else:
+		_lista_cofres.add_child(_rotulo_pz("EN LA MANO: " + ("barril de pólvora" if _ba_activo else "cofre " + String(Generador.COFRES[_co_calidad]["titulo"]).to_lower())))
 	if _co_calidad == "comun":
 		_lista_cofres.add_child(_rotulo_pz("Recompensa: SE SORTEA (oro, pociones, algún objeto). Para el mismo mapa sale siempre la misma; se ve abajo al ponerlo.", Color(0.92, 0.92, 0.92), 13))
 	elif _co_calidad != "":
@@ -3541,17 +3471,10 @@ func _refrescar_cofres() -> void:
 	_lista_cofres.add_child(_rotulo_pz("Para cambiar un cofre de sitio: pincel «mover» (abajo) y arrástralo.\nPara que un cofre APAREZCA AL CAER UN ENEMIGO o AL RESOLVER UN PUZLE (o limpiar un campamento): pincel «enlazar» (abajo), clic en el enemigo o en el puzle\n(una pieza suya o el suelo de su sala) y clic en el cofre. Con varias cosas enlazadas, aparece cuando se cumplen todas.", Color(0.75, 0.75, 0.75), 12))
 	# 24/11 (Pablo: «¿cómo añado un barril aquí?»): el barril de pólvora. El fuego lo prende y a los 1,2 s explota: rompe muros agrietados,
 	# columnas, jarrones y cajas a 2,6 u (algo más de una casilla: pegado al muro, NO en diagonal) y hiere a la jugadora (20) si está al lado.
-	_lista_cofres.add_child(_rotulo_pz("\nBARRIL DE PÓLVORA"))
-	var b_bar: Button = _boton(_lista_cofres, "Dejar de poner barriles" if _ba_activo else "Poner barriles", func() -> void:
-		var poner: bool = not _ba_activo
-		_herramienta("")
-		_ba_activo = poner
-		if poner:
-			_herramienta("poner:barril"), "Clic en el mapa: un barril por clic.")
-	b_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_lista_cofres.add_child(_rotulo_pz(("▶ Haz clic donde quieras cada barril. Para romper un muro agrietado, PEGADO a él por un lado (no en diagonal): su explosión llega a algo más de una casilla.")
-		if _ba_activo else "Se prende con fuego y explota al poco: rompe muros agrietados y columnas de al lado y hiere a quien esté pegado. Ocupa su casilla.",
-		Color(0.4, 0.9, 1.0) if _ba_activo else Color(0.75, 0.75, 0.75), 12))
+	_lista_cofres.add_child(_rotulo_pz("\nBARRILES DE PÓLVORA"))
+	if _ba_activo:
+		_lista_cofres.add_child(_rotulo_pz("▶ Haz clic donde quieras cada barril. Para romper un muro agrietado, PEGADO a él por un lado (no en diagonal): su explosión llega a algo más de una casilla.",
+			Color(0.4, 0.9, 1.0), 12))
 	for i in range(_anadidos.size()):
 		var a: Dictionary = _anadidos[i]
 		if String(a["que"]) != "objeto":
@@ -3594,26 +3517,9 @@ func _refrescar_salidas() -> void:
 	if _lista_salidas == null or _mapa.is_empty():
 		return
 	_vaciar(_lista_salidas)
-	_lista_salidas.add_child(_rotulo_pz("AÑADIR UNA SALIDA"))
-	var niveles: Array = load("res://nucleo/niveles.gd").ESCENAS.keys()
-	niveles.sort()
-	var niv: OptionButton = OptionButton.new()
-	niv.add_item("(elige el nivel)")
-	niv.set_item_metadata(0, "")
-	for n in niveles:
-		niv.add_item(String(n))
-		niv.set_item_metadata(niv.item_count - 1, String(n))
-		if String(n) == _sa_nivel:
-			niv.select(niv.item_count - 1)
-	niv.item_selected.connect(func(i: int) -> void:
-		var elegido: String = String(niv.get_item_metadata(i))
-		_herramienta("")
-		_sa_nivel = elegido
-		if elegido != "":
-			var hay: Array = _llegadas_de(elegido)
-			_sa_entrada = String(hay[0]) if not hay.is_empty() else "inicio"
-			_herramienta("poner:salida"))
-	_fila_campo(_lista_salidas, "Lleva a", niv)
+	# 3/12 (paso 2): a qué nivel lleva se elige en la biblioteca (clase «Salida»: una por nivel del juego); aquí, cómo es la salida que está en la mano.
+	if _sa_nivel != "":
+		_lista_salidas.add_child(_rotulo_pz("EN LA MANO: SALIDA A %s" % _sa_nivel))
 	if _sa_nivel != "":
 		var llegadas: Array = _llegadas_de(_sa_nivel)
 		var escrito: LineEdit = LineEdit.new()
@@ -3671,7 +3577,7 @@ func _refrescar_salidas() -> void:
 		_fila_campo(_lista_salidas, "Llegada de aquí", lleg)
 		_lista_salidas.add_child(_rotulo_pz("▶ Haz clic en el mapa donde quieras la salida a %s. Sigue puesta: cada clic añade otra." % _sa_nivel, Color(0.4, 0.9, 1.0), 12))
 	else:
-		_lista_salidas.add_child(_rotulo_pz("Elige a qué nivel lleva y haz clic en el mapa. Al pisarla (o al pulsar E, según elijas) el juego carga ese nivel con un fundido a negro. Junto a cada salida se pone su llegada: por donde se entra aquí viniendo de allí.", Color(0.75, 0.75, 0.75), 12))
+		_lista_salidas.add_child(_rotulo_pz("Para AÑADIR una salida: pestaña «Biblioteca», clase «Salida» (una por nivel del juego); con ella en la mano, aquí se ajusta cómo se activa, su ancho, su acceso y su llegada. Al pisarla (o al pulsar E) el juego carga ese nivel con un fundido a negro. Junto a cada salida se pone su llegada: por donde se entra aquí viniendo de allí.", Color(0.75, 0.75, 0.75), 12))
 	# Todas las salidas del mapa.
 	var puestas: Array = []
 	for o in _mapa["objetos"]:
@@ -3713,37 +3619,269 @@ func _premio_dicho(a: Dictionary) -> String:
 func _al_clicar(c: Vector2i) -> void:
 	if _mapa.is_empty() or c.x < 1 or c.y < 1 or c.x > int(_mapa["ancho"]) - 2 or c.y > int(_mapa["alto"]) - 2:
 		return
-	if _vista.pincel.begins_with("poner:"):
-		_fijar_por_retoque()                 # 3/12: poner algo a mano es un retoque: el primero fija el plano
+	var puesto: bool = false                 # (poner algo a mano es un retoque: el primero fija el plano; lo hacen `_anadir_*` y `_accion_sala`)
 	match _vista.pincel:
 		"poner:enemigo":
 			if _en_tipo != "":
-				_anadidos.append({"que": "enemigo", "tipo": _en_tipo, "c": c})
-				_decir("%s añadido en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [String(Generador.ENEMIGOS[_en_tipo]["titulo"]), c.x, c.y])
-				_sucio = true
+				puesto = _anadir_enemigo(_en_tipo, c)
 		"poner:cofre":
 			if _co_calidad != "":
-				_anadidos.append({"que": "cofre", "tipo": _co_calidad, "premio": _co_premio, "c": c})
-				_decir("Cofre %s añadido en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [String(Generador.COFRES[_co_calidad]["titulo"]).to_lower(), c.x, c.y])
-				_sucio = true
+				puesto = _anadir_cofre(_co_calidad, _co_premio, c)
 		"poner:barril":
 			if _ba_activo:
-				_anadidos.append({"que": "objeto", "tipo": "barril", "c": c})
-				_decir("Barril añadido en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [c.x, c.y])
-				_sucio = true
+				puesto = _anadir_barril(c)
 		"poner:salida":
-			if _sa_nivel != "" and _sa_entrada.strip_edges() != "":
-				var destino: String = "%s:%s" % [_sa_nivel, _sa_entrada.strip_edges()]
-				_anadidos.append({"que": "salida", "tipo": destino, "modo": _sa_modo, "ancho": _sa_ancho, "marca": _sa_marca, "llegada": _sa_llegada.strip_edges(), "acceso": _sa_acceso, "c": c})
-				_decir("Salida a %s añadida en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [destino, c.x, c.y])
-				_sa_llegada = ""                             # el nombre de la llegada es de ESTA salida: la siguiente pide el suyo
-				_sucio = true
+			puesto = _anadir_salida(_sa_nivel, _sa_entrada, c)
+		"poner:catalogo":
+			# 3/12 (paso 2): un puzle, un lugar o un jefe de la biblioteca, en la mano: va en la sala del clic.
+			var sid: int = _gen.sala_en(c) if _gen != null else -1
+			if sid < 0:
+				_decir("Ahí no hay ninguna sala (es pasillo o pared): «%s» va en una sala. Esc lo suelta." % String(_mano.get("titulo", "")))
 			else:
-				_decir("Falta el nombre de la llegada del nivel de destino.")
+				puesto = _poner_entrada_en_sala(_mano, sid)
 		"llevar":
 			if _llevar_c.x >= 0:
 				_mover_elemento(_llevar_c, c)
 				_herramienta("")
+	if puesto and not _mano.is_empty():
+		_biblio.anotar_reciente(String(_mano["id"]))
+
+
+## 3/12 (paso 2): lo que antes hacían las pestañas «Enemigos», «Cofres» y «Salidas» al hacer clic en el mapa, para que la biblioteca (clic con sala, en la mano o
+## arrastrando) ponga lo mismo por el mismo camino. Devuelven si se ha pedido (el generador lo recoloca en la casilla válida más cercana si hace falta).
+func _anadir_enemigo(tipo: String, c: Vector2i) -> bool:
+	_fijar_por_retoque()
+	_anadidos.append({"que": "enemigo", "tipo": tipo, "c": c})
+	_decir("%s añadido en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [String(Generador.ENEMIGOS[tipo]["titulo"]), c.x, c.y])
+	_sucio = true
+	return true
+
+
+func _anadir_cofre(calidad: String, premio: String, c: Vector2i) -> bool:
+	_fijar_por_retoque()
+	_anadidos.append({"que": "cofre", "tipo": calidad, "premio": premio, "c": c})
+	_decir("Cofre %s añadido en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [String(Generador.COFRES[calidad]["titulo"]).to_lower(), c.x, c.y])
+	_sucio = true
+	return true
+
+
+func _anadir_barril(c: Vector2i) -> bool:
+	_fijar_por_retoque()
+	_anadidos.append({"que": "objeto", "tipo": "barril", "c": c})
+	_decir("Barril añadido en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [c.x, c.y])
+	_sucio = true
+	return true
+
+
+func _anadir_salida(nivel: String, entrada: String, c: Vector2i) -> bool:
+	if nivel == "" or entrada.strip_edges() == "":
+		_decir("Falta el nombre de la llegada del nivel de destino.")
+		return false
+	_fijar_por_retoque()
+	var destino: String = "%s:%s" % [nivel, entrada.strip_edges()]
+	_anadidos.append({"que": "salida", "tipo": destino, "modo": _sa_modo, "ancho": _sa_ancho, "marca": _sa_marca, "llegada": _sa_llegada.strip_edges(), "acceso": _sa_acceso, "c": c})
+	_decir("Salida a %s añadida en (%d, %d). Si ha quedado en otra casilla, lo explica el aviso amarillo de la derecha." % [destino, c.x, c.y])
+	_sa_llegada = ""                             # el nombre de la llegada es de ESTA salida: la siguiente pide el suyo
+	_sucio = true
+	return true
+
+
+# =====================================================================================================================
+#  3/12 · PASO 2: la biblioteca (biblioteca.gd) y lo que se hace con lo elegido
+# =====================================================================================================================
+
+## Los niveles del juego (una salida por nivel en la biblioteca).
+func _niveles_juego() -> Array:
+	var n: Array = load("res://nucleo/niveles.gd").ESCENAS.keys()
+	n.sort()
+	return n
+
+
+## El contexto de la biblioteca: las runas del kit y, con sala, su tamaño, si admite puzle y sus `alternativas_detalle` (el orden de la sala).
+func _contexto_biblioteca(id: int) -> void:
+	if _biblio == null:
+		return
+	var runas: Array = Generador.runas_de(_par)
+	var s: Dictionary = _sala_por_id(id) if id >= 0 else {}
+	if s.is_empty():
+		_biblio.poner_contexto(runas, -1)
+		return
+	var info: Dictionary = _info_sala(id)
+	var r: Rect2i = s["rect"]
+	_biblio.poner_contexto(runas, id, r.size, bool(info["puede_puzle"]), _alternativas(id) if bool(info["puede_puzle"]) else [])
+
+
+## Clic en una fila de la biblioteca: para una caja del editor del recorrido, su plantilla; con una sala elegida, ponerlo en ella; sin sala, a la mano.
+func _al_elegir_biblioteca(en: Dictionary) -> void:
+	if _destino_caja != "":
+		_poner_en_caja(en)
+		return
+	if _sala_sel >= 0 and not _sala_por_id(_sala_sel).is_empty():
+		if _poner_entrada_en_sala(en, _sala_sel):
+			_biblio.anotar_reciente(String(en["id"]))
+		return
+	_tomar_en_mano(en)
+
+
+## Pone una entrada en la sala `sid`: un puzle o un jefe, como «Otro puzle» (`_accion_sala`); un lugar, con `_lugar_poner`; un enemigo, un cofre, un barril o una
+## salida, en el centro de la sala (el generador lo lleva a la casilla válida más cercana).
+func _poner_entrada_en_sala(en: Dictionary, sid: int) -> bool:
+	var s: Dictionary = _sala_por_id(sid)
+	if s.is_empty():
+		return false
+	var id: String = String(en["id"])
+	match String(en["clase"]):
+		"puzle", "jefe", "lugar":
+			var info: Dictionary = _info_sala(sid)
+			var es_lugar: bool = String(en["clase"]) == "lugar"
+			if not es_lugar and not bool(info["puede_puzle"]):
+				_decir("La sala %d tiene un papel propio (%s): no lleva puzle." % [sid, String(info["papel"])])
+				return false
+			if es_lugar:
+				if String(info["rol"]) != "" and String(info["puzle"]) != id:
+					_decir("La sala %d tiene un papel propio (%s): un lugar va en una sala corriente." % [sid, String(info["papel"])])
+					return false
+				_lugar_poner(id, sid)
+			else:
+				_accion_sala(sid, "puzle", id)
+			return true
+	var c: Vector2i = (s["rect"] as Rect2i).get_center()
+	return _anadir_de_biblioteca(en, c)
+
+
+## Un enemigo, un cofre, un barril o una salida de la biblioteca en la casilla `c`.
+func _anadir_de_biblioteca(en: Dictionary, c: Vector2i) -> bool:
+	match String(en["clase"]):
+		"enemigo":
+			return _anadir_enemigo(String(en["id"]), c)
+		"objeto":
+			if String(en["id"]) == "barril":
+				return _anadir_barril(c)
+			var cal: String = String(en["calidad"])
+			var premios: Variant = Generador.COFRES[cal]["premios"]
+			var premio: String = _co_premio if cal == _co_calidad and _co_premio != "" else (String((premios as Dictionary).keys()[0]) if premios is Dictionary else "")
+			return _anadir_cofre(cal, premio, c)
+		"salida":
+			var nivel: String = String(en["nivel"])
+			var hay: Array = _llegadas_de(nivel)
+			var entrada: String = _sa_entrada if nivel == _sa_nivel and _sa_entrada.strip_edges() != "" else (String(hay[0]) if not hay.is_empty() else "inicio")
+			return _anadir_salida(nivel, entrada, c)
+	return false
+
+
+## Sin sala elegida: la entrada queda «en la mano»; el siguiente clic en el mapa la pone (como los pinceles de poner de antes) y sigue en la mano hasta Esc.
+func _tomar_en_mano(en: Dictionary) -> void:
+	_herramienta("")
+	match String(en["clase"]):
+		"enemigo":
+			_en_tipo = String(en["id"])
+			_herramienta("poner:enemigo")
+		"objeto":
+			if String(en["id"]) == "barril":
+				_ba_activo = true
+				_herramienta("poner:barril")
+			else:
+				_co_calidad = String(en["calidad"])
+				var premios: Variant = Generador.COFRES[_co_calidad]["premios"]
+				_co_premio = String((premios as Dictionary).keys()[0]) if premios is Dictionary else ""
+				_herramienta("poner:cofre")
+		"salida":
+			_sa_nivel = String(en["nivel"])
+			var hay: Array = _llegadas_de(_sa_nivel)
+			_sa_entrada = String(hay[0]) if not hay.is_empty() else "inicio"
+			_herramienta("poner:salida")
+		_:
+			_herramienta("poner:catalogo")
+	_mano = en
+	_biblio.mostrar_aviso("En la mano: %s. Clic en el mapa = ponerlo%s; Esc = soltarlo." % [String(en["titulo"]),
+		" en esa sala" if ["puzle", "lugar", "jefe"].has(String(en["clase"])) else " ahí (sigue en la mano para poner otro)"])
+	_biblio.marcar_mano(String(en["id"]))
+	_decir("«%s» en la mano: haz clic en el mapa para ponerlo. Esc lo suelta." % String(en["titulo"]))
+
+
+func _soltar_mano() -> void:
+	if _destino_caja != "":
+		_destino_caja = ""
+		_biblio.quitar_aviso()
+		_decir("Ya no se elige para la caja.")
+		return
+	var habia: bool = not _mano.is_empty()
+	_herramienta("")
+	if habia:
+		_decir("Soltado: ya no hay nada en la mano.")
+
+
+## Arrastrar una fila al mapa: un puzle, un lugar o un jefe van a la sala donde se suelta; lo demás, a esa casilla.
+func _al_soltar_biblioteca(c: Vector2i, en: Dictionary) -> void:
+	if _sucio:
+		_regenerar()
+	if _mapa.is_empty() or c.x < 1 or c.y < 1 or c.x > int(_mapa["ancho"]) - 2 or c.y > int(_mapa["alto"]) - 2:
+		return
+	var hecho: bool = false
+	if ["puzle", "lugar", "jefe"].has(String(en["clase"])):
+		var sid: int = _gen.sala_en(c) if _gen != null else -1
+		if sid < 0:
+			_decir("Ahí no hay ninguna sala: «%s» va en una sala." % String(en["titulo"]))
+			return
+		hecho = _poner_entrada_en_sala(en, sid)
+	else:
+		hecho = _anadir_de_biblioteca(en, c)
+	if hecho:
+		_biblio.anotar_reciente(String(en["id"]))
+
+
+## «Elegir puzle…» (panel o menú de la sala): la pestaña Biblioteca, solo puzles que caben en esa sala, en su orden.
+func _elegir_puzle_para(id: int) -> void:
+	if _sala_sel != id:
+		_sala_sel = id
+		_refrescar_sala()
+		_actualizar_estado_salas()
+	_contexto_biblioteca(id)
+	_biblio.elegir_para_sala()
+	_ir_a_biblioteca()
+	_decir("Biblioteca: los puzles que caben en la sala %d, en el orden en que la sala los prefiere. Clic en uno = ponerlo aquí." % id)
+
+
+func _ir_a_biblioteca() -> void:
+	for i in _pestanas.get_tab_count():
+		if _pestanas.get_tab_control(i) == _biblio.get_parent():
+			_pestanas.current_tab = i
+
+
+## «Elegir…» de una caja del editor del recorrido (puzle, lugar o jefe): la biblioteca, con la clase de la caja; el clic le pone la plantilla.
+func _elegir_para_caja(id_caja: String, tipo: String) -> void:
+	_herramienta("")
+	_destino_caja = id_caja
+	_biblio.elegir_para("Eligiendo %s para la caja «%s» del recorrido: clic en uno." % [{"lugar": "el lugar", "jefe": "el jefe"}.get(tipo, "el puzle"), id_caja],
+		{"lugar": "lugar", "jefe": "jefe"}.get(tipo, "puzle"))
+	_ir_a_biblioteca()
+
+
+func _poner_en_caja(en: Dictionary) -> void:
+	var caja: String = _destino_caja
+	var tipo: String = String(_editor.nodo(caja).get("tipo", ""))
+	var quiere: String = {"lugar": "lugar", "jefe": "jefe"}.get(tipo, "puzle")
+	if String(en["clase"]) != quiere or (quiere == "jefe" and not Generador.JEFES.has(String(en["id"]))):
+		_decir("La caja «%s» es de tipo «%s»: elige %s." % [caja, tipo, {"lugar": "un lugar", "jefe": "un jefe (el campamento es su propio tipo de caja)"}.get(quiere, "un puzle")])
+		return
+	_destino_caja = ""
+	_biblio.quitar_aviso()
+	if _editor.cambiar_nodo(caja, "plantilla", String(en["id"])):
+		_biblio.anotar_reciente(String(en["id"]))
+		_decir("Caja «%s»: %s." % [caja, String(en["titulo"])])
+
+
+## «⋯» de la biblioteca: las acciones del catálogo.
+func _al_pedir_catalogo(que: String, en: Dictionary) -> void:
+	match que:
+		"recargar":
+			_recargar_catalogo()
+		"nueva":
+			_pedir_nueva_plantilla()
+		"comprobar":
+			_comprobar_plantillas()
+		"editar":
+			_editar_plantilla(String(en.get("id", "")))
 
 
 ## Cómo se nombra un elemento en un enlace enemigo → cofre: `a<n>` si es un añadido a mano; si no, la casilla donde lo puso el
@@ -3816,7 +3954,7 @@ func _quitar_anadido(i: int) -> void:
 		_sucio = true
 
 
-# --- pestaña «Puzles» ---
+# --- pestaña «Biblioteca», plegado de abajo: el reparto y los puzles de este mapa ---
 
 ## Una sala, dicha como se ve en el mapa: su número (el que lleva pintado) y su tamaño.
 func _nombre_sala(s: Dictionary) -> String:
@@ -3847,8 +3985,10 @@ func _rotulo_pz(texto: String, color: Color = Color(0.95, 0.75, 0.35), tam: int 
 	return t
 
 
-## Rehace la pestaña con lo que hay en el mapa: el formulario de añadir, los puzles puestos a mano (con «Mover a…» y «Quitar») y los
-## que ha repartido el generador solo (con «Mover a…», que lo fija a mano en la sala elegida y descuenta uno de los automáticos).
+## Rehace el plegado de abajo de la pestaña «Biblioteca» con lo que hay en el mapa: el rango de dificultad del reparto automático, las runas (si no son las del kit),
+## los puzles puestos a mano (con «Mover a…» y «Quitar») y los que ha repartido el generador solo (con «Mover a…», que lo fija a mano en la sala elegida y
+## descuenta uno de los automáticos). 3/12 (paso 2): poner un puzle o un lugar, las casillas de runas, «Lugares únicos» y las acciones del catálogo ya no están
+## aquí: son de la biblioteca (y de su menú «⋯»).
 func _refrescar_puzles() -> void:
 	if _lista_puzles == null:
 		return
@@ -3857,46 +3997,16 @@ func _refrescar_puzles() -> void:
 		h.queue_free()
 	var cat: Dictionary = Catalogo.todos()
 	var puestos: Dictionary = _mapa["puzles"]
-	# 24/11 (Pablo: «filtrar por las runas de la jugadora»): las runas con que se filtran los puzles. Salen del «Kit de la jugadora» (pestaña Mapa)
-	# y aquí se marcan o desmarcan sueltas; «Las del kit» vuelve a las del kit.
-	var runas: Array = Generador.runas_de(_par)
-	_lista_puzles.add_child(_rotulo_pz("RUNAS DE LA JUGADORA (filtran los puzles)"))
-	var glifos_todos: Array = []
-	for kit in Lanzador3D.PROGRESIONES:
-		for gl in (Lanzador3D.PROGRESIONES[kit] as Dictionary).get("glifos", []):
-			if not glifos_todos.has(String(gl)):
-				glifos_todos.append(String(gl))
-	for grupo in [SELLOS_TODOS, glifos_todos]:
-		var rejilla: GridContainer = GridContainer.new()
-		rejilla.columns = 4
-		for r in grupo:
-			var cb: CheckBox = CheckBox.new()
-			cb.text = String(r)
-			cb.button_pressed = runas.has(String(r))
-			cb.toggled.connect(func(si: bool) -> void: _cambiar_runa(String(r), si))
-			rejilla.add_child(cb)
-		_lista_puzles.add_child(rejilla)
-	var fila_k: HBoxContainer = HBoxContainer.new()
-	var t_k: Label = _rotulo_pz(("Las del kit «%s»." % String(_par.get("kit", "pruebas"))) if String(_par.get("runas", "")) == "" else "Elegidas a mano (no son las del kit).",
-		Color(0.75, 0.75, 0.75), 12)
-	t_k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	fila_k.add_child(t_k)
+	# Las runas: las del kit (pestaña Mapa). Un mapa antiguo con runas elegidas a mano lo dice y deja volver a las del kit.
 	if String(_par.get("runas", "")) != "":
+		var fila_k: HBoxContainer = HBoxContainer.new()
+		var t_k: Label = _rotulo_pz("Runas elegidas a mano (no son las del kit): %s." % String(_par["runas"]), Color(0.9, 0.78, 0.4), 12)
+		t_k.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		fila_k.add_child(t_k)
 		_boton(fila_k, "Las del kit", func() -> void:
 			_par["runas"] = ""
 			_sucio = true, "Vuelve a las runas del kit elegido en la pestaña Mapa.")
-	_lista_puzles.add_child(fila_k)
-	_boton(_lista_puzles, "Recargar catálogo", _recargar_catalogo, "Vuelve a leer herramientas/generador_mapas/catalogo/*.txt (tras editar una plantilla) y regenera el mapa.")
-	# 3/12 (fase 3): las plantillas se editan, se crean y se comprueban sin salir de la herramienta.
-	var fila_pl: HBoxContainer = HBoxContainer.new()
-	_boton(fila_pl, "Editar plantilla…", func() -> void:
-		if _pz_que == "" or not cat.has(_pz_que):
-			_decir("Elige primero en «Añadir un puzle» (abajo) el puzle cuya plantilla quieres editar.")
-		else:
-			_editar_plantilla(_pz_que), "Abre en el EDITOR DE PLANTILLAS la plantilla elegida en «Añadir un puzle» (abajo): su texto, lo que tiene mal, una vista previa\ny pinceles para su plano. También se abre desde el panel de una sala («Abrir en el editor de plantillas»).")
-	_boton(fila_pl, "Nueva plantilla…", _pedir_nueva_plantilla, "Crea una plantilla NUEVA: pide su id y la abre en el editor con la cabecera mínima (catalogo, titulo, tipo, validacion) y un plano de 7 × 7.\nNo se escribe nada hasta «Guardar».")
-	_boton(fila_pl, "Comprobar plantillas", _comprobar_plantillas, "Comprueba TODO el catálogo como herramientas/comprobar_plantillas.gd (lo mismo, aquí): símbolos, directivas, piezas fuera del plano o sobre pared,\nlíneas que el juego no acepta, a qué no se llega andando, activadores… y enseña el resumen y los hallazgos por plantilla, con «Abrir en el editor».")
-	_lista_puzles.add_child(fila_pl)
+		_lista_puzles.add_child(fila_k)
 	# 3/12 (fase 3): el rango de DIFICULTAD del reparto automático (`dificultad`, `solo_con_dificultad`).
 	_lista_puzles.add_child(_rotulo_pz("\nDIFICULTAD DEL REPARTO AUTOMÁTICO"))
 	var rango: Vector2i = Generador.rango_dificultad(_par.get("dificultad", []))
@@ -3929,81 +4039,6 @@ func _refrescar_puzles() -> void:
 	for cid_d in cat:
 		n_con += 1 if int(cat[cid_d].get("dificultad", 0)) > 0 else 0
 	_lista_puzles.add_child(_rotulo_pz("Solo filtra lo que el generador reparte solo (con `v: 2`). %d de %d puzles dicen su dificultad; los demás pasan siempre, salvo con «solo con dificultad»." % [n_con, cat.size()], Color(0.75, 0.75, 0.75), 12))
-	_lista_puzles.add_child(_rotulo_pz("\nAÑADIR UN PUZLE"))
-	# Buscador (24/11): filtra por título, id y lo que pide. «Incluir los que no se resuelven» = la búsqueda a mano para lo que pide runas que aún no hay.
-	var busca: LineEdit = LineEdit.new()
-	busca.placeholder_text = "Buscar (vagoneta, fuego, placa…)"
-	busca.text = _pz_busca
-	busca.clear_button_enabled = true
-	_lista_puzles.add_child(busca)
-	var todos_cb: CheckBox = CheckBox.new()
-	todos_cb.text = "Incluir los que NO se resuelven con estas runas (⚠)"
-	todos_cb.button_pressed = _pz_todos
-	_lista_puzles.add_child(todos_cb)
-	var que: OptionButton = OptionButton.new()
-	var rellenar: Callable = func() -> void:
-		que.clear()
-		que.add_item("(elige un puzle)")
-		que.set_item_metadata(0, "")
-		var ids: Array = cat.keys()
-		ids.sort()
-		var t: String = _pz_busca.strip_edges().to_lower()
-		var fuera: int = 0
-		for cid in ids:
-			var e: Dictionary = cat[cid]
-			if Catalogo.es_lugar(e):
-				continue                           # 3/12 (fase 2): los lugares únicos tienen su propia sección («LUGARES ÚNICOS», más abajo)
-			var vale: bool = Catalogo.se_puede(e, runas)
-			if t != "" and not ("%s %s %s %s" % [String(cid), String(e["titulo"]), String(e["pide"]), Catalogo.necesita_dicho(e)]).to_lower().contains(t):
-				continue
-			if not vale and not _pz_todos:
-				fuera += 1
-				continue
-			var val: String = String(e.get("validacion", "pendiente"))
-			que.add_item("%s %s%s%s%s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), "" if vale else "⚠ ", "⚔ " if Catalogo.es_combate(e) else "", String(e["titulo"]),      # ⚔ = sala de combate (30/11)
-				(" · dif. %d" % int(e.get("dificultad", 0))) if int(e.get("dificultad", 0)) > 0 else ""])                                                                       # 3/12: y su dificultad
-			que.set_item_metadata(que.item_count - 1, String(cid))
-			var nec: String = Catalogo.necesita_dicho(e)
-			que.set_item_tooltip(que.item_count - 1, "%s · tipo «%s» · necesita %s · %d × %d casillas\nPlaytest: %s%s%s" % [String(cid), String(e["tipo"]),
-				nec if nec != "" else "ninguna runa (empujar)", int(e["ancho"]), int(e["alto"]), val,
-				("\n· " + "\n· ".join(PackedStringArray(e.get("notas", [])))) if not (e.get("notas", []) as Array).is_empty() else "",
-				"" if vale else "\n⚠ NO se puede resolver con las runas elegidas: el generador lo pone, pero avisa."])
-			if String(cid) == _pz_que:
-				que.select(que.item_count - 1)
-		# El campamento goblin y las salas del jefe, como un puzle más (salas de enemigos temáticas).
-		var extra: Array = [[Generador.CAMPAMENTO, Generador.CAMPAMENTO_TITULO, "Campamento goblin: empalizada con puerta que arde, fogata, torre, tiendas, guardias (y chamán si es grande), vigía y cofre épico al limpiarlo.\nNecesita una sala de %d × %d o más." % [Generador.CAMP_LADO_MIN.x, Generador.CAMP_LADO_MIN.y]]]
-		for jid in Generador.JEFES:
-			extra.append([String(jid), String(Generador.JEFES[jid]["titulo"]), "Arena de un enemigo grande con vigía y cofre legendario al vencerlo. Sala de %d × %d o más." % [Generador.JEFE_LADO_MIN.x, Generador.JEFE_LADO_MIN.y]])
-		for x in extra:
-			if t != "" and not String(x[1]).to_lower().contains(t):
-				continue
-			que.add_item(String(x[1]))
-			que.set_item_metadata(que.item_count - 1, String(x[0]))
-			que.set_item_tooltip(que.item_count - 1, String(x[2]))
-			if _pz_que == String(x[0]):
-				que.select(que.item_count - 1)
-		if fuera > 0:
-			que.add_item("(%d más no se resuelven con estas runas: marca «Incluir…»)" % fuera)
-			que.set_item_metadata(que.item_count - 1, "")
-			que.set_item_disabled(que.item_count - 1, true)
-	rellenar.call()
-	busca.text_changed.connect(func(nuevo: String) -> void:
-		_pz_busca = nuevo
-		rellenar.call())
-	todos_cb.toggled.connect(func(si: bool) -> void:
-		_pz_todos = si
-		rellenar.call())
-	que.item_selected.connect(func(i: int) -> void: _pz_que = String(que.get_item_metadata(i)))
-	_lista_puzles.add_child(que)
-	var fila_a: HBoxContainer = HBoxContainer.new()
-	var donde: OptionButton = _desplegable_salas("(elige una sala)", _pz_sala)
-	donde.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	donde.item_selected.connect(func(i: int) -> void: _pz_sala = int(donde.get_item_metadata(i)))
-	fila_a.add_child(donde)
-	_boton(fila_a, "Añadir", _pz_anadir, "Pone el puzle elegido en la sala elegida. Si no cabe, se excava la roca de alrededor; si ni así, lo dice abajo.")
-	_lista_puzles.add_child(fila_a)
-	_lista_puzles.add_child(_rotulo_pz("El número de cada sala es el que lleva pintado en el mapa. Solo salen las salas corrientes: una sala lleva un puzle como mucho.", Color(0.75, 0.75, 0.75), 12))
-	_seccion_lugares(cat)
 	# Puestos a mano.
 	_lista_puzles.add_child(_rotulo_pz("\nPUESTOS A MANO (%d)" % _puzles.size()))
 	var a_mano: Array = _puzles.keys()
@@ -4057,19 +4092,6 @@ func _fila_puzle(sid: int, cid: String, a_mano: bool, bien: bool) -> Control:
 	return caja
 
 
-## 24/11: marca o desmarca una runa suelta. Si el resultado es justo el kit, vuelve a «las del kit» (runas = "").
-func _cambiar_runa(r: String, si: bool) -> void:
-	var actuales: Array = Generador.runas_de(_par)
-	if si and not actuales.has(r):
-		actuales.append(r)
-	elif not si:
-		actuales.erase(r)
-	var del_kit: Array = Generador.runas_de({"kit": _par.get("kit", "pruebas"), "runas": ""})
-	var iguales: bool = actuales.size() == del_kit.size() and actuales.all(func(x) -> bool: return del_kit.has(x))
-	_par["runas"] = "" if iguales else ",".join(PackedStringArray(actuales))
-	_sucio = true
-
-
 ## 3/12 (fase 3): el rango de dificultad del reparto automático. De 1 a 5 sin «solo con dificultad» = sin filtro (las claves no se guardan).
 func _poner_dificultad(dmin: int, dmax: int, solo: bool) -> void:
 	var a: int = clampi(mini(dmin, dmax), 1, 5)
@@ -4087,17 +4109,6 @@ func _poner_dificultad(dmin: int, dmax: int, solo: bool) -> void:
 		return
 	_sucio = true
 	_decir("Reparto automático: %s%s." % ["cualquier dificultad" if a == 1 and b == 5 else "dificultad de %d a %d" % [a, b], ", solo puzles que dicen su dificultad" if solo else ""])
-
-
-func _pz_anadir() -> void:
-	if _pz_que == "" or _pz_sala < 0:
-		_decir("Elige primero un puzle y una sala.")
-		return
-	_fijar_por_retoque()
-	_puzles[_pz_sala] = _pz_que
-	_decir("Puzle «%s» pedido para la sala %d." % [_pz_que, _pz_sala])
-	_pz_sala = -1
-	_sucio = true
 
 
 func _pz_mover(de: int, cid: String, a: int, a_mano: bool) -> void:
@@ -4691,69 +4702,6 @@ func _datos_recorrido_mapa() -> Dictionary:
 	return {"nodos": nodos, "aristas": aristas, "abre": []}
 
 
-## Pestaña «Puzles»: los LUGARES ÚNICOS (plantillas `; tipo lugar`), para ponerlos a mano en una sala de un mapa sin receta. Cada uno con su tamaño (resuelto:
-## los que toman su plano de un mapa a mano miden 0 × 0 hasta leerlo) y, en el desplegable de salas, aviso de las que se le quedan pequeñas.
-func _seccion_lugares(cat: Dictionary) -> void:
-	_lista_puzles.add_child(_rotulo_pz("\nLUGARES ÚNICOS"))
-	var lugares: Array = []
-	for cid in cat:
-		if Catalogo.es_lugar(cat[cid]):
-			lugares.append(String(cid))
-	lugares.sort()
-	if String(_par["algoritmo"]) == Generador.ALGORITMO_RECORRIDO:
-		_lista_puzles.add_child(_rotulo_pz("Con «Recorrido», los lugares se ponen como cajas «Lugar único» en el editor del recorrido.", Color(0.75, 0.75, 0.75), 12))
-		return
-	if lugares.is_empty():
-		_lista_puzles.add_child(_rotulo_pz("No hay ninguno en el catálogo (lugares con «; tipo lugar» en su texto).", Color(0.75, 0.75, 0.75), 12))
-		return
-	_lista_puzles.add_child(_rotulo_pz("Sitios hechos a mano (la cárcel…): no se reparten solos ni se repiten. Elige la sala donde va; si se le queda pequeña, se excava la roca de alrededor (y si ni así cabe, lo dice el aviso amarillo de la derecha).", Color(0.75, 0.75, 0.75), 12))
-	var puestos_l: Dictionary = {}
-	for lp in _mapa.get("lugares", []):
-		puestos_l[String(lp["plantilla"])] = int(lp["sala"])
-	for cid in lugares:
-		var e: Dictionary = cat[cid]
-		var tl: Vector2i = _editor.tam_lugar(cid)
-		var donde: int = -1
-		for sid in _puzles:
-			if String(_puzles[sid]) == cid:
-				donde = int(sid)
-		var marca: String = String(Catalogo.MARCA_VALIDACION.get(String(e.get("validacion", "pendiente")), "○"))
-		var estado: String = "sin poner"
-		var col: Color = Color(0.92, 0.92, 0.92)
-		if donde >= 0:
-			if int(puestos_l.get(cid, -1)) == donde:
-				estado = "en la sala %d" % donde
-			else:
-				estado = "✖ pedido en la sala %d, pero NO se ha podido poner (mira el aviso amarillo de la derecha)" % donde
-				col = Color(1.0, 0.48, 0.42)
-		_lista_puzles.add_child(_rotulo_pz("%s %s · %d × %d casillas — %s" % [marca, String(e["titulo"]), tl.x, tl.y, estado], col, 14))
-		var fila: HBoxContainer = HBoxContainer.new()
-		var ob: OptionButton = OptionButton.new()
-		ob.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ob.add_item("Poner en la sala…" if donde < 0 else "Llevar a otra sala…")
-		ob.set_item_metadata(0, -1)
-		for s in _mapa["salas"]:
-			if String(s["rol"]) != "" and int(s["id"]) != donde:
-				continue
-			var r: Rect2i = s["rect"]
-			var cabe: bool = r.size.x >= tl.x and r.size.y >= tl.y
-			ob.add_item("%s%s" % [_nombre_sala(s), "" if cabe else "  ⚠ pequeña: se excava alrededor"])
-			ob.set_item_metadata(ob.item_count - 1, int(s["id"]))
-			ob.set_item_tooltip(ob.item_count - 1, ("Cabe: la sala mide %d × %d y el lugar %d × %d." if cabe else
-				"La sala mide %d × %d y el lugar %d × %d: se excavará la roca de alrededor (si ni así cabe, no se pone y lo dice).") % [r.size.x, r.size.y, tl.x, tl.y])
-		ob.tooltip_text = "Elige la sala donde va este lugar. Solo salen las salas corrientes (y la suya)."
-		var cid_l: String = cid
-		ob.item_selected.connect(func(i: int) -> void:
-			var sala: int = int(ob.get_item_metadata(i))
-			if sala >= 0:
-				_lugar_poner(cid_l, sala))
-		fila.add_child(ob)
-		if donde >= 0:
-			var sala_q: int = donde
-			_boton(fila, "Quitar", func() -> void: _pz_quitar(sala_q), "Quita el lugar de su sala.")
-		_lista_puzles.add_child(fila)
-
-
 ## Pone un lugar único en una sala (como un puzle a mano; un lugar no se repite: si ya estaba en otra sala, se lleva).
 func _lugar_poner(cid: String, sala: int) -> void:
 	_fijar_por_retoque()
@@ -5306,7 +5254,7 @@ func _origen_objeto(o: Dictionary, clave: String, sid: int, de_sala: bool) -> Ar
 			return ["mano", "a mano: movido (el generador lo puso en (%d, %d))" % [(k as Vector2i).x, (k as Vector2i).y]]
 	if de_sala:
 		if _puzles.has(sid):
-			return ["mano", "a mano: puzle puesto en la sala (pincel, pestaña «Puzles» o panel de la sala)"]
+			return ["mano", "a mano: puzle puesto en la sala (desde la biblioteca o el panel de la sala)"]
 		var caja: Dictionary = _caja_de_sala(sid)
 		if ["puzle", "lugar", "jefe", "campamento"].has(String(caja.get("tipo", ""))):
 			return ["receta", "receta: caja «%s»%s" % [String(caja["id"]), " (puzle elegido por filtro)" if String(caja["tipo"]) == "puzle" and String(caja.get("plantilla", "")) == "" else ""]]

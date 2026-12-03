@@ -12,6 +12,9 @@ signal cambiada(receta: Dictionary, forma: bool, pares: Dictionary)      ## pare
 signal aviso(texto: String)
 signal pide_soltar_plano
 signal cerrar_pedido
+## 3/12 (paso 2): «Elegir…» del puzle, el lugar o el jefe de una caja: la herramienta abre la BIBLIOTECA con esa clase y, al elegir, llama a
+## `cambiar_nodo(id, "plantilla", …)`. Sin nadie que la escuche, el botón no hace nada.
+signal pide_plantilla(id: String, tipo: String)
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
@@ -1441,6 +1444,26 @@ func _fila(rotulo: String, c: Control, ayuda: String) -> void:
 	_props.add_child(f)
 
 
+## 3/12 (paso 2): la plantilla de la caja: lo elegido (recortado), «Elegir…» (pide la biblioteca: `pide_plantilla`) y, si `quitar` no está vacío, un botón con ese
+## texto que la deja sin plantilla (por filtro o según el estilo).
+func _fila_plantilla(id: String, tipo: String, rotulo: String, actual: String, quitar: String, ayuda: String) -> void:
+	var l: Label = Label.new()
+	l.text = actual
+	l.clip_text = true
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	_fila(rotulo, l, ayuda)
+	var acc: HBoxContainer = HBoxContainer.new()
+	var hueco: Control = Control.new()
+	hueco.custom_minimum_size = Vector2(96, 0)
+	acc.add_child(hueco)
+	_boton(acc, "Elegir…", func() -> void: pide_plantilla.emit(id, tipo), ayuda)
+	if quitar != "":
+		_boton(acc, quitar, func() -> void: cambiar_nodo(id, "plantilla", ""), "Deja la caja sin %s concreto: %s." % [rotulo.to_lower(),
+			"el generador elige uno que cumpla el filtro" if tipo == "puzle" else "el jefe sale según el estilo (cueva gólem, bosque elemental)"])
+	_props.add_child(acc)
+
+
 ## Un cambio desde un campo del panel: no se rehace el panel (el campo perdería el foco mientras se escribe).
 func _desde_props(f: Callable) -> void:
 	_sin_rehacer_props = true
@@ -1495,56 +1518,24 @@ func _props_nodo(n: Dictionary) -> void:
 	_fila("Nombre corto", nid, "El nombre con que la receta y los errores citan esta caja (sin espacios). Se cambia al pulsar Intro.")
 	var cat: Dictionary = Catalogo.todos()
 	var pl: String = String(n.get("plantilla", ""))
+	# 3/12 (paso 2): el puzle, el lugar o el jefe de la caja ya no es un desplegable de todo el catálogo: «Elegir…» abre la BIBLIOTECA (pestaña de la izquierda)
+	# con la clase de la caja, sus filtros y su ficha; el clic en una fila se la pone a la caja.
 	match tipo:
 		"lugar":
-			var ol: OptionButton = OptionButton.new()
-			ol.add_item("(elige un lugar)")
-			ol.set_item_metadata(0, "")
-			for cid in _plantillas_lugar():
-				var tl: Vector2i = tam_lugar(String(cid))
-				ol.add_item("%s %s · %d × %d" % [String(Catalogo.MARCA_VALIDACION.get(String(cat[cid].get("validacion", "pendiente")), "○")), String(cat[cid]["titulo"]), tl.x, tl.y])
-				ol.set_item_metadata(ol.item_count - 1, String(cid))
-				ol.set_item_tooltip(ol.item_count - 1, "%s · %d × %d casillas (su plano)%s" % [String(cid), tl.x, tl.y,
-					("\nToma su plano de mundo/datos_nivel/mapas/%s.txt tal como está hoy." % String(cat[cid]["desde_mapa"])) if String(cat[cid].get("desde_mapa", "")) != "" else ""])
-				if String(cid) == pl:
-					ol.select(ol.item_count - 1)
-			ol.item_selected.connect(func(i: int) -> void: cambiar_nodo(id, "plantilla", String(ol.get_item_metadata(i))))
-			_fila("Lugar", ol, "Qué lugar único va en esta sala (plantillas `; tipo lugar` del catálogo). Mide lo que mide su plano: su tamaño no se elige.")
+			var tl: Vector2i = tam_lugar(pl) if cat.has(pl) else Vector2i.ZERO
+			_fila_plantilla(id, tipo, "Lugar", ("%s %s · %d × %d" % [String(Catalogo.MARCA_VALIDACION.get(String(cat[pl].get("validacion", "pendiente")), "○")), String(cat[pl]["titulo"]), tl.x, tl.y])
+				if cat.has(pl) else "(ninguno: elige uno)", "",
+				"Qué lugar único va en esta sala (plantillas `; tipo lugar` del catálogo). Mide lo que mide su plano: su tamaño no se elige.\n«Elegir…» abre la Biblioteca con los lugares.")
 		"puzle":
-			var op: OptionButton = OptionButton.new()
-			op.add_item("(por filtro: el generador elige)")
-			op.set_item_metadata(0, "")
-			var ids: Array = []
-			for cid in cat:
-				if not Catalogo.es_lugar(cat[cid]):
-					ids.append(String(cid))
-			ids.sort_custom(func(a: String, b: String) -> bool: return String(cat[a]["titulo"]).naturalnocasecmp_to(String(cat[b]["titulo"])) < 0)
-			for cid in ids:
-				var e: Dictionary = cat[cid]
-				var val: String = String(e.get("validacion", "pendiente"))
-				op.add_item("%s %s%s · %s" % [String(Catalogo.MARCA_VALIDACION.get(val, "○")), "⚔ " if Catalogo.es_combate(e) else "", String(e["titulo"]), String(e["tipo"])])
-				op.set_item_metadata(op.item_count - 1, cid)
-				var nec: String = Catalogo.necesita_dicho(e)
-				op.set_item_tooltip(op.item_count - 1, "%s · tipo «%s» · necesita %s · %d × %d casillas · playtest: %s%s" % [cid, String(e["tipo"]),
-					nec if nec != "" else "ninguna runa", int(e["ancho"]), int(e["alto"]), val,
-					"\nAcaba en activador: puede abrir una barrera." if String(e["tipo"]) == "salida" else ""])
-				if cid == pl:
-					op.select(op.item_count - 1)
-			op.item_selected.connect(func(i: int) -> void: cambiar_nodo(id, "plantilla", String(op.get_item_metadata(i))))
-			_fila("Puzle", op, "Un puzle concreto del catálogo (✔ aceptado en playtest · ✎ con ajustes · ○ pendiente · ✖ rechazado · ⚔ sala de combate),\no «por filtro»: el generador elige uno que cumpla el filtro de abajo, sin repetir.")
+			var e: Dictionary = cat.get(pl, {})
+			_fila_plantilla(id, tipo, "Puzle", ("%s %s%s · %s" % [String(Catalogo.MARCA_VALIDACION.get(String(e.get("validacion", "pendiente")), "○")), "⚔ " if Catalogo.es_combate(e) else "",
+				String(e["titulo"]), String(e["tipo"])]) if not e.is_empty() else "(por filtro: el generador elige)", "Por filtro" if not e.is_empty() else "",
+				"Un puzle concreto del catálogo (✔ aceptado en playtest · ✎ con ajustes · ○ pendiente · ✖ rechazado · ⚔ sala de combate): «Elegir…» abre la Biblioteca\ncon los puzles. «Por filtro»: el generador elige uno que cumpla el filtro de abajo, sin repetir.")
 			if pl == "":
 				_props_filtro(id, n)
 		"jefe":
-			var oj: OptionButton = OptionButton.new()
-			oj.add_item("(según el estilo: cueva gólem, bosque elemental)")
-			oj.set_item_metadata(0, "")
-			for jid in Generador.JEFES:
-				oj.add_item(String(Generador.JEFES[jid]["titulo"]))
-				oj.set_item_metadata(oj.item_count - 1, String(jid))
-				if String(jid) == pl:
-					oj.select(oj.item_count - 1)
-			oj.item_selected.connect(func(i: int) -> void: cambiar_nodo(id, "plantilla", String(oj.get_item_metadata(i))))
-			_fila("Jefe", oj, "Qué enemigo grande espera en la arena.")
+			_fila_plantilla(id, tipo, "Jefe", String(Generador.JEFES[pl]["titulo"]) if Generador.JEFES.has(pl) else "(según el estilo: cueva gólem, bosque elemental)",
+				"Según el estilo" if Generador.JEFES.has(pl) else "", "Qué enemigo grande espera en la arena. «Elegir…» abre la Biblioteca con los jefes.")
 		"salida", "inicio":
 			var la: LineEdit = LineEdit.new()
 			la.text = String(n.get("a", ""))
