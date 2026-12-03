@@ -30,7 +30,7 @@ func _escenario() -> void:
 		var mapa: Dictionary = E.generar_desde_texto(texto)       # 3/12: con el plano fijado si lo guarda
 		_ok(nombre + " se reproduce con el generador", E._sin_fecha(texto) == E._sin_fecha(E.texto_mapa(mapa)))
 		_ok(nombre + " contiene siete plantillas", mapa["puzles"].size() == 7)
-		_ok(nombre + " estilo ruinas", mapa["parametros"]["estilo"] == "ruinas" and mapa["parametros"]["algoritmo"] == "pagina")
+		_ok(nombre + " estilo ruinas", mapa["parametros"]["estilo"] == "ruinas" and mapa["parametros"]["algoritmo"] in ["pagina", "recorrido"])      # 3/12: salas a medida (recorrido)
 		await cargar(E.ruta_escena(nombre), false)
 		var pz: Puzle3D = maqueta.get_node("Puzles")
 		var control: Node = maqueta.get_node("RuinasAlternativas")

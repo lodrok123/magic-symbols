@@ -20,7 +20,16 @@ static var SALAS_GLIFOS: Array = _salas_del_lote()
 static func _salas_del_lote() -> Array:
 	for e in Lotes.leer_lote(LOTE).get("niveles", []):
 		if String(e["nombre"]) == NOMBRE_GLIFOS:
-			return (e.get("colocar", {}) as Dictionary).get("puzles", [])
+			if e.has("colocar"):
+				return (e.get("colocar", {}) as Dictionary).get("puzles", [])
+			# 3/12 (salas a medida): sin receta de colocación, las plantillas de los nodos de puzle de su receta de recorrido
+			var res: Array = []
+			var rec: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://herramientas/generador_mapas/recetas/%s.json" % String(e.get("receta_de", ""))))
+			if rec is Dictionary:
+				for n in rec.get("nodos", []):
+					if String(n.get("tipo", "")) == "puzle" and n.has("plantilla"):
+						res.append(String(n["plantilla"]))
+			return res
 	return []
 
 

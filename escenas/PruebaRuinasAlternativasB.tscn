@@ -13,6 +13,7 @@ estilo = "ruinas"
 zona_luz = "mazmorra_techada"
 agua_fisica = true
 agua_corre = false
+arqueros = true
 kit = "demo"
 ruinas_completas = true
 ruinas_interior = true
@@ -26,37 +27,37 @@ script = ExtResource("2_pz")
 [node name="RuinasAlternativas" type="Node" parent="."]
 script = ExtResource("9_alt")
 destinos = [{
-"celda": Vector2i(46, 41),
+"celda": Vector2i(14, 26),
 "id": "rv17_riegos_gotera",
 "numero": 17,
 "titulo": "Un chorro o la gotera"
 }, {
-"celda": Vector2i(27, 41),
+"celda": Vector2i(40, 36),
 "id": "rv18_gotera_brasero",
 "numero": 18,
 "titulo": "La llama bajo la lluvia"
 }, {
-"celda": Vector2i(59, 52),
+"celda": Vector2i(33, 49),
 "id": "rv19_roca_tiro",
 "numero": 19,
 "titulo": "La roca que abre el tiro"
 }, {
-"celda": Vector2i(46, 52),
+"celda": Vector2i(14, 45),
 "id": "rv20_placas_vagoneta",
 "numero": 20,
 "titulo": "Una ayudante de piedra o de hierro"
 }, {
-"celda": Vector2i(60, 40),
+"celda": Vector2i(27, 23),
 "id": "rv21_eco_mazo",
 "numero": 21,
 "titulo": "Escuchar tras el mazo"
 }, {
-"celda": Vector2i(42, 29),
+"celda": Vector2i(16, 9),
 "id": "rv22_puente_cuerda",
 "numero": 22,
 "titulo": "Cuerda y contrapeso"
 }, {
-"celda": Vector2i(28, 30),
+"celda": Vector2i(46, 36),
 "id": "rv23_vagoneta_aguja",
 "numero": 23,
 "titulo": "La vía buena: motor o manos"

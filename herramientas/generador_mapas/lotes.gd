@@ -483,7 +483,28 @@ static func _entrada_de_sala(mapa: Dictionary, sala: Dictionary, datos: Dictiona
 	if x < 0:
 		var ancho: int = int(sala["rect"].size.x)
 		x = int((ancho - 1) / 2) if x == -1 else ancho - 1
-	return origen + Vector2i(x, int(datos["entrada"][1]))
+	var celda: Vector2i = origen + Vector2i(x, int(datos["entrada"][1]))
+	# 3/12 (salas a medida, algoritmo «recorrido»): la plantilla puede ir girada o en espejo y el desplazamiento de `entrada` caer en el muro.
+	# Entonces, la casilla de suelo de la sala más cercana a la calculada.
+	var filas: PackedStringArray = mapa["filas"]
+	var ocupadas: Dictionary = {}          # casillas con una pieza encima (una columna, un pedestal…): ahí no se puede aparecer
+	for global in mapa["lineas"]:
+		var g: PackedStringArray = String(global).split(" ", false)
+		if g.size() >= 6 and g[1] == "pieza" and g[4].is_valid_int() and g[5].is_valid_int():
+			ocupadas[Vector2i(int(g[4]), int(g[5]))] = true
+	var es_suelo := func(q: Vector2i) -> bool: return q.y >= 0 and q.y < filas.size() and q.x >= 0 and q.x < filas[q.y].length() and filas[q.y][q.x] != "#" and filas[q.y][q.x] != " " and filas[q.y][q.x] != "~" and not ocupadas.has(q)
+	if es_suelo.call(celda):
+		return celda
+	var r: Rect2i = sala["rect"]
+	var mejor: Vector2i = celda
+	var dmin: float = INF
+	for yy in range(r.position.y, r.end.y):
+		for xx in range(r.position.x, r.end.x):
+			var q := Vector2i(xx, yy)
+			if es_suelo.call(q) and Vector2(q - celda).length() < dmin:
+				dmin = Vector2(q - celda).length()
+				mejor = q
+	return mejor
 
 
 # =====================================================================================================================

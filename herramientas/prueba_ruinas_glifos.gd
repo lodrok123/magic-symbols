@@ -22,7 +22,7 @@ func _escenario() -> void:
 	R.adaptar_huecos(mapa)
 	_ok("el mapa se reproduce desde el generador de ruinas", E._sin_fecha(texto) == E._sin_fecha(E.texto_mapa(mapa)))
 	_ok("nueve plantillas conservadas en puzles_mano", mapa["puzles"].size() == 9)
-	_ok("estilo y algoritmo de ruinas", mapa["parametros"]["estilo"] == "ruinas" and mapa["parametros"]["algoritmo"] == "pagina")
+	_ok("estilo y algoritmo de ruinas", mapa["parametros"]["estilo"] == "ruinas" and mapa["parametros"]["algoritmo"] in ["pagina", "recorrido"])      # 3/12: salas a medida (recorrido)
 	await cargar(E.ruta_escena("RuinasGlifos"), false)
 	var pz: Puzle3D = maqueta.get_node("Puzles")
 	var control: Node = maqueta.get_node("RuinasGlifos")

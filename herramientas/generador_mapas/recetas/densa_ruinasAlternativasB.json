@@ -1,0 +1,109 @@
+{
+	"nodos": [
+		{
+			"id": "inicio",
+			"tipo": "inicio",
+			"titulo": "Ala B - formas y punteria"
+		},
+		{
+			"id": "p1_lado",
+			"tipo": "puzle",
+			"plantilla": "rv20_placas_vagoneta"
+		},
+		{
+			"id": "p1",
+			"tipo": "puzle",
+			"plantilla": "rv19_roca_tiro"
+		},
+		{
+			"id": "c2",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p2_lado",
+			"tipo": "puzle",
+			"plantilla": "rv23_vagoneta_aguja"
+		},
+		{
+			"id": "p2",
+			"tipo": "puzle",
+			"plantilla": "rv18_gotera_brasero"
+		},
+		{
+			"id": "c3",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p3_lado",
+			"tipo": "puzle",
+			"plantilla": "rv21_eco_mazo"
+		},
+		{
+			"id": "p3",
+			"tipo": "puzle",
+			"plantilla": "rv17_riegos_gotera"
+		},
+		{
+			"id": "c4",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p4_lado",
+			"tipo": "puzle",
+			"plantilla": "rv22_puente_cuerda"
+		},
+		{
+			"id": "tesoro",
+			"tipo": "tesoro"
+		}
+	],
+	"uniones": [
+		{
+			"de": "inicio",
+			"a": "p1_lado"
+		},
+		{
+			"de": "inicio",
+			"a": "p1"
+		},
+		{
+			"de": "p1",
+			"a": "c2"
+		},
+		{
+			"de": "c2",
+			"a": "p2_lado"
+		},
+		{
+			"de": "c2",
+			"a": "p2"
+		},
+		{
+			"de": "p2",
+			"a": "c3"
+		},
+		{
+			"de": "c3",
+			"a": "p3_lado"
+		},
+		{
+			"de": "c3",
+			"a": "p3"
+		},
+		{
+			"de": "p3",
+			"a": "c4"
+		},
+		{
+			"de": "c4",
+			"a": "p4_lado"
+		},
+		{
+			"de": "c4",
+			"a": "tesoro"
+		}
+	]
+}

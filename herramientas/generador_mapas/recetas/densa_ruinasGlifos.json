@@ -1,0 +1,136 @@
+{
+	"nodos": [
+		{
+			"id": "inicio",
+			"tipo": "inicio",
+			"titulo": "Ruinas de los glifos - nueve salas"
+		},
+		{
+			"id": "p1_lado",
+			"tipo": "puzle",
+			"plantilla": "rg_patio_oficios"
+		},
+		{
+			"id": "p1",
+			"tipo": "puzle",
+			"plantilla": "rg_pila_esquina"
+		},
+		{
+			"id": "c2",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p2_lado",
+			"tipo": "puzle",
+			"plantilla": "rg_galeria_partida"
+		},
+		{
+			"id": "p2",
+			"tipo": "puzle",
+			"plantilla": "rg_guardian_oficio"
+		},
+		{
+			"id": "c3",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p3_lado",
+			"tipo": "puzle",
+			"plantilla": "rg_pasillo_prestado"
+		},
+		{
+			"id": "p3",
+			"tipo": "puzle",
+			"plantilla": "rg_cisterna"
+		},
+		{
+			"id": "c4",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p4_lado",
+			"tipo": "puzle",
+			"plantilla": "rg_puerta_escucha"
+		},
+		{
+			"id": "p4",
+			"tipo": "puzle",
+			"plantilla": "rg_fuego_elige"
+		},
+		{
+			"id": "c5",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p5_lado",
+			"tipo": "puzle",
+			"plantilla": "rg_perseguidor_losa"
+		},
+		{
+			"id": "tesoro",
+			"tipo": "tesoro"
+		}
+	],
+	"uniones": [
+		{
+			"de": "inicio",
+			"a": "p1_lado"
+		},
+		{
+			"de": "inicio",
+			"a": "p1"
+		},
+		{
+			"de": "p1",
+			"a": "c2"
+		},
+		{
+			"de": "c2",
+			"a": "p2_lado"
+		},
+		{
+			"de": "c2",
+			"a": "p2"
+		},
+		{
+			"de": "p2",
+			"a": "c3"
+		},
+		{
+			"de": "c3",
+			"a": "p3_lado"
+		},
+		{
+			"de": "c3",
+			"a": "p3"
+		},
+		{
+			"de": "p3",
+			"a": "c4"
+		},
+		{
+			"de": "c4",
+			"a": "p4_lado"
+		},
+		{
+			"de": "c4",
+			"a": "p4"
+		},
+		{
+			"de": "p4",
+			"a": "c5"
+		},
+		{
+			"de": "c5",
+			"a": "p5_lado"
+		},
+		{
+			"de": "c5",
+			"a": "tesoro"
+		}
+	]
+}

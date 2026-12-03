@@ -17,6 +17,7 @@ kit = "proto_bosques"
 decorado_bioma = true
 riqueza_suelo = true
 semilla_decorado = 1
+ruinas_completas = true
 ruinas_interior = true
 camara_zona_muerta = Vector2(2.0, 1.39999997615814)
 camara_por_sala = true

@@ -13,6 +13,7 @@ estilo = "ruinas"
 zona_luz = "mazmorra_techada"
 agua_fisica = true
 agua_corre = false
+arqueros = true
 kit = "demo"
 ruinas_completas = true
 ruinas_interior = true
@@ -26,37 +27,37 @@ script = ExtResource("2_pz")
 [node name="RuinasAlternativas" type="Node" parent="."]
 script = ExtResource("9_alt")
 destinos = [{
-"celda": Vector2i(44, 15),
+"celda": Vector2i(18, 9),
 "id": "rv10_mazo_amarra",
 "numero": 10,
 "titulo": "El mazo que corta la amarra"
 }, {
-"celda": Vector2i(28, 30),
+"celda": Vector2i(32, 43),
 "id": "rv11_cofre_balsa",
 "numero": 11,
 "titulo": "Traer el tesoro o bajar a buscarlo"
 }, {
-"celda": Vector2i(41, 42),
+"celda": Vector2i(17, 25),
 "id": "rv12_puente_aliviadero",
 "numero": 12,
 "titulo": "Puente alto, camino bajo"
 }, {
-"celda": Vector2i(60, 52),
+"celda": Vector2i(22, 62),
 "id": "rv13_veta_dos_caminos",
 "numero": 13,
 "titulo": "El atajo de piedra y el rodeo del pulso"
 }, {
-"celda": Vector2i(47, 29),
+"celda": Vector2i(6, 30),
 "id": "rv14_setas_veneno",
 "numero": 14,
 "titulo": "Dos maneras de despejar la niebla"
 }, {
-"celda": Vector2i(46, 53),
+"celda": Vector2i(8, 57),
 "id": "rv15_roca_tapa_chorro",
 "numero": 15,
 "titulo": "Apagar o tapar"
 }, {
-"celda": Vector2i(60, 39),
+"celda": Vector2i(19, 39),
 "id": "rv16_prensa_placa",
 "numero": 16,
 "titulo": "La prensa que abre la reja"

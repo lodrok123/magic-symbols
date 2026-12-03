@@ -54,6 +54,46 @@
 ; camara 20,3..27,13
 ; camara 29,3..40,11
 ;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 43 33
+; boquete 21.7 26.0 1.02
+; boquete 18.8 28.0 0.65
+; boquete 12.2 29.3 0.68
+; boquete 30.7 20.1 0.96
+; boquete 12.7 23.3 0.90
+; boquete 21.3 9.1 0.97
+; boquete 5.6 11.8 0.92
+; boquete 6.0 8.1 0.67
+; boquete 31.2 10.0 0.81
+; boquete 8.2 24.4 0.81
+; boquete 7.8 27.8 1.03
+; boquete 13.8 11.4 0.69
+; boquete 28.8 27.7 0.56
+; boquete 21.8 15.1 0.54
+; boquete 28.7 6.3 0.51
+; boquete 24.6 24.1 0.66
+; boquete 3.8 4.7 0.81
+; boquete 10.2 9.8 1.05
+; boquete 9.9 5.0 0.55
+; boquete 26.9 13.4 0.64
+; boquete 39.1 19.8 0.95
+; boquete 17.3 18.8 0.94
+; boquete 7.8 14.7 0.90
+; boquete 5.0 17.3 0.99
+; boquete 20.9 3.0 0.82
+; boquete 34.9 9.9 0.68
+; boquete 24.7 28.3 0.58
+; boquete 3.3 26.9 0.73
+; boquete 14.7 5.9 0.99
+; boquete 18.1 14.9 0.89
+; boquete 27.2 19.6 0.56
+; boquete 24.0 7.3 0.66
+; boquete 8.8 20.2 0.66
+; boquete 33.9 2.7 0.52
+; boquete 3.9 21.8 0.92
+; boquete 12.2 17.3 0.89
+; boquete 40.2 9.2 0.82
+;
 ; pieza inicio entrada 23 26
 ; pieza cat1_luces contador 8 23 de=7,22+9,22 modelo=totem
 ; pieza cat2_vag vagoneta 36 27 rieles=36,25..36,27

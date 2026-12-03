@@ -1,0 +1,109 @@
+{
+	"nodos": [
+		{
+			"id": "inicio",
+			"tipo": "inicio",
+			"titulo": "Ala C - materia y reacciones"
+		},
+		{
+			"id": "p1_lado",
+			"tipo": "puzle",
+			"plantilla": "rv24_ariete_brasero"
+		},
+		{
+			"id": "p1",
+			"tipo": "puzle",
+			"plantilla": "rv27_seto_rodeo"
+		},
+		{
+			"id": "c2",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p2_lado",
+			"tipo": "puzle",
+			"plantilla": "rv25_lava_canal"
+		},
+		{
+			"id": "p2",
+			"tipo": "puzle",
+			"plantilla": "rv26_barril_muro"
+		},
+		{
+			"id": "c3",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p3_lado",
+			"tipo": "puzle",
+			"plantilla": "rv29_geoda_columna"
+		},
+		{
+			"id": "p3",
+			"tipo": "puzle",
+			"plantilla": "rv28_rele_gotera"
+		},
+		{
+			"id": "c4",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p4_lado",
+			"tipo": "puzle",
+			"plantilla": "rv30_termica_dragon"
+		},
+		{
+			"id": "tesoro",
+			"tipo": "tesoro"
+		}
+	],
+	"uniones": [
+		{
+			"de": "inicio",
+			"a": "p1_lado"
+		},
+		{
+			"de": "inicio",
+			"a": "p1"
+		},
+		{
+			"de": "p1",
+			"a": "c2"
+		},
+		{
+			"de": "c2",
+			"a": "p2_lado"
+		},
+		{
+			"de": "c2",
+			"a": "p2"
+		},
+		{
+			"de": "p2",
+			"a": "c3"
+		},
+		{
+			"de": "c3",
+			"a": "p3_lado"
+		},
+		{
+			"de": "c3",
+			"a": "p3"
+		},
+		{
+			"de": "p3",
+			"a": "c4"
+		},
+		{
+			"de": "c4",
+			"a": "p4_lado"
+		},
+		{
+			"de": "c4",
+			"a": "tesoro"
+		}
+	]
+}

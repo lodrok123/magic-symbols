@@ -13,6 +13,7 @@ estilo = "ruinas"
 zona_luz = "mazmorra_techada"
 agua_fisica = true
 agua_corre = false
+arqueros = true
 kit = "demo"
 ruinas_completas = true
 ruinas_interior = true

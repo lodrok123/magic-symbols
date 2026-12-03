@@ -1,0 +1,109 @@
+{
+	"nodos": [
+		{
+			"id": "inicio",
+			"tipo": "inicio",
+			"titulo": "Ala A - caminos y mecanismos"
+		},
+		{
+			"id": "p1_lado",
+			"tipo": "puzle",
+			"plantilla": "rv15_roca_tapa_chorro"
+		},
+		{
+			"id": "p1",
+			"tipo": "puzle",
+			"plantilla": "rv13_veta_dos_caminos"
+		},
+		{
+			"id": "c2",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p2_lado",
+			"tipo": "puzle",
+			"plantilla": "rv11_cofre_balsa"
+		},
+		{
+			"id": "p2",
+			"tipo": "puzle",
+			"plantilla": "rv16_prensa_placa"
+		},
+		{
+			"id": "c3",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p3_lado",
+			"tipo": "puzle",
+			"plantilla": "rv14_setas_veneno"
+		},
+		{
+			"id": "p3",
+			"tipo": "puzle",
+			"plantilla": "rv12_puente_aliviadero"
+		},
+		{
+			"id": "c4",
+			"tipo": "combate",
+			"titulo": "Guardia"
+		},
+		{
+			"id": "p4_lado",
+			"tipo": "puzle",
+			"plantilla": "rv10_mazo_amarra"
+		},
+		{
+			"id": "tesoro",
+			"tipo": "tesoro"
+		}
+	],
+	"uniones": [
+		{
+			"de": "inicio",
+			"a": "p1_lado"
+		},
+		{
+			"de": "inicio",
+			"a": "p1"
+		},
+		{
+			"de": "p1",
+			"a": "c2"
+		},
+		{
+			"de": "c2",
+			"a": "p2_lado"
+		},
+		{
+			"de": "c2",
+			"a": "p2"
+		},
+		{
+			"de": "p2",
+			"a": "c3"
+		},
+		{
+			"de": "c3",
+			"a": "p3_lado"
+		},
+		{
+			"de": "c3",
+			"a": "p3"
+		},
+		{
+			"de": "p3",
+			"a": "c4"
+		},
+		{
+			"de": "c4",
+			"a": "p4_lado"
+		},
+		{
+			"de": "c4",
+			"a": "tesoro"
+		}
+	]
+}
