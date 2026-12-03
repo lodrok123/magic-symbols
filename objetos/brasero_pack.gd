@@ -13,9 +13,15 @@ const RUTA: String = "res://arte/fantasy_env/piezas/%s.tscn"
 const S: float = 2.3
 ## modelo -> [pieza, escala (uniforme: los assets no se deforman), datos de fuente = alto de las llamas, escala de la llama, radio, alto del cuerpo]
 ## Tamaños medidos en escenas/PruebaMazmorraPacks: el de pie a 1,8 iguala al brasero del juego; el de pared a 2,5 se lee desde la cámara.
+## 3/12 (Pablo, con captura: «este brasero tiene menos radio; el contorno de fuego queda fuera»). El fuego del brasero es un pilar de FuegoToy,
+## que en su base dibuja un aro de brasas de 5,2 × radio de diámetro: con el radio del brasero del juego (cuenco ancho) el aro medía 0,68 u y
+## el cesto de este solo 0,61 por fuera, y además la base estaba 0,2 u por debajo del borde, así que el aro rodeaba el cesto por fuera.
+## Medido con herramientas/medir_cesto_brasero_pack.gd (pieza × escala): de pie, borde del cesto a 1,72 u de alto y 0,61 u de ancho (0,47 el
+## cuerpo); de pared, borde a 0,81 u sobre su pivote (1,61 con PARED_ALTO) y 0,80 u de ancho. La llama nace justo bajo el borde y el aro
+## (5,2 × radio) queda DENTRO de él: 0,52 u en el de pie, 0,68 en el de pared.
 const MODELOS: Dictionary = {
-	"pie": ["fe_bigtorch_01b", 1.8, [1.52, 0.6, 0.13, 1.7]],
-	"pared": ["fe_torch_01a", 2.5, [1.50, 0.5, 0.10, 1.8]],
+	"pie": ["fe_bigtorch_01b", 1.8, [1.66, 0.6, 0.10, 1.7]],
+	"pared": ["fe_torch_01a", 2.5, [1.55, 0.5, 0.13, 1.8]],
 }
 ## Antorcha de pared: a qué altura queda su pivote y cuánto se separa del centro del muro (media anchura del muro grueso del pack de ruinas).
 const PARED_ALTO: float = 0.80
