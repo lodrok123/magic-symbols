@@ -78,6 +78,15 @@ func _profundidad(c: Vector2i) -> float:
 
 ## Los tablones (dos capas cruzadas) con dos travesaños y unas cuerdas de las que se ve que flota. Primitivas.
 func _construir() -> void:
+	# 3/12/2026 (Pablo: «Sí, móntalas»): la balsa de tablones y troncos con cuerdas del set de trampas de Meshy (arte/meshy/trampas/);
+	# sin el GLB, las primitivas de siempre. Escala uniforme a su lado.
+	var trampa: GDScript = load("res://objetos/trampa_mecanica_ruinas.gd")
+	var modelo: Node3D = trampa.modelo("balsa")
+	if modelo != null:
+		modelo.name = "Modelo"
+		add_child(modelo)
+		Pulsador3D.encajar(modelo, LADO)
+		return
 	var madera := StandardMaterial3D.new()
 	madera.albedo_color = Color(0.5, 0.34, 0.18)
 	madera.roughness = 0.9

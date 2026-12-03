@@ -255,6 +255,109 @@ func _caja(tam: Vector3, pos: Vector3, padre: Node3D = null) -> MeshInstance3D:
 	m.size = tam
 	return _pieza(m, pos, Color(0.37, 0.34, 0.3), padre)
 
+## 3/12/2026 (Pablo: «Sí, móntalas»): MODELOS de las trampas, de los sets de Meshy arreglados según sus conceptos (arte/meshy/trampas/,
+## LEEME.md). Pinchos = la placa de 9 agujeros con un pincho en cada uno; prensa = dos pilares con guía y el bloque de orejetas que baja
+## entre ellos; mazo = el poste con brazo, el mango de horquilla colgado de su pasador y el bloque de encaje como cabeza. Escala UNIFORME
+## (regla de Pablo). Si falta un GLB, las cajas y conos de antes.
+const MODELO: String = "res://arte/meshy/trampas/piezas/%s.glb"
+const PINCHO_ALTO: float = 0.55         ## u que asoma un pincho entero
+const PRENSA_ALTO_PILAR: float = 3.5
+const PRENSA_ANCHO: float = 1.6         ## u del bloque de la prensa, con sus orejetas
+const MAZO_PASADOR: float = 3.4         ## altura del eje del mazo (la de `brazo`)
+const MAZO_MANGO: float = 2.45
+const MAZO_CABEZA: float = 1.05
+var _con_modelo: bool = false
+var _alto_placa: float = 0.0
+
+
+static func modelo(nombre: String) -> Node3D:
+	var ruta: String = MODELO % nombre
+	if not ResourceLoader.exists(ruta):
+		return null
+	var n: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
+	for h in n.find_children("*", "CollisionObject3D", true, false):
+		h.queue_free()
+	return n
+
+
+## Escala uniforme para que la pieza mida `alto` de alto (base en y = 0, centrada en XZ). Devuelve su caja ya escalada.
+static func a_altura(n: Node3D, alto: float) -> AABB:
+	var c: AABB = Pulsador3D.aabb_de(n)
+	var k: float = alto / maxf(c.size.y, 0.001)
+	n.scale = Vector3.ONE * k
+	n.position = Vector3(-c.get_center().x * k, -c.position.y * k, -c.get_center().z * k)
+	return AABB(c.position * k, c.size * k)
+
+
+## Los modelos de las trampas; false si falta alguno (se dibujan las primitivas).
+func _dibujar_modelo() -> bool:
+	match tipo:
+		"pinchos":
+			var placa_m: Node3D = modelo("placa_pinchos")
+			if placa_m == null or not ResourceLoader.exists(MODELO % "pincho"):
+				return false
+			add_child(placa_m)
+			_alto_placa = Pulsador3D.encajar(placa_m, Terreno3D.casilla * 0.82)
+			var paso: float = Terreno3D.casilla * 0.82 * 0.29          # los agujeros de la placa van a 0,29 de su lado (scripts/arreglar_trampas.py)
+			for i in [-1, 0, 1]:
+				for j in [-1, 0, 1]:
+					var p: Node3D = Node3D.new()
+					p.position = Vector3(float(i) * paso, 0.0, float(j) * paso)
+					cabeza.add_child(p)
+					var m: Node3D = modelo("pincho")
+					p.add_child(m)
+					a_altura(m, PINCHO_ALTO)
+			return true
+		"prensa":
+			var bloque: Node3D = modelo("bloque_prensa")
+			if bloque == null or not ResourceLoader.exists(MODELO % "pilar_guia"):
+				return false
+			var hueco := Node3D.new()
+			cabeza.add_child(hueco)
+			hueco.add_child(bloque)
+			var cb: float = Pulsador3D.encajar(bloque, PRENSA_ANCHO)
+			hueco.position.y = -cb * 0.5          # el centro del bloque en el origen de `cabeza` (como la caja de antes)
+			for lado in [-1.0, 1.0]:
+				var soporte := Node3D.new()
+				add_child(soporte)
+				var pil: Node3D = modelo("pilar_guia")
+				soporte.add_child(pil)
+				var c: AABB = a_altura(pil, PRENSA_ALTO_PILAR)
+				# la guía del pilar mira a +Z del modelo: se gira hacia el bloque
+				soporte.rotation.y = deg_to_rad(90.0) if lado < 0.0 else deg_to_rad(-90.0)
+				soporte.position.x = lado * (PRENSA_ANCHO * 0.5 + c.size.z * 0.5 - 0.1)
+			return true
+		"pendulo":
+			var mango: Node3D = modelo("mango_horquilla")
+			var soporte_m: Node3D = modelo("poste_brazo")
+			if mango == null or soporte_m == null or not ResourceLoader.exists(MODELO % "bloque_encaje"):
+				return false
+			# el poste con su brazo: el brazo (que en el modelo apunta a +X) se gira hacia +Z y su PASADOR queda en el eje del mazo
+			var sop := Node3D.new()
+			add_child(sop)
+			sop.add_child(soporte_m)
+			var cs: AABB = Pulsador3D.aabb_de(soporte_m)
+			var k: float = MAZO_PASADOR / (cs.size.y * 0.89)          # el pasador está a ~0,89 del alto del poste
+			soporte_m.scale = Vector3.ONE * k
+			soporte_m.position = -cs.position * k
+			var pasador := Vector3(cs.size.x * k - 0.12, MAZO_PASADOR, cs.size.z * k * 0.5)
+			sop.rotation.y = deg_to_rad(-90.0)
+			sop.position = -(sop.basis * pasador) + Vector3(0, MAZO_PASADOR, 0)
+			# el mango cuelga del pasador (la horquilla arriba) y la cabeza encaja en su punta
+			var eje := Node3D.new()
+			eje.rotation.y = deg_to_rad(-90.0)
+			brazo.add_child(eje)
+			eje.add_child(mango)
+			a_altura(mango, MAZO_MANGO)
+			mango.position.y -= MAZO_MANGO
+			var cabeza_m: Node3D = modelo("bloque_encaje")
+			eje.add_child(cabeza_m)
+			var ch: float = Pulsador3D.encajar(cabeza_m, MAZO_CABEZA)
+			cabeza_m.position.y -= MAZO_MANGO + ch - 0.18
+			return true
+	return false
+
+
 func _dibujar() -> void:
 	var placa := BoxMesh.new()
 	var largo_aviso: float = float(largo + 1) if tipo == "roca" else (3.0 if tipo == "pendulo" else 0.85)
@@ -264,6 +367,23 @@ func _dibujar() -> void:
 	material_aviso.emission_enabled = true
 	cabeza = Node3D.new()
 	add_child(cabeza)
+	if tipo == "pendulo":
+		brazo = Node3D.new()
+		brazo.position.y = MAZO_PASADOR
+		add_child(brazo)
+	_con_modelo = _dibujar_modelo()
+	if _con_modelo:
+		pass
+	elif tipo == "pendulo":
+		_caja(Vector3(0.14, 2.8, 0.14), Vector3(0, -1.4, 0), brazo)
+		_caja(Vector3(1.0, 0.65, 0.85), Vector3(0, -2.85, 0), brazo)
+		_caja(Vector3(2.4, 0.2, 0.3), Vector3(0, 3.45, 0))
+	else:
+		_dibujar_primitivas()
+	_rotulo_y_animar()
+
+
+func _dibujar_primitivas() -> void:
 	match tipo:
 		"pinchos":
 			for x in [-0.42, 0.0, 0.42]:
@@ -273,13 +393,6 @@ func _dibujar() -> void:
 					punta.bottom_radius = 0.14
 					punta.height = 0.8
 					_pieza(punta, Vector3(x, 0.4, z), Color(0.34, 0.4, 0.43), cabeza)
-		"pendulo":
-			brazo = Node3D.new()
-			brazo.position.y = 3.4
-			add_child(brazo)
-			_caja(Vector3(0.14, 2.8, 0.14), Vector3(0, -1.4, 0), brazo)
-			_caja(Vector3(1.0, 0.65, 0.85), Vector3(0, -2.85, 0), brazo)
-			_caja(Vector3(2.4, 0.2, 0.3), Vector3(0, 3.45, 0))
 		"prensa":
 			_caja(Vector3(1.5, 0.65, 1.5), Vector3.ZERO, cabeza)
 			for x in [-1.0, 1.0]: _caja(Vector3(0.17, 3.5, 0.17), Vector3(x, 1.75, 0))
@@ -298,6 +411,9 @@ func _dibujar() -> void:
 				roca.radius = DIAMETRO_ROCA * 0.5
 				roca.height = DIAMETRO_ROCA
 				_pieza(roca, Vector3.ZERO, Color(0.44, 0.39, 0.32), cabeza)
+
+
+func _rotulo_y_animar() -> void:
 	rotulo = Label3D.new()
 	rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	rotulo.font_size = 24
@@ -316,7 +432,12 @@ func _animar() -> void:
 	rotulo.text = tipo.to_upper() + (" · ATASCADA" if fase == "atascada" else (" · ¡AVISO!" if fase == "aviso" else (" · PARADA" if not activa else "")))
 	var hacia: float = (punto_peligro() - global_position).dot(dir3())
 	match tipo:
-		"pinchos": cabeza.scale.y = 1.0 if golpe else 0.04
+		"pinchos":
+			if _con_modelo:
+				# los pinchos SUBEN por los agujeros (no se estiran): escondidos bajo la placa, las puntas asoman en el aviso, enteros en el golpe
+				cabeza.position.y = _alto_placa - 0.04 if golpe else (_alto_placa - PINCHO_ALTO + 0.14 if fase == "aviso" else _alto_placa - PINCHO_ALTO - 0.03)
+			else:
+				cabeza.scale.y = 1.0 if golpe else 0.04
 		"prensa": cabeza.position.y = 0.45 if golpe else 2.9
 		"pendulo": brazo.rotation.z = asin(clampf(hacia / 2.85, -0.95, 0.95)) if golpe else barrido * 1.15
 		"roca":

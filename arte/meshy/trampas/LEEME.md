@@ -9,8 +9,19 @@ referencia: si no están parecidos, altera los glb para que se parezcan».
 | `reliquias_piedra.glb` | pilar con guía, bloque con cinchos y orejetas, poste de madera | **Bloque**: venía girado 35°; enderezado por sus caras planas y asentado en el suelo. **Poste**: eran 4 tambores sueltos; ahora un cilindro de una pieza (madera limpia de la textura, musgo al pie) bajo el collar de hierro, con 4 muescas de hierro en diagonal. El pilar, igual. |
 | `polipasto_piedra.glb` | poste con brazo, mango con horquilla, bloque con encaje | Nada: ya se parecía al concepto. |
 
-`originales/` guarda lo que salió de Meshy, sin tocar. Los tres GLB llevan aún las piezas de cada set juntas en un solo objeto (como Meshy):
-para el juego habrá que separarlas.
+`originales/` guarda lo que salió de Meshy, sin tocar.
+
+## En el juego (3/12, Pablo: «Sí, móntalas»)
+`piezas/`: cada pieza en su GLB, con el origen en el centro de su base (`scripts/separar_piezas.py`, textura en JPG). Las usan:
+
+| Trampa | Piezas | Dónde |
+|---|---|---|
+| pinchos (`; pieza … mecanismo … tipo=pinchos`) | `placa_pinchos` + 9 × `pincho`, que SUBEN por los agujeros (no se estiran): escondidos, asoman las puntas en el aviso, enteros en el golpe | `objetos/trampa_mecanica_ruinas.gd` |
+| prensa (`tipo=prensa`) | 2 × `pilar_guia` con la guía hacia dentro + `bloque_prensa`, que baja entre ellos | ídem |
+| mazo (`tipo=pendulo`) | `poste_brazo` (detrás, al norte), `mango_horquilla` colgado de su pasador y `bloque_encaje` de cabeza | ídem |
+| balsa (`; pieza … balsa`) | `balsa` | `objetos/balsa_3d.gd` |
+
+`poste_muescas` aún no lo usa nada. Sin estos GLB, cada trampa vuelve a sus cajas y conos de antes.
 
 ## Repetirlo
 Blender 5.2, sin interfaz (`scripts/`):
