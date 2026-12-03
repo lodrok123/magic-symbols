@@ -23,26 +23,27 @@ const C_MAL: Color = Color(1.0, 0.3, 0.25)
 ## [tipo, rótulo, ayuda]. El orden es el de los botones de «Añadir».
 const TIPOS: Array = [
 	["inicio", "Inicio", "Donde empieza la jugadora. Uno y solo uno por receta."],
-	["lugar", "Lugar único", "Un sitio hecho a mano (la cárcel sumicia…): una plantilla de tipo lugar con su plano. Mide lo que mide su plano y no se repite."],
-	["puzle", "Puzle", "Una sala con un puzle del catálogo: uno concreto (desplegable «Plantilla») o uno que cumpla un filtro (runas que pide y tipo)."],
+	["lugar", "Lugar único", "Un sitio hecho a mano (la cárcel sumicia…): un lugar del catálogo (`; tipo lugar`), con su plano. Mide lo que mide su plano y no se repite."],
+	["puzle", "Puzle", "Una sala con un puzle del catálogo: uno concreto (desplegable «Puzle») o uno que cumpla un filtro (runas que pide y tipo)."],
 	["combate", "Combate", "Sala que se cierra al entrar hasta vencer a los goblins (dos como poco)."],
 	["tesoro", "Tesoro", "Sala con el cofre del tesoro."],
 	["jefe", "Jefe", "Arena de un enemigo grande (gólem o elemental) con cofre legendario."],
 	["campamento", "Campamento", "Campamento goblin: empalizada, fogata, torre, tiendas, guardias y cofre épico."],
 	["salida", "Salida", "Sala con la salida a otro nivel (hay que decir a cuál: «Nivel:entrada»)."],
-	["libre", "Sala libre", "Sala corriente: el generador la llena con enemigos, jarrones y, si «Puzles del catálogo» es más de 0, algún puzle."],
+	["libre", "Sala corriente", "Sala sin papel: el generador la llena con enemigos, jarrones y, si «Puzles repartidos solos» (pestaña Mapa) es más de 0, algún puzle."],
 	["pasillo", "Pasillo", "Un pasillo de 2 casillas de ancho entre dos salas."],
 ]
-## Los mismos colores de papel de sala que la vista del mapa (ROLES de generador_mapas_ui.gd); lugar, libre y pasillo no tienen papel allí y llevan uno propio.
+## Los mismos colores de papel de sala que la vista del mapa (ROLES de generador_mapas_ui.gd); lugar, sala corriente («libre») y pasillo no tienen papel allí y llevan uno propio.
+## 3/12 (paso 1b): «salida», el azul nuevo de ROLES; «lugar» era del mismo color que la «sala grande» del mapa: ahora rosa.
 const COLOR_TIPO: Dictionary = {
-	"inicio": Color(0.35, 0.75, 0.4), "tesoro": Color(0.95, 0.75, 0.2), "combate": Color(0.9, 0.35, 0.3), "salida": Color(0.25, 0.7, 0.8),
-	"puzle": Color(0.1, 0.6, 0.55), "campamento": Color(0.85, 0.45, 0.1), "jefe": Color(0.8, 0.2, 0.6), "lugar": Color(0.45, 0.55, 0.9),
+	"inicio": Color(0.35, 0.75, 0.4), "tesoro": Color(0.95, 0.75, 0.2), "combate": Color(0.9, 0.35, 0.3), "salida": Color(0.2, 0.42, 0.8),
+	"puzle": Color(0.1, 0.6, 0.55), "campamento": Color(0.85, 0.45, 0.1), "jefe": Color(0.8, 0.2, 0.6), "lugar": Color(0.95, 0.55, 0.75),
 	"libre": Color(0.62, 0.6, 0.56), "pasillo": Color(0.5, 0.45, 0.4),
 }
 ## [cierre, rótulo, ayuda]
 const CIERRES: Array = [
 	["", "Sin cierre", "Paso libre entre las dos salas."],
-	["llave", "Llave", "Puerta con llave. El cofre de la llave va en la sala que elijas en «La abre» (una sala libre, de combate o de tesoro, ANTES de la puerta).\nSolo una por receta."],
+	["llave", "Llave", "Puerta con llave. El cofre de la llave va en la sala que elijas en «La abre» (una sala corriente, de combate o de tesoro, ANTES de la puerta).\nSolo una por receta."],
 	["barrera", "Barrera (puerta con activador)", "Puerta que abre el activador de un puzle de tipo «salida» (braseros, placa…). En «La abre», ese puzle (ANTES de la puerta)."],
 	["cerrojo", "Cerrojo (se cierra al entrar)", "La sala de detrás (o la que elijas en «La abre») se cierra al entrar hasta vencer a sus enemigos."],
 	["precipicio", "Precipicio", "Un vacío que se cruza con el puente de tierra (tierra + suelo + flecha). No lo abre nadie."],
@@ -111,6 +112,7 @@ class Lienzo extends Control:
 	var _der_desde: Vector2 = Vector2.ZERO
 	var _der_lejos: bool = false
 	var _der: bool = false
+	var ficha: FichaFlotante = null        ## 3/12 (paso 1b): la ficha de la caja o la unión bajo el ratón
 
 	func _init(editor: Variant) -> void:
 		ed = editor
@@ -119,6 +121,10 @@ class Lienzo extends Control:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		size_flags_vertical = Control.SIZE_EXPAND_FILL
+		ficha = FichaFlotante.new()
+		ficha.pedir = func(p: Vector2) -> String: return String(ed.describir_lienzo(p))
+		ficha.evitar = func(p: Vector2) -> Rect2: return ed.zona_lienzo(p)
+		add_child(ficha)
 
 	func a_pantalla(m: Vector2) -> Vector2:
 		return origen + m * zoom
@@ -154,6 +160,7 @@ class Lienzo extends Control:
 			return
 		if ev is InputEventMouseButton:
 			var b: InputEventMouseButton = ev
+			ficha.fuera()                         # 3/12 (paso 1b)
 			if b.pressed and (b.button_index == MOUSE_BUTTON_WHEEL_UP or b.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 				var antes: Vector2 = a_mundo(b.position)
 				zoom = clampf(zoom * (1.12 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.12), 0.35, 2.2)
@@ -225,6 +232,12 @@ class Lienzo extends Control:
 			elif _uniendo != "" or ed._unir_desde != "":
 				_raton = mm.position
 				queue_redraw()
+			# 3/12 (paso 1b): quieto ~250 ms sobre una caja o una unión, su ficha; arrastrando, uniendo o moviendo el lienzo, ninguna.
+			if _paneando or _der or _arrastra != "" or _uniendo != "" or ed._unir_desde != "":
+				ficha.fuera()
+			else:
+				var t: Dictionary = ed.tocado(mm.position)
+				ficha.raton(mm.position, "%s|%s|%d" % [String(t["que"]), String(t["id"]), int(t["k"])])
 
 	func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), C_LIENZO)
@@ -247,6 +260,127 @@ class Lienzo extends Control:
 			draw_dashed_line(a, _raton, C_ELEGIDO, 2.5, 7.0)
 			draw_circle(_raton, 5.0, C_ELEGIDO)
 
+	func _notification(que: int) -> void:
+		if que == NOTIFICATION_MOUSE_EXIT and ficha != null:
+			ficha.fuera()
+
+
+# =====================================================================================================================
+#  La ficha al pasar el ratón (3/12, paso 1b)
+# =====================================================================================================================
+
+## 3/12 (paso 1b de docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md): la FICHA que sale junto al cursor al dejarlo quieto ~250 ms sobre algo. La usan la vista
+## del mapa (generador_mapas_ui.gd) y el lienzo de este editor. Va DENTRO del control que la usa, que la recorta: se coloca al lado de lo señalado (`evitar`: el
+## rectángulo que no debe tapar, la casilla o la caja) y, si no cabe por la derecha o por abajo, al otro lado; nunca se sale del control. El texto lo da `pedir`
+## (posición → texto; "" = nada que contar) y su última línea va en gris y más pequeña (la casilla, el nombre corto…). No recoge el ratón.
+class FichaFlotante extends PanelContainer:
+	const ESPERA: float = 0.25                     ## segundos quieto antes de salir
+	const APARTE: float = 10.0                     ## píxeles entre la ficha y lo señalado
+	var pedir: Callable = Callable()               ## (pos: Vector2) -> String
+	var evitar: Callable = Callable()              ## (pos: Vector2) -> Rect2: lo que no debe tapar (vacío = solo el cursor)
+	var _pos: Vector2 = Vector2(-1, -1)
+	var _t: float = 0.0
+	var _clave: String = ""
+	var _txt: Label = Label.new()
+	var _gris: Label = Label.new()
+
+	func _init() -> void:
+		visible = false
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z_index = 20
+		var caja: StyleBoxFlat = StyleBoxFlat.new()
+		caja.bg_color = Color(0.07, 0.07, 0.08, 0.95)
+		caja.border_color = Color(0.95, 0.75, 0.35, 0.9)
+		caja.set_border_width_all(1)
+		caja.set_corner_radius_all(4)
+		caja.set_content_margin_all(7)
+		add_theme_stylebox_override("panel", caja)
+		var v: VBoxContainer = VBoxContainer.new()
+		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		v.add_theme_constant_override("separation", 2)
+		add_child(v)
+		for l in [_txt, _gris]:
+			(l as Label).mouse_filter = Control.MOUSE_FILTER_IGNORE
+			v.add_child(l)
+		_txt.add_theme_color_override("font_color", Color(0.96, 0.95, 0.9))        # (la letra, la del tema: más grande en un monitor ancho)
+		_gris.add_theme_font_size_override("font_size", 12)
+		_gris.add_theme_color_override("font_color", Color(0.6, 0.6, 0.58))
+
+	## El ratón se ha movido a `pos`, sobre `clave` (la casilla, la caja…): si es otra cosa, la ficha se va y vuelve a contar el tiempo.
+	func raton(pos: Vector2, clave: Variant) -> void:
+		var k: String = str(clave)
+		if k != _clave:
+			visible = false
+		_clave = k
+		_pos = pos
+		_t = Time.get_ticks_msec() * 0.001
+
+	## El ratón se ha ido (o arrastra, o ha pulsado): sin ficha hasta que vuelva a quedarse quieto.
+	func fuera() -> void:
+		_pos = Vector2(-1, -1)
+		_clave = ""
+		visible = false
+
+	## Lo de debajo ha cambiado (se ha regenerado el mapa): la ficha se va y vuelve a salir al rato con lo de ahora.
+	func refrescar() -> void:
+		if visible:
+			visible = false
+			_t = Time.get_ticks_msec() * 0.001
+
+	func _process(_d: float) -> void:
+		if visible or _pos.x < 0.0 or not pedir.is_valid():
+			return
+		if Time.get_ticks_msec() * 0.001 - _t >= ESPERA:
+			if not mostrar(_pos):
+				_pos = Vector2(-1, -1)          # nada que contar ahí: no se vuelve a preguntar hasta que se mueva
+
+	## Enseña la ficha de lo que hay en `pos` (sin esperar). false si no hay nada que contar.
+	func mostrar(pos: Vector2) -> bool:
+		var texto: String = String(pedir.call(pos)) if pedir.is_valid() else ""
+		if texto.strip_edges() == "":
+			visible = false
+			return false
+		var k: int = texto.rfind("\n")
+		_txt.text = texto.substr(0, k) if k >= 0 else texto
+		_gris.text = texto.substr(k + 1) if k >= 0 else ""
+		_gris.visible = _gris.text != ""
+		_pos = pos
+		visible = true
+		size = Vector2.ZERO
+		reset_size()
+		colocar(pos)
+		return true
+
+	## Al lado de lo señalado: a la derecha (o a la izquierda si no cabe), a la altura del cursor (o encima si no cabe abajo); dentro del control.
+	func colocar(pos: Vector2) -> void:
+		var padre: Control = get_parent() as Control
+		var t: Vector2 = get_combined_minimum_size()
+		size = t
+		var lim: Vector2 = padre.size if padre != null else t
+		var no: Rect2 = Rect2(pos, Vector2.ZERO)
+		if evitar.is_valid():
+			var r: Variant = evitar.call(pos)
+			if r is Rect2 and (r as Rect2).has_area():
+				no = r
+		var p: Vector2 = Vector2(no.end.x + APARTE, pos.y + APARTE)
+		if p.x + t.x > lim.x - 4.0:
+			p.x = no.position.x - APARTE - t.x
+		if p.y + t.y > lim.y - 4.0:
+			p.y = pos.y - APARTE - t.y
+		p.x = clampf(p.x, 4.0, maxf(4.0, lim.x - t.x - 4.0))
+		p.y = clampf(p.y, 4.0, maxf(4.0, lim.y - t.y - 4.0))
+		# Si al meterla dentro ha acabado encima de lo señalado (control estrecho), debajo o encima de ello.
+		if Rect2(p, t).intersects(no):
+			p.y = no.end.y + APARTE if no.end.y + APARTE + t.y <= lim.y - 4.0 else maxf(4.0, no.position.y - APARTE - t.y)
+		position = p
+
+	## Dónde está ahora (para la prueba): el rectángulo en coordenadas del control que la lleva.
+	func rect() -> Rect2:
+		return Rect2(position, size)
+
+	func texto() -> String:
+		return _txt.text + ("\n" + _gris.text if _gris.text != "" else "")
+
 
 # =====================================================================================================================
 #  Montaje
@@ -267,6 +401,7 @@ func _init() -> void:
 	ayuda.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	ayuda.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	cab.add_child(ayuda)
+	# 3/12 (paso 1): el ÚNICO sitio desde el que se cierra el editor (el botón «Editar recorrido» de la pestaña Mapa solo lo abre).
 	_boton(cab, "Cerrar editor", func() -> void: cerrar_pedido.emit(), "Oculta el editor (la receta no se pierde: vuelve a abrirlo con «Editar recorrido», pestaña Mapa).")
 	# Añadir nodos: un botón por tipo, con su color.
 	var anadir: HFlowContainer = HFlowContainer.new()
@@ -311,12 +446,12 @@ func _init() -> void:
 	# El aviso del plano fijado.
 	_banner = HBoxContainer.new()
 	var tb: Label = Label.new()
-	tb.text = "PLANO FIJADO: puedes cambiar títulos, cierres, destinos y mover cajas. Para añadir, borrar o unir cajas, o cambiar su tipo o plantilla, suelta el plano."
+	tb.text = "FORMA BLOQUEADA: puedes cambiar títulos, cierres, destinos y mover cajas. Para añadir, borrar o unir cajas, o cambiar su tipo, su puzle o su lugar, desbloquea la forma."
 	tb.add_theme_color_override("font_color", Color(0.95, 0.78, 0.3))
 	tb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	tb.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_banner.add_child(tb)
-	_boton(_banner, "Soltar plano", func() -> void: pide_soltar_plano.emit(), "Suelta el plano (el mismo botón «Plano fijado» de abajo): así el recorrido vuelve a cambiar la forma del mapa.")
+	_boton(_banner, "Desbloquear la forma", func() -> void: pide_soltar_plano.emit(), "Desbloquea la forma (el mismo botón «Forma bloqueada» de abajo): así el recorrido vuelve a cambiar el plano del mapa.")
 	_banner.visible = false
 	add_child(_banner)
 	# Lienzo y propiedades.
@@ -526,7 +661,7 @@ func _apilar(r: Dictionary) -> void:
 func _aplicar(nueva: Dictionary, que: String, clave_texto: String = "", renombres: Dictionary = {}) -> bool:
 	var forma: bool = firma_forma(nueva) != firma_forma(receta)
 	if forma and plano_fijado:
-		_avisar("El plano está fijado: suéltalo («Soltar plano», arriba) para %s." % que)
+		_avisar("La forma está bloqueada: desbloquéala («Desbloquear la forma», arriba) para %s." % que)
 		return false
 	var ahora: float = Time.get_ticks_msec() * 0.001
 	var seguido: bool = clave_texto != "" and clave_texto == _clave_texto and ahora - _t_texto < 1.5
@@ -783,7 +918,7 @@ func _paso_pila(de: Array, a: Array, que: String) -> bool:
 	var r: Dictionary = de.back()
 	var forma: bool = firma_forma(r) != firma_forma(receta)
 	if forma and plano_fijado:
-		_avisar("El plano está fijado: suéltalo («Soltar plano», arriba) para deshacer o rehacer un cambio del grafo.")
+		_avisar("La forma está bloqueada: desbloquéala («Desbloquear la forma», arriba) para deshacer o rehacer un cambio del grafo.")
 		return false
 	de.pop_back()
 	a.append(receta.duplicate(true))
@@ -823,9 +958,10 @@ func _revalidar() -> void:
 		_lista_err.clear()
 		for x in _culpa["lista"]:
 			var mal: bool = String(x["tipo"]) == "error"
-			_lista_err.add_item(("✖ " if mal else "● ") + String(x["texto"]))
+			# 3/12 (paso 1): lo que dice el motor, con las palabras del editor («caja», no «nodo»; «sala corriente», no «libre»).
+			_lista_err.add_item(("✖ " if mal else "● ") + dicho_sin_nodo(String(x["texto"])))
 			_lista_err.set_item_custom_fg_color(_lista_err.item_count - 1, Color(1.0, 0.5, 0.42) if mal else Color(0.92, 0.78, 0.4))
-			_lista_err.set_item_tooltip(_lista_err.item_count - 1, String(x["texto"]))
+			_lista_err.set_item_tooltip(_lista_err.item_count - 1, dicho_sin_nodo(String(x["texto"])))
 		if _lista_err.item_count == 0:
 			_lista_err.add_item("✔ La receta está bien: todo se alcanza desde el inicio y cada cierre se puede abrir.")
 			_lista_err.set_item_custom_fg_color(0, Color(0.5, 0.85, 0.55))
@@ -1109,7 +1245,7 @@ func _detalle(n: Dictionary) -> String:
 				var tl: Vector2i = tam_lugar(pl)
 				t = "%s · %d × %d" % [String(cat[pl]["titulo"]), tl.x, tl.y]
 			else:
-				t = "sin plantilla"
+				t = "sin lugar elegido"
 		"puzle":
 			if cat.has(pl):
 				t = "%s %s · %d × %d" % [String(Catalogo.MARCA_VALIDACION.get(String(cat[pl].get("validacion", "pendiente")), "○")), String(cat[pl]["titulo"]),
@@ -1297,6 +1433,10 @@ func _fila(rotulo: String, c: Control, ayuda: String) -> void:
 	f.add_child(r)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	c.tooltip_text = ayuda
+	if c is OptionButton:
+		# 3/12: un desplegable con títulos largos (los puzles del catálogo) ensanchaba el panel de propiedades hasta dejar el lienzo en nada: se recorta.
+		(c as OptionButton).fit_to_longest_item = false
+		(c as OptionButton).clip_text = true
 	f.add_child(c)
 	_props.add_child(f)
 
@@ -1318,7 +1458,7 @@ func _rehacer_props() -> void:
 		_props_union(sel_union)
 	else:
 		_props.add_child(_rotulo("NADA ELEGIDO"))
-		_props.add_child(_rotulo("Haz clic en una caja para ver y cambiar lo que es (tipo, título, plantilla…) o en una línea para elegir su cierre.\n\n" +
+		_props.add_child(_rotulo("Haz clic en una caja para ver y cambiar lo que es (tipo, título, puzle…) o en una línea para elegir su cierre. Con el ratón quieto encima, su ficha.\n\n" +
 			"Para unir dos cajas, arrastra desde el asa ● de una hasta la otra.\n\nLos números 1º, 2º… son el orden en que la jugadora llega a cada sala en el mapa generado.",
 			Color(0.8, 0.8, 0.78), 12))
 
@@ -1328,7 +1468,7 @@ func _props_nodo(n: Dictionary) -> void:
 	var tipo: String = String(n.get("tipo", "libre"))
 	_props.add_child(_rotulo("CAJA «%s»" % _nombre(id)))
 	for t in (_culpa["nodos"] as Dictionary).get(id, []):
-		_props.add_child(_rotulo("✖ " + String(t), Color(1.0, 0.5, 0.42), 12))
+		_props.add_child(_rotulo("✖ " + dicho_sin_nodo(String(t)), Color(1.0, 0.5, 0.42), 12))
 	# Tipo.
 	var ob: OptionButton = OptionButton.new()
 	for x in TIPOS:
@@ -1391,7 +1531,7 @@ func _props_nodo(n: Dictionary) -> void:
 				if cid == pl:
 					op.select(op.item_count - 1)
 			op.item_selected.connect(func(i: int) -> void: cambiar_nodo(id, "plantilla", String(op.get_item_metadata(i))))
-			_fila("Plantilla", op, "Un puzle concreto del catálogo (✔ aceptado en playtest · ✎ con ajustes · ○ pendiente · ✖ rechazado · ⚔ sala de combate),\no «por filtro»: el generador elige uno que cumpla el filtro de abajo, sin repetir.")
+			_fila("Puzle", op, "Un puzle concreto del catálogo (✔ aceptado en playtest · ✎ con ajustes · ○ pendiente · ✖ rechazado · ⚔ sala de combate),\no «por filtro»: el generador elige uno que cumpla el filtro de abajo, sin repetir.")
 			if pl == "":
 				_props_filtro(id, n)
 		"jefe":
@@ -1537,7 +1677,7 @@ func _props_filtro(id: String, n: Dictionary) -> void:
 			f3["tipo"] = String(ot.get_item_metadata(i))
 		cambiar_nodo(id, "filtro", f3))
 	_fila("Tipo de puzle", ot, "Qué clase de puzle vale. «salida» acaba en un activador: es el que puede abrir una BARRERA.")
-	_props.add_child(_rotulo("Cumplen el filtro: %d plantillas del catálogo (antes de mirar las runas del kit y «solo aceptados»)." % _cuantas_cumplen(f), Color(0.8, 0.8, 0.78), 12))
+	_props.add_child(_rotulo("Cumplen el filtro: %d puzles del catálogo (antes de mirar las runas del kit y «solo aceptados»)." % _cuantas_cumplen(f), Color(0.8, 0.8, 0.78), 12))
 
 
 func _cuantas_cumplen(f: Dictionary) -> int:
@@ -1574,7 +1714,7 @@ func _props_union(k: int) -> void:
 	var cierre: String = String(u.get("cierre", ""))
 	_props.add_child(_rotulo("UNIÓN «%s» — «%s»" % [_nombre(de), _nombre(a)]))
 	for t in (_culpa["uniones"] as Dictionary).get(k, []):
-		_props.add_child(_rotulo("✖ " + String(t), Color(1.0, 0.5, 0.42), 12))
+		_props.add_child(_rotulo("✖ " + dicho_sin_nodo(String(t)), Color(1.0, 0.5, 0.42), 12))
 	var oc: OptionButton = OptionButton.new()
 	for x in CIERRES:
 		oc.add_item(String(x[1]))
@@ -1600,15 +1740,147 @@ func _props_union(k: int) -> void:
 			ab.set_item_text(0, "(lo elige el generador: ahora «%s»)" % _nombre(auto_id))
 		for n in _nodos():
 			var nid: String = String((n as Dictionary).get("id", ""))
-			ab.add_item("%s (%s)" % [_nombre(nid), String((n as Dictionary).get("tipo", ""))])
+			ab.add_item("%s (%s)" % [_nombre(nid), _rotulo_tipo(String((n as Dictionary).get("tipo", ""))).to_lower()])
 			ab.set_item_metadata(ab.item_count - 1, nid)
 			if nid == String(u.get("abre", "")):
 				ab.select(ab.item_count - 1)
 		ab.item_selected.connect(func(i: int) -> void: poner_cierre(k, cierre, String(ab.get_item_metadata(i))))
-		var ayuda_abre: String = {"llave": "La sala donde está el cofre de la llave (libre, combate o tesoro; ANTES de esta puerta).",
+		var ayuda_abre: String = {"llave": "La sala donde está el cofre de la llave (sala corriente, de combate o de tesoro; ANTES de esta puerta).",
 			"barrera": "El puzle cuyo activador abre la puerta (un puzle de tipo «salida»; ANTES de esta puerta).",
-			"cerrojo": "La sala que se cierra al entrar hasta vencer (combate, libre o tesoro). Sin elegir, la de detrás de la unión."}[cierre]
+			"cerrojo": "La sala que se cierra al entrar hasta vencer (de combate, corriente o de tesoro). Sin elegir, la de detrás de la unión."}[cierre]
 		_fila("La abre", ab, ayuda_abre + "\nLa flecha punteada del lienzo va de esa caja a esta unión.")
 	var acc: HBoxContainer = HBoxContainer.new()
 	_boton(acc, "Borrar unión", func() -> void: borrar_union(k), "Quita esta unión (las cajas se quedan).")
 	_props.add_child(acc)
+
+
+# =====================================================================================================================
+#  Paso 1b (3/12): la ficha del lienzo y las palabras del motor
+# =====================================================================================================================
+
+## 3/12 (paso 1): lo que dice el motor con las palabras de la interfaz, sin tocar el motor: «nodo» → «caja» (este editor) o «sala» (el mapa: `como` = "sala"),
+## con su artículo en femenino; y «libre» ya no se dice de una sala: «sala corriente». Lo usan la lista de errores, las propiedades, la ficha y el resumen del mapa.
+static func dicho_sin_nodo(t: String, como: String = "caja") -> String:
+	var pl: String = como + "s"
+	var cm: String = como.substr(0, 1).to_upper() + como.substr(1)
+	var pares: Array = [
+		["La sala del nodo", "La " + como], ["la sala del nodo", "la " + como],
+		["Los nodos", "Las " + pl], ["los nodos", "las " + pl], ["unos nodos", "unas " + pl], ["dos nodos", "dos " + pl], ["nodos", pl],
+		["Del nodo", "De la " + como], ["del nodo", "de la " + como], ["al nodo", "a la " + como], ["El nodo", "La " + como], ["el nodo", "la " + como],
+		["Un nodo", "Una " + como], ["un nodo", "una " + como], ["Ningún nodo", "Ninguna " + como], ["ningún nodo", "ninguna " + como],
+		["este nodo", "esta " + como], ["ese nodo", "esa " + como], ["otro nodo", "otra " + como], ["Nodo", cm], ["nodo", como],
+		["Salas libres", "Salas corrientes"], ["salas libres", "salas corrientes"], ["Sala libre", "Sala corriente"], ["sala libre", "sala corriente"],
+		["un libre", "una sala corriente"], ["«libre»", "«sala corriente»"],
+	]
+	for p in pares:
+		t = t.replace(String(p[0]), String(p[1]))
+	return t
+
+
+## El rótulo de un tipo de caja («Sala corriente» para `libre`).
+func _rotulo_tipo(tipo: String) -> String:
+	for x in TIPOS:
+		if String(x[0]) == tipo:
+			return String(x[1])
+	return tipo
+
+
+## 3/12 (paso 1b): el texto de la ficha de lo que hay en `p` (píxeles del lienzo): una caja (tipo, puzle o filtro o lugar, tamaño, orden, sus uniones con su
+## cierre y quién lo abre, sus errores) o una unión (cierre y quién lo abre, errores). La última línea, en gris: el nombre corto. "" = nada.
+func describir_lienzo(p: Vector2) -> String:
+	var t: Dictionary = tocado(p)
+	match String(t["que"]):
+		"nodo", "asa":
+			return _ficha_caja(String(t["id"]))
+		"union":
+			return _ficha_union(int(t["k"]))
+	return ""
+
+
+## Lo que la ficha no debe tapar: la caja entera o el centro de la línea.
+func zona_lienzo(p: Vector2) -> Rect2:
+	var t: Dictionary = tocado(p)
+	match String(t["que"]):
+		"nodo", "asa":
+			var z: float = _lienzo.zoom
+			return Rect2(_lienzo.a_pantalla(pos_de(String(t["id"]))) - TAM_CAJA * z * 0.5, TAM_CAJA * z)
+		"union":
+			return Rect2(p - Vector2(14, 14), Vector2(28, 28))
+	return Rect2()
+
+
+func _ficha_caja(id: String) -> String:
+	var n: Dictionary = nodo(id)
+	if n.is_empty():
+		return ""
+	var tipo: String = String(n.get("tipo", "libre"))
+	var l: PackedStringArray = PackedStringArray()
+	l.append("%s · %s" % [_nombre(id), _rotulo_tipo(tipo)])
+	var cat: Dictionary = Catalogo.todos()
+	var pl: String = String(n.get("plantilla", ""))
+	match tipo:
+		"puzle":
+			if cat.has(pl):
+				l.append("puzle: %s %s (%d × %d)" % [String(Catalogo.MARCA_VALIDACION.get(String(cat[pl].get("validacion", "pendiente")), "○")), String(cat[pl]["titulo"]),
+					int(cat[pl]["ancho"]), int(cat[pl]["alto"])])
+			else:
+				l.append("puzle por " + _detalle(n).split(" · ")[0] + " · " + "lo elige el generador")
+		"lugar":
+			l.append(("lugar: " + _detalle(n)) if cat.has(pl) else "lugar: ninguno elegido")
+		"jefe", "salida":
+			l.append(_detalle(n))
+		"libre":
+			l.append("el generador la llena (enemigos, jarrones y quizá un puzle)")
+	var tam: Variant = n.get("tam")
+	if tipo != "lugar":
+		l.append(("tamaño a mano: %d × %d" % [int(tam[0]), int(tam[1])]) if tam is Array and (tam as Array).size() >= 2 else "tamaño: lo elige el generador")
+	var i_orden: int = orden.find(id)
+	if i_orden >= 0:
+		l.append("%dº en el recorrido" % (i_orden + 1))
+	var us: Array = _uniones()
+	for k in range(us.size()):
+		var u: Dictionary = us[k] if us[k] is Dictionary else {}
+		if String(u.get("de", "")) != id and String(u.get("a", "")) != id:
+			continue
+		var otro: String = String(u.get("a", "")) if String(u.get("de", "")) == id else String(u.get("de", ""))
+		l.append("— «%s» · %s%s" % [_nombre(otro), _rotulo_cierre(String(u.get("cierre", ""))).to_lower(), _quien_abre(k)])
+	# Lo que esta caja abre (el cofre de una llave, el activador de una barrera, la sala que se cierra).
+	for au in _analisis.get("uniones", []):
+		if String(au.get("abre", "")) == id and int(au.get("k", -1)) >= 0 and int(au["k"]) < us.size():
+			var u2: Dictionary = us[int(au["k"])]
+			l.append("abre: %s de «%s» — «%s»" % [_rotulo_cierre(String(u2.get("cierre", ""))).to_lower(), _nombre(String(u2.get("de", ""))), _nombre(String(u2.get("a", "")))])
+	for e in (_culpa["nodos"] as Dictionary).get(id, []):
+		l.append("✖ " + dicho_sin_nodo(String(e)))
+	l.append("caja «%s»" % id)
+	return "\n".join(l)
+
+
+## « · la abre: «X»» (o «la elige el generador: ahora «Y»»), para las uniones con llave, barrera o cerrojo.
+func _quien_abre(k: int) -> String:
+	var u: Dictionary = _uniones()[k] if _uniones()[k] is Dictionary else {}
+	var cierre: String = String(u.get("cierre", ""))
+	if not ["llave", "barrera", "cerrojo"].has(cierre):
+		return ""
+	if String(u.get("abre", "")) != "":
+		return " · la abre: «%s»" % _nombre(String(u["abre"]))
+	for au in _analisis.get("uniones", []):
+		if int(au.get("k", -1)) == k and String(au.get("abre", "")) != "":
+			return " · la abre: «%s» (lo elige el generador)" % _nombre(String(au["abre"]))
+	return " · la abre: lo elige el generador"
+
+
+func _ficha_union(k: int) -> String:
+	var us: Array = _uniones()
+	if k < 0 or k >= us.size() or not us[k] is Dictionary:
+		return ""
+	var u: Dictionary = us[k]
+	var cierre: String = String(u.get("cierre", ""))
+	var l: PackedStringArray = PackedStringArray()
+	l.append("Unión «%s» — «%s»" % [_nombre(String(u.get("de", ""))), _nombre(String(u.get("a", "")))])
+	l.append("cierre: " + _rotulo_cierre(cierre).to_lower() + _quien_abre(k))
+	if cierre == "precipicio":
+		l.append("se cruza con el puente de tierra (no lo abre nadie)")
+	for e in (_culpa["uniones"] as Dictionary).get(k, []):
+		l.append("✖ " + dicho_sin_nodo(String(e)))
+	l.append("unión %d" % (k + 1))
+	return "\n".join(l)

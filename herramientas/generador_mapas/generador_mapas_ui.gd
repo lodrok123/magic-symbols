@@ -17,6 +17,11 @@ extends Control
 ## 3/12 (FASE 2, «el recorrido lo dibuja Pablo»): algoritmo «Recorrido (receta)»: dibujas el grafo del nivel (cajas = salas, líneas = pasos con su cierre) en el
 ## EDITOR DEL RECORRIDO (editor_recorrido.gd, encima de la vista) y el generador pone una sala por caja y la rellena. «Ver recorrido» (abajo) dibuja ese grafo
 ## sobre cualquier mapa. Los lugares únicos (la cárcel…) se ponen a mano en la pestaña «Puzles» en los mapas sin receta. Recetas: generador_mapas/recetas/*.json.
+## 3/12 (PASOS 1 y 1b de docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md): un nombre por cosa en todo lo que se lee (sala, puzle, lugar, dado, fijar solo salas, el candado
+## es «Forma bloqueada» / «Forma libre», «libre» ya no se dice de las salas: «sala corriente»); el contenido de la pestaña Mapa en grupos con nombres paralelos; los controles que
+## la receta (o el estilo) anula, apagados u ocultos con su motivo; el editor del recorrido se cierra solo desde su cabecera. Al dejar el ratón quieto sobre el mapa sale una
+## FICHA (qué es, de qué sala, quién lo puso y con qué se enlaza: `describir_en` + `texto_ficha`, lo mismo que dice en corto la línea de abajo); la LEYENDA va detrás del botón
+## «?» y solo lista lo que hay en el mapa; los iconos se distinguen por forma (familia) y color (elemento): ver ICONOS e ICONOS_VARIANTES.
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
@@ -34,46 +39,71 @@ const C_AGUA: Color = Color(0.45, 0.68, 0.82)
 const C_TINTA: Color = Color(0.12, 0.1, 0.09)
 const ROLES: Dictionary = {
 	"inicio": ["inicio", Color(0.35, 0.75, 0.4)], "tesoro": ["tesoro", Color(0.95, 0.75, 0.2)],
-	"llave": ["llave", Color(0.65, 0.45, 0.9)], "combate": ["se cierra", Color(0.9, 0.35, 0.3)], "salida": ["otra salida", Color(0.25, 0.7, 0.8)], "puzle": ["puzle del catálogo", Color(0.1, 0.6, 0.55)],
+	# 3/12 (paso 1b): «otra salida» era del mismo cian que el icono de la salida: ahora azul (el editor del recorrido usa el mismo, COLOR_TIPO).
+	"llave": ["llave", Color(0.65, 0.45, 0.9)], "combate": ["se cierra", Color(0.9, 0.35, 0.3)], "salida": ["otra salida", Color(0.2, 0.42, 0.8)], "puzle": ["puzle del catálogo", Color(0.1, 0.6, 0.55)],
 	# 2/12: estas cuatro salas no tenían color propio y se veían como una sala cualquiera.
 	"campamento": ["campamento goblin", Color(0.85, 0.45, 0.1)], "jefe": ["arena del jefe", Color(0.8, 0.2, 0.6)],
 	"grande": ["sala grande (muestrario)", Color(0.45, 0.55, 0.9)], "cabana": ["cabaña", Color(0.55, 0.38, 0.2)],
 }
-## tipo de objeto → [letra que se pinta, color, forma (0 círculo, 1 cuadrado), nombre]
+## tipo de objeto → [letra que se pinta, color, forma, nombre]. 3/12 (paso 1b): la FORMA dice la FAMILIA y el COLOR el ELEMENTO (o el material). Formas (`Vista.dibujar_icono`):
+##   0 círculo = goblins y gente · 1 cuadrado = objetos, cofres, puertas y mecanismos · 2 gota = limos · 3 rombo = bestias (jabalí, gatopedro)
+##   4 hexágono = enemigos grandes y jefes (gólem, elemental, dragón, Coca) · 5 triángulo = trampas de pared · 6 anillo = espíritus (mouro, Santa Compaña).
+## Colores de elemento: fuego (0.9, 0.3, 0.12) · agua (0.2, 0.5, 0.9) · tierra (0.6, 0.45, 0.2) · piedra (0.55, 0.55, 0.6) · madera (0.55, 0.38, 0.22).
+## Un quinto valor `true` = lleva costra o coraza: se dibuja con borde doble. Las VARIANTES de un mismo tipo (limo de agua, jabalí con barda de madera…) están en ICONOS_VARIANTES.
+## TABLA DE LO QUE CAMBIÓ el 3/12 (choques de letra con el plano, o el mismo color para dos cosas distintas):
+##   gólem        «g» gris (= placa; `g` = camino del plano)      → «Gó», hexágono, piedra tostada
+##   jabalí       «v» (`v` = hierba alta)                         → «Ja», rombo; gris si la barda es de piedra, marrón si es de madera
+##   contador     «#» naranja (`#` = pared; = brasero)           → «Nº», rojo óxido
+##   cofre común  «c» (`c` = cauce del editor de plantillas)     → «¢»
+##   llegada      «e» verde (= inicio)                            → verde lima
+##   puerta con llave violeta (= cofre de la llave)               → violeta oscuro
+##   cofre legendario oro (≈ cofre del tesoro)                    → naranja
+##   limos: gota; sin teñir verde, fuego rojo, agua azul, tierra ocre; grande «L»; con costra o coraza, borde doble y tono más oscuro
+##   goblin con coraza: barro ocre o brasa roja, borde doble · mouro y Santa Compaña: anillo · trampas: triángulo · gólem, elemental, dragón y Coca (azul agua): hexágono
+##   papel de sala «otra salida» (= icono de salida) → azul (ROLES); en el editor del recorrido, «lugar» (= «sala grande») → rosa (COLOR_TIPO)
 const ICONOS: Dictionary = {
 	"inicio": ["S", Color(0.2, 0.65, 0.3), 0, "inicio de la jugadora"], "salida": ["E", Color(0.25, 0.7, 0.8), 1, "salida a otro nivel"],
-	"entrada": ["e", Color(0.2, 0.65, 0.3), 0, "llegada desde otro nivel"],
+	"entrada": ["e", Color(0.55, 0.85, 0.3), 0, "llegada desde otro nivel"],
 	"puerta": ["P", Color(0.45, 0.3, 0.2), 1, "puerta cerrada (la abre su activador)"], "puente": ["=", Color(0.2, 0.45, 0.7), 1, "puente plegado (lo tiende su activador)"],
-	"contador": ["#", Color(0.95, 0.6, 0.15), 1, "contador de braseros (activador)"], "placa": ["_", Color(0.5, 0.5, 0.55), 1, "placa de peso (activador)"],
+	"contador": ["Nº", Color(0.62, 0.2, 0.12), 1, "contador de braseros (activador)"], "placa": ["_", Color(0.5, 0.5, 0.55), 1, "placa de peso (activador)"],
 	"bloque": ["B", Color(0.4, 0.38, 0.36), 1, "bloque empujable"], "catalogo": ["?", Color(0.1, 0.5, 0.48), 1, "pieza de un puzle del catálogo"],
 	"guerrero": ["W", Color(0.8, 0.25, 0.2), 0, "goblin guerrero"], "arquero": ["A", Color(0.85, 0.45, 0.15), 0, "goblin arquero"],
 	"brasero": ["T", Color(0.95, 0.6, 0.15), 0, "brasero"], "jarron": ["j", Color(0.6, 0.5, 0.38), 0, "jarrón"],
 	"recolectable": ["r", Color(0.45, 0.72, 0.3), 0, "recolectable: sitio posible (al cargar el nivel se sortea cuáles se ocupan)"],       # 30/11: parámetro `recolectables` (1/12: sitios candidatos, no plantas fijas)
 	"fuente": ["f", Color(0.55, 0.38, 0.2), 1, "fuente de ingredientes (árbol, colmena, nido, veta, cristal)"],       # 1/12: parámetro `fuentes_reactivas`
 	"cofre_tesoro": ["$", Color(0.9, 0.7, 0.1), 1, "cofre del tesoro"], "cofre_llave": ["K", Color(0.6, 0.4, 0.85), 1, "cofre de la llave"],
-	"puerta_llave": ["L", Color(0.6, 0.4, 0.85), 1, "puerta con llave"], "cerrojo": ["X", Color(0.85, 0.3, 0.25), 1, "cerrojo de sala"],
+	"puerta_llave": ["L", Color(0.38, 0.22, 0.6), 1, "puerta con llave"], "cerrojo": ["X", Color(0.85, 0.3, 0.25), 1, "cerrojo de sala"],
 	# Enemigos y cofres añadidos a mano (pestañas «Enemigos» y «Cofres»).
-	"limo": ["l", Color(0.3, 0.7, 0.35), 0, "limo"], "golem": ["g", Color(0.5, 0.5, 0.55), 0, "gólem"], "chaman": ["h", Color(0.6, 0.3, 0.7), 0, "chamán"],      # 2/12: «h» (de hechicero): la «c» era también el cofre común
-	"mouro": ["m", Color(0.35, 0.6, 0.75), 0, "mouro"], "elemental": ["G", Color(0.15, 0.45, 0.2), 0, "elemental del bosque (jefe)"],
-	"cofre_comun": ["c", Color(0.6, 0.42, 0.22), 1, "cofre común"], "cofre_epico": ["é", Color(0.55, 0.3, 0.8), 1, "cofre épico"],
-	"cofre_legendario": ["!", Color(0.95, 0.7, 0.1), 1, "cofre legendario"],
+	"limo": ["l", Color(0.3, 0.7, 0.35), 2, "limo"], "golem": ["Gó", Color(0.66, 0.56, 0.4), 4, "gólem de piedra"], "chaman": ["h", Color(0.6, 0.3, 0.7), 0, "chamán"],      # 2/12: «h» (de hechicero): la «c» era también el cofre común
+	"mouro": ["m", Color(0.35, 0.6, 0.75), 6, "mouro"], "elemental": ["G", Color(0.15, 0.45, 0.2), 4, "elemental del bosque (jefe)"],
+	"cofre_comun": ["¢", Color(0.6, 0.42, 0.22), 1, "cofre común"], "cofre_epico": ["é", Color(0.55, 0.3, 0.8), 1, "cofre épico"],
+	"cofre_legendario": ["!", Color(0.95, 0.45, 0.1), 1, "cofre legendario"],
 	# 22/11: el campamento goblin (la empalizada `x` se ve como letra del plano).
 	"puerta_goblin": ["y", Color(0.75, 0.35, 0.1), 1, "puerta goblin (arde)"], "torre_goblin": ["o", Color(0.55, 0.3, 0.15), 1, "torre goblin (arde)"],
 	"tienda_goblin": ["t", Color(0.5, 0.42, 0.3), 1, "tienda goblin"], "estandarte_goblin": ["V", Color(0.7, 0.2, 0.15), 1, "estandarte goblin"],
 	# 24/11: el bosque abierto.
 	# 24/11 (Pablo): el gatopedro (pestaña «Enemigos») y el barril de pólvora (pestaña «Cofres»).
-	"gatopedro": ["p", Color(0.85, 0.55, 0.25), 0, "gatopedro (huye)"], "barril": ["b", Color(0.75, 0.2, 0.1), 1, "barril de pólvora"],
-	# 30/11 (Pablo): el jabalí con barda (pestaña «Enemigos»; sus dos variantes se dibujan igual: la barda va en el nombre de la lista).
-	"verraco": ["v", Color(0.55, 0.38, 0.22), 0, "jabalí con barda (embiste)"],
+	"gatopedro": ["p", Color(0.85, 0.55, 0.25), 3, "gatopedro (huye)"], "barril": ["b", Color(0.75, 0.2, 0.1), 1, "barril de pólvora"],
+	# 30/11 (Pablo): el jabalí con barda (pestaña «Enemigos»). 3/12: sus dos variantes ya no se dibujan igual (ICONOS_VARIANTES); este es el de una barda desconocida.
+	"verraco": ["Ja", Color(0.42, 0.36, 0.3), 3, "jabalí con barda (embiste)"],
 	# 1/12 (Pablo): el goblin asesino (pestaña «Enemigos»): casi invisible, lo revelan el fuego y la luz.
 	"asesino": ["s", Color(0.2, 0.2, 0.28), 0, "goblin asesino (sigilo)"],
 	# 3/12 (Pablo: «que estén todos los enemigos nuevos»): los que faltaban en la pestaña «Enemigos» y en el reparto por bioma. Letras que no usa ningún otro icono ni el plano.
-	"goblin_escudo": ["D", Color(0.72, 0.3, 0.25), 0, "goblin con escudo"], "goblin_coraza": ["Q", Color(0.58, 0.42, 0.28), 0, "goblin con coraza (barro o brasa)"],
-	"compana": ["Ñ", Color(0.62, 0.66, 0.78), 0, "Santa Compaña (su camino va en el texto)"], "mamoa": ["M", Color(0.42, 0.46, 0.5), 1, "mámoa del mouro (tápala y no vuelve)"],
-	"coca": ["Ç", Color(0.15, 0.5, 0.45), 0, "Coca (jefe del agua)"], "dragon_jefe": ["J", Color(0.75, 0.15, 0.1), 0, "dragón jefe"],
-	"trampa_flechas": ["F", Color(0.45, 0.4, 0.3), 1, "trampa de flechas (en el muro)"], "trampa_dragon": ["Y", Color(0.85, 0.35, 0.1), 1, "cabeza de dragón (en el muro)"],
+	"goblin_escudo": ["D", Color(0.72, 0.3, 0.25), 0, "goblin con escudo"], "goblin_coraza": ["Q", Color(0.5, 0.44, 0.38), 0, "goblin con coraza (barro o brasa)", true],
+	"compana": ["Ñ", Color(0.62, 0.66, 0.78), 6, "Santa Compaña (su camino va en el texto)"], "mamoa": ["M", Color(0.42, 0.46, 0.5), 1, "mámoa del mouro (tápala y no vuelve)"],
+	"coca": ["Ç", Color(0.2, 0.5, 0.9), 4, "Coca (jefe del agua)"], "dragon_jefe": ["J", Color(0.75, 0.15, 0.1), 4, "dragón jefe"],
+	"trampa_flechas": ["F", Color(0.45, 0.4, 0.3), 5, "trampa de flechas (en el muro)"], "trampa_dragon": ["Y", Color(0.85, 0.35, 0.1), 5, "cabeza de dragón (en el muro)"],
 	# 26/11: la cabaña del guardabosques (parámetro `cabana`: la casa, su atrezo y la guardabosques son objetos de este tipo).
 	"cabana": ["C", Color(0.6, 0.4, 0.22), 1, "cabaña del guardabosques (casa, atrezo o ella)"],
+}
+## 3/12 (paso 1b): las VARIANTES de un tipo, que la herramienta saca de la línea `; pieza` de cada objeto (`clave_icono`). Misma forma que su tipo; el color, por elemento o
+## material. Las claves son las de Generador.ENEMIGOS (de ahí sale también su nombre). Van aparte porque ICONOS no repite letras (prueba_generador_densidad.gd).
+const ICONOS_VARIANTES: Dictionary = {
+	"limo_fuego": ["l", Color(0.9, 0.3, 0.12), 2, "limo de fuego"], "limo_agua": ["l", Color(0.2, 0.5, 0.9), 2, "limo de agua"],
+	"limo_tierra": ["l", Color(0.6, 0.45, 0.2), 2, "limo de tierra"], "limo_grande": ["L", Color(0.3, 0.7, 0.35), 2, "limo grande"],
+	"limo_brasa": ["l", Color(0.7, 0.18, 0.08), 2, "limo de fuego con costra de brasa", true], "limo_barro": ["l", Color(0.45, 0.32, 0.14), 2, "limo de tierra con coraza de barro", true],
+	"verraco_piedra": ["Ja", Color(0.55, 0.55, 0.6), 3, "jabalí con barda de piedra"], "verraco_madera": ["Ja", Color(0.55, 0.38, 0.22), 3, "jabalí con barda de madera"],
+	"goblin_coraza_barro": ["Q", Color(0.6, 0.45, 0.2), 0, "goblin con coraza de barro", true], "goblin_coraza_brasa": ["Q", Color(0.9, 0.3, 0.12), 0, "goblin con costra de brasa", true],
 }
 const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino",
 	"goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe"]       # 3/12: los nuevos (los mismos que Generador.TIPOS_ENEMIGO)
@@ -86,9 +116,10 @@ const CLAVES_FORMA: Array[String] = ["algoritmo", "semilla", "ancho", "alto", "s
 ## Los campos del panel. t: titulo | opcion | int | float | bool | texto. `alg`: solo se ve con ese algoritmo.
 const CAMPOS: Array = [
 	{"t": "titulo", "r": "MAPA"},
-	{"k": "algoritmo", "r": "Algoritmo", "t": "opcion", "op": [["salas", "Salas y pasillos (donjon)"], ["cueva", "Cueva o claro de bosque (orgánico)"], ["pagina", "Una página (sala a sala)"],
-		["bosque", "Bosque abierto (claros y caminos)"], ["recorrido", "Recorrido (receta: lo dibujas tú)"]],
-		"a": "Salas y pasillos: rejilla de salas unidas por un laberinto podado.\nCueva: roca natural por autómata celular, con agua.\nUna página: crece desde la entrada pegando salas, con simetría y bucles.\nBosque abierto: claros unidos por caminos de tierra entre árboles, con hierba, río, salidas en el borde y paso de tierra. Sin puertas ni cerrojos.\nRecorrido: TÚ dibujas el recorrido (qué salas hay, en qué orden y qué cierra cada paso) en el editor del recorrido;\nel generador pone una sala por caja y la rellena. Se guarda como receta (generador_mapas/recetas/)."},
+	# 3/12 (paso 1): «sala» también en el bosque (se dibuja como claro, y solo se dice «claro» para aclararlo).
+	{"k": "algoritmo", "r": "Algoritmo", "t": "opcion", "op": [["salas", "Salas y pasillos (donjon)"], ["cueva", "Cueva orgánica (roca o bosque)"], ["pagina", "Una página (sala a sala)"],
+		["bosque", "Bosque abierto (salas en claros, con caminos)"], ["recorrido", "Recorrido (receta: lo dibujas tú)"]],
+		"a": "Salas y pasillos: rejilla de salas unidas por un laberinto podado.\nCueva: roca natural por autómata celular, con agua.\nUna página: crece desde la entrada pegando salas, con simetría y bucles.\nBosque abierto: salas (claros del bosque) unidas por caminos de tierra entre árboles, con hierba, río, salidas en el borde y paso de tierra. Sin puertas ni cerrojos.\nRecorrido: TÚ dibujas el recorrido (qué salas hay, en qué orden y qué cierra cada paso) en el editor del recorrido;\nel generador pone una sala por caja y la rellena. Se guarda como receta (generador_mapas/recetas/)."},
 	{"k": "semilla", "r": "Semilla", "t": "int", "min": 0, "max": 9999999, "a": "La misma semilla con los mismos parámetros da siempre el mismo mapa."},
 	{"k": "ancho", "r": "Ancho (casillas)", "t": "int", "min": 12, "max": 120, "a": "Una casilla son 2,3 u del juego. La Cueva mide 27 × 25; el Bosque 02, 40 × 40.\nCon «Recorrido» y «Tamaño automático», no se usa."},
 	{"k": "alto", "r": "Alto (casillas)", "t": "int", "min": 12, "max": 120},
@@ -107,7 +138,7 @@ const CAMPOS: Array = [
 	{"k": "recto", "r": "Pasillos rectos (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "salas", "a": "0 = laberinto retorcido; 100 = pasillos largos y rectos."},
 	{"k": "callejones", "r": "Podar callejones (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "salas", "a": "100 = no queda ningún pasillo sin salida; 0 = se queda el laberinto entero."},
 	{"k": "forma", "r": "Forma del mapa", "t": "opcion", "op": [["rectangulo", "Rectángulo"], ["caja", "Caja (hueco central)"], ["cruz", "Cruz"], ["redonda", "Redonda"]], "alg": "salas"},
-	{"t": "titulo", "r": "CUEVA / CLARO DE BOSQUE", "alg": "cueva"},
+	{"t": "titulo", "r": "CUEVA ORGÁNICA", "alg": "cueva"},
 	{"k": "metodo", "r": "Método", "t": "opcion", "op": [["fractal", "Fractal (ruido en octavas)"], ["automata", "Autómata celular"]], "alg": "cueva",
 		"a": "Fractal: salas anchas unidas por gargantas, con el borde recortado a varias escalas.\nAutómata: galerías más enredadas y parejas."},
 	{"k": "tamano_sala", "r": "Tamaño de las salas", "t": "float", "min": 4.0, "max": 40.0, "paso": 1.0, "alg": "cueva", "a": "Solo fractal: casillas que mide, más o menos, cada bolsa de la cueva. Pequeño = muchas salitas; grande = pocas y amplias."},
@@ -120,19 +151,19 @@ const CAMPOS: Array = [
 	{"t": "titulo", "r": "UNA PÁGINA", "alg": "pagina"},
 	{"k": "n_salas", "r": "Número de salas", "t": "int", "min": 2, "max": 40, "alg": "pagina", "a": "Pequeña 3-6, mediana 6-12, grande 12-25. Si no caben, avisa."},
 	{"k": "lado_min", "r": "Lado mínimo (casillas)", "t": "int", "min": 2, "max": 12, "alg": "pagina,recorrido",
-		"a": "El lado más corto de una sala. Con «Recorrido»: el de las cajas sin tamaño a mano (inicio, combate, tesoro, salidas y salas libres; 3 como poco)."},
+		"a": "El lado más corto de una sala. Con «Recorrido»: el de las cajas sin tamaño a mano (inicio, combate, tesoro, salidas y salas corrientes; 3 como poco)."},
 	{"k": "lado_max", "r": "Lado máximo (casillas)", "t": "int", "min": 2, "max": 16, "alg": "pagina,recorrido",
 		"a": "El lado más largo de una sala. Con «Recorrido»: el de las cajas sin tamaño a mano."},
 	{"k": "simetria", "r": "Grupos simétricos", "t": "bool", "alg": "pagina", "a": "Las salas a los lados del eje de la entrada salen por parejas."},
 	{"k": "pasillos", "r": "Pasillos (%)", "t": "int", "min": 0, "max": 90, "paso": 5, "alg": "pagina", "a": "Cuántas de las «salas» nuevas son pasillos largos y estrechos."},
 	{"k": "bucles", "r": "Bucles (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "pagina", "a": "Puertas de más entre salas vecinas, para que no sea un árbol puro."},
 	{"t": "titulo", "r": "BOSQUE ABIERTO", "alg": "bosque"},
-	{"k": "claros", "r": "Claros de dentro", "t": "int", "min": 0, "max": 30, "alg": "bosque", "a": "Claros además del de inicio y los de las salidas. Si no caben, avisa (agranda el mapa o achica los claros)."},
-	{"k": "tamano_claro", "r": "Tamaño de los claros", "t": "int", "min": 2, "max": 8, "alg": "bosque", "a": "Radio de cada claro, en casillas (el borde lo mueve un ruido para que no salgan redondos)."},
+	{"k": "claros", "r": "Salas de dentro (claros)", "t": "int", "min": 0, "max": 30, "alg": "bosque", "a": "Salas (claros del bosque) además de la del inicio y las de las salidas. Si no caben, avisa (agranda el mapa o achica las salas)."},
+	{"k": "tamano_claro", "r": "Tamaño de las salas (claros)", "t": "int", "min": 2, "max": 8, "alg": "bosque", "a": "Radio de cada sala (claro), en casillas (el borde lo mueve un ruido para que no salgan redondos)."},
 	{"k": "ancho_camino", "r": "Ancho del camino", "t": "int", "min": 1, "max": 4, "alg": "bosque", "a": "Casillas de ancho de los caminos de tierra (letra g)."},
-	{"k": "sinuosidad", "r": "Caminos sinuosos (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "bosque", "a": "0 = caminos rectos de claro a claro; 100 = muy combados y con serpenteo."},
-	{"k": "bucles_claros", "r": "Bucles (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "bosque", "a": "Caminos de más entre claros cercanos, para que haya rodeos y no un solo recorrido.\nLos claros de las salidas nunca llevan bucles: se llega por un solo camino."},
-	{"k": "apertura", "r": "Apertura (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "bosque", "a": "Cuánta hierba se abre alrededor de caminos y claros, a manchas. 0 = solo caminos entre árboles; 100 = bosque muy abierto."},
+	{"k": "sinuosidad", "r": "Caminos sinuosos (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "bosque", "a": "0 = caminos rectos de sala a sala; 100 = muy combados y con serpenteo."},
+	{"k": "bucles_claros", "r": "Bucles (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "bosque", "a": "Caminos de más entre salas cercanas, para que haya rodeos y no un solo recorrido.\nLas salas de las salidas nunca llevan bucles: se llega por un solo camino."},
+	{"k": "apertura", "r": "Apertura (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "bosque", "a": "Cuánta hierba se abre alrededor de caminos y salas, a manchas. 0 = solo caminos entre árboles; 100 = bosque muy abierto."},
 	{"k": "hierba_alta", "r": "Hierba alta (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "alg": "bosque", "a": "Parte de la hierba que es alta (letra v: arde y propaga el fuego)."},
 	{"k": "rio", "r": "Río", "t": "opcion", "op": [["ns", "De norte a sur"], ["eo", "De este a oeste"], ["no", "Sin río"]], "alg": "bosque",
 		"a": "Un río de borde a borde con orillas de hierba. Donde lo cruza un camino queda un vado de piedras (letra R)."},
@@ -142,35 +173,42 @@ const CAMPOS: Array = [
 	{"k": "paso_tierra", "r": "Paso de tierra en la salida nº", "t": "int", "min": 0, "max": 9, "alg": "bosque",
 		"a": "0 = ninguno. Con 2, 3…: el camino de esa salida queda cortado por un PRECIPICIO (casillas sin suelo, en negro en la vista)\nque se alarga a los lados hasta que no se puede rodear. Se cruza con el puente de tierra (tierra + suelo + flecha, +1 casilla por línea) lanzado desde el borde.\nLa 1 no vale: es la del inicio."},
 	{"k": "cabana", "r": "Cabaña del guardabosques", "t": "opcion", "op": [["no", "Ninguna"], ["prov_house_02", "Casa de madera (Provencal 02)"]], "alg": "bosque",
-		"a": "Una casa en el claro libre más grande, con su atrezo (barriles, carreta, huerto, valla…) y la guardabosques delante. El claro queda SIN enemigos ni jarrones.\nSolo el exterior. Para elegir el sitio: «Centro de la cabaña»."},
-	{"k": "cabana_en", "r": "Centro de la cabaña (x,y)", "t": "texto", "alg": "bosque", "a": "Vacío = el generador elige el claro y el sitio. Con «x,y» la casa se centra en esa casilla (tiene que ser suelo libre de un claro, con patio delante)."},
-	{"k": "rotulos_claros", "r": "Rótulos por claro", "t": "bool", "alg": "bosque", "a": "Una zona con rótulo al entrar en cada claro con papel: la entrada, cada puzle (con su título), el campamento, la cabaña…"},
-	{"k": "titulos_claros", "r": "Títulos de claros (id=Título;…)", "t": "texto", "alg": "bosque", "a": "Pone nombre a mano a los claros: «3=El arroyo;5=Los tres fuegos». El id es el número de sala. Va con «Rótulos por claro»."},
+		"a": "Una casa en la sala corriente más grande, con su atrezo (barriles, carreta, huerto, valla…) y la guardabosques delante. Esa sala queda SIN enemigos ni jarrones.\nSolo el exterior. Para elegir el sitio: «Centro de la cabaña»."},
+	{"k": "cabana_en", "r": "Centro de la cabaña (x,y)", "t": "texto", "alg": "bosque", "a": "Vacío = el generador elige la sala y el sitio. Con «x,y» la casa se centra en esa casilla (tiene que ser suelo libre de una sala, con patio delante)."},
+	{"k": "rotulos_claros", "r": "Rótulos por sala", "t": "bool", "alg": "bosque", "a": "Una zona con rótulo al entrar en cada sala con papel: la entrada, cada puzle (con su título), el campamento, la cabaña…"},
+	{"k": "titulos_claros", "r": "Títulos de salas (id=Título;…)", "t": "texto", "alg": "bosque", "a": "Pone nombre a mano a las salas: «3=El arroyo;5=Los tres fuegos». El id es el número de sala. Va con «Rótulos por sala»."},
 	{"t": "titulo", "r": "CONTENIDO"},
-	{"k": "enemigos", "r": "Enemigos", "t": "float", "min": 0.0, "max": 4.0, "paso": 0.1, "a": "0 = ninguno; 1 = un goblin por cada ~22 casillas de sala (más en las lejanas); 5 por sala como mucho.\nCon «Enemigos según el bioma» (Avanzado; de serie en un mapa nuevo) eso es el COSTE: un gólem o un mouro cuentan como tres goblins y un jabalí como cuatro."},
-	{"k": "arqueros", "r": "Arqueros (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Parte de los goblins que son arqueros (letra A) en vez de guerreros (W)."},
-	{"k": "salas_cerradas", "r": "Salas que se cierran (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Salas con enemigos que cierran sus puertas al entrar y se abren al vencer (cerrojo + vigía)."},
-	{"k": "puzles", "r": "Puzles del catálogo", "t": "int", "min": 0, "max": 12, "a": "Cuántos puzles del catálogo se reparten solos en salas libres. Para poner uno concreto en una sala: pincel «puzle: …» y clic en la sala.\nLas plantillas están en herramientas/generador_mapas/catalogo/ (un .txt por puzle)."},
-	{"k": "solo_aceptados", "r": "Solo puzles aceptados", "t": "bool", "a": "Para MAPAS OFICIALES: el generador solo reparte (y usa de activador) los puzles que Pablo ha ACEPTADO en playtest\n(✔ en la pestaña Puzles; `; validacion aceptado` en su .txt). Los demás se pueden poner a mano, pero avisa."},
-	{"k": "barreras", "r": "Barreras con puzle", "t": "int", "min": 0, "max": 8, "a": "Pasos obligados cerrados por una puerta o un puente, que abre un activador colocado antes de la barrera.\nLa flecha amarilla de la vista une cada activador con lo que abre. Con el pincel «enlazar» se cambia a mano."},
-	{"k": "b_braseros", "r": "Activador: braseros", "t": "bool", "a": "Plantillas del catálogo que acaban en un contador de braseros (braseros_puerta): al encenderlos, se abre."},
-	{"k": "b_placa", "r": "Activador: placa + bloque", "t": "bool", "a": "Plantillas del catálogo que acaban en una placa (piedra_pista): un bloque de piedra en una pista cerrada por paredes, que se empuja hasta la placa.\nPara que otra plantilla valga de activador, ponle «; barrera si» en su .txt."},
-	{"k": "b_puente", "r": "Barrera: puentes", "t": "bool", "a": "Marcado: puentes plegados bajo el agua, que tiende un activador. Desmarcado: no hay.\nEl tipo de cada barrera sale al azar entre los marcados (puerta solo en puertas de sala)."},
-	{"k": "b_precipicio", "r": "Barrera: precipicios", "t": "bool", "a": "Marcado: algunas barreras son un PRECIPICIO (casillas sin suelo, en negro) que se cruza con el puente de tierra\n(tierra + suelo + flecha, +1 casilla por línea) lanzado desde el borde. No lleva activador. Su hondo es «Hondo del precipicio» si el paso es un pasillo; en una puerta de sala, 1."},
-	{"k": "ancho_precipicio", "r": "Hondo del precipicio (casillas)", "t": "int", "min": 1, "max": 5,
+	# 3/12 (paso 1): el contenido, en grupos con un subtítulo y nombres paralelos: lo principal («Puzles repartidos solos», «Pasos cerrados (barreras)») y debajo, con «·», lo
+	# que lo matiza. Antes eran nombres mezclados («Puzles del catálogo», «Barreras con puzle», «Activador: braseros», «Barrera: puentes»…). Las claves no cambian.
+	{"t": "sub", "r": "ENEMIGOS"},
+	{"k": "enemigos", "r": "Enemigos (cantidad)", "t": "float", "min": 0.0, "max": 4.0, "paso": 0.1, "a": "0 = ninguno; 1 = un goblin por cada ~22 casillas de sala (más en las lejanas); 5 por sala como mucho.\nCon «Enemigos según el bioma» (Avanzado; de serie en un mapa nuevo) eso es el COSTE: un gólem o un mouro cuentan como tres goblins y un jabalí como cuatro."},
+	{"k": "arqueros", "r": "· arqueros entre los goblins (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Parte de los goblins que son arqueros (letra A) en vez de guerreros (W)."},
+	{"k": "salas_cerradas", "r": "· salas que se cierran (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Salas con enemigos que cierran sus puertas al entrar y se abren al vencer (cerrojo + vigía)."},
+	{"t": "sub", "r": "PUZLES"},
+	{"k": "puzles", "r": "Puzles repartidos solos", "t": "int", "min": 0, "max": 12, "a": "Cuántos puzles del catálogo reparte el generador solo, en salas corrientes. Para poner uno concreto en una sala: panel de la sala («Otro puzle»),\npestaña «Puzles» o pincel «puzle: …» y clic en la sala. El catálogo está en herramientas/generador_mapas/catalogo/ (un .txt por puzle)."},
+	{"k": "solo_aceptados", "r": "· solo los aceptados", "t": "bool", "a": "Para MAPAS OFICIALES: el generador solo reparte (y usa de activador) los puzles que Pablo ha ACEPTADO en playtest\n(✔ en la pestaña Puzles; `; validacion aceptado` en su .txt). Los demás se pueden poner a mano, pero avisa."},
+	{"t": "sub", "r": "PASOS CERRADOS"},
+	{"k": "barreras", "r": "Pasos cerrados (barreras)", "t": "int", "min": 0, "max": 8, "a": "Pasos obligados cerrados por una puerta o un puente que abre un activador (un puzle puesto antes del paso), o por un precipicio.\nLa flecha amarilla de la vista une cada activador con lo que abre. Con el pincel «enlazar» se cambia a mano."},
+	{"k": "b_braseros", "r": "· se abren con braseros", "t": "bool", "a": "Puzles del catálogo que acaban en un contador de braseros (braseros_puerta): al encenderlos, se abre."},
+	{"k": "b_placa", "r": "· se abren con placa", "t": "bool", "a": "Puzles del catálogo que acaban en una placa (piedra_pista): un bloque de piedra en una pista cerrada por paredes, que se empuja hasta la placa.\nPara que otro puzle valga de activador, ponle «; barrera si» en su .txt."},
+	{"k": "b_puente", "r": "· pueden ser puentes", "t": "bool", "a": "Marcado: algunos pasos cerrados son puentes plegados bajo el agua, que tiende un activador. Desmarcado: no hay.\nEl tipo de cada barrera sale al azar entre los marcados (puerta solo en puertas de sala)."},
+	{"k": "b_precipicio", "r": "· pueden ser precipicios", "t": "bool", "a": "Marcado: algunas barreras son un PRECIPICIO (casillas sin suelo, en negro) que se cruza con el puente de tierra\n(tierra + suelo + flecha, +1 casilla por línea) lanzado desde el borde. No lleva activador. Su hondo es «hondo del precipicio» si el paso es un pasillo; en una puerta de sala, 1."},
+	{"k": "ancho_precipicio", "r": "· hondo del precipicio (casillas)", "t": "int", "min": 1, "max": 5,
 		"a": "Las casillas de vacío que hay que cruzar (paso de tierra del bosque y barreras precipicio en pasillos). El puente (tierra + suelo + flecha) cubre 2 casillas y +1 por cada línea:\ncon 4 hacen falta 2 líneas."},
+	{"t": "sub", "r": "SALAS CON PAPEL"},
 	{"k": "tesoro", "r": "Sala del tesoro", "t": "bool", "a": "La sala más lejana lleva un cofre (60 de oro y una poción)."},
-	{"k": "llave", "r": "Tesoro con llave", "t": "bool", "a": "La sala del tesoro se cierra con una puerta de llave; la llave está en el cofre de otra sala lejana, que aparece al limpiarla."},
+	{"k": "llave", "r": "· cerrada con llave", "t": "bool", "a": "La sala del tesoro se cierra con una puerta de llave; la llave está en el cofre de otra sala lejana, que aparece al limpiarla."},
 	{"k": "campamentos", "r": "Campamentos goblin", "t": "int", "min": 0, "max": 4, "a": "Salas grandes (7 × 6 o más) lejos del inicio que se vuelven campamento goblin: empalizada con puertas que arden,\nfogata, torre, tiendas, estandarte, guardias (y chamán si es grande), vigía y un cofre épico que aparece al limpiarlo."},
 	{"k": "sala_jefe", "r": "Sala del jefe", "t": "opcion", "op": [["no", "No"], ["auto", "Según el estilo (cueva: gólem · bosque: elemental)"], ["jefe_golem", "Gólem (cueva)"], ["jefe_elemental", "Elemental del bosque"]],
-		"a": "La sala grande (6 × 6 o más) más lejana del inicio se vuelve la arena de un enemigo grande, con vigía y un COFRE LEGENDARIO al vencerlo.\nGólem: con dos limos, y la sala se cierra al entrar (si tiene 6 casillas de boca o menos). Elemental: en el claro, sin cerrojo (zona abierta).\nTambién se pone a mano en una sala concreta: pestaña «Puzles», «Sala del jefe: …»."},
+		"a": "La sala grande (6 × 6 o más) más lejana del inicio se vuelve la arena de un enemigo grande, con vigía y un COFRE LEGENDARIO al vencerlo.\nGólem: con dos limos, y la sala se cierra al entrar (si tiene 6 casillas de boca o menos). Elemental: en una sala del bosque, sin cerrojo (zona abierta).\nTambién se pone a mano en una sala concreta: pestaña «Puzles», «Sala del jefe: …»."},
+	{"t": "sub", "r": "DECORADO"},
 	{"k": "charcas", "r": "Salas con charca (%)", "t": "int", "min": 0, "max": 100, "paso": 5, "a": "Salas de 5 × 5 o más con una charca de agua honda en medio."},
 	{"k": "braseros", "r": "Braseros por sala", "t": "float", "min": 0.0, "max": 4.0, "paso": 0.5, "a": "En los rincones. Nacen apagados: se encienden con fuego."},
 	{"k": "jarrones", "r": "Jarrones por sala", "t": "float", "min": 0.0, "max": 6.0, "paso": 0.5, "a": "Contra la pared del fondo. Dan oro (o poción, 1 de cada 5)."},
 	{"t": "titulo", "r": "NIVEL"},
 	{"k": "nombre", "r": "Nombre del nivel", "t": "texto", "a": "Letras sin acento, cifras y «_». Será mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn."},
 	{"k": "estilo", "r": "Estilo", "t": "opcion", "op": [["cueva", "Cueva (roca)"], ["bosque", "Bosque (árboles)"], ["pantano", "Pantano (barro)"], ["ruinas", "Ruinas (muros del pack)"]], "a": "Cómo dibuja la maqueta las paredes y el suelo.\nRuinas = el bosque, pero las paredes «#» que tocan una sala son muros finos del pack Stylescape: Ruins (los de más adentro, árboles).\nNecesita el pack generado en esta máquina (ver arte/stylescape/LEEME.md); si no está, sale como el bosque."},
-	{"k": "paredes", "r": "Paredes (cueva)", "t": "opcion", "op": [["kit", "Kit de cueva"], ["lostcave", "Rocas del pack Lost Cave"]], "a": "Con estilo cueva: de qué se hacen las paredes «#».\nLost Cave = rocas del pack Stylized Lost Cave mirando a cada sala, setas y cristalitos junto a la pared.\nNecesita el pack generado en esta máquina (tools\\preparar_lostcave.cmd); si no está, sale el kit."},
+	{"k": "paredes", "r": "Paredes (cueva)", "t": "opcion", "estilo": "cueva", "op": [["kit", "Kit de cueva"], ["lostcave", "Rocas del pack Lost Cave"]], "a": "Con estilo cueva: de qué se hacen las paredes «#».\nLost Cave = rocas del pack Stylized Lost Cave mirando a cada sala, setas y cristalitos junto a la pared.\nNecesita el pack generado en esta máquina (tools\\preparar_lostcave.cmd); si no está, sale el kit."},
 	{"k": "luz", "r": "Luz", "t": "opcion", "op": [], "a": "La fila de LuzZona3D.ZONAS que ilumina el nivel."},
 	{"k": "kit", "r": "Kit de la jugadora", "t": "opcion", "op": [["pruebas", "Pruebas (todo)"], ["demo", "Demo: fuego, agua, tierra"], ["demo_inicio", "Arranque de la demo: fuego, flecha (sin barrera: 28/11)"], ["proto_bosques", "Proto de los bosques: fuego, agua, flecha, línea, rebote, buscar"],
 		["bosque", "Bosque: fuego y flecha"], ["nivel1", "Nivel 1: fuego, flecha, barrera"], ["gruta", "Gruta: fuego y flecha"], ["barrera", "Barrera: fuego, tierra, hielo"], ["todo", "Todo"]],
@@ -179,8 +217,8 @@ const CAMPOS: Array = [
 	{"k": "terreno", "r": "Pintar terreno", "t": "bool", "a": "Los pasillos van de tierra pisada y la sala del tesoro, enlosada (en estilo cueva no se enlosa).\nSin esto todo el suelo es igual y no hay juntas entre suelos que enseñar."},
 	{"k": "acabado", "r": "Acabado del terreno", "t": "bool", "a": "Orillas del agua como en Bosque 01 (orilla integrada, ribera curva con cantos) y juntas y bordes como en Monte Sumicio\n(más relieve, hierba entremezclada con la tierra y la piedra). En estilo cueva solo las orillas.\nEs el acabado de serie de todos los niveles del juego; sin la casilla, este nivel se exporta sin él."},
 	{"k": "decorado", "r": "Decorado con variedad", "t": "bool", "a": "Árboles, arbustos y rocas de los packs (Pure Nature) mezclados con los de siempre, y una capa de riqueza sobre el suelo de hierba:\nhierba corta, flores en corros, trébol, ramas y, de vez en cuando, un resto de ruina. Todo es solo decorado (sin colisión).\nQué piezas y con qué peso: presentacion/tabla_decorado_bioma.gd. Cuánta cantidad: presentacion/riqueza_suelo_3d.gd.\nSin la casilla, la escena se exporta con la variedad apagada (el decorado de siempre)."},
-	{"k": "ruinas_completas", "r": "Ruinas completas (suelo y vestido)", "t": "bool", "a": "Solo con el estilo «ruinas»: el suelo de las salas y los pasillos se enlosa con losas ROTAS (con la hierba asomando por donde falta losa) y el nivel se\nviste con piezas del pack Stylescape: pilares pegados a los muros, un arco sobre cada puerta y escombros. Todo es aspecto (la colisión y la rejilla no cambian).\nSin la casilla, el estilo ruinas queda como antes (prado con muros finos). Qué y cuánto: presentacion/ruinas_completas_3d.gd. De serie encendida desde el 3/12."},
-	{"k": "ruinas_interior", "r": "Ruinas de interior (mazmorra)", "t": "bool", "a": "Solo con el estilo «ruinas» (de serie encendida): el nivel es un INTERIOR, no un prado. Todo el suelo es losa (sin hierba, flores ni setas),\nfuera de las salas no hay bosque sino oscuridad y la pared sur de cada sala va cortada para no tapar la fila de al lado. Usa la luz «mazmorra_techada».\nSin la casilla, las ruinas son al aire libre como antes. Qué y cuánto: `ruinas_interior` en presentacion/prueba_test2.gd e `interior` en presentacion/paredes_stylescape.gd."},
+	{"k": "ruinas_completas", "r": "Ruinas completas (suelo y vestido)", "t": "bool", "estilo": "ruinas", "a": "Solo con el estilo «ruinas»: el suelo de las salas y los pasillos se enlosa con losas ROTAS (con la hierba asomando por donde falta losa) y el nivel se\nviste con piezas del pack Stylescape: pilares pegados a los muros, un arco sobre cada puerta y escombros. Todo es aspecto (la colisión y la rejilla no cambian).\nSin la casilla, el estilo ruinas queda como antes (prado con muros finos). Qué y cuánto: presentacion/ruinas_completas_3d.gd. De serie encendida desde el 3/12."},
+	{"k": "ruinas_interior", "r": "Ruinas de interior (mazmorra)", "t": "bool", "estilo": "ruinas", "a": "Solo con el estilo «ruinas» (de serie encendida): el nivel es un INTERIOR, no un prado. Todo el suelo es losa (sin hierba, flores ni setas),\nfuera de las salas no hay bosque sino oscuridad y la pared sur de cada sala va cortada para no tapar la fila de al lado. Usa la luz «mazmorra_techada».\nSin la casilla, las ruinas son al aire libre como antes. Qué y cuánto: `ruinas_interior` en presentacion/prueba_test2.gd e `interior` en presentacion/paredes_stylescape.gd."},
 	{"k": "techo_ruinas", "r": "Techo con haces de luz", "t": "bool", "estilo": "ruinas", "a": "Solo con las ruinas de interior (de serie encendida, 3/12): un techo que NO se ve y solo da sombra, con boquetes repartidos por\nlas salas por donde entra el sol, y bruma por debajo (haces de luz). Es como la cárcel (CarcelSumicia). Los boquetes salen de la semilla del mapa.\nVa con la luz «mazmorra_techada»: con otra luz la sala queda muy oscura. Qué y cuánto: `boquetes_techo` en exportador_mapa.gd y `_techos_del_mapa` en prueba_test2.gd."},
 	{"k": "camara_sala", "r": "Cámara por sala", "t": "bool", "a": "La cámara se frena en el borde de cada sala (no enseña lo que hay detrás de las paredes) y en las salas\npequeñas se acerca poco a poco; al salir a una sala grande vuelve al zoom de antes. En los pasillos solo la frena el borde del mapa.\nCon el algoritmo cueva no hay salas cerradas: se frena solo en el borde del mapa. Las salas que obligan a acercar mucho salen en los avisos."},
 	{"k": "salida_a", "r": "Salidas (Nivel:entrada, …)", "t": "texto", "a": "Vacío = sin salida. Cada salida es Nivel:entrada, con el nombre del nivel tal como está en Niveles.ESCENAS (MonteSumicio, Bosque_02, Cueva…).\nVarias, separadas por comas: Bosque_02:boca_cueva, MonteSumicio:inicio\nLa primera va en la sala de inicio; cada una de las demás, en una sala lejana, con su propia llegada (entrada_2, entrada_3…).\nPara dar NOMBRE a la llegada (por donde se entra aquí viniendo de aquel nivel): Nivel:entrada=llegada.\nEjemplo para un Bosque 02 nuevo: MonteSumicio:desde_fraga=desde_sumicio, Cueva:desde_bosque=boca_cueva"},
@@ -203,7 +241,7 @@ const CAMPOS_AVANZADOS: Array = [
 	{"k": "rio_sinuoso", "r": "Río sinuoso (%)", "t": "int", "serie": 0, "min": 0, "max": 100, "paso": 5, "alg": "bosque",
 		"a": "Solo con el bosque abierto: meandros cortos en las orillas del río y un ancho que respira entre «ancho − 1» y «ancho + 1». 0 = el río recto de siempre, idéntico casilla a casilla."},
 	{"k": "puzles_combate", "r": "Salas de combate del catálogo", "t": "int", "serie": 0, "min": 0, "max": 12,
-		"a": "Cuántas plantillas de combate del catálogo (`; tipo combate`) se reparten solas en salas libres. «Puzles del catálogo» (pestaña Mapa) NUNCA las reparte. 0 = ninguna."},
+		"a": "Cuántas plantillas de combate del catálogo (`; tipo combate`) se reparten solas en salas corrientes. «Puzles repartidos solos» (pestaña Mapa) NUNCA las reparte. 0 = ninguna."},
 	{"k": "ancho_puzle", "r": "Ancho forzado de la franja (casillas)", "t": "int", "serie": 0, "min": 0, "max": 80,
 		"a": "Solo para plantillas «franja» (`; estira x`): fuerza el ancho al que se estiran, en vez del de la sala. Lo usa el comprobador de puzles de agua. 0 = el ancho de la sala."},
 	# 3/12: los cinco de abajo vienen ENCENDIDOS en un mapa nuevo (`Generador.extras_mapa_nuevo()`: los valores de los bosques del 30/11); «serie» es el valor de un mapa
@@ -217,7 +255,7 @@ const CAMPOS_AVANZADOS: Array = [
 	{"k": "cofres_variados", "r": "Cofres con premios variados", "t": "bool", "serie": false,
 		"a": "Los cofres comunes y el del tesoro eligen entre varios premios (siempre con oro, sin repetir dos veces seguidas). No toca los épicos ni los legendarios.\nCon un kit de demo, el cofre épico del campamento no da la capa de escarcha. Un mapa nuevo empieza marcado."},
 	{"k": "enemigos_bioma", "r": "Enemigos según el bioma", "t": "bool", "serie": false,
-		"a": "Solo con dados por etapa (mapas nuevos). Marcado (de serie en un mapa nuevo): cada sala recibe una mezcla del bioma del estilo en vez de solo goblins:\nbosque: goblins (y, más raros, con escudo y con coraza), limos, gólem, jabalí y Santa Compaña (raros, lejos y en salas grandes); cueva: goblins, limos de fuego, agua y tierra, gólem;\npantano: goblins, limos de agua, mouro con su mámoa; ruinas: goblins, asesino, chamán, gólem.\n«Enemigos» sigue diciendo cuántos: un gólem cuenta como tres goblins y un jabalí como cuatro. «Arqueros (%)» vale dentro de los goblins.\nUna sala con jabalí o Compaña no se cierra (el vigía no ve al jabalí y la Compaña se repone). Tabla: ENEMIGOS_POR_BIOMA en generador_mazmorra.gd."},
+		"a": "Solo con dados por etapa (mapas nuevos). Marcado (de serie en un mapa nuevo): cada sala recibe una mezcla del bioma del estilo en vez de solo goblins:\nbosque: goblins (y, más raros, con escudo y con coraza), limos, gólem, jabalí y Santa Compaña (raros, lejos y en salas grandes); cueva: goblins, limos de fuego, agua y tierra, gólem;\npantano: goblins, limos de agua, mouro con su mámoa; ruinas: goblins, asesino, chamán, gólem.\n«Enemigos (cantidad)» sigue diciendo cuántos: un gólem cuenta como tres goblins y un jabalí como cuatro. «· arqueros entre los goblins» vale dentro de los goblins.\nUna sala con jabalí o Compaña no se cierra (el vigía no ve al jabalí y la Compaña se repone). Tabla: ENEMIGOS_POR_BIOMA en generador_mazmorra.gd."},
 	{"t": "titulo", "r": "NIVEL"},
 	{"k": "titulo_nivel", "r": "Título del rótulo", "t": "texto", "serie": "", "a": "El texto del rótulo que sale la primera vez que se entra al mapa (con «Rótulo al entrar»), en vez del nombre del nivel. Vacío = el nombre del nivel."},
 ]
@@ -230,13 +268,13 @@ const SERIE_RECORRIDO: Dictionary = {"tamano_auto": false}
 const MAX_PASOS_DESHACER: int = 100
 ## 3/12 (fase 1): los dados por etapa (`semillas` del generador, con `v: 2`). [grupo, rótulo del botón, ayuda: qué cambia y qué no]. Las dependencias se dicen tal cual.
 const ETAPAS_DADO: Array = [
-	["puzles", "Puzles", "Otra tirada de los PUZLES del catálogo que se reparten solos (y de las salas de combate del catálogo).\nNo cambia el plano, ni los puestos a mano, ni las salas fijadas.\nOjo: las barreras eligen su activador entre los puzles, así que pueden cambiar con ellos."],
-	["barreras", "Barreras", "Otra tirada de las BARRERAS (puertas y puentes que abre un activador, y precipicios): dónde van y de qué tipo.\nNo cambia los puzles ni los enemigos.\nUna sala fijada o vacía nunca recibe el activador de una barrera."],
-	["campamentos", "Campamentos y jefe", "Otra tirada de qué salas son CAMPAMENTO goblin y cuál es la SALA DEL JEFE.\nNo cambia el plano ni los puzles. Una sala fijada o vacía nunca se vuelve campamento ni arena del jefe."],
-	["cofres", "Cofres", "Otra tirada de dónde pone el generador sus COFRES (el del tesoro y el de la llave).\nNo cambia los cofres añadidos a mano ni lo demás."],
-	["enemigos", "Enemigos", "Otra tirada de los ENEMIGOS que reparte el generador y de qué salas se cierran al entrar.\nNo cambia puzles, barreras, charcas ni decorado. Los enemigos añadidos a mano se quedan."],
-	["charcas", "Charcas", "Otra tirada de las CHARCAS (agua honda en medio de las salas grandes).\nNo cambia los enemigos ni lo demás."],
-	["decorado", "Decorado", "Otra tirada del DECORADO: braseros y jarrones.\nNo cambia enemigos, puzles ni cofres."],
+	["puzles", "Puzles", "Dado de los PUZLES del catálogo que se reparten solos (y de las salas de combate del catálogo).\nNo cambia la forma, ni los puestos a mano, ni las salas fijadas.\nOjo: las barreras eligen su activador entre los puzles, así que pueden cambiar con ellos."],
+	["barreras", "Barreras", "Dado de las BARRERAS (puertas y puentes que abre un activador, y precipicios): dónde van y de qué tipo.\nNo cambia los puzles ni los enemigos.\nUna sala fijada o vacía nunca recibe el activador de una barrera."],
+	["campamentos", "Campamentos y jefe", "Dado de qué salas son CAMPAMENTO goblin y cuál es la SALA DEL JEFE.\nNo cambia la forma ni los puzles. Una sala fijada o vacía nunca se vuelve campamento ni arena del jefe."],
+	["cofres", "Cofres", "Dado de dónde pone el generador sus COFRES (el del tesoro y el de la llave).\nNo cambia los cofres añadidos a mano ni lo demás."],
+	["enemigos", "Enemigos", "Dado de los ENEMIGOS que reparte el generador y de qué salas se cierran al entrar.\nNo cambia puzles, barreras, charcas ni decorado. Los enemigos añadidos a mano se quedan."],
+	["charcas", "Charcas", "Dado de las CHARCAS (agua honda en medio de las salas grandes).\nNo cambia los enemigos ni lo demás."],
+	["decorado", "Decorado", "Dado del DECORADO: braseros y jarrones.\nNo cambia enemigos, puzles ni cofres."],
 ]
 ## 3/12: los retoques que no han encontrado sitio en el plano nuevo se guardan DENTRO de los parámetros con esta clave (el generador no la lee): así viajan en la
 ## línea `; generador` del .txt al exportar y vuelven al abrirlo, sin tocar el exportador. Solo está en `_par` cuando hay alguno.
@@ -244,7 +282,7 @@ const CLAVE_SIN_SITIO: String = "retoques_sin_sitio"
 ## 3/12: «Jugar desde aquí» exporta una copia temporal con este prefijo (mapas/TmpJugar_<Nombre>.txt y escenas/PruebaTmpJugar_<Nombre>.tscn). «Abrir» no la enseña
 ## y se borra al volver a usar «Jugar desde aquí» o al cerrar la herramienta.
 const PREFIJO_JUGAR: String = "TmpJugar"
-const AYUDA_PLANO_FIJADO: String = "El plano está fijado: suéltalo (botón «Plano fijado», abajo) para cambiar la forma.\n\n"
+const AYUDA_PLANO_FIJADO: String = "La forma está bloqueada: desbloquéala (botón «Forma bloqueada», abajo) para cambiarla.\n\n"
 
 
 # =====================================================================================================================
@@ -287,6 +325,13 @@ class Vista extends Control:
 	var _papel: ColorRect = ColorRect.new()          ## el plano lo pinta un shader (papel_mapa.gdshader) detrás de lo que dibuja `_draw`
 	var _material: ShaderMaterial = ShaderMaterial.new()
 	var _titulo: SystemFont = SystemFont.new()
+	## 3/12 (paso 1b): la clave de icono de cada objeto de `mapa.objetos` (en su orden; la calcula la herramienta con `clave_icono`). Vacía = el tipo de cada uno.
+	var iconos_obj: Array = []
+	## 3/12 (paso 1b): casilla → texto de la ficha (lo pone la herramienta; sin él, como en la vista previa del editor de plantillas, no sale ficha).
+	var describir: Callable = Callable()
+	## 3/12 (paso 1b): casilla → lo que la ficha no debe tapar, en píxeles de la vista (la sala entera si lo señalado es una sala). Sin él, la casilla.
+	var zona: Callable = Callable()
+	var ficha: EditorRecorrido.FichaFlotante = null
 
 	func _init() -> void:
 		clip_contents = true
@@ -299,6 +344,21 @@ class Vista extends Control:
 		_papel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_papel.set_anchors_preset(Control.PRESET_FULL_RECT)
 		add_child(_papel)
+		# 3/12 (paso 1b): la ficha junto al cursor. Se aparta de la CASILLA señalada (no solo del cursor), así nunca la tapa.
+		ficha = EditorRecorrido.FichaFlotante.new()
+		ficha.pedir = func(p: Vector2) -> String: return String(describir.call(celda_en(p))) if describir.is_valid() else ""
+		ficha.evitar = func(p: Vector2) -> Rect2: return zona.call(celda_en(p)) if zona.is_valid() else rect_de_celda(celda_en(p))
+		add_child(ficha)
+
+	## El rectángulo de una casilla en píxeles de la vista.
+	func rect_de_celda(c: Vector2i) -> Rect2:
+		return Rect2(origen + Vector2(c) * escala, Vector2(escala, escala))
+
+	## Enseña ya la ficha de una casilla, como si el ratón llevara un rato quieto en su centro (la captura y la prueba). false si no hay nada que contar.
+	func mostrar_ficha_en(c: Vector2i) -> bool:
+		var p: Vector2 = rect_de_celda(c).get_center()
+		ficha.raton(p, c)
+		return ficha.mostrar(p)
 
 	## Dónde y cómo pinta el shader: lo que cambia al mover la vista o hacer zoom.
 	func _colocar_papel() -> void:
@@ -324,6 +384,7 @@ class Vista extends Control:
 		if t != _tam:
 			_tam = t
 			ajustar()
+		ficha.refrescar()                    # 3/12 (paso 1b): el mapa ha cambiado: la ficha vuelve a salir (al rato) con lo de ahora
 		queue_redraw()
 
 	## Encaja el mapa entero en la vista.
@@ -343,6 +404,8 @@ class Vista extends Control:
 	func _notification(que: int) -> void:
 		if que == NOTIFICATION_RESIZED:
 			ajustar()
+		elif que == NOTIFICATION_MOUSE_EXIT and ficha != null:
+			ficha.fuera()
 
 	func celda_en(pos: Vector2) -> Vector2i:
 		return Vector2i(((pos - origen) / escala).floor())
@@ -350,6 +413,7 @@ class Vista extends Control:
 	func _gui_input(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton:
 			var b: InputEventMouseButton = ev
+			ficha.fuera()                         # 3/12 (paso 1b): cualquier botón (o la rueda) quita la ficha
 			if b.pressed and (b.button_index == MOUSE_BUTTON_WHEEL_UP or b.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 				var antes: Vector2 = (b.position - origen) / escala
 				escala = clampf(escala * (1.15 if b.button_index == MOUSE_BUTTON_WHEEL_UP else 1.0 / 1.15), 3.0, 64.0)
@@ -395,6 +459,11 @@ class Vista extends Control:
 			elif _pintando:
 				pintada.emit(celda_en(mm.position))
 			sobre.emit(celda_en(mm.position))
+			# 3/12 (paso 1b): quieto ~250 ms sobre una casilla, su ficha; moviendo la vista, pintando o arrastrando, ninguna.
+			if _moviendo or _pintando or arrastre_de.x >= 0:
+				ficha.fuera()
+			else:
+				ficha.raton(mm.position, celda_en(mm.position))
 
 	func _draw() -> void:
 		_colocar_papel()
@@ -441,26 +510,23 @@ class Vista extends Control:
 			var centro: Vector2 = origen + (Vector2(c) + Vector2(0.5, 0.5)) * e
 			var medio: Vector2 = Vector2(e * 0.5, e * 0.14) if horizontal else Vector2(e * 0.14, e * 0.5)
 			draw_rect(Rect2(centro - medio, medio * 2.0), Color(0.5, 0.33, 0.18))
-		# Objetos.
+		# Objetos. 3/12 (paso 1b): cada uno con el icono de su familia (forma) y su elemento (color): la variante, si la herramienta la sabe (`iconos_obj`).
 		var tam_letra: int = int(clampf(e * 0.62, 7.0, 26.0))
-		for o in mapa["objetos"]:
-			var ic: Array = ICONOS.get(String(o["tipo"]), ["?", Color.MAGENTA, 0, ""])
+		var objs: Array = mapa["objetos"]
+		for i in range(objs.size()):
+			var o: Dictionary = objs[i]
+			var clave: String = String(iconos_obj[i]) if i < iconos_obj.size() else String(o["tipo"])
+			var ic: Array = icono_de(clave)
+			# La letra propia (`txt`) solo en las piezas genéricas de un puzle (la letra de su plano); lo que tiene icono propio lleva el suyo.
+			var letra: String = String(o.get("txt", ic[0])) if clave == "catalogo" else String(ic[0])
 			if String(o.get("txt", "")) == "R":
 				ic = ["R", Color(0.85, 0.36, 0.1), 1, "lava"]          # el basalto bajo la lava de un puzle: en naranja, que se lea como río
+				letra = "R"
 			var oc: Vector2i = o["c"]
 			var cen: Vector2 = origen + (Vector2(oc) + Vector2(0.5, 0.5)) * e
 			# 1/12: un SITIO candidato de recolectable (el juego sortea cuáles se ocupan al cargar) se dibuja más tenue que una planta fija.
 			var tenue: float = 0.4 if bool(o.get("sitio", false)) else 1.0
-			var c_tinta: Color = Color(C_TINTA, tenue)
-			var c_ic: Color = Color(ic[1], tenue)
-			if int(ic[2]) == 1:
-				draw_rect(Rect2(cen - Vector2(e, e) * 0.4, Vector2(e, e) * 0.8), c_tinta)
-				draw_rect(Rect2(cen - Vector2(e, e) * 0.34, Vector2(e, e) * 0.68), c_ic)
-			else:
-				draw_circle(cen, e * 0.4, c_tinta)
-				draw_circle(cen, e * 0.34, c_ic)
-			if e >= 9.0:
-				draw_string(fuente, cen + Vector2(-e * 0.5, tam_letra * 0.36), String(o.get("txt", ic[0])), HORIZONTAL_ALIGNMENT_CENTER, e, tam_letra, Color(Color.WHITE, tenue))
+			dibujar_icono(self, cen, e, ic, letra if e >= 9.0 else "", fuente, tam_letra, tenue)
 		_dibujar_salidas(filas, e, fuente)
 		if e >= 12.0:
 			for s in mapa["salas"]:
@@ -710,6 +776,87 @@ class Vista extends Control:
 		draw_colored_polygon(borde, C_TINTA)
 		draw_colored_polygon(cabeza, col)
 
+	## 3/12 (paso 1b): el icono de una clave (tipo o variante): [letra, color, forma, nombre(, costra)].
+	static func icono_de(clave: String) -> Array:
+		return ICONOS_VARIANTES.get(clave, ICONOS.get(clave, ["?", Color.MAGENTA, 1, clave]))
+
+	## 3/12 (paso 1b): un icono con su FORMA de familia (ver ICONOS), su color, el borde doble si lleva costra y su letra. Lo usan la vista y las muestras
+	## de la leyenda. `e` = el lado de la casilla en píxeles; `letra` "" = sin letra.
+	static func dibujar_icono(ci: CanvasItem, cen: Vector2, e: float, ic: Array, letra: String, fuente: Font, tam: int, tenue: float = 1.0) -> void:
+		var tinta: Color = Color(C_TINTA, tenue)
+		var col: Color = Color(ic[1] as Color, tenue)
+		var r: float = e * 0.4
+		var forma: int = int(ic[2])
+		match forma:
+			0:
+				ci.draw_circle(cen, r, tinta)
+				ci.draw_circle(cen, r * 0.85, col)
+			6:
+				# Espíritu: un anillo (el centro, más claro) para que se lea «hueco».
+				ci.draw_circle(cen, r, tinta)
+				ci.draw_circle(cen, r * 0.85, col)
+				ci.draw_circle(cen, r * 0.45, Color(col.lightened(0.45), tenue))
+			_:
+				ci.draw_colored_polygon(_puntos_forma(forma, cen, r * (1.12 if forma >= 2 else 1.0)), tinta)
+				ci.draw_colored_polygon(_puntos_forma(forma, cen, r * (0.95 if forma >= 2 else 0.85)), col)
+		if ic.size() > 4 and bool(ic[4]):
+			# Costra o coraza: borde doble.
+			ci.draw_arc(cen, r * 1.25, 0.0, TAU, 28, tinta, maxf(2.0, e * 0.1))
+			ci.draw_arc(cen, r * 1.25, 0.0, TAU, 28, Color(col.lightened(0.35), tenue), maxf(1.0, e * 0.05))
+		if letra != "":
+			var t: int = tam if letra.length() == 1 else maxi(6, int(tam * 0.72))
+			ci.draw_string(fuente, cen + Vector2(-e * 0.6, t * 0.36), letra, HORIZONTAL_ALIGNMENT_CENTER, e * 1.2, t, Color(Color.WHITE, tenue))
+
+	## Los puntos de una forma de icono (1 cuadrado · 2 gota · 3 rombo · 4 hexágono · 5 triángulo) de «radio» `r`.
+	static func _puntos_forma(forma: int, cen: Vector2, r: float) -> PackedVector2Array:
+		var p: PackedVector2Array = PackedVector2Array()
+		match forma:
+			1:
+				p = PackedVector2Array([cen + Vector2(-r, -r), cen + Vector2(r, -r), cen + Vector2(r, r), cen + Vector2(-r, r)])
+			2:
+				# Una gota con la punta arriba: x = sen(t)·sen(t/2), y = −cos(t).
+				for k in range(24):
+					var t: float = TAU * k / 24.0
+					p.append(cen + Vector2(sin(t) * sin(t * 0.5) * r * 1.05, -cos(t) * r + r * 0.08))
+			3:
+				p = PackedVector2Array([cen + Vector2(0, -r), cen + Vector2(r, 0), cen + Vector2(0, r), cen + Vector2(-r, 0)])
+			4:
+				for k in range(6):
+					p.append(cen + Vector2.from_angle(TAU * k / 6.0) * r)
+			_:
+				p = PackedVector2Array([cen + Vector2(0, -r), cen + Vector2(r * 0.95, r * 0.75), cen + Vector2(-r * 0.95, r * 0.75)])
+		return p
+
+
+## 3/12 (paso 1b): una muestra de la leyenda: el icono tal como se dibuja en la vista, el color de un papel de sala, el de un terreno o una marca de estado.
+class Muestra extends Control:
+	var modo: String = "icono"          ## icono | sala | terreno | marca
+	var ic: Array = []
+	var letra: String = ""
+	var color: Color = Color.WHITE
+
+	func _init(m: String, datos: Variant, c: Color = Color.WHITE, l: String = "") -> void:
+		modo = m
+		ic = datos if datos is Array else []
+		color = c
+		letra = l
+		custom_minimum_size = Vector2(26, 24)
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	func _draw() -> void:
+		var caja: Rect2 = Rect2(Vector2(3, 2), size - Vector2(6, 4))
+		match modo:
+			"icono":
+				Vista.dibujar_icono(self, size * 0.5, minf(size.x, size.y) * 0.95, ic, String(ic[0]) if letra == "" else letra, get_theme_default_font(), 12)
+			"sala":
+				draw_rect(caja, Color(color, 0.25))
+				draw_rect(caja, color, false, 2.0)
+			"terreno":
+				draw_rect(caja, C_TINTA)
+				draw_rect(caja.grow(-1.5), color)
+			_:
+				draw_string(get_theme_default_font(), Vector2(0, size.y * 0.75), letra, HORIZONTAL_ALIGNMENT_CENTER, size.x, 16, color)
+
 
 # =====================================================================================================================
 #  La herramienta
@@ -766,6 +913,11 @@ var _cargando: bool = false
 var _avanzados: Dictionary = {}          ## clave → campo de CAMPOS_AVANZADOS (para saber su valor de serie)
 var _pestanas: TabContainer = null
 var _rotulos: Dictionary = {}            ## clave → rótulo del control (para los diálogos)
+var _etiquetas: Dictionary = {}          ## 3/12 (paso 1): clave → la etiqueta de su fila (en gris cuando la receta anula el control)
+var _lineas_id: Dictionary = {}          ## 3/12 (paso 1b): las líneas `; pieza` del mapa por id: {pieza, claves, c} (de ahí salen variantes, premios y destinos)
+var _iconos_obj: Array = []              ## 3/12 (paso 1b): la clave de icono de cada objeto del mapa (en su orden): la variante si se sabe (`clave_icono`)
+var _panel_leyenda: VBoxContainer = null ## 3/12 (paso 1b): la leyenda, plegada detrás del botón «?»
+var _btn_leyenda: Button = null
 var _confirmar_perder: ConfirmationDialog = null   ## 2/12: «vas a perder retoques»: Seguir / Cancelar
 var _tras_perder: Callable = Callable()
 var _al_cancelar_perder: Callable = Callable()
@@ -1142,6 +1294,8 @@ func _montar() -> void:
 	_vista.sobre.connect(_al_pasar)
 	_vista.sala_clicada.connect(_al_clicar_sala)
 	_vista.menu_sala.connect(_al_menu_sala)
+	_vista.describir = func(c: Vector2i) -> String: return texto_ficha(describir_en(c))       # 3/12 (paso 1b): la ficha al pasar el ratón
+	_vista.zona = _zona_ficha
 	# 3/12 (fase 2): en el centro, el editor del recorrido (arriba, oculto hasta «Editar recorrido») y la vista del mapa debajo: cada cambio del grafo
 	# regenera el mapa y se ve al momento.
 	var centro: VBoxContainer = VBoxContainer.new()
@@ -1193,22 +1347,12 @@ func _montar() -> void:
 	_panel_sin_sitio.add_theme_constant_override("separation", 4)
 	_panel_sin_sitio.visible = false
 	der.add_child(_panel_sin_sitio)
-	var leyenda: RichTextLabel = RichTextLabel.new()
-	leyenda.bbcode_enabled = true
-	leyenda.fit_content = true
-	var partes: PackedStringArray = PackedStringArray()
-	for tipo in ICONOS:
-		partes.append("[bgcolor=#%s][color=white] %s [/color][/bgcolor] %s" % [(ICONOS[tipo][1] as Color).to_html(false), String(ICONOS[tipo][0]), String(ICONOS[tipo][3])])
-	for rol in ROLES:
-		partes.append("[color=#%s]▣[/color] sala: %s" % [(ROLES[rol][1] as Color).to_html(false), String(ROLES[rol][0])])
-	# 3/12: el estado de cada sala (ver Vista._dibujar_estado_salas).
-	partes.append("[color=#f2c64d]■[/color] candado: sala fijada")
-	partes.append("[color=#8c8070]▨[/color] rayado: sala vacía")
-	partes.append("[color=#f259bf]●[/color] punto: sala con tirada propia")
-	partes.append("[color=#1ae6ff]▢[/color] borde azul: sala elegida")
-	partes.append("[color=#59d9a6]↔[/color] sala con su plantilla reflejada (este ↔ oeste)")      # 3/12 (fase 3)
-	leyenda.text = "[b]Leyenda[/b]\n" + "   ".join(partes)
-	der.add_child(leyenda)
+	# 3/12 (paso 1b): la LEYENDA ya no está siempre a la vista (eran 59 entradas fijas): se abre con el botón «?» de la barra de abajo y solo lista lo que hay en
+	# el mapa, agrupado (`_refrescar_leyenda`). Para lo de una casilla concreta está la ficha al pasar el ratón.
+	_panel_leyenda = VBoxContainer.new()
+	_panel_leyenda.add_theme_constant_override("separation", 3)
+	_panel_leyenda.visible = false
+	der.add_child(_panel_leyenda)
 	var rot: Label = Label.new()
 	rot.text = "Lo que se escribiría en mapas/<Nombre>.txt:"
 	der.add_child(rot)
@@ -1228,9 +1372,10 @@ func _montar() -> void:
 	todo.add_child(pie)
 	_pie = pie
 	# 3/12 (fase 1): el candado del plano, bien a la vista, y «Otra semilla», que con el plano fijado pasa a ser «Otra tirada de contenido».
-	_btn_candado = _boton(pie, "□ Plano libre", _al_pulsar_candado, "")
-	_btn_candado.custom_minimum_size = Vector2(150, 0)
-	_btn_semilla = _boton(pie, "Otra semilla (F5)", _otra_semilla, "")
+	# 3/12 (paso 1): el candado se llama «Forma bloqueada» / «Forma libre» («fijar» es solo para salas) y el F5 es el dado de TODO (⚄, como los de etapa y sala).
+	_btn_candado = _boton(pie, "□ Forma libre", _al_pulsar_candado, "")
+	_btn_candado.custom_minimum_size = Vector2(170, 0)
+	_btn_semilla = _boton(pie, "⚄ Todo: otro mapa (F5)", _otra_semilla, "")
 	_btn_deshacer = _boton(pie, "Deshacer", _deshacer_paso, "")
 	_btn_rehacer = _boton(pie, "Rehacer", _rehacer_paso, "")
 	_actualizar_botones_deshacer()
@@ -1243,7 +1388,7 @@ func _montar() -> void:
 	_pincel.tooltip_text = "Con un pincel elegido, el botón izquierdo pinta sobre la vista. El contenido (enemigos, cofres…) se recoloca solo."
 	_pincel.item_selected.connect(_al_elegir_pincel)
 	pie.add_child(_pincel)
-	_boton(pie, "Borrar retoques", _borrar_retoques, "Quita TODOS los retoques a mano: lo pintado, los enlaces cambiados, los puzles puestos a mano, lo movido y lo añadido,\nlas salas fijadas, vacías o con tirada propia y la lista de «Retoques sin sitio». No suelta el plano ni toca los dados por etapa.\nSe puede deshacer con Ctrl+Z.")
+	_boton(pie, "Borrar retoques", _borrar_retoques, "Quita TODOS los retoques a mano: lo pintado, los enlaces cambiados, los puzles puestos a mano, lo movido y lo añadido,\nlas salas fijadas, vacías o con tirada propia y la lista de «Retoques sin sitio». No desbloquea la forma ni toca los dados por etapa.\nSe puede deshacer con Ctrl+Z.")
 	var ver: CheckBox = CheckBox.new()
 	ver.text = "Contenido"
 	ver.button_pressed = true
@@ -1255,6 +1400,11 @@ func _montar() -> void:
 	_cb_ver_recorrido.tooltip_text = "Dibuja sobre el mapa el RECORRIDO: una línea entre las salas unidas, el icono de cada cierre (candado = llave, puerta = barrera,\ncruz = cerrojo, abismo = precipicio), una flecha punteada de lo que abre cada cierre y el orden en que se llega a cada sala (1º, 2º…).\nCon receta es su grafo; sin receta, el que sale del mapa (pasillos, puertas, llave y barreras que puso el generador; el orden es aproximado)."
 	_cb_ver_recorrido.toggled.connect(_al_ver_recorrido)
 	pie.add_child(_cb_ver_recorrido)
+	# 3/12 (paso 1b): la leyenda, detrás de «?» (se abre en la columna de la derecha, encima del texto del mapa).
+	_btn_leyenda = _boton(pie, "?", func() -> void: _mostrar_leyenda(not _panel_leyenda.visible),
+		"LEYENDA: qué es cada icono, color y marca, solo de lo que hay en este mapa (salas · enemigos · objetos · cierres · terreno).\nPara una casilla concreta, deja el ratón quieto encima: sale su ficha.")
+	_btn_leyenda.toggle_mode = true
+	_btn_leyenda.custom_minimum_size = Vector2(34, 0)
 	_abrir = MenuButton.new()
 	_abrir.text = "Abrir mapa generado ▾"
 	_abrir.flat = false
@@ -1404,7 +1554,7 @@ func _borrar_retoques() -> void:
 	for k in ["tiradas", "salas_fijas", "salas_vacias", CLAVE_SIN_SITIO, "espejos"]:       # 3/12: también lo de cada sala y lo que esperaba sitio (y el espejo de cada sala)
 		_par.erase(k)
 	_sucio = true
-	_decir("Retoques borrados (el plano y los dados siguen como estaban). Ctrl+Z los recupera.")
+	_decir("Retoques borrados (la forma y los dados siguen como estaban). Ctrl+Z los recupera.")
 
 
 func _copiar_texto() -> void:
@@ -1437,9 +1587,18 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 		caja.add_theme_constant_override("margin_top", 10)
 		caja.add_child(t)
 		lista.add_child(caja)
-		_filas.append([caja, alg])
+		_filas.append([caja, alg, ""])
 		if String(campo["r"]) == "CONTENIDO" and _dados.is_empty():
 			_fila_dados(lista)                 # 3/12: los dados por etapa, debajo del título CONTENIDO de la pestaña «Mapa»
+		return
+	if String(campo["t"]) == "sub":
+		# 3/12 (paso 1): subtítulo de un grupo dentro de una sección (CONTENIDO: enemigos, puzles, pasos cerrados…).
+		var st: Label = _rotulo_pz(String(campo["r"]), Color(0.78, 0.68, 0.5), 11)
+		var caja_s: MarginContainer = MarginContainer.new()
+		caja_s.add_theme_constant_override("margin_top", 5)
+		caja_s.add_child(st)
+		lista.add_child(caja_s)
+		_filas.append([caja_s, alg, ""])
 		return
 	if String(campo["t"]) == "receta":
 		_fila_receta(lista, alg)               # 3/12 (fase 2): no es un control de un valor: desplegable de recetas y botones
@@ -1452,8 +1611,9 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 	r.custom_minimum_size = Vector2(175, 0)
 	r.mouse_filter = Control.MOUSE_FILTER_PASS
 	fila.add_child(r)
+	_etiquetas[k] = r                      # 3/12 (paso 1): para enseñarla apagada cuando la receta anula el control
 	var c: Control = null
-	_rotulos[k] = String(campo["r"])
+	_rotulos[k] = String(campo["r"]).trim_prefix("· ")
 	# 2/12: el valor inicial sale de `_valor_par`: los parámetros opcionales (`ruinas_*` y los de «Avanzado») no están en `parametros_defecto()` y valen su valor de serie.
 	var inicial: Variant = _valor_par(k)
 	match String(campo["t"]):
@@ -1499,7 +1659,7 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 	fila.add_child(c)
 	lista.add_child(fila)
 	_controles[k] = c
-	_filas.append([fila, alg])
+	_filas.append([fila, alg, String(campo.get("estilo", ""))])       # 3/12 (paso 1): `estilo` = solo se ve con ese estilo (paredes de cueva, ruinas)
 
 
 ## 3/12: parámetros de la pestaña «Avanzado» que también cambian el PLANO (los lee la función de plano): con el plano fijado se apagan como los de CLAVES_FORMA.
@@ -1517,7 +1677,7 @@ func _cambio(k: String, valor: Variant) -> void:
 		return
 	if _es_forma(k) and not _plano.is_empty():
 		_poner_control(k, _valor_par(k))
-		_decir("El plano está fijado: suéltalo (botón «Plano fijado», abajo) para cambiar «%s»." % String(_rotulos.get(k, k)))
+		_decir("La forma está bloqueada: desbloquéala (botón «Forma bloqueada», abajo) para cambiar «%s»." % String(_rotulos.get(k, k)))
 		return
 	_aplicar_cambio(k, valor)
 
@@ -1614,14 +1774,14 @@ func _hacer_otra_semilla() -> void:
 ## Con el plano fijado: otra tirada de TODO el contenido (cada grupo de `semillas` sube 1). El plano, lo puesto a mano y las salas fijadas no cambian.
 func _otra_tirada_contenido() -> void:
 	if not _es_v2():
-		_decir("Este mapa es antiguo (un solo dado): para otra tirada de contenido con el plano fijado, pásalo antes a dados por etapa (aviso del panel derecho).")
+		_decir("Este mapa es antiguo (un solo dado): para tirar el dado de todo el contenido con la forma bloqueada, pásalo antes a dados por etapa (aviso del panel derecho).")
 		return
 	var sem: Dictionary = (_par.get("semillas", {}) as Dictionary).duplicate()
 	for et in ETAPAS_DADO:
 		sem[String(et[0])] = int(sem.get(String(et[0]), 0)) + 1
 	_par["semillas"] = sem
 	_sucio = true
-	_decir("Otra tirada de contenido: puzles, barreras, campamentos, cofres, enemigos, charcas y decorado vuelven a tirarse. El plano, lo puesto a mano y las salas fijadas se quedan.")
+	_decir("⚄ Dado de todo el contenido: puzles, barreras, campamentos, cofres, enemigos, charcas y decorado vuelven a tirarse. La forma, lo puesto a mano y las salas fijadas se quedan.")
 
 
 func _es_v2() -> bool:
@@ -1636,7 +1796,7 @@ func _es_v2() -> bool:
 func _al_pulsar_candado() -> void:
 	if _plano.is_empty():
 		if _fijar_plano():
-			_decir("Plano fijado: la forma ya no cambia. «Otra tirada de contenido» (F5) y los dados vuelven a tirar solo el contenido.")
+			_decir("Forma bloqueada: el plano ya no cambia. El dado de todo (F5) y los de etapa y sala vuelven a tirar solo el contenido.")
 	else:
 		_pedir_soltar()
 
@@ -1672,16 +1832,16 @@ func _pedir_soltar() -> void:
 	var n: int = 0
 	for v in _recuento_retoques().values():
 		n += int(v)
-	_pedir_perder("Soltar el plano",
-		"Hay %d retoques (%s).\n\nAl soltar el plano no cambia nada todavía. Pero al cambiar la forma o la semilla, el mapa se rehace y se intentarán llevar al plano nuevo:\n· lo de cada sala (puzles a mano, tiradas, salas fijas o vacías, títulos) pasa a la sala que quede en el mismo sitio;\n· lo pintado, los enlaces y lo movido esperan en «Retoques sin sitio» (panel derecho) para volver a aplicarlo o quitarlo;\n· nada se borra sin que lo digas. Ctrl+Z lo deshace.\n\n¿Soltar el plano?" % [n, cuantos],
-		_soltar_plano, Callable(), "Soltar")
+	_pedir_perder("Desbloquear la forma",
+		"Hay %d retoques (%s).\n\nAl desbloquear la forma no cambia nada todavía. Pero al cambiar la forma o la semilla, el mapa se rehace y se intentarán llevar al plano nuevo:\n· lo de cada sala (puzles a mano, tiradas, salas fijas o vacías, títulos) pasa a la sala que quede en el mismo sitio;\n· lo pintado, los enlaces y lo movido esperan en «Retoques sin sitio» (panel derecho) para volver a aplicarlo o quitarlo;\n· nada se borra sin que lo digas. Ctrl+Z lo deshace.\n\n¿Desbloquear la forma?" % [n, cuantos],
+		_soltar_plano, Callable(), "Desbloquear")
 
 
 func _soltar_plano() -> void:
 	_plano = {}
 	_sucio = true
 	_actualizar_candado()
-	_decir("Plano libre: la forma y la semilla vuelven a cambiar el mapa. Los retoques se llevarán al plano nuevo cuando cambies algo.")
+	_decir("Forma libre: los parámetros de forma y la semilla vuelven a cambiar el mapa. Los retoques se llevarán al plano nuevo cuando cambies algo.")
 
 
 ## El botón del candado, el de «Otra semilla», los dados, el aviso de mapa antiguo y los controles de forma, según el estado.
@@ -1689,7 +1849,7 @@ func _actualizar_candado() -> void:
 	if _btn_candado == null:
 		return
 	var fijo: bool = not _plano.is_empty()
-	_btn_candado.text = "■ Plano fijado" if fijo else "□ Plano libre"
+	_btn_candado.text = "■ Forma bloqueada" if fijo else "□ Forma libre"
 	var caja: StyleBoxFlat = StyleBoxFlat.new()
 	caja.bg_color = Color(0.62, 0.45, 0.12) if fijo else Color(0.25, 0.24, 0.23)
 	caja.border_color = Color(0.95, 0.78, 0.3) if fijo else Color(0.5, 0.5, 0.5)
@@ -1698,28 +1858,65 @@ func _actualizar_candado() -> void:
 	caja.set_content_margin_all(5)
 	for estilo in ["normal", "hover", "pressed", "focus"]:
 		_btn_candado.add_theme_stylebox_override(estilo, caja)
-	_btn_candado.tooltip_text = ("PLANO FIJADO: las paredes, las salas y sus números ya no cambian (se guarda en el .txt al exportar).\nLos controles de forma están apagados. F5 es «Otra tirada de contenido».\nPúlsalo para SOLTAR el plano (si hay retoques, te pregunta antes)." if fijo else
-		"PLANO LIBRE: la forma sale de la semilla y de los parámetros de forma.\nPúlsalo para FIJAR el plano tal como se ve. El primer retoque a mano (pintar, poner, mover, enlazar o tocar una sala) lo fija solo.")
-	_btn_semilla.text = "Otra tirada de contenido (F5)" if fijo else "Otra semilla (F5)"
-	_btn_semilla.tooltip_text = ("Vuelve a tirar TODO el contenido (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) sin tocar el plano,\nlo puesto a mano ni las salas fijadas. Para una sola etapa, los dados de la pestaña Mapa." if fijo else
-		"Otra semilla: genera otro mapa con los mismos parámetros. Los retoques de cada sala se llevan a la sala del mismo sitio;\nlos que no encajen esperan en «Retoques sin sitio».")
+	_btn_candado.tooltip_text = ("FORMA BLOQUEADA: las paredes, las salas y sus números ya no cambian (se guarda en el .txt al exportar).\nLos controles de forma están apagados. F5 es el dado de todo el CONTENIDO.\nPúlsalo para DESBLOQUEAR la forma (si hay retoques, te pregunta antes)." if fijo else
+		"FORMA LIBRE: la forma sale de la semilla y de los parámetros de forma.\nPúlsalo para BLOQUEAR la forma tal como se ve. El primer retoque a mano (pintar, poner, mover, enlazar o tocar una sala) la bloquea solo.")
+	_btn_semilla.text = "⚄ Todo el contenido (F5)" if fijo else "⚄ Todo: otro mapa (F5)"
+	_btn_semilla.tooltip_text = ("DADO DE TODO: vuelve a tirar TODO el contenido (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) sin tocar la forma,\nlo puesto a mano ni las salas fijadas. Para una sola etapa, los dados de la pestaña Mapa; para una sala, el de su panel." if fijo else
+		"DADO DE TODO, con la forma libre: otra semilla, es decir, genera otro mapa con los mismos parámetros. Los retoques de cada sala se llevan a la sala del mismo sitio;\nlos que no encajen esperan en «Retoques sin sitio».")
+	# 3/12 (paso 1): un control está APAGADO si la forma está bloqueada (los de forma) o si una capa de más fuerza lo anula (la receta: `motivo_anulado`);
+	# su ayuda empieza diciendo por qué y su etiqueta se ve en gris. Nunca queda activo un control que no hace nada.
 	for k in _controles:
-		if not _es_forma(String(k)):
-			continue
 		var c: Control = _controles[k]
+		var motivo: String = motivo_anulado(String(k))
+		var por_forma: bool = _es_forma(String(k)) and fijo
+		var apagado: bool = por_forma or motivo != ""
 		if c is SpinBox:
-			(c as SpinBox).editable = not fijo
+			(c as SpinBox).editable = not apagado
 		elif c is LineEdit:
-			(c as LineEdit).editable = not fijo
+			(c as LineEdit).editable = not apagado
 		elif c is BaseButton:
-			(c as BaseButton).disabled = fijo
-		c.tooltip_text = (AYUDA_PLANO_FIJADO + String(_ayudas.get(k, ""))) if fijo else String(_ayudas.get(k, ""))
+			(c as BaseButton).disabled = apagado
+		var delante: String = ("APAGADO: " + motivo + "\n\n") if motivo != "" else ""
+		if por_forma:
+			delante += AYUDA_PLANO_FIJADO
+		c.tooltip_text = delante + String(_ayudas.get(k, ""))
+		var et: Label = _etiquetas.get(k)
+		if et != null:
+			if motivo != "":
+				et.add_theme_color_override("font_color", Color(0.55, 0.55, 0.53))
+			else:
+				et.remove_theme_color_override("font_color")
+			et.tooltip_text = c.tooltip_text
 	_actualizar_dados()
+
+
+## 3/12 (paso 1): con receta, estos parámetros de la pestaña Mapa no los lee el motor: lo que hacían lo dicen las cajas y las uniones del recorrido.
+const ANULADOS_RECETA: Dictionary = {
+	"tesoro": "Con receta, el tesoro lo pone su caja «Tesoro» del recorrido.",
+	"llave": "Con receta, la puerta con llave es la unión con cierre «Llave» (y su cofre va en la caja que elijas en «La abre»).",
+	"barreras": "Con receta, los pasos cerrados son los cierres «Barrera» y «Precipicio» de las uniones del recorrido.",
+	"b_braseros": "Con receta, cada barrera la abre el puzle que elijas en «La abre» de su unión.",
+	"b_placa": "Con receta, cada barrera la abre el puzle que elijas en «La abre» de su unión.",
+	"b_puente": "Con receta, las barreras son las uniones con cierre «Barrera» (puertas) del recorrido.",
+	"b_precipicio": "Con receta, los precipicios son las uniones con cierre «Precipicio» del recorrido.",
+	"salida_a": "Con receta, las salidas son las cajas «Salida» (y la de vuelta, «Vuelta a» en la caja «Inicio»).",
+}
+
+
+## Por qué un control no cuenta ahora ("" = sí cuenta). Lo usan `_actualizar_candado` (apagarlo con su ayuda) y la prueba.
+func motivo_anulado(k: String) -> String:
+	if String(_par.get("algoritmo", "")) != Generador.ALGORITMO_RECORRIDO:
+		return ""
+	if ANULADOS_RECETA.has(k):
+		return String(ANULADOS_RECETA[k])
+	if (k == "ancho" or k == "alto") and bool(_valor_par("tamano_auto")):
+		return "Con «Tamaño automático» (sección RECORRIDO), el mapa mide lo que ocupe el recorrido: el ancho y el alto no se usan."
+	return ""
 
 
 ## Los dados por etapa: debajo del título CONTENIDO de la pestaña «Mapa». Cada uno sube 1 la tirada de su grupo; el «0» (o clic derecho) la devuelve a 0.
 func _fila_dados(lista: VBoxContainer) -> void:
-	lista.add_child(_rotulo_pz("Otra tirada de una sola parte del contenido (el plano no cambia). El número es la tirada; «0» o clic derecho la devuelve a la de serie.", Color(0.75, 0.75, 0.75), 12))
+	lista.add_child(_rotulo_pz("⚄ Dado de una sola etapa del contenido (la forma no cambia). El número es la tirada; «0» o clic derecho la devuelve a la de serie.", Color(0.75, 0.75, 0.75), 12))
 	var rejilla: GridContainer = GridContainer.new()
 	rejilla.columns = 2
 	for et in ETAPAS_DADO:
@@ -1776,7 +1973,7 @@ func _tirar_etapa(grupo: String, a_cero: bool) -> void:
 ## Aviso de mapa antiguo → «Pasar a dados por etapa», con confirmación.
 func _pedir_v2() -> void:
 	_pedir_perder("Pasar a dados por etapa",
-		"Este mapa usa un solo dado para todo el contenido: cambiar las charcas recoloca los enemigos, y no se puede volver a tirar una sola parte.\n\nCon dados por etapa, cada parte (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) y cada sala tiene el suyo.\n\nOJO: al pasar, el reparto del contenido CAMBIA UNA VEZ (otros enemigos, puzles repartidos solos, jarrones…). El plano y lo puesto a mano se quedan.\nSe puede deshacer con Ctrl+Z.\n\n¿Pasar a dados por etapa?",
+		"Este mapa usa un solo dado para todo el contenido: cambiar las charcas recoloca los enemigos, y no se puede volver a tirar una sola parte.\n\nCon dados por etapa, cada parte (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) y cada sala tiene el suyo.\n\nOJO: al pasar, el reparto del contenido CAMBIA UNA VEZ (otros enemigos, puzles repartidos solos, jarrones…). La forma y lo puesto a mano se quedan.\nSe puede deshacer con Ctrl+Z.\n\n¿Pasar a dados por etapa?",
 		func() -> void:
 			_par["v"] = 2
 			_sucio = true
@@ -2154,7 +2351,7 @@ func _refrescar_sin_sitio() -> void:
 		if tipo == "puzle_pedido":
 			var sid: int = int(h["sala"])
 			var llevar: OptionButton = _desplegable_salas("Llevar a la sala…")
-			llevar.tooltip_text = "Pide este puzle en otra sala libre (y lo quita de la sala %d)." % sid
+			llevar.tooltip_text = "Pide este puzle en otra sala corriente (y lo quita de la sala %d)." % sid
 			llevar.item_selected.connect(func(k: int) -> void: _mover_puzle_pedido(sid, int(llevar.get_item_metadata(k))))
 			fila.add_child(llevar)
 			_boton(fila, "Quitar", func() -> void: _mover_puzle_pedido(sid, -1), "Deja de pedir este puzle en la sala %d." % sid)
@@ -2243,7 +2440,7 @@ func _info_sala(id: int) -> Dictionary:
 	var rol: String = String(s.get("rol", ""))
 	var tir: Dictionary = _par.get("tiradas", {}) if _par.get("tiradas", {}) is Dictionary else {}
 	var vac: Array = _par.get("salas_vacias", []) if _par.get("salas_vacias", []) is Array else []
-	return {"papel": String(ROLES[rol][0]) if ROLES.has(rol) else "sala libre", "rol": rol, "puzle": String((_mapa["puzles"] as Dictionary).get(id, "")),
+	return {"papel": String(ROLES[rol][0]) if ROLES.has(rol) else "sala corriente", "rol": rol, "puzle": String((_mapa["puzles"] as Dictionary).get(id, "")),
 		"a_mano": _puzles.has(id), "tirada": int(tir.get(str(id), 0)), "fija": (_par.get("salas_fijas", {}) as Dictionary).has(str(id)),
 		"vacia": vac.has(id) or vac.has(float(id)), "puede_puzle": ["", "puzle", "grande", "campamento", "jefe"].has(rol)}
 
@@ -2254,7 +2451,7 @@ func _llenar_menu_sala(id: int) -> void:
 	var no_v2: String = "Apagado: este mapa es antiguo (un solo dado). Pásalo a dados por etapa con el aviso del panel derecho."
 	_menu_sala.clear()
 	_menu_sala.add_separator("Sala %d · %s" % [id, String(info["papel"])])
-	_menu_sala.add_item("Otra tirada (ahora %d)" % int(info["tirada"]), 1)
+	_menu_sala.add_item("⚄ Dado de la sala (tirada %d)" % int(info["tirada"]), 1)
 	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, no_v2 if not v2 else "Vuelve a tirar los enemigos, la charca, los braseros y los jarrones de ESTA sala (si es de puzle repartido solo, también su puzle).\nLas demás salas no cambian.")
 	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
 	if int(info["tirada"]) != 0:
@@ -2265,7 +2462,7 @@ func _llenar_menu_sala(id: int) -> void:
 	_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Elige otra plantilla del catálogo que quepa en esta sala (se pone a mano)." if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
 	if Catalogo.todos().has(String(info["puzle"])):
 		_menu_sala.add_item("Quitar puzle", 3)
-		_menu_sala.add_item("Editar esta plantilla", 7)          # 3/12 (fase 3)
+		_menu_sala.add_item("Abrir en el editor de plantillas", 7)          # 3/12 (fase 3)
 		_menu_sala.set_item_tooltip(_menu_sala.item_count - 1, "Abre «%s» en el editor de plantillas." % String(info["puzle"]))
 	_menu_sala.add_item("Volver a llenar" if bool(info["vacia"]) else "Dejar vacía", 4)
 	_menu_sala.set_item_disabled(_menu_sala.item_count - 1, not v2)
@@ -2324,10 +2521,10 @@ func _llenar_otro_puzle(menu: PopupMenu, id: int) -> void:
 	for d in usadas:
 		menu.add_item("%s   (la usa la sala %d)" % [_texto_alternativa(d, false), int(d["usada_en"])])
 		menu.set_item_metadata(menu.item_count - 1, "")
-		menu.set_item_tooltip(menu.item_count - 1, _ayuda_alternativa(d) + "\nLa usa la sala %d: una plantilla no se repite en el nivel. Quítala de allí primero si la quieres aquí." % int(d["usada_en"]))
+		menu.set_item_tooltip(menu.item_count - 1, _ayuda_alternativa(d) + "\nLo usa la sala %d: un puzle no se repite en el nivel. Quítalo de allí primero si lo quieres aquí." % int(d["usada_en"]))
 		menu.set_item_disabled(menu.item_count - 1, true)
 	if menu.item_count == 0:
-		menu.add_item("(ninguna otra plantilla cabe en esta sala con estas runas)")
+		menu.add_item("(ningún otro puzle cabe en esta sala con estas runas)")
 		menu.set_item_disabled(0, true)
 
 
@@ -2391,7 +2588,7 @@ func _accion_sala(id: int, accion: String, dato: String = "") -> void:
 				var f: Dictionary = (fij[str(id)] as Dictionary).duplicate()
 				f.erase("puzle")                 # la plantilla elegida a mano manda sobre la congelada
 				fij[str(id)] = f
-			dicho = "Sala %d: puzle «%s» puesto a mano. Las demás salas no usarán esa plantilla." % [id, _titulo_puzle(dato)]
+			dicho = "Sala %d: puzle «%s» puesto a mano. Las demás salas no usarán ese puzle." % [id, _titulo_puzle(dato)]
 		"quitar_puzle":
 			if _puzles.has(id):
 				_puzles.erase(id)
@@ -2401,7 +2598,7 @@ func _accion_sala(id: int, accion: String, dato: String = "") -> void:
 				var f2: Dictionary = _gen.fijar_sala(id)
 				f2.erase("puzle")
 				fij[str(id)] = f2
-				dicho = "Sala %d: quitado su puzle; la sala queda FIJADA sin puzle para que el reparto no le ponga otro (otra sala libre puede recibirlo; baja «Puzles del catálogo» si no lo quieres)." % id
+				dicho = "Sala %d: quitado su puzle; la sala queda FIJADA sin puzle para que el reparto no le ponga otro (otra sala corriente puede recibirlo; baja «Puzles repartidos solos» si no lo quieres)." % id
 		"vaciar":
 			if not vac.has(id):
 				vac.append(id)
@@ -2428,7 +2625,7 @@ func _accion_sala(id: int, accion: String, dato: String = "") -> void:
 				_par.erase("espejos")
 			else:
 				_par["espejos"] = esp
-			dicho = "Sala %d: %s." % [id, {"si": "su plantilla va REFLEJADA (este ↔ oeste)", "no": "su plantilla va SIN reflejar"}.get(dato, "el generador decide si su plantilla va reflejada")]
+			dicho = "Sala %d: %s." % [id, {"si": "su puzle va REFLEJADO (este ↔ oeste)", "no": "su puzle va SIN reflejar"}.get(dato, "el generador decide si su puzle va reflejado")]
 	for par_k in [["tiradas", tir], ["salas_fijas", fij]]:
 		if (par_k[1] as Dictionary).is_empty():
 			_par.erase(String(par_k[0]))
@@ -2478,8 +2675,8 @@ func _refrescar_sala() -> void:
 		linea += "  ·  " + ", ".join(estado)
 	_panel_sala.add_child(_rotulo_pz(linea, Color(0.92, 0.92, 0.92), 13))
 	var f1: HBoxContainer = HBoxContainer.new()
-	var b_t: Button = _boton(f1, "Otra tirada (%d)" % int(info["tirada"]), func() -> void: _accion_sala(id, "tirada"),
-		(no_v2 if not v2 else "") + "Vuelve a tirar los enemigos, la charca, los braseros y los jarrones de ESTA sala (si su puzle lo repartió el generador, también el puzle).\nNo toca las demás salas ni el plano. Clic derecho: vuelve a la tirada 0.")
+	var b_t: Button = _boton(f1, "⚄ Dado de la sala (%d)" % int(info["tirada"]), func() -> void: _accion_sala(id, "tirada"),
+		(no_v2 if not v2 else "") + "Vuelve a tirar los enemigos, la charca, los braseros y los jarrones de ESTA sala (si su puzle lo repartió el generador, también el puzle).\nNo toca las demás salas ni la forma. Clic derecho: vuelve a la tirada 0.")
 	b_t.disabled = not v2
 	b_t.gui_input.connect(func(ev: InputEvent) -> void:
 		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and (ev as InputEventMouseButton).pressed:
@@ -2488,7 +2685,7 @@ func _refrescar_sala() -> void:
 	otro.text = "Otro puzle ▾"
 	otro.flat = false
 	otro.disabled = not bool(info["puede_puzle"])
-	otro.tooltip_text = ("Elige otra plantilla del catálogo que QUEPA en esta sala (✔ aceptada en playtest · ○ pendiente). Se pone a mano: el reparto no la usará en otras salas.\nSolo salen las que no usa ya otra sala y se pueden resolver con las runas elegidas."
+	otro.tooltip_text = ("Elige otro puzle del catálogo que QUEPA en esta sala (✔ aceptado en playtest · ○ pendiente). Se pone a mano: el reparto no lo usará en otras salas.\nSolo salen los que no usa ya otra sala y se pueden resolver con las runas elegidas."
 		if bool(info["puede_puzle"]) else "Esta sala tiene un papel propio (%s): no lleva puzle." % String(info["papel"]))
 	otro.about_to_popup.connect(func() -> void: _llenar_otro_puzle(otro.get_popup(), id))
 	otro.get_popup().id_pressed.connect(func(k: int) -> void:
@@ -2498,7 +2695,7 @@ func _refrescar_sala() -> void:
 	f1.add_child(otro)
 	if Catalogo.todos().has(pz):
 		_boton(f1, "Quitar puzle", func() -> void: _accion_sala(id, "quitar_puzle"),
-			"Quita el puzle de esta sala. Si lo puso el generador, la sala queda fijada sin puzle para que no le ponga otro\n(el reparto puede llevarlo a otra sala libre: baja «Puzles del catálogo» si no lo quieres).")
+			"Quita el puzle de esta sala. Si lo puso el generador, la sala queda fijada sin puzle para que no le ponga otro\n(el reparto puede llevarlo a otra sala corriente: baja «Puzles repartidos solos» si no lo quieres).")
 	_panel_sala.add_child(f1)
 	_seccion_alternativas(id, info)
 	var f2: HBoxContainer = HBoxContainer.new()
@@ -2547,13 +2744,13 @@ func _seccion_alternativas(id: int, info: Dictionary) -> void:
 			fila.add_child(b)
 			_btns_alt.append(b)
 		if tres.is_empty():
-			fila.add_child(_rotulo_pz("Ninguna plantilla cabe en esta sala con estas runas y filtros (runas, bioma, dificultad, «solo aceptados»).", Color(0.75, 0.75, 0.75), 12))
+			fila.add_child(_rotulo_pz("Ningún puzle cabe en esta sala con estas runas y filtros (runas, bioma, dificultad, «solo aceptados»).", Color(0.75, 0.75, 0.75), 12))
 		_panel_sala.add_child(fila)
 		var f: HBoxContainer = HBoxContainer.new()
 		_btn_mas = MenuButton.new()
 		_btn_mas.text = "Más… ▾"
 		_btn_mas.flat = false
-		_btn_mas.tooltip_text = "Todas las plantillas que caben en esta sala, en el orden en que la sala las prefiere, con su validación y su dificultad.\nLas que ya usa otra sala salen al final, apagadas (una plantilla no se repite en el nivel)."
+		_btn_mas.tooltip_text = "Todos los puzles que caben en esta sala, en el orden en que la sala los prefiere, con su validación y su dificultad.\nLos que ya usa otra sala salen al final, apagados (un puzle no se repite en el nivel)."
 		var menu_mas: PopupMenu = _btn_mas.get_popup()
 		_btn_mas.about_to_popup.connect(func() -> void: _llenar_otro_puzle(menu_mas, id))
 		menu_mas.id_pressed.connect(func(k: int) -> void:
@@ -2562,7 +2759,7 @@ func _seccion_alternativas(id: int, info: Dictionary) -> void:
 				_accion_sala(id, "puzle", String(cid2)))
 		f.add_child(_btn_mas)
 		if cat.has(pz):
-			_boton(f, "Editar esta plantilla", func() -> void: _editar_plantilla(pz),
+			_boton(f, "Abrir en el editor de plantillas", func() -> void: _editar_plantilla(pz),
 				"Abre «%s» en el EDITOR DE PLANTILLAS: su texto, lo que tiene mal, una vista previa y pinceles para su plano.\nAl guardar, el catálogo se recarga y este mapa se regenera." % pz)
 		_panel_sala.add_child(f)
 	# Reflejar (este ↔ oeste): automático / sí / no → `espejos`.
@@ -2582,13 +2779,13 @@ func _seccion_alternativas(id: int, info: Dictionary) -> void:
 	if not _es_v2():
 		motivo = "APAGADO: este mapa es antiguo (un solo dado) y el generador solo refleja con `v: 2`. Pásalo a dados por etapa con el aviso de arriba."
 	elif e.is_empty():
-		motivo = "APAGADO: esta sala no lleva ninguna plantilla del catálogo; no hay nada que reflejar."
+		motivo = "APAGADO: esta sala no lleva ningún puzle del catálogo; no hay nada que reflejar."
 	elif not Catalogo.se_puede_reflejar(e):
-		var mot: PackedStringArray = PackedStringArray(Catalogo.espejo_motivos(e)) if String(e.get("espejo", "auto")) != "no" else PackedStringArray(["la plantilla dice `; espejo no`"])
+		var mot: PackedStringArray = PackedStringArray(Catalogo.espejo_motivos(e)) if String(e.get("espejo", "auto")) != "no" else PackedStringArray(["su texto dice `; espejo no`"])
 		motivo = "APAGADO: «%s» no se puede reflejar: %s." % [String(e["titulo"]), "; ".join(mot)]
 	var refl_ahora: bool = bool((_mapa.get("espejos", {}) as Dictionary).get(id, false)) if _mapa.get("espejos", {}) is Dictionary else false
 	_sel_espejo.disabled = motivo != ""
-	_sel_espejo.tooltip_text = motivo if motivo != "" else ("Si la plantilla de esta sala se estampa REFLEJADA de este a oeste (un mismo puzle sirve para dos salas).\nAutomático: lo decide el generador (por la puerta de entrada o al azar estable). Sí / No: lo fijas tú.\nAhora va %s. La vista marca con ↔ las salas reflejadas." % ("reflejada" if refl_ahora else "sin reflejar"))
+	_sel_espejo.tooltip_text = motivo if motivo != "" else ("Si el puzle de esta sala se pone REFLEJADO de este a oeste (un mismo puzle sirve para dos salas).\nAutomático: lo decide el generador (por la puerta de entrada o al azar estable). Sí / No: lo fijas tú.\nAhora va %s. La vista marca con ↔ las salas reflejadas." % ("reflejada" if refl_ahora else "sin reflejar"))
 	_sel_espejo.item_selected.connect(func(i: int) -> void: _accion_sala(id, "espejo", String(_sel_espejo.get_item_metadata(i))))
 	fe.add_child(_sel_espejo)
 	_panel_sala.add_child(fe)
@@ -2767,7 +2964,8 @@ func _regenerar() -> void:
 	_registrar_paso()
 	for f in _filas:
 		# 3/12 (fase 2): `alg` puede nombrar varios algoritmos («pagina,recorrido»: el lado de las salas vale para los dos).
-		(f[0] as Control).visible = String(f[1]) == "" or String(f[1]).split(",").has(String(_par["algoritmo"]))
+		# 3/12 (paso 1): y `estilo`, el único estilo con el que el control hace algo (las paredes de la cueva, las dos casillas de ruinas): con otro, oculto.
+		(f[0] as Control).visible = (String(f[1]) == "" or String(f[1]).split(",").has(String(_par["algoritmo"]))) and (String(f[2]) == "" or String(f[2]) == String(_par["estilo"]))
 	_tamano_automatico()
 	var t0: int = Time.get_ticks_usec()
 	# 3/12 (fase 1): si cambia la forma con el plano libre, las salas de antes, para llevar sus retoques a las salas nuevas del mismo sitio.
@@ -2781,7 +2979,7 @@ func _regenerar() -> void:
 		_mapa = _gen.generar(_par, _retoques, _enlaces, _puzles, _movidos, _anadidos, _apariciones, _plano)
 	_recoger_huerfanos(anadidos_pedidos)
 	if not _plano.is_empty() and (_mapa["plano"] as Dictionary).is_empty():
-		_decir("OJO: el plano fijado no cuadra con los parámetros (mira el error de la derecha): el mapa ha salido de la semilla. Suelta el plano y vuelve a fijarlo.")
+		_decir("OJO: la forma bloqueada no cuadra con los parámetros (mira el error de la derecha): el mapa ha salido de la semilla. Desbloquea la forma y vuelve a bloquearla.")
 	_apariciones = []                                             # los enlaces enemigo → cofre que siguen valiendo, con los nombres ya al día
 	for ap in _mapa["apariciones"]:
 		_apariciones.append({"cofre": String(ap["cofre"]), "enemigos": (ap["enemigos"] as Array).duplicate()})
@@ -2791,6 +2989,7 @@ func _regenerar() -> void:
 	_clave_texto = ""
 	_actualizar_botones_deshacer()
 	var ms: float = (Time.get_ticks_usec() - t0) / 1000.0
+	_calcular_iconos()                                            # 3/12 (paso 1b): antes de dibujar (cada objeto con su variante)
 	_vista.poner(_mapa)
 	_refrescar_puzles()
 	_refrescar_enemigos()
@@ -2803,6 +3002,7 @@ func _regenerar() -> void:
 	_actualizar_estado_salas()
 	_actualizar_candado()
 	_refrescar_recorrido()
+	_refrescar_leyenda()
 	_texto.text = Exportador.texto_mapa(_mapa)
 	var st: Dictionary = _mapa["stats"]
 	var l: PackedStringArray = PackedStringArray()
@@ -2822,7 +3022,7 @@ func _regenerar() -> void:
 	if errores.is_empty():
 		l.append("[color=#7fd88a]✔ Mapa válido: todo se alcanza desde el inicio y ninguna pieza corta el paso.[/color]")
 	for e in errores:
-		l.append("[color=#ff7a6b]✖ %s[/color]" % e)
+		l.append("[color=#ff7a6b]✖ %s[/color]" % EditorRecorrido.dicho_sin_nodo(String(e), "sala"))      # 3/12 (paso 1): lo que dice el motor, con las palabras de la interfaz
 	if mal != "":
 		l.append("[color=#ff7a6b]✖ %s[/color]" % mal)
 	else:
@@ -2834,7 +3034,7 @@ func _regenerar() -> void:
 		elif String(est["mapa"]) != "":
 			l.append("[color=#e8c56a]● %s ya existe (lo generó esta herramienta): exportar lo sobrescribe.[/color]" % String(est["mapa"]).get_file())
 	for a in _mapa["avisos"]:
-		l.append("[color=#e8c56a]● %s[/color]" % a)
+		l.append("[color=#e8c56a]● %s[/color]" % EditorRecorrido.dicho_sin_nodo(String(a), "sala"))
 	# Las salidas: bien escritas y a un nivel que el juego conozca.
 	var conocidos: Dictionary = load("res://nucleo/niveles.gd").ESCENAS
 	for d in String(_par["salida_a"]).replace(";", ",").replace(" ", ",").split(",", false):
@@ -2867,7 +3067,7 @@ func _al_pintar(c: Vector2i) -> void:
 		_retoques[c] = letra
 		_sucio = true
 		if _fijado_al_retocar:
-			_decir("Pintado sobre el plano fijado.")
+			_decir("Pintado sobre la forma bloqueada.")
 
 
 ## Pincel «puzle: …»: un clic en una sala le pone ese puzle del catálogo (o se lo quita). Si no cabe, el generador ajusta el suelo;
@@ -2978,34 +3178,16 @@ func _es_campamento(sid: int) -> bool:
 	return false
 
 
+## La línea de abajo a la derecha: lo que hay bajo el cursor, en corto. 3/12 (paso 1b): sale de la misma descripción que la ficha (`describir_en`).
 func _al_pasar(c: Vector2i) -> void:
-	if _mapa.is_empty() or c.x < 0 or c.y < 0 or c.x >= int(_mapa["ancho"]) or c.y >= int(_mapa["alto"]):
-		_bajo_cursor.text = ""
-		return
-	var partes: PackedStringArray = PackedStringArray(["(%d, %d)" % [c.x, c.y]])
-	var ch: String = (_mapa["filas"] as PackedStringArray)[c.y][c.x]
-	partes.append({"#": "pared", "~": "agua honda", "g": "tierra pisada", "R": "losas", ",": "hierba corta", "v": "hierba alta (arde)", "c": "cauce", " ": "precipicio (sin suelo: se cruza con el puente de tierra)"}.get(ch, "suelo"))
-	for s in _mapa["salas"]:
-		if (s["rect"] as Rect2i).has_point(c):
-			var rol: String = String(s["rol"])
-			partes.append("sala %d%s" % [int(s["id"]), " (%s)" % String(ROLES[rol][0]) if ROLES.has(rol) else ""])
-			break
-	for o in _mapa["objetos"]:
-		if (o["c"] as Vector2i) == c:
-			partes.append(String(ICONOS.get(String(o["tipo"]), ["", null, 0, String(o["tipo"])])[3]) + (" «%s»" % String(o["id"]) if String(o["id"]) != "" else ""))
-	for pu in _mapa["puertas"]:
-		if (pu["c"] as Vector2i) == c and String(pu["tipo"]) == "paso":
-			partes.append("puerta abierta")
-	if _retoques.has(c):
-		partes.append("retocada")
-	_bajo_cursor.text = " · ".join(partes)
+	_bajo_cursor.text = texto_corto(describir_en(c))
 
 
 func _decir(texto: String) -> void:
 	if _fijado_al_retocar:
 		# 3/12: el primer retoque a mano acaba de fijar el plano: que se sepa (y cómo soltarlo).
 		_fijado_al_retocar = false
-		texto = "PLANO FIJADO al retocar a mano (botón «Plano fijado», abajo, para soltarlo). " + texto
+		texto = "FORMA BLOQUEADA al retocar a mano (botón «Forma bloqueada», abajo, para desbloquearla). " + texto
 	_estado.text = texto
 
 
@@ -3033,7 +3215,7 @@ func _exportar(probar: bool) -> void:
 		if String(est["mapa"]) != "" and not bool(est["mapa_nuestro"]):
 			viejo.append("· %s  →  se guarda una copia al lado (…_copia_<fecha>_a_mano.txt)" % String(est["mapa"]))
 		if String(est["escena"]) != "" and not bool(est["escena_nuestra"]):
-			viejo.append("· %s  →  se guarda una copia al lado; la escena nueva NO lleva sus reglas (el nodo «Reglas»: misiones, diálogos, lo que mira por nombre)" % String(est["escena"]))
+			viejo.append("· %s  →  se guarda una copia al lado; la escena nueva NO lleva sus reglas (la parte «Reglas» de la escena: misiones, diálogos, lo que mira por nombre)" % String(est["escena"]))
 		if String(est["horneado"]) != "":
 			viejo.append("· %s  →  se renombra a …_copia_<fecha>.tscn (el nivel editado a mano en Godot deja de cargarse)" % String(est["horneado"]))
 		_confirmar.title = "Sustituir un nivel hecho a mano"
@@ -3709,9 +3891,9 @@ func _refrescar_puzles() -> void:
 	var fila_pl: HBoxContainer = HBoxContainer.new()
 	_boton(fila_pl, "Editar plantilla…", func() -> void:
 		if _pz_que == "" or not cat.has(_pz_que):
-			_decir("Elige primero en «Añadir un puzle» (abajo) la plantilla que quieres editar.")
+			_decir("Elige primero en «Añadir un puzle» (abajo) el puzle cuya plantilla quieres editar.")
 		else:
-			_editar_plantilla(_pz_que), "Abre en el EDITOR DE PLANTILLAS la plantilla elegida en «Añadir un puzle» (abajo): su texto, lo que tiene mal, una vista previa\ny pinceles para su plano. También se abre desde el panel de una sala («Editar esta plantilla»).")
+			_editar_plantilla(_pz_que), "Abre en el EDITOR DE PLANTILLAS la plantilla elegida en «Añadir un puzle» (abajo): su texto, lo que tiene mal, una vista previa\ny pinceles para su plano. También se abre desde el panel de una sala («Abrir en el editor de plantillas»).")
 	_boton(fila_pl, "Nueva plantilla…", _pedir_nueva_plantilla, "Crea una plantilla NUEVA: pide su id y la abre en el editor con la cabecera mínima (catalogo, titulo, tipo, validacion) y un plano de 7 × 7.\nNo se escribe nada hasta «Guardar».")
 	_boton(fila_pl, "Comprobar plantillas", _comprobar_plantillas, "Comprueba TODO el catálogo como herramientas/comprobar_plantillas.gd (lo mismo, aquí): símbolos, directivas, piezas fuera del plano o sobre pared,\nlíneas que el juego no acepta, a qué no se llega andando, activadores… y enseña el resumen y los hallazgos por plantilla, con «Abrir en el editor».")
 	_lista_puzles.add_child(fila_pl)
@@ -3728,15 +3910,15 @@ func _refrescar_puzles() -> void:
 		(sb as SpinBox).step = 1
 	d_min.value = rango.x if rango.x > 0 else 1
 	d_max.value = rango.y if rango.y > 0 else 5
-	d_min.tooltip_text = "Dificultad MÍNIMA (1 = muy fácil … 5 = muy difícil) de las plantillas que el generador reparte SOLO. Las puestas a mano no se filtran."
-	d_max.tooltip_text = "Dificultad MÁXIMA de las plantillas que el generador reparte solo."
+	d_min.tooltip_text = "Dificultad MÍNIMA (1 = muy fácil … 5 = muy difícil) de los puzles que el generador reparte SOLO. Los puestos a mano no se filtran."
+	d_max.tooltip_text = "Dificultad MÁXIMA de los puzles que el generador reparte solo."
 	fila_d.add_child(d_min)
 	fila_d.add_child(_rotulo_pz("a", Color(0.92, 0.92, 0.92), 13))
 	fila_d.add_child(d_max)
 	var solo_d: CheckBox = CheckBox.new()
 	solo_d.text = "solo con dificultad"
 	solo_d.button_pressed = bool(_par.get("solo_con_dificultad", false))
-	solo_d.tooltip_text = "Marcado: el reparto automático deja fuera las plantillas que no dicen su dificultad (`; dificultad` en su texto).\nDesmarcado: las que no la dicen pasan siempre."
+	solo_d.tooltip_text = "Marcado: el reparto automático deja fuera los puzles que no dicen su dificultad (`; dificultad` en su texto).\nDesmarcado: los que no la dicen pasan siempre."
 	fila_d.add_child(solo_d)
 	var aplicar_d: Callable = func() -> void: _poner_dificultad(int(d_min.value), int(d_max.value), solo_d.button_pressed)
 	d_min.value_changed.connect(func(_v: float) -> void: aplicar_d.call())
@@ -3746,7 +3928,7 @@ func _refrescar_puzles() -> void:
 	var n_con: int = 0
 	for cid_d in cat:
 		n_con += 1 if int(cat[cid_d].get("dificultad", 0)) > 0 else 0
-	_lista_puzles.add_child(_rotulo_pz("Solo filtra lo que el generador reparte solo (con `v: 2`). %d de %d plantillas dicen su dificultad; las demás pasan siempre, salvo con «solo con dificultad»." % [n_con, cat.size()], Color(0.75, 0.75, 0.75), 12))
+	_lista_puzles.add_child(_rotulo_pz("Solo filtra lo que el generador reparte solo (con `v: 2`). %d de %d puzles dicen su dificultad; los demás pasan siempre, salvo con «solo con dificultad»." % [n_con, cat.size()], Color(0.75, 0.75, 0.75), 12))
 	_lista_puzles.add_child(_rotulo_pz("\nAÑADIR UN PUZLE"))
 	# Buscador (24/11): filtra por título, id y lo que pide. «Incluir los que no se resuelven» = la búsqueda a mano para lo que pide runas que aún no hay.
 	var busca: LineEdit = LineEdit.new()
@@ -3820,7 +4002,7 @@ func _refrescar_puzles() -> void:
 	fila_a.add_child(donde)
 	_boton(fila_a, "Añadir", _pz_anadir, "Pone el puzle elegido en la sala elegida. Si no cabe, se excava la roca de alrededor; si ni así, lo dice abajo.")
 	_lista_puzles.add_child(fila_a)
-	_lista_puzles.add_child(_rotulo_pz("El número de cada sala es el que lleva pintado en el mapa. Solo salen las salas libres: una sala lleva un puzle como mucho.", Color(0.75, 0.75, 0.75), 12))
+	_lista_puzles.add_child(_rotulo_pz("El número de cada sala es el que lleva pintado en el mapa. Solo salen las salas corrientes: una sala lleva un puzle como mucho.", Color(0.75, 0.75, 0.75), 12))
 	_seccion_lugares(cat)
 	# Puestos a mano.
 	_lista_puzles.add_child(_rotulo_pz("\nPUESTOS A MANO (%d)" % _puzles.size()))
@@ -3842,7 +4024,7 @@ func _refrescar_puzles() -> void:
 	for sid in solos:
 		_lista_puzles.add_child(_fila_puzle(int(sid), String(puestos[sid]), false, true))
 	if solos.is_empty():
-		_lista_puzles.add_child(_rotulo_pz("Ninguno. Su número se pide en «Puzles del catálogo», en la pestaña Mapa.", Color(0.75, 0.75, 0.75), 12))
+		_lista_puzles.add_child(_rotulo_pz("Ninguno. Su número se pide en «Puzles repartidos solos», en la pestaña Mapa.", Color(0.75, 0.75, 0.75), 12))
 
 
 ## La fila de un puzle: dónde está, «Mover a…» y «Quitar».
@@ -3866,7 +4048,7 @@ func _fila_puzle(sid: int, cid: String, a_mano: bool, bien: bool) -> Control:
 	var fila: HBoxContainer = HBoxContainer.new()
 	var mover: OptionButton = _desplegable_salas("Mover a…")
 	mover.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	mover.tooltip_text = "Lleva este puzle a otra sala libre." if a_mano else "Lo lleva a la sala elegida y lo deja puesto a mano (se descuenta uno de «Puzles del catálogo»)."
+	mover.tooltip_text = "Lleva este puzle a otra sala corriente." if a_mano else "Lo lleva a la sala elegida y lo deja puesto a mano (se descuenta uno de «Puzles repartidos solos»)."
 	mover.item_selected.connect(func(i: int) -> void: _pz_mover(sid, cid, int(mover.get_item_metadata(i)), a_mano))
 	fila.add_child(mover)
 	if a_mano:
@@ -3904,7 +4086,7 @@ func _poner_dificultad(dmin: int, dmax: int, solo: bool) -> void:
 	if var_to_str([_par.get("dificultad"), _par.get("solo_con_dificultad")]) == antes:
 		return
 	_sucio = true
-	_decir("Reparto automático: %s%s." % ["cualquier dificultad" if a == 1 and b == 5 else "dificultad de %d a %d" % [a, b], ", solo plantillas que dicen su dificultad" if solo else ""])
+	_decir("Reparto automático: %s%s." % ["cualquier dificultad" if a == 1 and b == 5 else "dificultad de %d a %d" % [a, b], ", solo puzles que dicen su dificultad" if solo else ""])
 
 
 func _pz_anadir() -> void:
@@ -4081,7 +4263,7 @@ func _abrir_texto(texto: String, nombre: String) -> bool:
 	_editor._rehacer.clear()
 	_poner_controles()
 	_actualizar_candado()
-	_decir("Abierto %s: mismos parámetros, semilla y retoques con los que se exportó%s%s." % [nombre, " · plano FIJADO" if not _plano.is_empty() else " · plano libre",
+	_decir("Abierto %s: mismos parámetros, semilla y retoques con los que se exportó%s%s." % [nombre, " · forma BLOQUEADA" if not _plano.is_empty() else " · forma libre",
 		"" if _es_v2() else " · mapa antiguo (un solo dado: mira el aviso de la derecha)"])
 	_sucio = true
 	return true
@@ -4103,25 +4285,25 @@ func _fila_receta(lista: VBoxContainer, alg: String) -> void:
 	f1.add_child(r)
 	_sel_receta = OptionButton.new()
 	_sel_receta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_sel_receta.tooltip_text = "Las recetas guardadas (herramientas/generador_mapas/recetas/). Elegir una la carga en este mapa (si el plano está fijado, suéltalo antes).\nLa receta del mapa viaja también dentro de su .txt: «Abrir» la recupera aunque no esté guardada aparte."
+	_sel_receta.tooltip_text = "Las recetas guardadas (herramientas/generador_mapas/recetas/). Elegir una la carga en este mapa (si la forma está bloqueada, desbloquéala antes).\nLa receta del mapa viaja también dentro de su .txt: «Abrir» la recupera aunque no esté guardada aparte."
 	_sel_receta.item_selected.connect(func(i: int) -> void:
 		var n: String = String(_sel_receta.get_item_metadata(i))
 		if n != "":
 			_elegir_receta(n))
 	f1.add_child(_sel_receta)
-	_boton(f1, "Nueva", func() -> void: _poner_receta_desde_fuera(EditorRecorrido.receta_nueva(), ""), "Empieza una receta nueva: un inicio unido a una sala libre. Ctrl+Z la deshace.")
+	_boton(f1, "Nueva", func() -> void: _poner_receta_desde_fuera(EditorRecorrido.receta_nueva(), ""), "Empieza una receta nueva: un inicio unido a una sala corriente. Ctrl+Z la deshace.")
 	caja.add_child(f1)
 	var f2: HBoxContainer = HBoxContainer.new()
 	_boton(f2, "Guardar receta", _guardar_receta, "Guarda la receta con su nombre (la primera vez pregunta cuál). Así se puede usar en otros mapas.")
 	_boton(f2, "Guardar como…", _pedir_guardar_como, "Guarda la receta con otro nombre.")
-	_btn_editar = _boton(f2, "Editar recorrido", func() -> void: _mostrar_editor(not _editor.visible),
-		"Abre (o cierra) el EDITOR DEL RECORRIDO, encima del mapa: cajas que se arrastran, líneas entre ellas, el cierre de cada paso y lo que lo abre.")
+	# 3/12 (paso 1): un solo camino para cerrar el editor (su cabecera, «Cerrar editor»): este botón solo lo abre (y abierto, se apaga diciendo dónde se cierra).
+	_btn_editar = _boton(f2, "Editar recorrido", func() -> void: _mostrar_editor(true), "")
 	_btn_editar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caja.add_child(f2)
 	_resumen_receta = _rotulo_pz("", Color(0.75, 0.75, 0.75), 12)
 	caja.add_child(_resumen_receta)
 	lista.add_child(caja)
-	_filas.append([caja, alg])
+	_filas.append([caja, alg, ""])
 
 
 func _receta_actual() -> Dictionary:
@@ -4167,7 +4349,9 @@ func _refrescar_receta_ui() -> void:
 			"✔ receta válida" if n_err == 0 else "✖ %d errores (míralos en el editor)" % n_err]
 		_resumen_receta.add_theme_color_override("font_color", Color(0.5, 0.85, 0.55) if n_err == 0 else Color(1.0, 0.5, 0.42))
 	if _btn_editar != null:
-		_btn_editar.text = "Cerrar el editor" if _editor.visible else "Editar recorrido"
+		_btn_editar.disabled = _editor.visible
+		_btn_editar.tooltip_text = ("El editor del recorrido ya está abierto, encima del mapa. Se cierra con «Cerrar editor», en su cabecera." if _editor.visible else
+			"Abre el EDITOR DEL RECORRIDO, encima del mapa: cajas que se arrastran, líneas entre ellas, el cierre de cada paso y lo que lo abre.\nSe cierra con «Cerrar editor», en su cabecera.")
 
 
 func _elegir_receta(nombre: String) -> bool:
@@ -4184,7 +4368,7 @@ func _poner_receta_desde_fuera(r: Dictionary, nombre: String) -> bool:
 	var vieja: Dictionary = _receta_actual()
 	var forma: bool = EditorRecorrido.firma_forma(r) != EditorRecorrido.firma_forma(vieja)
 	if forma and not _plano.is_empty():
-		_decir("El plano está fijado: suéltalo (botón «Plano fijado», abajo) para cambiar de receta.")
+		_decir("La forma está bloqueada: desbloquéala (botón «Forma bloqueada», abajo) para cambiar de receta.")
 		_refrescar_receta_ui()
 		return false
 	_editor.poner_receta(r, true)
@@ -4520,7 +4704,7 @@ func _seccion_lugares(cat: Dictionary) -> void:
 		_lista_puzles.add_child(_rotulo_pz("Con «Recorrido», los lugares se ponen como cajas «Lugar único» en el editor del recorrido.", Color(0.75, 0.75, 0.75), 12))
 		return
 	if lugares.is_empty():
-		_lista_puzles.add_child(_rotulo_pz("No hay ninguno en el catálogo (plantillas con «; tipo lugar»).", Color(0.75, 0.75, 0.75), 12))
+		_lista_puzles.add_child(_rotulo_pz("No hay ninguno en el catálogo (lugares con «; tipo lugar» en su texto).", Color(0.75, 0.75, 0.75), 12))
 		return
 	_lista_puzles.add_child(_rotulo_pz("Sitios hechos a mano (la cárcel…): no se reparten solos ni se repiten. Elige la sala donde va; si se le queda pequeña, se excava la roca de alrededor (y si ni así cabe, lo dice el aviso amarillo de la derecha).", Color(0.75, 0.75, 0.75), 12))
 	var puestos_l: Dictionary = {}
@@ -4557,7 +4741,7 @@ func _seccion_lugares(cat: Dictionary) -> void:
 			ob.set_item_metadata(ob.item_count - 1, int(s["id"]))
 			ob.set_item_tooltip(ob.item_count - 1, ("Cabe: la sala mide %d × %d y el lugar %d × %d." if cabe else
 				"La sala mide %d × %d y el lugar %d × %d: se excavará la roca de alrededor (si ni así cabe, no se pone y lo dice).") % [r.size.x, r.size.y, tl.x, tl.y])
-		ob.tooltip_text = "Elige la sala donde va este lugar. Solo salen las salas libres (y la suya)."
+		ob.tooltip_text = "Elige la sala donde va este lugar. Solo salen las salas corrientes (y la suya)."
 		var cid_l: String = cid
 		ob.item_selected.connect(func(i: int) -> void:
 			var sala: int = int(ob.get_item_metadata(i))
@@ -4821,3 +5005,606 @@ func _escribir_marcados() -> Dictionary:
 	_regen_marcados = {}
 	_pintar_regen()
 	return res
+
+
+# =====================================================================================================================
+#  Paso 1b (3/12): la ficha al pasar el ratón, la leyenda detrás de «?» y los iconos por familia y elemento
+#  (docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md, principio 5). `describir_en` es la descripción ESTRUCTURADA de una casilla: la usan la ficha
+#  (`texto_ficha`), la línea de abajo (`texto_corto`) y, en el paso 3, el inspector de la selección. Nada de esto cambia el mapa.
+# =====================================================================================================================
+
+## Los cierres del mapa (en la ficha y en la leyenda van aparte de los objetos).
+const CIERRES_MAPA: Array[String] = ["puerta", "puente", "puerta_llave", "cerrojo"]
+## Lo que pone la receta (no el reparto) cuando hay una activa: el tesoro, la llave y su puerta, las barreras de sus uniones, las salidas y llegadas y el inicio.
+const RECETA_PONE: Array[String] = ["cofre_tesoro", "cofre_llave", "puerta_llave", "puerta", "puente", "salida", "entrada", "inicio"]
+## Letra del plano → [nombre, color de la muestra de la leyenda]. Lo que no está aquí (las letras de los objetos: S, W, T…) es suelo.
+const TERRENOS: Dictionary = {
+	"#": ["pared", C_MURO], ".": ["suelo", C_SUELO], "~": ["agua honda", C_AGUA], "c": ["cauce (se llena o se vacía)", Color(0.45, 0.78, 0.95)],
+	"g": ["camino de tierra", Color(0.66, 0.5, 0.32)], "R": ["losas", Color(0.62, 0.66, 0.78)], ",": ["hierba", Color(0.62, 0.78, 0.45)],
+	"v": ["hierba alta (arde)", Color(0.4, 0.62, 0.3)], " ": ["precipicio (sin suelo: se cruza con el puente de tierra)", Color(0.06, 0.05, 0.05)],
+}
+
+
+## Tras regenerar: las líneas `; pieza` por id y la clave de icono de cada objeto (la vista dibuja con ellas).
+func _calcular_iconos() -> void:
+	_lineas_id = {}
+	for l in _mapa.get("lineas", []):
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza":
+			var claves: Dictionary = {}
+			for k in range(5, t.size()):
+				var kv: PackedStringArray = t[k].split("=", true, 1)
+				if kv.size() == 2:
+					claves[kv[0]] = kv[1]
+			_lineas_id[t[1]] = {"pieza": t[2], "claves": claves, "c": Vector2i(t[3].to_int(), t[4].to_int())}
+	_iconos_obj = []
+	for o in _mapa.get("objetos", []):
+		_iconos_obj.append(clave_icono(o))
+	if _vista != null:
+		_vista.iconos_obj = _iconos_obj
+
+
+## La clave de icono de un objeto del mapa: su tipo o, si la línea de su pieza lo dice, su VARIANTE (ICONOS_VARIANTES: limo de agua, jabalí con barda de madera…).
+func clave_icono(o: Dictionary) -> String:
+	var tipo: String = String(o["tipo"])
+	var l: Dictionary = _lineas_id.get(String(o.get("id", "")), {})
+	if l.is_empty():
+		return tipo
+	var cl: Dictionary = l["claves"]
+	match String(l["pieza"]):
+		"limo":
+			var cor: String = String(cl.get("coraza", ""))
+			if cor == "brasa" or cor == "barro":
+				return "limo_" + cor
+			if String(cl.get("grande", "")) == "si":
+				return "limo_grande"
+			if ["fuego", "agua", "tierra"].has(String(cl.get("elemento", ""))):
+				return "limo_" + String(cl["elemento"])
+		"verraco":
+			if ["piedra", "madera"].has(String(cl.get("barda", ""))):
+				return "verraco_" + String(cl["barda"])
+		"goblin_coraza":
+			if ["barro", "brasa"].has(String(cl.get("coraza", ""))):
+				return "goblin_coraza_" + String(cl["coraza"])
+	return tipo
+
+
+func _clave_obj(i: int) -> String:
+	return String(_iconos_obj[i]) if i < _iconos_obj.size() else String(_mapa["objetos"][i]["tipo"])
+
+
+func _es_enemigo(clave: String) -> bool:
+	return ICONOS_VARIANTES.has(clave) or TIPOS_ENEMIGO.has(clave) or clave.begins_with("trampa_")
+
+
+## El nombre corto de una clave de icono («Limo de agua», «Goblin con escudo», «Contador de braseros»): sin el paréntesis de los títulos largos.
+func _nombre_icono(clave: String) -> String:
+	if Generador.ENEMIGOS.has(clave):
+		return String(Generador.ENEMIGOS[clave]["titulo"]).split(" (")[0]
+	return _mayus(String(Vista.icono_de(clave)[3]).split(" (")[0])
+
+
+func _minus(s: String) -> String:
+	return s.substr(0, 1).to_lower() + s.substr(1)
+
+
+## La sala de una casilla (-1 = pasillo o fuera de las salas).
+func _sala_en(c: Vector2i) -> int:
+	if _gen != null:
+		return int(_gen.sala_en(c))
+	for s in _mapa.get("salas", []):
+		if (s["rect"] as Rect2i).has_point(c):
+			return int(s["id"])
+	return -1
+
+
+func _de_sala(c: Vector2i) -> String:
+	var sid: int = sala_de_casilla(c)
+	return ("de la sala %d" % sid) if sid >= 0 else "del pasillo"
+
+
+## La sala a la que pertenece lo que hay en `c`: la de su puzle si es una pieza (aunque quede en el borde, fuera del rectángulo), o la de la casilla.
+func sala_de_casilla(c: Vector2i) -> int:
+	for o in _mapa.get("objetos", []):
+		if (o["c"] as Vector2i) == c:
+			var sid: int = _sala_de_pieza(String(o.get("id", "")))
+			if sid >= 0:
+				return sid
+	return _sala_en(c)
+
+
+## El prefijo de las piezas que el generador estampó en una sala: el de su puzle (`inst`) o, en la sala del ACTIVADOR de un paso cerrado (que no guarda
+## `inst`), «cats<sala>» (así nombra el generador sus piezas). "" = ninguno.
+func _inst_de(s: Dictionary) -> String:
+	if String(s.get("inst", "")) != "":
+		return String(s["inst"])
+	return ("cats%d" % int(s["id"])) if bool(s.get("activador", false)) else ""
+
+
+## La sala de una pieza por su id (-1 si no es pieza de ninguna sala).
+func _sala_de_pieza(id: String) -> int:
+	if id == "":
+		return -1
+	for s in _mapa.get("salas", []):
+		var iv: String = _inst_de(s)
+		if iv != "" and (id == iv or id.begins_with(iv + "_")):
+			return int(s["id"])
+	return -1
+
+
+## ¿El mapa que se ve sigue una receta? (con receta, la sala del nodo i es la sala i: ver `_salas_de_receta` del generador)
+func _receta_activa() -> bool:
+	if _gen == null:
+		return false
+	var rec: Variant = _gen.get("_rec")
+	return rec is Dictionary and bool((rec as Dictionary).get("activa", false))
+
+
+## La caja de la receta que dio la sala `sid` ({} = ninguna o sin receta).
+func _caja_de_sala(sid: int) -> Dictionary:
+	if sid < 0 or not _receta_activa():
+		return {}
+	for nd in (_gen.get("_rec") as Dictionary).get("nodos", []):
+		if int((nd as Dictionary).get("i", -1)) == sid:
+			return nd
+	return {}
+
+
+## Lo que hay bajo una casilla, por prioridad: objeto o pieza > puerta o cierre > sala > terreno. Campos (siempre todos):
+##   c · clase (objeto | cierre | sala | terreno | fuera) · nombre · icono (clave de icono) · sala (-1 = pasillo) · origen (automatico | receta | mano) ·
+##   origen_dicho · enlaces (lo que lo une a otra cosa) · detalle (líneas de más) · terreno (lo que es la casilla) · pintada (retocada a mano) ·
+##   y de una sala: papel · puzle · validacion (✔ ✎ ○) · fijada · vacia · tirada · reflejada · enemigos.
+func describir_en(c: Vector2i) -> Dictionary:
+	var d: Dictionary = {"c": c, "clase": "fuera", "nombre": "", "icono": "", "sala": -1, "origen": "", "origen_dicho": "", "enlaces": PackedStringArray(),
+		"detalle": PackedStringArray(), "terreno": "", "pintada": false, "papel": "", "puzle": "", "validacion": "", "fijada": false, "vacia": false, "tirada": 0,
+		"reflejada": false, "enemigos": 0}
+	if _mapa.is_empty() or c.x < 0 or c.y < 0 or c.x >= int(_mapa["ancho"]) or c.y >= int(_mapa["alto"]):
+		return d
+	var ch: String = (_mapa["filas"] as PackedStringArray)[c.y][c.x]
+	d["terreno"] = String((TERRENOS.get(ch, TERRENOS["."]) as Array)[0])
+	d["pintada"] = _retoques.has(c)
+	d["sala"] = _sala_en(c)
+	# 1 · Un objeto (los cierres solo si no hay otra cosa en la casilla).
+	var objs: Array = _mapa["objetos"]
+	var elegido: int = -1
+	var cierre: int = -1
+	for i in range(objs.size()):
+		if (objs[i]["c"] as Vector2i) != c:
+			continue
+		if CIERRES_MAPA.has(_clave_obj(i)):
+			cierre = i if cierre < 0 else cierre
+		elif elegido < 0:
+			elegido = i
+	if elegido < 0:
+		elegido = cierre
+	if elegido >= 0:
+		_describir_objeto(elegido, d)
+		return d
+	# 2 · Una puerta sin pieza.
+	for pu in _mapa["puertas"]:
+		if (pu["c"] as Vector2i) == c:
+			d["clase"] = "cierre"
+			d["nombre"] = {"paso": "Puerta abierta (un paso entre salas)", "cerrojo": "Puerta que se cierra al entrar (cerrojo)", "llave": "Puerta con llave"}.get(String(pu["tipo"]), "Puerta")
+			d["icono"] = "paso"
+			d["origen"] = "receta" if _receta_activa() else "automatico"
+			d["origen_dicho"] = "receta: una unión del recorrido" if _receta_activa() else "automático"
+			return d
+	# 3 · Una sala (no en su pared).
+	if int(d["sala"]) >= 0 and ch != "#":
+		_describir_sala(int(d["sala"]), d)
+		return d
+	# 4 · El terreno.
+	d["clase"] = "terreno"
+	d["nombre"] = _mayus(String(d["terreno"]))
+	d["origen"] = "mano" if bool(d["pintada"]) else "automatico"
+	d["origen_dicho"] = ("pintada a mano (%s)" % String((TERRENOS.get(String(_retoques[c]), ["?"]) as Array)[0])) if bool(d["pintada"]) else "del generador"
+	return d
+
+
+func _describir_objeto(i: int, d: Dictionary) -> void:
+	var o: Dictionary = _mapa["objetos"][i]
+	var clave: String = _clave_obj(i)
+	var c: Vector2i = o["c"]
+	var id: String = String(o.get("id", ""))
+	var sid: int = int(d["sala"])
+	# Una pieza de un puzle es de la sala cuyo `inst` lleva en su id (una placa o un contador pueden quedar en el borde, fuera del rectángulo de la sala).
+	if _sala_de_pieza(id) >= 0:
+		sid = _sala_de_pieza(id)
+		d["sala"] = sid
+	var s: Dictionary = _sala_por_id(sid)
+	var inst: String = _inst_de(s)
+	var de_puzle: bool = inst != "" and (id == inst or id.begins_with(inst + "_"))
+	var de_camp: bool = id.begins_with("camp") and String(s.get("rol", "")) == "campamento"
+	d["clase"] = "cierre" if CIERRES_MAPA.has(clave) else "objeto"
+	d["icono"] = clave
+	var nombre: String = _nombre_objeto(o, clave)
+	if de_puzle:
+		var cid: String = String((_mapa["puzles"] as Dictionary).get(sid, ""))
+		var cat: Dictionary = Catalogo.todos()
+		var que: String = "Lugar" if cat.has(cid) and Catalogo.es_lugar(cat[cid]) else "Puzle"
+		var marca: String = (String(Catalogo.MARCA_VALIDACION.get(String(cat[cid].get("validacion", "pendiente")), "○")) + " ") if cat.has(cid) else ""
+		# La sala del activador de un paso cerrado no guarda qué plantilla lleva: se dice qué es.
+		var titulo: String = _titulo_puzle(cid) if cid != "" else "el activador de un paso cerrado"
+		if _es_enemigo(clave) or clave.begins_with("cofre"):
+			(d["detalle"] as PackedStringArray).append("del %s %s«%s»" % [que.to_lower(), marca, titulo])
+		else:
+			var local: String = id.substr(inst.length() + 1) if id.length() > inst.length() + 1 else ""
+			var pieza: String = ("pieza «%s»" % local) if local != "" else ("letra «%s» de su plano" % String(o.get("txt", "?")))
+			nombre = "%s: %s%s · %s" % [que, marca, titulo, pieza]
+			if clave != "catalogo":
+				(d["detalle"] as PackedStringArray).append(_nombre_icono(clave))
+	elif de_camp:
+		(d["detalle"] as PackedStringArray).append("del campamento goblin")
+	d["nombre"] = nombre
+	var org: Array = _origen_objeto(o, clave, sid, de_puzle or de_camp)
+	d["origen"] = org[0]
+	d["origen_dicho"] = org[1]
+	d["enlaces"] = _enlaces_de(c, clave, id, sid, inst if de_puzle else "")
+
+
+## El nombre legible de un objeto: el de su icono (o variante) y, en un cofre, su premio; en una salida, a dónde lleva.
+func _nombre_objeto(o: Dictionary, clave: String) -> String:
+	var id: String = String(o.get("id", ""))
+	var cl: Dictionary = (_lineas_id.get(id, {}) as Dictionary).get("claves", {})
+	match clave:
+		"cofre_tesoro", "cofre_comun", "cofre_epico", "cofre_legendario":
+			var premio: String = _premio_objeto(o, cl)
+			return _nombre_icono(clave) + ((" · premio: " + premio) if premio != "" else "")
+		"cofre_llave":
+			return "Cofre de la llave (la de la puerta del tesoro)"
+		"salida":
+			return "Salida a " + (String(cl["a"]) if String(cl.get("a", "")) != "" else "otro nivel")
+		"entrada":
+			return "Llegada «%s» (por aquí se entra viniendo de otro nivel)" % id
+		"catalogo":
+			return "Pieza «%s»" % String(o.get("txt", "?"))
+	return _nombre_icono(clave)
+
+
+func _premio_objeto(o: Dictionary, cl: Dictionary) -> String:
+	if o.has("anadido") and int(o["anadido"]) < _anadidos.size() and String(_anadidos[int(o["anadido"])].get("que", "")) == "cofre":
+		var a: Dictionary = _anadidos[int(o["anadido"])]
+		var pr_a: Variant = (Generador.COFRES.get(String(a["tipo"]), {}) as Dictionary).get("premios")
+		if not (pr_a is Dictionary and (pr_a as Dictionary).has(String(a.get("premio", "")))) and String(a.get("da", "")) != "":
+			return _da_dicho(String(a["da"])) + " (sorteado)"          # (un cofre común: lo sorteado, dicho como los demás)
+		return _premio_dicho(a)
+	var da: String = String(cl.get("da", ""))
+	if da == "":
+		return ""
+	for calidad in Generador.COFRES:
+		var pr: Variant = Generador.COFRES[calidad]["premios"]
+		if pr is Dictionary and (pr as Dictionary).has(da):
+			return String(pr[da])
+	return _da_dicho(da)
+
+
+## «oro:20+pocion:1» → «20 de oro + 1 × pocion».
+func _da_dicho(da: String) -> String:
+	var partes: PackedStringArray = PackedStringArray()
+	for t in da.split("+", false):
+		var kv: PackedStringArray = t.split(":")
+		var n: String = kv[1] if kv.size() > 1 else ""
+		match kv[0]:
+			"oro":
+				partes.append("%s de oro" % n)
+			"tabla":
+				partes.append("una tirada de la tabla «%s»" % n.replace("_", " "))
+			"glifo":
+				partes.append("el glifo «%s»" % n)
+			_:
+				partes.append(("%s × %s" % [n, kv[0].replace("_", " ")]) if n != "" else kv[0].replace("_", " "))
+	return " + ".join(partes)
+
+
+## Quién puso un objeto: [automatico | receta | mano, dicho]. `de_sala`: es contenido de su sala (pieza de un puzle o de un campamento): manda quien decidió la sala.
+func _origen_objeto(o: Dictionary, clave: String, sid: int, de_sala: bool) -> Array:
+	var c: Vector2i = o["c"]
+	if o.has("anadido"):
+		return ["mano", "a mano: añadido"]
+	for k in _movidos:
+		if (_movidos[k] as Vector2i) == c:
+			return ["mano", "a mano: movido (el generador lo puso en (%d, %d))" % [(k as Vector2i).x, (k as Vector2i).y]]
+	if de_sala:
+		if _puzles.has(sid):
+			return ["mano", "a mano: puzle puesto en la sala (pincel, pestaña «Puzles» o panel de la sala)"]
+		var caja: Dictionary = _caja_de_sala(sid)
+		if ["puzle", "lugar", "jefe", "campamento"].has(String(caja.get("tipo", ""))):
+			return ["receta", "receta: caja «%s»%s" % [String(caja["id"]), " (puzle elegido por filtro)" if String(caja["tipo"]) == "puzle" and String(caja.get("plantilla", "")) == "" else ""]]
+		if (_par.get("salas_fijas", {}) as Dictionary).has(str(sid)):
+			return ["mano", "a mano: sala fijada (su contenido ya no cambia)"]
+		return ["automatico", "automático (reparto)"]
+	if _receta_activa():
+		var caja2: Dictionary = _caja_de_sala(sid)
+		if RECETA_PONE.has(clave) or (clave == "cerrojo" and String(caja2.get("tipo", "")) == "combate"):
+			return ["receta", "receta: " + (("caja «%s»" % String(caja2["id"])) if not caja2.is_empty() else "una unión del recorrido")]
+	return ["automatico", "automático"]
+
+
+## El nombre corto de lo que hay en una casilla (para los enlaces: «contador de braseros»).
+func _nombre_en(c: Vector2i) -> String:
+	var objs: Array = _mapa["objetos"]
+	for i in range(objs.size()):
+		if (objs[i]["c"] as Vector2i) == c:
+			var cl: String = _clave_obj(i)
+			return _minus("pieza de un puzle" if cl == "catalogo" else _nombre_icono(cl))
+	return "algo"
+
+
+## Lo que une un objeto a otras cosas: lo que lo abre o lo hace aparecer, lo que él abre o hace aparecer, lo que abre su puzle, la tumba del mouro…
+func _enlaces_de(c: Vector2i, clave: String, id: String, sid: int, inst: String) -> PackedStringArray:
+	var res: PackedStringArray = PackedStringArray()
+	var vencer: Dictionary = {}                  # nombre → cuántos (los enemigos de los que depende un cofre)
+	var salas_v: Dictionary = {}
+	for en in _mapa.get("enlaces", []):
+		var de: Vector2i = en["de"]
+		var a: Vector2i = en["a"]
+		var ap: bool = bool(en.get("aparece", false))
+		var pz: bool = bool(en.get("puzle", false))
+		var mano: String = " (enlace cambiado a mano)" if _enlaces.has(String(en.get("a_id", ""))) else ""
+		if a == c:
+			if ap and pz:
+				res.append("aparece al resolver: el puzle %s" % _de_sala(de))
+			elif ap:
+				var nm: String = _nombre_en(de)
+				vencer[nm] = int(vencer.get(nm, 0)) + 1
+				salas_v[_de_sala(de)] = true
+			elif de.x < 0:
+				res.append("¡sin enlazar! nada la abre (pincel «enlazar»)")
+			else:
+				res.append("la abre: %s %s%s" % [_nombre_en(de), _de_sala(de), mano])
+		elif de == c:
+			if ap:
+				res.append("al %s aparece: %s %s" % ["resolverlo" if pz else "vencerlo", _nombre_en(a), _de_sala(a)])
+			else:
+				res.append("abre: %s %s%s" % [_nombre_en(a), _de_sala(a), mano])
+		elif inst != "" and (String(en.get("de_id", "")).begins_with(inst + "_") or (pz and _sala_en(de) == sid)):
+			res.append(("al resolver su puzle aparece: %s %s" if ap else "su puzle abre: %s %s") % [_nombre_en(a), _de_sala(a)])
+	if not vencer.is_empty():
+		var partes: PackedStringArray = PackedStringArray()
+		for nm in vencer:
+			partes.append(("%d × %s" % [int(vencer[nm]), nm]) if int(vencer[nm]) > 1 else String(nm))
+		res.append("aparece al vencer a: %s %s" % [", ".join(partes), " y ".join(PackedStringArray(salas_v.keys()))])
+	if clave == "cerrojo":
+		res.append("se abre al vencer a los enemigos de su sala")
+	var cl: Dictionary = (_lineas_id.get(id, {}) as Dictionary).get("claves", {})
+	if cl.has("mamoa") and _lineas_id.has(String(cl["mamoa"])):
+		var cm: Vector2i = _lineas_id[String(cl["mamoa"])]["c"]
+		res.append("su mámoa (tápala y no vuelve) está en (%d, %d)" % [cm.x, cm.y])
+	if clave == "mamoa":
+		for oid in _lineas_id:
+			if String((_lineas_id[oid]["claves"] as Dictionary).get("mamoa", "")) == id:
+				var cmo: Vector2i = _lineas_id[oid]["c"]
+				res.append("tumba del mouro de (%d, %d)" % [cmo.x, cmo.y])
+	return res
+
+
+## Lo que la ficha de la casilla `c` no debe tapar: la sala entera si lo que describe es la sala; si no, la casilla.
+func _zona_ficha(c: Vector2i) -> Rect2:
+	var d: Dictionary = describir_en(c)
+	if String(d["clase"]) == "sala":
+		var r: Rect2i = _sala_por_id(int(d["sala"]))["rect"]
+		return Rect2(_vista.origen + Vector2(r.position) * _vista.escala, Vector2(r.size) * _vista.escala)
+	return _vista.rect_de_celda(c)
+
+
+func _describir_sala(sid: int, d: Dictionary) -> void:
+	var s: Dictionary = _sala_por_id(sid)
+	var info: Dictionary = _info_sala(sid)
+	d["clase"] = "sala"
+	d["nombre"] = "Sala %d%s" % [sid, " (claro del bosque)" if String(_par.get("algoritmo", "")) == "bosque" else ""]
+	# El título de la sala, si no es el mismo que el de su puzle (el generador les pone a las salas de puzle el título de su puzle).
+	if String(s.get("titulo", "")) != "" and String(s["titulo"]) != _titulo_puzle(String(info["puzle"])):
+		d["nombre"] = String(d["nombre"]) + " «%s»" % String(s["titulo"])
+	d["papel"] = String(info["papel"])
+	var pz: String = String(info["puzle"])
+	if pz != "":
+		var cat: Dictionary = Catalogo.todos()
+		d["puzle"] = _titulo_puzle(pz)
+		d["validacion"] = String(Catalogo.MARCA_VALIDACION.get(String(cat[pz].get("validacion", "pendiente")), "○")) if cat.has(pz) else ""
+	elif bool(s.get("activador", false)):
+		d["puzle"] = "el activador de un paso cerrado (lo reparte el dado de barreras)"
+	d["fijada"] = bool(info["fija"])
+	d["vacia"] = bool(info["vacia"])
+	d["tirada"] = int(info["tirada"])
+	var esp: Variant = _mapa.get("espejos", {})
+	d["reflejada"] = esp is Dictionary and bool((esp as Dictionary).get(sid, false))
+	var n: int = 0
+	var objs: Array = _mapa["objetos"]
+	for i in range(objs.size()):
+		if _es_enemigo(_clave_obj(i)) and (s["rect"] as Rect2i).has_point(objs[i]["c"]) and _sala_en(objs[i]["c"]) == sid:
+			n += 1
+	d["enemigos"] = n
+	# Quién la decidió: la receta (su caja) y, encima, lo que se haya hecho a mano.
+	var partes: PackedStringArray = PackedStringArray()
+	var org: String = "automatico"
+	var caja: Dictionary = _caja_de_sala(sid)
+	if not caja.is_empty():
+		org = "receta"
+		partes.append("receta: caja «%s»" % String(caja["id"]))
+	var mano: PackedStringArray = PackedStringArray()
+	if _puzles.has(sid):
+		mano.append("puzle puesto a mano")
+	if bool(d["fijada"]):
+		mano.append("fijada")
+	if bool(d["vacia"]):
+		mano.append("dejada vacía")
+	if int(d["tirada"]) != 0:
+		mano.append("dado propio")
+	if _par.get("espejos") is Dictionary and (_par["espejos"] as Dictionary).has(str(sid)):
+		mano.append("reflejo elegido")
+	if not mano.is_empty():
+		org = "mano"
+		partes.append("a mano: " + ", ".join(mano))
+	if partes.is_empty():
+		partes.append("automático")
+	d["origen"] = org
+	d["origen_dicho"] = "; ".join(partes)
+
+
+## El texto de la ficha (varias líneas; la última, la casilla, va en gris). "" = nada que contar (fuera del mapa).
+func texto_ficha(d: Dictionary) -> String:
+	if String(d.get("clase", "fuera")) == "fuera":
+		return ""
+	var c: Vector2i = d["c"]
+	var l: PackedStringArray = PackedStringArray()
+	var donde: String = ("sala %d" % int(d["sala"])) if int(d["sala"]) >= 0 else "pasillo"
+	match String(d["clase"]):
+		"objeto", "cierre":
+			l.append(String(d["nombre"]))
+			for x in d["detalle"]:
+				l.append(String(x))
+			l.append("en la %s · puesto: %s" % [donde, String(d["origen_dicho"])] if int(d["sala"]) >= 0 else "en un pasillo · puesto: %s" % String(d["origen_dicho"]))
+			for e in d["enlaces"]:
+				l.append("→ " + String(e))
+		"sala":
+			l.append("%s · %s" % [String(d["nombre"]), String(d["papel"])])
+			if String(d["puzle"]) != "":
+				l.append("puzle: %s%s" % [(String(d["validacion"]) + " ") if String(d["validacion"]) != "" else "", String(d["puzle"])])
+			var est: PackedStringArray = PackedStringArray()
+			if bool(d["fijada"]):
+				est.append("fijada")
+			if bool(d["vacia"]):
+				est.append("vacía")
+			if int(d["tirada"]) != 0:
+				est.append("dado propio (tirada %d)" % int(d["tirada"]))
+			if bool(d["reflejada"]):
+				est.append("reflejada (este ↔ oeste)")
+			if not est.is_empty():
+				l.append(", ".join(est))
+			l.append(_pl(int(d["enemigos"]), "enemigo", "enemigos") if int(d["enemigos"]) > 0 else "sin enemigos")
+			l.append("decide: " + String(d["origen_dicho"]))
+			if String(d["terreno"]) != "suelo" or bool(d["pintada"]):
+				l.append("casilla: %s%s" % [String(d["terreno"]), " (pintada a mano)" if bool(d["pintada"]) else ""])
+		"terreno":
+			l.append(String(d["nombre"]))
+			l.append("en la " + donde if int(d["sala"]) >= 0 else "fuera de las salas")
+			l.append(String(d["origen_dicho"]))
+	l.append("(%d, %d)" % [c.x, c.y])
+	return "\n".join(l)
+
+
+## Lo mismo en una línea, para la barra de abajo.
+func texto_corto(d: Dictionary) -> String:
+	if String(d.get("clase", "fuera")) == "fuera":
+		return ""
+	var c: Vector2i = d["c"]
+	var partes: PackedStringArray = PackedStringArray(["(%d, %d)" % [c.x, c.y]])
+	match String(d["clase"]):
+		"sala":
+			partes.append("%s · %s" % [String(d["nombre"]), String(d["papel"])])
+			partes.append(String(d["terreno"]))
+		"terreno":
+			partes.append(String(d["nombre"]))
+			partes.append(("sala %d" % int(d["sala"])) if int(d["sala"]) >= 0 else "pasillo")
+		_:
+			partes.append(String(d["nombre"]))
+			partes.append(("sala %d" % int(d["sala"])) if int(d["sala"]) >= 0 else "pasillo")
+			partes.append(String(d["origen_dicho"]))
+	if bool(d["pintada"]):
+		partes.append("pintada a mano")
+	return " · ".join(partes)
+
+
+# --- la leyenda, detrás de «?» ---
+
+func _mostrar_leyenda(si: bool) -> void:
+	if _panel_leyenda == null:
+		return
+	_panel_leyenda.visible = si
+	if _btn_leyenda != null:
+		_btn_leyenda.set_pressed_no_signal(si)
+	_refrescar_leyenda()
+
+
+## Lo que la leyenda lista: SOLO lo que hay en el mapa que se ve, por grupos (salas · enemigos · objetos · cierres · terreno). Cada entrada:
+## {clave, modo (icono | sala | terreno | marca), nombre, y ic o color y letra}. La clave de un objeto es su clave de icono.
+func leyenda_presente() -> Dictionary:
+	var g: Dictionary = {"salas": [], "enemigos": [], "objetos": [], "cierres": [], "terreno": []}
+	if _mapa.is_empty():
+		return g
+	var vistos: Dictionary = {}
+	var corriente: bool = false
+	for s in _mapa["salas"]:
+		var rol: String = String(s["rol"])
+		if not ROLES.has(rol):
+			corriente = true
+		elif not vistos.has("rol:" + rol):
+			vistos["rol:" + rol] = true
+			(g["salas"] as Array).append({"clave": "rol:" + rol, "modo": "sala", "color": ROLES[rol][1], "nombre": "sala: " + String(ROLES[rol][0])})
+	if corriente:
+		(g["salas"] as Array).append({"clave": "rol:", "modo": "sala", "color": Color(0.62, 0.6, 0.56), "nombre": "sala corriente (sin papel)"})
+	var est: Dictionary = _vista.estado_salas if _vista != null else {}
+	var hay: Dictionary = {}
+	for e in est.values():
+		hay["fija"] = bool(hay.get("fija", false)) or bool(e.get("fija", false))
+		hay["vacia"] = bool(hay.get("vacia", false)) or bool(e.get("vacia", false))
+		hay["tirada"] = bool(hay.get("tirada", false)) or int(e.get("tirada", 0)) != 0
+	var esp: Variant = _mapa.get("espejos", {})
+	hay["espejo"] = esp is Dictionary and (esp as Dictionary).values().has(true)
+	for m in [["fija", "■", Color(0.95, 0.78, 0.3), "candado: sala fijada"], ["vacia", "▨", Color(0.55, 0.5, 0.44), "rayado: sala vacía"],
+			["tirada", "●", Color(0.95, 0.35, 0.75), "punto: sala con dado propio"], ["espejo", "↔", Color(0.35, 0.85, 0.65), "sala con su puzle reflejado (este ↔ oeste)"]]:
+		if bool(hay.get(m[0], false)):
+			(g["salas"] as Array).append({"clave": "estado:" + String(m[0]), "modo": "marca", "letra": m[1], "color": m[2], "nombre": m[3]})
+	for i in range((_mapa["objetos"] as Array).size()):
+		var clave: String = _clave_obj(i)
+		if vistos.has(clave):
+			continue
+		vistos[clave] = true
+		var grupo: String = "cierres" if CIERRES_MAPA.has(clave) else ("enemigos" if _es_enemigo(clave) else "objetos")
+		(g[grupo] as Array).append({"clave": clave, "modo": "icono", "ic": Vista.icono_de(clave), "nombre": _minus(_nombre_icono(clave))})
+	for pu in _mapa["puertas"]:
+		if String(pu["tipo"]) == "paso" and not vistos.has("paso"):
+			vistos["paso"] = true
+			(g["cierres"] as Array).append({"clave": "paso", "modo": "terreno", "color": Color(0.5, 0.33, 0.18), "nombre": "puerta abierta (traviesa marrón)"})
+	for en in _mapa.get("enlaces", []):
+		var k: String = "enlace:" + ("suelto" if (en["de"] as Vector2i).x < 0 else ("aparece" if bool(en.get("aparece", false)) else ("llave" if bool(en.get("fijo", false)) else "abre")))
+		if vistos.has(k):
+			continue
+		vistos[k] = true
+		var dicho: Dictionary = {"enlace:suelto": ["○", Color(1.0, 0.2, 0.15), "círculo rojo: puerta o puente sin enlazar"],
+			"enlace:aparece": ["→", Color(0.35, 0.9, 0.45), "flecha verde: lo que hace aparecer un cofre"],
+			"enlace:llave": ["→", Color(0.75, 0.55, 0.95), "flecha morada: el cofre de la llave y su puerta"],
+			"enlace:abre": ["→", Color(1.0, 0.82, 0.2), "flecha amarilla: el activador y lo que abre"]}
+		(g["cierres"] as Array).append({"clave": k, "modo": "marca", "letra": dicho[k][0], "color": dicho[k][1], "nombre": dicho[k][2]})
+	if not (_mapa.get("movidos", {}) as Dictionary).is_empty():
+		(g["objetos"] as Array).append({"clave": "movido", "modo": "marca", "letra": "┄", "color": Color(0.1, 0.75, 0.85), "nombre": "raya azul: movido a mano (de dónde venía)"})
+	var letras: Dictionary = {}
+	for f in _mapa["filas"]:
+		for ch in String(f):
+			letras[ch] = true
+	for ch in ["#", ".", "~", "c", "g", "R", ",", "v", " "]:
+		if letras.has(ch) or (ch == "." and not letras.is_empty()):
+			(g["terreno"] as Array).append({"clave": "terreno:" + ch, "modo": "terreno", "color": TERRENOS[ch][1], "nombre": String(TERRENOS[ch][0])})
+	return g
+
+
+## Rehace el panel de la leyenda (solo si está abierto).
+func _refrescar_leyenda() -> void:
+	if _panel_leyenda == null:
+		return
+	_vaciar(_panel_leyenda)
+	if not _panel_leyenda.visible:
+		return
+	var cab: HBoxContainer = HBoxContainer.new()
+	var t: Label = _rotulo_pz("LEYENDA · solo lo que hay en este mapa", Color(0.95, 0.75, 0.35), 14)
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cab.add_child(t)
+	_boton(cab, "✕", func() -> void: _mostrar_leyenda(false), "Cierra la leyenda (vuelve a abrirse con «?», abajo).")
+	_panel_leyenda.add_child(cab)
+	var g: Dictionary = leyenda_presente()
+	var titulos: Dictionary = {"salas": "SALAS", "enemigos": "ENEMIGOS", "objetos": "OBJETOS", "cierres": "CIERRES Y ENLACES", "terreno": "TERRENO"}
+	for grupo in ["salas", "enemigos", "objetos", "cierres", "terreno"]:
+		var lista: Array = g[grupo]
+		if lista.is_empty():
+			continue
+		_panel_leyenda.add_child(_rotulo_pz(String(titulos[grupo]), Color(0.78, 0.68, 0.5), 11))
+		var flujo: HFlowContainer = HFlowContainer.new()
+		flujo.add_theme_constant_override("h_separation", 12)
+		for e in lista:
+			var f: HBoxContainer = HBoxContainer.new()
+			f.add_child(Muestra.new(String(e["modo"]), e.get("ic", []), e.get("color", Color.WHITE), String(e.get("letra", ""))))
+			var r: Label = _rotulo_pz(String(e["nombre"]), Color(0.9, 0.9, 0.88), 12)
+			r.autowrap_mode = TextServer.AUTOWRAP_OFF
+			f.add_child(r)
+			flujo.add_child(f)
+		_panel_leyenda.add_child(flujo)

@@ -50,6 +50,8 @@ func _hacer() -> void:
 	await _colores_y_letras()
 	await _fase2()
 	await _fase3()
+	await _paso1()
+	await _paso1b()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
@@ -204,8 +206,10 @@ func _abrir_mapa_antiguo() -> void:
 	var par: Dictionary = _ui.get("_par")
 	_ok(int(par["semilla"]) == int(par_guardado["semilla"]) and String(par["algoritmo"]) == String(par_guardado["algoritmo"]) and String(par["nombre"]) == String(par_guardado["nombre"]),
 		"abrir «%s» recupera semilla, algoritmo y nombre guardados" % elegido)
-	_ok((_control("ruinas_interior") as CheckBox).button_pressed and not (_control("ruinas_completas") as CheckBox).button_pressed,
-		"las casillas de ruinas salen con su valor de serie (interior sí, completas no)")
+	# 3/12: el valor de serie lo dice SERIE_RUINAS de la herramienta (otra sesión de hoy encendió `ruinas_completas` de serie, a petición de Pablo; antes era «no»).
+	var serie_r: Dictionary = _ui.get_script().get_script_constant_map()["SERIE_RUINAS"]
+	_ok((_control("ruinas_interior") as CheckBox).button_pressed == bool(serie_r["ruinas_interior"]) and (_control("ruinas_completas") as CheckBox).button_pressed == bool(serie_r["ruinas_completas"]),
+		"las casillas de ruinas salen con su valor de serie (interior %s, completas %s)" % ["sí" if bool(serie_r["ruinas_interior"]) else "no", "sí" if bool(serie_r["ruinas_completas"]) else "no"])
 	# Abrir no cambia nada: el texto que da la herramienta es el mismo que regenera el exportador a partir de los parámetros guardados en el archivo.
 	# (No se compara con el archivo tal cual: un mapa viejo puede salir distinto si el generador ha cambiado desde que se exportó.)
 	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(elegido))
@@ -745,13 +749,14 @@ func _fase1() -> void:
 	_ok(dados.size() == 7 and not (dados["enemigos"][0] as Button).disabled and not (_ui.get("_aviso_v") as Control).visible, "con v2 hay 7 dados por etapa encendidos y no sale el aviso de mapa antiguo")
 	_ok(String((dados["puzles"][0] as Button).tooltip_text).contains("barreras"), "la ayuda del dado de puzles avisa de que las barreras dependen de los puzles")
 	# 2 · el candado: fijarlo, y los controles de forma se apagan con su ayuda.
-	_ok(String((_ui.get("_btn_candado") as Button).text).contains("Plano libre") and String((_ui.get("_btn_semilla") as Button).text).begins_with("Otra semilla"), "al empezar: «Plano libre» y «Otra semilla»")
+	# 3/12 (paso 1): el candado se llama «Forma libre» / «Forma bloqueada» y el F5 es el dado de todo («⚄ Todo: otro mapa» / «⚄ Todo el contenido»).
+	_ok(String((_ui.get("_btn_candado") as Button).text).contains("Forma libre") and String((_ui.get("_btn_semilla") as Button).text).begins_with("⚄ Todo: otro mapa"), "al empezar: «Forma libre» y «⚄ Todo: otro mapa»")
 	(_ui.get("_btn_candado") as Button).pressed.emit()
 	await _asentar()
-	_ok(not (_ui.get("_plano") as Dictionary).is_empty() and String((_ui.get("_btn_candado") as Button).text).contains("Plano fijado"), "el botón del candado fija el plano y lo dice")
-	_ok(String((_ui.get("_btn_semilla") as Button).text).begins_with("Otra tirada de contenido"), "con el plano fijado, «Otra semilla» pasa a «Otra tirada de contenido»")
-	_ok(not (_control("ancho") as SpinBox).editable and (_control("algoritmo") as OptionButton).disabled and String(_control("semilla").tooltip_text).begins_with("El plano está fijado"),
-		"los controles de forma se apagan, con la ayuda «el plano está fijado…»")
+	_ok(not (_ui.get("_plano") as Dictionary).is_empty() and String((_ui.get("_btn_candado") as Button).text).contains("Forma bloqueada"), "el botón del candado bloquea la forma y lo dice («Forma bloqueada»)")
+	_ok(String((_ui.get("_btn_semilla") as Button).text).begins_with("⚄ Todo el contenido"), "con la forma bloqueada, el dado de todo pasa a «⚄ Todo el contenido»")
+	_ok(not (_control("ancho") as SpinBox).editable and (_control("algoritmo") as OptionButton).disabled and String(_control("semilla").tooltip_text).begins_with("La forma está bloqueada"),
+		"los controles de forma se apagan, con la ayuda «la forma está bloqueada…»")
 	_ok((_control("muros_interiores") as OptionButton).disabled, "…también los avanzados que cambian el plano (muros interiores)")
 	_ok(_filas() == filas0, "fijar el plano no cambia el mapa")
 	(_control("ancho") as SpinBox).value = 60
@@ -796,7 +801,7 @@ func _fase1() -> void:
 	await _asentar()
 	_ok(int(_ui.get("_sala_sel")) == sa and int(vista.get("sala_sel")) == sa, "un clic izquierdo con el pincel «ninguno» elige la sala (borde azul)")
 	var panel: String = _textos_de(_ui.get("_panel_sala"))
-	_ok(panel.contains("SALA %d" % sa) and panel.contains("Otra tirada") and panel.contains("Otro puzle") and panel.contains("Dejar vacía") and panel.contains("Fijar sala") and panel.contains("Jugar desde aquí"),
+	_ok(panel.contains("SALA %d" % sa) and panel.contains("⚄ Dado de la sala") and panel.contains("Otro puzle") and panel.contains("Dejar vacía") and panel.contains("Fijar sala") and panel.contains("Jugar desde aquí"),
 		"el panel «Sala N» tiene sus acciones")
 	# Clic derecho SIN arrastrar: su menú. Con arrastre: no (mueve la vista).
 	_ui.set("_menu_sala_id", -1)
@@ -919,7 +924,7 @@ func _fase1() -> void:
 	for k in ["semillas", "tiradas", "salas_fijas", "salas_vacias", "retoques_sin_sitio", "v"]:
 		igual = igual and var_to_str(par_abierto.get(k)) == var_to_str(par_antes.get(k))
 	_ok(igual, "abrir recupera semillas, tiradas, salas fijas y vacías, retoques sin sitio y `v` tal cual", "%s | %s" % [var_to_str(par_abierto.get("salas_fijas")), var_to_str(par_antes.get("salas_fijas"))])
-	_ok(not (_ui.get("_plano") as Dictionary).is_empty() and String((_ui.get("_btn_candado") as Button).text).contains("Plano fijado"), "…y el plano, con el candado cerrado como estaba")
+	_ok(not (_ui.get("_plano") as Dictionary).is_empty() and String((_ui.get("_btn_candado") as Button).text).contains("Forma bloqueada"), "…y el plano, con el candado cerrado como estaba («Forma bloqueada»)")
 	var t_ab: PackedStringArray = Exportador._sin_fecha(String((_ui.get("_texto") as TextEdit).text)).split("\n")
 	var t_ex: PackedStringArray = Exportador._sin_fecha(texto).split("\n")
 	var dif: String = ""
@@ -1187,7 +1192,7 @@ func _fase2() -> void:
 	_ok(not (_ui.get("_plano") as Dictionary).is_empty() and bool(ed.plano_fijado) and bool(ed._banner.visible), "con el plano fijado, el editor lo sabe y lo avisa arriba")
 	var r_antes: Dictionary = _receta_ui().duplicate(true)
 	_ok(String(ed.anadir_nodo("libre")) == "" and _iguales(_receta_ui(), r_antes), "…añadir una caja se rechaza (cambia la forma)")
-	_ok(String(ed._estado.text).contains("fijado"), "…y dice por qué")
+	_ok(String(ed._estado.text).contains("bloqueada"), "…y dice por qué («la forma está bloqueada…»)")
 	_ok(bool(ed.cambiar_nodo("pelea", "titulo", "La guardia")), "…cambiar un título sí se puede")
 	await _asentar()
 	_ok(String(_nodos_ui()[3].get("titulo", "")) == "La guardia" and not ((_ui.get("_mapa") as Dictionary)["plano"] as Dictionary).is_empty() and _errores_mapa().is_empty(),
@@ -1422,7 +1427,7 @@ func _fase3() -> void:
 	sel = _ui.get("_sel_espejo")
 	_ok(puesta_zz and sel.disabled and sel.tooltip_text.contains("espejo no"), "con una plantilla que no se refleja (`; espejo no`) el control queda apagado y dice por qué (sala %d)" % sz,
 		"puesta %s · %s · avisos %s · par %s" % [str(puesta_zz), sel.tooltip_text, str((_ui.get("_mapa") as Dictionary)["avisos"]), JSON.stringify(_ui.get("_par"))])
-	_ok(_textos_de(_ui.get("_panel_sala")).contains("Editar esta plantilla"), "…y el panel ofrece «Editar esta plantilla»")
+	_ok(_textos_de(_ui.get("_panel_sala")).contains("Abrir en el editor de plantillas"), "…y el panel ofrece «Abrir en el editor de plantillas»")
 	_ui.call("_accion_sala", sz, "quitar_puzle")
 	await _asentar()
 	# 3 · DIFICULTAD del reparto: 2..2 con «solo con dificultad» → solo la temporal (la única con `; dificultad 2`); 3..3 → ninguna; 1..5 sin «solo» → sin claves.
@@ -1669,3 +1674,381 @@ func _comprobar_desde_ui() -> void:
 		ed.call("pedir_cerrar")
 		if ed.visible:
 			(ed.get("_dlg_salir") as ConfirmationDialog).confirmed.emit()
+
+
+# =====================================================================================================================
+#  Pasos 1 y 1b (3/12, docs/ANALISIS_GENERADOR_USABILIDAD_2026-12-03.md): un nombre por cosa, controles que no mienten, la ficha, la leyenda y los iconos
+#  Sin ventana no se ve la ficha dibujada ni la leyenda (ver herramientas/captura_generador_ficha.gd); sí su texto, su sitio y cuándo sale.
+# =====================================================================================================================
+
+## Todo el texto que puede leer Pablo en un nodo y lo que cuelga de él (también lo oculto: pestañas, menús, diálogos, ayudas).
+func _textos_visibles(n: Node, acc: PackedStringArray) -> void:
+	if n is Label:
+		acc.append((n as Label).text)
+	if n is Button:
+		acc.append((n as Button).text)
+	if n is Control:
+		acc.append((n as Control).tooltip_text)
+	if n is LineEdit:
+		acc.append((n as LineEdit).placeholder_text)
+	if n is RichTextLabel:
+		acc.append((n as RichTextLabel).get_parsed_text())
+	if n is PopupMenu:
+		for i in (n as PopupMenu).item_count:
+			acc.append((n as PopupMenu).get_item_text(i))
+			acc.append((n as PopupMenu).get_item_tooltip(i))
+	if n is OptionButton:
+		for i in (n as OptionButton).item_count:
+			acc.append((n as OptionButton).get_item_text(i))
+			acc.append((n as OptionButton).get_item_tooltip(i))
+	if n is ItemList:
+		for i in (n as ItemList).item_count:
+			acc.append((n as ItemList).get_item_text(i))
+			acc.append((n as ItemList).get_item_tooltip(i))
+	if n is AcceptDialog:
+		acc.append((n as AcceptDialog).dialog_text)
+		acc.append((n as AcceptDialog).title)
+	if n is TabContainer:
+		for i in (n as TabContainer).get_tab_count():
+			acc.append((n as TabContainer).get_tab_title(i))
+	for h in n.get_children(true):
+		_textos_visibles(h, acc)
+
+
+## Los textos de la interfaz que dicen «nodo», «Sala libre» o «Plano libre» (lo que el paso 1 quita).
+func _textos_prohibidos(cuando: String) -> PackedStringArray:
+	var acc: PackedStringArray = PackedStringArray()
+	_textos_visibles(_ui, acc)
+	var re: RegEx = RegEx.create_from_string("(?i)\\bnodos?\\b")
+	var mal: PackedStringArray = PackedStringArray()
+	for t in acc:
+		var b: String = t.to_lower()
+		if re.search(t) != null or b.contains("sala libre") or b.contains("salas libres") or b.contains("plano libre") or b.contains("plano fijado"):
+			mal.append("%s: «%s»" % [cuando, t.replace("\n", " ").substr(0, 120)])
+	return mal
+
+
+func _apagado(c: Control) -> bool:
+	if c is SpinBox:
+		return not (c as SpinBox).editable
+	if c is LineEdit:
+		return not (c as LineEdit).editable
+	if c is BaseButton:
+		return (c as BaseButton).disabled
+	return false
+
+
+func _paso1() -> void:
+	# Sin ventana, la ventana de serie es tan estrecha que la vista y el lienzo se quedan con 0 píxeles de ancho: se agranda para poder medir dónde sale la ficha.
+	root.get_window().size = Vector2i(1800, 1000)
+	await _frames(4)
+	await _limpiar({"algoritmo": "salas", "semilla": 21, "ancho": 52, "alto": 44, "nombre": "PruebaUI", "v": 2})
+	var mal_textos: PackedStringArray = _textos_prohibidos("mapa de salas")
+	# A · controles que la receta anula: encendidos sin receta; con receta, apagados, en gris y con la ayuda que dice por qué.
+	var anulados: Array = ["tesoro", "llave", "barreras", "b_braseros", "b_placa", "b_puente", "b_precipicio", "salida_a"]
+	var encendidos: bool = true
+	for k in anulados:
+		encendidos = encendidos and not _apagado(_control(k)) and String(_ui.call("motivo_anulado", k)) == ""
+	_ok(encendidos, "paso 1: sin receta, tesoro, llave, barreras (y las cuatro de debajo) y salidas están encendidos")
+	_poner_en_control(_control("algoritmo"), "recorrido")
+	await _asentar()
+	var mal_a: PackedStringArray = PackedStringArray()
+	for k in anulados:
+		var c: Control = _control(k)
+		var et: Label = (_ui.get("_etiquetas") as Dictionary).get(k)
+		if not _apagado(c) or not c.tooltip_text.begins_with("APAGADO: Con receta") or et == null or not et.has_theme_color_override("font_color"):
+			mal_a.append("%s (apagado %s · ayuda «%s»)" % [k, str(_apagado(c)), c.tooltip_text.substr(0, 40)])
+	_ok(mal_a.is_empty(), "paso 1: con receta, los %d campos que el motor ignora están apagados, en gris y con su motivo" % anulados.size(), "; ".join(mal_a))
+	_ok(String(_control("tesoro").tooltip_text).contains("el tesoro lo pone su caja"), "…la ayuda del tesoro: «Con receta, el tesoro lo pone su caja…»")
+	_ok(_apagado(_control("ancho")) and String(_control("ancho").tooltip_text).contains("Tamaño automático"), "…y con «Tamaño automático», el ancho y el alto también")
+	_ok(not _apagado(_control("enemigos")) and not _apagado(_control("puzles")), "…los que sí cuentan con receta (enemigos, puzles repartidos solos) siguen encendidos")
+	# B · un solo camino para cerrar el editor del recorrido: el de su cabecera. El de la pestaña Mapa solo abre.
+	var ed: Control = _ui.get("_editor")
+	var btn: Button = _ui.get("_btn_editar")
+	_ok(ed.visible and btn.disabled and btn.tooltip_text.contains("Cerrar editor"), "paso 1: con el editor abierto, «Editar recorrido» está apagado y dice que se cierra desde su cabecera")
+	btn.pressed.emit()
+	await _frames(2)
+	_ok(ed.visible, "…pulsarlo no lo cierra")
+	ed.emit_signal("cerrar_pedido")
+	await _frames(2)
+	_ok(not ed.visible and not btn.disabled and btn.text == "Editar recorrido", "«Cerrar editor» (cabecera) lo cierra y el botón vuelve a abrir")
+	btn.pressed.emit()
+	await _frames(2)
+	_ok(ed.visible, "…y «Editar recorrido» lo abre otra vez")
+	# C · un error del motor que dice «nodo», dicho con «caja» en el editor (una caja de puzle con un filtro que no cumple nadie).
+	var id_pz: String = String(ed.call("anadir_nodo", "puzle"))
+	ed.call("cambiar_nodo", id_pz, "filtro", {"necesita": "fuego+agua+tierra+viento+rayo+hielo", "tipo": "combate"})
+	await _asentar()
+	await _asentar()
+	var crudos: Array = []
+	for x in (ed.call("validacion") as Dictionary)["culpables"]["lista"]:
+		crudos.append(String(x["texto"]))
+	var con_nodo: Array = crudos.filter(func(t: String) -> bool: return t.contains("nodo"))
+	var lista: ItemList = ed.get("_lista_err")
+	var dichos: String = ""
+	for i in lista.item_count:
+		dichos += lista.get_item_text(i) + "\n"
+	_ok(not con_nodo.is_empty(), "el motor da un error que dice «nodo» (%d de %d)" % [con_nodo.size(), crudos.size()], " | ".join(PackedStringArray(crudos)))
+	_ok(not dichos.contains("nodo") and dichos.contains("caja"), "…y la lista del editor lo dice con «caja»", dichos.replace("\n", " | "))
+	# D · la ficha del editor: sobre una caja y sobre una unión.
+	ed.call("seleccionar_nada")
+	await _frames(3)
+	ed.call("encajar")
+	await _frames(2)
+	var lienzo: Control = ed.get("_lienzo")
+	var p_caja: Vector2 = lienzo.call("a_pantalla", ed.call("pos_de", "inicio"))
+	var f_caja: String = String(ed.call("describir_lienzo", p_caja))
+	_ok(f_caja.begins_with("Entrada · Inicio") and f_caja.ends_with("caja «inicio»") and f_caja.contains("— «"), "paso 1b: la ficha de una caja dice su tipo, sus uniones con su cierre y su nombre corto", f_caja.replace("\n", " | "))
+	var p_pz: Vector2 = lienzo.call("a_pantalla", ed.call("pos_de", id_pz))
+	var f_pz: String = String(ed.call("describir_lienzo", p_pz))
+	_ok(f_pz.contains("puzle por filtro") and f_pz.contains("✖") and not f_pz.contains("nodo"), "…la de una caja con error dice su filtro y su error (con «caja»)", f_pz.replace("\n", " | "))
+	var p_u: Vector2 = lienzo.call("a_pantalla", ed.call("_medio_union", 0))
+	var f_u: String = String(ed.call("describir_lienzo", p_u))
+	_ok(f_u.begins_with("Unión «") and f_u.contains("cierre:"), "…y la de una unión, su cierre", f_u.replace("\n", " | "))
+	var ficha_ed: Control = lienzo.get("ficha")
+	_ok(bool(ficha_ed.call("mostrar", p_caja)) and Rect2(Vector2.ZERO, lienzo.size).encloses(ficha_ed.call("rect")) and not (ficha_ed.call("rect") as Rect2).intersects(ed.call("zona_lienzo", p_caja)),
+		"…y sale dentro del lienzo, sin tapar la caja", "ficha %s · caja %s · lienzo %s" % [str(ficha_ed.call("rect")), str(ed.call("zona_lienzo", p_caja)), str(lienzo.size)])
+	ficha_ed.call("fuera")
+	ed.call("seleccionar_nodo", id_pz)
+	mal_textos.append_array(_textos_prohibidos("recorrido con una caja elegida"))
+	ed.call("seleccionar_union", 0)
+	mal_textos.append_array(_textos_prohibidos("recorrido con una unión elegida"))
+	var resumen: String = (_ui.get("_resumen") as RichTextLabel).get_parsed_text()
+	_ok(not resumen.contains("nodo"), "el resumen del mapa dice los errores del motor sin «nodo»", resumen.substr(0, 200))
+	# E · lo del estilo: las paredes de cueva solo con estilo cueva; las de ruinas, solo con ruinas.
+	await _limpiar({"algoritmo": "salas", "semilla": 21, "ancho": 52, "alto": 44, "nombre": "PruebaUI", "v": 2, "estilo": "cueva"})
+	var fila_paredes: Control = _control("paredes").get_parent()
+	var fila_ruinas: Control = _control("ruinas_interior").get_parent()
+	var con_cueva: bool = fila_paredes.visible and not fila_ruinas.visible
+	_poner_en_control(_control("estilo"), "ruinas")
+	await _asentar()
+	_ok(con_cueva and not fila_paredes.visible and fila_ruinas.visible, "paso 1: «Paredes (cueva)» solo se ve con estilo cueva y las casillas de ruinas solo con ruinas")
+	_poner_en_control(_control("estilo"), "cueva")
+	await _asentar()
+	# F · el resto de la interfaz, con una sala elegida y la leyenda abierta.
+	var sa: int = _sala_con_enemigos()
+	if sa >= 0:
+		_ui.call("_al_clicar_sala", _centro(sa))
+		await _asentar()
+	_ui.call("_mostrar_leyenda", true)
+	mal_textos.append_array(_textos_prohibidos("mapa con una sala elegida y la leyenda abierta"))
+	_ui.call("_mostrar_leyenda", false)
+	_ok(mal_textos.is_empty(), "paso 1: ningún texto de la interfaz (etiquetas, botones, ayudas, menús, listas, diálogos) dice «nodo», «Sala libre» ni «Plano libre/fijado»",
+		" || ".join(mal_textos.slice(0, 8)))
+	# G · los nombres paralelos del contenido.
+	var rot: Dictionary = _ui.get("_rotulos")
+	_ok(String(rot["puzles"]) == "Puzles repartidos solos" and String(rot["barreras"]) == "Pasos cerrados (barreras)" and String(rot["b_braseros"]) == "se abren con braseros"
+		and String(rot["b_puente"]) == "pueden ser puentes" and String(rot["b_precipicio"]) == "pueden ser precipicios", "paso 1: el contenido con nombres paralelos («Puzles repartidos solos», «Pasos cerrados (barreras)», «· se abren con braseros»…)")
+
+
+## Una casilla de una sala sin nada encima (ni objeto, ni puerta, ni pared): para la ficha de la sala.
+func _casilla_de_sala(id: int) -> Vector2i:
+	var m: Dictionary = _ui.get("_mapa")
+	var ocup: Dictionary = {}
+	for o in m["objetos"]:
+		ocup[o["c"]] = true
+	for pu in m["puertas"]:
+		ocup[pu["c"]] = true
+	var r: Rect2i = _sala(id)["rect"]
+	for y in range(r.position.y, r.end.y):
+		for x in range(r.position.x, r.end.x):
+			var c: Vector2i = Vector2i(x, y)
+			if String(m["filas"][y])[x] == "." and not ocup.has(c) and int((_ui.get("_gen") as RefCounted).call("sala_en", c)) == id:
+				return c
+	return Vector2i(-1, -1)
+
+
+func _objeto_donde(filtro: Callable) -> Dictionary:
+	for o in (_ui.get("_mapa") as Dictionary)["objetos"]:
+		if bool(filtro.call(o)):
+			return o
+	return {}
+
+
+func _paso1b() -> void:
+	# Un mapa con barrera (un puzle que abre una puerta), tesoro, charcas y enemigos: se prueban semillas hasta que haya una barrera con activador.
+	var barrera: Dictionary = {}
+	for sem in [21, 22, 23, 24, 25, 26, 27, 28]:
+		await _limpiar({"algoritmo": "salas", "semilla": sem, "ancho": 60, "alto": 50, "nombre": "PruebaUI", "v": 2, "enemigos": 1.5, "puzles": 2, "barreras": 2,
+			"b_braseros": true, "b_placa": true, "b_puente": false, "b_precipicio": false, "charcas": 60, "tesoro": true, "llave": true, "estilo": "cueva"})
+		for en in (_ui.get("_mapa") as Dictionary)["enlaces"]:
+			if String(en.get("de_id", "")).begins_with("cat") and not bool(en.get("aparece", false)) and (en["de"] as Vector2i).x >= 0:
+				barrera = en
+		if not barrera.is_empty():
+			break
+	_ok(not barrera.is_empty(), "paso 1b: hay un mapa con una barrera que abre la pieza de un puzle")
+	var m: Dictionary = _ui.get("_mapa")
+	var gen: RefCounted = _ui.get("_gen")
+	# 1 · un enemigo automático.
+	var en_auto: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return (["guerrero", "arquero"].has(String(o["tipo"])) and not o.has("anadido") and int(gen.call("sala_en", o["c"])) >= 0
+		and not String(o.get("id", "")).begins_with("cat")))
+	var c_auto: Vector2i = en_auto.get("c", Vector2i(-1, -1))
+	var d: Dictionary = _ui.call("describir_en", c_auto)
+	_ok(String(d["clase"]) == "objeto" and String(d["nombre"]).begins_with("Goblin") and String(d["origen"]) == "automatico" and int(d["sala"]) == int(gen.call("sala_en", c_auto)),
+		"paso 1b: un goblin automático: objeto «%s», sala %d, «%s»" % [String(d["nombre"]), int(d["sala"]), String(d["origen_dicho"])])
+	# 2 · uno añadido a mano (limo de agua: su variante sale de la línea de su pieza) y un cofre que aparece al vencer al goblin de arriba.
+	var anad: Array = _ui.get("_anadidos")
+	anad.append({"que": "enemigo", "tipo": "limo_agua", "c": _casilla_libre(30)})
+	anad.append({"que": "cofre", "tipo": "comun", "premio": "", "c": _casilla_libre(45)})
+	(_ui.get("_apariciones") as Array).append({"cofre": "a%d" % (anad.size() - 1), "enemigos": [String(_ui.call("_extremo_de", en_auto))]})
+	_ui.set("_sucio", true)
+	await _asentar()
+	var limo: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return o.has("anadido") and String(o["tipo"]) == "limo")
+	d = _ui.call("describir_en", limo.get("c", Vector2i(-1, -1)))
+	_ok(String(d["nombre"]) == "Limo de agua" and String(d["icono"]) == "limo_agua" and String(d["origen"]) == "mano" and String(d["origen_dicho"]).contains("añadido"),
+		"…un limo de agua añadido a mano: «%s», icono «%s», «%s»" % [String(d["nombre"]), String(d["icono"]), String(d["origen_dicho"])])
+	var cofre: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return o.has("anadido") and String(o["tipo"]) == "cofre_comun")
+	d = _ui.call("describir_en", cofre.get("c", Vector2i(-1, -1)))
+	var enl: String = " | ".join(d["enlaces"])
+	_ok(String(d["nombre"]).begins_with("Cofre común · premio:") and enl.contains("aparece al vencer a: goblin") and enl.contains("de la sala %d" % int(gen.call("sala_en", c_auto))),
+		"…un cofre que aparece al vencer: «%s» · %s" % [String(d["nombre"]), enl])
+	d = _ui.call("describir_en", c_auto)
+	_ok(" | ".join(d["enlaces"]).contains("al vencerlo aparece: cofre común"), "…y el goblin lo dice al revés: %s" % " | ".join(d["enlaces"]))
+	# 3 · uno movido a mano.
+	var en_mov: Dictionary = _objeto_donde(func(o: Dictionary) -> bool: return (["guerrero", "arquero"].has(String(o["tipo"])) and not o.has("anadido") and o["c"] != c_auto
+		and not String(o.get("id", "")).begins_with("cat")))
+	var c0: Vector2i = en_mov.get("c", Vector2i(-1, -1))
+	_ui.call("_mover_elemento", c0, c0 + Vector2i(1, 0))
+	await _asentar()
+	var c_mov: Vector2i = (_ui.get("_movidos") as Dictionary).get(c0, Vector2i(-1, -1))
+	d = _ui.call("describir_en", c_mov)
+	_ok(c_mov.x >= 0 and String(d["origen"]) == "mano" and String(d["origen_dicho"]).contains("movido") and String(d["origen_dicho"]).contains("(%d, %d)" % [c0.x, c0.y]),
+		"…un goblin movido a mano: «%s»" % String(d["origen_dicho"]))
+	# 4 · la pieza de un puzle que abre una barrera, y la barrera.
+	m = _ui.get("_mapa")
+	for en in m["enlaces"]:
+		if String(en.get("a_id", "")) == String(barrera.get("a_id", "")):
+			barrera = en
+	d = _ui.call("describir_en", barrera.get("de", Vector2i(-1, -1)))
+	enl = " | ".join(d["enlaces"])
+	_ok(String(d["nombre"]).begins_with("Puzle: ") and String(d["nombre"]).contains("pieza «") and enl.contains("abre: ") and String(d["origen"]) == "automatico",
+		"…la pieza activadora de un puzle: «%s» · %s · %s" % [String(d["nombre"]), enl, String(d["origen_dicho"])])
+	d = _ui.call("describir_en", barrera.get("a", Vector2i(-1, -1)))
+	enl = " | ".join(d["enlaces"])
+	_ok(String(d["clase"]) == "cierre" and enl.contains("la abre: ") and enl.contains("de la sala %d" % int(_ui.call("sala_de_casilla", barrera["de"]))), "…y la barrera: «%s» · %s" % [String(d["nombre"]), enl])
+	# 5 · una sala con papel (el tesoro) y una sala fijada.
+	var s_tes: int = -1
+	for s in m["salas"]:
+		if String(s["rol"]) == "tesoro":
+			s_tes = int(s["id"])
+	var c_tes: Vector2i = _casilla_de_sala(s_tes) if s_tes >= 0 else Vector2i(-1, -1)
+	d = _ui.call("describir_en", c_tes)
+	var txt_tes: String = String(_ui.call("texto_ficha", d))
+	_ok(String(d["clase"]) == "sala" and int(d["sala"]) == s_tes and String(d["papel"]) == "tesoro" and txt_tes.begins_with("Sala %d · tesoro" % s_tes) and txt_tes.contains("decide: automático"),
+		"…la sala del tesoro: %s" % txt_tes.replace("\n", " | "))
+	var s_fij: int = _sala_con_enemigos([s_tes])
+	_ui.call("_accion_sala", s_fij, "fijar")
+	await _asentar()
+	d = _ui.call("describir_en", _casilla_de_sala(s_fij))
+	var txt_fij: String = String(_ui.call("texto_ficha", d))
+	_ok(bool(d["fijada"]) and String(d["origen"]) == "mano" and txt_fij.contains("fijada") and int(d["enemigos"]) > 0 and String(d["papel"]) == "sala corriente",
+		"…una sala fijada: %s" % txt_fij.replace("\n", " | "))
+	# 6 · el terreno: una pared, agua y una casilla pintada a mano.
+	m = _ui.get("_mapa")
+	var c_pared: Vector2i = Vector2i(-1, -1)
+	var c_agua: Vector2i = Vector2i(-1, -1)
+	var c_pasillo: Vector2i = Vector2i(-1, -1)
+	var ocup: Dictionary = {}
+	for o in m["objetos"]:
+		ocup[o["c"]] = true
+	for pu in m["puertas"]:
+		ocup[pu["c"]] = true
+	for y in range(2, int(m["alto"]) - 2):
+		for x in range(2, int(m["ancho"]) - 2):
+			var ch: String = String(m["filas"][y])[x]
+			var cc: Vector2i = Vector2i(x, y)
+			if ch == "#" and c_pared.x < 0 and int(gen.call("sala_en", cc)) < 0:
+				c_pared = cc
+			elif ch == "~" and c_agua.x < 0 and not ocup.has(cc):
+				c_agua = cc
+			elif (ch == "." or ch == "g") and c_pasillo.x < 0 and not ocup.has(cc) and int(gen.call("sala_en", cc)) < 0:
+				c_pasillo = cc            # (con «Pintar terreno», los pasillos son de tierra pisada, `g`)
+	d = _ui.call("describir_en", c_pared)
+	_ok(String(d["clase"]) == "terreno" and String(d["terreno"]) == "pared" and not bool(d["pintada"]), "…una pared: «%s», %s" % [String(d["nombre"]), String(d["origen_dicho"])])
+	d = _ui.call("describir_en", c_agua)
+	_ok(c_agua.x >= 0 and String(d["terreno"]) == "agua honda" and not bool(d["pintada"]), "…una casilla de agua (de una charca): terreno «%s»" % String(d["terreno"]))
+	(_ui.get("_retoques") as Dictionary)[c_pasillo] = "~"
+	_ui.set("_sucio", true)
+	await _asentar()
+	d = _ui.call("describir_en", c_pasillo)
+	var txt_p: String = String(_ui.call("texto_ficha", d))
+	_ok(c_pasillo.x >= 0 and bool(d["pintada"]) and String(d["terreno"]) == "agua honda" and String(d["origen"]) == "mano" and txt_p.contains("pintada a mano"),
+		"…una casilla pintada a mano: %s" % txt_p.replace("\n", " | "))
+	# 7 · la línea de abajo dice lo mismo, en corto; y la ficha sale dentro de la vista, sin tapar la casilla, y al ratón quieto.
+	_ui.call("_al_pasar", c_auto)
+	var corto: String = String(_ui.call("texto_corto", _ui.call("describir_en", c_auto)))
+	_ok(corto != "" and String((_ui.get("_bajo_cursor") as Label).text) == corto and corto.contains("Goblin"), "paso 1b: la línea de abajo usa la misma descripción, en corto («%s»)" % corto)
+	var vista: Control = _ui.get("_vista")
+	var ficha: Control = vista.get("ficha")
+	var hecha: bool = bool(vista.call("mostrar_ficha_en", c_auto))
+	var r_f: Rect2 = ficha.call("rect")
+	var r_c: Rect2 = vista.call("rect_de_celda", c_auto)
+	_ok(hecha and ficha.visible and Rect2(Vector2.ZERO, vista.size).encloses(r_f) and not r_f.intersects(r_c) and String(ficha.call("texto")) == String(_ui.call("texto_ficha", _ui.call("describir_en", c_auto))),
+		"…la ficha sale con ese texto, dentro de la vista y sin tapar la casilla (ficha %s · casilla %s · vista %s)" % [str(r_f), str(r_c), str(vista.size)])
+	ficha.call("fuera")
+	var mov: InputEventMouseMotion = InputEventMouseMotion.new()
+	mov.position = r_c.get_center()
+	vista.call("_gui_input", mov)
+	await _frames(1)
+	var antes: bool = ficha.visible
+	await create_timer(0.45).timeout
+	await _frames(2)
+	var despues: bool = ficha.visible
+	vista.notification(Control.NOTIFICATION_MOUSE_EXIT)
+	_ok(not antes and despues and not ficha.visible, "…sale tras ~250 ms con el ratón quieto (antes no: %s, después: %s) y se va al salir de la vista" % [str(antes), str(despues)])
+	# 8 · la leyenda: plegada; con «?», solo lo que hay en el mapa.
+	var panel: Control = _ui.get("_panel_leyenda")
+	var cerrada: bool = not panel.visible
+	(_ui.get("_btn_leyenda") as Button).pressed.emit()
+	await _frames(2)
+	var g: Dictionary = _ui.call("leyenda_presente")
+	var claves_mapa: Dictionary = {}
+	for k in (_ui.get("_iconos_obj") as Array):
+		claves_mapa[String(k)] = true
+	var sobran: PackedStringArray = PackedStringArray()
+	var listadas: Dictionary = {}
+	for grupo in ["enemigos", "objetos", "cierres"]:
+		for e in g[grupo]:
+			if String(e["modo"]) == "icono":
+				listadas[String(e["clave"])] = true
+				if not claves_mapa.has(String(e["clave"])):
+					sobran.append(String(e["clave"]))
+	var faltan: PackedStringArray = PackedStringArray()
+	for k in claves_mapa:
+		if not listadas.has(k):
+			faltan.append(String(k))
+	var roles_mapa: Dictionary = {}
+	for s in m["salas"]:
+		roles_mapa["rol:" + String(s["rol"]) if (_ui.get_script().get_script_constant_map()["ROLES"] as Dictionary).has(String(s["rol"])) else "rol:"] = true
+	for e in g["salas"]:
+		if String(e["clave"]).begins_with("rol:") and not roles_mapa.has(String(e["clave"])):
+			sobran.append(String(e["clave"]))
+	var letras: String = "".join(PackedStringArray(m["filas"]))
+	for e in g["terreno"]:
+		var ch2: String = String(e["clave"]).substr(8)
+		if not letras.contains(ch2) and ch2 != ".":
+			sobran.append(String(e["clave"]))
+	_ok(cerrada and panel.visible and sobran.is_empty() and faltan.is_empty() and not listadas.has("coca"),
+		"paso 1b: la leyenda está plegada; con «?» lista SOLO lo que hay en el mapa (%d iconos, %d entradas de sala)" % [listadas.size(), (g["salas"] as Array).size()],
+		"sobran: %s · faltan: %s" % [", ".join(sobran), ", ".join(faltan)])
+	_ok(_textos_de(panel).contains("ENEMIGOS") and _textos_de(panel).contains("TERRENO"), "…agrupada (salas · enemigos · objetos · cierres · terreno)")
+	(_ui.get("_btn_leyenda") as Button).pressed.emit()
+	await _frames(2)
+	_ok(not panel.visible, "…y «?» otra vez la pliega")
+	# 9 · los iconos: ninguna pareja de letra y color repetida (ni entre variantes) y ninguna letra del plano (g, v, #, c).
+	var consts: Dictionary = _ui.get_script().get_script_constant_map()
+	var todos: Dictionary = (consts["ICONOS"] as Dictionary).duplicate()
+	todos.merge(consts["ICONOS_VARIANTES"])
+	var vistos: Dictionary = {}
+	var repes: PackedStringArray = PackedStringArray()
+	var del_plano: PackedStringArray = PackedStringArray()
+	for t in todos:
+		var par_lc: String = "%s|%s" % [String(todos[t][0]), (todos[t][1] as Color).to_html(false)]
+		if vistos.has(par_lc):
+			repes.append("%s = %s" % [t, vistos[par_lc]])
+		vistos[par_lc] = t
+		if ["g", "v", "#", "c"].has(String(todos[t][0])):
+			del_plano.append("%s «%s»" % [t, String(todos[t][0])])
+	_ok(repes.is_empty() and del_plano.is_empty(), "paso 1b: %d iconos (con variantes): ninguno repite letra y color, y ninguno usa g, v, # ni c" % todos.size(), ", ".join(repes + del_plano))
+	_ok(String(_ui.call("clave_icono", {"tipo": "verraco", "id": "x"})) == "verraco" and (consts["ICONOS_VARIANTES"] as Dictionary).has("verraco_madera") and (consts["ICONOS_VARIANTES"] as Dictionary).has("limo_brasa"),
+		"…los dos jabalíes y los limos con costra tienen su variante")
