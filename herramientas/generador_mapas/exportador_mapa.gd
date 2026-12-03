@@ -349,8 +349,14 @@ static func validar(m: Dictionary) -> PackedStringArray:
 ## `sustituir` (18/11, Pablo: «Sustituir los viejos», por Bosque_01 y Bosque_02): permite ocupar el nombre de un nivel HECHO A MANO. Nada se
 ## borra: el .txt y la escena viejos se COPIAN al lado como `<nombre>_copia_<fecha>_a_mano.*` y el nivel horneado (`Nivel_<Nombre>.tscn`) se
 ## RENOMBRA a `..._copia_<fecha>.tscn` (si se quedara, la maqueta lo cargaría en vez del mapa nuevo). `apartados` lleva esas rutas.
-static func exportar(m: Dictionary, sustituir: bool = false) -> Dictionary:
-	var res: Dictionary = {"ok": false, "error": "", "escritos": [], "copia": "", "apartados": []}
+## 3/12 (fase 4, «la escena exportada no pierde lo añadido a mano»): la escena ya no se pisa a ciegas. Los nodos que tiene y el exportador no genera se
+## CONSERVAN (`escena_final`); si no es seguro (recursos internos, conexiones…), la escena no se reescribe y se dice en `avisos`. Antes de cambiarla se copia
+## la anterior en output/copias_niveles/<fecha>/. `opciones` (todas opcionales):
+##   "nodos_escena": [nodos que se añaden a la escena, formato de `escena_con_nodos`] (los post-pasos de los lotes, herramientas/generador_mapas/lotes.gd);
+##   "dir_copias":   carpeta donde va la copia del .txt anterior, SIEMPRE que cambie (sin la opción, como siempre: en mapas/ y solo si se había retocado).
+## El resultado lleva además `avisos` ([textos]) y `copias` ([rutas de las copias hechas]).
+static func exportar(m: Dictionary, sustituir: bool = false, opciones: Dictionary = {}) -> Dictionary:
+	var res: Dictionary = {"ok": false, "error": "", "escritos": [], "copia": "", "apartados": [], "avisos": [], "copias": []}
 	var nombre: String = String((m["parametros"] as Dictionary)["nombre"])
 	var mal: String = nombre_valido(nombre)
 	if mal != "":
@@ -393,7 +399,21 @@ static func exportar(m: Dictionary, sustituir: bool = false) -> Dictionary:
 			(res["apartados"] as Array).append(copia_h)
 	var texto: String = texto_mapa(m)
 	var destino: String = String(est["mapa"]) if String(est["mapa"]) != "" else ruta_mapa(nombre)
-	if String(est["mapa"]) != "" and bool(est["mapa_nuestro"]):
+	# 3/12: la escena que se escribirá, fusionada con la que hay (solo si es nuestra: una hecha a mano que se sustituye ya se ha apartado entera).
+	var destino_e: String = String(est["escena"]) if String(est["escena"]) != "" else ruta_escena(nombre)
+	var vieja_e: String = FileAccess.get_file_as_string(destino_e) if String(est["escena"]) != "" and bool(est["escena_nuestra"]) else ""
+	var fin_e: Dictionary = escena_final(m, opciones.get("nodos_escena", []), vieja_e)
+	if String(opciones.get("dir_copias", "")) != "" and String(est["mapa"]) != "" and bool(est["mapa_nuestro"]):
+		# 3/12 (lotes y «Regenerar todos»): copia de lo anterior SIEMPRE que cambie, fuera de mapas/ (no ensucia el menú «Abrir»).
+		var anterior: String = FileAccess.get_file_as_string(destino)
+		if _sin_fecha(anterior) != _sin_fecha(texto):
+			var cp: String = copiar_a(String(opciones["dir_copias"]), destino.get_file(), anterior)
+			if cp == "":
+				res["error"] = "No se pudo guardar la copia de %s en %s: no se escribe nada." % [destino.get_file(), String(opciones["dir_copias"])]
+				return res
+			res["copia"] = cp
+			(res["copias"] as Array).append(cp)
+	elif String(est["mapa"]) != "" and bool(est["mapa_nuestro"]):
 		var viejo: String = FileAccess.get_file_as_string(destino)
 		var previsto: int = viejo.find("; generador ")
 		var hash_viejo: String = _sin_fecha(viejo)
@@ -414,16 +434,277 @@ static func exportar(m: Dictionary, sustituir: bool = false) -> Dictionary:
 	f.store_string(texto)
 	f.close()
 	(res["escritos"] as Array).append(destino)
-	var destino_e: String = String(est["escena"]) if String(est["escena"]) != "" else ruta_escena(nombre)
+	(res["avisos"] as Array).append_array(Array(fin_e["avisos"]))
+	if not bool(fin_e["seguro"]):
+		# 3/12: la escena tiene cosas hechas a mano que no se saben llevar a la nueva: se deja como está (el .txt sí se ha escrito).
+		(res["avisos"] as Array).append("%s NO se ha reescrito: tiene cosas añadidas a mano que no se pueden conservar solas. Ábrela y pásalas a mano, o bórrala y vuelve a exportar." % destino_e.get_file())
+		res["ok"] = true
+		return res
+	if vieja_e != "" and vieja_e != String(fin_e["texto"]):
+		var cpe: String = copiar_a(dir_copias_hoy(), destino_e.get_file(), vieja_e)
+		if cpe == "":
+			res["error"] = "No se pudo guardar la copia de %s: la escena no se reescribe." % destino_e.get_file()
+			return res
+		(res["copias"] as Array).append(cpe)
+	if not (fin_e["conservados"] as PackedStringArray).is_empty():
+		(res["avisos"] as Array).append("%s: se conservan los nodos añadidos a mano %s." % [destino_e.get_file(), ", ".join(fin_e["conservados"])])
 	var fe: FileAccess = FileAccess.open(destino_e, FileAccess.WRITE)
 	if fe == null:
 		res["error"] = "No se pudo escribir %s." % destino_e
 		return res
-	fe.store_string(texto_escena(m))
+	fe.store_string(String(fin_e["texto"]))
 	fe.close()
 	(res["escritos"] as Array).append(destino_e)
 	res["ok"] = true
 	return res
+
+
+# =====================================================================================================================
+#  3/12 · FASE 4: la escena exportada conserva lo añadido a mano (docs/ANALISIS_GENERADOR_2026-12-02.md, fase 4, punto 3)
+# =====================================================================================================================
+# Antes, `exportar` reescribía escenas/Prueba<Nombre>.tscn sin copia: un nodo puesto a mano (o por un script después de exportar, como el control de
+# PruebaRuinasGlifos.tscn) se perdía en la siguiente exportación. Ahora la escena nueva = lo que genera el exportador + los nodos pedidos (`nodos_escena`) +
+# los nodos que la escena de antes tenía y el exportador no genera (con sus ext_resource). Si el resultado, sin contar líneas en blanco, es lo mismo que había,
+# se deja el texto de antes tal cual (byte a byte). No se sabe conservar (y la escena no se reescribe): sub_resource, connection, editable, nodos hijos de un nodo
+# que ya no existe y referencias a recursos que no se encuentran.
+
+const DIR_COPIAS: String = "res://output/copias_niveles/"
+const _SECCIONES: Array[String] = ["gd_scene", "ext_resource", "sub_resource", "node", "connection", "editable", "gd_resource", "resource"]
+
+
+## La carpeta de copias de hoy: output/copias_niveles/<aaaa-mm-dd>/ (con un .gdignore en output/copias_niveles: el editor no importa las escenas copiadas).
+static func dir_copias_hoy() -> String:
+	return DIR_COPIAS + Time.get_date_string_from_system() + "/"
+
+
+## Guarda `texto` como `<carpeta>/<archivo>` (si ya existe una copia de hoy con ese nombre, `<base>_<hhmmss>.<ext>`). La ruta, o "" si no se pudo.
+static func copiar_a(carpeta: String, archivo: String, texto: String) -> String:
+	if not carpeta.ends_with("/"):
+		carpeta += "/"
+	DirAccess.make_dir_recursive_absolute(carpeta)
+	if carpeta.begins_with(DIR_COPIAS) and not FileAccess.file_exists(DIR_COPIAS + ".gdignore"):
+		var gi: FileAccess = FileAccess.open(DIR_COPIAS + ".gdignore", FileAccess.WRITE)
+		if gi != null:
+			gi.close()
+	var ruta: String = carpeta + archivo
+	if FileAccess.file_exists(ruta):
+		ruta = carpeta + "%s_%s.%s" % [archivo.get_basename(), Time.get_time_string_from_system().replace(":", ""), archivo.get_extension()]
+	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		return ""
+	f.store_string(texto)
+	f.close()
+	return ruta
+
+
+## La escena que escribiría `exportar`: {texto, seguro, avisos: PackedStringArray, conservados: PackedStringArray (nombres de nodos de la vieja que se llevan)}.
+## `vieja` = la escena que hay ("" = ninguna). No escribe nada.
+static func escena_final(m: Dictionary, nodos: Array = [], vieja: String = "") -> Dictionary:
+	return fusionar_escena(escena_con_nodos(texto_escena(m), nodos), vieja)
+
+
+## Añade a una escena nodos con script: [{"nombre", "tipo", "script": ruta, "id": id del ext_resource, "padre": "." (de serie), "propiedades": {clave: valor}}].
+## Los ext_resource van tras el último de la escena (con una línea en blanco delante) y los nodos al final, cada uno con su línea en blanco delante.
+static func escena_con_nodos(texto: String, nodos: Array) -> String:
+	if nodos.is_empty():
+		return texto
+	var ext: PackedStringArray = PackedStringArray()
+	var bloques: PackedStringArray = PackedStringArray()
+	for n in nodos:
+		if String(n.get("script", "")) != "":
+			ext.append("[ext_resource type=\"Script\" path=\"%s\" id=\"%s\"]" % [String(n["script"]), String(n["id"])])
+		var b: PackedStringArray = PackedStringArray()
+		b.append("[node name=\"%s\" type=\"%s\" parent=\"%s\"]" % [String(n["nombre"]), String(n.get("tipo", "Node")), String(n.get("padre", "."))])
+		if String(n.get("script", "")) != "":
+			b.append("script = ExtResource(\"%s\")" % String(n["id"]))
+		var props: Dictionary = n.get("propiedades", {})
+		for k in props:
+			b.append("%s = %s" % [String(k), var_to_str(props[k])])
+		bloques.append("\n".join(b))
+	return _con_extras(texto, ext, bloques)
+
+
+## Mete líneas de ext_resource (tras la última) y bloques de nodo (al final) en el texto de una escena.
+static func _con_extras(texto: String, ext: PackedStringArray, bloques: PackedStringArray) -> String:
+	var l: PackedStringArray = texto.replace("\r", "").trim_suffix("\n").split("\n")
+	if not ext.is_empty():
+		var ult: int = -1
+		for i in range(l.size()):
+			if l[i].begins_with("[ext_resource"):
+				ult = i
+		var pos: int = ult + 1 if ult >= 0 else 1
+		var ins: PackedStringArray = PackedStringArray([""])
+		ins.append_array(ext)
+		if ult < 0:
+			ins.append("")
+		for j in range(ins.size()):
+			l.insert(pos + j, ins[j])
+	var t: String = "\n".join(l) + "\n"
+	for b in bloques:
+		t += "\n" + b.trim_suffix("\n") + "\n"
+	return t
+
+
+## Trocea una escena de texto en bloques {tipo, cabecera, lineas: PackedStringArray, atr: {atributo: valor}}. El primero puede ser el de cabecera (`gd_scene`).
+static func _bloques_escena(texto: String) -> Array:
+	var res: Array = []
+	var actual: Dictionary = {}
+	for linea in texto.replace("\r", "").split("\n"):
+		var l: String = String(linea)
+		var tipo: String = ""
+		if l.begins_with("["):
+			var fin: int = l.find(" ")
+			var cand: String = l.substr(1, (fin if fin > 0 else l.length() - 1) - 1).trim_suffix("]")
+			if _SECCIONES.has(cand):
+				tipo = cand
+		if tipo != "":
+			actual = {"tipo": tipo, "cabecera": l, "lineas": PackedStringArray([l]), "atr": _atributos(l)}
+			res.append(actual)
+		elif not actual.is_empty() and l != "":
+			var ls: PackedStringArray = actual["lineas"]
+			ls.append(l)
+			actual["lineas"] = ls
+	return res
+
+
+## Los atributos `clave="valor"` (o `clave=valor`) de la cabecera de un bloque.
+static func _atributos(cabecera: String) -> Dictionary:
+	var res: Dictionary = {}
+	var re: RegEx = RegEx.create_from_string("(\\w+)=(\"[^\"]*\"|[^ \\]]+)")
+	for mt in re.search_all(cabecera):
+		res[mt.get_string(1)] = mt.get_string(2).trim_prefix("\"").trim_suffix("\"")
+	return res
+
+
+## La ruta de un nodo dentro de la escena («.» la raíz, «Puzles», «Puzles/Hijo»…).
+static func _ruta_nodo(b: Dictionary) -> String:
+	var atr: Dictionary = b["atr"]
+	if not atr.has("parent"):
+		return "."
+	var padre: String = String(atr["parent"])
+	return String(atr["name"]) if padre == "." else padre + "/" + String(atr["name"])
+
+
+## La clave de una propiedad (`clave = valor`), o "" si la línea es la continuación de un valor de varias líneas.
+static func _clave_prop(linea: String) -> String:
+	var i: int = linea.find(" = ")
+	if i <= 0 or linea.begins_with(" ") or linea.begins_with("\t") or linea.begins_with("\""):
+		return ""
+	return linea.substr(0, i)
+
+
+## Sin líneas en blanco ni retornos de carro: para saber si dos escenas son la misma.
+static func _normalizada(texto: String) -> String:
+	return "\n".join(texto.replace("\r", "").split("\n", false))
+
+
+## Lleva a `nueva` los nodos de `vieja` que el exportador no genera. Ver el comentario de la sección.
+static func fusionar_escena(nueva: String, vieja: String) -> Dictionary:
+	var res: Dictionary = {"texto": nueva, "seguro": true, "avisos": PackedStringArray(), "conservados": PackedStringArray()}
+	if vieja == "" or _normalizada(vieja) == _normalizada(nueva):
+		res["texto"] = vieja if vieja != "" else nueva
+		return res
+	var bn: Array = _bloques_escena(nueva)
+	var bv: Array = _bloques_escena(vieja)
+	var ext_nueva: Dictionary = {}          # ruta → id
+	var ids_nueva: Dictionary = {}
+	var nodos_nueva: Dictionary = {}        # ruta del nodo → bloque
+	for b in bn:
+		if b["tipo"] == "ext_resource":
+			ext_nueva[String(b["atr"].get("path", ""))] = String(b["atr"].get("id", ""))
+			ids_nueva[String(b["atr"].get("id", ""))] = true
+		elif b["tipo"] == "node":
+			nodos_nueva[_ruta_nodo(b)] = b
+	var mapa_ids: Dictionary = {}           # id en la vieja → id en la nueva
+	var ext_extra: Array = []
+	var nodos_extra: Array = []
+	var rutas: Dictionary = nodos_nueva.duplicate()
+	for b in bv:
+		match String(b["tipo"]):
+			"ext_resource":
+				var ruta: String = String(b["atr"].get("path", ""))
+				var id: String = String(b["atr"].get("id", ""))
+				if ext_nueva.has(ruta):
+					mapa_ids[id] = ext_nueva[ruta]
+				else:
+					var id2: String = id
+					while ids_nueva.has(id2):
+						id2 += "_m"
+					ids_nueva[id2] = true
+					mapa_ids[id] = id2
+					ext_extra.append(b)
+			"node":
+				var rn: String = _ruta_nodo(b)
+				if nodos_nueva.has(rn):
+					# Un nodo que también genera el exportador: se queda el de ahora. Si tenía propiedades que el de ahora no lleva, se dice.
+					var claves: Dictionary = {}
+					for l in nodos_nueva[rn]["lineas"]:
+						claves[_clave_prop(String(l))] = true
+					for l in b["lineas"]:
+						var k: String = _clave_prop(String(l))
+						if k != "" and not claves.has(k):
+							res["avisos"].append("El nodo «%s» tenía «%s», que el exportador ya no pone: no se conserva." % [rn, String(l).substr(0, 80)])
+				else:
+					var padre: String = String(b["atr"].get("parent", ""))
+					if padre == "":
+						res["seguro"] = false
+						res["avisos"].append("La raíz de la escena se llama distinto («%s»)." % String(b["atr"].get("name", "")))
+					elif padre != "." and not rutas.has(padre):
+						res["seguro"] = false
+						res["avisos"].append("El nodo «%s» cuelga de «%s», que ya no existe." % [rn, padre])
+					rutas[rn] = b
+					nodos_extra.append(b)
+			"gd_scene":
+				pass
+			_:
+				res["seguro"] = false
+				res["avisos"].append("La escena tiene un bloque [%s] hecho a mano que no se sabe conservar." % String(b["tipo"]))
+	if nodos_extra.is_empty() and ext_extra.is_empty():
+		return res
+	# Las referencias de los nodos que se llevan: a ids que existan en la escena nueva.
+	var re_ext: RegEx = RegEx.create_from_string("ExtResource\\(\"([^\"]+)\"\\)")
+	var re_sub: RegEx = RegEx.create_from_string("SubResource\\(")
+	var lineas_ext: PackedStringArray = PackedStringArray()
+	for b in ext_extra:
+		var id_v: String = String(b["atr"].get("id", ""))
+		lineas_ext.append(String(b["cabecera"]).replace("id=\"%s\"" % id_v, "id=\"%s\"" % String(mapa_ids[id_v])))
+	var bloques: PackedStringArray = PackedStringArray()
+	for b in nodos_extra:
+		var t: String = "\n".join(b["lineas"])
+		if re_sub.search(t) != null:
+			res["seguro"] = false
+			res["avisos"].append("El nodo «%s» usa recursos internos (SubResource)." % _ruta_nodo(b))
+		for mt in re_ext.search_all(t):
+			var id_r: String = mt.get_string(1)
+			if not mapa_ids.has(id_r):
+				res["seguro"] = false
+				res["avisos"].append("El nodo «%s» usa el recurso «%s», que no está en la escena." % [_ruta_nodo(b), id_r])
+		var t2: String = t
+		for id_v2 in mapa_ids:
+			if String(id_v2) != String(mapa_ids[id_v2]):
+				t2 = t2.replace("ExtResource(\"%s\")" % String(id_v2), "ExtResource(\"%s\")" % String(mapa_ids[id_v2]))
+		bloques.append(t2)
+		res["conservados"].append(_ruta_nodo(b))
+	if not bool(res["seguro"]):
+		res["texto"] = vieja
+		return res
+	var t_final: String = _con_extras(nueva, lineas_ext, bloques)
+	res["texto"] = vieja if _normalizada(t_final) == _normalizada(vieja) else t_final
+	return res
+
+
+# =====================================================================================================================
+#  3/12 · FASE 4: lotes de niveles y «Regenerar todos» (el código está en herramientas/generador_mapas/lotes.gd)
+# =====================================================================================================================
+
+## Exporta los niveles de herramientas/generador_mapas/lotes/<nombre>.json. Ver `exportar_lote` en lotes.gd.
+static func exportar_lote(nombre: String, opciones: Dictionary = {}) -> Dictionary:
+	return load("res://herramientas/generador_mapas/lotes.gd").exportar_lote(nombre, opciones)
+
+
+## Regenera todos los niveles generados con el código de hoy e informa de qué cambia. Ver `regenerar_todos` en lotes.gd.
+static func regenerar_todos(opciones: Dictionary = {}) -> Dictionary:
+	return load("res://herramientas/generador_mapas/lotes.gd").regenerar_todos(opciones)
 
 
 ## Los parámetros guardados en un mapa generado (la línea `; generador {…}`); vacío si no los tiene.

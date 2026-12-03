@@ -1,122 +1,85 @@
 extends "res://herramientas/escenario_base.gd"
 ## NIVELES DE PLAYTEST DE LOS PUZLES DEL CATÁLOGO (24/11/2026). Pablo: «crea semillas con los puzles a validar; conforme los playtestee te digo si hay
 ## ajustes o si están aceptados; una vez aceptados ya los usaremos en mapas oficiales».
-## Para cada grupo de GRUPOS busca una semilla del algoritmo «página» en la que quepan todos sus puzles, uno por sala y EN ORDEN desde el inicio (sala 1 la
-## más cercana). A cada puzle de tipo «salida» (un activador, sin premio propio) le enlaza un cofre común en su sala para que se vea que está resuelto.
-## Cada sala lleva una zona con RÓTULO al entrar («3 · Vagoneta por la curva») y nombre `pt_<puzle>` (sale en el diario de partida: PlayLog.zona).
-## Sin enemigos, braseros sueltos, jarrones ni barreras: solo los puzles. Exporta mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn, los carga y
-## comprueba que Puzle3D no da avisos. Escribe el inventario en docs/PLAYTEST_PUZLES.md.
+## Cada grupo es un mapa «página» con sus puzles uno por sala y EN ORDEN desde el inicio; a cada puzle «salida» se le enlaza un cofre común; cada sala lleva una
+## zona con RÓTULO al entrar («3 · Vagoneta por la curva») y nombre `pt_<puzle>`; la escena lleva los atajos de playtest (Alt + número).
+## 3/12 (fase 4 del generador): la tabla GRUPOS que había aquí es ahora DATOS, herramientas/generador_mapas/lotes/playtest_puzles.json (kit, puzles en orden,
+## parámetros extra, la semilla elegida y la colocación), y este script es un envoltorio fino de `Lotes.exportar_lote("playtest_puzles")`. Las zonas con
+## rótulo son el post-paso de mapa «zonas_playtest» (código, lotes.gd) y el nodo AtajosPlaytest es un post-paso de escena (datos). Los retoques hechos en el
+## generador se conservan y los niveles iguales no se reescriben. Después carga cada escena, comprueba Puzle3D y los atajos y escribe docs/PLAYTEST_PUZLES.md.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/generar_playtest_puzles.gd
-##   godot --headless --fixed-fps 30 --path . --script res://herramientas/generar_playtest_puzles.gd -- solo=PtNuevos1     (28/11: solo ese grupo; NO reescribe el documento ni toca los demás niveles)
-## Rehacerlo cambia los mapas (y pierde lo que se haya retocado a mano en ellos).
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/generar_playtest_puzles.gd -- solo=PtNuevos1     (solo ese grupo; NO reescribe el documento)
+##   … -- recolocar | -- buscar     (vuelve a colocar con la receta del lote; `buscar` además busca la primera semilla desde 1, como hacía el script)
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
+const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")
+const LOTE: String = "playtest_puzles"
 const DOC: String = "res://docs/PLAYTEST_PUZLES.md"
 const SEMILLAS_MAX: int = 400
-
-## nombre, título, kit, puzles en orden (o jefe/campamento), parámetros extra.
-const GRUPOS: Array = [
-	["PtFuego", "Fuego", "demo", ["braseros_puerta", "braseros_premio", "rele_braseros", "contrafuego", "barril_muro", "cristal_receptor"], {}],
-	["PtVagonetas", "Vagonetas", "demo", ["vagoneta_pista", "vagoneta_curva", "vagoneta_boton", "vagoneta_aguja"], {}],
-	["PtAguaTierra", "Agua y tierra", "demo", ["riega_pulsador", "puente_cuerda", "rio_lava", "escondite_muro", "hielo_pista", "balanza_rocas", "presa_barril"], {}],
-	["PtEmpujePulso", "Empuje y pulso", "demo", ["piedra_pista", "piedra_premio", "pared_hueca_nicho", "prisma_rojo_azul", "estatuas_sellos"], {}],
-	# 26/11 (catálogo variado: 13 plantillas nuevas + las 5 de agua de la fusión). Solo lo que se resuelve con fuego, agua y tierra y los glifos de la demo.
-	["PtFuego2", "Fuego 2 (chorros, setas, mural)", "demo", ["dragon_brasero", "gotera_brasero", "setas_veneno", "geoda_columna", "braseros_orden", "choque_termico", "veta_dos_caminos"], {}],
-	["PtAgua2", "Agua 2 (riegos, lava, balsa, puentes)", "demo", ["dos_riegos", "lava_roca_peso", "dragon_seto_cofre", "puente_raices", "cofre_balsa", "puente_aliviadero"], {}],
-	# (los grandes primero: la colocación es «la primera sala libre donde cabe», sin marcha atrás)
-	["PtTierra2", "Tierra 2 (escudo, isla, presa, molinos)", "demo", ["molino_paso_bajo", "escudo_flechas", "placa_isla", "retener_cuenca", "molino_hielo"], {}],
-	["PtJefeCueva", "Jefe de la cueva", "demo", [], {"sala_jefe": "jefe_golem", "campamentos": 1, "n_salas": 6}],
-	["PtJefeBosque", "Jefe del bosque", "demo", [], {"algoritmo": "bosque", "estilo": "bosque", "luz": "bosque", "sala_jefe": "jefe_elemental", "campamentos": 1, "claros": 5, "ancho": 50, "alto": 44}],
-	["PtHielo", "Hielo (fuera de la demo)", "pruebas", ["charca_helada"], {}],
-	# 28/11 (seis plantillas nuevas: rebote, rocas, seto, reja, chorro y dos pistas). Kit "proto_bosques" desde el 30/11 (antes "pruebas"): el kit "demo" no tiene rebote, y con "pruebas" se podía resolver con lo que la demo no da. "lado_max": 16 porque el plano del rebote mide 15 de ancho (el reparto de las salas es de 11 como mucho).
-	["PtNuevos1", "Nuevos 1 · bosques (rebote y empujar)", "proto_bosques", ["rebote_brasero_pared", "roca_tras_seto", "peso_y_brasero", "rocas_dos_placas", "roca_tapa_chorro", "pista_dos_piedras"], {"lado_max": 16}],
-	# 28/11: el farol que no para (brasero con `ruta`, hay que usar ᚨ buscar). Kit "proto_bosques" desde el 30/11: el kit "demo" no tiene buscar.
-	["PtNuevos2", "Nuevos 2 · buscar", "proto_bosques", ["buscar_farol_movil"], {}],
-	# 28/11 (idea de Pablo: «muros gruesos para el límite del mapa y finos para el entrenivel»): seis puzles variados de tamaño en salas ADOSADAS, separadas por tabiques de una casilla (prueba de concepto; ver `muros_interiores` en el generador).
-	["PtTabiques", "Prueba · muros finos entre salas", "proto_bosques", ["braseros_premio", "pista_dos_piedras", "rele_braseros", "contrafuego", "peso_y_brasero", "buscar_farol_movil"],
-		{"lado_max": 16, "muros_interiores": "finos", "tamano": "auto", "n_salas": 8}],
-	# 28/11 (segunda tanda): lo mismo en RUINAS (muros finos del pack Stylescape). `barril_muro` y `vagoneta_pista` traen sus propias paredes gruesas; ver el informe.
-	["PtTabiquesRuinas", "Prueba · muros finos en ruinas", "proto_bosques", ["barril_muro", "vagoneta_pista", "braseros_puerta", "rele_braseros", "pista_dos_piedras", "contrafuego"],
-		{"estilo": "ruinas", "luz": "ruinas", "muros_interiores": "finos", "tamano": "auto", "n_salas": 8}],
-	# 30/11 (Pablo: «generar salas de combate como un puzzle más»): las seis SALAS DE COMBATE del catálogo (`; tipo combate`), una por sala y de menos a más dura desde el inicio. Kit «proto_bosques» (fuego, agua, flecha, línea,
-	# rebote y buscar; sin barrera ni altura): todas se ganan con fuego + flecha. Los enemigos y el vigía vienen en las propias plantillas (la base de este generador no pone ninguno); el premio aparece al limpiar cada sala.
-	["PtCombate1", "Combate 1 · seis salas de combate", "proto_bosques", ["arena_reactiva", "emboscada_goblins", "limos_entre_columnas", "guardia_del_cofre", "arqueros_a_cubierto", "ruinas_trampa_viva"], {"lado_max": 11}],
-	# 2/12 (ensayo, no es para mapas oficiales): el mismo vaso ancho dos veces, sala 1 con el agua de siempre y sala 2 con `cuenca estable=si` (AguaSim3D.vaso_estable). Salas anchas para que se note.
-	["PtVasoEstable", "Ensayo · vaso estable (agua)", "demo", ["lab_vaso_ancho", "lab_vaso_ancho_estable"], {"lado_min": 12, "lado_max": 12}],      # las dos salas del MISMO ancho: si no, la comparación no vale
-]
 
 var _filas: Array = []          ## para el inventario: [mapa, orden, puzle, sala]
 var _jefes: Array = []
 
 
 func _escenario() -> void:
-	Catalogo.recargar()
-	# 28/11: -- solo=<Nombre> genera solo ese grupo (para no pisar los retoques a mano de los demás niveles) y no reescribe el documento.
 	var solo: String = ""
+	var opciones: Dictionary = {}
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("solo="):
 			solo = a.substr(5)
+		elif a == "buscar" or a == "recolocar":
+			opciones[a] = true
+	var lote: Dictionary = Lotes.leer_lote(LOTE)
 	if solo != "":
-		_ok("solo=%s: es un grupo conocido" % solo, GRUPOS.any(func(g: Array) -> bool: return String(g[0]) == solo))
-	for gr in GRUPOS:
-		if solo != "" and String(gr[0]) != solo:
-			continue
-		await _grupo(gr)
+		_ok("solo=%s: es un grupo conocido" % solo, (lote.get("niveles", []) as Array).any(func(g: Dictionary) -> bool: return String(g["nombre"]) == solo))
+	opciones["solo"] = solo
+	var r: Dictionary = Lotes.exportar_lote(LOTE, opciones)
+	for e in r["errores"]:
+		_ok("lote %s" % LOTE, false, String(e))
+	for inf in r["niveles"]:
+		await _grupo(inf, _entrada(lote, String(inf["nombre"])))
 	if solo == "":
-		_escribir_doc()
+		_escribir_doc(lote)
 	else:
 		print("solo=%s: documento sin tocar (docs/PLAYTEST_PUZLES.md)" % solo)
 
 
-## 3/12: los parámetros y la colocación viven en el generador (`parametros_prueba`, `colocar_en_orden`), porque `Generador.mapa_de_plantilla` (probar una
-## plantilla sola desde la herramienta) monta su mapa igual. Mismo código que había aquí; los niveles salen igual.
-func _base(gr: Array) -> Dictionary:
-	return Generador.parametros_prueba(String(gr[0]), String(gr[2]), (gr[3] as Array).size(), gr[4] as Dictionary, gr[3] as Array)
+func _entrada(lote: Dictionary, nombre: String) -> Dictionary:
+	for e in lote.get("niveles", []):
+		if String(e["nombre"]) == nombre:
+			return e
+	return {}
 
 
-func _grupo(gr: Array) -> void:
-	var nombre: String = gr[0]
-	var lista: Array = gr[3]
-	var par: Dictionary = _base(gr)
-	var elegido: Dictionary = {}
-	var mapa: Dictionary = {}
-	for semilla in range(1, SEMILLAS_MAX):
-		par["semilla"] = semilla
-		var r: Array = _colocar(par, lista)
-		if not r.is_empty():
-			elegido = r[0]
-			mapa = r[1]
-			break
-	_ok("%s: caben sus %d puzles en orden (semilla %d)" % [nombre, lista.size(), int(par["semilla"])], not mapa.is_empty())
+func _grupo(inf: Dictionary, entrada: Dictionary) -> void:
+	var nombre: String = String(inf["nombre"])
+	var lista: Array = (entrada.get("colocar", {}) as Dictionary).get("puzles", [])
+	var mapa: Dictionary = inf["mapa"]
+	_ok("%s: caben sus %d puzles en orden y se exporta (%s)" % [nombre, lista.size(), String(inf["estado"])], not mapa.is_empty(), String(inf["error"]))
 	if mapa.is_empty():
 		return
-	if (gr[4] as Dictionary).has("sala_jefe"):
+	for l in inf["resumen"]:
+		print("  %s · %s" % [nombre, String(l)])
+	var extra: Dictionary = entrada.get("parametros", {})
+	if extra.has("sala_jefe"):
 		var hay: bool = false
 		for v in (mapa["puzles"] as Dictionary).values():
 			hay = hay or String(v).begins_with("jefe_")
 		_ok("%s: tiene la sala del jefe" % nombre, hay, "\n".join(mapa["avisos"]))
-		_jefes.append([nombre, String((gr[4] as Dictionary)["sala_jefe"]), int(par["semilla"])])
-	# Rótulos y nombres de zona, en orden.
+		_jefes.append([nombre, String(extra["sala_jefe"]), int(mapa["parametros"]["semilla"])])
+	# El orden de las salas (para el documento): el mismo que las zonas con rótulo.
 	var salas: Dictionary = {}
 	for s in mapa["salas"]:
 		salas[int(s["id"])] = s
-	var orden: Array = elegido.keys()
+	var elegido: Dictionary = mapa.get("puzles_mano", {})
+	var orden: Array = elegido.keys().filter(func(k: Variant) -> bool: return salas.has(int(k)))
 	orden.sort_custom(func(a, b) -> bool: return int(salas[a]["dist"]) < int(salas[b]["dist"]))
 	var n: int = 0
-	var lineas = mapa["lineas"]                    # un PackedStringArray: se añade y se vuelve a guardar (con `as Array` se añadía a una copia)
 	for sid in orden:
 		n += 1
-		var cid: String = String(elegido[sid])
-		var r: Rect2i = salas[sid]["rect"]
-		var t: String = "%d._%s" % [n, String(Catalogo.todos()[cid]["titulo"]).replace(":", "").replace("(", "").replace(")", "").replace(",", "").replace(" ", "_")]
-		lineas.append("; zona %d,%d..%d,%d %s mezcla=0.5 nombre=pt_%s rotulo=%s" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, String(par["luz"]), cid, t])
-		_filas.append([nombre, n, cid, int(sid)])
-	mapa["lineas"] = lineas
-	var res: Dictionary = Exportador.exportar(mapa)
-	_ok("%s: se exporta" % nombre, bool(res["ok"]), str(res))
-	_poner_atajos(Exportador.ruta_escena(nombre))
+		_filas.append([nombre, n, String(elegido[sid]), int(sid)])
 	await cargar(Exportador.ruta_escena(nombre), true)
 	if maqueta != null:
 		var pz: Puzle3D = maqueta.get_node_or_null("Puzles") as Puzle3D
@@ -136,26 +99,7 @@ func _grupo(gr: Array) -> void:
 		await avanzar(5)
 
 
-## Añade a la escena exportada el nodo de los atajos de playtest (escenas/atajos_playtest.gd: lista de salas y Alt + número para ir a cada una).
-func _poner_atajos(ruta: String) -> void:
-	var t: String = FileAccess.get_file_as_string(ruta)
-	if t.contains("atajos_playtest.gd"):
-		return
-	var i: int = t.find("\n[node ")
-	t = t.substr(0, i) + "\n[ext_resource type=\"Script\" path=\"res://escenas/atajos_playtest.gd\" id=\"9_atajos\"]" + t.substr(i)
-	t = t.rstrip("\n") + "\n\n[node name=\"AtajosPlaytest\" type=\"Node\" parent=\".\"]\nscript = ExtResource(\"9_atajos\")\n"
-	var f: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
-	f.store_string(t)
-	f.close()
-
-
-## Pone los puzles de `lista` en salas libres, en orden de cercanía al inicio. Devuelve [sala → puzle, mapa final] o [] si no caben todos.
-## 3/12: el código está en `Generador.colocar_en_orden` (con el cofre común de las plantillas «salida»: `cofre_de_plantilla`, `junto_al_activador`).
-func _colocar(par: Dictionary, lista: Array) -> Array:
-	return Generador.colocar_en_orden(par, lista)
-
-
-func _escribir_doc() -> void:
+func _escribir_doc(lote: Dictionary) -> void:
 	var cat: Dictionary = Catalogo.todos()
 	var t: PackedStringArray = PackedStringArray()
 	t.append("# Playtest de los puzles del catálogo (24/11/2026)")
@@ -171,11 +115,11 @@ func _escribir_doc() -> void:
 	t.append("y en la hoja maestra (pestaña Puzzles, filas `cat_<id>`). En el generador, el estado sale delante de cada puzle (○ pendiente · ✎ ajustes · ✔ aceptado ·")
 	t.append("✖ rechazado) y la casilla **«Solo puzles aceptados»** (pestaña Mapa) hace que en los mapas oficiales solo se repartan los aceptados.")
 	t.append("")
-	for gr in GRUPOS:
-		var nombre: String = gr[0]
-		t.append("## %s · %s" % [nombre, String(gr[1])])
+	for gr in lote.get("niveles", []):
+		var nombre: String = String(gr["nombre"])
+		t.append("## %s · %s" % [nombre, String(gr.get("titulo", ""))])
 		t.append("")
-		t.append("Kit «%s». Abrir:" % String(gr[2]))
+		t.append("Kit «%s». Abrir:" % String(gr.get("kit", "")))
 		t.append("```")
 		t.append("E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/Prueba%s.tscn" % nombre)
 		t.append("```")

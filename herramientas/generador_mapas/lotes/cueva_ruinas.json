@@ -1,0 +1,275 @@
+{
+	"lote": "cueva_ruinas",
+	"descripcion": "Los niveles de revisión de assets de las ruinas y la cueva (27/11). Antes, la tabla NIVELES de herramientas/generar_niveles_cueva_ruinas.gd. Ojo: las ruinas grandes gastan 8-9 GB de RAM al CARGAR la escena (generar el texto es barato).",
+	"script": "herramientas/generar_niveles_cueva_ruinas.gd",
+	"comun": {
+		"algoritmo": "salas",
+		"luz": "cueva",
+		"paredes": "kit",
+		"decorado": true,
+		"terreno": true,
+		"acabado": true,
+		"camara_sala": true,
+		"rotulo": true,
+		"rotulos_claros": true,
+		"ancho_pasillo": 2,
+		"solo_aceptados": false,
+		"runas": "",
+		"kit": "demo",
+		"braseros": 1.0,
+		"jarrones": 1.0,
+		"charcas": 0,
+		"salas_cerradas": 0,
+		"llave": false,
+		"sala_jefe": "no",
+		"puzles": 0,
+		"barreras": 0,
+		"tesoro": true
+	},
+	"niveles": [
+		{
+			"nombre": "RuinasPrueba",
+			"descripcion": "Ruinas COMPLETAS: entrada, recorrido, 6 puzles nuevos de pulsadores y trampas + 2 de los que ya había (dragon_brasero, escudo_flechas), goblins, cofre y sala final del tesoro, con el suelo de losas rotas y el vestido de piedra (`ruinas_completas`). Las salas muestrario están en RuinasPruebaMuestrario.",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "ruinas",
+				"titulo_nivel": "Ruinas de prueba (puzles)",
+				"algoritmo": "pagina",
+				"ancho": 76,
+				"alto": 66,
+				"n_salas": 13,
+				"lado_min": 11,
+				"lado_max": 14,
+				"simetria": false,
+				"pasillos": 30,
+				"bucles": 25,
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"ruinas_completas": true,
+				"semilla": 5
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [],
+				"puzles": [
+					"mascarones_relevo",
+					"dragon_brasero",
+					"placa_y_boton",
+					"totem_a_favor",
+					"dos_placas_cofre",
+					"dragon_muro_brasero",
+					"dragon_agua_reja",
+					"escudo_flechas"
+				],
+				"enemigos_extra": [
+					"guerrero",
+					"arquero"
+				],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 80
+			},
+			"puzles_mano": {
+				"1": "mascarones_relevo",
+				"2": "totem_a_favor",
+				"3": "escudo_flechas",
+				"4": "placa_y_boton",
+				"5": "dos_placas_cofre",
+				"9": "dragon_brasero",
+				"10": "dragon_muro_brasero",
+				"11": "dragon_agua_reja"
+			},
+			"anadidos": [
+				{
+					"que": "enemigo",
+					"tipo": "guerrero",
+					"c": [
+						34,
+						20
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "arquero",
+					"c": [
+						34,
+						33
+					]
+				}
+			],
+			"apariciones": []
+		},
+		{
+			"nombre": "RuinasPruebaMuestrario",
+			"descripcion": "Las dos salas muestrario con TODAS las piezas del pack Stylescape: Ruins (198), en filas por categoría y con su id en un rótulo, más una sala de entrada.",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "ruinas",
+				"titulo_nivel": "Ruinas de prueba (muestrario de piezas)",
+				"algoritmo": "pagina",
+				"ancho": 80,
+				"alto": 44,
+				"n_salas": 2,
+				"lado_min": 9,
+				"lado_max": 10,
+				"simetria": false,
+				"pasillos": 20,
+				"bucles": 10,
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"tesoro": false,
+				"salas_grandes": "32x23;32x22",
+				"semilla": 2
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [
+					"muestrario_ruinas_resto",
+					"muestrario_ruinas_muros"
+				],
+				"puzles": [],
+				"enemigos_extra": [],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 80
+			},
+			"puzles_mano": {
+				"2": "muestrario_ruinas_resto",
+				"3": "muestrario_ruinas_muros"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "CuevaPrueba",
+			"descripcion": "Cueva con las paredes del KIT PROPIO: 5 puzles nuevos de agua y tierra + 2 de los que ya había + una sala muestrario con el kit propio + limos y un gólem.",
+			"parametros": {
+				"estilo": "cueva",
+				"luz": "cueva",
+				"paredes": "kit",
+				"titulo_nivel": "Cueva de prueba (revisión de assets)",
+				"ancho": 120,
+				"alto": 100,
+				"sala_min": 3,
+				"sala_max": 5,
+				"densidad_salas": 0.3,
+				"salas_grandes": "28x13",
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"semilla": 2
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [
+					"muestrario_cueva_kit"
+				],
+				"puzles": [
+					"desvia_arroyo",
+					"muro_cauce_balsa",
+					"retener_cuenca",
+					"fuga_reja_reloj",
+					"dique_pozo_placa",
+					"columna_puente_lava",
+					"lava_roca_peso"
+				],
+				"enemigos_extra": [
+					"limo",
+					"limo_agua",
+					"golem"
+				],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 80
+			},
+			"puzles_mano": {
+				"0": "lava_roca_peso",
+				"5": "dique_pozo_placa",
+				"6": "desvia_arroyo",
+				"7": "columna_puente_lava",
+				"18": "muro_cauce_balsa",
+				"20": "fuga_reja_reloj",
+				"24": "retener_cuenca",
+				"25": "muestrario_cueva_kit"
+			},
+			"anadidos": [
+				{
+					"que": "enemigo",
+					"tipo": "limo",
+					"c": [
+						17,
+						20
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "limo_agua",
+					"c": [
+						27,
+						26
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "golem",
+					"c": [
+						110,
+						41
+					]
+				}
+			],
+			"apariciones": []
+		},
+		{
+			"nombre": "CuevaPruebaLostCave",
+			"descripcion": "El hermano de CuevaPrueba con las paredes del pack Stylized Lost Cave (`paredes_cueva = lostcave`) y tres salas muestrario con las 207 piezas lost_* (sin puzles: las paredes y las piezas de Lost Cave son lo que se revisa; los puzles de la cueva están en CuevaPrueba y en LostCave).",
+			"parametros": {
+				"estilo": "cueva",
+				"luz": "cueva",
+				"paredes": "lostcave",
+				"titulo_nivel": "Cueva de prueba con Lost Cave (revisión de assets)",
+				"algoritmo": "pagina",
+				"ancho": 100,
+				"alto": 62,
+				"n_salas": 3,
+				"lado_min": 10,
+				"lado_max": 12,
+				"simetria": false,
+				"pasillos": 20,
+				"bucles": 10,
+				"salas_grandes": "44x25;36x17;36x15",
+				"tesoro": false,
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"semilla": 37
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [
+					"muestrario_lc_estructura",
+					"muestrario_lc_vida",
+					"muestrario_lc_mina"
+				],
+				"puzles": [],
+				"enemigos_extra": [],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 80
+			},
+			"puzles_mano": {
+				"3": "muestrario_lc_estructura",
+				"4": "muestrario_lc_vida",
+				"5": "muestrario_lc_mina"
+			},
+			"anadidos": [],
+			"apariciones": []
+		}
+	]
+}

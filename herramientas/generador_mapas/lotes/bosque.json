@@ -1,0 +1,414 @@
+{
+	"lote": "bosque",
+	"descripcion": "Los niveles de bosque de la sección jugable (BosqueGen01 → BosqueGen02 → BosqueCabana, 26/11) y los dos bosques en proto (BosqueProto01 → BosqueProto02, 28/11). Antes, la tabla NIVELES de herramientas/generar_niveles_bosque.gd.",
+	"script": "herramientas/generar_niveles_bosque.gd",
+	"comun": {
+		"algoritmo": "bosque",
+		"estilo": "bosque",
+		"luz": "bosque",
+		"paredes": "kit",
+		"decorado": true,
+		"terreno": true,
+		"acabado": true,
+		"camara_sala": true,
+		"rotulo": true,
+		"rotulos_claros": true,
+		"ancho_camino": 2,
+		"ancho_rio": 2,
+		"hierba_alta": 15,
+		"solo_aceptados": false,
+		"runas": "",
+		"braseros": 0.0,
+		"jarrones": 1.0,
+		"charcas": 0,
+		"salas_cerradas": 0,
+		"llave": false,
+		"sala_jefe": "no",
+		"puzles": 0,
+		"barreras": 0,
+		"recolectables": 3.0,
+		"jarrones_zona": true,
+		"cofres_variados": true,
+		"fuentes_reactivas": 1.0
+	},
+	"niveles": [
+		{
+			"nombre": "BosqueGen01",
+			"descripcion": "La entrada del bosque (tutorial): amable, fuego y empujar, un río con vado.",
+			"parametros": {
+				"titulo_nivel": "El umbral del bosque",
+				"titulos_claros": "0=El umbral del bosque;1=El camino al bosque profundo;4=El claro de los goblins",
+				"ancho": 72,
+				"alto": 60,
+				"claros": 7,
+				"tamano_claro": 5,
+				"sinuosidad": 45,
+				"bucles_claros": 25,
+				"apertura": 60,
+				"rio": "ns",
+				"paso_tierra": 0,
+				"enemigos": 0.5,
+				"arqueros": 0,
+				"jarrones": 3.0,
+				"campamentos": 0,
+				"barreras": 0,
+				"tesoro": true,
+				"kit": "demo_inicio",
+				"salida_a": "MonteSumicio:desde_fraga=desde_sumicio,BosqueGen02:desde_01=desde_02",
+				"lados_salida": "s,n",
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "claros",
+				"puzles": [
+					"braseros_premio",
+					"piedra_premio",
+					"barril_muro",
+					"braseros_puerta",
+					"contrafuego"
+				],
+				"cofre": "comun",
+				"avisos_ok": [],
+				"semilla_ini": 1,
+				"semillas_max": 60
+			},
+			"puzles_mano": {
+				"2": "barril_muro",
+				"3": "braseros_puerta",
+				"5": "braseros_premio",
+				"6": "contrafuego",
+				"7": "piedra_premio"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						54,
+						46
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz3"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "BosqueGen02",
+			"descripcion": "El bosque profundo: más grande y enrevesado, río que parte el mapa, campamento goblin, agua y tierra.",
+			"parametros": {
+				"titulo_nivel": "El bosque profundo",
+				"titulos_claros": "1=La senda de la cabaña;2=El calvero de los goblins;3=El claro de la emboscada",
+				"ancho": 90,
+				"alto": 68,
+				"claros": 10,
+				"tamano_claro": 5,
+				"sinuosidad": 60,
+				"bucles_claros": 60,
+				"apertura": 40,
+				"rio": "ns",
+				"paso_tierra": 2,
+				"enemigos": 0.8,
+				"arqueros": 30,
+				"jarrones": 3.0,
+				"campamentos": 1,
+				"barreras": 0,
+				"tesoro": false,
+				"kit": "demo",
+				"salida_a": "BosqueGen01:desde_02=desde_01,BosqueCabana:desde_02=desde_cabana",
+				"lados_salida": "s,n",
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "claros",
+				"puzles": [
+					"riega_pulsador",
+					"escudo_flechas",
+					"puente_raices",
+					"placa_isla",
+					"dos_riegos",
+					"setas_veneno",
+					"choque_termico"
+				],
+				"cofre": "comun",
+				"avisos_ok": [],
+				"semilla_ini": 1,
+				"semillas_max": 60
+			},
+			"puzles_mano": {
+				"4": "choque_termico",
+				"5": "dos_riegos",
+				"6": "escudo_flechas",
+				"8": "placa_isla",
+				"9": "riega_pulsador",
+				"10": "setas_veneno",
+				"11": "puente_raices"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						51,
+						42
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz9"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "BosqueCabana",
+			"descripcion": "La cabaña del guardabosques: un claro grande y seguro con la casa; alrededor, puzles de premio y algún encuentro.",
+			"parametros": {
+				"titulo_nivel": "La senda del guardabosques",
+				"titulos_claros": "0=La senda del guardabosques;1=El claro de la emboscada;7=El calvero de los goblins",
+				"ancho": 84,
+				"alto": 68,
+				"claros": 9,
+				"tamano_claro": 6,
+				"sinuosidad": 50,
+				"bucles_claros": 40,
+				"apertura": 50,
+				"rio": "eo",
+				"paso_tierra": 0,
+				"enemigos": 0.4,
+				"arqueros": 25,
+				"jarrones": 3.0,
+				"campamentos": 0,
+				"barreras": 0,
+				"tesoro": false,
+				"kit": "demo",
+				"cabana": "prov_house_02",
+				"salida_a": "BosqueGen02:desde_cabana=desde_02",
+				"lados_salida": "s",
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "claros",
+				"puzles": [
+					"braseros_orden",
+					"escondite_muro",
+					"dragon_brasero",
+					"cofre_balsa",
+					"estatuas_sellos",
+					"puente_aliviadero"
+				],
+				"cofre": "epico",
+				"avisos_ok": [],
+				"semilla_ini": 1,
+				"semillas_max": 60
+			},
+			"puzles_mano": {
+				"2": "estatuas_sellos",
+				"3": "puente_aliviadero",
+				"4": "cofre_balsa",
+				"5": "braseros_orden",
+				"6": "escondite_muro",
+				"9": "dragon_brasero"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "BosqueProto01",
+			"descripcion": "Bosque 01 (proto): los 10 puzles de la propuesta, de fuego y empujar, con el del rebote al final.",
+			"parametros": {
+				"titulo_nivel": "Bosque 01 (proto)",
+				"ancho": 96,
+				"alto": 80,
+				"claros": 13,
+				"tamano_claro": 6,
+				"sinuosidad": 45,
+				"bucles_claros": 25,
+				"apertura": 60,
+				"rio": "ns",
+				"paso_tierra": 0,
+				"enemigos": 0.6,
+				"arqueros": 25,
+				"jarrones": 3.0,
+				"campamentos": 0,
+				"barreras": 0,
+				"tesoro": true,
+				"kit": "proto_bosques",
+				"salida_a": "Cueva_Terrafina:llegada_m1=desde_cueva,BosqueProto02:desde_proto01=desde_proto02",
+				"lados_salida": "n,e",
+				"semilla": 19
+			},
+			"colocar": {
+				"modo": "claros",
+				"puzles": [
+					"braseros_premio",
+					"piedra_premio",
+					"braseros_puerta",
+					"contrafuego",
+					"rele_braseros",
+					"piedra_pista",
+					"dragon_brasero",
+					"puente_cuerda",
+					"setas_veneno",
+					"rebote_brasero_pared"
+				],
+				"cofre": "comun",
+				"avisos_ok": [],
+				"semilla_ini": 1,
+				"semillas_max": 60
+			},
+			"puzles_mano": {
+				"2": "dragon_brasero",
+				"4": "contrafuego",
+				"5": "piedra_pista",
+				"6": "rebote_brasero_pared",
+				"7": "setas_veneno",
+				"8": "piedra_premio",
+				"10": "braseros_premio",
+				"11": "braseros_puerta",
+				"12": "puente_cuerda",
+				"13": "rele_braseros"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						27,
+						43
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						9,
+						12
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						52,
+						45
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz11"
+					]
+				},
+				{
+					"cofre": "a1",
+					"enemigos": [
+						"pz13"
+					]
+				},
+				{
+					"cofre": "a2",
+					"enemigos": [
+						"pz5"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "BosqueProto02",
+			"descripcion": "Bosque 02 (proto): los 12 puzles de la propuesta (empujar y fuego; los dos de agua, al final), campamento goblin y sala del jefe (elemental del bosque).",
+			"parametros": {
+				"titulo_nivel": "Bosque 02 (proto)",
+				"ancho": 96,
+				"alto": 84,
+				"claros": 15,
+				"tamano_claro": 6,
+				"sinuosidad": 60,
+				"bucles_claros": 60,
+				"apertura": 40,
+				"rio": "ns",
+				"paso_tierra": 0,
+				"enemigos": 0.8,
+				"arqueros": 30,
+				"jarrones": 3.0,
+				"campamentos": 1,
+				"barreras": 0,
+				"tesoro": false,
+				"kit": "proto_bosques",
+				"sala_jefe": "jefe_elemental",
+				"salida_a": "BosqueProto01:desde_proto02=desde_proto01,MonteSumicio:desde_fraga=desde_proto02",
+				"lados_salida": "o,n",
+				"semilla": 3
+			},
+			"colocar": {
+				"modo": "claros",
+				"puzles": [
+					"gotera_brasero",
+					"vagoneta_curva",
+					"puente_aliviadero",
+					"cofre_balsa",
+					"rocas_dos_placas",
+					"roca_tras_seto",
+					"peso_y_brasero",
+					"roca_tapa_chorro",
+					"pista_dos_piedras",
+					"buscar_farol_movil",
+					"riega_pulsador",
+					"dos_riegos"
+				],
+				"cofre": "comun",
+				"avisos_ok": [],
+				"semilla_ini": 1,
+				"semillas_max": 60
+			},
+			"puzles_mano": {
+				"2": "pista_dos_piedras",
+				"3": "rocas_dos_placas",
+				"4": "roca_tras_seto",
+				"6": "cofre_balsa",
+				"8": "puente_aliviadero",
+				"9": "riega_pulsador",
+				"10": "roca_tapa_chorro",
+				"11": "dos_riegos",
+				"12": "gotera_brasero",
+				"13": "vagoneta_curva",
+				"15": "peso_y_brasero",
+				"16": "buscar_farol_movil"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						72,
+						26
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz9"
+					]
+				}
+			]
+		}
+	]
+}

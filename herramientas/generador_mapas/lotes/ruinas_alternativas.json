@@ -1,0 +1,230 @@
+{
+	"lote": "ruinas_alternativas",
+	"descripcion": "Las tres alas de siete salas de las ruinas alternativas. Antes, en el código de herramientas/generar_ruinas_alternativas.gd. Las salas de cada ala vienen de mundo/datos_nivel/ruinas_alternativas.json (lo escribe tools/preparar_ruinas_variantes.py, que hay que lanzar antes); la lista `colocar.puzles` va de la plantilla más grande a la más pequeña.",
+	"script": "herramientas/generar_ruinas_alternativas.gd",
+	"config": "res://mundo/datos_nivel/ruinas_alternativas.json",
+	"comun": {
+		"algoritmo": "salas",
+		"luz": "cueva",
+		"paredes": "kit",
+		"decorado": true,
+		"terreno": true,
+		"acabado": true,
+		"camara_sala": true,
+		"rotulo": true,
+		"rotulos_claros": true,
+		"ancho_pasillo": 2,
+		"solo_aceptados": false,
+		"runas": "",
+		"kit": "demo",
+		"braseros": 1.0,
+		"jarrones": 1.0,
+		"charcas": 0,
+		"salas_cerradas": 0,
+		"llave": false,
+		"sala_jefe": "no",
+		"puzles": 0,
+		"barreras": 0,
+		"tesoro": true
+	},
+	"niveles": [
+		{
+			"nombre": "RuinasAlternativasA",
+			"descripcion": "Ala A - caminos y mecanismos",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "mazmorra",
+				"algoritmo": "pagina",
+				"titulo_nivel": "Ala A - caminos y mecanismos",
+				"ancho": 68,
+				"alto": 58,
+				"n_salas": 12,
+				"lado_min": 11,
+				"lado_max": 14,
+				"simetria": false,
+				"pasillos": 30,
+				"bucles": 25,
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"ruinas_completas": true,
+				"braseros": 0.0,
+				"jarrones": 0.0,
+				"decorado": false,
+				"tesoro": false,
+				"runas": "fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo",
+				"semilla": 3
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [],
+				"puzles": [
+					"rv15_roca_tapa_chorro",
+					"rv13_veta_dos_caminos",
+					"rv11_cofre_balsa",
+					"rv16_prensa_placa",
+					"rv14_setas_veneno",
+					"rv12_puente_aliviadero",
+					"rv10_mazo_amarra"
+				],
+				"enemigos_extra": [],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 40
+			},
+			"post_escena": [
+				{
+					"nombre": "RuinasAlternativas",
+					"tipo": "Node",
+					"script": "res://escenas/ruinas_alternativas_control.gd",
+					"id": "9_alt",
+					"propiedades_de": "destinos_alternativas"
+				}
+			],
+			"puzles_mano": {
+				"1": "rv15_roca_tapa_chorro",
+				"2": "rv13_veta_dos_caminos",
+				"3": "rv16_prensa_placa",
+				"4": "rv14_setas_veneno",
+				"5": "rv10_mazo_amarra",
+				"8": "rv12_puente_aliviadero",
+				"11": "rv11_cofre_balsa"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "RuinasAlternativasB",
+			"descripcion": "Ala B - formas y punteria",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "mazmorra",
+				"algoritmo": "pagina",
+				"titulo_nivel": "Ala B - formas y punteria",
+				"ancho": 68,
+				"alto": 58,
+				"n_salas": 12,
+				"lado_min": 11,
+				"lado_max": 14,
+				"simetria": false,
+				"pasillos": 30,
+				"bucles": 25,
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"ruinas_completas": true,
+				"braseros": 0.0,
+				"jarrones": 0.0,
+				"decorado": false,
+				"tesoro": false,
+				"runas": "fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo",
+				"semilla": 3
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [],
+				"puzles": [
+					"rv20_placas_vagoneta",
+					"rv19_roca_tiro",
+					"rv23_vagoneta_aguja",
+					"rv18_gotera_brasero",
+					"rv21_eco_mazo",
+					"rv17_riegos_gotera",
+					"rv22_puente_cuerda"
+				],
+				"enemigos_extra": [],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 40
+			},
+			"post_escena": [
+				{
+					"nombre": "RuinasAlternativas",
+					"tipo": "Node",
+					"script": "res://escenas/ruinas_alternativas_control.gd",
+					"id": "9_alt",
+					"propiedades_de": "destinos_alternativas"
+				}
+			],
+			"puzles_mano": {
+				"1": "rv20_placas_vagoneta",
+				"2": "rv19_roca_tiro",
+				"3": "rv21_eco_mazo",
+				"4": "rv22_puente_cuerda",
+				"7": "rv17_riegos_gotera",
+				"10": "rv18_gotera_brasero",
+				"11": "rv23_vagoneta_aguja"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "RuinasAlternativasC",
+			"descripcion": "Ala C - materia y reacciones",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "mazmorra",
+				"algoritmo": "pagina",
+				"titulo_nivel": "Ala C - materia y reacciones",
+				"ancho": 68,
+				"alto": 58,
+				"n_salas": 12,
+				"lado_min": 11,
+				"lado_max": 14,
+				"simetria": false,
+				"pasillos": 30,
+				"bucles": 25,
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"ruinas_completas": true,
+				"braseros": 0.0,
+				"jarrones": 0.0,
+				"decorado": false,
+				"tesoro": false,
+				"runas": "fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo",
+				"semilla": 2
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [],
+				"puzles": [
+					"rv24_ariete_brasero",
+					"rv27_seto_rodeo",
+					"rv25_lava_canal",
+					"rv26_barril_muro",
+					"rv29_geoda_columna",
+					"rv28_rele_gotera",
+					"rv30_termica_dragon"
+				],
+				"enemigos_extra": [],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 40
+			},
+			"post_escena": [
+				{
+					"nombre": "RuinasAlternativas",
+					"tipo": "Node",
+					"script": "res://escenas/ruinas_alternativas_control.gd",
+					"id": "9_alt",
+					"propiedades_de": "destinos_alternativas"
+				}
+			],
+			"puzles_mano": {
+				"1": "rv25_lava_canal",
+				"2": "rv27_seto_rodeo",
+				"3": "rv29_geoda_columna",
+				"4": "rv28_rele_gotera",
+				"7": "rv26_barril_muro",
+				"8": "rv30_termica_dragon",
+				"10": "rv24_ariete_brasero"
+			},
+			"anadidos": [],
+			"apariciones": []
+		}
+	]
+}

@@ -1,0 +1,103 @@
+{
+	"lote": "ruinas_glifos",
+	"descripcion": "Las ruinas de los nueve diseños de glifos (RuinasGlifos). Antes, en el código de herramientas/generar_ruinas_glifos.gd.",
+	"script": "herramientas/generar_ruinas_glifos.gd",
+	"comun": {
+		"algoritmo": "salas",
+		"luz": "cueva",
+		"paredes": "kit",
+		"decorado": true,
+		"terreno": true,
+		"acabado": true,
+		"camara_sala": true,
+		"rotulo": true,
+		"rotulos_claros": true,
+		"ancho_pasillo": 2,
+		"solo_aceptados": false,
+		"runas": "",
+		"kit": "demo",
+		"braseros": 1.0,
+		"jarrones": 1.0,
+		"charcas": 0,
+		"salas_cerradas": 0,
+		"llave": false,
+		"sala_jefe": "no",
+		"puzles": 0,
+		"barreras": 0,
+		"tesoro": true
+	},
+	"niveles": [
+		{
+			"nombre": "RuinasGlifos",
+			"descripcion": "Nivel aislado de los nueve diseños, generador «pagina» con estilo ruinas.",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "mazmorra",
+				"titulo_nivel": "Ruinas de los glifos - nueve salas",
+				"algoritmo": "pagina",
+				"ancho": 76,
+				"alto": 66,
+				"n_salas": 13,
+				"lado_min": 11,
+				"lado_max": 16,
+				"simetria": false,
+				"pasillos": 30,
+				"bucles": 25,
+				"enemigos": 0.0,
+				"arqueros": 0,
+				"ruinas_completas": true,
+				"braseros": 0.0,
+				"jarrones": 0.0,
+				"decorado": false,
+				"tesoro": false,
+				"runas": "fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo",
+				"semilla": 9
+			},
+			"colocar": {
+				"modo": "salas",
+				"muestrarios": [],
+				"puzles": [
+					"rg_patio_oficios",
+					"rg_pila_esquina",
+					"rg_galeria_partida",
+					"rg_guardian_oficio",
+					"rg_pasillo_prestado",
+					"rg_cisterna",
+					"rg_puerta_escucha",
+					"rg_fuego_elige",
+					"rg_perseguidor_losa"
+				],
+				"enemigos_extra": [],
+				"avisos_ok": [
+					"la cámara tendrá que acercarse al máximo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 80
+			},
+			"post_mapa": [
+				"adaptar_huecos"
+			],
+			"post_escena": [
+				{
+					"nombre": "RuinasGlifos",
+					"tipo": "Node3D",
+					"script": "res://escenas/ruinas_glifos_control.gd",
+					"id": "9_glifos"
+				}
+			],
+			"puzles_mano": {
+				"1": "rg_galeria_partida",
+				"2": "rg_guardian_oficio",
+				"4": "rg_patio_oficios",
+				"5": "rg_pasillo_prestado",
+				"6": "rg_pila_esquina",
+				"7": "rg_cisterna",
+				"8": "rg_fuego_elige",
+				"9": "rg_perseguidor_losa",
+				"12": "rg_puerta_escucha"
+			},
+			"anadidos": [],
+			"apariciones": []
+		}
+	]
+}

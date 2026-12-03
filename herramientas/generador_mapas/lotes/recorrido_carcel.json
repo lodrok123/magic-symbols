@@ -1,0 +1,26 @@
+{
+	"lote": "recorrido_carcel",
+	"descripcion": "El nivel de prueba RecorridoCarcel (fase 2 del generador) desde la receta herramientas/generador_mapas/recetas/prueba_carcel.json. Antes, la constante PARAMETROS de herramientas/generar_recorrido_carcel.gd.",
+	"script": "herramientas/generar_recorrido_carcel.gd",
+	"comun": {},
+	"niveles": [
+		{
+			"nombre": "RecorridoCarcel",
+			"descripcion": "inicio → puzle de fuego que abre una barrera → la cárcel sumicia (lugar único) → cuerpo de guardia → puzle de fuego → tesoro tras una puerta con llave.",
+			"parametros": {
+				"algoritmo": "recorrido",
+				"semilla": 1,
+				"ancho": 0,
+				"alto": 0,
+				"estilo": "ruinas",
+				"luz": "mazmorra",
+				"kit": "demo",
+				"solo_aceptados": true,
+				"puzles": 0,
+				"enemigos": 1.0,
+				"titulo_nivel": "Cárcel sumicia (recorrido)"
+			},
+			"receta_de": "prueba_carcel"
+		}
+	]
+}

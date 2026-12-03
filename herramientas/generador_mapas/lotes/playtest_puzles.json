@@ -1,0 +1,887 @@
+{
+	"lote": "playtest_puzles",
+	"descripcion": "Los niveles de playtest de los puzles del catálogo (Pt*, desde el 24/11): cada puzle en su sala, en orden desde el inicio, con rótulo y atajos. Antes, la tabla GRUPOS de herramientas/generar_playtest_puzles.gd. `semilla` = la que eligió el script (la primera desde 1 en que caben todos).",
+	"script": "herramientas/generar_playtest_puzles.gd",
+	"comun": {},
+	"niveles": [
+		{
+			"nombre": "PtFuego",
+			"titulo": "Fuego",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"braseros_puerta",
+					"braseros_premio",
+					"rele_braseros",
+					"contrafuego",
+					"barril_muro",
+					"cristal_receptor"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"2": "braseros_puerta",
+				"3": "braseros_premio",
+				"4": "rele_braseros",
+				"5": "cristal_receptor",
+				"6": "barril_muro",
+				"7": "contrafuego"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						17,
+						34
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						17,
+						17
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						19,
+						8
+					],
+					"forzar": true
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz2"
+					]
+				},
+				{
+					"cofre": "a1",
+					"enemigos": [
+						"pz4"
+					]
+				},
+				{
+					"cofre": "a2",
+					"enemigos": [
+						"pz5"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtVagonetas",
+			"titulo": "Vagonetas",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 9
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"vagoneta_pista",
+					"vagoneta_curva",
+					"vagoneta_boton",
+					"vagoneta_aguja"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "vagoneta_pista",
+				"3": "vagoneta_boton",
+				"4": "vagoneta_aguja",
+				"5": "vagoneta_curva"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						26,
+						29
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						50,
+						36
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz1"
+					]
+				},
+				{
+					"cofre": "a1",
+					"enemigos": [
+						"pz4"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtAguaTierra",
+			"titulo": "Agua y tierra",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"riega_pulsador",
+					"puente_cuerda",
+					"rio_lava",
+					"escondite_muro",
+					"hielo_pista",
+					"balanza_rocas",
+					"presa_barril"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "riega_pulsador",
+				"2": "rio_lava",
+				"3": "puente_cuerda",
+				"4": "escondite_muro",
+				"5": "balanza_rocas",
+				"7": "hielo_pista",
+				"9": "presa_barril"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						18,
+						38
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						29,
+						23
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz1"
+					]
+				},
+				{
+					"cofre": "a1",
+					"enemigos": [
+						"pz7"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtEmpujePulso",
+			"titulo": "Empuje y pulso",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 4
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"piedra_pista",
+					"piedra_premio",
+					"pared_hueca_nicho",
+					"prisma_rojo_azul",
+					"estatuas_sellos"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "piedra_pista",
+				"3": "prisma_rojo_azul",
+				"4": "pared_hueca_nicho",
+				"5": "piedra_premio",
+				"6": "estatuas_sellos"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						17,
+						31
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz1"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtFuego2",
+			"titulo": "Fuego 2 (chorros, setas, mural)",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"dragon_brasero",
+					"gotera_brasero",
+					"setas_veneno",
+					"geoda_columna",
+					"braseros_orden",
+					"choque_termico",
+					"veta_dos_caminos"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"2": "braseros_orden",
+				"3": "dragon_brasero",
+				"4": "gotera_brasero",
+				"5": "geoda_columna",
+				"6": "choque_termico",
+				"7": "setas_veneno",
+				"8": "veta_dos_caminos"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						32,
+						6
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz8"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtAgua2",
+			"titulo": "Agua 2 (riegos, lava, balsa, puentes)",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"dos_riegos",
+					"lava_roca_peso",
+					"dragon_seto_cofre",
+					"puente_raices",
+					"cofre_balsa",
+					"puente_aliviadero"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "dos_riegos",
+				"3": "lava_roca_peso",
+				"5": "cofre_balsa",
+				"6": "puente_raices",
+				"7": "dragon_seto_cofre",
+				"8": "puente_aliviadero"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtTierra2",
+			"titulo": "Tierra 2 (escudo, isla, presa, molinos)",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 246
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"molino_paso_bajo",
+					"escudo_flechas",
+					"placa_isla",
+					"retener_cuenca",
+					"molino_hielo"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"2": "molino_paso_bajo",
+				"3": "escudo_flechas",
+				"4": "placa_isla",
+				"5": "retener_cuenca",
+				"7": "molino_hielo"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						31,
+						21
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz2"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtJefeCueva",
+			"titulo": "Jefe de la cueva",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"sala_jefe": "jefe_golem",
+				"campamentos": 1,
+				"n_salas": 6,
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtJefeBosque",
+			"titulo": "Jefe del bosque",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"algoritmo": "bosque",
+				"estilo": "bosque",
+				"luz": "bosque",
+				"sala_jefe": "jefe_elemental",
+				"campamentos": 1,
+				"claros": 5,
+				"ancho": 50,
+				"alto": 44,
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtHielo",
+			"titulo": "Hielo (fuera de la demo)",
+			"base": "prueba",
+			"kit": "pruebas",
+			"parametros": {
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"charca_helada"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "charca_helada"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtNuevos1",
+			"titulo": "Nuevos 1 · bosques (rebote y empujar)",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"lado_max": 16,
+				"semilla": 4
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"rebote_brasero_pared",
+					"roca_tras_seto",
+					"peso_y_brasero",
+					"rocas_dos_placas",
+					"roca_tapa_chorro",
+					"pista_dos_piedras"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "roca_tras_seto",
+				"2": "rebote_brasero_pared",
+				"3": "peso_y_brasero",
+				"4": "rocas_dos_placas",
+				"5": "roca_tapa_chorro",
+				"8": "pista_dos_piedras"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtNuevos2",
+			"titulo": "Nuevos 2 · buscar",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"buscar_farol_movil"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "buscar_farol_movil"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtTabiques",
+			"titulo": "Prueba · muros finos entre salas",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"lado_max": 16,
+				"muros_interiores": "finos",
+				"tamano": "auto",
+				"n_salas": 8,
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"braseros_premio",
+					"pista_dos_piedras",
+					"rele_braseros",
+					"contrafuego",
+					"peso_y_brasero",
+					"buscar_farol_movil"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "pista_dos_piedras",
+				"2": "rele_braseros",
+				"3": "peso_y_brasero",
+				"4": "braseros_premio",
+				"5": "buscar_farol_movil",
+				"6": "contrafuego"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						38,
+						28
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz2"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtTabiquesRuinas",
+			"titulo": "Prueba · muros finos en ruinas",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"estilo": "ruinas",
+				"luz": "ruinas",
+				"muros_interiores": "finos",
+				"tamano": "auto",
+				"n_salas": 8,
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"barril_muro",
+					"vagoneta_pista",
+					"braseros_puerta",
+					"rele_braseros",
+					"pista_dos_piedras",
+					"contrafuego"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "braseros_puerta",
+				"2": "vagoneta_pista",
+				"3": "pista_dos_piedras",
+				"4": "barril_muro",
+				"6": "rele_braseros",
+				"7": "contrafuego"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						36,
+						25
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						8,
+						23
+					]
+				},
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						23,
+						8
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz2"
+					]
+				},
+				{
+					"cofre": "a1",
+					"enemigos": [
+						"pz1"
+					]
+				},
+				{
+					"cofre": "a2",
+					"enemigos": [
+						"pz6"
+					]
+				}
+			]
+		},
+		{
+			"nombre": "PtCombate1",
+			"titulo": "Combate 1 · seis salas de combate",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"lado_max": 11,
+				"semilla": 30
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"arena_reactiva",
+					"emboscada_goblins",
+					"limos_entre_columnas",
+					"guardia_del_cofre",
+					"arqueros_a_cubierto",
+					"ruinas_trampa_viva"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "arena_reactiva",
+				"4": "limos_entre_columnas",
+				"5": "guardia_del_cofre",
+				"6": "ruinas_trampa_viva",
+				"7": "emboscada_goblins",
+				"8": "arqueros_a_cubierto"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtVasoEstable",
+			"titulo": "Ensayo · vaso estable (agua)",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"lado_min": 12,
+				"lado_max": 12,
+				"semilla": 2
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"lab_vaso_ancho",
+					"lab_vaso_ancho_estable"
+				],
+				"semilla_ini": 1,
+				"semillas_max": 399
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "lab_vaso_ancho",
+				"4": "lab_vaso_ancho_estable"
+			},
+			"anadidos": [],
+			"apariciones": []
+		}
+	]
+}

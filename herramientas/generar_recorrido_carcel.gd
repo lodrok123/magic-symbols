@@ -4,32 +4,26 @@ extends SceneTree
 ## tras una puerta con llave, cuyo cofre aparece al limpiar el cuerpo de guardia). Escribe con el exportador:
 ##   mundo/datos_nivel/mapas/RecorridoCarcel.txt   y   escenas/PruebaRecorridoCarcel.tscn
 ## y comprueba, sin cargar la escena, que el texto pasa `Exportador.validar` y que el lector del juego (HorneadorNivel.leer_mapa) lo lee igual.
+## 3/12 (fase 4): los parámetros que había aquí (PARAMETROS) son DATOS en herramientas/generador_mapas/lotes/recorrido_carcel.json; esto es un envoltorio
+## de `Exportador.exportar_lote("recorrido_carcel")` (los retoques hechos en el generador se conservan; si sale igual, no se reescribe).
 ##   godot --headless --path . --script res://herramientas/generar_recorrido_carcel.gd
 ## Volver a lanzarlo con la cárcel cambiada trae su versión de hoy (el lugar se lee del mapa de origen al generar).
 
-const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
-const PARAMETROS: Dictionary = {"algoritmo": "recorrido", "semilla": 1, "ancho": 0, "alto": 0, "nombre": "RecorridoCarcel", "estilo": "ruinas", "luz": "mazmorra",
-	"kit": "demo", "solo_aceptados": true, "puzles": 0, "enemigos": 1.0, "titulo_nivel": "Cárcel sumicia (recorrido)"}
 
 
 func _initialize() -> void:
 	var fallos: int = 0
-	var par: Dictionary = PARAMETROS.duplicate(true)
-	par["receta"] = Exportador.leer_receta("prueba_carcel")
-	var m: Dictionary = Generador.new().generar(par)
-	var err: PackedStringArray = Exportador.validar(m)
-	print("Mapa %d × %d, %d salas, errores: %s, avisos: %s" % [int(m["ancho"]), int(m["alto"]), (m["salas"] as Array).size(), str(err), str(m["avisos"])])
-	if not err.is_empty():
+	var r: Dictionary = Exportador.exportar_lote("recorrido_carcel")
+	var inf: Dictionary = (r["niveles"] as Array)[0] if not (r["niveles"] as Array).is_empty() else {}
+	if not bool(r["ok"]) or inf.is_empty() or (inf["mapa"] as Dictionary).is_empty():
+		print("Exportar: %s %s" % [str(r["errores"]), String(inf.get("error", ""))])
 		print("FALLOS: 1")
 		quit(1)
 		return
-	var res: Dictionary = Exportador.exportar(m)
-	print("Exportar: %s" % str(res))
-	if not bool(res["ok"]):
-		print("FALLOS: 1")
-		quit(1)
-		return
+	var m: Dictionary = inf["mapa"]
+	print("Mapa %d × %d, %d salas, estado: %s %s, avisos: %s" % [int(m["ancho"]), int(m["alto"]), (m["salas"] as Array).size(), String(inf["estado"]), str(inf["resumen"]), str(m["avisos"])])
+	print("Escritos: %s" % str(r["escritos"]))
 	# El lector del juego, sin instanciar el nivel.
 	var tam: Array = []
 	var filas: PackedStringArray = HorneadorNivel.leer_mapa("RecorridoCarcel", tam)
