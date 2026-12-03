@@ -69,7 +69,9 @@ extends RefCounted
 ##   ; tipo lugar                    LUGAR ÚNICO del guion (la cárcel, el portón…): NO se reparte solo nunca (ni cuenta para el barajado del reparto automático), no se repite
 ##                                   en un nivel y se estampa antes que ningún otro puzle. Se pone con un nodo `lugar` de la receta o a mano en una sala (`; puzles`).
 ##   ; entrada s [o e n]             lados por los que se ENTRA a la plantilla (desde la sala anterior del recorrido). Sin la línea, «s» (la fila de abajo es la antesala).
-##   ; bocas s e                     (solo lugar) lados por los que pueden SALIR puertas hacia las salas siguientes (sin la línea, los cuatro). La puerta se abre junto a
+##   ; bocas s e                     (lugar; y 3/12, puzle A RAS) lados por los que pueden SALIR puertas hacia las salas siguientes (sin la línea, los cuatro). En un
+##                                   PUZLE, con el algoritmo «recorrido», además deja la sala del tamaño justo de su plano (sin margen) y no se refleja: las salas de
+##                                   puzle de 3 × 3 de las ruinas, con la salida al otro lado de la trampa (ver `_rec_info_nodo`). La puerta se abre junto a
 ##                                   una casilla de suelo del borde del lugar; elige los lados para no saltarse una reja (una celda no puede tener puerta al pasillo de atrás).
 ##   ; desde_mapa <Nombre>           (solo lugar) el plano y las líneas salen de `mundo/datos_nivel/mapas/<Nombre>.txt` CADA VEZ QUE SE GENERA (el lugar se sigue editando y
 ##                                   probando en su propio nivel). Se recorta al rectángulo de todo lo que no es pared (`#`) ni vacío; la `S` de ese mapa es la casilla de

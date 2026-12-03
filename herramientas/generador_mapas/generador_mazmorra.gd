@@ -6586,7 +6586,16 @@ func _rec_candidatas_filtro(nd: Dictionary, usadas: Dictionary) -> Array:
 			cumple = cumple and en_alguna
 		if cumple:
 			ids.append(cid)
+	# 3/12 (Pablo: en ruinas, salas de puzle de 3 × 3 como mucho, para verlas de un vistazo): si alguna de las que valen cabe en
+	# PUZLE_RUINAS_MAX × PUZLE_RUINAS_MAX, solo esas. Si ninguna cabe (otro tipo, otras runas), las de siempre.
+	if String(p.get("estilo", "")) == "ruinas":
+		var chicas: Array = ids.filter(func(c: String) -> bool: return int(cat[c]["ancho"]) <= PUZLE_RUINAS_MAX and int(cat[c]["alto"]) <= PUZLE_RUINAS_MAX)
+		if not chicas.is_empty():
+			ids = chicas
 	return _plantillas_por_puntuacion(ids, _semilla_sala("puzles", int(nd["i"])))
+
+
+const PUZLE_RUINAS_MAX: int = 3
 
 
 ## Lo que el plano necesita saber de un nodo: {tam, largo (pasillo; 0 si no), entradas: [lados], plantilla; y en los lugares, ent_ofs / bocas:
@@ -6653,6 +6662,33 @@ func _rec_info_nodo(nd: Dictionary, usadas: Dictionary) -> Dictionary:
 					tw2 = maxi(tw2, String(f).rstrip(" ").length())
 			inf["tam"] = Vector2i(maxi(tw2 + 2, tam_pedido.x), maxi(int(e2["alto"]) + 2, tam_pedido.y))
 			inf["plantilla"] = cid
+			# 3/12 (Pablo: «que las salas con puzle sean más pequeñas en ruinas, como mucho 3 × 3, para verlas de un vistazo; más densas, y que las trampas
+			# y puzles bloqueen el avance»): una plantilla de puzle con `; bocas` va A RAS: la sala mide justo su plano (sin la casilla de margen) y, como en
+			# los lugares, se entra solo por los bordes de suelo de su `; entrada` y se sale solo por los de sus `; bocas`. Así la salida queda al otro lado de
+			# la trampa y no se puede rodear. No se refleja (los lados de entrada y salida son fijos).
+			if not (e2.get("bocas", []) as Array).is_empty() and String(e2["estira"]) != "x":
+				var th2: int = int(e2["alto"])
+				inf["tam"] = Vector2i(tw2, th2)
+				if tam_pedido != Vector2i.ZERO:
+					avisos.append("El nodo «%s» lleva una plantilla a ras («%s», con `; bocas`): mide lo que su plano (%d × %d) y su `tam` se ignora." % [String(nd["id"]), cid, tw2, th2])
+				var filas_r: Array = e2["filas"]
+				var ent_r: Array = []
+				var ofs_r: Dictionary = {}
+				for l_r in Catalogo.entradas(e2):
+					var lado_r: int = LADOS.find(String(l_r))
+					var o_r: Array = _rec_bordes_suelo(filas_r, lado_r, tw2, th2)
+					if not o_r.is_empty():
+						ent_r.append(lado_r)
+						ofs_r[lado_r] = o_r
+				var bocas_r: Dictionary = {}
+				for l_b in e2["bocas"]:
+					var lado_b: int = LADOS.find(String(l_b))
+					if lado_b >= 0:
+						bocas_r[lado_b] = _rec_bordes_suelo(filas_r, lado_b, tw2, th2)
+				inf["entradas"] = ent_r
+				inf["ent_ofs"] = ofs_r
+				inf["bocas"] = bocas_r
+				return inf
 			var ent2: Array = []
 			# 3/12 (fase 3): si se puede reflejar, también sus lados de entrada reflejados (al estamparla, `_espejo_para` elige la orientación que da a la puerta).
 			var lados_e: Array = Catalogo.entradas(e2)

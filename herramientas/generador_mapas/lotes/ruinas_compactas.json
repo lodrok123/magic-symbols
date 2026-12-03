@@ -1,0 +1,28 @@
+{
+	"lote": "ruinas_compactas",
+	"descripcion": "3/12/2026 (Pablo: en ruinas, salas de puzle de 3 × 3 como mucho, densas, y que las trampas y puzles bloqueen el avance). Un recorrido de ruinas con las plantillas a ras t3_* (se entra por el sur y se sale por el norte, al otro lado de la trampa) y salas de guardia entre medias. El último puzle lo elige el generador (filtro «paso»: en ruinas, solo las de 3 × 3).",
+	"comun": {},
+	"niveles": [
+		{
+			"nombre": "RuinasCompactas",
+			"descripcion": "inicio → pinchos → guardia → braseros y reja → prensa → guardia → puzle de paso elegido por el generador → tesoro",
+			"parametros": {
+				"algoritmo": "recorrido",
+				"semilla": 1,
+				"ancho": 0,
+				"alto": 0,
+				"tamano_auto": true,
+				"estilo": "ruinas",
+				"luz": "mazmorra",
+				"kit": "demo",
+				"runas": "fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo",
+				"puzles": 0,
+				"enemigos": 1.0,
+				"jarrones": 1.0,
+				"tesoro": true,
+				"titulo_nivel": "Ruinas compactas"
+			},
+			"receta_de": "ruinas_compactas"
+		}
+	]
+}

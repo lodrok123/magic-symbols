@@ -1,0 +1,21 @@
+{
+	"nodos": [
+		{"id": "inicio", "tipo": "inicio", "titulo": "Ruinas compactas"},
+		{"id": "p1", "tipo": "puzle", "plantilla": "t3_pinchos"},
+		{"id": "c1", "tipo": "combate", "titulo": "Guardia"},
+		{"id": "p2", "tipo": "puzle", "plantilla": "t3_braseros_reja"},
+		{"id": "p3", "tipo": "puzle", "plantilla": "t3_prensa"},
+		{"id": "c2", "tipo": "combate", "titulo": "Guardia"},
+		{"id": "p4", "tipo": "puzle", "filtro": {"tipo": "paso"}},
+		{"id": "tesoro", "tipo": "tesoro"}
+	],
+	"uniones": [
+		{"de": "inicio", "a": "p1"},
+		{"de": "p1", "a": "c1"},
+		{"de": "c1", "a": "p2"},
+		{"de": "p2", "a": "p3"},
+		{"de": "p3", "a": "c2"},
+		{"de": "c2", "a": "p4"},
+		{"de": "p4", "a": "tesoro"}
+	]
+}

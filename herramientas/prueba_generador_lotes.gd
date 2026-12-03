@@ -62,7 +62,7 @@ func _comparar(nivel: String, que: String, modo: String, igual: bool, detalle: S
 func _seccion_a() -> void:
 	print("--- A · cada lote produce lo que hay en disco")
 	var lotes: PackedStringArray = Lotes.lotes()
-	_ok("hay seis lotes (%s)" % ", ".join(lotes), lotes.size() == 6)
+	_ok("hay siete lotes (%s)" % ", ".join(lotes), lotes.size() == 7)      # 3/12: + ruinas_compactas
 	for nl in lotes:
 		var lote: Dictionary = Lotes.leer_lote(nl)
 		for entrada in lote["niveles"]:

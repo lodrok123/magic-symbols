@@ -1,0 +1,23 @@
+; catalogo t3_pinchos
+; titulo Pinchos que cierran el paso
+; tipo paso
+; necesita tierra | fuego+flecha
+; bioma ruinas
+; validacion pendiente
+; entrada s
+; bocas n
+; espejo no
+; diseno 3/12/2026 (Pablo: salas de puzle de 3 × 3 como mucho en ruinas, densas, y que las trampas bloqueen el avance). Sala de 3 × 3 a ras: se entra por el sur y se sale por el norte, y en medio el brasero y dos placas de pinchos cierran la fila. O se ATASCA una placa con una losa de tierra y se pasa por encima, o se APAGAN las dos encendiendo el brasero.
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pa atascada | max 3 | cruza 1:2 a 1:0 sin_dano
+; alternativa Atascar: una losa de tierra en una placa y se pasa por encima.
+; prueba solucion B: golpe fuego br desde 1:2 | espera br encendido | max 3 | espera pa apagada | espera pb apagada | max 2 | cruza 2:2 a 2:0 sin_dano
+; alternativa Apagar: el brasero apaga las dos placas para siempre.
+; prueba nada: cruza 1:2 a 1:0 con_dano
+...
+T..
+...
+; pieza br brasero 0 1 $MODELO
+; pieza pa mecanismo 1 1 tipo=pinchos
+; pieza pb mecanismo 2 1 tipo=pinchos
+; puzle apaga cuando=br.encendido hace=pa.apagar y=pb.apagar

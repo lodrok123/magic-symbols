@@ -1,0 +1,22 @@
+; catalogo t3_braseros_reja
+; titulo Dos braseros y la reja
+; tipo paso
+; necesita fuego+flecha
+; bioma ruinas
+; validacion pendiente
+; entrada s
+; bocas n
+; espejo no
+; diseno 3/12/2026 (Pablo: salas de puzle de 3 × 3 como mucho en ruinas, densas, y que los puzles bloqueen el avance). Sala de 3 × 3 a ras: la salida del norte es una reja y a sus lados hay dos braseros apagados. Con los dos encendidos, la reja se abre.
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego ba desde 1:2 | golpe fuego bb desde 1:2 | espera rj abierta | max 3 | cruza 1:2 a 1:0
+; alternativa Encender: una flecha de fuego a cada brasero. (Al pasar entre los dos encendidos, su calor quita algo de vida: 6 en la prueba.)
+; prueba nada: golpe fuego ba desde 1:2 | nunca rj abierta | durante 3
+.R.
+T.T
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza ba brasero 0 1 $MODELO
+; pieza bb brasero 2 1 $MODELO
+; puzle abre1 cuando=ba.encendido si=bb.encendido hace=rj.abrir
+; puzle abre2 cuando=bb.encendido si=ba.encendido hace=rj.abrir

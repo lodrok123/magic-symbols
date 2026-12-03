@@ -1,0 +1,129 @@
+###############
+###############
+####RRRT#######
+####RRRR#######
+####RRRR#######
+####RRWR#######
+####RRWR#######
+####RRRR#######
+####RRRR#######
+####RRRR#######
+######g########
+######.########
+######.########
+#####...#######
+#######g#######
+####......WT###
+####........###
+####........###
+####........###
+####........###
+####..A.....###
+####..W.....###
+####........###
+#########g#####
+#######...#####
+########.######
+#######...#####
+########g######
+######.R.######
+######T.T######
+######...######
+#######g#######
+#######.#######
+#######.#######
+#######g#######
+##.......T#####
+##..A.....#####
+##........#####
+##........#####
+##.....W..#####
+##........#####
+##........#####
+########g######
+########.######
+########.######
+########.######
+########.######
+########g######
+########...####
+########T..####
+########...####
+##########g####
+##########.####
+##########.####
+##########.####
+##########.####
+##########g####
+#######......##
+#######......##
+#######......##
+#######..S...##
+#######......##
+#######......##
+#######.....T##
+###############
+###############
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «RuinasCompactas», 15 × 66, algoritmo «recorrido», semilla 1.
+;  11 salas, 10 puertas, 7 enemigos, 1 cofres, 4 jarrones. Escena: escenas/PruebaRuinasCompactas.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":20,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":1.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"mazmorra","metodo":"fractal","n_salas":9,"nombre":"RuinasCompactas","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Ruinas compactas"},{"id":"p1","plantilla":"t3_pinchos","tipo":"puzle"},{"id":"c1","tipo":"combate","titulo":"Guardia"},{"id":"p2","plantilla":"t3_braseros_reja","tipo":"puzle"},{"id":"p3","plantilla":"t3_prensa","tipo":"puzle"},{"id":"c2","tipo":"combate","titulo":"Guardia"},{"filtro":{"tipo":"paso"},"id":"p4","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"p1","de":"inicio"},{"a":"c1","de":"p1"},{"a":"p2","de":"c1"},{"a":"p3","de":"p2"},{"a":"c2","de":"p3"},{"a":"p4","de":"c2"},{"a":"tesoro","de":"p4"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Ruinas compactas","titulos_claros":"","v":2}
+;
+; zona 1,1..13,64 mazmorra_techada mezcla=0.8 rotulo=Ruinas_compactas
+;
+; camara 7,57..12,63
+; camara 8,48..10,50
+; camara 2,35..9,41
+; camara 6,28..8,30
+; camara 7,24..9,26
+; camara 4,15..11,22
+; camara 5,11..7,13
+; camara 4,2..7,9
+; camara 10,52..10,55
+; camara 8,43..8,46
+; camara 7,32..7,33
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 14 65
+; boquete 5.7 37.0 1.02
+; boquete 8.8 49.0 0.65
+; boquete 8.2 26.3 0.68
+; boquete 6.2 16.4 0.96
+; boquete 2.6 40.6 0.63
+; boquete 9.2 38.0 0.68
+; boquete 7.0 19.7 0.66
+; boquete 6.8 12.7 0.56
+; boquete 7.8 42.3 0.51
+; boquete 7.3 63.2 0.64
+; boquete 5.7 1.6 0.92
+;
+; pieza inicio entrada 9 60
+; pieza cats1_br brasero 8 49
+; pieza cats1_pa mecanismo 9 49 tipo=pinchos
+; pieza cats1_pb mecanismo 10 49 tipo=pinchos
+; puzle cats1_apaga cuando=cats1_br.encendido hace=cats1_pa.apagar y=cats1_pb.apagar
+; pieza cats3_rj puerta 7 28 modelo=reja
+; pieza cats3_ba brasero 6 29
+; pieza cats3_bb brasero 8 29
+; puzle cats3_abre1 cuando=cats3_ba.encendido si=cats3_bb.encendido hace=cats3_rj.abrir
+; puzle cats3_abre2 cuando=cats3_bb.encendido si=cats3_ba.encendido hace=cats3_rj.abrir
+; pieza cats4_pr mecanismo 8 25 tipo=prensa cada=0.2 dura=2.2
+; pieza cats4_boton pulsador 9 26 modo=magia rearme=10
+; puzle cats4_para cuando=cats4_boton.pulsado hace=cats4_pr.apagar(10)
+; pieza cats6_mz mecanismo 6 12 tipo=pendulo dir=n cada=0.8
+; pieza cats6_boton pulsador 5 13 modo=magia rearme=10
+; puzle cats6_para cuando=cats6_boton.pulsado hace=cats6_mz.apagar(10)
+; pieza tesoro cofre 5 5 abierto=ruinascompactas.tesoro.cofre da=oro:60+pocion:1
+; pieza vigia_2 vigia 2 35 de=2,35..9,41 flag=ruinascompactas.sala_2.limpia
+; pieza cerrojo_2 cerrojo 8 42 celdas=8,42+7,34 sala=2,35..9,41 hasta=ruinascompactas.sala_2.limpia
+; puzle abre_2 cuando=vigia_2.todos_derrotados hace=cerrojo_2.abrir
+; pieza vigia_5 vigia 4 15 de=4,15..11,22 flag=ruinascompactas.sala_5.limpia
+; pieza cerrojo_5 cerrojo 9 23 celdas=9,23+7,14 sala=4,15..11,22 hasta=ruinascompactas.sala_5.limpia
+; puzle abre_5 cuando=vigia_5.todos_derrotados hace=cerrojo_5.abrir
+; pieza jarron_s0_1 jarron 7 57 botin=oro
+; pieza jarron_s2_1 jarron 4 35 botin=oro
+; pieza jarron_s5_1 jarron 4 15 botin=pocion
+; pieza jarron_s7_1 jarron 4 2 botin=pocion
