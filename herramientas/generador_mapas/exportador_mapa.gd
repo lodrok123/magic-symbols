@@ -13,7 +13,7 @@ const DIR_NIVELES: String = "res://mundo/datos_nivel/"
 ## 2/12: zona muerta de la cámara (casillas: ancho, fondo) de las ruinas de interior. La vista de serie es de ~4,6 × 3,7 casillas.
 const ZONA_MUERTA_RUINAS: Vector2 = Vector2(2.0, 1.4)
 const ESTILOS: Array[String] =["cueva", "bosque", "pantano", "ruinas"]     ## 25/11: «ruinas» = bosque con muros finos del pack Stylescape
-const LUCES: Array[String] = ["cueva", "cueva_lava", "cueva_goblin", "cueva_hielo", "cueva_ruinas", "santuario", "ruinas", "bosque", "atardecer", "pantano", "hielo", "fuego", "agua", "clasico", "mazmorra"]
+const LUCES: Array[String] = ["cueva", "cueva_lava", "cueva_goblin", "cueva_hielo", "cueva_ruinas", "santuario", "ruinas", "bosque", "atardecer", "pantano", "hielo", "fuego", "agua", "clasico", "mazmorra", "mazmorra_techada"]
 ## Letras que el generador puede poner en el plano.
 const LETRAS_VALIDAS: String = "#.~SWAT"
 
@@ -159,8 +159,68 @@ static func texto_mapa(m: Dictionary) -> String:
 		l.append("; camara %d,%d..%d,%d" % [rc.position.x, rc.position.y, rc.end.x - 1, rc.end.y - 1])
 	if not cam.is_empty():
 		l.append(";")
+	l.append_array(lineas_techo(m))
 	l.append_array(m["lineas"])
+	if lleva_techo(p):
+		l = _zonas_techadas(l)
 	return "\n".join(l) + "\n"
+
+
+
+## 3/12/2026 (Pablo: «Sí, hazlo»: que las ruinas generadas salgan con el techo de la cárcel). TECHO DE SOMBRA del mapa entero (ver `_techos_del_mapa`
+## en presentacion/prueba_test2.gd: no se ve, solo da sombra, y lleva bruma por debajo) y BOQUETES repartidos por el suelo con la semilla del mapa.
+## Solo en las ruinas de interior con `techo_ruinas` (de serie encendido). Un boquete por cada BOQUETE_CASILLAS casillas de suelo, separados entre sí.
+const BOQUETE_CASILLAS: int = 22
+const BOQUETE_RADIO: Vector2 = Vector2(0.5, 1.05)     ## radio (casillas), mínimo y máximo
+const BOQUETE_SEPARA: float = 3.2                      ## distancia mínima entre centros (casillas)
+static func lleva_techo(p: Dictionary) -> bool:
+	return String(p.get("estilo", "")) == "ruinas" and bool(p.get("ruinas_interior", true)) and bool(p.get("techo_ruinas", true))
+
+
+## Con techo, la luz «mazmorra» (pensada para salas sin techo: bajo el techo quedaba casi negra) pasa a «mazmorra_techada» en todas las `; zona`
+## (la del mapa entero y las de cada sala). Otra luz elegida a mano se respeta.
+static func _zonas_techadas(l: PackedStringArray) -> PackedStringArray:
+	var r := PackedStringArray()
+	for linea in l:
+		if linea.begins_with("; zona ") and linea.contains(" mazmorra "):
+			linea = linea.replace(" mazmorra ", " mazmorra_techada ")
+		r.append(linea)
+	return r
+
+
+static func lineas_techo(m: Dictionary) -> PackedStringArray:
+	var l := PackedStringArray()
+	var p: Dictionary = m["parametros"]
+	if not lleva_techo(p):
+		return l
+	var filas: PackedStringArray = m["filas"]
+	var suelo: Array = []
+	for y in range(filas.size()):
+		for x in range(filas[y].length()):
+			if filas[y][x] != "#" and filas[y][x] != " ":
+				suelo.append(Vector2i(x, y))
+	if suelo.is_empty():
+		return l
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(["techo", int(p.get("semilla", 0))])
+	var quiero: int = maxi(1, suelo.size() / BOQUETE_CASILLAS)
+	var puestos: Array = []
+	var intentos: int = 0
+	while puestos.size() < quiero and intentos < quiero * 40:
+		intentos += 1
+		var c: Vector2i = suelo[rng.randi_range(0, suelo.size() - 1)]
+		var centro := Vector2(c.x + rng.randf_range(-0.4, 0.4), c.y + rng.randf_range(-0.4, 0.4))
+		var lejos: bool = true
+		for q in puestos:
+			lejos = lejos and centro.distance_to(Vector2(q.x, q.y)) >= BOQUETE_SEPARA
+		if lejos:
+			puestos.append(Vector3(centro.x, centro.y, rng.randf_range(BOQUETE_RADIO.x, BOQUETE_RADIO.y)))
+	l.append("; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd")
+	l.append("; techo 0 0 %d %d" % [int(m["ancho"]) - 1, int(m["alto"]) - 1])
+	for b in puestos:
+		l.append("; boquete %.1f %.1f %.2f" % [b.x, b.y, b.z])
+	l.append(";")
+	return l
 
 
 static func texto_escena(m: Dictionary) -> String:
@@ -186,7 +246,7 @@ static func texto_escena(m: Dictionary) -> String:
 	l.append("estilo = \"%s\"" % String(p["estilo"]))
 	if cueva and String(p.get("paredes", "kit")) == "lostcave":
 		l.append("paredes_cueva = \"lostcave\"")      # 24/11: paredes de rocas del pack Stylized Lost Cave (presentacion/paredes_lostcave.gd)
-	l.append("zona_luz = \"%s\"" % String(p["luz"]))
+	l.append("zona_luz = \"%s\"" % ("mazmorra_techada" if lleva_techo(p) and String(p["luz"]) == "mazmorra" else String(p["luz"])))
 	l.append("agua_fisica = true")
 	l.append("agua_corre = false")
 	if bool(m.get("arqueros", false)):
@@ -204,7 +264,8 @@ static func texto_escena(m: Dictionary) -> String:
 		l.append("decorado_bioma = true")
 		l.append("riqueza_suelo = true")
 		l.append("semilla_decorado = %d" % int(p.get("semilla", 0)))
-	if String(p["estilo"]) == "ruinas" and bool(p.get("ruinas_completas", false)):
+	# 3/12: de serie ENCENDIDA (antes apagada): las ruinas generadas llevan el suelo de losas del pack, como la cárcel. Un mapa con `ruinas_completas: false` en su `; generador` sigue sin él.
+	if String(p["estilo"]) == "ruinas" and bool(p.get("ruinas_completas", true)):
 		# 27/11: el suelo de losas rotas y el vestido de piedra del bioma ruinas (presentacion/ruinas_completas_3d.gd). Apagado en la maqueta por defecto: las escenas de ruinas
 		# que ya estaban exportadas no cambian; solo las que se exportan con el parámetro `ruinas_completas`.
 		l.append("ruinas_completas = true")
