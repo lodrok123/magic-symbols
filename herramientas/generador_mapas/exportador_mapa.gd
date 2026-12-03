@@ -218,6 +218,18 @@ static func texto_escena(m: Dictionary) -> String:
 	if bool(p.get("camara_sala", true)):
 		# 20/11: cámara confinada a la sala; en los mapas sin líneas `; camara` (algoritmo cueva), solo al mapa.
 		l.append("camara_por_sala = true")
+	# 3/12 (fase 2): las opciones GLOBALES de escena que piden los lugares únicos del mapa (`; pide_escena clave=valor` en su plantilla), si no están ya.
+	# Las que el juego solo sabe aplicar al nivel entero y harían falta solo en la zona del lugar (muros gruesos, corte de la pared sur, inclinación de la
+	# cámara) NO se piden: cambiarían el aspecto de todas las salas generadas.
+	var cat_l: Dictionary = load("res://herramientas/generador_mapas/catalogo_puzles.gd").todos()
+	for lp in m.get("lugares", []):
+		var pide: Dictionary = (cat_l.get(String(lp["plantilla"]), {}) as Dictionary).get("pide_escena", {})
+		for k in pide:
+			var ya: bool = false
+			for linea in l:
+				ya = ya or String(linea).begins_with(String(k) + " = ")
+			if not ya:
+				l.append("%s = %s" % [String(k), String(pide[k])])
 	l.append("%s = true" % MARCA_ESCENA)
 	if cueva:
 		l.append("")
@@ -313,7 +325,8 @@ static func validar(m: Dictionary) -> PackedStringArray:
 		if t.size() < 2:
 			err.append("Línea vacía: «%s»." % linea)
 			continue
-		if ids.has(t[0] + " " + t[1]):
+		# 3/12: solo las piezas y las reglas llevan id; las líneas de decorado de un lugar (`; atrezo <malla>`, `; ss <malla>`, `; boquete x y r`…) repiten su segunda palabra.
+		if (t[0] == "pieza" or t[0] == "puzle") and ids.has(t[0] + " " + t[1]):
 			err.append("Id repetido: %s." % t[1])
 		ids[t[0] + " " + t[1]] = true
 		if t[0] != "pieza":
@@ -614,8 +627,8 @@ static func _tipar(par: Dictionary) -> Dictionary:
 			res[k] = int(par[k])
 		elif defecto.has(k) and defecto[k] is bool:
 			res[k] = bool(par[k])
-		elif CLAVES_FASE1.has(String(k)):
-			res[k] = _enteros(par[k])                 # 2/12: `v`, `semillas`, `tiradas`, `salas_fijas` y `salas_vacias` son enteros (las semillas fijadas, de hasta 48 bits)
+		elif CLAVES_FASE1.has(String(k)) or String(k) == "receta":
+			res[k] = _enteros(par[k])                 # 2/12: `v`, `semillas`, `tiradas`, `salas_fijas` y `salas_vacias` son enteros (las semillas fijadas, de hasta 48 bits); 3/12: y el `tam` de la receta
 		else:
 			res[k] = par[k]
 	return res
@@ -623,6 +636,49 @@ static func _tipar(par: Dictionary) -> Dictionary:
 
 ## 2/12 · Las claves de la fase 1 del generador (no están en los parámetros de serie; ver generador_mazmorra.gd, junto a `generar`).
 const CLAVES_FASE1: Array[String] = ["v", "semillas", "tiradas", "salas_fijas", "salas_vacias"]
+
+
+## 3/12 · RECETAS DEL RECORRIDO (fase 2; formato en la sección «Fase 2» de generador_mazmorra.gd). La receta de un mapa viaja dentro de sus parámetros
+## (`receta`, en la línea `; generador`); estos archivos son recetas REUTILIZABLES: herramientas/generador_mapas/recetas/<nombre>.json.
+const DIR_RECETAS: String = "res://herramientas/generador_mapas/recetas/"
+
+
+static func ruta_receta(nombre: String) -> String:
+	return DIR_RECETAS + nombre + ".json"
+
+
+## Los nombres (sin .json) de las recetas guardadas, en orden.
+static func recetas() -> PackedStringArray:
+	var res: PackedStringArray = PackedStringArray()
+	for f in DirAccess.get_files_at(DIR_RECETAS):
+		if String(f).ends_with(".json"):
+			res.append(String(f).get_basename())
+	res.sort()
+	return res
+
+
+## La receta guardada con ese nombre ({} si no existe o no es JSON de un diccionario). Los números vuelven como enteros (`tam`).
+static func leer_receta(nombre: String) -> Dictionary:
+	var ruta: String = ruta_receta(nombre)
+	if not FileAccess.file_exists(ruta):
+		return {}
+	var j: Variant = JSON.parse_string(FileAccess.get_file_as_string(ruta))
+	return _enteros(j) if j is Dictionary else {}
+
+
+## Guarda la receta. "" si bien; si no, por qué. No comprueba que la receta valga: eso es `analizar_receta` del generador.
+static func escribir_receta(nombre: String, receta: Dictionary) -> String:
+	var mal: String = nombre_valido(nombre)
+	if mal != "":
+		return mal
+	if not DirAccess.dir_exists_absolute(DIR_RECETAS):
+		DirAccess.make_dir_recursive_absolute(DIR_RECETAS)
+	var f: FileAccess = FileAccess.open(ruta_receta(nombre), FileAccess.WRITE)
+	if f == null:
+		return "No se pudo escribir %s." % ruta_receta(nombre)
+	f.store_string(JSON.stringify(receta, "\t", false) + "\n")
+	f.close()
+	return ""
 
 
 ## El texto sin la línea de la cabecera que lleva la fecha (dos exportaciones del mismo mapa en días distintos son el mismo mapa).

@@ -1,0 +1,17 @@
+{
+	"nodos": [
+		{"id": "inicio", "tipo": "inicio", "titulo": "Entrada a la prisión"},
+		{"id": "p1", "tipo": "puzle", "filtro": {"necesita": "fuego", "tipo": "salida"}, "titulo": "Braseros que abren la reja"},
+		{"id": "carcel", "tipo": "lugar", "plantilla": "lugar_carcel_sumicia"},
+		{"id": "pelea", "tipo": "combate", "titulo": "Cuerpo de guardia"},
+		{"id": "p2", "tipo": "puzle", "filtro": {"necesita": "fuego", "tipo": "premio"}},
+		{"id": "tesoro", "tipo": "tesoro"}
+	],
+	"uniones": [
+		{"de": "inicio", "a": "p1"},
+		{"de": "p1", "a": "carcel", "cierre": "barrera", "abre": "p1"},
+		{"de": "carcel", "a": "pelea"},
+		{"de": "pelea", "a": "p2"},
+		{"de": "p2", "a": "tesoro", "cierre": "llave", "abre": "pelea"}
+	]
+}

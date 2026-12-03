@@ -1,0 +1,16 @@
+; catalogo lugar_carcel_sumicia
+; titulo Cárcel sumicia (primer tramo)
+; tipo lugar
+; solo_mano si
+; necesita fuego+flecha
+; pide fuego
+;  3/12 (fase 2 del generador): el primer LUGAR ÚNICO. El plano y todo su atrezo salen de mundo/datos_nivel/mapas/CarcelSumicia.txt cada vez que se genera:
+;  ese nivel se sigue editando y probando solo (escenas/PruebaCarcelSumicia.tscn) y los mapas generados llevan siempre su versión de hoy.
+;  Se entra por la S del mapa (oeste del corredor), desde el sur o desde el oeste. Las salidas a las salas siguientes, por el sur del corredor o por su
+;  extremo este; nunca por el norte (las celdas tienen la pared de atrás y una puerta al norte se saltaría la reja).
+;  `solo_mano si` sobra para el generador (un lugar no se reparte nunca), pero así prueba_generador_mapas no intenta meterlo en sus mapas de 40 × 34.
+;  La reja de la celda 2 se abre encendiendo la antorcha de enfrente: pide fuego (y flecha, para encenderla desde lejos).
+; desde_mapa CarcelSumicia
+; entrada s o
+; bocas s e
+; pide_escena ruinas_completas=true

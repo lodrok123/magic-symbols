@@ -64,9 +64,29 @@ extends RefCounted
 ##
 ## Comodines en las líneas: `$NIVEL` (el nivel en minúsculas), `$ID` (`cat<n>`, para flags: `$NIVEL.$ID.hecho`), `$X1` y `$Y1`
 ## (última columna y fila de la plantilla ya estirada), `$XC` (la columna central de la plantilla ya estirada, `(ancho-1)/2` entero; 23/11) y `$MODELO` (`modelo=cueva` si el estilo del mapa es «cueva»; si no, nada). Añadir un puzle = añadir un archivo; no hay que tocar código.
+##
+## 3/12 · FASE 2 DEL GENERADOR (docs/ANALISIS_GENERADOR_2026-12-02.md, «el recorrido lo dibuja Pablo»). Directivas nuevas, todas opcionales:
+##   ; tipo lugar                    LUGAR ÚNICO del guion (la cárcel, el portón…): NO se reparte solo nunca (ni cuenta para el barajado del reparto automático), no se repite
+##                                   en un nivel y se estampa antes que ningún otro puzle. Se pone con un nodo `lugar` de la receta o a mano en una sala (`; puzles`).
+##   ; entrada s [o e n]             lados por los que se ENTRA a la plantilla (desde la sala anterior del recorrido). Sin la línea, «s» (la fila de abajo es la antesala).
+##   ; bocas s e                     (solo lugar) lados por los que pueden SALIR puertas hacia las salas siguientes (sin la línea, los cuatro). La puerta se abre junto a
+##                                   una casilla de suelo del borde del lugar; elige los lados para no saltarse una reja (una celda no puede tener puerta al pasillo de atrás).
+##   ; desde_mapa <Nombre>           (solo lugar) el plano y las líneas salen de `mundo/datos_nivel/mapas/<Nombre>.txt` CADA VEZ QUE SE GENERA (el lugar se sigue editando y
+##                                   probando en su propio nivel). Se recorta al rectángulo de todo lo que no es pared (`#`) ni vacío; la `S` de ese mapa es la casilla de
+##                                   entrada del lugar (queda como suelo). Se trasladan sus líneas `; pieza`, `; puzle`, `; zona`, `; camara`, `; techo` (recortado al lugar),
+##                                   `; boquete`, `; ss`, `; atrezo`, `; muestrario_ss`, `; giro`, `; nombre`, `; marcador` y `; decorado`; los ids de pieza y de regla se
+##                                   prefijan como los de cualquier plantilla y las flags `<nivel de origen>.…` pasan a `<nivel>.<prefijo>.…`. `; azar_suelo` (va por filas
+##                                   enteras del mapa) y los comentarios no se trasladan.
+##   ; recorte x1 y1 x2 y2           (solo con desde_mapa) el rectángulo (casillas del mapa de origen, ambas esquinas incluidas) en vez del automático.
+##   ; pide_escena clave=valor …     opciones GLOBALES de la escena que el exportador pone si el mapa lleva el lugar (p. ej. `ruinas_completas=true`), salvo que ya estén.
 
 const CARPETA: String = "res://herramientas/generador_mapas/catalogo/"
-const TIPOS: Array[String] = ["premio", "paso", "salida", "combate"]
+const DIR_MAPAS: String = "res://mundo/datos_nivel/mapas/"
+const TIPOS: Array[String] = ["premio", "paso", "salida", "combate", "lugar"]
+## 3/12: las líneas `;` de un mapa que se trasladan con un lugar `desde_mapa` (ver `resolver_lugar`).
+const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado"]
+## Las que se reconocen pero NO se pueden trasladar (se cuentan en `no_trasladadas`).
+const LINEAS_LUGAR_NO: Array[String] = ["azar_suelo", "generador", "plano", "retoques", "enlaces", "puzles", "movidos", "anadidos", "apariciones"]
 const VALIDACIONES: Array[String] = ["pendiente", "ajustes", "aceptado", "rechazado"]
 ## Cómo se ve cada estado en la herramienta.
 const MARCA_VALIDACION: Dictionary = {"pendiente": "○", "ajustes": "✎", "aceptado": "✔", "rechazado": "✖"}
@@ -86,6 +106,109 @@ static func vale_en_estilo(e: Dictionary, estilo: String) -> bool:
 ## 30/11: ¿es una SALA DE COMBATE (`; tipo combate`)? Todo lo demás (premio, paso, salida) es «puzle».
 static func es_combate(e: Dictionary) -> bool:
 	return String(e.get("tipo", "premio")) == "combate"
+
+
+## 3/12: ¿es un LUGAR ÚNICO (`; tipo lugar`)? No se reparte solo nunca.
+static func es_lugar(e: Dictionary) -> bool:
+	return String(e.get("tipo", "premio")) == "lugar"
+
+
+## 3/12: los lados por los que se entra a la plantilla (`; entrada`), en letras n|e|s|o. Sin la línea, ["s"].
+static func entradas(e: Dictionary) -> Array:
+	var l: Array = e.get("entrada", [])
+	return ["s"] if l.is_empty() else l.duplicate()
+
+
+## 3/12 · El lugar `e` listo para estamparse: con `; desde_mapa`, lee AHORA el mapa de origen (así lleva siempre su versión actual) y devuelve una copia de `e` con
+##   filas / ancho / alto     el plano recortado (sin el anillo de pared de alrededor, que en el mapa generado son las paredes de su sala), la `S` ya como suelo;
+##   lineas                   las líneas trasladables, EN COORDENADAS DEL MAPA DE ORIGEN (quien estampa suma `sitio - origen`);
+##   origen                   la casilla del mapa de origen que cae en la esquina (0, 0) del plano recortado;
+##   marco                    el rectángulo recortado más su anillo de pared, en coordenadas del mapa de origen (todo lo trasladado tiene que caer dentro);
+##   entrada_c                la casilla de la `S` en coordenadas del plano recortado ((-1, -1) si no hay);
+##   fuente                   el nombre del mapa de origen en minúsculas (para cambiar sus flags); no_trasladadas: las líneas que se dejan fuera; error: "" si todo bien.
+## Sin `desde_mapa` (plano escrito en la plantilla): las mismas claves, con origen (0, 0) y la `S` del plano, si la hay, como entrada.
+static func resolver_lugar(e: Dictionary) -> Dictionary:
+	var r: Dictionary = e.duplicate(true)
+	r["error"] = ""
+	r["no_trasladadas"] = []
+	r["fuente"] = ""
+	var nombre: String = String(e.get("desde_mapa", ""))
+	var filas: Array = []
+	var lineas: Array = []
+	if nombre == "":
+		filas = (e["filas"] as Array).duplicate()
+		lineas = (e["lineas"] as Array).duplicate()
+		r["origen"] = Vector2i.ZERO
+	else:
+		var ruta: String = DIR_MAPAS + nombre + ".txt"
+		if not FileAccess.file_exists(ruta):
+			r["error"] = "el mapa de origen %s no existe." % ruta
+			return r
+		r["fuente"] = nombre.to_lower()
+		var todas: Array = []
+		var plano: Array = []
+		for linea in FileAccess.get_file_as_string(ruta).split("\n"):
+			var l: String = String(linea).replace("\r", "")
+			if l.strip_edges() == "":
+				continue
+			if l.begins_with(";"):
+				todas.append(l)
+			else:
+				plano.append(l)
+		var caja: Rect2i = Rect2i()
+		var rec: Array = e.get("recorte", [])
+		if rec.size() == 4:
+			caja = Rect2i(mini(int(rec[0]), int(rec[2])), mini(int(rec[1]), int(rec[3])), absi(int(rec[2]) - int(rec[0])) + 1, absi(int(rec[3]) - int(rec[1])) + 1)
+		else:
+			var hay: bool = false
+			for y in range(plano.size()):
+				for x in range(String(plano[y]).length()):
+					var ch: String = String(plano[y])[x]
+					if ch != "#" and ch != " ":
+						caja = caja.expand(Vector2i(x, y)) if hay else Rect2i(x, y, 0, 0)
+						hay = true
+			if not hay:
+				r["error"] = "el mapa de origen %s no tiene suelo." % ruta
+				return r
+			caja.size += Vector2i.ONE
+		for y in range(caja.position.y, caja.end.y):
+			var f: String = String(plano[y]) if y >= 0 and y < plano.size() else ""
+			var fila: String = ""
+			for x in range(caja.position.x, caja.end.x):
+				fila += f[x] if x >= 0 and x < f.length() else "#"
+			filas.append(fila)
+		r["origen"] = caja.position
+		var marco: Rect2i = caja.grow(1)
+		for l in todas:
+			var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+			if t.is_empty():
+				continue
+			if LINEAS_LUGAR.has(t[0]):
+				lineas.append("; " + " ".join(t))
+			elif LINEAS_LUGAR_NO.has(t[0]):
+				(r["no_trasladadas"] as Array).append(String(l))
+		r["marco_origen"] = marco
+	# La S: entrada del lugar, y suelo (el mapa generado tiene su propia S).
+	r["entrada_c"] = Vector2i(-1, -1)
+	var ancho: int = 0
+	for y in range(filas.size()):
+		var f2: String = String(filas[y])
+		var i_s: int = f2.find("S")
+		if i_s >= 0:
+			r["entrada_c"] = Vector2i(i_s, y)
+			filas[y] = f2.replace("S", ".")
+		ancho = maxi(ancho, String(filas[y]).length())
+	for y in range(filas.size()):
+		filas[y] = String(filas[y]) + " ".repeat(ancho - String(filas[y]).length())
+	r["filas"] = filas
+	r["lineas"] = lineas
+	r["lineas_cueva"] = []
+	r["ancho"] = ancho
+	r["alto"] = filas.size()
+	r["marco"] = r.get("marco_origen", Rect2i(-1, -1, ancho + 2, filas.size() + 2))
+	if ancho == 0 or filas.is_empty():
+		r["error"] = "el lugar no tiene plano."
+	return r
 
 
 ## 30/11: cuántas salas de cada tipo hay en `puestos` (sala → id del catálogo, el `puzles` del mapa generado): {puzle, combate, campamento, jefe}. El campamento y las salas del
@@ -133,7 +256,8 @@ static func _leer() -> Dictionary:
 
 static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	var e: Dictionary = {"id": id_defecto, "titulo": id_defecto, "tipo": "premio", "pide": "", "activa": "", "resuelto": "", "estira": "", "ancho_min": 0, "barrera": false, "filas": [], "lineas": [], "lineas_cueva": [], "ancho": 0, "alto": 0,
-		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false}
+		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false,
+		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {}}       # 3/12: las de la fase 2 (ver arriba)
 	for linea in texto.split("\n"):
 		var l: String = String(linea).replace("\r", "")
 		if l.strip_edges() == "":
@@ -192,6 +316,21 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 				"cueva":
 					if resto.begins_with("pieza ") or resto.begins_with("puzle "):
 						(e["lineas_cueva"] as Array).append("; " + resto)
+				"entrada", "bocas":
+					# 3/12: lados n|e|s|o (los que no lo son se ignoran)
+					for lado in resto.split(" ", false):
+						if ["n", "e", "s", "o"].has(String(lado)) and not (e[p[0]] as Array).has(String(lado)):
+							(e[p[0]] as Array).append(String(lado))
+				"desde_mapa":
+					e["desde_mapa"] = resto
+				"recorte":
+					if p.size() >= 5:
+						e["recorte"] = [p[1].to_int(), p[2].to_int(), p[3].to_int(), p[4].to_int()]
+				"pide_escena":
+					for kv in resto.split(" ", false):
+						var par_e: PackedStringArray = String(kv).split("=", true, 1)
+						if par_e.size() == 2:
+							(e["pide_escena"] as Dictionary)[par_e[0]] = par_e[1]
 				"pieza", "puzle":
 					(e["lineas"] as Array).append("; " + t)
 			continue

@@ -303,13 +303,22 @@ const ETAPAS_V2: Dictionary = {"puzles": "puzles", "combate": "puzles", "barrera
 	"cofres": "cofres", "enemigos": "enemigos", "cerrojos": "enemigos", "charcas": "charcas", "braseros": "decorado", "jarrones": "decorado"}
 ## Lo que NO entra en la foto del plano: lo que llega por los argumentos de `generar` (se aplica después), el dado (se guarda su estado aparte) y lo de esta fase.
 const _FUERA_DEL_PLANO: Array[String] = ["p", "rng", "_retoques", "_enlaces_mano", "_puzles_mano", "_movidos_pedidos", "_anadidos_pedidos", "_apariciones_pedidas",
-	"huerfanos", "_foto_plano", "_plano_dado", "_foto_catalogo"]
+	"huerfanos", "_foto_plano", "_plano_dado", "_foto_catalogo", "_rec", "lugares_puestos", "_lugares_cache"]       # 3/12: lo de la fase 2 se recalcula de la receta en cada `generar`
 ## Los retoques que ya no encajan (2/12): en vez de perderse con un aviso de texto, quedan aquí para que la interfaz los enseñe y se puedan recolocar.
 ## [{tipo: "movido" | "puzle" | "aparicion", clave: String (la casilla «x,y» de origen, el id de sala o el cofre), motivo: String}]
 var huerfanos: Array = []
 var _foto_plano: Dictionary = {}        ## el estado que dejó `_gen_*` en la última llamada (crudo; `foto_plano()` lo pasa a JSON)
 var _plano_dado: Dictionary = {}        ## el plano congelado con que se llamó a `generar` ({} = se generó desde la semilla)
 var _foto_catalogo: Dictionary = {}     ## el estado justo antes de poner los puzles del catálogo (para `alternativas_para`)
+
+## 3/12 · FASE 2 DEL GENERADOR («el recorrido lo dibuja Pablo»): la RECETA del nivel y el algoritmo «recorrido». Ver la sección «Fase 2» al final del archivo.
+##   `receta` ({nodos, uniones}; NO está en `parametros_defecto()`, como todo lo nuevo): el recorrido. Solo manda con `algoritmo` = "recorrido" (que no está en
+##             ALGORITMOS a propósito: las pruebas de siempre recorren esa lista y sin receta no tiene sentido). Con receta se fuerza `v` = 2.
+##   `tamano_auto` (bool) o `ancho`/`alto` = 0: el mapa mide lo que ocupe el recorrido más MARGEN_RECORRIDO de roca por lado.
+const ALGORITMO_RECORRIDO: String = "recorrido"
+var _rec: Dictionary = {}               ## la receta analizada en este `generar` ({} = sin receta); ver `analizar_receta`
+var lugares_puestos: Array = []         ## {plantilla, sala, inst, rect, marco, desplaza}: los lugares únicos estampados en este mapa
+var _lugares_cache: Dictionary = {}     ## id de plantilla lugar → `Catalogo.resolver_lugar` (se lee el mapa de origen una vez por `generar`)
 
 
 func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_mano: Dictionary = {}, puzles_mano: Dictionary = {}, movidos: Dictionary = {},
@@ -362,6 +371,22 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	barreras_precipicio = []
 	_tierra_puntos = []
 	tiro_stats = {}
+	# 3/12 (fase 2): la RECETA del recorrido, comprobada sobre el grafo antes de nada (sus errores impiden exportar). Con receta, un dado por etapa.
+	_rec = {}
+	lugares_puestos = []
+	_lugares_cache = {}
+	var con_receta: bool = p.get("receta") is Dictionary and not (p["receta"] as Dictionary).is_empty()
+	if String(p["algoritmo"]) == ALGORITMO_RECORRIDO:
+		if con_receta:
+			p["v"] = 2
+			_rec = analizar_receta(p["receta"])
+			errores.append_array(_rec["errores"])
+			for av in _rec["avisos"]:
+				avisos.append(String(av))
+		else:
+			errores.append("El algoritmo «recorrido» necesita una receta (parámetro `receta`): se ha generado un plano de reserva.")
+	elif con_receta:
+		avisos.append("La receta solo se usa con el algoritmo «recorrido»: este mapa la ignora.")
 	# 2/12: con un PLANO CONGELADO (`foto_plano()` de otra vez, o las líneas `; plano` del .txt) no se llama a `_gen_*`: se carga su estado y se sigue igual
 	# desde aquí. Si no cuadra con los parámetros (otro tamaño u otro algoritmo), se dice en `errores` y el plano sale de la semilla como siempre.
 	var fallo_plano: String = _cargar_plano(plano) if not plano.is_empty() else "-"
@@ -375,12 +400,16 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 				_gen_pagina()
 			"bosque":
 				_gen_bosque()
+			ALGORITMO_RECORRIDO:
+				_gen_recorrido()                    # 3/12: una sala por nodo de la receta
 			_:
 				p["algoritmo"] = "salas"
 				_gen_salas()
 		_foto_plano = {"vars": _foto_cruda(_FUERA_DEL_PLANO), "algoritmo": String(p["algoritmo"]), "ancho": int(p["ancho"]), "alto": int(p["alto"]), "rng": rng.state}
 		if not plano.is_empty():
 			errores.append(fallo_plano)
+	if not _rec.is_empty():
+		_rec["activa"] = bool(_rec["valida"]) and _salas_de_receta()     # 3/12: el contenido sigue la receta solo si el plano es el suyo (sala i = nodo i)
 	_tallar_salas_grandes()                 # 27/11: las salas grandes que se piden aparte (los muestrarios de piezas), si el parámetro `salas_grandes` está
 	_retoques = retoques.duplicate()
 	_aplicar_retoques(retoques)
@@ -2387,7 +2416,8 @@ const CAMPAMENTO_TITULO: String = "Campamento goblin (sala de enemigos)"
 ## 24/11: ¿puede el generador repartir SOLA esta plantilla? Se resuelve con las runas elegidas y, si el mapa pide «solo aceptados», está aceptada en playtest.
 func _vale_plantilla(e: Dictionary) -> bool:
 	# 27/11: las plantillas con `; bioma` (ruinas, cueva) solo se reparten solas en mapas de ese estilo; las `; solo_mano si` (muestrarios) nunca.
-	return Catalogo.se_puede(e, runas()) and (not bool(p.get("solo_aceptados", false)) or Catalogo.aceptado(e)) and Catalogo.vale_en_estilo(e, String(p.get("estilo", "")))
+	# 3/12: un LUGAR único no se reparte solo nunca (y, al quedar fuera aquí, tampoco cambia el barajado de los repartos de los mapas que ya existen).
+	return not Catalogo.es_lugar(e) and Catalogo.se_puede(e, runas()) and (not bool(p.get("solo_aceptados", false)) or Catalogo.aceptado(e)) and Catalogo.vale_en_estilo(e, String(p.get("estilo", "")))
 
 
 ## 24/11: las runas (sellos y glifos) que tiene la jugadora en este mapa: las del parámetro `runas` si las hay; si no, las del `kit`.
@@ -2843,7 +2873,9 @@ func _poblar() -> void:
 	# 1 · Inicio: la sala más al sur (la cámara mira al norte: se entra desde abajo). En «pagina», la raíz.
 	var s_ini: Dictionary = vivas[0]
 	var bosque: bool = String(p["algoritmo"]) == "bosque"
-	if bosque and not _b_salas.is_empty() and bool(salas[int(_b_salas[0])]["viva"]):
+	if _receta_activa():
+		s_ini = salas[int(_rec["inicio"])]               # 3/12: con receta, la sala del nodo `inicio`
+	elif bosque and not _b_salas.is_empty() and bool(salas[int(_b_salas[0])]["viva"]):
 		s_ini = salas[int(_b_salas[0])]                 # el bosque ya eligió el claro del inicio (pegado a su lado, si lo pidió)
 	elif String(p["algoritmo"]) != "pagina" or not bool(salas[0]["viva"]):
 		for s in vivas:
@@ -2868,6 +2900,14 @@ func _poblar() -> void:
 		var trozos_d: PackedStringArray = d.split("=", true, 1)
 		destinos.append(trozos_d[0])
 		llegadas.append(trozos_d[1] if trozos_d.size() > 1 else "")
+	if _receta_activa():
+		# 3/12: con receta, las salidas son los nodos `salida` (`_salidas_receta`, en 4b); `a` en el nodo `inicio` = la salida de vuelta en la sala del inicio.
+		destinos = PackedStringArray()
+		llegadas = PackedStringArray()
+		var nd_ini: Dictionary = _rec["nodos"][int(_rec["inicio"])]
+		if String(nd_ini["a"]) != "":
+			destinos.append(String(nd_ini["a"]))
+			llegadas.append(String(nd_ini["llegada"]))
 	if destinos.size() > 0:
 		if _poner_salida_lado(s_ini, destinos[0], 1, inicio, _lado_b(0)):
 			# 24/11 (Pablo: «que la entrada sea acorde a desde donde haya entrado»): el inicio es por donde se entra viniendo del primer
@@ -2911,7 +2951,17 @@ func _poblar() -> void:
 	# 3 · Sala del tesoro: la más lejana; mejor una con una sola puerta, que se cierra con llave.
 	var s_tes: Dictionary = {}
 	var puerta_llave: Dictionary = {}
-	if bool(p["tesoro"]) and vivas.size() >= 2:
+	if _receta_activa():
+		# 3/12: con receta, el tesoro es el nodo `tesoro` y la puerta con llave la de la unión `cierre: llave` (su cofre, en el nodo `abre`: paso 4).
+		for nd in _rec["nodos"]:
+			if String(nd["tipo"]) == "tesoro" and s_tes.is_empty():
+				s_tes = _sala_por_id(int(nd["i"]))
+		var u_llave: Dictionary = _rec_union_de("llave")
+		if not u_llave.is_empty():
+			puerta_llave = _puerta_de_union(int(u_llave["k"]))
+			if puerta_llave.is_empty():
+				errores.append("La unión con llave «%s»–«%s» no tiene puerta en el plano." % [String(u_llave["de"]), String(u_llave["a"])])
+	elif bool(p["tesoro"]) and vivas.size() >= 2:
 		var orden: Array = vivas.filter(func(s: Dictionary) -> bool: return String(s["rol"]) == "")
 		orden.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["dist"]) > int(b["dist"]) or (int(a["dist"]) == int(b["dist"]) and int(a["id"]) < int(b["id"])))
 		for s in orden:
@@ -2956,12 +3006,16 @@ func _poblar() -> void:
 			if c.x >= 0 and sin[c.y * w + c.x] > md:
 				md = sin[c.y * w + c.x]
 				s_llave = s
+		if _receta_activa():
+			s_llave = _sala_por_id(int(_rec_union_de("llave")["i_abre"]))        # 3/12: con receta, el nodo `abre` de la unión con llave
 		# El cofre de la llave se reserva YA: si no cabe, no hay puerta con llave (una puerta sin llave dejaría el tesoro sin salida).
 		if not s_llave.is_empty():
 			sitio_llave = _sitio_bloqueo(s_llave, true)
 			if sitio_llave.x < 0:
 				s_llave = {}
 		if s_llave.is_empty():
+			if _receta_activa():
+				errores.append("No cabe el cofre de la llave en el nodo «%s» (hace falta una casilla libre que no corte el paso)." % String(_rec_union_de("llave")["abre"]))
 			puerta_llave = {}
 		else:
 			_ocupar(sitio_llave, true)
@@ -3009,9 +3063,14 @@ func _poblar() -> void:
 					_ocupada.erase(llegada)
 		if not puesta:
 			avisos.append("No queda sala libre para la salida a %s: añade salas o quita salidas." % destinos[k])
+	if _receta_activa():
+		_salidas_receta(destinos.size())                # 3/12: las salidas de los nodos `salida`
 	# 4c · Barreras: pasos obligados que se cierran con una puerta o un puente y se abren con un activador puesto ANTES de la barrera.
 	_dado("barreras")
 	var quiero_barreras: int = clampi(int(p["barreras"]), 0, 8)
+	if _receta_activa():
+		quiero_barreras = 0                             # 3/12: con receta, solo las barreras y los precipicios de sus uniones
+		_barreras_receta()
 	if quiero_barreras > 0:
 		# 24/11: el PRECIPICIO es una barrera más (`b_precipicio`) que no necesita activador: la abre el puente de tierra de la jugadora.
 		if not bool(p["b_braseros"]) and not bool(p["b_placa"]) and not bool(p.get("b_precipicio", false)):
@@ -3059,6 +3118,8 @@ func _poblar() -> void:
 		var n: int = clampi(int(round(celdas.size() / CASILLAS_POR_ENEMIGO * fuerza * (0.6 + 0.8 * int(s["dist"]) / float(dmax)))), 0, 5)
 		if rol == "llave" and fuerza > 0.0:
 			n = maxi(n, 1)
+		if bool(s.get("rec_cerrar", false)) and fuerza > 0.0:
+			n = maxi(n, 2)                         # 3/12: un nodo `combate` (o la sala de un `cerrojo`) de la receta: siempre hay pelea
 		_barajar(celdas)
 		for k in range(mini(n, celdas.size())):
 			var c: Vector2i = celdas[k]
@@ -3083,6 +3144,8 @@ func _poblar() -> void:
 				compartida = true
 		_dado_sala("cerrojos", int(s["id"]))
 		var cierra: bool = rol != "tesoro" and not compartida and not celdas_puerta.is_empty() and r.get_area() >= 12 and _pct(float(p["salas_cerradas"]))
+		if bool(s.get("rec_cerrar", false)) and not compartida and not celdas_puerta.is_empty():
+			cierra = true                          # 3/12: la receta pide que esta sala se cierre (nodo `combate` o unión `cerrojo`)
 		if not cierra and rol != "llave":
 			continue
 		var n: int = int(s["id"])
@@ -4737,6 +4800,7 @@ func _resultado() -> Dictionary:
 		"recolectables": recolectables_hechos, "zonas_recolectables": zonas_recolectables, "fuentes": fuentes_hechas, "botin_zona": botin_zona(),
 		"cabana": _cabana_hecha, "movidos": movidos_hechos, "movidos_pedidos": _movidos_pedidos, "anadidos": anadidos_hechos, "apariciones": apariciones_hechas, "salas_enlazables": _salas_enlazables(),
 		"plano": _plano_dado, "huerfanos": huerfanos,       # 2/12: el plano congelado con que se generó ({} = desde la semilla; el exportador lo guarda en `; plano`) y los retoques que no encajan
+		"lugares": lugares_puestos,                         # 3/12: los lugares únicos estampados ({plantilla, sala, inst, rect, marco, desplaza}; el exportador pone su `; pide_escena`)
 
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
 			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},
@@ -4750,6 +4814,8 @@ func _resultado() -> Dictionary:
 ## Los puzles pedidos a mano (sala → puzle) y después los automáticos (`puzles`), en salas que aún no tienen papel.
 func _colocar_catalogo(vivas: Array, nv: String) -> void:
 	var cat: Dictionary = Catalogo.todos()
+	if _receta_activa():
+		_poner_receta(nv)                               # 3/12: con receta, sus papeles y sus plantillas antes que nada (los lugares, los primeros)
 	# 2/12: el estado de justo antes de poner puzles, para probar plantillas sobre una copia (`alternativas_para`).
 	_foto_catalogo = _foto_cruda(["rng", "_foto_plano", "_plano_dado", "_foto_catalogo"])
 	_poner_a_mano(vivas, nv)
@@ -4774,6 +4840,10 @@ func _poner_a_mano(vivas: Array, nv: String, hasta: int = -1) -> void:
 	var cat: Dictionary = Catalogo.todos()
 	var a_mano: Array = _puzles_mano.keys()
 	a_mano.sort()
+	# 3/12: los LUGARES únicos primero (reservan su sitio antes que ningún puzle). Sin lugares, el orden de siempre.
+	var lugares_m: Array = a_mano.filter(func(k: Variant) -> bool: return Catalogo.es_lugar(cat.get(String(_puzles_mano[k]), {})))
+	if not lugares_m.is_empty():
+		a_mano = lugares_m + a_mano.filter(func(k: Variant) -> bool: return not lugares_m.has(k))
 	for sid in a_mano:
 		if hasta >= 0 and int(sid) >= hasta:
 			continue
@@ -4844,6 +4914,14 @@ func _poner_puzle(s: Dictionary, cid: String, nv: String, de_barrera: bool = fal
 	if not cat.has(cid):
 		return "no está en el catálogo."
 	var e: Dictionary = cat[cid]
+	if Catalogo.es_lugar(e):
+		# 3/12: un LUGAR único no se repite en un nivel, y su plano (con `; desde_mapa`, el del mapa de origen tal como está hoy) sale de `_lugar`.
+		for lp in lugares_puestos:
+			if String(lp["plantilla"]) == cid:
+				return "el lugar ya está puesto en este nivel (sala %d): un lugar no se repite." % int(lp["sala"])
+		e = _lugar(cid)
+		if String(e.get("error", "")) != "":
+			return String(e["error"])
 	var r: Rect2i = s["rect"]
 	for c in precipicio:                               # bosque: una plantilla podría tapar el precipicio del paso de tierra
 		if r.grow(2).has_point(c):
@@ -4937,6 +5015,7 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		var n_inst: int = int(s.get("n_inst", 0))
 		inst = "cats%d%s" % [int(s["id"]), "" if n_inst == 0 else char(97 + n_inst)]
 	var paso: bool = String(e["tipo"]) == "paso"
+	var es_lugar: bool = Catalogo.es_lugar(e)            # 3/12: un lugar único (sus letras de suelo, como `g`, no son piezas; sus líneas se trasladan con `_linea_de_lugar`)
 	var con_paredes: bool = "".join(filas).contains("#")
 	for y in range(th):
 		for x in range(tw):
@@ -4967,6 +5046,12 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 				_:
 					g[c.y * w + c.x] = SUELO
 					letras[c] = ch
+					if es_lugar and ",bgvR".contains(ch):
+						# 3/12: en un lugar, la tierra pisada, las losas o la hierba son suelo con su letra, no una pieza con icono.
+						_ocupar(c)
+						if not _letras_extra.contains(ch):
+							_letras_extra += ch
+						continue
 					_ocupar(c, ch == "T" or ch == "z")   # un brasero bloquea su casilla; un seto seco (contrafuego) también
 					# 30/11 (salas de combate como plantillas): una `W` / `A` del plano es un goblin guerrero / arquero de verdad (cuenta como enemigo y se dibuja como tal); el resto, como siempre.
 					var tipo_letra: String = "brasero" if ch == "T" else ("guerrero" if ch == "W" else ("arquero" if ch == "A" else "catalogo"))
@@ -4979,7 +5064,7 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		todas.append_array(e["lineas_cueva"])
 	var de_contador: Dictionary = {}                 # id del contador → las casillas de sus braseros (a las que hay que llegar)
 	for l in todas:
-		var l2: String = _linea_de_catalogo(String(l), e, sitio, inst, nv, tw, th)
+		var l2: String = _linea_de_lugar(String(l), e, sitio, inst, nv) if es_lugar else _linea_de_catalogo(String(l), e, sitio, inst, nv, tw, th)
 		var t: PackedStringArray = l2.substr(1).strip_edges().split(" ", false)
 		if t.size() >= 5 and t[0] == "pieza":
 			var cp: Vector2i = Vector2i(t[3].to_int(), t[4].to_int())
@@ -5033,6 +5118,12 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		s["vigia"] = true                           # 30/11: una sala de combate lleva su vigía: un enemigo suyo no sale de ella al moverlo a mano (`_aplicar_movidos`)
 	if "".join(PackedStringArray(filas)).contains("A"):
 		_arqueros_cat = true                        # 30/11: una `A` en el plano de la plantilla = arquero: la escena exportada pide los arqueros (aparte de `p["_arqueros"]`, que `_poblar` recalcula después)
+	if es_lugar:
+		# 3/12: dónde ha caído el lugar (la prueba comprueba con esto que lo trasladado cae dentro; la interfaz lo puede dibujar).
+		var marco_l: Rect2i = e["marco"]
+		marco_l.position += sitio - (e["origen"] as Vector2i)
+		lugares_puestos.append({"plantilla": String(e["id"]), "sala": int(s["id"]), "inst": inst, "rect": zona, "marco": marco_l, "desplaza": sitio - (e["origen"] as Vector2i)})
+		s["lugar"] = String(e["id"])
 	if not de_barrera:
 		s["rol"] = "puzle"
 		s["inst"] = inst                            # 24/11: para enlazar un cofre a este puzle (`_aplicar_apariciones`, extremo `pz<sala>`)
@@ -5401,7 +5492,7 @@ func foto_plano() -> Dictionary:
 
 ## Carga un plano congelado en lugar de llamar a `_gen_*`. "" si se cargó; si no, por qué (y no ha tocado nada).
 func _cargar_plano(plano: Dictionary) -> String:
-	var alg: String = String(p["algoritmo"]) if ALGORITMOS.has(String(p["algoritmo"])) else "salas"
+	var alg: String = String(p["algoritmo"]) if ALGORITMOS.has(String(p["algoritmo"])) or String(p["algoritmo"]) == ALGORITMO_RECORRIDO else "salas"
 	if int(plano.get("version", 0)) != 1:
 		return "El plano congelado no es de una versión que este generador sepa leer: el plano se ha generado desde la semilla."
 	if String(plano.get("algoritmo", "")) != alg:
@@ -5548,3 +5639,1082 @@ func alternativas_para(id_sala: int) -> Array:
 			res.append(String(cid))
 			otro._poner_cruda(base)
 	return res
+
+
+# =====================================================================================================================
+#  Fase 2 (3/12, docs/ANALISIS_GENERADOR_2026-12-02.md): EL RECORRIDO LO DIBUJA PABLO. Receta del nivel (nodos y uniones), algoritmo de plano
+#  «recorrido» que pone una sala por nodo siguiendo las uniones, contenido que sigue la receta y lugares únicos como plantillas `; tipo lugar`.
+#  Prueba: herramientas/prueba_generador_recorrido.gd.
+#
+#  FORMATO DE LA RECETA (parámetro `receta`, o un archivo herramientas/generador_mapas/recetas/<nombre>.json: ExportadorMapa.leer_receta / escribir_receta):
+#    {"nodos": [{"id": "carcel", "tipo": "lugar", "plantilla": "lugar_carcel_sumicia", "tam": [ancho, alto], "titulo": "…"}, …],
+#     "uniones": [{"de": "p1", "a": "carcel", "cierre": "barrera", "abre": "p1"}, …]}
+#    · El id de SALA de cada nodo es su POSICIÓN en la lista `nodos` (0, 1, 2…): no cambia con la semilla, así que todo lo que se guarda por sala
+#      (`puzles_mano`, `tiradas`, `salas_fijas`, `salas_vacias`…) sobrevive. Los pasillos que añade el plano van detrás (ids n, n+1…).
+#    · tipo: inicio (uno y solo uno) · lugar (`plantilla` de tipo lugar, obligatoria) · puzle (`plantilla` concreta, o `filtro`
+#      {"necesita": "fuego" | "fuego+flecha" | ["fuego", …] (runas que tiene que pedir la plantilla), "tipo": premio|paso|salida|combate}; sin nada = cualquiera
+#      que valga en este mapa; nunca repite plantilla) · combate (sala que se cierra con cerrojo hasta vencer, 2 goblins como poco) · tesoro (cofre del tesoro)
+#      · jefe (`plantilla` jefe_golem | jefe_elemental; sin ella, según el estilo) · campamento · salida (`a` = «Nivel:entrada», como `salida_a`; `llegada` =
+#      nombre de la entrada que la acompaña) · libre (sala corriente: enemigos, jarrones, puzles automáticos si `puzles` > 0) · pasillo (un pasillo de 2 de ancho).
+#      `a` en el nodo inicio: la salida de vuelta que va en la sala del inicio. `tam`: tamaño fijo (en un nodo con plantilla, el mínimo).
+#    · cierre: "" (sin cierre) | llave (puerta con llave; el cofre de la llave en el nodo `abre`; una sola por receta) | barrera (puerta que abre el activador
+#      de la plantilla del nodo `abre`, que tiene que ser un puzle `; tipo salida`) | cerrojo (la sala `abre`, o la que se alcanza después, se cierra hasta
+#      limpiarla) | precipicio (vacío que se cruza con el puente de tierra; sin `abre`). Sin `abre` en una llave o una barrera, se elige el nodo más lejano
+#      alcanzable sin cruzar esa unión (en una barrera, uno que sea puzle de tipo salida).
+#  TAMAÑOS: lugar = su plano recortado; puzle = su plantilla + 1 casilla de suelo por lado (o `tam`, si es mayor); los demás = `tam` o un lado al azar entre
+#  `lado_min` y `lado_max` (con mínimos: campamento 8 × 7, jefe 6 × 6, combate, inicio y salida 4 × 4). El mapa: `ancho` × `alto`, o con `tamano_auto` (o
+#  ancho/alto 0) lo que ocupe el recorrido más MARGEN_RECORRIDO de roca por lado.
+# =====================================================================================================================
+
+const MARGEN_RECORRIDO: int = 2
+const TIPOS_NODO: Array[String] = ["inicio", "lugar", "puzle", "combate", "tesoro", "jefe", "campamento", "salida", "libre", "pasillo"]
+const CIERRES: Array[String] = ["", "llave", "barrera", "cerrojo", "precipicio"]
+const LADOS: Array[String] = ["n", "e", "s", "o"]          ## mismo orden que DIRS
+const REC_INTENTOS: int = 40                               ## veces que se rehace la colocación entera antes de rendirse
+const REC_CANDIDATOS: int = 90                             ## sitios que se prueban para cada sala
+
+
+## La receta, comprobada SOBRE EL GRAFO (sin generar nada): la interfaz puede llamarla en cada cambio. Devuelve
+## {valida, errores, avisos, nodos: [{id, tipo, i, plantilla, filtro, tam, titulo, a, llegada}], uniones: [{k, de, a, i_de, i_a, cierre, abre, i_abre,
+## abre_auto, ok, motivo}], indice: {id: i}, inicio: i, orden: [i, …] (en el orden en que la jugadora los alcanza, abriendo cada cierre cuando llega a
+## lo que lo abre)}.
+static func analizar_receta(receta: Variant) -> Dictionary:
+	var res: Dictionary = {"valida": false, "errores": PackedStringArray(), "avisos": [], "nodos": [], "uniones": [], "indice": {}, "inicio": -1, "orden": []}
+	var err: PackedStringArray = res["errores"]
+	if not receta is Dictionary:
+		err.append("La receta no es un diccionario {nodos, uniones}.")
+		res["errores"] = err
+		return res
+	var nodos_in: Variant = (receta as Dictionary).get("nodos", [])
+	var uniones_in: Variant = (receta as Dictionary).get("uniones", [])
+	if not nodos_in is Array or (nodos_in as Array).is_empty():
+		err.append("La receta no tiene nodos.")
+		res["errores"] = err
+		return res
+	if not uniones_in is Array:
+		uniones_in = []
+		err.append("Las uniones de la receta no son una lista.")
+	var cat: Dictionary = Catalogo.todos()
+	var indice: Dictionary = {}
+	var nodos: Array = []
+	var lugares: Dictionary = {}
+	var inicios: Array = []
+	for i in range((nodos_in as Array).size()):
+		var x: Variant = nodos_in[i]
+		var d: Dictionary = x if x is Dictionary else {}
+		if not x is Dictionary:
+			err.append("El nodo %d no es un diccionario." % i)
+		var id: String = String(d.get("id", "")).strip_edges()
+		if id == "":
+			id = "nodo%d" % i
+			err.append("El nodo %d no tiene id." % i)
+		if indice.has(id):
+			err.append("Hay dos nodos con el id «%s»." % id)
+		else:
+			indice[id] = i
+		var tipo: String = String(d.get("tipo", "libre"))
+		if not TIPOS_NODO.has(tipo):
+			err.append("El nodo «%s» es de un tipo desconocido («%s»): %s." % [id, tipo, ", ".join(PackedStringArray(TIPOS_NODO))])
+			tipo = "libre"
+		var pl: String = String(d.get("plantilla", "")).strip_edges()
+		var filtro: Dictionary = d.get("filtro", {}) if d.get("filtro", {}) is Dictionary else {}
+		var tam: Vector2i = Vector2i.ZERO
+		if d.get("tam") is Array and (d["tam"] as Array).size() >= 2:
+			tam = Vector2i(maxi(1, int(d["tam"][0])), maxi(1, int(d["tam"][1])))
+		match tipo:
+			"inicio":
+				inicios.append(id)
+			"lugar":
+				if pl == "":
+					err.append("El nodo «%s» es un lugar y no dice qué plantilla lleva." % id)
+				elif not cat.has(pl):
+					err.append("El nodo «%s» pide la plantilla «%s», que no está en el catálogo." % [id, pl])
+				elif not Catalogo.es_lugar(cat[pl]):
+					err.append("La plantilla «%s» del nodo «%s» no es de tipo lugar (`; tipo lugar`)." % [pl, id])
+				elif lugares.has(pl):
+					err.append("El lugar «%s» está dos veces (nodos «%s» y «%s»): un lugar no se repite en un nivel." % [pl, String(lugares[pl]), id])
+				else:
+					lugares[pl] = id
+			"puzle":
+				if pl != "" and not cat.has(pl):
+					err.append("El nodo «%s» pide la plantilla «%s», que no está en el catálogo." % [id, pl])
+				elif pl != "" and Catalogo.es_lugar(cat[pl]):
+					err.append("La plantilla «%s» del nodo «%s» es un lugar: ponle tipo «lugar»." % [pl, id])
+				if pl == "" and filtro.has("dificultad"):
+					(res["avisos"] as Array).append("El filtro del nodo «%s» pide dificultad, pero las plantillas aún no la declaran: se ignora." % id)
+				if pl == "" and filtro.has("tipo") and not Catalogo.TIPOS.has(String(filtro["tipo"])):
+					err.append("El filtro del nodo «%s» pide el tipo «%s», que no existe (premio, paso, salida o combate)." % [id, String(filtro["tipo"])])
+			"jefe":
+				if pl != "" and not JEFES.has(pl):
+					err.append("El nodo «%s» pide el jefe «%s»: los que hay son %s." % [id, pl, ", ".join(PackedStringArray(JEFES.keys()))])
+			"salida":
+				if String(d.get("a", "")).strip_edges() == "":
+					err.append("La salida «%s» no dice a dónde lleva (`a`: «Nivel:entrada»)." % id)
+		nodos.append({"id": id, "tipo": tipo, "i": i, "plantilla": pl, "filtro": filtro, "tam": tam, "titulo": String(d.get("titulo", "")),
+			"a": String(d.get("a", "")).strip_edges(), "llegada": String(d.get("llegada", "")).strip_edges()})
+	res["nodos"] = nodos
+	res["indice"] = indice
+	if inicios.is_empty():
+		err.append("La receta no tiene nodo de inicio.")
+	elif inicios.size() > 1:
+		err.append("Hay %d nodos de inicio (%s): solo puede haber uno." % [inicios.size(), ", ".join(PackedStringArray(inicios))])
+	else:
+		res["inicio"] = int(indice[inicios[0]])
+	var uniones: Array = []
+	var pares: Dictionary = {}
+	var n_llaves: int = 0
+	for k in range((uniones_in as Array).size()):
+		var y: Variant = uniones_in[k]
+		var u: Dictionary = y if y is Dictionary else {}
+		var de: String = String(u.get("de", ""))
+		var a: String = String(u.get("a", ""))
+		var cierre: String = String(u.get("cierre", "")).strip_edges()
+		if cierre in ["sin cierre", "no", "ninguno", "-"]:
+			cierre = ""
+		var abre: String = String(u.get("abre", "")).strip_edges()
+		var un: Dictionary = {"k": k, "de": de, "a": a, "i_de": int(indice.get(de, -1)), "i_a": int(indice.get(a, -1)), "cierre": cierre, "abre": abre,
+			"i_abre": int(indice.get(abre, -1)), "abre_auto": false, "ok": true, "motivo": ""}
+		uniones.append(un)
+		if not indice.has(de) or not indice.has(a):
+			err.append("La unión %d va de «%s» a «%s», y «%s» no es ningún nodo." % [k, de, a, de if not indice.has(de) else a])
+			un["ok"] = false
+			continue
+		if de == a:
+			err.append("La unión %d une «%s» consigo mismo." % [k, de])
+			un["ok"] = false
+		var par: String = "%s|%s" % [mini(int(un["i_de"]), int(un["i_a"])), maxi(int(un["i_de"]), int(un["i_a"]))]
+		if pares.has(par):
+			err.append("Hay dos uniones entre «%s» y «%s»." % [de, a])
+		pares[par] = true
+		if not CIERRES.has(cierre):
+			err.append("La unión «%s»–«%s» tiene un cierre desconocido («%s»): llave, barrera, cerrojo, precipicio o nada." % [de, a, cierre])
+			un["cierre"] = ""
+		if abre != "" and not indice.has(abre):
+			err.append("La unión «%s»–«%s» se abre desde «%s», que no es ningún nodo." % [de, a, abre])
+			un["ok"] = false
+		if (cierre == "" or cierre == "precipicio") and abre != "":
+			(res["avisos"] as Array).append("La unión «%s»–«%s» %s: su `abre` se ignora." % [de, a, "no tiene cierre" if cierre == "" else "es un precipicio (lo abre el puente de tierra)"])
+		if cierre == "llave":
+			n_llaves += 1
+	res["uniones"] = uniones
+	if n_llaves > 1:
+		err.append("La receta tiene %d uniones con llave: por ahora el generador sabe hacer una sola puerta con llave por nivel." % n_llaves)
+	if not err.is_empty() or int(res["inicio"]) < 0:
+		res["errores"] = err
+		return res
+	var n: int = nodos.size()
+	var ini: int = int(res["inicio"])
+	# Todos unidos al inicio (sin mirar los cierres).
+	var todo_abierto: Dictionary = _rec_alcance(n, uniones, ini, -1, true)
+	for nd in nodos:
+		if not (todo_abierto["prof"] as Dictionary).has(int(nd["i"])):
+			err.append("El nodo «%s» no está unido al inicio." % String(nd["id"]))
+	# `abre` que falta: el nodo más lejano que se alcanza sin cruzar esa unión (en una barrera, un puzle que acabe en activador).
+	for u in uniones:
+		var cierre: String = String(u["cierre"])
+		if (cierre != "llave" and cierre != "barrera") or int(u["i_abre"]) >= 0:
+			continue
+		var sin: Dictionary = _rec_alcance(n, uniones, ini, int(u["k"]), false)
+		var mejor: int = -1
+		var prof_m: int = -1
+		for j in (sin["orden"] as Array):
+			var nd: Dictionary = nodos[int(j)]
+			var vale: bool = _nodo_activador(nd, cat) if cierre == "barrera" else not ["lugar", "salida", "inicio"].has(String(nd["tipo"]))
+			if vale and int(sin["prof"][int(j)]) > prof_m:
+				prof_m = int(sin["prof"][int(j)])
+				mejor = int(j)
+		if mejor < 0:
+			u["ok"] = false
+			u["motivo"] = "no hay ningún nodo antes de la unión que pueda abrirla"
+			err.append("La %s de la unión «%s»–«%s» no tiene quien la abra: %s." % ["llave" if cierre == "llave" else "barrera", String(u["de"]), String(u["a"]),
+				"no hay sala antes de esa puerta donde poner el cofre de la llave" if cierre == "llave" else "pon antes un puzle de tipo salida (que acabe en activador) y dilo con `abre`"])
+			continue
+		u["i_abre"] = mejor
+		u["abre"] = String(nodos[mejor]["id"])
+		u["abre_auto"] = true
+	# Qué puede abrir cada cierre.
+	for u in uniones:
+		var cierre2: String = String(u["cierre"])
+		var ia: int = int(u["i_abre"])
+		if ia < 0:
+			continue
+		var nd_a: Dictionary = nodos[ia]
+		if cierre2 == "barrera" and not _nodo_activador(nd_a, cat):
+			u["ok"] = false
+			u["motivo"] = "«%s» no es un puzle que acabe en activador" % String(nd_a["id"])
+			err.append("La barrera de la unión «%s»–«%s» se abre desde «%s», pero ese nodo no es un puzle cuya plantilla acabe en activador (`; tipo salida` con `; activa`)." % [String(u["de"]), String(u["a"]), String(nd_a["id"])])
+		elif cierre2 == "llave" and ["lugar", "puzle"].has(String(nd_a["tipo"])):
+			u["ok"] = false
+			u["motivo"] = "«%s» es un %s: no queda sitio para el cofre de la llave" % [String(nd_a["id"]), String(nd_a["tipo"])]
+			err.append("La llave de la unión «%s»–«%s» va en «%s», que es un %s: su sala es de la plantilla y no tiene sitio para el cofre. Ponla en una sala libre, de combate o de tesoro." % [String(u["de"]), String(u["a"]), String(nd_a["id"]), String(nd_a["tipo"])])
+		elif cierre2 == "cerrojo" and ["lugar", "puzle", "inicio"].has(String(nd_a["tipo"])):
+			u["ok"] = false
+			u["motivo"] = "«%s» no puede cerrarse con cerrojo" % String(nd_a["id"])
+			err.append("El cerrojo de la unión «%s»–«%s» cierra «%s», que es un %s: el cerrojo es para salas de pelea (combate, libre o tesoro)." % [String(u["de"]), String(u["a"]), String(nd_a["id"]), String(nd_a["tipo"])])
+	# Nada detrás de su propia puerta: se juega en abstracto abriendo cada cierre cuando se llega a lo que lo abre.
+	var juego: Dictionary = _rec_alcance(n, uniones, ini, -1, false)
+	for u in uniones:
+		var cierre3: String = String(u["cierre"])
+		if (cierre3 == "llave" or cierre3 == "barrera") and int(u["i_abre"]) >= 0 and not (juego["abiertas"] as Dictionary).has(int(u["k"])):
+			u["ok"] = false
+			u["motivo"] = "lo que la abre queda detrás de ella"
+			err.append("%s de la unión «%s»–«%s» (en «%s») queda DETRÁS de esa misma puerta, o de otra que depende de ella: no se puede abrir." % [
+				"La llave" if cierre3 == "llave" else "El activador", String(u["de"]), String(u["a"]), String(u["abre"])])
+	res["orden"] = juego["orden"]
+	res["errores"] = err
+	res["valida"] = err.is_empty()
+	return res
+
+
+## Lo que la jugadora alcanza desde `ini`: los cierres sin llave (nada, precipicio, cerrojo) están abiertos; una llave o una barrera se abre en cuanto se
+## llega a su nodo `abre`. `excluida` (>= 0): esa unión no se cruza nunca. `todo`: todas abiertas (para ver si el grafo está unido).
+## {orden: [i…] en el orden en que se alcanzan, prof: {i: pasos}, abiertas: {k: true}}.
+static func _rec_alcance(_n: int, uniones: Array, ini: int, excluida: int, todo: bool) -> Dictionary:
+	var abiertas: Dictionary = {}
+	for u in uniones:
+		if not bool(u["ok"]) and not todo:
+			continue
+		if int(u["i_de"]) < 0 or int(u["i_a"]) < 0 or int(u["k"]) == excluida:
+			continue
+		if todo or not ["llave", "barrera"].has(String(u["cierre"])):
+			abiertas[int(u["k"])] = true
+	var prof: Dictionary = {ini: 0}
+	var orden: Array = [ini]
+	var cola: Array = [ini]
+	var q: int = 0
+	while true:
+		while q < cola.size():
+			var x: int = int(cola[q])
+			q += 1
+			for u in uniones:
+				if not abiertas.has(int(u["k"])):
+					continue
+				var y: int = -1
+				if int(u["i_de"]) == x:
+					y = int(u["i_a"])
+				elif int(u["i_a"]) == x:
+					y = int(u["i_de"])
+				if y >= 0 and not prof.has(y):
+					prof[y] = int(prof[x]) + 1
+					orden.append(y)
+					cola.append(y)
+		var cambio: bool = false
+		for u in uniones:
+			var k: int = int(u["k"])
+			if abiertas.has(k) or k == excluida or int(u["i_abre"]) < 0 or int(u["i_de"]) < 0 or int(u["i_a"]) < 0 or not prof.has(int(u["i_abre"])):
+				continue
+			abiertas[k] = true
+			cambio = true
+			# lo que había al otro lado de la puerta recién abierta entra en la cola
+			for par in [[int(u["i_de"]), int(u["i_a"])], [int(u["i_a"]), int(u["i_de"])]]:
+				if prof.has(int(par[0])) and not prof.has(int(par[1])):
+					prof[int(par[1])] = int(prof[int(par[0])]) + 1
+					orden.append(int(par[1]))
+					cola.append(int(par[1]))
+		if not cambio:
+			break
+	return {"orden": orden, "prof": prof, "abiertas": abiertas}
+
+
+## ¿Puede el nodo `nd` abrir una barrera? Un puzle cuya plantilla acaba en activador (`; tipo salida` con `; activa pieza.señal`), o uno de filtro que pide ese tipo.
+static func _nodo_activador(nd: Dictionary, cat: Dictionary) -> bool:
+	if String(nd["tipo"]) != "puzle":
+		return false
+	var pl: String = String(nd["plantilla"])
+	if pl != "":
+		return cat.has(pl) and String(cat[pl]["tipo"]) == "salida" and String(cat[pl]["activa"]).contains(".")
+	return String((nd["filtro"] as Dictionary).get("tipo", "")) == "salida"
+
+
+func _receta_activa() -> bool:
+	return bool(_rec.get("activa", false))
+
+
+## ¿Las salas del plano son las de la receta? (sala i = nodo i). No lo son si el plano salió de reserva o si un plano congelado es de otra receta.
+func _salas_de_receta() -> bool:
+	var nodos: Array = _rec.get("nodos", [])
+	if salas.size() < nodos.size():
+		return false
+	for i in range(nodos.size()):
+		if String(salas[i].get("nodo", "")) != String(nodos[i]["id"]):
+			return false
+	return true
+
+
+func _rec_union_de(cierre: String) -> Dictionary:
+	for u in _rec.get("uniones", []):
+		if String(u["cierre"]) == cierre:
+			return u
+	return {}
+
+
+## La puerta donde va el cierre de la unión `k` (la que toca el nodo que se alcanza más tarde). {} si no hay.
+func _puerta_de_union(k: int) -> Dictionary:
+	var otra: Dictionary = {}
+	for pu in puertas:
+		if int(pu.get("u", -1)) != k:
+			continue
+		if bool(pu.get("uc", false)):
+			return pu
+		if otra.is_empty():
+			otra = pu
+	return otra
+
+
+## El nodo que se alcanza más tarde de los dos de una unión (el que queda «detrás»).
+func _rec_tarde(u: Dictionary) -> int:
+	var orden: Array = _rec.get("orden", [])
+	var a: int = orden.find(int(u["i_a"]))
+	var d: int = orden.find(int(u["i_de"]))
+	return int(u["i_de"]) if d > a else int(u["i_a"])
+
+
+## La plantilla lugar `cid`, resuelta (con `desde_mapa`, el mapa de origen se lee una vez por `generar`).
+func _lugar(cid: String) -> Dictionary:
+	if not _lugares_cache.has(cid):
+		var cat: Dictionary = Catalogo.todos()
+		_lugares_cache[cid] = Catalogo.resolver_lugar(cat[cid]) if cat.has(cid) else {"error": "no está en el catálogo."}
+	return _lugares_cache[cid]
+
+
+## Las plantillas que valen para un nodo `puzle` de filtro, por la puntuación estable de v2 en su sala (la primera es la que prefiere). Sin repetir las de
+## `usadas`, sin lugares ni franjas (`estira`) y con los filtros del mapa (runas o kit, solo aceptados, estilo).
+func _rec_candidatas_filtro(nd: Dictionary, usadas: Dictionary) -> Array:
+	var cat: Dictionary = Catalogo.todos()
+	var f: Dictionary = nd["filtro"]
+	var tipo_f: String = String(f.get("tipo", ""))
+	var pide: Array = []
+	var nec: Variant = f.get("necesita", "")
+	if nec is Array:
+		for r in nec:
+			pide.append(String(r).strip_edges())
+	else:
+		for r in String(nec).replace(",", "+").split("+", false):
+			if String(r).strip_edges() != "":
+				pide.append(String(r).strip_edges())
+	var ids: Array = []
+	for cid in cat:
+		var e: Dictionary = cat[cid]
+		if usadas.has(cid) or String(e["estira"]) != "" or not _vale_plantilla(e):
+			continue
+		if tipo_f != "":
+			if String(e["tipo"]) != tipo_f:
+				continue
+		elif Catalogo.es_combate(e):
+			continue
+		var cumple: bool = true
+		for r in pide:
+			var en_alguna: bool = false
+			for alt in e["necesita"]:
+				en_alguna = en_alguna or (alt as Array).has(r)
+			cumple = cumple and en_alguna
+		if cumple:
+			ids.append(cid)
+	return _plantillas_por_puntuacion(ids, _semilla_sala("puzles", int(nd["i"])))
+
+
+## Lo que el plano necesita saber de un nodo: {tam, largo (pasillo; 0 si no), entradas: [lados], plantilla; y en los lugares, ent_ofs / bocas:
+## {lado: [desplazamientos a lo largo de ese lado donde puede ir la puerta]} (sin la clave = cualquiera)}.
+func _rec_info_nodo(nd: Dictionary, usadas: Dictionary) -> Dictionary:
+	var inf: Dictionary = {"tam": Vector2i(4, 4), "largo": 0, "entradas": [0, 1, 2, 3], "plantilla": ""}
+	var tam_pedido: Vector2i = nd["tam"]
+	var lmin: int = clampi(int(p["lado_min"]), 3, 12)
+	var lmax: int = clampi(int(p["lado_max"]), lmin, 16)
+	match String(nd["tipo"]):
+		"lugar":
+			var e: Dictionary = _lugar(String(nd["plantilla"]))
+			if String(e.get("error", "")) != "":
+				errores.append("El lugar «%s» del nodo «%s» no se puede usar: %s" % [String(nd["plantilla"]), String(nd["id"]), String(e["error"])])
+				return inf
+			var tw: int = int(e["ancho"])
+			var th: int = int(e["alto"])
+			var filas: Array = e["filas"]
+			inf["tam"] = Vector2i(tw, th)
+			inf["plantilla"] = String(nd["plantilla"])
+			if tam_pedido != Vector2i.ZERO:
+				avisos.append("El nodo «%s» es un lugar: mide lo que su plano (%d × %d) y su `tam` se ignora." % [String(nd["id"]), tw, th])
+			var ec: Vector2i = e["entrada_c"]
+			var ent: Array = []
+			var ent_ofs: Dictionary = {}
+			for l in Catalogo.entradas(e):
+				var lado: int = LADOS.find(String(l))
+				var ofs: Array = []
+				if ec.x >= 0:
+					if (lado == 0 and ec.y == 0) or (lado == 2 and ec.y == th - 1):
+						ofs = [ec.x]
+					elif (lado == 3 and ec.x == 0) or (lado == 1 and ec.x == tw - 1):
+						ofs = [ec.y]
+				else:
+					ofs = _rec_bordes_suelo(filas, lado, tw, th)
+				if not ofs.is_empty():
+					ent.append(lado)
+					ent_ofs[lado] = ofs
+			if ent.is_empty():
+				errores.append("El lugar «%s» no tiene por dónde entrar: su `S` tiene que estar en el borde del lado de `; entrada` (%s)." % [String(nd["plantilla"]), " ".join(PackedStringArray(Catalogo.entradas(e)))])
+				return inf
+			inf["entradas"] = ent
+			inf["ent_ofs"] = ent_ofs
+			var bocas: Dictionary = {}
+			var lados_b: Array = e.get("bocas", [])
+			for lado2 in range(4):
+				if lados_b.is_empty() or lados_b.has(LADOS[lado2]):
+					bocas[lado2] = _rec_bordes_suelo(filas, lado2, tw, th)
+			inf["bocas"] = bocas
+		"puzle":
+			var cid: String = String(nd["plantilla"])
+			if cid == "":
+				var cands: Array = _rec_candidatas_filtro(nd, usadas)
+				if cands.is_empty():
+					errores.append("Ninguna plantilla del catálogo cumple el filtro del nodo «%s» (%s) con las runas y opciones de este mapa." % [String(nd["id"]), JSON.stringify(nd["filtro"])])
+					return inf
+				cid = String(cands[0])
+				usadas[cid] = true
+			var e2: Dictionary = Catalogo.todos()[cid]
+			var tw2: int = int(e2["ancho"])
+			if String(e2["estira"]) == "x":
+				tw2 = int(e2.get("ancho_min", 0))
+				for f in e2["filas"]:
+					tw2 = maxi(tw2, String(f).rstrip(" ").length())
+			inf["tam"] = Vector2i(maxi(tw2 + 2, tam_pedido.x), maxi(int(e2["alto"]) + 2, tam_pedido.y))
+			inf["plantilla"] = cid
+			var ent2: Array = []
+			for l2 in Catalogo.entradas(e2):
+				ent2.append(LADOS.find(String(l2)))
+			inf["entradas"] = ent2
+		"pasillo":
+			inf["largo"] = maxi(tam_pedido.x, tam_pedido.y) if tam_pedido != Vector2i.ZERO else _azar(3, 6)
+		_:
+			var minimo: Vector2i = {"campamento": Vector2i(8, 7), "jefe": JEFE_LADO_MIN, "combate": Vector2i(4, 4), "inicio": Vector2i(4, 4), "salida": Vector2i(4, 4)}.get(String(nd["tipo"]), Vector2i(3, 3))
+			var t: Vector2i = Vector2i(_azar(lmin, lmax), _azar(lmin, lmax))
+			if tam_pedido != Vector2i.ZERO:
+				t = tam_pedido
+			inf["tam"] = Vector2i(maxi(t.x, minimo.x), maxi(t.y, minimo.y))
+	return inf
+
+
+## Desplazamientos a lo largo del lado `lado` de un plano de `tw` × `th` cuya casilla del borde es suelo (ni `#` ni vacío): donde puede abrirse una puerta.
+static func _rec_bordes_suelo(filas: Array, lado: int, tw: int, th: int) -> Array:
+	var res: Array = []
+	var largo: int = tw if lado % 2 == 0 else th
+	for o in range(largo):
+		var c: Vector2i
+		match lado:
+			0:
+				c = Vector2i(o, 0)
+			1:
+				c = Vector2i(tw - 1, o)
+			2:
+				c = Vector2i(o, th - 1)
+			_:
+				c = Vector2i(0, o)
+		var ch: String = String(filas[c.y])[c.x] if c.y < filas.size() and c.x < String(filas[c.y]).length() else "#"
+		if ch != "#" and ch != " ":
+			res.append(o)
+	return res
+
+
+static func _rec_celda_puerta(r: Rect2i, lado: int, o: int) -> Vector2i:
+	match lado:
+		0:
+			return Vector2i(r.position.x + o, r.position.y - 1)
+		1:
+			return Vector2i(r.end.x, r.position.y + o)
+		2:
+			return Vector2i(r.position.x + o, r.end.y)
+	return Vector2i(r.position.x - 1, r.position.y + o)
+
+
+## La sala de tamaño `t` que tiene la puerta `d` en su lado `lx`, en el desplazamiento `ox` de ese lado.
+static func _rec_rect_junto(d: Vector2i, lx: int, ox: int, t: Vector2i) -> Rect2i:
+	match lx:
+		0:
+			return Rect2i(d.x - ox, d.y + 1, t.x, t.y)
+		1:
+			return Rect2i(d.x - t.x, d.y - ox, t.x, t.y)
+		2:
+			return Rect2i(d.x - ox, d.y - t.y, t.x, t.y)
+	return Rect2i(d.x + 1, d.y - ox, t.x, t.y)
+
+
+func _rec_tam(info: Array, i: int, lado_q: int) -> Vector2i:
+	var inf: Dictionary = info[i]
+	if int(inf["largo"]) > 0:
+		return Vector2i(2, int(inf["largo"])) if lado_q % 2 == 0 else Vector2i(int(inf["largo"]), 2)
+	return inf["tam"]
+
+
+func _rec_bocas(inf: Dictionary, lado: int, tam: Vector2i, entrada: bool) -> Array:
+	var clave: String = "ent_ofs" if entrada else "bocas"
+	if not inf.has(clave):
+		return range(tam.x if lado % 2 == 0 else tam.y)
+	return (inf[clave] as Dictionary).get(lado, [])
+
+
+## ¿Caben estos rectángulos sin tocar (con una casilla de pared en medio) ninguno de los ya puestos?
+static func _rec_libre(ocupadas: Array, rs: Array) -> bool:
+	for r in rs:
+		var gorda: Rect2i = (r as Rect2i).grow(1)
+		for o in ocupadas:
+			if gorda.intersects(o):
+				return false
+	return true
+
+
+## Un sitio para el nodo `x` pegado al nodo ya puesto `q`: {rect, pasillo (Rect2i o null), puertas: [casillas]} o {} si la tirada no vale.
+## `entrada`: es la unión por la que se llega a `x` (se respeta su `; entrada`).
+func _rec_candidato(info: Array, pos: Dictionary, x: int, q: int, entrada: bool) -> Dictionary:
+	var inf_x: Dictionary = info[x]
+	var ents: Array = inf_x["entradas"] if entrada else [0, 1, 2, 3]
+	if ents.is_empty():
+		return {}
+	var lx: int = int(ents[_azar(0, ents.size() - 1)])
+	var lq: int = (lx + 2) % 4
+	var rq: Rect2i = pos[q]
+	var oq_l: Array = _rec_bocas(info[q], lq, rq.size, false)
+	var t: Vector2i = _rec_tam(info, x, lq)
+	var ox_l: Array = _rec_bocas(inf_x, lx, t, entrada)
+	if oq_l.is_empty() or ox_l.is_empty():
+		return {}
+	var d: Vector2i = _rec_celda_puerta(rq, lq, int(oq_l[_azar(0, oq_l.size() - 1)]))
+	var ox: int = int(ox_l[_azar(0, ox_l.size() - 1)])
+	var res: Dictionary = {"puertas": [d], "pasillo": null}
+	if int(inf_x["largo"]) == 0 and int((info[q] as Dictionary)["largo"]) == 0 and _pct(clampf(float(p["pasillos"]), 0.0, 90.0)):
+		var largo: int = _azar(2, 4)
+		var v: Vector2i = DIRS[lq]
+		var c1: Vector2i = d + v
+		var c2: Vector2i = d + v * largo
+		res["pasillo"] = Rect2i(mini(c1.x, c2.x), mini(c1.y, c2.y), absi(c2.x - c1.x) + 1, absi(c2.y - c1.y) + 1)
+		d = d + v * (largo + 1)
+		(res["puertas"] as Array).append(d)
+	res["rect"] = _rec_rect_junto(d, lx, ox, t)
+	return res
+
+
+## La casilla de pared por donde se pueden unir dos salas ya puestas que comparten pared (en un sitio que admiten las dos). [] si no.
+func _rec_puerta_comun(info: Array, a: int, ra: Rect2i, b: int, rb: Rect2i) -> Array:
+	var lado_a: int = -1
+	if rb.end.y + 1 == ra.position.y:
+		lado_a = 0
+	elif ra.end.y + 1 == rb.position.y:
+		lado_a = 2
+	elif rb.end.x + 1 == ra.position.x:
+		lado_a = 3
+	elif ra.end.x + 1 == rb.position.x:
+		lado_a = 1
+	if lado_a < 0:
+		return []
+	var ob: Array = _rec_bocas(info[b], (lado_a + 2) % 4, rb.size, false)
+	var cands: Array = []
+	for o in _rec_bocas(info[a], lado_a, ra.size, false):
+		var c: Vector2i = _rec_celda_puerta(ra, lado_a, int(o))
+		if ob.has(c.x - rb.position.x if lado_a % 2 == 0 else c.y - rb.position.y):
+			cands.append(c)
+	if cands.is_empty():
+		return []
+	return [cands[cands.size() / 2]]
+
+
+## Un pasillo recto (una casilla de ancho) entre dos salas ya puestas, por sitios que admiten las dos y sin tocar nada más. {} si no hay.
+func _rec_pasillo_recto(info: Array, a: int, ra: Rect2i, b: int, rb: Rect2i, ocupadas: Array) -> Dictionary:
+	for lado_a in range(4):
+		var v: Vector2i = DIRS[lado_a]
+		var lado_b: int = (lado_a + 2) % 4
+		var ob: Array = _rec_bocas(info[b], lado_b, rb.size, false)
+		for o in _rec_bocas(info[a], lado_a, ra.size, false):
+			var d1: Vector2i = _rec_celda_puerta(ra, lado_a, int(o))
+			for largo in range(1, 16):
+				var d2: Vector2i = d1 + v * (largo + 1)
+				if not rb.has_point(d2 + v):
+					continue
+				if ob.has(d2.x - rb.position.x if lado_a % 2 == 0 else d2.y - rb.position.y):
+					var c1: Vector2i = d1 + v
+					var c2: Vector2i = d1 + v * largo
+					var pas: Rect2i = Rect2i(mini(c1.x, c2.x), mini(c1.y, c2.y), absi(c2.x - c1.x) + 1, absi(c2.y - c1.y) + 1)
+					if _rec_libre(ocupadas, [pas]):
+						return {"pasillo": pas, "puertas": [d1, d2]}
+				break
+	return {}
+
+
+## Una colocación entera, en coordenadas libres (el inicio en 0,0). {pos: {nodo: Rect2i}, pasillos: [Rect2i], puertas: [{c, a, b, u}]} (a y b: índice de
+## nodo, o n + k para el pasillo k); o {fallo: nodo, junto: nodo} / {fallo_union: k}.
+func _rec_colocar(info: Array, orden: Array, padre: Dictionary) -> Dictionary:
+	var uniones: Array = _rec["uniones"]
+	var n: int = info.size()
+	var ini: int = int(orden[0])
+	var pos: Dictionary = {ini: Rect2i(Vector2i.ZERO, _rec_tam(info, ini, 0))}
+	var ocupadas: Array = [pos[ini]]
+	var pasillos: Array = []
+	var pls: Array = []
+	var hechas: Dictionary = {}
+	for x0 in orden.slice(1):
+		var x: int = int(x0)
+		var vecinos: Array = []
+		for u in uniones:
+			if int(u["i_de"]) == x and pos.has(int(u["i_a"])):
+				vecinos.append([int(u["k"]), int(u["i_a"])])
+			elif int(u["i_a"]) == x and pos.has(int(u["i_de"])):
+				vecinos.append([int(u["k"]), int(u["i_de"])])
+		var pu: Array = padre[x]
+		var mejor: Dictionary = {}
+		var punt_m: int = -1
+		for t in range(REC_CANDIDATOS):
+			var anc: Array = pu if (t % 3 != 2 or vecinos.size() <= 1) else vecinos[_azar(0, vecinos.size() - 1)]
+			var c: Dictionary = _rec_candidato(info, pos, x, int(anc[1]), int(anc[0]) == int(pu[0]))
+			if c.is_empty():
+				continue
+			var rs: Array = [c["rect"]]
+			if c["pasillo"] != null:
+				rs.append(c["pasillo"])
+			if not _rec_libre(ocupadas, rs):
+				continue
+			var extra: Array = []
+			for v in vecinos:
+				if int(v[0]) == int(anc[0]):
+					continue
+				var dc: Array = _rec_puerta_comun(info, x, c["rect"], int(v[1]), pos[int(v[1])])
+				if not dc.is_empty():
+					extra.append([int(v[0]), int(v[1]), dc[0]])
+			c["anc"] = anc
+			c["extra"] = extra
+			if extra.size() > punt_m:
+				mejor = c
+				punt_m = extra.size()
+			if punt_m >= vecinos.size() - 1:
+				break
+		if mejor.is_empty():
+			return {"fallo": x, "junto": int(pu[1])}
+		pos[x] = mejor["rect"]
+		ocupadas.append(mejor["rect"])
+		var k: int = int(mejor["anc"][0])
+		var q: int = int(mejor["anc"][1])
+		if mejor["pasillo"] != null:
+			var ip: int = n + pasillos.size()
+			pasillos.append(mejor["pasillo"])
+			ocupadas.append(mejor["pasillo"])
+			pls.append({"c": mejor["puertas"][0], "a": q, "b": ip, "u": k})
+			pls.append({"c": mejor["puertas"][1], "a": ip, "b": x, "u": k})
+		else:
+			pls.append({"c": mejor["puertas"][0], "a": q, "b": x, "u": k})
+		hechas[k] = true
+		for ex in mejor["extra"]:
+			pls.append({"c": ex[2], "a": int(ex[1]), "b": x, "u": int(ex[0])})
+			hechas[int(ex[0])] = true
+	# Las uniones que cierran un bucle y aún no tienen puerta: pared compartida o pasillo recto.
+	for u in uniones:
+		var k2: int = int(u["k"])
+		if hechas.has(k2):
+			continue
+		var a: int = int(u["i_de"])
+		var b: int = int(u["i_a"])
+		var dc2: Array = _rec_puerta_comun(info, a, pos[a], b, pos[b])
+		if not dc2.is_empty():
+			pls.append({"c": dc2[0], "a": a, "b": b, "u": k2})
+			continue
+		var pr: Dictionary = _rec_pasillo_recto(info, a, pos[a], b, pos[b], ocupadas)
+		if pr.is_empty():
+			return {"fallo_union": k2}
+		var ip2: int = n + pasillos.size()
+		pasillos.append(pr["pasillo"])
+		ocupadas.append(pr["pasillo"])
+		pls.append({"c": pr["puertas"][0], "a": a, "b": ip2, "u": k2})
+		pls.append({"c": pr["puertas"][1], "a": ip2, "b": b, "u": k2})
+	return {"pos": pos, "pasillos": pasillos, "puertas": pls}
+
+
+## EL ALGORITMO «recorrido»: una sala por nodo de la receta (sala i = nodo i), en anchura desde el inicio, cada una pegada a un lado libre de su vecina ya
+## puesta con una puerta en la pared común o un pasillo corto (`pasillos` %). Las uniones de más cierran bucles si las salas quedan vecinas o se unen con un
+## pasillo recto; si no, error. La semilla cambia lados, desplazamientos, pasillos y tamaños sin `tam`; nunca el grafo ni la plantilla de un nodo fijado.
+## Se rehace hasta REC_INTENTOS veces; si no cabe, error con el nodo que no cupo. Las salas comparten tabiques de una casilla (como los muros finos de
+## «pagina»): no hay roca entre ellas, solo el margen de alrededor.
+func _gen_recorrido() -> void:
+	if not bool(_rec.get("valida", false)):
+		_recorrido_de_reserva()
+		return
+	var nodos: Array = _rec["nodos"]
+	var uniones: Array = _rec["uniones"]
+	var n: int = nodos.size()
+	var usadas: Dictionary = {}
+	for nd in nodos:
+		if ["lugar", "puzle"].has(String(nd["tipo"])) and String(nd["plantilla"]) != "":
+			usadas[String(nd["plantilla"])] = true
+	var n_err: int = errores.size()
+	var info: Array = []
+	for nd in nodos:
+		info.append(_rec_info_nodo(nd, usadas))
+	if errores.size() > n_err:
+		_recorrido_de_reserva()
+		return
+	# Orden en anchura desde el inicio (sin mirar cierres: es la forma, no el juego) y la unión por la que se llega a cada nodo.
+	var ini: int = int(_rec["inicio"])
+	var orden: Array = [ini]
+	var padre: Dictionary = {}
+	var q: int = 0
+	while q < orden.size():
+		var x: int = int(orden[q])
+		q += 1
+		for u in uniones:
+			var y: int = int(u["i_a"]) if int(u["i_de"]) == x else (int(u["i_de"]) if int(u["i_a"]) == x else -1)
+			if y >= 0 and y != ini and not padre.has(y):
+				padre[y] = [int(u["k"]), x]
+				orden.append(y)
+	var auto: bool = bool(p.get("tamano_auto", false)) or int(p["ancho"]) <= 0 or int(p["alto"]) <= 0
+	var aw: int = clampi(int(p["ancho"]), 15, ANCHO_MAX)
+	var ah: int = clampi(int(p["alto"]), 15, ALTO_MAX)
+	var res: Dictionary = {}
+	var fallos: Dictionary = {}
+	var motivo: String = ""
+	var caja: Rect2i = Rect2i()
+	for _intento in range(REC_INTENTOS):
+		var r: Dictionary = _rec_colocar(info, orden, padre)
+		if r.has("fallo"):
+			var clave: String = "El nodo «%s» no cabe junto a «%s» (se ha probado %d veces): dale otro tamaño, quita uniones que lo aprieten o cambia la semilla." % [
+				String(nodos[int(r["fallo"])]["id"]), String(nodos[int(r["junto"])]["id"]), REC_INTENTOS]
+			fallos[clave] = int(fallos.get(clave, 0)) + 1
+			continue
+		if r.has("fallo_union"):
+			var un: Dictionary = uniones[int(r["fallo_union"])]
+			var clave2: String = "La unión «%s»–«%s» cierra un bucle, pero sus salas no han quedado vecinas ni se pueden unir con un pasillo recto: quítala o cambia la semilla." % [String(un["de"]), String(un["a"])]
+			fallos[clave2] = int(fallos.get(clave2, 0)) + 1
+			continue
+		caja = Rect2i()
+		var primera: bool = true
+		for rr in (r["pos"] as Dictionary).values() + (r["pasillos"] as Array):
+			caja = rr if primera else caja.merge(rr)
+			primera = false
+		if auto and (caja.size.x + 2 * MARGEN_RECORRIDO > ANCHO_MAX or caja.size.y + 2 * MARGEN_RECORRIDO > ALTO_MAX):
+			var clave3: String = "El recorrido ocupa %d × %d casillas: más de lo que cabe en un mapa (%d × %d)." % [caja.size.x, caja.size.y, ANCHO_MAX, ALTO_MAX]
+			fallos[clave3] = int(fallos.get(clave3, 0)) + 1
+			continue
+		if not auto and (caja.size.x > aw - 2 or caja.size.y > ah - 2):
+			var clave4: String = "El recorrido no cabe en %d × %d (ha ocupado %d × %d más el borde): agranda el mapa o pon ancho y alto a 0 (tamaño automático)." % [aw, ah, caja.size.x, caja.size.y]
+			fallos[clave4] = int(fallos.get(clave4, 0)) + 1
+			continue
+		res = r
+		break
+	if res.is_empty():
+		var peor: int = -1
+		for f in fallos:
+			if int(fallos[f]) > peor:
+				peor = int(fallos[f])
+				motivo = String(f)
+		errores.append(motivo)
+		_recorrido_de_reserva()
+		return
+	var off: Vector2i
+	if auto:
+		w = caja.size.x + 2 * MARGEN_RECORRIDO
+		h = caja.size.y + 2 * MARGEN_RECORRIDO
+		off = Vector2i(MARGEN_RECORRIDO, MARGEN_RECORRIDO) - caja.position
+	else:
+		w = aw
+		h = ah
+		off = Vector2i((w - caja.size.x) / 2, (h - caja.size.y) / 2) - caja.position
+	g = PackedByteArray()
+	g.resize(w * h)
+	g.fill(MURO)
+	for i in range(n):
+		var rect: Rect2i = res["pos"][i]
+		rect.position += off
+		var sid: int = _nueva_sala(rect)
+		salas[sid]["nodo"] = String(nodos[i]["id"])
+		if String(nodos[i]["titulo"]) != "":
+			salas[sid]["titulo_nodo"] = String(nodos[i]["titulo"])
+	for rp in res["pasillos"]:
+		var rect2: Rect2i = rp
+		rect2.position += off
+		var sid2: int = _nueva_sala(rect2)
+		salas[sid2]["pasillo"] = true
+	salas[ini]["eje"] = true
+	for s in salas:
+		var rs: Rect2i = s["rect"]
+		for yy in range(rs.position.y, rs.end.y):
+			for xx in range(rs.position.x, rs.end.x):
+				g[yy * w + xx] = SUELO
+	for d in res["puertas"]:
+		var c: Vector2i = (d["c"] as Vector2i) + off
+		puertas.append({"c": c, "salas": [int(d["a"]), int(d["b"])], "tipo": "paso", "u": int(d["u"])})
+		g[c.y * w + c.x] = SUELO
+	# El cierre de cada unión va en la puerta que toca el nodo que se alcanza más tarde.
+	for u in uniones:
+		var tarde: int = _rec_tarde(u)
+		for pu in puertas:
+			if int(pu["u"]) == int(u["k"]) and (pu["salas"] as Array).has(tarde):
+				pu["uc"] = true
+				break
+
+
+## Si la receta no vale o no cabe: un plano de «pagina» para que la herramienta tenga algo que enseñar. Los errores ya están en `errores` (no se exporta).
+func _recorrido_de_reserva() -> void:
+	salas = []
+	puertas = []
+	_gen_pagina()
+
+
+## Con receta (dentro de `_colocar_catalogo`, antes que nada): los papeles de cada sala y sus plantillas. Los lugares primero (reservan su sitio), después
+## los puzles con plantilla fija y por último los de filtro; los campamentos y los jefes, por el mismo camino que los puestos a mano.
+func _poner_receta(nv: String) -> void:
+	var nodos: Array = _rec["nodos"]
+	var usadas: Dictionary = {}
+	for nd in nodos:
+		if ["lugar", "puzle"].has(String(nd["tipo"])) and String(nd["plantilla"]) != "":
+			usadas[String(nd["plantilla"])] = true
+	for nd in nodos:
+		var s: Dictionary = _sala_por_id(int(nd["i"]))
+		if s.is_empty():
+			errores.append("La sala del nodo «%s» (sala %d) ha desaparecido del plano (¿un retoque la ha tapado?)." % [String(nd["id"]), int(nd["i"])])
+			continue
+		match String(nd["tipo"]):
+			"tesoro":
+				s["rol"] = "tesoro"
+			"salida":
+				s["rol"] = "salida"
+			"combate":
+				s["rol"] = "combate"
+				s["rec_cerrar"] = true
+	for u in _rec["uniones"]:
+		match String(u["cierre"]):
+			"llave":
+				var sl: Dictionary = _sala_por_id(int(u["i_abre"]))
+				if not sl.is_empty() and String(sl["rol"]) == "":
+					sl["rol"] = "llave"                  # que ningún puzle automático se quede con la sala del cofre de la llave
+			"cerrojo":
+				var sc: Dictionary = _sala_por_id(int(u["i_abre"]) if int(u["i_abre"]) >= 0 else _rec_tarde(u))
+				if not sc.is_empty():
+					sc["rec_cerrar"] = true
+					if String(sc["rol"]) == "":
+						sc["rol"] = "combate"
+	for pase in range(3):
+		for nd in nodos:
+			var tipo: String = String(nd["tipo"])
+			var pl: String = String(nd["plantilla"])
+			if not ((pase == 0 and tipo == "lugar") or (pase == 1 and tipo == "puzle" and pl != "") or (pase == 2 and tipo == "puzle" and pl == "")):
+				continue
+			var s2: Dictionary = _sala_por_id(int(nd["i"]))
+			if s2.is_empty():
+				continue
+			if pl != "":
+				var motivo: String = _poner_puzle(s2, pl, nv)
+				if motivo != "":
+					errores.append("El nodo «%s» (sala %d): la plantilla «%s» no se ha podido poner: %s" % [String(nd["id"]), int(nd["i"]), pl, motivo])
+				else:
+					s2["act_id"] = _ultimo_act
+				continue
+			var puesto: String = ""
+			var cat_f: Dictionary = Catalogo.todos()
+			var r2: Rect2i = s2["rect"]
+			for cid in _rec_candidatas_filtro(nd, usadas):
+				# Solo las que caben DENTRO de la sala: con un plano congelado y otra tirada, otra plantilla no puede excavar la roca y mover el borde de la sala.
+				if int(cat_f[cid]["ancho"]) > r2.size.x or int(cat_f[cid]["alto"]) > r2.size.y:
+					continue
+				if _poner_puzle(s2, String(cid), nv) == "":
+					puesto = String(cid)
+					break
+			if puesto == "":
+				errores.append("El nodo «%s» (sala %d): ninguna plantilla que cumpla su filtro cabe en la sala." % [String(nd["id"]), int(nd["i"])])
+			else:
+				usadas[puesto] = true
+				s2["act_id"] = _ultimo_act
+	for nd in nodos:
+		var s3: Dictionary = _sala_por_id(int(nd["i"]))
+		if s3.is_empty():
+			continue
+		if String(nd["tipo"]) == "campamento":
+			s3["rol"] = "puzle"
+			s3["camp_mano"] = true
+			puzles_puestos[int(nd["i"])] = CAMPAMENTO
+		elif String(nd["tipo"]) == "jefe":
+			var cid2: String = String(nd["plantilla"])
+			if cid2 == "":
+				cid2 = "jefe_elemental" if (String(p["estilo"]) in ["bosque", "ruinas"]) else "jefe_golem"
+			s3["rol"] = "puzle"
+			s3["jefe_mano"] = cid2
+			puzles_puestos[int(nd["i"])] = cid2
+
+
+## Con receta (paso 4c de `_poblar`): las barreras y los precipicios de las uniones, en su puerta. Una barrera es una puerta que abre el activador de la
+## plantilla del nodo `abre`; un precipicio, vacío que se cruza con el puente de tierra.
+func _barreras_receta() -> void:
+	var n_b: int = 0
+	for u in _rec["uniones"]:
+		var cierre: String = String(u["cierre"])
+		if cierre != "barrera" and cierre != "precipicio":
+			continue
+		var pu: Dictionary = _puerta_de_union(int(u["k"]))
+		if pu.is_empty():
+			errores.append("La unión «%s»–«%s» no tiene puerta en el plano: no se puede cerrar." % [String(u["de"]), String(u["a"])])
+			continue
+		var c0: Vector2i = pu["c"]
+		n_b += 1
+		if _ocupada.has(c0):
+			errores.append("La puerta de la unión «%s»–«%s» (%d, %d) ya tiene algo encima: no se puede cerrar con %s." % [String(u["de"]), String(u["a"]), c0.x, c0.y, cierre])
+			continue
+		if cierre == "precipicio":
+			if _barrera_precipicio([c0], n_b):
+				pu["tipo"] = "barrera"
+			else:
+				errores.append("No cabe el precipicio de la unión «%s»–«%s»: hace falta suelo libre a los dos lados de la puerta y lejos del inicio." % [String(u["de"]), String(u["a"])])
+			continue
+		var s_act: Dictionary = _sala_por_id(int(u["i_abre"]))
+		var aid: String = String(s_act.get("act_id", ""))
+		if aid == "" or not _activadores.has(aid):
+			errores.append("La barrera de la unión «%s»–«%s» no tiene activador: el nodo «%s» no lleva una plantilla puesta que acabe en activador." % [String(u["de"]), String(u["a"]), String(u["abre"])])
+			continue
+		var bid: String = "puerta_%d" % n_b
+		lineas.append("; pieza %s puerta %d %d" % [bid, c0.x, c0.y])
+		_ocupar(c0)
+		_objeto(c0, "puerta", bid)
+		_barreras.append({"id": bid, "tipo": "puerta", "celdas": [c0], "pos": c0, "act": aid})
+		pu["tipo"] = "barrera"
+
+
+## Con receta (paso 4b de `_poblar`): una salida en la sala de cada nodo `salida`, con su entrada al lado (por ahí se llega viniendo de ese nivel).
+func _salidas_receta(k0: int) -> void:
+	var k: int = k0
+	for nd in _rec["nodos"]:
+		if String(nd["tipo"]) != "salida":
+			continue
+		var s: Dictionary = _sala_por_id(int(nd["i"]))
+		if s.is_empty():
+			continue
+		k += 1
+		var llegada: Vector2i = _centro_libre(s)
+		if llegada.x < 0:
+			errores.append("No cabe la salida del nodo «%s»: su sala no tiene suelo libre." % String(nd["id"]))
+			continue
+		_ocupar(llegada)
+		if not _poner_salida(s, String(nd["a"]), k, llegada):
+			_ocupada.erase(llegada)
+			errores.append("No cabe la salida del nodo «%s» en su sala (demasiado pequeña)." % String(nd["id"]))
+			continue
+		s["rol"] = "salida"
+		var junto: Vector2i = _llegada_junto_a(objetos.back()["c"], llegada, s, "")
+		if junto != llegada:
+			_ocupada.erase(llegada)
+			llegada = junto
+			_ocupar(llegada)
+		var id_llegada: String = String(nd["llegada"]) if String(nd["llegada"]) != "" else "entrada_%d" % k
+		_objeto(llegada, "entrada", id_llegada)
+		lineas.append("; pieza %s entrada %d %d" % [id_llegada, llegada.x, llegada.y])
+
+
+## PARA LA INTERFAZ (vista de dependencias). Después de `generar`: {valida, errores (los de la receta), nodos: [{id, tipo, sala, papel, plantilla, titulo,
+## rect}], uniones: [{de, a, cierre, abre (id del nodo que la abre, "" si no hace falta), abre_auto (lo eligió el generador), comprobacion (el grafo está
+## bien: nada detrás de su propia puerta), puesta (el mapa la lleva de verdad: puerta y cierre), ok (las dos), motivo, puertas: [casillas]}], orden}.
+## Sin receta: {valida: false, …} con listas vacías. Para comprobar una receta SIN generar, `analizar_receta(receta)`.
+func dependencias() -> Dictionary:
+	var res: Dictionary = {"valida": bool(_rec.get("valida", false)), "errores": _rec.get("errores", PackedStringArray()), "nodos": [], "uniones": [], "orden": orden_recorrido()}
+	if _rec.is_empty():
+		return res
+	var activa: bool = _receta_activa()
+	for nd in _rec["nodos"]:
+		var i: int = int(nd["i"])
+		var s: Dictionary = _sala_por_id(i) if activa else {}
+		res["nodos"].append({"id": String(nd["id"]), "tipo": String(nd["tipo"]), "sala": i, "papel": String(s.get("rol", "")),
+			"plantilla": String(puzles_puestos.get(i, nd["plantilla"])) if activa else String(nd["plantilla"]), "titulo": String(nd["titulo"]),
+			"rect": s.get("rect", Rect2i())})
+	for u in _rec["uniones"]:
+		var k: int = int(u["k"])
+		var celdas: Array = []
+		var tipos: Array = []
+		for pu in puertas:
+			if int(pu.get("u", -1)) == k:
+				celdas.append(pu["c"])
+				tipos.append(String(pu["tipo"]))
+		var cierre: String = String(u["cierre"])
+		var puesta: bool = activa and not celdas.is_empty()
+		match cierre:
+			"llave":
+				puesta = puesta and tipos.has("llave")
+			"barrera", "precipicio":
+				puesta = puesta and tipos.has("barrera")
+			"cerrojo":
+				puesta = puesta and tipos.has("cerrojo")
+		res["uniones"].append({"de": String(u["de"]), "a": String(u["a"]), "cierre": cierre, "abre": String(u["abre"]) if cierre in ["llave", "barrera", "cerrojo"] else "",
+			"abre_auto": bool(u["abre_auto"]), "comprobacion": bool(u["ok"]), "puesta": puesta, "ok": bool(u["ok"]) and puesta, "motivo": String(u["motivo"]), "puertas": celdas})
+	return res
+
+
+## PARA LA INTERFAZ: los ids de los nodos en el orden en que la jugadora puede alcanzarlos (abriendo cada cierre al llegar a lo que lo abre). [] sin receta.
+func orden_recorrido() -> Array:
+	var res: Array = []
+	for i in _rec.get("orden", []):
+		res.append(String(_rec["nodos"][int(i)]["id"]))
+	return res
+
+
+## Una línea `;` de un LUGAR llevada al mapa (ver `Catalogo.resolver_lugar`): sus casillas, del mapa de origen a donde ha caído el lugar (`sitio - origen`); los ids
+## de pieza y de regla con el prefijo de la instancia (también dentro de los valores: `cuando=`, `hace=`…); las flags del nivel de origen, al nivel nuevo; y un
+## `; techo` recortado al marco del lugar (en el mapa de origen solía pasarse del borde y aquí taparía las salas vecinas).
+func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv: String) -> String:
+	var d: Vector2i = sitio - (e["origen"] as Vector2i)
+	var marco: Rect2i = e["marco"]
+	marco.position += d
+	var t: PackedStringArray = l.substr(1).strip_edges().replace("$NIVEL", nv).replace("$ID", inst).split(" ", false)
+	var pares: RegEx = RegEx.create_from_string("(-?\\d+),(-?\\d+)")
+	var mover_pares: Callable = func(valor: String) -> String:
+		var res: String = ""
+		var desde: int = 0
+		for m in pares.search_all(valor):
+			res += valor.substr(desde, m.get_start() - desde) + "%d,%d" % [m.get_string(1).to_int() + d.x, m.get_string(2).to_int() + d.y]
+			desde = m.get_end()
+		return res + valor.substr(desde)
+	match t[0]:
+		"pieza", "puzle":
+			if t[0] == "pieza":
+				t = _rec_mover(t, 3, 4, d)
+			var locales: Array = []
+			for otra in e["lineas"]:
+				var po: PackedStringArray = String(otra).substr(1).strip_edges().split(" ", false)
+				if po.size() >= 2 and (po[0] == "pieza" or po[0] == "puzle"):
+					locales.append(po[1])
+			var fuente: String = String(e.get("fuente", ""))
+			var er_fuente: RegEx = RegEx.create_from_string("(?<![A-Za-z0-9_])" + fuente + "\\.") if fuente != "" else null
+			for i in range(5 if t[0] == "pieza" else 2, t.size()):
+				var kv: PackedStringArray = t[i].split("=", true, 1)
+				if kv.size() != 2:
+					continue
+				var valor: String = kv[1]
+				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces"].has(kv[0]) or valor.contains("casilla("):
+					valor = mover_pares.call(valor)
+				for id in locales:
+					var er: RegEx = RegEx.create_from_string("(?<![A-Za-z0-9_.])" + String(id) + "(?![A-Za-z0-9_])")
+					valor = er.sub(valor, inst + "_" + String(id), true)
+				if er_fuente != null:
+					valor = er_fuente.sub(valor, "%s.%s." % [nv, inst], true)
+				t[i] = kv[0] + "=" + valor
+			t[1] = inst + "_" + t[1]
+		"zona", "camara":
+			if t.size() > 1:
+				t[1] = mover_pares.call(t[1])
+		"techo":
+			if t.size() >= 5:
+				var x0: int = clampi(t[1].to_int() + d.x, marco.position.x, marco.end.x - 1)
+				var y0: int = clampi(t[2].to_int() + d.y, marco.position.y, marco.end.y - 1)
+				var x1: int = clampi(t[3].to_int() + d.x, marco.position.x, marco.end.x - 1)
+				var y1: int = clampi(t[4].to_int() + d.y, marco.position.y, marco.end.y - 1)
+				t[1] = str(x0)
+				t[2] = str(y0)
+				t[3] = str(x1)
+				t[4] = str(y1)
+		"boquete":
+			if t.size() >= 3:
+				t[1] = str(snappedf(t[1].to_float() + d.x, 0.001))
+				t[2] = str(snappedf(t[2].to_float() + d.y, 0.001))
+		"ss", "atrezo", "decorado":
+			t = _rec_mover(t, 2, 3, d)
+		"muestrario_ss":
+			t = _rec_mover(_rec_mover(t, 1, 2, d), 3, 4, d)
+		"giro", "nombre":
+			t = _rec_mover(t, 1, 2, d)
+		"marcador":
+			t = _rec_mover(t, 3, 4, d)
+	return "; " + " ".join(t)
+
+
+## Las palabras `ix` e `iy` de la línea (una casilla x y), desplazadas `d` (si son números enteros).
+static func _rec_mover(t: PackedStringArray, ix: int, iy: int, d: Vector2i) -> PackedStringArray:
+	if t.size() > iy and t[ix].is_valid_int() and t[iy].is_valid_int():
+		t[ix] = str(t[ix].to_int() + d.x)
+		t[iy] = str(t[iy].to_int() + d.y)
+	return t

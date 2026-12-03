@@ -1,0 +1,111 @@
+###############################################
+###############################################
+#############################.......###########
+#############################.#####.###########
+#############################.##.##.###########
+#############################.##.##.###########
+#############################.##.##.###########
+#############################.##.##.gRRRRRRRT##
+#############################.##.##.#RRRRRRRR##
+##########....##....#########.......#RRRRRRRR##
+##########....##....###########g#####RRRRRRRR##
+##########....##....#######........##RRRRRRRR##
+##.....####g#####g#########...W....##RRRRRRRR##
+##.T.T.#......T.....T...T.g........##RRRRRRRR##
+##.....g..................#........##RRRRRRRR##
+##.....####################........############
+######g####################...W....############
+#####......################.......T############
+#####......####################################
+#####......####################################
+#####..S...####################################
+#####......####################################
+#####......####################################
+#####.....T####################################
+###############################################
+###############################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «RecorridoCarcel», 47 × 26, algoritmo «recorrido», semilla 1.
+;  6 salas, 5 puertas, 2 enemigos, 2 cofres, 3 jarrones. Escena: escenas/PruebaRecorridoCarcel.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":20,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":1.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"mazmorra","metodo":"fractal","n_salas":9,"nombre":"RecorridoCarcel","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Entrada a la prisión"},{"filtro":{"necesita":"fuego","tipo":"salida"},"id":"p1","tipo":"puzle","titulo":"Braseros que abren la reja"},{"id":"carcel","plantilla":"lugar_carcel_sumicia","tipo":"lugar"},{"id":"pelea","tipo":"combate","titulo":"Cuerpo de guardia"},{"filtro":{"necesita":"fuego","tipo":"premio"},"id":"p2","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"p1","de":"inicio"},{"a":"carcel","abre":"p1","cierre":"barrera","de":"p1"},{"a":"pelea","de":"carcel"},{"a":"p2","de":"pelea"},{"a":"tesoro","abre":"pelea","cierre":"llave","de":"p2"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":true,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Cárcel sumicia (recorrido)","titulos_claros":"","v":2}
+;
+; zona 1,1..45,24 mazmorra mezcla=0.8 rotulo=Cárcel_sumicia_(recorrido)
+;
+; camara 5,17..10,23
+; camara 2,12..6,15
+; camara 8,9..25,14
+; camara 27,11..34,17
+; camara 29,2..35,9
+; camara 37,7..44,14
+;
+; pieza inicio entrada 7 20
+; zona 8,9..25,14 mazmorra_techada mezcla=0.8 rotulo=Carcel_sumicia
+; techo 7 8 26 15
+; boquete 12.6 13.9 1.05
+; boquete 16.2 13.3 0.75
+; boquete 19.6 14.0 1.0
+; boquete 23.4 13.6 0.8
+; boquete 11.6 10.2 0.9
+; boquete 17.8 10.0 0.85
+; boquete 14.6 14.3 0.45
+; boquete 21.6 13.2 0.4
+; pieza cats2_ant_fondo brasero 24 13 encendido=si
+; pieza cats2_ant_celda brasero 14 13
+; pieza cats2_ant_medio brasero 20 13
+; pieza cats2_reja_celda2 puerta 17 12 modelo=reja
+; puzle cats2_abre_celda2 cuando=cats2_ant_celda.encendido hace=cats2_reja_celda2.abrir
+; pieza cats2_cofre_celda2 cofre 19 9 abierto=recorridocarcel.cats2.celda2.cofre da=oro:20
+; pieza cats2_vasija_celda1 jarron 13 9
+; pieza cats2_caja_celda1 caja 10 11 pequena=si
+; ss SM_Rubble_01 12 10 dx=0.3 giro=40
+; ss SM_Stone_02 10 9 dx=0.4 dz=0.3
+; ss SM_Floor_Ceiling_2x2_03_Tilt 16 14 dx=0.3 dz=0.2 giro=20
+; ss SM_Floor_4x4_03_Dmg 22 14 dy=0.012
+; ss SM_Rubble_02 23 13 dz=-0.4 giro=120
+; atrezo sh_farol_pared 14 12 dz=0.42 dy=0.45
+; atrezo sh_farol_pared 20 12 dz=0.42 dy=0.45
+; atrezo sh_farol_pared 24 12 dz=0.42 dy=0.45
+; atrezo sh_cadena 11 8 dz=0.32 dy=0.75 dx=-0.3
+; atrezo sh_cadena 11 8 dz=0.32 dy=0.75 dx=0.3
+; atrezo sh_cadena 18 8 dz=0.32 dy=0.75 dx=-0.3
+; atrezo sh_cadena 18 8 dz=0.32 dy=0.75 dx=0.3
+; atrezo lost_calca_symbol_a 12 9 dz=-1.0 dy=-0.3 color=a03020
+; atrezo lost_calca_symbol_c 17 9 dz=-1.0 dy=-0.3 color=a03020
+; atrezo lost_calca_symbol_d 19 9 dz=-1.0 dy=-0.3 color=1a1a1a
+; atrezo sh_cuenco_d2 13 11 dx=0.3 dz=0.4 escala=0.5
+; atrezo lost_rope_a 12 9 dx=-0.4 dz=-0.3
+; atrezo lost_table 22 13 dz=-0.35
+; atrezo lost_chair 22 13 dx=0.9 dz=0.2 giro=200
+; atrezo calca_trisquel_muro 9 13 dz=-1.0
+; atrezo calca_trisquel_suelo 18 13
+; atrezo calca_hexapetala_muro 13 13 dz=-1.0
+; atrezo calca_triquetra_muro 16 13 dz=-1.0
+; atrezo calca_rueda_muro 19 13 dz=-1.0
+; atrezo calca_espiral_muro 21 13 dz=-1.0
+; atrezo calca_petroglifo_muro 25 13 dz=-1.0
+; atrezo calca_petroglifo_suelo 12 13
+; atrezo calca_triquetra_suelo 16 13
+; atrezo calca_hexapetala_suelo 21 13
+; atrezo calca_rueda_suelo 10 13
+; atrezo calca_espiral_suelo 23 14
+; atrezo estandarte_trisquel 15 12 dz=0.42
+; atrezo estandarte_trisquel 23 12 dz=0.42
+; pieza cats1_luces contador 4 14 de=3,13+5,13 modelo=totem
+; pieza cats4_cofre cofre 32 4 abierto=recorridocarcel.cats4.cofre da=oro:30+pocion:1
+; pieza cats4_muro muro 32 5 golpes=2
+; pieza cats4_barril barril 32 6
+; pieza puerta_tesoro puerta 36 7 modelo=llave llave=recorridocarcel.tesoro.llave gasta=no abierto=recorridocarcel.tesoro.puerta
+; pieza puerta_1 puerta 7 14
+; pieza tesoro cofre 40 10 abierto=recorridocarcel.tesoro.cofre da=oro:60+pocion:1
+; pieza vigia_3 vigia 27 11 de=27,11..34,17 flag=recorridocarcel.sala_3.limpia
+; pieza cerrojo_3 cerrojo 26 13 celdas=26,13+31,10 sala=27,11..34,17 hasta=recorridocarcel.sala_3.limpia
+; puzle abre_3 cuando=vigia_3.todos_derrotados hace=cerrojo_3.abrir
+; pieza cofre_llave cofre 30 14 aparece_si=flag.recorridocarcel.sala_3.limpia abierto=recorridocarcel.tesoro.llave
+; pieza jarron_s0_1 jarron 9 17 botin=oro
+; pieza jarron_s3_1 jarron 29 11 botin=pocion
+; pieza jarron_s5_1 jarron 39 7 botin=oro
+; puzle resuelve_puerta_1 cuando=cats1_luces.todos hace=flag.poner(recorridocarcel.puerta_1.abierta)
+; puzle abre_puerta_1 cuando=flag.recorridocarcel.puerta_1.abierta hace=puerta_1.abrir
