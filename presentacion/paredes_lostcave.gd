@@ -39,6 +39,62 @@ const DIAG: Array = [Vector2i(1, 1), Vector2i(1, -1), Vector2i(-1, -1), Vector2i
 
 static var _medidas: Dictionary = {}     ## pieza -> Vector3(ancho, alto, fondo) en casillas a escala 1 ([] si no existe)
 
+## 3/12/2026 · MODO «homogeneo» (Pablo, prueba de la Cueva de Terra Fina: «muros coherentes, finos cuando sean interiores; muros homogéneos sin
+## encoger»). Lo enciende una escena antes de montarse (escenas/cueva_terrafina_luz.gd); vacío = las paredes de siempre (paletas de arriba).
+##   · Muro grueso: UNA roca `HOMO_BLOQUE` por casilla `#` a escala 1 (mide justo 1 casilla de ancho y de fondo), girada de 90 en 90 y un poco al
+##     azar, en todas las casillas de muro a `HOMO_ANILLO` casillas o menos del suelo (las de más adentro quedan a oscuras). Sin escalar nada.
+##   · Tabique (casilla `#` con suelo a los dos lados opuestos): `HOMO_TABIQUE_N` lajas finas `HOMO_TABIQUE` en fila por el centro de la casilla.
+static var MODO: String = ""
+const HOMO_BLOQUE: String = "lost_stonearray_c"      ## 2,32 × 2,77 × 2,06 u
+const HOMO_TABIQUE: String = "lost_totemrock_a"      ## 1,13 × 3,34 × 0,81 u
+const HOMO_TABIQUE_N: int = 3        ## lajas por casilla de tabique (con 2 quedaban huecos como dientes)
+const HOMO_ANILLO: int = 2
+const HOMO_GIRO: float = 8.0          ## ± grados de más sobre el giro de 90 en 90
+const HOMO_DESP: float = 0.08         ## ± casillas de desplazamiento
+const HOMO_DOBLE: bool = true         ## segunda roca en la cara que da al suelo (muro continuo)
+const HOMO_DOBLE_AVANCE: float = 0.05 ## casillas que esa segunda roca se adelanta hacia el suelo
+
+
+static func _rocas_homogeneas(c: Vector2i, es_suelo: Callable, y: float) -> Array:
+	var centro := Vector3((float(c.x) + 0.5) * S, y, (float(c.y) + 0.5) * S)
+	# Tabique: suelo a los dos lados opuestos.
+	for eje in [Vector2i(1, 0), Vector2i(0, 1)]:
+		if es_suelo.call(c + eje) and es_suelo.call(c - eje):
+			var a_lo_largo := Vector3(float(eje.y), 0.0, float(eje.x))       # el muro corre perpendicular al eje que une los dos suelos
+			var giro0: float = 0.0 if eje == Vector2i(0, 1) else 90.0
+			var res: Array = []
+			for k in range(HOMO_TABIQUE_N):
+				var t: float = (float(k) + 0.5) / float(HOMO_TABIQUE_N) - 0.5
+				var p: Vector3 = centro + a_lo_largo * (t * S) + Vector3(float(eje.x), 0.0, float(eje.y)) * (_jitter(c, 20 + k) * 0.1)
+				var g: float = giro0 + 180.0 * float(_hash(c, 30 + k) % 2) + _jitter(c, 40 + k) * HOMO_GIRO
+				res.append([HOMO_TABIQUE, Transform3D(Basis(Vector3.UP, deg_to_rad(g)), p)])
+			return res
+	# Muro grueso: solo si hay suelo cerca (anillo), una roca por casilla.
+	var cerca: bool = false
+	for j in range(-HOMO_ANILLO, HOMO_ANILLO + 1):
+		for i in range(-HOMO_ANILLO, HOMO_ANILLO + 1):
+			if es_suelo.call(c + Vector2i(i, j)):
+				cerca = true
+				break
+		if cerca:
+			break
+	if not cerca:
+		return []
+	var giro: float = 90.0 * float(_hash(c, 1) % 4) + _jitter(c, 2) * HOMO_GIRO
+	var p2: Vector3 = centro + Vector3(_jitter(c, 3), 0.0, _jitter(c, 4)) * (HOMO_DESP * S)
+	var res2: Array = [[HOMO_BLOQUE, Transform3D(Basis(Vector3.UP, deg_to_rad(giro)), p2)]]
+	# En la cara que da al suelo, una SEGUNDA roca igual, media casilla corrida a lo largo del muro y algo hacia el suelo: tapa las rendijas
+	# entre roca y roca, y el muro se lee continuo y no como una fila de pilares.
+	if HOMO_DOBLE:
+		for d in DIRS:
+			if es_suelo.call(c + d):
+				var a_lo_largo := Vector3(float(d.y), 0.0, float(d.x))
+				var p3: Vector3 = centro + a_lo_largo * (0.5 * S) + Vector3(float(d.x), 0.0, float(d.y)) * (HOMO_DOBLE_AVANCE * S)
+				var g3: float = 90.0 * float(_hash(c, 6) % 4) + 45.0 + _jitter(c, 7) * HOMO_GIRO
+				res2.append([HOMO_BLOQUE, Transform3D(Basis(Vector3.UP, deg_to_rad(g3)), p3)])
+				break
+	return res2
+
 
 ## ¿Está el pack generado en esta máquina? (Si no, la maqueta vuelve a las paredes del kit.)
 static func disponible() -> bool:
@@ -48,6 +104,8 @@ static func disponible() -> bool:
 ## Las rocas de la casilla de muro `c`: Array de [id, Transform3D] (origen = base de la pieza). `es_suelo` es un Callable(Vector2i) -> bool.
 ## `y` es la altura del suelo (ALTO de la maqueta).
 static func rocas(c: Vector2i, es_suelo: Callable, y: float) -> Array:
+	if MODO == "homogeneo":
+		return _rocas_homogeneas(c, es_suelo, y)
 	var res: Array = []
 	var alguno: bool = false
 	for i in range(4):

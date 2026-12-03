@@ -8,7 +8,7 @@ extends Node
 ## maqueta (como TerraFina3D): no cambia prueba_test2.gd.
 ##
 ## TECLAS (con la partida en marcha):
-##   Alt+1 … Alt+7   luz de prueba (ver LUCES)            Alt+0   la siguiente
+##   Alt+1 … Alt+8   luz de prueba (ver LUCES)            Alt+0   la siguiente
 ##   Ctrl+1 … Ctrl+7 ir a cada sala (ver SITIOS)            K       quita / pone todo el decorado (lo de siempre de la maqueta)
 ##   F3              panel de luz del mapa (para afinar a mano; al cambiar de luz con Alt se pisa lo que hayas tocado)
 ##
@@ -19,37 +19,47 @@ extends Node
 ##   glow                 multiplica el brillo del bloom (1 = el del juego)
 ##   techo                true = techo de sombra con boquetes (los «; boquete» del mapa): el sol solo entra a chorros por ellos, con bruma
 ##   portatil             true = la luz que lleva la jugadora (LuzPortatilCueva), con el resto de la cueva a oscuras (como el nivel de verdad hoy)
+##   sol_sombra           false = el sol no da sombra (sirve de relleno difuso bajo el techo)
+##   agua_brillo          brillo propio del agua (1 = el de siempre; en la cueva tenue se baja para que no parezca que alumbra)
 ##   sombra_blur          suavizado del borde de la sombra del sol (en las de techo tapa el escalón de los boquetes)
 ##   niebla               densidad de una niebla de profundidad (0 = sin niebla); niebla_color su color. Con la cámara fija, lo del norte queda más hundido.
 
 const LUCES: Array = [
-	{"nombre": "1 · Como el juego hoy", "texto": "zona «cueva» (azul) + luz portátil de la jugadora: el resto casi negro",
+	# 3/12 (Pablo: «iluminación tenue, es una cueva; ten en cuenta el techo; la luz la darán antorchas repartidas»): SIN sol (el techo de roca no deja
+	# pasar nada) y un ambiente muy bajo, frío arriba y pardo abajo, solo para que lo que queda entre antorchas no sea negro puro.
+	{"nombre": "1 · Cueva tenue (antorchas)", "texto": "techo cerrado, sin sol: alumbran las antorchas repartidas; el ambiente solo deja leer las siluetas",
+		# El «sol» aquí es solo un RELLENO difuso, frío y SIN sombra (el techo no lo corta): el ambiente apenas aclara estos materiales y sin
+		# relleno lo que queda entre antorchas era negro.
+		"sol_color": Color(0.62, 0.70, 1.0), "sol_energia": 0.32, "sol_pitch": -70.0, "sol_yaw": 30.0, "sol_sombra": false,
+		"ambiente_arriba": Color(0.60, 0.63, 0.80), "ambiente_abajo": Color(0.40, 0.33, 0.27), "ambiente_energia": 0.5,
+		"puntuales": 1.0, "agua_brillo": 0.55, "techo": true, "bruma_techo": false, "niebla": 0.006, "niebla_color": Color(0.05, 0.04, 0.035)},
+	{"nombre": "2 · Como el juego hoy", "texto": "zona «cueva» (azul) + luz portátil de la jugadora: el resto casi negro",
 		"zona": "cueva", "portatil": true},
-	{"nombre": "2 · Azul de cueva", "texto": "zona «cueva» tal cual, sin luz portátil: lo que alumbra es el ambiente azul y las piezas",
+	{"nombre": "3 · Azul de cueva", "texto": "zona «cueva» tal cual, sin luz portátil: lo que alumbra es el ambiente azul y las piezas",
 		"zona": "cueva"},
-	{"nombre": "3 · Tierra cálida", "texto": "Terra Fina = tierra: luz ocre tenue de arriba, rebote pardo; braseros y faroles mandan",
+	{"nombre": "4 · Tierra cálida", "texto": "Terra Fina = tierra: luz ocre tenue de arriba, rebote pardo; braseros y faroles mandan",
 		"sol_color": Color(1.0, 0.76, 0.52), "sol_energia": 0.42, "sol_pitch": -74.0, "sol_yaw": 20.0,
 		"ambiente_arriba": Color(0.40, 0.44, 0.58), "ambiente_abajo": Color(0.38, 0.27, 0.18), "ambiente_energia": 0.5,
 		"puntuales": 1.35, "niebla": 0.012, "niebla_color": Color(0.16, 0.11, 0.08)},
-	{"nombre": "4 · Tragaluces", "texto": "techo de roca con boquetes: el sol entra a chorros con polvo; fuera de los haces, azul oscuro",
+	{"nombre": "5 · Tragaluces", "texto": "techo de roca con boquetes: el sol entra a chorros con polvo; fuera de los haces, azul oscuro",
 		"sol_color": Color(1.0, 0.92, 0.78), "sol_energia": 2.4, "sol_pitch": -84.0, "sol_yaw": 30.0,
 		"ambiente_arriba": Color(0.30, 0.40, 0.62), "ambiente_abajo": Color(0.20, 0.19, 0.22), "ambiente_energia": 0.45,
 		"puntuales": 1.1, "techo": true, "sombra_blur": 4.0},
-	{"nombre": "5 · Bioluminiscente", "texto": "casi sin luz de fuera: cristales, setas y plantas brillantes hacen la luz (glow alto)",
+	{"nombre": "6 · Bioluminiscente", "texto": "casi sin luz de fuera: cristales, setas y plantas brillantes hacen la luz (glow alto)",
 		"sol_color": Color(0.35, 0.55, 1.0), "sol_energia": 0.10, "sol_pitch": -78.0, "sol_yaw": 10.0,
 		"ambiente_arriba": Color(0.13, 0.22, 0.40), "ambiente_abajo": Color(0.06, 0.10, 0.18), "ambiente_energia": 0.4,
 		"puntuales": 1.7, "glow": 1.8, "niebla": 0.018, "niebla_color": Color(0.03, 0.06, 0.12)},
-	{"nombre": "6 · Legible (EoW)", "texto": "para jugar: neutra-fría y clara, se lee todo; el color lo ponen las piezas",
+	{"nombre": "7 · Legible (EoW)", "texto": "para jugar: neutra-fría y clara, se lee todo; el color lo ponen las piezas",
 		"sol_color": Color(0.92, 0.95, 1.0), "sol_energia": 0.9, "sol_pitch": -70.0, "sol_yaw": 20.0,
 		"ambiente_arriba": Color(0.62, 0.68, 0.86), "ambiente_abajo": Color(0.40, 0.36, 0.32), "ambiente_energia": 0.6,
 		"puntuales": 0.8},
-	{"nombre": "7 · Tierra + tragaluces", "texto": "mezcla de la 3 y la 4: haces cálidos por los boquetes y rebote pardo; antorchas en lo oscuro",
+	{"nombre": "8 · Tierra + tragaluces", "texto": "mezcla de la 4 y la 5: haces cálidos por los boquetes y rebote pardo; antorchas en lo oscuro",
 		"sol_color": Color(1.0, 0.84, 0.62), "sol_energia": 2.0, "sol_pitch": -84.0, "sol_yaw": 30.0,
 		"ambiente_arriba": Color(0.36, 0.40, 0.54), "ambiente_abajo": Color(0.32, 0.23, 0.16), "ambiente_energia": 0.45,
 		"puntuales": 1.25, "techo": true, "sombra_blur": 4.0, "niebla": 0.008, "niebla_color": Color(0.14, 0.10, 0.07)},
 ]
 ## La luz con la que arranca (índice de LUCES).
-const LUZ_INICIAL: int = 2
+const LUZ_INICIAL: int = 0
 
 ## Salas para saltar con Ctrl+número y para las capturas: [nombre, casilla donde se pone a la jugadora].
 const SITIOS: Array = [
@@ -71,9 +81,146 @@ var _expo0: float = 1.0
 var _hud: Label = null
 
 
+## --- 3/12, segunda tanda (Pablo: suelo coherente con los muros, muros homogéneos y finos en interiores, antorchas repartidas, luz tenue) ---
+const PAREDES_LC = preload("res://presentacion/paredes_lostcave.gd")
+## Muros: «homogeneo» = una roca igual por casilla a escala 1 y lajas finas en los tabiques (presentacion/paredes_lostcave.gd). "" = los de antes.
+const MODO_MUROS: String = "homogeneo"
+## Suelo: la losa de roca del pack (la misma piedra que los muros) en el suelo «.» y su tierra en la tierra pisada «g». Las saca
+## tools/preparar_suelo_lostcave.py; si no están, queda el suelo de cueva de siempre.
+const SUELO_ROCA: String = "res://arte/lostcave/texturas/suelo_lc_roca.png"
+const SUELO_TIERRA: String = "res://arte/lostcave/texturas/suelo_lc_tierra.png"
+const SUELO_TIERRA_N: String = "res://arte/lostcave/texturas/suelo_lc_tierra_n.png"
+## Antorchas (`; antorcha pared|pie x y` del mapa) con los modelos del juego (PiezaFuego3D: antorcha_pared / antorcha_pie) y su llama.
+const ANTORCHA_ALTO_PARED: float = 1.05      ## u sobre el suelo a la que se clava la de pared
+const ANTORCHA_ENERGIA: float = 3.6         ## energía de su luz (la de PiezaFuego3D es 1,2)
+const ANTORCHA_ALCANCE: float = 12.0        ## u (la de PiezaFuego3D es 3,2: no llegaba ni a la casilla de al lado)
+const ANTORCHA_CAIDA: float = 0.75           ## omni_attenuation: menos de 1 = la luz cae más suave y llega más lejos
+const ANTORCHA_COLOR: Color = Color(1.0, 0.56, 0.26)     ## naranja, nunca amarillo
+const ANTORCHA_SOMBRA: bool = true           ## las antorchas proyectan sombra (es lo que da volumen a la cueva)
+## Cosas que flotan en las charcas (Flotador3D, lo último del agua): [tipo, casilla].
+const FLOTANTES: Array = [["tronco", Vector2i(25, 20)], ["caja", Vector2i(22, 25)], ["tronco", Vector2i(54, 15)]]
+
+
 func _ready() -> void:
 	_m = get_parent() as Node3D
+	PAREDES_LC.MODO = MODO_MUROS       # antes de que la maqueta monte las paredes (su _ready va después del de sus hijos)
 	_iniciar.call_deferred()
+
+
+func _exit_tree() -> void:
+	PAREDES_LC.MODO = ""               # que no se quede puesto para el siguiente nivel
+
+
+## Suelo con la piedra del pack. Se carga sin importar (Image.load_from_file): las texturas del pack no van en git.
+func _suelo_pack() -> void:
+	var mat: ShaderMaterial = _m.get("_mat_suelo") as ShaderMaterial
+	if mat == null or not FileAccess.file_exists(SUELO_ROCA):
+		push_warning("CuevaTerrafinaLuz: sin suelo del pack (tools/preparar_suelo_lostcave.py)")
+		return
+	var roca: Texture2D = _textura(SUELO_ROCA)
+	var tierra: Texture2D = _textura(SUELO_TIERRA)
+	mat.set_shader_parameter("t_hierba", roca)
+	mat.set_shader_parameter("t_piedra", roca)
+	mat.set_shader_parameter("t_camino", tierra)
+	mat.set_shader_parameter("t_tierra", tierra)
+	if FileAccess.file_exists(SUELO_TIERRA_N):
+		mat.set_shader_parameter("normal_tierra", _textura(SUELO_TIERRA_N))
+		mat.set_shader_parameter("usa_normal_tierra", 1.0)
+
+
+func _textura(ruta: String) -> Texture2D:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(ruta))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## Antorchas del mapa: `; antorcha pared|pie x y [giro=] [dx=] [dz=]`.
+func _antorchas(lineas: PackedStringArray) -> int:
+	var n: int = 0
+	for linea in lineas:
+		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+		if t.size() < 4 or t[0] != "antorcha" or not t[2].is_valid_int() or not t[3].is_valid_int():
+			continue
+		var c := Vector2i(int(t[2]), int(t[3]))
+		var giro: float = 0.0
+		var off := Vector3.ZERO
+		for k in t:
+			var kv: PackedStringArray = k.split("=")
+			if kv.size() == 2:
+				match kv[0]:
+					"giro": giro = float(kv[1])
+					"dx": off.x = float(kv[1])
+					"dz": off.z = float(kv[1])
+		var id: String = "antorcha_pared" if t[1] == "pared" else "antorcha_pie"
+		var a: PiezaFuego3D = PiezaFuego3D.crear(id)
+		a.name = "Antorcha_%d_%d" % [c.x, c.y]
+		_m.add_child(a)
+		var base: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c)) + off
+		if id == "antorcha_pared":
+			base.y += ANTORCHA_ALTO_PARED
+		a.global_transform = Transform3D(Basis(Vector3.UP, deg_to_rad(giro)), base)
+		a.poner_llama(true)
+		for l in a.find_children("*", "OmniLight3D", true, false):
+			var o: OmniLight3D = l as OmniLight3D
+			o.light_energy = ANTORCHA_ENERGIA
+			o.omni_range = ANTORCHA_ALCANCE
+			o.omni_attenuation = ANTORCHA_CAIDA
+			o.light_color = ANTORCHA_COLOR
+			o.shadow_enabled = ANTORCHA_SOMBRA
+			o.light_specular = 0.3
+		n += 1
+	return n
+
+
+## Bajo los muros gruesos, un plano con la MISMA roca del suelo pero oscura: lo que asoma entre roca y roca se lee como grieta del muro y no
+## como suelo pisable. Con sombreado (las antorchas lo alumbran), no el plano negro sin luz que se descartó el 28/11. Los tabiques no llevan.
+const RELLENO_OSCURO: float = 0.32           ## brillo de la roca bajo los muros (1 = como el suelo)
+const RELLENO_ALTO: float = 0.04             ## u sobre el suelo
+func _relleno_muros() -> void:
+	var mapa: PackedStringArray = _m.get("_mapa")
+	if mapa.is_empty() or not FileAccess.file_exists(SUELO_ROCA):
+		return
+	var S: float = 2.3
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n: int = 0
+	for cy in range(mapa.size()):
+		var fila: String = String(mapa[cy])
+		for cx in range(fila.length()):
+			if fila[cx] != "#":
+				continue
+			var c := Vector2i(cx, cy)
+			var su: Callable = func(q: Vector2i) -> bool: return bool(_m.call("_suelo_de_cueva", q))
+			if (su.call(c + Vector2i(0, 1)) and su.call(c - Vector2i(0, 1))) or (su.call(c + Vector2i(1, 0)) and su.call(c - Vector2i(1, 0))):
+				continue
+			var y: float = Terreno3D.y_pies(c) + RELLENO_ALTO
+			var x0: float = float(cx) * S
+			var z0: float = float(cy) * S
+			for v in [Vector3(x0, y, z0), Vector3(x0 + S, y, z0), Vector3(x0 + S, y, z0 + S), Vector3(x0, y, z0), Vector3(x0 + S, y, z0 + S), Vector3(x0, y, z0 + S)]:
+				st.set_normal(Vector3.UP)
+				st.set_uv(Vector2(v.x, v.z) / (S * 2.0))
+				st.add_vertex(v)
+			n += 1
+	if n == 0:
+		return
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = _textura(SUELO_ROCA)
+	mat.albedo_color = Color(RELLENO_OSCURO, RELLENO_OSCURO, RELLENO_OSCURO)
+	mat.roughness = 1.0
+	st.set_material(mat)
+	var mi := MeshInstance3D.new()
+	mi.name = "RellenoMuros"
+	mi.mesh = st.commit()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_m.add_child(mi)
+
+
+func _flotantes() -> void:
+	for f in FLOTANTES:
+		var c: Vector2i = f[1]
+		var fl: Flotador3D = Flotador3D.crear(String(f[0]))
+		_m.add_child(fl)
+		fl.global_position = Terreno3D.centro_de(c, Terreno3D.y_pies(c)) + Vector3.UP * 1.5
 
 
 func _iniciar() -> void:
@@ -111,7 +258,12 @@ func _atrezo_y_techo() -> void:
 			_m.call("_atrezo_del_mapa", t)
 			n += 1
 	_m.call("_techos_del_mapa", lineas)
-	print("CuevaTerrafinaLuz: %d piezas de atrezo" % n)
+	var na: int = _antorchas(lineas)
+	_suelo_pack()
+	if MODO_MUROS == "homogeneo":
+		_relleno_muros()
+	_flotantes()
+	print("CuevaTerrafinaLuz: %d piezas de atrezo, %d antorchas" % [n, na])
 
 
 ## Las luces de las piezas (braseros, faroles, cristales…), con su energía de origen. No entra la portátil.
@@ -142,6 +294,7 @@ func poner_luz(i: int) -> void:
 	if l.has("sombra_blur"):
 		v["sombra_blur"] = float(l["sombra_blur"])
 	LuzZona3D.aplicar_valores(env, sol, v)
+	sol.shadow_enabled = bool(l.get("sol_sombra", true))
 	m_zona(String(l.get("zona", "")))
 	env.tonemap_exposure = _expo0 * float(l.get("exposicion", 1.0))
 	env.glow_intensity = _glow0 * float(l.get("glow", 1.0))
@@ -155,14 +308,19 @@ func poner_luz(i: int) -> void:
 		env.fog_sky_affect = 0.0
 		env.fog_sun_scatter = 0.0
 	var techo: bool = bool(l.get("techo", false))
+	var bruma: bool = techo and bool(l.get("bruma_techo", true))
 	for t in _techos:
 		if is_instance_valid(t):
-			t.visible = techo
-	if techo:
+			t.visible = bruma if String(t.name).begins_with("BrumaTecho") else techo
+	if bruma:
 		env.volumetric_fog_enabled = true
 		env.volumetric_fog_density = 0.0
 	else:
 		env.volumetric_fog_enabled = false
+	# El agua tiene brillo propio (se lee en la oscuridad): en la luz tenue se baja para que no parezca que alumbra.
+	var agua: Object = _m.get("_agua_render")
+	if agua != null and agua.has_method("ajustar"):
+		agua.call("ajustar", "brillo", float(l.get("agua_brillo", 1.0)))
 	var k: float = float(l.get("puntuales", 1.0))
 	for e in _luces:
 		if is_instance_valid(e[0]):
