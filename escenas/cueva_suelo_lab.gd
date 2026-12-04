@@ -12,7 +12,7 @@ extends Node
 ## PABLO: los valores de cada prueba están aquí abajo, en PRUEBAS; los mandos del suelo los explica la cabecera del shader.
 
 ## Con la que arranca la escena (nº de prueba). 4/12: la 55 = la 43 con la tercera ronda (contactos, acumulaciones, zonas húmedas y orilla).
-const PRUEBA_INICIAL: int = 56
+const PRUEBA_INICIAL: int = 59
 const SHADER: String = "res://escenas/suelo_lab_cueva.gdshader"
 const TEX: String = "res://arte/lostcave/texturas/"
 const S: float = 2.3
@@ -146,6 +146,8 @@ const PRUEBAS: Array = [
 		"suelo": {"orilla": 0.0, "orilla_tramos": 0.0, "orilla_suave": 0.9}, "extras": {"orilla_rocas": false, "piedras_tumbadas": true}},
 	{"n": 57, "tanda": "K", "hereda": 56, "titulo": "56 + escalón de roca en un tramo del canto", "extras": {"tramo_escalon": true}},
 	{"n": 58, "tanda": "K", "hereda": 56, "titulo": "56 + rampa de roca (pendiente tendida) en el mismo tramo", "extras": {"tramo_rampa": true}},
+	# 4/12: Pablo elige la rampa (58) → rampas en varios tramos de la orilla.
+	{"n": 59, "tanda": "K", "hereda": 56, "titulo": "56 + rampas de roca en varios tramos de la orilla", "extras": {"rampas_orilla": true}},
 ]
 
 ## Piezas que cuentan como «roca grande» (26, 27) y como planta (38: menos vegetación).
@@ -435,6 +437,7 @@ func aplicar(i: int) -> void:
 	_ver_grupo("piedras_tumbadas", bool(e.get("piedras_tumbadas", false)))
 	_ver_grupo("tramo_escalon", bool(e.get("tramo_escalon", false)))
 	_ver_grupo("tramo_rampa", bool(e.get("tramo_rampa", false)))
+	_ver_grupo("rampas_orilla", bool(e.get("rampas_orilla", false)))
 	var centro: bool = bool(e.get("centro_libre", false))
 	var sin_plantas: bool = bool(e.get("sin_plantas", false))
 	for a in _r.get("atrezo"):
@@ -1086,6 +1089,64 @@ func _crear_tramo_rampa() -> void:
 			nd.global_transform.basis = Basis(eje.normalized(), deg_to_rad(-2.0 * grados)) * nd.global_transform.basis
 	_poner("piedra_est_1", borde - hacia * 0.9 + Vector3(0, 0, 1.8), 10.0, -0.1)
 	_poner("piedra_est_0", borde - hacia * 0.6 + Vector3(0, 0, -1.9), 50.0, -0.1)
+
+
+## 59 · RAMPAS EN VARIOS TRAMOS (Pablo, 4/12: elige la rampa, prueba 58). En la orilla, cada ~3-4 casillas al azar (y siempre el tramo de la 58),
+## una laja que arranca a ras del agua en el borde y baja inclinada. La pieza depende de lo ancha que sea el agua en esa dirección, para que no
+## asome por la orilla de enfrente: 3 casillas o más, la laja grande (7,3 u, 11°); 2 casillas, una más corta (`lost_stair_d`, 3,7 u, 15°).
+const RAMPA_PROB: float = 0.5
+const RAMPA_SEPARACION: float = 3.5
+func _crear_rampas_orilla() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 59
+	var puestas: Array = []
+	var candidatas: Array = [[TRAMO_SUELO, TRAMO_HACIA]]
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if not _suelo(c):
+				continue
+			for d in DIRS4:
+				if _letra(c + d) == "~":
+					candidatas.append([c, d])
+	for cand in candidatas:
+		var c2: Vector2i = cand[0]
+		var d2: Vector2i = cand[1]
+		var fija: bool = c2 == TRAMO_SUELO and d2 == TRAMO_HACIA
+		if not fija and rng.randf() > RAMPA_PROB:
+			continue
+		var lejos: bool = true
+		for q in puestas:
+			if (q as Vector2i).distance_to(c2) < RAMPA_SEPARACION:
+				lejos = false
+		if not lejos:
+			continue
+		var hondo: int = 0
+		while hondo < 4 and _letra(c2 + d2 * (hondo + 1)) == "~":
+			hondo += 1
+		if hondo < 2:
+			continue
+		puestas.append(c2)
+		_rampa_en(c2, d2, "lost_flatstone_a" if hondo >= 3 else "lost_stair_d", rng)
+
+
+## Una rampa en el borde entre la casilla de suelo `c` y el agua de `c + d`.
+func _rampa_en(c: Vector2i, d: Vector2i, id: String, rng: RandomNumberGenerator) -> void:
+	var suelo_y: float = Terreno3D.y_pies(c)
+	var agua_y: float = Terreno3D.superficie_agua(c + d)
+	var hacia := Vector3(float(d.x), 0, float(d.y))
+	var borde := Vector3((float(c.x) + 0.5) * S, 0, (float(c.y) + 0.5) * S) + hacia * S * 0.5
+	var largo: float = 7.3 if id == "lost_flatstone_a" else 3.74
+	var alto: float = 1.21 if id == "lost_flatstone_a" else 0.51
+	var grados: float = (11.0 if id == "lost_flatstone_a" else 15.0) + rng.randf_range(-1.5, 1.5)
+	var giro: float = (0.0 if d.y == 0 else 90.0) + rng.randf_range(-8.0, 8.0)       # lo largo de la pieza perpendicular al borde
+	var eje := Vector3(float(d.y), 0, float(-d.x))
+	var medio: float = largo * 0.5 - 0.25
+	var dy: float = -(suelo_y - agua_y) - 0.04 - medio * sin(deg_to_rad(grados)) - alto
+	var perp := Vector3(float(d.y), 0, float(d.x))
+	var nd: Node3D = _poner_inclinado(id, borde + hacia * medio + perp * rng.randf_range(-0.4, 0.4), giro, dy, eje, grados)
+	if nd != null and nd.global_transform.basis.y.dot(hacia) < 0.0:
+		nd.global_transform.basis = Basis(eje.normalized(), deg_to_rad(-2.0 * grados)) * nd.global_transform.basis
 
 
 func _radio(nd: Node3D) -> float:

@@ -137,6 +137,16 @@ def cambios_bajo_agua(antes, despues):
 	return ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=6))
 
 
+if SERIE == "d":
+	# Rampas en varios tramos (Pablo elige la 58): partida 56, la 59 marcada frente a la 56 y la 59 sin marcas.
+	lamina([(a_pil(cargar(56, v)), t) for v, t in VISTAS], "Partida · prueba 56", "Orilla continua y suave y piedras tumbadas; el canto azul, tal cual.",
+		"01_partida_56.png", SIN)
+	lamina([(a_pil(marcar(cargar(59, v), cambios(cargar(56, v), cargar(59, v)) | cambios_bajo_agua(cargar(56, v), cargar(59, v)))), t) for v, t in VISTAS],
+		"Rampas de roca en varios tramos de la orilla", "Lo elegido (la rampa de la 58) repartido por la orilla: una laja que baja bajo el agua cada pocos metros; corta donde la charca es estrecha.",
+		"02_rampas_marcadas.png", "Contorno amarillo = lo que ha cambiado respecto a la 56 (incluye algo de oleaje: lo nuevo está bajo el agua).")
+	lamina([(a_pil(cargar(59, v)), t) for v, t in VISTAS], "Resultado · prueba 59", "Suelo 43 con todas las capas, la orilla suave y las rampas.", "03_resultado_59.png", SIN)
+	sys.exit(0)
+
 if SERIE == "c":
 	lamina([(a_pil(cargar(55, v)), t) for v, t in VISTAS], PASOS[0][1], PASOS[0][2], "01_partida_55.png", SIN)
 	for i in range(1, len(PASOS)):

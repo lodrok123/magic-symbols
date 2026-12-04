@@ -203,6 +203,19 @@ La escena arranca en la 56; Alt+→ pasa a la 57 y otra vez a la 58.
 - Para usarlo en toda la cueva, lo bueno sería que el propio terreno tuviera orillas en rampa (el borde de la charca inclinado), no piezas
   puestas: es trabajo del agua y del terreno (`AguaRender3D` / `Terreno3D`), no del suelo de laboratorio.
 
+### Decisión y prueba 59 (4/12)
+
+Pablo elige la **rampa (58)**. Prueba **59** = la 56 con rampas en varios tramos de la orilla:
+- **Dónde:** cada ~3–4 casillas al azar y siempre el tramo de la 58. Hay 12 en toda la cueva.
+- **Qué pieza:** la laja grande (11°) donde el agua tiene 3 casillas o más de ancho, y una más corta (`lost_stair_d`, 15°) donde tiene 2.
+  Así no asoma por la orilla de enfrente.
+- **Ajustes:** `RAMPA_PROB` y `RAMPA_SEPARACION` en `escenas/cueva_suelo_lab.gd`.
+
+La escena arranca en la 59. Láminas en `C:\Users\pablo\Documents\magic-symbols\revision_cueva_suelo_2026-12-04\rampas\`:
+- `01_partida_56.png`;
+- `02_rampas_marcadas.png`;
+- `03_resultado_59.png`.
+
 ## Pendiente
 
 - Llevar la elegida al suelo de verdad. Hoy solo existe en esta escena de prueba.
