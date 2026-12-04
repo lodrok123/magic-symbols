@@ -1,0 +1,187 @@
+// SUELO DE LABORATORIO de la Cueva de Terra Fina (4/12/2026, las 40 pruebas de suelo de Pablo). Sustituye al material del suelo de la maqueta
+// SOLO en escenas/PruebaCuevaTerrafinaLuz.tscn (escenas/cueva_suelo_lab.gd lo pone y lo quita). Cada uniforme es un mando de una prueba; con los
+// valores por defecto reproduce el suelo de la segunda tanda (roca del pack en «.» y tierra del pack en «g»).
+// Coordenadas: UV de mundo (x, z) / `escala`. El suelo es horizontal: el mapa de normales se pasa a mundo con T = +X, B = +Z, N = +Y.
+shader_type spatial;
+render_mode cull_back, depth_draw_opaque;
+
+// --- texturas ---
+uniform sampler2D t_roca : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D n_roca : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_tierra : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D n_tierra : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_alt : source_color, filter_linear_mipmap_anisotropic, repeat_enable;     // textura en grises de las pruebas 10-12 (se tiñe con color_alt)
+uniform sampler2D n_alt : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D t_grava : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D n_grava : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D ruido : filter_linear_mipmap, repeat_enable;                               // ruido suave sin costura (0-1)
+// R = distancia a la pared (0-1 = 0-4 casillas) · G = distancia al agua (0-1 = 0-4 casillas) · B = 1 en tierra pisada «g»
+uniform sampler2D mascara : filter_linear, repeat_disable;
+uniform vec4 mascara_rect = vec4(0.0, 0.0, 161.0, 92.0);       // x0, z0, ancho, alto (u) que cubre la máscara
+
+// --- base ---
+uniform int base = 0;                    // 0 = roca del pack en «.» y tierra en «g» (como ahora) · 1 = solo roca · 2 = solo tierra · 3 = textura alternativa (t_alt)
+uniform float escala = 4.6;              // u de mundo por repetición de la textura (4,6 = la de ahora, 2 casillas)
+uniform float escala_alt = 6.9;          // la de t_alt
+uniform vec3 color_alt : source_color = vec3(0.42, 0.42, 0.44);
+uniform float contraste_tex = 1.0;       // 1 = la textura tal cual · 0 = su color medio (liso)
+uniform float plano = 0.0;               // 1 = color uniforme `color_plano` (con el relieve que diga normal_fuerza)
+uniform vec3 color_plano : source_color = vec3(0.30, 0.30, 0.31);
+uniform float normal_fuerza = 1.0;       // 0 = sin relieve
+uniform float saturacion = 1.0;
+uniform vec3 tinte = vec3(1.0);          // multiplica el color
+uniform float brillo = 1.0;
+uniform float quitar_naranja = 0.0;      // 1 = las manchas anaranjadas de la roca pasan a gris
+uniform float grietas = 0.0;             // oscurece solo las depresiones GRANDES (0-1)
+uniform float posterizar = 0.0;          // nº de tonos de la luminancia (0 = sin posterizar)
+uniform float rugosidad = 0.85;
+uniform float especular = 0.5;
+
+// --- dónde va cada material (máscaras) ---
+uniform float tierra_pared = 0.0;        // 19: tierra acumulada junto a las paredes (casillas de ancho)
+uniform float roca_aflora = 0.0;         // 20: con base de tierra, cuánta roca aflora en manchas grandes (0-1)
+uniform float paso_liso = 0.0;           // 21: lo lejos de las paredes es más liso (0-1)
+uniform float grava_pared = 0.0;         // 22: grava al pie de las paredes (casillas de ancho)
+uniform float musgo = 0.0;               // 23: islas de musgo junto a las paredes (0-1)
+uniform vec3 color_musgo : source_color = vec3(0.16, 0.26, 0.10);
+uniform float humedad_agua = 0.0;        // 24: oscuro y brillante alrededor del agua (casillas de ancho)
+uniform float charcos = 0.0;             // 24/32: parches húmedos sueltos (goteos) (0-1)
+uniform float arena_borde = 0.0;         // 36: arena en los bordes (casillas de ancho)
+uniform vec3 color_arena : source_color = vec3(0.55, 0.47, 0.36);
+uniform float polvo_juntas = 0.0;        // 38: polvo claro acumulado entre lajas (0-1)
+uniform float ondulacion = 0.0;          // 29: amplitud (u) de ondulaciones amplias del terreno
+uniform float onda_escala = 30.0;        // u por repetición del ruido de la ondulación
+
+varying vec3 v_mundo;
+
+float lum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+
+void vertex() {
+	vec3 w = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (ondulacion > 0.0 && NORMAL.y > 0.7) {
+		vec2 p = w.xz / onda_escala;
+		float h = textureLod(ruido, p, 0.0).r - 0.5;
+		float hx = textureLod(ruido, p + vec2(0.02, 0.0), 0.0).r - 0.5;
+		float hz = textureLod(ruido, p + vec2(0.0, 0.02), 0.0).r - 0.5;
+		VERTEX.y += h * ondulacion * 2.0;
+		float d = 0.02 * onda_escala;
+		NORMAL = normalize(vec3(-(hx - h) * ondulacion * 2.0 / d, 1.0, -(hz - h) * ondulacion * 2.0 / d));
+		w.y += h * ondulacion * 2.0;
+	}
+	v_mundo = w;
+}
+
+vec3 normal_ts(sampler2D n, vec2 uv) {
+	vec3 t = texture(n, uv).rgb * 2.0 - 1.0;
+	return vec3(t.xy, t.z);
+}
+
+void fragment() {
+	vec2 uv = v_mundo.xz / escala;
+	vec2 mk_uv = (v_mundo.xz - mascara_rect.xy) / mascara_rect.zw;
+	vec4 mk = texture(mascara, mk_uv);
+	float rn = texture(ruido, v_mundo.xz / 9.0).r;
+	float rn2 = texture(ruido, v_mundo.xz / 3.1 + vec2(0.37, 0.71)).r;
+	float d_pared = mk.r * 4.0;     // casillas
+	float d_agua = mk.g * 4.0;
+
+	// --- textura base y su color medio ---
+	vec3 roca = texture(t_roca, uv).rgb;
+	vec3 roca_m = textureLod(t_roca, uv, 11.0).rgb;
+	vec3 roca_g = textureLod(t_roca, uv, 5.5).rgb;      // tono a escala de mancha grande (para las grietas)
+	vec3 tierra = texture(t_tierra, uv).rgb;
+	vec3 tierra_m = textureLod(t_tierra, uv, 11.0).rgb;
+	vec3 tierra_g = textureLod(t_tierra, uv, 5.5).rgb;
+	vec2 uva = v_mundo.xz / escala_alt;
+	vec3 alt = texture(t_alt, uva).rgb * color_alt * 2.0;
+	vec3 alt_m = textureLod(t_alt, uva, 11.0).rgb * color_alt * 2.0;
+	vec3 alt_g = textureLod(t_alt, uva, 5.5).rgb * color_alt * 2.0;
+	vec3 nr = normal_ts(n_roca, uv);
+	vec3 nt = normal_ts(n_tierra, uv);
+	vec3 na = normal_ts(n_alt, uva);
+
+	// quitar manchas naranjas (antes de mezclar): lo que es más rojo que azul se lleva a su gris
+	if (quitar_naranja > 0.0) {
+		float nar = clamp((roca.r - roca.b) * 6.0 - 0.15, 0.0, 1.0) * quitar_naranja;
+		roca = mix(roca, vec3(lum(roca)) * vec3(0.98, 0.98, 1.0), nar);
+		float narm = clamp((roca_m.r - roca_m.b) * 6.0 - 0.15, 0.0, 1.0) * quitar_naranja;
+		roca_m = mix(roca_m, vec3(lum(roca_m)), narm);
+		roca_g = mix(roca_g, vec3(lum(roca_g)), clamp((roca_g.r - roca_g.b) * 6.0 - 0.15, 0.0, 1.0) * quitar_naranja);
+	}
+
+	// cuánto de tierra lleva este punto
+	float k_tierra = 0.0;
+	if (base == 0) k_tierra = smoothstep(0.35, 0.65, mk.b + (rn - 0.5) * 0.35);
+	else if (base == 2) k_tierra = 1.0;
+	if (tierra_pared > 0.0) k_tierra = max(k_tierra, 1.0 - smoothstep(tierra_pared * 0.55, tierra_pared, d_pared + (rn - 0.5) * 1.2));
+	if (roca_aflora > 0.0) k_tierra = min(k_tierra, 1.0 - smoothstep(0.68 - roca_aflora * 0.25, 0.74 - roca_aflora * 0.25, rn));
+
+	vec3 col = mix(roca, tierra, k_tierra);
+	vec3 col_m = mix(roca_m, tierra_m, k_tierra);
+	vec3 col_g = mix(roca_g, tierra_g, k_tierra);
+	vec3 nn = mix(nr, nt, k_tierra);
+	if (base == 3) { col = alt; col_m = alt_m; col_g = alt_g; nn = na; }
+
+	// contraste de la textura (hacia su color medio), y más liso en el paso (21)
+	float c_tex = contraste_tex * mix(1.0, 0.35, paso_liso * smoothstep(1.5, 3.0, d_pared + (rn2 - 0.5)));
+	col = mix(col_m, col, c_tex);
+	nn.xy *= mix(1.0, 0.3, paso_liso * smoothstep(1.5, 3.0, d_pared));
+
+	// grietas grandes: lo que está bastante más oscuro que su entorno a escala de mancha
+	if (grietas > 0.0) {
+		float cav = clamp((lum(col_g) - lum(col)) * 5.0, 0.0, 1.0);
+		col *= 1.0 - grietas * cav * 0.6;
+	}
+	// polvo claro entre lajas (lo contrario: rellena lo hondo con un tono claro)
+	if (polvo_juntas > 0.0) {
+		float cav2 = clamp((lum(col_g) - lum(col)) * 6.0, 0.0, 1.0);
+		col = mix(col, color_arena * 0.9, cav2 * polvo_juntas);
+	}
+
+	if (plano > 0.0) col = mix(col, color_plano, plano);
+
+	// grava al pie de las paredes
+	if (grava_pared > 0.0) {
+		vec2 uvg = v_mundo.xz / 1.6;
+		float kg = 1.0 - smoothstep(grava_pared * 0.45, grava_pared, d_pared + (rn2 - 0.5) * 0.8);
+		vec3 gr = mix(col_m, texture(t_grava, uvg).rgb * col_m * 1.5, 0.55);     // grava del mismo tono que el suelo, algo más rota
+		col = mix(col, gr, kg);
+		nn = mix(nn, normal_ts(n_grava, uvg), kg);
+	}
+	// arena en los bordes
+	if (arena_borde > 0.0) {
+		float ka = 1.0 - smoothstep(arena_borde * 0.5, arena_borde, d_pared + (rn - 0.5) * 1.4);
+		col = mix(col, color_arena * (0.92 + rn2 * 0.16), ka);
+		nn.xy *= 1.0 - ka * 0.8;
+	}
+	// musgo en islas junto a las paredes
+	float k_musgo = 0.0;
+	if (musgo > 0.0) {
+		k_musgo = smoothstep(0.52, 0.60, rn * 0.75 + rn2 * 0.25 + (1.0 - smoothstep(0.5, 2.5, d_pared)) * 0.25 * musgo - 0.15 * (1.0 - musgo));
+		k_musgo *= 1.0 - smoothstep(2.0, 3.5, d_pared);
+		col = mix(col, color_musgo * (0.8 + rn2 * 0.4), k_musgo);
+		nn.xy *= 1.0 - k_musgo * 0.7;
+	}
+
+	// color: saturación, tinte, brillo, posterizado
+	float l = lum(col);
+	col = mix(vec3(l), col, saturacion) * tinte * brillo;
+	if (posterizar > 0.0) {
+		float lp = lum(col);
+		float q = floor(lp / max(lum(col_m * tinte * brillo), 0.01) * posterizar * 0.5 + 0.5) / (posterizar * 0.5);
+		col = col_m * tinte * brillo * mix(vec3(lum(col_m)), col_m, saturacion) / max(col_m, vec3(0.001)) * clamp(q, 0.55, 1.45);
+	}
+
+	// humedad: alrededor del agua y en parches sueltos
+	float k_hum = 0.0;
+	if (humedad_agua > 0.0) k_hum = max(k_hum, 1.0 - smoothstep(humedad_agua * 0.4, humedad_agua, d_agua + (rn2 - 0.5) * 0.7));
+	if (charcos > 0.0) k_hum = max(k_hum, smoothstep(0.70, 0.74, rn2 * 0.8 + rn * 0.2 + charcos * 0.12) * (1.0 - k_musgo));
+	col *= 1.0 - k_hum * 0.35;
+
+	ALBEDO = col;
+	ROUGHNESS = mix(rugosidad, 0.12, k_hum);
+	SPECULAR = mix(especular, 0.7, k_hum);
+	vec3 arriba = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);      // la del vértice (con la ondulación, si la hay)
+	vec3 n_mundo = normalize(arriba * max(nn.z, 0.2) + vec3(nn.x * normal_fuerza, 0.0, nn.y * normal_fuerza));
+	NORMAL = normalize((VIEW_MATRIX * vec4(n_mundo, 0.0)).xyz);
+}

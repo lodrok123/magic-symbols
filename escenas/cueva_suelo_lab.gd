@@ -1,0 +1,496 @@
+extends Node
+## LABORATORIO DE SUELO de la Cueva de Terra Fina (4/12/2026). Pablo, con una referencia de Fae Farm y la cueva de Kena: «No me convence. Diseña
+## y ejecuta las siguientes pruebas, analízalas y presenta láminas coherentes con los mejores resultados» (40 pruebas: textura, escala y forma,
+## color, dónde va cada material, contacto y volumen, luz, y cinco versiones completas). Lo monta escenas/cueva_terrafina_luz.gd.
+##
+## Cómo funciona: el suelo de la maqueta se tapa con un material propio (escenas/suelo_lab_cueva.gdshader) que tiene un mando por prueba. Cada
+## prueba es una fila de PRUEBAS: los mandos del suelo que cambia («suelo»), la luz («luz»: índice de LUCES de las reglas o una luz propia) y
+## los extras de escena (sombras de contacto, piedras al pie, rocas enterradas, lajas, centro despejado, paredes teñidas, menos plantas, más
+## cristales, cámara). Al pasar de una a otra se vuelve todo a la prueba 0 (el suelo de la segunda tanda) y se aplica solo lo de la nueva.
+## Teclas: Alt+→ / Alt+← la siguiente / la anterior. El rótulo de arriba dice qué prueba es.
+##
+## PABLO: los valores de cada prueba están aquí abajo, en PRUEBAS; los mandos del suelo los explica la cabecera del shader.
+
+const SHADER: String = "res://escenas/suelo_lab_cueva.gdshader"
+const TEX: String = "res://arte/lostcave/texturas/"
+const S: float = 2.3
+
+## Luces propias de las pruebas 33 y 34 (mismos campos que LUCES de las reglas).
+const LUZ_NEUTRA: Dictionary = {"nombre": "neutra", "texto": "", "sol_color": Color(1, 1, 1), "sol_energia": 1.0, "sol_pitch": -70.0, "sol_yaw": 25.0,
+	"ambiente_arriba": Color(0.62, 0.62, 0.62), "ambiente_abajo": Color(0.45, 0.45, 0.45), "ambiente_energia": 0.6, "puntuales": 0.6, "agua_brillo": 1.0}
+const LUZ_CALIDA_FRIA: Dictionary = {"nombre": "calida_fria", "texto": "", "sol_color": Color(0.80, 0.84, 0.94), "sol_energia": 0.30, "sol_pitch": -70.0,
+	"sol_yaw": 30.0, "sol_sombra": false, "ambiente_arriba": Color(0.56, 0.58, 0.64), "ambiente_abajo": Color(0.36, 0.33, 0.30), "ambiente_energia": 0.5,
+	"puntuales": 1.35, "techo": true, "bruma_techo": false, "agua_brillo": 0.55}
+
+## Valores por defecto del suelo de laboratorio (= el suelo de la segunda tanda).
+const BASE: Dictionary = {"base": 0, "escala": 4.6, "escala_alt": 6.9, "color_alt": Color(0.24, 0.235, 0.23), "contraste_tex": 1.0, "plano": 0.0,
+	"color_plano": Color(0.30, 0.295, 0.29), "normal_fuerza": 1.0, "saturacion": 1.0, "tinte": Vector3(1, 1, 1), "brillo": 1.0, "quitar_naranja": 0.0,
+	"grietas": 0.0, "posterizar": 0.0, "rugosidad": 0.85, "especular": 0.5, "tierra_pared": 0.0, "roca_aflora": 0.0, "paso_liso": 0.0,
+	"grava_pared": 0.0, "musgo": 0.0, "color_musgo": Color(0.16, 0.26, 0.10), "humedad_agua": 0.0, "charcos": 0.0, "arena_borde": 0.0,
+	"color_arena": Color(0.55, 0.47, 0.36), "polvo_juntas": 0.0, "ondulacion": 0.0, "alt": "lajas"}
+
+const PRUEBAS: Array = [
+	{"n": 0, "tanda": "", "titulo": "Suelo actual (segunda tanda)", "suelo": {}},
+	# --- A · textura ---
+	{"n": 1, "tanda": "A", "titulo": "Un solo color mate, sin textura", "suelo": {"plano": 1.0, "normal_fuerza": 0.0}},
+	{"n": 2, "tanda": "A", "titulo": "Textura actual, mitad de contraste", "suelo": {"contraste_tex": 0.5}},
+	{"n": 3, "tanda": "A", "titulo": "Textura casi imperceptible", "suelo": {"contraste_tex": 0.12, "normal_fuerza": 0.25}},
+	{"n": 4, "tanda": "A", "titulo": "Color igual, sin relieve de normales", "suelo": {"normal_fuerza": 0.0}},
+	{"n": 5, "tanda": "A", "titulo": "Relieve igual, color uniforme", "suelo": {"plano": 1.0}},
+	{"n": 6, "tanda": "A", "titulo": "Una sola textura de roca, sin mezclas", "suelo": {"base": 1}},
+	# --- B · escala y forma ---
+	{"n": 7, "tanda": "B", "titulo": "Textura al doble de tamaño", "suelo": {"escala": 9.2}},
+	{"n": 8, "tanda": "B", "titulo": "Textura al cuádruple de tamaño", "suelo": {"escala": 18.4}},
+	{"n": 9, "tanda": "B", "titulo": "Textura a la mitad (grano)", "suelo": {"escala": 2.3}},
+	{"n": 10, "tanda": "B", "titulo": "Grandes lajas irregulares", "suelo": {"base": 3, "alt": "lajas", "escala_alt": 6.9}},
+	{"n": 11, "tanda": "B", "titulo": "Roca casi continua, pocas grietas", "suelo": {"base": 3, "alt": "continua", "escala_alt": 11.5}},
+	{"n": 12, "tanda": "B", "titulo": "Piedra erosionada y redondeada", "suelo": {"base": 3, "alt": "erosionada", "escala_alt": 6.9}},
+	# --- C · color (con la luz de ahora) ---
+	{"n": 13, "tanda": "C", "titulo": "Sin manchas anaranjadas", "suelo": {"quitar_naranja": 1.0}},
+	{"n": 14, "tanda": "C", "titulo": "Saturación muy baja", "suelo": {"saturacion": 0.2}},
+	{"n": 15, "tanda": "C", "titulo": "Base gris cálida", "suelo": {"quitar_naranja": 1.0, "saturacion": 0.3, "tinte": Vector3(1.10, 1.0, 0.86)}},
+	{"n": 16, "tanda": "C", "titulo": "Base parda de tierra compactada", "suelo": {"base": 2, "saturacion": 0.8}},
+	{"n": 17, "tanda": "C", "titulo": "Solo el suelo, algo más claro", "suelo": {"brillo": 1.3}},
+	{"n": 18, "tanda": "C", "titulo": "Oscurecer solo grietas grandes", "suelo": {"grietas": 1.0, "contraste_tex": 0.6}},
+	# --- D · dónde va cada material ---
+	{"n": 19, "tanda": "D", "titulo": "Roca de base, tierra junto a paredes", "suelo": {"base": 1, "tierra_pared": 1.8}},
+	{"n": 20, "tanda": "D", "titulo": "Tierra de base, afloramientos de roca", "suelo": {"base": 2, "roca_aflora": 0.6}},
+	{"n": 21, "tanda": "D", "titulo": "Franja de paso más lisa", "suelo": {"paso_liso": 1.0}},
+	{"n": 22, "tanda": "D", "titulo": "Grava al pie de las paredes", "suelo": {"grava_pared": 1.3}},
+	{"n": 23, "tanda": "D", "titulo": "Musgo en islas", "suelo": {"musgo": 1.0}},
+	{"n": 24, "tanda": "D", "titulo": "Humedad junto al agua y goteos", "suelo": {"humedad_agua": 1.6, "charcos": 0.5}},
+	# --- E · contacto y volumen ---
+	{"n": 25, "tanda": "E", "titulo": "Sombras de contacto suaves", "extras": {"ssao": true}},
+	{"n": 26, "tanda": "E", "titulo": "Piedrecitas al pie de las rocas", "extras": {"piedras_pie": true}},
+	{"n": 27, "tanda": "E", "titulo": "Rocas semienterradas", "extras": {"enterrar": true}},
+	{"n": 28, "tanda": "E", "titulo": "Lajas con volumen, muy bajas", "extras": {"lajas_vol": true}},
+	{"n": 29, "tanda": "E", "titulo": "Ondulaciones amplias del terreno", "suelo": {"ondulacion": 0.22}},
+	{"n": 30, "tanda": "E", "titulo": "Centro despejado, detalle en márgenes", "extras": {"centro_libre": true}},
+	# --- F · luz frente a material ---
+	{"n": 31, "tanda": "F", "titulo": "Suelo seco y mate", "suelo": {"rugosidad": 1.0, "especular": 0.0}},
+	{"n": 32, "tanda": "F", "titulo": "Mate con parches húmedos brillantes", "suelo": {"rugosidad": 1.0, "especular": 0.0, "charcos": 0.8}},
+	{"n": 33, "tanda": "F", "titulo": "Luz neutra (solo para ver materiales)", "luz": "neutra"},
+	{"n": 34, "tanda": "F", "titulo": "Antorchas cálidas, ambiente frío apagado", "luz": "calida_fria"},
+	{"n": 35, "tanda": "F", "titulo": "Cámara algo más cerca", "extras": {"camara": 9.0}},
+	# --- G · versiones completas ---
+	{"n": 36, "tanda": "G", "titulo": "Roca suave (Fae Farm)", "luz": "calida_fria",
+		"suelo": {"base": 3, "alt": "continua", "escala_alt": 11.5, "color_alt": Color(0.27, 0.26, 0.245), "arena_borde": 1.3,
+			"color_arena": Color(0.50, 0.44, 0.35), "musgo": 0.8, "rugosidad": 0.95, "especular": 0.2, "humedad_agua": 0.9},
+		"extras": {"ssao": true, "piedras_pie": true, "enterrar": true, "centro_libre": true, "paredes": Color(1.0, 0.96, 0.90)}},
+	{"n": 37, "tanda": "G", "titulo": "Tierra de cuento",
+		"suelo": {"base": 2, "saturacion": 0.7, "contraste_tex": 0.45, "grietas": 0.5, "escala": 9.2, "normal_fuerza": 0.4, "rugosidad": 1.0, "especular": 0.1},
+		"extras": {"ssao": true, "piedras_pie": true, "enterrar": true, "paredes": Color(0.55, 0.55, 0.6)}},
+	{"n": 38, "tanda": "G", "titulo": "Cueva mineral",
+		"suelo": {"base": 3, "alt": "lajas", "escala_alt": 9.2, "color_alt": Color(0.21, 0.215, 0.23), "polvo_juntas": 0.7,
+			"color_arena": Color(0.48, 0.46, 0.44), "rugosidad": 0.9},
+		"extras": {"ssao": true, "sin_plantas": true, "cristales": true, "lajas_vol": true}},
+	{"n": 39, "tanda": "G", "titulo": "Cueva húmeda antigua",
+		"suelo": {"base": 3, "alt": "erosionada", "escala_alt": 6.9, "color_alt": Color(0.165, 0.17, 0.16), "musgo": 1.0, "humedad_agua": 2.0,
+			"charcos": 0.5, "rugosidad": 0.75},
+		"extras": {"ssao": true, "enterrar": true, "piedras_pie": true, "paredes": Color(0.72, 0.80, 0.74)}},
+	{"n": 40, "tanda": "G", "titulo": "Cueva pintada y simplificada",
+		"suelo": {"base": 1, "contraste_tex": 0.3, "posterizar": 3.0, "normal_fuerza": 0.1, "saturacion": 0.5, "quitar_naranja": 1.0,
+			"grietas": 0.7, "tinte": Vector3(1.05, 1.0, 0.92), "rugosidad": 1.0, "especular": 0.0},
+		"extras": {"ssao": true, "centro_libre": true, "paredes": Color(0.82, 0.8, 0.78)}},
+	# --- H · FINALISTAS (4/12, tras analizar las 40): lo que funcionó junto. Lo común: suelo MÁS CLARO que los muros (el valor separa suelo y
+	# pared, como en la referencia), muros oscurecidos, textura tranquila de poco contraste, sin manchas naranjas, ambiente frío poco saturado y
+	# antorchas cálidas (34), sombras de contacto (25), piedrecitas al pie y rocas hundidas (26, 27); musgo y humedad solo en poca cantidad.
+	{"n": 41, "tanda": "H", "titulo": "Finalista 1 · Roca suave clara", "luz": "calida_fria",
+		"suelo": {"base": 3, "alt": "continua", "escala_alt": 11.5, "color_alt": Color(0.37, 0.365, 0.35), "arena_borde": 1.0,
+			"color_arena": Color(0.47, 0.42, 0.35), "humedad_agua": 0.8, "rugosidad": 0.95, "especular": 0.2},
+		"extras": {"ssao": true, "piedras_pie": true, "enterrar": true, "paredes": Color(0.86, 0.86, 0.88)}},
+	{"n": 42, "tanda": "H", "titulo": "Finalista 2 · Piedra erosionada fría", "luz": "calida_fria",
+		"suelo": {"base": 3, "alt": "erosionada", "escala_alt": 9.2, "color_alt": Color(0.31, 0.32, 0.34), "humedad_agua": 1.0, "rugosidad": 0.9, "especular": 0.25},
+		"extras": {"ssao": true, "piedras_pie": true, "enterrar": true, "paredes": Color(0.84, 0.84, 0.86)}},
+	{"n": 43, "tanda": "H", "titulo": "Finalista 3 · Tierra de cuento clara", "luz": "calida_fria",
+		"suelo": {"base": 2, "brillo": 1.5, "saturacion": 0.55, "contraste_tex": 0.45, "escala": 9.2, "normal_fuerza": 0.4, "grietas": 0.4,
+			"rugosidad": 1.0, "especular": 0.1, "humedad_agua": 0.8},
+		"extras": {"ssao": true, "piedras_pie": true, "enterrar": true, "paredes": Color(0.8, 0.8, 0.84)}},
+	{"n": 44, "tanda": "H", "titulo": "Finalista 4 · Roca del pack, limpia", "luz": "calida_fria",
+		"suelo": {"base": 1, "quitar_naranja": 1.0, "contraste_tex": 0.5, "escala": 9.2, "saturacion": 0.4, "tinte": Vector3(1.06, 1.0, 0.92),
+			"brillo": 1.6, "grava_pared": 0.7, "normal_fuerza": 0.6, "rugosidad": 0.95, "especular": 0.2},
+		"extras": {"ssao": true, "piedras_pie": true, "enterrar": true, "paredes": Color(0.86, 0.86, 0.88)}},
+	{"n": 45, "tanda": "H", "titulo": "Finalista 5 · Mineral: brillan los cristales", "luz": 0,
+		"suelo": {"base": 3, "alt": "erosionada", "escala_alt": 9.2, "color_alt": Color(0.24, 0.25, 0.28), "polvo_juntas": 0.3,
+			"color_arena": Color(0.42, 0.42, 0.44), "rugosidad": 0.85, "especular": 0.35},
+		"extras": {"ssao": true, "sin_plantas": true, "cristales": true, "enterrar": true, "paredes": Color(0.82, 0.83, 0.88)}},
+]
+
+## Piezas que cuentan como «roca grande» (26, 27) y como planta (38: menos vegetación).
+const ROCAS: Array = ["lost_stalagmite", "lost_stonecolumn", "lost_stonearray", "lost_totemrock", "lost_hex_a", "lost_hex_c", "lost_hex_e", "roca_",
+	"estalagmitas_", "shd_rock_", "shd_forestrock_0", "pn_fantasyforest_mossyrock", "lost_crystal_"]
+const PLANTAS: Array = ["fern", "mushroom", "grass", "clump", "plant", "flower", "clover", "ivy", "musgo", "helecho", "setas", "tinderfungus",
+	"roundleaf", "groundcover", "bush"]
+const PIEDRITAS: Array = ["piedra_est_0", "piedra_est_1", "rocas_pequenas", "piedras", "shd_forestrock_scatter_01"]
+const CRISTALES: Array = ["lost_crystal_blue_a", "lost_crystal_blue_b", "lost_crystal_blue_c", "lost_singlecrystal_blue_a", "lost_hex_c"]
+
+var listo: bool = false
+var actual: int = 0
+var _r: Node = null               ## las reglas (cueva_terrafina_luz.gd)
+var _m: Node3D = null
+var _mat: ShaderMaterial = null
+var _suelos: Array = []           ## [GeometryInstance3D, material original] de lo que se tapa
+var _tex_alt: Dictionary = {}     ## nombre -> [albedo, normal]
+var _dist_pared: PackedFloat32Array = PackedFloat32Array()   ## por casilla (casillas a la pared más cercana)
+var _ancho: int = 0
+var _alto: int = 0
+var _grupos: Dictionary = {}      ## extra -> Node3D con lo que se crea para él (piedras_pie, lajas_vol, cristales)
+var _pos0: Dictionary = {}        ## nodo -> posición de origen (enterrar)
+var _paredes: Array = []          ## MeshInstance3D de las rocas de muro (para teñirlas)
+var _ssao0: Array = []
+var _cam0: float = 0.0
+
+
+func preparar(reglas: Node) -> void:
+	_r = reglas
+	_m = reglas.get_parent() as Node3D
+	var env: Environment = _m.get("_env") as Environment
+	_ssao0 = [env.ssao_enabled, env.ssao_intensity, env.ssao_radius, env.ssao_power, env.ssao_detail, env.ssao_light_affect]
+	_cam0 = float(_m.get("_tam_camara"))
+	if not FileAccess.file_exists(TEX + "lab/lajas.png"):
+		push_warning("SueloLab: faltan las texturas (python tools/texturas_suelo_lab_cueva.py)")
+		return
+	_mat = ShaderMaterial.new()
+	_mat.shader = load(SHADER) as Shader
+	_mat.set_shader_parameter("t_roca", _tex(TEX + "suelo_lc_roca.png"))
+	_mat.set_shader_parameter("n_roca", _tex(TEX + "suelo_lc_roca_n.png"))
+	_mat.set_shader_parameter("t_tierra", _tex(TEX + "suelo_lc_tierra.png"))
+	_mat.set_shader_parameter("n_tierra", _tex(TEX + "suelo_lc_tierra_n.png"))
+	_mat.set_shader_parameter("t_grava", _tex(TEX + "lab/grava.png"))
+	_mat.set_shader_parameter("n_grava", _tex(TEX + "lab/grava_n.png"))
+	_mat.set_shader_parameter("ruido", _tex(TEX + "lab/ruido.png"))
+	for nombre in ["lajas", "continua", "erosionada"]:
+		_tex_alt[nombre] = [_tex(TEX + "lab/%s.png" % nombre), _tex(TEX + "lab/%s_n.png" % nombre)]
+	_mascara()
+	# Lo que lleva el material del suelo de la maqueta se tapa con el de laboratorio.
+	var suelo: Material = _m.get("_mat_suelo") as Material
+	for g in _m.find_children("*", "GeometryInstance3D", true, false):
+		var gi: GeometryInstance3D = g as GeometryInstance3D
+		var mesh: Mesh = null
+		if gi is MeshInstance3D:
+			mesh = (gi as MeshInstance3D).mesh
+		elif gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null:
+			mesh = (gi as MultiMeshInstance3D).multimesh.mesh
+		var usa: bool = gi.material_override == suelo
+		if not usa and mesh != null:
+			for s in range(mesh.get_surface_count()):
+				if mesh.surface_get_material(s) == suelo or (gi is MeshInstance3D and (gi as MeshInstance3D).get_surface_override_material(s) == suelo):
+					usa = true
+		if usa:
+			_suelos.append([gi, gi.material_override])
+			gi.material_override = _mat
+	print("SueloLab: %d mallas de suelo tapadas" % _suelos.size())
+	# Rocas de muro (las del modo homogéneo), para teñirlas.
+	var de_atrezo: Dictionary = {}
+	for a in _r.get("atrezo"):
+		de_atrezo[a[0]] = true
+	for n in (_m.get("_props") as Node3D).get_children():
+		var f: String = (n as Node).scene_file_path
+		if not de_atrezo.has(n) and (f.ends_with("lost_stonearray_c.tscn") or f.ends_with("lost_totemrock_a.tscn")):
+			for mi in n.find_children("*", "MeshInstance3D", true, false):
+				_paredes.append(mi)
+	listo = true
+	aplicar(0)
+
+
+func _tex(ruta: String) -> Texture2D:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(ruta))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## Máscara (4 px por casilla): R distancia a la pared, G distancia al agua (0-4 casillas), B tierra pisada «g».
+func _mascara() -> void:
+	var mapa: PackedStringArray = _m.get("_mapa")
+	_alto = mapa.size()
+	_ancho = 0
+	for f in mapa:
+		_ancho = maxi(_ancho, String(f).length())
+	var P: int = 4
+	var w: int = _ancho * P
+	var h: int = _alto * P
+	var dp := PackedFloat32Array()
+	var da := PackedFloat32Array()
+	dp.resize(w * h)
+	da.resize(w * h)
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		for x in range(w):
+			var fila: String = String(mapa[y / P])
+			var l: String = fila[x / P] if x / P < fila.length() else "#"
+			dp[y * w + x] = 0.0 if l == "#" or l == " " else 1e6
+			da[y * w + x] = 0.0 if l == "~" else 1e6
+	_chaflan(dp, w, h)
+	_chaflan(da, w, h)
+	for y in range(h):
+		for x in range(w):
+			var fila2: String = String(mapa[y / P])
+			var l2: String = fila2[x / P] if x / P < fila2.length() else "#"
+			img.set_pixel(x, y, Color(clampf(dp[y * w + x] / (4.0 * P), 0, 1), clampf(da[y * w + x] / (4.0 * P), 0, 1), 1.0 if l2 == "g" else 0.0, 1.0))
+	_dist_pared.resize(_ancho * _alto)
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			_dist_pared[cy * _ancho + cx] = dp[(cy * P + P / 2) * w + cx * P + P / 2] / float(P)
+	var t := ImageTexture.create_from_image(img)
+	_mat.set_shader_parameter("mascara", t)
+	_mat.set_shader_parameter("mascara_rect", Vector4(0, 0, float(_ancho) * S, float(_alto) * S))
+
+
+## Distancia en dos pasadas (chaflán 1 / 1,41).
+func _chaflan(d: PackedFloat32Array, w: int, h: int) -> void:
+	for y in range(h):
+		for x in range(w):
+			var i: int = y * w + x
+			var v: float = d[i]
+			if x > 0: v = minf(v, d[i - 1] + 1.0)
+			if y > 0: v = minf(v, d[i - w] + 1.0)
+			if x > 0 and y > 0: v = minf(v, d[i - w - 1] + 1.414)
+			if x < w - 1 and y > 0: v = minf(v, d[i - w + 1] + 1.414)
+			d[i] = v
+	for y in range(h - 1, -1, -1):
+		for x in range(w - 1, -1, -1):
+			var i: int = y * w + x
+			var v: float = d[i]
+			if x < w - 1: v = minf(v, d[i + 1] + 1.0)
+			if y < h - 1: v = minf(v, d[i + w] + 1.0)
+			if x < w - 1 and y < h - 1: v = minf(v, d[i + w + 1] + 1.414)
+			if x > 0 and y < h - 1: v = minf(v, d[i + w - 1] + 1.414)
+			d[i] = v
+
+
+func dist_pared(c: Vector2i) -> float:
+	if c.x < 0 or c.y < 0 or c.x >= _ancho or c.y >= _alto:
+		return 0.0
+	return _dist_pared[c.y * _ancho + c.x]
+
+
+func n_pruebas() -> int:
+	return PRUEBAS.size()
+
+
+func titulo(i: int) -> String:
+	var p: Dictionary = PRUEBAS[i]
+	return "%s%d · %s" % [("" if String(p["tanda"]) == "" else String(p["tanda"]) + " · "), int(p["n"]), String(p["titulo"])]
+
+
+func aplicar(i: int) -> void:
+	if not listo:
+		return
+	actual = posmod(i, PRUEBAS.size())
+	var p: Dictionary = PRUEBAS[actual]
+	# --- suelo ---
+	var s: Dictionary = BASE.duplicate()
+	s.merge(p.get("suelo", {}), true)
+	for k in s:
+		if k == "alt":
+			continue
+		_mat.set_shader_parameter(k, s[k])
+	var alt: Array = _tex_alt.get(String(s["alt"]), _tex_alt["lajas"])
+	_mat.set_shader_parameter("t_alt", alt[0])
+	_mat.set_shader_parameter("n_alt", alt[1])
+	# --- luz ---
+	var luz = p.get("luz", 0)
+	if luz is String:
+		_r.call("poner_luz_dict", LUZ_NEUTRA if luz == "neutra" else LUZ_CALIDA_FRIA)
+	else:
+		_r.call("poner_luz", int(luz))
+	# --- extras (primero se deshace todo) ---
+	var e: Dictionary = p.get("extras", {})
+	_ssao(bool(e.get("ssao", false)))
+	_ver_grupo("piedras_pie", bool(e.get("piedras_pie", false)))
+	_ver_grupo("lajas_vol", bool(e.get("lajas_vol", false)))
+	_ver_grupo("cristales", bool(e.get("cristales", false)))
+	_enterrar(bool(e.get("enterrar", false)))
+	var centro: bool = bool(e.get("centro_libre", false))
+	var sin_plantas: bool = bool(e.get("sin_plantas", false))
+	for a in _r.get("atrezo"):
+		var nd: Node3D = a[0] as Node3D
+		if not is_instance_valid(nd):
+			continue
+		var id: String = String(a[1])
+		var oculto: bool = (centro and dist_pared(a[2]) >= 2.0) or (sin_plantas and _es(id, PLANTAS))
+		nd.visible = not oculto
+	_tenir_paredes(e.get("paredes", null))
+	var cam: float = float(e.get("camara", _cam0))
+	_m.set("_tam_camara", cam)
+	var c3: Camera3D = _m.get("_camara") as Camera3D
+	if c3 != null:
+		c3.size = cam
+	var hud: Label = _r.get("_hud") as Label
+	if hud != null:
+		hud.text = "PRUEBA " + titulo(actual) + "\nAlt+→ / Alt+← pruebas de suelo · Alt+1…8 luces · Ctrl+1…7 salas"
+	print("SueloLab: ", titulo(actual))
+
+
+func _es(id: String, lista: Array) -> bool:
+	for k in lista:
+		if id.contains(String(k)):
+			return true
+	return false
+
+
+func _ssao(si: bool) -> void:
+	var env: Environment = _m.get("_env") as Environment
+	if si:
+		env.ssao_enabled = true
+		env.ssao_intensity = 3.0
+		env.ssao_radius = 1.4
+		env.ssao_power = 1.6
+		env.ssao_detail = 0.6
+		env.ssao_light_affect = 0.35
+	else:
+		env.ssao_enabled = _ssao0[0]
+		env.ssao_intensity = _ssao0[1]
+		env.ssao_radius = _ssao0[2]
+		env.ssao_power = _ssao0[3]
+		env.ssao_detail = _ssao0[4]
+		env.ssao_light_affect = _ssao0[5]
+
+
+## Lo que se crea para un extra se crea la primera vez y después solo se enseña o se esconde.
+func _ver_grupo(nombre: String, si: bool) -> void:
+	if si and not _grupos.has(nombre):
+		var props: Node3D = _m.get("_props") as Node3D
+		var antes: int = props.get_child_count()
+		call("_crear_" + nombre)
+		var g := Node3D.new()
+		g.name = "Lab_" + nombre
+		_m.add_child(g)
+		var nuevos: Array = []
+		for k in range(antes, props.get_child_count()):
+			nuevos.append(props.get_child(k))
+		for n in nuevos:
+			n.reparent(g, true)
+		_grupos[nombre] = g
+	if _grupos.has(nombre):
+		(_grupos[nombre] as Node3D).visible = si
+
+
+func _poner(id: String, pos: Vector3, giro: float, dy: float = 0.0) -> void:
+	var c := Vector2i(int(floor(pos.x / S)), int(floor(pos.z / S)))
+	var centro := Vector3((float(c.x) + 0.5) * S, 0.0, (float(c.y) + 0.5) * S)
+	var t := PackedStringArray(["atrezo", id, str(c.x), str(c.y), "giro=%.1f" % giro, "dx=%.3f" % (pos.x - centro.x), "dz=%.3f" % (pos.z - centro.z),
+		"dy=%.3f" % dy])
+	_m.call("_atrezo_del_mapa", t)
+
+
+## 26: 4-6 piedrecitas alrededor de cada roca grande del atrezo y unas pocas al pie de las paredes.
+func _crear_piedras_pie() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 26
+	for a in _r.get("atrezo"):
+		if not _es(String(a[1]), ROCAS):
+			continue
+		var nd: Node3D = a[0] as Node3D
+		var radio: float = _radio(nd) + 0.25
+		for k in range(rng.randi_range(4, 6)):
+			var ang: float = rng.randf() * TAU
+			var p: Vector3 = nd.global_position + Vector3(cos(ang), 0, sin(ang)) * radio * rng.randf_range(0.85, 1.25)
+			_poner(PIEDRITAS[rng.randi() % PIEDRITAS.size()], p, rng.randf() * 360.0)
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if dist_pared(c) < 0.9 or dist_pared(c) > 1.3 or rng.randf() > 0.35:
+				continue
+			var p2 := Vector3((float(cx) + rng.randf()) * S, 0.0, (float(cy) + rng.randf()) * S)
+			_poner(PIEDRITAS[rng.randi() % PIEDRITAS.size()], p2, rng.randf() * 360.0)
+
+
+## 28: lajas de verdad (lost_flatstone) hundidas hasta que solo asoma un canto bajo, en suelo abierto.
+func _crear_lajas_vol() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 28
+	var puestas: Array = []
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if dist_pared(c) < 2.2 or rng.randf() > 0.08:
+				continue
+			var ok: bool = true
+			for q in puestas:
+				if (q as Vector2i).distance_to(c) < 6.0:
+					ok = false
+			if not ok:
+				continue
+			puestas.append(c)
+			var id: String = "lost_flatstone_a" if rng.randf() < 0.6 else "lost_flatstone_b"
+			var hundir: float = 1.06 if id == "lost_flatstone_a" else 1.68     # asoman ~0,15 u (lajas de 1,21 y 1,85 u de alto)
+			_poner(id, Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S), rng.randf() * 360.0, -hundir)
+
+
+## 38: racimos de cristales azules junto a las paredes, separados.
+func _crear_cristales() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 38
+	var puestas: Array = []
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if dist_pared(c) > 1.3 or dist_pared(c) < 0.7 or rng.randf() > 0.12:
+				continue
+			var ok: bool = true
+			for q in puestas:
+				if (q as Vector2i).distance_to(c) < 7.0:
+					ok = false
+			if not ok:
+				continue
+			puestas.append(c)
+			for k in range(3):
+				var p := Vector3((float(cx) + 0.2 + rng.randf() * 0.6) * S, 0, (float(cy) + 0.2 + rng.randf() * 0.6) * S)
+				_poner(CRISTALES[rng.randi() % CRISTALES.size()], p, rng.randf() * 360.0)
+
+
+func _radio(nd: Node3D) -> float:
+	var r: float = 0.3
+	for mi in nd.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi as MeshInstance3D
+		if m.mesh != null:
+			var caja: AABB = m.global_transform * m.mesh.get_aabb()
+			r = maxf(r, maxf(caja.size.x, caja.size.z) * 0.5)
+	return minf(r, 2.5)
+
+
+func _alto_de(nd: Node3D) -> float:
+	var hmax: float = 0.0
+	for mi in nd.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi as MeshInstance3D
+		if m.mesh != null:
+			hmax = maxf(hmax, (m.global_transform * m.mesh.get_aabb()).size.y)
+	return hmax
+
+
+## 27: las rocas grandes del atrezo bajan un 22 % de su alto (no se deforman: se hunden).
+func _enterrar(si: bool) -> void:
+	for a in _r.get("atrezo"):
+		if not _es(String(a[1]), ROCAS):
+			continue
+		var nd: Node3D = a[0] as Node3D
+		if not _pos0.has(nd):
+			_pos0[nd] = [nd.position, _alto_de(nd)]
+		var p0: Vector3 = _pos0[nd][0]
+		nd.position = p0 - Vector3(0, float(_pos0[nd][1]) * 0.22, 0) if si else p0
+
+
+## Tinte de las rocas de muro: una capa que multiplica el color (sin tocar su material).
+func _tenir_paredes(color) -> void:
+	var mat: StandardMaterial3D = null
+	if color is Color:
+		mat = StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+		mat.albedo_color = color
+	for mi in _paredes:
+		if is_instance_valid(mi):
+			(mi as MeshInstance3D).material_overlay = mat
+
+
+func _unhandled_input(ev: InputEvent) -> void:
+	var k: InputEventKey = ev as InputEventKey
+	if k == null or not k.pressed or k.echo or not k.alt_pressed:
+		return
+	if k.keycode == KEY_RIGHT:
+		aplicar(actual + 1)
+		get_viewport().set_input_as_handled()
+	elif k.keycode == KEY_LEFT:
+		aplicar(actual - 1)
+		get_viewport().set_input_as_handled()

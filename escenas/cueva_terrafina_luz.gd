@@ -74,6 +74,8 @@ const SITIOS: Array = [
 
 var _m: Node3D = null
 var _actual: int = -1
+var atrezo: Array = []            ## [nodo, id, casilla] de cada pieza de `; atrezo` (el laboratorio de suelo las esconde, entierra…)
+var lab: Node = null              ## laboratorio de suelo (escenas/cueva_suelo_lab.gd)
 var _luces: Array = []            ## [OmniLight3D/SpotLight3D, energía original]
 var _techos: Array = []           ## nodos TechoSombra y BrumaTecho
 var _glow0: float = 1.0
@@ -241,6 +243,11 @@ func _iniciar() -> void:
 	_recoger_luces()
 	_montar_hud()
 	poner_luz(LUZ_INICIAL)
+	# 4/12: laboratorio de suelo (las 40 pruebas de Pablo). Alt+flechas izquierda/derecha; arranca en la prueba 0 (el suelo de ahora).
+	lab = (load("res://escenas/cueva_suelo_lab.gd") as GDScript).new()
+	lab.name = "SueloLab"
+	add_child(lab)
+	await lab.preparar(self)
 
 
 ## Las líneas `; atrezo` y `; techo` / `; boquete` del mapa. La maqueta solo las lee en el estilo «ruinas» (`_extras_ss`); aquí se leen con sus
@@ -252,10 +259,14 @@ func _atrezo_y_techo() -> void:
 		return
 	var lineas: PackedStringArray = FileAccess.get_file_as_string(ruta).split("\n")
 	var n: int = 0
+	var props: Node3D = _m.get("_props") as Node3D
 	for linea in lineas:
 		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
 		if t.size() >= 4 and t[0] == "atrezo" and t[2].is_valid_int() and t[3].is_valid_int():
+			var antes: int = props.get_child_count() if props != null else 0
 			_m.call("_atrezo_del_mapa", t)
+			if props != null and props.get_child_count() > antes:
+				atrezo.append([props.get_child(props.get_child_count() - 1), t[1], Vector2i(int(t[2]), int(t[3]))])
 			n += 1
 	_m.call("_techos_del_mapa", lineas)
 	var na: int = _antorchas(lineas)
@@ -277,7 +288,11 @@ func _recoger_luces() -> void:
 
 func poner_luz(i: int) -> void:
 	_actual = posmod(i, LUCES.size())
-	var l: Dictionary = LUCES[_actual]
+	poner_luz_dict(LUCES[_actual])
+
+
+## Pone una luz con los campos de una fila de LUCES (la usa también el laboratorio de suelo, que trae luces propias).
+func poner_luz_dict(l: Dictionary) -> void:
 	var env: Environment = _m.get("_env") as Environment
 	var sol: DirectionalLight3D = _m.get("_sol") as DirectionalLight3D
 	var portatil: Node = _m.get_node_or_null("LuzPortatilCueva")
