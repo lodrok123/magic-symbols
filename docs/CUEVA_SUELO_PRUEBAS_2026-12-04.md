@@ -170,6 +170,39 @@ La escena arranca en la 55.
 - La 52 y la 53 son sutiles a distancia de juego, como se pedía.
 - El canto azul vertical del agua sigue ahí donde no hay roca. Quitarlo del todo es trabajo del agua (`AguaRender3D`), no del suelo.
 
+## Cuarta ronda (4/12): la orilla, pruebas 56–58
+
+Pablo, sobre la 55:
+- manchas redondas casi negras junto al agua;
+- piedras del borde de canto y demasiado altas;
+- un canto azul vertical demasiado limpio. Propuso probar un tramo con pendiente o con escalón.
+
+- **De dónde salían las manchas:** la orilla «a tramos» de la 55 se cortaba con ruido y dejaba islas. Además, su brillo de mojado reflejaba
+  el entorno oscuro y salía casi negro.
+- **Qué es el canto azul:** el agua está a solo 0,04 u bajo el suelo (medido). El canto es la pared de tierra vertical de la charca, vista a
+  través del agua. Por eso el escalón y la rampa tienen que ir bajo el agua.
+
+| # | Prueba | Cómo |
+|---|---|---|
+| 56 | Orilla continua y suave + piedras tumbadas | Oscurecimiento continuo desde el agua, de ancho variable y sin cortes. Es moderado (−30 % como mucho; la textura se sigue viendo), con una caída suave y poco brillo (rugosidad 0,45). Las piedras del borde van tumbadas 55–80° hacia el agua y más hundidas, con parte del volumen bajo el agua, y a veces un canto pequeño al lado. Sustituye a la orilla y a las rocas de la 55. |
+| 57 | Opción A: escalón de roca en un tramo | Dos losas (`lost_stair_d`) bajo el agua, a 0,2 y 0,45 u de la superficie, en el borde entre la casilla de suelo (27, 21) y el agua. Se leen como una repisa rocosa somera que tapa la pared en ese tramo. |
+| 58 | Opción B: rampa de roca en el mismo tramo | Una laja grande (`lost_flatstone_a`) que arranca a ras del agua en el borde y baja inclinada 11° hacia el fondo. |
+
+Láminas en `C:\Users\pablo\Documents\magic-symbols\revision_cueva_suelo_2026-12-04\sobre_55\`:
+- `01_partida_55.png`;
+- `02_prueba_56.png`;
+- `03_prueba_57.png` y `04_prueba_58.png`: en estas dos el marcado incluye algo de oleaje, porque lo nuevo está dentro del agua;
+- `05_canto_comparado.png`: el tramo de cerca, sin marcas: borde actual, escalón y rampa.
+
+La escena arranca en la 56; Alt+→ pasa a la 57 y otra vez a la 58.
+
+**Opinión de Claude:**
+- La 56 resuelve las manchas.
+- La rampa (58) es la transición más natural: el canto desaparece y se lee como una orilla que baja.
+- El escalón (57) queda más geométrico, como losas bajo el agua.
+- Para usarlo en toda la cueva, lo bueno sería que el propio terreno tuviera orillas en rampa (el borde de la charca inclinado), no piezas
+  puestas: es trabajo del agua y del terreno (`AguaRender3D` / `Terreno3D`), no del suelo de laboratorio.
+
 ## Pendiente
 
 - Llevar la elegida al suelo de verdad. Hoy solo existe en esta escena de prueba.

@@ -12,7 +12,7 @@ extends Node
 ## PABLO: los valores de cada prueba están aquí abajo, en PRUEBAS; los mandos del suelo los explica la cabecera del shader.
 
 ## Con la que arranca la escena (nº de prueba). 4/12: la 55 = la 43 con la tercera ronda (contactos, acumulaciones, zonas húmedas y orilla).
-const PRUEBA_INICIAL: int = 55
+const PRUEBA_INICIAL: int = 56
 const SHADER: String = "res://escenas/suelo_lab_cueva.gdshader"
 const TEX: String = "res://arte/lostcave/texturas/"
 const S: float = 2.3
@@ -31,7 +31,7 @@ const BASE: Dictionary = {"base": 0, "escala": 4.6, "escala_alt": 6.9, "color_al
 	"grava_pared": 0.0, "musgo": 0.0, "color_musgo": Color(0.16, 0.26, 0.10), "humedad_agua": 0.0, "charcos": 0.0, "arena_borde": 0.0,
 	"color_arena": Color(0.55, 0.47, 0.36), "polvo_juntas": 0.0, "ondulacion": 0.0, "alt": "lajas", "pie_pared": 0.0, "pie_rincon": 1.2,
 	"color_pie": Color(0.30, 0.24, 0.18), "zona_paso": 0.0, "zona_humeda": 0.0, "zona_calida": 0.0, "orilla": 0.0, "veg_suelo": 0.0,
-	"color_veg": Color(0.17, 0.21, 0.10), "color_calido": Color(0.50, 0.36, 0.22), "pie_tramos": 0.0, "humedas": 0.0, "orilla_tramos": 0.0}
+	"color_veg": Color(0.17, 0.21, 0.10), "color_calido": Color(0.50, 0.36, 0.22), "pie_tramos": 0.0, "humedas": 0.0, "orilla_tramos": 0.0, "orilla_suave": 0.0}
 
 const PRUEBAS: Array = [
 	{"n": 0, "tanda": "", "titulo": "Suelo actual (segunda tanda)", "suelo": {}},
@@ -141,6 +141,11 @@ const PRUEBAS: Array = [
 		"suelo": {"humedas": 1.0}, "extras": {"zonas_humedas": true}},
 	{"n": 55, "tanda": "J", "hereda": 54, "titulo": "+ orilla interrumpida y rocas en el canto del agua",
 		"suelo": {"humedad_agua": 0.0, "orilla": 0.5, "orilla_tramos": 0.5}, "extras": {"orilla_rocas": true}},
+	# --- K · cuarta ronda (Pablo, 4/12, sobre la 55): orilla sin manchas negras, piedras tumbadas y un tramo de canto distinto para comparar.
+	{"n": 56, "tanda": "K", "hereda": 55, "titulo": "55 + orilla continua y suave + piedras tumbadas y hundidas",
+		"suelo": {"orilla": 0.0, "orilla_tramos": 0.0, "orilla_suave": 0.9}, "extras": {"orilla_rocas": false, "piedras_tumbadas": true}},
+	{"n": 57, "tanda": "K", "hereda": 56, "titulo": "56 + escalón de roca en un tramo del canto", "extras": {"tramo_escalon": true}},
+	{"n": 58, "tanda": "K", "hereda": 56, "titulo": "56 + rampa de roca (pendiente tendida) en el mismo tramo", "extras": {"tramo_rampa": true}},
 ]
 
 ## Piezas que cuentan como «roca grande» (26, 27) y como planta (38: menos vegetación).
@@ -427,6 +432,9 @@ func aplicar(i: int) -> void:
 	_ver_grupo("pie_frag", bool(e.get("pie_frag", false)))
 	_ver_grupo("zonas_humedas", bool(e.get("zonas_humedas", false)))
 	_ver_grupo("orilla_rocas", bool(e.get("orilla_rocas", false)))
+	_ver_grupo("piedras_tumbadas", bool(e.get("piedras_tumbadas", false)))
+	_ver_grupo("tramo_escalon", bool(e.get("tramo_escalon", false)))
+	_ver_grupo("tramo_rampa", bool(e.get("tramo_rampa", false)))
 	var centro: bool = bool(e.get("centro_libre", false))
 	var sin_plantas: bool = bool(e.get("sin_plantas", false))
 	for a in _r.get("atrezo"):
@@ -975,6 +983,109 @@ func _crear_orilla_rocas() -> void:
 			var perp := Vector3(float(d2.y), 0, float(d2.x))
 			var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(d2.x), 0, float(d2.y)) * S * 0.5 + perp * rng.randf_range(-0.8, 0.8)
 			_poner(ROCAS_CANTO[rng.randi() % ROCAS_CANTO.size()], pos, rng.randf() * 360.0, -0.35)
+
+
+## --- cuarta ronda (56-58): la orilla ---
+
+## Pone una pieza y la inclina `grados` alrededor de `eje` (horizontal, en mundo) sobre su propio origen.
+func _poner_inclinado(id: String, pos: Vector3, giro: float, dy: float, eje: Vector3, grados: float) -> Node3D:
+	var props: Node3D = _m.get("_props") as Node3D
+	var antes: int = props.get_child_count()
+	_poner(id, pos, giro, dy)
+	if props.get_child_count() <= antes:
+		return null
+	var nd: Node3D = props.get_child(props.get_child_count() - 1) as Node3D
+	nd.global_transform.basis = Basis(eje.normalized(), deg_to_rad(grados)) * nd.global_transform.basis
+	return nd
+
+
+## 56 · piedras del borde TUMBADAS (caídas hacia el agua) y más hundidas: parte del volumen queda bajo el agua. Menos y más bajas que en la 55.
+const PIEDRAS_TUMBADAS: Array = [["roca_est_1", -0.62], ["roca_est_3", -0.7], ["shd_rock_03", -0.22], ["shd_rock_05", -0.5], ["piedra_est_2", -0.12]]
+func _crear_piedras_tumbadas() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 56
+	var puestas: Array = []
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if not _suelo(c):
+				continue
+			var agua: Array = []
+			for d in DIRS4:
+				if _letra(c + d) == "~":
+					agua.append(d)
+			if agua.is_empty() or rng.randf() > 0.35:
+				continue
+			var lejos: bool = true
+			for q in puestas:
+				if (q as Vector2i).distance_to(c) < 2.5:
+					lejos = false
+			if not lejos:
+				continue
+			puestas.append(c)
+			var d2: Vector2i = agua[rng.randi() % agua.size()]
+			var hacia := Vector3(float(d2.x), 0, float(d2.y))
+			var perp := Vector3(float(d2.y), 0, float(d2.x))
+			var pz: Array = PIEDRAS_TUMBADAS[rng.randi() % PIEDRAS_TUMBADAS.size()]
+			var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + hacia * S * rng.randf_range(0.52, 0.62) + perp * rng.randf_range(-0.7, 0.7)
+			# tumbada: gira 55-80° alrededor del eje paralelo al borde, cayendo hacia el agua
+			_poner_inclinado(String(pz[0]), pos, rng.randf() * 360.0, float(pz[1]), perp, rng.randf_range(55.0, 80.0) * (1.0 if rng.randf() < 0.5 else -1.0))
+			if rng.randf() < 0.5:     # a veces un canto pequeño al lado, casi enterrado
+				_poner("piedra_est_0", pos + perp * rng.randf_range(0.5, 0.8) - hacia * 0.3, rng.randf() * 360.0, -0.1)
+
+
+## 57 / 58 · UN tramo corto del canto, en la charca (la vista de cerca): el borde entre la casilla de suelo (27, 21) y el agua de (26, 21).
+const TRAMO_SUELO: Vector2i = Vector2i(27, 21)
+const TRAMO_HACIA: Vector2i = Vector2i(-1, 0)         ## hacia el agua
+const ESCALON_HONDO: Vector2 = Vector2(0.2, 0.45)    ## u bajo la superficie del agua de la repisa y del segundo escalón
+
+
+## Alturas reales del tramo: el suelo y la superficie del agua (las piezas se colocan respecto a ellas, no a ojo).
+func _alturas_tramo() -> Vector2:
+	var suelo_y: float = Terreno3D.y_pies(TRAMO_SUELO)
+	var agua_y: float = Terreno3D.superficie_agua(TRAMO_SUELO + TRAMO_HACIA)
+	print("SueloLab: tramo del canto: suelo %.2f u, agua %.2f u (%.2f bajo el suelo)" % [suelo_y, agua_y, suelo_y - agua_y])
+	return Vector2(suelo_y, agua_y)
+
+
+## 57 · escalón de roca: una losa como repisa justo por encima del agua, pegada al canto, y otra un poco más baja, a ras del agua, más
+## adentro. Tapan el canto en ese tramo y bajan del suelo al agua en dos saltos.
+func _crear_tramo_escalon() -> void:
+	var h: Vector2 = _alturas_tramo()
+	var hacia := Vector3(float(TRAMO_HACIA.x), 0, float(TRAMO_HACIA.y))
+	var borde := Vector3((float(TRAMO_SUELO.x) + 0.5) * S, 0, (float(TRAMO_SUELO.y) + 0.5) * S) + hacia * S * 0.5
+	var giro: float = 90.0 if TRAMO_HACIA.y == 0 else 0.0     # lo largo de la losa (3,74 u) a lo largo del borde
+	var salto: float = h.x - h.y
+	# lost_stair_d mide 0,51 u de alto y 2,26 de fondo: el centro, a medio fondo del borde hacia el agua
+	# el agua está casi a ras de suelo (0,04 u): el «canto azul» es la pared de tierra bajo el agua. La repisa va 0,2 u bajo la superficie
+	# (se ve a través del agua como fondo somero) y el segundo escalón 0,45 u, más adentro.
+	_poner("lost_stair_d", borde + hacia * 1.0, giro, -salto - ESCALON_HONDO.x - 0.51)
+	_poner("lost_stair_d", borde + hacia * 2.4 + Vector3(0, 0, 0.5), giro + 10.0, -salto - ESCALON_HONDO.y - 0.51)
+	_poner("piedra_est_2", borde - hacia * 0.3 + Vector3(0, 0, -1.5), 30.0, -0.1)
+	_poner("piedra_est_0", borde + hacia * 0.8 + Vector3(0, 0, 1.2), 70.0, -salto - ESCALON_HONDO.x)
+	_poner("piedra_est_1", borde + hacia * 1.3 + Vector3(0, 0, -0.9), 20.0, -salto - ESCALON_HONDO.x)
+
+
+## 58 · rampa de roca: una laja grande que arranca a ras del suelo en el borde y baja, inclinada, hasta meterse en el agua.
+func _crear_tramo_rampa() -> void:
+	var h: Vector2 = _alturas_tramo()
+	var hacia := Vector3(float(TRAMO_HACIA.x), 0, float(TRAMO_HACIA.y))
+	var borde := Vector3((float(TRAMO_SUELO.x) + 0.5) * S, 0, (float(TRAMO_SUELO.y) + 0.5) * S) + hacia * S * 0.5
+	var giro: float = 0.0 if TRAMO_HACIA.y == 0 else 90.0     # lo largo de la laja (7,3 u) perpendicular al borde
+	var eje := Vector3(float(TRAMO_HACIA.y), 0, float(-TRAMO_HACIA.x))    # horizontal, paralelo al borde
+	var grados: float = 11.0
+	var medio: float = 3.65 - 0.25                             # el extremo de tierra queda 0,25 u tierra adentro del borde
+	# arriba en el centro de la laja = a ras de suelo menos lo que baja en medio largo
+	var dy: float = -(h.x - h.y) - 0.04 - medio * sin(deg_to_rad(grados)) - 1.21      # arriba en el borde: 0,04 u bajo el agua
+	var nd: Node3D = _poner_inclinado("lost_flatstone_a", borde + hacia * medio, giro, dy, eje, grados)
+	if nd != null:
+		# el giro se hizo sobre la base: comprobar hacia dónde baja y darle la vuelta si sube hacia el agua
+		var lejos: Vector3 = nd.global_transform * Vector3(0, 1.21, 0) + hacia * 3.0
+		var cerca: Vector3 = nd.global_transform * Vector3(0, 1.21, 0) - hacia * 3.0
+		if nd.global_transform.basis.y.dot(hacia) < 0.0:      # la cara de arriba tiene que mirar hacia el agua: así baja hacia ella
+			nd.global_transform.basis = Basis(eje.normalized(), deg_to_rad(-2.0 * grados)) * nd.global_transform.basis
+	_poner("piedra_est_1", borde - hacia * 0.9 + Vector3(0, 0, 1.8), 10.0, -0.1)
+	_poner("piedra_est_0", borde - hacia * 0.6 + Vector3(0, 0, -1.9), 50.0, -0.1)
 
 
 func _radio(nd: Node3D) -> float:

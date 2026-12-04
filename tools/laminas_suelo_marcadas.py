@@ -44,6 +44,14 @@ if SERIE == "b":
 		(55, "Extra · + orilla interrumpida y rocas en el canto del agua",
 			"Franja húmeda que cambia de ancho y se corta, y rocas medio metidas en el agua que rompen el canto azul vertical."),
 	]
+if SERIE == "c":
+	# Cuarta ronda: la orilla. Cada entrada: (n, título, texto, prueba con la que se compara).
+	PASOS = [
+		(55, "Partida · prueba 55", "La 55 tal cual: orilla a tramos (dejaba manchas casi negras) y rocas de canto en el borde.", None),
+		(56, "Orilla continua y suave + piedras tumbadas", "Oscurecimiento continuo y moderado desde el agua (se ve la textura, sin islas negras); piedras tumbadas y hundidas, en parte bajo el agua.", 55),
+		(57, "Opción A · escalón de roca en un tramo del canto", "Dos losas bajo el agua (0,2 y 0,45 u): una repisa somera tapa la pared vertical en ese tramo.", 56),
+		(58, "Opción B · rampa de roca en el mismo tramo", "Una laja grande que baja inclinada (11°) desde el borde hacia el fondo: pendiente tendida bajo el agua.", 56),
+	]
 ULTIMA = PASOS[-1][0]
 ANCHO_FOTO = 860
 ALTO_FOTO = int(ANCHO_FOTO * 720 / 1280)
@@ -117,6 +125,38 @@ def lamina(fotos, titulo, texto, nombre, nota):
 
 SIN = "Sin marcas."
 MARCA = "Contorno amarillo = lo que ha cambiado respecto al paso anterior (el tinte amarillo es solo la marca; el agua, la jugadora y las llamas se ignoran: se mueven solas)."
+def cambios_bajo_agua(antes, despues):
+	"""Para lo que cambia DENTRO del agua (escalón, rampa): no se excluye el agua; umbral alto y solo las manchas grandes (el oleaje deja ruido fino)."""
+	d = ndimage.gaussian_filter(np.abs(despues - antes).max(axis=2), 3)
+	m = d > 0.05
+	m = ndimage.binary_opening(m, iterations=3)
+	etiq, n = ndimage.label(m)
+	if n:
+		tam = ndimage.sum(m, etiq, range(1, n + 1))
+		m = np.isin(etiq, 1 + np.nonzero(tam >= 2500)[0])
+	return ndimage.binary_fill_holes(ndimage.binary_closing(m, iterations=6))
+
+
+if SERIE == "c":
+	lamina([(a_pil(cargar(55, v)), t) for v, t in VISTAS], PASOS[0][1], PASOS[0][2], "01_partida_55.png", SIN)
+	for i in range(1, len(PASOS)):
+		n, tit, txt, base = PASOS[i]
+		fotos = []
+		for v, t in VISTAS:
+			a, b = cargar(base, v), cargar(n, v)
+			m = cambios(a, b) | (cambios_bajo_agua(a, b) if n in (57, 58) else False)
+			fotos.append((a_pil(marcar(b, m)), t))
+		lamina(fotos, tit, txt, "%02d_prueba_%d.png" % (i + 1, n), "Contorno amarillo = lo que ha cambiado respecto a la prueba %d." % base)
+	# el tramo del canto, de cerca y sin marcas: actual, escalón, rampa
+	recorte = (0, 150, 800, 720)
+	fotos = []
+	for n, t in [(56, "Canto actual (56)"), (57, "Opción A · escalón de roca (57)"), (58, "Opción B · rampa de roca (58)")]:
+		im = Image.open(os.path.join(ENT, "prueba_%02d_cerca.png" % n)).convert("RGB").crop(recorte).resize((ANCHO_FOTO, int(ANCHO_FOTO * 570 / 800)), Image.LANCZOS)
+		fotos.append((im, t))
+	ALTO_FOTO = int(ANCHO_FOTO * 570 / 800)
+	lamina(fotos, "El canto del agua, de cerca", "El mismo tramo de la charca: el borde de ahora, con un escalón de roca bajo el agua y con una rampa.", "05_canto_comparado.png", SIN)
+	sys.exit(0)
+
 # 01 partida
 lamina([(a_pil(cargar(43, v)), t) for v, t in VISTAS], PASOS[0][1], PASOS[0][2], "01_partida_43.png", SIN)
 # 02-07 pasos

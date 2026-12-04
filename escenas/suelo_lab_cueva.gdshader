@@ -66,7 +66,8 @@ uniform vec3 color_veg : source_color = vec3(0.17, 0.21, 0.10);
 uniform float pie_tramos = 0.0;          // 0 = la tierra al pie va en todos los muros · 0,5 = solo en la mitad de los tramos (manchas grandes de ruido)
 uniform sampler2D mascara_humeda : hint_default_black, filter_linear, repeat_disable;   // zonas húmedas puestas a mano (rincón, orilla, grieta)
 uniform float humedas = 0.0;             // fuerza de esas zonas (tierra húmeda; musgo a parches dentro, con tierra visible)
-uniform float orilla_tramos = 0.0;       // 0 = franja de orilla continua · 0,5 = interrumpida en la mitad de su recorrido
+uniform float orilla_suave = 0.0;        // 56: ancho (casillas) de la orilla húmeda continua y suave (sustituye a orilla/orilla_tramos)
+uniform float orilla_tramos = 0.0;      // 0 = franja de orilla continua · 0,5 = interrumpida en la mitad de su recorrido
 uniform float ondulacion = 0.0;          // 29: amplitud (u) de ondulaciones amplias del terreno
 uniform float onda_escala = 30.0;        // u por repetición del ruido de la ondulación
 
@@ -251,9 +252,20 @@ void fragment() {
 	col *= 1.0 - k_hum * 0.35;
 	k_hum = max(k_hum, k_zh * 0.5);      // las zonas húmedas concretas brillan un poco (sin oscurecerse más)
 
+	// 56 · orilla SUAVE: oscurecimiento continuo que se desvanece desde el agua, de ancho variable (nunca se corta: no deja islas sueltas),
+	// moderado (se sigue viendo la textura) y poco brillante (el brillo fuerte reflejaba el entorno oscuro y salía casi negro).
+	float k_os = 0.0;
+	if (orilla_suave > 0.0) {
+		float w2 = orilla_suave * (0.45 + 1.1 * texture(ruido, v_mundo.xz / 9.0 + vec2(0.29, 0.83)).r);
+		k_os = 1.0 - smoothstep(0.0, w2, d_agua + (rn2 - 0.5) * 0.3);
+		k_os = k_os * k_os;                  // caída suave hacia fuera
+		col *= 1.0 - k_os * 0.3;
+		col = mix(col, col * vec3(0.92, 0.97, 1.0), k_os * 0.5);
+	}
+
 	ALBEDO = col;
-	ROUGHNESS = mix(rugosidad, 0.12, k_hum);
-	SPECULAR = mix(especular, 0.7, k_hum);
+	ROUGHNESS = mix(mix(rugosidad, 0.12, k_hum), 0.45, k_os);
+	SPECULAR = mix(mix(especular, 0.7, k_hum), 0.5, k_os);
 	vec3 arriba = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);      // la del vértice (con la ondulación, si la hay)
 	vec3 n_mundo = normalize(arriba * max(nn.z, 0.2) + vec3(nn.x * normal_fuerza, 0.0, nn.y * normal_fuerza));
 	NORMAL = normalize((VIEW_MATRIX * vec4(n_mundo, 0.0)).xyz);
