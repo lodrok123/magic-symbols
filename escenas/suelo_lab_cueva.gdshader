@@ -188,27 +188,27 @@ void fragment() {
 	}
 	// 3 · zonas amplias con causa: el paso (lejos de las paredes) más claro y liso; rincones junto al agua más oscuros; depósitos cálidos
 	if (zona_paso > 0.0) {
-		float kp = smoothstep(2.2, 3.6, d_pared + (rn - 0.5) * 1.2) * zona_paso;
-		col = mix(col, col_m * 1.2, kp * 0.7);
-		col *= 1.0 + kp * 0.18;
+		float kp = smoothstep(1.4, 3.0, d_pared + (rn - 0.5) * 1.2) * zona_paso;
+		col = mix(col, col_m, kp * 0.5);
+		col *= 1.0 + kp * 0.4;
 		nn.xy *= 1.0 - kp * 0.6;
 	}
 	if (zona_humeda > 0.0) {
 		float kh = (1.0 - smoothstep(1.0, 3.2, d_agua + (rn - 0.5))) * smoothstep(0.15, 0.5, mk.a) * zona_humeda;
-		col *= 1.0 - kh * 0.35;
+		col *= 1.0 - kh * 0.45;
 		col = mix(col, col * vec3(0.85, 0.95, 1.0), kh * 0.5);
 	}
 	if (zona_calida > 0.0) {
 		float rg = texture(ruido, v_mundo.xz / 34.0 + vec2(0.13, 0.57)).r;
-		float kc = smoothstep(0.62, 0.72, rg) * zona_calida * (1.0 - k_pie);
-		col = mix(col, color_calido * (0.9 + rn2 * 0.2) * (lum(col) / max(lum(color_calido), 0.01)) * 1.05, kc * 0.55);
+		float kc = smoothstep(0.52, 0.64, rg) * zona_calida * (1.0 - k_pie);
+		col = mix(col, color_calido * (0.9 + rn2 * 0.2) * (lum(col) / max(lum(color_calido), 0.01)) * 1.1, kc * 0.8);
 	}
 	// 5 · bajo las plantas, musgo y tierra húmeda que se extiende un poco alrededor
 	if (veg_suelo > 0.0) {
 		float kv = texture(mascara_veg, mk_uv).r;
 		kv = smoothstep(0.25, 0.65, kv + (rn2 - 0.5) * 0.6 + (rn - 0.5) * 0.3) * veg_suelo;
-		col = mix(col, col * 0.72, kv * 0.6);                                   // tierra húmeda (más oscura)
-		col = mix(col, color_veg * (0.8 + rn * 0.4) * (lum(col) / max(lum(color_veg), 0.01)) * 0.9, smoothstep(0.55, 0.9, kv) * 0.6);   // musgo en el centro de la mancha
+		col = mix(col, col * 0.55, kv * 0.8);                                   // tierra húmeda (más oscura)
+		col = mix(col, color_veg * (0.8 + rn * 0.4) * (lum(col) / max(lum(color_veg), 0.01)) * 0.9, smoothstep(0.5, 0.85, kv) * 0.75);   // musgo en el centro de la mancha
 		nn.xy *= 1.0 - kv * 0.5;
 	}
 

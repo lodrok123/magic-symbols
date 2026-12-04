@@ -20,8 +20,12 @@ func _escenario() -> void:
 	_dir = a[0] if a.size() > 0 else ProjectSettings.globalize_path("res://docs/capturas/cueva_suelo_lab")
 	var solo: Array = []
 	var final: Array = []
+	var limpio: bool = false       ## «limpio»: sin rótulo y sin titileo de las luces (para comparar pasos con tools/laminas_suelo_marcadas.py)
 	for arg in a:
-		if String(arg).begins_with("solo="):
+		if String(arg) == "limpio":
+			limpio = true
+			LuzTitila3D.activo = false
+		elif String(arg).begins_with("solo="):
 			for x in String(arg).substr(5).split(","):
 				solo.append(int(x))
 		elif String(arg).begins_with("final="):
@@ -57,6 +61,10 @@ func _escenario() -> void:
 		await avanzar(40)
 		for i in lista:
 			lab.call("aplicar", i)
+			if limpio:
+				var hud: Node = reglas.get_node_or_null("HudLuzCueva")
+				if hud != null:
+					(hud as CanvasLayer).visible = false
 			await avanzar(14)
 			await RenderingServer.frame_post_draw
 			var img: Image = root.get_viewport().get_texture().get_image()

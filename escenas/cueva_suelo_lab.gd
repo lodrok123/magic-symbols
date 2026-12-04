@@ -29,7 +29,9 @@ const BASE: Dictionary = {"base": 0, "escala": 4.6, "escala_alt": 6.9, "color_al
 	"color_plano": Color(0.30, 0.295, 0.29), "normal_fuerza": 1.0, "saturacion": 1.0, "tinte": Vector3(1, 1, 1), "brillo": 1.0, "quitar_naranja": 0.0,
 	"grietas": 0.0, "posterizar": 0.0, "rugosidad": 0.85, "especular": 0.5, "tierra_pared": 0.0, "roca_aflora": 0.0, "paso_liso": 0.0,
 	"grava_pared": 0.0, "musgo": 0.0, "color_musgo": Color(0.16, 0.26, 0.10), "humedad_agua": 0.0, "charcos": 0.0, "arena_borde": 0.0,
-	"color_arena": Color(0.55, 0.47, 0.36), "polvo_juntas": 0.0, "ondulacion": 0.0, "alt": "lajas"}
+	"color_arena": Color(0.55, 0.47, 0.36), "polvo_juntas": 0.0, "ondulacion": 0.0, "alt": "lajas", "pie_pared": 0.0, "pie_rincon": 1.2,
+	"color_pie": Color(0.30, 0.24, 0.18), "zona_paso": 0.0, "zona_humeda": 0.0, "zona_calida": 0.0, "orilla": 0.0, "veg_suelo": 0.0,
+	"color_veg": Color(0.17, 0.21, 0.10), "color_calido": Color(0.50, 0.36, 0.22)}
 
 const PRUEBAS: Array = [
 	{"n": 0, "tanda": "", "titulo": "Suelo actual (segunda tanda)", "suelo": {}},
@@ -119,11 +121,11 @@ const PRUEBAS: Array = [
 	# --- I · sobre la 43 (Pablo, 4/12: «vamos a probar con 43, desde la 43 integra» seis cosas, en este orden). Cada una HEREDA la anterior,
 	# así la lámina enseña cómo se va sumando. «hereda» = nº de prueba cuya suelo/extras/luz se toman primero.
 	{"n": 46, "tanda": "I", "hereda": 43, "titulo": "43 + 1 · Pie de las paredes integrado",
-		"suelo": {"pie_pared": 1.4, "pie_rincon": 1.5, "color_pie": Color(0.24, 0.18, 0.12)}, "extras": {"pie_pared": true}},
+		"suelo": {"pie_pared": 1.8, "pie_rincon": 1.6, "color_pie": Color(0.11, 0.08, 0.055)}, "extras": {"pie_pared": true}},
 	{"n": 47, "tanda": "I", "hereda": 46, "titulo": "+ 2 · Objetos asentados (contacto y enterrados)",
 		"extras": {"sombras_blob": true, "ssao_fuerte": true}},
 	{"n": 48, "tanda": "I", "hereda": 47, "titulo": "+ 3 · Zonas amplias (paso claro, rincón húmedo, tierra cálida)",
-		"suelo": {"zona_paso": 1.6, "zona_humeda": 1.4, "zona_calida": 1.5}},
+		"suelo": {"zona_paso": 1.0, "zona_humeda": 1.0, "zona_calida": 1.0}},
 	{"n": 49, "tanda": "I", "hereda": 48, "titulo": "+ 4 · Orilla húmeda estrecha y piedras sumergidas",
 		"suelo": {"humedad_agua": 0.0, "orilla": 0.55}, "extras": {"orilla_piedras": true}},
 	{"n": 50, "tanda": "I", "hereda": 49, "titulo": "+ 5 · Musgo y tierra húmeda bajo las plantas",
@@ -305,7 +307,7 @@ func _mascara_veg() -> void:
 		var nd: Node3D = a[0] as Node3D
 		var cx: float = nd.global_position.x * px_u
 		var cz: float = nd.global_position.z * px_u
-		var radio: float = (0.45 + rng.randf() * 0.35) * px_u
+		var radio: float = (0.8 + rng.randf() * 0.5) * px_u
 		var r2: int = int(ceil(radio * 1.6))
 		for j in range(-r2, r2 + 1):
 			for i in range(-r2, r2 + 1):
@@ -602,7 +604,7 @@ func _crear_pie_pared() -> void:
 			for k in range(n):
 				var d2: Vector2i = paredes[rng.randi() % paredes.size()]
 				var perp := Vector3(float(d2.y), 0, float(d2.x))
-				var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(d2.x), 0, float(d2.y)) * S * rng.randf_range(0.30, 0.48) \
+				var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(d2.x), 0, float(d2.y)) * S * rng.randf_range(0.12, 0.36) \
 					+ perp * rng.randf_range(-0.9, 0.9)
 				_poner(FRAGMENTOS[rng.randi() % FRAGMENTOS.size()], pos, rng.randf() * 360.0, -0.04)
 

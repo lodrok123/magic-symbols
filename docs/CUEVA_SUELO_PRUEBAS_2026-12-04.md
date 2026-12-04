@@ -123,6 +123,27 @@ Láminas en `C:\Users\pablo\Documents\magic-symbols\revision_cueva_suelo_2026-12
   roca.
 - Las zonas amplias apenas se aprecian con la luz de las antorchas dominando. Si se quieren más visibles, se suben `zona_*` en la prueba 48.
 
+### Láminas rehechas y capas corregidas (4/12, tras «no entiendo las láminas»)
+
+- **Qué fallaba:**
+  - La primera foto del paso a paso era el suelo antiguo, no la 43.
+  - Midiendo la diferencia entre fotos, los pasos 1, 3 y 5 no cambiaban casi nada. Las capas sí se aplicaban (comprobado con una prueba en
+    rojo y verde), pero, tras el aclarado y la desaturación de la 43, su color quedaba igual que el del suelo.
+- **Ahora:**
+  - pie de pared casi negro-pardo y más ancho, con los fragmentos arrimados a la cara del muro (antes quedaban dentro de la roca);
+  - paso central claramente más claro;
+  - depósitos cálidos más grandes;
+  - suelo bajo las plantas más oscuro y con musgo.
+  Cada paso cambia de verdad la imagen: el paso 3 cambia alrededor del 40 % de la imagen y los demás, entre el 1 y el 15 %.
+- **Láminas nuevas** en `C:\Users\pablo\Documents\magic-symbols\revision_cueva_suelo_2026-12-04\sobre_43_v2\`, hechas con
+  `tools/laminas_suelo_marcadas.py`:
+  - `01_partida_43.png`;
+  - `02`–`07_paso_N.png`: cada paso con lo nuevo rodeado en amarillo, comparado con el anterior;
+  - `08_todo_integrado_51.png`;
+  - `09_todo_frente_a_partida.png`.
+- **Qué no se marca:** el agua, la jugadora y las llamas, porque se mueven solas. Las capturas se hacen en modo `limpio` (sin rótulo y sin
+  titileo de las luces).
+
 ## Pendiente
 
 - Llevar la elegida al suelo de verdad. Hoy solo existe en esta escena de prueba.
