@@ -82,6 +82,55 @@ const COLOR_TALUD_MEDIO: Color = Color(0.56, 0.50, 0.40)
 const COLOR_TALUD_FONDO: Color = Color(0.40, 0.38, 0.33)
 
 
+## ── ORILLA EN U (4/12/2026; Pablo: «Haz U en la orilla»; «la orilla es lo único débil que tenemos ahora mismo en el agua») ──
+## Antes el perfil eran dos tramos rectos: la playa arrancaba ENTRANTE u DENTRO de la casilla de tierra, 1,2 cm sobre su cara, y bajaba a la línea de agua; el talud seguía recto
+## hasta el lecho. Con una playa corta (perfil «roca» de la cueva) cruzaba la cara del bloque antes del canto: dos superficies a < 1 cm que la tarjeta no ordenaba (parpadeo en
+## dientes, PruebaCuevaTerrafinaLuz). Ahora es UNA curva continua por orilla, media U: sale del canto horizontal (como el suelo, sin montarse sobre él), baja a la línea de agua
+## y luego al lecho, donde llega horizontal. Dos tramos de Hermite (canto → línea de agua, línea de agua → pie) con la pendiente de la línea de agua igual a la media
+## armónica de las de los dos tramos: nunca sube ni hace escalón. `ORILLA_U = false` = el perfil de dos tramos rectos de antes.
+static var ORILLA_U: bool = true
+const U_PASOS_PLAYA: int = 4          ## segmentos de la playa (canto → línea de agua)
+const U_PASOS_TALUD: int = 6          ## segmentos del talud (línea de agua → pie): más que la playa, su curva al pie es más cerrada
+const U_ELEVA: float = 0.002          ## la curva sale 2 mm sobre la cara del bloque, en el mismo canto (tapa la arista sin solaparse con la cara)
+
+
+## Perfil de una orilla: [playa, talud]. playa = Array de Vector2 (distancia fuera del canto, y); talud = Array de [Vector2, Color]. `a` = distancia de la línea de
+## agua al canto, `d_toe` = la del pie del talud. Con ORILLA_U la curva en U; si no, los dos tramos rectos de antes.
+static func perfil(a: float, d_toe: float, y_alto: float, y_agua: float, y_bajo: float) -> Array:
+	var y_linea: float = y_agua - 0.012
+	var colores: Array = [COLOR_TALUD_ALTO, COLOR_TALUD_MEDIO, COLOR_TALUD_FONDO]
+	if not ORILLA_U:
+		var talud_v: Array = []
+		var pts: Array = [Vector2(a, y_linea), Vector2((a + d_toe) * 0.5, lerpf(y_linea, y_bajo, 0.5)), Vector2(d_toe, y_bajo + 0.01)]
+		for k in 3:
+			talud_v.append([pts[k], colores[k]])
+		return [[Vector2(-ENTRANTE, y_alto + ELEVA_ARRANQUE), Vector2(a * 0.5, lerpf(y_alto, y_linea, 0.3)), Vector2(a, y_linea)], talud_v]
+	var y0: float = y_alto + U_ELEVA
+	var y2: float = y_bajo + 0.01
+	var a_: float = maxf(a, 0.02)
+	var d_: float = maxf(d_toe, a_ + 0.05)
+	var s1: float = (y_linea - y0) / a_
+	var s2: float = (y2 - y_linea) / (d_ - a_)
+	var m: float = 2.0 * s1 * s2 / (s1 + s2) if (s1 + s2) < -1e-6 else 0.0     # media armónica (las dos pendientes son negativas)
+	var playa: Array = []
+	for i in range(U_PASOS_PLAYA + 1):
+		var t: float = float(i) / U_PASOS_PLAYA
+		playa.append(Vector2(a_ * t, _hermite(y0, 0.0, y_linea, m, a_, t)))
+	var talud: Array = []
+	for i in range(U_PASOS_TALUD + 1):
+		var t2: float = float(i) / U_PASOS_TALUD
+		var c: Color = colores[0].lerp(colores[1], t2 * 2.0) if t2 < 0.5 else colores[1].lerp(colores[2], t2 * 2.0 - 1.0)
+		talud.append([Vector2(lerpf(a_, d_, t2), _hermite(y_linea, m, y2, 0.0, d_ - a_, t2)), c])
+	return [playa, talud]
+
+
+## Hermite cúbico de y0 (pendiente m0) a y1 (pendiente m1) a lo largo de `ancho` u, en t ∈ [0, 1].
+static func _hermite(y0: float, m0: float, y1: float, m1: float, ancho: float, t: float) -> float:
+	var t2: float = t * t
+	var t3: float = t2 * t
+	return (2.0 * t3 - 3.0 * t2 + 1.0) * y0 + (t3 - 2.0 * t2 + t) * ancho * m0 + (-2.0 * t3 + 3.0 * t2) * y1 + (t3 - t2) * ancho * m1
+
+
 ## ¿Se aplica al nivel? (interruptor global y excepciones explícitas; ya NO depende del estilo ni del nombre)
 static func aplica_a(nivel: String) -> bool:
 	return activa and not EXCEPCIONES.has(nivel)
@@ -216,32 +265,22 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 			var e: float = talud_k * (0.75 + 0.5 * n2) * (0.4 + 0.6 * f)
 			var d_toe: float = minf(a + e, tope)
 			a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a
-			var y_linea: float = y_agua - 0.012
-			# (distancia fuera del canto, y)
-			var playa: Array = [
-				Vector2(-ENTRANTE, y_alto + ELEVA_ARRANQUE),
-				Vector2(a * 0.5, lerpf(y_alto, y_linea, 0.3)),
-				Vector2(a, y_linea),
-			]
-			var talud: Array = [
-				Vector2(a, y_linea),
-				Vector2((a + d_toe) * 0.5, lerpf(y_linea, y_bajo, 0.5)),
-				Vector2(d_toe, y_bajo + 0.01),
-			]
-			var colores: Array = [COLOR_TALUD_ALTO, COLOR_TALUD_MEDIO, COLOR_TALUD_FONDO]
-			var pf: Array = []     # [posición, normal inicial, uv2]
-			for q in playa:
+			# (distancia fuera del canto, y): la media U de esta orilla (ver `perfil`)
+			var pu: Array = perfil(a, d_toe, y_alto, y_agua, y_bajo)
+			var pf: Array = []     # [posición, uv2]
+			for q in pu[0]:
 				var qq: Vector2 = q
 				var pos: Vector3 = centro + hacia * qq.x + Vector3.UP * qq.y
 				var fuera: float = maxf(qq.x, 0.0)
 				pf.append([pos, Vector2(-v.x, -v.y) * 2.0 * fuera])
-			var pt: Array = []
-			for k in range(talud.size()):
-				var qq2: Vector2 = talud[k]
-				pt.append([centro + hacia * qq2.x + Vector3.UP * qq2.y, colores[k]])
+			var pt: Array = []     # [posición, color]
+			for q2 in pu[1]:
+				var qq2: Vector2 = q2[0]
+				pt.append([centro + hacia * qq2.x + Vector3.UP * qq2.y, q2[1]])
 			if not pf_prev.is_empty():
-				for j in range(2):
+				for j in range(pf.size() - 1):
 					tris += _quad(st_playa, pf_prev[j], pf[j], pf[j + 1], pf_prev[j + 1], hacia, false)
+				for j in range(pt.size() - 1):
 					tris += _quad(st_talud, pt_prev[j], pt[j], pt[j + 1], pt_prev[j + 1], hacia, true)
 			pf_prev = pf
 			pt_prev = pt
@@ -303,11 +342,12 @@ static func _esquina_redonda(st_playa: SurfaceTool, st_talud: SurfaceTool, punta
 	var e: float = talud_k * (0.75 + 0.5 * n2)
 	var d_toe: float = minf(a + e, tope)
 	a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a
-	var y_linea: float = y_agua - 0.012
-	# (distancia desde la esquina, y): como en `construir`, pero la playa arranca EN la esquina (un arco de radio −ENTRANTE se doblaría sobre sí mismo).
-	var playa: Array = [Vector2(0.0, y_alto + ELEVA_ARRANQUE), Vector2(a * 0.5, lerpf(y_alto, y_linea, 0.3)), Vector2(a, y_linea)]
-	var talud: Array = [Vector2(a, y_linea), Vector2((a + d_toe) * 0.5, lerpf(y_linea, y_bajo, 0.5)), Vector2(d_toe, y_bajo + 0.01)]
-	var colores: Array = [COLOR_TALUD_ALTO, COLOR_TALUD_MEDIO, COLOR_TALUD_FONDO]
+	# (distancia desde la esquina, y): el mismo perfil que los tramos (`perfil`), pero la playa arranca EN la esquina (con el perfil de antes, un arco de radio
+	# −ENTRANTE se doblaría sobre sí mismo).
+	var pu: Array = perfil(a, d_toe, y_alto, y_agua, y_bajo)
+	var playa: Array = []
+	for q in pu[0]:
+		playa.append(Vector2(maxf((q as Vector2).x, 0.0), (q as Vector2).y))
 	var tris: int = 0
 	var pf_prev: Array = []
 	var pt_prev: Array = []
@@ -320,13 +360,14 @@ static func _esquina_redonda(st_playa: SurfaceTool, st_talud: SurfaceTool, punta
 			var qq: Vector2 = q
 			pf.append([punta + dir * qq.x + Vector3.UP * qq.y, Vector2(-dir.x, -dir.z) * 2.0 * maxf(qq.x, 0.0)])
 		var pt: Array = []
-		for k in range(talud.size()):
-			var qq2: Vector2 = talud[k]
-			pt.append([punta + dir * qq2.x + Vector3.UP * qq2.y, colores[k]])
+		for q2 in pu[1]:
+			var qq2: Vector2 = q2[0]
+			pt.append([punta + dir * qq2.x + Vector3.UP * qq2.y, q2[1]])
 		if not pf_prev.is_empty():
 			var medio: Vector3 = (dir + dir_prev).normalized()
-			for j in range(2):
+			for j in range(pf.size() - 1):
 				tris += _quad(st_playa, pf_prev[j], pf[j], pf[j + 1], pf_prev[j + 1], medio, false)
+			for j in range(pt.size() - 1):
 				tris += _quad(st_talud, pt_prev[j], pt[j], pt[j + 1], pt_prev[j + 1], medio, true)
 		pf_prev = pf
 		pt_prev = pt
@@ -344,9 +385,14 @@ static func _rincon_redondo(st_playa: SurfaceTool, st_talud: SurfaceTool, punta:
 	var n2: float = clampf(ruido.get_noise_2d(punta.x + 91.7, punta.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
 	var d_toe: float = minf(a + talud_k * (0.75 + 0.5 * n2), tope)
 	a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a
-	var y_linea: float = y_agua - 0.012
-	var playa: Array = [[0.0, y_alto + ELEVA_ARRANQUE], [a * 0.5, lerpf(y_alto, y_linea, 0.3)], [a, y_linea]]
-	var talud: Array = [[a, y_linea, COLOR_TALUD_ALTO], [(a + d_toe) * 0.5, lerpf(y_linea, y_bajo, 0.5), COLOR_TALUD_MEDIO], [d_toe, y_bajo + 0.01, COLOR_TALUD_FONDO]]
+	# Los anillos son los puntos del mismo perfil que los tramos (`perfil`): [distancia, y] en la playa y [distancia, y, color] en el talud.
+	var pu: Array = perfil(a, d_toe, y_alto, y_agua, y_bajo)
+	var playa: Array = []
+	for q in pu[0]:
+		playa.append([maxf((q as Vector2).x, 0.0), (q as Vector2).y])
+	var talud: Array = []
+	for q2 in pu[1]:
+		talud.append([(q2[0] as Vector2).x, (q2[0] as Vector2).y, q2[1]])
 	var hacia: Vector3 = (v - w).normalized()
 	var tris: int = 0
 	for parte in [[st_playa, playa, false], [st_talud, talud, true]]:

@@ -124,6 +124,46 @@ func _initialize() -> void:
 		var n_desp: Array = _arena(desp["malla"], nivel)
 		_ok("4 (agua a %.3f) el rincón del agua gana arena en arco" % nivel, n_desp[0] > n_antes[0], "%d → %d puntos" % [n_antes[0], n_desp[0]])
 		_ok("4 (agua a %.3f) la esquina de tierra ya no se recoge" % nivel, n_desp[1] > n_antes[1], "%d → %d puntos" % [n_antes[1], n_desp[1]])
+	# 5. ORILLA EN U (4/12): el perfil de cada orilla, con playa muy corta (roca de la cueva) y ancha (playa del bosque).
+	for caso in [["corta (cueva)", 0.03, 0.40], ["media", 0.30, 0.80], ["ancha (bosque)", 0.88, 1.06]]:
+		var pu: Array = OrillaNatural.perfil(float(caso[1]), float(caso[2]), 1.035, 0.995, 0.095)
+		var pts: Array = []
+		for q in pu[0]:
+			pts.append(q)
+		for q2 in pu[1]:
+			pts.append(q2[0])
+		var baja: bool = true
+		var dentro: bool = false
+		var salto: float = 0.0
+		var pend_prev: float = 0.0
+		for i in range(1, pts.size()):
+			var p0: Vector2 = pts[i - 1]
+			var p1: Vector2 = pts[i]
+			if p1.y > p0.y + 1e-5:
+				baja = false
+			if p1.x - p0.x > 1e-5:
+				var pend: float = (p1.y - p0.y) / (p1.x - p0.x)
+				if i > 1:
+					salto = maxf(salto, absf(pend - pend_prev))
+				pend_prev = pend
+		for q in pts:
+			if (q as Vector2).x < -1e-5:
+				dentro = true
+		var ini: Vector2 = pts[0]
+		var seg: Vector2 = pts[1]
+		var fin: Vector2 = pts[pts.size() - 1]
+		var ante: Vector2 = pts[pts.size() - 2]
+		_ok("5 U %s: baja siempre, sale del canto (x=0, sobre la cara) y no entra en el bloque" % caso[0], baja and not dentro and absf(ini.x) < 1e-5 and ini.y >= 1.035, "inicio %s" % str(ini))
+		# Pendiente media de cada segmento: la de salida (primero) y la de llegada (último) son mucho menores que la más empinada (la curva se redondea en los dos extremos).
+		var maxima: float = 0.0
+		for i in range(1, pts.size()):
+			var d: Vector2 = (pts[i] as Vector2) - (pts[i - 1] as Vector2)
+			if d.x > 1e-5:
+				maxima = maxf(maxima, -d.y / d.x)
+		var sal: float = (ini.y - seg.y) / maxf(seg.x - ini.x, 1e-4)
+		var lle: float = (ante.y - fin.y) / maxf(fin.x - ante.x, 1e-4)
+		_ok("5 U %s: sale y llega redondeada (pendiente en los extremos < 45 %% de la máxima)" % caso[0], sal < maxima * 0.45 and lle < maxima * 0.45,
+				"salida %.2f · llegada %.2f · máxima %.2f" % [sal, lle, maxima])
 	OrillaNatural.ESQUINAS_REDONDAS = true
 	print("FALLOS: %d" % fallos)
 	quit(1 if fallos > 0 else 0)
