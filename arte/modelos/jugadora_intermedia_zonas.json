@@ -1,7 +1,18 @@
 {
+	"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde": [
+		"capa_larga_int",
+		"capa_roja_v2_int",
+		"capelina_campana_int",
+		"capucha_verde_int"
+	],
 	"pelo_fuera_capa_larga+capelina_campana+capucha_verde": [
 		"capa_larga_int",
 		"capelina_campana_int",
+		"capucha_verde_int"
+	],
+	"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde": [
+		"capa_larga_int",
+		"capa_roja_v2_int",
 		"capucha_verde_int"
 	],
 	"pelo_fuera_capa_larga+capucha_verde": [
@@ -11,9 +22,17 @@
 	"pelo_fuera_capa_larga": [
 		"capa_larga_int"
 	],
-	"pelo_fuera_capa_larga+capelina_campana": [
+	"pelo_fuera_capa_larga+capa_roja_v2": [
 		"capa_larga_int",
+		"capa_roja_v2_int"
+	],
+	"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana": [
+		"capa_larga_int",
+		"capa_roja_v2_int",
 		"capelina_campana_int"
+	],
+	"pelo_fuera_capa_roja_v2": [
+		"capa_roja_v2_int"
 	],
 	"pelo_fuera_capucha_verde": [
 		"capucha_verde_int"
@@ -23,6 +42,23 @@
 		"capucha_verde_int"
 	],
 	"pelo_fuera_capelina_campana": [
+		"capelina_campana_int"
+	],
+	"pelo_fuera_capa_larga+capelina_campana": [
+		"capa_larga_int",
+		"capelina_campana_int"
+	],
+	"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde": [
+		"capa_roja_v2_int",
+		"capelina_campana_int",
+		"capucha_verde_int"
+	],
+	"pelo_fuera_capa_roja_v2+capucha_verde": [
+		"capa_roja_v2_int",
+		"capucha_verde_int"
+	],
+	"pelo_fuera_capa_roja_v2+capelina_campana": [
+		"capa_roja_v2_int",
 		"capelina_campana_int"
 	]
 }

@@ -24,11 +24,12 @@ extends Node3D
 ## R quita/pone la ropa por defecto; 5 = cámara del juego (ortográfica, tamaño 6, picado 30°).
 ##
 ## Teclas: 1 lateral · 2 frente · 3 desde arriba · 4 3/4 · 5 cámara del juego · R ropa · Espacio pausa · S esqueleto · rueda = zoom · arrastrar = orbitar
-## Abrir: laboratorios/LabHumanoide3D.tscn y F6 (arranca con jugadora_base; LabGrandmaster3D.tscn arranca con el grandmaster).
+## Abrir: laboratorios/LabHumanoide3D.tscn y F6 (arranca con jugadora_intermedia desde el 3/12, antes jugadora_base; LabGrandmaster3D.tscn arranca con el grandmaster).
 
 ## Personajes humanoides y su alto en el juego (igual que ALTO_PJ de prueba_test2.gd, para que las velocidades sean las del juego).
 const PERSONAJES: Dictionary = {
 	"chibi_elf": 1.0, "elfo_base": 1.0, "alchemist_elf": 0.95, "bookseller_chibi": 0.95, "goblin_warrior_chibi": 0.85, "goblin_archer_chibi": 0.85, "goblin_base": 0.85, "marimanta": 0.8,"goblin_asesino": 0.85, "jugadora_base": 1.0,
+	"jugadora_intermedia": 1.0,              # 3/12: la jugadora del juego (proporción intermedia), para afinar su postura (Pj3D.POSTURAS)
 	"ranger_human": 1.1, "grandmaster": 1.0, "woodland_wanderer": 1.0, "woodland_wanderer_v1": 1.0, "woodland_wanderer_orig": 1.0,
 	"tendera_sumicio": 1.06, "dona_comba": 1.06, "anciano_sumicio": 1.06,
 	"wanderer_sumicio": 1.06, "mira_sumicio": 1.16,

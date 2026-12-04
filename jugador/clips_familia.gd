@@ -236,6 +236,18 @@ const FUENTES: Dictionary = {
 		{"ruta": "res://arte/modelos/goblin_warrior_chibi.glb", "referencia": "Idle", "clips": {
 			"hit": "SlapReaction", "death": "Die", "drowning": "Drowning",
 		}},
+		# 1/12 (Pablo: «busca en el repositorio de mixamo si hay algún ataque tipo puñalada», con un vídeo de estocada a fondo con las dos manos):
+		# arte/meshy/asesino_mixamo_clips.glb, del espejo Linzhan/Mixamo-Animations-Characters (para el juego se bajan de mixamo.com) con
+		# herramientas/mixamo_clips_a_glb.gd. Sin pistas de dedos (dedos_reposo): las manos se quedan en el puño de Pj3D.MANO_RELAJADA.
+		#   estocada          Double_Dagger_Stab: guardia, zancada y las DOS dagas hacia delante a la vez (la de la referencia)
+		#   estocada_zancada  Standing_Torch_Melee_Attack_Stab: zancada más honda, pero clava con un solo brazo (alternativa)
+		#   idle_cuchillo     Knife_Idle: guardia con cuchillo en agarre invertido (alternativa al idle)
+		#   asesinato         Stealth_Assassination_2: asesinato por la espalda, 7 s (para el acecho)
+		{"ruta": "res://arte/meshy/asesino_mixamo_clips.glb", "referencia": "Knife_Idle",
+			"centrar": ["Knife_Idle", "Double_Dagger_Stab", "Standing_Torch_Melee_Attack_Stab"], "dedos_reposo": ["Left", "Right"], "clips": {
+			"estocada": "Double_Dagger_Stab", "estocada_zancada": "Standing_Torch_Melee_Attack_Stab",
+			"idle_cuchillo": "Knife_Idle", "asesinato": "Stealth_Assassination_2",
+		}},
 	],
 }
 

@@ -1,0 +1,29 @@
+VESTUARIO JUGADORA INTERMEDIA — v1
+Generado con image_gen integrada. Base: jugadora_intermedia_base_descalza_v1.png.
+Las imágenes aisladas conservan el encuadre para facilitar el encaje visual. El encaje de mallas y los huecos deberán comprobarse tras generar el 3D.
+
+01_base_vestida.png
+Referencia: ../jugadora_intermedia_base_descalza_v1.png
+Same character, same proportions and exactly the same A-pose as the reference image, now wearing a simple adventurer outfit over her body: a cream long-sleeve shirt with a small open collar, sleeves close to the arms and gathered at the wrists; dark olive-green fitted trousers with a high waist; brown leather knee boots with a folded cuff and one small buckle strap, the trousers tucked into the boots. No vest, no belt, no tunic, no cloak, no hood, no gloves, no pouches, no props. The clothes follow the body closely with a little thickness, no loose or hanging fabric. Bare hands, bare neck and head unchanged. Full body, front view, plain light grey background, soft even lighting.
+
+02_conjunto_solo.png
+Referencia: 01_base_vestida.png
+The same shirt, trousers and boots alone, worn by an invisible body: same A-pose, same size and same position as the reference image, but with NO head, NO hair, NO hands and NO skin at all. The collar, the two cuffs and the waist are open and hollow, showing the inside of the fabric. Shirt tucked into the trousers, trousers tucked into the boots, one continuous outfit. Nothing else in the image. Front view, plain light grey background, soft even lighting.
+Keep the identical canvas framing and exact garment positions; leave the former head and hands areas empty gray. No mannequin, no body, no stand or hanger. The waist opening is inside the assembled tucked outfit, do not separate the pieces or expose a gap at the waist.
+
+03_tunica_puesta.png
+Referencia: 01_base_vestida.png
+Same character, same outfit and exactly the same A-pose as the reference image, now also wearing a forest-green sleeveless TUNIC over the shirt: it starts at the shoulders with a V neck, is cinched at the waist by a slim brown leather belt with a small brass buckle, and flares to mid-thigh with side slits up to the hip; cream trim along the neck and the hem, with a small embroidered leaf motif on the chest and on the front of the hem. NO SLEEVES: the cream shirt sleeves stay visible. No cloak, no hood, no pouches, no props. Full body, front view, plain light grey background, soft even lighting.
+Keep the identical character face, head, body proportions, pose, canvas framing, boots, trousers, shirt collar and gathered shirt cuffs of the reference. Tunic is a separate outer sleeveless garment with armholes, fitted over the cream shirt. No added decorations beyond requested trim and small leaf motifs.
+
+04_tunica_sola.png
+Referencia: 03_tunica_puesta.png
+The same green tunic with its belt alone, worn by an invisible body: same A-pose, same size and same position as the reference image, with NO head, NO arms, NO legs, NO shirt, NO trousers and NO skin. The neck, the two armholes and the bottom are open and hollow, showing the inside of the fabric. Nothing else in the image. Front view, plain light grey background, soft even lighting.
+Keep the identical canvas dimensions and framing and EXACT tunic silhouette, size, position, dark forest-green fabric, cream V-neck and hem trim, small leaf motif on chest and front hem, side slits and brown belt with brass buckle. Remove the cream shirt collar and all cream sleeves entirely, and remove boots too. Only the sleeveless tunic and its belt remain, floating in their original location with empty gray space where the character's head, arms and legs used to be. No mannequin, no hanger, no stand, no text. Show hollow dark green fabric interior through the neck and armholes; do not fill holes with skin or shirt.
+
+MESHY — CONJUNTO SOLO (02_conjunto_solo.png)
+adventurer outfit alone, cream long-sleeve shirt, olive green trousers, brown leather knee boots, hollow clothing without a body, A-pose, game asset
+
+MESHY — TÚNICA SOLA (04_tunica_sola.png)
+green sleeveless tunic with belt alone, side slits, cream trim, leaf embroidery, hollow clothing without a body, game asset
+

@@ -673,6 +673,36 @@ def rellenar_pliegue(o: bpy.types.Object, cfg: dict, ids: list, vecinos: list, e
     return movidos
 
 
+def abombar(o: bpy.types.Object, cfg: dict) -> int:
+    """3/12 (Pablo, capucha de la capa roja: «que tenga un abombado como la otra, parece aplastada»). MEDIDO: la espalda de la capucha quedaba en y 0,15,
+    por DENTRO de la nuca (0,176); la de la capelina verde, en 0,21. Lo que está por detrás de `yc` se aleja de `yc` por `k` (solo en Y, hacia atrás), con una
+    rampa en altura de `z0` (nada: el cuello y la esclavina no cambian) a `z1` (todo). `k` puede ser un número o nudos [[z, k], ...] (k por alturas, a tramos
+    rectos; fuera de los nudos, el del extremo): la capelina verde abulta más arriba. Devuelve cuántos vértices se movieron."""
+    yc, z0, z1 = float(cfg["yc"]), float(cfg["z0"]), float(cfg["z1"])
+    nudos = cfg["k"] if isinstance(cfg["k"], list) else [[z0, float(cfg["k"])]]
+
+    def k_en(z: float) -> float:
+        if z <= nudos[0][0]:
+            return float(nudos[0][1])
+        for (za, ka), (zb, kb) in zip(nudos, nudos[1:]):
+            if z <= zb:
+                return float(ka) + (float(kb) - float(ka)) * (z - za) / (zb - za)
+        return float(nudos[-1][1])
+
+    inv = o.matrix_world.inverted()
+    movidos = 0
+    for v in o.data.vertices:
+        p = o.matrix_world @ v.co
+        if p.y <= yc or p.z <= z0:
+            continue
+        t = suave((p.z - z0) / (z1 - z0))
+        p.y = yc + (p.y - yc) * (1.0 + (k_en(p.z) - 1.0) * t)
+        v.co = inv @ p
+        movidos += 1
+    o.data.update()
+    return movidos
+
+
 def suave(t: float) -> float:
     t = max(0.0, min(1.0, t))
     return t * t * (3.0 - 2.0 * t)
@@ -692,6 +722,9 @@ def pesos_brazo(p: Vector, cfg: dict) -> float:
         # 12/11 (manga corta del chaleco del loberno): al revés que en la capa, el peso de brazo SUBE con la altura (de nada en z_sube0 a todo en z_sube1): la
         # manga que cubre el hombro acompaña al brazo; el costado del chaleco, no.
         t_alto = suave((p.z - float(cfg["z_sube0"])) / (float(cfg["z_sube1"]) - float(cfg["z_sube0"])))
+        if "z_baja0" in cfg:
+            # 3/12 (capa roja nueva): con las dos rampas, el peso de brazo vive en una FRANJA: sube hasta la esclavina y baja antes del cuello y la capucha.
+            t_alto *= 1.0 - suave((p.z - float(cfg["z_baja0"])) / (float(cfg["z_baja1"]) - float(cfg["z_baja0"])))
     else:
         t_alto = 1.0 - suave((p.z - float(cfg["z_baja0"])) / (float(cfg["z_baja1"]) - float(cfg["z_baja0"])))
     return float(cfg["peso"]) * t_lat * t_alto
@@ -1238,6 +1271,8 @@ def main() -> None:
         punta_ids = detectar_punta(o, corte, ids, vecinos) if corte is not None and "punta" in corte else set()
         if "nivela_borde" in c:
             nivelar_borde(o, c["nivela_borde"], ids, punta_ids)
+        if "abombar" in c:
+            print("ABOMBAR %s: %d vértices hacia atrás" % (nombre, abombar(o, c["abombar"])))
         # El casco se mide solo con los vértices de la cabeza y el pelo (peso de Head): por encima de HULL_Z_MIN también están los hombros y los brazos.
         g_cabeza = base.vertex_groups["mixamorig_Head"].index
         verts_cabeza = [verts_b[v.index] for v in base.data.vertices if any(g.group == g_cabeza and g.weight > 0.5 for g in v.groups)]

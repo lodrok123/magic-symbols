@@ -1,0 +1,79 @@
+LOOT Y SÍNTESIS — PROTOTIPO DEL 1/12/2026
+
+Abrir ../PROTOTIPO_LOOT_SINTESIS_2026-12-01.html. Funciona sin servidor,
+conexión ni dependencias. Los datos se incluyen en el propio HTML.
+
+Inventario: todos los objetos del catálogo actual, sus fuentes, las recetas
+que los producen o exigen como ancla y su asignación propuesta de loot.
+Las tablas *_actual.tsv son copias de las fuentes existentes, no propuestas.
+No se afirma que un objeto sin fuente tabulada sea inaccesible por código.
+El inventario detallado de modelos/escenas sigue en el catálogo del 30/11.
+
+CUATRO LISTAS
+loot_bosque_enemigos.tsv / loot_bosque_suelo.tsv
+loot_ruinas_enemigos.tsv / loot_ruinas_suelo.tsv
+
+Enemigos: subtabla por especie; oro independiente, material ponderado.
+Las especies son una propuesta de población, no una confirmación de los
+enemigos presentes en cada mapa. No sustituir las recompensas de jefes
+con estas listas de enemigos comunes. El gólem de ruinas representa al
+enemigo normal; el jefe debe mantener su premio explícito.
+Suelo: una recogida siempre da material. La densidad y ubicación se
+afinarán al integrar con el generador. No engloba jarrones ni cofres.
+Las variantes que requieren fuego, agua u otra reacción permanecen en
+sus fuentes de transformación actuales; no aparecen como recogida base.
+
+EPICOS Y LEGENDARIOS
+recompensas_fijas.tsv conserva todos los objetos de esas calidades y sus
+fuentes actuales. Ninguno entra en las cuatro listas aleatorias. Tampoco
+entran glifos, ropa ni mejoras. Los cofres épicos y legendarios deberán
+recibir da=/glifo= explícitos al integrarlos; no se reasignan aquí.
+
+MEZCLAS
+El prototipo replica suma de etiquetas por potencia, anclas, ingredientes
+elegidos, cobro de oro, taller y topes de mejoras. La sugerencia evita
+épicos y legendarios salvo ancla, igual que Sintesis.sugerir.
+Todas las recetas están visibles para estudiar el sistema. No simula
+historia, desbloqueos, capacidad/pilas, equipamiento ni efectos en combate.
+Los materiales del botón de laboratorio son artificiales y no son loot.
+Para recetas con materiales raros hay que seleccionarlos a propósito.
+Los lanzables pendientes se identifican; fabricarlos no implementa su uso.
+
+AFINAR
+Editar nucleo/datos/loot_biomas_prototipo.tsv, la fuente persistente.
+Las copias de esta carpeta se regeneran; no editar sus pesos directamente.
+Ejecutar desde la raíz:
+  node tools/prototipo_loot_sintesis.cjs
+  node tools/prueba_loot_sintesis.cjs
+
+VALIDACION
+1.405 comprobaciones de IDs, rarezas excluidas, probabilidades, semilla,
+recetas, consumo, oro, anclas, topes y controladores del HTML con DOM de
+prueba. No se ha revisado visualmente: el navegador disponible bloqueó
+file://. No se han modificado datos activos del juego ni partidas.
+
+REVISION DE OBTENCION Y MYSTRALIA
+La tabla de loot incorpora fuente_obtencion y fuentes_actuales. El inventario
+sitúa la fuente tras el nombre e incluye fuentes.tsv, recetas, tiendas y tablas
+de botín. Se distinguen las recogidas propuestas de las fuentes existentes.
+
+Cada especie tiene dos filas adicionales, subcanal vida y tinta: 72 filas en
+total. Son recursos de Botin3D, NO objetos de objetos.tsv, pociones o tónicos.
+No se deben pasar esas filas a Botin.tirar ni convertirlas en objetos de bolsa.
+La tabla muestra la probabilidad efectiva según vida y curación pendiente.
+El peso 0,25 de vida representa el techo: la fórmula dinámica decide la tirada.
+Tinta: base 6 normal / 10 grande, +4 por debilidad O reacción, una sola vez.
+La simulación aproxima grande = gólem; el juego usa masa >= 2 o elemental.
+
+Se revisó MEJORAS_HECHIZOS_MYSTRALIA_2026-11-22.md apartado 11 y el código
+actual de Combate3D._soltar_recogibles. La curva de vida, las gotas de tinta,
+la curación pendiente y el respeto de barras llenas ya están implementados
+en Godot; se trasladan al laboratorio, sin volver a añadir premios al juego.
+La economía no se altera por vida/tinta, y usa su propio flujo de semilla.
+
+En el simulador los recursos quedan pendientes hasta pulsar Recoger. Todos
+se consideran accesibles; con la barra llena permanecen en el suelo. Caducar
+simula manualmente 8 segundos. No hay reloj ni combate espacial en el HTML.
+Se informa de lo recuperado y del exceso perdido; no se transforma en oro.
+La mejora tomada de Mystralia es contar recursos pendientes y evitar la
+competencia entre economía y recuperación. Los premios fijos se mantienen.

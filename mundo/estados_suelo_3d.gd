@@ -70,6 +70,9 @@ signal germino(c: Vector2i)
 ## Acciones nuevas (B3): «sopla» (viento), «escombro» (tierra), «descarga» (rayo). Una acción sin fila (la «tierra» a secas) no hace nada, como siempre.
 ## Una regla nueva es una fila nueva; ningún estado sabe de los demás.
 const TRANSICIONES: Array = [
+	# 2/12/2026 (regla de Pablo: el agua lava el veneno y la baba): el agua sobre una casilla PEGAJOSA quita la baba y la deja mojada. Va PRIMERA (gana la primera fila que encaja) y con `sin: helada`
+	# para que la helada siga siendo «ya helada: nada». Una casilla pegajosa Y mojada se lava en vez de helarse (la primera agua es el lavado); una pegajosa y quemada no suelta vapor.
+	{"accion": "agua", "con": "pegajosa", "sin": "helada", "quita": ["pegajosa"], "pone": ["mojada"], "efecto": "", "rotulo": "lavado"},
 	{"accion": "agua", "con": "helada", "sin": "", "quita": [], "pone": [], "efecto": ""},                     # ya helada: nada
 	{"accion": "agua", "con": "mojada", "sin": "", "quita": ["mojada"], "pone": ["helada"], "efecto": ""},     # dos aguas hielan
 	{"accion": "agua", "con": "quemada", "sin": "", "quita": [], "pone": ["mojada", "vapor"], "efecto": "vapor", "rotulo": "vapor"},   # B3: el agua sobre lo quemado humea (la quemada se queda: eso lo decide su reloj)

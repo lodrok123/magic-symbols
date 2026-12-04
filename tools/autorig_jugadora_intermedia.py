@@ -20,6 +20,9 @@ from mathutils import Quaternion, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from autorig_tendera import riggear  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "herramientas" / "rig"))
+import espinilla_intermedia  # noqa: E402
+import muslos_intermedia  # noqa: E402
 
 
 # Articulaciones medidas sobre la malla decimada (centro de cada sección por alturas y a lo largo del brazo), alto 1,0 y pies en z = 0.
@@ -76,7 +79,10 @@ def encajar(huesos, pre):
     return pos
 
 
-tocados = {"costado": 0, "hombro": 0}
+tocados = {"costado": 0, "hombro": 0, "rodilla": 0}
+# Media banda (en alto 1,0) de la mezcla muslo/espinilla alrededor del hueso de la rodilla. Probado el 3/12 en Blender: ±0,03 dejaba una arruga marcada sobre la
+# rodilla a 50° vista de frente; ±0,04 la suaviza y la pierna sigue partiendo por la rodilla.
+RODILLA_BANDA = 0.04
 
 
 def _quitar(w, fuera, repuesto):
@@ -102,12 +108,26 @@ def ajustar(p, color, w, pre):
     if (p.z < 0.735 or (p.z < 0.750 and x > 0.045)) and (pre + "Head") in w:
         tocados["hombro"] += 1
         w = _quitar(w, lambda n: n == pre + "Head" or n == "headfront", pre + "Spine2")
+    # c) RODILLA (3/12, Pablo: «el ángulo de inclinación de la rodilla es poco natural ya que gira la pierna en U»): los pesos del donante chibi, deformados a
+    # estas piernas largas, mezclaban muslo y espinilla del 20 % al 34 % del alto (24 cm a 1,7) con el punto medio 1,5 cm bajo el hueso: al doblar, media
+    # espinilla seguía al muslo y la pierna se curvaba entera. Se reparte lo que tienen entre los dos en una banda de ±RODILLA_BANDA centrada en el hueso.
+    if 0.12 < p.z < 0.45:
+        lado = "Left" if p.x > 0 else "Right"
+        muslo, espinilla = pre + lado + "UpLeg", pre + lado + "Leg"
+        tot = w.get(muslo, 0.0) + w.get(espinilla, 0.0)
+        if tot > 0.02:
+            tocados["rodilla"] += 1
+            t = min(1.0, max(0.0, (EXTREMIDADES["Leg"][2] + RODILLA_BANDA - p.z) / (2 * RODILLA_BANDA)))
+            t = t * t * (3 - 2 * t)
+            w = dict(w)
+            w[muslo], w[espinilla] = tot * (1 - t), tot * t
+            w = {n: x for n, x in w.items() if x > 1e-4}
     return w
 
 
 # Capuchas encajadas para este cuerpo: carpeta de herramientas/rig/encajar_ropa.py (arte/meshy/entrada/jugadora_intermedia/ropa/<carpeta>/<carpeta>.json)
 # -> id de la prenda en arte/modelos/ropa.json. Con ellas se calcula qué pelo sobresale de CADA capucha (ver partir_en_zonas).
-CAPUCHAS = {"capelina_campana": "capelina_campana_int", "capa_larga": "capa_larga_int", "capucha_verde": "capucha_verde_int", "capa": "capucha_int"}
+CAPUCHAS = {"capelina_campana": "capelina_campana_int", "capa_larga": "capa_larga_int", "capa_roja_v2": "capa_roja_v2_int","capucha_verde": "capucha_verde_int", "capa": "capucha_int"}
 CARPETA_ROPA = Path(__file__).resolve().parents[1] / "arte/meshy/entrada/jugadora_intermedia/ropa"
 RUTA_ZONAS_PELO = Path(__file__).resolve().parents[1] / "arte/modelos/jugadora_intermedia_zonas.json"
 
@@ -122,7 +142,7 @@ def _capuchas():
         if not ruta.exists():
             continue
         d = json.loads(ruta.read_text(encoding="utf-8"))
-        vs = [Vector((q[0], -q[2], q[1])) / ALTO_GLB for q in d["pos"]]        # espacio de la malla (Y arriba, 1,7) -> Blender a alto 1,0
+        vs = [Vector((q[0], -q[2], q[1])) / ALTO_GLB for q in d["pos"]]        # espacio de la malla (Y arriba, 1,7) -> Blender a alto 1,0 (sin acortar la espinilla)
         tris = [tuple(d["idx"][k:k + 3]) for k in range(0, len(d["idx"]), 3)]
         res.append((prenda, BVHTree.FromPolygons(vs, tris, all_triangles=True)))
     return res
@@ -276,13 +296,96 @@ def capturas(carpeta):
     reposo()
 
 
+def _mover_alturas(obj, rig, fn):
+    """Aplica `fn(z)` a la altura de cada vértice y de cada cabeza y cola de hueso (datos, sin tocar transformaciones ni pesos)."""
+    for v in obj.data.vertices:
+        v.co.z = fn(v.co.z)
+    obj.data.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for h in rig.data.edit_bones:
+        h.head.z = fn(h.head.z)
+        h.tail.z = fn(h.tail.z)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def _ensanchar(obj, rig):
+    """Muslos ×1,20 y cadera ×1,06 (herramientas/rig/muslos_intermedia.py), a alto 1,0 y sin acortar. Los brazos y las manos no se mueven (por sus pesos);
+    de los huesos solo cambia la cadera (las cabezas de UpLeg se abren con ella; los ejes de las piernas no se desplazan)."""
+    nombres = {g.index: g.name for g in obj.vertex_groups}
+    for v in obj.data.vertices:
+        brazo = sum(g.weight for g in v.groups if g.group in nombres and any(k in nombres[g.group] for k in ("Arm", "Hand")))
+        v.co.x, v.co.y = muslos_intermedia.ensanchar(v.co.x, v.co.y, v.co.z, brazo)
+    obj.data.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for h in rig.data.edit_bones:
+        if any(k in h.name for k in ("Arm", "Hand", "Shoulder")):
+            continue
+        for p in (h.head, h.tail):
+            p.x, p.y = muslos_intermedia.ensanchar(p.x, p.y, p.z)
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def antes_de_exportar(obj, rig):
+    """Zonas (a alto 1,0, sin ensanchar ni acortar, donde están medidas); el cuerpo de ENCAJE (así, tal cual); los muslos y la cadera más anchos
+    (herramientas/rig/muslos_intermedia.py); y la espinilla corta (herramientas/rig/espinilla_intermedia.py)."""
+    partir_en_zonas(obj, rig)
+    if RUTA_ENCAJE:
+        exportar_encaje(obj, rig, RUTA_ENCAJE)
+    _ensanchar(obj, rig)
+    _mover_alturas(obj, rig, espinilla_intermedia.acortar)
+
+
+RUTA_ENCAJE = ""      # la pone main(): jugadora_intermedia_encaje.glb junto a la salida (sin carpeta de capturas)
+
+
+def exportar_encaje(obj, rig, ruta):
+    """jugadora_intermedia_encaje.glb: el cuerpo SIN ensanchar ni acortar, a 1,7 de alto, con los mismos pesos y huesos. Sobre él se encaja la ropa (las
+    alturas y anchos de las configs ropa_intermedia_*.json están medidos en este cuerpo); montar_ropa_glb.gd la ensancha y la acorta como el del juego."""
+    copia_rig = rig.copy()
+    copia_rig.data = rig.data.copy()
+    copia = obj.copy()
+    copia.data = obj.data.copy()
+    for o in (copia_rig, copia):
+        bpy.context.scene.collection.objects.link(o)
+    copia.parent = copia_rig
+    for m in copia.modifiers:
+        if m.type == "ARMATURE":
+            m.object = copia_rig
+    for v in copia.data.vertices:
+        v.co *= ALTO_GLB
+    copia.data.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = copia_rig
+    copia_rig.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    for h in copia_rig.data.edit_bones:
+        h.head = h.head * ALTO_GLB
+        h.tail = h.tail * ALTO_GLB
+    bpy.ops.object.mode_set(mode="OBJECT")
+    copia.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=ruta, export_format="GLB", use_selection=True, export_animations=False, export_skins=True,
+                              export_image_format="JPEG")
+    bpy.data.objects.remove(copia, do_unlink=True)
+    bpy.data.objects.remove(copia_rig, do_unlink=True)
+    print("encaje: " + ruta)
+
+
 def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     destino, salida = a[0], a[1]
+    global RUTA_ENCAJE
+    if len(a) <= 2:
+        RUTA_ENCAJE = str(Path(salida).with_name(Path(salida).stem + "_encaje.glb"))
     riggear(destino, salida, "JugadoraIntermedia", TRONCO, EXTREMIDADES, UMBRAL_CABEZA, ajustar, clips_base=(),
             donante_glb="arte/modelos/jugadora_base.glb", corte_donante=None, alto_destino=1.0, encajar_fn=encajar, textura_max=2048,
-            escala_final=None if len(a) > 2 else ALTO_GLB, antes_de_exportar=partir_en_zonas)
-    print("ajustes: costado %d vertices; hombro %d vertices" % (tocados["costado"], tocados["hombro"]))
+            escala_final=None if len(a) > 2 else ALTO_GLB, antes_de_exportar=antes_de_exportar)
+    print("ajustes: costado %d vertices; hombro %d vertices; rodilla %d vertices" % (tocados["costado"], tocados["hombro"], tocados["rodilla"]))
     if len(a) > 2:
         capturas(a[2])
 

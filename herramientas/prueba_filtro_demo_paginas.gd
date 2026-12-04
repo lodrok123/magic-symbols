@@ -1,0 +1,71 @@
+extends "res://herramientas/prueba_filtro_demo.gd"
+## Segundo tramo del filtro: escribir TODOS los multiconjuntos mediante
+## place_element/place_sigil y pasar por la validación real de las páginas.
+## No confirma disparos: el barrido de ejecución es prueba_filtro_demo.gd.
+
+
+func _initialize() -> void:
+	await process_frame
+	Flags.nuevo()
+	Estado.nuevo()
+	_montar()
+	_jug.mundo = _m
+	_jug.en_suelo = true
+	_jug.set_physics_process(false)
+	_l.set_process(false)
+	_l.tinta = Tinta.new()
+	Lanzador3D.aplicar_progresion("demo")
+	for glifo in LibroRojo.UNIVERSO_DEMO_GLIFOS:
+		Repertoire.unlock_sigil(glifo)
+	for id in LibroRojo.UNIVERSO_DEMO_GLIFOS:
+		if id == "linea":
+			glifos_filtro.append_array(["linea_x", "linea_z"])
+		else:
+			glifos_filtro.append(id)
+	var tope: int = 2 if OS.get_cmdline_user_args().has("--corto") else Hechizo.MAX_GLIFOS
+	var combos: Array = []
+	_generar(glifos_filtro, tope, 0, [], combos)
+	var rechazadas: Array = []
+	var numero: int = 0
+	var t0: int = Time.get_ticks_msec()
+	for combo in combos:
+		for elemento in LibroRojo.UNIVERSO_DEMO_SELLOS:
+			numero += 1
+			var id: String = "FD-%04d" % numero
+			_l.select_page(0)
+			_l.clear_sequence()
+			_l.place_element(elemento)
+			for glifo in combo:
+				_l.place_sigil(glifo)
+			_l.cooldown_left[0] = 0.0
+			_l.tinta.actual = Tinta.MAXIMA_INICIAL
+			var esperado: bool = not combo.is_empty() or elemento == "tierra"
+			var preparada: bool = _l._preparar_pagina(0)
+			verificar_filtro(preparada == esperado, "la página se admite salvo fuego/agua sin glifos: " + _l.feedback_text, id)
+			verificar_filtro(_l.tinta.actual == Tinta.MAXIMA_INICIAL and _l.cooldown_left[0] == 0.0, "preparar no cobra ni activa recarga", id)
+			verificar_filtro(not _l.modo_lanzar and is_equal_approx(Engine.time_scale, 1.0), "preparar no apunta ni altera el tiempo", id)
+			if preparada:
+				var h: Hechizo = _l._preparado["hechizo"]
+				verificar_filtro(h.n_glifos == combo.size(), "no se pierde ningún glifo al escribir", id)
+				verificar_filtro(iguales_filtro(h.glifos, _contadores(combo)), "la página conserva orientación y repetición", id)
+			else:
+				rechazadas.append({"id": id, "elemento": elemento, "glifos": combo.duplicate(), "aviso": _l.feedback_text})
+			_l._preparado = {}
+		if numero % 300 == 0:
+			print("PROGRESO PAGINAS: %d recetas, %d fallos" % [numero, _fallos])
+			await process_frame
+	resumen_filtro = {"paginas": numero, "tope_glifos": tope, "comprobaciones": comprobaciones_filtro, "fallos": _fallos, "segundos": (Time.get_ticks_msec() - t0) * 0.001, "rechazadas": rechazadas}
+	var ruta: String = CARPETA_FILTRO + ("/paginas_cortas.json" if tope == 2 else "/paginas.json")
+	var f := FileAccess.open(ruta, FileAccess.WRITE)
+	if f == null:
+		verificar_filtro(false, "se escribe el informe de páginas", "salida")
+	else:
+		f.store_string(JSON.stringify({"resumen": resumen_filtro, "incidencias": incidencias_filtro}, "\t"))
+		f.close()
+	for nodo in [_l, _jug, _m]:
+		if is_instance_valid(nodo):
+			nodo.queue_free()
+	await process_frame
+	print("RESUMEN: " + JSON.stringify(resumen_filtro))
+	print("FALLOS: %d" % _fallos)
+	quit(1 if _fallos > 0 else 0)

@@ -236,7 +236,7 @@ func _escenario() -> void:
 	Consumibles.limpiar_protecciones()
 	_j.vida = 60.0
 	_j._t_inv = 0.0
-	_ok("4.1 constantes: máx 3 pilas, 2 dps, 4 s, no mata", Jugador3D.PILA_VENENO_MAX == 3 and is_equal_approx(Jugador3D.PILA_VENENO_DPS, 2.0) and is_equal_approx(Jugador3D.PILA_VENENO_S, 4.0) and not Jugador3D.VENENO_PUEDE_MATAR)
+	_ok("4.1 constantes: máx 3 pilas, 2 dps, 10 s (2/12, Pablo: antes 4), no mata", Jugador3D.PILA_VENENO_MAX == 3 and is_equal_approx(Jugador3D.PILA_VENENO_DPS, 2.0) and is_equal_approx(Jugador3D.PILA_VENENO_S, 10.0) and not Jugador3D.VENENO_PUEDE_MATAR)
 	_ok("4.2 cada golpe suma una pila", _j.envenenar_pila() == 1 and _j.envenenar_pila() == 2 and _j.envenenar_pila() == 3)
 	_ok("4.3 la cuarta no pasa de 3 (renueva la más vieja)", _j.envenenar_pila() == 3 and _j.pilas_veneno() == 3 and _j.tiene_estado("veneno"))
 	_j.curar_estado("veneno")
@@ -253,24 +253,26 @@ func _escenario() -> void:
 	await avanzar_s(2.0)
 	var perdido3: float = 60.0 - _j.vida
 	_ok("4.5 TRES pilas durante 2 s ≈ 12 (6 dps): perdió %.1f, ×%.1f la de una" % [perdido3, perdido3 / maxf(perdido1, 0.01)], perdido3 >= 8.0 and perdido3 <= 15.5 and perdido3 > perdido1 * 2.0)
-	await avanzar_s(2.6)
-	_ok("4.6 a los 4,6 s ya no queda ninguna (cada pila dura 4 s)", _j.pilas_veneno() == 0 and not _j.tiene_estado("veneno"))
+	await avanzar_s(Jugador3D.PILA_VENENO_S - 2.6)
+	_ok("4.6a poco antes de caducar siguen las 3 (cada pila dura PILA_VENENO_S)", _j.pilas_veneno() == 3)
+	await avanzar_s(1.2)
+	_ok("4.6 pasada su duración ya no queda ninguna", _j.pilas_veneno() == 0 and not _j.tiene_estado("veneno"))
 	# relojes independientes
 	_j.vida = 60.0
 	_j.envenenar_pila()
 	await avanzar_s(2.5)
 	_j.envenenar_pila()
 	_ok("4.7 una pila nueva a los 2,5 s: hay 2", _j.pilas_veneno() == 2)
-	await avanzar_s(1.8)
-	_ok("4.8 …a los 4,3 s la primera ya caducó y la segunda sigue (1)", _j.pilas_veneno() == 1)
+	await avanzar_s(Jugador3D.PILA_VENENO_S - 2.5 + 0.3)
+	_ok("4.8 …0,3 s después de su duración la primera ya caducó y la segunda sigue (1)", _j.pilas_veneno() == 1)
 	_j.curar_estado("veneno")
 	# no mata
 	_j.vida = 3.0
 	_j.envenenar_pila()
 	_j.envenenar_pila()
 	_j.envenenar_pila()
-	await avanzar_s(4.5)
-	_ok("4.9 el veneno NO MATA: con 3 de vida y 3 pilas, tras 4,5 s queda %.2f (≥ 1) y sigue viva" % _j.vida, _j.vida >= 1.0 and _j.vida <= 1.01 and not _j.muerto)
+	await avanzar_s(Jugador3D.PILA_VENENO_S + 0.5)
+	_ok("4.9 el veneno NO MATA: con 3 de vida y 3 pilas, pasada su duración queda %.2f (≥ 1) y sigue viva" % _j.vida, _j.vida >= 1.0 and _j.vida <= 1.01 and not _j.muerto)
 	_j.vida = 4.0
 	_j.envenenar(30.0, 4.0)
 	await avanzar_s(4.5)

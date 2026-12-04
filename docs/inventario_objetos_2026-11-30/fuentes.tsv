@@ -1,0 +1,115 @@
+objeto	fuente	de	via	condicion	prob	min	max	zona	nota	linea
+seta	recoger	seta	E	-	1	1	1	todas	Recolectable3D, planta `seta`	2
+seta_asada	reaccion	seta	fuego	-	1	1	1	todas	Objetos.PLANTAS	3
+seta_humeda	reaccion	seta	agua	-	1	1	1	todas		4
+seta_helada	reaccion	seta	hielo	-	1	1	1	todas		5
+seta_electrificada	reaccion	seta	rayo	-	1	1	1	todas		6
+esporas	reaccion	seta	viento	-	1	1	1	todas		7
+seta_resonante	pulso	seta	pulso	madura=si	1	1	1	cueva	Recolectable3D.on_pulso	8
+esporas_luminosas	reaccion	seta_resonante	viento	-	1	1	1	cueva	nueva fila en la tabla de la seta resonante	9
+seta_cristalizada	reaccion	seta_resonante	hielo	-	1	1	1	cueva		10
+seta_palida	recoger	seta_palida	E	-	1	1	1	cueva	planta nueva: solo en zonas con estado `oscuridad`	11
+flor_luna	recoger	flor	E	-	1	1	1	bosque		12
+flor_ardiente	reaccion	flor	fuego	-	1	1	1	bosque		13
+flor_rocio	reaccion	flor	agua	-	1	1	1	bosque		14
+flor_chispa	reaccion	flor	rayo	-	1	1	1	bosque		15
+flor_escarcha	reaccion	flor	hielo	-	1	1	1	bosque		16
+petalos	reaccion	flor	viento	-	1	1	1	bosque		17
+lavanda	recoger	lavanda	E	-	1	1	1	bosque		18
+baya	recoger	bayas	E	-	1	1	1	bosque		19
+baya	tabla	hierba	segar	-	1	1	1	bosque	tabla `hierba_segada`: segar hierba con viento o golpe	20
+helecho	recoger	helecho	E	-	1	1	1	bosque		21
+flor_silvestre	recoger	flor_silvestre	E	-	1	1	1	bosque		22
+flor_silvestre	tabla	hierba	segar	-	1	1	1	bosque	tabla `hierba_segada`	23
+alga_cueva	recoger	alga	E	casilla(x,y).helada	1	1	1	cueva		24
+alga_seca	reaccion	alga	fuego	-	1	1	1	cueva		25
+alga_cargada	reaccion	alga	rayo	charca electrificada	1	1	1	cueva		26
+musgo_cueva	recoger	musgo	E	-	1	1	1	cueva	modelo `musgo_colgante` junto a la cascada	27
+helecho_cueva	recoger	helecho_cueva	E	-	1	1	1	cueva		28
+raiz	recoger	raiz	E	-	1	1	1	bosque		29
+raiz_cenizas	reaccion	raiz	fuego	-	1	1	1	bosque		30
+raiz_hinchada	reaccion	raiz	agua	-	1	1	1	bosque		31
+raiz_magnetica	reaccion	raiz	rayo	-	1	1	1	bosque		32
+cristal_tierra	reaccion	raiz	tierra	-	1	1	1	bosque		33
+resina	tabla	arbol	golpe	-	1	1	1	bosque	tabla `tronco_golpe`: golpe F a un árbol, cada 30 s	34
+corteza	tabla	arbol	golpe	-	1	1	1	bosque	tabla `tronco_golpe`	35
+panal	reactivo	colmena	viento	-	1	1	2	bosque	pieza nueva `colmena`: el viento lo descuelga; el fuego lo quema (nada) y suelta esporas de veneno 3 s	36
+pluma	reactivo	nido	viento	-	1	1	1	bosque	pieza nueva `nido` (en un árbol): el viento lo sacude	37
+seda	reaccion	telarana	hielo	-	1	1	1	todas	Reactivo3D `telarana` + `+helable`: helada se recoge con E y da seda	38
+carbon	tabla	seto	consumido	-	0.3	1	1	todas	tabla `seto_quemado`: al consumirse un seto, tronco o puerta goblin	39
+piedra	recoger	rocas_pequenas	E	-	1	1	1	todas		40
+mineral_veta	golpe	veta	tierra	mineral=si	1	1	1	cueva	MineralPulso	41
+esquirla_cristal	golpe	cristal_resonante	golpes:2	-	1	1	1	cueva	MineralPulso	42
+esquirla_cristal	tabla	jarron	romper	-	1	1	1	cueva	tabla `jarron_cueva`	43
+basalto	recoger	basalto	E	casilla(x,y).roca	1	1	1	cueva	10 s antes de que vuelva la lava	44
+obsidiana	reaccion	lava	hielo	-	1	1	1	cueva	reacción nueva: hielo sobre lava deja `obsidiana` recogible 10 s (el agua sigue dando basalto)	45
+polvo_cristal	golpe	esquirla_cristal	tierra	tirada en el suelo	1	1	1	cueva	pieza de botín de objeto `esquirla_cristal` + tierra	46
+cristal_cargado	reaccion	cristal_resonante	rayo	-	1	1	1	cueva		47
+ceniza_geoda	romper	geoda	pulso	-	1	1	2	cueva	GeodaPulso3D al explotar	48
+colmillo_goblin	enemigo	goblin	-	-	0.6	1	1	todas	tabla `goblin`	49
+jiron_escudo	enemigo	goblin_escudo	escudo ardiendo	-	1	1	1	todas	tabla `goblin_escudo`: solo si el escudo se quemó	50
+baba_limo	enemigo	limo	-	-	0.7	1	2	todas	tabla `limo`	51
+pluma_chaman	enemigo	chaman	-	-	0.5	1	1	todas	tabla `chaman`	52
+antidoto	enemigo	chaman	-	-	0.5	1	1	todas	tabla `chaman` (6/11, chamán v2): tirada propia del 50 %	53
+polvo_golem	enemigo	golem	-	-	1	1	2	todas	tabla `golem`	54
+savia_elemental	enemigo	elemental	-	-	1	1	1	bosque	tabla `elemental` (jefe)	55
+nucleo_eco	cofre	cofre_epico	abrir	cueva.c1.estatuas	1	1	1	cueva	da=nucleo_eco:1	56
+geoda_resonante	cofre	cofre_epico	abrir	-	1	1	1	cueva	sin sitio en el mapa todavía	57
+glifo_resonancia	cofre	cofre_legendario	abrir	-	1	1	1	cueva	C6	58
+llave	cofre	cofre	abrir	-	1	1	1	cueva	C4: da=llave:1 (hoy es solo la flag cueva.c4.llave)	59
+pocion	tabla	jarron	romper	-	1	1	1	todas	tablas `jarron_*`	60
+pocion	receta	-	sintesis	-	1	1	1	todas	recetas.tsv	61
+pocion	comprar	alquimista	oro	-	1	1	1	bosque		62
+pocion_grande	receta	-	sintesis	-	1	1	1	todas		63
+tonico_tinta	receta	-	sintesis	-	1	1	1	todas		64
+balsamo_protector	receta	-	sintesis	-	1	1	1	todas		65
+infusion_brezo	receta	-	sintesis	-	1	1	1	todas		66
+antidoto	receta	-	sintesis	-	1	1	1	todas		67
+frescor	receta	-	sintesis	-	1	1	1	todas		68
+abrigo	receta	-	sintesis	-	1	1	1	todas		69
+pigmento_carmesi	receta	-	sintesis	-	1	1	1	bosque		70
+pigmento_ocre	receta	-	sintesis	-	1	1	1	tumulo		71
+pigmento_musgo	receta	-	sintesis	-	1	1	1	bosque_humedo		72
+pigmento_ambar	receta	-	sintesis	-	1	1	1	volcan		73
+pigmento_eco	receta	-	sintesis	-	1	1	1	cueva		74
+capa	cofre	cofre	abrir	-	1	1	1	bosque	ropa: cofres y misiones, nunca recetas (DISENO_FUTURO §7)	75
+capucha	mision	guardabosques	recompensa	-	1	1	1	bosque		76
+tunica	cofre	cofre	abrir	-	1	1	1	cueva		77
+capa_escarcha	receta	capa	bordado	-	1	1	1	todas	mejora de prenda: consume la capa + ingredientes	78
+tunica_salamandra	receta	tunica	bordado	-	1	1	1	todas		79
+capucha_musgo	receta	capucha	bordado	-	1	1	1	todas		80
+oro	tabla	jarron	romper	-	1	3	8	todas	tablas `jarron_*` (cifras por zona)	81
+oro	enemigo	goblin	-	-	1	2	6	todas	Combate3D.Botin3D	82
+oro	cofre	cofre	abrir	-	1	10	20	todas	da=oro:n	83
+llave_goblin	cofre	cofre	abrir	-	1	1	1	bosque	campamento goblin (hoy)	84
+perla	mision	-	recompensa	-	1	1	1	bosque	objeto de misión (hoy)	85
+aletas	mision	-	recompensa	-	1	1	1	bosque	objeto de misión (hoy)	86
+pocion_mayor	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	87
+savia_aislante	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	88
+elixir_filtro	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	89
+elixir_templado	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	90
+pigmento_rocio	receta	-	sintesis	-	1	1	1	bosque	recetas.tsv (10/11, primera tanda de consumibles)	91
+pigmento_escarcha	receta	-	sintesis	-	1	1	1	cumbre	recetas.tsv (10/11, primera tanda de consumibles)	92
+bulbo_luz	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	93
+bomba_resina	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	94
+bola_helada	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	95
+fruto_chispa	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (10/11, primera tanda de consumibles)	96
+pelaje_loberno	enemigo	loberno	-	-	0.6	1	1	bosque	tabla `loberno` (11/11)	97
+garra_canouro	enemigo	canouro	-	-	0.55	1	1	bosque	tabla `canouro` (11/11)	98
+gota_veneno	enemigo	chaman	-	-	0.3	1	1	todas	tabla `chaman`: tirada propia del 30 % (11/11)	99
+fragmento_savia	cofre	cofre	abrir	-	1	1	1	todas	24/11: cofres épicos, una savia (3 fragmentos) por bioma: 3 en Bosque_02, 3 en la Cueva	100
+fragmento_tintero	cofre	cofre	abrir	-	1	1	1	todas	24/11: cofres de secreto y de puzle (la savia va en los de combate); un tintero (3 fragmentos) por bioma	101
+frasco_vacio	cofre	cofre_epico	abrir	-	1	1	1	todas	11/11: un cofre épico por zona	102
+engarce_glifo	enemigo	elemental	-	-	1	1	1	todas	11/11: jefes y cofres legendarios (hitos principales)	103
+hoja_grimorio	cofre	cofre_legendario	abrir	-	1	1	1	todas	11/11: finales de zona, secretos y misiones	104
+bomba_humo	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (11/11, segunda tanda)	105
+tarro_baba	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (11/11, segunda tanda)	106
+cebo_miel	receta	-	sintesis	-	1	1	1	todas	recetas.tsv (11/11, segunda tanda)	107
+atuendo_sumicio	comprar	librera	oro	-	1	1	1	bosque	12/11: prueba de concepto de ropa en tienda	108
+atuendo_lobo	comprar	librera	oro	-	1	1	1	bosque	-	109
+capa_verde	atuendo	atuendo_verde	-	-	1	1	1	todas	viene con el atuendo (Atuendos)	110
+capucha_verde	atuendo	atuendo_verde	-	-	1	1	1	todas	-	111
+tunica_lobo	atuendo	atuendo_lobo	-	-	1	1	1	todas	-	112
+piernas_lobo	atuendo	atuendo_lobo	-	-	1	1	1	todas	-	113
+piernas	atuendo	atuendo_sumicio	-	-	1	1	1	todas	viene con el uniforme (Atuendos)	114
+atuendo_verde	inicial	atuendo_verde	-	-	1	1	1	todas	se tiene desde el principio (Atuendos: `inicial`)	115

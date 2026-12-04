@@ -1,0 +1,12 @@
+{
+  "fps": 24,
+  "frames": 108,
+  "impacto_s": 0.75,
+  "assets": [
+    "01_bulbo_luz",
+    "02_bomba_resina",
+    "03_bola_helada",
+    "04_fruto_chispa"
+  ],
+  "origen": "Geometría y animaciones creadas en Blender; montaje y materiales finales en Godot"
+}

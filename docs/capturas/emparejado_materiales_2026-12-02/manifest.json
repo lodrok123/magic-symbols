@@ -1,0 +1,72 @@
+[
+	{
+		"id": "A1",
+		"nombre": "Baba actual · masa procedural",
+		"ruta": "procedural:baba"
+	},
+	{
+		"id": "A2",
+		"nombre": "Gel del limo · sin cara ni IA",
+		"ruta": "procedural:gel_limo"
+	},
+	{
+		"id": "B1",
+		"nombre": "Tapón actual · caras fusionadas",
+		"ruta": "procedural:tapon"
+	},
+	{
+		"id": "B2",
+		"nombre": "roca_est_1",
+		"ruta": "res://arte/piezas/roca_est_1.tscn"
+	},
+	{
+		"id": "B3",
+		"nombre": "basalto_suelto",
+		"ruta": "res://arte/piezas/basalto_suelto.tscn"
+	},
+	{
+		"id": "C1",
+		"nombre": "cuenco_piedra",
+		"ruta": "res://arte/piezas/cuenco_piedra.tscn"
+	},
+	{
+		"id": "C2",
+		"nombre": "pila_ofrenda",
+		"ruta": "res://arte/piezas/pila_ofrenda.tscn"
+	},
+	{
+		"id": "C3",
+		"nombre": "tinaja_ruina",
+		"ruta": "res://arte/piezas/tinaja_ruina.tscn"
+	},
+	{
+		"id": "C4",
+		"nombre": "caldera_abollada",
+		"ruta": "res://arte/meshy/blender_interacciones/caldera_abollada.glb"
+	},
+	{
+		"id": "D1",
+		"nombre": "pocion_alq_0",
+		"ruta": "res://arte/piezas/pocion_alq_0.tscn"
+	},
+	{
+		"id": "D2",
+		"nombre": "pocion_alq_3",
+		"ruta": "res://arte/piezas/pocion_alq_3.tscn"
+	},
+	{
+		"id": "D3",
+		"nombre": "jarron_alto",
+		"ruta": "res://arte/piezas/jarron_alto.tscn"
+	},
+	{
+		"id": "E1",
+		"nombre": "rocas_pequenas",
+		"ruta": "res://arte/piezas/rocas_pequenas.tscn"
+	},
+	{
+		"id": "E2",
+		"nombre": "piedras",
+		"ruta": "res://arte/piezas/piedras.tscn"
+	}
+]

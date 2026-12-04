@@ -1,0 +1,82 @@
+{
+	"_prendas": [
+		"capa_roja_v2"
+	],
+	"_constantes": {
+		"OREJA_X": 0.175,
+		"OREJA_Z": 1.4,
+		"HULL_Z_MIN": 1.3
+	},
+	"_notas": [
+		"3/12: capa roja NUEVA (Meshy «Crimson Hooded Cape» del 3/12; prompts §7c de arte/meshy/PROMPTS_JUGADORA_INTERMEDIA.md): capucha redonda como la de la capelina verde, esclavina en campana como en el PPTX y capa más ancha, a la rodilla. Sustituye a capa_larga en el uniforme de Sumicio.",
+		"MEDIDO (±0,5 de alto): capucha de semiancho 0,16 (de 0,2 a 0,4); esclavina 0,335 (de −0,1 a 0,1); bajo de la capa 0,38. Mira a −Y.",
+		"UN factor, ×1,21, sin empuje ni casco: el que ajusta la capucha a la cabeza (±0,194, como la capa anterior). Con la cima en 1,74, el bajo cae en 0,53 (la rodilla, en el cuerpo sin acortar, está en 0,54).",
+		"Colocación (medida con ROPA_DEPURA y un análisis por zonas): con el desplazamiento de la capa anterior (0,04) la espalda de la capucha quedaba 8 cm DENTRO del pelo de la nuca; con 0,12, como mucho 3 cm, y es pelo que la zona pelo_fuera_* ya apaga bajo la capucha. Los delanteros quedaban hasta 3,6 cm dentro del pecho: van sobre el conjunto y el chaleco y se empujan 8 mm fuera solo de 0,95 a 1,32 (pecho y hombros); la capucha no se empuja.",
+		"Pesos del brazo (1.ª prueba en el lab): con el reparto de la capa anterior (todo lo que está por debajo de 1,2 y lejos del eje sigue al brazo un 60 %), al lanzar el brazo levantaba media capa como un ala. Ahora el peso del brazo SUBE con la altura (z_sube de 0,95 a 1,12): la esclavina acompaña al brazo y la capa de debajo se queda con el cuerpo. 2.ª pasada: solo con la subida, la capucha (a ±0,19 del eje) también seguía al brazo y el pelo asomaba al moverlo; el peso del brazo va en una FRANJA: sube de 0,95 a 1,12 y baja de 1,22 a 1,32 (encajar_ropa.py admite ahora z_sube y z_baja juntos)."
+	],
+	"capa_roja_v2": {
+		"tris": 20000,
+		"parte": "todo",
+		"perfil": [
+			[
+				-0.5,
+				0.53,
+				[
+					1.21,
+					1.21,
+					1.21
+				],
+				0.12
+			],
+			[
+				0.5,
+				1.74,
+				[
+					1.21,
+					1.21,
+					1.21
+				],
+				0.12
+			]
+		],
+		"destino": [
+			0.0,
+			0.0,
+			0.0
+		],
+		"margen": -1.0,
+		"normal_suave": true,
+		"pasadas_piel": 1,
+		"atenuar_piernas": true,
+		"cabeza": {
+			"huesos": [
+				"mixamorig_Head"
+			],
+			"a": "mixamorig_Spine2",
+			"z0": 1.26,
+			"z1": 1.34
+		},
+		"brazo": {
+			"x0": 0.03,
+			"x1": 0.22,
+			"peso": 0.6,
+			"parte_clavicula": 0.3,
+			"z_sube0": 0.95,
+			"z_sube1": 1.12,
+			"z_baja0": 1.22,
+			"z_baja1": 1.32
+		},
+		"sobre": [
+			"conjunto",
+			"chaleco_rojo"
+		],
+		"margen_zonas": [
+			{
+				"x_min": 0.0,
+				"z_min": 0.95,
+				"z_max": 1.32,
+				"margen": 0.008
+			}
+		]
+	}
+}

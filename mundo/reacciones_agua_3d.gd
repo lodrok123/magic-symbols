@@ -24,6 +24,7 @@ const VOL_EVAPORA: float = 0.3
 const RADIO_HIELO: float = 0.6
 
 static var efecto: Callable = Callable()
+const VaporMaterial = preload("res://mundo/vapor_material_3d.gd")
 
 
 static func _efecto(nombre: String, punto: Vector3, radio: float = 0.0, segundos: float = 0.0) -> void:
@@ -64,6 +65,8 @@ static func aplicar(a: AccionElemental) -> void:
 			else:
 				var vol_e: float = a.cantidad if a.cantidad > 0.0 else VOL_EVAPORA
 				var quitado: float = Terreno3D.agua_sim.quitar(punto, vol_e, Terreno3D.casilla * 0.5)
+				if quitado > 0.00001 and Mundo3D.actual != null:
+					VaporMaterial.crear(Mundo3D.actual, punto, quitado, Terreno3D.agua_sim)
 				if quitado > 0.1 and Terreno3D.letra_de(c) != "~":
 					_efecto("vapor", punto)
 		"hielo":

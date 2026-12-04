@@ -1,0 +1,529 @@
+{
+  "fecha": "2026-12-01",
+  "modo": "image_gen integrado",
+  "estilo": "Volumen pintado, formas claras, luz superior izquierda y fondo transparente",
+  "columnas": 5,
+  "filas": 2,
+  "iconos": 40,
+  "estado": "Propuestas de lámina; todavía sin recorte individual ni sustitución de iconos del juego",
+  "referencias": [
+    "arte/iconos/resina.png",
+    "docs/inventario_visual_ingredientes_2026-12-01/imagenes/seta_3d.png"
+  ],
+  "laminas": [
+    {
+      "nombre": "Hongos y esporas",
+      "archivo": "01_hongos_v2.png",
+      "ids": [
+        "seta",
+        "seta_asada",
+        "seta_humeda",
+        "seta_helada",
+        "seta_electrificada",
+        "esporas",
+        "seta_resonante",
+        "esporas_luminosas",
+        "seta_cristalizada",
+        "seta_palida"
+      ],
+      "ancho": 1983,
+      "alto": 793
+    },
+    {
+      "nombre": "Flores y plantas del bosque",
+      "archivo": "02_flores_v1.png",
+      "ids": [
+        "flor_luna",
+        "flor_ardiente",
+        "flor_rocio",
+        "flor_chispa",
+        "flor_escarcha",
+        "petalos",
+        "lavanda",
+        "baya",
+        "helecho",
+        "flor_silvestre"
+      ],
+      "ancho": 1983,
+      "alto": 793
+    },
+    {
+      "nombre": "Algas, raíces y piedra",
+      "archivo": "03_algas_raices_v1.png",
+      "ids": [
+        "alga_cueva",
+        "alga_seca",
+        "alga_cargada",
+        "musgo_cueva",
+        "helecho_cueva",
+        "raiz",
+        "raiz_cenizas",
+        "raiz_hinchada",
+        "raiz_magnetica",
+        "piedra"
+      ],
+      "ancho": 1983,
+      "alto": 793
+    },
+    {
+      "nombre": "Minerales y materiales de criaturas",
+      "archivo": "04_minerales_criaturas_v1.png",
+      "ids": [
+        "mineral_veta",
+        "esquirla_cristal",
+        "basalto",
+        "colmillo_goblin",
+        "pelaje_loberno",
+        "garra_canouro",
+        "polvo_golem",
+        "nucleo_eco",
+        "geoda_resonante",
+        "savia_elemental"
+      ],
+      "ancho": 1983,
+      "alto": 793
+    }
+  ],
+  "asignaciones": [
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 1,
+      "columna": 1,
+      "id": "seta",
+      "nombre": "Seta",
+      "propiedades": "vital",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 1,
+      "columna": 2,
+      "id": "seta_asada",
+      "nombre": "Seta asada",
+      "propiedades": "vital,calor",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 1,
+      "columna": 3,
+      "id": "seta_humeda",
+      "nombre": "Seta empapada",
+      "propiedades": "vital,agua",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 1,
+      "columna": 4,
+      "id": "seta_helada",
+      "nombre": "Seta helada",
+      "propiedades": "vital,frio",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 1,
+      "columna": 5,
+      "id": "seta_electrificada",
+      "nombre": "Seta electrificada",
+      "propiedades": "vital,electrico",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 2,
+      "columna": 1,
+      "id": "esporas",
+      "nombre": "Esporas",
+      "propiedades": "viento",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 2,
+      "columna": 2,
+      "id": "seta_resonante",
+      "nombre": "Seta resonante",
+      "propiedades": "vital,resonante",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 2,
+      "columna": 3,
+      "id": "esporas_luminosas",
+      "nombre": "Esporas luminosas",
+      "propiedades": "resonante,viento,tinta",
+      "potencia": "3",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 2,
+      "columna": 4,
+      "id": "seta_cristalizada",
+      "nombre": "Seta cristalizada",
+      "propiedades": "resonante,frio",
+      "potencia": "3",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 1,
+      "archivo": "01_hongos_v2.png",
+      "fila": 2,
+      "columna": 5,
+      "id": "seta_palida",
+      "nombre": "Seta pálida",
+      "propiedades": "toxico,vital",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 1,
+      "columna": 1,
+      "id": "flor_luna",
+      "nombre": "Flor de luna",
+      "propiedades": "vital,tinta",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 1,
+      "columna": 2,
+      "id": "flor_ardiente",
+      "nombre": "Flor ardiente",
+      "propiedades": "tinta,calor",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 1,
+      "columna": 3,
+      "id": "flor_rocio",
+      "nombre": "Flor de rocío",
+      "propiedades": "tinta,agua",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 1,
+      "columna": 4,
+      "id": "flor_chispa",
+      "nombre": "Flor cargada",
+      "propiedades": "tinta,electrico",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 1,
+      "columna": 5,
+      "id": "flor_escarcha",
+      "nombre": "Flor de escarcha",
+      "propiedades": "tinta,frio",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 2,
+      "columna": 1,
+      "id": "petalos",
+      "nombre": "Pétalos al viento",
+      "propiedades": "tinta,viento",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 2,
+      "columna": 2,
+      "id": "lavanda",
+      "nombre": "Lavanda",
+      "propiedades": "vital,viento",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 2,
+      "columna": 3,
+      "id": "baya",
+      "nombre": "Bayas",
+      "propiedades": "vital",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 2,
+      "columna": 4,
+      "id": "helecho",
+      "nombre": "Helecho",
+      "propiedades": "vital",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 2,
+      "archivo": "02_flores_v1.png",
+      "fila": 2,
+      "columna": 5,
+      "id": "flor_silvestre",
+      "nombre": "Flor silvestre",
+      "propiedades": "tinta",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 1,
+      "columna": 1,
+      "id": "alga_cueva",
+      "nombre": "Alga de cueva",
+      "propiedades": "agua,vital",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 1,
+      "columna": 2,
+      "id": "alga_seca",
+      "nombre": "Alga seca",
+      "propiedades": "calor,tierra",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 1,
+      "columna": 3,
+      "id": "alga_cargada",
+      "nombre": "Alga cargada",
+      "propiedades": "electrico,agua",
+      "potencia": "3",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 1,
+      "columna": 4,
+      "id": "musgo_cueva",
+      "nombre": "Musgo de cueva",
+      "propiedades": "agua,vital,tinta",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 1,
+      "columna": 5,
+      "id": "helecho_cueva",
+      "nombre": "Helecho de cueva",
+      "propiedades": "vital",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 2,
+      "columna": 1,
+      "id": "raiz",
+      "nombre": "Raíz",
+      "propiedades": "tierra,vital",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 2,
+      "columna": 2,
+      "id": "raiz_cenizas",
+      "nombre": "Raíz carbonizada",
+      "propiedades": "tierra,calor",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 2,
+      "columna": 3,
+      "id": "raiz_hinchada",
+      "nombre": "Raíz hinchada",
+      "propiedades": "tierra,agua",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 2,
+      "columna": 4,
+      "id": "raiz_magnetica",
+      "nombre": "Raíz magnética",
+      "propiedades": "tierra,electrico",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 3,
+      "archivo": "03_algas_raices_v1.png",
+      "fila": 2,
+      "columna": 5,
+      "id": "piedra",
+      "nombre": "Piedra",
+      "propiedades": "tierra",
+      "potencia": "1",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 1,
+      "columna": 1,
+      "id": "mineral_veta",
+      "nombre": "Mineral de veta",
+      "propiedades": "tierra,resonante",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 1,
+      "columna": 2,
+      "id": "esquirla_cristal",
+      "nombre": "Esquirla de cristal",
+      "propiedades": "resonante",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 1,
+      "columna": 3,
+      "id": "basalto",
+      "nombre": "Basalto",
+      "propiedades": "tierra,calor",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 1,
+      "columna": 4,
+      "id": "colmillo_goblin",
+      "nombre": "Colmillo de goblin",
+      "propiedades": "tierra,proteccion",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 1,
+      "columna": 5,
+      "id": "pelaje_loberno",
+      "nombre": "Pelaje de loberno",
+      "propiedades": "frio,proteccion",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 2,
+      "columna": 1,
+      "id": "garra_canouro",
+      "nombre": "Garra de canouro",
+      "propiedades": "viento,tierra",
+      "potencia": "2",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 2,
+      "columna": 2,
+      "id": "polvo_golem",
+      "nombre": "Polvo de gólem",
+      "propiedades": "tierra,proteccion",
+      "potencia": "3",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 2,
+      "columna": 3,
+      "id": "nucleo_eco",
+      "nombre": "Núcleo de eco",
+      "propiedades": "resonante,raro",
+      "potencia": "5",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 2,
+      "columna": 4,
+      "id": "geoda_resonante",
+      "nombre": "Geoda resonante",
+      "propiedades": "resonante,tierra,raro",
+      "potencia": "4",
+      "estado": "propuesta sin integrar"
+    },
+    {
+      "lamina": 4,
+      "archivo": "04_minerales_criaturas_v1.png",
+      "fila": 2,
+      "columna": 5,
+      "id": "savia_elemental",
+      "nombre": "Esencia del elemental",
+      "propiedades": "vital,raro",
+      "potencia": "5",
+      "estado": "propuesta sin integrar"
+    }
+  ]
+}

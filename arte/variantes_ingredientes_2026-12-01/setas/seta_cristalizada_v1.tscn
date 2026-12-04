@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+[ext_resource type="PackedScene" path="res://arte/piezas/setas_rojas.tscn" id="1"]
+[ext_resource type="Script" path="res://arte/variantes_ingredientes_2026-12-01/setas/material_variante.gd" id="2"]
+[node name="seta_cristalizada" instance=ExtResource("1")]
+script = ExtResource("2")
+textura = "res://arte/variantes_ingredientes_2026-12-01/setas/texturas/cristalizada_v1.png"
+rugosidad = 0.18
+grietas_electricas = false
+resonancia = false
+esporas = false
+esporas_luminosas = false

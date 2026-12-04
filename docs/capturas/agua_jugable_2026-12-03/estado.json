@@ -1,0 +1,19 @@
+{
+	"balance": {
+		"bal_absorbido": 0.235502982255716,
+		"bal_anadido": 84.8800025139915,
+		"bal_estable": -0.00000112985571225484,
+		"bal_fijo": 0.0,
+		"bal_fuentes": 0.39816378057003,
+		"bal_quitado": 0.0,
+		"bal_restos": -0.00449697772263714,
+		"descuadre": -0.0000000315445589649244,
+		"entradas": 85.2781662945615,
+		"esperado": 85.0381652047274,
+		"presente": 85.0381651731829,
+		"referencia": 0.0,
+		"salidas": 0.240001089834065
+	},
+	"celda": "(9, 6)",
+	"fallos": 0
+}

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisión de hechizos · Demo sin glifos</title>
+<style>
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#10181a;color:#e5ebe8}body{max-width:1080px;margin:40px auto;padding:0 24px}h1{font-size:30px}h2{font-size:24px}article{border:1px solid #48615e;border-radius:14px;padding:24px;margin:24px 0;background:#192427}p{max-width:85ch}.aviso{border-left:4px solid #e8ba70;padding-left:16px;color:#f4d8aa}label{display:block;margin:14px 0}textarea,input,select,button{font:inherit;background:#10181a;color:inherit;border:1px solid #65817b;border-radius:5px;padding:8px}textarea{width:96%;min-height:75px}select{max-width:100%}button{cursor:pointer;background:#315c51}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px 6px;border-bottom:1px solid #3b514d;vertical-align:top}th:first-child{width:65%}small{color:#b4c7c1}@media print{button{display:none}body,article{background:white;color:black}textarea,input,select{background:white;color:black}article{break-before:page}}
+</style>
+<h1>Hechizos de la demo · Revisión sin glifos</h1>
+<p>Fuego, agua y tierra · 1 de diciembre de 2026. Una ficha por elemento, lista para repetir en cada nivel o compilación. Estas fichas empiezan <strong>pendientes de revisión manual</strong>; los resultados automatizados se entregan en el informe separado.</p>
+<p class="aviso">Contrato actual del libro: fuego y agua necesitan algún glifo y se rechazan con solo el sello. Tierra admite el sello solo. Si la intención de diseño es permitir los tres sin glifos, fuego y agua requieren una decisión y un cambio de implementación: no marcar su rechazo como un lanzamiento correcto.</p>
+<p>Usa una partida de prueba con los tres elementos desbloqueados y todos los huecos vacíos. Repite con T y con las teclas rápidas. Registra el kit, el nivel y el modo inteligente; las pruebas automatizadas específicas desactivan este último y vacían las fichas de combate para medir las páginas del libro.</p>
+<label>Versión / commit / cambios locales <input data-save="version" placeholder="Identificador de la compilación"></label>
+<label>Persona y fecha <input data-save="persona"></label>
+<label>Nivel / kit / modo de lanzamiento <input data-save="entorno" placeholder="Escena, kit, inteligente activado o desactivado"></label>
+<button id="exportar">Descargar resultados en JSON</button> <button onclick="print()">Imprimir / guardar PDF</button>
+<p id="guardado" role="status"><small>Las notas se conservan en este navegador. Exporta el JSON para compartirlas o conservar una copia.</small></p>
+<main id="fichas"></main>
+<script>
+const comunes=[
+ ['Preparación','Solo el sello del elemento elegido; ningún glifo, segundo sello, condición ni receta de combate.'],
+ ['Inactividad','Esperar 5 segundos: cero salidas, impactos o consumo de tinta.'],
+ ['Abrir y cerrar','Abrir con T y cerrar con Escape: sin salida; el tiempo vuelve a su valor anterior.'],
+ ['Cerrar con T','T cierra el libro y solicita apuntado. Fuego/agua: rechazo por falta de glifo. Tierra: apuntado sin disparar aún.'],
+ ['Mantener y repetir','Mantener la tecla de página y provocar repetición: sin disparos antes de soltar en modo de apuntado.'],
+ ['Cancelar','Cancelar con Escape y después con clic derecho, en intentos separados: sin disparo ni cobro.'],
+ ['Soltar tras cancelar','Soltar la tecla dos veces: no se recupera una receta cancelada ni sale un disparo diferido.'],
+ ['Cambiar de página','Preparar, cambiar de página y soltar: no sale el elemento anterior ni una mezcla no solicitada.'],
+ ['Objetivos y suelo','Verificar objetivo vacío, enemigo, objeto reactivo y pared. Los rechazos no modifican vida, estados, agua ni suelo.'],
+ ['Fin del efecto','Esperar a la caducidad: sin nuevos impactos, salidas ni efectos huérfanos. El suelo persistente permitido se revisa aparte del efecto temporal.'],
+ ['Nueva carga','Salir y recargar la escena: no se reproduce ningún disparo anterior.']
+];
+const extras={
+ fuego:[['Intento sin glifos','Debe avisar de que falta un glifo, sin apuntado ni manifestación.'],['Sin efectos indebidos','Sin daño, quemadura, ignición, vapor ni evaporación por un intento rechazado.']],
+ agua:[['Intento sin glifos','Debe avisar de que falta un glifo, sin apuntado ni manifestación.'],['Sin efectos indebidos','Sin daño, mojado, apagado, empuje ni incremento de agua por un intento rechazado.']],
+ tierra:[['Lanzamiento válido','Apuntar a suelo libre y confirmar: una única salida del elemento tierra, con coste y manifestación positivos.'],['Destino inválido','Intentar construir donde no cabe: rechazo sin coste ni manifestación.'],['Sin duplicados','Tras confirmar, soltar otra vez: no crea otra tierra.'],['Efecto de tierra','Comprobar colisión, ralentización e interacción con agua según la forma resultante. No debe quemar ni mojar por sí sola.']]
+};
+const clave='magic-symbols-revision-demo-sin-glifos-2026-12-01';
+let datos={};try{datos=JSON.parse(localStorage.getItem(clave)||'{}')}catch(e){}
+for(const el of ['fuego','agua','tierra']){
+ const a=document.createElement('article');const titulo=document.createElement('h2');titulo.textContent=el[0].toUpperCase()+el.slice(1);a.append(titulo);
+ const p=document.createElement('p');p.textContent=el==='tierra'?'Esperado: el sello solo se prepara y puede lanzarse.':'Esperado: el sello solo se rechaza por falta de glifo.';a.append(p);
+ const tabla=document.createElement('table');tabla.innerHTML='<thead><tr><th>Caso y resultado esperado</th><th>Resultado manual</th></tr></thead>';const tbody=document.createElement('tbody');
+ [...comunes,...extras[el]].forEach(([nombre,esperado],i)=>{const fila=document.createElement('tr');const texto=document.createElement('td');const b=document.createElement('strong');b.textContent=nombre;texto.append(b,document.createElement('br'),document.createTextNode(esperado));const control=document.createElement('td');const s=document.createElement('select');s.dataset.save=el+'-'+i;s.setAttribute('aria-label',el+': '+nombre);for(const v of ['Pendiente','Correcto','Fallo','No aplicable']){const o=document.createElement('option');o.textContent=v;s.append(o)}control.append(s);fila.append(texto,control);tbody.append(fila)});tabla.append(tbody);a.append(tabla);
+ for(const [id,t] of [['incidencia','Incidencia: pasos exactos, esperado, observado, frecuencia, gravedad y evidencia'],['decision','Decisión: aceptar, corregir o pendiente; responsable y próxima comprobación']]){const l=document.createElement('label');l.textContent=t;const ta=document.createElement('textarea');ta.dataset.save=el+'-'+id;l.append(ta);a.append(l)}document.querySelector('#fichas').append(a);
+}
+for(const e of document.querySelectorAll('[data-save]')){if(e.dataset.save in datos)e.value=datos[e.dataset.save];e.addEventListener('input',()=>{datos[e.dataset.save]=e.value;try{localStorage.setItem(clave,JSON.stringify(datos))}catch(err){document.querySelector('#guardado').textContent='El navegador no permite guardar aquí. Descarga el JSON antes de cerrar.'}})}
+document.querySelector('#exportar').onclick=()=>{const blob=new Blob([JSON.stringify({plantilla:clave,exportado:new Date().toISOString(),resultados:datos},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='revision-hechizos-demo-sin-glifos.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+</script></html>

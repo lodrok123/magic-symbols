@@ -1,0 +1,10 @@
+Prueba de vestuario rojo y verde sobre jugadora_intermedia_pelirroja_concepto_v2.
+Herramienta: image_gen integrada.
+
+Use case: identity-preserve / costume concept edit.
+Edit image 1, the full-body red-haired elf protagonist concept. Dress HER in the game's complete outfit: RED hood and short capelet together with the GREEN tunic underneath. Image 2 is the costume reference showing the red capelet construction; image 3 is the in-game reference for the complete red-and-green outfit.
+CRITICAL: keep the exact face identity, small brown eyes, peach-orange short bob, ears, body proportions, head size, arm and leg lengths, A pose, boots, render quality and light gray background of image 1. Do not copy the chibi body proportions of images 2 or 3. Do not change her age or redesign her.
+Add the red hood UP around her existing hair, cream piping framing her face, long pointed ears coming out through side openings. Short deep crimson/burgundy shoulder capelet joined to the hood, cream border, a small round golden clasp below the throat, opening at front, cape hem ending above the elbows; follow image 2 shape adapted to image 1 body.
+Add the forest/dark olive GREEN sleeveless tunic from image 3: fitted bodice with modest cream V neckline, cream simple leaf-pattern embroidery near neckline and lower hem, brown slim waist belt with small brass buckle, flared short tunic skirt extending to upper/mid-thigh, side slits. Her base cream top remains underneath, upper arms bare as in image 1, green fitted leggings and brown boots unchanged. The tunic must clearly be visible below and through the open cape front. Keep hands visible and empty. No book, pouches, weapons or extra accessories.
+Output ONE full body character, frontal orthographic view, same symmetrical A-pose and framing as image 1. Plain light gray background and soft even studio lighting. Clean polished stylized 3D concept. No panels, no alternate views, no text, no watermark.
+

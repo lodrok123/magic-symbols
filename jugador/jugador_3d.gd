@@ -58,8 +58,13 @@ const TICK_VENENO: float = 0.5               ## s entre dos pulsos del veneno (e
 ## 6/11 (Pablo, chamán v2): VENENO QUE SE ACUMULA. Cada golpe del chamán (`envenenar_pila`) añade una pila; cada pila hace PILA_VENENO_DPS por segundo y dura PILA_VENENO_S s (temporizador propio).
 const PILA_VENENO_MAX: int = 3
 const PILA_VENENO_DPS: float = 2.0
-const PILA_VENENO_S: float = 4.0
+const PILA_VENENO_S: float = 10.0            ## 2/12/2026 (Pablo, tras el playtest del lavado: «Sí, a 10 s»): antes 4 s, que caducaban antes de llegar al agua; con 10 s lavarse ahorra daño de verdad
 const VENENO_PUEDE_MATAR: bool = false       ## false: el veneno (pilas, nubes, pantano) nunca baja la vida de 1
+## 2/12/2026 (regla de Pablo: el agua lava el veneno y la baba): quedar mojada (`aplicar_estado("agua")`), nadar o pisar una casilla `mojada` quita el veneno (el de ambiente y las pilas del chamán).
+## Una zona fija de veneno (pantano) lo vuelve a poner mientras sigas dentro: es lo correcto. Con LAVA_PISAR_MOJADO a false solo lavan el hechizo/golpe de agua y nadar (no la casilla mojada).
+const AGUA_LAVA_VENENO: bool = true
+const LAVA_PISAR_MOJADO: bool = true
+const LAVADO_ROTULO_S: float = 1.0           ## s mínimos entre dos rótulos «Lavado» (en un pantano que reenvenena cada fotograma no debe parpadear)
 ## 6/11 (bloque B7, fuego amigo suave): `dano_ambiental` es el daño de lo que NO es un golpe (tu propia llama, tu suelo electrificado, la quemadura de un limo): respeta la invulnerabilidad,
 ## sube la viñeta y el HUD, pero no empuja, no corta el gesto ni da hitstop (cada tic congelaría el juego). Como el veneno, no la mata: fallo que evita = morir quemada por tu propio hechizo.
 const AMBIENTAL_PUEDE_MATAR: bool = false
@@ -166,6 +171,7 @@ var _veneno_dps: float = 0.0
 var _veneno_tick: float = 0.0
 var _pilas_veneno: Array[float] = []             ## 6/11: s que le quedan a cada pila de veneno del chamán (máx PILA_VENENO_MAX)
 var _pila_tick: float = 0.0
+var _t_ultimo_lavado: float = -10.0              ## 2/12: cuándo (s del reloj) salió el último rótulo «Lavado»
 var _t_muerte: float = 0.0
 var _ultima: Vector3 = Vector3.ZERO
 var _salto_antes: bool = false
@@ -479,6 +485,28 @@ func pilas_veneno() -> int:
 	return _pilas_veneno.size()
 
 
+## 2/12/2026: el agua lava el veneno. Quita el de ambiente y las pilas del chamán; true si había algo que quitar (y entonces enseña «Lavado», como mucho una vez por LAVADO_ROTULO_S).
+func lavar_veneno() -> bool:
+	if not AGUA_LAVA_VENENO or muerto or (_veneno_t <= 0.0 and _pilas_veneno.is_empty()):
+		return false
+	var pilas_antes: int = _pilas_veneno.size()
+	var ambiente_antes: float = maxf(_veneno_t, 0.0)
+	_veneno_t = 0.0
+	_veneno_dps = 0.0
+	_veneno_tick = 0.0
+	_pilas_veneno.clear()
+	_pila_tick = 0.0
+	var ahora: float = Time.get_ticks_msec() / 1000.0
+	if ahora - _t_ultimo_lavado >= LAVADO_ROTULO_S:
+		_t_ultimo_lavado = ahora
+		Combate3D.flotante(mundo, position + Vector3(0, 1.9, 0), "Lavado", Color(0.4, 0.65, 1.0), 0.8)
+		# 2/12 (segundo playtest): el rótulo flotante quedaba tapado por el muro de agua y en el registro no constaba nada. Aviso arriba, como «Nadas», y evento en el registro.
+		if lanz != null:
+			lanz.avisar("El agua te lava el veneno", Color(0.6, 0.85, 1.0))
+		PlayLog.event("veneno_lavado", {"pilas": pilas_antes, "ambiente_s": snappedf(ambiente_antes, 0.1), "nadando": nadando, "celda": [Terreno3D.celda_de(position).x, Terreno3D.celda_de(position).y]})
+	return true
+
+
 ## Vida que queda tras `d` de veneno: sin VENENO_PUEDE_MATAR no baja de 1 (si ya estaba por debajo, no la toca).
 func _vida_tras_veneno(d: float) -> float:
 	if VENENO_PUEDE_MATAR:
@@ -532,6 +560,18 @@ func protegida(estado: String) -> bool:
 ## ¿Hay una casilla mojada bajo ti? (no existe un estado de personaje «mojada» para la jugadora: es el del suelo que pisa.)
 func esta_mojada() -> bool:
 	return Terreno3D.estados.tiene(Terreno3D.celda_de(position), EstadosSuelo3D.MOJADA)
+
+
+## 2/12/2026 (playtest de Pablo: «no he conseguido quitarme el veneno pisando agua»): ¿pisas AGUA de verdad? El agua de los hechizos (muro, flecha) y los charcos
+## viven en la simulación (`AguaSim3D`) y no ponen el estado `mojada` de la casilla, así que `esta_mojada()` no los veía. Cuenta el agua que se pisa (`es_agua`) y la
+## casilla que la simulación da por mojada (tiene agua o la tuvo hace poco). El hielo no cuenta.
+func pisa_agua() -> bool:
+	var c: Vector2i = Terreno3D.celda_de(position)
+	if Terreno3D.es_agua(c):
+		return true
+	if Terreno3D.agua_sim != null and not Terreno3D.hielo_fisico(c) and Terreno3D.agua_sim.casilla_mojada(c):
+		return true
+	return lanz != null and lanz.muro_de_agua_junto_a(c)      # el muro de agua es agua de pie: tocarlo (estar en su casilla o pegada a él) también moja
 
 
 ## ¿Hay un brasero o una fogata encendidos a ≤ 2 casillas? Cacheado `EstadoZona3D.PERIODO_BRASERO` s (recorre los reactivos); `refrescar_brasero()` fuerza la consulta (pruebas).
@@ -759,6 +799,7 @@ func aplicar_estado(elemento: String, segundos: float) -> String:
 			nombre = "mojada"
 			x = MOJADA_X
 			_t_quemada = 0.0                    # el agua apaga la quemada
+			lavar_veneno()                      # 2/12: y lava el veneno
 		"hielo":
 			nombre = "ralentizada"
 			x = HIELO_X
@@ -953,6 +994,8 @@ func _process(delta: float) -> void:
 	_t_golpe = maxf(0.0, _t_golpe - delta)
 	_t_inv = maxf(0.0, _t_inv - delta)
 	_t_enraizada = maxf(0.0, _t_enraizada - delta)
+	if (_veneno_t > 0.0 or not _pilas_veneno.is_empty()) and (nadando or (LAVA_PISAR_MOJADO and (esta_mojada() or pisa_agua()))):
+		lavar_veneno()                  # 2/12: el agua lava el veneno (solo se consulta si hay veneno: coste nulo el resto del tiempo)
 	if _veneno_t > 0.0 and not muerto:
 		_veneno_t -= delta
 		_veneno_tick -= delta

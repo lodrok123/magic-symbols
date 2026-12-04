@@ -1,0 +1,36 @@
+id	nombre	tipo	requiere	ancla	oro	da	donde	se_conoce	nota	linea
+pocion	Poción de vida (menor)	consumible	vital>=3	-	0	pocion:1	alquimista,hoguera	siempre	bayas + helecho + seta	2
+pocion_grande	Poción grande (normal)	consumible	vital>=6,agua>=2	-	5	pocion_grande:1	alquimista	flag:bosque1.alquimista.grande		3
+pocion_mayor	Poción mayor	consumible	vital>=10,agua>=3,tinta>=2	-	0	pocion_mayor:1	alquimista	al tener los ingredientes	10/11: la tercera calidad; panal, flor de luna, musgo, alga	4
+infusion_brezo	Infusión de brezo	consumible	vital>=4,viento>=1	helecho	0	infusion_brezo:1	alquimista,hoguera	siempre	el helecho es la base (texto de Objetos)	5
+balsamo_protector	Bálsamo protector	consumible	tierra>=3,proteccion>=2	-	0	balsamo_protector:1	alquimista,hoguera	al tener los ingredientes	colmillo + raíz + corteza	6
+tonico_tinta	Tónico de tinta	consumible	tinta>=3,agua>=1	-	0	tonico_tinta:1	alquimista,hoguera	siempre	flor de rocío + flor silvestre	7
+antidoto	Antídoto	consumible	toxico>=2,vital>=2	-	0	antidoto:1	alquimista,hoguera	al tener los ingredientes	baba de limo + bayas	8
+frescor	Frasco de frescor	consumible	frio>=3,agua>=1	-	0	frescor:1	alquimista,hoguera	al entrar en una zona con calor	seta helada + alga	9
+abrigo	Brasa embotellada	consumible	calor>=3,vital>=1	-	0	abrigo:1	alquimista,hoguera	al entrar en una zona con frio	seta asada + resina	10
+savia_aislante	Savia aislante	consumible	proteccion>=2,tierra>=2	-	0	savia_aislante:1	alquimista,hoguera	al tener los ingredientes	10/11: antídoto del rayo; resina y corteza	11
+elixir_filtro	Elixir del filtro	consumible	toxico>=2,proteccion>=2	-	0	elixir_filtro:1	alquimista	al tener los ingredientes	10/11: mixto veneno + rayo (tóxico contra el veneno, protección contra el rayo)	12
+elixir_templado	Elixir templado	consumible	calor>=2,frio>=2	-	0	elixir_templado:1	alquimista	al tener los ingredientes	10/11: mixto frío + calor	13
+pigmento_carmesi	Pigmento Resina Carmesí	pigmento	tinta>=2,calor>=3	-	0	pigmento_carmesi:1	alquimista	al tener los ingredientes	resina + flor ardiente	14
+pigmento_ocre	Pigmento Ocre del Túmulo	pigmento	tinta>=2,tierra>=3	-	0	pigmento_ocre:1	alquimista	al tener los ingredientes		15
+pigmento_musgo	Pigmento Verde de Musgo	pigmento	tinta>=2,viento>=3	-	0	pigmento_musgo:1	alquimista	al tener los ingredientes		16
+pigmento_ambar	Pigmento Ámbar Volcánico	pigmento	tinta>=2,electrico>=3	-	0	pigmento_ambar:1	alquimista	al tener los ingredientes		17
+pigmento_rocio	Pigmento Azul de Rocío	pigmento	tinta>=2,agua>=3	-	0	pigmento_rocio:1	alquimista	al tener los ingredientes	10/11: flor de rocío + alga	18
+pigmento_escarcha	Pigmento Blanco de Escarcha	pigmento	tinta>=2,frio>=3	-	0	pigmento_escarcha:1	alquimista	al tener los ingredientes	10/11: flor de escarcha + seda	19
+pigmento_eco	Pigmento Azul de Eco	pigmento	tinta>=2,resonante>=3	polvo_cristal	0	pigmento_eco:1	alquimista	al tener los ingredientes	polvo de cristal + esporas luminosas	20
+bulbo_luz	Bulbo de luz	lanzable	resonante>=2,tinta>=1	-	0	bulbo_luz:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; esporas luminosas + resina	21
+bomba_resina	Bomba de resina	lanzable	calor>=3,tinta>=1	-	0	bomba_resina:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; resina + carbón	22
+bola_helada	Bola helada	lanzable	frio>=3,proteccion>=1	-	0	bola_helada:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; seta helada + seda	23
+fruto_chispa	Fruto chispa	lanzable	electrico>=3	-	0	fruto_chispa:1	alquimista,hoguera	al tener los ingredientes	10/11: lanzable; flor cargada + alga cargada	24
+tinta_frasco_1	Frasco hondo I	mejora	tinta>=4,electrico>=2	-	30	mejora:tinta_frasco	alquimista	siempre	cada frasco recarga +10 % de la barra	25
+tinta_frasco_2	Frasco hondo II	mejora	tinta>=6,electrico>=3,raro>=5	nucleo_eco	60	mejora:tinta_frasco	alquimista	mejora:tinta_frasco>=1	+10 %	26
+bolsa_1	Bolsa más honda	mejora	tierra>=3,proteccion>=2	-	20	mejora:capacidad	alquimista	siempre	+4 huecos de mochila (tope 24); sustituye a la compra de hoy	27
+cura_1	Poción más dulce	mejora	vital>=5,agua>=2	-	20	mejora:cura_pocion	alquimista	siempre	las pociones curan +10	28
+defensa_1	Piel de corteza I	mejora	proteccion>=4,tierra>=3	-	30	mejora:defensa	alquimista	siempre	la jugadora gana DEF 1 (la fórmula de Dano, como los enemigos)	29
+defensa_2	Piel de corteza II	mejora	proteccion>=6,tierra>=4,raro>=4	-	60	mejora:defensa	alquimista	mejora:defensa>=1	DEF 2	30
+bordado_escarcha	Bordado de escarcha	ropa	frio>=4,proteccion>=2	capa	40	capa_escarcha:1	alquimista	tener:capa	consume la capa; la prenda nueva es inmune al frío	31
+bordado_salamandra	Tinte de salamandra	ropa	calor>=4,proteccion>=2	tunica	40	tunica_salamandra:1	alquimista	tener:tunica	consume la túnica	32
+bordado_musgo	Forro de musgo	ropa	toxico>=3,vital>=2,proteccion>=1	capucha	40	capucha_musgo:1	alquimista	tener:capucha	consume la capucha	33
+bomba_humo	Bomba de humo	lanzable	viento>=4	esporas	0	bomba_humo:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; esporas ×2	34
+tarro_baba	Tarro de baba	lanzable	toxico>=4,agua>=2	baba_limo	0	tarro_baba:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; baba de limo ×2	35
+cebo_miel	Cebo de miel	lanzable	vital>=3,tinta>=2	panal	0	cebo_miel:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; panal + bayas	36

@@ -419,11 +419,23 @@ func a_dic() -> Dictionary:
 	for n in NubeVeneno3D.vivas:
 		if is_instance_valid(n):
 			nubes.append((n as NubeVeneno3D).a_dic())
-	return {"dinamicos": din, "nubes": nubes}
+	var vapores: Array = []
+	for n in preload("res://mundo/vapor_material_3d.gd").vivas:
+		if is_instance_valid(n) and not n.is_queued_for_deletion(): vapores.append(n.a_dic())
+	var materiales: Dictionary = preload("res://mundo/materiales_nivel.gd").guardar(_nivel)
+	return {"dinamicos": din, "nubes": nubes, "vapores": vapores,"materiales":materiales}
 
 
 ## Lo contrario: pone los dinámicos y recrea las nubes (cuelgan de la maqueta, o de este nodo si no hay). Un diccionario ilegible no hace nada.
 func desde_dic(d: Dictionary) -> void:
+	preload("res://mundo/materiales_nivel.gd").restaurar(_nivel,d.get("materiales",{}))
+	var Vapor = preload("res://mundo/vapor_material_3d.gd")
+	for n in Vapor.vivas.duplicate():
+		if is_instance_valid(n): n.free()
+	var vapores: Variant = d.get("vapores", [])
+	if vapores is Array:
+		for nd in vapores:
+			if nd is Dictionary: Vapor.crear(_m if is_instance_valid(_m) else self,Vector3.ZERO,0,Terreno3D.agua_sim,nd)
 	dinamicos.clear()
 	var din: Variant = d.get("dinamicos", {})
 	if din is Dictionary:

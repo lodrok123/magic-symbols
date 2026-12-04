@@ -337,3 +337,7 @@
 ; pieza raiz_denso raiz 19 38 rebrota=90
 ; pieza bayas_denso_a bayas 17 39 rebrota=90
 ; pieza bayas_denso_b bayas 16 42 rebrota=90
+
+; Anexo de materiales: acceso voluntario junto al camino de la boca de la Cueva.
+; pieza regreso_materiales entrada 31 36 mira=o
+; pieza patio_materiales salida 32 35 a=MuestraMateriales:desde_bosque modo=usar rotulo=E_Patio_de_materiales

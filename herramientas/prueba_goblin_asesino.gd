@@ -8,7 +8,7 @@ const ID: String = "goblin_asesino"
 const ALTO_ESPERADO: float = 0.85         ## u de juego (el de ALTO_PJ en PruebaTest2: la familia goblin)
 const TOL_ALTO: float = 0.05              ## ±5 %
 ## Rol -> clip que debe resolver.
-const ROLES: Dictionary = {"idle": "idle", "walk": "walk", "run": "run", "attack": "AtaqueDoble", "hit": "hit", "death": "death", "drown": "drowning",
+const ROLES: Dictionary = {"idle": "idle", "walk": "walk", "run": "run", "attack": "PunaladaDoble", "ataque_cruzado": "AtaqueDoble", "hit": "hit", "death": "death", "drown": "drowning",
 	"empujado": "Empujado", "levantarse": "Levantarse", "guardia": "guardia", "paso_lado": "paso_lado"}
 const DURACION_ATAQUE: Vector2 = Vector2(0.8, 1.0)     ## s: lo pedido por Pablo
 const SEPARACION_CORTES_MIN: float = 0.1               ## fracción del clip entre el primer corte y el segundo
@@ -27,7 +27,8 @@ const PASOS_ATAQUE: int = 60
 const TRIS_DAGA_MAX: int = 4000
 const TRIS_DAGA_MIN: int = 1500
 const HOJA_FRACCION: float = 0.53                      ## de la hoja en el largo total de la pieza (se midió en la malla: guardia a ~47 % desde el pomo)
-const HOJA_JUEGO: Vector2 = Vector2(0.25, 0.35)        ## u en el juego (pedido: ~0,3)
+## u en el juego. 30/11: el pedido de ~0,3 era de los sables viejos; con el modelo nuevo se sigue el concepto (daga del largo del antebrazo): ~0,16.
+const HOJA_JUEGO: Vector2 = Vector2(0.12, 0.20)
 const DAGA_SIGUE_TOL: float = 0.006                    ## u: distancia entre la daga y el punto de la mano donde cuelga
 const DAGA_MUEVE_MIN: float = 0.1                      ## u: lo que se mueve la daga entre la guardia y el corte
 ## Pies.
@@ -99,6 +100,7 @@ func _initialize() -> void:
 	p.jugar("idle")
 	await process_frame
 	_ataque(p, sk, ap)
+	await _punalada(p, sk, ap)
 	await _dagas(p, sk, ap)
 	_pies_y_raiz(p, sk, ap)
 	await _combate()
@@ -111,13 +113,13 @@ func _acabar() -> void:
 
 
 ## ---------------------------------------------------------------------------------------------------------------------------------------------------
-##  El ataque doble
+##  El ataque doble (los dos cortes cruzados; desde el 1/12 es el rol `ataque_cruzado`, el `attack` es la puñalada)
 ## ---------------------------------------------------------------------------------------------------------------------------------------------------
 func _ataque(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
-	var dur: float = p.duracion("attack")
+	var dur: float = p.duracion("ataque_cruzado")
 	_ok(dur >= DURACION_ATAQUE.x and dur <= DURACION_ATAQUE.y + 0.001, "el ataque dura %.2f s (pedido %.1f–%.1f)" % [dur, DURACION_ATAQUE.x, DURACION_ATAQUE.y])
-	var an: Animation = ap.get_animation(p.clip_de("attack"))
-	var cortes: Array = p.momentos_corte("attack")
+	var an: Animation = ap.get_animation(p.clip_de("ataque_cruzado"))
+	var cortes: Array = p.momentos_corte("ataque_cruzado")
 	_ok(cortes.size() == 2, "el ataque tiene DOS instantes de corte (%s)" % str(cortes))
 	if cortes.size() != 2:
 		return
@@ -194,6 +196,102 @@ func _ataque(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 	_pose_en(p, sk, ap, an, an.length)
 	var d_fin: float = _dif_poses(g0, _poses(sk))
 	_ok(d_ini < 0.005 and d_fin < 0.005, "empieza y acaba en la guardia del Idle (diferencia %.4f al principio, %.4f al final)" % [d_ini, d_fin])
+
+
+## ---------------------------------------------------------------------------------------------------------------------------------------------------
+##  La puñalada doble (1/12, el `attack`): carga con los codos atrás, zancada, las dos dagas clavan a la vez al frente, aguanta y vuelve
+## ---------------------------------------------------------------------------------------------------------------------------------------------------
+const PUNALADA_EXTENSION_MIN: float = 0.95             ## los dos brazos estirados al clavar
+const PUNALADA_ANGULO_MAX: float = 25.0                ## y apuntando al frente (grados con +Z)
+const PUNALADA_SIMETRIA_MAX: float = 0.06              ## diferencia de avance entre las dos manos al clavar (fracción del alto): clavan a la vez
+const PUNALADA_RECOGIDO_MAX: float = 0.85              ## en la carga, los dos brazos recogidos
+const ZANCADA_MIN: float = 0.2                         ## lo que avanza el pie de delante (fracción del alto)
+const CADERA_AVANZA_MIN: float = 0.1                   ## y la cadera
+const PIE_FIJO_TOL: float = 0.01                       ## el pie de atrás no se mueve (fracción del alto)
+const HOJA_AL_FRENTE_MIN: float = 0.9                  ## las dos hojas apuntan hacia delante al clavar (componente +Z)
+
+func _punalada(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
+	var an: Animation = ap.get_animation(p.clip_de("attack"))
+	var alto: float = p.alto_modelo()
+	var dur: float = p.duracion("attack")
+	_ok(dur >= DURACION_ATAQUE.x and dur <= DURACION_ATAQUE.y + 0.001, "puñalada: dura %.2f s (pedido %.1f–%.1f)" % [dur, DURACION_ATAQUE.x, DURACION_ATAQUE.y])
+	var cortes: Array = p.momentos_corte("attack")
+	_ok(cortes.size() == 1 and is_equal_approx(float(cortes[0]), PunaladaDoble.T_CLAVA), "puñalada: UN golpe, en T_CLAVA (%s)" % str(cortes))
+	var huesos: Dictionary = {}
+	var largo: Dictionary = {}
+	for lado in ["Right", "Left"]:
+		var h: Array = [sk.find_bone("mixamorig_%sArm" % lado), sk.find_bone("mixamorig_%sForeArm" % lado), sk.find_bone("mixamorig_%sHand" % lado)]
+		huesos[lado] = h
+		largo[lado] = sk.get_bone_global_rest(h[0]).origin.distance_to(sk.get_bone_global_rest(h[1]).origin) \
+			+ sk.get_bone_global_rest(h[1]).origin.distance_to(sk.get_bone_global_rest(h[2]).origin)
+	var cadera: int = sk.find_bone("mixamorig_Hips")
+	var pies: Dictionary = {}
+	for lado in ["Right", "Left"]:
+		pies[lado] = sk.find_bone("mixamorig_%sFoot" % lado)
+	var delante: String = PunaladaDoble.PIE_QUE_AVANZA
+	var atras: String = "Right" if delante == "Left" else "Left"
+	_pose_en(p, sk, ap, an, 0.0)
+	var cad0: Vector3 = sk.get_bone_global_pose(cadera).origin
+	var pie0: Dictionary = {}
+	for lado in pies.keys():
+		pie0[lado] = sk.get_bone_global_pose(pies[lado]).origin
+	# La carga: los dos brazos recogidos.
+	_pose_en(p, sk, ap, an, PunaladaDoble.T_RECOGE * an.length)
+	var er: float = float(_brazo(sk, huesos["Right"], float(largo["Right"]))[0])
+	var el: float = float(_brazo(sk, huesos["Left"], float(largo["Left"]))[0])
+	_ok(er <= PUNALADA_RECOGIDO_MAX and el <= PUNALADA_RECOGIDO_MAX, "puñalada, carga: los dos brazos recogidos (extensión %.2f / %.2f)" % [er, el])
+	# El golpe: los dos brazos estirados al frente, a la vez; zancada con el pie de delante; el de atrás, quieto.
+	_pose_en(p, sk, ap, an, PunaladaDoble.T_CLAVA * an.length)
+	for lado in ["Right", "Left"]:
+		var info: Array = _brazo(sk, huesos[lado], float(largo[lado]))
+		_ok(float(info[0]) >= PUNALADA_EXTENSION_MIN and float(info[1]) <= PUNALADA_ANGULO_MAX, "puñalada, golpe: brazo %s estirado (%.3f) y al frente (%.1f°)" % [lado, info[0], info[1]])
+	var zr: float = sk.get_bone_global_pose(huesos["Right"][2]).origin.z
+	var zl: float = sk.get_bone_global_pose(huesos["Left"][2]).origin.z
+	_ok(absf(zr - zl) / alto <= PUNALADA_SIMETRIA_MAX, "puñalada, golpe: las dos manos clavan a la vez (diferencia de avance %.3f del alto)" % (absf(zr - zl) / alto))
+	var zancada: float = (sk.get_bone_global_pose(pies[delante]).origin.z - (pie0[delante] as Vector3).z) / alto
+	var cad: float = (sk.get_bone_global_pose(cadera).origin.z - cad0.z) / alto
+	var fijo: float = sk.get_bone_global_pose(pies[atras]).origin.distance_to(pie0[atras] as Vector3) / alto
+	_ok(zancada >= ZANCADA_MIN, "puñalada, golpe: zancada del pie %s (%.2f del alto)" % [delante, zancada])
+	_ok(cad >= CADERA_AVANZA_MIN, "puñalada, golpe: la cadera avanza (%.2f del alto)" % cad)
+	_ok(fijo <= PIE_FIJO_TOL, "puñalada, golpe: el pie de atrás no se mueve (%.4f del alto)" % fijo)
+	_ok(absf(sk.get_bone_global_pose(pies[delante]).origin.y - (pie0[delante] as Vector3).y) / alto <= PIE_FIJO_TOL, "puñalada, golpe: el pie de delante ya pisa (a la altura de la guardia)")
+	await process_frame
+	await process_frame
+	var hojas: Array = []
+	for h in sk.get_children():
+		if h is BoneAttachment3D:
+			for c in h.get_children():
+				if String(c.get_meta("equipo_id", "")) == "daga_goblin":
+					hojas.append(((c as Node3D).global_transform.basis * Vector3.UP).normalized().z)
+	_ok(hojas.size() == 2 and float(hojas.min()) >= HOJA_AL_FRENTE_MIN, "puñalada, golpe: las dos hojas al frente (+Z %s)" % str(hojas))
+	# En todo el clip: ningún pie por debajo del suelo, ningún codo ni muñeca atraviesa el tronco.
+	var reposo: float = _suela_min_reposo(sk)
+	var hunde: float = INF
+	var minimo: float = INF
+	var quien: String = ""
+	var cuello: int = sk.find_bone("mixamorig_Neck")
+	for k in range(PASOS_ATAQUE + 1):
+		var u: float = float(k) / float(PASOS_ATAQUE)
+		hunde = minf(hunde, (_suela_en(p, sk, ap, p.clip_de("attack"), u * an.length) - reposo) / alto)
+		var a: Vector3 = sk.get_bone_global_pose(cadera).origin
+		var b: Vector3 = sk.get_bone_global_pose(cuello).origin
+		for lado in ["Right", "Left"]:
+			for i in [huesos[lado][1], huesos[lado][2]]:
+				var d: float = _dist_segmento(sk.get_bone_global_pose(i).origin, a, b)
+				if d < minimo:
+					minimo = d
+					quien = "%s en %.2f" % [sk.get_bone_name(i), u]
+	_ok(hunde >= SUELO_MARCHA_HUNDE, "puñalada: no atraviesa el suelo (mín %.3f del alto)" % hunde)
+	_ok(minimo >= BRAZO_A_TORSO_MIN, "puñalada: ningún codo ni muñeca se mete en el tronco (mínimo %.3f u, %s)" % [minimo, quien])
+	# Empieza y acaba en la guardia.
+	var idle: Animation = ap.get_animation(p.clip_de("idle"))
+	_pose_en(p, sk, ap, idle, 0.0)
+	var g0: Array = _poses(sk)
+	_pose_en(p, sk, ap, an, 0.0)
+	var d_ini: float = _dif_poses(g0, _poses(sk))
+	_pose_en(p, sk, ap, an, an.length)
+	var d_fin: float = _dif_poses(g0, _poses(sk))
+	_ok(d_ini < 0.005 and d_fin < 0.005, "puñalada: empieza y acaba en la guardia del Idle (%.4f / %.4f)" % [d_ini, d_fin])
 
 
 ## [extensión (distancia hombro-mano / largo), ángulo en grados entre la dirección del brazo y +Z, elevación (y de la dirección), x de la dirección].
@@ -288,7 +386,7 @@ func _dagas(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 	var hoja: float = largo_juego * HOJA_FRACCION
 	_ok(hoja >= HOJA_JUEGO.x and hoja <= HOJA_JUEGO.y, "hoja de ~%.2f u en el juego (pieza entera %.2f u; pedido ~0,3)" % [hoja, largo_juego])
 	# Siguen el hueso: en la guardia y en el corte la daga está donde la mano, a la misma distancia, y se ha movido.
-	var an: Animation = ap.get_animation(p.clip_de("attack"))
+	var an: Animation = ap.get_animation(p.clip_de("ataque_cruzado"))
 	var pos: Dictionary = {}
 	for k in [["guardia", 0.0], ["corte", AtaqueDoble.T_CORTE_DERECHO * an.length], ["corte2", AtaqueDoble.T_CORTE_IZQUIERDO * an.length]]:
 		_pose_en(p, sk, ap, an, float(k[1]))
@@ -342,9 +440,10 @@ func _pies_y_raiz(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 			_ok(rel_min <= SUELO_MARCHA_MIN and rel_min >= SUELO_MARCHA_HUNDE, "walk: pisa el suelo sin hundirse (mín %.3f del alto)" % rel_min)
 		else:
 			_ok(rel_min >= SUELO_MARCHA_HUNDE, "%s: no atraviesa el suelo (mín %.3f del alto)" % [r, rel_min])
-	for r in ["idle", "walk", "run", "guardia", "paso_lado", "attack", "hit"]:
+	# (el `attack`, la puñalada, SÍ adelanta la cadera: es la zancada; se mide aparte en _punalada)
+	for r in ["idle", "walk", "run", "guardia", "paso_lado", "ataque_cruzado", "hit"]:
 		var deriva: float = _deriva_cadera(p, sk, ap, p.clip_de(r)) / alto
-		var tope: float = RAIZ_MAX if (r == "walk" or r == "run" or r == "guardia" or r == "paso_lado" or r == "attack") else BALANCEO_MAX
+		var tope: float = RAIZ_MAX if (r == "walk" or r == "run" or r == "guardia" or r == "paso_lado" or r == "ataque_cruzado") else BALANCEO_MAX
 		_ok(deriva <= tope, "%s: sin movimiento de raíz (deriva %.3f del alto, tope %.2f)" % [r, deriva, tope])
 
 
@@ -386,7 +485,7 @@ func _suela_en(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer, clip: String, t: fl
 
 
 ## ---------------------------------------------------------------------------------------------------------------------------------------------------
-##  Como enemigo (Combate3D): mismo cuerpo a cuerpo que el guerrero, con un golpe por corte
+##  Como enemigo (Combate3D): mismo cuerpo a cuerpo que el guerrero, con un golpe por corte (la puñalada: uno, con las dos dagas a la vez)
 ## ---------------------------------------------------------------------------------------------------------------------------------------------------
 func _combate() -> void:
 	var filas: PackedStringArray = []
@@ -441,9 +540,9 @@ func _combate() -> void:
 	var frames: Array = []
 	for fr in jug.golpes:
 		frames.append(int(fr) - f0)
-	_ok(jug.golpes.size() == 2, "un golpe por corte: %d golpes al jugador (%s fotogramas desde el inicio)" % [jug.golpes.size(), str(frames)])
-	if jug.golpes.size() == 2:
-		for k in range(2):
+	_ok(jug.golpes.size() == cortes.size(), "un golpe por corte (%d): %d golpes al jugador (%s fotogramas desde el inicio)" % [cortes.size(), jug.golpes.size(), str(frames)])
+	if jug.golpes.size() == cortes.size():
+		for k in range(cortes.size()):
 			var t_real: float = float(frames[k]) / 30.0
 			var t_esp: float = total * float(cortes[k])
 			_ok(absf(t_real - t_esp) <= 0.08, "golpe %d a los %.2f s (esperado %.2f s = %.2f del clip)" % [k + 1, t_real, t_esp, float(cortes[k])])

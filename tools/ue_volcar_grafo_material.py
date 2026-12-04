@@ -11,6 +11,7 @@ MATERIALES = [
     "/Game/PureNature_Meadows/MasterMaterials/MM_BK_StandardLayered",
     "/Game/PureNature_Meadows/MasterMaterials/MM_BK_VegetationTrunk",
     "/Game/PureNature_Savanna/MasterMaterials/MM_BK_Banks",
+    "/Game/PureNature_Meadows/Textures/MM_BK_Landscape",
 ]
 SALIDA = r"E:\magic-symbols\docs\fab_ue\grafos"
 PROPIEDADES = ["MP_MATERIAL_ATTRIBUTES", "MP_BASE_COLOR", "MP_OPACITY_MASK", "MP_ROUGHNESS", "MP_NORMAL", "MP_AMBIENT_OCCLUSION", "MP_SUBSURFACE_COLOR", "MP_EMISSIVE_COLOR"]

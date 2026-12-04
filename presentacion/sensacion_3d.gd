@@ -524,7 +524,11 @@ static func tamano_golpe(cantidad: float) -> int:
 ## La jugadora recibe `cantidad` de daño: viñeta roja (con dirección si se da `desde`), temblor, hitstop y sonido, según el tamaño del golpe (G7). `j` es el Jugador3D.
 ## `mata` = es el golpe que la mata (cuenta como grande). El destello del cuerpo, el número y el tambaleo los pone `Jugador3D.recibir_dano`.
 static func dano_recibido(j: Node3D, cantidad: float, desde: Vector3 = Vector3.ZERO, mata: bool = false) -> void:
-	if not ACTIVA or j == null or not j.is_inside_tree():
+	if j == null or not j.is_inside_tree():
+		return
+	cuenta["dano_son"] = int(cuenta["dano_son"]) + 1
+	Sfx.play(j, "dano_jugadora", clampf(1.1 - cantidad / 80.0, 0.75, 1.1) * randf_range(0.94, 1.06))
+	if not ACTIVA:
 		return
 	cuenta["dano"] = int(cuenta["dano"]) + 1
 	var fuerza: float = clampf(0.6 + cantidad / 40.0, 0.6, 1.0)
@@ -548,8 +552,6 @@ static func dano_recibido(j: Node3D, cantidad: float, desde: Vector3 = Vector3.Z
 		(fx as Vfx3D).temblor(temblor)
 	if j.has_method("hitstop"):
 		j.call("hitstop", hitstop)
-	cuenta["dano_son"] = int(cuenta["dano_son"]) + 1
-	Sfx.play(j, "dano_jugadora", clampf(1.1 - cantidad / 80.0, 0.75, 1.1) * randf_range(0.94, 1.06))      # lote 4: más grave cuanto mayor el golpe (y nunca dos iguales)
 	var voz: String = String(VOZ_GOLPE[tam])
 	if voz != "" and Sfx.CATALOGO.has(voz):
 		cuenta["voz"] = int(cuenta.get("voz", 0)) + 1
@@ -1080,7 +1082,7 @@ class DirectorSensacion extends Node:
 ## El cuerpo de `e` (Combate3D) encaja un hechizo del elemento `el`: suena su `snd_golpe` (carne, piedra, limo…), un poco más grave si es su debilidad (el golpe pesa más).
 ## Lo llama `Combate3D._impacto_visual` solo con elemento: el golpe F ya suena en `GolpeCuerpo` y el «Piedra» del gólem en `_piedra`.
 static func golpe_enemigo(e: Node3D, el: String, debil: bool) -> void:
-	if not ACTIVA or not SONAR_GOLPES or e == null or not e.is_inside_tree() or el == "":
+	if not SONAR_GOLPES or e == null or not e.is_inside_tree() or el == "":
 		return
 	var snd: String = String(e.get("snd_golpe")) if e.get("snd_golpe") != null else "golpe_carne"
 	if snd == "" or not Sfx3D.CATALOGO.has(snd):
@@ -1091,20 +1093,24 @@ static func golpe_enemigo(e: Node3D, el: String, debil: bool) -> void:
 
 ## La jugadora empieza una voltereta: polvo a los pies (en suelo, no en el agua) y el roce de la tela.
 static func voltereta(j: Node3D) -> void:
-	if not ACTIVA or j == null or not j.is_inside_tree():
+	if j == null or not j.is_inside_tree():
 		return
 	cuenta["voltereta"] = int(cuenta["voltereta"]) + 1
 	Sfx.play(j, "voltereta")
+	if not ACTIVA:
+		return
 	if bool(j.get("en_suelo")) and not bool(j.get("nadando")):
 		polvo(j.get("mundo") as Node, j.position, POLVO_VOLTERETA)
 
 
 ## La voltereta (`pagina` = −1) o la página `pagina` vuelven a estar listas: clic suave y, si es una página, destella en el HUD.
 static func recarga_lista(j: Node3D, pagina: int) -> void:
-	if not ACTIVA or not AVISAR_RECARGAS or j == null or not j.is_inside_tree():
+	if not AVISAR_RECARGAS or j == null or not j.is_inside_tree():
 		return
 	cuenta["recarga_lista"] = int(cuenta["recarga_lista"]) + 1
 	Sfx.play(j, "recarga_lista", 1.0 if pagina < 0 else 1.12)
+	if not ACTIVA:
+		return
 	if pagina >= 0:
 		var lanz: Variant = j.get("lanz")
 		var hud: Variant = (lanz as Object).get("_page_hud") if lanz is Object else null
@@ -1168,7 +1174,7 @@ static func impacto_mundo(lanz: Lanzador3D, p: Vector3, dir: Vector3, elemento: 
 ## `Lanzador3D._entrar_modo_lanzar`; `carga_fin` lo quita (`_salir_modo`). Un aro nuevo sustituye al que hubiera.
 static func carga(lanz: Lanzador3D, elemento: String) -> void:
 	carga_fin(lanz)
-	if not ACTIVA or lanz == null or not lanz.is_inside_tree():
+	if lanz == null or not lanz.is_inside_tree():
 		return
 	cuenta["carga"] = int(cuenta["carga"]) + 1
 	var a := AroCarga.new()
@@ -1176,6 +1182,7 @@ static func carga(lanz: Lanzador3D, elemento: String) -> void:
 	a.lanz = lanz
 	a.elemento = elemento
 	a.color = Vfx3D.COLOR.get(elemento, Color.WHITE)
+	a.visible = ACTIVA
 	lanz.add_child(a)
 
 
@@ -1220,7 +1227,8 @@ class AroCarga extends MeshInstance3D:
 		# cinco elementos sustituyen el zumbido genérico por su bucle aprobado.
 		var nombre: String = elemento + "_carga_bucle"
 		_sonido_elemental = elemento != "fuego" and Sfx.CATALOGO.has(nombre)
-		_zumbido = Sfx.bucle(lanz, nombre if _sonido_elemental else "carga_bucle", 1.0 if _sonido_elemental else Sensacion3D.TONO_CARGA.x)
+		if elemento != "fuego":     # fuego tiene su crepitar propio; no añadirle el zumbido antiguo
+			_zumbido = Sfx.bucle(lanz, nombre if _sonido_elemental else "carga_bucle", 1.0 if _sonido_elemental else Sensacion3D.TONO_CARGA.x)
 		_colocar()
 
 	func _colocar() -> void:

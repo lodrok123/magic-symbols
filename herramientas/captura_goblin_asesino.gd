@@ -13,9 +13,15 @@ const REVISION: Array = [
 	["walk", [0.0, 0.25, 0.5, 0.75]],
 	["run", [0.0, 0.25, 0.5, 0.75]],
 	["guardia", [0.0, 0.2, 0.4, 0.6, 0.8]],
-	["attack", [0.0, 0.18, 0.31, AtaqueDoble.T_CORTE_DERECHO, AtaqueDoble.T_FIN_DERECHO, AtaqueDoble.T_CORTE_IZQUIERDO, AtaqueDoble.T_FIN_IZQUIERDO, 0.88]],
-	["attack", [AtaqueDoble.T_CORTE_DERECHO, AtaqueDoble.T_CORTE_IZQUIERDO], "cortes"],     # solo los dos instantes de corte, más grandes
+	# 1/12: el ataque es la puñalada doble (PunaladaDoble): carga, zancada, clava, aguanta y vuelve.
+	["attack", [0.0, PunaladaDoble.T_RECOGE, (PunaladaDoble.T_SALTA + PunaladaDoble.T_PISA) * 0.5, PunaladaDoble.T_CLAVA, PunaladaDoble.T_SOSTIENE, 0.7, 0.85, 1.0]],
+	["attack", [PunaladaDoble.T_RECOGE, PunaladaDoble.T_CLAVA], "punalada"],     # la carga y el golpe, más grandes
+	["ataque_cruzado", [0.0, 0.18, 0.31, AtaqueDoble.T_CORTE_DERECHO, AtaqueDoble.T_FIN_DERECHO, AtaqueDoble.T_CORTE_IZQUIERDO, AtaqueDoble.T_FIN_IZQUIERDO, 0.88]],
+	["ataque_cruzado", [AtaqueDoble.T_CORTE_DERECHO, AtaqueDoble.T_CORTE_IZQUIERDO], "cortes"],     # solo los dos instantes de corte, más grandes
 	["paso_lado", [0.0, 0.25, 0.5, 0.75]],
+	# 1/12: las puñaladas de Mixamo (ClipsFamilia: asesino_mixamo_clips.glb)
+	["estocada", [0.0, 0.2, 0.32, 0.38, 0.42, 0.48, 0.6, 0.75]],
+	["estocada_zancada", [0.0, 0.25, 0.4, 0.45, 0.5, 0.55, 0.7, 0.9]],
 	["hit", [0.0, 0.05, 0.12, 0.3]],
 	["death", [0.0, 0.2, 0.5, 1.0]],
 	["empujado", [0.0, 0.3, 0.6, 1.0]],

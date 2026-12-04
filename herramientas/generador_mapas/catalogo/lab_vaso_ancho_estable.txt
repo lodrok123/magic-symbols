@@ -1,0 +1,25 @@
+; catalogo lab_vaso_ancho_estable
+; titulo Ensayo: llenar el vaso ancho (vaso estable)
+; tipo premio
+; necesita agua+flecha
+; validacion pendiente
+; pide agua
+; estira x
+; ancho_min 5
+; resuelto nivel.alcanzado
+; prueba anchos 5 8 12
+; prueba solucion A: golpe agua riego desde 3:3 | espera nivel alcanzado | max 90
+; prueba nada: nunca nivel alcanzado | durante 6
+;  ENSAYO DE LABORATORIO (2/12/2026), no es un puzle para mapas oficiales. Pareja de `lab_vaso_ancho`: las dos plantillas son IGUALES salvo `estable=si` en el vaso.
+;  Con `estable=si` (AguaSim3D.vaso_estable) todo el vaso sube a la vez, como un lago con una sola cantidad: el detector del extremo opuesto al manantial
+;  llega a su nivel cuando ha entrado el volumen que toca, sea cual sea el ancho de la sala.
+#
+#c
+#c
+.
+; pieza vaso cuenca 1 1 celdas=1,1..$X1,2 estable=si
+; pieza manantial manantial 1 1 caudal=2 volumen=0 rampa=no inicia=no
+; pieza nivel nivel $X1 2 objetivo=0.3
+; pieza riego pulsador 1 3 modo=agua rearme=2
+; puzle llena cuando=riego.pulsado hace=manantial.abrir_cauce(2,80)
+; pieza cofre cofre $XC 3 aparece_si=nivel.alcanzado abierto=$NIVEL.$ID.cofre da=oro:5

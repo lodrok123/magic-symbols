@@ -1,0 +1,39 @@
+REVISION DE PACKS PARA INGREDIENTES — 1/12/2026
+
+Abrir ../REVISION_PACKS_INGREDIENTES_2026-12-01.html.
+Se indexan las escenas generadas de Pure Nature (579), Stylescape (199),
+SH (64 GLB), Lost Cave (207) y Provencal (77). Se capturan y revisan
+visualmente 28 candidatos, no todas las mallas de los cinco packs.
+
+El plan distingue fuente del mundo y resultado de inventario. Los estados
+procesados no exigen malla propia. Si hay caída física se puede usar un
+botín compartido; si hay recogida de una planta, se conserva su fuente 3D.
+No se cambia el flujo actual de recogida ni se crean objetos/recetas.
+
+Elegir primero: raíces naturales, seta crema/pálida, loto como identidad
+acuática futura y contenedores/recipientes reutilizables. Las flores SH
+encajan mejor visualmente con algunos iconos, pero su LEEME registra
+origen/licencia sin aclarar. Solo candidatos de estudio hasta resolverlo.
+
+Limitaciones observadas: hongos MushMush y GrassMoss no coinciden con los
+ingredientes propuestos; Meadows muestra tallos/espigas; los cristales de
+Lost Cave salen blancos/saturados en la captura y requieren revisar
+material/emisión. Un nombre de archivo no aprueba la correspondencia.
+Las piezas de construcción de Stylescape se conservan para construcción.
+
+revision_visual.json contiene notas de cada candidato; no es una tabla
+activa del juego. candidatos.json/tsv exportan rutas, usos y estado.
+
+REGENERAR
+node tools/revisar_packs_ingredientes.cjs --preparar
+Godot con renderizador:
+ --script res://herramientas/captura_inventario_ingredientes.gd
+ --rendering-method gl_compatibility --audio-driver Dummy
+ -- res://docs/revision_packs_ingredientes_2026-12-01
+node tools/revisar_packs_ingredientes.cjs
+node tools/inventario_visual_ingredientes.cjs
+node tools/prueba_revision_packs_ingredientes.cjs
+
+En entornos restringidos, APPDATA y --log-file deben apuntar a output/.
+Logs en output/revision_packs_ingredientes_2026-12-01/.
+Captura Godot: TOTAL DE FALLOS: 0, stderr vacío. Recursos locales intactos.

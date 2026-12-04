@@ -48,7 +48,9 @@ const ELEV_CRUCE: float = 8.0                ## al principio del barrido (cruzad
 ## Plegado cruzado sobre el pecho: el derecho (por encima y más adelantado) y el izquierdo (por debajo y más atrás), para que no se atraviesen.
 ## [dirección del Arm, dirección del ForeArm]; las muñecas pasan del eje del cuerpo, con las manos llegando al hombro contrario.
 const PLEGADO_DERECHO: Array = [Vector2(28.0, -50.0), Vector2(85.0, 35.0)]
-const PLEGADO_IZQUIERDO: Array = [Vector2(-25.0, -70.0), Vector2(-85.0, 10.0)]
+## 30/11: el brazo izquierdo, más hacia dentro y menos caído ([-25°, -70°] → [-50°, -45°]) y el antebrazo algo más cruzado (-85° → -95°): con el
+## goblin asesino nuevo (Meshy, brazos más cortos) la mano no pasaba del eje del cuerpo, y llevándola solo hacia dentro se metía en el pecho.
+const PLEGADO_IZQUIERDO: Array = [Vector2(-50.0, -45.0), Vector2(-95.0, 10.0)]
 
 ## Paso intermedio de la anticipación: el antebrazo pasa por DELANTE del cuerpo (si fuera en línea recta desde la guardia, con la mano de atrás, la muñeca atravesaría el torso).
 const PASO_DERECHO: Array = [Vector2(20.0, -60.0), Vector2(15.0, 10.0)]

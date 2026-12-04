@@ -135,6 +135,11 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 	if fila.is_empty():
 		return {}
 	fila["tipo"] = tipo
+	if nombre == "aturdido" and nodo != null and nodo.get("elemental") == true:
+		fila["sfx"] = "elemental_aturdido"
+	if nombre == "prendido" and nodo != null and nodo.get("elemental") == true:
+		# EB03: SonidoElemental controla un solo crepitar para el cuerpo y sus defensas.
+		fila["sfx"] = ""
 	var cuerpo: Node3D = nodo as Node3D
 	var padre: Node3D = padre_fx
 	if padre == null or not is_instance_valid(padre) or not padre.is_inside_tree():

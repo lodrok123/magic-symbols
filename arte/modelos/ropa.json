@@ -22,10 +22,33 @@
 			"camisa_cuello",
 			"capa_delante",
 			"cuello_tapado",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
 			"pelo_fuera_capa_larga+capucha_verde",
 			"pelo_fuera_capa_larga",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
 			"pelo_fuera_capa_larga+capelina_campana"
+		],
+		"cuerpo": "jugadora_intermedia"
+	},
+	"capa_roja_v2_int": {
+		"nombre": "Capa roja nueva: capucha redonda, esclavina en campana (jugadora_intermedia)",
+		"glb": "ropa_int_capa_roja_v2",
+		"capa": "exterior",
+		"oculta": [
+			"camisa_cuello",
+			"capa_delante",
+			"cuello_tapado",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
+			"pelo_fuera_capa_roja_v2",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capelina_campana"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -52,10 +75,14 @@
 		"glb": "ropa_int_capelina_campana",
 		"capa": "exterior",
 		"oculta": [
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
-			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana",
 			"pelo_fuera_capelina_campana+capucha_verde",
-			"pelo_fuera_capelina_campana"
+			"pelo_fuera_capelina_campana",
+			"pelo_fuera_capa_larga+capelina_campana",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capelina_campana"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},
@@ -94,10 +121,14 @@
 		"oculta": [
 			"camisa_cuello",
 			"cuello_tapado",
+			"pelo_fuera_capa_larga+capa_roja_v2+capelina_campana+capucha_verde",
 			"pelo_fuera_capa_larga+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_larga+capa_roja_v2+capucha_verde",
 			"pelo_fuera_capa_larga+capucha_verde",
 			"pelo_fuera_capucha_verde",
-			"pelo_fuera_capelina_campana+capucha_verde"
+			"pelo_fuera_capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capelina_campana+capucha_verde",
+			"pelo_fuera_capa_roja_v2+capucha_verde"
 		],
 		"cuerpo": "jugadora_intermedia"
 	},

@@ -1,0 +1,407 @@
+[
+  {
+    "id": "pack_0",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_smallmushroom_1.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_smallmushroom_1.tscn",
+    "uso": "Fuente de setas",
+    "ingredientes": [
+      "seta",
+      "seta_palida"
+    ],
+    "trabajo": "Usar la mata como fuente, con icono individual; no crear ingrediente por cada variante de color.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_1",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_smallmushroom_3.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_smallmushroom_3.tscn",
+    "uso": "Fuente de setas",
+    "ingredientes": [
+      "seta",
+      "seta_palida"
+    ],
+    "trabajo": "Comparar la especie y silueta con la amanita y la seta pálida.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_2",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_smallmushroom_5.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_smallmushroom_5.tscn",
+    "uso": "Fuente de setas",
+    "ingredientes": [
+      "seta"
+    ],
+    "trabajo": "Alternativa de ambiente; conservar solo si aporta una silueta diferente.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_3",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_mushmush1.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_mushmush1.tscn",
+    "uso": "Hongo reactivo / futuro ingrediente",
+    "ingredientes": [
+      "esporas",
+      "esporas_luminosas"
+    ],
+    "trabajo": "Ensayar expulsión de esporas; no identificar automáticamente con las setas existentes.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_4",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_bigroots_1.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_bigroots_1.tscn",
+    "uso": "Fuente de raíz común",
+    "ingredientes": [
+      "raiz"
+    ],
+    "trabajo": "Recortar o señalar una sección recogible; el conjunto completo puede ser obstáculo o decorado.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_5",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_smallroot1.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_smallroot1.tscn",
+    "uso": "Fuente de raíz común",
+    "ingredientes": [
+      "raiz"
+    ],
+    "trabajo": "Usar como fuente natural, evitando los cristales de raiz_reactiva.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_6",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_largefern2.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_largefern2.tscn",
+    "uso": "Mata de helecho",
+    "ingredientes": [
+      "helecho",
+      "helecho_cueva"
+    ],
+    "trabajo": "Elegir una fronda para interacción; reutilizar el icono sin modelar otra hoja.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_7",
+    "pack": "Pure Nature · Fantasy Forest",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_fantasyforest_grassmoss.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_fantasyforest_grassmoss.tscn",
+    "uso": "Fuente de musgo",
+    "ingredientes": [
+      "musgo_cueva"
+    ],
+    "trabajo": "Comprobar legibilidad a cámara de juego y limitar colisión al soporte.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_8",
+    "pack": "Pure Nature · Meadows",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_meadows_flowermeadow1.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_meadows_flowermeadow1.tscn",
+    "uso": "Fuente de flores",
+    "ingredientes": [
+      "flor_luna",
+      "flor_silvestre"
+    ],
+    "trabajo": "Confirmar especie visible antes de asociar; no aceptar el nombre del archivo como evidencia.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_9",
+    "pack": "Pure Nature · Meadows",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_meadows_flowermeadow3.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_meadows_flowermeadow3.tscn",
+    "uso": "Fuente de flores / futuro ingrediente",
+    "ingredientes": [
+      "flor_silvestre"
+    ],
+    "trabajo": "Si es espiga o hierba florida, conservar como otra identidad.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_10",
+    "pack": "Pure Nature · Asian Valley",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_asianvalley_lotus_1.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_asianvalley_lotus_1.tscn",
+    "uso": "Flor acuática / ingrediente futuro",
+    "ingredientes": [
+      "flor_rocio"
+    ],
+    "trabajo": "Posible loto propio; no es automáticamente la variante mojada de la flor de luna.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_11",
+    "pack": "Pure Nature · Asian Valley",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_asianvalley_lotus_4.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_asianvalley_lotus_4.tscn",
+    "uso": "Flor acuática / ingrediente futuro",
+    "ingredientes": [
+      "flor_rocio"
+    ],
+    "trabajo": "Revisar si muestra flor, hoja o conjunto; asociar por forma.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_12",
+    "pack": "Pure Nature · Savanna",
+    "ruta_captura": "res://arte/pure_nature/piezas/pn_savanna_watermoss.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "pn_savanna_watermoss.tscn",
+    "uso": "Musgo o vegetación de agua",
+    "ingredientes": [
+      "musgo_cueva",
+      "alga_cueva"
+    ],
+    "trabajo": "No confundir musgo con alga por el color; comprobar la forma.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_13",
+    "pack": "Stylescape · Ruins",
+    "ruta_captura": "res://arte/stylescape/piezas/ss_hangingivy_01.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "ss_hangingivy_01.tscn",
+    "uso": "Enredadera reactiva",
+    "ingredientes": [
+      "raiz"
+    ],
+    "trabajo": "Fuente de hojas/fibra futura; no presentar enredadera como raíz sin justificar.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_14",
+    "pack": "Stylescape · Ruins",
+    "ruta_captura": "res://arte/stylescape/piezas/ss_rubble_01.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "ss_rubble_01.tscn",
+    "uso": "Montón de mineral / escombro",
+    "ingredientes": [
+      "piedra",
+      "mineral_veta"
+    ],
+    "trabajo": "Seleccionar fragmento y añadir señal de veta; no genera mineral mágico sin adaptación.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_15",
+    "pack": "Stylescape · Ruins",
+    "ruta_captura": "res://arte/stylescape/piezas/ss_stone_01.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "ss_stone_01.tscn",
+    "uso": "Piedra o nodo mineral",
+    "ingredientes": [
+      "piedra",
+      "mineral_veta"
+    ],
+    "trabajo": "Separar piedra común de veta resonante mediante material/feedback.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_16",
+    "pack": "Stylescape · Ruins",
+    "ruta_captura": "res://arte/stylescape/piezas/ss_crate_01.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "ss_crate_01.tscn",
+    "uso": "Contenedor de recursos",
+    "ingredientes": [
+      "corteza",
+      "resina"
+    ],
+    "trabajo": "Contenedor, no ingrediente: loot común por bioma; premios épicos explícitos.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_17",
+    "pack": "SH assets",
+    "ruta_captura": "res://arte/sh_assets/atrezo/sh_flor_blanca.glb",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "sh_flor_blanca.glb",
+    "uso": "Fuente de flor blanca",
+    "ingredientes": [
+      "flor_luna"
+    ],
+    "trabajo": "Validar color y especie; uso de producción condicionado a aclarar origen/licencia del pack.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_18",
+    "pack": "SH assets",
+    "ruta_captura": "res://arte/sh_assets/atrezo/sh_flor_amarilla.glb",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "sh_flor_amarilla.glb",
+    "uso": "Fuente de flor amarilla",
+    "ingredientes": [
+      "flor_silvestre"
+    ],
+    "trabajo": "Validar silueta; licencia del pack pendiente según su LEEME.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_19",
+    "pack": "SH assets",
+    "ruta_captura": "res://arte/sh_assets/atrezo/sh_cuenco_d2.glb",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "sh_cuenco_d2.glb",
+    "uso": "Recipiente de síntesis",
+    "ingredientes": [
+      "polvo_cristal",
+      "polvo_golem"
+    ],
+    "trabajo": "Atrezo de la mesa: contiene materiales sin exigir una malla por polvo; licencia pendiente.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_20",
+    "pack": "SH assets",
+    "ruta_captura": "res://arte/sh_assets/atrezo/sh_cantaro_01.glb",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "sh_cantaro_01.glb",
+    "uso": "Contenedor / jarra de agua",
+    "ingredientes": [
+      "alga_cueva"
+    ],
+    "trabajo": "Usar como recipiente de taller o rompible, no como ingrediente; licencia pendiente.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_21",
+    "pack": "Stylized Lost Cave",
+    "ruta_captura": "res://arte/lostcave/piezas/lost_singlecrystal_blue_a.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "lost_singlecrystal_blue_a.tscn",
+    "uso": "Esquirla o fuente mineral",
+    "ingredientes": [
+      "esquirla_cristal",
+      "cristal_cargado"
+    ],
+    "trabajo": "Válido para mineral; la carga se resuelve en material/efecto, no duplicando la geometría.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_22",
+    "pack": "Stylized Lost Cave",
+    "ruta_captura": "res://arte/lostcave/piezas/lost_crystal_blue_a.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "lost_crystal_blue_a.tscn",
+    "uso": "Nodo de cristal rompible",
+    "ingredientes": [
+      "mineral_veta",
+      "esquirla_cristal"
+    ],
+    "trabajo": "Racimo como fuente; iconos del polvo y esquirla para los resultados.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_23",
+    "pack": "Stylized Lost Cave",
+    "ruta_captura": "res://arte/lostcave/piezas/lost_bottle_a.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "lost_bottle_a.tscn",
+    "uso": "Frasco de taller",
+    "ingredientes": [
+      "resina"
+    ],
+    "trabajo": "Recipiente reutilizable para síntesis; no crea una receta nueva por sí solo.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_24",
+    "pack": "Stylized Lost Cave",
+    "ruta_captura": "res://arte/lostcave/piezas/lost_bag_a.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "lost_bag_a.tscn",
+    "uso": "Saco de recursos",
+    "ingredientes": [
+      "polvo_cristal"
+    ],
+    "trabajo": "Usar como contenedor o granulado futuro; no equivale automáticamente a polvo fino.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_25",
+    "pack": "Fantasy Provencal",
+    "ruta_captura": "res://arte/piezas/prov_flower_03_a.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "prov_flower_03_a.tscn",
+    "uso": "Planta / flor de huerto",
+    "ingredientes": [
+      "flor_silvestre"
+    ],
+    "trabajo": "Confirmar la especie; color plano puede pedir material nuevo para leer flor y hojas.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_26",
+    "pack": "Fantasy Provencal",
+    "ruta_captura": "res://arte/piezas/prov_jar_01.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "prov_jar_01.tscn",
+    "uso": "Jarrón de recursos",
+    "ingredientes": [
+      "resina",
+      "corteza"
+    ],
+    "trabajo": "Contenedor común con tabla por bioma; no premio épico aleatorio.",
+    "estado": "Candidato por revisar"
+  },
+  {
+    "id": "pack_27",
+    "pack": "Fantasy Provencal",
+    "ruta_captura": "res://arte/piezas/prov_flower_pot.tscn",
+    "nodo_captura": "",
+    "solo_3d": true,
+    "nombre": "prov_flower_pot.tscn",
+    "uso": "Maceta de cultivo",
+    "ingredientes": [
+      "flor_luna"
+    ],
+    "trabajo": "Fuente cultivada o vivero; la maceta es soporte, el ingrediente se representa en 2D.",
+    "estado": "Candidato por revisar"
+  }
+]

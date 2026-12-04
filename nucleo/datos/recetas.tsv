@@ -34,3 +34,8 @@ bordado_musgo	Forro de musgo	ropa	toxico>=3,vital>=2,proteccion>=1	capucha	40	ca
 bomba_humo	Bomba de humo	lanzable	viento>=4	esporas	0	bomba_humo:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; esporas ×2
 tarro_baba	Tarro de baba	lanzable	toxico>=4,agua>=2	baba_limo	0	tarro_baba:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; baba de limo ×2
 cebo_miel	Cebo de miel	lanzable	vital>=3,tinta>=2	panal	0	cebo_miel:1	alquimista,hoguera	al tener los ingredientes	11/11: segunda tanda; panal + bayas
+odre_rocio	Odre de rocío	lanzable	agua>=3,vital>=1	raiz_hinchada	0	odre_rocio:1	alquimista,hoguera	al tener los ingredientes	30/11: raíz hinchada + musgo de cueva; una unidad; lanzamiento pendiente
+piedra_repique	Piedra de repique	lanzable	resonante>=2,proteccion>=2	mineral_veta	0	piedra_repique:1	alquimista,hoguera	al tener los ingredientes	30/11: mineral de veta + corteza; una unidad; lanzamiento pendiente
+ovillo_raices	Ovillo de raíces	lanzable	tierra>=2,agua>=2,proteccion>=2	raiz_hinchada	0	ovillo_raices:1	alquimista,hoguera	al tener los ingredientes	30/11: raíz hinchada + seda; una unidad; lanzamiento pendiente
+saquito_vendaval	Saquito de vendaval	lanzable	viento>=5	pluma	0	saquito_vendaval:1	alquimista,hoguera	al tener los ingredientes	30/11: dos esporas + una pluma; una unidad; lanzamiento pendiente
+semilla_imantada	Semilla imantada	lanzable	tierra>=2,electrico>=5,resonante>=3	raiz_magnetica	0	semilla_imantada:1	alquimista,hoguera	al tener los ingredientes	30/11: raíz magnética + cristal cargado; una unidad; lanzamiento pendiente

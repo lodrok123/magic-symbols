@@ -346,5 +346,79 @@ debajo). Segunda: el concepto (solo estilo, colores y detalles del chaleco y la 
 
 Nombres: `ropa_chaleco_rojo_intermedia` y `ropa_capa_roja_intermedia`. En el juego, `atuendo_sumicio` del cuerpo nuevo.
 
-**Largo de la capa (sin decidir por Pablo; se ha escrito «a la rodilla»):** hasta el tobillo, como en el concepto, las piernas la atravesarán por
-detrás al correr y en la voltereta con pesos fijos. Para pedirla larga, cambiar `ends at the KNEES` / `ends at the knees` por `ends at the ankles`.
+### 7c. La capa roja nueva: capucha abombada como la verde y esclavina ancha como en el PPTX (3/12)
+
+Pablo (3/12): «lo ideal sería como cae la capa en la roja sobre los hombros y como cae la capucha en la verde, que queda abombada. Sería la
+solución más limpia». Y después, mirando el GLB: «habría que regenerar la capa de paso y, acorde al PPTX, haz que la capa sea más ancha, ya
+que le dará un mejor aspecto». Referencia del PPTX (Downloads\Monte-Sumicio.pptx, diapositivas 39 y 41, copiadas en
+`arte/meshy/uniforme_sumicio_pptx_d39.jpeg` y `uniforme_sumicio_pptx_d41_ficha.jpeg`): una capa-caperuza de lana con la esclavina en
+CAMPANA, que baja hasta media altura del brazo y abre su bajo a casi vez y media el ancho de los hombros.
+
+MEDIDO en la capa de 7 (cuerpo del juego): la espalda de la capucha queda 2,6 cm por DENTRO de la nuca (el prompt pedía «SNUG… not deep»; la
+capelina verde de 5b, «about the size of her head», salió 4 cm por detrás). La esclavina acaba en 1,155 de 1,65, a la altura del hombro, y
+solo sobresale 7–8 cm del brazo: por eso se ve estrecha. Se regenera SOLO la capa (el chaleco no cambia). Mientras tanto el juego lleva la
+capucha de 7 estirada hacia atrás (`abombar` en ropa_intermedia_capa_larga.json), que se quita al encajar la nueva.
+
+**Las referencias son las MISMAS imágenes de antes**, aunque el cuerpo del juego tenga ahora la espinilla más corta y los muslos, la cadera
+y la cintura más anchos (3/12): la ropa se encaja sobre el cuerpo SIN esos cambios (`jugadora_intermedia_encaje.glb`) y el montaje la
+deforma igual que el cuerpo. No hace falta una foto nueva de la jugadora.
+
+**Paso 1, la jugadora con la capa nueva.** Primera referencia: la imagen del paso 1 de §7 (la jugadora con el chaleco y la capa roja).
+Segunda: la imagen del paso 1 de §5b (la jugadora con la capelina verde), solo para la FORMA de la capucha. Tercera:
+`uniforme_sumicio_pptx_d39.jpeg`, solo para la forma y el ancho de la esclavina.
+
+> Same character, same proportions, same colors and exactly the same A-pose as the first reference image. Keep the vest, the belt, the
+> satchel, the shirt, the trousers and the boots exactly as they are; change ONLY the dark red hooded cloak, in three ways. 1) The HOOD
+> takes the shape of the hood in the second reference image: a soft rounded hood about the size of her head with her hair (not
+> oversized), that puffs out gently behind the back of the head and falls in a soft rounded fold onto the capelet. 2) The SHOULDER
+> CAPELET takes the shape of the capelet in the third reference image: a wide bell-shaped capelet of soft wool that covers the shoulders
+> and the upper arms down to halfway to the elbows and flares outward, its hem standing clearly away from the arms all around, about one
+> and a half times as wide as her shoulders. 3) Under the capelet the open-front CLOAK is wider and fuller than in the first image: it
+> hangs behind the body to the knees in deep soft folds, its hem about twice as wide as her shoulders, so that from the front it shows on
+> both sides of her hips and legs; it stays BEHIND the arms (the hands hang in front of it). Keep the red woven fabric, the cream
+> running-stitch trim along every edge and the round brass clasp of the first image; the lining is the same red, slightly darker, NOT
+> black; no green, no wooden toggle, no ribbons. Her fringe and the side locks are visible inside the hood; her face is fully visible.
+> Full body, front view, plain light grey background, soft even lighting.
+
+Conviene pedir también una vista de LADO de la misma imagen (con el mismo prompt cambiando «front view» por «side view, facing left») para
+comprobar que la capucha abulta por detrás y que la esclavina se abre, antes de pasar a 3D.
+
+**Paso 2, la capa sola** (referencia: la imagen del paso 1):
+
+> The same dark red hooded cloak from the reference image alone, with its cream running-stitch trim and the round brass clasp, worn by an
+> invisible body: same size and same position as the reference. The wide bell-shaped shoulder capelet flares out and ends halfway down
+> the upper arms, about one and a half times as wide as the shoulders; under it the wide, full open-front cloak hangs behind the body in
+> deep soft folds and ends at the knees, its hem about twice as wide as the shoulders. The hood is up, soft and rounded, puffing out a
+> little behind where the head would be, and hollow. NO head, NO hair, NO ears, NO face, NO body, NO vest, NO clothes and NO skin. The
+> face opening and the front of the cloak are open, showing the red inside (slightly darker red, NOT black). Nothing else in the image.
+> Front view, plain light grey background, soft even lighting.
+
+**Revisión de la 1.ª capa sola (3/12, imagen de Pablo).** Bien: capucha redonda, esclavina con vuelo (~1,6 veces la capucha), bajo de la capa
+~2,1 veces la capucha, forro rojo, ribete y broche. Dos fallos para el 3D: (a) sin cuerpo, los dos delanteros caen hacia el centro y dejan
+una abertura de solo ~0,55 veces el ancho de la capucha, más estrecha que la cadera nueva: al encajarla con un solo factor y sin empuje, el
+cuerpo atravesaría los delanteros; (b) la esclavina acaba a la altura del hombro, no a media altura del brazo. Para repetir el paso 2,
+añadir:
+
+> The two front edges of the cloak hang straight down and stay wide apart, as far apart as the hips of the invisible body (the hollow
+> space where the body would be is empty and clearly visible between them); they do not meet or overlap below the clasp. The shoulder
+> capelet is longer: its hem reaches halfway down the upper arms.
+
+**Meshy** (sin rig, muchos polígonos):
+
+> dark red wool hooded cloak with wide bell-shaped shoulder capelet, soft rounded hood, wide full knee length cloak with deep folds, cream stitch trim and brass clasp, open front, dark red lining, hollow clothing without a body, game asset
+
+**La capa, más ancha** (Pablo, 3/12: «lo que sí haría sería hacer más ancha la capa roja»). MEDIDO en la capa de 7 sobre el cuerpo del juego (ya
+con la cadera ×1,06 y los muslos ×1,20): el bajo abre a ±0,29 (1,5 veces el ancho de hombros) y a la altura de la cadera solo le saca 4–5 cm
+a cada lado. Se pide el bajo a unas dos veces el ancho de hombros y que envuelva un poco los costados.
+
+**Opcional (PPTX, «gorro picudo y caído»):** la ficha del uniforme lleva la punta de la capucha larga y caída hacia la espalda. Si se quiere, añadir
+al paso 1 «and the hood ends in a long soft pointed tip that flops down the back» y al de Meshy «with long drooping pointed tip». La punta
+necesita sus propios pesos al encajarla (como la capa de la chibi: `capucha.punta` en encajar_ropa.py).
+
+Nombre: `ropa_capa_roja_intermedia_v2`. Al recibirlo, Claude mide antes de encajar: la espalda de la capucha contra la nuca y contra la capelina
+verde (esta, 4 cm por detrás); el bajo de la esclavina, que caiga entre el hombro y el codo (1,13 y 1,01 en el cuerpo del juego) y abra a
+~1,5 veces el hombro; el bajo de la capa, a unas dos veces el hombro y con holgura sobre la cadera nueva; y que con un solo factor la capucha ajuste a la cabeza y el broche caiga en el cuello. Con la esclavina ancha, los
+brazos la empujarán al andar y al lanzar: los pesos del brazo (`brazo.peso`) se revisan con las hojas de detalle.
+
+**Largo de la capa: a la rodilla** (decidido el 3/12: Pablo la generó así y se dio por bueno; ver DIARIO). Hasta el tobillo, las piernas la
+atravesarían por detrás al correr y en la voltereta.

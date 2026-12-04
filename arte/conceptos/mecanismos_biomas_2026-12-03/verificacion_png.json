@@ -1,0 +1,114 @@
+[
+  {
+    "id": "pila_agua_ruinas",
+    "archivo": "pila_agua_ruinas_v1.png",
+    "ancho": 1448,
+    "alto": 1086,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "losa_peso_grande",
+    "archivo": "losa_peso_grande_v1.png",
+    "ancho": 1448,
+    "alto": 1086,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "losa_pisar",
+    "archivo": "losa_pisar_v1.png",
+    "ancho": 1448,
+    "alto": 1086,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "torno_cuerda",
+    "archivo": "torno_cuerda_v1.png",
+    "ancho": 1536,
+    "alto": 1024,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "campana_portico",
+    "archivo": "campana_portico_v1.png",
+    "ancho": 1312,
+    "alto": 1199,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "abrevadero_tronco",
+    "archivo": "abrevadero_tronco_v1.png",
+    "ancho": 1536,
+    "alto": 1024,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "cuenco_estalagmita",
+    "archivo": "cuenco_estalagmita_v1.png",
+    "ancho": 1312,
+    "alto": 1199,
+    "alfa_min": 0,
+    "alfa_max": 254
+  },
+  {
+    "id": "brasero_pie_1_muesca",
+    "archivo": "brasero_pie_1_muesca_v1.png",
+    "ancho": 1312,
+    "alto": 1199,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "brasero_pie_2_muescas",
+    "archivo": "brasero_pie_2_muescas_v1.png",
+    "ancho": 1312,
+    "alto": 1199,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "brasero_pie_3_muescas",
+    "archivo": "brasero_pie_3_muescas_v1.png",
+    "ancho": 1312,
+    "alto": 1199,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "lamina_01_receptores_agua",
+    "archivo": "laminas/lamina_01_receptores_agua_v1.png",
+    "ancho": 2172,
+    "alto": 724,
+    "alfa_min": 0,
+    "alfa_max": 255
+  },
+  {
+    "id": "lamina_02_losas",
+    "archivo": "laminas/lamina_02_losas_v1.png",
+    "ancho": 1774,
+    "alto": 887,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "lamina_03_torno_campana",
+    "archivo": "laminas/lamina_03_torno_campana_v1.png",
+    "ancho": 1942,
+    "alto": 809,
+    "alfa_min": 0,
+    "alfa_max": 255
+  },
+  {
+    "id": "lamina_04_braseros",
+    "archivo": "laminas/lamina_04_braseros_v1.png",
+    "ancho": 1915,
+    "alto": 821,
+    "alfa_min": 0,
+    "alfa_max": 255
+  }
+]

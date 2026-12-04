@@ -10,7 +10,8 @@
 	"_notas": [
 		"3/12: capa roja con esclavina y capucha, hasta la rodilla (Meshy «Crimson Hooded Cloak» del 2/12; prompts §7), sobre jugadora_intermedia, encima del conjunto y del chaleco.",
 		"MEDIDO (±0,5 de alto): capucha de semiancho 0,166; esclavina 0,20 y hasta z 0,08; broche en z 0,15; bajo de la capa ±0,248. Esta vez la capucha NO ha crecido: es la pieza más estrecha de la prenda.",
-		"UN factor, ×1,17, sin empuje ni casco: es el que ajusta la capucha a la cabeza (±0,194). Con la cima en 1,74, el broche cae en 1,33 (el cuello), la esclavina acaba en 1,25 (los hombros) y el bajo en 0,57 (la rodilla está en 0,54): todo casa con un solo número."
+		"UN factor, ×1,17, sin empuje ni casco: es el que ajusta la capucha a la cabeza (±0,194). Con la cima en 1,74, el broche cae en 1,33 (el cuello), la esclavina acaba en 1,25 (los hombros) y el bajo en 0,57 (la rodilla está en 0,54): todo casa con un solo número.",
+		"3/12 (Pablo: «que la capucha roja tenga un abombado como la otra, parece aplastada»). MEDIDO en el cuerpo del juego: la espalda de la capucha en y 0,15, por dentro de la nuca (0,176); la de la capelina verde, en 0,21. `abombar`: lo que queda detrás de y 0,02 se aleja hacia atrás ×1,4 (a 1,43) a ×1,6 (de 1,57 arriba; 2.ª pasada: con ×1,4 en toda la capucha, la parte alta seguía 2 cm por dentro de la verde), con rampa de 1,33 a 1,43 (alturas sin acortar la espinilla; el cuello y la esclavina no cambian). La textura de la espalda de la capucha se estira en esa dirección."
 	],
 	"capa_larga": {
 		"tris": 20000,
@@ -42,6 +43,21 @@
 			0.0,
 			0.0
 		],
+		"abombar": {
+			"yc": 0.02,
+			"k": [
+				[
+					1.43,
+					1.4
+				],
+				[
+					1.57,
+					1.6
+				]
+			],
+			"z0": 1.33,
+			"z1": 1.43
+		},
 		"margen": -1.0,
 		"normal_suave": true,
 		"pasadas_piel": 1,

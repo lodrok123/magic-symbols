@@ -12,7 +12,7 @@ extends Node3D
 ##         Espacio pausa · V velocidad de las animaciones · M maniquí de Quaternius al lado (el clip original) · H ocultar la ayuda
 ## Abrir: laboratorios/LabGaleriaUAL3D.tscn y F6.
 
-const ID: String = "jugadora_base"
+const ID: String = "jugadora_intermedia"
 const ALTO: float = 1.0                       ## u de juego (el alto de la jugadora en el juego)
 const LIBRERIAS: Array = [
 	## [etiqueta, ruta, clip de referencia (de pie, pies en el suelo: fija la altura de los pies), prefijo del nombre en la jugadora]

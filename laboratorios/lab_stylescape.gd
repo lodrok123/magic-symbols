@@ -345,7 +345,7 @@ func _rotulo_libre(texto: String, pos: Vector3) -> void:
 func _jugadora(pos: Vector3) -> void:
 	var j := Pj3D.new()
 	add_child(j)
-	j.cargar("jugadora_base")
+	j.cargar("jugadora_intermedia")
 	j.set_alto(1.0)
 	j.position = pos
 

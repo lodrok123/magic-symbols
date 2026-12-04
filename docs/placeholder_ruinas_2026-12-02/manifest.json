@@ -1,0 +1,184 @@
+[
+  {
+    "id": "placa_marco",
+    "label": "placa_marco",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_dungeon.glb",
+    "nodo_captura": "placa_marco"
+  },
+  {
+    "id": "placa_tapa",
+    "label": "placa_tapa",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_dungeon.glb",
+    "nodo_captura": "placa_tapa"
+  },
+  {
+    "id": "pulsador_base",
+    "label": "pulsador_base",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_dungeon.glb",
+    "nodo_captura": "pulsador_base"
+  },
+  {
+    "id": "pulsador_boton",
+    "label": "pulsador_boton",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_dungeon.glb",
+    "nodo_captura": "pulsador_boton"
+  },
+  {
+    "id": "compuerta_marco",
+    "label": "compuerta_marco",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_dungeon.glb",
+    "nodo_captura": "compuerta_marco"
+  },
+  {
+    "id": "reja_marco",
+    "label": "reja_marco",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_forgotten.glb",
+    "nodo_captura": "reja_marco"
+  },
+  {
+    "id": "reja_hoja",
+    "label": "reja_hoja",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_forgotten.glb",
+    "nodo_captura": "reja_hoja"
+  },
+  {
+    "id": "poste_vara",
+    "label": "poste_vara",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_forgotten.glb",
+    "nodo_captura": "poste_vara"
+  },
+  {
+    "id": "tapon_hielo",
+    "label": "tapon_hielo",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_forgotten.glb",
+    "nodo_captura": "tapon_hielo"
+  },
+  {
+    "id": "pila_piedra",
+    "label": "pila_piedra",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_terrain.glb",
+    "nodo_captura": "pila_piedra"
+  },
+  {
+    "id": "compuerta_hoja_hielo",
+    "label": "compuerta_hoja_hielo",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/meshy/puzle/puzle_terrain.glb",
+    "nodo_captura": "compuerta_hoja_hielo"
+  },
+  {
+    "id": "placa_peso",
+    "label": "placa_peso",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/piezas/placa_peso.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "placa_presion_cueva",
+    "label": "placa_presion_cueva",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/piezas/placa_presion_cueva.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "cuenco_piedra",
+    "label": "cuenco_piedra",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/piezas/cuenco_piedra.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "pila_ofrenda",
+    "label": "pila_ofrenda",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/piezas/pila_ofrenda.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "roca_est_0",
+    "label": "roca_est_0",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/piezas/roca_est_0.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "piedra_est_0",
+    "label": "piedra_est_0",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/piezas/piedra_est_0.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "ss_pillar_01_dmg",
+    "label": "ss_pillar_01_dmg",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/stylescape/piezas/ss_pillar_01_dmg.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "ss_pillar_03",
+    "label": "ss_pillar_03",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/stylescape/piezas/ss_pillar_03.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "ss_edge_stones_01",
+    "label": "ss_edge_stones_01",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/stylescape/piezas/ss_edge_stones_01.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "ss_floor_4x4_01_dmg",
+    "label": "ss_floor_4x4_01_dmg",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/stylescape/piezas/ss_floor_4x4_01_dmg.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "lost_stalagmite_a",
+    "label": "lost_stalagmite_a",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/lostcave/piezas/lost_stalagmite_a.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "lost_stalagmite_b",
+    "label": "lost_stalagmite_b",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/lostcave/piezas/lost_stalagmite_b.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "lost_woodenplank",
+    "label": "lost_woodenplank",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/lostcave/piezas/lost_woodenplank.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "lost_rope_a",
+    "label": "lost_rope_a",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/lostcave/piezas/lost_rope_a.tscn",
+    "nodo_captura": ""
+  },
+  {
+    "id": "lost_stonecolumn_a",
+    "label": "lost_stonecolumn_a",
+    "solo_3d": true,
+    "ruta_captura": "res://arte/lostcave/piezas/lost_stonecolumn_a.tscn",
+    "nodo_captura": ""
+  }
+]

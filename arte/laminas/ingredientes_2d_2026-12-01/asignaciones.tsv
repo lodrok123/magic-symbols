@@ -1,0 +1,41 @@
+lamina	archivo	fila	columna	id	nombre	propiedades	potencia	estado
+1	01_hongos_v2.png	1	1	seta	Seta	vital	1	propuesta sin integrar
+1	01_hongos_v2.png	1	2	seta_asada	Seta asada	vital,calor	2	propuesta sin integrar
+1	01_hongos_v2.png	1	3	seta_humeda	Seta empapada	vital,agua	2	propuesta sin integrar
+1	01_hongos_v2.png	1	4	seta_helada	Seta helada	vital,frio	2	propuesta sin integrar
+1	01_hongos_v2.png	1	5	seta_electrificada	Seta electrificada	vital,electrico	2	propuesta sin integrar
+1	01_hongos_v2.png	2	1	esporas	Esporas	viento	2	propuesta sin integrar
+1	01_hongos_v2.png	2	2	seta_resonante	Seta resonante	vital,resonante	2	propuesta sin integrar
+1	01_hongos_v2.png	2	3	esporas_luminosas	Esporas luminosas	resonante,viento,tinta	3	propuesta sin integrar
+1	01_hongos_v2.png	2	4	seta_cristalizada	Seta cristalizada	resonante,frio	3	propuesta sin integrar
+1	01_hongos_v2.png	2	5	seta_palida	Seta pálida	toxico,vital	2	propuesta sin integrar
+2	02_flores_v1.png	1	1	flor_luna	Flor de luna	vital,tinta	1	propuesta sin integrar
+2	02_flores_v1.png	1	2	flor_ardiente	Flor ardiente	tinta,calor	2	propuesta sin integrar
+2	02_flores_v1.png	1	3	flor_rocio	Flor de rocío	tinta,agua	2	propuesta sin integrar
+2	02_flores_v1.png	1	4	flor_chispa	Flor cargada	tinta,electrico	2	propuesta sin integrar
+2	02_flores_v1.png	1	5	flor_escarcha	Flor de escarcha	tinta,frio	2	propuesta sin integrar
+2	02_flores_v1.png	2	1	petalos	Pétalos al viento	tinta,viento	2	propuesta sin integrar
+2	02_flores_v1.png	2	2	lavanda	Lavanda	vital,viento	1	propuesta sin integrar
+2	02_flores_v1.png	2	3	baya	Bayas	vital	1	propuesta sin integrar
+2	02_flores_v1.png	2	4	helecho	Helecho	vital	1	propuesta sin integrar
+2	02_flores_v1.png	2	5	flor_silvestre	Flor silvestre	tinta	1	propuesta sin integrar
+3	03_algas_raices_v1.png	1	1	alga_cueva	Alga de cueva	agua,vital	2	propuesta sin integrar
+3	03_algas_raices_v1.png	1	2	alga_seca	Alga seca	calor,tierra	2	propuesta sin integrar
+3	03_algas_raices_v1.png	1	3	alga_cargada	Alga cargada	electrico,agua	3	propuesta sin integrar
+3	03_algas_raices_v1.png	1	4	musgo_cueva	Musgo de cueva	agua,vital,tinta	1	propuesta sin integrar
+3	03_algas_raices_v1.png	1	5	helecho_cueva	Helecho de cueva	vital	1	propuesta sin integrar
+3	03_algas_raices_v1.png	2	1	raiz	Raíz	tierra,vital	1	propuesta sin integrar
+3	03_algas_raices_v1.png	2	2	raiz_cenizas	Raíz carbonizada	tierra,calor	2	propuesta sin integrar
+3	03_algas_raices_v1.png	2	3	raiz_hinchada	Raíz hinchada	tierra,agua	2	propuesta sin integrar
+3	03_algas_raices_v1.png	2	4	raiz_magnetica	Raíz magnética	tierra,electrico	2	propuesta sin integrar
+3	03_algas_raices_v1.png	2	5	piedra	Piedra	tierra	1	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	1	1	mineral_veta	Mineral de veta	tierra,resonante	2	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	1	2	esquirla_cristal	Esquirla de cristal	resonante	2	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	1	3	basalto	Basalto	tierra,calor	2	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	1	4	colmillo_goblin	Colmillo de goblin	tierra,proteccion	2	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	1	5	pelaje_loberno	Pelaje de loberno	frio,proteccion	2	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	2	1	garra_canouro	Garra de canouro	viento,tierra	2	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	2	2	polvo_golem	Polvo de gólem	tierra,proteccion	3	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	2	3	nucleo_eco	Núcleo de eco	resonante,raro	5	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	2	4	geoda_resonante	Geoda resonante	resonante,tierra,raro	4	propuesta sin integrar
+4	04_minerales_criaturas_v1.png	2	5	savia_elemental	Esencia del elemental	vital,raro	5	propuesta sin integrar

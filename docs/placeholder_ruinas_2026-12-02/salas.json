@@ -1,0 +1,1282 @@
+[
+  {
+    "number": 1,
+    "title": "01 El guardian trabaja para ti",
+    "template": "rg_guardian_oficio",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat5_totem",
+        "type": "trampa_flechas",
+        "x": 53,
+        "y": 31,
+        "params": "mira=e exenta=si cada=3 elemento=fuego alcance=5",
+        "hidden": false
+      },
+      {
+        "id": "cat5_roca",
+        "type": "roca_empujable",
+        "x": 55,
+        "y": 31,
+        "params": "tam=pequena",
+        "hidden": false
+      },
+      {
+        "id": "cat5_placa",
+        "type": "pulsador",
+        "x": 55,
+        "y": 30,
+        "params": "modo=presencia peso=1",
+        "hidden": false
+      },
+      {
+        "id": "cat5_br",
+        "type": "brasero",
+        "x": 57,
+        "y": 31,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat5_verja",
+        "type": "puerta",
+        "x": 59,
+        "y": 29,
+        "params": "modelo=reja",
+        "hidden": false
+      },
+      {
+        "id": "cat5_cofre",
+        "type": "cofre",
+        "x": 59,
+        "y": 28,
+        "params": "abierto=ruinasglifos.cat5.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 2,
+    "title": "02 La pila tras la esquina",
+    "template": "rg_pila_esquina",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat4_pila",
+        "type": "pulsador",
+        "x": 41,
+        "y": 22,
+        "params": "modo=agua",
+        "hidden": false
+      },
+      {
+        "id": "cat4_cofre",
+        "type": "cofre",
+        "x": 37,
+        "y": 25,
+        "params": "aparece_si=cat4_pila.activo abierto=ruinasglifos.cat4.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 3,
+    "title": "03 El fuego que elige",
+    "template": "rg_fuego_elige",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat6_cercano",
+        "type": "brasero",
+        "x": 68,
+        "y": 26,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat6_lejano",
+        "type": "brasero",
+        "x": 70,
+        "y": 25,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat6_verja",
+        "type": "puerta",
+        "x": 72,
+        "y": 25,
+        "params": "modelo=reja",
+        "hidden": false
+      },
+      {
+        "id": "cat6_cofre",
+        "type": "cofre",
+        "x": 72,
+        "y": 24,
+        "params": "abre_si=cat6_cercano.encendido+cat6_lejano.encendido abierto=ruinasglifos.cat6.cofre da=oro:35+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat6_rg_pendulo",
+        "type": "pulsador",
+        "x": 69,
+        "y": 29,
+        "params": "modo=presencia",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "number": 4,
+    "title": "04 El pasillo prestado",
+    "template": "rg_pasillo_prestado",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat1_trampa",
+        "type": "trampa_flechas",
+        "x": 25,
+        "y": 60,
+        "params": "mira=n cada=1 elemento=ninguno alcance=6 cerca=4",
+        "hidden": false
+      },
+      {
+        "id": "cat1_placa",
+        "type": "pulsador",
+        "x": 26,
+        "y": 58,
+        "params": "modo=presencia",
+        "hidden": false
+      },
+      {
+        "id": "cat1_cofre",
+        "type": "cofre",
+        "x": 27,
+        "y": 58,
+        "params": "abierto=ruinasglifos.cat1.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 5,
+    "title": "05 La galeria partida",
+    "template": "rg_galeria_partida",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat2_cofre",
+        "type": "cofre",
+        "x": 14,
+        "y": 44,
+        "params": "abierto=ruinasglifos.cat2.cofre da=oro:40+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat2_rg_pinchos",
+        "type": "pulsador",
+        "x": 9,
+        "y": 49,
+        "params": "modo=presencia",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "number": 6,
+    "title": "06 La puerta que escucha",
+    "template": "rg_puerta_escucha",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat7_veta",
+        "type": "veta",
+        "x": 65,
+        "y": 13,
+        "params": "celdas=65,13+66,13+67,13+67,12",
+        "hidden": false
+      },
+      {
+        "id": "cat7_receptor",
+        "type": "receptor",
+        "x": 67,
+        "y": 11,
+        "params": "elemento=tierra flag=ruinasglifos.cat7.escucha",
+        "hidden": false
+      },
+      {
+        "id": "cat7_verja",
+        "type": "puerta",
+        "x": 69,
+        "y": 10,
+        "params": "modelo=reja",
+        "hidden": false
+      },
+      {
+        "id": "cat7_cofre",
+        "type": "cofre",
+        "x": 69,
+        "y": 9,
+        "params": "abierto=ruinasglifos.cat7.cofre da=oro:35+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat7_respiradero",
+        "type": "respiradero",
+        "x": 63,
+        "y": 14,
+        "params": "cada=6 vida=3 radio=0.8 crece=1.2 agua=si",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 7,
+    "title": "07 El perseguidor y la losa",
+    "template": "rg_perseguidor_losa",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat8_losa_guardian",
+        "type": "pulsador",
+        "x": 52,
+        "y": 12,
+        "params": "modo=presencia",
+        "hidden": false
+      },
+      {
+        "id": "cat8_origen_guardian",
+        "type": "pulsador",
+        "x": 49,
+        "y": 14,
+        "params": "modo=magia rearme=1",
+        "hidden": false
+      },
+      {
+        "id": "cat8_cofre",
+        "type": "cofre",
+        "x": 55,
+        "y": 8,
+        "params": "abre_si=flag.ruinasglifos.guardian.hecho abierto=ruinasglifos.cat8.cofre da=oro:40+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat8_rg_prensa",
+        "type": "pulsador",
+        "x": 49,
+        "y": 11,
+        "params": "modo=presencia",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "number": 8,
+    "title": "08 Las dos bocas de la cisterna",
+    "template": "rg_cisterna",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat9_cauce",
+        "type": "cuenca",
+        "x": 13,
+        "y": 24,
+        "params": "celdas=13,24..19,24+15,25..15,27",
+        "hidden": false
+      },
+      {
+        "id": "cat9_manantial",
+        "type": "manantial",
+        "x": 13,
+        "y": 24,
+        "params": "caudal=1 rampa=no",
+        "hidden": false
+      },
+      {
+        "id": "cat9_sumidero",
+        "type": "cuenca",
+        "x": 19,
+        "y": 24,
+        "params": "fijo=0.02",
+        "hidden": false
+      },
+      {
+        "id": "cat9_nivel",
+        "type": "nivel",
+        "x": 15,
+        "y": 27,
+        "params": "objetivo=0.3",
+        "hidden": false
+      },
+      {
+        "id": "cat9_cofre",
+        "type": "cofre",
+        "x": 19,
+        "y": 26,
+        "params": "aparece_si=cat9_nivel.alcanzado abierto=ruinasglifos.cat9.cofre da=oro:35+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat9_surtidor",
+        "type": "trampa_dragon",
+        "x": 12,
+        "y": 28,
+        "params": "mira=e elemento=agua ciclo=1.2,2.4 alcance=3",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 9,
+    "title": "09 El patio de los tres oficios",
+    "template": "rg_patio_oficios",
+    "level": "RuinasGlifos",
+    "pieces": [
+      {
+        "id": "cat3_fuente",
+        "type": "manantial",
+        "x": 35,
+        "y": 35,
+        "params": "caudal=0.8 rampa=no inicia=no",
+        "hidden": false
+      },
+      {
+        "id": "cat3_vaso",
+        "type": "cuenca",
+        "x": 35,
+        "y": 36,
+        "params": "celdas=35,36..35,37",
+        "hidden": false
+      },
+      {
+        "id": "cat3_desague",
+        "type": "cuenca",
+        "x": 35,
+        "y": 38,
+        "params": "fijo=0.02",
+        "hidden": false
+      },
+      {
+        "id": "cat3_nivel",
+        "type": "nivel",
+        "x": 35,
+        "y": 36,
+        "params": "objetivo=0.3",
+        "hidden": false
+      },
+      {
+        "id": "cat3_riego",
+        "type": "pulsador",
+        "x": 34,
+        "y": 40,
+        "params": "modo=agua rearme=2",
+        "hidden": false
+      },
+      {
+        "id": "cat3_dragon",
+        "type": "trampa_dragon",
+        "x": 33,
+        "y": 42,
+        "params": "mira=e ciclo=90,1 alcance=5",
+        "hidden": false
+      },
+      {
+        "id": "cat3_verja",
+        "type": "puerta",
+        "x": 39,
+        "y": 40,
+        "params": "modelo=reja",
+        "hidden": false
+      },
+      {
+        "id": "cat3_cofre",
+        "type": "cofre",
+        "x": 40,
+        "y": 35,
+        "params": "abierto=ruinasglifos.cat3.cofre da=oro:60+pocion:2",
+        "hidden": false
+      },
+      {
+        "id": "cat3_rg_roca",
+        "type": "pulsador",
+        "x": 34,
+        "y": 43,
+        "params": "modo=presencia",
+        "hidden": true
+      }
+    ]
+  },
+  {
+    "number": 10,
+    "title": "10 La isla: losa o muro",
+    "template": "rv10_placa_isla",
+    "level": "RuinasAlternativasA",
+    "pieces": [
+      {
+        "id": "cat5_lago",
+        "type": "cuenca",
+        "x": 46,
+        "y": 10,
+        "params": "celdas=46,10+48,10+46,11..48,12 nivel=0.4",
+        "hidden": false
+      },
+      {
+        "id": "cat5_isla",
+        "type": "pulsador",
+        "x": 47,
+        "y": 10,
+        "params": "modo=presencia peso=1",
+        "hidden": false
+      },
+      {
+        "id": "cat5_cofre",
+        "type": "cofre",
+        "x": 46,
+        "y": 14,
+        "params": "aparece_si=cat5_isla.activo abierto=ruinasalternativasa.cat5.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 11,
+    "title": "11 Traer el tesoro o bajar a buscarlo",
+    "template": "rv11_cofre_balsa",
+    "level": "RuinasAlternativasA",
+    "pieces": [
+      {
+        "id": "cat7_foso",
+        "type": "cuenca",
+        "x": 27,
+        "y": 25,
+        "params": "celdas=27,25..29,27 nivel=0.35",
+        "hidden": false
+      },
+      {
+        "id": "cat7_manantial",
+        "type": "manantial",
+        "x": 27,
+        "y": 25,
+        "params": "caudal=0.6 volumen=0 rampa=no inicia=no",
+        "hidden": false
+      },
+      {
+        "id": "cat7_riego",
+        "type": "pulsador",
+        "x": 26,
+        "y": 29,
+        "params": "modo=agua rearme=2",
+        "hidden": false
+      },
+      {
+        "id": "cat7_tapon",
+        "type": "compuerta",
+        "x": 29,
+        "y": 28,
+        "params": "abre_con=fuego vertical=no",
+        "hidden": false
+      },
+      {
+        "id": "cat7_desague",
+        "type": "cuenca",
+        "x": 29,
+        "y": 29,
+        "params": "fijo=0.02",
+        "hidden": false
+      },
+      {
+        "id": "cat7_balsa",
+        "type": "balsa",
+        "x": 29,
+        "y": 25,
+        "params": "ruta=28,25+27,25+27,26+27,27 cofre=cat7_cofre calado=0.5 vel=1.5",
+        "hidden": false
+      },
+      {
+        "id": "cat7_cofre",
+        "type": "cofre",
+        "x": 29,
+        "y": 25,
+        "params": "abierto=ruinasalternativasa.cat7.cofre da=oro:40",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 12,
+    "title": "12 Puente alto, camino bajo",
+    "template": "rv12_puente_aliviadero",
+    "level": "RuinasAlternativasA",
+    "pieces": [
+      {
+        "id": "cat6_cauce",
+        "type": "cuenca",
+        "x": 41,
+        "y": 40,
+        "params": "celdas=41,40..43,41 nivel=0.4",
+        "hidden": false
+      },
+      {
+        "id": "cat6_tapon",
+        "type": "compuerta",
+        "x": 40,
+        "y": 41,
+        "params": "abre_con=fuego tarda=8",
+        "hidden": false
+      },
+      {
+        "id": "cat6_desague",
+        "type": "cuenca",
+        "x": 39,
+        "y": 41,
+        "params": "fijo=0.02",
+        "hidden": false
+      },
+      {
+        "id": "cat6_puente",
+        "type": "puente",
+        "x": 41,
+        "y": 40,
+        "params": "celdas=41,40..41,41",
+        "hidden": false
+      },
+      {
+        "id": "cat6_cuerda",
+        "type": "cuerda",
+        "x": 41,
+        "y": 42,
+        "params": "sostiene=cat6_puente",
+        "hidden": false
+      },
+      {
+        "id": "cat6_cofre",
+        "type": "cofre",
+        "x": 41,
+        "y": 39,
+        "params": "aparece_si=flag.ruinasalternativasa.cat6.premio abierto=ruinasalternativasa.cat6.cofre da=oro:40",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 13,
+    "title": "13 El atajo de piedra y el rodeo del pulso",
+    "template": "rv13_veta_dos_caminos",
+    "level": "RuinasAlternativasA",
+    "pieces": [
+      {
+        "id": "cat2_cristal",
+        "type": "cristal",
+        "x": 57,
+        "y": 51,
+        "params": "cada=0 alcance=16",
+        "hidden": false
+      },
+      {
+        "id": "cat2_corta",
+        "type": "veta",
+        "x": 58,
+        "y": 51,
+        "params": "celdas=58,51..59,51+61,51..62,51 enlaces=60,51",
+        "hidden": false
+      },
+      {
+        "id": "cat2_larga",
+        "type": "veta",
+        "x": 57,
+        "y": 50,
+        "params": "celdas=57,48..57,50+58,47..63,47+63,48..63,50",
+        "hidden": false
+      },
+      {
+        "id": "cat2_prisma",
+        "type": "prisma",
+        "x": 57,
+        "y": 47,
+        "params": "dir=n",
+        "hidden": false
+      },
+      {
+        "id": "cat2_receptor",
+        "type": "receptor",
+        "x": 63,
+        "y": 51,
+        "params": "elemento=fuego flag=ruinasalternativasa.cat2.hecho",
+        "hidden": false
+      },
+      {
+        "id": "cat2_cofre",
+        "type": "cofre",
+        "x": 62,
+        "y": 49,
+        "params": "aparece_si=flag.ruinasalternativasa.cat2.premio abierto=ruinasalternativasa.cat2.cofre da=oro:40",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 14,
+    "title": "14 Dos maneras de despejar la niebla",
+    "template": "rv14_setas_veneno",
+    "level": "RuinasAlternativasA",
+    "pieces": [
+      {
+        "id": "cat4_seta_b",
+        "type": "respiradero",
+        "x": 47,
+        "y": 24,
+        "params": "cada=10 vida=9 radio=1 crece=1.5 desfase=7 quema=0.5 arde=6",
+        "hidden": false
+      },
+      {
+        "id": "cat4_seta_a",
+        "type": "respiradero",
+        "x": 47,
+        "y": 26,
+        "params": "cada=10 vida=9 radio=1 crece=1.5 desfase=8 quema=0.5 arde=6",
+        "hidden": false
+      },
+      {
+        "id": "cat4_cofre",
+        "type": "cofre",
+        "x": 47,
+        "y": 22,
+        "params": "abierto=ruinasalternativasa.cat4.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 15,
+    "title": "15 Apagar o tapar",
+    "template": "rv15_roca_tapa_chorro",
+    "level": "RuinasAlternativasA",
+    "pieces": [
+      {
+        "id": "cat1_dragon",
+        "type": "trampa_dragon",
+        "x": 43,
+        "y": 50,
+        "params": "mira=e ciclo=90,1 alcance=5",
+        "hidden": false
+      },
+      {
+        "id": "cat1_roca",
+        "type": "roca_empujable",
+        "x": 45,
+        "y": 52,
+        "params": "tam=pequena",
+        "hidden": false
+      },
+      {
+        "id": "cat1_cofre",
+        "type": "cofre",
+        "x": 46,
+        "y": 47,
+        "params": "abierto=ruinasalternativasa.cat1.cofre da=oro:40+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 16,
+    "title": "16 La reja necesita peso, no una roca",
+    "template": "rv16_peso_y_brasero",
+    "level": "RuinasAlternativasA",
+    "pieces": [
+      {
+        "id": "cat3_br",
+        "type": "brasero",
+        "x": 60,
+        "y": 35,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat3_verja",
+        "type": "puerta",
+        "x": 60,
+        "y": 36,
+        "params": "modelo=reja",
+        "hidden": false
+      },
+      {
+        "id": "cat3_roca",
+        "type": "roca_empujable",
+        "x": 59,
+        "y": 38,
+        "params": "tam=pequena",
+        "hidden": false
+      },
+      {
+        "id": "cat3_placa",
+        "type": "pulsador",
+        "x": 62,
+        "y": 38,
+        "params": "modo=presencia peso=1",
+        "hidden": false
+      },
+      {
+        "id": "cat3_cofre",
+        "type": "cofre",
+        "x": 62,
+        "y": 39,
+        "params": "aparece_si=flag.ruinasalternativasa.cat3.hecho abierto=ruinasalternativasa.cat3.cofre da=oro:40+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 17,
+    "title": "17 Un chorro o dos disparos",
+    "template": "rv17_dos_riegos",
+    "level": "RuinasAlternativasB",
+    "pieces": [
+      {
+        "id": "cat5_riego_a",
+        "type": "pulsador",
+        "x": 47,
+        "y": 40,
+        "params": "modo=agua rearme=3.5",
+        "hidden": false
+      },
+      {
+        "id": "cat5_riego_b",
+        "type": "pulsador",
+        "x": 49,
+        "y": 40,
+        "params": "modo=agua rearme=3.5",
+        "hidden": false
+      },
+      {
+        "id": "cat5_cofre",
+        "type": "cofre",
+        "x": 48,
+        "y": 41,
+        "params": "aparece_si=flag.ruinasalternativasb.cat5.riegos abierto=ruinasalternativasb.cat5.cofre da=oro:30+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 18,
+    "title": "18 La llama bajo la lluvia",
+    "template": "rv18_gotera_brasero",
+    "level": "RuinasAlternativasB",
+    "pieces": [
+      {
+        "id": "cat6_gotera",
+        "type": "trampa_dragon",
+        "x": 25,
+        "y": 37,
+        "params": "mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no",
+        "hidden": false
+      },
+      {
+        "id": "cat6_brasero",
+        "type": "brasero",
+        "x": 25,
+        "y": 40,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat6_cuerda",
+        "type": "cuerda",
+        "x": 28,
+        "y": 38,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat6_cofre",
+        "type": "cofre",
+        "x": 29,
+        "y": 40,
+        "params": "abre_si=cat6_brasero.encendido abierto=ruinasalternativasb.cat6.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 19,
+    "title": "19 Abrir el tiro de la estatua",
+    "template": "rv19_dragon_muro_brasero",
+    "level": "RuinasAlternativasB",
+    "pieces": [
+      {
+        "id": "cat2_dragon",
+        "type": "trampa_dragon",
+        "x": 56,
+        "y": 49,
+        "params": "mira=e ciclo=1.5,2.0 alcance=6",
+        "hidden": false
+      },
+      {
+        "id": "cat2_muro",
+        "type": "muro",
+        "x": 61,
+        "y": 49,
+        "params": "golpes=2",
+        "hidden": false
+      },
+      {
+        "id": "cat2_br",
+        "type": "brasero",
+        "x": 62,
+        "y": 49,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat2_cofre",
+        "type": "cofre",
+        "x": 58,
+        "y": 51,
+        "params": "aparece_si=cat2_br.encendido abierto=ruinasalternativasb.cat2.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 20,
+    "title": "20 Una ayudante de piedra",
+    "template": "rv20_dos_placas_cofre",
+    "level": "RuinasAlternativasB",
+    "pieces": [
+      {
+        "id": "cat1_cofre",
+        "type": "cofre",
+        "x": 49,
+        "y": 47,
+        "params": "abre_si=cat1_pa.activo+cat1_pb.activo abierto=ruinasalternativasb.cat1.cofre da=oro:40+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat1_pa",
+        "type": "pulsador",
+        "x": 43,
+        "y": 52,
+        "params": "modo=presencia peso=1",
+        "hidden": false
+      },
+      {
+        "id": "cat1_pb",
+        "type": "pulsador",
+        "x": 48,
+        "y": 47,
+        "params": "modo=presencia",
+        "hidden": false
+      },
+      {
+        "id": "cat1_roca",
+        "type": "roca_empujable",
+        "x": 45,
+        "y": 52,
+        "params": "tam=pequena",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 21,
+    "title": "21 Escuchar cerca o desde lejos",
+    "template": "rv21_pared_hueca_nicho",
+    "level": "RuinasAlternativasB",
+    "pieces": [
+      {
+        "id": "cat3_cofre",
+        "type": "cofre",
+        "x": 60,
+        "y": 35,
+        "params": "abierto=ruinasalternativasb.cat3.cofre da=oro:30+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat3_hueca",
+        "type": "pared_hueca",
+        "x": 60,
+        "y": 36,
+        "params": "flag=ruinasalternativasb.cat3.hueca mira=s",
+        "hidden": false
+      },
+      {
+        "id": "cat3_veta",
+        "type": "veta",
+        "x": 60,
+        "y": 37,
+        "params": "celdas=60,37..60,38",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 22,
+    "title": "22 Cuerda y contrapeso",
+    "template": "rv22_puente_cuerda",
+    "level": "RuinasAlternativasB",
+    "pieces": [
+      {
+        "id": "cat4_puente",
+        "type": "puente",
+        "x": 53,
+        "y": 26,
+        "params": "celdas=53,26+53,27",
+        "hidden": false
+      },
+      {
+        "id": "cat4_placa",
+        "type": "pulsador",
+        "x": 42,
+        "y": 24,
+        "params": "modo=agua",
+        "hidden": false
+      },
+      {
+        "id": "cat4_cuerda",
+        "type": "cuerda",
+        "x": 42,
+        "y": 28,
+        "params": "sostiene=cat4_puente",
+        "hidden": false
+      },
+      {
+        "id": "cat4_cofre",
+        "type": "cofre",
+        "x": 53,
+        "y": 23,
+        "params": "aparece_si=flag.ruinasalternativasb.cat4.premio abierto=ruinasalternativasb.cat4.cofre da=oro:40",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 23,
+    "title": "23 La vía buena: motor o manos",
+    "template": "rv23_vagoneta_aguja",
+    "level": "RuinasAlternativasB",
+    "pieces": [
+      {
+        "id": "cat7_vag",
+        "type": "vagoneta",
+        "x": 28,
+        "y": 27,
+        "params": "rieles=28,25..28,27+26,25..27,25+26,23..26,24+29,25..30,25+30,23..30,24 sentido=n",
+        "hidden": false
+      },
+      {
+        "id": "cat7_aguja",
+        "type": "aguja",
+        "x": 28,
+        "y": 25,
+        "params": "a=o b=e tronco=s",
+        "hidden": false
+      },
+      {
+        "id": "cat7_placa",
+        "type": "pulsador",
+        "x": 30,
+        "y": 23,
+        "params": "modo=presencia peso=3",
+        "hidden": false
+      },
+      {
+        "id": "cat7_boton",
+        "type": "pulsador",
+        "x": 26,
+        "y": 28,
+        "params": "modo=magia rearme=1",
+        "hidden": false
+      },
+      {
+        "id": "cat7_cofre",
+        "type": "cofre",
+        "x": 27,
+        "y": 23,
+        "params": "aparece_si=flag.ruinasalternativasb.cat7.premio abierto=ruinasalternativasb.cat7.cofre da=oro:40",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 24,
+    "title": "24 Demolición: máquina o magia",
+    "template": "rv24_vagoneta_boton",
+    "level": "RuinasAlternativasC",
+    "pieces": [
+      {
+        "id": "cat2_cofre",
+        "type": "cofre",
+        "x": 33,
+        "y": 25,
+        "params": "abierto=ruinasalternativasc.cat2.cofre da=oro:30+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat2_muro",
+        "type": "muro",
+        "x": 33,
+        "y": 26,
+        "params": "golpes=6",
+        "hidden": false
+      },
+      {
+        "id": "cat2_vag",
+        "type": "vagoneta",
+        "x": 33,
+        "y": 29,
+        "params": "rieles=33,27..33,29 sentido=n",
+        "hidden": false
+      },
+      {
+        "id": "cat2_boton",
+        "type": "pulsador",
+        "x": 34,
+        "y": 27,
+        "params": "modo=magia rearme=1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 25,
+    "title": "25 Cruzar con carga o crearla al final",
+    "template": "rv25_lava_roca_peso",
+    "level": "RuinasAlternativasC",
+    "pieces": [
+      {
+        "id": "cat1_rio",
+        "type": "lava",
+        "x": 34,
+        "y": 38,
+        "params": "celdas=34,38..35,38 vuelve=22",
+        "hidden": false
+      },
+      {
+        "id": "cat1_roca",
+        "type": "roca_empujable",
+        "x": 32,
+        "y": 38,
+        "params": "tam=pequena",
+        "hidden": false
+      },
+      {
+        "id": "cat1_peso",
+        "type": "pulsador",
+        "x": 36,
+        "y": 38,
+        "params": "modo=presencia peso=1",
+        "hidden": false
+      },
+      {
+        "id": "cat1_cofre",
+        "type": "cofre",
+        "x": 31,
+        "y": 36,
+        "params": "aparece_si=cat1_peso.activo abierto=ruinasalternativasc.cat1.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 26,
+    "title": "26 Pólvora o puntería",
+    "template": "rv26_barril_muro",
+    "level": "RuinasAlternativasC",
+    "pieces": [
+      {
+        "id": "cat4_cofre",
+        "type": "cofre",
+        "x": 47,
+        "y": 26,
+        "params": "abierto=ruinasalternativasc.cat4.cofre da=oro:30+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat4_muro",
+        "type": "muro",
+        "x": 47,
+        "y": 27,
+        "params": "golpes=2",
+        "hidden": false
+      },
+      {
+        "id": "cat4_barril",
+        "type": "barril",
+        "x": 47,
+        "y": 28,
+        "params": "",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 27,
+    "title": "27 Despejar el camino o saltarse la carga",
+    "template": "rv27_roca_tras_seto",
+    "level": "RuinasAlternativasC",
+    "pieces": [
+      {
+        "id": "cat7_roca",
+        "type": "roca_empujable",
+        "x": 17,
+        "y": 49,
+        "params": "tam=pequena",
+        "hidden": false
+      },
+      {
+        "id": "cat7_seto",
+        "type": "seto",
+        "x": 18,
+        "y": 49,
+        "params": "",
+        "hidden": false
+      },
+      {
+        "id": "cat7_placa",
+        "type": "pulsador",
+        "x": 19,
+        "y": 49,
+        "params": "modo=presencia peso=1",
+        "hidden": false
+      },
+      {
+        "id": "cat7_cofre",
+        "type": "cofre",
+        "x": 19,
+        "y": 47,
+        "params": "aparece_si=flag.ruinasalternativasc.cat7.hecho abierto=ruinasalternativasc.cat7.cofre da=oro:35+pocion:1",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 28,
+    "title": "28 Encender la cadena o sus dos extremos",
+    "template": "rv28_rele_braseros",
+    "level": "RuinasAlternativasC",
+    "pieces": [
+      {
+        "id": "cat6_a",
+        "type": "brasero",
+        "x": 44,
+        "y": 38,
+        "params": "rele=cat6_b",
+        "hidden": false
+      },
+      {
+        "id": "cat6_b",
+        "type": "brasero",
+        "x": 46,
+        "y": 38,
+        "params": "rele=cat6_c",
+        "hidden": false
+      },
+      {
+        "id": "cat6_c",
+        "type": "brasero",
+        "x": 48,
+        "y": 38,
+        "params": "rele=cat6_d",
+        "hidden": false
+      },
+      {
+        "id": "cat6_d",
+        "type": "brasero",
+        "x": 50,
+        "y": 38,
+        "params": "dura=6",
+        "hidden": false
+      },
+      {
+        "id": "cat6_luces",
+        "type": "contador",
+        "x": 47,
+        "y": 39,
+        "params": "de=44,38+50,38 modelo=totem",
+        "hidden": false
+      },
+      {
+        "id": "cat6_cofre",
+        "type": "cofre",
+        "x": 49,
+        "y": 39,
+        "params": "aparece_si=flag.ruinasalternativasc.cat6.premio abierto=ruinasalternativasc.cat6.cofre da=oro:40",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 29,
+    "title": "29 Despertar el cristal o tocar la veta",
+    "template": "rv29_geoda_columna",
+    "level": "RuinasAlternativasC",
+    "pieces": [
+      {
+        "id": "cat3_cofre",
+        "type": "cofre",
+        "x": 45,
+        "y": 12,
+        "params": "abierto=ruinasalternativasc.cat3.cofre da=oro:35+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat3_columna",
+        "type": "columna",
+        "x": 45,
+        "y": 13,
+        "params": "golpes=99 cae=s",
+        "hidden": false
+      },
+      {
+        "id": "cat3_geoda",
+        "type": "geoda",
+        "x": 45,
+        "y": 14,
+        "params": "flag=ruinasalternativasc.cat3.geoda",
+        "hidden": false
+      },
+      {
+        "id": "cat3_veta",
+        "type": "veta",
+        "x": 44,
+        "y": 14,
+        "params": "celdas=44,14..44,15",
+        "hidden": false
+      },
+      {
+        "id": "cat3_cristal",
+        "type": "cristal",
+        "x": 44,
+        "y": 16,
+        "params": "cada=0",
+        "hidden": false
+      }
+    ]
+  },
+  {
+    "number": 30,
+    "title": "30 Calentar y enfriar con otra forma",
+    "template": "rv30_choque_termico",
+    "level": "RuinasAlternativasC",
+    "pieces": [
+      {
+        "id": "cat5_cofre",
+        "type": "cofre",
+        "x": 59,
+        "y": 26,
+        "params": "abierto=ruinasalternativasc.cat5.cofre da=oro:30+pocion:1",
+        "hidden": false
+      },
+      {
+        "id": "cat5_muro",
+        "type": "muro",
+        "x": 59,
+        "y": 27,
+        "params": "termica=si",
+        "hidden": false
+      }
+    ]
+  }
+]

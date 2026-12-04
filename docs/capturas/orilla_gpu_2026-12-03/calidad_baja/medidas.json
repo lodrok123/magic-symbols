@@ -1,0 +1,30 @@
+{
+	"adaptador": "NVIDIA GeForce RTX 3070",
+	"medidas": {
+		"gpu": {
+			"cpu_cola_geometria_ms_por_fotograma": 3.18618333333333,
+			"cpu_contorno_cpu_ms_por_fotograma": 0.00015,
+			"cpu_faldon_calculo_ms_por_fotograma": 0.0312666666666667,
+			"cpu_faldon_lateral_ms_por_fotograma": 3.17421666666667,
+			"cpu_lectura_ms_por_fotograma": 0.2859,
+			"cpu_mallas_fijas_ms_por_fotograma": 0.0351,
+			"cpu_proceso_agua_ms_por_fotograma": 0.306266666666667,
+			"cpu_render_ms_por_fotograma_viewport": 0.228466667234898,
+			"fotogramas_medidos": 60,
+			"gpu_ms_viewport_media": 4.71913329362869,
+			"gpu_ms_viewport_mediana": 4.65999984741211,
+			"gpu_ms_viewport_min": 3.30399990081787,
+			"gpu_ms_viewport_p90": 5.35900020599365,
+			"lecturas": 20,
+			"mallas_superficie_nuevas": 20,
+			"mojados_en_la_secuencia": "12, 14, 16, 16, 16, 19, 17, 21, 25, 27, 29, 28",
+			"mojados_estable": 44,
+			"parches_laterales": 14,
+			"regiones_con_malla_gpu": 29,
+			"regiones_procesadas_por_la_cola": 56,
+			"volumen_estable": 2.62008827122549
+		}
+	},
+	"renderer": "forward_plus",
+	"resolucion": "(1280, 720)"
+}

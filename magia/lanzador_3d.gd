@@ -1714,7 +1714,7 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	var snd_flecha: String = "%s_flecha" % elemento
 	if Sfx.CATALOGO.has(snd_flecha) and bool(receta.geo().get("viaja", false)):
 		sonidos_fase.append({"fase": "disparo", "pedido": snd_flecha, "suena": snd_flecha, "elemento": elemento})
-		Sfx.play(self, snd_flecha)
+		Sfx.play_en(self, snd_flecha, _pos_mano())
 	else:
 		_sonar_fase_v2("disparo", elemento)
 	var hechizo: Hechizo = hechizo_de(datos)
@@ -2296,6 +2296,19 @@ func muros_tacticos() -> Dictionary:
 	return celdas
 
 
+## 2/12/2026 (playtest de Pablo: se pegó al muro de agua y el veneno no se le quitó): ¿hay un muro de AGUA vivo en la casilla `c` o pegado a ella (sus 8 vecinas)?
+## El muro es agua DE PIE: no moja el suelo de al lado hasta que cede, así que ni el estado `mojada` ni la simulación lo ven. Tocarlo cuenta como mojarse.
+func muro_de_agua_junto_a(c: Vector2i) -> bool:
+	for s in _solideces_v2:
+		if not is_instance_valid(s) or (s as Node).is_queued_for_deletion() or (s as SolidezV2).elemento != "agua":
+			continue
+		for dz in range(-1, 2):
+			for dx in range(-1, 2):
+				if (s as SolidezV2).celdas.has(c + Vector2i(dx, dz)):
+					return true
+	return false
+
+
 func muro_entre(a: Vector3, b: Vector3) -> bool:
 	var celdas: Dictionary = muros_tacticos()
 	if celdas.is_empty():
@@ -2512,13 +2525,10 @@ func levantar_burbuja(rune: RuneData, elemento: String, calidad: float = 1.0) ->
 
 # =============================== CICLO DE VIDA V2 (R3) ===============================
 
-## 25/11: escritura que acompaña a la carga elemental. Clave histórica conservada.
-const SFX_CONJURO: String = "conjuro_arcano"
-
 ## SONIDO POR FASE (MEJORAS_POTENCIA §1): «<elemento>_carga» al empezar el conjuro, «<elemento>_disparo» al salir y «<nombre derivado>_impacto» al
 ## materializarse. Si el nombre no está en `Sfx.CATALOGO`, cae en el sonido del elemento de siempre (elem_*): así suena hoy y mejora solo cuando el Pipeline dé de alta
 ## los nuevos. Cada fase pide su sonido UNA vez (queda anotado en `sonidos_fase` para las pruebas). `Sfx` es del Pipeline: aquí solo se llama.
-func _sonar_fase_v2(fase: String, elemento: String, derivado: String = "", en: Vector3 = Vector3.ZERO) -> void:
+func _sonar_fase_v2(fase: String, elemento: String, derivado: String = "", en: Vector3 = Vector3.ZERO, emisor: Node3D = null) -> void:
 	var nombre: String = "%s_%s" % [derivado if fase == "impacto" and derivado != "" else elemento, fase]
 	var real: String = nombre if Sfx.CATALOGO.has(nombre) else elemento
 	# 2/11 (tarea R): si hay un impacto grabado PARA EL ELEMENTO («fuego_impacto», lentikula Basic/Druid cuando se bajen), suena ese antes que el derivado (x_mano_impacto…). Sin entradas, nada cambia.
@@ -2526,9 +2536,7 @@ func _sonar_fase_v2(fase: String, elemento: String, derivado: String = "", en: V
 		real = "%s_impacto" % elemento
 	sonidos_fase.append({"fase": fase, "pedido": nombre, "suena": real, "elemento": elemento})
 	if Sfx.CATALOGO.has(real):
-		Sfx.play(self, real, 0.85 if fase == "carga" and real == elemento else 0.0)
-	if fase == "carga" and Sfx.CATALOGO.has(SFX_CONJURO):
-		Sfx.play(self, SFX_CONJURO)          # escritura real bajo la carga del elemento, sin el conjuro genérico rechazado
+		Sfx.play_en(emisor if is_instance_valid(emisor) else self, real, en if fase == "impacto" else _pos_mano(), 0.85 if fase == "carga" and real == elemento else 0.0)
 
 
 ## PlayLog `receta_v2`: lo que se ha lanzado, en números (dimensiones, propiedades, estado, coste), para equilibrar sin adivinar.
@@ -2655,7 +2663,7 @@ func absorber_golpe(cantidad: float, desde: Vector3) -> bool:
 		return false
 	var absorbido: bool = _barrera_activa.absorber(cantidad, desde)
 	if absorbido:
-		Sfx.play(self, "escudo_golpe")     # 13/11 (inventario SFX): antes no sonaba
+		Sfx.play_en(self, "burbuja_rota", _pos_mano())     # la protección mágica revienta; la madera queda para el escudo físico
 	return absorbido
 
 
@@ -3015,6 +3023,8 @@ func construir_tierra(c: Vector2i, dibujar: bool = true, opc: Dictionary = {}) -
 	bloque.collision_mask = 0
 	bloque.monitoring = false
 	bloque.add_to_group("peso")
+	if es_hielo:
+		bloque.add_to_group("bloque_hielo")       # su malla ya remata la arista; no lleva falda ni labio de tierra
 	var cs := CollisionShape3D.new()
 	var forma := BoxShape3D.new()
 	forma.size = Vector3(Terreno3D.casilla * 0.8, Terreno3D.ALTO_NIVEL * 0.9, Terreno3D.casilla * 0.8)

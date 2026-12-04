@@ -133,8 +133,9 @@ const CLIPS_DE: Dictionary = {
 	"loberno": {"run": "gallop", "hit": "idle_hitreact1"},
 	# Lince cornudo (14/10, Meshy «Horned Lynx Pup» sobre el esqueleto Fox/Wolf): sustituye al gato de la mascota. Mismos nombres de clip que el loberno.
 	"lince": {"run": "gallop", "hit": "idle_hitreact1"},
-	# Goblin asesino (22/10): su ataque doble se construye por código (AtaqueDoble) y se llama «AtaqueDoble», sin «attack» en el nombre.
-	"goblin_asesino": {"attack": "ataquedoble"},
+	# Goblin asesino: sus ataques se construyen por código. Desde el 1/12 el `attack` es la puñalada a dos manos con zancada (PunaladaDoble, pedida por Pablo con
+	# vídeo de referencia); los dos cortes cruzados del 22/10 (AtaqueDoble) quedan como `ataque_cruzado` (para volver a ellos: «attack»: «ataquedoble» y MOMENTOS_CORTE).
+	"goblin_asesino": {"attack": "punaladadoble", "ataque_cruzado": "ataquedoble"},
 	# Marimanta (23/10, Meshy «Crimson Goblin Duchess»): andar de anciana sin avance de cadera (el FBX trae también el que avanza) y hablar con la mano en la cadera.
 	"marimanta": {"walk": "elderly_shaky_walk_inplace", "talk": "talk_with_left_hand_on_hip"},
 	# Chamán goblin (28/10): los clips de Marimanta (ver ClipsFamilia.FUENTES["goblin_chaman_rig"]). Con el bastón apoyado en el suelo el andar de anciana (apoya el peso en el palo) es el que mejor le queda.
@@ -187,6 +188,9 @@ const EN_SITIO: Array = ["idle", "walk", "walk_back", "run", "cast", "attack", "
 ## Roles que van y vuelven en vez de saltar del final al principio (readandwrite termina 16º torcido respecto a como empieza).
 const PINGPONG: Array = ["leer"]
 const DESPLAZA_MAX: float = 0.35
+## Clips que adelantan la cadera A PROPÓSITO y vuelven a su sitio (id -> {rol: tope en alturas de cadera}). 1/12: la puñalada del asesino (PunaladaDoble)
+## es una zancada: la cadera avanza ~0,39 alturas de cadera y vuelve a la guardia al acabar.
+const DESPLAZA_PERMITIDO: Dictionary = {"goblin_asesino": {"attack": 0.5}}
 ## Altura plausible del modelo tal como viene (los GLB de Meshy miden ~1,7): fuera de esto, cm contra m.
 const ALTO_BRUTO: Vector2 = Vector2(0.5, 4.0)
 
@@ -247,6 +251,8 @@ const MANO_RELAJADA: Dictionary = {
 	"jugadora_intermedia": [22.0, 8.0],      # 2/12: mismos dedos de Mixamo en reposo abierto
 	# 11/11: con el mango afinado (radio 0,019) cada falange, de 0,017, gira lo que abarca de su contorno: 0,017 / 0,023 rad ≈ 40°.
 	"santa_compana_cruz": [14.0, 6.0, 40.0, 18.0],
+	# 1/12 (Pablo, goblin asesino nuevo: «¿puedes cerrar el puño? en ambas manos»): las dos manos empuñan una daga; puño cerrado sobre el mango.
+	"goblin_asesino": [55.0, 30.0],
 }
 const DEDOS: PackedStringArray = ["Index", "Middle", "Ring", "Pinky"]
 const EJE_CIERRE_DEDO: Vector3 = Vector3.RIGHT
@@ -1665,7 +1671,7 @@ const PASO_CORTO: Dictionary = {
 ## cortos de PASO_CORTO, a velocidad normal movía las patas demasiado deprisa para lo poco que avanzan.
 ## goblin_asesino: (28/10) ya no lleva factor aquí: el clip de andar de los goblins va a la velocidad que pide el suelo (Combate3D.ZANCADA_GOBLIN), sin patinar.
 ## jugadora_base roll 1.3 (5/11): la voltereta de Mixamo (Stand_To_Roll, 2,37 s) dura 0,91 s a ×2,6, lo mismo que la de la elfa (RollDodge 1,83 s a ×2); Jugador3D la recorta a 1,0 s como mucho.
-const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
+const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6 / ZANCADA_ANDAR_INT, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
 
 
 ## Factor de zancada por personaje y clip (12/10, Pablo con LabHumanoide3D): id -> {clip: {grupo: factor}}. Cada hueso del grupo gira solo
@@ -1676,7 +1682,12 @@ const FACTOR_ZANCADA: Dictionary = {
 	"woodland_wanderer": {"Walking": {"brazos": 0.44}},
 	# 10/11 (Pablo, LabHumanoide3D): el portador de la cruz mueve algo más los brazos al andar (su «Walking» es el Spear_Walk).
 	"santa_compana_cruz": {"Walking": {"brazos": 1.26}},
+	# 3/12 (Pablo, jugadora nueva: «revisa el paso, quizás es muy amplio; haz que las piernas lleguen un poco menos lejos; cuando corre la distancia de paso
+	# está bien»): solo al andar. Con pasos más cortos el clip va más deprisa en VEL_CLIP_PJ (1,6 / ZANCADA_ANDAR_INT) para que los pies no patinen.
+	"jugadora_intermedia": {"walk": {"piernas": ZANCADA_ANDAR_INT}},
 }
+## Medido con herramientas/sonda_zancada_intermedia.gd: con 0,82 el muslo abría 51,8° en el ciclo y entre los pies había un 7 % menos que antes (poco).
+const ZANCADA_ANDAR_INT: float = 0.78
 
 
 func _aplicar_factor_zancada() -> void:
@@ -1687,14 +1698,16 @@ func _aplicar_factor_zancada() -> void:
 		return
 	var sk: Skeleton3D = sks[0] as Skeleton3D
 	var por_clip: Dictionary = FACTOR_ZANCADA[id]
-	for nombre in por_clip.keys():
-		if not _ap.has_animation(nombre):
+	for clave in por_clip.keys():
+		# El nombre exacto del clip o (3/12) su rol («walk»): los clips traducidos por ClipsFamilia llevan el nombre de la fuente.
+		var nombre: String = String(clave) if _ap.has_animation(String(clave)) else _buscar_clip(String(clave))
+		if nombre == "" or not _ap.has_animation(nombre):
 			continue
 		var an: Animation = _ap.get_animation(nombre)
 		if an.has_meta("factor_zancada"):
 			continue          # el clip es del recurso importado (compartido): una sola vez aunque haya dos instancias
 		an.set_meta("factor_zancada", true)
-		var factores: Dictionary = por_clip[nombre]
+		var factores: Dictionary = por_clip[clave]
 		for t in range(an.get_track_count()):
 			if an.track_get_type(t) != Animation.TYPE_ROTATION_3D or an.track_get_key_count(t) < 2:
 				continue
@@ -1732,6 +1745,10 @@ func _aplicar_factor_zancada() -> void:
 ## TODOS los clips del personaje: q_nueva = giro · q_clip (giro en el espacio del hueso padre, mismo orden de ejes que Quaternion.from_euler,
 ## igual que el laboratorio). Arregla la postura del modelo de Meshy sin tocar el GLB, así que sobrevive a re-exportarlo.
 const CORRECCION_POSTURA: Dictionary = {
+	# 3/12 (Pablo, panel del LabHumanoide3D en modo «como el juego», todos los clips): la jugadora nueva endereza levemente la cabeza.
+	"jugadora_intermedia": {
+		"mixamorig_Head": Vector3(-6.5, 0.0, 0.0),
+	},
 	# Santa Compaña (9/11, Pablo: «los brazos están muy pegados al cuerpo, tienen que estar más separados»). Medido con
 	# herramientas/medidas_giro_brazo.gd sobre este esqueleto: con los brazos colgando, CUALQUIER giro del hueso Arm los levanta,
 	# y el eje X es el que más los separa por grado (a 25° abre 0,111 y sube 0,119; el eje Y abre más, 0,149, pero sube 0,271).
@@ -2238,7 +2255,8 @@ func _preparar_mano_quemada() -> void:
 const MODELOS_ATAQUE_DOBLE: Array = ["goblin_asesino"]
 ## Instantes (fracción de la duración con que se reproduce) en que sale cada golpe de un rol, para los personajes con VARIOS (Combate3D programa uno por corte).
 ## Los demás usan `momento_golpe` (uno solo).
-const MOMENTOS_CORTE: Dictionary = {"goblin_asesino": {"attack": AtaqueDoble.CORTES}}
+## 1/12: el asesino ataca con la puñalada doble (un solo golpe, con las dos dagas a la vez); los cortes cruzados siguen en `ataque_cruzado`.
+const MOMENTOS_CORTE: Dictionary = {"goblin_asesino": {"attack": PunaladaDoble.CORTES, "ataque_cruzado": AtaqueDoble.CORTES}}
 
 
 func _preparar_ataque_doble() -> void:
@@ -2254,6 +2272,7 @@ func _preparar_ataque_doble() -> void:
 		lib = AnimationLibrary.new()
 		_ap.add_animation_library("", lib)
 	lib.add_animation(AtaqueDoble.NOMBRE_CLIP, AtaqueDoble.construir(sk, _ap.get_animation(idle_n), prefijo))
+	lib.add_animation(PunaladaDoble.NOMBRE_CLIP, PunaladaDoble.construir(sk, _ap.get_animation(idle_n), prefijo))
 
 
 ## Fracciones de la duración del clip del rol `nombre` en que sale cada golpe (una por corte). Vacío = un solo golpe (`momento_golpe`).
@@ -2466,14 +2485,6 @@ func jugar(nombre: String, una_vez: bool = false, vel: float = 1.0) -> void:
 	_reproducir(nombre, una_vez, vel, MEZCLA_CLIPS)
 
 
-## El nombre del ESTADO del árbol para un rol de clip: los del héroe en español (andar, correr, nadar, apuntar, golpeado, rodar, beber, muerto, atacar),
-## los de lanzar como «lanzar» / «lanzar_<forma>», y el resto con el nombre del rol (talk, walk_back...).
-const ESTADO_DE: Dictionary = {"walk": "andar", "run": "correr", "swim": "nadar", "leer": "apuntar", "hit": "golpeado", "roll": "rodar",
-	"drink": "beber", "death": "muerto", "attack": "atacar", "cast": "lanzar"}
-
-
-static func estado_de(rol: String) -> String:
-	if ESTADO_DE.has(rol):
 ## 1/12 (Pablo, aparición «b» del elemental jefe): reproduce el clip del rol `nombre` AL REVÉS (de su última pose a la primera: la muerte vista del revés es levantarse del suelo).
 ## El árbol no admite tiempo negativo en sus estados (recorte `start_offset`/`timeline_length`), así que se construye una copia INVERTIDA del clip (`<clip>__inverso`: cada pista con sus
 ## claves en orden contrario; las curvas de transición de cada clave se pierden, queda interpolación lineal/la de la pista) y se pide como estado «<estado>_inverso» (pasa el grafo reducido,
@@ -2520,6 +2531,14 @@ func _invertir_animacion(src: Animation) -> Animation:
 	return r
 
 
+## El nombre del ESTADO del árbol para un rol de clip: los del héroe en español (andar, correr, nadar, apuntar, golpeado, rodar, beber, muerto, atacar),
+## los de lanzar como «lanzar» / «lanzar_<forma>», y el resto con el nombre del rol (talk, walk_back...).
+const ESTADO_DE: Dictionary = {"walk": "andar", "run": "correr", "swim": "nadar", "leer": "apuntar", "hit": "golpeado", "roll": "rodar",
+	"drink": "beber", "death": "muerto", "attack": "atacar", "cast": "lanzar"}
+
+
+static func estado_de(rol: String) -> String:
+	if ESTADO_DE.has(rol):
 		return String(ESTADO_DE[rol])
 	if rol.begins_with("cast_"):
 		return "lanzar_" + rol.substr(5)
@@ -2686,7 +2705,7 @@ func validar() -> PackedStringArray:
 			continue
 		if EN_SITIO.has(rol):
 			var d: float = _desplazamiento(clip)
-			if d > DESPLAZA_MAX:
+			if d > float((DESPLAZA_PERMITIDO.get(id, {}) as Dictionary).get(rol, DESPLAZA_MAX)):
 				avisos.append("el clip '%s' (%s) arrastra la cadera %.2f alturas de cadera: se verá fuera de su sitio" % [rol, clip, d])
 	if not _caja_vacia and (_caja.size.y < ALTO_BRUTO.x or _caja.size.y > ALTO_BRUTO.y):
 		avisos.append("el modelo mide %.2f unidades tal como viene (se espera %.1f–%.1f, ~1,7): ¿escala en cm o en m?" % [

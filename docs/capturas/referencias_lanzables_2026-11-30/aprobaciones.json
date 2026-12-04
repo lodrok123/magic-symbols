@@ -1,0 +1,30 @@
+{
+  "humo": {
+    "estado": "Aprobado visualmente",
+    "fecha": "2026-11-30",
+    "decision_usuario": "humo y veneno aprobados raices requieren mas trabajo.",
+    "integracion": "Pendiente",
+    "gif_sha256": "157a3b51dbfa75efce85966d50095cf0f7b378b873573daf7814932d5da71a8c"
+  },
+  "veneno_bola": {
+    "estado": "Aprobado visualmente",
+    "fecha": "2026-11-30",
+    "decision_usuario": "humo y veneno aprobados raices requieren mas trabajo.",
+    "integracion": "Pendiente",
+    "gif_sha256": "a0a52efc9d26ad3d9546403c481b84b83ac19cfc69ea5226904483db62f65441"
+  },
+  "veneno_chaman": {
+    "estado": "Aprobado visualmente",
+    "fecha": "2026-11-30",
+    "decision_usuario": "humo y veneno aprobados raices requieren mas trabajo.",
+    "integracion": "Pendiente",
+    "gif_sha256": "263250f5a002fe154a47bd104dd8ac5c8b56a9bde9fdb57d4bfb5ca5b1689c50"
+  },
+  "raices_blender": {
+    "estado": "Requiere más trabajo",
+    "fecha": "2026-11-30",
+    "decision_usuario": "humo y veneno aprobados raices requieren mas trabajo.",
+    "integracion": "Pendiente",
+    "gif_sha256": "7a178e8b24eb948ba839c7808851b271d197556dfb0b767c339bb7d910fb4bea"
+  }
+}

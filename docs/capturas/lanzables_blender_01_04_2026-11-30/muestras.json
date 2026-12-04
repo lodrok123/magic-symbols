@@ -1,0 +1,22 @@
+[
+	{
+		"descripcion": "Esfera fija · halo cálido · ilumina la zona",
+		"id": "01_bulbo_luz",
+		"nombre": "01 · Luz fija con halo"
+	},
+	{
+		"descripcion": "Bola de fuego · parábola · explosión pequeña",
+		"id": "02_bomba_resina",
+		"nombre": "02 · Resina con gravedad"
+	},
+	{
+		"descripcion": "Escarcha · crecimiento · rotura · audio del juego",
+		"id": "03_bola_helada",
+		"nombre": "03 · Hielo y escarcha"
+	},
+	{
+		"descripcion": "Descarga fina y breve · intensidad contenida",
+		"id": "04_fruto_chispa",
+		"nombre": "04 · Chispa: relámpago suave"
+	}
+]

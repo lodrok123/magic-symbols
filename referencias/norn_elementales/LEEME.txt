@@ -1,0 +1,5 @@
+Originales de Norn, commit e057f26b961dcdab327f138689d92c53608f4272.
+Ver manifest.json para rutas, dependencias y SHA256.
+No se han convertido a Godot ni se cargan en campaña.
+Las capturas son pruebas históricas de su repositorio.
+No se incluye el runtime Unity ni Packages.

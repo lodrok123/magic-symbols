@@ -1,6 +1,6 @@
 extends SceneTree
 ## SONIDOS GRABADOS (27/10; OpenGameArt, CC0, ver audio/LICENCIAS.md): todo lo que piden `Sfx.CATALOGO`, `Sfx3D.CATALOGO` y `Sfx3D.AMBIENTES`
-## existe y se carga (un nombre mal escrito no falla en el juego: simplemente no suena), y los ambientes de fuego (.wav) y agua (.ogg) salen en
+## existe y se carga (un nombre mal escrito no falla en el juego: simplemente no suena), y los ambientes de fuego y agua salen en
 ## bucle de `Sfx3D.bucle`.
 ##   godot --headless --path . --script res://herramientas/prueba_sonidos_grabados.gd
 
@@ -36,7 +36,7 @@ func _initialize() -> void:
 	var fuego: AudioStream = Sfx3D.bucle("fuego")
 	_ok("3 el crepitar del fuego (.wav) sale en bucle", fuego is AudioStreamWAV and (fuego as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD and (fuego as AudioStreamWAV).loop_end > 0)
 	var agua: AudioStream = Sfx3D.bucle("agua")
-	_ok("3 el agua corriendo (.ogg) sale en bucle", agua != null and bool(agua.get("loop")))
+	_ok("3 el agua corriendo sale en bucle", (agua is AudioStreamWAV and (agua as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD and (agua as AudioStreamWAV).loop_end > 0) or (agua is AudioStreamOggVorbis and (agua as AudioStreamOggVorbis).loop))
 	var original: AudioStream = load(Sfx3D.CARPETA + String(Sfx3D.AMBIENTES["fuego"]["f"]))
 	_ok("3 el recurso importado no se toca (el bucle va en una copia)", original is AudioStreamWAV and (original as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_FORWARD)
 	# 10/11: foley de Sonniss («f_sn»). Los archivos sn_* no viajan en el repositorio: o están TODOS los de una entrada (y entonces suenan) o ninguno (y suena «f»).
@@ -78,10 +78,11 @@ func _initialize() -> void:
 			Sfx.SONNISS = false
 			var sin: Array = Sfx.archivos_de(cfg)
 			Sfx.SONNISS = true
-			if con != (cfg["f_sn"] if hay > 0 else cfg["f"]) or sin != cfg["f"]:
+			var esperado_sin: Array = con if bool(cfg.get("validado", false)) else cfg["f"]
+			if con != (cfg["f_sn"] if hay > 0 else cfg["f"]) or sin != esperado_sin:
 				mal_elegido.append(clave)
 	_ok("4 las entradas con «f_sn» tienen todos sus archivos o ninguno", a_medias.is_empty(), "%d archivos sn_ aquí · a medias %s" % [n_sn, str(a_medias)])
-	_ok("4 archivos_de: «f_sn» si están y SONNISS encendido; «f» si no", mal_elegido.is_empty(), str(mal_elegido))
+	_ok("4 archivos_de: aprobados fijos; comparación y respaldo para entradas sin validar", mal_elegido.is_empty(), str(mal_elegido))
 	Sfx.PACK_MAGIA = true
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)

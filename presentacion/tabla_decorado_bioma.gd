@@ -16,7 +16,7 @@ extends RefCounted
 ##
 ## PAPELES (clave de cada bioma):
 ##   arbol_masa    árbol de cada casilla `#` que no toca suelo (el fondo del muro de árboles; bloquea su casilla).
-##   arbol_borde   árbol de la `#` que SÍ toca suelo: tronco CENTRADO y estrecho (los de tronco descentrado invaden el paso).
+##   arbol_borde   árbol de la `#` que SÍ toca suelo (el que hace el muro): tronco GRUESO y centrado (los de tronco descentrado invaden el paso).
 ##   masa_menor    arbusto o roca que sustituye a 1 de cada 6 árboles de la masa (da ritmo al muro).
 ##   decor_claro   decorado suelto en los claros `.` (1 de cada 9 casillas); no bloquea.
 ##   adorno_borde  flores y matas bajas en el borde de los corros de hierba (tabla ADORNOS de la maqueta); no bloquean.
@@ -49,12 +49,20 @@ const TABLA: Dictionary = {
 			["pn_mountains_pine4", 1, "alto", 4.2], ["pn_mountains_pine5", 2, "alto", 4.6], ["pn_mountains_pine6", 1, "alto", 5.0],
 			["pn_mountains_fir5", 1, "alto", 4.8], ["pn_mountains_spruce4", 1, "alto", 4.4],
 			["pn_fantasyforest_bigtree1", 1, "alto", 4.6], ["pn_fantasyforest_bigtree4", 1, "alto", 4.6], ["pn_fantasyforest_bigtree2", 0, "alto", 4.6],
+			# 2/12: las coníferas de tronco fino que antes hacían el borde pasan al fondo (dan densidad detrás del muro)
+			["pn_mountains_pine3", 1, "alto", 3.8], ["pn_mountains_fir4", 1, "alto", 4.0],
 		],
-		# Solo árboles de tronco centrado y estrecho (el pino de siempre + coníferas y abedules).
+		# 2/12 (Pablo): el MURO lo hacen los árboles de TRONCO GRUESO; los de tronco fino quedan detrás, en la masa. Medido en la pieza ya a su medida
+		# (diámetro de la corteza entre el 5 % y el 20 % de la altura · lo que se aparta el tronco del centro de la casilla), en u (la chibi mide ~1 u):
+		#   bigtree1 0,49 · 0,24   oak3 0,37 · 0,26   oak4 0,36 · 0,16   oak5 0,34 · 0,06   bigtree4 0,50 · 0,37   elm5 0,30 · 0,23
+		# Fuera del borde: los finos (pine4 0,07 · pine6 0,10 · spruce4 0,14 · fir5 0,16 · pine3 0,26 · fir4 0,24 · oak2 0,26 · elm2 0,27), el pine5 y el elm3 (su
+		# medida sale gruesa por las ramas bajas que lleva la corteza, pero el tronco se ve fino) y el árbol viejo, que es
+		# grueso (0,43) pero con el tronco a 0,70 u del centro: invade la casilla de al lado (4/11). El «pino» de siempre ya no va en la lista: sin el pack
+		# (`con_pack = false` o pack sin generar) la lista queda vacía y `_arbol_de_muro` pone el pino, como antes.
 		"arbol_borde": [
-			["pino", 5],
-			["pn_mountains_pine3", 2, "alto", 3.8], ["pn_mountains_pine4", 2, "alto", 4.2], ["pn_mountains_pine5", 2, "alto", 4.4],
-			["pn_mountains_fir4", 1, "alto", 4.0], ["pn_meadows_birch3", 0, "alto", 3.8], ["pn_meadows_birch4", 0, "alto", 4.2],
+			["pn_fantasyforest_bigtree1", 3, "alto", 4.6], ["pn_meadows_oak3", 3, "alto", 4.4], ["pn_meadows_oak4", 3, "alto", 4.8], ["pn_meadows_oak5", 3, "alto", 4.8],
+			["pn_fantasyforest_bigtree4", 1, "alto", 4.6], ["pn_meadows_elm5", 1, "alto", 4.8],
+			["pn_meadows_birch3", 0, "alto", 3.8], ["pn_meadows_birch4", 0, "alto", 4.2],
 		],
 		# La casilla `#` de cada 6 que lleva arbusto o roca en vez de árbol (de siempre: arbusto y roca grande, a partes iguales).
 		"masa_menor": [
@@ -93,13 +101,17 @@ const TABLA: Dictionary = {
 		],
 		# Hierba corta y matas bajas: el campo del bosque (hierba de prado, de monte y de bosque), musgo y trébol. Alto 0,3-0,5 u: se ve y no tapa.
 		"hierba_corta": [
-			# (1 y 4 son matas de tallos negro-verdosos que destacan demasiado sobre el suelo lima: vetadas; 2 y 3, lila-grisáceas y con plumeros, sí)
-			["pn_meadows_grassmeadows1", 0, "alto", 0.70], ["pn_meadows_grassmeadows2", 3, "alto", 0.70], ["pn_meadows_grassmeadows3", 3, "alto", 0.75],
-			["pn_meadows_grassmeadows4", 0, "alto", 0.70], ["pn_mountains_grassmountain1", 0, "alto", 0.70], ["pn_mountains_grassmountain2", 0, "alto", 0.70],
-			["pn_mountains_grassmountain3", 0, "alto", 0.70], ["pn_mountains_grassmountain4", 0, "alto", 0.65],
+			# 2/12: los «tallos negros» de estas filas eran un fallo de luz (la cara de atrás de la tarjeta sin iluminar; arreglado en Ocluso3D, `caras_iguales`).
+			# Vueltas a mirar con el arreglo (muestrario con la cámara del juego): entran las que se LEEN sobre el suelo lima (meadows1: brotes verde vivo ·
+			# mountain2: florecillas gris-azuladas · mountain3: plumeros pajizos); siguen vetadas las que casi no se ven (mountain1, mountain4) y la
+			# meadows4, que no se pudo juzgar. Las 2 y 3 de prado, lila-grisáceas y con plumeros, como estaban.
+			["pn_meadows_grassmeadows1", 1, "alto", 0.70], ["pn_meadows_grassmeadows2", 3, "alto", 0.70], ["pn_meadows_grassmeadows3", 3, "alto", 0.75],
+			["pn_meadows_grassmeadows4", 0, "alto", 0.70], ["pn_mountains_grassmountain1", 0, "alto", 0.70], ["pn_mountains_grassmountain2", 1, "alto", 0.70],
+			["pn_mountains_grassmountain3", 1, "alto", 0.70], ["pn_mountains_grassmountain4", 0, "alto", 0.65],
 			# helechos pequeños (verde oliva, se leen bien)
 			["helecho", 1], ["helecho_ancho", 1], ["pn_mountains_fern1", 1, "alto", 0.5],
-			# hierbas finas del pack (briznas negro-azuladas sobre el suelo lima: no casan con los colores del mundo): vetadas; pruébalas con peso 1
+			# hierbas finas del pack: ya no salen negras (2/12), pero son verde sobre verde y casi no se ven (cada modelo es un lote más): siguen vetadas.
+			# La `meadows_grass3` sale como estrellas blanquecinas planas y el `grassmoss` sale TURQUESA: tampoco.
 			["pn_meadows_grass2", 0, "planta", 0.55], ["pn_meadows_grass3", 0, "planta", 0.6], ["pn_mountains_grass2", 0, "planta", 0.7],
 			["pn_fantasyforest_grass2", 0, "planta", 0.7], ["pn_fantasyforest_grass3", 0, "planta", 0.8],
 			["pn_fantasyforest_grassmoss", 0, "planta", 0.75],
@@ -109,7 +121,7 @@ const TABLA: Dictionary = {
 		"flor": [
 			# mantos de florecillas (puntitos de color sobre el suelo): se miden en planta, grandes para que se lean con la cámara del juego
 			["pn_meadows_daisy", 2, "planta", 1.3], ["pn_mountains_daisy", 1, "planta", 1.3], ["pn_mountains_daisyblue", 1, "planta", 1.3],
-			["pn_meadows_commonblue", 2, "planta", 1.3], ["pn_meadows_commonpink", 2, "planta", 1.3], ["pn_meadows_commonyellow", 0, "planta", 1.3],      # (esta, tallos negros: vetada)
+			["pn_meadows_commonblue", 2, "planta", 1.3], ["pn_meadows_commonpink", 2, "planta", 1.3], ["pn_meadows_commonyellow", 1, "planta", 1.3],      # (2/12: los tallos negros eran el fallo de luz; ya sale como puntitos amarillo-anaranjados)
 			["pn_meadows_flowermeadow1", 1, "alto", 0.7], ["pn_meadows_flowermeadow2", 1, "alto", 0.7], ["pn_meadows_flowermeadow3", 1, "alto", 0.7],
 			["pn_meadows_flowermeadow4", 1, "alto", 0.7], ["pn_meadows_lavender", 1, "alto", 0.7], ["pn_meadows_sorrel", 0, "planta", 0.7],
 			["flores_blancas", 2], ["flores_amarillas", 3], ["flores_colores", 3],
@@ -215,6 +227,21 @@ static func entierra(id: String) -> bool:
 		if id.contains(k):
 			return true
 	return false
+
+
+## ¿Es un árbol de la masa `#`? (cualquier fila de `arbol_masa` o `arbol_borde` de cualquier estilo, con cualquier peso, y el árbol muerto del pantano).
+## Lo usa la capa de riqueza para saber a los pies de qué piezas van las raíces y la hojarasca.
+static var _arboles: Dictionary = {}
+
+
+static func es_arbol(id: String) -> bool:
+	if _arboles.is_empty():
+		for est in TABLA:
+			for papel in ["arbol_masa", "arbol_borde"]:
+				for f in ((TABLA[est] as Dictionary).get(papel, []) as Array):
+					_arboles[String(f[0])] = true
+		_arboles["arbol_muerto"] = true
+	return _arboles.has(id)
 
 
 ## Árbol de la tabla cuya copa se tiñe como la de un árbol del juego (`VERDES_COPA` de la maqueta): el verde de siempre del bosque. "" si no es árbol.

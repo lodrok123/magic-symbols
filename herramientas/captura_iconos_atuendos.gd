@@ -9,6 +9,7 @@ const LADO: int = 256
 const ALTO_JUEGO: float = 1.0
 const FOCO: Vector3 = Vector3(0.0, 0.49, 0.0)
 const TAM: float = 1.08
+const JUGADORA: String = "jugadora_intermedia"
 
 
 func _initialize() -> void:
@@ -42,18 +43,25 @@ func _correr() -> void:
 	# Desde delante y un poco a la izquierda de la jugadora (los modelos miran a +Z), algo picada, como en la tienda de Breath of the Wild.
 	var dir := Vector3(-0.5, -0.32, -1.0).normalized()
 	cam.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), FOCO - dir * 12.0)
+	# 3/12 (Pablo: «sustituye a la jugadora en sus dos variantes por sus versiones actualizadas»): la jugadora del juego, jugadora_intermedia, con las prendas
+	# de su cuerpo (`prendas_jugadora_intermedia` de objetos.tsv). Un atuendo que aún no existe para su cuerpo (el del loberno) conserva su icono.
 	var pj := Pj3D.new()
 	sv.add_child(pj)
-	if not pj.cargar("jugadora_base"):
-		push_error("no carga jugadora_base")
+	if not pj.cargar(JUGADORA):
+		push_error("no carga " + JUGADORA)
 		quit(1)
 		return
 	pj.set_alto(ALTO_JUEGO)
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://arte/iconos"))
 	for id in Atuendos.ids():
+		# Atuendos.poner exige tenerlo en la partida: aquí se visten a mano las prendas de su cuerpo.
+		var suyas: Array = Atuendos.prendas(String(id), JUGADORA)
+		if suyas.is_empty():
+			print("sin icono nuevo (no existe para %s): %s" % [JUGADORA, id])
+			continue
 		for p in (pj.ropa_puesta() as Array).duplicate():
 			pj.quitar_ropa(String(p))
-		for p in Atuendos.prendas(String(id)):
+		for p in suyas:
 			pj.poner_ropa(String(p))
 		for _i in 8:
 			await process_frame

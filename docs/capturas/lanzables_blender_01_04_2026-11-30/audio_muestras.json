@@ -1,0 +1,32 @@
+{
+  "origen": "Catálogo del juego; sin audio de referencia",
+  "pistas": {
+    "01_bulbo_luz": [],
+    "02_bomba_resina": [
+      {
+        "f": "elem_fuego.wav",
+        "t": 0.75,
+        "db": -15
+      }
+    ],
+    "03_bola_helada": [
+      {
+        "f": "oga_congelar_1.wav",
+        "t": 0.75,
+        "db": -8
+      },
+      {
+        "f": "hielo_quiebra.wav",
+        "t": 3.15,
+        "db": -9
+      }
+    ],
+    "04_fruto_chispa": [
+      {
+        "f": "oga_relampago_0.wav",
+        "t": 0.75,
+        "db": -20
+      }
+    ]
+  }
+}

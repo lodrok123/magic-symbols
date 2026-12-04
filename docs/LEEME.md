@@ -1,5 +1,57 @@
 # docs/ — cómo está organizado
 
+- [Mecanismos de ruinas, bosque y cueva: conceptos (3/12/2026)](CONCEPTOS_MECANISMOS_BIOMAS_2026-12-03.html): ocho tipos solicitados, diez PNG contando las variantes de brasero de una, dos y tres muescas; cuatro láminas de máximo tres elementos. Receptores de agua vacíos, braseros sin llama, fuente y prompts en `arte/conceptos/mecanismos_biomas_2026-12-03/`; sin generar GLB ni integrar en juego.
+
+- [Nueve conceptos por pieza para trampas de ruinas (3/12/2026)](CONCEPTOS_RUINAS_TRAMPAS_PIEZAS_2026-12-03.html): PNG independientes con transparencia siguiendo `arte/meshy/PROMPTS_RUINAS_TRAMPAS.md`; piezas fijas y móviles separadas, prensa sin dintel y mazo de un pilar. Imágenes y prompts en `arte/conceptos/ruinas_trampas_piezas_2026-12-03/`; sin generar GLB ni integrar en juego.
+
+- [Conceptos para los placeholders de ruinas · color actualizado (3/12/2026)](ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html#conceptos-nuevos): cinco imágenes nuevas de pinchos, mazo, prensa, indicador de nivel y balsa. Corregidas con la captura actual de Pablo: gris con matiz violáceo, musgo oliva e hierro casi negro. Imágenes, referencia y prompts en `conceptos_ruinas_2026-12-03/`; sin integrar en juego.
+
+- [Laboratorio y nivel jugable del agua de referencia (3/12/2026)](LAB_AGUA_REFERENCIA_2026-12-03.md): ensayo A/B y nivel con protagonista, grimorio, vadeo, dos piscinas y flotadores. Nivel F6: `escenas/PruebaAguaReferencia.tscn`; lanzador: `tools/probar_agua_jugable.cmd`. Conserva también el laboratorio de material original y sus capturas.
+
+- [Revisión del nivel de agua jugable: A, B y Echoes (3/12/2026)](REVISION_AGUA_JUGABLE_2026-12-03.md): con la luz del juego B pierde el centelleo y A tiene manchas lechosas (su especular); el agua somera no se ve en ninguna. Propuesta: modo C con brillo de sol virtual, agua somera visible y lecho teñido.
+
+- [El agua frente a la industria (3/12/2026)](COMPARATIVA_AGUA_INDUSTRIA_2026-12-03.md): Echoes of Wisdom, Link's Awakening, Ocarina of Time 2026, Wind Waker, Sea of Thieves, Croakwood…; qué nos separa (centelleo, color de diorama) y siete pasos para acercarnos.
+
+- [Análisis del ejecutable Godot 4 Water test (3/12/2026)](ANALISIS_AGUA_IWS_2026-12-03.html): extracción verificada de 198 recursos, DLL y shaders, once capturas y comparador de capas; normales, óptica, espuma, flotación, costes y comparación con el agua actual. [Informe técnico](ANALISIS_AGUA_IWS_2026-12-03.md).
+
+- [Referencias de juegos para mejorar el agua (3/12/2026)](ANALISIS_REFERENCIAS_AGUA_2026-12-03.md): ocho referencias con fuentes primarias, comparación con la simulación y presentación actuales, prioridades y seis propuestas de salas de volumen, corriente y cambios de estado.
+
+- [Ensayo completo de agua y vapor (2/12/2026)](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.html): comparación simultánea actual/ensayo, orillas dinámicas, texturas/regiones, vapor suave y tres variantes, gas con densidad 3D y chorros volumétricos; capturas y costes medidos. F6: `laboratorios/LabAguaVaporCompleto.tscn`. [Informe técnico](ENSAYO_COMPLETO_AGUA_VAPOR_2026-12-02.md).
+
+- [Propuesta de Norn y laboratorio de mecánicas y efectos (2/12/2026)](PROPUESTA_NORN_Y_POC_2026-12-02.html): condensación, baba sólida y selección contextual de ataques; comparación de mallas/shaders actuales con ensayos de agua y gas. Entrada F6: `laboratorios/LabNornPoC.tscn`. [Propuesta técnica y fuentes](PROPUESTA_NORN_Y_POC_2026-12-02.md).
+
+- [Placeholders de las 30 salas de ruinas: propuesta de assets (2/12/2026)](ANALISIS_PLACEHOLDERS_RUINAS_2026-12-02.html): 33 piezas provisionales en 11 familias, 26 candidatos capturados en Godot, variantes y mapa de sustituciones por sala. Distingue modelos reutilizables de trampas que necesitan composición o piezas nuevas; sin integrar cambios de juego.
+
+- [Variantes 3D de setas desde la textura base (1/12/2026)](VARIANTES_SETAS_3D_2026-12-01.html): 10 estados capturados en Godot frente a los iconos glossy; siete mapas UV editados con image_gen, materiales por variante y feedback de esporas. Escenas nuevas en `arte/variantes_ingredientes_2026-12-01/setas/`; originales conservados y sin conectar al juego.
+
+- [Packs recientes: fuentes 3D y resultados 2D (1/12/2026)](REVISION_PACKS_INGREDIENTES_2026-12-01.html): 28 candidatos capturados de Pure Nature, Stylescape, SH, Lost Cave y Provencal, con revisión visual, usos concretos, descartes y enlaces a ingredientes. Plan de producción: 13 fuentes recolectables, 22 resultados reactivos, 9 materiales de fuentes reactivas y 11 de botín compartido; sin exigir malla exclusiva de cada resultado. Integrado como notas y enlaces en la comparación.
+
+- [Láminas de ingredientes con acabado 3D brillante (1/12/2026)](LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html): conjunto de 40 propuestas, con las setas corregidas como referencia y tres láminas nuevas de flores, algas/raíces y minerales/criaturas. Transparencia, nombres e IDs; conserva la alternativa pintada y no sustituye iconos del juego.
+
+- [Láminas 2D de ingredientes (1/12/2026)](LAMINAS_INGREDIENTES_2D_2026-12-01.html): cuatro PNG transparentes con 40 propuestas para ingredientes sin icono propio. Galería con nombres/IDs, fondo claro/oscuro y mapa de posiciones. Assets y prompts en `arte/laminas/ingredientes_2d_2026-12-01/`; sin sustituir iconos del juego.
+
+- [Comparación 3D / 2D nuevo / 2D actual de los 55 ingredientes (1/12/2026)](INVENTARIO_VISUAL_INGREDIENTES_2026-12-01.html): actualizada con las 40 propuestas glossy y las setas corregidas. Cada ingrediente enlaza a su lámina/celda, imagen 2D actual, captura y archivo 3D disponible. Conserva los 15 PNG propios y distingue candidatos sin integrar. Filtros, propiedades y obtención; datos en `docs/inventario_visual_ingredientes_2026-12-01/`.
+
+- [Primer filtro de combinaciones de hechizos de la demo](FILTRO_COMBINACIONES_DEMO_2026-12-01.html): 5.148 recetas, buscador y 11 dudas para Pablo con pasos de comprobación. [Informe técnico y límites](FILTRO_COMBINACIONES_DEMO_2026-12-01.md).
+
+- [Prueba de avisos naturales (1/12/2026)](PRUEBA_AVISOS_NATURALES_2026-12-01.html): comparación anterior/prueba para goblin, gólem y limo. [Integración provisional](PRUEBA_AVISOS_NATURALES_2026-12-01.md).
+
+- [Loot de bosque/ruinas y prototipo de síntesis (1/12/2026)](PROTOTIPO_LOOT_SINTESIS_2026-12-01.html): inventario de 111 objetos y 40 recetas; cuatro listas de loot (enemigos/suelo por bioma), simulación por semilla y mesa de mezclas. Épicos y legendarios fijos. Fuente editable: `nucleo/datos/loot_biomas_prototipo.tsv`. Exportaciones en `docs/loot_sintesis_2026-12-01/`. Prototipo aislado, sin cambiar el loot activo.
+
+- [Avisos de ataque de enemigos · revisión SFX (1/12/2026)](REVISION_AVISOS_ENEMIGOS_2026-12-01.html): 10 familias, 31 muestras actuales y alternativas; decisiones por familia o aviso común.
+
+- [Hechizos de la demo sin glifos · revisión automatizada](REVISION_HECHIZOS_DEMO_2026-12-01.md) y [tres fichas de revisión](PLANTILLAS_REVISION_HECHIZOS_DEMO_2026-12-01.html): fuego/agua se rechazan sin glifos; tierra se permite. Resultados, límites y comprobaciones manuales pendientes.
+
+- [Elemental · elecciones finales EB05, EB15 y EB18](REVISION_SFX_ELEMENTAL_REVISION2_2026-12-01.html): C, B y B aceptadas e integradas. [Integración de los 18 eventos](SFX_ELEMENTAL_INTEGRACION_2026-12-01.md).
+
+- [Revisión SFX del elemental del bosque (1/12/2026)](REVISION_SFX_ELEMENTAL_2026-12-01.html): 18 eventos y 33 muestras actuales o propuestas; decisiones y resumen para el chat.
+
+- [Escucha SFX · tanda 15 (83–88)](ESCUCHA_SFX_TANDA15_2026-11-30.html): gólem, loberno, división del limo y raíces; elecciones aceptadas e integradas.
+
+- [Escucha SFX · tanda 14 (77–82)](ESCUCHA_SFX_TANDA14_2026-11-30.html): propuestas pendientes de validación, con 14 muestras y notas de decisión.
+
+- [Integración de los SFX aprobados (30/11/2026)](REVISION_INTEGRACION_SFX_2026-11-30.md): sustituciones, rutas corregidas y pruebas de los sonidos autorizados.
+
 **Empieza por aquí (2/11/2026):**
 
 - [`GDD.md`](GDD.md): qué juego es, pilares, bucle, qué está decidido y qué no (dos páginas).
@@ -74,3 +126,28 @@ borradores: su dueño los integra en los vivos y los borra.
 - [Salidas de flecha aceptadas](VALIDACION_SFX_TANDA11_2026-11-26.html): casos 59–64 integrados con variante 1 de los seis elementos, únicamente para flechas que viajan.
 - [Vuelo de flechas: tanda 12](ESCUCHA_SFX_TANDA12_2026-11-26.html): seis vuelos 65–70 aceptados e integrados; siguen al proyectil y se cortan al terminar. Escucha de tres segundos.
 - [Finalización de efectos: tanda 13](ESCUCHA_SFX_TANDA13_2026-11-26.html): seis finales 71–76 aceptados e integrados, con B para hielo; una vez al terminar la última manifestación del hechizo.
+- [Agua fluyendo: referencia enlazada](AGUA_FLUJO_2026-11-29.html): nuevo ambiente extraído del vídeo de Pablo, bucle de 2,25 s con cruce de 300 ms y comparativa con el anterior.
+
+- [Inventario de objetos y lógica para recompensas](INVENTARIO_OBJETOS_2026-11-30.html): 106 objetos cruzados con fuentes, recetas, mejoras y representación; registro de 3.341 archivos 3D y 309 escenas propias, filtros y TSV. Asignaciones futuras pendientes de diseño.
+
+- [VFX de los doce lanzables: muestras animadas](VFX_LANZABLES_2026-11-30.html): galería con doce GIF, lámina y laboratorio Godot. Propuestas visuales sin conexión a jugabilidad.
+
+- [VFX revisados con las referencias de Pablo](VFX_REFERENCIAS_LANZABLES_2026-11-30.html): humo reutilizado del vapor, proyectil/impacto de veneno, alternativa radial para el chamán y raíces animadas en Blender. Cuatro muestras sin cambios de jugabilidad.
+
+- [Lanzables 01–04: muestras desde Blender](VFX_BLENDER_LANZABLES_01_04_2026-11-30.html): cuatro editables y GLB animados; luz fija con halo, resina con gravedad e impacto pequeño, hielo con audio del juego y chispa suave. Vídeos individuales con audio y GIF.
+
+- [Base elemental integrada y laboratorio visual](BASE_ELEMENTAL_Y_LABORATORIO_2026-12-02.html): once estaciones, agua/vapor/chorros conectados al juego, perfiles y reutilización, vapor recuperable guardable y taller de materiales, sólidos y selección contextual. [Detalle técnico](BASE_ELEMENTAL_Y_LABORATORIO_2026-12-02.md).
+
+- [Shaders, texturas y mallas con referencia Norn](REVISION_RECURSOS_NORN_2026-12-02.html): inventario visual de recursos, material completo compartido entre laboratorio y juego, espuma de contacto, vapor corregido y geometría indexada. [Auditoría técnica y fuentes](REVISION_RECURSOS_NORN_2026-12-02.md).
+
+- [Patio de materiales: nivel jugable](MUESTRA_JUGABLE_MATERIALES_2026-12-02.html): babas, condensador y líquidos integrados al catálogo, hechizos y guardado; anexo accesible desde Bosque 02, seis capturas y lanzador MUESTRA_MATERIALES.cmd. [Detalle y gramática](MUESTRA_JUGABLE_MATERIALES_2026-12-02.md).
+
+- [Elegir assets para materiales](ELEGIR_ASSETS_MATERIALES_2026-12-02.html): 14 muestras propias numeradas para elegir baba, tapón, recipientes y escombro; selección local copiable para responder en el chat. No modifica la muestra jugable.
+
+- [Originales de Norn: referencia visual](REFERENCIA_ORIGINAL_NORN_2026-12-02.html): 28 materiales, 9 prefabs elementales, 8 texturas enlazadas y 11 capturas originales de Unity; archivos con procedencia y SHA256, separados de la campaña. Abrir con REFERENCIA_NORN.cmd. [Alcance y límites](REFERENCIA_ORIGINAL_NORN_2026-12-02.md).
+
+- [Recipientes en la prueba jugable](RECIPIENTES_PRUEBA_2026-12-02.html): caldera, pila receptora y frascos conectados al contenido del patio; abrir MUESTRA_MATERIALES.cmd. [Detalle](RECIPIENTES_PRUEBA_2026-12-02.md).
+
+- [Shaders Norn adaptados: prueba A/B](ADAPTACION_SHADERS_NORN_2026-12-02.html): doce muestras aisladas y comparación en el patio con F8. PRUEBA_NORN.cmd / LAB_NORN_SHADERS.cmd. [Fuentes, alcance y validación](ADAPTACION_SHADERS_NORN_2026-12-02.md).
+
+- [Prueba controlada con recursos del juego](CONTROL_RECURSOS_JUEGO_2026-12-02.html): nueve casos A/B con paleta y texturas propias, reloj fijo, carga visual 1/9, comparador deslizante y medición CPU/GPU. PRUEBA_CONTROLADA_GODOT.cmd. [Protocolo y límites](CONTROL_RECURSOS_JUEGO_2026-12-02.md).

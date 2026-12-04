@@ -230,7 +230,7 @@ func _quitar_vapor(c: Vector2i) -> void:
 
 ## EL vapor del juego: bocanadas del flipbook `vapor.png` (24 fotogramas en bucle) que suben y se abren, con un tinte blanco-azulado. De un disparo, o `continuo` (devuelve el emisor:
 ## `emitting = false` lo apaga). `esc` escala el tamaño; `radio` es lo que se abre la zona de la que salen (u, antes de `esc`).
-static func vapor_emisor(padre: Node3D, pos: Vector3, esc: float = 1.0, continuo: bool = false, radio: float = 0.25) -> GPUParticles3D:
+static func vapor_emisor(padre: Node3D, pos: Vector3, esc: float = 1.0, continuo: bool = false, radio: float = 0.25, mejorado: bool = true) -> GPUParticles3D:
 	var gp := GPUParticles3D.new()
 	gp.amount = 6 if continuo else 8
 	gp.lifetime = VAPOR_VIDA_S
@@ -288,6 +288,7 @@ static func vapor_emisor(padre: Node3D, pos: Vector3, esc: float = 1.0, continuo
 	q.orientation = PlaneMesh.FACE_Z
 	q.material = sm
 	gp.draw_pass_1 = q
+	if mejorado: preload("res://presentacion/elementos/base_elementos.gd").preparar_vapor(gp, tex)
 	gp.position = pos
 	padre.add_child(gp)
 	gp.emitting = true

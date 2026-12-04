@@ -87,6 +87,18 @@ var hielo_ini := PackedFloat32Array()   ## segundos con los que se heló: sirve 
 var fijo := PackedFloat32Array()        ## Y de superficie que se mantiene (río que no se vacía); -INF = no
 var fuente := PackedFloat32Array()      ## u³/s que entran en el trocito
 var absorbido_hz: float = 0.0           ## u³ de agua de HECHIZO que ha bebido el suelo (ABSORBE normal y la de HZ_PELICULA): para las pruebas, el agua echada = la que hay + esta
+## --- BALANCE DE VOLUMEN (2/12). Contabilidad de TODO sitio que escribe `prof` fuera del movimiento entre trocitos (que conserva). Acumulados en u³ (float de 64 bits), sumados por paso
+## desde variables locales. Se miden con la diferencia de lo ALMACENADO (float32), así que la cuenta es exacta salvo el redondeo de float32 del propio movimiento. NO cambian la simulación.
+## Convención: `bal_fuentes`, `bal_fijo`, `bal_anadido`, `bal_restos` y `bal_estable` son variaciones NETAS firmadas (+ crea, − destruye); `bal_quitado` y `bal_absorbido` son lo que SALIÓ (positivo).
+## Se leen con `balance()`: presente = referencia + entradas − salidas (descuadre ≈ 0). Ver `reiniciar_balance`.
+var bal_fuentes: float = 0.0            ## lo que de verdad entró (o salió) por `fuente` en `_paso`, con el recorte a 0
+var bal_anadido: float = 0.0            ## `anadir` y `llenar_casilla` (esta puede restar si baja el nivel)
+var bal_quitado: float = 0.0            ## `quitar`
+var bal_fijo: float = 0.0               ## neto creado/destruido por niveles fijos (`fijar_nivel`)
+var bal_absorbido: float = 0.0          ## TODA la absorción del suelo (normal y de hechizo); `absorbido_hz` es solo la de hechizo y se mantiene aparte
+var bal_restos: float = 0.0             ## limpiezas por debajo de PROF_MIN (−) y recorte de negativos (+)
+var bal_estable: float = 0.0            ## lo que crea o destruye la mezcla de los vasos estables (debe quedar ≈ 0: solo redondeo de float32)
+var _bal_ref: float = 0.0               ## volumen de referencia (`reiniciar_balance`)
 var hz := PackedByteArray()             ## 1 = agua de hechizo (ver HZ_PELICULA); por trocito
 var mojado := PackedFloat32Array()      ## segundos que le quedan al trocito para secarse (0 = seco); estado «mojado» del suelo
 var vecinos := PackedInt32Array()       ## 4 por trocito, el índice del vecino o -1 (borde); se calcula una vez
@@ -179,9 +191,14 @@ func configurar(p_ancho: int, p_alto: int, p_sub: int, p_lado: float, suelo_y: C
 	_era_agua.fill(0)
 	_suelo_de = suelo_y
 	_pared_de = pared
+	_vasos.clear()
+	_vaso_masc.resize(n)
+	_vaso_masc.fill(0)
+	_vasos_sucios = false
 	for cy in range(alto):
 		for cx in range(ancho):
 			refrescar_casilla(Vector2i(cx, cy))
+	reiniciar_balance()
 
 
 ## Vuelve a leer el suelo y la pared de una casilla (al levantar o deshacer tierra, al romper un muro…).
@@ -195,21 +212,27 @@ func refrescar_casilla(c: Vector2i) -> void:
 		_poner_cerrado(i, es_pared)
 	if not es_pared and _estrechos.has(c):
 		_aplicar_estrecho(c)                     # un canal sigue siendo estrecho aunque se vuelva a leer su suelo
+	_vasos_sucios = true                         # el suelo de un vaso estable ha podido cambiar (ver `vaso_estable`)
 
 
 ## --- Lo que el juego hace al agua ---
 
 ## Pone agua en una casilla hasta la superficie `y_sup` (el río del mapa al arrancar). No toca las paredes.
 func llenar_casilla(c: Vector2i, y_sup: float) -> void:
+	var dv: float = 0.0
 	for i in _trozos(c):
 		if cerrado[i] == 0:
+			var antes: float = prof[i]
 			prof[i] = maxf(0.0, y_sup - suelo[i])
+			dv += prof[i] - antes
 			_incluir(i)
+	bal_anadido += dv * l * l
 	_avisar_casilla(c)
 
 
 ## Mantiene la superficie de esa casilla en `y_sup` (un río que entra y sale del nivel no se vacía). NAN/-INF lo quita.
 func fijar_nivel(c: Vector2i, y_sup: float) -> void:
+	_vasos_sucios = true                         # un vaso estable con nivel fijo dentro no es válido (se avisa al refrescar)
 	for i in _trozos(c):
 		fijo[i] = y_sup
 		_incluir(i)
@@ -301,6 +324,7 @@ func pared_entre(c: Vector2i, d: Vector2i, si: bool) -> void:
 		return
 	var k_op: int = k ^ 1                           # 0↔1, 2↔3
 	var v: int = 1 if si else 0
+	_vasos_sucios = true
 	for s in range(sub):
 		var sx: int = s
 		var sy: int = s
@@ -503,12 +527,16 @@ func anadir(pos: Vector3, volumen: float, radio: float = 0.0) -> void:
 	if t.is_empty():
 		return
 	var por: float = volumen / float(t.size()) / (l * l)
+	var dv: float = 0.0
 	for i in t:
 		if helado[i] == 1:
 			continue                            # sobre el hielo el agua no entra (se pierde ese trocito del reparto)
+		var antes: float = prof[i]
 		prof[i] += por
+		dv += prof[i] - antes
 		_incluir(i)
 		_evento(i, EVENTO_ENTRA, volumen / VOLUMEN_EVENTO_REF)
+	bal_anadido += dv * l * l
 
 
 ## Quita hasta `volumen` u³ alrededor de un punto (fuego que evapora). Devuelve lo que ha quitado de verdad (para el vapor).
@@ -520,7 +548,9 @@ func quitar(pos: Vector3, volumen: float, radio: float = 0.0) -> float:
 		if helado[i] == 1:
 			continue                            # el hielo no se evapora: se funde con derretir()
 		var q: float = minf(prof[i], pide)
+		var antes: float = prof[i]
 		prof[i] -= q
+		bal_quitado += (antes - prof[i]) * l * l
 		quitado += q * l * l
 		if q > 0.0:
 			_evento(i, EVENTO_EVAPORA, 1.0)
@@ -804,6 +834,234 @@ func volumen_total() -> float:
 	return s * l * l
 
 
+## --- Balance de volumen (2/12) ---
+## Pone a 0 los contadores `bal_*` y guarda el volumen de ahora como REFERENCIA. Se llama sola al final de `configurar`; llámala también tras cualquier cosa que escriba `prof` por fuera de esta clase
+## (una prueba que rellena `prof` a mano, por ejemplo). (Esta clase no se guarda ni se carga: no tiene `a_dic`/`desde_dic`; una partida cargada vuelve a llamar a `configurar`.)
+func reiniciar_balance() -> void:
+	bal_fuentes = 0.0
+	bal_anadido = 0.0
+	bal_quitado = 0.0
+	bal_fijo = 0.0
+	bal_absorbido = 0.0
+	bal_restos = 0.0
+	bal_estable = 0.0
+	_bal_ref = volumen_total()
+
+
+## Cuentas del agua desde `reiniciar_balance`: volumen presente = referencia + entradas − salidas. {referencia, presente, entradas, salidas, bal_* (cada contador), esperado, descuadre (presente − esperado)}.
+## Un descuadre ≠ 0 más allá del redondeo de float32 del movimiento (~1e-6 u³ por segundo de simulación en un vaso grande) es agua que se crea o se pierde sin contar.
+func balance() -> Dictionary:
+	var presente: float = volumen_total()
+	var netos: Array = [bal_fuentes, bal_anadido, bal_fijo, bal_restos, bal_estable]
+	var entradas: float = 0.0
+	var salidas: float = bal_quitado + bal_absorbido
+	for x in netos:
+		if float(x) >= 0.0:
+			entradas += float(x)
+		else:
+			salidas -= float(x)
+	var esperado: float = _bal_ref + entradas - salidas
+	return {"referencia": _bal_ref, "presente": presente, "entradas": entradas, "salidas": salidas,
+		"bal_fuentes": bal_fuentes, "bal_anadido": bal_anadido, "bal_quitado": bal_quitado, "bal_fijo": bal_fijo,
+		"bal_absorbido": bal_absorbido, "bal_restos": bal_restos, "bal_estable": bal_estable,
+		"esperado": esperado, "descuadre": presente - esperado}
+
+
+## --- VASO ESTABLE (2/12, opcional y APAGADO por defecto) ---
+## Idea: un lago en reposo es UNA cantidad de agua más una curva de capacidad, y su nivel sube al instante al echarle agua. En un vaso de puzle el nivel tarda en igualarse y ese tiempo crece con el
+## cuadrado del ancho de la sala. `vaso_estable(c, true)` registra el recipiente de la casilla `c` (la región de `recipiente`: hasta el rebose, respetando paredes, tierra y `pared_borde`). Tras mover el agua de
+## cada paso, el volumen de sus trocitos se reparte en un PLANO: el nivel L con Σ max(0, L − suelo) = V (la curva de capacidad), y cada trocito se acerca a su objetivo con constante de tiempo `tau`
+## (prof += (objetivo − prof)·(1 − e^(−dt/tau))). La mezcla es lineal y Σ objetivo = V, así que el volumen se conserva (`bal_estable` ≈ 0). NO toca `caudal`: las tuberías siguen igual (manantial dentro,
+## compuerta con `limitar_paso` fuera: lo que sale lo decide la física y el vaso se vuelve a nivelar).
+## Reglas: · los trocitos HELADOS no cuentan ni se tocan · si V no cabe bajo el rebose (V ≥ capacidad) no se hace nada y el exceso se queda donde esté: lo gestiona la física (rebosa por el borde) · un vaso
+## con nivel fijo dentro no tiene sentido: no se registra (o se desactiva) y se avisa una vez con push_warning · un recipiente sin borde (llano, MAX_RECIPIENTE) tampoco se registra · el suelo de los trocitos
+## de un vaso estable NO se bebe la lámina fina (ABSORBE): repartida pareja por todo el fondo se perdería más de lo que entra (el agua de HECHIZO sí se absorbe como siempre).
+## La región se cachea y se recalcula cada VASO_REFRESCO pasos y siempre que cambie la geometría (`_poner_cerrado`, `refrescar_casilla`, `pared_entre`, `fijar_nivel`, formas estrechas).
+## No se guarda con el resto (esta clase no se guarda): la pieza `cuenca estable=si` de puzle.gd lo registra al montar el nivel.
+const VASO_TAU: float = 0.4             ## s: lo rápido que sigue un trocito a su objetivo (1/e en tau s)
+const VASO_REFRESCO: int = 60           ## pasos entre recálculos de la región (red de seguridad: los cambios de geometría ya la invalidan solos)
+var _vasos: Dictionary = {}             ## Vector2i (casilla de registro) -> {tau, trozos (por suelo creciente), rect (caja en trocitos), borde (Y de rebose, INF si el vaso está cerrado), valido, avisado}
+var _vaso_masc := PackedByteArray()     ## 1 = el trocito es de un vaso estable válido (no absorbe láminas finas)
+var _vasos_sucios: bool = false
+var _vasos_pasos: int = 0
+
+
+## Registra (`si`) o quita el vaso estable del recipiente de la casilla `c`. `tau` s: constante de la mezcla. Registrar dos veces el mismo recipiente lo reemplaza.
+func vaso_estable(c: Vector2i, si: bool, tau: float = VASO_TAU) -> void:
+	if not _dentro_casilla(c):
+		return
+	var viejo: Vector2i = _vaso_de(c)
+	if viejo != Vector2i(-1, -1):
+		_vasos.erase(viejo)
+	if si:
+		_vasos[c] = {"tau": maxf(tau, 0.01), "trozos": PackedInt32Array(), "rect": Rect2i(), "borde": INF, "valido": false, "avisado": false}
+		_refrescar_vaso(c)
+	_reconstruir_mascara_vasos()
+
+
+## ¿Está la casilla en un vaso estable registrado? Devuelve la casilla con la que se registró, o (-1, -1).
+func _vaso_de(c: Vector2i) -> Vector2i:
+	if _vasos.is_empty():
+		return Vector2i(-1, -1)
+	if _vasos.has(c):
+		return c
+	var t: PackedInt32Array = _trozos(c)
+	for k in _vasos:
+		var tz: PackedInt32Array = (_vasos[k] as Dictionary)["trozos"]
+		for i in t:
+			if tz.has(i):
+				return k as Vector2i
+	return Vector2i(-1, -1)
+
+
+func _refrescar_vaso(c: Vector2i) -> void:
+	var v: Dictionary = _vasos[c]
+	v["valido"] = false
+	v["trozos"] = PackedInt32Array()
+	var inu: Dictionary = _inundar_recipiente(c)
+	if inu.is_empty() or bool(inu["abierto"]) or (inu["region"] as PackedInt32Array).is_empty():
+		if not bool(v["avisado"]):
+			v["avisado"] = true
+			push_warning("AguaSim3D.vaso_estable: la casilla %s no tiene un recipiente acotado (pared, llano o demasiado grande): no se registra." % str(c))
+		return
+	var region: PackedInt32Array = inu["region"]
+	for i in region:
+		if fijo[i] > -INF:
+			if not bool(v["avisado"]):
+				v["avisado"] = true
+				push_warning("AguaSim3D.vaso_estable: el recipiente de %s tiene un nivel fijo dentro; un vaso con nivel fijo no puede ser estable: no se hace nada." % str(c))
+			return
+	var borde_r: float = float(inu["borde"])
+	if borde_r != INF:
+		var cap: float = 0.0
+		for i in region:
+			cap += maxf(0.0, borde_r - suelo[i])
+		if cap <= 0.0:
+			if not bool(v["avisado"]):
+				v["avisado"] = true
+				push_warning("AguaSim3D.vaso_estable: el recipiente de %s no tiene capacidad (su borde está a la altura del fondo: desagüe a ras): no se hace nada hasta que la tenga." % str(c))
+			return
+	var arr: Array = Array(region)
+	arr.sort_custom(func(a: int, b: int) -> bool: return suelo[a] < suelo[b])
+	var ord := PackedInt32Array(arr)
+	var x0: int = w
+	var y0: int = h
+	var x1: int = -1
+	var y1: int = -1
+	for i in ord:
+		x0 = mini(x0, i % w)
+		x1 = maxi(x1, i % w)
+		y0 = mini(y0, i / w)
+		y1 = maxi(y1, i / w)
+	v["trozos"] = ord
+	v["rect"] = Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
+	v["borde"] = float(inu["borde"])
+	v["valido"] = true
+
+
+func _reconstruir_mascara_vasos() -> void:
+	_vaso_masc.fill(0)
+	for k in _vasos:
+		var v: Dictionary = _vasos[k]
+		if bool(v["valido"]):
+			for i in (v["trozos"] as PackedInt32Array):
+				_vaso_masc[i] = 1
+
+
+func _refrescar_vasos() -> void:
+	for k in _vasos.keys():
+		_refrescar_vaso(k as Vector2i)
+	_reconstruir_mascara_vasos()
+	_vasos_sucios = false
+
+
+## Nivel plano L (Y del mundo) con Σ max(0, L − suelo) = V sobre los trocitos NO helados de `tz` (ordenados por suelo creciente).
+func _nivel_plano(tz: PackedInt32Array, vol: float) -> float:
+	var suma: float = 0.0
+	var n: int = 0
+	var nivel: float = -INF
+	for i in tz:
+		if helado[i] == 1:
+			continue
+		var s: float = suelo[i]
+		if n > 0 and nivel <= s:
+			break                                   # el agua no llega a este trocito (ni a los siguientes, más altos)
+		suma += s
+		n += 1
+		nivel = (vol + suma) / float(n)
+	return nivel
+
+
+func _volumen_vaso(tz: PackedInt32Array) -> float:
+	var s: float = 0.0
+	for i in tz:
+		if helado[i] == 0:
+			s += prof[i]
+	return s
+
+
+func _nivelar_vasos(dt: float) -> void:
+	_vasos_pasos += 1
+	if _vasos_sucios or _vasos_pasos % VASO_REFRESCO == 0:
+		_refrescar_vasos()
+	var area: float = l * l
+	for k in _vasos:
+		var v: Dictionary = _vasos[k]
+		if not bool(v["valido"]):
+			continue
+		var tz: PackedInt32Array = v["trozos"]
+		var vol: float = _volumen_vaso(tz)
+		if vol <= 0.0:
+			continue
+		var nivel: float = _nivel_plano(tz, vol)
+		var borde: float = v["borde"]
+		if borde != INF and nivel > borde:
+			continue                                # no cabe bajo el rebose: el exceso se queda donde esté (lo reparte la física)
+		var alfa: float = 1.0 - exp(-dt / float(v["tau"]))
+		var neto: float = 0.0
+		for i in tz:
+			if helado[i] == 1:
+				continue
+			var antes: float = prof[i]
+			prof[i] = antes + (maxf(0.0, nivel - suelo[i]) - antes) * alfa
+			neto += prof[i] - antes
+		bal_estable += neto * area
+		var r: Rect2i = v["rect"]
+		_incluir_xy(r.position.x, r.position.y)             # la caja de trabajo tiene que abarcar el vaso: el agua llega a trocitos que antes estaban secos
+		_incluir_xy(r.end.x - 1, r.end.y - 1)
+		_trabajo = _trabajo.merge(r) if _trabajo.has_area() else r
+
+
+## Y del nivel plano equivalente del vaso estable de la casilla `c` (con el agua que tiene ahora; el rebose si no cabe). −INF si la casilla no está en un vaso estable válido.
+func nivel_vaso(c: Vector2i) -> float:
+	if _vasos_sucios:
+		_refrescar_vasos()
+	var k: Vector2i = _vaso_de(c)
+	if k == Vector2i(-1, -1) or not bool((_vasos[k] as Dictionary)["valido"]):
+		return -INF
+	var tz: PackedInt32Array = (_vasos[k] as Dictionary)["trozos"]
+	return minf(_nivel_plano(tz, _volumen_vaso(tz)), float((_vasos[k] as Dictionary)["borde"]))
+
+
+## Qué fracción (0..1) de su capacidad hasta el rebose tiene el vaso estable de `c`. 0 si no es un vaso estable o si está cerrado del todo (sin rebose no hay capacidad que medir).
+func fraccion_vaso(c: Vector2i) -> float:
+	if _vasos_sucios:
+		_refrescar_vasos()
+	var k: Vector2i = _vaso_de(c)
+	if k == Vector2i(-1, -1) or not bool((_vasos[k] as Dictionary)["valido"]):
+		return 0.0
+	var v: Dictionary = _vasos[k]
+	var borde: float = v["borde"]
+	if borde == INF:
+		return 0.0
+	var tz: PackedInt32Array = v["trozos"]
+	var cap: float = 0.0
+	for i in tz:
+		if helado[i] == 0:
+			cap += maxf(0.0, borde - suelo[i])
+	return clampf(_volumen_vaso(tz) / cap, 0.0, 1.0) if cap > 0.0 else 0.0
+
+
 ## Las casillas que han pasado de seco a agua o al revés desde la última llamada: [{c: Vector2i, agua: bool}].
 ## El Lanzador las usa para mantener al día lo que hoy sale de la letra «~» (bloqueo a pie, nado, rayo, dibujo).
 func cambios() -> Array:
@@ -822,7 +1080,9 @@ func cambios() -> Array:
 ## `c` es cualquier casilla del recipiente (se baja desde ella al fondo local). `rebose` opcional fija la altura del borde (Y del mundo) en vez de
 ## calcularla: sirve para un vaso cuyo borde no es el punto de derrame del terreno. Devuelve {rebose (Y), capacidad (u³), volumen (u³ de agua que hay ahora
 ## dentro), fraccion (0..1), trozos, abierto, semilla (casilla del fondo)}; {} si la casilla es pared.
-func recipiente(c: Vector2i, rebose: float = INF) -> Dictionary:
+## (2/12) La inundación de `recipiente` sin el cálculo de capacidad: {region (trocitos), borde (Y de rebose, INF si no hay: recipiente CERRADO por paredes o abierto), abierto (pasó de MAX_RECIPIENTE), semilla (trocito)}.
+## Es el mismo código de antes, separado para que `vaso_estable` use la región. `recipiente` se comporta igual.
+func _inundar_recipiente(c: Vector2i, rebose: float = INF) -> Dictionary:
 	var ab: PackedInt32Array = _trozos_abiertos(c)
 	if ab.is_empty():
 		return {}
@@ -872,6 +1132,17 @@ func recipiente(c: Vector2i, rebose: float = INF) -> Dictionary:
 			if j2 >= 0 and cerrado[j2] == 0 and vis[j2] == 0 and pared_borde[i * 4 + k] == 0:
 				vis[j2] = 1
 				_mont_meter(cola, Vector2(suelo[j2], float(j2)))
+	return {"region": region, "borde": borde, "abierto": abierto, "semilla": semilla}
+
+
+func recipiente(c: Vector2i, rebose: float = INF) -> Dictionary:
+	var inu: Dictionary = _inundar_recipiente(c, rebose)
+	if inu.is_empty():
+		return {}
+	var region: PackedInt32Array = inu["region"]
+	var borde: float = inu["borde"]
+	var abierto: bool = inu["abierto"]
+	var semilla: int = inu["semilla"]
 	var cap: float = 0.0
 	var vol: float = 0.0
 	if borde != INF and not abierto:
@@ -1074,6 +1345,10 @@ func _paso(dt: float) -> void:
 	if _x1 < _x0:
 		return                                  # no hay agua, ni fuentes, ni nada mojado: nada que hacer
 	var area: float = l * l
+	var b_fu: float = 0.0                          # balance (ver `bal_*`): se suma a los acumulados al final del paso
+	var b_fi: float = 0.0
+	var b_ab: float = 0.0
+	var b_re: float = 0.0
 	# Solo se recorre la caja donde hay algo (más un trocito de margen: el agua avanza como mucho uno por paso).
 	var x0: int = maxi(0, _x0 - 1)
 	var x1: int = mini(w - 1, _x1 + 1)
@@ -1095,9 +1370,13 @@ func _paso(dt: float) -> void:
 					mojado[i] = SECA_EN
 					continue                    # el hielo no se absorbe, ni recibe fuentes, ni se fija a un nivel
 			if fuente[i] != 0.0:
+				var a_fu: float = prof[i]
 				prof[i] = maxf(0.0, prof[i] + fuente[i] * dt / area)
+				b_fu += prof[i] - a_fu
 			if fijo[i] > -INF:
+				var a_fi: float = prof[i]
 				prof[i] = maxf(0.0, fijo[i] - suelo[i])
+				b_fi += prof[i] - a_fi
 			var p: float = prof[i]
 			if p > PROF_MIN:
 				mojado[i] = SECA_EN
@@ -1106,15 +1385,20 @@ func _paso(dt: float) -> void:
 				# `<=` y no `<`: el recorte K del caudal deja el último trocito justo en RETIENE (= PROF_CHARCO) y,
 				# con `<`, esa lámina se quedaba para siempre (el charco nunca se absorbía ni la casilla se secaba).
 				# La holgura cubre el redondeo de guardar en float32.
-				if p <= PROF_CHARCO + 1.0e-5 and fuente[i] == 0.0 and fijo[i] == -INF:
+				# (`_vaso_masc`: el suelo de un vaso ESTABLE no se bebe la lámina: la mezcla la reparte pareja por todo el fondo y se perdería más de lo que entra. Solo se mira dentro de este `if`.)
+				if p <= PROF_CHARCO + 1.0e-5 and fuente[i] == 0.0 and fijo[i] == -INF and _vaso_masc[i] == 0:
 					if hz[i] == 1:
 						absorbido_hz += minf(p, ABSORBE * dt) * area      # (se cuenta la del agua de hechizo, para que echada = presente + absorbida)
 					prof[i] = maxf(0.0, p - ABSORBE * dt)
+					b_ab += p - prof[i]
 				if hz[i] == 1 and prof[i] <= HZ_PELICULA and fuente[i] == 0.0 and fijo[i] == -INF:
 					var bebe: float = minf(prof[i], ABSORBE_HZ * dt)      # la película de un hechizo se la bebe el suelo (la casilla queda empapada, esa agua desaparece)
 					absorbido_hz += bebe * area
+					var a_hz: float = prof[i]
 					prof[i] -= bebe
+					b_ab += a_hz - prof[i]
 			else:
+				b_re -= p                      # (balance) lo que se tira
 				prof[i] = 0.0                  # restos por debajo de PROF_MIN: fuera (si no, se quedan sin absorber nunca)
 				hz[i] = 0
 				if mojado[i] > 0.0:
@@ -1179,9 +1463,17 @@ func _paso(dt: float) -> void:
 		for x in range(x0, x1 + 1):
 			var i: int = y * w + x
 			if prof[i] < 0.0:
+				b_re -= prof[i]                # (balance) lo que se crea al recortar el negativo
 				prof[i] = 0.0                  # restos de redondeo: el recorte K ya impide vaciar de más
 			if prof[i] > 0.0 or mojado[i] > 0.0 or fuente[i] != 0.0 or fijo[i] > -INF or helado[i] == 1:
 				_incluir_xy(x, y)
+	bal_fuentes += b_fu * area
+	bal_fijo += b_fi * area
+	bal_absorbido += b_ab * area
+	bal_restos += b_re * area
+	# 4) Vasos estables (opcional, apagado por defecto): DESPUÉS de mover el agua, cada uno nivela su cantidad en un plano. Ver `vaso_estable`.
+	if not _vasos.is_empty():
+		_nivelar_vasos(dt)
 
 
 ## Escala los flujos que salen de la casilla `c` hacia trocitos de otras casillas para que sumen como mucho `q` (ver `limitar_paso`).
@@ -1349,6 +1641,7 @@ static var REPARTO_A_VECINAS_CON_AGUA: bool = true
 
 
 func _poner_cerrado(i: int, si: bool) -> void:
+	_vasos_sucios = true                            # la geometría cambia: los vasos estables recalculan su región
 	if not si:
 		cerrado[i] = 0
 		return

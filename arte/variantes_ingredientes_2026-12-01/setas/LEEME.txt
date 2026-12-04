@@ -1,0 +1,56 @@
+SETAS — VARIANTES DESDE LA BASE — 1/12/2026
+
+Alcance elegido por Pablo: todas las variantes de setas, tomando como
+referencia la lámina glossy corregida. Galería:
+docs/VARIANTES_SETAS_3D_2026-12-01.html
+
+RECURSOS
+La malla y UV originales son las de arte/piezas/setas_rojas.tscn.
+No se cambia ese archivo, el GLB ni los JPG originales.
+Se crean 7 mapas de albedo: asada, húmeda, helada, electrificada,
+resonante, cristalizada y pálida. Los editó image_gen integrado sobre
+setas_rojas_0.jpg; prompts completos en prompts.json.
+Nueve escenas de variante más la base original conforman 10 estados.
+variantes.json contiene las escenas y las texturas seleccionadas.
+electrificada_v1.tscn corresponde a la primera prueba; la seleccionada
+en el manifest es seta_electrificada_v1.tscn.
+
+MATERIALES
+material_variante.gd conserva normales y geometría y cambia albedo,
+rugosidad y material. Electricidad: emisión en las fisuras doradas.
+Resonancia: anillos proyectados sobre las copas identificadas mediante
+color y conectividad de la malla, para reducir cortes entre islas UV.
+Las esporas usan la fuente crema/resonante y feedback estático: no se
+crea una malla nueva de ingrediente ni se modifica la lógica de recoger.
+
+LIMITES
+Propuesta aislada, todavía sin integrar en Recolectable3D/Ocluso3D.
+No altera premios, gasto de magia, recetas ni guardado.
+No hay carámbanos ni cristales que sobresalgan de la malla: una textura
+cambia superficie, no silueta. No convierte el modelo de grupo en una
+seta individual idéntica al icono. Revisar UV/costuras a corta distancia.
+Las partículas mostradas son una muestra estática, no la reacción animada.
+
+TEXTURAS E IMPORTACION
+Antes de importar las PNG nuevas en el editor, la captura puede leerlas
+desde su ruta absoluta. Una vez importadas carga Texture2D normalmente.
+Para un juego exportado hay que importar y conservar las referencias a
+texturas/escenas en el empaquetado. No se ha verificado una exportación.
+
+REGENERAR
+node tools/variantes_setas.cjs --preparar
+Godot con renderizador:
+ --script res://herramientas/captura_inventario_ingredientes.gd
+ --rendering-method gl_compatibility --audio-driver Dummy
+ -- res://docs/variantes_setas_2026-12-01
+node tools/variantes_setas.cjs
+
+PRUEBA
+Godot: res://herramientas/prueba_variantes_setas_texturas.gd
+35 comprobaciones: las variantes comparten la misma malla/UV/índices,
+mapas aplicados, copas para anillos y feedback sin cambiar la geometría.
+Con OpenGL: 0 fallos y stderr vacío. La prueba headless devuelve también
+0 fallos, pero el renderizador dummy emite errores de material nulo al
+liberar ShaderMaterial; no se presenta esa ejecución como limpia.
+Capturas con OpenGL: 10 estados, 0 fallos. Evidencias en
+output/variantes_setas_2026-12-01/. No se ha revisado el HTML en navegador.

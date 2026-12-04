@@ -30,6 +30,7 @@ var veces: int = 0                             ## cuántas veces se ha disparado
 var _mundo: Node = null
 var _t: float = 0.0
 var _marca: bool = true
+var rotulo: String = ""
 
 
 func preparar(p_celdas: Array, p_destino: String, p_modo: String, p_marca: bool, p_mundo: Node) -> void:
@@ -46,6 +47,14 @@ func _ready() -> void:
 	Niveles.precargar(Niveles.partir(destino)[0] if not Niveles.partir(destino).is_empty() else "", _mundo)
 	if _marca:
 		_poner_marca()
+	if rotulo!="":
+		var texto := Label3D.new()
+		texto.text=rotulo.replace("_"," ")
+		texto.font_size=32
+		texto.pixel_size=0.007
+		texto.position.y=2.1
+		texto.billboard=BaseMaterial3D.BILLBOARD_ENABLED
+		add_child(texto)
 
 
 ## Una losa tenue sobre cada casilla de salida (sin colisión): se ve por dónde se sale sin tapar el suelo.

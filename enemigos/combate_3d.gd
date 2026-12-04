@@ -494,6 +494,7 @@ var _k_golpe: float = 1.0               ## tarea P: fuerza visual del último em
 var es_goblin: bool = false             ## 28/10: de la familia goblin (modelo `goblin_*`): lleva RITMO_GOBLIN
 var _niebla: NieblaCanouro3D = null   ## 5/11: niebla negra a ras de las patas del canouro (NieblaCanouro3D); null en el resto
 var _cv2: CanouroV2 = null              ## 6/11: el rediseño del canouro (acecho en círculo, niebla con juego; CanouroV2); null en el resto y con CanouroV2.CANOURO_V2 = false
+var _sigilo: AsesinoSigilo = null       ## 1/12: el goblin asesino casi invisible que la luz revela (AsesinoSigilo); null en el resto y con AsesinoSigilo.SIGILO = false
 var _jefe_elem: ElementalJefe = null    ## 1/12: el elemental como JEFE (fases, charcas, muro de fuego; ElementalJefe, `invocar_elemental_jefe`); null en el elemental normal y con ElementalJefe.JEFE_ELEMENTAL = false
 var _marcha: MarchaCuadrupedo3D = null  ## 4/11: la marcha del animal (loberno = lobo, canouro = hiena); null en el resto y con MarchaCuadrupedo3D.MARCHA_ANIMAL = false
 var _modo_marcha: String = ""           ## «» | «acecho» | «atras»: lo que pide la conducta del animal a la animación de andar
@@ -859,6 +860,7 @@ func _ready() -> void:
 	elif pj != null and pj.id.begins_with("goblin_asesino"):
 		nombre = "Goblin asesino"
 		masa = 0.8
+		_sigilo = AsesinoSigilo.nuevo(self)             # 1/12: casi invisible; el fuego y el bulbo de luz lo revelan (Pablo)
 	_vida_mostrada = 1.0
 	_ultima_celda_ok()
 	# Materiales del modelo (cada copia tiene los suyos) y su color de partida
@@ -879,6 +881,8 @@ func _ready() -> void:
 
 ## 6/11: ¿lo puede elegir la asistencia de apuntado (el `busca` de los proyectiles)? El canouro con niebla no: solo lo alcanza lo que llegue físicamente hasta él.
 func apuntable() -> bool:
+	if _sigilo != null and _sigilo.oculto():
+		return false                                # 1/12: el asesino oculto no atrae la asistencia de apuntado
 	return _cv2 == null or _cv2.apuntable()
 
 
@@ -1399,6 +1403,8 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 		return
 	if _cv2 != null:
 		_cv2.al_golpe(hechizo)                      # 6/11: el fuego disipa la niebla del canouro (este mismo golpe ya lo encuentra expuesto)
+	if _sigilo != null:
+		_sigilo.al_golpe(hechizo)                   # 1/12: el fuego revela al asesino; otro golpe, un momento
 	var el: String = hechizo.elemento
 	_dir_decision = direccion                             # ELEMENTAL V2: de dónde viene (corteza delantera)
 	var dec: Dictionary = decidir_golpe(hechizo)
@@ -1411,6 +1417,8 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	var mult: float = float(dec["mult"])
 
 	mojado = float(dec["mojado"])
+	if mojado > 0.0 and hechizo.moja > 0.0:
+		lavar_veneno()                         # 2/12/2026: el agua lava el veneno (también en el mismo golpe: el veneno nuevo, si lo trae, se aplica después)
 	quemando = float(dec["quemando"])
 	congelado = float(dec["congelado"])
 	if float(dec["costra"]) > 0.0 and costra <= 0.0:
@@ -1687,6 +1695,8 @@ func _physics_process(delta: float) -> void:
 	_efectos(delta)
 	if _cv2 != null:
 		_cv2.tick(delta)                            # 6/11: los relojes de la niebla del canouro
+	if _sigilo != null:
+		_sigilo.tick(delta)                         # 1/12: el asesino aparece a la luz y se desvanece en la sombra
 	if _jefe_elem != null:
 		_jefe_elem.tick(delta)                      # 1/12: el elemental jefe (fases, charcas, muro de fuego; ElementalJefe)
 	_ia(delta)
@@ -1712,7 +1722,7 @@ func _physics_process(delta: float) -> void:
 ## 2/11 (tarea R): las pisadas del enemigo. No hay evento de apoyo en los clips, así que suenan POR DISTANCIA recorrida (cada `zancada_sonido` u, que es una pisada de las del clip `walk`).
 ## Solo cuenta el movimiento propio: un empujón (`_empuje`), un salto de más de ZANCADA_TELEPORTE en un fotograma o ir en el aire no suenan.
 func _sonar_pasos() -> void:
-	if snd_paso == "" or elemental:
+	if snd_paso == "":
 		return
 	var pos: Vector3 = Vector3(position.x, 0.0, position.z)
 	if _paso_prev.x == INF:
@@ -1899,6 +1909,18 @@ func envenenar(dps: float, segundos: float) -> bool:
 		texto("Veneno", Color(0.55, 0.9, 0.35), 0.28)
 	envenenado = maxf(envenenado, segundos)
 	_dps_veneno = maxf(_dps_veneno, dps)
+	return true
+
+
+## 2/12/2026 (regla de Pablo: el agua lava el veneno y la baba): quedar mojado quita el veneno (y su dps y su pulso). Misma regla para todos los enemigos. true si había veneno que quitar.
+const AGUA_LAVA_VENENO: bool = true
+func lavar_veneno() -> bool:
+	if not AGUA_LAVA_VENENO or envenenado <= 0.0:
+		return false
+	envenenado = 0.0
+	_dps_veneno = 0.0
+	_tick_veneno = 0.0
+	texto("Lavado", Color(0.4, 0.65, 1.0), 0.28)
 	return true
 
 
@@ -2105,6 +2127,8 @@ func _ia(delta: float) -> void:
 		_ia_arquero_fijo(delta)
 		return
 	var vel: float = vel_mult() * (ELEM_VEL if elemental else 1.0) * (ELEM_FURIA_VEL if enfurecido() else 1.0)
+	if _sigilo != null:
+		vel *= _sigilo.vel_acecho()                # 1/12: oculto acecha andando; revelado, corre como cualquier goblin
 	if cebo_t > 0.0:
 		_ia_cebo(delta, vel)                       # 11/11: el cebo de miel manda sobre todo lo demás mientras dure
 		return
@@ -2115,12 +2139,12 @@ func _ia(delta: float) -> void:
 		return                                     # 1/12 (jefe): va a la charca a beber (ElementalJefe); manda sobre perseguir aunque de camino la jugadora quede lejos
 	var ve: bool = _ve(RADIO_DETECCION if objetivo == null else RADIO_SOLTAR)
 	if ve:
-		if objetivo == null:
+		if objetivo == null and _sigilo != null and _sigilo.oculto():
+			PlayLog.event("goblin_ve_al_jugador", {"distancia": snappedf(position.distance_to(jugador.position), 0.1), "oculto": true})   # 1/12: acecha sin delatarse
+		elif objetivo == null:
 			flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))
 			if not elemental:
 				Sfx3D.play(self, snd_alerta)        # el «!» sobre la cabeza, también al oído
-			else:
-				Sfx3D.play(self, "jefe_rugido")     # 13/11 (inventario SFX): antes no sonaba
 			PlayLog.event("goblin_ve_al_jugador", {"distancia": snappedf(position.distance_to(jugador.position), 0.1)})
 		objetivo = jugador
 		vista_perdida = 0.0
@@ -2338,7 +2362,7 @@ func _atacar(delta: float) -> void:
 	_carga += delta
 	if empieza and not elemental:
 		var cortes_c: Array = pj.momentos_corte("attack") if pj != null else []
-		if cortes_c.size() >= 2:
+		if not cortes_c.is_empty():
 			_avisar_carga(PREPARAR_GOLPE, VEL_ANIM_GUERRERO, float(cortes_c[0]), _conectar_corte)
 		else:
 			_avisar_carga(PREPARAR_GOLPE, VEL_ANIM_GUERRERO, MOMENTO_GOLPE_GUERRERO, _conectar)
@@ -2350,10 +2374,10 @@ func _atacar(delta: float) -> void:
 			_vel_tras_golpe = ELEM_VEL_ANIM_TRAS
 			return
 		_descanso = DESCANSO_GOLPE
-		# Modelo con varios cortes en su ataque (goblin asesino: dos cortes cruzados, Pj3D.momentos_corte): un golpe por corte, cada uno con el daño del golpe del guerrero.
+		# Modelo con cortes propios en su ataque (Pj3D.momentos_corte; goblin asesino: la puñalada doble, un golpe frontal; o los dos cortes cruzados): un golpe por corte, cada uno con el daño del golpe del guerrero.
 		# La invulnerabilidad del jugador tras un golpe (Jugador3D.INVULNERABLE; 0,6 s desde el 22/11, G7 de gamefeel) hace que el segundo corte solo cuente si el primero falló: ~el mismo daño por ataque.
 		var cortes: Array = pj.momentos_corte("attack") if pj != null else []
-		if cortes.size() >= 2:
+		if not cortes.is_empty():
 			_iniciar_ataque(VEL_ANIM_GUERRERO, float(cortes[0]), _conectar_corte)
 			var total: float = _ataque
 			for k in range(1, cortes.size()):
@@ -3529,12 +3553,16 @@ func _dibujar_estado(delta: float) -> void:
 	(_barra_vida.material_override as StandardMaterial3D).albedo_color = Color.WHITE if _barra_destello > 0.0 else \
 		(Color(0.35, 0.9, 0.4) if fr > 0.5 else (Color(1.0, 0.8, 0.25) if fr > 0.25 else Color(1.0, 0.3, 0.25)))
 	# Con la vida llena la barra no se ve (solo el rombo de su debilidad); aparece con el primer daño. El elemental ya las tiene ocultas.
+	# 1/12: el goblin asesino oculto (AsesinoSigilo) no enseña barra, rombo, nombre ni iconos: lo delatarían.
+	var oculto_sigilo: bool = _sigilo != null and _sigilo.oculto() and not muerto
 	if not elemental and not muerto:
-		var ver: bool = fr < 0.999 or _barra_destello > 0.0
+		var ver: bool = (fr < 0.999 or _barra_destello > 0.0) and not oculto_sigilo
 		for n in [_barra_fondo, _barra_perdida, _barra_vida]:
 			(n as Node3D).visible = ver
-	_nombre_etiqueta.visible = _barra_t > 0.0 and not elemental
-	_actualizar_iconos_estado(not elemental and (fr < 0.999 or _barra_destello > 0.0))
+	if _sigilo != null:
+		_marca_debil.visible = not oculto_sigilo
+	_nombre_etiqueta.visible = _barra_t > 0.0 and not elemental and not oculto_sigilo
+	_actualizar_iconos_estado(not elemental and (fr < 0.999 or _barra_destello > 0.0) and not oculto_sigilo)
 	if elemental:
 		_actualizar_barra_jefe(fr)
 
@@ -3696,6 +3724,13 @@ func _quad(color: Color, prioridad: int, alto: float) -> MeshInstance3D:
 ## =====================================================================================================
 
 func _preparar_elemental() -> void:
+	snd_alerta = ""
+	snd_golpe = ""                 # EB03: crepita mientras arde; no suena a carne.
+	snd_paso = "elemental_paso"
+	zancada_sonido = 1.8
+	var sonido: Node3D = preload("res://presentacion/sonido_elemental_3d.gd").new()
+	sonido.name = "SonidoElemental"
+	add_child(sonido)
 	vida_max = ELEM_VIDA
 	masa = 3.3
 	defensa = Dano.DEF_ELEMENTAL
@@ -3731,6 +3766,7 @@ func _agua_elemental() -> void:
 		return
 	_ya_crecio = true
 	_potenciado = true
+	Sfx3D.play(self, "elemental_crecer")
 	_cambiar_tamano(_alto_base * ELEM_ESCALA_AGUA)
 
 
@@ -3780,6 +3816,7 @@ func _efectos_elemental(delta: float) -> void:
 		_raices_elemental(delta)
 		var furioso: bool = enfurecido()
 		if furioso and not _furia_vista:
+			Sfx3D.play(self, "elemental_furia")
 			texto("¡Enfurece!", Color(1.0, 0.35, 0.15), 0.3)
 		_furia_vista = furioso
 
@@ -3865,7 +3902,7 @@ func _lanzar_raices() -> void:
 
 ## Se acaba el aviso: las raíces brotan. Si ella sigue dentro del círculo (y a su altura) y el golpe le entra (no lo para una voltereta ni la barrera), la sujeta y le hace daño.
 func _brotar_raices() -> void:
-	Sfx3D.play(self, "raices_brotan")     # 13/11 (pack de magia): antes no sonaba
+	Sfx.play_en(self, "elemental_raices", _centro_raices)     # EB06: se oye donde brotan.
 	_aviso_raices = null                           # el aviso acaba solo en su instante
 	var atrapada: bool = false
 	if jugador != null and is_instance_valid(jugador) and not jugador.muerto:
@@ -3904,7 +3941,7 @@ func _quitar_raices_vis() -> void:
 func _golpe_elemental() -> void:
 	if muerto or jugador == null or not is_instance_valid(jugador):
 		return
-	Sfx3D.play(self, "impacto_suelo")     # 13/11 (elección de Pablo)
+	Sfx3D.play(self, "elemental_golpe_suelo")     # EB04: variante 1 aprobada.
 	Sensacion3D.temblor_cuerpo_grande(self)     # 22/11 (C17, Mystralia O9): el cuerpo grande golpea el suelo
 	_descanso = maxf(_descanso, _ataque + 0.65)
 	var f: Vector3 = Vector3(mirada.x, 0.0, mirada.z)
@@ -3975,6 +4012,7 @@ func _quiere_conjurar(dist: float) -> bool:
 
 
 func _conjurar() -> void:
+	Sfx3D.play(self, "elemental_conjuro")
 	var dur: float = pj.duracion("cast")
 	if dur <= 0.0:
 		dur = 2.7
@@ -4007,6 +4045,8 @@ func _brotar_enredaderas() -> void:
 		if not Terreno3D.en_mapa(c) or Terreno3D.es_agua(c) or Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) > 0:
 			continue
 		var e := Enredadera3D.new()
+		e.sfx_elemental = true
+		e.sfx_elemental_db = -linear_to_db(float(n))     # Una tanda de tres no triplica la amplitud.
 		mundo.add_child(e)
 		e.position = Vector3(p.x, Terreno3D.y_pies(c), p.z)
 		e.rotation.y = atan2(-f.x, -f.z)         # su largo (eje X local) queda de lado, cortando el paso
@@ -4051,7 +4091,7 @@ func _foco_enredadera(punto: Vector3, origen: Enredadera3D) -> void:
 
 
 func _morir_elemental() -> void:
-	Sfx3D.play(self, "jefe_rugido", 0.0, 0.75)     # 13/11 (inventario SFX): antes no sonaba (el mismo rugido, más grave)
+	Sfx3D.play(self, "elemental_muere")
 	_cancelar_raices()
 	for id in _tirantes.keys():
 		if is_instance_valid(_tirantes[id]):

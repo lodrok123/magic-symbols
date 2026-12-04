@@ -424,14 +424,18 @@ static func montar_carga(chispas: GPUParticles3D, luz: OmniLight3D) -> void:
 static func sonido_carga(desde: Node) -> Node:
 	if v("snd_activo") < 0.5:
 		return null
-	var p: Node = Sfx.bucle(desde, "fuego_carga_bucle", v("snd_tono_ini"))
+	var validado: bool = bool(Sfx.CATALOGO["fuego_carga_bucle"].get("validado", false))
+	var p: Node = Sfx.bucle(desde, "fuego_carga_bucle", 1.0 if validado else v("snd_tono_ini"))
 	if p == null:
 		return null
 	var db_fin: float = v("snd_db")
+	if validado:
+		db_fin = minf(db_fin, Sfx.db_de("fuego_carga_bucle"))
 	p.set("volume_db", db_fin - 10.0)
 	var tw := p.create_tween().set_parallel(true)
 	var d: float = maxf(v("carga_rampa_s"), 0.05)
-	tw.tween_property(p, "pitch_scale", v("snd_tono_fin"), d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	if not validado:
+		tw.tween_property(p, "pitch_scale", v("snd_tono_fin"), d).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tw.tween_property(p, "volume_db", db_fin, d)
 	p.set_meta("tween_bucle", tw)                       # `Sfx.parar` lo cancela antes de fundir
 	return p

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://arte/piezas/variantes_setas/setas_recoloreadas.gd" id="1_scr"]
+[ext_resource type="PackedScene" path="res://arte/meshy/piezas/setas.glb" id="2_glb"]
+[ext_resource type="Texture2D" path="res://arte/piezas/variantes_setas/setas_crema_0.jpg" id="3_alb"]
+
+[node name="setas_crema" type="Node3D"]
+script = ExtResource("1_scr")
+albedo = ExtResource("3_alb")
+metadata/id = "setas_crema"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+
+[node name="modelo" type="Node3D" parent="."]
+
+[node name="setas2" parent="modelo" instance=ExtResource("2_glb")]
+transform = Transform3D(2.1141906, 0, 0, 0, 2.1141906, 0, 0, 0, 2.1141906, 0, 0, 0)

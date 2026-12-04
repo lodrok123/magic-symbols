@@ -1,0 +1,8 @@
+Referencia Norn 2026-12-02
+Commit: e057f26b961dcdab327f138689d92c53608f4272
+SHA256 verificados: 90 archivos originales, 11 capturas.
+Cabeceras PNG correctas: 11.
+JavaScript del HTML: compilación correcta.
+Comprobaciones: 102. Fallos: 0.
+Inspección de imágenes: agua, baba, fuego.
+Navegador automático: inicialización fallida; sin validación interactiva.

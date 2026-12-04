@@ -92,9 +92,20 @@ static func aura_viento(obj: Node, duracion: float, levita: bool = false) -> voi
 
 
 ## 6/11 (entrada 422, Pablo): con el toy de tierra encendido, el TierraToy es la ÚNICA representación de la tierra temporal del Lanzador: ni la caja/vestido del `BloqueTierra`
-## (lo calla `Lanzador3D.construir_tierra`) ni la terraza de la maqueta en esa casilla (lo pregunta `PruebaTest2._vigilar_alturas` aquí). Las terrazas fijas y el hielo no cambian.
+## (lo calla `Lanzador3D.construir_tierra`) ni la terraza de la maqueta en esa casilla (lo pregunta `PruebaTest2._vigilar_alturas` aquí).
+## Los bloques de hielo también llevan su remate: el faldón de suelo les ponía caras naranjas y una tapa de hierba/piedra.
 static func oculta_terraza(c: Vector2i) -> bool:
-	return usa_toy("tierra") and Terreno3D.alturas_temporales.has(c)
+	if usa_toy("tierra") and Terreno3D.alturas_temporales.has(c):
+		return true
+	var altura: int = Terreno3D.altura_en(c)
+	if altura <= 0 or int(Terreno3D.permanentes.get(c, 0)) >= altura:
+		return false                         # una terraza fija sigue teniendo su borde de terreno
+	var arbol: SceneTree = Engine.get_main_loop() as SceneTree
+	if arbol != null:
+		for bloque in arbol.get_nodes_in_group("bloque_hielo"):
+			if bloque is Node3D and not bloque.is_queued_for_deletion() and Terreno3D.celda_de(bloque.global_position) == c:
+				return true
+	return false
 
 
 ## Los elementos que dibuja el toy: `magic_symbols/vfx_procedural_elementos` (lista separada por comas; los siete por defecto desde el 19/11, cuando Pablo aprobó el hielo; antes el hielo iba con el dibujo de antes).

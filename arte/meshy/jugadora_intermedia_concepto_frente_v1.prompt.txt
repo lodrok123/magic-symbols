@@ -1,0 +1,29 @@
+# Concept jugadora intermedia — frontal v1
+
+Fecha: 2026-12-02
+Herramienta: image_gen integrada (sin API/CLI).
+Imagen final: jugadora_intermedia_concepto_frente_v1.png
+
+## Revisión del documento
+
+Se conserva la identidad, el bob naranja melocotón, las orejas élficas, el top crema, las mallas verdes y las botas marrones. La referencia de perfil incluye un libro: se excluye expresamente del concept. Se corrige el volumen de las extremidades estiradas. Vista frontal única en pose A, fondo gris y manos vacías para imagen a 3D.
+
+La primera generación resultó demasiado esbelta respecto a la cabeza anatómica; la revisión agranda la cabeza y compacta la silueta. La proporción final es una aproximación visual al rango 4,2–4,8: la coronilla queda oculta por el pelo y la medida definitiva debe verificarse sobre el modelo 3D. Una imagen no garantiza dedos separados en la malla, esqueleto mixamorig, compatibilidad de prendas ni altura 1,0 u; estas comprobaciones corresponden al flujo posterior del documento.
+
+## Prompt inicial
+
+Use case: stylized-concept.
+Asset type: single front-view character concept image for Meshy image-to-3D, protagonist of Magic Symbols.
+Input images: two reference images showing the SAME existing character, front and right profile. Use these for character identity, hair silhouette, clothing, target intermediate proportions. They are stretched old geometry: correct thin limbs and remove the book visible behind the hips.
+Create one polished full-body stylized 3D character render, directly facing camera, orthographic front view, centered on plain uniform light gray background. ONE character ONLY, no multiple views, no panels, no text, no labels.
+Character: same friendly female elf as reference, fair peach skin, gentle small brown eyes (not big anime eyes, no sparkling highlights), small nose, subtle closed-mouth smile, same peach-orange short wavy bob above shoulders, side-parted fringe and long pointed elf ears clearly visible. Keep her recognizable.
+PROPORTIONS: exactly about 4.5 anatomical heads tall, measured chin to skull crown excluding hair, target range 4.2–4.8. Intermediate stylized proportions: head still moderately oversized, compact short torso, longer legs about half the total height. NOT a 3-head chibi, NOT a realistic 6–8-head adult. Soft rounded natural limb thickness, rounded narrow shoulders, substantial forearms and calves; not elongated thin tubes. Unexaggerated body silhouette under fitted clothing.
+Outfit matches references: simple cream fitted sleeveless top tucked into dark moss-green high-waisted fitted leggings, brown leather knee-high boots with a single small buckle near the top of each boot. Restrained soft material texture, broad readable forms, no added decorations.
+Symmetrical A-pose, straight arms extending diagonally down about 40 degrees away from vertical torso, visible generous gap between arms and torso. Neutral relaxed shoulders, straight elbows, hands aligned with forearms, palms down, five clean separate slightly spread fingers per hand with visible thumbs, no clenched hands. Feet planted and slightly apart pointing forward. Full body and all fingers/ears/boots in frame with generous clean margin.
+Soft even neutral studio lighting, legible forms, restrained gentle shading, appealing high-quality stylized game-character sculpt/render. Keep dark brown irises visibly small and gentle.
+Avoid: book, belt pouches, props, weapons, accessories, cape, hood, skirt, loose fabric, jewelry, scenery, floor props, dramatic lighting, perspective distortion, huge eyes, stick-thin arms, T-pose, bent elbows, dynamic pose, cropped feet, text, watermarks.
+
+## Prompt de corrección aplicado a la primera generación
+
+Edit this concept with one targeted proportion correction. Keep the same single character, front orthographic A-pose, outfit, face identity, hair color and style, gray background and rendering. The first result is too tall relative to the ANATOMICAL head when excluding the hair. Increase the anatomical head size by approximately 20 percent, including skull, face and ears together, while keeping the eyes small relative to the face. Adjust the hair coherently around the enlarged skull. Shorten the lower body slightly if necessary. Final total standing height from skull crown to soles must equal 4.5 times the distance from skull crown (NOT top of hair) to bottom of chin, not 5.5 or 6. Keep the compact torso and legs about half total height, soft full limbs, five separate fingers, boots. Maintain clear gap arms/torso and symmetrical A pose. Do not revert to 3-head chibi, do not enlarge eyes relative to face. No new accessories, props, panels, text or labels.
+

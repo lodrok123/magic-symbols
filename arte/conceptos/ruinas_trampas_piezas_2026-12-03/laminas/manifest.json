@@ -1,0 +1,41 @@
+{
+  "fecha": "2026-12-03",
+  "laminas": [
+    {
+      "id": "lamina_01_mazo",
+      "imagen": "lamina_01_mazo_v1.png",
+      "piezas": [
+        "mazo_soporte_v1.png",
+        "mazo_brazo_v1.png",
+        "mazo_cabeza_v1.png"
+      ],
+      "prompt": "Use case: compositing. Create ONE landscape asset reference SHEET containing a MAXIMUM OF THREE isolated objects, arranged from the three supplied source images. This is purely a layout/compositing task: preserve each original object's design, silhouette, geometry, material color, part count, details, viewpoint and proportions. Do not redesign, assemble, stretch, rotate or change the pieces. Image1: single-pier stone gallows support with short forward arm and axle, nothing hanging. Image2: long thin wooden shaft with top iron hub and bottom collar, NO head. Image3: compact stone head with two iron straps and empty top socket, NO shaft. Put support at left, shaft in middle, head at right. Keep all THREE components DISASSEMBLED.\nUse one object per widely spaced column, fully visible with ample transparent padding. Fit each complete object at an appropriate readable scale; the sheet is not a real-world relative scale diagram. The tall pieces should remain tall and slender, the flat square pieces should remain square in plan. Preserve the current cool desaturated grey-lavender stone, dull olive moss, charcoal iron, grey-brown wood and grey-tan rope exactly. True transparent background; no backdrop or aura, no shadow plane. No labels, captions, numbers, lines, arrows, borders, extra views, duplicate parts, characters or glyphs. Exactly one view of each supplied object, each disconnected from the other two, clean cutout edges. Landscape composition, three distinct columns.",
+      "herramienta": "image_gen integrada",
+      "limite_elementos": 3
+    },
+    {
+      "id": "lamina_02_prensa_nivel",
+      "imagen": "lamina_02_prensa_nivel_v1.png",
+      "piezas": [
+        "prensa_pilar_v2.png",
+        "prensa_bloque_v1.png",
+        "nivel_poste_v1.png"
+      ],
+      "prompt": "Use case: compositing. Create ONE landscape asset reference SHEET containing a MAXIMUM OF THREE isolated objects, arranged from the three supplied source images. This is purely a layout/compositing task: preserve each original object's design, silhouette, geometry, material color, part count, details, viewpoint and proportions. Do not redesign, assemble, stretch, rotate or change the pieces. Image1: tall slender stone pier with continuous grooved iron rail, no lintel. Image2: square-plan squat crushing block with two side lugs. Image3: bare weathered wooden gauge post with four upper tally marks and empty iron cap, no glass, band or light. Put pier at left, block in middle, wooden post at right. Exactly these THREE separate components, NOT an assembled press. Do not duplicate the pier.\nUse one object per widely spaced column, fully visible with ample transparent padding. Fit each complete object at an appropriate readable scale; the sheet is not a real-world relative scale diagram. The tall pieces should remain tall and slender, the flat square pieces should remain square in plan. Preserve the current cool desaturated grey-lavender stone, dull olive moss, charcoal iron, grey-brown wood and grey-tan rope exactly. True transparent background; no backdrop or aura, no shadow plane. No labels, captions, numbers, lines, arrows, borders, extra views, duplicate parts, characters or glyphs. Exactly one view of each supplied object, each disconnected from the other two, clean cutout edges. Landscape composition, three distinct columns.",
+      "herramienta": "image_gen integrada",
+      "limite_elementos": 3
+    },
+    {
+      "id": "lamina_03_pinchos_balsa",
+      "imagen": "lamina_03_pinchos_balsa_v1.png",
+      "piezas": [
+        "pinchos_losa_v1.png",
+        "pinchos_punta_v1.png",
+        "balsa_tesoro_v1.png"
+      ],
+      "prompt": "Use case: compositing. Create ONE landscape asset reference SHEET containing a MAXIMUM OF THREE isolated objects, arranged from the three supplied source images. This is purely a layout/compositing task: preserve each original object's design, silhouette, geometry, material color, part count, details, viewpoint and proportions. Do not redesign, assemble, stretch, rotate or change the pieces. Image1: flat square stone slab with EXACTLY NINE round holes in an exact 3 by 3 grid, no raised border and NO spikes. Image2: single tapered charcoal iron conical component with NO bottom ring or sleeve. Image3: low square five-plank wooden raft with four corner rope lashings, empty deck, no chest or water. Put slab left, the single metal component middle, raft right. Exactly THREE separate items. Do NOT insert the metal component into the slab.\nUse one object per widely spaced column, fully visible with ample transparent padding. Fit each complete object at an appropriate readable scale; the sheet is not a real-world relative scale diagram. The tall pieces should remain tall and slender, the flat square pieces should remain square in plan. Preserve the current cool desaturated grey-lavender stone, dull olive moss, charcoal iron, grey-brown wood and grey-tan rope exactly. True transparent background; no backdrop or aura, no shadow plane. No labels, captions, numbers, lines, arrows, borders, extra views, duplicate parts, characters or glyphs. Exactly one view of each supplied object, each disconnected from the other two, clean cutout edges. Landscape composition, three distinct columns.",
+      "herramienta": "image_gen integrada",
+      "limite_elementos": 3
+    }
+  ]
+}

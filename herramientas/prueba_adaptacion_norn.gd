@@ -1,0 +1,55 @@
+extends SceneTree
+const Norn = preload("res://presentacion/elementos/norn/materiales.gd")
+const Pieza = preload("res://objetos/material_puzle_3d.gd")
+const Inventario = preload("res://nucleo/materiales/inventario_elemental.gd")
+const Emision = preload("res://presentacion/elementos/norn/emision_vapor.gd")
+const Impacto = preload("res://presentacion/elementos/norn/impacto.gd")
+var fallos: int = 0
+var comprobaciones: int = 0
+func _initialize() -> void: call_deferred("ejecutar")
+func verificar(condicion: bool, texto: String) -> void:
+	comprobaciones+=1
+	if not condicion: fallos+=1;print("FALLO: ",texto)
+func ejecutar() -> void:
+	var agua: ShaderMaterial = Norn.liquido()
+	verificar(is_equal_approx(agua.get_shader_parameter("suavidad"),.73),"smoothness del .mat original")
+	verificar(agua.get_shader_parameter("velocidad_a")==Vector2(.05,.02),"pan mundial original")
+	var baba: ShaderMaterial = Norn.liquido("baba")
+	var color: Color = baba.get_shader_parameter("somero")
+	verificar(color.r>.9 and color.b==0,"Sticky naranja original")
+	verificar(baba.get_shader_parameter("alfa_somero")==1.0,"baba conserva su opacidad original")
+	agua.set_shader_parameter("alfa_global",.1)
+	verificar(Norn.liquido().get_shader_parameter("alfa_global")==1.0,"materiales locales sin contaminar otra pieza")
+	var impacto: ShaderMaterial = Norn.impacto()
+	verificar(impacto!=null and impacto.get_shader_parameter("imagen")!=null,"textura original de impacto accesible sin importar el clon Unity")
+	verificar(impacto.get_shader_parameter("cuadricula")==Vector2(3,3),"atlas original no se trata como una imagen de cuadro único")
+	var nube := Emision.new()
+	root.add_child(nube)
+	nube.preparar()
+	var cantidad: float = nube.campo.total()
+	nube._process(.1)
+	verificar(is_equal_approx(nube.campo.total()+nube.campo.perdida,cantidad),"enlace visual conserva el balance del campo al transportar vapor")
+	verificar(nube.visual.material.shader==Norn.GAS and nube.visual.textura!=null,"nube enlazada al shader adaptado y densidad real")
+	nube.free()
+	var salpicadura := Impacto.new()
+	root.add_child(salpicadura)
+	salpicadura.preparar()
+	salpicadura._process(.3)
+	verificar(salpicadura.material_override.get_shader_parameter("fotograma")==4,"cada impacto empieza su propia secuencia")
+	salpicadura.free()
+	var p := Pieza.new()
+	p.modo="capas"
+	p.inventario=Inventario.new()
+	p.liquidos.anadir("agua",1)
+	p.liquidos.anadir("aceite",1)
+	root.add_child(p)
+	var antes: Dictionary = p.a_dic().duplicate(true)
+	for activo in [1,0,1,0]:
+		Norn.forzado=activo
+		p._refrescar()
+		verificar(p.a_dic()==antes,"cambiar renderer conserva inventario, mezcla y recogida")
+	verificar(not Norn.activo(),"retorno explícito a base actual")
+	p.free()
+	Norn.forzado=-1
+	print("Adaptación Norn: ",comprobaciones," comprobaciones. TOTAL DE FALLOS: ",fallos)
+	quit(1 if fallos else 0)

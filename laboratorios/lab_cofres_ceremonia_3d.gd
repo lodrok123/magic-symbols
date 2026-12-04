@@ -49,7 +49,7 @@ func _ready() -> void:
 	_camara.current = true
 	pj = Pj3D.new()
 	add_child(pj)
-	pj.cargar("jugadora_base")
+	pj.cargar("jugadora_intermedia")
 	pj.set_alto(1.0)
 	pj.position = Vector3(0, 0, 1.0)
 	pj.mirar(Vector3.FORWARD, 1.0)

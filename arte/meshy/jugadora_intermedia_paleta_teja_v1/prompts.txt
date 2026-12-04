@@ -1,0 +1,15 @@
+PALETA TEJA — V1
+Generada con image_gen integrada.
+Referencia de paleta: referencia_paleta_usuario.png.
+Rojo teja cálido, marfil envejecido, marrón carbón, cuero nogal y latón antiguo; pelo cobre.
+Variantes nuevas, sin sobrescribir los concepts anteriores.
+
+01_jugadora_paleta_teja.png
+COLOR EDIT ONLY of image 1, using image 2 solely as the color palette reference. Preserve image 1 exact stylized 3D character, face identity, eyes, hair SHAPE, anatomy, body proportions, A-pose, costume design, garment cuts, bell sleeves, embroideries, pouch, boots, hood silhouette, camera framing, gray background and neutral soft studio lighting. Do not copy image 2 pose, scene, realistic rendering, clothing cuts, extra accessories, book, freckles or wrap bandages. Recolor existing surfaces to match image 2 earthy warm storybook palette: hood and capelet deep muted brick/rust RED with warm burnt-sienna undertone, not magenta burgundy or bright crimson; inner hood lining same red slightly darker, never black. Existing wide cream bands, sleeve bands, embroidery and underskirt panel become aged warm ivory / natural unbleached linen, less yellow and less bright. Existing olive robe-tunic including sleeves becomes dark charcoal-brown / warm earthy umber, matching image 2 dark bodice, with existing ivory embroidery preserved. Trousers also dark muted charcoal-brown, slightly distinct from tunic, no green remaining. Boots, belt and pouch become deep worn walnut-brown leather, less orange than image 1. Brass buttons and buckles become subdued antique brass, no bright yellow gold. Hair recolors to richer natural copper ginger from image 2, keep exact short bob shape and face unchanged. Maintain clean readable game concept with restrained surface texture, no new seams, decorations, patterns or weathering. Full-body same front view, one character, no panels, no text.
+
+02_capa_caperuza_teja_sola.png
+Extract ONLY the hooded capelet from reference image 1, recolored to its EXACT new warm muted brick red / burnt terracotta palette and aged ivory band. One joined hood and short shoulder cape, same proportions, same position, same framing. Keep soft pointed tip falling down and back to nape, broad flat aged ivory band at face opening and cape hem, small antique brass throat button. Hollow inner lining is the same warm brick red slightly darker, never black. Remove character completely: no head, hair, ears, face, neck, skin, hands, body. Remove ALL brown tunic, embroidery, belt, pouch, sleeves, trousers and boots. Only the warm brick-red capelet and hood, cream band and brass button remain, with hollow fabric interior visible through face opening and bottom. No mannequin, no hanger, no stand, no text, no panels. Plain light gray background, identical soft even studio lighting and stylized 3D rendering. Leave lower canvas empty gray. Image 2 is a palette reference only, no extra stitching or ornamentation.
+
+MESHY (usar imagen 02; sin rig, muchos polígonos)
+muted brick red velvet hooded capelet, aged ivory trim, antique brass button, snug hood with soft pointed tip flopping back, dark red lining, hollow clothing without a body, game asset
+

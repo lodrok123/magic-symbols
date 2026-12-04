@@ -1,0 +1,79 @@
+INVENTARIO VISUAL DE INGREDIENTES — 1/12/2026
+
+ACTUALIZACION DE LA COMPARACION
+Plan de representación añadido: 13 fuentes 3D con icono, 22 resultados
+de reacción, 9 materiales de fuente reactiva y 11 de botín compartido.
+No exigir una malla exclusiva por ingrediente procesado. El código actual
+puede seguir pidiendo E después de una reacción: no se cambia aquí.
+Enlaces desde las fichas a 28 candidatos de los packs, con capturas y notas,
+en docs/REVISION_PACKS_INGREDIENTES_2026-12-01.html.
+
+Revisión de sentido visual: 55 asociaciones anotadas por forma y función,
+no solo por nombre. Datos en asociaciones_visuales.json y columnas nuevas
+del TSV. Fuente reproducible: tools/revision_asociaciones_ingredientes.cjs.
+Cada ficha distingue fuente de obtención, base para variante, encaje,
+desajuste o modelo ausente. El filtro de correspondencia permite ver dudas.
+Siete recursos se reservan como posibles ingredientes/utensilios futuros,
+con enlaces de ida y vuelta; no se crean objetos ni recetas en el juego.
+Las discrepancias de flores se consideran provisionales hasta revisar
+material/render: no se deduce la ausencia definitiva solo de la captura.
+Las esporas pueden usar un icono de su seta emisora; no se afirma que la
+seta sea el material en sí. La raíz cristalina no se fuerza como raíz común.
+Validación más reciente: 1.247 comprobaciones, TOTAL DE FALLOS: 0.
+
+Cada ficha muestra 3D disponible / 2D nuevo / 2D actual del juego.
+Las 40 propuestas se toman de manifest_glossy_3d.json; hongos usa v2,
+con las correcciones de Pablo. Los 15 PNG existentes se conservan.
+Las propuestas se muestran con ventanas CSS sobre los atlas, sin recortar
+ni editar las imágenes. Proporción por celda: 0,8 (1774/5 x 887/2).
+Enlaces por ingrediente: ancla propia #id, PNG de lámina, galería con
+ancla de lámina y fila/columna, 2D actual, captura 3D y recurso 3D.
+TSV/JSON incluyen también el mapa de propuestas y enlaces. Los filtros
+de arte integrado siguen describiendo el estado del juego; el filtro
+2D nuevo distingue propuestas de PNG conservados. Nada se integra aquí.
+Validación actualizada: 1.118 comprobaciones, TOTAL DE FALLOS: 0.
+
+Abrir ../INVENTARIO_VISUAL_INGREDIENTES_2026-12-01.html.
+Alcance: los 55 objetos de uso ingrediente que se describieron en la mesa.
+No incluye ropa, pociones, llaves ni glifos del catálogo general de 111.
+
+RESULTADO
+15 ingredientes tienen PNG propio en arte/iconos/<id>.png.
+40 recurren a Objetos.dibujar (dibujo 2D por código).
+24 tienen escena en arte/piezas/<modelo>.tscn, ruta que usa BotinObjeto3D.
+1 tiene un candidato 3D por archivo (pluma), aún sin vincular al botín.
+17 no tienen PNG ni modelo identificado; sí disponen de dibujo provisional.
+Las cifras 2D y 3D se solapan: no se deben sumar como categorías exclusivas.
+
+FOTOS
+55 PNG 2D de 320x320, capturados llamando a Objetos.dibujar en Godot.
+25 PNG 3D de 400x400, renderizados desde recursos reales con encuadre
+normalizado y luz neutra. No se crean ilustraciones ni modelos nuevos.
+Las escenas compartidas se conservan: dos recetas distintas pueden mostrar
+la misma seta, planta o cristal. No se simulan cambios por reacción o VFX.
+
+La búsqueda de modelos sin vincular revisa archivos y nodos de bibliotecas
+GLB. Una coincidencia de nombre NO implica que el recurso sea el ingrediente.
+Se descartó el nodo raiz de enredadera.glb: su foto era una enredadera entera,
+no las raíces de síntesis. Pluma se conserva solo como candidato por revisar.
+La ausencia significa sin representación específica identificada por estas
+rutas; no demuestra que ningún pack contenga un recurso aprovechable.
+
+REGENERAR
+node tools/inventario_visual_ingredientes.cjs --preparar
+Godot (con renderizador, no headless):
+  --path . --script res://herramientas/captura_inventario_ingredientes.gd
+  --rendering-method gl_compatibility --audio-driver Dummy
+node tools/inventario_visual_ingredientes.cjs
+node tools/prueba_inventario_visual_ingredientes.cjs
+
+En entornos restringidos, APPDATA y --log-file deben apuntar a una carpeta
+de trabajo escribible dentro de output/, sin cambiar project.godot.
+
+VERIFICACION
+Godot 4.7.2 / OpenGL / RTX 3070: captura completada, TOTAL DE FALLOS: 0.
+455 comprobaciones de IDs, alcance, rutas, clasificación, PNG y enlaces.
+Revisadas visualmente muestras de iconos/modelos, incluida la coincidencia
+descartada de la enredadera. No se ha revisado la galería en navegador.
+Evidencia de captura en output/inventario_visual_ingredientes_2026-12-01/.
+No se han modificado objetos, iconos, modelos ni asignaciones del juego.

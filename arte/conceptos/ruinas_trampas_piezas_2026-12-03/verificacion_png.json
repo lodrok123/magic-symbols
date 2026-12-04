@@ -1,0 +1,74 @@
+[
+  {
+    "id": "pinchos_losa",
+    "archivo": "pinchos_losa_v1.png",
+    "ancho": 1422,
+    "alto": 1106,
+    "alfa_min": 0,
+    "alfa_max": 255
+  },
+  {
+    "id": "pinchos_punta",
+    "archivo": "pinchos_punta_v1.png",
+    "ancho": 1114,
+    "alto": 1412,
+    "alfa_min": 0,
+    "alfa_max": 254
+  },
+  {
+    "id": "prensa_bloque",
+    "archivo": "prensa_bloque_v1.png",
+    "ancho": 1312,
+    "alto": 1199,
+    "alfa_min": 0,
+    "alfa_max": 255
+  },
+  {
+    "id": "prensa_pilar",
+    "archivo": "prensa_pilar_v2.png",
+    "ancho": 1024,
+    "alto": 1536,
+    "alfa_min": 0,
+    "alfa_max": 254
+  },
+  {
+    "id": "mazo_soporte",
+    "archivo": "mazo_soporte_v1.png",
+    "ancho": 1024,
+    "alto": 1536,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "mazo_brazo",
+    "archivo": "mazo_brazo_v1.png",
+    "ancho": 984,
+    "alto": 1599,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "mazo_cabeza",
+    "archivo": "mazo_cabeza_v1.png",
+    "ancho": 1536,
+    "alto": 1024,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "balsa_tesoro",
+    "archivo": "balsa_tesoro_v1.png",
+    "ancho": 1312,
+    "alto": 1199,
+    "alfa_min": 0,
+    "alfa_max": 253
+  },
+  {
+    "id": "nivel_poste",
+    "archivo": "nivel_poste_v1.png",
+    "ancho": 911,
+    "alto": 1727,
+    "alfa_min": 0,
+    "alfa_max": 255
+  }
+]

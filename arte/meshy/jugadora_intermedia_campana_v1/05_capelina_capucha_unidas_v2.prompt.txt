@@ -1,0 +1,9 @@
+Capelina y capucha unidas — v2
+Herramienta: image_gen integrada.
+Encuadre cuadrado ampliado para Meshy; no conserva la escala en píxeles de la figura completa.
+
+Create a clean image-to-3D asset reference of the SAME olive-green short capelet and hood in the reference image, JOINED AS ONE CONTINUOUS GARMENT. The hood is sewn continuously onto the capelet around the ENTIRE neckline, continuous green fabric across the back and sides with visible natural transition at shoulders; never floating or detached. Hood up, round compact dome, broad cream band around hollow face opening. Short capelet covers shoulders and ends above elbows, cream hem trim, front closed at throat by a round wooden toggle with two short cream ribbons. Keep reference design, fabric colors, shape and proportions. No body, no head, no face, no hair, no ears, no skin, no hands, no mannequin, no tunic or other garments. Hollow dark olive fabric lining visible inside hood and cape. ONE connected wearable hooded capelet only, front view, centered and LARGE in a SQUARE composition with modest margin around the garment, for Meshy. Plain light gray background, soft even studio lighting, polished stylized 3D game asset render, readable fabric thickness, no text, no panels, no stand or hanger.
+
+Meshy:
+one connected olive green hooded capelet, hood sewn to short shoulder cape, cream trim, wooden toggle, two cream ribbons, hollow clothing without a body, game asset
+

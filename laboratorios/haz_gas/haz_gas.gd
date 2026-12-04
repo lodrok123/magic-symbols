@@ -1271,7 +1271,7 @@ func _jugadora_atacante(mat: Material) -> Node3D:
 	var pj: Pj3D = Pj3D.new()
 	pj.name = "Atacante"
 	add_child(pj)
-	if pj.cargar("jugadora_base"):
+	if pj.cargar("jugadora_intermedia"):
 		pj.set_alto(1.8)
 		pj.position = Vector3(noz.x + 0.55, 0.0, noz.z)
 		pj.rotation.y = -PI * 0.5           # los modelos miran a +Z: así mira a -X (al escudo)

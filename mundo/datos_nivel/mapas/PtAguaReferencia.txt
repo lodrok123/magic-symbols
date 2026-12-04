@@ -1,0 +1,52 @@
+##################
+#................#
+#................#
+#................#
+#..cccc...cccc...#
+#..cccc...cccc...#
+#..cccc...cccc...#
+#..cccc...cccc...#
+#................#
+#.......S........#
+#................#
+#................#
+#................#
+#...cccc.........#
+#..cccccc...ccc..#
+#.cccc.ccccccccc.#
+#.ccc...cccccc...#
+#..cccccccc.cc...#
+#....cccc........#
+#................#
+#................#
+#.....~~~~~......#
+#...~~~~~~~~~....#
+#..~~~~~~~~~~~...#
+#..~~~~~~~~~~~~..#
+#...~~~~~~~~~~~..#
+#....~~~~~~~~~...#
+#......~~~~~.....#
+#................#
+##################
+; Prueba jugable del material de referencia. Dos vasos independientes.
+; El izquierdo tiene 0,20 u para vadear; el derecho 0,80 u para mirar y helar.
+; No hay niveles fijos: los hechizos sí cambian el volumen y el contorno.
+; zona 1,1..16,28 bosque mezcla=0.8 rotulo=Prueba_de_agua
+; camara 1,1..16,28
+; pieza vadeo cuenca 3 4 celdas=3,4..6,7 nivel=0.20 bordes=si estable=si
+; pieza honda cuenca 10 4 celdas=10,4..13,7 nivel=0.80 bordes=si estable=si
+; pieza roca_a decorado 4 5 modelo=roca_musgosa escala=0.6
+; pieza roca_b decorado 13 7 modelo=rocas_salpicadura escala=0.7
+
+; 3/12 (Claude, Pablo: «crea una piscina irregular para ver si el agua se comporta correctamente»). Al sur: contorno orgánico con un islote, un brazo
+; estrecho al este y un entrante. Empieza a 0,20 u (se vadea). La placa de su orilla sur abre un manantial (20 u3) en el extremo del brazo: el agua
+; corre alrededor del islote y sube +0,077 u (49 casillas = 259 u2), hasta ~0,28 u.
+; pieza irregular cuenca 4 13 celdas=4,13..7,13+3,14..8,14+12,14..14,14+2,15..5,15+7,15..15,15+2,16..4,16+8,16..13,16+3,17..10,17+12,17..13,17+5,18..8,18 nivel=0.20
+; pieza irregular_fuente manantial 14 14 caudal=3 volumen=20 rampa=no inicia=no
+; pieza irregular_placa pulsador 9 19 modo=presencia
+; puzle irregular_subir cuando=irregular_placa.pulsado hace=irregular_fuente.abrir_cauce(3,20)
+; pieza irregular_roca decorado 10 15 modelo=roca_musgosa escala=0.6
+
+; 3/12 (Claude, Pablo: «crea una piscina con formas redondeadas tipo orilla de una playa»). Más al sur (filas 21-27): una charca `~` de contorno
+; redondeado (62 casillas). Es agua de charca, no cuenca: lleva la orilla natural del juego (OrillaNatural3D: playa casi plana desde la hierba, talud
+; inclinado bajo el agua y cantos, con la línea de agua entrando y saliendo según un ruido), sin paredes de foso.

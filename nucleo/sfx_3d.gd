@@ -23,41 +23,52 @@ const ALCANCE: float = 22.0              ## más allá no se oye (u; la casilla 
 ## nombre -> archivos (se elige uno al azar, sin repetir el anterior), db, variación de tono (±) y `base` de tono.
 ## Los db están ESTIMADOS (no medidos en el juego): suben o bajan aquí, en un solo sitio.
 const CATALOGO: Dictionary = {
+	"elemental_presentacion_raices": {"validado": true, "f_lc": ["lc_elemental_presentacion_raices.wav"], "f": ["derrumbe.wav"], "db": 0.0, "tono": 0.0},
+	"elemental_presentacion_peso": {"validado": true, "f": ["elemental_presentacion_peso.wav"], "db": 0.0, "tono": 0.0},
+	# 1/12: aprobaciones EB; derivados con nivel/tono ya aplicados.
+	"elemental_paso": {"validado": true, "f": ["elemental_paso.wav"], "db": 0.0, "tono": 0.0, "unidad": 4.0, "alcance": 16.0},
+	"elemental_conjuro": {"validado": true, "f_sn": ["sn_elemental_conjuro.wav"], "f": ["creak.ogg"], "db": 0.0, "tono": 0.0},
+	"elemental_enredadera_brote": {"validado": true, "f_lc": ["lc_elemental_enredadera_brote.wav"], "f": ["derrumbe.wav"], "db": 0.0, "tono": 0.0},
+	"elemental_enredadera_fin": {"validado": true, "f": ["elemental_enredadera_fin.wav"], "db": 0.0, "tono": 0.0},
+	"elemental_crecer": {"validado": true, "f_lc": ["lc_elemental_crecer.wav"], "f": ["creak.ogg"], "db": 0.0, "tono": 0.0},
+	"elemental_furia": {"validado": true, "f_sn": ["sn_elemental_furia.wav"], "f": ["derrumbe.wav"], "db": 0.0, "tono": 0.0},
+	"elemental_golpe_suelo": {"validado": true, "f_sn": ["sn_impacto_suelo_0.ogg"], "f": ["derrumbe.wav"], "db": -6.0, "tono": 0.0},
+	"elemental_muere": {"validado": true, "f_sn": ["sn_jefe_rugido_0.ogg"], "f": ["derrumbe.wav"], "db": -6.0, "tono": 0.0, "base": 0.75},
 	# 26/11: finales 71–76 aprobados; hielo B. Una vez al terminar la persistencia.
-	"fuego_fin": {"f": ["fuego_fin.wav"], "db": -22.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
-	"agua_fin": {"f": ["agua_fin.wav"], "db": -23.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
-	"hielo_fin": {"f_sn": ["sn_hielo_fin.wav"], "f": ["hielo_rompe.wav"], "db": -19.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
-	"rayo_fin": {"f": ["oga_rayo_fin.wav"], "db": -25.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
-	"viento_fin": {"f": ["viento_fin.wav"], "db": -28.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
-	"tierra_fin": {"f": ["tierra_fin.wav"], "db": -22.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
+	"fuego_fin": {"validado": true, "f": ["fuego_fin.wav"], "db": -22.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
+	"agua_fin": {"validado": true, "f": ["agua_fin.wav"], "db": -23.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
+	"hielo_fin": {"validado": true, "f_sn": ["sn_hielo_fin.wav"], "f": ["hielo_rompe.wav"], "db": -19.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
+	"rayo_fin": {"validado": true, "f": ["oga_rayo_fin.wav"], "db": -25.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
+	"viento_fin": {"validado": true, "f": ["viento_fin.wav"], "db": -28.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
+	"tierra_fin": {"validado": true, "f": ["tierra_fin.wav"], "db": -22.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
 	# 27/10: PISADAS GRABADAS (OpenGameArt, CC0, «Different steps on wood, stone, leaves, gravel and mud» de kdd; ver audio/LICENCIAS.md): hojas
 	# en la hierba, barro y grava en la tierra, piedra y grava en la roca y madera en los puentes. Pocas tomas por suelo: la variación la pone el
 	# tono (±10 %). Volumen bajo a propósito (Pablo: «muy fuerte, un sonido sutil»): se ajusta de oído aquí. Las sintetizadas suaves
 	# (paso_suave_*, tools/gen_pasos_suaves.py) siguen en audio/ por si se prefieren.
-	"paso_hierba": {"f": ["oga_paso_hojas_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
-	"paso_tierra": {"f": ["oga_paso_barro_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
-	"paso_roca": {"f": ["oga_paso_grava_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 2 aprobada
+	"paso_hierba": {"validado": true, "f": ["oga_paso_hojas_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
+	"paso_tierra": {"validado": true, "f": ["oga_paso_barro_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 1 aprobada
+	"paso_roca": {"validado": true, "f": ["oga_paso_grava_0.ogg"], "db": -16.0, "tono": 0.10, "unidad": 3.0, "alcance": 10.0},   # 25/11: variante 2 aprobada
 	# 25/11: variante 2 de madera aprobada.
-	"paso_madera": {"f": ["oga_paso_madera_1.ogg"], "db": -16.0, "tono": 0.08,
+	"paso_madera": {"validado": true, "f": ["oga_paso_madera_1.ogg"], "db": -16.0, "tono": 0.08,
 		"unidad": 3.0, "alcance": 10.0},
 	# 10/11: «f_sn» = voces de criatura del lote GDC 2026 de Sonniss (subidas de tono al cocerlas: de orco a goblin). Solo suenan si los archivos están en esta máquina (`Sfx.archivos_de`).
-	"goblin_grito": {"f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_goblin_grito_2.ogg"],
+	"goblin_grito": {"validado": true, "f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_goblin_grito_2.ogg"],
 		"db": -9.0, "tono": 0.10},   # 25/11: alerta variante 3 aprobada, 3 dB más baja
 	# Al morir: los mismos gritos, más graves y más cortos de oído (tono 0,8) para que no se confunda con el aviso.
-	"goblin_muere": {"f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_goblin_muere_corto_0.wav", "sn_goblin_muere_corto_1.wav", "sn_goblin_muere_corto_2.wav"],
+	"goblin_muere": {"validado": true, "f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_goblin_muere_corto_0.wav", "sn_goblin_muere_corto_1.wav", "sn_goblin_muere_corto_2.wav"],
 		"db": -18.0, "tono": 0.05, "base": 0.8},   # 25/11: solo la primera mitad de cada variante, mismo nivel
 	# 29/10 (gamefeel lote 4, audio/gen_sfx_sensacion.py): el CUERPO que encaja un hechizo (`Combate3D.snd_golpe`: carne, piedra del gólem, chapoteo del limo) y el limo
 	# que revienta. Aquí y no en Sfx porque son del enemigo: con distancia y veda por emisor (tres goblins golpeados a la vez suenan tres veces).
 	# 2/11 (tarea R): «f» grabado (Kenney Impact, CC0), «f_sint» lo sintetizado de antes (suena con Sfx.GRABADOS = false).
-	"golpe_carne":  {"f": ["kenney_golpe_carne_0.ogg", "kenney_golpe_carne_1.ogg", "kenney_golpe_carne_2.ogg"], "f_sn": ["sn_golpe_carne_0.ogg", "sn_golpe_carne_1.ogg", "sn_golpe_carne_2.ogg", "sn_golpe_carne_3.ogg"], "f_sint": ["golpe_carne_0.wav", "golpe_carne_1.wav"], "db": -9.0, "tono": 0.12},
-	"golpe_piedra": {"f": ["kenney_golpe_piedra_0.ogg", "kenney_golpe_piedra_1.ogg"], "f_sint": ["golpe_piedra.wav"], "db": -8.0, "tono": 0.08},   # 25/11: variantes 1 y 2 aprobadas para impacto de roca sobre gólem
+	"golpe_carne":  {"validado": true, "f": ["kenney_golpe_carne_0.ogg", "kenney_golpe_carne_1.ogg", "kenney_golpe_carne_2.ogg"], "f_sn": ["sn_golpe_carne_0.ogg", "sn_golpe_carne_1.ogg", "sn_golpe_carne_2.ogg", "sn_golpe_carne_3.ogg"], "f_sint": ["golpe_carne_0.wav", "golpe_carne_1.wav"], "db": -9.0, "tono": 0.12},
+	"golpe_piedra": {"validado": true, "f": ["kenney_golpe_piedra_0.ogg", "kenney_golpe_piedra_1.ogg"], "f_sint": ["golpe_piedra.wav"], "db": -8.0, "tono": 0.08},   # 25/11: variantes 1 y 2 aprobadas para impacto de roca sobre gólem
 	# Pasos de los enemigos (tarea R): el gólem pesa (concreto, tono ×0,6, fuerte); el goblin es ligero (hierba y madera, tono ×1,2). Los dispara el propio enemigo al andar (`PasosEnemigo3D`).
-	"paso_golem":   {"f": ["kenney_paso_golem_0.ogg", "kenney_paso_golem_1.ogg", "kenney_paso_golem_2.ogg", "kenney_paso_golem_3.ogg"], "db": -4.0, "tono": 0.06, "base": 0.6, "unidad": 4.0, "alcance": 16.0},
-	"paso_goblin":  {"f": ["kenney_paso_goblin_0.ogg"], "db": -14.0, "tono": 0.08, "base": 1.2, "unidad": 3.0, "alcance": 11.0},   # 25/11: variante 1 aprobada
-	"limo_golpe":   {"f": ["limo_golpe.wav"], "f_sn": ["sn_limo_golpe_0.ogg"], "db": -9.0, "tono": 0.12},
-	"limo_muere":   {"f": ["limo_muere.wav"], "f_sn": ["sn_limo_muere_0.ogg"], "db": -7.0, "tono": 0.06},
+	"paso_golem":   {"validado": true, "f": ["kenney_paso_golem_0.ogg"], "db": -4.0, "tono": 0.06, "base": 0.6, "unidad": 4.0, "alcance": 16.0},
+	"paso_goblin":  {"validado": true, "f": ["kenney_paso_goblin_0.ogg"], "db": -14.0, "tono": 0.08, "base": 1.2, "unidad": 3.0, "alcance": 11.0},   # 25/11: variante 1 aprobada
+	"limo_golpe":   {"validado": true, "f": ["limo_golpe.wav"], "f_sn": ["sn_limo_golpe_0.ogg"], "db": -9.0, "tono": 0.12},
+	"limo_muere":   {"validado": true, "f": ["limo_muere.wav"], "f_sn": ["sn_limo_muere_0.ogg"], "db": -7.0, "tono": 0.06},
 	# 25/11: variante 3 de maullido aprobada.
-	"gato_maullido": {"f": ["oga_gato_maullido_2.ogg"], "f_sint": ["gato_maullido_0.ogg", "gato_maullido_1.ogg"],
+	"gato_maullido": {"validado": true, "f": ["oga_gato_maullido_2.ogg"], "f_sint": ["gato_maullido_0.ogg", "gato_maullido_1.ogg"],
 		"db": -9.0, "tono": 0.08},
 	"conversacion_voz": {"f": ["conversacion_voz_0.ogg", "conversacion_voz_1.ogg", "conversacion_voz_2.ogg"],
 		"db": -10.0, "tono": 0.06},
@@ -68,25 +79,25 @@ const CATALOGO: Dictionary = {
 	"sello_ok":     {"f": ["sello_ok.wav"], "db": -11.0, "tono": 0.03},
 	# 13/11: acciones de enemigos que no sonaban. «f» = respaldo sin el lote de Sonniss. «maza_impacto» es el arma del goblin al conectar (`Combate3D._conectar`); los rugidos, el aviso del gólem
 	# (`snd_alerta`) y el del Elemental del bosque al ver a la jugadora; «limo_divide», el limo que se parte.
-	"maza_impacto": {"f": ["kenney_golpe_carne_0.ogg"], "f_sn": ["sn_maza_impacto_0.ogg"], "db": -10.0, "tono": 0.10},
+	"maza_impacto": {"validado": true, "f": ["kenney_golpe_carne_0.ogg"], "f_sn": ["sn_maza_impacto_0.ogg"], "db": -10.0, "tono": 0.10},
 	# 13/11 (elección de Pablo): el loberno ladra al ver a la jugadora y gruñe al morir (antes, voces de goblin); los puños del gólem y del Elemental contra el suelo
 	# (cuatro tomas); el arquero tensa el arco antes de soltar.
-	"loberno_ladrido": {"f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_loberno_ladrido_0.ogg", "sn_loberno_ladrido_1.ogg", "sn_loberno_ladrido_2.ogg"], "db": -6.0, "tono": 0.08},
-	"loberno_muere":   {"f": ["goblin_grito_0.ogg"], "f_sn": ["sn_loberno_muere_0.ogg"], "db": -5.0, "tono": 0.05},
+	"loberno_ladrido": {"validado": true, "f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_loberno_ladrido_2.ogg"], "db": -6.0, "tono": 0.08},
+	"loberno_muere":   {"validado": true, "f": ["goblin_grito_0.ogg"], "f_sn": ["sn_loberno_muere_0.ogg"], "db": -5.0, "tono": 0.05},
 	"impacto_suelo":   {"f": ["derrumbe.wav"], "f_sn": ["sn_impacto_suelo_0.ogg", "sn_impacto_suelo_1.ogg", "sn_impacto_suelo_2.ogg", "sn_impacto_suelo_3.ogg"], "db": -6.0, "tono": 0.08},
 	"arco_carga":      {"f": ["creak.ogg"], "f_sn": ["sn_arco_carga_0.ogg"], "db": -12.0, "tono": 0.08},
-	"golem_rugido": {"f": ["derrumbe.wav"], "f_sn": ["sn_golem_rugido_0.ogg"], "db": -8.0, "tono": 0.06, "base": 0.8},
+	"golem_rugido": {"validado": true, "f": ["derrumbe.wav"], "f_sn": ["sn_golem_rugido_0.ogg"], "db": -8.0, "tono": 0.06, "base": 0.8},
 	"jefe_rugido":  {"f": ["derrumbe.wav"], "f_sn": ["sn_jefe_rugido_0.ogg"], "db": -6.0, "tono": 0.04},
-	"limo_divide":  {"f": ["limo_golpe.wav"], "f_sn": ["sn_limo_divide_0.ogg"], "db": -9.0, "tono": 0.10},
+	"limo_divide":  {"validado": true, "f": ["limo_golpe.wav"], "f_sn": ["sn_limo_divide_0.ogg"], "db": -9.0, "tono": 0.10},
 	# 13/11 (pack de magia de Leonardo Calvo, CC BY 4.0): el chamán suelta la bola de veneno, la bola revienta en el suelo y las raíces del Elemental brotan. Antes no sonaban.
-	"veneno_bola":   {"f": ["limo_golpe.wav"], "f_lc": ["lc_veneno_bola_0.ogg", "lc_veneno_bola_1.ogg", "lc_veneno_bola_2.ogg"], "db": -10.0, "tono": 0.08},
-	"veneno_charco": {"f": ["limo_muere.wav"], "f_lc": ["lc_veneno_bola_1.ogg"], "db": -12.0, "tono": 0.03, "base": 0.85},   # 25/11: caso 21 variante 2 destinada al impacto; 3 dB menos, conserva tono grave
-	"raices_brotan": {"f": ["derrumbe.wav"], "f_lc": ["lc_raices_brotan_0.ogg", "lc_raices_brotan_1.ogg", "lc_raices_brotan_2.ogg"], "db": -8.0, "tono": 0.06},
+	"veneno_bola":   {"validado": true, "f": ["limo_golpe.wav"], "f_lc": ["lc_veneno_bola_0.ogg"], "db": -13.0, "tono": 0.08},   # 30/11: caso 78, variante 1
+	"veneno_charco": {"validado": true, "f": ["limo_muere.wav"], "f_lc": ["lc_veneno_bola_1.ogg"], "db": -12.0, "tono": 0.03, "base": 0.85},   # 25/11: caso 21 variante 2 destinada al impacto; 3 dB menos, conserva tono grave
+	"raices_brotan": {"validado": true, "f": ["derrumbe.wav"], "f_lc": ["lc_raices_brotan_1.ogg"], "db": -8.0, "tono": 0.06},
 	"arco":         {"f": ["arco.wav"], "db": -10.0, "tono": 0.08},                                        # el arquero suelta la flecha (antes «arco» estaba en Sfx y nadie lo pedía)
 	# 24/11 (Pablo: «sonido metálico al circular»): la VAGONETA (Vagoneta3D). «junta» = el traqueteo de la rueda al pasar cada junta de raíl (una por casilla);
 	# «choque» = el golpe de hierro al chocar rodando; «chirrido» queda solo en curvas. Junta seca propia, choque Kenney (CC0).
 	# 25/11: junta seca y corta, sin cola de campana.
-	"vagoneta_junta":    {"f": ["vagoneta_junta_0.wav", "vagoneta_junta_1.wav", "vagoneta_junta_2.wav"], "db": -13.0, "tono": 0.06, "unidad": 3.0, "alcance": 14.0},
+	"vagoneta_junta":    {"validado": true, "f": ["vagoneta_junta_0.wav", "vagoneta_junta_1.wav", "vagoneta_junta_2.wav"], "db": -13.0, "tono": 0.06, "unidad": 3.0, "alcance": 14.0},
 	"vagoneta_choque":   {"f": ["kenney_vagoneta_choque_0.ogg", "kenney_vagoneta_choque_1.ogg"], "db": -5.0, "tono": 0.06},
 	"vagoneta_chirrido": {"f": ["rueda_chirria.wav"], "db": -15.0, "tono": 0.12, "unidad": 3.0, "alcance": 14.0},
 }
@@ -96,7 +107,7 @@ const AMBIENTES: Dictionary = {
 	# 27/10: fuego y agua GRABADOS (OpenGameArt, CC0: «Fire Crackling» de AntumDeluge y el «flowing water» de «30 CC0 SFX loops» de rubberduck).
 	# Los sintetizados de antes (fuego_loop, agua_loop) siguen en audio/.
 	"fuego": {"f": "oga_fuego_crepita_loop.wav", "db": -6.0, "unidad": 2.0, "alcance": 13.0, "alto": 0.5},
-	"agua": {"f": "oga_agua_corriendo_loop.ogg", "db": -10.0, "unidad": 3.0, "alcance": 14.0, "alto": 0.3},
+	"agua": {"f": "agua_flujo_referencia_loop.wav", "db": -10.0, "unidad": 3.0, "alcance": 14.0, "alto": 0.3},   # 29/11: referencia de Pablo enlazada; nivel de fuente equiparado al anterior
 	"agua_cae": {"f": "agua_cae_loop.ogg", "db": -6.0, "unidad": 3.0, "alcance": 16.0, "alto": 0.4},   # 15/10 (Pablo): el chorro de la tinaja al caer
 	"murmullo": {"f": "conversacion_murmullo_loop.ogg", "db": -10.0, "unidad": 3.0, "alcance": 12.0, "alto": 1.2},
 	# 25/11: arrastre granular de grava/piedra aprobado por Pablo; nivel sutil.

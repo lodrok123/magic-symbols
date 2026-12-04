@@ -2081,7 +2081,6 @@ func _iniciar_proyectil(origen: Vector3, dir: Vector3, desvio: Vector3 = Vector3
 		return 1                                       # la previsión no espera: simula desde que arranca
 	if h.retardo > 0.0 and h.profundidad == 0:
 		espera = h.retardo                             # H5: nace quieto en el origen y arranca a los `retardo` s (un hijo no repite la espera de su padre)
-	lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
 	if h.estela != "":
 		lanz.vfx_hechizo.emit(h.estela, p, elemento)
 	_actualizar_sonido_vuelo()
@@ -2278,6 +2277,7 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 			_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
 			_terminar_o_volver("golpe")
 			return
+		_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
 
 
 ## Golpea (una vez por objeto y tramo) a los reactivos y enemigos cuya casilla está en `celdas`. Solo se usa al chocar con una casilla sólida.
@@ -2296,6 +2296,7 @@ func _golpear_celdas(celdas: Array) -> void:
 
 
 func _rebotar() -> void:
+	_sonar_impacto_vuelo("golpe")
 	rebotes_usados += 1
 	if seco:
 		prevision["rebotes"] = int(prevision.get("rebotes", 0)) + 1
@@ -2470,6 +2471,7 @@ func _golpes_del_paso() -> void:
 					_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
 					_terminar_o_volver("golpe")
 					return
+				_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
 	if lanz != null and not seco and h.golpea_lanzador and not volviendo and not _golpeo_lanzador and edad > SEGURIDAD_S and lanz.jugador != null and is_instance_valid(lanz.jugador):
 		var al_j: Vector3 = _pos_lanzador() - p
 		al_j.y = 0.0
@@ -2503,6 +2505,7 @@ func _terminar_o_volver(causa: String) -> void:
 
 func _fin_de_ida(causa: String) -> void:
 	if h.retorna and not volviendo:
+		_sonar_impacto_vuelo(causa)
 		volviendo = true
 		golpeados.clear()
 		golpes_dados = 0
@@ -2528,9 +2531,16 @@ func celdas_de_contacto(sitio: Vector3, dir_fin: Vector3) -> Array:
 	return r
 
 
-## Acaba el proyectil (H2): salta UNO de los tres finales según la causa: `al_impactar` si lo paró un golpe (después del `al_golpear` de lo que golpeó) y `al_detenerse` en cualquier otra
-## (muro, suelo, alcance, tiempo, frenado, retorno). `al_expirar` es la extinción de lo que nace quieto: un proyectil ya no lo dispara. Con cualquiera de los dos, el momento «final» de los
-## glifos sale UNA vez (el de «retorno» no: el pulso no sale al recoger el proyectil).
+## Contacto audible del proyectil, incluso si perfora, rebota o comienza a regresar.
+func _sonar_impacto_vuelo(causa: String, en: Vector3 = Vector3.INF) -> void:
+	if seco or causa in ["retorno", "cruce"] or not is_instance_valid(lanz):
+		return
+	var sitio: Vector3 = en if en != Vector3.INF else _sitio_golpe if causa == "golpe" and _sitio_golpe != Vector3.INF else p
+	lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), sitio, self)
+
+
+## Acaba el proyectil (H2): `al_impactar` si lo paró un golpe, `al_detenerse` en cualquier otra causa.
+## El momento final de los glifos sale una vez; recoger un retorno no genera ese pulso.
 func _terminar(causa: String) -> void:
 	if not activo:
 		return
@@ -2550,6 +2560,7 @@ func _terminar(causa: String) -> void:
 		_revisar_fin()
 		return
 	if not seco:
+		_sonar_impacto_vuelo(causa)
 		terminado.emit(causa, p, _normal_de_fin(causa, dir_fin), _material_de_fin(causa))      # A1: el VFX recibe el fin con su normal y su material
 	if (causa == "muro" or causa == "suelo") and not seco and lanz != null:
 		Sensacion3D.impacto_mundo(lanz, p, dir_fin, h.elemento, _radio_u, causa)      # gamefeel lote 4: parar contra el mundo se nota

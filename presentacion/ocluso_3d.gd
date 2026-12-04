@@ -91,6 +91,7 @@ uniform float especular = 0.5;
 uniform float usa_orm = 0.0;
 uniform float usa_normal = 0.0;
 uniform float usa_vertex = 0.0;
+uniform float caras_iguales = 0.0;      // 2/12: tarjetas de hierba con UNA normal fija (hacia arriba): la cara de atrás se ilumina como la de delante (si no, vista por detrás sale negra)
 uniform float alfa_min = 0.12;
 uniform float recorte = 0.0;            // 7/11: recorte por alfa de la textura (follaje de tarjetas). 0 = sin recorte (todo lo que no era alpha scissor); > 0 = umbral del material de origen
 uniform float margen = 0.5;
@@ -252,6 +253,10 @@ void fragment() {
 	vec4 a = texture(tex_albedo, uv) * color;
 	if (recorte > 0.0 && a.a < recorte) {
 		discard;
+	}
+	if (caras_iguales > 0.5 && !FRONT_FACING) {
+		// Godot da la vuelta a la normal en las caras de atrás; en una tarjeta de normal fija eso la deja mirando al suelo, sin luz. Se deshace.
+		NORMAL = -NORMAL;
 	}
 	if (usa_vertex > 0.5) {
 		a *= COLOR;
@@ -650,8 +655,28 @@ static func malla_con_hueco(malla: Mesh) -> Mesh:
 	for i in range(res.get_surface_count()):
 		var mat: Material = res.surface_get_material(i)
 		if mat != null:
-			res.surface_set_material(i, convertir(mat))
+			var nuevo: Material = convertir(mat)
+			# 2/12: follaje de tarjetas a dos caras (recorte + sin culling) cuya malla lleva UNA sola normal: las dos caras se iluminan igual
+			if nuevo is ShaderMaterial and nuevo != mat and mat is StandardMaterial3D and (mat as StandardMaterial3D).cull_mode == BaseMaterial3D.CULL_DISABLED \
+					and (mat as StandardMaterial3D).transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR and _normal_fija(res, i):
+				(nuevo as ShaderMaterial).set_shader_parameter("caras_iguales", 1.0)
+			res.surface_set_material(i, nuevo)
 	return res
+
+
+## ¿Todos los vértices de la superficie llevan la misma normal? (las tarjetas de hierba de los packs: normal hacia arriba para que la luz sea pareja).
+static func _normal_fija(malla: Mesh, superficie: int) -> bool:
+	var arrays: Array = malla.surface_get_arrays(superficie)
+	if arrays.size() <= Mesh.ARRAY_NORMAL or arrays[Mesh.ARRAY_NORMAL] == null:
+		return false
+	var normales: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	if normales.size() < 3:
+		return false
+	var primera: Vector3 = normales[0]
+	for n in normales:
+		if n.dot(primera) < 0.999:
+			return false
+	return true
 
 
 ## --- Tinte: sirve para StandardMaterial3D y para el ShaderMaterial de arriba ---

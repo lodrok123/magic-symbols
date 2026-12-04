@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/agua_efecto_referencia/nivel_jugable.gd" id="1"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2"]
+
+[node name="PruebaAguaReferencia" type="Node3D"]
+script = ExtResource("1")
+nivel = "PtAguaReferencia"
+estilo = "bosque"
+zona_luz = "bosque"
+agua_fisica = true
+agua_corre = false
+kit = "pruebas"
+fuego_nuevo = true
+usar_escena = false
+zoom_camara = 18.0
+camara_por_sala = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2")

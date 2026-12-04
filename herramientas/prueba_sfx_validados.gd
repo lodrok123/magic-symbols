@@ -34,10 +34,11 @@ func probar() -> void:
 		ok(s != null and s.get_length() <= 0.4, "recorte de página menor que la animación: " + String(archivo))
 	var l := Lanzador3D.new()
 	root.add_child(l)
-	Sfx._ultima.clear()
-	Sfx.vaciar_registro()
-	l._sonar_fase_v2("carga", "agua")
-	ok(Sfx.veces("agua_carga") == 1 and Sfx.veces("conjuro_arcano") == 1, "la carga combina el elemento con escritura")
+	for elemento in ["fuego", "agua", "hielo", "rayo", "viento", "tierra"]:
+		Sfx._ultima.clear()
+		Sfx.vaciar_registro()
+		l._sonar_fase_v2("carga", elemento)
+		ok(Sfx.veces(elemento + "_carga") == 1 and Sfx.veces("conjuro_arcano") == 0, elemento + ": carga elemental sin escritura al lanzar desde la página")
 	l.queue_free()
 	Sfx.REGISTRAR = false
 	print("TOTAL DE FALLOS: ", fallos)

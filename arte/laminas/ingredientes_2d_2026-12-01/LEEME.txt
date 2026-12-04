@@ -1,0 +1,40 @@
+LAMINAS 2D DE INGREDIENTES — 1/12/2026
+
+VARIANTE 3D BRILLANTE (referencia: hongos glossy corregidos)
+01_hongos_glossy_3d_v2.png
+02_flores_glossy_3d_v1.png
+03_algas_raices_glossy_3d_v1.png
+04_minerales_criaturas_glossy_3d_v1.png
+Las cuatro son 1774x887, 5 columnas x 2 filas, canal alfa.
+Prompts: prompt_hongos_glossy_3d_v2.txt y prompts_resto_glossy_3d_v1.json.
+Mapa: manifest_glossy_3d.json y asignaciones_glossy_3d.tsv.
+Galería: docs/LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html.
+Regenerar: node tools/preparar_laminas_ingredientes_2d.cjs --glossy
+Las variantes eléctricas tienen energía interna, sin pegatinas de rayos.
+No se han recortado iconos ni sustituido assets del juego.
+
+VARIANTE PINTADA ANTERIOR
+
+Generación: herramienta integrada image_gen, sin CLI ni API externa.
+Referencias: arte/iconos/resina.png y la captura 3D de la seta del proyecto.
+Prompts completos en prompts.json. Identidades/posiciones en manifest.json
+y asignaciones.tsv. Lectura: de izquierda a derecha, fila superior primero.
+
+VERSIONES SELECCIONADAS
+01_hongos_v2.png: hongos y esporas; fondo corregido respecto a v1.
+02_flores_v1.png: flores y plantas del bosque.
+03_algas_raices_v1.png: algas, raíces y piedra.
+04_minerales_criaturas_v1.png: minerales y materiales de criaturas.
+
+Cada lámina: 1983 x 793 px, 5 columnas x 2 filas, canal alfa.
+Verificadas las esquinas y el hueco central: alfa 0 en las cuatro finales.
+Son propuestas para los 40 ingredientes sin PNG propio del catálogo actual.
+No se han sustituido los 15 iconos existentes ni conectado los nuevos al juego.
+Faltan el recorte individual y su comprobación a tamaños de inventario.
+No usar 01_hongos_v1.png como final: conserva una neblina de fondo.
+
+GALERIA
+docs/LAMINAS_INGREDIENTES_2D_2026-12-01.html, con nombres, propiedades,
+IDs, enlaces a los originales y cambio de fondo claro/oscuro.
+Regenerar manifest y galería: node tools/preparar_laminas_ingredientes_2d.cjs
+No altera los PNG; comprueba IDs únicos y cobertura de iconos ausentes.

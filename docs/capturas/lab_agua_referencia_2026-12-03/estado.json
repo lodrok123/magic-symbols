@@ -1,0 +1,31 @@
+{
+	"balance": {
+		"bal_absorbido": 0.0,
+		"bal_anadido": 0.0,
+		"bal_estable": 0.0,
+		"bal_fijo": 0.0,
+		"bal_fuentes": 0.0,
+		"bal_quitado": 0.0,
+		"bal_restos": 0.0,
+		"descuadre": 0.0,
+		"entradas": 0.0,
+		"esperado": 65.5360009765625,
+		"presente": 65.5360009765625,
+		"referencia": 65.5360009765625,
+		"salidas": 0.0
+	},
+	"motor": {
+		"build": "official",
+		"hash": "ed1daf0bf001b61586d9930840f2f1394092c079",
+		"hex": 263938,
+		"major": 4,
+		"minor": 7,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.7.2-stable (official)",
+		"timestamp": 0
+	},
+	"resolucion": "(1280, 800)",
+	"tiempo": 5.44519066666665,
+	"volumen": 65.5360009765625
+}

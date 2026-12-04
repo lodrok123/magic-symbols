@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propuesta de Norn y laboratorio de prueba</title>
+<style>
+:root{color-scheme:dark;--fondo:#101925;--panel:#192637;--texto:#e4edf3;--suave:#a4b9c9;--acento:#8ce0be}
+*{box-sizing:border-box}body{margin:0;background:var(--fondo);color:var(--texto);font:17px/1.6 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:40px 24px 70px}h1{font-size:clamp(28px,4vw,46px);line-height:1.15;max-width:850px}h2{font-size:27px;line-height:1.25}a{color:var(--acento)}p{max-width:950px}nav{display:flex;flex-wrap:wrap;gap:12px;margin:25px 0}nav a,.entrada{border:1px solid #40576a;border-radius:8px;padding:8px 14px;text-decoration:none}.entrada{background:#183c34;color:#c5f6df;display:inline-block}article{background:var(--panel);border-radius:16px;margin:30px 0;padding:24px}figure{margin:20px 0 0}img{width:100%;height:auto;display:block;border-radius:8px}figcaption,.nota{font-size:15px;color:var(--suave)}table{width:100%;border-collapse:collapse;font-size:16px}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #34495c}th{color:var(--acento)}code{background:#0d1722;padding:2px 6px;border-radius:4px}li{margin:7px 0}.tabla{overflow:auto}footer{margin-top:30px;color:var(--suave)}
+</style>
+</head>
+<body><main>
+<p class="nota">Magic Symbols · 2 de diciembre de 2026 · Prototipo aislado</p>
+<h1>Mecánicas y efectos para probar a partir de Norn</h1>
+<p>La propuesta empieza por tres decisiones nuevas: transportar agua como vapor, endurecer baba para bloquear un canal y hacer que el jefe elija sus ataques según la situación. Una cuarta estación compara los efectos actuales con dos ensayos de mallas y shaders para Godot.</p>
+<p class="entrada">Abrir <code>laboratorios/LabNornPoC.tscn</code> en Godot y pulsar F6.</p>
+<nav><a href="#vapor">Vapor</a><a href="#baba">Baba</a><a href="#jefe">Jefe</a><a href="#visuales">Mallas y shaders</a><a href="PROPUESTA_NORN_Y_POC_2026-12-02.md">Propuesta técnica completa</a></nav>
+<p>Las teclas 1–4 cambian de estación y R reinicia. Los botones de elementos y los clics sobre objetos llaman el contrato <code>on_spell_hit</code> con los recursos de runa existentes. El banco no añade estas mecánicas a los niveles de campaña.</p>
+<article id="vapor"><h2>Transportar agua como vapor</h2>
+<p>Calienta la poza, sopla por el conducto y enfría la nube del receptor. El objetivo es recoger seis unidades. El inventario total permanece en ocho y el receptor recibe el agua en el simulador real <code>AguaSim3D</code>.</p>
+<ol><li>Pulsa Calor en poza y Viento en conducto tres veces cada uno.</li><li>Pulsa Frío en receptor tres veces.</li><li>Reinicia y cierra el conducto para comprobar que el vapor no puede atravesarlo.</li></ol>
+<p>El frío sin vapor no crea agua. Si el recipiente está lleno, el vapor sobrante se conserva. El transporte entre puntos es discreto; la nube visual no simula difusión tridimensional.</p>
+<figure><img src="capturas/norn_poc_2026-12-02/01_vapor.png" alt="Poza, conducto y recipiente con nube de vapor y contadores de material"><figcaption>Captura real del laboratorio. Una parte del vapor ya se ha convertido en agua; queda nube en el receptor.</figcaption></figure>
+</article>
+<article id="baba"><h2>Endurecer baba para detener un canal</h2>
+<p>El calor transforma cuatro unidades húmedas en tres de residuo y una de vapor. El residuo crea una colisión y bloquea una celda del agua. Un golpe de tierra lo rompe y reabre el canal. La rotura con tierra es una regla provisional del banco.</p>
+<p>Deja correr el agua y después calienta la baba. El caudal tras el tapón debe pasar a cero; el agua que ya había cruzado permanece al otro lado. Repite calor para comprobar que no aparecen productos adicionales y rompe la costra para recuperar el flujo.</p>
+<figure><img src="capturas/norn_poc_2026-12-02/02_baba.png" alt="Canal con costra sólida central y agua retenida aguas arriba"><figcaption>En esta captura la baba se secó antes de llenar el canal: el agua queda aguas arriba del tapón.</figcaption></figure>
+</article>
+<article id="jefe"><h2>Elegir ataques según la situación</h2>
+<p>La figura morada favorece barrido de cerca, proyectil de lejos y descarga si la jugadora está mojada. Las recargas y la penalización de repetición limitan esas preferencias.</p>
+<p>WASD mueve la figura azul; M alterna mojada y seca. Sal de la marca antes de 1,2 segundos. La marca queda fijada al iniciar el ataque. Los tres ataques comparten este ejecutor de prueba: todavía no hay proyectiles ni arcos eléctricos propios.</p>
+<figure><img src="capturas/norn_poc_2026-12-02/03_jefe.png" alt="Jefe y figura azul con puntuaciones de ataques según distancia y humedad"><figcaption>El panel permite relacionar el estado de la jugadora con la decisión y sus recargas.</figcaption></figure>
+</article>
+<article id="visuales"><h2>Mallas y shaders comparados</h2>
+<p>A la izquierda se ejecutan <code>AguaRender3D</code> y <code>NubeVenenoVfx</code>. A la derecha hay una malla de charco redondeada y una nube volumétrica con 16 muestras por rayo, adaptada a cámara ortogonal y con corte contra la profundidad opaca.</p>
+<figure><img src="capturas/norn_poc_2026-12-02/04_shaders.png" alt="Agua y nube actuales a la izquierda; parche de agua redondeado y gas volumétrico a la derecha"><figcaption>Las geometrías son distintas. Esta vista permite juzgar una dirección visual; no demuestra una mejora de rendimiento ni una sustitución terminada.</figcaption></figure>
+<div class="tabla"><table><thead><tr><th>Técnica</th><th>Valor para el proyecto</th><th>Decisión propuesta</th></tr></thead><tbody>
+<tr><td>Orillas continuas y redondeadas</td><td>Puede suavizar la silueta de charcos pequeños</td><td>Evaluar el aspecto. El parche de prueba es estático y no sigue una orilla dinámica</td></tr>
+<tr><td>Normales coherentes con las ondas</td><td>Evita que una superficie desplazada se ilumine como un plano</td><td>Mantener el criterio; AguaRender3D ya tiene pendientes y normales suaves</td></tr>
+<tr><td>Gas volumétrico</td><td>Da espesor y oclusión contra paredes</td><td>Ensayo incluido. Medir varias nubes superpuestas antes de integrarlo</td></tr>
+<tr><td>Marching Cubes y Surface Nets</td><td>Superficies continuas en líquidos y fuego volumétrico</td><td>Reservar para volúmenes concretos; su coste de integración es alto</td></tr>
+<tr><td>Eliminar caras internas en sólidos</td><td>Reduce geometría redundante de bloques adyacentes</td><td>Probar en grupos grandes de tierra/hielo si las mediciones lo justifican</td></tr>
+<tr><td>Fuego con control de profundidad y capas</td><td>Puede resolver problemas de orden en envolventes transparentes</td><td>Aplicar ante un defecto visible; el fuego actual ya tiene capas y funciones compartidas</td></tr>
+</tbody></table></div>
+<p class="nota">El shader de gas del ensayo integra una densidad analítica, no una textura de simulación 3D. El agua del ensayo tiene 960 vértices y 1.600 triángulos. La propuesta técnica detalla las fuentes de Norn y las condiciones para llevar estas técnicas a las implementaciones oficiales.</p>
+</article>
+<article><h2>Qué validar antes de integrar</h2><p>Primero debe resultar útil resolver un puzle con cada material y entender por qué el jefe cambia de ataque. Después corresponde conectar guardado, ocupantes y límites de geometría. Los cambios visuales se aceptarían con la misma cámara, cobertura de pantalla y cantidad de efectos, midiendo CPU y GPU.</p><p><a href="PROPUESTA_NORN_Y_POC_2026-12-02.md">Consultar propuesta, fuentes, pruebas y siguientes pasos</a>.</p></article>
+<footer>Verificación: 49 comprobaciones automáticas, 0 fallos; cuatro estaciones renderizadas en OpenGL y Forward+. Las capturas mostradas son de Forward+. El rendimiento aún no está medido. Los ensayos están escritos para Godot y no sustituyen las familias oficiales.</footer>
+</main></body></html>

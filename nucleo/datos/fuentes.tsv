@@ -113,5 +113,10 @@ tunica_lobo	atuendo	atuendo_lobo	-	-	1	1	1	todas	-
 piernas_lobo	atuendo	atuendo_lobo	-	-	1	1	1	todas	-
 piernas	atuendo	atuendo_sumicio	-	-	1	1	1	todas	viene con el uniforme (Atuendos)
 atuendo_verde	inicial	atuendo_verde	-	-	1	1	1	todas	se tiene desde el principio (Atuendos: `inicial`)
+odre_rocio	receta	-	sintesis	-	1	1	1	todas	30/11: recetas.tsv; raíz hinchada + musgo de cueva
+piedra_repique	receta	-	sintesis	-	1	1	1	todas	30/11: recetas.tsv; mineral de veta + corteza
+ovillo_raices	receta	-	sintesis	-	1	1	1	todas	30/11: recetas.tsv; raíz hinchada + seda
+saquito_vendaval	receta	-	sintesis	-	1	1	1	todas	30/11: recetas.tsv; dos esporas + una pluma
+semilla_imantada	receta	-	sintesis	-	1	1	1	todas	30/11: recetas.tsv; raíz magnética + cristal cargado
 nenufar	recoger	nenufar	E	-	1	1	1	pantano	modelo shd_waterlily_patch_01 (Stylescape HD); solo en la orilla
 espadana	recoger	espadana	E	-	1	1	1	pantano	modelo shd_bulrush_02 (Stylescape HD)

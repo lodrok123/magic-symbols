@@ -1,0 +1,48 @@
+{
+  "fecha": "2026-12-03",
+  "laminas": [
+    {
+      "id": "lamina_01_receptores_agua",
+      "titulo": "Receptores de agua",
+      "ids": [
+        "pila_agua_ruinas",
+        "abrevadero_tronco",
+        "cuenco_estalagmita"
+      ],
+      "imagen": "laminas/lamina_01_receptores_agua_v1.png",
+      "origen": "Lámina existente, reutilizada"
+    },
+    {
+      "id": "lamina_02_losas_torno",
+      "titulo": "Losas y torno",
+      "ids": [
+        "losa_peso_grande",
+        "losa_pisar",
+        "torno_cuerda"
+      ],
+      "imagen": "laminas/lamina_02_losas_torno_v1.png",
+      "prompt_usado": "Use case: compositing. Arrange EXACTLY THREE supplied isolated fantasy game assets into ONE landscape reference sheet. Image 1 left: the large square weight plate with square incision and flat iron ring. Image 2 middle: smaller square pressure plate with EXACTLY TWO carved boot prints. Image 3 right: wooden rope winch held between two short stone supports with short rope end sticking up. Preserve each supplied design, geometry, material colors, incisions, orientation and proportions. Do not redesign any piece, assemble them, duplicate them or insert extra marks. One view of each, fully visible with ample transparent padding and wide transparent spaces. Genuine transparent background, no ground, captions, labels, numbers, water, shadows on background or aura. Match the original cool grey-lavender stone and muted wood and rope. Scale each complete object to read clearly; no physical scale implied. Exactly three separate objects in three columns.",
+      "herramienta": "image_gen integrada"
+    },
+    {
+      "id": "lamina_04_braseros",
+      "titulo": "Braseros de una, dos y tres muescas",
+      "ids": [
+        "brasero_pie_1_muesca",
+        "brasero_pie_2_muescas",
+        "brasero_pie_3_muescas"
+      ],
+      "imagen": "laminas/lamina_04_braseros_v1.png",
+      "origen": "Lámina existente, reutilizada"
+    },
+    {
+      "id": "lamina_04_campana",
+      "titulo": "Campana restante",
+      "ids": [
+        "campana_portico"
+      ],
+      "imagen": "laminas/lamina_04_campana_v1.png",
+      "origen": "Copia del PNG individual existente"
+    }
+  ]
+}

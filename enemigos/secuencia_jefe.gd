@@ -80,6 +80,7 @@ var boca_principal: Vector3 = Vector3.ZERO         ## centro (en el suelo) de la
 var luces_verja: Array = []                        ## OmniLight3D de las bocas mientras están cerradas
 var _eventos: Array = []                        ## [s que faltan, Callable]: la verja escalonada y el matorral que la remata
 var cierre_activo: bool = false
+var _sonido_cierre_propio: bool = false
 var control_bloqueado: bool = false
 var en_combate: bool = false
 var _t: float = 0.0
@@ -201,8 +202,10 @@ func _disparar() -> void:
 
 ## Crujido (sonido + temblor), control bloqueado y enredaderas que cierran las bocas.
 func _crujido_y_cierre(fuerte: bool) -> void:
-	for s in SONIDOS_CRUJIDO:
-		Sfx3D.play(jefe, String(s[0]), float(s[1]) - (0.0 if fuerte else 4.0), float(s[2]))
+	_sonido_cierre_propio = bool(_llamar("seq_sonido_cierre", [fuerte]))
+	if not _sonido_cierre_propio:
+		for s in SONIDOS_CRUJIDO:
+			Sfx3D.play(jefe, String(s[0]), float(s[1]) - (0.0 if fuerte else 4.0), float(s[2]))
 	Sensacion3D.temblor_cuerpo_grande(jefe, TEMBLOR_CRUJIDO * (1.0 if fuerte else 0.6))
 	_bloquear_control(true)
 	_cerrar_bocas(not fuerte)
@@ -382,7 +385,8 @@ func _brota_raiz(pos: Vector3, hacia: Vector3, idx: int) -> void:
 	tw.tween_property(raiz, "position:y", y0, VERJA_BROTE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tw.parallel().tween_property(raiz, "scale", Vector3.ONE, VERJA_BROTE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	Sensacion3D.polvo(_maqueta, Vector3(pos.x, y0, pos.z), 0.5)
-	Sfx3D.play(raiz, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
+	if not _sonido_cierre_propio:
+		Sfx3D.play(raiz, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
 
 
 ## Modelo «raices»: el visual de las raíces del ataque del elemental (RaicesElemental3D, el que Pablo ya conoce de combate) usado SOLO como visual: un ramillete de puntas pardas que se dispara y se
@@ -395,7 +399,8 @@ func _brota_raices_ataque(pos: Vector3, idx: int) -> void:
 	r.brotar(99999.0)
 	raices_verja.append(r)
 	Sensacion3D.polvo(_maqueta, Vector3(pos.x, y, pos.z), 0.5)
-	Sfx3D.play(r, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
+	if not _sonido_cierre_propio:
+		Sfx3D.play(r, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
 
 
 ## Modelo «enredadera»: tallos (Enredadera3D de siempre, verdes y alargadas) que brotan escalonados; inmunes al fuego y sin colisión. Al abrirse se deshacen solas.
@@ -411,7 +416,8 @@ func _brota_enredadera_verja(pos: Vector3, idx: int) -> void:
 	e.brotar()
 	raices_verja.append(e)
 	Sensacion3D.polvo(_maqueta, e.position, 0.5)
-	Sfx3D.play(e, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
+	if not _sonido_cierre_propio:
+		Sfx3D.play(e, "impacto_suelo", -9.0, 1.1 + 0.03 * float(idx))
 
 
 func _pasar_a_aparicion() -> void:

@@ -101,7 +101,7 @@ func _datos() -> void:
 		if not hay:
 			sin_receta.append(id)
 	_ok("1 todos tienen receta", sin_receta.is_empty(), str(sin_receta))
-	_ok("1 los siete lanzables (4 de la primera tanda y 3 de la segunda) no entran en la R; los bebibles nuevos sí", Objetos.LANZABLES.size() == 7 and not Objetos.CONSUMIBLES.has("bomba_resina")
+	_ok("1 los doce lanzables no entran en la R; los bebibles nuevos sí", Objetos.LANZABLES.size() == 12 and not Objetos.CONSUMIBLES.has("bomba_resina")
 		and Objetos.CONSUMIBLES.has("pocion_mayor") and Objetos.CONSUMIBLES.has("savia_aislante") and Objetos.CONSUMIBLES.has("elixir_filtro"), str(Objetos.LANZABLES))
 	_ok("1 en la bolsa, los lanzables van con las pociones", Objetos.categoria("bola_helada") == "pociones")
 

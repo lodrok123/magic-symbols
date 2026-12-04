@@ -182,6 +182,39 @@ func _initialize() -> void:
 				zona = nombres_zona.find(String(r["nombre"]))
 				break
 		(tris_zona[zona] as Array).append(t)
+	# 3/12: `espinilla` (jugadora_intermedia, decisión de Pablo «Sí, con espinilla corta»): la prenda se encaja y se parte en zonas sobre el cuerpo SIN acortar
+	# (jugadora_intermedia_encaje.glb, donde están medidas las alturas de las configs y de las zonas) y aquí se acorta como el cuerpo del juego.
+	# La misma cuenta que herramientas/rig/espinilla_intermedia.py.
+	# 3/12: `muslos` (decisión de Pablo «Sí, ×1,20 y ×1,06»): muslos y cadera más anchos con el mismo campo que el cuerpo (herramientas/rig/muslos_intermedia.py),
+	# ANTES de acortar (el campo está medido en el cuerpo sin acortar). Las mangas y lo que pesa en el brazo no se mueve.
+	if a.has("muslos"):
+		var es_brazo: Array = []
+		for h in huesos:
+			es_brazo.append(String(h).contains("Arm") or String(h).contains("Hand"))
+		var movidos := 0
+		for i in pos.size():
+			var brazo := 0.0
+			for j in 4:
+				if bool(es_brazo[int(jn[i][j])]):
+					brazo += float(pe[i][j])
+			# json: [x, alto, −y de Blender] a 1,7 -> Blender a alto 1,0
+			var x: float = float(pos[i][0]) / ESPINILLA_ALTO
+			var yb: float = -float(pos[i][2]) / ESPINILLA_ALTO
+			var z: float = float(pos[i][1]) / ESPINILLA_ALTO
+			var q: Vector2 = _ensanchar_muslos(x, yb, z, brazo)
+			if absf(q.x - x) > 1e-7 or absf(q.y - yb) > 1e-7:
+				pos[i] = [q.x * ESPINILLA_ALTO, pos[i][1], -q.y * ESPINILLA_ALTO]
+				movidos += 1
+		print("MUSLOS: %d vértices movidos" % movidos)
+	if a.has("espinilla"):
+		var cambiados := 0
+		for i in pos.size():
+			var y0: float = float(pos[i][1])
+			var y1: float = _acortar_espinilla(y0)
+			if y1 != y0:
+				pos[i] = [pos[i][0], y1, pos[i][2]]
+				cambiados += 1
+		print("ESPINILLA: %d vértices acortados" % cambiados)
 	var mat := StandardMaterial3D.new()
 	var malla := ArrayMesh.new()
 	var zonas_hechas: Array = []
@@ -264,6 +297,78 @@ func _initialize() -> void:
 		err = doc.write_to_filesystem(estado, a[2])
 	print("EXPORTADO %s (err %d): %d vértices, %d triángulos, %d huesos con peso" % [a[2], err, pos.size(), idx.size() / 3, huesos.size()])
 	quit(0 if err == OK else 1)
+
+
+## Espinilla corta de jugadora_intermedia (alturas del GLB, 1,7 de alto): copia de herramientas/rig/espinilla_intermedia.py, acortar().
+const ESPINILLA_ALTO: float = 1.7
+const ESPINILLA_TOBILLO: float = 0.09
+const ESPINILLA_RODILLA: float = 0.32
+const ESPINILLA_ACORTE: float = 0.03
+
+
+static func _acortar_espinilla(y: float) -> float:
+	var a: float = ESPINILLA_TOBILLO * ESPINILLA_ALTO
+	var k: float = ESPINILLA_RODILLA * ESPINILLA_ALTO
+	var d: float = ESPINILLA_ACORTE * ESPINILLA_ALTO
+	if y <= a:
+		return y
+	if y >= k:
+		return y - d
+	return a + (y - a) * (k - d - a) / (k - a)
+
+
+## Muslos ×1,20 y cadera ×1,06 de jugadora_intermedia: copia de herramientas/rig/muslos_intermedia.py, ensanchar() (Blender a alto 1,0, mirando a −Y).
+const MUSLOS_G: Array = [[0.31, 1.0], [0.39, 1.20], [0.45, 1.20], [0.53, 1.0]]
+const MUSLOS_H: Array = [[0.42, 1.0], [0.50, 1.06], [0.54, 1.06], [0.62, 1.0]]
+const MUSLOS_CADERA: Vector3 = Vector3(0.052, -0.011, 0.525)
+const MUSLOS_RODILLA: Vector3 = Vector3(0.068, 0.004, 0.320)
+const MUSLOS_DENTRO: float = 0.3
+const MUSLOS_R0: float = 0.05
+const MUSLOS_DESVANECE: float = 0.06
+const MUSLOS_CINTURA: Array = [[0.544, 1.0], [0.602, 1.15], [0.661, 1.15], [0.728, 1.0]]      ## 3/12: cintura ×1,15 (decisión de Pablo)
+const MUSLOS_FONDO_CINTURA: float = 0.4
+
+
+static func _suave01(t: float) -> float:
+	t = clampf(t, 0.0, 1.0)
+	return t * t * (3.0 - 2.0 * t)
+
+
+static func _rampa_muslos(z: float, puntos: Array) -> float:
+	if z <= float(puntos[0][0]):
+		return float(puntos[0][1])
+	for k in range(puntos.size() - 1):
+		var za: float = float(puntos[k][0])
+		var zb: float = float(puntos[k + 1][0])
+		if z <= zb:
+			var va: float = float(puntos[k][1])
+			return va + (float(puntos[k + 1][1]) - va) * _suave01((z - za) / (zb - za))
+	return float(puntos[-1][1])
+
+
+static func _ensanchar_muslos(x: float, y: float, z: float, peso_brazo: float) -> Vector2:
+	var f: float = 1.0 - _suave01(peso_brazo / 0.2)
+	if f <= 0.0:
+		return Vector2(x, y)
+	var g: float = _rampa_muslos(z, MUSLOS_G)
+	if g != 1.0:
+		var lado: float = 1.0 if x >= 0.0 else -1.0
+		var t: float = (z - MUSLOS_RODILLA.z) / (MUSLOS_CADERA.z - MUSLOS_RODILLA.z)
+		var ex: float = lado * (MUSLOS_RODILLA.x + (MUSLOS_CADERA.x - MUSLOS_RODILLA.x) * t)
+		var ey: float = MUSLOS_RODILLA.y + (MUSLOS_CADERA.y - MUSLOS_RODILLA.y) * t
+		var dx: float = x - ex
+		var dy: float = y - ey
+		var r: float = sqrt(dx * dx + dy * dy)
+		if r > 1e-6:
+			var d: float = (g - 1.0) * minf(r, MUSLOS_R0) * (1.0 - _suave01((r - MUSLOS_R0) / MUSLOS_DESVANECE))
+			var k_dentro: float = MUSLOS_DENTRO if dx * lado < 0.0 else 1.0
+			x += dx / r * d * k_dentro * f
+			y += dy / r * d * f
+	var h: float = _rampa_muslos(z, MUSLOS_H)
+	var c: float = _rampa_muslos(z, MUSLOS_CINTURA)
+	x *= (1.0 + (h - 1.0) * f) * (1.0 + (c - 1.0) * f)
+	y *= 1.0 + (c - 1.0) * MUSLOS_FONDO_CINTURA * f
+	return Vector2(x, y)
 
 
 ## ¿Está el punto `p` (espacio de la base) tapado según la máscara? El lado (delante = z positiva) lo decide `z_lado` (el centro del triángulo), para que

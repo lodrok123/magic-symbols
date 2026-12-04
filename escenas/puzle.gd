@@ -20,6 +20,9 @@ extends Node
 ## (`celdas=4,10..4,12+1,12..2,12`). Booleanos: si | no (también true/false, 1/0).
 ##
 ## PIEZAS (tipo → claves, entre paréntesis el valor por defecto) y qué clase de `objetos/` es:
+##   baba       seca=si|no (no)                                                     MaterialPuzle: calor seca (4 -> 3 sólido + 1 vapor), tierra rompe. No solidifica con ocupantes. Señales seca/rota/cambio; condiciones seca/rota.
+##   condensador agua=<u³> (8) capacidad=<u³> (6)                                   MaterialPuzle: calor evapora de su reserva, frío llena receptor sin consumir sobrante. Señales lleno/cambio; condición lleno.
+##   liquidos   agua=<u³> (1) aceite=<u³> (1) salmuera=<u³> (1)                     MaterialPuzle: agua añade (capacidad 8); viento extrae 1 por arriba hacia recipientes conservados. Señales separado/cambio; condición separado (aceite recogido >= 1).
 ##   coca       pozas=<lista> (obligatoria)  bajio=<casilla> (la propia x,y)  vida=<n> (150)  huecos=<lista> (ninguno: casillas de agua del suelo por donde da el coletazo; tapadas, se hace daño)   Coca3D (27/11, prototipo de primitivas): serpiente de agua; emerge por las `pozas` libres (agua sin sólido encima), echa un chorro
 ##              con aviso y, si todas se tapan, sale por el `bajio` y queda varada: con la runa encendida recibe daño de todo. No muere: a vida 0 se calma. Señales `calmada`, `emerge`, `chorro`, `varada`
 ##   pulsador   modo=magia|agua|presencia (magia)  rearme=<s> (0)  modelo=cueva          Pulsador3D: botón, pulsador de agua o placa (modelo=cueva: la placa de piedra de la Cueva)
@@ -40,6 +43,8 @@ extends Node
 ##                                                                                   profundidad; `fijo=<u>` mantiene ese nivel (un desagüe);
 ##                                                                                   `fijo=si` lo mantiene en `nivel`
 ##              26/11 `fondo=<u>`: sube el fondo de la simulación (no el dibujo): abierta a otra cuenca de fondo normal, se le vacía ENTERA (la presa)
+##              2/12 `estable=si` (+ `tau=<s>`, 0.4): VASO ESTABLE (AguaSim3D.vaso_estable): el recipiente de la cuenca (sus paredes/bordes y su rebose) mantiene el nivel PLANO: sube al instante al echarle
+##              agua (sin esperar a que se reparta; el tiempo de llenado deja de crecer con el ancho). `tau` = lo deprisa que sigue la mezcla. No vale con `fijo`. Apagado por defecto; ver AguaSim3D.
 ##   manantial  caudal=<u³/s> (0.5)  volumen=<u³> (0 = infinito)  rampa (si)  inicia (si)  celdas=<lista>
 ##              En x,y echa agua. `rampa=si`: arranque suave de ReaccionesAgua3D.ARRANQUE_CAUCE (abre también las `celdas`; x,y va la primera);
 ##              `rampa=no`: echa el caudal de golpe. `inicia=no`: espera a la acción `abrir_cauce`. `sin_piedra=si` (24/10): no dibuja la pieza de canal de ruinas de
@@ -354,6 +359,7 @@ extends Node
 signal aviso_nuevo(texto: String)
 
 const SENAL_DEFECTO: Dictionary = {
+	"baba": "seca", "condensador": "lleno", "liquidos": "separado",
 	"pulsador": "pulsado", "compuerta": "abierta", "nivel": "alcanzado", "molino": "girando", "nexo": "conduce", "barril": "explota",
 	"puerta": "abierta", "totem": "activado", "tinaja": "agua_llega", "emisor": "descarga",
 	"brasero": "encendido", "contador": "todos", "cuerda": "rota", "seto": "consumido",
@@ -371,6 +377,9 @@ const SENAL_DEFECTO: Dictionary = {
 }
 ## Señal de usuario → [señal de Godot, cuántos argumentos trae, filtro]: un filtro `true`/`false` deja pasar solo ese valor del primer argumento.
 const SENALES: Dictionary = {
+	"baba": {"seca":["secada",0,null],"rota":["rota",0,null],"cambio":["cambio",0,null]},
+	"condensador": {"lleno":["llenado",0,null],"cambio":["cambio",0,null]},
+	"liquidos": {"separado":["separado",0,null],"cambio":["cambio",0,null]},
 	"pulsador": {"pulsado": ["pulsado", 1, null], "soltado": ["soltado", 0, null]},
 	"compuerta": {"abierta": ["cambio", 1, true], "cerrada": ["cambio", 1, false]},
 	"nivel": {"alcanzado": ["nivel_alcanzado", 1, true], "perdido": ["nivel_alcanzado", 1, false]},
@@ -440,6 +449,9 @@ const SENALES: Dictionary = {
 	"nenufar": {"recogida": ["recogido", 1, null]}, "espadana": {"recogida": ["recogido", 1, null]},
 }
 const CONDICIONES: Dictionary = {
+	"baba": {"seca":["esta_seca",true],"rota":["esta_rota",true]},
+	"condensador": {"lleno":["esta_lleno",true]},
+	"liquidos": {"separado":["esta_separado",true]},
 	"bancal": {"germinado": ["germinado", true], "pendiente": ["germinado", false]},
 	"compuerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false]},
 	"puerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false]},
@@ -553,7 +565,7 @@ const CLAVES: Dictionary = {
 	"nexo": {},
 	"puerta": {"modelo": "s:llave|reja", "giro": "f", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag"},
 	"emisor": {},
-	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b"},
+	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f"},
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
 	"tinaja": {"canal": "celdas"},
 	"totem": {},
@@ -581,6 +593,9 @@ const CLAVES: Dictionary = {
 	"bayas": {"coge_si": "expr", "rebrota": "f"}, "helecho": {"coge_si": "expr", "rebrota": "f"}, "flor_silvestre": {"coge_si": "expr", "rebrota": "f"},
 	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
 	"colmena": {},
+	"baba": {"seca":"b"},
+	"condensador": {"agua":"f","capacidad":"f"},
+	"liquidos": {"agua":"f","aceite":"f","salmuera":"f"},
 	"bancal": {"flag": "flag", "modelo": "s:tocon|surco", "dir": "s:n|e|s|o"},
 	"nube_veneno": {"vida": "f", "radio": "f"},
 	"respiradero": {"cada": "f", "vida": "f", "radio": "f", "crece": "f", "dir": "s:n|e|s|o", "desfase": "f", "agua": "b", "quema": "f", "arde": "f"},
@@ -605,7 +620,7 @@ const CLAVES: Dictionary = {
 	"pared_hueca": {"flag": "flag", "mira": "s:n|e|s|o"},
 	"jarron": {"botin": "botin", "cantidad": "f", "alto": "b", "celdas": "celdas", "modelo": "s:caja|jarron|anfora_asas_a|anfora_asas_b"},
 	"caja": {"botin": "botin", "cantidad": "f", "pequena": "b", "celdas": "celdas"},
-	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b"},
+	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre"},
 	"entrada": {"mira": "s:n|e|s|o"},
 	"guardian": {"en": "celdas", "cada": "f", "elemento": "s:fuego|agua|hielo|tierra|rayo|viento", "cerca": "f", "roto": "b"},
 	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos", "tendido_si": "expr", "dir": "s:n|e|s|o"},
@@ -3161,6 +3176,12 @@ func _crear(pz: Pieza) -> void:
 		if not _casilla_valida(pz, c as Vector2i):
 			return
 	match pz.tipo:
+		"baba", "condensador", "liquidos":
+			var material = preload("res://objetos/material_puzle_3d.gd").new()
+			material.name=pz.id
+			material.preparar(pz.celda,nivel,pz.id,pz.tipo,pz.p)
+			cont.add_child(material)
+			pz.nodo=material
 		"bancal":
 			var material: String = Terreno3D.estados.material_de(pz.celda)
 			if material not in ["tierra", "arena"]:
@@ -3331,6 +3352,7 @@ func _crear(pz: Pieza) -> void:
 				return
 			var sa := SalidaNivel3D.new()
 			sa.name = pz.id
+			sa.rotulo=String(pz.p.get("rotulo",""))
 			sa.preparar(pz.p.get("celdas", [pz.celda]), destino, String(pz.p.get("modo", SalidaNivel3D.MODO_PISAR)), bool(pz.p.get("marca", true)), mundo as Node)
 			cont.add_child(sa)
 			pz.nodo = sa
@@ -3412,6 +3434,9 @@ func _crear(pz: Pieza) -> void:
 						Terreno3D.agua_sim.fijar_nivel(c as Vector2i, _fondo(c as Vector2i) + prof)
 			if bool(pz.p.get("bordes", false)):
 				_poner_bordes(celdas)
+			if bool(pz.p.get("estable", false)) and not celdas.is_empty():
+				# 2/12: vaso estable (AguaSim3D.vaso_estable). Va al final: la región se calcula con las paredes y el fondo ya puestos (y se recalcula sola si cambian).
+				Terreno3D.agua_sim.vaso_estable(celdas[0] as Vector2i, true, float(pz.p.get("tau", AguaSim3D.VASO_TAU)))
 		"manantial":
 			if bool(pz.p.get("sin_piedra", false)):
 				_ocultar_piedra_canal(celdas, cont)
@@ -3797,6 +3822,16 @@ func _crear(pz: Pieza) -> void:
 					_avisar_pieza(pz, "no hay un brasero en %s (la secuencia pide braseros: letra «T»)" % (c_sq as Vector2i))
 					return
 				lista_sq.append(o_sq)
+			if bool(pz.p.get("muescas", false)):
+				# 3/12 (activadores legibles): el orden A LA VISTA: cada brasero lleva en el pie tantas muescas como su turno (1, 2, 3;
+				# arte/meshy/activadores/piezas/brasero_muescas_N). Sin el GLB, el brasero se queda como estaba.
+				for i_sq in range(mini(lista_sq.size(), 3)):
+					var pie_sq: Node3D = Pulsador3D.activador("brasero_muescas_%d" % (i_sq + 1))
+					if pie_sq != null:
+						var envol_sq := Node3D.new()
+						envol_sq.add_child(pie_sq)
+						Pulsador3D.encajar(pie_sq, 0.95)
+						(lista_sq[i_sq] as Reactivo3D).cambiar_visual(envol_sq, [1.02, 0.6, 0.15, 1.15])
 			var sq := SecuenciaBraseros3D.new()
 			sq.name = pz.id
 			sq.preparar(lista_sq, pz.p["de"], String(pz.p.get("flag", "")))
@@ -3822,16 +3857,6 @@ func _crear(pz: Pieza) -> void:
 			pr.preparar(pz.celda, String(pz.p.get("dir", PrismaPulso3D.DIR_DEFECTO)), mundo as Node)
 			cont.add_child(pr)
 			pz.nodo = pr
-			if bool(pz.p.get("muescas", false)):
-				# 3/12 (activadores legibles): el orden A LA VISTA: cada brasero lleva en el pie tantas muescas como su turno (1, 2, 3;
-				# arte/meshy/activadores/piezas/brasero_muescas_N). Sin el GLB, el brasero se queda como estaba.
-				for i_sq in range(mini(lista_sq.size(), 3)):
-					var pie_sq: Node3D = Pulsador3D.activador("brasero_muescas_%d" % (i_sq + 1))
-					if pie_sq != null:
-						var envol_sq := Node3D.new()
-						envol_sq.add_child(pie_sq)
-						Pulsador3D.encajar(pie_sq, 0.95)
-						(lista_sq[i_sq] as Reactivo3D).cambiar_visual(envol_sq, [1.02, 0.6, 0.15, 1.15])
 		"decorado":
 			# 24/10 (tercera tanda): una pieza de adorno sin mecánica (la geoda de C3, las estalagmitas de C4…): solo el modelo, en su casilla, a ras de suelo. No bloquea.
 			var modelo_dec: String = String(pz.p["modelo"]) if pz.p.has("modelo") else ""

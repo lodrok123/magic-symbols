@@ -44,7 +44,7 @@ func _initialize() -> void:
 func _carga() -> void:
 	BD.recargar()
 	_ok("1 las siete tablas cargan sin filas mal formadas", BD.errores().is_empty(), str(BD.errores()))
-	_ok("1 objetos: 105 filas", BD.objetos().size() == 105, str(BD.objetos().size()))      # 10/11: +11 de la primera tanda; 11/11: +2 (pelaje, garra), +4 piezas de mejora y +3 lanzables de la segunda tanda; 11-12/11: +1 piernas, +4 prendas (verde, loberno: túnica de una pieza y mallas) y +3 atuendos
+	_ok("1 objetos: 113 filas", BD.objetos().size() == 113, str(BD.objetos().size()))      # 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña
 	_ok("1 las demás tablas no están vacías", not BD.fuentes().is_empty() and not BD.recetas().is_empty() and not BD.mejoras().is_empty()
 		and not BD.estados_mundo().is_empty() and not BD.tabla("goblin").is_empty() and not BD.reactivos("arbol").is_empty())
 	var pocion: Dictionary = BD.objeto("pocion")
@@ -181,7 +181,7 @@ func _compatibilidad() -> void:
 		if not (d["color"] is Color) or d.has("calidad") != (id in ["nucleo_eco", "geoda_resonante"]):
 			claves_mal.append(id + " color/calidad")
 	_ok("4 cada entrada conserva nombre, desc, color, forma y gana categoria, etiquetas, potencia, pila, uso, modelo, zona", claves_mal.is_empty(), str(claves_mal))
-	_ok("4 `usos` solo en los 8 que ya los tenían", _con_usos() == ["balsamo_protector", "baya", "helecho", "infusion_brezo", "lavanda", "nucleo_eco", "pocion", "tonico_tinta"], str(_con_usos()))
+	_ok("4 `usos` conserva los 8 anteriores y añade los cinco lanzables", _con_usos() == ["balsamo_protector", "baya", "helecho", "infusion_brezo", "lavanda", "nucleo_eco", "odre_rocio", "ovillo_raices", "piedra_repique", "pocion", "saquito_vendaval", "semilla_imantada", "tonico_tinta"], str(_con_usos()))
 	_ok("4 PLANTAS.seta igual que antes", Objetos.PLANTAS["seta"] == {"base": "seta", "tabla": {"rayo": "seta_electrificada", "fuego": "seta_asada", "hielo": "seta_helada",
 		"agua": "seta_humeda", "viento": "esporas"}}, str(Objetos.PLANTAS["seta"]))
 	_ok("4 PLANTAS.flor igual que antes", Objetos.PLANTAS["flor"] == {"base": "flor_luna", "tabla": {"fuego": "flor_ardiente", "agua": "flor_rocio", "rayo": "flor_chispa",
@@ -191,7 +191,8 @@ func _compatibilidad() -> void:
 	_ok("4 PLANTAS.alga igual que antes (la reacción de la charca electrificada espera a su fase)", Objetos.PLANTAS["alga"] == {"base": "alga_cueva", "tabla": {"fuego": "alga_seca"}}, str(Objetos.PLANTAS["alga"]))
 	_ok("4 PLANTAS nuevas: musgo, helecho de cueva y seta pálida, con base y sin tabla", Objetos.PLANTAS["musgo"] == {"base": "musgo_cueva", "tabla": {}}
 		and Objetos.PLANTAS["helecho_cueva"] == {"base": "helecho_cueva", "tabla": {}} and Objetos.PLANTAS["seta_palida"] == {"base": "seta_palida", "tabla": {}}
-		and Objetos.PLANTAS.size() == 12 and Objetos.PLANTAS["lavanda"]["base"] == "lavanda" and Objetos.PLANTAS["bayas"]["base"] == "baya", str(Objetos.PLANTAS.keys()))
+		and Objetos.PLANTAS.size() == 14 and Objetos.PLANTAS["lavanda"]["base"] == "lavanda" and Objetos.PLANTAS["bayas"]["base"] == "baya"
+		and Objetos.PLANTAS["nenufar"] == {"base": "nenufar", "tabla": {}} and Objetos.PLANTAS["espadana"] == {"base": "espadana", "tabla": {}}, str(Objetos.PLANTAS.keys()))      # 3/12: +nenúfar y espadaña (pantano)
 	_ok("4 seta resonante conecta viento e hielo desde fuentes.tsv", Objetos.PLANTAS["seta_resonante"] == {"base":"seta_resonante","tabla":{"viento":"esporas_luminosas","hielo":"seta_cristalizada"}})
 	_ok("4 MINERALES igual que antes", Objetos.MINERALES == {"veta": {"via": "tierra", "golpes": 1, "da": "mineral_veta"},
 		"cristal_resonante": {"via": "golpe", "golpes": 2, "da": "esquirla_cristal"}, "jarron": {"via": "romper", "golpes": 1, "da": "esquirla_cristal"}}, str(Objetos.MINERALES))

@@ -72,6 +72,9 @@ var _restos: Array = []               ## MeshInstance3D de los restos (solo vari
 ## 1/12 (Pablo, presentación de jefe): las enredaderas que CIERRAN las bocas de la arena no pueden arder mientras viva el jefe. Con esto en true `quemar()` no hace nada (el fuego las atraviesa);
 ## solo `deshacer()` las quita. Las enredaderas de siempre lo llevan en false y no cambian.
 var inmune_fuego: bool = false
+## Solo las defensas conjuradas por el elemental usan estas aprobaciones.
+var sfx_elemental: bool = false
+var sfx_elemental_db: float = 0.0
 
 
 ## `fx`: el Vfx3D para las llamas (opcional). `variante`: "" = la enredadera normal; "espinosa" = la grande con espinas y restos
@@ -139,6 +142,8 @@ func brotar() -> void:
 	if fase != Fase.OCULTA or _viva == null:
 		return
 	fase = Fase.BROTANDO
+	if sfx_elemental:
+		Sfx3D.play(self, "elemental_enredadera_brote", sfx_elemental_db)
 	_viva.visible = true
 	var hundida: float = HUNDIDA * ancho
 	(_viva.get_parent() as Node3D).position.y = -hundida
@@ -184,6 +189,8 @@ func quemar() -> void:
 func deshacer() -> void:
 	if fase == Fase.DESHACIENDO or fase == Fase.DESHECHA or fase == Fase.OCULTA:
 		return
+	if sfx_elemental:
+		Sfx3D.play(self, "elemental_enredadera_fin", sfx_elemental_db)
 	if _tw != null:
 		_tw.kill()
 	if fase != Fase.QUEMADA and fase != Fase.ARDIENDO:

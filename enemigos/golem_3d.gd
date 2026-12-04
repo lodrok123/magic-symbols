@@ -331,12 +331,12 @@ func recibir_golpe_cuerpo(dir: Vector3, dano: float, _fuerza: float, _factor_esc
 
 ## «Piedra»: el golpe no hace nada. Como mucho un rótulo y un golpe seco cada PAUSA_TEXTO s.
 func _piedra(dir: Vector3 = Vector3.ZERO) -> void:
+	Sfx3D.play(self, "golpe_piedra")     # variantes aprobadas; el silencio entre rótulos no silencia los golpes
 	if _t_texto > 0.0:
 		return
 	_t_texto = PAUSA_TEXTO
 	iniciar_destello("piedra", false)                     # tarea H: destello gris corto
 	texto("Piedra", COLOR_PIEDRA, 0.28)
-	Sfx3D.play(self, "escudo_golpe")
 	if dir.length() > 0.01:
 		_impacto_visual("", false, dir)
 

@@ -1,0 +1,30 @@
+TÚNICA Y CAPELINA CAMPANA — CONCEPTS V1
+Generación: image_gen integrada.
+Base de proporción/pose: ../jugadora_intermedia_base_descalza_v1.png.
+Referencia de estilo disponible: docs/capturas/lab_jugadora/postura_elfa.png. Es una captura de la protagonista antigua, no una referencia exacta de las mangas de campana; el diseño de mangas se define por el texto del usuario.
+Botas/pantalón: ../jugadora_intermedia_vestuario_v1/01_base_vestida.png.
+Las prendas aisladas mantienen aproximadamente el encuadre y escala de la imagen vestida. No se ha generado ni validado aún ninguna malla 3D.
+
+01_tunica_campana_puesta.png
+Same character, same proportions and exactly the same A-pose as the first reference image, wearing ONE garment in the style and colors of the second reference image: an olive-green ROBE-TUNIC with very wide bell sleeves that end at the wrists, each sleeve with two cream bands near the cuff; open at the front below the belt showing a cream underskirt panel; cream trim along all edges; a brown leather belt with a small round buckle and one small pouch on her right hip. PROPORTIONS OF THE GARMENT: short bodice, the distance from the shoulder to the belt is about the same as the shoulder width; the belt sits exactly at the natural waist; the skirt ends at mid-thigh, well above the knees. No hood, no capelet, no cloak. Bare head with her hair, bare hands, the same boots and trousers as the reference. Full body, front view, plain light grey background, soft even lighting.
+
+Reference roles: image 1 sets EXACT face, hair, body proportions, pose and framing; image 2 supplies ONLY olive/cream medieval woodland clothing style, never pose or chibi proportions; image 3 supplies ONLY the olive fitted trousers and brown cuffed knee boots to wear underneath. The requested wide GREEN bell sleeves with TWO cream bands override the narrow white sleeves visible in other references. Shoulder-to-belt length about 1.9 times the waist semi-width; short compact torso, never lengthen body or bodice. Belt pouch on character's right (viewer left). Single front-view character, no panels or text.
+
+02_ropa_tunica_campana_sola.png
+The same olive-green robe-tunic with its belt and pouch alone, worn by an invisible body: same A-pose, same size and same position as the reference image, with NO head, NO hands, NO legs and NO skin. The neck, the two wide sleeve openings and the bottom are open and hollow, showing the inside of the fabric. Nothing else in the image. Front view, plain light grey background, soft even lighting.
+Remove trousers and boots completely too. Keep ONLY the robe-tunic, its attached cream underskirt front panel, brown belt, round buckle and right-hip pouch. Preserve exact short bodice, shoulder-to-belt length, sleeve length and bell width, cream cuff bands, ornamentation and skirt length. Do not recenter, resize or lengthen the garment. Leave former head, hands and legs areas empty gray. Hollow fabric interior, no mannequin, no hanger, no stand, no body silhouette in neck or cuffs, no text.
+
+03_capelina_campana_puesta.png
+Same character, same outfit and exactly the same A-pose as the reference image, now also wearing a short olive-green hooded CAPELET over the shoulders: it covers only the shoulders and ends above the elbows, cream trim along the edge, closed at the chest with a round wooden toggle and two short cream ribbons; the hood is UP, about the size of her head with her hair (not oversized), with a wide cream band around the face opening, her fringe and the side locks visible inside. Full body, front view, plain light grey background, soft even lighting.
+Keep the identical character face, hair, head/body proportions, pose, short-bodice olive tunic with wide bell sleeves and two cream cuff bands, belt with round buckle and right-hip pouch, cream front underskirt panel, trousers and boots. Hood is compact rounded, no long pointed tail, follows her head and bob with room inside; her pointed ears can be visible within the broad opening. Capelet stays separate from the robe-tunic, covers just shoulder tops and upper arms and ends before elbows. The two short cream ribbons hang next to the round WOODEN toggle at upper chest. No metal clasp. Do not resize or lengthen any body part or garment. Same framing. One character, no panels, no text.
+
+04_ropa_capelina_campana_sola.png
+The same hooded capelet alone, worn by an invisible body: same size and same position as the reference image, hood up and hollow, with NO head, NO hair, NO body and NO skin. Nothing else in the image. Front view, plain light grey background, soft even lighting.
+Keep ONLY the short olive hooded capelet, its wide cream band at the face opening, cream hem trim, round wooden toggle and TWO SHORT CREAM RIBBONS. Remove all ears, face, neck, hair, arms, bell sleeves, hands, robe-tunic, chest embroidery, belt, pouch, underskirt, trousers and boots. No fabric torso below the capelet, no green sleeves or tunic. Hood interior is hollow, showing dark olive fabric lining; capelet interior is hollow. Preserve EXACT garment scale, silhouette, camera framing and original position in upper portion of canvas; do not enlarge or center it on canvas. Empty gray space below garment. Compact rounded hood without pointed tail, same as reference. No mannequin, no hanger, no stand, no text, no panels.
+
+MESHY: ropa_tunica_campana (imagen 02)
+olive green robe tunic with wide bell sleeves, cream bands, brown belt with pouch, hollow clothing without a body, A-pose, game asset
+
+MESHY: ropa_capelina_campana (imagen 04)
+short olive green hooded capelet with cream trim and wooden toggle, hood up, hollow clothing without a body, game asset
+

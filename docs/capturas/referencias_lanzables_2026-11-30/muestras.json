@@ -1,0 +1,22 @@
+[
+	{
+		"descripcion": "Bocanadas, expansión y erosión del vapor del juego",
+		"id": "humo",
+		"nombre": "Humo · sistema de vapor existente"
+	},
+	{
+		"descripcion": "Núcleo, estela, salpicadura y gas bajo",
+		"id": "veneno_bola",
+		"nombre": "Veneno · proyectil e impacto"
+	},
+	{
+		"descripcion": "Golpe radial, bocanadas y restos tóxicos",
+		"id": "veneno_chaman",
+		"nombre": "Chamán · explosión desde un punto"
+	},
+	{
+		"descripcion": "Avance por el suelo, enroscado y retirada",
+		"id": "raices_blender",
+		"nombre": "Raíces · crecimiento desde Blender"
+	}
+]

@@ -1,0 +1,78 @@
+########################################################
+########################################################
+########################################################
+########################################################
+########################################################
+########################################################
+########################################################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################............#########################
+###################g#####g##############################
+########............#............#######################
+########............#............#######################
+########............####################################
+########............##ccccccccccc#######################
+########............##ccccccccccc#######################
+########............g............#######################
+########............#............#######################
+########............#............#######################
+########............#............#######################
+########............#............#######################
+########............#............#######################
+########............#............#######################
+##########################g#############################
+#####################.............######################
+#########ccccccccccc#.............######################
+#########ccccccccccc#.............######################
+########............#.............######################
+########............#.............######################
+########............g......S......######################
+########............#.............######################
+########............#.............######################
+########............#.............######################
+########............#.............######################
+########............#.............######################
+########............#.............######################
+########################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «PtVasoEstable», 56 × 46, algoritmo «pagina», semilla 2.
+;  5 salas, 5 puertas, 0 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtVasoEstable.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":46,"ancho":56,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":12,"lado_min":12,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":5,"nombre":"PtVasoEstable","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":2,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 1>lab_vaso_ancho 4>lab_vaso_ancho_estable
+;
+; zona 1,1..54,44 cueva mezcla=0.8 rotulo=PtVasoEstable
+;
+; camara 21,33..33,44
+; camara 21,20..32,31
+; camara 8,20..19,31
+; camara 19,7..30,18
+; camara 8,34..19,44
+;
+; pieza inicio entrada 27 38
+; pieza cat1_vaso cuenca 22 23 celdas=22,23..32,24
+; pieza cat1_manantial manantial 22 23 caudal=2 volumen=0 rampa=no inicia=no
+; pieza cat1_nivel nivel 32 24 objetivo=0.3
+; pieza cat1_riego pulsador 22 25 modo=agua rearme=2
+; puzle cat1_llena cuando=cat1_riego.pulsado hace=cat1_manantial.abrir_cauce(2,80)
+; pieza cat1_cofre cofre 26 25 aparece_si=cat1_nivel.alcanzado abierto=ptvasoestable.cat1.cofre da=oro:5
+; pieza cat2_vaso cuenca 9 34 celdas=9,34..19,35 estable=si
+; pieza cat2_manantial manantial 9 34 caudal=2 volumen=0 rampa=no inicia=no
+; pieza cat2_nivel nivel 19 35 objetivo=0.3
+; pieza cat2_riego pulsador 9 36 modo=agua rearme=2
+; puzle cat2_llena cuando=cat2_riego.pulsado hace=cat2_manantial.abrir_cauce(2,80)
+; pieza cat2_cofre cofre 13 36 aparece_si=cat2_nivel.alcanzado abierto=ptvasoestable.cat2.cofre da=oro:5
+; zona 21,20..32,31 cueva mezcla=0.5 nombre=pt_lab_vaso_ancho rotulo=1._Ensayo_llenar_el_vaso_ancho_agua_de_siempre
+; zona 8,33..19,44 cueva mezcla=0.5 nombre=pt_lab_vaso_ancho_estable rotulo=2._Ensayo_llenar_el_vaso_ancho_vaso_estable

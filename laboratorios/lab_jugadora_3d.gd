@@ -19,7 +19,7 @@ extends Node3D
 ## Teclas: 1-5 cámara · Espacio pausa · V velocidad · ←/→ fotograma · ↑/↓ clip · U siguiente UAL · F fuente · S esqueleto · M marcar cabeza · R ropa · T atuendo · P postura de la elfa · -/+ cabeza · H cabeza del juego · rueda zoom · arrastrar orbita
 ## Abrir: laboratorios/LabJugadora3D.tscn y F6.
 
-const ID: String = "jugadora_base"
+const ID: String = "jugadora_intermedia"
 const ALTO_JUEGO: float = 1.0                    ## u de juego (ALTO_PJ de PruebaTest2)
 const CABEZA_MIN: float = 0.6
 const CABEZA_MAX: float = 1.1

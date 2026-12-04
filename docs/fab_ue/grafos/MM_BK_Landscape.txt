@@ -1,0 +1,244 @@
+# /Game/PureNature_Meadows/Textures/MM_BK_Landscape
+two_sided=False blend=<BlendMode.BLEND_OPAQUE: 0> shading=<MaterialShadingModel.MSM_DEFAULT_LIT: 1>
+== MP_BASE_COLOR
+  LandscapeLayerBlend
+    <0>
+      TextureSampleParameter2D parameter_name=Grass01_a texture=T_Grass01_a
+        <0>
+          MaterialFunctionCall material_function=TextureVariation
+            <1>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Grass01_Tile default_value=1.0
+            <2>
+              ScalarParameter parameter_name=VarScale default_value=10.0
+            <3>
+              ScalarParameter parameter_name=VarLevels default_value=2.0
+            <6>
+              StaticBoolParameter parameter_name=Dither default_value=True
+    <1>
+      TextureSampleParameter2D parameter_name=Grass02_a texture=T_Grass02_a
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Grass02_Tile default_value=1.0
+    <2>
+      TextureSampleParameter2D parameter_name=GrassWheat_a texture=T_GrassWheat_a
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=GrassWheat_Tile default_value=1.0
+    <3>
+      TextureSampleParameter2D parameter_name=Mud01_a texture=T_Mud01_a
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Mud01_Tile default_value=1.0
+    <4>
+      TextureSampleParameter2D parameter_name=Mud02_a texture=T_Mud02_a
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Mud02_Tile default_value=1.0
+    <5>
+      TextureSampleParameter2D parameter_name=Sand01_a texture=T_Sand01_a
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Sand_Tile default_value=1.0
+== MP_ROUGHNESS
+  LandscapeLayerBlend
+    <0>
+      TextureSampleParameter2D parameter_name=Grass01_m texture=T_Grass01_m
+        <0>
+          MaterialFunctionCall material_function=TextureVariation
+            <1>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Grass01_Tile default_value=1.0
+            <2>
+              ScalarParameter parameter_name=VarScale default_value=10.0
+            <3>
+              ScalarParameter parameter_name=VarLevels default_value=2.0
+            <6>
+              StaticBoolParameter parameter_name=Dither default_value=True
+    <1>
+      OneMinus
+        <0>
+          TextureSampleParameter2D parameter_name=Grass02_m texture=T_Grass02_m
+            <0>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Grass02_Tile default_value=1.0
+    <2>
+      OneMinus
+        <0>
+          TextureSampleParameter2D parameter_name=GrassWheat_m texture=T_GrassWheat_m
+            <0>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=GrassWheat_Tile default_value=1.0
+    <3>
+      OneMinus
+        <0>
+          TextureSampleParameter2D parameter_name=Mud01_m texture=T_Mud01_m
+            <0>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Mud01_Tile default_value=1.0
+    <4>
+      OneMinus
+        <0>
+          TextureSampleParameter2D parameter_name=Mud02_m texture=T_Mud02_m
+            <0>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Mud02_Tile default_value=1.0
+    <5>
+      OneMinus
+        <0>
+          TextureSampleParameter2D parameter_name=Sand01_m texture=T_Sand01_m
+            <0>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Sand_Tile default_value=1.0
+== MP_NORMAL
+  LandscapeLayerBlend
+    <0>
+      TextureSampleParameter2D parameter_name=Grass01_n texture=T_Grass01_n
+        <0>
+          MaterialFunctionCall material_function=TextureVariation
+            <1>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Grass01_Tile default_value=1.0
+            <2>
+              ScalarParameter parameter_name=VarScale default_value=10.0
+            <3>
+              ScalarParameter parameter_name=VarLevels default_value=2.0
+            <6>
+              StaticBoolParameter parameter_name=Dither default_value=True
+    <1>
+      TextureSampleParameter2D parameter_name=Grass02_n texture=T_Grass02_n
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Grass02_Tile default_value=1.0
+    <2>
+      TextureSampleParameter2D parameter_name=GrassWheat_n texture=T_GrassWheat_n
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=GrassWheat_Tile default_value=1.0
+    <3>
+      TextureSampleParameter2D parameter_name=Mud01_n texture=T_Mud01_n
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Mud01_Tile default_value=1.0
+    <4>
+      TextureSampleParameter2D parameter_name=Mud02_n texture=T_Mud02_n
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Mud02_Tile default_value=1.0
+    <5>
+      TextureSampleParameter2D parameter_name=Sand01_n texture=T_Sand01_n
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Sand_Tile default_value=1.0
+== MP_AMBIENT_OCCLUSION
+  LandscapeLayerBlend
+    <0>
+      TextureSampleParameter2D parameter_name=Grass01_m texture=T_Grass01_m
+        <0>
+          MaterialFunctionCall material_function=TextureVariation
+            <1>
+              Multiply const_a=0.0 const_b=1.0
+                <0>
+                  LandscapeLayerCoords
+                <1>
+                  ScalarParameter parameter_name=Grass01_Tile default_value=1.0
+            <2>
+              ScalarParameter parameter_name=VarScale default_value=10.0
+            <3>
+              ScalarParameter parameter_name=VarLevels default_value=2.0
+            <6>
+              StaticBoolParameter parameter_name=Dither default_value=True
+    <1>
+      TextureSampleParameter2D parameter_name=Grass02_m texture=T_Grass02_m
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Grass02_Tile default_value=1.0
+    <2>
+      TextureSampleParameter2D parameter_name=GrassWheat_m texture=T_GrassWheat_m
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=GrassWheat_Tile default_value=1.0
+    <3>
+      TextureSampleParameter2D parameter_name=Mud01_m texture=T_Mud01_m
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Mud01_Tile default_value=1.0
+    <4>
+      TextureSampleParameter2D parameter_name=Mud02_m texture=T_Mud02_m
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Mud02_Tile default_value=1.0
+    <5>
+      TextureSampleParameter2D parameter_name=Sand01_m texture=T_Sand01_m
+        <0>
+          Multiply const_a=0.0 const_b=1.0
+            <0>
+              LandscapeLayerCoords
+            <1>
+              ScalarParameter parameter_name=Sand_Tile default_value=1.0

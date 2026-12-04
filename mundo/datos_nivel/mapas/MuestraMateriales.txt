@@ -1,0 +1,39 @@
+###############################
+#.........#.........#.........#
+#.........#.........#.........#
+#.........#.........#.........#
+#..~~~....#.........#.........#
+#..~~~....#.........#.........#
+#..~~~....#.........#.........#
+#.........#.........#.........#
+#.........#.........#####.#####
+#.........#.........#.........#
+#....ggggg#...ggggg.#..ggggg..#
+#....ggggg#...ggggg.#..ggggg..#
+#ggggggggggggggggggggggggggggg#
+#....ggggg#...ggggg.#..ggggg..#
+#..S......#.........#.........#
+#.........#.........#.........#
+#.........#.........#.........#
+#.........#.........#.........#
+###############################
+; Patio jugable de materiales. Motor, jugadora, libro, hechizos y guardado normales.
+; zona 1,1..9,17 bosque rotulo=La_baba_y_el_tapon
+; zona 11,1..19,17 bosque rotulo=El_vapor_recuperable
+; zona 21,1..29,17 bosque rotulo=Los_liquidos_por_capas
+; pieza desde_bosque entrada 3 14 mira=n
+; pieza volver_bosque salida 2 15 a=Bosque_02:regreso_materiales modo=usar rotulo=E_Volver_al_bosque
+; pieza baba baba 7 11
+; pieza tapon baba 5 9 seca=si
+; pieza condensador condensador 16 11 agua=6 capacidad=4
+; pieza decantador liquidos 25 11 agua=1 aceite=1 salmuera=1
+; pieza paso_baba puerta 10 12
+; pieza paso_vapor puerta 20 12
+; pieza paso_final puerta 25 8
+; pieza premio cofre 25 5 abierto=muestra.materiales.cofre da=oro:12
+; puzle logro_baba cuando=baba.rota hace=flag.poner(muestra.materiales.baba)
+; puzle abre_baba cuando=flag.muestra.materiales.baba hace=paso_baba.abrir
+; puzle logro_vapor cuando=condensador.lleno hace=flag.poner(muestra.materiales.vapor)
+; puzle abre_vapor cuando=flag.muestra.materiales.vapor hace=paso_vapor.abrir
+; puzle logro_capas cuando=decantador.separado hace=flag.poner(muestra.materiales.capas)
+; puzle abre_final cuando=flag.muestra.materiales.capas hace=paso_final.abrir

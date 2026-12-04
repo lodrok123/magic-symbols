@@ -481,6 +481,11 @@ func seq_foco_camara() -> Vector3:
 
 
 ## (anfitrión) Sale del suelo en `dur` s con polvo y temblor; el montículo desaparece a la vez. «suelo»: el modelo sube desde debajo del suelo. «muerte»: el clip `death` al revés.
+## EB18 B: el brote acompaña al cierre; los apoyos de peso se sincronizan con la aparición.
+func seq_sonido_cierre(fuerte: bool) -> bool:
+	Sfx3D.play(_c, "elemental_presentacion_raices", 0.0 if fuerte else -4.0)
+	return true
+
 func seq_aparecer(dur: float) -> void:
 	var c: Combate3D = _c
 	if c.pj == null:
@@ -488,7 +493,7 @@ func seq_aparecer(dur: float) -> void:
 	c.pj.visible = true
 	Sensacion3D.polvo(c.mundo, c.position, POLVO_SENTADO if modo_aparicion == "sentado" else POLVO_APARICION)
 	Sensacion3D.temblor_cuerpo_grande(c, TEMBLOR_APARICION)
-	Sfx3D.play(c, "impacto_suelo", 0.0, 0.8)
+	Sfx3D.play(c, "elemental_presentacion_peso")
 	if _tw_aparicion != null and _tw_aparicion.is_valid():
 		_tw_aparicion.kill()
 	_tw_aparicion = c.create_tween()

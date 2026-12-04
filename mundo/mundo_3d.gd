@@ -98,6 +98,12 @@ func _process(delta: float) -> void:
 	estados.avanzar(delta)
 	avanzar_iluminadas(delta)
 	var sim: AguaSim3D = agua
+	# 2/12/2026 (el agua lava la baba): el agua SIMULADA (flecha, muro, charco que corre) no pasa por `aplicar_accion`, así que la tabla de transiciones no la ve.
+	# Aquí se quita la `pegajosa` de las casillas que el agua de la simulación moja. Solo recorre algo si hay baba en el suelo.
+	if sim != null and estados.cuantas(EstadosSuelo3D.PEGAJOSA) > 0:
+		for c in estados.celdas(EstadosSuelo3D.PEGAJOSA):
+			if sim.casilla_mojada(c as Vector2i):
+				estados.poner(c as Vector2i, EstadosSuelo3D.PEGAJOSA, false)
 	if sim != null and not sim.factor_hielo_dura.is_valid():
 		sim.factor_hielo_dura = EstadoZona3D.factor_hielo_dura       # F4: el hielo del agua dura según la zona (calor 1/3, frío casi no caduca)
 

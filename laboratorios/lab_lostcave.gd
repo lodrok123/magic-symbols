@@ -149,7 +149,7 @@ func _rotulo(pieza: Node3D, caja: AABB) -> void:
 func _jugadora(pos: Vector3) -> void:
 	var j := Pj3D.new()
 	add_child(j)
-	j.cargar("jugadora_base")
+	j.cargar("jugadora_intermedia")
 	j.set_alto(1.0)
 	j.position = pos
 

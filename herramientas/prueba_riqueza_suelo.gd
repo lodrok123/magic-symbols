@@ -101,12 +101,19 @@ func _escenario() -> void:
 	var dens_centro: float = float(suma_centro) / maxf(float(n_centro), 1.0)
 	_ok("5 menos riqueza en el centro de los claros (a 2 o más casillas del borde) que en el borde (≤ 80 %)", n_borde > 10 and n_centro > 10 and dens_centro <= dens_borde * 0.8, "borde %.2f por casilla (%d casillas) · centro %.2f (%d casillas)" % [dens_borde, n_borde, dens_centro, n_centro])
 	# 6 · vetadas y límite de modelos por trozo
-	var vetada: bool = false
+	# (2/12: se lee de la tabla: las piezas del pack que SOLO tienen filas de peso 0 en el bosque; antes era una lista fija de nombres)
+	var con_peso: Dictionary = {}
+	var en_tabla: Dictionary = {}
+	for papel in (TABLA.TABLA["bosque"] as Dictionary):
+		for f in (TABLA.TABLA["bosque"][papel] as Array):
+			en_tabla[String(f[0])] = true
+			if int(f[1]) > 0:
+				con_peso[String(f[0])] = true
+	var vetadas: PackedStringArray = PackedStringArray()
 	for id in mq._lotes:
-		var s: String = String(id)
-		if s.contains("birch") or s.contains("grassmountain") or s.contains("gorse"):
-			vetada = true
-	_ok("6 ninguna pieza de peso 0 sale (abedules, hierba de monte, tojo)", not vetada)
+		if TABLA.es_pack(String(id)) and en_tabla.has(String(id)) and not con_peso.has(String(id)):
+			vetadas.append(String(id))
+	_ok("6 ninguna pieza de peso 0 sale (abedules, tojo, hierbas vetadas)", vetadas.is_empty() and en_tabla.size() - con_peso.size() >= 10, "salen %s · %d vetadas en la tabla" % [str(vetadas), en_tabla.size() - con_peso.size()])
 	var por_trozo: Dictionary = {}
 	for id in ids_riqueza:
 		for t in (mq._lotes.get(id, []) as Array):
@@ -120,6 +127,26 @@ func _escenario() -> void:
 		max_modelos = maxi(max_modelos, (por_trozo[k] as Dictionary).size())
 	# hierba (4) + flores (3) + roca (2) + tronco (2) + variantes de los trozos que cruza el desplazamiento
 	_ok("6 los modelos de la capa de riqueza por trozo de 7×7 casillas no pasan de 11", max_modelos <= 11, "máximo %d" % max_modelos)
+	# 7 · atracción (2/12): cada raíz, rama u hojarasca del papel `tronco` está pegada a una casilla `#` de la masa de árboles
+	var sueltos: int = 0
+	var n_troncos: int = 0
+	for f in TABLA.filas("bosque", "tronco", true):
+		for t in (mq._lotes.get(mq._id_real(String(f[0])), []) as Array):
+			var o3: Vector3 = (t as Transform3D).origin
+			var c3 := Vector2i(floori(o3.x / S), floori(o3.z / S))
+			var junto: bool = false
+			for dy in range(-1, 2):
+				for dx in range(-1, 2):
+					if mq._letra(c3 + Vector2i(dx, dy)) == "#":
+						junto = true
+			n_troncos += 1
+			if not junto:
+				sueltos += 1
+	_ok("7 los troncos y raíces salen a los pies de los árboles del borde, ninguno suelto por el claro", n_troncos > 5 and sueltos == 0 and int(cuentas1.get("junto_a_arbol", 0)) == n_troncos, "%d piezas, %d sueltas, %d árboles" % [n_troncos, sueltos, int(cuentas1.get("arboles", 0))])
+	# 8 · evitación suave (2/12): hay matas encogidas junto a caminos y piezas, pero son minoría
+	var enc: int = int(cuentas1.get("encogidas", 0))
+	var matas: int = int(cuentas1.get("hierba", 0)) + int(cuentas1.get("flores", 0))
+	_ok("8 hay matas y flores encogidas junto a caminos y piezas, y son menos de la mitad", enc > 0 and enc * 2 < matas, "%d de %d" % [enc, matas])
 	# 1 · mismo mapa, mismo decorado
 	await _carga(par)
 	_ok("1 volver a cargar el mismo mapa da el mismo decorado (lotes y posiciones)", _firma(maqueta) == f1 and str(maqueta.riqueza_cuentas) == str(cuentas1), str(cuentas1))

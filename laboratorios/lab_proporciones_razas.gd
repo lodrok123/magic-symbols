@@ -43,7 +43,7 @@ const VARIANTES: Array = [
 	# «postura»: las rodillas estiradas 11°, como jugadora_base (Pj3D.POSTURA_JB_RODILLAS): los clips vienen de la elfa chibi, que en reposo las dobla.
 	{"nombre": "NUEVO VERDE", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_verde_int", "capucha_verde_int"],
 		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
-	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "chaleco_rojo_int", "capa_larga_int"],      # 3/12: la skin roja nueva (chaleco con zurrón y capa con esclavina); antes, la capa de la chibi
+	{"nombre": "NUEVO ROJA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "chaleco_rojo_int", "capa_roja_v2_int"],      # 3/12: la skin roja nueva (chaleco con zurrón y capa con esclavina; desde la tarde, la capa nueva de capucha redonda); antes, la capa de la chibi
 		"postura": [0.0, 0.0, 0.0, 0.0, 11.0, 0.0, 0.0]},
 	# 2/12, noche: prueba del método con la túnica antigua de mangas anchas y su capelina (otra skin si funciona).
 	{"nombre": "NUEVO CAMPANA", "id": "jugadora_intermedia", "alto": 1.0, "prendas": ["conjunto_int", "tunica_campana_int", "capelina_campana_int"],

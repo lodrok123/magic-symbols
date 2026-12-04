@@ -136,7 +136,7 @@ func _montar_catalogo() -> void:
 		var x: float = 0.0
 		var j := Pj3D.new()
 		_catalogo.add_child(j)
-		j.cargar("jugadora_base")
+		j.cargar("jugadora_intermedia")
 		j.set_alto(1.0)
 		j.position = Vector3(-1.2, 0.0, z)
 		var fondo: float = 0.0

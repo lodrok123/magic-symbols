@@ -1,0 +1,7 @@
+Base para vestir, descalza, sobre el concept de protagonista intermedia.
+Herramienta: image_gen integrada.
+
+Same character, same face, same proportions and exactly the same A-pose as the reference image, but as a BASE BODY for a dress-up game: BAREFOOT, bare legs, bare arms and shoulders. She wears only plain underwear: a cream fitted sleeveless crop top and cream fitted shorts, both skin-tight and without seams, folds or decoration. No hood, no capelet, no tunic, no belt, no leggings, no boots, no socks, no jewelry. The whole head is visible: peach-orange short wavy bob above the shoulders, long pointed elf ears. Simple stylized feet flat on the ground with toes only suggested, simple hands with five separate fingers. Limbs with soft natural thickness, calves and ankles not too thin. Full body, front view, plain light grey background, soft even lighting.
+
+Production constraints: neutral nonsexual game-character modeling reference. Opaque simple athletic crop tank and fitted mid-thigh shorts, modest coverage, no anatomy detail under the fabric. Preserve image 1's exact body proportions, face, pose, framing and render style; image 2 supplies only the uncovered hair silhouette. One single character, no panels, no text, no props.
+

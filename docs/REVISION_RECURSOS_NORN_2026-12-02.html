@@ -1,0 +1,37 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Revisión de recursos · referencia Norn</title><style>
+:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#101b27;color:#dce7ee}body{max-width:1220px;margin:auto;padding:36px 22px 70px}h1{font-size:clamp(30px,5vw,54px);line-height:1.12;max-width:1000px}h2{margin-top:42px;color:#a6e2db}a{color:#8fdbda}code,pre{background:#203343;border-radius:5px}code{padding:3px 6px}pre{padding:18px;overflow:auto}pre code{padding:0}.fecha{color:#87b6c1;text-transform:uppercase;letter-spacing:.13em;font-size:13px}.tarjetas,.galeria{display:grid;grid-template-columns:repeat(auto-fit,minmax(350px,1fr));gap:22px}.texturas{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}figure{margin:0;background:#192a38;border:1px solid #365364;border-radius:10px;overflow:hidden}figure img{display:block;width:100%;height:auto}.texturas img{height:240px;object-fit:contain;background:repeating-conic-gradient(#2c3b48 0% 25%,#202e3a 0% 50%) 0 0/24px 24px}figcaption{padding:14px 18px}figcaption b{display:block;color:#9be0d6}.dato{background:#1d343b;border-left:4px solid #8ad2c7;padding:18px 22px;margin:24px 0}.dato strong{font-size:29px}small{color:#a5b8c5}table{border-collapse:collapse;width:100%}td,th{padding:12px;border-bottom:1px solid #365364;text-align:left;vertical-align:top}@media(max-width:600px){.tarjetas,.galeria{grid-template-columns:1fr}body{padding:20px 12px}table{font-size:13px}}
+</style></head><body>
+<div class="fecha">Magic Symbols · 2 diciembre 2026</div><h1>Del shader al material completo.<br>Revisión con Norn.</h1>
+<p>Se ha contrastado la base del laboratorio con el agua, gas, sólidos y geometría de Norn <code>main · e057f26</code>. Se adaptan técnicas a Godot manteniendo nuestras imágenes y paleta. <a href="REVISION_RECURSOS_NORN_2026-12-02.md">Inventario técnico, cambios, fuentes y límites</a>.</p>
+<div class="dato"><b>Corregido en la integración:</b> el chorro real cargaba su shader, pero le faltaban las texturas de cáusticas y flujo que sí tenía la prueba. Ahora laboratorio y juego construyen el mismo material completo.</div>
+<h2>Qué se ha aplicado de la referencia</h2>
+<table><thead><tr><th>Norn</th><th>Nuestra adaptación</th></tr></thead><tbody>
+<tr><td>Agua con detalle en coordenadas mundiales y proyección triplanar</td><td>El patrón del chorro usa posición/normal mundial; conserva la paleta turquesa y las imágenes existentes.</td></tr>
+<tr><td>Espuma por profundidad de contacto</td><td>Espuma tenue del chorro, con botón de comparación y reconstrucción de profundidad válida en Vulkan/OpenGL.</td></tr>
+<tr><td>Vértices compartidos en la extracción de superficie</td><td>Índices por arista en nuestro marching tetrahedra. La forma y las normales se conservan.</td></tr>
+<tr><td>Apariencia compartida entre variantes</td><td>Constructor único de materiales completos, imágenes compartidas y parámetros aislados por instancia.</td></tr>
+<tr><td>Gas desde densidad 3D y profundidad real</td><td>Se comprueba la adaptación ya existente; vapor con contacto apagable y reloj independiente del laboratorio.</td></tr>
+</tbody></table>
+<h2>Imágenes que usa realmente el material</h2>
+<div class="texturas">
+<figure><a href="../assets/vfx/lelu_noise/T_Noise_Wf4.png"><img src="../assets/vfx/lelu_noise/T_Noise_Wf4.png" alt="Textura de cáusticas"></a><figcaption><b>Cáusticas · agua</b><code>T_Noise_Wf4.png</code><br>Red de detalle del líquido. Ya asignada al chorro del juego.</figcaption></figure>
+<figure><a href="../assets/vfx/lelu_noise/T_Noise_W5i.png"><img src="../assets/vfx/lelu_noise/T_Noise_W5i.png" alt="Ruido de flujo"></a><figcaption><b>Flujo · agua</b><code>T_Noise_W5i.png</code><br>Modula el movimiento del patrón; no sustituye la corriente física.</figcaption></figure>
+<figure><a href="../art/fx/vapor.png"><img src="../art/fx/vapor.png" alt="Atlas de vapor de 24 fotogramas"></a><figcaption><b>Hoja · vapor</b>768 × 512 · 24 fotogramas.<br>Se filtra dentro de cada fotograma para evitar contaminación del vecino.</figcaption></figure>
+<figure><a href="../assets/vfx/lelu_noise/T_CloudNoise_Tiled.png"><img src="../assets/vfx/lelu_noise/T_CloudNoise_Tiled.png" alt="Ruido del humo procedural"></a><figcaption><b>Ruido · bocanadas</b><code>T_CloudNoise_Tiled.png</code><br>Lo usa el humo procedural. La nube volumétrica usa otro campo generado en ejecución.</figcaption></figure>
+</div>
+<p>El agua apoyada utiliza también texturas de datos, hielo, flujo, topes y máscara de regiones generadas durante el juego. La nube usa una textura 3D de densidad anterior/actual. Esos recursos no son PNG ni meshes importados de Norn.</p>
+<h2>Geometría: misma superficie, menos duplicación</h2>
+<div class="dato"><strong>37.152 → 12.432 bytes</strong><br>516 triángulos; 1.548 vértices sin índices → 260 vértices + 1.548 índices. <b>66,5 % menos datos de geometría</b> en el caso controlado. Las pruebas comparan cada posición y normal contra la versión anterior.</div>
+<p>La indexación reduce los arrays de geometría; no implica que toda la extracción sea más rápida. Sigue calculándose en GDScript y el diccionario de aristas añade trabajo. El laboratorio muestra el coste de cada extracción.</p>
+<h2>Resultado renderizado</h2><div class="galeria">
+<figure><a href="capturas/revision_recursos_norn_2026-12-02/ab_3.png"><img src="capturas/revision_recursos_norn_2026-12-02/ab_3.png" alt="Comparación de chorro con material revisado"></a><figcaption><b>Chorro: comparación A/B</b>Material completo, textura en coordenadas mundiales y espuma de contacto opcional.</figcaption></figure>
+<figure><a href="capturas/revision_recursos_norn_2026-12-02/taller_4.png"><img src="capturas/revision_recursos_norn_2026-12-02/taller_4.png" alt="Chorro de la base del juego"></a><figcaption><b>Chorro instalado</b>El emisor real usa las mismas imágenes y paleta del banco. Su malla recibe la profundidad de la pared.</figcaption></figure>
+<figure><a href="capturas/revision_recursos_norn_2026-12-02/ab_1.png"><img src="capturas/revision_recursos_norn_2026-12-02/ab_1.png" alt="Vapor con contacto suave"></a><figcaption><b>Vapor</b>Corregido el interruptor de contacto; el componente también funciona fuera del reloj manual del banco.</figcaption></figure>
+<figure><a href="capturas/revision_recursos_norn_2026-12-02/ab_4.png"><img src="capturas/revision_recursos_norn_2026-12-02/ab_4.png" alt="Vista conjunta revisada"></a><figcaption><b>Conjunto</b>Agua apoyada, chorro, vapor y densidad 3D con las conexiones revisadas.</figcaption></figure>
+</div>
+<h2>Comprobarlo en el laboratorio</h2><pre><code>cd /d E:\magic-symbols
+LAB_ELEMENTOS.cmd</code></pre>
+<p>Primera pestaña: <b>4 · Chorro y gotas</b> y botón <b>Espuma contacto sí / no</b>. Para el vapor: <b>2 · Vapor y contacto</b>. Segunda pestaña: <b>Chorro instalado</b> para comprobar el componente del juego.</p>
+<p><b>Validación:</b> 22 comprobaciones nuevas de recursos y 73 comprobaciones de regresión; salida 0 y sin errores de script/shader. Once capturas en Forward+/Vulkan y otras once en Compatibility/OpenGL.</p>
+<p><small>Revisión de la copia local del commit indicado. No se importan recursos de Unity. El fuego de Norn y sus variantes cercanas/distantes quedan como referencia documentada para otra prueba; esta revisión no sustituye el fuego de campaña. Sin commit ni push.</small></p>
+</body></html>

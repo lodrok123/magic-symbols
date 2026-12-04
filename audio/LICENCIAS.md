@@ -1,5 +1,27 @@
 # De dónde sale cada sonido
 
+## Prototipo de avisos naturales (1/12/2026)
+
+Pendientes de validación auditiva en partida. `sn_aviso_goblin_respiro.wav`: recorte de `CREAHmn_Violent Humanoid Creature Exhale Short 4_SNDBTS_VB-SE.wav`, SoundBits Vox Bestiae, lote Sonniss GDC 2026. `sn_aviso_limo_compresion.wav`: `OBJTape_VelcroSqueeze01_InMotionAudio_Velcro.wav`, InMotionAudio, y textura invertida de `sn_limo_golpe_0.ogg` (Epic Stock Media, mismo lote). Ambos conservan la exclusión de publicación como recursos sueltos. `aviso_golem_roce.wav`: derivado del arrastre de piedra CC0 de kdd ya documentado. `aviso_natural_respaldo.wav`: copia del aviso sintetizado propio con −13 dB. Recortes, ajustes y mediciones en `output/prueba_avisos_naturales_2026-12-01/preparar.py` y `propuestas.json`.
+
+## Elemental del bosque: decisiones EB (1/12/2026)
+
+Cierre de la revisión: `elemental_aviso.wav` copia EB05 C (recorte de `madera_rotura.wav`, referencia de Pablo); `elemental_aturdido.wav` copia EB15 B (`burbuja_rotura_sutil.wav`, síntesis propia). EB18 B se separa en `lc_elemental_presentacion_raices.wav` (raíces de Leonardo Calvo, CC BY 4.0) y `elemental_presentacion_peso.wav` (dos apoyos de Kenney, CC0) para acompañar cierre y aparición. Se conservan niveles y tonos de la escucha; fuentes, pistas y posiciones en `output/elemental_sfx_cierre_2026-12-01/integrados.json`.
+
+Derivados de las muestras de `output/revision_sfx_elemental_2026-12-01/`; fuentes, mezclas y niveles originales en su `propuestas.json`, y ajustes finales en `output/elemental_sfx_integracion_2026-12-01/integrados.json`. Conservan las licencias y procedencias de sus fuentes:
+
+- `elemental_paso.wav`: Kenney y el golpe de madera ya preparado para el escudo; mezcla A de EB01 con +3 dB y tono relativo ×0,85.
+- `sn_elemental_conjuro.wav` y `sn_elemental_furia.wav`: derivados de Sonniss (`sn_arco_carga_0.ogg` y `sn_jefe_rugido_0.ogg`); mantienen la exclusión de publicación como recursos sueltos.
+- `lc_elemental_enredadera_brote.wav` y `lc_elemental_crecer.wav`: raíces de Leonardo Calvo (CC BY 4.0); crecimiento incorpora también `creak.ogg` de Kenney (CC0).
+- `elemental_enredadera_fin.wav`: recorte aprobado de la referencia de madera de Pablo; conserva la procedencia original documentada para `madera_rotura.wav`.
+- `elemental_beber_loop.wav`: referencia de agua de Pablo, 12 dB por debajo de EB12 B y cruce de 180 ms; no se atribuye una licencia distinta a la de la referencia.
+
+## Agua fluyendo: referencia enlazada (29/11/2026)
+
+`agua_flujo_referencia_loop.wav`: audio del vídeo facilitado por Pablo `20261129-1850-15.5238052.mp4`, seleccionado para sustituir el ambiente de agua que fluye. Autor y licencia originales no identificados; no se atribuye CC0. Extracción mono PCM 16 bits a 44,1 kHz, intervalo 0,25–2,80 s, cruce circular de 300 ms con compensación de correlación; duración final 2,25 s. Ganancia −17,942391 dB para igualar el RMS registrado del archivo anterior (−37,132650 dBFS), sin cambiar el tono ni la atenuación de juego. Se importa sin compresión con pérdida (`compress/mode=0`) para conservar la costura.
+
+Generadores: `output/agua_flujo_2026-11-29/extraer.py` y `preparar_bucle.py`. Procedencia, tiempos, medidas y huella en `bucle.json`. El ambiente `Sfx3D.AMBIENTES.agua` utiliza el nuevo archivo; agua cayendo y hechizos conservan sus sonidos. `agua_flujo_escucha.wav`, en output, está amplificado solo para inspección y no se usa en el juego.
+
 ## Finales 71–76 aprobados (26/11/2026)
 
 - `fuego_fin.wav`: recorte del fuego de AntumDeluge, OpenGameArt, CC0. `agua_fin.wav` y `viento_fin.wav`: derivados de las texturas de síntesis propia elegidas.

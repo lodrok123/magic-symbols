@@ -1,0 +1,24 @@
+ATUENDO AVENTURERA ROJA V1
+Generado con image_gen integrada.
+Referencia de prendas aportada por el usuario: referencia_atuendo_usuario.png.
+Mantiene la protagonista estilizada, pose A y fondo de estudio; adapta capa larga roja con pespuntes, camisa marfil remangada, chaleco oscuro corto, cinturón y bolsa, pantalón holgado, vendas y botines.
+En la versión aislada se omiten las dos pulseras para evitar piezas flotantes donde estaban los antebrazos. No se ha generado ni validado el 3D.
+
+01_jugadora_atuendo_aventurera.png
+Edit IMAGE 1 protagonist's CLOTHING to closely match the costume design in IMAGE 2 supplied by the user. Image 1 locks character identity, face, short copper bob, elf ears, stylized 3D rendering, body proportions and EXACT symmetrical A-pose, full-body front orthographic camera, framing and plain gray background. Image 2 is AUTHORITATIVE for clothing cuts, layers, details, materials and palette. Do not copy image 2 human realistic body, leaning pose, scene, long hair or facial expression.
+Replace current outfit entirely with:
+1. A muted deep warm brick/crimson-red hooded LONG CLOAK reaching lower calves / just above ankles. Its upper short shoulder mantle lies over the shoulders, cream dashed running stitches near the edges, NOT a thick solid cream border. Long cloak hangs OPEN behind and to either side of the legs, revealing the entire front outfit and hands. Hood UP, cloth softly wrinkled and rounded, resting close around the bob, broad face opening with small cream running stitches, no long side tail. Interior same deeper red. Small round antique brass decorative clasp at upper chest.
+2. Warm natural ivory linen shirt with small open collar; loose gathered sleeves ending in rolled/folded cuffs just below elbows, bare forearms visible. No bell sleeves.
+3. Dark charcoal / very dark earthy brown fitted sleeveless short leather vest over the shirt, small front lacing and subtle antique brass fastenings, hem only to high hip, compact short torso. No skirt, no tunic, no leaf embroidery, no cream underskirt panel.
+4. Brown waist belt with small square antique brass buckle, a practical medium brown leather flap satchel/pouch with straps and small buckles at character's LEFT hip (viewer right), as in image 2; diagonal slim leather strap across vest toward the bag.
+5. Dark charcoal-brown loose trousers, softly baggy at thighs and gathered below knees, never leggings.
+6. Aged ivory cloth wraps spiraling around both shins over dark leg fabric, held by restrained dark brown leather straps, and sturdy dark walnut-brown leather ankle boots with small buckles and simple front laces. Boots fully visible, matching the rustic woodland outfit.
+7. Narrow brown leather wrist straps, bare empty hands.
+Readable broad game-ready shapes, restrained fine fabric texture and mild wear. Preserve image 1 exact anatomy and proportions; costume follows this same body, do not lengthen torso or legs. One character only, full-body, no panels, no text, no book, no weapons, no extra people or scene. Soft even studio lighting, plain light gray background.
+
+02_atuendo_aventurera_solo.png
+Extract the COMPLETE CLOTHING from this reference into one assembled full outfit worn by an invisible body, for Meshy image-to-3D. Preserve EXACT costume design, scale, pose, proportions, position, colors, material finish, front view and canvas framing. Include the red hood UP with cream running stitches, long open red cloak and shoulder mantle with brass clasp, ivory rolled-sleeve shirt, short dark brown laced leather vest, diagonal leather strap, belt with square brass buckle and large left-hip satchel, loose dark trousers, ivory shin wraps with leather straps, laced brown ankle boots. Remove the entire character: NO head, NO face, NO hair, NO ears, NO neck, NO skin, NO forearms, NO hands, NO body. Hood face opening is hollow showing red cloth lining, both shirt sleeve cuffs hollow showing ivory cloth interior. Also omit the two narrow wrist bracelets so they do not become detached floating rings in the empty forearm areas. Keep all other outfit details unchanged. Cloak and clothes form one assembled costume, not an exploded layout; sleeves held in the same A-pose, open cloak behind the legs. No mannequin, no hanger, no stand, no text, no panels. Soft even studio lighting, plain light gray background. One full-length outfit only.
+
+MESHY (usar imagen 02)
+complete woodland adventurer outfit alone, long brick red hooded cloak with cream running stitches, rolled sleeve ivory shirt, short dark brown laced leather vest, belt and satchel, loose charcoal brown trousers, ivory shin wraps, brown lace-up ankle boots, hollow clothing without a body, A-pose, game asset
+

@@ -1,0 +1,10 @@
+Ropa completa como una única pieza — concept v1
+Generada con image_gen integrada.
+Incluye capucha/capelina, túnica de campana, cinturón y bolsa, pantalón y botas. Sin cuerpo.
+Esta imagen sirve como referencia; que la malla final sea una única pieza conectada se comprobará tras generar el 3D.
+
+Create the COMPLETE outfit from the reference as ONE SINGLE ASSEMBLED CONNECTED clothing asset worn by an invisible body, for Meshy image-to-3D. Keep ALL clothing: olive green hood UP, short shoulder capelet joined to the hood and robe at the shoulders, wide cream face band and hem trim, round wooden throat toggle and two short cream ribbons, short-bodice olive robe-tunic with very wide bell sleeves and two cream cuff bands, cream leaf embroidery and open skirt front showing cream underskirt panel, brown waist belt with round buckle and small right-hip pouch, olive fitted trousers tucked into brown cuffed knee-high leather boots with one buckle strap each. Whole garment assembly connected naturally at shoulders, torso, waist and legs; no exploded layout, no separate floating pieces. Preserve reference EXACT proportions, short shoulder-to-belt length, A-pose, garment lengths, size, position, front orthographic camera and framing. Remove the character entirely: NO head, NO face, NO hair, NO ears, NO neck, NO hands, NO skin, NO body inside. Hood is hollow with dark olive fabric lining visible; both bell-sleeve cuffs are open hollow fabric cavities, not filled with hands or flesh. Boots and trousers remain, never remove them. One complete full-length hooded adventurer outfit only. Plain light grey background, soft even lighting, polished stylized 3D game asset render matching reference. No mannequin, no hanger, no stand, no props, no labels, no text, no panels.
+
+Meshy:
+one complete connected olive green hooded adventurer outfit alone, short capelet attached to bell sleeve robe tunic, cream bands and embroidery, brown belt with pouch, olive trousers tucked into brown knee boots, hollow clothing without a body, A-pose, game asset
+

@@ -55,13 +55,16 @@ static var nivel_grimorio: int = 2          ## 12/11: el azul (rúnico) es el li
 ## Dagas del goblin asesino (daga_goblin.glb: 0,5 de largo con el centro de la empuñadura en el origen y la hoja hacia +Y; hoja = 0,265). El asesino mide 0,977 y
 ## en el juego 0,85, o sea ×0,87: con DAGA_ESCALA 1,3 la hoja mide ~0,30 u en el juego. Posición en el espacio del hueso de la mano (+Y hacia los dedos), giro en grados.
 ## La izquierda va reflejada (escala X negativa).
-const DAGA_ESCALA: float = 1.3
+## 30/11 (daga nueva de Meshy y modelo nuevo): 1,3 → 0,7. Con 1,3 la pieza medía 0,56 u, dos tercios del goblin; en el concepto
+## (arte/meshy/goblin_asesino_concepto_v2.webp) la daga es del largo del antebrazo con la mano: pieza ~0,30 u, hoja ~0,16 u.
+const DAGA_ESCALA: float = 0.7
 ## Los giros salen de pedir que en cada corte del ataque doble (AtaqueDoble.CORTES) la hoja apunte hacia delante (a lo largo del brazo) con el filo curvo hacia el lado
 ## al que barre (derecha en el primer corte, izquierda en el segundo): giro_mano_en_el_corte⁻¹ · giro(+90° en X). El hueso de la mano de Mixamo no apunta igual en las dos.
 const DAGA_POS_DERECHA: Vector3 = Vector3(0.0, 0.045, 0.0)
-const DAGA_GIRO_DERECHA: Vector3 = Vector3(0.5, -31.7, -3.0)
+## 30/11: medidos de nuevo con herramientas/medir_dagas_asesino.gd para el modelo de Meshy con el esqueleto de goblin_base (antes -31,7 y -108,9).
+const DAGA_GIRO_DERECHA: Vector3 = Vector3(0.5, -41.1, -3.0)
 const DAGA_POS_IZQUIERDA: Vector3 = Vector3(0.0, 0.045, 0.0)
-const DAGA_GIRO_IZQUIERDA: Vector3 = Vector3(0.5, -108.9, 3.0)
+const DAGA_GIRO_IZQUIERDA: Vector3 = Vector3(0.5, -106.9, 3.0)
 
 ## Núcleo del gólem de piedra (nucleo_golem.glb, 0,259 de alto con su jaula, centrado en su centro) en el hueco del pecho del cuerpo (golem_piedra_rig.glb, 0,704 de alto). Medido en el cuerpo
 ## centrado: centro del hueco (-0,006, 0,429, 0,09), radio de la abertura 0,053; escala = 0,85 × diámetro de la abertura / 0,259 (un poco hundido). Colgado de Spine2, cuyo reposo

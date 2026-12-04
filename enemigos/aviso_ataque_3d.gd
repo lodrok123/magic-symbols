@@ -25,6 +25,8 @@ extends Node3D
 ##   · Al soltar: `apagar()` (se apaga en T_APAGA s). No está en GRUPO: NO da premio de esquiva (el círculo del destino del arquero ya lo da; contarlo dos veces regalaría el doble). Grupo GRUPO_LINEAS.
 
 const GRUPO: String = "aviso_ataque3d"
+## Prueba autorizada 1/12: solo guerrero goblin, gólem y limo. False recupera el aviso anterior.
+static var PROBAR_AVISOS_NATURALES: bool = true
 const GRUPO_LINEAS: String = "aviso_linea3d"
 const T_FIJADO: float = 0.4                  ## s antes de soltar en que la línea deja de seguir y se avisa
 const T_APAGA: float = 0.15                  ## s que tarda en apagarse al soltar
@@ -240,8 +242,26 @@ func _colgar(en: Node) -> void:
 		en.add_child(self)
 	_construir()
 	_colocar()
-	if Sensacion3D.ACTIVA and is_inside_tree():
-		Sfx.play(self, "aviso_ataque")             # gamefeel (28/10): el aviso también se oye
+	var sonido: String = _sonido_aviso()
+	if is_inside_tree() and (Sensacion3D.ACTIVA or sonido != "aviso_ataque"):
+		# La preparación física se oye desde el enemigo, aunque el círculo marque dónde caerá.
+		Sfx.play(dueno if sonido.begins_with("prueba_aviso_") else self, sonido)
+
+
+func _sonido_aviso() -> String:
+	if is_instance_valid(dueno):
+		if dueno.get("elemental") == true:
+			return "elemental_aviso"
+		if PROBAR_AVISOS_NATURALES:
+			if dueno is Golem3D:
+				return "prueba_aviso_golem"
+			if dueno is Limo3D:
+				return "prueba_aviso_limo"
+			if dueno.get_script() == Combate3D and not bool(dueno.get("arquero")) and dueno.get("_cv2") == null:
+				var pj: Pj3D = dueno.get("pj") as Pj3D
+				if pj != null and pj.id == "goblin_warrior_chibi":
+					return "prueba_aviso_goblin"
+	return "aviso_ataque"
 
 
 func _construir() -> void:

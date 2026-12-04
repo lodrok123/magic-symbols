@@ -131,7 +131,7 @@ func _poner_casas(n: int) -> void:
 		_convertir(casa)
 	var j := Pj3D.new()
 	_casas.add_child(j)
-	j.cargar("jugadora_base")
+	j.cargar("jugadora_intermedia")
 	j.set_alto(1.0)
 	j.position = Vector3(0.0, 0.0, 2.2)
 	_ajustar_vista()

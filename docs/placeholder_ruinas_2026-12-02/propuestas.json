@@ -1,0 +1,163 @@
+[
+  {
+    "id": "placas",
+    "title": "Placas de presión",
+    "priority": 1,
+    "kind": "Reutilizar · 2 variantes",
+    "current": "Cuadrado amarillo liso. Es el placeholder que más se repite.",
+    "assets": [
+      "placa_peso",
+      "placa_presion_cueva",
+      "placa_marco",
+      "placa_tapa"
+    ],
+    "proposal": "Usaría placa_peso (redonda, borde de piedra y musgo) en 01, 04, 10, 20, 25 y 27. Usaría placa_presion_cueva (cuadrada, encajada en el suelo) en 07, 16 y 23. La pareja placa_marco + placa_tapa queda como alternativa más ornamental.",
+    "work": "Separar base y superficie móvil; conservar el hundimiento. En la 23, tres remaches o muescas indican peso 3; no agrandar la zona que detecta peso. Las dos placas de la 20 deben compartir familia visual.",
+    "avoid": "No convertirlas en cerraduras de tierra: admiten los pesos que acepta hoy cada sala. No copiar una marca del modelo como si fuese un nuevo glifo."
+  },
+  {
+    "id": "agua",
+    "title": "Receptores de agua",
+    "priority": 1,
+    "kind": "Reutilizar · 2 variantes",
+    "current": "Botón cilíndrico cian; parece un pulsador manual, aunque se activa mojándolo.",
+    "assets": [
+      "pila_ofrenda",
+      "pila_piedra",
+      "cuenco_piedra"
+    ],
+    "proposal": "Pila de ofrenda tallada en 02, 11 y 22; pila_piedra con aro de mampostería en 09 y en los dos receptores de la 17. El hueco, una pequeña lámina de agua y el rebosadero explican la acción mejor que un botón azul.",
+    "work": "Añadir superficie de agua y transición seco/mojado/rearme. Ambas pilas de la 17 deben ser idénticas. Pila_piedra tiene fondo con aspecto de tablones: cubrirlo con agua o adaptar el material.",
+    "avoid": "El cuenco_piedra se lee demasiado plano en estas capturas; lo dejaría como alternativa secundaria. No exigir una forma de hechizo concreta: mantener las soluciones con disparos y chorro."
+  },
+  {
+    "id": "magia",
+    "title": "Pulsadores de impacto mágico",
+    "priority": 1,
+    "kind": "Reutilizar · distinguir el control de prueba",
+    "current": "Cilindro rojo sobre base gris. Dos son mecanismos de juego; el de la 07 repone al guardián durante las pruebas.",
+    "assets": [
+      "pulsador_base",
+      "pulsador_boton"
+    ],
+    "proposal": "Pedestal circular de piedra con botón hundible para 23 y 24. Usar pulsador_base + pulsador_boton, ya separados en el GLB. En la 07 conservaría «Reponer guardián» como control de depuración; no produciría un asset exclusivo para ese botón.",
+    "work": "Conservar estados de impacto, pulsación y rearme. Un pequeño brillo en el aro comunica que recibe magia; la parte hundible comunica la activación.",
+    "avoid": "No pintarlo como receptor exclusivo de fuego ni sustituirlo por una palanca con E: cambia la lectura de las soluciones a distancia."
+  },
+  {
+    "id": "rejas",
+    "title": "Rejas",
+    "priority": 2,
+    "kind": "Reutilizar · marco y hoja separados",
+    "current": "Barrotes y travesaños creados con cilindros y cajas. Se entiende la función, pero falta acabado.",
+    "assets": [
+      "reja_marco",
+      "reja_hoja"
+    ],
+    "proposal": "Reja de hierro oscuro con marco de piedra clara y musgo. Una versión cuidada en 01 y 03; versión con suciedad y desgaste en 06, 09 y 16. Misma geometría básica para las cinco.",
+    "work": "Encajar a la anchura real del paso y animar solo la hoja. El modelo trae una cerradura visible: quitarla o sustituirla por un remache para que no sugiera buscar llave.",
+    "avoid": "Conservar visibilidad a través de los barrotes y la apertura actual. No estrechar el paso con el marco ni tapar blancos de hechizos."
+  },
+  {
+    "id": "hielo",
+    "title": "Cierres de hielo",
+    "priority": 2,
+    "kind": "Reutilizar · hoja existente",
+    "current": "Bloque blanco/translúcido rectangular sin detalle.",
+    "assets": [
+      "compuerta_hoja_hielo",
+      "tapon_hielo",
+      "compuerta_marco"
+    ],
+    "proposal": "Compuerta_hoja_hielo para los dos cierres que atraviesan el cauce en 11 y 12. Su superficie facetada azul se reconoce mejor como hielo. Tapon_hielo es una alternativa para un futuro cierre bajo, no la sustitución principal de estos muros.",
+    "work": "Orientar y ajustar sin alterar su volumen bloqueante. Añadir deshielo progresivo, agua y desaparición. Marco solo donde no invada la cuenca.",
+    "avoid": "Son hielo preexistente que se derrite con fuego; no requieren introducir un hechizo de hielo en la demo."
+  },
+  {
+    "id": "nivel",
+    "title": "Indicadores de nivel de agua",
+    "priority": 2,
+    "kind": "Componer · requiere marcas nuevas",
+    "current": "Poste fino, aro a la altura objetivo y esfera indicadora.",
+    "assets": [
+      "poste_vara",
+      "lost_stonecolumn_a"
+    ],
+    "proposal": "Regla hidrométrica: poste_vara con banda de bronce a la cota objetivo, marcas contrastadas y un pequeño testigo luminoso. Alternativa más monumental: lost_stonecolumn_a con banda metálica, si sigue viéndose desde la cámara.",
+    "work": "Colocar la banda a objetivo=0.3 sobre el lecho real. El testigo se enciende al cumplirse la condición; no simular un flotador si el modelo no sigue el agua.",
+    "avoid": "No sustituirlo por un farol: se confundiría con algo que hay que encender. La altura objetivo debe seguir siendo legible."
+  },
+  {
+    "id": "balsa",
+    "title": "Balsa del tesoro",
+    "priority": 2,
+    "kind": "Componer · tablones y cuerdas existentes",
+    "current": "Tablones hechos con cajas de color plano.",
+    "assets": [
+      "lost_woodenplank",
+      "lost_rope_a"
+    ],
+    "proposal": "Balsa corta de cuatro tablones gastados, dos travesaños y amarres. Reutilizar lost_woodenplank; lost_rope_a sirve como cuerda enrollada de cubierta. Los amarres tensos necesitan geometría propia sencilla.",
+    "work": "Crear una escena de conjunto, ajustar a la plataforma actual y anclar el cofre. Mantener el espacio libre del desembarco y la flotación.",
+    "avoid": "El rollo de cuerda no equivale a una cuerda tensada. No añadir barandillas altas que oculten el cofre o dificulten el salto."
+  },
+  {
+    "id": "pinchos",
+    "title": "Trampa de pinchos",
+    "priority": 1,
+    "kind": "Crear mecanismo nuevo · variante natural opcional",
+    "current": "Nueve conos sobre una zona rectangular de aviso.",
+    "assets": [
+      "placa_presion_cueva",
+      "lost_stalagmite_a",
+      "lost_stalagmite_b"
+    ],
+    "proposal": "Para la 05, losa de piedra con nueve ranuras oscuras y puntas metálicas cortas que emergen. Crear un módulo de punta y su alojamiento; usar la placa de cueva como referencia de borde, sin copiar su símbolo de presión.",
+    "work": "Base fija y puntas móviles separadas. Punta baja retraída y subida sincronizada con el daño. Variante futura: dientes de roca de las estalagmitas, recortados y simplificados.",
+    "avoid": "Las estalagmitas capturadas son racimos irregulares completos, no pinchos mecánicos listos para usar. No colocarlas enteras: no leen bien una rejilla retráctil."
+  },
+  {
+    "id": "pendulo",
+    "title": "Mazo pendular",
+    "priority": 1,
+    "kind": "Crear conjunto articulado",
+    "current": "Soporte, brazo y cabeza hechos con cajas.",
+    "assets": [
+      "ss_pillar_03",
+      "ss_pillar_01_dmg",
+      "lost_stonecolumn_a"
+    ],
+    "proposal": "En la 03, mazo de piedra tallada con abrazaderas de hierro y brazo de madera. Soportes de ruina clara; ss_pillar_03 aporta la forma de bloque y molduras. Preparar cabeza compacta propia, no una columna entera colgada.",
+    "work": "Pivote en el eje superior, brazo y cabeza móviles, soportes fijos. Variante ornamental con cara tallada o variante industrial con hierro; ambas deben mostrar el mismo barrido.",
+    "avoid": "No hay un mazo completo entre los candidatos revisados. La piedra dañada con ladrillos sueltos sirve de referencia de desgaste, no de pieza estructural móvil."
+  },
+  {
+    "id": "prensa",
+    "title": "Prensa vertical",
+    "priority": 1,
+    "kind": "Crear conjunto guiado",
+    "current": "Caja suspendida entre dos barras finas.",
+    "assets": [
+      "ss_pillar_03",
+      "ss_edge_stones_01",
+      "ss_pillar_01_dmg"
+    ],
+    "proposal": "En la 07, bloque pesado de piedra con cara inferior plana, dos guías metálicas y dintel de mampostería. Reutilizar molduras y texturas Stylescape; cabeza y guías preparadas como piezas separadas.",
+    "work": "Hueco claro debajo, recorrido vertical visible y polvo en el impacto. Ajustar el exterior al espacio de la sala sin reducir el área de aviso o cambiar el momento del daño.",
+    "avoid": "No usar ss_edge_stones_01 como guía móvil: es mampostería discontinua. Puede vestir el soporte fijo. Una prensa debe distinguirse del mazo por sus guías y su movimiento vertical."
+  },
+  {
+    "id": "roca",
+    "title": "Roca rodante",
+    "priority": 1,
+    "kind": "Reutilizar · comprobar giro y silueta",
+    "current": "Esfera lisa sin textura.",
+    "assets": [
+      "roca_est_0",
+      "piedra_est_0"
+    ],
+    "proposal": "En la 09 elegiría roca_est_0: volumen casi esférico, grietas amplias y buena masa visual. Piedra_est_0 queda como alternativa más facetada, con un material distinto de las rocas empujables.",
+    "work": "Centrar el pivote en el volumen, ajustar el radio y hacer que el giro corresponda al desplazamiento. Si sobresale demasiado al rodar, preparar una versión más redonda a partir del modelo.",
+    "avoid": "No añadir cristales, runas activables o colores de elemento: sugerirían una reacción nueva. Mantener la lectura de obstáculo pesado que puede atascarse."
+  }
+]

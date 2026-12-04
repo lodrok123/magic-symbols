@@ -47,6 +47,16 @@ const CARPETA: String = "res://audio/"
 ## es el final.
 ## 2/11 (tarea R): `static var` y no `const` para poder añadir una entrada EN CALIENTE (las pruebas, y los impactos por elemento de lentikula cuando se bajen) sin tocar este archivo.
 static var CATALOGO: Dictionary = {
+	# Prototipo de avisos naturales (1/12). Pendientes de escucha en partida.
+	"prueba_aviso_goblin": {"f_sn": ["sn_aviso_goblin_respiro.wav"], "f": ["aviso_natural_respaldo.wav"], "db": 0.0, "tono": 0.0},
+	"prueba_aviso_golem": {"f": ["aviso_golem_roce.wav"], "db": 0.0, "tono": 0.0},
+	"prueba_aviso_limo": {"f_sn": ["sn_aviso_limo_compresion.wav"], "f": ["aviso_natural_respaldo.wav"], "db": 0.0, "tono": 0.0},
+	"elemental_aviso": {"validado": true, "f": ["elemental_aviso.wav"], "db": 0.0, "tono": 0.0},
+	"elemental_aturdido": {"validado": true, "f": ["elemental_aturdido.wav"], "db": 0.0, "tono": 0.0},
+	# 1/12: los derivados tienen nivel y tono aplicados al PCM aprobado.
+	"elemental_arde": {"validado": true, "f": ["oga_fuego_crepita_loop.wav"], "db": -20.0, "tono": 0.0},
+	"elemental_raices": {"validado": true, "f_lc": ["lc_raices_brotan_1.ogg"], "f": ["derrumbe.wav"], "db": -8.0, "tono": 0.0},
+	"elemental_beber": {"validado": true, "f": ["elemental_beber_loop.wav"], "db": 0.0, "tono": 0.0},
 	# --- Elementos (sintetizados). Los busca for_element por etiqueta.
 	"fuego":   {"f_lc": ["lc_fuego_0.ogg", "lc_fuego_1.ogg", "lc_fuego_2.ogg", "lc_fuego_3.ogg"], "f": ["elem_fuego.wav"],   "db": -8.0,  "tono": 0.10},
 	"agua":    {"f_lc": ["lc_agua_0.ogg", "lc_agua_1.ogg", "lc_agua_2.ogg"], "f": ["elem_agua.wav"],    "db": -7.0,  "tono": 0.10},
@@ -56,37 +66,38 @@ static var CATALOGO: Dictionary = {
 	"viento":  {"f_lc": ["lc_viento_0.ogg", "lc_viento_1.ogg", "lc_viento_2.ogg", "lc_viento_3.ogg"], "f": ["elem_viento.wav"], "f_sn": ["sn_viento_0.ogg"],  "db": -11.0, "tono": 0.12},
 	"tierra":  {"f_lc": ["lc_tierra_0.ogg", "lc_tierra_1.ogg", "lc_tierra_2.ogg", "lc_tierra_3.ogg"], "f": ["elem_tierra.wav"],  "db": -8.0,  "tono": 0.10},
 	# 26/11: las elecciones de esta tanda son para IMPACTO; las señales generales anteriores quedan sin validar.
-	"agua_impacto": {"f_lc": ["lc_agua_1.ogg"], "f": ["elem_agua.wav"], "db": -19.0, "tono": 0.05},
-	"hielo_impacto": {"f_lc": ["lc_hielo_2.ogg"], "f": ["oga_congelar_1.wav"], "db": -8.0, "tono": 0.08},
-	"rayo_impacto": {"f_lc": ["lc_rayo_0.ogg"], "f": ["oga_relampago_0.wav", "oga_relampago_1.wav"], "db": -10.0, "tono": 0.08},
-	"viento_impacto": {"f_sn": ["sn_viento_impacto_a.wav"], "f": ["elem_viento.wav"], "db": -11.0, "tono": 0.12},
-	"tierra_impacto": {"f_lc": ["lc_tierra_0.ogg"], "f": ["elem_tierra.wav"], "db": -8.0, "tono": 0.10},
+	"fuego_impacto": {"validado": true, "f_lc": ["lc_fuego_2.ogg"], "f": ["elem_fuego.wav"], "db": -15.0, "tono": 0.05},   # 30/11: caso 77, variante 2; 3 dB menos que la escucha
+	"agua_impacto": {"validado": true, "f_lc": ["lc_agua_1.ogg"], "f": ["elem_agua.wav"], "db": -19.0, "tono": 0.05},
+	"hielo_impacto": {"validado": true, "f_lc": ["lc_hielo_2.ogg"], "f": ["oga_congelar_1.wav"], "db": -8.0, "tono": 0.08},
+	"rayo_impacto": {"validado": true, "f_lc": ["lc_rayo_0.ogg"], "f": ["oga_relampago_0.wav", "oga_relampago_1.wav"], "db": -10.0, "tono": 0.08},
+	"viento_impacto": {"validado": true, "f_sn": ["sn_viento_impacto_a.wav"], "f": ["elem_viento.wav"], "db": -11.0, "tono": 0.12},
+	"tierra_impacto": {"validado": true, "f_lc": ["lc_tierra_0.ogg"], "f": ["elem_tierra.wav"], "db": -8.0, "tono": 0.10},
 	"tiempo":  {"f": ["elem_tiempo.wav"],  "db": -10.0, "tono": 0.05},
 
 	# --- Magia del mundo (sintetizados).
 	"prender":  {"f": ["prender.wav"],  "db": -9.0,  "tono": 0.12},
-	"congelar": {"f": ["oga_congelar_1.wav"], "db": -6.0, "tono": 0.06},   # 25/11: variante 2 aprobada en el comentario de Pablo
+	"congelar": {"validado": true, "f": ["oga_congelar_1.wav"], "db": -6.0, "tono": 0.06},   # 25/11: variante 2 aprobada en el comentario de Pablo
 	"chispa":   {"f": ["chispa.wav"],   "db": -12.0, "tono": 0.14},
 	"derrumbe": {"f": ["derrumbe.wav"], "f_sn": ["sn_derrumbe_0.ogg"], "db": -7.0,  "tono": 0.10},
 	"rodar":    {"f": ["rodar.wav"],    "db": -8.0,  "tono": 0.08},
 	"arco":     {"f": ["arco.wav"],     "db": -9.0,  "tono": 0.08},
 	"pira":     {"f": ["pira.wav"],     "db": -6.0,  "tono": 0.0},
 	"dano":     {"f": ["dano.wav"], "f_sn": ["sn_dano_0.ogg"],     "db": -7.0,  "tono": 0.10},
-	"muerte":   {"f": ["muerte.wav"], "f_sn": ["sn_muerte_sobria.wav"], "db": -8.0, "tono": 0.0},   # 25/11: caso 42, opción B aprobada; pantalla de muerte por play_ui
+	"muerte":   {"validado": true, "f": ["muerte.wav"], "f_sn": ["sn_muerte_sobria.wav"], "db": -8.0, "tono": 0.0},   # 25/11: caso 42, opción B aprobada; pantalla de muerte por play_ui
 
 	# --- Foley (Kenney, CC0).
 	"paso": {"f": ["paso_0.ogg", "paso_1.ogg", "paso_2.ogg",
 			"paso_3.ogg", "paso_4.ogg", "paso_5.ogg"],
 		"db": -14.0, "tono": 0.08},
 	# 25/11: apertura variante 1 aprobada.
-	"puerta_abre":   {"f": ["puerta_abre_0.ogg"],
+	"puerta_abre":   {"validado": true, "f": ["puerta_abre_0.ogg"],
 		"db": -5.0, "tono": 0.05},
-	"puerta_cierra": {"f": ["puerta_cierra_1.ogg"],
+	"puerta_cierra": {"validado": true, "f": ["puerta_cierra_1.ogg"],
 		"db": -9.0, "tono": 0.05},   # 25/11: variante 2 aprobada, 3 dB más baja
-	"libro_abre":    {"f": ["libro_abre.ogg"], "f_sn": ["sn_libro_abre_0.ogg"],   "db": -7.0, "tono": 0.04},
-	"libro_cierra":  {"f": ["libro_cierra.ogg"], "db": -7.0, "tono": 0.04},
+	"libro_abre":    {"validado": true, "f": ["libro_abre.ogg"], "f_sn": ["sn_libro_abre_0.ogg"],   "db": -7.0, "tono": 0.04},
+	"libro_cierra":  {"validado": true, "f": ["libro_cierra.ogg"], "db": -7.0, "tono": 0.04},
 	# 25/11 (Pablo): recortes cortos del tramo 50–55 s; un único sonido por hoja.
-	"pagina":        {"f": ["fs_pagina_corta_0.wav", "fs_pagina_corta_1.wav", "fs_pagina_corta_2.wav"],
+	"pagina":        {"validado": true, "f": ["fs_pagina_corta_0.wav", "fs_pagina_corta_1.wav", "fs_pagina_corta_2.wav"],
 		"db": -6.0, "tono": 0.0},
 	# 2/11 (tarea R): «f» = lo grabado nuevo, «f_sint» = lo que sonaba antes (con GRABADOS = false suena este). Ver docs/DIARIO.md 306 para el porqué de cada archivo.
 	"clavar":        {"f": ["kenney_clavar_0.ogg", "kenney_clavar_1.ogg"], "f_sint": ["clavar.ogg"], "db": -10.0, "tono": 0.12},
@@ -101,11 +112,11 @@ static var CATALOGO: Dictionary = {
 	"trazo":    {"f": ["trazo.wav"],    "db": -16.0, "tono": 0.18},
 	# 2/11 (tarea R): la pluma que suena MIENTRAS se arrastra el trazo (bucle; volumen por velocidad: `Spellbook`), y las hojas pasando para la animación de página (tarea L; sin uso aún).
 	"pluma_bucle":   {"f": ["fs_pluma_pergamino.mp3"], "db": -30.0, "tono": 0.0},
-	"paginas_bucle": {"f": ["fs_paginas_50_55_loop.wav"], "db": -16.0, "tono": 0.0},
+	"paginas_bucle": {"validado": true, "f": ["fs_paginas_50_55_loop.wav"], "db": -16.0, "tono": 0.0},
 	"sello_ok": {"f": ["sello_ok.wav"], "db": -11.0, "tono": 0.03},
 	# 25/11 (Pablo): escritura + carga del elemento; se conserva la clave como alias
 	# para las llamadas existentes. Ya no selecciona los siete conjuros rechazados.
-	"conjuro_arcano": {"f": ["fs_conjuro_escritura_0.wav", "fs_conjuro_escritura_1.wav", "fs_conjuro_escritura_2.wav"], "db": -13.0, "tono": 0.02},
+	"conjuro_arcano": {"validado": true, "f": ["fs_conjuro_escritura_0.wav", "fs_conjuro_escritura_1.wav", "fs_conjuro_escritura_2.wav"], "db": -13.0, "tono": 0.02},
 	# 27/10: la DESCARGA de la fuente eléctrica (EmisorRayo3D): un chasquazo al soltar y chisporroteo mientras dura (antes no sonaba).
 	"descarga_electrica": {"f": ["oga_relampago_1.wav"], "db": -10.0, "tono": 0.08},
 	"chasquidos_electricos": {"f": ["oga_descarga_chasquidos.wav"], "db": -14.0, "tono": 0.0},
@@ -123,9 +134,9 @@ static var CATALOGO: Dictionary = {
 	"boton_clic":        {"f": ["boton_clic.wav"], "f_sn": ["sn_boton_clic_0.ogg"],        "db": -8.0,  "tono": 0.05},
 	"placa_hunde":       {"f": ["placa_hunde.wav"],       "db": -7.0,  "tono": 0.06},
 	"compuerta_baja":    {"f": ["compuerta_baja.wav"],    "db": -7.0,  "tono": 0.05},
-	"hielo_quiebra":     {"f": ["hielo_quiebra.wav"], "f_sn": ["sn_hielo_quiebra_0.ogg"], "db": -9.0, "tono": 0.08},   # 25/11: variante 1 aprobada
+	"hielo_quiebra":     {"validado": true, "f": ["hielo_quiebra.wav"], "f_sn": ["sn_hielo_quiebra_0.ogg"], "db": -9.0, "tono": 0.08},   # 25/11: variante 1 aprobada
 	"mecha":             {"f": ["mecha.wav"],             "db": -11.0, "tono": 0.04},
-	"explosion":         {"f": ["explosion.wav"], "f_sn": ["sn_explosion_0.ogg"], "db": -6.0,  "tono": 0.06},
+	"explosion":         {"validado": true, "f": ["explosion.wav"], "f_sn": ["sn_explosion_0.ogg"], "db": -6.0,  "tono": 0.06},
 	"rueda_chirria":     {"f": ["rueda_chirria.wav"],     "db": -13.0, "tono": 0.1},
 	"zumbido_electrico": {"f": ["zumbido_electrico.wav"], "f_sn": ["sn_zumbido_electrico_0.ogg"], "db": -12.0, "tono": 0.03},
 	"llenado":           {"f": ["llenado.wav"],           "db": -10.0, "tono": 0.0},
@@ -133,20 +144,20 @@ static var CATALOGO: Dictionary = {
 	# --- Fases del conjuro V2 (18/10, Pipeline; audio/gen_sfx_hechizos.py, diario 160/162). Las llama Lanzador3D._sonar_fase_v2: «<elemento>_carga» al
 	# empezar el conjuro, y «<nombre derivado>_impacto» (x_mano · alto · abajo) al materializarse el volumen. «<elemento>_disparo» no lleva sonido
 	# propio: sigue siendo el elem_* de arriba. Primera versión sintetizada: SE AFINA ESCUCHANDO (estos dB y el tono son un punto de partida).
-	"fuego_carga":  {"f": ["fuego_carga_crepitar.wav"], "db": -9.0, "tono": 0.04},   # 26/11: crepitar A aprobado para carga
+	"fuego_carga":  {"validado": true, "f": ["fuego_carga_crepitar.wav"], "db": -9.0, "tono": 0.04},   # 26/11: crepitar A aprobado para carga
 	# 26/11: misma fuente real A mientras se carga/apunta, en bucle; no se repite el recorte con fundidos de la carga breve.
-	"fuego_carga_bucle": {"f": ["oga_fuego_crepita_loop.wav"], "db": -14.0, "tono": 0.0},
+	"fuego_carga_bucle": {"validado": true, "f": ["oga_fuego_crepita_loop.wav"], "db": -14.0, "tono": 0.0},
 	# 26/11: bucles sostenidos 54–58 aprobados; tono fijo y nivel distinto del inicio de carga.
-	"agua_carga_bucle": {"f": ["agua_carga_bucle.wav"], "db": -13.0, "tono": 0.0},
-	"hielo_carga_bucle": {"f": ["hielo_carga.wav"], "f_sn": ["sn_hielo_carga_bucle.wav"], "db": -15.0, "tono": 0.0},
-	"rayo_carga_bucle": {"f": ["oga_rayo_carga_bucle.wav"], "db": -13.0, "tono": 0.0},
-	"viento_carga_bucle": {"f": ["viento_carga_bucle.wav"], "db": -22.0, "tono": 0.0},
-	"tierra_carga_bucle": {"f": ["tierra_carga_bucle.wav"], "db": -12.0, "tono": 0.0},
-	"agua_carga":   {"f": ["agua_carga_grave.wav"], "db": -9.0, "tono": 0.04},   # 26/11: tono ×0,92, sin cambiar nivel
-	"hielo_carga":  {"f": ["hielo_carga.wav"], "f_sn": ["sn_hielo_carga_fisuras.wav"], "db": -11.0, "tono": 0.03},   # 26/11: carga A, fisuras, aprobada
-	"rayo_carga":   {"f": ["oga_rayo_carga_chasquidos.wav"], "db": -9.0, "tono": 0.04},   # 26/11: carga A, chasquidos eléctricos, aprobada
-	"viento_carga": {"f": ["viento_carga.wav"], "db": -22.0, "tono": 0.05},   # 26/11: carga mucho más sutil, 10 dB menos
-	"tierra_carga": {"f": ["tierra_carga.wav"], "db": -8.0, "tono": 0.04},   # 26/11: aceptada sin ajustes
+	"agua_carga_bucle": {"validado": true, "f": ["agua_carga_bucle.wav"], "db": -13.0, "tono": 0.0},
+	"hielo_carga_bucle": {"validado": true, "f": ["hielo_carga.wav"], "f_sn": ["sn_hielo_carga_bucle.wav"], "db": -15.0, "tono": 0.0},
+	"rayo_carga_bucle": {"validado": true, "f": ["oga_rayo_carga_bucle.wav"], "db": -13.0, "tono": 0.0},
+	"viento_carga_bucle": {"validado": true, "f": ["viento_carga_bucle.wav"], "db": -22.0, "tono": 0.0},
+	"tierra_carga_bucle": {"validado": true, "f": ["tierra_carga_bucle.wav"], "db": -12.0, "tono": 0.0},
+	"agua_carga":   {"validado": true, "f": ["agua_carga_grave.wav"], "db": -9.0, "tono": 0.04},   # 26/11: tono ×0,92, sin cambiar nivel
+	"hielo_carga":  {"validado": true, "f": ["hielo_carga.wav"], "f_sn": ["sn_hielo_carga_fisuras.wav"], "db": -11.0, "tono": 0.03},   # 26/11: carga A, fisuras, aprobada
+	"rayo_carga":   {"validado": true, "f": ["oga_rayo_carga_chasquidos.wav"], "db": -9.0, "tono": 0.04},   # 26/11: carga A, chasquidos eléctricos, aprobada
+	"viento_carga": {"validado": true, "f": ["viento_carga.wav"], "db": -22.0, "tono": 0.05},   # 26/11: carga mucho más sutil, 10 dB menos
+	"tierra_carga": {"validado": true, "f": ["tierra_carga.wav"], "db": -8.0, "tono": 0.04},   # 26/11: aceptada sin ajustes
 	"tiempo_carga": {"f": ["tiempo_carga.wav"], "db": -11.0, "tono": 0.02},
 	"x_mano_impacto": {"f": ["x_mano_impacto.wav"], "db": -6.0, "tono": 0.06},
 	"alto_impacto":   {"f": ["alto_impacto.wav"],   "db": -6.0, "tono": 0.06},
@@ -155,18 +166,18 @@ static var CATALOGO: Dictionary = {
 	# --- Reacciones del mundo (21/10, Pipeline; audio/gen_sfx_reacciones.py; PL2 de PLAN_EOW). Los elige `ReaccionesVfx3D` por el nombre de la reacción
 	# (`Mundo3D.reaccion`); el Juego no los llama. «arde_bucle» se pide con `Sfx.bucle` (suena mientras algo arde). Primera versión sintetizada: SE AFINA ESCUCHANDO.
 	"siseo_apagado":    {"f": ["siseo_apagado.wav"], "f_sn": ["sn_siseo_apagado_0.ogg"],    "db": -9.0,  "tono": 0.08},
-	"chapoteo":         {"f": ["chapoteo.wav"],         "db": -8.0,  "tono": 0.10},
+	"chapoteo":         {"validado": true, "f_lc": ["lc_salpicadura_1.ogg"], "f": ["chapoteo.wav"], "db": -16.0, "tono": 0.10},   # 30/11: caso 81, variante 3
 	"hundido_burbujas": {"f": ["hundido_burbujas.wav"], "f_sn": ["sn_hundido_burbujas_0.ogg"], "db": -8.0,  "tono": 0.05},
-	"arde_bucle":       {"f": ["oga_fuego_crepita_loop.wav"], "db": -12.0, "tono": 0.0},   # 26/11: crepitar A mientras arde, sin prioridad de otra fuente
-	"escudo_golpe":     {"f": ["escudo_madera_golpe_0.wav", "escudo_madera_golpe_1.wav"], "db": -8.0, "tono": 0.05},
-	"burbuja_rota":     {"f": ["burbuja_rotura_sutil.wav"], "db": -6.0, "tono": 0.06},
-	"escudo_roto":      {"f": ["madera_rotura.wav"], "db": -6.0, "tono": 0.06},   # 25/11: 26A aprobado para corte/caída de madera
+	"arde_bucle":       {"validado": true, "f": ["oga_fuego_crepita_loop.wav"], "db": -12.0, "tono": 0.0},   # 26/11: crepitar A mientras arde, sin prioridad de otra fuente
+	"escudo_golpe":     {"validado": true, "f": ["escudo_madera_golpe_0.wav", "escudo_madera_golpe_1.wav"], "db": -8.0, "tono": 0.05},
+	"burbuja_rota":     {"validado": true, "f": ["burbuja_rotura_sutil.wav"], "db": -6.0, "tono": 0.06},
+	"escudo_roto":      {"validado": true, "f": ["madera_rotura.wav"], "db": -6.0, "tono": 0.06},   # 25/11: 26A aprobado para corte/caída de madera
 	"aturdido":         {"f": ["aturdido.wav"], "f_sn": ["sn_aturdido_0.ogg"],         "db": -11.0, "tono": 0.05},
 	"empujado":         {"f": ["empujado.wav"],         "db": -11.0, "tono": 0.10},
 	# 28/10 (Juego, gamefeel lote 1; audio/gen_sfx_sensacion.py): la salida común de todo hechizo, el «no puedes» seco y el aviso de ataque de un enemigo (C3).
 	"lanzar_salida":    {"f": ["lanzar_salida.wav"],    "db": -12.0, "tono": 0.06},
-	"no_puedes":        {"f": ["ui_rechazo_sutil.wav"], "db": -20.0, "tono": 0.0},   # 25/11: opción C también en el mundo, muy sutil
-	"no_puedes_ui":     {"f": ["ui_rechazo_sutil.wav"], "f_sint": ["ui_rechazo_sutil.wav"], "db": -12.0, "tono": 0.0},   # 25/11: opción C aprobada; síntesis sutil también en modo sin grabados
+	"no_puedes":        {"validado": true, "f": ["ui_rechazo_sutil.wav"], "db": -20.0, "tono": 0.0},   # 25/11: opción C también en el mundo, muy sutil
+	"no_puedes_ui":     {"validado": true, "f": ["ui_rechazo_sutil.wav"], "f_sint": ["ui_rechazo_sutil.wav"], "db": -12.0, "tono": 0.0},   # 25/11: opción C aprobada; síntesis sutil también en modo sin grabados
 	"aviso_ataque":     {"f": ["aviso_ataque.wav"],     "db": -13.0, "tono": 0.03},
 	"tiempo_tic":       {"f": ["tiempo_tic.wav"], "f_sn": ["sn_tiempo_tic_0.ogg"],       "db": -10.0, "tono": 0.0},
 	"reaccion_grande":  {"f": ["reaccion_grande.wav"], "f_sn": ["sn_reaccion_grande_0.ogg"],  "db": -7.0,  "tono": 0.04},
@@ -177,10 +188,10 @@ static var CATALOGO: Dictionary = {
 	# 29/10 (gamefeel lote 4, Juego; audio/gen_sfx_sensacion.py). El cuerpo que encaja un golpe (`Combate3D.snd_golpe` por familia), la jugadora que lo encaja, el latido
 	# de la vida baja (bucle, `Sensacion3D.DirectorSensacion`), la voltereta, el clic de «ya puedes otra vez», el proyectil contra el mundo y el aro de carga (bucle).
 	# (golpe_carne, golpe_piedra, limo_golpe y limo_muere están en Sfx3D.CATALOGO: son del cuerpo del enemigo y llevan distancia, como su grito.)
-	"dano_jugadora":    {"f": ["dano_jugadora.wav"], "f_sn": ["sn_dano_jugadora_0.ogg"], "db": -10.0, "tono": 0.08},   # 25/11: aceptado, 3 dB más bajo
+	"dano_jugadora":    {"validado": true, "f": ["dano_jugadora.wav"], "f_sn": ["sn_dano_jugadora_0.ogg"], "db": -10.0, "tono": 0.08},   # 25/11: aceptado, 3 dB más bajo
 	"latido":           {"f": ["latido.wav"],           "db": -8.0,  "tono": 0.0},
-	"voltereta":        {"f": ["voltereta.wav"], "f_sn": ["sn_voltereta_1.ogg"], "db": -17.0, "tono": 0.0},   # 25/11: variante 2, 3 dB más discreta
-	"recarga_lista":    {"f": ["recarga_lista.wav"], "f_sn": ["sn_recarga_lista_0.ogg"],    "db": -24.0, "tono": 0.03},   # 25/11: aviso muy sutil, 8 dB menos
+	"voltereta":        {"validado": true, "f": ["voltereta.wav"], "f_sn": ["sn_voltereta_1.ogg"], "db": -17.0, "tono": 0.0},   # 25/11: variante 2, 3 dB más discreta
+	"recarga_lista":    {"validado": true, "f": ["recarga_lista.wav"], "f_sn": ["sn_recarga_lista_0.ogg"],    "db": -24.0, "tono": 0.03},   # 25/11: aviso muy sutil, 8 dB menos
 	"golpe_mundo":      {"f": ["golpe_mundo.wav"],      "db": -11.0, "tono": 0.10},
 	"carga_bucle":      {"f": ["carga_bucle.wav"], "f_sn": ["sn_carga_bucle_0.ogg"],      "db": -18.0, "tono": 0.0},
 	"secado":           {"f": ["secado.wav"],           "db": -13.0, "tono": 0.08},
@@ -191,24 +202,24 @@ static var CATALOGO: Dictionary = {
 	"logro_pista":     {"f": ["logro_pista.wav"],     "db": -14.0, "tono": 0.01},
 	"logro_acierto":   {"f": ["logro_acierto.wav"], "f_sn": ["sn_logro_acierto_0.ogg"],   "db": -9.0,  "tono": 0.01},
 	"objetivo_cumplido": {"f": ["objetivo_cumplido.wav"], "f_sn": ["sn_objetivo_cumplido_0.ogg"], "db": -12.0, "tono": 0.0},
-	"puzle_resuelto": {"f": ["puzle_resuelto.wav"], "f_sn": ["sn_puzle_resuelto_0.ogg"], "db": -8.0, "tono": 0.0},
+	"puzle_resuelto": {"validado": true, "f": ["puzle_resuelto.wav"], "f_sn": ["sn_puzle_resuelto_0.ogg"], "db": -8.0, "tono": 0.0},
 	"mision_completada": {"f": ["mision_completada.wav"], "db": -8.0, "tono": 0.0},
 	"logro_brillo":    {"f": ["logro_brillo.wav"], "f_sn": ["sn_logro_brillo_0.ogg"],    "db": -12.0, "tono": 0.01},
 	"logro_fanfarria": {"f": ["logro_fanfarria.wav"], "db": -7.0,  "tono": 0.0},
-	"cofre_revelado": {"f": ["cofre_revelado.wav"], "f_sn": ["sn_cofre_revelado_0.ogg"], "db": -11.0, "tono": 0.0},
+	"cofre_revelado": {"validado": true, "f": ["cofre_revelado.wav"], "f_sn": ["sn_cofre_revelado_0.ogg"], "db": -11.0, "tono": 0.0},
 
 	# --- Interfaz (31/10, gamefeel tarea M; audio/gen_sfx_interfaz.py). Suenan por `Sfx.play_ui` (bus «Interfaz», sin posición). Son los cinco de `nucleo/sonidos.gd` (que queda como alias)
 	# más los de la mochila. «pitch» (solo `play_ui`) es el tono base del archivo: `pocion_fin` es la poción +15 %. «moneda» (arriba) también se toca por `play_ui` al subir el oro.
-	"bolsa":      {"f": ["kenney_bolsa_tela.ogg", "kenney_bolsa_1.ogg"], "f_sn": ["sn_bolsa_0.ogg"], "f_sint": ["bolsa.wav"], "db": -10.0, "tono": 0.04},
+	"bolsa":      {"validado": true, "f": ["kenney_bolsa_tela.ogg", "kenney_bolsa_1.ogg"], "f_sn": ["sn_bolsa_0.ogg"], "f_sint": ["bolsa.wav"], "db": -10.0, "tono": 0.04},
 	"brasero_linde_paso": {"f": ["brasero_linde_paso.wav"], "db": -10.0, "tono": 0.0},
 	"brasero_linde_resuelto": {"f": ["brasero_linde_resuelto.wav"], "db": -8.0, "tono": 0.0},
-	"pocion":     {"f": ["pocion.wav"],     "db": -8.0,  "tono": 0.0},
+	"pocion":     {"validado": true, "f": ["pocion.wav"],     "db": -8.0,  "tono": 0.0},
 	"pocion_fin": {"f": ["pocion.wav"],     "db": -8.0,  "tono": 0.0, "pitch": 1.15},
-	"recoger":    {"f": ["kenney_recoger_0.ogg"], "f_sint": ["recoger.wav"], "db": -11.9382, "tono": 0.0},   # variante 1, −20 % de amplitud (bajada provisional)
+	"recoger":    {"validado": true, "f": ["kenney_recoger_0.ogg"], "f_sint": ["recoger.wav"], "db": -11.9382, "tono": 0.0},   # variante 1, −20 % de amplitud (bajada provisional)
 	"golpe_ui":   {"f": ["golpe_ui.wav"],   "db": -8.0,  "tono": 0.0},
-	"comprar":    {"f": ["kenney_comprar_0.ogg"], "f_sint": ["comprar.wav"], "db": -9.9382, "tono": 0.0},   # variante 1, −20 % de amplitud
-	"ui_tick":    {"f": ["kenney_clic_1.ogg"], "f_sint": ["ui_tick.wav"], "db": -20.0, "tono": 0.0},   # clic 2 de la escucha (índice de archivo 1)
-	"ui_equipar": {"f": ["kenney_equipar_1.ogg"], "f_sint": ["ui_equipar.wav"], "db": -12.0, "tono": 0.0},   # 25/11: variante 2 aprobada
+	"comprar":    {"validado": true, "f": ["kenney_comprar_0.ogg"], "f_sint": ["comprar.wav"], "db": -9.9382, "tono": 0.0},   # variante 1, −20 % de amplitud
+	"ui_tick":    {"validado": true, "f": ["kenney_clic_1.ogg"], "f_sint": ["ui_tick.wav"], "db": -20.0, "tono": 0.0},   # clic 2 de la escucha (índice de archivo 1)
+	"ui_equipar": {"validado": true, "f": ["kenney_equipar_1.ogg"], "f_sint": ["ui_equipar.wav"], "db": -12.0, "tono": 0.0},   # 25/11: variante 2 aprobada
 	# 31/10 (gamefeel tarea U): el barrido al vaciar la página del grimorio y el tono suave de la vuelta tras morir (audio/gen_sfx_interfaz.py).
 	"barrido":    {"f": ["barrido.wav"], "f_sn": ["sn_barrido_0.ogg"],    "db": -12.0, "tono": 0.04},
 	"reaparecer": {"f_lc": ["lc_reaparecer_0.ogg"], "f": ["reaparecer.wav"], "db": -14.0, "tono": 0.0},
@@ -219,7 +230,7 @@ static var CATALOGO: Dictionary = {
 	"golpe_sordo": {"f": ["golpe_sordo.wav"], "db": -12.0, "tono": 0.06},
 	# 1/11 (gamefeel tarea E2): el remate de la muerte por elemento, tras el grito (`Combate3D._muerte_elemental`). «pira_muerte» y «derrumbe_muerte» son los de siempre más bajos.
 	"pira_muerte":     {"f": ["pira.wav"],     "db": -14.0, "tono": 0.0},
-	"derrumbe_muerte": {"f": ["derrumbe_piedra_muerte.wav"], "db": -12.0, "tono": 0.0},   # 25/11: referencia de Pablo, recorte corto aprobado (2 s)
+	"derrumbe_muerte": {"validado": true, "f": ["derrumbe_piedra_muerte.wav"], "db": -12.0, "tono": 0.0},   # 25/11: referencia de Pablo, recorte corto aprobado (2 s)
 	"hielo_rompe":     {"f": ["hielo_rompe.wav"], "f_sn": ["sn_hielo_rompe_0.ogg"], "db": -9.0, "tono": 0.06},
 	"chispazo":        {"f_lc": ["lc_chispazo_0.ogg", "lc_chispazo_1.ogg", "lc_chispazo_2.ogg"], "f": ["chispazo.wav"], "f_sn": ["sn_chispazo_0.ogg"],    "db": -11.0, "tono": 0.06},
 	"salpicadura":     {"f_lc": ["lc_salpicadura_0.ogg", "lc_salpicadura_1.ogg", "lc_salpicadura_2.ogg"], "f": ["salpicadura.wav"], "f_sn": ["sn_salpicadura_0.ogg"], "db": -10.0, "tono": 0.08},
@@ -228,28 +239,28 @@ static var CATALOGO: Dictionary = {
 	"magma":        {"f_lc": ["lc_magma_0.ogg", "lc_magma_1.ogg", "lc_magma_2.ogg"], "f": ["elem_fuego.wav"],  "f_sn": ["sn_magma_0.ogg"], "db": -8.0, "tono": 0.08},
 	"naturaleza":   {"f": ["elem_tierra.wav"], "f_sn": ["sn_naturaleza_0.ogg"], "db": -9.0, "tono": 0.10},
 	"explosion_barril": {"f": ["explosion.wav"], "f_sn": ["sn_explosion_barril_0.ogg", "sn_explosion_barril_1.ogg"], "db": -5.0, "tono": 0.06},   # 13/11 (Pablo): el barril revienta con petardazo (Barril3D._explotar)
-	"salto":        {"f": ["voltereta.wav"],   "f_sn": ["sn_salto_0.ogg"],     "db": -20.0, "tono": 0.10},      # Jugador3D._vertical al despegar
-	"aterrizar":    {"f": ["golpe_sordo.wav"], "f_sn": ["sn_aterrizar_0.ogg"], "db": -16.0, "tono": 0.10},      # Jugador3D._vertical al tocar suelo (no en el agua)
-	"flecha_clava": {"f": ["kenney_clavar_0.ogg", "kenney_clavar_1.ogg"], "f_sn": ["sn_flecha_clava_0.ogg"], "db": -10.0, "tono": 0.10},   # la flecha del arquero y la de la trampa al llegar
+	"salto":        {"validado": true, "f": ["voltereta.wav"],   "f_sn": ["sn_salto_0.ogg"],     "db": -20.0, "tono": 0.10},      # 30/11: caso 79 aprobado
+	"aterrizar":    {"validado": true, "f": ["golpe_sordo.wav"], "f_sn": ["sn_aterrizar_0.ogg"], "db": -16.0, "tono": 0.10},      # 30/11: caso 80 aprobado
+	"flecha_clava": {"validado": true, "f": ["kenney_clavar_0.ogg", "kenney_clavar_1.ogg"], "f_sn": ["sn_flecha_clava_0.ogg"], "db": -10.0, "tono": 0.10},   # 30/11: caso 82, variante 1
 	"trueno":       {"f_lc": ["lc_trueno_0.ogg", "lc_trueno_1.ogg", "lc_trueno_2.ogg"], "f": ["oga_relampago_0.wav"], "f_sn": ["sn_trueno_0.ogg"], "db": -8.0, "tono": 0.06},      # EstadoZona3D.caer_rayo (tormenta)
 	"sintetizar":   {"f": ["pocion.wav"], "f_sn": ["sn_sintetizar_0.ogg"], "db": -10.0, "tono": 0.0},            # SintesisUI._sintetizar (play_ui)
 	"tinta_sube":   {"f": ["logro_fanfarria.wav"], "db": -8.0, "tono": 0.0},   # Tinta._ganar: sube la tinta máxima (play_ui). Sin grabación propia: la fanfarria sintetizada
 	# 13/11 (Pablo): DISPARO DE UNA FLECHA por elemento. Si existe «<elemento>_flecha», el hechizo que viaja suena con él al salir en vez de con el del elemento
 	# (`Lanzador3D._disparar`). Hoy solo el hielo; dar de alta «fuego_flecha», etc. basta para los demás.
 	# 26/11: variantes 1 aprobadas para SALIDA de flechas que viajan (59–64), no para otras formas.
-	"fuego_flecha": {"f_lc": ["lc_fuego_0.ogg"], "f": ["elem_fuego.wav"], "db": -8.0, "tono": 0.10},
-	"agua_flecha": {"f_lc": ["lc_agua_0.ogg"], "f": ["elem_agua.wav"], "db": -7.0, "tono": 0.10},
-	"hielo_flecha": {"f_lc": ["lc_hielo_flecha_0.ogg"], "f": ["oga_congelar_1.wav"], "db": -8.0, "tono": 0.06},
-	"rayo_flecha": {"f_lc": ["lc_rayo_0.ogg"], "f": ["oga_relampago_0.wav", "oga_relampago_1.wav"], "db": -10.0, "tono": 0.08},
-	"viento_flecha": {"f_lc": ["lc_viento_0.ogg"], "f": ["elem_viento.wav"], "db": -11.0, "tono": 0.12},
-	"tierra_flecha": {"f_lc": ["lc_tierra_0.ogg"], "f": ["elem_tierra.wav"], "db": -8.0, "tono": 0.10},
+	"fuego_flecha": {"validado": true, "f_lc": ["lc_fuego_0.ogg"], "f": ["elem_fuego.wav"], "db": -8.0, "tono": 0.10},
+	"agua_flecha": {"validado": true, "f_lc": ["lc_agua_0.ogg"], "f": ["elem_agua.wav"], "db": -7.0, "tono": 0.10},
+	"hielo_flecha": {"validado": true, "f_lc": ["lc_hielo_flecha_0.ogg"], "f": ["oga_congelar_1.wav"], "db": -8.0, "tono": 0.06},
+	"rayo_flecha": {"validado": true, "f_lc": ["lc_rayo_0.ogg"], "f": ["oga_relampago_0.wav", "oga_relampago_1.wav"], "db": -10.0, "tono": 0.08},
+	"viento_flecha": {"validado": true, "f_lc": ["lc_viento_0.ogg"], "f": ["elem_viento.wav"], "db": -11.0, "tono": 0.12},
+	"tierra_flecha": {"validado": true, "f_lc": ["lc_tierra_0.ogg"], "f": ["elem_tierra.wav"], "db": -8.0, "tono": 0.10},
 	# 26/11: vuelo 65–70 aprobado; bucle discreto mientras el proyectil se desplaza.
-	"fuego_vuelo": {"f": ["fuego_vuelo.wav"], "db": -22.0, "tono": 0.0},
-	"agua_vuelo": {"f": ["agua_vuelo.wav"], "db": -23.0, "tono": 0.0},
-	"hielo_vuelo": {"f_sn": ["sn_hielo_vuelo.wav"], "f": ["hielo_carga.wav"], "db": -25.0, "tono": 0.0},
-	"rayo_vuelo": {"f": ["oga_rayo_vuelo.wav"], "db": -25.0, "tono": 0.0},
-	"viento_vuelo": {"f": ["viento_vuelo.wav"], "db": -28.0, "tono": 0.0},
-	"tierra_vuelo": {"f": ["tierra_vuelo.wav"], "db": -24.0, "tono": 0.0},
+	"fuego_vuelo": {"validado": true, "f": ["fuego_vuelo.wav"], "db": -22.0, "tono": 0.0},
+	"agua_vuelo": {"validado": true, "f": ["agua_vuelo.wav"], "db": -23.0, "tono": 0.0},
+	"hielo_vuelo": {"validado": true, "f_sn": ["sn_hielo_vuelo.wav"], "f": ["hielo_carga.wav"], "db": -25.0, "tono": 0.0},
+	"rayo_vuelo": {"validado": true, "f": ["oga_rayo_vuelo.wav"], "db": -25.0, "tono": 0.0},
+	"viento_vuelo": {"validado": true, "f": ["viento_vuelo.wav"], "db": -28.0, "tono": 0.0},
+	"tierra_vuelo": {"validado": true, "f": ["tierra_vuelo.wav"], "db": -24.0, "tono": 0.0},
 }
 
 ## El bus de la interfaz. Vive en `default_bus_layout.tres` (−6 dB, enviado a Master); si no está (pruebas sin el layout), `play_ui` lo crea al primer uso.
@@ -261,7 +272,7 @@ static var VOLUMEN_BUS_INTERFAZ: float = -6.0     ## dB de partida del bus «Int
 static var AJUSTES: Dictionary = {}
 
 
-## 2/11 (tarea R): true = suenan las GRABACIONES (clave «f» de cada entrada); false = lo sintetizado de antes (clave «f_sint», si la entrada la tiene). Para comparar de oído: fila S:GRABADOS del panel F3.
+## Comparación para entradas SIN validar. Las aprobadas fijan su fuente mientras esté instalada.
 static var GRABADOS: bool = true
 ## Pluma del trazo (tarea R): suena mientras se arrastra el trazo en el libro, con el volumen según la velocidad del gesto.
 static var PLUMA_ACTIVA: bool = true
@@ -273,18 +284,25 @@ static var SUAVIZADO_PLUMA: float = 0.05      ## s de suavizado del volumen
 
 ## 10/11 (Juego, gamefeel): true = las entradas con clave «f_sn» suenan con el foley del lote GDC 2026 de Sonniss (archivos `audio/sn_*.ogg`) SI ESTÁN en esta máquina.
 ## Esos archivos NO viajan en el repositorio (`.gitignore`): la licencia de Sonniss permite usarlos en el juego pero no publicarlos como archivos sueltos, y el repo es público.
-## En un clon sin ellos, o con SONNISS = false, suena «f» como siempre. Para compararlos de oído: fila S:SONNISS del panel F3. Cómo regenerarlos: audio/LICENCIAS.md.
+## En un clon sin ellos suena «f». SONNISS permite comparar solo entradas sin validar; las aprobadas conservan su fuente. Cómo regenerarlos: audio/LICENCIAS.md.
 static var SONNISS: bool = true
 ## 13/11 (Pipeline): true = las entradas con clave «f_lc» suenan con el «Magic Spell Full Pack» de Leonardo Calvo (CC BY 4.0; archivos `audio/lc_*.ogg`, que SÍ van en el
 ## repositorio). Manda sobre «f_sn» y sobre «f». Con false suena lo de antes: para comparar de oído. Cómo se generan: audio/procesa_magic_spell.py.
 static var PACK_MAGIA: bool = true
-static var _sn_hay: Dictionary = {}          ## primer archivo de «f_sn» -> ¿está importado aquí? (se mira una vez)
+static var _sn_hay: Dictionary = {}          ## archivo -> ¿está importado aquí? (se mira una vez)
 
 
-## Los archivos que suenan para una entrada de catálogo (de Sfx o de Sfx3D): «f_sint» si GRABADOS está apagado y la entrada la tiene; «f_sn» si la entrada la tiene,
+## Entradas validadas: fuente aprobada instalada, independientemente de los selectores de comparación.
+## Sin validar: «f_sint» si GRABADOS está apagado y la entrada la tiene; «f_sn» si la entrada la tiene,
 ## SONNISS está encendido y los archivos existen aquí; si no, «f».
 ## 13/11: antes que «f_sn» se mira «f_lc» (pack de magia, `PACK_MAGIA`).
 static func archivos_de(cfg: Dictionary) -> Array:
+	# Las decisiones de Pablo no dependen de conmutadores antiguos de comparación.
+	# Solo se usa respaldo si faltan los archivos de la fuente instalada/licenciada.
+	if bool(cfg.get("validado", false)):
+		for clave in ["f_lc", "f_sn", "f"]:
+			if cfg.has(clave) and _archivos_instalados(cfg[clave] as Array):
+				return cfg[clave] as Array
 	if not GRABADOS and cfg.has("f_sint"):
 		return cfg["f_sint"] as Array
 	if PACK_MAGIA and cfg.has("f_lc"):
@@ -300,6 +318,17 @@ static func archivos_de(cfg: Dictionary) -> Array:
 		if bool(_sn_hay[primero]):
 			return cfg["f_sn"] as Array
 	return cfg["f"] as Array
+
+static func _archivos_instalados(lista: Array) -> bool:
+	if lista.is_empty():
+		return false
+	for archivo in lista:
+		var nombre: String = String(archivo)
+		if not _sn_hay.has(nombre):
+			_sn_hay[nombre] = ResourceLoader.exists(CARPETA + nombre)
+		if not bool(_sn_hay[nombre]):
+			return false
+	return true
 
 
 ## Los dB con que suena `nombre`: el ajuste en vivo si lo hay, y si no el del catálogo (de Sfx; los de Sfx3D, su propio db). Un nombre desconocido: 0.
@@ -407,9 +436,11 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 		return
 
 	var ahora: int = Time.get_ticks_msec()
-	if ahora - int(_ultima.get(nombre, -9999)) < VEDA_MS:
+	# Dos proyectiles distintos pueden impactar en el mismo instante.
+	var clave_veda: String = "%s|%d" % [nombre, origen.get_instance_id()] if origen is Node3D else nombre
+	if ahora - int(_ultima.get(clave_veda, -9999)) < VEDA_MS:
 		return
-	_ultima[nombre] = ahora
+	_ultima[clave_veda] = ahora
 
 	var cfg: Dictionary = CATALOGO[nombre]
 	var archivos: Array = archivos_de(cfg)
@@ -441,6 +472,8 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 		p.set("global_position", pos)
 	else:
 		p.set("global_position", origen.get("global_position"))
+	if p is AudioStreamPlayer3D:
+		(p as AudioStreamPlayer3D).bus = Sfx3D.bus_para(p as Node3D)
 	p.connect("finished", p.queue_free)
 	p.call("play")
 
@@ -463,6 +496,8 @@ static func play_ui(nombre: String, db: float = INF, tono: float = 0.0) -> void:
 	if flujo == null:
 		return
 	var vol: float = db_de(nombre) if db == INF else db
+	if bool(cfg.get("validado", false)):
+		vol = minf(vol, db_de(nombre))      # un llamador antiguo no anula las bajadas aprobadas
 	var v: float = float(cfg["tono"])
 	var pitch: float = float(cfg.get("pitch", 1.0)) * (1.0 if v <= 0.0 else randf_range(1.0 - v, 1.0 + v))
 	if tono > 0.0:
@@ -531,6 +566,8 @@ static func bucle(origen: Node, nombre: String, tono: float = 1.0) -> Node:
 		padre = origen.get_tree().root
 	padre.add_child(p)
 	p.set("global_position", origen.get("global_position"))
+	if p is AudioStreamPlayer3D:
+		(p as AudioStreamPlayer3D).bus = Sfx3D.bus_para(p as Node3D)
 	p.call("play")
 	return p
 

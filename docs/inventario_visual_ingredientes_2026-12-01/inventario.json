@@ -1,0 +1,3657 @@
+{
+  "resumen": {
+    "ingredientes": 55,
+    "png": 15,
+    "icono_por_codigo": 40,
+    "modelos_vinculados": 24,
+    "candidatos_sin_vincular": 1,
+    "sin_arte_especifico": 17,
+    "sin_png_ni_modelo_localizado": 17,
+    "capturas_2d": 55,
+    "capturas_3d": 25,
+    "propuestas_2d": 40,
+    "correspondencias_por_revisar": 8,
+    "recursos_futuros": 7
+  },
+  "fichas": [
+    {
+      "id": "seta",
+      "nombre": "Seta",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "seta",
+      "color": "#D9BF99",
+      "modelo": "setas_rojas",
+      "estado": "hay",
+      "desc": "Una seta del bosque",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_rojas.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_rojas.glb",
+        "arte/meshy/piezas/setas_rojas.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_rojas.glb",
+          "nodo": "setas_rojas"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_rojas_3000.glb",
+          "nodo": "setas_rojas"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_rojas.glb",
+          "nodo": "setas_rojas"
+        },
+        {
+          "ruta": "arte/meshy/revisados/setas_amarillas.glb",
+          "nodo": "setas_rojas"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_rojas.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: seta → E (todas)",
+      "compartido": "Seta, Seta asada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_2d.png",
+      "imagen_3d": "imagenes/seta_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 1,
+        "columna": 1,
+        "id": "seta",
+        "nombre": "Seta",
+        "propiedades": "vital",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "El grupo de amanitas rojas sirve como fuente. El 2D representa una seta individual; no es una copia exacta del grupo."
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "seta_asada",
+      "nombre": "Seta asada",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital,calor",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "seta",
+      "color": "#D97333",
+      "modelo": "setas_rojas",
+      "estado": "hay",
+      "desc": "Huele a brasa",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_rojas.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_rojas.glb",
+        "arte/meshy/piezas/setas_rojas.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_rojas.glb",
+          "nodo": "setas_rojas"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_rojas_3000.glb",
+          "nodo": "setas_rojas"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_rojas.glb",
+          "nodo": "setas_rojas"
+        },
+        {
+          "ruta": "arte/meshy/revisados/setas_amarillas.glb",
+          "nodo": "setas_rojas"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_rojas.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "reaccion: seta → fuego (todas)",
+      "compartido": "Seta, Seta asada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_asada_2d.png",
+      "imagen_3d": "imagenes/seta_asada_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 1,
+        "columna": 2,
+        "id": "seta_asada",
+        "nombre": "Seta asada",
+        "propiedades": "vital,calor",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "El 3D sigue siendo la amanita roja sin asar. Sirve de base, pero faltan tostado y marcas de calor."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "seta_humeda",
+      "nombre": "Seta empapada",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital,agua",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "seta",
+      "color": "#73A6F2",
+      "modelo": "setas_azules",
+      "estado": "hay",
+      "desc": "Chorrea agua",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_azules.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+        "arte/meshy/piezas/setas_azules.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules_3000.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_azules.glb",
+          "nodo": "setas_azules"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_azules.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "reaccion: seta → agua (todas)",
+      "compartido": "Seta empapada, Seta helada, Seta resonante, Seta cristalizada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_humeda_2d.png",
+      "imagen_3d": "imagenes/seta_humeda_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 1,
+        "columna": 3,
+        "id": "seta_humeda",
+        "nombre": "Seta empapada",
+        "propiedades": "vital,agua",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "La seta azul es una base compatible; el 3D necesita humedad/gotas para corresponder al 2D empapado."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "seta_helada",
+      "nombre": "Seta helada",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital,frio",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "seta",
+      "color": "#99E6FF",
+      "modelo": "setas_azules",
+      "estado": "hay",
+      "desc": "Cubierta de escarcha",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_azules.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+        "arte/meshy/piezas/setas_azules.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules_3000.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_azules.glb",
+          "nodo": "setas_azules"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_azules.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "reaccion: seta → hielo (todas)",
+      "compartido": "Seta empapada, Seta helada, Seta resonante, Seta cristalizada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_helada_2d.png",
+      "imagen_3d": "imagenes/seta_helada_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 1,
+        "columna": 4,
+        "id": "seta_helada",
+        "nombre": "Seta helada",
+        "propiedades": "vital,frio",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "Comparte la seta azul y no muestra hielo en la captura. No confundirla con la empapada."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "seta_electrificada",
+      "nombre": "Seta electrificada",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital,electrico",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "seta",
+      "color": "#FFF259",
+      "modelo": "setas_marrones",
+      "estado": "hay",
+      "desc": "Chisporrotea",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_marrones.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_marrones.glb",
+        "arte/meshy/piezas/setas_marrones.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_marrones.glb",
+          "nodo": "setas_marrones"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_marrones_3000.glb",
+          "nodo": "setas_marrones"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_marrones.glb",
+          "nodo": "setas_marrones"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_marrones.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "reaccion: seta → rayo (todas)",
+      "compartido": "Seta electrificada, Seta pálida",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_electrificada_2d.png",
+      "imagen_3d": "imagenes/seta_electrificada_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 1,
+        "columna": 5,
+        "id": "seta_electrificada",
+        "nombre": "Seta electrificada",
+        "propiedades": "vital,electrico",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "No encaja",
+        "nota": "El grupo marrón no muestra ni gris pizarra ni grietas eléctricas. No se acepta como equivalente terminado del icono.",
+        "futuro": "seta_parda"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "esporas",
+      "nombre": "Esporas",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "viento",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "cristal",
+      "color": "#BFE699",
+      "modelo": "esporas",
+      "estado": "hay",
+      "desc": "Dispersadas por el viento",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: seta → viento (todas)",
+      "compartido": "Esporas, Esporas luminosas",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/esporas_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 2,
+        "columna": 1,
+        "id": "esporas",
+        "nombre": "Esporas",
+        "propiedades": "viento",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "El 2D enseña la seta que expulsa las esporas, según la corrección solicitada. Es un icono de la fuente, no un montón de polvo.",
+        "referencia": "seta"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_3",
+          "nombre": "pn_fantasyforest_mushmush1.tscn",
+          "uso": "Hongo coralino",
+          "estado": "Futuro ingrediente / revisar material",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_3"
+        }
+      ],
+      "referencia_3d": {
+        "id": "seta",
+        "nombre": "Seta",
+        "imagen": "imagenes/seta_3d.png",
+        "ruta": "res://arte/piezas/setas_rojas.tscn"
+      }
+    },
+    {
+      "id": "seta_resonante",
+      "nombre": "Seta resonante",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital,resonante",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "seta",
+      "color": "#99D9FF",
+      "modelo": "setas_azules",
+      "estado": "hay",
+      "desc": "Madura al compás del pulso",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_azules.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+        "arte/meshy/piezas/setas_azules.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules_3000.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_azules.glb",
+          "nodo": "setas_azules"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_azules.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "pulso: seta → pulso (cueva)",
+      "compartido": "Seta empapada, Seta helada, Seta resonante, Seta cristalizada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_resonante_2d.png",
+      "imagen_3d": "imagenes/seta_resonante_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 2,
+        "columna": 2,
+        "id": "seta_resonante",
+        "nombre": "Seta resonante",
+        "propiedades": "vital,resonante",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "La seta azul no tiene los anillos de resonancia del icono. Falta su transformación visual."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "esporas_luminosas",
+      "nombre": "Esporas luminosas",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "resonante,viento,tinta",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "cristal",
+      "color": "#C8F0FF",
+      "modelo": "esporas",
+      "estado": "nuevo",
+      "desc": "Brillan en la oscuridad",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: seta_resonante → viento (cueva)",
+      "compartido": "Esporas, Esporas luminosas",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/esporas_luminosas_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 2,
+        "columna": 3,
+        "id": "esporas_luminosas",
+        "nombre": "Esporas luminosas",
+        "propiedades": "resonante,viento,tinta",
+        "potencia": "3",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "El 2D enseña la seta emisora con esporas cian. La seta resonante sirve solo como referencia de origen; su 3D actual no tiene esos efectos.",
+        "referencia": "seta_resonante"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_3",
+          "nombre": "pn_fantasyforest_mushmush1.tscn",
+          "uso": "Hongo coralino",
+          "estado": "Futuro ingrediente / revisar material",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_3"
+        }
+      ],
+      "referencia_3d": {
+        "id": "seta_resonante",
+        "nombre": "Seta resonante",
+        "imagen": "imagenes/seta_resonante_3d.png",
+        "ruta": "res://arte/piezas/setas_azules.tscn"
+      }
+    },
+    {
+      "id": "seta_cristalizada",
+      "nombre": "Seta cristalizada",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "resonante,frio",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "seta",
+      "color": "#B3E6F5",
+      "modelo": "setas_azules",
+      "estado": "nuevo",
+      "desc": "Tintinea al tocarla",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_azules.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+        "arte/meshy/piezas/setas_azules.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_azules_3000.glb",
+          "nodo": "setas_azules"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_azules.glb",
+          "nodo": "setas_azules"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_azules.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "reaccion: seta_resonante → hielo (cueva)",
+      "compartido": "Seta empapada, Seta helada, Seta resonante, Seta cristalizada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_cristalizada_2d.png",
+      "imagen_3d": "imagenes/seta_cristalizada_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 2,
+        "columna": 4,
+        "id": "seta_cristalizada",
+        "nombre": "Seta cristalizada",
+        "propiedades": "resonante,frio",
+        "potencia": "3",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "La seta azul no tiene cristales. El 2D sí identifica la transformación; queda pendiente la versión 3D."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "seta_palida",
+      "nombre": "Seta pálida",
+      "categoria": "hongo",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "toxico,vital",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "seta",
+      "color": "#E6E6D9",
+      "modelo": "setas_marrones",
+      "estado": "nuevo",
+      "desc": "Crece donde no llega la luz. No la comas",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/setas_marrones.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/setas_roca/setas_marrones.glb",
+        "arte/meshy/piezas/setas_marrones.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_marrones.glb",
+          "nodo": "setas_marrones"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/setas_roca/setas_marrones_3000.glb",
+          "nodo": "setas_marrones"
+        },
+        {
+          "ruta": "arte/meshy/piezas/setas_marrones.glb",
+          "nodo": "setas_marrones"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/setas_marrones.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: seta_palida → E (cueva)",
+      "compartido": "Seta electrificada, Seta pálida",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/seta_palida_2d.png",
+      "imagen_3d": "imagenes/seta_palida_3d.png",
+      "propuesta_2d": {
+        "lamina": 1,
+        "archivo": "01_hongos_glossy_3d_v2.png",
+        "fila": 2,
+        "columna": 5,
+        "id": "seta_palida",
+        "nombre": "Seta pálida",
+        "propiedades": "toxico,vital",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/01_hongos_glossy_3d_v2.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-1"
+      },
+      "revision_visual": {
+        "estado": "No encaja",
+        "nota": "El mismo grupo marrón no representa una seta marfil con rasgos tóxicos. Puede conservarse como otra especie.",
+        "futuro": "seta_parda"
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_0",
+          "nombre": "pn_fantasyforest_smallmushroom_1.tscn",
+          "uso": "Fuente de setas",
+          "estado": "Aprovechable como fuente",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_0"
+        },
+        {
+          "id": "pack_1",
+          "nombre": "pn_fantasyforest_smallmushroom_3.tscn",
+          "uso": "Fuente de setas",
+          "estado": "Alternativa de la misma fuente",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_1"
+        },
+        {
+          "id": "pack_2",
+          "nombre": "pn_fantasyforest_smallmushroom_5.tscn",
+          "uso": "Fuente de setas",
+          "estado": "Alternativa de la misma fuente",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_2"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "flor_luna",
+      "nombre": "Flor de luna",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital,tinta",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "flor",
+      "color": "#D9D9FF",
+      "modelo": "flores_blancas",
+      "estado": "hay",
+      "desc": "Pétalos pálidos",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/flores_blancas.tscn",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/piezas/bosque_flora.glb",
+          "nodo": "flores_blancas"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/flores_blancas.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: flor → E (bosque)",
+      "compartido": "Flor de luna",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/flor_luna_2d.png",
+      "imagen_3d": "imagenes/flor_luna_3d.png",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 1,
+        "id": "flor_luna",
+        "nombre": "Flor de luna",
+        "propiedades": "vital,tinta",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Revisar correspondencia",
+        "nota": "En la captura de flores_blancas se ven tallos y hojas, pero no la flor blanca/lila del 2D. Revisar también el render/material antes de decidir que falta la flor.",
+        "futuro": "ramita_prado"
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_8",
+          "nombre": "pn_meadows_flowermeadow1.tscn",
+          "uso": "Fuente de flores",
+          "estado": "Correspondencia por revisar",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_8"
+        },
+        {
+          "id": "pack_17",
+          "nombre": "sh_flor_blanca.glb",
+          "uso": "Fuente de flor blanca",
+          "estado": "Buen candidato; origen por aclarar",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_17"
+        },
+        {
+          "id": "pack_27",
+          "nombre": "prov_flower_pot.tscn",
+          "uso": "Jardinera de cultivo",
+          "estado": "Aprovechable como soporte",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_27"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "flor_ardiente",
+      "nombre": "Flor ardiente",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tinta,calor",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "flor",
+      "color": "#FF8033",
+      "modelo": "flor_luna",
+      "estado": "hay",
+      "desc": "Sus pétalos arden sin quemarse",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: flor → fuego (bosque)",
+      "compartido": "Flor ardiente, Flor de rocío, Flor cargada, Flor de escarcha, Pétalos al viento",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/flor_ardiente_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 2,
+        "id": "flor_ardiente",
+        "nombre": "Flor ardiente",
+        "propiedades": "tinta,calor",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "Las variantes 2D identifican sus efectos. La flor de luna es su origen lógico, pero su 3D requiere revisión: no se enlaza automáticamente como arte válido.",
+        "relacionado": "flor_luna"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "flor_rocio",
+      "nombre": "Flor de rocío",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tinta,agua",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "flor",
+      "color": "#66CCFF",
+      "modelo": "flor_luna",
+      "estado": "hay",
+      "desc": "Gotas que no se secan",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: flor → agua (bosque)",
+      "compartido": "Flor ardiente, Flor de rocío, Flor cargada, Flor de escarcha, Pétalos al viento",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/flor_rocio_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 3,
+        "id": "flor_rocio",
+        "nombre": "Flor de rocío",
+        "propiedades": "tinta,agua",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "Las variantes 2D identifican sus efectos. La flor de luna es su origen lógico, pero su 3D requiere revisión: no se enlaza automáticamente como arte válido.",
+        "relacionado": "flor_luna"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_10",
+          "nombre": "pn_asianvalley_lotus_1.tscn",
+          "uso": "Loto acuático",
+          "estado": "Aprovechable como fuente nueva",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_10"
+        },
+        {
+          "id": "pack_11",
+          "nombre": "pn_asianvalley_lotus_4.tscn",
+          "uso": "Loto acuático extendido",
+          "estado": "Alternativa de la misma fuente",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_11"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "flor_chispa",
+      "nombre": "Flor cargada",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tinta,electrico",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "flor",
+      "color": "#FFF266",
+      "modelo": "flor_luna",
+      "estado": "hay",
+      "desc": "Pica al tocarla",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: flor → rayo (bosque)",
+      "compartido": "Flor ardiente, Flor de rocío, Flor cargada, Flor de escarcha, Pétalos al viento",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/flor_chispa_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 4,
+        "id": "flor_chispa",
+        "nombre": "Flor cargada",
+        "propiedades": "tinta,electrico",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "Las variantes 2D identifican sus efectos. La flor de luna es su origen lógico, pero su 3D requiere revisión: no se enlaza automáticamente como arte válido.",
+        "relacionado": "flor_luna"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "flor_escarcha",
+      "nombre": "Flor de escarcha",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tinta,frio",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "flor",
+      "color": "#B3F2FF",
+      "modelo": "flor_luna",
+      "estado": "hay",
+      "desc": "Fría y quebradiza",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: flor → hielo (bosque)",
+      "compartido": "Flor ardiente, Flor de rocío, Flor cargada, Flor de escarcha, Pétalos al viento",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/flor_escarcha_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 5,
+        "id": "flor_escarcha",
+        "nombre": "Flor de escarcha",
+        "propiedades": "tinta,frio",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "Las variantes 2D identifican sus efectos. La flor de luna es su origen lógico, pero su 3D requiere revisión: no se enlaza automáticamente como arte válido.",
+        "relacionado": "flor_luna"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "petalos",
+      "nombre": "Pétalos al viento",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tinta,viento",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "cristal",
+      "color": "#FFBFE6",
+      "modelo": "flor_luna",
+      "estado": "hay",
+      "desc": "Ligeros como el aire",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: flor → viento (bosque)",
+      "compartido": "Flor ardiente, Flor de rocío, Flor cargada, Flor de escarcha, Pétalos al viento",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/petalos_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 1,
+        "id": "petalos",
+        "nombre": "Pétalos al viento",
+        "propiedades": "tinta,viento",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "Los pétalos separados y la flor completa son objetos visuales distintos. La flor de luna es la fuente; aún falta el 3D del ingrediente desprendido.",
+        "relacionado": "flor_luna"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "lavanda",
+      "nombre": "Lavanda",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital,viento",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "flor",
+      "color": "#B38CF2",
+      "modelo": "planta_violeta",
+      "estado": "hay",
+      "desc": "Huele a calma",
+      "usos": "Ingrediente de síntesis (próximamente)|Calma a las criaturas del bosque",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/planta_violeta.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/s_fantasy_garden_props/planta_violeta.glb",
+        "arte/meshy/piezas/planta_violeta.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/s_fantasy_garden_props/planta_violeta.glb",
+          "nodo": "planta_violeta"
+        },
+        {
+          "ruta": "arte/meshy/piezas/planta_violeta.glb",
+          "nodo": "planta_violeta"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/planta_violeta.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: lavanda → E (bosque)",
+      "compartido": "Lavanda",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/lavanda_2d.png",
+      "imagen_3d": "imagenes/lavanda_3d.png",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 2,
+        "id": "lavanda",
+        "nombre": "Lavanda",
+        "propiedades": "vital,viento",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "Las espigas violetas son compatibles con la lavanda. El 3D muestra la planta completa; el 2D, la ramita recogida."
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "baya",
+      "nombre": "Bayas",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "baya",
+      "color": "#D9335A",
+      "modelo": "arbusto_bayas",
+      "estado": "hay",
+      "desc": "Dulces y rojas",
+      "usos": "Ingrediente de síntesis (próximamente)",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/arbusto_bayas.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/s_fantasy_garden_props/arbusto_bayas.glb",
+        "arte/meshy/piezas/arbusto_bayas.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/s_fantasy_garden_props/arbusto_bayas.glb",
+          "nodo": "arbusto_bayas"
+        },
+        {
+          "ruta": "arte/meshy/piezas/arbusto_bayas.glb",
+          "nodo": "arbusto_bayas"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/arbusto_bayas.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: bayas → E (bosque) | tabla: hierba → segar (bosque)",
+      "compartido": "Bayas",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/baya_2d.png",
+      "imagen_3d": "imagenes/baya_3d.png",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 3,
+        "id": "baya",
+        "nombre": "Bayas",
+        "propiedades": "vital",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "El arbusto es la fuente, no el racimo que entra en la mochila. La captura no muestra bayas identificables. Existe un recurso de bayas separadas usado por Recolectable3D; revisar su encuadre antes de elegirlo como icono.",
+        "alternativa": "arte/meshy/blender_interacciones/bayas_separadas.glb"
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "helecho",
+      "nombre": "Helecho",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "hoja",
+      "color": "#59BF66",
+      "modelo": "helecho",
+      "estado": "hay",
+      "desc": "Hojas frescas. Base de la Infusión de brezo",
+      "usos": "Ingrediente de síntesis (próximamente)|Base de la Infusión de brezo",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/helecho.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/piezas/helecho.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/comparar/helecho_anterior.glb",
+          "nodo": "helecho"
+        },
+        {
+          "ruta": "arte/meshy/piezas/bosque_flora.glb",
+          "nodo": "helecho"
+        },
+        {
+          "ruta": "arte/meshy/piezas/helecho.glb",
+          "nodo": "helecho"
+        },
+        {
+          "ruta": "arte/meshy/piezas/_anteriores/helecho_20261019_150714_4k.glb",
+          "nodo": "helecho"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/helecho.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: helecho → E (bosque)",
+      "compartido": "Helecho",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/helecho_2d.png",
+      "imagen_3d": "imagenes/helecho_3d.png",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 4,
+        "id": "helecho",
+        "nombre": "Helecho",
+        "propiedades": "vital",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "La planta 3D y la fronda 2D son compatibles. El icono debe representar una hoja recogida, no toda la mata."
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_6",
+          "nombre": "pn_fantasyforest_largefern2.tscn",
+          "uso": "Mata de helecho",
+          "estado": "Aprovechable con ajuste",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_6"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "flor_silvestre",
+      "nombre": "Flor silvestre",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tinta",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "flor",
+      "color": "#FFE666",
+      "modelo": "flores_colores",
+      "estado": "hay",
+      "desc": "Crece por todo el prado",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/flores_colores.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/s_fantasy_garden_props/flores_colores.glb",
+        "arte/meshy/piezas/flores_colores.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/s_fantasy_garden_props/flores_colores.glb",
+          "nodo": "flores_colores"
+        },
+        {
+          "ruta": "arte/meshy/piezas/flores_colores.glb",
+          "nodo": "flores_colores"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/flores_colores.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: flor_silvestre → E (bosque) | tabla: hierba → segar (bosque)",
+      "compartido": "Flor silvestre",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/flor_silvestre_2d.png",
+      "imagen_3d": "imagenes/flor_silvestre_3d.png",
+      "propuesta_2d": {
+        "lamina": 2,
+        "archivo": "02_flores_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 5,
+        "id": "flor_silvestre",
+        "nombre": "Flor silvestre",
+        "propiedades": "tinta",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/02_flores_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-2"
+      },
+      "revision_visual": {
+        "estado": "Revisar correspondencia",
+        "nota": "La captura parece una planta de espigas pálidas; no la flor amarilla de cinco pétalos. Revisar material/render. No dar por equivalentes solo por el nombre flores_colores.",
+        "futuro": "espiga_silvestre"
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_8",
+          "nombre": "pn_meadows_flowermeadow1.tscn",
+          "uso": "Fuente de flores",
+          "estado": "Correspondencia por revisar",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_8"
+        },
+        {
+          "id": "pack_9",
+          "nombre": "pn_meadows_flowermeadow3.tscn",
+          "uso": "Espigas de prado",
+          "estado": "Futuro ingrediente / decorado",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_9"
+        },
+        {
+          "id": "pack_18",
+          "nombre": "sh_flor_amarilla.glb",
+          "uso": "Fuente de flor amarilla",
+          "estado": "Buen candidato; origen por aclarar",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_18"
+        },
+        {
+          "id": "pack_25",
+          "nombre": "prov_flower_03_a.tscn",
+          "uso": "Planta / flor de huerto",
+          "estado": "Aprovechable con ajuste",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_25"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "alga_cueva",
+      "nombre": "Alga de cueva",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "agua,vital",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "hoja",
+      "color": "#59B39E",
+      "modelo": "alga_cueva",
+      "estado": "hay",
+      "desc": "Atrapada en el hielo de la charca",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/alga_cueva.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/alga_cueva.glb",
+        "arte/meshy/piezas/alga_cueva.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/alga_cueva.glb",
+          "nodo": "alga_cueva"
+        },
+        {
+          "ruta": "arte/meshy/piezas/alga_cueva.glb",
+          "nodo": "alga_cueva"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/alga_cueva.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: alga → E (cueva)",
+      "compartido": "Alga de cueva, Alga seca, Alga cargada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/alga_cueva_2d.png",
+      "imagen_3d": "imagenes/alga_cueva_3d.png",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 1,
+        "id": "alga_cueva",
+        "nombre": "Alga de cueva",
+        "propiedades": "agua,vital",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "El manojo de hojas acuáticas es una fuente compatible. El 2D simplifica una porción recogida y cambia el verde a turquesa."
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_12",
+          "nombre": "pn_savanna_watermoss.tscn",
+          "uso": "Musgo acuático de superficie",
+          "estado": "Aprovechable con ajuste",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_12"
+        },
+        {
+          "id": "pack_20",
+          "nombre": "sh_cantaro_01.glb",
+          "uso": "Contenedor / jarra de agua",
+          "estado": "Contenedor; origen por aclarar",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_20"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "alga_seca",
+      "nombre": "Alga seca",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "calor,tierra",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "hoja",
+      "color": "#AD9961",
+      "modelo": "alga_cueva",
+      "estado": "hay",
+      "desc": "Quebradiza y salada",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/alga_cueva.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/alga_cueva.glb",
+        "arte/meshy/piezas/alga_cueva.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/alga_cueva.glb",
+          "nodo": "alga_cueva"
+        },
+        {
+          "ruta": "arte/meshy/piezas/alga_cueva.glb",
+          "nodo": "alga_cueva"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/alga_cueva.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "reaccion: alga → fuego (cueva)",
+      "compartido": "Alga de cueva, Alga seca, Alga cargada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/alga_seca_2d.png",
+      "imagen_3d": "imagenes/alga_seca_3d.png",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 2,
+        "id": "alga_seca",
+        "nombre": "Alga seca",
+        "propiedades": "calor,tierra",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "El 3D sigue verde y húmedo. Hace falta la versión seca/ocre; no se considera terminada por compartir alga_cueva."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "alga_cargada",
+      "nombre": "Alga cargada",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "electrico,agua",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "hoja",
+      "color": "#80D9D9",
+      "modelo": "alga_cueva",
+      "estado": "nuevo",
+      "desc": "Zumba dentro del frasco",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/alga_cueva.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/alga_cueva.glb",
+        "arte/meshy/piezas/alga_cueva.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/alga_cueva.glb",
+          "nodo": "alga_cueva"
+        },
+        {
+          "ruta": "arte/meshy/piezas/alga_cueva.glb",
+          "nodo": "alga_cueva"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/alga_cueva.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "reaccion: alga → rayo (cueva)",
+      "compartido": "Alga de cueva, Alga seca, Alga cargada",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/alga_cargada_2d.png",
+      "imagen_3d": "imagenes/alga_cargada_3d.png",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 3,
+        "id": "alga_cargada",
+        "nombre": "Alga cargada",
+        "propiedades": "electrico,agua",
+        "potencia": "3",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "El 3D verde no tiene fisuras eléctricas ni material oscuro. Puede reutilizar geometría con transformación visual."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "musgo_cueva",
+      "nombre": "Musgo de cueva",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "agua,vital,tinta",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "hoja",
+      "color": "#6AA66A",
+      "modelo": "musgo_colgante",
+      "estado": "nuevo",
+      "desc": "Siempre húmedo",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/musgo_colgante.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/musgo_colgante.glb",
+        "arte/meshy/piezas/musgo_colgante.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/musgo_colgante.glb",
+          "nodo": "musgo_colgante"
+        },
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/musgo_colgante_2500.glb",
+          "nodo": "musgo_colgante"
+        },
+        {
+          "ruta": "arte/meshy/piezas/musgo_colgante.glb",
+          "nodo": "musgo_colgante"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/musgo_colgante.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: musgo → E (cueva)",
+      "compartido": "Musgo de cueva",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/musgo_cueva_2d.png",
+      "imagen_3d": "imagenes/musgo_cueva_3d.png",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 4,
+        "id": "musgo_cueva",
+        "nombre": "Musgo de cueva",
+        "propiedades": "agua,vital,tinta",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "El musgo colgante es una fuente compatible. La almohadilla de musgo del 2D representa la porción recogida, no una copia del decorado."
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_7",
+          "nombre": "pn_fantasyforest_grassmoss.tscn",
+          "uso": "Brotes de sotobosque",
+          "estado": "No equivale al musgo propuesto",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_7"
+        },
+        {
+          "id": "pack_12",
+          "nombre": "pn_savanna_watermoss.tscn",
+          "uso": "Musgo acuático de superficie",
+          "estado": "Aprovechable con ajuste",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_12"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "helecho_cueva",
+      "nombre": "Helecho de cueva",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "vital",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "hoja",
+      "color": "#4D9966",
+      "modelo": "helechos_cueva",
+      "estado": "nuevo",
+      "desc": "Crece junto a la cascada",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/helechos_cueva.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/helechos_cueva.glb",
+        "arte/meshy/piezas/helechos_cueva.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/helechos_cueva.glb",
+          "nodo": "helechos_cueva"
+        },
+        {
+          "ruta": "arte/meshy/piezas/helechos_cueva.glb",
+          "nodo": "helechos_cueva"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/helechos_cueva.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: helecho_cueva → E (cueva)",
+      "compartido": "Helecho de cueva",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/helecho_cueva_2d.png",
+      "imagen_3d": "imagenes/helecho_cueva_3d.png",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 5,
+        "id": "helecho_cueva",
+        "nombre": "Helecho de cueva",
+        "propiedades": "vital",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "La planta 3D y la fronda 2D son compatibles. El icono debe representar una hoja recogida, no toda la mata."
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_6",
+          "nombre": "pn_fantasyforest_largefern2.tscn",
+          "uso": "Mata de helecho",
+          "estado": "Aprovechable con ajuste",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_6"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "raiz",
+      "nombre": "Raíz",
+      "categoria": "raiz",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,vital",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "raiz",
+      "color": "#99734D",
+      "modelo": "raiz_reactiva",
+      "estado": "hay",
+      "desc": "Raíz retorcida",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/raiz_reactiva.tscn",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/magia.glb",
+          "nodo": "raiz_reactiva"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/raiz_reactiva.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: raiz → E (bosque)",
+      "compartido": "Raíz",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/raiz_2d.png",
+      "imagen_3d": "imagenes/raiz_3d.png",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 1,
+        "id": "raiz",
+        "nombre": "Raíz",
+        "propiedades": "tierra,vital",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "No encaja",
+        "nota": "La raíz reactiva tiene cristales cian grandes y aspecto mágico mineral. No representa bien la raíz común con tierra/vital del 2D.",
+        "futuro": "raiz_cristalina"
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_4",
+          "nombre": "pn_fantasyforest_bigroots_1.tscn",
+          "uso": "Fuente de raíz común",
+          "estado": "Aprovechable como fuente",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_4"
+        },
+        {
+          "id": "pack_5",
+          "nombre": "pn_fantasyforest_smallroot1.tscn",
+          "uso": "Fuente de raíz común",
+          "estado": "Aprovechable con ajuste",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_5"
+        },
+        {
+          "id": "pack_13",
+          "nombre": "ss_hangingivy_01.tscn",
+          "uso": "Hiedra reactiva / fibra vegetal",
+          "estado": "Aprovechable como fuente",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_13"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "raiz_cenizas",
+      "nombre": "Raíz carbonizada",
+      "categoria": "raiz",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,calor",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "raiz",
+      "color": "#4D4545",
+      "modelo": "raiz",
+      "estado": "hay",
+      "desc": "Negra y dura",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: raiz → fuego (bosque)",
+      "compartido": "Raíz carbonizada, Raíz hinchada, Raíz magnética",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/raiz_cenizas_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 2,
+        "id": "raiz_cenizas",
+        "nombre": "Raíz carbonizada",
+        "propiedades": "tierra,calor",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El icono conserva una raíz reconocible con su transformación. La raíz reactiva cristalina no se asigna a estas variantes por coincidencia de nombre.",
+        "relacionado": "raiz"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "raiz_hinchada",
+      "nombre": "Raíz hinchada",
+      "categoria": "raiz",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,agua",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "raiz",
+      "color": "#80B3E6",
+      "modelo": "raiz",
+      "estado": "hay",
+      "desc": "Llena de agua",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: raiz → agua (bosque)",
+      "compartido": "Raíz carbonizada, Raíz hinchada, Raíz magnética",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/raiz_hinchada_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 3,
+        "id": "raiz_hinchada",
+        "nombre": "Raíz hinchada",
+        "propiedades": "tierra,agua",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El icono conserva una raíz reconocible con su transformación. La raíz reactiva cristalina no se asigna a estas variantes por coincidencia de nombre.",
+        "relacionado": "raiz"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "raiz_magnetica",
+      "nombre": "Raíz magnética",
+      "categoria": "raiz",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,electrico",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "raiz",
+      "color": "#CCD9FF",
+      "modelo": "raiz",
+      "estado": "hay",
+      "desc": "Atrae el metal",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "reaccion: raiz → rayo (bosque)",
+      "compartido": "Raíz carbonizada, Raíz hinchada, Raíz magnética",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/raiz_magnetica_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 4,
+        "id": "raiz_magnetica",
+        "nombre": "Raíz magnética",
+        "propiedades": "tierra,electrico",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El icono conserva una raíz reconocible con su transformación. La raíz reactiva cristalina no se asigna a estas variantes por coincidencia de nombre.",
+        "relacionado": "raiz"
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "cristal_tierra",
+      "nombre": "Cristal de tierra",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "cristal",
+      "color": "#B38C4D",
+      "modelo": "cristal_tierra",
+      "estado": "hay",
+      "desc": "Se forma al golpear la raíz con tierra",
+      "usos": "-",
+      "icono": "arte/iconos/cristal_tierra.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "reaccion: raiz → tierra (bosque)",
+      "compartido": "Cristal de tierra",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/cristal_tierra_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El PNG de cristal ocre entre piedras encaja con tierra. Se conserva; falta modelo de ingrediente."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "resina",
+      "nombre": "Resina",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "calor,tinta",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "cristal",
+      "color": "#E6A640",
+      "modelo": "resina",
+      "estado": "nuevo",
+      "desc": "Pegajosa y dorada. Sale del tronco al golpearlo",
+      "usos": "-",
+      "icono": "arte/iconos/resina.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "tabla: arbol → golpe (bosque)",
+      "compartido": "Resina",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/resina_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La gota ámbar adherida a corteza comunica resina. Se conserva el PNG; no hay modelo de ingrediente identificado."
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_16",
+          "nombre": "ss_crate_01.tscn",
+          "uso": "Contenedor de recursos",
+          "estado": "Aprovechable como contenedor",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_16"
+        },
+        {
+          "id": "pack_23",
+          "nombre": "lost_bottle_a.tscn",
+          "uso": "Frasco de taller",
+          "estado": "Aprovechable como recipiente",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_23"
+        },
+        {
+          "id": "pack_26",
+          "nombre": "prov_jar_01.tscn",
+          "uso": "Jarrón de recursos",
+          "estado": "Aprovechable como contenedor",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_26"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "corteza",
+      "nombre": "Corteza",
+      "categoria": "planta",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "proteccion,tierra",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "hoja",
+      "color": "#8C6B4D",
+      "modelo": "corteza",
+      "estado": "nuevo",
+      "desc": "Dura como un escudo pequeño",
+      "usos": "-",
+      "icono": "arte/iconos/corteza.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "tabla: arbol → golpe (bosque)",
+      "compartido": "Corteza",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/corteza_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El trozo de corteza con musgo es coherente con la función. Se conserva como ingrediente, sin asignar un tronco entero."
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_16",
+          "nombre": "ss_crate_01.tscn",
+          "uso": "Contenedor de recursos",
+          "estado": "Aprovechable como contenedor",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_16"
+        },
+        {
+          "id": "pack_26",
+          "nombre": "prov_jar_01.tscn",
+          "uso": "Jarrón de recursos",
+          "estado": "Aprovechable como contenedor",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_26"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "panal",
+      "nombre": "Panal",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "10",
+      "etiquetas": "vital,tinta",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "cristal",
+      "color": "#F2C14E",
+      "modelo": "panal",
+      "estado": "nuevo",
+      "desc": "El viento lo descuelga de la colmena",
+      "usos": "-",
+      "icono": "arte/iconos/panal.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "reactivo: colmena → viento (bosque)",
+      "compartido": "Panal",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/panal_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El panal con miel identifica bien el ingrediente. Se conserva el PNG; una colmena completa sería la fuente."
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "pluma",
+      "nombre": "Pluma",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "viento,vital",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "hoja",
+      "color": "#F2F2E6",
+      "modelo": "pluma",
+      "estado": "nuevo",
+      "desc": "Cae del nido cuando sopla",
+      "usos": "-",
+      "icono": "arte/iconos/pluma.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [
+        "arte/meshy/escritura/pluma.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/escritura/pluma.glb",
+          "nodo": "pluma"
+        }
+      ],
+      "ruta_captura": "res://arte/meshy/escritura/pluma.glb",
+      "nodo_captura": "",
+      "estado_3d": "3D localizado sin vincular",
+      "grupo": "Solo 2D",
+      "fuentes": "reactivo: nido → viento (bosque)",
+      "compartido": "Pluma",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/pluma_2d.png",
+      "imagen_3d": "imagenes/pluma_3d.png",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Revisar correspondencia",
+        "nota": "El 3D candidato lleva mango/punta de escritura y no es una pluma suelta como el PNG. No se acepta por coincidencia de nombre.",
+        "futuro": "pluma_escriba"
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "seda",
+      "nombre": "Seda de araña",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "frio,proteccion",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "cristal",
+      "color": "#E6E6F2",
+      "modelo": "seda",
+      "estado": "nuevo",
+      "desc": "Una telaraña helada se recoge entera",
+      "usos": "-",
+      "icono": "arte/iconos/seda.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "reaccion: telarana → hielo (todas)",
+      "compartido": "Seda de araña",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/seda_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El ovillo blanco con cristales encaja con seda recogida de una telaraña helada: aporta frío/protección. No es seda genérica sin transformar."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "carbon",
+      "nombre": "Carbón",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "calor,tierra",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "piedra",
+      "color": "#333333",
+      "modelo": "carbon",
+      "estado": "nuevo",
+      "desc": "Lo que queda de un seto que ardió",
+      "usos": "-",
+      "icono": "arte/iconos/carbon.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "tabla: seto → consumido (todas)",
+      "compartido": "Carbón",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/carbon_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El PNG representa carbón encendido, coherente con calor/tierra. Anotar esta condición; no es carbón frío."
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "piedra",
+      "nombre": "Piedra",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra",
+      "potencia": "1",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "piedra",
+      "color": "#9E9EA8",
+      "modelo": "rocas_pequenas",
+      "estado": "hay",
+      "desc": "Una piedra del camino",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/rocas_pequenas.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/piezas/rocas_pequenas.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/piezas/praderas.glb",
+          "nodo": "rocas_pequenas"
+        },
+        {
+          "ruta": "arte/meshy/piezas/rocas_pequenas.glb",
+          "nodo": "rocas_pequenas"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/rocas_pequenas.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: rocas_pequenas → E (todas)",
+      "compartido": "Piedra",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/piedra_2d.png",
+      "imagen_3d": "imagenes/piedra_3d.png",
+      "propuesta_2d": {
+        "lamina": 3,
+        "archivo": "03_algas_raices_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 5,
+        "id": "piedra",
+        "nombre": "Piedra",
+        "propiedades": "tierra",
+        "potencia": "1",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/03_algas_raices_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-3"
+      },
+      "revision_visual": {
+        "estado": "Encaja",
+        "nota": "La piedra gris corresponde al material. El 2D agrupa cantos y el 3D es una pieza: diferencia de presentación aceptable."
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_14",
+          "nombre": "ss_rubble_01.tscn",
+          "uso": "Mampostería rota",
+          "estado": "Conservar como construcción",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_14"
+        },
+        {
+          "id": "pack_15",
+          "nombre": "ss_stone_01.tscn",
+          "uso": "Bloque de piedra tallada",
+          "estado": "Conservar como construcción",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_15"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "mineral_veta",
+      "nombre": "Mineral de veta",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,resonante",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "piedra",
+      "color": "#8094C7",
+      "modelo": "mineral_veta",
+      "estado": "hay",
+      "desc": "Un trozo de la veta del pulso",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "golpe: veta → tierra (cueva)",
+      "compartido": "Mineral de veta",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/mineral_veta_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 1,
+        "id": "mineral_veta",
+        "nombre": "Mineral de veta",
+        "propiedades": "tierra,resonante",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La roca atravesada por una veta violeta comunica tierra/resonancia. Propuesta 2D adecuada; falta el modelo del fragmento."
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_14",
+          "nombre": "ss_rubble_01.tscn",
+          "uso": "Mampostería rota",
+          "estado": "Conservar como construcción",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_14"
+        },
+        {
+          "id": "pack_15",
+          "nombre": "ss_stone_01.tscn",
+          "uso": "Bloque de piedra tallada",
+          "estado": "Conservar como construcción",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_15"
+        },
+        {
+          "id": "pack_22",
+          "nombre": "lost_crystal_blue_a.tscn",
+          "uso": "Nodo de cristal rompible",
+          "estado": "Geometría útil; revisar material",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_22"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "esquirla_cristal",
+      "nombre": "Esquirla de cristal",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "resonante",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "cristal",
+      "color": "#C7EBFF",
+      "modelo": "esquirla_cristal",
+      "estado": "hay",
+      "desc": "Zumba muy bajito",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/esquirla_cristal.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/esquirla_cristal.glb",
+        "arte/meshy/piezas/esquirla_cristal.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/esquirla_cristal.glb",
+          "nodo": "esquirla_cristal"
+        },
+        {
+          "ruta": "arte/meshy/piezas/esquirla_cristal.glb",
+          "nodo": "esquirla_cristal"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/esquirla_cristal.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "golpe: cristal_resonante → golpes:2 (cueva) | tabla: jarron → romper (cueva)",
+      "compartido": "Esquirla de cristal, Cristal cargado",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/esquirla_cristal_2d.png",
+      "imagen_3d": "imagenes/esquirla_cristal_3d.png",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 2,
+        "id": "esquirla_cristal",
+        "nombre": "Esquirla de cristal",
+        "propiedades": "resonante",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Fuente de obtención",
+        "nota": "El cristal cian es compatible, pero el 3D es un racimo. El icono representa una esquirla individual; conviene separar una punta."
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_21",
+          "nombre": "lost_singlecrystal_blue_a.tscn",
+          "uso": "Esquirla o fuente mineral",
+          "estado": "Geometría útil; revisar material",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_21"
+        },
+        {
+          "id": "pack_22",
+          "nombre": "lost_crystal_blue_a.tscn",
+          "uso": "Nodo de cristal rompible",
+          "estado": "Geometría útil; revisar material",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_22"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "basalto",
+      "nombre": "Basalto",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,calor",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "piedra",
+      "color": "#5C5961",
+      "modelo": "basalto_suelto",
+      "estado": "hay",
+      "desc": "Roca de lava enfriada",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/basalto_suelto.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/basalto_suelto.glb",
+        "arte/meshy/piezas/basalto_suelto.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/basalto_suelto.glb",
+          "nodo": "basalto_suelto"
+        },
+        {
+          "ruta": "arte/meshy/piezas/basalto_suelto.glb",
+          "nodo": "basalto_suelto"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/basalto_suelto.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "recoger: basalto → E (cueva)",
+      "compartido": "Basalto",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/basalto_2d.png",
+      "imagen_3d": "imagenes/basalto_3d.png",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 3,
+        "id": "basalto",
+        "nombre": "Basalto",
+        "propiedades": "tierra,calor",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Revisar correspondencia",
+        "nota": "La captura es un canto azulado redondeado y el 2D es basalto oscuro columnar. El origen por enfriamiento puede justificar basalto, pero no hay correspondencia visual directa.",
+        "futuro": "canto_azulado"
+      },
+      "plan_visual": {
+        "categoria": "Fuente 3D + icono",
+        "modelo_propio": false,
+        "nota": "Necesita una fuente visible e interactuable en el mundo. Puede ser una planta, mata o roca; el ingrediente de mochila usa el 2D y no necesita además una malla suelta exclusiva."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "obsidiana",
+      "nombre": "Obsidiana",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,frio,calor",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "piedra",
+      "color": "#262633",
+      "modelo": "obsidiana",
+      "estado": "nuevo",
+      "desc": "Lava enfriada de golpe con hielo",
+      "usos": "-",
+      "icono": "arte/iconos/obsidiana.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "reaccion: lava → hielo (cueva)",
+      "compartido": "Obsidiana",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/obsidiana_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La esquirla de vidrio volcánico oscuro encaja. Se conserva el PNG; no se le asigna una roca gris por similitud genérica."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "polvo_cristal",
+      "nombre": "Polvo de cristal",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "resonante,tinta",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "cristal",
+      "color": "#D9F2FF",
+      "modelo": "polvo_cristal",
+      "estado": "nuevo",
+      "desc": "Pigmento azul del pulso",
+      "usos": "-",
+      "icono": "arte/iconos/polvo_cristal.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "golpe: esquirla_cristal → tierra (cueva)",
+      "compartido": "Polvo de cristal",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/polvo_cristal_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Revisar 2D",
+        "nota": "El PNG muestra granos grandes dentro de una bolsa, no polvo fino. Se conserva como recurso actual, pero no se acepta sin revisar su identidad.",
+        "futuro": "granulado_cristalino"
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_19",
+          "nombre": "sh_cuenco_d2.glb",
+          "uso": "Recipiente de síntesis",
+          "estado": "Recipiente de taller; origen por aclarar",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_19"
+        },
+        {
+          "id": "pack_24",
+          "nombre": "lost_bag_a.tscn",
+          "uso": "Saco de material mineral",
+          "estado": "Aprovechable como contenedor",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_24"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "cristal_cargado",
+      "nombre": "Cristal cargado",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "resonante,electrico",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "cristal",
+      "color": "#FFF0A6",
+      "modelo": "esquirla_cristal",
+      "estado": "nuevo",
+      "desc": "Una esquirla que guarda un rayo",
+      "usos": "-",
+      "icono": "arte/iconos/cristal_cargado.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "arte/piezas/esquirla_cristal.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/esquirla_cristal.glb",
+        "arte/meshy/piezas/esquirla_cristal.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/esquirla_cristal.glb",
+          "nodo": "esquirla_cristal"
+        },
+        {
+          "ruta": "arte/meshy/piezas/esquirla_cristal.glb",
+          "nodo": "esquirla_cristal"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/esquirla_cristal.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "2D y 3D",
+      "fuentes": "reaccion: cristal_resonante → rayo (cueva)",
+      "compartido": "Esquirla de cristal, Cristal cargado",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/cristal_cargado_2d.png",
+      "imagen_3d": "imagenes/cristal_cargado_3d.png",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Base para variante",
+        "nota": "El 3D comparte el cristal cian y no muestra carga eléctrica. El PNG actual sí la comunica, aunque con rayos externos; revisar ese acabado más adelante."
+      },
+      "plan_visual": {
+        "categoria": "2D + reacción de la fuente",
+        "modelo_propio": false,
+        "nota": "El resultado puede representarse con su icono, una vez obtenido. Reutilizar la fuente 3D y su cambio de estado/feedback; no producir una malla distinta por variante. La implementación actual puede seguir pidiendo E para recoger: este plan no la cambia."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_21",
+          "nombre": "lost_singlecrystal_blue_a.tscn",
+          "uso": "Esquirla o fuente mineral",
+          "estado": "Geometría útil; revisar material",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_21"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "ceniza_geoda",
+      "nombre": "Polvo de geoda",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "resonante,tierra",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "piedra",
+      "color": "#8C8CA6",
+      "modelo": "ceniza_geoda",
+      "estado": "nuevo",
+      "desc": "Lo que deja la geoda al explotar",
+      "usos": "-",
+      "icono": "arte/iconos/ceniza_geoda.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "romper: geoda → pulso (cueva)",
+      "compartido": "Polvo de geoda",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/ceniza_geoda_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El montón violeta molido encaja con Polvo de geoda. El ID histórico ceniza_geoda no lo convierte en ceniza de fuego."
+      },
+      "plan_visual": {
+        "categoria": "2D + fuente reactiva",
+        "modelo_propio": false,
+        "nota": "El árbol, nido, colmena, cristal o geoda comunica la acción. El material obtenido puede ser 2D; si cae al suelo, usar representación de botín compartida. Malla propia solo si se diseña una interacción física con el fragmento."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "colmillo_goblin",
+      "nombre": "Colmillo de goblin",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "tierra,proteccion",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "raiz",
+      "color": "#EBE0BD",
+      "modelo": "colmillo_goblin",
+      "estado": "hay",
+      "desc": "Amarillento y astillado",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "enemigo: goblin → - (todas)",
+      "compartido": "Colmillo de goblin",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/colmillo_goblin_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 4,
+        "id": "colmillo_goblin",
+        "nombre": "Colmillo de goblin",
+        "propiedades": "tierra,proteccion",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El colmillo con raíz es inequívoco como material de criatura; falta 3D propio."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "jiron_escudo",
+      "nombre": "Jirón de escudo",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "calor,proteccion",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "hoja",
+      "color": "#8C5A33",
+      "modelo": "jiron_escudo",
+      "estado": "nuevo",
+      "desc": "Cuero chamuscado de un escudo que ardió",
+      "usos": "-",
+      "icono": "arte/iconos/jiron_escudo.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "enemigo: goblin_escudo → escudo ardiendo (todas)",
+      "compartido": "Jirón de escudo",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/jiron_escudo_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El fragmento chamuscado con remache comunica un jirón de escudo. Se conserva."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "pelaje_loberno",
+      "nombre": "Pelaje de loberno",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "frio,proteccion",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "esfera",
+      "color": "#8C6A4F",
+      "modelo": "-",
+      "estado": "nuevo",
+      "desc": "Lo deja un loberno al caer. Aporta frío y protección",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "enemigo: loberno → - (bosque)",
+      "compartido": "",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/pelaje_loberno_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 1,
+        "columna": 5,
+        "id": "pelaje_loberno",
+        "nombre": "Pelaje de loberno",
+        "propiedades": "frio,proteccion",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El mechón de pelo representa material recogido; no se sustituye por el modelo entero del loberno."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "garra_canouro",
+      "nombre": "Garra de canouro",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "viento,tierra",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "esfera",
+      "color": "#4A3B5C",
+      "modelo": "-",
+      "estado": "nuevo",
+      "desc": "Lo deja un canouro al caer. Aporta viento y tierra",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "enemigo: canouro → - (bosque)",
+      "compartido": "",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/garra_canouro_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 1,
+        "id": "garra_canouro",
+        "nombre": "Garra de canouro",
+        "propiedades": "viento,tierra",
+        "potencia": "2",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La garra curva con pequeño mechón identifica el material; el modelo del canouro sería su fuente."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "baba_limo",
+      "nombre": "Baba de limo",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "agua,toxico",
+      "potencia": "2",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "cristal",
+      "color": "#9EE68C",
+      "modelo": "baba_limo",
+      "estado": "nuevo",
+      "desc": "Tiembla sola. Un limo la deja al caer",
+      "usos": "-",
+      "icono": "arte/iconos/baba_limo.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "enemigo: limo → - (todas)",
+      "compartido": "Baba de limo, Gota de veneno",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/baba_limo_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La masa viscosa verde es adecuada para baba. No se enlaza un limo entero como si fuera el ingrediente."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "gota_veneno",
+      "nombre": "Gota de veneno",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "20",
+      "etiquetas": "toxico",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "cristal",
+      "color": "#8CE65C",
+      "modelo": "baba_limo",
+      "estado": "nuevo",
+      "desc": "Una gota verde con un aura morada. No la toques",
+      "usos": "-",
+      "icono": "arte/iconos/gota_veneno.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "enemigo: chaman → - (todas)",
+      "compartido": "Baba de limo, Gota de veneno",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/gota_veneno_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La gota verde con borde violeta se distingue de la baba y comunica veneno. Se conserva."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "pluma_chaman",
+      "nombre": "Pluma de chamán",
+      "categoria": "animal",
+      "calidad": "comun",
+      "pila": "10",
+      "etiquetas": "viento,toxico",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "hoja",
+      "color": "#7A5CA6",
+      "modelo": "pluma_chaman",
+      "estado": "nuevo",
+      "desc": "Del tocado del chamán goblin",
+      "usos": "-",
+      "icono": "arte/iconos/pluma_chaman.png",
+      "tipo_2d": "PNG propio",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Solo 2D",
+      "fuentes": "enemigo: chaman → - (todas)",
+      "compartido": "Pluma de chamán",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/pluma_chaman_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": null,
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La pluma con cuentas/hueso comunica origen chamánico, distinta de la pluma común. Se conserva."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "polvo_golem",
+      "nombre": "Polvo de gólem",
+      "categoria": "mineral",
+      "calidad": "comun",
+      "pila": "10",
+      "etiquetas": "tierra,proteccion",
+      "potencia": "3",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "todas",
+      "forma": "piedra",
+      "color": "#998C80",
+      "modelo": "polvo_golem",
+      "estado": "nuevo",
+      "desc": "Piedra molida que aún pesa",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "enemigo: golem → - (todas)",
+      "compartido": "Polvo de gólem",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/polvo_golem_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 2,
+        "id": "polvo_golem",
+        "nombre": "Polvo de gólem",
+        "propiedades": "tierra,proteccion",
+        "potencia": "3",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El montón de polvo y fragmentos representa el material, no un gólem pequeño. Falta 3D del ingrediente."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [
+        {
+          "id": "pack_19",
+          "nombre": "sh_cuenco_d2.glb",
+          "uso": "Recipiente de síntesis",
+          "estado": "Recipiente de taller; origen por aclarar",
+          "enlace": "REVISION_PACKS_INGREDIENTES_2026-12-01.html#pack_19"
+        }
+      ],
+      "referencia_3d": null
+    },
+    {
+      "id": "nucleo_eco",
+      "nombre": "Núcleo de eco",
+      "categoria": "mineral",
+      "calidad": "epico",
+      "pila": "5",
+      "etiquetas": "resonante,raro",
+      "potencia": "5",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "cristal",
+      "color": "#B86BFF",
+      "modelo": "nucleo_eco",
+      "estado": "hay",
+      "desc": "Late dentro como un segundo corazón. Mejora al personaje",
+      "usos": "Mejora al personaje (vida o tinta)|Material épico: no se vende",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "cofre: cofre_epico → abrir (cueva)",
+      "compartido": "Núcleo de eco",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/nucleo_eco_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 3,
+        "id": "nucleo_eco",
+        "nombre": "Núcleo de eco",
+        "propiedades": "resonante,raro",
+        "potencia": "5",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "El núcleo con resonancia interna se distingue de la geoda abierta. Mantener como ingrediente épico con premio fijo."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "geoda_resonante",
+      "nombre": "Geoda resonante",
+      "categoria": "mineral",
+      "calidad": "epico",
+      "pila": "5",
+      "etiquetas": "resonante,tierra,raro",
+      "potencia": "4",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "cueva",
+      "forma": "cristal",
+      "color": "#9E5CF2",
+      "modelo": "geoda_resonante",
+      "estado": "hay",
+      "desc": "Hueca y cantarina. Mejora al personaje",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "arte/piezas/geoda_resonante.tscn",
+      "candidatos_archivo": [
+        "arte/meshy/aprobacion3d/ruinas_piedra/geoda_resonante.glb",
+        "arte/meshy/piezas/geoda_resonante.glb"
+      ],
+      "candidatos_nodo": [
+        {
+          "ruta": "arte/meshy/aprobacion3d/ruinas_piedra/geoda_resonante.glb",
+          "nodo": "geoda_resonante"
+        },
+        {
+          "ruta": "arte/meshy/piezas/geoda_resonante.glb",
+          "nodo": "geoda_resonante"
+        }
+      ],
+      "ruta_captura": "res://arte/piezas/geoda_resonante.tscn",
+      "nodo_captura": "",
+      "estado_3d": "Modelo vinculado",
+      "grupo": "Solo 3D",
+      "fuentes": "cofre: cofre_epico → abrir (cueva)",
+      "compartido": "Geoda resonante",
+      "captura_3d": true,
+      "imagen_2d": "imagenes/geoda_resonante_2d.png",
+      "imagen_3d": "imagenes/geoda_resonante_3d.png",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 4,
+        "id": "geoda_resonante",
+        "nombre": "Geoda resonante",
+        "propiedades": "resonante,tierra,raro",
+        "potencia": "4",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Encaja con ajuste",
+        "nota": "La geoda abierta es inequívoca en ambas versiones. Acordar la paleta: cristales cian en el 3D y violetas en el 2D."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    },
+    {
+      "id": "savia_elemental",
+      "nombre": "Esencia del elemental",
+      "categoria": "planta",
+      "calidad": "epico",
+      "pila": "5",
+      "etiquetas": "vital,raro",
+      "potencia": "5",
+      "uso": "ingrediente",
+      "efecto": "-",
+      "zona": "bosque",
+      "forma": "cristal",
+      "color": "#7AD96B",
+      "modelo": "savia_elemental",
+      "estado": "nuevo",
+      "desc": "La deja el elemental del bosque al caer. Material épico",
+      "usos": "-",
+      "icono": "",
+      "tipo_2d": "Dibujo por código (provisional)",
+      "modelo_vinculado": "",
+      "candidatos_archivo": [],
+      "candidatos_nodo": [],
+      "ruta_captura": "",
+      "nodo_captura": "",
+      "estado_3d": "Sin modelo identificado",
+      "grupo": "Sin arte específico vinculado",
+      "fuentes": "enemigo: elemental → - (bosque)",
+      "compartido": "Esencia del elemental",
+      "captura_3d": false,
+      "imagen_2d": "imagenes/savia_elemental_2d.png",
+      "imagen_3d": "",
+      "propuesta_2d": {
+        "lamina": 4,
+        "archivo": "04_minerales_criaturas_glossy_3d_v1.png",
+        "fila": 2,
+        "columna": 5,
+        "id": "savia_elemental",
+        "nombre": "Esencia del elemental",
+        "propiedades": "vital,raro",
+        "potencia": "5",
+        "estado": "propuesta sin integrar",
+        "ruta": "arte/laminas/ingredientes_2d_2026-12-01/04_minerales_criaturas_glossy_3d_v1.png",
+        "enlace_galeria": "LAMINAS_INGREDIENTES_2D_GLOSSY_3D_2026-12-01.html#lamina-4"
+      },
+      "revision_visual": {
+        "estado": "Sin modelo",
+        "nota": "La gota verde con hojas internas comunica esencia vegetal. El elemental entero es su fuente; el premio épico sigue fijo."
+      },
+      "plan_visual": {
+        "categoria": "2D + botín compartido",
+        "modelo_propio": false,
+        "nota": "Se obtiene del enemigo o del cofre: basta un icono y un botín compartido cuando haya caída física. No necesita una malla exclusiva de pelo, garra, polvo o esencia. Los premios épicos siguen siendo fijos."
+      },
+      "candidatos_pack": [],
+      "referencia_3d": null
+    }
+  ],
+  "futuros": [
+    {
+      "id": "seta_parda",
+      "nombre": "Seta parda",
+      "desde": "seta_electrificada",
+      "afecta": [
+        "seta_electrificada",
+        "seta_palida"
+      ],
+      "tipo": "Recurso 3D",
+      "nota": "El grupo marrón puede ser una especie nueva. Sin propiedades ni receta asignadas.",
+      "imagen": "imagenes/seta_electrificada_3d.png",
+      "ruta": "arte/piezas/setas_marrones.tscn"
+    },
+    {
+      "id": "ramita_prado",
+      "nombre": "Ramita de prado",
+      "desde": "flor_luna",
+      "afecta": [
+        "flor_luna"
+      ],
+      "tipo": "Candidato sujeto a revisión",
+      "nota": "La captura muestra tallos y hojas. Revisar material/render antes de separar este recurso definitivamente.",
+      "imagen": "imagenes/flor_luna_3d.png",
+      "ruta": "arte/piezas/flores_blancas.tscn"
+    },
+    {
+      "id": "espiga_silvestre",
+      "nombre": "Espiga silvestre",
+      "desde": "flor_silvestre",
+      "afecta": [
+        "flor_silvestre"
+      ],
+      "tipo": "Candidato sujeto a revisión",
+      "nota": "La captura parece una espiga. Si se confirma, conservarla para otro ingrediente, no para la flor amarilla.",
+      "imagen": "imagenes/flor_silvestre_3d.png",
+      "ruta": "arte/piezas/flores_colores.tscn"
+    },
+    {
+      "id": "raiz_cristalina",
+      "nombre": "Raíz cristalina",
+      "desde": "raiz",
+      "afecta": [
+        "raiz"
+      ],
+      "tipo": "Recurso 3D",
+      "nota": "Raíces con cristales cian. Podría tener una identidad mineral propia; sin imponer propiedades a la raíz común.",
+      "imagen": "imagenes/raiz_3d.png",
+      "ruta": "arte/piezas/raiz_reactiva.tscn"
+    },
+    {
+      "id": "canto_azulado",
+      "nombre": "Canto azulado",
+      "desde": "basalto",
+      "afecta": [
+        "basalto"
+      ],
+      "tipo": "Alternativa de identidad",
+      "nota": "Si se mantiene el aspecto redondeado y azulado, puede servir como otra piedra. No se afirma su composición geológica.",
+      "imagen": "imagenes/basalto_3d.png",
+      "ruta": "arte/piezas/basalto_suelto.tscn"
+    },
+    {
+      "id": "pluma_escriba",
+      "nombre": "Pluma de escriba",
+      "desde": "pluma",
+      "afecta": [
+        "pluma"
+      ],
+      "tipo": "Recurso 3D sin integrar",
+      "nota": "Pluma de escritura con mango. Conservar como utensilio futuro, distinto de la pluma natural.",
+      "imagen": "imagenes/pluma_3d.png",
+      "ruta": "arte/meshy/escritura/pluma.glb"
+    },
+    {
+      "id": "granulado_cristalino",
+      "nombre": "Granulado cristalino",
+      "desde": "polvo_cristal",
+      "afecta": [
+        "polvo_cristal"
+      ],
+      "tipo": "Recurso 2D",
+      "nota": "La bolsa con granos cian puede representar un material distinto del polvo fino. Sin receta nueva asignada.",
+      "imagen": "imagenes/polvo_cristal_2d.png",
+      "ruta": "arte/iconos/polvo_cristal.png"
+    }
+  ]
+}

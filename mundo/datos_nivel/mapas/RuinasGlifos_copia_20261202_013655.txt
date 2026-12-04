@@ -1,0 +1,152 @@
+############################################################################
+############################################################################
+############################################################################
+############################################################################
+############################################################################
+############################################################################
+###############################################...........#...............##
+###############################################...........#...............##
+###############################################...........#..###########..##
+###############################################...........#..########.##..##
+###############################################.....W.....#..##.......##..##
+###############################################...........g..##.......##..##
+###############################################...........#..##..##.####..##
+###############################################...........#..##.......##..##
+###############################################...........#..##.......##..##
+###############################################...........#..##.......##..##
+###############################################...........#...............##
+###############################################...........#...............##
+###########################################################...............##
+#########...............############################################g#######
+#########...............########################################...........#
+#########...............########.......#########################...........#
+#########..###########..########.......##..#####################...........#
+#########..###########..########...........#####################...........#
+#########..##ccccccc##..########.......##..#####################...........#
+#########..##..c....##..########.......###########.............#......T....#
+#########..##..c....##..########.......###########.............#....T......#
+#########..##..c....##..######.........###########.###########.#...........#
+#########..##.......##..########...........#######.########.##.#...........#
+#########...............########...........#######.########.##.g...........#
+#########...............########...........#######.##.......##.#...........#
+#########...............########...........#######.##....T..##.#...........#
+#########...............#############g############.##.......##.#...........#
+#########...............######...............#####.##.......##.#...........#
+################g#############..###########..#####.##.......##.#...........#
+############.g.....###########..###c####.##..#####.............#############
+############.#################..###c####.##..#####.............#############
+############.#################..###c####.##..#####.............#############
+############.#################..###c#### ##..#####.............#############
+############.#################..##....## ##..#####g#########################
+############g#################..##.......##..g......########################
+######.............###########..##.....####..###############################
+######.###########.###########..##.....####..###############################
+######.######..###.###########..##.....####..###############################
+######.######..###.###########..##.....####..###############################
+######.######..###.###########...............###############################
+######.###### ####.###########...............###############################
+######.###### ####.###########...............###############################
+######.##.  ..####.##################g######################################
+######.##.########.#############...........#################################
+######.##.########.#...........#...........#################################
+######.............g...........#...........#################################
+######.............#...........#...........#################################
+######.............#...........#...........#################################
+####################...........#...........#################################
+####################..###.###..#...........#################################
+####################..###.###..g.....S.....#################################
+####################..###.###..#...........#################################
+####################..###...#..#...........#################################
+####################..###.###..#...........#################################
+####################..#######..#...........#################################
+####################...........#...........#################################
+####################...........#...........#################################
+####################...........#...........#################################
+################################...........#################################
+############################################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-01. Nivel «RuinasGlifos», 76 × 66, algoritmo «pagina», semilla 9.
+;  13 salas, 12 puertas, 1 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaRuinasGlifos.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":66,"ancho":76,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":25,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":16,"lado_min":11,"lados_salida":"","llave":false,"luz":"ruinas","metodo":"fractal","n_salas":13,"nombre":"RuinasGlifos","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"ruinas_completas":true,"runas":"fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":9,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Ruinas de los glifos - nueve salas","titulos_claros":""}
+; puzles 1>rg_pasillo_prestado 2>rg_galeria_partida 4>rg_patio_oficios 6>rg_pila_esquina 7>rg_guardian_oficio 8>rg_fuego_elige 9>rg_puerta_escucha 11>rg_perseguidor_losa 12>rg_cisterna
+;
+; zona 1,1..74,64 ruinas mezcla=0.8 rotulo=Ruinas_de_los_glifos_-_nueve_salas
+;
+; camara 32,49..42,64
+; camara 20,50..30,63
+; camara 6,41..18,53
+; camara 12,35..12,39
+; camara 30,33..44,47
+; camara 46,40..51,40
+; camara 30,21..42,31
+; camara 50,25..62,38
+; camara 64,20..74,34
+; camara 59,6..73,18
+; camara 14,35..18,35
+; camara 47,6..57,17
+; camara 9,19..23,33
+;
+; pieza inicio entrada 37 56
+; pieza cat1_trampa trampa_flechas 25 60 mira=n cada=1 elemento=ninguno alcance=6 cerca=4
+; pieza cat1_placa pulsador 26 58 modo=presencia
+; pieza cat1_cofre cofre 27 58 abierto=ruinasglifos.cat1.cofre da=oro:35+pocion:1
+; puzle cat1_seguro cuando=cat1_placa.pulsado hace=cat1_trampa.apagar(3600)
+; pieza cat2_cofre cofre 14 44 abierto=ruinasglifos.cat2.cofre da=oro:40+pocion:1
+; pieza cat2_rg_pinchos pulsador 9 49 modo=presencia
+; pieza cat3_fuente manantial 35 35 caudal=0.8 rampa=no inicia=no
+; pieza cat3_vaso cuenca 35 36 celdas=35,36..35,37
+; pieza cat3_desague cuenca 35 38 fijo=0.02
+; pieza cat3_nivel nivel 35 36 objetivo=0.3
+; pieza cat3_riego pulsador 34 40 modo=agua rearme=2
+; pieza cat3_dragon trampa_dragon 33 42 mira=e ciclo=90,1 alcance=5
+; pieza cat3_verja puerta 39 40 modelo=reja
+; pieza cat3_cofre cofre 40 35 abierto=ruinasglifos.cat3.cofre da=oro:60+pocion:2
+; puzle cat3_llena cuando=cat3_riego.pulsado hace=cat3_fuente.abrir_cauce(0.8,20)
+; puzle cat3_abre cuando=cat3_nivel.alcanzado hace=cat3_verja.abrir y=cat3_dragon.apagar(3600)
+; pieza cat3_rg_roca pulsador 34 43 modo=presencia
+; pieza cat4_pila pulsador 41 22 modo=agua
+; pieza cat4_cofre cofre 37 25 aparece_si=cat4_pila.activo abierto=ruinasglifos.cat4.cofre da=oro:35+pocion:1
+; pieza cat5_totem trampa_flechas 53 31 mira=e exenta=si cada=3 elemento=fuego alcance=5
+; pieza cat5_roca roca_empujable 55 31 tam=pequena
+; pieza cat5_placa pulsador 55 30 modo=presencia peso=1
+; pieza cat5_br brasero 57 31
+; pieza cat5_verja puerta 59 29 modelo=reja
+; pieza cat5_cofre cofre 59 28 abierto=ruinasglifos.cat5.cofre da=oro:35+pocion:1
+; puzle cat5_abre_por_roca cuando=cat5_placa.pulsado si=cat5_br.encendido hace=cat5_verja.abrir
+; puzle cat5_abre_por_fuego cuando=cat5_br.encendido si=cat5_placa.activo hace=cat5_verja.abrir
+; pieza cat6_cercano brasero 68 26
+; pieza cat6_lejano brasero 70 25
+; pieza cat6_verja puerta 72 25 modelo=reja
+; pieza cat6_cofre cofre 72 24 abre_si=cat6_cercano.encendido+cat6_lejano.encendido abierto=ruinasglifos.cat6.cofre da=oro:35+pocion:1
+; puzle cat6_abre_cercano cuando=cat6_cercano.encendido si=cat6_lejano.encendido hace=cat6_verja.abrir
+; puzle cat6_abre_lejano cuando=cat6_lejano.encendido si=cat6_cercano.encendido hace=cat6_verja.abrir
+; pieza cat6_rg_pendulo pulsador 69 29 modo=presencia
+; pieza cat7_veta veta 65 13 celdas=65,13+66,13+67,13+67,12
+; pieza cat7_receptor receptor 67 11 elemento=tierra flag=ruinasglifos.cat7.escucha
+; pieza cat7_verja puerta 69 10 modelo=reja
+; pieza cat7_cofre cofre 69 9 abierto=ruinasglifos.cat7.cofre da=oro:35+pocion:1
+; puzle cat7_abre cuando=cat7_receptor.activado hace=cat7_verja.abrir
+; pieza cat7_respiradero respiradero 63 14 cada=6 vida=3 radio=0.8 crece=1.2 agua=si
+; pieza cat8_losa_guardian pulsador 52 12 modo=presencia
+; pieza cat8_origen_guardian pulsador 49 14 modo=magia rearme=1
+; pieza cat8_cofre cofre 55 8 abre_si=flag.ruinasglifos.guardian.hecho abierto=ruinasglifos.cat8.cofre da=oro:40+pocion:1
+; pieza cat8_rg_prensa pulsador 49 11 modo=presencia
+; pieza cat9_cauce cuenca 13 24 celdas=13,24..19,24+15,25..15,27
+; pieza cat9_manantial manantial 13 24 caudal=1 rampa=no
+; pieza cat9_sumidero cuenca 19 24 fijo=0.02
+; pieza cat9_nivel nivel 15 27 objetivo=0.3
+; pieza cat9_cofre cofre 19 26 aparece_si=cat9_nivel.alcanzado abierto=ruinasglifos.cat9.cofre da=oro:35+pocion:1
+; pieza cat9_surtidor trampa_dragon 12 28 mira=e elemento=agua ciclo=1.2,2.4 alcance=3
+; zona 32,49..42,64 ruinas mezcla=0.5 nombre=claro_0 rotulo=La_entrada
+; zona 20,50..30,63 ruinas mezcla=0.5 nombre=pz_rg_pasillo_prestado rotulo=04_El_pasillo_prestado
+; zona 6,41..18,53 ruinas mezcla=0.5 nombre=pz_rg_galeria_partida rotulo=05_La_galeria_partida
+; zona 30,33..44,47 ruinas mezcla=0.5 nombre=pz_rg_patio_oficios rotulo=09_El_patio_de_los_tres_oficios
+; zona 30,19..44,31 ruinas mezcla=0.5 nombre=pz_rg_pila_esquina rotulo=02_La_pila_tras_la_esquina
+; zona 50,25..62,38 ruinas mezcla=0.5 nombre=pz_rg_guardian_oficio rotulo=01_El_guardian_trabaja_para_ti
+; zona 64,20..74,34 ruinas mezcla=0.5 nombre=pz_rg_fuego_elige rotulo=03_El_fuego_que_elige
+; zona 59,6..73,18 ruinas mezcla=0.5 nombre=pz_rg_puerta_escucha rotulo=06_La_puerta_que_escucha
+; zona 47,6..57,17 ruinas mezcla=0.5 nombre=pz_rg_perseguidor_losa rotulo=07_El_perseguidor_y_la_losa
+; zona 9,19..23,33 ruinas mezcla=0.5 nombre=pz_rg_cisterna rotulo=08_Las_dos_bocas_de_la_cisterna

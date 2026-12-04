@@ -65,13 +65,40 @@ const DENSIDAD: Dictionary = {
 	"letra_flor": {".": 1.0, ",": 0.7, "v": 0.25},
 }
 
+## --- ATRACCIÓN (2/12/2026): raíces, ramas y hojarasca A LOS PIES de los árboles del borde, no repartidas al azar por el claro ---
+## Cada árbol de una casilla `#` que toca hierba puede llevar una o dos piezas del papel `tronco` en un anillo alrededor de su tronco, del lado de la hierba,
+## con la pieza girada hacia fuera del tronco. Si el mapa no tiene árboles (muros que no son masa de árboles), los troncos salen sueltos como antes (`TRONCO`).
+const ATRAE: Dictionary = {
+	"prob": 0.30,                    ## probabilidad de que un árbol del borde lleve algo a sus pies
+	"segundo": 0.35,                 ## probabilidad de que, si lleva, lleve dos
+	"dist": Vector2(0.95, 1.7),      ## u: del tronco a la pieza (la hierba empieza a ~1,15 u del centro de la casilla del árbol)
+	"abanico": 25.0,                 ## grados: cuánto se abre respecto a la dirección de la casilla de hierba elegida
+	"giro_suelto": 20.0,             ## grados: cuánto se desvía la pieza de la línea tronco -> fuera
+	"libre": 0.6,                    ## u: distancia mínima a cualquier cosa ya puesta
+	"tope": 60,                      ## piezas como mucho en el mapa; si sobran árboles se quedan los de mejor rango (repartidos por todo el mapa, no los del norte)
+}
+## --- EVITACIÓN SUAVE (2/12/2026): la hierba y las flores no se cortan en seco; se hacen más pequeñas y ralas al acercarse ---
+## `borde`: a lo que no es hierba (camino, agua, losas…), medido desde el `margen` de cada capa. `solido`: al contorno de una pieza del juego (cofre, brasero,
+## marcador: su casilla entera), de una roca, de un resto de ruina o de un tronco. Los árboles de la masa `#` NO cuentan (el borde del claro es lo más poblado).
+const SUAVE: Dictionary = {
+	"fundido_borde": 0.7,            ## u a partir del `margen` en las que el efecto se apaga
+	"escala_borde": 0.55,            ## tamaño de una mata justo en el margen (1 = sin encoger)
+	"densidad_borde": 0.45,          ## parte de las matas que quedan justo en el margen (1 = todas)
+	"fundido_solido": 0.8,           ## u a partir del contorno de la pieza
+	"escala_solido": 0.6,
+	"densidad_solido": 0.5,
+	"radio_pieza": 0.5,              ## contorno de una pieza del juego, en casillas (0,5 = su casilla entera)
+	"radio_resto": 0.3,              ## u: contorno de una roca, un tronco o un resto de ruina de esta capa
+}
+
 var _stats: Dictionary = {}
 
 
 ## Siembra. `m` = la maqueta (PruebaTest2); `S` = lado de la casilla; `y` = altura del suelo (ALTO - HUNDIR); `estilo`; `semilla`; `con_pack`.
-## Devuelve las cuentas: {"hierba": n, "flores": n, "rocas": n, "troncos": n, "ruinas": n, "especies": n}.
+## Devuelve las cuentas: {"hierba": n, "flores": n, "rocas": n, "troncos": n, "ruinas": n, "especies": n, "arboles": n, "junto_a_arbol": n, "encogidas": n}.
+## DOS PASADAS: primero lo grande (troncos junto a los árboles, rocas, restos de ruina) y después la hierba y las flores, que así lo rodean y se encogen a su lado.
 func sembrar(m: Node, S: float, y: float, estilo: String, semilla: int, con_pack: bool) -> Dictionary:
-	_stats = {"hierba": 0, "flores": 0, "rocas": 0, "troncos": 0, "ruinas": 0, "especies": 0}
+	_stats = {"hierba": 0, "flores": 0, "rocas": 0, "troncos": 0, "ruinas": 0, "especies": 0, "arboles": 0, "junto_a_arbol": 0, "encogidas": 0}
 	if estilo == "cueva":
 		return _stats
 	var filas_hierba: Array = TABLA.filas(estilo, "hierba_corta", con_pack)
@@ -89,42 +116,167 @@ func sembrar(m: Node, S: float, y: float, estilo: String, semilla: int, con_pack
 	var sal: int = 700 + posmod(semilla, 997)
 	var tope_ruina: int = int(RUINA["tope_" + _clave_ruina(estilo)])
 	var prob_ruina: float = float(RUINA["prob_" + _clave_ruina(estilo)])
+	var solidos: Dictionary = _solidos(m, S, puzle)
+	# PASADA 1 · lo grande. Los troncos, a los pies de los árboles del borde; si el mapa no tiene árboles, sueltos como antes.
+	var con_arboles: bool = not filas_tronco.is_empty() and _troncos_junto_a_arboles(m, S, y, filas_tronco, ocupado, solidos, usadas, puzle, sal + 40)
 	for cz in range(lado):
 		for cx in range(lado):
 			var c := Vector2i(cx, cz)
-			var l: String = m._letra(c)
-			var es_hierba: bool = DENSIDAD["letra_hierba"].has(l)
-			# 27/11 (`ruinas_completas`): una casilla con losa entera pintada en el suelo no lleva hierba ni flores, pero sí restos de ruina (escombros, piedras)
-			var enlosada: bool = not (m._rc_enlosada as Dictionary).is_empty() and (m._rc_enlosada as Dictionary).has(c)
-			if enlosada:
-				es_hierba = false
-			if not es_hierba and not (estilo == "ruinas" and (l == "R" or enlosada)):
-				continue
-			if not _apta(m, c, puzle, enlosada):
+			var tipo: int = _casilla(m, c, estilo, puzle)
+			if tipo == 0:
 				continue
 			var d: int = int(dist.get(c, 99))
 			var centro: float = smoothstep(1.0, float(DENSIDAD["radio_centro"]), float(d))
-			var dens_dist: float = lerpf(float(DENSIDAD["borde"]), float(DENSIDAD["centro"]), centro)
-			if es_hierba:
-				if int(_stats["hierba"]) < int(HIERBA["tope"]) and not filas_hierba.is_empty():
-					var k_h: float = float(DENSIDAD["letra_hierba"][l]) * dens_dist * _mancha(m, c, sal + 1, HIERBA)
-					_sembrar_celda(m, c, S, y, k_h * float(HIERBA["por_casilla"]), HIERBA, filas_hierba, ocupado, usadas, sal + 11, "hierba")
-				if int(_stats["flores"]) < int(FLOR["tope"]) and not filas_flor.is_empty():
-					var k_f: float = float(DENSIDAD["letra_flor"][l]) * dens_dist * _mancha(m, c, sal + 2, FLOR)
-					_sembrar_celda(m, c, S, y, k_f * float(FLOR["por_casilla"]), FLOR, filas_flor, ocupado, usadas, sal + 12, "flores")
+			if tipo == 1:
 				var r: float = m._hash(cx, cz, sal + 20) % 10000 / 10000.0
 				if r < float(ROCA["prob"]) * (1.0 - 0.6 * centro) and int(_stats["rocas"]) < int(ROCA["tope"]) and not filas_roca.is_empty():
-					_sembrar_uno(m, c, S, y, filas_roca, ROCA, ocupado, usadas, sal + 21, "rocas")
-				elif r > 1.0 - float(TRONCO["prob"]) * (1.0 - 0.6 * centro) and int(_stats["troncos"]) < int(TRONCO["tope"]) and not filas_tronco.is_empty():
-					_sembrar_uno(m, c, S, y, filas_tronco, TRONCO, ocupado, usadas, sal + 22, "troncos")
+					_sembrar_uno(m, c, S, y, filas_roca, ROCA, ocupado, solidos, usadas, sal + 21, "rocas")
+				elif not con_arboles and r > 1.0 - float(TRONCO["prob"]) * (1.0 - 0.6 * centro) and int(_stats["troncos"]) < int(TRONCO["tope"]) and not filas_tronco.is_empty():
+					_sembrar_uno(m, c, S, y, filas_tronco, TRONCO, ocupado, solidos, usadas, sal + 22, "troncos")
 			# restos de ruina (Stylescape): no en el centro del claro; cada uno es un nodo, no un lote
 			if prob_ruina > 0.0 and int(_stats["ruinas"]) < tope_ruina and not filas_ruina.is_empty() and d >= (0 if estilo == "ruinas" else int(RUINA["lejos_de_muro"])) + 1:
 				if m._hash(cx, cz, sal + 30) % 100000 / 100000.0 < prob_ruina:
-					_poner_ruina(m, c, S, y, filas_ruina, ocupado, sal + 31)
+					_poner_ruina(m, c, S, y, filas_ruina, ocupado, solidos, sal + 31)
+	# PASADA 2 · la hierba corta y las flores, alrededor de lo anterior
+	for cz in range(lado):
+		for cx in range(lado):
+			var c2 := Vector2i(cx, cz)
+			if _casilla(m, c2, estilo, puzle) != 1:
+				continue
+			var l: String = m._letra(c2)
+			var centro2: float = smoothstep(1.0, float(DENSIDAD["radio_centro"]), float(int(dist.get(c2, 99))))
+			var dens_dist: float = lerpf(float(DENSIDAD["borde"]), float(DENSIDAD["centro"]), centro2)
+			if int(_stats["hierba"]) < int(HIERBA["tope"]) and not filas_hierba.is_empty():
+				var k_h: float = float(DENSIDAD["letra_hierba"][l]) * dens_dist * _mancha(m, c2, sal + 1, HIERBA)
+				_sembrar_celda(m, c2, S, y, k_h * float(HIERBA["por_casilla"]), HIERBA, filas_hierba, ocupado, solidos, usadas, sal + 11, "hierba")
+			if int(_stats["flores"]) < int(FLOR["tope"]) and not filas_flor.is_empty():
+				var k_f: float = float(DENSIDAD["letra_flor"][l]) * dens_dist * _mancha(m, c2, sal + 2, FLOR)
+				_sembrar_celda(m, c2, S, y, k_f * float(FLOR["por_casilla"]), FLOR, filas_flor, ocupado, solidos, usadas, sal + 12, "flores")
 	_stats["especies"] = usadas.size()
 	for id in usadas:
 		m._ids_sin_sombra[id] = true
 	return _stats
+
+
+## Qué admite la casilla: 0 = nada · 1 = hierba (todo) · 2 = solo restos de ruina (losa `R` o enlosada del estilo «ruinas»).
+func _casilla(m: Node, c: Vector2i, estilo: String, puzle: Dictionary) -> int:
+	var l: String = m._letra(c)
+	var es_hierba: bool = DENSIDAD["letra_hierba"].has(l)
+	# 27/11 (`ruinas_completas`): una casilla con losa entera pintada en el suelo no lleva hierba ni flores, pero sí restos de ruina (escombros, piedras)
+	var enlosada: bool = not (m._rc_enlosada as Dictionary).is_empty() and (m._rc_enlosada as Dictionary).has(c)
+	if enlosada:
+		es_hierba = false
+	if not es_hierba and not (estilo == "ruinas" and (l == "R" or enlosada)):
+		return 0
+	if not _apta(m, c, puzle, enlosada):
+		return 0
+	return 1 if es_hierba else 2
+
+
+## Casilla -> Array[Vector3] (x, z, radio del contorno) de lo que la hierba rodea ENCOGIÉNDOSE: las piezas que puso `_poner` fuera de la masa `#`, los marcadores,
+## los reactivos y las casillas de las piezas de puzle del .txt. La capa añade después sus rocas, troncos y restos de ruina (`_anotar_solido`).
+func _solidos(m: Node, S: float, puzle: Dictionary) -> Dictionary:
+	var sol: Dictionary = {}
+	var r: float = float(SUAVE["radio_pieza"]) * S
+	for reg in m._registro:
+		if m._letra((reg as Array)[1]) == "#":
+			continue
+		var o: Vector3 = ((reg as Array)[2] as Transform3D).origin
+		_anotar_solido(sol, o.x, o.z, r, S)
+	for c in m._marca_tf:
+		var o2: Vector3 = (m._marca_tf[c] as Transform3D).origin
+		_anotar_solido(sol, o2.x, o2.z, r, S)
+	for rc in m._reactivos:
+		if is_instance_valid(rc):
+			_anotar_solido(sol, (rc as Node3D).position.x, (rc as Node3D).position.z, r, S)
+	for q in puzle:
+		_anotar_solido(sol, (float((q as Vector2i).x) + 0.5) * S, (float((q as Vector2i).y) + 0.5) * S, r, S)
+	return sol
+
+
+func _anotar_solido(sol: Dictionary, x: float, z: float, radio: float, S: float) -> void:
+	var k := Vector2i(floori(x / S), floori(z / S))
+	if not sol.has(k):
+		sol[k] = []
+	(sol[k] as Array).append(Vector3(x, z, radio))
+
+
+## ATRACCIÓN: las piezas del papel `tronco` a los pies de los árboles del borde (ver `ATRAE`). false si el mapa no tiene árboles en su masa `#`.
+func _troncos_junto_a_arboles(m: Node, S: float, y: float, filas: Array, ocupado: Dictionary, solidos: Dictionary, usadas: Dictionary, puzle: Dictionary, sal: int) -> bool:
+	var elegidos: Array = []       # [rango, x, z, casilla del árbol, casillas de hierba vecinas]
+	var n_arboles: int = 0
+	for reg in m._registro:
+		var c: Vector2i = (reg as Array)[1]
+		if m._letra(c) != "#" or not TABLA.es_arbol(String((reg as Array)[0])):
+			continue
+		n_arboles += 1
+		var h: int = m._hash(c.x, c.y, sal)
+		if float(posmod(h, 10000)) / 10000.0 >= float(ATRAE["prob"]):
+			continue
+		var vecinas: Array = []
+		for dz in range(-1, 2):
+			for dx in range(-1, 2):
+				var q := c + Vector2i(dx, dz)
+				if q != c and DENSIDAD["letra_hierba"].has(m._letra(q)) and _apta(m, q, puzle):
+					vecinas.append(q)
+		if vecinas.is_empty():
+			continue
+		var o: Vector3 = ((reg as Array)[2] as Transform3D).origin
+		elegidos.append([posmod(m._hash(c.x, c.y, sal + 3), 1000003), o.x, o.z, c, vecinas])
+	_stats["arboles"] = n_arboles
+	if n_arboles == 0:
+		return false
+	# el tope se reparte por RANGO (un número fijo de cada árbol), no por orden de recorrido: si sobran, se quedan salteados por todo el mapa
+	elegidos.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0] or (a[0] == b[0] and (a[3] as Vector2i) < (b[3] as Vector2i)))
+	var rango: Vector2 = ATRAE["dist"]
+	for e in elegidos:
+		if int(_stats["troncos"]) >= int(ATRAE["tope"]):
+			break
+		var ca: Vector2i = e[3]
+		var tronco := Vector2(float(e[1]), float(e[2]))
+		var rng := RandomNumberGenerator.new()
+		rng.seed = m._hash(ca.x, ca.y, sal + 7)
+		var n: int = 2 if rng.randf() < float(ATRAE["segundo"]) else 1
+		for i in range(n):
+			var q2: Vector2i = (e[4] as Array)[rng.randi() % (e[4] as Array).size()]
+			var hacia: Vector2 = Vector2((float(q2.x) + 0.5) * S, (float(q2.y) + 0.5) * S) - tronco
+			var dir: Vector2 = hacia.normalized().rotated(deg_to_rad(rng.randf_range(-float(ATRAE["abanico"]), float(ATRAE["abanico"]))))
+			var pt: Vector2 = tronco + dir * rng.randf_range(rango.x, rango.y)
+			var giro: float = atan2(dir.x, dir.y) + deg_to_rad(rng.randf_range(-float(ATRAE["giro_suelto"]), float(ATRAE["giro_suelto"])))
+			var cp := Vector2i(floori(pt.x / S), floori(pt.y / S))
+			if not DENSIDAD["letra_hierba"].has(m._letra(cp)) or not _apta(m, cp, puzle):
+				continue
+			var p := Vector3(pt.x, y, pt.y)
+			if not _lejos(m, p, cp, S, float(TRONCO["margen"])) or _cerca(p, ocupado, S, float(ATRAE["libre"])):
+				continue
+			var id: String = TABLA.elegir_de(_del_trozo(m, filas, cp, int(TRONCO.get("modelos", 0)), sal), rng.randi())
+			if _poner(m, S, id, p, TRONCO, rng, ocupado, usadas, 1.0, giro):
+				_anotar_solido(solidos, p.x, p.z, float(SUAVE["radio_resto"]), S)
+				_stats["troncos"] = int(_stats["troncos"]) + 1
+				_stats["junto_a_arbol"] = int(_stats["junto_a_arbol"]) + 1
+	return true
+
+
+## EVITACIÓN SUAVE: (densidad, escala), las dos de 0 a 1, de una mata en `p` según lo cerca que queda de lo que no es hierba y del contorno de un sólido.
+func _suave(m: Node, p: Vector3, c: Vector2i, S: float, aj: Dictionary, solidos: Dictionary) -> Vector2:
+	var tb: float = smoothstep(float(aj["margen"]), float(aj["margen"]) + float(SUAVE["fundido_borde"]), _dist_borde(m, p, c, S))
+	var ts: float = smoothstep(0.0, float(SUAVE["fundido_solido"]), _dist_solido(p, solidos, S))
+	return Vector2(lerpf(float(SUAVE["densidad_borde"]), 1.0, tb) * lerpf(float(SUAVE["densidad_solido"]), 1.0, ts),
+		lerpf(float(SUAVE["escala_borde"]), 1.0, tb) * lerpf(float(SUAVE["escala_solido"]), 1.0, ts))
+
+
+## Distancia de `p` al contorno del sólido más cercano (en su casilla o en las 8 de alrededor); muy grande si no hay ninguno.
+func _dist_solido(p: Vector3, solidos: Dictionary, S: float) -> float:
+	var k := Vector2i(floori(p.x / S), floori(p.z / S))
+	var mejor: float = 1.0e9
+	for dz in range(-1, 2):
+		for dx in range(-1, 2):
+			var lista: Variant = solidos.get(k + Vector2i(dx, dz))
+			if lista == null:
+				continue
+			for o in (lista as Array):
+				mejor = minf(mejor, Vector2((o as Vector3).x, (o as Vector3).y).distance_to(Vector2(p.x, p.z)) - (o as Vector3).z)
+	return mejor
 
 
 func _clave_ruina(estilo: String) -> String:
@@ -178,7 +330,7 @@ func _distancias(m: Node, lado: int) -> Dictionary:
 
 
 ## `esperado` piezas (entero + probabilidad del resto) repartidas por la casilla `c`, cada una con su modelo (el de la zona o uno cualquiera).
-func _sembrar_celda(m: Node, c: Vector2i, S: float, y: float, esperado: float, aj: Dictionary, filas: Array, ocupado: Dictionary, usadas: Dictionary,
+func _sembrar_celda(m: Node, c: Vector2i, S: float, y: float, esperado: float, aj: Dictionary, filas: Array, ocupado: Dictionary, solidos: Dictionary, usadas: Dictionary,
 		sal: int, clave: String) -> void:
 	if esperado <= 0.02:
 		return
@@ -193,21 +345,28 @@ func _sembrar_celda(m: Node, c: Vector2i, S: float, y: float, esperado: float, a
 		var p := Vector3((float(c.x) + rng.randf_range(0.06, 0.94)) * S, y, (float(c.y) + rng.randf_range(0.06, 0.94)) * S)
 		if not _lejos(m, p, c, S, float(aj["margen"])) or _cerca(p, ocupado, S, float(aj["libre"])):
 			continue
+		# evitación suave: junto a un camino, al agua o a una pieza, menos matas y más pequeñas
+		var sv: Vector2 = _suave(m, p, c, S, aj, solidos)
+		if rng.randf() >= sv.x:
+			continue
 		var lista: Array = _del_trozo(m, filas, c, int(aj.get("modelos", 0)), sal)
 		var zk := Vector2i(floori(p.x / (float(aj["zona_modelo"]) * S)), floori(p.z / (float(aj["zona_modelo"]) * S)))
 		var domina: String = TABLA.elegir_de(lista, m._hash(zk.x, zk.y, sal + 50))
 		var id: String = domina if rng.randf() < float(aj["pureza"]) else TABLA.elegir_de(lista, rng.randi())
-		if _poner(m, S, id, p, aj, rng, ocupado, usadas):
+		if _poner(m, S, id, p, aj, rng, ocupado, usadas, sv.y):
 			_stats[clave] = int(_stats[clave]) + 1
+			if sv.y < 0.98:
+				_stats["encogidas"] = int(_stats["encogidas"]) + 1
 
 
-func _sembrar_uno(m: Node, c: Vector2i, S: float, y: float, filas: Array, aj: Dictionary, ocupado: Dictionary, usadas: Dictionary, sal: int, clave: String) -> void:
+func _sembrar_uno(m: Node, c: Vector2i, S: float, y: float, filas: Array, aj: Dictionary, ocupado: Dictionary, solidos: Dictionary, usadas: Dictionary, sal: int, clave: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = m._hash(c.x, c.y, sal)
 	var p := Vector3((float(c.x) + rng.randf_range(0.2, 0.8)) * S, y, (float(c.y) + rng.randf_range(0.2, 0.8)) * S)
 	if not _lejos(m, p, c, S, float(aj["margen"])) or _cerca(p, ocupado, S, float(aj["libre"])):
 		return
 	if _poner(m, S, TABLA.elegir_de(_del_trozo(m, filas, c, int(aj.get("modelos", 0)), sal), rng.randi()), p, aj, rng, ocupado, usadas):
+		_anotar_solido(solidos, p.x, p.z, float(SUAVE["radio_resto"]), S)
 		_stats[clave] = int(_stats[clave]) + 1
 
 
@@ -239,17 +398,20 @@ func _del_trozo(m: Node, filas: Array, c: Vector2i, n: int, sal: int) -> Array:
 
 
 ## Mete una pieza en el lote de su id (la maqueta las dibuja con MultiMesh). false si el modelo no existe en esta máquina.
-func _poner(m: Node, S: float, id_pedido: String, p: Vector3, aj: Dictionary, rng: RandomNumberGenerator, ocupado: Dictionary, usadas: Dictionary) -> bool:
+## `mul` multiplica la escala (evitación suave); `giro` (radianes) fija hacia dónde mira su +Z (atracción); sin él, giro libre.
+func _poner(m: Node, S: float, id_pedido: String, p: Vector3, aj: Dictionary, rng: RandomNumberGenerator, ocupado: Dictionary, usadas: Dictionary,
+		mul: float = 1.0, giro: float = INF) -> bool:
 	if id_pedido == "":
 		return false
 	var id: String = m._id_real(id_pedido)
 	if m._plantilla(id).is_empty():
 		return false
 	var r: Vector2 = aj["escala"]
-	var esc: float = rng.randf_range(r.x, r.y)
+	var esc: float = rng.randf_range(r.x, r.y) * mul
+	var libre: float = rng.randf() * TAU
 	if not m._lotes.has(id):
 		m._lotes[id] = []
-	(m._lotes[id] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * esc), p))
+	(m._lotes[id] as Array).append(Transform3D(Basis(Vector3.UP, libre if is_inf(giro) else giro).scaled(Vector3.ONE * esc), p))
 	usadas[id] = true
 	var k := Vector2i(floori(p.x / S), floori(p.z / S))
 	if not ocupado.has(k):
@@ -258,7 +420,7 @@ func _poner(m: Node, S: float, id_pedido: String, p: Vector3, aj: Dictionary, rn
 	return true
 
 
-func _poner_ruina(m: Node, c: Vector2i, S: float, y: float, filas: Array, ocupado: Dictionary, sal: int) -> void:
+func _poner_ruina(m: Node, c: Vector2i, S: float, y: float, filas: Array, ocupado: Dictionary, solidos: Dictionary, sal: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = m._hash(c.x, c.y, sal)
 	var p := Vector3((float(c.x) + rng.randf_range(0.25, 0.75)) * S, y, (float(c.y) + rng.randf_range(0.25, 0.75)) * S)
@@ -277,11 +439,18 @@ func _poner_ruina(m: Node, c: Vector2i, S: float, y: float, filas: Array, ocupad
 	if not ocupado.has(k):
 		ocupado[k] = []
 	(ocupado[k] as Array).append(Vector2(p.x, p.z))
+	_anotar_solido(solidos, p.x, p.z, float(SUAVE["radio_resto"]), S)
 	_stats["ruinas"] = int(_stats["ruinas"]) + 1
 
 
 ## ¿El punto está a `margen` o más de cualquier casilla vecina que no es de hierba/claro (camino, agua, piedra, marcadores…)? Los `#` no cuentan.
 func _lejos(m: Node, p: Vector3, c: Vector2i, S: float, margen: float) -> bool:
+	return _dist_borde(m, p, c, S) >= margen
+
+
+## Distancia de `p` (en la casilla `c`) a la casilla vecina más cercana que no es de hierba/claro; muy grande si las 8 lo son. Los `#` no cuentan.
+func _dist_borde(m: Node, p: Vector3, c: Vector2i, S: float) -> float:
+	var mejor: float = 1.0e9
 	for dz in range(-1, 2):
 		for dx in range(-1, 2):
 			var q := c + Vector2i(dx, dz)
@@ -290,9 +459,8 @@ func _lejos(m: Node, p: Vector3, c: Vector2i, S: float, margen: float) -> bool:
 				continue
 			var ex: float = maxf(maxf(float(q.x) * S - p.x, p.x - float(q.x + 1) * S), 0.0)
 			var ez: float = maxf(maxf(float(q.y) * S - p.z, p.z - float(q.y + 1) * S), 0.0)
-			if sqrt(ex * ex + ez * ez) < margen:
-				return false
-	return true
+			mejor = minf(mejor, sqrt(ex * ex + ez * ez))
+	return mejor
 
 
 func _cerca(p: Vector3, oc: Dictionary, S: float, radio: float) -> bool:

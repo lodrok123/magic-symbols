@@ -22,7 +22,21 @@ F0, F1 = -0.25, 0.25
 
 
 def main() -> None:
-    prenda, salida = sys.argv[sys.argv.index("--") + 1:][:2]
+    args = sys.argv[sys.argv.index("--") + 1:]
+    prenda, salida = args[:2]
+    # 3/12: con `espinilla`, la prenda montada viene acortada (jugadora_intermedia) y la máscara se hace sin acortar, que es donde se parten las zonas.
+    estirar = lambda p: p
+    if "espinilla" in args[2:]:
+        import os
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import espinilla_intermedia
+        import muslos_intermedia
+
+        def estirar(p):
+            # deshace la espinilla corta y (3/12) la cadera y la cintura más anchas; el muslo no llega a la caja de la máscara (de 0,95 a 1,40)
+            z = espinilla_intermedia.alargar(p.z, 1.7)
+            x, y = muslos_intermedia.cadera_inversa(p.x / 1.7, p.y / 1.7, z / 1.7)
+            return Vector((x * 1.7, y * 1.7, z))
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=prenda)
     vs, ts = [], []
@@ -30,7 +44,7 @@ def main() -> None:
         if o.type != "MESH" or not o.data.materials:
             continue
         n0 = len(vs)
-        vs += [o.matrix_world @ v.co for v in o.data.vertices]
+        vs += [estirar(o.matrix_world @ v.co) for v in o.data.vertices]
         o.data.calc_loop_triangles()
         ts += [tuple(n0 + i for i in t.vertices) for t in o.data.loop_triangles]
     arbol = BVHTree.FromPolygons(vs, ts, all_triangles=True)

@@ -1,0 +1,17 @@
+CAPUCHA VERDE REDONDA V2
+Herramienta: image_gen integrada.
+Referencia de forma aportada por el usuario: referencia_capucha_redonda_usuario.png.
+Capucha compacta redondeada sin cola, ribete crema y esclavina corta. Se conserva v1 como variante anterior.
+
+05_capucha_verde_redonda_puesta_v2.png
+Edit image 1, the protagonist wearing her green tunic and cream shirt, adding a green hood based specifically on image 2 supplied by the user. Image 2 is the AUTHORITATIVE HOOD SHAPE reference.
+The hood is a simple rounded, softly domed, compact cloth cowl: smooth round back following the skull, roomy over the bob, NO point, NO tail, NO elongated cone, NO floppy side tip. The face opening is a broad angled oval with a gently projecting cream-edged brow, sweeping back toward the jaw and nape exactly like the side silhouette in image 2. Olive forest green cloth matches the tunic, narrow cream binding around the face. The elf ears remain INSIDE the roomy opening, partly visible alongside the hair, NOT sticking through side holes. Short hair and face visible, no bangs altered.
+At the neck, hood sits on a small close-fitting shoulder mantle / short capelet, green with restrained cream edging and small round brass clasp, leaving the central tunic and sleeves clearly visible. The key distinction from a red fairytale hood is this PRACTICAL ROUNDED COWL with no pointed tail.
+Preserve EXACT same character face, eyes, hair color, body proportions, A pose, tunic with leaf embroidery, belt, long-sleeve cream shirt, trousers, boots, camera, scale and gray background of image 1. Single full-body front orthographic character render, soft even lighting. No panels, no text, no props, no extra ornaments.
+
+06_capucha_verde_redonda_sola_v2.png
+Extract ONLY the same rounded green hood with its tiny shoulder mantle and round brass throat clasp from the reference. Worn by an invisible body, same size, exact position and same canvas framing. NO head, NO hair, NO ears, NO face, NO skin, NO arms, NO hands, NO legs. Remove the shirt, tunic, embroidery, belt, trousers and boots. Only the compact round olive forest-green cowl and short shoulder mantle joined together, cream piping around face opening and mantle hem, brass throat clasp. The hood has a smoothly rounded skull-following back, NO pointed tail, NO cone, NO side ear holes. Face opening is hollow, revealing dark olive fabric lining; space below and through the mantle must be hollow, no torso shape. Keep original garment position at the upper part of canvas with lower area empty gray. Front orthographic view, plain light grey background, same soft lighting and polished 3D stylized fabric render. No mannequin, no hanger, no stand, no text, no panels.
+
+MESHY (usar 06_capucha_verde_redonda_sola_v2.png)
+rounded olive green hood with short shoulder mantle alone, cream trim, brass clasp, hollow clothing without a body, no pointed tail, no ear holes, game asset
+

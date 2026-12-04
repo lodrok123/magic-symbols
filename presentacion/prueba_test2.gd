@@ -5393,7 +5393,9 @@ func _colocar_letras() -> void:
 						_fuego(_centro_celda(c, ALTO + 0.1))
 				"T":
 					if objetos_reactivos:
-						_reactivo_pieza("brasero", "brasero", c, ALTO, true, false)
+						var br_t: Reactivo3D = _reactivo_pieza("brasero", "brasero", c, ALTO, true, false)
+						if estilo == "ruinas":
+							BraseroPack.vestir(br_t, "pie", self, c)      # 3/12: en las ruinas, el brasero de piedra del pack (si está; si no, el de siempre)
 					else:
 						_poner("brasero", c, ALTO, true, false)
 						_fuego(_centro_celda(c, ALTO + 1.25), 0.6)
@@ -8302,7 +8304,7 @@ func _rizado_agua_pack() -> void:
 func _montar_agua_fisica() -> void:
 	if not agua_fisica or Engine.is_editor_hint():
 		return
-	_agua_render = AguaRender3D.new()
+	_agua_render = preload("res://presentacion/elementos/base_elementos.gd").crear_agua()
 	_agua_render.name = "AguaFisica"
 	# 13/10: la simulación de agua se lee de Terreno3D (capa mundo/), ya no por reflexión sobre el Lanzador (ARQUITECTURA_MODULAR §5.2).
 	_agua_render.proveedor = func() -> Variant: return Terreno3D.agua_sim
@@ -8392,7 +8394,7 @@ func _asegurar_gotas_agua() -> AguaMetaballs3D:
 	if not agua_fisica or Engine.is_editor_hint() or _camara == null:
 		return null
 	if _gotas_agua == null:
-		_gotas_agua = AguaMetaballs3D.new()
+		_gotas_agua = preload("res://presentacion/elementos/base_elementos.gd").crear_gotas()
 		_gotas_agua.name = "GotasAgua"
 		_gotas_agua.camara = _camara
 		add_child(_gotas_agua)

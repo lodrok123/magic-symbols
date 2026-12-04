@@ -1,5 +1,7 @@
 # Pendientes abiertos
 
+> **Archivado el 2/12/2026 (decisión de Pablo, MS-173).** Este archivo ya no se actualiza. Las tareas, ideas y dudas del proyecto se llevan en el tablero (`C:\Users\pablo\Documents\magic-symbols\tablero\`, se abre con `abrir_tablero.cmd`); lo que estaba abierto aquí está importado en su lista «PENDIENTES.md de octubre». No añadas pendientes nuevos aquí.
+
 Foto del 21/10/2026, sacada de los chats de claude.ai y cruzada con el DIARIO (hasta la entrada 236). Repasada el 23/10 con lo hecho el 22 y el 23.
 Cada tarea tiene **un dueño**. Al cerrarla, se tacha aquí y se apunta en el DIARIO.
 La lista detallada de tareas sigue estando en `PLAN_ARREGLOS.md` y `PLAN_EOW.md`; esto es el índice de lo que está vivo.

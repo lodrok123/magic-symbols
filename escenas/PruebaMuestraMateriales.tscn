@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2"]
+[ext_resource type="Script" path="res://escenas/muestra_materiales_3d.gd" id="3"]
+
+[node name="PruebaMuestraMateriales" type="Node3D"]
+script = ExtResource("1")
+nivel = "MuestraMateriales"
+estilo = "bosque"
+zona_luz = "bosque"
+fuego_nuevo = true
+agua_fisica = true
+kit = "pruebas"
+decorado_bioma = true
+riqueza_suelo = true
+semilla_decorado = 37
+zoom_camara = 12.0
+inclinacion_camara = 35.0
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Muestra" type="Node" parent="."]
+script = ExtResource("3")

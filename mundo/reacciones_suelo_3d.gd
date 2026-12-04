@@ -131,8 +131,9 @@ static func _aplicar_celda(accion: String, c: Vector2i) -> Dictionary:
 		# 27/10: el agua sobre HIERBA también deja la casilla «mojada» para las reglas (`casilla(x,y).mojada`). Solo eso: la hierba no entra en
 		# la tabla de transiciones (el fuego de la hierba es del autómata de la maqueta y su escarcha de Hierba3D), y dura lo mismo que la
 		# hierba se ve mojada y no prende (HIERBA_MOJADA_S), no los 20 s del suelo desnudo.
+		var lavo: bool = Terreno3D.estados.poner(c, EstadosSuelo3D.PEGAJOSA, false)      # 2/12/2026: el agua lava la baba también sobre hierba (aquí no pasa por la tabla de transiciones)
 		var cambio: bool = Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, true, 1.0, HIERBA_MOJADA_S)
-		return {"cambio": cambio, "efecto": ""}
+		return {"cambio": cambio or lavo, "efecto": ""}
 	if clase != "suelo" and not (clase == "hierba" and ACCIONES_EN_HIERBA.has(accion)):
 		return {}
 	return Terreno3D.estados.aplicar(c, accion)

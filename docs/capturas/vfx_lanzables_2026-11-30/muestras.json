@@ -1,0 +1,86 @@
+[
+	{
+		"descripcion": "Luz cálida · esporas en suspensión",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "bulbo_luz",
+		"nombre": "Bulbo de luz",
+		"objeto_nuevo": false
+	},
+	{
+		"descripcion": "Destello · lenguas de fuego · brasas",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "bomba_resina",
+		"nombre": "Bomba de resina",
+		"objeto_nuevo": false
+	},
+	{
+		"descripcion": "Escarcha radial · agujas de hielo",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "bola_helada",
+		"nombre": "Bola helada",
+		"objeto_nuevo": false
+	},
+	{
+		"descripcion": "Arcos eléctricos · pulsos breves",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "fruto_chispa",
+		"nombre": "Fruto chispa",
+		"objeto_nuevo": false
+	},
+	{
+		"descripcion": "Nube expansiva · disipación suave",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "bomba_humo",
+		"nombre": "Bomba de humo",
+		"objeto_nuevo": false
+	},
+	{
+		"descripcion": "Salpicadura viscosa · burbujas",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "tarro_baba",
+		"nombre": "Tarro de baba",
+		"objeto_nuevo": false
+	},
+	{
+		"descripcion": "Miel ámbar · aroma en espiral",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "cebo_miel",
+		"nombre": "Cebo de miel",
+		"objeto_nuevo": false
+	},
+	{
+		"descripcion": "Gotas · ondas · superficie mojada",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "odre_rocio",
+		"nombre": "Odre de rocío",
+		"objeto_nuevo": true
+	},
+	{
+		"descripcion": "Ondas sonoras · núcleo resonante",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "piedra_repique",
+		"nombre": "Piedra de repique",
+		"objeto_nuevo": true
+	},
+	{
+		"descripcion": "Zarcillos que envuelven un objetivo",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "ovillo_raices",
+		"nombre": "Ovillo de raíces",
+		"objeto_nuevo": true
+	},
+	{
+		"descripcion": "Ráfaga espiral · hojas desplazadas",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "saquito_vendaval",
+		"nombre": "Saquito de vendaval",
+		"objeto_nuevo": true
+	},
+	{
+		"descripcion": "Campo pulsante · limaduras atraídas",
+		"estado": "Propuesta visual; no conectada al juego",
+		"id": "semilla_imantada",
+		"nombre": "Semilla imantada",
+		"objeto_nuevo": true
+	}
+]

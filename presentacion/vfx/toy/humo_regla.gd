@@ -188,6 +188,8 @@ func montar(n: int, q: Dictionary = {}) -> void:
 	_mi.top_level = true
 	_mi.transform = Transform3D.IDENTITY
 	_mi.material_override = material_de(materia)
+	if materia == Materia.VAPOR and preload("res://nucleo/calidad_elementos.gd").activa:
+		_mi.material_override = preload("res://presentacion/elementos/material_vapor.gd").preparar(material_de(materia))
 	add_child(_mi)
 	add_to_group(GRUPO)
 

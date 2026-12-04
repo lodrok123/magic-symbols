@@ -1,0 +1,17 @@
+CAPA-CAPERUZA ROJA — V1
+Generada con image_gen integrada.
+Referencia de jugadora y ropa: ../jugadora_intermedia_campana_v1/01_tunica_campana_puesta.png.
+Referencia de diseño rojo: arte/conceptos/capucha_roja_v5_unida/02_prenda_sola_cuatro_vistas.png.
+Se generan solo imágenes. La densidad de polígonos y la ausencia de rig se configuran en Meshy; no se ha generado un modelo 3D.
+
+01_capa_caperuza_roja_puesta.png
+Same character, same proportions, same clothes and exactly the same A-pose as the first reference image, now also wearing a deep wine-red velvet hooded CAPELET in the style of the second reference image: a short cape that covers only the shoulders and ends just above the elbows, closed at the chest with one small flat brass button; the hood is UP and SNUG, only a little bigger than her head with her hair (not oversized, not deep), with a soft pointed tip that flops down and back like a sleeping cap, reaching the nape. A WIDE flat cream band around the face opening and along the edge of the capelet. The inside lining is the same red, slightly darker, NOT black. Her fringe and the side locks are visible inside the hood; her face is fully visible from the front and from the side. Full body, front view, plain light grey background, soft even lighting.
+Reference roles: image 1 locks character identity, small brown eyes, peach-orange bob, exact body proportions, A-pose, olive bell-sleeve robe-tunic, belt and pouch, trousers, boots and camera framing. Image 2 gives the red capelet construction ONLY; the new hood must fit more snugly and shallowly than image 2, the cream band must be flat and WIDE rather than rolled piping, and the brass button small and FLAT rather than domed. Tip gently bends backward to nape, not a long tail down shoulder or sideways. One joined hood/capelet garment. Retain the reference costume under it unchanged. One full-body frontal character only, no panels, no side-view inserts, no text.
+
+02_capa_caperuza_roja_sola.png
+The same wine-red hooded capelet from the reference image alone, with its cream band, brass button and flopping pointed tip, worn by an invisible body: same size and same position as the reference, hood up and hollow. NO head, NO hair, NO ears, NO face, NO body, NO clothes and NO skin. The face opening and the bottom of the capelet are open, showing the red inside of the fabric. Nothing else in the image. Front view, plain light grey background, soft even lighting.
+Keep ONLY the ONE JOINED hood-and-capelet garment, same short length and snug hood size, soft tip falling back to nape, broad flat cream face band and cape edge band, one small flat brass button. Remove ALL green tunic fabric and embroidery, belt, pouch, bell sleeves, trousers and boots. Interior lining is clearly dark WINE RED fabric with soft red shadows, NEVER BLACK. No mannequin, no hanger, no stand, no text, no panels. Maintain exact original canvas framing, scale and position, leave lower canvas empty gray. Hood hollow with no human silhouette or hair remnants. Small brass closure is a flat disc, not a raised dome. Preserve velvet surface.
+
+MESHY (usar imagen 02; sin rig, muchos polígonos)
+wine red velvet hooded capelet with cream trim and brass button, hood up with soft pointed tip flopping back, hollow clothing without a body, game asset
+

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "placas",
+    "count": 10,
+    "rooms": [
+      1,
+      4,
+      7,
+      10,
+      16,
+      20,
+      23,
+      25,
+      27
+    ]
+  },
+  {
+    "id": "agua",
+    "count": 6,
+    "rooms": [
+      2,
+      9,
+      11,
+      17,
+      22
+    ]
+  },
+  {
+    "id": "magia",
+    "count": 3,
+    "rooms": [
+      7,
+      23,
+      24
+    ]
+  },
+  {
+    "id": "rejas",
+    "count": 5,
+    "rooms": [
+      1,
+      3,
+      6,
+      9,
+      16
+    ]
+  },
+  {
+    "id": "nivel",
+    "count": 2,
+    "rooms": [
+      8,
+      9
+    ]
+  },
+  {
+    "id": "hielo",
+    "count": 2,
+    "rooms": [
+      11,
+      12
+    ]
+  },
+  {
+    "id": "balsa",
+    "count": 1,
+    "rooms": [
+      11
+    ]
+  },
+  {
+    "id": "pinchos",
+    "count": 1,
+    "rooms": [
+      5
+    ]
+  },
+  {
+    "id": "pendulo",
+    "count": 1,
+    "rooms": [
+      3
+    ]
+  },
+  {
+    "id": "prensa",
+    "count": 1,
+    "rooms": [
+      7
+    ]
+  },
+  {
+    "id": "roca",
+    "count": 1,
+    "rooms": [
+      9
+    ]
+  }
+]
