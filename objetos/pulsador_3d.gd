@@ -33,10 +33,9 @@ var modo: String = "magia"
 var celda: Vector2i = Vector2i.ZERO
 var rearme: float = 0.0
 var cuerpos: Array = []                    ## Node3D extra que también pisan la placa (un tronco, un goblin…)
-var etiqueta: String = ""                  ## rótulo fijo sobre el pulsador (16/10, Pablo: «no entiendo el puzle»); "" = el del modo; "-" = ninguno
 var modelo: String = ""                    ## 23/10: «cueva» = la placa de piedra de la Cueva (PLACA_CUEVA) en vez de la losa ocre; solo en modo presencia
 var pista: Array = []                      ## 26/11 (playtest de la balanza: Pablo lanzó la plataforma de tierra, que nace bajo los pies): el hechizo que pide la placa,
-                                           ## en sellos y glifos («tierra», «barrera»); se escribe bajo el rótulo, «TIERRA + BARRERA», en el color del primer sello
+                                           ## en sellos y glifos («tierra», «barrera»); se escribe encima, «TIERRA + BARRERA», en el color del primer sello
 var peso_min: int = 0                      ## 5/11: > 0 = placa de PESO (solo modo presencia): se pisa con esa suma de `peso_valor` de lo que haya encima (grupo `peso`), no con la jugadora
 var _avisado_ligero: bool = false
 var activo: bool = false                   ## pulsado y aún sin rearmar (o pisado)
@@ -76,20 +75,7 @@ func _ready() -> void:
 	add_child(forma)
 	_dibujar()
 	if _cuerpo != null: _y_sin_peso = _cuerpo.position.y
-	if etiqueta == "" and _sin_rotulo:
-		etiqueta = "-"                         # 3/12: el activador modelado ya dice qué pide
-	if etiqueta == "":
-		etiqueta = {"magia": "CUALQUIER MAGIA", "agua": "SOLO AGUA", "presencia": "PÍSAME"}[modo]
-	if etiqueta != "-":
-		var rot := Label3D.new()
-		rot.text = etiqueta if not (peso_min > 0 and modo == "presencia" and etiqueta == "PÍSAME") else "PESO %d" % peso_min
-		rot.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		rot.font_size = 30
-		rot.outline_size = 8
-		rot.pixel_size = 0.005
-		rot.modulate = COLOR[modo].lightened(0.35)
-		rot.position = Vector3(0.0, (ALTO_BOTON if modo != "presencia" else 0.0) + 0.75, 0.0)
-		add_child(rot)
+	# 4/12 (Pablo): sin rótulo fijo encima («CUALQUIER MAGIA», «SOLO AGUA», «PÍSAME», «PESO N»). El estado se tiene que ver a simple vista, sin texto.
 	if not pista.is_empty():
 		var pi := Label3D.new()
 		pi.name = "Pista"
