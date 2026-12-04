@@ -144,6 +144,32 @@ Láminas en `C:\Users\pablo\Documents\magic-symbols\revision_cueva_suelo_2026-12
 - **Qué no se marca:** el agua, la jugadora y las llamas, porque se mueven solas. Las capturas se hacen en modo `limpio` (sin rótulo y sin
   titileo de las luces).
 
+## Tercera ronda (4/12): comparaciones 52–55
+
+Pablo, sobre las láminas marcadas: el pie de pared se leía como hollín; algunas sombras de contacto quedaban como puntos; las zonas amplias
+salían nebulosas; la orilla sumaba un borde oscuro a otro ya marcado; las manchas verdes bajo las plantas parecían peanas; y unas lajas
+parecían plataformas superpuestas. Pidió tres comparaciones; se hicieron, cada una sobre la anterior, más la orilla aparte:
+
+| # | Comparación | Cómo |
+|---|---|---|
+| 52 | 43 + contactos corregidos + lajas más enterradas | La sombra va **solo en la base**: tiene la forma y el giro del apoyo del objeto, cae rápido y no sube por él. Nada en lo diminuto (apoyo de menos de 0,5 u). Las sombras de contacto de pantalla tienen el radio corto (0,45). Hay hasta 6 grupos de lajas de tamaños distintos (dos grandes, una mediana, pequeñas), **inclinadas 5–12°** y hundidas hasta que solo asoman 0,08–0,2 u. Dentro de cada grupo no se pisan. |
+| 53 | + acumulaciones pardas estrechas | La mitad de ancho y un **pardo cercano al suelo**, no casi negro. Va **solo en la mitad de los tramos de muro** (manchas grandes de ruido) y los fragmentos solo en esos tramos, pegados a la roca. |
+| 54 | + humedad y musgo en 3 lugares concretos | Tres lugares: el rincón de la charca contra el muro, la orilla de la charca y una grieta junto al pozo de la galería. Cada uno lleva tierra húmeda más oscura y algo brillante, **musgo a parches con tierra a la vista** y 6–9 plantas que nacen dentro. Ya no hay manchas bajo cada planta. |
+| 55 | + orilla interrumpida y rocas en el canto (extra) | La franja húmeda de la orilla cambia de ancho y **se corta en la mitad de su recorrido**. Además hay **rocas medio metidas en el agua** sobre el canto, que rompen el borde azul vertical. Primero salió una roca verde lima (`pn_meadows_stone2`) y se quitó. |
+
+Láminas en `C:\Users\pablo\Documents\magic-symbols\revision_cueva_suelo_2026-12-04\sobre_43_v3\`:
+- `01_partida_43.png`;
+- `02`–`05_comparacion_N.png`: cada una con lo nuevo marcado frente a la anterior;
+- `06_todo_integrado_55.png`;
+- `07_todo_frente_a_partida.png`.
+
+La escena arranca en la 55.
+
+**Lo visto en las fotos:**
+- La 54 es la que más aporta: las tres zonas húmedas tienen una causa que se reconoce y las plantas salen de ellas.
+- La 52 y la 53 son sutiles a distancia de juego, como se pedía.
+- El canto azul vertical del agua sigue ahí donde no hay roca. Quitarlo del todo es trabajo del agua (`AguaRender3D`), no del suelo.
+
 ## Pendiente
 
 - Llevar la elegida al suelo de verdad. Hoy solo existe en esta escena de prueba.

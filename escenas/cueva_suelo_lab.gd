@@ -11,8 +11,8 @@ extends Node
 ##
 ## PABLO: los valores de cada prueba están aquí abajo, en PRUEBAS; los mandos del suelo los explica la cabecera del shader.
 
-## Con la que arranca la escena (nº de prueba). 4/12: la 51 = la 43 elegida por Pablo con las seis capas de integración.
-const PRUEBA_INICIAL: int = 51
+## Con la que arranca la escena (nº de prueba). 4/12: la 55 = la 43 con la tercera ronda (contactos, acumulaciones, zonas húmedas y orilla).
+const PRUEBA_INICIAL: int = 55
 const SHADER: String = "res://escenas/suelo_lab_cueva.gdshader"
 const TEX: String = "res://arte/lostcave/texturas/"
 const S: float = 2.3
@@ -31,7 +31,7 @@ const BASE: Dictionary = {"base": 0, "escala": 4.6, "escala_alt": 6.9, "color_al
 	"grava_pared": 0.0, "musgo": 0.0, "color_musgo": Color(0.16, 0.26, 0.10), "humedad_agua": 0.0, "charcos": 0.0, "arena_borde": 0.0,
 	"color_arena": Color(0.55, 0.47, 0.36), "polvo_juntas": 0.0, "ondulacion": 0.0, "alt": "lajas", "pie_pared": 0.0, "pie_rincon": 1.2,
 	"color_pie": Color(0.30, 0.24, 0.18), "zona_paso": 0.0, "zona_humeda": 0.0, "zona_calida": 0.0, "orilla": 0.0, "veg_suelo": 0.0,
-	"color_veg": Color(0.17, 0.21, 0.10), "color_calido": Color(0.50, 0.36, 0.22)}
+	"color_veg": Color(0.17, 0.21, 0.10), "color_calido": Color(0.50, 0.36, 0.22), "pie_tramos": 0.0, "humedas": 0.0, "orilla_tramos": 0.0}
 
 const PRUEBAS: Array = [
 	{"n": 0, "tanda": "", "titulo": "Suelo actual (segunda tanda)", "suelo": {}},
@@ -132,6 +132,15 @@ const PRUEBAS: Array = [
 		"suelo": {"veg_suelo": 1.0}},
 	{"n": 51, "tanda": "I", "hereda": 50, "titulo": "+ 6 · Lajas semienterradas junto a las paredes",
 		"extras": {"lajas_pared": true}},
+	# --- J · tercera ronda (Pablo, 4/12, tras las láminas marcadas): tres comparaciones sobre la 43, cada una sobre la anterior, y la orilla aparte.
+	{"n": 52, "tanda": "J", "hereda": 43, "titulo": "43 + contactos corregidos + lajas más enterradas",
+		"extras": {"sombras_base": true, "ssao_base": true, "lajas_hundidas": true}},
+	{"n": 53, "tanda": "J", "hereda": 52, "titulo": "+ acumulaciones pardas estrechas junto a algunos muros",
+		"suelo": {"pie_pared": 0.9, "pie_rincon": 0.7, "color_pie": Color(0.19, 0.145, 0.10), "pie_tramos": 0.5}, "extras": {"pie_frag": true}},
+	{"n": 54, "tanda": "J", "hereda": 53, "titulo": "+ humedad y musgo en tres lugares concretos",
+		"suelo": {"humedas": 1.0}, "extras": {"zonas_humedas": true}},
+	{"n": 55, "tanda": "J", "hereda": 54, "titulo": "+ orilla interrumpida y rocas en el canto del agua",
+		"suelo": {"humedad_agua": 0.0, "orilla": 0.5, "orilla_tramos": 0.5}, "extras": {"orilla_rocas": true}},
 ]
 
 ## Piezas que cuentan como «roca grande» (26, 27) y como planta (38: menos vegetación).
@@ -182,6 +191,7 @@ func preparar(reglas: Node) -> void:
 		_tex_alt[nombre] = [_tex(TEX + "lab/%s.png" % nombre), _tex(TEX + "lab/%s_n.png" % nombre)]
 	_mascara()
 	_mascara_veg()
+	_mascara_humeda()
 	# Lo que lleva el material del suelo de la maqueta se tapa con el de laboratorio.
 	var suelo: Material = _m.get("_mat_suelo") as Material
 	for g in _m.find_children("*", "GeometryInstance3D", true, false):
@@ -406,6 +416,17 @@ func aplicar(i: int) -> void:
 	_ver_grupo("sombras_blob", bool(e.get("sombras_blob", false)))
 	_ver_grupo("orilla_piedras", bool(e.get("orilla_piedras", false)))
 	_ver_grupo("lajas_pared", bool(e.get("lajas_pared", false)))
+	if bool(e.get("ssao_base", false)):
+		var env3: Environment = _m.get("_env") as Environment      # oscuridad solo en el contacto: radio corto
+		env3.ssao_intensity = 3.0
+		env3.ssao_radius = 0.45
+		env3.ssao_power = 2.2
+		env3.ssao_detail = 0.8
+	_ver_grupo("sombras_base", bool(e.get("sombras_base", false)))
+	_ver_grupo("lajas_hundidas", bool(e.get("lajas_hundidas", false)))
+	_ver_grupo("pie_frag", bool(e.get("pie_frag", false)))
+	_ver_grupo("zonas_humedas", bool(e.get("zonas_humedas", false)))
+	_ver_grupo("orilla_rocas", bool(e.get("orilla_rocas", false)))
 	var centro: bool = bool(e.get("centro_libre", false))
 	var sin_plantas: bool = bool(e.get("sin_plantas", false))
 	for a in _r.get("atrezo"):
@@ -723,6 +744,237 @@ func _crear_lajas_pared() -> void:
 				var pq: Array = LAJA_PEQUENA[rng.randi() % LAJA_PEQUENA.size()]
 				var ang: float = rng.randf() * TAU
 				_poner(String(pq[0]), base + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(1.3, 2.0), rng.randf() * 360.0, float(pq[1]))
+
+
+## --- tercera ronda (52-55) ---
+
+var _ruido_img: Image = null
+
+## El mismo ruido que usa el shader (lab/ruido.png), en (x, z) de mundo / escala + desfase. 0-1.
+func _ruido_en(x: float, z: float, escala: float, desfase: Vector2) -> float:
+	if _ruido_img == null:
+		_ruido_img = Image.load_from_file(ProjectSettings.globalize_path(TEX + "lab/ruido.png"))
+	var u: float = fposmod(x / escala + desfase.x, 1.0)
+	var v: float = fposmod(z / escala + desfase.y, 1.0)
+	return _ruido_img.get_pixel(int(u * (_ruido_img.get_width() - 1)), int(v * (_ruido_img.get_height() - 1))).r
+
+
+## Caja de las mallas de un nodo en SU espacio (sin su giro): para la forma de la sombra de contacto.
+func _caja_local(nd: Node3D) -> AABB:
+	var inv: Transform3D = nd.global_transform.affine_inverse()
+	var caja := AABB()
+	var primero: bool = true
+	for mi in nd.find_children("*", "MeshInstance3D", true, false):
+		var m: MeshInstance3D = mi as MeshInstance3D
+		if m.mesh == null:
+			continue
+		var b: AABB = (inv * m.global_transform) * m.mesh.get_aabb()
+		caja = b if primero else caja.merge(b)
+		primero = false
+	return caja
+
+
+## 52 · sombra de contacto CORREGIDA: solo en la base, con la forma (ancho y fondo) de lo que apoya, girada como el objeto, caída rápida y
+## nada en lo diminuto (antes salían puntos sueltos sobre el terreno). La calca solo alcanza un palmo de alto: no sube por el objeto.
+const BASE_MIN: float = 0.24          ## u: lo que tenga un apoyo menor no lleva sombra
+func _crear_sombras_base() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.9))
+	g.set_color(1, Color(0, 0, 0, 0.0))
+	g.add_point(0.32, Color(0, 0, 0, 0.55))
+	g.add_point(0.62, Color(0, 0, 0, 0.0))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	var nodos: Array = []
+	for a in _r.get("atrezo"):
+		nodos.append(a[0])
+	var ruta: String = HorneadorNivel.ruta_mapa(String(_m.get("nivel")))
+	for linea in FileAccess.get_file_as_string(ruta).split("\n"):
+		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+		if t.size() >= 3 and t[0] == "pieza":
+			var nd: Node = _m.find_child(t[1], true, false)
+			if nd is Node3D:
+				nodos.append(nd)
+	var props: Node3D = _m.get("_props") as Node3D
+	for nd2 in nodos:
+		var n3: Node3D = nd2 as Node3D
+		if not is_instance_valid(n3) or not n3.visible:
+			continue
+		var caja: AABB = _caja_local(n3)
+		var sx: float = minf(caja.size.x * n3.scale.x, 3.0)
+		var sz: float = minf(caja.size.z * n3.scale.z, 3.0)
+		if maxf(sx, sz) < BASE_MIN * 2.0 or caja.size.y < 0.08:
+			continue
+		var dec := Decal.new()
+		dec.texture_albedo = tex
+		dec.size = Vector3(sx * 1.25, 0.5, sz * 1.25)
+		dec.albedo_mix = 1.0
+		dec.modulate = Color(1, 1, 1, 0.8)
+		dec.upper_fade = 0.6
+		dec.lower_fade = 0.3
+		props.add_child(dec)
+		var centro: Vector3 = n3.global_transform * caja.get_center()
+		dec.global_transform = Transform3D(Basis(Vector3.UP, n3.global_rotation.y), Vector3(centro.x, n3.global_position.y + 0.12, centro.z))
+
+
+## 52 · lajas MÁS enterradas: inclinadas (asoma un canto, el resto bajo tierra), de tamaños y giros distintos y sin solaparse.
+const LAJAS_H: Array = [["lost_flatstone_a", 1.21], ["lost_flatstone_b", 1.85], ["lost_stair_d", 0.51], ["laja_piedra", 0.1], ["cuenco_piedra", 0.13]]
+func _crear_lajas_hundidas() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 52
+	var props: Node3D = _m.get("_props") as Node3D
+	var puestas: Array = []
+	var candidatas: Array = LAJAS_FIJAS.duplicate()
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			candidatas.append(Vector2i(cx, cy))
+	for c in candidatas:
+		if puestas.size() >= 6:
+			break
+		if not _suelo(c) or dist_pared(c) > 1.3 or (not LAJAS_FIJAS.has(c) and rng.randf() > 0.2):
+			continue
+		var pared: Vector2i = Vector2i.ZERO
+		for d in DIRS4:
+			if _letra(c + d) == "#" and d != Vector2i(0, 1):
+				pared = d
+		if pared == Vector2i.ZERO:
+			continue
+		var lejos: bool = true
+		for q in puestas:
+			if (q as Vector2i).distance_to(c) < 11.0:
+				lejos = false
+		if not lejos:
+			continue
+		puestas.append(c)
+		var base := Vector3((float(c.x) + 0.5) * S, 0, (float(c.y) + 0.5) * S) + Vector3(float(pared.x), 0, float(pared.y)) * S * 0.3
+		var piezas: Array = [LAJAS_H[rng.randi() % 3], LAJAS_H[3 + rng.randi() % 2], LAJAS_H[3 + rng.randi() % 2]]
+		var usadas: Array = []
+		for k in range(piezas.size()):
+			var pz: Array = piezas[k]
+			var pos: Vector3 = base
+			if k > 0:
+				for intento in range(12):
+					var ang: float = rng.randf() * TAU
+					pos = base + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(1.8, 2.6)
+					var libre: bool = true
+					for p0 in usadas:
+						if (p0 as Vector3).distance_to(pos) < 1.4:
+							libre = false
+					if libre:
+						break
+			usadas.append(pos)
+			var alto: float = float(pz[1])
+			var asoma: float = rng.randf_range(0.08, 0.2) if alto > 0.3 else 0.03
+			var antes: int = props.get_child_count()
+			_poner(String(pz[0]), pos, rng.randf() * 360.0, asoma - alto)
+			if props.get_child_count() > antes and alto > 0.3:
+				var nd: Node3D = props.get_child(props.get_child_count() - 1) as Node3D
+				var eje := Vector3(rng.randf_range(-1, 1), 0, rng.randf_range(-1, 1)).normalized()
+				nd.global_transform.basis = Basis(eje, deg_to_rad(rng.randf_range(5.0, 12.0))) * nd.global_transform.basis
+
+
+## 53 · fragmentos SOLO en los tramos con tierra acumulada (el mismo ruido que `pie_tramos` del shader), pegados a la roca.
+func _crear_pie_frag() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 53
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if not _suelo(c):
+				continue
+			var paredes: Array = []
+			for d in DIRS4:
+				if _letra(c + d) == "#":
+					paredes.append(d)
+			if paredes.is_empty():
+				continue
+			var d2: Vector2i = paredes[rng.randi() % paredes.size()]
+			var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(d2.x), 0, float(d2.y)) * S * 0.34
+			if _ruido_en(pos.x, pos.z, 16.0, Vector2(0.41, 0.13)) < 0.5 or rng.randf() > 0.55:
+				continue
+			var perp := Vector3(float(d2.y), 0, float(d2.x))
+			for k in range(rng.randi_range(2, 4)):
+				_poner(FRAGMENTOS[rng.randi() % FRAGMENTOS.size()], pos + perp * rng.randf_range(-0.9, 0.9) + Vector3(float(d2.x), 0, float(d2.y)) * rng.randf_range(-0.1, 0.2),
+					rng.randf() * 360.0, -0.05)
+
+
+## 54 · tres zonas húmedas CONCRETAS, con causa: [centro (casillas), semiejes (casillas), giro (grados), plantas que nacen dentro].
+const ZONAS_HUMEDAS: Array = [
+	[Vector2(30.2, 23.0), Vector2(0.9, 1.9), 0.0, ["lost_fern_a", "helechos_cueva", "lost_wallgrassclump_a", "lost_wallgrassclump_c", "lost_smallmushrooms_a"]],   # rincón de la charca, contra el muro
+	[Vector2(24.6, 24.2), Vector2(2.3, 0.8), 0.0, ["lost_wallgrassclump_b", "lost_roundleaf_cluster", "lost_smallmushrooms_b", "lost_groundmushrooms_a"]],          # junto a la orilla
+	[Vector2(19.8, 12.7), Vector2(1.8, 0.75), 25.0, ["lost_fern_a", "shd_fern_01", "lost_smallmushrooms_c", "lost_wallgrassclump_a"]],                          # grieta junto al pozo de la galería
+]
+func _mascara_humeda() -> void:
+	var P: int = 8
+	var w: int = _ancho * P
+	var h: int = _alto * P
+	var img := Image.create(w, h, false, Image.FORMAT_L8)
+	for z in ZONAS_HUMEDAS:
+		var c: Vector2 = z[0]
+		var r: Vector2 = z[1]
+		var giro: float = deg_to_rad(float(z[2]))
+		var x0: int = int((c.x - 3.0) * P)
+		var y0: int = int((c.y - 3.0) * P)
+		for y in range(maxi(y0, 0), mini(y0 + 6 * P, h)):
+			for x in range(maxi(x0, 0), mini(x0 + 6 * P, w)):
+				var p := Vector2((float(x) + 0.5) / P, (float(y) + 0.5) / P) - c
+				p = p.rotated(-giro)
+				var d: float = Vector2(p.x / r.x, p.y / r.y).length()
+				var ruido: float = _ruido_en(p.x * S, p.y * S, 3.0, Vector2(0.2, 0.6)) - 0.5
+				var v: float = clampf(1.0 - d + ruido * 0.6, 0.0, 1.0)
+				img.set_pixel(x, y, Color(maxf(v, img.get_pixel(x, y).r), 0, 0))
+	_mat.set_shader_parameter("mascara_humeda", ImageTexture.create_from_image(img))
+
+
+func _crear_zonas_humedas() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 54
+	for z in ZONAS_HUMEDAS:
+		var c: Vector2 = z[0]
+		var r: Vector2 = z[1]
+		var giro: float = deg_to_rad(float(z[2]))
+		var plantas: Array = z[3]
+		for k in range(rng.randi_range(6, 9)):
+			var p := Vector2(rng.randf_range(-1, 1) * r.x, rng.randf_range(-1, 1) * r.y) * 0.8
+			if Vector2(p.x / r.x, p.y / r.y).length() > 0.85:
+				continue
+			p = p.rotated(giro) + c
+			_poner(String(plantas[rng.randi() % plantas.size()]), Vector3(p.x * S, 0, p.y * S), rng.randf() * 360.0)
+
+
+## 55 · rocas EN el canto del agua (mitad dentro, mitad fuera): rompen el borde azul vertical y continuo.
+const ROCAS_CANTO: Array = ["roca_est_0", "roca_est_1", "roca_est_2", "roca_est_3", "shd_rock_05"]     ## sin pn_meadows_stone2: sale verde lima
+func _crear_orilla_rocas() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 55
+	var puestas: Array = []
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if not _suelo(c):
+				continue
+			var agua: Array = []
+			for d in DIRS4:
+				if _letra(c + d) == "~":
+					agua.append(d)
+			if agua.is_empty() or rng.randf() > 0.45:
+				continue
+			var lejos: bool = true
+			for q in puestas:
+				if (q as Vector2i).distance_to(c) < 2.0:
+					lejos = false
+			if not lejos:
+				continue
+			puestas.append(c)
+			var d2: Vector2i = agua[rng.randi() % agua.size()]
+			var perp := Vector3(float(d2.y), 0, float(d2.x))
+			var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(d2.x), 0, float(d2.y)) * S * 0.5 + perp * rng.randf_range(-0.8, 0.8)
+			_poner(ROCAS_CANTO[rng.randi() % ROCAS_CANTO.size()], pos, rng.randf() * 360.0, -0.35)
 
 
 func _radio(nd: Node3D) -> float:

@@ -62,6 +62,11 @@ uniform float orilla = 0.0;              // 4: ancho (casillas) de la franja hú
 uniform sampler2D mascara_veg : hint_default_black, filter_linear, repeat_disable;   // 5: dónde hay plantas (manchas alrededor de cada grupo)
 uniform float veg_suelo = 0.0;           // 5: fuerza del musgo / tierra húmeda bajo las plantas
 uniform vec3 color_veg : source_color = vec3(0.17, 0.21, 0.10);
+// --- 4/12, tercera ronda (comparaciones 52-55) ---
+uniform float pie_tramos = 0.0;          // 0 = la tierra al pie va en todos los muros · 0,5 = solo en la mitad de los tramos (manchas grandes de ruido)
+uniform sampler2D mascara_humeda : hint_default_black, filter_linear, repeat_disable;   // zonas húmedas puestas a mano (rincón, orilla, grieta)
+uniform float humedas = 0.0;             // fuerza de esas zonas (tierra húmeda; musgo a parches dentro, con tierra visible)
+uniform float orilla_tramos = 0.0;       // 0 = franja de orilla continua · 0,5 = interrumpida en la mitad de su recorrido
 uniform float ondulacion = 0.0;          // 29: amplitud (u) de ondulaciones amplias del terreno
 uniform float onda_escala = 30.0;        // u por repetición del ruido de la ondulación
 
@@ -181,6 +186,7 @@ void fragment() {
 	if (pie_pared > 0.0) {
 		float ancho_pie = pie_pared * (0.45 + 0.35 * rn) + pie_rincon * smoothstep(0.25, 0.65, mk.a);
 		k_pie = 1.0 - smoothstep(ancho_pie * 0.5, ancho_pie, d_pared + (rn2 - 0.5) * 0.5);
+		if (pie_tramos > 0.0) k_pie *= smoothstep(pie_tramos - 0.06, pie_tramos + 0.06, texture(ruido, v_mundo.xz / 16.0 + vec2(0.41, 0.13)).r);
 		vec3 frag = texture(t_grava, v_mundo.xz / 1.3).rgb;
 		vec3 pie = color_pie * (0.85 + rn2 * 0.3) * mix(vec3(1.0), frag * 1.4, 0.35 * smoothstep(0.3, 1.0, k_pie));
 		col = mix(col, pie, k_pie * 0.9);
@@ -211,6 +217,15 @@ void fragment() {
 		col = mix(col, color_veg * (0.8 + rn * 0.4) * (lum(col) / max(lum(color_veg), 0.01)) * 0.9, smoothstep(0.5, 0.85, kv) * 0.75);   // musgo en el centro de la mancha
 		nn.xy *= 1.0 - kv * 0.5;
 	}
+	// zonas húmedas concretas (rincón, orilla, grieta): tierra más oscura y fría; musgo a parches dentro (deja tierra a la vista), sin silueta cerrada
+	float k_zh = 0.0;
+	if (humedas > 0.0) {
+		k_zh = smoothstep(0.2, 0.6, texture(mascara_humeda, mk_uv).r + (rn2 - 0.5) * 0.5) * humedas;
+		col = mix(col, col * vec3(0.62, 0.66, 0.66), k_zh * 0.85);
+		float parche = smoothstep(0.55, 0.68, texture(ruido, v_mundo.xz / 2.2 + vec2(0.7, 0.2)).r * 0.7 + rn2 * 0.3);
+		col = mix(col, color_veg * (0.85 + rn * 0.3) * (lum(col) / max(lum(color_veg), 0.01)) * 1.05, smoothstep(0.45, 0.85, k_zh) * parche * 0.8);
+		nn.xy *= 1.0 - k_zh * 0.4;
+	}
 
 	// color: saturación, tinte, brillo, posterizado
 	float l = lum(col);
@@ -229,10 +244,12 @@ void fragment() {
 	if (orilla > 0.0) {
 		float w = orilla * (0.6 + 0.8 * rn);
 		float ko = 1.0 - smoothstep(w * 0.35, w, d_agua + (rn2 - 0.5) * 0.25);
+		if (orilla_tramos > 0.0) ko *= smoothstep(orilla_tramos - 0.08, orilla_tramos + 0.08, texture(ruido, v_mundo.xz / 7.0 + vec2(0.29, 0.83)).r);
 		k_hum = max(k_hum, ko);
 		col *= 1.0 - ko * 0.25;      // además del oscurecido de la humedad
 	}
 	col *= 1.0 - k_hum * 0.35;
+	k_hum = max(k_hum, k_zh * 0.5);      // las zonas húmedas concretas brillan un poco (sin oscurecerse más)
 
 	ALBEDO = col;
 	ROUGHNESS = mix(rugosidad, 0.12, k_hum);

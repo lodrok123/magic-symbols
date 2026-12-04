@@ -30,6 +30,21 @@ PASOS = [
 	(50, "Paso 5 · Suelo bajo las plantas", "Tierra húmeda y algo de musgo bajo las plantas, extendiéndose un poco alrededor."),
 	(51, "Paso 6 · Lajas semienterradas", "Grupos de lajas planas hundidas junto a algunas paredes: una grande o mediana y dos o tres pequeñas."),
 ]
+# Serie «b» (tercera ronda): python tools/laminas_suelo_marcadas.py <entrada> <salida> b
+SERIE = sys.argv[3] if len(sys.argv) > 3 else "a"
+if SERIE == "b":
+	PASOS = [
+		PASOS[0],
+		(52, "Comparación 1 · Contactos corregidos y lajas más enterradas",
+			"Sombra solo en la base de cada objeto, con su forma y caída rápida (nada en lo diminuto); lajas inclinadas que solo asoman en parte."),
+		(53, "Comparación 2 · + acumulaciones pardas estrechas junto a algunos muros",
+			"Tierra parda cercana al suelo, la mitad de ancha, solo en algunos tramos, con fragmentos pegados a la roca (no la mancha negra de antes)."),
+		(54, "Comparación 3 · + humedad y musgo en tres lugares concretos",
+			"Un rincón de la charca, la orilla y una grieta junto al pozo de la galería: tierra húmeda, musgo a parches y plantas que nacen dentro."),
+		(55, "Extra · + orilla interrumpida y rocas en el canto del agua",
+			"Franja húmeda que cambia de ancho y se corta, y rocas medio metidas en el agua que rompen el canto azul vertical."),
+	]
+ULTIMA = PASOS[-1][0]
 ANCHO_FOTO = 860
 ALTO_FOTO = int(ANCHO_FOTO * 720 / 1280)
 F_TIT = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 46)
@@ -115,12 +130,13 @@ for i in range(1, len(PASOS)):
 		m = cambios(a, b)
 		total += int(m.sum())
 		fotos.append((a_pil(marcar(b, m)), t))
-	nombre = "%02d_paso_%d.png" % (i + 1, i)
+	nombre = ("%02d_comparacion_%d.png" if SERIE == "b" else "%02d_paso_%d.png") % (i + 1, i)
 	lamina(fotos, tit, txt, nombre, MARCA)
 	print("   píxeles marcados:", total)
-# 08 todo integrado y 09 frente a la partida
-lamina([(a_pil(cargar(51, v)), t) for v, t in VISTAS], "Todo integrado · 43 + los seis pasos",
-	"Pie de paredes, objetos asentados, zonas amplias, orilla, suelo bajo las plantas y lajas semienterradas.", "08_todo_integrado_51.png", SIN)
-lamina([(a_pil(marcar(cargar(51, v), cambios(cargar(43, v), cargar(51, v)))), t) for v, t in VISTAS], "Todo integrado frente a la partida",
-	"Lo marcado es todo lo que ha cambiado desde la 43.", "09_todo_frente_a_partida.png",
-	"Contorno amarillo = lo que ha cambiado respecto a la 43 (el agua se ignora: se mueve sola).")
+# todo integrado y frente a la partida
+k = len(PASOS) + 1
+lamina([(a_pil(cargar(ULTIMA, v)), t) for v, t in VISTAS], "Todo integrado · prueba %d" % ULTIMA,
+	" · ".join(p[1].split("·")[-1].strip().lstrip("+ ") for p in PASOS[1:]), "%02d_todo_integrado_%d.png" % (k, ULTIMA), SIN)
+lamina([(a_pil(marcar(cargar(ULTIMA, v), cambios(cargar(43, v), cargar(ULTIMA, v)))), t) for v, t in VISTAS], "Todo integrado frente a la partida",
+	"Lo marcado es todo lo que ha cambiado desde la 43.", "%02d_todo_frente_a_partida.png" % (k + 1),
+	"Contorno amarillo = lo que ha cambiado respecto a la 43 (el agua, la jugadora y las llamas se ignoran: se mueven solas).")
