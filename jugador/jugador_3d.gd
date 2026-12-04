@@ -1842,7 +1842,7 @@ func _construir_hud() -> void:
 	capa.layer = 9
 	add_child(capa)
 	# La vida, los frascos de tinta + su barra y el consumible equipado los pinta `HudEoW` (24/10). Arriba a la izquierda (15/10, Pablo), desde `Y_BARRAS`: 80 y no 8
-	# porque la maqueta (Pipeline) pinta ahí su texto de depuración (FPS, atajos, avisos: ~3 líneas) y taparía las barras; si algún día ese texto se mueve, basta bajar `Y_BARRAS`.
+	# porque la maqueta (Pipeline) pintaba ahí su texto de depuración (FPS, atajos, avisos: ~3 líneas); ese texto ya no sale en los niveles (solo en los labs de hechizos), así que `Y_BARRAS` se puede subir si hace falta.
 	hud_eow = HudEoW.new()
 	hud_eow.name = "HudEoW"
 	hud_eow.jugador = self
@@ -1855,6 +1855,7 @@ func _construir_hud() -> void:
 	_hud_texto.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hud_texto.add_theme_constant_override("outline_size", 5)
 	_hud_texto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud_texto.visible = false             # 4/12 (Pablo): texto de pruebas. La vida y el oro los enseña HudEoW y los controles el menú de pausa; se sigue escribiendo (prueba_golpe_cuerpo lo lee)
 	capa.add_child(_hud_texto)
 	_hud_texto.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)    # el texto de ayuda se queda abajo
 	_hud_texto.offset_left = 14.0

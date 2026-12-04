@@ -149,7 +149,7 @@ const PROGRESION_FORZADA: String = ""          ## «nivel1», «todo»…: manda
 ## 22/11: SOLO PARA LAS PRUEBAS. {kit de la escena: kit que se usa en su lugar}. `escenario_base.cargar` pone {"demo_inicio": "pruebas"} para que los escenarios escritos con el
 ## kit de pruebas sigan como estaban. En el juego está siempre vacío.
 static var sustituir_kit: Dictionary = {}
-const PALETA_RUNAS: bool = true               ## paleta F1 de pruebas (rune_palette.gd), como en Blockout y TestJugabilidad
+const PALETA_RUNAS: bool = true               ## paleta F1 de pruebas (rune_palette.gd), como en Blockout y TestJugabilidad; arranca oculta y F1 la muestra
 ## 8/10 (8.1c): amplificar, retardo, atracción y espejo quedan fuera del 3D (siguen en el 2D). R3 (17/10): `tamano` y `pilar` se retiran
 ## (cada eje tiene su glifo) y `levitacion` (ᛏ) vale SOLO como `altura`.
 
@@ -654,6 +654,7 @@ func construir_interfaz() -> void:
 	if PALETA_RUNAS:
 		var paleta := PanelContainer.new()
 		paleta.set_script(load("res://presentacion/ui/rune_palette.gd"))
+		paleta.visible = false      # arranca OCULTA (no tapa los niveles con el kit real); F1 la muestra
 		capa_ui.add_child(paleta)
 
 	# 24/10: el MENÚ CON PESTAÑAS (I = Inventario, J = Misiones) sustituye a la mochila-bolsa (`BolsaUI`, ya no se monta) y al diario suelto (`DiarioMisiones`,

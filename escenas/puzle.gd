@@ -1463,7 +1463,6 @@ class PuertaPuzle extends Node3D:
 	var _t_puerta: float = 0.0
 	var _t_aviso: float = 0.0
 	var _losa: Node3D = null
-	var _rotulo: Label3D = null
 	var _y0: float = 0.0
 
 	## Convierte la puerta en una puerta con llave. Con `abierto` ya puesta nace abierta.
@@ -1575,14 +1574,6 @@ class PuertaPuzle extends Node3D:
 		_y0 = 1.1
 		_losa.position = Vector3(0.0, _y0, 0.0)
 		add_child(_losa)
-		_rotulo = Label3D.new()
-		_rotulo.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		_rotulo.font_size = 30
-		_rotulo.outline_size = 8
-		_rotulo.pixel_size = 0.005
-		_rotulo.position = Vector3(0.0, 2.9, 0.0)
-		add_child(_rotulo)
-		_pintar_rotulo()
 
 	## Marco (dos jambas: el modelo es media, la otra va en espejo) y hoja, que se hunde al abrir como la losa. Devuelve false si no hay modelos.
 	func _poner_modelo(mundo: Node) -> bool:
@@ -1647,17 +1638,10 @@ class PuertaPuzle extends Node3D:
 			return (load(ruta) as PackedScene).instantiate() as Node3D
 		return null
 
-	func _pintar_rotulo() -> void:
-		if _rotulo == null:
-			return
-		_rotulo.text = "PUERTA ABIERTA" if abierta else "PUERTA CERRADA"
-		_rotulo.modulate = Color(0.5, 1.0, 0.55) if abierta else Color(1.0, 0.6, 0.5)
-
 	func poner(si: bool) -> void:
 		if si == abierta:
 			return
 		abierta = si
-		_pintar_rotulo()
 		Sfx.play(self, "puerta_abre" if si else "puerta_cierra")     # 13/11 (inventario SFX): antes no sonaba
 		if si:
 			Terreno3D.liberar_celda(celda)
@@ -1833,7 +1817,6 @@ class CerrojoPuzle extends Node3D:
 			pu.preparar(c as Vector2i)
 			pu.poner(true)                       # nace abierta (preparar la deja cerrada y bloqueada)
 			pu._losa.position.y = pu._y0 - 2.1   # y ya hundida, sin esperar al tween
-			pu._rotulo.visible = false           # una puerta de sala no lleva el rótulo de la puerta de puzle
 			_puertas.append(pu)
 		if hasta != "":
 			vencido = Flags.i().tiene(hasta)

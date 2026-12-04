@@ -24,10 +24,7 @@ func _escenario() -> void:
 	var tesoro: Puzle3D.CofrePuzle = z.nodo("tesoro") as Puzle3D.CofrePuzle
 	var lz: Grimorio = get_first_node_in_group("spellcaster") as Grimorio
 	Repertoire.max_pages = 2                        # partida de 2 páginas (la 2.ª vacía): el glifo nuevo estrena la 2.ª
-	var f1 := InputEventKey.new()
-	f1.keycode = KEY_F1
-	f1.pressed = true
-	Input.parse_input_event(f1)                     # esconde la paleta de pruebas
+	# la paleta de pruebas (F1) ya arranca oculta: no hay que pulsar F1 (lo mostraría)
 	await avanzar(5)
 	lz.select_page(0)
 	lz.place_element("fuego")

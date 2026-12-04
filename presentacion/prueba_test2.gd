@@ -1145,6 +1145,8 @@ var _giro_cam: float = 0.0              ## giro de la cámara en pasos de 90° (
 var _hud: Label = null
 var _t_hud: float = 0.0
 var _avisos: PackedStringArray = PackedStringArray()
+var _avisos_emitidos: Dictionary = {}       ## avisos ya sacados por la consola (uno por aviso nuevo)
+var _hud_lab_visible: bool = false
 var _lotes: Dictionary = {}          ## id -> Array[Transform3D] de las copias puestas
 var _plantillas: Dictionary = {}     ## id -> [[Mesh, Transform3D local, Material], ...] (vacío si no hay pieza)
 var _n_lotes: int = 0
@@ -1409,19 +1411,10 @@ func _ready() -> void:
 	_hud.position = Vector2(12.0, 8.0)
 	_hud.add_theme_color_override("font_outline_color", Color.BLACK)
 	_hud.add_theme_constant_override("outline_size", 6)
+	_hud.visible = false      # el texto de depuración de la maqueta ya no sale en los niveles; solo en los labs de hechizos (ver `_actualizar_hud`)
 	capa.add_child(_hud)
 	_actualizar_hud()
-	if _contacto_tex != null:
-		_contacto_aviso = Label.new()
-		capa.add_child(_contacto_aviso)
-		_contacto_aviso.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		_contacto_aviso.offset_left = -265.0
-		_contacto_aviso.offset_right = -12.0
-		_contacto_aviso.offset_top = 82.0
-		_contacto_aviso.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		_contacto_aviso.add_theme_constant_override("outline_size", 6)
-		_contacto_aviso.add_theme_color_override("font_outline_color", Color.BLACK)
-		_actualizar_aviso_contacto()
+	# El panel de comparación de arte (`_contacto_aviso`) ya no se pinta: las teclas de esas variantes siguen vivas, pero sin rótulo en pantalla.
 	_precalentar(capa)
 	Jugador3D.montar(self)
 	# 16/10 (T6b): el VFX del conjuro (voluta del libro a la mano y forma en la mano, por elemento). Escucha `conjuro_fase` del Lanzador3D del Juego.
@@ -1935,6 +1928,8 @@ func _alternar_contacto() -> void:
 
 
 func _actualizar_aviso_contacto() -> void:
+	if _contacto_aviso == null:
+		return      # el panel ya no se crea (lo tapaba todo en los niveles); las variantes de arte se siguen cambiando con sus teclas
 	var modo: String = "B · Vegetación integrada" if _contacto_activo else "A · Original"
 	var orilla: String = "Orilla integrada" if _ribera_activa else "Orilla original"
 	var forma: String = "Silueta curva" if _forma_ribera_activa else "Silueta recta"
@@ -6576,12 +6571,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			_efectos.visible = not _efectos.visible
 		KEY_K:
 			_props.visible = not _props.visible
-		KEY_G:
-			if _hierba != null:
-				_hierba.visible = not _hierba.visible
-		KEY_J:
-			if _hierba != null:
-				_hierba.set_modo(_hierba.modo + 1)
 		# 12/11 (Pablo): la L ya no alterna la luz de la jugadora en el juego; todos van en luz plana (Pj3D.MODO_LUZ_POR_DEFECTO).
 		KEY_F7:
 			if k.shift_pressed and _cantos_ribera != null:
@@ -6610,11 +6599,6 @@ func _unhandled_input(ev: InputEvent) -> void:
 			sonda_reflejos = not sonda_reflejos
 			_montar_sonda()
 			print("Sonda de reflejos: %s" % ("sí" if sonda_reflejos else "no"))
-		KEY_T:
-			# Rampa de luz del suelo y del agua: 1 (como el PBR) · 2,5 · 4 (cel suave). Para comparar capturas.
-			_contraste = 1.0 if _contraste >= 4.0 else (2.5 if _contraste < 2.5 else 4.0)
-			_mat_suelo.set_shader_parameter("contraste", _contraste)
-			_mat_agua.set_shader_parameter("contraste", maxf(_contraste * 0.6, 1.0))
 		KEY_F8:
 			var luz_portatil: Node = get_node_or_null("LuzPortatilCueva")
 			if k.shift_pressed and luz_portatil != null:
@@ -6651,36 +6635,7 @@ func _unhandled_input(ev: InputEvent) -> void:
 		KEY_BRACKETRIGHT:
 			if _jugador != null:
 				_jugador.set_escala(_jugador.scale.x * 1.1)
-		KEY_COMMA, KEY_PERIOD:
-			# Postura: , baja la cabeza 2°, . la echa atrás 2° (con Shift, los hombros: < cierra, > abre).
-			if _jugador != null:
-				var q: Array = _jugador.postura()
-				var paso: float = 2.0 if k.keycode == KEY_PERIOD else -2.0
-				if k.shift_pressed:
-					q[3] = float(q[3]) + paso
-				else:
-					q[0] = float(q[0]) + paso
-				_jugador.set_postura(float(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), float(q[6]))
-				_imprimir_postura()
-		KEY_U, KEY_I:
-			# Piernas: U dobla las rodillas 2°, I las estira (con Shift, los pies: cierra / abre).
-			# Letras y no ; ' porque en teclado español ; es Shift+, y Godot nunca lo manda como tecla propia.
-			if _jugador != null:
-				var q: Array = _jugador.postura()
-				var paso: float = 2.0 if k.keycode == KEY_I else -2.0
-				if k.shift_pressed:
-					q[5] = float(q[5]) + paso
-				else:
-					q[4] = float(q[4]) + paso
-				_jugador.set_postura(float(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), float(q[6]))
-				_imprimir_postura()
-		KEY_Y, KEY_O:
-			# Pelvis: Y la echa adelante 2°, O la endereza (quita el culo en pompa sin mover las piernas).
-			if _jugador != null:
-				var q: Array = _jugador.postura()
-				q[6] = float(q[6]) + (2.0 if k.keycode == KEY_O else -2.0)
-				_jugador.set_postura(float(q[0]), float(q[1]), float(q[2]), float(q[3]), float(q[4]), float(q[5]), float(q[6]))
-				_imprimir_postura()
+
 
 
 
@@ -6904,33 +6859,18 @@ func _mover(delta: float) -> void:
 	_jugador.jugar("run" if correr else "walk")
 
 
-func _imprimir_postura() -> void:
-	var q: Array = _jugador.postura()
-	print("Postura %s: cabeza %.0f° cuello %.0f° columna %.0f° brazos %.0f° rodillas %.0f° pies %.0f° pelvis %.0f° (apúntalo en Pj3D.POSTURAS)" % [
-		_jugador.id, q[0], q[1], q[2], q[3], q[4], q[5], q[6]])
-
-
 func _actualizar_hud() -> void:
-	var aviso: String = ""
-	if not _avisos.is_empty():
-		aviso = "\n(!) " + ", ".join(_avisos.slice(0, 6))
-		if _avisos.size() > 6:
-			aviso += " ..."
-	var tipo_hierba: String = String(Hierba3D.NOMBRES_MODO[_hierba.modo]) if _hierba != null else "-"
-	var dibujo: String = "dibujo: %d llamadas · %d k prim. · %d MB vídeo · %d lotes" % [
-		int(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)),
-		int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME) / 1000.0),
-		int(Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0), _n_lotes]
-	if _hierba != null:
-		dibujo += " · hierba %d bloques / %d matojos" % [_hierba.numero_de_bloques(), _hierba.numero_de_matojos()]
-	_hud.text = "TEST 2 en 3D | %d FPS | inclinación %d° (fija) | sombras %s | partículas %s | hierba: %s | %s%s\nWASD mover · Shift correr · +/- zoom · H sombras · P partículas · K decorado · G hierba · J tipo de hierba · [ ] tamaño · N grimorio · , . cabeza · U I rodillas · Y O pelvis (Shift: brazos / pies)\nRePág luz · AvPág tilt-shift · Inicio sonda · T rampa de luz %.1f · B relieve · estado: %d casillas, %.2f ms" % [
-		int(Engine.get_frames_per_second()), int(_incl), "sí" if _sol.shadow_enabled else "no",
-		"sí" if _efectos.visible else "no", tipo_hierba, dibujo, aviso, _contraste, _hf.size() + _pisadas.size(), _ms_estado]
-	if _reglas != null:
-		_hud.text = _hud.text.replace("TEST 2 en 3D", "Test de jugabilidad en 3D")
-	# En un laboratorio de hechizos (LabRecetas3D / LabHechizos3D) la línea de la maqueta sobra: sombras, hierba, postura, decorado… son de otros tests y
-	# se pisan con los paneles del lab. Solo queda lo imprescindible para mover al jugador (18/10, Pablo: «solo lo imprescindible para pruebas»).
+	# Los avisos (`_avisos`) ya no se pintan en pantalla: cada uno sale UNA vez por la consola.
+	for a in _avisos:
+		if not _avisos_emitidos.has(a):
+			_avisos_emitidos[a] = true
+			print("[aviso maqueta] " + a)      # print y no push_warning: las pruebas cuentan los warnings como errores de ejecución
+	# El texto de depuración (FPS, sombras, hierba, atajos…) ya no sale en los niveles. Solo queda, mínimo, en los laboratorios de hechizos
+	# (LabRecetas3D / LabHechizos3D), donde hace falta para mover al jugador (18/10, Pablo: «solo lo imprescindible para pruebas»).
 	if _reglas != null and _reglas.get_script() != null and String((_reglas.get_script() as Script).get_global_name()) in ["LabRecetas3D", "LabHechizos3D"]:
+		if not _hud_lab_visible:
+			_hud_lab_visible = true
+			_hud.visible = true
 		_hud.text = "%d FPS · WASD mover · Shift correr · +/- zoom" % int(Engine.get_frames_per_second())
 
 
