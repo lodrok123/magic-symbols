@@ -11,6 +11,8 @@ extends Node
 ##
 ## PABLO: los valores de cada prueba están aquí abajo, en PRUEBAS; los mandos del suelo los explica la cabecera del shader.
 
+## Con la que arranca la escena (nº de prueba). 4/12: la 51 = la 43 elegida por Pablo con las seis capas de integración.
+const PRUEBA_INICIAL: int = 51
 const SHADER: String = "res://escenas/suelo_lab_cueva.gdshader"
 const TEX: String = "res://arte/lostcave/texturas/"
 const S: float = 2.3
@@ -114,6 +116,20 @@ const PRUEBAS: Array = [
 		"suelo": {"base": 3, "alt": "erosionada", "escala_alt": 9.2, "color_alt": Color(0.24, 0.25, 0.28), "polvo_juntas": 0.3,
 			"color_arena": Color(0.42, 0.42, 0.44), "rugosidad": 0.85, "especular": 0.35},
 		"extras": {"ssao": true, "sin_plantas": true, "cristales": true, "enterrar": true, "paredes": Color(0.82, 0.83, 0.88)}},
+	# --- I · sobre la 43 (Pablo, 4/12: «vamos a probar con 43, desde la 43 integra» seis cosas, en este orden). Cada una HEREDA la anterior,
+	# así la lámina enseña cómo se va sumando. «hereda» = nº de prueba cuya suelo/extras/luz se toman primero.
+	{"n": 46, "tanda": "I", "hereda": 43, "titulo": "43 + 1 · Pie de las paredes integrado",
+		"suelo": {"pie_pared": 1.4, "pie_rincon": 1.5, "color_pie": Color(0.24, 0.18, 0.12)}, "extras": {"pie_pared": true}},
+	{"n": 47, "tanda": "I", "hereda": 46, "titulo": "+ 2 · Objetos asentados (contacto y enterrados)",
+		"extras": {"sombras_blob": true, "ssao_fuerte": true}},
+	{"n": 48, "tanda": "I", "hereda": 47, "titulo": "+ 3 · Zonas amplias (paso claro, rincón húmedo, tierra cálida)",
+		"suelo": {"zona_paso": 1.6, "zona_humeda": 1.4, "zona_calida": 1.5}},
+	{"n": 49, "tanda": "I", "hereda": 48, "titulo": "+ 4 · Orilla húmeda estrecha y piedras sumergidas",
+		"suelo": {"humedad_agua": 0.0, "orilla": 0.55}, "extras": {"orilla_piedras": true}},
+	{"n": 50, "tanda": "I", "hereda": 49, "titulo": "+ 5 · Musgo y tierra húmeda bajo las plantas",
+		"suelo": {"veg_suelo": 1.0}},
+	{"n": 51, "tanda": "I", "hereda": 50, "titulo": "+ 6 · Lajas semienterradas junto a las paredes",
+		"extras": {"lajas_pared": true}},
 ]
 
 ## Piezas que cuentan como «roca grande» (26, 27) y como planta (38: menos vegetación).
@@ -132,6 +148,7 @@ var _mat: ShaderMaterial = null
 var _suelos: Array = []           ## [GeometryInstance3D, material original] de lo que se tapa
 var _tex_alt: Dictionary = {}     ## nombre -> [albedo, normal]
 var _dist_pared: PackedFloat32Array = PackedFloat32Array()   ## por casilla (casillas a la pared más cercana)
+var _densidad: PackedFloat32Array = PackedFloat32Array()     ## por casilla: fracción de pared en 5 × 5 (rincones altos)
 var _ancho: int = 0
 var _alto: int = 0
 var _grupos: Dictionary = {}      ## extra -> Node3D con lo que se crea para él (piedras_pie, lajas_vol, cristales)
@@ -162,6 +179,7 @@ func preparar(reglas: Node) -> void:
 	for nombre in ["lajas", "continua", "erosionada"]:
 		_tex_alt[nombre] = [_tex(TEX + "lab/%s.png" % nombre), _tex(TEX + "lab/%s_n.png" % nombre)]
 	_mascara()
+	_mascara_veg()
 	# Lo que lleva el material del suelo de la maqueta se tapa con el de laboratorio.
 	var suelo: Material = _m.get("_mat_suelo") as Material
 	for g in _m.find_children("*", "GeometryInstance3D", true, false):
@@ -190,7 +208,7 @@ func preparar(reglas: Node) -> void:
 			for mi in n.find_children("*", "MeshInstance3D", true, false):
 				_paredes.append(mi)
 	listo = true
-	aplicar(0)
+	aplicar(indice(PRUEBA_INICIAL))
 
 
 func _tex(ruta: String) -> Texture2D:
@@ -222,11 +240,27 @@ func _mascara() -> void:
 			da[y * w + x] = 0.0 if l == "~" else 1e6
 	_chaflan(dp, w, h)
 	_chaflan(da, w, h)
+	# Densidad de pared por casilla (fracción de `#` en 5 × 5): alta en rincones y entre rocas; se interpola entre centros de casilla.
+	_densidad.resize(_ancho * _alto)
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var nw: int = 0
+			for j in range(-2, 3):
+				for i in range(-2, 3):
+					var qy: int = cy + j
+					var qx: int = cx + i
+					var lq: String = "#"
+					if qy >= 0 and qy < _alto and qx >= 0 and qx < String(mapa[qy]).length():
+						lq = String(mapa[qy])[qx]
+					if lq == "#" or lq == " ":
+						nw += 1
+			_densidad[cy * _ancho + cx] = float(nw) / 25.0
 	for y in range(h):
 		for x in range(w):
 			var fila2: String = String(mapa[y / P])
 			var l2: String = fila2[x / P] if x / P < fila2.length() else "#"
-			img.set_pixel(x, y, Color(clampf(dp[y * w + x] / (4.0 * P), 0, 1), clampf(da[y * w + x] / (4.0 * P), 0, 1), 1.0 if l2 == "g" else 0.0, 1.0))
+			var den: float = _densidad_en((float(x) + 0.5) / float(P), (float(y) + 0.5) / float(P))
+			img.set_pixel(x, y, Color(clampf(dp[y * w + x] / (4.0 * P), 0, 1), clampf(da[y * w + x] / (4.0 * P), 0, 1), 1.0 if l2 == "g" else 0.0, den))
 	_dist_pared.resize(_ancho * _alto)
 	for cy in range(_alto):
 		for cx in range(_ancho):
@@ -234,6 +268,58 @@ func _mascara() -> void:
 	var t := ImageTexture.create_from_image(img)
 	_mat.set_shader_parameter("mascara", t)
 	_mat.set_shader_parameter("mascara_rect", Vector4(0, 0, float(_ancho) * S, float(_alto) * S))
+
+
+## Densidad de pared interpolada en un punto en casillas (con decimales).
+func _densidad_en(fx: float, fy: float) -> float:
+	var x0: int = clampi(int(floor(fx - 0.5)), 0, _ancho - 1)
+	var y0: int = clampi(int(floor(fy - 0.5)), 0, _alto - 1)
+	var x1: int = mini(x0 + 1, _ancho - 1)
+	var y1: int = mini(y0 + 1, _alto - 1)
+	var tx: float = clampf(fx - 0.5 - float(x0), 0, 1)
+	var ty: float = clampf(fy - 0.5 - float(y0), 0, 1)
+	var a: float = lerpf(_densidad[y0 * _ancho + x0], _densidad[y0 * _ancho + x1], tx)
+	var b: float = lerpf(_densidad[y1 * _ancho + x0], _densidad[y1 * _ancho + x1], tx)
+	return lerpf(a, b, ty)
+
+
+func densidad(c: Vector2i) -> float:
+	if c.x < 0 or c.y < 0 or c.x >= _ancho or c.y >= _alto:
+		return 1.0
+	return _densidad[c.y * _ancho + c.x]
+
+
+## 5: máscara de vegetación (8 px por casilla): una mancha irregular alrededor de cada planta del atrezo.
+func _mascara_veg() -> void:
+	var P: int = 8
+	var w: int = _ancho * P
+	var h: int = _alto * P
+	var acc := PackedFloat32Array()
+	acc.resize(w * h)
+	var px_u: float = float(P) / S
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 50
+	for a in _r.get("atrezo"):
+		if not _es(String(a[1]), PLANTAS) or String(a[1]).contains("flower"):
+			continue
+		var nd: Node3D = a[0] as Node3D
+		var cx: float = nd.global_position.x * px_u
+		var cz: float = nd.global_position.z * px_u
+		var radio: float = (0.45 + rng.randf() * 0.35) * px_u
+		var r2: int = int(ceil(radio * 1.6))
+		for j in range(-r2, r2 + 1):
+			for i in range(-r2, r2 + 1):
+				var x: int = int(cx) + i
+				var y: int = int(cz) + j
+				if x < 0 or y < 0 or x >= w or y >= h:
+					continue
+				var d: float = Vector2(float(i), float(j)).length() / radio
+				acc[y * w + x] = maxf(acc[y * w + x], clampf(1.0 - d * d * 0.6, 0.0, 1.0))
+	var img := Image.create(w, h, false, Image.FORMAT_L8)
+	for y in range(h):
+		for x in range(w):
+			img.set_pixel(x, y, Color(acc[y * w + x], 0, 0))
+	_mat.set_shader_parameter("mascara_veg", ImageTexture.create_from_image(img))
 
 
 ## Distancia en dos pasadas (chaflán 1 / 1,41).
@@ -264,6 +350,13 @@ func dist_pared(c: Vector2i) -> float:
 	return _dist_pared[c.y * _ancho + c.x]
 
 
+func indice(n: int) -> int:
+	for i in range(PRUEBAS.size()):
+		if int(PRUEBAS[i]["n"]) == n:
+			return i
+	return 0
+
+
 func n_pruebas() -> int:
 	return PRUEBAS.size()
 
@@ -277,7 +370,7 @@ func aplicar(i: int) -> void:
 	if not listo:
 		return
 	actual = posmod(i, PRUEBAS.size())
-	var p: Dictionary = PRUEBAS[actual]
+	var p: Dictionary = _resolver(PRUEBAS[actual])
 	# --- suelo ---
 	var s: Dictionary = BASE.duplicate()
 	s.merge(p.get("suelo", {}), true)
@@ -301,6 +394,16 @@ func aplicar(i: int) -> void:
 	_ver_grupo("lajas_vol", bool(e.get("lajas_vol", false)))
 	_ver_grupo("cristales", bool(e.get("cristales", false)))
 	_enterrar(bool(e.get("enterrar", false)))
+	if bool(e.get("ssao_fuerte", false)):
+		var env2: Environment = _m.get("_env") as Environment
+		env2.ssao_intensity = 4.0
+		env2.ssao_radius = 1.0
+		env2.ssao_power = 2.0
+		env2.ssao_detail = 1.0
+	_ver_grupo("pie_pared", bool(e.get("pie_pared", false)))
+	_ver_grupo("sombras_blob", bool(e.get("sombras_blob", false)))
+	_ver_grupo("orilla_piedras", bool(e.get("orilla_piedras", false)))
+	_ver_grupo("lajas_pared", bool(e.get("lajas_pared", false)))
 	var centro: bool = bool(e.get("centro_libre", false))
 	var sin_plantas: bool = bool(e.get("sin_plantas", false))
 	for a in _r.get("atrezo"):
@@ -320,6 +423,24 @@ func aplicar(i: int) -> void:
 	if hud != null:
 		hud.text = "PRUEBA " + titulo(actual) + "\nAlt+→ / Alt+← pruebas de suelo · Alt+1…8 luces · Ctrl+1…7 salas"
 	print("SueloLab: ", titulo(actual))
+
+
+## Una prueba con «hereda» toma primero lo de la prueba de la que hereda (en cadena) y encima lo suyo.
+func _resolver(p: Dictionary) -> Dictionary:
+	if not p.has("hereda"):
+		return p
+	var padre: Dictionary = {}
+	for q in PRUEBAS:
+		if int(q["n"]) == int(p["hereda"]):
+			padre = _resolver(q)
+	var r: Dictionary = {"n": p["n"], "tanda": p["tanda"], "titulo": p["titulo"], "luz": p.get("luz", padre.get("luz", 0))}
+	var s: Dictionary = (padre.get("suelo", {}) as Dictionary).duplicate()
+	s.merge(p.get("suelo", {}), true)
+	var e: Dictionary = (padre.get("extras", {}) as Dictionary).duplicate()
+	e.merge(p.get("extras", {}), true)
+	r["suelo"] = s
+	r["extras"] = e
+	return r
 
 
 func _es(id: String, lista: Array) -> bool:
@@ -364,6 +485,8 @@ func _ver_grupo(nombre: String, si: bool) -> void:
 		_grupos[nombre] = g
 	if _grupos.has(nombre):
 		(_grupos[nombre] as Node3D).visible = si
+		if si:
+			print("SueloLab: %s con %d piezas" % [nombre, (_grupos[nombre] as Node3D).get_child_count()])
 
 
 func _poner(id: String, pos: Vector3, giro: float, dy: float = 0.0) -> void:
@@ -438,6 +561,166 @@ func _crear_cristales() -> void:
 			for k in range(3):
 				var p := Vector3((float(cx) + 0.2 + rng.randf() * 0.6) * S, 0, (float(cy) + 0.2 + rng.randf() * 0.6) * S)
 				_poner(CRISTALES[rng.randi() % CRISTALES.size()], p, rng.randf() * 360.0)
+
+
+## --- segunda ronda sobre la 43 ---
+
+func _letra(c: Vector2i) -> String:
+	var mapa: PackedStringArray = _m.get("_mapa")
+	if c.y < 0 or c.y >= mapa.size() or c.x < 0 or c.x >= String(mapa[c.y]).length():
+		return "#"
+	return String(mapa[c.y])[c.x]
+
+
+func _suelo(c: Vector2i) -> bool:
+	return _letra(c) in [".", "g", "T", "S"]
+
+
+const DIRS4: Array = [Vector2i(0, -1), Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0)]
+const FRAGMENTOS: Array = ["piedra_est_0", "piedra_est_1", "piedra_est_2", "rocas_pequenas", "piedras", "shd_forestrock_scatter_01", "shd_rock_03"]
+
+
+## 1: fragmentos al pie de las paredes; en los rincones (densidad de pared alta) muchos más que en lo abierto.
+func _crear_pie_pared() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 46
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if not _suelo(c):
+				continue
+			var paredes: Array = []
+			for d in DIRS4:
+				if _letra(c + d) == "#":
+					paredes.append(d)
+			if paredes.is_empty():
+				continue
+			var p: float = 0.12 + 0.75 * smoothstep(0.3, 0.62, densidad(c))
+			if rng.randf() > p:
+				continue
+			var n: int = rng.randi_range(1, 2) + (2 if densidad(c) > 0.5 else 0)
+			for k in range(n):
+				var d2: Vector2i = paredes[rng.randi() % paredes.size()]
+				var perp := Vector3(float(d2.y), 0, float(d2.x))
+				var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(d2.x), 0, float(d2.y)) * S * rng.randf_range(0.30, 0.48) \
+					+ perp * rng.randf_range(-0.9, 0.9)
+				_poner(FRAGMENTOS[rng.randi() % FRAGMENTOS.size()], pos, rng.randf() * 360.0, -0.04)
+
+
+## 2: sombra de contacto suave (Decal) bajo cada pieza de atrezo y de puzle.
+func _crear_sombras_blob() -> void:
+	var g := Gradient.new()
+	g.set_color(0, Color(0, 0, 0, 0.8))
+	g.set_color(1, Color(0, 0, 0, 0.0))
+	g.add_point(0.55, Color(0, 0, 0, 0.45))
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 128
+	tex.height = 128
+	var nodos: Array = []
+	for a in _r.get("atrezo"):
+		nodos.append(a[0])
+	# piezas de puzle del mapa (jarrones, cofres, braseros, placa, bloque, cristal…): se llaman como su id
+	var ruta: String = HorneadorNivel.ruta_mapa(String(_m.get("nivel")))
+	for linea in FileAccess.get_file_as_string(ruta).split("\n"):
+		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+		if t.size() >= 3 and t[0] == "pieza":
+			var nd: Node = _m.find_child(t[1], true, false)
+			if nd is Node3D:
+				nodos.append(nd)
+	var props: Node3D = _m.get("_props") as Node3D
+	for nd2 in nodos:
+		var n3: Node3D = nd2 as Node3D
+		if not is_instance_valid(n3):
+			continue
+		var r: float = clampf(_radio(n3) * 1.15, 0.3, 1.8)
+		var dec := Decal.new()
+		dec.texture_albedo = tex
+		dec.size = Vector3(r * 2.0, 1.0, r * 2.0)
+		dec.albedo_mix = 1.0
+		dec.modulate = Color(1, 1, 1, 0.7)
+		dec.upper_fade = 0.3
+		dec.lower_fade = 0.3
+		props.add_child(dec)
+		dec.global_position = Vector3(n3.global_position.x, n3.global_position.y + 0.25, n3.global_position.z)
+
+
+## 4: piedras en la orilla, medio metidas en el agua.
+const PIEDRAS_ORILLA: Array = ["pn_mountains_stone1", "roca_est_3", "piedra_est_2", "shd_rock_03", "shd_rock_05", "rocas_salpicadura"]
+func _crear_orilla_piedras() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 49
+	var puestas: Array = []
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			var c := Vector2i(cx, cy)
+			if not _suelo(c):
+				continue
+			var agua: Array = []
+			for d in DIRS4:
+				if _letra(c + d) == "~":
+					agua.append(d)
+			if agua.is_empty() or rng.randf() > 0.3:
+				continue
+			var lejos: bool = true
+			for q in puestas:
+				if (q as Vector2i).distance_to(c) < 2.5:
+					lejos = false
+			if not lejos:
+				continue
+			puestas.append(c)
+			var d2: Vector2i = agua[rng.randi() % agua.size()]
+			var perp := Vector3(float(d2.y), 0, float(d2.x))
+			for k in range(rng.randi_range(1, 2)):
+				var pos := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(d2.x), 0, float(d2.y)) * S * rng.randf_range(0.5, 0.75) \
+					+ perp * rng.randf_range(-0.7, 0.7)
+				_poner(PIEDRAS_ORILLA[rng.randi() % PIEDRAS_ORILLA.size()], pos, rng.randf() * 360.0, -0.3)
+
+
+## 6: grupos de lajas planas semienterradas junto a alguna pared: una grande o mediana y dos o tres pequeñas.
+const LAJA_GRANDE: Array = [["lost_flatstone_a", -0.85], ["lost_stair_d", -0.2]]     ## [pieza, hundir] (asoman ~0,25-0,3 u)
+const LAJA_PEQUENA: Array = [["laja_piedra", 0.04], ["cuenco_piedra", 0.0]]
+## Grupos puestos a mano (dentro de las vistas de la lámina: la charca y la galería) y tope de grupos en todo el mapa («unas pocas»).
+const LAJAS_FIJAS: Array = [Vector2i(30, 22), Vector2i(23, 16)]
+const LAJAS_GRUPOS: int = 8
+func _crear_lajas_pared() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 51
+	var puestas: Array = []
+	var candidatas: Array = LAJAS_FIJAS.duplicate()
+	for cy in range(_alto):
+		for cx in range(_ancho):
+			candidatas.append(Vector2i(cx, cy))
+	for c in candidatas:
+			var cx: int = c.x
+			var cy: int = c.y
+			if puestas.size() >= LAJAS_GRUPOS:
+				break
+			if not _suelo(c) or dist_pared(c) > 1.3 or (not LAJAS_FIJAS.has(c) and rng.randf() > 0.25):
+				continue
+			var pared: Vector2i = Vector2i.ZERO
+			for d in DIRS4:
+				if _letra(c + d) == "#" and d != Vector2i(0, 1):
+					pared = d
+			if pared == Vector2i.ZERO:
+				continue
+			var lejos: bool = true
+			for q in puestas:
+				if (q as Vector2i).distance_to(c) < 11.0:
+					lejos = false
+			if not lejos:
+				continue
+			puestas.append(c)
+			var base := Vector3((float(cx) + 0.5) * S, 0, (float(cy) + 0.5) * S) + Vector3(float(pared.x), 0, float(pared.y)) * S * 0.35
+			var gr: Array = LAJA_GRANDE[rng.randi() % LAJA_GRANDE.size()]
+			_poner(String(gr[0]), base, rng.randf() * 360.0, float(gr[1]))
+			for k in range(rng.randi_range(2, 3)):
+				var pq: Array = LAJA_PEQUENA[rng.randi() % LAJA_PEQUENA.size()]
+				var ang: float = rng.randf() * TAU
+				_poner(String(pq[0]), base + Vector3(cos(ang), 0, sin(ang)) * rng.randf_range(1.3, 2.0), rng.randf() * 360.0, float(pq[1]))
 
 
 func _radio(nd: Node3D) -> float:

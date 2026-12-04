@@ -9,7 +9,7 @@ const RUTA: String = "res://escenas/PruebaCuevaTerrafinaLuz.tscn"
 const TAM_VENTANA: Vector2i = Vector2i(1280, 720)
 const MINI: Vector2i = Vector2i(640, 360)
 const CAMARA: float = 14.0
-const VISTAS: Array = [["charca", 2], ["galeria", 1]]      ## [nombre, índice de SITIOS de las reglas]
+const VISTAS: Array = [["charca", 2, 14.0], ["galeria", 1, 14.0], ["cerca", 2, 8.0]]      ## [nombre, índice de SITIOS de las reglas, tamaño de cámara]
 
 var _dir: String = ""
 var _fotos: Dictionary = {}      ## "n|vista" -> Image (pequeña)
@@ -53,6 +53,7 @@ func _escenario() -> void:
 			lista.append(i)
 	for v in VISTAS:
 		reglas.call("ir_a", int(v[1]))
+		lab.set("_cam0", float(v[2]))
 		await avanzar(40)
 		for i in lista:
 			lab.call("aplicar", i)
@@ -87,7 +88,7 @@ func _escenario() -> void:
 				var k2: String = "%d|%s" % [n4, String(v[0])]
 				if _fotos.has(k2):
 					imgs2.append(_fotos[k2])
-		_lamina(imgs2, "lamina_FINAL.png", 2)
+		_lamina(imgs2, "lamina_FINAL.png", VISTAS.size())
 	print("Capturas en ", _dir)
 	quit(_fallos)
 

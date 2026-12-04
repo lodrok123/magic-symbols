@@ -98,6 +98,31 @@ Todas tienen en común:
 | 44 | **Roca del pack, limpia** (sin naranja, contraste a la mitad, ×2, grava al pie) | La que mejor casa con las rocas de Lost Cave de los muros. |
 | 45 | **Mineral: brillan los cristales** (con la luz tenue, sin plantas, racimos de cristales) | La alternativa oscura de verdad, para una sala especial. |
 
+## Sobre la 43 (4/12): pruebas 46–51
+
+Pablo: «vamos a probar con 43, desde la 43 integra», seis cosas en este orden. Cada prueba lleva la anterior más lo suyo, así que la lámina
+enseña cómo se va sumando. La escena **arranca en la 51**; con Alt+← se vuelve atrás paso a paso.
+
+| # | Qué se añade | Cómo |
+|---|---|---|
+| 46 | **Pie de las paredes** | Tierra más oscura y cálida, con grano de grava, en una franja de ancho irregular: más ancha en rincones y entre rocas (según la densidad de pared alrededor) y estrecha en lo abierto. Además, 339 fragmentos (piedrecitas y cantos), muchos más en los rincones. |
+| 47 | **Objetos asentados** | Sombra de contacto suave (una calca oscura y difusa) bajo cada pieza de atrezo y de puzle (599), y sombras de contacto de pantalla (SSAO) más marcadas. Las rocas grandes se hunden un 22 % de su alto. |
+| 48 | **Zonas amplias con causa** | El paso (lejos de las paredes) queda algo más claro y liso, los rincones junto al agua más oscuros, y hay pocos depósitos grandes de tierra más cálida. |
+| 49 | **Orilla del agua** | Franja húmeda estrecha e irregular, más oscura y algo brillante, y 26 piedras medio metidas en el agua. Sustituye a la humedad ancha de la 43. |
+| 50 | **Plantas con suelo** | Bajo cada planta, una mancha irregular de tierra húmeda con musgo en el centro. La primera versión (discos de 1–1,6 u) salía como lunares verdes alrededor de plantas diminutas: ahora son más pequeñas, más rotas y más suaves. |
+| 51 | **Lajas semienterradas** | Hasta 8 grupos junto a paredes (nunca la sur): una laja grande (`lost_flatstone_a`) o mediana (`lost_stair_d`), hundida hasta que asoma 0,3 u, y 2–3 pequeñas (`laja_piedra`, `cuenco_piedra`). Dos grupos van fijos dentro de las vistas de la lámina. |
+
+Láminas en `C:\Users\pablo\Documents\magic-symbols\revision_cueva_suelo_2026-12-04\sobre_43\`:
+- `lamina_FINAL.png`: la 43 frente a la 51 en la charca, la galería y de cerca.
+- `lamina_I_<charca|galeria|cerca>.png`: el paso a paso.
+
+**Lo visto en las fotos:**
+- A la distancia de juego los cambios son suaves, como se pedía. Lo que más se nota es la orilla oscura con sus piedras y las lajas junto a
+  la pared.
+- El pie de pared se lee como una sombra cálida al pie de los muros. Con los muros tan oscuros, la tierra acumulada apenas se distingue de la
+  roca.
+- Las zonas amplias apenas se aprecian con la luz de las antorchas dominando. Si se quieren más visibles, se suben `zona_*` en la prueba 48.
+
 ## Pendiente
 
 - Llevar la elegida al suelo de verdad. Hoy solo existe en esta escena de prueba.

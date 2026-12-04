@@ -49,6 +49,19 @@ uniform float charcos = 0.0;             // 24/32: parches húmedos sueltos (got
 uniform float arena_borde = 0.0;         // 36: arena en los bordes (casillas de ancho)
 uniform vec3 color_arena : source_color = vec3(0.55, 0.47, 0.36);
 uniform float polvo_juntas = 0.0;        // 38: polvo claro acumulado entre lajas (0-1)
+// --- 4/12, segunda ronda sobre la 43 ---
+// A de la máscara = densidad de pared alrededor (0-1): alta en rincones y entre rocas, baja en zonas abiertas.
+uniform float pie_pared = 0.0;           // 1: ancho base (casillas) de la tierra acumulada al pie de las paredes
+uniform float pie_rincon = 1.2;          //    casillas de más en los rincones (según la densidad de pared)
+uniform vec3 color_pie : source_color = vec3(0.30, 0.24, 0.18);
+uniform float zona_paso = 0.0;           // 3: lo más alejado de las paredes, algo más claro y liso
+uniform float zona_humeda = 0.0;         // 3: rincones junto al agua, más oscuros
+uniform float zona_calida = 0.0;         // 3: depósitos amplios de tierra más cálida (manchas grandes, pocas)
+uniform vec3 color_calido : source_color = vec3(0.50, 0.36, 0.22);
+uniform float orilla = 0.0;              // 4: ancho (casillas) de la franja húmeda estrecha e irregular junto al agua
+uniform sampler2D mascara_veg : hint_default_black, filter_linear, repeat_disable;   // 5: dónde hay plantas (manchas alrededor de cada grupo)
+uniform float veg_suelo = 0.0;           // 5: fuerza del musgo / tierra húmeda bajo las plantas
+uniform vec3 color_veg : source_color = vec3(0.17, 0.21, 0.10);
 uniform float ondulacion = 0.0;          // 29: amplitud (u) de ondulaciones amplias del terreno
 uniform float onda_escala = 30.0;        // u por repetición del ruido de la ondulación
 
@@ -163,6 +176,42 @@ void fragment() {
 		nn.xy *= 1.0 - k_musgo * 0.7;
 	}
 
+	// 1 · tierra y fragmentos acumulados al pie de las paredes: ancho irregular, más en rincones (densidad de pared)
+	float k_pie = 0.0;
+	if (pie_pared > 0.0) {
+		float ancho_pie = pie_pared * (0.45 + 0.35 * rn) + pie_rincon * smoothstep(0.25, 0.65, mk.a);
+		k_pie = 1.0 - smoothstep(ancho_pie * 0.5, ancho_pie, d_pared + (rn2 - 0.5) * 0.5);
+		vec3 frag = texture(t_grava, v_mundo.xz / 1.3).rgb;
+		vec3 pie = color_pie * (0.85 + rn2 * 0.3) * mix(vec3(1.0), frag * 1.4, 0.35 * smoothstep(0.3, 1.0, k_pie));
+		col = mix(col, pie, k_pie * 0.9);
+		nn = mix(nn, normal_ts(n_grava, v_mundo.xz / 1.3), k_pie * 0.5);
+	}
+	// 3 · zonas amplias con causa: el paso (lejos de las paredes) más claro y liso; rincones junto al agua más oscuros; depósitos cálidos
+	if (zona_paso > 0.0) {
+		float kp = smoothstep(2.2, 3.6, d_pared + (rn - 0.5) * 1.2) * zona_paso;
+		col = mix(col, col_m * 1.2, kp * 0.7);
+		col *= 1.0 + kp * 0.18;
+		nn.xy *= 1.0 - kp * 0.6;
+	}
+	if (zona_humeda > 0.0) {
+		float kh = (1.0 - smoothstep(1.0, 3.2, d_agua + (rn - 0.5))) * smoothstep(0.15, 0.5, mk.a) * zona_humeda;
+		col *= 1.0 - kh * 0.35;
+		col = mix(col, col * vec3(0.85, 0.95, 1.0), kh * 0.5);
+	}
+	if (zona_calida > 0.0) {
+		float rg = texture(ruido, v_mundo.xz / 34.0 + vec2(0.13, 0.57)).r;
+		float kc = smoothstep(0.62, 0.72, rg) * zona_calida * (1.0 - k_pie);
+		col = mix(col, color_calido * (0.9 + rn2 * 0.2) * (lum(col) / max(lum(color_calido), 0.01)) * 1.05, kc * 0.55);
+	}
+	// 5 · bajo las plantas, musgo y tierra húmeda que se extiende un poco alrededor
+	if (veg_suelo > 0.0) {
+		float kv = texture(mascara_veg, mk_uv).r;
+		kv = smoothstep(0.25, 0.65, kv + (rn2 - 0.5) * 0.6 + (rn - 0.5) * 0.3) * veg_suelo;
+		col = mix(col, col * 0.72, kv * 0.6);                                   // tierra húmeda (más oscura)
+		col = mix(col, color_veg * (0.8 + rn * 0.4) * (lum(col) / max(lum(color_veg), 0.01)) * 0.9, smoothstep(0.55, 0.9, kv) * 0.6);   // musgo en el centro de la mancha
+		nn.xy *= 1.0 - kv * 0.5;
+	}
+
 	// color: saturación, tinte, brillo, posterizado
 	float l = lum(col);
 	col = mix(vec3(l), col, saturacion) * tinte * brillo;
@@ -176,6 +225,13 @@ void fragment() {
 	float k_hum = 0.0;
 	if (humedad_agua > 0.0) k_hum = max(k_hum, 1.0 - smoothstep(humedad_agua * 0.4, humedad_agua, d_agua + (rn2 - 0.5) * 0.7));
 	if (charcos > 0.0) k_hum = max(k_hum, smoothstep(0.70, 0.74, rn2 * 0.8 + rn * 0.2 + charcos * 0.12) * (1.0 - k_musgo));
+	// 4 · orilla: franja húmeda estrecha e irregular, más oscura y algo brillante
+	if (orilla > 0.0) {
+		float w = orilla * (0.6 + 0.8 * rn);
+		float ko = 1.0 - smoothstep(w * 0.35, w, d_agua + (rn2 - 0.5) * 0.25);
+		k_hum = max(k_hum, ko);
+		col *= 1.0 - ko * 0.25;      // además del oscurecido de la humedad
+	}
 	col *= 1.0 - k_hum * 0.35;
 
 	ALBEDO = col;
