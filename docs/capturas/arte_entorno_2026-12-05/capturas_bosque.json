@@ -1,0 +1,70 @@
+{
+	"fecha": "2026-12-05",
+	"fotos": [
+		{
+			"archivo": "10_bosque_generado_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				40.25,
+				5.14949655532837,
+				134.082305908203
+			],
+			"celda": [
+				17,
+				56
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "BosqueGen01",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "11_bosque_generado_base_A4.png",
+			"arte_bosque": false,
+			"camara_pos": [
+				40.25,
+				5.14949655532837,
+				134.082305908203
+			],
+			"celda": [
+				17,
+				56
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "BosqueGen01",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "12_bosque_generado_actual_ORTO.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				40.25,
+				29.8347358703613,
+				158.234268188477
+			],
+			"celda": [
+				17,
+				56
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 0,
+			"nivel": "BosqueGen01",
+			"yaw": 0.0
+		}
+	],
+	"gpu": "NVIDIA GeForce RTX 3070",
+	"renderer": "forward_plus"
+}

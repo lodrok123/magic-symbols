@@ -1,0 +1,301 @@
+{
+	"fecha": "2026-12-05",
+	"fotos": [
+		{
+			"archivo": "01_claro_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				44.8499984741211,
+				5.14949655532837,
+				44.3823165893555
+			],
+			"celda": [
+				19,
+				17
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "02_pie_bosque_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				56.3499984741211,
+				5.14949655532837,
+				14.4823169708252
+			],
+			"celda": [
+				24,
+				4
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "03_talud_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				46.2951507568359,
+				5.14949655532837,
+				18.9963932037354
+			],
+			"celda": [
+				18,
+				7
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 65.0
+		},
+		{
+			"archivo": "04_escalera_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				28.75,
+				5.14949655532837,
+				25.9823169708252
+			],
+			"celda": [
+				12,
+				9
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "05_puente_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				28.75,
+				5.14949655532837,
+				32.8823165893555
+			],
+			"celda": [
+				12,
+				12
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "06_orilla_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				49.2161598205566,
+				5.14949655532837,
+				32.3286895751953
+			],
+			"celda": [
+				20,
+				12
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 30.0
+		},
+		{
+			"archivo": "07_recinto_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				10.3500003814697,
+				5.14949655532837,
+				46.682315826416
+			],
+			"celda": [
+				4,
+				18
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "08_claro_base_A4.png",
+			"arte_bosque": false,
+			"camara_pos": [
+				44.8499984741211,
+				5.14949655532837,
+				44.3823165893555
+			],
+			"celda": [
+				19,
+				17
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "LabCamaraA",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "09_claro_actual_ORTO.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				44.8499908447266,
+				29.8347358703613,
+				68.5342788696289
+			],
+			"celda": [
+				19,
+				17
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 0,
+			"nivel": "LabCamaraA",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "10_bosque_generado_actual_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				40.25,
+				5.14949655532837,
+				134.082305908203
+			],
+			"celda": [
+				17,
+				56
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "BosqueGen01",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "11_bosque_generado_base_A4.png",
+			"arte_bosque": false,
+			"camara_pos": [
+				40.25,
+				5.14949655532837,
+				134.082305908203
+			],
+			"celda": [
+				17,
+				56
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "BosqueGen01",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "12_bosque_generado_actual_ORTO.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				40.25,
+				29.8347358703613,
+				158.234268188477
+			],
+			"celda": [
+				17,
+				56
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 0,
+			"nivel": "BosqueGen01",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "13_ruinas_puzle_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				19.5499992370605,
+				5.14949655532837,
+				21.3823165893555
+			],
+			"celda": [
+				8,
+				7
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "RuinasCompactas",
+			"yaw": 0.0
+		},
+		{
+			"archivo": "14_ruinas_acceso_A4.png",
+			"arte_bosque": true,
+			"camara_pos": [
+				17.25,
+				5.14949655532837,
+				60.4823150634766
+			],
+			"celda": [
+				7,
+				24
+			],
+			"dimensiones": [
+				1600,
+				900
+			],
+			"fov": 55.0,
+			"modo": 1,
+			"nivel": "RuinasCompactas",
+			"yaw": 0.0
+		}
+	],
+	"gpu": "NVIDIA GeForce RTX 3070",
+	"renderer": "forward_plus"
+}
