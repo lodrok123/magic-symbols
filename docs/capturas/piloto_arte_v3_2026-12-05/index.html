@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piloto de arte V3 · bosque de tarde dorada</title>
+<style>
+  :root { color-scheme: light dark; --fondo: #f4efe4; --tinta: #2b2a25; --suave: #6b6558; --linea: #d8cfbc; --acento: #a8621c; }
+  @media (prefers-color-scheme: dark) { :root { --fondo: #1d1b17; --tinta: #ece5d6; --suave: #a59c8a; --linea: #3a362e; --acento: #e2a25a; } }
+  body { margin: 0; background: var(--fondo); color: var(--tinta); font: 16px/1.55 Georgia, "Times New Roman", serif; }
+  main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 2rem; margin: 0 0 6px; text-wrap: balance; }
+  h2 { font-size: 1.25rem; margin: 0 0 4px; }
+  p { margin: 0 0 12px; color: var(--suave); max-width: 75ch; }
+  .entrada { color: var(--tinta); font-size: 1.05rem; }
+  .pareja { margin: 40px 0; }
+  .cortina { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid var(--linea); border-radius: 6px; background: #000; }
+  .cortina img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cortina .antes { clip-path: inset(0 calc(100% - var(--corte)) 0 0); }
+  .cortina::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--corte); width: 2px; background: #fff; box-shadow: 0 0 6px rgba(0,0,0,.6); pointer-events: none; }
+  .cortina input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+  .cortina input:focus-visible { opacity: .35; }
+  .rotulo { position: absolute; bottom: 10px; padding: 2px 9px; border-radius: 3px; background: rgba(0,0,0,.62); color: #fff; font: 13px/1.5 system-ui, sans-serif; pointer-events: none; }
+  .rotulo.izq { left: 10px; } .rotulo.der { right: 10px; }
+  .controles { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin: 16px 0 36px; }
+  figure { margin: 0; } figure img { width: 100%; border: 1px solid var(--linea); border-radius: 6px; display: block; }
+  figcaption { color: var(--suave); font-size: .93rem; margin-top: 6px; }
+  .tabla { overflow-x: auto; }
+  table { border-collapse: collapse; font: 14px/1.5 system-ui, sans-serif; font-variant-numeric: tabular-nums; margin: 8px 0 28px; }
+  th, td { text-align: left; padding: 5px 16px 5px 0; border-bottom: 1px solid var(--linea); }
+  th { color: var(--suave); font-weight: 600; }
+  hr { border: 0; border-top: 1px solid var(--linea); margin: 44px 0; }
+  code { font-size: .92em; }
+</style>
+</head>
+<body>
+<main>
+<h1>Piloto de arte V3 · bosque de tarde dorada con santuario castreño</h1>
+<p class="entrada">5 de diciembre de 2026. Mapa nuevo compuesto a mano, luz de tarde, piezas propias de granito modeladas en Blender y el agua de siempre.
+Capturas reales de Godot 4.7.2 (Forward+, NVIDIA GeForce RTX 3070, 1600 × 900), sin retoque. Arrastra la línea de cada imagen para comparar la base del laboratorio sin vestir con el piloto, desde la misma cámara A4.</p>
+<p>Para jugarlo: <code>tools\probar_piloto_arte.cmd</code> · Ctrl+F1 alterna base y piloto · Ctrl+1…7 visita los rincones.</p>
+
+<section class="pareja">
+  <h2>Entrada</h2>
+  <p>El roble de la entrada con sus raíces, el primer petroglifo y el sendero de tierra con losas viejas. Rayos de sol entre las copas.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="01_entrada_piloto.png" alt="Entrada, piloto V3" loading="lazy">
+    <img class="antes" src="01_entrada_base.png" alt="Entrada, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Entrada" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Sendero</h2>
+  <p>Tierra batida con el borde roto, hierba gastada en la orla, cantos y manchas de flores de una sola especie.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="02_sendero_piloto.png" alt="Sendero, piloto V3" loading="lazy">
+    <img class="antes" src="02_sendero_base.png" alt="Sendero, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Sendero" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Bifurcación</h2>
+  <p>El camino se parte hacia el puente y hacia la casa de castro; al fondo, el río y los estribos del puente.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="03_bifurcacion_piloto.png" alt="Bifurcación, piloto V3" loading="lazy">
+    <img class="antes" src="03_bifurcacion_base.png" alt="Bifurcación, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Bifurcación" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Puente</h2>
+  <p>Estribos de sillares con musgo y losas de acceso a los dos lados; la ribera es limo pardo con hierba que entra.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="04_puente_piloto.png" alt="Puente, piloto V3" loading="lazy">
+    <img class="antes" src="04_puente_base.png" alt="Puente, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Puente" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Poza</h2>
+  <p>La poza del oeste: espadañas al borde, cantos, bolos con musgo y un roble encima. El agua es la de siempre.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="05_poza_piloto.png" alt="Poza, piloto V3" loading="lazy">
+    <img class="antes" src="05_poza_base.png" alt="Poza, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Poza" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Recodo del río</h2>
+  <p>Madera de deriva, bolos y helechos en el recodo; al fondo, el muro de la terraza.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="06_recodo_piloto.png" alt="Recodo del río, piloto V3" loading="lazy">
+    <img class="antes" src="06_recodo_base.png" alt="Recodo del río, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Recodo del río" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Pie de la escalera</h2>
+  <p>Muro de contención de sillares en vez de la pared de tierra, dos mojones y un rellano de losas.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="07_escalera_piloto.png" alt="Pie de la escalera, piloto V3" loading="lazy">
+    <img class="antes" src="07_escalera_base.png" alt="Pie de la escalera, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Pie de la escalera" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Terraza</h2>
+  <p>La llegada: el recinto del santuario, la piedra fita y el petroglifo que brilla.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="08_terraza_piloto.png" alt="Terraza, piloto V3" loading="lazy">
+    <img class="antes" src="08_terraza_base.png" alt="Terraza, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Terraza" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Santuario castreño</h2>
+  <p>Muros de castro en ruinas, enlosado roto, el altar grabado con cazoletas y círculos, luciérnagas.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="09_santuario_piloto.png" alt="Santuario castreño, piloto V3" loading="lazy">
+    <img class="antes" src="09_santuario_base.png" alt="Santuario castreño, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Santuario castreño" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Casa de castro</h2>
+  <p>Tres tramos de muro circular, el hogar y un menhir caído.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="10_casa_castro_piloto.png" alt="Casa de castro, piloto V3" loading="lazy">
+    <img class="antes" src="10_casa_castro_base.png" alt="Casa de castro, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Casa de castro" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Claro del brasero</h2>
+  <p>El brasero dentro de un corro de sillares; claro de combate con hierba alta alrededor.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="11_claro_brasero_piloto.png" alt="Claro del brasero, piloto V3" loading="lazy">
+    <img class="antes" src="11_claro_brasero_base.png" alt="Claro del brasero, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Claro del brasero" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Bosque del norte</h2>
+  <p>Bolos grandes, madera caída y sotobosque en corros al pie de los árboles.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="12_bosque_norte_piloto.png" alt="Bosque del norte, piloto V3" loading="lazy">
+    <img class="antes" src="12_bosque_norte_base.png" alt="Bosque del norte, base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Bosque del norte" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Panorámica del claro (A1)</h2>
+  <p>La misma zona de la entrada con la cámara A1, más alta y lejana.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="13_panoramica_claro_piloto.png" alt="Panorámica del claro (A1), piloto V3" loading="lazy">
+    <img class="antes" src="13_panoramica_claro_base.png" alt="Panorámica del claro (A1), base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Panorámica del claro (A1)" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<section class="pareja">
+  <h2>Panorámica del río (A1)</h2>
+  <p>El puente, la ribera norte y la terraza con la cámara A1.</p>
+  <div class="cortina" style="--corte: 50%">
+    <img src="14_panoramica_rio_piloto.png" alt="Panorámica del río (A1), piloto V3" loading="lazy">
+    <img class="antes" src="14_panoramica_rio_base.png" alt="Panorámica del río (A1), base sin vestir" loading="lazy">
+    <span class="rotulo izq">Base</span><span class="rotulo der">Piloto V3</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Comparar base y piloto en Panorámica del río (A1)" oninput="this.parentElement.style.setProperty('--corte', this.value + '%')">
+  </div>
+</section>
+<hr>
+<h2>Controles de lectura</h2>
+<div class="controles">
+  <figure><img src="control_estados.png" alt="Estados del suelo" loading="lazy"><figcaption><strong>Estados del suelo.</strong> Quemado, mojado y helado sobre el suelo nuevo: se siguen leyendo.</figcaption></figure>
+  <figure><img src="control_hud.png" alt="Con el HUD" loading="lazy"><figcaption><strong>Con el HUD.</strong> La entrada con la interfaz del juego y el rótulo del piloto.</figcaption></figure>
+  <figure><img src="control_orto.png" alt="Cámara ORTO" loading="lazy"><figcaption><strong>Cámara ORTO.</strong> La cámara de siempre, solo de control: el piloto se compone para la A4.</figcaption></figure>
+  <figure><img src="control_agua_17_base.png" alt="Agua · base" loading="lazy"><figcaption><strong>Agua · base.</strong> Medida del agua sin sombras ni bruma, con la base.</figcaption></figure>
+  <figure><img src="control_agua_17_piloto.png" alt="Agua · piloto" loading="lazy"><figcaption><strong>Agua · piloto.</strong> La misma vista con el piloto: el agua conserva su color.</figcaption></figure>
+</div>
+<h2>El agua no cambia</h2>
+<p>Misma cámara sobre el río, sin sombras ni bruma, con la base y con el piloto. Media del color (0-255) de los píxeles que son agua en las dos fotos.</p>
+<div class="tabla"><table><tr><th>Casilla</th><th>Píxeles</th><th>Base (RGB)</th><th>Piloto (RGB)</th><th>Diferencia</th></tr><tr><td>(17, 16)</td><td>9433</td><td>[68.7, 165.8, 183.2]</td><td>[73.5, 172.3, 183.2]</td><td>[4.8, 6.5, 0.0]</td></tr><tr><td>(26, 14)</td><td>36227</td><td>[66.3, 166.2, 180.6]</td><td>[72.4, 171.4, 181.9]</td><td>[6.1, 5.2, 1.3]</td></tr></table></div>
+<h2>Coste</h2>
+<p>1920 × 1080, sin VSync ni límite de fotogramas, combate detenido; 180 fotogramas por vista tras 150 de asentamiento. Tiempos de pared entre fotogramas.</p>
+<div class="tabla"><table><tr><th>Vista</th><th>Base: mediana / p95 (ms)</th><th>Piloto: mediana / p95 (ms)</th><th>Llamadas de dibujo</th></tr><tr><td>entrada</td><td>5.07 / 9.37</td><td>12.44 / 13.69</td><td>546 → 1346</td></tr><tr><td>bifurcación</td><td>5.69 / 10.0</td><td>13.67 / 14.77</td><td>676 → 1678</td></tr><tr><td>puente</td><td>5.62 / 10.35</td><td>13.77 / 14.47</td><td>747 → 1698</td></tr><tr><td>escalera</td><td>5.13 / 9.11</td><td>9.76 / 12.2</td><td>722 → 1558</td></tr><tr><td>santuario</td><td>5.78 / 9.49</td><td>8.51 / 10.64</td><td>615 → 1256</td></tr><tr><td>casa de castro</td><td>5.44 / 8.98</td><td>12.81 / 13.66</td><td>642 → 1692</td></tr><tr><td>claro del brasero</td><td>5.28 / 8.76</td><td>10.93 / 11.94</td><td>593 → 1484</td></tr></table></div>
+</main>
+</body>
+</html>
