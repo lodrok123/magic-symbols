@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magic Symbols · Piloto de arte del entorno</title>
+<style>
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#141d18;color:#eee9da;scroll-behavior:smooth}
+*{box-sizing:border-box}body{max-width:1450px;margin:auto;padding:30px}h1{font-size:clamp(28px,4vw,48px);line-height:1.13;margin:10px 0 18px}h2{font-size:23px;margin:0 0 9px}p{line-height:1.55;margin:9px 0}a{color:#d1dba8;text-underline-offset:3px}header{max-width:1000px}.eyebrow{letter-spacing:.13em;text-transform:uppercase;font-size:12px;color:#b8c5a1}.scope{border-left:3px solid #c9d4a2;padding:12px 20px;margin-top:22px;background:#243128}.scope strong{color:#e5e5bb}nav{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0}nav a{border:1px solid #4b604f;padding:8px 14px;border-radius:20px;text-decoration:none}.card{background:#202c24;border:1px solid #3e5143;border-radius:13px;overflow:hidden;margin:26px 0}.heading{padding:22px 24px}.heading p{max-width:1000px;color:#cad2c4}.comparison{position:relative;overflow:hidden;aspect-ratio:16/9;background:#152019}.comparison img{display:block;width:100%;height:100%;object-fit:contain}.comparison .after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos))}.divider{position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:#f4edcf;pointer-events:none}.tag{position:absolute;top:15px;padding:5px 9px;background:#172018d9;border:1px solid #aeb995;font-size:12px;letter-spacing:.08em}.before{left:15px}.pilot{right:15px}.tools{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:16px 24px}.tools label{display:flex;gap:12px;align-items:center;flex:1;min-width:220px}input{width:100%;max-width:500px;accent-color:#c8d8a4}.controls{display:grid;grid-template-columns:1fr 1fr;gap:22px}.controls figure{margin:0}.controls img{width:100%;display:block}.controls figcaption{padding:14px 0;line-height:1.5;color:#cad2c4}footer{margin-top:30px;padding:20px 0;border-top:1px solid #3e5143;color:#b6c1ae}kbd{background:#354737;border:1px solid #5b6d59;padding:2px 6px;border-radius:4px}small{line-height:1.5;color:#b6c1ae}@media(max-width:700px){body{padding:15px}.heading,.tools{padding:16px}.controls{grid-template-columns:1fr}.tools{gap:14px}}
+</style></head><body><header>
+<p class="eyebrow">Magic Symbols · 5 de diciembre de 2026</p>
+<h1>Piloto de arte del entorno</h1>
+<p>Una escena jugable para probar la continuidad de materiales de <strong>Tiny Glade</strong> y la composición por capas de bosque de <strong>Kena</strong>, usando recursos existentes del proyecto.</p>
+<p>Arrastra cada control para comparar a la misma posición y configuración de cámara. Las imágenes son capturas reales de Godot, a 1600 × 900. El lado izquierdo muestra el laboratorio previo con su revisión ArteBosque activa; el derecho muestra el piloto.</p>
+<div class="scope"><strong>Agua conservada.</strong> Mismos materiales, parámetros, renderer y simulación. El vestido de la ribera se coloca en tierra seca. La animación avanza entre capturas y puede cambiar ondas, reflejos y postura de los personajes.</div>
+<p><a href="../../PILOTO_ARTE_ENTORNO_2026-12-05.md">Notas de implementación y comprobaciones</a> · <a href="../../../tools/probar_piloto_arte.cmd">Archivo de arranque</a></p>
+<p>En el piloto: <kbd>Ctrl</kbd> + <kbd>F1</kbd> alterna el aspecto; <kbd>Ctrl</kbd> + <kbd>1…5</kbd> visita claro, puente, escalera, bosque y hito. <kbd>Ins</kbd> cambia la cámara.</p>
+</header><nav><a href="#claro">Claro y recorrido</a><a href="#talud">Talud y contacto con el suelo</a><a href="#escalera">Acceso a la terraza</a><a href="#puente">Puente y ribera</a><a href="#bosque">Borde del bosque</a><a href="#hito">Hito de llegada</a><a href="#santuario">Vista de regreso y control del agua</a></nav><section class="card" id="claro">
+      <div class="heading"><h2>Claro y recorrido</h2><p>Sendero de tierra con bordes suaves, piedra semienterrada y transición de césped a sotobosque. El paso central queda despejado.</p></div>
+      <div class="comparison" style="--pos:50%">
+        <img src="claro_base.png" alt="Claro y recorrido: laboratorio anterior" loading="lazy">
+        <img class="after" src="claro_piloto.png" alt="Claro y recorrido: piloto nuevo" loading="lazy">
+        <span class="tag before">BASE</span><span class="tag pilot">PILOTO</span><span class="divider"></span>
+      </div>
+      <div class="tools"><label>Comparar <input type="range" min="0" max="100" value="50" aria-label="Superposición de Claro y recorrido" oninput="this.closest('section').querySelector('.comparison').style.setProperty('--pos', this.value+'%')"></label>
+        <a href="claro_base.png">Base completa</a><a href="claro_piloto.png">Piloto completo</a></div>
+    </section>
+<section class="card" id="talud">
+      <div class="heading"><h2>Talud y contacto con el suelo</h2><p>Revestimiento continuo de roca con contorno irregular, bolos de apoyo y vegetación al pie y en la coronación. Se conserva la superficie lógica de la terraza.</p></div>
+      <div class="comparison" style="--pos:50%">
+        <img src="talud_base.png" alt="Talud y contacto con el suelo: laboratorio anterior" loading="lazy">
+        <img class="after" src="talud_piloto.png" alt="Talud y contacto con el suelo: piloto nuevo" loading="lazy">
+        <span class="tag before">BASE</span><span class="tag pilot">PILOTO</span><span class="divider"></span>
+      </div>
+      <div class="tools"><label>Comparar <input type="range" min="0" max="100" value="50" aria-label="Superposición de Talud y contacto con el suelo" oninput="this.closest('section').querySelector('.comparison').style.setProperty('--pos', this.value+'%')"></label>
+        <a href="talud_base.png">Base completa</a><a href="talud_piloto.png">Piloto completo</a></div>
+    </section>
+<section class="card" id="escalera">
+      <div class="heading"><h2>Acceso a la terraza</h2><p>Piedra de acabado mate, labio con musgo y plantas a los lados. Los peldaños y las rampas jugables son los originales.</p></div>
+      <div class="comparison" style="--pos:50%">
+        <img src="escalera_base.png" alt="Acceso a la terraza: laboratorio anterior" loading="lazy">
+        <img class="after" src="escalera_piloto.png" alt="Acceso a la terraza: piloto nuevo" loading="lazy">
+        <span class="tag before">BASE</span><span class="tag pilot">PILOTO</span><span class="divider"></span>
+      </div>
+      <div class="tools"><label>Comparar <input type="range" min="0" max="100" value="50" aria-label="Superposición de Acceso a la terraza" oninput="this.closest('section').querySelector('.comparison').style.setProperty('--pos', this.value+'%')"></label>
+        <a href="escalera_base.png">Base completa</a><a href="escalera_piloto.png">Piloto completo</a></div>
+    </section>
+<section class="card" id="puente">
+      <div class="heading"><h2>Puente y ribera</h2><p>Pequeños grupos de plantas y cantos sobre tierra seca. El cauce, lecho y materiales del agua son los mismos.</p></div>
+      <div class="comparison" style="--pos:50%">
+        <img src="puente_base.png" alt="Puente y ribera: laboratorio anterior" loading="lazy">
+        <img class="after" src="puente_piloto.png" alt="Puente y ribera: piloto nuevo" loading="lazy">
+        <span class="tag before">BASE</span><span class="tag pilot">PILOTO</span><span class="divider"></span>
+      </div>
+      <div class="tools"><label>Comparar <input type="range" min="0" max="100" value="50" aria-label="Superposición de Puente y ribera" oninput="this.closest('section').querySelector('.comparison').style.setProperty('--pos', this.value+'%')"></label>
+        <a href="puente_base.png">Base completa</a><a href="puente_piloto.png">Piloto completo</a></div>
+    </section>
+<section class="card" id="bosque">
+      <div class="heading"><h2>Borde del bosque</h2><p>Robles de tres variantes, una segunda masa de árboles y suelo de fondo. Helechos, hierba y roca se agrupan con una paleta común.</p></div>
+      <div class="comparison" style="--pos:50%">
+        <img src="bosque_base.png" alt="Borde del bosque: laboratorio anterior" loading="lazy">
+        <img class="after" src="bosque_piloto.png" alt="Borde del bosque: piloto nuevo" loading="lazy">
+        <span class="tag before">BASE</span><span class="tag pilot">PILOTO</span><span class="divider"></span>
+      </div>
+      <div class="tools"><label>Comparar <input type="range" min="0" max="100" value="50" aria-label="Superposición de Borde del bosque" oninput="this.closest('section').querySelector('.comparison').style.setProperty('--pos', this.value+'%')"></label>
+        <a href="bosque_base.png">Base completa</a><a href="bosque_piloto.png">Piloto completo</a></div>
+    </section>
+<section class="card" id="hito">
+      <div class="heading"><h2>Hito de llegada</h2><p>Estatua de piedra al final del sendero. La terraza conserva sus alturas y deja libre el recorrido de aproximación.</p></div>
+      <div class="comparison" style="--pos:50%">
+        <img src="hito_base.png" alt="Hito de llegada: laboratorio anterior" loading="lazy">
+        <img class="after" src="hito_piloto.png" alt="Hito de llegada: piloto nuevo" loading="lazy">
+        <span class="tag before">BASE</span><span class="tag pilot">PILOTO</span><span class="divider"></span>
+      </div>
+      <div class="tools"><label>Comparar <input type="range" min="0" max="100" value="50" aria-label="Superposición de Hito de llegada" oninput="this.closest('section').querySelector('.comparison').style.setProperty('--pos', this.value+'%')"></label>
+        <a href="hito_base.png">Base completa</a><a href="hito_piloto.png">Piloto completo</a></div>
+    </section>
+<section class="card" id="santuario">
+      <div class="heading"><h2>Vista de regreso y control del agua</h2><p>La misma cámara mira desde la terraza hacia el río. Sirve para evaluar la continuidad del recorrido y comprobar visualmente el agua conservada.</p></div>
+      <div class="comparison" style="--pos:50%">
+        <img src="santuario_base.png" alt="Vista de regreso y control del agua: laboratorio anterior" loading="lazy">
+        <img class="after" src="santuario_piloto.png" alt="Vista de regreso y control del agua: piloto nuevo" loading="lazy">
+        <span class="tag before">BASE</span><span class="tag pilot">PILOTO</span><span class="divider"></span>
+      </div>
+      <div class="tools"><label>Comparar <input type="range" min="0" max="100" value="50" aria-label="Superposición de Vista de regreso y control del agua" oninput="this.closest('section').querySelector('.comparison').style.setProperty('--pos', this.value+'%')"></label>
+        <a href="santuario_base.png">Base completa</a><a href="santuario_piloto.png">Piloto completo</a></div>
+    </section><section class="card"><div class="heading"><h2>Controles de lectura</h2><p>El acabado mantiene la lectura con cámara ortográfica y con los estados jugables del suelo.</p></div><div class="controls">
+<figure><a href="control_orto.png"><img src="control_orto.png" alt="Piloto con cámara ortográfica" loading="lazy"></a><figcaption>Cámara ortográfica. Control de siluetas y accesos.</figcaption></figure>
+<figure><a href="control_estados.png"><img src="control_estados.png" alt="Quemado, mojado y helado sobre el nuevo suelo" loading="lazy"></a><figcaption>Quemado, mojado y helado, de izquierda a derecha. Estados temporales aplicados solo por la herramienta de captura.</figcaption></figure>
+</div></section><footer>Referencias: <a href="https://pouncelight.games/tiny-glade/">Tiny Glade, Pounce Light</a> · <a href="https://kem1995.artstation.com/projects/eaOvew">Kena, Path to the Village</a>. Las referencias orientan la dirección; todos los recursos del piloto proceden del proyecto. <a href="capturas.json">Manifiesto de capturas</a> · <a href="control_hud.png">Control con HUD</a>.</footer></body></html>
