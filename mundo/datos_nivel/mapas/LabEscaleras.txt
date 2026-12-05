@@ -1,0 +1,24 @@
+######################
+#....................#
+#....................#
+#....................#
+#.......A............#
+#....................#
+#....................#
+#....................#
+#....................#
+#....................#
+#....................#
+#....................#
+#................W...#
+#...S................#
+#....................#
+######################
+; LABORATORIO DE CÁMARA · ESCALERAS Y PISOS (4/12/2026). Pablo: «meter unas escaleras para ver cómo se vería subir en pisos».
+; Sala abierta; los pisos y las escaleras NO van en letras: los pone laboratorios/lab_camara_perspectiva_3d.gd (PISOS y ESCALERAS) con
+; Terreno3D.fijar_altura (1 nivel = 1,035 u) y una rampa por peldaño (Terreno3D.rampas_acotadas), y dibuja los bloques; las escaleras son del pack.
+;   · Escaleras: lost_stair_b (Lost Cave) a escala 1,2; cada una ocupa 2 × 2 casillas y sube 2 niveles (2,07 u).
+;   · piso 1: nivel 2 (2,07 u), x 5-16, y 6-9. Escalera 1: x 11-12, y 11 → 10, subiendo al norte.
+;   · piso 2: nivel 4 (4,14 u), x 5-10, y 2-5. Escalera 2: x 7-8, y 7 → 6, sale del piso 1.
+;   · Arquero A en el piso 2 (8,4); guerrero W abajo (17,12). Al norte de los pisos el suelo vuelve a nivel 0 (se llega por los lados).
+; # pared · . suelo · S inicio · A goblin arquero · W goblin guerrero

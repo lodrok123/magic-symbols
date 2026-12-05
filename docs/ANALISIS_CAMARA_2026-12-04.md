@@ -222,3 +222,10 @@ No se ha tocado ningún archivo del juego.
 - **En CuevaPrueba, el punto de «puzle»** de la captura cae en el muestrario de piezas.
 - **fps sin medir:** esta máquina tiene una Intel UHD 620 y da de 2 a 8 fps en todos los modos. El rendimiento se mide en la 3070.
 - **Sin probar a mano:** el ratón capturado de verdad, el libro abierto en A, la rueda y Tab.
+
+**Arreglo tras el primer vistazo de Pablo (04/12/2026, tarde):** «no es una comparación justa».
+- En A el encuadre ya no depende del apunte: los pies quedan siempre al 65 % del alto (ENCUADRE = 0,3), por encima de la barra de hechizos. El punto apuntado se mueve aparte (1-3 casillas, ahora sí llega a 3) y la retícula va a donde cae en pantalla.
+- En A y B se apagan el desenfoque del diorama y la banda tilt-shift, pensados para la ortográfica; en ORTO siguen como en el juego.
+- En A, Z/C mantenidas giran la cámara de forma continua, además del ratón.
+- Tab ya no da error al cambiar de escena.
+- Prueba sin ventana: 13 de 13; capturas rehechas en la misma carpeta.

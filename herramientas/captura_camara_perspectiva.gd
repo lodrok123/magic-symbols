@@ -13,7 +13,7 @@ const DIR: String = "res://docs/capturas/camara_perspectiva_2026-12-04"
 ## [nivel, escena del laboratorio]
 const NIVELES: Array = [["BosqueGen01", "res://laboratorios/LabCamaraPerspectiva3D.tscn"], ["CuevaPrueba", "res://laboratorios/LabCamaraPerspectivaCueva3D.tscn"]]
 ## [sufijo, modo, preajuste, cielo]
-const FOTOS: Array = [["ORTO", 0, 0, false], ["A1", 1, 0, false], ["B1", 2, 0, false], ["A1_cielo", 1, 0, true]]
+const FOTOS: Array = [["ORTO", 0, 0, false], ["A1", 1, 0, false], ["A4", 1, 3, false], ["B1", 2, 0, false], ["A1_cielo", 1, 0, true]]
 
 var _dir: String = ""
 

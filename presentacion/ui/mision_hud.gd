@@ -5,7 +5,7 @@ extends Label
 ## tinta. No decide nada: lee `Misiones.i().linea_hud()` y se redibuja cuando el diario avisa (`mision_cambio` / `seguida_cambio`).
 ## Si `Misiones.nuevo()` sustituye la instancia (un nivel nuevo), se vuelve a enganchar sola. Sin misión seguida no se ve.
 
-const POS: Vector2 = Vector2(14.0, 176.0)     ## bajo vida y frascos+tinta (HudEoW: Jugador3D.Y_BARRAS 80 + ~92 px de HUD; antes 122, bajo las dos barras finas)
+const POS: Vector2 = Vector2(14.0, 110.0)     ## bajo vida y frascos+tinta (HudEoW: Jugador3D.Y_BARRAS 14 desde el 5/12 + ~92 px de HUD; con Y_BARRAS 80 era 176; antes 122, bajo las dos barras finas)
 
 var _m: Misiones = null
 

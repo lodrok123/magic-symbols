@@ -948,7 +948,7 @@ func _warn_missing_templates() -> void:
 	print("No se puede reconocer: hacen falta al menos DOS elementos")
 	print("  grabados para poder distinguirlos. Sin grabar: ",
 		", ".join(faltan))
-	print("  Abre el libro con T, pulsa G y dibuja cada uno.")
+	print("  Abre el libro con T o H, pulsa G y dibuja cada uno.")
 
 
 ## Qué forma es el gesto dibujado en el núcleo.

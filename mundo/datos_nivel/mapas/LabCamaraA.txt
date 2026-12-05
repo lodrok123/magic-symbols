@@ -1,0 +1,31 @@
+##############################
+#............................#
+#............................#
+#............................#
+#.........A..A...............#
+#......................W.....#
+#............................#
+#............................#
+#....................W...W...#
+#............................#
+#~~~~~~~~~~~b~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~b~~~~~~~~~~~~~~~~#
+#............................#
+#.##.##......................#
+#.#...#.....T........z.z.z...#
+#.#.A.#....................W.#
+#.#...#......................#
+#.##.##......................#
+#............................#
+#.....S......................#
+#............................#
+##############################
+; LABORATORIO DE CÁMARA · PRUEBA DE LA CÁMARA A (4/12/2026). Pablo: «haz otra escena de prueba para probar la cámara A».
+; Escena: laboratorios/LabCamaraPerspectivaPruebaA3D.tscn (arranca en el modo A, preajuste A4). Junta lo que había que mirar:
+;   · NORTE: un piso a 2,07 u (nivel 2) en x 8-15, y 3-6, con dos arqueros encima, y su escalera del pack (lost_stair_b) en x 11-12, y 7-8.
+;     El piso y la escalera NO van en letras: los monta lab_camara_perspectiva_3d.gd (ESCENARIOS). Al norte del piso, suelo bajo (detrás del piso).
+;   · CENTRO: río de lado a lado con un puente de una casilla (x 12): el modelo mide una casilla de ancho.
+;   · OESTE: un recinto de muros con un arquero dentro y dos entradas (norte y sur): muros entre la cámara y la jugadora.
+;   · ESTE: guerreros sueltos, un brasero y tres setos secos para el fuego.
+;   · En este lab la H abre el libro y el libro se abre también en combate (Lanzador3D.LIBRO_EN_COMBATE, solo mientras dura el lab).
+; # pared · . suelo · ~ agua · b puente · S inicio · A goblin arquero · W goblin guerrero · T brasero · z seto seco

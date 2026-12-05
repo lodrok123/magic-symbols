@@ -1,0 +1,38 @@
+##############################
+#............................#
+#....##..............##......#
+#....#.......................#
+#............................#
+#..........A......A..........#
+#..........................#.#
+#.........................##.#
+#............................#
+#..##....................W...#
+#..#.........................#
+#.......................~~~~~#
+#..................~~~~~~~~~~#
+#~~~~~~~~~~~b~~~~~~~~~~~.....#
+#~~~~~~~~~~~b~~~~~~..........#
+#..~~~~~.....................#
+#...~~~......................#
+#............................#
+#.##.........................#
+#.###........................#
+#.##.....................W...#
+#..............##............#
+#..............#.............#
+#......................##....#
+#......................###...#
+#..................T....##...#
+#.......S........z...........#
+#...................zW.......#
+#...##.......................#
+##############################
+; PILOTO DE ARTE V3 (5/12/2026). Pablo: «un piloto de arte actualizado… un cambio significativo». Mapa nuevo compuesto a mano (30 × 30).
+; Escena: laboratorios/piloto_v3/PilotoArteV3.tscn (tools/probar_piloto_arte.cmd). Bosque de tarde dorada con un santuario castreño.
+;   · SUR: claro de entrada (S, 8,26) y sendero que sube hacia el puente; al este, restos de una casa de castro y claro de combate con brasero y setos.
+;   · CENTRO: río con una poza al oeste y un recodo hacia el noreste; puente de una casilla en x 12.
+;   · NORTE: terraza a 2,07 u (nivel 2) en x 9-20, y 4-8 con el santuario castreño y dos arqueros; escalera del pack en x 14-15, y 9-10.
+;     La terraza y la escalera NO van en letras: las monta lab_camara_perspectiva_3d.gd (ESCENARIOS).
+;   · El vestido (árboles, rocas, muros de castro, plantas, luz) lo pone laboratorios/piloto_v3/piloto_arte_v3.gd.
+; # pared · . suelo · ~ agua · b puente · S inicio · A goblin arquero · W goblin guerrero · T brasero · z seto seco

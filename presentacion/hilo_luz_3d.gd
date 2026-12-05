@@ -44,7 +44,8 @@ var _tw: Tween = null
 
 
 ## `puntos`: la línea por la que va el hilo (puntos del mundo, ya a su altura). Se redondean las esquinas.
-func preparar(puntos: Array, color: Color) -> void:
+## `ancho` (5/12): la voluta del conjuro pasa uno fino; el hilo de los puzles conserva ANCHO.
+func preparar(puntos: Array, color: Color, ancho: float = ANCHO) -> void:
 	var p: Array = puntos.duplicate()
 	for _i in range(SUAVIZADOS):
 		p = _chaikin(p)
@@ -62,7 +63,7 @@ func preparar(puntos: Array, color: Color) -> void:
 		var d: Vector3 = (p[mini(i + 1, p.size() - 1)] as Vector3) - (p[maxi(i - 1, 0)] as Vector3)
 		d.y = 0.0
 		d = d.normalized() if d.length() > 0.0001 else Vector3.RIGHT
-		var lado := Vector3(-d.z, 0.0, d.x) * (ANCHO * 0.5)
+		var lado := Vector3(-d.z, 0.0, d.x) * (ancho * 0.5)
 		vertices.append(pt - lado)
 		vertices.append(pt + lado)
 		normales.append(Vector3.UP)

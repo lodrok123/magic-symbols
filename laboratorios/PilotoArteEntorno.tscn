@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://laboratorios/LabCamaraPerspectivaPruebaA3D.tscn" id="1"]
+[ext_resource type="Script" path="res://laboratorios/piloto_bosque_antiguo.gd" id="2"]
+
+[node name="PilotoArteEntorno" instance=ExtResource("1")]
+script = ExtResource("2")
+

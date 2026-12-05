@@ -2230,10 +2230,17 @@ func _avanzar(dt: float) -> bool:
 			_terminar_o_volver("muro")
 			return false
 		var c: Vector2i = Lanzador3D.celda_de(nuevo)
-		if v.y < 0.0 and Lanzador3D.en_mapa(c) and nuevo.y < Lanzador3D.y_pies(c) + 0.05:
+		var suelo_destino := Lanzador3D.y_pies(c) if Lanzador3D.en_mapa(c) else nuevo.y - 1.0
+		if Terreno3D.perfil_relieve.is_valid() and Lanzador3D.en_mapa(c):
+			suelo_destino = Terreno3D.y_superficie(nuevo)
+		var alcanza_relieve := Terreno3D.perfil_relieve.is_valid() and not Terreno3D.es_agua(c)
+		if (v.y < 0.0 or alcanza_relieve) and Lanzador3D.en_mapa(c) and nuevo.y < suelo_destino + 0.05:
 			if rebotes_usados < h.rebotes:
-				nuevo.y = Lanzador3D.y_pies(c) + 0.05
-				v.y = absf(v.y)
+				nuevo.y = suelo_destino + 0.05
+				if alcanza_relieve:
+					v = v.bounce(Terreno3D.normal_relieve_en(nuevo))
+				else:
+					v.y = absf(v.y)
 				p = nuevo
 				_rebotar()
 				return true

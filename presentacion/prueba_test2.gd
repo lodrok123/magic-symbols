@@ -14,6 +14,7 @@ extends Node3D
 ## llega a 30 m. El HUD enseña llamadas de dibujo, primitivas y memoria de vídeo para la tabla de §1.2.
 
 const TEST2 = preload("res://mundo/datos_nivel/datos_test2.gd")
+const ESTILO_COMUN = preload("res://presentacion/estilo_comun_3d.gd")     # 5/12: estilo común de packs (bosque primero); Mayús+F12 lo alterna
 const ARTE_ENTORNO = preload("res://presentacion/arte_entorno_3d.gd")     # 6/11: escombro en relieve, vapor por casilla y brotes de naturaleza (sin class_name: no pide reimportar)
 
 const S: float = 2.3                ## lado de una casilla en unidades (la chibi mide ~1)
@@ -323,6 +324,20 @@ uniform vec3 tinte_hierba = vec3(1.0);
 uniform float macro_hierba = 0.0;         // manchas de tono a gran escala (0 = ninguna)
 uniform vec3 macro_oscuro = vec3(0.80, 0.88, 0.82);
 uniform vec3 macro_claro = vec3(1.12, 1.08, 0.92);
+// 5/12 (revisión de arte en perspectiva, presentacion/arte_bosque.gd). Con estos valores de serie el suelo es el de siempre.
+uniform float contraste_hierba = 1.0;     // contraste de las briznas dibujadas hacia la media de la textura (menos = base más tranquila)
+uniform float sat_hierba = 1.0;           // saturación de la hierba (0,8 = un 20 % menos)
+uniform float macro_escala = 1.0;         // frecuencia de las manchas de tono (menos = zonas más amplias)
+uniform sampler2D zonas_hierba : hint_default_black, filter_linear, repeat_disable;   // R junto a los árboles · G al sol · B sendero (por casilla)
+uniform float zonas_fuerza = 0.0;
+uniform vec3 zona_frio = vec3(0.86, 0.95, 0.93);
+uniform vec3 zona_sol = vec3(1.08, 1.05, 0.84);
+uniform vec3 zona_sendero = vec3(0.93, 0.90, 0.74);
+uniform float sendero_tierra = 0.0;       // cuánta tierra asoma entre la hierba aplastada del sendero
+// 5/12 (revisión del vídeo, punto 5: «la orilla brilla tanto que parece agua»): 0 = como siempre (brilla todo lo mojado y toda la ribera);
+// 1 = el brillo solo en la banda pegada al agua (ribera_mascara ≥ orilla_banda_desde). Lo mojado se sigue oscureciendo igual. No toca el mojado de los hechizos.
+uniform float orilla_banda = 0.0;
+uniform float orilla_banda_desde = 0.85;
 // 2/12: arena del terreno (presentacion/arena_terreno.gd): lo mismo para el suelo de «camino». De serie no cambia nada.
 uniform sampler2D normal_arena : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform float usa_normal_arena = 0.0;
@@ -361,10 +376,17 @@ vec2 espejo(vec2 u) {
 // de serie (esc 1, tinte 1, macro 0) es la muestra de siempre.
 vec3 mh(vec2 p, float mezcla) {
 	vec3 ch = alb_corr(t_hierba, muestra(t_hierba, p * esc_hierba, mezcla), alb_hierba) * tinte_hierba;
+	if (contraste_hierba != 1.0) {
+		vec3 med = alb_corr(t_hierba, textureLod(t_hierba, p * esc_hierba, 7.0).rgb, alb_hierba) * tinte_hierba;
+		ch = med + (ch - med) * contraste_hierba;
+	}
 	if (macro_hierba > 0.0) {
-		vec2 q = p * tam_tex / (celda * lado);
+		vec2 q = p * tam_tex / (celda * lado) * macro_escala;
 		float nm = texture(campo, espejo(q * 2.3 + vec2(0.21, 0.67))).a * 0.6 + texture(campo, espejo(q * 6.1 + vec2(0.58, 0.13))).b * 0.4;
 		ch *= mix(vec3(1.0), mix(macro_oscuro, macro_claro, smoothstep(0.3, 0.7, nm)), macro_hierba);
+	}
+	if (sat_hierba != 1.0) {
+		ch = mix(vec3(dot(ch, vec3(0.2126, 0.7152, 0.0722))), ch, sat_hierba);
 	}
 	return ch;
 }
@@ -555,13 +577,25 @@ void fragment() {
 		vec3 humus = mix(mt(t, m), col * vec3(0.76, 0.75, 0.68), 0.42);
 		col = mix(col, humus, copa * suelo_vegetal * 0.82);
 	}
+	if (zonas_fuerza > 0.0) {
+		// 5/12: zonas amplias de tono sobre la hierba (frío junto a los árboles, cálido al sol) y el sendero: hierba aplastada con tierra que asoma.
+		vec3 zn = texture(zonas_hierba, c / lado).rgb;
+		col = mix(col, col * zona_frio, zn.r * w.r * zonas_fuerza);
+		col = mix(col, col * zona_sol, zn.g * w.r * zonas_fuerza);
+		col = mix(col, col * zona_sendero, zn.b * w.r * zonas_fuerza);
+		float grano_s = texture(campo, espejo(c / lado * 11.0)).g;
+		float asoma_s = smoothstep(0.45, 0.75, zn.b * (0.55 + 0.9 * grano_s));
+		col = mix(col, mt(t, m), asoma_s * w.r * sendero_tierra * zonas_fuerza);
+	}
 	float humedad_ribera = 0.0;
+	float brillo_ribera = 0.0;
 	if (ribera_activa) {
 		// Un solo campo da la transición de sedimento y la humedad de contacto.
 		float ribera = texture(ribera_mascara, c / lado).r;
 		ribera = clamp(ribera + (r.g - 0.5) * 0.35 * smoothstep(0.0, 0.25, ribera), 0.0, 1.0);
 		float sedimento = smoothstep(0.04, 0.70, ribera);
 		humedad_ribera = smoothstep(0.48, 0.98, ribera);
+		brillo_ribera = humedad_ribera * mix(1.0, smoothstep(orilla_banda_desde, 1.0, ribera), orilla_banda);
 		vec3 limo = mix(mc(t, m), mt(t, m), 0.52);
 		col = mix(col, limo, sedimento * 0.82);
 		col *= mix(vec3(1.0), vec3(0.62, 0.68, 0.65), humedad_ribera);
@@ -710,10 +744,14 @@ void fragment() {
 		float fm = est.g + (nm - 0.5) * estado_ruido;
 		mo = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, fm);
 		float filo_m = mo * (1.0 - smoothstep(0.5 + estado_filo, 0.5 + estado_filo + 0.2, fm));
+		float mo_brillo = mo;     // 5/12: lo que BRILLA de lo mojado (el estado del suelo, entero; el agua física de la orilla, ver `orilla_banda`)
 		if (mojado_activo > 0.5) {
 			vec2 uvf = (pm.xz - mojado_rect.xy) / mojado_rect.zw;
 			if (uvf.x > 0.0 && uvf.y > 0.0 && uvf.x < 1.0 && uvf.y < 1.0) {
-				mo = max(mo, smoothstep(0.05, 0.6, texture(mojado_fisico, uvf).r));   // 11.10: el suelo que moja el agua física
+				float mo_f = smoothstep(0.05, 0.6, texture(mojado_fisico, uvf).r);   // 11.10: el suelo que moja el agua física
+				mo = max(mo, mo_f);
+				float junto_agua = smoothstep(orilla_banda_desde, 1.0, texture(ribera_mascara, c / lado).r);
+				mo_brillo = max(mo_brillo, mo_f * mix(1.0, junto_agua, orilla_banda));
 			}
 		}
 		col = mix(col, col * tinte_mojado, mo);
@@ -724,8 +762,8 @@ void fragment() {
 		col = mix(col, mix(col * vec3(0.8, 0.95, 1.05), color_escarcha * (0.9 + 0.2 * r.a), 0.7), he);
 		float refilon = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), fresnel_exp);
 		col += color_fresnel_hielo * refilon * fresnel_hielo * he;
-		rug = mix(mix(1.0, rug_mojado, mo), rug_hielo, he);
-		espec = max(mo * espec_mojado, he * espec_hielo);
+		rug = mix(mix(1.0, rug_mojado, mo_brillo), rug_hielo, he);
+		espec = max(mo_brillo * espec_mojado, he * espec_hielo);
 	} else {
 		q = smoothstep(0.5 - dureza, 0.5 + dureza, e.r) * w.r;               // quemado: solo donde hay hierba
 		col = mix(col, color_ceniza * (0.8 + 0.4 * r.a), q * fuerza_ceniza);
@@ -747,8 +785,8 @@ void fragment() {
 	col = mix(col, col * tinte_corro, cr.r * fuerza_corro * w.r);
 	col = mix(col, col * tinte_calva, cr.g * fuerza_corro * w.r);
 	ALBEDO = col * brillo * (1.0 + (r.a - 0.5) * 2.0 * variacion);
-	ROUGHNESS = min(rug, mix(1.0, 0.62, max(humedad_ribera, humedad_cueva * 0.65)));
-	SPECULAR = max(espec, humedad_ribera * 0.22);
+	ROUGHNESS = min(rug, mix(1.0, 0.62, max(brillo_ribera, humedad_cueva * 0.65)));
+	SPECULAR = max(espec, brillo_ribera * 0.22);
 	// Relieve: dos escalas del mismo mapa (gruesa y fina) para que no se vea la repetición; la escarcha lo alisa,
 	// la hierba lo suaviza (sus briznas ya dan textura) y la piedra lo marca más.
 	vec2 tr = pm_tex / tam_rugosidad;
@@ -1511,6 +1549,8 @@ func _ready() -> void:
 		Ocluso3D.preparar()
 		Albedos3D.parchear_ocluso()         # albedos: la corrección de las piezas entra en el shader común (idempotente); el interruptor es el uniforme global
 		Albedos3D.poner_piezas(albedos_eow)
+		if estilo == "bosque":
+			ESTILO_COMUN.preparar()             # estilo común de packs: embudo de color por familia dentro del shader común
 	_crono("antes de bibliotecas")
 	_cargar_bibliotecas()
 	_crono("bibliotecas")
@@ -1911,6 +1951,9 @@ var _materiales_musgo: Array[ShaderMaterial] = []
 const RuinaVegetacion = preload("res://presentacion/ruina_vegetacion_3d.gd")
 var _tex_manta_bosque: ImageTexture
 var _materiales_copas: Array[ShaderMaterial] = []
+## 5/12: más piezas que pasan por la paleta de copa (id → verde objetivo), sin tocar VERDES_COPA. Vacío = como siempre. Lo rellena
+## presentacion/arte_bosque.gd ANTES de montar el nivel (el arbusto, que salía casi fluorescente junto a los pinos).
+var verdes_copa_extra: Dictionary = {}
 const VERDES_COPA: Dictionary = {
 	"pino": Color("6C8652"),
 	"pino_2": Color("6C8652"),
@@ -4395,7 +4438,12 @@ func _poner_puente_fijo(c: Vector2i) -> void:
 		_poner("puente", c, ALTO_AGUA + 0.05, false, false, 90.0)      # sin el modelo nuevo: el puente de antes, también fijo
 		return
 	var largo: float = float(MEDIDA_ANCHO.get(PUENTE_FIJO, S))
-	var rio_ns: bool = _es_agua(_letra(c + Vector2i(0, 1))) or _es_agua(_letra(c + Vector2i(0, -1)))
+	# 5/12: la casilla `b` vecina NO cuenta como agua aquí (`_es_agua` la incluye): con un puente de dos filas el de la primera veía «agua» al sur
+	# (la otra `b`) y salía girado, con el paso a lo largo del río.
+	var rio_ns: bool = (_es_agua(_letra(c + Vector2i(0, 1))) and _letra(c + Vector2i(0, 1)) != "b") \
+		or (_es_agua(_letra(c + Vector2i(0, -1))) and _letra(c + Vector2i(0, -1)) != "b")
+	# (Un puente de DOS casillas de ancho sigue saliendo como dos puentes con barandilla en medio: el modelo mide una casilla de ancho y, con uno
+	# solo, la otra casilla `b` enseña el lecho seco. Solo lo tiene el Pantano; mejor mapas con puentes de una casilla de ancho.)
 	n.name = "puente_%d_%d" % [c.x, c.y]
 	n.position = _centro_celda(c, ALTO_AGUA + 0.12 - largo * CUBIERTA_PUENTE)
 	n.rotation.y = deg_to_rad(90.0 if rio_ns else 0.0)
@@ -4542,6 +4590,10 @@ func _plantilla(id: String, ruta: String = "") -> Array:
 			malla = Ocluso3D.malla_con_hueco(malla)
 			if parte[2] != null:
 				parte[2] = Ocluso3D.convertir(parte[2] as Material)
+			if estilo == "bosque":
+				ESTILO_COMUN.aplicar(parte[2] as Material, id, malla.resource_name)
+				for i in range(malla.get_surface_count()):
+					ESTILO_COMUN.aplicar(malla.surface_get_material(i), id, malla.resource_name)
 			# W5 (2/11): además de los de VIENTO_DECORADO, helechos y hierba alta se mecen un poco, y todos ellos (arbustos incluidos) se apartan al pasar la jugadora (`Caminar3D`).
 			var viva: bool = Caminar3D.es_pieza_viva(id)
 			if viento_decorado > 0.0 and (VIENTO_DECORADO.has(id) or viva):
@@ -4561,9 +4613,9 @@ func _plantilla(id: String, ruta: String = "") -> Array:
 			else:
 				for i in range(malla.get_surface_count()):
 					_preparar_contacto_roca(malla.surface_get_material(i), caja)
-		var copa_como: String = id if VERDES_COPA.has(id) else TablaDecorado.copa_como(id)      # 26/11: los árboles del pack de la tabla, con el verde del que se les parece
-		if _contacto_tex != null and transparencia_jugador and VERDES_COPA.has(copa_como):
-			var objetivo: Color = VERDES_COPA[copa_como]
+		var copa_como: String = id if (VERDES_COPA.has(id) or verdes_copa_extra.has(id)) else TablaDecorado.copa_como(id)      # 26/11: los árboles del pack de la tabla, con el verde del que se les parece
+		if _contacto_tex != null and transparencia_jugador and (VERDES_COPA.has(copa_como) or verdes_copa_extra.has(copa_como)):
+			var objetivo: Color = verdes_copa_extra[copa_como] if verdes_copa_extra.has(copa_como) else VERDES_COPA[copa_como]
 			if parte[2] != null:
 				_preparar_paleta_copa(parte[2] as Material, objetivo)
 			else:
@@ -7475,12 +7527,19 @@ func _unhandled_input(ev: InputEvent) -> void:
 				_giro_cam = fposmod(_giro_cam + (90.0 if k.keycode == KEY_Z else -90.0), 360.0)
 				_colocar_camara()
 		KEY_H:
-			_sol.shadow_enabled = not _sol.shadow_enabled
+			# 4/12 (Pablo): la H abre el libro (acción «libro»); alternar las sombras pasa a Mayús+H.
+			if k.shift_pressed:
+				_sol.shadow_enabled = not _sol.shadow_enabled
 		KEY_P:
 			_efectos.visible = not _efectos.visible
 		KEY_K:
 			_props.visible = not _props.visible
 		# 12/11 (Pablo): la L ya no alterna la luz de la jugadora en el juego; todos van en luz plana (Pj3D.MODO_LUZ_POR_DEFECTO).
+		KEY_F12:
+			if k.shift_pressed:
+				ESTILO_COMUN.poner(not ESTILO_COMUN.activo)
+				print("Estilo común de packs: ", "sí" if ESTILO_COMUN.activo else "no")
+				get_viewport().set_input_as_handled()
 		KEY_F7:
 			if k.shift_pressed and _cantos_ribera != null:
 				_ribera_con_cantos = not _ribera_con_cantos

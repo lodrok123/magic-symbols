@@ -7804,3 +7804,258 @@ Hecho tras la decisión de Pablo («Haz U en la orilla»). Diagnóstico previo, 
 - **4/12/2026 · Suelo de la Cueva de Terra Fina: la finalista 43 «Tierra de cuento clara».** Pablo (chat, sobre la tarjeta «¿Qué suelo lleva la Cueva de Terra Fina? (5 finalistas)»): «vamos a probar con 43, desde la 43 integra» seis cosas en orden: pie de las paredes, objetos asentados, zonas amplias de variación, orilla del agua, suelo bajo las plantas y lajas semienterradas. Hecho como pruebas 46-51 del laboratorio de suelo (escenas/cueva_suelo_lab.gd), cada una sobre la anterior; la escena arranca en la 51. Detalle: docs/CUEVA_SUELO_PRUEBAS_2026-12-04.md, «Sobre la 43». Sigue siendo solo de la escena de prueba: el suelo de los niveles no cambia.
 
 - **4/12/2026 · Cueva de Terra Fina: el canto del agua se resuelve con RAMPA.** Pablo, entre el escalón de roca (prueba 57) y la rampa (58): «Rampa (58)». Una laja que arranca a ras del agua en el borde y baja inclinada bajo el agua (el agua está a 0,04 u del suelo: el «canto azul» es la pared de la charca vista a través del agua). Aplicada en varios tramos de la orilla en la escena de prueba (prueba 59, la de arranque). Para los niveles de verdad, lo bueno sería que el terreno tuviera orillas en rampa (tarjeta en «Por hacer»).
+
+- **4/12/2026 · El libro se abre en combate y la H lo abre.** Pablo (chat), tras probar la cámara A en el lab: «habilita el crear hechizos con la H en combate» y, preguntado si solo en el lab o también en el juego: «También el juego». Cambia la regla del 5/11 («el libro es para preparar, no para combatir»): `Lanzador3D.LIBRO_EN_COMBATE = true` (el libro se abre con enemigos persiguiendo y ya no se cierra al empezar un combate) y la acción «libro» de project.godot lleva la H además de la T. En combate el libro sigue sin cintas: solo glifos y chuletas (decisión del 2/12). El interruptor de sombras de depuración de la maqueta pasa de H a Mayús+H. Pruebas: prueba_trazos_rectos (sección 7 actualizada), prueba_camara_a_lab 7/7.
+
+- **5/12/2026 · Cámara A: todavía no se decide (MS-309).** Pablo (comentario en la tarjeta «¿La cámara A pasa al juego?»): «Es muy pronto, ahora mismo la decisión no es justa. La cámara de siempre ahora mismo gana pero porque hemos cambiado la perspectiva pero no hemos adaptado el resto. Para tomar una decisión deberíamos tener la cámara igual en ambos casos». Decisión: no se elige cámara hasta que la escena esté adaptada a la cámara A tanto como lo está a la de siempre; entonces se compara en igualdad. Las tarjetas de la revisión del vídeo marcadas «solo si se queda la cámara A» dejan de estar en espera: son el trabajo para igualar.
+
+
+### 5/12/2026 — Piloto de arte V3: decisiones de Pablo antes de la ronda larga
+
+Pablo (chat, 5/12) pide un piloto de arte actualizado con un salto significativo de detalle («el arte es un 60 % de la calidad del juego»), con Kena: Bridge of Spirits y Tiny Glade de referencia, y contesta ocho preguntas. Tarjeta «Piloto de arte V3» (sin número todavía).
+
+- **Luz:** se puede cambiar luz, niebla, sombras y posprocesado dentro de la escena piloto, con el agua igual (se comprueba con capturas y se compensa en su material si hace falta).
+- **Ambiente:** tarde dorada (sol bajo y cálido, sombras largas y frescas, rayos entre las copas).
+- **Mapa:** mapa nuevo compuesto a mano; V2 se conserva aparte para comparar.
+- **Recursos:** packs actuales + piezas propias modeladas en Blender por script + texturas y shaders propios. Meshy no.
+- **Ruinas:** santuario castreño (muros circulares de castro, losas con petroglifos, altar o piedra con glifo, musgo y raíces).
+- **Cámara:** se compone solo para A4 (perspectiva, 36°, 7 u); la ORTO queda de control, sin optimizarla.
+- **Rendimiento:** belleza primero; se mide el coste y la optimización queda para después.
+- **Juego:** jugable como V2 (andar, hechizos, unos pocos goblins; los estados del suelo tienen que leerse).
+
+### 5/12/2026 — Piloto de arte V3 entregado para revisar
+
+Hecho tras las ocho decisiones de arriba. Escena `laboratorios/piloto_v3/PilotoArteV3.tscn` (mapa propio `PilotoArteV3.txt`, 30 × 30), `tools/probar_piloto_arte.cmd` (con `v2` / `v1` abre las anteriores). Detalle: docs/PILOTO_ARTE_V3_2026-12-05.md; galería base / piloto: docs/capturas/piloto_arte_v3_2026-12-05/index.html (copia en Documents\magic-symbols\revision_piloto_arte_v3_2026-12-05).
+
+- **Qué es:** bosque de tarde dorada (sol propio para la tierra, sombra fría, bruma, rayos, motas), suelo repintado, relieve jugable, hierba densa, 113 árboles con shader propio, granito de una sola familia, 33 piezas propias de Blender (`herramientas/blender/piloto_v3_piezas.py` → `arte/piloto_v3/`), santuario castreño en la terraza, casa de castro, estribos del puente, ribera y claro del brasero.
+- **El agua:** no se toca ningún archivo suyo ni el sol de siempre. El agua y su lecho van en la capa de luz 2 (solo ese sol); lo que lleva el material del suelo, en las dos, y el shader del suelo decide por fragmento (bajo el nivel del agua, nada del piloto). Medido: diferencia media ≤ 6,5 de 255 por canal.
+- **Lo aprendido que vale para después:** (1) el agua LEE las propiedades de `_sol`, así que no basta con copiar su luz a otro foco: hay que dejar `_sol` intacto y dar a la tierra un sol nuevo; (2) el lecho y la orilla sumergida se ven a través del agua y cambian su color si cambia su luz; (3) en los labs con solidez por casillas, cada cuerpo sólido cierra la casilla entera para goblins y hechizos; (4) los discos oscuros de la V2 eran la malla de los montículos con las caras al revés.
+- **Pruebas:** herramientas/captura_piloto_arte_v3.gd, 89 comprobaciones, 0 fallos (agua, recorrido andando hasta la terraza, solidez, teclas). herramientas/medir_piloto_arte_v3.gd: 8,5–13,8 ms de mediana a 1080p en la 3070 (la base, 5–6 ms).
+- **Sin comprobar:** ratón capturado, combate dentro del vestido, hechizos sobre el relieve, otro equipo. Sin commit. Toca `laboratorios/lab_camara_perspectiva_3d.gd` (dos líneas: SENDEROS y ESCENARIOS del nivel nuevo).
+
+- **Decisión de Pablo (chat, 5/12/2026), tarjeta «Piloto V7: ya hay una carpeta piloto_v7 a medias…» (sin número): «Absórbela en el plan».** El plan de docs/PLAN_PILOTO_ARTE_V7_2026-12-05.md es la V7. Lo aprovechable de `laboratorios/piloto_v7` (guion de las 14:12 de otra sesión, que no arranca porque le faltan cuatro shaders `v7_*`) se integra: el roble del puente como árbol hito, las aperturas de dosel de `composicion.gdshaderinc`, el relieve compuesto y los corros de una especie dominante. La tarjeta de la pregunta se borra.
+
+### 5/12/2026 — Dirección · Limpieza de «Decide Pablo»: preguntas cerradas por desfasadas
+
+Pablo (chat, 5/12): «vamos a limpiar de forma rápida las decisiones que quedan pendientes… da por acabadas las que ya estén desfasadas». Cerradas sin preguntar, con el motivo de cada una. Las tarjetas se borran; copia del tablero de antes en `Documents\magic-symbols\tablero\copias\tablero_2026-12-05_antes_limpieza_decisiones.json`.
+
+- **MS-14, qué cueva lleva la demo (PruebaCueva o CuevaResonante).** Superada por el mapa conceptual de Pablo (28/11): la cueva de la ruta es Cueva_Terrafina, y la Cueva Resonante es el «modelo» de la cueva opcional del glifo (Pulso).
+- **MS-15, dónde se gana cada sello.** Contestada por Pablo en la hoja ZONAS del mapa conceptual: fuego + flecha en Terrafina por historia, agua en Monte Sumicio al resolver la misión principal 01, tierra en Ruinas_01.
+- **MS-16, lista de glifos del kit de demo.** Contestada entre las decisiones del 27 y 28/11 (sin barrera ni altura; raido es el Pulso) y la hoja ZONAS: línea vertical y horizontal en Cueva_Terrafina, rebote en Bosque 01, buscar en Bosque 02, suelo en el Guardabosques, posición y permanencia en Ruinas_02, perforar en el Cementerio Mouro y pulso en la cueva opcional.
+- **MS-21, rejas y cierres de hielo de ruinas.** La reja modelada ya está en todas las puertas `modelo=reja` (MS-209, en playtest) y el hielo queda fuera de la demo (tres elementos, 18/11). Lo de la cerradura a la vista pasa como cosa a mirar a MS-209.
+- **MS-23, rama del agua de puzles.** Los commits 4e477660 y 915129a8 ya están dentro de `claude/monte-sumicio-editable` (comprobado con git) y el worktree `E:\ms-agua` no existe. Queda solo cuándo va la rama de trabajo a main (MS-42).
+- **MS-24, rama de gamefeel.** Fusionada en main el 2/11 (3aaab3d0, contenida en la rama de trabajo). De sus tres dudas, la del rayo queda fuera de la demo; el suelo a 0,35 casillas y el blanco del flash se afinan en el playtest de gamefeel (MS-40).
+- **MS-31, «poco muro» en todos los biomas.** Se aplica a todos desde el 28/11; la excepción son los muros gruesos de la cárcel, por su referencia, como interruptor por nivel (recogido en MS-247).
+- **MS-175, cámara a 30° y muro sur sin recorte.** Se queda como está: solo en la cárcel. El generador de ruinas no lo cambia (3/12) y la cámara no se toca hasta la comparación en igualdad con la cámara A (MS-309). Recogido en MS-247.
+- **MS-178, pj_3d.gd no compilaba en ce505a74.** Arreglado en el commit 960a1bd1, ya en el remoto: `jugar_invertido` vuelve a ser una función aparte (comprobado con `git show HEAD:jugador/pj_3d.gd`).
+- **MS-280, qué luz lleva la Cueva de Terra Fina.** Pablo pidió el 3/12 la luz tenue con techo y antorchas repartidas: es la «1 · Cueva tenue», la de arranque. Falta solo que la confirme jugando (MS-297).
+- **MS-281, pasar por debajo de una plataforma.** Pablo pidió escaleras y pisos («meter unas escaleras para ver cómo se vería subir en pisos», 5/12) y están en el lab de cámara (LabEscaleras, LabCamaraA). Pasar por debajo de un suelo pisable no se hace: el terreno sigue con una altura por casilla.
+
+No eran preguntas y cambian de lista, sin la etiqueta «Pregunta»: MS-27 (repasar las columnas doradas) y MS-279 (dificultad y bioma de las plantillas) a «Por hacer», a nombre de Pablo; MS-28 (recompensas por nivel, aplazadas por Pablo el 28/11) a «Por hacer»; MS-19 (mazmorra de los glifos ᛉ ᚦ ᛃ ᚨ ᚱ, fuera de la ruta de la demo) a «Ideas y aparcado».
+
+### 5/12/2026 — Decisiones de Pablo: batería de las doce preguntas que quedaban en «Decide Pablo»
+
+Contestadas por Pablo en el chat el 5/12, una a una. Las tarjetas de las preguntas se borran; el trabajo que sale va a tarjetas nuevas o a comentarios en las que ya existían.
+
+- **MS-13, combate demasiado fácil: «Medir primero».** No se toca nada hasta medir el combate en el juego (MS-53); después, opciones con números.
+- **MS-18, final de la demo: se aplaza al pantano.** Qué cierra Pantano_02 (jefe, cofre o vuelta al pueblo) y la pantalla de cierre se deciden cuando se diseñe el pantano, que va el último (anotado en MS-45).
+- **MS-217, veneno sobre suelo mojado: opción A, se queda.** Pisar agua o suelo mojado lava el veneno y protege de él. El pantano se diseña con el veneno sobre barro y tierra y el agua como refugio (anotado en MS-46).
+- **MS-225, pack Fantasy Environment: es de Fab, con licencia estándar.** Sus piezas `fe_*` se usan como las de los demás packs y pueden entrar en builds.
+- **MS-174, jambas de las puertas del pack: opción A, se cierran al paso.** Con el contorno de la pieza, probando antes en la cárcel. Tarjeta nueva en «Por hacer».
+- **MS-242, lados de entrada de las plantillas: opción B.** Se marcan plantilla a plantilla según Pablo las valide jugando; mientras, se entra por el sur. La propuesta automática queda guardada en MS-33.
+- **MS-253, fuentes de ingredientes en ruinas: opción B, nido y veta.** Tarjeta nueva en «Por hacer» (generador).
+- **MS-25, cofre de la sala 7 del playtest EoW: se descarta.** No se arregla: los puzles se validan ahora en los niveles Pt*.
+- **MS-26, setas resonante, de esporas luminosas y cristalizada (e iconos de asada, electrificada y pálida): aparcadas hasta después de la demo.** La demo va con los 3 enlaces aceptados. Tarjeta nueva en «Ideas y aparcado».
+- **MS-30, precios de los atuendos de la librera: se fijan con las recompensas y la economía** (MS-28). Hasta entonces siguen los 120 y 150 de prueba.
+- **Piloto V3, sombras sobre el agua (sin número): opción a, se dejan.** Con la dirección del sol de siempre mientras el agua esté protegida; si el piloto pasa al juego, se revisa el color del agua con Pablo delante.
+- **Piloto V7, rendimiento (sin número): opción b, «belleza primero».** Sin tope de 16,6 ms; se mide el coste y se optimiza al final. Pablo no siguió la recomendación de Claude (el tope).
+
+### 5/12/2026 — Decisiones de Pablo: el limo se queda como está (MS-29) y cierre de MS-22
+
+- **MS-29, limo.** Pablo (chat, 5/12): «el limo se queda como está». El golpe que lo tiñe lo absorbe entero, sin daño, y el limo teñido va ×1 con todo, sin debilidad. La tarjeta se borra.
+- **MS-22, agua y vapor experimental y PoC de Norn.** Pablo aceptó la recomendación en la tarjeta el 3/12 («Aceptada la recomendación»): integrar primero el tapón de baba en un puzle de pantano y el selector de ataques en un jefe; el transporte de vapor, después de la demo. Las ideas siguen en «Ideas y aparcado» (MS-213, MS-196, MS-214). La tarjeta se borra.
+
+### 5/12/2026 — Dirección · Limpieza de «Para revisar»: tarjetas cerradas por desfasadas
+
+Pablo (chat, 5/12): «ahora haz lo mismo con Para revisar». Pasan a «Hecho» sin preguntar, con el motivo en un comentario de cada una; copia del tablero de antes en `Documents\magic-symbols\tablero\copias\tablero_2026-12-05_antes_limpieza_revisar.json`.
+
+- **Agua:** MS-259 (revisión A, B y Echoes) y MS-260 (comparativa con la industria): de ellas salió el acabado C, elegido por Pablo el 3/12. MS-230 (balance de volumen): red de pruebas, sin nada que ver.
+- **Jugadora:** MS-190 (rodilla y espinilla): Pablo aprobó después el cuerpo que ya las llevaba (MS-265 y MS-266, «OK aprobado»).
+- **Ruinas:** MS-181 (material y luz del pack) y MS-182 (foso y rizado): son la base de las ruinas que ya se juegan; quedan el beige (MS-34) y las 30 salas (MS-32). MS-184 (concept de Gondemunde): analizado y repartido en MS-187, MS-186 y MS-183. MS-210 (línea `; atrezo`): herramienta en uso. MS-272 (prompts de trampas) y MS-295 (trampas arregladas, «Sí, móntalas»): siguen en MS-288.
+- **Generador y packs:** MS-229 (análisis del generador): las cinco fases se decidieron y se hicieron. MS-233 (inventario de Fantasy Environment y Stylescape HD): en uso, queda como consulta.
+- **Cámara y bosque:** MS-299 (análisis y POC de cámara): superada por la decisión MS-309. MS-300 (revisión de arte del bosque): repartida en MS-310 a MS-327.
+
+Cambian de lista porque lo que les falta es jugarlas: MS-296 (activadores sin cartel) y MS-297 (escena de luz de la Cueva de Terra Fina), a «Para probar (playtest)».
+
+### 5/12/2026 — Decisiones de Pablo: batería de «Para revisar»
+
+Contestadas por Pablo en el chat el 5/12. Las tarjetas aceptadas pasan a «Hecho».
+
+- **Jugadora nueva: «Aceptadas las tres».** La capa roja nueva del uniforme de Sumicio (MS-261, capa_roja_v2_int), los iconos rehechos de los dos atuendos (MS-204) y la jugadora nueva en los laboratorios (MS-294).
+- **MS-183, cárcel sumicia, primer tramo: «Vale, seguir».** Vale como base; el resto sigue en MS-187 y MS-186.
+- **MS-231, tallas de ruinas: «Valen las cinco».** Con el trisquel ya aprobado, quedan aceptadas las seis (hexapétala, espiral, petroglifo de círculos, triquetra y rueda solar). Tarjeta nueva en «Por hacer» para repartirlas por las ruinas.
+- **MS-232, estandarte de Gondemunde: «Vale así».** Verde musgo con el trisquel en hueso y cola de golondrina; color y tamaño aceptados.
+- **MS-298, suelo de la Cueva de Terra Fina: «Sí, llevarlo al nivel».** El suelo de la prueba 59 (finalista 43, las seis mejoras y la orilla en rampa) queda aceptado y pasa al nivel real Cueva_Terrafina. Tarjeta nueva en «Por hacer».
+- **MS-200, prueba controlada de materiales A/B: aparcada hasta después de la demo.** Ni se adopta B ni se descarta.
+- **Referencias de arte del bosque (sin número): valen las cuatro del plan V7.** Tiny Glade y Hob (vista alta), Trine 4 (luz dorada) y Ori (claro dorado). Las de cueva, pantano y ruinas se deciden cuando toque cada bioma.
+- **Guía de estilo de VFX (sin número): valen las 9 reglas.** Queda como guía oficial: `Documents\magic-symbols\referencias_arte\tablero_referencias.html`.
+
+
+## 5/12/2026 · Piloto de arte V7, fases A a D ejecutadas
+
+Pablo pidió «ejecuta de A a D» del plan V7. Hecho en `laboratorios/piloto_v7` (hereda de la V6): sombra real del dosel, carta de verdes, granito dorado, árboles propios de copa en volumen, flores en masa, cebos y atmósfera. Contratos 103 OK y 0 fallos, agua dentro del margen (< 8/255), coste 4,8–6,8 ms a 1080p (la V6 daba 17,6–19,8). Medidas V6→V7: rango 81→93, sombra 18 %→19 % (objetivo 30–45 %, no cumplido), familias de verde 3,7→5,8, cálido 70 %→86 %. Fase E sin hacer. Sin jugar a mano. Detalle en `docs/PILOTO_ARTE_V7_2026-12-05.md`. `tools/probar_piloto_arte.cmd` abre ahora la V7.
+
+
+## 6/12/2026 · Piloto V7: hierba más larga
+
+Pablo vio las briznas «metidas en la textura del suelo». Medido contra la malla del suelo: no estaban hundidas (pie a 0,5 cm), eran cortas (14 cm de mediana). Decisión de Pablo (chat): alargarlas. Hecho: `_alto_hierba_v4` propio en la V7 (mediana 28 cm) y pie oscuro. Contratos sin fallos; coste 5,7–8,0 ms.
+
+
+## 6/12/2026 · Piloto de arte V7, fase E
+
+Decisión de Pablo (chat): «sigue con la fase E, me gusta la dirección». Hecho: castro, brasero (encendido), bosque del norte y poza vestidos con el patrón; piedra con más textura y rebote cálido a contraluz; hiedra calada; más sombra de dosel y hierba que oscurece en sombra. Contratos 103 OK, 0 fallos; agua igual; 5,5–7,7 ms en siete vistas y 8,0 ms con combate. Sombra 24 % (objetivo 30–45 %, no cumplido), rango 81→101. Galería con cortinilla en `Documents\magic-symbols\revision_piloto_arte_v7_2026-12-05\galeria`. Sin jugar a mano. Detalle en `docs/PILOTO_ARTE_V7_2026-12-05.md`.
+
+
+## 6/12/2026 · Piloto de arte V7, lo que quedaba
+
+Pablo (chat): «sigue con lo que queda». Hecho: el cofre de la poza se abre al llegar (Cofre3D, sin botín); 7 árboles bajados a mata por tapar la vista (fuera el tronco tramado de la poza); hiedra que tapa las juntas; suelo más hondo en sombra; lámina frente a las referencias y `herramientas/galeria_piloto_arte_v7.py`. Contratos 103 OK, 0 fallos; 5,3–8,0 ms; sombra 25 %. Pendiente: decidir si se oscurece más (pregunta en el tablero), restos del precalentado (son de la maqueta del juego), jugarlo a mano.
+
+
+## 6/12/2026 · Piloto V7: briznas más claras
+
+Pablo (chat): «las briznas son muy oscuras y hacen mucho contraste, prueba a aclararlas». Hecho en `piloto_arte_v7.gd`: pie (0,20 · 0,34 · 0,10), punta (0,50 · 0,60 · 0,17) y AO de la hierba 0,80. Gusto de Pablo: la hierba se funde con el prado, no se recorta en oscuro.
+
+
+## 2026-12-05 · Coherencia visual entre packs: estilo común (MS-318)
+
+- Petición de Pablo: unificar los packs. Análisis con lámina de 64 piezas: las diferencias son, por orden, respuesta a la luz (normales y metal), valor y saturación, detalle de textura y follaje de tarjetas.
+- Hecho: `laboratorios/piloto_v7/estilo_comun.gd` + `v7_objeto.gdshader`; cada superficie se clasifica por familia y recibe el material de la familia, conservando solo la textura. Conectado al piloto V7 (flores, setas, cofre, puente, brasero, escombros). Contratos 103/0, agua intacta, coste 5,7–8,2 ms.
+- Medida: dispersión de valor entre packs, piedra 0,20 → 0,12 y follaje 0,22 → 0,07.
+- Pendiente de decisión de Pablo: desplegarlo al juego (toca código compartido) y carta por bioma. Documento: `docs/COHERENCIA_VISUAL_PACKS_2026-12-05.md`.
+
+
+## 2026-12-05 · Decisión de Pablo: el estilo común de packs va al juego, bosque primero
+
+- Pregunta «Estilo común de packs: ¿lo llevo al juego?» (derivada de MS-318). Respuesta de Pablo en el chat: «Sí, bosque primero» (opción A: bosque con interruptor para comparar; ruinas y cueva después, cada una con su carta).
+
+
+## 2026-12-05 · Estilo común en el bosque del juego: enganchado, efecto casi nulo
+
+- `presentacion/estilo_comun_3d.gd` parchea el shader común de Ocluso3D (embudo por familia); enganches en `prueba_test2.gd`; Mayús+F12 lo alterna; solo `estilo == "bosque"`.
+- Medido a ojo en PruebaBosqueGen01 y PruebaBosque02: la diferencia casi no se ve. El decorado ya estaba normalizado por Albedos3D; lo heterogéneo es suelo contra piezas, copas y luz, que es la dirección de arte del piloto V7.
+- No cubre piezas sueltas (atrezo, `ss_*`, reactivos, Monte Sumicio). No jugado; pruebas de quemado no pasadas.
+
+
+## 2026-12-05 · Piloto V7: desglose de coste y caché de carga
+
+- Las medidas anteriores de coste (tiempo entre fotogramas) estaban topadas a 145 fps y no valen. Medido de verdad: 6,25 ms de GPU y 1,6 ms de CPU; pesan SSAO 1,1, MSAA 1,1, agua 1,3, suelo ~1, sombras ~1; la geometría casi nada. No se ha tocado el render: no hay derroche que quitar sin tocar calidad.
+- Carga 18,1 s → 11,6 s: relieve, mallas del suelo e imagen de zonas se guardan en `user://cache_piloto_v7` con clave por huella de guiones y mapa. Contratos 103/0.
+- Arreglado un fallo propio: el enganche del estilo común en `prueba_test2.gd` chocaba con una variable del piloto V7 y el piloto no cargaba (renombrada a `ESTILO_PILOTO`).
+- Documento: `docs/OPTIMIZACION_PILOTO_V7_2026-12-05.md`.
+
+
+## 2026-12-05 · Decisiones de Pablo: carga, triángulos y revisión 8
+
+- Pregunta «Piloto V7: ¿carga por cercanía?»: «De momento dejémoslo así». No se hace carga por cercanía ni se toca el montaje base.
+- Triángulos: «Sabiendo que los triángulos no suponen tanto coste podemos permitirnos no decimar assets salvo elementos que tengan sentido». Regla: no reducir mallas por sistema; solo donde tenga sentido (p. ej. piezas enormes o muy repetidas).
+- Revisión 8 del piloto de arte: analizar todo lo mejorable con base en las referencias. Objetivo: «crear un mundo que apetezca explorarlo y descubrirlo».
+
+
+## 2026-12-05 · Piloto V8: análisis frente a las referencias y plan
+
+- Entregado `docs/PLAN_PILOTO_ARTE_V8_2026-12-05.md`. Tesis: a la V7 no le falta acabado sino composición del mundo: nada tapa nada, el suelo liso ocupa el 50–70 % de la imagen y todo vale lo mismo. Plan en fases A–H; la A es un plano de salas, hitos y rincones que Pablo aprueba antes de construir.
+- Dos preguntas en el tablero: recomponer el mapa del piloto y abrir el contrato del agua.
+
+
+## 2026-12-05 · Decisiones de Pablo para el piloto V8
+
+- «Piloto V8: ¿puedo recomponer el mapa del piloto?»: sí. Además: «puedes utilizar los puzzles creados. Y ponlos por el escenario».
+- «Piloto V8: ¿se abre el contrato del agua?»: no. «El agua es bonita y ahora mismo funciona. Trabaja solo la ribera».
+
+
+### 5/12/2026 · Piloto V8, fase A: plano de exploración entregado
+
+- Plano borrador de 40×40 con 6 salas, 5 hitos, 5 rincones y 9 puzles aceptados repartidos (herramientas/piloto_v8/plano_v8.py; salida en la carpeta de revisión revision_piloto_arte_v8_2026-12-05). Todo alcanzable.
+- Quedan fuera vagoneta_aguja y vagoneta_boton (cueva). No hay puzles aceptados de agua ni de tierra.
+- Pendiente: que Pablo apruebe el plano antes de construir (fases B–H). El agua no se toca: solo la ribera.
+
+
+### 5/12/2026 · Piloto V8: planos de exploración de cueva y ruinas
+
+- Pablo: «Crea ahora otros niveles, uno para cueva y otro para ruinas; vamos a revisar que el concepto funciona en varios escenarios».
+- Hechos dos planos más con el mismo concepto (herramientas/piloto_v8/planos_cueva_ruinas.py). Cueva: lago central como ventana, 9 puzles. Ruinas: cárcel sumicia con patio visto por rejas, 7 puzles. Todo alcanzable.
+- Lo que cambia por bioma: en el bosque tapa la masa de árboles y guía el hito alto; en la cueva la vista cruza el agua y guía lo que brilla; en las ruinas la vista cruza rejas y guía la luz del patio.
+- Pendiente: masa de muro alta (64 % y 62 %), compactar al construir. Sin construir nada todavía.
+
+
+### 5/12/2026 · Decisión de Pablo: plano de la V8 aprobado
+
+- Pablo (chat): «ok al plano. Si funciona el siguiente paso es volver a enlazarlo al generador».
+- Los planos de exploración quedan aprobados (tarjeta de la fase A borrada). Se construye primero el bosque (elección de Claude: es el único con piloto de arte montado).
+- Paso siguiente si funciona: enlazar el concepto al generador de mapas (tarjeta en «Por hacer»).
+
+
+### 5/12/2026 · Piloto V8 (bosque) construido
+
+- Nivel `mundo/datos_nivel/mapas/PilotoArteV8.txt` (40 × 40), escrito por `herramientas/piloto_v8/plano_v8.py` con las piezas de los 9 puzles trasladadas como hace el generador. Escena `laboratorios/piloto_v8/PilotoArteV8.tscn`; `tools\probar_piloto_arte.cmd v8`.
+- Los guiones V4–V7 ya no llevan coordenadas escritas dentro de las funciones: son variables («anclas») con los valores de PilotoArteV3. La V8 solo cambia anclas y añade cuatro reglas (nada vestido dentro de un puzle y sus paredes en matorral bajo; nada alto al sur de un suelo que se pisa; relieve llano en los puzles; ningún árbol cuya sombra de tarde llegue a un claro). Copia de los guiones de antes en el scratchpad de la sesión.
+- Cambios respecto al plano aprobado: puente de una casilla; relé de braseros al este del pie de la escalera; la arboleda del cristal se entra desde el mirador (la terraza está 2 niveles más alta y el plano no lo tenía en cuenta).
+- Sin jugar: los puzles cargan sin errores pero no están probados en su sitio. Tarjeta en «Para probar (playtest)».
+
+
+## 5/12/2026 · Decisiones de Pablo tras el primer playtest del piloto V8 (chat)
+
+- **Vida arriba a la izquierda** («sube la vida a la esquina superior izquierda, está muy abajo»): `Jugador3D.Y_BARRAS` pasa de 80 a 14 en todo el juego; `MisionHud.POS` sube lo mismo.
+- **Cofres sin estrellas** («el propio diseño y su brillo ya dan distinción»): `Cofre3D.CON_ESTRELLAS = false`; la calidad la dicen el modelo y el brillo.
+- **Borde de la masa de bosque**: no puede leerse como paso; los árboles de muro que tocan suelo llevan matas de cierre (regla nueva de la V8).
+- Arreglos del mismo playtest: troncos del piloto con las caras hacia fuera (`piloto_v7_arboles.py`) y `Lanzador3D.puntero_externo` para que la cámara de persecución apunte con la retícula también al soltar la tecla.
+
+
+## 5/12/2026 · Segunda tanda del playtest del piloto V8 (chat)
+
+- **Puzles**: los nueve se resolvieron con flecha. No se descartan (pueden ir a la cueva de Terrafina); para el bosque hay que buscar puzles que pidan más cosas.
+- **Cámara de persecución**: «el cambio de cámara sigue sosteniéndose; el diseño soporta el cambio».
+- **Troncos del piloto**: ocupaban mucha masa visual y tenían poco detalle; fuste más fino, surcos y vetas (`piloto_v7_arboles.py`, `v7_corteza.gdshader`).
+- **Conjuro**: la voluta del libro a la mano pasa a hilo fino (`Lanzador3D.ANCHO_VOLUTA`) y el halo de carga respeta la profundidad (`carga_toy.gd`); era el «shader rojo».
+- **Orilla**: en la V8 la orilla natural también cubre las aristas río–masa de bosque.
+
+
+## 5/12/2026 · Decisiones de combate (chat; tarjeta «Propuesta de combate del 5/12: cuatro decisiones», sin número aún; cifras en MS-53)
+
+- **Situación a evitar** (Pablo): «un goblin ahora mismo no me obliga a esquivar porque lo veo y le ataco antes de que responda».
+- **Quemadura**: sus tics dejan de interrumpir al enemigo; solo interrumpe el impacto. El daño no se toca de momento.
+- **Goblins más rápidos**, tanto el guerrero como el arquero. Sustituye al «más pausado» del 29/10.
+- **Propuesta del 5/12 aprobada entera y en su orden** («después ejecuta tu propuesta»): números → colocar lo que ya existe con la regla de ventaja de escenario (MS-49, MS-52, MS-54) → guardia (barrera en botón propio, fuera del libro, que se gasta y se rompe, con guardia perfecta) → tirador rápido y enemigo agresivo → guardia con objetos.
+- **Arquero**: con la guardia inmediata se reabre la decisión nº 9 del 22/11: la flecha va más rápida y con menos aviso.
+- Medición previa (MS-53): 12 partidas reales, 163 min, 72 combates; 52 % de los hechizos fueron fuego + flecha, 61 % de los combates sin recibir daño, 0 golpes F y 2 volteretas.
+
+
+## 5/12/2026 · Decisión: el agua pasa bajo los puentes (tarjeta «Agua en U junto al puente», chat: «Sí, hazlo»)
+
+- La U junto al puente del piloto V8 era una zanja seca: la simulación trataba la casilla `b` como tierra y el dibujo le ponía el lecho hondo debajo.
+- Pablo aprueba que el agua pase por debajo: `Terreno3D.montar_agua_sim` da lecho y agua a las `b` unidas al río (por `~` o por otra `b`). Vale para todos los niveles.
+- Para andar no cambia nada (`es_agua` de un `b` sigue siendo falso); bajo el puente el agua conduce el rayo. `Terreno3D.agua_bajo_puentes = false` vuelve a lo anterior.
+
+
+## 5/12/2026 · Decisión: enlazar la cámara A y el piloto V8 al generador (tarjeta «¿Enlazo ya la cámara A y el piloto V8 al generador de mapas?», sin número; chat: «Sí, enlázalo»)
+
+- Comprobado antes: el generador exportaba con la maqueta de siempre (cámara ortográfica, sin vestido); la cámara A funciona sobre cualquier nivel generado; el vestido V3–V8 no, porque sus anclas son del mapa hecho a mano.
+- Pablo aprueba la opción A: interruptor en el generador, **solo en bosques nuevos** (los mapas que existen no cambian). La escena sale con cámara A y con luz, suelo, hierba, masas y matas de cierre del piloto calculados desde el mapa generado. Hitos y rincones, después.
+- Cueva y ruinas no tienen piloto de arte: quedan fuera.
+
+## 5/12/2026 · Salas de combate para variar los glifos demo
+
+- Encargo de Pablo: revisar enemigos y crear muchas propuestas de combate con distribuciones y mapas de posiciones para el generador.
+- Atlas en docs/SALAS_COMBATE_GLIFOS_DEMO_2026-12-05.html: revisión de enemigos, 24 salas con coordenadas, recetas sugeridas, atajos que pueden invalidar la intención y criterios de playtest. Separa 18 del kit demo y 6 de proto_bosques; no presupone que ambos repertorios estén juntos. Lámina de seis prioridades en el SVG del mismo nombre.
+- Plantillas nativas gd01–gd24, todas pendientes. Fuente editable: herramientas/disenar_salas_glifos_demo.py; manifiesto: herramientas/generador_mapas/salas_glifos_demo.json; lote glifos_demo.json. Exportados 24 niveles nuevos PtGlifos01–24 y sus escenas PruebaPtGlifos01–24. No sustituyen los combates existentes.
+- Ajuste mínimo de catalogo_puzles.gd: tabla de espejo para compana (camino ordenado), mouro (referencia a mámoa) y mamoa (estado). Se preservaron los cambios locales previos del catálogo. No se modificó IA ni daño.
+- Validación: prueba_salas_glifos_demo.gd, 678 comprobaciones y 0 fallos; 48 estampados base/reflejo y lectura estructural de las 24 escenas. Exportación: 48 archivos y 0 fallos. Acceso seco y rutas comprobados en Python. Filtros, búsqueda y coordenadas del atlas comprobados en JavaScript; lámina SVG renderizada e inspeccionada. Logs en output/salas_glifos_demo/.
+- Límite de diseño: las corazas exigen elementos; las distribuciones proponen ventajas para glifos, no exclusividad garantizada. Compaña es el candidato más claro para haz/pulso. Rebote, seguimiento, trayectorias y balance quedan pendientes de juego; no se usó derrota por script para afirmar diversidad táctica.
+
+## 5/12/2026 · Apoyos opcionales en las salas de glifos
+
+- Dirección de Pablo: añadir elementos de escenario para apoyar distintos glifos y dar variedad; no tienen que ser obligatorios. Autoriza inventar una pieza si aporta al concepto. Esta dirección sustituye al criterio anterior de exigir ventaja sobre flecha para conservar cada propuesta.
+- Añadidos 48 apoyos (dos por sala), además de los ya existentes: 8 braseros (uno móvil), 11 cajas, 2 jarrones, 1 roca, 5 geodas, 3 barriles pequeños, 2 columnas y 16 tinajas rompibles. Cuatro salas incorporan pequeñas manchas de hierba. Fuente APOYOS en herramientas/disenar_salas_glifos_demo.py; atlas y JSON actualizados. Cada ficha explica uso y coste. Rutas comprobadas con los apoyos intactos; no hay nuevas reglas del cofre ni del vigía.
+- Nueva pieza nativa tinaja_fragil, en objetos/tinaja_fragil_3d.gd: cualquier hechizo o explosión libera agua de un uso, sin daño ni empuje propios, en hasta nueve celdas del mismo piso. Agua y suelo usan Mundo3D.aplicar_accion; enemigos, barro, brasa, braseros y barriles conservan sus reacciones existentes. Evita duplicar impactos a nodos de varios grupos. Es distinta de la tinaja-fuente antigua. Modelo provisional de cerámica azul con agua visible, renderizado e inspeccionado en output/salas_glifos_demo/tinaja.png; no se ha creado arte final.
+- Integración acotada en escenas/puzle.gd (lector, creación y contratos de señal/condición/acción) y catalogo_puzles.gd (reflejo y familia agua). Se han conservado los cambios concurrentes del loberno y el resto de archivos.
+- Regenerados los 24 PtGlifos con los apoyos, preservando la colocación y configuración del lote. Validación nativa: 750 comprobaciones, 0 fallos; prueba_tinaja_fragil.gd: 12 comprobaciones, 0 fallos. Exportación de 48 archivos, 0 fallos. Atlas: 24 fichas de apoyo, filtros 18 demo/6 proto, símbolos completos y tinaja reflejada comprobados en JavaScript. Balance y lectura de los apoyos pendientes de playtest.

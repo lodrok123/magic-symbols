@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/lab_camara_perspectiva_3d.gd" id="1_lab"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="LabCamaraPerspectivaPruebaA3D" type="Node3D"]
+script = ExtResource("1_lab")
+fuego_nuevo = true
+nivel = "LabCamaraA"
+estilo = "bosque"
+zona_luz = "bosque"
+agua_fisica = true
+agua_corre = false
+arqueros = true
+kit = "pruebas"
+usar_escena = false
+indice_escena = 6
+modo_inicial = 1
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")

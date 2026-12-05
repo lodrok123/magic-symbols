@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/piloto_v8/piloto_arte_v8.gd" id="1"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2"]
+
+[node name="PilotoArteV8" type="Node3D"]
+script = ExtResource("1")
+fuego_nuevo = true
+nivel = "PilotoArteV8"
+estilo = "bosque"
+zona_luz = "bosque"
+agua_fisica = true
+agua_corre = false
+arqueros = true
+kit = "pruebas"
+usar_escena = false
+indice_escena = 6
+modo_inicial = 1
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2")
+

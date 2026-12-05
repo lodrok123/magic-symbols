@@ -22,8 +22,15 @@ render_mode blend_add, unshaded, depth_draw_never, cull_back, shadows_disabled, 
 uniform vec3 color : source_color = vec3(1.0, 0.75, 0.45);
 uniform float potencia : hint_range(0.5, 8.0) = 2.2;
 uniform float intensidad : hint_range(0.0, 3.0) = 0.7;
+// 5/12 (revisión de arte en perspectiva: «la capucha se confunde con el fondo verde»): 0 = el borde de siempre; 1 = solo en lo que mira
+// hacia arriba (hombros, cabeza y capucha), como una luz de borde que viene de arriba.
+uniform float arriba : hint_range(0.0, 1.0) = 0.0;
 void fragment() {
 	float f = pow(1.0 - clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0), potencia);
+	if (arriba > 0.0) {
+		float ny = (INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).y;
+		f *= mix(1.0, smoothstep(-0.05, 0.55, ny), arriba);
+	}
 	ALBEDO = color * f * intensidad;
 }
 """

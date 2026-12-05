@@ -33,6 +33,7 @@ extends Node3D
 
 var gesto_externo: bool = false
 var calidad: String = "comun"
+const CON_ESTRELLAS: bool = false
 var estrellas: CofreEstrellas3D
 var _tweens_apertura: Array[Tween] = []
 
@@ -136,10 +137,13 @@ func preparar(raiz: Node) -> bool:
 	add_to_group("cofre_3d")
 	var id: String = str(raiz.get_meta("id", raiz.name)).to_lower()
 	calidad = "legendario" if "legendario" in id else ("epico" if "epico" in id else "comun")
-	estrellas = CofreEstrellas3D.new()
-	estrellas.name = "Estrellas"
-	add_child(estrellas)
-	estrellas.preparar(calidad, _caja())
+	# 5/12 (playtest de la V8, Pablo: «quitaría las estrellas de los cofres; el propio diseño y su brillo ya dan distinción»): la placa con estrellas
+	# ya no se monta. `CON_ESTRELLAS = true` la devuelve; el resto del guion ya comprueba `estrellas != null`.
+	if CON_ESTRELLAS:
+		estrellas = CofreEstrellas3D.new()
+		estrellas.name = "Estrellas"
+		add_child(estrellas)
+		estrellas.preparar(calidad, _caja())
 	return true
 
 

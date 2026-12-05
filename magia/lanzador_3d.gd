@@ -1174,10 +1174,21 @@ func _lanzar_al_instante() -> void:
 
 
 ## Lee el ratón AHORA y recalcula origen y puntero. En el modo rápido se hace cada fotograma: la jugadora se mueve aunque el ratón esté quieto.
+## 5/12 (playtest de la V8, Pablo: «el haz va al revés y encima me daña»): `puntero_externo` deja que una cámara que apunta con retícula (el modo A de
+## `lab_camara_perspectiva_3d.gd`, con el ratón CAPTURADO) diga dónde está el puntero. Sin él, al soltar la tecla se leía aquí el ratón real, que capturado
+## se queda donde estaba al capturarlo: el hechizo salía hacia ese punto (a veces detrás de la jugadora, o encima de ella).
+var puntero_externo: Callable = Callable()      ## () -> Vector2 (px de pantalla) o null para usar el ratón
+
+
 func _actualizar_raton_rapido() -> void:
 	var vp: Viewport = get_viewport()
 	if vp != null and jugador != null:
-		_actualizar_puntero(vp.get_mouse_position())
+		var pos: Vector2 = vp.get_mouse_position()
+		if puntero_externo.is_valid():
+			var v: Variant = puntero_externo.call()
+			if v is Vector2:
+				pos = v
+		_actualizar_puntero(pos)
 
 
 ## 15/10 (Fase 13.10, escenarios) · Lanza la página SIN el modo de apuntar: lo que hacen `cast_page` y luego soltar el botón, pero con
@@ -1840,6 +1851,9 @@ func _pos_libro() -> Vector3:
 	return Vector3.ZERO
 
 
+const ANCHO_VOLUTA: float = 0.18
+
+
 ## La voluta: un hilo de luz con un arco suave (sube a mitad de camino) del libro a la mano. Se borra sola al llegar.
 func _voluta(desde: Vector3, color: Color, dura: float) -> void:
 	var hasta: Vector3 = _pos_mano()
@@ -1847,7 +1861,9 @@ func _voluta(desde: Vector3, color: Color, dura: float) -> void:
 	var hilo := HiloLuz3D.new()
 	var padre: Node = mundo if mundo != null else self
 	padre.add_child(hilo)
-	hilo.preparar([desde, desde.lerp(medio, 0.6), medio, medio.lerp(hasta, 0.6), hasta], color)
+	# 5/12 (playtest de la V8, Pablo: «aparece un shader rojo al lanzar hechizos»): la voluta usaba la cinta de los puzles, de 0,85 u de ancho y tumbada: del libro a la
+	# mano era una losa del color del elemento que tapaba el torso (con la cámara detrás, toda la espalda). Ahora es un hilo de `ANCHO_VOLUTA`.
+	hilo.preparar([desde, desde.lerp(medio, 0.6), medio, medio.lerp(hasta, 0.6), hasta], color, ANCHO_VOLUTA)
 	hilo.viajar(maxf(dura, 0.05))
 	get_tree().create_timer(dura + 0.8, false).timeout.connect(Lanzador3D._borrar_si_vive.bind(weakref(hilo)))   # referencia DÉBIL: una lambda que capture el hilo da error en el motor si muere antes (ver HechizoVivo._olvidar)
 

@@ -1,0 +1,232 @@
+extends "res://laboratorios/piloto_v6/piloto_arte_v6.gd"
+## Composición V7: umbral de bosque, roble del puente y recinto ritual.
+## La luz terrestre y sus materiales son locales; el agua conserva V6.
+
+var _relieve_compuesto := false
+var _roble_hito: Node3D
+var _grupos_v7 := 0
+
+
+func _textura_ruido(n: int) -> ImageTexture:
+	# Ruido isotrópico periódico: evita la cuadrícula del antiguo ruido de valor.
+	var img := Image.create_empty(n, n, false, Image.FORMAT_RGB8)
+	var ruidos: Array[FastNoiseLite] = []
+	for i in 3:
+		var ruido := FastNoiseLite.new()
+		ruido.seed = 71251 + i * 139
+		ruido.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		ruido.frequency = 1.0
+		ruido.fractal_octaves = 3
+		ruidos.append(ruido)
+	for y in n:
+		for x in n:
+			var f := Vector2(x, y) / float(n)
+			var t := f * f * (Vector2.ONE * 3.0 - f * 2.0)
+			var c := Color(0, 0, 0, 1)
+			for k in 3:
+				var periodo: float = [3.0, 8.0, 19.0][k]
+				var p := f * periodo
+				var ruido: FastNoiseLite = ruidos[k]
+				var a := lerpf(ruido.get_noise_2d(p.x, p.y), ruido.get_noise_2d(p.x - periodo, p.y), t.x)
+				var b := lerpf(ruido.get_noise_2d(p.x, p.y - periodo), ruido.get_noise_2d(p.x - periodo, p.y - periodo), t.x)
+				c[k] = clampf(0.5 + lerpf(a, b, t.y) * 0.75, 0.0, 1.0)
+			img.set_pixel(x, y, c)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+func _crear_superficie(nivel_terreno: int) -> void:
+	if not _relieve_compuesto:
+		_relieve_compuesto = true
+		for iz in _rejilla:
+			for ix in _rejilla:
+				var p := Vector2(ix, iz) * _paso_v5
+				var acceso := smoothstep(0.0, 1.7, _dist_rect(p, Vector2(14, 9) * S - Vector2(0.3, 0.7), Vector2(16, 11) * S + Vector2(0.3, 0.7)))
+				var margen := smoothstep(1.3, 4.0, _dist_agua(p)) * acceso
+				var lomo := 0.0
+				for d in [Vector4(7.0, 23.8, 5.2, 1.10), Vector4(14.5, 19.0, 5.7, 0.90), Vector4(9.8, 11.6, 4.0, 0.65)]:
+					var q := (p - Vector2(d.x, d.y) * S).rotated(0.45)
+					q /= Vector2(d.z, d.z * 0.70)
+					lomo += d.w * exp(-2.0 * q.length_squared())
+				var vaguada := 0.28 * exp(-1.6 * ((p - Vector2(11.9, 23.7) * S) / Vector2(4.0, 6.0)).length_squared())
+				var senda := lerpf(0.15, 1.0, smoothstep(0.7, 2.6, _dist_senda(p)))
+				var i := iz * _rejilla + ix
+				_alturas_bajas_v5[i] = maxf(0.025, _alturas_bajas_v5[i] + (lomo - vaguada) * margen * senda)
+				var hombro := 0.65 * exp(-1.8 * ((p - Vector2(19.0, 7.7) * S) / Vector2(4.5, 3.2)).length_squared())
+				var ritual := smoothstep(3.4, 5.5, p.distance_to(Vector2(15, 6.4) * S))
+				_alturas_altas_v5[i] += hombro * ritual * acceso
+	super._crear_superficie(nivel_terreno)
+
+
+func _arbol(q: Vector2, variante: int, alto: float, solido: bool = true) -> void:
+	# El roble nuevo debe dominar sobre el árbol genérico del lado sur del puente.
+	if q.distance_to(Vector2(16.8, 17.0)) < 0.1:
+		alto = 10.5
+	super._arbol(q, variante, alto, solido)
+
+
+func _componer() -> void:
+	super._componer()
+	var estado := _rng.state
+	_rng.seed = 712205
+	var q := Vector2(10.0, 11.9) * S
+	_roble_hito = _v4_pieza(SH + "shd_oak_03.tscn", Vector3(q.x, _y_suelo(q) - 0.30, q.y), 13.5, "arbol")
+	if _roble_hito != null:
+		_roble_hito.name = "RobleDelPuenteV7"
+		_roble_hito.set_meta("suelto", true)
+		_roble_hito.rotation.y = 0.6
+		_roble_hito.scale.x *= 1.25
+		_roble_hito.scale.z *= 1.12
+		_arboles.append(Vector3(q.x, q.y, 5.8))
+		_tronco_solido(Vector3(q.x, _y_suelo(q), q.y), 0.65)
+		for obj in _roble_hito.find_children("*", "MeshInstance3D", true, false):
+			var mi := obj as MeshInstance3D
+			for i in mi.mesh.get_surface_count():
+				var mat := mi.get_active_material(i) as ShaderMaterial
+				if mat != null and mat.shader.resource_path.ends_with("v7_follaje.gdshader"):
+					mat = mat.duplicate() as ShaderMaterial
+					mi.set_surface_override_material(i, mat)
+					mat.set_shader_parameter("tono_medio", Color(0.43, 0.50, 0.22))
+					mat.set_shader_parameter("tono_luz", Color(0.73, 0.72, 0.39))
+					mat.set_shader_parameter("otono", 0.0)
+		_modelo("raices_c", Vector3(q.x, ALTO - 0.04, q.y), 0.6, 1.7, "raiz")
+	# Afloramientos y sotobosque agrupan la nueva loma, con corredores libres entre masas.
+	for d in [Vector4(7.0, 23.4, 5, 1.35), Vector4(14.6, 18.8, 3, 1.25), Vector4(10.0, 11.5, 2, 0.85)]:
+		_roca(Vector2(d.x, d.y), int(d.z), d.w, true)
+	for centro in [Vector2(7.2, 24.0), Vector2(13.9, 18.6), Vector2(9.4, 11.4), Vector2(18.9, 7.8)]:
+		_grupo_dirigido(centro * S)
+	_rng.state = estado
+
+
+func _corro(p: Vector2, escala: float) -> void:
+	# Una especie dominante y acompañamiento bajo; sin flores aleatorias en cada árbol.
+	if not _libre(p, 1.65):
+		return
+	_v4_pieza(PN + "pn_fantasyforest_bush2.tscn", Vector3(p.x, _y_suelo(p) - 0.06, p.y), escala * 0.90, "arbusto")
+	for i in 3:
+		var pp := p + Vector2(cos(i * 2.3), sin(i * 2.3)) * escala * 1.25
+		if _libre(pp, 1.25):
+			_v4_pieza(SH + "shd_fern_01.tscn", Vector3(pp.x, _y_suelo(pp) - 0.02, pp.y), escala * (0.50 if i == 0 else 0.32), "helecho")
+
+
+func _grupo_dirigido(p: Vector2) -> void:
+	_grupos_v7 += 1
+	for i in 12:
+		var ang := _rng.randf() * TAU
+		var pp := p + Vector2(cos(ang) * 2.4, sin(ang) * 1.4) * sqrt(_rng.randf())
+		var c := Vector2i(floori(pp.x / S), floori(pp.y / S))
+		if not _en_mapa(c) or not ".,".contains(_letra(c)) or _dist_senda(pp) < 1.3:
+			continue
+		var ruta := SH + ("shd_fern_01.tscn" if i < 4 else "shd_mossy_grass_01.tscn")
+		_v4_pieza(ruta, Vector3(pp.x, _y_suelo(pp) - 0.025, pp.y), _rng.randf_range(0.30, 0.60), "helecho" if i < 4 else "hierba")
+
+
+func _praderas() -> void:
+	# Tres acentos florales legibles; el resto del claro descansa.
+	for d in [Vector3(7.8, 25.2, 0.0), Vector3(13.8, 16.9, 1.0), Vector3(17.4, 7.5, 1.0)]:
+		var centro := Vector2(d.x, d.y) * S
+		for i in 30:
+			var pp := centro + Vector2(_rng.randfn(0, 1.15), _rng.randfn(0, 0.38))
+			var c := Vector2i(floori(pp.x / S), floori(pp.y / S))
+			if not _en_mapa(c) or not ".,".contains(_letra(c)) or _dist_senda(pp) < 1.1 or _dist_agua(pp) < 1.7:
+				continue
+			_v4_pieza(SH + ("shd_flower_white_04.tscn" if d.z == 0 else "shd_flower_pink_03.tscn"), Vector3(pp.x, _y_suelo(pp) - 0.01, pp.y), _rng.randf_range(0.24, 0.37), "flor")
+
+
+func _hitos_del_camino() -> void:
+	# Tramos de calzada, separados por tierra. Evita la fila uniforme de piedras aisladas.
+	for d in [Vector3(9.3, 24.7, 0.2), Vector3(10.9, 20.8, -0.3), Vector3(12.1, 17.2, 0.1)]:
+		for i in 5:
+			var q := Vector2(d.x, d.y) * S + Vector2((i % 2 - 0.5) * 0.70, (i / 2.0 - 1.0) * 0.75).rotated(d.z)
+			_modelo("losa_%s" % "abde"[i % 4], Vector3(q.x, _y_suelo(q) - 0.16, q.y), d.z + _rng.randf_range(-0.2, 0.2), _rng.randf_range(0.65, 0.82), "losa")
+	var q := Vector2(6.9, 26.2) * S
+	_modelo("petroglifo_b", Vector3(q.x, _y_suelo(q) - 0.12, q.y), 0.8, 1.0, "petroglifo")
+	_realces_extra.append(Vector4(q.x, q.y, 0.95, 0.36))
+	_rocas.append(Vector3(q.x, q.y, 1.0))
+	q = Vector2(9.7, 19.6) * S
+	_modelo("menhir_a", Vector3(q.x, _y_suelo(q) - 0.3, q.y), 0.5, 1.0)
+	_cilindro_solido(Vector3(q.x, ALTO, q.y), 0.42, 2.2)
+
+
+func _modelo(nombre: String, p: Vector3, giro: float, escala: float = 1.0, tipo: String = "castro") -> Node3D:
+	var n := super._modelo(nombre, p, giro, escala, tipo)
+	if n == null:
+		return n
+	if nombre.begins_with("bloque_") and absf(p.x - 12.5 * S) < 2.6 and p.z > 12.5 * S and p.z < 15.7 * S:
+		n.scale *= Vector3(0.90, 0.78, 0.92)
+	if nombre == "menhir_b" and tipo == "castro_alto":
+		n.scale *= 0.82
+		n.rotation.z = -0.065 if p.x < 15.0 * S else 0.045
+	return n
+
+
+func _mat_piedra(original: BaseMaterial3D, musgo: float, liquen: float) -> ShaderMaterial:
+	var mat := super._mat_piedra(original, musgo, liquen)
+	mat.shader = load("res://laboratorios/piloto_v7/v7_piedra.gdshader")
+	mat.set_shader_parameter("tono_oscuro", Color(0.28, 0.30, 0.29))
+	mat.set_shader_parameter("tono_claro", Color(0.69, 0.65, 0.54))
+	mat.set_shader_parameter("tono_musgo_a", Color(0.19, 0.28, 0.14))
+	mat.set_shader_parameter("tono_musgo_b", Color(0.39, 0.46, 0.24))
+	mat.set_shader_parameter("humedad", 0.30)
+	mat.set_shader_parameter("musgo", musgo * 0.75)
+	return mat
+
+
+func _material(original: BaseMaterial3D, tipo: String, ruta: String, mi: MeshInstance3D, caja: AABB) -> Material:
+	var mat := super._material(original, tipo, ruta, mi, caja)
+	if mat is ShaderMaterial:
+		var sm := mat as ShaderMaterial
+		if sm.shader.resource_path.ends_with("v4_follaje.gdshader"):
+			sm.shader = load("res://laboratorios/piloto_v7/v7_follaje.gdshader")
+		elif sm.shader.resource_path.ends_with("v4_corteza.gdshader"):
+			sm.shader = load("res://laboratorios/piloto_v7/v7_corteza.gdshader")
+		elif sm.shader.resource_path.ends_with("cubierta_baja.gdshader"):
+			sm.shader = load("res://laboratorios/piloto_v7/v7_cubierta.gdshader")
+	return mat
+
+
+func _suelo_v4() -> void:
+	super._suelo_v4()
+	var codigo := _shader_v4.code
+	codigo = codigo.replace("shader_type spatial;", "shader_type spatial;\n#include \"res://laboratorios/piloto_v7/composicion.gdshaderinc\"\nvarying vec3 v7_pos;")
+	codigo = codigo.replace("void vertex() {", "void vertex() {\n v7_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;")
+	var ancla := "// Manchas amplias cálidas y frías sobre la hierba."
+	assert(codigo.contains(ancla))
+	codigo = codigo.replace(ancla, """// V7: superficies amplias con variación de musgo, sin el tejido fino del albedo anterior.
+	vec3 v7_prado = mix(vec3(0.18, 0.285, 0.115), vec3(0.36, 0.43, 0.205), smoothstep(0.20, 0.80, vn.r * 0.8 + vf.g * 0.2));
+	col = mix(col, v7_prado * (0.96 + vf.b * 0.08), v4_h * 0.92);
+	// Manchas amplias cálidas y frías sobre la hierba.""")
+	codigo = codigo.replace("vec4 e = texture(estado_juego, uvm);", "col *= mix(vec3(1.0), v7_tinte(pm.xz), v4_f);\n vec4 e = texture(estado_juego, uvm);")
+	# Solo el sol terrestre pasa por la apertura de dosel; lo sumergido usa el sol original.
+	codigo = codigo.replace("* LIGHT_COLOR / PI;", "* LIGHT_COLOR / PI * mix(1.0, v7_dosel(v7_pos.xz), v4_fuerza * v4_seco);")
+	_shader_v4.code = codigo
+
+
+func _poner_luz_material(mat: ShaderMaterial) -> void:
+	super._poner_luz_material(mat)
+	mat.set_shader_parameter("color_cielo", Vector3(0.46, 0.61, 0.80))
+	mat.set_shader_parameter("color_bruma", Vector3(0.39, 0.51, 0.53))
+	mat.set_shader_parameter("bruma_max", 0.20)
+
+
+func _luz_tarde() -> void:
+	super._luz_tarde()
+	_sol_tarde.light_color = Color(1.0, 0.87, 0.69)
+	_sol_tarde.light_energy = 1.42
+	_sol_tarde.light_angular_distance = 1.6
+
+
+func poner_piloto(si: bool) -> void:
+	super.poner_piloto(si)
+	if si:
+		_mat_suelo.set_shader_parameter("relieve_hierba_tex", 0.035)
+		_mat_suelo.set_shader_parameter("relieve_hierba_k", 0.045)
+		_mat_suelo.set_shader_parameter("v4_sombra", Vector3(0.19, 0.27, 0.37))
+	if _rotulo_v4 != null:
+		_rotulo_v4.text = ("PILOTO DE ARTE V7 · umbral, roble y santuario" if si else "BASE · laboratorio sin vestir") + "\nCtrl+F1 comparar · Ctrl+1..7 visitar · Ins cámara · Esc cursor"
+
+
+func _ready() -> void:
+	super._ready()
+	poner_piloto(true)
+	print("V7: composición entrada → puente → santuario; %d grupos dirigidos" % _grupos_v7)

@@ -452,7 +452,7 @@ func _grimorio() -> void:
 
 func _libro_en_combate() -> void:
 	var previo: bool = Lanzador3D.LIBRO_EN_COMBATE
-	_ok("7 por defecto el libro NO se abre en combate", previo == false)
+	_ok("7 por defecto el libro SÍ se abre en combate (decisión de Pablo, 4/12/2026)", previo == true)
 	Lanzador3D.LIBRO_EN_COMBATE = false
 	_ok("7 sin enemigos en combate el libro se abre", not Lanzador3D.combate_impide_libro(0))
 	_ok("7 con un enemigo en combate el libro no se abre", Lanzador3D.combate_impide_libro(1))

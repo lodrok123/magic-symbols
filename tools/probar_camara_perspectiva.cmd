@@ -13,6 +13,11 @@ if not exist "%GODOT%" (
 )
 set "ESCENA=LabCamaraPerspectiva3D"
 if /I "%~1"=="cueva" set "ESCENA=LabCamaraPerspectivaCueva3D"
+if /I "%~1"=="ruinas" set "ESCENA=LabCamaraPerspectivaRuinas3D"
+if /I "%~1"=="combate" set "ESCENA=LabCamaraPerspectivaCombate3D"
+if /I "%~1"=="alturas" set "ESCENA=LabCamaraPerspectivaAlturas3D"
+if /I "%~1"=="escaleras" set "ESCENA=LabCamaraPerspectivaEscaleras3D"
+if /I "%~1"=="a" set "ESCENA=LabCamaraPerspectivaPruebaA3D"
 start "" /wait "%GODOT%" --path "%PROYECTO%" res://laboratorios/%ESCENA%.tscn
 if errorlevel 1 (
     echo Godot se ha cerrado con un error.

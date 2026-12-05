@@ -47,7 +47,7 @@ func _glow(nombre: String, caida: float, color: Color, brillo: float) -> MeshIns
 	q.size = Vector2.ONE
 	mi.mesh = q
 	var m: ShaderMaterial = ShaderMaterial.new()
-	m.shader = load(SH_HALO)
+	m.shader = _halo_con_profundidad() if nombre == "Brillo" else load(SH_HALO)
 	m.render_priority = 3
 	m.set_shader_parameter("brillo", brillo)
 	m.set_shader_parameter("caida", caida)
@@ -60,6 +60,20 @@ func _glow(nombre: String, caida: float, color: Color, brillo: float) -> MeshIns
 	mi.scale = Vector3.ONE * 0.01
 	add_child(mi)
 	return mi
+
+
+## 5/12 (playtest de la V8, Pablo: «aparece un shader rojo al lanzar hechizos»): el halo se pintaba SIN prueba de profundidad. Con la cámara de siempre la mano queda a un
+## lado del cuerpo y no se notaba; con la cámara de persecución (detrás de la jugadora) el halo caía encima de su espalda y la teñía entera de naranja. Ahora el halo sí
+## respeta la profundidad: lo que está delante de la mano (el cuerpo) lo tapa. Mismo shader, solo sin `depth_test_disabled`. El punto final sigue como estaba.
+static var _sh_halo_prof: Shader = null
+
+
+static func _halo_con_profundidad() -> Shader:
+	if _sh_halo_prof == null:
+		var base: Shader = load(SH_HALO)
+		_sh_halo_prof = Shader.new()
+		_sh_halo_prof.code = base.code.replace("depth_test_disabled, ", "")
+	return _sh_halo_prof
 
 
 func poner_chispas(n: int) -> void:

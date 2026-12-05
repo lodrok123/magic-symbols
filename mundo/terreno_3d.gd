@@ -87,6 +87,7 @@ static var realces_terreno: Dictionary[Vector2i, float] = {}
 static var agua_sim: AguaSim3D = null
 ## Casillas del cauce seco («c») que el surtidor ya ha abierto (11.5). Hasta entonces el cauce es un foso SELLADO para la
 ## simulación: si no, el río se metería solo y el surtidor no haría falta.
+static var agua_bajo_puentes: bool = true      ## 5/12: el agua del río pasa bajo los puentes «b» del mapa (ver `montar_agua_sim`); false = el puente corta el río, como antes
 static var cauces_abiertos: Dictionary = {}
 ## 16/10: casillas que CONDUCEN la electricidad sin ser agua (un NexoRayo3D mojado). Las escribe el objeto; las lee EmisorRayo3D por `conduce`.
 static var conductores: Dictionary = {}
@@ -843,11 +844,34 @@ static func montar_agua_sim(sub: int = 3) -> AguaSim3D:
 		return null
 	var lado: int = lado_del_mapa()
 	var sim := AguaSim3D.new()
+	# 5/12 (Pablo: «el agua se hunde en U» junto al puente; decisión MS «Agua en U junto al puente»: que pase por debajo). Un puente «b» del mapa tendido sobre el río
+	# era para la simulación una casilla de TIERRA seca a ras del suelo, mientras el dibujo ya le ponía el lecho hondo debajo: el río quedaba cortado y a cada lado
+	# del puente se veía una zanja seca. Ahora las «b» unidas al río (por «~» o por otra «b») llevan lecho y agua como las «~» de al lado. Para andar no cambia nada
+	# (`es_agua` ya dice que un «b» no es agua) y `conduce` ya contaba con el agua de debajo. `agua_bajo_puentes = false` vuelve a lo de antes.
+	var bajo_puente: Dictionary = {}
+	if agua_bajo_puentes:
+		var cola: Array[Vector2i] = []
+		for y in range(lado):
+			for x in range(lado):
+				var cb := Vector2i(x, y)
+				if letra_de(cb) != "b" or altura_en(cb) >= 1:
+					continue
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					if letra_de(cb + (d as Vector2i)) == "~" and not bajo_puente.has(cb):
+						bajo_puente[cb] = true
+						cola.append(cb)
+		while not cola.is_empty():
+			var ca: Vector2i = cola.pop_back()
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var cv: Vector2i = ca + (d as Vector2i)
+				if en_mapa(cv) and letra_de(cv) == "b" and altura_en(cv) < 1 and not bajo_puente.has(cv):
+					bajo_puente[cv] = true
+					cola.append(cv)
 	var suelo := func(c: Vector2i) -> float:
 		var l: String = letra_de(c)
 		if es_canal_ruinas(c):
 			return fondo_canal_en(c)              # el cajón de piedra: el agua llega a la altura de la pieza y se ve (más arriba si el canal está sobre una terraza)
-		if l == "~" or es_cauce_seco(c):
+		if l == "~" or es_cauce_seco(c) or bajo_puente.has(c):
 			return alto_agua - LECHO_AGUA + float(fondos_elevados.get(c, 0.0))
 		return alto_suelo + float(altura_en(c)) * ALTO_NIVEL
 	# Es pared: lo que bloquea (menos el agua), la tierra levantada (hace de presa, 11.4) y el cauce seco sin abrir (11.5).
@@ -861,7 +885,7 @@ static func montar_agua_sim(sub: int = 3) -> AguaSim3D:
 	for y in range(lado):
 		for x in range(lado):
 			var c := Vector2i(x, y)
-			if letra_de(c) != "~":
+			if letra_de(c) != "~" and not bajo_puente.has(c):
 				continue
 			sim.llenar_casilla(c, alto_agua)
 			if x == 0 or y == 0 or x == lado - 1 or y == lado - 1:
@@ -1010,6 +1034,24 @@ const MARGEN_HUELLA: float = 0.3
 ## Las piedras y los troncos tumbados de ≤ `ColisionPieza.ALTO_MIN_SOLIDO` (0,45 u) no bloquean (no tienen cuerpo); en vez de atravesarlos con los pies, la jugadora SUBE encima: su suelo sube hasta
 ## alto · fracción (`ColisionPieza.REALCE`) en el centro de la pieza y baja suave a 0 en su borde. Vector2i (casilla de la pieza y las 8 vecinas) → Array de Vector4(x, z, radio, altura del realce).
 static var realces: Dictionary = {}
+## Perfil continuo opcional del nivel. Devuelve una altura RELATIVA, aparte de los bloques y las piezas pisables.
+## Vacío conserva el comportamiento habitual; el nivel propietario lo retira al salir.
+static var perfil_relieve: Callable = Callable()
+
+
+static func relieve_terreno_en(p: Vector3) -> float:
+	return float(perfil_relieve.call(p)) if perfil_relieve.is_valid() else 0.0
+
+
+static func y_superficie(p: Vector3) -> float:
+	return y_pies(celda_de(p)) + realce_en(p)
+
+
+static func normal_relieve_en(p: Vector3) -> Vector3:
+	var e := 0.10
+	return Vector3(relieve_terreno_en(p - Vector3(e, 0, 0)) - relieve_terreno_en(p + Vector3(e, 0, 0)), 2.0 * e,
+		relieve_terreno_en(p - Vector3(0, 0, e)) - relieve_terreno_en(p + Vector3(0, 0, e))).normalized()
+
 ## Rampas visuales al pie de los desniveles (PendientesSuelo3D). Vector2i (casilla baja) → Array de
 ## [Vector2 normal hacia abajo, posición del borde a lo largo de la normal, ancho, desnivel].
 static var rampas: Dictionary = {}
@@ -1020,6 +1062,7 @@ const REALCE_BORDE: float = 0.55           ## fracción del radio, desde el bord
 
 ## Cuánto sube el suelo (u) en el punto `p` por las piedras y los troncos bajos que hay ahí. 0 casi siempre.
 static func realce_en(p: Vector3) -> float:
+	var terreno := relieve_terreno_en(p)
 	for tramo in rampas_acotadas:
 		var inicio: Vector3 = tramo.inicio
 		var fin: Vector3 = tramo.fin
@@ -1031,9 +1074,9 @@ static func realce_en(p: Vector3) -> float:
 		var desde := Vector2(p.x - inicio.x, p.z - inicio.z)
 		var avance := desde.dot(eje)
 		if avance >= 0.0 and avance <= largo and absf(desde.cross(eje)) <= float(tramo.semiancho):
-			return lerpf(inicio.y, fin.y, avance / largo)
+			return terreno + lerpf(inicio.y, fin.y, avance / largo)
 	if realces.is_empty() and rampas.is_empty():
-		return 0.0
+		return terreno
 	var mejor: float = 0.0
 	# Rampas visuales al pie de un desnivel (PendientesSuelo3D): los pies suben por ellas.
 	var rs: Variant = rampas.get(celda_de(p))
@@ -1044,7 +1087,7 @@ static func realce_en(p: Vector3) -> float:
 				mejor = maxf(mejor, float(r[3]) * (1.0 - d / float(r[2])))
 	var lista: Variant = realces.get(celda_de(p))
 	if lista == null:
-		return mejor
+		return terreno + mejor
 	for r in (lista as Array):
 		var rv: Vector4 = r
 		var d: float = Vector2(p.x - rv.x, p.z - rv.y).length()
@@ -1052,7 +1095,7 @@ static func realce_en(p: Vector3) -> float:
 			continue
 		var k: float = clampf((rv.z - d) / maxf(rv.z * REALCE_BORDE, 0.001), 0.0, 1.0)
 		mejor = maxf(mejor, rv.w * (k * k * (3.0 - 2.0 * k)))
-	return mejor
+	return terreno + mejor
 
 
 static func calcular_huellas(p_mundo: Node3D) -> int:
@@ -1199,6 +1242,7 @@ static func configurar(p_mundo: Node3D) -> void:
 	permanentes.clear()
 	y_puentes.clear()
 	realces_terreno.clear()
+	perfil_relieve = Callable()
 	rampas_acotadas.clear()
 	estados.limpiar()                    # nivel nuevo: ni hielo ni electricidad de antes
 	estados.olvidar_materiales()         # B4: ni los materiales de la pieza `; material` del nivel anterior (`limpiar` no los toca: también corre al cargar una partida)

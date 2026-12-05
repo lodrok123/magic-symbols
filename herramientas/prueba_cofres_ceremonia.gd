@@ -23,7 +23,10 @@ func _initialize() -> void:
 		root.add_child(cofre)
 		var c := Cofre3D.en(cofre)
 		ok(c != null and c.calidad == calidad, "control real " + calidad)
-		ok(c.estrellas.estrellas.size() == int(CofreEstrellas3D.NUMERO[calidad]), "estrellas " + calidad)
+		if Cofre3D.CON_ESTRELLAS:
+			ok(c.estrellas.estrellas.size() == int(CofreEstrellas3D.NUMERO[calidad]), "estrellas " + calidad)
+		else:
+			ok(c.estrellas == null, "sin estrellas (5/12, decisión de Pablo) " + calidad)
 		if calidad != "comun":
 			var s := SecuenciaCofreLegendario3D.new()
 			s.modo_prueba = true

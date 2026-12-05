@@ -1,0 +1,96 @@
+; PILOTO DE ARTE V8 (5/12/2026). Mapa de 40 × 40 del plano de exploración aprobado por Pablo. NO editar a mano: lo escribe herramientas/piloto_v8/plano_v8.py.
+; Escena: laboratorios/piloto_v8/PilotoArteV8.tscn. Seis salas separadas por masa de bosque, río con poza y recodo, puente (x 17) y vado (x 34).
+;   La terraza (x 13-24, y 4-10, nivel 2) y la escalera (x 17-18, y 11-12) NO van en letras: las monta lab_camara_perspectiva_3d.gd (ESCENARIOS).
+;   Nueve puzles aceptados del catálogo del generador, estampados tal cual; sus piezas van abajo con el prefijo cat<n>.
+; # pared · . suelo · ~ agua · b puente · S inicio · A goblin arquero · W goblin guerrero · T brasero · z seto seco
+
+########################################
+########################################
+########################################
+###########################.....########
+#############............##.....########
+###T......###............##.....########
+###.......###..A.....A...####.##########
+###.......###............####.##########
+###.......###............####.....######
+###.......###............########.######
+#...........#............###.####.######
+###......########..#########.####.######
+##........#######..#########.####.######
+##........#######..#########.####.######
+##........##........T.T.T.T#.##.....####
+###..................................###
+####....###...........W.......#####..###
+####~~~~###................#~~~~~~b~~~~#
+##~~~~~~~~###..........####~~~~~~~b~~~~#
+#~~~~~~~~~~~~~~~~b~~~~~~~~~~~~~~~~b~~~~#
+#~~~~~~~~~~~~~~~~b~~~~~~~~~~~~~###.#####
+#~~~~~~~~~~~~~~~~b~~~~~~~~~~~~####.#####
+####~~~~#............#############.#####
+########..............#######.####.#####
+############...........T.T###.####.#####
+####.###.###.....................#.#####
+####.###.###........#####.zzzz.....#####
+####.###.####.############..........####
+####.###.####...#######.##..........####
+####.###.###..#########.##........W..###
+#............##########.##...T...T..####
+#########......########.##..W.......####
+#######..........######.###....T...#####
+#######..........####....###############
+#######..................###############
+#######.....S....###......##############
+#########......######....###############
+########################################
+########################################
+########################################
+;
+;   · n.º 1: La pista de las dos piedras (pista_dos_piedras) en 1,24
+; pieza cat1_pa pulsador 4 25 modo=presencia peso=3
+; pieza cat1_pb pulsador 8 25 modo=presencia peso=3
+; pieza cat1_ba bloque 4 27 material=piedra
+; pieza cat1_bb bloque 8 27 material=piedra
+; pieza cat1_verja puerta 8 29 modelo=reja
+; puzle cat1_abre cuando=cat1_pa.pulsado hace=cat1_verja.abrir
+; pieza cat1_cofre cofre 6 30 modelo=epico aparece_si=cat1_pa.activo+cat1_pb.activo abierto=pilotoartev8.cat1.cofre da=tabla:cofre_pequeno
+;   · n.º 2: Dos braseros que abren (braseros_puerta) en 23,24
+; pieza cat2_luces contador 24 25 de=23,24+25,24 modelo=totem
+; puzle cat2_premiado cuando=cat2_luces.todos hace=flag.poner(pilotoartev8.cat2.hecho)
+; pieza cat2_premio cofre 24 24 aparece_si=flag.pilotoartev8.cat2.hecho abierto=pilotoartev8.cat2.cofre da=oro:40
+;   · n.º 3: Contrafuego: setos y barril (contrafuego) en 26,22
+; pieza cat3_barril barril 30 26
+; pieza cat3_puerta puerta 29 24
+; puzle cat3_marca cuando=cat3_barril.explota hace=flag.poner(pilotoartev8.cat3.hecho)
+; puzle cat3_abre cuando=flag.pilotoartev8.cat3.hecho hace=cat3_puerta.abrir
+; pieza cat3_cofre cofre 29 23 aparece_si=flag.pilotoartev8.cat3.hecho abierto=pilotoartev8.cat3.cofre da=oro:60+seta_asada:2
+;   · n.º 4: Tres braseros y un cofre (braseros_premio) en 29,30
+; pieza cat4_luces contador 31 30 de=29,30+33,30+31,32 modelo=totem
+; pieza cat4_premio cofre 31 31 aparece_si=flag.pilotoartev8.cat4.hecho abierto=pilotoartev8.cat4.cofre da=oro:40
+; puzle cat4_listo cuando=cat4_luces.todos hace=flag.poner(pilotoartev8.cat4.hecho)
+;   · n.º 5: Voladura: barril contra el muro (barril_muro) en 26,9
+; pieza cat5_cofre cofre 28 10 abierto=pilotoartev8.cat5.cofre da=oro:30+pocion:1
+; pieza cat5_muro muro 28 11 golpes=2
+; pieza cat5_barril barril 28 12
+;   · n.º 6: Relé de braseros (rele_braseros) en 20,14
+; pieza cat6_a brasero 20 14 rele=cat6_b
+; pieza cat6_b brasero 22 14 rele=cat6_c
+; pieza cat6_c brasero 24 14 rele=cat6_d
+; pieza cat6_d brasero 26 14 dura=6
+; pieza cat6_luces contador 23 15 de=20,14+26,14 modelo=totem
+; puzle cat6_premiado cuando=cat6_luces.todos hace=flag.poner(pilotoartev8.cat6.hecho)
+; pieza cat6_premio cofre 24 15 aparece_si=flag.pilotoartev8.cat6.hecho abierto=pilotoartev8.cat6.cofre da=oro:40
+;   · n.º 7: El farol que no para (buscar_farol_movil) en 1,3
+; pieza cat7_br brasero 3 5 ruta=4,5+5,5+6,5+7,5+8,5+9,5 vel=2.5
+; puzle cat7_marca cuando=cat7_br.encendido hace=flag.poner(pilotoartev8.cat7.hecho)
+; pieza cat7_cofre cofre 8 9 aparece_si=flag.pilotoartev8.cat7.hecho abierto=pilotoartev8.cat7.cofre da=oro:40+pocion:1
+;   · n.º 8: Cristal dormido y receptor de fuego (cristal_receptor) en 26,2
+; pieza cat8_cristal cristal 27 3 cada=0
+; pieza cat8_veta veta 28 3 celdas=28,3..30,3
+; pieza cat8_receptor receptor 31 3 elemento=fuego flag=pilotoartev8.cat8.fuego
+; puzle cat8_premiado cuando=cat8_receptor.activado hace=flag.poner(pilotoartev8.cat8.hecho)
+; pieza cat8_premio cofre 31 5 aparece_si=flag.pilotoartev8.cat8.hecho abierto=pilotoartev8.cat8.cofre da=oro:40
+;   · n.º 9: Vagoneta a la placa (a mano) (vagoneta_pista) en 21,27
+; pieza cat9_vag vagoneta 23 30 rieles=23,28..23,30
+; pieza cat9_placa pulsador 23 28 modo=presencia peso=3
+; puzle cat9_premiado cuando=cat9_placa.pulsado hace=flag.poner(pilotoartev8.cat9.hecho)
+; pieza cat9_premio cofre 22 34 aparece_si=flag.pilotoartev8.cat9.hecho abierto=pilotoartev8.cat9.cofre da=oro:40
