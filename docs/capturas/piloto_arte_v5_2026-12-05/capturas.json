@@ -1,0 +1,337 @@
+{
+	"agua": [
+		{
+			"base": [
+				74.6,
+				172.1,
+				187.0
+			],
+			"celda": [
+				17,
+				16
+			],
+			"diferencia": [
+				-0.9,
+				3.0,
+				1.7
+			],
+			"piloto": [
+				73.8,
+				175.1,
+				188.7
+			],
+			"pixeles": 11737
+		},
+		{
+			"base": [
+				68.0,
+				165.3,
+				178.4
+			],
+			"celda": [
+				26,
+				14
+			],
+			"diferencia": [
+				4.3,
+				6.5,
+				4.6
+			],
+			"piloto": [
+				72.3,
+				171.8,
+				183.0
+			],
+			"pixeles": 29469
+		}
+	],
+	"fallos": 0,
+	"fotos": [
+		{
+			"archivo": "01_entrada_base.png",
+			"celda": [
+				8,
+				26
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "01_entrada_piloto.png",
+			"celda": [
+				8,
+				26
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_sendero_base.png",
+			"celda": [
+				10,
+				22
+			],
+			"giro": 10.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_sendero_piloto.png",
+			"celda": [
+				10,
+				22
+			],
+			"giro": 10.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_bifurcacion_base.png",
+			"celda": [
+				11,
+				20
+			],
+			"giro": -30.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_bifurcacion_piloto.png",
+			"celda": [
+				11,
+				20
+			],
+			"giro": -30.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "04_puente_base.png",
+			"celda": [
+				12,
+				16
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "04_puente_piloto.png",
+			"celda": [
+				12,
+				16
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "05_poza_base.png",
+			"celda": [
+				6,
+				18
+			],
+			"giro": 20.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "05_poza_piloto.png",
+			"celda": [
+				6,
+				18
+			],
+			"giro": 20.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_recodo_base.png",
+			"celda": [
+				21,
+				15
+			],
+			"giro": 25.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_recodo_piloto.png",
+			"celda": [
+				21,
+				15
+			],
+			"giro": 25.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_escalera_base.png",
+			"celda": [
+				14,
+				11
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_escalera_piloto.png",
+			"celda": [
+				14,
+				11
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_terraza_base.png",
+			"celda": [
+				15,
+				8
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_terraza_piloto.png",
+			"celda": [
+				15,
+				8
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_santuario_base.png",
+			"celda": [
+				15,
+				6
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_santuario_piloto.png",
+			"celda": [
+				15,
+				6
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "10_casa_castro_base.png",
+			"celda": [
+				20,
+				21
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "10_casa_castro_piloto.png",
+			"celda": [
+				20,
+				21
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "11_claro_brasero_base.png",
+			"celda": [
+				19,
+				27
+			],
+			"giro": 10.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "11_claro_brasero_piloto.png",
+			"celda": [
+				19,
+				27
+			],
+			"giro": 10.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "12_bosque_norte_base.png",
+			"celda": [
+				24,
+				7
+			],
+			"giro": -40.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "12_bosque_norte_piloto.png",
+			"celda": [
+				24,
+				7
+			],
+			"giro": -40.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "13_panoramica_claro_base.png",
+			"celda": [
+				10,
+				23
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 0
+		},
+		{
+			"archivo": "13_panoramica_claro_piloto.png",
+			"celda": [
+				10,
+				23
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 0
+		},
+		{
+			"archivo": "14_panoramica_rio_base.png",
+			"celda": [
+				14,
+				12
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 0
+		},
+		{
+			"archivo": "14_panoramica_rio_piloto.png",
+			"celda": [
+				14,
+				12
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 0
+		}
+	],
+	"gpu": "NVIDIA GeForce RTX 3070",
+	"renderer": "forward_plus",
+	"resolucion": [
+		1600,
+		900
+	]
+}
