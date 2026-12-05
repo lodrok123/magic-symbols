@@ -1,0 +1,132 @@
+{
+	"fallos": 0,
+	"fotos": [
+		{
+			"archivo": "claro_base.png",
+			"celda": [
+				8,
+				17
+			],
+			"piloto": false,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "claro_piloto.png",
+			"celda": [
+				8,
+				17
+			],
+			"piloto": true,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "talud_base.png",
+			"celda": [
+				18,
+				7
+			],
+			"piloto": false,
+			"yaw": 65.0
+		},
+		{
+			"archivo": "talud_piloto.png",
+			"celda": [
+				18,
+				7
+			],
+			"piloto": true,
+			"yaw": 65.0
+		},
+		{
+			"archivo": "escalera_base.png",
+			"celda": [
+				12,
+				9
+			],
+			"piloto": false,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "escalera_piloto.png",
+			"celda": [
+				12,
+				9
+			],
+			"piloto": true,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "puente_base.png",
+			"celda": [
+				12,
+				12
+			],
+			"piloto": false,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "puente_piloto.png",
+			"celda": [
+				12,
+				12
+			],
+			"piloto": true,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "bosque_base.png",
+			"celda": [
+				24,
+				4
+			],
+			"piloto": false,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "bosque_piloto.png",
+			"celda": [
+				24,
+				4
+			],
+			"piloto": true,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "santuario_base.png",
+			"celda": [
+				12,
+				4
+			],
+			"piloto": false,
+			"yaw": 180.0
+		},
+		{
+			"archivo": "santuario_piloto.png",
+			"celda": [
+				12,
+				4
+			],
+			"piloto": true,
+			"yaw": 180.0
+		},
+		{
+			"archivo": "hito_base.png",
+			"celda": [
+				12,
+				5
+			],
+			"piloto": false,
+			"yaw": 0.0
+		},
+		{
+			"archivo": "hito_piloto.png",
+			"celda": [
+				12,
+				5
+			],
+			"piloto": true,
+			"yaw": 0.0
+		}
+	],
+	"renderer": "forward_plus"
+}
