@@ -119,6 +119,16 @@ var _trabajo := Rect2i()                 ## la caja (con margen) que recorrió e
 var _era_agua := PackedByteArray()      ## por casilla: 1 si en el último aviso era agua
 var _cambios: Array = []                ## [{c: Vector2i, agua: bool}] desde la última llamada a cambios()
 var _img: Image = null
+## 6/12 (optimización): `imagen()` guarda sus datos y solo rehace la caja de trocitos que ha cambiado desde la última vez (antes recorría la rejilla
+## entera 12 veces por segundo: 6–13 ms). Todo lo que escribe `suelo`, `prof` o `caudal` desde DENTRO de esta clase marca su trocito (`_ensuciar`).
+## Quien los escriba desde fuera a mano (pruebas, laboratorios) tiene que llamar a `invalidar_imagen()`.
+var _img_datos := PackedFloat32Array()
+var _img_todo: bool = true              ## la próxima imagen se rehace entera (rejilla nueva o `invalidar_imagen`)
+var _sx0: int = 0                       ## caja sucia (en trocitos) desde la última imagen; vacía si _sx1 < _sx0
+var _sx1: int = -1
+var _sy0: int = 0
+var _sy1: int = -1
+static var COMPROBAR_IMAGEN: bool = false   ## pruebas: cada `imagen()` se compara con la calculada entera y avisa si difieren
 var _tex: ImageTexture = null
 var _hielo_vivo: bool = false           ## ¿hubo hielo desde la última imagen? Si no, textura_hielo no recorre nada
 var _hielo_sucias: Dictionary = {}      ## casillas cuyo hielo ha cambiado desde la última llamada a cambios_hielo()
@@ -195,6 +205,7 @@ func configurar(p_ancho: int, p_alto: int, p_sub: int, p_lado: float, suelo_y: C
 	_vaso_masc.resize(n)
 	_vaso_masc.fill(0)
 	_vasos_sucios = false
+	_img_todo = true
 	for cy in range(alto):
 		for cx in range(ancho):
 			refrescar_casilla(Vector2i(cx, cy))
@@ -209,6 +220,7 @@ func refrescar_casilla(c: Vector2i) -> void:
 	var es_pared: bool = bool(_pared_de.call(c)) if _pared_de.is_valid() else false
 	for i in _trozos(c):
 		suelo[i] = y
+		_ensuciar(i)
 		_poner_cerrado(i, es_pared)
 	if not es_pared and _estrechos.has(c):
 		_aplicar_estrecho(c)                     # un canal sigue siendo estrecho aunque se vuelva a leer su suelo
@@ -342,6 +354,8 @@ func pared_entre(c: Vector2i, d: Vector2i, si: bool) -> void:
 		if si:
 			caudal[i * 4 + k] = 0.0                 # el empuje que llevaba hacia la pared se pierde (nada cruza)
 			caudal[j * 4 + k_op] = 0.0
+			_ensuciar(i)
+			_ensuciar(j)
 
 
 ## `pared_entre` por varios lados de la casilla: `lados` = Array de Vector2i unitarios.
@@ -550,6 +564,7 @@ func quitar(pos: Vector3, volumen: float, radio: float = 0.0) -> float:
 		var q: float = minf(prof[i], pide)
 		var antes: float = prof[i]
 		prof[i] -= q
+		_ensuciar(i)
 		bal_quitado += (antes - prof[i]) * l * l
 		quitado += q * l * l
 		if q > 0.0:
@@ -1355,6 +1370,10 @@ func _paso(dt: float) -> void:
 	var y0: int = maxi(0, _y0 - 1)
 	var y1: int = mini(h - 1, _y1 + 1)
 	_trabajo = _trabajo.merge(Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)) if _trabajo.has_area() else Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
+	_sx0 = mini(_sx0, x0)                      # todo lo que este paso puede escribir está en la caja: es lo que `imagen()` tendrá que rehacer
+	_sx1 = maxi(_sx1, x1)
+	_sy0 = mini(_sy0, y0)
+	_sy1 = maxi(_sy1, y1)
 	# 1) Fuentes, niveles fijos y absorción de las láminas finas.
 	for y in range(y0, y1 + 1):
 		for x in range(x0, x1 + 1):
@@ -1512,6 +1531,25 @@ func _incluir_xy(x: int, y: int) -> void:
 	_x1 = maxi(_x1, x)
 	_y0 = mini(_y0, y)
 	_y1 = maxi(_y1, y)
+	_sx0 = mini(_sx0, x)
+	_sx1 = maxi(_sx1, x)
+	_sy0 = mini(_sy0, y)
+	_sy1 = maxi(_sy1, y)
+
+
+## Marca el trocito `i` para que la próxima `imagen()` lo rehaga (ha cambiado su suelo, su agua o su caudal).
+func _ensuciar(i: int) -> void:
+	var x: int = i % w
+	var y: int = i / w
+	_sx0 = mini(_sx0, x)
+	_sx1 = maxi(_sx1, x)
+	_sy0 = mini(_sy0, y)
+	_sy1 = maxi(_sy1, y)
+
+
+## La próxima `imagen()` se rehace entera. Para quien escribe `suelo`, `prof` o `caudal` a mano desde fuera (pruebas y laboratorios).
+func invalidar_imagen() -> void:
+	_img_todo = true
 
 
 ## --- Para el dibujo (Pipeline) ---
@@ -1522,6 +1560,40 @@ func _incluir_xy(x: int, y: int) -> void:
 ## Se rellena un PackedFloat32Array y se crea la imagen de golpe (set_pixel texel a texel es mucho más lento). Llamarla a
 ## unas 10-15 veces por segundo basta: el agua no cambia tan deprisa y el shader interpola.
 func imagen() -> Image:
+	# Solo se rehace la caja sucia más un trocito de margen (la corriente de un trocito lee el caudal de sus vecinos); el resto no ha cambiado.
+	var x0: int = 0
+	var x1: int = w - 1
+	var y0: int = 0
+	var y1: int = h - 1
+	if _img_todo or _img_datos.size() != w * h * 4:
+		_img_datos.resize(w * h * 4)
+	else:
+		x0 = maxi(0, _sx0 - 1)
+		x1 = mini(w - 1, _sx1 + 1)
+		y0 = maxi(0, _sy0 - 1)
+		y1 = mini(h - 1, _sy1 + 1)
+	_img_todo = false
+	_sx0 = w
+	_sx1 = -1
+	_sy0 = h
+	_sy1 = -1
+	for y in range(y0, y1 + 1):
+		for x in range(x0, x1 + 1):
+			var i: int = y * w + x
+			var p: float = prof[i]
+			var v: Vector2 = _velocidad(i) if p > PROF_MIN else Vector2.ZERO
+			_img_datos[i * 4] = suelo[i] + p
+			_img_datos[i * 4 + 1] = p
+			_img_datos[i * 4 + 2] = v.x
+			_img_datos[i * 4 + 3] = v.y
+	if COMPROBAR_IMAGEN and _img_datos != _datos_imagen_entera():
+		push_error("AguaSim3D.imagen(): la imagen por caja sucia no coincide con la entera (alguien escribe el agua sin `_ensuciar` ni `invalidar_imagen`)")
+	_img = Image.create_from_data(w, h, false, Image.FORMAT_RGBAF, _img_datos.to_byte_array())
+	return _img
+
+
+## Los datos de la imagen calculados enteros, como se hacía antes del 6/12. Solo para comprobar (`COMPROBAR_IMAGEN`).
+func _datos_imagen_entera() -> PackedFloat32Array:
 	var datos := PackedFloat32Array()
 	datos.resize(w * h * 4)
 	for i in range(w * h):
@@ -1530,8 +1602,7 @@ func imagen() -> Image:
 		datos[i * 4 + 1] = prof[i]
 		datos[i * 4 + 2] = v.x
 		datos[i * 4 + 3] = v.y
-	_img = Image.create_from_data(w, h, false, Image.FORMAT_RGBAF, datos.to_byte_array())
-	return _img
+	return datos
 
 
 ## La misma imagen como textura, actualizada en el sitio (no crea una textura nueva cada vez).
@@ -1630,6 +1701,7 @@ func _vecino(x: int, y: int, k: int) -> int:
 
 
 func _cero_caudal(i: int) -> void:
+	_ensuciar(i)
 	for k in range(4):
 		caudal[i * 4 + k] = 0.0
 
@@ -1642,6 +1714,7 @@ static var REPARTO_A_VECINAS_CON_AGUA: bool = true
 
 func _poner_cerrado(i: int, si: bool) -> void:
 	_vasos_sucios = true                            # la geometría cambia: los vasos estables recalculan su región
+	_ensuciar(i)
 	if not si:
 		cerrado[i] = 0
 		return

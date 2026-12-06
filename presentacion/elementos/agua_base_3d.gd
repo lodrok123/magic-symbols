@@ -28,6 +28,12 @@ var _revision_calidad: int = -1
 var redondear: bool = true
 var presupuesto: int = 3
 var firmas: Dictionary = {}
+var _par_llave: Array = []                  ## lo que leyó la última pasada de `_reconstruir_paredes` (ver allí)
+var _par_prof := PackedFloat32Array()
+var _par_cerrado := PackedByteArray()
+var _par_suelo := PackedFloat32Array()
+var _par_helado := PackedByteArray()
+var _par_topes := PackedFloat32Array()
 var pendientes: Array[Vector2i] = []
 var parches: Dictionary = {}
 var firmas_contorno: Dictionary = {}
@@ -197,6 +203,14 @@ func _reconstruir_paredes() -> void:
 		_soltar_laterales_secos()
 		# Fuera de la caja de trabajo de la simulación todo está seco: no recorrer el mapa entero.
 		zona = sim.caja_trabajo().grow(REGION)
+	# 6/12 (optimización): las firmas de las regiones solo leen esto. Si nada ha cambiado desde la última pasada, ninguna firma puede cambiar y no se
+	# recorre nada (recorrerlas costaba de 1 a 11 ms en cada lectura, 12 veces por segundo, también con el agua quieta).
+	var llave: Array = [sim.get_instance_id(), sim.w, sim.h, gpu, redondear, profundidad_minima, zona, firmas.size(), parches.size()]
+	var igual: bool = llave == _par_llave and sim.prof == _par_prof and sim.cerrado == _par_cerrado and sim.suelo == _par_suelo \
+			and sim.helado == _par_helado and _topes_cpu == _par_topes
+	if igual and not AguaSim3D.COMPROBAR_IMAGEN:
+		return
+	var antes_cambios: int = cambios_detectados
 	for y in range(0, sim.h, REGION):
 		for x in range(0, sim.w, REGION):
 			var clave := Vector2i(x, y)
@@ -217,6 +231,14 @@ func _reconstruir_paredes() -> void:
 				cambios_detectados += 1
 				if not pendientes.has(clave):
 					pendientes.append(clave)
+	if igual and cambios_detectados != antes_cambios:
+		push_error("AguaBase3D._reconstruir_paredes: con las entradas iguales han cambiado %d firmas (el atajo del 6/12 no vale)" % (cambios_detectados - antes_cambios))
+	_par_llave = [sim.get_instance_id(), sim.w, sim.h, gpu, redondear, profundidad_minima, zona, firmas.size(), parches.size()]
+	_par_prof = sim.prof.duplicate()
+	_par_cerrado = sim.cerrado.duplicate()
+	_par_suelo = sim.suelo.duplicate()
+	_par_helado = sim.helado.duplicate()
+	_par_topes = _topes_cpu.duplicate()
 
 
 func _firma(rect: Rect2i) -> int:
