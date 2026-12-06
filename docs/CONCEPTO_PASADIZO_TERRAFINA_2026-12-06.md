@@ -61,6 +61,19 @@ cueva no hay fuego: solo alumbran los cristales.
 - **Luz:** las antorchas son braseros encendidos del mapa; `escenas/pasadizo_luces.gd` pone una luz pequeña en cada cristal y planta luminosa.
 - No se toca `Cueva_Terrafina` (el nivel de la ruta) ni la cueva de prueba del piloto de arte.
 
+## Segunda pasada: suelo, luz y vida (6/12/2026)
+
+Pablo, tras ver el concepto: «mejoraría el suelo, se lee una textura plana; distribuye en cada sala antorchas y cristales; esparce muchas raíces y vegetación; crea oasis verdes con agua; señala el camino principal con piedra tipo ruinas».
+
+- **Camino principal en losa de ruina.** 110 losas (`ss_floor_4x4_01`, `_alt` y `_dmg`, una por casilla, sin deformar) de la boca al jefe, con plazas delante de los dos cofres legendarios y de los sellos. En los tramos de cueva faltan losas (calzada rota). Mojones de piedra a la entrada de cada sala.
+- **Seis oasis.** Pozas con hierba, flores y árboles en la sala de los braseros, el nicho de las ofrendas, la cámara de la línea, los sellos, un bolsillo nuevo al este de la galería y la despensa. Cada uno lleva una luz verde ancha (`; luz_oasis x y` en el mapa, la pone `escenas/pasadizo_luces.gd`). Ninguna poza corta una línea de tiro de los puzles.
+- **Luz en cada sala.** Antorchas nuevas en la sala de los braseros y en el paso al jefe; cristales azules en nichos de todas las salas, también en las saeteras. 52 luces de cristal y planta más las 6 de oasis.
+- **Vida.** 46 raíces gruesas, matas, rocas con musgo y árboles que bloquean su casilla, solo al pie de los muros y con comprobación de que no cierran ningún paso; unas 500 plantas, flores, troncos y restos de ruina que se pisan; hiedra y musgo colgando de los muros del norte.
+- **Fallo encontrado y arreglado:** `lost_wallgrassclump_*`, `lost_glowingplant_a` y `lost_singlecrystal_blue_a` bloquean (metadata/bloquea); una mata en el pasillo de la saetera paraba las saetas. Fuera de las listas de vegetación libre, con una comprobación en el generador.
+- Prueba de puzles tras el cambio: 15 comprobaciones, 0 fallos; el mapa se lee sin avisos.
+
+Sin comprobar en esta pasada: jugado a mano; coste (687 decorados y 58 luces sin sombra, no medido con GPU); que ninguna planta estorbe la lectura de los sellos o las saetas al jugar. Visto en capturas y por mejorar: el suelo fuera del camino sigue siendo la roca oscura (solo cambia por las plantas); algunas plantas altas lejos de una luz se ven como siluetas negras.
+
 ## No comprobado
 
 - **No está jugado a mano.** Los hechizos de la prueba se lanzan por código: no prueba el gesto ni la puntería.

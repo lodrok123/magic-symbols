@@ -23,9 +23,13 @@ def reserva(*celdas):
         reservado.add(c)
 
 
+ocupadas = set()      # casillas con una pieza que bloquea
+
+
 def pieza(texto, x, y):
     piezas.append(texto)
     reserva((x, y))
+    ocupadas.add((x, y))
 
 
 # ---------------------------------------------------------------------------------------------------------------- 8 · arena del jefe (PtJefeElemental, +5 columnas)
@@ -185,65 +189,105 @@ piezas.append('; pieza inicio entrada 17 82 mira=n')
 pieza('; pieza boca_antorcha_1 brasero 16 79 modelo=cueva encendido=si luz=2.2', 16, 79)
 pieza('; pieza boca_antorcha_2 brasero 18 81 modelo=cueva encendido=si luz=2.2', 18, 81)
 
-# ---------------------------------------------------------------------------------------------------------------- decorado
-SALAS = [   # nombre, rectángulo, tipo
-    ('boca', (16, 77, 18, 83), 'ruina'), ('braseros', (12, 69, 22, 75), 'ruina'), ('linea', (13, 61, 21, 67), 'cueva'), ('ofrendas', (7, 62, 10, 66), 'cueva'),
-    ('sellos', (12, 54, 22, 59), 'ruina'), ('galeria', (16, 44, 18, 51), 'cueva'), ('santuario', (12, 35, 22, 41), 'santuario'), ('despensa', (25, 36, 29, 40), 'cueva'),
-    ('saeteras', (17, 21, 21, 33), 'arena'), ('arena', (11, 5, 22, 16), 'arena'),
-]
-RUINA_SUELTA = ['ss_stone_01', 'ss_stone_02', 'ss_stone_03', 'ss_rubble_01', 'ss_rubble_02', 'ss_pillar_01_dmg', 'ss_edge_stones_01']
-VERDE = ['lost_fern_a', 'lost_roundleaf_cluster', 'lost_clover_cluster', 'raices_musgo', 'helechos_cueva', 'lost_wallgrassclump_a', 'lost_wallgrassclump_b', 'lost_smallroot_a', 'lost_smallroot_c']
-BRILLO = ['lost_crystal_blue_a', 'lost_crystal_blue_b', 'lost_smallcrystals', 'lost_singlecrystal_blue_a', 'lost_singlecrystal_blue_d', 'lost_glowingplant_a', 'lost_glowingplant_b', 'lost_glowingplant_c']
-CUEVA_SUELTA = ['lost_stalagmite_a', 'lost_stalagmite_b', 'lost_groundmushrooms_a', 'lost_middlemushrooms_a', 'setas_azules', 'lost_smallmushrooms_b']
-n_dec = 0
+# ---------------------------------------------------------------------------------------------------------------- vida, luz y camino (6/12/2026, Pablo tras ver el concepto)
+# «Mejoraría el suelo, se lee una textura plana; distribuye en cada sala antorchas y cristales, esa es la luz que hay; esparce muchas raíces y vegetación (dominio de la naturaleza);
+#  crea oasis verdes con agua; señala el camino principal con piedra tipo ruinas.»
 decor = []
-
-
-def libre(x, y):
-    return 0 <= x < W and 0 <= y < H and g[y][x] in '.g' and (x, y) not in reservado
-
-
-def junto_a_pared(x, y):
-    return any(g[y + dy][x + dx] == '#' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+n_dec = 0
+SUELO = '.g,'
 
 
 def pon(modelo, x, y, extra=''):
     global n_dec
     n_dec += 1
     decor.append('; pieza dec_%d decorado %d %d modelo=%s%s' % (n_dec, x, y, modelo, extra))
-    reserva((x, y))
 
 
-def reparte(rect, modelos, cuantas, solo_pared):
-    x0, y0, x1, y1 = rect
-    celdas = [(x, y) for y in range(y0, y1 + 1) for x in range(x0, x1 + 1) if libre(x, y) and (junto_a_pared(x, y) or not solo_pared)]
-    rnd.shuffle(celdas)
-    for x, y in celdas[:cuantas]:
-        pon(rnd.choice(modelos), x, y, ' giro=%d dx=%.2f dz=%.2f' % (rnd.randrange(0, 360, 15), rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25)))
+def es_suelo(x, y):
+    return 0 <= x < W and 0 <= y < H and g[y][x] in SUELO
 
 
-for nombre, rect, tipo in SALAS:
-    x0, y0, x1, y1 = rect
-    decor.append('; -- %s (%s) --' % (nombre, tipo))
-    area = sum(1 for y in range(y0, y1 + 1) for x in range(x0, x1 + 1) if g[y][x] in '.g')
-    if tipo in ('ruina', 'santuario'):
-        # pilares en las esquinas interiores (bloquean) y un arco sobre la puerta del norte
-        if x1 - x0 >= 8:
-            for x, y in [(x0 + 2, y0 + 1), (x1 - 2, y0 + 1), (x0 + 2, y1 - 1), (x1 - 2, y1 - 1)]:
-                if libre(x, y):
-                    pon('ss_pillar_03', x, y)
-        reparte(rect, RUINA_SUELTA, max(2, area // 9), False)
-        reparte(rect, VERDE, max(2, area // 7), True)
-        reparte(rect, BRILLO[:5], 4 if tipo == 'santuario' else 1, True)
-    elif tipo == 'cueva':
-        reparte(rect, BRILLO, max(3, area // 5), True)
-        reparte(rect, VERDE, max(2, area // 6), True)
-        reparte(rect, CUEVA_SUELTA, max(1, area // 10), False)
-        reparte(rect, RUINA_SUELTA[:4], max(1, area // 14), False)      # restos de la obra antigua también en la cueva
-    elif tipo == 'arena':
-        # solo el borde, fuera del círculo de combate: nada dentro que estorbe
-        pass
-# piezas a mano
+def junto_a_pared(x, y):
+    return any(g[y + dy][x + dx] == '#' for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+
+
+def alcanzables():
+    visto, cola = {(17, 82)}, [(17, 82)]
+    while cola:
+        x, y = cola.pop()
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            c = (x + dx, y + dy)
+            if c not in visto and 0 <= c[0] < W and 0 <= c[1] < H and g[c[1]][c[0]] in SUELO + 'S' and (c not in ocupadas or c in REJAS):
+                visto.add(c)
+                cola.append(c)
+    return visto
+
+
+REJAS = {(17, 68), (17, 53), (17, 43), (17, 34)}
+
+# ---- más luz: antorchas y nichos de cristal donde faltaban ----
+g[75][12] = 'T'
+g[75][22] = 'T'
+pieza('; pieza braseros_antorcha_1 brasero 12 75 modelo=cueva encendido=si luz=2.0', 12, 75)
+pieza('; pieza braseros_antorcha_2 brasero 22 75 modelo=cueva encendido=si luz=2.0', 22, 75)
+g[23][18] = 'T'
+pieza('; pieza saeteras_antorcha brasero 18 23 modelo=cueva encendido=si luz=2.0', 18, 23)
+suelo(16, 31, 16, 31)       # nichos de cristal de las saeteras
+suelo(22, 28, 22, 28)
+suelo(18, 26, 18, 26)
+
+# ---- oasis: agua, hierba y verde ----
+suelo(19, 46, 22, 49, 'g')  # oasis nuevo al este de la galería (por el nicho de 18,47)
+OASIS = [   # nombre, casillas de agua, centro de la luz
+    ('braseros', [(19, 73), (20, 73), (21, 73), (20, 74), (21, 74)], (20, 73)),
+    ('ofrendas', [(7, 64), (8, 64), (7, 65)], (8, 64)),
+    ('sellos', [(13, 58), (14, 58), (13, 59), (14, 59)], (13, 58)),
+    ('galeria', [(20, 47), (21, 47), (20, 48), (21, 48)], (20, 47)),
+    ('despensa', [(25, 39), (25, 40), (26, 40), (26, 39)], (26, 39)),
+    ('linea', [(20, 66), (21, 66), (21, 67), (20, 67)], (20, 66)),
+]
+hierba = set()
+for nombre, agua, centro in OASIS:
+    for x, y in agua:
+        assert g[y][x] in '.g' and (x, y) not in reservado, (nombre, x, y)
+        g[y][x] = '~'
+    for x, y in agua:
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                c = (x + dx, y + dy)
+                if es_suelo(*c) and g[c[1]][c[0]] != '~' and abs(dx) + abs(dy) <= 3:
+                    g[c[1]][c[0]] = ','
+                    hierba.add(c)
+    decor.append('; luz_oasis %d %d' % centro)
+# musgo de hierba corta también al pie de los muros de las salas de cueva
+for y in range(H):
+    for x in range(W):
+        if g[y][x] == 'g' and junto_a_pared(x, y) and rnd.random() < 0.45:
+            g[y][x] = ','
+
+# ---- el camino principal, en losa de ruina (una losa de 2,3 u por casilla) ----
+camino = [(17, y) for y in range(83, 27, -1)] + [(x, 30) for x in range(18, 22)] + [(21, y) for y in range(29, 26, -1)] + [(20, 27), (19, 27)] + [(19, y) for y in range(26, 21, -1)] \
+    + [(18, 22), (17, 22), (17, 21)] + [(x, y) for y in range(20, 16, -1) for x in (16, 17)] + [(x, y) for y in range(4, 0, -1) for x in (16, 17)]
+plazas = [(x, y) for x in range(16, 19) for y in range(36, 39)] + [(x, y) for x in range(16, 19) for y in range(62, 65)] + [(x, 56) for x in range(18, 22)] \
+    + [(16, y) for y in range(78, 83)] + [(18, y) for y in range(78, 83)]
+decor.append('; -- camino principal y plazas: losas de ruina (ss_floor_4x4_01_dmg mide una casilla) --')
+losas = set()
+for x, y in camino + plazas:
+    if (x, y) in losas or not (es_suelo(x, y) or g[y][x] == 'S'):
+        continue
+    en_cueva = 43 <= y <= 52 or 61 <= y <= 67
+    if en_cueva and rnd.random() < 0.18:
+        continue                      # en la cueva la calzada está rota: faltan losas
+    losas.add((x, y))
+    # Losa entera casi siempre; la rota de vez en cuando, para que el boquete no se repita en cada casilla.
+    losa = rnd.choice(('ss_floor_4x4_01',) * 5 + ('ss_floor_4x4_01_alt',) * 3 + ('ss_floor_4x4_01_dmg',) * 2)
+    pon(losa, x, y, ' giro=%d' % rnd.choice((0, 90, 180, 270)))
+decor.append('; -- mojones de piedra a los lados del camino, a la entrada de cada sala --')
+for y in (76, 68, 60, 53, 42, 34):
+    for dx in (-0.62, 0.62):
+        pon('ss_edge_stones_01', 17, y, ' dx=%.2f giro=%d' % (dx, rnd.randrange(0, 360, 30)))
+
+# ---- piezas a mano ----
 decor += [
     '; -- a mano --',
     '; pieza arco_boca decorado 17 77 modelo=ss_arch_01',
@@ -251,14 +295,103 @@ decor += [
     '; pieza arco_santuario decorado 17 35 modelo=lost_shrinearch',
     '; pieza cristal_santuario_a decorado 15 36 modelo=lost_crystal_blue_a giro=30',
     '; pieza cristal_santuario_b decorado 19 36 modelo=lost_crystal_blue_b giro=200',
+    '; pieza cristal_santuario_c decorado 13 39 modelo=lost_crystal_blue_b giro=110',
+    '; pieza cristal_santuario_d decorado 21 39 modelo=lost_crystal_blue_a giro=290',
     '; pieza cristal_linea_a decorado 15 62 modelo=lost_crystal_blue_a giro=80',
     '; pieza cristal_linea_b decorado 19 62 modelo=lost_crystal_blue_b giro=250',
     '; pieza cristal_linea_c decorado 17 61 modelo=lost_crystal_blue_a giro=160 dz=-0.3',
-    '; pieza losas_sellos decorado 15 57 modelo=ss_floor_4x4_01_dmg',
-    '; pieza losas_braseros decorado 15 73 modelo=ss_floor_4x4_01_dmg giro=90',
-    '; pieza sillar_saeteras decorado 19 30 modelo=ss_stone_02 giro=40 dz=0.3',
-    '; pieza cascote_saeteras decorado 19 24 modelo=ss_rubble_01 giro=120 dx=0.3',
+    '; pieza cristal_linea_d decorado 13 66 modelo=lost_crystal_blue_b giro=20',
+    '; pieza cristal_braseros decorado 12 72 modelo=lost_crystal_blue_a giro=45',
+    '; pieza cristal_sellos_a decorado 22 54 modelo=lost_crystal_blue_b giro=300',
+    '; pieza cristal_sellos_b decorado 12 59 modelo=lost_crystal_blue_a giro=140',
+    '; pieza cristal_galeria_a decorado 16 45 modelo=lost_crystal_blue_a giro=60',
+    '; pieza cristal_galeria_b decorado 16 50 modelo=lost_crystal_blue_b giro=220',
+    '; pieza cristal_galeria_c decorado 22 46 modelo=lost_crystal_blue_a giro=310',
+    '; pieza cristal_saeteras_a decorado 16 31 modelo=lost_crystal_blue_a giro=90',
+    '; pieza cristal_saeteras_b decorado 22 28 modelo=lost_crystal_blue_b giro=270',
+    '; pieza cristal_saeteras_c decorado 18 26 modelo=lost_crystal_blue_a giro=180',
+    '; pieza cristal_despensa decorado 29 36 modelo=lost_crystal_blue_b giro=200',
+    '; pieza cristal_ofrendas decorado 10 66 modelo=lost_crystal_blue_a giro=130',
+    '; pieza cristal_boca decorado 18 78 modelo=lost_smallcrystals giro=40 dx=0.3',
 ]
+for c in [(15, 36), (19, 36), (13, 39), (21, 39), (15, 62), (19, 62), (13, 66), (12, 72), (22, 54), (12, 59), (16, 45), (16, 50), (22, 46), (16, 31), (22, 28), (18, 26), (29, 36), (10, 66)]:
+    reserva(c)
+
+# ---- raíces, árboles y matas que BLOQUEAN: solo al pie de los muros y sin cortar el paso a nada ----
+RAICES = ['lost_root_a', 'lost_root_c', 'lost_smallroot_a', 'lost_smallroot_d', 'lost_smallroot_a', 'lost_bush', 'roca_musgosa']
+decor.append('; -- raíces gruesas, matas y rocas con musgo (bloquean su casilla; comprobado que no cierran ningún paso) --')
+base = alcanzables()
+candidatas = [(x, y) for y in range(21, 84) for x in range(W) if es_suelo(x, y) and (x, y) not in reservado and (x, y) not in losas and junto_a_pared(x, y)]
+rnd.shuffle(candidatas)
+puestas = 0
+for x, y in candidatas:
+    if puestas >= 46:
+        break
+    es_oasis = (x, y) in hierba
+    ocupadas.add((x, y))
+    ahora = alcanzables()
+    if len(ahora) != len(base) - 1:
+        ocupadas.discard((x, y))
+        continue
+    base = ahora
+    reserva((x, y))
+    puestas += 1
+    modelo = 'lost_greentrees' if es_oasis and puestas % 3 == 0 else rnd.choice(RAICES)
+    pon(modelo, x, y, ' giro=%d' % rnd.randrange(0, 360, 15))
+
+# ---- vegetación que se pisa: mucha, por toda la mazmorra ----
+VERDE = ['lost_fern_a', 'lost_fern_a', 'lost_roundleaf_cluster', 'lost_clover_cluster', 'raices_musgo', 'helechos_cueva', 'helechos_cueva', 'lost_roundleaf_cluster', 'lost_clover_cluster',
+         'lost_largegroundplant', 'lost_root_d', 'tronco_musgoso', 'lost_groundcover_a', 'lost_groundcover_b']
+FLOR = ['lost_flowers_a', 'lost_violetflowercluster', 'lost_largegroundplant', 'lost_spiral_plant']
+BRILLO = ['lost_glowingplant_b', 'lost_glowingplant_c', 'lost_smallcrystals', 'lost_singlecrystal_blue_d', 'lost_glowingplant_b', 'lost_glowingplant_c']
+# Ojo: estas piezas BLOQUEAN su casilla (metadata/bloquea) y no pueden ir en las listas de arriba: una mata en el pasillo de una saetera paraba las saetas.
+BLOQUEAN = {'lost_wallgrassclump_a', 'lost_wallgrassclump_b', 'lost_wallgrassclump_c', 'lost_glowingplant_a', 'lost_singlecrystal_blue_a'}
+assert not BLOQUEAN & set(VERDE + FLOR + BRILLO)
+RUINA_SUELTA = ['ss_stone_01', 'ss_stone_02', 'ss_stone_03', 'ss_rubble_01', 'ss_rubble_02', 'ss_pillar_01_dmg']
+ESCALA = {'lost_flowers_a': 2.2, 'lost_violetflowercluster': 2.4, 'lost_groundcover_a': 2.0, 'lost_groundcover_b': 2.0, 'lost_largegroundplant': 1.5, 'lost_spiral_plant': 1.4, 'ss_stone_01': 1.6, 'ss_stone_02': 1.6, 'ss_stone_03': 1.6}
+
+
+def suelta(modelo, x, y, lado=0.34):
+    e = ESCALA.get(modelo, 1.0) * rnd.uniform(0.9, 1.2)
+    pon(modelo, x, y, ' giro=%d dx=%.2f dz=%.2f escala=%.2f' % (rnd.randrange(0, 360, 15), rnd.uniform(-lado, lado), rnd.uniform(-lado, lado), e))
+
+
+decor.append('; -- vegetación, flores, plantas que brillan y restos de ruina (no bloquean) --')
+arena = lambda x, y: 5 <= y <= 16 and 11 <= x <= 22
+for y in range(1, H - 1):
+    for x in range(W):
+        if not es_suelo(x, y) or (x, y) in ocupadas or arena(x, y):
+            continue
+        en_camino = (x, y) in losas
+        pared = junto_a_pared(x, y)
+        oasis = (x, y) in hierba
+        if en_camino:
+            # la calzada se respeta: solo brotes en sus juntas, a los lados
+            if rnd.random() < 0.45:
+                lado = rnd.choice((-0.42, 0.42))
+                pon(rnd.choice(['lost_groundcover_a', 'lost_groundcover_b', 'lost_clover_cluster', 'lost_roundleaf_cluster']), x, y,
+                    ' giro=%d dx=%.2f dz=%.2f escala=%.2f' % (rnd.randrange(0, 360, 15), lado if g[y][x - 1] == '#' or g[y][x + 1] == '#' else rnd.uniform(-0.3, 0.3),
+                                                           rnd.uniform(-0.3, 0.3) if g[y][x - 1] == '#' or g[y][x + 1] == '#' else lado, rnd.uniform(1.3, 1.9)))
+            continue
+        if (x, y) in reservado and not oasis:
+            if rnd.random() < 0.55:
+                suelta(rnd.choice(FLOR + ['lost_clover_cluster', 'lost_fern_a', 'lost_groundcover_a']), x, y)
+            continue
+        n = (3 if oasis else 2)
+        for _ in range(n):
+            if rnd.random() < (0.95 if oasis or pared else 0.65):
+                suelta(rnd.choice(VERDE + (FLOR * 2 if oasis else [])), x, y)
+        if rnd.random() < (0.30 if oasis else 0.14 if pared else 0.04):
+            suelta(rnd.choice(BRILLO), x, y)
+        if not oasis and rnd.random() < 0.10:
+            suelta(rnd.choice(RUINA_SUELTA), x, y)
+# hiedra colgando de las paredes del norte de las salas
+decor.append('; -- hiedra y musgo colgando de los muros del norte --')
+for y in range(21, 84):
+    for x in range(W):
+        if es_suelo(x, y) and g[y - 1][x] == '#' and rnd.random() < 0.30:
+            pon(rnd.choice(['ss_hangingivy_01', 'musgo_colgante']), x, y, ' dz=-0.46 dx=%.2f escala=%.2f' % (rnd.uniform(-0.3, 0.3), rnd.uniform(1.0, 1.6)))
+print('bloqueantes', puestas, '· losas', len(losas))
 
 # ---------------------------------------------------------------------------------------------------------------- salida
 CAB = """; ======================================================================================================================
@@ -267,14 +400,15 @@ CAB = """; =====================================================================
 ;  De sur a norte: 1 boca · 2 braseros · 3 LÍNEA legendaria · 4 dos sellos de un trazo · 5 galería de las raíces · 6 BARRERA legendaria · 7 saeteras · 8 elemental del bosque.
 ;  Opcionales: nicho de las ofrendas (oeste de la 3) y despensa de los Viajeros (este de la 6). Documento: docs/CONCEPTO_PASADIZO_TERRAFINA_2026-12-06.md
 ; ======================================================================================================================
-; # pared · . suelo de ruina · g tierra de cueva · ~ agua · S inicio · T brasero (su pieza dice si nace encendido)
+; # pared · . suelo de ruina · g tierra de cueva · ~ agua · S inicio · T brasero (su pieza dice si nace encendido) · , hierba corta (oasis y pie de los muros)
+;  El camino principal va en losa de ruina (decorados ss_floor_4x4_01, _alt y _dmg, una por casilla); los oasis son las pozas con hierba alrededor (`; luz_oasis`).
 ;
 ; zona 1,1..33,83 cueva mezcla=0.8 rotulo=Pasadizo
 ;
 ; camara 11,5..22,16
 ;""" % (W, H)
 ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mundo', 'datos_nivel', 'mapas', 'PasadizoTerraFina.txt')
-lineas = [''.join(f) for f in g] + CAB.split('\n') + piezas + ['; --- reglas ---'] + reglas + ['; --- decorado: restos de ruina, vegetación y cristales (las luces de cristales y plantas las pone escenas/pasadizo_luces.gd) ---'] + decor
+lineas = [''.join(f) for f in g] + CAB.split('\n') + piezas + ['; --- reglas ---'] + reglas + ['; --- decorado: camino de losa, oasis, raíces, vegetación, cristales y restos de ruina (las luces de cristales, plantas y oasis las pone escenas/pasadizo_luces.gd) ---'] + decor
 io.open(ruta, 'w', encoding='utf-8', newline='\n').write('\n'.join(lineas) + '\n')
 print('escrito', os.path.normpath(ruta), '·', len(piezas) + len(decor), 'líneas de pieza ·', n_dec, 'decorados')
 print('\n'.join(''.join(f) for f in g))

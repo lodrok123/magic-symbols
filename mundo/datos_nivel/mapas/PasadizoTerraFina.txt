@@ -21,59 +21,59 @@
 ################..#################
 #################.#################
 #################...###############
-###################.###############
+##################T.###############
 ###################.###############
 ###################.#.#############
-###################.#.#############
+##################..#.#############
 ###################...#############
-#################.###.#############
+#################.###..############
 #################.###.#############
 #################.....#############
-#################.#################
+################..#################
 #################.#################
 #################.#################
 #################.#################
 ############T.........T############
-############...........##ggggg#####
-############...........##ggggg#####
-############.............ggggg#####
-############...........##ggggg#####
-############...........##ggggg#####
+############...........##g,g,,#####
+############...........##,,,gg#####
+############...........,,,,,,,#####
+############...........##~~,,g#####
+############...........##~~,,g#####
 ############T.........T############
 #################.#################
 #################g#################
 #################g#################
-################gg#################
-#################g#################
-#################gg################
-#################g#################
-#################g#################
-################gg#################
+################g,#################
+#################,#,,,,############
+#################g,,~~,############
+#################g#,~~,############
+#################,#,,,,############
+################g,#################
 #################g#################
 #################g#################
 #################.#################
 ############T..........############
 ############...........############
-############...........############
-############...........############
-############...........############
-############..........T############
+############,,,,.......############
+############,,,,,......############
+############,~~,,......############
+############,~~,,.....T############
 #################.#################
-#############ggggggggg#############
-#######gggg##ggggggggg#############
-#######gggg##ggggggggg#############
-#######ggggggggggggggg#############
-#######gggg##ggggggggg#############
-#######gggg##ggggggggg#############
-#############ggggggggg#############
+#############,,,,g,,gg#############
+#######,,,g##,ggggggg,#############
+#######,,,,##ggggggggg#############
+#######~~,,gggggggg,,,#############
+#######~,,,##ggggg,,,,#############
+#######,,,,##ggggg,,~~#############
+#############ggggg,,~~#############
 #################.#################
-############...........############
+############.......,,,,############
 ############.T.......T.############
-############...........############
-############...........############
-############...........############
-############...........############
-############...........############
+############......,,,,,############
+############.....,,,,,,############
+############.....,,~~~,############
+############.....,,,~~,############
+############T.....,,,,T############
 #################.#################
 ################...################
 ################...################
@@ -89,7 +89,8 @@
 ;  De sur a norte: 1 boca · 2 braseros · 3 LÍNEA legendaria · 4 dos sellos de un trazo · 5 galería de las raíces · 6 BARRERA legendaria · 7 saeteras · 8 elemental del bosque.
 ;  Opcionales: nicho de las ofrendas (oeste de la 3) y despensa de los Viajeros (este de la 6). Documento: docs/CONCEPTO_PASADIZO_TERRAFINA_2026-12-06.md
 ; ======================================================================================================================
-; # pared · . suelo de ruina · g tierra de cueva · ~ agua · S inicio · T brasero (su pieza dice si nace encendido)
+; # pared · . suelo de ruina · g tierra de cueva · ~ agua · S inicio · T brasero (su pieza dice si nace encendido) · , hierba corta (oasis y pie de los muros)
+;  El camino principal va en losa de ruina (decorados ss_floor_4x4_01, _alt y _dmg, una por casilla); los oasis son las pozas con hierba alrededor (`; luz_oasis`).
 ;
 ; zona 1,1..33,83 cueva mezcla=0.8 rotulo=Pasadizo
 ;
@@ -149,6 +150,9 @@
 ; pieza inicio entrada 17 82 mira=n
 ; pieza boca_antorcha_1 brasero 16 79 modelo=cueva encendido=si luz=2.2
 ; pieza boca_antorcha_2 brasero 18 81 modelo=cueva encendido=si luz=2.2
+; pieza braseros_antorcha_1 brasero 12 75 modelo=cueva encendido=si luz=2.0
+; pieza braseros_antorcha_2 brasero 22 75 modelo=cueva encendido=si luz=2.0
+; pieza saeteras_antorcha brasero 18 23 modelo=cueva encendido=si luz=2.0
 ; --- reglas ---
 ; puzle abre_santuario cuando=cofre_barrera.abierto hace=reja_santuario.abrir
 ; puzle abre_galeria cuando=vigia_galeria.todos_derrotados hace=reja_galeria.abrir
@@ -157,157 +161,726 @@
 ; puzle abre_sellos cuando=flag.pasadizo.sellos.hecho hace=reja_sellos.abrir
 ; puzle braseros_a cuando=brasero_seco.encendido si=brasero_lejos.encendido hace=reja_braseros.abrir
 ; puzle braseros_b cuando=brasero_lejos.encendido si=brasero_seco.encendido hace=reja_braseros.abrir
-; --- decorado: restos de ruina, vegetación y cristales (las luces de cristales y plantas las pone escenas/pasadizo_luces.gd) ---
-; -- boca (ruina) --
-; pieza dec_1 decorado 18 82 modelo=ss_rubble_02 giro=15 dx=0.23 dz=0.09
-; pieza dec_2 decorado 16 80 modelo=ss_pillar_01_dmg giro=270 dx=-0.07 dz=-0.07
-; pieza dec_3 decorado 18 77 modelo=helechos_cueva giro=0 dx=-0.03 dz=0.23
-; pieza dec_4 decorado 18 83 modelo=lost_roundleaf_cluster giro=300 dx=-0.10 dz=0.25
-; pieza dec_5 decorado 18 80 modelo=lost_singlecrystal_blue_d giro=285 dx=0.15 dz=0.11
-; -- braseros (ruina) --
-; pieza dec_6 decorado 14 74 modelo=ss_pillar_03
-; pieza dec_7 decorado 20 74 modelo=ss_pillar_03
-; pieza dec_8 decorado 12 73 modelo=ss_pillar_01_dmg giro=30 dx=-0.23 dz=0.02
-; pieza dec_9 decorado 16 73 modelo=ss_stone_02 giro=165 dx=0.19 dz=-0.21
-; pieza dec_10 decorado 22 73 modelo=ss_edge_stones_01 giro=345 dx=0.18 dz=0.09
-; pieza dec_11 decorado 20 73 modelo=ss_rubble_01 giro=255 dx=0.14 dz=0.11
-; pieza dec_12 decorado 14 71 modelo=ss_edge_stones_01 giro=240 dx=-0.09 dz=0.07
-; pieza dec_13 decorado 13 75 modelo=ss_rubble_01 giro=240 dx=0.21 dz=-0.13
-; pieza dec_14 decorado 16 74 modelo=ss_edge_stones_01 giro=45 dx=-0.00 dz=0.19
-; pieza dec_15 decorado 19 75 modelo=ss_stone_03 giro=45 dx=0.23 dz=0.03
-; pieza dec_16 decorado 12 69 modelo=lost_smallroot_a giro=330 dx=0.23 dz=0.09
-; pieza dec_17 decorado 12 72 modelo=lost_roundleaf_cluster giro=15 dx=-0.03 dz=0.21
-; pieza dec_18 decorado 16 69 modelo=helechos_cueva giro=75 dx=0.12 dz=0.11
-; pieza dec_19 decorado 22 69 modelo=lost_smallroot_c giro=195 dx=0.17 dz=0.04
-; pieza dec_20 decorado 22 75 modelo=lost_wallgrassclump_b giro=150 dx=-0.01 dz=0.21
-; pieza dec_21 decorado 21 75 modelo=lost_wallgrassclump_b giro=105 dx=-0.15 dz=0.19
-; pieza dec_22 decorado 14 75 modelo=lost_clover_cluster giro=180 dx=-0.02 dz=0.17
-; pieza dec_23 decorado 15 75 modelo=lost_roundleaf_cluster giro=165 dx=0.17 dz=0.21
-; pieza dec_24 decorado 16 75 modelo=lost_wallgrassclump_a giro=90 dx=-0.10 dz=-0.04
-; pieza dec_25 decorado 18 69 modelo=helechos_cueva giro=60 dx=-0.24 dz=0.12
-; pieza dec_26 decorado 18 75 modelo=lost_crystal_blue_a giro=300 dx=-0.08 dz=0.12
-; -- linea (cueva) --
-; pieza dec_27 decorado 21 61 modelo=lost_glowingplant_a giro=150 dx=-0.22 dz=0.00
-; pieza dec_28 decorado 18 61 modelo=lost_crystal_blue_b giro=330 dx=-0.08 dz=0.18
-; pieza dec_29 decorado 13 61 modelo=lost_glowingplant_a giro=135 dx=-0.07 dz=-0.21
-; pieza dec_30 decorado 21 63 modelo=lost_crystal_blue_b giro=105 dx=0.07 dz=0.05
-; pieza dec_31 decorado 20 61 modelo=lost_glowingplant_b giro=255 dx=-0.02 dz=-0.10
-; pieza dec_32 decorado 15 61 modelo=lost_glowingplant_c giro=225 dx=0.12 dz=-0.07
-; pieza dec_33 decorado 13 67 modelo=lost_crystal_blue_b giro=225 dx=0.20 dz=0.23
-; pieza dec_34 decorado 19 67 modelo=lost_crystal_blue_a giro=120 dx=0.08 dz=0.09
-; pieza dec_35 decorado 21 66 modelo=lost_glowingplant_b giro=330 dx=0.21 dz=0.23
-; pieza dec_36 decorado 18 67 modelo=lost_glowingplant_a giro=270 dx=0.04 dz=-0.17
-; pieza dec_37 decorado 21 65 modelo=lost_glowingplant_c giro=75 dx=-0.09 dz=-0.11
-; pieza dec_38 decorado 21 64 modelo=lost_singlecrystal_blue_d giro=75 dx=-0.09 dz=0.18
-; pieza dec_39 decorado 21 62 modelo=lost_wallgrassclump_b giro=240 dx=-0.23 dz=0.10
-; pieza dec_40 decorado 16 61 modelo=lost_wallgrassclump_b giro=135 dx=-0.06 dz=0.16
-; pieza dec_41 decorado 13 62 modelo=helechos_cueva giro=210 dx=0.11 dz=-0.09
-; pieza dec_42 decorado 14 61 modelo=raices_musgo giro=315 dx=0.09 dz=0.05
-; pieza dec_43 decorado 14 67 modelo=lost_wallgrassclump_b giro=285 dx=0.02 dz=0.14
-; pieza dec_44 decorado 20 67 modelo=lost_clover_cluster giro=45 dx=-0.24 dz=-0.15
-; pieza dec_45 decorado 13 63 modelo=lost_roundleaf_cluster giro=270 dx=-0.23 dz=-0.11
-; pieza dec_46 decorado 13 66 modelo=lost_fern_a giro=210 dx=-0.20 dz=-0.18
-; pieza dec_47 decorado 16 67 modelo=helechos_cueva giro=150 dx=0.18 dz=-0.02
-; pieza dec_48 decorado 21 67 modelo=lost_roundleaf_cluster giro=285 dx=-0.07 dz=-0.24
-; pieza dec_49 decorado 14 66 modelo=lost_stalagmite_b giro=330 dx=-0.20 dz=0.02
-; pieza dec_50 decorado 18 64 modelo=lost_stalagmite_a giro=195 dx=0.22 dz=-0.21
-; pieza dec_51 decorado 20 62 modelo=lost_groundmushrooms_a giro=45 dx=-0.13 dz=0.18
-; pieza dec_52 decorado 19 62 modelo=lost_groundmushrooms_a giro=0 dx=-0.20 dz=0.05
-; pieza dec_53 decorado 20 64 modelo=lost_stalagmite_a giro=0 dx=-0.24 dz=-0.12
-; pieza dec_54 decorado 19 66 modelo=lost_stalagmite_a giro=315 dx=0.16 dz=-0.04
-; pieza dec_55 decorado 15 63 modelo=ss_stone_02 giro=195 dx=0.09 dz=0.22
-; pieza dec_56 decorado 13 65 modelo=ss_stone_01 giro=45 dx=0.16 dz=0.09
-; pieza dec_57 decorado 19 63 modelo=ss_rubble_01 giro=345 dx=-0.10 dz=-0.10
-; pieza dec_58 decorado 18 66 modelo=ss_stone_03 giro=330 dx=-0.14 dz=0.16
-; -- ofrendas (cueva) --
-; pieza dec_59 decorado 9 62 modelo=lost_glowingplant_b giro=270 dx=0.19 dz=0.04
-; pieza dec_60 decorado 7 66 modelo=lost_crystal_blue_a giro=15 dx=0.06 dz=0.02
-; pieza dec_61 decorado 10 65 modelo=lost_glowingplant_b giro=0 dx=-0.15 dz=-0.10
-; pieza dec_62 decorado 7 64 modelo=lost_singlecrystal_blue_a giro=120 dx=-0.21 dz=-0.18
-; pieza dec_63 decorado 10 63 modelo=lost_clover_cluster giro=60 dx=0.13 dz=0.09
-; pieza dec_64 decorado 8 62 modelo=raices_musgo giro=165 dx=0.17 dz=0.15
-; pieza dec_65 decorado 7 63 modelo=raices_musgo giro=315 dx=0.12 dz=0.22
-; pieza dec_66 decorado 9 66 modelo=lost_groundmushrooms_a giro=120 dx=-0.12 dz=-0.18
-; pieza dec_67 decorado 9 63 modelo=lost_stalagmite_a giro=45 dx=0.06 dz=-0.06
-; pieza dec_68 decorado 8 65 modelo=ss_rubble_01 giro=105 dx=0.14 dz=0.22
-; -- sellos (ruina) --
-; pieza dec_69 decorado 14 55 modelo=ss_pillar_03
-; pieza dec_70 decorado 20 55 modelo=ss_pillar_03
-; pieza dec_71 decorado 14 58 modelo=ss_pillar_03
-; pieza dec_72 decorado 20 58 modelo=ss_pillar_03
-; pieza dec_73 decorado 13 58 modelo=ss_stone_02 giro=270 dx=-0.15 dz=0.13
-; pieza dec_74 decorado 21 57 modelo=ss_rubble_02 giro=255 dx=-0.25 dz=-0.06
-; pieza dec_75 decorado 12 58 modelo=ss_stone_01 giro=270 dx=-0.19 dz=-0.06
-; pieza dec_76 decorado 16 57 modelo=ss_rubble_01 giro=105 dx=-0.13 dz=0.02
-; pieza dec_77 decorado 16 59 modelo=ss_stone_01 giro=75 dx=-0.12 dz=-0.14
-; pieza dec_78 decorado 19 55 modelo=ss_stone_01 giro=105 dx=0.08 dz=-0.24
-; pieza dec_79 decorado 15 58 modelo=ss_pillar_01_dmg giro=120 dx=0.16 dz=-0.01
-; pieza dec_80 decorado 16 54 modelo=lost_wallgrassclump_b giro=270 dx=-0.16 dz=-0.06
-; pieza dec_81 decorado 20 54 modelo=lost_wallgrassclump_b giro=195 dx=0.10 dz=0.02
-; pieza dec_82 decorado 21 54 modelo=lost_smallroot_a giro=150 dx=-0.04 dz=0.24
-; pieza dec_83 decorado 14 59 modelo=lost_roundleaf_cluster giro=60 dx=-0.07 dz=0.22
-; pieza dec_84 decorado 22 54 modelo=lost_roundleaf_cluster giro=195 dx=-0.09 dz=-0.02
-; pieza dec_85 decorado 22 55 modelo=raices_musgo giro=135 dx=0.20 dz=-0.08
-; pieza dec_86 decorado 13 59 modelo=raices_musgo giro=105 dx=-0.11 dz=-0.15
-; pieza dec_87 decorado 12 59 modelo=lost_clover_cluster giro=225 dx=-0.23 dz=-0.22
-; pieza dec_88 decorado 19 54 modelo=lost_smallroot_a giro=0 dx=-0.14 dz=0.24
-; pieza dec_89 decorado 18 54 modelo=lost_crystal_blue_a giro=315 dx=-0.05 dz=0.18
-; -- galeria (cueva) --
-; pieza dec_90 decorado 16 50 modelo=lost_singlecrystal_blue_a giro=180 dx=0.18 dz=0.14
-; pieza dec_91 decorado 18 47 modelo=lost_glowingplant_b giro=45 dx=-0.23 dz=0.20
-; pieza dec_92 decorado 16 45 modelo=lost_singlecrystal_blue_a giro=15 dx=0.16 dz=0.21
-; -- santuario (santuario) --
-; pieza dec_93 decorado 14 36 modelo=ss_pillar_03
-; pieza dec_94 decorado 20 36 modelo=ss_pillar_03
-; pieza dec_95 decorado 14 40 modelo=ss_pillar_03
-; pieza dec_96 decorado 20 40 modelo=ss_pillar_03
-; pieza dec_97 decorado 12 40 modelo=ss_rubble_02 giro=135 dx=-0.15 dz=-0.04
-; pieza dec_98 decorado 15 39 modelo=ss_stone_01 giro=120 dx=-0.16 dz=-0.05
-; pieza dec_99 decorado 20 37 modelo=ss_rubble_01 giro=120 dx=-0.19 dz=-0.15
-; pieza dec_100 decorado 19 36 modelo=ss_stone_01 giro=15 dx=0.15 dz=-0.08
-; pieza dec_101 decorado 21 37 modelo=ss_rubble_02 giro=75 dx=0.21 dz=0.24
-; pieza dec_102 decorado 20 35 modelo=ss_stone_01 giro=30 dx=0.02 dz=-0.20
-; pieza dec_103 decorado 22 39 modelo=ss_rubble_02 giro=345 dx=-0.24 dz=-0.18
-; pieza dec_104 decorado 22 36 modelo=ss_rubble_01 giro=120 dx=0.10 dz=0.06
-; pieza dec_105 decorado 18 41 modelo=lost_wallgrassclump_b giro=150 dx=0.09 dz=-0.19
-; pieza dec_106 decorado 12 36 modelo=lost_clover_cluster giro=0 dx=0.18 dz=0.08
-; pieza dec_107 decorado 19 41 modelo=helechos_cueva giro=300 dx=-0.23 dz=0.24
-; pieza dec_108 decorado 12 37 modelo=lost_wallgrassclump_b giro=285 dx=0.03 dz=0.12
-; pieza dec_109 decorado 18 35 modelo=raices_musgo giro=270 dx=0.06 dz=-0.05
-; pieza dec_110 decorado 20 41 modelo=lost_fern_a giro=30 dx=-0.10 dz=0.19
-; pieza dec_111 decorado 16 41 modelo=lost_clover_cluster giro=270 dx=0.03 dz=-0.24
-; pieza dec_112 decorado 14 35 modelo=lost_smallroot_a giro=0 dx=0.00 dz=0.09
-; pieza dec_113 decorado 22 40 modelo=raices_musgo giro=300 dx=0.21 dz=-0.09
-; pieza dec_114 decorado 19 35 modelo=raices_musgo giro=300 dx=0.13 dz=0.05
-; pieza dec_115 decorado 15 35 modelo=lost_singlecrystal_blue_d giro=0 dx=0.09 dz=-0.04
-; pieza dec_116 decorado 13 35 modelo=lost_smallcrystals giro=105 dx=0.16 dz=0.16
-; pieza dec_117 decorado 12 38 modelo=lost_smallcrystals giro=30 dx=0.13 dz=0.14
-; pieza dec_118 decorado 12 39 modelo=lost_singlecrystal_blue_d giro=150 dx=-0.21 dz=0.24
-; -- despensa (cueva) --
-; pieza dec_119 decorado 25 40 modelo=lost_glowingplant_c giro=300 dx=0.12 dz=0.11
-; pieza dec_120 decorado 29 38 modelo=lost_glowingplant_a giro=135 dx=-0.25 dz=0.24
-; pieza dec_121 decorado 25 36 modelo=lost_singlecrystal_blue_a giro=240 dx=-0.09 dz=-0.02
-; pieza dec_122 decorado 29 39 modelo=lost_crystal_blue_b giro=225 dx=-0.08 dz=0.21
-; pieza dec_123 decorado 29 36 modelo=lost_crystal_blue_b giro=150 dx=-0.16 dz=-0.21
-; pieza dec_124 decorado 29 37 modelo=lost_roundleaf_cluster giro=195 dx=0.07 dz=-0.05
-; pieza dec_125 decorado 25 37 modelo=lost_roundleaf_cluster giro=255 dx=0.20 dz=0.14
-; pieza dec_126 decorado 25 39 modelo=helechos_cueva giro=180 dx=-0.04 dz=-0.21
-; pieza dec_127 decorado 26 40 modelo=lost_wallgrassclump_a giro=225 dx=0.07 dz=-0.08
-; pieza dec_128 decorado 28 37 modelo=setas_azules giro=330 dx=0.12 dz=0.17
-; pieza dec_129 decorado 28 40 modelo=setas_azules giro=255 dx=-0.16 dz=0.01
-; pieza dec_130 decorado 27 36 modelo=ss_stone_02 giro=300 dx=0.06 dz=0.13
-; -- saeteras (arena) --
-; -- arena (arena) --
+; --- decorado: camino de losa, oasis, raíces, vegetación, cristales y restos de ruina (las luces de cristales, plantas y oasis las pone escenas/pasadizo_luces.gd) ---
+; luz_oasis 20 73
+; luz_oasis 8 64
+; luz_oasis 13 58
+; luz_oasis 20 47
+; luz_oasis 26 39
+; luz_oasis 20 66
+; -- camino principal y plazas: losas de ruina (ss_floor_4x4_01_dmg mide una casilla) --
+; pieza dec_1 decorado 17 83 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_2 decorado 17 82 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_3 decorado 17 81 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_4 decorado 17 80 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_5 decorado 17 79 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_6 decorado 17 78 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_7 decorado 17 77 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_8 decorado 17 76 modelo=ss_floor_4x4_01_dmg giro=90
+; pieza dec_9 decorado 17 75 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_10 decorado 17 74 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_11 decorado 17 73 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_12 decorado 17 72 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_13 decorado 17 71 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_14 decorado 17 70 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_15 decorado 17 69 modelo=ss_floor_4x4_01_dmg giro=0
+; pieza dec_16 decorado 17 68 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_17 decorado 17 67 modelo=ss_floor_4x4_01_alt giro=270
+; pieza dec_18 decorado 17 66 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_19 decorado 17 65 modelo=ss_floor_4x4_01_alt giro=270
+; pieza dec_20 decorado 17 64 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_21 decorado 17 63 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_22 decorado 17 61 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_23 decorado 17 60 modelo=ss_floor_4x4_01_alt giro=0
+; pieza dec_24 decorado 17 59 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_25 decorado 17 58 modelo=ss_floor_4x4_01_alt giro=270
+; pieza dec_26 decorado 17 57 modelo=ss_floor_4x4_01_dmg giro=0
+; pieza dec_27 decorado 17 56 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_28 decorado 17 55 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_29 decorado 17 54 modelo=ss_floor_4x4_01_dmg giro=90
+; pieza dec_30 decorado 17 53 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_31 decorado 17 52 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_32 decorado 17 51 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_33 decorado 17 49 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_34 decorado 17 48 modelo=ss_floor_4x4_01_alt giro=90
+; pieza dec_35 decorado 17 47 modelo=ss_floor_4x4_01_dmg giro=90
+; pieza dec_36 decorado 17 46 modelo=ss_floor_4x4_01_alt giro=90
+; pieza dec_37 decorado 17 45 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_38 decorado 17 44 modelo=ss_floor_4x4_01_alt giro=270
+; pieza dec_39 decorado 17 42 modelo=ss_floor_4x4_01_alt giro=270
+; pieza dec_40 decorado 17 41 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_41 decorado 17 40 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_42 decorado 17 39 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_43 decorado 17 38 modelo=ss_floor_4x4_01_alt giro=270
+; pieza dec_44 decorado 17 37 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_45 decorado 17 36 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_46 decorado 17 35 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_47 decorado 17 34 modelo=ss_floor_4x4_01_dmg giro=90
+; pieza dec_48 decorado 17 33 modelo=ss_floor_4x4_01_alt giro=270
+; pieza dec_49 decorado 17 32 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_50 decorado 17 31 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_51 decorado 17 30 modelo=ss_floor_4x4_01_alt giro=90
+; pieza dec_52 decorado 17 29 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_53 decorado 17 28 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_54 decorado 18 30 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_55 decorado 19 30 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_56 decorado 20 30 modelo=ss_floor_4x4_01_dmg giro=0
+; pieza dec_57 decorado 21 30 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_58 decorado 21 29 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_59 decorado 21 28 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_60 decorado 21 27 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_61 decorado 20 27 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_62 decorado 19 27 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_63 decorado 19 26 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_64 decorado 19 25 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_65 decorado 19 24 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_66 decorado 19 23 modelo=ss_floor_4x4_01_alt giro=0
+; pieza dec_67 decorado 19 22 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_68 decorado 18 22 modelo=ss_floor_4x4_01_dmg giro=0
+; pieza dec_69 decorado 17 22 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_70 decorado 17 21 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_71 decorado 16 20 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_72 decorado 17 20 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_73 decorado 16 19 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_74 decorado 17 19 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_75 decorado 16 18 modelo=ss_floor_4x4_01_dmg giro=0
+; pieza dec_76 decorado 17 18 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_77 decorado 16 17 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_78 decorado 17 17 modelo=ss_floor_4x4_01_alt giro=0
+; pieza dec_79 decorado 16 4 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_80 decorado 17 4 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_81 decorado 16 3 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_82 decorado 17 3 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_83 decorado 16 2 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_84 decorado 17 2 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_85 decorado 16 1 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_86 decorado 17 1 modelo=ss_floor_4x4_01_alt giro=0
+; pieza dec_87 decorado 16 36 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_88 decorado 16 37 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_89 decorado 16 38 modelo=ss_floor_4x4_01_dmg giro=90
+; pieza dec_90 decorado 18 36 modelo=ss_floor_4x4_01_alt giro=90
+; pieza dec_91 decorado 18 37 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_92 decorado 18 38 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_93 decorado 16 62 modelo=ss_floor_4x4_01_alt giro=0
+; pieza dec_94 decorado 16 63 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_95 decorado 17 62 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_96 decorado 18 62 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_97 decorado 18 63 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_98 decorado 18 64 modelo=ss_floor_4x4_01_alt giro=0
+; pieza dec_99 decorado 18 56 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_100 decorado 19 56 modelo=ss_floor_4x4_01_alt giro=180
+; pieza dec_101 decorado 20 56 modelo=ss_floor_4x4_01_alt giro=0
+; pieza dec_102 decorado 21 56 modelo=ss_floor_4x4_01 giro=270
+; pieza dec_103 decorado 16 78 modelo=ss_floor_4x4_01_dmg giro=180
+; pieza dec_104 decorado 16 80 modelo=ss_floor_4x4_01 giro=90
+; pieza dec_105 decorado 16 81 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_106 decorado 16 82 modelo=ss_floor_4x4_01_dmg giro=270
+; pieza dec_107 decorado 18 78 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_108 decorado 18 79 modelo=ss_floor_4x4_01 giro=180
+; pieza dec_109 decorado 18 80 modelo=ss_floor_4x4_01 giro=0
+; pieza dec_110 decorado 18 82 modelo=ss_floor_4x4_01 giro=0
+; -- mojones de piedra a los lados del camino, a la entrada de cada sala --
+; pieza dec_111 decorado 17 76 modelo=ss_edge_stones_01 dx=-0.62 giro=120
+; pieza dec_112 decorado 17 76 modelo=ss_edge_stones_01 dx=0.62 giro=120
+; pieza dec_113 decorado 17 68 modelo=ss_edge_stones_01 dx=-0.62 giro=120
+; pieza dec_114 decorado 17 68 modelo=ss_edge_stones_01 dx=0.62 giro=0
+; pieza dec_115 decorado 17 60 modelo=ss_edge_stones_01 dx=-0.62 giro=210
+; pieza dec_116 decorado 17 60 modelo=ss_edge_stones_01 dx=0.62 giro=30
+; pieza dec_117 decorado 17 53 modelo=ss_edge_stones_01 dx=-0.62 giro=150
+; pieza dec_118 decorado 17 53 modelo=ss_edge_stones_01 dx=0.62 giro=60
+; pieza dec_119 decorado 17 42 modelo=ss_edge_stones_01 dx=-0.62 giro=120
+; pieza dec_120 decorado 17 42 modelo=ss_edge_stones_01 dx=0.62 giro=150
+; pieza dec_121 decorado 17 34 modelo=ss_edge_stones_01 dx=-0.62 giro=120
+; pieza dec_122 decorado 17 34 modelo=ss_edge_stones_01 dx=0.62 giro=210
 ; -- a mano --
 ; pieza arco_boca decorado 17 77 modelo=ss_arch_01
 ; pieza hiedra_boca decorado 16 78 modelo=ss_hangingivy_01 dz=-0.4
 ; pieza arco_santuario decorado 17 35 modelo=lost_shrinearch
 ; pieza cristal_santuario_a decorado 15 36 modelo=lost_crystal_blue_a giro=30
 ; pieza cristal_santuario_b decorado 19 36 modelo=lost_crystal_blue_b giro=200
+; pieza cristal_santuario_c decorado 13 39 modelo=lost_crystal_blue_b giro=110
+; pieza cristal_santuario_d decorado 21 39 modelo=lost_crystal_blue_a giro=290
 ; pieza cristal_linea_a decorado 15 62 modelo=lost_crystal_blue_a giro=80
 ; pieza cristal_linea_b decorado 19 62 modelo=lost_crystal_blue_b giro=250
 ; pieza cristal_linea_c decorado 17 61 modelo=lost_crystal_blue_a giro=160 dz=-0.3
-; pieza losas_sellos decorado 15 57 modelo=ss_floor_4x4_01_dmg
-; pieza losas_braseros decorado 15 73 modelo=ss_floor_4x4_01_dmg giro=90
-; pieza sillar_saeteras decorado 19 30 modelo=ss_stone_02 giro=40 dz=0.3
-; pieza cascote_saeteras decorado 19 24 modelo=ss_rubble_01 giro=120 dx=0.3
+; pieza cristal_linea_d decorado 13 66 modelo=lost_crystal_blue_b giro=20
+; pieza cristal_braseros decorado 12 72 modelo=lost_crystal_blue_a giro=45
+; pieza cristal_sellos_a decorado 22 54 modelo=lost_crystal_blue_b giro=300
+; pieza cristal_sellos_b decorado 12 59 modelo=lost_crystal_blue_a giro=140
+; pieza cristal_galeria_a decorado 16 45 modelo=lost_crystal_blue_a giro=60
+; pieza cristal_galeria_b decorado 16 50 modelo=lost_crystal_blue_b giro=220
+; pieza cristal_galeria_c decorado 22 46 modelo=lost_crystal_blue_a giro=310
+; pieza cristal_saeteras_a decorado 16 31 modelo=lost_crystal_blue_a giro=90
+; pieza cristal_saeteras_b decorado 22 28 modelo=lost_crystal_blue_b giro=270
+; pieza cristal_saeteras_c decorado 18 26 modelo=lost_crystal_blue_a giro=180
+; pieza cristal_despensa decorado 29 36 modelo=lost_crystal_blue_b giro=200
+; pieza cristal_ofrendas decorado 10 66 modelo=lost_crystal_blue_a giro=130
+; pieza cristal_boca decorado 18 78 modelo=lost_smallcrystals giro=40 dx=0.3
+; -- raíces gruesas, matas y rocas con musgo (bloquean su casilla; comprobado que no cierran ningún paso) --
+; pieza dec_123 decorado 13 61 modelo=lost_smallroot_a giro=105
+; pieza dec_124 decorado 29 37 modelo=lost_smallroot_a giro=15
+; pieza dec_125 decorado 18 75 modelo=lost_greentrees giro=345
+; pieza dec_126 decorado 15 69 modelo=lost_smallroot_d giro=0
+; pieza dec_127 decorado 21 46 modelo=lost_root_c giro=210
+; pieza dec_128 decorado 12 37 modelo=lost_smallroot_a giro=60
+; pieza dec_129 decorado 21 54 modelo=lost_smallroot_a giro=300
+; pieza dec_130 decorado 19 54 modelo=lost_bush giro=270
+; pieza dec_131 decorado 19 61 modelo=lost_bush giro=90
+; pieza dec_132 decorado 15 67 modelo=lost_smallroot_a giro=30
+; pieza dec_133 decorado 14 61 modelo=lost_root_c giro=60
+; pieza dec_134 decorado 18 54 modelo=lost_smallroot_a giro=180
+; pieza dec_135 decorado 21 59 modelo=lost_smallroot_a giro=180
+; pieza dec_136 decorado 21 69 modelo=lost_smallroot_d giro=105
+; pieza dec_137 decorado 21 75 modelo=lost_greentrees giro=345
+; pieza dec_138 decorado 16 75 modelo=lost_root_c giro=60
+; pieza dec_139 decorado 7 63 modelo=roca_musgosa giro=345
+; pieza dec_140 decorado 12 73 modelo=lost_bush giro=90
+; pieza dec_141 decorado 21 64 modelo=lost_bush giro=105
+; pieza dec_142 decorado 12 71 modelo=lost_smallroot_a giro=135
+; pieza dec_143 decorado 22 40 modelo=roca_musgosa giro=165
+; pieza dec_144 decorado 27 40 modelo=lost_root_c giro=315
+; pieza dec_145 decorado 18 59 modelo=lost_bush giro=285
+; pieza dec_146 decorado 18 61 modelo=lost_smallroot_a giro=315
+; pieza dec_147 decorado 15 54 modelo=lost_smallroot_a giro=345
+; pieza dec_148 decorado 14 75 modelo=lost_smallroot_a giro=225
+; pieza dec_149 decorado 18 77 modelo=lost_root_a giro=210
+; pieza dec_150 decorado 27 36 modelo=roca_musgosa giro=135
+; pieza dec_151 decorado 10 65 modelo=lost_smallroot_a giro=120
+; pieza dec_152 decorado 18 67 modelo=lost_greentrees giro=30
+; pieza dec_153 decorado 22 37 modelo=lost_root_c giro=135
+; pieza dec_154 decorado 20 46 modelo=lost_root_a giro=45
+; pieza dec_155 decorado 19 46 modelo=lost_greentrees giro=285
+; pieza dec_156 decorado 22 39 modelo=lost_smallroot_d giro=75
+; pieza dec_157 decorado 22 69 modelo=lost_root_c giro=45
+; pieza dec_158 decorado 22 58 modelo=lost_root_a giro=150
+; pieza dec_159 decorado 12 55 modelo=lost_smallroot_d giro=180
+; pieza dec_160 decorado 21 61 modelo=roca_musgosa giro=105
+; pieza dec_161 decorado 15 59 modelo=lost_greentrees giro=120
+; pieza dec_162 decorado 21 41 modelo=lost_root_a giro=330
+; pieza dec_163 decorado 16 59 modelo=lost_smallroot_a giro=225
+; pieza dec_164 decorado 15 41 modelo=lost_root_c giro=45
+; pieza dec_165 decorado 19 59 modelo=lost_root_a giro=195
+; pieza dec_166 decorado 28 40 modelo=lost_root_a giro=165
+; pieza dec_167 decorado 13 62 modelo=lost_root_c giro=135
+; pieza dec_168 decorado 12 36 modelo=lost_root_a giro=90
+; -- vegetación, flores, plantas que brillan y restos de ruina (no bloquean) --
+; pieza dec_169 decorado 16 1 modelo=lost_roundleaf_cluster giro=120 dx=-0.42 dz=-0.05 escala=1.52
+; pieza dec_170 decorado 16 2 modelo=lost_groundcover_a giro=300 dx=-0.42 dz=0.13 escala=1.83
+; pieza dec_171 decorado 17 2 modelo=lost_groundcover_b giro=285 dx=-0.42 dz=-0.20 escala=1.61
+; pieza dec_172 decorado 16 4 modelo=lost_groundcover_a giro=30 dx=0.42 dz=0.20 escala=1.89
+; pieza dec_173 decorado 17 4 modelo=lost_groundcover_a giro=135 dx=-0.42 dz=-0.07 escala=1.84
+; pieza dec_174 decorado 16 17 modelo=lost_roundleaf_cluster giro=165 dx=-0.42 dz=-0.03 escala=1.45
+; pieza dec_175 decorado 17 17 modelo=lost_groundcover_b giro=120 dx=-0.42 dz=0.25 escala=1.86
+; pieza dec_176 decorado 16 18 modelo=lost_groundcover_a giro=315 dx=-0.42 dz=0.28 escala=1.80
+; pieza dec_177 decorado 16 19 modelo=lost_clover_cluster giro=255 dx=0.42 dz=-0.30 escala=1.89
+; pieza dec_178 decorado 17 19 modelo=lost_groundcover_b giro=30 dx=-0.42 dz=-0.08 escala=1.48
+; pieza dec_179 decorado 16 20 modelo=lost_groundcover_a giro=240 dx=0.42 dz=-0.12 escala=1.70
+; pieza dec_180 decorado 17 22 modelo=lost_roundleaf_cluster giro=210 dx=-0.42 dz=0.15 escala=1.82
+; pieza dec_181 decorado 18 22 modelo=lost_roundleaf_cluster giro=150 dx=-0.05 dz=-0.42 escala=1.89
+; pieza dec_182 decorado 19 23 modelo=lost_clover_cluster giro=90 dx=-0.42 dz=0.26 escala=1.34
+; pieza dec_183 decorado 19 24 modelo=lost_groundcover_a giro=105 dx=0.42 dz=-0.12 escala=1.34
+; pieza dec_184 decorado 21 25 modelo=lost_violetflowercluster giro=225 dx=-0.31 dz=-0.30 escala=2.37
+; pieza dec_185 decorado 21 26 modelo=lost_largegroundplant giro=330 dx=0.24 dz=-0.33 escala=1.79
+; pieza dec_186 decorado 21 27 modelo=lost_clover_cluster giro=300 dx=-0.42 dz=0.22 escala=1.30
+; pieza dec_187 decorado 17 28 modelo=lost_roundleaf_cluster giro=105 dx=-0.42 dz=-0.07 escala=1.67
+; pieza dec_188 decorado 22 28 modelo=lost_flowers_a giro=150 dx=0.30 dz=-0.18 escala=2.38
+; pieza dec_189 decorado 18 30 modelo=lost_groundcover_a giro=255 dx=0.15 dz=0.42 escala=1.42
+; pieza dec_190 decorado 16 31 modelo=lost_spiral_plant giro=180 dx=-0.33 dz=0.25 escala=1.43
+; pieza dec_191 decorado 17 33 modelo=lost_clover_cluster giro=150 dx=-0.42 dz=-0.02 escala=1.45
+; pieza dec_192 decorado 13 35 modelo=lost_roundleaf_cluster giro=240 dx=-0.23 dz=-0.08 escala=0.93
+; pieza dec_193 decorado 13 35 modelo=tronco_musgoso giro=300 dx=-0.31 dz=0.03 escala=1.16
+; pieza dec_194 decorado 13 35 modelo=lost_smallcrystals giro=105 dx=0.02 dz=0.23 escala=1.20
+; pieza dec_195 decorado 14 35 modelo=lost_roundleaf_cluster giro=45 dx=0.01 dz=-0.20 escala=1.02
+; pieza dec_196 decorado 14 35 modelo=lost_fern_a giro=195 dx=0.12 dz=-0.06 escala=0.98
+; pieza dec_197 decorado 14 35 modelo=lost_glowingplant_c giro=15 dx=0.21 dz=-0.11 escala=1.11
+; pieza dec_198 decorado 15 35 modelo=lost_largegroundplant giro=255 dx=0.09 dz=0.20 escala=1.37
+; pieza dec_199 decorado 15 35 modelo=lost_fern_a giro=315 dx=-0.00 dz=0.14 escala=1.02
+; pieza dec_200 decorado 16 35 modelo=lost_fern_a giro=75 dx=-0.05 dz=-0.08 escala=1.05
+; pieza dec_201 decorado 16 35 modelo=lost_fern_a giro=270 dx=-0.14 dz=0.30 escala=0.98
+; pieza dec_202 decorado 17 35 modelo=lost_groundcover_a giro=315 dx=0.05 dz=-0.42 escala=1.47
+; pieza dec_203 decorado 18 35 modelo=helechos_cueva giro=180 dx=0.07 dz=-0.24 escala=1.12
+; pieza dec_204 decorado 18 35 modelo=lost_groundcover_a giro=270 dx=0.08 dz=-0.06 escala=1.93
+; pieza dec_205 decorado 18 35 modelo=ss_stone_03 giro=120 dx=-0.23 dz=0.05 escala=1.71
+; pieza dec_206 decorado 19 35 modelo=helechos_cueva giro=225 dx=0.22 dz=-0.33 escala=1.12
+; pieza dec_207 decorado 19 35 modelo=helechos_cueva giro=345 dx=-0.12 dz=0.24 escala=0.96
+; pieza dec_208 decorado 20 35 modelo=lost_roundleaf_cluster giro=285 dx=-0.07 dz=0.10 escala=1.03
+; pieza dec_209 decorado 20 35 modelo=lost_clover_cluster giro=0 dx=0.12 dz=-0.06 escala=0.94
+; pieza dec_210 decorado 21 35 modelo=helechos_cueva giro=255 dx=0.20 dz=0.06 escala=0.92
+; pieza dec_211 decorado 21 35 modelo=helechos_cueva giro=150 dx=-0.14 dz=0.31 escala=1.09
+; pieza dec_212 decorado 13 36 modelo=lost_clover_cluster giro=330 dx=0.32 dz=0.19 escala=1.10
+; pieza dec_213 decorado 14 36 modelo=raices_musgo giro=240 dx=-0.12 dz=-0.03 escala=0.97
+; pieza dec_214 decorado 15 36 modelo=lost_fern_a giro=150 dx=-0.21 dz=-0.29 escala=1.08
+; pieza dec_215 decorado 16 36 modelo=lost_groundcover_b giro=0 dx=-0.14 dz=-0.42 escala=1.34
+; pieza dec_216 decorado 18 36 modelo=lost_roundleaf_cluster giro=150 dx=-0.13 dz=-0.42 escala=1.56
+; pieza dec_217 decorado 19 36 modelo=lost_largegroundplant giro=285 dx=-0.11 dz=-0.22 escala=1.56
+; pieza dec_218 decorado 20 36 modelo=helechos_cueva giro=75 dx=-0.31 dz=0.30 escala=0.90
+; pieza dec_219 decorado 22 36 modelo=lost_fern_a giro=300 dx=-0.20 dz=0.15 escala=0.98
+; pieza dec_220 decorado 22 36 modelo=lost_roundleaf_cluster giro=60 dx=0.25 dz=0.08 escala=1.01
+; pieza dec_221 decorado 25 36 modelo=lost_root_d giro=90 dx=-0.16 dz=0.07 escala=1.18
+; pieza dec_222 decorado 25 36 modelo=lost_fern_a giro=135 dx=0.30 dz=-0.23 escala=0.94
+; pieza dec_223 decorado 28 36 modelo=lost_roundleaf_cluster giro=300 dx=-0.24 dz=0.14 escala=1.02
+; pieza dec_224 decorado 28 36 modelo=tronco_musgoso giro=120 dx=-0.15 dz=0.27 escala=1.04
+; pieza dec_225 decorado 13 37 modelo=lost_roundleaf_cluster giro=30 dx=-0.10 dz=-0.11 escala=1.09
+; pieza dec_226 decorado 13 37 modelo=lost_glowingplant_b giro=300 dx=-0.30 dz=-0.17 escala=1.03
+; pieza dec_227 decorado 14 37 modelo=lost_fern_a giro=105 dx=0.33 dz=-0.23 escala=1.17
+; pieza dec_228 decorado 14 37 modelo=lost_clover_cluster giro=270 dx=-0.09 dz=0.16 escala=1.00
+; pieza dec_229 decorado 19 37 modelo=lost_groundcover_b giro=255 dx=0.22 dz=0.10 escala=2.39
+; pieza dec_230 decorado 19 37 modelo=raices_musgo giro=30 dx=-0.22 dz=-0.00 escala=1.05
+; pieza dec_231 decorado 20 37 modelo=helechos_cueva giro=165 dx=0.24 dz=-0.28 escala=1.20
+; pieza dec_232 decorado 20 37 modelo=ss_stone_01 giro=90 dx=0.24 dz=-0.33 escala=1.66
+; pieza dec_233 decorado 21 37 modelo=lost_clover_cluster giro=45 dx=0.10 dz=0.17 escala=1.19
+; pieza dec_234 decorado 25 37 modelo=lost_clover_cluster giro=135 dx=0.10 dz=-0.05 escala=1.03
+; pieza dec_235 decorado 25 37 modelo=lost_groundcover_b giro=15 dx=0.21 dz=0.13 escala=2.22
+; pieza dec_236 decorado 25 37 modelo=lost_glowingplant_c giro=90 dx=0.27 dz=0.19 escala=0.94
+; pieza dec_237 decorado 26 37 modelo=helechos_cueva giro=195 dx=-0.05 dz=-0.05 escala=1.07
+; pieza dec_238 decorado 26 37 modelo=lost_clover_cluster giro=210 dx=0.33 dz=0.29 escala=1.14
+; pieza dec_239 decorado 26 37 modelo=lost_flowers_a giro=300 dx=0.33 dz=0.14 escala=2.19
+; pieza dec_240 decorado 26 37 modelo=lost_singlecrystal_blue_d giro=45 dx=0.15 dz=-0.20 escala=1.11
+; pieza dec_241 decorado 27 37 modelo=lost_root_d giro=225 dx=0.27 dz=-0.34 escala=0.91
+; pieza dec_242 decorado 27 37 modelo=lost_largegroundplant giro=105 dx=0.30 dz=-0.31 escala=1.79
+; pieza dec_243 decorado 28 37 modelo=lost_root_d giro=195 dx=-0.15 dz=-0.08 escala=1.08
+; pieza dec_244 decorado 12 38 modelo=tronco_musgoso giro=60 dx=-0.20 dz=-0.32 escala=1.15
+; pieza dec_245 decorado 12 38 modelo=lost_roundleaf_cluster giro=120 dx=0.25 dz=-0.09 escala=1.13
+; pieza dec_246 decorado 13 38 modelo=lost_clover_cluster giro=240 dx=-0.03 dz=-0.10 escala=0.98
+; pieza dec_247 decorado 14 38 modelo=lost_fern_a giro=75 dx=0.16 dz=0.05 escala=1.02
+; pieza dec_248 decorado 14 38 modelo=lost_clover_cluster giro=330 dx=0.08 dz=0.12 escala=0.98
+; pieza dec_249 decorado 15 38 modelo=tronco_musgoso giro=180 dx=0.13 dz=-0.33 escala=1.04
+; pieza dec_250 decorado 15 38 modelo=lost_fern_a giro=255 dx=-0.01 dz=-0.29 escala=1.13
+; pieza dec_251 decorado 17 38 modelo=lost_clover_cluster giro=270 dx=-0.00 dz=0.42 escala=1.47
+; pieza dec_252 decorado 22 38 modelo=lost_flowers_a giro=165 dx=-0.12 dz=-0.30 escala=2.55
+; pieza dec_253 decorado 23 38 modelo=lost_clover_cluster giro=345 dx=0.16 dz=-0.01 escala=1.17
+; pieza dec_254 decorado 23 38 modelo=lost_largegroundplant giro=225 dx=-0.24 dz=0.02 escala=1.42
+; pieza dec_255 decorado 23 38 modelo=lost_spiral_plant giro=285 dx=0.32 dz=0.13 escala=1.67
+; pieza dec_256 decorado 24 38 modelo=lost_clover_cluster giro=150 dx=0.13 dz=-0.26 escala=1.15
+; pieza dec_257 decorado 24 38 modelo=lost_roundleaf_cluster giro=315 dx=-0.28 dz=0.31 escala=0.95
+; pieza dec_258 decorado 24 38 modelo=lost_largegroundplant giro=255 dx=0.27 dz=0.19 escala=1.77
+; pieza dec_259 decorado 25 38 modelo=lost_violetflowercluster giro=330 dx=-0.05 dz=-0.19 escala=2.24
+; pieza dec_260 decorado 25 38 modelo=lost_largegroundplant giro=330 dx=-0.17 dz=-0.19 escala=1.35
+; pieza dec_261 decorado 25 38 modelo=helechos_cueva giro=330 dx=0.23 dz=0.18 escala=0.99
+; pieza dec_262 decorado 26 38 modelo=lost_largegroundplant giro=345 dx=0.04 dz=-0.26 escala=1.68
+; pieza dec_263 decorado 26 38 modelo=raices_musgo giro=135 dx=0.19 dz=-0.17 escala=1.18
+; pieza dec_264 decorado 26 38 modelo=lost_largegroundplant giro=90 dx=-0.09 dz=-0.06 escala=1.37
+; pieza dec_265 decorado 26 38 modelo=lost_glowingplant_c giro=60 dx=0.07 dz=0.24 escala=1.14
+; pieza dec_266 decorado 27 38 modelo=lost_root_d giro=15 dx=0.33 dz=0.25 escala=1.14
+; pieza dec_267 decorado 27 38 modelo=helechos_cueva giro=255 dx=0.08 dz=0.07 escala=1.07
+; pieza dec_268 decorado 27 38 modelo=lost_largegroundplant giro=75 dx=0.22 dz=-0.31 escala=1.46
+; pieza dec_269 decorado 27 38 modelo=lost_glowingplant_b giro=240 dx=0.18 dz=-0.26 escala=1.02
+; pieza dec_270 decorado 29 38 modelo=lost_largegroundplant giro=180 dx=-0.17 dz=0.27 escala=1.36
+; pieza dec_271 decorado 29 38 modelo=lost_root_d giro=165 dx=0.07 dz=-0.08 escala=1.12
+; pieza dec_272 decorado 12 39 modelo=lost_groundcover_a giro=45 dx=-0.26 dz=0.29 escala=2.11
+; pieza dec_273 decorado 12 39 modelo=lost_roundleaf_cluster giro=75 dx=0.22 dz=0.20 escala=1.09
+; pieza dec_274 decorado 12 39 modelo=lost_glowingplant_c giro=285 dx=-0.26 dz=-0.24 escala=0.91
+; pieza dec_275 decorado 12 39 modelo=ss_rubble_01 giro=270 dx=-0.28 dz=0.03 escala=1.06
+; pieza dec_276 decorado 13 39 modelo=lost_violetflowercluster giro=120 dx=0.15 dz=-0.19 escala=2.69
+; pieza dec_277 decorado 14 39 modelo=lost_fern_a giro=30 dx=-0.20 dz=-0.20 escala=0.97
+; pieza dec_278 decorado 15 39 modelo=lost_groundcover_a giro=15 dx=0.32 dz=0.26 escala=1.83
+; pieza dec_279 decorado 15 39 modelo=lost_groundcover_b giro=315 dx=0.18 dz=-0.09 escala=1.93
+; pieza dec_280 decorado 16 39 modelo=lost_groundcover_b giro=300 dx=0.32 dz=0.07 escala=1.84
+; pieza dec_281 decorado 16 39 modelo=raices_musgo giro=270 dx=-0.17 dz=0.19 escala=1.06
+; pieza dec_282 decorado 17 39 modelo=lost_groundcover_a giro=150 dx=-0.10 dz=0.42 escala=1.69
+; pieza dec_283 decorado 18 39 modelo=tronco_musgoso giro=195 dx=0.30 dz=0.27 escala=1.19
+; pieza dec_284 decorado 19 39 modelo=lost_roundleaf_cluster giro=300 dx=-0.01 dz=-0.12 escala=1.10
+; pieza dec_285 decorado 21 39 modelo=lost_flowers_a giro=0 dx=0.17 dz=0.22 escala=1.99
+; pieza dec_286 decorado 27 39 modelo=lost_groundcover_a giro=300 dx=0.18 dz=-0.32 escala=2.39
+; pieza dec_287 decorado 27 39 modelo=lost_clover_cluster giro=315 dx=-0.29 dz=-0.30 escala=0.95
+; pieza dec_288 decorado 27 39 modelo=tronco_musgoso giro=45 dx=-0.09 dz=-0.30 escala=1.03
+; pieza dec_289 decorado 27 39 modelo=lost_singlecrystal_blue_d giro=120 dx=-0.04 dz=0.00 escala=0.91
+; pieza dec_290 decorado 28 39 modelo=lost_violetflowercluster giro=30 dx=0.21 dz=0.06 escala=2.83
+; pieza dec_291 decorado 28 39 modelo=lost_flowers_a giro=195 dx=0.22 dz=0.20 escala=2.26
+; pieza dec_292 decorado 28 39 modelo=lost_roundleaf_cluster giro=225 dx=-0.12 dz=-0.03 escala=1.02
+; pieza dec_293 decorado 29 39 modelo=helechos_cueva giro=60 dx=0.23 dz=0.08 escala=1.08
+; pieza dec_294 decorado 29 39 modelo=lost_roundleaf_cluster giro=165 dx=-0.13 dz=-0.14 escala=0.93
+; pieza dec_295 decorado 12 40 modelo=helechos_cueva giro=315 dx=-0.24 dz=-0.02 escala=1.15
+; pieza dec_296 decorado 12 40 modelo=helechos_cueva giro=30 dx=0.14 dz=0.09 escala=0.94
+; pieza dec_297 decorado 13 40 modelo=tronco_musgoso giro=345 dx=-0.18 dz=0.09 escala=0.99
+; pieza dec_298 decorado 14 40 modelo=lost_clover_cluster giro=255 dx=0.20 dz=0.06 escala=1.06
+; pieza dec_299 decorado 15 40 modelo=lost_largegroundplant giro=45 dx=-0.26 dz=0.23 escala=1.72
+; pieza dec_300 decorado 15 40 modelo=lost_largegroundplant giro=285 dx=0.22 dz=-0.23 escala=1.58
+; pieza dec_301 decorado 16 40 modelo=ss_rubble_01 giro=345 dx=-0.31 dz=-0.32 escala=0.92
+; pieza dec_302 decorado 18 40 modelo=helechos_cueva giro=225 dx=-0.29 dz=-0.11 escala=1.08
+; pieza dec_303 decorado 19 40 modelo=lost_roundleaf_cluster giro=30 dx=0.19 dz=-0.30 escala=1.07
+; pieza dec_304 decorado 19 40 modelo=lost_fern_a giro=330 dx=0.24 dz=-0.12 escala=1.01
+; pieza dec_305 decorado 20 40 modelo=helechos_cueva giro=90 dx=0.26 dz=-0.10 escala=1.01
+; pieza dec_306 decorado 20 40 modelo=helechos_cueva giro=285 dx=0.29 dz=0.16 escala=1.11
+; pieza dec_307 decorado 21 40 modelo=raices_musgo giro=0 dx=-0.10 dz=0.34 escala=1.04
+; pieza dec_308 decorado 21 40 modelo=raices_musgo giro=285 dx=-0.14 dz=0.10 escala=0.98
+; pieza dec_309 decorado 13 41 modelo=raices_musgo giro=210 dx=-0.12 dz=-0.08 escala=0.99
+; pieza dec_310 decorado 13 41 modelo=helechos_cueva giro=15 dx=0.15 dz=-0.20 escala=0.92
+; pieza dec_311 decorado 14 41 modelo=helechos_cueva giro=210 dx=-0.21 dz=0.25 escala=1.11
+; pieza dec_312 decorado 14 41 modelo=lost_clover_cluster giro=75 dx=0.19 dz=0.13 escala=1.00
+; pieza dec_313 decorado 16 41 modelo=lost_groundcover_a giro=15 dx=-0.21 dz=-0.01 escala=2.30
+; pieza dec_314 decorado 16 41 modelo=lost_groundcover_a giro=165 dx=-0.09 dz=-0.22 escala=2.37
+; pieza dec_315 decorado 18 41 modelo=lost_fern_a giro=330 dx=-0.19 dz=-0.31 escala=1.19
+; pieza dec_316 decorado 18 41 modelo=lost_roundleaf_cluster giro=345 dx=0.18 dz=-0.28 escala=1.04
+; pieza dec_317 decorado 19 41 modelo=lost_clover_cluster giro=330 dx=0.29 dz=0.08 escala=1.14
+; pieza dec_318 decorado 19 41 modelo=lost_roundleaf_cluster giro=345 dx=-0.03 dz=0.25 escala=1.07
+; pieza dec_319 decorado 19 41 modelo=lost_glowingplant_b giro=195 dx=-0.17 dz=0.30 escala=0.95
+; pieza dec_320 decorado 20 41 modelo=lost_largegroundplant giro=195 dx=0.30 dz=0.28 escala=1.38
+; pieza dec_321 decorado 20 41 modelo=helechos_cueva giro=330 dx=0.14 dz=0.20 escala=0.99
+; pieza dec_322 decorado 22 46 modelo=lost_spiral_plant giro=105 dx=-0.03 dz=-0.13 escala=1.34
+; pieza dec_323 decorado 22 46 modelo=lost_largegroundplant giro=105 dx=0.03 dz=-0.14 escala=1.60
+; pieza dec_324 decorado 18 47 modelo=lost_groundcover_b giro=330 dx=-0.12 dz=0.19 escala=2.27
+; pieza dec_325 decorado 18 47 modelo=lost_groundcover_a giro=345 dx=-0.02 dz=-0.30 escala=2.26
+; pieza dec_326 decorado 18 47 modelo=helechos_cueva giro=225 dx=0.13 dz=0.21 escala=1.07
+; pieza dec_327 decorado 19 47 modelo=lost_violetflowercluster giro=300 dx=-0.10 dz=0.13 escala=2.48
+; pieza dec_328 decorado 19 47 modelo=lost_clover_cluster giro=105 dx=0.21 dz=-0.17 escala=1.04
+; pieza dec_329 decorado 19 47 modelo=lost_spiral_plant giro=225 dx=-0.10 dz=0.26 escala=1.57
+; pieza dec_330 decorado 22 47 modelo=lost_roundleaf_cluster giro=210 dx=0.30 dz=-0.16 escala=1.14
+; pieza dec_331 decorado 22 47 modelo=lost_spiral_plant giro=315 dx=-0.26 dz=0.30 escala=1.30
+; pieza dec_332 decorado 22 47 modelo=lost_flowers_a giro=30 dx=0.27 dz=-0.34 escala=2.62
+; pieza dec_333 decorado 22 47 modelo=lost_singlecrystal_blue_d giro=15 dx=0.05 dz=0.03 escala=1.08
+; pieza dec_334 decorado 17 48 modelo=lost_roundleaf_cluster giro=255 dx=-0.42 dz=0.03 escala=1.68
+; pieza dec_335 decorado 19 48 modelo=lost_violetflowercluster giro=315 dx=0.22 dz=0.29 escala=2.59
+; pieza dec_336 decorado 19 48 modelo=lost_groundcover_a giro=315 dx=0.22 dz=-0.10 escala=2.30
+; pieza dec_337 decorado 19 48 modelo=lost_flowers_a giro=45 dx=-0.34 dz=-0.05 escala=2.61
+; pieza dec_338 decorado 19 48 modelo=lost_smallcrystals giro=270 dx=0.04 dz=-0.25 escala=0.95
+; pieza dec_339 decorado 22 48 modelo=lost_flowers_a giro=180 dx=-0.34 dz=-0.21 escala=2.28
+; pieza dec_340 decorado 22 48 modelo=lost_flowers_a giro=165 dx=-0.15 dz=-0.04 escala=2.21
+; pieza dec_341 decorado 22 48 modelo=lost_root_d giro=270 dx=-0.00 dz=0.06 escala=1.06
+; pieza dec_342 decorado 17 49 modelo=lost_groundcover_b giro=300 dx=0.42 dz=0.25 escala=1.43
+; pieza dec_343 decorado 19 49 modelo=lost_fern_a giro=225 dx=0.09 dz=0.28 escala=1.05
+; pieza dec_344 decorado 19 49 modelo=lost_largegroundplant giro=180 dx=0.16 dz=-0.17 escala=1.50
+; pieza dec_345 decorado 19 49 modelo=lost_spiral_plant giro=165 dx=0.08 dz=0.13 escala=1.50
+; pieza dec_346 decorado 19 49 modelo=lost_singlecrystal_blue_d giro=180 dx=-0.12 dz=-0.13 escala=0.97
+; pieza dec_347 decorado 20 49 modelo=lost_clover_cluster giro=315 dx=0.01 dz=0.19 escala=0.98
+; pieza dec_348 decorado 20 49 modelo=tronco_musgoso giro=210 dx=-0.22 dz=-0.33 escala=1.16
+; pieza dec_349 decorado 20 49 modelo=lost_groundcover_b giro=315 dx=-0.05 dz=-0.12 escala=2.07
+; pieza dec_350 decorado 21 49 modelo=helechos_cueva giro=120 dx=-0.12 dz=-0.05 escala=1.10
+; pieza dec_351 decorado 21 49 modelo=lost_root_d giro=225 dx=-0.07 dz=-0.15 escala=1.12
+; pieza dec_352 decorado 22 49 modelo=lost_fern_a giro=180 dx=0.12 dz=0.31 escala=1.09
+; pieza dec_353 decorado 22 49 modelo=lost_violetflowercluster giro=45 dx=0.01 dz=-0.03 escala=2.23
+; pieza dec_354 decorado 22 49 modelo=lost_largegroundplant giro=0 dx=0.27 dz=0.26 escala=1.66
+; pieza dec_355 decorado 16 50 modelo=lost_groundcover_a giro=15 dx=0.16 dz=0.30 escala=2.21
+; pieza dec_356 decorado 17 50 modelo=lost_groundcover_a giro=285 dx=-0.09 dz=-0.11 escala=1.80
+; pieza dec_357 decorado 17 51 modelo=lost_groundcover_b giro=195 dx=-0.42 dz=0.01 escala=1.51
+; pieza dec_358 decorado 13 54 modelo=lost_groundcover_a giro=285 dx=-0.21 dz=0.21 escala=2.13
+; pieza dec_359 decorado 13 54 modelo=lost_roundleaf_cluster giro=60 dx=-0.26 dz=0.27 escala=1.18
+; pieza dec_360 decorado 14 54 modelo=lost_clover_cluster giro=240 dx=0.26 dz=0.03 escala=1.01
+; pieza dec_361 decorado 14 54 modelo=lost_groundcover_b giro=150 dx=0.05 dz=-0.24 escala=2.14
+; pieza dec_362 decorado 16 54 modelo=tronco_musgoso giro=105 dx=-0.34 dz=0.33 escala=0.96
+; pieza dec_363 decorado 16 54 modelo=lost_groundcover_a giro=60 dx=0.26 dz=0.02 escala=2.16
+; pieza dec_364 decorado 20 54 modelo=lost_root_d giro=45 dx=-0.19 dz=0.10 escala=0.96
+; pieza dec_365 decorado 20 54 modelo=raices_musgo giro=225 dx=0.03 dz=-0.00 escala=1.02
+; pieza dec_366 decorado 13 55 modelo=lost_fern_a giro=240 dx=-0.00 dz=0.03 escala=1.18
+; pieza dec_367 decorado 13 55 modelo=lost_roundleaf_cluster giro=315 dx=0.26 dz=0.17 escala=0.99
+; pieza dec_368 decorado 14 55 modelo=lost_fern_a giro=60 dx=0.02 dz=0.05 escala=1.01
+; pieza dec_369 decorado 15 55 modelo=lost_fern_a giro=270 dx=-0.24 dz=-0.12 escala=1.08
+; pieza dec_370 decorado 16 55 modelo=lost_groundcover_b giro=45 dx=0.06 dz=0.08 escala=2.10
+; pieza dec_371 decorado 18 55 modelo=lost_groundcover_a giro=165 dx=-0.19 dz=-0.24 escala=1.96
+; pieza dec_372 decorado 19 55 modelo=helechos_cueva giro=0 dx=-0.18 dz=-0.19 escala=1.18
+; pieza dec_373 decorado 19 55 modelo=tronco_musgoso giro=135 dx=0.14 dz=-0.32 escala=1.17
+; pieza dec_374 decorado 20 55 modelo=helechos_cueva giro=60 dx=0.12 dz=-0.02 escala=1.11
+; pieza dec_375 decorado 22 55 modelo=lost_roundleaf_cluster giro=45 dx=0.24 dz=0.20 escala=1.12
+; pieza dec_376 decorado 22 55 modelo=lost_roundleaf_cluster giro=180 dx=-0.30 dz=-0.25 escala=0.94
+; pieza dec_377 decorado 12 56 modelo=lost_fern_a giro=285 dx=0.21 dz=-0.24 escala=0.96
+; pieza dec_378 decorado 12 56 modelo=lost_flowers_a giro=300 dx=0.28 dz=0.17 escala=2.41
+; pieza dec_379 decorado 12 56 modelo=lost_largegroundplant giro=30 dx=0.28 dz=0.02 escala=1.45
+; pieza dec_380 decorado 13 56 modelo=lost_flowers_a giro=90 dx=0.07 dz=0.21 escala=2.09
+; pieza dec_381 decorado 13 56 modelo=helechos_cueva giro=255 dx=0.27 dz=-0.05 escala=0.93
+; pieza dec_382 decorado 13 56 modelo=tronco_musgoso giro=30 dx=0.02 dz=0.09 escala=1.13
+; pieza dec_383 decorado 13 56 modelo=lost_smallcrystals giro=135 dx=-0.26 dz=-0.07 escala=1.14
+; pieza dec_384 decorado 14 56 modelo=lost_violetflowercluster giro=225 dx=0.30 dz=-0.26 escala=2.30
+; pieza dec_385 decorado 14 56 modelo=lost_groundcover_b giro=135 dx=-0.25 dz=0.31 escala=2.34
+; pieza dec_386 decorado 14 56 modelo=lost_roundleaf_cluster giro=45 dx=0.10 dz=0.14 escala=1.10
+; pieza dec_387 decorado 14 56 modelo=lost_glowingplant_b giro=345 dx=-0.33 dz=0.30 escala=0.94
+; pieza dec_388 decorado 15 56 modelo=lost_spiral_plant giro=225 dx=-0.12 dz=0.10 escala=1.27
+; pieza dec_389 decorado 15 56 modelo=lost_flowers_a giro=300 dx=-0.00 dz=0.21 escala=2.14
+; pieza dec_390 decorado 15 56 modelo=lost_violetflowercluster giro=60 dx=0.34 dz=0.21 escala=2.70
+; pieza dec_391 decorado 15 56 modelo=lost_glowingplant_c giro=15 dx=0.03 dz=0.31 escala=1.16
+; pieza dec_392 decorado 16 56 modelo=lost_violetflowercluster giro=300 dx=-0.19 dz=-0.17 escala=2.23
+; pieza dec_393 decorado 18 56 modelo=lost_roundleaf_cluster giro=165 dx=0.29 dz=0.42 escala=1.37
+; pieza dec_394 decorado 22 56 modelo=lost_groundcover_a giro=105 dx=-0.24 dz=0.14 escala=1.89
+; pieza dec_395 decorado 12 57 modelo=lost_groundcover_a giro=255 dx=-0.10 dz=-0.29 escala=2.30
+; pieza dec_396 decorado 12 57 modelo=lost_clover_cluster giro=285 dx=-0.30 dz=-0.15 escala=1.15
+; pieza dec_397 decorado 12 57 modelo=lost_fern_a giro=45 dx=-0.27 dz=-0.22 escala=1.04
+; pieza dec_398 decorado 13 57 modelo=lost_flowers_a giro=330 dx=-0.16 dz=0.14 escala=2.37
+; pieza dec_399 decorado 13 57 modelo=lost_violetflowercluster giro=255 dx=-0.28 dz=0.30 escala=2.60
+; pieza dec_400 decorado 13 57 modelo=lost_largegroundplant giro=45 dx=0.12 dz=0.03 escala=1.79
+; pieza dec_401 decorado 13 57 modelo=lost_smallcrystals giro=270 dx=-0.26 dz=-0.24 escala=1.14
+; pieza dec_402 decorado 14 57 modelo=lost_largegroundplant giro=240 dx=0.14 dz=-0.30 escala=1.47
+; pieza dec_403 decorado 14 57 modelo=lost_spiral_plant giro=315 dx=0.02 dz=0.32 escala=1.35
+; pieza dec_404 decorado 14 57 modelo=lost_groundcover_b giro=345 dx=0.13 dz=-0.16 escala=2.21
+; pieza dec_405 decorado 15 57 modelo=lost_spiral_plant giro=165 dx=-0.16 dz=0.23 escala=1.45
+; pieza dec_406 decorado 15 57 modelo=lost_violetflowercluster giro=195 dx=-0.04 dz=-0.07 escala=2.43
+; pieza dec_407 decorado 16 57 modelo=helechos_cueva giro=225 dx=0.17 dz=-0.23 escala=1.15
+; pieza dec_408 decorado 16 57 modelo=lost_violetflowercluster giro=330 dx=0.01 dz=-0.34 escala=2.77
+; pieza dec_409 decorado 16 57 modelo=lost_violetflowercluster giro=210 dx=0.01 dz=-0.01 escala=2.18
+; pieza dec_410 decorado 17 57 modelo=lost_groundcover_a giro=135 dx=0.06 dz=-0.42 escala=1.88
+; pieza dec_411 decorado 18 57 modelo=lost_clover_cluster giro=255 dx=0.19 dz=-0.19 escala=0.91
+; pieza dec_412 decorado 19 57 modelo=tronco_musgoso giro=75 dx=-0.24 dz=0.00 escala=1.17
+; pieza dec_413 decorado 20 57 modelo=raices_musgo giro=30 dx=0.13 dz=0.06 escala=1.00
+; pieza dec_414 decorado 21 57 modelo=lost_clover_cluster giro=135 dx=0.33 dz=0.14 escala=1.01
+; pieza dec_415 decorado 21 57 modelo=lost_roundleaf_cluster giro=255 dx=-0.20 dz=-0.17 escala=1.15
+; pieza dec_416 decorado 22 57 modelo=lost_clover_cluster giro=195 dx=0.19 dz=-0.11 escala=0.94
+; pieza dec_417 decorado 22 57 modelo=lost_fern_a giro=255 dx=0.19 dz=-0.04 escala=1.00
+; pieza dec_418 decorado 12 58 modelo=lost_clover_cluster giro=90 dx=0.19 dz=0.25 escala=0.96
+; pieza dec_419 decorado 12 58 modelo=lost_violetflowercluster giro=165 dx=-0.03 dz=-0.22 escala=2.38
+; pieza dec_420 decorado 12 58 modelo=lost_spiral_plant giro=90 dx=0.19 dz=-0.30 escala=1.35
+; pieza dec_421 decorado 12 58 modelo=lost_glowingplant_c giro=15 dx=-0.11 dz=-0.28 escala=1.18
+; pieza dec_422 decorado 15 58 modelo=lost_fern_a giro=225 dx=0.27 dz=-0.16 escala=0.99
+; pieza dec_423 decorado 15 58 modelo=lost_largegroundplant giro=60 dx=-0.00 dz=-0.21 escala=1.74
+; pieza dec_424 decorado 15 58 modelo=lost_roundleaf_cluster giro=15 dx=-0.31 dz=0.13 escala=0.99
+; pieza dec_425 decorado 15 58 modelo=lost_singlecrystal_blue_d giro=135 dx=0.25 dz=-0.26 escala=1.02
+; pieza dec_426 decorado 16 58 modelo=lost_clover_cluster giro=195 dx=-0.31 dz=-0.26 escala=1.00
+; pieza dec_427 decorado 16 58 modelo=lost_roundleaf_cluster giro=135 dx=-0.28 dz=0.12 escala=1.09
+; pieza dec_428 decorado 16 58 modelo=lost_largegroundplant giro=300 dx=0.04 dz=-0.12 escala=1.59
+; pieza dec_429 decorado 19 58 modelo=tronco_musgoso giro=285 dx=0.18 dz=-0.29 escala=1.19
+; pieza dec_430 decorado 19 58 modelo=helechos_cueva giro=225 dx=0.01 dz=-0.24 escala=1.06
+; pieza dec_431 decorado 20 58 modelo=lost_groundcover_b giro=135 dx=-0.02 dz=-0.18 escala=2.29
+; pieza dec_432 decorado 21 58 modelo=lost_root_d giro=30 dx=0.01 dz=-0.09 escala=1.10
+; pieza dec_433 decorado 21 58 modelo=lost_clover_cluster giro=30 dx=-0.33 dz=0.03 escala=0.99
+; pieza dec_434 decorado 12 59 modelo=tronco_musgoso giro=270 dx=-0.04 dz=-0.16 escala=0.92
+; pieza dec_435 decorado 12 59 modelo=helechos_cueva giro=135 dx=0.21 dz=-0.01 escala=0.97
+; pieza dec_436 decorado 12 59 modelo=lost_flowers_a giro=210 dx=-0.18 dz=0.33 escala=2.62
+; pieza dec_437 decorado 12 59 modelo=lost_glowingplant_b giro=255 dx=-0.29 dz=-0.25 escala=1.02
+; pieza dec_438 decorado 17 59 modelo=lost_groundcover_a giro=15 dx=-0.08 dz=0.42 escala=1.49
+; pieza dec_439 decorado 20 59 modelo=tronco_musgoso giro=75 dx=-0.31 dz=0.23 escala=0.98
+; pieza dec_440 decorado 20 59 modelo=lost_groundcover_a giro=315 dx=-0.03 dz=0.12 escala=1.97
+; pieza dec_441 decorado 20 59 modelo=lost_glowingplant_c giro=105 dx=-0.19 dz=-0.34 escala=1.13
+; pieza dec_442 decorado 17 60 modelo=lost_groundcover_a giro=45 dx=-0.42 dz=0.05 escala=1.66
+; pieza dec_443 decorado 15 61 modelo=lost_flowers_a giro=105 dx=0.26 dz=-0.18 escala=2.45
+; pieza dec_444 decorado 15 61 modelo=lost_roundleaf_cluster giro=15 dx=-0.16 dz=-0.27 escala=1.04
+; pieza dec_445 decorado 15 61 modelo=lost_roundleaf_cluster giro=135 dx=-0.23 dz=-0.26 escala=0.93
+; pieza dec_446 decorado 16 61 modelo=tronco_musgoso giro=90 dx=-0.32 dz=-0.30 escala=1.12
+; pieza dec_447 decorado 16 61 modelo=helechos_cueva giro=75 dx=-0.06 dz=0.26 escala=1.15
+; pieza dec_448 decorado 20 61 modelo=lost_clover_cluster giro=15 dx=-0.24 dz=-0.28 escala=1.04
+; pieza dec_449 decorado 20 61 modelo=raices_musgo giro=285 dx=0.12 dz=-0.11 escala=1.14
+; pieza dec_450 decorado 8 62 modelo=lost_largegroundplant giro=180 dx=-0.02 dz=-0.20 escala=1.52
+; pieza dec_451 decorado 8 62 modelo=lost_largegroundplant giro=225 dx=0.08 dz=0.29 escala=1.60
+; pieza dec_452 decorado 8 62 modelo=lost_violetflowercluster giro=60 dx=0.27 dz=0.13 escala=2.62
+; pieza dec_453 decorado 9 62 modelo=raices_musgo giro=210 dx=0.02 dz=0.07 escala=0.94
+; pieza dec_454 decorado 9 62 modelo=lost_largegroundplant giro=0 dx=0.03 dz=0.11 escala=1.68
+; pieza dec_455 decorado 9 62 modelo=lost_spiral_plant giro=45 dx=0.01 dz=-0.17 escala=1.33
+; pieza dec_456 decorado 9 62 modelo=lost_smallcrystals giro=330 dx=-0.14 dz=0.02 escala=1.17
+; pieza dec_457 decorado 14 62 modelo=helechos_cueva giro=270 dx=0.29 dz=-0.13 escala=0.92
+; pieza dec_458 decorado 14 62 modelo=lost_root_d giro=15 dx=-0.33 dz=0.10 escala=0.97
+; pieza dec_459 decorado 14 62 modelo=lost_glowingplant_b giro=240 dx=-0.31 dz=0.31 escala=1.02
+; pieza dec_460 decorado 15 62 modelo=lost_spiral_plant giro=0 dx=0.01 dz=-0.17 escala=1.33
+; pieza dec_461 decorado 17 62 modelo=lost_clover_cluster giro=165 dx=-0.11 dz=0.42 escala=1.32
+; pieza dec_462 decorado 20 62 modelo=tronco_musgoso giro=30 dx=-0.14 dz=0.28 escala=1.05
+; pieza dec_463 decorado 20 62 modelo=helechos_cueva giro=75 dx=-0.15 dz=-0.23 escala=1.03
+; pieza dec_464 decorado 21 62 modelo=lost_clover_cluster giro=210 dx=0.12 dz=0.07 escala=1.14
+; pieza dec_465 decorado 21 62 modelo=helechos_cueva giro=180 dx=0.23 dz=-0.16 escala=1.15
+; pieza dec_466 decorado 8 63 modelo=lost_roundleaf_cluster giro=240 dx=-0.06 dz=-0.29 escala=1.00
+; pieza dec_467 decorado 8 63 modelo=lost_root_d giro=30 dx=-0.14 dz=0.18 escala=0.91
+; pieza dec_468 decorado 8 63 modelo=lost_largegroundplant giro=225 dx=-0.16 dz=0.04 escala=1.70
+; pieza dec_469 decorado 9 63 modelo=lost_largegroundplant giro=75 dx=0.07 dz=0.24 escala=1.45
+; pieza dec_470 decorado 9 63 modelo=lost_spiral_plant giro=315 dx=0.32 dz=0.33 escala=1.29
+; pieza dec_471 decorado 9 63 modelo=lost_flowers_a giro=45 dx=-0.13 dz=0.28 escala=2.32
+; pieza dec_472 decorado 10 63 modelo=tronco_musgoso giro=120 dx=-0.29 dz=0.28 escala=1.04
+; pieza dec_473 decorado 10 63 modelo=tronco_musgoso giro=150 dx=0.02 dz=0.01 escala=0.91
+; pieza dec_474 decorado 10 63 modelo=lost_flowers_a giro=285 dx=0.16 dz=0.30 escala=2.05
+; pieza dec_475 decorado 13 63 modelo=lost_largegroundplant giro=300 dx=-0.09 dz=-0.32 escala=1.75
+; pieza dec_476 decorado 13 63 modelo=helechos_cueva giro=105 dx=0.32 dz=-0.10 escala=1.19
+; pieza dec_477 decorado 14 63 modelo=tronco_musgoso giro=120 dx=-0.31 dz=0.15 escala=1.18
+; pieza dec_478 decorado 15 63 modelo=lost_root_d giro=105 dx=0.22 dz=0.11 escala=1.11
+; pieza dec_479 decorado 15 63 modelo=tronco_musgoso giro=90 dx=0.24 dz=-0.06 escala=1.00
+; pieza dec_480 decorado 16 63 modelo=lost_groundcover_a giro=240 dx=0.14 dz=-0.42 escala=1.51
+; pieza dec_481 decorado 18 63 modelo=lost_groundcover_b giro=45 dx=-0.29 dz=-0.42 escala=1.82
+; pieza dec_482 decorado 19 63 modelo=lost_groundcover_a giro=105 dx=-0.33 dz=0.21 escala=2.21
+; pieza dec_483 decorado 20 63 modelo=raices_musgo giro=60 dx=0.09 dz=-0.01 escala=0.97
+; pieza dec_484 decorado 21 63 modelo=raices_musgo giro=135 dx=-0.09 dz=0.32 escala=1.14
+; pieza dec_485 decorado 21 63 modelo=lost_clover_cluster giro=285 dx=0.26 dz=0.12 escala=1.19
+; pieza dec_486 decorado 9 64 modelo=lost_clover_cluster giro=345 dx=0.16 dz=0.20 escala=1.07
+; pieza dec_487 decorado 9 64 modelo=lost_fern_a giro=255 dx=-0.04 dz=0.00 escala=1.04
+; pieza dec_488 decorado 9 64 modelo=helechos_cueva giro=315 dx=-0.34 dz=0.09 escala=1.01
+; pieza dec_489 decorado 10 64 modelo=lost_fern_a giro=225 dx=-0.20 dz=0.23 escala=1.14
+; pieza dec_490 decorado 10 64 modelo=lost_largegroundplant giro=330 dx=-0.09 dz=0.10 escala=1.46
+; pieza dec_491 decorado 10 64 modelo=lost_flowers_a giro=165 dx=-0.15 dz=-0.05 escala=2.49
+; pieza dec_492 decorado 11 64 modelo=lost_groundcover_a giro=90 dx=0.29 dz=0.22 escala=1.82
+; pieza dec_493 decorado 14 64 modelo=lost_fern_a giro=315 dx=-0.28 dz=-0.33 escala=0.94
+; pieza dec_494 decorado 15 64 modelo=lost_violetflowercluster giro=45 dx=0.31 dz=0.15 escala=2.35
+; pieza dec_495 decorado 17 64 modelo=lost_groundcover_a giro=90 dx=0.21 dz=-0.42 escala=1.68
+; pieza dec_496 decorado 19 64 modelo=raices_musgo giro=300 dx=0.29 dz=-0.01 escala=1.06
+; pieza dec_497 decorado 19 64 modelo=lost_roundleaf_cluster giro=315 dx=-0.33 dz=0.19 escala=1.16
+; pieza dec_498 decorado 20 64 modelo=lost_largegroundplant giro=165 dx=0.09 dz=-0.25 escala=1.41
+; pieza dec_499 decorado 20 64 modelo=lost_largegroundplant giro=90 dx=-0.16 dz=-0.28 escala=1.76
+; pieza dec_500 decorado 20 64 modelo=lost_fern_a giro=210 dx=-0.31 dz=-0.25 escala=1.03
+; pieza dec_501 decorado 20 64 modelo=lost_glowingplant_c giro=75 dx=0.21 dz=0.24 escala=1.01
+; pieza dec_502 decorado 8 65 modelo=lost_clover_cluster giro=150 dx=-0.27 dz=0.22 escala=1.12
+; pieza dec_503 decorado 8 65 modelo=lost_root_d giro=180 dx=-0.03 dz=-0.14 escala=0.96
+; pieza dec_504 decorado 8 65 modelo=lost_violetflowercluster giro=225 dx=0.00 dz=-0.09 escala=2.87
+; pieza dec_505 decorado 9 65 modelo=lost_fern_a giro=60 dx=-0.24 dz=-0.05 escala=1.10
+; pieza dec_506 decorado 9 65 modelo=lost_fern_a giro=195 dx=-0.25 dz=-0.03 escala=1.10
+; pieza dec_507 decorado 9 65 modelo=lost_roundleaf_cluster giro=330 dx=0.25 dz=0.13 escala=1.03
+; pieza dec_508 decorado 13 65 modelo=helechos_cueva giro=300 dx=-0.06 dz=-0.31 escala=0.93
+; pieza dec_509 decorado 13 65 modelo=lost_groundcover_a giro=225 dx=-0.16 dz=-0.18 escala=2.28
+; pieza dec_510 decorado 14 65 modelo=lost_fern_a giro=60 dx=0.03 dz=0.15 escala=1.13
+; pieza dec_511 decorado 15 65 modelo=helechos_cueva giro=180 dx=0.10 dz=-0.24 escala=1.12
+; pieza dec_512 decorado 16 65 modelo=lost_groundcover_a giro=90 dx=0.05 dz=-0.10 escala=2.01
+; pieza dec_513 decorado 18 65 modelo=lost_flowers_a giro=105 dx=0.14 dz=0.29 escala=2.48
+; pieza dec_514 decorado 18 65 modelo=lost_fern_a giro=30 dx=-0.07 dz=0.13 escala=1.04
+; pieza dec_515 decorado 18 65 modelo=lost_violetflowercluster giro=255 dx=-0.01 dz=-0.17 escala=2.33
+; pieza dec_516 decorado 19 65 modelo=lost_clover_cluster giro=30 dx=0.08 dz=-0.14 escala=1.16
+; pieza dec_517 decorado 19 65 modelo=lost_spiral_plant giro=165 dx=-0.18 dz=-0.06 escala=1.47
+; pieza dec_518 decorado 19 65 modelo=helechos_cueva giro=75 dx=-0.08 dz=0.30 escala=1.14
+; pieza dec_519 decorado 20 65 modelo=lost_largegroundplant giro=30 dx=-0.07 dz=-0.24 escala=1.46
+; pieza dec_520 decorado 20 65 modelo=lost_roundleaf_cluster giro=0 dx=0.16 dz=0.18 escala=0.92
+; pieza dec_521 decorado 20 65 modelo=lost_flowers_a giro=90 dx=-0.19 dz=-0.02 escala=2.58
+; pieza dec_522 decorado 21 65 modelo=tronco_musgoso giro=345 dx=-0.08 dz=0.21 escala=1.13
+; pieza dec_523 decorado 21 65 modelo=lost_violetflowercluster giro=225 dx=0.23 dz=0.13 escala=2.57
+; pieza dec_524 decorado 21 65 modelo=lost_fern_a giro=90 dx=-0.03 dz=0.25 escala=1.09
+; pieza dec_525 decorado 7 66 modelo=lost_groundcover_b giro=105 dx=0.03 dz=0.30 escala=1.83
+; pieza dec_526 decorado 9 66 modelo=lost_largegroundplant giro=315 dx=0.17 dz=-0.18 escala=1.52
+; pieza dec_527 decorado 9 66 modelo=lost_flowers_a giro=45 dx=0.12 dz=0.01 escala=2.27
+; pieza dec_528 decorado 10 66 modelo=lost_violetflowercluster giro=180 dx=-0.16 dz=-0.30 escala=2.53
+; pieza dec_529 decorado 14 66 modelo=lost_fern_a giro=285 dx=-0.18 dz=-0.02 escala=1.07
+; pieza dec_530 decorado 15 66 modelo=lost_clover_cluster giro=240 dx=0.32 dz=0.16 escala=0.96
+; pieza dec_531 decorado 15 66 modelo=helechos_cueva giro=195 dx=0.14 dz=0.15 escala=1.10
+; pieza dec_532 decorado 16 66 modelo=lost_clover_cluster giro=345 dx=0.04 dz=-0.29 escala=1.14
+; pieza dec_533 decorado 18 66 modelo=lost_roundleaf_cluster giro=210 dx=0.13 dz=0.01 escala=1.13
+; pieza dec_534 decorado 18 66 modelo=lost_clover_cluster giro=270 dx=0.16 dz=0.30 escala=1.02
+; pieza dec_535 decorado 18 66 modelo=tronco_musgoso giro=105 dx=0.13 dz=0.12 escala=1.05
+; pieza dec_536 decorado 19 66 modelo=lost_largegroundplant giro=60 dx=0.24 dz=0.03 escala=1.73
+; pieza dec_537 decorado 19 66 modelo=helechos_cueva giro=210 dx=-0.11 dz=0.32 escala=0.91
+; pieza dec_538 decorado 19 66 modelo=lost_largegroundplant giro=210 dx=0.09 dz=0.25 escala=1.74
+; pieza dec_539 decorado 19 66 modelo=lost_glowingplant_c giro=270 dx=-0.14 dz=0.11 escala=1.11
+; pieza dec_540 decorado 13 67 modelo=lost_root_d giro=105 dx=0.01 dz=0.14 escala=0.92
+; pieza dec_541 decorado 13 67 modelo=helechos_cueva giro=225 dx=0.02 dz=0.22 escala=0.98
+; pieza dec_542 decorado 14 67 modelo=lost_roundleaf_cluster giro=255 dx=-0.02 dz=0.09 escala=0.94
+; pieza dec_543 decorado 14 67 modelo=lost_groundcover_a giro=180 dx=0.27 dz=0.11 escala=2.32
+; pieza dec_544 decorado 16 67 modelo=tronco_musgoso giro=0 dx=-0.06 dz=-0.29 escala=1.15
+; pieza dec_545 decorado 16 67 modelo=lost_groundcover_a giro=345 dx=-0.25 dz=0.16 escala=2.19
+; pieza dec_546 decorado 17 67 modelo=lost_groundcover_b giro=225 dx=0.27 dz=0.42 escala=1.41
+; pieza dec_547 decorado 19 67 modelo=lost_clover_cluster giro=270 dx=0.23 dz=-0.02 escala=1.14
+; pieza dec_548 decorado 19 67 modelo=helechos_cueva giro=90 dx=-0.28 dz=0.21 escala=0.95
+; pieza dec_549 decorado 19 67 modelo=lost_largegroundplant giro=180 dx=0.00 dz=-0.09 escala=1.65
+; pieza dec_550 decorado 12 69 modelo=helechos_cueva giro=225 dx=-0.28 dz=-0.02 escala=1.19
+; pieza dec_551 decorado 12 69 modelo=lost_roundleaf_cluster giro=165 dx=-0.03 dz=-0.27 escala=1.03
+; pieza dec_552 decorado 13 69 modelo=lost_roundleaf_cluster giro=225 dx=-0.15 dz=0.20 escala=1.06
+; pieza dec_553 decorado 13 69 modelo=lost_fern_a giro=345 dx=-0.33 dz=-0.21 escala=1.02
+; pieza dec_554 decorado 13 69 modelo=lost_smallcrystals giro=120 dx=0.29 dz=-0.19 escala=0.96
+; pieza dec_555 decorado 14 69 modelo=lost_groundcover_a giro=180 dx=0.29 dz=-0.19 escala=2.10
+; pieza dec_556 decorado 14 69 modelo=lost_roundleaf_cluster giro=195 dx=-0.11 dz=0.15 escala=0.91
+; pieza dec_557 decorado 14 69 modelo=lost_glowingplant_c giro=255 dx=0.04 dz=0.31 escala=1.15
+; pieza dec_558 decorado 16 69 modelo=raices_musgo giro=195 dx=-0.03 dz=-0.22 escala=1.02
+; pieza dec_559 decorado 16 69 modelo=raices_musgo giro=270 dx=0.14 dz=-0.06 escala=1.18
+; pieza dec_560 decorado 18 69 modelo=raices_musgo giro=60 dx=-0.15 dz=-0.33 escala=1.20
+; pieza dec_561 decorado 19 69 modelo=lost_flowers_a giro=315 dx=0.29 dz=-0.34 escala=2.00
+; pieza dec_562 decorado 19 69 modelo=tronco_musgoso giro=45 dx=0.12 dz=0.25 escala=1.14
+; pieza dec_563 decorado 19 69 modelo=lost_largegroundplant giro=15 dx=0.24 dz=-0.01 escala=1.43
+; pieza dec_564 decorado 20 69 modelo=lost_violetflowercluster giro=180 dx=0.29 dz=-0.12 escala=2.69
+; pieza dec_565 decorado 20 69 modelo=lost_clover_cluster giro=285 dx=0.14 dz=0.11 escala=0.98
+; pieza dec_566 decorado 20 69 modelo=lost_largegroundplant giro=180 dx=0.24 dz=-0.01 escala=1.41
+; pieza dec_567 decorado 12 70 modelo=lost_violetflowercluster giro=135 dx=0.20 dz=-0.19 escala=2.52
+; pieza dec_568 decorado 14 70 modelo=lost_fern_a giro=270 dx=0.12 dz=0.06 escala=1.06
+; pieza dec_569 decorado 15 70 modelo=lost_fern_a giro=210 dx=-0.08 dz=-0.20 escala=0.94
+; pieza dec_570 decorado 16 70 modelo=lost_violetflowercluster giro=285 dx=0.12 dz=-0.03 escala=2.35
+; pieza dec_571 decorado 17 70 modelo=lost_groundcover_a giro=255 dx=0.01 dz=-0.42 escala=1.38
+; pieza dec_572 decorado 13 71 modelo=lost_fern_a giro=180 dx=-0.07 dz=-0.24 escala=1.15
+; pieza dec_573 decorado 14 71 modelo=lost_clover_cluster giro=0 dx=-0.26 dz=0.20 escala=1.13
+; pieza dec_574 decorado 15 71 modelo=tronco_musgoso giro=345 dx=-0.14 dz=0.19 escala=0.98
+; pieza dec_575 decorado 15 71 modelo=lost_clover_cluster giro=195 dx=-0.17 dz=-0.08 escala=0.92
+; pieza dec_576 decorado 16 71 modelo=lost_fern_a giro=345 dx=-0.20 dz=0.06 escala=0.99
+; pieza dec_577 decorado 18 71 modelo=lost_violetflowercluster giro=285 dx=0.29 dz=0.10 escala=2.68
+; pieza dec_578 decorado 18 71 modelo=lost_clover_cluster giro=90 dx=-0.09 dz=-0.22 escala=1.15
+; pieza dec_579 decorado 18 71 modelo=raices_musgo giro=180 dx=0.24 dz=0.01 escala=0.90
+; pieza dec_580 decorado 19 71 modelo=lost_violetflowercluster giro=60 dx=-0.05 dz=-0.02 escala=2.59
+; pieza dec_581 decorado 19 71 modelo=lost_spiral_plant giro=210 dx=0.19 dz=-0.02 escala=1.31
+; pieza dec_582 decorado 20 71 modelo=lost_clover_cluster giro=150 dx=-0.23 dz=0.21 escala=0.94
+; pieza dec_583 decorado 20 71 modelo=raices_musgo giro=255 dx=0.15 dz=0.27 escala=1.15
+; pieza dec_584 decorado 21 71 modelo=lost_groundcover_b giro=75 dx=-0.23 dz=0.27 escala=2.32
+; pieza dec_585 decorado 21 71 modelo=tronco_musgoso giro=90 dx=-0.27 dz=-0.06 escala=1.00
+; pieza dec_586 decorado 22 71 modelo=lost_largegroundplant giro=210 dx=0.28 dz=0.34 escala=1.71
+; pieza dec_587 decorado 22 71 modelo=raices_musgo giro=240 dx=-0.09 dz=0.27 escala=1.04
+; pieza dec_588 decorado 22 71 modelo=lost_largegroundplant giro=45 dx=0.22 dz=0.16 escala=1.43
+; pieza dec_589 decorado 22 71 modelo=lost_glowingplant_b giro=90 dx=-0.28 dz=0.25 escala=1.14
+; pieza dec_590 decorado 13 72 modelo=lost_groundcover_a giro=330 dx=-0.11 dz=0.05 escala=2.03
+; pieza dec_591 decorado 14 72 modelo=lost_fern_a giro=270 dx=-0.28 dz=-0.19 escala=0.94
+; pieza dec_592 decorado 16 72 modelo=lost_clover_cluster giro=210 dx=-0.30 dz=0.12 escala=0.94
+; pieza dec_593 decorado 16 72 modelo=lost_glowingplant_c giro=315 dx=-0.02 dz=0.11 escala=0.95
+; pieza dec_594 decorado 16 72 modelo=ss_stone_02 giro=180 dx=0.28 dz=-0.06 escala=1.61
+; pieza dec_595 decorado 18 72 modelo=lost_roundleaf_cluster giro=240 dx=-0.18 dz=-0.23 escala=0.95
+; pieza dec_596 decorado 18 72 modelo=lost_violetflowercluster giro=45 dx=-0.02 dz=0.09 escala=2.66
+; pieza dec_597 decorado 18 72 modelo=lost_root_d giro=300 dx=-0.20 dz=0.00 escala=1.08
+; pieza dec_598 decorado 19 72 modelo=raices_musgo giro=225 dx=0.13 dz=-0.30 escala=0.95
+; pieza dec_599 decorado 19 72 modelo=lost_roundleaf_cluster giro=300 dx=0.03 dz=0.26 escala=0.96
+; pieza dec_600 decorado 19 72 modelo=lost_fern_a giro=240 dx=0.21 dz=0.31 escala=0.96
+; pieza dec_601 decorado 20 72 modelo=lost_fern_a giro=270 dx=-0.28 dz=-0.05 escala=0.97
+; pieza dec_602 decorado 20 72 modelo=lost_fern_a giro=135 dx=0.30 dz=0.07 escala=0.97
+; pieza dec_603 decorado 20 72 modelo=lost_groundcover_a giro=225 dx=0.09 dz=-0.18 escala=1.81
+; pieza dec_604 decorado 21 72 modelo=lost_fern_a giro=15 dx=0.14 dz=0.11 escala=1.04
+; pieza dec_605 decorado 21 72 modelo=helechos_cueva giro=90 dx=0.03 dz=-0.16 escala=1.11
+; pieza dec_606 decorado 21 72 modelo=lost_violetflowercluster giro=240 dx=-0.03 dz=-0.17 escala=2.39
+; pieza dec_607 decorado 22 72 modelo=lost_fern_a giro=210 dx=-0.28 dz=0.05 escala=1.18
+; pieza dec_608 decorado 22 72 modelo=helechos_cueva giro=345 dx=-0.11 dz=0.10 escala=1.11
+; pieza dec_609 decorado 22 72 modelo=lost_clover_cluster giro=150 dx=-0.19 dz=0.31 escala=0.95
+; pieza dec_610 decorado 13 73 modelo=lost_clover_cluster giro=285 dx=0.18 dz=-0.09 escala=0.94
+; pieza dec_611 decorado 13 73 modelo=lost_clover_cluster giro=15 dx=-0.05 dz=-0.29 escala=1.01
+; pieza dec_612 decorado 14 73 modelo=helechos_cueva giro=315 dx=-0.02 dz=0.06 escala=1.18
+; pieza dec_613 decorado 15 73 modelo=helechos_cueva giro=30 dx=0.02 dz=0.31 escala=1.09
+; pieza dec_614 decorado 15 73 modelo=lost_groundcover_b giro=150 dx=0.26 dz=-0.29 escala=2.15
+; pieza dec_615 decorado 16 73 modelo=lost_fern_a giro=285 dx=0.10 dz=-0.13 escala=1.02
+; pieza dec_616 decorado 17 73 modelo=lost_groundcover_a giro=0 dx=0.21 dz=0.42 escala=1.57
+; pieza dec_617 decorado 18 73 modelo=lost_flowers_a giro=240 dx=-0.03 dz=-0.00 escala=2.53
+; pieza dec_618 decorado 18 73 modelo=lost_spiral_plant giro=105 dx=0.23 dz=0.19 escala=1.46
+; pieza dec_619 decorado 18 73 modelo=lost_clover_cluster giro=105 dx=0.10 dz=-0.13 escala=0.93
+; pieza dec_620 decorado 22 73 modelo=helechos_cueva giro=315 dx=0.02 dz=0.08 escala=0.95
+; pieza dec_621 decorado 22 73 modelo=lost_flowers_a giro=315 dx=0.32 dz=-0.28 escala=2.01
+; pieza dec_622 decorado 22 73 modelo=lost_roundleaf_cluster giro=255 dx=-0.14 dz=0.02 escala=1.19
+; pieza dec_623 decorado 12 74 modelo=tronco_musgoso giro=75 dx=-0.16 dz=-0.26 escala=1.03
+; pieza dec_624 decorado 12 74 modelo=lost_roundleaf_cluster giro=315 dx=0.32 dz=0.30 escala=1.03
+; pieza dec_625 decorado 14 74 modelo=lost_largegroundplant giro=330 dx=0.14 dz=-0.04 escala=1.45
+; pieza dec_626 decorado 14 74 modelo=lost_roundleaf_cluster giro=270 dx=0.29 dz=0.18 escala=1.13
+; pieza dec_627 decorado 15 74 modelo=lost_roundleaf_cluster giro=330 dx=0.32 dz=0.02 escala=0.96
+; pieza dec_628 decorado 16 74 modelo=lost_roundleaf_cluster giro=60 dx=0.06 dz=-0.12 escala=1.05
+; pieza dec_629 decorado 16 74 modelo=helechos_cueva giro=330 dx=-0.08 dz=-0.21 escala=1.07
+; pieza dec_630 decorado 16 74 modelo=ss_stone_03 giro=300 dx=-0.07 dz=-0.21 escala=1.70
+; pieza dec_631 decorado 18 74 modelo=lost_largegroundplant giro=345 dx=-0.18 dz=0.02 escala=1.35
+; pieza dec_632 decorado 18 74 modelo=lost_largegroundplant giro=180 dx=-0.18 dz=0.11 escala=1.59
+; pieza dec_633 decorado 18 74 modelo=lost_clover_cluster giro=15 dx=-0.21 dz=0.23 escala=1.04
+; pieza dec_634 decorado 19 74 modelo=lost_largegroundplant giro=195 dx=0.01 dz=0.15 escala=1.35
+; pieza dec_635 decorado 19 74 modelo=lost_groundcover_b giro=105 dx=0.07 dz=-0.24 escala=2.12
+; pieza dec_636 decorado 19 74 modelo=helechos_cueva giro=105 dx=-0.02 dz=-0.01 escala=1.15
+; pieza dec_637 decorado 22 74 modelo=lost_flowers_a giro=75 dx=0.01 dz=0.03 escala=2.20
+; pieza dec_638 decorado 22 74 modelo=lost_largegroundplant giro=165 dx=-0.20 dz=0.15 escala=1.46
+; pieza dec_639 decorado 22 74 modelo=lost_fern_a giro=225 dx=0.31 dz=0.01 escala=1.08
+; pieza dec_640 decorado 13 75 modelo=tronco_musgoso giro=240 dx=0.31 dz=-0.07 escala=1.06
+; pieza dec_641 decorado 13 75 modelo=lost_largegroundplant giro=210 dx=-0.09 dz=-0.32 escala=1.72
+; pieza dec_642 decorado 13 75 modelo=lost_glowingplant_c giro=135 dx=0.33 dz=0.12 escala=1.14
+; pieza dec_643 decorado 15 75 modelo=lost_roundleaf_cluster giro=0 dx=0.03 dz=0.03 escala=0.96
+; pieza dec_644 decorado 15 75 modelo=lost_clover_cluster giro=15 dx=0.18 dz=-0.14 escala=1.17
+; pieza dec_645 decorado 15 75 modelo=lost_glowingplant_b giro=150 dx=0.25 dz=-0.18 escala=1.20
+; pieza dec_646 decorado 19 75 modelo=lost_largegroundplant giro=285 dx=0.06 dz=0.03 escala=1.73
+; pieza dec_647 decorado 19 75 modelo=lost_spiral_plant giro=90 dx=-0.09 dz=0.05 escala=1.47
+; pieza dec_648 decorado 19 75 modelo=lost_roundleaf_cluster giro=15 dx=-0.28 dz=-0.32 escala=1.11
+; pieza dec_649 decorado 20 75 modelo=lost_largegroundplant giro=285 dx=-0.11 dz=-0.04 escala=1.71
+; pieza dec_650 decorado 20 75 modelo=lost_roundleaf_cluster giro=285 dx=0.07 dz=-0.02 escala=1.20
+; pieza dec_651 decorado 17 76 modelo=lost_roundleaf_cluster giro=315 dx=0.42 dz=-0.17 escala=1.43
+; pieza dec_652 decorado 16 77 modelo=lost_fern_a giro=165 dx=-0.01 dz=-0.26 escala=1.01
+; pieza dec_653 decorado 16 77 modelo=lost_roundleaf_cluster giro=285 dx=0.15 dz=0.26 escala=1.11
+; pieza dec_654 decorado 16 78 modelo=lost_roundleaf_cluster giro=210 dx=-0.42 dz=-0.13 escala=1.78
+; pieza dec_655 decorado 16 80 modelo=lost_groundcover_b giro=30 dx=-0.42 dz=0.10 escala=1.77
+; pieza dec_656 decorado 17 80 modelo=lost_groundcover_b giro=45 dx=0.10 dz=0.42 escala=1.33
+; pieza dec_657 decorado 18 82 modelo=lost_clover_cluster giro=345 dx=0.42 dz=0.09 escala=1.88
+; pieza dec_658 decorado 16 83 modelo=raices_musgo giro=105 dx=0.05 dz=0.11 escala=0.97
+; pieza dec_659 decorado 16 83 modelo=lost_roundleaf_cluster giro=300 dx=-0.24 dz=-0.24 escala=1.06
+; pieza dec_660 decorado 16 83 modelo=lost_glowingplant_c giro=210 dx=-0.31 dz=0.09 escala=1.20
+; pieza dec_661 decorado 17 83 modelo=lost_groundcover_a giro=165 dx=0.18 dz=0.42 escala=1.40
+; pieza dec_662 decorado 18 83 modelo=helechos_cueva giro=15 dx=0.04 dz=-0.00 escala=1.15
+; pieza dec_663 decorado 18 83 modelo=helechos_cueva giro=315 dx=0.08 dz=0.13 escala=0.93
+; -- hiedra y musgo colgando de los muros del norte --
+; pieza dec_664 decorado 18 22 modelo=musgo_colgante dz=-0.46 dx=0.18 escala=1.08
+; pieza dec_665 decorado 22 28 modelo=ss_hangingivy_01 dz=-0.46 dx=0.24 escala=1.38
+; pieza dec_666 decorado 18 35 modelo=ss_hangingivy_01 dz=-0.46 dx=-0.10 escala=1.53
+; pieza dec_667 decorado 28 36 modelo=ss_hangingivy_01 dz=-0.46 dx=-0.15 escala=1.40
+; pieza dec_668 decorado 24 38 modelo=musgo_colgante dz=-0.46 dx=0.08 escala=1.06
+; pieza dec_669 decorado 19 46 modelo=musgo_colgante dz=-0.46 dx=0.13 escala=1.39
+; pieza dec_670 decorado 22 46 modelo=ss_hangingivy_01 dz=-0.46 dx=-0.29 escala=1.13
+; pieza dec_671 decorado 13 54 modelo=ss_hangingivy_01 dz=-0.46 dx=-0.07 escala=1.14
+; pieza dec_672 decorado 14 54 modelo=musgo_colgante dz=-0.46 dx=0.01 escala=1.58
+; pieza dec_673 decorado 15 54 modelo=ss_hangingivy_01 dz=-0.46 dx=0.15 escala=1.16
+; pieza dec_674 decorado 16 54 modelo=musgo_colgante dz=-0.46 dx=-0.27 escala=1.51
+; pieza dec_675 decorado 18 54 modelo=ss_hangingivy_01 dz=-0.46 dx=0.28 escala=1.44
+; pieza dec_676 decorado 19 54 modelo=musgo_colgante dz=-0.46 dx=0.22 escala=1.56
+; pieza dec_677 decorado 20 54 modelo=ss_hangingivy_01 dz=-0.46 dx=0.12 escala=1.22
+; pieza dec_678 decorado 15 61 modelo=ss_hangingivy_01 dz=-0.46 dx=0.04 escala=1.41
+; pieza dec_679 decorado 18 61 modelo=musgo_colgante dz=-0.46 dx=-0.21 escala=1.52
+; pieza dec_680 decorado 20 61 modelo=ss_hangingivy_01 dz=-0.46 dx=-0.03 escala=1.54
+; pieza dec_681 decorado 8 62 modelo=musgo_colgante dz=-0.46 dx=0.03 escala=1.07
+; pieza dec_682 decorado 11 64 modelo=ss_hangingivy_01 dz=-0.46 dx=0.24 escala=1.60
+; pieza dec_683 decorado 12 64 modelo=musgo_colgante dz=-0.46 dx=0.23 escala=1.36
+; pieza dec_684 decorado 13 69 modelo=musgo_colgante dz=-0.46 dx=0.03 escala=1.38
+; pieza dec_685 decorado 18 69 modelo=musgo_colgante dz=-0.46 dx=0.12 escala=1.33
+; pieza dec_686 decorado 22 69 modelo=musgo_colgante dz=-0.46 dx=0.04 escala=1.25
+; pieza dec_687 decorado 18 77 modelo=musgo_colgante dz=-0.46 dx=-0.11 escala=1.20

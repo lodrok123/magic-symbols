@@ -12,8 +12,13 @@ const BRILLAN: Array = [
 	["setas_azules", Color(0.35, 0.75, 1.0), 0.9, 2.8],
 ]
 const ALTO: float = 0.7
+const OASIS_COLOR: Color = Color(0.55, 0.95, 0.70)
+const OASIS_ENERGIA: float = 2.4
+const OASIS_ALCANCE: float = 8.5
+const OASIS_ALTO: float = 2.6
 
 var luces: int = 0
+var oasis: int = 0
 
 
 func _ready() -> void:
@@ -31,6 +36,19 @@ func _montar() -> void:
 	maqueta.add_child(raiz)
 	for linea in FileAccess.get_file_as_string(ruta).split("\n"):
 		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+		if t.size() == 3 and t[0] == "luz_oasis":
+			# El claro verde de un oasis: una luz ancha y suave sobre la poza, para que el verde se vea en la oscuridad.
+			var claro := OmniLight3D.new()
+			claro.light_color = OASIS_COLOR
+			claro.light_energy = OASIS_ENERGIA
+			claro.omni_range = OASIS_ALCANCE
+			claro.omni_attenuation = 1.1
+			claro.light_specular = 0.0
+			claro.shadow_enabled = false
+			claro.position = Vector3((float(t[1]) + 0.5) * Terreno3D.casilla, Terreno3D.alto_suelo + OASIS_ALTO, (float(t[2]) + 0.5) * Terreno3D.casilla)
+			raiz.add_child(claro)
+			oasis += 1
+			continue
 		if t.size() < 6 or t[0] != "pieza" or t[2] != "decorado":
 			continue
 		var modelo := ""
@@ -57,4 +75,4 @@ func _montar() -> void:
 				raiz.add_child(luz)
 				luces += 1
 				break
-	print("pasadizo_luces: %d luces de cristales y plantas" % luces)
+	print("pasadizo_luces: %d luces de cristales y plantas, %d oasis" % [luces, oasis])
