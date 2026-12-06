@@ -200,7 +200,9 @@ const EQUIPO: Dictionary = {
 		# ArcheryShot 2,5–4,0 s y Mixamo_TensarArco, (0,29, 0,05, 0,95) ≈ +Z de la mano (alineado solo al arriba de 3,0 s salía a 45° en otras poses, Pablo 5/11: «el mástil
 		# sujetado con la mano»; con +Z puro apuntaba a 30°, así queda a ~13°, como un arquero que inclina el arco). +X = hacia el arquero (−tiro de 3,0 s) para que la
 		# cuerda mire al cuerpo; posición = −giro·(empuñadura 0,28·1,2, 0, 0): la empuñadura en la palma.
-		["arco", "LeftHand", Vector3(-0.125, 0.311, 0.022), Vector3(21.9, -71.8, -86.9), Vector3(1.2, 1.2, 2.2)],   # 6.13: +20 % de largo (Y) y de curva (X), y más grueso (Z ×2,2)
+		# 6/12 (Pablo, revisión de animaciones: «Mueve el arco hacia el centro de la mano» y «el arco está mal cosido»): con −giro·empuñadura la empuñadura caía en el ORIGEN
+		# del hueso, que es la muñeca. Ahora cae en el centro del puño: la media de los vértices pesados a LeftHand, (0,009, 0,094, −0,026) en el marco del hueso.
+		["arco", "LeftHand", Vector3(-0.116, 0.405, -0.004), Vector3(21.9, -71.8, -86.9), Vector3(1.2, 1.2, 2.2)],   # 6.13: +20 % de largo (Y) y de curva (X), y más grueso (Z ×2,2)
 		# 5/11 (Pablo, con un clip 2D de referencia: «fíjate en la posición del arco y las manos»): flecha en la mano DERECHA con la nocla en la palma y la punta hacia la mano
 		# del arco (medido en ArcheryShot a 3 s: dirección mano derecha → izquierda en el espacio de RightHand (−0,93, 1,69, 0,54)); Pj3D.EQUIPO_SOLO_EN la enseña solo al disparar.
 		["flecha", "RightHand", Vector3(-0.13, 0.24, 0.07), Vector3(32.3, -53.5, 3.6)],

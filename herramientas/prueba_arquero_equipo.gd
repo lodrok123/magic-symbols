@@ -90,7 +90,11 @@ func _correr() -> void:
 	var carcaj: AABB = _caja(piezas["carcaj"])
 	var tiro: Vector3 = (izq - der).normalized()
 	print("  mano izq %s der %s | arco centro %s tam %s | flecha centro %s tam %s | carcaj centro %s tam %s" % [izq, der, arco.get_center(), arco.size, flecha.get_center(), flecha.size, carcaj.get_center(), carcaj.size])
-	_ok(arco.get_center().distance_to(izq) < 0.06 * ALTO, "el arco está centrado en la mano izquierda (a %.3f u)" % arco.get_center().distance_to(izq))
+	# 6/12 (Pablo: «mueve el arco hacia el centro de la mano»): se mide contra el centro del PUÑO (media de los vértices de LeftHand, en el marco del hueso),
+	# no contra el origen del hueso, que es la muñeca.
+	var puno: Vector3 = sk.global_transform * (sk.get_bone_global_pose(sk.find_bone("mixamorig_LeftHand")) * Vector3(0.009, 0.094, -0.026))
+	_ok(arco.get_center().distance_to(puno) < 0.06 * ALTO, "el arco está centrado en el puño izquierdo (a %.3f u)" % arco.get_center().distance_to(puno))
+	_ok(arco.get_center().distance_to(puno) < arco.get_center().distance_to(izq), "y más cerca del puño que de la muñeca (%.3f < %.3f)" % [arco.get_center().distance_to(puno), arco.get_center().distance_to(izq)])
 	_ok(arco.size.y > arco.size.x and arco.size.y > arco.size.z, "el arco apuntando es vertical (%.2f de alto)" % arco.size.y)
 	# 5/11 (Pablo): la CUERDA mira al cuerpo: la madera (el grueso de la caja, que curva desde la empuñadura hacia las puntas) queda por delante de la mano.
 	_ok((arco.get_center() - izq).dot(tiro) > 0.01, "la madera del arco queda por delante de la mano (cuerda hacia el cuerpo): %.3f u" % (arco.get_center() - izq).dot(tiro))

@@ -1,5 +1,283 @@
 [
 	{
+		"clip": "ArcheryShot",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_0.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_1.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_2.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.1
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_3.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_4.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_4.png"
+				},
+				"marca": false,
+				"t": 3.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_5.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_5.png"
+				},
+				"marca": false,
+				"t": 4.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_6.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.99
+			}
+		],
+		"id": "goblin_archer_chibi"
+	},
+	{
+		"clip": "Levantarse",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Levantarse__frente_0.png",
+					"lado": "goblin_archer_chibi__Levantarse__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Levantarse__frente_1.png",
+					"lado": "goblin_archer_chibi__Levantarse__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.35
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Levantarse__frente_2.png",
+					"lado": "goblin_archer_chibi__Levantarse__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.71
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Levantarse__frente_3.png",
+					"lado": "goblin_archer_chibi__Levantarse__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.06
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Levantarse__frente_4.png",
+					"lado": "goblin_archer_chibi__Levantarse__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.41
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Levantarse__frente_5.png",
+					"lado": "goblin_archer_chibi__Levantarse__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.75
+			}
+		],
+		"id": "goblin_archer_chibi"
+	},
+	{
+		"clip": "ManoQuemada",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ManoQuemada__frente_0.png",
+					"lado": "goblin_archer_chibi__ManoQuemada__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ManoQuemada__frente_1.png",
+					"lado": "goblin_archer_chibi__ManoQuemada__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.24
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ManoQuemada__frente_2.png",
+					"lado": "goblin_archer_chibi__ManoQuemada__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.48
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ManoQuemada__frente_3.png",
+					"lado": "goblin_archer_chibi__ManoQuemada__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.72
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ManoQuemada__frente_4.png",
+					"lado": "goblin_archer_chibi__ManoQuemada__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.96
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ManoQuemada__frente_5.png",
+					"lado": "goblin_archer_chibi__ManoQuemada__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.19
+			}
+		],
+		"id": "goblin_archer_chibi"
+	},
+	{
+		"clip": "Mixamo_Disparar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_Disparar__frente_0.png",
+					"lado": "goblin_archer_chibi__Mixamo_Disparar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_Disparar__frente_1.png",
+					"lado": "goblin_archer_chibi__Mixamo_Disparar__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.14
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_Disparar__frente_2.png",
+					"lado": "goblin_archer_chibi__Mixamo_Disparar__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.28
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_Disparar__frente_3.png",
+					"lado": "goblin_archer_chibi__Mixamo_Disparar__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.42
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_Disparar__frente_4.png",
+					"lado": "goblin_archer_chibi__Mixamo_Disparar__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.56
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_Disparar__frente_5.png",
+					"lado": "goblin_archer_chibi__Mixamo_Disparar__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.69
+			}
+		],
+		"id": "goblin_archer_chibi"
+	},
+	{
+		"clip": "Mixamo_TensarArco",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_TensarArco__frente_0.png",
+					"lado": "goblin_archer_chibi__Mixamo_TensarArco__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_TensarArco__frente_1.png",
+					"lado": "goblin_archer_chibi__Mixamo_TensarArco__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.21
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_TensarArco__frente_2.png",
+					"lado": "goblin_archer_chibi__Mixamo_TensarArco__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.41
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_TensarArco__frente_3.png",
+					"lado": "goblin_archer_chibi__Mixamo_TensarArco__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.62
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_TensarArco__frente_4.png",
+					"lado": "goblin_archer_chibi__Mixamo_TensarArco__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Mixamo_TensarArco__frente_5.png",
+					"lado": "goblin_archer_chibi__Mixamo_TensarArco__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.02
+			}
+		],
+		"id": "goblin_archer_chibi"
+	},
+	{
 		"clip": "clavar",
 		"fotos": [
 			{

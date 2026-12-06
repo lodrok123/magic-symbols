@@ -11,6 +11,8 @@
   "hecho": "El modo «suelo» de AnimacionesGolem también BAJA el cuerpo hasta que apoye (antes solo lo subía): tumbado, el pecho pasa de flotar a 27 cm a apoyar a 17 cm, y se incorpora desde el suelo."},
  {"id": "grandmaster", "clip": "charged_spell_cast_001", "veredicto": "arreglada", "instante": 2.17,
   "hecho": "Las mangas anchas van pesadas a brazo y antebrazo, no a huesos de ropa: al alzar las manos subían como láminas. Ahora brazo y antebrazo no pasan de 40° y 15° sobre la horizontal (lo que sobra se recorta un 85 %): abre los brazos en vez de alzarlos y las mangas caen (0,54 y 2,17 s). Lo mismo en el 002. QUEDA: al arrodillarse (1,07 s) el faldón se aplasta porque va pesado a las piernas; eso es de pesos del modelo (Blender), no de la animación."},
+ {"id": "goblin_archer_chibi", "clip": "ArcheryShot", "veredicto": "arreglada", "instante": 2.59,
+  "hecho": "Pablo: «mueve el arco hacia el centro de la mano». La empuñadura caía en el origen del hueso LeftHand, que es la muñeca; ahora cae en el centro del puño (media de los vértices de la mano, 9,4 cm más allá). Cambio en Equipo3D, así que vale para todos los clips del arquero (también TensarArco, «mal cosido»)."},
  {"id": "santa_compana_cruz", "clip": "Running", "veredicto": "bien",
   "motivo": "Artefacto de las fotos: la cruz (PiezaApoyada3D) sigue a la mano con suavizado y en fotos sueltas no le da tiempo. Grabada en marcha de verdad, la cruz va con la mano."},
  {"id": "santa_compana_cruz", "clip": "RollDodge", "veredicto": "bien",

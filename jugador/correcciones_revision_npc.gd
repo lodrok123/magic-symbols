@@ -49,6 +49,8 @@ static func aplicar(id: String, ap: AnimationPlayer, sk: Skeleton3D) -> void:
 				idle = c
 		if idle != "":
 			_sustituir(ap, "ManoQuemada", mano_quemada(ap.get_animation(idle), sk, _prefijo(ap, sk)))
+	if id == "goblin_archer_chibi":
+		preload("res://jugador/correcciones_revision_arquero.gd").aplicar(ap, sk)
 	if id == "grandmaster" and ap.has_animation("idle"):
 		for c in CLIPS_GRANDMASTER:
 			if ap.has_animation(c):
@@ -107,7 +109,8 @@ static func cerrar_bucle(base: Animation, s: float) -> Animation:
 
 
 ## Mano quemada desde el idle: los giros de QUEMADA_HUESOS en ejes del modelo, pasados al marco de cada hueso con su base global de REPOSO.
-static func mano_quemada(idle: Animation, sk: Skeleton3D, prefijo: String) -> Animation:
+## `lado` = "Left" o "Right": qué mano se ha quemado (QUEMADA_HUESOS está escrito para la izquierda; con "Right" se usan los mismos giros en la derecha).
+static func mano_quemada(idle: Animation, sk: Skeleton3D, prefijo: String, lado: String = "Left") -> Animation:
 	var an := Animation.new()
 	an.length = MANO_QUEMADA_DUR
 	an.loop_mode = Animation.LOOP_NONE
@@ -121,6 +124,8 @@ static func mano_quemada(idle: Animation, sk: Skeleton3D, prefijo: String) -> An
 		if b < 0:
 			continue
 		var corto: String = hueso.trim_prefix("mixamorig_").trim_prefix("mixamorig:")
+		if lado == "Right":
+			corto = "" if corto.begins_with("Left") else corto.replace("Right", "Left")
 		var d: int = an.add_track(tipo)
 		an.track_set_path(d, NodePath(prefijo + hueso))
 		var marco: Basis = sk.get_bone_global_rest(b).basis.orthonormalized()

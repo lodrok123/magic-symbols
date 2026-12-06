@@ -15,7 +15,7 @@ F14, F12 = fuente(15), fuente(12)
 cand = {(c["id"], c["clip"]): c for c in json.load(open(BASE + r"\candidatos.json", encoding="utf-8"))}
 os.makedirs(BASE + r"\tiras" + SUF, exist_ok=True)
 for e in json.load(open(BASE + r"\indice_fotos" + SUF + ".json", encoding="utf-8")):
-    c = cand[(e["id"], e["clip"])]
+    c = cand.get((e["id"], e["clip"]), {"roles": [], "dur": max(f["t"] for f in e["fotos"]), "avisos": []})
     n = len(e["fotos"])
     cab = 46
     im = Image.new("RGB", (n * FW, cab + 2 * FH), (30, 32, 38))

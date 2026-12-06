@@ -2,6 +2,24 @@
  "fecha": "2026-12-06",
  "clips": [
   {
+   "id": "goblin_archer_chibi",
+   "clip": "ArcheryShot",
+   "veredicto": "arreglada",
+   "instante": 2.59,
+   "problema": "El tiro (coger flecha a 2.00 s, tensar 3.00-4.00 s) se entiende y el bucle cierra. Pero de 0.00 a 1.10 s la mano derecha está levantada con los dedos abiertos junto a la cara sin hacer nada, y en la vista de lado a 1.00 s el hueso de la cabeza se dobla en gancho y asoma una mancha verde (mano) atravesando la capucha.",
+   "arreglo": "Bajar la mano derecha en la espera inicial (pose de descanso junto al cuerpo) y evitar que entre en la capucha a 1.00 s.",
+   "avisos_falsos": "Avisos de muñeca/tobillo.",
+   "hecho": "Pablo: «mueve el arco hacia el centro de la mano». La empuñadura caía en el origen del hueso LeftHand, que es la muñeca; ahora cae en el centro del puño (media de los vértices de la mano, 9,4 cm más allá). Cambio en Equipo3D, así que vale para todos los clips del arquero (también TensarArco, «mal cosido»).",
+   "motivo": "",
+   "antes": "mejorable",
+   "roles": [
+    "attack"
+   ],
+   "dur": 5.0,
+   "pablo_estado": "Necesita cambios",
+   "pablo_comentario": "Mueve el arco  hacia el centro de la mano. "
+  },
+  {
    "id": "goblin_base",
    "clip": "hablar",
    "veredicto": "arreglada",
@@ -56,43 +74,6 @@
    "pablo_comentario": ""
   },
   {
-   "id": "golem_piedra",
-   "clip": "hit",
-   "veredicto": "arreglada",
-   "instante": 0.28,
-   "problema": "No reacciona: los seis fotogramas (0-0.69 s) son prácticamente la misma pose en las dos vistas. En el juego el golpe no se notará en el gólem.",
-   "arreglo": "Añadir un retroceso visible: tronco y cabeza hacia atrás unos 10-15° a 0.1-0.2 s, brazos que se abren, medio paso atrás y vuelta a la pose.",
-   "avisos_falsos": "«tiembla lefthand» es un temblor mínimo, irrelevante.",
-   "hecho": "Reacción visible (AnimacionesGolem._pose_hit): tronco y cabeza atrás unos 30° entre las cuatro piezas de la columna, brazos que se abren, rodillas que ceden, 3,5 cm atrás; aguanta hasta 0,18 s y vuelve despacio.",
-   "motivo": "",
-   "antes": "mal",
-   "roles": [
-    "hit"
-   ],
-   "dur": 0.7,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "golem_piedra",
-   "clip": "levantarse",
-   "veredicto": "arreglada",
-   "instante": 1.7,
-   "problema": "De 0.00 a 1.84 s el gólem está tumbado flotando en el aire: la sombra queda claramente separada por debajo del cuerpo en las dos vistas y a 1.70 s las piernas cuelgan sin tocar el suelo. No hay apoyo de manos ni rodillas, así que levantarse no tiene peso.",
-   "arreglo": "Bajar la raíz en la primera mitad (o corregir el desplazamiento del clip al importar) para que pecho, manos y rodillas apoyen en el suelo, y que empuje con los brazos al incorporarse.",
-   "avisos_falsos": "Columna girada 74° (es la transición de tumbado a de pie, esperable).",
-   "hecho": "El modo «suelo» de AnimacionesGolem también BAJA el cuerpo hasta que apoye (antes solo lo subía): tumbado, el pecho pasa de flotar a 27 cm a apoyar a 17 cm, y se incorpora desde el suelo.",
-   "motivo": "",
-   "antes": "mal",
-   "roles": [
-    "levantarse",
-    "levantar"
-   ],
-   "dur": 4.6,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
    "id": "grandmaster",
    "clip": "charged_spell_cast_001",
    "veredicto": "arreglada",
@@ -143,24 +124,6 @@
     "hit"
    ],
    "dur": 4.71,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "goblin_archer_chibi",
-   "clip": "ArcheryShot",
-   "veredicto": "mejorable",
-   "instante": 1.0,
-   "problema": "El tiro (coger flecha a 2.00 s, tensar 3.00-4.00 s) se entiende y el bucle cierra. Pero de 0.00 a 1.10 s la mano derecha está levantada con los dedos abiertos junto a la cara sin hacer nada, y en la vista de lado a 1.00 s el hueso de la cabeza se dobla en gancho y asoma una mancha verde (mano) atravesando la capucha.",
-   "arreglo": "Bajar la mano derecha en la espera inicial (pose de descanso junto al cuerpo) y evitar que entre en la capucha a 1.00 s.",
-   "avisos_falsos": "Avisos de muñeca/tobillo.",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "attack"
-   ],
-   "dur": 5.0,
    "pablo_estado": "Pendiente",
    "pablo_comentario": ""
   },
@@ -359,24 +322,6 @@
     "hit"
    ],
    "dur": 4.83,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "golem_piedra",
-   "clip": "attack",
-   "veredicto": "mejorable",
-   "instante": 1.43,
-   "problema": "El golpe se lee bien (brazo arriba a 1.08 s y aplastamiento a 1.43 s), pero la cadera baja 0.23 m en un solo fotograma a 1.43 s y en la vista de lado las piernas quedan en zigzag de golpe. Para un golem pesado se nota como un salto más que como un impacto.",
-   "arreglo": "Repartir la bajada de cadera en 2-3 fotogramas con un pequeño rebote después; mantener la pose de impacto 3-4 fotogramas más.",
-   "avisos_falsos": "",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "attack"
-   ],
-   "dur": 2.7,
    "pablo_estado": "Pendiente",
    "pablo_comentario": ""
   },
@@ -636,6 +581,24 @@
    "pablo_comentario": "Correcto todos los cambios.  "
   },
   {
+   "id": "golem_piedra",
+   "clip": "hit",
+   "veredicto": "arreglada",
+   "instante": 0.28,
+   "problema": "No reacciona: los seis fotogramas (0-0.69 s) son prácticamente la misma pose en las dos vistas. En el juego el golpe no se notará en el gólem.",
+   "arreglo": "Añadir un retroceso visible: tronco y cabeza hacia atrás unos 10-15° a 0.1-0.2 s, brazos que se abren, medio paso atrás y vuelta a la pose.",
+   "avisos_falsos": "«tiembla lefthand» es un temblor mínimo, irrelevante.",
+   "hecho": "Reacción visible (AnimacionesGolem._pose_hit): tronco y cabeza atrás unos 30° entre las cuatro piezas de la columna, brazos que se abren, rodillas que ceden, 3,5 cm atrás; aguanta hasta 0,18 s y vuelve despacio.",
+   "motivo": "",
+   "antes": "mal",
+   "roles": [
+    "hit"
+   ],
+   "dur": 0.7,
+   "pablo_estado": "Validada",
+   "pablo_comentario": ""
+  },
+  {
    "id": "jugadora_intermedia",
    "clip": "agacharse",
    "veredicto": "bien",
@@ -816,6 +779,25 @@
    "dur": 1.33,
    "pablo_estado": "Validada",
    "pablo_comentario": "Esta bien, usa esta cuando se acerque al jugador."
+  },
+  {
+   "id": "golem_piedra",
+   "clip": "levantarse",
+   "veredicto": "arreglada",
+   "instante": 1.7,
+   "problema": "De 0.00 a 1.84 s el gólem está tumbado flotando en el aire: la sombra queda claramente separada por debajo del cuerpo en las dos vistas y a 1.70 s las piernas cuelgan sin tocar el suelo. No hay apoyo de manos ni rodillas, así que levantarse no tiene peso.",
+   "arreglo": "Bajar la raíz en la primera mitad (o corregir el desplazamiento del clip al importar) para que pecho, manos y rodillas apoyen en el suelo, y que empuje con los brazos al incorporarse.",
+   "avisos_falsos": "Columna girada 74° (es la transición de tumbado a de pie, esperable).",
+   "hecho": "El modo «suelo» de AnimacionesGolem también BAJA el cuerpo hasta que apoye (antes solo lo subía): tumbado, el pecho pasa de flotar a 27 cm a apoyar a 17 cm, y se incorpora desde el suelo.",
+   "motivo": "",
+   "antes": "mal",
+   "roles": [
+    "levantarse",
+    "levantar"
+   ],
+   "dur": 4.6,
+   "pablo_estado": "Validada",
+   "pablo_comentario": ""
   },
   {
    "id": "jugadora_intermedia",
@@ -1014,6 +996,24 @@
    "dur": 5.17,
    "pablo_estado": "Pendiente",
    "pablo_comentario": ""
+  },
+  {
+   "id": "golem_piedra",
+   "clip": "attack",
+   "veredicto": "mejorable",
+   "instante": 1.43,
+   "problema": "El golpe se lee bien (brazo arriba a 1.08 s y aplastamiento a 1.43 s), pero la cadera baja 0.23 m en un solo fotograma a 1.43 s y en la vista de lado las piernas quedan en zigzag de golpe. Para un golem pesado se nota como un salto más que como un impacto.",
+   "arreglo": "Repartir la bajada de cadera en 2-3 fotogramas con un pequeño rebote después; mantener la pose de impacto 3-4 fotogramas más.",
+   "avisos_falsos": "",
+   "hecho": "",
+   "motivo": "",
+   "antes": "",
+   "roles": [
+    "attack"
+   ],
+   "dur": 2.7,
+   "pablo_estado": "Descartada",
+   "pablo_comentario": "No le veo uso. Hay que definir el combate. "
   },
   {
    "id": "inquisidor",

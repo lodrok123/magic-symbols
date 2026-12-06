@@ -227,6 +227,9 @@ const ARQUERO_FIJO_RAFAGA: float = 1.6          ## × la velocidad de la animaci
 const SUAVIZADO_VEL_JUGADOR: float = 0.3        ## cuánto pesa cada fotograma en la velocidad estimada del jugador (para apuntar con adelanto)
 const DANO_FLECHA: float = 12.0
 const VEL_FLECHA: float = 9.0
+## 6/12 (Pablo, revisión de animaciones: «Este enemigo no debería ponerse a correr. Sino defender una posición y disparar. Como mucho desplazamiento andando»):
+## el arquero nunca usa el clip de correr; donde la IA pide `v_base("run")` (acercarse, huir del fuego, recolocarse) anda a este múltiplo de su andar.
+const ARQUERO_PASO_MAX: float = 1.6
 const LARGO_FLECHA: float = 0.6                 ## largo del proyectil del arquero en el mundo (lo que medía la caja original; el GLB se escala a esto)
 const RADIO_IMPACTO_FLECHA: float = 0.75
 
@@ -1177,6 +1180,8 @@ func reacciones_soportadas() -> PackedStringArray:
 ## por modelo y por clip (guerrero: andar ≈ 0,49 u/s, correr ≈ 1,25). `v_base("walk")` es lo que antes era VEL_PATRULLA y `v_base("run")` lo que era VEL_PERSEGUIR; los demás enemigos (elemental…) siguen con esas dos constantes.
 ## El ritmo (RITMO_GOBLIN) ya no entra en el avance: queda para el resto de los clips (idle, ataque, lanzar…).
 func v_base(clip: String) -> float:
+	if arquero and clip == "run":
+		return v_base("walk") * ARQUERO_PASO_MAX     # 6/12 (Pablo): el arquero no corre; su «correr» es andar algo más deprisa
 	if _marcha != null:
 		return _marcha.v_base(clip)          # 4/11: animal con marcha propia (MarchaCuadrupedo3D.PERFILES)
 	if es_goblin and pj != null and is_instance_valid(pj):
@@ -3398,7 +3403,7 @@ func _animar() -> void:
 	var clip_andar: String = "run" if moviendo == 2 else "walk"
 	if es_goblin and moviendo > 0:
 		# 28/10 · sin patinar: el clip va a lo que pide el suelo (u/s reales, con ritmo y estados) · duración / zancada medida (ZANCADA_GOBLIN). Sin ritmo extra: ya va incluido en `_v_avance`.
-		clip_andar = "run" if _v_avance > umbral_correr() else "walk"
+		clip_andar = "run" if _v_avance > umbral_correr() and not arquero else "walk"     # 6/12 (Pablo): el arquero solo anda
 		var dur_c: float = pj.duracion(clip_andar)
 		var zanc: float = zancada_goblin(clip_andar)
 		if dur_c > 0.0 and zanc > 0.0:

@@ -40,6 +40,9 @@ func _correr() -> void:
 	var solo: PackedStringArray = OS.get_cmdline_user_args()[0].split(",") if not OS.get_cmdline_user_args().is_empty() else PackedStringArray()
 	if not solo.is_empty():
 		cand = cand.filter(func(c): return solo.has("%s:%s" % [c["id"], c["clip"]]))
+		for s in solo:     # los que no estaban entre los candidatos (p. ej. clips que Pablo marcó en el lab) se capturan igual, sin marcas
+			if not cand.any(func(c): return "%s:%s" % [c["id"], c["clip"]] == s):
+				cand.append({"id": s.get_slice(":", 0), "clip": s.get_slice(":", 1), "marcas": []})
 		_carpeta = "fotos_despues"
 		_indice = "indice_fotos_despues.json"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BASE.path_join(_carpeta)))

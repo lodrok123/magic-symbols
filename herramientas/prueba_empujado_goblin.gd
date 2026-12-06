@@ -120,8 +120,11 @@ func _clips(id: String) -> void:
 	_ok("%s · Empujado y Levantarse en su librería, sin duplicar GLB" % id, ap.has_animation("Empujado") and ap.has_animation("Levantarse"))
 	_ok("%s · empujado dura 1,5 s" % id, absf(pj.duracion("empujado") - 1.5) < 0.05, "%.3f" % pj.duracion("empujado"))
 	var esperado: float = (Pj3D.LEVANTARSE_HASTA - Pj3D.LEVANTARSE_DESDE) / Pj3D.LEVANTARSE_VEL
-	_ok("%s · levantarse dura lo recortado (%.2f s, entre 1,0 y 1,5)" % [id, esperado], absf(pj.duracion("levantarse") - esperado) < 0.05 \
-		and pj.duracion("levantarse") >= 1.0 and pj.duracion("levantarse") <= 1.5, "%.3f" % pj.duracion("levantarse"))
+	# 6/12 (Pablo, revisión de animaciones: «parece acelerada»): el arquero se levanta ×1,5 más despacio (correcciones_revision_arquero.gd).
+	var lento: float = preload("res://jugador/correcciones_revision_arquero.gd").LEVANTARSE_LENTO if id == "goblin_archer_chibi" else 1.0
+	esperado *= lento
+	_ok("%s · levantarse dura lo recortado (%.2f s, entre 1,0 y 1,5 · %.1f)" % [id, esperado, lento], absf(pj.duracion("levantarse") - esperado) < 0.05 \
+		and pj.duracion("levantarse") >= 1.0 * lento and pj.duracion("levantarse") <= 1.5 * lento, "%.3f" % pj.duracion("levantarse"))
 	_ok("%s · el rol hit sigue siendo su clip de golpe (no el empujado)" % id, pj.clip_de("hit") != "Empujado" and pj.clip_de("hit") != "" , pj.clip_de("hit"))
 	_ok("%s · Drowning sigue" % id, pj.duracion("drown") > 3.0, "%.2f" % pj.duracion("drown"))
 	# El propio clip: sin deriva horizontal; la cadera sube lo escalado; el final no queda por debajo del suelo.
