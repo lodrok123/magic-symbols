@@ -129,6 +129,12 @@ var _sx1: int = -1
 var _sy0: int = 0
 var _sy1: int = -1
 static var COMPROBAR_IMAGEN: bool = false   ## pruebas: cada `imagen()` se compara con la calculada entera y avisa si difieren
+## 6/12 (optimización del paso): por fila, el tramo de trocitos ACTIVOS tras el último paso y el de los que alguien ha tocado desde fuera
+## (`_pendiente`). El paso solo recorre esos tramos dentro de su caja. Vacío si lo > hi.
+var _act_lo := PackedInt32Array()
+var _act_hi := PackedInt32Array()
+var _pend_lo := PackedInt32Array()
+var _pend_hi := PackedInt32Array()
 var _tex: ImageTexture = null
 var _hielo_vivo: bool = false           ## ¿hubo hielo desde la última imagen? Si no, textura_hielo no recorre nada
 var _hielo_sucias: Dictionary = {}      ## casillas cuyo hielo ha cambiado desde la última llamada a cambios_hielo()
@@ -206,6 +212,14 @@ func configurar(p_ancho: int, p_alto: int, p_sub: int, p_lado: float, suelo_y: C
 	_vaso_masc.fill(0)
 	_vasos_sucios = false
 	_img_todo = true
+	_act_lo.resize(h)
+	_act_lo.fill(w)
+	_act_hi.resize(h)
+	_act_hi.fill(-1)
+	_pend_lo.resize(h)
+	_pend_lo.fill(w)
+	_pend_hi.resize(h)
+	_pend_hi.fill(-1)
 	for cy in range(alto):
 		for cx in range(ancho):
 			refrescar_casilla(Vector2i(cx, cy))
@@ -1044,6 +1058,9 @@ func _nivelar_vasos(dt: float) -> void:
 		var r: Rect2i = v["rect"]
 		_incluir_xy(r.position.x, r.position.y)             # la caja de trabajo tiene que abarcar el vaso: el agua llega a trocitos que antes estaban secos
 		_incluir_xy(r.end.x - 1, r.end.y - 1)
+		for yy in range(r.position.y, r.end.y):            # y todo el vaso se recorre en el próximo paso (ver `_paso`)
+			_pendiente(r.position.x, yy)
+			_pendiente(r.end.x - 1, yy)
 		_trabajo = _trabajo.merge(r) if _trabajo.has_area() else r
 
 
@@ -1374,9 +1391,23 @@ func _paso(dt: float) -> void:
 	_sx1 = maxi(_sx1, x1)
 	_sy0 = mini(_sy0, y0)
 	_sy1 = maxi(_sy1, y1)
+	# 6/12 (optimización, mismo resultado bit a bit): de la caja solo se recorre, fila a fila, el tramo con trocitos ACTIVOS (`_activo`). Un trocito
+	# inactivo de la caja no cambia en todo el paso (seco, sin fuente, sin nivel fijo, sin hielo, sin marca de hechizo, sin caudal) y los pasos 1-3
+	# no le harían nada; el orden de los que sí se recorren es el mismo que antes, así que las sumas del balance salen idénticas.
+	# En el Pasadizo la caja es casi toda pared y terreno seco: se recorre un 4 % de ella.
+	var filas: int = y1 - y0 + 1
+	var t_lo := PackedInt32Array()                  # tramo de la fila y0 + f que se recorre (vacío si t_lo > t_hi)
+	var t_hi := PackedInt32Array()
+	t_lo.resize(filas)
+	t_hi.resize(filas)
+	for fi in range(filas):
+		var y: int = y0 + fi
+		t_lo[fi] = maxi(x0, mini(_act_lo[y], _pend_lo[y]))
+		t_hi[fi] = mini(x1, maxi(_act_hi[y], _pend_hi[y]))
 	# 1) Fuentes, niveles fijos y absorción de las láminas finas.
-	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
+	for fi in range(filas):
+		var y: int = y0 + fi
+		for x in range(t_lo[fi], t_hi[fi] + 1):
 			var i: int = y * w + x
 			if cerrado[i] == 1:
 				continue
@@ -1425,8 +1456,9 @@ func _paso(dt: float) -> void:
 	# 2) Caudal de salida de cada trocito con agua hacia sus 4 vecinos, recortado para no sacar más de lo que hay (K).
 	var k_g: float = dt * l * G
 	var amortigua: float = pow(AMORTIGUA, dt)  # por paso, para que no dependa de PASO_FIJO
-	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
+	for fi in range(filas):
+		var y: int = y0 + fi
+		for x in range(t_lo[fi], t_hi[fi] + 1):
 			var i: int = y * w + x
 			var b: int = i * 4
 			if cerrado[i] == 1 or helado[i] == 1 or prof[i] <= RETIENE:
@@ -1454,8 +1486,9 @@ func _paso(dt: float) -> void:
 		for c in _limites:
 			_recortar_salida(c as Vector2i, float(_limites[c]))
 	# 3) Mover el agua: lo que sale de i entra en su vecino (conserva el volumen exactamente). Y la caja nueva.
-	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
+	for fi in range(filas):
+		var y: int = y0 + fi
+		for x in range(t_lo[fi], t_hi[fi] + 1):
 			var i: int = y * w + x
 			var b: int = i * 4
 			for k in range(4):
@@ -1478,14 +1511,38 @@ func _paso(dt: float) -> void:
 	_x1 = -1
 	_y0 = h
 	_y1 = -1
-	for y in range(y0, y1 + 1):
-		for x in range(x0, x1 + 1):
+	# La caja nueva y los trocitos activos: solo pueden haber cambiado los recorridos y sus cuatro vecinos (el agua avanza un trocito por paso).
+	_act_lo.fill(w)
+	_act_hi.fill(-1)
+	for fi in range(filas):
+		var y: int = y0 + fi
+		var lo: int = w
+		var hi: int = -1
+		for d in range(maxi(0, fi - 1), mini(filas - 1, fi + 1) + 1):
+			if t_lo[d] <= t_hi[d]:
+				lo = mini(lo, t_lo[d] - 1)
+				hi = maxi(hi, t_hi[d] + 1)
+		for x in range(maxi(x0, lo), mini(x1, hi) + 1):
 			var i: int = y * w + x
 			if prof[i] < 0.0:
 				b_re -= prof[i]                # (balance) lo que se crea al recortar el negativo
 				prof[i] = 0.0                  # restos de redondeo: el recorte K ya impide vaciar de más
 			if prof[i] > 0.0 or mojado[i] > 0.0 or fuente[i] != 0.0 or fijo[i] > -INF or helado[i] == 1:
-				_incluir_xy(x, y)
+				_x0 = mini(_x0, x)
+				_x1 = maxi(_x1, x)
+				_y0 = mini(_y0, y)
+				_y1 = maxi(_y1, y)
+				_activo(x, y)
+			elif hz[i] == 1:
+				_activo(x, y)
+			else:
+				var b: int = i * 4
+				if caudal[b] != 0.0 or caudal[b + 1] != 0.0 or caudal[b + 2] != 0.0 or caudal[b + 3] != 0.0:
+					_activo(x, y)
+		# Lo pendiente de esta fila (marcas de fuera de la clase) ya se ha recorrido si cabía en la caja: se olvida.
+		if _pend_lo[y] <= _pend_hi[y] and _pend_lo[y] >= x0 and _pend_hi[y] <= x1:
+			_pend_lo[y] = w
+			_pend_hi[y] = -1
 	bal_fuentes += b_fu * area
 	bal_fijo += b_fi * area
 	bal_absorbido += b_ab * area
@@ -1519,6 +1576,7 @@ func marcar_hechizo(c: Vector2i) -> void:
 	for i in _trozos(c):
 		if prof[i] <= HZ_PELICULA and fijo[i] == -INF:      # el agua que ya había ahí (un estanque, un cauce) no pasa a ser de hechizo. (No se mira `fuente`: el hechizo acaba de abrir aquí su propio manantial temporal.)
 			hz[i] = 1
+			_pendiente(i % w, i / w)
 
 
 ## Amplía la caja de trabajo para que incluya el trocito i (al echar agua, poner una fuente, fijar un nivel…).
@@ -1535,6 +1593,24 @@ func _incluir_xy(x: int, y: int) -> void:
 	_sx1 = maxi(_sx1, x)
 	_sy0 = mini(_sy0, y)
 	_sy1 = maxi(_sy1, y)
+	_pendiente(x, y)
+
+
+## El trocito (x, y) queda ACTIVO tras el paso (ver `_paso`). Tramo por fila, de su primer a su último trocito activo.
+func _activo(x: int, y: int) -> void:
+	if x < _act_lo[y]:
+		_act_lo[y] = x
+	if x > _act_hi[y]:
+		_act_hi[y] = x
+
+
+## Alguien de fuera del paso ha dado trabajo al trocito (x, y): agua, fuente, nivel, hielo, marca de hechizo. El próximo paso lo recorre aunque
+## no estuviera activo. Se olvida cuando un paso lo ha recorrido (si queda fuera de la caja, sigue pendiente hasta que la caja lo alcance).
+func _pendiente(x: int, y: int) -> void:
+	if x < _pend_lo[y]:
+		_pend_lo[y] = x
+	if x > _pend_hi[y]:
+		_pend_hi[y] = x
 
 
 ## Marca el trocito `i` para que la próxima `imagen()` lo rehaga (ha cambiado su suelo, su agua o su caudal).
@@ -1550,6 +1626,8 @@ func _ensuciar(i: int) -> void:
 ## La próxima `imagen()` se rehace entera. Para quien escribe `suelo`, `prof` o `caudal` a mano desde fuera (pruebas y laboratorios).
 func invalidar_imagen() -> void:
 	_img_todo = true
+	_pend_lo.fill(0)                             # y el próximo paso recorre la caja entera, como antes del 6/12
+	_pend_hi.fill(w - 1)
 
 
 ## --- Para el dibujo (Pipeline) ---
