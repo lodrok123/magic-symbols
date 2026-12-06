@@ -387,7 +387,7 @@ func _bloque_sentado() -> void:
 	_ok("11 el rótulo entra con la guardia ya puesta", estado_al_rotulo == "idle_guardia" and pj.arbol().clip_actual() != "" and absf(t_rotulo - esperado_rotulo) < 0.2, "%s a los %.2f s (esperado %.2f)" % [estado_al_rotulo, t_rotulo, esperado_rotulo])
 	_ok("11 el rótulo llega a los ~7 s (6,0-7,5)", t_rotulo > 6.0 and t_rotulo < 7.5, "%.2f s" % t_rotulo)
 	# 6/12: ojos y gema. Se encendieron al despertar (se crean entonces) y con el combate abierto están en su resto.
-	_ok("11 al despertar se le encienden ojos y gema (3 destellos) y acaban en su resto", je._luces.size() == 3 and is_equal_approx(((je._luces[0] as MeshInstance3D).material_override as StandardMaterial3D).albedo_color.a, clampf(ElementalJefe.LUZ_RESTO, 0.0, 1.0)), "%d" % je._luces.size())
+	_ok("11 al despertar se le encienden ojos y gema (3 destellos) y acaban en su resto", je._luces.size() == 3 and is_equal_approx((((je._luces[0] as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("color") as Color).a, clampf(ElementalJefe.LUZ_RESTO, 0.0, 1.0)), "%d" % je._luces.size())
 	_ok("11 con el rótulo puesto se queda en el bucle de guardia", en_guardia)
 	_ok("11 duración total = cierre + levantarse + primer plano + rótulo + apertura", absf(t_total - esperado_total) < 0.3, "%.2f s (esperado %.2f)" % [t_total, esperado_total])
 	_ok("11 combate abierto: control libre, barra, no quieto", not (jugador as Jugador3D).bloqueado and je.presentacion.barra_visible and not _jefe.quieto)

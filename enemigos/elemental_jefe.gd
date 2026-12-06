@@ -441,12 +441,12 @@ static var AGACHADO_PUNO_DIR: Vector3 = Vector3(-0.08, -1.0, 0.12)
 static var AGACHADO_RESPIRA_CADERA: float = 0.012   ## u que sube y baja la cadera al respirar agachado (los puños y los pies NO se mueven: cargan el peso)
 ## GUARDIA (vídeo 7,1 en adelante): tronco erguido, codos fuera y abajo, puños adelantados y cerca del pecho con los nudillos al frente.
 static var GUARDIA_CADERA: float = 0.0
-static var GUARDIA_TORSO: float = -14.0
-static var GUARDIA_CABEZA: float = 10.0
-static var GUARDIA_PUNO: Vector3 = Vector3(0.25, -0.13, 0.36)   ## muñeca respecto al hombro
-static var GUARDIA_CODO: Vector3 = Vector3(1.0, -0.5, -0.35)
+static var GUARDIA_TORSO: float = 2.0
+static var GUARDIA_CABEZA: float = -2.0
+static var GUARDIA_PUNO: Vector3 = Vector3(0.22, -0.02, 0.36)   ## muñeca respecto al hombro
+static var GUARDIA_CODO: Vector3 = Vector3(1.0, -0.8, -0.2)
 static var GUARDIA_PIES: float = 0.07               ## u que se abre cada pie respecto a la pose base (el vídeo cae con las piernas bien abiertas)
-static var GUARDIA_PUNO_DIR: Vector3 = Vector3(-0.22, 0.3, 0.9)
+static var GUARDIA_PUNO_DIR: Vector3 = Vector3(-0.1, 0.15, 1.0)
 ## 7/12 (revisión: «muñecas y antebrazos todavía rígidos»): en la guardia los puños no están clavados al pecho: suben y bajan un poco, cada uno a su ritmo, y el cuerpo
 ## respira sobre las piernas con los pies quietos.
 static var GUARDIA_VAIVEN: Vector3 = Vector3(0.004, 0.02, 0.012)
@@ -459,8 +459,15 @@ var _tw_guardia: Tween = null
 ## (la textura del modelo no se toca): suben, aguantan y bajan hasta un resto. Posiciones en el espacio del hueso (ojo IZQUIERDO; el derecho, en espejo de X).
 static var LUCES: bool = true
 static var LUZ_COLOR: Color = Color(0.5, 1.0, 0.3)
-static var LUZ_OJO: Vector3 = Vector3(0.058, 0.085, 0.14)     ## en mixamorig_Head
-static var LUZ_OJO_TAM: float = 0.22
+static var LUZ_OJO: Vector3 = Vector3(0.047, 0.097, 0.215)     ## en mixamorig_Head
+static var LUZ_OJO_TAM: float = 0.15
+## 7/12 (Pablo: «revisa la posición del brillo verde de los ojos»): medido con cámaras ortográficas sobre la malla (antes estaba 0,08 u por DETRÁS de la cara: con la cámara alta
+## del juego caía sobre la boca, y de lado flotaba fuera de la cabeza) y más pequeño (antes ~5 veces el ojo). Cada destello mira hacia `LUZ_*_NORMAL` (en el espacio del hueso)
+## y se apaga cuando esa cara no mira a la cámara (`LUZ_CARA_*`, coseno): sin esto el ojo del otro lado se veía a través de la cabeza.
+static var LUZ_OJO_NORMAL: Vector3 = Vector3(0.5, 0.3, 0.8)    ## del ojo izquierdo; el derecho, en espejo
+static var LUZ_GEMA_NORMAL: Vector3 = Vector3(0.0, 0.0, 1.0)
+static var LUZ_CARA_DESDE: float = 0.2
+static var LUZ_CARA_HASTA: float = 0.45
 static var LUZ_GEMA: Vector3 = Vector3(0.0, -0.03, 0.27)      ## en mixamorig_Spine2
 static var LUZ_GEMA_TAM: float = 0.36
 static var LUZ_T: float = 0.3                   ## s desde el disparo en que empiezan a encenderse (con la cabeza)
@@ -794,7 +801,8 @@ static func crear_luces(modelo: Node3D) -> Array:
 	tex.fill_to = Vector2(1.0, 0.5)
 	tex.width = 64
 	tex.height = 64
-	for d in [["mixamorig_Head", LUZ_OJO, LUZ_OJO_TAM], ["mixamorig_Head", LUZ_OJO * Vector3(-1.0, 1.0, 1.0), LUZ_OJO_TAM], ["mixamorig_Spine2", LUZ_GEMA, LUZ_GEMA_TAM]]:
+	var esp: Vector3 = Vector3(-1.0, 1.0, 1.0)
+	for d in [["mixamorig_Head", LUZ_OJO, LUZ_OJO_TAM, LUZ_OJO_NORMAL], ["mixamorig_Head", LUZ_OJO * esp, LUZ_OJO_TAM, LUZ_OJO_NORMAL * esp], ["mixamorig_Spine2", LUZ_GEMA, LUZ_GEMA_TAM, LUZ_GEMA_NORMAL]]:
 		if sk.find_bone(String(d[0])) < 0:
 			continue
 		var ba := BoneAttachment3D.new()
@@ -804,15 +812,12 @@ static func crear_luces(modelo: Node3D) -> Array:
 		var q := QuadMesh.new()
 		q.size = Vector2.ONE * float(d[2])
 		mi.mesh = q
-		var m := StandardMaterial3D.new()
-		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-		m.billboard_keep_scale = true
-		m.no_depth_test = true                     # los ojos están hundidos en la cara: con prueba de profundidad la propia cabeza se come el destello
-		m.albedo_texture = tex
-		m.albedo_color = Color(LUZ_COLOR.r, LUZ_COLOR.g, LUZ_COLOR.b, 0.0)
+		var m := ShaderMaterial.new()
+		m.shader = _shader_luz()
+		m.set_shader_parameter("tex", tex)
+		m.set_shader_parameter("color", Color(LUZ_COLOR.r, LUZ_COLOR.g, LUZ_COLOR.b, 0.0))
+		m.set_shader_parameter("normal_local", (d[3] as Vector3).normalized())
+		m.set_shader_parameter("cara", Vector2(LUZ_CARA_DESDE, LUZ_CARA_HASTA))
 		mi.material_override = m
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		mi.position = d[1] as Vector3
@@ -829,8 +834,36 @@ static func poner_luces(luces: Array, v: float) -> void:
 			continue
 		var mi: MeshInstance3D = l as MeshInstance3D
 		mi.visible = v > 0.005
-		var m: StandardMaterial3D = mi.material_override as StandardMaterial3D
-		m.albedo_color = Color(LUZ_COLOR.r * v, LUZ_COLOR.g * v, LUZ_COLOR.b * v, clampf(v, 0.0, 1.0))
+		(mi.material_override as ShaderMaterial).set_shader_parameter("color", Color(LUZ_COLOR.r * v, LUZ_COLOR.g * v, LUZ_COLOR.b * v, clampf(v, 0.0, 1.0)))
+
+
+static var _shader_luz_cache: Shader = null
+## El destello: billboard aditivo SIN prueba de profundidad (los ojos están hundidos en la cara y la propia cabeza se lo comería) que se apaga cuando su cara
+## (`normal_local`, en el espacio del hueso) deja de mirar a la cámara.
+static func _shader_luz() -> Shader:
+	if _shader_luz_cache == null:
+		_shader_luz_cache = Shader.new()
+		_shader_luz_cache.code = """shader_type spatial;
+render_mode unshaded, blend_add, depth_test_disabled, cull_disabled, shadows_disabled;
+uniform sampler2D tex : source_color, filter_linear;
+uniform vec4 color : source_color = vec4(0.5, 1.0, 0.3, 0.0);
+uniform vec3 normal_local = vec3(0.0, 0.0, 1.0);
+uniform vec2 cara = vec2(0.2, 0.45);
+varying float mira;
+void vertex() {
+	vec3 n = normalize((MODEL_MATRIX * vec4(normal_local, 0.0)).xyz);
+	vec3 a_cam = normalize(CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz);
+	mira = smoothstep(cara.x, cara.y, dot(n, a_cam));
+	MODELVIEW_MATRIX = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = MODELVIEW_MATRIX * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+}
+void fragment() {
+	vec4 t = texture(tex, UV);
+	ALBEDO = color.rgb * t.rgb;
+	ALPHA = color.a * t.a * mira;
+}
+"""
+	return _shader_luz_cache
 
 
 func _clips_sentado() -> Array:
