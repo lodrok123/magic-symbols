@@ -315,8 +315,69 @@ const SENTADO_MEZCLA_IDLE: float = 0.35         ## s de mezcla del final del lev
 const ROCA_PIEZA: String = "roca_musgo_g"       ## PiezaBosque3D de la roca baja (1,2 × 0,8 × 0,94)
 const ROCA_ESCALA: float = 1.9                  ## × su tamaño (a 1,9 queda con ~1,5 u de alto y 2,3 de ancho: asoma por los lados del cuerpo en cuclillas)
 const ROCA_DETRAS: float = 0.45                 ## u detrás de él (en dirección contraria a su mirada)
+## 6/12 (Pablo, referencia del vídeo de Kling; DIARIO 6/12, MS-207): tras levantarse NO pasa al idle: se YERGUE RUGIENDO, abre los brazos con los puños arriba y se queda EN GUARDIA; el rótulo
+## entra cuando cae en guardia. Todo ocurre en el PRIMER PLANO de la secuencia (`seq_duracion_primer_plano` / `seq_primer_plano`), con clips de Mixamo (familia Mutant) de
+## ClipsFamilia.FUENTE_ELEMENTAL_SENTADO. Tiempos en s del clip ORIGINAL (desde / hasta) y velocidad. GUARDIA = false: lo de antes (idle y rótulo tras T_PRIMER_PLANO).
+static var GUARDIA: bool = true
+static var RUGIDO_CLIP: String = "Mixamo_ElemRugido"
+static var RUGIDO_DESDE: float = 0.0            ## 0-1,1 s se yergue; 1,1-3,2 s se echa hacia delante rugiendo; después se recoge (no se usa)
+static var RUGIDO_HASTA: float = 3.2
+static var RUGIDO_VEL: float = 1.4
+static var RUGIDO_MEZCLA: float = 0.35          ## s de mezcla del final del levantarse al rugido
+static var GUARDIA_ABRE_CLIP: String = "Mixamo_ElemGuardiaAbre"
+static var GUARDIA_ABRE_DESDE: float = 1.2      ## el tramo en que abre los brazos con los puños arriba y los aguanta
+static var GUARDIA_ABRE_HASTA: float = 3.4
+static var GUARDIA_ABRE_VEL: float = 1.0
+static var GUARDIA_ABRE_MEZCLA: float = 0.3
+static var GUARDIA_CLIP: String = "Mixamo_ElemGuardia"   ## bucle encorvado en el que se queda hasta que se abre el combate
+static var GUARDIA_MEZCLA: float = 0.4
+static var ROTULO_TRAS_GUARDIA: float = 0.5     ## s desde que empieza a abrir los brazos hasta que entra el rótulo (el golpe de la guardia)
+static var TEMBLOR_GUARDIA: float = 0.35        ## temblor de cámara al caer en guardia (0 = sin él)
 var _sentado: bool = false
 var _roca: Node3D = null
+var _tw_guardia: Tween = null
+
+
+## ¿Esta vez hace el rugido y la guardia? (modo sentado, interruptor puesto y los tres clips en el modelo).
+func _con_guardia() -> bool:
+	if not GUARDIA or modo_aparicion != "sentado":
+		return false
+	var ap: AnimationPlayer = _ap_pj()
+	return ap != null and ap.has_animation(RUGIDO_CLIP) and ap.has_animation(GUARDIA_ABRE_CLIP) and ap.has_animation(GUARDIA_CLIP)
+
+
+func _t_rugido() -> float:
+	return maxf(RUGIDO_HASTA - RUGIDO_DESDE, 0.1) / maxf(RUGIDO_VEL, 0.05)
+
+
+## (anfitrión) Lo que dura el primer plano hasta el rótulo: el rugido entero y el arranque de la guardia. -1 = que mande SecuenciaJefe.T_PRIMER_PLANO.
+func seq_duracion_primer_plano() -> float:
+	return _t_rugido() + ROTULO_TRAS_GUARDIA if _con_guardia() else -1.0
+
+
+## (anfitrión) Empieza el primer plano: rugido → abre los brazos (guardia) → bucle de guardia. El rótulo lo pone la secuencia al acabar `seq_duracion_primer_plano`.
+func seq_primer_plano(_dur: float) -> void:
+	if not _con_guardia():
+		return
+	var c: Combate3D = _c
+	c._t_anim = 1.0e9                            # `_animar` no le pide nada hasta que se abre el combate (`seq_abrir` lo pone a cero)
+	c.pj.set_velocidad_animacion(1.0, false)
+	c.pj.arbol().pedir("idle_rugido", RUGIDO_CLIP, {"bucle": Animation.LOOP_NONE, "vel": RUGIDO_VEL, "mezcla": RUGIDO_MEZCLA, "reiniciar": true, "desde": RUGIDO_DESDE, "hasta": RUGIDO_HASTA})
+	c.pj.animacion_actual = "rugido"
+	Sfx3D.play(c, "elemental_presentacion_peso", -2.0)
+	if _tw_guardia != null and _tw_guardia.is_valid():
+		_tw_guardia.kill()
+	_tw_guardia = c.create_tween()
+	_tw_guardia.tween_interval(_t_rugido())
+	_tw_guardia.tween_callback(func() -> void:
+		c.pj.arbol().pedir("idle_guardia_abre", GUARDIA_ABRE_CLIP, {"bucle": Animation.LOOP_NONE, "vel": GUARDIA_ABRE_VEL, "mezcla": GUARDIA_ABRE_MEZCLA, "reiniciar": true, "desde": GUARDIA_ABRE_DESDE, "hasta": GUARDIA_ABRE_HASTA})
+		c.pj.animacion_actual = "guardia"
+		if TEMBLOR_GUARDIA > 0.0:
+			Sensacion3D.temblor_cuerpo_grande(c, TEMBLOR_GUARDIA)
+		Sensacion3D.polvo(c.mundo, c.position, POLVO_SENTADO))
+	_tw_guardia.tween_interval(maxf(GUARDIA_ABRE_HASTA - GUARDIA_ABRE_DESDE, 0.1) / maxf(GUARDIA_ABRE_VEL, 0.05) - GUARDIA_MEZCLA)
+	_tw_guardia.tween_callback(func() -> void:
+		c.pj.arbol().pedir("idle_guardia", GUARDIA_CLIP, {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": GUARDIA_MEZCLA, "reiniciar": true}))
 
 
 func _clips_sentado() -> Array:
@@ -511,10 +572,14 @@ func seq_aparecer(dur: float) -> void:
 		c.pj.arbol().pedir("idle_incorpora", String(par[1]), {"bucle": Animation.LOOP_NONE, "vel": largo / maxf(dur, 0.1), "mezcla": float(par[5]), "reiniciar": true, "desde": float(par[3]), "hasta": float(par[4])})
 		c.pj.animacion_actual = "incorpora"
 		# Al acabar el clip se mezcla despacio con el idle de pie (el último fotograma del levantarse no es la pose del idle: sin esto, un tirón).
-		_tw_aparicion.tween_callback(func() -> void:
-			c.pj.arbol().pedir("idle", "idle", {"mezcla": SENTADO_MEZCLA_IDLE})
-			c.pj.animacion_actual = "idle"
-			c._t_anim = 0.0).set_delay(dur)
+		# 6/12: con GUARDIA no pasa por el idle: el primer plano (`seq_primer_plano`) empalma el rugido con el final del levantarse.
+		if _con_guardia():
+			c._t_anim = 1.0e9
+		else:
+			_tw_aparicion.tween_callback(func() -> void:
+				c.pj.arbol().pedir("idle", "idle", {"mezcla": SENTADO_MEZCLA_IDLE})
+				c.pj.animacion_actual = "idle"
+				c._t_anim = 0.0).set_delay(dur)
 	if modo_aparicion == "muerte" or modo_aparicion == "dormido":
 		c.respingo = Vector3.ZERO
 		c.pj.animacion_actual = ""
@@ -564,6 +629,8 @@ func seq_rotulo(entra: float, dura: float, sale: float) -> void:
 func seq_abrir(_corta: bool) -> void:
 	var c: Combate3D = _c
 	_abierta = true
+	if _tw_guardia != null and _tw_guardia.is_valid():
+		_tw_guardia.kill()                       # si aún estaba abriendo la guardia, el combate manda
 	c.monitorable = true
 	c.quieto = false
 	c._t_anim = 0.0

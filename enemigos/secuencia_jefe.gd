@@ -69,7 +69,8 @@ var jefe: Combate3D = null
 var anfitrion: Object = null
 var fila_disparo: int = FILA_DISPARO
 var duracion_aparicion: float = 0.0                ## lo que ha durado (o va a durar) la aparición de esta vez
-var radio_disparo: float = 0.0                     ## u: además de la fila, salta si ella se acerca al jefe a menos de esto (0 = solo la fila)
+var duracion_primer_plano: float = 0.0             ## lo que ha durado (o va a durar) el primer plano hasta el rótulo
+var radio_disparo: float = 0.0                    ## u: además de la fila, salta si ella se acerca al jefe a menos de esto (0 = solo la fila)
 var cierra: Array = []                             ## Vector2i: casillas a cerrar (una enredadera en cada una)
 var clave_flag: String = "jefes.elemental.presentado"
 var corta: bool = false                            ## versión corta (la flag estaba puesta al crearla)
@@ -439,7 +440,14 @@ func _pasar_a_aparicion() -> void:
 
 func _pasar_a_primer_plano() -> void:
 	fase = Fase.PRIMER_PLANO
-	_t = T_PRIMER_PLANO
+	# 6/12: lo que dura el primer plano lo puede decir el anfitrión (el elemental ruge y cae en guardia: el rótulo entra con la guardia); si no, T_PRIMER_PLANO.
+	var d_pp: float = T_PRIMER_PLANO
+	var d_h: Variant = _llamar("seq_duracion_primer_plano")
+	if d_h is float and float(d_h) > 0.0:
+		d_pp = float(d_h)
+	duracion_primer_plano = d_pp
+	_t = d_pp
+	_llamar("seq_primer_plano", [d_pp])
 	var foco: Variant = _llamar("seq_foco_camara")
 	if foco is Vector3 and _maqueta.has_method("camara_guion"):
 		_maqueta.call("camara_guion", foco, ZOOM_PRIMER_PLANO, RAPIDEZ_CAMARA)
