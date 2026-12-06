@@ -325,45 +325,56 @@ static var GUARDIA: bool = true
 ## El guion desde que EMPIEZA A LEVANTARSE (acabado el cierre de las bocas). Cada tramo: [s de entrada, estado del árbol, clip, desde, hasta (s del clip; 0 = entero),
 ## velocidad, mezcla de entrada (s), bucle (Animation.LoopMode)]. Entre paréntesis, el instante del vídeo al que corresponde (el vídeo empieza 2,0 s antes: dormido y despertar).
 static var GUION: Array = [
-	[0.00, "idle_incorpora", "Elem_Incorporarse", 0.0, 0.0, 1.0, 0.2, Animation.LOOP_NONE],         # (2,0-4,75) se ladea, planta un puño, se echa encima y queda agachado
-	[2.75, "idle_agachado", "Elem_Agachado", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_LINEAR],           # (4,75-5,6) AGUANTA agachado con los puños en el suelo
-	[3.60, "idle_erguirse", "Elem_Erguirse", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_NONE],             # (5,6-7,1) se yergue del todo y cae en guardia subiendo los puños
-	[5.10, "idle_guardia", "Elem_Guardia", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_LINEAR],             # (7,1…) aguanta la guardia
+	[0.00, "idle_incorpora", "Elem_Incorporarse", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_NONE],        # (2,0-4,75) planta un puño, carga el peso, recoge las piernas y queda agachado
+	[2.75, "idle_agachado", "Elem_Agachado", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_LINEAR],           # (4,75-5,5) AGUANTA agachado con los puños en el suelo
+	[3.45, "idle_erguirse", "Elem_Erguirse", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_NONE],             # (5,5-7,5) se encoge, se estira con los puños arriba y cae en guardia
+	[5.50, "idle_guardia", "Elem_Guardia", 0.0, 0.0, 1.0, 0.3, Animation.LOOP_LINEAR],              # (7,5…) aguanta la guardia
 ]
 static var GUION_T_PRIMER_PLANO: float = 2.75   ## s del guion en que la cámara cierra el zoom (ya agachado): acaba la fase APARICIÓN de la secuencia
-static var GUION_T_GOLPE: float = 5.0           ## s del guion del golpe de la guardia (temblor y polvo)
-static var GUION_T_ROTULO: float = 5.1          ## s del guion en que entra el rótulo (vídeo: 7,1 s)
+static var GUION_T_GOLPE: float = 5.25          ## s del guion del golpe de la guardia (temblor y polvo): lo más hundido de la caída
+static var GUION_T_ROTULO: float = 5.5          ## s del guion en que entra el rótulo
+## Apoyos de los puños que se MARCAN con polvo y un golpe sordo (entre la hierba y el desenfoque no se veía si apoyaban): [s del guion, radio del polvo, cuál: "lado" = el
+## puño del apoyo lateral, "dos" = los dos puños del agachado].
+static var GUION_APOYOS: Array = [[0.62, 0.35, "lado"], [2.35, 0.4, "dos"]]
 ## 6/12 (Pablo: «el erguirse es muy brusco… retocar el ajuste y los between»; lo mismo al incorporarse): los dos movimientos ya NO son trozos de clips de librería
 ## empalmados con mezclas, sino clips PROPIOS hechos de poses clave con los intermedios horneados y suavizados (PosesElemental.clip_de_claves): empiezan y acaban EXACTAMENTE en la pose
 ## del tramo vecino, así que no hay salto. Cada clave: [s, …]. Los intermedios del incorporarse salen de fotogramas de Stand_Up_2 (`INCORPORA_CLIP`).
 static var INCORPORA_CLIP: String = "Mixamo_ElemIncorpora"
 ## 6/12 (Pablo, lista de cinco cambios; MS-207): los CONTACTOS se fijan con IK (PosesElemental.ik): el puño se queda clavado en el suelo mientras el cuerpo se carga encima.
 ## Medidas en unidades del esqueleto (1 u = 1,47 m con el jefe a 2,5 de alto; suelo en y = 0; +X su izquierda, +Z delante). Los valores son los del lado IZQUIERDO.
-static var PUNO_SUELO_Y: float = 0.30             ## altura de la MUÑECA con los nudillos apoyados (el puño mide ~0,35 u)
+static var PUNO_SUELO_Y: float = 0.28             ## altura de la MUÑECA con los nudillos apoyados (el puño mide ~0,35 u)
 static var INCORPORA_LADO: float = 1.0            ## 1 = apoya el puño izquierdo, -1 = el derecho
-static var INCORPORA_PUNO: Vector2 = Vector2(0.74, 0.06)   ## (x, z) del suelo donde planta el puño: fuera de la pierna, a la altura de la cadera
-static var INCORPORA_PUNO_DIR: Vector3 = Vector3(0.25, -1.0, 0.1)   ## hacia dónde miran los nudillos
-static var INCORPORA_CODO: Vector3 = Vector3(1.0, 0.3, -0.5)        ## hacia dónde apunta el codo
-static var INCORPORA_APOYA_T: float = 0.6         ## s: puño plantado (aún sentado)
-static var INCORPORA_LADEO: float = 16.0          ## ° que se ladea el tronco hacia el puño
-static var INCORPORA_APOYA_TORSO: float = 8.0     ## ° que se vuelca hacia delante a la vez
-static var INCORPORA_APOYA_CADERA: float = 0.06   ## u que la cadera se va hacia el puño al plantarlo
-## Intermedios sacados de Stand_Up_2: [s del clip propio, s de Stand_Up_2, u que la cadera se desplaza hacia el puño, ° de ladeo]. En el primero CARGA el cuerpo sobre el puño.
-static var INCORPORA_CLAVES: Array = [[1.3, 2.0, 0.2, 12.0], [2.0, 2.5, 0.07, 0.0]]
-static var INCORPORA_SUELTA_T: float = 1.9        ## s: el puño deja de estar fijado (ya recoge las piernas)
+## 7/12 (revisión: «el codo sube mucho… parece que coloca el brazo detrás de la pierna»): el puño va DELANTE de la cadera, junto a la rodilla y por fuera (a la vista), y el
+## codo apunta atrás y abajo (brazo que empuja), no arriba.
+static var INCORPORA_PUNO: Vector2 = Vector2(0.68, 0.37)   ## (x, z) del suelo donde planta el puño
+static var INCORPORA_PUNO_DIR: Vector3 = Vector3(0.1, -1.0, 0.2)    ## hacia dónde miran los nudillos
+static var INCORPORA_CODO: Vector3 = Vector3(0.4, -0.3, -1.0)       ## hacia dónde apunta el codo
+static var INCORPORA_APOYA_T: float = 0.7         ## s: puño plantado (aún sentado)
+static var INCORPORA_LADEO: float = 12.0          ## ° que se ladea el tronco hacia el puño
+static var INCORPORA_APOYA_TORSO: float = 18.0    ## ° que se vuelca hacia delante a la vez (sale del respaldo y pone el hombro sobre el puño)
+static var INCORPORA_APOYA_CADERA: float = 0.05   ## u que la cadera se va hacia el puño al plantarlo
+## Intermedios sacados de Stand_Up_2: [s del clip propio, s de Stand_Up_2, u que la cadera se desplaza hacia el puño, ° de ladeo]. La transferencia de peso es continua:
+## asiento → puño de apoyo → los dos puños → pies. El puño de apoyo sigue clavado hasta INCORPORA_SUELTA_T; el otro puño se planta en INCORPORA_OTRO_T y ya no se mueve.
+static var INCORPORA_CLAVES: Array = [[1.35, 2.0, 0.16, 10.0], [1.75, 2.25, 0.1, 5.0], [2.15, 2.5, 0.03, 0.0]]
+static var INCORPORA_OTRO_T: float = 1.6          ## s: el otro puño ya está apoyado donde quedará en el agachado
+static var INCORPORA_SUELTA_T: float = 2.0        ## s: el puño de apoyo se levanta para ir a su sitio del agachado…
+static var INCORPORA_VUELVE_T: float = 2.4        ## …y a estos s vuelve a estar apoyado
 static var INCORPORA_CADERA_RECTA: bool = true
 static var INCORPORA_DUR: float = 2.75            ## s: llega a la pose de agachado
 static var SUAVIZADO: float = 0.16                ## s de suavizado del paso por las poses clave (PosesElemental.clip_de_claves)
-## Erguirse (vídeo 5,6-7,1): se encoge, se ESTIRA hacia arriba subiendo los puños por delante, y al caer en guardia flexiona un poco de más las rodillas antes de asentarse.
-static var ERGUIRSE_ANTICIPA_T: float = 0.3
-static var ERGUIRSE_ANTICIPA_CADERA: float = -0.03
-static var ERGUIRSE_ARRIBA_T: float = 0.95        ## s: lo más alto, puños arriba (vídeo 6,5)
-static var ERGUIRSE_ASIENTA_T: float = 1.3        ## s: lo más hundido de la caída en guardia
-static var ERGUIRSE_ASIENTA_CADERA: float = -0.05
-static var ERGUIRSE_DUR: float = 1.5              ## s: ya en la pose de guardia
+## Erguirse (vídeo 5,6-7,1; aquí 2,05 s porque en 1,5 «pasaba de agachado a casi erguido en un tramo corto»): se encoge, se ESTIRA hacia arriba con los puños por delante y
+## AGUANTA arriba un instante, cae hundiéndose de más y se asienta en guardia.
+static var ERGUIRSE_ANTICIPA_T: float = 0.35
+static var ERGUIRSE_ANTICIPA_CADERA: float = -0.04
+static var ERGUIRSE_ARRIBA_T: float = 1.15        ## s: lo más alto, puños arriba (vídeo 6,5)…
+static var ERGUIRSE_ARRIBA_AGUANTA: float = 0.25  ## …y lo aguanta estos s
+static var ERGUIRSE_ASIENTA_T: float = 1.8        ## s: lo más hundido de la caída en guardia
+static var ERGUIRSE_ASIENTA_CADERA: float = -0.08
+static var ERGUIRSE_DUR: float = 2.05             ## s: ya en la pose de guardia
+static var ERGUIDO_TORSO: float = -5.0            ## ° (negativo = pecho fuera, estirado)
 static var ERGUIDO_CLIP: String = "Mixamo_ElemErguirse"
 static var ERGUIDO_T: float = 1.9
-static var ERGUIDO_PUNO: Vector3 = Vector3(0.05, 0.0, 0.38)     ## muñeca respecto al hombro: puños arriba y delante
+static var ERGUIDO_PUNO: Vector3 = Vector3(0.05, 0.07, 0.36)     ## muñeca respecto al hombro: puños arriba y delante
 static var ERGUIDO_CODO: Vector3 = Vector3(0.9, -0.4, -0.2)
 static var ERGUIDO_PUNO_DIR: Vector3 = Vector3(-0.2, 0.5, 0.85)
 ## 6/12 (Pablo, punto 5): la cámara más abierta y más baja mientras se levanta, para no esconder los contactos ni cortar el cuerpo en el primer plano.
@@ -387,6 +398,7 @@ static var AGACHADO_CABEZA: float = -52.0
 static var AGACHADO_PUNO: Vector2 = Vector2(0.36, 0.64)        ## (x, z) del suelo donde apoya cada puño
 static var AGACHADO_CODO: Vector3 = Vector3(1.0, 0.2, -0.4)
 static var AGACHADO_PUNO_DIR: Vector3 = Vector3(-0.08, -1.0, 0.12)
+static var AGACHADO_RESPIRA_CADERA: float = 0.012   ## u que sube y baja la cadera al respirar agachado (los puños y los pies NO se mueven: cargan el peso)
 ## GUARDIA (vídeo 7,1 en adelante): tronco erguido, codos fuera y abajo, puños adelantados y cerca del pecho con los nudillos al frente.
 static var GUARDIA_CADERA: float = 0.0
 static var GUARDIA_TORSO: float = -14.0
@@ -394,6 +406,11 @@ static var GUARDIA_CABEZA: float = 10.0
 static var GUARDIA_PUNO: Vector3 = Vector3(0.13, -0.21, 0.36)   ## muñeca respecto al hombro
 static var GUARDIA_CODO: Vector3 = Vector3(0.8, -0.6, -0.3)
 static var GUARDIA_PUNO_DIR: Vector3 = Vector3(-0.22, 0.3, 0.9)
+## 7/12 (revisión: «muñecas y antebrazos todavía rígidos»): en la guardia los puños no están clavados al pecho: suben y bajan un poco, cada uno a su ritmo, y el cuerpo
+## respira sobre las piernas con los pies quietos.
+static var GUARDIA_VAIVEN: Vector3 = Vector3(0.004, 0.02, 0.012)
+static var GUARDIA_DESFASE: float = 1.3           ## rad entre un puño y el otro
+static var GUARDIA_RESPIRA_CADERA: float = 0.014
 var _sentado: bool = false
 var _roca: Node3D = null
 var _tw_guardia: Tween = null
@@ -454,15 +471,29 @@ static func crear_poses(ap: AnimationPlayer, modelo: Node3D, clip_sentado: Strin
 	var agachado: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, AGACHADO_CADERA, AGACHADO_TORSO, AGACHADO_CABEZA, suelo, false, AGACHADO_CODO, AGACHADO_PUNO_DIR)
 	var guardia: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, GUARDIA_CADERA, GUARDIA_TORSO, GUARDIA_CABEZA, GUARDIA_PUNO, true, GUARDIA_CODO, GUARDIA_PUNO_DIR)
 	lib.add_animation("Elem_SentadoDespierto", PosesElemental.animacion(sk, despierto, 3.0, 1.2))
-	lib.add_animation("Elem_Agachado", PosesElemental.animacion(sk, agachado, 2.8, 0.7))
-	lib.add_animation("Elem_Guardia", PosesElemental.animacion(sk, guardia, 2.6, 1.6))
-	# Incorporarse: sentado despierto → planta un puño de lado → CARGA el cuerpo sobre él (intermedio de Stand_Up_2 con la cadera hacia el puño) → recoge las piernas → agachado.
-	# El puño está fijado al suelo con IK desde que lo planta hasta que recoge las piernas.
+	# Bucles con los contactos fijos: agachado, puños y pies clavados mientras respira; guardia, pies clavados y puños con un vaivén leve.
+	var fijas_ag: Array = _pies_fijos(sk, agachado)
+	var fijas_gu: Array = _pies_fijos(sk, guardia)
+	var k: int = 0
+	for l in [["Left", 1.0], ["Right", -1.0]]:
+		var e: Vector3 = Vector3(float(l[1]), 1.0, 1.0)
+		fijas_ag.append(_fija_mano(String(l[0]), suelo * e, AGACHADO_CODO * e, AGACHADO_PUNO_DIR * e))
+		var fg: Dictionary = _fija_mano(String(l[0]), PosesElemental.posicion(sk, guardia, "mixamorig_%sHand" % l[0]), GUARDIA_CODO * e, GUARDIA_PUNO_DIR * e)
+		fg["vaiven"] = GUARDIA_VAIVEN * e
+		fg["fase"] = GUARDIA_DESFASE * float(k)
+		fijas_gu.append(fg)
+		k += 1
+	lib.add_animation("Elem_Agachado", PosesElemental.animacion(sk, agachado, 2.8, 1.3, {"cadera": AGACHADO_RESPIRA_CADERA, "fijas": fijas_ag}))
+	lib.add_animation("Elem_Guardia", PosesElemental.animacion(sk, guardia, 2.6, 1.6, {"cadera": GUARDIA_RESPIRA_CADERA, "fijas": fijas_gu}))
+	# Incorporarse: sentado despierto → planta un puño de lado → CARGA el cuerpo sobre él → planta el otro → recoge las piernas con el peso en los dos puños → agachado.
 	if ap.has_animation(INCORPORA_CLIP):
 		var s: float = 1.0 if INCORPORA_LADO >= 0.0 else -1.0
 		var lado: String = "Left" if s > 0.0 else "Right"
-		var punto: Vector3 = Vector3(INCORPORA_PUNO.x * s, PUNO_SUELO_Y, INCORPORA_PUNO.y)
+		var otro: String = "Right" if s > 0.0 else "Left"
 		var espejo: Vector3 = Vector3(s, 1.0, 1.0)
+		var punto: Vector3 = Vector3(INCORPORA_PUNO.x * s, PUNO_SUELO_Y, INCORPORA_PUNO.y)
+		var fin_lado: Vector3 = suelo * espejo                       # donde queda ese puño en el agachado
+		var fin_otro: Vector3 = suelo * Vector3(-s, 1.0, 1.0)
 		var apoya: Dictionary = PosesElemental.copia(despierto)
 		_ladear(sk, apoya, INCORPORA_LADEO * s, INCORPORA_APOYA_TORSO, INCORPORA_APOYA_CADERA * s)
 		_plantar(sk, apoya, lado, punto, INCORPORA_CODO * espejo, INCORPORA_PUNO_DIR * espejo)
@@ -476,21 +507,43 @@ static func crear_poses(ap: AnimationPlayer, modelo: Node3D, clip_sentado: Strin
 				var cb: Vector3 = agachado["cadera"] as Vector3
 				inter["cadera"] = Vector3(lerpf(ca.x, cb.x, w), (inter["cadera"] as Vector3).y, lerpf(ca.z, cb.z, w))
 			_ladear(sk, inter, float(c[3]) * s, 0.0, float(c[2]) * s)
-			if float(c[0]) < INCORPORA_SUELTA_T:
-				_plantar(sk, inter, lado, punto, INCORPORA_CODO * espejo, INCORPORA_PUNO_DIR * espejo)
+			_plantar(sk, inter, lado, punto if float(c[0]) < INCORPORA_SUELTA_T else fin_lado, (INCORPORA_CODO if float(c[0]) < INCORPORA_SUELTA_T else AGACHADO_CODO) * espejo, INCORPORA_PUNO_DIR * espejo)
+			if float(c[0]) >= INCORPORA_OTRO_T:
+				_plantar(sk, inter, otro, fin_otro, AGACHADO_CODO * Vector3(-s, 1.0, 1.0), AGACHADO_PUNO_DIR * Vector3(-s, 1.0, 1.0))
 			claves.append([float(c[0]), inter])
 		claves.append([INCORPORA_DUR, agachado])
-		var fija: Dictionary = {"raiz": "mixamorig_%sArm" % lado, "medio": "mixamorig_%sForeArm" % lado, "punta": "mixamorig_%sHand" % lado, "objetivo": punto, "polo": INCORPORA_CODO * espejo,
-			"hijo": "mixamorig_%sHandMiddle4" % lado, "dir": INCORPORA_PUNO_DIR * espejo, "t0": INCORPORA_APOYA_T - 0.3, "t1": INCORPORA_SUELTA_T, "entra": 0.3, "sale": 0.35}
-		lib.add_animation("Elem_Incorporarse", PosesElemental.clip_de_claves(sk, claves, SUAVIZADO, [fija]))
-	# Erguirse: agachado → se encoge → se estira con los puños arriba → se hunde un poco al caer → guardia. Los brazos del erguido salen de los de la guardia (misma torsión).
+		var f1: Dictionary = _fija_mano(lado, punto, INCORPORA_CODO * espejo, INCORPORA_PUNO_DIR * espejo)
+		f1.merge({"t0": INCORPORA_APOYA_T - 0.35, "t1": INCORPORA_SUELTA_T + 0.15, "entra": 0.35, "sale": 0.3})
+		var f2: Dictionary = _fija_mano(otro, fin_otro, AGACHADO_CODO * Vector3(-s, 1.0, 1.0), AGACHADO_PUNO_DIR * Vector3(-s, 1.0, 1.0))
+		f2.merge({"t0": INCORPORA_OTRO_T - 0.45, "t1": INCORPORA_DUR + 1.0, "entra": 0.45, "sale": 0.01})
+		var f3: Dictionary = _fija_mano(lado, fin_lado, AGACHADO_CODO * espejo, AGACHADO_PUNO_DIR * espejo)
+		f3.merge({"t0": INCORPORA_VUELVE_T - 0.3, "t1": INCORPORA_DUR + 1.0, "entra": 0.3, "sale": 0.01})
+		lib.add_animation("Elem_Incorporarse", PosesElemental.clip_de_claves(sk, claves, SUAVIZADO, [f1, f2, f3]))
+	# Erguirse: agachado → se encoge → se estira con los puños arriba y aguanta → se hunde al caer → guardia. Los brazos del erguido salen de los de la guardia (misma torsión).
 	if ap.has_animation(ERGUIDO_CLIP):
-		var encoge: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, AGACHADO_CADERA + ERGUIRSE_ANTICIPA_CADERA, AGACHADO_TORSO, AGACHADO_CABEZA, suelo, false, AGACHADO_CODO, AGACHADO_PUNO_DIR)
+		var encoge: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, AGACHADO_CADERA + ERGUIRSE_ANTICIPA_CADERA, AGACHADO_TORSO + 4.0, AGACHADO_CABEZA, suelo, false, AGACHADO_CODO, AGACHADO_PUNO_DIR)
 		var erguido: Dictionary = PosesElemental.muestrear(sk, ap.get_animation(ERGUIDO_CLIP), ERGUIDO_T)
+		PosesElemental.girar(sk, erguido, "mixamorig_Spine", Vector3.RIGHT, ERGUIDO_TORSO)
 		PosesElemental.copiar_brazos(sk, erguido, guardia)
 		_brazos(sk, erguido, ERGUIDO_PUNO, true, ERGUIDO_CODO, ERGUIDO_PUNO_DIR)
-		var asienta: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, GUARDIA_CADERA + ERGUIRSE_ASIENTA_CADERA, GUARDIA_TORSO + 3.0, GUARDIA_CABEZA, GUARDIA_PUNO, true, GUARDIA_CODO, GUARDIA_PUNO_DIR)
-		lib.add_animation("Elem_Erguirse", PosesElemental.clip_de_claves(sk, [[0.0, agachado], [ERGUIRSE_ANTICIPA_T, encoge], [ERGUIRSE_ARRIBA_T, erguido], [ERGUIRSE_ASIENTA_T, asienta], [ERGUIRSE_DUR, guardia]], SUAVIZADO))
+		var asienta: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, GUARDIA_CADERA + ERGUIRSE_ASIENTA_CADERA, GUARDIA_TORSO + 5.0, GUARDIA_CABEZA, GUARDIA_PUNO + Vector3(0.0, -0.03, 0.0), true, GUARDIA_CODO, GUARDIA_PUNO_DIR)
+		lib.add_animation("Elem_Erguirse", PosesElemental.clip_de_claves(sk, [[0.0, agachado], [ERGUIRSE_ANTICIPA_T, encoge], [ERGUIRSE_ARRIBA_T, erguido],
+			[ERGUIRSE_ARRIBA_T + ERGUIRSE_ARRIBA_AGUANTA, erguido], [ERGUIRSE_ASIENTA_T, asienta], [ERGUIRSE_DUR, guardia]], SUAVIZADO))
+
+
+## La fijación (para PosesElemental) de la muñeca `lado` en `punto`, con el codo hacia `codo` y los nudillos hacia `dir`.
+static func _fija_mano(lado: String, punto: Vector3, codo: Vector3, dir: Vector3) -> Dictionary:
+	return {"raiz": "mixamorig_%sArm" % lado, "medio": "mixamorig_%sForeArm" % lado, "punta": "mixamorig_%sHand" % lado, "objetivo": punto, "polo": codo,
+		"hijo": "mixamorig_%sHandMiddle4" % lado, "dir": dir}
+
+
+## Las fijaciones de los dos pies donde están en la pose `p` (para que no resbalen cuando la cadera sube y baja).
+static func _pies_fijos(sk: Skeleton3D, p: Dictionary) -> Array:
+	var res: Array = []
+	for l in ["Left", "Right"]:
+		res.append({"raiz": "mixamorig_%sUpLeg" % l, "medio": "mixamorig_%sLeg" % l, "punta": "mixamorig_%sFoot" % l, "objetivo": PosesElemental.posicion(sk, p, "mixamorig_%sFoot" % l),
+			"polo": PosesElemental.posicion(sk, p, "mixamorig_%sLeg" % l) - PosesElemental.posicion(sk, p, "mixamorig_%sUpLeg" % l), "conservar": true})
+	return res
 
 
 ## Ladea la pose `p` `ladeo`° (positivo = hacia su izquierda), la vuelca `torso`° hacia delante y desplaza la cadera `dx` u hacia ese lado. La cabeza se queda más derecha.
@@ -547,7 +600,7 @@ func _pedir_tramo(tramo: Array) -> void:
 		return
 	c._t_anim = 1.0e9                            # `_animar` no le pide nada hasta que se abre el combate (`seq_abrir` lo pone a cero)
 	c.pj.set_velocidad_animacion(1.0, false)
-	c.pj.arbol().pedir(String(tramo[1]), String(tramo[2]), {"desde": float(tramo[3]), "hasta": float(tramo[4]), "vel": float(tramo[5]), "mezcla": float(tramo[6]), "bucle": int(tramo[7]), "reiniciar": true})
+	c.pj.arbol().pedir(String(tramo[1]), String(tramo[2]), {"desde": float(tramo[3]), "hasta": float(tramo[4]), "vel": float(tramo[5]), "mezcla": float(tramo[6]), "bucle": int(tramo[7])})   # SIN «reiniciar»: con él `ArbolAnimPj._viajar` corta en seco y la mezcla no se aplica (7/12)
 	c.pj.animacion_actual = String(tramo[1]).trim_prefix("idle_")
 
 
@@ -567,6 +620,25 @@ func _tocar_guion() -> void:
 			Sensacion3D.temblor_cuerpo_grande(c, TEMBLOR_GUARDIA)
 		Sensacion3D.polvo(c.mundo, c.position, POLVO_SENTADO)
 		Sfx3D.play(c, "elemental_presentacion_peso", -2.0)).set_delay(GUION_T_GOLPE)
+	for ap_ in GUION_APOYOS:
+		_tw_guardia.tween_callback(_marcar_apoyo.bind(float(ap_[1]), String(ap_[2]))).set_delay(float(ap_[0]))
+
+
+## Polvo y golpe sordo donde apoya los puños (`cual`: "lado" = el del apoyo lateral; "dos" = los dos del agachado).
+func _marcar_apoyo(radio: float, cual: String) -> void:
+	var c: Combate3D = _c
+	if c == null or not is_instance_valid(c) or c.pj == null:
+		return
+	var sks: Array[Node] = (c.pj.get("_modelo") as Node3D).find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return
+	var sk: Skeleton3D = sks[0] as Skeleton3D
+	var s: float = 1.0 if INCORPORA_LADO >= 0.0 else -1.0
+	var puntos: Array = [Vector3(INCORPORA_PUNO.x * s, 0.0, INCORPORA_PUNO.y)] if cual == "lado" else [Vector3(AGACHADO_PUNO.x, 0.0, AGACHADO_PUNO.y), Vector3(-AGACHADO_PUNO.x, 0.0, AGACHADO_PUNO.y)]
+	for pt in puntos:
+		var m: Vector3 = sk.global_transform * (pt as Vector3)
+		Sensacion3D.polvo(c.mundo, Vector3(m.x, c.position.y, m.z), radio)
+	Sfx3D.play(c, "elemental_presentacion_peso", -9.0)
 
 
 ## Al dispararse la secuencia (aún sentado, mientras se cierran las bocas): levanta la cabeza.
@@ -581,7 +653,7 @@ func _al_disparar_secuencia() -> void:
 	tw.tween_interval(DESPIERTA_T)
 	tw.tween_callback(func() -> void:
 		if _sentado and c.pj != null and c.pj.arbol() != null:
-			c.pj.arbol().pedir("idle_despierto", "Elem_SentadoDespierto", {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": DESPIERTA_MEZCLA, "reiniciar": true}))
+			c.pj.arbol().pedir("idle_despierto", "Elem_SentadoDespierto", {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": DESPIERTA_MEZCLA}))   # sin «reiniciar»: la cabeza sube con la mezcla, no de golpe
 	if LUCES:
 		if _luces.is_empty():
 			_luces = crear_luces(c.pj.get("_modelo") as Node3D)

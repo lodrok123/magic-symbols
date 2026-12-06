@@ -74,28 +74,47 @@ static func subir_cadera(p: Dictionary, dy: float) -> void:
 	p["cadera"] = (p["cadera"] as Vector3) + Vector3(0.0, dy, 0.0)
 
 
-## La pose `p` como clip en bucle de `periodo` s. `respira`: grados que cabecea el pecho (mixamorig_Spine1) en cada respiración (0 = estatua).
-static func animacion(sk: Skeleton3D, p: Dictionary, periodo: float = 3.0, respira: float = 1.5) -> Animation:
+## La pose `p` como clip en bucle de `periodo` s, HORNEADO a 12 claves por segundo. `respira`: grados que cabecea el pecho (mixamorig_Spine1) en cada respiración (0 = estatua).
+## `o` (opcional): "cadera": u que sube y baja la cadera con la respiración; "fijas": contactos que NO se mueven aunque el cuerpo respire (mismas claves que las fijaciones
+## de `clip_de_claves`, sin tiempos), con "vaiven": Vector3 (cuánto oscila el punto: unos puños vivos en la guardia) y "fase" (rad). Sin fijar, los brazos cuelgan del pecho
+## como péndulos y los puños «apoyados» se ven flotando.
+static func animacion(sk: Skeleton3D, p: Dictionary, periodo: float = 3.0, respira: float = 1.5, o: Dictionary = {}) -> Animation:
 	var an := Animation.new()
 	an.length = periodo
 	an.loop_mode = Animation.LOOP_LINEAR
 	var base: String = String(p["base"])
 	var pecho: int = sk.find_bone("mixamorig_Spine1")
-	for b in sk.get_bone_count():
-		var t: int = an.add_track(Animation.TYPE_ROTATION_3D)
-		an.track_set_path(t, NodePath(base + sk.get_bone_name(b)))
-		var q: Quaternion = p["rot"][b] as Quaternion
-		if b == pecho and respira > 0.0:
-			var q2: Quaternion = q * Quaternion(Vector3.RIGHT, deg_to_rad(-respira))
-			an.rotation_track_insert_key(t, 0.0, q)
-			an.rotation_track_insert_key(t, periodo * 0.5, q2)
-			an.rotation_track_insert_key(t, periodo, q)
-			an.track_set_interpolation_type(t, Animation.INTERPOLATION_CUBIC)
-		else:
-			an.rotation_track_insert_key(t, 0.0, q)
+	var nb: int = sk.get_bone_count()
+	var n: int = maxi(int(round(periodo * 12.0)), 2)
+	var pistas: Array = []
+	for b in nb:
+		var tr: int = an.add_track(Animation.TYPE_ROTATION_3D)
+		an.track_set_path(tr, NodePath(base + sk.get_bone_name(b)))
+		pistas.append(tr)
 	var tc: int = an.add_track(Animation.TYPE_POSITION_3D)
 	an.track_set_path(tc, NodePath(base + CADERA))
-	an.position_track_insert_key(tc, 0.0, p["cadera"] as Vector3)
+	var antes: Dictionary = {}
+	for f in n + 1:
+		var fase: float = TAU * float(f % n) / float(n)
+		var w: float = (1.0 - cos(fase)) * 0.5
+		var q: Dictionary = copia(p)
+		if pecho >= 0 and respira > 0.0:
+			q["rot"][pecho] = (p["rot"][pecho] as Quaternion) * Quaternion(Vector3.RIGHT, deg_to_rad(-respira * w))
+		q["cadera"] = (p["cadera"] as Vector3) + Vector3(0.0, float(o.get("cadera", 0.0)) * w, 0.0)
+		for fj in o.get("fijas", []):
+			var fd: Dictionary = fj
+			var obj: Vector3 = (fd["objetivo"] as Vector3) + (fd.get("vaiven", Vector3.ZERO) as Vector3) * sin(fase + float(fd.get("fase", 0.0)))
+			ik(sk, q, String(fd["raiz"]), String(fd["medio"]), String(fd["punta"]), obj, fd["polo"] as Vector3, bool(fd.get("conservar", false)))
+			if fd.has("hijo"):
+				apuntar(sk, q, String(fd["punta"]), String(fd["hijo"]), fd["dir"] as Vector3)
+		var tt: float = periodo * float(f) / float(n)
+		for b in nb:
+			var r: Quaternion = q["rot"][b] as Quaternion
+			if antes.has(b) and (antes[b] as Quaternion).dot(r) < 0.0:
+				r = -r
+			antes[b] = r
+			an.rotation_track_insert_key(int(pistas[b]), tt, r)
+		an.position_track_insert_key(tc, tt, q["cadera"] as Vector3)
 	return an
 
 
