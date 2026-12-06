@@ -134,9 +134,9 @@ const FUENTE_ELEMENTAL_SENTADO: Dictionary = {
 		# Pareja elegida: sentado en el suelo, adormilado (Sitting_Dazed, bucle 8,3 s) y su levantarse (Stand_Up_2, 8,3 s: se acelera). Alternativa: en cuclillas (Sitting_Idle_3, 4,3 s) y Sit_To_Stand (2,3 s; empalman a 0,5°).
 		"Mixamo_ElemSentado": "Sitting_Dazed", "Mixamo_ElemIncorpora": "Stand_Up_2",
 		"Mixamo_ElemSentado2": "Sitting_Idle_3", "Mixamo_ElemIncorpora2": "Sit_To_Stand",
-		# 6/12 (Pablo, despertar con GUARDIA; DIARIO 6/12, MS-207): tras levantarse se yergue rugiendo (Mutant_Roaring, 5,4 s), abre los brazos con los puños arriba
-		# (Mutant_Idle, 5,3 s: solo su tramo central) y se queda en guardia encorvada (Mutant_Breathing_Idle, bucle 4,0 s). Ver ElementalJefe (GUARDIA_*).
-		"Mixamo_ElemRugido": "Mutant_Roaring", "Mixamo_ElemGuardiaAbre": "Mutant_Idle", "Mixamo_ElemGuardia": "Mutant_Breathing_Idle",
+		# 6/12 (Pablo, despertar según el vídeo de referencia; DIARIO 6/12, MS-207): agachado de frente con las manos abajo (Goalkeeper_Idle, bucle 4,6 s), erguirse desde
+		# agachado con las manos en el suelo (Stand, 3,1 s: se usa su tramo central). De un fotograma de Goalkeeper_Idle salen las poses propias (agachado y guardia). Ver ElementalJefe.GUION.
+		"Mixamo_ElemAgachado": "Goalkeeper_Idle", "Mixamo_ElemErguirse": "Stand",
 	}}
 
 ## Modelos que SÍ traen AnimationPlayer propio (la elfa jugadora) y solo reciben clips de más: id de GLB -> fuentes (mismo formato que FUENTES). Nunca pisan un clip que ya tenga.

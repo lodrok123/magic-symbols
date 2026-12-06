@@ -344,18 +344,21 @@ func _bloque_sentado() -> void:
 	await avanzar_s(1.3)
 	var rect: Rect2 = cam.get_viewport().get_visible_rect()
 	_ok("11 durante el cierre la cámara enseña la boca norte", rect.grow(-4.0).has_point(cam.unproject_position(_seq.boca_principal)) and _seq.fase == SecuenciaJefe.Fase.CIERRE)
-	_ok("11 sigue sentado mientras se cierra la verja", je._sentado and pj.arbol().clip_actual() == String(par[0]))
+	# 6/12 (guion del vídeo de referencia): mientras se cierra la verja sigue sentado, pero ya ha levantado la cabeza (pose propia).
+	_ok("11 sigue sentado mientras se cierra la verja, con la cabeza ya levantada", je._sentado and pj.arbol().estado == "idle_despierto" and pj.arbol().clip_actual() == "Elem_SentadoDespierto", "%s / %s" % [pj.arbol().estado, pj.arbol().clip_actual()])
 	var verja_antes: bool = false
 	var se_levanto: bool = false
 	var rotulo: bool = false
-	var rugio: bool = false                       # 6/12: en el primer plano se yergue rugiendo…
-	var en_guardia: bool = false                  # …y durante el rótulo llega al bucle de guardia
+	var orden: Array = []                         # 6/12: los estados del árbol por los que pasa, en orden (el guion del vídeo de referencia)
+	var en_guardia: bool = false                  # durante el rótulo aguanta el bucle de guardia
 	var t_rotulo: float = -1.0
 	var estado_al_rotulo: String = ""
 	var celda_pie: Vector2i = Vector2i(-1, -1)
 	var max_t: float = reloj.t + 16.0
 	while _seq.fase != SecuenciaJefe.Fase.LISTA and reloj.t < max_t:
 		await process_frame
+		if orden.is_empty() or String(orden[orden.size() - 1]) != pj.arbol().estado:
+			orden.append(pj.arbol().estado)
 		if _seq.fase == SecuenciaJefe.Fase.APARICION and not se_levanto and pj.arbol().estado == "idle_incorpora" and pj.arbol().clip_actual() == String(par[1]):
 			se_levanto = true
 			var madura: int = 0
@@ -364,8 +367,6 @@ func _bloque_sentado() -> void:
 			verja_antes = madura == 4 and _seq.celdas_bloqueadas.size() == 4
 		if _seq.fase == SecuenciaJefe.Fase.PRIMER_PLANO and celda_pie == Vector2i(-1, -1):
 			celda_pie = Terreno3D.celda_de(_jefe.position)
-		if _seq.fase == SecuenciaJefe.Fase.PRIMER_PLANO and pj.arbol().estado == "idle_rugido":
-			rugio = true
 		if _seq.fase == SecuenciaJefe.Fase.ROTULO:
 			rotulo = rotulo or je.presentacion.titulo_visible
 			if t_rotulo < 0.0:
@@ -374,22 +375,22 @@ func _bloque_sentado() -> void:
 			en_guardia = en_guardia or pj.arbol().estado == "idle_guardia"
 	var t_total: float = reloj.t - t_disparo
 	_ok("11 la verja se cierra ANTES de que empiece a levantarse (matorral brotando y 4 casillas bloqueadas)", se_levanto and verja_antes)
-	_ok("11 la aparición dura lo que el clip de levantarse (con tope)", absf(_seq.duracion_aparicion - minf(largo_lev, ElementalJefe.T_LEVANTARSE_MAX)) < 0.05, "%.2f s (clip %.2f)" % [_seq.duracion_aparicion, largo_lev])
+	_ok("11 la aparición dura hasta el primer plano del guion", absf(_seq.duracion_aparicion - ElementalJefe.GUION_T_PRIMER_PLANO) < 0.05 and largo_lev > 0.0, "%.2f s" % _seq.duracion_aparicion)
 	_ok("11 acaba de pie en su casilla (13,5)", celda_pie == Vector2i(13, 5), str(celda_pie))
 	_ok("11 el rótulo sale una sola vez", rotulo and je.titulos_mostrados == 1, "%d" % je.titulos_mostrados)
-	# 6/12 (Pablo, DIARIO 6/12, MS-207): despertar entero, ~7 s hasta el rótulo, y el rótulo al ponerse en guardia. Cierre + levantarse + rugido + arranque de la guardia.
+	# 6/12 (Pablo, DIARIO 6/12, MS-207): despertar entero, ~7 s hasta el rótulo, y el rótulo al ponerse en guardia. Tramos del vídeo de referencia, en su orden y sin rugido.
 	var t_pp: float = je.seq_duracion_primer_plano()
 	var esperado_rotulo: float = SecuenciaJefe.T_CIERRE + _seq.duracion_aparicion + t_pp
 	var esperado_total: float = esperado_rotulo + SecuenciaJefe.T_ROTULO + SecuenciaJefe.T_APERTURA
-	_ok("11 en el primer plano se yergue rugiendo (no pasa por el idle)", rugio and t_pp > 0.0, "%.2f s" % t_pp)
-	# (Abriendo los brazos o ya sosteniéndolos: con GUARDIA_SOSTIENE el paso de un estado al otro cae justo en el instante del rótulo.)
-	_ok("11 el rótulo entra cuando abre la guardia", estado_al_rotulo.begins_with("idle_guardia") and absf(t_rotulo - esperado_rotulo) < 0.2, "%s a los %.2f s (esperado %.2f)" % [estado_al_rotulo, t_rotulo, esperado_rotulo])
+	var guion: Array = ["idle_despierto", "idle_incorpora", "idle_agachado", "idle_erguirse", "idle_guardia"]
+	_ok("11 pasa por los tramos del vídeo en su orden: cabeza, incorporarse, agachado, erguirse, guardia (sin idle ni rugido en medio)", orden.slice(0, guion.size()) == guion and t_pp > 0.0, str(orden))
+	_ok("11 el rótulo entra con la guardia ya puesta", estado_al_rotulo == "idle_guardia" and pj.arbol().clip_actual() != "" and absf(t_rotulo - esperado_rotulo) < 0.2, "%s a los %.2f s (esperado %.2f)" % [estado_al_rotulo, t_rotulo, esperado_rotulo])
 	_ok("11 el rótulo llega a los ~7 s (6,0-7,5)", t_rotulo > 6.0 and t_rotulo < 7.5, "%.2f s" % t_rotulo)
 	_ok("11 con el rótulo puesto se queda en el bucle de guardia", en_guardia)
 	_ok("11 duración total = cierre + levantarse + primer plano + rótulo + apertura", absf(t_total - esperado_total) < 0.3, "%.2f s (esperado %.2f)" % [t_total, esperado_total])
 	_ok("11 combate abierto: control libre, barra, no quieto", not (jugador as Jugador3D).bloqueado and je.presentacion.barra_visible and not _jefe.quieto)
 	await avanzar_s(0.8)
-	_ok("11 el clip de levantarse ya ha pasado a otro (idle de pie o lo que haga en combate)", pj.arbol().estado != "idle_incorpora" and pj.arbol().estado != "idle_sentado" and not pj.arbol().estado.begins_with("idle_guardia") and pj.arbol().estado != "idle_rugido", pj.arbol().estado)
+	_ok("11 el clip de levantarse ya ha pasado a otro (idle de pie o lo que haga en combate)", pj.arbol().estado != "idle_incorpora" and pj.arbol().estado != "idle_sentado" and not pj.arbol().estado in ["idle_guardia", "idle_agachado", "idle_erguirse", "idle_despierto"], pj.arbol().estado)
 	print("t_total secuencia sentado: %.2f s (aparición %.2f s)" % [t_total, _seq.duracion_aparicion])
 
 

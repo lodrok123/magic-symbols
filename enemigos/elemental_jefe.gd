@@ -253,6 +253,7 @@ func configurar_secuencia(op: Dictionary) -> SecuenciaJefe:
 	if modo_aparicion != "muerte" and modo_aparicion != "dormido" and modo_aparicion != "sentado":
 		modo_aparicion = "suelo"
 	secuencia = SecuenciaJefe.crear(_c, self, op)
+	secuencia.disparada.connect(_al_disparar_secuencia)
 	return secuencia
 
 
@@ -315,77 +316,153 @@ const SENTADO_MEZCLA_IDLE: float = 0.35         ## s de mezcla del final del lev
 const ROCA_PIEZA: String = "roca_musgo_g"       ## PiezaBosque3D de la roca baja (1,2 × 0,8 × 0,94)
 const ROCA_ESCALA: float = 1.9                  ## × su tamaño (a 1,9 queda con ~1,5 u de alto y 2,3 de ancho: asoma por los lados del cuerpo en cuclillas)
 const ROCA_DETRAS: float = 0.45                 ## u detrás de él (en dirección contraria a su mirada)
-## 6/12 (Pablo, referencia del vídeo de Kling; DIARIO 6/12, MS-207): tras levantarse NO pasa al idle: se YERGUE RUGIENDO, abre los brazos con los puños arriba y se queda EN GUARDIA; el rótulo
-## entra cuando cae en guardia. Todo ocurre en el PRIMER PLANO de la secuencia (`seq_duracion_primer_plano` / `seq_primer_plano`), con clips de Mixamo (familia Mutant) de
-## ClipsFamilia.FUENTE_ELEMENTAL_SENTADO. Tiempos en s del clip ORIGINAL (desde / hasta) y velocidad. GUARDIA = false: lo de antes (idle y rótulo tras T_PRIMER_PLANO).
+## 6/12 (Pablo; DIARIO 6/12, MS-207): el DESPERTAR sigue TRAMO A TRAMO el vídeo de referencia (Downloads\kling_20261206_VIDEO_A_large_fo_5072_0.mp4; hojas en
+## Documents\magic-symbols\referencia_elemental\): dormido → levanta la cabeza → se incorpora apoyando los puños → pausa AGACHADO con las manos abajo → se YERGUE del todo →
+## cae EN GUARDIA (de frente, piernas abiertas, puños arriba con los codos doblados) y el rótulo entra con el golpe de la guardia. Siempre de frente: sin rugidos ni giros.
+## Los clips son de Mixamo (ClipsFamilia.FUENTE_ELEMENTAL_SENTADO); la cabeza levantada y la guardia no existen en ninguna librería: son poses propias (PosesElemental).
+## GUARDIA = false: lo de antes (levantarse, idle y rótulo tras T_PRIMER_PLANO).
 static var GUARDIA: bool = true
-static var RUGIDO_CLIP: String = "Mixamo_ElemRugido"
-static var RUGIDO_DESDE: float = 0.0            ## 0-1,1 s se yergue; 1,1-3,2 s se echa hacia delante rugiendo; después se recoge (no se usa)
-static var RUGIDO_HASTA: float = 3.2
-static var RUGIDO_VEL: float = 1.4
-static var RUGIDO_MEZCLA: float = 0.35          ## s de mezcla del final del levantarse al rugido
-static var GUARDIA_ABRE_CLIP: String = "Mixamo_ElemGuardiaAbre"
-static var GUARDIA_ABRE_DESDE: float = 1.2      ## el tramo en que abre los brazos (medido: se abren de 1,1 a 1,8 s; abiertos hasta 3,1 s; a 3,5 s ya los ha recogido)
-static var GUARDIA_ABRE_HASTA: float = 2.1
-static var GUARDIA_SOSTIENE: bool = true        ## 6/12 (Pablo, «alárgala»): los puños arriba aguantan todo el rótulo. false = tras abrirlos vuelve al bucle encorvado (GUARDIA_CLIP)
-static var GUARDIA_SOSTIENE_DESDE: float = 2.1  ## tramo de brazos abiertos que se repite en vaivén (ida y vuelta) mientras aguanta
-static var GUARDIA_SOSTIENE_HASTA: float = 2.9
-static var GUARDIA_SOSTIENE_VEL: float = 0.6
-static var GUARDIA_ABRE_VEL: float = 1.0
-static var GUARDIA_ABRE_MEZCLA: float = 0.3
-static var GUARDIA_CLIP: String = "Mixamo_ElemGuardia"   ## bucle encorvado en el que se queda hasta que se abre el combate
-static var GUARDIA_MEZCLA: float = 0.4
-static var ROTULO_TRAS_GUARDIA: float = 0.5     ## s desde que empieza a abrir los brazos hasta que entra el rótulo (el golpe de la guardia)
+## El guion desde que EMPIEZA A LEVANTARSE (acabado el cierre de las bocas). Cada tramo: [s de entrada, estado del árbol, clip, desde, hasta (s del clip; 0 = entero),
+## velocidad, mezcla de entrada (s), bucle (Animation.LoopMode)]. Entre paréntesis, el instante del vídeo al que corresponde (el vídeo empieza 2,0 s antes: dormido y despertar).
+static var GUION: Array = [
+	[0.00, "idle_incorpora", "Mixamo_ElemIncorpora", 4.0, 5.4, 0.7, 0.5, Animation.LOOP_NONE],       # (2,0-4,0) se vuelca hacia delante y apoya los puños
+	[2.00, "idle_agachado", "Elem_Agachado", 0.0, 0.0, 1.0, 0.75, Animation.LOOP_LINEAR],           # (4,0-5,6) llega a agachado y AGUANTA con los puños en el suelo
+	[3.60, "idle_erguirse", "Mixamo_ElemErguirse", 0.9, 1.9, 1.0, 0.35, Animation.LOOP_NONE],       # (5,6-6,6) se yergue del todo
+	[4.60, "idle_guardia", "Elem_Guardia", 0.0, 0.0, 1.0, 0.35, Animation.LOOP_LINEAR],             # (6,6-7,1) cae en guardia y la aguanta
+]
+static var GUION_T_PRIMER_PLANO: float = 2.75   ## s del guion en que la cámara cierra el zoom (ya agachado): acaba la fase APARICIÓN de la secuencia
+static var GUION_T_GOLPE: float = 4.8           ## s del guion del golpe de la guardia (temblor y polvo)
+static var GUION_T_ROTULO: float = 4.9          ## s del guion en que entra el rótulo (vídeo: 6,9 s)
 static var TEMBLOR_GUARDIA: float = 0.35        ## temblor de cámara al caer en guardia (0 = sin él)
+## Despertar SENTADO (durante el cierre de las bocas): levanta la cabeza. s desde el disparo, mezcla y grados que suben pecho, cuello y cabeza respecto al sentado dormido.
+static var DESPIERTA_T: float = 0.5
+static var DESPIERTA_MEZCLA: float = 0.75
+static var DESPIERTO_PECHO: float = 8.0
+static var DESPIERTO_CUELLO: float = 16.0
+static var DESPIERTO_CABEZA: float = 26.0
+## Las dos poses de pie salen del mismo fotograma (`POSE_BASE_CLIP` en `POSE_BASE_T`: de frente, piernas abiertas y rodillas dobladas) con el tronco y los brazos puestos a mano.
+## Direcciones del brazo IZQUIERDO en el espacio del esqueleto (+X su izquierda, +Y arriba, +Z delante); el derecho es el espejo. Giros en °: positivo = hacia delante.
+static var POSE_BASE_CLIP: String = "Mixamo_ElemAgachado"
+static var POSE_BASE_T: float = 0.5
+## AGACHADO (vídeo 4,75-5,6): volcado hacia delante, la cabeza mirando al frente y los puños en el suelo.
+static var AGACHADO_TORSO: float = 20.0
+static var AGACHADO_CABEZA: float = -42.0
+static var AGACHADO_BRAZO: Vector3 = Vector3(0.5, -1.0, 0.1)
+static var AGACHADO_ANTEBRAZO: Vector3 = Vector3(0.0, -1.0, 0.15)
+static var AGACHADO_CADERA: float = 0.0         ## cuánto baja (−) o sube la cadera respecto al fotograma base (unidades del esqueleto)
+## GUARDIA (vídeo 7,1 en adelante): tronco erguido, codos fuera y abajo, puños delante a la altura del pecho.
+static var GUARDIA_TORSO: float = -14.0
+static var GUARDIA_CABEZA: float = 10.0
+static var GUARDIA_BRAZO: Vector3 = Vector3(0.62, -0.72, -0.05)    ## del hombro al codo
+static var GUARDIA_ANTEBRAZO: Vector3 = Vector3(0.22, 0.28, 0.9)     ## del codo al puño
+static var GUARDIA_CADERA: float = 0.0
 var _sentado: bool = false
 var _roca: Node3D = null
 var _tw_guardia: Tween = null
 
 
-## ¿Esta vez hace el rugido y la guardia? (modo sentado, interruptor puesto y los tres clips en el modelo).
+## ¿Esta vez sigue el guion? (modo sentado, interruptor puesto y todos sus clips en el modelo, con las dos poses propias ya creadas).
 func _con_guardia() -> bool:
 	if not GUARDIA or modo_aparicion != "sentado":
 		return false
 	var ap: AnimationPlayer = _ap_pj()
-	return ap != null and ap.has_animation(RUGIDO_CLIP) and ap.has_animation(GUARDIA_ABRE_CLIP) and ap.has_animation(GUARDIA_CLIP)
+	if ap == null:
+		return false
+	_crear_poses()
+	for tramo in GUION:
+		if not ap.has_animation(String(tramo[2])):
+			return false
+	return true
 
 
-func _t_rugido() -> float:
-	return maxf(RUGIDO_HASTA - RUGIDO_DESDE, 0.1) / maxf(RUGIDO_VEL, 0.05)
+## Crea (una vez por modelo) las dos poses propias y las añade a su AnimationPlayer: «Elem_SentadoDespierto» (el sentado con la cabeza levantada) y «Elem_Guardia».
+func _crear_poses() -> void:
+	var ap: AnimationPlayer = _ap_pj()
+	if ap != null:
+		crear_poses(ap, _c.pj.get("_modelo") as Node3D, String(_clips_sentado()[0]))
 
 
-## (anfitrión) Lo que dura el primer plano hasta el rótulo: el rugido entero y el arranque de la guardia. -1 = que mande SecuenciaJefe.T_PRIMER_PLANO.
-func seq_duracion_primer_plano() -> float:
-	return _t_rugido() + ROTULO_TRAS_GUARDIA if _con_guardia() else -1.0
-
-
-## (anfitrión) Empieza el primer plano: rugido → abre los brazos (guardia) → bucle de guardia. El rótulo lo pone la secuencia al acabar `seq_duracion_primer_plano`.
-func seq_primer_plano(_dur: float) -> void:
-	if not _con_guardia():
+## Lo mismo para cualquier AnimationPlayer del elemental (`modelo`: la raíz de su malla; `clip_sentado`: el clip del que sale la cabeza levantada). Lo usan también las herramientas de captura.
+static func crear_poses(ap: AnimationPlayer, modelo: Node3D, clip_sentado: String) -> void:
+	if ap == null or modelo == null or ap.has_animation("Elem_Guardia"):
 		return
+	var sks: Array[Node] = modelo.find_children("*", "Skeleton3D", true, false)
+	var lib: AnimationLibrary = ap.get_animation_library("")
+	if sks.is_empty() or lib == null:
+		return
+	var sk: Skeleton3D = sks[0] as Skeleton3D
+	if ap.has_animation(clip_sentado):
+		var p: Dictionary = PosesElemental.muestrear(sk, ap.get_animation(clip_sentado), 0.0)
+		PosesElemental.girar(sk, p, "mixamorig_Spine2", Vector3.RIGHT, -DESPIERTO_PECHO)
+		PosesElemental.girar(sk, p, "mixamorig_Neck", Vector3.RIGHT, -DESPIERTO_CUELLO)
+		PosesElemental.girar(sk, p, "mixamorig_Head", Vector3.RIGHT, -DESPIERTO_CABEZA)
+		lib.add_animation("Elem_SentadoDespierto", PosesElemental.animacion(sk, p, 3.0, 1.2))
+	if ap.has_animation(POSE_BASE_CLIP):
+		var base: Animation = ap.get_animation(POSE_BASE_CLIP)
+		lib.add_animation("Elem_Agachado", PosesElemental.animacion(sk, _pose_de_pie(sk, base, AGACHADO_TORSO, AGACHADO_CABEZA, AGACHADO_BRAZO, AGACHADO_ANTEBRAZO, AGACHADO_CADERA), 2.8, 1.4))
+		lib.add_animation("Elem_Guardia", PosesElemental.animacion(sk, _pose_de_pie(sk, base, GUARDIA_TORSO, GUARDIA_CABEZA, GUARDIA_BRAZO, GUARDIA_ANTEBRAZO, GUARDIA_CADERA), 2.6, 1.6))
+
+
+## El fotograma base con el tronco girado `torso`°, la cabeza `cabeza`° y los dos brazos apuntados (`brazo`, `antebrazo`: los del izquierdo; el derecho, en espejo).
+static func _pose_de_pie(sk: Skeleton3D, base: Animation, torso: float, cabeza: float, brazo: Vector3, antebrazo: Vector3, cadera: float) -> Dictionary:
+	var p: Dictionary = PosesElemental.muestrear(sk, base, POSE_BASE_T)
+	PosesElemental.subir_cadera(p, cadera)
+	PosesElemental.girar(sk, p, "mixamorig_Spine", Vector3.RIGHT, torso)
+	PosesElemental.girar(sk, p, "mixamorig_Head", Vector3.RIGHT, cabeza)
+	for lado in [["Left", 1.0], ["Right", -1.0]]:
+		var s: Vector3 = Vector3(float(lado[1]), 1.0, 1.0)
+		PosesElemental.apuntar(sk, p, "mixamorig_%sArm" % lado[0], "mixamorig_%sForeArm" % lado[0], brazo * s)
+		PosesElemental.apuntar(sk, p, "mixamorig_%sForeArm" % lado[0], "mixamorig_%sHand" % lado[0], antebrazo * s)
+	return p
+
+
+## (anfitrión) Lo que dura el primer plano hasta el rótulo. -1 = que mande SecuenciaJefe.T_PRIMER_PLANO.
+func seq_duracion_primer_plano() -> float:
+	return maxf(GUION_T_ROTULO - GUION_T_PRIMER_PLANO, 0.1) if _con_guardia() else -1.0
+
+
+## Pide el tramo `tramo` de GUION al árbol de animación.
+func _pedir_tramo(tramo: Array) -> void:
 	var c: Combate3D = _c
+	if c == null or not is_instance_valid(c) or c.pj == null or c.pj.arbol() == null:
+		return
 	c._t_anim = 1.0e9                            # `_animar` no le pide nada hasta que se abre el combate (`seq_abrir` lo pone a cero)
 	c.pj.set_velocidad_animacion(1.0, false)
-	c.pj.arbol().pedir("idle_rugido", RUGIDO_CLIP, {"bucle": Animation.LOOP_NONE, "vel": RUGIDO_VEL, "mezcla": RUGIDO_MEZCLA, "reiniciar": true, "desde": RUGIDO_DESDE, "hasta": RUGIDO_HASTA})
-	c.pj.animacion_actual = "rugido"
-	Sfx3D.play(c, "elemental_presentacion_peso", -2.0)
+	c.pj.arbol().pedir(String(tramo[1]), String(tramo[2]), {"desde": float(tramo[3]), "hasta": float(tramo[4]), "vel": float(tramo[5]), "mezcla": float(tramo[6]), "bucle": int(tramo[7]), "reiniciar": true})
+	c.pj.animacion_actual = String(tramo[1]).trim_prefix("idle_")
+
+
+## Lanza el guion entero (cada tramo a su hora) y el golpe de la guardia.
+func _tocar_guion() -> void:
+	var c: Combate3D = _c
 	if _tw_guardia != null and _tw_guardia.is_valid():
 		_tw_guardia.kill()
-	_tw_guardia = c.create_tween()
-	_tw_guardia.tween_interval(_t_rugido())
+	_tw_guardia = c.create_tween().set_parallel(true)
+	for tramo in GUION:
+		if float(tramo[0]) <= 0.0:
+			_pedir_tramo(tramo)
+		else:
+			_tw_guardia.tween_callback(_pedir_tramo.bind(tramo)).set_delay(float(tramo[0]))
 	_tw_guardia.tween_callback(func() -> void:
-		c.pj.arbol().pedir("idle_guardia_abre", GUARDIA_ABRE_CLIP, {"bucle": Animation.LOOP_NONE, "vel": GUARDIA_ABRE_VEL, "mezcla": GUARDIA_ABRE_MEZCLA, "reiniciar": true, "desde": GUARDIA_ABRE_DESDE, "hasta": GUARDIA_ABRE_HASTA})
-		c.pj.animacion_actual = "guardia"
 		if TEMBLOR_GUARDIA > 0.0:
 			Sensacion3D.temblor_cuerpo_grande(c, TEMBLOR_GUARDIA)
-		Sensacion3D.polvo(c.mundo, c.position, POLVO_SENTADO))
-	_tw_guardia.tween_interval(maxf(maxf(GUARDIA_ABRE_HASTA - GUARDIA_ABRE_DESDE, 0.1) / maxf(GUARDIA_ABRE_VEL, 0.05) - GUARDIA_MEZCLA, 0.05))
-	_tw_guardia.tween_callback(func() -> void:
-		if GUARDIA_SOSTIENE:
-			# Los puños arriba AGUANTAN hasta que se abre el combate: el tramo de brazos abiertos en vaivén lento (respira sin soltar la pose).
-			c.pj.arbol().pedir("idle_guardia", GUARDIA_ABRE_CLIP, {"bucle": Animation.LOOP_PINGPONG, "vel": GUARDIA_SOSTIENE_VEL, "mezcla": GUARDIA_MEZCLA, "reiniciar": true, "desde": GUARDIA_SOSTIENE_DESDE, "hasta": GUARDIA_SOSTIENE_HASTA})
-		else:
-			c.pj.arbol().pedir("idle_guardia", GUARDIA_CLIP, {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": GUARDIA_MEZCLA, "reiniciar": true}))
+		Sensacion3D.polvo(c.mundo, c.position, POLVO_SENTADO)
+		Sfx3D.play(c, "elemental_presentacion_peso", -2.0)).set_delay(GUION_T_GOLPE)
+
+
+## Al dispararse la secuencia (aún sentado, mientras se cierran las bocas): levanta la cabeza.
+func _al_disparar_secuencia() -> void:
+	if not _sentado or not _con_guardia():
+		return
+	var c: Combate3D = _c
+	var ap: AnimationPlayer = _ap_pj()
+	if ap == null or not ap.has_animation("Elem_SentadoDespierto"):
+		return
+	var tw: Tween = c.create_tween()
+	tw.tween_interval(DESPIERTA_T)
+	tw.tween_callback(func() -> void:
+		if _sentado and c.pj != null and c.pj.arbol() != null:
+			c.pj.arbol().pedir("idle_despierto", "Elem_SentadoDespierto", {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": DESPIERTA_MEZCLA, "reiniciar": true}))
 
 
 func _clips_sentado() -> Array:
@@ -427,6 +504,8 @@ func _sentar() -> bool:
 func seq_duracion_aparicion() -> float:
 	if modo_aparicion != "sentado":
 		return -1.0
+	if _con_guardia():
+		return GUION_T_PRIMER_PLANO              # 6/12: con guion, la aparición acaba cuando la cámara cierra el zoom
 	var ap: AnimationPlayer = _ap_pj()
 	var par: Array = _clips_sentado()
 	if ap == null or not ap.has_animation(String(par[1])):
@@ -576,14 +655,14 @@ func seq_aparecer(dur: float) -> void:
 		c.pj.set_velocidad_animacion(1.0, false)
 		var par: Array = _clips_sentado()
 		var ap: AnimationPlayer = _ap_pj()
-		var largo: float = (float(par[4]) if float(par[4]) > 0.0 else ap.get_animation(String(par[1])).length) - float(par[3])
-		c.pj.arbol().pedir("idle_incorpora", String(par[1]), {"bucle": Animation.LOOP_NONE, "vel": largo / maxf(dur, 0.1), "mezcla": float(par[5]), "reiniciar": true, "desde": float(par[3]), "hasta": float(par[4])})
-		c.pj.animacion_actual = "incorpora"
-		# Al acabar el clip se mezcla despacio con el idle de pie (el último fotograma del levantarse no es la pose del idle: sin esto, un tirón).
-		# 6/12: con GUARDIA no pasa por el idle: el primer plano (`seq_primer_plano`) empalma el rugido con el final del levantarse.
 		if _con_guardia():
-			c._t_anim = 1.0e9
+			# 6/12: el guion entero (incorporarse, agachado, erguirse, guardia): ver GUION. No pasa por el idle hasta que se abre el combate.
+			_tocar_guion()
 		else:
+			var largo: float = (float(par[4]) if float(par[4]) > 0.0 else ap.get_animation(String(par[1])).length) - float(par[3])
+			c.pj.arbol().pedir("idle_incorpora", String(par[1]), {"bucle": Animation.LOOP_NONE, "vel": largo / maxf(dur, 0.1), "mezcla": float(par[5]), "reiniciar": true, "desde": float(par[3]), "hasta": float(par[4])})
+			c.pj.animacion_actual = "incorpora"
+			# Al acabar el clip se mezcla despacio con el idle de pie (el último fotograma del levantarse no es la pose del idle: sin esto, un tirón).
 			_tw_aparicion.tween_callback(func() -> void:
 				c.pj.arbol().pedir("idle", "idle", {"mezcla": SENTADO_MEZCLA_IDLE})
 				c.pj.animacion_actual = "idle"
