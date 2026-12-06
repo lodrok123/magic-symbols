@@ -177,7 +177,7 @@ static func _peso(f: Dictionary, t: float) -> float:
 	return w * w * (3.0 - 2.0 * w)
 
 
-## Un clip SIN bucle que va por las poses clave `claves` ([[s, pose], …], en orden). Los intermedios («between») se HORNEAN a `FPS`: de clave a clave por el camino corto
+## Un clip SIN bucle que va por las poses clave `claves` ([[s, pose, curva opcional], …], en orden). Los intermedios («between») se HORNEAN a `FPS`: de clave a clave por el camino corto
 ## y después un suavizado de `suavizado` s que redondea el paso por las claves de en medio (sin los rebotes de una curva cúbica, que estiraban la malla). Arranca y frena
 ## con suavidad, y empieza y acaba EXACTAMENTE en la primera y la última pose.
 ## `fijaciones`: contactos que se mantienen FOTOGRAMA A FOTOGRAMA con IK mientras el cuerpo se mueve. Cada una: {"raiz", "medio", "punta", "objetivo": Vector3, "polo": Vector3,
@@ -202,6 +202,8 @@ static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.1
 		var t0: float = float((claves[k] as Array)[0])
 		var t1: float = float((claves[k + 1] as Array)[0])
 		var u: float = clampf((tt - t0) / maxf(t1 - t0, 0.001), 0.0, 1.0)
+		if (claves[k + 1] as Array).size() > 2:
+			u = pow(u, float((claves[k + 1] as Array)[2]))      # curva del tramo que LLEGA a esa clave: >1 acelera hacia ella (golpe), <1 frena
 		if k == 0:
 			u = pow(u, 1.7)
 		if k == claves.size() - 2:
