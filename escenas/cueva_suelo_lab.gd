@@ -376,10 +376,6 @@ func indice(n: int) -> int:
 	return 0
 
 
-func n_pruebas() -> int:
-	return PRUEBAS.size()
-
-
 func titulo(i: int) -> String:
 	var p: Dictionary = PRUEBAS[i]
 	return "%s%d · %s" % [("" if String(p["tanda"]) == "" else String(p["tanda"]) + " · "), int(p["n"]), String(p["titulo"])]

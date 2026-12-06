@@ -226,15 +226,6 @@ func _andar(c: Vector2i, max_s: float = 15.0) -> bool:
 	return llego
 
 
-## Diagnóstico: letra, agua, profundidad y si se pisa, de cada casilla.
-func _diag(etiqueta: String, celdas: Array) -> void:
-	var t: PackedStringArray = PackedStringArray()
-	for c in celdas:
-		var cc: Vector2i = c
-		t.append("%s:%s%s %.2f%s" % [str(cc), Terreno3D.letra_de(cc), " agua" if Terreno3D.es_agua(cc) else "", _prof(cc), " PISA" if _pisa(cc) else ""])
-	print("      [diag %s] %s" % [etiqueta, " | ".join(t)])
-
-
 func _max(celdas: Array) -> float:
 	var m: float = 0.0
 	for c in celdas:

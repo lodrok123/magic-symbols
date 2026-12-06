@@ -141,15 +141,6 @@ func _limpiar_hechizos() -> void:
 			(sv as Node).queue_free()
 
 
-## Agua total del lago (suma de profundidades de sus casillas, u): lo que la tierra aparta no se pierde y vuelve al caducar.
-func _agua_lago() -> float:
-	var t: float = 0.0
-	for y in range(3, 7):
-		for x in range(3, 11):
-			t += Terreno3D.agua_sim.profundidad_casilla(Vector2i(x, y))
-	return t
-
-
 func _bloque_en(c: Vector2i) -> Dictionary:
 	for b in lanzador._bloques:
 		if (b["celda"] as Vector2i) == c:

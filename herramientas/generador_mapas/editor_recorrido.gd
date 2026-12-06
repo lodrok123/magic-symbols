@@ -1232,10 +1232,6 @@ func tam_lugar(cid: String) -> Vector2i:
 	return _cache_lugar[cid]
 
 
-func olvidar_lugares() -> void:
-	_cache_lugar = {}
-
-
 ## Lo que dice la caja debajo del título: la plantilla, el filtro o el jefe, y el tamaño.
 func _detalle(n: Dictionary) -> String:
 	var tipo: String = String(n.get("tipo", "libre"))

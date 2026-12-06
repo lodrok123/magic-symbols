@@ -7,13 +7,6 @@ var _dir: String = "res://docs/capturas/golpe"
 ## Lo que queda de golpe (s) en cada foto: anticipación (manos recogidas), justo al impacto, y recuperación.
 
 
-func _pulsar_f() -> void:
-	_tecla(KEY_F, true)
-	await process_frame
-	await process_frame
-	_tecla(KEY_F, false)
-
-
 func _escenario() -> void:
 	var a := OS.get_cmdline_user_args()
 	if a.size() > 0 and a[0] != "":

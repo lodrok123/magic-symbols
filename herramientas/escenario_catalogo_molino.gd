@@ -153,13 +153,6 @@ func _g_toda_agua() -> bool:
 	return true
 
 
-func _g_toda_seca() -> bool:
-	for x in range(G_X0, G_X1 + 1):
-		if _p(_c(x, G_Y)) >= AguaSim3D.UMBRAL_AGUA:
-			return false
-	return true
-
-
 func _estado(etiqueta: String) -> void:
 	var g: String = ""
 	for x in range(G_X0, G_X1 + 1):

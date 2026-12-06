@@ -135,11 +135,3 @@ func _junto_a_trampa(n: Node3D) -> bool:
 			return true
 	return false
 
-
-func _toys_fuego(centro: Vector3) -> int:
-	var n: int = 0
-	for t in root.find_children("*", "FuegoToy", true, false):
-		var p: Vector3 = (t as Node3D).global_position
-		if (t as Node3D).is_visible_in_tree() and Vector2(p.x - centro.x, p.z - centro.z).length() < 3.0:
-			n += 1
-	return n

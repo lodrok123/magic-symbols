@@ -2,7 +2,7 @@ extends SceneTree
 const DIR="res://output/carbonizacion_persistente_2026-11-25/"
 var fallos:=0
 class Fabrica extends "res://presentacion/prueba_test2.gd":
-	func _pieza(id: String) -> Node3D:
+	func _pieza(id: String, _con_variantes: bool = true) -> Node3D:
 		var raiz:=Node3D.new()
 		raiz.add_child(Pieza3D.crear_visual(id))
 		return raiz

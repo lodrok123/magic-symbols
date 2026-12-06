@@ -285,14 +285,3 @@ func _ocultar_mota(mm: MultiMesh, i: int) -> void:
 		_:
 			HieloMallas.ocultar(mm, i)
 
-
-## Rampa del hielo para los destellos (grieta honda → hondo → núcleo → borde → blanco), de HieloPaleta.
-static func rampa_hielo() -> GradientTexture1D:
-	if _rampa_hielo == null:
-		var g: Gradient = Gradient.new()
-		g.offsets = PackedFloat32Array([0.0, 0.3, 0.6, 0.85, 1.0])
-		g.colors = PackedColorArray([HieloPaleta.GRIETA, HieloPaleta.HONDO, HieloPaleta.NUCLEO, HieloPaleta.BORDE, Color(1, 1, 1)])
-		_rampa_hielo = GradientTexture1D.new()
-		_rampa_hielo.gradient = g
-		_rampa_hielo.width = 128
-	return _rampa_hielo

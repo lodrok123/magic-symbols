@@ -69,23 +69,6 @@ func _escenario() -> void:
 	root.get_tree().paused = false
 	print("FOTOS en %s" % _dir)
 
-## Color medio de dos parches del cuerpo (capa y gorro) en el fotograma actual.
-func _parches() -> String:
-	var img: Image = root.get_viewport().get_texture().get_image()
-	var cam: Camera3D = _m.get("_camara") as Camera3D
-	var s: String = ""
-	for h in [0.45, 0.95]:
-		var p: Vector2 = cam.unproject_position(jugador.position + Vector3(0, h, 0))
-		var acc := Color(0, 0, 0)
-		var n: int = 0
-		for dy in range(-3, 4):
-			for dx in range(-3, 4):
-				acc += img.get_pixel(int(p.x) + dx, int(p.y) + dy)
-				n += 1
-		acc = acc / float(n)
-		s += "(%.2f %.2f %.2f) " % [acc.r, acc.g, acc.b]
-	return s
-
 func _foto(nombre: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img: Image = root.get_viewport().get_texture().get_image()

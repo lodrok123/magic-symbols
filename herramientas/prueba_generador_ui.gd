@@ -724,16 +724,6 @@ func _filas_de(guardado: String, fuera: Array) -> String:
 	return "\n".join(t)
 
 
-## Los rectángulos de las salas con puzle del mapa que se ve.
-func _rects_puzle() -> Array:
-	var m: Dictionary = _ui.get("_mapa")
-	var res: Array = []
-	for s in m["salas"]:
-		if (m["puzles"] as Dictionary).has(int(s["id"])):
-			res.append(s["rect"])
-	return res
-
-
 func _sala(id: int) -> Dictionary:
 	for s in (_ui.get("_mapa") as Dictionary)["salas"]:
 		if int(s["id"]) == id:

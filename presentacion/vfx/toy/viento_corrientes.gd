@@ -232,11 +232,6 @@ const COL_TORSION_POR_ESBELTEZ: float = 2.6      ## rad de torsión como mucho p
 const T_LUNA: float = 0.9                       ## vida de cada media luna: con 3 en rueda sale una cada 0,3 s
 
 
-## Radio de la columna en cada nivel (0 = suelo, 1 = cima), en múltiplos de los semiejes.
-static func perfil_columna(nivel: float) -> float:
-	return 0.9 + 0.35 * (1.0 - smoothstep(0.0, 0.15, nivel)) + 0.10 * smoothstep(0.15, 0.5, nivel) + 0.15 * smoothstep(0.6, 1.0, nivel)
-
-
 func _columna(ejes: Vector3, tiempo: float, alfa: float) -> void:
 	var vida: float = clampf(alfa, 0.0, 1.0)             # el ancho de todo va con esto: al morir adelgaza a la vez en toda la altura
 	var giro_t: float = tiempo * 0.5                      # la columna entera gira despacio: da vida sin mover el eje

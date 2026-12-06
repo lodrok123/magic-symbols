@@ -5,7 +5,7 @@ var fallos:=0
 class LanzadorPrueba extends Node:
 	var jugador: Node3D
 class FabricaTocon extends "res://presentacion/prueba_test2.gd":
-	func _pieza(_id: String) -> Node3D:
+	func _pieza(_id: String, _con_variantes: bool = true) -> Node3D:
 		var raiz:=Node3D.new()
 		raiz.add_child(Pieza3D.crear_visual("tocon"))
 		return raiz

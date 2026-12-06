@@ -797,16 +797,6 @@ func _aplicar_modo(padre: Node3D) -> void:
 			(h as Node3D).visible = modo != 0
 
 
-## Matojos (briznas) de los bloques que hay ahora mismo.
-func numero_de_matojos() -> int:
-	var n: int = 0
-	for b in _bloques:
-		for h in (_bloques[b] as Node).get_children():
-			if h is MultiMeshInstance3D and String(h.name).begins_with("briznas"):
-				n += (h as MultiMeshInstance3D).multimesh.instance_count
-	return n
-
-
 ## Bloques de hierba creados ahora mismo (con `actualizar`, solo los de alrededor del jugador).
 func numero_de_bloques() -> int:
 	return _bloques.size()

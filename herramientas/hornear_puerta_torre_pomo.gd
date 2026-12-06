@@ -125,58 +125,6 @@ const PARCHE := Rect2(0.10, 0.02, 0.14, 0.30)      ## donde estaba la placa (x, 
 const PARCHE_BAJA := 0.32                         ## de dónde se copia la madera: la misma tabla, más abajo
 
 
-## Añade dos quads (delante y detrás) en el plano de la tabla sobre `r`, con la UV de la tabla PARCHE_BAJA más abajo. Devuelve cuántos puso.
-func _parchear(a: Array, r: Rect2, excluir: Dictionary) -> int:
-	var v: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
-	var uv: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
-	var idx: PackedInt32Array = a[Mesh.ARRAY_INDEX]
-	var puestos := 0
-	for lado in [1.0, -1.0]:
-		# El plano de la tabla de ese lado: la z más repetida de las caras grandes de madera alrededor.
-		var z_cara := 0.0
-		var mejor := 0
-		var cuentas := {}
-		for k in range(0, idx.size(), 3):
-			if excluir.has(k / 3):
-				continue
-			var c := (v[idx[k]] + v[idx[k + 1]] + v[idx[k + 2]]) / 3.0
-			if signf(c.z) != lado or absf(c.x - r.get_center().x) > 0.2:
-				continue
-			var clave := snappedf(c.z, 0.002)
-			cuentas[clave] = int(cuentas.get(clave, 0)) + 1
-			if cuentas[clave] > mejor:
-				mejor = cuentas[clave]
-				z_cara = clave
-		var esquinas := [Vector2(r.position.x, r.position.y), Vector2(r.end.x, r.position.y), Vector2(r.end.x, r.end.y), Vector2(r.position.x, r.end.y)]
-		var nuevos: Array = []
-		for e in esquinas:
-			var uv_e = _uv_en(v, uv, idx, Vector2(e.x, e.y - PARCHE_BAJA), lado, excluir)
-			if uv_e == null:
-				break
-			var i := _duplicar_vertice(a, idx[0])
-			v = a[Mesh.ARRAY_VERTEX]
-			uv = a[Mesh.ARRAY_TEX_UV]
-			v[i] = Vector3(e.x, e.y, z_cara + 0.001 * lado)
-			uv[i] = uv_e
-			a[Mesh.ARRAY_VERTEX] = v
-			a[Mesh.ARRAY_TEX_UV] = uv
-			if a[Mesh.ARRAY_NORMAL] != null:
-				var nr: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
-				nr[i] = Vector3(0, 0, lado)
-				a[Mesh.ARRAY_NORMAL] = nr
-			nuevos.append(i)
-		if nuevos.size() < 4:
-			continue
-		idx = a[Mesh.ARRAY_INDEX]
-		if lado > 0.0:
-			idx.append_array([nuevos[0], nuevos[2], nuevos[1], nuevos[0], nuevos[3], nuevos[2]])
-		else:
-			idx.append_array([nuevos[0], nuevos[1], nuevos[2], nuevos[0], nuevos[2], nuevos[3]])
-		a[Mesh.ARRAY_INDEX] = idx
-		puestos += 1
-	return puestos
-
-
 ## La UV de la tabla en el punto `q` (x, y) de la cara `lado`, o null si no hay madera ahí.
 func _uv_en(v: PackedVector3Array, uv: PackedVector2Array, idx: PackedInt32Array, q: Vector2, lado: float, excluir: Dictionary):
 	for k in range(0, idx.size(), 3):

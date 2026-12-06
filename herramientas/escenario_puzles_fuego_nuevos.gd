@@ -778,12 +778,6 @@ func _salidas_libres(r1: Respiradero3D, r2: Respiradero3D, v: float) -> int:
 	return libres
 
 
-func _esperar_sin_veneno(j: Jugador3D, max_s: float = 6.0) -> void:
-	var t0: float = reloj.t
-	while reloj.t - t0 < max_s and float(j.get("_veneno_t")) > 0.0:
-		await process_frame
-
-
 func _f12_botones() -> void:
 	await _f12_estado_inicial()
 	var q: Dictionary = _sala("F12")

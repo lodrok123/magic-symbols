@@ -103,24 +103,6 @@ static func laminas_lengua(rx: float, rz: float, alto: float) -> Array:
 	return r
 
 
-## Perfil del cilindro del pilar (ahusado: del radio de la base al de arriba, con el mismo suavizado que `_anillos` de montar_efectos_lelu.gd): `ratio_alto` = r_alto / r_base.
-static func perfil_cilindro(ratio_alto: float, alto: float, n: int = 14) -> Array:
-	var claves: Array = [Vector2(0.0, 1.0), Vector2(0.6, lerpf(1.0, ratio_alto, 0.6)), Vector2(1.0, ratio_alto)]
-	var alt: Array = [0.0, 0.6 * alto, alto]
-	var r: Array = []
-	for i in n:
-		var v: float = float(i) / float(n - 1)
-		var k: int = 0
-		while k < claves.size() - 2 and v > (claves[k + 1] as Vector2).x:
-			k += 1
-		var a: Vector2 = claves[k]
-		var b: Vector2 = claves[k + 1]
-		var u: float = clampf((v - a.x) / maxf(b.x - a.x, 0.0001), 0.0, 1.0)
-		u = u * u * (3.0 - 2.0 * u)
-		r.append(Vector2(lerpf(a.y, b.y, u), lerpf(float(alt[k]), float(alt[k + 1]), u)))
-	return r
-
-
 ## Elipsoide abierto (los dos polos son un anillo de radio 0): semiejes rx, ry, rz, centrado en el origen; V = 0 en el polo de abajo, 1 en el de arriba. Normales del elipsoide.
 static func elipsoide(rx: float, ry: float, rz: float, anillos: int = 25, seg: int = 48) -> ArrayMesh:
 	var st: SurfaceTool = SurfaceTool.new()

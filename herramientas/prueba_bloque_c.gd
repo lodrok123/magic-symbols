@@ -75,14 +75,6 @@ func _vivos() -> Array:
 	return r
 
 
-## ¿Hay un rótulo flotante (Label3D) con ese texto en el mundo?
-func _hay_rotulo(texto: String) -> bool:
-	for n in lanzador.mundo.get_children():
-		if n is Label3D and (n as Label3D).text == texto:
-			return true
-	return false
-
-
 func _hay_rotulo_en_cualquier_sitio(texto: String) -> bool:
 	for n in lanzador.mundo.find_children("*", "Label3D", true, false):
 		if (n as Label3D).text == texto:

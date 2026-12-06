@@ -3909,19 +3909,6 @@ func _cargar_bibliotecas() -> void:
 	Pieza3D.preparar_indice(true)
 
 
-## Los GLB de meshy/piezas/ (piezas regeneradas, una por archivo, con el nodo llamado como su id).
-static func rutas_piezas_sueltas() -> Array:
-	var res: Array = []
-	if not DirAccess.dir_exists_absolute(CARPETA_PIEZAS):
-		return res
-	for f in DirAccess.get_files_at(CARPETA_PIEZAS):
-		var nombre: String = String(f).trim_suffix(".import").trim_suffix(".remap")
-		if nombre.get_extension().to_lower() == "glb" and not res.has(CARPETA_PIEZAS + nombre):
-			res.append(CARPETA_PIEZAS + nombre)
-	res.sort()
-	return res
-
-
 ## El id que se usa de verdad: la sustituta si existe en alguna biblioteca.
 func _id_real(id: String) -> String:
 	var nuevo: String = String(SUSTITUTAS.get(id, ""))

@@ -124,13 +124,6 @@ func _foso_max() -> float:
 	return m
 
 
-func _foso_min() -> float:
-	var m: float = INF
-	for c in FOSO:
-		m = minf(m, Terreno3D.agua_sim.profundidad_casilla(c as Vector2i))
-	return m
-
-
 ## Abre un cofre como la jugadora (E): reintenta cada 0,2 s mientras aún está apareciendo y espera a que acabe de abrirse (el botín se da al terminar).
 func _abrir_cofre(cofre: Variant, max_s: float = 6.0) -> bool:
 	var t0: float = reloj.t

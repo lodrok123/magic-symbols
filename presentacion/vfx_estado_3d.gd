@@ -673,11 +673,6 @@ class EfectoHechizo:
 		q.size = Vector2.ONE
 		return q
 
-	func _punto_interior() -> Vector3:
-		var u := Vector3(rng.randfn(0.0, 1.0), rng.randfn(0.0, 1.0), rng.randfn(0.0, 1.0)).normalized()
-		var r: float = pow(rng.randf(), 1.0 / 3.0)
-		return Vector3(0.0, semi.y, 0.0) + u * r * semi
-
 	func _oculto() -> Transform3D:
 		return Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.ZERO)
 

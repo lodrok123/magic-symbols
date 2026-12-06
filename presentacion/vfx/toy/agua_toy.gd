@@ -1726,11 +1726,6 @@ func _forma_vuelo(delta: float, vuela: bool) -> void:
 			mc.set_shader_parameter("opacidad", lerpf(CINTAS_OPACIDAD, CINTAS_OPACIDAD_VUELO, f))
 
 
-## Cuánto va de gota la esfera ahora (0 redonda … 1 gota de vuelo): para las pruebas.
-func forma_vuelo() -> float:
-	return _f_vuelo
-
-
 ## Gotitas que se desprenden de la bola y caen. En vuelo salen por detrás (heredan algo de la velocidad); quieta, alguna gota se desprende por abajo.
 func _emitir_gotas(delta: float) -> void:
 	if _gotas == null or not is_instance_valid(_gotas) or not _listo or delta <= 0.0 or not is_inside_tree():

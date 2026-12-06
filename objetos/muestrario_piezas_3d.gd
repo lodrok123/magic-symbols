@@ -173,8 +173,3 @@ static func _cerrar_fila(piezas: Array, fila: Array, z0: float, fondo: float, al
 			"rx": it["cx"], "rz": z0 + fondo + 0.45})
 	return z0 + fondo + FONDO_ROTULO + minf(alto * ALTO_FILA_EXTRA, ALTO_FILA_TOPE)
 
-
-## Casillas de alto que necesita un rectángulo de `ancho` casillas para un pack y grupo (para dimensionar la plantilla).
-static func alto_necesario(pack: String, grupo: String, ancho: int) -> int:
-	var p: Dictionary = plan(pack, grupo, float(ancho) * S)
-	return int(ceil(float(p["fondo"]) / S)) + 1

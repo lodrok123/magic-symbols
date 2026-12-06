@@ -311,17 +311,6 @@ func _largo_z(pos: PackedVector3Array) -> float:
 	return sqrt(s / float(maxi(pos.size(), 1)))
 
 
-func _dispersion(pos: PackedVector3Array) -> float:
-	var c := Vector3.ZERO
-	for p in pos:
-		c += p
-	c /= float(maxi(pos.size(), 1))
-	var s: float = 0.0
-	for p in pos:
-		s += Vector2(p.x - c.x, p.z - c.z).length()
-	return s / float(maxi(pos.size(), 1))
-
-
 func _puntos_dentro(cor: Node, sond: CampoViento) -> int:
 	if cor == null:
 		return -1
