@@ -36,11 +36,13 @@ func _initialize() -> void:
 	_ok("EB18: peso B al aparecer, sin impacto antiguo", Sfx.veces("elemental_presentacion_peso") == 1 and Sfx.veces("impacto_suelo") == 0)
 	seq.queue_free()
 	limpiar_audio()
+	# 1,2 zancadas en cuatro tramos: suena UNA pisada. La zancada del jefe crece con el modelo (ElementalJefe.ZANCADA_K, 2/12): con 2 × 0,95 u no llegaba a pisar.
+	# Cada tramo, por debajo de Combate3D.ZANCADA_TELEPORTE (más que eso por fotograma no cuenta como andar).
+	var tramo: float = c.zancada_sonido * 0.3
 	c._sonar_pasos()
-	c.position.x += 0.95
-	c._sonar_pasos()
-	c.position.x += 0.95
-	c._sonar_pasos()
+	for i in 4:
+		c.position.x += tramo
+		c._sonar_pasos()
 	_ok("paso aprobado al desplazarse", Sfx.veces("elemental_paso") == 1)
 	limpiar_audio()
 	c._golpe_elemental()
