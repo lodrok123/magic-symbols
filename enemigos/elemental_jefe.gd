@@ -325,7 +325,7 @@ static var GUARDIA: bool = true
 ## El guion desde que EMPIEZA A LEVANTARSE (acabado el cierre de las bocas). Cada tramo: [s de entrada, estado del árbol, clip, desde, hasta (s del clip; 0 = entero),
 ## velocidad, mezcla de entrada (s), bucle (Animation.LoopMode)]. Entre paréntesis, el instante del vídeo al que corresponde (el vídeo empieza 2,0 s antes: dormido y despertar).
 static var GUION: Array = [
-	[0.00, "idle_incorpora", "Elem_Incorporarse", 0.0, 0.0, 1.0, 0.2, Animation.LOOP_NONE],         # (2,0-4,75) se vuelca hacia delante, apoya los puños y queda agachado
+	[0.00, "idle_incorpora", "Elem_Incorporarse", 0.0, 0.0, 1.0, 0.2, Animation.LOOP_NONE],         # (2,0-4,75) se ladea, planta un puño, se echa encima y queda agachado
 	[2.75, "idle_agachado", "Elem_Agachado", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_LINEAR],           # (4,75-5,6) AGUANTA agachado con los puños en el suelo
 	[3.60, "idle_erguirse", "Elem_Erguirse", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_NONE],             # (5,6-7,1) se yergue del todo y cae en guardia subiendo los puños
 	[5.10, "idle_guardia", "Elem_Guardia", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_LINEAR],             # (7,1…) aguanta la guardia
@@ -334,21 +334,29 @@ static var GUION_T_PRIMER_PLANO: float = 2.75   ## s del guion en que la cámara
 static var GUION_T_GOLPE: float = 5.0           ## s del guion del golpe de la guardia (temblor y polvo)
 static var GUION_T_ROTULO: float = 5.1          ## s del guion en que entra el rótulo (vídeo: 7,1 s)
 ## 6/12 (Pablo: «el erguirse es muy brusco… retocar el ajuste y los between»; lo mismo al incorporarse): los dos movimientos ya NO son trozos de clips de librería
-## empalmados con mezclas, sino clips PROPIOS hechos de poses clave con interpolación cúbica (PosesElemental.clip_de_claves): empiezan y acaban EXACTAMENTE en la pose
+## empalmados con mezclas, sino clips PROPIOS hechos de poses clave con los intermedios horneados y suavizados (PosesElemental.clip_de_claves): empiezan y acaban EXACTAMENTE en la pose
 ## del tramo vecino, así que no hay salto. Cada clave: [s, …]. Los intermedios del incorporarse salen de fotogramas de Stand_Up_2 (`INCORPORA_CLIP`).
 static var INCORPORA_CLIP: String = "Mixamo_ElemIncorpora"
-static var INCORPORA_ANTICIPA_T: float = 0.7      ## s: antes de moverse se vuelca hacia delante…
-static var INCORPORA_ANTICIPA_TORSO: float = 16.0 ## …estos ° (sentado todavía)
-static var INCORPORA_CLAVES: Array = [[1.35, 2.0], [1.7, 2.25], [2.05, 2.5]]   ## [s del clip propio, s de Stand_Up_2 de donde sale la pose]
+## 6/12 (Pablo: «que apoye primero un puño de lado al incorporarse»; vídeo 2,0-3,0): sentado, se ladea hacia `INCORPORA_LADO`, planta ese puño en el suelo y se echa encima.
+static var INCORPORA_LADO: float = 1.0            ## 1 = su izquierda, -1 = su derecha
+static var INCORPORA_APOYA_T: float = 0.6         ## s: puño plantado
+static var INCORPORA_LADEO: float = 30.0          ## ° que se ladea el tronco hacia ese lado
+static var INCORPORA_APOYA_TORSO: float = 10.0    ## ° que se vuelca hacia delante a la vez
+static var INCORPORA_APOYA_BRAZO: Vector3 = Vector3(1.0, -0.45, 0.3)      ## del hombro al codo (lado izquierdo; se espeja con INCORPORA_LADO)
+static var INCORPORA_APOYA_ANTEBRAZO: Vector3 = Vector3(0.7, -0.65, 0.4) ## del codo al puño
+## Intermedios sacados de Stand_Up_2: [s del clip propio, s de Stand_Up_2, cuánto del ladeo y del brazo plantado conserva (0-1)]
+static var INCORPORA_CLAVES: Array = [[1.3, 2.0, 0.8], [2.0, 2.5, 0.0]]
+static var INCORPORA_CADERA_RECTA: bool = true
 static var INCORPORA_DUR: float = 2.75            ## s: llega a la pose de agachado
+static var SUAVIZADO: float = 0.16                ## s de suavizado del paso por las poses clave (PosesElemental.clip_de_claves)
 static var ERGUIRSE_ANTICIPA_T: float = 0.3       ## s: se encoge un poco antes de subir…
 static var ERGUIRSE_ANTICIPA_TORSO: float = 7.0   ## …estos ° más de tronco
-static var ERGUIRSE_ARRIBA_T: float = 1.05        ## s: erguido del todo, los brazos caídos a los lados (vídeo 6,35)
+static var ERGUIRSE_ARRIBA_T: float = 1.05        ## s: erguido del todo, los codos ya doblados y los puños bajos (vídeo 6,35)
 static var ERGUIRSE_DUR: float = 1.5              ## s: ya en la pose de guardia
 static var ERGUIDO_CLIP: String = "Mixamo_ElemErguirse"
 static var ERGUIDO_T: float = 1.9
-static var ERGUIDO_BRAZO: Vector3 = Vector3(0.38, -0.95, 0.0)
-static var ERGUIDO_ANTEBRAZO: Vector3 = Vector3(0.22, -0.85, 0.4)
+static var ERGUIDO_BRAZO: Vector3 = Vector3(0.5, -0.86, -0.05)
+static var ERGUIDO_ANTEBRAZO: Vector3 = Vector3(0.25, -0.55, 0.8)
 static var TEMBLOR_GUARDIA: float = 0.35        ## temblor de cámara al caer en guardia (0 = sin él)
 ## Despertar SENTADO (durante el cierre de las bocas): levanta la cabeza. s desde el disparo, mezcla y grados que suben pecho, cuello y cabeza respecto al sentado dormido.
 static var DESPIERTA_T: float = 0.5
@@ -433,21 +441,46 @@ static func crear_poses(ap: AnimationPlayer, modelo: Node3D, clip_sentado: Strin
 	lib.add_animation("Elem_SentadoDespierto", PosesElemental.animacion(sk, despierto, 3.0, 1.2))
 	lib.add_animation("Elem_Agachado", PosesElemental.animacion(sk, agachado, 2.8, 1.4))
 	lib.add_animation("Elem_Guardia", PosesElemental.animacion(sk, guardia, 2.6, 1.6))
-	# Incorporarse: sentado despierto → se vuelca → intermedios de Stand_Up_2 → agachado
+	# Incorporarse: sentado despierto → se ladea y planta un puño → intermedios de Stand_Up_2 (aún apoyado en ese puño) → agachado
 	if ap.has_animation(INCORPORA_CLIP):
-		var vuelca: Dictionary = PosesElemental.copia(despierto)
-		PosesElemental.girar(sk, vuelca, "mixamorig_Spine", Vector3.RIGHT, INCORPORA_ANTICIPA_TORSO)
-		var claves: Array = [[0.0, despierto], [INCORPORA_ANTICIPA_T, vuelca]]
+		var apoya: Dictionary = PosesElemental.copia(despierto)
+		_apoyar_puno(sk, apoya, 1.0, INCORPORA_APOYA_TORSO)
+		var claves: Array = [[0.0, despierto], [INCORPORA_APOYA_T, apoya]]
 		for c in INCORPORA_CLAVES:
-			claves.append([float(c[0]), PosesElemental.muestrear(sk, ap.get_animation(INCORPORA_CLIP), float(c[1]))])
+			var inter: Dictionary = PosesElemental.muestrear(sk, ap.get_animation(INCORPORA_CLIP), float(c[1]))
+			if float(c[2]) > 0.0:
+				_apoyar_puno(sk, inter, float(c[2]), 0.0)
+			if INCORPORA_CADERA_RECTA:
+				# La cadera va en línea recta (en planta) de donde está sentado a donde queda agachado: sin esto el cuerpo entero daba un paso atrás entre un clip y otro.
+				var w: float = float(c[0]) / INCORPORA_DUR
+				var ca: Vector3 = despierto["cadera"] as Vector3
+				var cb: Vector3 = agachado["cadera"] as Vector3
+				inter["cadera"] = Vector3(lerpf(ca.x, cb.x, w), (inter["cadera"] as Vector3).y, lerpf(ca.z, cb.z, w))
+			claves.append([float(c[0]), inter])
 		claves.append([INCORPORA_DUR, agachado])
-		lib.add_animation("Elem_Incorporarse", PosesElemental.clip_de_claves(sk, claves))
-	# Erguirse: agachado → se encoge → erguido con los puños arriba → guardia
+		lib.add_animation("Elem_Incorporarse", PosesElemental.clip_de_claves(sk, claves, SUAVIZADO))
+	# Erguirse: agachado → se encoge → erguido → guardia. Los brazos del erguido salen de los de la guardia (misma torsión: sin estirones al subir los puños).
 	if ap.has_animation(ERGUIDO_CLIP):
 		var encoge: Dictionary = PosesElemental.copia(agachado)
 		PosesElemental.girar(sk, encoge, "mixamorig_Spine", Vector3.RIGHT, ERGUIRSE_ANTICIPA_TORSO)
-		var erguido: Dictionary = _pose_de_pie(sk, ap.get_animation(ERGUIDO_CLIP), ERGUIDO_T, 0.0, 0.0, ERGUIDO_BRAZO, ERGUIDO_ANTEBRAZO, 0.0)
-		lib.add_animation("Elem_Erguirse", PosesElemental.clip_de_claves(sk, [[0.0, agachado], [ERGUIRSE_ANTICIPA_T, encoge], [ERGUIRSE_ARRIBA_T, erguido], [ERGUIRSE_DUR, guardia]]))
+		var erguido: Dictionary = PosesElemental.muestrear(sk, ap.get_animation(ERGUIDO_CLIP), ERGUIDO_T)
+		PosesElemental.copiar_brazos(sk, erguido, guardia)
+		for lado in [["Left", 1.0], ["Right", -1.0]]:
+			var s: Vector3 = Vector3(float(lado[1]), 1.0, 1.0)
+			PosesElemental.apuntar(sk, erguido, "mixamorig_%sArm" % lado[0], "mixamorig_%sForeArm" % lado[0], ERGUIDO_BRAZO * s)
+			PosesElemental.apuntar(sk, erguido, "mixamorig_%sForeArm" % lado[0], "mixamorig_%sHand" % lado[0], ERGUIDO_ANTEBRAZO * s)
+		lib.add_animation("Elem_Erguirse", PosesElemental.clip_de_claves(sk, [[0.0, agachado], [ERGUIRSE_ANTICIPA_T, encoge], [ERGUIRSE_ARRIBA_T, erguido], [ERGUIRSE_DUR, guardia]], SUAVIZADO))
+
+
+## Ladea la pose `p` hacia INCORPORA_LADO (`peso` 0-1 del ladeo), la vuelca `torso`° hacia delante y planta el puño de ese lado en el suelo.
+static func _apoyar_puno(sk: Skeleton3D, p: Dictionary, peso: float, torso: float) -> void:
+	var lado: String = "Left" if INCORPORA_LADO >= 0.0 else "Right"
+	var s: Vector3 = Vector3(1.0 if INCORPORA_LADO >= 0.0 else -1.0, 1.0, 1.0)
+	PosesElemental.girar(sk, p, "mixamorig_Spine", Vector3.RIGHT, torso)
+	PosesElemental.girar(sk, p, "mixamorig_Spine", Vector3.BACK, -INCORPORA_LADEO * peso * s.x)
+	PosesElemental.girar(sk, p, "mixamorig_Head", Vector3.BACK, INCORPORA_LADEO * peso * s.x * 0.6)     # la cabeza se queda más derecha
+	PosesElemental.apuntar(sk, p, "mixamorig_%sArm" % lado, "mixamorig_%sForeArm" % lado, INCORPORA_APOYA_BRAZO * s)
+	PosesElemental.apuntar(sk, p, "mixamorig_%sForeArm" % lado, "mixamorig_%sHand" % lado, INCORPORA_APOYA_ANTEBRAZO * s)
 
 
 ## El fotograma `t` de `base` con el tronco girado `torso`°, la cabeza `cabeza`° y los dos brazos apuntados (`brazo`, `antebrazo`: los del izquierdo; el derecho, en espejo).

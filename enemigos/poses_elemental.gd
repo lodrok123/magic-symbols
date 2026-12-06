@@ -104,27 +104,77 @@ static func copia(p: Dictionary) -> Dictionary:
 	return {"rot": (p["rot"] as Dictionary).duplicate(), "cadera": p["cadera"], "base": p["base"]}
 
 
-## Un clip SIN bucle que pasa por las poses clave `claves` ([[s, pose], …], en orden) con interpolación cúbica: los intermedios («between») los pone la curva, sin tirones
-## en las claves de en medio. Empieza y acaba exactamente en la primera y la última pose.
-static func clip_de_claves(sk: Skeleton3D, claves: Array) -> Animation:
+## Copia en `dest` los huesos de hombros, brazos y manos de `orig`. Para que dos poses compartan la TORSIÓN de los brazos: si cada una se apunta desde un fotograma
+## distinto, entre ellas el antebrazo se retuerce y la malla se estira.
+static func copiar_brazos(sk: Skeleton3D, dest: Dictionary, orig: Dictionary) -> void:
+	for b in sk.get_bone_count():
+		var n: String = sk.get_bone_name(b)
+		if n.contains("Shoulder") or n.contains("Arm") or n.contains("Hand"):
+			dest["rot"][b] = orig["rot"][b]
+
+
+## Un clip SIN bucle que va por las poses clave `claves` ([[s, pose], …], en orden). Los intermedios («between») se HORNEAN a `FPS`: de clave a clave por el camino corto
+## y después un suavizado de `suavizado` s que redondea el paso por las claves de en medio (sin los rebotes de una curva cúbica, que estiraban la malla). Arranca y frena
+## con suavidad, y empieza y acaba EXACTAMENTE en la primera y la última pose.
+const FPS: float = 30.0
+static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.16) -> Animation:
 	var an := Animation.new()
-	an.length = float((claves[claves.size() - 1] as Array)[0])
+	var dur: float = float((claves[claves.size() - 1] as Array)[0])
+	an.length = dur
 	an.loop_mode = Animation.LOOP_NONE
 	var base: String = String(((claves[0] as Array)[1] as Dictionary)["base"])
+	var n: int = int(round(dur * FPS)) + 1
+	# Para cada fotograma: tramo y avance (con arranque y frenada suaves en el primer y el último tramo)
+	var tramo: PackedInt32Array = PackedInt32Array()
+	var avance: PackedFloat32Array = PackedFloat32Array()
+	var k: int = 0
+	for f in n:
+		var tt: float = minf(float(f) / FPS, dur)
+		while k < claves.size() - 2 and tt >= float((claves[k + 1] as Array)[0]):
+			k += 1
+		var t0: float = float((claves[k] as Array)[0])
+		var t1: float = float((claves[k + 1] as Array)[0])
+		var u: float = clampf((tt - t0) / maxf(t1 - t0, 0.001), 0.0, 1.0)
+		if k == 0:
+			u = pow(u, 1.7)
+		if k == claves.size() - 2:
+			u = 1.0 - pow(1.0 - u, 1.7)
+		tramo.append(k)
+		avance.append(u)
+	var pasadas: int = int(round(2.0 * pow(suavizado * FPS, 2.0)))
 	for b in sk.get_bone_count():
+		var qs: Array = []
+		for f in n:
+			var qa: Quaternion = (((claves[tramo[f]] as Array)[1] as Dictionary)["rot"] as Dictionary)[b] as Quaternion
+			var qb: Quaternion = (((claves[tramo[f] + 1] as Array)[1] as Dictionary)["rot"] as Dictionary)[b] as Quaternion
+			var q: Quaternion = qa.slerp(qb, avance[f])
+			if f > 0 and (qs[f - 1] as Quaternion).dot(q) < 0.0:
+				q = -q
+			qs.append(q)
+		for p in pasadas:
+			var nuevo: Array = qs.duplicate()
+			for f in range(1, n - 1):
+				var a0: Quaternion = qs[f - 1] as Quaternion
+				var a1: Quaternion = qs[f] as Quaternion
+				var a2: Quaternion = qs[f + 1] as Quaternion
+				nuevo[f] = Quaternion(a0.x + 2.0 * a1.x + a2.x, a0.y + 2.0 * a1.y + a2.y, a0.z + 2.0 * a1.z + a2.z, a0.w + 2.0 * a1.w + a2.w).normalized()
+			qs = nuevo
 		var tr: int = an.add_track(Animation.TYPE_ROTATION_3D)
 		an.track_set_path(tr, NodePath(base + sk.get_bone_name(b)))
-		an.track_set_interpolation_type(tr, Animation.INTERPOLATION_CUBIC)
-		var antes: Quaternion = Quaternion.IDENTITY
-		for k in claves.size():
-			var q: Quaternion = (((claves[k] as Array)[1] as Dictionary)["rot"] as Dictionary)[b] as Quaternion
-			if k > 0 and antes.dot(q) < 0.0:
-				q = -q                              # mismo hemisferio que la clave anterior: la curva va por el camino corto
-			an.rotation_track_insert_key(tr, float((claves[k] as Array)[0]), q)
-			antes = q
+		for f in n:
+			an.rotation_track_insert_key(tr, minf(float(f) / FPS, dur), qs[f] as Quaternion)
+	var ps: Array = []
+	for f in n:
+		var pa: Vector3 = ((claves[tramo[f]] as Array)[1] as Dictionary)["cadera"] as Vector3
+		var pb: Vector3 = ((claves[tramo[f] + 1] as Array)[1] as Dictionary)["cadera"] as Vector3
+		ps.append(pa.lerp(pb, avance[f]))
+	for p in pasadas:
+		var nuevo_p: Array = ps.duplicate()
+		for f in range(1, n - 1):
+			nuevo_p[f] = ((ps[f - 1] as Vector3) + 2.0 * (ps[f] as Vector3) + (ps[f + 1] as Vector3)) * 0.25
+		ps = nuevo_p
 	var tc: int = an.add_track(Animation.TYPE_POSITION_3D)
 	an.track_set_path(tc, NodePath(base + CADERA))
-	an.track_set_interpolation_type(tc, Animation.INTERPOLATION_CUBIC)
-	for c in claves:
-		an.position_track_insert_key(tc, float((c as Array)[0]), ((c as Array)[1] as Dictionary)["cadera"] as Vector3)
+	for f in n:
+		an.position_track_insert_key(tc, minf(float(f) / FPS, dur), ps[f] as Vector3)
 	return an
