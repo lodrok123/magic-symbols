@@ -325,14 +325,30 @@ static var GUARDIA: bool = true
 ## El guion desde que EMPIEZA A LEVANTARSE (acabado el cierre de las bocas). Cada tramo: [s de entrada, estado del árbol, clip, desde, hasta (s del clip; 0 = entero),
 ## velocidad, mezcla de entrada (s), bucle (Animation.LoopMode)]. Entre paréntesis, el instante del vídeo al que corresponde (el vídeo empieza 2,0 s antes: dormido y despertar).
 static var GUION: Array = [
-	[0.00, "idle_incorpora", "Mixamo_ElemIncorpora", 4.0, 5.4, 0.7, 0.5, Animation.LOOP_NONE],       # (2,0-4,0) se vuelca hacia delante y apoya los puños
-	[2.00, "idle_agachado", "Elem_Agachado", 0.0, 0.0, 1.0, 0.75, Animation.LOOP_LINEAR],           # (4,0-5,6) llega a agachado y AGUANTA con los puños en el suelo
-	[3.60, "idle_erguirse", "Mixamo_ElemErguirse", 0.9, 1.9, 1.0, 0.35, Animation.LOOP_NONE],       # (5,6-6,6) se yergue del todo
-	[4.60, "idle_guardia", "Elem_Guardia", 0.0, 0.0, 1.0, 0.35, Animation.LOOP_LINEAR],             # (6,6-7,1) cae en guardia y la aguanta
+	[0.00, "idle_incorpora", "Elem_Incorporarse", 0.0, 0.0, 1.0, 0.2, Animation.LOOP_NONE],         # (2,0-4,75) se vuelca hacia delante, apoya los puños y queda agachado
+	[2.75, "idle_agachado", "Elem_Agachado", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_LINEAR],           # (4,75-5,6) AGUANTA agachado con los puños en el suelo
+	[3.60, "idle_erguirse", "Elem_Erguirse", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_NONE],             # (5,6-7,1) se yergue del todo y cae en guardia subiendo los puños
+	[5.10, "idle_guardia", "Elem_Guardia", 0.0, 0.0, 1.0, 0.25, Animation.LOOP_LINEAR],             # (7,1…) aguanta la guardia
 ]
 static var GUION_T_PRIMER_PLANO: float = 2.75   ## s del guion en que la cámara cierra el zoom (ya agachado): acaba la fase APARICIÓN de la secuencia
-static var GUION_T_GOLPE: float = 4.8           ## s del guion del golpe de la guardia (temblor y polvo)
-static var GUION_T_ROTULO: float = 4.9          ## s del guion en que entra el rótulo (vídeo: 6,9 s)
+static var GUION_T_GOLPE: float = 5.0           ## s del guion del golpe de la guardia (temblor y polvo)
+static var GUION_T_ROTULO: float = 5.1          ## s del guion en que entra el rótulo (vídeo: 7,1 s)
+## 6/12 (Pablo: «el erguirse es muy brusco… retocar el ajuste y los between»; lo mismo al incorporarse): los dos movimientos ya NO son trozos de clips de librería
+## empalmados con mezclas, sino clips PROPIOS hechos de poses clave con interpolación cúbica (PosesElemental.clip_de_claves): empiezan y acaban EXACTAMENTE en la pose
+## del tramo vecino, así que no hay salto. Cada clave: [s, …]. Los intermedios del incorporarse salen de fotogramas de Stand_Up_2 (`INCORPORA_CLIP`).
+static var INCORPORA_CLIP: String = "Mixamo_ElemIncorpora"
+static var INCORPORA_ANTICIPA_T: float = 0.7      ## s: antes de moverse se vuelca hacia delante…
+static var INCORPORA_ANTICIPA_TORSO: float = 16.0 ## …estos ° (sentado todavía)
+static var INCORPORA_CLAVES: Array = [[1.35, 2.0], [1.7, 2.25], [2.05, 2.5]]   ## [s del clip propio, s de Stand_Up_2 de donde sale la pose]
+static var INCORPORA_DUR: float = 2.75            ## s: llega a la pose de agachado
+static var ERGUIRSE_ANTICIPA_T: float = 0.3       ## s: se encoge un poco antes de subir…
+static var ERGUIRSE_ANTICIPA_TORSO: float = 7.0   ## …estos ° más de tronco
+static var ERGUIRSE_ARRIBA_T: float = 1.05        ## s: erguido del todo, los brazos caídos a los lados (vídeo 6,35)
+static var ERGUIRSE_DUR: float = 1.5              ## s: ya en la pose de guardia
+static var ERGUIDO_CLIP: String = "Mixamo_ElemErguirse"
+static var ERGUIDO_T: float = 1.9
+static var ERGUIDO_BRAZO: Vector3 = Vector3(0.38, -0.95, 0.0)
+static var ERGUIDO_ANTEBRAZO: Vector3 = Vector3(0.22, -0.85, 0.4)
 static var TEMBLOR_GUARDIA: float = 0.35        ## temblor de cámara al caer en guardia (0 = sin él)
 ## Despertar SENTADO (durante el cierre de las bocas): levanta la cabeza. s desde el disparo, mezcla y grados que suben pecho, cuello y cabeza respecto al sentado dormido.
 static var DESPIERTA_T: float = 0.5
@@ -359,6 +375,21 @@ static var GUARDIA_CADERA: float = 0.0
 var _sentado: bool = false
 var _roca: Node3D = null
 var _tw_guardia: Tween = null
+## 6/12 (Pablo: «los ojos, estoy de acuerdo»; vídeo 0,5-2,0): al despertar se le ENCIENDEN los ojos y la gema del pecho. Son destellos aditivos pegados a los huesos
+## (la textura del modelo no se toca): suben, aguantan y bajan hasta un resto. Posiciones en el espacio del hueso (ojo IZQUIERDO; el derecho, en espejo de X).
+static var LUCES: bool = true
+static var LUZ_COLOR: Color = Color(0.5, 1.0, 0.3)
+static var LUZ_OJO: Vector3 = Vector3(0.058, 0.085, 0.14)     ## en mixamorig_Head
+static var LUZ_OJO_TAM: float = 0.22
+static var LUZ_GEMA: Vector3 = Vector3(0.0, -0.03, 0.27)      ## en mixamorig_Spine2
+static var LUZ_GEMA_TAM: float = 0.36
+static var LUZ_T: float = 0.5                   ## s desde el disparo en que empiezan a encenderse (con la cabeza)
+static var LUZ_SUBE: float = 0.45
+static var LUZ_AGUANTA: float = 0.9
+static var LUZ_BAJA: float = 1.4
+static var LUZ_PICO: float = 1.0                ## intensidad en lo más alto (0-1 o más)
+static var LUZ_RESTO: float = 0.0               ## intensidad con la que se quedan (0 = se apagan del todo; ojo: el destello se ve a través del cuerpo, de espaldas se notaría)
+var _luces: Array = []
 
 
 ## ¿Esta vez sigue el guion? (modo sentado, interruptor puesto y todos sus clips en el modelo, con las dos poses propias ya creadas).
@@ -388,24 +419,40 @@ static func crear_poses(ap: AnimationPlayer, modelo: Node3D, clip_sentado: Strin
 		return
 	var sks: Array[Node] = modelo.find_children("*", "Skeleton3D", true, false)
 	var lib: AnimationLibrary = ap.get_animation_library("")
-	if sks.is_empty() or lib == null:
+	if sks.is_empty() or lib == null or not ap.has_animation(clip_sentado) or not ap.has_animation(POSE_BASE_CLIP):
 		return
 	var sk: Skeleton3D = sks[0] as Skeleton3D
-	if ap.has_animation(clip_sentado):
-		var p: Dictionary = PosesElemental.muestrear(sk, ap.get_animation(clip_sentado), 0.0)
-		PosesElemental.girar(sk, p, "mixamorig_Spine2", Vector3.RIGHT, -DESPIERTO_PECHO)
-		PosesElemental.girar(sk, p, "mixamorig_Neck", Vector3.RIGHT, -DESPIERTO_CUELLO)
-		PosesElemental.girar(sk, p, "mixamorig_Head", Vector3.RIGHT, -DESPIERTO_CABEZA)
-		lib.add_animation("Elem_SentadoDespierto", PosesElemental.animacion(sk, p, 3.0, 1.2))
-	if ap.has_animation(POSE_BASE_CLIP):
-		var base: Animation = ap.get_animation(POSE_BASE_CLIP)
-		lib.add_animation("Elem_Agachado", PosesElemental.animacion(sk, _pose_de_pie(sk, base, AGACHADO_TORSO, AGACHADO_CABEZA, AGACHADO_BRAZO, AGACHADO_ANTEBRAZO, AGACHADO_CADERA), 2.8, 1.4))
-		lib.add_animation("Elem_Guardia", PosesElemental.animacion(sk, _pose_de_pie(sk, base, GUARDIA_TORSO, GUARDIA_CABEZA, GUARDIA_BRAZO, GUARDIA_ANTEBRAZO, GUARDIA_CADERA), 2.6, 1.6))
+	# Poses clave
+	var despierto: Dictionary = PosesElemental.muestrear(sk, ap.get_animation(clip_sentado), 0.0)
+	PosesElemental.girar(sk, despierto, "mixamorig_Spine2", Vector3.RIGHT, -DESPIERTO_PECHO)
+	PosesElemental.girar(sk, despierto, "mixamorig_Neck", Vector3.RIGHT, -DESPIERTO_CUELLO)
+	PosesElemental.girar(sk, despierto, "mixamorig_Head", Vector3.RIGHT, -DESPIERTO_CABEZA)
+	var base: Animation = ap.get_animation(POSE_BASE_CLIP)
+	var agachado: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, AGACHADO_TORSO, AGACHADO_CABEZA, AGACHADO_BRAZO, AGACHADO_ANTEBRAZO, AGACHADO_CADERA)
+	var guardia: Dictionary = _pose_de_pie(sk, base, POSE_BASE_T, GUARDIA_TORSO, GUARDIA_CABEZA, GUARDIA_BRAZO, GUARDIA_ANTEBRAZO, GUARDIA_CADERA)
+	lib.add_animation("Elem_SentadoDespierto", PosesElemental.animacion(sk, despierto, 3.0, 1.2))
+	lib.add_animation("Elem_Agachado", PosesElemental.animacion(sk, agachado, 2.8, 1.4))
+	lib.add_animation("Elem_Guardia", PosesElemental.animacion(sk, guardia, 2.6, 1.6))
+	# Incorporarse: sentado despierto → se vuelca → intermedios de Stand_Up_2 → agachado
+	if ap.has_animation(INCORPORA_CLIP):
+		var vuelca: Dictionary = PosesElemental.copia(despierto)
+		PosesElemental.girar(sk, vuelca, "mixamorig_Spine", Vector3.RIGHT, INCORPORA_ANTICIPA_TORSO)
+		var claves: Array = [[0.0, despierto], [INCORPORA_ANTICIPA_T, vuelca]]
+		for c in INCORPORA_CLAVES:
+			claves.append([float(c[0]), PosesElemental.muestrear(sk, ap.get_animation(INCORPORA_CLIP), float(c[1]))])
+		claves.append([INCORPORA_DUR, agachado])
+		lib.add_animation("Elem_Incorporarse", PosesElemental.clip_de_claves(sk, claves))
+	# Erguirse: agachado → se encoge → erguido con los puños arriba → guardia
+	if ap.has_animation(ERGUIDO_CLIP):
+		var encoge: Dictionary = PosesElemental.copia(agachado)
+		PosesElemental.girar(sk, encoge, "mixamorig_Spine", Vector3.RIGHT, ERGUIRSE_ANTICIPA_TORSO)
+		var erguido: Dictionary = _pose_de_pie(sk, ap.get_animation(ERGUIDO_CLIP), ERGUIDO_T, 0.0, 0.0, ERGUIDO_BRAZO, ERGUIDO_ANTEBRAZO, 0.0)
+		lib.add_animation("Elem_Erguirse", PosesElemental.clip_de_claves(sk, [[0.0, agachado], [ERGUIRSE_ANTICIPA_T, encoge], [ERGUIRSE_ARRIBA_T, erguido], [ERGUIRSE_DUR, guardia]]))
 
 
-## El fotograma base con el tronco girado `torso`°, la cabeza `cabeza`° y los dos brazos apuntados (`brazo`, `antebrazo`: los del izquierdo; el derecho, en espejo).
-static func _pose_de_pie(sk: Skeleton3D, base: Animation, torso: float, cabeza: float, brazo: Vector3, antebrazo: Vector3, cadera: float) -> Dictionary:
-	var p: Dictionary = PosesElemental.muestrear(sk, base, POSE_BASE_T)
+## El fotograma `t` de `base` con el tronco girado `torso`°, la cabeza `cabeza`° y los dos brazos apuntados (`brazo`, `antebrazo`: los del izquierdo; el derecho, en espejo).
+static func _pose_de_pie(sk: Skeleton3D, base: Animation, t: float, torso: float, cabeza: float, brazo: Vector3, antebrazo: Vector3, cadera: float) -> Dictionary:
+	var p: Dictionary = PosesElemental.muestrear(sk, base, t)
 	PosesElemental.subir_cadera(p, cadera)
 	PosesElemental.girar(sk, p, "mixamorig_Spine", Vector3.RIGHT, torso)
 	PosesElemental.girar(sk, p, "mixamorig_Head", Vector3.RIGHT, cabeza)
@@ -463,6 +510,72 @@ func _al_disparar_secuencia() -> void:
 	tw.tween_callback(func() -> void:
 		if _sentado and c.pj != null and c.pj.arbol() != null:
 			c.pj.arbol().pedir("idle_despierto", "Elem_SentadoDespierto", {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": DESPIERTA_MEZCLA, "reiniciar": true}))
+	if LUCES:
+		if _luces.is_empty():
+			_luces = crear_luces(c.pj.get("_modelo") as Node3D)
+		var tl: Tween = c.create_tween()
+		tl.tween_interval(LUZ_T)
+		tl.tween_method(func(v: float) -> void: poner_luces(_luces, v), 0.0, LUZ_PICO, LUZ_SUBE).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+		tl.tween_interval(LUZ_AGUANTA)
+		tl.tween_method(func(v: float) -> void: poner_luces(_luces, v), LUZ_PICO, LUZ_RESTO, LUZ_BAJA).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+
+## Los destellos de ojos y gema del `modelo` (apagados): [MeshInstance3D, …]. Estática para que la usen también las herramientas de captura.
+static func crear_luces(modelo: Node3D) -> Array:
+	var res: Array = []
+	if modelo == null:
+		return res
+	var sks: Array[Node] = modelo.find_children("*", "Skeleton3D", true, false)
+	if sks.is_empty():
+		return res
+	var sk: Skeleton3D = sks[0] as Skeleton3D
+	var grad := Gradient.new()
+	grad.offsets = PackedFloat32Array([0.0, 0.18, 0.5, 1.0])
+	grad.colors = PackedColorArray([Color(1, 1, 1, 1), Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.16), Color(1, 1, 1, 0)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 64
+	tex.height = 64
+	for d in [["mixamorig_Head", LUZ_OJO, LUZ_OJO_TAM], ["mixamorig_Head", LUZ_OJO * Vector3(-1.0, 1.0, 1.0), LUZ_OJO_TAM], ["mixamorig_Spine2", LUZ_GEMA, LUZ_GEMA_TAM]]:
+		if sk.find_bone(String(d[0])) < 0:
+			continue
+		var ba := BoneAttachment3D.new()
+		ba.bone_name = String(d[0])
+		sk.add_child(ba)
+		var mi := MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2.ONE * float(d[2])
+		mi.mesh = q
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		m.billboard_keep_scale = true
+		m.no_depth_test = true                     # los ojos están hundidos en la cara: con prueba de profundidad la propia cabeza se come el destello
+		m.albedo_texture = tex
+		m.albedo_color = Color(LUZ_COLOR.r, LUZ_COLOR.g, LUZ_COLOR.b, 0.0)
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.position = d[1] as Vector3
+		mi.visible = false
+		ba.add_child(mi)
+		res.append(mi)
+	return res
+
+
+## Intensidad `v` (0 = apagados) de los destellos de `crear_luces`.
+static func poner_luces(luces: Array, v: float) -> void:
+	for l in luces:
+		if not is_instance_valid(l):
+			continue
+		var mi: MeshInstance3D = l as MeshInstance3D
+		mi.visible = v > 0.005
+		var m: StandardMaterial3D = mi.material_override as StandardMaterial3D
+		m.albedo_color = Color(LUZ_COLOR.r * v, LUZ_COLOR.g * v, LUZ_COLOR.b * v, clampf(v, 0.0, 1.0))
 
 
 func _clips_sentado() -> Array:

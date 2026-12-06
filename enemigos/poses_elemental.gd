@@ -97,3 +97,34 @@ static func animacion(sk: Skeleton3D, p: Dictionary, periodo: float = 3.0, respi
 	an.track_set_path(tc, NodePath(base + CADERA))
 	an.position_track_insert_key(tc, 0.0, p["cadera"] as Vector3)
 	return an
+
+
+## Copia suelta de una pose (para retocarla sin tocar la original).
+static func copia(p: Dictionary) -> Dictionary:
+	return {"rot": (p["rot"] as Dictionary).duplicate(), "cadera": p["cadera"], "base": p["base"]}
+
+
+## Un clip SIN bucle que pasa por las poses clave `claves` ([[s, pose], …], en orden) con interpolación cúbica: los intermedios («between») los pone la curva, sin tirones
+## en las claves de en medio. Empieza y acaba exactamente en la primera y la última pose.
+static func clip_de_claves(sk: Skeleton3D, claves: Array) -> Animation:
+	var an := Animation.new()
+	an.length = float((claves[claves.size() - 1] as Array)[0])
+	an.loop_mode = Animation.LOOP_NONE
+	var base: String = String(((claves[0] as Array)[1] as Dictionary)["base"])
+	for b in sk.get_bone_count():
+		var tr: int = an.add_track(Animation.TYPE_ROTATION_3D)
+		an.track_set_path(tr, NodePath(base + sk.get_bone_name(b)))
+		an.track_set_interpolation_type(tr, Animation.INTERPOLATION_CUBIC)
+		var antes: Quaternion = Quaternion.IDENTITY
+		for k in claves.size():
+			var q: Quaternion = (((claves[k] as Array)[1] as Dictionary)["rot"] as Dictionary)[b] as Quaternion
+			if k > 0 and antes.dot(q) < 0.0:
+				q = -q                              # mismo hemisferio que la clave anterior: la curva va por el camino corto
+			an.rotation_track_insert_key(tr, float((claves[k] as Array)[0]), q)
+			antes = q
+	var tc: int = an.add_track(Animation.TYPE_POSITION_3D)
+	an.track_set_path(tc, NodePath(base + CADERA))
+	an.track_set_interpolation_type(tc, Animation.INTERPOLATION_CUBIC)
+	for c in claves:
+		an.position_track_insert_key(tc, float((c as Array)[0]), ((c as Array)[1] as Dictionary)["cadera"] as Vector3)
+	return an
