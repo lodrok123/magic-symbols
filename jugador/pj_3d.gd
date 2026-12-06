@@ -398,6 +398,8 @@ func cargar(p_id: String) -> bool:
 	_acortar_paso()
 	_aplicar_factor_zancada()
 	_corregir_postura()
+	if _ap != null:
+		preload("res://jugador/correcciones_revision_npc.gd").aplicar(id, _ap, _esqueleto())
 	# Elemental de bosque: sus clips traen la cadera desplazada (attack se adelanta 0,3 y acaba 8 cm fuera de sitio; walk se
 	# balancea ±0,33; hit_fire acaba 7 cm atrás). El Juego es quien lo mueve, así que se queda en su sitio: si no, al
 	# cambiar de clip el modelo salta de golpe (los «tirones»).

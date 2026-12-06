@@ -25,6 +25,8 @@ var _vp: SubViewport
 var _cam: Camera3D
 var _palos: MeshInstance3D
 var _im: ImmediateMesh
+var _carpeta: String = "fotos"
+var _indice: String = "indice_fotos.json"
 
 
 func _initialize() -> void:
@@ -34,7 +36,13 @@ func _initialize() -> void:
 func _correr() -> void:
 	Pj3D.validar_al_cargar = false
 	var cand: Array = JSON.parse_string(FileAccess.get_file_as_string(BASE.path_join("candidatos.json")))
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BASE.path_join("fotos")))
+	# Con `-- id:clip,id:clip` recaptura solo esos clips en fotos_despues/ (índice indice_fotos_despues.json): las fotos de antes se quedan.
+	var solo: PackedStringArray = OS.get_cmdline_user_args()[0].split(",") if not OS.get_cmdline_user_args().is_empty() else PackedStringArray()
+	if not solo.is_empty():
+		cand = cand.filter(func(c): return solo.has("%s:%s" % [c["id"], c["clip"]]))
+		_carpeta = "fotos_despues"
+		_indice = "indice_fotos_despues.json"
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(BASE.path_join(_carpeta)))
 	_vp = SubViewport.new()
 	_vp.size = TAM
 	_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
@@ -108,14 +116,14 @@ func _correr() -> void:
 					await RenderingServer.frame_post_draw
 					await RenderingServer.frame_post_draw
 					var arch: String = "%s__%s__%s_%d.png" % [id, clip.validate_filename(), v, n]
-					_vp.get_texture().get_image().save_png(BASE.path_join("fotos").path_join(arch))
+					_vp.get_texture().get_image().save_png(BASE.path_join(_carpeta).path_join(arch))
 					nombres[v] = arch
 				fotos.append({"t": snappedf(t, 0.01), "marca": bool(tiempos[n][1]), "archivos": nombres})
 			indice.append({"id": id, "clip": clip, "fotos": fotos})
 			print("capturado ", id, " ", clip)
 		pj.queue_free()
 		await process_frame
-	var f := FileAccess.open(BASE.path_join("indice_fotos.json"), FileAccess.WRITE)
+	var f := FileAccess.open(BASE.path_join(_indice), FileAccess.WRITE)
 	f.store_string(JSON.stringify(indice, "\t"))
 	f.close()
 	print("FIN")

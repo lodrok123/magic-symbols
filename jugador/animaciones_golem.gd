@@ -332,19 +332,28 @@ static func _pose_attack(t: float) -> Dictionary:
 	return p
 
 
-## hit: un temblor corto con el torso un poco hacia atrás; apenas se inmuta.
+## hit: el torso y la cabeza acusan el golpe hacia atrás, los brazos se abren un poco y vuelve despacio; sigue siendo pesado (los pies no se mueven).
+## 6/12 (revisión de animaciones): antes eran 4–5° que se apagaban en 0,2 s y no se veía ninguna reacción; ahora 10–12°, con el regreso en todo el clip.
 static func _pose_hit(t: float) -> Dictionary:
-	var a: float = (t / 0.06) if t < 0.06 else exp(-(t - 0.06) * 5.0)
-	var tem: float = sin(TAU * 13.0 * t) * exp(-t * 7.0)
+	# Sube en 0,08 s, aguanta hasta 0,18 s (que se lea) y vuelve despacio.
+	var a: float = _curva(t / 0.08, "frena") if t < 0.08 else (1.0 if t < 0.18 else 1.0 - _curva((t - 0.18) / (DUR_HIT - 0.18), "suave"))
+	var tem: float = sin(TAU * 11.0 * t) * exp(-t * 6.0)
 	var r: Dictionary = {}
-	r["Spine"] = Vector3(-5.0 * a, 0.0, 0.0)
-	r["Spine2"] = Vector3(-4.0 * a + 1.6 * tem, 1.0 * tem, 0.0)
-	r["Head"] = Vector3(-4.0 * a - 1.0 * tem, 0.0, 0.0)
-	r["LeftArm"] = Vector3(6.0 * a, 0.0, 0.0)
-	r["RightArm"] = Vector3(6.0 * a, 0.0, 0.0)
-	r["LeftShoulder"] = Vector3(0.0, 0.0, 1.5 * tem)
-	r["RightShoulder"] = Vector3(0.0, 0.0, -1.5 * tem)
-	r["_hips"] = Vector3(0.0, 0.0, -0.012 * a)
+	r["Hips"] = Vector3(-4.0 * a, 0.0, 0.0)
+	r["Spine"] = Vector3(-8.0 * a, 0.0, 0.0)
+	r["Spine2"] = Vector3(-8.0 * a + 2.0 * tem, 1.5 * tem, 0.0)
+	r["Head"] = Vector3(-10.0 * a - 1.5 * tem, 0.0, 0.0)
+	r["LeftArm"] = Vector3(18.0 * a, 0.0, 8.0 * a)
+	r["RightArm"] = Vector3(18.0 * a, 0.0, -8.0 * a)
+	r["LeftForeArm"] = Vector3(-8.0 * a, 0.0, 0.0)
+	r["RightForeArm"] = Vector3(-8.0 * a, 0.0, 0.0)
+	r["LeftUpLeg"] = Vector3(-4.0 * a, 0.0, 0.0)
+	r["RightUpLeg"] = Vector3(-4.0 * a, 0.0, 0.0)
+	r["LeftLeg"] = Vector3(8.0 * a, 0.0, 0.0)
+	r["RightLeg"] = Vector3(8.0 * a, 0.0, 0.0)
+	r["LeftShoulder"] = Vector3(0.0, 0.0, 2.0 * tem)
+	r["RightShoulder"] = Vector3(0.0, 0.0, -2.0 * tem)
+	r["_hips"] = Vector3(0.0, 0.0, -0.035 * a)
 	return r
 
 
@@ -456,10 +465,18 @@ class _Ctx:
 					bajo = minf(bajo, go[hueso(h)].y)
 				dy = base_pie - bajo
 			else:
+				# 6/12 (revisión de animaciones): el cuerpo se apoya en el suelo, no solo se empuja hacia arriba. Antes, tumbado (resbalar y el
+				# principio de levantarse) el torso quedaba 0,10 por encima de su altura mínima: flotaba con la sombra separada.
+				# Tope: los pies no bajan de su altura de reposo (de pie no se hunde).
+				dy = -1e9
+				var bajo_pie: float = 1e9
+				for h in AnimacionesGolem.HUESOS_PIE:
+					bajo_pie = minf(bajo_pie, go[hueso(h)].y)
 				for nombre in AnimacionesGolem.SUELO_HUESO:
 					var b: int = hueso(nombre)
 					if b >= 0:
 						dy = maxf(dy, float(AnimacionesGolem.SUELO_HUESO[nombre]) - go[b].y)
+				dy = maxf(dy, base_pie - bajo_pie)
 			var lq: Array[Quaternion] = r[2]
 			for i in n:
 				var q: Quaternion = lq[i]

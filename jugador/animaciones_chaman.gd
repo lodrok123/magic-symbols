@@ -163,9 +163,11 @@ static func _estado_clavar(t: float) -> Dictionary:
 	var ini: Dictionary = _estado_trazar(0.0)
 	# ANTICIPACIÓN: se echa un poco atrás y baja el bastón antes de subirlo; arriba, el palo vertical lo más alto que dan sus brazos, con el cuerpo erguido y arqueado hacia atrás
 	var atras: Dictionary = {"punta": Vector3(0.0, 0.0, 0.40), "d": Vector3(0, 0.80, -0.6).normalized(), "incl": 30.0, "cadera": Vector3(0.0, -0.05, -0.04), "izq": AGARRE_IZQ}
-	var arriba: Dictionary = {"punta": Vector3(-0.02, 0.07, 0.10), "d": Vector3(0, 0.99, -0.1).normalized(), "incl": -6.0, "cadera": Vector3(0.0, 0.01, 0.0), "izq": 0.62}
+	# 6/12: arriba, las muñecas dentro del alcance de los brazos (0,159 u). Con la punta a 0,07 y 0,10 se quedaban 4 cm cortas y el brazo se ponía rígido de golpe.
+	# Se arquea más hacia atrás (−12°) para que el gesto de alzar se lea con el cuerpo, ya que el bastón apenas puede subir.
+	var arriba: Dictionary = {"punta": Vector3(-0.02, 0.035, 0.13), "d": Vector3(0, 0.99, -0.12).normalized(), "incl": -12.0, "cadera": Vector3(0.0, 0.01, -0.01), "izq": 0.58}
 	var impacto: Dictionary = _estado_rho(RHO_CLAVAR, 0.0)
-	const T_ATRAS: float = 0.12
+	const T_ATRAS: float = 0.2      # 6/12: con 0,12 el antebrazo giraba 50° por fotograma al empezar
 	if t <= T_ATRAS:
 		return _mezcla(ini, atras, _suave(t / T_ATRAS))
 	if t <= T_CLAVAR_ALZADO:
@@ -276,9 +278,25 @@ class _Rig:
 		pv = pv.normalized() if pv.length() > 0.0001 else Vector3.UP.cross(u).normalized()
 		var e: Vector3 = s + u * x + pv * h
 		var w: Vector3 = s + u * dist
-		var ba: Basis = Basis(Quaternion(v1.normalized(), (e - s).normalized())) * rest_gb[a]
-		var bb: Basis = Basis(Quaternion(v2.normalized(), (w - e).normalized())) * rest_gb[b]
+		# 6/12 (revisión de animaciones): cada hueso se gira llevando su dirección Y el lado del polo del reposo a los de ahora. Antes era el giro
+		# más corto entre direcciones (Quaternion(v1, nueva)), que da la vuelta cuando el brazo sube por encima del hombro: en «clavar» el brazo
+		# saltaba 158° en un fotograma.
+		var giro_a: Basis = _alinear(v1.normalized(), (e - s).normalized(), polo)
+		var ba: Basis = giro_a * rest_gb[a]
+		# El antebrazo hereda el giro del brazo y solo dobla el codo (giro corto desde ahí: el codo nunca llega a 180°).
+		var v2_llevado: Vector3 = (giro_a * v2).normalized()
+		var bb: Basis = Basis(Quaternion(v2_llevado, (w - e).normalized())) * giro_a * rest_gb[b]
 		return [ba, bb, w]
+
+	## Giro que lleva la dirección `d0` a `d1` y el lado de `polo` (quitada la componente a lo largo de cada dirección) del uno al otro.
+	static func _alinear(d0: Vector3, d1: Vector3, polo: Vector3) -> Basis:
+		var s0: Vector3 = polo - d0 * polo.dot(d0)
+		var s1: Vector3 = polo - d1 * polo.dot(d1)
+		if s0.length() < 0.0001 or s1.length() < 0.0001:
+			return Basis(Quaternion(d0, d1))
+		s0 = s0.normalized()
+		s1 = s1.normalized()
+		return Basis(d1, s1, d1.cross(s1)) * Basis(d0, s0, d0.cross(s0)).inverse()
 
 	## Resuelve una pose: devuelve [bases globales, orígenes globales, rotaciones locales, {"res_d", "res_i"} desvío de muñecas (m)].
 	func resolver(est: Dictionary) -> Array:

@@ -1,0 +1,374 @@
+[
+	{
+		"clip": "clavar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_0.png",
+					"lado": "goblin_chaman__clavar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_1.png",
+					"lado": "goblin_chaman__clavar__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_2.png",
+					"lado": "goblin_chaman__clavar__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.3
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_3.png",
+					"lado": "goblin_chaman__clavar__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_4.png",
+					"lado": "goblin_chaman__clavar__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_5.png",
+					"lado": "goblin_chaman__clavar__lado_5.png"
+				},
+				"marca": true,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_6.png",
+					"lado": "goblin_chaman__clavar__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_7.png",
+					"lado": "goblin_chaman__clavar__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.99
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "ManoQuemada",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_0.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_1.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_2.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.24
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_3.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.48
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_4.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.72
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_5.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.96
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_6.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.19
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "hit",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_0.png",
+					"lado": "golem_piedra__hit__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_1.png",
+					"lado": "golem_piedra__hit__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.14
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_2.png",
+					"lado": "golem_piedra__hit__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.28
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_3.png",
+					"lado": "golem_piedra__hit__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.42
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_4.png",
+					"lado": "golem_piedra__hit__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.56
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_5.png",
+					"lado": "golem_piedra__hit__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.69
+			}
+		],
+		"id": "golem_piedra"
+	},
+	{
+		"clip": "levantarse",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_0.png",
+					"lado": "golem_piedra__levantarse__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_1.png",
+					"lado": "golem_piedra__levantarse__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.92
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_2.png",
+					"lado": "golem_piedra__levantarse__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.7
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_3.png",
+					"lado": "golem_piedra__levantarse__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.84
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_4.png",
+					"lado": "golem_piedra__levantarse__lado_4.png"
+				},
+				"marca": false,
+				"t": 2.76
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_5.png",
+					"lado": "golem_piedra__levantarse__lado_5.png"
+				},
+				"marca": false,
+				"t": 3.68
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_6.png",
+					"lado": "golem_piedra__levantarse__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.59
+			}
+		],
+		"id": "golem_piedra"
+	},
+	{
+		"clip": "hablar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_0.png",
+					"lado": "goblin_base__hablar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_1.png",
+					"lado": "goblin_base__hablar__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.99
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_2.png",
+					"lado": "goblin_base__hablar__lado_2.png"
+				},
+				"marca": false,
+				"t": 3.98
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_3.png",
+					"lado": "goblin_base__hablar__lado_3.png"
+				},
+				"marca": false,
+				"t": 5.97
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_4.png",
+					"lado": "goblin_base__hablar__lado_4.png"
+				},
+				"marca": false,
+				"t": 7.97
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_5.png",
+					"lado": "goblin_base__hablar__lado_5.png"
+				},
+				"marca": false,
+				"t": 9.95
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_6.png",
+					"lado": "goblin_base__hablar__lado_6.png"
+				},
+				"marca": true,
+				"t": 9.96
+			}
+		],
+		"id": "goblin_base"
+	},
+	{
+		"clip": "charged_spell_cast_001",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_0.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_1.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.54
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_2.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.07
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_3.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.08
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_4.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.62
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_5.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.17
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_6.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.7
+			}
+		],
+		"id": "grandmaster"
+	}
+]
