@@ -150,6 +150,10 @@ const PROGRESIONES: Dictionary = {
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
 		"paginas": 2, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
+	# 6/12/2026 (Pablo: concepto del pasadizo de Terra Fina, «una sala con un glifo legendario que dé la barrera antes del jefe… otra recompensa será la línea legendaria»): FUEGO + FLECHA y dos páginas;
+	# la LÍNEA y la BARRERA las dan sus cofres legendarios (`glifo=`). NO es un kit de demo (`Repertoire.KITS_DE_DEMO`): aquí el cofre de la barrera sí la entrega. Nivel: PasadizoTerraFina.
+	"pasadizo": {"sellos": ["fuego"], "glifos": ["flecha"],
+		"paginas": 2, "glifos_por_pagina": 3, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 }
 ## 30/11 (Pablo: «el libro rojo en los niveles demo, debería ser el verde»): `libro_ui` = estilo del libro NUEVO (`LibroRojo`: «rojo» o «verde») que sustituye al de siempre
 ## (`spellbook.gd`, que sigue montado en `libro` pero ya no se abre) en los niveles con ese kit. Sin la clave, el libro de siempre. Lo fija `aplicar_progresion`;

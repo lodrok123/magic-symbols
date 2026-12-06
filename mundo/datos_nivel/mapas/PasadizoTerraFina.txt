@@ -1,0 +1,313 @@
+###################################
+################..#################
+################..#################
+################..#################
+################..#################
+##############......###############
+#############T......T##############
+############....~~....#############
+###########T..........T############
+###########............############
+###########............############
+###########............############
+###########............############
+###########T..........T############
+############....~~....#############
+#############T......T##############
+##############......###############
+################..#################
+################..#################
+################..#################
+################..#################
+#################.#################
+#################...###############
+###################.###############
+###################.###############
+###################.#.#############
+###################.#.#############
+###################...#############
+#################.###.#############
+#################.###.#############
+#################.....#############
+#################.#################
+#################.#################
+#################.#################
+#################.#################
+############T.........T############
+############...........##ggggg#####
+############...........##ggggg#####
+############.............ggggg#####
+############...........##ggggg#####
+############...........##ggggg#####
+############T.........T############
+#################.#################
+#################g#################
+#################g#################
+################gg#################
+#################g#################
+#################gg################
+#################g#################
+#################g#################
+################gg#################
+#################g#################
+#################g#################
+#################.#################
+############T..........############
+############...........############
+############...........############
+############...........############
+############...........############
+############..........T############
+#################.#################
+#############ggggggggg#############
+#######gggg##ggggggggg#############
+#######gggg##ggggggggg#############
+#######ggggggggggggggg#############
+#######gggg##ggggggggg#############
+#######gggg##ggggggggg#############
+#############ggggggggg#############
+#################.#################
+############...........############
+############.T.......T.############
+############...........############
+############...........############
+############...........############
+############...........############
+############...........############
+#################.#################
+################...################
+################...################
+################T..################
+################...################
+################..T################
+################.S.################
+################...################
+###################################
+; ======================================================================================================================
+;  Nivel «PasadizoTerraFina» (6/12/2026). CONCEPTO de la cueva de Terra Fina: el pasadizo de los Mouros Viajeros, unas ruinas que ya no se usan.
+;  Lo escribe tools/mapa_pasadizo_terrafina.py: cambiar allí y volver a lanzar. 35 × 85. Escena: escenas/PruebaPasadizoTerraFina.tscn (kit «pasadizo»: fuego + flecha).
+;  De sur a norte: 1 boca · 2 braseros · 3 LÍNEA legendaria · 4 dos sellos de un trazo · 5 galería de las raíces · 6 BARRERA legendaria · 7 saeteras · 8 elemental del bosque.
+;  Opcionales: nicho de las ofrendas (oeste de la 3) y despensa de los Viajeros (este de la 6). Documento: docs/CONCEPTO_PASADIZO_TERRAFINA_2026-12-06.md
+; ======================================================================================================================
+; # pared · . suelo de ruina · g tierra de cueva · ~ agua · S inicio · T brasero (su pieza dice si nace encendido)
+;
+; zona 1,1..33,83 cueva mezcla=0.8 rotulo=Pasadizo
+;
+; camara 11,5..22,16
+;
+; --- 8 · ARENA DEL ELEMENTAL DEL BOSQUE (la de PtJefeElemental, corrida 5 columnas) ---
+; pieza a_bosque salida 16 1 celdas=16,1+17,1 a=Bosque_01:inicio
+; pieza jefe elemental_jefe 18 5 nombre=Elemental_del_bosque secuencia=si aparicion=sentado fila=8 radio=5 cierra=16,4+17,4+16,17+17,17
+; pieza columna_oeste columna 13 10 jefe=si
+; pieza columna_este columna 20 10 jefe=si
+; pieza columna_sur columna 19 12 jefe=si
+; pieza arena_antorcha_1 brasero 13 6 modelo=cueva encendido=si luz=2.2
+; pieza arena_antorcha_2 brasero 20 6 modelo=cueva encendido=si luz=2.2
+; pieza arena_antorcha_3 brasero 11 8 modelo=cueva encendido=si luz=2.2
+; pieza arena_antorcha_4 brasero 22 8 modelo=cueva encendido=si luz=2.2
+; pieza arena_antorcha_5 brasero 11 13 modelo=cueva encendido=si luz=2.2
+; pieza arena_antorcha_6 brasero 22 13 modelo=cueva encendido=si luz=2.2
+; pieza arena_antorcha_7 brasero 13 15 modelo=cueva encendido=si luz=2.2
+; pieza arena_antorcha_8 brasero 20 15 modelo=cueva encendido=si luz=2.2
+; --- 7 · PASO DE LAS SAETERAS (ruina; obligatoria). Dos pasillos en línea con su mascarón: se levanta la barrera delante de él (se apunta, hasta 3 casillas; aguanta 4 saetas) y se sale por el lado a su sombra ---
+; pieza saetera_1 trampa_flechas 17 27 mira=s cada=1.5 elemento=ninguno alcance=6 cerca=7
+; pieza saetera_2 trampa_flechas 21 24 mira=s cada=1.2 elemento=ninguno alcance=6 cerca=7
+; --- 6 · SANTUARIO DE LA BARRERA (ruina con cristales; obligatoria). El cofre legendario da la barrera y abrirlo levanta la reja del norte ---
+; pieza cofre_barrera cofre 17 37 modelo=legendario glifo=barrera abierto=pasadizo.barrera.cofre da=oro:150+pocion_grande:2
+; pieza reja_santuario puerta 17 34 modelo=reja
+; pieza santuario_antorcha_1 brasero 12 35 modelo=cueva encendido=si luz=2.0
+; pieza santuario_antorcha_2 brasero 22 35 modelo=cueva encendido=si luz=2.0
+; pieza santuario_antorcha_3 brasero 12 41 modelo=cueva encendido=si luz=2.0
+; pieza santuario_antorcha_4 brasero 22 41 modelo=cueva encendido=si luz=2.0
+; -- opcional: la despensa de los Viajeros (pociones para el jefe) --
+; pieza cofre_despensa cofre 28 38 modelo=epico abierto=pasadizo.despensa.cofre da=pocion:2+oro:40
+; pieza jarron_d1 jarron 26 36 botin=oro
+; pieza jarron_d2 jarron 29 40 botin=pocion
+; --- 5 · GALERÍA DE LAS RAÍCES (cueva; obligatoria). Tres limos en fila en un paso de una casilla: el haz los atraviesa a los tres. Caídos, se abre la reja ---
+; pieza reja_galeria puerta 17 43 modelo=reja
+; pieza limo_1 limo 17 44
+; pieza limo_2 limo 17 46
+; pieza limo_3 limo 17 48
+; pieza vigia_galeria vigia 17 46 de=17,44+17,46+17,48 flag=pasadizo.galeria.limpia
+; --- 4 · DOS SELLOS DE UN TRAZO (ruina; obligatoria). Dos sellos seguidos que se apagan enseguida: uno a uno no da tiempo, el haz (fuego + línea horizontal, 2 casillas) da a los dos a la vez ---
+; pieza reja_sellos puerta 17 53 modelo=reja
+; pieza sello_a pulsador 19 56 modo=magia rearme=0.6 pista=fuego+linea
+; pieza sello_b pulsador 20 56 modo=magia rearme=0.6
+; pieza sellos_antorcha_1 brasero 12 54 modelo=cueva encendido=si luz=2.0
+; pieza sellos_antorcha_2 brasero 22 59 modelo=cueva encendido=si luz=2.0
+; --- 3 · CÁMARA DE LA LÍNEA (cueva de cristales, sin fuego; obligatoria). El cofre legendario da la línea; la sala siguiente la pide ---
+; pieza cofre_linea cofre 17 63 modelo=legendario glifo=linea abierto=pasadizo.linea.cofre da=oro:150+pocion_grande:2 reto=pasadizo.sellos.hecho reto_en=18,56
+; -- opcional: el nicho de las ofrendas --
+; pieza jarron_o1 jarron 7 62 botin=oro
+; pieza jarron_o2 jarron 8 66 botin=oro
+; pieza jarron_o3 jarron 10 62 botin=pocion
+; --- 2 · SALA DE LOS BRASEROS (ruina; obligatoria, fuego + flecha). Dos braseros apagados, uno en cada punta de la sala: encendidos los dos, sube la reja (sin agua: la flecha de fuego se apaga al cruzarla) ---
+; pieza reja_braseros puerta 17 68 modelo=reja
+; pieza brasero_seco brasero 13 70 modelo=cueva luz=2.2
+; pieza brasero_lejos brasero 21 70 modelo=cueva luz=2.2
+; --- 1 · BOCA DE TERRA FINA (ruina). El túnel de los Mouros Viajeros: arco de sillería, hiedra y dos antorchas que alguien dejó encendidas ---
+; pieza inicio entrada 17 82 mira=n
+; pieza boca_antorcha_1 brasero 16 79 modelo=cueva encendido=si luz=2.2
+; pieza boca_antorcha_2 brasero 18 81 modelo=cueva encendido=si luz=2.2
+; --- reglas ---
+; puzle abre_santuario cuando=cofre_barrera.abierto hace=reja_santuario.abrir
+; puzle abre_galeria cuando=vigia_galeria.todos_derrotados hace=reja_galeria.abrir
+; puzle sellos_a cuando=sello_a.pulsado si=sello_b.activo hace=flag.poner(pasadizo.sellos.hecho)
+; puzle sellos_b cuando=sello_b.pulsado si=sello_a.activo hace=flag.poner(pasadizo.sellos.hecho)
+; puzle abre_sellos cuando=flag.pasadizo.sellos.hecho hace=reja_sellos.abrir
+; puzle braseros_a cuando=brasero_seco.encendido si=brasero_lejos.encendido hace=reja_braseros.abrir
+; puzle braseros_b cuando=brasero_lejos.encendido si=brasero_seco.encendido hace=reja_braseros.abrir
+; --- decorado: restos de ruina, vegetación y cristales (las luces de cristales y plantas las pone escenas/pasadizo_luces.gd) ---
+; -- boca (ruina) --
+; pieza dec_1 decorado 18 82 modelo=ss_rubble_02 giro=15 dx=0.23 dz=0.09
+; pieza dec_2 decorado 16 80 modelo=ss_pillar_01_dmg giro=270 dx=-0.07 dz=-0.07
+; pieza dec_3 decorado 18 77 modelo=helechos_cueva giro=0 dx=-0.03 dz=0.23
+; pieza dec_4 decorado 18 83 modelo=lost_roundleaf_cluster giro=300 dx=-0.10 dz=0.25
+; pieza dec_5 decorado 18 80 modelo=lost_singlecrystal_blue_d giro=285 dx=0.15 dz=0.11
+; -- braseros (ruina) --
+; pieza dec_6 decorado 14 74 modelo=ss_pillar_03
+; pieza dec_7 decorado 20 74 modelo=ss_pillar_03
+; pieza dec_8 decorado 12 73 modelo=ss_pillar_01_dmg giro=30 dx=-0.23 dz=0.02
+; pieza dec_9 decorado 16 73 modelo=ss_stone_02 giro=165 dx=0.19 dz=-0.21
+; pieza dec_10 decorado 22 73 modelo=ss_edge_stones_01 giro=345 dx=0.18 dz=0.09
+; pieza dec_11 decorado 20 73 modelo=ss_rubble_01 giro=255 dx=0.14 dz=0.11
+; pieza dec_12 decorado 14 71 modelo=ss_edge_stones_01 giro=240 dx=-0.09 dz=0.07
+; pieza dec_13 decorado 13 75 modelo=ss_rubble_01 giro=240 dx=0.21 dz=-0.13
+; pieza dec_14 decorado 16 74 modelo=ss_edge_stones_01 giro=45 dx=-0.00 dz=0.19
+; pieza dec_15 decorado 19 75 modelo=ss_stone_03 giro=45 dx=0.23 dz=0.03
+; pieza dec_16 decorado 12 69 modelo=lost_smallroot_a giro=330 dx=0.23 dz=0.09
+; pieza dec_17 decorado 12 72 modelo=lost_roundleaf_cluster giro=15 dx=-0.03 dz=0.21
+; pieza dec_18 decorado 16 69 modelo=helechos_cueva giro=75 dx=0.12 dz=0.11
+; pieza dec_19 decorado 22 69 modelo=lost_smallroot_c giro=195 dx=0.17 dz=0.04
+; pieza dec_20 decorado 22 75 modelo=lost_wallgrassclump_b giro=150 dx=-0.01 dz=0.21
+; pieza dec_21 decorado 21 75 modelo=lost_wallgrassclump_b giro=105 dx=-0.15 dz=0.19
+; pieza dec_22 decorado 14 75 modelo=lost_clover_cluster giro=180 dx=-0.02 dz=0.17
+; pieza dec_23 decorado 15 75 modelo=lost_roundleaf_cluster giro=165 dx=0.17 dz=0.21
+; pieza dec_24 decorado 16 75 modelo=lost_wallgrassclump_a giro=90 dx=-0.10 dz=-0.04
+; pieza dec_25 decorado 18 69 modelo=helechos_cueva giro=60 dx=-0.24 dz=0.12
+; pieza dec_26 decorado 18 75 modelo=lost_crystal_blue_a giro=300 dx=-0.08 dz=0.12
+; -- linea (cueva) --
+; pieza dec_27 decorado 21 61 modelo=lost_glowingplant_a giro=150 dx=-0.22 dz=0.00
+; pieza dec_28 decorado 18 61 modelo=lost_crystal_blue_b giro=330 dx=-0.08 dz=0.18
+; pieza dec_29 decorado 13 61 modelo=lost_glowingplant_a giro=135 dx=-0.07 dz=-0.21
+; pieza dec_30 decorado 21 63 modelo=lost_crystal_blue_b giro=105 dx=0.07 dz=0.05
+; pieza dec_31 decorado 20 61 modelo=lost_glowingplant_b giro=255 dx=-0.02 dz=-0.10
+; pieza dec_32 decorado 15 61 modelo=lost_glowingplant_c giro=225 dx=0.12 dz=-0.07
+; pieza dec_33 decorado 13 67 modelo=lost_crystal_blue_b giro=225 dx=0.20 dz=0.23
+; pieza dec_34 decorado 19 67 modelo=lost_crystal_blue_a giro=120 dx=0.08 dz=0.09
+; pieza dec_35 decorado 21 66 modelo=lost_glowingplant_b giro=330 dx=0.21 dz=0.23
+; pieza dec_36 decorado 18 67 modelo=lost_glowingplant_a giro=270 dx=0.04 dz=-0.17
+; pieza dec_37 decorado 21 65 modelo=lost_glowingplant_c giro=75 dx=-0.09 dz=-0.11
+; pieza dec_38 decorado 21 64 modelo=lost_singlecrystal_blue_d giro=75 dx=-0.09 dz=0.18
+; pieza dec_39 decorado 21 62 modelo=lost_wallgrassclump_b giro=240 dx=-0.23 dz=0.10
+; pieza dec_40 decorado 16 61 modelo=lost_wallgrassclump_b giro=135 dx=-0.06 dz=0.16
+; pieza dec_41 decorado 13 62 modelo=helechos_cueva giro=210 dx=0.11 dz=-0.09
+; pieza dec_42 decorado 14 61 modelo=raices_musgo giro=315 dx=0.09 dz=0.05
+; pieza dec_43 decorado 14 67 modelo=lost_wallgrassclump_b giro=285 dx=0.02 dz=0.14
+; pieza dec_44 decorado 20 67 modelo=lost_clover_cluster giro=45 dx=-0.24 dz=-0.15
+; pieza dec_45 decorado 13 63 modelo=lost_roundleaf_cluster giro=270 dx=-0.23 dz=-0.11
+; pieza dec_46 decorado 13 66 modelo=lost_fern_a giro=210 dx=-0.20 dz=-0.18
+; pieza dec_47 decorado 16 67 modelo=helechos_cueva giro=150 dx=0.18 dz=-0.02
+; pieza dec_48 decorado 21 67 modelo=lost_roundleaf_cluster giro=285 dx=-0.07 dz=-0.24
+; pieza dec_49 decorado 14 66 modelo=lost_stalagmite_b giro=330 dx=-0.20 dz=0.02
+; pieza dec_50 decorado 18 64 modelo=lost_stalagmite_a giro=195 dx=0.22 dz=-0.21
+; pieza dec_51 decorado 20 62 modelo=lost_groundmushrooms_a giro=45 dx=-0.13 dz=0.18
+; pieza dec_52 decorado 19 62 modelo=lost_groundmushrooms_a giro=0 dx=-0.20 dz=0.05
+; pieza dec_53 decorado 20 64 modelo=lost_stalagmite_a giro=0 dx=-0.24 dz=-0.12
+; pieza dec_54 decorado 19 66 modelo=lost_stalagmite_a giro=315 dx=0.16 dz=-0.04
+; pieza dec_55 decorado 15 63 modelo=ss_stone_02 giro=195 dx=0.09 dz=0.22
+; pieza dec_56 decorado 13 65 modelo=ss_stone_01 giro=45 dx=0.16 dz=0.09
+; pieza dec_57 decorado 19 63 modelo=ss_rubble_01 giro=345 dx=-0.10 dz=-0.10
+; pieza dec_58 decorado 18 66 modelo=ss_stone_03 giro=330 dx=-0.14 dz=0.16
+; -- ofrendas (cueva) --
+; pieza dec_59 decorado 9 62 modelo=lost_glowingplant_b giro=270 dx=0.19 dz=0.04
+; pieza dec_60 decorado 7 66 modelo=lost_crystal_blue_a giro=15 dx=0.06 dz=0.02
+; pieza dec_61 decorado 10 65 modelo=lost_glowingplant_b giro=0 dx=-0.15 dz=-0.10
+; pieza dec_62 decorado 7 64 modelo=lost_singlecrystal_blue_a giro=120 dx=-0.21 dz=-0.18
+; pieza dec_63 decorado 10 63 modelo=lost_clover_cluster giro=60 dx=0.13 dz=0.09
+; pieza dec_64 decorado 8 62 modelo=raices_musgo giro=165 dx=0.17 dz=0.15
+; pieza dec_65 decorado 7 63 modelo=raices_musgo giro=315 dx=0.12 dz=0.22
+; pieza dec_66 decorado 9 66 modelo=lost_groundmushrooms_a giro=120 dx=-0.12 dz=-0.18
+; pieza dec_67 decorado 9 63 modelo=lost_stalagmite_a giro=45 dx=0.06 dz=-0.06
+; pieza dec_68 decorado 8 65 modelo=ss_rubble_01 giro=105 dx=0.14 dz=0.22
+; -- sellos (ruina) --
+; pieza dec_69 decorado 14 55 modelo=ss_pillar_03
+; pieza dec_70 decorado 20 55 modelo=ss_pillar_03
+; pieza dec_71 decorado 14 58 modelo=ss_pillar_03
+; pieza dec_72 decorado 20 58 modelo=ss_pillar_03
+; pieza dec_73 decorado 13 58 modelo=ss_stone_02 giro=270 dx=-0.15 dz=0.13
+; pieza dec_74 decorado 21 57 modelo=ss_rubble_02 giro=255 dx=-0.25 dz=-0.06
+; pieza dec_75 decorado 12 58 modelo=ss_stone_01 giro=270 dx=-0.19 dz=-0.06
+; pieza dec_76 decorado 16 57 modelo=ss_rubble_01 giro=105 dx=-0.13 dz=0.02
+; pieza dec_77 decorado 16 59 modelo=ss_stone_01 giro=75 dx=-0.12 dz=-0.14
+; pieza dec_78 decorado 19 55 modelo=ss_stone_01 giro=105 dx=0.08 dz=-0.24
+; pieza dec_79 decorado 15 58 modelo=ss_pillar_01_dmg giro=120 dx=0.16 dz=-0.01
+; pieza dec_80 decorado 16 54 modelo=lost_wallgrassclump_b giro=270 dx=-0.16 dz=-0.06
+; pieza dec_81 decorado 20 54 modelo=lost_wallgrassclump_b giro=195 dx=0.10 dz=0.02
+; pieza dec_82 decorado 21 54 modelo=lost_smallroot_a giro=150 dx=-0.04 dz=0.24
+; pieza dec_83 decorado 14 59 modelo=lost_roundleaf_cluster giro=60 dx=-0.07 dz=0.22
+; pieza dec_84 decorado 22 54 modelo=lost_roundleaf_cluster giro=195 dx=-0.09 dz=-0.02
+; pieza dec_85 decorado 22 55 modelo=raices_musgo giro=135 dx=0.20 dz=-0.08
+; pieza dec_86 decorado 13 59 modelo=raices_musgo giro=105 dx=-0.11 dz=-0.15
+; pieza dec_87 decorado 12 59 modelo=lost_clover_cluster giro=225 dx=-0.23 dz=-0.22
+; pieza dec_88 decorado 19 54 modelo=lost_smallroot_a giro=0 dx=-0.14 dz=0.24
+; pieza dec_89 decorado 18 54 modelo=lost_crystal_blue_a giro=315 dx=-0.05 dz=0.18
+; -- galeria (cueva) --
+; pieza dec_90 decorado 16 50 modelo=lost_singlecrystal_blue_a giro=180 dx=0.18 dz=0.14
+; pieza dec_91 decorado 18 47 modelo=lost_glowingplant_b giro=45 dx=-0.23 dz=0.20
+; pieza dec_92 decorado 16 45 modelo=lost_singlecrystal_blue_a giro=15 dx=0.16 dz=0.21
+; -- santuario (santuario) --
+; pieza dec_93 decorado 14 36 modelo=ss_pillar_03
+; pieza dec_94 decorado 20 36 modelo=ss_pillar_03
+; pieza dec_95 decorado 14 40 modelo=ss_pillar_03
+; pieza dec_96 decorado 20 40 modelo=ss_pillar_03
+; pieza dec_97 decorado 12 40 modelo=ss_rubble_02 giro=135 dx=-0.15 dz=-0.04
+; pieza dec_98 decorado 15 39 modelo=ss_stone_01 giro=120 dx=-0.16 dz=-0.05
+; pieza dec_99 decorado 20 37 modelo=ss_rubble_01 giro=120 dx=-0.19 dz=-0.15
+; pieza dec_100 decorado 19 36 modelo=ss_stone_01 giro=15 dx=0.15 dz=-0.08
+; pieza dec_101 decorado 21 37 modelo=ss_rubble_02 giro=75 dx=0.21 dz=0.24
+; pieza dec_102 decorado 20 35 modelo=ss_stone_01 giro=30 dx=0.02 dz=-0.20
+; pieza dec_103 decorado 22 39 modelo=ss_rubble_02 giro=345 dx=-0.24 dz=-0.18
+; pieza dec_104 decorado 22 36 modelo=ss_rubble_01 giro=120 dx=0.10 dz=0.06
+; pieza dec_105 decorado 18 41 modelo=lost_wallgrassclump_b giro=150 dx=0.09 dz=-0.19
+; pieza dec_106 decorado 12 36 modelo=lost_clover_cluster giro=0 dx=0.18 dz=0.08
+; pieza dec_107 decorado 19 41 modelo=helechos_cueva giro=300 dx=-0.23 dz=0.24
+; pieza dec_108 decorado 12 37 modelo=lost_wallgrassclump_b giro=285 dx=0.03 dz=0.12
+; pieza dec_109 decorado 18 35 modelo=raices_musgo giro=270 dx=0.06 dz=-0.05
+; pieza dec_110 decorado 20 41 modelo=lost_fern_a giro=30 dx=-0.10 dz=0.19
+; pieza dec_111 decorado 16 41 modelo=lost_clover_cluster giro=270 dx=0.03 dz=-0.24
+; pieza dec_112 decorado 14 35 modelo=lost_smallroot_a giro=0 dx=0.00 dz=0.09
+; pieza dec_113 decorado 22 40 modelo=raices_musgo giro=300 dx=0.21 dz=-0.09
+; pieza dec_114 decorado 19 35 modelo=raices_musgo giro=300 dx=0.13 dz=0.05
+; pieza dec_115 decorado 15 35 modelo=lost_singlecrystal_blue_d giro=0 dx=0.09 dz=-0.04
+; pieza dec_116 decorado 13 35 modelo=lost_smallcrystals giro=105 dx=0.16 dz=0.16
+; pieza dec_117 decorado 12 38 modelo=lost_smallcrystals giro=30 dx=0.13 dz=0.14
+; pieza dec_118 decorado 12 39 modelo=lost_singlecrystal_blue_d giro=150 dx=-0.21 dz=0.24
+; -- despensa (cueva) --
+; pieza dec_119 decorado 25 40 modelo=lost_glowingplant_c giro=300 dx=0.12 dz=0.11
+; pieza dec_120 decorado 29 38 modelo=lost_glowingplant_a giro=135 dx=-0.25 dz=0.24
+; pieza dec_121 decorado 25 36 modelo=lost_singlecrystal_blue_a giro=240 dx=-0.09 dz=-0.02
+; pieza dec_122 decorado 29 39 modelo=lost_crystal_blue_b giro=225 dx=-0.08 dz=0.21
+; pieza dec_123 decorado 29 36 modelo=lost_crystal_blue_b giro=150 dx=-0.16 dz=-0.21
+; pieza dec_124 decorado 29 37 modelo=lost_roundleaf_cluster giro=195 dx=0.07 dz=-0.05
+; pieza dec_125 decorado 25 37 modelo=lost_roundleaf_cluster giro=255 dx=0.20 dz=0.14
+; pieza dec_126 decorado 25 39 modelo=helechos_cueva giro=180 dx=-0.04 dz=-0.21
+; pieza dec_127 decorado 26 40 modelo=lost_wallgrassclump_a giro=225 dx=0.07 dz=-0.08
+; pieza dec_128 decorado 28 37 modelo=setas_azules giro=330 dx=0.12 dz=0.17
+; pieza dec_129 decorado 28 40 modelo=setas_azules giro=255 dx=-0.16 dz=0.01
+; pieza dec_130 decorado 27 36 modelo=ss_stone_02 giro=300 dx=0.06 dz=0.13
+; -- saeteras (arena) --
+; -- arena (arena) --
+; -- a mano --
+; pieza arco_boca decorado 17 77 modelo=ss_arch_01
+; pieza hiedra_boca decorado 16 78 modelo=ss_hangingivy_01 dz=-0.4
+; pieza arco_santuario decorado 17 35 modelo=lost_shrinearch
+; pieza cristal_santuario_a decorado 15 36 modelo=lost_crystal_blue_a giro=30
+; pieza cristal_santuario_b decorado 19 36 modelo=lost_crystal_blue_b giro=200
+; pieza cristal_linea_a decorado 15 62 modelo=lost_crystal_blue_a giro=80
+; pieza cristal_linea_b decorado 19 62 modelo=lost_crystal_blue_b giro=250
+; pieza cristal_linea_c decorado 17 61 modelo=lost_crystal_blue_a giro=160 dz=-0.3
+; pieza losas_sellos decorado 15 57 modelo=ss_floor_4x4_01_dmg
+; pieza losas_braseros decorado 15 73 modelo=ss_floor_4x4_01_dmg giro=90
+; pieza sillar_saeteras decorado 19 30 modelo=ss_stone_02 giro=40 dz=0.3
+; pieza cascote_saeteras decorado 19 24 modelo=ss_rubble_01 giro=120 dx=0.3

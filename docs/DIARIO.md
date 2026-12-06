@@ -8063,3 +8063,10 @@ Pablo (chat): «las briznas son muy oscuras y hacen mucho contraste, prueba a ac
 ## 6/12/2026 · Piloto de cueva V2: sobre Terra Fina
 
 - **Decisión de Pablo** (chat, 6/12/2026; tarjeta sin número todavía: «Piloto de cueva V2: ¿mapa propio o seguir sobre Terra Fina?»): a la pregunta «¿mapa propio o seguir sobre Terra Fina?», **«Seguir en Terra Fina»**. La V2 del piloto de arte de la cueva se hace sobre la cueva de prueba de Terra Fina, vistiendo suelo y muros sala a sala; no se hace un mapa propio a mano para el piloto.
+
+## 6/12/2026 · Juego · Concepto del pasadizo de Terra Fina
+
+- **Petición de Pablo** (chat, 6/12/2026): salas obligatorias; una sala con un glifo legendario que dé la **barrera** antes del jefe, el elemental de bosque; otra recompensa, la **línea** legendaria; puzles que enfaticen las dos; ruina y piedra mezcladas con vegetación; «un pasadizo en unas ruinas que no se usa», caverna muy oscura alumbrada solo por antorchas y cristales.
+- **Decisión que se desprende** (interpretación de Claude, a confirmar en el playtest): en este nivel la barrera SÍ se entrega, por cofre legendario. La decisión del 27/11 (barrera fuera de la demo) y su interruptor `Repertoire.DEMO_SIN_BARRERA_NI_ALTURA` no se han tocado: el nivel usa un kit nuevo, `pasadizo` (fuego + flecha, dos páginas), que no es de demo.
+- Hecho: nivel `PasadizoTerraFina` (lo escribe `tools/mapa_pasadizo_terrafina.py`), escena `escenas/PruebaPasadizoTerraFina.tscn`, luces de cristales `escenas/pasadizo_luces.gd`. Prueba `herramientas/prueba_pasadizo_terrafina.gd`: 15 comprobaciones, 0 fallos. Sin jugar a mano. Detalle en `docs/CONCEPTO_PASADIZO_TERRAFINA_2026-12-06.md`.
+- Medido al probar: la flecha de fuego se apaga al cruzar agua; una línea horizontal alcanza 2 casillas; la barrera nace donde se apunta (hasta 3 casillas), pegada al mascarón de una trampa no tapa nada y aguanta 4 saetas.
