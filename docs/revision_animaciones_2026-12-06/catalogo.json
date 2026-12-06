@@ -2,22 +2,72 @@
  "fecha": "2026-12-06",
  "clips": [
   {
-   "id": "goblin_archer_chibi",
-   "clip": "ArcheryShot",
+   "id": "elemental_bosque",
+   "clip": "Mixamo_ElemIncorpora2",
    "veredicto": "arreglada",
-   "instante": 2.59,
-   "problema": "El tiro (coger flecha a 2.00 s, tensar 3.00-4.00 s) se entiende y el bucle cierra. Pero de 0.00 a 1.10 s la mano derecha está levantada con los dedos abiertos junto a la cara sin hacer nada, y en la vista de lado a 1.00 s el hueso de la cabeza se dobla en gancho y asoma una mancha verde (mano) atravesando la capucha.",
-   "arreglo": "Bajar la mano derecha en la espera inicial (pose de descanso junto al cuerpo) y evitar que entre en la capucha a 1.00 s.",
-   "avisos_falsos": "Avisos de muñeca/tobillo.",
-   "hecho": "Pablo: «mueve el arco hacia el centro de la mano». La empuñadura caía en el origen del hueso LeftHand, que es la muñeca; ahora cae en el centro del puño (media de los vértices de la mano, 9,4 cm más allá). Cambio en Equipo3D, así que vale para todos los clips del arquero (también TensarArco, «mal cosido»).",
+   "instante": 2.26,
+   "problema": "Pablo: «Brazos al reves.»",
+   "arreglo": "",
+   "avisos_falsos": "",
+   "hecho": "Pablo: «brazos al revés» (y «cruzados» en Sentado, Sentado2, Incorpora y Erguirse). El rig de Meshy del elemental tiene otro reposo de brazos que el Y Bot de Mixamo y el retarget le cruzaba los brazos por delante del pecho. Ahora sus clips de Mixamo alinean brazo, antebrazo y mano con la fuente (ClipsFamilia.ALINEAR_REPOSO), como los goblins. Arreglados los cinco; las pruebas del jefe elemental siguen en 0 fallos.",
+   "motivo": "",
+   "antes": "pablo",
+   "roles": [],
+   "dur": 0,
+   "pablo_estado": "Necesita cambios",
+   "pablo_comentario": "Brazos al reves."
+  },
+  {
+   "id": "goblin_archer_chibi",
+   "clip": "TensarSostenido",
+   "veredicto": "arreglada",
+   "instante": 1.2,
+   "problema": "Pedido por Pablo en el lab.",
+   "arreglo": "",
+   "avisos_falsos": "",
+   "hecho": "Pablo: «usa esta animación sosteniendo cuando apunta en 0,910». Clip nuevo hecho de Mixamo_TensarArco: de 0 a 0,91 s igual, sostiene esa pose apuntando 0,5 s y suelta (la flecha sale a 1,41 s, 0,904 del clip). Es su ataque (Pj3D.CLIPS_DE); Combate3D lo empieza desde el principio (antes ArcheryShot desde 0,6 s). Del primer tirón a la flecha: 1,16 s en el juego.",
+   "motivo": "",
+   "antes": "pablo",
+   "roles": [],
+   "dur": 0,
+   "pablo_estado": "Pendiente",
+   "pablo_comentario": ""
+  },
+  {
+   "id": "goblin_asesino",
+   "clip": "PunaladaDoble",
+   "veredicto": "arreglada",
+   "instante": 0.4,
+   "problema": "La estocada en zancada se lee y vuelve a la guardia a 0.99 s. A 0.43 s hay un giro de tronco muy brusco (columna 68°) con el brazo izquierdo cruzando el pecho de golpe: entre 0.30 y 0.43 s el brazo salta de posición en un solo fotograma, y en la vista 3/4 la daga izquierda pasa por delante de la tripa casi tocándola.",
+   "arreglo": "Añadir uno o dos fotogramas intermedios al brazo izquierdo entre 0.30 y 0.43 s (o suavizar la curva) y abrir un poco el codo para que la daga no roce el cuerpo.",
+   "avisos_falsos": "Codo derecho doblado al revés (16°, no se ve); salto de la cadera (0.14, imperceptible).",
+   "hecho": "Pablo: «extendería los fotogramas del 0,213 a 0,367». Ese tramo (fin de la carga y arranque de la zancada) va el doble de lento: el clip pasa de 1,00 a 1,15 s y el golpe de 0,43 a 0,51 del clip (PunaladaDoble.ESTIRA).",
    "motivo": "",
    "antes": "mejorable",
    "roles": [
     "attack"
    ],
-   "dur": 5.0,
+   "dur": 1.0,
    "pablo_estado": "Necesita cambios",
-   "pablo_comentario": "Mueve el arco  hacia el centro de la mano. "
+   "pablo_comentario": "Extenderia los fotogramas del 0,213 a 0,367 para dar una sensación de tomar fuerza."
+  },
+  {
+   "id": "goblin_asesino",
+   "clip": "walk",
+   "veredicto": "arreglada",
+   "instante": 0.53,
+   "problema": "Andar sigiloso con los pies casi sobre una misma línea: a 0.53 s (vista 3/4) la pierna derecha pisa por delante de la izquierda, y a 0.20 s las rodillas van juntas (patizambo). Queda algo torpe para un asesino ágil.",
+   "arreglo": "Separar un poco los pies en la anchura de la cadera durante el apoyo (abrir las caderas o desplazar los pies hacia afuera) para que no se crucen.",
+   "avisos_falsos": "«codo derecho doblado de lado» a 0.20 s: el brazo va abierto con la daga y se ve natural. «pie bajo el suelo 0.04» no se aprecia.",
+   "hecho": "Pablo: «separar un poco los pies y separar las piernas». Cada muslo se abre 9° hacia fuera y el pie conserva su orientación: de lado los tobillos pasan de 1–3 cm a 6–8 cm y la pierna derecha ya no se cruza por delante (correcciones_revision_asesino.gd).",
+   "motivo": "",
+   "antes": "mejorable",
+   "roles": [
+    "walk"
+   ],
+   "dur": 1.1,
+   "pablo_estado": "Necesita cambios",
+   "pablo_comentario": "Separar un poco los pies y separar las piernas."
   },
   {
    "id": "goblin_base",
@@ -57,21 +107,71 @@
   },
   {
    "id": "goblin_chaman",
+   "clip": "Mixamo_Rezar",
+   "veredicto": "arreglada",
+   "instante": 1.94,
+   "problema": "Pablo: «Brazos dentro del cuerpo.»",
+   "arreglo": "",
+   "avisos_falsos": "",
+   "hecho": "Pablo: «brazos dentro del cuerpo». Los dos brazos se abren 18° hacia fuera: los codos quedan fuera del torso.",
+   "motivo": "",
+   "antes": "pablo",
+   "roles": [],
+   "dur": 0,
+   "pablo_estado": "Pendiente",
+   "pablo_comentario": "Brazos dentro del cuerpo."
+  },
+  {
+   "id": "goblin_chaman",
    "clip": "clavar",
    "veredicto": "arreglada",
    "instante": 0.3,
    "problema": "Los dos brazos saltan de golpe (giros de 140–160° de un fotograma al siguiente a 0,1–0,6 s) y acaban cruzados delante de la cara: parece que se rasca la cara, no que alce y clave el bastón. Todo pasa en 1 s, sin anticipación ni peso.",
    "arreglo": "Rehacer las claves de AnimacionesChaman.construir para clavar: alzar el bastón con las dos manos por encima de la cabeza (0–0,45 s), golpe hacia abajo con el tronco inclinado y rodillas flexionadas (0,45–0,6 s), mantener y volver. Codos siempre hacia fuera y hacia abajo.",
    "avisos_falsos": "",
-   "hecho": "Rehecho en AnimacionesChaman: la IK de dos huesos ya no voltea el antebrazo (el giro peor entre fotogramas baja de 159° a 75°, y solo en el golpe); alza el bastón por encima de la cabeza con anticipación más larga (0,2 s) y clava agachándose. En las fotos el bastón se queda plantado porque el lab no lo agarra; en el juego lo agarra Pj3D.agarrar_baston.",
+   "hecho": "Rehecho en AnimacionesChaman: la IK de dos huesos ya no voltea el antebrazo (el giro peor entre fotogramas baja de 159° a 75°, y solo en el golpe); alza el bastón por encima de la cabeza con anticipación más larga (0,2 s) y clava agachándose. En las fotos el bastón se queda plantado porque el lab no lo agarra; en el juego lo agarra Pj3D.agarrar_baston. 7/12, Pablo: «están los brazos metidos dentro del cuerpo»: los codos van ahora hacia fuera, a los lados (POLO_CLAVAR), y no hacia abajo.",
    "motivo": "",
    "antes": "mal",
    "roles": [
     "clavar"
    ],
    "dur": 1.0,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
+   "pablo_estado": "Necesita cambios",
+   "pablo_comentario": "Estan los brazos metidos dentro del cuerpo."
+  },
+  {
+   "id": "goblin_chaman",
+   "clip": "death",
+   "veredicto": "arreglada",
+   "instante": 0.94,
+   "problema": "Pablo: «Brazo derecho muy pegado. El baston quedo firme, hazlo desaparecer cuando muera.»",
+   "arreglo": "",
+   "avisos_falsos": "",
+   "hecho": "Pablo: «brazo derecho muy pegado; el bastón, hazlo desaparecer cuando muera». El brazo derecho se abre 22° hacia fuera del cuerpo (el giro sigue al cuerpo mientras cae). El bastón se oculta al morir, al ser empujado, al levantarse y al ahogarse (Pj3D.EQUIPO_OCULTO_EN); en estas fotos se ve porque el lab no lo esconde.",
+   "motivo": "",
+   "antes": "pablo",
+   "roles": [],
+   "dur": 0,
+   "pablo_estado": "Necesita cambios",
+   "pablo_comentario": "Brazo derecho muy pegado. El baston quedo firme, hazlo desaparecer cuando muera."
+  },
+  {
+   "id": "goblin_chaman",
+   "clip": "lanzar",
+   "veredicto": "arreglada",
+   "instante": 0.37,
+   "problema": "Movimiento muy pequeño para un lanzamiento: el brazo izquierdo apenas se mueve hacia delante y el cuerpo no gira ni carga peso. En la vista 3/4 el bastón queda delante de la cara y la bola junto al gorro todo el clip, y a 0.53 s el antebrazo derecho pega un tirón (se ve el bastón separarse de golpe en la vista de lado).",
+   "arreglo": "Dar anticipación (echar el brazo atrás) y empuje con el tronco; apartar el bastón de la cara; suavizar el antebrazo derecho en 0.44-0.66 s.",
+   "avisos_falsos": "Codo derecho cerrado del todo (es el agarre del bastón pegado al pecho, posible).",
+   "hecho": "Pablo: «haz el arreglo que propones». Rehecho (AnimacionesChaman._estado_lanzar): echa el bastón atrás por encima del hombro con el cuerpo hacia atrás y el brazo libre apuntando (0,40 s), lo lanza estirando el brazo con el tronco volcado adelante y el brazo libre atrás (0,55 s), aguanta y vuelve. La mano del bastón va por su lado derecho, no delante de la cara, y a 14 cm del hombro (antes 6: codo cerrado del todo).",
+   "motivo": "",
+   "antes": "mejorable",
+   "roles": [
+    "lanzar"
+   ],
+   "dur": 1.1,
+   "pablo_estado": "Necesita cambios",
+   "pablo_comentario": "Haz el arreglo que propones."
   },
   {
    "id": "grandmaster",
@@ -110,42 +210,6 @@
    "pablo_comentario": "La animación elegida no es correcta debe ser una animación de sacudirse el fuego desde idle 02"
   },
   {
-   "id": "elemental_bosque",
-   "clip": "hit_fire",
-   "veredicto": "mejorable",
-   "instante": 4.7,
-   "problema": "La reacción (brazos echados atrás y torso arqueado de 0.94 a 3.77 s) se lee bien, pero entre 3.77 y 4.70 s pasa de golpe a una postura agachada y encogida que no se parece a la de 0.00 s; en la vista 3/4 el brazo izquierdo cambia de sitio de un fotograma a otro al final. Además, 4.7 s es muy largo para un golpe.",
-   "arreglo": "Hacer que los últimos 0.3-0.5 s vuelvan a la pose de 0.00 s (o a la del idle) con una curva suave, y recortar el clip a 1.5-2 s para el rol hit.",
-   "avisos_falsos": "",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "hit"
-   ],
-   "dur": 4.71,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "goblin_asesino",
-   "clip": "PunaladaDoble",
-   "veredicto": "mejorable",
-   "instante": 0.43,
-   "problema": "La estocada en zancada se lee y vuelve a la guardia a 0.99 s. A 0.43 s hay un giro de tronco muy brusco (columna 68°) con el brazo izquierdo cruzando el pecho de golpe: entre 0.30 y 0.43 s el brazo salta de posición en un solo fotograma, y en la vista 3/4 la daga izquierda pasa por delante de la tripa casi tocándola.",
-   "arreglo": "Añadir uno o dos fotogramas intermedios al brazo izquierdo entre 0.30 y 0.43 s (o suavizar la curva) y abrir un poco el codo para que la daga no roce el cuerpo.",
-   "avisos_falsos": "Codo derecho doblado al revés (16°, no se ve); salto de la cadera (0.14, imperceptible).",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "attack"
-   ],
-   "dur": 1.0,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
    "id": "goblin_asesino",
    "clip": "drowning",
    "veredicto": "mejorable",
@@ -160,26 +224,8 @@
     "drown"
    ],
    "dur": 3.2,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "goblin_asesino",
-   "clip": "walk",
-   "veredicto": "mejorable",
-   "instante": 0.53,
-   "problema": "Andar sigiloso con los pies casi sobre una misma línea: a 0.53 s (vista 3/4) la pierna derecha pisa por delante de la izquierda, y a 0.20 s las rodillas van juntas (patizambo). Queda algo torpe para un asesino ágil.",
-   "arreglo": "Separar un poco los pies en la anchura de la cadera durante el apoyo (abrir las caderas o desplazar los pies hacia afuera) para que no se crucen.",
-   "avisos_falsos": "«codo derecho doblado de lado» a 0.20 s: el brazo va abierto con la daga y se ve natural. «pie bajo el suelo 0.04» no se aprecia.",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "walk"
-   ],
-   "dur": 1.1,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
+   "pablo_estado": "Necesita cambios",
+   "pablo_comentario": "Cuando se ahogue quitale las dagas."
   },
   {
    "id": "goblin_base",
@@ -196,78 +242,6 @@
     "talar"
    ],
    "dur": 6.58,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "goblin_chaman",
-   "clip": "Running",
-   "veredicto": "mejorable",
-   "instante": 0.6,
-   "problema": "La carrera es buena, con el bastón en la mano derecha. Al repetirse (0.59→0.60→0.00 s) hay un pequeño cambio de pose en las piernas que puede notarse como un enganchón en el ciclo.",
-   "arreglo": "Ajustar el último fotograma para que sea igual al primero, o recortar el clip un fotograma.",
-   "avisos_falsos": "«brazo derecho muy por detrás de la espalda» a 0.40 s: es el brazo que lleva el bastón, normal.",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "run"
-   ],
-   "dur": 0.6,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "goblin_chaman",
-   "clip": "Scheming_Hand_Rub",
-   "veredicto": "mejorable",
-   "instante": 1.7,
-   "problema": "Para «pensar» se inclina demasiado: de 1.32 a 1.98 s queda doblado casi 70° con la cabeza horizontal y el gorro tumbado hacia delante, como una reverencia. Los codos están bien y el bucle cierra.",
-   "arreglo": "Reducir la flexión de columna a la mitad y que el gesto lo hagan más los hombros y las manos.",
-   "avisos_falsos": "Codo derecho e izquierdo doblado al revés (no se ve, son manos frotándose delante del pecho).",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "pensar"
-   ],
-   "dur": 3.3,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "goblin_chaman",
-   "clip": "lanzar",
-   "veredicto": "mejorable",
-   "instante": 0.53,
-   "problema": "Movimiento muy pequeño para un lanzamiento: el brazo izquierdo apenas se mueve hacia delante y el cuerpo no gira ni carga peso. En la vista 3/4 el bastón queda delante de la cara y la bola junto al gorro todo el clip, y a 0.53 s el antebrazo derecho pega un tirón (se ve el bastón separarse de golpe en la vista de lado).",
-   "arreglo": "Dar anticipación (echar el brazo atrás) y empuje con el tronco; apartar el bastón de la cara; suavizar el antebrazo derecho en 0.44-0.66 s.",
-   "avisos_falsos": "Codo derecho cerrado del todo (es el agarre del bastón pegado al pecho, posible).",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "lanzar"
-   ],
-   "dur": 1.1,
-   "pablo_estado": "Pendiente",
-   "pablo_comentario": ""
-  },
-  {
-   "id": "goblin_chaman",
-   "clip": "trazar",
-   "veredicto": "mejorable",
-   "instante": 1.97,
-   "problema": "Gesto de trazar encorvado con las manos cerca de la cara (1.50-2.20 s). Las manos casi tocan la cara y la capucha, y el medidor marca tirones de mano y antebrazo a 1.97 y 2.20 s que en fotogramas sueltos no se pueden confirmar.",
-   "arreglo": "Verlo en movimiento; si los antebrazos saltan, suavizar las claves 1.97 y 2.20 s y separar un poco las manos de la cara.",
-   "avisos_falsos": "Tirones no confirmados a ojo (requieren verlo animado).",
-   "hecho": "",
-   "motivo": "",
-   "antes": "",
-   "roles": [
-    "trazar"
-   ],
-   "dur": 2.5,
    "pablo_estado": "Pendiente",
    "pablo_comentario": ""
   },
@@ -505,7 +479,7 @@
     "attack"
    ],
    "dur": 3.04,
-   "pablo_estado": "Pendiente",
+   "pablo_estado": "Validada",
    "pablo_comentario": ""
   },
   {
@@ -523,7 +497,7 @@
     "walk"
    ],
    "dur": 5.5,
-   "pablo_estado": "Pendiente",
+   "pablo_estado": "Validada",
    "pablo_comentario": ""
   },
   {
@@ -561,6 +535,42 @@
    "dur": 1.27,
    "pablo_estado": "Pendiente",
    "pablo_comentario": ""
+  },
+  {
+   "id": "goblin_chaman",
+   "clip": "Running",
+   "veredicto": "mejorable",
+   "instante": 0.6,
+   "problema": "La carrera es buena, con el bastón en la mano derecha. Al repetirse (0.59→0.60→0.00 s) hay un pequeño cambio de pose en las piernas que puede notarse como un enganchón en el ciclo.",
+   "arreglo": "Ajustar el último fotograma para que sea igual al primero, o recortar el clip un fotograma.",
+   "avisos_falsos": "«brazo derecho muy por detrás de la espalda» a 0.40 s: es el brazo que lleva el bastón, normal.",
+   "hecho": "",
+   "motivo": "",
+   "antes": "",
+   "roles": [
+    "run"
+   ],
+   "dur": 0.6,
+   "pablo_estado": "Descartada",
+   "pablo_comentario": "No se usa."
+  },
+  {
+   "id": "goblin_chaman",
+   "clip": "trazar",
+   "veredicto": "mejorable",
+   "instante": 1.97,
+   "problema": "Gesto de trazar encorvado con las manos cerca de la cara (1.50-2.20 s). Las manos casi tocan la cara y la capucha, y el medidor marca tirones de mano y antebrazo a 1.97 y 2.20 s que en fotogramas sueltos no se pueden confirmar.",
+   "arreglo": "Verlo en movimiento; si los antebrazos saltan, suavizar las claves 1.97 y 2.20 s y separar un poco las manos de la cara.",
+   "avisos_falsos": "Tirones no confirmados a ojo (requieren verlo animado).",
+   "hecho": "",
+   "motivo": "",
+   "antes": "",
+   "roles": [
+    "trazar"
+   ],
+   "dur": 2.5,
+   "pablo_estado": "Descartada",
+   "pablo_comentario": "No se usa."
   },
   {
    "id": "goblin_warrior_chibi",
@@ -740,7 +750,43 @@
     "cast"
    ],
    "dur": 2.71,
-   "pablo_estado": "Pendiente",
+   "pablo_estado": "Validada",
+   "pablo_comentario": ""
+  },
+  {
+   "id": "goblin_archer_chibi",
+   "clip": "ArcheryShot",
+   "veredicto": "mejorable",
+   "instante": 1.0,
+   "problema": "El tiro (coger flecha a 2.00 s, tensar 3.00-4.00 s) se entiende y el bucle cierra. Pero de 0.00 a 1.10 s la mano derecha está levantada con los dedos abiertos junto a la cara sin hacer nada, y en la vista de lado a 1.00 s el hueso de la cabeza se dobla en gancho y asoma una mancha verde (mano) atravesando la capucha.",
+   "arreglo": "Bajar la mano derecha en la espera inicial (pose de descanso junto al cuerpo) y evitar que entre en la capucha a 1.00 s.",
+   "avisos_falsos": "Avisos de muñeca/tobillo.",
+   "hecho": "",
+   "motivo": "",
+   "antes": "",
+   "roles": [
+    "attack"
+   ],
+   "dur": 5.0,
+   "pablo_estado": "Descartada",
+   "pablo_comentario": "Vamos a usar la validada."
+  },
+  {
+   "id": "goblin_chaman",
+   "clip": "Scheming_Hand_Rub",
+   "veredicto": "mejorable",
+   "instante": 1.7,
+   "problema": "Para «pensar» se inclina demasiado: de 1.32 a 1.98 s queda doblado casi 70° con la cabeza horizontal y el gorro tumbado hacia delante, como una reverencia. Los codos están bien y el bucle cierra.",
+   "arreglo": "Reducir la flexión de columna a la mitad y que el gesto lo hagan más los hombros y las manos.",
+   "avisos_falsos": "Codo derecho e izquierdo doblado al revés (no se ve, son manos frotándose delante del pecho).",
+   "hecho": "",
+   "motivo": "",
+   "antes": "",
+   "roles": [
+    "pensar"
+   ],
+   "dur": 3.3,
+   "pablo_estado": "Descartada",
    "pablo_comentario": ""
   },
   {
@@ -905,6 +951,24 @@
    ],
    "dur": 0.67,
    "pablo_estado": "Pendiente",
+   "pablo_comentario": ""
+  },
+  {
+   "id": "elemental_bosque",
+   "clip": "hit_fire",
+   "veredicto": "mejorable",
+   "instante": 4.7,
+   "problema": "La reacción (brazos echados atrás y torso arqueado de 0.94 a 3.77 s) se lee bien, pero entre 3.77 y 4.70 s pasa de golpe a una postura agachada y encogida que no se parece a la de 0.00 s; en la vista 3/4 el brazo izquierdo cambia de sitio de un fotograma a otro al final. Además, 4.7 s es muy largo para un golpe.",
+   "arreglo": "Hacer que los últimos 0.3-0.5 s vuelvan a la pose de 0.00 s (o a la del idle) con una curva suave, y recortar el clip a 1.5-2 s para el rol hit.",
+   "avisos_falsos": "",
+   "hecho": "",
+   "motivo": "",
+   "antes": "",
+   "roles": [
+    "hit"
+   ],
+   "dur": 4.71,
+   "pablo_estado": "Validada",
    "pablo_comentario": ""
   },
   {

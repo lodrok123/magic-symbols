@@ -43,6 +43,10 @@ const REPARTO_INCL: Array = [0.2, 0.25, 0.25, 0.3]         ## Hips, Spine, Spine
 const CABEZA_CONTRA: float = 0.6                ## fracción de la inclinación que la cabeza deshace (mira hacia delante y un poco abajo)
 const POLO_CODO_D: Vector3 = Vector3(-0.5, -0.8, -0.3)
 const POLO_CODO_I: Vector3 = Vector3(0.5, -0.8, -0.3)
+## 7/12 (Pablo, revisión: en «clavar» «están los brazos metidos dentro del cuerpo»): al clavar los codos van hacia FUERA (a los lados) y no hacia abajo, que con
+## las manos juntas delante del pecho los metía en el torso.
+const POLO_CLAVAR_D: Vector3 = Vector3(-1.0, -0.3, -0.15)
+const POLO_CLAVAR_I: Vector3 = Vector3(1.0, -0.3, -0.15)
 const POLO_RODILLA: Vector3 = Vector3(0.0, 0.0, 1.0)
 const MANO_IZQ_PALMA: Vector3 = Vector3(0.012, 0.035, 0.0)  ## el centro de la palma izquierda, en el espacio de su hueso (simétrico al de la derecha)
 
@@ -129,7 +133,7 @@ static func punta_pedida(u: float) -> Vector3:
 static func _estado_rho(rho: float, y: float, incl: float = INCLINACION) -> Dictionary:
 	var c: float = clampf((rho - PALMA_Z) / Equipo3D.BASTON_CHAMAN_AGARRE, 0.2, 0.98)
 	var d := Vector3(0.0, sqrt(1.0 - c * c), -c)
-	return {"punta": Vector3(0.0, y, rho), "d": d, "incl": incl, "cadera": CADERA_TRAZAR, "izq": AGARRE_IZQ}
+	return {"punta": Vector3(0.0, y, rho), "d": d, "incl": incl, "cadera": CADERA_TRAZAR, "izq": AGARRE_IZQ, "polo_d": POLO_CODO_D, "polo_i": POLO_CODO_I}
 
 
 static func _estado_trazar_t(t: float) -> Dictionary:
@@ -161,12 +165,18 @@ static func _suave(u: float) -> float:
 
 static func _estado_clavar(t: float) -> Dictionary:
 	var ini: Dictionary = _estado_trazar(0.0)
+	ini["polo_d"] = POLO_CLAVAR_D
+	ini["polo_i"] = POLO_CLAVAR_I
 	# ANTICIPACIÓN: se echa un poco atrás y baja el bastón antes de subirlo; arriba, el palo vertical lo más alto que dan sus brazos, con el cuerpo erguido y arqueado hacia atrás
-	var atras: Dictionary = {"punta": Vector3(0.0, 0.0, 0.40), "d": Vector3(0, 0.80, -0.6).normalized(), "incl": 30.0, "cadera": Vector3(0.0, -0.05, -0.04), "izq": AGARRE_IZQ}
+	var atras: Dictionary = {"punta": Vector3(0.0, 0.0, 0.40), "d": Vector3(0, 0.80, -0.6).normalized(), "incl": 30.0, "cadera": Vector3(0.0, -0.05, -0.04), "izq": AGARRE_IZQ,
+		"polo_d": POLO_CLAVAR_D, "polo_i": POLO_CLAVAR_I}
 	# 6/12: arriba, las muñecas dentro del alcance de los brazos (0,159 u). Con la punta a 0,07 y 0,10 se quedaban 4 cm cortas y el brazo se ponía rígido de golpe.
 	# Se arquea más hacia atrás (−12°) para que el gesto de alzar se lea con el cuerpo, ya que el bastón apenas puede subir.
-	var arriba: Dictionary = {"punta": Vector3(-0.02, 0.035, 0.13), "d": Vector3(0, 0.99, -0.12).normalized(), "incl": -12.0, "cadera": Vector3(0.0, 0.01, -0.01), "izq": 0.58}
+	var arriba: Dictionary = {"punta": Vector3(-0.02, 0.035, 0.13), "d": Vector3(0, 0.99, -0.12).normalized(), "incl": -12.0, "cadera": Vector3(0.0, 0.01, -0.01), "izq": 0.58,
+		"polo_d": POLO_CLAVAR_D, "polo_i": POLO_CLAVAR_I}
 	var impacto: Dictionary = _estado_rho(RHO_CLAVAR, 0.0)
+	impacto["polo_d"] = POLO_CLAVAR_D
+	impacto["polo_i"] = POLO_CLAVAR_I
 	const T_ATRAS: float = 0.2      # 6/12: con 0,12 el antebrazo giraba 50° por fotograma al empezar
 	if t <= T_ATRAS:
 		return _mezcla(ini, atras, _suave(t / T_ATRAS))
@@ -188,35 +198,55 @@ static func _estado_clavar(t: float) -> Dictionary:
 	return m
 
 
+## 7/12 (Pablo, revisión: «haz el arreglo que propones»): el lanzamiento era muy pequeño (la muñeca a 6 cm del hombro, el codo cerrado del todo), con el bastón
+## delante de la cara y un tirón del antebrazo a 0,53 s. Ahora: ANTICIPACIÓN (echa el bastón atrás por encima del hombro, el cuerpo hacia atrás y el brazo
+## libre apuntando al frente), LANZA (el brazo se estira al frente con el tronco, que se vuelca hacia delante, y el brazo libre se va atrás) y vuelve.
+## La mano del bastón va siempre por el lado derecho (x −0,11…−0,16), no delante de la cara, y a 0,14 del hombro (alcance 0,157). Codo hacia fuera.
+const LANZAR_PALMA_0: Vector3 = Vector3(-0.16, 0.40, 0.08)     ## reposo: el bastón derecho, a su lado
+const LANZAR_D_0: Vector3 = Vector3(0.0, 0.97, -0.2)
+const LANZAR_PALMA_A: Vector3 = Vector3(-0.14, 0.60, -0.08)    ## atrás y arriba: el orbe por detrás de la cabeza
+const LANZAR_D_A: Vector3 = Vector3(0.0, 0.55, -0.83)
+const LANZAR_PALMA_B: Vector3 = Vector3(-0.11, 0.47, 0.20)     ## brazo estirado al frente: el orbe apunta adonde lanza
+const LANZAR_D_B: Vector3 = Vector3(0.05, 0.2, 0.98)
+const LANZAR_T_ATRAS: float = 0.40          ## llega atrás
+const LANZAR_SOSTIENE: float = 0.10         ## s que se queda estirado tras soltar
+const LANZAR_POLO_0: Vector3 = Vector3(-0.8, -0.6, -0.2)
+const LANZAR_POLO_A: Vector3 = Vector3(-0.8, 0.1, 0.5)          ## brazo armado: el codo hacia fuera y delante
+const LANZAR_INCL: Vector3 = Vector3(4.0, -10.0, 16.0)          ## reposo, atrás, lanzando
+## Brazo libre (izquierdo), giros en °: reposo, apuntando al frente (anticipación), atrás (lanzando).
+const LANZAR_IZQ: Array = [Vector3(-18.0, 0.0, 6.0), Vector3(-60.0, 0.0, 12.0), Vector3(22.0, 0.0, 10.0)]
+const LANZAR_IZQ_ANTEBRAZO: Array = [Vector3(-25.0, 0.0, 0.0), Vector3(-15.0, 0.0, 0.0), Vector3(-35.0, 0.0, 0.0)]
+
+
 static func _estado_lanzar(t: float) -> Dictionary:
-	var palma_a := Vector3(-0.06, 0.52, 0.06)        # atrás: el palo alzado con el orbe hacia atrás
-	var d_a: Vector3 = Vector3(0, 0.80, -0.6).normalized()
-	var palma_b := Vector3(-0.05, 0.46, 0.20)        # el brazo lanza hacia delante: el orbe apunta al frente
-	var d_b: Vector3 = Vector3(0, 0.18, 0.98).normalized()
-	var palma_0 := Vector3(-0.07, 0.40, 0.10)
-	var d_0: Vector3 = Vector3(0, 0.97, -0.2).normalized()
-	var u: float
-	var palma: Vector3
-	var d: Vector3
-	var incl: float
-	if t <= 0.40:
-		u = _suave(t / 0.40)
-		palma = palma_0.lerp(palma_a, u)
-		d = d_0.lerp(d_a, u).normalized()
-		incl = lerpf(4.0, -4.0, u)
+	# Pesos de las tres poses (reposo, atrás, lanzando) en el instante t.
+	var w0: float
+	var wa: float
+	var wb: float
+	if t <= LANZAR_T_ATRAS:
+		var u: float = _suave(t / LANZAR_T_ATRAS)
+		w0 = 1.0 - u
+		wa = u
+		wb = 0.0
 	elif t <= INSTANTE_LANZAR:
-		u = clampf((t - 0.40) / (INSTANTE_LANZAR - 0.40), 0.0, 1.0)
-		u = u * u
-		palma = palma_a.lerp(palma_b, u)
-		d = d_a.lerp(d_b, u).normalized()
-		incl = lerpf(-4.0, 14.0, u)
+		var u2: float = clampf((t - LANZAR_T_ATRAS) / (INSTANTE_LANZAR - LANZAR_T_ATRAS), 0.0, 1.0)
+		u2 = u2 * u2 * (2.0 - u2)      # acelera, pero llega con la mitad de velocidad que con u² (el tirón del antebrazo venía de ahí)
+		w0 = 0.0
+		wa = 1.0 - u2
+		wb = u2
 	else:
-		u = _suave((t - INSTANTE_LANZAR - 0.08) / (DUR_LANZAR - INSTANTE_LANZAR - 0.08))
-		palma = palma_b.lerp(palma_0, u)
-		d = d_b.lerp(d_0, u).normalized()
-		incl = lerpf(14.0, 4.0, u)
+		var u3: float = _suave((t - INSTANTE_LANZAR - LANZAR_SOSTIENE) / (DUR_LANZAR - INSTANTE_LANZAR - LANZAR_SOSTIENE))
+		w0 = u3
+		wa = 0.0
+		wb = 1.0 - u3
+	var palma: Vector3 = LANZAR_PALMA_0 * w0 + LANZAR_PALMA_A * wa + LANZAR_PALMA_B * wb
+	var d: Vector3 = (LANZAR_D_0.normalized() * w0 + LANZAR_D_A.normalized() * wa + LANZAR_D_B.normalized() * wb).normalized()
+	var polo: Vector3 = LANZAR_POLO_0 * (w0 + wb) + LANZAR_POLO_A * wa
+	var incl: float = LANZAR_INCL.x * w0 + LANZAR_INCL.y * wa + LANZAR_INCL.z * wb
+	var izq: Vector3 = (LANZAR_IZQ[0] as Vector3) * w0 + (LANZAR_IZQ[1] as Vector3) * wa + (LANZAR_IZQ[2] as Vector3) * wb
+	var izq_ab: Vector3 = (LANZAR_IZQ_ANTEBRAZO[0] as Vector3) * w0 + (LANZAR_IZQ_ANTEBRAZO[1] as Vector3) * wa + (LANZAR_IZQ_ANTEBRAZO[2] as Vector3) * wb
 	var punta: Vector3 = palma - d * Equipo3D.BASTON_CHAMAN_AGARRE
-	return {"punta": punta, "d": d, "incl": incl, "cadera": Vector3(0, -0.01, -0.01), "izq": -1.0}
+	return {"punta": punta, "d": d, "incl": incl, "cadera": Vector3(0, -0.01, -0.01), "izq": -1.0, "polo_d": polo, "izq_brazo": izq, "izq_antebrazo": izq_ab}
 
 
 ## ---------------------------------------------------------------------------------------------------------------------------------------
@@ -329,8 +359,8 @@ class _Rig:
 		var muneca_d: Vector3 = punta - rh * Equipo3D.BASTON_CHAMAN_POS
 		var izq_libre: bool = float(est.get("izq", AnimacionesChaman.AGARRE_IZQ)) < 0.0
 		if izq_libre:
-			eul["LeftArm"] = Vector3(-18.0, 0.0, 6.0)
-			eul["LeftForeArm"] = Vector3(-25.0, 0.0, 0.0)
+			eul["LeftArm"] = est.get("izq_brazo", Vector3(-18.0, 0.0, 6.0))
+			eul["LeftForeArm"] = est.get("izq_antebrazo", Vector3(-25.0, 0.0, 0.0))
 		var muneca_i: Vector3 = punta + d * float(est.get("izq", AnimacionesChaman.AGARRE_IZQ)) - rh * AnimacionesChaman.MANO_IZQ_PALMA
 		for i in orden:
 			var nombre: String = nom[i]
@@ -341,7 +371,8 @@ class _Rig:
 			if nombre == "RightArm" or (nombre == "LeftArm" and not izq_libre):
 				var der: bool = nombre == "RightArm"
 				var pre: String = "Right" if der else "Left"
-				var r2: Array = _dos_huesos(i, ix[pre + "ForeArm"], ix[pre + "Hand"], go[i], muneca_d if der else muneca_i, AnimacionesChaman.POLO_CODO_D if der else AnimacionesChaman.POLO_CODO_I)
+				var polo: Vector3 = est.get("polo_d", AnimacionesChaman.POLO_CODO_D) if der else est.get("polo_i", AnimacionesChaman.POLO_CODO_I)
+				var r2: Array = _dos_huesos(i, ix[pre + "ForeArm"], ix[pre + "Hand"], go[i], muneca_d if der else muneca_i, polo)
 				ov[i] = r2[0]
 				ov[ix[pre + "ForeArm"]] = r2[1]
 				ov[ix[pre + "Hand"]] = rh

@@ -8,14 +8,14 @@ extends SceneTree
 const ID: String = "goblin_asesino"
 const ALTO_GOBLIN: float = 0.85            ## alto de juego de la familia goblin (ALTO_PJ en PruebaTest2)
 ## Revisión de clips: [rol, fracciones del clip, (opcional) nombre del archivo]. Los cíclicos no repiten el primer fotograma. El ataque incluye los dos instantes de corte (AtaqueDoble.CORTES).
-const REVISION: Array = [
+var REVISION: Array = [     # var y no const: los instantes de la puñalada pasan por PunaladaDoble.en_clip (7/12)
 	["idle", [0.0, 0.3, 0.6, 0.85]],
 	["walk", [0.0, 0.25, 0.5, 0.75]],
 	["run", [0.0, 0.25, 0.5, 0.75]],
 	["guardia", [0.0, 0.2, 0.4, 0.6, 0.8]],
 	# 1/12: el ataque es la puñalada doble (PunaladaDoble): carga, zancada, clava, aguanta y vuelve.
-	["attack", [0.0, PunaladaDoble.T_RECOGE, (PunaladaDoble.T_SALTA + PunaladaDoble.T_PISA) * 0.5, PunaladaDoble.T_CLAVA, PunaladaDoble.T_SOSTIENE, 0.7, 0.85, 1.0]],
-	["attack", [PunaladaDoble.T_RECOGE, PunaladaDoble.T_CLAVA], "punalada"],     # la carga y el golpe, más grandes
+	["attack", [0.0, PunaladaDoble.en_clip(PunaladaDoble.T_RECOGE), PunaladaDoble.en_clip((PunaladaDoble.T_SALTA + PunaladaDoble.T_PISA) * 0.5), PunaladaDoble.en_clip(PunaladaDoble.T_CLAVA), PunaladaDoble.en_clip(PunaladaDoble.T_SOSTIENE), 0.7, 0.85, 1.0]],
+	["attack", [PunaladaDoble.en_clip(PunaladaDoble.T_RECOGE), PunaladaDoble.en_clip(PunaladaDoble.T_CLAVA)], "punalada"],     # la carga y el golpe, más grandes
 	["ataque_cruzado", [0.0, 0.18, 0.31, AtaqueDoble.T_CORTE_DERECHO, AtaqueDoble.T_FIN_DERECHO, AtaqueDoble.T_CORTE_IZQUIERDO, AtaqueDoble.T_FIN_IZQUIERDO, 0.88]],
 	["ataque_cruzado", [AtaqueDoble.T_CORTE_DERECHO, AtaqueDoble.T_CORTE_IZQUIERDO], "cortes"],     # solo los dos instantes de corte, más grandes
 	["paso_lado", [0.0, 0.25, 0.5, 0.75]],

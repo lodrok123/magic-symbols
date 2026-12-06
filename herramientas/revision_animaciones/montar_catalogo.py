@@ -29,6 +29,21 @@ for v in ver:
         fuera.append(e)
     else:
         salida.append(e)
+# 7/12: los arreglos de clips que no estaban en la revisión a ojo (los pidió Pablo en el lab): entran con su comentario como problema.
+vistos = {(v["id"], v["clip"]) for v in ver}
+for (i, clip), a in arreglos.items():
+    if (i, clip) in vistos:
+        continue
+    c = cand.get((i, clip), {})
+    p = pablo.get("%s/%s" % (i, clip), {})
+    est = int(p.get("estado", 0))
+    hist = p.get("historial", [])
+    coment = (p.get("comentario", "") or (hist[-1].get("comentario", "") if hist else "")).strip()
+    e = {"id": i, "clip": clip, "veredicto": a.get("veredicto", "arreglada"), "instante": float(a.get("instante", 0) or 0),
+         "problema": a.get("problema", ("Pablo: «%s»" % coment) if coment else "Pedido por Pablo en el lab."), "arreglo": a.get("arreglo", ""), "avisos_falsos": "",
+         "hecho": a.get("hecho", ""), "motivo": a.get("motivo", ""), "antes": "pablo",
+         "roles": c.get("roles", []), "dur": c.get("dur", 0), "pablo_estado": ESTADOS[est], "pablo_comentario": p.get("comentario", "")}
+    (fuera if e["veredicto"] == "bien" or est in (1, 3) else salida).append(e)
 orden = {"arreglada": 0, "mal": 1, "mejorable": 2}
 salida.sort(key=lambda e: (orden[e["veredicto"]], e["id"], e["clip"]))
 json.dump({"fecha": "2026-12-06", "clips": salida, "fuera": fuera}, open(os.path.join(BASE, "catalogo.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

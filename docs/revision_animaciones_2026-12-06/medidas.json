@@ -1561,6 +1561,14 @@
 					"roles": [
 						"walk"
 					]
+				},
+				{
+					"avisos": [],
+					"clip": "TensarSostenido",
+					"dur": 1.56,
+					"roles": [
+						"attack"
+					]
 				}
 			],
 			"id": "goblin_archer_chibi"

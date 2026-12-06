@@ -307,6 +307,9 @@ const ALINEAR_REPOSO: Dictionary = {
 	"alchemist_elf": ["Arm", "ForeArm", "Hand"],
 	"goblin_archer_chibi": ["Arm", "ForeArm", "Hand"],
 	"goblin_warrior_chibi": ["Arm", "ForeArm", "Hand"],
+	# 7/12 (Pablo, revisión de animaciones: «brazos cruzados» en ElemSentado, ElemSentado2, ElemIncorpora y ElemErguirse; «brazos al revés» en ElemIncorpora2):
+	# el rig de Meshy del elemental tiene otro reposo de brazos que el Y Bot y los clips de Mixamo le cruzaban los brazos por delante del pecho.
+	"elemental_bosque": ["Arm", "ForeArm", "Hand"],
 }
 ## false = retarget de antes sin alinear (para medir el antes y el después en las pruebas; hay que vaciar la caché con `vaciar_cache()`).
 static var alinear_activo: bool = true

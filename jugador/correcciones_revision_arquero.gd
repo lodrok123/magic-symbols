@@ -34,6 +34,59 @@ static func aplicar(ap: AnimationPlayer, sk: Skeleton3D) -> void:
 		_poner(ap, "Levantarse", estirar(ap.get_animation("Levantarse"), LEVANTARSE_LENTO))
 	if ap.has_animation("ManoQuemada") and ap.has_animation("Idle002"):
 		_poner(ap, "ManoQuemada", mano_quemada(ap.get_animation("Idle002"), sk, prefijo))
+	if ap.has_animation("Mixamo_TensarArco"):
+		_anadir(ap, CLIP_DISPARO, tensar_sostenido(ap.get_animation("Mixamo_TensarArco")))
+
+
+## 7/12 (Pablo: ArcheryShot DESCARTADA, «vamos a usar la validada»; Mixamo_TensarArco VALIDADA, «usa esta animación sosteniendo cuando apunta en 0,910»):
+## el disparo del arquero es TensarArco (ya con la muñeca suavizada) hasta APUNTA_EN, mantiene esa pose SOSTENER s apuntando, suelta y aguanta TRAS_SOLTAR.
+## Pj3D.CLIPS_DE le da el rol attack y Pj3D.MOMENTO_GOLPE suelta la flecha en MOMENTO_SOLTAR (fracción del clip).
+const CLIP_DISPARO: String = "TensarSostenido"
+const APUNTA_EN: float = 0.91
+const SOSTENER: float = 0.5
+const TRAS_SOLTAR: float = 0.15
+const MOMENTO_SOLTAR: float = (APUNTA_EN + SOSTENER) / (APUNTA_EN + SOSTENER + TRAS_SOLTAR)
+
+static func tensar_sostenido(base: Animation) -> Animation:
+	var an := Animation.new()
+	an.length = APUNTA_EN + SOSTENER + TRAS_SOLTAR
+	an.loop_mode = Animation.LOOP_NONE
+	var n_ida: int = int(ceil(APUNTA_EN * NPC.FPS))
+	for t in base.get_track_count():
+		var tipo: int = base.track_get_type(t)
+		if tipo != Animation.TYPE_ROTATION_3D and tipo != Animation.TYPE_POSITION_3D:
+			continue
+		var d: int = an.add_track(tipo)
+		an.track_set_path(d, base.track_get_path(t))
+		for i in range(n_ida + 1):
+			var tiempo: float = APUNTA_EN * float(i) / float(n_ida)
+			if tipo == Animation.TYPE_ROTATION_3D:
+				an.rotation_track_insert_key(d, tiempo, base.rotation_track_interpolate(t, tiempo))
+			else:
+				an.position_track_insert_key(d, tiempo, base.position_track_interpolate(t, tiempo))
+		# Sostiene la pose de apuntar hasta el final (una clave al final con el mismo valor).
+		if tipo == Animation.TYPE_ROTATION_3D:
+			an.rotation_track_insert_key(d, an.length, base.rotation_track_interpolate(t, APUNTA_EN))
+		else:
+			an.position_track_insert_key(d, an.length, base.position_track_interpolate(t, APUNTA_EN))
+	return an
+
+
+static func _anadir(ap: AnimationPlayer, nombre: String, nueva: Animation) -> void:
+	nueva.set_meta("revision_arquero", VERSION)
+	var b: StringName = ap.get_animation_library_list()[0]
+	for bb in ap.get_animation_library_list():
+		if ap.get_animation_library(bb).has_animation("Mixamo_TensarArco"):
+			b = bb
+	var lib: AnimationLibrary = ap.get_animation_library(b)
+	if not lib.has_meta("revision_arquero"):
+		lib = lib.duplicate()
+		lib.set_meta("revision_arquero", VERSION)
+		ap.remove_animation_library(b)
+		ap.add_animation_library(b, lib)
+	if lib.has_animation(nombre):
+		lib.remove_animation(nombre)
+	lib.add_animation(nombre, nueva)
 
 
 static func _poner(ap: AnimationPlayer, nombre: String, nueva: Animation) -> void:

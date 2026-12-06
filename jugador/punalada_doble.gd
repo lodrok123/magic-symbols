@@ -18,19 +18,48 @@ extends RefCounted
 ## Las distancias de la zancada van en fracciones del LARGO DE LA PIERNA (muslo + pierna), para que valgan con cualquier escala del esqueleto.
 
 const NOMBRE_CLIP: String = "PunaladaDoble"
-const DURACION: float = 1.0
+## Duración de la secuencia ANTES de estirarla: los instantes T_* son fracciones de ella (los usa `en_clip` para pasar al clip final).
+const DURACION_FUENTE: float = 1.0
 const FPS: float = 60.0
 const PREFIJO_HUESO: String = "mixamorig_"
 
-## --- Instantes (fracción de DURACION) ---
+## 7/12, Pablo (revisión de animaciones): «Extendería los fotogramas del 0,213 a 0,367 para dar una sensación de tomar fuerza».
+## Ese tramo (el final de la carga y el arranque de la zancada) se reproduce ESTIRA veces más lento; el resto va igual.
+const ESTIRA_DESDE: float = 0.213
+const ESTIRA_HASTA: float = 0.367
+const ESTIRA: float = 2.0
+const DURACION: float = DURACION_FUENTE + (ESTIRA_HASTA - ESTIRA_DESDE) * (ESTIRA - 1.0)
+
+## --- Instantes (fracción de DURACION_FUENTE, la secuencia sin estirar; en el clip final: `en_clip(T_*)`) ---
 const T_RECOGE: float = 0.28                 ## codos atrás, agachado: la carga
 const T_SALTA: float = 0.33                  ## arranca la zancada
 const T_PISA: float = 0.40                   ## el pie que avanza pisa delante
 const T_CLAVA: float = 0.43                  ## los dos brazos estirados: EL GOLPE
 const T_SOSTIENE: float = 0.58               ## acaba de aguantar a fondo
 const T_RECOGE_PIE: float = 0.84             ## el pie ya ha vuelto
-## El instante en que sale el golpe (lo usan Pj3D.MOMENTOS_CORTE, Combate3D y las pruebas).
-const CORTES: Array = [T_CLAVA]
+## El instante en que sale el golpe, en fracción del clip FINAL (lo usan Pj3D.MOMENTOS_CORTE, Combate3D y las pruebas). T_CLAVA va después del tramo estirado.
+const CORTES: Array = [(T_CLAVA * DURACION_FUENTE + (ESTIRA_HASTA - ESTIRA_DESDE) * (ESTIRA - 1.0)) / DURACION]
+
+
+## Un instante de la secuencia sin estirar (fracción de DURACION_FUENTE) -> fracción del clip final.
+static func en_clip(t: float) -> float:
+	var s: float = t * DURACION_FUENTE
+	if s <= ESTIRA_DESDE:
+		return s / DURACION
+	if s <= ESTIRA_HASTA:
+		return (ESTIRA_DESDE + (s - ESTIRA_DESDE) * ESTIRA) / DURACION
+	return (s + (ESTIRA_HASTA - ESTIRA_DESDE) * (ESTIRA - 1.0)) / DURACION
+
+
+## Al revés: fracción del clip final -> instante de la secuencia sin estirar (fracción de DURACION_FUENTE).
+static func en_fuente(v: float) -> float:
+	var s: float = v * DURACION
+	var fin_estirado: float = ESTIRA_DESDE + (ESTIRA_HASTA - ESTIRA_DESDE) * ESTIRA
+	if s <= ESTIRA_DESDE:
+		return s / DURACION_FUENTE
+	if s <= fin_estirado:
+		return (ESTIRA_DESDE + (s - ESTIRA_DESDE) / ESTIRA) / DURACION_FUENTE
+	return (s - (ESTIRA_HASTA - ESTIRA_DESDE) * (ESTIRA - 1.0)) / DURACION_FUENTE
 
 ## --- Brazos (mismo formato que AtaqueDoble: [fracción, dirección Arm (azimut, elevación), dirección ForeArm, roll, modo de llegada]) ---
 ## Recogido: el brazo apunta atrás y abajo (el codo detrás del cuerpo) y el antebrazo, al frente (la mano junto a la costilla, la hoja hacia delante).
@@ -178,7 +207,8 @@ static func construir(sk: Skeleton3D, base: Animation, prefijo: String) -> Anima
 	var previo: Array = []
 	previo.resize(n)
 	for f in range(pasos + 1):
-		var u: float = float(f) / float(pasos)
+		var v: float = float(f) / float(pasos)      # fracción del clip final
+		var u: float = en_fuente(v)                 # instante de la secuencia (el tramo de la carga va más lento)
 		var psi: float = AtaqueDoble.valor(TORSO_GIRO, u, giro_guardia) - giro_guardia
 		var cabeceo: float = AtaqueDoble.valor(TORSO_INCLINA, u)
 		var cad_u: Vector3 = pos_cadera + Vector3(0.0, -AtaqueDoble.valor(CADERA_BAJA, u), AtaqueDoble.valor(CADERA_ADELANTE, u)) * largo_pierna
@@ -245,7 +275,7 @@ static func construir(sk: Skeleton3D, base: Animation, prefijo: String) -> Anima
 			if previo[i] != null and (previo[i] as Quaternion).dot(loc) < 0.0:
 				loc = Quaternion(-loc.x, -loc.y, -loc.z, -loc.w)
 			previo[i] = loc
-			dest.rotation_track_insert_key(int(pistas[i]), DURACION * u, loc)
+			dest.rotation_track_insert_key(int(pistas[i]), DURACION * v, loc)
 		if t_pos >= 0:
-			dest.position_track_insert_key(t_pos, DURACION * u, cad_u)
+			dest.position_track_insert_key(t_pos, DURACION * v, cad_u)
 	return dest

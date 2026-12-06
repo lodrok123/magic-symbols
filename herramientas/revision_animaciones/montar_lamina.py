@@ -38,12 +38,14 @@ for i, e in enumerate(cat):
             ph = Image.open(os.path.join(BASE, carpeta, ff["archivos"]["frente"])).convert("RGB").resize((IW, IH), Image.LANCZOS)
             im.paste(ph, (x + PAD + k * (IW + 4), y + PAD))
             dr.text((x + PAD + k * (IW + 4) + 4, y + PAD + 2), "%s %.2f s" % (rot, ff["t"]), font=FS, fill=(150, 0, 0) if k == 0 else (0, 110, 30))
-    elif fo:
-        f = min(fo["fotos"], key=lambda f: abs(f["t"] - e["instante"]))
+    elif fo or fo2:
+        # 7/12: los arreglos pedidos en el lab que no tenían fotos de antes salen solo con las de después (de frente y de lado).
+        carpeta = "fotos" if fo else "fotos_despues"
+        f = min((fo or fo2)["fotos"], key=lambda f: abs(f["t"] - e["instante"]))
         for k, v in enumerate(("frente", "lado")):
-            ph = Image.open(os.path.join(BASE, "fotos", f["archivos"][v])).convert("RGB").resize((IW, IH), Image.LANCZOS)
+            ph = Image.open(os.path.join(BASE, carpeta, f["archivos"][v])).convert("RGB").resize((IW, IH), Image.LANCZOS)
             im.paste(ph, (x + PAD + k * (IW + 4), y + PAD))
-        dr.text((x + PAD + 4, y + PAD + 2), "%.2f s" % f["t"], font=FS, fill=(150, 0, 0))
+        dr.text((x + PAD + 4, y + PAD + 2), ("%.2f s" if fo else "DESPUÉS %.2f s") % f["t"], font=FS, fill=(150, 0, 0) if fo else (0, 110, 30))
     tx = x + 2 * IW + 2 * PAD + 6
     dr.text((tx, y + PAD), "%s · %s" % (e["id"], e["clip"]), font=FB, fill=COL[e["veredicto"]])
     dr.text((tx, y + PAD + 22), "%s · %s · usa: %s" % (e["veredicto"].upper(), "%.2f s" % e["dur"], ", ".join(e["roles"]) or "sin rol"), font=FS, fill=(170, 175, 185))

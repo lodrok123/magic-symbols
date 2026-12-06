@@ -125,7 +125,7 @@ const CLIPS_DE: Dictionary = {
 	"goblin_warrior_chibi": {"hit": "slapreaction"},
 	"goblin_espadachin": {"hit": "slapreaction"},
 	# El arquero no tiene clips de espada ni de retroceso con esos nombres: dispara con ArcheryShot y retrocede con Walk002.
-	"goblin_archer_chibi": {"attack": "archeryshot", "walk_back": "walk002"},
+	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002"},   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
 	# Elemental de bosque: su único clip de golpe recibido es el de FUEGO (Meshy «Hit_Fire_Reaction», 4,7 s; el GLB lo trae
 	# como `hit_fire`). El Juego puede usarlo como `hit` o pedirlo por su nombre.
 	"elemental_bosque": {"hit": "hit_fire"},
@@ -1169,15 +1169,26 @@ func _brazo_libro_lado(lado: String) -> void:
 const EQUIPO_SOLO_EN: Dictionary = {"goblin_archer_chibi": {"flecha": ["atacar"]}}   # estados de ArbolAnimPj (atacar = el rol attack)
 
 
+## 7/12 (Pablo, revisión de animaciones): piezas que DESAPARECEN en ciertos estados del árbol. El bastón del chamán («haz desaparecer el bastón» al ser
+## empujado, al morir y al ahogarse; en el suelo se quedaba plantado y firme) y las dagas del asesino al ahogarse. Vuelven al salir del estado
+## (el bastón, al acabar de levantarse). Con el árbol apagado (laboratorios) no se ocultan.
+const EQUIPO_OCULTO_EN: Dictionary = {
+	"goblin_chaman": {"baston_chaman_equipo": ["empujado", "levantarse", "muerto", "drown"]},
+	"goblin_asesino": {"daga_goblin": ["drown"]},
+}
+
 func _actualizar_equipo_solo_en() -> void:
 	var reglas: Dictionary = EQUIPO_SOLO_EN.get(id, {})
-	if reglas.is_empty():
+	var ocultas: Dictionary = EQUIPO_OCULTO_EN.get(id, {})
+	if reglas.is_empty() and ocultas.is_empty():
 		return
 	var libre: bool = _arbol == null or not _arbol.active
 	for p in _equipo:
 		if not is_instance_valid(p):
 			continue
 		var pieza: String = String(p.get_meta("equipo_id", ""))
+		if ocultas.has(pieza):
+			p.visible = libre or not (estado_anim() in (ocultas[pieza] as Array))
 		if reglas.has(pieza):
 			# 5/11 (Pablo: «cuando dispare la flecha, que desaparezca de su mano»): dentro de "atacar" la pieza se va al momento del golpe
 			# (MOMENTO_GOLPE "attack", fracción del clip: el instante en que Combate3D suelta el proyectil) y no vuelve hasta el siguiente ataque.
@@ -2577,7 +2588,7 @@ func duracion(nombre: String) -> float:
 ## 6.13 FOTOGRAMA DE APUNTADO del arquero: segundo del clip (a velocidad 1) con los brazos extendidos y el arco en alto; el clip
 ## se bloquea ahí mientras apunta y se suelta desde ahí. En ArcheryShot los brazos están extendidos de ~2,8 s a ~3,7 s; se bloquea en 3,0 s.
 ## `momento_golpe` sigue siendo la fracción (de la duración con que se reproduce) en la que sale la flecha.
-const MOMENTO_GOLPE: Dictionary = {"goblin_archer_chibi": {"attack": 0.84}}
+const MOMENTO_GOLPE: Dictionary = {"goblin_archer_chibi": {"attack": 0.904}}   # = correcciones_revision_arquero.MOMENTO_SOLTAR: (0,91 + 0,5) / 1,56
 
 
 

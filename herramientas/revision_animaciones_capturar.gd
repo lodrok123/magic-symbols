@@ -126,6 +126,18 @@ func _correr() -> void:
 			print("capturado ", id, " ", clip)
 		pj.queue_free()
 		await process_frame
+	# 7/12: una recaptura parcial SUMA al índice de después (antes lo pisaba y la lámina perdía las fotos de las otras arregladas).
+	if not solo.is_empty() and FileAccess.file_exists(BASE.path_join(_indice)):
+		var previo = JSON.parse_string(FileAccess.get_file_as_string(BASE.path_join(_indice)))
+		if previo is Array:
+			var nuevos: Dictionary = {}
+			for e in indice:
+				nuevos[str(e.id) + "/" + str(e.clip)] = true
+			var juntos: Array = []
+			for e in previo:
+				if not nuevos.has(str(e.id) + "/" + str(e.clip)):
+					juntos.append(e)
+			indice = juntos + indice
 	var f := FileAccess.open(BASE.path_join(_indice), FileAccess.WRITE)
 	f.store_string(JSON.stringify(indice, "\t"))
 	f.close()

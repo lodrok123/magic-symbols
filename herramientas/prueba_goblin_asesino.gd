@@ -214,9 +214,11 @@ func _punalada(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 	var an: Animation = ap.get_animation(p.clip_de("attack"))
 	var alto: float = p.alto_modelo()
 	var dur: float = p.duracion("attack")
-	_ok(dur >= DURACION_ATAQUE.x and dur <= DURACION_ATAQUE.y + 0.001, "puñalada: dura %.2f s (pedido %.1f–%.1f)" % [dur, DURACION_ATAQUE.x, DURACION_ATAQUE.y])
+	# 7/12: Pablo pidió estirar la carga (0,213–0,367 s): la puñalada dura eso de más.
+	var de_mas: float = PunaladaDoble.DURACION - PunaladaDoble.DURACION_FUENTE
+	_ok(dur >= DURACION_ATAQUE.x and dur <= DURACION_ATAQUE.y + de_mas + 0.001, "puñalada: dura %.2f s (pedido %.1f–%.1f, + %.2f de la carga estirada)" % [dur, DURACION_ATAQUE.x, DURACION_ATAQUE.y, de_mas])
 	var cortes: Array = p.momentos_corte("attack")
-	_ok(cortes.size() == 1 and is_equal_approx(float(cortes[0]), PunaladaDoble.T_CLAVA), "puñalada: UN golpe, en T_CLAVA (%s)" % str(cortes))
+	_ok(cortes.size() == 1 and is_equal_approx(float(cortes[0]), PunaladaDoble.en_clip(PunaladaDoble.T_CLAVA)), "puñalada: UN golpe, en T_CLAVA (%s)" % str(cortes))
 	var huesos: Dictionary = {}
 	var largo: Dictionary = {}
 	for lado in ["Right", "Left"]:
@@ -236,12 +238,12 @@ func _punalada(p: Pj3D, sk: Skeleton3D, ap: AnimationPlayer) -> void:
 	for lado in pies.keys():
 		pie0[lado] = sk.get_bone_global_pose(pies[lado]).origin
 	# La carga: los dos brazos recogidos.
-	_pose_en(p, sk, ap, an, PunaladaDoble.T_RECOGE * an.length)
+	_pose_en(p, sk, ap, an, PunaladaDoble.en_clip(PunaladaDoble.T_RECOGE) * an.length)
 	var er: float = float(_brazo(sk, huesos["Right"], float(largo["Right"]))[0])
 	var el: float = float(_brazo(sk, huesos["Left"], float(largo["Left"]))[0])
 	_ok(er <= PUNALADA_RECOGIDO_MAX and el <= PUNALADA_RECOGIDO_MAX, "puñalada, carga: los dos brazos recogidos (extensión %.2f / %.2f)" % [er, el])
 	# El golpe: los dos brazos estirados al frente, a la vez; zancada con el pie de delante; el de atrás, quieto.
-	_pose_en(p, sk, ap, an, PunaladaDoble.T_CLAVA * an.length)
+	_pose_en(p, sk, ap, an, PunaladaDoble.en_clip(PunaladaDoble.T_CLAVA) * an.length)
 	for lado in ["Right", "Left"]:
 		var info: Array = _brazo(sk, huesos[lado], float(largo[lado]))
 		_ok(float(info[0]) >= PUNALADA_EXTENSION_MIN and float(info[1]) <= PUNALADA_ANGULO_MAX, "puñalada, golpe: brazo %s estirado (%.3f) y al frente (%.1f°)" % [lado, info[0], info[1]])

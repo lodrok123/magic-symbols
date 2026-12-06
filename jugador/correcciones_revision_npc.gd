@@ -30,6 +30,8 @@ const QUEMADA_HUESOS: Dictionary = {
 	"Head": [Vector3(1, 0, 0), 14.0, 0.0],           # mira la mano
 }
 
+## Chamán: clip -> (° que se abre el brazo izquierdo, ° el derecho), hacia fuera del cuerpo.
+const CHAMAN_ABRIR_BRAZOS: Dictionary = {"Mixamo_Rezar": Vector2(18.0, 18.0), "death": Vector2(0.0, 22.0)}
 const CLIPS_GRANDMASTER: PackedStringArray = ["charged_spell_cast_001", "charged_spell_cast_002"]
 
 
@@ -51,6 +53,14 @@ static func aplicar(id: String, ap: AnimationPlayer, sk: Skeleton3D) -> void:
 			_sustituir(ap, "ManoQuemada", mano_quemada(ap.get_animation(idle), sk, _prefijo(ap, sk)))
 	if id == "goblin_archer_chibi":
 		preload("res://jugador/correcciones_revision_arquero.gd").aplicar(ap, sk)
+	if id == "goblin_asesino":
+		preload("res://jugador/correcciones_revision_asesino.gd").aplicar(ap, sk)
+	if id == "goblin_chaman":
+		# 7/12 (Pablo, revisión): Mixamo_Rezar «brazos dentro del cuerpo»; death «brazo derecho muy pegado».
+		for c in CHAMAN_ABRIR_BRAZOS:
+			if ap.has_animation(c):
+				var g: Vector2 = CHAMAN_ABRIR_BRAZOS[c]
+				_sustituir(ap, c, abrir_hacia_fuera(ap.get_animation(c), sk, "Arm", "ForeArm", "", g.x, g.y))
 	if id == "grandmaster" and ap.has_animation("idle"):
 		for c in CLIPS_GRANDMASTER:
 			if ap.has_animation(c):
@@ -226,6 +236,66 @@ static func brazos_bajo_techo(an: Animation, sk: Skeleton3D) -> Animation:
 		for c in claves:
 			an.rotation_track_insert_key(t, c[0], c[1])
 	return an
+
+
+## ABRIR HACIA FUERA (7/12): copia de `base` con el hueso `raiz` de cada lado (UpLeg, Arm) girado hacia fuera, sobre el eje delante-atrás del cuerpo, `izq`° el
+## izquierdo y `der`° el derecho. `medio` (Leg, ForeArm) sigue a la raíz con su giro local; `punta` (Foot, Hand) conserva la orientación que tenía en el
+## esqueleto (el pie plano), si el clip la anima. Los ejes salen del reposo: lateral de la cadera derecha a la izquierda, arriba de la cadera a la cabeza.
+static func abrir_hacia_fuera(base: Animation, sk: Skeleton3D, raiz: String, medio: String, punta: String, izq: float, der: float) -> Animation:
+	var an: Animation = base.duplicate(true)
+	var pistas: Dictionary = {}
+	for t in an.get_track_count():
+		if an.track_get_type(t) == Animation.TYPE_ROTATION_3D:
+			var b: int = sk.find_bone(String(an.track_get_path(t)).get_slice(":", 1))
+			if b >= 0:
+				pistas[b] = t
+	var li: int = sk.find_bone("mixamorig_LeftUpLeg")
+	var ri: int = sk.find_bone("mixamorig_RightUpLeg")
+	var cad: int = sk.find_bone("mixamorig_Hips")
+	var cab: int = sk.find_bone("mixamorig_Head")
+	if li < 0 or ri < 0 or cad < 0 or cab < 0:
+		return an
+	var lat: Vector3 = (sk.get_bone_global_rest(li).origin - sk.get_bone_global_rest(ri).origin).normalized()
+	var arriba: Vector3 = sk.get_bone_global_rest(cab).origin - sk.get_bone_global_rest(cad).origin
+	arriba = (arriba - lat * arriba.dot(lat)).normalized()
+	var delante: Vector3 = lat.cross(arriba).normalized()
+	if (Basis(delante, 0.2) * -arriba).dot(lat) < 0.0:      # que el giro positivo lleve hacia la izquierda lo que cuelga
+		delante = -delante
+	var n: int = maxi(int(ceil(an.length * FPS)), 2)
+	for par in [["Left", izq], ["Right", -der]]:
+		if is_zero_approx(float(par[1])):
+			continue
+		var b_raiz: int = sk.find_bone("mixamorig_%s%s" % [par[0], raiz])
+		var b_medio: int = sk.find_bone("mixamorig_%s%s" % [par[0], medio])
+		var b_punta: int = sk.find_bone("mixamorig_%s%s" % [par[0], punta])
+		if b_raiz < 0 or b_medio < 0 or not pistas.has(b_raiz):
+			continue
+		var con_punta: bool = b_punta >= 0 and pistas.has(b_punta)
+		var b_padre: int = sk.get_bone_parent(b_raiz)
+		var padre_reposo: Basis = sk.get_bone_global_rest(b_padre).basis.orthonormalized()
+		var claves_raiz: Array = []
+		var claves_punta: Array = []
+		for i in range(n + 1):
+			var tiempo: float = an.length * float(i) / float(n)
+			var padre: Basis = _global(an, pistas, sk, b_padre, tiempo)
+			# El eje delante-atrás del CUERPO en este instante (gira con el padre: tumbado en el suelo, «fuera» sigue siendo fuera del cuerpo).
+			var eje: Vector3 = (padre.orthonormalized() * padre_reposo.inverse() * delante).normalized()
+			var giro := Basis(eje, deg_to_rad(float(par[1])))
+			claves_raiz.append([tiempo, (padre.inverse() * giro * _global(an, pistas, sk, b_raiz, tiempo)).get_rotation_quaternion()])
+			if con_punta:
+				var g_medio2: Basis = giro * _global(an, pistas, sk, b_medio, tiempo)
+				claves_punta.append([tiempo, (g_medio2.inverse() * _global(an, pistas, sk, b_punta, tiempo)).get_rotation_quaternion()])
+		_reescribir_pista(an, pistas[b_raiz], claves_raiz)
+		if con_punta:
+			_reescribir_pista(an, pistas[b_punta], claves_punta)
+	return an
+
+
+static func _reescribir_pista(an: Animation, t: int, claves: Array) -> void:
+	while an.track_get_key_count(t) > 0:
+		an.track_remove_key(t, an.track_get_key_count(t) - 1)
+	for c in claves:
+		an.rotation_track_insert_key(t, c[0], c[1])
 
 
 static func _es_ropa(sk: Skeleton3D, b: int) -> bool:
