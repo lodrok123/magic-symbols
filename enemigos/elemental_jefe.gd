@@ -325,8 +325,12 @@ static var RUGIDO_HASTA: float = 3.2
 static var RUGIDO_VEL: float = 1.4
 static var RUGIDO_MEZCLA: float = 0.35          ## s de mezcla del final del levantarse al rugido
 static var GUARDIA_ABRE_CLIP: String = "Mixamo_ElemGuardiaAbre"
-static var GUARDIA_ABRE_DESDE: float = 1.2      ## el tramo en que abre los brazos con los puños arriba y los aguanta
-static var GUARDIA_ABRE_HASTA: float = 3.4
+static var GUARDIA_ABRE_DESDE: float = 1.2      ## el tramo en que abre los brazos (medido: se abren de 1,1 a 1,8 s; abiertos hasta 3,1 s; a 3,5 s ya los ha recogido)
+static var GUARDIA_ABRE_HASTA: float = 2.1
+static var GUARDIA_SOSTIENE: bool = true        ## 6/12 (Pablo, «alárgala»): los puños arriba aguantan todo el rótulo. false = tras abrirlos vuelve al bucle encorvado (GUARDIA_CLIP)
+static var GUARDIA_SOSTIENE_DESDE: float = 2.1  ## tramo de brazos abiertos que se repite en vaivén (ida y vuelta) mientras aguanta
+static var GUARDIA_SOSTIENE_HASTA: float = 2.9
+static var GUARDIA_SOSTIENE_VEL: float = 0.6
 static var GUARDIA_ABRE_VEL: float = 1.0
 static var GUARDIA_ABRE_MEZCLA: float = 0.3
 static var GUARDIA_CLIP: String = "Mixamo_ElemGuardia"   ## bucle encorvado en el que se queda hasta que se abre el combate
@@ -375,9 +379,13 @@ func seq_primer_plano(_dur: float) -> void:
 		if TEMBLOR_GUARDIA > 0.0:
 			Sensacion3D.temblor_cuerpo_grande(c, TEMBLOR_GUARDIA)
 		Sensacion3D.polvo(c.mundo, c.position, POLVO_SENTADO))
-	_tw_guardia.tween_interval(maxf(GUARDIA_ABRE_HASTA - GUARDIA_ABRE_DESDE, 0.1) / maxf(GUARDIA_ABRE_VEL, 0.05) - GUARDIA_MEZCLA)
+	_tw_guardia.tween_interval(maxf(maxf(GUARDIA_ABRE_HASTA - GUARDIA_ABRE_DESDE, 0.1) / maxf(GUARDIA_ABRE_VEL, 0.05) - GUARDIA_MEZCLA, 0.05))
 	_tw_guardia.tween_callback(func() -> void:
-		c.pj.arbol().pedir("idle_guardia", GUARDIA_CLIP, {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": GUARDIA_MEZCLA, "reiniciar": true}))
+		if GUARDIA_SOSTIENE:
+			# Los puños arriba AGUANTAN hasta que se abre el combate: el tramo de brazos abiertos en vaivén lento (respira sin soltar la pose).
+			c.pj.arbol().pedir("idle_guardia", GUARDIA_ABRE_CLIP, {"bucle": Animation.LOOP_PINGPONG, "vel": GUARDIA_SOSTIENE_VEL, "mezcla": GUARDIA_MEZCLA, "reiniciar": true, "desde": GUARDIA_SOSTIENE_DESDE, "hasta": GUARDIA_SOSTIENE_HASTA})
+		else:
+			c.pj.arbol().pedir("idle_guardia", GUARDIA_CLIP, {"bucle": Animation.LOOP_LINEAR, "vel": 1.0, "mezcla": GUARDIA_MEZCLA, "reiniciar": true}))
 
 
 func _clips_sentado() -> Array:

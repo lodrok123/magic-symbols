@@ -382,7 +382,8 @@ func _bloque_sentado() -> void:
 	var esperado_rotulo: float = SecuenciaJefe.T_CIERRE + _seq.duracion_aparicion + t_pp
 	var esperado_total: float = esperado_rotulo + SecuenciaJefe.T_ROTULO + SecuenciaJefe.T_APERTURA
 	_ok("11 en el primer plano se yergue rugiendo (no pasa por el idle)", rugio and t_pp > 0.0, "%.2f s" % t_pp)
-	_ok("11 el rótulo entra cuando abre la guardia", estado_al_rotulo == "idle_guardia_abre" and absf(t_rotulo - esperado_rotulo) < 0.2, "%s a los %.2f s (esperado %.2f)" % [estado_al_rotulo, t_rotulo, esperado_rotulo])
+	# (Abriendo los brazos o ya sosteniéndolos: con GUARDIA_SOSTIENE el paso de un estado al otro cae justo en el instante del rótulo.)
+	_ok("11 el rótulo entra cuando abre la guardia", estado_al_rotulo.begins_with("idle_guardia") and absf(t_rotulo - esperado_rotulo) < 0.2, "%s a los %.2f s (esperado %.2f)" % [estado_al_rotulo, t_rotulo, esperado_rotulo])
 	_ok("11 el rótulo llega a los ~7 s (6,0-7,5)", t_rotulo > 6.0 and t_rotulo < 7.5, "%.2f s" % t_rotulo)
 	_ok("11 con el rótulo puesto se queda en el bucle de guardia", en_guardia)
 	_ok("11 duración total = cierre + levantarse + primer plano + rótulo + apertura", absf(t_total - esperado_total) < 0.3, "%.2f s (esperado %.2f)" % [t_total, esperado_total])
