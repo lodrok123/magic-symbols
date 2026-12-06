@@ -450,7 +450,9 @@ func _pasar_a_primer_plano() -> void:
 	_llamar("seq_primer_plano", [d_pp])
 	var foco: Variant = _llamar("seq_foco_camara")
 	if foco is Vector3 and _maqueta.has_method("camara_guion"):
-		_maqueta.call("camara_guion", foco, ZOOM_PRIMER_PLANO, RAPIDEZ_CAMARA)
+		# 6/12: el anfitrión puede pedir su propio zoom (el elemental se levanta con los puños en el suelo: más abierto para que no se corten pies y manos).
+		var z_h: Variant = _llamar("seq_zoom_primer_plano")
+		_maqueta.call("camara_guion", foco, float(z_h) if (z_h is float and float(z_h) > 0.0) else ZOOM_PRIMER_PLANO, RAPIDEZ_CAMARA)
 
 
 func _pasar_a_rotulo() -> void:

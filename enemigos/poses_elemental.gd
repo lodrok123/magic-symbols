@@ -113,17 +113,65 @@ static func copiar_brazos(sk: Skeleton3D, dest: Dictionary, orig: Dictionary) ->
 			dest["rot"][b] = orig["rot"][b]
 
 
+## Dónde está `hueso` (su origen) en el espacio del esqueleto con la pose `p`.
+static func posicion(sk: Skeleton3D, p: Dictionary, hueso: String) -> Vector3:
+	return (_globales(sk, p)[sk.find_bone(hueso)] as Transform3D).origin
+
+
+## IK de dos huesos: lleva `punta` (mano o pie) al punto `objetivo` del espacio del esqueleto doblando `raiz` (brazo o muslo) y `medio` (antebrazo o pierna). `polo`: hacia dónde
+## apunta la articulación de en medio (codo o rodilla). `conservar`: la punta mantiene la orientación que tenía (un pie que sigue plano en el suelo).
+## Es lo que FIJA un contacto: orientar huesos a ojo no garantiza que el puño toque el suelo ni que se quede quieto mientras el cuerpo se mueve.
+static func ik(sk: Skeleton3D, p: Dictionary, raiz: String, medio: String, punta: String, objetivo: Vector3, polo: Vector3, conservar: bool = false) -> void:
+	var br: int = sk.find_bone(raiz)
+	var bm: int = sk.find_bone(medio)
+	var bp: int = sk.find_bone(punta)
+	if br < 0 or bm < 0 or bp < 0:
+		return
+	var g: Array = _globales(sk, p)
+	var a: Vector3 = (g[br] as Transform3D).origin
+	var l1: float = ((g[bm] as Transform3D).origin - a).length()
+	var l2: float = ((g[bp] as Transform3D).origin - (g[bm] as Transform3D).origin).length()
+	var base_punta: Basis = (g[bp] as Transform3D).basis.orthonormalized()
+	var hacia: Vector3 = objetivo - a
+	var d: float = clampf(hacia.length(), absf(l1 - l2) + 0.001, l1 + l2 - 0.001)
+	var n: Vector3 = hacia.normalized()
+	var x: float = (l1 * l1 - l2 * l2 + d * d) / (2.0 * d)
+	var h: float = sqrt(maxf(l1 * l1 - x * x, 0.0))
+	var pd: Vector3 = polo - n * polo.dot(n)
+	pd = pd.normalized() if pd.length() > 0.001 else n.cross(Vector3.RIGHT).normalized()
+	var codo: Vector3 = a + n * x + pd * h
+	apuntar(sk, p, raiz, medio, codo - a)
+	apuntar(sk, p, medio, punta, a + n * d - codo)
+	if conservar:
+		g = _globales(sk, p)
+		p["rot"][bp] = ((g[bm] as Transform3D).basis.orthonormalized().inverse() * base_punta).get_rotation_quaternion()
+
+
+## Peso (0-1) de una fijación en el instante `t`: sube de 0 a 1 entre t0 y t0+entra, aguanta, y baja entre t1-sale y t1.
+static func _peso(f: Dictionary, t: float) -> float:
+	var t0: float = float(f["t0"])
+	var t1: float = float(f["t1"])
+	if t <= t0 or t >= t1:
+		return 0.0
+	var w: float = minf((t - t0) / maxf(float(f.get("entra", 0.25)), 0.001), (t1 - t) / maxf(float(f.get("sale", 0.25)), 0.001))
+	w = clampf(w, 0.0, 1.0)
+	return w * w * (3.0 - 2.0 * w)
+
+
 ## Un clip SIN bucle que va por las poses clave `claves` ([[s, pose], …], en orden). Los intermedios («between») se HORNEAN a `FPS`: de clave a clave por el camino corto
 ## y después un suavizado de `suavizado` s que redondea el paso por las claves de en medio (sin los rebotes de una curva cúbica, que estiraban la malla). Arranca y frena
 ## con suavidad, y empieza y acaba EXACTAMENTE en la primera y la última pose.
+## `fijaciones`: contactos que se mantienen FOTOGRAMA A FOTOGRAMA con IK mientras el cuerpo se mueve. Cada una: {"raiz", "medio", "punta", "objetivo": Vector3, "polo": Vector3,
+## "t0", "t1", "entra", "sale" (s), y opcionales "hijo" + "dir" (orientar la punta: su hueso hijo mira a `dir`) o "conservar": true}.
 const FPS: float = 30.0
-static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.16) -> Animation:
+static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.16, fijaciones: Array = []) -> Animation:
 	var an := Animation.new()
 	var dur: float = float((claves[claves.size() - 1] as Array)[0])
 	an.length = dur
 	an.loop_mode = Animation.LOOP_NONE
 	var base: String = String(((claves[0] as Array)[1] as Dictionary)["base"])
 	var n: int = int(round(dur * FPS)) + 1
+	var nb: int = sk.get_bone_count()
 	# Para cada fotograma: tramo y avance (con arranque y frenada suaves en el primer y el último tramo)
 	var tramo: PackedInt32Array = PackedInt32Array()
 	var avance: PackedFloat32Array = PackedFloat32Array()
@@ -142,7 +190,8 @@ static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.1
 		tramo.append(k)
 		avance.append(u)
 	var pasadas: int = int(round(2.0 * pow(suavizado * FPS, 2.0)))
-	for b in sk.get_bone_count():
+	var todo: Array = []                           # todo[hueso][fotograma] = Quaternion
+	for b in nb:
 		var qs: Array = []
 		for f in n:
 			var qa: Quaternion = (((claves[tramo[f]] as Array)[1] as Dictionary)["rot"] as Dictionary)[b] as Quaternion
@@ -159,10 +208,7 @@ static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.1
 				var a2: Quaternion = qs[f + 1] as Quaternion
 				nuevo[f] = Quaternion(a0.x + 2.0 * a1.x + a2.x, a0.y + 2.0 * a1.y + a2.y, a0.z + 2.0 * a1.z + a2.z, a0.w + 2.0 * a1.w + a2.w).normalized()
 			qs = nuevo
-		var tr: int = an.add_track(Animation.TYPE_ROTATION_3D)
-		an.track_set_path(tr, NodePath(base + sk.get_bone_name(b)))
-		for f in n:
-			an.rotation_track_insert_key(tr, minf(float(f) / FPS, dur), qs[f] as Quaternion)
+		todo.append(qs)
 	var ps: Array = []
 	for f in n:
 		var pa: Vector3 = ((claves[tramo[f]] as Array)[1] as Dictionary)["cadera"] as Vector3
@@ -173,6 +219,32 @@ static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.1
 		for f in range(1, n - 1):
 			nuevo_p[f] = ((ps[f - 1] as Vector3) + 2.0 * (ps[f] as Vector3) + (ps[f + 1] as Vector3)) * 0.25
 		ps = nuevo_p
+	# Contactos fijos: IK en cada fotograma en que la fijación pesa
+	for fj in fijaciones:
+		var fd: Dictionary = fj
+		var huesos: Array = [sk.find_bone(String(fd["raiz"])), sk.find_bone(String(fd["medio"])), sk.find_bone(String(fd["punta"]))]
+		for f in range(1, n - 1):
+			var w: float = _peso(fd, float(f) / FPS)
+			if w <= 0.0:
+				continue
+			var rot: Dictionary = {}
+			for b in nb:
+				rot[b] = (todo[b] as Array)[f]
+			var pose: Dictionary = {"rot": rot, "cadera": ps[f], "base": base}
+			ik(sk, pose, String(fd["raiz"]), String(fd["medio"]), String(fd["punta"]), fd["objetivo"] as Vector3, fd["polo"] as Vector3, bool(fd.get("conservar", false)))
+			if fd.has("hijo"):
+				apuntar(sk, pose, String(fd["punta"]), String(fd["hijo"]), fd["dir"] as Vector3)
+			for b in huesos:
+				var antes: Quaternion = (todo[int(b)] as Array)[f] as Quaternion
+				var q2: Quaternion = rot[int(b)] as Quaternion
+				if antes.dot(q2) < 0.0:
+					q2 = -q2
+				(todo[int(b)] as Array)[f] = antes.slerp(q2, w)
+	for b in nb:
+		var tr: int = an.add_track(Animation.TYPE_ROTATION_3D)
+		an.track_set_path(tr, NodePath(base + sk.get_bone_name(b)))
+		for f in n:
+			an.rotation_track_insert_key(tr, minf(float(f) / FPS, dur), (todo[b] as Array)[f] as Quaternion)
 	var tc: int = an.add_track(Animation.TYPE_POSITION_3D)
 	an.track_set_path(tc, NodePath(base + CADERA))
 	for f in n:
