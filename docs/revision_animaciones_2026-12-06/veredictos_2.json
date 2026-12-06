@@ -1,0 +1,194 @@
+[
+ {
+  "id": "elemental_bosque",
+  "clip": "hit_fire",
+  "veredicto": "mejorable",
+  "instante": 4.7,
+  "problema": "La reacción (brazos echados atrás y torso arqueado de 0.94 a 3.77 s) se lee bien, pero entre 3.77 y 4.70 s pasa de golpe a una postura agachada y encogida que no se parece a la de 0.00 s; en la vista 3/4 el brazo izquierdo cambia de sitio de un fotograma a otro al final. Además, 4.7 s es muy largo para un golpe.",
+  "arreglo": "Hacer que los últimos 0.3-0.5 s vuelvan a la pose de 0.00 s (o a la del idle) con una curva suave, y recortar el clip a 1.5-2 s para el rol hit.",
+  "avisos_falsos": ""
+ },
+ {
+  "id": "goblin_archer_chibi",
+  "clip": "Dead",
+  "veredicto": "bien",
+  "instante": 3.0,
+  "problema": "La caída está bien. Lo de volver a estar de pie en el último fotograma era de la captura (todos los clips en bucle); en el juego la muerte se reproduce una vez.",
+  "arreglo": "",
+  "avisos_falsos": "«brazo derecho muy por detrás de la espalda» a 1.47 s es el gesto de caer de rodillas, no se ve raro; el «cuello girado» y el «salto de la cadera» vienen del mismo fotograma final, no son problemas aparte.",
+  "corregido_por": "Claude, mirando la tira (6/12)"
+ },
+ {
+  "id": "goblin_asesino",
+  "clip": "guardia",
+  "veredicto": "bien",
+  "instante": 1.47,
+  "problema": "Guardia agachada con las dagas delante y vaivén natural; rodillas y codos doblan hacia el lado correcto en las dos vistas y el bucle casa (0.00 y 2.96 s iguales).",
+  "arreglo": "",
+  "avisos_falsos": "Avisos de muñeca/tobillo: no se ve nada raro."
+ },
+ {
+  "id": "goblin_asesino",
+  "clip": "run",
+  "veredicto": "bien",
+  "instante": 0.38,
+  "problema": "Carrera con buen impulso, piernas alternan bien en la vista de lado y el braceo con las dagas es amplio pero natural; 0.00 y 0.62 s casan.",
+  "arreglo": "",
+  "avisos_falsos": "Avisos de muñeca/tobillo: falsos."
+ },
+ {
+  "id": "goblin_base",
+  "clip": "dig",
+  "veredicto": "bien",
+  "instante": 9.5,
+  "problema": "De rodillas, encorvado sobre el suelo cavando; la curva de la columna es la de alguien inclinado hacia delante y las rodillas apoyan bien. Movimiento lento pero coherente, y 0.00 y 16.36 s casan.",
+  "arreglo": "",
+  "avisos_falsos": "«columna girado 96» a 9.50 s: es la inclinación hacia delante para cavar, no una torsión rara."
+ },
+ {
+  "id": "goblin_chaman",
+  "clip": "ManoQuemada",
+  "veredicto": "mal",
+  "instante": 0.2,
+  "problema": "A 0.20 s la mano izquierda está pegada a la cara (vista 3/4) y a 0.24 s el brazo ya está estirado hacia fuera: el brazo salta de sitio en un fotograma. De 0.24 s al final solo sacude la mano con el brazo estirado y rígido, sin reacción del torso ni de la cabeza.",
+  "arreglo": "Interpolar el paso de la mano desde la cara al brazo estirado en 4-6 fotogramas (o quitar la pose de 0.20 s) y añadir algo de encogimiento de hombro y torso al sacudir la mano.",
+  "avisos_falsos": "«tiembla lefthand» es el sacudido buscado."
+ },
+ {
+  "id": "goblin_chaman",
+  "clip": "Talk_with_Left_Hand_on_Hip",
+  "veredicto": "bien",
+  "instante": 1.1,
+  "problema": "Mano izquierda en la cadera y gestos con el bastón en la derecha; posturas relajadas y el bucle casa. El codo derecho a 1.10 s cuelga normal junto al cuerpo.",
+  "arreglo": "",
+  "avisos_falsos": "«codo derecho doblado al revés 23» a 1.10 s: no se aprecia a ojo."
+ },
+ {
+  "id": "goblin_warrior_chibi",
+  "clip": "Empujado",
+  "veredicto": "mejorable",
+  "instante": 0.03,
+  "problema": "El primer fotograma (encorvado) y el de 0,03 s (erguido y en el aire) no casan: la cadera salta 0,44 alturas en un fotograma. Acabar tumbado es lo previsto (luego va «levantarse»).",
+  "arreglo": "Quitar el primer fotograma del clip construido (Pj3D._construir_clip) o empezar desde 0,03 s; la mezcla de entrada tapará el resto.",
+  "avisos_falsos": "«brazo derecho muy por detrás de la espalda» a 0.77 s es el brazo tirado en el suelo y es aceptable; «columna girado» a 0.00 s es la misma pose del primer fotograma.",
+  "corregido_por": "Claude, mirando la tira (6/12)"
+ },
+ {
+  "id": "goblin_warrior_chibi",
+  "clip": "ManoQuemada",
+  "veredicto": "mal",
+  "instante": 0.97,
+  "problema": "A 0.96-0.97 s se lleva la mano izquierda a la boca sin soltar el escudo: en la vista de lado el escudo y el antebrazo se meten en la cara. Termina (1.19 s) con los dos brazos abiertos y rígidos en cruz, sin parecerse a la pose inicial. El cambio de 0.00 a 0.23 s (la maza cruza delante del pecho) es muy brusco.",
+  "arreglo": "Abrir el codo izquierdo para que el escudo quede fuera de la cabeza (o soplar sin acercarlo tanto), terminar en una pose cercana al idle y suavizar la entrada de 0.00 a 0.23 s.",
+  "avisos_falsos": "«tiembla lefthand» es el sacudido buscado."
+ },
+ {
+  "id": "golem_piedra",
+  "clip": "attack",
+  "veredicto": "mejorable",
+  "instante": 1.43,
+  "problema": "El golpe se lee bien (brazo arriba a 1.08 s y aplastamiento a 1.43 s), pero la cadera baja 0.23 m en un solo fotograma a 1.43 s y en la vista de lado las piernas quedan en zigzag de golpe. Para un golem pesado se nota como un salto más que como un impacto.",
+  "arreglo": "Repartir la bajada de cadera en 2-3 fotogramas con un pequeño rebote después; mantener la pose de impacto 3-4 fotogramas más.",
+  "avisos_falsos": ""
+ },
+ {
+  "id": "grandmaster",
+  "clip": "charged_spell_cast_001",
+  "veredicto": "mal",
+  "instante": 1.07,
+  "problema": "Los huesos de la túnica deforman la malla: a 0.54 y 2.17 s las mangas y faldones se estiran hacia arriba como láminas planas por encima de la cabeza, y a 1.07 s (agachado) el faldón se aplasta y se alarga por el suelo. El esqueleto del cuerpo se mueve bien; lo que falla es la ropa.",
+  "arreglo": "Limitar o quitar las rotaciones de los huesos de ropa en este clip (o recalcularlas con un simulado suave) para que la túnica caiga en vez de estirarse.",
+  "avisos_falsos": "Avisos de muñeca/tobillo: falsos."
+ },
+ {
+  "id": "inquisidor",
+  "clip": "Running",
+  "veredicto": "bien",
+  "instante": 0.4,
+  "problema": "Carrera natural: zancada clara en la vista de lado, braceo opuesto a las piernas y la capa acompaña; 0.00 y 0.62 s casan.",
+  "arreglo": "",
+  "avisos_falsos": "«brazo muy por detrás de la espalda» (0.07 y 0.40 s): es el braceo normal."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "CastOneHandGround",
+  "veredicto": "mejorable",
+  "instante": 0.43,
+  "problema": "El rol es cast_mano_suelo pero la mano nunca baja al suelo: se queda de pie con las rodillas algo dobladas y las manos a la altura del pecho. A 0.43 s el antebrazo derecho cruza horizontal por delante del pecho y la manga roza la otra; de 0.72 a 1.20 s baja la cabeza y la capucha le tapa la cara.",
+  "arreglo": "Si debe tocar el suelo, usar otro clip o añadir flexión de rodillas y bajar la mano hasta el suelo; si no, renombrar el rol. Separar un poco el brazo derecho del pecho a 0.43 s.",
+  "avisos_falsos": "«codo izquierdo doblado al revés 80» a 0.90 s: a ojo el codo dobla hacia el lado correcto."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "coger_lanzar",
+  "veredicto": "mejorable",
+  "instante": 0.77,
+  "problema": "Para coger el objeto (0.65-0.77 s) se dobla solo por la cintura con las piernas casi rectas: la cabeza le llega a las rodillas como si fuera una bisagra. El lanzamiento (1.95-2.60 s) tiene buen impulso y apoyo.",
+  "arreglo": "Doblar más las rodillas y bajar la cadera al recoger (sentadilla parcial) y reducir la flexión de columna.",
+  "avisos_falsos": ""
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "MageSoellCast002",
+  "veredicto": "bien",
+  "instante": 1.0,
+  "problema": "Giro de torso con zancada amplia y los brazos abiertos al lanzar; el peso está bien repartido entre las dos piernas y vuelve a la pose inicial. La pierna derecha cruzada a 1.00 s es la zancada del giro y no se ve forzada.",
+  "arreglo": "",
+  "avisos_falsos": "«codo derecho doblado al revés 17» y «pierna derecha cruzada por delante» no se confirman a ojo."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "Running",
+  "veredicto": "bien",
+  "instante": 0.4,
+  "problema": "Carrera natural con buena zancada en la vista de lado y bucle que casa. Solo un detalle: el libro de la cadera roza el muslo en algunos fotogramas (vista de lado, 0.07 s).",
+  "arreglo": "",
+  "avisos_falsos": "«brazo muy por detrás de la espalda» (0.07 y 0.40 s): es el braceo normal."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "UAL_Romper",
+  "veredicto": "mejorable",
+  "instante": 0.83,
+  "problema": "Para romper un objeto solo estira el brazo izquierdo con la palma abierta (0.53-1.07 s) mientras piernas, cadera y torso se quedan quietos: parece que pulsa un botón, no hay golpe ni peso.",
+  "arreglo": "Añadir anticipación (hombro y torso hacia atrás), un empujón de cadera y del pie adelantado en el impacto (~0.8 s) y un pequeño rebote.",
+  "avisos_falsos": "«codo izquierdo doblado de lado 52» a 0.83 s: el brazo estirado se ve normal."
+ },
+ {
+  "id": "moura_viajera",
+  "clip": "Idle",
+  "veredicto": "mejorable",
+  "instante": 2.4,
+  "problema": "Es un idle de «mirar alrededor» en el que gira todo el cuerpo y los pies: de 0.00 a 2.40 s pasa de dar la espalda a mirar casi de frente a la cámara de lado y luego vuelve. En el juego se verá como si el personaje cambiara de dirección sin moverse.",
+  "arreglo": "Limitar el giro a cabeza y hombros (máximo 30-40°) dejando cadera y pies fijos, o usar este clip solo como variante ocasional.",
+  "avisos_falsos": "«brazo derecho muy por detrás de la espalda» a 2.47 s: es solo el brazo abierto con la palma hacia fuera, se ve normal."
+ },
+ {
+  "id": "moura_viajera",
+  "clip": "Walking_Woman",
+  "veredicto": "bien",
+  "instante": 0.9,
+  "problema": "Paseo femenino con algo de balanceo de cadera; los pies cruzan un poco hacia la línea central (0.90 s) como en una pasarela, pero la falda lo tapa y el bucle casa.",
+  "arreglo": "",
+  "avisos_falsos": "«pierna derecha cruzada por delante 45» a 0.90 s: es el paso cruzado del estilo de este paseo y bajo la falda no molesta."
+ },
+ {
+  "id": "santa_compana_cruz",
+  "clip": "CollectObject",
+  "veredicto": "mal",
+  "instante": 2.2,
+  "problema": "Al agacharse (1,2–3,6 s) el bastón con la campana se queda de pie en el aire, sin que lo sujete nadie, y la túnica se aplasta en un montón en el suelo (2,2 s). Sin comprobar si en el juego se oculta el bastón en ese momento (AnimaCompana3D.recoger_cruz).",
+  "arreglo": "Que el bastón siga a la mano o se oculte mientras recoge; bajar menos la cadera (rodillas cerradas a 173°) para que la túnica no se aplaste.",
+  "avisos_falsos": "«rodilla doblado de lado 173» es la sentadilla completa vista con las rodillas cerradas, no una rodilla torcida.",
+  "corregido_por": "Claude, mirando la tira (6/12)"
+ },
+ {
+  "id": "santa_compana_cruz",
+  "clip": "Walking",
+  "veredicto": "bien",
+  "instante": 0.37,
+  "problema": "Paso lento con el brazo derecho sujetando el bastón y el izquierdo con un balanceo suave; pies apoyan bien en la vista de lado y el bucle casa.",
+  "arreglo": "",
+  "avisos_falsos": "«codo izquierdo doblado de lado 25» a 0.37 s: no se aprecia nada raro."
+ }
+]

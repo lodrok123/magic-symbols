@@ -1,0 +1,10 @@
+[
+ {"id": "goblin_chaman", "clip": "clavar", "veredicto": "mal", "instante": 0.3,
+  "problema": "Los dos brazos saltan de golpe (giros de 140–160° de un fotograma al siguiente a 0,1–0,6 s) y acaban cruzados delante de la cara: parece que se rasca la cara, no que alce y clave el bastón. Todo pasa en 1 s, sin anticipación ni peso.",
+  "arreglo": "Rehacer las claves de AnimacionesChaman.construir para clavar: alzar el bastón con las dos manos por encima de la cabeza (0–0,45 s), golpe hacia abajo con el tronco inclinado y rodillas flexionadas (0,45–0,6 s), mantener y volver. Codos siempre hacia fuera y hacia abajo.",
+  "avisos_falsos": ""},
+ {"id": "jugadora_intermedia", "clip": "CastOneHandFront", "veredicto": "mejorable", "instante": 0.37,
+  "problema": "La mano derecha lanza bien, pero el brazo izquierdo (el del libro) se mete dentro del pecho y de la manga derecha entre 0,07 y 0,44 s (se ve de lado), y el codo izquierdo se dobla hacia dentro del cuerpo.",
+  "arreglo": "En el juego el brazo del libro lo pone BrazoLibro3D: comprobar que su peso es 1 en este clip; si no, separar el codo izquierdo del torso con un giro fijo del hombro (CORRECCION_POSTURA del clip).",
+  "avisos_falsos": "codo derecho «doblado de lado» (es el brazo estirado al frente, normal)"}
+]

@@ -1,0 +1,4272 @@
+[
+	{
+		"clip": "CastOneHandFront",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_0.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_1.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.07
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_2.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.22
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_3.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_3.png"
+				},
+				"marca": true,
+				"t": 0.37
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_4.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.44
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_5.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.66
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_6.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.88
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandFront__frente_7.png",
+					"lado": "jugadora_intermedia__CastOneHandFront__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.09
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "CastOneHandGround",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_0.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_1.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.24
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_2.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.43
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_3.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.48
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_4.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.72
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_5.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.96
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_6.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.19
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandGround__frente_7.png",
+					"lado": "jugadora_intermedia__CastOneHandGround__lado_7.png"
+				},
+				"marca": true,
+				"t": 1.2
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "CastOneHandUp",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_0.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_1.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.26
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_2.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.33
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_3.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.52
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_4.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.67
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_5.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.78
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_6.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.04
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__CastOneHandUp__frente_7.png",
+					"lado": "jugadora_intermedia__CastOneHandUp__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.29
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "agacharse",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_0.png",
+					"lado": "jugadora_intermedia__agacharse__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_1.png",
+					"lado": "jugadora_intermedia__agacharse__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.7
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_2.png",
+					"lado": "jugadora_intermedia__agacharse__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.13
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_3.png",
+					"lado": "jugadora_intermedia__agacharse__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.4
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_4.png",
+					"lado": "jugadora_intermedia__agacharse__lado_4.png"
+				},
+				"marca": true,
+				"t": 1.63
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_5.png",
+					"lado": "jugadora_intermedia__agacharse__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.1
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_6.png",
+					"lado": "jugadora_intermedia__agacharse__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.8
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__agacharse__frente_7.png",
+					"lado": "jugadora_intermedia__agacharse__lado_7.png"
+				},
+				"marca": false,
+				"t": 3.49
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "SwimForward",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_0.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_1.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.9
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_2.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.8
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_3.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.7
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_4.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_4.png"
+				},
+				"marca": false,
+				"t": 3.6
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_5.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_5.png"
+				},
+				"marca": true,
+				"t": 3.9
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_6.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.49
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__SwimForward__frente_7.png",
+					"lado": "jugadora_intermedia__SwimForward__lado_7.png"
+				},
+				"marca": true,
+				"t": 4.5
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "Walk002",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_0.png",
+					"lado": "jugadora_intermedia__Walk002__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_1.png",
+					"lado": "jugadora_intermedia__Walk002__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.23
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_2.png",
+					"lado": "jugadora_intermedia__Walk002__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.23
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_3.png",
+					"lado": "jugadora_intermedia__Walk002__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.47
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_4.png",
+					"lado": "jugadora_intermedia__Walk002__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.7
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_5.png",
+					"lado": "jugadora_intermedia__Walk002__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.93
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_6.png",
+					"lado": "jugadora_intermedia__Walk002__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.16
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walk002__frente_7.png",
+					"lado": "jugadora_intermedia__Walk002__lado_7.png"
+				},
+				"marca": true,
+				"t": 1.17
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "Running",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_0.png",
+					"lado": "jugadora_intermedia__Running__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_1.png",
+					"lado": "jugadora_intermedia__Running__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.07
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_2.png",
+					"lado": "jugadora_intermedia__Running__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.13
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_3.png",
+					"lado": "jugadora_intermedia__Running__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_4.png",
+					"lado": "jugadora_intermedia__Running__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_5.png",
+					"lado": "jugadora_intermedia__Running__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_6.png",
+					"lado": "jugadora_intermedia__Running__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Running__frente_7.png",
+					"lado": "jugadora_intermedia__Running__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.66
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "Walking",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walking__frente_0.png",
+					"lado": "jugadora_intermedia__Walking__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walking__frente_1.png",
+					"lado": "jugadora_intermedia__Walking__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.21
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walking__frente_2.png",
+					"lado": "jugadora_intermedia__Walking__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.42
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walking__frente_3.png",
+					"lado": "jugadora_intermedia__Walking__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.62
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walking__frente_4.png",
+					"lado": "jugadora_intermedia__Walking__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Walking__frente_5.png",
+					"lado": "jugadora_intermedia__Walking__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.03
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "Dead",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_0.png",
+					"lado": "jugadora_intermedia__Dead__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_1.png",
+					"lado": "jugadora_intermedia__Dead__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_2.png",
+					"lado": "jugadora_intermedia__Dead__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.2
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_3.png",
+					"lado": "jugadora_intermedia__Dead__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.47
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_4.png",
+					"lado": "jugadora_intermedia__Dead__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.8
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_5.png",
+					"lado": "jugadora_intermedia__Dead__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.4
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_6.png",
+					"lado": "jugadora_intermedia__Dead__lado_6.png"
+				},
+				"marca": true,
+				"t": 2.67
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Dead__frente_7.png",
+					"lado": "jugadora_intermedia__Dead__lado_7.png"
+				},
+				"marca": false,
+				"t": 2.99
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "saludo",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_0.png",
+					"lado": "jugadora_intermedia__saludo__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_1.png",
+					"lado": "jugadora_intermedia__saludo__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_2.png",
+					"lado": "jugadora_intermedia__saludo__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_3.png",
+					"lado": "jugadora_intermedia__saludo__lado_3.png"
+				},
+				"marca": true,
+				"t": 0.47
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_4.png",
+					"lado": "jugadora_intermedia__saludo__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_5.png",
+					"lado": "jugadora_intermedia__saludo__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.2
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_6.png",
+					"lado": "jugadora_intermedia__saludo__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.6
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__saludo__frente_7.png",
+					"lado": "jugadora_intermedia__saludo__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.99
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "MageSoellCast002",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_0.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_1.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.44
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_2.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.67
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_3.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.88
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_4.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_4.png"
+				},
+				"marca": true,
+				"t": 1.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_5.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.32
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_6.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.77
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast002__frente_7.png",
+					"lado": "jugadora_intermedia__MageSoellCast002__lado_7.png"
+				},
+				"marca": false,
+				"t": 2.2
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "MageSoellCast003",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast003__frente_0.png",
+					"lado": "jugadora_intermedia__MageSoellCast003__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast003__frente_1.png",
+					"lado": "jugadora_intermedia__MageSoellCast003__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.46
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast003__frente_2.png",
+					"lado": "jugadora_intermedia__MageSoellCast003__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast003__frente_3.png",
+					"lado": "jugadora_intermedia__MageSoellCast003__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.92
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast003__frente_4.png",
+					"lado": "jugadora_intermedia__MageSoellCast003__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.38
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast003__frente_5.png",
+					"lado": "jugadora_intermedia__MageSoellCast003__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.83
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__MageSoellCast003__frente_6.png",
+					"lado": "jugadora_intermedia__MageSoellCast003__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.28
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "ChargedSpellCast001",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__ChargedSpellCast001__frente_0.png",
+					"lado": "jugadora_intermedia__ChargedSpellCast001__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__ChargedSpellCast001__frente_1.png",
+					"lado": "jugadora_intermedia__ChargedSpellCast001__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__ChargedSpellCast001__frente_2.png",
+					"lado": "jugadora_intermedia__ChargedSpellCast001__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.87
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__ChargedSpellCast001__frente_3.png",
+					"lado": "jugadora_intermedia__ChargedSpellCast001__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.73
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__ChargedSpellCast001__frente_4.png",
+					"lado": "jugadora_intermedia__ChargedSpellCast001__lado_4.png"
+				},
+				"marca": false,
+				"t": 2.6
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__ChargedSpellCast001__frente_5.png",
+					"lado": "jugadora_intermedia__ChargedSpellCast001__lado_5.png"
+				},
+				"marca": false,
+				"t": 3.47
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__ChargedSpellCast001__frente_6.png",
+					"lado": "jugadora_intermedia__ChargedSpellCast001__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.32
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "coger_lanzar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__coger_lanzar__frente_0.png",
+					"lado": "jugadora_intermedia__coger_lanzar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__coger_lanzar__frente_1.png",
+					"lado": "jugadora_intermedia__coger_lanzar__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.65
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__coger_lanzar__frente_2.png",
+					"lado": "jugadora_intermedia__coger_lanzar__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.77
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__coger_lanzar__frente_3.png",
+					"lado": "jugadora_intermedia__coger_lanzar__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.3
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__coger_lanzar__frente_4.png",
+					"lado": "jugadora_intermedia__coger_lanzar__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.95
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__coger_lanzar__frente_5.png",
+					"lado": "jugadora_intermedia__coger_lanzar__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.6
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__coger_lanzar__frente_6.png",
+					"lado": "jugadora_intermedia__coger_lanzar__lado_6.png"
+				},
+				"marca": false,
+				"t": 3.24
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "UAL_Romper",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__UAL_Romper__frente_0.png",
+					"lado": "jugadora_intermedia__UAL_Romper__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__UAL_Romper__frente_1.png",
+					"lado": "jugadora_intermedia__UAL_Romper__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__UAL_Romper__frente_2.png",
+					"lado": "jugadora_intermedia__UAL_Romper__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__UAL_Romper__frente_3.png",
+					"lado": "jugadora_intermedia__UAL_Romper__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__UAL_Romper__frente_4.png",
+					"lado": "jugadora_intermedia__UAL_Romper__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__UAL_Romper__frente_5.png",
+					"lado": "jugadora_intermedia__UAL_Romper__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.07
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__UAL_Romper__frente_6.png",
+					"lado": "jugadora_intermedia__UAL_Romper__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.32
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "Mixamo_Voltereta",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Mixamo_Voltereta__frente_0.png",
+					"lado": "jugadora_intermedia__Mixamo_Voltereta__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Mixamo_Voltereta__frente_1.png",
+					"lado": "jugadora_intermedia__Mixamo_Voltereta__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.47
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Mixamo_Voltereta__frente_2.png",
+					"lado": "jugadora_intermedia__Mixamo_Voltereta__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.95
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Mixamo_Voltereta__frente_3.png",
+					"lado": "jugadora_intermedia__Mixamo_Voltereta__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.42
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Mixamo_Voltereta__frente_4.png",
+					"lado": "jugadora_intermedia__Mixamo_Voltereta__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.89
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Mixamo_Voltereta__frente_5.png",
+					"lado": "jugadora_intermedia__Mixamo_Voltereta__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.36
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "cargar_idle",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__cargar_idle__frente_0.png",
+					"lado": "jugadora_intermedia__cargar_idle__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__cargar_idle__frente_1.png",
+					"lado": "jugadora_intermedia__cargar_idle__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__cargar_idle__frente_2.png",
+					"lado": "jugadora_intermedia__cargar_idle__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.59
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__cargar_idle__frente_3.png",
+					"lado": "jugadora_intermedia__cargar_idle__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.19
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__cargar_idle__frente_4.png",
+					"lado": "jugadora_intermedia__cargar_idle__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.78
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__cargar_idle__frente_5.png",
+					"lado": "jugadora_intermedia__cargar_idle__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.37
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__cargar_idle__frente_6.png",
+					"lado": "jugadora_intermedia__cargar_idle__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.96
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "Idle",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Idle__frente_0.png",
+					"lado": "jugadora_intermedia__Idle__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Idle__frente_1.png",
+					"lado": "jugadora_intermedia__Idle__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.38
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Idle__frente_2.png",
+					"lado": "jugadora_intermedia__Idle__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.75
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Idle__frente_3.png",
+					"lado": "jugadora_intermedia__Idle__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.13
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Idle__frente_4.png",
+					"lado": "jugadora_intermedia__Idle__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.5
+			},
+			{
+				"archivos": {
+					"frente": "jugadora_intermedia__Idle__frente_5.png",
+					"lado": "jugadora_intermedia__Idle__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.87
+			}
+		],
+		"id": "jugadora_intermedia"
+	},
+	{
+		"clip": "Drowning",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_0.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_1.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_2.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.64
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_3.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_3.png"
+				},
+				"marca": true,
+				"t": 0.67
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_4.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.28
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_5.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.92
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_6.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.56
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Drowning__frente_7.png",
+					"lado": "goblin_warrior_chibi__Drowning__lado_7.png"
+				},
+				"marca": false,
+				"t": 3.19
+			}
+		],
+		"id": "goblin_warrior_chibi"
+	},
+	{
+		"clip": "Empujado",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_0.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_1.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.03
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_2.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.3
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_3.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_4.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.77
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_5.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.9
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_6.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Empujado__frente_7.png",
+					"lado": "goblin_warrior_chibi__Empujado__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.49
+			}
+		],
+		"id": "goblin_warrior_chibi"
+	},
+	{
+		"clip": "LeftSlash",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_0.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_1.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_2.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.64
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_3.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_4.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.28
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_5.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.92
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_6.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.57
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__LeftSlash__frente_7.png",
+					"lado": "goblin_warrior_chibi__LeftSlash__lado_7.png"
+				},
+				"marca": false,
+				"t": 3.2
+			}
+		],
+		"id": "goblin_warrior_chibi"
+	},
+	{
+		"clip": "ManoQuemada",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_0.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_1.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.23
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_2.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.24
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_3.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.48
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_4.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.72
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_5.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.96
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_6.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_6.png"
+				},
+				"marca": true,
+				"t": 0.97
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__ManoQuemada__frente_7.png",
+					"lado": "goblin_warrior_chibi__ManoQuemada__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.19
+			}
+		],
+		"id": "goblin_warrior_chibi"
+	},
+	{
+		"clip": "Levantarse",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_0.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_1.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.24
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_2.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.47
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_3.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_3.png"
+				},
+				"marca": true,
+				"t": 0.63
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_4.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.71
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_5.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_5.png"
+				},
+				"marca": true,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_6.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.94
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Levantarse__frente_7.png",
+					"lado": "goblin_warrior_chibi__Levantarse__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.17
+			}
+		],
+		"id": "goblin_warrior_chibi"
+	},
+	{
+		"clip": "Walk002",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Walk002__frente_0.png",
+					"lado": "goblin_warrior_chibi__Walk002__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Walk002__frente_1.png",
+					"lado": "goblin_warrior_chibi__Walk002__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Walk002__frente_2.png",
+					"lado": "goblin_warrior_chibi__Walk002__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Walk002__frente_3.png",
+					"lado": "goblin_warrior_chibi__Walk002__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Walk002__frente_4.png",
+					"lado": "goblin_warrior_chibi__Walk002__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Walk002__frente_5.png",
+					"lado": "goblin_warrior_chibi__Walk002__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.07
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__Walk002__frente_6.png",
+					"lado": "goblin_warrior_chibi__Walk002__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.32
+			}
+		],
+		"id": "goblin_warrior_chibi"
+	},
+	{
+		"clip": "SlapReaction",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__SlapReaction__frente_0.png",
+					"lado": "goblin_warrior_chibi__SlapReaction__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__SlapReaction__frente_1.png",
+					"lado": "goblin_warrior_chibi__SlapReaction__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.97
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__SlapReaction__frente_2.png",
+					"lado": "goblin_warrior_chibi__SlapReaction__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.93
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__SlapReaction__frente_3.png",
+					"lado": "goblin_warrior_chibi__SlapReaction__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.9
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__SlapReaction__frente_4.png",
+					"lado": "goblin_warrior_chibi__SlapReaction__lado_4.png"
+				},
+				"marca": false,
+				"t": 3.87
+			},
+			{
+				"archivos": {
+					"frente": "goblin_warrior_chibi__SlapReaction__frente_5.png",
+					"lado": "goblin_warrior_chibi__SlapReaction__lado_5.png"
+				},
+				"marca": false,
+				"t": 4.82
+			}
+		],
+		"id": "goblin_warrior_chibi"
+	},
+	{
+		"clip": "Dead",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_0.png",
+					"lado": "goblin_archer_chibi__Dead__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_1.png",
+					"lado": "goblin_archer_chibi__Dead__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_2.png",
+					"lado": "goblin_archer_chibi__Dead__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_3.png",
+					"lado": "goblin_archer_chibi__Dead__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.47
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_4.png",
+					"lado": "goblin_archer_chibi__Dead__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.8
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_5.png",
+					"lado": "goblin_archer_chibi__Dead__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_6.png",
+					"lado": "goblin_archer_chibi__Dead__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.99
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__Dead__frente_7.png",
+					"lado": "goblin_archer_chibi__Dead__lado_7.png"
+				},
+				"marca": true,
+				"t": 3.0
+			}
+		],
+		"id": "goblin_archer_chibi"
+	},
+	{
+		"clip": "ArcheryShot",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_0.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_1.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_2.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.1
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_3.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_4.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_4.png"
+				},
+				"marca": false,
+				"t": 3.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_5.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_5.png"
+				},
+				"marca": false,
+				"t": 4.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_archer_chibi__ArcheryShot__frente_6.png",
+					"lado": "goblin_archer_chibi__ArcheryShot__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.99
+			}
+		],
+		"id": "goblin_archer_chibi"
+	},
+	{
+		"clip": "PunaladaDoble",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_0.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_1.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_2.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.3
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_3.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_4.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.43
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_5.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_6.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__PunaladaDoble__frente_7.png",
+					"lado": "goblin_asesino__PunaladaDoble__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.99
+			}
+		],
+		"id": "goblin_asesino"
+	},
+	{
+		"clip": "walk",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_0.png",
+					"lado": "goblin_asesino__walk__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_1.png",
+					"lado": "goblin_asesino__walk__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_2.png",
+					"lado": "goblin_asesino__walk__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.22
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_3.png",
+					"lado": "goblin_asesino__walk__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.44
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_4.png",
+					"lado": "goblin_asesino__walk__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_5.png",
+					"lado": "goblin_asesino__walk__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.66
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_6.png",
+					"lado": "goblin_asesino__walk__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.88
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__walk__frente_7.png",
+					"lado": "goblin_asesino__walk__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.09
+			}
+		],
+		"id": "goblin_asesino"
+	},
+	{
+		"clip": "paso_lado",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_asesino__paso_lado__frente_0.png",
+					"lado": "goblin_asesino__paso_lado__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__paso_lado__frente_1.png",
+					"lado": "goblin_asesino__paso_lado__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.25
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__paso_lado__frente_2.png",
+					"lado": "goblin_asesino__paso_lado__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.37
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__paso_lado__frente_3.png",
+					"lado": "goblin_asesino__paso_lado__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.51
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__paso_lado__frente_4.png",
+					"lado": "goblin_asesino__paso_lado__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.76
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__paso_lado__frente_5.png",
+					"lado": "goblin_asesino__paso_lado__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.01
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__paso_lado__frente_6.png",
+					"lado": "goblin_asesino__paso_lado__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.26
+			}
+		],
+		"id": "goblin_asesino"
+	},
+	{
+		"clip": "AtaqueDoble",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_0.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_1.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_2.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.3
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_3.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_4.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_5.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_5.png"
+				},
+				"marca": true,
+				"t": 0.67
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_6.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__AtaqueDoble__frente_7.png",
+					"lado": "goblin_asesino__AtaqueDoble__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.99
+			}
+		],
+		"id": "goblin_asesino"
+	},
+	{
+		"clip": "guardia",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_asesino__guardia__frente_0.png",
+					"lado": "goblin_asesino__guardia__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__guardia__frente_1.png",
+					"lado": "goblin_asesino__guardia__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.59
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__guardia__frente_2.png",
+					"lado": "goblin_asesino__guardia__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.19
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__guardia__frente_3.png",
+					"lado": "goblin_asesino__guardia__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.47
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__guardia__frente_4.png",
+					"lado": "goblin_asesino__guardia__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.78
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__guardia__frente_5.png",
+					"lado": "goblin_asesino__guardia__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.37
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__guardia__frente_6.png",
+					"lado": "goblin_asesino__guardia__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.96
+			}
+		],
+		"id": "goblin_asesino"
+	},
+	{
+		"clip": "drowning",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_0.png",
+					"lado": "goblin_asesino__drowning__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_1.png",
+					"lado": "goblin_asesino__drowning__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_2.png",
+					"lado": "goblin_asesino__drowning__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.57
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_3.png",
+					"lado": "goblin_asesino__drowning__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.64
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_4.png",
+					"lado": "goblin_asesino__drowning__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.28
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_5.png",
+					"lado": "goblin_asesino__drowning__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.92
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_6.png",
+					"lado": "goblin_asesino__drowning__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.56
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__drowning__frente_7.png",
+					"lado": "goblin_asesino__drowning__lado_7.png"
+				},
+				"marca": false,
+				"t": 3.19
+			}
+		],
+		"id": "goblin_asesino"
+	},
+	{
+		"clip": "run",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_asesino__run__frente_0.png",
+					"lado": "goblin_asesino__run__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__run__frente_1.png",
+					"lado": "goblin_asesino__run__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.13
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__run__frente_2.png",
+					"lado": "goblin_asesino__run__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.25
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__run__frente_3.png",
+					"lado": "goblin_asesino__run__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.38
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__run__frente_4.png",
+					"lado": "goblin_asesino__run__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.51
+			},
+			{
+				"archivos": {
+					"frente": "goblin_asesino__run__frente_5.png",
+					"lado": "goblin_asesino__run__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.62
+			}
+		],
+		"id": "goblin_asesino"
+	},
+	{
+		"clip": "clavar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_0.png",
+					"lado": "goblin_chaman__clavar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_1.png",
+					"lado": "goblin_chaman__clavar__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_2.png",
+					"lado": "goblin_chaman__clavar__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.3
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_3.png",
+					"lado": "goblin_chaman__clavar__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_4.png",
+					"lado": "goblin_chaman__clavar__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_5.png",
+					"lado": "goblin_chaman__clavar__lado_5.png"
+				},
+				"marca": true,
+				"t": 0.6
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_6.png",
+					"lado": "goblin_chaman__clavar__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__clavar__frente_7.png",
+					"lado": "goblin_chaman__clavar__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.99
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "trazar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_0.png",
+					"lado": "goblin_chaman__trazar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_1.png",
+					"lado": "goblin_chaman__trazar__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.5
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_2.png",
+					"lado": "goblin_chaman__trazar__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_3.png",
+					"lado": "goblin_chaman__trazar__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.5
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_4.png",
+					"lado": "goblin_chaman__trazar__lado_4.png"
+				},
+				"marca": true,
+				"t": 1.97
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_5.png",
+					"lado": "goblin_chaman__trazar__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_6.png",
+					"lado": "goblin_chaman__trazar__lado_6.png"
+				},
+				"marca": true,
+				"t": 2.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__trazar__frente_7.png",
+					"lado": "goblin_chaman__trazar__lado_7.png"
+				},
+				"marca": false,
+				"t": 2.49
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "lanzar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_0.png",
+					"lado": "goblin_chaman__lanzar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_1.png",
+					"lado": "goblin_chaman__lanzar__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.22
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_2.png",
+					"lado": "goblin_chaman__lanzar__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.37
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_3.png",
+					"lado": "goblin_chaman__lanzar__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.44
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_4.png",
+					"lado": "goblin_chaman__lanzar__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_5.png",
+					"lado": "goblin_chaman__lanzar__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.66
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_6.png",
+					"lado": "goblin_chaman__lanzar__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.88
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__lanzar__frente_7.png",
+					"lado": "goblin_chaman__lanzar__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.09
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "ManoQuemada",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_0.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_1.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_2.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.24
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_3.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.48
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_4.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.72
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_5.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.96
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__ManoQuemada__frente_6.png",
+					"lado": "goblin_chaman__ManoQuemada__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.19
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "Running",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_0.png",
+					"lado": "goblin_chaman__Running__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_1.png",
+					"lado": "goblin_chaman__Running__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.12
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_2.png",
+					"lado": "goblin_chaman__Running__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.24
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_3.png",
+					"lado": "goblin_chaman__Running__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.36
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_4.png",
+					"lado": "goblin_chaman__Running__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_5.png",
+					"lado": "goblin_chaman__Running__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.48
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_6.png",
+					"lado": "goblin_chaman__Running__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.59
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Running__frente_7.png",
+					"lado": "goblin_chaman__Running__lado_7.png"
+				},
+				"marca": true,
+				"t": 0.6
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "Scheming_Hand_Rub",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_0.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_1.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.66
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_2.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.32
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_3.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.7
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_4.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.98
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_5.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.64
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_6.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_6.png"
+				},
+				"marca": true,
+				"t": 2.67
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Scheming_Hand_Rub__frente_7.png",
+					"lado": "goblin_chaman__Scheming_Hand_Rub__lado_7.png"
+				},
+				"marca": false,
+				"t": 3.29
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "Talk_with_Left_Hand_on_Hip",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Talk_with_Left_Hand_on_Hip__frente_0.png",
+					"lado": "goblin_chaman__Talk_with_Left_Hand_on_Hip__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Talk_with_Left_Hand_on_Hip__frente_1.png",
+					"lado": "goblin_chaman__Talk_with_Left_Hand_on_Hip__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.03
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Talk_with_Left_Hand_on_Hip__frente_2.png",
+					"lado": "goblin_chaman__Talk_with_Left_Hand_on_Hip__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.1
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Talk_with_Left_Hand_on_Hip__frente_3.png",
+					"lado": "goblin_chaman__Talk_with_Left_Hand_on_Hip__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.07
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Talk_with_Left_Hand_on_Hip__frente_4.png",
+					"lado": "goblin_chaman__Talk_with_Left_Hand_on_Hip__lado_4.png"
+				},
+				"marca": false,
+				"t": 3.1
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Talk_with_Left_Hand_on_Hip__frente_5.png",
+					"lado": "goblin_chaman__Talk_with_Left_Hand_on_Hip__lado_5.png"
+				},
+				"marca": false,
+				"t": 4.13
+			},
+			{
+				"archivos": {
+					"frente": "goblin_chaman__Talk_with_Left_Hand_on_Hip__frente_6.png",
+					"lado": "goblin_chaman__Talk_with_Left_Hand_on_Hip__lado_6.png"
+				},
+				"marca": false,
+				"t": 5.16
+			}
+		],
+		"id": "goblin_chaman"
+	},
+	{
+		"clip": "attack",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "golem_piedra__attack__frente_0.png",
+					"lado": "golem_piedra__attack__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__attack__frente_1.png",
+					"lado": "golem_piedra__attack__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.54
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__attack__frente_2.png",
+					"lado": "golem_piedra__attack__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.08
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__attack__frente_3.png",
+					"lado": "golem_piedra__attack__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.43
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__attack__frente_4.png",
+					"lado": "golem_piedra__attack__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.62
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__attack__frente_5.png",
+					"lado": "golem_piedra__attack__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.16
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__attack__frente_6.png",
+					"lado": "golem_piedra__attack__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.69
+			}
+		],
+		"id": "golem_piedra"
+	},
+	{
+		"clip": "hit",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_0.png",
+					"lado": "golem_piedra__hit__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_1.png",
+					"lado": "golem_piedra__hit__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.14
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_2.png",
+					"lado": "golem_piedra__hit__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.28
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_3.png",
+					"lado": "golem_piedra__hit__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.42
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_4.png",
+					"lado": "golem_piedra__hit__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.56
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__hit__frente_5.png",
+					"lado": "golem_piedra__hit__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.69
+			}
+		],
+		"id": "golem_piedra"
+	},
+	{
+		"clip": "levantarse",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_0.png",
+					"lado": "golem_piedra__levantarse__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_1.png",
+					"lado": "golem_piedra__levantarse__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.92
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_2.png",
+					"lado": "golem_piedra__levantarse__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.7
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_3.png",
+					"lado": "golem_piedra__levantarse__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.84
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_4.png",
+					"lado": "golem_piedra__levantarse__lado_4.png"
+				},
+				"marca": false,
+				"t": 2.76
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_5.png",
+					"lado": "golem_piedra__levantarse__lado_5.png"
+				},
+				"marca": false,
+				"t": 3.68
+			},
+			{
+				"archivos": {
+					"frente": "golem_piedra__levantarse__frente_6.png",
+					"lado": "golem_piedra__levantarse__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.59
+			}
+		],
+		"id": "golem_piedra"
+	},
+	{
+		"clip": "attack",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_0.png",
+					"lado": "elemental_bosque__attack__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_1.png",
+					"lado": "elemental_bosque__attack__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.61
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_2.png",
+					"lado": "elemental_bosque__attack__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.63
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_3.png",
+					"lado": "elemental_bosque__attack__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.03
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_4.png",
+					"lado": "elemental_bosque__attack__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.22
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_5.png",
+					"lado": "elemental_bosque__attack__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.83
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_6.png",
+					"lado": "elemental_bosque__attack__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.43
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__attack__frente_7.png",
+					"lado": "elemental_bosque__attack__lado_7.png"
+				},
+				"marca": false,
+				"t": 3.03
+			}
+		],
+		"id": "elemental_bosque"
+	},
+	{
+		"clip": "cast",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "elemental_bosque__cast__frente_0.png",
+					"lado": "elemental_bosque__cast__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__cast__frente_1.png",
+					"lado": "elemental_bosque__cast__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.54
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__cast__frente_2.png",
+					"lado": "elemental_bosque__cast__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.03
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__cast__frente_3.png",
+					"lado": "elemental_bosque__cast__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.08
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__cast__frente_4.png",
+					"lado": "elemental_bosque__cast__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.62
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__cast__frente_5.png",
+					"lado": "elemental_bosque__cast__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.17
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__cast__frente_6.png",
+					"lado": "elemental_bosque__cast__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.7
+			}
+		],
+		"id": "elemental_bosque"
+	},
+	{
+		"clip": "walking",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_0.png",
+					"lado": "elemental_bosque__walking__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_1.png",
+					"lado": "elemental_bosque__walking__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.1
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_2.png",
+					"lado": "elemental_bosque__walking__lado_2.png"
+				},
+				"marca": false,
+				"t": 2.2
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_3.png",
+					"lado": "elemental_bosque__walking__lado_3.png"
+				},
+				"marca": false,
+				"t": 3.3
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_4.png",
+					"lado": "elemental_bosque__walking__lado_4.png"
+				},
+				"marca": true,
+				"t": 4.03
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_5.png",
+					"lado": "elemental_bosque__walking__lado_5.png"
+				},
+				"marca": false,
+				"t": 4.4
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_6.png",
+					"lado": "elemental_bosque__walking__lado_6.png"
+				},
+				"marca": true,
+				"t": 5.37
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__walking__frente_7.png",
+					"lado": "elemental_bosque__walking__lado_7.png"
+				},
+				"marca": false,
+				"t": 5.49
+			}
+		],
+		"id": "elemental_bosque"
+	},
+	{
+		"clip": "hit_fire",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "elemental_bosque__hit_fire__frente_0.png",
+					"lado": "elemental_bosque__hit_fire__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__hit_fire__frente_1.png",
+					"lado": "elemental_bosque__hit_fire__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.94
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__hit_fire__frente_2.png",
+					"lado": "elemental_bosque__hit_fire__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.88
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__hit_fire__frente_3.png",
+					"lado": "elemental_bosque__hit_fire__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.83
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__hit_fire__frente_4.png",
+					"lado": "elemental_bosque__hit_fire__lado_4.png"
+				},
+				"marca": false,
+				"t": 3.77
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__hit_fire__frente_5.png",
+					"lado": "elemental_bosque__hit_fire__lado_5.png"
+				},
+				"marca": false,
+				"t": 4.7
+			},
+			{
+				"archivos": {
+					"frente": "elemental_bosque__hit_fire__frente_6.png",
+					"lado": "elemental_bosque__hit_fire__lado_6.png"
+				},
+				"marca": true,
+				"t": 4.7
+			}
+		],
+		"id": "elemental_bosque"
+	},
+	{
+		"clip": "dig",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_base__dig__frente_0.png",
+					"lado": "goblin_base__dig__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__dig__frente_1.png",
+					"lado": "goblin_base__dig__lado_1.png"
+				},
+				"marca": false,
+				"t": 3.28
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__dig__frente_2.png",
+					"lado": "goblin_base__dig__lado_2.png"
+				},
+				"marca": false,
+				"t": 6.55
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__dig__frente_3.png",
+					"lado": "goblin_base__dig__lado_3.png"
+				},
+				"marca": true,
+				"t": 9.5
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__dig__frente_4.png",
+					"lado": "goblin_base__dig__lado_4.png"
+				},
+				"marca": false,
+				"t": 9.82
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__dig__frente_5.png",
+					"lado": "goblin_base__dig__lado_5.png"
+				},
+				"marca": false,
+				"t": 13.1
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__dig__frente_6.png",
+					"lado": "goblin_base__dig__lado_6.png"
+				},
+				"marca": false,
+				"t": 16.36
+			}
+		],
+		"id": "goblin_base"
+	},
+	{
+		"clip": "chop",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_0.png",
+					"lado": "goblin_base__chop__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_1.png",
+					"lado": "goblin_base__chop__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.32
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_2.png",
+					"lado": "goblin_base__chop__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.77
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_3.png",
+					"lado": "goblin_base__chop__lado_3.png"
+				},
+				"marca": true,
+				"t": 2.2
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_4.png",
+					"lado": "goblin_base__chop__lado_4.png"
+				},
+				"marca": false,
+				"t": 2.63
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_5.png",
+					"lado": "goblin_base__chop__lado_5.png"
+				},
+				"marca": false,
+				"t": 3.95
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_6.png",
+					"lado": "goblin_base__chop__lado_6.png"
+				},
+				"marca": false,
+				"t": 5.27
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__chop__frente_7.png",
+					"lado": "goblin_base__chop__lado_7.png"
+				},
+				"marca": false,
+				"t": 6.57
+			}
+		],
+		"id": "goblin_base"
+	},
+	{
+		"clip": "hablar",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_0.png",
+					"lado": "goblin_base__hablar__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_1.png",
+					"lado": "goblin_base__hablar__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.99
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_2.png",
+					"lado": "goblin_base__hablar__lado_2.png"
+				},
+				"marca": false,
+				"t": 3.98
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_3.png",
+					"lado": "goblin_base__hablar__lado_3.png"
+				},
+				"marca": false,
+				"t": 5.97
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_4.png",
+					"lado": "goblin_base__hablar__lado_4.png"
+				},
+				"marca": false,
+				"t": 7.97
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_5.png",
+					"lado": "goblin_base__hablar__lado_5.png"
+				},
+				"marca": false,
+				"t": 9.95
+			},
+			{
+				"archivos": {
+					"frente": "goblin_base__hablar__frente_6.png",
+					"lado": "goblin_base__hablar__lado_6.png"
+				},
+				"marca": true,
+				"t": 9.96
+			}
+		],
+		"id": "goblin_base"
+	},
+	{
+		"clip": "Idle",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "ranger_human__Idle__frente_0.png",
+					"lado": "ranger_human__Idle__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "ranger_human__Idle__frente_1.png",
+					"lado": "ranger_human__Idle__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.6
+			},
+			{
+				"archivos": {
+					"frente": "ranger_human__Idle__frente_2.png",
+					"lado": "ranger_human__Idle__lado_2.png"
+				},
+				"marca": false,
+				"t": 3.2
+			},
+			{
+				"archivos": {
+					"frente": "ranger_human__Idle__frente_3.png",
+					"lado": "ranger_human__Idle__lado_3.png"
+				},
+				"marca": true,
+				"t": 3.57
+			},
+			{
+				"archivos": {
+					"frente": "ranger_human__Idle__frente_4.png",
+					"lado": "ranger_human__Idle__lado_4.png"
+				},
+				"marca": false,
+				"t": 4.8
+			},
+			{
+				"archivos": {
+					"frente": "ranger_human__Idle__frente_5.png",
+					"lado": "ranger_human__Idle__lado_5.png"
+				},
+				"marca": false,
+				"t": 6.4
+			},
+			{
+				"archivos": {
+					"frente": "ranger_human__Idle__frente_6.png",
+					"lado": "ranger_human__Idle__lado_6.png"
+				},
+				"marca": false,
+				"t": 7.99
+			}
+		],
+		"id": "ranger_human"
+	},
+	{
+		"clip": "charged_spell_cast_001",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_0.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_1.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.54
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_2.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_2.png"
+				},
+				"marca": true,
+				"t": 1.07
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_3.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.08
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_4.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.62
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_5.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_5.png"
+				},
+				"marca": false,
+				"t": 2.17
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__charged_spell_cast_001__frente_6.png",
+					"lado": "grandmaster__charged_spell_cast_001__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.7
+			}
+		],
+		"id": "grandmaster"
+	},
+	{
+		"clip": "walking",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "grandmaster__walking__frente_0.png",
+					"lado": "grandmaster__walking__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__walking__frente_1.png",
+					"lado": "grandmaster__walking__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.21
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__walking__frente_2.png",
+					"lado": "grandmaster__walking__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.42
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__walking__frente_3.png",
+					"lado": "grandmaster__walking__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.62
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__walking__frente_4.png",
+					"lado": "grandmaster__walking__lado_4.png"
+				},
+				"marca": true,
+				"t": 0.73
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__walking__frente_5.png",
+					"lado": "grandmaster__walking__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "grandmaster__walking__frente_6.png",
+					"lado": "grandmaster__walking__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.03
+			}
+		],
+		"id": "grandmaster"
+	},
+	{
+		"clip": "Running",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_0.png",
+					"lado": "pedro_chosco__Running__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_1.png",
+					"lado": "pedro_chosco__Running__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.13
+			},
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_2.png",
+					"lado": "pedro_chosco__Running__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.25
+			},
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_3.png",
+					"lado": "pedro_chosco__Running__lado_3.png"
+				},
+				"marca": true,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_4.png",
+					"lado": "pedro_chosco__Running__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.38
+			},
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_5.png",
+					"lado": "pedro_chosco__Running__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.51
+			},
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_6.png",
+					"lado": "pedro_chosco__Running__lado_6.png"
+				},
+				"marca": true,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "pedro_chosco__Running__frente_7.png",
+					"lado": "pedro_chosco__Running__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.62
+			}
+		],
+		"id": "pedro_chosco"
+	},
+	{
+		"clip": "Walking_Woman",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "moura_viajera__Walking_Woman__frente_0.png",
+					"lado": "moura_viajera__Walking_Woman__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Walking_Woman__frente_1.png",
+					"lado": "moura_viajera__Walking_Woman__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.19
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Walking_Woman__frente_2.png",
+					"lado": "moura_viajera__Walking_Woman__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.39
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Walking_Woman__frente_3.png",
+					"lado": "moura_viajera__Walking_Woman__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.58
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Walking_Woman__frente_4.png",
+					"lado": "moura_viajera__Walking_Woman__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.77
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Walking_Woman__frente_5.png",
+					"lado": "moura_viajera__Walking_Woman__lado_5.png"
+				},
+				"marca": true,
+				"t": 0.9
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Walking_Woman__frente_6.png",
+					"lado": "moura_viajera__Walking_Woman__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.96
+			}
+		],
+		"id": "moura_viajera"
+	},
+	{
+		"clip": "Talk_with_Left_Hand_Raised",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_0.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_1.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_2.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.93
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_3.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.85
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_4.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_4.png"
+				},
+				"marca": false,
+				"t": 2.78
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_5.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_5.png"
+				},
+				"marca": false,
+				"t": 3.71
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_6.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.62
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Talk_with_Left_Hand_Raised__frente_7.png",
+					"lado": "moura_viajera__Talk_with_Left_Hand_Raised__lado_7.png"
+				},
+				"marca": true,
+				"t": 4.63
+			}
+		],
+		"id": "moura_viajera"
+	},
+	{
+		"clip": "Idle",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "moura_viajera__Idle__frente_0.png",
+					"lado": "moura_viajera__Idle__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Idle__frente_1.png",
+					"lado": "moura_viajera__Idle__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.8
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Idle__frente_2.png",
+					"lado": "moura_viajera__Idle__lado_2.png"
+				},
+				"marca": false,
+				"t": 1.6
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Idle__frente_3.png",
+					"lado": "moura_viajera__Idle__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.4
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Idle__frente_4.png",
+					"lado": "moura_viajera__Idle__lado_4.png"
+				},
+				"marca": true,
+				"t": 2.47
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Idle__frente_5.png",
+					"lado": "moura_viajera__Idle__lado_5.png"
+				},
+				"marca": false,
+				"t": 3.2
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Idle__frente_6.png",
+					"lado": "moura_viajera__Idle__lado_6.png"
+				},
+				"marca": false,
+				"t": 3.99
+			}
+		],
+		"id": "moura_viajera"
+	},
+	{
+		"clip": "Running",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_0.png",
+					"lado": "moura_viajera__Running__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_1.png",
+					"lado": "moura_viajera__Running__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.1
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_2.png",
+					"lado": "moura_viajera__Running__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.13
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_3.png",
+					"lado": "moura_viajera__Running__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.25
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_4.png",
+					"lado": "moura_viajera__Running__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.38
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_5.png",
+					"lado": "moura_viajera__Running__lado_5.png"
+				},
+				"marca": true,
+				"t": 0.43
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_6.png",
+					"lado": "moura_viajera__Running__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.51
+			},
+			{
+				"archivos": {
+					"frente": "moura_viajera__Running__frente_7.png",
+					"lado": "moura_viajera__Running__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.62
+			}
+		],
+		"id": "moura_viajera"
+	},
+	{
+		"clip": "Double_Combo_Attack",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_0.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_1.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.57
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_2.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.83
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_3.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_3.png"
+				},
+				"marca": false,
+				"t": 1.13
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_4.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_4.png"
+				},
+				"marca": true,
+				"t": 1.5
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_5.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.7
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_6.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_6.png"
+				},
+				"marca": false,
+				"t": 2.27
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Double_Combo_Attack__frente_7.png",
+					"lado": "inquisidor__Double_Combo_Attack__lado_7.png"
+				},
+				"marca": false,
+				"t": 2.82
+			}
+		],
+		"id": "inquisidor"
+	},
+	{
+		"clip": "Running",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_0.png",
+					"lado": "inquisidor__Running__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_1.png",
+					"lado": "inquisidor__Running__lado_1.png"
+				},
+				"marca": true,
+				"t": 0.07
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_2.png",
+					"lado": "inquisidor__Running__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.13
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_3.png",
+					"lado": "inquisidor__Running__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.25
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_4.png",
+					"lado": "inquisidor__Running__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.38
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_5.png",
+					"lado": "inquisidor__Running__lado_5.png"
+				},
+				"marca": true,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_6.png",
+					"lado": "inquisidor__Running__lado_6.png"
+				},
+				"marca": false,
+				"t": 0.51
+			},
+			{
+				"archivos": {
+					"frente": "inquisidor__Running__frente_7.png",
+					"lado": "inquisidor__Running__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.62
+			}
+		],
+		"id": "inquisidor"
+	},
+	{
+		"clip": "CollectObject",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_0.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_1.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_1.png"
+				},
+				"marca": false,
+				"t": 1.2
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_2.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_2.png"
+				},
+				"marca": true,
+				"t": 2.2
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_3.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_3.png"
+				},
+				"marca": false,
+				"t": 2.4
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_4.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_4.png"
+				},
+				"marca": true,
+				"t": 3.1
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_5.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_5.png"
+				},
+				"marca": false,
+				"t": 3.6
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_6.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_6.png"
+				},
+				"marca": false,
+				"t": 4.8
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__CollectObject__frente_7.png",
+					"lado": "santa_compana_cruz__CollectObject__lado_7.png"
+				},
+				"marca": false,
+				"t": 5.99
+			}
+		],
+		"id": "santa_compana_cruz"
+	},
+	{
+		"clip": "RollDodge",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_0.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_1.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.37
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_2.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.73
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_3.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_3.png"
+				},
+				"marca": true,
+				"t": 1.1
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_4.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_4.png"
+				},
+				"marca": false,
+				"t": 1.1
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_5.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_5.png"
+				},
+				"marca": false,
+				"t": 1.47
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_6.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_6.png"
+				},
+				"marca": true,
+				"t": 1.47
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__RollDodge__frente_7.png",
+					"lado": "santa_compana_cruz__RollDodge__lado_7.png"
+				},
+				"marca": false,
+				"t": 1.82
+			}
+		],
+		"id": "santa_compana_cruz"
+	},
+	{
+		"clip": "Running",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_0.png",
+					"lado": "santa_compana_cruz__Running__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_1.png",
+					"lado": "santa_compana_cruz__Running__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.13
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_2.png",
+					"lado": "santa_compana_cruz__Running__lado_2.png"
+				},
+				"marca": false,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_3.png",
+					"lado": "santa_compana_cruz__Running__lado_3.png"
+				},
+				"marca": true,
+				"t": 0.27
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_4.png",
+					"lado": "santa_compana_cruz__Running__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.4
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_5.png",
+					"lado": "santa_compana_cruz__Running__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.53
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_6.png",
+					"lado": "santa_compana_cruz__Running__lado_6.png"
+				},
+				"marca": true,
+				"t": 0.57
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Running__frente_7.png",
+					"lado": "santa_compana_cruz__Running__lado_7.png"
+				},
+				"marca": false,
+				"t": 0.66
+			}
+		],
+		"id": "santa_compana_cruz"
+	},
+	{
+		"clip": "Walking",
+		"fotos": [
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Walking__frente_0.png",
+					"lado": "santa_compana_cruz__Walking__lado_0.png"
+				},
+				"marca": false,
+				"t": 0.0
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Walking__frente_1.png",
+					"lado": "santa_compana_cruz__Walking__lado_1.png"
+				},
+				"marca": false,
+				"t": 0.22
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Walking__frente_2.png",
+					"lado": "santa_compana_cruz__Walking__lado_2.png"
+				},
+				"marca": true,
+				"t": 0.37
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Walking__frente_3.png",
+					"lado": "santa_compana_cruz__Walking__lado_3.png"
+				},
+				"marca": false,
+				"t": 0.43
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Walking__frente_4.png",
+					"lado": "santa_compana_cruz__Walking__lado_4.png"
+				},
+				"marca": false,
+				"t": 0.65
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Walking__frente_5.png",
+					"lado": "santa_compana_cruz__Walking__lado_5.png"
+				},
+				"marca": false,
+				"t": 0.87
+			},
+			{
+				"archivos": {
+					"frente": "santa_compana_cruz__Walking__frente_6.png",
+					"lado": "santa_compana_cruz__Walking__lado_6.png"
+				},
+				"marca": false,
+				"t": 1.07
+			}
+		],
+		"id": "santa_compana_cruz"
+	}
+]

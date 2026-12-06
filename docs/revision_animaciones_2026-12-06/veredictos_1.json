@@ -1,0 +1,191 @@
+[
+ {
+  "id": "elemental_bosque",
+  "clip": "cast",
+  "veredicto": "bien",
+  "instante": 1.03,
+  "problema": "Agacharse con brazos abajo (1.03 s) y erguirse con los brazos al cielo (2.17 s) se lee bien; rodillas y codos doblan hacia el lado correcto y el bucle cierra (0.00 ≈ 2.70 s). Solo en la vista de lado a 0.54 s la columna hace un pequeño zigzag, poco visible bajo el follaje.",
+  "arreglo": "Nada obligatorio; si acaso suavizar la columna a 0.54 s.",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "goblin_archer_chibi",
+  "clip": "ArcheryShot",
+  "veredicto": "mejorable",
+  "instante": 1.0,
+  "problema": "El tiro (coger flecha a 2.00 s, tensar 3.00-4.00 s) se entiende y el bucle cierra. Pero de 0.00 a 1.10 s la mano derecha está levantada con los dedos abiertos junto a la cara sin hacer nada, y en la vista de lado a 1.00 s el hueso de la cabeza se dobla en gancho y asoma una mancha verde (mano) atravesando la capucha.",
+  "arreglo": "Bajar la mano derecha en la espera inicial (pose de descanso junto al cuerpo) y evitar que entre en la capucha a 1.00 s.",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "goblin_asesino",
+  "clip": "drowning",
+  "veredicto": "mejorable",
+  "instante": 0.4,
+  "problema": "Es un pataleo de pie con rodillas altas: las rodillas doblan bien (no hay rodilla al revés) y los muslos hacia atrás son la patada. Lo que falla es que las dagas siguen en las manos y en 0.40-0.57 s y 1.28-1.92 s la hoja de la daga izquierda cruza la cara y el gorro en ambas vistas. Además, con los pies en el suelo se lee más como baile que como ahogarse.",
+  "arreglo": "Abrir los brazos (más separación de la cabeza) o esconder las dagas durante el ahogamiento; hundir la raíz si el juego no la baja ya.",
+  "avisos_falsos": "Rodilla derecha/izquierda doblada al revés (es flexión normal); muslos muy hacia atrás (patada); codo izquierdo de lado (exagerado)."
+ },
+ {
+  "id": "goblin_asesino",
+  "clip": "PunaladaDoble",
+  "veredicto": "mejorable",
+  "instante": 0.43,
+  "problema": "La estocada en zancada se lee y vuelve a la guardia a 0.99 s. A 0.43 s hay un giro de tronco muy brusco (columna 68°) con el brazo izquierdo cruzando el pecho de golpe: entre 0.30 y 0.43 s el brazo salta de posición en un solo fotograma, y en la vista 3/4 la daga izquierda pasa por delante de la tripa casi tocándola.",
+  "arreglo": "Añadir uno o dos fotogramas intermedios al brazo izquierdo entre 0.30 y 0.43 s (o suavizar la curva) y abrir un poco el codo para que la daga no roce el cuerpo.",
+  "avisos_falsos": "Codo derecho doblado al revés (16°, no se ve); salto de la cadera (0.14, imperceptible)."
+ },
+ {
+  "id": "goblin_base",
+  "clip": "chop",
+  "veredicto": "mejorable",
+  "instante": 2.2,
+  "problema": "Sin hacha visible: a 1.77 s sube los dos brazos tras la cabeza y las manos se meten en el gorro/pelo (vista de lado), y a 2.20 s se dobla tanto que la cabeza baja hasta las rodillas y el gorro mira al suelo; parece una reverencia o un vómito más que un hachazo.",
+  "arreglo": "Limitar la flexión de columna en el golpe (cabeza a la altura de la cadera como mucho, doblando más las rodillas) y separar las manos del gorro en el alzado de 1.77 s.",
+  "avisos_falsos": ""
+ },
+ {
+  "id": "goblin_chaman",
+  "clip": "lanzar",
+  "veredicto": "mejorable",
+  "instante": 0.53,
+  "problema": "Movimiento muy pequeño para un lanzamiento: el brazo izquierdo apenas se mueve hacia delante y el cuerpo no gira ni carga peso. En la vista 3/4 el bastón queda delante de la cara y la bola junto al gorro todo el clip, y a 0.53 s el antebrazo derecho pega un tirón (se ve el bastón separarse de golpe en la vista de lado).",
+  "arreglo": "Dar anticipación (echar el brazo atrás) y empuje con el tronco; apartar el bastón de la cara; suavizar el antebrazo derecho en 0.44-0.66 s.",
+  "avisos_falsos": "Codo derecho cerrado del todo (es el agarre del bastón pegado al pecho, posible)."
+ },
+ {
+  "id": "goblin_chaman",
+  "clip": "Scheming_Hand_Rub",
+  "veredicto": "mejorable",
+  "instante": 1.7,
+  "problema": "Para «pensar» se inclina demasiado: de 1.32 a 1.98 s queda doblado casi 70° con la cabeza horizontal y el gorro tumbado hacia delante, como una reverencia. Los codos están bien y el bucle cierra.",
+  "arreglo": "Reducir la flexión de columna a la mitad y que el gesto lo hagan más los hombros y las manos.",
+  "avisos_falsos": "Codo derecho e izquierdo doblado al revés (no se ve, son manos frotándose delante del pecho)."
+ },
+ {
+  "id": "goblin_warrior_chibi",
+  "clip": "Drowning",
+  "veredicto": "mejorable",
+  "instante": 1.92,
+  "problema": "Mismo pataleo que el asesino. Las piernas están bien, pero sigue con maza y escudo: el escudo tapa la cara a 0.40 s y la maza pasa pegada o dentro de la cabeza y el pelo de 0.64 a 1.92 s (vista de lado) y a 2.56-3.19 s (vista 3/4).",
+  "arreglo": "Separar los brazos de la cabeza o soltar/ocultar la maza y el escudo al ahogarse.",
+  "avisos_falsos": "Rodilla derecha al revés/de lado y muslos muy hacia atrás (es la patada); codo izquierdo al revés (22°, no se ve)."
+ },
+ {
+  "id": "goblin_warrior_chibi",
+  "clip": "Levantarse",
+  "veredicto": "mejorable",
+  "instante": 0.94,
+  "problema": "Se levanta del suelo en 1.18 s: de 0.47 a 0.83 s las piernas y el brazo del escudo se enredan bajo el cuerpo (vista de lado), y de 0.94 s (aún muy agachado) a 1.17 s (erguido del todo) pega un estirón casi instantáneo, sin tiempo para cargar el peso en las piernas.",
+  "arreglo": "Alargar el tramo final (0.94 s a fin) unos 0.3 s o añadir una pose intermedia semierguida.",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "goblin_warrior_chibi",
+  "clip": "Walk002",
+  "veredicto": "bien",
+  "instante": 0.4,
+  "problema": "Paso chibi con peso, rodillas correctas y bucle que cierra (0.00 ≈ 1.32 s). El brazo de la maza se queda algo rígido y estirado hacia atrás, pero encaja con el estilo.",
+  "arreglo": "Opcional: un poco de balanceo en el brazo de la maza.",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "golem_piedra",
+  "clip": "levantarse",
+  "veredicto": "mal",
+  "instante": 1.7,
+  "problema": "De 0.00 a 1.84 s el gólem está tumbado flotando en el aire: la sombra queda claramente separada por debajo del cuerpo en las dos vistas y a 1.70 s las piernas cuelgan sin tocar el suelo. No hay apoyo de manos ni rodillas, así que levantarse no tiene peso.",
+  "arreglo": "Bajar la raíz en la primera mitad (o corregir el desplazamiento del clip al importar) para que pecho, manos y rodillas apoyen en el suelo, y que empuje con los brazos al incorporarse.",
+  "avisos_falsos": "Columna girada 74° (es la transición de tumbado a de pie, esperable)."
+ },
+ {
+  "id": "inquisidor",
+  "clip": "Double_Combo_Attack",
+  "veredicto": "mejorable",
+  "instante": 1.5,
+  "problema": "El combo con giro se lee. Pero a 1.50 s se queda sobre una pierna con la otra echada atrás, la cabeza muy inclinada hacia atrás y el brazo derecho doblado encima de la cabeza (vista de lado): parece que va a caerse de espaldas, sin equilibrio. A 0.83 s la capa tapa las piernas en el giro, que es normal.",
+  "arreglo": "Adelantar el tronco y la cabeza a 1.50 s para que el centro de masas caiga sobre el pie de apoyo.",
+  "avisos_falsos": "Pierna izquierda cruzada (es el giro, 0.87 s); columna girada 64° (giro intencionado)."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "cargar_idle",
+  "veredicto": "mejorable",
+  "instante": 0.27,
+  "problema": "Pose con los dos brazos sobre la cabeza casi inmóvil los 3 s (maniquí). En la vista de lado los antebrazos atraviesan la capucha, y en la 3/4 el brazo derecho cruza por delante de la cara.",
+  "arreglo": "Separar las manos por encima de la capucha (sin tocarla) y añadir algo de respiración o balanceo de cadera.",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "ChargedSpellCast001",
+  "veredicto": "mejorable",
+  "instante": 0.83,
+  "problema": "A 0.83 s las rodillas se juntan hacia dentro con los pies separados (piernas en X, vista 3/4), poco natural. A 2.60 s el giro deja el brazo izquierdo detrás de la espalda y la capucha tapa todo; el resto (agacharse, agarrar, soltar) se lee y cierra bien.",
+  "arreglo": "Abrir las rodillas hacia fuera, en línea con los pies, en 0.60-1.00 s.",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "Idle",
+  "veredicto": "bien",
+  "instante": 0.0,
+  "problema": "Reposo natural con peso en una pierna, respiración suave y bucle limpio.",
+  "arreglo": "",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "Mixamo_Voltereta",
+  "veredicto": "bien",
+  "instante": 1.42,
+  "problema": "Voltereta creíble: se agacha, rueda (0.95 s), cae sentada (1.42 s) y se levanta. El paso de sentada a de pie entre 1.42 y 1.89 s es rápido pero aceptable para una esquiva.",
+  "arreglo": "",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "SwimForward",
+  "veredicto": "mejorable",
+  "instante": 4.5,
+  "problema": "La brazada es correcta, pero el bucle no cierra: a 4.49 s el brazo izquierdo está doblado sobre el pecho y a 0.00 s está levantado y abierto, así que salta al repetirse. Las piernas casi no patean (dobladas y quietas).",
+  "arreglo": "Igualar el último fotograma con el primero (o recortar el clip donde coincidan) y añadir un poco de patada.",
+  "avisos_falsos": ""
+ },
+ {
+  "id": "jugadora_intermedia",
+  "clip": "Walking",
+  "veredicto": "mejorable",
+  "instante": 0.21,
+  "problema": "Paso bueno y bucle limpio, pero al bracear, la mano derecha pasa por dentro del libro de la cadera (0.21 s y 0.62 s, vista 3/4 y de lado). Los pies se cruzan un poco en la línea, normal en un paso femenino.",
+  "arreglo": "Abrir un poco el brazo derecho hacia fuera, o mover el libro algo más atrás en la cadera.",
+  "avisos_falsos": "Avisos de muñeca/tobillo."
+ },
+ {
+  "id": "moura_viajera",
+  "clip": "Talk_with_Left_Hand_Raised",
+  "veredicto": "mejorable",
+  "instante": 4.63,
+  "problema": "El gesto se ve natural, con la mano derecha en la cadera y la izquierda gesticulando. Al cerrar el bucle el brazo izquierdo salta: a 4.62-4.63 s el codo está abierto hacia fuera a la altura del hombro (vista de lado) y a 0.00 s vuelve pegado al pecho.",
+  "arreglo": "Fundir el final con el inicio (unos 0.2 s de mezcla) o recortar donde coincidan.",
+  "avisos_falsos": "Brazo derecho e izquierdo muy por detrás de la espalda (es la mano en la cadera); codo izquierdo cerrado del todo (mano al pecho, posible)."
+ },
+ {
+  "id": "ranger_human",
+  "clip": "Idle",
+  "veredicto": "mejorable",
+  "instante": 3.57,
+  "problema": "Los brazos se quedan abiertos y separados del cuerpo en pose casi de A todo el clip, como un maniquí. A 3.20-3.57 s el brazo izquierdo atraviesa la piel de lobo del hombro (vista 3/4).",
+  "arreglo": "Bajar los brazos más pegados al cuerpo y evitar que el izquierdo entre en la piel de lobo en 3.2-3.6 s.",
+  "avisos_falsos": "Pierna derecha cruzada por delante (27°, no se ve cruce)."
+ },
+ {
+  "id": "santa_compana_cruz",
+  "clip": "Running",
+  "veredicto": "mal",
+  "instante": 0.27,
+  "problema": "La cruz se queda fija en el aire (borde izquierdo en la 3/4) mientras el cuerpo corre: ninguna mano la sujeta salvo de pasada a 0.40 s. Las piernas y los brazos de piel salen por fuera de la túnica en todo el ciclo (0.13, 0.27 y 0.40 s), y a 0.27 s la rodilla derecha se pliega del todo. Es una carrera genérica que no casa con el personaje.",
+  "arreglo": "Usar una carrera o un paseo con un brazo sujetando la cruz (o enganchar la cruz a la mano), y reducir la zancada para que las piernas queden dentro de la túnica.",
+  "avisos_falsos": "Brazos muy por detrás de la espalda (braceo de carrera)."
+ }
+]

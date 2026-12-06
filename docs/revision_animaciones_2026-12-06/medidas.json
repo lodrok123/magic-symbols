@@ -1,0 +1,5356 @@
+{
+	"fecha": "2026-12-06",
+	"personajes": [
+		{
+			"alto_esqueleto": 1.25800025463104,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "abrir_cofre",
+					"dur": 2.8,
+					"roles": [
+						"abrir_cofre"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 1.93,
+							"unidad": "°",
+							"valor": 58.46
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 63.02
+						},
+						{
+							"aviso": "columna girado",
+							"t": 1.63,
+							"unidad": "°",
+							"valor": 69.78
+						},
+						{
+							"aviso": "cuello girado",
+							"t": 1.13,
+							"unidad": "°",
+							"valor": 74.38
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 1.33,
+							"unidad": "°",
+							"valor": 99.21
+						}
+					],
+					"clip": "agacharse",
+					"dur": 3.5,
+					"roles": [
+						"agacharse"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Anim01a0e90d",
+					"dur": 2.5,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "cargar_andar",
+					"dur": 0.93,
+					"roles": [
+						"cargar_andar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 124.68
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 142.28
+						}
+					],
+					"clip": "cargar_idle",
+					"dur": 2.97,
+					"roles": [
+						"cargar_idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 115.98
+						},
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 70.98
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 78.34
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 145.86
+						},
+						{
+							"aviso": "tirón de rightforearm en un fotograma",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 136.14
+						},
+						{
+							"aviso": "tirón de righthand en un fotograma",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 100.0
+						}
+					],
+					"clip": "CastOneHandFront",
+					"dur": 1.1,
+					"roles": [
+						"cast_mano_frente"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 113.57
+						},
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.9,
+							"unidad": "°",
+							"valor": 80.02
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 1.2,
+							"unidad": "°",
+							"valor": 80.93
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 92.05
+						}
+					],
+					"clip": "CastOneHandGround",
+					"dur": 1.2,
+					"roles": [
+						"cast_mano_suelo"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 101.4
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.33,
+							"unidad": "°",
+							"valor": 79.08
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 1.23,
+							"unidad": "°",
+							"valor": 91.01
+						}
+					],
+					"clip": "CastOneHandUp",
+					"dur": 1.3,
+					"roles": [
+						"cast_mano_alto"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 15.79
+						}
+					],
+					"clip": "ChargedGroundSlam",
+					"dur": 3.0,
+					"roles": [
+						"cast_corro"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 91.29
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 70.18
+						}
+					],
+					"clip": "ChargedSpellCast001",
+					"dur": 4.33,
+					"roles": [
+						"cast_agarre"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 70.35
+						}
+					],
+					"clip": "ChargedSpellCast002",
+					"dur": 2.71,
+					"roles": [
+						"cast_columna"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 0.77,
+							"unidad": "°",
+							"valor": 82.08
+						}
+					],
+					"clip": "coger_lanzar",
+					"dur": 3.25,
+					"roles": [
+						"lanzar",
+						"coger_lanzar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 3.33,
+							"unidad": "°",
+							"valor": 126.32
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 3.1,
+							"unidad": "°",
+							"valor": 91.76
+						}
+					],
+					"clip": "CollectObject",
+					"dur": 6.0,
+					"roles": [
+						"pick_up",
+						"cast_recoger"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 1.47,
+							"unidad": "°",
+							"valor": 57.83
+						},
+						{
+							"aviso": "cuello girado",
+							"t": 2.67,
+							"unidad": "°",
+							"valor": 72.0
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 101.7
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.12
+						},
+						{
+							"aviso": "tirón de neck en un fotograma",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 36.98
+						}
+					],
+					"clip": "Dead",
+					"dur": 3.0,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 1.67,
+							"unidad": "°",
+							"valor": 72.66
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 1.3,
+							"unidad": "°",
+							"valor": 111.4
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 112.57
+						}
+					],
+					"clip": "dejar_objeto",
+					"dur": 2.32,
+					"roles": [
+						"dejar_objeto"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "empujar",
+					"dur": 1.63,
+					"roles": [
+						"empujar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "FacePunchReaction",
+					"dur": 4.5,
+					"roles": [
+						"hit",
+						"attack"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Idle",
+					"dur": 1.88,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Idle002",
+					"dur": 3.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 0.5,
+							"unidad": "°",
+							"valor": 73.6
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 94.17
+						}
+					],
+					"clip": "lanzar_objeto",
+					"dur": 1.15,
+					"roles": [
+						"lanzar_objeto"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 72.71
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 1.0,
+							"unidad": "°",
+							"valor": 111.73
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 1.97,
+							"unidad": "°",
+							"valor": 92.81
+						}
+					],
+					"clip": "levantar",
+					"dur": 1.97,
+					"roles": [
+						"levantar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 56.63
+						}
+					],
+					"clip": "MageSoellCast001",
+					"dur": 3.33,
+					"roles": [
+						"cast_empuje"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 17.17
+						},
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 1.0,
+							"unidad": "°",
+							"valor": 26.28
+						}
+					],
+					"clip": "MageSoellCast002",
+					"dur": 2.21,
+					"roles": [
+						"cast_muro"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.6,
+							"unidad": "°",
+							"valor": 15.81
+						}
+					],
+					"clip": "MageSoellCast003",
+					"dur": 2.29,
+					"roles": [
+						"cast",
+						"cast_proyectil"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Mixamo_AbrirTapa",
+					"dur": 8.93,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Mixamo_Beber",
+					"dur": 8.87,
+					"roles": [
+						"drink"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 1.4,
+							"unidad": "°",
+							"valor": 73.94
+						},
+						{
+							"aviso": "cuello girado",
+							"t": 2.17,
+							"unidad": "°",
+							"valor": 70.39
+						}
+					],
+					"clip": "Mixamo_CastArea1",
+					"dur": 2.97,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 71.71
+						}
+					],
+					"clip": "Mixamo_CastArea2",
+					"dur": 3.27,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 2.47,
+							"unidad": "°",
+							"valor": 102.36
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 94.87
+						}
+					],
+					"clip": "Mixamo_CastDosManos",
+					"dur": 3.43,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Mixamo_Curar",
+					"dur": 2.67,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Mixamo_EmpujePesado",
+					"dur": 1.7,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "flota (ningún pie toca el suelo en todo el clip)",
+							"t": 0.0,
+							"unidad": "alturas",
+							"valor": 0.1
+						}
+					],
+					"clip": "Mixamo_Flotar",
+					"dur": 3.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 0.3,
+							"unidad": "°",
+							"valor": 77.38
+						}
+					],
+					"clip": "Mixamo_GolpeGrande",
+					"dur": 1.37,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.13,
+							"unidad": "°",
+							"valor": 59.77
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 74.2
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 84.37
+						},
+						{
+							"aviso": "cuello girado",
+							"t": 1.2,
+							"unidad": "°",
+							"valor": 70.56
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 114.13
+						}
+					],
+					"clip": "Mixamo_Incorporarse",
+					"dur": 2.7,
+					"roles": [
+						"cast_surgir"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Mixamo_MorirAtras",
+					"dur": 2.6,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "flota (ningún pie toca el suelo en todo el clip)",
+							"t": 0.0,
+							"unidad": "alturas",
+							"valor": 0.28
+						}
+					],
+					"clip": "Mixamo_Nadar",
+					"dur": 4.53,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Mixamo_Voltereta",
+					"dur": 2.37,
+					"roles": [
+						"roll"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "ofrecer",
+					"dur": 2.97,
+					"roles": [
+						"ofrecer"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "OpenDoor",
+					"dur": 5.21,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Readandwrite",
+					"dur": 2.5,
+					"roles": [
+						"leer"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 56.07
+						},
+						{
+							"aviso": "columna girado",
+							"t": 1.1,
+							"unidad": "°",
+							"valor": 65.23
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 1.03,
+							"unidad": "alturas",
+							"valor": 0.2
+						}
+					],
+					"clip": "RollDodge",
+					"dur": 1.83,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 69.68
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 56.53
+						}
+					],
+					"clip": "Running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.47,
+							"unidad": "°",
+							"valor": 15.96
+						},
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 16.06
+						}
+					],
+					"clip": "saludo",
+					"dur": 2.0,
+					"roles": [
+						"saludo"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "StandAndDrink",
+					"dur": 8.88,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 18.2,
+							"unidad": "°",
+							"valor": 110.18
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 18.17,
+							"unidad": "°",
+							"valor": 103.56
+						}
+					],
+					"clip": "StandTalkingAngry",
+					"dur": 20.83,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 4.5,
+							"unidad": "°",
+							"valor": 43.05
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.9,
+							"unidad": "°",
+							"valor": 61.15
+						}
+					],
+					"clip": "SwimForward",
+					"dur": 4.5,
+					"roles": [
+						"swim"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 15.71
+						},
+						{
+							"aviso": "flota (ningún pie toca el suelo en todo el clip)",
+							"t": 0.0,
+							"unidad": "alturas",
+							"valor": 0.07
+						}
+					],
+					"clip": "SwimmingToEdge",
+					"dur": 5.0,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "UAL_AbrirCofrePequeno",
+					"dur": 1.37,
+					"roles": [
+						"abrir_cofre_pequeno"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "UAL_Conjuro1Entrar",
+					"dur": 0.53,
+					"roles": [
+						"cast_conjuro_entrar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "UAL_Conjuro2Mantener",
+					"dur": 2.1,
+					"roles": [
+						"cast_conjuro_mantener"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "UAL_Conjuro3Soltar",
+					"dur": 0.5,
+					"roles": [
+						"cast_conjuro_soltar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "UAL_Conjuro4Salir",
+					"dur": 0.43,
+					"roles": [
+						"cast_conjuro_salir"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 52.45
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 107.09
+						}
+					],
+					"clip": "UAL_Romper",
+					"dur": 1.33,
+					"roles": [
+						"romper_objeto"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 15.33
+						},
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 1.17,
+							"unidad": "°",
+							"valor": 89.87
+						}
+					],
+					"clip": "Walk002",
+					"dur": 1.17,
+					"roles": [
+						"walk02"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.04,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "jugadora_intermedia"
+		},
+		{
+			"alto_esqueleto": 1.06442295759916,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "muslo derecho muy hacia atrás",
+							"t": 2.33,
+							"unidad": "°",
+							"valor": 56.73
+						}
+					],
+					"clip": "Die",
+					"dur": 4.71,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 22.42
+						},
+						{
+							"aviso": "muslo derecho muy hacia atrás",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 57.33
+						},
+						{
+							"aviso": "muslo izquierdo muy hacia atrás",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 47.36
+						},
+						{
+							"aviso": "rodilla derecha doblado al revés",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 35.89
+						},
+						{
+							"aviso": "rodilla derecha doblado de lado",
+							"t": 1.77,
+							"unidad": "°",
+							"valor": 26.16
+						},
+						{
+							"aviso": "rodilla izquierda doblado al revés",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 23.75
+						}
+					],
+					"clip": "Drowning",
+					"dur": 3.2,
+					"roles": [
+						"drown"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "ElectrocutionReaction",
+					"dur": 4.71,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.77,
+							"unidad": "°",
+							"valor": 55.63
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 70.15
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.44
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 83.26
+						}
+					],
+					"clip": "Empujado",
+					"dur": 1.5,
+					"roles": [
+						"empujado"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "HitReaction",
+					"dur": 1.67,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Idle",
+					"dur": 4.29,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pie bajo el suelo",
+							"t": 4.43,
+							"unidad": "alturas",
+							"valor": 0.04
+						}
+					],
+					"clip": "Idle002",
+					"dur": 8.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.53,
+							"unidad": "°",
+							"valor": 16.09
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.77,
+							"unidad": "°",
+							"valor": 178.87
+						},
+						{
+							"aviso": "pie bajo el suelo",
+							"t": 1.0,
+							"unidad": "alturas",
+							"valor": 0.07
+						}
+					],
+					"clip": "LeftSlash",
+					"dur": 3.21,
+					"roles": [
+						"attack"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 110.79
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.6,
+							"unidad": "°",
+							"valor": 63.06
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 61.85
+						}
+					],
+					"clip": "Levantarse",
+					"dur": 1.18,
+					"roles": [
+						"levantarse",
+						"levantar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.97,
+							"unidad": "°",
+							"valor": 67.45
+						},
+						{
+							"aviso": "tiembla lefthand",
+							"t": 0.0,
+							"unidad": "vuelcos por segundo",
+							"valor": 4.17
+						},
+						{
+							"aviso": "tirón de lefthand en un fotograma",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 72.13
+						}
+					],
+					"clip": "ManoQuemada",
+					"dur": 1.2,
+					"roles": [
+						"mano_quemada"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 0.33,
+							"unidad": "°",
+							"valor": 97.86
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 93.16
+						}
+					],
+					"clip": "Mixamo_Disparar",
+					"dur": 0.7,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.2,
+							"unidad": "°",
+							"valor": 43.57
+						},
+						{
+							"aviso": "tirón de leftforearm en un fotograma",
+							"t": 0.5,
+							"unidad": "°",
+							"valor": 61.7
+						},
+						{
+							"aviso": "tirón de rightforearm en un fotograma",
+							"t": 0.53,
+							"unidad": "°",
+							"valor": 61.31
+						}
+					],
+					"clip": "Mixamo_GritoGuerra",
+					"dur": 2.83,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 85.16
+						}
+					],
+					"clip": "Mixamo_TensarArco",
+					"dur": 1.03,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 67.94
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 58.67
+						}
+					],
+					"clip": "Running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "SlapReaction",
+					"dur": 4.83,
+					"roles": [
+						"hit"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pie bajo el suelo",
+							"t": 0.6,
+							"unidad": "alturas",
+							"valor": 0.09
+						}
+					],
+					"clip": "SwordParryBackward001",
+					"dur": 1.38,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "SwordParryBackward002",
+					"dur": 1.33,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 60.86
+						}
+					],
+					"clip": "Walk002",
+					"dur": 1.33,
+					"roles": [
+						"walk02"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.04,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "goblin_warrior_chibi"
+		},
+		{
+			"alto_esqueleto": 1.0424767062068,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 1.1,
+							"unidad": "°",
+							"valor": 95.4
+						}
+					],
+					"clip": "ArcheryShot",
+					"dur": 5.0,
+					"roles": [
+						"attack"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 1.47,
+							"unidad": "°",
+							"valor": 57.91
+						},
+						{
+							"aviso": "cuello girado",
+							"t": 3.0,
+							"unidad": "°",
+							"valor": 70.13
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 103.52
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.1
+						},
+						{
+							"aviso": "tirón de neck en un fotograma",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 36.98
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 74.7
+						}
+					],
+					"clip": "Dead",
+					"dur": 3.0,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 22.42
+						},
+						{
+							"aviso": "muslo derecho muy hacia atrás",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 57.39
+						},
+						{
+							"aviso": "muslo izquierdo muy hacia atrás",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 47.78
+						},
+						{
+							"aviso": "rodilla derecha doblado al revés",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 35.89
+						},
+						{
+							"aviso": "rodilla derecha doblado de lado",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 26.77
+						},
+						{
+							"aviso": "rodilla izquierda doblado al revés",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 23.76
+						}
+					],
+					"clip": "Drowning",
+					"dur": 3.2,
+					"roles": [
+						"drown"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "ElectrocutionReaction",
+					"dur": 4.71,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.77,
+							"unidad": "°",
+							"valor": 56.62
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 70.15
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.45
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 92.38
+						}
+					],
+					"clip": "Empujado",
+					"dur": 1.5,
+					"roles": [
+						"empujado"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "HitReaction",
+					"dur": 1.21,
+					"roles": [
+						"hit"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Idle",
+					"dur": 4.29,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Idle002",
+					"dur": 8.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 117.06
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 76.24
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 62.43
+						}
+					],
+					"clip": "Levantarse",
+					"dur": 1.18,
+					"roles": [
+						"levantarse",
+						"levantar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.97,
+							"unidad": "°",
+							"valor": 67.77
+						},
+						{
+							"aviso": "tiembla lefthand",
+							"t": 0.0,
+							"unidad": "vuelcos por segundo",
+							"valor": 4.17
+						},
+						{
+							"aviso": "tirón de lefthand en un fotograma",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 72.1
+						}
+					],
+					"clip": "ManoQuemada",
+					"dur": 1.2,
+					"roles": [
+						"mano_quemada"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 0.33,
+							"unidad": "°",
+							"valor": 97.86
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 91.68
+						}
+					],
+					"clip": "Mixamo_Disparar",
+					"dur": 0.7,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 55.28
+						},
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.2,
+							"unidad": "°",
+							"valor": 43.57
+						},
+						{
+							"aviso": "tirón de leftforearm en un fotograma",
+							"t": 0.5,
+							"unidad": "°",
+							"valor": 61.7
+						},
+						{
+							"aviso": "tirón de rightforearm en un fotograma",
+							"t": 0.53,
+							"unidad": "°",
+							"valor": 61.31
+						}
+					],
+					"clip": "Mixamo_GritoGuerra",
+					"dur": 2.83,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 85.16
+						}
+					],
+					"clip": "Mixamo_TensarArco",
+					"dur": 1.03,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 68.31
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 58.59
+						}
+					],
+					"clip": "Running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walk002",
+					"dur": 1.5,
+					"roles": [
+						"walk02",
+						"walk_back"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.04,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "goblin_archer_chibi"
+		},
+		{
+			"alto_esqueleto": 0.590000189840794,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 4.07,
+							"unidad": "°",
+							"valor": 82.54
+						},
+						{
+							"aviso": "mano derecho dentro del torso",
+							"t": 1.77,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.85
+						},
+						{
+							"aviso": "mano izquierdo dentro del torso",
+							"t": 4.03,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.98
+						},
+						{
+							"aviso": "pie bajo el suelo",
+							"t": 3.57,
+							"unidad": "alturas",
+							"valor": 0.05
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.3,
+							"unidad": "°",
+							"valor": 65.66
+						}
+					],
+					"clip": "asesinato",
+					"dur": 7.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 78.32
+						},
+						{
+							"aviso": "tirón de rightforearm en un fotograma",
+							"t": 0.3,
+							"unidad": "°",
+							"valor": 66.57
+						}
+					],
+					"clip": "AtaqueDoble",
+					"dur": 1.0,
+					"roles": [
+						"ataque_cruzado"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 28.12
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 32.33
+						},
+						{
+							"aviso": "muslo derecho muy hacia atrás",
+							"t": 2.33,
+							"unidad": "°",
+							"valor": 56.59
+						},
+						{
+							"aviso": "muslo izquierdo muy hacia atrás",
+							"t": 2.33,
+							"unidad": "°",
+							"valor": 48.02
+						}
+					],
+					"clip": "death",
+					"dur": 4.71,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 49.03
+						},
+						{
+							"aviso": "muslo derecho muy hacia atrás",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 55.88
+						},
+						{
+							"aviso": "muslo izquierdo muy hacia atrás",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 45.74
+						},
+						{
+							"aviso": "rodilla derecha doblado al revés",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 44.59
+						},
+						{
+							"aviso": "rodilla izquierda doblado al revés",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 23.68
+						}
+					],
+					"clip": "drowning",
+					"dur": 3.2,
+					"roles": [
+						"drown"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 26.7
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 70.15
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.46
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 83.26
+						}
+					],
+					"clip": "Empujado",
+					"dur": 1.5,
+					"roles": [
+						"empujado"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 71.11
+						},
+						{
+							"aviso": "mano derecho dentro del torso",
+							"t": 0.43,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.85
+						},
+						{
+							"aviso": "mano izquierdo dentro del torso",
+							"t": 0.7,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.7
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 1.23,
+							"unidad": "°",
+							"valor": 117.64
+						}
+					],
+					"clip": "estocada",
+					"dur": 3.07,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pie bajo el suelo",
+							"t": 1.5,
+							"unidad": "alturas",
+							"valor": 0.04
+						}
+					],
+					"clip": "estocada_zancada",
+					"dur": 2.43,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 1.47,
+							"unidad": "°",
+							"valor": 142.0
+						}
+					],
+					"clip": "guardia",
+					"dur": 2.97,
+					"roles": [
+						"guardia"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 1.83,
+							"unidad": "°",
+							"valor": 29.78
+						},
+						{
+							"aviso": "pie bajo el suelo",
+							"t": 0.87,
+							"unidad": "alturas",
+							"valor": 0.04
+						}
+					],
+					"clip": "hit",
+					"dur": 4.83,
+					"roles": [
+						"hit"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 1.67,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle_cuchillo",
+					"dur": 4.47,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 29.59
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 110.79
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.6,
+							"unidad": "°",
+							"valor": 63.06
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 61.85
+						}
+					],
+					"clip": "Levantarse",
+					"dur": 1.18,
+					"roles": [
+						"levantarse",
+						"levantar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tirón de lefthand en un fotograma",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 72.35
+						}
+					],
+					"clip": "ManoQuemada",
+					"dur": 1.2,
+					"roles": [
+						"mano_quemada"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 30.54
+						}
+					],
+					"clip": "paso_lado",
+					"dur": 1.27,
+					"roles": [
+						"paso_lado"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 16.79
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.3,
+							"unidad": "°",
+							"valor": 71.04
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 67.8
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.37,
+							"unidad": "alturas",
+							"valor": 0.14
+						},
+						{
+							"aviso": "tirón de leftarm en un fotograma",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 76.24
+						},
+						{
+							"aviso": "tirón de leftforearm en un fotograma",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 61.41
+						},
+						{
+							"aviso": "tirón de rightarm en un fotograma",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 106.8
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 62.29
+						}
+					],
+					"clip": "PunaladaDoble",
+					"dur": 1.0,
+					"roles": [
+						"attack"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "run",
+					"dur": 0.63,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.2,
+							"unidad": "°",
+							"valor": 27.03
+						},
+						{
+							"aviso": "pie bajo el suelo",
+							"t": 0.1,
+							"unidad": "alturas",
+							"valor": 0.04
+						},
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 0.53,
+							"unidad": "°",
+							"valor": 25.4
+						}
+					],
+					"clip": "walk",
+					"dur": 1.1,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "goblin_asesino"
+		},
+		{
+			"alto_esqueleto": 0.563405457884073,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 101.0
+						},
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.13,
+							"unidad": "°",
+							"valor": 119.71
+						},
+						{
+							"aviso": "codo izquierdo dentro del torso",
+							"t": 0.13,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.61
+						},
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 80.49
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 120.49
+						},
+						{
+							"aviso": "mano derecho dentro del torso",
+							"t": 0.13,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.85
+						},
+						{
+							"aviso": "mano izquierdo dentro del torso",
+							"t": 0.1,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.85
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 173.62
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.47,
+							"unidad": "°",
+							"valor": 159.73
+						},
+						{
+							"aviso": "tirón de leftarm en un fotograma",
+							"t": 0.3,
+							"unidad": "°",
+							"valor": 141.7
+						},
+						{
+							"aviso": "tirón de leftforearm en un fotograma",
+							"t": 0.3,
+							"unidad": "°",
+							"valor": 158.74
+						},
+						{
+							"aviso": "tirón de lefthand en un fotograma",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 108.58
+						},
+						{
+							"aviso": "tirón de rightarm en un fotograma",
+							"t": 0.6,
+							"unidad": "°",
+							"valor": 149.46
+						},
+						{
+							"aviso": "tirón de rightforearm en un fotograma",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 129.3
+						},
+						{
+							"aviso": "tirón de righthand en un fotograma",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 100.55
+						}
+					],
+					"clip": "clavar",
+					"dur": 1.0,
+					"roles": [
+						"clavar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 21.32
+						},
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 28.65
+						},
+						{
+							"aviso": "muslo derecho muy hacia atrás",
+							"t": 2.33,
+							"unidad": "°",
+							"valor": 52.18
+						}
+					],
+					"clip": "death",
+					"dur": 4.71,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.97,
+							"unidad": "°",
+							"valor": 26.02
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 40.64
+						},
+						{
+							"aviso": "muslo derecho muy hacia atrás",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 50.98
+						},
+						{
+							"aviso": "rodilla derecha doblado al revés",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 42.69
+						},
+						{
+							"aviso": "rodilla izquierda doblado al revés",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 22.26
+						}
+					],
+					"clip": "drowning",
+					"dur": 3.2,
+					"roles": [
+						"drown"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Elderly_Shaky_Walk",
+					"dur": 2.8,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Elderly_Shaky_Walk_inplace",
+					"dur": 2.8,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 20.83
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 70.15
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.46
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 83.26
+						}
+					],
+					"clip": "Empujado",
+					"dur": 1.5,
+					"roles": [
+						"empujado"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 1.83,
+							"unidad": "°",
+							"valor": 23.94
+						}
+					],
+					"clip": "hit",
+					"dur": 4.83,
+					"roles": [
+						"hit"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Idle_02",
+					"dur": 1.87,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho cerrado del todo",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 152.27
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 118.43
+						},
+						{
+							"aviso": "tirón de rightforearm en un fotograma",
+							"t": 0.53,
+							"unidad": "°",
+							"valor": 83.82
+						}
+					],
+					"clip": "lanzar",
+					"dur": 1.1,
+					"roles": [
+						"lanzar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 25.0
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 110.79
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.6,
+							"unidad": "°",
+							"valor": 63.06
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 61.85
+						}
+					],
+					"clip": "Levantarse",
+					"dur": 1.18,
+					"roles": [
+						"levantarse",
+						"levantar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 0.2,
+							"unidad": "°",
+							"valor": 76.49
+						},
+						{
+							"aviso": "tiembla lefthand",
+							"t": 0.0,
+							"unidad": "vuelcos por segundo",
+							"valor": 9.17
+						},
+						{
+							"aviso": "tirón de lefthand en un fotograma",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 72.08
+						}
+					],
+					"clip": "ManoQuemada",
+					"dur": 1.2,
+					"roles": [
+						"mano_quemada"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "mano derecho dentro del torso",
+							"t": 1.83,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.59
+						}
+					],
+					"clip": "Mixamo_Rezar",
+					"dur": 3.23,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 55.9
+						},
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 0.6,
+							"unidad": "°",
+							"valor": 23.13
+						}
+					],
+					"clip": "Running",
+					"dur": 0.6,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 22.57
+						},
+						{
+							"aviso": "codo izquierdo doblado al revés",
+							"t": 2.67,
+							"unidad": "°",
+							"valor": 27.52
+						},
+						{
+							"aviso": "columna girado",
+							"t": 1.7,
+							"unidad": "°",
+							"valor": 65.97
+						}
+					],
+					"clip": "Scheming_Hand_Rub",
+					"dur": 3.3,
+					"roles": [
+						"pensar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 1.1,
+							"unidad": "°",
+							"valor": 23.41
+						}
+					],
+					"clip": "Talk_with_Left_Hand_on_Hip",
+					"dur": 5.17,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 94.2
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 2.17,
+							"unidad": "°",
+							"valor": 134.51
+						},
+						{
+							"aviso": "tirón de leftforearm en un fotograma",
+							"t": 1.97,
+							"unidad": "°",
+							"valor": 92.49
+						},
+						{
+							"aviso": "tirón de lefthand en un fotograma",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 65.15
+						},
+						{
+							"aviso": "tirón de righthand en un fotograma",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 61.1
+						}
+					],
+					"clip": "trazar",
+					"dur": 2.5,
+					"roles": [
+						"trazar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.0,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "goblin_chaman"
+		},
+		{
+			"alto_esqueleto": 0.558004695922136,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 1.43,
+							"unidad": "alturas",
+							"valor": 0.23
+						}
+					],
+					"clip": "attack",
+					"dur": 2.7,
+					"roles": [
+						"attack"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "death",
+					"dur": 2.6,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "expuesto",
+					"dur": 5.4,
+					"roles": [
+						"expuesto"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tiembla lefthand",
+							"t": 0.0,
+							"unidad": "vuelcos por segundo",
+							"valor": 5.72
+						}
+					],
+					"clip": "hit",
+					"dur": 0.7,
+					"roles": [
+						"hit"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 3.0,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 1.7,
+							"unidad": "°",
+							"valor": 74.0
+						}
+					],
+					"clip": "levantarse",
+					"dur": 4.6,
+					"roles": [
+						"levantarse",
+						"levantar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "resbalar",
+					"dur": 2.0,
+					"roles": [
+						"resbalar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 1.6,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "golem_piedra"
+		},
+		{
+			"alto_esqueleto": 1.28451003134251,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.63,
+							"unidad": "°",
+							"valor": 57.18
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 61.85
+						}
+					],
+					"clip": "attack",
+					"dur": 3.04,
+					"roles": [
+						"attack"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 91.89
+						}
+					],
+					"clip": "cast",
+					"dur": 2.71,
+					"roles": [
+						"cast"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "die",
+					"dur": 3.5,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tirón de leftarm en un fotograma",
+							"t": 4.7,
+							"unidad": "°",
+							"valor": 63.95
+						}
+					],
+					"clip": "hit_fire",
+					"dur": 4.71,
+					"roles": [
+						"hit"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 1.88,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Mixamo_ElemAgachado",
+					"dur": 4.63,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho dentro del torso",
+							"t": 2.83,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.85
+						},
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 0.9,
+							"unidad": "°",
+							"valor": 19.01
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 84.19
+						}
+					],
+					"clip": "Mixamo_ElemErguirse",
+					"dur": 3.1,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 54.14
+						},
+						{
+							"aviso": "codo derecho dentro del torso",
+							"t": 4.63,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.75
+						},
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 4.83,
+							"unidad": "°",
+							"valor": 20.25
+						}
+					],
+					"clip": "Mixamo_ElemIncorpora",
+					"dur": 8.27,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho dentro del torso",
+							"t": 1.7,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.8
+						},
+						{
+							"aviso": "codo derecho doblado al revés",
+							"t": 2.27,
+							"unidad": "°",
+							"valor": 17.01
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.87,
+							"unidad": "°",
+							"valor": 65.52
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 70.8
+						}
+					],
+					"clip": "Mixamo_ElemIncorpora2",
+					"dur": 2.27,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 4.03,
+							"unidad": "°",
+							"valor": 71.2
+						},
+						{
+							"aviso": "codo derecho dentro del torso",
+							"t": 3.97,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.84
+						},
+						{
+							"aviso": "columna girado",
+							"t": 3.13,
+							"unidad": "°",
+							"valor": 67.94
+						}
+					],
+					"clip": "Mixamo_ElemSentado",
+					"dur": 8.33,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho dentro del torso",
+							"t": 1.53,
+							"unidad": "× medio ancho de hombros (menos = más dentro)",
+							"valor": 0.71
+						}
+					],
+					"clip": "Mixamo_ElemSentado2",
+					"dur": 4.3,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 71.49
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 58.31
+						}
+					],
+					"clip": "running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 4.03,
+							"unidad": "°",
+							"valor": 72.64
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 5.37,
+							"unidad": "°",
+							"valor": 71.46
+						}
+					],
+					"clip": "walking",
+					"dur": 5.5,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "elemental_bosque"
+		},
+		{
+			"alto_esqueleto": 0.0116984827909619,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "Elderly_Shaky_Walk",
+					"dur": 2.8,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Elderly_Shaky_Walk_inplace",
+					"dur": 2.8,
+					"roles": [
+						"walk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Idle_02",
+					"dur": 1.87,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.3,
+							"unidad": "°",
+							"valor": 91.68
+						}
+					],
+					"clip": "Mixamo_Rezar",
+					"dur": 3.23,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 70.78
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 58.88
+						},
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 0.6,
+							"unidad": "°",
+							"valor": 23.13
+						}
+					],
+					"clip": "Running",
+					"dur": 0.6,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 1.7,
+							"unidad": "°",
+							"valor": 65.97
+						}
+					],
+					"clip": "Scheming_Hand_Rub",
+					"dur": 3.3,
+					"roles": [
+						"pensar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Talk_with_Left_Hand_on_Hip",
+					"dur": 5.17,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.0,
+					"roles": []
+				}
+			],
+			"id": "marimanta"
+		},
+		{
+			"alto_esqueleto": 0.649512208998203,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 69.13
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 1.77,
+							"unidad": "°",
+							"valor": 110.86
+						}
+					],
+					"clip": "chop",
+					"dur": 6.58,
+					"roles": [
+						"talar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 9.5,
+							"unidad": "°",
+							"valor": 96.09
+						}
+					],
+					"clip": "dig",
+					"dur": 16.38,
+					"roles": [
+						"cavar"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 2.33,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "goblin_base"
+		},
+		{
+			"alto_esqueleto": 0.595000095665455,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "atender_mostrador",
+					"dur": 13.58,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 2.33,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "benvito"
+		},
+		{
+			"alto_esqueleto": 0.72988199442625,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "cheer",
+					"dur": 12.08,
+					"roles": [
+						"celebrar"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "greet_02",
+					"dur": 5.58,
+					"roles": [
+						"saludo"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 2.33,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "elfo_base"
+		},
+		{
+			"alto_esqueleto": 1.14478323608637,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "HandOnHipGesture",
+					"dur": 5.0,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Idle",
+					"dur": 14.0,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 8.1,
+							"unidad": "°",
+							"valor": 109.46
+						}
+					],
+					"clip": "Mixamo_Tabernero",
+					"dur": 13.57,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 68.33
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 58.41
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.5,
+							"unidad": "°",
+							"valor": 62.61
+						}
+					],
+					"clip": "Running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 6.07,
+							"unidad": "°",
+							"valor": 107.13
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 18.17,
+							"unidad": "°",
+							"valor": 98.35
+						}
+					],
+					"clip": "StandTalkingAngry",
+					"dur": 20.83,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.04,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "alchemist_elf"
+		},
+		{
+			"alto_esqueleto": 1.17773153632879,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "BigWaveHello",
+					"dur": 5.33,
+					"roles": [
+						"wave"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Idle",
+					"dur": 8.0,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 68.38
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 58.2
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.5,
+							"unidad": "°",
+							"valor": 61.15
+						}
+					],
+					"clip": "Running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 6.07,
+							"unidad": "°",
+							"valor": 112.63
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 18.17,
+							"unidad": "°",
+							"valor": 105.43
+						}
+					],
+					"clip": "StandTalkingAngry",
+					"dur": 20.83,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.04,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "bookseller_chibi"
+		},
+		{
+			"alto_esqueleto": 1.27827824652195,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 3.57,
+							"unidad": "°",
+							"valor": 27.19
+						}
+					],
+					"clip": "Idle",
+					"dur": 8.0,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 6.07,
+							"unidad": "°",
+							"valor": 110.78
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 18.13,
+							"unidad": "°",
+							"valor": 102.88
+						}
+					],
+					"clip": "Stand_Talking",
+					"dur": 20.83,
+					"roles": [
+						"talk"
+					]
+				}
+			],
+			"id": "ranger_human"
+		},
+		{
+			"alto_esqueleto": 1.24411083757877,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 1.07,
+							"unidad": "°",
+							"valor": 106.46
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.97,
+							"unidad": "°",
+							"valor": 82.38
+						}
+					],
+					"clip": "charged_spell_cast_001",
+					"dur": 2.71,
+					"roles": [
+						"cast"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 93.32
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 102.66
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.03,
+							"unidad": "°",
+							"valor": 96.76
+						}
+					],
+					"clip": "charged_spell_cast_002",
+					"dur": 4.33,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 1.83,
+							"unidad": "°",
+							"valor": 66.76
+						}
+					],
+					"clip": "idle",
+					"dur": 2.0,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 74.31
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 54.86
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 76.83
+						}
+					],
+					"clip": "running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 64.87
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 76.93
+						}
+					],
+					"clip": "slapreaction",
+					"dur": 4.83,
+					"roles": [
+						"hit"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 4.23,
+							"unidad": "°",
+							"valor": 70.71
+						}
+					],
+					"clip": "talking",
+					"dur": 9.33,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 67.05
+						}
+					],
+					"clip": "walking",
+					"dur": 1.04,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "grandmaster"
+		},
+		{
+			"alto_esqueleto": 1.1853809133172,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "Idle_9",
+					"dur": 2.0,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "mage_soell_cast",
+					"dur": 2.27,
+					"roles": [
+						"cast"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 74.99
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 62.17
+						},
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 167.2
+						},
+						{
+							"aviso": "rodilla izquierda cerrado del todo",
+							"t": 0.53,
+							"unidad": "°",
+							"valor": 172.42
+						},
+						{
+							"aviso": "tirón de leftupleg en un fotograma",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 64.83
+						},
+						{
+							"aviso": "tirón de rightfoot en un fotograma",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 65.07
+						},
+						{
+							"aviso": "tirón de rightupleg en un fotograma",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 85.5
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.23,
+							"unidad": "°",
+							"valor": 142.74
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 117.35
+						}
+					],
+					"clip": "Running",
+					"dur": 0.63,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 2.77,
+							"unidad": "°",
+							"valor": 93.4
+						}
+					],
+					"clip": "Talk_Passionately",
+					"dur": 10.27,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.03,
+					"roles": [
+						"walk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "_01a1a757_c763_7136_9350_6746fedb1697",
+					"dur": 2.97,
+					"roles": [
+						"ofrecer"
+					]
+				}
+			],
+			"id": "pedro_chosco"
+		},
+		{
+			"alto_esqueleto": 1.25347157567739,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 2.47,
+							"unidad": "°",
+							"valor": 57.74
+						}
+					],
+					"clip": "Idle",
+					"dur": 4.0,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 6.33,
+							"unidad": "°",
+							"valor": 29.04
+						}
+					],
+					"clip": "Idle_3",
+					"dur": 9.97,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 1.67,
+							"unidad": "°",
+							"valor": 29.68
+						}
+					],
+					"clip": "Idle_11",
+					"dur": 1.87,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho cerrado del todo",
+							"t": 5.5,
+							"unidad": "°",
+							"valor": 153.78
+						},
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 7.7,
+							"unidad": "°",
+							"valor": 51.29
+						}
+					],
+					"clip": "Phone_Call_Gesture",
+					"dur": 10.03,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 75.0
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 63.64
+						},
+						{
+							"aviso": "muslo izquierdo muy hacia atrás",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 49.29
+						},
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 48.8
+						}
+					],
+					"clip": "Running",
+					"dur": 0.63,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 4.4,
+							"unidad": "°",
+							"valor": 72.59
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 4.1,
+							"unidad": "°",
+							"valor": 69.13
+						},
+						{
+							"aviso": "codo izquierdo cerrado del todo",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 153.79
+						},
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 4.63,
+							"unidad": "°",
+							"valor": 83.22
+						},
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 2.8,
+							"unidad": "°",
+							"valor": 28.35
+						}
+					],
+					"clip": "Talk_with_Left_Hand_Raised",
+					"dur": 4.63,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muslo izquierdo muy hacia atrás",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 47.44
+						},
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 1.0,
+							"unidad": "°",
+							"valor": 39.69
+						}
+					],
+					"clip": "Walking",
+					"dur": 1.03,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 0.9,
+							"unidad": "°",
+							"valor": 45.02
+						}
+					],
+					"clip": "Walking_Woman",
+					"dur": 0.97,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "moura_viajera"
+		},
+		{
+			"alto_esqueleto": 1.2561202198267,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 2.53,
+							"unidad": "°",
+							"valor": 61.04
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 2.47,
+							"unidad": "°",
+							"valor": 118.38
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 2.47,
+							"unidad": "°",
+							"valor": 100.5
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 2.37,
+							"unidad": "alturas",
+							"valor": 0.19
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.43,
+							"unidad": "°",
+							"valor": 67.41
+						}
+					],
+					"clip": "Basic_Jump",
+					"dur": 5.87,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 63.85
+						},
+						{
+							"aviso": "muslo izquierdo muy hacia atrás",
+							"t": 1.5,
+							"unidad": "°",
+							"valor": 52.09
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 2.17,
+							"unidad": "°",
+							"valor": 116.56
+						},
+						{
+							"aviso": "pierna izquierda cruzada por delante de la otra",
+							"t": 0.87,
+							"unidad": "°",
+							"valor": 42.54
+						}
+					],
+					"clip": "Double_Combo_Attack",
+					"dur": 2.83,
+					"roles": [
+						"attack"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 70.71
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 58.55
+						}
+					],
+					"clip": "Running",
+					"dur": 0.63,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "Walking",
+					"dur": 1.03,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "inquisidor"
+		},
+		{
+			"alto_esqueleto": 0.70929878950119,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "Anim01a0e90d",
+					"dur": 2.5,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 2.23,
+							"unidad": "°",
+							"valor": 169.48
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.47,
+							"unidad": "°",
+							"valor": 84.08
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 63.95
+						}
+					],
+					"clip": "ChargedGroundSlam",
+					"dur": 3.0,
+					"roles": [
+						"cast_corro"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 99.24
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 105.86
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.03,
+							"unidad": "°",
+							"valor": 93.9
+						}
+					],
+					"clip": "ChargedSpellCast001",
+					"dur": 4.33,
+					"roles": [
+						"cast_agarre"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 120.5
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 79.6
+						}
+					],
+					"clip": "ChargedSpellCast002",
+					"dur": 2.71,
+					"roles": [
+						"cast_columna"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 3.33,
+							"unidad": "°",
+							"valor": 127.27
+						},
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 2.27,
+							"unidad": "°",
+							"valor": 172.81
+						},
+						{
+							"aviso": "rodilla derecha doblado de lado",
+							"t": 2.27,
+							"unidad": "°",
+							"valor": 172.81
+						},
+						{
+							"aviso": "rodilla izquierda cerrado del todo",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 173.78
+						},
+						{
+							"aviso": "rodilla izquierda doblado de lado",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 173.78
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 3.1,
+							"unidad": "°",
+							"valor": 142.68
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.5,
+							"unidad": "°",
+							"valor": 98.56
+						}
+					],
+					"clip": "CollectObject",
+					"dur": 6.0,
+					"roles": [
+						"pick_up",
+						"cast_recoger"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 2.23,
+							"unidad": "°",
+							"valor": 70.28
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 96.94
+						},
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 1.5,
+							"unidad": "°",
+							"valor": 168.96
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.11
+						},
+						{
+							"aviso": "tirón de neck en un fotograma",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 36.98
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 1.43,
+							"unidad": "°",
+							"valor": 92.29
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 102.49
+						}
+					],
+					"clip": "Dead",
+					"dur": 3.0,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 3.17,
+							"unidad": "°",
+							"valor": 88.91
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 2.17,
+							"unidad": "°",
+							"valor": 61.13
+						}
+					],
+					"clip": "FacePunchReaction",
+					"dur": 4.5,
+					"roles": [
+						"hit",
+						"attack"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 66.3
+						}
+					],
+					"clip": "Idle",
+					"dur": 1.88,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.57,
+							"unidad": "°",
+							"valor": 70.08
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 1.3,
+							"unidad": "°",
+							"valor": 67.16
+						}
+					],
+					"clip": "Idle002",
+					"dur": 3.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 53.53
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.27,
+							"unidad": "°",
+							"valor": 92.87
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 2.83,
+							"unidad": "°",
+							"valor": 77.46
+						}
+					],
+					"clip": "MageSoellCast001",
+					"dur": 3.33,
+					"roles": [
+						"cast_empuje"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 27.6
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 89.23
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 66.77
+						}
+					],
+					"clip": "MageSoellCast002",
+					"dur": 2.21,
+					"roles": [
+						"cast_muro"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 90.52
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.33,
+							"unidad": "°",
+							"valor": 79.22
+						}
+					],
+					"clip": "MageSoellCast003",
+					"dur": 2.29,
+					"roles": [
+						"cast",
+						"cast_proyectil"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 80.85
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 73.81
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 84.37
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 1.37,
+							"unidad": "°",
+							"valor": 90.31
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 123.25
+						}
+					],
+					"clip": "Mixamo_Incorporarse",
+					"dur": 2.7,
+					"roles": [
+						"cast_surgir"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 2.17,
+							"unidad": "°",
+							"valor": 66.52
+						}
+					],
+					"clip": "OpenDoor",
+					"dur": 5.21,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Readandwrite",
+					"dur": 2.5,
+					"roles": [
+						"leer"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 56.94
+						},
+						{
+							"aviso": "columna girado",
+							"t": 1.1,
+							"unidad": "°",
+							"valor": 65.23
+						},
+						{
+							"aviso": "rodilla izquierda cerrado del todo",
+							"t": 1.47,
+							"unidad": "°",
+							"valor": 173.71
+						},
+						{
+							"aviso": "rodilla izquierda doblado al revés",
+							"t": 1.57,
+							"unidad": "°",
+							"valor": 171.92
+						},
+						{
+							"aviso": "rodilla izquierda doblado de lado",
+							"t": 1.47,
+							"unidad": "°",
+							"valor": 173.71
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 1.03,
+							"unidad": "alturas",
+							"valor": 0.15
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.5,
+							"unidad": "°",
+							"valor": 93.6
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 1.57,
+							"unidad": "°",
+							"valor": 91.39
+						}
+					],
+					"clip": "RollDodge",
+					"dur": 1.83,
+					"roles": [
+						"roll"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.4,
+							"unidad": "°",
+							"valor": 66.92
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 62.92
+						}
+					],
+					"clip": "run",
+					"dur": 0.63,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 75.19
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 67.16
+						},
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 168.39
+						},
+						{
+							"aviso": "rodilla derecha doblado de lado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 168.39
+						},
+						{
+							"aviso": "rodilla izquierda cerrado del todo",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 169.66
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 64.47
+						}
+					],
+					"clip": "Running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.97,
+							"unidad": "°",
+							"valor": 61.38
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.0,
+							"unidad": "°",
+							"valor": 65.33
+						}
+					],
+					"clip": "StandAndDrink",
+					"dur": 8.88,
+					"roles": [
+						"drink"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho cerrado del todo",
+							"t": 7.77,
+							"unidad": "°",
+							"valor": 150.34
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 18.2,
+							"unidad": "°",
+							"valor": 115.1
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 18.17,
+							"unidad": "°",
+							"valor": 103.49
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 12.7,
+							"unidad": "°",
+							"valor": 74.11
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 12.67,
+							"unidad": "°",
+							"valor": 69.22
+						}
+					],
+					"clip": "StandTalkingAngry",
+					"dur": 20.83,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 4.5,
+							"unidad": "°",
+							"valor": 43.05
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.87,
+							"unidad": "°",
+							"valor": 84.93
+						}
+					],
+					"clip": "SwimForward",
+					"dur": 4.5,
+					"roles": [
+						"swim"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "flota (ningún pie toca el suelo en todo el clip)",
+							"t": 0.0,
+							"unidad": "alturas",
+							"valor": 0.07
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 67.13
+						}
+					],
+					"clip": "SwimmingToEdge",
+					"dur": 5.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 1.17,
+							"unidad": "°",
+							"valor": 89.87
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 69.28
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 60.82
+						}
+					],
+					"clip": "Walk002",
+					"dur": 1.17,
+					"roles": [
+						"walk02"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 25.52
+						}
+					],
+					"clip": "Walking",
+					"dur": 1.08,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "santa_compana_cruz"
+		},
+		{
+			"alto_esqueleto": 0.70929878950119,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "Anim01a0e90d",
+					"dur": 2.5,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 2.23,
+							"unidad": "°",
+							"valor": 169.48
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.47,
+							"unidad": "°",
+							"valor": 84.08
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.1,
+							"unidad": "°",
+							"valor": 63.95
+						}
+					],
+					"clip": "ChargedGroundSlam",
+					"dur": 3.0,
+					"roles": [
+						"cast_corro"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 92.2
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.8,
+							"unidad": "°",
+							"valor": 105.86
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.03,
+							"unidad": "°",
+							"valor": 93.9
+						}
+					],
+					"clip": "ChargedSpellCast001",
+					"dur": 4.33,
+					"roles": [
+						"cast_agarre"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 120.5
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.83,
+							"unidad": "°",
+							"valor": 79.6
+						}
+					],
+					"clip": "ChargedSpellCast002",
+					"dur": 2.71,
+					"roles": [
+						"cast_columna"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 3.33,
+							"unidad": "°",
+							"valor": 126.01
+						},
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 2.27,
+							"unidad": "°",
+							"valor": 172.81
+						},
+						{
+							"aviso": "rodilla derecha doblado de lado",
+							"t": 2.27,
+							"unidad": "°",
+							"valor": 172.81
+						},
+						{
+							"aviso": "rodilla izquierda cerrado del todo",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 173.78
+						},
+						{
+							"aviso": "rodilla izquierda doblado de lado",
+							"t": 2.2,
+							"unidad": "°",
+							"valor": 173.78
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 3.1,
+							"unidad": "°",
+							"valor": 142.68
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.5,
+							"unidad": "°",
+							"valor": 98.56
+						}
+					],
+					"clip": "CollectObject",
+					"dur": 6.0,
+					"roles": [
+						"pick_up",
+						"cast_recoger"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 2.23,
+							"unidad": "°",
+							"valor": 70.28
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 99.38
+						},
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 1.5,
+							"unidad": "°",
+							"valor": 168.96
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 0.03,
+							"unidad": "alturas",
+							"valor": 0.11
+						},
+						{
+							"aviso": "tirón de neck en un fotograma",
+							"t": 0.03,
+							"unidad": "°",
+							"valor": 36.98
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 1.43,
+							"unidad": "°",
+							"valor": 92.29
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 102.49
+						}
+					],
+					"clip": "Dead",
+					"dur": 3.0,
+					"roles": [
+						"death"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 3.17,
+							"unidad": "°",
+							"valor": 88.91
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 2.17,
+							"unidad": "°",
+							"valor": 61.13
+						}
+					],
+					"clip": "FacePunchReaction",
+					"dur": 4.5,
+					"roles": [
+						"hit",
+						"attack"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 66.3
+						}
+					],
+					"clip": "Idle",
+					"dur": 1.88,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.57,
+							"unidad": "°",
+							"valor": 70.08
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 1.3,
+							"unidad": "°",
+							"valor": 67.16
+						}
+					],
+					"clip": "Idle002",
+					"dur": 3.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 55.44
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.27,
+							"unidad": "°",
+							"valor": 92.87
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 2.83,
+							"unidad": "°",
+							"valor": 77.46
+						}
+					],
+					"clip": "MageSoellCast001",
+					"dur": 3.33,
+					"roles": [
+						"cast_empuje"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 25.22
+						},
+						{
+							"aviso": "pierna derecha cruzada por delante de la otra",
+							"t": 1.03,
+							"unidad": "°",
+							"valor": 27.6
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 89.23
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 66.77
+						}
+					],
+					"clip": "MageSoellCast002",
+					"dur": 2.21,
+					"roles": [
+						"cast_muro"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.43,
+							"unidad": "°",
+							"valor": 90.52
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.33,
+							"unidad": "°",
+							"valor": 79.22
+						}
+					],
+					"clip": "MageSoellCast003",
+					"dur": 2.29,
+					"roles": [
+						"cast",
+						"cast_proyectil"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.33,
+							"unidad": "°",
+							"valor": 79.29
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.67,
+							"unidad": "°",
+							"valor": 75.32
+						},
+						{
+							"aviso": "columna girado",
+							"t": 0.73,
+							"unidad": "°",
+							"valor": 84.37
+						},
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 1.4,
+							"unidad": "°",
+							"valor": 90.59
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 123.25
+						}
+					],
+					"clip": "Mixamo_Incorporarse",
+					"dur": 2.7,
+					"roles": [
+						"cast_surgir"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 2.17,
+							"unidad": "°",
+							"valor": 66.52
+						}
+					],
+					"clip": "OpenDoor",
+					"dur": 5.21,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "Readandwrite",
+					"dur": 2.5,
+					"roles": [
+						"leer"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "columna girado",
+							"t": 1.1,
+							"unidad": "°",
+							"valor": 65.23
+						},
+						{
+							"aviso": "rodilla izquierda cerrado del todo",
+							"t": 1.47,
+							"unidad": "°",
+							"valor": 173.71
+						},
+						{
+							"aviso": "rodilla izquierda doblado al revés",
+							"t": 1.57,
+							"unidad": "°",
+							"valor": 171.92
+						},
+						{
+							"aviso": "rodilla izquierda doblado de lado",
+							"t": 1.47,
+							"unidad": "°",
+							"valor": 173.71
+						},
+						{
+							"aviso": "salto de la cadera en un fotograma",
+							"t": 1.03,
+							"unidad": "alturas",
+							"valor": 0.15
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.5,
+							"unidad": "°",
+							"valor": 93.6
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 1.57,
+							"unidad": "°",
+							"valor": 91.39
+						}
+					],
+					"clip": "RollDodge",
+					"dur": 1.83,
+					"roles": [
+						"roll"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 62.8
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 63.5
+						}
+					],
+					"clip": "run",
+					"dur": 0.63,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "brazo derecho muy por detrás de la espalda",
+							"t": 0.37,
+							"unidad": "°",
+							"valor": 73.49
+						},
+						{
+							"aviso": "brazo izquierdo muy por detrás de la espalda",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 72.25
+						},
+						{
+							"aviso": "rodilla derecha cerrado del todo",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 168.39
+						},
+						{
+							"aviso": "rodilla derecha doblado de lado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 168.39
+						},
+						{
+							"aviso": "rodilla izquierda cerrado del todo",
+							"t": 0.57,
+							"unidad": "°",
+							"valor": 169.66
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.27,
+							"unidad": "°",
+							"valor": 64.47
+						}
+					],
+					"clip": "Running",
+					"dur": 0.67,
+					"roles": [
+						"run"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 2.97,
+							"unidad": "°",
+							"valor": 61.38
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.0,
+							"unidad": "°",
+							"valor": 65.33
+						}
+					],
+					"clip": "StandAndDrink",
+					"dur": 8.88,
+					"roles": [
+						"drink"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "muñeca derecha girado",
+							"t": 6.07,
+							"unidad": "°",
+							"valor": 110.01
+						},
+						{
+							"aviso": "muñeca izquierda girado",
+							"t": 18.17,
+							"unidad": "°",
+							"valor": 103.49
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 12.7,
+							"unidad": "°",
+							"valor": 74.11
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 12.67,
+							"unidad": "°",
+							"valor": 69.22
+						}
+					],
+					"clip": "StandTalkingAngry",
+					"dur": 20.83,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 4.5,
+							"unidad": "°",
+							"valor": 43.05
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 3.87,
+							"unidad": "°",
+							"valor": 84.93
+						}
+					],
+					"clip": "SwimForward",
+					"dur": 4.5,
+					"roles": [
+						"swim"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "flota (ningún pie toca el suelo en todo el clip)",
+							"t": 0.0,
+							"unidad": "alturas",
+							"valor": 0.07
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.07,
+							"unidad": "°",
+							"valor": 67.13
+						}
+					],
+					"clip": "SwimmingToEdge",
+					"dur": 5.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 1.17,
+							"unidad": "°",
+							"valor": 89.87
+						},
+						{
+							"aviso": "tobillo derecho girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 69.28
+						},
+						{
+							"aviso": "tobillo izquierdo girado",
+							"t": 0.17,
+							"unidad": "°",
+							"valor": 60.82
+						}
+					],
+					"clip": "Walk002",
+					"dur": 1.17,
+					"roles": [
+						"walk02"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "codo derecho doblado de lado",
+							"t": 0.0,
+							"unidad": "°",
+							"valor": 26.7
+						},
+						{
+							"aviso": "codo izquierdo doblado de lado",
+							"t": 2.53,
+							"unidad": "°",
+							"valor": 27.92
+						}
+					],
+					"clip": "Walking",
+					"dur": 2.96,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "santa_compana_vela"
+		},
+		{
+			"alto_esqueleto": 0.639000050723553,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "atender_mostrador",
+					"dur": 13.58,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 2.33,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "tendera_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.665000103414059,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "atender_mostrador",
+					"dur": 13.58,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 2.33,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "dona_comba"
+		},
+		{
+			"alto_esqueleto": 0.671999990940094,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 12.17,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "rezar",
+					"dur": 3.25,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 1.25,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "anciano_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.5720000192523,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "recolectar",
+					"dur": 6.5,
+					"roles": []
+				}
+			],
+			"id": "wanderer_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.572999939322472,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "escribir",
+					"dur": 4.42,
+					"roles": []
+				}
+			],
+			"id": "mira_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.644000049680471,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "amasar",
+					"dur": 4.0,
+					"roles": []
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				}
+			],
+			"id": "iria_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.5930001065135,
+			"clips": [
+				{
+					"avisos": [
+						{
+							"aviso": "el bucle salta al repetirse",
+							"t": 9.96,
+							"unidad": "°",
+							"valor": 58.42
+						}
+					],
+					"clip": "hablar",
+					"dur": 9.96,
+					"roles": [
+						"talk"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [],
+					"clip": "walk",
+					"dur": 2.33,
+					"roles": [
+						"walk"
+					]
+				}
+			],
+			"id": "mosscap_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.66200016438961,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "tejer",
+					"dur": 4.5,
+					"roles": []
+				}
+			],
+			"id": "grubwick_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.571999974548817,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 2.57,
+							"unidad": "°",
+							"valor": 74.38
+						}
+					],
+					"clip": "idle_mixamo",
+					"dur": 4.0,
+					"roles": []
+				}
+			],
+			"id": "grumbletwig_sumicio"
+		},
+		{
+			"alto_esqueleto": 0.572999939322472,
+			"clips": [
+				{
+					"avisos": [],
+					"clip": "idle",
+					"dur": 15.33,
+					"roles": [
+						"idle"
+					]
+				},
+				{
+					"avisos": [
+						{
+							"aviso": "cuello girado",
+							"t": 2.57,
+							"unidad": "°",
+							"valor": 74.38
+						}
+					],
+					"clip": "idle_mixamo",
+					"dur": 4.0,
+					"roles": []
+				}
+			],
+			"id": "forest_witch_sumicio"
+		}
+	]
+}
