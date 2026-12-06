@@ -94,3 +94,28 @@ func _escenario() -> void:
 	# --- rejas que dependen de cofre o de enemigos ---
 	_ok("santuario: la reja nace cerrada (la abre el cofre de la barrera)", not _abierta("reja_santuario"))
 	_ok("galería: la reja nace cerrada (la abren los tres limos caídos)", not _abierta("reja_galeria"))
+
+	# --- 5 · galería: los limos se pueden matar SOLO con fuego (Pablo, 6/12: «no es ganable porque no tengo dos elementos») ---
+	var limos: Array = []
+	for e in get_nodes_in_group("combate3d"):
+		if e is Limo3D:
+			e.process_mode = Node.PROCESS_MODE_INHERIT
+			limos.append(e)
+	_ok("galería: hay tres limos y son de tierra", limos.size() == 3 and limos.all(func(l): return String(l.elemento) == "tierra"))
+	var tiros: int = 0
+	while tiros < 40 and not _abierta("reja_galeria"):
+		var vivo: Limo3D = null
+		for e in get_nodes_in_group("combate3d"):
+			if e is Limo3D and is_instance_valid(e) and not e.muerto:
+				vivo = e
+				break
+		if vivo == null:
+			await avanzar_s(1.0)
+			tiros += 1
+			continue
+		var cl: Vector2i = Terreno3D.celda_de(vivo.position)
+		jugador.set("vida", 100.0)
+		lanzar_a_celda("fuego", ["flecha"], cl, cl + Vector2i(0, 1))
+		tiros += 1
+		await avanzar_s(1.6)
+	_ok("galería: solo con flechas de fuego caen los limos y se abre la reja (%d tiros)" % tiros, _abierta("reja_galeria"))

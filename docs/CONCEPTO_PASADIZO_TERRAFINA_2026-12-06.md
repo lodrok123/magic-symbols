@@ -74,6 +74,15 @@ Pablo, tras ver el concepto: «mejoraría el suelo, se lee una textura plana; di
 
 Sin comprobar en esta pasada: jugado a mano; coste (687 decorados y 58 luces sin sombra, no medido con GPU); que ninguna planta estorbe la lectura de los sellos o las saetas al jugar. Visto en capturas y por mejorar: el suelo fuera del camino sigue siendo la roca oscura (solo cambia por las plantas); algunas plantas altas lejos de una luz se ven como siluetas negras.
 
+## Tercera pasada: suelo de tierra y musgo, limos ganables (6/12/2026)
+
+Pablo: «cambia la textura del suelo fuera del camino; revisa el combate de los 3 limos, no es ganable porque no tengo dos elementos».
+
+- **Limos.** Nacían sin teñir: el primer fuego los teñía de fuego y desde ahí el fuego solo los hacía crecer y los curaba; con el kit de solo fuego no había forma de matarlos con magia. Ahora son `elemento=tierra`: el fuego les hace daño (o los parte si hay sitio, y mata a los pequeños). La prueba lo comprueba: solo con flechas de fuego caen los tres y se abre la reja (3 tiros).
+- **Suelo.** El estilo cueva pinta todo el suelo con la misma roca. En este nivel `escenas/pasadizo_luces.gd` cambia dos capas del material: la letra `g` es tierra y las letras `.` y `,` musgo (capas del terreno de Pure Nature, desaturadas y oscurecidas al cargarlas; sin ellas saldrían tierra naranja y césped de jardín). El generador reparte tierra y musgo en manchas grandes, con más musgo al pie de los muros y musgo entero en los oasis. La roca queda en las orillas de las pozas. La arena del jefe no se ha tocado.
+- Las capas de Pure Nature están fuera de git (`arte/pure_nature/suelo`): en una máquina sin ellas el suelo se queda en roca y sale un aviso.
+- Prueba de puzles: 17 comprobaciones, 0 fallos. Sin jugar a mano.
+
 ## No comprobado
 
 - **No está jugado a mano.** Los hechizos de la prueba se lanzan por código: no prueba el gesto ni la puntería.

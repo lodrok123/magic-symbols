@@ -17,12 +17,64 @@ const OASIS_ENERGIA: float = 2.4
 const OASIS_ALCANCE: float = 8.5
 const OASIS_ALTO: float = 2.6
 
+## Suelo fuera del camino (6/12/2026, Pablo: «cambia la textura del suelo fuera del camino»): el estilo cueva pinta TODO el suelo con la misma roca.
+## Aquí la letra `g` pasa a tierra y las letras `.` y `,` a musgo (capas del terreno de Pure Nature, arte/pure_nature/suelo, fuera de git; si faltan, se queda la roca).
+const TIERRA: String = "res://arte/pure_nature/suelo/tierra_terreno.png"
+const TIERRA_NORMAL: String = "res://arte/pure_nature/suelo/tierra_terreno_normal.png"
+const MUSGO: String = "res://arte/pure_nature/suelo/hierba_terreno.png"
+const MUSGO_NORMAL: String = "res://arte/pure_nature/suelo/hierba_terreno_normal.png"
+## Tal cual salían tierra naranja y césped de jardín bajo las antorchas, y un tinte (multiplica) no quita saturación: las dos texturas se
+## desaturan y oscurecen al cargarlas (`_apagada`: brillo, saturación) y el tinte solo las enfría un poco.
+const TIERRA_BS: Vector2 = Vector2(0.80, 0.30)
+const MUSGO_BS: Vector2 = Vector2(0.70, 0.45)
+const TIERRA_TINTE: Vector3 = Vector3(0.90, 0.92, 1.0)
+const MUSGO_TINTE: Vector3 = Vector3(0.85, 1.0, 0.92)
+
 var luces: int = 0
+var suelo_cambiado: bool = false
 var oasis: int = 0
 
 
 func _ready() -> void:
 	_montar.call_deferred()
+
+
+func _process(_dt: float) -> void:
+	# El material del suelo lo crea la maqueta al montar el nivel: se espera a que exista y se cambia una vez.
+	var mat: ShaderMaterial = get_parent().get("_mat_suelo") as ShaderMaterial
+	if mat == null:
+		return
+	set_process(false)
+	if not (ResourceLoader.exists(TIERRA) and ResourceLoader.exists(MUSGO)):
+		push_warning("pasadizo_luces: faltan las capas de terreno de Pure Nature; el suelo se queda en roca")
+		return
+	mat.set_shader_parameter("t_tierra", _apagada(TIERRA, TIERRA_BS))
+	mat.set_shader_parameter("tinte_tierra", TIERRA_TINTE)
+	mat.set_shader_parameter("t_hierba", _apagada(MUSGO, MUSGO_BS))
+	mat.set_shader_parameter("tinte_hierba", MUSGO_TINTE)
+	if ResourceLoader.exists(TIERRA_NORMAL):
+		mat.set_shader_parameter("normal_tierra", load(TIERRA_NORMAL) as Texture2D)
+		mat.set_shader_parameter("usa_normal_tierra", 1.0)
+		mat.set_shader_parameter("relieve_tierra_tex", 0.6)
+	if ResourceLoader.exists(MUSGO_NORMAL):
+		mat.set_shader_parameter("normal_hierba", load(MUSGO_NORMAL) as Texture2D)
+		mat.set_shader_parameter("usa_normal_hierba", 1.0)
+	suelo_cambiado = true
+	print("pasadizo_luces: suelo de tierra y musgo")
+
+
+## Copia de la textura `ruta` con el brillo (`bs.x`) y la saturación (`bs.y`) bajados. Si no se puede leer la imagen, la textura tal cual.
+func _apagada(ruta: String, bs: Vector2) -> Texture2D:
+	var tex: Texture2D = load(ruta) as Texture2D
+	var img: Image = tex.get_image()
+	if img == null:
+		return tex
+	if img.is_compressed() and img.decompress() != OK:
+		return tex
+	img.convert(Image.FORMAT_RGBA8)
+	img.adjust_bcs(bs.x, 1.0, bs.y)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
 
 
 func _montar() -> void:

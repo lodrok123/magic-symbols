@@ -120,7 +120,9 @@ for y in range(43, 53):
 piezas.append('; --- 5 · GALERÍA DE LAS RAÍCES (cueva; obligatoria). Tres limos en fila en un paso de una casilla: el haz los atraviesa a los tres. Caídos, se abre la reja ---')
 pieza('; pieza reja_galeria puerta 17 43 modelo=reja', 17, 43)
 for i, y in enumerate([44, 46, 48], 1):
-    piezas.append('; pieza limo_%d limo 17 %d' % (i, y))
+    # De TIERRA: sin teñir, el primer fuego los tiñe de fuego y desde ahí el fuego solo los hace crecer y los cura (con el kit de solo fuego no se podían matar).
+    # Teñidos de tierra, el fuego los parte en dos pequeños y a los pequeños los mata.
+    piezas.append('; pieza limo_%d limo 17 %d elemento=tierra' % (i, y))
 piezas.append('; pieza vigia_galeria vigia 17 46 de=17,44+17,46+17,48 flag=pasadizo.galeria.limpia')
 reglas.append('; puzle abre_galeria cuando=vigia_galeria.todos_derrotados hace=reja_galeria.abrir')
 
@@ -407,6 +409,21 @@ CAB = """; =====================================================================
 ;
 ; camara 11,5..22,16
 ;""" % (W, H)
+# ---- suelo fuera del camino: tierra con manchas de musgo (escenas/pasadizo_luces.gd cambia las texturas de `g` y de `.`/`,`) ----
+# `g` = tierra apisonada; `.` y `,` = musgo. Manchas grandes por ruido suave, más musgo al pie de los muros; los oasis, musgo entero. La arena del jefe no se toca.
+import math
+_rs = random.Random(7)
+_ondas = [(_rs.uniform(0.25, 0.9), _rs.uniform(0.25, 0.9), _rs.uniform(0, 6.28)) for _ in range(5)]
+for y in range(21, H - 1):
+    for x in range(W):
+        if g[y][x] not in '.g,':
+            continue
+        if (x, y) in hierba:
+            g[y][x] = ','
+            continue
+        n = sum(math.sin(x * a + y * b_ + f) for a, b_, f in _ondas) / 5.0
+        g[y][x] = '.' if n + (0.18 if junto_a_pared(x, y) else 0.0) > 0.22 else 'g'
+
 ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mundo', 'datos_nivel', 'mapas', 'PasadizoTerraFina.txt')
 lineas = [''.join(f) for f in g] + CAB.split('\n') + piezas + ['; --- reglas ---'] + reglas + ['; --- decorado: camino de losa, oasis, raíces, vegetación, cristales y restos de ruina (las luces de cristales, plantas y oasis las pone escenas/pasadizo_luces.gd) ---'] + decor
 io.open(ruta, 'w', encoding='utf-8', newline='\n').write('\n'.join(lineas) + '\n')
