@@ -26,7 +26,7 @@ func _escenario() -> void:
 	var mira_al_cofre := true
 	var pagina_legible := false
 	var libro_sobre_personaje := false
-	while not seq.hecha and reloj.t - inicio < 8:
+	while not seq.hecha and reloj.t - inicio < 16:
 		await process_frame
 		if seq.esperando_input:
 			if espera_desde < 0:
@@ -58,7 +58,7 @@ func _escenario() -> void:
 	_ok("libro tridimensional y vuelo presentes", hubo_pagina and hubo_vuelo)
 	_ok("pagina orientada hacia la camara del nivel", pagina_legible)
 	_ok("libro encuadrado sobre la posicion final del personaje", libro_sobre_personaje)
-	_ok("termina tras confirmar", seq.hecha and reloj.t - inicio < 8)
+	_ok("termina tras confirmar", seq.hecha and reloj.t - inicio < 16)
 	_ok("cofre y runa concordantes", tesoro.es_abierto and Repertoire.sigil_active(tesoro.glifo) and Flags.i().tiene(tesoro.flag_abierto))
 	_ok("restaura libro de equipo", jugador.pj.libro_valido() and jugador.pj.libro_estado() == estado_libro)
 	_ok("restaura camara y control", absf(float(maqueta.get("_tam_camara")) - tam) < 0.01 and not jugador.bloqueado and not jugador.animacion_externa)

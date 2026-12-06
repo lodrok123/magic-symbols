@@ -2043,7 +2043,10 @@ class CofrePuzle extends Node3D:
 			return
 		var debe: bool = es_cerrado and modelo != null and is_inside_tree()
 		if debe and columna == null:
-			columna = VfxCalidad3D.columna_luz(self, Objetos.CALIDADES[calidad]["color"])
+			if calidad == "legendario" and BrilloTapa3D.BRILLO_TAPA_LEGENDARIO:
+				columna = BrilloTapa3D.crear(ctrl, Objetos.CALIDADES[calidad]["color"])      # 7.º encargo: brillo en el contorno de la tapa en vez de la columna (misma condición de `debe`)
+			if columna == null:
+				columna = VfxCalidad3D.columna_luz(self, Objetos.CALIDADES[calidad]["color"])
 		elif not debe and columna != null:
 			VfxCalidad3D.apagar(columna)
 			columna = null

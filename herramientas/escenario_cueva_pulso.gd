@@ -322,7 +322,7 @@ func _cofre(tesoro: Puzle3D.CofrePuzle, receptor: ReceptorPulso3D, prisma: Prism
 	var escrito_v: Array = [-1.0]
 	var espera_t: float = -1.0
 	seq.glifo_escrito.connect(func() -> void: escrito_v[0] = reloj.t - t_inicio)
-	while not seq.hecha and reloj.t - t_inicio < 12.0:
+	while not seq.hecha and reloj.t - t_inicio < 18.0:
 		await process_frame
 		if seq.esperando_input:
 			if espera_t < 0:
@@ -338,8 +338,8 @@ func _cofre(tesoro: Puzle3D.CofrePuzle, receptor: ReceptorPulso3D, prisma: Prism
 		hay_pagina = hay_pagina or seq._libro != null and seq._libro.inscripcion != null
 		hay_halo = hay_halo or seq._aro != null
 	var dura: float = reloj.t - t_inicio
-	_ok("8 la secuencia pasa por sus pasos en orden (anticipacion, apertura, runa, presentacion, vuelo, inscripcion, fin)", fases_vistas == ["anticipacion", "apertura", "runa", "presentacion", "libro", "vuelo", "inscripcion", "fin"], str(fases_vistas))
-	_ok("8 dura 4,5 s de escena más lo que tarda en volver la luz y la cámara (entre 4,5 y 6)", dura >= SecuenciaCofreLegendario3D.T_FIN and dura <= 6.0, "%.2f s" % dura)
+	_ok("8 la secuencia pasa por sus pasos en orden (fase 2: runa, vuelo, inscripcion, presentacion AL FINAL, regreso, fin)", fases_vistas == (["anticipacion", "apertura", "runa", "vuelo", "inscripcion", "presentacion", "regreso", "fin"] if CeremoniaCofre3D.PAUSA_AL_FINAL else ["anticipacion", "apertura", "runa", "presentacion", "libro", "vuelo", "inscripcion", "fin"]), str(fases_vistas))
+	_ok("8 dura 4,5 s de escena más lo que tarda en volver la luz y la cámara (entre 4,5 y 6)", dura >= (_t_escrito_b2() + CeremoniaCofre3D.T_DESTELLO + CeremoniaCofre3D.T_REGRESO if CeremoniaCofre3D.PAUSA_AL_FINAL else SecuenciaCofreLegendario3D.T_FIN) and dura <= (_t_escrito_b2() + CeremoniaCofre3D.T_DESTELLO + CeremoniaCofre3D.T_REGRESO + 2.0 if CeremoniaCofre3D.PAUSA_AL_FINAL else 6.0), "%.2f s" % dura)
 	_ok("8 el control se bloquea durante la secuencia y vuelve al acabar", bloqueado_visto and not bool(jugador.get("bloqueado")))
 	_ok("8 la cámara se acerca al primer plano (≤ %.1f) y vuelve a su tamaño" % (SecuenciaCofreLegendario3D.TAM_PRIMER_PLANO + 0.2), tam_min <= tam0 * 0.87
 		and absf(float(maqueta.get("_tam_camara")) - tam0) < 0.05, "mín %.2f · antes %.2f · después %.2f" % [tam_min, tam0, float(maqueta.get("_tam_camara"))])
@@ -347,7 +347,7 @@ func _cofre(tesoro: Puzle3D.CofrePuzle, receptor: ReceptorPulso3D, prisma: Prism
 		"mín %.2f" % luz_min)
 	_ok("8 sale el glifo con su halo y cae a una página del libro que se abre sola", hay_halo and hay_pagina)
 	var escrito_a: float = float(escrito_v[0])
-	_ok("8 el glifo se escribe entre los 3,2 s y los 4,5 s (antes de que vuelva la luz)", escrito_a >= SecuenciaCofreLegendario3D.T_ESCRIBE and escrito_a <= SecuenciaCofreLegendario3D.T_FIN + 0.2, "%.2f s" % escrito_a)
+	_ok("8 el glifo se escribe entre los 3,2 s y los 4,5 s (antes de que vuelva la luz)", (escrito_a >= _t_escrito_b2() - 0.1 and escrito_a <= _t_escrito_b2() + 0.3) if CeremoniaCofre3D.PAUSA_AL_FINAL else (escrito_a >= SecuenciaCofreLegendario3D.T_ESCRIBE and escrito_a <= SecuenciaCofreLegendario3D.T_FIN + 0.2), "%.2f s" % escrito_a)
 	_ok("8 el cofre pone la flag cueva.c6.glifo y queda abierto", Flags.i().tiene(FLAG_GLIFO) and tesoro.es_abierto)
 	_ok("8 ᚱ «pulso» queda desbloqueado en el libro (Repertoire)", Repertoire.sigil_active("raido") and Sigils.nombre_visible("raido") == "pulso" and Sigils.nombre_visible("pulso") == "crecer")
 	_ok("8 la secuencia deja puesta la flag de 'ya vista' (para poder saltarla la próxima vez)", Flags.i().tiene(SecuenciaCofreLegendario3D.FLAG_VISTA))
@@ -549,3 +549,8 @@ func _glifo_del_jugador(pared: ParedHuecaPulso3D, receptor: ReceptorPulso3D, pri
 	# f) lo que se lee del glifo
 	_ok("9f los datos de ᚱ: resuena +4 por glifo con tope 12 y los demás glifos conservan su momento (sin acción)", Hechizo.construir(fuego, {"raido": 2}).resuena == 8.0 and Hechizo.construir(fuego, {"raido": 9}).resuena == 12.0
 		and Hechizo.construir(fuego, {"flecha": 1}).acciones_en("continuo").is_empty() and Hechizo.construir(fuego, {"barrera": 1}).acciones_en("continuo").is_empty())
+
+
+## 9.º encargo: instante (s de ceremonia) en que acaba de escribirse el glifo en el flujo B2 + PAUSA_AL_FINAL, derivado de las constantes (RITMO incluido).
+func _t_escrito_b2() -> float:
+	return CeremoniaCofre3D.T_ESTALLIDO + CeremoniaCofre3D.T_RUNA_TRAS_TAPA + CeremoniaCofre3D.T_TRAVELLING * CeremoniaCofre3D.RITMO + CeremoniaCofre3D.T_LIBRO_ABRE + CeremoniaCofre3D.T_VUELO_RUNA + CeremoniaCofre3D.T_ESCRITURA

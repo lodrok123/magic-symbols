@@ -283,10 +283,14 @@ func _caja() -> AABB:
 
 
 ## Arranca la secuencia. Devuelve false si el cofre ya se está abriendo o ya está abierto.
-func abrir() -> bool:
+## `sin_anticipacion` (B2, ceremonia del cofre legendario): la ceremonia ya ha hecho su propia anticipación (temblor a oscuras): la tapa gira YA, sin los 0,4 s de squash/luz/motas.
+func abrir(sin_anticipacion: bool = false) -> bool:
 	if _estado != Estado.CERRADO or _tapa == null or not is_inside_tree():
 		return false
 	_estado = Estado.ANTICIPANDO
+	if sin_anticipacion:
+		_girar_tapa()
+		return true
 	var espera: float = 0.0 if gesto_externo else _agachar_jugadora()
 	if espera > 0.0:
 		var t0: Tween = _tween_apertura(self)

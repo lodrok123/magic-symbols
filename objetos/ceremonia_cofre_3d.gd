@@ -16,6 +16,60 @@ const TAM_PRIMER_PLANO := 6.4
 const LUZ_ZONA_FRACCION := 0.75
 const ROL_ANIMACION := "abrir_cofre"
 
+## ANTICIPACIÓN B2 (6/12, Pablo aprobó el vídeo de referencia): solo cofre legendario con glifo, sin Mixamo ni `efectos_reducidos`. Mid va al FRENTE del cofre; la columna se hunde y la sala se oscurece;
+## quietud; el cofre tiembla con destellos por las juntas; corte; estallido de luz y se abre la tapa. A false (static var: las pruebas lo cambian) la ceremonia es exactamente la de antes.
+static var ANTICIPACION_B2 := true
+const RITMO := 1.5                       ## 9.º encargo (Pablo: «muy apresurada»): UN SOLO MANDO de velocidad. Multiplica la duración de hundimiento, quietud, temblor, runa, travelling, libro, vuelo, escritura, destello y regreso. NO escala el estallido (destello, onda, golpe de luz), el empujón (EMPUJE_T), la apertura lenta ni la frecuencia del temblor
+const T_HUNDE := 0.30 * RITMO                    ## s en que la columna (y su halo y luz) se hunden en el cofre y la sala baja a LUZ_ANTICIPACION
+const T_QUIETO_FIN := 0.45 * RITMO               ## s: de T_HUNDE a aquí nada se mueve
+const T_TEMBLOR_FIN := 1.45 * RITMO              ## s: el temblor va de T_QUIETO_FIN a aquí
+const T_APERTURA_LENTA := 0.9            ## s REALES (no se multiplica por RITMO): al acabar el temblor la tapa se abre despacio y con esfuerzo de RENDIJA_GRADOS a APERTURA_GRADOS, con la luz creciendo por la rendija
+const APERTURA_GRADOS := 22.0           ## ángulo al que llega la tapa justo antes del estallido (de ahí salta a abierta del todo)
+const APERTURA_TEMBLOR_T := 0.15        ## s finales de la apertura lenta con un temblorcillo mínimo
+const APERTURA_TEMBLOR_FRACCION := 0.3333   ## amplitud de ese temblorcillo respecto a la del temblor normal
+const APERTURA_LUZ := 2.5               ## energía a la que llega el resplandor interior al final de la apertura lenta (sube desde 0 con el ángulo)
+const T_CORTE := 0.05                   ## s quieto con la tapa a APERTURA_GRADOS justo antes del estallido
+const T_ESTALLIDO := T_TEMBLOR_FIN + T_APERTURA_LENTA + T_CORTE                ## s: corte (T_TEMBLOR_FIN..T_ESTALLIDO, cofre en su transform original) y estallido: `ctrl.abrir(true)`. La runa sale T_RUNA_TRAS_TAPA s después (2,05 s)
+const T_RUNA_TRAS_TAPA := 0.55 * RITMO           ## s entre el estallido (la tapa gira) y la runa: el margen de siempre entre tapa y runa
+## Empujón (5.º encargo): el estallido lanza a Mid hacia atrás (cofre → Mid), con arco, frenando. Se comprueba antes que el recorrido esté libre y haya suelo; si no, se acorta.
+const EMPUJE_DIST := 1.6                 ## m
+const EMPUJE_T := 0.35                   ## s de vuelo
+const EMPUJE_ALTURA := 0.35              ## m de arco vertical (despega y aterriza)
+const EMPUJE_MARGEN := 0.35              ## m que se deja libres ante un obstáculo
+const EMPUJE_PASO := 0.1                 ## m: resolución de la comprobación de suelo
+const EMPUJE_ANIM := "hit"               ## rol de Pj3D (retroceso al recibir un impacto; solo la animación, sin daño ni invulnerabilidad)
+const LUZ_ANTICIPACION := 0.45           ## fracción de sol y ambiente a oscuras (la normal de la ceremonia es LUZ_ZONA_FRACCION)
+const T_LUZ_VUELTA := 0.5                ## s tras el estallido en que la sala vuelve de LUZ_ANTICIPACION a LUZ_ZONA_FRACCION
+const TEMBLOR_LATERAL := 0.04            ## m (±4 cm) de desplazamiento lateral (eje x de pantalla)
+const TEMBLOR_GIRO_GRADOS := 4.0         ## ± grados de balanceo (sobre el eje de la vista)
+const TEMBLOR_SALTO := 0.02              ## m: saltito vertical en cada sacudida (repiquetea contra el suelo)
+const TEMBLOR_HZ_INI := 6.0              ## sacudidas por segundo al empezar
+const TEMBLOR_HZ_FIN := 14.0             ## y al acabar (amplitud constante)
+const TEMBLOR_ABIERTA := 0.6             ## fracción de cada sacudida con la tapa levantándose; al acabarla se cierra de golpe (y es el golpe: salto, destello y polvo)
+const RENDIJA_GRADOS := 7.0              ## cuánto levanta la tapa en cada sacudida
+const DESTELLO_ENERGIA := 5.0            ## luz del destello por las juntas en cada sacudida (color de la calidad)
+const DESTELLO_ALCANCE := 3.2
+## Brillo del contorno de la tapa (7.º encargo, `BrilloTapa3D`): sustituye a la columna de reposo del legendario. Aquí solo se gobierna su `nivel` durante la anticipación.
+const BRILLO_HUNDE_PICO := 2.6           ## nivel al que sube el brillo un instante al tocar el cierre (antes de apagarse hacia dentro en T_HUNDE)
+const BRILLO_TEMBLOR := 0.7              ## nivel constante durante el temblor (el resplandor tenue)
+const BRILLO_SACUDIDA := 1.8             ## nivel que se suma en cada sacudida (el destello sale por el contorno)
+const RESPLANDOR_ENERGIA := 0.6          ## resplandor tenue y constante durante el temblor, para que se lea la silueta en la oscuridad
+const POLVO_MOTAS := 7                   ## motas doradas que saltan de los herrajes en cada golpe (0 = sin polvo)
+const FRENTE_DIST := 0.95                ## m entre el centro del cofre y Mid, hacia la cámara (a distancia de tocar el cierre)
+const T_ACERCAR_FRENTE := 0.6 * RITMO            ## s que tarda Mid en colocarse (con la anticipación; sin ella, 0,35)
+const ESTALLIDO_ANCHO := 1.8             ## factor del radio de la columna del estallido respecto a la de reposo
+const ESTALLIDO_FUERZA := 2.5            ## factor de la energía del haz
+const ESTALLIDO_LUZ := 7.0               ## energía de la luz del estallido (la de reposo es 1,2)
+const ESTALLIDO_ALCANCE := 8.0
+## FASE 2 (6.º encargo): una sola pausa, al FINAL. Sale la runa → travelling → se abre el libro → la runa vuela a la página → se ESCRIBE trazo a trazo → PAUSA (lámina con nombre y descripción + Continuar)
+## → libro al cinto y vuelta al juego. A false: pausa tras el travelling e inscripción de golpe, como antes. Independiente de ANTICIPACION_B2. Solo legendario con glifo.
+static var PAUSA_AL_FINAL := true
+const T_LIBRO_ABRE := 0.30 * RITMO               ## s que tarda el libro en abrirse tras el travelling (el vuelo empieza al acabar)
+const T_VUELO_RUNA := 0.40 * RITMO               ## s de vuelo de la runa hasta la página (libro + vuelo = 0,7 s tras el travelling)
+const T_ESCRITURA := 1.1 * RITMO                 ## s que tarda en escribirse la runa, trazo a trazo
+const T_DESTELLO := 0.25 * RITMO                 ## s del destello al cerrar el último trazo, antes de la pausa (la tinta se funde con el glifo pintado)
+const T_REGRESO := 1.0 * RITMO                   ## s desde «continuar» hasta devolver el control (el libro se cierra y va al cinto, la cámara vuelve)
+
 var cofre: Node3D
 var ctrl: Cofre3D
 var mundo: Object
@@ -92,6 +146,27 @@ var _bloqueado0 := false
 var _confirmada := false
 var _restaurado := false
 var _eventos: Dictionary = {}
+## Anticipación B2
+var _anticipa := false
+var fase_anticipacion := ""                         ## "hunde" | "quieto" | "tiembla" | "corte" | "estallido" (las pruebas)
+var _columna: Node3D = null                         ## la columna de reposo del cofre (la apaga CofrePuzle: aquí solo se hunde)
+var _vis: Node3D = null                             ## la parte visual del cofre (no la colisión)
+var _vis_t0 := Transform3D.IDENTITY
+var _tapa_nodo: Node3D = null
+var _tapa_q0 := Quaternion.IDENTITY
+var _tapa_eje := Vector3.RIGHT
+var _lateral := Vector3.RIGHT
+var _eje_giro := Vector3.FORWARD
+var _destello: OmniLight3D = null
+var _resplandor: OmniLight3D = null
+var _polvo_ciclo := -1
+var _brillo: BrilloTapa3D = null                    ## la tira de luz de la tapa que lleva la anticipación (la de reposo del cofre se esconde y la apaga CofrePuzle)
+var _mid_final := Vector3.ZERO                      ## dónde acaba Mid (tras el empujón con la anticipación; si no, `_acercar_a`): lo usan la órbita, el libro y la restauración
+var _guia: Array = []                                ## trazos del glifo en el orden en que se dibuja (vacío = sin datos: se funde como antes)
+var escritura := 0.0                                ## 0..1 lo escrito de la runa (las pruebas)
+var _pausa_fin := false
+var _empuje_dir := Vector3.BACK
+var empuje_dist := 0.0                              ## lo que se la lanza de verdad (las pruebas)
 
 static func velocidad_abrir() -> float:
 	return clampf(Pj3D.instante_clip(ROL_ANIMACION) / T_ONDA, 0.5, 2.0)
@@ -111,6 +186,14 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 	activa = true
 	saltable = modo_prueba or Flags.i().tiene(FLAG_VISTA)
 	_buscar()
+	_pausa_fin = PAUSA_AL_FINAL and not glifo.is_empty()
+	if _pausa_fin:
+		var texto: String = TrazosRectos.texto_guia(glifo, false)
+		_guia = TrazosRectos.guia_polilineas(texto) if texto != "" else []
+	_anticipa = ANTICIPACION_B2 and not glifo.is_empty() and not usar_mixamo and not efectos_reducidos and ctrl != null and _cam != null
+	if _anticipa:
+		process_priority = 1000          # se procesa DESPUÉS de la jugadora: su _vertical (gravedad/suelo) no se come el arco del empujón
+		_preparar_anticipacion()
 	if ctrl != null:
 		ctrl.gesto_externo = true
 	if _pj != null:
@@ -128,6 +211,15 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 				consulta.exclude = [(_jugador as CollisionObject3D).get_rid()]
 			if cofre.get_world_3d().direct_space_state.intersect_ray(consulta).is_empty():
 				_acercar_a = destino
+		if _anticipa and _jugador != null:
+			# B2: Mid al FRENTE del cofre (el lado que da a la cámara), centrada con él. Si el rayo choca se conserva lo de arriba.
+			var delante: Vector3 = cofre.global_position + _frente_cofre() * FRENTE_DIST
+			delante.y = _acercar_de.y
+			var rayo := PhysicsRayQueryParameters3D.create(_acercar_de + Vector3.UP * 0.4, delante + Vector3.UP * 0.4)
+			if _jugador is CollisionObject3D:
+				rayo.exclude = [(_jugador as CollisionObject3D).get_rid()]
+			if cofre.get_world_3d().direct_space_state.intersect_ray(rayo).is_empty():
+				_acercar_a = delante
 		_externa0 = bool(_jugador.get("animacion_externa"))
 		_bloqueado0 = bool(_jugador.get("bloqueado"))
 		_jugador.set("animacion_externa", true)
@@ -135,13 +227,18 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 			_jugador.call("bloquear", true)
 		if _jugador.has_method("mirar_hacia"):
 			_jugador.call("mirar_hacia", cofre.global_position - _jugador.global_position)
+	_mid_final = _acercar_a
+	if _anticipa and _jugador != null:
+		_calcular_empuje()
 	_mirar_cofre()
 	if _pj != null:
 		_pj.animacion_actual = ""
 		if usar_mixamo:
 			_pj.jugar("Mixamo_AbrirTapa", true, 1.0)
 		else:
-			_pj.jugar(ROL_ANIMACION, true, velocidad_abrir() if not glifo.is_empty() else 1.85)
+			# con la anticipación el contacto de la mano del clip (Pj3D.instante_clip) cae en T_ESTALLIDO, no en T_ONDA
+			var vel: float = clampf(Pj3D.instante_clip(ROL_ANIMACION) / T_ESTALLIDO, 0.5, 2.0) if _anticipa else velocidad_abrir()
+			_pj.jugar(ROL_ANIMACION, true, vel if not glifo.is_empty() else 1.85)
 	_crear_visuales()
 	_preparar_travelling()
 	fase = "anticipacion"
@@ -262,7 +359,7 @@ func _crear_visuales() -> void:
 		_libro = LibroCeremonia3D.new()
 		_visuales.add_child(_libro)
 		_libro.preparar(nivel_libro if nivel_libro > 0 else Equipo3D.nivel_grimorio)
-		var base: Vector3 = _acercar_a if _jugador != null else (_pj.global_position if _pj != null else cofre.global_position + Vector3(0, 0, 1.0))
+		var base: Vector3 = _mid_final if _jugador != null else (_pj.global_position if _pj != null else cofre.global_position + Vector3(0, 0, 1.0))
 		_libro.global_position = base + Vector3(0, 1.5, 0)
 		if _cam != null:
 			_libro.global_position += _cam.global_basis.x * 0.3
@@ -271,6 +368,10 @@ func _crear_visuales() -> void:
 			_libro.global_basis = _cam.global_basis * Basis(Vector3.RIGHT, PI * 0.33)
 		_libro_pos = _libro.global_position
 		_libro.visible = false
+
+## Duración del travelling: con la anticipación B2 (flujo del cofre legendario) lleva RITMO; el resto de ceremonias, la de siempre.
+func _trav() -> float:
+	return T_TRAVELLING * (RITMO if _anticipa else 1.0)
 
 func _evento(id: String, cuando: float) -> bool:
 	if t < cuando or _eventos.has(id):
@@ -287,31 +388,56 @@ func _process(delta: float) -> void:
 	var tiempo_anterior: float = t
 	t += delta
 	if is_instance_valid(_jugador):
-		_jugador.global_position = _acercar_de.lerp(_acercar_a, smoothstep(0, 0.35, t))
+		_jugador.global_position = _acercar_de.lerp(_acercar_a, smoothstep(0, T_ACERCAR_FRENTE if _anticipa else 0.35, t))
+		if _anticipa and t >= T_ESTALLIDO:
+			_jugador.global_position = _posicion_empujada()
 	_mirar_cofre()
+	if _anticipa:
+		_actualizar_anticipacion()
 	var legendario: bool = not glifo.is_empty()
 	var fin: float = T_FIN if legendario else 2.2
 	var tapa: float = 0.8 if legendario else 0.35
 	var sale: float = 1.75 if legendario else 1.3
+	if _anticipa:
+		tapa = T_ESTALLIDO                              # la tapa gira YA en el estallido (sin los 0,4 s de anticipación de Cofre3D)
+		sale = T_ESTALLIDO + T_RUNA_TRAS_TAPA           # la runa sale con el margen de siempre tras la tapa; el resto de la ceremonia se desplaza con `retraso`
 	if usar_mixamo:
 		fin = maxf(fin, duracion_mixamo + 0.25)
 		tapa = maxf(contacto_mixamo - Cofre3D.T_ANTICIPA, 0.0)
 		sale = maxf(sale, contacto_mixamo + 0.55)
 	var retraso: float = maxf(sale - (1.75 if legendario else 1.3), 0)
 	var abre_libro: float = _t_continuar if _continuado else INF
-	var vuelo: float = 3.05 + retraso + T_TRAVELLING - 0.65
-	var inscribe: float = 3.8 + retraso + T_TRAVELLING - 0.65
-	var confirma: float = 4.5 + retraso + T_TRAVELLING - 0.65 if legendario else 1.9
+	var vuelo: float = 3.05 + retraso + _trav() - 0.65
+	var inscribe: float = 3.8 + retraso + _trav() - 0.65
+	var confirma: float = 4.5 + retraso + _trav() - 0.65 if legendario else 1.9
 	fin = maxf(fin, confirma + 0.65 if legendario else fin)
 	if _continuado:
 		fin = maxf(fin, _t_continuar + 0.65)
-	var presentacion_en: float = sale + T_TRAVELLING
+	var presentacion_en: float = sale + _trav()
+	var escribe_fin: float = 0.0
+	if _pausa_fin:
+		abre_libro = sale + _trav()
+		vuelo = abre_libro + T_LIBRO_ABRE
+		inscribe = vuelo + T_VUELO_RUNA
+		escribe_fin = inscribe + T_ESCRITURA
+		confirma = escribe_fin
+		presentacion_en = escribe_fin + T_DESTELLO
+		fin = (_t_continuar if _continuado else presentacion_en) + T_REGRESO
 	if not _continuado and t >= presentacion_en:
 		t = maxf(tiempo_anterior, presentacion_en)
 	_actualizar_travelling(sale, fin)
 	if _evento("tapa", tapa):
+		if _anticipa:
+			_cortar_temblor()
+			_quitar_brillo()
+			_estallido()
+			if empuje_dist > 0.05 and is_instance_valid(_pj) and _pj.duracion(EMPUJE_ANIM) > 0.0:
+				_pj.animacion_actual = ""
+				_pj.jugar(EMPUJE_ANIM, true)            # solo el clip de retroceso: ni daño, ni invulnerabilidad, ni estado de combate
 		if ctrl != null:
-			ctrl.abrir()
+			ctrl.abrir(_anticipa)
+			if _anticipa:
+				_sostener_tapa_estallido()           # la tapa sale de APERTURA_GRADOS, no de cerrada
 		fase = "apertura"
 	if _evento("sale", sale):
 		_runa.visible = true
@@ -322,8 +448,8 @@ func _process(delta: float) -> void:
 			_pj.animacion_actual = ""
 			_pj.jugar("idle")
 	if _libro != null:
-		_libro.visible = _continuado and t >= abre_libro
-		var abre: float = smoothstep(abre_libro, vuelo, t) if _continuado else 0.0
+		_libro.visible = (_continuado or _pausa_fin) and t >= abre_libro
+		var abre: float = smoothstep(abre_libro, vuelo, t) if (_continuado or _pausa_fin) else 0.0
 		var cierra: float = 1.0 - smoothstep(fin - 0.4, fin, t) if _continuado else 1.0
 		_libro.poner_apertura(abre * cierra)
 		var recogida: float = smoothstep(fin - 0.4, fin, t) if _continuado else 0.0
@@ -347,10 +473,22 @@ func _process(delta: float) -> void:
 				_estela[i].global_position = _alto.lerp(destino, maxf(h, 0)) + Vector3.UP * sin(maxf(h, 0) * PI) * 0.3
 				_estela[i].scale = Vector3.ONE * (1.0 - i / 12.0)
 			if t >= inscribe:
-				fase = "inscripcion"
+				fase = "regreso" if (_pausa_fin and _continuado) else "inscripcion"
 				var tinta_v: float = smoothstep(inscribe, inscribe + 0.18, t)
-				_runa.visible = tinta_v < 1.0
-				(_runa.material_override as StandardMaterial3D).albedo_color.a = 1.0 - tinta_v
+				if _pausa_fin:
+					escritura = clampf((t - inscribe) / T_ESCRITURA, 0.0, 1.0)
+				if _pausa_fin and not _guia.is_empty():
+					# escritura trazo a trazo: la tinta sigue el orden del trazo; al acabar se funde con el glifo pintado durante el destello
+					tinta_v = smoothstep(escribe_fin, escribe_fin + T_DESTELLO, t)
+					_runa.visible = false
+					_libro.escribir(_guia, escritura, _color, not efectos_reducidos)
+					if tinta_v >= 1.0:
+						_libro.borrar_escritura()
+					if not efectos_reducidos:
+						_libro.destello(clampf((t - escribe_fin) / T_DESTELLO, 0.0, 1.0) if t >= escribe_fin else 0.0, _color)
+				else:
+					_runa.visible = tinta_v < 1.0
+					(_runa.material_override as StandardMaterial3D).albedo_color.a = 1.0 - tinta_v
 				_libro.inscribir(_tex, tinta_v)
 				_nombre.global_position = _libro.global_position + Vector3.UP * 0.65
 		if _evento("inscribir", inscribe):
@@ -369,16 +507,22 @@ func _process(delta: float) -> void:
 		_aro.global_basis = _cam.global_basis * Basis(Vector3.FORWARD, t * 0.15)
 	_aro.scale = Vector3.ONE * smoothstep(sale, sale + 0.45, t)
 	(_aro.material_override as ShaderMaterial).set_shader_parameter("progreso", smoothstep(sale, sale + 0.6, t))
-	var onda_t: float = clampf((t - tapa - Cofre3D.T_ANTICIPA) / 0.85, 0, 1)
+	var onda_t: float = clampf((t - tapa - (0.0 if _anticipa else Cofre3D.T_ANTICIPA)) / 0.85, 0, 1)
 	_onda.visible = legendario and onda_t > 0 and onda_t < 1 and not efectos_reducidos
 	_onda.scale = Vector3.ONE * lerpf(0.25, 2.1, onda_t)
 	(_onda.material_override as StandardMaterial3D).albedo_color.a = (1.0 - onda_t) * 0.35
 	_abanico.scale = Vector3.ONE * maxf(0.01, 1.0 - smoothstep(sale, sale + 0.8, t))
-	_nombre.visible = t >= (inscribe if legendario else sale)
+	_nombre.visible = t >= (inscribe if legendario else sale) and not _pausa_fin
 	var entrada: float = smoothstep(0, 0.55, t)
 	var salida: float = 1.0 - smoothstep(fin - 0.65, fin, t) if _continuado else 1.0
 	var cine: float = entrada * salida if not efectos_reducidos else 0.0
 	luz_baja = lerpf(1.0, LUZ_ZONA_FRACCION, cine)
+	if _anticipa:
+		# a oscuras de golpe (0 → T_HUNDE), así hasta el estallido; luego vuelve a la penumbra de siempre
+		var fraccion: float = lerpf(1.0, LUZ_ANTICIPACION, smoothstep(0.0, T_HUNDE, t))
+		if t > T_ESTALLIDO:
+			fraccion = lerpf(LUZ_ANTICIPACION, LUZ_ZONA_FRACCION, smoothstep(T_ESTALLIDO, T_ESTALLIDO + T_LUZ_VUELTA, t))
+		luz_baja = lerpf(1.0, fraccion, salida)
 	if _sol != null:
 		_sol.light_energy = _sol0 * luz_baja
 	if _env != null:
@@ -389,6 +533,235 @@ func _process(delta: float) -> void:
 		_esperar_confirmacion()
 	elif saltada or (_continuado and t >= fin):
 		_finalizar()
+
+## ---- Anticipación B2 ----
+
+## El lado del cierre del cofre: el que mira a la cámara de juego (horizontal).
+func _frente_cofre() -> Vector3:
+	var f: Vector3 = _cam.global_basis.z
+	f.y = 0.0
+	return f.normalized() if f.length_squared() > 0.0001 else Vector3.BACK
+
+
+func _preparar_anticipacion() -> void:
+	_vis = ctrl.get("_raiz") as Node3D
+	if _vis == null:
+		_vis = cofre
+	_vis_t0 = _vis.transform
+	_tapa_nodo = ctrl.get("_tapa") as Node3D
+	if _tapa_nodo != null:
+		_tapa_q0 = ctrl.get("_q_reposo")
+		_tapa_eje = (ctrl.get("_giro_abrir") as Quaternion).get_axis()
+	_columna = cofre.get("columna") as Node3D if "columna" in cofre else null
+	if BrilloTapa3D.BRILLO_TAPA_LEGENDARIO and _tapa_nodo != null and (_columna == null or _columna is BrilloTapa3D):
+		if _columna != null:
+			_columna.visible = false                  # el brillo de reposo se va apagando solo (CofrePuzle); la ceremonia lleva el suyo
+		_columna = null
+		_brillo = BrilloTapa3D.crear(ctrl, _color)
+	var lat: Vector3 = _cam.global_basis.x
+	lat.y = 0.0
+	_lateral = lat.normalized() if lat.length_squared() > 0.0001 else Vector3.RIGHT
+	_eje_giro = _frente_cofre()
+
+
+## Cada fotograma: hundimiento, quietud, temblor con destellos y corte. El estallido lo dispara el evento de la tapa.
+func _actualizar_anticipacion() -> void:
+	if not is_instance_valid(_columna):
+		_columna = null
+	if t < T_HUNDE:
+		fase_anticipacion = "hunde"
+	elif t < T_QUIETO_FIN:
+		fase_anticipacion = "quieto"
+	elif t < T_TEMBLOR_FIN:
+		fase_anticipacion = "tiembla"
+	elif t < T_TEMBLOR_FIN + T_APERTURA_LENTA:
+		fase_anticipacion = "abre_lenta"
+	elif t < T_ESTALLIDO:
+		fase_anticipacion = "corte"
+	else:
+		fase_anticipacion = "estallido"
+	if _columna != null and t <= T_HUNDE + 0.05:
+		var k: float = smoothstep(0.0, T_HUNDE, t)
+		_columna.scale = Vector3(1.0, maxf(1.0 - k, 0.001), 1.0)            # baja desde arriba hasta desaparecer en el cofre
+		var halo := _columna.get_node_or_null("halo") as Node3D
+		if halo != null:
+			halo.scale = Vector3.ONE * maxf(1.0 - k, 0.001)
+		var luz := _columna.get_node_or_null("luz") as OmniLight3D
+		if luz != null:
+			luz.light_energy = minf(luz.light_energy, VfxCalidad3D.LUZ_ENERGIA * (1.0 - k))
+		if k >= 1.0:
+			_columna.visible = false
+	if _brillo != null:
+		if not is_instance_valid(_brillo):
+			_brillo = null
+		elif t < T_HUNDE:
+			var kb: float = t / T_HUNDE                # sube un instante y se apaga hacia dentro
+			_brillo.nivel = lerpf(1.0, BRILLO_HUNDE_PICO, kb / 0.35) if kb < 0.35 else BRILLO_HUNDE_PICO * (1.0 - smoothstep(0.35, 1.0, kb))
+		elif t < T_QUIETO_FIN or t >= T_TEMBLOR_FIN:
+			_brillo.nivel = 0.0
+	if _destello == null and is_instance_valid(_visuales):
+		_destello = OmniLight3D.new()
+		_destello.light_color = _color
+		_destello.light_energy = 0.0
+		_destello.omni_range = DESTELLO_ALCANCE
+		_destello.shadow_enabled = false
+		_visuales.add_child(_destello)
+		_destello.global_position = _origen - Vector3.UP * 0.2
+		_resplandor = OmniLight3D.new()
+		_resplandor.light_color = _color
+		_resplandor.light_energy = 0.0
+		_resplandor.omni_range = DESTELLO_ALCANCE
+		_resplandor.shadow_enabled = false
+		_visuales.add_child(_resplandor)
+		_resplandor.global_position = _origen
+	if t >= T_TEMBLOR_FIN and _evento("corte", T_TEMBLOR_FIN):
+		_cortar_temblor()                              # corte: el cofre exactamente en su transform, inmóvil y oscuro
+	if t >= T_QUIETO_FIN and t < T_TEMBLOR_FIN and is_instance_valid(_vis):
+		var tau: float = t - T_QUIETO_FIN
+		var dur: float = T_TEMBLOR_FIN - T_QUIETO_FIN
+		var fase_hz: float = TEMBLOR_HZ_INI * tau + 0.5 * (TEMBLOR_HZ_FIN - TEMBLOR_HZ_INI) / dur * tau * tau       # ciclos acumulados: la frecuencia sube, la amplitud no
+		var frac: float = fposmod(fase_hz, 1.0)
+		var s: float = sin(TAU * fase_hz)
+		var golpe: float = 0.0                                                   # 0..1 en el tramo final de cada sacudida: la tapa ya se ha cerrado de golpe
+		if frac >= TEMBLOR_ABIERTA:
+			golpe = (frac - TEMBLOR_ABIERTA) / (1.0 - TEMBLOR_ABIERTA)
+		var padre := _vis.get_parent() as Node3D
+		var inv: Basis = padre.global_basis.inverse() if padre != null else Basis.IDENTITY
+		var eje_local: Vector3 = (inv * _eje_giro).normalized()
+		var giro := Basis(eje_local, deg_to_rad(TEMBLOR_GIRO_GRADOS) * sin(TAU * fase_hz + 1.3))
+		var salto: Vector3 = inv * Vector3.UP * (TEMBLOR_SALTO * sin(PI * golpe))
+		_vis.transform = Transform3D(giro * _vis_t0.basis, _vis_t0.origin + inv * _lateral * (TEMBLOR_LATERAL * s) + salto)
+		if _tapa_nodo != null:
+			var rendija: float = pow(frac / TEMBLOR_ABIERTA, 0.6) if frac < TEMBLOR_ABIERTA else 0.0          # se va levantando y se cierra de golpe
+			_tapa_nodo.quaternion = Quaternion(_tapa_eje, deg_to_rad(RENDIJA_GRADOS) * rendija) * _tapa_q0
+		if _destello != null:
+			_destello.light_energy = DESTELLO_ENERGIA * pow(maxf(1.0 - absf(frac - TEMBLOR_ABIERTA) / 0.2, 0.0), 2.0)     # el destello brota por la juntura al cerrarse
+		if _brillo != null:
+			_brillo.nivel = BRILLO_TEMBLOR + BRILLO_SACUDIDA * pow(maxf(1.0 - absf(frac - TEMBLOR_ABIERTA) / 0.2, 0.0), 2.0)       # el destello sale por el contorno de la tapa
+		if _resplandor != null:
+			_resplandor.light_energy = 0.0 if _brillo != null else RESPLANDOR_ENERGIA
+		var ciclo: int = int(floor(fase_hz))
+		if frac >= TEMBLOR_ABIERTA and ciclo != _polvo_ciclo:
+			_polvo_ciclo = ciclo
+			if POLVO_MOTAS > 0 and not efectos_reducidos and is_instance_valid(cofre):
+				VfxCalidad3D.motas(cofre, _origen, _color, POLVO_MOTAS, 0.5, 0.05, 1.1, 0.4)
+	_apertura_lenta()
+	_sostener_tapa_estallido()
+
+
+## Apertura lenta (9.º encargo): entre el fin del temblor y el estallido el cofre queda quieto de golpe y la tapa sube despacio y con esfuerzo de RENDIJA_GRADOS a APERTURA_GRADOS
+## (arranca lenta), con el resplandor interior y el brillo de la tapa creciendo con el ángulo y, en los últimos APERTURA_TEMBLOR_T s, un temblorcillo mínimo.
+func _apertura_lenta() -> void:
+	if t < T_TEMBLOR_FIN or t >= T_ESTALLIDO or not is_instance_valid(_tapa_nodo) or ctrl == null or ctrl.estado_nombre() != &"cerrado":
+		return
+	var a: float = clampf((t - T_TEMBLOR_FIN) / T_APERTURA_LENTA, 0.0, 1.0)
+	var grados: float = lerpf(RENDIJA_GRADOS, APERTURA_GRADOS, pow(a, 2.2))        # easing lento al principio
+	_tapa_nodo.quaternion = Quaternion(_tapa_eje, deg_to_rad(grados)) * _tapa_q0
+	if is_instance_valid(_resplandor):
+		_resplandor.light_energy = APERTURA_LUZ * pow(a, 1.6)
+	if is_instance_valid(_brillo):
+		_brillo.nivel = lerpf(BRILLO_TEMBLOR, BRILLO_TEMBLOR + BRILLO_SACUDIDA, a)
+	var tr: float = t - (T_TEMBLOR_FIN + T_APERTURA_LENTA - APERTURA_TEMBLOR_T)
+	if is_instance_valid(_vis):
+		if tr > 0.0 and a < 1.0:
+			var fase_hz: float = TEMBLOR_HZ_FIN * tr
+			var padre := _vis.get_parent() as Node3D
+			var inv: Basis = padre.global_basis.inverse() if padre != null else Basis.IDENTITY
+			var eje_local: Vector3 = (inv * _eje_giro).normalized()
+			var giro := Basis(eje_local, deg_to_rad(TEMBLOR_GIRO_GRADOS) * APERTURA_TEMBLOR_FRACCION * sin(TAU * fase_hz + 1.3))
+			var salto: Vector3 = inv * Vector3.UP * (TEMBLOR_SALTO * APERTURA_TEMBLOR_FRACCION * maxf(sin(TAU * fase_hz), 0.0))
+			_vis.transform = Transform3D(giro * _vis_t0.basis, _vis_t0.origin + inv * _lateral * (TEMBLOR_LATERAL * APERTURA_TEMBLOR_FRACCION * sin(TAU * fase_hz)) + salto)
+		else:
+			_vis.transform = _vis_t0
+
+
+## Justo tras el estallido el clip de apertura arranca de la tapa cerrada: se sostiene a APERTURA_GRADOS hasta que el clip la pasa, para que no caiga a 0º y vuelva a subir.
+func _sostener_tapa_estallido() -> void:
+	if t < T_ESTALLIDO or t > T_ESTALLIDO + 0.6 or not is_instance_valid(_tapa_nodo) or ctrl == null or ctrl.estado_nombre() == &"cerrado":
+		return
+	var ang: float = (_tapa_nodo.quaternion * _tapa_q0.inverse()).get_angle()
+	if ang > PI:
+		ang = TAU - ang
+	if ang < deg_to_rad(APERTURA_GRADOS) - 0.01 and ctrl.estado_nombre() == &"abriendo":
+		_tapa_nodo.quaternion = Quaternion(_tapa_eje, deg_to_rad(APERTURA_GRADOS)) * _tapa_q0
+
+## Corte: el cofre exactamente en su transform y su tapa en reposo; sin destello. Idempotente (también lo usan saltar y cancelar).
+func _cortar_temblor() -> void:
+	if is_instance_valid(_vis):
+		_vis.transform = _vis_t0
+	if is_instance_valid(_tapa_nodo) and ctrl != null and ctrl.estado_nombre() == &"cerrado":
+		_tapa_nodo.quaternion = _tapa_q0
+	if is_instance_valid(_destello):
+		_destello.light_energy = 0.0
+	if is_instance_valid(_resplandor):
+		_resplandor.light_energy = 0.0
+	if is_instance_valid(_brillo):
+		_brillo.nivel = 0.0
+
+
+## Quita la tira de la anticipación (al abrirse, al terminar o al salir del árbol): tras abrirse no hay brillo.
+func _quitar_brillo() -> void:
+	if is_instance_valid(_brillo):
+		_brillo.queue_free()
+	_brillo = null
+
+
+## Empujón: dónde acaba Mid (cofre → Mid, EMPUJE_DIST m) comprobando obstáculos y suelo; si no cabe se acorta hasta donde quepa (0 = no se mueve).
+func _calcular_empuje() -> void:
+	_empuje_dir = _acercar_a - cofre.global_position
+	_empuje_dir.y = 0.0
+	_empuje_dir = _empuje_dir.normalized() if _empuje_dir.length_squared() > 0.0001 else _frente_cofre()
+	var dist: float = EMPUJE_DIST
+	var desde: Vector3 = _acercar_a + Vector3.UP * 0.4
+	var consulta := PhysicsRayQueryParameters3D.create(desde, desde + _empuje_dir * (EMPUJE_DIST + EMPUJE_MARGEN))
+	if _jugador is CollisionObject3D:
+		consulta.exclude = [(_jugador as CollisionObject3D).get_rid()]
+	var choque: Dictionary = cofre.get_world_3d().direct_space_state.intersect_ray(consulta)
+	if not choque.is_empty():
+		dist = minf(dist, maxf((choque["position"] as Vector3).distance_to(desde) - EMPUJE_MARGEN, 0.0))
+	var k: int = 1
+	while float(k) * EMPUJE_PASO <= dist + 0.0001:       # el suelo debe existir en TODO el recorrido (sin vacío, agua ni pared)
+		if not _suelo_ok(_acercar_a + _empuje_dir * (float(k) * EMPUJE_PASO)):
+			dist = float(k - 1) * EMPUJE_PASO
+			break
+		k += 1
+	empuje_dist = maxf(dist, 0.0)
+	_mid_final = _acercar_a + _empuje_dir * empuje_dist
+
+
+func _suelo_ok(p: Vector3) -> bool:
+	if Terreno3D.hay_mundo():
+		var c: Vector2i = Terreno3D.celda_de(p)
+		var propia: bool = c == Terreno3D.celda_de(_acercar_a) or c == Terreno3D.celda_de(cofre.global_position)       # la celda del cofre (que ocupa) y la de partida de Mid cuentan como libres
+		return not Terreno3D.es_vacio(c) and not Terreno3D.es_agua(c) and (propia or not Terreno3D.bloqueada(c)) and absf(Terreno3D.y_pies(c) - _acercar_a.y) < 0.35
+	var rayo := PhysicsRayQueryParameters3D.create(p + Vector3.UP * 0.5, p + Vector3.DOWN * 0.6)
+	if _jugador is CollisionObject3D:
+		rayo.exclude = [(_jugador as CollisionObject3D).get_rid()]
+	var suelo: Dictionary = cofre.get_world_3d().direct_space_state.intersect_ray(rayo)
+	return not suelo.is_empty() and absf((suelo["position"] as Vector3).y - _acercar_a.y) < 0.35
+
+
+## Dónde está Mid durante el empujón (t >= T_ESTALLIDO): sale despedida por el arco, frenando, hasta `_mid_final`.
+func _posicion_empujada() -> Vector3:
+	var k: float = clampf((t - T_ESTALLIDO) / EMPUJE_T, 0.0, 1.0)
+	var e: float = 1.0 - pow(1.0 - k, 3.0)                       # frena al final
+	return _acercar_a + _empuje_dir * (empuje_dist * e) + Vector3.UP * (EMPUJE_ALTURA * sin(PI * k) if empuje_dist > 0.05 else 0.0)
+
+## Estallido: la luz dorada sale de golpe, más ancha y fuerte que la columna de reposo, y se apaga en T_APAGAR (la columna de reposo no vuelve: CofrePuzle ya la dio por apagada).
+func _estallido() -> void:
+	if not is_instance_valid(cofre) or not (cofre is Node3D):
+		return
+	var col: Node3D = VfxCalidad3D.columna_luz(cofre, _color)
+	var haz := col.get_node_or_null("haz") as MeshInstance3D
+	if haz != null:
+		haz.scale = Vector3(ESTALLIDO_ANCHO, 1.0, ESTALLIDO_ANCHO)
+		(haz.material_override as ShaderMaterial).set_shader_parameter("energia", VfxCalidad3D.ENERGIA_COLUMNA * ESTALLIDO_FUERZA)
+	var luz := col.get_node_or_null("luz") as OmniLight3D
+	if luz != null:
+		luz.light_energy = ESTALLIDO_LUZ
+		luz.omni_range = ESTALLIDO_ALCANCE
+	VfxCalidad3D.apagar(col)
+
 
 func _confirmar() -> void:
 	if _confirmada:
@@ -417,6 +790,9 @@ func _finalizar() -> void:
 	if hecha:
 		return
 	_confirmar()
+	if _anticipa:
+		_cortar_temblor()
+		_quitar_brillo()
 	if ctrl != null and is_instance_valid(ctrl):
 		ctrl.abrir_ya()
 	_cerrar_lamina()
@@ -459,6 +835,8 @@ func _restaurar() -> void:
 		_pj.animacion_actual = ""
 		_pj.jugar("idle")
 	if is_instance_valid(_jugador):
+		if _anticipa and _jugador.is_inside_tree():
+			_jugador.global_position = _mid_final                 # tras saltar/cancelar a mitad de vuelo: en suelo válido, donde habría aterrizado
 		_jugador.set("animacion_externa", _externa0)
 		if _jugador.has_method("bloquear"):
 			_jugador.call("bloquear", _bloqueado0)
@@ -475,6 +853,9 @@ func cancelar() -> void:
 func _exit_tree() -> void:
 	if activa:
 		_confirmar()
+		if _anticipa:
+			_cortar_temblor()
+			_quitar_brillo()
 		_cerrar_lamina()
 		_restaurar()
 		activa = false
@@ -500,7 +881,7 @@ func continuar() -> bool:
 	_continuado = true
 	_cerrar_lamina()
 	_t_continuar = t
-	fase = "libro" if _libro != null else "recompensa"
+	fase = ("regreso" if _pausa_fin else "libro") if _libro != null else "recompensa"
 	if is_instance_valid(_aviso_continuar):
 		_aviso_continuar.visible = false
 	return true
@@ -552,7 +933,7 @@ func _preparar_travelling() -> void:
 	cine.global_transform = _cam_inicio
 	cine.h_offset = _h0
 	cine.v_offset = _v0
-	var base: Vector3 = _acercar_a if _jugador != null else (_pj.global_position if _pj != null else cofre.global_position)
+	var base: Vector3 = _mid_final if _jugador != null else (_pj.global_position if _pj != null else cofre.global_position)
 	_orbita_centro = base + Vector3.UP * 0.9
 	_orbita_foco = (base + Vector3.UP * 0.75 + _alto) * 0.5
 	var relativo: Vector3 = _cam_inicio.origin - _orbita_centro
@@ -566,7 +947,7 @@ func _preparar_travelling() -> void:
 func _actualizar_travelling(sale: float, fin: float) -> void:
 	if not is_instance_valid(_cam) or not is_instance_valid(_cam_juego):
 		return
-	var k: float = smoothstep(sale, sale + T_TRAVELLING, t) if not efectos_reducidos else 0.0
+	var k: float = smoothstep(sale, sale + _trav(), t) if not efectos_reducidos else 0.0
 	var regreso: float = smoothstep(fin - 0.65, fin, t) if _continuado else 0.0
 	var pose: Transform3D = _pose_orbita(k * (1.0 - regreso))
 	var tam: float = lerpf(_tam0, _cam_tamano, k)

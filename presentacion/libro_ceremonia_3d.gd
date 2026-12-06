@@ -69,3 +69,150 @@ func inscribir(tex: Texture2D, progreso: float) -> void:
 	material.emission_enabled = true
 	material.emission = Color(1.0, 0.72, 0.18)
 	material.emission_energy_multiplier = sin(clampf(progreso, 0, 1) * PI) * 0.8
+
+## --- Escritura trazo a trazo (6.º encargo) ---
+## `guia` = polilíneas del glifo en el orden en que el jugador lo traza (`TrazosRectos.guia_polilineas(TrazosRectos.texto_guia(id, false))`,
+## cajas de 1x1 con la y hacia abajo). Se pintan sobre la página con la misma orientación que la textura de `inscribir`.
+const ESCRITURA_LADO := 0.26                 ## m: lado de la caja del glifo en la página
+const ESCRITURA_GROSOR := 0.017              ## m: ancho de la tinta
+const ESCRITURA_TINTA := Color(0.20, 0.11, 0.035)
+const ESCRITURA_ESTELA := 0.10               ## fracción del recorrido que brilla detrás de la punta
+var _tinta: MeshInstance3D = null
+var _malla: ImmediateMesh = null
+var _punta: MeshInstance3D = null
+var _flash: MeshInstance3D = null
+var _sup_abierta := false                    ## la superficie del ImmediateMesh se abre al añadir el primer vértice (sin vértices no se puede cerrar)
+
+
+static func longitud_guia(guia: Array) -> float:
+	var total := 0.0
+	for linea: PackedVector2Array in guia:
+		for j in range(1, linea.size()):
+			total += linea[j].distance_to(linea[j - 1])
+	return total
+
+
+func _pto(p: Vector2) -> Vector3:
+	return Vector3((p.x - 0.5) * ESCRITURA_LADO, 0.0, (p.y - 0.5) * ESCRITURA_LADO)
+
+
+func _cinta(a: Vector3, b: Vector3, ancho: float, c_a: Color, c_b: Color) -> void:
+	var dir: Vector3 = b - a
+	if dir.length() < 0.0001:
+		return
+	dir = dir.normalized()
+	var n: Vector3 = Vector3(-dir.z, 0.0, dir.x) * (ancho * 0.5)
+	var ex: Vector3 = dir * (ancho * 0.5)
+	if not _sup_abierta:
+		_malla.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		_sup_abierta = true
+	var a0: Vector3 = a - ex
+	var b0: Vector3 = b + ex
+	for v: Array in [[a0 + n, c_a], [a0 - n, c_a], [b0 + n, c_b], [b0 + n, c_b], [a0 - n, c_a], [b0 - n, c_b]]:
+		_malla.surface_set_color(v[1])
+		_malla.surface_add_vertex(v[0])
+
+
+## Dibuja la parte `progreso` (0..1) del recorrido: tinta detrás y, si `con_punta`, una punta luminosa de `color` con estela. Devuelve la posición de la punta (en mundo).
+func escribir(guia: Array, progreso: float, color: Color, con_punta: bool) -> Vector3:
+	if pagina == null or guia.is_empty():
+		return Vector3.ZERO
+	if _tinta == null:
+		_malla = ImmediateMesh.new()
+		_tinta = MeshInstance3D.new()
+		_tinta.mesh = _malla
+		pagina.add_child(_tinta)
+		_tinta.position.y = 0.007
+		_punta = MeshInstance3D.new()
+		var esfera := SphereMesh.new()
+		esfera.radius = 0.016
+		esfera.height = 0.032
+		_punta.mesh = esfera
+		var mp := StandardMaterial3D.new()
+		mp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mp.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		_punta.material_override = mp
+		pagina.add_child(_punta)
+	var total: float = longitud_guia(guia)
+	var hasta: float = total * clampf(progreso, 0.0, 1.0)
+	var estela: float = total * ESCRITURA_ESTELA
+	_malla.clear_surfaces()
+	var mat_tinta := StandardMaterial3D.new()
+	mat_tinta.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_tinta.vertex_color_use_as_albedo = true
+	mat_tinta.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat_tinta.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var mat_brillo := mat_tinta.duplicate() as StandardMaterial3D
+	mat_brillo.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var punta_pos := Vector3.ZERO
+	var recorrido := 0.0
+	var tinta_alfa: float = 1.0
+	# superficie 0: la tinta
+	var brillos: Array = []
+	_sup_abierta = false
+	for linea: PackedVector2Array in guia:
+		for j in range(1, linea.size()):
+			var largo: float = linea[j].distance_to(linea[j - 1])
+			if recorrido >= hasta:
+				break
+			var f: float = clampf((hasta - recorrido) / maxf(largo, 0.0001), 0.0, 1.0)
+			var a: Vector3 = _pto(linea[j - 1])
+			var b: Vector3 = a.lerp(_pto(linea[j]), f)
+			_cinta(a, b, ESCRITURA_GROSOR, ESCRITURA_TINTA, ESCRITURA_TINTA)
+			if con_punta and hasta - recorrido < estela + largo:
+				brillos.append([a, b, recorrido, largo * f])
+			punta_pos = b
+			recorrido += largo
+	var dibujada: bool = _sup_abierta
+	if _sup_abierta:
+		_malla.surface_end()
+		_malla.surface_set_material(0, mat_tinta)
+		_sup_abierta = false
+	if dibujada and con_punta and not brillos.is_empty():
+		for s: Array in brillos:
+			var a: Vector3 = s[0]
+			var b: Vector3 = s[1]
+			var d0: float = hasta - float(s[2])                  # distancia (en recorrido) desde el inicio del tramo hasta la punta
+			var d1: float = d0 - float(s[3])
+			var ca := Color(color, clampf(1.0 - d0 / estela, 0.0, 1.0) * 0.9)
+			var cb := Color(color, clampf(1.0 - d1 / estela, 0.0, 1.0) * 0.9)
+			_cinta(a, b, ESCRITURA_GROSOR * 1.5, ca, cb)
+		if _sup_abierta:
+			_malla.surface_end()
+			_malla.surface_set_material(1, mat_brillo)
+			_sup_abierta = false
+	_punta.visible = con_punta and progreso < 1.0 and progreso > 0.0
+	(_punta.material_override as StandardMaterial3D).albedo_color = color
+	_punta.position = punta_pos + Vector3(0, 0.012, 0)
+	return pagina.to_global(punta_pos)
+
+
+## Destello breve al cerrar el último trazo: f de 0 a 1 (0 = nada, se apaga solo al llegar a 1).
+func destello(f: float, color: Color) -> void:
+	if pagina == null:
+		return
+	if _flash == null:
+		_flash = MeshInstance3D.new()
+		var q := QuadMesh.new()
+		q.size = Vector2(1.0, 1.0)
+		_flash.mesh = q
+		_flash.rotation.x = -PI / 2.0
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+		m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_flash.material_override = m
+		pagina.add_child(_flash)
+		_flash.position.y = 0.012
+	_flash.visible = f > 0.0 and f < 1.0
+	_flash.scale = Vector3.ONE * lerpf(0.22, 0.46, f)
+	(_flash.material_override as StandardMaterial3D).albedo_color = Color(color, (1.0 - f) * 0.55)
+
+
+## Quita la tinta provisional (cuando la textura ya ocupa su lugar).
+func borrar_escritura() -> void:
+	if _malla != null:
+		_malla.clear_surfaces()
+	if _punta != null:
+		_punta.visible = false
