@@ -276,8 +276,10 @@ func abrir() -> void:
 		return
 	abierta = true
 	_aplicar(true)
-	if _muro == null:
+	if hoja_de_piedra():
 		Sfx.play(self, "compuerta_baja")     # 13/11 (inventario SFX): antes no sonaba. El muro (26/11) no: suena el derrumbe y el agua corriendo
+	elif hoja_de_madera():
+		Sfx.play(self, "compuerta_madera")   # 6/12: la hoja de madera sigue con el sonido de antes
 	cambio.emit(true)
 
 
@@ -286,8 +288,23 @@ func cerrar() -> void:
 		return
 	abierta = false
 	_aplicar(true)
-	Sfx.play(self, "compuerta_baja")     # 13/11 (inventario SFX): antes no sonaba
+	if hoja_de_piedra():
+		Sfx.play(self, "compuerta_baja")     # 13/11 (inventario SFX): antes no sonaba
+	elif hoja_de_madera():
+		Sfx.play(self, "compuerta_madera")
 	cambio.emit(false)
+
+
+## 6/12 revisión SFX S10 (Pablo: «A para una puerta de piedra»): `compuerta_baja` (piedra que desliza) y `compuerta_tope` (final de carrera) solo
+## suenan si lo que se mueve es PIEDRA: la losa de primitivas o el pedrusco (`abre_con=explosion`). La hoja de madera de la pieza (PiezaPuzle3D
+## «compuerta»), la de hielo y el muro (derrumbe propio) no los usan.
+func hoja_de_piedra() -> bool:
+	return _muro == null and _pieza == null and abre_con != "fuego"
+
+
+## La hoja de madera de la pieza: muda en la pieza (`sonido = false`), suena aquí con `compuerta_madera` (el sonido de antes).
+func hoja_de_madera() -> bool:
+	return _pieza != null and abre_con != "fuego"
 
 
 func alternar() -> void:
@@ -364,7 +381,10 @@ func _aplicar(animar: bool) -> void:
 		var tw: Tween = create_tween()
 		tw.tween_property(_losa, "position:y", y_obj, T_MOVER).set_trans(Tween.TRANS_SINE)
 		tw.tween_callback(func() -> void:
-			Sfx.play(self,"boton_clic",0.7)
+			if hoja_de_piedra():
+				Sfx.play(self, "compuerta_tope")      # 6/12 revisión SFX S10: el final de carrera de la piedra (en vez del clic)
+			else:
+				Sfx.play(self,"boton_clic",0.7)
 			preload("res://presentacion/feedback_objeto_3d.gd").sacudir(_losa,0.015)
 			if get_parent() is Node3D:
 				preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(),global_position,"polvo",Color(0.55,0.52,0.46),5))

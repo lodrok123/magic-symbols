@@ -52,7 +52,7 @@ var _mundo: Mundo3D = null
 class JugadorFalso extends Jugador3D:
 	var golpes: Array = []
 
-	func recibir_dano(_cantidad: float, _desde: Vector3 = Vector3.ZERO) -> void:
+	func recibir_dano(_cantidad: float, _desde: Vector3 = Vector3.ZERO, _atraviesa_guardia: bool = false) -> void:
 		golpes.append(Engine.get_process_frames())
 
 

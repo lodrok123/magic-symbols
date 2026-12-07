@@ -228,8 +228,38 @@ func _physics_process(delta: float) -> void:
 	velocidad = clampf(_w_agua + _w_golpe, -VEL_MAX, VEL_MAX)
 	if _rueda != null:
 		_rueda.rotate_object_local(Vector3.RIGHT, velocidad * delta)   # alrededor del eje X LOCAL de la rueda (rotate_x gira alrededor del X del PADRE: con la rueda girada 90° en Y la haría girar de lado)
+	_sonar_eje()
 	var w_um: float = omega_umbral()
 	var ahora: bool = absf(_w_agua) > (w_um * HISTERESIS if activo else w_um)
 	if ahora != activo:
 		activo = ahora
 		girando.emit(activo)
+
+
+## --- Sonido (6/12/2026, revisión SFX H08) ---
+## El bucle del eje suena mientras la rueda gira DE VERDAD (|velocidad|, también el empujón de un golpe), con tono y volumen según
+## esa velocidad, y se apaga con fundido al pararse. Arranca y para con histéresis para no encenderse y apagarse a cada fotograma.
+const W_SUENA: float = 0.15             ## rad/s a partir de los que suena el eje
+const W_CALLA: float = 0.08             ## rad/s por debajo de los que se apaga
+var _eje_sfx: AudioStreamPlayer3D = null
+var _eje_db: float = 0.0
+
+
+func _sonar_eje() -> void:
+	var w: float = absf(velocidad)
+	if _eje_sfx == null and w > W_SUENA:
+		_eje_sfx = Sfx3D.ambiente(self, "molino_eje")
+		if _eje_sfx != null:
+			_eje_db = _eje_sfx.volume_db
+	elif _eje_sfx != null and w < W_CALLA:
+		Sfx3D.parar(_eje_sfx)
+		_eje_sfx = null
+	if _eje_sfx != null:
+		var k: float = clampf(w / VEL_MAX, 0.0, 1.0)
+		_eje_sfx.pitch_scale = lerpf(0.75, 1.1, k)
+		_eje_sfx.volume_db = _eje_db + linear_to_db(lerpf(0.3, 1.0, k))
+
+
+## El bucle del eje, mientras suena (para las pruebas); null si está parado.
+func sonido_eje() -> AudioStreamPlayer3D:
+	return _eje_sfx

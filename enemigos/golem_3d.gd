@@ -725,6 +725,7 @@ func _empezar_golpe() -> void:
 	_quitar_aviso()
 	if AVISAR_ATAQUES and mundo != null:
 		_aviso = AvisoAtaque3D.rectangulo(mundo, _pos_ataque0 + _dir_ataque * ZONA_DESDE, _dir_ataque, ZONA_LARGO, ZONA_ANCHO * 0.5, AnimacionesGolem.INSTANTE_GOLPE, self, 0.0)
+		_aviso.marcar_imparable()                       # 5/12: el mazazo atraviesa la guardia (morado)
 		avisos_dados += 1
 	_poner_clip("attack", true)
 	PlayLog.event("golem_ataca", {"efecto_en": AnimacionesGolem.INSTANTE_GOLPE})
@@ -763,7 +764,7 @@ func _impacto_golpe() -> void:
 		dentro = en_zona_golpe(jugador.position) and absf(jugador.position.y - position.y) < Terreno3D.ALTO_NIVEL * 0.9
 		if dentro:
 			var antes: float = jugador.vida
-			jugador.recibir_dano(DANO)
+			jugador.recibir_dano(DANO, Vector3.ZERO, true)      # 5/12: el mazazo desde el suelo atraviesa la guardia
 			if jugador.vida < antes:
 				var fuera: Vector3 = jugador.position - position
 				fuera.y = 0.0

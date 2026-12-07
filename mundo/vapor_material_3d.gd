@@ -89,7 +89,9 @@ func condensar(cantidad: float = INF) -> float:
 	recuperada+=aceptada
 	return aceptada
 
-func spell_reacts(runa: RuneData) -> bool:
+## El lanzador consulta también dirección y receta; el vapor no las necesita.
+## Mantener la firma del contrato evita errores al cruzar el aliento con agua.
+func spell_reacts(runa: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> bool:
 	return runa != null and (runa.tags.has("frio") or runa.tags.has("viento"))
 
 func on_spell_hit(runa: RuneData, direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> void:

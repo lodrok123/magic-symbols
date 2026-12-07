@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## C1 de docs/PLAN_COMBATE_2026-11-22.md (22/11, Pablo: «mete un recogible en botín de los enemigos que te cure al recoger y otro para la tinta»), en la ArenaCombate:
-##   · un goblin muerto suelta una GOTA DE TINTA (+6; +4 más si murió por su debilidad); al pasar por encima se recoge y sube la tinta;
+##   · un goblin muerto suelta TINTA en dos gotas (+8 en total, 6/12; +4 más si murió por su debilidad); al pasar por encima se recoge y sube la tinta;
 ##   · con la tirada a favor suelta también un RECOGIBLE DE VIDA que cura un 12 % de la vida máxima al cogerlo (no va a la bolsa);
 ##   · los dos desaparecen a los pocos segundos si nadie los coge;
 ##   · un muñeco (`premia_tinta` false) y un enemigo ahogado no sueltan nada.
@@ -19,6 +19,14 @@ func _recogibles(tipo: String) -> Array:
 		for h in n.get_children():
 			pila.append(h)
 	return r
+
+
+## 6/12: la tinta que suman las gotas de `lista`.
+func _suma(lista: Array) -> float:
+	var s: float = 0.0
+	for b in lista:
+		s += (b as Combate3D.Botin3D).valor
+	return s
 
 
 func _matar(g: Combate3D) -> void:
@@ -62,7 +70,8 @@ func _escenario() -> void:
 	await _matar(a)
 	var gotas: Array = _recogibles(Combate3D.Botin3D.TIPO_TINTA)
 	var vidas: Array = _recogibles(Combate3D.Botin3D.TIPO_VIDA)
-	_ok("1 el goblin muerto suelta una gota de tinta de +%d" % int(Combate3D.TINTA_MATAR), gotas.size() == 1 and is_equal_approx((gotas[0] as Combate3D.Botin3D).valor, Combate3D.TINTA_MATAR),
+	# 6/12: la tinta sale en DOS gotas de la mitad (Combate3D.GOTA_DIVIDIDA); antes una sola de +TINTA_MATAR.
+	_ok("1 el goblin muerto suelta tinta de +%d en dos gotas" % int(Combate3D.TINTA_MATAR), gotas.size() == 2 and is_equal_approx(_suma(gotas), Combate3D.TINTA_MATAR),
 		"%d gotas" % gotas.size())
 	_ok("1 y, con la tirada a favor, un recogible de vida del %d %%" % int(Combate3D.RECOGIBLE_VIDA_FRACCION * 100.0), vidas.size() == 1
 		and is_equal_approx((vidas[0] as Combate3D.Botin3D).valor, Estado.i().vida_max * Combate3D.RECOGIBLE_VIDA_FRACCION))
@@ -82,8 +91,8 @@ func _escenario() -> void:
 	await _matar(b)
 	b._num_golpe = false
 	var g2: Array = _recogibles(Combate3D.Botin3D.TIPO_TINTA)
-	_ok("2 muerto por su debilidad, la gota da +%d" % int(Combate3D.TINTA_MATAR + Combate3D.TINTA_MATAR_EXTRA), g2.size() == 1
-		and is_equal_approx((g2[0] as Combate3D.Botin3D).valor, Combate3D.TINTA_MATAR + Combate3D.TINTA_MATAR_EXTRA))
+	_ok("2 muerto por su debilidad, las gotas dan +%d" % int(Combate3D.TINTA_MATAR + Combate3D.TINTA_MATAR_EXTRA), g2.size() == 2
+		and is_equal_approx(_suma(g2), Combate3D.TINTA_MATAR + Combate3D.TINTA_MATAR_EXTRA))
 	_ok("2 con la tirada en contra no sale el de vida (no siempre sale)", _recogibles(Combate3D.Botin3D.TIPO_VIDA).is_empty())
 	colocar_jugador(Vector2i(2, 2))
 	await avanzar_s(Combate3D.RECOGIBLE_DURA + 0.5)

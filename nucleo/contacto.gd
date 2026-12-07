@@ -96,6 +96,14 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 	if lanz == null or flecha == null or flecha.has_meta("parada"):
 		return ""
 	var proyectil: String = "flecha_ardiendo" if flecha.has_meta("ardiendo") else "flecha"
+	# 0) 5/12: la GUARDIA de la jugadora (jugador/guardia.gd; no es una Burbuja): la flecha que entra en la cúpula rebota y gasta su daño de aguante; con la guardia perfecta, vuelve a su tirador («devuelve»).
+	var gj: Guardia = lanz.guardia_alzada()
+	if gj != null and gj.contiene(p):
+		var acc_g: String = gj.proyectil(flecha, p, anterior, dano)
+		_anotar("guardia", proyectil, acc_g)
+		if acc_g != "devuelve":
+			_detener(flecha, acc_g, p, anterior, mundo)
+		return acc_g
 	# 1) La burbuja: sigue a la jugadora (se mira cada paso).
 	if lanz.burbuja_contiene(p) and not flecha.has_meta("cruza_burbuja"):
 		var b: Lanzador3D.Burbuja = lanz._barrera_activa

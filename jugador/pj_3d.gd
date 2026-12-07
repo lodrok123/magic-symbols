@@ -398,6 +398,10 @@ func cargar(p_id: String) -> bool:
 	_acortar_paso()
 	_aplicar_factor_zancada()
 	_corregir_postura()
+	if id == "jugadora_intermedia" and _ap != null:
+		preload("res://jugador/correcciones_revision_jugadora.gd").aplicar(_ap, _esqueleto())
+	if id == "goblin_warrior_chibi" and _ap != null:
+		preload("res://jugador/correcciones_revision_goblin.gd").aplicar(_ap, _esqueleto())
 	if _ap != null:
 		preload("res://jugador/correcciones_revision_npc.gd").aplicar(id, _ap, _esqueleto())
 	# Elemental de bosque: sus clips traen la cadera desplazada (attack se adelanta 0,3 y acaba 8 cm fuera de sitio; walk se
@@ -1169,6 +1173,8 @@ func _brazo_libro_lado(lado: String) -> void:
 const EQUIPO_SOLO_EN: Dictionary = {"goblin_archer_chibi": {"flecha": ["atacar"]}}   # estados de ArbolAnimPj (atacar = el rol attack)
 
 
+var _desde_frac: float = 0.0                 ## 5/12: fracción del clip por la que empezó el que suena (`jugar(..., desde)`); 0 en casi todos
+
 ## 7/12 (Pablo, revisión de animaciones): piezas que DESAPARECEN en ciertos estados del árbol. El bastón del chamán («haz desaparecer el bastón» al ser
 ## empujado, al morir y al ahogarse; en el suelo se quedaba plantado y firme) y las dagas del asesino al ahogarse. Vuelven al salir del estado
 ## (el bastón, al acabar de levantarse). Con el árbol apagado (laboratorios) no se ocultan.
@@ -1193,7 +1199,7 @@ func _actualizar_equipo_solo_en() -> void:
 			# 5/11 (Pablo: «cuando dispare la flecha, que desaparezca de su mano»): dentro de "atacar" la pieza se va al momento del golpe
 			# (MOMENTO_GOLPE "attack", fracción del clip: el instante en que Combate3D suelta el proyectil) y no vuelve hasta el siguiente ataque.
 			var en_estado: bool = estado_anim() in (reglas[pieza] as Array)
-			if en_estado and estado_anim() == "atacar" and _arbol.largo() > 0.0 and _arbol.posicion() / _arbol.largo() >= momento_golpe("attack"):
+			if en_estado and estado_anim() == "atacar" and _arbol.largo() > 0.0 and _desde_frac + (_arbol.posicion() / _arbol.largo()) * (1.0 - _desde_frac) >= momento_golpe("attack"):   # 5/12: _desde_frac = el arquero empieza el clip más adelante
 				en_estado = false
 			p.visible = libre or en_estado
 
@@ -2486,7 +2492,8 @@ const MEZCLA_CLIPS: float = 0.15
 const VEL_CLIP: Dictionary = {"roll": 2.0}
 
 
-func jugar(nombre: String, una_vez: bool = false, vel: float = 1.0) -> void:
+## 5/12: `desde` = fracción (0..1) del clip por la que EMPIEZA a reproducirse (0 = desde el principio). Lo usa el arquero (`Combate3D.ARQUERO_CLIP_INICIO`) para saltarse el alzar el arco.
+func jugar(nombre: String, una_vez: bool = false, vel: float = 1.0, desde: float = 0.0) -> void:
 	if _arbol == null:
 		return
 	# Un personaje sin el clip pedido usa su sustituto (elfo_base no trae `run`: corre con `walk`).
@@ -2495,7 +2502,7 @@ func jugar(nombre: String, una_vez: bool = false, vel: float = 1.0) -> void:
 		nombre = sustituto
 	if nombre == animacion_actual:
 		return
-	_reproducir(nombre, una_vez, vel, MEZCLA_CLIPS)
+	_reproducir(nombre, una_vez, vel, MEZCLA_CLIPS, false, desde)
 
 
 ## 1/12 (Pablo, aparición «b» del elemental jefe): reproduce el clip del rol `nombre` AL REVÉS (de su última pose a la primera: la muerte vista del revés es levantarse del suelo).
@@ -2546,7 +2553,7 @@ func _invertir_animacion(src: Animation) -> Animation:
 
 ## El nombre del ESTADO del árbol para un rol de clip: los del héroe en español (andar, correr, nadar, apuntar, golpeado, rodar, beber, muerto, atacar),
 ## los de lanzar como «lanzar» / «lanzar_<forma>», y el resto con el nombre del rol (talk, walk_back...).
-const ESTADO_DE: Dictionary = {"walk": "andar", "run": "correr", "swim": "nadar", "leer": "apuntar", "hit": "golpeado", "roll": "rodar",
+const ESTADO_DE: Dictionary = {"walk": "andar", "walk02": "andar", "run": "correr", "swim": "nadar", "leer": "apuntar", "hit": "golpeado", "roll": "rodar",
 	"drink": "beber", "death": "muerto", "attack": "atacar", "cast": "lanzar"}
 
 
@@ -2561,7 +2568,7 @@ static func estado_de(rol: String) -> String:
 ## Pide al árbol el clip del rol `nombre`. `una_vez`: el clip se reproduce entero y se queda en su último fotograma (muerte, golpe, disparo); para repetirlo hay
 ## que pasar antes por otro clip (jugar("idle")) o poner animacion_actual = "". Sin `una_vez` va en bucle (`leer`, en ida y vuelta). `forzar` salta la
 ## comprobación de que ya esté puesto. Si la regla del árbol lo prohíbe no cambia nada (ni animacion_actual).
-func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forzar: bool = false) -> void:
+func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forzar: bool = false, desde: float = 0.0) -> void:
 	var clip: String = _buscar_clip(nombre)
 	if clip == "":
 		return
@@ -2569,8 +2576,13 @@ func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forz
 	# Mezcla corta con el clip anterior. Sin ella el cambio es un salto seco: en el elemental la cadera pasa de 0,81 (idle) a 0,65
 	# (walk) de golpe, y si la IA alterna quieto/andando en el borde del rango se ve como tirones. Medido en los GLB.
 	var v: float = vel * float(VEL_CLIP.get(nombre, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(nombre, 1.0))
-	if _arbol.pedir(estado_de(nombre), clip, {"bucle": bucle, "vel": v, "mezcla": mezcla}):
+	var opciones: Dictionary = {"bucle": bucle, "vel": v, "mezcla": mezcla}
+	var f: float = clampf(desde, 0.0, 0.95)
+	if f > 0.0 and _ap != null and _ap.has_animation(clip):
+		opciones["desde"] = f * _ap.get_animation(clip).length         # 5/12: empieza por esa fracción del clip (el recorte del árbol)
+	if _arbol.pedir(estado_de(nombre), clip, opciones):
 		animacion_actual = nombre
+		_desde_frac = f
 
 
 ## Lo que dura el clip de `nombre` (s) a su velocidad normal (la de VEL_CLIP si la tiene: la voltereta va al doble; y la de VEL_CLIP_PJ del personaje, 5/11: antes no contaba y
@@ -2588,6 +2600,7 @@ func duracion(nombre: String) -> float:
 ## 6.13 FOTOGRAMA DE APUNTADO del arquero: segundo del clip (a velocidad 1) con los brazos extendidos y el arco en alto; el clip
 ## se bloquea ahí mientras apunta y se suelta desde ahí. En ArcheryShot los brazos están extendidos de ~2,8 s a ~3,7 s; se bloquea en 3,0 s.
 ## `momento_golpe` sigue siendo la fracción (de la duración con que se reproduce) en la que sale la flecha.
+## 7/12: el arquero dispara con «TensarSostenido» y suelta al acabar de sostener (CorreccionesRevisionArquero.MOMENTO_SOLTAR ≈ 0,90).
 const MOMENTO_GOLPE: Dictionary = {"goblin_archer_chibi": {"attack": 0.904}}   # = correcciones_revision_arquero.MOMENTO_SOLTAR: (0,91 + 0,5) / 1,56
 
 

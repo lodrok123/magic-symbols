@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## §11 de docs/MEJORAS_HECHIZOS_MYSTRALIA_2026-11-22.md (fórmula de botín aprobada por Pablo, 22/11) sobre la C1 de PLAN_COMBATE. En la ArenaCombate:
-##   1. la CURVA de vida: 100 % → 0 · 90 % → 7,5 % · 80 % → 15 % · 50 % → 15 % · 40 % → 18,3 % · 20 % → 25 %;
+##   1. la CURVA de vida (6/12, más generosa): 100-95 % → 0 · 70 % → 30 % · 35 % o menos → 60 %, lineal entre medias (antes 100 % → 0 · 80 % → 15 % · 50 % → 15 % · 20 % → 25 %);
 ##   2. la CURACIÓN PENDIENTE (recogibles de vida en el suelo a ≤ 8 casillas) cuenta como vida;
 ##   3. con la BARRA LLENA ni se imanta ni se coge; con hueco entra lo que cabe, el número enseña eso y el resto se apunta como desperdiciado;
 ##   4. un LIMO DIVIDIDO reparte entre sus hijos: su oro suma el del original y sus gotas suman una gota entera;
@@ -37,13 +37,14 @@ func _escenario() -> void:
 	var j: Jugador3D = jugador as Jugador3D
 	var vmax: float = Estado.i().vida_max
 	# --- 1 · la curva ---
-	var casos: Array = [[1.0, 0.0], [0.9, 0.075], [0.8, 0.15], [0.5, 0.15], [0.4, 0.1833], [0.2, 0.25], [0.0, 0.25]]
+	# 6/12 (Pablo: más generosa): 0 con h ≥ 95 %, 30 % al 70 %, 60 % con h ≤ 35 %, lineal entre medias. Antes: 100 % → 0 · 90 % → 7,5 · 80 % → 15 · 50 % → 15 · 40 % → 18,3 · 20 % → 25 · 0 % → 25.
+	var casos: Array = [[1.0, 0.0], [0.95, 0.0], [0.825, 0.15], [0.7, 0.30], [0.525, 0.45], [0.35, 0.60], [0.1, 0.60], [0.0, 0.60]]
 	var mal: Array = []
 	for c in casos:
 		var p: float = Combate3D.prob_vida(float(c[0]))
 		if absf(p - float(c[1])) > 0.001:
 			mal.append("%.0f %% → %.3f (esperado %.3f)" % [float(c[0]) * 100.0, p, float(c[1])])
-	_ok("1 la curva de vida da 0 / 7,5 / 15 / 15 / 18,3 / 25 / 25 % en 100 / 90 / 80 / 50 / 40 / 20 / 0 %", mal.is_empty(), str(mal))
+	_ok("1 la curva de vida da 0 / 0 / 15 / 30 / 45 / 60 / 60 / 60 % en 100 / 95 / 82,5 / 70 / 52,5 / 35 / 10 / 0 %", mal.is_empty(), str(mal))
 	# --- 2 · la curación pendiente ---
 	colocar_jugador(Vector2i(6, 10))
 	j.vida = vmax * 0.8

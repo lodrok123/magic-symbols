@@ -1,0 +1,2725 @@
+{
+  "fecha": "2026-12-05",
+  "kit": "demo",
+  "conceptos": [
+    {
+      "n": 1,
+      "titulo": "El circuito que se borra",
+      "verbo": "Conectar y aislar",
+      "objetivo": "Lleva un pulso al receptor sin despertar la geoda.",
+      "pista": "Moja la pila seca del camino largo y seca la pila del ramal de la geoda. Después golpea el cristal o usa tu pulso.",
+      "desarrollo": "Nexos, vetas y pulso nativos; comprobación local del ramal peligroso",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.............######",
+        "##................###",
+        "##................###",
+        "##................###",
+        "##.............######",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "origen",
+          "tipo": "cristal",
+          "x": 4,
+          "y": 11,
+          "param": "cada=0 alcance=20"
+        },
+        {
+          "id": "red",
+          "tipo": "veta",
+          "x": 5,
+          "y": 11,
+          "param": "celdas=5,11..8,11+10,11..15,11+11,10+11,8"
+        },
+        {
+          "id": "enlace",
+          "tipo": "nexo",
+          "x": 9,
+          "y": 11,
+          "param": ""
+        },
+        {
+          "id": "ramal",
+          "tipo": "nexo",
+          "x": 11,
+          "y": 9,
+          "param": ""
+        },
+        {
+          "id": "riesgo",
+          "tipo": "geoda",
+          "x": 11,
+          "y": 7,
+          "param": ""
+        },
+        {
+          "id": "receptor",
+          "tipo": "receptor",
+          "x": 16,
+          "y": 11,
+          "param": "elemento=fuego"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c1.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            9,
+            12
+          ],
+          "texto": "Pila seca"
+        },
+        {
+          "celda": [
+            12,
+            9
+          ],
+          "texto": "Ramal húmedo"
+        },
+        {
+          "celda": [
+            4,
+            12
+          ],
+          "texto": "Cristal"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto01"
+    },
+    {
+      "n": 2,
+      "titulo": "La esclusa",
+      "verbo": "Trasvasar y recorrer",
+      "objetivo": "Visita los fondos secos de las dos cámaras.",
+      "pista": "Activa la válvula con E o con magia. Pasa el agua de una cámara a otra, baja a la vacía y cambia el sentido.",
+      "desarrollo": "Válvula de trasvase experimental: conserva el volumen retirado",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.ccccc.....ccccc.##",
+        "##.ccccc.....ccccc.##",
+        "##.ccccc.....ccccc.##",
+        "##.ccccc.....ccccc.##",
+        "##.ccccc.....ccccc.##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "vaso_a",
+          "tipo": "cuenca",
+          "x": 3,
+          "y": 8,
+          "param": "celdas=3,8..7,12 nivel=0.70 estable=si"
+        },
+        {
+          "id": "vaso_b",
+          "tipo": "cuenca",
+          "x": 13,
+          "y": 8,
+          "param": "celdas=13,8..17,12 nivel=0.02 estable=si"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c2.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "valvula",
+          "tipo": "valvula",
+          "celda": [
+            10,
+            10
+          ],
+          "texto": "Trasvase"
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            5,
+            10
+          ],
+          "texto": "A"
+        },
+        {
+          "celda": [
+            15,
+            10
+          ],
+          "texto": "B"
+        }
+      ],
+      "datos": {
+        "a": [
+          3,
+          8,
+          7,
+          12
+        ],
+        "b": [
+          13,
+          8,
+          17,
+          12
+        ],
+        "visitas": [
+          [
+            5,
+            10
+          ],
+          [
+            15,
+            10
+          ]
+        ]
+      },
+      "nombre": "PtConcepto02"
+    },
+    {
+      "n": 3,
+      "titulo": "El nivel justo",
+      "verbo": "Dosificar",
+      "objetivo": "Mantén el agua entre las dos marcas para abrir la reja.",
+      "pista": "Riega la pila para llenar. Si te pasas, evapora con fuego directamente en el vaso.",
+      "desarrollo": "Detector de banda y fuente nativos; ventana de salida local",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##......ccc........##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "vaso",
+          "tipo": "cuenca",
+          "x": 8,
+          "y": 9,
+          "param": "celdas=8,9..10,9 estable=si"
+        },
+        {
+          "id": "fuente",
+          "tipo": "manantial",
+          "x": 8,
+          "y": 9,
+          "param": "caudal=4 volumen=0 inicia=no rampa=no"
+        },
+        {
+          "id": "riego",
+          "tipo": "pulsador",
+          "x": 6,
+          "y": 11,
+          "param": "modo=agua rearme=1"
+        },
+        {
+          "id": "marca",
+          "tipo": "nivel",
+          "x": 9,
+          "y": 9,
+          "param": "objetivo=0.40 banda=0.08"
+        },
+        {
+          "regla": "; puzle llena cuando=riego.pulsado hace=fuente.abrir_cauce(4,12)"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c3.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            9,
+            10
+          ],
+          "texto": "Banda 0,32–0,48"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto03"
+    },
+    {
+      "n": 4,
+      "titulo": "Inundar el peligro",
+      "verbo": "Inundar y desaguar",
+      "objetivo": "Sumerge las trampas, abre el desagüe de la otra orilla y vuelve.",
+      "pista": "El agua de la pila alimenta el canal. Con suficiente profundidad, los dragones quedan ahogados. La válvula está al norte.",
+      "desarrollo": "Reacción experimental: el agua profunda apaga las trampas hasta vaciarse",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##ccccccccccccccccc##",
+        "##ccccccccccccccccc##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "canal",
+          "tipo": "cuenca",
+          "x": 2,
+          "y": 9,
+          "param": "celdas=2,9..18,10 estable=si"
+        },
+        {
+          "id": "dragon_a",
+          "tipo": "trampa_dragon",
+          "x": 1,
+          "y": 9,
+          "param": "mira=e ciclo=90,1 alcance=18"
+        },
+        {
+          "id": "dragon_b",
+          "tipo": "trampa_dragon",
+          "x": 19,
+          "y": 10,
+          "param": "mira=o ciclo=90,1 alcance=18"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c4.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "llenar",
+          "tipo": "pila",
+          "celda": [
+            8,
+            14
+          ],
+          "texto": "Alimentación"
+        },
+        {
+          "id": "vaciar",
+          "tipo": "valvula",
+          "celda": [
+            14,
+            7
+          ],
+          "texto": "Desagüe"
+        }
+      ],
+      "marcas": [],
+      "datos": {
+        "canal": [
+          2,
+          9,
+          18,
+          10
+        ]
+      },
+      "nombre": "PtConcepto04"
+    },
+    {
+      "n": 5,
+      "titulo": "La planta que necesitas conservar",
+      "verbo": "Cultivar o quemar",
+      "objetivo": "Cruza la instalación vegetal y alcanza el jardín del norte.",
+      "pista": "El agua hace crecer el paso derecho; el fuego despeja el sendero izquierdo. Puedes volver a regar para recuperar el puente.",
+      "desarrollo": "Vegetación reversible experimental; puente y obstáculo locales",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##..#########......##",
+        "##..#...#..........##",
+        "##..#...#.....   ..##",
+        "#####.########   ####",
+        "##............   ..##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "zarza",
+          "tipo": "puerta",
+          "x": 5,
+          "y": 10,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c5.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "planta",
+          "tipo": "planta",
+          "celda": [
+            12,
+            13
+          ],
+          "texto": "Raíz viva"
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            5,
+            12
+          ],
+          "texto": "Sendero bajo"
+        },
+        {
+          "celda": [
+            16,
+            12
+          ],
+          "texto": "Paso vegetal"
+        }
+      ],
+      "datos": {
+        "puente": [
+          [
+            15,
+            11
+          ],
+          [
+            15,
+            10
+          ],
+          [
+            15,
+            9
+          ]
+        ]
+      },
+      "nombre": "PtConcepto05"
+    },
+    {
+      "n": 6,
+      "titulo": "El muro mal puesto",
+      "verbo": "Proteger dejando espacio",
+      "objetivo": "Activa el pulsador del norte y llega a la salida.",
+      "pista": "Pon el muro en el tiro del dragón, dejando sitio para rodearlo y disparar al pulsador. También puedes buscar una ventana con agua.",
+      "desarrollo": "Composición de piezas existentes",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##......#...#......##",
+        "##......#...#......##",
+        "##......#...#......##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "dragon",
+          "tipo": "trampa_dragon",
+          "x": 1,
+          "y": 10,
+          "param": "mira=e ciclo=90,1 alcance=18"
+        },
+        {
+          "id": "boton",
+          "tipo": "pulsador",
+          "x": 15,
+          "y": 8,
+          "param": "modo=magia rearme=2"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c6.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            10,
+            12
+          ],
+          "texto": "El muro también tapa tu tiro"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto06"
+    },
+    {
+      "n": 7,
+      "titulo": "Construir para poder apuntar",
+      "verbo": "Construir y posicionarse",
+      "objetivo": "Alcanza el saliente central y activa el puente definitivo.",
+      "pista": "Tierra + suelo + flecha tiende un tramo desde el borde. Desde el saliente puedes regar el mecanismo lateral.",
+      "desarrollo": "Suelo nativo y puente definitivo local",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##                 ##",
+        "##        .b..     ##",
+        "##                 ##",
+        "#####.###..##########",
+        "#####.###..##########",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "riego",
+          "tipo": "pulsador",
+          "x": 12,
+          "y": 10,
+          "param": "modo=agua rearme=1"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c7.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            10,
+            12
+          ],
+          "texto": "Borde de lanzamiento"
+        },
+        {
+          "celda": [
+            10,
+            10
+          ],
+          "texto": "Saliente"
+        }
+      ],
+      "datos": {
+        "puente": [
+          [
+            5,
+            9
+          ],
+          [
+            5,
+            10
+          ],
+          [
+            5,
+            11
+          ]
+        ]
+      },
+      "nombre": "PtConcepto07"
+    },
+    {
+      "n": 8,
+      "titulo": "Un haz demasiado largo",
+      "verbo": "Ajustar longitud y posición",
+      "objetivo": "Moja las dos pilas a la vez sin alcanzar la tercera.",
+      "pista": "Las dos primeras pilas deben coincidir en una ventana de 0,35 s. La tercera desarma el circuito. Ajusta la longitud de tu línea.",
+      "desarrollo": "Pilas de prueba experimentales; simultaneidad comprobada en impactos reales",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##....########.....##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##....########.....##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c8.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "a",
+          "tipo": "pila",
+          "celda": [
+            7,
+            10
+          ],
+          "texto": "I"
+        },
+        {
+          "id": "b",
+          "tipo": "pila",
+          "celda": [
+            9,
+            10
+          ],
+          "texto": "II"
+        },
+        {
+          "id": "exceso",
+          "tipo": "pila",
+          "celda": [
+            12,
+            10
+          ],
+          "texto": "Desagüe",
+          "color": "rojo"
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            4,
+            10
+          ],
+          "texto": "Eje de riego"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto08"
+    },
+    {
+      "n": 9,
+      "titulo": "El refugio de dos caras",
+      "verbo": "Rodear la protección",
+      "objetivo": "Visita los dos descansillos y sal de la galería.",
+      "pista": "Usa las caras del pilar para protegerte de cada dirección. Puedes añadir muros o apagar temporalmente un tirador.",
+      "desarrollo": "Composición de piezas existentes",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.......###.......##",
+        "##.......###.......##",
+        "##.......###.......##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "este",
+          "tipo": "trampa_flechas",
+          "x": 1,
+          "y": 8,
+          "param": "mira=e cada=1 alcance=18 elemento=ninguno"
+        },
+        {
+          "id": "norte",
+          "tipo": "trampa_flechas",
+          "x": 14,
+          "y": 17,
+          "param": "mira=n cada=1 alcance=13 elemento=ninguno"
+        },
+        {
+          "id": "pa",
+          "tipo": "pulsador",
+          "x": 6,
+          "y": 7,
+          "param": "modo=presencia"
+        },
+        {
+          "id": "pb",
+          "tipo": "pulsador",
+          "x": 16,
+          "y": 12,
+          "param": "modo=presencia"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c9.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            6,
+            7
+          ],
+          "texto": "Descansillo A"
+        },
+        {
+          "celda": [
+            16,
+            12
+          ],
+          "texto": "Descansillo B"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto09"
+    },
+    {
+      "n": 10,
+      "titulo": "Cerrar el camino al perseguidor",
+      "verbo": "Desviar y ganar distancia",
+      "objetivo": "Activa el mecanismo dejando al perseguidor a distancia.",
+      "pista": "El anillo alrededor del pilar permite separarte de él. Un muro en un corredor cambia el recorrido disponible.",
+      "desarrollo": "Perseguidor nativo; distancia al mecanismo medida en el prototipo",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##......#####......##",
+        "##......#####......##",
+        "##......#####......##",
+        "##......#####......##",
+        "##......#####......##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "perseguidor",
+          "tipo": "goblin_escudo",
+          "x": 10,
+          "y": 7,
+          "param": ""
+        },
+        {
+          "id": "boton",
+          "tipo": "pulsador",
+          "x": 17,
+          "y": 7,
+          "param": "modo=magia rearme=1"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c10.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            17,
+            8
+          ],
+          "texto": "Activa con el perseguidor lejos"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto10"
+    },
+    {
+      "n": 11,
+      "titulo": "El barril con trayecto",
+      "verbo": "Transportar y detonar",
+      "objetivo": "Lleva la pólvora hasta el muro y abre el paso.",
+      "pista": "Recoge el barril pequeño, llévalo por el recodo, déjalo junto al muro y enciéndelo desde fuera del radio. R repone la pólvora.",
+      "desarrollo": "Composición de piezas existentes",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##......##.##......##",
+        "##......#...#......##",
+        "##......#...#......##",
+        "##......#...#......##",
+        "##......#...#......##",
+        "##......#...#......##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "muro",
+          "tipo": "muro",
+          "x": 10,
+          "y": 8,
+          "param": "golpes=3"
+        },
+        {
+          "id": "barril",
+          "tipo": "barril",
+          "x": 5,
+          "y": 14,
+          "param": "tam=pequeno"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c11.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            10,
+            10
+          ],
+          "texto": "Zona de voladura"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto11"
+    },
+    {
+      "n": 12,
+      "titulo": "La roca itinerante",
+      "verbo": "Proteger y reutilizar",
+      "objetivo": "Visita la cámara norte y lleva después la roca a la placa.",
+      "pista": "La roca puede cortar el chorro. Después necesitas retirarla del tiro y empujarla a la placa de peso 2.",
+      "desarrollo": "Composición de piezas existentes",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "dragon",
+          "tipo": "trampa_dragon",
+          "x": 1,
+          "y": 10,
+          "param": "mira=e ciclo=90,1 alcance=18"
+        },
+        {
+          "id": "roca",
+          "tipo": "roca_empujable",
+          "x": 4,
+          "y": 13,
+          "param": "tam=mediana"
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 14,
+          "y": 12,
+          "param": "modo=presencia peso=2"
+        },
+        {
+          "id": "visita",
+          "tipo": "pulsador",
+          "x": 4,
+          "y": 7,
+          "param": "modo=presencia"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c12.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [
+        {
+          "celda": [
+            4,
+            11
+          ],
+          "texto": "Protección"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto12"
+    },
+    {
+      "n": 13,
+      "titulo": "El relevo de pesos",
+      "verbo": "Sustituir y transportar",
+      "objetivo": "Sostén la primera reja y lleva la roca a la segunda placa.",
+      "pista": "La placa sur pide peso 1; la norte pide peso 2. La tierra puede sustituir la roca en la primera, pero no basta en la segunda.",
+      "desarrollo": "Composición de piezas existentes",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "relevo",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 10,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "roca",
+          "tipo": "roca_empujable",
+          "x": 10,
+          "y": 12,
+          "param": "tam=mediana"
+        },
+        {
+          "id": "pa",
+          "tipo": "pulsador",
+          "x": 10,
+          "y": 12,
+          "param": "modo=presencia peso=1"
+        },
+        {
+          "id": "pb",
+          "tipo": "pulsador",
+          "x": 10,
+          "y": 7,
+          "param": "modo=presencia peso=2"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c13.resuelto da=oro:1"
+        }
+      ],
+      "extras": [],
+      "marcas": [],
+      "datos": {},
+      "nombre": "PtConcepto13"
+    },
+    {
+      "n": 14,
+      "titulo": "El tapón que quieres recuperar",
+      "verbo": "Preparar antes de retirar",
+      "objetivo": "Vacía la cámara y recupera la roca para la placa de salida.",
+      "pista": "Mientras la roca esté en la boca, no entra agua. Abre primero el desagüe alternativo desde la cámara, luego lleva la roca a la placa.",
+      "desarrollo": "Acoplamiento experimental entre roca y entrada de agua",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.ccccc...........##",
+        "##.ccccc...........##",
+        "##.ccccc...........##",
+        "##.ccccc...........##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "vaso",
+          "tipo": "cuenca",
+          "x": 3,
+          "y": 8,
+          "param": "celdas=3,8..7,11 estable=si"
+        },
+        {
+          "id": "roca",
+          "tipo": "roca_empujable",
+          "x": 5,
+          "y": 12,
+          "param": "tam=mediana"
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 15,
+          "y": 9,
+          "param": "modo=presencia peso=2"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c14.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "desague",
+          "tipo": "valvula",
+          "celda": [
+            5,
+            9
+          ],
+          "texto": "Desagüe alternativo"
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            5,
+            13
+          ],
+          "texto": "Boca de alimentación"
+        }
+      ],
+      "datos": {
+        "vaso": [
+          3,
+          8,
+          7,
+          11
+        ],
+        "tapon": [
+          5,
+          12
+        ]
+      },
+      "nombre": "PtConcepto14"
+    },
+    {
+      "n": 15,
+      "titulo": "La mecha que da tiempo",
+      "verbo": "Elegir un recorrido temporal",
+      "objetivo": "Haz llegar el fuego al terminal mientras ocupas el descansillo.",
+      "pista": "Moja la conexión del camino corto. Prende el inicio y usa el tiempo del camino largo para llegar al descansillo. R prepara otro intento.",
+      "desarrollo": "Propagación experimental visible, casilla a casilla; no es un temporizador invisible",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##....###..........##",
+        "##....###..........##",
+        "##....###..........##",
+        "##....###..........##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 4,
+          "y": 7,
+          "param": "modo=presencia"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c15.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "mecha_10_13",
+          "tipo": "mecha",
+          "celda": [
+            10,
+            13
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_10_12",
+          "tipo": "mecha",
+          "celda": [
+            10,
+            12
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_10_11",
+          "tipo": "mecha",
+          "celda": [
+            10,
+            11
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_10_10",
+          "tipo": "mecha",
+          "celda": [
+            10,
+            10
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_10_9",
+          "tipo": "mecha",
+          "celda": [
+            10,
+            9
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_10_8",
+          "tipo": "mecha",
+          "celda": [
+            10,
+            8
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_10_7",
+          "tipo": "mecha",
+          "celda": [
+            10,
+            7
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_11_13",
+          "tipo": "mecha",
+          "celda": [
+            11,
+            13
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_12_13",
+          "tipo": "mecha",
+          "celda": [
+            12,
+            13
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_13_13",
+          "tipo": "mecha",
+          "celda": [
+            13,
+            13
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_14_13",
+          "tipo": "mecha",
+          "celda": [
+            14,
+            13
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_15_13",
+          "tipo": "mecha",
+          "celda": [
+            15,
+            13
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_16_13",
+          "tipo": "mecha",
+          "celda": [
+            16,
+            13
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_16_12",
+          "tipo": "mecha",
+          "celda": [
+            16,
+            12
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_16_11",
+          "tipo": "mecha",
+          "celda": [
+            16,
+            11
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_16_10",
+          "tipo": "mecha",
+          "celda": [
+            16,
+            10
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_16_9",
+          "tipo": "mecha",
+          "celda": [
+            16,
+            9
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_16_8",
+          "tipo": "mecha",
+          "celda": [
+            16,
+            8
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_16_7",
+          "tipo": "mecha",
+          "celda": [
+            16,
+            7
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_15_7",
+          "tipo": "mecha",
+          "celda": [
+            15,
+            7
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_14_7",
+          "tipo": "mecha",
+          "celda": [
+            14,
+            7
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_13_7",
+          "tipo": "mecha",
+          "celda": [
+            13,
+            7
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_12_7",
+          "tipo": "mecha",
+          "celda": [
+            12,
+            7
+          ],
+          "texto": ""
+        },
+        {
+          "id": "mecha_11_7",
+          "tipo": "mecha",
+          "celda": [
+            11,
+            7
+          ],
+          "texto": ""
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            4,
+            7
+          ],
+          "texto": "Descansillo"
+        },
+        {
+          "celda": [
+            10,
+            14
+          ],
+          "texto": "Inicio de la mecha"
+        }
+      ],
+      "datos": {
+        "inicio": [
+          10,
+          13
+        ],
+        "terminal": [
+          10,
+          7
+        ],
+        "mecha": [
+          [
+            10,
+            13
+          ],
+          [
+            10,
+            12
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            10,
+            10
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            10,
+            7
+          ],
+          [
+            11,
+            13
+          ],
+          [
+            12,
+            13
+          ],
+          [
+            13,
+            13
+          ],
+          [
+            14,
+            13
+          ],
+          [
+            15,
+            13
+          ],
+          [
+            16,
+            13
+          ],
+          [
+            16,
+            12
+          ],
+          [
+            16,
+            11
+          ],
+          [
+            16,
+            10
+          ],
+          [
+            16,
+            9
+          ],
+          [
+            16,
+            8
+          ],
+          [
+            16,
+            7
+          ],
+          [
+            15,
+            7
+          ],
+          [
+            14,
+            7
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            11,
+            7
+          ]
+        ]
+      },
+      "nombre": "PtConcepto15"
+    },
+    {
+      "n": 16,
+      "titulo": "La vuelta se prepara antes",
+      "verbo": "Anticipar el regreso",
+      "objetivo": "Recoge la reliquia y regresa al punto de entrada.",
+      "pista": "La reliquia activa el agua y cierra el paso central. Puedes abrir el desagüe antes de cogerla o preparar el paso lateral de tierra sobre el vacío.",
+      "desarrollo": "Reliquia, cierre hidráulico y fuente de prototipo",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        15
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "#########ccc#### ####",
+        "#########ccc#### ####",
+        "#########ccc#### ####",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "cauce",
+          "tipo": "cuenca",
+          "x": 9,
+          "y": 10,
+          "param": "celdas=9,10..11,12 estable=si"
+        },
+        {
+          "id": "retorno",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 11,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 15,
+          "param": "abre_si=flag.conceptos.c16.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "reliquia",
+          "tipo": "reliquia",
+          "celda": [
+            10,
+            7
+          ],
+          "texto": "Reliquia"
+        },
+        {
+          "id": "desague",
+          "tipo": "valvula",
+          "celda": [
+            5,
+            13
+          ],
+          "texto": "Desagüe de retorno"
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            16,
+            13
+          ],
+          "texto": "Anclaje lateral"
+        }
+      ],
+      "datos": {
+        "canal": [
+          9,
+          10,
+          11,
+          12
+        ]
+      },
+      "nombre": "PtConcepto16"
+    },
+    {
+      "n": 17,
+      "titulo": "Las huellas bajo el barro",
+      "verbo": "Revelar y deducir",
+      "objetivo": "Cruza el patio de barro siguiendo las huellas ocultas.",
+      "pista": "El agua descubre los grabados. Los números trazan un camino seguro; el resto del barro oculta pinchos.",
+      "desarrollo": "Losas revelables y daño local de pinchos; pista visual experimental",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        14,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##############.######",
+        "#######..........####",
+        "#######..........####",
+        "#######..........####",
+        "#######..........####",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 14,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 14,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c17.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "barro_7_6",
+          "tipo": "barro",
+          "celda": [
+            7,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_8_6",
+          "tipo": "barro",
+          "celda": [
+            8,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_9_6",
+          "tipo": "barro",
+          "celda": [
+            9,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_10_6",
+          "tipo": "barro",
+          "celda": [
+            10,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_11_6",
+          "tipo": "barro",
+          "celda": [
+            11,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_12_6",
+          "tipo": "barro",
+          "celda": [
+            12,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_13_6",
+          "tipo": "barro",
+          "celda": [
+            13,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_14_6",
+          "tipo": "barro",
+          "celda": [
+            14,
+            6
+          ],
+          "texto": "8",
+          "seguro": true
+        },
+        {
+          "id": "barro_15_6",
+          "tipo": "barro",
+          "celda": [
+            15,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_16_6",
+          "tipo": "barro",
+          "celda": [
+            16,
+            6
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_7_7",
+          "tipo": "barro",
+          "celda": [
+            7,
+            7
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_8_7",
+          "tipo": "barro",
+          "celda": [
+            8,
+            7
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_9_7",
+          "tipo": "barro",
+          "celda": [
+            9,
+            7
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_10_7",
+          "tipo": "barro",
+          "celda": [
+            10,
+            7
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_11_7",
+          "tipo": "barro",
+          "celda": [
+            11,
+            7
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_12_7",
+          "tipo": "barro",
+          "celda": [
+            12,
+            7
+          ],
+          "texto": "5",
+          "seguro": true
+        },
+        {
+          "id": "barro_13_7",
+          "tipo": "barro",
+          "celda": [
+            13,
+            7
+          ],
+          "texto": "6",
+          "seguro": true
+        },
+        {
+          "id": "barro_14_7",
+          "tipo": "barro",
+          "celda": [
+            14,
+            7
+          ],
+          "texto": "7",
+          "seguro": true
+        },
+        {
+          "id": "barro_15_7",
+          "tipo": "barro",
+          "celda": [
+            15,
+            7
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_16_7",
+          "tipo": "barro",
+          "celda": [
+            16,
+            7
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_7_8",
+          "tipo": "barro",
+          "celda": [
+            7,
+            8
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_8_8",
+          "tipo": "barro",
+          "celda": [
+            8,
+            8
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_9_8",
+          "tipo": "barro",
+          "celda": [
+            9,
+            8
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_10_8",
+          "tipo": "barro",
+          "celda": [
+            10,
+            8
+          ],
+          "texto": "2",
+          "seguro": true
+        },
+        {
+          "id": "barro_11_8",
+          "tipo": "barro",
+          "celda": [
+            11,
+            8
+          ],
+          "texto": "3",
+          "seguro": true
+        },
+        {
+          "id": "barro_12_8",
+          "tipo": "barro",
+          "celda": [
+            12,
+            8
+          ],
+          "texto": "4",
+          "seguro": true
+        },
+        {
+          "id": "barro_13_8",
+          "tipo": "barro",
+          "celda": [
+            13,
+            8
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_14_8",
+          "tipo": "barro",
+          "celda": [
+            14,
+            8
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_15_8",
+          "tipo": "barro",
+          "celda": [
+            15,
+            8
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_16_8",
+          "tipo": "barro",
+          "celda": [
+            16,
+            8
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_7_9",
+          "tipo": "barro",
+          "celda": [
+            7,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_8_9",
+          "tipo": "barro",
+          "celda": [
+            8,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_9_9",
+          "tipo": "barro",
+          "celda": [
+            9,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_10_9",
+          "tipo": "barro",
+          "celda": [
+            10,
+            9
+          ],
+          "texto": "1",
+          "seguro": true
+        },
+        {
+          "id": "barro_11_9",
+          "tipo": "barro",
+          "celda": [
+            11,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_12_9",
+          "tipo": "barro",
+          "celda": [
+            12,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_13_9",
+          "tipo": "barro",
+          "celda": [
+            13,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_14_9",
+          "tipo": "barro",
+          "celda": [
+            14,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_15_9",
+          "tipo": "barro",
+          "celda": [
+            15,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        },
+        {
+          "id": "barro_16_9",
+          "tipo": "barro",
+          "celda": [
+            16,
+            9
+          ],
+          "texto": "×",
+          "seguro": false
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            10,
+            11
+          ],
+          "texto": "Limpia el suelo"
+        }
+      ],
+      "datos": {
+        "patio": [
+          7,
+          6,
+          16,
+          9
+        ],
+        "camino": [
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            8
+          ],
+          [
+            11,
+            8
+          ],
+          [
+            12,
+            8
+          ],
+          [
+            12,
+            7
+          ],
+          [
+            13,
+            7
+          ],
+          [
+            14,
+            7
+          ],
+          [
+            14,
+            6
+          ]
+        ]
+      },
+      "nombre": "PtConcepto17"
+    },
+    {
+      "n": 18,
+      "titulo": "Escuchar desde distintos sitios",
+      "verbo": "Explorar mediante el eco",
+      "objetivo": "Encuentra la pared que comunica con la cámara del tesoro.",
+      "pista": "El pulso provoca un eco doble en la pared con galería. Acércate a esa pared y pulsa E para abrirla. Los ecos también se indican visualmente.",
+      "desarrollo": "Paredes de escucha experimentales con respuesta sonora y visual equivalente",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.....#....#......##",
+        "##.....#....#......##",
+        "#####.####.####.#####",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "pared_5",
+          "tipo": "puerta",
+          "x": 5,
+          "y": 8,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "pared_10",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 8,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "pared_15",
+          "tipo": "puerta",
+          "x": 15,
+          "y": 8,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c18.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "eco_5",
+          "tipo": "eco",
+          "celda": [
+            5,
+            9
+          ],
+          "texto": "Escuchar",
+          "verdadero": false
+        },
+        {
+          "id": "eco_10",
+          "tipo": "eco",
+          "celda": [
+            10,
+            9
+          ],
+          "texto": "Escuchar",
+          "verdadero": false
+        },
+        {
+          "id": "eco_15",
+          "tipo": "eco",
+          "celda": [
+            15,
+            9
+          ],
+          "texto": "Escuchar",
+          "verdadero": true
+        }
+      ],
+      "marcas": [],
+      "datos": {
+        "correcta": "eco_15"
+      },
+      "nombre": "PtConcepto18"
+    },
+    {
+      "n": 19,
+      "titulo": "La pista desde el mirador",
+      "verbo": "Comprender la instalación",
+      "objetivo": "Abre la alimentación correcta después de leer los canales desde la terraza.",
+      "pista": "Rodea el patio por el este y sube la escalera. Desde la terraza se ve qué canal desemboca en el receptor de salida.",
+      "desarrollo": "Terraza con alturas nativas; recorrido de canales y válvulas locales",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.....#######.....##",
+        "##....c#######c....##",
+        "##....c#######c....##",
+        "##....c.......c....##",
+        "##....c.......c....##",
+        "##....c.......c....##",
+        "##....c.......c....##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "canal_a",
+          "tipo": "cuenca",
+          "x": 6,
+          "y": 8,
+          "param": "celdas=6,8..6,13"
+        },
+        {
+          "id": "canal_b",
+          "tipo": "cuenca",
+          "x": 14,
+          "y": 8,
+          "param": "celdas=14,8..14,13"
+        },
+        {
+          "regla": "; altura 16 6 18 8 1"
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c19.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "va",
+          "tipo": "valvula",
+          "celda": [
+            6,
+            14
+          ],
+          "texto": "Boca oeste"
+        },
+        {
+          "id": "vb",
+          "tipo": "valvula",
+          "celda": [
+            14,
+            14
+          ],
+          "texto": "Boca este"
+        },
+        {
+          "id": "destino",
+          "tipo": "receptor",
+          "celda": [
+            14,
+            6
+          ],
+          "texto": "Salida"
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            18,
+            10
+          ],
+          "texto": "Acceso a la terraza"
+        }
+      ],
+      "datos": {
+        "mirador": [
+          16,
+          6,
+          18,
+          8
+        ]
+      },
+      "nombre": "PtConcepto19"
+    },
+    {
+      "n": 20,
+      "titulo": "Un enemigo como contrapeso",
+      "verbo": "Atraer y aprovechar una pausa",
+      "objetivo": "Haz que el gólem pise la losa pesada y cruza la reja.",
+      "pista": "La losa solo reconoce al gólem. Atráelo y aprovecha la preparación de su golpe: la reja conserva la apertura 8 segundos. R repone al guardián.",
+      "desarrollo": "Placa experimental que pesa al gólem, con cierre amortiguado de 8 s",
+      "ancho": 21,
+      "alto": 19,
+      "inicio": [
+        10,
+        16
+      ],
+      "premio": [
+        10,
+        3
+      ],
+      "filas": [
+        "#####################",
+        "#####################",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##########.##########",
+        "##.................##",
+        "##.................##",
+        "##......#####......##",
+        "##......#####......##",
+        "##......#####......##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##.................##",
+        "##........S........##",
+        "#####################",
+        "#####################"
+      ],
+      "piezas": [
+        {
+          "id": "salida",
+          "tipo": "puerta",
+          "x": 10,
+          "y": 5,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "guardian",
+          "tipo": "golem",
+          "x": 15,
+          "y": 7,
+          "param": ""
+        },
+        {
+          "id": "premio",
+          "tipo": "cofre",
+          "x": 10,
+          "y": 3,
+          "param": "abre_si=flag.conceptos.c20.resuelto da=oro:1"
+        }
+      ],
+      "extras": [
+        {
+          "id": "peso",
+          "tipo": "placa",
+          "celda": [
+            15,
+            9
+          ],
+          "texto": "Losa pesada"
+        }
+      ],
+      "marcas": [
+        {
+          "celda": [
+            15,
+            10
+          ],
+          "texto": "Gólem: peso suficiente"
+        }
+      ],
+      "datos": {},
+      "nombre": "PtConcepto20"
+    }
+  ]
+}

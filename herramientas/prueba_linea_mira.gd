@@ -164,7 +164,8 @@ func _caso_arquero() -> void:
 	_ok("A5 mientras apunta SIGUE a la jugadora (punto apuntado a %.2f u de ella)" % _xz(ln.punto_apuntado).distance_to(_xz(objetivo)), not ln.fijada and _xz(ln.punto_apuntado).distance_to(_xz(objetivo)) < 0.1)
 	_ok("A6 acaba en el destino (no hay muro entre medias): fin a %.2f u del punto apuntado" % _xz(ln.fin).distance_to(_xz(ln.punto_apuntado)), _xz(ln.fin).distance_to(_xz(ln.punto_apuntado)) < 0.3)
 	var n: int = 0
-	while is_instance_valid(ln) and not ln.fijada and g._golpe_pendiente and n < 300:
+	# 5/12: con PREPARAR_FLECHA 0,4 la línea nace en el TENSADO (_aviso_carga), cuando `_golpe_pendiente` aún es false; se espera a que se fije o muera, no a ese estado.
+	while is_instance_valid(ln) and not ln.fijada and not ln.cancelado and not ln.apagando and n < 300:
 		await avanzar(1)
 		n += 1
 	_ok("A7 se FIJA a ≈ %.1f s del disparo (quedan %.2f s)" % [AvisoAtaque3D.T_FIJADO, ln.queda()], ln.fijada and ln.queda() <= AvisoAtaque3D.T_FIJADO + 0.06 and ln.queda() >= AvisoAtaque3D.T_FIJADO - 0.12)

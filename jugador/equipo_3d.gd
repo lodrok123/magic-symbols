@@ -161,7 +161,7 @@ const EQUIPO: Dictionary = {
 	],
 	"goblin_warrior_chibi": [
 		# 21/11 (Pablo: «la maza la está sujetando al revés»): Z 90 → −90, la cabeza de la porra pasa al otro lado del puño.
-		["garrote", "RightHand", GARROTE_POS, GARROTE_GIRO],
+		["garrote", "RightHand", GARROTE_POS, GARROTE_GIRO_GUERRERO_REVISION],
 		["escudo", "LeftForeArm", Vector3(0.0, 0.12, -0.07), Vector3(90.0, 0.0, 0.0)],
 	],
 	# Espadachín: el mismo goblin (Pj3D.MODELO_DE) con la espada de armas_goblin.glb en vez de la porra.
@@ -354,6 +354,7 @@ const MEDIDA_PIEZA: Dictionary = {"garrote": 0.62, "espada_goblin": 0.58, "daga"
 ## Antes (0, 0,07, 0,03) y Z 90: al revés y con el mango sobre la muñeca. Ahora al derecho y el mango vendado dentro del puño (captura `porra` de captura_goblin_escudo).
 const GARROTE_POS: Vector3 = Vector3(-0.023, 0.110, -0.020)   ## el centro del puño medido en la MALLA (herramientas/medidas_porra_goblin.gd)
 const GARROTE_GIRO: Vector3 = Vector3(0.0, 0.0, -90.0)      ## 21/11 (Pablo marcó en rojo dónde espera la maza: hacia ARRIBA desde la mano al atacar). Medido: con −90 la cabeza apunta arriba en el golpe (+90 la ponía abajo)
+const GARROTE_GIRO_GUERRERO_REVISION: Vector3 = Vector3(0.0, -90.0, -90.0) # 6/12: referencia roja de Pablo, 90° sobre Y de la mano; mismo punto de agarre.
 ## Dónde se agarra un arma, en fracción de su largo desde abajo.
 const AGARRE: float = 0.14
 

@@ -852,6 +852,7 @@ func _empezar_acometida() -> void:
 	_quitar_aviso()
 	if AVISAR_ATAQUES and mundo != null:
 		_aviso = AvisoAtaque3D.circulo(mundo, _punto_golpe, radio_golpe(), T_AVISO_ACOMETIDA + LimoVisual3D.T_AIRE, self)
+		_aviso.marcar_imparable()                       # 5/12: el salto atraviesa la guardia (morado)
 		avisos_dados += 1
 	_accion = "acometida"
 	_t_accion = 0.0
@@ -888,7 +889,7 @@ func _aterrizar_golpe() -> void:
 	var dentro: bool = rel.length() <= radio_golpe() and absf(jugador.position.y - position.y) < Terreno3D.ALTO_NIVEL * 0.9
 	if dentro:
 		var antes: float = jugador.vida
-		jugador.recibir_dano(dano_golpe())                  # sin `desde`: el empujón de 4,5 de los goblins no; el suyo es más suave
+		jugador.recibir_dano(dano_golpe(), Vector3.ZERO, true)      # 5/12: el salto atraviesa la guardia                # sin `desde`: el empujón de 4,5 de los goblins no; el suyo es más suave
 		if jugador.vida < antes:
 			var fuera: Vector3 = rel.normalized() if rel.length() > 0.05 else mirada
 			jugador.push(fuera, EMPUJE_GOLPE)

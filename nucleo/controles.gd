@@ -18,6 +18,7 @@ const ACCIONES: Array = [
 	{"id": "saltar", "texto": "Saltar", "teclas": [KEY_SPACE]},
 	{"id": "voltereta", "texto": "Voltereta", "teclas": [KEY_CTRL]},
 	{"id": "golpe", "texto": "Golpe cuerpo a cuerpo", "teclas": [KEY_F]},
+	{"id": "guardia", "texto": "Guardia (mantener)", "teclas": [KEY_C], "raton": [MOUSE_BUTTON_RIGHT]},     # 5/12: «raton» = botones de ratón de fábrica (no se remapean: remapear solo toca las teclas)
 	{"id": "interactuar", "texto": "Interactuar", "teclas": [KEY_E]},
 	{"id": "usar_consumible", "texto": "Usar consumible", "teclas": [KEY_Q]},
 	{"id": "cambiar_consumible", "texto": "Cambiar consumible", "teclas": [KEY_R]},
@@ -25,7 +26,7 @@ const ACCIONES: Array = [
 	{"id": "mochila", "texto": "Mochila", "teclas": [KEY_I]},
 	{"id": "misiones", "texto": "Misiones", "teclas": [KEY_J]},
 	{"id": "mapa", "texto": "Mapa", "teclas": [KEY_M]},           # 2/12 (interfaz, tanda 3): abre el libro en su página de Mapa
-	{"id": "libro", "texto": "Libro de hechizos", "teclas": [KEY_T]},
+	{"id": "libro", "texto": "Libro de hechizos", "teclas": [KEY_T, KEY_H]},     # 4/12 (Pablo): T y H abren el libro (project.godot lo lleva así)
 	{"id": "pagina_1", "texto": "Hechizo / página 1", "teclas": [KEY_1]},
 	{"id": "pagina_2", "texto": "Hechizo / página 2", "teclas": [KEY_2]},
 	{"id": "pagina_3", "texto": "Hechizo / página 3", "teclas": [KEY_3]},
@@ -84,14 +85,51 @@ static func teclas(id: String) -> Array:
 
 
 ## Sustituye las teclas de la acción. Los eventos llevan `keycode` (no `physical_keycode`), como los de project.godot.
+## 5/12: los BOTONES DE RATÓN de la acción (campo «raton» de ACCIONES, p. ej. el clic derecho de la guardia) se conservan: si ya tenía alguno se queda tal cual; si no, se ponen los de fábrica.
 static func poner_teclas(id: String, codigos: Array) -> void:
 	if not InputMap.has_action(id):
 		InputMap.add_action(id)
+	var botones: Array = botones_raton(id)
 	InputMap.action_erase_events(id)
 	for c in codigos:
 		var ev := InputEventKey.new()
 		ev.keycode = int(c) as Key
 		InputMap.action_add_event(id, ev)
+	if botones.is_empty():
+		botones = botones_de_fabrica(id)
+	for b in botones:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = int(b) as MouseButton
+		mb.pressed = true
+		InputMap.action_add_event(id, mb)
+
+
+## Los botones de ratón (MOUSE_BUTTON_*) que la acción tiene ahora en el InputMap.
+static func botones_raton(id: String) -> Array:
+	var r: Array = []
+	if not InputMap.has_action(id):
+		return r
+	for ev in InputMap.action_get_events(id):
+		var mb := ev as InputEventMouseButton
+		if mb != null:
+			r.append(int(mb.button_index))
+	return r
+
+
+## Los botones de ratón de fábrica de la acción (campo «raton» de ACCIONES; vacío si no lleva).
+static func botones_de_fabrica(id: String) -> Array:
+	for d in ACCIONES + FIJAS:
+		if String(d["id"]) == id:
+			return (d.get("raton", []) as Array).duplicate()
+	return []
+
+
+static func nombre_boton(b: int) -> String:
+	match b:
+		MOUSE_BUTTON_LEFT: return "Clic izq."
+		MOUSE_BUTTON_RIGHT: return "Clic der."
+		MOUSE_BUTTON_MIDDLE: return "Clic central"
+	return "Ratón %d" % b
 
 
 ## ¿Qué acción REMAPEABLE (distinta de `excepto`) usa esa tecla? "" si ninguna.
@@ -115,6 +153,8 @@ static func texto_teclas(id: String) -> String:
 	var partes: PackedStringArray = []
 	for c in teclas(id):
 		partes.append(nombre_tecla(int(c)))
+	for b in botones_raton(id):
+		partes.append(nombre_boton(int(b)))                  # 5/12: «C / Clic der.»
 	return " / ".join(partes) if not partes.is_empty() else "—"
 
 

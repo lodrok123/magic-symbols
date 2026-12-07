@@ -101,6 +101,7 @@ func sacudir(ahora: float = -1.0) -> Array:
 		return []
 	_ultima = t
 	sacudidas += 1
+	Sfx.play(self, "nido_sacude")      # 6/12 revisión SFX H16: una sacudida, con la misma espera (`cada_s`) que el botín
 	soltado = Botin.desde_texto(String(fila.get("botin", "pluma:1")))
 	var padre: Node3D = get_parent() as Node3D
 	if padre != null:

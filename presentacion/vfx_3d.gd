@@ -2194,6 +2194,15 @@ func _registrar(n: Node3D) -> void:
 			tw.tween_callback(viejo.queue_free)
 
 
+## 7/12: borra ya todo lo que se ha quedado en el mundo (cristales de hielo, marcas...). La maqueta lo llama al levantar el velo de
+## «Preparando efectos…»: el precalentado deja los cristales de hielo ~8 s junto a la jugadora y el velo dura 1,6 s.
+func limpiar_restos() -> void:
+	for n in _restos:
+		if is_instance_valid(n):
+			n.queue_free()
+	_restos.clear()
+
+
 func _olvidar(n: Node3D) -> void:
 	_restos.erase(n)
 	if is_instance_valid(n):
@@ -2333,21 +2342,36 @@ func _luz(p: Vector3, color: Color, energia: float, rango: float, dura: float) -
 
 ## Sacude la cámara activa un instante (PÚBLICO, 17/10, T-CP3b): `intensidad` de 0 a 1. 0,25 ≈ golpe débil (el temblor más suave
 ## de hoy, 0,05), 0,6 ≈ el más fuerte que se usa hoy (0,12), 1 = crítico. El Juego lo pide en golpes débiles y críticos.
-func temblor(intensidad: float = 0.5) -> void:
-	_temblor(clampf(intensidad, 0.0, 1.0) * FUERZA_TEMBLOR_MAX)
+## 7/12 (gamefeel tanda 2, 4.3): `direccion` (opcional, en el MUNDO; hacia donde va el golpe) hace que la cámara se sacuda sobre todo en ese sentido; `dura` (opcional, s) cambia
+## los 0,36 s de `T_TEMBLOR`. Sin ellos, como siempre (al azar). Un temblor que llega con otro en marcha solo lo sustituye si es más fuerte que lo que le QUEDA al otro.
+func temblor(intensidad: float = 0.5, direccion: Vector3 = Vector3.ZERO, dura: float = -1.0) -> void:
+	_temblor(clampf(intensidad, 0.0, 1.0) * FUERZA_TEMBLOR_MAX, direccion, dura)
+
+
+## 7/12 (gamefeel tanda 2, 4.3): duración por defecto del temblor (s), cuántos pasos lleva y qué parte de la fuerza se reparte al azar cuando hay dirección (0 = recto del todo).
+static var T_TEMBLOR: float = 0.36
+static var PASOS_TEMBLOR: int = 6
+static var DESVIO_TEMBLOR_DIR: float = 0.25
 
 
 ## Lo que de verdad mueve la cámara; `fuerza` es el desplazamiento máximo (en unidades de h_offset/v_offset). Los usos internos de
-## este archivo (0,05–0,12) lo llaman directamente. Si ya había una sacudida en marcha se corta y se parte de la posición ORIGINAL de
+## este archivo (0,05–0,12) lo llaman directamente. Si ya había una sacudida en marcha se parte de la posición ORIGINAL de
 ## la cámara: antes la nueva «recordaba» un desplazamiento a medias como si fuera el centro y, con golpes seguidos (que ahora pide
 ## el Juego), la cámara acababa descentrada.
-func _temblor(fuerza: float) -> void:
+## 7/12 (gamefeel tanda 2, 4.3): UNA sola función con las tres reglas: (1) se queda el MÁS FUERTE de los que se solapan (uno flojo no corta a uno fuerte: se compara con lo que le queda
+## al que está en marcha); (2) la amplitud DECAE linealmente hasta 0 en `dura`; (3) con `direccion` el vaivén va sobre ese eje de pantalla (la cámara «recibe» el golpe desde ahí).
+func _temblor(fuerza: float, direccion: Vector3 = Vector3.ZERO, dura: float = -1.0) -> void:
 	var cam: Camera3D = get_viewport().get_camera_3d()
-	if cam == null:
+	if cam == null or fuerza <= 0.0:
 		return
+	var total: float = T_TEMBLOR if dura <= 0.0 else dura
 	if cam.has_meta("temblor_base"):
 		var viejo: Variant = cam.get_meta("temblor_tween")
 		if viejo is Tween and (viejo as Tween).is_valid():
+			var t_v: float = float(cam.get_meta("temblor_dura", T_TEMBLOR))
+			var resto: float = clampf(1.0 - (viejo as Tween).get_total_elapsed_time() / maxf(t_v, 0.01), 0.0, 1.0)
+			if float(cam.get_meta("temblor_fuerza", 0.0)) * resto >= fuerza:
+				return                                   # el que está en marcha aún pega más que este: se queda
 			(viejo as Tween).kill()
 		var b0: Vector2 = cam.get_meta("temblor_base")
 		cam.h_offset = b0.x
@@ -2355,13 +2379,38 @@ func _temblor(fuerza: float) -> void:
 	var h: float = cam.h_offset
 	var v: float = cam.v_offset
 	cam.set_meta("temblor_base", Vector2(h, v))
+	cam.set_meta("temblor_fuerza", fuerza)
+	cam.set_meta("temblor_dura", total)
+	# Eje de pantalla del golpe: la dirección del mundo proyectada sobre la derecha y el arriba de la cámara.
+	var eje := Vector2.ZERO
+	if direccion.length_squared() > 0.0001:
+		var b: Basis = cam.global_transform.basis
+		eje = Vector2(direccion.dot(b.x), direccion.dot(b.y))
+		if eje.length_squared() < 0.0001:
+			eje = Vector2.ZERO                           # el golpe viene de frente a la cámara: no hay eje, al azar
+		else:
+			eje = eje.normalized()
+	var n: int = maxi(PASOS_TEMBLOR, 2)
+	var paso: float = total / float(n + 1)
 	var tw := cam.create_tween()
 	cam.set_meta("temblor_tween", tw)
-	for i in range(5):
-		tw.tween_property(cam, "h_offset", h + randf_range(-fuerza, fuerza), 0.03)
-		tw.tween_property(cam, "v_offset", v + randf_range(-fuerza, fuerza), 0.03)
-	tw.tween_property(cam, "h_offset", h, 0.03)
-	tw.tween_property(cam, "v_offset", v, 0.03)
+	for i in range(n):
+		var amp: float = fuerza * (1.0 - float(i) / float(n))        # decae hasta casi 0
+		var dx: float
+		var dy: float
+		if eje == Vector2.ZERO:
+			dx = randf_range(-amp, amp)
+			dy = randf_range(-amp, amp)
+		else:
+			var signo: float = 1.0 if i % 2 == 0 else -0.6            # empuja hacia el golpe y rebota menos
+			var perp := Vector2(-eje.y, eje.x)
+			var d: Vector2 = eje * amp * signo + perp * randf_range(-1.0, 1.0) * amp * DESVIO_TEMBLOR_DIR
+			dx = d.x
+			dy = d.y
+		tw.tween_property(cam, "h_offset", h + dx, paso)
+		tw.parallel().tween_property(cam, "v_offset", v + dy, paso)
+	tw.tween_property(cam, "h_offset", h, paso)
+	tw.parallel().tween_property(cam, "v_offset", v, paso)
 	tw.tween_callback(func() -> void:
 		if is_instance_valid(cam):
 			cam.remove_meta("temblor_base"))

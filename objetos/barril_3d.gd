@@ -291,7 +291,10 @@ func encender() -> void:
 		return
 	encendido = true
 	_t = t_mecha
-	Sfx.play(self, "mecha")     # 13/11 (inventario SFX): antes no sonaba
+	# 13/11 (inventario SFX): antes no sonaba. 6/12 revisión SFX N04: el crepitar (1,3 s) suena EN BUCLE mientras arde la mecha (el pequeño
+	# arde 2,4 s) y se corta al apagarse o al explotar; sigue al barril si lo llevan en brazos o vuela. Se pide una vez, al encender.
+	_parar_sonido_mecha()
+	_sonido_mecha = Sfx.bucle(self, "mecha")
 	# Sin emisión: con el entorno del juego (brillo) hasta 0,05 de emisión saturaba el barril entero de naranja. La mecha se lee como un rojo que sube y baja en la propia madera.
 	_poner_color_mecha(0.15)
 	_poner_aviso()
@@ -303,6 +306,7 @@ func encender() -> void:
 
 func apagar() -> void:
 	encendido = false
+	_parar_sonido_mecha()
 	if _mat != null:
 		_mat.emission_enabled = false
 	_poner_color_mecha(-1.0)
@@ -311,6 +315,25 @@ func apagar() -> void:
 	if _luz != null:
 		_luz.light_energy = 0.0
 	_actualizar_mecha()
+
+
+## 6/12: el bucle del crepitar de la mecha (Sfx.bucle cuelga de la escena, no del barril), o null si no suena.
+var _sonido_mecha: Node = null
+
+
+func _parar_sonido_mecha() -> void:
+	if _sonido_mecha != null:
+		Sfx.parar(_sonido_mecha, 0.05)
+		_sonido_mecha = null
+
+
+## El bucle de la mecha mientras suena (las pruebas); null si está callado.
+func sonido_mecha() -> Node:
+	return _sonido_mecha if _sonido_mecha != null and is_instance_valid(_sonido_mecha) else null
+
+
+func _exit_tree() -> void:
+	_parar_sonido_mecha()
 
 
 ## k < 0: el color de la madera sin más. k entre 0 y 1: cuánto se tiñe de rojo (el modelo lleva su textura: se multiplica el albedo, blanco → rojo suave).
@@ -392,6 +415,8 @@ func _process(delta: float) -> void:
 	_t -= delta
 	_poner_color_mecha(0.15 + 0.3 * absf(sin(_t * 20.0)))     # parpadea cada vez más deprisa
 	_actualizar_mecha()
+	if _sonido_mecha != null and is_instance_valid(_sonido_mecha):
+		_sonido_mecha.set("global_position", global_position)    # el crepitar viaja con el barril (en brazos o por el aire)
 	if aviso != null:
 		_colocar_aviso()
 		aviso.actualizar(1.0 - clampf(_t / t_mecha, 0.0, 1.0), delta)
@@ -464,6 +489,7 @@ func _punto_explosion() -> Vector3:
 
 func _explotar() -> void:
 	explotado = true
+	_parar_sonido_mecha()
 	Sfx.play(self, "explosion_barril")     # 13/11 (inventario SFX): antes no sonaba
 	roto_ya = true
 	encendido = false
@@ -526,7 +552,7 @@ func _danar(punto: Vector3) -> void:
 	if j != null and _en_area(j, punto):
 		jugadora_alcanzada = true
 		if (j as Object).has_method("recibir_dano"):
-			(j as Object).call("recibir_dano", dano_jugadora, punto)     # respeta su invulnerabilidad y empuja desde `punto`
+			(j as Object).call("recibir_dano", dano_jugadora, punto, true)     # respeta su invulnerabilidad y empuja desde `punto`; 5/12: la explosión atraviesa la guardia
 
 
 func _en_area(n: Node3D, punto: Vector3) -> bool:

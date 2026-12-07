@@ -2,7 +2,8 @@ extends "res://herramientas/escenario_base.gd"
 ## LIBRO NUEVO (VERDE) EN LOS NIVELES DE DEMO (30/11/2026, Pablo: «el libro rojo en los niveles demo debería ser el verde» + «chuleta inteligente»). Sin ventana:
 ##   godot --headless --fixed-fps 30 --path E:\magic-symbols --script res://herramientas/prueba_libro_demo.gd
 ## Carga un nivel con kit de demo (`PruebaPtNuevos1`, kit proto_bosques, con su kit REAL) y comprueba: que el lanzador monta el `LibroRojo` en modo demo y verde; que la tecla
-## del libro (T) abre el NUEVO y no el viejo, pausa, y cerrar (T o Escape) despausa; que lo escrito (fuego en el núcleo, flecha en un hueco) queda en la página del lanzador;
+## del libro (T) abre el NUEVO y no el viejo, pausa, y cerrar (T o Escape) despausa; que I y T pasan de uno a otro entre la bolsa y el libro (tanda 3 de interfaz, 2/12);
+## que lo escrito (fuego en el núcleo, flecha en un hueco) queda en la página del lanzador;
 ## que las notas siguen al destino (núcleo → Sellos, hueco → Glifos, también al pasar solo al hueco siguiente) y que cada hoja trae solo lo suyo; que la demo no tiene «Anidar»,
 ## ni segundo sello, ni la hoja «Unión»; que I no abre la mochila con el libro abierto; y que un nivel con kit de pruebas sigue con el libro de siempre.
 
@@ -31,6 +32,11 @@ func _pulsar_tecla(k: Key) -> void:
 	await avanzar(2)
 	_tecla(k, false)
 	await avanzar(2)
+
+
+## 7/12: para leer un fallo del caso 3 sin ventana.
+func _estado_3() -> String:
+	return "libro %s · mochila %s · pausa %s" % [str(_lr.abierto), str(lanzador.menu.get("abierta")), str(paused)]
 
 
 func _ficha() -> Dictionary:
@@ -77,20 +83,38 @@ func _escenario() -> void:
 	await _pulsar_tecla(KEY_T)
 	await _pulsar_tecla(KEY_ESCAPE)
 	_ok("2 Escape lo cierra y despausa", not _lr.abierto and not paused)
+	# 2b · 6/12 (Pablo: «con el libro verde han dejado de funcionar las páginas 1/2/3»): con el libro ABIERTO, 1/2/3 pasan página; cerrado, no cambia nada aquí.
+	var n_pag: int = mini(Repertoire.pages_available(Grimorio.PAGES), lanzador.pages.size())
+	await _pulsar_tecla(KEY_T)
+	if n_pag >= 2:
+		await _pulsar_tecla(KEY_2)
+		_ok("2b con el libro abierto, 2 lleva a la página 2", _lr.abierto and lanzador.page == 1, "página %d de %d" % [lanzador.page + 1, n_pag])
+	if n_pag >= 3:
+		await _pulsar_tecla(KEY_3)
+		_ok("2b y 3 a la página 3", _lr.abierto and lanzador.page == 2, "página %d" % (lanzador.page + 1))
+	await _pulsar_tecla(KEY_1)
+	_ok("2b y 1 vuelve a la página 1, con el libro aún abierto", _lr.abierto and lanzador.page == 0, "página %d de %d" % [lanzador.page + 1, n_pag])
+	await _pulsar_tecla(KEY_ESCAPE)
+	lanzador.select_page(0)
+	lanzador.clear_sequence()
 	_ok("2 Escape no abre además el menú de pausa", not paused and (lanzador.pausa == null or not lanzador.pausa.abierta))
 
-	# 3 · Con el libro abierto, I (mochila) no abre nada encima; con la mochila abierta, T no abre el libro.
+	# 3 · 7/12: desde la tanda 3 de interfaz (2/12, aprobada por Pablo: «J/M/I/T saltan entre ellos», cintas del libro) la bolsa y el libro de hechizos
+	#     se pasan el uno al otro: con el libro abierto, I lo cierra (sin lanzar) y abre la bolsa; con la bolsa abierta, T va al libro (la cinta «Glifos»).
+	#     Nunca quedan los dos abiertos. Antes (30/11) esta prueba pedía que la otra tecla no hiciera nada.
 	await _pulsar_tecla(KEY_T)
+	_ok("3 T abre el libro (pausa)", _lr.abierto and paused, _estado_3())
 	await _pulsar_tecla(KEY_I)
-	_ok("3 con el libro abierto, I no abre la mochila", _lr.abierto and not bool(lanzador.menu.get("abierta")))
+	_ok("3 con el libro abierto, I pasa a la bolsa (y el libro se cierra)", not _lr.abierto and bool(lanzador.menu.get("abierta")) and paused, _estado_3())
 	await _pulsar_tecla(KEY_T)
-	_ok("3 se cierra y todo vuelve a correr", not _lr.abierto and not paused)
-	await _pulsar_tecla(KEY_I)
-	_ok("3 la mochila se abre (pausa)", bool(lanzador.menu.get("abierta")) and paused)
+	_ok("3 con la bolsa abierta, T pasa al libro (y la bolsa se cierra)", _lr.abierto and not bool(lanzador.menu.get("abierta")) and paused, _estado_3())
 	await _pulsar_tecla(KEY_T)
-	_ok("3 con la mochila abierta, T no abre el libro", not _lr.abierto)
+	_ok("3 T otra vez cierra el libro y todo vuelve a correr", not _lr.abierto and not bool(lanzador.menu.get("abierta")) and not paused, _estado_3())
 	await _pulsar_tecla(KEY_I)
-	_ok("3 la mochila se cierra y despausa", not bool(lanzador.menu.get("abierta")) and not paused)
+	_ok("3 I abre la bolsa (pausa)", bool(lanzador.menu.get("abierta")) and paused, _estado_3())
+	await _pulsar_tecla(KEY_I)
+	_ok("3 I otra vez la cierra y despausa", not bool(lanzador.menu.get("abierta")) and not paused, _estado_3())
+	await avanzar_s(0.5)                       # la bolsa se cierra con una animación: que acabe antes del caso 4
 
 	# 4 · Escribir fuego y flecha; las notas siguen al destino.
 	await _pulsar_tecla(KEY_T)

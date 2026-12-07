@@ -295,6 +295,10 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 					if vivos.is_empty():
 						break
 					for nd in vivos:
+						# 5/12 (`rojo_y_morado`): el GÓLEM de pie y armado es invulnerable (solo se le hiere con el núcleo a la vista: tras su mazazo o tumbado). El comprobador mira el cerrojo, el vigía y el
+						# premio, no la pelea: se le deja en el estado «tumbado» (vulnerable) para que `receive_damage` cuente, igual que `derrota` ya hace con el jabalí y su barda.
+						if nd is Golem3D and not (nd as Golem3D).vulnerable():
+							(nd as Golem3D).g_estado = "tumbado"
 						(nd as Combate3D).receive_damage(10000.0)
 						total_d += 1
 					await avanzar_s(0.6)

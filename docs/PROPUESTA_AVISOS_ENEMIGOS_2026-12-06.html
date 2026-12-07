@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Propuesta: rediseño de los avisos de ataque (6/12/2026)</title>
+<style>
+  body { font-family: "Segoe UI", system-ui, sans-serif; max-width: 1040px; margin: 28px auto; padding: 0 20px; color: #23201c; background: #f6f2ea; line-height: 1.5; }
+  h1 { font-size: 26px; margin-bottom: 4px; }
+  h2 { font-size: 20px; margin-top: 34px; border-bottom: 2px solid #d8cfbf; padding-bottom: 4px; }
+  h3 { font-size: 16px; margin-top: 22px; }
+  .sub { color: #6b6257; margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 16px; font-size: 14px; }
+  th, td { border: 1px solid #d8cfbf; padding: 6px 9px; text-align: left; vertical-align: top; }
+  th { background: #ebe4d6; }
+  .fila { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0; }
+  .caja { background: #fffdf8; border: 1px solid #d8cfbf; border-radius: 8px; padding: 10px; flex: 1 1 300px; }
+  .caja h4 { margin: 0 0 6px; font-size: 14px; }
+  .caja p { margin: 6px 0 0; font-size: 13px; color: #4a433a; }
+  svg { width: 100%; height: auto; background: #7d9a5b; border-radius: 6px; display: block; }
+  .nota { background: #fff7dc; border-left: 4px solid #d9a520; padding: 8px 12px; font-size: 14px; }
+  .rec { background: #e6f1e0; border-left: 4px solid #5a8f3f; padding: 8px 12px; font-size: 14px; }
+  code { background: #ebe4d6; padding: 1px 4px; border-radius: 3px; font-size: 13px; }
+  a { color: #7a4a12; }
+</style>
+</head>
+<body>
+
+<h1>Rediseño de los avisos de ataque</h1>
+<p class="sub">6/12/2026 · sesión gamefeel · propuesta para que Pablo elija. No se ha cambiado código. Los dibujos son esquemas, no capturas del juego.</p>
+
+<p><b>Lo esencial:</b> hoy todo ataque pinta el suelo de rojo o morado con la misma forma, el mismo borde y el mismo sonido. Propongo tres cambios: que el <b>cuerpo</b> del enemigo sea el aviso principal y el suelo solo diga dónde; que «solo rodar» se distinga por <b>forma, símbolo y sonido</b>, no solo por color; y que el <b>instante del golpe</b> lo marque un trazo de tinta que se cierra, con un sonido de «ahora».</p>
+
+<h2>1. Cómo es hoy</h2>
+<table>
+<tr><th>Rasgo</th><th>Hoy (<code>enemigos/aviso_ataque_3d.gd</code>)</th><th>Problema</th></tr>
+<tr><td>Formas</td><td>Círculo, rectángulo y línea de mira. Borde entero desde el principio; relleno que crece hasta el impacto.</td><td>Un golpe de espada y una bola de veneno se avisan igual.</td></tr>
+<tr><td>Parable / solo rodar</td><td>Rojo = guardia o rodar. Morado = solo rodar.</td><td>Solo cambia el tono. Sobre hierba, agua o de noche se confunden, y un daltónico no los distingue.</td></tr>
+<tr><td>Instante del golpe</td><td>El borde late hacia blanco en la ventana final y destella 0,12 s al impactar.</td><td>No hay sonido de «ahora». En 27 partidas: 0 esquivas perfectas.</td></tr>
+<tr><td>Sonido</td><td>Un <code>aviso_ataque</code> común. En prueba, sonidos físicos para guerrero, gólem y limo.</td><td>No dice quién ataca ni si se puede parar.</td></tr>
+<tr><td>Capas</td><td>Prioridad de dibujo 2.</td><td>Nuestro fuego (3), los glifos (10) y la niebla del canouro (10) lo tapan.</td></tr>
+<tr><td>Cobertura</td><td>Casi todos avisan.</td><td>El 2.º corte del asesino y las enredaderas del elemental, no. El canouro avisa 0,4 s, menos de lo que dura la voltereta nueva (0,5 s).</td></tr>
+</table>
+
+<h2>2. Qué hacen los juegos de referencia</h2>
+<table>
+<tr><th>Juego</th><th>Cómo avisa</th><th>Qué tomamos</th></tr>
+<tr><td>Echoes of Wisdom, Link's Awakening, Tunic, Death's Door</td><td>Casi todo con el cuerpo: pose exagerada, pausa y sonido propio. Marcas de suelo solo en áreas de jefe. <i>(De memoria, sin fuente.)</i></td><td>El cuerpo primero. Es la estética que buscamos.</td></tr>
+<tr><td>Cult of the Lamb</td><td>Cada enemigo tiene su gesto; algunos muestran una flecha de por dónde embisten. <a href="https://www.positioniseverything.net/the-best-difficulty-and-accessibility-settings-for-cult-of-the-lamb/">Fuente</a></td><td>Flecha para las embestidas en vez de pintar todo el carril.</td></tr>
+<tr><td>Sekiro</td><td>Un símbolo rojo y un sonido para todo lo que no se puede guardar. <a href="https://www.fromsoftware.jp/manual/sekiroshadowsdietwice/stadia/action2.html">Manual</a></td><td>Símbolo y sonido propios para «solo rodar».</td></tr>
+<tr><td>Ghost of Tsushima</td><td>Destello azul en el arma = se puede parar; rojo = solo esquivar. Se le critica que no marca el instante. <a href="https://collider.com/ghost-of-tsushima-combat-explained/">Fuente</a></td><td>La señal va en el enemigo, y hay que marcar el instante.</td></tr>
+<tr><td>Final Fantasy XIV</td><td>La forma del suelo es la geometría real; el daño se fija cuando la marca desaparece. <a href="https://ffxiv.consolegameswiki.com/wiki/AoE_marker">Fuente</a></td><td>Vocabulario corto de formas; el final de la marca es el golpe.</td></tr>
+<tr><td>Hades II (lección negativa)</td><td>Avisos tenues y tapados por los efectos durante casi 1 s. <a href="https://nex-3.com/blog/hades-ii-has-a-legibility-problem/">Crítica</a></td><td>El aviso, siempre por encima de nuestros efectos.</td></tr>
+<tr><td>Dark Souls 3</td><td>Señal más golpe ≥ 340 ms; la reacción humana ronda 240 ms. <a href="https://www.gamedeveloper.com/game-platforms/anatomy-of-an-enemy-attack-in-dark-souls-3">Análisis</a></td><td>Mínimos de tiempo por tipo de ataque.</td></tr>
+</table>
+<p>Principios publicados: avisar por varios canales a la vez (<a href="https://www.gamedeveloper.com/design/enemy-attacks-and-telegraphing">Stout</a>); que una señal signifique siempre lo mismo (<a href="https://www.gamedeveloper.com/game-platforms/designing-for-difficulty-readability-in-arpgs">Kubodera</a>); y no depender nunca solo del color (<a href="https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/103">guía de accesibilidad de Xbox</a>).</p>
+
+<h2>3. La propuesta</h2>
+
+<h3>3.1 · Dos familias que se distinguen sin color</h3>
+<div class="fila">
+  <div class="caja">
+    <h4>Hoy: rojo y morado, misma forma</h4>
+    <svg viewBox="0 0 320 170">
+      <ellipse cx="85" cy="95" rx="62" ry="38" fill="#ff3829" fill-opacity="0.16" stroke="#ff3829" stroke-width="3"/>
+      <ellipse cx="85" cy="95" rx="34" ry="21" fill="#ff3829" fill-opacity="0.5"/>
+      <ellipse cx="235" cy="95" rx="62" ry="38" fill="#a847ff" fill-opacity="0.16" stroke="#a847ff" stroke-width="3"/>
+      <ellipse cx="235" cy="95" rx="34" ry="21" fill="#a847ff" fill-opacity="0.5"/>
+      <text x="85" y="160" text-anchor="middle" font-size="12" fill="#fff">parable</text>
+      <text x="235" y="160" text-anchor="middle" font-size="12" fill="#fff">solo rodar</text>
+    </svg>
+    <p>La única diferencia es el tono.</p>
+  </div>
+  <div class="caja">
+    <h4>Propuesta: borde liso frente a borde de púas</h4>
+    <svg viewBox="0 0 320 170">
+      <defs>
+        <pattern id="rayas" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="4" height="9" fill="#a847ff" fill-opacity="0.55"/></pattern>
+      </defs>
+      <ellipse cx="85" cy="95" rx="62" ry="38" fill="#ff8a3d" fill-opacity="0.14"/>
+      <path d="M 23 95 A 62 38 0 1 1 120 126" fill="none" stroke="#ffb066" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 120 126 A 62 38 0 0 1 23 95" fill="none" stroke="#ffb066" stroke-opacity="0.3" stroke-width="2" stroke-dasharray="3 5"/>
+      <ellipse cx="235" cy="95" rx="62" ry="38" fill="url(#rayas)"/>
+      <polygon points="173,95 180,78 188,84 196,66 207,74 219,58 229,68 241,57 250,69 263,62 268,76 281,74 282,88 297,95 282,102 281,116 268,114 263,128 250,121 241,133 229,122 219,132 207,116 196,124 188,106 180,112" fill="none" stroke="#c98bff" stroke-width="3.5" stroke-linejoin="miter"/>
+      <g transform="translate(235,30)"><polygon points="0,-13 12,9 -12,9" fill="#2a1240" stroke="#e3c4ff" stroke-width="2.5"/><rect x="-1.6" y="-5" width="3.2" height="8" fill="#e3c4ff"/><circle cx="0" cy="6" r="1.7" fill="#e3c4ff"/></g>
+      <text x="85" y="160" text-anchor="middle" font-size="12" fill="#fff">parable: trazo liso, cálido</text>
+      <text x="235" y="160" text-anchor="middle" font-size="12" fill="#fff">solo rodar: púas, rayado y símbolo</text>
+    </svg>
+    <p>Tres señales además del color: borde, relleno y un símbolo sobre el enemigo. Se distinguen en gris.</p>
+  </div>
+</div>
+<table>
+<tr><th></th><th>Se puede parar o rodar</th><th>Solo rodar</th></tr>
+<tr><td>Borde</td><td>Trazo liso de tinta</td><td>Trazo con púas hacia fuera</td></tr>
+<tr><td>Interior</td><td>Velo liso</td><td>Rayado en diagonal</td></tr>
+<tr><td>Color</td><td>Naranja cálido (el rojo se reserva para el daño recibido)</td><td>Morado, como ahora</td></tr>
+<tr><td>Sobre el enemigo</td><td>Nada</td><td>Símbolo de púa mientras dura el aviso</td></tr>
+<tr><td>Sonido</td><td>El propio del enemigo (exhalación, roce…)</td><td>El propio más una nota grave común a todos los imparables</td></tr>
+</table>
+
+<h3>3.2 · El trazo que se cierra marca el instante</h3>
+<div class="fila">
+  <div class="caja">
+    <h4>La marca se escribe sola</h4>
+    <svg viewBox="0 0 320 150">
+      <g>
+        <ellipse cx="60" cy="70" rx="44" ry="27" fill="#ff8a3d" fill-opacity="0.10"/>
+        <path d="M 16 70 A 44 27 0 0 1 60 43" fill="none" stroke="#ffb066" stroke-width="4.5" stroke-linecap="round"/>
+        <text x="60" y="125" text-anchor="middle" font-size="11" fill="#fff">empieza</text>
+      </g>
+      <g>
+        <ellipse cx="160" cy="70" rx="44" ry="27" fill="#ff8a3d" fill-opacity="0.16"/>
+        <path d="M 116 70 A 44 27 0 1 1 160 97" fill="none" stroke="#ffb066" stroke-width="4.5" stroke-linecap="round"/>
+        <text x="160" y="125" text-anchor="middle" font-size="11" fill="#fff">3/4</text>
+      </g>
+      <g>
+        <ellipse cx="260" cy="70" rx="44" ry="27" fill="#fff" fill-opacity="0.30" stroke="#ffffff" stroke-width="6"/>
+        <text x="260" y="125" text-anchor="middle" font-size="11" fill="#fff">se cierra: ventana de esquiva</text>
+      </g>
+    </svg>
+    <p>El borde se dibuja como un trazo de pluma, del principio al final del aviso. Cuando el trazo se cierra, el borde entero se pone blanco y grueso durante la ventana de esquiva perfecta, con un «tic» corto. El golpe llega al acabar el blanco.</p>
+  </div>
+</div>
+<p>Encaja con el juego: los avisos se leen como runas hostiles que alguien está escribiendo. Sustituye al relleno que crece desde el centro, que hoy compite con el velo interior.</p>
+
+<h3>3.3 · Marcar menos: el suelo solo dice dónde</h3>
+<div class="fila">
+  <div class="caja">
+    <h4>Cuerpo a cuerpo: cuña en vez de círculo</h4>
+    <svg viewBox="0 0 320 170">
+      <circle cx="90" cy="95" r="13" fill="#4d6b2f" stroke="#243312" stroke-width="2"/>
+      <text x="90" y="99" text-anchor="middle" font-size="10" fill="#fff">G</text>
+      <path d="M 90 95 L 168 62 A 84 50 0 0 1 168 128 Z" fill="#ff8a3d" fill-opacity="0.16"/>
+      <path d="M 168 62 A 84 50 0 0 1 168 128" fill="none" stroke="#ffb066" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="230" cy="95" r="11" fill="#b33a3a" stroke="#5a1414" stroke-width="2"/>
+      <text x="160" y="160" text-anchor="middle" font-size="12" fill="#fff">alcance y dirección del tajo</text>
+    </svg>
+    <p>Guerrero, asesino, loberno y canouro. La pose quieta (C25) es el aviso; la cuña solo enseña hasta dónde llega.</p>
+  </div>
+  <div class="caja">
+    <h4>Embestida: flechas que avanzan</h4>
+    <svg viewBox="0 0 320 170">
+      <circle cx="40" cy="95" r="15" fill="#5b4632" stroke="#2a1d10" stroke-width="2"/>
+      <rect x="62" y="78" width="236" height="34" fill="url(#rayas)" opacity="0.35"/>
+      <g fill="none" stroke="#c98bff" stroke-width="4" stroke-linejoin="miter">
+        <polyline points="80,80 98,95 80,110"/><polyline points="130,80 148,95 130,110"/><polyline points="180,80 198,95 180,110"/><polyline points="230,80 248,95 230,110"/>
+      </g>
+      <g transform="translate(40,58)"><polygon points="0,-11 10,8 -10,8" fill="#2a1240" stroke="#e3c4ff" stroke-width="2.2"/></g>
+      <text x="170" y="160" text-anchor="middle" font-size="12" fill="#fff">verraco: carril con cheurones, solo rodar</text>
+    </svg>
+    <p>Verraco, salto del loberno, chorro de la coca. Los cheurones corren hacia delante y se paran en la ventana final.</p>
+  </div>
+</div>
+<table>
+<tr><th>Tipo de ataque</th><th>Marca en el suelo</th><th>Aviso mínimo</th><th>Quién</th></tr>
+<tr><td>Golpe cuerpo a cuerpo</td><td>Cuña pequeña</td><td>0,6 s</td><td>Guerrero, asesino (los dos cortes), canouro (hoy 0,4 s)</td></tr>
+<tr><td>Embestida o salto</td><td>Carril con cheurones</td><td>0,7 s</td><td>Verraco, loberno, limo</td></tr>
+<tr><td>Área o proyectil en arco</td><td>Círculo completo en el destino</td><td>0,8 s</td><td>Chamán, raíces y enredaderas del elemental, cola de la coca</td></tr>
+<tr><td>Disparo recto</td><td>Línea de mira (como hoy)</td><td>Como hoy</td><td>Arquero</td></tr>
+<tr><td>Golpe pesado de jefe</td><td>Forma real, con púas si es imparable</td><td>1,2 s</td><td>Gólem, elemental, dragón, coca</td></tr>
+</table>
+<p>Los mínimos salen de la voltereta nueva (0,5 s) más el tiempo de reacción. Cada golpe de una serie repite su aviso, aunque sea más corto (C22).</p>
+
+<h3>3.4 · Siempre visible</h3>
+<ul>
+<li>Una sola constante de capa (<code>CAPA_AVISO = 20</code>), por encima de todos nuestros efectos. Es el punto 2.5 del plan del 22/11.</li>
+<li>El borde lleva un contorno oscuro fino para leerse sobre hierba clara, arena y agua.</li>
+<li>El sonido y el símbolo no dependen del interruptor de «sensación» del menú: son información.</li>
+</ul>
+
+<h2>4. Tres alcances para elegir</h2>
+<table>
+<tr><th>Opción</th><th>Qué incluye</th><th>Coste</th><th>Riesgo</th></tr>
+<tr><td><b>A · Retoque</b></td><td>Capa 20, púas y rayado para «solo rodar», símbolo y nota grave, sonido de «ahora». Las formas siguen igual.</td><td>Bajo: solo <code>aviso_ataque_3d.gd</code></td><td>Mínimo</td></tr>
+<tr><td><b>B · Tinta</b></td><td>A más el trazo que se cierra (3.2) y el naranja para lo parable.</td><td>Medio: shader nuevo del borde</td><td>Hay que verlo en movimiento</td></tr>
+<tr><td><b>C · Cuerpo primero</b></td><td>B más cuñas y cheurones (3.3), tiempos mínimos y los dos avisos que faltan.</td><td>Alto: toca cada enemigo</td><td>Cambia el combate; pide playtest</td></tr>
+</table>
+<p class="rec"><b>Recomiendo B ahora y C por enemigos después.</b> B se hace en un archivo, se ve en todos los enemigos a la vez y resuelve los tres problemas medidos (color, instante, capas). C es el destino, pero conviene llevarlo enemigo a enemigo, empezando por el guerrero y el verraco.</p>
+
+<h2>5. Cómo se probaría</h2>
+<ul>
+<li>Una página nueva en el lab de VFX que ya existe (<code>LabVfxComparativa3D</code>), con los avisos de hoy y los nuevos lado a lado sobre hierba, piedra y agua, y con una barrera de fuego encima.</li>
+<li>Capturas en gris para comprobar que las dos familias se distinguen sin color.</li>
+<li>Después, PtCombate2 con los avisos nuevos, mirando en el registro si aparecen esquivas perfectas.</li>
+</ul>
+
+<h2>6. Preguntas</h2>
+<ol>
+<li>¿Opción A, B o C? Recomiendo B.</li>
+<li>¿Lo parable pasa a naranja y el rojo se queda para el daño recibido, o se mantiene el rojo? Recomiendo naranja.</li>
+<li>¿El símbolo de «solo rodar» va sobre el enemigo, sobre la jugadora (como Sekiro) o en los dos? Recomiendo sobre el enemigo: dice de quién hay que apartarse.</li>
+</ol>
+
+<p class="nota"><b>Sin comprobar:</b> lo que se dice de Hades, Zelda, Tunic, Death's Door, Hyper Light Drifter, Diablo IV, Monster Hunter y Elden Ring es de memoria, sin fuente consultada. Los tiempos actuales del asesino y del puñetazo del elemental salen del diario, no medidos hoy. Los esquemas no representan el aspecto final.</p>
+
+</body>
+</html>

@@ -391,11 +391,18 @@ func _disparar(como: String) -> void:
 
 ## 3/12 (Pablo: «un clic visible cuando pones peso»): lo que se VE al hundirse una placa: un aro de luz que se abre desde el borde y se apaga,
 ## una nubecilla de polvo y el golpe sordo de la piedra. Vale para la placa de peso y para la de presencia.
-const HUNDIDO_PESO: float = 0.16          ## (3/12, Pablo: «hunde un poco el interruptor hacia el suelo cuando está pisado»: de 0,10 a 0,16; la placa mide 0,245 de alto)
+const T_ASIENTA: float = 0.35            ## 6/12: s entre el hundimiento de la placa y el asentamiento del mecanismo (revisión SFX R12)
+const HUNDIDO_PESO: float = 0.16         ## (3/12, Pablo: «hunde un poco el interruptor hacia el suelo cuando está pisado»: de 0,10 a 0,16; la placa mide 0,245 de alto)
 func _clic_visible() -> void:
 	if not is_inside_tree():
 		return
 	Sfx.play(self, "placa_hunde")
+	# 6/12 revisión SFX R12: el mecanismo se asienta T_ASIENTA s después del hundimiento (el montaje aprobado). Si ya la han soltado, no suena.
+	var asienta: Tween = create_tween()
+	asienta.tween_interval(T_ASIENTA)
+	asienta.tween_callback(func() -> void:
+		if activo:
+			Sfx.play(self, "mecanismo_asienta"))
 	var radio: float = Terreno3D.casilla * 0.4
 	var toro := TorusMesh.new()
 	toro.inner_radius = radio * 0.88
@@ -469,8 +476,8 @@ func _rearmar() -> void:
 		_tween_hundimiento.tween_property(_cuerpo,"position:y",_y_sin_peso,0.14)
 		if _mat != null:
 			_mat.emission_enabled = false
-	if modo == "presencia":
-		soltado.emit()
+	# 6/12/2026: `soltado` sale también al rearmarse una pila (`modo=agua rearme=N`) o un botón de magia: «la reja que se seca» cierra cuando la pila deja de estar mojada. Antes solo lo emitía la placa de presencia.
+	soltado.emit()
 
 
 func _process(delta: float) -> void:
@@ -503,10 +510,27 @@ func peso_en_casilla() -> int:
 	var total: int = 0
 	if not is_inside_tree():
 		return 0
+	var tierra_contada: bool = false
 	for n in get_tree().get_nodes_in_group("peso"):
 		if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 			total += int(n.get("peso_valor")) if n.get("peso_valor") != null else 1
+			tierra_contada = tierra_contada or String(n.name).begins_with("PlataformaTierra") or String(n.name).begins_with("BloqueTierra")
+	# 6/12/2026 (Pablo: «toda tierra que esté en esa casilla hará de peso»): la tierra que no es un nodo «peso» en ESTA casilla también pesa 1: la capa de
+	# tierra + suelo a los pies, el muro de tierra (línea) y la casilla de en medio de un tramo de suelo (su nodo está en el centro del tramo, no aquí).
+	if not tierra_contada and _tierra_de_hechizo():
+		total += 1
 	return total
+
+
+## ¿Hay tierra de un hechizo en la casilla de la placa? Lo sabe el lanzador (`Lanzador3D.hay_tierra_en`).
+func _tierra_de_hechizo() -> bool:
+	if not is_inside_tree():
+		return false
+	for grupo in ["spellcaster", "player"]:
+		var lanz: Node = get_tree().get_first_node_in_group(grupo)
+		if lanz != null and lanz.has_method("hay_tierra_en"):
+			return bool(lanz.call("hay_tierra_en", celda))
+	return false
 
 
 func _alguien_encima() -> bool:
@@ -520,6 +544,8 @@ func _alguien_encima() -> bool:
 		for n in get_tree().get_nodes_in_group("peso"):
 			if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 				return true
+	if _tierra_de_hechizo():
+		return true                       # 6/12: cualquier tierra en la casilla la pisa (ver `peso_en_casilla`)
 	for grupo in ["spellcaster", "player"]:
 		var lanz: Node = get_tree().get_first_node_in_group(grupo)
 		if lanz != null and lanz.get("jugador") != null:

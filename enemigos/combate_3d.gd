@@ -39,7 +39,10 @@ const ESCALA_EMPUJE: float = 2.3 / 64.0 * 0.1      ## 2D: dir * fuerza * 0.1 px/
 ## --- SENSACIÓN DE GOLPE (17/10, Pablo: «que los hechizos se sientan poderosos»; LAB_CASTPOINT §3, diario 148) ---
 ## Son `static var` y no `const` A PROPÓSITO: un panel del laboratorio tiene que poder cambiarlas en vivo (`Combate3D.HITSTOP = 0.1`),
 ## y una `const` no se puede escribir. Se leen igual que una constante (`Combate3D.MULT_EMPUJE`). Valores confirmados por Pablo.
-static var MULT_EMPUJE: float = 2.0            ## × sobre TODA fuerza de `push` (`fuerza_golpe` del Hechizo y también viento/atracción de Lanzador3D)
+## 6/12 (revisión SFX R04 B): el tensado del arquero lo da ya el aviso de su familia («aviso_arco», el tensado seco y corto que eligió
+## Pablo frente al actual): sin esto sonaban dos tensados de la misma fuente a la vez. true = vuelve el «arco_carga» de antes.
+static var TENSADO_PROPIO: bool = false
+static var MULT_EMPUJE: float = 2.0           ## × sobre TODA fuerza de `push` (`fuerza_golpe` del Hechizo y también viento/atracción de Lanzador3D)
 static var EMPUJE_MIN_CASILLAS: float = 0.35   ## ningún golpe con daño > 0 recorre menos de esto (× Terreno3D.casilla); a ×2 los básicos aún no se veían
 ## 31/10 (tarea P): el empuje depende del DAÑO del golpe y de la MASA del enemigo (`masa`; el elemental 3,3 sustituye al antiguo MULT_EMPUJE_ELEMENTAL 0,3):
 ##   v0 = fuerza × MULT_EMPUJE × ESCALA_EMPUJE × k_dano / masa,  k_dano = lerp(K_EMPUJE_MIN, K_EMPUJE_MAX, dano / DANO_EMPUJE_MAX) × (K_EMPUJE_DEBIL si debilidad)
@@ -79,7 +82,13 @@ static var SALTO_ALTO: float = 0.25            ## u: salto SOLO visual (el cuerp
 static var SALTO_TIEMPO: float = 0.3           ## s que dura (sube y baja)
 static var SALTO_ELEMENTOS: Array = ["viento", "tierra"]
 static var INTERRUPCION_GOLPE: float = 0.6     ## s sin atacar tras un golpe con daño (antes 0,3). El resto del daño sigue con INTERRUPCION_DANO
-static var INTERRUPCION_DANO: float = 0.3      ## s que da cualquier otro daño (quemadura, arco del rayo): con 0,6 una quemadura no le dejaría atacar nunca
+static var INTERRUPCION_DANO: float = 0.3      ## s que da cualquier otro daño que no es continuo (arco del rayo, choque contra la pared): con 0,6 no le dejaría atacar nunca
+## 5/12 (Pablo: «el combate es demasiado fácil»): el daño CONTINUO (quemadura, veneno, pulsos de una zona) ya no interrumpe: un goblin ardiendo sigue atacando.
+## Antes ese daño ponía INTERRUPCION_DANO (0,3 s) en cada tic de 0,5 s. El impacto del hechizo sigue con INTERRUPCION_GOLPE. Un tic continuo tampoco pone el clip `hit` si está cargando o atacando.
+static var INTERRUPCION_CONTINUO: float = 0.0
+## 5/12: multiplica el avance de perseguir (`v_base("run")`) de los goblins (guerrero, asesino, arquero y variantes; no el elemental, el gólem, el limo ni los animales con `_marcha`).
+## 2,1 deja al guerrero a ≈ 2,6 u/s (antes ×1,0 ≈ 1,25 u/s): la jugadora anda a ~1,6 y corre a ~3,0. El clip de correr se acelera lo mismo (sin patinar). Patrulla (walk) sin cambios.
+static var CARRERA_GOBLIN: float = 2.1
 ## C3 (28/10): los ataques marcan antes en el suelo la zona que van a golpear (`AvisoAtaque3D`). `static var` para poder apagarlo desde un laboratorio.
 static var AVISAR_ATAQUES: bool = true
 ## A1 de PLAN_COMBATE_2026-11-22 (C22, Pablo 22/11): el aviso sale al EMPEZAR la carga previa (`PREPARAR_GOLPE` del guerrero y el asesino, `PREPARAR_FLECHA` del arquero),
@@ -128,22 +137,24 @@ static var RITMO_GOBLIN: float = 0.8
 ## u de juego que avanza el cuerpo por ciclo de `walk` / `run` con el clip a velocidad 1 (sin root motion), medidas con herramientas/medidas_zancada_goblin.gd (pie apoyado, esqueleto
 ## escalado). Con ellas el clip va a vel_real · duración / zancada y los pies no patinan (`_animar`). Un modelo que no esté aquí usa el del guerrero.
 const ZANCADA_GOBLIN: Dictionary = {
-	"goblin_warrior_chibi": {"walk": 0.467, "run": 0.756},
+	"goblin_warrior_chibi": {"walk": 0.467, "run": 0.756, "walk02": 0.378}, # Walk002: ratio medido respecto a Walking (0,820 / 1,014).
 	"goblin_archer_chibi": {"walk": 0.494, "run": 0.786},
 	"goblin_asesino": {"walk": 0.540, "run": 0.854},
 	"goblin_chaman": {"walk": 0.431, "run": 0.656},     # 29/10: su `walk` es el «Walking» de Marimanta (el de anciana: 0,2 u/ciclo, no servía para moverse)
 }
 const PASO_GOBLIN: float = 1.1                   ## 29/10: velocidad a la que se mueven los clips de andar/correr de un goblin (×1,1 de su clip); de ahí sale su avance (`v_base`)
 const CLIP_ANDAR_MIN: float = 0.5
-const CLIP_ANDAR_MAX: float = 2.5
+const CLIP_ANDAR_MAX: float = 2.2               ## 5/12: antes 2,5. Con CARRERA_GOBLIN el clip de correr pediría ×2,31: se limita a ×2,2 (pies ≈ 5 % más lentos que el suelo)
 const ELEM_ZANCADA_WALK: float = 3.5            ## metros que avanza el elemental en un ciclo de `walk` a velocidad 1 (ESTIMADO, afinar a ojo)
 const PREPARAR_GOLPE: float = 0.6
-const DESCANSO_GOLPE: float = 1.6
+static var DESCANSO_GOLPE: float = 1.1           ## 5/12 (Pablo: combate demasiado fácil): s de descanso entre golpes del guerrero y el asesino. Antes `const` 1,6
 const DANO_GOLPE: float = 20.0
 const T_ANIM_ATAQUE: float = 0.8              ## solo si el modelo no tiene clip de ataque
 ## El ataque se reproduce ENTERO (el clip dura 3-5 s): mientras dura, el goblin no anda ni se gira.
 const VEL_ANIM_GUERRERO: float = 1.0
-const VEL_ANIM_ARQUERO: float = 1.25
+static var VEL_ANIM_ARQUERO: float = 1.5         ## 5/12: velocidad del clip de disparo del arquero (× el ritmo 0,8 del goblin). Antes `const` 1,25. El clip dura 5 s y suelta al 84 %: con ×1,25 la flecha salía a los 4,2 s de empezar. Era 5,5 (para soltar a ≈ 1,0 s se veía como una sacudida); ahora el clip EMPIEZA más adelante (ARQUERO_CLIP_INICIO) y va a una velocidad normal
+## 7/12: con «TensarSostenido» (TensarArco, Pablo) el clip empieza desde el principio: sacar la flecha forma parte del disparo. Antes 0,6 (en ArcheryShot).
+static var ARQUERO_CLIP_INICIO: float = 0.0     ## 5/12: fracción del clip de disparo (0..1) por la que EMPIEZA a reproducirse: se salta el alzar el arco y deja solo el tramo de tensar y soltar (el clip tiene los brazos extendidos de ≈ 2,8 s a 3,7 s: 0,6 = 3,0 s). 0 = desde el principio. Con 0,6 y ×1,5 la flecha suelta a ≈ 1,0 s del inicio del clip (el mismo tiempo que con el ×5,5)
 const MOMENTO_GOLPE_GUERRERO: float = 0.19    ## fracción del clip LeftSlash en que cae el golpe (~0,6 s de 3,2)
 ## C25 de PLAN_COMBATE (22/11, Pablo: «busquemos de inicio este output lag», Mystralia O23): ANTICIPACIÓN QUIETA Y GOLPE SECO en el guerrero.
 ## La espera de PREPARAR_GOLPE deja de ser estar de pie: llega a la pose de carga del clip en GOLPE_SECO_LLEGA s, la SOSTIENE congelada y encogida (ANTICIPA_ESCALA mantenido)
@@ -220,17 +231,17 @@ const COLOR_FLASH_FUEGO_ELEM: Color = Color(1.0, 0.24, 0.05)
 ## --- Arquero (modelo goblin_archer*): dispara desde lejos y retrocede si te acercas ---
 const ARQUERO_ALCANCE: float = 6.5
 const ARQUERO_MIN: float = 2.4
-const PREPARAR_FLECHA: float = 0.9
-const DESCANSO_FLECHA: float = 2.2
+static var PREPARAR_FLECHA: float = 0.4          ## 5/12: s de tensado antes de empezar el clip de disparo (el aviso y el sonido salen al empezar). Antes `const` 0,9
+static var DESCANSO_FLECHA: float = 1.4          ## 5/12: s de descanso tras disparar (cuenta desde que empieza el clip). Antes `const` 2,2
 const ARQUERO_FIJO_ALCANCE: float = 20.0        ## u: un arquero de puesto (`fijo`) dispara hasta aquí (≈ 8,7 casillas), con línea libre
-const ARQUERO_FIJO_RAFAGA: float = 1.6          ## × la velocidad de la animación de disparo de un arquero de puesto (ciclo ≈ 3,4 s en vez de ≈ 4,9): bate el paso, no lo vigila
+static var ARQUERO_FIJO_RAFAGA: float = 1.0     ## × la velocidad de la animación de disparo de un arquero de puesto. Antes const 1,6 (ciclo ≈ 3,4 s en vez de ≈ 4,9). 5/12: 1,0 porque VEL_ANIM_ARQUERO ya es ×4,4 el de antes y el de puesto hereda lo mismo que el normal
 const SUAVIZADO_VEL_JUGADOR: float = 0.3        ## cuánto pesa cada fotograma en la velocidad estimada del jugador (para apuntar con adelanto)
 const DANO_FLECHA: float = 12.0
-const VEL_FLECHA: float = 9.0
+static var VEL_FLECHA: float = 14.0              ## 5/12: u/s de la flecha. Antes `const` 9,0
 ## 6/12 (Pablo, revisión de animaciones: «Este enemigo no debería ponerse a correr. Sino defender una posición y disparar. Como mucho desplazamiento andando»):
 ## el arquero nunca usa el clip de correr; donde la IA pide `v_base("run")` (acercarse, huir del fuego, recolocarse) anda a este múltiplo de su andar.
 const ARQUERO_PASO_MAX: float = 1.6
-const LARGO_FLECHA: float = 0.6                 ## largo del proyectil del arquero en el mundo (lo que medía la caja original; el GLB se escala a esto)
+const LARGO_FLECHA: float = 0.6                ## largo del proyectil del arquero en el mundo (lo que medía la caja original; el GLB se escala a esto)
 const RADIO_IMPACTO_FLECHA: float = 0.75
 
 ## --- EL FUEGO PASA POR CONTACTO (21/10, A2 de docs/PLAN_EOW.md; regla de Pablo) ---
@@ -481,6 +492,7 @@ var _barra_destello: float = 0.0
 ## Gamefeel (28/10): cómo se pinta el próximo número de daño. Un GOLPE (hechizo, golpe F) sale con «pop», del color del elemento y más grande si es su debilidad; el daño
 ## CONTINUO (quemadura, veneno, pulsos de una zona) se SUMA en un solo número mientras siga llegando (VENTANA_SUMA_MS).
 const VENTANA_SUMA_MS: int = 600
+var _dano_continuo: bool = false         ## 5/12: true solo mientras un tic de daño continuo (quemadura, veneno, pulso de zona) llama a `receive_damage`: no interrumpe (INTERRUPCION_CONTINUO)
 var _num_golpe: bool = false
 var _num_elemento: String = ""
 var _num_debil: bool = false
@@ -498,6 +510,7 @@ var es_goblin: bool = false             ## 28/10: de la familia goblin (modelo `
 var _niebla: NieblaCanouro3D = null   ## 5/11: niebla negra a ras de las patas del canouro (NieblaCanouro3D); null en el resto
 var _cv2: CanouroV2 = null              ## 6/11: el rediseño del canouro (acecho en círculo, niebla con juego; CanouroV2); null en el resto y con CanouroV2.CANOURO_V2 = false
 var _sigilo: AsesinoSigilo = null       ## 1/12: el goblin asesino casi invisible que la luz revela (AsesinoSigilo); null en el resto y con AsesinoSigilo.SIGILO = false
+var _salto: LobernoSalto = null         ## 5/12: el salto del loberno (agazapado con aviso, vuelo, vendido; LobernoSalto); null en el resto y con LobernoSalto.ACTIVO = false
 var _jefe_elem: ElementalJefe = null    ## 1/12: el elemental como JEFE (fases, charcas, muro de fuego; ElementalJefe, `invocar_elemental_jefe`); null en el elemental normal y con ElementalJefe.JEFE_ELEMENTAL = false
 var _marcha: MarchaCuadrupedo3D = null  ## 4/11: la marcha del animal (loberno = lobo, canouro = hiena); null en el resto y con MarchaCuadrupedo3D.MARCHA_ANIMAL = false
 var _modo_marcha: String = ""           ## «» | «acecho» | «atras»: lo que pide la conducta del animal a la animación de andar
@@ -820,6 +833,18 @@ static func invocar_asesino(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanza
 	return equipar(modelo, p_mundo, p_jugador, p_lanz)
 
 
+## 5/12: un loberno (emberheart.glb + MarchaCuadrupedo3D) en `pos`, con su salto (LobernoSalto). Lo usa la pieza `loberno` de los mapas (`escenas/puzle.gd`); los niveles hechos a mano lo siguen creando con `; marcador loberno`.
+## Es un Combate3D normal: el vigía lo cuenta y el reintento (G1) lo recrea (`recrear`, clase «combate», id «loberno»). Devuelve null si falta su modelo.
+static func invocar_loberno(p_mundo: Node3D, p_jugador: Jugador3D, p_lanz: Lanzador3D, pos: Vector3) -> Combate3D:
+	var modelo: Pj3D = p_mundo.call("_personaje", ["loberno"], pos)
+	if modelo == null:
+		return null
+	var lista: Variant = p_mundo.get("_goblins")
+	if lista is Array:
+		(lista as Array).append(modelo)
+	return equipar(modelo, p_mundo, p_jugador, p_lanz)
+
+
 func _ready() -> void:
 	add_to_group("combate3d")
 	add_to_group("goblins")
@@ -844,6 +869,7 @@ func _ready() -> void:
 	if pj != null and pj.id == "loberno":     # 13/11 (elección de Pablo): ladrido y muerte propios
 		snd_alerta = "loberno_ladrido"
 		snd_muere = "loberno_muere"
+		_salto = LobernoSalto.nuevo(self)     # 5/12 (Pablo): el loberno SALTA para cerrar distancia (agazapado con aviso rojo, vuelo, vendido al caer; LobernoSalto)
 	if pj != null and pj.id == "canouro":
 		_niebla = NieblaCanouro3D.poner(pj, altura)      # 5/11: niebla negra a ras de las patas (Pablo)
 		_cv2 = CanouroV2.nuevo(self)                     # 6/11: stats propios, acecho en círculo, niebla con juego (Pablo)
@@ -1188,7 +1214,9 @@ func v_base(clip: String) -> float:
 		var d: float = pj.duracion(clip)
 		var z: float = zancada_goblin(clip)
 		if d > 0.0 and z > 0.0:
-			return PASO_GOBLIN * z / d
+			# 5/12: perseguir más deprisa (CARRERA_GOBLIN); el clip de correr se acelera lo mismo porque su velocidad sale de `_v_avance` (`_animar`). Ni el chamán ni el andar.
+			var carrera: float = CARRERA_GOBLIN if clip == "run" and pj.id != "goblin_chaman" else 1.0
+			return PASO_GOBLIN * z / d * carrera
 	return VEL_PERSEGUIR if clip == "run" else VEL_PATRULLA
 
 
@@ -1577,6 +1605,7 @@ func _arco_cercano(dano: float, alcance: float = ARCO_ALCANCE) -> void:
 
 
 func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
+	var continuo: bool = _dano_continuo          # 5/12: lo pone el tic de quemadura/veneno/pulso de zona (las subclases sobrescriben receive_damage con 2 parámetros: no se añade un tercero)
 	if health <= 0.0:
 		return
 	if _cv2 != null:
@@ -1594,8 +1623,14 @@ func receive_damage(cantidad: float, _desde_nivel: int = 0) -> void:
 	_perdida_espera = RETARDO_PERDIDA
 	_numero(cantidad)
 	if health > 0.0 and not elemental:      # el elemental no tiene clip `hit`. 17/10: también aturdido (antes se saltaba y el rayo no se notaba)
-		anim_orden = "hit"
-		interrupcion = maxf(interrupcion, INTERRUPCION_DANO)
+		if not continuo:
+			anim_orden = "hit"
+			interrupcion = maxf(interrupcion, INTERRUPCION_DANO)
+		else:
+			# 5/12: un tic de quemadura/veneno/pulso no corta la carga ni el aviso ni el ataque (INTERRUPCION_CONTINUO = 0); el clip `hit` solo si no está atacando
+			interrupcion = maxf(interrupcion, INTERRUPCION_CONTINUO)
+			if _ataque <= 0.0 and _carga <= 0.0 and not _golpe_pendiente and not _aviso_carga:
+				anim_orden = "hit"
 	if health <= 0.0:
 		_morir()
 
@@ -1702,6 +1737,8 @@ func _physics_process(delta: float) -> void:
 		_cv2.tick(delta)                            # 6/11: los relojes de la niebla del canouro
 	if _sigilo != null:
 		_sigilo.tick(delta)                         # 1/12: el asesino aparece a la luz y se desvanece en la sombra
+	if _salto != null:
+		_salto.tick(delta)                          # 5/12: el enfriamiento del salto del loberno
 	if _jefe_elem != null:
 		_jefe_elem.tick(delta)                      # 1/12: el elemental jefe (fases, charcas, muro de fuego; ElementalJefe)
 	_ia(delta)
@@ -1857,7 +1894,9 @@ func _efectos(delta: float) -> void:
 		if _tick_fuego <= 0.0:
 			_tick_fuego = 0.5
 			_num_elemento = "fuego"
-			receive_damage(ELEM_IGNITE if elemental else 3.0 * (MULT_DEBIL if debil == "fuego" else 1.0))
+			_dano_continuo = true
+			receive_damage(ELEM_IGNITE if elemental else 3.0 * multiplicador("fuego"))       # 5/12: el tic respeta `debil` (x1,5) y `resiste` (x0,75) como el impacto
+			_dano_continuo = false
 			if muerto:
 				return
 	_fuego_por_contacto(delta)
@@ -1869,7 +1908,9 @@ func _efectos(delta: float) -> void:
 		if _tick_veneno <= 0.0:
 			_tick_veneno = TICK_VENENO
 			_num_elemento = "veneno"
+			_dano_continuo = true
 			receive_damage(_dps_veneno * TICK_VENENO)
+			_dano_continuo = false
 			if muerto:
 				return
 		if envenenado <= 0.0:
@@ -1966,7 +2007,9 @@ func _aguante_zona(delta: float) -> void:
 			var d: float = _acum_dano_aguante
 			_acum_dano_aguante = 0.0
 			_num_elemento = ""
+			_dano_continuo = true
 			receive_damage(d)
+			_dano_continuo = false
 	else:
 		_t_dano_aguante = 0.0
 		_acum_dano_aguante = 0.0
@@ -2137,6 +2180,9 @@ func _ia(delta: float) -> void:
 	if cebo_t > 0.0:
 		_ia_cebo(delta, vel)                       # 11/11: el cebo de miel manda sobre todo lo demás mientras dure
 		return
+	if _salto != null and _salto.activo():
+		_salto.continuar(delta)                    # 5/12: agazapado, en el aire o vendido tras caer (LobernoSalto): ya no decide nada más hasta que acabe
+		return
 	_forzar_ruta = maxf(0.0, _forzar_ruta - delta)
 	if _huir_del_fuego(delta, vel):
 		return                                     # 21/11: el miedo al fuego manda sobre perseguir y patrullar (no sobre el cebo)
@@ -2182,6 +2228,8 @@ func _ia(delta: float) -> void:
 				moviendo = 0
 				_conjurar()
 				return
+			if _salto != null and estado == "persigue" and _salto.intentar(d.length()):
+				return                             # 5/12: el loberno se agazapa para saltar (a 2,5-6 u, línea libre, con ficha de ataque)
 			var rango: float = _rango_ataque()
 			# Histéresis: se entra en rango a `rango` y se sale a rango*1,2, para no alternar clips en el borde.
 			if estado != "persigue":
@@ -2199,6 +2247,8 @@ func _ia(delta: float) -> void:
 				_carga = 0.0
 				moviendo = 2 if vel > 0.8 and not elemental else 1       # el elemental anda siempre (enfurecido, 0,91 pasaría el umbral y pondría el clip de correr, que no tiene)
 				_v_avance = v_base("run") * vel
+				if estado == "persigue" and pj != null and pj.id == "goblin_warrior_chibi":
+					_v_avance = v_base("walk02") * vel # aproximación andando elegida en la revisión; ritmo físico del nuevo clip
 				var dir_p: Vector3 = _dir_hacia(meta, delta)
 				if dir_p == Vector3.ZERO:
 					moviendo = 0                       # 21/11: esperando a que el fuego deje paso
@@ -2420,7 +2470,8 @@ func _ia_arquero(delta: float, vel: float) -> void:
 			_recolocar(delta, true)                 # G2 (22/11): sin ficha, se mueve de lado buscando otra línea
 			return
 		if _carga <= 0.0:
-			Sfx3D.play(self, "arco_carga")     # 13/11 (elección de Pablo). A1 (22/11): suena al EMPEZAR a tensar, con el aviso, no 0,9 s después
+			if TENSADO_PROPIO:
+				Sfx3D.play(self, "arco_carga")     # 13/11 (elección de Pablo). A1 (22/11): suena al EMPEZAR a tensar, con el aviso, no 0,9 s después
 			_avisar_carga(PREPARAR_FLECHA, VEL_ANIM_ARQUERO, pj.momento_golpe("attack"), _soltar_flecha)
 		_carga += delta
 		if _carga >= PREPARAR_FLECHA:
@@ -2488,7 +2539,8 @@ func _ia_arquero_fijo(delta: float) -> void:
 		_carga = 0.0
 		return
 	if _carga <= 0.0:
-		Sfx3D.play(self, "arco_carga")     # 13/11 (elección de Pablo). A1 (22/11): al empezar a tensar
+		if TENSADO_PROPIO:
+			Sfx3D.play(self, "arco_carga")     # 13/11 (elección de Pablo). A1 (22/11): al empezar a tensar
 		_avisar_carga(PREPARAR_FLECHA, VEL_ANIM_ARQUERO * ARQUERO_FIJO_RAFAGA, pj.momento_golpe("attack"), _soltar_flecha)
 	_carga += delta
 	if _carga >= PREPARAR_FLECHA:
@@ -2508,6 +2560,7 @@ func _con_adelanto(origen: Vector3, destino: Vector3) -> Vector3:
 ## Lanza la animación de ataque entera y programa el golpe/la flecha en su momento. Hasta que acaba no se mueve.
 func _iniciar_ataque(vel_anim: float, momento: float, efecto: Callable) -> void:
 	var dur: float = pj.duracion("attack")
+	var hay_clip: bool = dur > 0.0
 	if dur <= 0.0:
 		dur = T_ANIM_ATAQUE
 		vel_anim = 1.0
@@ -2519,18 +2572,31 @@ func _iniciar_ataque(vel_anim: float, momento: float, efecto: Callable) -> void:
 	_vel_tras_golpe = 0.0                 # A3: quien la quiera la pone después de llamar
 	if AVISAR_ATAQUES and efecto != _soltar_flecha and dur / (vel_anim * r) * momento < AvisoAtaque3D.T_MIN:
 		vel_anim = dur * momento / (AvisoAtaque3D.T_MIN * r)
-	var total: float = dur / (vel_anim * r)
+	# 5/12: el arquero EMPIEZA el clip por `ini` (ARQUERO_CLIP_INICIO): dura dur · (1 − ini) / (vel · ritmo) y la flecha sale dur · (momento − ini) / (vel · ritmo) después de empezar.
+	var ini: float = _inicio_clip(efecto, dur if hay_clip else 0.0, momento)
+	var total: float = dur * (1.0 - ini) / (vel_anim * r)
+	var t_efecto: float = dur * (momento - ini) / (vel_anim * r)
 	_ataque = total
 	_t_anim = total
 	_ataque_vel = vel_anim
+	_ataque_desde = ini
 	if _marcha != null:
 		_marcha.al_atacar()
 	anim_orden = "attack"
 	_ataque_id += 1
 	_golpe_pendiente = true
-	get_tree().create_timer(total * momento, false).timeout.connect(_efecto_ataque.bind(_ataque_id, efecto))
-	_avisar_ataque(efecto, total * momento)
-	PlayLog.event("goblin_ataca", {"duracion": snappedf(total, 0.01), "efecto_en": snappedf(total * momento, 0.01)})
+	get_tree().create_timer(t_efecto, false).timeout.connect(_efecto_ataque.bind(_ataque_id, efecto))
+	_avisar_ataque(efecto, t_efecto)
+	PlayLog.event("goblin_ataca", {"duracion": snappedf(total, 0.01), "efecto_en": snappedf(t_efecto, 0.01)})
+
+
+## 5/12: fracción del clip de ataque por la que empieza a reproducirse (0 salvo el arquero, ver ARQUERO_CLIP_INICIO). Nunca pasa del momento del disparo menos un resto.
+var _ataque_desde: float = 0.0                 ## el `desde` (fracción) que `_animar` pasa a Pj3D.jugar en el próximo clip «attack»
+
+func _inicio_clip(efecto: Callable, dur: float, momento: float) -> float:
+	if efecto != _soltar_flecha or dur <= 0.0:
+		return 0.0
+	return clampf(ARQUERO_CLIP_INICIO, 0.0, maxf(momento - 0.05, 0.0))
 
 
 ## C25: ¿este ataque va con anticipación quieta y golpe seco? Hoy, solo el guerrero goblin (un corte, clip `attack` con LeftSlash); el asesino, el loberno y el canouro, después de que Pablo lo vea.
@@ -2560,6 +2626,7 @@ func _iniciar_golpe_seco() -> void:
 	_ataque = t_contacto + t_recupera
 	_t_anim = _ataque
 	_ataque_vel = v_llega
+	_ataque_desde = 0.0
 	if _marcha != null:
 		_marcha.al_atacar()
 	anim_orden = "attack"
@@ -2655,6 +2722,7 @@ func _avisar_ataque(efecto: Callable, t_golpe: float) -> void:
 	elif efecto == _golpe_elemental:
 		var k: float = _k_ref()
 		_aviso = AvisoAtaque3D.rectangulo(mundo, position, mirada, ELEM_ALCANCE_GOLPE * k, ELEM_ANCHO_GOLPE * k, t_golpe, self, 0.3)
+		_aviso.marcar_imparable()                       # 5/12: el puñetazo al suelo atraviesa la guardia (morado)
 	elif efecto == _conectar_corte:
 		_aviso = AvisoAtaque3D.rectangulo(mundo, position, mirada, RANGO_ATAQUE + 0.5, ANCHO_CORTE_ASESINO, t_golpe, self, 0.0)
 	else:
@@ -2693,6 +2761,7 @@ func _avisar_carga(t_espera: float, vel_anim: float, momento: float, efecto: Cal
 ## Lo que tardará `_iniciar_ataque(vel_anim, momento, efecto)` en llegar al golpe, con sus mismas cuentas (clip, ritmo y el mínimo de AvisoAtaque3D.T_MIN).
 func _t_hasta_golpe(vel_anim: float, momento: float, efecto: Callable) -> float:
 	var dur: float = pj.duracion("attack") if pj != null else 0.0
+	var ini: float = _inicio_clip(efecto, dur, momento)          # 5/12: el arquero empieza el clip más adelante (ARQUERO_CLIP_INICIO)
 	if dur <= 0.0:
 		dur = T_ANIM_ATAQUE
 		vel_anim = 1.0
@@ -2700,7 +2769,7 @@ func _t_hasta_golpe(vel_anim: float, momento: float, efecto: Callable) -> float:
 	var r: float = maxf(ritmo(), 0.01)
 	if AVISAR_ATAQUES and efecto != _soltar_flecha and dur / (vel_anim * r) * momento < AvisoAtaque3D.T_MIN:
 		vel_anim = dur * momento / (AvisoAtaque3D.T_MIN * r)
-	return dur / (vel_anim * r) * momento
+	return dur * (momento - ini) / (vel_anim * r)
 
 
 ## 21/11 (Pablo: «quiero que las flechas sean visibles»): la LÍNEA DE MIRA de la flecha que se tensa (`AvisoAtaque3D.linea`): del arco hasta donde se parará, tenue y siguiendo el apuntado (con adelanto en el
@@ -2745,6 +2814,8 @@ func _al_fijar_apunte(punto: Vector3) -> void:
 
 ## Golpe, parálisis, hielo o muerte: la animación se corta y el golpe/flecha pendiente ya no sale.
 func _cancelar_ataque() -> void:
+	if _salto != null:
+		_salto.cancelar()                          # 5/12: le cortan el salto del loberno (idempotente)
 	if _golpe_pendiente:
 		_quitar_aviso()
 	if _squash_sostenido:
@@ -2791,6 +2862,7 @@ func _soltar_flecha() -> void:
 	mundo.add_child(flecha)
 	flecha.position = origen
 	flecha.look_at(destino, Vector3.UP)
+	flecha.set_meta("tirador", self)          # 5/12 (guardia): quien la tira; una guardia perfecta se la DEVUELVE
 	Sfx3D.play(self, "arco")     # 13/11 (inventario SFX): antes no sonaba
 	var t: float = t_vuelo
 	var tw: Tween = flecha.create_tween()
@@ -2813,7 +2885,7 @@ func _vuelo_flecha(k: float, flecha: Node3D, origen: Vector3, destino: Vector3) 
 	flecha.position = p
 	# B2 de PLAN_COMBATE (22/11, C19): la burbuja y las barreras ya no paran igual todas las flechas: decide la tabla de contacto (`Contacto`). La flecha se quema en el fuego,
 	# cae mojada en el agua, se clava en la tierra, rebota en la burbuja (C10)… o la cruza (la flecha ardiendo pasa por el fuego). El muro de viento con cara sigue desviándola.
-	if lanz != null and not lanz.burbuja_contiene(p) and _desviar_flecha(flecha, anterior, destino - origen, p):
+	if lanz != null and not lanz.burbuja_contiene(p) and not lanz.guardia_contiene(p) and _desviar_flecha(flecha, anterior, destino - origen, p):
 		return
 	var acc: String = Contacto.flecha_en(lanz, flecha, p, anterior, DANO_FLECHA, mundo) if lanz != null else ""
 	if flecha.has_meta("parada"):
@@ -3276,7 +3348,10 @@ func _puede_estar_desde(desde: Vector3, p: Vector3, empujado: bool = false, por_
 	if not Terreno3D.pisable(c, nivel, false, nivel, false, parcial):
 		return false
 	# Un escalón (del puente al suelo) se sube; un bloque no.
-	return absf(Terreno3D.y_pies(c) - desde.y) <= 0.6
+	var y_destino := Terreno3D.y_pies(c)
+	if Terreno3D.perfil_relieve.is_valid():
+		y_destino = Terreno3D.y_superficie(p)
+	return absf(y_destino - desde.y) <= 0.6
 
 
 ## 9.13: el elemental mide 2,5 u de alto y su cuerpo (cápsula) tiene un radio de ~1 u, casi media casilla (la casilla mide 2,3).
@@ -3319,11 +3394,12 @@ func _ajustar_al_suelo(delta: float) -> void:
 		estado = "patrulla"
 		objetivo = null
 		return
+	var suelo := Terreno3D.y_superficie(position) if Terreno3D.perfil_relieve.is_valid() else Terreno3D.y_pies(c)
 	if Terreno3D.altura_en(c) > 0:
 		# Le han levantado un bloque debajo: sube con él
-		position.y = Terreno3D.y_pies(c)
+		position.y = suelo
 		return
-	position.y = move_toward(position.y, Terreno3D.y_pies(c), 6.0 * delta)
+	position.y = move_toward(position.y, suelo, 6.0 * delta)
 
 
 ## Pasa de volar a levantarse y de levantarse a nada cuando acaba cada clip (el tiempo se para mientras está congelado, como su animación).
@@ -3363,7 +3439,8 @@ func _animar() -> void:
 			pj.jugar(orden, true)
 		elif orden == "attack":
 			pj.set_velocidad_animacion(_ataque_vel)
-			pj.jugar(orden, true)
+			pj.jugar(orden, true, 1.0, _ataque_desde)       # 5/12: el arquero empieza el clip por ARQUERO_CLIP_INICIO
+			_ataque_desde = 0.0
 		elif orden == Escudo3D.ROL_MANO_QUEMADA:
 			pj.set_velocidad_animacion(1.0)
 			pj.jugar(orden, true)
@@ -3404,6 +3481,8 @@ func _animar() -> void:
 	if es_goblin and moviendo > 0:
 		# 28/10 · sin patinar: el clip va a lo que pide el suelo (u/s reales, con ritmo y estados) · duración / zancada medida (ZANCADA_GOBLIN). Sin ritmo extra: ya va incluido en `_v_avance`.
 		clip_andar = "run" if _v_avance > umbral_correr() and not arquero else "walk"     # 6/12 (Pablo): el arquero solo anda
+		if estado == "persigue" and pj.id == "goblin_warrior_chibi":
+			clip_andar = "walk02"
 		var dur_c: float = pj.duracion(clip_andar)
 		var zanc: float = zancada_goblin(clip_andar)
 		if dur_c > 0.0 and zanc > 0.0:
@@ -3900,6 +3979,7 @@ func _lanzar_raices() -> void:
 	raices_lanzadas += 1
 	_quitar_raices_vis()
 	_aviso_raices = AvisoAtaque3D.circulo(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO, self)
+	_aviso_raices.marcar_imparable()                       # 5/12: las raíces brotan del suelo: atraviesan la guardia (morado)
 	_raices_vis = RaicesElemental3D.avisar(mundo, _centro_raices, ELEM_RAICES_RADIO, ELEM_RAICES_AVISO)
 	texto("¡Raíces!", Color(0.85, 0.55, 0.3), 0.3)
 	PlayLog.event("elemental_raices", {"distancia": snappedf(_dist(jugador.position), 0.1)})
@@ -3914,7 +3994,7 @@ func _brotar_raices() -> void:
 		var d: float = Vector2(jugador.position.x - _centro_raices.x, jugador.position.z - _centro_raices.z).length()
 		if d <= ELEM_RAICES_RADIO and absf(jugador.position.y - _centro_raices.y) < Terreno3D.ALTO_NIVEL:
 			var vida_antes: float = jugador.vida
-			jugador.recibir_dano(ELEM_RAICES_DANO, _centro_raices)
+			jugador.recibir_dano(ELEM_RAICES_DANO, _centro_raices, true)      # 5/12: atraviesa la guardia
 			if jugador.vida < vida_antes:           # el golpe entró: si lo paró la barrera, el bálsamo o la invulnerabilidad de una voltereta, se libra
 				atrapada = true
 				jugador.enraizar(ELEM_RAICES_ENRAIZA)
@@ -3967,7 +4047,7 @@ func _golpe_elemental() -> void:
 	var dentro: bool = delante >= -0.3 and delante <= ELEM_ALCANCE_GOLPE * k and lado <= ELEM_ANCHO_GOLPE * k
 	var barrera: bool = false
 	if dentro and absf(jugador.position.y - position.y) < Terreno3D.ALTO_NIVEL * 0.9:
-		jugador.recibir_dano(ELEM_DANO_GOLPE, position)
+		jugador.recibir_dano(ELEM_DANO_GOLPE, position, true)      # 5/12: el puñetazo al suelo atraviesa la guardia
 		barrera = ELEMENTAL_V2 and jugador.golpe_absorbido_por_barrera
 	if enfurecido():
 		_prender_hierba_golpe(f, k)
@@ -4092,7 +4172,7 @@ func _foco_enredadera(punto: Vector3, origen: Enredadera3D) -> void:
 	if jugador != null and is_instance_valid(jugador) and not jugador.muerto:
 		var d: float = Vector2(jugador.position.x - punto.x, jugador.position.z - punto.z).length()
 		if d <= ELEM_RADIO_FOCO and absf(jugador.position.y - punto.y) < Terreno3D.ALTO_NIVEL:
-			jugador.recibir_dano(ELEM_DANO_FOCO, punto)
+			jugador.recibir_dano(ELEM_DANO_FOCO, punto, true)      # 5/12: llama del suelo: atraviesa la guardia
 
 
 func _morir_elemental() -> void:
@@ -4483,41 +4563,63 @@ func _soltar_botin() -> void:
 	_soltar_recogibles()
 
 
-## C1 de PLAN_COMBATE (22/11, cifras de Pablo: «de momento está bien así»): al morir suelta una GOTA DE TINTA que se recoge al pasar (imán corto, como el oro): +TINTA_MATAR,
+## C1 de PLAN_COMBATE (22/11, cifras de Pablo: «de momento está bien así»): al morir suelta TINTA que se recoge al pasar (imán corto, como el oro): +TINTA_MATAR,
 ## +TINTA_MATAR_GRANDE si es grande (masa ≥ MASA_GRANDE: elemental, gólem…) y +TINTA_MATAR_EXTRA más si murió por su debilidad o tras una reacción premiada.
-## Y a veces (RECOGIBLE_VIDA_PROB; algo más con la vida baja, nunca seguro ni con más valor) un RECOGIBLE DE VIDA que cura al cogerlo (no va a la bolsa: la poción sigue siendo objeto).
+## 6/12 (Pablo, tras el playtest de PtCombate3: el combate se ha endurecido): TINTA_MATAR 6 → 8 y TINTA_MATAR_GRANDE 10 → 14, y la tinta sale en DOS gotas de la mitad que saltan
+## a GOTA_SALTO_MIN–GOTA_SALTO_MAX casillas del cuerpo (en lados opuestos), para que haya que moverse a por ellas. `GOTA_DIVIDIDA` = false vuelve a una sola gota.
+## Y a veces un RECOGIBLE DE VIDA (la SAVIA, no un corazón) que cura al cogerlo (no va a la bolsa: la poción sigue siendo objeto); probabilidad con `prob_vida`.
 ## Ninguno de los dos: muñecos y dianas (`premia_tinta` false o grupo «muneco»), enemigos con `suelta_recogibles` false (se apaga por encuentro) ni ahogados (no pasan por aquí).
+## Tampoco el mouro que se deshace con la mámoa abierta (no muere), y la ánima de REPOSICIÓN de la Santa Compaña suelta a media cuota (`cuota_botin` 0,5) para que no se cultive.
 ## Duran RECOGIBLE_DURA s en el suelo y parpadean al final: hay que moverse a por ellos (C5).
 static var GOTAS_TINTA: bool = true
 static var RECOGIBLES_VIDA: bool = true
-const TINTA_MATAR: float = 6.0
-const TINTA_MATAR_GRANDE: float = 10.0
+## 6/12: antes 6,0 / 10,0 (const).
+static var TINTA_MATAR: float = 8.0
+static var TINTA_MATAR_GRANDE: float = 14.0
 const TINTA_MATAR_EXTRA: float = 4.0
 const MASA_GRANDE: float = 2.0
-## §11.4 de MEJORAS_HECHIZOS_MYSTRALIA (Pablo, 22/11): CURVA CONTINUA de probabilidad del recogible de vida (antes un salto 15 % / 25 % al bajar del 34 %, y 15 % aun con la vida llena):
+static var GOTA_DIVIDIDA: bool = true               ## 6/12: la tinta en dos gotas de la mitad (false = una sola, como antes)
+static var GOTA_DIVIDE_MIN: float = 4.0             ## tinta total mínima para partirla en dos (menos: una sola gota, no dos migajas)
+static var GOTA_SALTO_MIN: float = 1.2              ## casillas mínimas del cuerpo a las que cae cada gota. 7/12 (Pablo: «sepáralas»): 0,5 → 1,2, más allá del imán (Botin3D.RADIO_IMAN 2,4 u ≈ 1,04 casillas): plantada sobre el cuerpo no coge ninguna
+static var GOTA_SALTO_MAX: float = 1.8              ## casillas máximas (antes 1,0). Las dos caen en lados opuestos: entre ellas hay 2,4–3,6 casillas
+static var GOTA_SALTO_ESTRECHO: float = 0.6         ## casillas a las que se prueba si a GOTA_SALTO_MIN–MAX no hay sitio libre (pasillos, esquinas); si tampoco, cae en el cuerpo
+static var JEFES_SUELTAN: bool = true               ## 6/12: el verraco, la coca y el dragón (no son Combate3D) sueltan tinta grande y savia al ser derrotados
+## §11.4 de MEJORAS_HECHIZOS_MYSTRALIA (Pablo, 22/11): CURVA CONTINUA de probabilidad del recogible de vida.
 ##   h = limitar((vida + curación pendiente) / vida_max)
-##   p = VIDA_P1 · limitar((1 − h) / VIDA_H1) + VIDA_P2 · limitar((VIDA_H2 − h) / VIDA_H3)      → 100 %: 0 · 80 %: 15 % · 50 %: 15 % · 40 %: 18,3 % · ≤ 20 %: 25 %
+## 6/12 (Pablo, combate más duro): MÁS GENEROSA, por interpolación lineal entre tres puntos:  h ≥ 95 % → 0 · 70 % → 30 % · h ≤ 35 % → 60 %.
+## (Antes: p = 0,15·limitar((1 − h)/0,20) + 0,10·limitar((0,50 − h)/0,30)  →  100 %: 0 · 80 %: 15 % · 50 %: 15 % · 40 %: 18,3 % · ≤ 20 %: 25 %; cifras VIDA_P1 0,15, VIDA_H1 0,20, VIDA_P2 0,10, VIDA_H2 0,50, VIDA_H3 0,30.)
 ## La curación pendiente = los recogibles de vida que siguen en el suelo a ≤ VIDA_PENDIENTE_CASILLAS de ella (cuentan una vez y salen al cogerse o caducar).
-const VIDA_P1: float = 0.15
-const VIDA_H1: float = 0.20
-const VIDA_P2: float = 0.10
-const VIDA_H2: float = 0.50
-const VIDA_H3: float = 0.30
+static var VIDA_H_NULA: float = 0.95                ## con esta fracción de vida o más, probabilidad 0
+static var VIDA_H_MEDIA: float = 0.70
+static var VIDA_P_MEDIA: float = 0.30               ## probabilidad con VIDA_H_MEDIA
+static var VIDA_H_BAJA: float = 0.35                ## con esta fracción o menos, la probabilidad máxima
+static var VIDA_P_BAJA: float = 0.60
+## 6/12: RED DE SEGURIDAD. Si hay VIDA_RACHA_MAX muertes seguidas con probabilidad > 0 sin soltar vida, la siguiente con probabilidad > 0 la suelta SEGURO (`racha_sin_vida`).
+## No cuentan ni reciben la red las muertes de REPOSICIÓN (`es_reposicion`, la compaña) y las de probabilidad 0 (vida ≥ 95 %) no cuentan. La curación pendiente sigue entrando en h.
+static var VIDA_RACHA_ACTIVA: bool = true           ## interruptor de la red de seguridad
+static var VIDA_RACHA_MAX: int = 3
 const VIDA_PENDIENTE_CASILLAS: float = 8.0
 const RECOGIBLE_VIDA_FRACCION: float = 0.12      ## lo que cura: un 12 % de la vida máxima (12 de 100), lo mismo con vida baja o no
-const RECOGIBLE_DURA: float = 8.0
+static var RECOGIBLE_DURA: float = 10.0    ## s en el suelo (parpadean al final). 7/12 (Pablo): 8 → 10, al separar las gotas a 1,2–1,8 casillas
 static var tirada_recogible_forzada: float = -1.0   ## pruebas: >= 0 sustituye al azar de la vida
-static var racha_sin_vida: int = 0               ## §11.6: muertes seguidas con tirada de vida que no la soltaron (se registra; no hay compensación aprobada)
+static var racha_sin_vida: int = 0               ## §11.6: muertes seguidas con tirada de vida que no la soltaron (6/12: la red de seguridad la usa)
 ## §11.5: contabilidad de los recogibles (por partida; las pruebas la leen): generado, recogido, recuperado de verdad y desperdiciado, por tipo.
 static var cuentas: Dictionary = {}
 var suelta_recogibles: bool = true
 var cuota_botin: float = 1.0                     ## §11.5: la parte de la recompensa del original que lleva este enemigo (1 = entera; los trozos de un limo dividido, su parte)
+var es_reposicion: bool = false                  ## 6/12: ánima de reposición de la compaña: no entra en la red de seguridad de la vida (y lleva `cuota_botin` 0,5)
 
 
-## §11.4: la probabilidad de soltar vida con la vida (más la curación pendiente) en la fracción `h` (0..1) de la máxima.
+## §11.4: la probabilidad de soltar vida con la vida (más la curación pendiente) en la fracción `h` (0..1) de la máxima. 6/12: lineal por tramos (ver arriba).
 static func prob_vida(h: float) -> float:
 	h = clampf(h, 0.0, 1.0)
-	return VIDA_P1 * clampf((1.0 - h) / VIDA_H1, 0.0, 1.0) + VIDA_P2 * clampf((VIDA_H2 - h) / VIDA_H3, 0.0, 1.0)
+	if h >= VIDA_H_NULA:
+		return 0.0
+	if h >= VIDA_H_MEDIA:
+		return VIDA_P_MEDIA * (VIDA_H_NULA - h) / maxf(VIDA_H_NULA - VIDA_H_MEDIA, 0.0001)
+	if h > VIDA_H_BAJA:
+		return lerpf(VIDA_P_MEDIA, VIDA_P_BAJA, (VIDA_H_MEDIA - h) / maxf(VIDA_H_MEDIA - VIDA_H_BAJA, 0.0001))
+	return VIDA_P_BAJA
 
 
 ## §11.4: la vida que curarían los recogibles de vida que siguen en el suelo a ≤ VIDA_PENDIENTE_CASILLAS de `jug`.
@@ -4543,35 +4645,87 @@ func _soltar_recogibles() -> void:
 	if not suelta_recogibles or not premia_tinta or is_in_group("muneco") or mundo == null or not (mundo is Node3D):
 		return
 	var jug: Jugador3D = jugador if jugador != null and is_instance_valid(jugador) else Botin.jugador_de(mundo)
-	if GOTAS_TINTA:
-		var t: float = TINTA_MATAR_GRANDE if (masa >= MASA_GRANDE or elemental) else TINTA_MATAR
-		var por_debil: bool = debil != "" and _elemento_letal() == debil
-		var por_reaccion: bool = false
-		for m in get_meta_list():
-			if String(m).begins_with("tinta_reaccion_"):
-				por_reaccion = true
-				break
-		if por_debil or por_reaccion:
-			t += TINTA_MATAR_EXTRA
-		t *= cuota_botin                                    # §11.5: un trozo de limo dividido, su parte
-		Botin3D.soltar_recogible(mundo as Node3D, jug, Botin3D.TIPO_TINTA, t, position)
+	var t: float = TINTA_MATAR_GRANDE if (masa >= MASA_GRANDE or elemental) else TINTA_MATAR
+	var por_debil: bool = debil != "" and _elemento_letal() == debil
+	var por_reaccion: bool = false
+	for m in get_meta_list():
+		if String(m).begins_with("tinta_reaccion_"):
+			por_reaccion = true
+			break
+	if por_debil or por_reaccion:
+		t += TINTA_MATAR_EXTRA
+	t *= cuota_botin                                    # §11.5: un trozo de limo dividido, su parte
+	soltar_recogibles_en(mundo as Node3D, jug, position, t, cuota_botin, es_reposicion, {"debil": por_debil, "reaccion": por_reaccion})
+
+
+## 6/12: lo que suelta UN enemigo muerto en `pos`: la tinta `t` (ya con su cuota) en una o dos gotas y, según la curva, la savia. Lo usa `_soltar_recogibles` y los jefes que no son
+## Combate3D (`soltar_recogibles_jefe`). `cuota` multiplica la probabilidad de vida; `reposicion` = fuera de la red de seguridad. `extra_log` se suma al evento «gota_tinta».
+static func soltar_recogibles_en(p_mundo: Node3D, jug: Jugador3D, pos: Vector3, t: float, cuota: float = 1.0, reposicion: bool = false, extra_log: Dictionary = {}) -> void:
+	if p_mundo == null:
+		return
+	if GOTAS_TINTA and t > 0.0:
+		var n: int = _soltar_gotas(p_mundo, jug, pos, t)
 		contar(Botin3D.TIPO_TINTA, "generado", t)
-		PlayLog.event("gota_tinta", {"tinta": snappedf(t, 0.01), "debil": por_debil, "reaccion": por_reaccion, "cuota": snappedf(cuota_botin, 0.01)})
+		var d: Dictionary = {"tinta": snappedf(t, 0.01), "gotas": n, "cuota": snappedf(cuota, 0.01)}
+		d.merge(extra_log, true)
+		PlayLog.event("gota_tinta", d)
 	if RECOGIBLES_VIDA and jug != null:
 		var vmax: float = maxf(Estado.i().vida_max, 1.0)
-		var pendiente: float = curacion_pendiente(get_tree(), jug) if is_inside_tree() else 0.0
+		var pendiente: float = curacion_pendiente(p_mundo.get_tree(), jug) if p_mundo.is_inside_tree() else 0.0
 		var h: float = clampf((jug.vida + pendiente) / vmax, 0.0, 1.0)
-		var prob: float = prob_vida(h) * cuota_botin
+		var prob: float = prob_vida(h) * cuota
 		var tirada: float = tirada_recogible_forzada if tirada_recogible_forzada >= 0.0 else randf()
-		if tirada < prob:
+		var segura: bool = VIDA_RACHA_ACTIVA and not reposicion and prob > 0.0 and racha_sin_vida >= VIDA_RACHA_MAX
+		if segura or tirada < prob:
 			var cura: float = vmax * RECOGIBLE_VIDA_FRACCION
-			Botin3D.soltar_recogible(mundo as Node3D, jug, Botin3D.TIPO_VIDA, cura, position)
+			Botin3D.soltar_recogible(p_mundo, jug, Botin3D.TIPO_VIDA, cura, pos)
 			contar(Botin3D.TIPO_VIDA, "generado", cura)
-			PlayLog.event("recogible_vida", {"vida": cura, "h": snappedf(h, 0.01), "pendiente": pendiente, "p": snappedf(prob, 0.001), "racha_antes": racha_sin_vida})
+			PlayLog.event("recogible_vida", {"vida": cura, "h": snappedf(h, 0.01), "pendiente": pendiente, "p": snappedf(prob, 0.001), "racha_antes": racha_sin_vida, "segura": segura})
 			racha_sin_vida = 0
-		elif prob > 0.0:
+		elif prob > 0.0 and not reposicion:
 			racha_sin_vida += 1
 			PlayLog.event("sin_vida", {"h": snappedf(h, 0.01), "p": snappedf(prob, 0.001), "racha": racha_sin_vida})
+
+
+## 6/12: suelta la tinta `t` en `pos`: dos gotas de la mitad que saltan a GOTA_SALTO_MIN–GOTA_SALTO_MAX casillas del cuerpo, en lados opuestos (si GOTA_DIVIDIDA y t ≥ GOTA_DIVIDE_MIN),
+## o una sola. Cada destino se busca libre (dentro del mapa, sin muro ni agua, a la altura del cuerpo); si no hay ninguno, la gota cae donde caía antes. Devuelve cuántas.
+static func _soltar_gotas(p_mundo: Node3D, jug: Jugador3D, pos: Vector3, t: float) -> int:
+	if not GOTA_DIVIDIDA or t < GOTA_DIVIDE_MIN:
+		Botin3D.soltar_recogible(p_mundo, jug, Botin3D.TIPO_TINTA, t, pos)
+		return 1
+	var a0: float = randf() * TAU
+	for i in range(2):
+		var destino: Vector3 = Vector3.INF
+		var lejos: float = randf_range(GOTA_SALTO_MIN, GOTA_SALTO_MAX) * Terreno3D.casilla
+		for dist in [lejos, GOTA_SALTO_ESTRECHO * Terreno3D.casilla]:
+			for giro in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4, PI]:
+				var ang: float = a0 + float(i) * PI + float(giro)
+				var p: Vector3 = pos + Vector3(cos(ang), 0.0, sin(ang)) * float(dist)
+				# 7/12: a la distancia larga, que no atraviese un muro (el punto medio también libre)
+				if _punto_libre(p, pos.y) and _punto_libre(pos.lerp(p, 0.5), pos.y):
+					destino = p
+					break
+			if destino != Vector3.INF:
+				break
+		Botin3D.soltar_recogible(p_mundo, jug, Botin3D.TIPO_TINTA, t * 0.5, pos, destino)
+	return 2
+
+
+static func _punto_libre(p: Vector3, y_cuerpo: float) -> bool:
+	if not Terreno3D.hay_mundo():
+		return true
+	var c: Vector2i = Terreno3D.celda_de(p)
+	return Terreno3D.en_mapa(c) and not Terreno3D.bloqueada(c) and not Terreno3D.es_agua(c) and absf(Terreno3D.y_pies(c) - y_cuerpo) <= 0.8
+
+
+## 6/12: el verraco, la coca y el dragón (jefes que no heredan de Combate3D) sueltan tinta grande y, según la curva, savia donde caen. `origen` = el jefe (su padre es el mundo).
+static func soltar_recogibles_jefe(origen: Node3D) -> void:
+	if not JEFES_SUELTAN or origen == null or not origen.is_inside_tree():
+		return
+	var m: Node3D = origen.get_parent() as Node3D
+	if m == null:
+		return
+	soltar_recogibles_en(m, Botin.jugador_de(m), origen.global_position, TINTA_MATAR_GRANDE, 1.0, false, {"jefe": String(origen.name)})
 
 
 ## Pone el clip «Drowning» si el modelo lo trae Y el árbol de animación lo admite (el grafo reducido de los enemigos hoy no: ver el encargo del informe). Si no, la pose de
@@ -4649,12 +4803,16 @@ class Botin3D extends MeshInstance3D:
 	const TIPO_ORO: String = "oro"
 	const TIPO_TINTA: String = "tinta"
 	const TIPO_VIDA: String = "vida"
-	const COLOR_VIDA: Color = Color(0.95, 0.32, 0.38)      ## rosa-rojo de corazón: no es ninguno de los elementos (fuego naranja, agua azul, tierra marrón)
+	const COLOR_VIDA: Color = Color("A3242E")            ## 6/12: color de la SAVIA (antes rosa-rojo de corazón 0,95·0,32·0,38; Pablo vetó los corazones)
+	const COLOR_VETA: Color = Color("D9A55B")             ## las vetas doradas de la savia
+	const COLOR_BROTE: Color = Color(0.36, 0.66, 0.27)    ## el brote verde de la savia
 	const T_PARPADEO: float = 2.0                          ## s finales en que parpadea
 	const GRUPO_VIDA: String = "recogible_vida"           ## §11.4: los de vida vivos (la curación pendiente los suma)
 	var tipo: String = TIPO_ORO
 	var valor: float = 0.0                                 ## tinta o vida que da (el oro usa `cantidad`)
 	var dura: float = -1.0                                 ## s que le quedan en el suelo (< 0 = para siempre, el oro)
+	var _amp_bote: float = 0.06                            ## u de subida y bajada mientras espera en el suelo (la savia, más)
+	var _mat_pulso: StandardMaterial3D = null              ## material de la savia: su brillo late
 	var _t: float = 0.0
 	var _base_y: float = 0.0
 	var _vivo: bool = true
@@ -4693,23 +4851,31 @@ class Botin3D extends MeshInstance3D:
 		p_mundo.add_child(b)
 		return b
 
-	## C1 (22/11): una GOTA DE TINTA (`TIPO_TINTA`, color del pigmento activo) o un recogible de VIDA (`TIPO_VIDA`, rosa-rojo), que dan `p_valor` al cogerlos.
-	static func soltar_recogible(p_mundo: Node3D, p_jugador: Jugador3D, p_tipo: String, p_valor: float, pos: Vector3) -> Botin3D:
+	## C1 (22/11): una GOTA DE TINTA (`TIPO_TINTA`, color del pigmento activo) o un recogible de VIDA (`TIPO_VIDA`, la SAVIA), que dan `p_valor` al cogerlos.
+	## 6/12: `p_destino` (finito) = donde se queda la gota tras el salto (la tinta en dos gotas); `Vector3.INF` = el sitio al azar de siempre.
+	static func soltar_recogible(p_mundo: Node3D, p_jugador: Jugador3D, p_tipo: String, p_valor: float, pos: Vector3, p_destino: Vector3 = Vector3.INF) -> Botin3D:
 		var b: Botin3D = soltar(p_mundo, p_jugador, 0, pos)
 		b.tipo = p_tipo
 		b.valor = p_valor
 		b.dura = Combate3D.RECOGIBLE_DURA
 		b.name = "GotaTinta" if p_tipo == TIPO_TINTA else "RecogibleVida"
+		if p_destino.is_finite():
+			b._hasta = Vector3(p_destino.x, pos.y + 0.3, p_destino.z)
+			if not b.saltando():
+				b.position = b._hasta
 		if p_tipo == TIPO_VIDA:
 			b.add_to_group(GRUPO_VIDA)
+			b._amp_bote = 0.12
+			_montar_savia(b)
+			return b
 		var col: Color = COLOR_VIDA
 		if p_tipo == TIPO_TINTA:
 			var lz: Node = p_mundo.get_tree().get_first_node_in_group("spellcaster") if p_mundo.is_inside_tree() else null
 			var t: Variant = lz.get("tinta") if lz != null else null
 			col = (t as Tinta).color() if t is Tinta else Color(0.25, 0.4, 0.95)
-		var forma := SphereMesh.new()                       # gota: más alta que ancha; la vida, redonda
+		var forma := SphereMesh.new()                       # la esfera de abajo se descarta con la gota de verdad
 		forma.radius = 0.15
-		forma.height = 0.42 if p_tipo == TIPO_TINTA else 0.3
+		forma.height = 0.42
 		forma.radial_segments = 12
 		forma.rings = 6
 		var m := StandardMaterial3D.new()
@@ -4724,6 +4890,78 @@ class Botin3D extends MeshInstance3D:
 		if p_tipo == TIPO_TINTA:
 			GotaTinta3D.montar(b, col)                     # 24/11 (gamefeel, concepto de Pablo): la gota de verdad, con su charco; la esfera de arriba se descarta
 		return b
+
+	## 6/12: la SAVIA (provisional, primitivas; Pablo vetó los corazones): una gota roja #A3242E algo mayor que la de tinta, con dos VETAS doradas #D9A55B (anillos finos que giran con ella)
+	## y un BROTE verde encima (tallo y dos hojitas). Brilla con un pulso suave y rebota más que el oro, para leerse de lejos y distinguirse de la gota azul de tinta.
+	static func _montar_savia(b: Botin3D) -> void:
+		var cuerpo := SphereMesh.new()
+		cuerpo.radius = 0.2
+		cuerpo.height = 0.4
+		cuerpo.radial_segments = 14
+		cuerpo.rings = 8
+		var m := StandardMaterial3D.new()
+		m.albedo_color = COLOR_VIDA
+		m.roughness = 0.2
+		m.emission_enabled = true
+		m.emission = COLOR_VIDA
+		m.emission_energy_multiplier = 0.9
+		cuerpo.material = m
+		b.mesh = cuerpo
+		b._mat_pulso = m
+		b.set_meta("color", COLOR_VIDA)
+		var oro := StandardMaterial3D.new()
+		oro.albedo_color = COLOR_VETA
+		oro.metallic = 0.5
+		oro.roughness = 0.3
+		oro.emission_enabled = true
+		oro.emission = COLOR_VETA
+		oro.emission_energy_multiplier = 0.7
+		var vetas := MeshInstance3D.new()
+		vetas.name = "Vetas"
+		var anillo := TorusMesh.new()
+		anillo.inner_radius = 0.2
+		anillo.outer_radius = 0.216
+		anillo.rings = 20
+		anillo.ring_segments = 6
+		vetas.mesh = anillo
+		vetas.material_override = oro
+		vetas.rotation = Vector3(PI * 0.5, 0.0, 0.0)           # anillo vertical
+		b.add_child(vetas)
+		var veta2 := MeshInstance3D.new()
+		veta2.name = "Veta2"
+		veta2.mesh = anillo
+		veta2.material_override = oro
+		veta2.rotation = Vector3(PI * 0.5, 0.0, PI * 0.5)      # otro, cruzado con el primero
+		b.add_child(veta2)
+		var verde := StandardMaterial3D.new()
+		verde.albedo_color = COLOR_BROTE
+		verde.roughness = 0.5
+		verde.emission_enabled = true
+		verde.emission = COLOR_BROTE
+		verde.emission_energy_multiplier = 0.4
+		var brote := MeshInstance3D.new()
+		brote.name = "Brote"
+		var tallo := CylinderMesh.new()
+		tallo.top_radius = 0.014
+		tallo.bottom_radius = 0.02
+		tallo.height = 0.14
+		brote.mesh = tallo
+		brote.material_override = verde
+		brote.position = Vector3(0.0, 0.26, 0.0)
+		b.add_child(brote)
+		for lado in [-1.0, 1.0]:
+			var hoja := MeshInstance3D.new()
+			hoja.name = "Hoja"
+			var hm := SphereMesh.new()
+			hm.radius = 0.07
+			hm.height = 0.05
+			hm.radial_segments = 8
+			hm.rings = 4
+			hoja.mesh = hm
+			hoja.material_override = verde
+			hoja.position = Vector3(0.07 * lado, 0.34, 0.0)
+			hoja.rotation = Vector3(0.0, 0.0, -0.5 * lado)
+			b.add_child(hoja)
 
 	## ¿Está todavía saltando hacia su sitio? (las pruebas lo leen)
 	func saltando() -> bool:
@@ -4743,6 +4981,8 @@ class Botin3D extends MeshInstance3D:
 				return
 		_t += delta
 		rotate_y(delta * (2.0 if not imantada else 9.0))
+		if _mat_pulso != null:
+			_mat_pulso.emission_energy_multiplier = 0.9 + 0.5 * sin(_t * 5.0)          # 6/12: la savia late
 		if tipo == TIPO_TINTA:                                  # 24/11 (gamefeel): el charco solo con ella quieta; imantada, se estira hacia ella
 			var hacia_j: Vector3 = jugador.position + Vector3(0.0, 0.8, 0.0) - position if jugador != null and is_instance_valid(jugador) else Vector3.ZERO
 			GotaTinta3D.al_paso(self, _t_salto < 0.0 and not imantada, _base_y - 0.3, imantada, hacia_j, _vel)
@@ -4758,13 +4998,13 @@ class Botin3D extends MeshInstance3D:
 				_t = 0.0
 			return
 		if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
-			position.y = _base_y + sin(_t * 3.0) * 0.06
+			position.y = _base_y + sin(_t * 3.0) * _amp_bote
 			return
 		if tipo != TIPO_ORO and cabe() <= 0.01:
 			# §11.5 (22/11): con la barra llena ni se imanta ni se coge: se queda en el suelo (y caduca a su hora) para cuando haga falta.
 			imantada = false
 			_vel = 0.0
-			position.y = _base_y + sin(_t * 3.0) * 0.06
+			position.y = _base_y + sin(_t * 3.0) * _amp_bote
 			return
 		var hacia: Vector3 = jugador.position + Vector3(0.0, 0.8, 0.0) - position
 		var d: float = Vector2(hacia.x, hacia.z).length()
@@ -4777,7 +5017,7 @@ class Botin3D extends MeshInstance3D:
 			if hacia.length() - paso <= RADIO_LLEGA:
 				_coger()
 			return
-		position.y = _base_y + sin(_t * 3.0) * 0.06
+		position.y = _base_y + sin(_t * 3.0) * _amp_bote
 		if d < RADIO_COGER and misma_altura:
 			_coger()
 
@@ -4815,7 +5055,7 @@ class Botin3D extends MeshInstance3D:
 			else:
 				if jugador != null and is_instance_valid(jugador):
 					jugador.curar(entra)
-				Combate3D.flotante(get_parent(), position + Vector3(0, 0.5, 0), "+%d vida" % int(round(entra)), COLOR_VIDA)
+				Combate3D.flotante(get_parent(), position + Vector3(0, 0.5, 0), "+%d vida" % int(round(entra)), COLOR_VIDA.lerp(COLOR_VETA, 0.35).lightened(0.2))
 				Sfx.play(self, "pocion_fin")
 			Combate3D.contar(tipo, "recogido", valor)
 			Combate3D.contar(tipo, "recuperado", entra)

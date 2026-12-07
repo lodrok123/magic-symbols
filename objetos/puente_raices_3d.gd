@@ -229,6 +229,8 @@ func _secuencia(l: Dictionary, i: int, ultima: bool) -> void:
 	var dura: float = DURA_CRECER_ZARCILLOS if zarcillos else DURA_CRECER
 	var tors: float = TORSION_ZARCILLOS if zarcillos else TORSION
 	tw.tween_interval(r_ini + _dura_hilo + float(i) * r_tramo)
+	if i == 0:
+		tw.tween_callback(_sonar_crece)       # 6/12 revisión SFX H13: UNA voz por puente, al brotar el primer tramo (no una por losa)
 	tw.tween_callback(_salpicar.bind(l["centro"] as Vector3))
 	tw.tween_interval(0.08)
 	tw.tween_callback(_empezar.bind(l, tors if i % 2 == 0 else -tors))
@@ -242,6 +244,10 @@ func _secuencia(l: Dictionary, i: int, ultima: bool) -> void:
 			tw.tween_interval(_t_anclaje)
 		tw.tween_callback(_poner_hojas.bind(true))
 		tw.tween_callback(completo.emit)
+
+
+func _sonar_crece() -> void:
+	Sfx.play(self, "puente_raices_crece")
 
 
 ## Arranca un tramo: lo hace visible con el frente a cero y el alabeo inicial, y le dice al shader dónde empieza (el borde de entrada) y hacia dónde crece.

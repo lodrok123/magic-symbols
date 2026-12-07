@@ -23,6 +23,14 @@ const T_ESCRITURA: float = 0.55                ## s que tarda la tinta en escrib
 const T_COMBINAR: float = 0.75                 ## s de la transición de un sello a dos sellos combinados (§7: 0,6–0,9)
 const T_PRACTICA: float = 1.6                  ## s de la animación de práctica de un símbolo del catálogo (en bucle)
 const MIN_DIST_PUNTO: float = 4.0
+## 7/12 (gamefeel tanda 2, 3.3): el rechazo del libro suena (`sello_no`, el mismo validado del lanzador) y el trazo destella en rojo y se apaga; la espera de PAUSA_GESTO se ve como un aro que se cierra.
+static var SONIDO_RECHAZO: String = "sello_no"        ## "" = rechazo mudo como antes
+static var T_FLASH_RECHAZO: float = 0.5               ## s que dura el destello rojo del trazo rechazado
+static var COLOR_FLASH_RECHAZO: Color = Color(0.8, 0.12, 0.1, 0.95)   ## rojo del destello (el trazo vuelve después a RECHAZO)
+static var ESPERA_VISIBLE: bool = true                ## true = aro que se cierra en la punta del trazo mientras se espera la pausa del gesto
+static var RADIO_ESPERA: float = 9.0                  ## px del aro de espera
+static var GROSOR_ESPERA: float = 2.0
+static var ALFA_ESPERA: float = 0.55
 ## Rectificador a la escala de la ZONA. Medido el 22/11 (de 45 a 220 px, con temblor de 3 px): tolerancia 1,0 → 268/270 (solo ᛒ suelo falla alguna vez);
 ## 0,6 → 261–264. El tamaño de forma no cambia nada entre 0,3 y 1,0.
 static var ESCALA_RECTIFICADO: float = 1.0     ## × el radio de la zona: tolerancia al temblor
@@ -128,6 +136,7 @@ var _trazo: PackedVector2Array = PackedVector2Array()
 var _dibujando: bool = false
 var _cuenta: float = 0.0
 var _trazo_rechazado: bool = false
+var _t_rechazo: float = -1.0                   ## 7/12: s desde que se rechazó el trazo (destello rojo); -1 = ninguno
 var _escritura: Dictionary = {}                ## {destino, simbolo, polis, t}
 var _t_combinar: float = -1.0                  ## 0..T_COMBINAR mientras se separan los dos alojamientos
 var _t_practica: float = 0.0
@@ -226,6 +235,30 @@ func _input(ev: InputEvent) -> void:
 		elif abierto and k == KEY_ESCAPE:
 			cerrar()
 			get_viewport().set_input_as_handled()
+		elif abierto and not _dibujando:
+			# 6/12/2026 (Pablo: «con el libro nuevo, el verde, han dejado de funcionar las páginas 1/2/3»): con el libro ABIERTO, 1/2/3 pasan página, como en el
+			# libro de siempre (`Spellbook`: «fuera lanza la página 2, dentro te lleva a ella»). Antes solo se podía cambiar con la pestaña del lateral.
+			for i in range(3):
+				if InputMap.has_action("pagina_%d" % (i + 1)) and ev.is_action("pagina_%d" % (i + 1)):
+					if ir_a_pagina(i):
+						Sfx.play_ui("pagina")
+					get_viewport().set_input_as_handled()
+					break
+
+
+## Pone el libro en la página `i` (0-2) si la jugadora ya la tiene. Lo usan la pestaña del lateral y las teclas 1/2/3. Devuelve false si no se puede.
+func ir_a_pagina(i: int) -> bool:
+	var c: Grimorio = caster()
+	if c == null or i < 0 or i >= mini(Repertoire.pages_available(Grimorio.PAGES), c.pages.size()):
+		return false
+	c.select_page(i)
+	if _pagina_tiene_dos_sellos():
+		Repertoire.libro = "avanzado"
+	elif Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
+		Repertoire.libro = _libro_previo
+	elegir_destino("nucleo")
+	queue_redraw()
+	return true
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -623,12 +656,16 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 	elif destino == "nucleo" and not _pagina_tiene_dos_sellos() and Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
 		Repertoire.libro = _libro_previo         # un sello solo: el libro de siempre (no se crea un segundo sello por accidente)
 	var antes: String = _foto_pagina()
+	var fb_antes: int = c.feedback_until
 	c.add_gesture(enviar, sector_de_destino())
 	var despues: String = _foto_pagina()
 	if despues == antes:
 		if combinar and not _pagina_tiene_dos_sellos():
 			Repertoire.libro = libro_antes
-		return _rechazar(crudos, c.feedback_text if c.feedback_text != "" else "No reconocido: corrígelo o bórralo (clic derecho)", lectura)
+		# 7/12 (gamefeel tanda 2, 3.3): el grimorio del lanzador ya suena `sello_no` en cada rechazo que deja un aviso (no reconocido, trazo corto, sello bloqueado, hueco ocupado, página
+		# llena…). Si no dejó ninguno, el rechazo era mudo: ahí suena el libro. Así nunca hay dos fallos a la vez.
+		var caster_callo: bool = c.feedback_until == fb_antes
+		return _rechazar(crudos, c.feedback_text if c.feedback_text != "" else "No reconocido: corrígelo o bórralo (clic derecho)", lectura, caster_callo)
 	if orden_por_huecos:
 		reordenar_por_huecos()
 	var simbolo: String = _simbolo_en_destino()
@@ -810,11 +847,16 @@ func candidato_lider() -> String:
 	return _cand_lider
 
 
-func _rechazar(crudos: Array, texto: String, lectura: Dictionary) -> bool:
+func _rechazar(crudos: Array, texto: String, lectura: Dictionary, sonar: bool = true) -> bool:
 	ultimo_rechazo = {"parece": String(lectura.get("name", "")), "trazos": crudos.duplicate(), "tab": tab_notas()}
 	_trazo_rechazado = true
 	_trazos = crudos
 	aviso = texto
+	# 7/12 (gamefeel tanda 2, 3.3): antes el rechazo del libro (tope de glifos, hijo, trazo corto…) era mudo. Suena el `sello_no` validado (salvo si el lanzador ya lo ha sonado: `sonar`
+	# false) y el trazo destella en rojo (`_draw`), también en los rechazos que ya sonaban.
+	if sonar and SONIDO_RECHAZO != "":
+		Sfx.play_ui(SONIDO_RECHAZO)
+	_t_rechazo = 0.0
 	_apuntar(false, "", lectura)
 	rechazado.emit(destino, aviso)
 	queue_redraw()
@@ -1005,6 +1047,10 @@ func _process(delta: float) -> void:
 		_cuenta -= delta
 		if _cuenta <= 0.0 and not _dibujando and not _trazos.is_empty() and not _trazo_rechazado:
 			cerrar_gesto()
+	if _t_rechazo >= 0.0:
+		_t_rechazo += delta
+		if _t_rechazo >= T_FLASH_RECHAZO:
+			_t_rechazo = -1.0
 	if not _escritura.is_empty():
 		_escritura["t"] = float(_escritura["t"]) + delta
 		if float(_escritura["t"]) >= T_ESCRITURA:
@@ -1224,12 +1270,7 @@ func _pulsar(nombre: String) -> void:
 			practica = ""
 		_:
 			if nombre.begins_with("pagina:") and c != null:
-				c.select_page(int(nombre.substr(7)))
-				if _pagina_tiene_dos_sellos():
-					Repertoire.libro = "avanzado"
-				elif Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
-					Repertoire.libro = _libro_previo
-				elegir_destino("nucleo")
+				ir_a_pagina(int(nombre.substr(7)))
 			elif nombre.begins_with("practica:"):
 				practicar(nombre.substr(9))
 			elif nombre.begins_with("cat:"):
@@ -1385,11 +1426,23 @@ func _dibujar_trazado() -> void:
 	# La chuleta MÍNIMA: solo los últimos símbolos de la familia esperada que se han escrito o practicado (la referencia completa está en la hoja de catálogo).
 	# (5.ª vuelta: la chuleta va en las notas del personaje, fuera del libro; la zona de trazado queda limpia.)
 	var col: Color = RECHAZO if _trazo_rechazado else TINTA
+	var grosor: float = 3.0
+	if _trazo_rechazado and _t_rechazo >= 0.0:
+		# 7/12 (gamefeel tanda 2, 3.3): el trazo rechazado nace rojo y algo más grueso y se apaga hasta su color tachado.
+		var f: float = clampf(_t_rechazo / maxf(T_FLASH_RECHAZO, 0.01), 0.0, 1.0)
+		col = COLOR_FLASH_RECHAZO.lerp(RECHAZO, f * f)
+		grosor = lerpf(5.0, 3.0, f)
 	for t in _trazos:
 		if (t as PackedVector2Array).size() >= 2:
-			draw_polyline(t, col, 3.0, true)
+			draw_polyline(t, col, grosor, true)
 	if _trazo.size() >= 2:
 		draw_polyline(_trazo, TINTA, 3.0, true)
+	# 7/12 (gamefeel tanda 2, 3.3): la espera de PAUSA_GESTO antes de reconocer se ve: un aro fino que se cierra en la punta del último trazo.
+	if ESPERA_VISIBLE and _cuenta > 0.0 and not _dibujando and not _trazo_rechazado and not _trazos.is_empty():
+		var ult: PackedVector2Array = _trazos[_trazos.size() - 1]
+		if ult.size() >= 1:
+			var avance: float = clampf(1.0 - _cuenta / PAUSA_GESTO, 0.0, 1.0)
+			draw_arc(ult[ult.size() - 1], RADIO_ESPERA, -PI * 0.5, -PI * 0.5 + TAU * avance, 24, Color(TINTA, ALFA_ESPERA), GROSOR_ESPERA, true)
 	# El aviso, justo bajo la zona y siempre por encima de los botones de prueba.
 	var y_aviso: float = minf(cz.y + rz + 24.0, l.end.y - 56.0)
 	if aviso != "":

@@ -14,11 +14,15 @@ extends CanvasLayer
 ## Lo que NO hace: no cambia la vida ni la posición por su cuenta; solo pide `reaparecer()` al jugador en el momento en que todo está en negro.
 
 const COLOR_TEXTO: Color = Color("8a2a2a")
-const T_FUNDIDO: float = 0.6
-const T_MANTIENE: float = 1.5
+## 6/12 (auditoría de gamefeel, tanda 1; era el punto 2.4 de PLAN_GAMEFEEL_2026-11-22): de 0,6 + 1,5 + 0,45 = 2,55 s hasta reaparecer (medido en las partidas) a
+## 0,35 + 0,8 + 0,3 = 1,45 s, y la salida de 0,5 a 0,4 s. `static var` para afinarlos en vivo. Además se puede SALTAR: pasados T_SALTAR s, cualquier tecla o clic
+## pasa ya al fundido a negro (T_SALTAR < 0 = no se puede saltar, como antes).
+static var T_FUNDIDO: float = 0.35
+static var T_MANTIENE: float = 0.8
 const T_TECLA: float = 2.0
-const T_NEGRO: float = 0.45
-const T_SALIDA: float = 0.5
+static var T_NEGRO: float = 0.3
+static var T_SALIDA: float = 0.4
+static var T_SALTAR: float = 0.3
 const DESENFOQUE: float = 3.5            ## nivel de mipmap con que se lee la pantalla (0 = nítida; 3–4 = muy borrosa)
 const OSCURO: float = 1.0
 const FUENTE: String = ""                ## ruta de una fuente propia (vacío = la del tema)
@@ -144,7 +148,15 @@ func _process(delta: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if not activa or not esperar_tecla or fase != "mantiene" or _t < T_TECLA:
+	if not activa:
+		return
+	var pulsa: bool = (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed)
+	if pulsa and not esperar_tecla and T_SALTAR >= 0.0 and _t >= T_SALTAR and (fase == "fundido" or fase == "mantiene"):
+		get_viewport().set_input_as_handled()
+		PlayLog.event("pantalla_muerte", {"fase": "saltada", "a_los": snappedf(_t, 0.01)})
+		_reaparecer()                     # 6/12: saltar la espera (el fundido a negro y la salida se ven igual)
+		return
+	if not esperar_tecla or fase != "mantiene" or _t < T_TECLA:
 		return
 	if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed):
 		get_viewport().set_input_as_handled()

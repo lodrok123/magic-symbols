@@ -46,6 +46,14 @@ var jugador: Node = null
 var consumibles: Consumibles = Consumibles.new()
 var _vida: BarraHud
 var _tinta: BarraHud
+var _aguante_guardia: BarraHud = null          ## 5/12: aguante de la guardia (Guardia.aguante)
+const SEP_GUARDIA_PX: float = 40.0             ## de la fila de la tinta a la barrita de aguante de la guardia
+const ANCHO_GUARDIA_PX: float = 120.0
+const COLOR_GUARDIA: Color = Color(0.62, 0.8, 1.0)
+const COLOR_GUARDIA_BAJA: Color = Color(1.0, 0.55, 0.42)
+var _punto_infusion: ColorRect = null            ## 5/12: punto del color de la infusión de la guardia (Guardia.infusion), mientras dura
+const PUNTO_INFUSION_PX: float = 12.0
+const PUNTO_INFUSION_SEP_PX: float = 8.0
 var _frascos: Frascos
 var _circulo: Circulo
 var _t_aviso: float = 0.0
@@ -86,6 +94,17 @@ func _ready() -> void:
 	_tinta.position = Vector2(X_PX + ANCHO_FRASCOS_PX + SEP_TINTA_PX, y0 + SEP_FILA_PX)
 	_tinta.poner_ancho(ANCHO_PX - ANCHO_FRASCOS_PX - SEP_TINTA_PX)
 	raiz.add_child(_tinta)
+	_aguante_guardia = BarraHud.new()               # 5/12: aguante de la guardia, pequeña y bajo la tinta; solo se ve con la guardia levantada o sin el aguante lleno
+	_aguante_guardia.position = Vector2(X_PX + ANCHO_FRASCOS_PX + SEP_TINTA_PX, y0 + SEP_FILA_PX + SEP_GUARDIA_PX)
+	_aguante_guardia.poner_ancho(ANCHO_GUARDIA_PX)
+	_aguante_guardia.visible = false
+	raiz.add_child(_aguante_guardia)
+	_punto_infusion = ColorRect.new()                # 5/12: el punto del color de la infusión de la guardia, a la derecha de su barrita
+	_punto_infusion.position = _aguante_guardia.position + Vector2(ANCHO_GUARDIA_PX + PUNTO_INFUSION_SEP_PX, 2.0)
+	_punto_infusion.size = Vector2(PUNTO_INFUSION_PX, PUNTO_INFUSION_PX)
+	_punto_infusion.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_punto_infusion.visible = false
+	raiz.add_child(_punto_infusion)
 	_circulo = Circulo.new()
 	_circulo.consumibles = consumibles
 	_circulo.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -158,6 +177,7 @@ func actualizar() -> void:
 	_vida.poner_fraccion(fr)
 	_vida.poner_color(COLOR_VIDA_ALTA if fr > 0.5 else (COLOR_VIDA_MEDIA if fr > 0.25 else COLOR_VIDA_BAJA))
 	_vida.poner_rotulo("Vida %d/%d" % [int(round(v)), int(vmax)])
+	_actualizar_guardia()
 	var t: Tinta = _tinta_jugador()
 	if t == null:
 		return
@@ -177,6 +197,26 @@ func actualizar() -> void:
 		texto += " · %s %d s" % [t.nombre_pigmento(), int(ceil(t.tiempo_pigmento()))]
 	_tinta.poner_rotulo(texto)
 	_frascos.poner(t.frascos, Tinta.FRASCOS_MAX, t.color())
+
+
+## 5/12: la barrita de aguante de la guardia. Solo visible con la guardia levantada, aturdida o sin el aguante lleno. `jugador` puede ser un Node de mentira (sin `guardia`): entonces no se ve.
+func _actualizar_guardia() -> void:
+	if _aguante_guardia == null:
+		return
+	var g: Variant = jugador.get("guardia") if jugador != null else null
+	if not (g is Guardia) or not (g as Guardia).visible_hud():
+		_aguante_guardia.visible = false
+		if _punto_infusion != null:
+			_punto_infusion.visible = false
+		return
+	var gg: Guardia = g as Guardia
+	_aguante_guardia.visible = true
+	if _punto_infusion != null:
+		_punto_infusion.visible = gg.infusion != ""
+		_punto_infusion.color = gg.color_infusion()
+	_aguante_guardia.poner_fraccion(gg.fraccion())
+	_aguante_guardia.poner_color(COLOR_GUARDIA if gg.fraccion() > 0.35 and gg.t_aturdida <= 0.0 else COLOR_GUARDIA_BAJA)
+	_aguante_guardia.poner_rotulo("Guardia rota" if gg.t_aturdida > 0.0 else "Guardia %d" % int(round(gg.aguante)))
 
 
 ## La capacidad amplía la barra hacia la derecha sin mover el origen ni los frascos.

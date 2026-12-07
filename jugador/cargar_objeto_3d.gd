@@ -59,6 +59,9 @@ const RADIO_IMPACTO: float = 1.15        ## u: a quién alcanza el golpe al caer
 const DESPEGUE_ANGULO: float = 0.25      ## fracción del vuelo antes de la cual el suelo no cuenta (sale de la altura de la cabeza)
 const HUNDE_EN_CABEZA: float = 0.08       ## u: lo que la base del objeto baja por debajo de la coronilla cuando lo lleva sobre la cabeza
 const EN_EJE_CABEZA: float = 0.55         ## 0 = justo sobre las manos (en el plano), 1 = justo sobre la coronilla
+## 6/12 (lo lanzado aturde): interruptor y valores de diseño (Pablo los ajusta aquí).
+static var ATURDE_ACTIVO: bool = true     ## false = un objeto lanzado solo hace lo de siempre (daño y empuje)
+static var ATURDE_LANZADO: float = 0.8    ## s de aturdido (`Combate3D.aturdir_pulso`) a quien recibe el impacto de un objeto lanzado. OJO: el golpe ya deja `Combate3D.INTERRUPCION_GOLPE` (0,6 s) sin atacar y le corta el ataque en curso; el aturdimiento añade lo que falte hasta estos segundos, el icono y que no ande
 const GRUPO: StringName = &"cogible"
 const SONIDO_GOLPE: String = "dano"
 const TEMBLOR: float = 0.10
@@ -264,10 +267,20 @@ func accion_pista() -> String:
 	if not activo or jugador == null or not _libre_para_actuar():
 		return ""
 	if estado == Estado.CARGANDO:
-		return "Lanzar"
-	if estado == Estado.LIBRE and candidato() != null and not hay_otra_interaccion():
-		return "Coger"
+		return "Lanzar" + _sufijo_contenido(objeto)
+	if estado == Estado.LIBRE:
+		var cand: Node3D = candidato()
+		if cand != null and not hay_otra_interaccion():
+			return "Coger" + _sufijo_contenido(cand)
 	return ""
+
+
+## 6/12: « (resina)» si el jarrón lleva contenido (JarronCargado), "" si no. La pista pasa de «Coger» a «Coger (resina)».
+func _sufijo_contenido(o: Object) -> String:
+	if o == null or not is_instance_valid(o) or not o.has_method("nombre_contenido"):
+		return ""
+	var n: String = String(o.call("nombre_contenido"))
+	return " (%s)" % n if n != "" else ""
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -574,7 +587,9 @@ func _aterrizar(v: Dictionary, punto: Vector3) -> void:
 		d.y = 0.0
 		if d.length() <= RADIO_IMPACTO and dy <= 1.5:
 			var h0: float = float(e.get("health"))
-			e.recibir_golpe_cuerpo(dir, float(fila["dano"]), float(fila["empuje"]))
+			var golpe: Dictionary = e.recibir_golpe_cuerpo(dir, float(fila["dano"]), float(fila["empuje"]))
+			if not bool(golpe.get("escudo", false)):          # 6/12: si el escudo de frente lo paró, no hay aturdimiento (el escudo aguanta)
+				aturdir_lanzado(e)
 			golpeados += 1
 			vida_antes.append([e, h0])
 	# otros rompibles pegados al impacto: se rompen con el golpe
@@ -607,9 +622,26 @@ func _aterrizar(v: Dictionary, punto: Vector3) -> void:
 	PlayLog.event("cogible_impacto", {"tipo": t, "enemigos": golpeados, "rompio": rompio, "distancia": ultimo["distancia"]})
 
 
-## Rompe `o` en `punto` (el botín y el polvo los pone su propio romper).
-func _romper(o: Node3D, punto: Vector3) -> void:
+## 6/12: ¿puede aturdirse `e` con un objeto lanzado? No el elemental (pesa demasiado: su `_ia` anula el aturdimiento salvo el de la barrera) ni el gólem (su golpe F ya «nunca lo mueve ni le corta el golpe»).
+## El jefe del bosque (`ElementalJefe`) es un elemental; Coca no es un Combate3D y no llega aquí.
+static func puede_aturdir(e: Combate3D) -> bool:
+	return ATURDE_ACTIVO and ATURDE_LANZADO > 0.0 and not e.muerto and not e.elemental and not (e is Golem3D)
+
+
+## 6/12: el objeto lanzado aturde `ATURDE_LANZADO` s a quien acierta (además de su daño y su empuje). `recibir_golpe_cuerpo` ya le había cortado el ataque, el aviso y la carga; el aturdimiento
+## (`aturdir_pulso`) los mantiene cortados y lo deja sin andar. Devuelve si lo aturdió.
+func aturdir_lanzado(e: Combate3D) -> bool:
+	if not puede_aturdir(e):
+		return false
+	e.aturdir_pulso(ATURDE_LANZADO)
+	return true
+
+
+## Rompe `o` en `punto` (el botín y el polvo los pone su propio romper). `causa` (6/12) la lee el jarrón cargado: «lanzado» (cayó o chocó) o «en_brazos» (se le cayó a la jugadora).
+func _romper(o: Node3D, punto: Vector3, causa: String = "lanzado") -> void:
 	o.scale = Vector3.ONE
+	if o is Rompible3D:
+		(o as Rompible3D).causa = causa
 	if o.has_method("romper_lanzado"):
 		o.call("romper_lanzado", punto)
 	else:
@@ -639,7 +671,7 @@ func _romper_o_soltar(punto: Vector3, romper: bool) -> void:
 		return
 	var rompe: bool = romper and bool(datos.get("rompe", false))
 	if rompe:
-		_romper(objeto, punto)
+		_romper(objeto, punto, "en_brazos")
 	else:
 		var c: Vector2i = _casilla_para_soltar()
 		_dejar(objeto, Terreno3D.centro_de(c, Terreno3D.y_pies(c)) if c.x >= 0 else punto)
@@ -710,6 +742,7 @@ func _fase_coger() -> void:
 	_colocar_objeto()
 	if _t >= fondo and not _agarrado:
 		_agarrado = true
+		_sonar_manos("coger_agarre")         # 6/12 revisión SFX N07: el agarre, cuando las manos llegan al objeto
 		ultimo = {"accion": "coger", "tipo": tipo, "t_fondo": snappedf(_t, 0.001)}
 	if pequeno and _t >= _t_suelta and objeto != null:
 		# objeto ligero: sale de la mano derecha en el instante medido del clip `coger_lanzar`, hacia donde mira, y la jugadora acaba el gesto (remate)
@@ -726,12 +759,23 @@ func _fase_coger() -> void:
 		PlayLog.event("cogible_cargando", {"tipo": tipo})
 
 
+## 6/12 revisión SFX N07: los cogibles que suenan al cogerlos y al apoyarlos (caja, jarrón y barril pequeño; la piedra es una fila de reserva).
+const TIPOS_CON_SONIDO_MANOS: Array = ["jarron", "caja", "barril_pequeno"]
+
+
+## Suena `clave` en el objeto que se coge o se apoya (si es de los que suenan). Una vez por hito: lo llaman el agarre y el apoyo.
+func _sonar_manos(clave: String) -> void:
+	if objeto != null and is_instance_valid(objeto) and TIPOS_CON_SONIDO_MANOS.has(tipo):
+		Sfx.play(objeto, clave)
+
+
 func _fase_soltar() -> void:
 	var k: float = clampf(_t / _t_soltar, 0.0, 1.0)
 	_poner_pose("alzado", "bajo", smoothstep(0.0, 1.0, k), 1.0 if k < 0.7 else clampf((1.0 - k) / 0.3, 0.0, 1.0), 1.0 - k)
 	_colocar_objeto()
 	if _t >= _t_soltar:
 		_dejar(objeto, _pos_soltar)
+		_sonar_manos("coger_apoyo")          # 6/12 revisión SFX N07: el apoyo, cuando toca el suelo
 		ultimo = {"accion": "soltar", "tipo": tipo, "punto": _pos_soltar, "celda": Terreno3D.celda_de(_pos_soltar)}
 		soltado.emit(tipo, _pos_soltar)
 		PlayLog.event("cogible_soltar", {"tipo": tipo})
@@ -776,7 +820,8 @@ func _escala() -> float:
 
 
 func _al_actualizar_esqueleto() -> void:
-	if _sk == null or not is_instance_valid(_sk) or _hueso_izq < 0 or _hueso_der < 0:
+	# Durante un cambio de mapa el esqueleto puede emitir una última vez fuera del árbol.
+	if not is_inside_tree() or _sk == null or not is_instance_valid(_sk) or not _sk.is_inside_tree() or _hueso_izq < 0 or _hueso_der < 0:
 		return
 	mano_izq = _sk.global_transform * _sk.get_bone_global_pose(_hueso_izq).origin
 	mano_der = _sk.global_transform * _sk.get_bone_global_pose(_hueso_der).origin

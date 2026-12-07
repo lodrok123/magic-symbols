@@ -168,6 +168,7 @@ func caer_panal() -> Array:
 		return []
 	var fila: Dictionary = Botin.fila_reactivo("colmena", "viento")
 	soltado = Botin.desde_texto(String(fila.get("botin", "panal:1-2")))
+	Sfx.play(self, "panal_cae")      # 6/12 revisión SFX H15: un desprendimiento seco al caer (solo con viento; recargar no pasa por aquí)
 	_dejar_vacia(true)
 	if nivel != "":
 		Flags.i().poner(flag(), "caida")

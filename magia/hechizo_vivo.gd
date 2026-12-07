@@ -612,6 +612,8 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		"fraccion": 1.0, "tocados": ya_tocados, "golpes": golpes_camino.duplicate()}
 	_golpes_del_camino(ctx)
 	_materia_haz(ctx)
+	if not seco and elemento == "tierra" and lanz != null:
+		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
 	if is_inside_tree() and not seco:
 		SonidoPersistencia3D.temporal(self, elemento, origen, vida_vfx, linaje)
 		_despues(vida_vfx, func() -> void: pass)         # el HechizoVivo vive lo que se ve el haz: el dibujo cuelga de él y, si se va antes, se apaga a los 0,5 s (VfxElemento3D._soltar)

@@ -100,6 +100,26 @@ static func celda_de_plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) 
 	return Terreno3D.celda_de((lanzador.jugador as Node3D).global_position)
 
 
+## 6/12/2026 (Pablo, playtest de las salas combinadas: «revisar por qué suelo + tierra no genera el suelo, es necesario flecha + suelo»; referencia: Mystralia O14, la BASE del hechizo de suelo
+## «lanza un copo corto y nace UNA losa donde cae»): tierra + suelo SIN flecha pone su suelo en la casilla de DELANTE (hacia donde se apunta), no a los pies: una losa si es vacío, una capa de tierra si es
+## suelo firme. Si delante no cabe (pared, agua, otra altura, ya hay losa), se queda a los pies como desde el 28/11. Con flecha sigue siendo el tramo; con posición, la casilla apuntada. Solo la tierra.
+static func celda_base(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Vector2i:
+	var pies: Vector2i = celda_de_plantar(lanzador, h, origen)
+	if lanzador == null or h == null or h.elemento != "tierra" or not h.suelo or es_tramo(h) or h.glifos.has("posicion"):
+		return pies
+	if Vector2(dir.x, dir.z).length() < 0.001:
+		return pies
+	var c: Vector2i = pies + paso_de(dir)
+	if not Terreno3D.en_mapa(c) or Terreno3D.plataformas_tierra.has(c):
+		return pies
+	var caso_: int = decidir("tierra", c)
+	if caso_ == Caso.PLATAFORMA_TIERRA:
+		return c
+	if caso_ == Caso.CAPA_TIERRA and not Terreno3D.bloqueada(c) and is_equal_approx(Terreno3D.y_pies(c), Terreno3D.y_pies(pies)):
+		return c
+	return pies
+
+
 ## ¿Es tierra + suelo + flecha (el tramo de suelo pisable en una dirección)?
 static func es_tramo(h: Hechizo) -> bool:
 	return h != null and h.suelo and h.elemento == "tierra" and h.glifos.has("flecha")
@@ -192,7 +212,7 @@ static func tapa_vecina(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: 
 
 ## Por qué NO se puede plantar `h` (""= se puede). Se pregunta antes de cobrar tinta y recarga (`Lanzador3D.rechazo_de_construccion`). `origen` es el punto apuntado (solo cuenta con `posicion`); `dir`, hacia dónde se tiende un tramo.
 static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3 = Vector3.ZERO) -> String:
-	var c: Vector2i = celda_de_plantar(lanzador, h, origen)
+	var c: Vector2i = celda_base(lanzador, h, origen, dir)
 	if not Terreno3D.en_mapa(c):
 		return "fuera del mapa"
 	if es_tramo(h):
@@ -216,7 +236,7 @@ static func rechazo(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 
 ## Planta `h` en la casilla de la jugadora (o la apuntada, con posición); tierra + flecha tiende un tramo. Devuelve las casillas que ocupa o 0 si no se pudo (ver `rechazo`).
 static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3 = Vector3.ZERO) -> int:
-	var c: Vector2i = celda_de_plantar(lanzador, h, origen)
+	var c: Vector2i = celda_base(lanzador, h, origen, dir)
 	var motivo: String = rechazo(lanzador, h, origen, dir)
 	if motivo != "":
 		PlayLog.event("suelo_rechazado", {"elemento": h.elemento, "celda": [c.x, c.y], "motivo": motivo})

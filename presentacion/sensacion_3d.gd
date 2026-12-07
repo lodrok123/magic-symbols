@@ -45,12 +45,29 @@ static var T_RETROCESO_CAM: float = 0.12
 # --- al no poder ---
 static var T_TEMBLOR_PAGINA: float = 0.3
 static var T_CURSOR_NO: float = 0.25
+## 7/12 (gamefeel tanda 2, 3.1): `no_puedes` ya NO suena por su cuenta: el lanzador suena `sello_no` (validado en la revisión SFX, S03) y basta UN fallo. true = vuelve el `no_puedes` de antes (dos sonidos a la vez).
+static var SONIDO_NO_PUEDES_PROPIO: bool = false
+## 7/12 (gamefeel tanda 2, 4.4): s (de reloj real) tras una reacción grande durante los que otra no lanza rótulo, hitstop, temblor ni zoom. 0 = sin veda (como antes).
+static var VEDA_REACCION: float = 0.3
+static var _reaccion_ultima_ms: int = -1
 # --- golpes a enemigos ---
 static var DANO_HITSTOP_MAX: float = 40.0      ## con este daño (o más) el hitstop es el máximo (Combate3D.HITSTOP_DEBIL); con 0, el mínimo (Combate3D.HITSTOP)
 static var HITSTOP_COMPARTIDO: float = 0.6     ## la jugadora se congela esta fracción del hitstop del enemigo
 ## 1/11 (tarea D): has acertado su debilidad → un destello blanco de pantalla de UN fotograma (y el sonido `ping_debil`); con veda para que un área que da a cuatro débiles no parpadee cuatro veces.
 static var ALFA_FLASH_DEBIL: float = 0.18      ## opacidad del blanco (0 = sin flash)
 static var VEDA_FLASH_DEBIL: float = 0.12      ## s (de reloj) entre un flash y el siguiente
+## 6/12 (revisión SFX, R01, Pablo: «el mismo impacto del elemento, enfatizado»): al acertar la debilidad ya NO suena el ping aparte; el impacto elemental del hechizo que la acierta
+## (el «<elemento>_impacto» que pide `Lanzador3D._sonar_fase_v2` en ese mismo fotograma) suena DB_IMPACTO_DEBIL dB más fuerte. Una sola voz reforzada, nunca dos impactos.
+static var DB_IMPACTO_DEBIL: float = 3.0
+static var PING_DEBIL_SEPARADO: bool = false   ## true = vuelve el ping «ping_debil» de antes (y el impacto no se refuerza)
+static var _debil_pendiente: bool = false
+static var _debil_fis: int = -1
+static var _debil_proc: int = -1
+static var ultimo_impacto_reforzado: Dictionary = {}   ## para las pruebas: {nombre, db_extra}
+## 6/12 (revisión SFX, S19 A): la capa común «lanzar_salida» bajo el sonido del elemento queda RETIRADA (el sonido de cada elemento se conserva). true = vuelve.
+static var CAPA_SALIDA_COMUN: bool = false
+## 6/12 (revisión SFX, S23 A): la capa rítmica «combate_loop» queda RETIRADA (el combate suena con lo físico). true = vuelve.
+static var CAPA_COMBATE_LOOP: bool = false
 # --- daño recibido ---
 static var T_VINETA: float = 0.22
 static var ALFA_VINETA: float = 0.5
@@ -162,6 +179,7 @@ static var adelanto_actual: Vector3 = Vector3.ZERO   ## lo que la maqueta suma a
 # --- LOTE 4 · andar con arranque y frenada ---
 static var ACEL_SUELO: float = 12.0            ## u/s² al arrancar (andar 1,6 u/s: 0,13 s; correr 3: 0,25 s). 0 = instantáneo, como antes. Con 25 (4 fotogramas) no se notaba
 static var FRENO_SUELO: float = 30.0           ## u/s² al soltar las teclas (de 1,6 u/s se para en 0,053 s y 0,04 u)
+static var FRENO_AL_GIRAR: bool = true         ## 6/12 (tanda 1): al cambiar de rumbo, lo que va de lado o en contra se frena con FRENO_SUELO (false = todo con ACEL_SUELO, como antes)
 # --- LOTE 4 · el proyectil contra el mundo ---
 static var TEMBLOR_MUNDO: float = 0.12         ## temblor al parar contra pared, bloque o barrera (× el tamaño del hechizo; el suelo, la mitad)
 static var ESTRELLA_MUNDO: float = 0.8         ## tamaño de la estrella de impacto (× la de golpe)
@@ -177,6 +195,7 @@ static var cuenta: Dictionary = {"disparo": 0, "no_puedes": 0, "dano": 0, "zoom"
 ## C2/C3: el temblor de cámara de los golpes se pide con `temblor_golpe` y se aplica UNA vez en el fotograma siguiente con el mayor valor pedido.
 static var ultimo_temblor: float = 0.0         ## la intensidad del último temblor de golpe aplicado (para las pruebas)
 static var _temblor_pendiente: float = 0.0
+static var _temblor_dir: Vector3 = Vector3.ZERO      ## 7/12: dirección del golpe más fuerte pedido este fotograma
 static var _temblor_fx: Vfx3D = null
 static var _temblor_programado: bool = false
 static var _capa_flash_debil: CanvasLayer = null
@@ -240,7 +259,8 @@ static func disparo(lanz: Lanzador3D, elemento: String, dir: Vector3, mano: Vect
 	var fx: Variant = lanz.get("fx")
 	if fx is Vfx3D and is_instance_valid(fx):
 		(fx as Vfx3D).golpe_estrella(mano, elemento, DESTELLO_MANO, T_DESTELLO_MANO)
-	Sfx.play(lanz, "lanzar_salida")
+	if CAPA_SALIDA_COMUN:
+		Sfx.play(lanz, "lanzar_salida")      # 6/12: S19 A, retirada por defecto
 
 
 ## Golpe de zoom de la cámara activa: se acerca `k` (fracción) y vuelve en `t` s. Ortográfica: `size`; en perspectiva: `fov`. Como el temblor de Vfx3D, un golpe nuevo
@@ -425,12 +445,16 @@ class _VigilaRetroceso extends Node:
 
 ## Tarea C2/C3 (1/11): el temblor de cámara de un golpe a un enemigo. No tiembla en el acto: se guarda el MAYOR valor pedido en este fotograma y se aplica una sola vez al siguiente
 ## (`process_frame`), así un área que golpea a cinco no suma cinco temblores ni gana el último sino el más fuerte. Con `ACTIVA` = false, como siempre: en el acto y con lo que se pida.
-static func temblor_golpe(fx: Vfx3D, intensidad: float) -> void:
+## 7/12 (gamefeel tanda 2, 4.3): `direccion` (opcional, del mundo) es hacia donde va el golpe; el temblor que se aplica es el del golpe MÁS FUERTE y lleva SU dirección. `Vfx3D.temblor`
+## se encarga además de no cortar un temblor más fuerte que ya esté en marcha y de decaer.
+static func temblor_golpe(fx: Vfx3D, intensidad: float, direccion: Vector3 = Vector3.ZERO) -> void:
 	if fx == null or not is_instance_valid(fx) or not fx.is_inside_tree() or intensidad <= 0.0:
 		return
 	if not ACTIVA:
-		fx.temblor(intensidad)
+		fx.temblor(intensidad, direccion)
 		return
+	if intensidad >= _temblor_pendiente:
+		_temblor_dir = direccion
 	_temblor_pendiente = maxf(_temblor_pendiente, intensidad)
 	_temblor_fx = fx
 	if _temblor_programado:
@@ -445,10 +469,12 @@ static func _aplicar_temblor_pendiente() -> void:
 	_temblor_pendiente = 0.0
 	var fx: Vfx3D = _temblor_fx
 	_temblor_fx = null
+	var dir: Vector3 = _temblor_dir
+	_temblor_dir = Vector3.ZERO
 	if k > 0.0 and fx != null and is_instance_valid(fx) and fx.is_inside_tree():
 		ultimo_temblor = k
 		cuenta["temblor_golpe"] = int(cuenta["temblor_golpe"]) + 1
-		fx.temblor(k)
+		fx.temblor(k, dir)
 
 
 ## Tarea D (1/11): `e` ha recibido un golpe de su elemento débil. Suena `ping_debil` (siempre: los sonidos no dependen de ACTIVA; la veda de `Sfx` es de 70 ms por nombre, así que cuatro
@@ -457,7 +483,12 @@ static func ping_debil(e: Node3D) -> void:
 	if e == null or not e.is_inside_tree():
 		return
 	cuenta["ping_debil"] = int(cuenta["ping_debil"]) + 1
-	Sfx.play(e, "ping_debil")
+	if PING_DEBIL_SEPARADO:
+		Sfx.play(e, "ping_debil")
+	else:
+		_debil_pendiente = true                     # R01: el impacto elemental de este fotograma sonará reforzado (`db_impacto_debil`)
+		_debil_fis = Engine.get_physics_frames()
+		_debil_proc = Engine.get_process_frames()
 	if not ACTIVA or ALFA_FLASH_DEBIL <= 0.0:
 		return
 	var ahora: int = Time.get_ticks_msec()
@@ -487,6 +518,25 @@ static func ping_debil(e: Node3D) -> void:
 	e.get_tree().process_frame.connect(ocultar, CONNECT_ONE_SHOT)
 
 
+## R01 (6/12): los dB de más del impacto elemental que se va a pedir ahora. Si en este mismo fotograma se acertó una debilidad (`ping_debil`), DB_IMPACTO_DEBIL y la marca se gasta
+## (un hechizo que da a cuatro débiles refuerza UN impacto); si no, 0. Lo pregunta `Lanzador3D._sonar_fase_v2` en la fase «impacto». En los hechizos cuyo impacto suena antes del
+## golpe (al materializarse un volumen) no hay nada que reforzar todavía: suenan normal.
+static func db_impacto_debil() -> float:
+	if not _debil_pendiente:
+		return 0.0
+	_debil_pendiente = false
+	if _debil_fis != Engine.get_physics_frames() or _debil_proc != Engine.get_process_frames():
+		return 0.0
+	return DB_IMPACTO_DEBIL
+
+
+## Como `Sfx.play_en`, con `db_extra` dB de más SOLO en este disparo (y lo anota para las pruebas).
+static func play_en_reforzado(origen: Node, nombre: String, pos: Vector3, tono: float, db_extra: float) -> void:
+	Sfx.play_en(origen, nombre, pos, tono, db_extra)
+	if db_extra != 0.0:
+		ultimo_impacto_reforzado = {"nombre": nombre, "db_extra": db_extra}
+
+
 ## Tarea D: `e` ha recibido un golpe de un elemento al que resiste: un golpe grave y apagado, sin flash.
 static func golpe_sordo(e: Node3D) -> void:
 	if e == null or not e.is_inside_tree():
@@ -502,7 +552,8 @@ static func no_puedes(lanz: Lanzador3D, indice: int = -1) -> void:
 	cuenta["no_puedes"] = int(cuenta["no_puedes"]) + 1
 	if not ACTIVA:
 		return
-	Sfx.play(lanz, "no_puedes")
+	if SONIDO_NO_PUEDES_PROPIO:
+		Sfx.play(lanz, "no_puedes")      # 7/12 (gamefeel tanda 2): antes sonaba siempre y se sumaba al `sello_no` del lanzador (dos fallos a la vez)
 	var hud: Variant = lanz.get("_page_hud")
 	if indice >= 0 and hud is Control and is_instance_valid(hud) and (hud as Control).has_method("temblar"):
 		(hud as Control).call("temblar", indice, T_TEMBLOR_PAGINA)
@@ -825,6 +876,13 @@ static func camara_lenta(en: Node) -> void:
 static func reaccion_grande(e: Node3D, texto: String, color: Color, pos: Vector3) -> bool:
 	if not ACTIVA or e == null or not e.is_inside_tree():
 		return false
+	# 7/12 (gamefeel tanda 2, 4.4): veda. Un área que moja a cinco enemigos pedía cinco rótulos, cinco hitstops y cinco zooms: dentro de VEDA_REACCION s de la anterior no se repite
+	# (devuelve true: la reacción SÍ se ha tratado, quien llama no pone su texto pequeño). Reloj real: el hitstop del mundo baja el time_scale.
+	var ahora: int = Time.get_ticks_msec()
+	if VEDA_REACCION > 0.0 and _reaccion_ultima_ms >= 0 and float(ahora - _reaccion_ultima_ms) < VEDA_REACCION * 1000.0:
+		cuenta["reaccion_vedada"] = int(cuenta.get("reaccion_vedada", 0)) + 1
+		return true
+	_reaccion_ultima_ms = ahora
 	cuenta["reaccion"] = int(cuenta["reaccion"]) + 1
 	var mundo: Variant = e.get("mundo")
 	var en: Node = mundo as Node if mundo is Node else e.get_parent()
@@ -1019,12 +1077,13 @@ class DirectorSensacion extends Node:
 		var meta: float = 1.0 if en_combate else 0.0
 		var t: float = Sensacion3D.T_SUBE_MUSICA if en_combate else Sensacion3D.T_BAJA_MUSICA
 		volumen = move_toward(volumen, meta, dr / maxf(t, 0.01))
-		if volumen > 0.0 and _musica == null:
+		if volumen > 0.0 and _musica == null and Sensacion3D.CAPA_COMBATE_LOOP:      # 6/12: S23 A, la capa rítmica queda retirada por defecto
 			var flujo: AudioStream = Sfx.flujo_en_bucle("combate_loop")
 			if flujo == null:
 				return
 			_musica = AudioStreamPlayer.new()
 			_musica.name = "MusicaCombate"
+			_musica.bus = &"Mundo"        # 7/12 (mezcla A): antes iba a Master y el menú no la bajaba
 			_musica.stream = flujo
 			_musica.process_mode = Node.PROCESS_MODE_ALWAYS
 			add_child(_musica)
@@ -1123,8 +1182,16 @@ static func recarga_lista(j: Node3D, pagina: int) -> void:
 static func velocidad_suelo(v: Vector3, objetivo: Vector3, delta: float) -> Vector3:
 	if not ACTIVA or ACEL_SUELO <= 0.0:
 		return objetivo
-	var tasa: float = ACEL_SUELO if objetivo != Vector3.ZERO else maxf(FRENO_SUELO, 0.01)
-	return v.move_toward(objetivo, tasa * delta)
+	if objetivo == Vector3.ZERO:
+		return v.move_toward(objetivo, maxf(FRENO_SUELO, 0.01) * delta)
+	if not FRENO_AL_GIRAR:
+		return v.move_toward(objetivo, ACEL_SUELO * delta)
+	# 6/12 (tanda 1): la parte de la velocidad que YA va hacia donde piden las teclas acelera con ACEL_SUELO; el resto (lo que va de lado o en contra) se frena con
+	# FRENO_SUELO. En línea recta es la misma cuenta de siempre; al dar media vuelta ya no patina (corriendo: de 0,50 s a 0,32 s medidos; un giro de 90° pierde la velocidad lateral en 0,1 s).
+	var d: Vector3 = objetivo.normalized()
+	var a_favor: Vector3 = d * maxf(v.dot(d), 0.0)
+	var resto: Vector3 = (v - a_favor).move_toward(Vector3.ZERO, maxf(FRENO_SUELO, 0.01) * delta)
+	return a_favor.move_toward(objetivo, ACEL_SUELO * delta) + resto
 
 
 ## ¿Está apuntando (1/2/3 mantenida o el arrastre)? Lee el Lanzador de la jugadora.
@@ -1289,7 +1356,7 @@ class AroCarga extends MeshInstance3D:
 ## Dónde va la punta de la flecha del aviso `a` en una pantalla de `tam` (dentro del rectángulo `dentro`), o null si no lleva flecha: su enemigo se
 ## ve, o está a más de RADIO_FLECHA de ella (`desde`). Se apunta al ENEMIGO (el dueño), no al centro del aviso: es él quien no se ve.
 static func punta_flecha(cam: Camera3D, tam: Vector2, dentro: Rect2, a: AvisoAtaque3D, desde: Vector3) -> Variant:
-	var p: Vector3 = (a.dueno as Node3D).global_position if a.dueno is Node3D and is_instance_valid(a.dueno) else a.centro
+	var p: Vector3 = (a.dueno as Node3D).global_position if is_instance_valid(a.dueno) and a.dueno is Node3D else a.centro      # 6/12: primero si sigue vivo («is» con un liberado da error)
 	if p.distance_to(desde) > RADIO_FLECHA:
 		return null
 	var detras: bool = cam.is_position_behind(p)

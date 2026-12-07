@@ -454,6 +454,8 @@ func al_morir(a: AnimaCompana3D) -> void:
 		_programadas += 1
 		var nueva: AnimaCompana3D = _nueva_anima(false)
 		if nueva != null:
+			nueva.es_reposicion = true                        # 6/12: media cuota de recogibles y fuera de la red de seguridad de la vida (no se puede cultivar)
+			nueva.cuota_botin = AnimaCompana3D.REPOSICION_CUOTA
 			nueva.esperar_fuera()
 			animas.append(nueva)
 			_reponer.append({"t": T_REPONER, "anima": nueva})

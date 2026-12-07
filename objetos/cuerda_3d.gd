@@ -322,8 +322,11 @@ func _escarchar() -> void:
 
 
 func _romper() -> void:
+	if estado == EstadoCuerda.ROTA:
+		return
 	estado = EstadoCuerda.ROTA
 	rota_ya = true
+	Sfx.play(self, "cuerda_rompe")      # 6/12 revisión SFX H07: tensión + corte, una vez al pasar a ROTA (el crepitar lo pone la presentación)
 	is_lit = false
 	_quitar_luz()
 	if _combustion != null: _combustion.consumir()

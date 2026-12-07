@@ -80,13 +80,24 @@ const QUEMADA_DANO: float = 2.0              ## por tic de la quemada
 const QUEMADA_TICK: float = 0.5
 const ELECTRIFICADA_DANO: float = 2.0        ## por descarga del suelo electrificado que pisa
 const ELECTRIFICADA_TICK: float = 1.0        ## s entre descargas (la primera, al pisarlo); 1 s y no 0,5 porque cada una la aturde 0,6 s y mas seguidas la dejarian sin moverse
-const TIEMPO_REAPARECER: float = 2.2
+const TIEMPO_REAPARECER: float = 1.5         ## 6/12 (tanda 1): 2,2 → 1,5, a la par de la pantalla de muerte (1,45 s)
 const T_GOLPE: float = 0.35
 const T_LANZAR: float = 0.9
 ## --- 6.6 Voltereta: ≤ 1 casilla, colisiona paso a paso, sin daño mientras dura, reutilización larga ---
 ## 6/11 (bloque A4, valor de partida): la recarga baja de 4 s a 1,5 s: con 4 s la esquiva no se podía usar como parte del combate (un enemigo la gastaba y tocaba comérselo todo).
 const TIEMPO_VOLTERETA: float = 1.5          ## segundos hasta poder repetirla
 const DIST_VOLTERETA: float = 1.0            ## casillas
+## 6/12 (auditoría de gamefeel, tanda 1; `static var` para afinarlas en vivo, como las de Sensacion3D):
+##   · la voltereta duraba lo que su clip (0,91 s en la jugadora): 1 casilla a 2,5 u/s, MÁS LENTA que correr (3,0). Ahora dura DUR_VOLTERETA s y el clip se acelera
+##     lo que haga falta para caber (0 = la duración del clip, como antes). 0,5 s → 4,6 u/s.
+##   · INV_VOLTERETA: fracción de la voltereta sin daño (1 = toda, como antes).
+static var DUR_VOLTERETA: float = 0.5
+static var INV_VOLTERETA: float = 1.0
+## 6/12 (tanda 1; es el punto 2.1 de PLAN_GAMEFEEL_2026-11-22): con el hechizo YA FUERA (`fase_accion()` = lanzar/recuperacion), el resto del clip de lanzar se puede cortar:
+## rodar y subir la guardia lo cortan al instante; andar, pasados T_COLA_LANZAR s (para que se vea el remate del gesto si solo se mantiene una tecla de moverse).
+## Un haz sostenido NO se corta (el gesto dura lo que el haz). Antes de que salga el hechizo no se cancela nada (pendiente de decisión de Pablo).
+static var LIBRE_TRAS_LANZAR: bool = true
+static var T_COLA_LANZAR: float = 0.10
 ## --- 6.7 Beber poción: bloqueado mientras bebe; cura al terminar; un golpe la interrumpe ---
 const T_BEBER: float = 1.5
 const CURA_POCION: float = 40.0
@@ -124,6 +135,8 @@ var pj: Pj3D = null
 var mundo: Node3D = null
 var lanz: Lanzador3D = null
 var tinta: Tinta = Tinta.new()               ## el maná (15/10): lo gasta el Lanzador3D al soltar, lo pinta `_actualizar_hud`
+## 5/12 (decisión de Pablo): la GUARDIA, la cúpula que se sostiene con el botón derecho o C (jugador/guardia.gd). La crea `_process` la primera vez (así vale también en las escenas que no pasan por `montar`).
+var guardia: Guardia = null
 
 var vida: float = 100.0
 var muerto: bool = false
@@ -141,6 +154,9 @@ var _mirada: Vector3 = Vector3(0, 0, 1)
 var _empuje: Vector3 = Vector3.ZERO
 var _t_lanzar: float = 0.0
 var _lanzando: bool = false
+var _lanzar_sostenido: bool = false          ## 6/12: el clip de lanzar en curso sostiene un haz (no se corta con LIBRE_TRAS_LANZAR)
+var _t_cola_lanzar: float = 0.0              ## 6/12: s que lleva en la recuperación del lanzamiento (hechizo ya fuera)
+var _roll_acelerado: bool = false            ## 6/12: la voltereta en curso lleva el clip acelerado (DUR_VOLTERETA); al acabar vuelve a 1
 var _t_golpe: float = 0.0
 var _t_inv: float = 0.0
 ## 6/11 (Pablo, «El elemental»): ENRAIZADA. Las raíces del elemental de bosque la sujetan `_t_enraizada` s: no anda, no corre, no salta, no rueda y no la empuja nada; SÍ puede lanzar hechizos
@@ -269,9 +285,9 @@ static func montar(p_mundo: Node3D) -> Jugador3D:
 	j.vida = Estado.i().vida_max
 	p_mundo.add_child(j)
 	p_mundo.set("externo", true)
-	var guardia := GuardiaTiempo.new()          # 13/11: tope a la cámara lenta que se queda puesta (ver guardia_tiempo.gd)
-	guardia.name = "GuardiaTiempo"
-	p_mundo.add_child(guardia)
+	var guardia_t := GuardiaTiempo.new()        # 13/11: tope a la cámara lenta que se queda puesta (ver guardia_tiempo.gd)
+	guardia_t.name = "GuardiaTiempo"
+	p_mundo.add_child(guardia_t)
 	var ez: EstadoZona3D = p_mundo.get_node_or_null("EstadoZona3D") as EstadoZona3D
 	if ez == null:
 		ez = EstadoZona3D.montar(p_mundo)      # F4: los estados de zona del mapa (`; zona … estado=calor`)
@@ -342,12 +358,44 @@ func ocupada_un_momento() -> bool:
 	return not muerto and (_t_roll > 0.0 or _t_pegar > 0.0 or _t_golpe > 0.0 or _lanzando or _t_hitstop > 0.0)
 
 
+## 6/12 (tanda 1): ¿está en la COLA del lanzamiento, con el hechizo ya fuera y solo el remate del clip por delante? Entonces rodar, la guardia y andar la cortan.
+func recuperando_lanzar() -> bool:
+	return LIBRE_TRAS_LANZAR and _lanzando and not _lanzar_sostenido and not muerto and (lanz == null or (not lanz.conjurando and not lanz.modo_lanzar))
+
+
+## 6/12 (tanda 1, decisión de Pablo): ¿hay un conjuro en marcha (hechizo aún sin salir) que la voltereta puede cancelar? (`Lanzador3D.cancelar_conjuro` devuelve tinta y recarga).
+func conjuro_cancelable() -> bool:
+	return Lanzador3D.CANCELA_CONJURO and _lanzando and not _lanzar_sostenido and not muerto and lanz != null and lanz.conjurando
+
+
+## 6/12 (tanda 1): corta el clip de lanzar (lo mismo que hace `_process` cuando el clip acaba solo).
+func cortar_lanzar() -> void:
+	if not _lanzando:
+		return
+	_t_lanzar = 0.0
+	_lanzando = false
+	_lanzar_sostenido = false
+	_t_cola_lanzar = 0.0
+	pj.soltar_lanzar()
+	PlayLog.event("lanzar_cortado", {})
+
+
 func lleva_carga() -> bool:                    ## 4/11: con un objeto en las manos no se corre, salta, rueda, golpea ni lanza hechizos
 	return carga != null and carga.ocupa_manos()
 
 
+## 5/12 (guardia): ¿tiene la guardia levantada? (con ella no se lanza, golpea, corre, salta ni bebe).
+func guardia_alzada() -> bool:
+	return guardia != null and guardia.levantada
+
+
+## 5/12 (guardia): ¿está ATURDIDA (le han roto la guardia)? Sin moverse, sin lanzar, sin rodar, sin guardia; vulnerable.
+func esta_aturdida() -> bool:
+	return guardia != null and guardia.t_aturdida > 0.0 and not muerto
+
+
 func puede_lanzar() -> bool:
-	return not muerto and not lleva_carga() and not nadando and en_suelo and mundo.get("_velo") == null and (_t_roll <= 0.0 or TiempoBruja.activa()) and _t_beber <= 0.0 and _t_gesto <= 0.0 and _t_pegar <= 0.0
+	return not muerto and not guardia_alzada() and not esta_aturdida() and not lleva_carga() and not nadando and en_suelo and mundo.get("_velo") == null and (_t_roll <= 0.0 or TiempoBruja.activa()) and _t_beber <= 0.0 and _t_gesto <= 0.0 and _t_pegar <= 0.0
 
 
 func bloquear(b: bool) -> void:
@@ -412,6 +460,8 @@ func mirada() -> Vector3:
 func lanzar_clip(elemento: String, forma: String, punto: String = "", sostener: float = -1.0, conjuro_ual: bool = false) -> void:
 	pj.mirar(_mirada, 1.0)
 	_conjuro_ual = false
+	_lanzar_sostenido = sostener >= 0.0           # 6/12: un haz sostiene el gesto; su cola no se corta
+	_t_cola_lanzar = 0.0
 	if conjuro_ual and pj.tiene_conjuro_ual():
 		# 25/11 (flecha + fuego): soltar y salir del conjuro UAL; vuelve a idle al acabar (soltar_lanzar), como los casts de siempre.
 		_t_lanzar = clampf(pj.lanzar_conjuro(elemento), 0.4, 2.5)
@@ -457,6 +507,7 @@ func nivel_actual() -> int:
 func envenenar(dps: float, segundos: float) -> void:
 	if muerto or inmune_a("veneno"):
 		return
+	_sonar_veneno_entra()
 	_veneno_dps = maxf(_veneno_dps if _veneno_t > 0.0 else 0.0, dps)
 	_veneno_t = maxf(_veneno_t, segundos)
 	_veneno_tick = minf(_veneno_tick, TICK_VENENO) if _veneno_tick > 0.0 else TICK_VENENO
@@ -467,6 +518,7 @@ func envenenar(dps: float, segundos: float) -> void:
 func envenenar_pila() -> int:
 	if muerto or inmune_a("veneno"):
 		return 0
+	_sonar_veneno_entra()
 	if _pilas_veneno.size() < PILA_VENENO_MAX:
 		_pilas_veneno.append(PILA_VENENO_S)
 	else:
@@ -485,6 +537,17 @@ func pilas_veneno() -> int:
 	return _pilas_veneno.size()
 
 
+## 6/12 (revisión SFX, P06 B): «veneno_entra» SOLO al pasar de sana a envenenada (ni por tic de daño ni por pila nueva). Se llama antes de añadir el veneno.
+static var SONIDO_VENENO_ENTRA: String = "veneno_entra"
+## P07 B: «veneno_lavado» una vez cuando `lavar_veneno` quita algo (devuelve true).
+static var SONIDO_VENENO_LAVADO: String = "veneno_lavado"
+
+
+func _sonar_veneno_entra() -> void:
+	if SONIDO_VENENO_ENTRA != "" and _veneno_t <= 0.0 and _pilas_veneno.is_empty():
+		Sfx.play(self, SONIDO_VENENO_ENTRA)
+
+
 ## 2/12/2026: el agua lava el veneno. Quita el de ambiente y las pilas del chamán; true si había algo que quitar (y entonces enseña «Lavado», como mucho una vez por LAVADO_ROTULO_S).
 func lavar_veneno() -> bool:
 	if not AGUA_LAVA_VENENO or muerto or (_veneno_t <= 0.0 and _pilas_veneno.is_empty()):
@@ -496,6 +559,8 @@ func lavar_veneno() -> bool:
 	_veneno_tick = 0.0
 	_pilas_veneno.clear()
 	_pila_tick = 0.0
+	if SONIDO_VENENO_LAVADO != "":
+		Sfx.play(self, SONIDO_VENENO_LAVADO)      # 6/12: P07 B, una vez por limpieza (con veneno que quitar)
 	var ahora: float = Time.get_ticks_msec() / 1000.0
 	if ahora - _t_ultimo_lavado >= LAVADO_ROTULO_S:
 		_t_ultimo_lavado = ahora
@@ -718,10 +783,14 @@ func liberar_raices() -> void:
 	_t_enraizada = 0.0
 
 
-func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO) -> void:
+## 5/12: `atraviesa_guardia` = el golpe viene del suelo o es pesado (puñetazo y raíces del elemental, mazazo del gólem, salto del limo, embestida del verraco, explosión, trampas): la GUARDIA no lo para
+## (los avisos de esos golpes son morados, `AvisoAtaque3D.marcar_imparable`). La guardia se consulta ANTES que la defensa, la barrera y el bálsamo, con el daño BRUTO.
+func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guardia: bool = false) -> void:
 	golpe_absorbido_por_barrera = false
 	if muerto or _t_inv > 0.0 or cantidad <= 0.0:
 		return
+	if guardia != null and guardia.golpe(cantidad, desde, atraviesa_guardia):
+		return                                       # la guardia lo ha parado (o lo ha roto: el golpe que la rompe no hace daño)
 	cantidad = Dano.tras_defensa(cantidad, defensa_total())   # F3: la misma fórmula que los enemigos, D_final = máx(0,2·D, D − DEF)
 	if lanz != null and lanz.absorber_golpe(cantidad, desde):
 		golpe_absorbido_por_barrera = true
@@ -917,6 +986,8 @@ func _morir() -> void:
 	_t_enraizada = 0.0
 	_t_est_vel = 0.0
 	_t_quemada = 0.0                     # morir quita los estados de `aplicar_estado`: no reaparece ardiendo
+	if guardia != null:
+		guardia.reiniciar()              # 5/12: ni guardia levantada ni aturdida, y con el aguante lleno
 	muerto = true
 	nadando = false
 	_lanzando = false
@@ -982,6 +1053,7 @@ func _process(delta: float) -> void:
 		# Gamefeel: congelada un instante (su golpe ha conectado, o le han dado): ni se mueve ni se anima.
 		_t_hitstop = maxf(0.0, _t_hitstop - delta)
 		pj.set_vel_tiempo(0.0)
+		_entrada_en_hitstop()
 		return
 	pj.set_vel_tiempo(comp)
 	if pj.position.distance_to(_ultima) > 0.05:
@@ -990,7 +1062,13 @@ func _process(delta: float) -> void:
 	_t_lanzar = maxf(0.0, _t_lanzar - delta)
 	if _lanzando and _t_lanzar <= 0.0:
 		_lanzando = false
+		_lanzar_sostenido = false
 		pj.soltar_lanzar()                  # quita las motas y vuelve a idle
+	_t_cola_lanzar = _t_cola_lanzar + delta if recuperando_lanzar() else 0.0      # 6/12: lo que lleva con el hechizo ya fuera
+	if _roll_acelerado and _t_roll <= 0.0:
+		_roll_acelerado = false
+		if lanz == null or not lanz.modo_lanzar:      # (si la cortó apuntar en el tiempo bruja, la velocidad ya la manda `apuntar_lanzar`)
+			pj.set_velocidad_animacion(1.0)     # 6/12: la voltereta acabó (o la cortaron): el clip vuelve a su velocidad
 	_t_golpe = maxf(0.0, _t_golpe - delta)
 	_t_inv = maxf(0.0, _t_inv - delta)
 	_t_enraizada = maxf(0.0, _t_enraizada - delta)
@@ -1039,6 +1117,9 @@ func _process(delta: float) -> void:
 			pj.animacion_actual = ""              # el gesto acabó: el siguiente `_animar` vuelve a idle / andar
 	if _t_roll > 0.0:
 		_t_roll = maxf(0.0, _t_roll - delta)
+	if guardia == null:
+		guardia = Guardia.new(self)
+	guardia.paso(delta)                         # 5/12: sube y baja la guardia, gasta y recupera el aguante, cuenta el aturdimiento
 
 	if muerto:
 		_t_muerte -= delta
@@ -1062,22 +1143,29 @@ func _process(delta: float) -> void:
 			entrada.y -= 1.0
 		if Input.is_action_pressed("mover_atras"):
 			entrada.y += 1.0
-	var correr: bool = libre and not apuntando_rapido and not lleva_carga() and Input.is_action_pressed("correr")     # A1: apuntando de pie-andando no se corre ni se salta
-	var salto: bool = libre and not apuntando_rapido and not lleva_carga() and salto_activo and _t_enraizada <= 0.0 and Input.is_action_pressed("saltar")
+	var sin_guardia: bool = not guardia_alzada() and not esta_aturdida()       # 5/12: con la guardia alta o aturdida no se corre ni se salta
+	var correr: bool = libre and sin_guardia and not apuntando_rapido and not lleva_carga() and Input.is_action_pressed("correr")     # A1: apuntando de pie-andando no se corre ni se salta
+	var salto: bool = libre and sin_guardia and not apuntando_rapido and not lleva_carga() and salto_activo and _t_enraizada <= 0.0 and Input.is_action_pressed("saltar")
 	# Las teclas son de PANTALLA: W = «hacia arriba» como la ve el jugador, sea cual sea el giro de la cámara (Q/E, de 90° en 90°).
 	# Se gira el vector de entrada lo mismo que la cámara; así la tecla que lleva hacia donde mira el personaje en pantalla
 	# sigue siendo la misma al girarla. Mismo cálculo que el mover propio de la maqueta (PruebaTest2._process): la voltereta,
 	# la mirada y la animación parten de este `mov` ya girado, así que ahí no hay que tocar nada.
 	var mov := Vector3(entrada.x, 0.0, entrada.y).normalized().rotated(Vector3.UP, deg_to_rad(_giro_camara()))
 	_gestionar_acciones(libre, mov)
+	if mov != Vector3.ZERO and recuperando_lanzar() and _t_cola_lanzar >= T_COLA_LANZAR:
+		cortar_lanzar()              # 6/12 (tanda 1): con el hechizo ya fuera, andar corta el remate del gesto
 	if _t_golpe > 0.0 or _t_beber > 0.0 or _lanzando or _t_gesto > 0.0 or _t_pegar > 0.0 or (carga != null and carga.quieta()):
 		mov = Vector3.ZERO           # el golpe te frena; beber, el clip de lanzar (6.2b), los gestos (agacharse...) y coger o lanzar algo te dejan quieto hasta que acaban
 	if _t_enraizada > 0.0:
 		mov = Vector3.ZERO           # 6/11: las raíces del elemental te sujetan los pies (puedes lanzar, no andar)
+	if esta_aturdida():
+		mov = Vector3.ZERO           # 5/12: guardia rota: aturdida, sin moverse
 	var vel: float = _rampa_velocidad(correr and mov != Vector3.ZERO, delta) * (MULT_NADO if nadando else 1.0) * mult_velocidad_estado()
 	_actualizar_corre_real(mov != Vector3.ZERO)
 	if carga != null:
 		vel *= carga.mult_vel()           # cargando: ×0,7 (CargarObjeto3D.COGIBLES)
+	if guardia != null:
+		vel *= guardia.mult_vel()         # 5/12: con la guardia levantada anda a Guardia.VEL_MULT (×0,45)
 	var objetivo: Vector3 = mov * vel
 	var en_hielo: bool = not nadando and _t_roll <= 0.0 and Terreno3D.sobre_hielo(position)
 	corriendo = correr and mov != Vector3.ZERO
@@ -1356,8 +1444,8 @@ static func velocidad_hielo(v: Vector3, objetivo: Vector3, delta: float) -> Vect
 ## que para la poción llama a `usar_pocion()` de más abajo.)
 func _gestionar_acciones(libre: bool, mov: Vector3) -> void:
 	var ctrl: bool = libre and not lleva_carga() and Input.is_action_pressed("voltereta")
-	var ocupado: bool = _lanzando or _t_golpe > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0 or (lanz != null and lanz.modo_lanzar)
-	var puede_rodar: bool = _roll_cd <= 0.0 and _t_roll <= 0.0 and _t_beber <= 0.0 and not ocupado and not nadando and en_suelo and _t_enraizada <= 0.0
+	var ocupado: bool = (_lanzando and not recuperando_lanzar() and not conjuro_cancelable()) or _t_golpe > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0 or (lanz != null and lanz.modo_lanzar)
+	var puede_rodar: bool = _roll_cd <= 0.0 and _t_roll <= 0.0 and _t_beber <= 0.0 and not ocupado and not nadando and en_suelo and _t_enraizada <= 0.0 and not esta_aturdida()      # 5/12: aturdida no rueda (con la guardia alta SÍ: sale rodando y la baja)
 	if ctrl and not _roll_previa:
 		if puede_rodar:
 			_iniciar_voltereta(mov)
@@ -1409,6 +1497,22 @@ func _gestionar_acciones(libre: bool, mov: Vector3) -> void:
 	_roll_previa = ctrl
 
 
+## 6/12 (tanda 1): durante el hitstop `_process` sale antes de mirar las teclas, y un toque corto de Ctrl o F (pulsado y soltado dentro de la congelación) se perdía.
+## Aquí solo se GUARDA la pulsación (el mismo buffer de siempre); sale, si puede, en cuanto acaba el hitstop (`_gestionar_acciones`).
+func _entrada_en_hitstop() -> void:
+	if muerto or bloqueado or lleva_carga():
+		return
+	var ctrl: bool = Input.is_action_pressed("voltereta")
+	if ctrl and not _roll_previa:
+		_roll_guardado = Lanzador3D.BUFFER_PULSACION
+		_roll_guardado_mov = Vector3.ZERO
+	_roll_previa = ctrl
+	var tecla_golpe: bool = Input.is_action_pressed("golpe")
+	if tecla_golpe and not _pegar_previa and golpe_guardable():
+		_pegar_guardado = Lanzador3D.BUFFER_PULSACION
+	_pegar_previa = tecla_golpe
+
+
 ## Cuánto le queda a la voltereta para volver (1 = recién usada, 0 = lista). Lo pinta `PageHud` junto a las páginas (29/10: el HUD lo pedía desde el 14/10 y nadie lo daba).
 func roll_cooldown_fraction() -> float:
 	return clampf(_roll_cd / maxf(TIEMPO_VOLTERETA, 0.01), 0.0, 1.0)
@@ -1426,17 +1530,26 @@ func _giro_camara() -> float:
 
 
 func _iniciar_voltereta(mov: Vector3) -> void:
-	_pegar_guardado = 0.0                          # 22/11 (G1): la voltereta tiene prioridad; un golpe F guardado no sale al acabar de rodar
+	if guardia != null:
+		guardia.bajar("voltereta")                     # 5/12: salir rodando baja la guardia (como el escudo de Smash)
+	_pegar_guardado = 0.0                         # 22/11 (G1): la voltereta tiene prioridad; un golpe F guardado no sale al acabar de rodar
 	_roll_dir = mov if mov != Vector3.ZERO else _mirada
 	_roll_dir = Vector3(_roll_dir.x, 0.0, _roll_dir.z).normalized()
-	var dur: float = clampf(pj.duracion("roll"), 0.35, 1.0) if pj.duracion("roll") > 0.0 else 0.6
+	if conjuro_cancelable():
+		lanz.call("cancelar_conjuro")              # 6/12 (tanda 1): rodar ANTES de que salga el hechizo lo cancela y devuelve tinta y recarga
+	cortar_lanzar()                               # 6/12 (tanda 1): rodar en la cola del lanzamiento corta el gesto (si no estaba lanzando, no hace nada)
+	var dur_clip: float = clampf(pj.duracion("roll"), 0.35, 1.0) if pj.duracion("roll") > 0.0 else 0.6
+	var dur: float = clampf(DUR_VOLTERETA, 0.2, 1.0) if DUR_VOLTERETA > 0.0 else dur_clip       # 6/12: más corta que su clip (0 = como antes)
 	_t_roll = dur
 	_roll_vel = DIST_VOLTERETA * Terreno3D.casilla / dur
 	_roll_cd = TIEMPO_VOLTERETA
-	_t_inv = maxf(_t_inv, dur)                     # sin daño por contacto mientras dura
+	_t_inv = maxf(_t_inv, dur * clampf(INV_VOLTERETA, 0.0, 1.0))      # sin daño por contacto mientras dura (o la fracción que diga INV_VOLTERETA)
 	_mirada = _roll_dir
 	pj.mirar(_roll_dir, 1.0)
 	pj.rodar()                                     # 6.12: roll sin desplazamiento de cadera (lo movemos nosotros)
+	if absf(dur - dur_clip) > 0.01:
+		pj.set_velocidad_animacion(dur_clip / dur)   # 6/12: el clip entero cabe en `dur` (vuelve a 1 en `_process` al acabar)
+		_roll_acelerado = true
 	Sensacion3D.voltereta(self)                    # gamefeel lote 4: polvo a los pies y roce de tela
 	# C6: con fuego/hielo/agua seleccionado deja su estado en la casilla de la que sale (4 de tinta; ver VolteretaRastro). Antes de moverse, para que sea la de salida.
 	VolteretaRastro.dejar(lanz, tinta, Terreno3D.celda_de(position))
@@ -1454,7 +1567,7 @@ func _esquiva_con_premio() -> void:
 	esquivas_perfectas += 1
 	_t_inv = maxf(_t_inv, TiempoBruja.DURA / TiempoBruja.ESCALA)        # s reales (su reloj va compensado)
 	Combate3D.flotante(mundo, position + Vector3(0, 1.9, 0), "¡Esquiva!", Color(0.8, 0.7, 1.0))
-	Sfx3D.play(self, "sello_ok")
+	Sfx3D.play(self, "esquiva_perfecta")         # 6/12 (revisión SFX, R02 A): aire corto propio; antes «sello_ok», que se queda para el sello
 	Sensacion3D.esquiva_perfecta(self)             # gamefeel lote 2: filtro violeta, estela de copias y tic-tac
 	PlayLog.event("esquiva_perfecta", {"queda": snappedf(av.queda(), 0.01), "veces": esquivas_perfectas})
 	esquiva_perfecta.emit(av)
@@ -1472,7 +1585,10 @@ func _unhandled_input(ev: InputEvent) -> void:
 
 ## Lanza el elegido de la rueda. `hacia` = dónde apunta (Vector3.INF = el ratón). Devuelve el proyectil o null (y avisa por qué).
 func lanzar_objeto(hacia: Vector3 = Vector3.INF) -> Lanzable3D:
-	if muerto or _t_beber > 0.0 or _t_roll > 0.0 or lleva_carga() or nadando:
+	if muerto or _t_beber > 0.0 or _t_roll > 0.0 or lleva_carga() or nadando or esta_aturdida():
+		return null
+	if guardia_alzada():
+		guardia.infundir()                             # 5/12: con la guardia levantada la G no lanza: gasta el lanzable elegido y se lo da a la guardia 8 s (Guardia.INFUSIONES)
 		return null
 	var id: String = Estado.i().lanzable_elegido()
 	var motivo: String = Lanzables.motivo_no(id)
@@ -1492,7 +1608,7 @@ func lanzar_objeto(hacia: Vector3 = Vector3.INF) -> Lanzable3D:
 
 func usar_pocion(id: String = "pocion") -> bool:
 	var ocupado: bool = _lanzando or _t_golpe > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0 or (lanz != null and lanz.modo_lanzar)
-	if _t_beber <= 0.0 and _t_roll <= 0.0 and not ocupado and not nadando and en_suelo and not muerto \
+	if _t_beber <= 0.0 and _t_roll <= 0.0 and not ocupado and not nadando and en_suelo and not muerto and not guardia_alzada() and not esta_aturdida() \
 			and vida < Estado.i().vida_max and Estado.i().cuenta(id) > 0:
 		_beber_id = id
 		_iniciar_beber()
@@ -1839,6 +1955,8 @@ func _animar(mov: Vector3, correr: bool) -> void:
 		return
 	if _t_roll > 0.0 or _t_beber > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0:
 		return                                         # el clip de voltereta / beber / gesto ya está sonando
+	if esta_aturdida():
+		return                                         # 5/12: guardia rota: se queda en el clip `hit` que puso `Guardia.romper`
 	if carga != null and carga.animar(mov):
 		return                                         # 4/11: cargando un objeto (andar a su ritmo, idle al lanzar o soltar)
 	if apuntando_rapido and _t_lanzar <= 0.0 and _t_golpe <= 0.0 and lanz != null and lanz.modo_lanzar and not nadando and en_suelo:
@@ -1936,7 +2054,7 @@ func _actualizar_hud() -> void:
 
 ## ¿Puede dar un golpe ahora mismo? En suelo, sin nadar, rodar, beber, lanzar, apuntar (A1), gesto ni empujar un bloque, y con la reutilización (`GolpeCuerpo.CD`) cumplida.
 func puede_golpear_cuerpo() -> bool:
-	return not muerto and not nadando and en_suelo and not animacion_externa and _t_pegar <= 0.0 and _pegar_cd <= 0.0 and _t_roll <= 0.0 and _t_beber <= 0.0 \
+	return not muerto and not nadando and en_suelo and not animacion_externa and not guardia_alzada() and not esta_aturdida() and _t_pegar <= 0.0 and _pegar_cd <= 0.0 and _t_roll <= 0.0 and _t_beber <= 0.0 \
 		and _t_gesto <= 0.0 and _t_golpe <= 0.0 and not _lanzando and not apuntando_rapido and not empujando and not _acoplada \
 		and not (lanz != null and lanz.modo_lanzar) and mundo != null and mundo.get("_velo") == null
 

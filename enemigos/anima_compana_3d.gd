@@ -264,9 +264,14 @@ func _cortar_recogida() -> void:
 ##  Muerte, golpes y reposición
 ## =====================================================================================================
 
-## El botín de la procesión lo suelta `SantaCompana3D` cuando se acaba, no cada ánima.
+## 6/12: la cuota de botín de una ánima de REPOSICIÓN (la que sale de la tierra 6 s después de caer otra): la mitad, para que la compaña no se pueda cultivar.
+const REPOSICION_CUOTA: float = 0.5
+
+
+## El botín de la tabla (oro, etc.) lo suelta `SantaCompana3D` cuando se acaba, no cada ánima. 6/12: pero cada ánima que cae suelta SUS recogibles (tinta y savia, `_soltar_recogibles`):
+## antes no soltaban nada y en el playtest de PtCombate3 las 8 bajas de la compaña no dieron ni una gota. Las de reposición, a media cuota (`cuota_botin`, `es_reposicion`).
 func _soltar_botin() -> void:
-	pass
+	_soltar_recogibles()
 
 
 func _morir(ahogado: bool = false) -> void:

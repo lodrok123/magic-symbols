@@ -85,6 +85,14 @@ var _ritual_cura: bool = false                 ## v2: el ritual en curso (o por 
 var _tipo_lanzar: String = "bola"               ## v2: lo que suelta el lanzamiento en curso: bola | flecha
 var _ref_jug: Vector3 = Vector3.ZERO            ## v2: dónde estaba la jugadora al empezar a contar su quietud
 var _t_quieta: float = 0.0
+## 6/12 (revisión SFX, R05 A): sus avisos (bola y flecha de veneno) son de magia de NATURALEZA: suenan «aviso_naturaleza» (ver `AvisoAtaque3D.familia_amenaza`).
+var familia_aviso: String = "naturaleza"
+## 6/12 (revisión SFX): sonido del ritual al activarse. S06 B: la barrera (escudar) suena «chaman_barrera» (antes «escudo_golpe», que se queda para el escudo físico);
+## N12 A: el ritual de CURAR suena «chaman_cura», una vez al activarse (no por aliado ni por fotograma de la onda).
+static var SONIDO_RITUAL_BARRERA: String = "chaman_barrera"
+static var SONIDO_RITUAL_CURA: String = "chaman_cura"
+## N11 B: la flecha de veneno al SALIR del bastón (solo la salida: el aviso y el impacto tienen los suyos).
+static var SONIDO_FLECHA_SALE: String = "veneno_flecha_sale"
 
 
 ## Crea un chamán en `pos` (modelo Pj3D `goblin_chaman` + su combate) y lo cuelga del mundo. Devuelve null si falta el modelo.
@@ -370,7 +378,7 @@ func _empezar_ritual() -> void:
 
 
 func _on_activado() -> void:
-	Sfx3D.play(self, "escudo_golpe")
+	Sfx3D.play(self, SONIDO_RITUAL_CURA if _ritual_cura else SONIDO_RITUAL_BARRERA)      # 6/12: N12 A (curar) / S06 B (barrera); antes los dos «escudo_golpe»
 
 
 func _on_onda(radio: float, de_runa: RunaSuelo3D = null) -> void:
@@ -551,8 +559,11 @@ func _soltar_flecha_veneno() -> void:
 	mundo.add_child(flecha)
 	flecha.position = origen
 	flecha.look_at(destino, Vector3.UP)
+	flecha.set_meta("tirador", self)          # 5/12 (guardia): quien la tira (una guardia perfecta se la devuelve)
 	_apagar_llama_baston()                 # el veneno sale del bastón...
-	if LLAMA_VENENO:                       # ...y viaja con la flecha, dejando estela (top_level: el giro de la flecha no tuerce la llama; la mueve _vuelo_flecha_veneno)
+	if SONIDO_FLECHA_SALE != "":
+		Sfx3D.play(self, SONIDO_FLECHA_SALE)      # 6/12: N11 B, la salida (una por flecha)
+	if LLAMA_VENENO:                      # ...y viaja con la flecha, dejando estela (top_level: el giro de la flecha no tuerce la llama; la mueve _vuelo_flecha_veneno)
 		var llama: Node3D = BloquesVfx.crear_veneno_chaman(true, BloquesVfx.VENENO_K_FLECHA, BloquesVfx.VENENO_VIDA_FLECHA)
 		llama.name = "LlamaVeneno"
 		llama.top_level = true

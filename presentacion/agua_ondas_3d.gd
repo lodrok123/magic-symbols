@@ -149,7 +149,10 @@ const ECO_MAX: int = 32                  ## ecos a la vez (los más viejos se ti
 const ECO_VALLE: float = 0.7             ## hondura del valle que va detrás de la cresta (fracción de la cresta)
 ## La última AguaOndas3D lista (la del nivel). Flotador3D la usa para levantar ondas al caer al agua.
 static var actual: AguaOndas3D = null
-static var _ecos: Array = []             ## [pos (Vector3), fuerza, radio, segundo de nacer, velocidad u/s, apagado 1/s]
+static var _ecos: Array = []             ## [pos (Vector3), fuerza, radio, segundo de nacer (`_reloj`), velocidad u/s, apagado 1/s]
+## 7/12: el reloj de los ecos es el del JUEGO (lo avanza `_process` de la `actual`), no el de la pared: antes, con el libro abierto (pausa), en cámara
+## lenta o con --fixed-fps, el eco seguía su camino aunque el agua estuviera parada, y la onda «llegaba» antes o después de lo que se ve.
+static var _reloj: float = 0.0
 
 
 func _enter_tree() -> void:
@@ -163,7 +166,7 @@ func _exit_tree() -> void:
 
 ## Altura (u) que el eco de las ondas recientes levanta en `pos` ahora. 0 lejos de todo impulso.
 static func altura_eco(pos: Vector3) -> float:
-	var ahora: float = Time.get_ticks_msec() / 1000.0
+	var ahora: float = _reloj
 	var h: float = 0.0
 	for e in _ecos:
 		var edad: float = ahora - float(e[3])
@@ -275,7 +278,7 @@ func _enviar_estela() -> void:
 
 ## Levanta una onda en `pos` (mundo). `fuerza` = altura en el centro (u), `radio` = alcance (u). Se aplica en el siguiente paso.
 func impulso(pos: Vector3, fuerza: float, radio: float) -> void:
-	var ahora: float = Time.get_ticks_msec() / 1000.0
+	var ahora: float = _reloj
 	_ecos = _ecos.filter(func(e): return ahora - float(e[3]) <= ECO_VIDA_S)
 	if _ecos.size() >= ECO_MAX:
 		_ecos.pop_front()
@@ -291,6 +294,8 @@ func impulso(pos: Vector3, fuerza: float, radio: float) -> void:
 
 
 func _process(delta: float) -> void:
+	if actual == self:
+		_reloj += delta                  # 7/12: el reloj de los ecos (aunque no haya GPU para la onda: el eco vive en CPU)
 	if not _listo:
 		return
 	# La zona sigue al objetivo en saltos de un texel entero (así las ondas no «tiemblan»).

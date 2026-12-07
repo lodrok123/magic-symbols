@@ -136,6 +136,8 @@ func _poner(si: bool) -> void:
 	if si == conduce:
 		return
 	conduce = si
+	# 6/12 revisión SFX H09: un chasquido por transición real (el `return` de arriba descarta la conexión estable); la descarga, más grave.
+	Sfx.play(self, "nexo_cambia", 1.0 if si else 0.8)
 	poner_conductor(celda, si)
 	cambio.emit(si)
 

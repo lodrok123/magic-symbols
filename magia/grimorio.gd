@@ -200,11 +200,14 @@ func _exit_tree() -> void:
 ## Un libro que no está aquí (el de siempre) abre los ocho sectores por orden.
 const ORDEN_HUECOS_LIBRO: Dictionary = {"bosque": [2, 3, 1]}
 var _cargando: bool = false
+## 5/12/2026 · ATRIL DE PRÉSTAMO (objetos/atril_prestamo_3d.gd): true mientras hay un préstamo. Una de las páginas es la prestada y lo que se componga con lo prestado se descarta al acabar,
+## así que NO se guarda nada en `Repertoire.paginas` (la foto de antes del préstamo es lo que queda guardado).
+var prestamo_en_curso: bool = false
 
 
 ## Pasa las páginas del Grimorio a `Repertoire.paginas` (elemento, elemento2 y glifos EN ORDEN DE DIBUJO: el sector ya no importa). Se llama solo cuando una página cambia.
 func volcar_paginas() -> void:
-	if _cargando or not guardar_paginas:
+	if _cargando or not guardar_paginas or prestamo_en_curso:
 		return
 	var lista: Array = []
 	for i in range(mini(PAGES, pages.size())):

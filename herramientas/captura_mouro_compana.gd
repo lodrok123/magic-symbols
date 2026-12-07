@@ -29,7 +29,7 @@ const FOTOS_REPONER: Array = [[-0.1, "1 · tres en fila"], [0.6, "2 · cae la ú
 	[3.8, "4 · 3,8 s: asoma del suelo"], [4.8, "5 · 4,8 s: se incorpora"], [7.4, "6 · anda en la fila"]]
 
 class JugadoraFalsa extends Jugador3D:
-	func recibir_dano(cantidad: float, _desde: Vector3 = Vector3.ZERO) -> void:
+	func recibir_dano(cantidad: float, _desde: Vector3 = Vector3.ZERO, _atraviesa_guardia: bool = false) -> void:
 		vida -= cantidad
 
 	func enraizar(_s: float) -> void:

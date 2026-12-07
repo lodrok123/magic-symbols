@@ -35,6 +35,7 @@ extends Node
 ##   nivel      objetivo=<u> (0.45)  banda=<u> (0)  invertido (no)                    NivelAgua3D: lee la profundidad de su casilla
 ##   molino     umbral=<u/s> (0.3)  vertical (si)  hechizo (si)                       Molino3D: gira a ω ∝ corriente en su plano (tope 3 rad/s), con inercia, y se baja al fondo de su casilla (foso, canal, río). `umbral` = corriente que da `girando`. `hechizo=no`: el golpe de agua solo la empuja un instante y NO cuenta para `girando` (solo lo mueve el agua del cauce)
 ##   barril     tam=normal|pequeno (normal)                                           Barril3D. `tam=pequeno`: barril de 0,55 u que la jugadora coge y lanza (radio 1,6, mecha 2,4 s)
+##   tinaja_fragil                                                                  Apoyo de un uso: cualquier hechizo o explosión libera agua sin daño directo en hasta nueve celdas próximas. Moja, ablanda barro y rompe brasa por los contratos existentes. No es la tinaja-fuente `u`.
 ##   nexo                                                                            NexoRayo3D (pila que conduce mojada)
 ##   puerta     modelo=llave (losa)                                                  losa que bloquea su casilla hasta abrirse (PuertaPuzle). `modelo=llave`: el marco
 ##                                                                                   de piedra y la hoja con herrajes (arte/piezas/puerta_llave_*), girados con la pared
@@ -150,6 +151,8 @@ extends Node
 ##              naturaleza a los goblins cercanos; el fuego lo quema) y luego se mantiene lejos tirando bolas de veneno. Si le pegan trazando, la runa se rompe. Es un Combate3D: el vigía lo cuenta
 ##   asesino    quieto=si (no)                                                      1/12: el goblin asesino (`Combate3D.invocar_asesino`): cuerpo a cuerpo como el guerrero, con puñalada doble. Lleva el «sigilo» (casi invisible; lo revelan el fuego
 ##              y la luz). Es un Combate3D: el vigía lo cuenta. No bloquea su casilla. Sin su modelo sale un goblin guerrero
+##   loberno    quieto=si (no)                                                      5/12: el loberno que SALTA (`Combate3D.invocar_loberno`, enemigos/loberno_salto.gd): a 2,5-6 u y con línea libre se agazapa 0,55 s (aviso ROJO con la franja de caída = jugadora + 1 u),
+##              salta 0,35 s y, si la alcanza, 16 de daño y empuje; luego queda vendido 1,2 s (enfriamiento 3,5 s). A menos de 2,5 u muerde como siempre. Es un Combate3D: el vigía lo cuenta y el reintento lo repone. No bloquea su casilla
 ##   elemental_jefe  quieto=si (no)  epiteto=…  nombre=…  secuencia=si (no)  aparicion=suelo|muerte|dormido|sentado (suelo)  cierra=c,f+c,f…  fila=<n> (13)  radio=<u> (0)    1/12: el elemental del bosque como JEFE (`Combate3D.invocar_elemental_jefe`, enemigos/elemental_jefe.gd): rótulo con `epiteto` y `nombre`
 ##              `secuencia=si` (Pablo): PRESENTACIÓN DE JEFE (enemigos/secuencia_jefe.gd): hundido bajo un montículo; al llegar la jugadora a la fila `fila` (o más al norte) crujido, `cierra` (casillas de las bocas, una enredadera
 ##              de cierre en cada una: bloquean, no arden, se abren al morir), sale del suelo (`aparicion=suelo`) o se levanta con el clip `death` al revés (`aparicion=muerte`), o está DORMIDO a la vista (tumbado, respira, «Z»; salta por `fila`/`radio` o si le pegan: `aparicion=dormido`), primer plano, rótulo y combate. Segunda vez (flag): versión corta. Sin `secuencia=si`, como antes
@@ -203,6 +206,8 @@ extends Node
 ##              y suelta su BOTÍN según la ZONA donde está (tabla `jarron_<zona>` de `botin_tablas.tsv`, F1: bosque, ruinas, cueva…). `botin=oro` da monedas, `pocion` una poción, `<objeto>` cualquier id de
 ##              `Objetos.DATOS`, `nada` no da nada, `zona` tira la tabla de la zona (casi siempre nada; a veces oro, poción…); `cantidad` fija cuánto. `celdas` pone uno en cada casilla (<id>, <id>_2, <id>_3…).
 ##              No reaparece: la flag `<nivel>.rompible.<id>` sobrevive a cambiar de nivel y a guardar
+##              6/12 · `contenido=resina|agua|baba|humo` (solo jarrón; objetos/jarron_cargado.gd): JARRÓN CARGADO. Al romperse, por lo que sea y donde rompa, suelta UNA vez el efecto de la bomba de resina, el derrame de
+##              agua sin daño de la tinaja, el tarro de baba o la bomba de humo. Sin `botin=` explícito no suelta botín. Lleva un aro y un tapón del color del contenido (provisional) y la pista dice «Coger (resina)»
 ##   salida     a=<Nivel>:<entrada> (o escena=<Nivel o escena> entrada=<nombre>)  celdas=<lista> (la propia x,y)  modo=pisar|usar (pisar)  marca=si|no (si)  modelo=<id> (aún no se dibuja)     SalidaNivel3D (transición entre niveles): al pisar sus casillas (o con E,
 ##              `modo=usar`) carga <Nivel> (tabla `Niveles.ESCENAS`) y deja a la jugadora en su entrada con ese nombre, con fundido a negro. Nace desarmada y se arma al salir de sus casillas.
 ##              Si el nivel no existe todavía, avisa en consola y en pantalla y no hace nada
@@ -386,6 +391,7 @@ const SENALES: Dictionary = {
 	"molino": {"girando": ["girando", 1, true], "parado": ["girando", 1, false]},
 	"nexo": {"conduce": ["cambio", 1, true], "corta": ["cambio", 1, false]},
 	"barril": {"explota": ["explota", 2, null]},
+	"tinaja_fragil": {"derramada": ["derramada", 0, null]},
 	"barril_almacen": {"abierto": ["apertura_cambiada", 1, true], "cerrado": ["apertura_cambiada", 1, false]},
 	"caldera": {"abollada": ["danada", 0, null]},
 	"puerta": {"abierta": ["cambio", 1, true], "cerrada": ["cambio", 1, false]},
@@ -459,6 +465,7 @@ const CONDICIONES: Dictionary = {
 	"nexo": {"conduce": ["conduce", true], "corta": ["conduce", false]},
 	"molino": {"girando": ["activo", true], "parado": ["activo", false]},
 	"barril": {"explotado": ["explotado", true], "encendido": ["encendido", true], "entero": ["explotado", false]},
+	"tinaja_fragil": {"rota": ["rota", true], "entera": ["rota", false]},
 	"barril_almacen": {"abierto": ["abierto", true], "cerrado": ["abierto", false]},
 	"caldera": {"abollada": ["abollada", true], "entera": ["abollada", false]},
 	"pulsador": {"activo": ["activo", true], "libre": ["activo", false]},
@@ -510,6 +517,7 @@ const ACCIONES: Dictionary = {
 	"compuerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
 	"puerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
 	"barril": {"encender": 0, "apagar": 0},
+	"tinaja_fragil": {"romper": 0},
 	"barril_almacen": {"abrir": 0, "cerrar": 0},
 	"caldera": {"abollar": 0, "poner_calor": 1},
 	"nexo": {"mojar": 0, "secar": 0},
@@ -560,6 +568,7 @@ const CLAVES: Dictionary = {
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
 	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b"},
 	"barril": {"tam": "s:normal|pequeno"},
+	"tinaja_fragil": {},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f"},
 	"nexo": {},
@@ -579,6 +588,8 @@ const CLAVES: Dictionary = {
 	"cuerda": {"sostiene": "id"},
 	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
+	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
+	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
 	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas"},
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
@@ -618,7 +629,7 @@ const CLAVES: Dictionary = {
 	"receptor": {"elemento": "s:fuego|agua|hielo|rayo|tierra|viento", "flag": "flag", "rearme": "f"},
 	"prisma": {"dir": "s:n|e|s|o"},
 	"pared_hueca": {"flag": "flag", "mira": "s:n|e|s|o"},
-	"jarron": {"botin": "botin", "cantidad": "f", "alto": "b", "celdas": "celdas", "modelo": "s:caja|jarron|anfora_asas_a|anfora_asas_b"},
+	"jarron": {"botin": "botin", "cantidad": "f", "alto": "b", "celdas": "celdas", "modelo": "s:caja|jarron|anfora_asas_a|anfora_asas_b", "contenido": "s:resina|agua|baba|humo"},
 	"caja": {"botin": "botin", "cantidad": "f", "pequena": "b", "celdas": "celdas"},
 	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre"},
 	"entrada": {"mira": "s:n|e|s|o"},
@@ -632,6 +643,7 @@ const CLAVES: Dictionary = {
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
 	"asesino": {"quieto": "b"},             # 1/12: goblin asesino (Combate3D.invocar_asesino)
+	"loberno": {"quieto": "b"},             # 5/12: loberno que SALTA (Combate3D.invocar_loberno, enemigos/loberno_salto.gd)
 	"elemental_jefe": {"quieto": "b", "epiteto": "nombre", "nombre": "nombre", "secuencia": "b", "aparicion": "s:suelo|muerte|dormido|sentado", "cierra": "celdas", "fila": "f", "radio": "f"},       # 1/12: el elemental del bosque como JEFE (Combate3D.invocar_elemental_jefe, enemigos/elemental_jefe.gd)
 	"mamoa": {"agrietada": "b", "tapada": "b"},
 	"mouro": {"mamoa": "id", "quieto": "b"},
@@ -2692,6 +2704,22 @@ static func _valor(tipo: String, t: String) -> Array:
 		if not (t in vale_d) and not _pieza_arte_existe(t):
 			return [false, null, "tiene que ser uno de: %s, o el id de una pieza de arte/piezas (p. ej. prov_barrel)" % ", ".join(vale_d)]
 		return [true, t, ""]
+	if tipo == "pagina_atril":
+		# 5/12: «fuego+linea_x»: el sello y los glifos de la página que presta un atril (`AtrilPrestamo3D`), con la escritura de dentro del juego (linea_x, linea_z, raido…). Devuelve el texto.
+		var problema: String = AtrilPrestamo3D.problema_de(t)
+		if problema != "" or t == "":
+			return [false, null, problema if problema != "" else "lista vacía"]
+		return [true, t, ""]
+	if tipo == "sellos":
+		# 5/12: «fuego,agua»: los sellos que `permite=` deja lanzar en una sala. Devuelve [String].
+		var sellos_ok: Array = []
+		for e2 in t.split(",", false):
+			if not GestureLibrary.ELEMENTS.has(String(e2)):
+				return [false, null, "«%s» no es un sello (fuego, agua, tierra…)" % e2]
+			sellos_ok.append(String(e2))
+		if sellos_ok.is_empty():
+			return [false, null, "lista vacía"]
+		return [true, sellos_ok, ""]
 	if tipo == "receta":
 		# 26/11: «tierra+barrera»: sellos y glifos del libro unidos con «+» (la pista de qué hechizo pide una placa). Devuelve [String].
 		var partes: Array = []
@@ -3223,6 +3251,12 @@ func _crear(pz: Pieza) -> void:
 			ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
 			cont.add_child(ba)
 			pz.nodo = ba
+		"tinaja_fragil":
+			var ti := preload("res://objetos/tinaja_fragil_3d.gd").new()
+			ti.name = pz.id
+			ti.preparar(pz.celda)
+			cont.add_child(ti)
+			pz.nodo = ti
 		"seta":
 			var se := Recolectable3D.new()
 			se.name = pz.id
@@ -3324,7 +3358,11 @@ func _crear(pz: Pieza) -> void:
 				ro.name = pz.id if i == 0 else "%s_%d" % [pz.id, i + 1]
 				if String(pz.p.get("modelo", "")).begins_with("anfora_"):
 					ro.modelo_forzado = String(pz.p.get("modelo", ""))       # 8/11: las anforas de la lamina Ancient Artifact (rompibles como el jarron)
-				ro.preparar(cs[i] as Vector2i, tipo_r, String(pz.p.get("botin", Rompible3D.BOTIN_ORO)), int(pz.p.get("cantidad", 0.0)), otro, nivel, mundo as Node)
+				# 6/12: `contenido=resina|agua|baba|humo` (JarronCargado): un jarrón cargado no suelta botín salvo que el mapa pida `botin=`.
+				var contenido_p: String = String(pz.p.get("contenido", "")) if pz.tipo == "jarron" and tipo_r == "jarron" else ""
+				var botin_p: String = String(pz.p.get("botin", Rompible3D.BOTIN_NADA if contenido_p != "" else Rompible3D.BOTIN_ORO))
+				ro.contenido = contenido_p
+				ro.preparar(cs[i] as Vector2i, tipo_r, botin_p, int(pz.p.get("cantidad", 0.0)), otro, nivel, mundo as Node)
 				cont.add_child(ro)
 				if i == 0:
 					pz.nodo = ro
@@ -3541,6 +3579,16 @@ func _crear(pz: Pieza) -> void:
 			cont.add_child(cj)
 			cj.preparar(pz.p["celdas"], pz.p.get("sala", []), String(pz.p.get("hasta", "")), mundo)
 			pz.nodo = cj
+		"atril":
+			# 5/12: atril de préstamo. Sin `pagina` ni `permite` no hace nada: se avisa.
+			if not pz.p.has("pagina") and not pz.p.has("permite"):
+				_avisar_pieza(pz, "el atril necesita «pagina=<sello>+<glifo>…» (presta una página) o «permite=<sello>,…» (restringe los sellos)")
+				return
+			var at := AtrilPrestamo3D.new()
+			at.name = pz.id
+			at.preparar(pz.celda, String(pz.p.get("pagina", "")), pz.p.get("permite", []), bool(pz.p.get("auto", false)), pz.p.get("sala", []), String(pz.p.get("hasta", "")), mundo)
+			cont.add_child(at)
+			pz.nodo = at
 		"cofre":
 			var cf := CofrePuzle.new()
 			cf.name = pz.id
@@ -3661,6 +3709,19 @@ func _crear(pz: Pieza) -> void:
 			asn.quieto = bool(pz.p.get("quieto", false))
 			asn.name = pz.id
 			pz.nodo = asn
+		"loberno":
+			# 5/12 (Pablo: un enemigo agresivo que cierre distancia): `Combate3D.invocar_loberno`, colgado del MUNDO como el asesino. Salta (se agazapa 0,55 s con aviso rojo, vuela 0,35 s, 16 de daño, vendido 1,2 s).
+			# Es un Combate3D: el vigía lo cuenta y el reintento (G1) lo repone. Sin su modelo (emberheart.glb) avisa y no sale.
+			var cel_lb: Vector2i = pz.celda
+			var lz_lb: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+			var jug_lb: Jugador3D = lz_lb.jugador as Jugador3D if lz_lb != null else null
+			var lb: Combate3D = Combate3D.invocar_loberno(mundo as Node3D, jug_lb, lz_lb, Terreno3D.centro_de(cel_lb, Terreno3D.y_pies(cel_lb))) if mundo is Node3D and mundo.has_method("_personaje") else null
+			if lb == null:
+				_avisar_pieza(pz, "el loberno no se ha podido crear (falta el modelo «loberno» o el mundo no monta personajes)")
+				return
+			lb.quieto = bool(pz.p.get("quieto", false))
+			lb.name = pz.id
+			pz.nodo = lb
 		"elemental_jefe":
 			# 1/12 (Pablo, jefe al salir de Cueva_Terrafina): `Combate3D.invocar_elemental_jefe`, colgado del MUNDO como el asesino. Rótulo con `epiteto` y `nombre` (los «_» son espacios;
 			# de serie «Guardián de la boca de la cueva» / «Elemental del bosque»), tres fases y charcas del mapa. Es un Combate3D: el vigía lo cuenta.

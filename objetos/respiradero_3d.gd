@@ -282,6 +282,7 @@ func exhalar() -> NubeVeneno3D:
 	ultima = nube
 	_puf_t = T_PUF                       # el «puf»: la seta se encoge de golpe
 	_k_aviso = 0.0
+	Sfx.play(self, "respiradero_sopla")  # 6/12 revisión SFX H18: un soplo por exhalación (la seta suelta una sola nube cada vez)
 	exhala.emit()
 	return nube
 

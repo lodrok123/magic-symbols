@@ -6,6 +6,9 @@ extends Node3D
 ## es solo para verla). Sin modelo propio todavía: cuando el Pipeline lo dibuje, la columna `modelo` de la tabla lo dirá.
 
 const RADIO_BOLA: float = 0.13
+## 6/12 revisión SFX R15: los lanzables de `objetos.tsv` que son un RECIPIENTE CON LÍQUIDO (el tarro de baba; el odre de rocío, que aún no se puede
+## lanzar: `lanzamiento_pendiente`). Solo ellos suenan a recipiente al caer; frutos, bulbos, bombas y cebos no (nota de la revisión).
+const RECIPIENTES_LIQUIDO: Array = ["tarro_baba", "odre_rocio"]
 
 signal aterrizo(resultado: Dictionary)      ## al caer, con lo que devolvió `Lanzables.aplicar` (el nodo se libera justo después)
 
@@ -60,6 +63,8 @@ func aterrizar() -> void:
 		return
 	aterrizado = true
 	position = hasta
+	if RECIPIENTES_LIQUIDO.has(objeto):
+		Sfx.play(self, "recipiente_cae")      # 6/12 revisión SFX R15: recipiente y líquido, uno por aterrizaje (no por receptor afectado)
 	resultado = Lanzables.aplicar(get_tree(), lanz, jugador, objeto, hasta)
 	aterrizo.emit(resultado)
 	if String(resultado.get("efecto", "")) == "luz":

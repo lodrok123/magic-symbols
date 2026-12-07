@@ -146,6 +146,10 @@ func _draw() -> void:
 
 		draw_arc(centro, radio, 0.0, TAU, 24, TINTA if activa else TINTA_SUAVE,
 			2.5 if activa else 1.5, true)
+		# 5/12 · ATRIL DE PRÉSTAMO: la página prestada lleva un aro dorado y «prestada» encima mientras dura.
+		if lanzador != null and lanzador.prestamo_indice == i:
+			draw_arc(centro, radio + 4.0, 0.0, TAU, 24, Color(1.0, 0.82, 0.3), 3.0, true)
+			_texto(centro + Vector2(0.0, -radio - 8.0), "prestada", Color(1.0, 0.86, 0.45))
 		if k_no > 0.0:
 			draw_arc(centro, radio + 2.0, 0.0, TAU, 24, Color(ROJO_NO, k_no), 3.0, true)
 		if i == _sobre_i:

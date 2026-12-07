@@ -68,6 +68,11 @@ var botin_efectivo: String = ""             ## lo que tocó de verdad (con `boti
 var _mundo: Node = null
 var _modelo: Node3D = null
 var _restos: Node3D = null
+var contenido: String = ""                  ## 6/12: jarrón CARGADO (`contenido=resina|agua|baba|humo`, ver JarronCargado): al romperse suelta su efecto, una vez, donde rompe. "" = jarrón de siempre
+var causa: String = "golpe"                 ## 6/12: por qué se rompe: «golpe» (hechizo, empujón, explosión), «lanzado» (CargarObjeto3D al caer) o «en_brazos» (se le cae a la jugadora): lo pone quien lo rompe antes de `romper`
+var efecto_aplicado: int = 0                ## 6/12: cuántas veces soltó su contenido (0 o 1; las pruebas lo leen)
+var efecto_ultimo: Dictionary = {}          ## 6/12: lo que hizo (JarronCargado.romper_en)
+var _marca: Node3D = null                   ## 6/12: la marca visible del contenido (provisional)
 var en_brazos: bool = false                 ## la jugadora lo lleva (CargarObjeto3D): sin casilla, sin capa, no se rompe con golpes sueltos
 var _sin_celda: bool = false               ## su casilla ya no la bloquea el: no hay que liberarla al romperse
 
@@ -106,6 +111,15 @@ func _ready() -> void:
 		return
 	Terreno3D.bloquear_celda(celda)
 	_poner_modelo()
+	if contenido != "" and not JarronCargado.valido(contenido):
+		contenido = ""                          # un contenido que no existe no hace nada
+	if contenido != "" and JarronCargado.ACTIVO:
+		_marca = JarronCargado.poner_marca(self, contenido, _alto())
+
+
+## La palabra de la pista de proximidad para este rompible: «resina» si va cargado, "" si no (CargarObjeto3D: «Coger (resina)»).
+func nombre_contenido() -> String:
+	return JarronCargado.nombre_de(contenido) if (contenido != "" and JarronCargado.ACTIVO) else ""
 
 
 ## Nombre de la flag que recuerda que se rompió: `<nivel>.rompible.<id>`, en minúsculas y con «_» donde no valga otra cosa.
@@ -265,6 +279,12 @@ func romper() -> void:
 	_soltar_botin(punto)
 	# `zona_botin` y no `zona`: el campo `zona` de TODO evento es donde está la jugadora (PlayLog.zona), y aquí ese dato pisaría el suyo.
 	PlayLog.event("rompible_roto", {"id": String(name), "tipo": tipo, "zona_botin": zona, "botin": botin_efectivo, "soltado": soltado})
+	if _marca != null:
+		_marca.visible = false
+	# 6/12: jarrón cargado. `roto_ya` ya está puesto y el nodo ya no está en brazos: nada de lo que el efecto toque puede volver a romperlo (se aplica UNA vez).
+	if contenido != "" and JarronCargado.ACTIVO and efecto_aplicado == 0 and is_inside_tree():
+		efecto_aplicado = 1
+		efecto_ultimo = JarronCargado.romper_en(get_tree(), contenido, punto, _jugador(), causa)
 	roto.emit()
 
 

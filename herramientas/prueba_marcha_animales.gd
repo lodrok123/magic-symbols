@@ -404,6 +404,7 @@ func _caso_patrulla_limite() -> void:
 func _caso_lobo() -> void:
 	# D3 · acecho: la jugadora a 4,6 u del loberno; debe pasar por acecho (agachado) → pausa → embestida y acabar atacando
 	_jugadora_lista(Vector2i(10, FILA))
+	LobernoSalto.ACTIVO = false               # 5/12: esta es la conducta de MARCHA del loberno (acecho → pausa → embestida); con el salto encendido, a 4,6 u salta en vez de acechar (prueba_loberno_salto.gd)
 	var g: Combate3D = _enemigo("loberno", Vector2i(12, FILA))
 	var m: MarchaCuadrupedo3D = g._marcha
 	var estados: Array = []
@@ -429,6 +430,7 @@ func _caso_lobo() -> void:
 	_ok("D loberno: se acerca por acecho → pausa → embestida (%s)" % str(estados), estados.has("acecho") and estados.has("pausa") and estados.has("embestida"))
 	_ok("D loberno: en el acecho va agachado (agachado = %.1f), con el clip %s y despacio (%.2f u/s)" % [ag_max, clip_acecho, _media(v_acecho)], ag_max >= 0.99 and clip_acecho == "acecho" and _media(v_acecho) <= 0.45)
 	_ok("D loberno: acaba atacando (primer ataque a los %.1f s de ver a la jugadora)" % t_ataque, t_ataque > 0.0 and t_ataque < 8.0)
+	LobernoSalto.ACTIVO = true
 	_limpiar()
 	await avanzar(3)
 

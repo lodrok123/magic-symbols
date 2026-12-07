@@ -10,7 +10,7 @@ var _fallos: int = 0
 
 
 class JugadorFalso extends Jugador3D:
-	func recibir_dano(_cantidad: float, _desde: Vector3 = Vector3.ZERO) -> void:
+	func recibir_dano(_cantidad: float, _desde: Vector3 = Vector3.ZERO, _atraviesa_guardia: bool = false) -> void:
 		pass
 
 

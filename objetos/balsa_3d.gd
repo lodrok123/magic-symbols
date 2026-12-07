@@ -155,6 +155,8 @@ func _physics_process(delta: float) -> void:
 	else:
 		flota = d >= calado
 	if flota != antes:
+		if flota:
+			Sfx.play(self, "balsa_flota")      # 6/12 revisión SFX H05: al ponerse a flote (la histéresis del calado evita repetirlo)
 		a_flote.emit(flota)
 	# Altura: en el fondo, o sobre la superficie de su casilla.
 	var y_obj: float = _y_reposo(c) + (d if flota else 0.0)
@@ -176,6 +178,7 @@ func _physics_process(delta: float) -> void:
 				_mover_bloqueo()
 				if indice >= ruta.size() - 1:
 					atracada = true
+					Sfx.play(self, "balsa_atraca")      # 6/12 revisión SFX H05: una vez, al llegar al muelle
 					atraca.emit()
 		else:
 			varada = true

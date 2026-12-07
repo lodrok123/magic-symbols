@@ -1349,6 +1349,7 @@ func _calmar() -> void:
 	_cambiar(Fase.CALMA)
 	_temblar(0.3)
 	PlayLog.event("coca_calmada", {})
+	Combate3D.soltar_recogibles_jefe(self)               # 6/12: tinta grande y, según la curva, savia (la coca no es un Combate3D y antes no soltaba nada)
 	calmada.emit()
 
 

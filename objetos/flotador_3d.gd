@@ -192,6 +192,7 @@ func _salpicar_y_estela(a: AguaSim3D, dt: float) -> void:
 	var lado: float = maxf(tamano.x, tamano.z)
 	if _antes_hundidas == 0:
 		var caida: float = -linear_velocity.y
+		_sonar_entrada(caida)
 		if salpica and ondas != null and caida > SALPICA_VEL_MIN:
 			ondas.impulso(Vector3(global_position.x, sup, global_position.z), clampf(caida * 0.035, 0.04, 0.2), lado * 0.6 + 0.3)
 	var vh: float = Vector2(linear_velocity.x, linear_velocity.z).length()
@@ -202,6 +203,17 @@ func _salpicar_y_estela(a: AguaSim3D, dt: float) -> void:
 	# 3/12: estela en V mientras la corriente (o un empujón) lo lleva (AguaOndas3D.estela; la jugadora tiene prioridad sobre esto).
 	if salpica and ondas != null and _antes_hundidas > 0 and vh > ESTELA_VEL_MIN:
 		ondas.estela(get_instance_id(), Vector3(global_position.x, sup, global_position.z), linear_velocity, 0)
+
+
+## 6/12 revisión SFX N10: la salpicadura de entrar en el agua, en el paso de seco a mojado y solo si cae con fuerza (`caida` u/s hacia abajo >
+## SALPICA_VEL_MIN, el mismo listón que la onda): el balanceo y la estela no la disparan, ni un flotador que nace ya en el agua. Cuanto más
+## grande, más grave. Devuelve si sonó (las pruebas).
+func _sonar_entrada(caida: float) -> bool:
+	if not salpica or caida <= SALPICA_VEL_MIN:
+		return false
+	var lado: float = maxf(tamano.x, tamano.z)
+	Sfx.play(self, "flotador_entra", clampf(1.2 - 0.25 * lado, 0.8, 1.15))
+	return true
 
 
 ## ¿Está flotando? (al menos 3 de las 4 sondas en el agua y no es de las que se hunden). Para decidir si se puede pisar como puente.

@@ -842,6 +842,7 @@ func _morir() -> void:
 		presentacion.ocultar_barra()
 	if Terreno3D.hay_mundo():
 		Terreno3D.liberar_celda(celda)
+	Combate3D.soltar_recogibles_jefe(self)               # 6/12: tinta grande y, según la curva, savia (no es un Combate3D y antes no soltaba nada)
 	derrotado.emit()
 
 

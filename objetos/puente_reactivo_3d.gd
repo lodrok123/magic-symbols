@@ -108,10 +108,14 @@ func _secuencia(l: Dictionary, i: int, ultima: bool) -> void:
 	var y_final: float = _y_tope - GROSOR * 0.5
 	var tw := create_tween()
 	tw.tween_interval(RETRASO_INICIAL + _dura_hilo + float(i) * RETRASO_LOSA)
+	if i == 0:
+		tw.tween_callback(_sonar.bind("losas_suben"))       # 6/12 revisión SFX N09: una voz al empezar la secuencia (no una por losa)
 	tw.tween_callback(_salpicar.bind(l["centro"] as Vector3))
 	tw.tween_interval(0.08)
 	tw.tween_callback(nodo.set.bind("visible", true))
 	tw.tween_property(nodo, "position:y", y_final, DURA_SUBIDA).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if ultima:
+		tw.tween_callback(_sonar.bind("losas_asientan"))    # 6/12 revisión SFX N09: el asentamiento, al quedar quieta la última losa
 	tw.tween_callback(func() -> void:
 		if get_parent() is Node3D:
 			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(),Vector3((l["centro"] as Vector3).x,_y_tope,(l["centro"] as Vector3).z),"polvo",Color(0.55,0.55,0.5),3,0.5))
@@ -122,6 +126,10 @@ func _secuencia(l: Dictionary, i: int, ultima: bool) -> void:
 		tw.tween_property(mat, "emission_energy_multiplier", ENERGIA_RUNA, 0.25)
 	if ultima:
 		tw.tween_callback(completo.emit)
+
+
+func _sonar(clave: String) -> void:
+	Sfx.play(self, clave)
 
 
 func _salpicar(p: Vector3) -> void:

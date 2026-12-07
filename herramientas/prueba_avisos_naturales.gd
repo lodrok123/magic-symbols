@@ -5,7 +5,7 @@ func _aviso(c: Node3D, sonido: String) -> void:
 	Sfx._ultima.clear()
 	var a: AvisoAtaque3D = AvisoAtaque3D.circulo(_m, c.global_position + Vector3(3, 0, 0), 1.0, 0.4, c)
 	_ok("selección " + sonido, a._sonido_aviso() == sonido and Sfx.veces(sonido) == 1)
-	if sonido.begins_with("prueba_aviso_"):
+	if sonido.begins_with("prueba_aviso_") or AvisoAtaque3D.SONIDO_FAMILIA.values().has(sonido):      # 6/12: también los avisos por familia (R03/R04)
 		_ok("no añade el aviso sintético " + sonido, Sfx.veces("aviso_ataque") == 0)
 		var espacial: bool = false
 		for p in root.get_children():
@@ -31,18 +31,19 @@ func _initialize() -> void:
 	limo.set_physics_process(false)
 	var elemental: Combate3D = _nuevo(Vector2i(9,Y), false)
 	AvisoAtaque3D.PROBAR_AVISOS_NATURALES = true
-	_aviso(goblin, "prueba_aviso_goblin")
+	# 6/12 (revisión SFX, R03 B / R04 B): el goblin con arma suena «aviso_arma» (manda sobre la prueba «prueba_aviso_goblin» del 1/12) y el arquero «aviso_arco».
+	_aviso(goblin, "aviso_arma")
 	_aviso(golem, "prueba_aviso_golem")
 	_aviso(limo, "prueba_aviso_limo")
 	_aviso(elemental, "elemental_aviso")
 	goblin.arquero = true
-	_aviso(goblin, "aviso_ataque")
+	_aviso(goblin, "aviso_arco")
 	goblin.arquero = false
 	Sensacion3D.ACTIVA = false
-	_aviso(goblin, "prueba_aviso_goblin")
+	_aviso(goblin, "aviso_arma")
 	Sensacion3D.ACTIVA = true
 	AvisoAtaque3D.PROBAR_AVISOS_NATURALES = false
-	_aviso(goblin, "aviso_ataque")
+	_aviso(goblin, "aviso_arma")
 	_aviso(golem, "aviso_ataque")
 	_aviso(limo, "aviso_ataque")
 	_aviso(elemental, "elemental_aviso")

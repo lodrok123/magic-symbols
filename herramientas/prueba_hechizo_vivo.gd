@@ -23,7 +23,7 @@ class ReactivoFalso extends Node3D:
 
 class JugadorFalso extends Jugador3D:
 	var recibido: float = 0.0
-	func recibir_dano(cantidad: float, _desde: Vector3 = Vector3.ZERO) -> void:
+	func recibir_dano(cantidad: float, _desde: Vector3 = Vector3.ZERO, _atraviesa_guardia: bool = false) -> void:
 		recibido += cantidad
 
 const DT: float = 1.0 / 60.0

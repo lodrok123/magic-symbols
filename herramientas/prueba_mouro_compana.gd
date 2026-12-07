@@ -24,7 +24,7 @@ class JugadoraFalsa extends Jugador3D:
 	var raices: Array = []
 	var estados: Array = []
 
-	func recibir_dano(cantidad: float, _desde: Vector3 = Vector3.ZERO) -> void:
+	func recibir_dano(cantidad: float, _desde: Vector3 = Vector3.ZERO, _atraviesa_guardia: bool = false) -> void:
 		danos.append(cantidad)
 		vida -= cantidad
 

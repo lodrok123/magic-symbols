@@ -193,12 +193,21 @@ var mochila: BolsaUI = null             ## (heredado) la bolsa antigua: ya no se
 var diario: DiarioMisiones = null       ## (heredado) el diario suelto: ya no se monta, queda null (vive dentro de `menu`)
 var libro: Control = null
 var _libro_lento: bool = false
+## 5/12/2026 · ATRIL DE PRÉSTAMO (objetos/atril_prestamo_3d.gd). `prestamo_indice` = la página (0-2) que es la prestada (-1 = ninguna); `prestamo_permite` = los únicos sellos que se pueden
+## lanzar mientras dura (vacío = todos). Los pone y los quita el atril; `_preparar_pagina` solo los lee.
+var prestamo_indice: int = -1
+var prestamo_permite: PackedStringArray = PackedStringArray()
 var _barrera_activa: Burbuja = null
 var _ts_libro: float = 1.0
 var _aviso: Label = null
 var _tw_aviso: Tween = null
 const AVISO_BORDE: Color = Color(0, 0, 0, 0.9)    ## contorno de siempre del aviso
 const AVISO_DURA: float = 1.4                     ## s que se queda el aviso antes de apagarse
+## 7/12 (gamefeel tanda 2, 3.1): colores del aviso de un rechazo. Cada motivo se lee de un vistazo; la tinta va en azul (el del frasco), distinta de la recarga.
+static var COLOR_AVISO_NO: Color = Color(1.0, 0.55, 0.45)         ## ## 7/12: rechazo genérico (ahora no, construcción, combinación, atril…)
+static var COLOR_AVISO_RECARGA: Color = Color(1.0, 0.78, 0.4)     ## ## 7/12: página recargando (ámbar)
+static var COLOR_AVISO_TINTA: Color = Color(0.5, 0.75, 1.0)       ## ## 7/12: sin tinta suficiente (azul tinta)
+static var COLOR_BORDE_TINTA: Color = Color(0.03, 0.08, 0.25, 0.95)   ## ## 7/12: contorno del aviso de tinta
 var _guia: Label = null
 
 ## --- Modo lanzar ---
@@ -230,6 +239,10 @@ const BUFFER_PULSACION: float = 0.15
 var _buffer_pagina: int = -1
 var _buffer_t: float = 0.0
 var _buffer_soltada: bool = false
+## 6/12 (auditoría de gamefeel, tanda 1): una página a la que le quedan ≤ BUFFER_RECARGA s de recarga también GUARDA la pulsación y entra al acabar (en las partidas, 30
+## pulsaciones negadas con 0,35 s de mediana por recargar). 0 = se niega como antes. `_buffer_t0` es la ventana con que se guardó (para anotar la espera).
+static var BUFFER_RECARGA: float = 0.35
+var _buffer_t0: float = BUFFER_PULSACION
 var _rapido: bool = false                      ## A1: el modo de apuntar actual es el de mantener 1/2/3 (no bloquea a la jugadora, se lanza al soltar la tecla)
 var _pagina_rapida: int = -1                   ## A1: índice de la página (0–2) cuya tecla se mantiene
 ## A1: «lanzamiento inteligente» (ajuste del jugador): pulsar 1/2/3 lanza al instante hacia el ratón, sin indicador. Vive con las demás opciones del jugador en `Estado`
@@ -301,6 +314,11 @@ var sonidos_fase: Array = []             ## [{fase, pedido, suena, elemento}] de
 var ultimo_castpoint: Dictionary = {}    ## la última medida al disparar con cast point (ver `_medir_cast_point`)
 var ultimo_disparo: Dictionary = {}       ## el último hechizo que salió: {pagina, origen, dir} (donde nace y hacia dónde; lo leen las pruebas del lanzamiento rápido, A1)
 var conjurando: bool = false             ## hay un conjuro en marcha (entre soltar y disparar)
+## 6/12 (auditoría de gamefeel, tanda 1; decisión de Pablo del 6/12): la VOLTERETA cancela el conjuro antes de que salga el hechizo y DEVUELVE la tinta y la recarga
+## (`cancelar_conjuro`, lo llama `Jugador3D._iniciar_voltereta`). `_conjuro_serie` invalida la corrutina del conjuro en marcha; `_conjuro_pago` es lo cobrado al soltar.
+static var CANCELA_CONJURO: bool = true
+var _conjuro_serie: int = 0
+var _conjuro_pago: Dictionary = {}
 ## 22/10 (Pablo: «la bola de la carga es toda roja»): true cuando `ConjuroVfx3D` dibuja la forma en la mano; entonces no se pone la esfera lisa de
 ## prueba (`_forma_en_mano`), que desde que el proyectil mide la mitad (21/10) envolvía la bola de fuego y la del agua y las tapaba de un solo color.
 var forma_externa: bool = false
@@ -763,6 +781,16 @@ func avisar(texto: String, color: Color = Color(1, 0.9, 0.6), borde: Color = AVI
 	_tw_aviso.tween_property(_aviso, "modulate:a", 0.0, 0.5)
 
 
+## 7/12 (gamefeel tanda 2, 3.1): UN solo camino para todo «no puedes»: UN sonido de fallo (`sello_no`, el validado), el temblor de la página y el motivo escrito
+## en el aviso de la demo (`avisar`) y en `_feedback` (el libro antiguo y las pruebas). `sonar` false = rechazo que solo informa (sin sonido de fallo).
+func _negar(indice: int, texto: String, color: Color = COLOR_AVISO_NO, borde: Color = AVISO_BORDE, sonar: bool = true) -> void:
+	if sonar:
+		Sfx.play(self, "sello_no")
+		Sensacion3D.no_puedes(self, indice)
+	_feedback(texto)
+	avisar(texto, color, borde)
+
+
 ## =====================================================================================================
 ##  Las reglas del libro (4.1)
 ## =====================================================================================================
@@ -774,6 +802,7 @@ func add_sigil(sector: Vector2, sigil_name: String, calidad: float = 1.0) -> voi
 			if (c["direction"] as Vector2).is_equal_approx(sector) and not (c["sigils"] as Array).is_empty():
 				Sfx.play(self, "sello_no")
 				_feedback("Hueco ocupado: ya hay '%s'" % String((c["sigils"] as Array)[0]))
+				avisar(feedback_text, COLOR_AVISO_NO)      # 7/12 (gamefeel tanda 2): el motivo también en el aviso de la demo
 				PlayLog.event("fallo", {"tipo": "hueco_ocupado", "nuevo": sigil_name,
 					"ocupado": String((c["sigils"] as Array)[0])})
 				PlayLog3D.gesto("rechazado", sigil_name)
@@ -841,7 +870,9 @@ func cast_current() -> void:
 ## EL LIBRO ES PARA PREPARAR, NO PARA COMBATIR (5/11, Pablo). Con enemigos persiguiendo a la jugadora (`Sensacion3D.enemigos_en_combate`) el libro no
 ## se abre (sonido de rechazo y un aviso en pantalla, que se ve sin el libro) y, si ya estaba abierto cuando empieza el combate, se cierra SIN lanzar
 ## la página. En combate se lanza con 1/2/3 (lanzamiento rápido, sin cambios). Con `LIBRO_EN_COMBATE = true` todo vuelve a ser como antes.
-static var LIBRO_EN_COMBATE: bool = false
+## 4/12/2026 (decisión de Pablo, tras probar la cámara A: «habilita el crear hechizos con la H en combate… también el juego»): el libro SÍ se abre en
+## combate (true) y la H lo abre como la T (acción «libro» en project.godot). En combate sigue sin cintas: solo glifos y chuletas (LibroRojo._con_cintas).
+static var LIBRO_EN_COMBATE: bool = true
 const AVISO_LIBRO_EN_COMBATE: String = "En combate: lanza tus páginas con 1/2/3"
 
 
@@ -1023,9 +1054,7 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 	if modo_lanzar:
 		_cancelar_modo()
 	if jugador != null and not bool(jugador.call("puede_lanzar")):
-		_feedback("Ahora no puedes lanzar")
-		Sfx.play(self, "sello_no")
-		Sensacion3D.no_puedes(self, indice)
+		_negar(indice, "Ahora no puedes lanzar")      # 7/12 (gamefeel tanda 2): un sonido y el motivo en el aviso
 		return false
 
 	var de_combate: bool = rapida and indice < fichas_combate.size()
@@ -1033,10 +1062,17 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 	var element_data: RuneData = rune_database.get(ficha["element"])
 	var componentes: Array = ficha["components"]
 	if element_data == null:
-		_feedback("La página %d no tiene elemento" % (indice + 1))
+		_negar(indice, "La página %d no tiene elemento" % (indice + 1))      # 7/12 (gamefeel tanda 2): antes mudo
+		return false
+	# 5/12 · ATRIL (`permite=`): un sello que la sala no permite se rechaza AQUÍ, antes de apuntar y de cobrar tinta (el cobro es en `lanzar_ahora`).
+	var no_permitido: String = AtrilPrestamo3D.sello_no_permitido(self, ficha)
+	if no_permitido != "":
+		var aviso_atril: String = AtrilPrestamo3D.texto_permite(self)
+		_negar(indice, aviso_atril, AtrilPrestamo3D.COLOR_AVISO)      # 7/12 (gamefeel tanda 2): mismo camino de rechazo
+		PlayLog.event("atril_bloquea", {"pagina": indice + 1, "sello": no_permitido})
 		return false
 	if not Repertoire.element_active(_gesture_name_of(ficha["element"])):
-		_feedback("Ese elemento ya no está activo")
+		_negar(indice, "Ese elemento ya no está activo")      # 7/12 (gamefeel tanda 2): antes mudo
 		return false
 	# LIBRO AVANZADO (6/11/2026): la pareja de sellos se resuelve ANTES de construir el hechizo. Opuestos: no se lanza, no se cobra tinta (el cobro es al soltar,
 	# `lanzar_ahora`, y de aquí no se pasa) y se avisa por el mismo canal que «Aún sin uso». Pareja fuera de la tabla: se lanza el sello 1 y se avisa «Sin reacción».
@@ -1044,23 +1080,19 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 	var pareja: Dictionary = rune_de_ficha(ficha)
 	if es_avanzado() and int(ficha.get("element2", Runes.Type.NONE)) != Runes.Type.NONE \
 			and not Repertoire.element_active(_gesture_name_of(ficha["element2"])):
-		_feedback("Ese elemento ya no está activo")
+		_negar(indice, "Ese elemento ya no está activo")      # 7/12 (gamefeel tanda 2): antes mudo
 		return false
 	if String(pareja["estado"]) == CombosSellos.SE_ANULAN:
-		Sfx.play(self, "sello_no")
-		Sensacion3D.no_puedes(self, indice)
-		_feedback("Se anulan")
+		_negar(indice, "Se anulan")      # 7/12 (gamefeel tanda 2): un sonido y el motivo en el aviso
 		PlayLog.event("cast_anulado", {"pagina": indice + 1, "sellos": [String(CombosSellos.de_ficha(ficha)["a"]), String(CombosSellos.de_ficha(ficha)["b"])]})
 		return false
 	if String(pareja["estado"]) == CombosSellos.REACCION:
 		element_data = pareja["rune"]
 	if componentes.is_empty() and Objetos.elemento_de(element_data) != "tierra":
-		_feedback("A la página %d le falta algún glifo" % (indice + 1))
+		_negar(indice, "A la página %d le falta algún glifo" % (indice + 1))      # 7/12 (gamefeel tanda 2): antes mudo
 		return false
 	if cooldown_left[indice] > 0.0:
-		Sfx.play(self, "sello_no")
-		Sensacion3D.no_puedes(self, indice)
-		_feedback("Recargando (%.1f s)" % cooldown_left[indice])
+		_negar(indice, "Recargando (%.1f s)" % cooldown_left[indice], COLOR_AVISO_RECARGA)      # 7/12 (gamefeel tanda 2): un sonido, motivo en ámbar
 		PlayLog.event("cast_bloqueado", {"pagina": indice + 1, "queda": snappedf(cooldown_left[indice], 0.1)})
 		return false
 
@@ -1073,37 +1105,33 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 	var glifos_pagina: Array = montada["glifos"]
 	for s in glifos_pagina:
 		if not Repertoire.sigil_active(Sigils.repertorio_de(s)) and not (de_combate and s == "posicion"):
-			_feedback("Un glifo de la página ya no está activo")
+			_negar(indice, "Un glifo de la página ya no está activo")      # 7/12 (gamefeel tanda 2): antes mudo
 			return false
 	if String(pareja["estado"]) == CombosSellos.SIN_REACCION:
-		_feedback("Sin reacción")      # los dos sellos no reaccionan: sale el sello 1; si luego hay otro aviso (glifo sin uso...) pisa a este
+		_negar(indice, "Sin reacción", COLOR_AVISO_NO, AVISO_BORDE, false)      # los dos sellos no reaccionan: sale el sello 1; si luego hay otro aviso (glifo sin uso...) pisa a este. 7/12: ahora también se ve (sin sonido de fallo: sí se lanza)
 	var hechizo: Hechizo = montada["hechizo"]
 	if hechizo == null:
-		_feedback("La página %d no se puede lanzar" % (indice + 1))
+		_negar(indice, "La página %d no se puede lanzar" % (indice + 1))      # 7/12 (gamefeel tanda 2): antes mudo
 		return false
 	var geo_h: Dictionary = hechizo.geo()
 	# 8.6: el tope de altura combinado. Si lo supera, se avisa y NO se lanza (no se recorta en silencio).
 	# R2: el tope de pisar depende del ESTADO del elemento (un sólido más alto de lo que se sube no se lanza).
 	var aviso_v2: String = aviso_altura(hechizo, element_data)
 	if aviso_v2 != "":
-		Sfx.play(self, "sello_no")
-		Sensacion3D.no_puedes(self, indice)
-		_feedback(aviso_v2)
+		_negar(indice, aviso_v2)      # 7/12 (gamefeel tanda 2): un sonido y el motivo en el aviso
 		PlayLog.event("cast_rechazado_altura", {"pagina": indice + 1, "y_tope": int(geo_h["y_tope"]), "glifos": glifos_pagina.duplicate()})
 		return false
 	# R3: los glifos aparcados (retardo, atracción, espejo, amplificar) no rompen nada: se dibujan, se avisa y no hacen nada.
 	var aviso_uso: String = aviso_sin_uso(receta.ignorados)
 	if aviso_uso != "":
-		_feedback(aviso_uso)
+		_negar(indice, aviso_uso, COLOR_AVISO_NO, AVISO_BORDE, false)      # 7/12 (gamefeel tanda 2): informa en el aviso de la demo (se lanza igual: sin sonido de fallo)
 		PlayLog.event("glifo_sin_uso", {"pagina": indice + 1, "glifos": Array(receta.ignorados)})
 
 	# TINTA (15/10): se comprueba aquí, antes de apuntar, para no ralentizar el tiempo y luego negarte el lanzamiento. Se COBRA al soltar
 	# (`lanzar_ahora`): si cancelas el apuntado no pierdes nada.
 	var aviso_ink: String = aviso_tinta(hechizo, element_data, tinta)
 	if aviso_ink != "":
-		Sfx.play(self, "sello_no")
-		Sensacion3D.no_puedes(self, indice)
-		_feedback(aviso_ink)
+		_negar(indice, aviso_ink, COLOR_AVISO_TINTA, COLOR_BORDE_TINTA)      # 7/12 (gamefeel tanda 2): un sonido; el motivo en azul tinta
 		PlayLog.event("cast_sin_tinta", {"pagina": indice + 1, "forma": receta.forma(), "coste": snappedf(tinta_prevista(hechizo, element_data, tinta), 0.1), "hay": snappedf(tinta.actual, 0.1)})
 		return false
 
@@ -1125,6 +1153,14 @@ func pulsar_pagina(indice: int) -> void:
 	if jugador != null and not bool(jugador.call("puede_lanzar")) and jugador.has_method("ocupada_un_momento") and bool(jugador.call("ocupada_un_momento")):
 		_buffer_pagina = indice
 		_buffer_t = BUFFER_PULSACION
+		_buffer_t0 = BUFFER_PULSACION
+		_buffer_soltada = false
+		return
+	# 6/12 (tanda 1): recarga a punto de acabar → se guarda hasta que acabe (más un margen) en vez de negarla.
+	if indice >= 0 and indice < cooldown_left.size() and cooldown_left[indice] > 0.0 and cooldown_left[indice] <= BUFFER_RECARGA:
+		_buffer_pagina = indice
+		_buffer_t = cooldown_left[indice] / maxf(Engine.time_scale, 0.05) + BUFFER_PULSACION      # s reales
+		_buffer_t0 = _buffer_t
 		_buffer_soltada = false
 		return
 	if not _preparar_pagina(indice, true):
@@ -1140,10 +1176,11 @@ func _atender_buffer(delta: float) -> void:
 	if _buffer_pagina < 0:
 		return
 	var p: int = _buffer_pagina
-	if jugador != null and bool(jugador.call("puede_lanzar")):
+	var recargada: bool = p >= cooldown_left.size() or cooldown_left[p] <= 0.0      # 6/12: guardada por recarga, espera también a que acabe
+	if jugador != null and bool(jugador.call("puede_lanzar")) and recargada:
 		var soltada: bool = _buffer_soltada
 		_buffer_pagina = -1
-		PlayLog.event("pulsacion_guardada", {"pagina": p + 1, "espera": snappedf(BUFFER_PULSACION - _buffer_t, 0.01)})
+		PlayLog.event("pulsacion_guardada", {"pagina": p + 1, "espera": snappedf(_buffer_t0 - _buffer_t, 0.01)})
 		pulsar_pagina(p)
 		if soltada:
 			soltar_pagina(p)
@@ -1308,6 +1345,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		var mb: InputEventMouseButton = ev as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_RIGHT and mb.pressed:
 			_cancelar_modo()
+			var gj: Variant = jugador.get("guardia") if jugador != null else null
+			if gj is Guardia:
+				(gj as Guardia).ignorar_pulsacion()      # 5/12: este clic derecho cancela el apuntado y NO levanta la guardia (hay que soltarlo y volver a pulsar)
 			get_viewport().set_input_as_handled()
 		elif mb.button_index == MOUSE_BUTTON_LEFT and not _rapido:       # A1: en el modo rápido el clic izquierdo no fija origen ni arrastra: apunta el ratón y suelta la tecla
 			if mb.pressed:
@@ -1488,8 +1528,8 @@ func _soltar() -> void:
 func _avisar_sin_construir(motivo: String) -> void:
 	var texto: String = "Ahí no se puede construir: %s" % motivo
 	feedback_text = texto
-	avisar(texto)
-	Sfx.play(self, "sello_no")
+	avisar(texto, COLOR_AVISO_NO)
+	Sfx.play(self, "sello_no")      # 7/12 (gamefeel tanda 2): un solo sonido de fallo (`no_puedes` ya no suena aparte)
 	Sensacion3D.no_puedes(self, int(_preparado.get("indice", _pagina_rapida)))
 	PlayLog.event("cast_rechazado_construccion", {"motivo": motivo})
 
@@ -1550,7 +1590,12 @@ func lanzar_ahora(datos: Dictionary, origen: Vector3, dir: Vector3, con_conjuro:
 		avisar(AVISO_SIN_TINTA_SOBRECARGA)
 		_feedback(AVISO_SIN_TINTA_SOBRECARGA)
 	var factor_tinta: float = TINTA_SOBRECARGA if bool(datos.get("sobrecarga", false)) else 1.0
+	# 6/12: lo que había ANTES de cobrar, por si la voltereta cancela el conjuro (`cancelar_conjuro` lo devuelve tal cual).
+	_conjuro_pago = {"indice": indice, "elemento": elemento, "cd_total": cooldown_total[indice], "cd_left": cooldown_left[indice]}
 	if tinta != null:
+		_conjuro_pago["tinta"] = tinta.actual
+		_conjuro_pago["frascos"] = tinta.frascos
+		_conjuro_pago["pigmento"] = tinta.pigmento
 		tinta.gastar(forma, _coste_de(datos) * factor_tinta, elemento)       # E1: con el elemento, para la rebaja del pigmento
 
 	# Recarga y coste al SOLTAR: durante el conjuro la página ya no se puede volver a lanzar.
@@ -1580,6 +1625,36 @@ func lanzar_ahora(datos: Dictionary, origen: Vector3, dir: Vector3, con_conjuro:
 	return true
 
 
+## 6/12 (tanda 1): corta el conjuro en marcha ANTES de que salga el hechizo y devuelve lo cobrado al soltar (tinta, frascos, pigmento y recarga de la página, tal como
+## estaban). Devuelve si canceló algo. La fase «runa» que emite es la que ya usan ConjuroVfx3D y VfxToyJuego para retirar lo que quedara de un conjuro sin disparar.
+func cancelar_conjuro() -> bool:
+	if not CANCELA_CONJURO or not conjurando or _conjuro_pago.is_empty():
+		return false
+	var p: Dictionary = _conjuro_pago
+	_conjuro_pago = {}
+	_conjuro_serie += 1
+	conjurando = false
+	conjuro_actual = {}
+	var indice: int = int(p["indice"])
+	if indice >= 0 and indice < cooldown_left.size():
+		cooldown_total[indice] = float(p["cd_total"])
+		cooldown_left[indice] = float(p["cd_left"])
+	if tinta != null and p.has("tinta"):
+		tinta.actual = float(p["tinta"])
+		if tinta.frascos != int(p["frascos"]):
+			tinta.frascos = int(p["frascos"])
+			tinta._guardar_frascos()
+		if tinta.pigmento != p["pigmento"]:
+			tinta.pigmento = p["pigmento"]          # el pigmento de carga que este hechizo había gastado vuelve a estar cargado
+			tinta._vuelo = ""                       # (y deja de estar «en vuelo»: no vale dos veces)
+			tinta._t_vuelo = 0.0
+		tinta.cambiada.emit()
+	conjuro_fase.emit("runa", String(p["elemento"]), _pos_mano())
+	avisar("Cancelado", Color(0.8, 0.85, 0.9))
+	PlayLog.event("conjuro", {"pagina": indice + 1, "elemento": String(p["elemento"]), "cancelado": true, "a_los": snappedf(_t_conjuro, 0.01)})
+	return true
+
+
 ## Los tres tiempos [runa, voluta, forma] de un elemento, ya con `conjuro_escala`.
 func tiempos_conjuro(elemento: String) -> Array:
 	var base: Array = RETARDO_CONJURO.get(elemento, RETARDO_CONJURO["defecto"])
@@ -1601,18 +1676,24 @@ func _conjurar(datos: Dictionary, origen: Vector3, dir: Vector3, tiempos: Array)
 	var color: Color = rune.color
 	_t_conjuro = 0.0
 	conjurando = true
+	_conjuro_serie += 1
+	var serie: int = _conjuro_serie              # 6/12: si `cancelar_conjuro` la cambia, esta corrutina se retira sin disparar
 	# 1. La runa brilla en la página.
 	conjuro_fase.emit("runa", elemento, _pos_mano())
 	_sonar_fase_v2("carga", elemento)
 	if _page_hud != null and _page_hud.has_method("destello"):
 		_page_hud.call("destello", indice, float(tiempos[0]) + 0.15)
 	await get_tree().create_timer(float(tiempos[0]), false).timeout
+	if serie != _conjuro_serie:
+		return
 	# 2. La voluta del libro a la mano.
 	var libro_p: Vector3 = _pos_libro()
 	conjuro_fase.emit("voluta", elemento, libro_p)
 	if not VfxToyJuego.usa_cast_propio(elemento):
 		_voluta(libro_p, color, float(tiempos[1]))
 	await get_tree().create_timer(float(tiempos[1]), false).timeout
+	if serie != _conjuro_serie:
+		return
 	# 3. La forma se crece en la mano.
 	var mano: Vector3 = _pos_mano()
 	conjuro_fase.emit("forma", elemento, mano)
@@ -1620,7 +1701,10 @@ func _conjurar(datos: Dictionary, origen: Vector3, dir: Vector3, tiempos: Array)
 	await get_tree().create_timer(float(tiempos[2]), false).timeout
 	if is_instance_valid(esfera):
 		esfera.queue_free()
+	if serie != _conjuro_serie:
+		return
 	conjurando = false
+	_conjuro_pago = {}
 	# Si el jugador murió mientras conjuraba, no sale nada (la tinta ya se gastó: se anota).
 	if jugador != null and bool(jugador.get("muerto")):
 		PlayLog.event("conjuro", {"pagina": indice + 1, "elemento": datos["elemento_nombre"], "interrumpido": true})
@@ -1644,6 +1728,8 @@ func _conjurar_punto(datos: Dictionary, origen: Vector3, dir: Vector3) -> void:
 	var instante: float = clampf(float(d["instante"]), 0.0, 1.0)
 	_t_conjuro = 0.0
 	conjurando = true
+	_conjuro_serie += 1
+	var serie: int = _conjuro_serie              # 6/12: si `cancelar_conjuro` la cambia, esta corrutina se retira sin disparar
 	conjuro_fase.emit("runa", elemento, _pos_mano())
 	_sonar_fase_v2("carga", elemento)
 	var t_runa: float = total * float(anticipacion[0])
@@ -1653,11 +1739,15 @@ func _conjurar_punto(datos: Dictionary, origen: Vector3, dir: Vector3) -> void:
 	if _page_hud != null and _page_hud.has_method("destello"):
 		_page_hud.call("destello", indice, t_runa + 0.15)
 	await get_tree().create_timer(maxf(t_runa, 0.001), false).timeout
+	if serie != _conjuro_serie:
+		return
 	var libro_p: Vector3 = _pos_libro()
 	conjuro_fase.emit("voluta", elemento, libro_p)
 	if not VfxToyJuego.usa_cast_propio(elemento):
 		_voluta(libro_p, color, t_voluta)
 	await get_tree().create_timer(maxf(t_voluta, 0.001), false).timeout
+	if serie != _conjuro_serie:
+		return
 	var punto: Vector3 = _pos_cast_point()
 	conjuro_fase.emit("forma", elemento, punto)
 	var esfera: MeshInstance3D = null if forma_externa else _forma_en_mano(punto, color, t_forma + carga)
@@ -1669,12 +1759,17 @@ func _conjurar_punto(datos: Dictionary, origen: Vector3, dir: Vector3) -> void:
 		if f < 0.0 or f >= instante - 0.0001:
 			break
 		await get_tree().process_frame
+		if serie != _conjuro_serie:
+			break
 		espera += get_process_delta_time()
-	if carga > 0.0:
+	if carga > 0.0 and serie == _conjuro_serie:
 		await get_tree().create_timer(carga, false).timeout       # ⧖ carga: la forma se sostiene en el cast point lo que dure el retardo
 	if is_instance_valid(esfera):
 		esfera.queue_free()
+	if serie != _conjuro_serie:
+		return
 	conjurando = false
+	_conjuro_pago = {}
 	if jugador != null and bool(jugador.get("muerto")):
 		PlayLog.event("conjuro", {"pagina": indice + 1, "elemento": datos["elemento_nombre"], "interrumpido": true})
 		return
@@ -2007,7 +2102,7 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 			for p_s in (GlifoSuelo.plan_tramo(self, hechizo, origen, dir)["pasos"] as Array):
 				cs.append(p_s["c"])
 		else:
-			cs = [GlifoSuelo.celda_de_plantar(self, hechizo, origen)]
+			cs = [GlifoSuelo.celda_base(self, hechizo, origen, dir)]      # 6/12: tierra + suelo sin flecha va a la casilla de delante
 	var no_vale: bool = not valido or motivo != ""
 	_mostrar_prevision_casteo(_con_cambios(hechizo_de(_preparado)), origen, dir, not no_vale)
 	while _prev_casillas.size() < cs.size():
@@ -2559,9 +2654,11 @@ func _sonar_fase_v2(fase: String, elemento: String, derivado: String = "", en: V
 	# 2/11 (tarea R): si hay un impacto grabado PARA EL ELEMENTO («fuego_impacto», lentikula Basic/Druid cuando se bajen), suena ese antes que el derivado (x_mano_impacto…). Sin entradas, nada cambia.
 	if fase == "impacto" and Sfx.CATALOGO.has("%s_impacto" % elemento):
 		real = "%s_impacto" % elemento
-	sonidos_fase.append({"fase": fase, "pedido": nombre, "suena": real, "elemento": elemento})
+	# 6/12 (revisión SFX, R01): si este impacto acierta una debilidad (marcada en el mismo fotograma por `Sensacion3D.ping_debil`), el MISMO impacto suena reforzado; sin ping aparte.
+	var db_extra: float = Sensacion3D.db_impacto_debil() if fase == "impacto" else 0.0
+	sonidos_fase.append({"fase": fase, "pedido": nombre, "suena": real, "elemento": elemento, "db_extra": db_extra})
 	if Sfx.CATALOGO.has(real):
-		Sfx.play_en(emisor if is_instance_valid(emisor) else self, real, en if fase == "impacto" else _pos_mano(), 0.85 if fase == "carga" and real == elemento else 0.0)
+		Sensacion3D.play_en_reforzado(emisor if is_instance_valid(emisor) else self, real, en if fase == "impacto" else _pos_mano(), 0.85 if fase == "carga" and real == elemento else 0.0, db_extra)
 
 
 ## PlayLog `receta_v2`: lo que se ha lanzado, en números (dimensiones, propiedades, estado, coste), para equilibrar sin adivinar.
@@ -2695,6 +2792,20 @@ func absorber_golpe(cantidad: float, desde: Vector3) -> bool:
 ## ¿Hay una burbuja VIVA que contenga este punto? Para lo ajeno que vuela (la flecha de un goblin) y quiere saber si ya la tocó.
 func burbuja_contiene(p: Vector3) -> bool:
 	return _barrera_activa != null and is_instance_valid(_barrera_activa) and _barrera_activa.contiene(p)
+
+
+## 5/12 (guardia): la GUARDIA de la jugadora (jugador/guardia.gd) si está LEVANTADA; null si no hay o está baja. No es una `Burbuja`: se consulta aparte.
+func guardia_alzada() -> Guardia:
+	if jugador == null or not is_instance_valid(jugador):
+		return null
+	var g: Variant = jugador.get("guardia")
+	return g as Guardia if (g is Guardia and (g as Guardia).levantada) else null
+
+
+## ¿Hay una guardia levantada que contenga este punto? Lo preguntan lo ajeno que vuela (flechas, bolas) igual que `burbuja_contiene`.
+func guardia_contiene(p: Vector3) -> bool:
+	var g: Guardia = guardia_alzada()
+	return g != null and g.contiene(p)
 
 
 ## Algo AJENO con `elemento` ("" = golpe o flecha normal) toca la burbuja en `punto`: la burbuja revienta con él. Devuelve true si
@@ -3016,6 +3127,41 @@ func _deshacer_plataforma_tierra(plataforma: Dictionary) -> void:
 	var tw: Tween = pieza.create_tween()
 	tw.tween_property(pieza, "position:y", pieza.position.y - float(plataforma.get("alto", ALTO_PLATAFORMA_TIERRA)), 0.2)       # baja lo que subió
 	tw.tween_callback(pieza.queue_free)
+
+
+## 6/12/2026 (Pablo, tras el playtest de «Pila y placa»: «haz que la tierra lleve peso; por tanto toda tierra que esté en esa casilla hará de peso»).
+## ¿Hay TIERRA de un hechizo en la casilla `c`? Cualquiera de sus formas: la losa o el tramo de suelo ya asentado (`Terreno3D.plataformas_tierra`), el bloque
+## (barrera), la capa de tierra + suelo plantada a los pies y el muro o volumen sólido de tierra (línea). Lo pregunta la placa (`Pulsador3D.peso_en_casilla`).
+## La pedrada (tierra + flecha) no cuenta: pasa, no se queda en la casilla.
+## 6/12/2026 (Pablo: «sí, que pese»): el haz de púas (tierra + ᛁ horizontal) no deja tierra, pero mientras las púas están fuera pesan en sus casillas.
+## casilla → fotograma de física hasta el que pesa (así vale igual en las pruebas a fps fijos).
+var _puas_tierra: Dictionary = {}
+const PUAS_PESAN_MIN_S: float = 0.8      ## como poco esto, para que la placa (que lee cada cierto tiempo) llegue a verlas
+
+
+func anotar_puas_tierra(celdas: Array, dura_s: float) -> void:
+	var hasta: int = Engine.get_physics_frames() + int(ceil(maxf(dura_s, PUAS_PESAN_MIN_S) * float(Engine.physics_ticks_per_second)))
+	for c in celdas:
+		_puas_tierra[c as Vector2i] = hasta
+
+
+func hay_tierra_en(c: Vector2i) -> bool:
+	if Terreno3D.plataformas_tierra.has(c):
+		return true
+	if _puas_tierra.has(c):
+		if int(_puas_tierra[c]) >= Engine.get_physics_frames():
+			return true
+		_puas_tierra.erase(c)
+	for b in _bloques:
+		if (b["celda"] as Vector2i) == c and int(b["niveles"]) > 0 and String(b.get("elemento", "tierra")) == "tierra":
+			return true
+	for s in suelos_vivos():
+		if (s as GlifoSuelo).celda == c and (s as GlifoSuelo).elemento == "tierra":
+			return true
+	for s in _solideces_v2:
+		if is_instance_valid(s) and not (s as Node).is_queued_for_deletion() and (s as SolidezV2).elemento == "tierra" and (s as SolidezV2).celdas.has(c):
+			return true
+	return false
 
 
 ## Un bloque de tierra en la casilla. Se apila hasta MAX_TIERRA_APILADA, caduca a los 25 s y hay un tope de

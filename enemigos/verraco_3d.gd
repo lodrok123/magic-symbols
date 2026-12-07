@@ -237,8 +237,8 @@ func _acechar() -> void:
 	if is_inside_tree() and get_parent() != null:
 		_aviso = AvisoAtaque3D.rectangulo(get_parent(), global_position, dir, _queda_u, ANCHO_LINEA, POSE_S, self, 0.0)
 		_aviso.ventana = AvisoAtaque3D.VENTANA_CUERPO     # A5: esquiva perfecta en los últimos 0,25 s
-	if Sfx.CATALOGO.has("golem_carga"):
-		Sfx3D.play(self, "golem_carga")
+		_aviso.marcar_imparable()                         # 5/12: la embestida atraviesa la guardia (morado)
+	Sfx3D.play(self, "verraco_carga")      # 7/12 (revisión SFX, G4): antes pedía «golem_carga», que no existía, y embestía mudo
 
 
 ## La pose (C25): quieto. Si aparece una barrera NUEVA en su línea (más cerca que lo libre de antes), frena.
@@ -290,7 +290,7 @@ func _embestir(delta: float) -> void:
 			_hirio = true
 			var vida0: float = float(j.get("vida"))
 			if j.has_method("recibir_dano"):
-				j.call("recibir_dano", DANO_EMBESTIDA, global_position)
+				j.call("recibir_dano", DANO_EMBESTIDA, global_position, true)      # 5/12: la embestida atraviesa la guardia
 			if float(j.get("vida")) < vida0:
 				golpes_jugadora += 1
 				var lado: Vector3 = Vector3(-dir.z, 0.0, dir.x)
@@ -434,6 +434,7 @@ func _morir() -> void:
 		_cuerpo.monitorable = false
 	_temblar(TEMBLOR_CHOQUE * 1.5)
 	PlayLog.event("verraco_derrotado", {})
+	Combate3D.soltar_recogibles_jefe(self)               # 6/12: tinta grande y, según la curva, savia (no es un Combate3D y antes no soltaba nada)
 	derrotado.emit()
 	_apagar_quemado()
 	if _ap != null:

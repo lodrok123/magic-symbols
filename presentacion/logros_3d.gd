@@ -55,9 +55,12 @@ const TABLA: Dictionary = {
 	# Una puerta de sala que se abre: su sonido de siempre y un polvillo de luz; el texto lo da «sala_limpia», que ocurre en el mismo instante.
 	"puerta_abierta":   {"sfx": "puerta_abre", "motas": 8, "anillo": 1.5, "color": BLANCO_CALIDO},
 	# Lo emitirá el nivel (pedestal final); la fila ya está lista.
-	"nivel_completado": {"sfx": "logro_fanfarria", "sfx2": "logro_acierto", "motas": 64, "anillo": 4.2, "luz": 3.0, "color": ORO, "texto": "¡Nivel completado!", "texto_dura": 3.5, "hitstop": 0.10, "zoom": 0.15, "radial": 0.8},
+	# 6/12 (revisión SFX P09 B): un solo montaje propio («cuerdas orgánicas de cierre») sustituye a fanfarria + acierto.
+	"nivel_completado": {"sfx": "nivel_completado", "sfx2": "", "motas": 64, "anillo": 4.2, "luz": 3.0, "color": ORO, "texto": "¡Nivel completado!", "texto_dura": 3.5, "hitstop": 0.10, "zoom": 0.15, "radial": 0.8},
 }
 
+## 7/12 (gamefeel tanda 2, 4.4): true = el logro «sala_limpia» no hace su zoom del 10 % porque el último enemigo ya hace el suyo del 6 % (`Sensacion3D.ZOOM_ULTIMO`). false = vuelven los dos.
+static var SIN_ZOOM_SALA_LIMPIA: bool = true
 static var _fx: Node3D = null
 static var _capa: CanvasLayer = null
 static var _rotulo: Label = null
@@ -147,7 +150,10 @@ static func reproducir(nombre: String, punto: Vector3, nodo: Node = null, padre_
 	if float(fila["hitstop"]) > 0.0:
 		hitstop(arbol, float(fila["hitstop"]))
 		fila["hizo_hitstop"] = true
-	if float(fila["zoom"]) > 0.0:
+	# 7/12 (gamefeel tanda 2, 4.4): «sala_limpia» llega en el mismo instante que el último enemigo, que ya trae su cámara lenta y su zoom (`Sensacion3D.muerte`). Dos zooms sobre el
+	# mismo valor de la cámara se pisaban: aquí se omite el del logro (la tabla conserva su fila) mientras la sensación esté activa. Sin sensación, no hay el otro zoom y este se queda.
+	var zoom_ya_dado: bool = SIN_ZOOM_SALA_LIMPIA and nombre == "sala_limpia" and Sensacion3D.ACTIVA
+	if float(fila["zoom"]) > 0.0 and not zoom_ya_dado:
 		fila["hizo_zoom"] = zoom(arbol, float(fila["zoom"]))
 	if float(fila["radial"]) > 0.0:
 		PulsoPantalla3D.lanzar_en(arbol, punto, float(fila["radial"]))       # bloque 2 EoW: desenfoque radial desde el punto del logro

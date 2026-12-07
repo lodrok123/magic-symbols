@@ -191,6 +191,7 @@ func caer() -> void:
 	var tw := create_tween()
 	tw.tween_interval(T_ARDE if fx != null else 0.0)
 	tw.tween_callback(_apagar_llama.bind(fx))
+	tw.tween_callback(_sonar_cruje)
 	# Gira (R) y se estira SOLO a lo largo (S en el eje Y local, y R * S para que el estirado vaya con el modelo y no con el mundo); a la vez el
 	# pie se desliza hacia el río. Todo en función del ángulo, para que el rebote final asiente el tronco entero y no solo el giro.
 	tw.tween_method(func(a: float) -> void:
@@ -198,7 +199,28 @@ func caer() -> void:
 			_pivote.basis = Basis(eje, a) * Basis.from_scale(Vector3(1.0, lerpf(1.0, escala_largo, f), 1.0))
 			_pivote.position = direccion * (desliza * f) + Vector3(0.0, _lev, 0.0), 0.0, PI * 0.5, T_CAIDA) \
 		.set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	# El primer contacto del rebote (TRANS_BOUNCE + EASE_OUT llega abajo a 1/2,75 del tiempo): ahí cae al agua.
+	tw.parallel().tween_callback(_sonar_agua).set_delay(T_CAIDA / 2.75)
 	tw.tween_callback(_al_caer)
+
+
+## 6/12 revisión SFX H12: el crujido al desprenderse (empieza a caer, una vez por tronco; `caer_ya` no suena).
+func _sonar_cruje() -> void:
+	Sfx.play(self, "tronco_cruje")
+
+
+## 6/12 revisión SFX H12 (Pablo: «B para cuando un tronco cae al agua»): solo si lo que cruza es agua de verdad (casillas `~`).
+func _sonar_agua() -> void:
+	if cae_al_agua():
+		Sfx.play(self, "tronco_agua")
+
+
+## ¿Cae sobre agua? Las casillas de `celdas_rio` salen de contar `~`; sin agua (nivel editado a mano) se guarda la del puente y no lo es.
+func cae_al_agua() -> bool:
+	for c in celdas_rio:
+		if Terreno3D.en_mapa(c) and Terreno3D.letra_de(c) == "~":
+			return true
+	return false
 
 
 ## Cae YA: sin fuego ni animación, con el tronco ya tumbado (volver de otro nivel con el tronco caído: lo resuelto se queda resuelto). Emite `caido` como siempre.

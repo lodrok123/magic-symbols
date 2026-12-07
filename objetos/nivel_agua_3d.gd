@@ -17,6 +17,7 @@ signal nivel_alcanzado(si: bool)
 const CADA: float = 0.1
 const COLOR_APAGADA: Color = Color(0.35, 0.35, 0.4)
 const COLOR_ENCENDIDA: Color = Color(0.3, 1.0, 0.45)
+static var DB_PIERDE: float = -6.0   ## 6/12 revisión SFX H10: dB del toque al perder el nivel, respecto al de alcanzarlo
 
 var celda: Vector2i = Vector2i.ZERO
 var objetivo: float = 0.45
@@ -104,6 +105,8 @@ func leer() -> bool:
 	var ahora: bool = _cumple(profundidad, alcanzado)
 	if ahora != alcanzado:
 		alcanzado = ahora
+		# 6/12 revisión SFX H10: un toque al cruzar el umbral (tras la histéresis); al perderlo, el mismo más suave.
+		Sfx.play(self, "nivel_agua_toca", 0.0, 0.0 if alcanzado else DB_PIERDE)
 		if _bola_mat != null:
 			_bola_mat.albedo_color = COLOR_ENCENDIDA if alcanzado else COLOR_APAGADA
 			_bola_mat.emission_enabled = alcanzado

@@ -75,6 +75,8 @@ var _nucleo: MeshInstance3D = null
 var _mat_nucleo: StandardMaterial3D = null
 var _luz: OmniLight3D = null
 var _chispas: CPUParticles3D = null
+var _montada: bool = false                       ## 6/12: ya pasó el primer `revisar` de `_ready` (lo de antes es cargar, no suena)
+var _tapada_con_losa: bool = false               ## 6/12: está tapada por la losa (a mano): al destaparse, la losa se mueve y suena
 
 signal inundada_ahora
 
@@ -105,6 +107,7 @@ func _ready() -> void:
 	_construir_grieta()
 	_construir_humo()
 	revisar()
+	_montada = true
 	if esta_agrietada:
 		_grieta.visible = true
 
@@ -210,6 +213,12 @@ func _poner(cubierta: bool) -> void:
 	if cubierta == (not abierta):
 		return
 	abierta = not cubierta
+	# 6/12 revisión SFX H17: fricción y tope de la LOSA al taparla o liberarla (una vez por cambio). Solo cuando la mueve la losa (a mano):
+	# el agua, un bloque o un hechizo que la tapan no arrastran ninguna losa. Nada al montarla (partida cargada, `p_tapada`).
+	var con_losa: bool = (por_que_tapada == "a_mano") if cubierta else _tapada_con_losa
+	_tapada_con_losa = cubierta and por_que_tapada == "a_mano"
+	if con_losa and _montada:
+		Sfx.play(self, "mamoa_losa")
 	if _losa != null:
 		_losa.visible = cubierta and (por_que_tapada == "a_mano")      # 21/11: la losa es la tapa «de puzle»; con agua se ve el agua y con algo encima, ese algo
 	if cubierta:
