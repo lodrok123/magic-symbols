@@ -1,0 +1,18 @@
+ESCENA PruebaRuinasGlifos.tscn · ventana (1152.0, 648.0) · NVIDIA GeForce RTX 3070 · 1 brumas, 1 techos
+GPU ms medio (4 s cada uno): con techo y bruma 4.10 · sin bruma 4.01 · sin bruma ni techo 3.23
+  la bruma cuesta 0.09 ms; la sombra del techo, 0.77 ms
+captura hechizo_fuego_bruma_025.png
+captura hechizo_fuego_bruma_150.png
+captura hechizo_fuego_sin_bruma_025.png
+captura hechizo_fuego_sin_bruma_150.png
+captura hechizo_agua_bruma_025.png
+captura hechizo_agua_bruma_150.png
+captura hechizo_agua_sin_bruma_025.png
+captura hechizo_agua_sin_bruma_150.png
+captura hechizo_tierra_bruma_025.png
+captura hechizo_tierra_bruma_150.png
+captura hechizo_tierra_sin_bruma_025.png
+captura hechizo_tierra_sin_bruma_150.png
+luces puntuales en la escena: 44
+captura luces_x1.png
+captura luces_x2.png
