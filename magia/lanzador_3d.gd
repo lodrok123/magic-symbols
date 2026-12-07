@@ -264,6 +264,8 @@ var _zonas_v2: Array = []               ## zonas V2 vivas (plasma, gas, campo): 
 var zonas_cruce: Array = []             ## 6/11 (B5): zonas SIN pulso que otro hechizo reconoce al cruzarlas (el charco del agua): ZonaV2. Aparte de `_zonas_v2` a propósito: el limo y las pruebas cuentan esas como zonas de pulso
 var _solideces_v2: Array = []           ## SolidezV2 vivas: lo que bloquea proyectiles y aguanta golpes (propiedad `solidez`)
 var _plataformas_tierra: Array[Dictionary] = []
+var _piedra_tierra: PiedraTierra = null  ## 7/12/2026 (Pablo): la piedra escudo de la tierra sola (una sola LEVITANDO a la vez)
+var _piedras_cayendo: Array[PiedraTierra] = []   ## las que ya no levitan (las sustituyó otra o se les acabó el tiempo) y siguen cayendo hasta romperse
 var _suelos: Array = []                 ## ᛒ suelo (18/11): lo plantado en una casilla que sigue vivo (GlifoSuelo: placa de hielo, capas de escarcha y de tierra, trampas). El más antiguo se retira al pasar de GlifoSuelo.MAX_VIVOS
 const ALTO_PLATAFORMA_TIERRA: float = 0.45
 ## Ronda 5 (Pablo, probando el tramo: «están un poco altas»): lo que sobresale la losa que pone el glifo SUELO (el tramo con flecha, la losa suelta y la tapa de poza: las que pasan `emerge_s`) sobre la cota del borde.
@@ -1031,6 +1033,8 @@ static func notas_de(hechizo: Hechizo) -> Array[String]:
 		var largo: int = hechizo.longitud_plataforma_tierra()
 		if largo > 1:
 			salida.append("Puente: hasta %d casillas de suelo firme" % largo)
+		if hechizo.es_piedra_tierra():
+			salida.append("Piedra escudo: levita a tu lado, te sigue y para flechas y bolas; al acabar cae y golpea")      # 7/12/2026 (Pablo): antes «escalón»
 	return salida
 
 
@@ -2110,6 +2114,11 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 		cs = celdas_plataforma_tierra(hechizo, origen, dir)
 		if cs.is_empty():
 			cs = [celda_de(origen)]
+	if hechizo != null and hechizo.es_piedra_tierra() and jugador != null:
+		# 7/12/2026 (Pablo): la previsión de la piedra escudo pinta la casilla donde flotará (la de delante de la jugadora, según lo apuntado)
+		var lado_p := Vector3(dir.x, 0.0, dir.z)
+		lado_p = lado_p.normalized() if lado_p.length() > 0.001 else Vector3.RIGHT
+		cs = [celda_de((jugador as Node3D).global_position + lado_p * PiedraTierra.DISTANCIA_CAS * Terreno3D.casilla)]
 	if hechizo != null and hechizo.suelo and motivo == "":
 		# 28/11: el suelo se planta a tus pies (o en el punto con posición): una casilla, o las del tramo de tierra + suelo + flecha
 		if GlifoSuelo.es_tramo(hechizo):
@@ -2935,6 +2944,8 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	var h: Hechizo = hechizo_de(datos)      # H1: el de `_preparar_pagina` (copiado); sin él (laboratorios, pruebas), se construye
 	if h == null:
 		return ""
+	if h.es_piedra_tierra():
+		return ""           # 7/12/2026 (Pablo): la piedra escudo levita junto a la jugadora: no se construye en ninguna casilla, así que no hay nada que rechazar
 	if h.suelo:
 		if h.glifos.has("posicion"):
 			# 28/11: con posición el suelo se planta en la casilla apuntada, con los mismos rechazos de alcance y línea libre que la posición de siempre (lo del vacío o el agua lo dice `GlifoSuelo.rechazo`)
@@ -3125,6 +3136,46 @@ func levantar_plataforma_tierra(celdas: Array[Vector2i], vida: float, base_y: fl
 		entrada["cota"] = base + alto
 		entrada["base"] = base
 	_plataformas_tierra.append(entrada)
+
+
+## 7/12/2026 (Pablo): tierra SOLA = PIEDRA ESCUDO que levita y sigue a la jugadora (ver `PiedraTierra`). Una sola viva: si ya había una, esa cae (y golpea en su casilla) y nace la nueva.
+## `dir` = hacia donde se apunta (de ahí sale el lado en que flota al nacer); `vida_s` = `persiste` + `permanencia`.
+func levantar_piedra_tierra(h: Hechizo, dir: Vector3, vida_s: float) -> PiedraTierra:
+	if _piedra_tierra != null and is_instance_valid(_piedra_tierra):
+		_piedra_tierra.soltar()
+		_piedras_cayendo.append(_piedra_tierra)
+	_piedra_tierra = PiedraTierra.crear(self, h, dir, vida_s)
+	return _piedra_tierra
+
+
+## Quita todas las piedras de tierra de golpe, sin que caigan ni golpeen (limpiar una sala de pruebas o un laboratorio). Devuelve cuántas quitó.
+func retirar_piedras_tierra() -> int:
+	var n: int = 0
+	for p in [_piedra_tierra] + _piedras_cayendo:
+		if p != null and is_instance_valid(p):
+			(p as Node).queue_free()
+			n += 1
+	_piedra_tierra = null
+	_piedras_cayendo.clear()
+	return n
+
+
+## La piedra viva (null si no hay ninguna).
+func piedra_tierra() -> PiedraTierra:
+	return _piedra_tierra if (_piedra_tierra != null and is_instance_valid(_piedra_tierra)) else null
+
+
+## La piedra se rompió al caer: ya no es «la» piedra (la que la sustituyó, si la hay, sigue viva).
+func piedra_rota(p: PiedraTierra) -> void:
+	if _piedra_tierra == p:
+		_piedra_tierra = null
+	_piedras_cayendo.erase(p)
+
+
+## ¿Hay una piedra de tierra que contenga este punto? Lo preguntan lo ajeno que vuela (flechas, bolas) igual que `burbuja_contiene` y `guardia_contiene`.
+func piedra_contiene(p: Vector3) -> bool:
+	var pt: PiedraTierra = piedra_tierra()
+	return pt != null and pt.contiene(p)
 
 
 ## ¿Hay una losa levantándose (emergiendo, aún sin pisar) en `c`?
@@ -3427,6 +3478,18 @@ func _recalcular(c: Vector2i) -> void:
 func _avanzar_caducidades(delta: float) -> void:
 	_avanzar_tramos(delta)
 	_avanzar_plataformas_tierra(delta)
+	if _piedra_tierra != null and is_instance_valid(_piedra_tierra):
+		_piedra_tierra.avanzar(delta)
+		if _piedra_tierra != null and is_instance_valid(_piedra_tierra) and _piedra_tierra.estado != PiedraTierra.Estado.SIGUE:
+			_piedras_cayendo.append(_piedra_tierra)             # se le acabó el tiempo: sigue cayendo, pero ya no es «la» piedra
+			_piedra_tierra = null
+	else:
+		_piedra_tierra = null
+	for p in _piedras_cayendo.duplicate():
+		if is_instance_valid(p):
+			(p as PiedraTierra).avanzar(delta)
+		else:
+			_piedras_cayendo.erase(p)
 	_avanzar_suelos(delta)
 	for b in _bloques.duplicate():
 		b["resta"] = float(b["resta"]) - delta

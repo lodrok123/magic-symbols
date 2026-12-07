@@ -13,7 +13,7 @@
 ; alternativa Quemar: Roca mediana y placa de peso 2: quemar el seto y empujar recto, o rodearlo empujando por encima de los pinchos.
 ; prueba solucion B: empuja roca s 1 | empuja roca e 2 | empuja roca n 1 | espera cofre cerrado | max 6 | abre cofre
 ; alternativa Rodear: Roca mediana y placa de peso 2: quemar el seto y empujar recto, o rodearlo empujando por encima de los pinchos.
-; prueba nada_losa: golpe tierra placa con ninguno desde 5:5 | nunca cofre cerrado | durante 4
+; prueba nada_losa: golpe tierra placa con suelo desde 5:5 | nunca cofre cerrado | durante 4
 #########
 #########
 ##.....##

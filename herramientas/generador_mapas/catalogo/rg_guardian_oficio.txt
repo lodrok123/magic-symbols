@@ -9,7 +9,7 @@
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo
 ; prueba solucion A: empuja roca n 1 | espera br encendido | espera verja abierta | max 10 | abre cofre
 ; alternativa Que dispare el: un empujon saca la roca del tiro del totem y la deja sobre la placa; el totem enciende el brasero.
-; prueba solucion B: golpe tierra placa con ninguno desde 6:3 | golpe fuego br desde 6:6 | espera verja abierta | max 6 | abre cofre
+; prueba solucion B: golpe tierra placa con suelo+flecha desde 6:3 | golpe fuego br desde 6:6 | espera verja abierta | max 6 | abre cofre
 ; alternativa Hazlo tu: losa en la placa y fuego al brasero. Dos hechizos en vez de un empujon (la unica sala donde la losa en la placa es la alternativa).
 ; prueba nada: nunca verja abierta | durante 8
 ; prueba nada_solo_fuego: golpe fuego br desde 6:6 | nunca verja abierta | durante 5

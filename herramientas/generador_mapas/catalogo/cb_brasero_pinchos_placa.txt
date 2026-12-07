@@ -13,10 +13,10 @@
 ; nota_playtest 6/12 Pablo (tanda 2): el concepto está bien, pero hace falta un indicador visual o que suelo + tierra bloquee los pinchos. Hecho lo segundo el mismo día: tierra + suelo pone el suelo en la casilla de delante y atasca los pinchos. Falta el indicador. Sin volver a jugar.
 ; diseno Generada por tools/combinar_puzles.py: Placa de peso → Reja · con Placa de pinchos (o Brasero del mecanismo). Atasca los pinchos con una losa de tierra; pon tierra sobre la placa (vale cualquiera: losa, suelo, muro); otra manera de quitar el peligro: enciende el brasero que lo gobierna.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pi atascada | max 3 | golpe tierra placa con ninguno desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
-; prueba solucion B: golpe fuego brc desde 1:2 | espera brc encendido | max 3 | espera pi apagada | max 4 | golpe tierra placa con ninguno desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pi atascada | max 3 | golpe tierra placa con suelo desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
+; prueba solucion B: golpe fuego brc desde 1:2 | espera brc encendido | max 3 | espera pi apagada | max 4 | golpe tierra placa con suelo desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
 ; prueba nada: nunca rj abierta | durante 3
-; prueba nada_sin_pi: golpe tierra placa con ninguno desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 con_dano
+; prueba nada_sin_pi: golpe tierra placa con suelo desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 con_dano
 ; prueba nada_equivocado: golpe fuego placa desde 1:2 | golpe agua placa desde 1:2 | nunca rj abierta | durante 3
 #R#
 #.#

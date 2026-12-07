@@ -418,6 +418,18 @@ static func tiempo_caida(geo: Dictionary) -> float:
 
 ## Hace que ocurra lo que dice el Hechizo: avisa al VFX, y cada tanda de casillas cobra vida a su hora. Devuelve cuántas casillas ocupa (0 = rechazado).
 func _materializar(origen: Vector3, dir: Vector3) -> int:
+	if h.es_piedra_tierra():
+		# 7/12/2026 (Pablo): tierra SOLA = PIEDRA ESCUDO que levita y sigue a la jugadora (`Lanzador3D.levantar_piedra_tierra`). Ocupa una casilla (la de delante de la jugadora); sin jugadora (previsión suelta), la de `origen`.
+		var lado := Vector3(dir.x, 0.0, dir.z)
+		lado = lado.normalized() if lado.length() > 0.001 else Vector3.RIGHT
+		var base: Vector3 = (lanz.jugador as Node3D).global_position if lanz.jugador != null else origen
+		var c_piedra: Vector2i = Terreno3D.celda_de(base + lado * PiedraTierra.DISTANCIA_CAS * Terreno3D.casilla)
+		if not seco:
+			lanz.plataforma_tierra_lanzada.emit()           # la señal de siempre de «ya salió la tierra sola»: el VFX de carga se retira
+			lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
+			lanz.levantar_piedra_tierra(h, dir, h.persiste + h.permanencia)
+		_celdas_volumen = [c_piedra]
+		return 1
 	if h.es_plataforma_tierra():
 		var celdas: Array[Vector2i] = lanz.celdas_plataforma_tierra(h, origen, dir)
 		if not seco:

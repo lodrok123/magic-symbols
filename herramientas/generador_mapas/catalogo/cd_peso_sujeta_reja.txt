@@ -13,10 +13,10 @@
 ; diseno Generada por tools/combinar_puzles.py (cadena de 2 acciones): Placa de peso → Reja interior → Pila de agua → Salida. Pon tierra sobre la placa (vale cualquiera: losa, suelo, muro): se abre la reja interior; riega la pila con una flecha de agua: se abre la salida.
 ; referencia Zelda (A Link to the Past, Link's Awakening): la puerta solo sigue abierta mientras hay algo sobre el interruptor de suelo.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra placa con ninguno desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:1 | golpe agua pila desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba solucion A: golpe tierra placa con suelo desde 0:4 | espera ri abierta | max 5 | cruza 1:4 a 1:1 | golpe agua pila desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_desde_fuera: golpe agua pila desde 1:4 | nunca rj abierta | durante 3
-; prueba nada_se_cierra: golpe tierra placa con ninguno desde 1:4 | espera ri abierta | max 5 | espera ri cerrada | max 20
+; prueba nada_se_cierra: golpe tierra placa con suelo desde 0:4 | espera ri abierta | max 5 | espera ri cerrada | max 20
 #R#
 ...
 #.#

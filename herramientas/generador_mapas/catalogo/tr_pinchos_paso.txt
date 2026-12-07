@@ -7,7 +7,7 @@
 ; diseno 3/12/2026 (Pablo: «para que sean puzles tiene que haber una solución con las herramientas del juego»). Dos placas de pinchos cortan el pasillo del cofre: saltan cuando alguien las pisa. O se ATASCAN con una losa de tierra cada una, o se APAGAN para siempre encendiendo el brasero de la entrada.
 ; resuelto cofre.abierto
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 3:5 con ninguno desde 3:7 | golpe tierra 3:3 con ninguno desde 3:6 | espera pi1 atascada | espera pi2 atascada | max 3 | cruza 3:7 a 3:2 sin_dano | abre cofre
+; prueba solucion A: golpe tierra 3:5 con suelo+flecha desde 3:7 | golpe tierra 3:3 con suelo+flecha+linea_z desde 3:6 | espera pi1 atascada | espera pi2 atascada | max 3 | cruza 3:7 a 3:2 sin_dano | abre cofre
 ; alternativa Atascar: una losa de tierra en cada placa; dos hechizos.
 ; prueba solucion B: golpe fuego br desde 3:7 | espera br encendido | max 3 | espera pi1 apagada | espera pi2 apagada | max 2 | cruza 3:7 a 3:2 sin_dano | abre cofre
 ; alternativa Apagar: el brasero de la entrada apaga las dos placas para siempre; un hechizo de fuego.

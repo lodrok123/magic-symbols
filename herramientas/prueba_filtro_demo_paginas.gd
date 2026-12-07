@@ -45,7 +45,7 @@ func _initialize() -> void:
 			var queda: Array = _tras_regla_lineas(combo)
 			var esperado: bool = not queda.is_empty() or elemento == "tierra" or Hechizo.es_toque_de(elemento, 0)
 			var preparada: bool = _l._preparar_pagina(0)
-			verificar_filtro(preparada == esperado, "la página se admite (con glifos, como losa de tierra o como toque de fuego/agua): " + _l.feedback_text, id)
+			verificar_filtro(preparada == esperado, "la página se admite (con glifos, como piedra de tierra o como toque de fuego/agua): " + _l.feedback_text, id)
 			verificar_filtro(_l.tinta.actual == Tinta.MAXIMA_INICIAL and _l.cooldown_left[0] == 0.0, "preparar no cobra ni activa recarga", id)
 			verificar_filtro(not _l.modo_lanzar and is_equal_approx(Engine.time_scale, 1.0), "preparar no apunta ni altera el tiempo", id)
 			if preparada:

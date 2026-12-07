@@ -6,12 +6,11 @@
 ; pide tierra
 ; resuelto isla.activo
 ; prueba solucion A: muro_geometria | golpe tierra isla con linea_z desde 3:4 | espera isla activo | max 4 | espera cofre cerrado | max 4 | abre cofre
-; prueba solucion B: golpe tierra isla con ninguno desde 3:4 | espera isla activo | max 4 | espera cofre cerrado | max 4 | abre cofre
 ; prueba nada: nunca isla activo | durante 6
 ; prueba nada_agua: golpe agua isla desde 3:4 | nunca isla activo | durante 4
 ;  T1 del laboratorio de tierra («placa a distancia»). Una placa de peso (1) en una isla de una casilla rodeada de agua honda, fuera de alcance andando. Un bloque de tierra levantado encima la
 ;  pisa: tierra + línea vertical desde la orilla, a tres casillas (el bloque nace donde apuntas, dentro del anillo de la jugadora). Con la placa pulsada aparece el cofre; el bloque dura 25 s pero el cofre
-;  se queda. Es la «tierra a distancia»: el bloque hace de peso, no de muro. 28/11: sin barrera en la demo la solución es tierra + línea vertical (ᛁ) o tierra SOLA (una losa, que también pesa: solucion B).
+;  se queda. Es la «tierra a distancia»: el bloque hace de peso, no de muro. 28/11: sin barrera en la demo la solución es tierra + línea vertical (ᛁ). 7/12: la tierra SOLA (la losa de la solución B) ya no pesa: es una piedra que levita; el escalón es suelo + tierra, que solo llega a la casilla de delante (el tramo con flecha se corta en el agua), así que aquí queda solo la solución A.
 #######
 ##c.c##
 ##ccc##

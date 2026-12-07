@@ -338,21 +338,29 @@ var solido_quieto: bool:
 	get:
 		return estado_materia == "solido" and not haz and not (viaja or velocidad > 0.0)
 
-## Tierra sola levanta un escalón. Con Barrera, cada Línea lo prolonga en la dirección apuntada,
-## independientemente de cómo se dibujó la raya en el libro.
+## Barrera + Línea de tierra = el PUENTE: cada Línea lo prolonga en la dirección apuntada, independientemente de cómo se dibujó la raya en el libro.
+## 7/12/2026 (Pablo): la tierra SOLA ya no levanta un escalón: es la PIEDRA que levita y te sigue (`es_piedra_tierra`). El escalón pisable lo da ahora suelo + tierra (`GlifoSuelo`).
 func es_plataforma_tierra() -> bool:
+	return _receta_de_tierra_pura() and glifos_linea() > 0 and int(glifos.get("barrera", 0)) > 0
+
+
+## 7/12/2026 (Pablo, «tierra sola = piedra escudo»): ¿es tierra SIN ningún glifo (solo permanencia, que es un reloj)? Crea una piedra que levita y te sigue (`Lanzador3D.levantar_piedra_tierra`).
+func es_piedra_tierra() -> bool:
+	return _receta_de_tierra_pura() and glifos_linea() == 0 and int(glifos.get("barrera", 0)) == 0
+
+
+## Tierra quieta cuyos glifos son solo líneas, barreras y permanencia (la base de la piedra y del puente).
+func _receta_de_tierra_pura() -> bool:
 	if elemento != "tierra" or not solido_quieto or orbita:
 		return false
-	var lineas: int = glifos_linea()
-	var barreras: int = int(glifos.get("barrera", 0))
-	if n_glifos != lineas + barreras + int(glifos.get("permanencia", 0)):
+	if n_glifos != glifos_linea() + int(glifos.get("barrera", 0)) + int(glifos.get("permanencia", 0)):
 		return false
 	# 10/11 (DIARIO 453): la regla es de la receta del LIBRO. Un hechizo de tierra al que el laboratorio le da la forma o la solidez (`con`, origen «lab»:
-	# la parrilla de LabVfx3D, las pruebas que montan «muro de tierra con solidez») es ese volumen o ese muro, no un escalón de una casilla.
+	# la parrilla de LabVfx3D, las pruebas que montan «muro de tierra con solidez») es ese volumen o ese muro, no una piedra ni un puente.
 	for campo in ["solidez", "semiejes.x", "semiejes.y", "semiejes.z"]:
 		if String(origen.get(campo, "")) == "lab":
 			return false
-	return (lineas == 0 and barreras == 0) or (lineas > 0 and barreras > 0)
+	return true
 
 
 ## Longitud máxima, antes de que el terreno recorte el tramo.

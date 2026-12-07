@@ -6,11 +6,11 @@
 ; bioma ruinas
 ; resuelto cofre.abierto
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo
-; prueba solucion A: golpe tierra 2:5 con ninguno desde 2:7 | golpe tierra 2:3 con ninguno desde 2:6 | espera p1 atascada | espera p2 atascada | max 3 | cruza 2:7 a 2:2 sin_dano | abre cofre
+; prueba solucion A: golpe tierra 2:5 con suelo+flecha desde 2:7 | golpe tierra 2:3 con suelo+flecha+linea_z desde 2:6 | espera p1 atascada | espera p2 atascada | max 3 | cruza 2:7 a 2:2 sin_dano | abre cofre
 ; alternativa Atascar: una losa en cada prensa las deja quietas para siempre. Dos hechizos.
 ; prueba solucion B: golpe fuego boton desde 4:7 | espera p1 apagada | max 2 | reposo 0.6 | cruza 2:7 a 2:2 sin_dano | abre cofre
 ; alternativa Parar: el boton detiene las dos prensas 10 s; un hechizo, pero hay que correr.
-; prueba nada_vecina: golpe tierra 2:6 con ninguno desde 2:7 | nunca p1 atascada | durante 3
+; prueba nada_vecina: golpe tierra 2:6 con suelo desde 2:7 | nunca p1 atascada | durante 3
 ; Tambien vale pasar al ritmo de las prensas (playtest).
 #########
 ##.######

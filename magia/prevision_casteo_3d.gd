@@ -34,6 +34,8 @@ static func perfil(h: Hechizo) -> String:
 		return ""
 	if h.suelo or h.es_plataforma_tierra():
 		return "suelo"
+	if h.es_piedra_tierra():
+		return "piedra"          # 7/12/2026 (Pablo): tierra sola = la piedra que levita y te sigue; la previsión pinta solo su casilla
 	if h.orbita:
 		return "orbita"
 	if h.haz:
@@ -229,8 +231,8 @@ func _dibujar() -> void:
 			var r: float = cas * 0.46
 			# Cúpula ABIERTA: insinúa el gesto de cubrirse, no una barrera activa.
 			_casco(_pies + Vector3.UP * 0.08, Vector3(r, CIMA_PROTECCION_U, r), x)
-	elif tipo == "colocado" or tipo == "suelo" or tipo == "area":
-		var alto: float = 0.08 if tipo == "suelo" else maxf(0.18, e.y * 2.0)
+	elif tipo == "colocado" or tipo == "suelo" or tipo == "area" or tipo == "piedra":
+		var alto: float = 0.08 if (tipo == "suelo" or tipo == "piedra") else maxf(0.18, e.y * 2.0)
 		_casco(_origen + Vector3.UP * 0.05, Vector3(maxf(e.x, 0.18), alto, maxf(e.z, 0.18)), x)
 	elif tipo == "orbita":
 		var r: float = (HechizoVivo.ORBITA_RADIO_BASE_CAS + HechizoVivo.ORBITA_RADIO_POR_SEMIEJE * maxf(_h.semieje_x, _h.semieje_z)) * cas

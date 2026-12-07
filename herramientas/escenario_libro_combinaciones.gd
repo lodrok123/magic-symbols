@@ -119,6 +119,7 @@ func _escenario() -> void:
 	_ok("4 se barrieron todas las combinaciones", cuantas == recetas.size() * ELEMENTOS.size(), "%d" % cuantas)
 	_ok("5 ninguna receta falla (cada una sale o se rechaza con un aviso conocido)", falladas == 0, "%d falladas" % falladas)
 	# DIARIO 453: la página de TIERRA sin glifos ya no se rechaza: levanta el escalón de tierra (`Lanzador3D._preparar_pagina`, prueba_plataforma_tierra). Las otras cinco, sí.
+	# 7/12/2026 (Pablo): lo que sale de la tierra sola es ahora la PIEDRA que levita (prueba_piedra_tierra); el escalón es de suelo + tierra. Para el recuento es lo mismo: sale.
 	# 7/12/2026 (Pablo, D02): fuego y agua sin glifos tampoco se rechazan: son el TOQUE BÁSICO (casilla de delante, 4 de tinta). Solo los demás elementos siguen pidiendo glifo.
 	_ok("5b las páginas vacías son rechazadas por «sin glifos» (una por elemento salvo la tierra, que levanta su escalón, y el fuego y el agua, que son un toque)", int(rechazos[R_VACIA]) == ELEMENTOS.size() - 3, str(rechazos[R_VACIA]))
 	_ok("5c con la tinta llena ninguna receta se rechaza por tinta", int(rechazos[R_TINTA]) == 0, "%d (114 de las 990 cuestan la barra entera: debería alcanzar)" % int(rechazos[R_TINTA]))
@@ -299,6 +300,8 @@ func _limpiar_zona(r: Rect2i) -> void:
 	# y la barrera de tierra siguiente en esa casilla no nacía (18 «tierra + barrera no nace»). Es lo que hace también `LabHechizos3D.limpiar_sala`.
 	for p in lanzador._plataformas_tierra.duplicate():
 		lanzador._deshacer_plataforma_tierra(p)
+	# 7/12/2026 (Pablo): la piedra que levita de la tierra sola se retira sin caer (si no, cada lanzamiento de tierra golpearía en su casilla al sustituirla)
+	lanzador.retirar_piedras_tierra()
 	for k in lanzador._columnas.duplicate():
 		if is_instance_valid(k["nodo"]):
 			(k["nodo"] as Node).queue_free()

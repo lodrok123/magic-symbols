@@ -152,11 +152,16 @@ func _caso(estado: String, nombre: String) -> void:
 	var suelo_esp: float = Terreno3D.y_pies(Terreno3D.celda_de(_origen()))      # ANTES de lanzar: un sólido levanta la casilla del origen
 	var n: int = _l._materializar(receta, rune, _origen(), Vector3.RIGHT, rune.cinematico)
 	var hz_rec: Hechizo = receta.hechizo(rune)
-	if hz_rec != null and hz_rec.es_plataforma_tierra():
-		# DIARIO 453: la tierra SOLA (sin glifos) ya no es la esfera sólida del volumen genérico: levanta el escalón de tierra (`Hechizo.es_plataforma_tierra`,
-		# prueba_plataforma_tierra). No pasa por `hechizo_v2` (lo dibuja el Lanzador como PlataformaTierra), así que aquí solo se mira que el escalón salga.
-		_ok("%s: la tierra sola levanta el escalón de tierra (plataforma en %d casilla(s), sin señal hechizo_v2)" % [et, Terreno3D.plataformas_tierra.size()],
-			n >= 1 and not Terreno3D.plataformas_tierra.is_empty() and _senales.is_empty())
+	if hz_rec != null and (hz_rec.es_piedra_tierra() or hz_rec.es_plataforma_tierra()):
+		# 7/12/2026 (Pablo): la tierra SOLA (sin glifos) ya no levanta el escalón (DIARIO 453): es la PIEDRA ESCUDO que levita (`Hechizo.es_piedra_tierra`, prueba_piedra_tierra).
+		# No pasa por `hechizo_v2` (la dibuja el Lanzador como PiedraTierra y no crea plataformas), así que aquí solo se mira que la piedra salga.
+		if hz_rec.es_piedra_tierra():
+			_ok("%s: la tierra sola levanta la piedra escudo (sin plataformas, sin señal hechizo_v2)" % et,
+				n >= 1 and _l.piedra_tierra() != null and Terreno3D.plataformas_tierra.is_empty() and _senales.is_empty())
+			_l.retirar_piedras_tierra()
+		else:
+			_ok("%s: el puente de tierra levanta plataforma (%d casilla(s), sin señal hechizo_v2)" % [et, Terreno3D.plataformas_tierra.size()],
+				n >= 1 and not Terreno3D.plataformas_tierra.is_empty() and _senales.is_empty())
 		return
 	if aviso_esperado:
 		_ok("%s: no se lanza (aviso de altura, %d niveles > %d)" % [et, niv, Jugador3D.MAX_NIVELES_SUBIBLES], n == 0 and _senales.is_empty() and Terreno3D.alturas.is_empty() and Lanzador3D.GeometriaV2.aviso_materia(g, rune) != "")

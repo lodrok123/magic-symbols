@@ -13,7 +13,7 @@
 ; diseno Mantén dos placas de distinto peso activas a la vez. Saca la roca mediana de la placa de peso 1, reemplázala con tierra y lleva la roca a la placa de peso 2. El traslado está limitado a tres empujones.
 ; alternativa La jugadora no cuenta como peso. La tierra no se apila para fabricar peso 2; dos losas no sustituyen a la roca.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: empuja roca e 1 | golpe tierra pa con ninguno desde 2:2 | empuja roca e 1 | empuja roca n 1 | espera rj abierta | max 3
+; prueba solucion A: empuja roca e 1 | golpe tierra pa con suelo desde 0:1 | empuja roca e 1 | empuja roca n 1 | espera rj abierta | max 3
 ; prueba nada_solo_roca: empuja roca e 2 | empuja roca n 1 | nunca rj abierta | durante 3
 #R#
 ...

@@ -21,6 +21,7 @@ const FORMAS: Dictionary = {
 	"haz": ["Chorro", "m", false],
 	"trampa": ["Trampa", "f", false],
 	"plataforma": ["Plataforma", "f", false],
+	"piedra": ["Piedra", "f", false],             # 7/12/2026 (Pablo): tierra sola = piedra escudo que levita y te sigue
 	"orbita": ["Orbes", "m", true],
 	"colocado": ["Muro", "m", false],
 	"area": ["Esfera", "f", false],

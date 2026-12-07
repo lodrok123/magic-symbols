@@ -7,7 +7,7 @@
 ; diseno 3/12/2026 (Pablo: «para que sean puzles tiene que haber una solución con las herramientas del juego»). Un mazo barre el pasillo del cofre a lo largo. O se ATASCA con una losa de tierra en su barrido, o se APAGA para siempre empujando la roca sobre la placa de la entrada (sin magia).
 ; resuelto cofre.abierto
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 3:5 con ninguno desde 3:7 | espera mz atascada | max 3 | cruza 3:7 a 3:2 sin_dano | abre cofre
+; prueba solucion A: golpe tierra 3:5 con suelo+flecha desde 3:7 | espera mz atascada | max 3 | cruza 3:7 a 3:2 sin_dano | abre cofre
 ; alternativa Atascar: una losa de tierra en la casilla donde empieza su barrido lo deja quieto.
 ; prueba solucion B: empuja roca e 1 | espera placa activo | max 3 | espera mz apagada | max 4 | cruza 3:7 a 3:2 sin_dano | abre cofre
 ; alternativa Contrapeso: la roca sobre la placa apaga el mazo para siempre; sin magia.

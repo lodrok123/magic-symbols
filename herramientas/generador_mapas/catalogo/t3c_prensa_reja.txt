@@ -9,10 +9,10 @@
 ; espejo no
 ; diseno 3/12/2026 (Pablo: «vamos a preparar salas combinadas de puzles»). Sala de 3 × 3 a ras con DOS cosas que resolver: la salida es una reja que abre el brasero apagado de su lado, y el único hueco hasta la reja lo machaca una prensa. Hay que ATASCAR la prensa con una losa de tierra y ENCENDER el brasero (en cualquier orden). Sin la losa, la reja abierta no basta: la prensa hiere al pasar.
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pr atascada | max 3 | golpe fuego br desde 2:2 | espera rj abierta | max 4 | cruza 1:2 a 1:0
+; prueba solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pr atascada | max 3 | golpe fuego br desde 2:2 | espera rj abierta | max 4 | cruza 1:2 a 1:0
 ; alternativa Las dos: losa de tierra bajo la prensa y fuego al brasero.
 ; prueba nada_solo_reja: golpe fuego br desde 2:2 | espera rj abierta | max 4 | cruza 1:2 a 1:0 con_dano
-; prueba nada_solo_losa: golpe tierra 1:1 con ninguno desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_solo_losa: golpe tierra 1:1 con suelo desde 1:2 | nunca rj abierta | durante 3
 #R#
 T.#
 ...

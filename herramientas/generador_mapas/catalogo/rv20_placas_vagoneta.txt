@@ -14,7 +14,7 @@
 ; prueba solucion B: golpe fuego boton desde 4:4 | espera pa activo | max 10 | cruza 5:3 a 7:1 | abre cofre desde 7:1
 ; alternativa Vagoneta: La placa pide peso 2: empujar la roca mediana o lanzar la vagoneta con el botón. La losa de tierra no basta.
 ; prueba nada: no_abre cofre desde 7:1
-; prueba nada_losa: golpe tierra pa con ninguno desde 3:5 | cruza 5:3 a 7:1 | no_abre cofre desde 7:1
+; prueba nada_losa: golpe tierra pa con suelo desde 3:6 | cruza 5:3 a 7:1 | no_abre cofre desde 7:1
 ###########
 ##.......##
 ##.......##

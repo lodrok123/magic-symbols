@@ -104,6 +104,11 @@ static func flecha_en(lanz: Lanzador3D, flecha: Node3D, p: Vector3, anterior: Ve
 		if acc_g != "devuelve" and not flecha.has_meta("parada"):          # 7/12: con la guardia ardiente la guardia ya la detuvo (rebota una copia ardiendo: `Guardia._rebote_ardiendo`)
 			_detener(flecha, acc_g, p, anterior, mundo)
 		return acc_g
+	# 0b) 7/12/2026 (Pablo): la PIEDRA de tierra que levita junto a la jugadora (tierra sola; `PiedraTierra`) para toda flecha que la alcanza, ardiendo o no: se clava y cae («para», como la barrera de tierra). No se gasta.
+	if lanz.piedra_contiene(p):
+		_anotar("tierra", proyectil, "para")
+		_detener(flecha, "para", p, anterior, mundo)
+		return "para"
 	# 1) La burbuja: sigue a la jugadora (se mira cada paso).
 	if lanz.burbuja_contiene(p) and not flecha.has_meta("cruza_burbuja"):
 		var b: Lanzador3D.Burbuja = lanz._barrera_activa

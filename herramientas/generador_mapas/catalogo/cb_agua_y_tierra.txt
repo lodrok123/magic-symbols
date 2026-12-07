@@ -12,12 +12,12 @@
 ; resuelto rj.abierta
 ; nota_playtest 6/12 Pablo: «no sé con qué tierra puedo activarlo». Probó tierra con flecha, con suelo y con línea; la placa solo acepta la losa (tierra sin glifo). Pendiente: que la placa pese con cualquier tierra.
 ; nota_playtest 6/12 (después): hecho, toda tierra que esté en la casilla pesa (losa, suelo a los pies, tramo de suelo + flecha, muro). Sin volver a jugar.
-; diseno Generada por tools/combinar_puzles.py: Pila de agua Y Placa de peso → Reja. Pon tierra sobre la placa (vale cualquiera: losa, suelo, muro); riega la pila con una flecha de agua.
+; diseno Generada por tools/combinar_puzles.py: Pila de agua Y Placa de peso → Reja. Pon tierra sobre la placa (vale cualquiera: suelo + tierra, tramo de suelo + flecha, muro; 7/12: la tierra sola ya no es una losa, es una piedra que levita); riega la pila con una flecha de agua.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra placa con ninguno desde 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
+; prueba solucion A: golpe tierra placa con suelo desde 2:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_solo_pila: golpe agua pila desde 1:2 | nunca rj abierta | durante 3
-; prueba nada_solo_placa: golpe tierra placa con ninguno desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_solo_placa: golpe tierra placa con suelo desde 2:2 | nunca rj abierta | durante 3
 ; prueba nada_equivocado: golpe fuego pila desde 1:2 | golpe tierra pila desde 1:2 | golpe fuego placa desde 1:2 | golpe agua placa desde 1:2 | nunca rj abierta | durante 3
 #R#
 ...

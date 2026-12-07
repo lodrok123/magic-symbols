@@ -1,5 +1,5 @@
 extends "res://herramientas/escenario_base.gd"
-## Contrato de páginas SIN glifos: tierra se prepara (su losa) y, desde el 7/12/2026 (Pablo, D02), fuego y agua también: son el TOQUE BÁSICO (antes el libro los rechazaba).
+## Contrato de páginas SIN glifos: tierra se prepara (desde el 7/12/2026, su piedra que levita; antes, su losa) y, desde el 7/12/2026 (Pablo, D02), fuego y agua también: son el TOQUE BÁSICO (antes el libro los rechazaba).
 ## Ejecutar con --headless --fixed-fps 30 --script res://herramientas/prueba_demo_sin_glifos.gd
 ## No usar escenario_base.lanzar: altera la gravedad para pruebas de puzles.
 
@@ -69,8 +69,10 @@ func _escenario() -> void:
 		return
 	var tinta_antes: float = lanzador.tinta.actual
 	var fuera: Vector3 = jugador.position + Vector3.RIGHT * Terreno3D.casilla * 100.0
-	_ok("tierra: fuera de alcance se rechaza", not lanzador.lanzar_pagina_ya(0, fuera, Vector3.RIGHT))
-	_ok("tierra: rechazo no cobra ni dispara", is_equal_approx(lanzador.tinta.actual, tinta_antes) and salidas.is_empty() and lanzador.cooldown_left[0] <= 0.0)
+	# 7/12/2026 (Pablo): la tierra sola es la PIEDRA que levita junto a la jugadora, no algo que se construya en el punto apuntado: ya no hay alcance que la rechace
+	# (el escalón, que sí tenía alcance y casilla, es ahora suelo + tierra: prueba_glifo_suelo / prueba_plataforma_tierra).
+	_ok("tierra: la piedra no depende del punto apuntado (lejos NO se rechaza)", lanzador.rechazo_de_construccion(datos, fuera, Vector3.RIGHT) == "", lanzador.rechazo_de_construccion(datos, fuera, Vector3.RIGHT))
+	_ok("tierra: preguntar el rechazo no cobra ni dispara", is_equal_approx(lanzador.tinta.actual, tinta_antes) and salidas.is_empty() and lanzador.cooldown_left[0] <= 0.0)
 	var n_antes: int = salidas.size()
 	var salio: bool = lanzador.lanzar_pagina_ya(0, origen, Vector3.RIGHT)
 	_ok("tierra: lanzamiento sin glifos aceptado", salio)

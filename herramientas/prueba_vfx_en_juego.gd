@@ -196,8 +196,8 @@ func _un_hechizo(el: String, nombre: String, glifos: Dictionary, figura: int, vi
 	await _frames(3)
 	var etq: String = "%s · %s" % [el, nombre]
 	var toys: Array = _toys()
-	if h.es_plataforma_tierra():
-		_ok("1 %s: se dibuja una plataforma con superficie plana" % etq, _m.get_node_or_null("PlataformaTierra") != null and toys.is_empty() and _calla_ve())
+	if h.es_plataforma_tierra() or h.es_piedra_tierra():      # 7/12/2026 (Pablo): la tierra sola es la piedra que levita (nodo «PiedraTierra»); el puente sigue siendo «PlataformaTierra»
+		_ok("1 %s: se dibuja %s" % [etq, "la piedra que levita" if h.es_piedra_tierra() else "una plataforma con superficie plana"], _m.get_node_or_null("PiedraTierra" if h.es_piedra_tierra() else "PlataformaTierra") != null and toys.is_empty() and _calla_ve())
 		return
 	if toys.is_empty() and el == "hielo" and (not is_instance_valid(hv) or bool(hv.get("_rechazado"))):
 		_ok("1 %s: la lógica rechaza este hechizo de hielo (altura del bloque: cast_rechazado_altura): no hay nada que dibujar" % etq, true)
@@ -416,8 +416,8 @@ func _carga_en_la_mano() -> void:
 		_lanzar(hm)
 		await create_timer(0.8).timeout
 		var vivos: Array = _toys().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
-		if hm.es_plataforma_tierra():
-			_ok("3 tierra: la carga se retira al aparecer la plataforma", vivos.is_empty() and _m.get_node_or_null("PlataformaTierra") != null)
+		if hm.es_plataforma_tierra() or hm.es_piedra_tierra():
+			_ok("3 tierra: la carga se retira al aparecer la plataforma o la piedra", vivos.is_empty() and _m.get_node_or_null("PiedraTierra" if hm.es_piedra_tierra() else "PlataformaTierra") != null)
 		else:
 			_ok("3 %s: con un muro la carga de la mano se apaga y queda UN toy: el muro (toys vivos %d, figura %s)" % [el, vivos.size(), str(vivos[0].get("figura")) if vivos.size() > 0 else "-"],
 				vivos.size() == 1 and (not is_instance_valid(tm) or tm.is_queued_for_deletion() or tm == vivos[0]) and int(vivos[0].get("figura")) == 1)
@@ -493,8 +493,8 @@ func _de_serie() -> void:
 			await _frames(3)
 			var n: int = _toys().size()
 			var etq: String = "%s · %s" % [el, String(s[0])]
-			if forma.es_plataforma_tierra():
-				_ok("5 %s: la plataforma conserva su dibujo" % etq, n == 0 and _m.get_node_or_null("PlataformaTierra") != null and _calla_ve())
+			if forma.es_plataforma_tierra() or forma.es_piedra_tierra():
+				_ok("5 %s: la plataforma (o la piedra) conserva su dibujo" % etq, n == 0 and _m.get_node_or_null("PiedraTierra" if forma.es_piedra_tierra() else "PlataformaTierra") != null and _calla_ve())
 			elif toy:
 				_ok("5 %s: UN toy (%d) y VfxElemento3D se calla (proy %d, vol %d, haces %d)" % [etq, n, _ve.proyectiles(), _ve.volumenes(), _ve.haces()], n == 1 and _ve.proyectiles() == 0 and _ve.volumenes() == 0 and _ve.haces() == 0)
 			else:
@@ -591,8 +591,8 @@ func _toys_nuevos() -> void:
 		_lanzar(hz)
 		await _frames(4)
 		var ts2: Array = _toys()
-		if hz.es_plataforma_tierra():
-			_ok("6 tierra · %s: plataforma propia, sin dibujo duplicado" % caso[0], _m.get_node_or_null("PlataformaTierra") != null and ts2.is_empty() and _calla_ve())
+		if hz.es_plataforma_tierra() or hz.es_piedra_tierra():
+			_ok("6 tierra · %s: plataforma o piedra propia, sin dibujo duplicado" % caso[0], _m.get_node_or_null("PiedraTierra" if hz.es_piedra_tierra() else "PlataformaTierra") != null and ts2.is_empty() and _calla_ve())
 			continue
 		var rep: int = int((caso[1] as Dictionary).get("repeticion", 1))
 		_ok("6 tierra · %s: %d TierraToy (creados %d), luces %d (0), VfxElemento3D callado" % [caso[0], ts2.size(), int(_tj.creados["tierra"]), _luces_de(ts2)], ts2.size() >= 1 and ts2.size() == int(_tj.creados["tierra"]) and ts2.all(func(n: Node) -> bool: return n is TierraToy) and _luces_de(ts2) == 0 and (rep < 2 or ts2.size() >= 2 or String(caso[0]) == "proyectil") and _calla_ve())

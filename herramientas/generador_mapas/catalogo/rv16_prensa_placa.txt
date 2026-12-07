@@ -14,7 +14,7 @@
 ; prueba solucion B: espera verja abierta | max 9 | golpe fuego br desde 4:4 | espera br encendido | max 3 | espera cofre cerrado | max 7 | abre cofre
 ; alternativa Ventana de la prensa: La placa pide peso 2: la roca mediana la deja abierta; la prensa la pisa un momento y hay que disparar en esa ventana.
 ; prueba nada: golpe fuego br desde 4:4 | nunca br encendido | durante 1.5
-; prueba nada_losa: golpe tierra placa con ninguno desde 5:6 | nunca verja abierta | durante 8
+; prueba nada_losa: golpe tierra placa con suelo desde 5:5 | nunca verja abierta | durante 8
 #########
 #########
 ####T####

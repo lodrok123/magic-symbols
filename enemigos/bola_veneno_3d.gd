@@ -90,6 +90,10 @@ func _physics_process(delta: float) -> void:
 			lanz.burbuja_recibe("", p, dueno as Combate3D)
 			_terminar(false)
 			return
+		if lanz.piedra_contiene(p):                       # 7/12/2026 (Pablo): la piedra de tierra que levita junto a la jugadora la para en el aire (sin daño, sin veneno, sin nube)
+			parada = true
+			_terminar(false)
+			return
 		var gj: Guardia = lanz.guardia_alzada()           # 5/12: la guardia de la jugadora la para en el aire y gasta su daño de aguante (sin veneno, sin nube)
 		if gj != null and gj.contiene(p):
 			parada = true

@@ -198,12 +198,12 @@ func _t1() -> void:
 	_ok("T1.11 se cruza la puerta andando hasta (4,2) a los %.1f s de lanzar, con el bloque aún vivo (%s)" % [reloj.t - t_bloque, str(_abierta(puerta))], llego and reloj.t - t_bloque < 7.0 and _abierta(puerta))
 	var t_cierra: float = await _esperar(func() -> bool: return not _abierta(puerta), 12.0)
 	_ok("T1.12 el bloque caduca (a los %.1f s de lanzar): la placa se suelta y la puerta se CIERRA tras ella" % (reloj.t - t_bloque), t_cierra >= 0.0 and not _activo(peso) and _bloques_vivos() == 0 and Terreno3D.bloqueada(Vector2i(4, 3)))
-	# Segunda forma: la tierra sola (una losa) también pesa.
+	# 7/12/2026 (Pablo): la tierra SOLA ya no es la losa que pesa: es la piedra escudo que levita (sin cuerpo, no pesa). El escalón es tierra + suelo y solo llega a la casilla de delante.
 	await _recargar()
 	q = _sala("T1")
-	_ok("T1.13 tierra sola (la losa) apuntando a la isla sale", _lanzar_en("tierra", [], Vector2i(7, 6), Vector2i(4, 6)))
+	_ok("T1.13 tierra sola apuntando a la isla sale (es la piedra que levita)", _lanzar_en("tierra", [], Vector2i(7, 6), Vector2i(4, 6)))
 	await avanzar_s(0.8)
-	_ok("T1.14 la losa de tierra también pesa sobre la placa (losas %d) y abre la puerta" % Terreno3D.plataformas_tierra.size(), _activo(q["peso"]) and _abierta(q["puerta"]) and Terreno3D.plataformas_tierra.has(Vector2i(7, 6)))
+	_ok("T1.14 la piedra que levita NO pesa sobre la placa (losas %d): la placa sigue libre y la puerta cerrada" % Terreno3D.plataformas_tierra.size(), lanzador.piedra_tierra() != null and Terreno3D.plataformas_tierra.is_empty() and not _activo(q["peso"]) and not _abierta(q["puerta"]))
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -359,7 +359,8 @@ func _t4() -> void:
 	# tierra + ᛒ sola nace a tus pies; tierra + ᛒ + flecha desde el borde tiende las DOS losas del foso con un solo hechizo.
 	_ok("T4.4 tierra + ᛒ suelo apuntando a (28,5) desde (28,6) sale, pero nace a los pies de la jugadora (28,6)", _lanzar_en("tierra", ["suelo"], Vector2i(28, 5), Vector2i(28, 6)))
 	await avanzar_s(0.3)
-	_ok("T4.5 no se planta ninguna losa en el foso: queda una capa a los pies (losas %s)" % str(Terreno3D.plataformas_tierra.keys()), Terreno3D.plataformas_tierra.is_empty() and not lanzador.suelos_vivos().is_empty() and (lanzador.suelos_vivos().back() as GlifoSuelo).celda == Vector2i(28, 6))
+	# 6/12/2026 (Pablo): tierra + suelo sin flecha pone UNA losa en la casilla de DELANTE (`GlifoSuelo.celda_base`): aquí, la primera del foso (28,5); la segunda (28,4) sigue vacía.
+	_ok("T4.5 se planta UNA losa en la primera casilla del foso y no cubre el resto (losas %s)" % str(Terreno3D.plataformas_tierra.keys()), Terreno3D.plataformas_tierra.size() == 1 and Terreno3D.plataformas_tierra.has(Vector2i(28, 5)) and Terreno3D.es_vacio(Vector2i(28, 4)))
 	_ok("T4.6 con eso aún no se llega al otro lado", not _alcanzable(Vector2i(28, 6), Vector2i(28, 3)))
 	# El puente: tierra + suelo + flecha hacia el norte desde el borde (28,6).
 	lanzador.cooldown_left[0] = 0.0

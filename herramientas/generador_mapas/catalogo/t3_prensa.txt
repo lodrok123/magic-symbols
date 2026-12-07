@@ -10,7 +10,7 @@
 ; diseno 3/12/2026 (Pablo: salas de puzle de 3 × 3 como mucho en ruinas, densas, y que las trampas bloqueen el avance). Sala de 3 × 3 a ras partida por un muro con un solo hueco, y en el hueco una prensa que casi no descansa. O se ATASCA con una losa de tierra, o se quema con fuego la CUERDA que la mueve y se queda parada para siempre.
 ; 3/12 (Pablo: «no nos debería valer un botón de CUALQUIER MAGIA: debe ser legible sin cartel»): el botón pasa a ser la CUERDA que mueve el mecanismo; con fuego se quema y lo para para siempre.
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pr atascada | max 3 | cruza 1:2 a 1:0 sin_dano
+; prueba solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pr atascada | max 3 | cruza 1:2 a 1:0 sin_dano
 ; alternativa Atascar: una losa de tierra bajo la prensa la deja quieta para siempre.
 ; prueba solucion B: golpe fuego cuerda desde 1:2 | espera cuerda rota | espera pr apagada | max 4 | cruza 1:2 a 1:0 sin_dano
 ; alternativa Cortar: quemar la cuerda que mueve la prensa.

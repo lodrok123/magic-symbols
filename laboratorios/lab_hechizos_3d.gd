@@ -579,6 +579,7 @@ func limpiar_sala() -> Dictionary:
 	for plataforma in _l._plataformas_tierra.duplicate():
 		_l._deshacer_plataforma_tierra(plataforma)
 		r["bloques"] += 1
+	r["bloques"] += _l.retirar_piedras_tierra()      # 7/12/2026 (Pablo): la piedra que levita de la tierra sola
 	for z in _l._zonas_v2.duplicate():
 		if is_instance_valid(z):
 			(z as Node).queue_free()

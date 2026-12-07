@@ -70,5 +70,6 @@ func _escenario() -> void:
 	_ok("3 tierra + línea HORIZONTAL son las púas: ni bloque ni losa", bool(hz["salio"]) and int(hz["bloques"]) == 0 and int(hz["altura"]) == 0 and int(hz["losas"]) == 0, str(hz))
 	# 4 · el sello a secas (lo de antes) = la losa
 	var s: Dictionary = await _lanzar("linea")
-	_ok("4 el sello `linea` a secas (lo que ponía antes la paleta) da la losa «Plataforma de tierra», no el muro: por eso sale de la paleta", int(s["losas"]) >= 1 and int(s["bloques"]) == 0, str(s))
+	# 7/12/2026 (Pablo): la tierra sola ya no es la losa sino la piedra escudo que levita (sin plataformas); lo que importa sigue igual: NO es el muro.
+	_ok("4 el sello `linea` a secas (lo que ponía antes la paleta) se queda en tierra sola (la piedra que levita), no el muro: por eso sale de la paleta", lanzador.piedra_tierra() != null and int(s["losas"]) == 0 and int(s["bloques"]) == 0, str(s))
 	await _limpiar()

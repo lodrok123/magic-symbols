@@ -14,7 +14,7 @@
 ; alternativa Atascar la prensa impide que aporte su peso. No hay roca mediana en la sala. El agua no apaga esta máquina de piedra.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
 ; prueba solucion A: espera peso activo | max 8 | golpe agua riego desde 2:2 | espera rj abierta | max 4
-; prueba nada_tierra: golpe tierra 0:1 con ninguno desde 0:3 | golpe agua riego desde 2:2 | nunca rj abierta | durante 6
+; prueba nada_tierra: golpe tierra 0:1 con suelo+flecha desde 0:3 | golpe agua riego desde 2:2 | nunca rj abierta | durante 6
 #R#
 ...
 ...

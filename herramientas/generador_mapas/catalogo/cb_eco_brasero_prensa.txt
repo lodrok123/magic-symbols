@@ -12,7 +12,7 @@
 ; nota_playtest 6/12 Pablo (tanda 2): aceptado.
 ; diseno Generada por tools/combinar_puzles.py: Receptor de pulso Y Brasero → Reja · con Prensa. Atasca la prensa con una losa de tierra; enciende el brasero con una flecha de fuego; haz llegar un pulso al receptor (flecha + pulso, de cualquier elemento).
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pr atascada | max 3 | golpe fuego br desde 1:2 | golpe tierra rec con flecha+raido desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pr atascada | max 3 | golpe fuego br desde 1:2 | golpe tierra rec con flecha+raido desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_solo_rec: golpe tierra rec con flecha+raido desde 1:2 | nunca rj abierta | durante 3
 ; prueba nada_solo_br: golpe fuego br desde 1:2 | nunca rj abierta | durante 3

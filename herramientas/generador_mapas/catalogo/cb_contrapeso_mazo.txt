@@ -13,7 +13,7 @@
 ; diseno Generada por tools/combinar_puzles.py: Brasero → Reja · con Mazo (o Contrapeso). El mazo barre el centro: se resuelve desde el umbral y se cruza entre golpes; enciende el brasero con una flecha de fuego; otra manera de quitar el peligro: pon tierra (la que sea) en la placa de contrapeso.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
 ; prueba solucion A: golpe fuego br desde 1:2 | espera rj abierta | max 5
-; prueba solucion B: golpe tierra peso con ninguno desde 1:2 | espera peso activo | max 3 | espera mazo apagada | max 4 | golpe fuego br desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba solucion B: golpe tierra peso con suelo desde 1:2 | espera peso activo | max 3 | espera mazo apagada | max 4 | golpe fuego br desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_equivocado: golpe agua br desde 1:2 | golpe tierra br desde 1:2 | nunca rj abierta | durante 3
 #R#

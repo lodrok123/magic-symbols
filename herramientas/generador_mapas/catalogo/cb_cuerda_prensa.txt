@@ -13,7 +13,7 @@
 ; nota_playtest 6/12 Pablo (tanda 2): «no he necesitado la cuerda». El corte sobra si atascar con tierra es igual de fácil.
 ; diseno Generada por tools/combinar_puzles.py: Pila de agua → Reja · con Prensa (o Cuerda). Atasca la prensa con una losa de tierra; riega la pila con una flecha de agua; otra manera de quitar el peligro: quema la cuerda que lo mueve.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pr atascada | max 3 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
+; prueba solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pr atascada | max 3 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
 ; prueba solucion B: golpe fuego cuerda desde 1:2 | espera cuerda rota | max 4 | espera pr apagada | max 4 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_sin_pr: golpe agua pila desde 1:2 | espera rj abierta | max 5 | espera pr no golpeando | max 12 | espera pr golpeando | max 12 | cruza 1:2 a 1:0 con_dano

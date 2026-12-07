@@ -8,7 +8,7 @@
 ; 3/12 (Pablo: «no nos debería valer un botón de CUALQUIER MAGIA: debe ser legible sin cartel»): el botón pasa a ser la CUERDA que mueve el mecanismo; con fuego se quema y lo para para siempre.
 ; resuelto cofre.abierto
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 3:4 con ninguno desde 3:7 | golpe tierra 3:3 con ninguno desde 3:5 | espera pr atascada | espera pr2 atascada | max 3 | cruza 3:7 a 3:2 sin_dano | abre cofre
+; prueba solucion A: golpe tierra 3:4 con suelo+flecha+linea_z desde 3:7 | golpe tierra 3:3 con suelo+flecha desde 3:5 | espera pr atascada | espera pr2 atascada | max 3 | cruza 3:7 a 3:2 sin_dano | abre cofre
 ; alternativa Atascar: una losa de tierra bajo cada prensa las deja quietas para siempre; dos hechizos.
 ; prueba solucion B: golpe fuego cuerda desde 5:7 | espera cuerda rota | espera pr apagada | espera pr2 apagada | max 4 | cruza 3:7 a 3:2 sin_dano | abre cofre
 ; alternativa Cortar: quemar la cuerda que mueve las dos prensas; un hechizo.

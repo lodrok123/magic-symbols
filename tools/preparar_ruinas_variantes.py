@@ -56,7 +56,7 @@ sala(16, 'rd_prensa_placa', 'La prensa que abre la reja', [4, 6], 'La placa pide
     ('Roca', 'empuja roca e 3 | espera verja abierta | max 5 | golpe fuego br desde 4:4 | espera cofre cerrado | max 7' + ABRE),
     ('Ventana de la prensa', 'espera verja abierta | max 9 | golpe fuego br desde 4:4 | espera br encendido | max 3 | espera cofre cerrado | max 7' + ABRE),
 ], negativos=[('nada', 'golpe fuego br desde 4:4 | nunca br encendido | durante 1.5'),
-              ('nada_losa', 'golpe tierra placa con ninguno desde 5:6 | nunca verja abierta | durante 8')])
+              ('nada_losa', 'golpe tierra placa con suelo desde 5:5 | nunca verja abierta | durante 8')])
 sala(17, 'rd_riegos_gotera', 'Un chorro o la gotera', [1, 3], 'Una línea moja los dos riegos a la vez; o se aprovecha que la gotera moja el segundo y solo se riega el primero a tiempo.', [
     ('Linea', 'golpe agua riego_a con linea_x+linea_x desde 1:1 | espera cofre cerrado | max 5' + ABRE),
     ('Gotera', 'espera riego_b activo | max 8 | golpe agua riego_a desde 2:3 | espera cofre cerrado | max 4' + ABRE),
@@ -74,10 +74,10 @@ sala(20, 'rd_placas_vagoneta', 'Una ayudante de piedra o de hierro', [5, 6], 'La
     ('Roca', 'empuja roca o 2 | cruza 5:3 a 7:1 | abre cofre desde 7:1'),
     ('Vagoneta', 'golpe fuego boton desde 4:4 | espera pa activo | max 10 | cruza 5:3 a 7:1 | abre cofre desde 7:1'),
 ], negativos=[('nada', 'no_abre cofre desde 7:1'),
-              ('nada_losa', 'golpe tierra pa con ninguno desde 3:5 | cruza 5:3 a 7:1 | no_abre cofre desde 7:1')])
+              ('nada_losa', 'golpe tierra pa con suelo desde 3:6 | cruza 5:3 a 7:1 | no_abre cofre desde 7:1')])
 sala(21, 'rd_eco_mazo', 'Escuchar tras el mazo', [2, 7], 'Desde lejos, flecha y pulso pasan bajo el mazo; de cerca, hay que atascarlo y emitir el pulso a los pies.', [
     ('A distancia', 'golpe tierra hueca con flecha+raido desde 2:7 | espera hueca abierta | max 6' + ABRE),
-    ('Atascar y escuchar', 'golpe tierra 2:5 con ninguno desde 2:7 | espera mazo atascada | max 3 | golpe fuego 2:3 con raido desde 2:4 | espera hueca abierta | max 6' + ABRE),
+    ('Atascar y escuchar', 'golpe tierra 2:5 con suelo+flecha desde 2:7 | espera mazo atascada | max 3 | golpe fuego 2:3 con raido desde 2:4 | espera hueca abierta | max 6' + ABRE),
 ], negativos=[('nada_sin_pulso', 'golpe tierra hueca desde 2:7 | nunca hueca abierta | durante 4')])
 sala(22, 'puente_cuerda', 'Cuerda y contrapeso', [1, 6], 'Quemar el amarre de esta orilla o llevar agua al mecanismo de la otra.', [
     ('Amarre', 'golpe fuego cuerda desde 1:6 | espera puente tendido | max 6' + ABRE),
@@ -103,7 +103,7 @@ sala(26, 'barril_muro', 'Pólvora o puntería', [3, 5], 'Encender el barril desd
 sala(27, 'rd_seto_rodeo', 'Quemar o rodear', [4, 6], 'Roca mediana y placa de peso 2: quemar el seto y empujar recto, o rodearlo empujando por encima de los pinchos.', [
     ('Quemar', 'golpe fuego seto desde 4:6 | espera seto ardiendo | max 6 | espera seto no ardiendo | max 25 | empuja roca e 2 | espera cofre cerrado | max 5' + ABRE),
     ('Rodear', 'empuja roca s 1 | empuja roca e 2 | empuja roca n 1 | espera cofre cerrado | max 6' + ABRE),
-], negativos=[('nada_losa', 'golpe tierra placa con ninguno desde 5:5 | nunca cofre cerrado | durante 4')])
+], negativos=[('nada_losa', 'golpe tierra placa con suelo desde 5:5 | nunca cofre cerrado | durante 4')])
 sala(28, 'rd_rele_gotera', 'La cadena bajo la gotera', [1, 3], 'La gotera apaga el segundo brasero y corta el relé: taparla con un muro de tierra o saltarse el eslabón mojado encendiendo el tercero.', [
     ('Cubrir', 'golpe tierra 2:1 con linea_z desde 4:1 | golpe fuego a desde 0:3 | espera luces todos | max 10' + ABRE),
     ('Saltar el eslabon', 'golpe fuego a desde 0:3 | golpe fuego c desde 4:3 | espera luces todos | max 6' + ABRE),

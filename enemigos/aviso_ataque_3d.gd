@@ -327,7 +327,7 @@ static func fin_de_vuelo(origen: Vector3, destino: Vector3, p_lanz: Lanzador3D =
 		var p: Vector3 = origen + d * (float(i) / float(n))
 		if Terreno3D.celda_solida(Terreno3D.celda_de(p), 0):
 			return previo
-		if p_lanz != null and is_instance_valid(p_lanz) and (p_lanz.solidez_contiene(p) or p_lanz.burbuja_contiene(p)):
+		if p_lanz != null and is_instance_valid(p_lanz) and (p_lanz.solidez_contiene(p) or p_lanz.burbuja_contiene(p) or p_lanz.piedra_contiene(p)):      # 7/12/2026: la piedra de tierra también corta la línea del aviso
 			return previo
 		previo = p
 	return destino

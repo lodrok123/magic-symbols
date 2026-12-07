@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## 7/12/2026 (Pablo, D02) · TOQUE BÁSICO: un sello de fuego o de agua SIN ningún glifo ya no se rechaza; sale como un toque que actúa en la casilla de DELANTE de la jugadora
-## (hacia donde apunta; si delante hay pared, en la suya), cubre esa casilla entera y cuesta `Dano.TINTA_TOQUE` (4) de tinta. La tierra sola sigue haciendo su losa (8 de tinta).
+## (hacia donde apunta; si delante hay pared, en la suya), cubre esa casilla entera y cuesta `Dano.TINTA_TOQUE` (4) de tinta. La tierra sola hace su piedra que levita (8 de tinta; antes, el 7/12/2026, su losa).
 ## Ejecutar (sin ventana):
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_toque_basico.gd
 ## Mapa: PtNuevos1 (sala abierta de la casilla (6,3) a la (18,9); la fila 2 es pared). No usa el kit de la demo: los seis elementos.
@@ -209,17 +209,17 @@ func _escenario() -> void:
 	var v_q2: Dictionary = await _tocar("fuego", C_JUGADORA + Vector2i(2, 0), Vector3.RIGHT)
 	await avanzar_s(1.0)
 	_ok("4d fuego: el hielo de la casilla de DESPUÉS de la de delante sigue helado", not v_q2.is_empty() and Terreno3D.estados.tiene(hielo_lejos, EstadosSuelo3D.HELADA))
-	# --- 5 · la tierra sola sigue haciendo su losa ---
+	# --- 5 · la tierra sola hace su piedra (7/12/2026: antes levantaba una losa; prueba_piedra_tierra mira qué hace) ---
 	colocar_jugador(Vector2i(8, 5))
 	await avanzar(2)
 	_pagina_sola("tierra")
 	var tinta_t: float = lanzador.tinta.actual
 	var n_t: int = salidas.size()
 	_plataforma_lanzada = false
-	# la losa se levanta donde nace el hechizo (el libro de siempre: origen apuntado, a una casilla de la jugadora o más), no encima de ella
 	var salio_t: bool = lanzador.lanzar_pagina_ya(0, Terreno3D.centro_de(Vector2i(10, 5), Terreno3D.y_pies(Vector2i(10, 5))), Vector3.RIGHT)
 	await avanzar(10)
-	_ok("5 tierra sola: se lanza, cobra 8 (no 4) y levanta su losa", salio_t and salidas.size() == n_t + 1 and is_equal_approx(tinta_t - lanzador.tinta.actual, float(Dano.TINTA_BASE[0])) and _plataforma_lanzada,
-		"cobró %.2f · salidas %d→%d · losa %s · aviso «%s»" % [tinta_t - lanzador.tinta.actual, n_t, salidas.size(), str(_plataforma_lanzada), lanzador.feedback_text])
+	_ok("5 tierra sola: se lanza, cobra 8 (no 4) y crea su piedra (ya no una losa)", salio_t and salidas.size() == n_t + 1 and is_equal_approx(tinta_t - lanzador.tinta.actual, float(Dano.TINTA_BASE[0])) and _plataforma_lanzada
+		and lanzador.piedra_tierra() != null and Terreno3D.plataformas_tierra.is_empty(),
+		"cobró %.2f · salidas %d→%d · señal %s · aviso «%s»" % [tinta_t - lanzador.tinta.actual, n_t, salidas.size(), str(_plataforma_lanzada), lanzador.feedback_text])
 	_pagina_sola("tierra")
 	_ok("5 tierra sola no es un toque", not (lanzador.resumen_pagina(0)["hechizo"] as Hechizo).toque)

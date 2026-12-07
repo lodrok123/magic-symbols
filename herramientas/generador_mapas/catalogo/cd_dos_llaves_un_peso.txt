@@ -14,7 +14,7 @@
 ; referencia Tanda 1: «Brasero y pila» (aceptada) como primera mitad.
 ; referencia Zelda: dos interruptores abren la antesala; dentro, el interruptor de peso.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe fuego br desde 1:4 | golpe agua pila desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:1 | golpe tierra placa con ninguno desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba solucion A: golpe fuego br desde 1:4 | golpe agua pila desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:1 | golpe tierra placa con suelo desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_solo_br: golpe fuego br desde 1:4 | nunca ri abierta | durante 3
 ; prueba nada_solo_pila: golpe agua pila desde 1:4 | nunca ri abierta | durante 3

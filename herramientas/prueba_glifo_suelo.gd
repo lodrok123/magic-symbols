@@ -2,7 +2,7 @@ extends "res://herramientas/escenario_base.gd"
 ## ᛒ SUELO (18/11/2026, diseño de Pablo; magia/glifo_suelo.gd). Sobre la escena real del Bosque, con goblins reales:
 ##   · el glifo existe (tabla, biblioteca, trazo, PNG, texto) y se RECONOCE dibujado; un hechizo con ᛒ lleva `suelo` y `en_punto`;
 ##   · HIELO sobre AGUA: plataforma (la casilla se pisa) que, al acabar, vuelve a ser agua; HIELO sobre suelo: capa de escarcha que hace PATINAR al enemigo pequeño y no al grande;
-##   · TIERRA sobre VACÍO: plataforma (se pisa) que, al acabar, devuelve el vacío; TIERRA sobre AGUA: no crea nada; TIERRA sobre suelo: capa que RALENTIZA;
+##   · TIERRA sobre VACÍO: plataforma (se pisa) que, al acabar, devuelve el vacío; TIERRA sobre AGUA: no crea nada; TIERRA sobre suelo: ESCALÓN pisable (7/12/2026; la capa que RALENTIZA queda solo en el tramo);
 ##   · FUEGO y AGUA (los demás): TRAMPA, quieta hasta que un enemigo entra; entonces se ilumina con el color del elemento, golpea con el hechizo (daño y estado) a lo del radio y desaparece;
 ##     sin pisar, desaparece a los 20 s (más con ᛉ permanencia); como mucho MAX_VIVOS suelos plantados.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_glifo_suelo.gd
@@ -112,6 +112,10 @@ func _goblin(c: Vector2i, desvio: Vector3 = Vector3.ZERO) -> Combate3D:
 func _limpiar() -> void:
 	for s in lanzador.suelos_vivos():
 		(s as GlifoSuelo).retirar("prueba")
+	for e in lanzador._plataformas_tierra:        # 7/12/2026: tierra + suelo deja un escalón que dura; se acaba de golpe para que no estorbe a lo siguiente
+		(e as Dictionary)["resta"] = 0.0
+	lanzador.retirar_piedras_tierra()
+	lanzador._avanzar_caducidades(0.1)
 	for n in _creados:
 		if is_instance_valid(n):
 			(n as Node).queue_free()
@@ -332,19 +336,19 @@ func _tierra_agua() -> void:
 func _tierra_suelo() -> void:
 	var c: Vector2i = _libre + Vector2i(1, 1)
 	var h: Hechizo = _h("earth")
-	_ok("T1 la tierra sobre suelo es una CAPA que ralentiza (según la regla)", GlifoSuelo.decidir("tierra", c) == GlifoSuelo.Caso.CAPA_TIERRA)
+	# 7/12/2026 (Pablo): tierra + suelo sobre suelo firme = ESCALÓN pisable (ya no la capa que ralentiza; esa queda en el tramo).
+	_ok("T1 la tierra sobre suelo firme sigue decidiéndose como «capa» (el caso que se planta como ESCALÓN)", GlifoSuelo.decidir("tierra", c) == GlifoSuelo.Caso.CAPA_TIERRA)
 	var g: Combate3D = _goblin(c)
 	var control: Combate3D = _goblin(_libre + Vector2i(-2, 1))
 	var base: float = g.vel_mult()
 	_ok("T2 se planta (1 casilla)", lanzador.lanzar_hechizo(h, _pos(c), ESTE) == 1)
 	await avanzar(3)
-	_ok("T3 el que la pisa va LENTO (lento %.2f s, velocidad ×%.2f de %.2f)" % [g.lento, g.vel_mult(), base], g.lento > 0.0 and g.vel_mult() < base - 0.001)
-	_ok("T4 el de fuera no", control.lento <= 0.0 and _c(control.vel_mult(), base))
-	_ok("T5 la capa no hace daño ni lo empuja", g.health >= 100000.0 and g.position.is_equal_approx(_pos(c)))
-	g.position = _pos(_libre + Vector2i(1, -3))
-	await avanzar_s(1.0)
-	_ok("T6 al salir de la capa se le pasa la lentitud (%.2f s)" % g.lento, g.lento <= 0.0)
+	_ok("T3 la casilla queda como ESCALÓN pisable (cota %.2f sobre %.2f) y NO ralentiza (lento %.2f s)" % [Terreno3D.y_pies(c), Terreno3D.alto_suelo, g.lento],
+		Terreno3D.plataformas_tierra.has(c) and _c(Terreno3D.y_pies(c), Terreno3D.alto_suelo + Lanzador3D.ALTO_PLATAFORMA_TIERRA) and g.lento <= 0.0 and lanzador.suelos_vivos().is_empty())
+	_ok("T4 el de fuera no se ve afectado", control.lento <= 0.0 and _c(control.vel_mult(), base))
+	_ok("T5 el escalón no hace daño ni lo empuja", g.health >= 100000.0 and g.position.is_equal_approx(_pos(c)))
 	await _limpiar()
+	_ok("T6 al limpiar, el escalón se va", not Terreno3D.plataformas_tierra.has(c))
 
 
 # ---------------------------------------------------------------------------------------------------------------- trampas
@@ -450,10 +454,10 @@ func _a_los_pies() -> void:
 		GlifoSuelo.rechazo(lanzador, tierra, lejos) == "" and GlifoSuelo.rechazo(lanzador, _h("fire", {"suelo": 1}), lejos) == "")
 	_ok("P4 apuntando al AGUA sin posición no se rechaza (se planta a los pies, no en el agua)", _buscar_agua().x < 0 or GlifoSuelo.rechazo(lanzador, tierra, Terreno3D.centro_de(_buscar_agua())) == "")
 	var antes: int = lanzador.suelos_vivos().size()
-	_ok("P5 tierra + ᛒ sin posición planta UNA capa a los pies (aunque se apunte a 3 casillas)", lanzador.lanzar_hechizo(tierra, lejos, ESTE) == 1 and lanzador.suelos_vivos().size() == antes + 1)
-	var vivos: Array = lanzador.suelos_vivos()
-	var s: GlifoSuelo = vivos.back() as GlifoSuelo
-	_ok("P6 …en la casilla de la jugadora y no en la apuntada", s.celda == yo and s.caso == GlifoSuelo.Caso.CAPA_TIERRA)
+	# 7/12/2026 (Pablo): tierra + ᛒ sobre suelo firme = ESCALÓN (una plataforma, no un suelo vivo).
+	_ok("P5 tierra + ᛒ sin posición planta UN escalón a los pies (aunque se apunte a 3 casillas)", lanzador.lanzar_hechizo(tierra, lejos, ESTE) == 1 and lanzador.suelos_vivos().size() == antes and Terreno3D.plataformas_tierra.size() == 1)
+	# 6/12/2026: tierra + suelo sin flecha pone su suelo en la casilla de DELANTE (`GlifoSuelo.celda_base`), no en la apuntada a 3 casillas.
+	_ok("P6 …en la casilla de DELANTE de la jugadora y no en la apuntada", Terreno3D.plataformas_tierra.has(yo + GlifoSuelo.paso_de(ESTE)) and not Terreno3D.plataformas_tierra.has(Terreno3D.celda_de(lejos)))
 	await _limpiar()
 	colocar_jugador(_libre)
 	_ok("P7 fuego + ᛒ sin posición: una TRAMPA a los pies", lanzador.lanzar_hechizo(_h("fire", {"suelo": 1}), lejos, ESTE) == 1 and (lanzador.suelos_vivos().back() as GlifoSuelo).celda == yo and (lanzador.suelos_vivos().back() as GlifoSuelo).caso == GlifoSuelo.Caso.TRAMPA)

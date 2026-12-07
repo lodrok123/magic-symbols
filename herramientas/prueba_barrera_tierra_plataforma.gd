@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_barrera_tierra_plataforma.gd
-## 12/11/2026: una BARRERA de tierra (sello tierra + ᛝ sola = muro) apuntada a una casilla con un ESCALÓN (tierra sola) o un PUENTE (ᛝ + ᛁ) no
+## 12/11/2026: una BARRERA de tierra (sello tierra + ᛝ sola = muro) apuntada a una casilla con un ESCALÓN (tierra + suelo; hasta el 7/12 era la tierra sola) o un PUENTE (ᛝ + ᛁ) no
 ## se puede levantar ahí (`construir_tierra` no construye encima de una plataforma). Antes `rechazo_de_construccion` dejaba pasar toda barrera:
 ## `lanzar_pagina_ya` decía que se había lanzado, se cobraba tinta y recarga y no aparecía nada. Ahora se rechaza ANTES del cobro, con su aviso.
 ## Control: la misma barrera en suelo libre sí se lanza y levanta su tierra.
@@ -21,8 +21,10 @@ func _escenario() -> void:
 	colocar_jugador(ancla - Vector2i(2, 0))
 	await avanzar(2)
 
-	# 1. el escalón (tierra sola) en `ancla`
-	_preparar([])
+	# 1. el escalón en `ancla`. 7/12/2026 (Pablo): la tierra SOLA ya no es el escalón (es la piedra que levita); el escalón es tierra + suelo, que nace en la casilla de DELANTE de la jugadora.
+	colocar_jugador(ancla - Vector2i(1, 0))
+	await avanzar(2)
+	_preparar(["suelo"])
 	_ok("1 se lanza el escalón", lanzador.lanzar_pagina_ya(_pagina, _centro(ancla), dir) and Terreno3D.plataformas_tierra.has(ancla))
 	await avanzar(2)
 	_barrera_rechazada("escalón", ancla, dir)

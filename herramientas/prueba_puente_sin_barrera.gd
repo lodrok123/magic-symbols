@@ -161,7 +161,9 @@ func _comprobar() -> void:
 	_ok("con una línea (horizontal) cruza el de 3", bool(_m("tierra + suelo + flecha + 1 línea", 3)["cruza"]))
 	_ok("con una línea vertical también (cualquier orientación)", bool(_m("tierra + suelo + flecha + 1 línea vertical", 3)["cruza"]))
 	_ok("tierra + suelo + posición planta UNA losa en la casilla apuntada (hueco de 3: cubre %d)" % int(_m("tierra + suelo + posición (la casilla apuntada)", 3)["cubiertas"]), int(_m("tierra + suelo + posición (la casilla apuntada)", 3)["cubiertas"]) == 1)
-	_ok("tierra + suelo sola a los pies no cubre nada del hueco", int(_m("tierra + suelo (a los pies)", 2)["cubiertas"]) == 0)
+	# 6/12/2026 (Pablo): tierra + suelo sin flecha pone UNA losa en la casilla de DELANTE (`GlifoSuelo.celda_base`), así que sobre el hueco cubre 1 (no cruza); antes no cubría nada.
+	_ok("tierra + suelo sola cubre UNA casilla del hueco (la de delante) y no cruza", int(_m("tierra + suelo (a los pies)", 2)["cubiertas"]) == 1)
+	_ok("7/12/2026: la tierra SOLA es la piedra que levita: no cubre nada del hueco", int(_m("tierra sola (losa)", 2)["cubiertas"]) == 0)
 
 
 ## El largo, el tope, el corte, el rechazo y el reparto del tope de suelos vivos.

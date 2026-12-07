@@ -7,7 +7,7 @@
 ; diseno 3/12/2026 (Pablo: «para que sean puzles tiene que haber una solución con las herramientas del juego»). Una fila de tres placas de pinchos cruza la sala de pared a pared. O se ATASCA una con una losa de tierra y se pasa por ella, o se APAGAN las tres encendiendo el brasero.
 ; resuelto cofre.abierto
 ; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra 3:3 con ninguno desde 3:6 | espera pc atascada | max 3 | cruza 3:6 a 3:2 sin_dano | abre cofre
+; prueba solucion A: golpe tierra 3:3 con suelo+flecha+linea_z desde 3:6 | espera pc atascada | max 3 | cruza 3:6 a 3:2 sin_dano | abre cofre
 ; alternativa Una losa: atascar la del centro y pasar justo por encima.
 ; prueba solucion B: golpe fuego br desde 3:6 | espera br encendido | max 3 | espera pc apagada | max 2 | cruza 3:6 a 3:2 sin_dano | abre cofre
 ; alternativa Apagar: el brasero apaga las tres para siempre.

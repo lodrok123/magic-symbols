@@ -20,7 +20,7 @@ static func catalogo(elemento: String) -> Array[Dictionary]:
 		return []
 	var fichas: Array[Dictionary] = []
 	var base: Dictionary = {
-		"fire": "Bola quieta", "water": "Charco", "earth": "Escalón", "lightning": "Descarga quieta",
+		"fire": "Bola quieta", "water": "Charco", "earth": "Piedra escudo", "lightning": "Descarga quieta",
 		"ice": "Bloque", "wind": "Ráfaga quieta", "magma": "Magma quieto", "naturaleza": "Veneno en suelo",
 	}
 	fichas.append(nueva(base[elemento], [], elemento))

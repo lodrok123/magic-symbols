@@ -10,7 +10,8 @@ extends Node3D
 ##          · cualquier otra casilla de suelo         →  CAPA DE ESCARCHA: hace PATINAR (`Combate3D.patinar`) a los enemigos pequeños y medianos (masa ≤ `Combate3D.MASA_MAX_PATINA`), no a los grandes.
 ##   TIERRA · casilla de VACÍO (hueco, foso)          →  PLATAFORMA DE TIERRA: la losa de siempre (`Lanzador3D.levantar_plataforma_tierra`), que se pisa mientras dura (`persiste` + `permanencia`: 8 s la tierra).
 ##          · casilla de AGUA                         →  NADA (la tierra no cuaja: se rechaza antes de cobrar). Salvo las POZAS de la Coca (28/11): tierra + suelo + flecha tiende una losa sobre la poza que alcanza (`plan_tramo`).
-##          · cualquier otra casilla de suelo         →  CAPA DE TIERRA: RALENTIZA a los enemigos (`Combate3D.lento`, el estado que ya existe) mientras la pisan.
+##          · cualquier otra casilla de suelo         →  (7/12/2026, Pablo) ESCALÓN PISABLE quieto: el que hacía la tierra sola hasta hoy (`Lanzador3D.levantar_plataforma_tierra`, `ALTO_PLATAFORMA_TIERRA`, pesa en placas). Antes era una
+##                                                        CAPA DE TIERRA que ralentizaba; esa capa (`Caso.CAPA_TIERRA`: RALENTIZA con `Combate3D.lento`) queda solo en el TRAMO (tierra + suelo + flecha).
 ##   DEMÁS elementos (fuego, agua, rayo, magma, viento, naturaleza) →  TRAMPA de un solo uso: un símbolo discreto en el suelo. Cuando un ENEMIGO entra en su casilla se ilumina con el color del elemento y
 ##                                                        EXPLOTA (`RADIO_TRAMPA_CAS` casillas): el golpe del hechizo (`Lanzador3D._golpear` → `Combate3D.golpe`, con su daño y su estado) a lo que haya, y desaparece. Sin pisar,
 ##                                                        se va a los `TRAMPA_VIDA_S` s (+ la `permanencia` que sume el hechizo).
@@ -101,8 +102,8 @@ static func celda_de_plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3) 
 
 
 ## 6/12/2026 (Pablo, playtest de las salas combinadas: «revisar por qué suelo + tierra no genera el suelo, es necesario flecha + suelo»; referencia: Mystralia O14, la BASE del hechizo de suelo
-## «lanza un copo corto y nace UNA losa donde cae»): tierra + suelo SIN flecha pone su suelo en la casilla de DELANTE (hacia donde se apunta), no a los pies: una losa si es vacío, una capa de tierra si es
-## suelo firme. Si delante no cabe (pared, agua, otra altura, ya hay losa), se queda a los pies como desde el 28/11. Con flecha sigue siendo el tramo; con posición, la casilla apuntada. Solo la tierra.
+## «lanza un copo corto y nace UNA losa donde cae»): tierra + suelo SIN flecha pone su suelo en la casilla de DELANTE (hacia donde se apunta), no a los pies: una losa si es vacío, (desde el 7/12/2026) el escalón
+## pisable si es suelo firme. Si delante no cabe (pared, agua, otra altura, ya hay losa), se queda a los pies como desde el 28/11. Con flecha sigue siendo el tramo; con posición, la casilla apuntada. Solo la tierra.
 static func celda_base(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vector3) -> Vector2i:
 	var pies: Vector2i = celda_de_plantar(lanzador, h, origen)
 	if lanzador == null or h == null or h.elemento != "tierra" or not h.suelo or es_tramo(h) or h.glifos.has("posicion"):
@@ -257,10 +258,17 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 	for s in lanzador.suelos_vivos():
 		if (s as GlifoSuelo).celda == c:
 			(s as GlifoSuelo).retirar("sustituido")           # una casilla, un suelo plantado: el nuevo ocupa el lugar del anterior
+	var nombre_caso: String = NOMBRES_CASO[caso_]
 	match caso_:
 		Caso.PLATAFORMA_TIERRA:
 			var celdas: Array[Vector2i] = [c]
 			lanzador.levantar_plataforma_tierra(celdas, duracion, Terreno3D.alto_suelo, TRAMO_EMERGE_S)
+		Caso.CAPA_TIERRA:
+			# 7/12/2026 (Pablo): tierra + suelo (sin flecha) sobre suelo FIRME ya no deja una capa que ralentiza: pone el ESCALÓN pisable quieto que hacía la tierra sola hasta hoy (`ALTO_PLATAFORMA_TIERRA`, se pisa
+			# desde el primer instante, pesa en las placas y dura lo que dura la tierra). La capa que ralentiza sigue existiendo solo en el tramo (tierra + suelo + flecha: `plan_tramo` / `paso_tramo`).
+			var escalon: Array[Vector2i] = [c]
+			lanzador.levantar_plataforma_tierra(escalon, duracion)
+			nombre_caso = "escalon_tierra"
 		Caso.PLATAFORMA_HIELO:
 			if not _helar_agua(lanzador, c, duracion):
 				PlayLog.event("suelo_rechazado", {"elemento": h.elemento, "celda": [c.x, c.y], "motivo": "poca agua para helar"})
@@ -269,7 +277,7 @@ static func plantar(lanzador: Lanzador3D, h: Hechizo, origen: Vector3, dir: Vect
 		_:
 			_montar(lanzador, h, c, caso_, duracion)
 	lanzador._sonar_fase_v2("impacto", h.elemento, "abajo", punto)
-	PlayLog.event("suelo_plantado", {"elemento": h.elemento, "caso": NOMBRES_CASO[caso_], "celda": [c.x, c.y], "dura": snappedf(duracion, 0.1)})
+	PlayLog.event("suelo_plantado", {"elemento": h.elemento, "caso": nombre_caso, "celda": [c.x, c.y], "dura": snappedf(duracion, 0.1)})
 	return 1
 
 

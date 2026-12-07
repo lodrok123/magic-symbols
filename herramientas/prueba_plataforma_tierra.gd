@@ -45,12 +45,30 @@ func _escenario() -> void:
 	var datos: Dictionary = lanzador._preparado.duplicate()
 	if datos.is_empty():
 		return
-	var tinta_antes: float = jugador.tinta.actual
-	_ok("el bloque rechaza agua antes del cobro", not lanzador.lanzar_ahora(datos, Terreno3D.centro_de(agua), dir) and is_equal_approx(jugador.tinta.actual, tinta_antes))
-	_ok("Tierra sola crea un escalón pisable", lanzador.lanzar_ahora(datos, origen, dir) and is_equal_approx(Terreno3D.y_pies(ancla) - origen.y, Lanzador3D.ALTO_PLATAFORMA_TIERRA))
+	# 7/12/2026 (Pablo): la tierra SOLA ya no levanta el escalón: crea la piedra que levita y te sigue (prueba_piedra_tierra). Aquí solo se comprueba que no deja ninguna plataforma.
+	_ok("Tierra sola ya no crea un escalón: crea la piedra que levita", lanzador.lanzar_ahora(datos, origen, dir) and not Terreno3D.plataformas_tierra.has(ancla) and lanzador.piedra_tierra() != null)
+	lanzador._avanzar_caducidades(30.0)          # se le acaba el tiempo: cae…
+	lanzador._avanzar_caducidades(1.0)           # …y se rompe
+	_ok("…y al acabar no queda ninguna piedra", lanzador.piedra_tierra() == null and Terreno3D.plataformas_tierra.is_empty())
+	lanzador.cooldown_left[0] = 0.0
+	# 7/12/2026: el ESCALÓN pisable es ahora suelo + tierra (sobre suelo firme). Con posición (que esta escena «demo» no deja poner en el libro: se construye el hechizo), sobre el agua se rechaza.
+	var h_pos: Hechizo = Hechizo.construir(datos["rune"], {"suelo": 1, "posicion": 1})
+	_ok("suelo + tierra + posición sobre el agua se rechaza antes del cobro", GlifoSuelo.rechazo(lanzador, h_pos, Terreno3D.centro_de(agua), dir) == "la tierra no cuaja sobre el agua", GlifoSuelo.rechazo(lanzador, h_pos, Terreno3D.centro_de(agua), dir))
+	lanzador.cooldown_left[0] = 0.0
+	lanzador.select_page(0)
+	lanzador.clear_sequence()
+	lanzador.place_element("tierra")
+	lanzador.place_sigil("suelo")
+	_ok("suelo + tierra prepara una página lanzable", lanzador._preparar_pagina(0))
+	datos = lanzador._preparado.duplicate()
+	if datos.is_empty():
+		return
+	_ok("Suelo + tierra sobre suelo firme crea un escalón pisable", lanzador.lanzar_ahora(datos, origen, dir) and Terreno3D.plataformas_tierra.has(ancla) and is_equal_approx(Terreno3D.y_pies(ancla) - origen.y, Lanzador3D.ALTO_PLATAFORMA_TIERRA))
 	_ok("se puede subir andando desde la orilla", jugador._puede_estar(origen))
 	lanzador._avanzar_caducidades(30.0)
 	lanzador.cooldown_left[0] = 0.0
+	lanzador.clear_sequence()
+	lanzador.place_element("tierra")
 	# Esta escena de partida lleva huecos cerrados. Se usan tres sectores del libro con los glifos ya activos.
 	lanzador.add_sigil(Vector2.RIGHT, "linea_x")
 	lanzador.add_sigil(Vector2.DOWN, "barrera")

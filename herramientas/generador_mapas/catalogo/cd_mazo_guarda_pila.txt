@@ -14,7 +14,7 @@
 ; referencia Tanda 2: «La reja que se seca» (aceptada), ahora detrás de una primera llave.
 ; referencia Zelda: puerta temporizada con una trampa que barre el camino.
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe tierra placa con ninguno desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | reposo 1 | cruza 1:2 a 1:0
+; prueba solucion A: golpe tierra placa con suelo desde 0:4 | espera ri abierta | max 5 | cruza 1:4 a 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | reposo 1 | cruza 1:2 a 1:0
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_desde_fuera: golpe agua pila desde 1:4 | nunca rj abierta | durante 3
 #R#
