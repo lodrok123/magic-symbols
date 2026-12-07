@@ -135,6 +135,26 @@ var _act_lo := PackedInt32Array()
 var _act_hi := PackedInt32Array()
 var _pend_lo := PackedInt32Array()
 var _pend_hi := PackedInt32Array()
+## 7/12 (MS-221, paso 2): AGUA DORMIDA. Un trocito con agua que lleva DORMIR_PASOS pasos quieto (su superficie a menos de DORMIR_DH de la de
+## cada vecino con el que puede intercambiar agua, y casi sin caudal) se DUERME: el paso deja de recorrerlo y su caudal queda a 0. Se despierta
+## (`_despertar`) cuando un vecino despierto ve entre los dos una diferencia de nivel mayor que DORMIR_DH, o cuando alguien de fuera toca él o
+## a sus vecinos (echar o quitar agua, hielo, tierra, paredes, fuentes, niveles: todo pasa por `_pendiente` o `_ensuciar`). El agua que le entra
+## dormido se queda en él (el volumen se conserva igual) y, si sube más de DORMIR_DH, el vecino lo despierta. Esto SÍ cambia los resultados un
+## poco frente a antes (el agua deja de nivelarse con diferencias de menos de DORMIR_DH): `DORMIR = false` vuelve exactamente a lo de antes.
+## No se duermen: fuentes, hielo, láminas que el suelo se bebe, agua de vasos estables. Los niveles fijos sí.
+static var DORMIR: bool = true
+const DORMIR_DH: float = 0.001          ## u de diferencia de superficie con un vecino que se tolera dormido (el umbral de agua de una casilla es 0,25 u)
+const DORMIR_DV: float = 2.0e-5         ## u de profundidad por paso que puede mover su caudal para contar como quieto
+const DORMIR_PASOS: int = 30            ## pasos seguidos quieto antes de dormirse (1 s)
+var dormido := PackedByteArray()        ## 1 = trocito dormido
+var _quieto := PackedByteArray()        ## pasos seguidos que lleva quieto (hasta DORMIR_PASOS)
+var _n_dormidos: int = 0
+var _dx0: int = 0                       ## caja de los trocitos que se han dormido (para que la caja de trabajo siga abarcando su agua); vacía si _dx1 < _dx0
+var _dx1: int = -1
+var _dy0: int = 0
+var _dy1: int = -1
+var _en_paso: bool = false
+var _despiertos := PackedInt32Array()   ## despertados dentro de `_paso`: se meten en la caja y en lo pendiente al final
 var _tex: ImageTexture = null
 var _hielo_vivo: bool = false           ## ¿hubo hielo desde la última imagen? Si no, textura_hielo no recorre nada
 var _hielo_sucias: Dictionary = {}      ## casillas cuyo hielo ha cambiado desde la última llamada a cambios_hielo()
@@ -220,6 +240,15 @@ func configurar(p_ancho: int, p_alto: int, p_sub: int, p_lado: float, suelo_y: C
 	_pend_lo.fill(w)
 	_pend_hi.resize(h)
 	_pend_hi.fill(-1)
+	dormido.resize(n)
+	dormido.fill(0)
+	_quieto.resize(n)
+	_quieto.fill(0)
+	_n_dormidos = 0
+	_dx0 = w
+	_dx1 = -1
+	_dy0 = h
+	_dy1 = -1
 	for cy in range(alto):
 		for cx in range(ancho):
 			refrescar_casilla(Vector2i(cx, cy))
@@ -365,6 +394,9 @@ func pared_entre(c: Vector2i, d: Vector2i, si: bool) -> void:
 			continue
 		pared_borde[i * 4 + k] = v
 		pared_borde[j * 4 + k_op] = v
+		if _n_dormidos > 0:
+			_despertar(i)                           # al quitar una pared el agua de un lado puede pasar al otro
+			_despertar(j)
 		if si:
 			caudal[i * 4 + k] = 0.0                 # el empuje que llevaba hacia la pared se pierde (nada cruza)
 			caudal[j * 4 + k_op] = 0.0
@@ -1386,11 +1418,10 @@ func _paso(dt: float) -> void:
 	var x1: int = mini(w - 1, _x1 + 1)
 	var y0: int = maxi(0, _y0 - 1)
 	var y1: int = mini(h - 1, _y1 + 1)
-	_trabajo = _trabajo.merge(Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)) if _trabajo.has_area() else Rect2i(x0, y0, x1 - x0 + 1, y1 - y0 + 1)
-	_sx0 = mini(_sx0, x0)                      # todo lo que este paso puede escribir está en la caja: es lo que `imagen()` tendrá que rehacer
-	_sx1 = maxi(_sx1, x1)
-	_sy0 = mini(_sy0, y0)
-	_sy1 = maxi(_sy1, y1)
+	# (Lo que `imagen()` tiene que rehacer y las casillas que `_revisar_casillas` mira se marcan al final, con lo que el paso ha recorrido de verdad.)
+	_en_paso = true
+	var dormir: bool = DORMIR
+	var hay_dormidos: bool = _n_dormidos > 0
 	# 6/12 (optimización, mismo resultado bit a bit): de la caja solo se recorre, fila a fila, el tramo con trocitos ACTIVOS (`_activo`). Un trocito
 	# inactivo de la caja no cambia en todo el paso (seco, sin fuente, sin nivel fijo, sin hielo, sin marca de hechizo, sin caudal) y los pasos 1-3
 	# no le harían nada; el orden de los que sí se recorren es el mismo que antes, así que las sumas del balance salen idénticas.
@@ -1411,6 +1442,8 @@ func _paso(dt: float) -> void:
 			var i: int = y * w + x
 			if cerrado[i] == 1:
 				continue
+			if hay_dormidos and dormido[i] == 1:
+				continue                            # dormido: ni se absorbe ni se fija (ver DORMIR)
 			if helado[i] == 1:
 				hielo_t[i] -= dt * _ritmo_hielo(i)
 				if hielo_t[i] <= 0.0:
@@ -1461,19 +1494,37 @@ func _paso(dt: float) -> void:
 		for x in range(t_lo[fi], t_hi[fi] + 1):
 			var i: int = y * w + x
 			var b: int = i * 4
+			if hay_dormidos and dormido[i] == 1:
+				continue                            # dormido: su caudal ya es 0
 			if cerrado[i] == 1 or helado[i] == 1 or prof[i] <= RETIENE:
 				caudal[b] = 0.0
 				caudal[b + 1] = 0.0
 				caudal[b + 2] = 0.0
 				caudal[b + 3] = 0.0
+				if hay_dormidos and cerrado[i] == 0 and helado[i] == 0:
+					# Seco o con lámina: si un vecino dormido está más alto, ese vecino tiene que correr hacia aquí.
+					var sup_s: float = suelo[i] + prof[i]
+					for k in range(4):
+						var j: int = vecinos[b + k]
+						if j >= 0 and dormido[j] == 1 and pared_borde[b + k] == 0 and suelo[j] + prof[j] - sup_s > DORMIR_DH:
+							_despertar(j)
+				if dormir:
+					_quieto[i] = 0
 				continue
 			var sup: float = suelo[i] + prof[i]
 			var total: float = 0.0
+			# ¿Quieto? Solo agua que no cambia sola (sin fuente, sin vaso estable, sin lámina que el suelo se beba).
+			var quieto: bool = dormir and fuente[i] == 0.0 and _vaso_masc[i] == 0 and prof[i] > (HZ_PELICULA if hz[i] == 1 else PROF_CHARCO) + 0.01
 			for k in range(4):
 				var j: int = vecinos[b + k]
 				var v: float = 0.0
 				if j >= 0 and cerrado[j] == 0 and helado[j] == 0 and pared_borde[b + k] == 0:     # 26/11: un borde con pared no deja pasar
-					v = maxf(0.0, caudal[b + k] * amortigua + k_g * (HZ_FRENO if hz[i] == 1 else 1.0) * (sup - suelo[j] - prof[j]))
+					var dif: float = sup - suelo[j] - prof[j]
+					v = maxf(0.0, caudal[b + k] * amortigua + k_g * (HZ_FRENO if hz[i] == 1 else 1.0) * dif)
+					if dif > DORMIR_DH or (dif < -DORMIR_DH and prof[j] > RETIENE):
+						quieto = false               # el agua pasaría de uno a otro
+						if hay_dormidos and dormido[j] == 1:
+							_despertar(j)
 				caudal[b + k] = v
 				total += v
 			if total > 0.0:
@@ -1481,6 +1532,13 @@ func _paso(dt: float) -> void:
 				if tope < 1.0:
 					for k in range(4):
 						caudal[b + k] *= tope
+			if dormir:
+				if quieto and total * dt / area < DORMIR_DV:
+					_quieto[i] += 1
+					if _quieto[i] >= DORMIR_PASOS:
+						_dormir(i)
+				else:
+					_quieto[i] = 0
 	# 2 bis) Límite de caudal de salida de las casillas limitadas (compuerta con `caudal=`/`tarda=`): solo se REDUCE lo que sale, así que el recorte K sigue valiendo.
 	if not _limites.is_empty():
 		for c in _limites:
@@ -1491,6 +1549,8 @@ func _paso(dt: float) -> void:
 		for x in range(t_lo[fi], t_hi[fi] + 1):
 			var i: int = y * w + x
 			var b: int = i * 4
+			if hay_dormidos and dormido[i] == 1:
+				continue
 			for k in range(4):
 				var f: float = caudal[b + k]
 				if f <= 0.0:
@@ -1514,6 +1574,10 @@ func _paso(dt: float) -> void:
 	# La caja nueva y los trocitos activos: solo pueden haber cambiado los recorridos y sus cuatro vecinos (el agua avanza un trocito por paso).
 	_act_lo.fill(w)
 	_act_hi.fill(-1)
+	var rx0: int = w                                # lo que este paso ha podido cambiar: lo recorrido y sus vecinos (para `imagen()` y `_revisar_casillas`)
+	var rx1: int = -1
+	var ry0: int = h
+	var ry1: int = -1
 	for fi in range(filas):
 		var y: int = y0 + fi
 		var lo: int = w
@@ -1522,7 +1586,14 @@ func _paso(dt: float) -> void:
 			if t_lo[d] <= t_hi[d]:
 				lo = mini(lo, t_lo[d] - 1)
 				hi = maxi(hi, t_hi[d] + 1)
-		for x in range(maxi(x0, lo), mini(x1, hi) + 1):
+		lo = maxi(x0, lo)
+		hi = mini(x1, hi)
+		if lo <= hi:
+			rx0 = mini(rx0, lo)
+			rx1 = maxi(rx1, hi)
+			ry0 = mini(ry0, y)
+			ry1 = maxi(ry1, y)
+		for x in range(lo, hi + 1):
 			var i: int = y * w + x
 			if prof[i] < 0.0:
 				b_re -= prof[i]                # (balance) lo que se crea al recortar el negativo
@@ -1532,7 +1603,8 @@ func _paso(dt: float) -> void:
 				_x1 = maxi(_x1, x)
 				_y0 = mini(_y0, y)
 				_y1 = maxi(_y1, y)
-				_activo(x, y)
+				if not hay_dormidos or dormido[i] == 0:
+					_activo(x, y)
 			elif hz[i] == 1:
 				_activo(x, y)
 			else:
@@ -1543,6 +1615,28 @@ func _paso(dt: float) -> void:
 		if _pend_lo[y] <= _pend_hi[y] and _pend_lo[y] >= x0 and _pend_hi[y] <= x1:
 			_pend_lo[y] = w
 			_pend_hi[y] = -1
+	if rx0 <= rx1:
+		var r := Rect2i(rx0, ry0, rx1 - rx0 + 1, ry1 - ry0 + 1)
+		_trabajo = _trabajo.merge(r) if _trabajo.has_area() else r
+		_sx0 = mini(_sx0, rx0)
+		_sx1 = maxi(_sx1, rx1)
+		_sy0 = mini(_sy0, ry0)
+		_sy1 = maxi(_sy1, ry1)
+	# El agua dormida sigue siendo agua: la caja la abarca (la leen el dibujo, la textura de mojado…).
+	if _n_dormidos > 0:
+		_x0 = mini(_x0, _dx0)
+		_x1 = maxi(_x1, _dx1)
+		_y0 = mini(_y0, _dy0)
+		_y1 = maxi(_y1, _dy1)
+	else:
+		_dx0 = w
+		_dx1 = -1
+		_dy0 = h
+		_dy1 = -1
+	_en_paso = false
+	for i in _despiertos:
+		_incluir(i)
+	_despiertos.clear()
 	bal_fuentes += b_fu * area
 	bal_fijo += b_fi * area
 	bal_absorbido += b_ab * area
@@ -1593,6 +1687,8 @@ func _incluir_xy(x: int, y: int) -> void:
 	_sx1 = maxi(_sx1, x)
 	_sy0 = mini(_sy0, y)
 	_sy1 = maxi(_sy1, y)
+	var r := Rect2i(x, y, 1, 1)                  # y las casillas de alrededor se revisan tras el próximo paso
+	_trabajo = _trabajo.merge(r) if _trabajo.has_area() else r
 	_pendiente(x, y)
 
 
@@ -1611,6 +1707,8 @@ func _pendiente(x: int, y: int) -> void:
 		_pend_lo[y] = x
 	if x > _pend_hi[y]:
 		_pend_hi[y] = x
+	if _n_dormidos > 0:
+		_despertar(y * w + x)                    # lo que alguien toca desde fuera no puede seguir dormido
 
 
 ## Marca el trocito `i` para que la próxima `imagen()` lo rehaga (ha cambiado su suelo, su agua o su caudal).
@@ -1621,11 +1719,63 @@ func _ensuciar(i: int) -> void:
 	_sx1 = maxi(_sx1, x)
 	_sy0 = mini(_sy0, y)
 	_sy1 = maxi(_sy1, y)
+	if _n_dormidos > 0 and not _en_paso:
+		_pendiente(x, y)                         # (quitar agua, cambiar el suelo o una pared): el próximo paso lo recorre y despierta a quien haga falta
+
+
+## Duerme el trocito `i` (ver DORMIR): deja de recorrerse y su caudal queda a 0.
+func _dormir(i: int) -> void:
+	dormido[i] = 1
+	_quieto[i] = 0
+	_n_dormidos += 1
+	var b: int = i * 4
+	caudal[b] = 0.0
+	caudal[b + 1] = 0.0
+	caudal[b + 2] = 0.0
+	caudal[b + 3] = 0.0
+	var x: int = i % w
+	var y: int = i / w
+	_dx0 = mini(_dx0, x)
+	_dx1 = maxi(_dx1, x)
+	_dy0 = mini(_dy0, y)
+	_dy1 = maxi(_dy1, y)
+
+
+## Despierta el trocito `i` si estaba dormido: el próximo paso vuelve a recorrerlo.
+func _despertar(i: int) -> void:
+	if dormido[i] == 0:
+		return
+	dormido[i] = 0
+	_quieto[i] = 0
+	_n_dormidos -= 1
+	if _en_paso:
+		_despiertos.append(i)                    # la caja se rehace al final del paso: se mete entonces
+	else:
+		_incluir(i)
+
+
+## Despierta toda el agua dormida.
+func despertar_todo() -> void:
+	if _n_dormidos == 0:
+		return
+	for y in range(maxi(0, _dy0), mini(h - 1, _dy1) + 1):
+		for x in range(maxi(0, _dx0), mini(w - 1, _dx1) + 1):
+			if dormido[y * w + x] == 1:
+				dormido[y * w + x] = 0
+				_incluir_xy(x, y)
+	_n_dormidos = 0
+	_quieto.fill(0)
+
+
+## Cuántos trocitos hay dormidos (para las pruebas y el perfil).
+func n_dormidos() -> int:
+	return _n_dormidos
 
 
 ## La próxima `imagen()` se rehace entera. Para quien escribe `suelo`, `prof` o `caudal` a mano desde fuera (pruebas y laboratorios).
 func invalidar_imagen() -> void:
 	_img_todo = true
+	despertar_todo()                             # quien escribe a mano puede haber tocado agua dormida
 	_pend_lo.fill(0)                             # y el próximo paso recorre la caja entera, como antes del 6/12
 	_pend_hi.fill(w - 1)
 
