@@ -80,7 +80,8 @@ func _escenario() -> void:
 		_ok("1 %s: el libro enseña 4 de tinta, igual que el hechizo" % elemento, is_equal_approx(float(res["tinta_prevista"]), Dano.TINTA_TOQUE) and is_equal_approx(h.coste_tinta, Dano.TINTA_TOQUE) and is_equal_approx(float((res["resumen"] as Dictionary)["tinta"]), Dano.TINTA_TOQUE),
 			"%s · %s" % [str(res["tinta_prevista"]), str(h.coste_tinta if h != null else -1.0)])
 		_ok("1 %s: el libro dice que actúa delante" % elemento, (res["notas"] as Array).has("Toque: actúa en la casilla de delante"), str(res["notas"]))
-		_ok("1 %s: cubre una casilla (semiejes de 0,5)" % elemento, h != null and is_equal_approx(h.semieje_x, 0.5) and is_equal_approx(h.semieje_y, 0.5) and is_equal_approx(h.semieje_z, 0.5))
+		# 7/12/2026 (Pablo: «demasiado grandes»): el tamaño que se ve es `Hechizo.TOQUE_SEMIEJE_CAS` (0,15, antes 0,5); que actúe en la casilla entera lo comprueban las secciones 3 y 4.
+		_ok("1 %s: se dibuja con el tamaño del toque (semiejes de %.2f), no más grande que media casilla" % [elemento, Hechizo.TOQUE_SEMIEJE_CAS], h != null and is_equal_approx(h.semieje_x, Hechizo.TOQUE_SEMIEJE_CAS) and is_equal_approx(h.semieje_y, Hechizo.TOQUE_SEMIEJE_CAS) and is_equal_approx(h.semieje_z, Hechizo.TOQUE_SEMIEJE_CAS) and Hechizo.TOQUE_SEMIEJE_CAS < 0.5)
 	# con un glifo ya no es un toque: tinta de siempre y sin nota
 	_pagina_sola("fuego")
 	lanzador.place_sigil("flecha")

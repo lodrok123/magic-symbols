@@ -11,10 +11,11 @@ extends Node3D
 ## La lógica avanza con `Lanzador3D._avanzar_caducidades` (el reloj del juego: determinista, lo miden las pruebas). Aquí solo hay lógica y dibujo; todo lo ajustable son estas constantes.
 
 const ALTURA_FLOTA_U: float = 1.0               ## altura del CENTRO de la piedra sobre los pies de la jugadora (≈ 1 m: a media altura)
-const DISTANCIA_CAS: float = 1.0                ## a cuántas casillas de la jugadora flota, hacia donde mira
+## 7/12/2026 (Pablo: «son ahora demasiado grandes»): antes 1,0 casillas, 1,1 u y 0,95 u (la piedra era casi tan alta como la jugadora y flotaba a 2,3 u).
+const DISTANCIA_CAS: float = 0.6                ## a cuántas casillas de la jugadora flota, hacia donde mira (0,6 ≈ 1,4 u)
 const SUAVIZADO: float = 6.0                    ## cuánto de rápido alcanza su sitio (1/s): más alto = más pegada; 6 ≈ medio segundo de retraso
-const TAMANO_U: float = 1.1                     ## lado mayor de la piedra en u (escala UNIFORME de la malla: nada de deformarla)
-const RADIO_BLOQUEO_U: float = 0.95             ## a menos de esto de su centro, un proyectil enemigo se para
+const TAMANO_U: float = 0.55                    ## lado mayor de la piedra en u (escala UNIFORME de la malla: nada de deformarla)
+const RADIO_BLOQUEO_U: float = 0.75             ## a menos de esto de su centro, un proyectil enemigo se para (algo más que la piedra, para que el escudo perdone)
 const GRAVEDAD_CAIDA_U: float = 30.0            ## aceleración de la caída final (u/s²): desde 1 u de altura tarda ≈ 0,26 s
 const BALANCEO_AMP_U: float = 0.08              ## cuánto sube y baja al flotar (solo dibujo)
 const BALANCEO_HZ: float = 0.7                  ## ciclos por segundo del balanceo

@@ -394,7 +394,9 @@ var recarga: float = 0.0
 ## apunta; si delante hay pared o se sale del mapa, en la suya) y cubre esa casilla entera. Es el hechizo de siempre (la misma materia, los mismos golpes y reacciones del mundo: el fuego prende y
 ## quema, el agua apaga y moja); lo único propio es el tamaño (`TOQUE_SEMIEJE_CAS`), la tinta (`Dano.TINTA_TOQUE`) y DÓNDE nace (`Lanzador3D.ajustar_toque`). La tierra sola ya tenía lo suyo (la losa).
 const TOQUE_ELEMENTOS: PackedStringArray = ["fuego", "agua"]
-const TOQUE_SEMIEJE_CAS: float = 0.5       ## semieje del toque en casillas: una esfera de una casilla de diámetro (cubre la casilla entera y no alcanza el centro de las vecinas)
+## 7/12/2026 (Pablo: «son ahora demasiado grandes»): 0,5 (una casilla de diámetro, 2,3 u) dibujaba una columna de fuego y una esfera de agua enormes. Ahora 0,15: algo más que la
+## esfera base de cualquier hechizo (`Sigils.RADIO_BASE_V2` 0,10). Lo que hace NO cambia: nace centrado en la casilla de delante y se rasteriza en esa casilla igual.
+const TOQUE_SEMIEJE_CAS: float = 0.15      ## semieje del toque en casillas (lo que se ve); actúa en toda la casilla de delante
 var toque: bool = false                    ## ¿es un toque básico? Lo marca `como_toque`; se copia con `copiar`
 
 
