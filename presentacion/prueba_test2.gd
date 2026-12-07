@@ -242,6 +242,13 @@ uniform sampler2D t_escombro : source_color, filter_linear_mipmap, repeat_enable
 uniform float escombro_fuerza = 0.0;
 uniform float escombro_escala = 1.0;      // repeticiones de la textura por cada tam_tex de mundo
 uniform vec3 costra_tinte = vec3(0.42, 0.36, 0.34);   // la costra de magma es la misma grava pero oscura y rojiza (la roca pequeña sí es la de magma)
+// 7/12 (MS-205): BABA del tarro (canal A de `estado_extra` = la casilla pegajosa). Lámina verde amarillenta y brillante, con grumos más espesos, que deja ver el suelo debajo.
+uniform float baba_fuerza = 1.0;
+uniform vec3 baba_tinte = vec3(0.78, 0.95, 0.42);         // el suelo de debajo, teñido (se sigue leyendo su dibujo)
+uniform vec3 color_baba : source_color = vec3(0.62, 0.80, 0.16);
+uniform float baba_cubre = 0.24;                          // cuánto color propio pone la baba encima (los grumos, más)
+uniform float rug_baba = 0.10;
+uniform float espec_baba = 0.75;
 uniform float estado_ruido = 0.6;        // cuánto desplaza el ruido el contorno (en unidades del canal: 0,5 ≈ media casilla)
 uniform float estado_filo = 0.06;        // ancho del filo del contorno (en unidades del canal)
 // Quemado: albedo × carbón, un borde chamuscado hacia fuera y manchas de ceniza gris encima. Fuera de la hierba se pinta un poco menos.
@@ -756,6 +763,18 @@ void fragment() {
 		}
 		col = mix(col, col * tinte_mojado, mo);
 		col *= 1.0 - filo_mojado * filo_m;
+		// BABA (7/12, MS-205): canal A de la segunda imagen, con el contorno roto por ruido como los demás; el filo, algo más claro (el borde viscoso de la lámina).
+		float ba = 0.0;
+		if (baba_fuerza > 0.0) {
+			float ba_n = texture(campo, c / lado * 3.1 + vec2(0.27, 0.83)).r * 0.55 + texture(campo, c / lado * 7.7 + vec2(0.69, 0.05)).g * 0.45;
+			float ba_f = texture(estado_extra, uvm).a + (ba_n - 0.5) * estado_ruido;
+			ba = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, ba_f) * baba_fuerza;
+			float grumo = smoothstep(0.42, 0.72, texture(campo, c / lado * 13.0 + vec2(0.13, 0.58)).b);
+			float filo_b = ba * (1.0 - smoothstep(0.5 + estado_filo, 0.5 + estado_filo + 0.16, ba_f));
+			vec3 baba = mix(col * baba_tinte, color_baba, baba_cubre * (0.6 + 0.6 * grumo));
+			baba += color_baba * 0.25 * filo_b;
+			col = mix(col, baba, ba);
+		}
 		// HELADO: escarcha por encima de todo, con el azul de fresnel en lo que se ve de refilón.
 		float fh = est.b + (nh - 0.5) * estado_ruido;
 		he = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, fh);
@@ -764,6 +783,8 @@ void fragment() {
 		col += color_fresnel_hielo * refilon * fresnel_hielo * he;
 		rug = mix(mix(1.0, rug_mojado, mo_brillo), rug_hielo, he);
 		espec = max(mo_brillo * espec_mojado, he * espec_hielo);
+		rug = min(rug, mix(1.0, rug_baba, ba * (1.0 - he)));          // la baba brilla (bajo la escarcha, no)
+		espec = max(espec, ba * (1.0 - he) * espec_baba);
 	} else {
 		q = smoothstep(0.5 - dureza, 0.5 + dureza, e.r) * w.r;               // quemado: solo donde hay hierba
 		col = mix(col, color_ceniza * (0.8 + 0.4 * r.a), q * fuerza_ceniza);

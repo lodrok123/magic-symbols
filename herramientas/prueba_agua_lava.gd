@@ -192,6 +192,30 @@ func _suelo() -> void:
 	e.poner(Vector2i(12, 10), "pegajosa", true)
 	e.aplicar(d, "agua")
 	_ok("1.10 lavar una casilla no toca la vecina pegajosa", e.tiene(Vector2i(12, 10), "pegajosa") and not e.tiene(d, "pegajosa"))
+	# 7/12 (MS-205): la MANCHA de baba (canal A de la imagen extra, la que pinta el shader del suelo).
+	var mb := Vector2i(20, 20)
+	var lejos := Vector2i(24, 20)
+	_ok("1.11 sin baba no hay mancha", is_zero_approx(e.imagen_extra().get_pixelv(mb).a))
+	e.poner(mb, "pegajosa", true)
+	var a0: float = e.imagen_extra().get_pixelv(mb).a
+	e.avanzar(float(EstadosSuelo3D.SUBE["pegajosa"]) / 2.0)
+	var a_mitad: float = e.imagen_extra().get_pixelv(mb).a
+	e.avanzar(float(EstadosSuelo3D.SUBE["pegajosa"]) / 2.0 + 0.05)
+	var a1: float = e.imagen_extra().get_pixelv(mb).a
+	_ok("1.12 al poner pegajosa la mancha aparece con fundido (0 → medio → entera)", a0 < 0.05 and a_mitad > 0.2 and a_mitad < 0.9 and a1 > 0.99, "%.3f → %.3f → %.3f" % [a0, a_mitad, a1])
+	_ok("1.13 la mancha es solo de esa casilla", is_zero_approx(e.imagen_extra().get_pixelv(lejos).a))
+	e.aplicar(mb, "agua")
+	_ok("1.14 lavada con agua, la mancha desaparece", is_zero_approx(e.imagen_extra().get_pixelv(mb).a) and e.tiene(mb, "mojada"), "A %.3f" % e.imagen_extra().get_pixelv(mb).a)
+	# Fin del reloj: se apaga en su último SECADO y desaparece al caducar.
+	var mr := Vector2i(22, 22)
+	e.poner(mr, "pegajosa", true, 1.0, 2.0)
+	e.avanzar(1.0)
+	var r_llena: float = e.imagen_extra().get_pixelv(mr).a
+	e.avanzar(1.0 - float(EstadosSuelo3D.SECADO["pegajosa"]) / 2.0)
+	var r_apaga: float = e.imagen_extra().get_pixelv(mr).a
+	e.avanzar(float(EstadosSuelo3D.SECADO["pegajosa"]))
+	var r_fin: float = e.imagen_extra().get_pixelv(mr).a
+	_ok("1.15 al acabar el reloj la mancha se apaga y desaparece", r_llena > 0.99 and r_apaga > 0.05 and r_apaga < 0.95 and is_zero_approx(r_fin) and not e.tiene(mr, "pegajosa"), "%.3f → %.3f → %.3f" % [r_llena, r_apaga, r_fin])
 
 	# Resto de transiciones del agua: igual que antes.
 	var s := Vector2i(14, 14)
@@ -415,3 +439,27 @@ func _integracion() -> void:
 	await avanzar(4)
 	_ok("4.10 la jugadora envenenada que pisa la casilla mojada se lava", not j.tiene_estado("veneno"))
 	_aviso("4.11 ¿el propio hechizo de agua mojó a la jugadora?", "esta_mojada tras el vuelo en su casilla de salida: %s" % str(Terreno3D.estados.tiene(desde, "mojada")))
+	# 4d (7/12, MS-205) · la MANCHA de baba en el mundo: un tarro de verdad en una casilla seca (lejos del agua que dejó el vuelo de 4a, que lavaría la baba mientras se espera
+	# el fundido), la mancha en el canal A de la imagen que lee el suelo, y un impacto de agua que la quita solo de esa casilla.
+	var seca := Vector2i(-1, -1)
+	for dx in range(3, 12):
+		var cand := Vector2i(meta.x + dx, meta.y + 3)
+		var libre: bool = true
+		for d4 in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var cc: Vector2i = cand + (d4 as Vector2i)
+			if not Terreno3D.en_mapa(cc) or Terreno3D.es_agua(cc) or Terreno3D.bloqueada(cc) or Terreno3D.agua_sim.casilla_mojada(cc) or Terreno3D.estados.tiene(cc, "mojada"):
+				libre = false
+		if libre:
+			seca = cand
+			break
+	_ok("4.12 hay una casilla seca con sus cuatro vecinas libres para la mancha", seca.x >= 0)
+	if seca.x < 0:
+		return
+	var vec_b := seca + Vector2i(1, 0)
+	Lanzables._baba(seca, 30.0)
+	await avanzar_s(float(EstadosSuelo3D.SUBE["pegajosa"]) + 0.1)
+	var ex: Image = Terreno3D.estados.imagen_extra()
+	_ok("4.13 la mancha de baba se ve en la casilla y en la vecina (canal A de la imagen que lee el suelo)", ex.get_pixelv(seca).a > 0.99 and ex.get_pixelv(vec_b).a > 0.99 and Mundo3D.textura_estados_extra() == Terreno3D.estados.textura_extra(), "%s · A %.3f · %.3f" % [str(seca), ex.get_pixelv(seca).a, ex.get_pixelv(vec_b).a])
+	Mundo3D.aplicar_accion(AccionElemental.nueva("agua", Terreno3D.centro_de(seca, 0.0)))
+	ex = Terreno3D.estados.imagen_extra()
+	_ok("4.14 lavada con agua, la mancha desaparece de esa casilla y la vecina la conserva", is_zero_approx(ex.get_pixelv(seca).a) and not Terreno3D.estados.tiene(seca, "pegajosa") and ex.get_pixelv(vec_b).a > 0.99, "A %.3f · %.3f" % [ex.get_pixelv(seca).a, ex.get_pixelv(vec_b).a])

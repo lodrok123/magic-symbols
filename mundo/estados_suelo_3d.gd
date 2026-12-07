@@ -35,7 +35,7 @@ const QUE: Dictionary = {"helada": "hielo", "electrificada": "rayo", "quemada": 
 ## B3: lo que dura el escombro y el vapor (s). Una sola constante cada uno; `DURA` las lee.
 const ESCOMBRO_S: float = 6.0
 const VAPOR_S: float = 4.0
-const PEGAJOSA_S: float = 6.0             ## 11/11: lo que dura el suelo pegajoso del tarro de baba (no se pinta en el suelo: el tarro deja su propia mancha)
+const PEGAJOSA_S: float = 6.0             ## 11/11: lo que dura el suelo pegajoso del tarro de baba. 7/12 (MS-205): se PINTA en el canal A de la imagen extra (mancha de baba del shader del suelo)
 ## B3: a qué velocidad anda quien pisa el estado (×; 1 = normal). El jugador y los enemigos lo leen con `factor_velocidad(celda)` cuando se enganchen.
 const FACTOR_VELOCIDAD: Dictionary = {"escombro": 0.7, "pegajosa": 0.4}      ## 11/11: la baba frena mucho más que el escombro, pero dura poco y no inmoviliza
 ## B3: estados que un proyectil NO atraviesa (`bloquea_proyectil`). HechizoVivo lo consultará cuando se enganche.
@@ -159,8 +159,9 @@ const AL_CADUCAR: Dictionary = {"helada": "mojada"}
 ## HUMEDAD QUE SE VE (27/10, idea de DK Bananza: «el suelo que toca el agua se oscurece poco a poco»). Solo aspecto: el hecho «mojada»
 ## es sí/no y dura lo de `DURA`; lo que pinta la imagen sube en SUBE s al mojarse (el agua empapa) y baja en los últimos SECADO s
 ## (se seca). Un estado sin fila aquí se pinta con su intensidad tal cual, como siempre.
-const SUBE: Dictionary = {"mojada": 0.8}
-const SECADO: Dictionary = {"mojada": 8.0, "electrificada": 0.55}
+## 7/12 (MS-205): la mancha de baba aparece con un fundido corto (0,3 s) y se apaga en su último 0,6 s de reloj; lavada con agua se va de golpe (el agua la tapa).
+const SUBE: Dictionary = {"mojada": 0.8, "pegajosa": 0.3}
+const SECADO: Dictionary = {"mojada": 8.0, "electrificada": 0.55, "pegajosa": 0.6}
 
 var _celdas: Dictionary = {}          ## estado -> Dictionary(Vector2i -> true)
 var _intensidad: Dictionary = {}      ## estado -> Dictionary(Vector2i -> float 0..1); sin entrada = 1
@@ -633,6 +634,13 @@ func textura() -> ImageTexture:
 			var col_extra: Color = _img2.get_pixelv(celda)
 			col_extra.b = intensidad_vista(celda, ELECTRIFICADA)
 			_img2.set_pixelv(celda, col_extra)
+		for c in celdas(PEGAJOSA):            # 7/12 (MS-205): A = baba del tarro (la mancha la pinta el shader del suelo)
+			var cb: Vector2i = c
+			if not Rect2i(0, 0, lado, lado).has_point(cb):
+				continue
+			var col_b: Color = _img2.get_pixelv(cb)
+			col_b.a = intensidad_vista(cb, PEGAJOSA)
+			_img2.set_pixelv(cb, col_b)
 		for estado in CANAL.keys():
 			var k: int = int(CANAL[estado])
 			for c in celdas(String(estado)):
@@ -662,10 +670,16 @@ func textura() -> ImageTexture:
 	return _tex
 
 
-## Segunda imagen del estado: R escombro · G costra · B electricidad. Suelo y agua comparten la misma textura.
+## Segunda imagen del estado: R escombro · G costra · B electricidad · A pegajosa (baba, 7/12). Suelo y agua comparten la misma textura (el agua solo lee B).
 func textura_extra() -> ImageTexture:
 	textura()
 	return _tex2
+
+
+## La segunda imagen al día, para leerla en CPU (pruebas). No modificarla desde fuera.
+func imagen_extra() -> Image:
+	textura()
+	return _img2
 
 
 ## ¿El escombro de esta casilla es COSTRA de magma (y no tierra)? Lo mira quien dibuja las rocas pequeñas para elegir la roca de magma.
