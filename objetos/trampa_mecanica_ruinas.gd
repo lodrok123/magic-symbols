@@ -17,6 +17,40 @@ const AVISO: float = 0.9
 const GOLPE: float = 0.65
 const DESCANSO: float = 2.4
 const PESO_PRENSA: int = 2
+
+# ---- Prensa legible (7/12/2026) ----
+# Playtest de Pablo del 6/12, sala «Brasero, pila y prensa»: «falta un movimiento más sutil y anticipación». Antes el bloque
+# saltaba de arriba a abajo en un solo fotograma al empezar el golpe y el aviso del suelo pasaba de amarillo a rojo con el
+# bloque YA abajo. Ahora: el bloque sube un poco, tiembla y cruje (aviso), baja acelerando (últimos segundos del aviso, sin
+# daño), golpea (daño solo al impacto) y sube despacio (recuperación). Todo se ajusta con estas constantes (s, u).
+## Duración MÍNIMA del aviso de la prensa (s). Sin tocar `cada`/`dura` (módulo del generador): con cada=0.2 dura=2.2 el aviso
+## de 0,9 s no daba para ver anticipación y bajada; este mínimo lo alarga solo en la prensa.
+const PRENSA_AVISO_MIN: float = 1.4
+## Altura del bloque arriba (reposo), abajo (golpe) y cuánto sube de más antes de caer (anticipación).
+const PRENSA_ARRIBA: float = 2.9
+const PRENSA_ABAJO: float = 0.45
+const PRENSA_SUBE_ANTES: float = 0.2
+## s que tarda en subir ese poco al empezar el aviso.
+const PRENSA_SUBE_T: float = 0.25
+## Amplitud (u) y frecuencia (rad/s) del temblor previo a la caída; la amplitud crece hasta el final de la espera.
+const PRENSA_TIEMBLA: float = 0.035
+const PRENSA_TIEMBLA_FREC: float = 58.0
+## s de la bajada (últimos del aviso). Aceleración cuadrática: lenta al principio, rápida al llegar.
+const PRENSA_BAJADA: float = 0.3
+## Tras el impacto: rebote del bloque (u, s) y temblor que se apaga (u, s).
+const PRENSA_REBOTE: float = 0.07
+const PRENSA_REBOTE_T: float = 0.16
+const PRENSA_SACUDIDA: float = 0.05
+const PRENSA_SACUDIDA_T: float = 0.3
+## s tras el contacto en que el golpe hiere. 999 = toda la fase de golpe, como siempre: el bloque apoyado sigue hiriendo a quien entre, porque
+## las salas con prensa («Ventana de la prensa», rd_prensa_placa…) cuentan con que la casilla está vedada mientras está abajo. Con 0,15 solo
+## heriría el impacto (probado el 7/12; cambia esos puzles, así que no se activa sin que Pablo lo decida).
+const PRENSA_VENTANA_IMPACTO: float = 999.0
+## Subida del bloque en la recuperación (s); es la recuperación de siempre.
+const RECUPERACION: float = 0.65
+## Aviso del suelo de la prensa: tamaño inicial (fracción) que crece hasta 1 y color final del aviso (antes del rojo del golpe).
+const PRENSA_AVISO_ESCALA_INI: float = 0.5
+const PRENSA_AVISO_COLOR_FIN: Color = Color(0.95, 0.45, 0.12)
 const ROCA_RODANTE: String = "res://arte/piezas/roca_est_0.tscn"
 const DIAMETRO_ROCA: float = 1.3
 const DANO: Dictionary = {"pinchos": 12.0, "pendulo": 18.0, "prensa": 22.0, "roca": 16.0}
@@ -108,10 +142,10 @@ func actualizar(delta: float) -> void:
 		"aviso":
 			# 6/12 revisión SFX H02: la cabeza de la prensa cae de golpe al empezar «golpe» (no hay animación de bajada); el
 			# descenso suena justo antes, para que el golpe caiga al final de su sonido. Una vez por ciclo.
-			if tipo == "prensa" and not _baja_sonada and tiempo >= AVISO - PRENSA_BAJA_ANTES:
+			if tipo == "prensa" and not _baja_sonada and tiempo >= duracion_aviso() - PRENSA_BAJA_ANTES:
 				_baja_sonada = true
 				Sfx.play(self, "prensa_baja")
-			if tiempo >= AVISO:
+			if tiempo >= duracion_aviso():
 				fase = "golpe"
 				tiempo = 0
 				barrido *= -1.0
@@ -139,8 +173,10 @@ func actualizar(delta: float) -> void:
 						return
 			else:
 				for c in celdas_golpe(): _afectar(c, punto)
-			_golpear(jugador, punto)
-			if is_inside_tree():
+			# 7/12: la prensa no hiere durante el aviso (no llega aquí); en el golpe, durante PRENSA_VENTANA_IMPACTO (de serie, toda la fase).
+			var hiere: bool = tipo != "prensa" or tiempo <= PRENSA_VENTANA_IMPACTO
+			if hiere: _golpear(jugador, punto)
+			if hiere and is_inside_tree():
 				for enemigo in get_tree().get_nodes_in_group("combate3d"):
 					if enemigo is Combate3D and not enemigo.muerto and enemigo.pj != null and _cerca(enemigo.pj, punto, 0.55):
 						if not golpes.has(enemigo.get_instance_id()):
@@ -151,7 +187,7 @@ func actualizar(delta: float) -> void:
 				fase = "recuperacion"
 				tiempo = 0
 		"recuperacion":
-			if tiempo >= 0.65:
+			if tiempo >= RECUPERACION:
 				fase = "reposo"
 				tiempo = 0
 
@@ -203,6 +239,35 @@ func _parar_rueda() -> void:
 	if _rueda != null:
 		Sfx3D.parar(_rueda)
 		_rueda = null
+
+## Segundos de aviso: los de siempre, y en la prensa al menos PRENSA_AVISO_MIN (7/12, legibilidad).
+func duracion_aviso() -> float:
+	return maxf(AVISO, PRENSA_AVISO_MIN) if tipo == "prensa" else AVISO
+
+## Altura del bloque de la prensa y desplazamiento lateral (temblor) según la fase y el tiempo. Función pura de fase/tiempo.
+func prensa_pose() -> Vector3:
+	match fase:
+		"aviso":
+			var a: float = duracion_aviso()
+			var t_caida: float = a - PRENSA_BAJADA
+			var tope: float = PRENSA_ARRIBA + PRENSA_SUBE_ANTES
+			if tiempo < PRENSA_SUBE_T:
+				var u: float = clampf(tiempo / PRENSA_SUBE_T, 0.0, 1.0)
+				return Vector3(0.0, PRENSA_ARRIBA + PRENSA_SUBE_ANTES * (1.0 - (1.0 - u) * (1.0 - u)), 0.0)
+			if tiempo < t_caida:
+				var k: float = clampf((tiempo - PRENSA_SUBE_T) / maxf(t_caida - PRENSA_SUBE_T, 0.01), 0.0, 1.0)
+				var amp: float = PRENSA_TIEMBLA * k
+				return Vector3(sin(tiempo * PRENSA_TIEMBLA_FREC) * amp, tope, sin(tiempo * PRENSA_TIEMBLA_FREC * 0.83 + 1.7) * amp)
+			var c: float = clampf((tiempo - t_caida) / PRENSA_BAJADA, 0.0, 1.0)
+			return Vector3(0.0, lerpf(tope, PRENSA_ABAJO, c * c), 0.0)
+		"golpe":
+			var rebote: float = PRENSA_REBOTE * sin(clampf(tiempo / PRENSA_REBOTE_T, 0.0, 1.0) * PI)
+			var sac: float = PRENSA_SACUDIDA * clampf(1.0 - tiempo / PRENSA_SACUDIDA_T, 0.0, 1.0)
+			return Vector3(sin(tiempo * 70.0) * sac, PRENSA_ABAJO + rebote, cos(tiempo * 63.0) * sac)
+		"recuperacion":
+			var s: float = clampf(tiempo / RECUPERACION, 0.0, 1.0)
+			return Vector3(0.0, lerpf(PRENSA_ABAJO, PRENSA_ARRIBA, s * s * (3.0 - 2.0 * s)), 0.0)
+	return Vector3(0.0, PRENSA_ARRIBA, 0.0)
 
 func duracion_golpe() -> float:
 	return float(largo) if tipo == "roca" else (1.4 if tipo == "pendulo" else abajo)
@@ -494,6 +559,7 @@ func _animar() -> void:
 	if not activa: color = Color(0.25, 0.25, 0.25)
 	material_aviso.emission = color
 	material_aviso.emission_energy_multiplier = 0.15 if fase == "reposo" else (0.4 + absf(sin(tiempo * 12.0)) if fase == "aviso" else 0.8)
+	if tipo == "prensa": _animar_aviso_prensa()
 	rotulo.text = tipo.to_upper() + (" · ATASCADA" if fase == "atascada" else (" · ¡AVISO!" if fase == "aviso" else (" · PARADA" if not activa else "")))
 	var hacia: float = (punto_peligro() - global_position).dot(dir3())
 	match tipo:
@@ -503,8 +569,23 @@ func _animar() -> void:
 				cabeza.position.y = _alto_placa - 0.04 if golpe else (_alto_placa - PINCHO_ALTO + 0.14 if fase == "aviso" else _alto_placa - PINCHO_ALTO - 0.03)
 			else:
 				cabeza.scale.y = 1.0 if golpe else 0.04
-		"prensa": cabeza.position.y = 0.45 if golpe else 2.9
+		"prensa": cabeza.position = prensa_pose()
 		"pendulo": brazo.rotation.z = asin(clampf(hacia / 2.85, -0.95, 0.95)) if golpe else barrido * 1.15
 		"roca":
 			cabeza.position = Vector3(hacia, 0.65, 0) if golpe else Vector3(0, 0.65, 0)
 			cabeza.rotation.z = -tiempo * 4.0 if golpe else 0.0
+
+
+## 7/12: el aviso del suelo de la prensa CRECE y se calienta (ámbar -> naranja) mientras se acerca la caída, con parpadeo cada vez más
+## rápido; el rojo queda para el golpe. Fuera del aviso vuelve a su tamaño pequeño de reposo (suave en la recuperación).
+func _animar_aviso_prensa() -> void:
+	var u: float = 0.0
+	match fase:
+		"aviso": u = clampf(tiempo / duracion_aviso(), 0.0, 1.0)
+		"golpe": u = 1.0
+		"recuperacion": u = 1.0 - clampf(tiempo / RECUPERACION, 0.0, 1.0)
+	var esc: float = lerpf(PRENSA_AVISO_ESCALA_INI, 1.0, u)
+	aviso_malla.scale = Vector3(esc, 1.0, esc)
+	if fase == "aviso" and activa:
+		material_aviso.emission = Color(0.82, 0.63, 0.25).lerp(PRENSA_AVISO_COLOR_FIN, u)
+		material_aviso.emission_energy_multiplier = 0.4 + u * 1.0 + absf(sin(tiempo * (8.0 + 14.0 * u))) * (0.3 + 0.7 * u)

@@ -157,10 +157,12 @@ func _trampas() -> void:
 	_veda()
 	p.actualizar(0.2)
 	_veda()
-	p.actualizar(0.2)
+	# 7/12/2026 (Pablo, playtest del 6/12: «falta un movimiento más sutil y anticipación»): el aviso de la prensa dura ahora
+	# duracion_aviso() (mínimo PRENSA_AVISO_MIN), no 0,9 s; los tiempos se piden a la trampa, la comprobación no se afloja.
+	p.actualizar(p.duracion_aviso() - 0.5 - 0.3 + 0.01)
 	_ok("H02 prensa: la bajada suena una vez antes del golpe", Sfx.veces("prensa_baja") == 1 and Sfx.veces("prensa_golpe") == 0 and p.fase == "aviso", str(Sfx.CONTEO))
 	_veda()
-	p.actualizar(0.25)
+	p.actualizar(0.3)
 	_ok("H02 prensa: el golpe suena al contactar (empieza «golpe»)", Sfx.veces("prensa_golpe") == 1 and p.fase == "golpe", str(Sfx.CONTEO))
 	_veda()
 	p.actualizar(0.1)
@@ -170,7 +172,7 @@ func _trampas() -> void:
 	_veda()
 	p.actualizar(p.descanso + 0.01)
 	_veda()
-	p.actualizar(0.95)
+	p.actualizar(p.duracion_aviso() + 0.05)
 	_ok("H02 prensa: el ciclo siguiente vuelve a sonar una vez cada uno", Sfx.veces("prensa_baja") == 2 and Sfx.veces("prensa_golpe") == 2, str(Sfx.CONTEO))
 	p.free()
 	# Mazo: solo al iniciar el movimiento (nada durante el aviso ni la pasada).

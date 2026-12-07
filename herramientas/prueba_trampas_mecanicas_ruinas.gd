@@ -25,7 +25,7 @@ func _escenario() -> void:
 		if tipo == "pinchos":
 			t.actualizar(0.01)
 		_ok(tipo + " avisa antes de herir", t.fase == "aviso" and actor.vida == 100)
-		t.actualizar(0.91)
+		t.actualizar(t.duracion_aviso() + 0.01)      # 7/12: la prensa avisa más tiempo (PRENSA_AVISO_MIN); el resto, 0,9 s como siempre
 		t.actualizar(0.01)
 		if tipo == "pendulo":
 			_ok("pendulo comienza a un lado, aun no alcanza el centro", actor.vida == 100)
@@ -62,6 +62,7 @@ func _escenario() -> void:
 		_ok(tipo + " se enciende sola al acabar apagar(s)", t.activa)
 		peso.free()
 		t.free()
+	_prensa_legible(actor)
 	# Orientación: un mazo con dir=n barre la columna (x, y-1..y+1).
 	var m := TRAMPA.new()
 	m.preparar("pendulo", Vector2i(5, 5), actor, {"dir": "n"})
@@ -96,3 +97,59 @@ func _escenario() -> void:
 	lejos.free()
 	p.free()
 	actor.free()
+
+
+## 7/12/2026 (Pablo, playtest del 6/12, sala «Brasero, pila y prensa»: «falta un movimiento más sutil y anticipación»): la prensa de
+## `cada=0.2 dura=2.2` avisa un mínimo de segundos, el bloque recorre alturas intermedias al bajar y el daño llega solo al impacto.
+func _prensa_legible(actor: Actor) -> void:
+	var t := TRAMPA.new()
+	t.preparar("prensa", Vector2i(3, 3), actor, {"cada": 0.2, "dura": 2.2})
+	root.add_child(t)
+	t.set_process(false)
+	actor.position = t.position
+	actor.vida = 100.0
+	_ok("prensa cada=0.2 dura=2.2: aviso de al menos PRENSA_AVISO_MIN", t.duracion_aviso() >= TRAMPA.PRENSA_AVISO_MIN and t.duracion_aviso() >= 1.0, str(t.duracion_aviso()))
+	_ok("prensa: el reposo no baja de 0,3 s (cada=0.2 se sube al mínimo del módulo)", t.descanso >= 0.3 and t.abajo == 2.2)
+	# Desde el inicio del aviso hasta el daño pasan al menos los segundos de aviso mínimos, y nunca hiere antes.
+	var paso: float = 1.0 / 60.0
+	var segs_aviso: float = 0.0
+	var alturas: Array = []
+	var altura_max: float = 0.0
+	var vida_en_aviso_ok: bool = true
+	var t_dano: float = -1.0
+	var reloj: float = 0.0
+	while reloj < 6.0 and t_dano < 0.0:
+		var antes: String = t.fase
+		t.actualizar(paso)
+		reloj += paso
+		if t.fase == "aviso":
+			segs_aviso += paso
+			alturas.append(t.prensa_pose().y)
+			altura_max = maxf(altura_max, t.prensa_pose().y)
+			if actor.vida < 100.0: vida_en_aviso_ok = false
+		if actor.vida < 100.0:
+			t_dano = reloj
+		if antes == "reposo" and t.fase == "aviso": segs_aviso = 0.0
+	_ok("prensa: el aviso dura al menos el mínimo antes del daño", segs_aviso >= TRAMPA.PRENSA_AVISO_MIN - 2.0 * paso, str(segs_aviso))
+	_ok("prensa: no hiere durante el aviso", vida_en_aviso_ok and t_dano > 0.0 and actor.vida == 100.0 - TRAMPA.DANO["prensa"])
+	var intermedias: int = 0
+	for y in alturas:
+		if y < altura_max - 0.05 and y > TRAMPA.PRENSA_ABAJO + 0.05: intermedias += 1
+	_ok("prensa: al bajar pasa por varias alturas intermedias (no un salto)", intermedias >= 6, "%d fotogramas" % intermedias)
+	_ok("prensa: antes de caer sube un poco (anticipación)", altura_max > TRAMPA.PRENSA_ARRIBA + 0.5 * TRAMPA.PRENSA_SUBE_ANTES, str(altura_max))
+	var bajando: bool = true
+	var k0: int = alturas.find(altura_max)
+	for i in range(maxi(k0, 1) + 1, alturas.size()):
+		if float(alturas[i]) > float(alturas[i - 1]) + 0.2: bajando = false
+	_ok("prensa: la bajada no vuelve a subir", bajando)
+	# Pasado el contacto, el bloque apoyado sigue vedando la casilla (PRENSA_VENTANA_IMPACTO = 999: como siempre; los puzles con prensa cuentan con ello).
+	actor.vida = 100.0
+	t.golpes.erase(actor.get_instance_id())      # como si llegara ahora: el que estaba en el impacto ya cobró (un golpe por actor y caída)
+	t.actualizar(minf(TRAMPA.PRENSA_VENTANA_IMPACTO, t.duracion_golpe()) * 0.5)
+	_ok("prensa abajo: quien entra con el bloque apoyado recibe el golpe (la casilla sigue vedada)", t.fase == "golpe" and actor.vida < 100.0, str(actor.vida))
+	t.actualizar(t.duracion_golpe())
+	var y0: float = t.prensa_pose().y
+	t.actualizar(TRAMPA.RECUPERACION * 0.5)
+	var y1: float = t.prensa_pose().y
+	_ok("prensa: sube despacio en la recuperación (altura intermedia)", t.fase == "recuperacion" and y1 > y0 and y1 < TRAMPA.PRENSA_ARRIBA, "%f %f" % [y0, y1])
+	t.free()
