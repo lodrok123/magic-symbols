@@ -1,3 +1,5 @@
+## Lanzar: godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_vfx_revision.gd
+## (los efectos miden en segundos: sin 30 fps fijos, headless corre a miles de fotogramas por segundo y 100 no llegan a la muerte de 1,6 a 2,5 s)
 extends SceneTree
 
 const Lab = preload("res://laboratorios/lab_vfx_revision_3d.gd")
@@ -19,6 +21,7 @@ func _initialize() -> void:
 func comprobar(valor: bool, texto: String) -> void:
 	if not valor:
 		fallos += 1
+		print("FALLO ", texto)
 		push_error(texto)
 	else:
 		print("OK: ", texto)
