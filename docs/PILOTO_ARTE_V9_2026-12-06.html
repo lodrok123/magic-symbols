@@ -1,0 +1,74 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba V9 frente a V8 · Magic Symbols</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#171d1a;color:#e5e9df;font:17px/1.6 system-ui,sans-serif}main{max-width:1280px;margin:auto;padding:32px 22px 80px}h1{font-size:clamp(28px,4vw,44px);line-height:1.15}h2{font-size:24px;color:#dfc795;margin-top:40px}a{color:#abd5bf}.sub,.links{font-size:14px;color:#aab8ad}p,li{max-width:1080px}.lead{font-size:21px;border-left:3px solid #dfc795;padding-left:20px}.box{padding:18px 22px;background:#232d26;border-radius:8px}.compare{position:relative;overflow:hidden;border-radius:6px;--pos:50%}.compare img{display:block;width:100%;height:auto}.after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--pos))}.after img{width:100%;height:100%}.compare::after{content:'';position:absolute;left:var(--pos);top:0;bottom:0;width:2px;background:#fff;pointer-events:none}.tag{position:absolute;top:10px;padding:3px 12px;border-radius:4px;background:#171d1ade;pointer-events:none}.left{left:10px}.right{right:10px}input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}button{background:#324c3c;color:#fff;border:1px solid #6c8674;padding:8px 18px;border-radius:6px;cursor:pointer;margin:4px}nav{position:sticky;top:0;z-index:5;background:#171d1aeb;padding:8px 0;backdrop-filter:blur(8px)}.hero{width:100%;height:auto;border-radius:6px}table{border-collapse:collapse;font-size:15px;width:100%}td,th{border-bottom:1px solid #405044;padding:12px;text-align:left;vertical-align:top}
+</style></head><body><main><p class="sub">Magic Symbols · 6 diciembre 2026 · prueba independiente sobre el mapa V8</p>
+<h1>V9 frente a V8: follaje, hierba y encuentro con la ribera.</h1>
+<p class="lead">La V9 sustituye los arbustos redondos por grupos de hojas con seis portes, curva las briznas decorativas y trabaja el margen terrestre del tramo entrada–paso–puente. El mapa, las colisiones y la luz se comparan contra la V8 actual.</p>
+<p><b>Para jugar:</b> <a href="../tools/probar_piloto_arte_v9.cmd">abrir prueba V9</a>. La V8 sigue disponible con <code>tools\probar_piloto_arte.cmd v8</code>. Ctrl+1…7 visita los rincones; Ins cambia de cámara. Ctrl+F1 muestra la base sin vestir, no la V8.</p>
+<img class="hero" src="../output/piloto_arte_v9/02_paso_comparacion.jpg" alt="Comparación lado a lado: V8 izquierda, V9 derecha">
+<h2>Qué se está probando</h2><table><tr><th>Elemento</th><th>V8</th><th>Prueba V9</th></tr>
+<tr><td>Arbustos</td><td>Copas de volúmenes redondos y moteado fino.</td><td>Mallas propias de hojas anchas, seis variantes, color mate y variación amplia. Se mantienen los pies, giros y escalas uniformes de V8. La disolución actúa sobre hojas que tapan el pecho, sin desvanecer todo el arbusto por cercanía a cámara.</td></tr>
+<tr><td>Hierba decorativa</td><td>Tres triángulos por brizna y punta larga.</td><td>Brizna curvada de ocho triángulos, punta corta y paleta menos amarilla. Misma semilla, densidad 56 frente a 40 y altura algo reducida en el tramo de prueba. Se conservan viento, contacto, pisado y estados del sistema existente.</td></tr>
+<tr><td>Suelo y ribera</td><td>Banda terrestre bastante continua y gris.</td><td>Humus y musgo bajo los grupos del tramo, variación de limo y vegetación en la parte seca, y 35 piezas adicionales de roca/helecho fuera de puzles y del eje del puente. La mezcla de suelo se excluye a ras y por debajo del agua.</td></tr>
+</table>
+<h2>Lectura de la comparación</h2><div id="lectura">
+<p><b>La mejora más clara es la forma de la hierba:</b> las puntas dejan de parecer esquirlas y las manchas se leen más bajas y curvas. La densidad adicional compensa parte del suelo que dejaba descubierto la primera prueba, pero aún se ve más suelo que en V8: conviene recuperar cobertura baja en grupos antes de dar el césped por cerrado. La hierba alta funcional del mapa conserva su sistema.</p>
+<p><b>El matorral gana un acabado más tranquilo y pierde el moteado duro de V8.</b> Las hojas pequeñas rompen el borde, pero siguen apareciendo masas redondas a intervalos parecidos y en sombra falta variedad de valor y detalle. Esta sustitución por sí sola todavía no alcanza la riqueza de Tiny Glade: el paso siguiente sería recomponer los grupos, con roca, raíces y diferencias de altura, en lugar de conservar todas las posiciones de V8.</p>
+<p><b>La ribera mejora de forma moderada.</b> El suelo seco y los grupos añadidos integran mejor el margen, pero la franja gris y el canal recto continúan visibles. El puente y la escalera conservan una lectura clara; el santuario conserva el caso pendiente de la columna que tapa a la protagonista. La prueba no cambia esos elementos.</p>
+<p>Conservaría la dirección de la hierba y el color más sereno del follaje. Refinaría la composición y el volumen de los arbustos antes de trasladarlos al generador. La V8 permanece disponible para contrastar estas decisiones durante el recorrido.</p></div>
+<h2>Controles de la prueba</h2><div class="box"><p>Diez parejas nuevas a 1600 × 900. V9 utiliza las diez matrices de cámara guardadas por V8, con FOV 55°. Reloj de shader fijado a 4 s; sin precalentado, combate, HUD ni partículas ambientales, en ambas versiones.</p>
+<p>Los manifiestos comparan mapa, casillas bloqueadas, número de cuerpos sólidos, relieve bajo, rampas, sol y materiales del agua. Control de color del agua en el puente: error absoluto medio RGB <b>[0,02 · 0,02 · 0,02] / 255</b>, sobre 71993 píxeles azules comunes. Resultado del control: <b>True</b>.</p>
+<p>Se conservan los volúmenes originales de los arbustos únicamente como proyectores de sombra sobre el agua y las hojas nuevas proyectan sombra solo sobre tierra: permite aislar su aspecto y mantener la iluminación del agua. Es una solución de ensayo que conserva geometría adicional. La hierba también añade geometría (8 frente a 3 triángulos por brizna y mayor densidad). Falta medir el coste real de GPU y hacer un recorrido manual; estas capturas no certifican rendimiento ni jugabilidad. Persisten los avisos previos de siete piezas sin resolver y los avisos de liberación de recursos al salir del motor.</p>
+<p><a href="../output/piloto_arte_v9/v8.json">Manifiesto V8</a> · <a href="../output/piloto_arte_v9/v9.json">Manifiesto V9</a> · <a href="../output/piloto_arte_v9/verificacion.json">Verificación de cámaras y agua</a> · <a href="../output/piloto_arte_v9/contacto_v8_v9.jpg">Lámina completa</a> · <a href="REVISION_ARTE_V8_2026-12-05.html">Diagnóstico previo</a></p></div>
+<nav><b>Comparar:</b> <button data-pos="100">Todo V8</button><button data-pos="50">Mitad y mitad</button><button data-pos="0">Todo V9</button><span class="sub">Arrastra cada imagen para mover la cortinilla.</span></nav>
+<section id="01_entrada"><h2>Entrada</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/01_entrada_v8.png" alt="V8: Entrada">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/01_entrada_v9.png" alt="V9: Entrada"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Entrada" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/01_entrada_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/01_entrada_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/01_entrada_comparacion.jpg">Lado a lado</a></p></section>
+<section id="02_paso"><h2>Paso entre masas de bosque</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/02_paso_v8.png" alt="V8: Paso entre masas de bosque">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/02_paso_v9.png" alt="V9: Paso entre masas de bosque"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Paso entre masas de bosque" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/02_paso_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/02_paso_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/02_paso_comparacion.jpg">Lado a lado</a></p></section>
+<section id="03_pradera"><h2>Pradera de la ribera</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/03_pradera_v8.png" alt="V8: Pradera de la ribera">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/03_pradera_v9.png" alt="V9: Pradera de la ribera"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Pradera de la ribera" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/03_pradera_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/03_pradera_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/03_pradera_comparacion.jpg">Lado a lado</a></p></section>
+<section id="04_puente"><h2>Puente</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/04_puente_v8.png" alt="V8: Puente">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/04_puente_v9.png" alt="V9: Puente"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Puente" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/04_puente_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/04_puente_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/04_puente_comparacion.jpg">Lado a lado</a></p></section>
+<section id="05_orilla_norte"><h2>Orilla norte</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/05_orilla_norte_v8.png" alt="V8: Orilla norte">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/05_orilla_norte_v9.png" alt="V9: Orilla norte"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Orilla norte" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/05_orilla_norte_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/05_orilla_norte_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/05_orilla_norte_comparacion.jpg">Lado a lado</a></p></section>
+<section id="06_escalera"><h2>Escalera</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/06_escalera_v8.png" alt="V8: Escalera">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/06_escalera_v9.png" alt="V9: Escalera"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Escalera" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/06_escalera_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/06_escalera_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/06_escalera_comparacion.jpg">Lado a lado</a></p></section>
+<section id="07_santuario"><h2>Santuario</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/07_santuario_v8.png" alt="V8: Santuario">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/07_santuario_v9.png" alt="V9: Santuario"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Santuario" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/07_santuario_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/07_santuario_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/07_santuario_comparacion.jpg">Lado a lado</a></p></section>
+<section id="08_castro"><h2>Castro</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/08_castro_v8.png" alt="V8: Castro">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/08_castro_v9.png" alt="V9: Castro"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Castro" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/08_castro_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/08_castro_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/08_castro_comparacion.jpg">Lado a lado</a></p></section>
+<section id="09_roble"><h2>Roble</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/09_roble_v8.png" alt="V8: Roble">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/09_roble_v9.png" alt="V9: Roble"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Roble" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/09_roble_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/09_roble_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/09_roble_comparacion.jpg">Lado a lado</a></p></section>
+<section id="10_mirador"><h2>Mirador</h2>
+<div class="compare" style="--pos:50%"><img loading="lazy" src="../output/piloto_arte_v9/10_mirador_v8.png" alt="V8: Mirador">
+<div class="after"><img loading="lazy" src="../output/piloto_arte_v9/10_mirador_v9.png" alt="V9: Mirador"></div>
+<span class="tag left">V8</span><span class="tag right">V9</span><input aria-label="Comparar V8 y V9 en Mirador" type="range" min="0" max="100" value="50"></div>
+<p class="links"><a href="../output/piloto_arte_v9/10_mirador_v8.png">Original V8</a> · <a href="../output/piloto_arte_v9/10_mirador_v9.png">Original V9</a> · <a href="../output/piloto_arte_v9/10_mirador_comparacion.jpg">Lado a lado</a></p></section>
+</main><script>document.querySelectorAll('input[type=range]').forEach(x=>x.addEventListener('input',()=>x.closest('.compare').style.setProperty('--pos',x.value+'%')));document.querySelectorAll('button[data-pos]').forEach(b=>b.addEventListener('click',()=>document.querySelectorAll('.compare').forEach(c=>{c.style.setProperty('--pos',b.dataset.pos+'%');c.querySelector('input').value=b.dataset.pos})));</script></body></html>

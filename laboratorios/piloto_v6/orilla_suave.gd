@@ -220,6 +220,10 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 		# llega entera a la esquina y un cuarto de círculo (`_esquina_redonda`) la une con la del otro lado.
 		var redondo_antes: bool = false
 		var redondo_despues: bool = false
+		# 5/12/2026 (Pablo, bosque generado: «los picos anormales que se forman»): el arco de un rincón del agua usa el perfil del ruido EN la esquina, y el tramo
+		# llegaba a la tangencia con el suyo (otro punto del ruido): la línea de agua daba un salto en pico. Junto a un rincón el tramo toma el perfil de la esquina.
+		var rincon_antes: bool = false
+		var rincon_despues: bool = false
 		if ESQUINAS_REDONDAS:
 			for lado_e in [-1, 1]:
 				var w: Vector2i = tg * lado_e
@@ -229,6 +233,11 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 					# Rincón del AGUA (esquina cóncava de la tierra): la casilla de agua tiene tierra con playa también por el lado `w` (otra casilla, `otra`).
 					# Las dos playas se cortaban en ángulo recto: se rellena el rincón con un arco de arena (`_rincon_redondo`).
 					var otra: Vector2i = celda + v + w
+					if not tramos.has(Vector4i(celda.x, celda.y, w.x, w.y)) and dibujados.has(Vector4i(otra.x, otra.y, -w.x, -w.y)):
+						if lado_e < 0:
+							rincon_antes = true
+						else:
+							rincon_despues = true
 					if not tramos.has(Vector4i(celda.x, celda.y, w.x, w.y)) and dibujados.has(Vector4i(otra.x, otra.y, -w.x, -w.y)) and not esquinas_hechas.has(k_esq):
 						esquinas_hechas[k_esq] = true
 						tris += _rincon_redondo(st_playa, st_talud, punta, hacia, Vector3(w.x, 0.0, w.y), rango, talud_k, tope, float(b["y_alto"]), y_agua, y_bajo, ruido)
@@ -256,12 +265,23 @@ static func construir(bordes: Array, lado: float, y_agua: float, mat_playa: Mate
 			if not hay_despues:
 				f *= smoothstep(0.0, RECOGE_EXTREMO, 1.0 - t)
 			var a: float = alcance_en(ruido, centro, rango) * f
+			var n2: float = clampf(ruido.get_noise_2d(centro.x + 91.7, centro.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+			if rincon_antes or rincon_despues:
+				var largo: float = minf(RINCON_RADIO + rango.y, lado * 0.5)
+				var k0: float = (1.0 - smoothstep(largo, largo + 0.6, t * lado)) if rincon_antes else 0.0
+				var k1: float = (1.0 - smoothstep(largo, largo + 0.6, (1.0 - t) * lado)) if rincon_despues else 0.0
+				var fin: Vector3 = inicio + eje * lado
+				var suma: float = maxf(k0 + k1, 1.0)
+				var propio: float = maxf(0.0, 1.0 - k0 - k1)
+				a = propio * a + (k0 * alcance_en(ruido, inicio, rango) + k1 * alcance_en(ruido, fin, rango)) / suma
+				var n_ini: float = clampf(ruido.get_noise_2d(inicio.x + 91.7, inicio.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+				var n_fin: float = clampf(ruido.get_noise_2d(fin.x + 91.7, fin.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
+				n2 = propio * n2 + (k0 * n_ini + k1 * n_fin) / suma
 			# Junto a una esquina redonda la playa crece hasta `ESQUINA_ALCANCE_MIN` (el radio del arco): si el ruido daba poca playa justo ahí, el arco era un pellizco.
 			if redondo_antes:
 				a = maxf(a, ESQUINA_ALCANCE_MIN * (1.0 - smoothstep(0.0, 0.5, t)))
 			if redondo_despues:
 				a = maxf(a, ESQUINA_ALCANCE_MIN * (1.0 - smoothstep(0.0, 0.5, 1.0 - t)))
-			var n2: float = clampf(ruido.get_noise_2d(centro.x + 91.7, centro.z + 33.1) * 1.5, -1.0, 1.0) * 0.5 + 0.5
 			var e: float = talud_k * (0.75 + 0.5 * n2) * (0.4 + 0.6 * f)
 			var d_toe: float = minf(a + e, tope)
 			a = minf(a, d_toe - 0.12) if d_toe > 0.2 else a

@@ -1,0 +1,154 @@
+{
+	"coste": [
+		{
+			"cpu_ms": 1.69,
+			"gpu_ms": 11.41,
+			"piloto": false,
+			"vista": "02_galeria_antorcha"
+		},
+		{
+			"cpu_ms": 2.25,
+			"gpu_ms": 16.88,
+			"piloto": true,
+			"vista": "02_galeria_antorcha"
+		},
+		{
+			"cpu_ms": 3.02,
+			"gpu_ms": 21.58,
+			"piloto": false,
+			"vista": "03_charca_cristales"
+		},
+		{
+			"cpu_ms": 3.58,
+			"gpu_ms": 25.24,
+			"piloto": true,
+			"vista": "03_charca_cristales"
+		},
+		{
+			"cpu_ms": 3.42,
+			"gpu_ms": 15.27,
+			"piloto": false,
+			"vista": "05_mina"
+		},
+		{
+			"cpu_ms": 4.39,
+			"gpu_ms": 25.24,
+			"piloto": true,
+			"vista": "05_mina"
+		},
+		{
+			"cpu_ms": 3.09,
+			"gpu_ms": 30.67,
+			"piloto": false,
+			"vista": "09_panoramica_charca"
+		},
+		{
+			"cpu_ms": 4.13,
+			"gpu_ms": 40.94,
+			"piloto": true,
+			"vista": "09_panoramica_charca"
+		}
+	],
+	"fotos": [
+		{
+			"archivo": "01_boca_piloto.png",
+			"celda": [
+				24,
+				34
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_galeria_antorcha_piloto.png",
+			"celda": [
+				18,
+				15
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_charca_cristales_piloto.png",
+			"celda": [
+				28,
+				21
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "04_charca_orilla_piloto.png",
+			"celda": [
+				27,
+				22
+			],
+			"giro": 60.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "05_mina_piloto.png",
+			"celda": [
+				35,
+				29
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_santuario_piloto.png",
+			"celda": [
+				36,
+				7
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_setas_oeste_piloto.png",
+			"celda": [
+				8,
+				15
+			],
+			"giro": 20.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_cristales_este_piloto.png",
+			"celda": [
+				67,
+				8
+			],
+			"giro": -20.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_panoramica_charca_piloto.png",
+			"celda": [
+				28,
+				22
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 0
+		},
+		{
+			"archivo": "10_panoramica_galeria_piloto.png",
+			"celda": [
+				21,
+				15
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 0
+		}
+	]
+}

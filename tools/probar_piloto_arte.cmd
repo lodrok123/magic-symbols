@@ -1,6 +1,7 @@
 @echo off
 rem Piloto de arte del entorno. Sin argumentos abre la V7 (luz, valor y paleta; arboles propios).
 rem   probar_piloto_arte.cmd v8   abre la V8 (mapa de exploracion 40 x 40 con los puzles)
+rem   probar_piloto_arte.cmd v9   abre la prueba V9 (hojas, hierba curva y ribera; mismo mapa V8)
 rem   probar_piloto_arte.cmd v6   abre la V6 para comparar (cubierta baja y orilla suave)
 rem   probar_piloto_arte.cmd v5   abre la V5 para comparar la orilla
 rem   probar_piloto_arte.cmd v4   abre la V4 para comparar el relieve
@@ -18,6 +19,7 @@ if not exist "%GODOT%" (
 )
 set "ESCENA=res://laboratorios/piloto_v7/PilotoArteV7.tscn"
 if /i "%~1"=="v8" set "ESCENA=res://laboratorios/piloto_v8/PilotoArteV8.tscn"
+if /i "%~1"=="v9" set "ESCENA=res://laboratorios/piloto_v9/PilotoArteV9.tscn"
 if /i "%~1"=="v6" set "ESCENA=res://laboratorios/piloto_v6/PilotoArteV6.tscn"
 if /i "%~1"=="v5" set "ESCENA=res://laboratorios/piloto_v5/PilotoArteV5.tscn"
 if /i "%~1"=="v4" set "ESCENA=res://laboratorios/piloto_v4/PilotoArteV4.tscn"

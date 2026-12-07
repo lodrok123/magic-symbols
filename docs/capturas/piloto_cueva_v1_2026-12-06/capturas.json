@@ -1,0 +1,254 @@
+{
+	"coste": [
+		{
+			"cpu_ms": 1.71,
+			"gpu_ms": 13.59,
+			"piloto": false,
+			"vista": "02_galeria_antorcha"
+		},
+		{
+			"cpu_ms": 1.98,
+			"gpu_ms": 17.77,
+			"piloto": true,
+			"vista": "02_galeria_antorcha"
+		},
+		{
+			"cpu_ms": 3.01,
+			"gpu_ms": 25.91,
+			"piloto": false,
+			"vista": "03_charca_cristales"
+		},
+		{
+			"cpu_ms": 3.41,
+			"gpu_ms": 26.9,
+			"piloto": true,
+			"vista": "03_charca_cristales"
+		},
+		{
+			"cpu_ms": 3.32,
+			"gpu_ms": 18.33,
+			"piloto": false,
+			"vista": "05_mina"
+		},
+		{
+			"cpu_ms": 4.08,
+			"gpu_ms": 26.14,
+			"piloto": true,
+			"vista": "05_mina"
+		},
+		{
+			"cpu_ms": 3.11,
+			"gpu_ms": 37.62,
+			"piloto": false,
+			"vista": "09_panoramica_charca"
+		},
+		{
+			"cpu_ms": 4.22,
+			"gpu_ms": 49.84,
+			"piloto": true,
+			"vista": "09_panoramica_charca"
+		}
+	],
+	"fotos": [
+		{
+			"archivo": "01_boca_base.png",
+			"celda": [
+				24,
+				34
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "01_boca_piloto.png",
+			"celda": [
+				24,
+				34
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_galeria_antorcha_base.png",
+			"celda": [
+				18,
+				15
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_galeria_antorcha_piloto.png",
+			"celda": [
+				18,
+				15
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_charca_cristales_base.png",
+			"celda": [
+				28,
+				21
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_charca_cristales_piloto.png",
+			"celda": [
+				28,
+				21
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "04_charca_orilla_base.png",
+			"celda": [
+				27,
+				22
+			],
+			"giro": 60.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "04_charca_orilla_piloto.png",
+			"celda": [
+				27,
+				22
+			],
+			"giro": 60.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "05_mina_base.png",
+			"celda": [
+				35,
+				29
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "05_mina_piloto.png",
+			"celda": [
+				35,
+				29
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_santuario_base.png",
+			"celda": [
+				36,
+				7
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_santuario_piloto.png",
+			"celda": [
+				36,
+				7
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_setas_oeste_base.png",
+			"celda": [
+				8,
+				15
+			],
+			"giro": 20.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_setas_oeste_piloto.png",
+			"celda": [
+				8,
+				15
+			],
+			"giro": 20.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_cristales_este_base.png",
+			"celda": [
+				67,
+				8
+			],
+			"giro": -20.0,
+			"piloto": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_cristales_este_piloto.png",
+			"celda": [
+				67,
+				8
+			],
+			"giro": -20.0,
+			"piloto": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_panoramica_charca_base.png",
+			"celda": [
+				28,
+				22
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 0
+		},
+		{
+			"archivo": "09_panoramica_charca_piloto.png",
+			"celda": [
+				28,
+				22
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 0
+		},
+		{
+			"archivo": "10_panoramica_galeria_base.png",
+			"celda": [
+				21,
+				15
+			],
+			"giro": 0.0,
+			"piloto": false,
+			"preajuste": 0
+		},
+		{
+			"archivo": "10_panoramica_galeria_piloto.png",
+			"celda": [
+				21,
+				15
+			],
+			"giro": 0.0,
+			"piloto": true,
+			"preajuste": 0
+		}
+	]
+}

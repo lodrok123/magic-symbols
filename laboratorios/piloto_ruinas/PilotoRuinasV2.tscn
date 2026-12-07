@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/piloto_ruinas/piloto_ruinas_v2.gd" id="1_pr"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="PilotoRuinasV2" type="Node3D"]
+script = ExtResource("1_pr")
+fuego_nuevo = true
+nivel = "PilotoRuinasV2"
+estilo = "ruinas"
+zona_luz = "mazmorra_techada"
+agua_fisica = true
+agua_corre = false
+kit = "demo"
+ruinas_completas = true
+ruinas_interior = true
+ruinas_muros_gruesos = true
+inclinacion_camara = 60.0
+ruinas_corte_pared_sur = 2.0
+usar_escena = false
+indice_escena = 2
+modo_inicial = 1
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")

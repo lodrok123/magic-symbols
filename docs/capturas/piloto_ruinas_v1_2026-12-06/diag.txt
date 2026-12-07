@@ -1,0 +1,72 @@
+HIJO Puzles (Node) hijos=0
+HIJO Mundo (Node3D) hijos=1
+HIJO Rastrojo (Node3D) hijos=0
+HIJO ArteEntorno (Node3D) hijos=0
+HIJO @WorldEnvironment@2 (WorldEnvironment) hijos=0
+HIJO @DirectionalLight3D@3 (DirectionalLight3D) hijos=0
+HIJO Decorado (Node3D) hijos=430
+HIJO Efectos (Node3D) hijos=4
+HIJO @MultiMeshInstance3D@5 (MultiMeshInstance3D) hijos=0
+HIJO BordesAgua (Node3D) hijos=0
+HIJO BordesMapa (Node3D) hijos=1
+HIJO BordesCauce (Node3D) hijos=0
+HIJO BordesCauceAbierto (Node3D) hijos=0
+HIJO @Node3D@211 (Node3D) hijos=2
+HIJO SueloOscuroInterior (MeshInstance3D) hijos=0
+HIJO TechoSombra (MultiMeshInstance3D) hijos=0
+HIJO BrumaTecho (FogVolume) hijos=0
+HIJO AguaFisica (MeshInstance3D) hijos=1
+HIJO @Timer@325 (Timer) hijos=0
+HIJO Hierba (Node3D) hijos=80
+HIJO @Camera3D@328 (Camera3D) hijos=0
+HIJO TiltShift3D (CanvasLayer) hijos=1
+HIJO Vineta3D (CanvasLayer) hijos=1
+HIJO @CanvasLayer@329 (CanvasLayer) hijos=1
+HIJO Jugador3D (Node3D) hijos=7
+HIJO GuardiaTiempo (Node) hijos=0
+HIJO EstadoZona3D (Node) hijos=0
+HIJO Lanzador3D (Node3D) hijos=2
+HIJO PlayLog3D (Node) hijos=1
+HIJO PantallaMuerte (CanvasLayer) hijos=4
+HIJO ConjuroVfx3D (Node3D) hijos=0
+HIJO VfxEstado3D (Node) hijos=0
+HIJO VfxElemento3D (Node) hijos=0
+HIJO VfxToyJuego (Node) hijos=0
+HIJO GlifoComunVfx (Node) hijos=0
+HIJO Realce3D (Node) hijos=0
+HIJO Zonas3D (Node) hijos=0
+HIJO PanelLuz3D (CanvasLayer) hijos=1
+HIJO AmbienteZona (Node) hijos=1
+HIJO HudCamaraPerspectiva (CanvasLayer) hijos=2
+HIJO @MeshInstance3D@682 (MeshInstance3D) hijos=0
+HIJO @Node@683 (Node) hijos=0
+HIJO VestidoPilotoRuinas (Node3D) hijos=3
+HIJO MotasRuinas (GPUParticles3D) hijos=0
+HIJO HudPilotoRuinas (CanvasLayer) hijos=1
+HIJO BordesTerraza (Node3D) hijos=0
+MAT SH res://presentacion/piedra_stylescape.gdshader usos=201 distintos=5 ej=/root/PilotoRuinasV1/Decorado/ss_wall_thick_dmg_03_alt/modelo/malla
+MAT SH res://presentacion/sombra_base_ruinas.gdshader usos=144 distintos=1 ej=/root/PilotoRuinasV1/Decorado/ss_sombra_base/malla
+MAT SH  usos=126 distintos=60 ej=/root/PilotoRuinasV1/Decorado/ss_hangingivy_05/modelo/malla
+MAT SH res://presentacion/vfx/toy/halo_toy.gdshader usos=6 distintos=3 ej=/root/PilotoRuinasV1/Decorado/@Area3D@199/@Node3D@788/Cuerpo/Charco
+MAT SH res://presentacion/vfx/toy/humo_toon.gdshader usos=1 distintos=1 ej=/root/PilotoRuinasV1/Decorado/@Area3D@199/@Node3D@788/Cuerpo/HumoFinal/Bocanadas
+MAT SH res://presentacion/vfx/toy/grietas_magma.gdshader usos=2 distintos=1 ej=/root/PilotoRuinasV1/Decorado/@Area3D@199/@Node3D@788/Cuerpo/Grietas
+MAT SH res://presentacion/vfx/toy/fuego_lelu.gdshader usos=4 distintos=2 ej=/root/PilotoRuinasV1/Decorado/@Area3D@199/@Node3D@788/Cuerpo/Exterior
+MAT SH res://presentacion/vfx/toy/fuego_lelu_vbb.gdshader usos=2 distintos=2 ej=/root/PilotoRuinasV1/Decorado/@Area3D@199/@Node3D@788/Cuerpo/Lenguas
+MAT SH res://presentacion/vfx/toy/chispa_impacto.gdshader usos=1 distintos=1 ej=/root/PilotoRuinasV1/Decorado/@Area3D@199/@Node3D@788/Cuerpo/Adorno/BrasasEspiral
+MAT SH res://presentacion/vfx/toy/aro_choque.gdshader usos=4 distintos=2 ej=/root/PilotoRuinasV1/Decorado/@Area3D@199/@Node3D@788/Cuerpo/Adorno/AroBase0
+MAT StandardMaterial3D usos=155 distintos=28 ej=/root/PilotoRuinasV1/Decorado/estandarte_trisquel/tela
+MAT SH res://presentacion/elementos/agua_base.gdshader usos=2 distintos=1 ej=/root/PilotoRuinasV1/AguaFisica
+LUZ @DirectionalLight3D@3 DirectionalLight3D e=4.03 c=(1.0, 0.8, 0.54, 1.0) sombra=true pos=(0.0, 0.0, 0.0)
+LUZ Luz OmniLight3D e=0.00 c=(1.0, 0.5, 0.22, 1.0) sombra=false pos=(40.25, 2.88925, 12.65)
+LUZ @OmniLight3D@789 OmniLight3D e=1.10 c=(1.0, 0.6, 0.3, 1.0) sombra=false pos=(40.25, 3.365, 12.65)
+LUZ luz DirectionalLight3D e=0.90 c=(1.0, 1.0, 1.0, 1.0) sombra=false pos=(0.0, 0.0, 0.0)
+LUZ @OmniLight3D@691 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(12.22263, 1.735, 13.75901)
+LUZ @OmniLight3D@692 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(20.50263, 1.735, 12.37901)
+LUZ @OmniLight3D@693 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(28.32263, 1.735, 13.98901)
+LUZ @OmniLight3D@694 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(37.06263, 1.735, 13.06901)
+LUZ @OmniLight3D@695 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(9.922634, 1.735, 5.249006)
+LUZ @OmniLight3D@696 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(24.18263, 1.735, 4.789006)
+LUZ @OmniLight3D@697 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(16.82263, 1.735, 14.67901)
+LUZ @OmniLight3D@698 OmniLight3D e=1.10 c=(1.0, 0.78, 0.5, 1.0) sombra=false pos=(32.92263, 1.735, 12.14901)
+NIEBLA /root/PilotoRuinasV1/BrumaTecho
+ENV glow=true tonemap=2 exp=0.80 fog=false volfog=true ssao=true bg=(0.035, 0.04, 0.05, 1.0) ajustes=true

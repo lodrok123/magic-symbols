@@ -1,0 +1,145 @@
+{
+	"coste": [],
+	"fotos": [
+		{
+			"archivo": "01_patio_entrada_piloto.png",
+			"celda": [
+				7,
+				21
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_patio_lienzo_piloto.png",
+			"celda": [
+				6,
+				16
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_capilla_nave_piloto.png",
+			"celda": [
+				7,
+				8
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "04_capilla_altar_piloto.png",
+			"celda": [
+				6,
+				5
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "05_corredor_celdas_piloto.png",
+			"celda": [
+				17,
+				9
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_celda2_techo_caido_piloto.png",
+			"celda": [
+				22,
+				6
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_corredor_este_piloto.png",
+			"celda": [
+				28,
+				9
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_claustro_galeria_piloto.png",
+			"celda": [
+				20,
+				13
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_claustro_jardin_piloto.png",
+			"celda": [
+				19,
+				17
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "10_torre_piloto.png",
+			"celda": [
+				31,
+				17
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "11_torre_balcon_piloto.png",
+			"celda": [
+				33,
+				14
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 3
+		},
+		{
+			"archivo": "12_panoramica_patio_capilla_piloto.png",
+			"celda": [
+				7,
+				14
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 0
+		},
+		{
+			"archivo": "13_panoramica_claustro_piloto.png",
+			"celda": [
+				20,
+				15
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 0
+		},
+		{
+			"archivo": "14_panoramica_torre_piloto.png",
+			"celda": [
+				31,
+				15
+			],
+			"giro": 0.0,
+			"modo": "piloto",
+			"preajuste": 0
+		}
+	]
+}
