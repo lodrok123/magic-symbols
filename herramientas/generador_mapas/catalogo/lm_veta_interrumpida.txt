@@ -1,0 +1,26 @@
+; catalogo lm_veta_interrumpida
+; titulo La veta interrumpida
+; tipo paso
+; necesita tierra+linea+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07): tierra 6 (la lámina pide tierra + altura; sin altura, el bloque de enlace de la veta). La veta del cristal al receptor tiene un hueco: solo conduce con tierra encima. Tierra en el hueco y golpe al cristal: el pulso llega y abre.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: muro_geometria | golpe tierra 4:2 con linea_z desde 4:4 | golpe fuego cristal desde 1:4 | espera rj abierta | max 10
+; prueba nada: golpe fuego cristal desde 1:4 | nunca rj abierta | durante 6
+#######R#
+.........
+.........
+.........
+.........
+; pieza rj puerta 7 0 modelo=reja
+; pieza cristal cristal 1 2 cada=0 alcance=10
+; pieza veta veta 2 2 celdas=2,2..3,2+5,2..6,2 enlaces=4,2
+; pieza receptor receptor 7 2 flag=$NIVEL.$ID.hecho
+; puzle abre cuando=receptor.activado hace=rj.abrir

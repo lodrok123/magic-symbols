@@ -1,0 +1,26 @@
+; catalogo lm_dos_placas_tierra
+; titulo Las dos placas
+; tipo paso
+; necesita tierra+suelo | tierra+linea
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07): tierra 8 («tierra + línea»). Dos placas de peso a la vez; la jugadora no cuenta. Toda tierra en la casilla pesa: un escalón (suelo + tierra) en cada una. OJO: la línea de tierra no vale, sus púas solo «pesan» el instante en que salen (comprobado 7/12; tablero).
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 2:2 con suelo desde 2:3 | golpe tierra 4:2 con suelo desde 4:3 | espera rj abierta | max 5
+; prueba nada: golpe tierra 2:2 con suelo desde 2:3 | nunca rj abierta | durante 4
+###R###
+.......
+.......
+.......
+.......
+; pieza rj puerta 3 0 modelo=reja
+; pieza pa pulsador 2 2 modo=presencia peso=1 $MODELO
+; pieza pb pulsador 4 2 modo=presencia peso=1 $MODELO
+; puzle abre_a cuando=pa.pulsado si=pb.activo hace=rj.abrir
+; puzle abre_b cuando=pb.pulsado si=pa.activo hace=rj.abrir

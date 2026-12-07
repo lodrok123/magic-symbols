@@ -8631,3 +8631,86 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
 - `PtRevisionPeso` rehecho con cuatro salas: la cesta y las rocas, el cubo que se llena, el contrapeso, la balanza.
 - Pruebas: `herramientas/prueba_pesos_colgantes.gd` 0 fallos (27 comprobaciones: peso que falta, que basta, rocas que bajan, reja que sube y se cierra, cubo que gotea, placa y fuego en el contrapeso, balanza nivelada). `prueba_conexiones_combinaciones` 0 y `prueba_conexiones_puzle` 0.
 - Capturas en `docs/capturas/pesos_colgantes_2026-12-07/hoja.jpg`. Sin jugar. Piezas hechas con primitivas: si gusta, faltan modelos (poste con polea, cesta, cubo, contrapeso).
+
+## 7/12/2026 · Decisión: láminas de puzles de agua y tierra
+- Pablo (chat, 7/12) pasó cuatro láminas de conceptos: agua 1-3 y 4-6, tierra 1-3 y 7-9. Guardadas en `arte/conceptos/puzles_agua_tierra_2026-12-07/`.
+- **Decisiones (respuestas a las preguntas del chat):**
+  - Primero lo que funciona con piezas que ya existen: mural oculto (agua 4), puente moldeado (tierra 1), cobertura de piedra (tierra 3), escudo en marcha (tierra 7) y las dos placas (tierra 8).
+  - La escalera de pilares (tierra 2) se hace con escalones de suelo + tierra; la altura sigue fuera de la demo.
+  - Hay lámina de tierra 4-6: Pablo la pasará luego.
+
+
+## 2026-12-07 — Terra Fina: los muros, del mismo gris cálido que la cara
+
+- Pablo: «iguala el color de la piedra gris calida con el resto de la piedra de las paredes para evitar el contraste».
+- **Decisión** (contesta la pregunta del tablero «Terra Fina: ¿templar la luz ambiente para que los muros en sombra también se vean cálidos?»): sí, la luz de Terra Fina se templa para que los muros tengan el gris cálido de la cara.
+- Causa del contraste: la textura de los muros ya tenía el tono de la cara (piedra cálida). Lo que los volvía azul marino era la luz del piloto de cueva V1:
+  - ambiente verde azulado;
+  - relleno frío;
+  - luz de contorno turquesa que solo da a los muros (capa 5).
+  La cara se libraba porque tiene su propio relleno cálido.
+- Cambio, en la sala de muestra (`muestra_identidad_cueva.gd`, `LUZ_CALIDA` y `CONTORNO_CALIDO`): esas tres luces y la niebla pasan a un gris apenas cálido, con la misma energía, así que la cueva no se aclara.
+  - Una primera versión tan cálida como la cara dejaba las rocas terracota, porque sumaba la calidez de la textura y la de la luz.
+  - Antorchas, agua y cristales no cambian.
+  - Con la muestra apagada (Ctrl+F2) vuelve la luz del piloto.
+- Medido en pantalla (captura 07):
+  - cara: tono 33°, saturación 0,25;
+  - muros: tono 25–31°, saturación 0,21–0,28 (antes 160°, verde azulado, en los muros en sombra).
+  - Sigue habiendo diferencia de claridad: la cara está a 0,46 y los muros a 0,15–0,29, porque la cara tiene su foco. No se ha tocado.
+- Sin jugar.
+
+
+## 2026-12-07 — Terra Fina: los muros, igual de claros que la cara
+
+- Pablo: «Sí, igualar claridad». Después de igualar el tono, la cara seguía casi el doble de clara que los muros.
+- Cambio en la sala de muestra (`muestra_identidad_cueva.gd`):
+  - `MUROS_CLARIDAD` 1,6 multiplica el color de las rocas de muro, las de `_paredes` del laboratorio de suelo.
+  - La luz de contorno de los muros pasa de 0,30 a 0,45.
+  - No se toca la luz general.
+  - Con la muestra apagada (Ctrl+F2) vuelve todo como estaba.
+- Medido en la captura 07 (claridad en pantalla):
+
+  | | Antes | Ahora |
+  |---|---|---|
+  | Cara | 0,46 | 0,46 |
+  | Muros de delante | 0,24–0,29 | 0,45–0,51 |
+  | Muros del fondo, en sombra | 0,15–0,19 | 0,31–0,35 |
+
+  El tono no cambia: 26–35°, con saturación 0,18–0,24.
+- Ojo: el suelo (0,19) queda ahora más oscuro que los muros. Es al revés de lo que respetaba el piloto de cueva («suelo más claro que los muros»). No se ha tocado; se pregunta a Pablo.
+- Sin jugar.
+
+## 2026-12-07 — Lámina conceptual de puzzles de fuego para bosque
+
+- Encargo: crear una lámina considerando assets y mecánicas existentes, con libertad para nuevas reutilizaciones.
+- Entrega: `output/conceptos_puzles_2026-12-07/puzzles_fuego_bosque.png` (1536 × 1024), generada con image_gen integrado e inspeccionada visualmente. Mismo formato de tres filas ANTES → SOLUCIÓN de las láminas de agua/tierra.
+- Propuestas: puente que baja al quemar su cuerda; mecha de vegetación bifurcada con cortafuegos de agua para proteger el cofre; roca térmica abierta con fuego seguido de agua.
+- Referencias: láminas de agua/tierra, capturas del santuario y puente del piloto de bosque V9 y lámina de cuerda/colmena. Prompt completo, referencias y necesidades de montaje: `output/conceptos_puzles_2026-12-07/prompt_fuego_bosque.json`.
+- Es arte conceptual: el puente articulado necesita montaje y conexión nuevos; el trazado de mecha y su objetivo de protección son propuestas. No se han cambiado niveles, scripts, assets de juego ni configuración. Sin jugar.
+
+## 2026-12-07 — Tres láminas adicionales de fuego para bosque (puzzles 4–12)
+
+- Encargo de Pablo: «Ok me gusta. Crea 3 laminas de 3 mas». Se mantiene la lámina de fuego aprobada como referencia de estilo y formato ANTES → SOLUCIÓN.
+- Entregas finales en `output/conceptos_puzles_2026-12-07/`, todas 1536 × 1024 e inspeccionadas visualmente:
+  - `puzzles_fuego_bosque_4-6_v2.png`: orden del santuario, senda de esporas y relé de braseros. La revisión añade a la losa limpia los números que permiten leer la pista de orden. Se conserva la primera versión.
+  - `puzzles_fuego_bosque_7-9.png`: entre dos gotas, jarrón que une las llamas y eje de resina.
+  - `puzzles_fuego_bosque_10-12.png`: molinillo de vapor, secreto de las sombras y paso de barro.
+- Reutilización comprobada: secuencia de braseros y mural lavable (F15), gas inflamable de setas (F12), relé (F2), brasero bajo gotera periódica (F16), jarrones cargados de resina (`objetos/jarron_cargado.gd`), vapor de cuenco y piezas del bosque.
+- Nuevas propuestas: distribución del jarrón como unión entre focos; resina fundible que libera un eje; vapor que acciona paletas/reja; proyección de sombras como pista; cocción de barro para estabilizar una pasarela. Son diseños conceptuales, pendientes de montaje o implementación según el caso.
+- Generación con image_gen integrado. Prompts completos y procedencia: `prompts_fuego_bosque_4-12.json`; corrección del santuario y salida final: `prompt_revision_fuego_4-6.json` en la misma carpeta.
+- Sin cambios en código, niveles o configuración; sin jugar. Verificados los tres PNG y el registro JSON.
+
+## 7/12/2026 · Láminas de agua y tierra: seis puzles con lo que ya hay
+
+Siguiendo la decisión de arriba («lo que ya funciona»), hay seis plantillas nuevas en `herramientas/generador_mapas/catalogo/lm_*.txt`. Todas pasan `comprobar_puzles_agua.gd`, con su solución y su «nada»:
+- `lm_puente_moldeado` (tierra 1): grieta de dos casillas; tierra + suelo + flecha tiende el puente.
+- `lm_escalones_tierra` (tierra 2, la escalera de pilares sin altura): foso de tres casillas, un escalón (suelo + tierra) cada vez.
+- tierra 3 (cobertura) ya era `escudo_flechas`, que va tal cual en el nivel.
+- `lm_escudo_en_marcha` (tierra 7): un mascarón de frente; la piedra de tierra sola levita delante y para las flechas mientras se avanza hasta la placa.
+- `lm_dos_placas_tierra` (tierra 8): dos placas de peso, un escalón en cada una. La línea de tierra NO vale, porque sus púas solo cuentan como tierra el instante en que salen (comprobado). Pregunta en el tablero.
+- `lm_veta_interrumpida` (tierra 6, sin altura): tierra en el hueco de la veta y golpe al cristal.
+- `lm_mural_oculto` (agua 4): el agua lava el mural y enseña el orden de tres braseros. El mural va en una esquina, porque entre los braseros lavarlo estropeaba la secuencia. Los braseros van una fila por debajo de la reja, porque el del centro tapaba la entrada y el generador no podía poner la sala.
+
+Nivel de revisión: `PtRevisionLaminas` (lote `revision_laminas`, `generar_revision_meshy.gd -- --exportar revision_laminas`; el generador acepta ya un filtro de lotes). Capturas en `docs/capturas/laminas_agua_tierra_2026-12-07/`. La captura marca dos FALLOS (veta y mural) solo porque el script de capturas no sabe activar un receptor ni una secuencia; el comprobador sí las resuelve.
+
+Pendiente: las láminas que piden piezas nuevas (balsa, desviador, vasos comunicantes, puente en llamas, arcilla, pulso al otro lado, cuña y roca rodante). La lámina tierra 4-6 no está guardada como archivo.

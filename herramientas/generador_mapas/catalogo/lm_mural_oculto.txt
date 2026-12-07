@@ -1,0 +1,26 @@
+; catalogo lm_mural_oculto
+; titulo El mural oculto
+; tipo paso
+; necesita agua+fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07): agua 4. Un mural tapado de barro; el agua lo lava y enseña el orden de los tres braseros (la lámina usa losas; el juego tiene la secuencia de braseros). En orden, la reja se abre. El mural va en una esquina, lejos de los braseros: con el mural entre los braseros, lavarlo estropeaba la secuencia (comprobado 7/12: sin agua abría, con agua no).
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua mural desde 4:5 | espera mural limpio | max 6 | golpe fuego 5:2 desde 5:4 | golpe fuego 1:2 desde 1:4 | golpe fuego 3:2 desde 3:4 | espera rj abierta | max 6
+; prueba nada: golpe fuego 1:2 desde 1:4 | golpe fuego 3:2 desde 3:4 | golpe fuego 5:2 desde 5:4 | nunca rj abierta | durante 4
+###R###
+.......
+.T.T.T.
+.......
+.......
+.......
+; pieza rj puerta 3 0 modelo=reja
+; pieza orden secuencia 0 4 de=5,2+1,2+3,2 flag=$NIVEL.$ID.orden
+; pieza mural mural 6 5 de=5,2+1,2+3,2 flag=$NIVEL.$ID.mural
+; puzle abre cuando=orden.completa hace=rj.abrir

@@ -1,0 +1,46 @@
+{
+  "lote": "revision_laminas",
+  "descripcion": "7/12: puzles de las láminas de agua y tierra de Pablo hechos con piezas que ya existen (puente moldeado, escalones, cobertura, escudo en marcha, dos placas, veta interrumpida, mural oculto).",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtRevisionLaminas",
+      "base": "prueba",
+      "kit": "demo",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 4,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "mazmorra",
+        "kit": "demo",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "ruinas_completas": true,
+        "ruinas_interior": true,
+        "techo_ruinas": true,
+        "titulo_nivel": "Revisión: láminas de agua y tierra"
+      },
+      "receta_de": "revision_laminas",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

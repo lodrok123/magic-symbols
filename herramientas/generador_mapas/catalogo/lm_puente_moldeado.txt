@@ -1,0 +1,26 @@
+; catalogo lm_puente_moldeado
+; titulo El puente moldeado
+; tipo paso
+; necesita tierra+suelo+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07): tierra 1. Una grieta de dos casillas entre la entrada y la reja: tierra + suelo + flecha tiende el puente; al otro lado, pisar la placa abre.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 3:3 con suelo+flecha desde 3:4 | reposo 1 | cruza 3:4 a 3:1 | espera rj abierta | max 4
+; prueba nada: nunca rj abierta | durante 4
+###R###
+.......
+ccccccc
+ccccccc
+.......
+.......
+; pieza rj puerta 3 0 modelo=reja
+; pieza placa pulsador 3 1 modo=presencia $MODELO
+; pieza foso_grieta_vacio cuenca 0 2 celdas=0,2..6,3
+; puzle abre cuando=placa.pulsado hace=rj.abrir

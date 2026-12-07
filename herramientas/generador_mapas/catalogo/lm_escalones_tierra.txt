@@ -1,0 +1,27 @@
+; catalogo lm_escalones_tierra
+; titulo Escalones de tierra
+; tipo paso
+; necesita tierra+suelo
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07): tierra 2, la escalera de pilares SIN altura (decisión de Pablo 7/12: escalones de suelo + tierra). Un foso de tres casillas: cada suelo + tierra tapa la casilla de delante; se pisa y se pone la siguiente.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:4 con suelo desde 1:5 | reposo 0.6 | cruza 1:5 a 1:4 | golpe tierra 1:3 con suelo desde 1:4 | reposo 0.6 | cruza 1:4 a 1:3 | golpe tierra 1:2 con suelo desde 1:3 | reposo 0.6 | cruza 1:3 a 1:1 | espera rj abierta | max 4
+; prueba nada: nunca rj abierta | durante 4
+#R#
+...
+ccc
+ccc
+ccc
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza placa pulsador 1 1 modo=presencia $MODELO
+; pieza foso_escalones_vacio cuenca 0 2 celdas=0,2..2,4
+; puzle abre cuando=placa.pulsado hace=rj.abrir

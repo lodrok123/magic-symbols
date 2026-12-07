@@ -1,0 +1,82 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Láminas: agua y tierra"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "lm_puente_moldeado"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "lm_escalones_tierra"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "escudo_flechas"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "lm_escudo_en_marcha"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "lm_dos_placas_tierra"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "lm_veta_interrumpida"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "lm_mural_oculto"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "tesoro"
+    }
+  ]
+}

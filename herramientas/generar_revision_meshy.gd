@@ -6,18 +6,27 @@ extends SceneTree
 ##   · PtRevisionPeso (lote revision_peso; 7/12, Pablo: «pon pesos colgando»): La cesta y las rocas · El cubo que se llena ·
 ##     El contrapeso (placa o fuego) · La balanza. Pesos colgantes con cuerda por el aire (objetos/peso_colgante_3d.gd).
 ## Sin --exportar, comprueba el montaje sin escribir niveles.
-##   godot --headless --path . --script res://herramientas/generar_revision_meshy.gd [-- --exportar]
+##   · PtRevisionLaminas (lote revision_laminas): los puzles de las láminas de agua y tierra hechos con lo que ya hay.
+##   · PtRevisionLaminas (lote revision_laminas): los puzles de las láminas de agua y tierra hechos con lo que ya hay.
+##   godot --headless --path . --script res://herramientas/generar_revision_meshy.gd [-- --exportar] [revision_laminas …]  (sin lotes: todos) [revision_laminas …]  (sin lotes: todos)
 const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")
 const NIVELES: Dictionary = {
 	"revision_agua": ["PtRevisionAgua", ["rv_pila_dos_rejas", "rv_acueducto_sobre_fuego", "cb_reja_que_se_seca"]],
 	"revision_peso": ["PtRevisionPeso", ["rv_cesta_rocas", "rv_cubo_agua", "rv_contrapeso_placa", "rv_balanza"]],
+	# 7/12 · láminas de puzles de agua y tierra de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07), con piezas que ya existen
+	"revision_laminas": ["PtRevisionLaminas", ["lm_puente_moldeado", "lm_escalones_tierra", "escudo_flechas", "lm_escudo_en_marcha",
+		"lm_dos_placas_tierra", "lm_veta_interrumpida", "lm_mural_oculto"]],
 }
 
 
 func _initialize() -> void:
 	var exportar: bool = OS.get_cmdline_user_args().has("--exportar")
 	var fallos: int = 0
+	var pedidos: Array = []
+	for a in OS.get_cmdline_user_args():
+		if NIVELES.has(a): pedidos.append(a)
 	for lote in NIVELES.keys():
+		if not pedidos.is_empty() and not pedidos.has(lote): continue
 		var resultado: Dictionary = Lotes.exportar_lote(lote, {"escribir": exportar})
 		if exportar and resultado["ok"]:
 			var error: String = _rotular(String(NIVELES[lote][0]), NIVELES[lote][1])

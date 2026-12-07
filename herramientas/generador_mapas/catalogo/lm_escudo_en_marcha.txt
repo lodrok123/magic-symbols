@@ -1,0 +1,26 @@
+; catalogo lm_escudo_en_marcha
+; titulo El escudo en marcha
+; tipo paso
+; necesita tierra
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07): tierra 7 («tierra sola»). Un mascarón al fondo del pasillo dispara de cara a la jugadora, y la placa que abre la salida está a dos casillas de su boca: un muro fijo cerraría el paso. La piedra de tierra sola levita delante y la sigue: escudo en marcha hasta el codo.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 2:2 con ninguno desde 1:2 | cruza 1:2 a 6:2 sin_dano | espera rj abierta | max 4
+; prueba nada: cruza 1:3 a 1:2 | reposo 3 | espera jugador herido | max 2
+######R##
+######.##
+#.......#
+#.#######
+#.#######
+#.#######
+; pieza rj puerta 6 0 modelo=reja
+; pieza placa pulsador 6 2 modo=presencia $MODELO
+; pieza trampa trampa_flechas 8 2 mira=o cada=1.0 elemento=ninguno alcance=8 cerca=8
+; puzle abre cuando=placa.pulsado hace=rj.abrir
