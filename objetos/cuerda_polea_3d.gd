@@ -6,9 +6,10 @@ extends Node3D
 ##     de polea acostada (la rueda de `polea.glb`, eje vertical, con su perno), metida en la esquina de dentro del codo: es por donde tira.
 ##   · Al pie del muro, la POLEA entera (`polea.glb`, de pie, la base hundida en el suelo): la cuerda llega por el suelo, la rodea por
 ##     debajo y sube recta hasta el cerrojo, del que tira.
-##   · Destensada, la cuerda culebrea un poco dentro del surco y hace barriga en la subida. Al cumplirse la condición se tensa DESDE EL
-##     ACTIVADOR (el frente avanza con la `cabeza` de la conexión, como el agua: se ve ir la causa al efecto), corre `RECORRIDO` hacia el
-##     activador y cada rueda gira lo que corre la cuerda por su garganta. Al soltarse, vuelve la holgura desde el activador.
+##   · Destensada, la cuerda culebrea un poco dentro del surco y hace barriga en la subida. Funciona CON PESO (7/12, Pablo): al pisar la
+##     placa, su peso tira de la cuerda ENTERA a la vez (no estira: nada de frente que avanza como el agua), corre `RECORRIDO` hacia el
+##     activador, cada rueda gira lo que corre por su garganta y el cerrojo sube. Al soltarse, el peso del cerrojo la devuelve: cae
+##     acelerando y rebota un poco (`tirar`, movido por `_tiro` en conexiones_puzle_3d.gd). `poner` (por frentes) queda para las pruebas.
 ## La cuerda es una malla propia (un tubo a lo largo del camino) con un sombreador de tres cabos retorcidos que corren con ella.
 ##   var c := CuerdaPolea3D.new(); padre.add_child(c); c.montar(puntos, normal); c.poner(tensa, suelta)   (0..1 del largo)
 
@@ -242,6 +243,34 @@ func poner(p_tensa: float, p_suelta: float) -> void:
 	# lo que ha corrido: la holgura recogida (la parte ya tensa)
 	var recogido: float = tensa if suelta <= 0.0 else maxf(0.0, tensa - suelta)
 	corre = RECORRIDO * recogido
+	_mat.set_shader_parameter("corre", corre)
+	for rd in ruedas:
+		(rd["nodo"] as Node3D).rotation.x = float(rd["giro0"]) + float(rd["signo"]) * corre / maxf(float(rd["radio"]), 0.01)
+	_malla.mesh = _tubo(_eje_cuerda)
+
+
+## 7/12 (Pablo: «las cuerdas deben funcionar con peso, no tiene sentido que actúen como agua»): la cuerda no se tensa por tramos sino
+## ENTERA A LA VEZ, porque no estira. `f` (0..1) es lo que ha tirado el peso: 0 = floja, 1 = tensa y recta; corre `RECORRIDO · f` y las
+## ruedas giran con ella. Quien mueve `f` es la conexión (`_tiro`): el peso de la placa tira; al soltarse, el peso del cerrojo la devuelve.
+func tirar(f: float) -> void:
+	f = clampf(f, 0.0, 1.0)
+	tensa = f
+	suelta = 0.0
+	if muestras.size() < 2 or _malla == null:
+		return
+	var flojo: float = 1.0 - smoothstep(0.0, 1.0, f)
+	_eje_cuerda.resize(muestras.size())
+	for i in range(muestras.size()):
+		var m: Dictionary = muestras[i]
+		var q: Vector3 = m["p"]
+		if float(m["n"]) > 0.0 and not _junto_a_pieza(q):
+			q += (m["lado"] as Vector3) * sin(float(m["n"]) * PI * float(m["t"])) * flojo
+		if not bool(m.get("aire", false)):
+			var y_f: float = _fondo(q)
+			if is_finite(y_f):
+				q.y = y_f + RADIO + 0.002
+		_eje_cuerda[i] = q
+	corre = RECORRIDO * f
 	_mat.set_shader_parameter("corre", corre)
 	for rd in ruedas:
 		(rd["nodo"] as Node3D).rotation.x = float(rd["giro0"]) + float(rd["signo"]) * corre / maxf(float(rd["radio"]), 0.01)

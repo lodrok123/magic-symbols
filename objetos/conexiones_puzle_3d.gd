@@ -286,6 +286,8 @@ class Conexion extends Node3D:
 	var _col_ymax: float = 0.0                 ## agua más alta (la cremallera no sale por la tapa)
 	var _rueda: Node3D = null                  ## la rueda de la polea (cadena)
 	var _cuerda: Node3D = null          ## 7/12: con piezas de Meshy, la cadena es una cuerda con poleas (objetos/cuerda_polea_3d.gd)
+	var _tiro: float = 0.0              ## 7/12: 0..1, lo que ha tirado el peso de la cuerda (toda a la vez; ver `_mover_tiro`)
+	var _v_tiro: float = 0.0            ## su velocidad (1/s): cae acelerando con el peso
 	var _k_polea: float = 1.0
 	var _llama_cuenco: Node3D = null
 	# 7/12 · BIFURCACIÓN (surco en T): un activador que abre dos cosas. La segunda conexión sigue el surco de la primera (`_t_base`) hasta
@@ -1336,6 +1338,9 @@ class Conexion extends Node3D:
 				cola = 0.0
 				cabeza = 0.0
 		var lleno: bool = cumplida and cabeza >= total - 0.001
+		if _cuerda != null:
+			_mover_tiro(delta)
+			lleno = cumplida and (_tiro >= 0.999 or (cerrojo_abierto and _tiro > 0.8))   # el rebote no lo cierra
 		# Relleno de cada tramo.
 		for k in range(_rellenos.size()):
 			var r: Dictionary = _rellenos[k]
@@ -1369,11 +1374,9 @@ class Conexion extends Node3D:
 				nodo.scale = Vector3(1.0, f, 1.0)
 		if contenido == "fuego" and _mat_relleno != null:
 			_mat_relleno.emission_energy_multiplier = 1.1 + 0.3 * sin(_t * 9.0)
-		# 7/12 · Cuerda: se tensa desde el activador (con la cabeza), corre y gira las poleas; al soltarse vuelve la holgura (con la cola).
-		if _cuerda != null and (absf(cabeza - antes) > 0.0001 or cola > 0.0):
-			var s0_c: float = _t_s if _t_base != null else 0.0
-			var largo_c: float = maxf(total - s0_c, 0.01)
-			_cuerda.call("poner", clampf((cabeza - s0_c) / largo_c, 0.0, 1.0), clampf((cola - s0_c) / largo_c, 0.0, 1.0) if cola > 0.0 else 0.0)
+		# 7/12 · Cuerda con peso: toda a la vez (`_mover_tiro`); el pestillo del cerrojo sube y baja con ella.
+		if _cuerda != null and _pestillo != null:
+			_pestillo.position = _pestillo_cerrado.lerp(_pestillo_abierto, _tiro)
 		# Cadena: se desliza mientras se tensa o se afloja; tensa, clara.
 		if contenido == "cadena" and not _eslabones.is_empty():
 			if absf(cabeza - antes) > 0.0001 or cola > 0.0:
@@ -1425,7 +1428,7 @@ class Conexion extends Node3D:
 			cerrojo_abierto = abrir
 			if abrir:
 				Sfx.play(self, "mecanismo_asienta")
-			if _pestillo != null:
+			if _pestillo != null and _cuerda == null:
 				var tw: Tween = create_tween()
 				tw.tween_property(_pestillo, "position", _pestillo_abierto if abrir else _pestillo_cerrado, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		if _boca_mat != null:
@@ -1434,6 +1437,25 @@ class Conexion extends Node3D:
 			_boca_mat.emission = col
 			_boca_mat.emission_energy_multiplier = 1.4
 			_boca_mat.albedo_color = col if lleno else col.darkened(0.45)
+
+	## 7/12 · CUERDA CON PESO (Pablo: «las cuerdas deben funcionar con peso, no tiene sentido que actúen como agua»). La cuerda no estira:
+	## se mueve entera. Mientras se cumple la condición, el peso de la placa la tira (acelera hacia 1 y asienta con un rebote corto);
+	## al soltarse, el peso del cerrojo la devuelve (acelera hacia 0 y rebota un poco). Unos 0,26 s en tensarse (lo que baja la placa, 0,22 s) y 0,32 s en volver.
+	const G_TIRA: float = 30.0          ## 1/s², lo que acelera al pisar
+	const G_VUELVE: float = 20.0        ## 1/s², lo que acelera al soltar (el cerrojo pesa algo menos que quien pisa)
+	const REBOTE: float = 0.25
+	func _mover_tiro(delta: float) -> void:
+		var antes: float = _tiro
+		_v_tiro += (G_TIRA if cumplida else -G_VUELVE) * delta
+		_tiro += _v_tiro * delta
+		if _tiro >= 1.0:
+			_tiro = 1.0
+			_v_tiro = -_v_tiro * REBOTE if _v_tiro > 1.0 else 0.0
+		elif _tiro <= 0.0:
+			_tiro = 0.0
+			_v_tiro = -_v_tiro * REBOTE if _v_tiro < -1.0 else 0.0
+		if absf(_tiro - antes) > 0.00001:
+			_cuerda.call("tirar", _tiro)
 
 	## La fuga de la columna: gotas que caen por la grieta de la base mientras se vacía.
 	func _gotear(delta: float) -> void:

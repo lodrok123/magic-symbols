@@ -8604,3 +8604,10 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
   - `PtRevisionPeso`: la cuerda larga, dos placas dos cuerdas, una placa dos rejas (T con argolla), cuerdas que se cruzan (puente).
 - Pruebas: `prueba_conexiones_combinaciones` 0 fallos (18 plantillas, con las 6 `rv_*`, × 3 biomas; cuenta T, puentes y cruces sin puente); `prueba_agua_en_molde` 144/0; `prueba_conexiones_puzle` 0; `prueba_embudo_no_moja` 0. `captura_revision_meshy.gd` comprueba que se abre cada cerrojo: 0 fallos en los dos niveles.
 - Capturas en `docs/capturas/revision_{agua,peso}_2026-12-07/hoja.jpg`. Sin jugar.
+
+## 7/12/2026 · La cuerda funciona con peso
+- **Pablo (chat, 7/12):** «Las cuerdas deben funcionar con peso. No tiene sentido que actúen como agua.»
+- Antes la cuerda se tensaba por un frente que avanzaba desde el activador, igual que el agua. Ahora se mueve entera a la vez, porque no estira (`CuerdaPolea3D.tirar`, movida por `_tiro` en `conexiones_puzle_3d.gd`):
+  - Al pisar la placa, su peso tira de la cuerda: acelera y se tensa en unos 0,26 s, lo que tarda en bajar la placa. Las ruedas giran con ella y el pestillo del cerrojo sube a la vez.
+  - Al soltar, el peso del cerrojo la devuelve: cae acelerando en unos 0,32 s y rebota un poco.
+- Pruebas: `prueba_conexiones_combinaciones` 0 fallos, `prueba_conexiones_puzle` 0 y capturas de `PtRevisionPeso` 0. Sin jugar.
