@@ -18,7 +18,7 @@ const NOMBRE: String = "CastPointsVfx"
 const RUTA: String = "res://laboratorios/lab_cast_points_vfx.gd"
 const ARG: String = "cast-points"                 ## argumento de usuario que abre el lab con el modo puesto (LAB_CAST_POINTS.cmd)
 const CARGA_S: float = 1.2                       ## = VfxToyJuego.CARGA_APUNTAR_S
-const RADIO_CARGA: float = 0.12                  ## = RADIO_BOLA_JUEGO: la bola de fuego del juego
+const RADIO_CARGA: float = 0.4                   ## = RADIO_BOLA_LAB: tan grande como la carga de G (7/12, Pablo); el juego usa 0,12 (RADIO_BOLA_JUEGO)
 const LENTAS: Array = [1.0, 0.25, 0.1]
 const PASO_S: float = 1.0 / 30.0
 const DIST_INICIAL: float = 3.2
