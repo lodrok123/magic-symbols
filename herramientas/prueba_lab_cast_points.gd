@@ -66,6 +66,8 @@ func _correr() -> void:
 		var origen: String = String(CastPoints.datos(esperado)["origen"])
 		if origen == "mano_libre":
 			_ok("A %s: con origen en la mano nace a ≤ 0,15 u de la mano libre" % fam, float(u["dist_mano"]) <= 0.15, "%.3f" % float(u["dist_mano"]))
+		if fam == "haz":
+			_ok("A haz (fuego): la carga estalla con su destello en el cast point, no sale volando", carga != null and is_instance_valid(carga) and carga.get_node_or_null("Destello") != null and not bool(carga.get("proyectil")) and carga.global_position.distance_to(u["punto"]) < 0.001)
 		if fam == "bola":
 			_ok("A bola: sale la MISMA carga volando", carga != null and is_instance_valid(carga) and bool(carga.get("proyectil")))
 		else:

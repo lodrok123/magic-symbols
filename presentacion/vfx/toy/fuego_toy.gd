@@ -459,6 +459,21 @@ func soltar(dir: Vector3 = Vector3.ZERO) -> void:
 	_crear_destello()
 
 
+## 7/12 (Pablo, el haz de fuego): la carga se suelta EN SU SITIO con el mismo destello que `soltar` (flare y halo), pero no sale volando: lo que nace
+## es otro toy (el chorro del haz). La bola no llega a verse; la luz y el brillo se apagan y el nodo se borra solo cuando acaba el destello.
+## `r_destello` (m): tamaño del destello, el de la boca del haz; sin él, el de la bola de la carga.
+func estallar_carga(r_destello: float = -1.0) -> void:
+	if _est == EstadoCarga.CANCELANDO:
+		return
+	if _cuerpo != null:
+		_cuerpo.visible = false
+	_quitar_visual_carga(0.12)
+	_crear_destello(r_destello)
+	_c_desde = _c_escala
+	_c_t = 0.0
+	_est = EstadoCarga.CANCELANDO          # se encoge y se borra en T_CANCELAR (0,2 s), justo después del destello (0,18 s): los dos van con el mismo delta
+
+
 func cancelar_carga() -> void:
 	if _est == EstadoCarga.CANCELANDO:
 		return
@@ -584,13 +599,13 @@ func _montar_carga() -> void:
 
 
 ## Destello breve al soltar: flare de ocho puntas (hit22) y halo aditivo, pequeÃ±os para no tapar la bola; no es una luz. Se borra solo (â‰ˆ 0,18 s).
-func _crear_destello() -> void:
+func _crear_destello(r_destello: float = -1.0) -> void:
 	if _destello != null and is_instance_valid(_destello):
 		_destello.queue_free()
 	_destello = null
 	if carga_destello <= 0.01:
 		return
-	var r: float = maxf(semieje_x, semieje_z)
+	var r: float = r_destello if r_destello > 0.0 else maxf(semieje_x, semieje_z)
 	var k: float = r / REF_BOLA.x
 	_destello = Node3D.new()
 	_destello.name = "Destello"

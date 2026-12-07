@@ -225,6 +225,7 @@ func empezar_apuntar() -> void:
 		pj.libro_en_manos(true, 0.25, CastPoints.mano_libro(v), true)
 	_quitar_carga()
 	_carga = _lab.call("_nuevo_toy") as Node3D
+	_lab.call("_aplicar_mandos_carga", _carga)      # 7/12: la misma carga que G (chispas, brillo y destello de los mandos del lab)
 	(_lab.get("_efectos") as Node3D).add_child(_carga)
 	_carga.global_position = mano_libre()
 	if _carga.has_method("empezar_carga"):
@@ -308,6 +309,10 @@ func _nacer() -> void:
 		_lab.set("ultimo_efecto", _carga)
 		_carga = null
 		return
+	if fam == "haz" and _carga != null and is_instance_valid(_carga) and _carga.has_method("estallar_carga"):
+		_carga.global_position = p
+		_carga.call("estallar_carga", clampf((FIGURA["haz"][1] as Vector3).z * FuegoToy.HAZ_ABRE, 0.2, 0.5))      # 7/12: como en el juego (VfxToyJuego._estallar_carga_haz): la carga se suelta con su destello y de ahí sale el chorro
+		_carga = null
 	_quitar_carga()
 	var f: Array = FIGURA[fam]
 	var s: Vector3 = f[1]
@@ -315,6 +320,9 @@ func _nacer() -> void:
 	if not e.has_method("definir"):
 		e.queue_free()
 		return
+	var pie_y: float = _pj().global_position.y
+	if fam == "haz":
+		s.y = maxf(p.y - pie_y, 0.4)                   # 7/12: como VfxToyJuego._haz: el toy en el suelo y el eje del chorro a la altura del cast point (antes salía por encima de la cabeza)
 	e.call("definir", int(f[0]), s.x, s.y, s.z, false)
 	efectos.add_child(e)
 	# Lo que sale de la mano (haz, onda) nace en el cast point; lo que se planta (zona, pilar, muro, barrera) en el DESTINO, una casilla delante, como
@@ -322,8 +330,8 @@ func _nacer() -> void:
 	var destino: Vector3 = destino_figura()
 	match fam:
 		"haz":
-			e.global_position = p
-			e.look_at(p + dir, Vector3.UP)
+			e.global_position = Vector3(p.x, pie_y, p.z)
+			e.look_at(e.global_position + Vector3(dir.x, 0.0, dir.z), Vector3.UP)
 		"onda":
 			e.global_position = Vector3(p.x, destino.y, p.z)
 			e.look_at(e.global_position + dir, Vector3.UP)

@@ -53,6 +53,7 @@ var _carga_el: String = ""
 var _carga_apuntando: bool = false            ## 7/12: la carga es la del apuntado y aún no se ha soltado (sigue a la mano, sin reloj de pérdida)
 var _carga_heredada: bool = false             ## 7/12: la carga viene del apuntado y el conjuro ya empezó: la fase «forma» no la rehace
 var cargas_al_apuntar: int = 0                ## 7/12: cargas empezadas al apuntar (pruebas)
+var cargas_estalladas: int = 0                ## 7/12: cargas de fuego soltadas con destello en la boca de un haz (pruebas)
 var _sigue: Array = []                        ## [{toy: WeakRef, hv: WeakRef | null, ruta: Array, t: float}]
 var _con_luz: Dictionary = {}                 ## lanzamientos (Linaje) que ya tienen un toy con luz: las copias de ᚠ no suman luces
 var _columnas: Array = []                     ## R4: [{toy: WeakRef, ini: ms, nace, t0, t}]: los pilares que crecen de abajo arriba (se escala su Y con el crecimiento lógico)
@@ -382,6 +383,20 @@ func _retirar_carga() -> void:
 	_carga_heredada = false
 
 
+## 7/12 (Pablo, vídeo del lab): al nacer un haz de FUEGO la carga de la mano no se encoge sin más: se suelta en la boca del haz con el mismo destello
+## que la bola al salir (FuegoToy.estallar_carga), y de ahí sale el chorro. Los demás elementos (o una carga de otro elemento) se retiran como siempre.
+func _estallar_carga_haz(elemento: String, boca: Vector3, r_boca: float) -> void:
+	if elemento == "fuego" and _carga != null and is_instance_valid(_carga) and _carga_el == elemento and _carga.has_method("estallar_carga"):
+		var t: Node3D = _carga
+		_carga = null
+		_retirar_carga()
+		t.global_position = boca
+		t.call("estallar_carga", r_boca)
+		cargas_estalladas += 1
+		return
+	_retirar_carga()
+
+
 func _tomar_carga(elemento: String) -> Node3D:
 	if _carga != null and is_instance_valid(_carga) and _carga_el == elemento:
 		var t: Node3D = _carga
@@ -589,7 +604,11 @@ func _en_hechizo(_estado: String, elemento: String, g: Dictionary, origen: Vecto
 	var hv: HechizoVivo = _ultimo_hv.get_ref() as HechizoVivo if _ultimo_hv != null else null
 	if hv == null or not is_instance_valid(hv) or hv.h == null:
 		return                                     # sin el Hechizo no hay figura (la señal no lo trae): se queda sin dibujo, no se inventa
-	_retirar_carga()                               # la carga de la mano se apaga: lo que nace lo dibujan los toys de abajo
+	if g.has("haz"):
+		var r_boca: float = clampf(Hechizo.HAZ_ANCHO * Terreno3D.casilla * 0.5 * HazGas.escala_de(hv.h) * FuegoToy.HAZ_ABRE, 0.2, 0.5)      # el radio del chorro (FuegoToy._haz), con tope
+		_estallar_carga_haz(elemento, (g["haz"] as Dictionary).get("desde", origen) as Vector3, r_boca)
+	else:
+		_retirar_carga()                           # la carga de la mano se apaga: lo que nace lo dibujan los toys de abajo
 	if _vivos >= MAX_VIVOS:
 		return
 	var vida: float = clampf(maxf(float(g.get("vida_total", 0.0)), float(g.get("persiste", 0.0))), VIDA_MIN, VIDA_MAX)

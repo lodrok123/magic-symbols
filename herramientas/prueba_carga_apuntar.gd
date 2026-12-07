@@ -4,6 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   A  entrar a apuntar con elemento + flecha crea UN toy cargando, en la mano, que se llena en CARGA_APUNTAR_S s reales (el apuntado va a cámara lenta) y respira lleno
 ##   B  al soltar el conjuro NO crea otra carga: la misma bola sale volando (soltar) y no se crea otro toy
 ##   C  cancelar el apuntado la apaga (se encoge y se libera)
+##   E  haz de fuego (fuego + ᛁ horizontal): al nacer el haz la carga se suelta con su destello en la boca del haz (FuegoToy.estallar_carga) y se borra
 ##   D  hielo (fuera de la lista): no carga al apuntar y carga como antes en la fase «forma»
 ##   godot --headless --path . --script res://herramientas/prueba_carga_apuntar.gd
 
@@ -25,6 +26,30 @@ func _escenario() -> void:
 	for el in ELEMENTOS:
 		_ok("0 %s: lo dibuja el toy" % el, VfxToyJuego.usa_toy(String(el)) and not VfxToyJuego.usa_cast_propio(String(el)))
 		await _un_elemento(String(el))
+
+	# --- E · haz de fuego (7/12, vídeo de Pablo): la carga del apuntado se suelta con su destello en la boca del haz, no se encoge sin más ni sale volando ---
+	await _esperar_cooldown()
+	var est0: int = tj.cargas_estalladas
+	_preparar("fuego", "linea_x")
+	lanzador.cast_page(0)
+	await avanzar(2)
+	var th: Node3D = tj._carga
+	_ok("E haz de fuego: apuntando hay carga en la mano", th != null and bool(th.call("esta_cargando")))
+	await avanzar_s(0.6)
+	var datos_h: Dictionary = lanzador._preparado
+	lanzador._salir_modo(true)
+	lanzador._preparado = {}
+	lanzador.lanzar_ahora(datos_h, jugador.position, Vector3.RIGHT, true)
+	var tz: float = 0.0
+	var visto_destello: bool = false
+	while tj.cargas_estalladas == est0 and tz < 3.0:
+		tz += await avanzar_s(0.02)
+	if th != null and is_instance_valid(th):
+		visto_destello = th.get_node_or_null("Destello") != null
+	_ok("E haz de fuego: al nacer el haz la carga ESTALLA (destello) en vez de encogerse", tj.cargas_estalladas == est0 + 1 and visto_destello and not bool(th.get("proyectil")), "estalladas %d · destello %s" % [tj.cargas_estalladas - est0, visto_destello])
+	await avanzar_s(0.6)
+	_ok("E haz de fuego: luego se borra sola", th == null or not is_instance_valid(th))
+	await avanzar_s(1.5)
 
 	# --- D · hielo: como antes ---
 	await _esperar_cooldown()
@@ -101,11 +126,11 @@ func _un_elemento(el: String) -> void:
 	_ok("C %s: al cancelar la carga se apaga y se libera" % el, tj._carga == null and (tc == null or not is_instance_valid(tc)))
 
 
-func _preparar(elemento: String) -> void:
+func _preparar(elemento: String, sigilo: String = "flecha") -> void:
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element(elemento)
-	lanzador.place_sigil("flecha")
+	lanzador.place_sigil(sigilo)
 	jugador.tinta.actual = 100.0
 	lanzador.cooldown_left[0] = 0.0
 

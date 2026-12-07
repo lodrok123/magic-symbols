@@ -33,6 +33,12 @@ func _correr() -> void:
 	const Modo = preload("res://laboratorios/lab_cast_points_vfx.gd")
 	var m: Node = Modo.poner(_lab)
 	await _seg(0.5)
+	if a.size() > 1 and a[1] == "haz":
+		await _rafaga_haz(m)
+		_guardar_hoja()
+		print("CAPTURAS en " + _dir)
+		quit()
+		return
 	for i in CastPoints.FAMILIAS.size():
 		var fam: String = String(CastPoints.FAMILIAS[i])
 		m.call("elegir", i)
@@ -62,6 +68,32 @@ func _correr() -> void:
 	_guardar_hoja()
 	print("CAPTURAS en " + _dir)
 	quit()
+
+
+## 7/12 (con «haz» de segundo argumento): el haz de fuego de cerca, a cámara lenta ×0,25: la carga en la mano, el gesto y una ráfaga del nacer (destello y chorro).
+func _rafaga_haz(m: Node) -> void:
+	m.call("elegir", CastPoints.FAMILIAS.find("haz"))
+	_lab.set("_orb_dist", 2.4)
+	m.call("empezar_apuntar")
+	await _seg(1.3)
+	_foto("haz_0_apuntando")
+	Engine.time_scale = 0.25
+	m.set("ultimo", {})
+	m.call("soltar_apuntar")
+	var n: int = 0
+	var t: float = 0.0
+	while (m.get("ultimo") as Dictionary).is_empty() and t < 30.0:
+		await process_frame
+		t += 1.0 / 60.0
+		if n == 0 and t > 0.6:
+			_foto("haz_1_gesto")
+			n = 1
+	Engine.time_scale = 0.1                  # el destello dura 0,18 s: a ×0,1 son casi 2 s reales
+	for k in 8:
+		_foto("haz_%d_nace_%d" % [2 + k, k])
+		await _seg(0.15)
+	Engine.time_scale = 1.0
+	await _seg(1.0)
 
 
 func _foto(nombre: String) -> void:
