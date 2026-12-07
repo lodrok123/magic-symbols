@@ -635,7 +635,11 @@ func ctrl_accion() -> void:
 	var n: int = Controles.ACCIONES.size()
 	if ctrl_fila < n:
 		capturando = true
-		aviso_controles = "Pulsa la tecla nueva para «%s» (Esc cancela)" % Controles.texto(String(Controles.ACCIONES[ctrl_fila]["id"]))
+		var id_c: String = String(Controles.ACCIONES[ctrl_fila]["id"])
+		if Controles.admite_raton(id_c):          # 7/12: la guardia admite también un botón de ratón
+			aviso_controles = "Pulsa la tecla o el botón del ratón nuevo para «%s» (Esc cancela)" % Controles.texto(id_c)
+		else:
+			aviso_controles = "Pulsa la tecla nueva para «%s» (Esc cancela)" % Controles.texto(id_c)
 		Sfx.play_ui("ui_tick")
 	elif ctrl_fila == n:
 		Controles.restaurar()
@@ -670,6 +674,33 @@ func ctrl_asignar(codigo: int) -> void:
 		Sfx.play_ui("ui_equipar")
 		aviso_controles = "%s: %s" % [Controles.texto(id), Controles.nombre_tecla(codigo)]
 	_refrescar_controles()
+
+
+## 7/12: llega un botón de ratón mientras se espera la tecla de `ctrl_fila`. Solo lo toman las acciones que admiten ratón (la guardia); el izquierdo y la rueda no se pueden usar.
+## Devuelve true si el botón se ha tomado (asignado o rechazado con aviso); false si esta acción no admite ratón (el clic sigue su camino, como antes).
+func ctrl_asignar_raton(boton: int) -> bool:
+	var n: int = Controles.ACCIONES.size()
+	if ctrl_fila >= n:
+		return false
+	var id: String = String(Controles.ACCIONES[ctrl_fila]["id"])
+	if not Controles.admite_raton(id) or (boton >= MOUSE_BUTTON_WHEEL_UP and boton <= MOUSE_BUTTON_WHEEL_RIGHT):
+		return false                              # la rueda sigue moviendo la lista
+	var r: Dictionary = Controles.remapear_raton(id, boton)
+	if not bool(r["ok"]):
+		Sfx.play_ui("no_puedes_ui")
+		aviso_controles = "Ese botón no se puede usar (el izquierdo lanza). Pulsa otro (Esc cancela)"
+		_refrescar_controles()
+		return true
+	capturando = false
+	guardar_ajustes()
+	if String(r["intercambio"]) != "":
+		Sfx.play_ui("no_puedes_ui")
+		aviso_controles = "«%s» usaba ese botón: se han intercambiado" % Controles.texto(String(r["intercambio"]))
+	else:
+		Sfx.play_ui("ui_equipar")
+		aviso_controles = "%s: %s" % [Controles.texto(id), Controles.nombre_boton(boton)]
+	_refrescar_controles()
+	return true
 
 
 ## Teclas de la pantalla Controles cuando NO se espera una tecla (↑↓ eligen, Enter actúa). Devuelve true si la tecla se tomó.
@@ -857,6 +888,11 @@ func _caja_fila(elegida: bool) -> StyleBoxFlat:
 ## --- Teclado ---
 
 func _input(event: InputEvent) -> void:
+	var mbc := event as InputEventMouseButton
+	if mbc != null and mbc.pressed and abierta and en_controles and capturando:      # 7/12: un botón de ratón para la acción que lo admite (la guardia)
+		if ctrl_asignar_raton(int(mbc.button_index)):
+			get_viewport().set_input_as_handled()
+		return
 	var k := event as InputEventKey
 	if k == null or not k.pressed or k.echo:
 		return

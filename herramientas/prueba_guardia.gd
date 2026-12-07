@@ -11,6 +11,7 @@ extends "res://herramientas/escenario_base.gd"
 ##   7 lo imparable (gólem, aviso MORADO) la atraviesa; el aviso del guerrero es rojo;
 ##   8 ACTIVA = false lo deja como antes; clic derecho: levanta la guardia, y en el modo de apuntar solo cancela el apuntado.
 ##   11 INFUSIÓN con objetos (5/12): G con la guardia levantada gasta 1 lanzable (bomba_resina, tarro_baba, bomba_humo, odre_rocio), lo da 8 s, aplica su efecto al que pega, se sustituye, no gasta los que no tienen infusión.
+##   12 INFUSIÓN y flechas (7/12): con resina la flecha rebota ardiendo y prende el seto donde cae; con odre la flecha ardiendo se apaga en vapor (con controles sin infusión).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_guardia.gd
 
 const CASILLA_G := Vector2i(14, 11)             ## el guerrero, el gólem y el arquero a 6 u: el sur de la arena, lejos de la caja (8,10) y del Mouro (6,7)
@@ -144,6 +145,7 @@ func _escenario() -> void:
 	await _caso_raton()
 	await _caso_bloqueos()
 	await _caso_infusion()
+	await _caso_infusion_flechas()
 	print("VALORES: AGUANTE_MAX %.0f · GASTO_SOSTENER %.1f · RECUPERA %.1f · ESPERA_RECUPERA %.1f · MIN_LEVANTAR %.0f · VEL_MULT %.2f · EMPUJE_MULT %.2f · RADIO %.2f→%.2f · ATURDIDA_S %.1f · AGUANTE_TRAS_ROTURA %.0f · VENTANA_PERFECTA %.2f · ENFRIA_PERFECTA %.1f · TINTA_PERFECTA %.0f · ATURDE_PERFECTA %.1f" % [
 		Guardia.AGUANTE_MAX, Guardia.GASTO_SOSTENER, Guardia.RECUPERA, Guardia.ESPERA_RECUPERA, Guardia.MIN_LEVANTAR, Guardia.VEL_MULT, Guardia.EMPUJE_MULT,
 		Guardia.RADIO, Guardia.RADIO_MIN, Guardia.ATURDIDA_S, Guardia.AGUANTE_TRAS_ROTURA, Guardia.VENTANA_PERFECTA, Guardia.ENFRIA_PERFECTA, Guardia.TINTA_PERFECTA, Guardia.ATURDE_PERFECTA])
@@ -957,3 +959,121 @@ func _caso_infusion() -> void:
 	_gd.reiniciar()
 	_ok("11 `reiniciar()` (al morir) quita la infusión", _gd.infusion == "" and _gd.t_infusion == 0.0)
 	await _bajar()
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  12 · infusión y flechas (7/12): resina = la flecha rebota ARDIENDO y prende al caer; odre = la flecha ardiendo se APAGA en vapor
+# ---------------------------------------------------------------------------------------------------------------------
+
+## La flecha que acaba de soltar `g` (la última del mundo que sigue volando).
+func _flecha_de(g: Combate3D) -> Node3D:
+	var ult: Node3D = null
+	for n in (g.mundo as Node).get_children():
+		if n is Node3D and n.has_meta("flecha_goblin") and not n.has_meta("parada") and not n.has_meta("vuelta"):
+			ult = n as Node3D
+	return ult
+
+
+## Un arquero a 6 u dispara a la jugadora con la guardia alzada (fuera de la ventana perfecta) e infundida con `id` ("" = sin infusión). `arde` = la flecha sale ardiendo (como si cruzara un brasero:
+## `Combate3D._encender_flecha`). `setos` = al pararla se ponen dos setos inflamables en los dos sitios donde puede caer el rebote (Contacto._detener elige el lado al azar).
+func _flecha_contra_guardia(id: String, arde: bool, setos: bool) -> Dictionary:
+	var res: Dictionary = {"ok": false, "inf": "", "visto": false, "acc": "", "ardiendo_al_parar": false, "vapor": false, "vida_intacta": false, "setos_ardiendo": 0, "paradas": 0,
+		"flechas_ardiendo": 0, "apagados": 0, "prendidos": 0}
+	await _reset()
+	var g: Combate3D = _arquero(6.0)
+	if g == null:
+		return res
+	await avanzar(3)
+	if id != "":
+		_dar(id, 1)
+	await _alzar()
+	await avanzar_s(0.5)
+	if id != "":
+		await _pulsar_g()
+	res["inf"] = _gd.infusion
+	var v0: float = _j.vida
+	var fa0: int = _gd.flechas_ardiendo
+	var ap0: int = _gd.apagados
+	var pr0: int = _gd.prendidos_caida
+	g._soltar_flecha()
+	var f: Node3D = _flecha_de(g)
+	if f == null:
+		_quitar(g)
+		return res
+	res["ok"] = true
+	if arde:
+		g._encender_flecha(f)
+	var puestos: Array = []
+	var t0: float = reloj.t
+	while reloj.t - t0 < 2.0:
+		await avanzar(1)
+		if not is_instance_valid(f):
+			break
+		if f.has_meta("parada"):
+			res["visto"] = true
+			res["acc"] = String(f.get_meta("contacto", ""))
+			res["ardiendo_al_parar"] = f.has_meta("ardiendo")
+			res["vapor"] = (_j.mundo as Node).find_child("VaporReaccion", false, false) != null
+			if setos:
+				var ida: Vector3 = _j.global_position - g.global_position
+				ida.y = 0.0
+				ida = ida.normalized()
+				var lado: Vector3 = Vector3(-ida.z, 0.0, ida.x)
+				var fx: Vfx3D = maqueta.get("_fx") as Vfx3D
+				for s in [-1.0, 1.0]:
+					var q: Vector3 = f.global_position + (-ida * 0.5 + lado * s).normalized() * 1.1
+					var c: Vector2i = Terreno3D.celda_de(q)
+					var seto := Reactivo3D.new()
+					seto.name = "SetoPruebaCaida"
+					seto.preparar("seto", c, "", fx, null)
+					seto.position = Vector3(q.x, Terreno3D.y_pies(c), q.z)
+					maqueta.add_child(seto)
+					puestos.append(seto)
+			break
+	# La flecha que se ve rebotar: con la guardia ardiente es una copia (meta «rebote»); ¿llega al suelo ardiendo?
+	var y0: float = f.global_position.y if is_instance_valid(f) else 0.0
+	var reb: Node3D = (f.get_meta("rebote") as Node3D) if (is_instance_valid(f) and f.has_meta("rebote")) else null
+	res["copia"] = reb != null and is_instance_valid(reb) and reb.visible and not f.visible
+	res["copia_ardiendo"] = reb != null and is_instance_valid(reb) and reb.has_meta("ardiendo")
+	await avanzar_s(Contacto.T_CAIDA + 0.1)
+	res["copia_en_suelo"] = reb != null and is_instance_valid(reb) and reb.global_position.y < y0 - 0.3 and reb.has_meta("ardiendo")
+	await avanzar_s(0.7)
+	for s in puestos:
+		if is_instance_valid(s) and (s as Reactivo3D).estado == Reactivo3D.EstadoObj.ARDIENDO:
+			res["setos_ardiendo"] = int(res["setos_ardiendo"]) + 1
+	res["vida_intacta"] = _j.vida == v0
+	res["paradas"] = _gd.paradas
+	res["flechas_ardiendo"] = _gd.flechas_ardiendo - fa0
+	res["apagados"] = _gd.apagados - ap0
+	res["prendidos"] = _gd.prendidos_caida - pr0
+	for s in puestos:
+		if is_instance_valid(s):
+			(s as Node).queue_free()
+	await _bajar()
+	_quitar(g)
+	await avanzar(3)
+	return res
+
+
+func _caso_infusion_flechas() -> void:
+	# 12a · resina: la flecha que rebota sale ARDIENDO y prende lo inflamable donde cae
+	var a: Dictionary = await _flecha_contra_guardia("bomba_resina", false, true)
+	_ok("12a (preparación) guardia ardiente y flecha disparada", bool(a["ok"]) and String(a["inf"]) == "ardiente", str(a))
+	_ok("12a resina: la flecha rebota (contacto «%s») sin daño y la guardia la cuenta como parada" % String(a["acc"]), bool(a["visto"]) and String(a["acc"]) == "rebota" and bool(a["vida_intacta"]) and int(a["paradas"]) == 1, str(a))
+	_ok("12a resina: la flecha rebotada sale ARDIENDO (marca «ardiendo»; flechas_ardiendo +%d)" % int(a["flechas_ardiendo"]), bool(a["ardiendo_al_parar"]) and int(a["flechas_ardiendo"]) == 1 and bool(a.get("copia_ardiendo", false)), str(a))
+	_ok("12a resina: la que se ve es la copia que rebota (la original queda oculta) y llega al suelo ardiendo", bool(a.get("copia", false)) and bool(a.get("copia_en_suelo", false)), str(a))
+	_ok("12a resina: al caer prende el seto donde cae (%d de 2 setos ardiendo; prendidos +%d)" % [int(a["setos_ardiendo"]), int(a["prendidos"])], int(a["setos_ardiendo"]) >= 1 and int(a["prendidos"]) >= 1, str(a))
+	# control: sin infusión la misma flecha rebota apagada y no prende nada
+	var a0: Dictionary = await _flecha_contra_guardia("", false, true)
+	_ok("12a control: sin infusión rebota SIN arder y no prende los setos (%d ardiendo)" % int(a0["setos_ardiendo"]), bool(a0["visto"]) and String(a0["acc"]) == "rebota" and not bool(a0["ardiendo_al_parar"]) and int(a0["setos_ardiendo"]) == 0 and int(a0["flechas_ardiendo"]) == 0, str(a0))
+	# 12b · odre: la flecha ARDIENDO que para se apaga en vapor
+	var b: Dictionary = await _flecha_contra_guardia("odre_rocio", true, false)
+	_ok("12b (preparación) guardia húmeda y flecha ardiendo disparada", bool(b["ok"]) and String(b["inf"]) == "humeda", str(b))
+	_ok("12b odre: la flecha ardiendo se APAGA (contacto «%s», sin la marca «ardiendo»; apagados +%d)" % [String(b["acc"]), int(b["apagados"])], bool(b["visto"]) and String(b["acc"]) == "apaga" and not bool(b["ardiendo_al_parar"]) and int(b["apagados"]) == 1, str(b))
+	_ok("12b odre: suelta vapor (VaporReaccion en el mundo) y la jugadora no recibe daño", bool(b["vapor"]) and bool(b["vida_intacta"]) and int(b["paradas"]) == 1, str(b))
+	# control: sin infusión la flecha ardiendo rebota y sigue ardiendo, sin vapor
+	var b0: Dictionary = await _flecha_contra_guardia("", true, false)
+	_ok("12b control: sin infusión la flecha ardiendo rebota y SIGUE ardiendo, sin vapor", bool(b0["visto"]) and String(b0["acc"]) == "rebota" and bool(b0["ardiendo_al_parar"]) and not bool(b0["vapor"]) and int(b0["apagados"]) == 0, str(b0))
+	# el odre no apaga lo que no arde: una flecha normal rebota como siempre
+	var b1: Dictionary = await _flecha_contra_guardia("odre_rocio", false, false)
+	_ok("12b odre con una flecha normal: rebota como siempre (no hay nada que apagar)", bool(b1["visto"]) and String(b1["acc"]) == "rebota" and int(b1["apagados"]) == 0, str(b1))

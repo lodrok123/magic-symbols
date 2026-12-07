@@ -17,6 +17,7 @@ extends RefCounted
 ##   · INFUSIÓN (5/12, Pablo): con la guardia LEVANTADA, la tecla de lanzar objeto (G) no lanza: GASTA una unidad del lanzable elegido en la rueda y le da su propiedad a la guardia durante INFUSION_S s
 ##     (tabla INFUSIONES; sigue aunque se baje y se vuelva a subir; una sola a la vez, la nueva sustituye). Efecto sobre quien pega cuerpo a cuerpo contra una guardia que PARA (o es perfecta):
 ##     ardiente = lo quema, pegajosa = lo ralentiza, húmeda = lo moja; velada = suelta humo y los de alrededor pierden de vista a la jugadora VELO_S s. Diario: guardia_infusion {objeto, efecto}.
+##     7/12, sobre las flechas que para: ardiente = la flecha rebota ARDIENDO (y prende lo que toca al caer); húmeda = la flecha ardiendo se APAGA en vapor (acción «apaga» de Contacto).
 ## Lo crea `Jugador3D._process` la primera vez y lo avanza cada fotograma con `paso(delta)`. Con `ACTIVA` = false el juego queda como antes. Diario: guardia_sube, guardia_baja, guardia_para, guardia_perfecta,
 ## guardia_rota, guardia_atravesada (y guardia_devuelve cuando una flecha vuelve a su tirador).
 
@@ -57,6 +58,9 @@ static var HUMEDO_S: float = 6.0                    ## s de `mojado` al que pega
 static var VELO_S: float = 2.0                      ## s que los enemigos pierden de vista a la jugadora al parar un golpe con la guardia VELADA
 static var VELO_RADIO_CASILLAS: float = 2.0         ## casillas de alrededor de la jugadora a las que llega ese humo
 static var DURA_HUMO_S: float = 1.2                 ## s que se ve la nube de humo de la guardia velada
+static var RADIO_PRENDE_CAIDA: float = 0.3          ## 7/12: lo que prende la flecha que rebota ARDIENDO (resina) al caer al suelo (u)
+static var ESC_VAPOR_APAGA: float = 0.6             ## 7/12: tamaño del vapor con que la guardia HÚMEDA (odre) apaga un proyectil de fuego
+static var COLOR_FLECHA_APAGADA: Color = Color(0.22, 0.2, 0.19)      ## 7/12: la flecha ardiendo apagada por el odre queda tiznada
 ## ---- Sonidos (6/12, revisión SFX de Pablo) ----
 static var SONIDO_SUBE: String = "guardia_sube"           ## P01 A: al levantarla
 static var SONIDO_BAJA: String = "guardia_baja"           ## P01 A: al retirarla (no al romperse, morir ni apagarse: ver SIN_SONIDO_AL_BAJAR)
@@ -99,6 +103,9 @@ var infusion_objeto: String = ""                    ## el lanzable que se gastó
 var t_infusion: float = 0.0                         ## s que le quedan
 var infusiones: int = 0                             ## cuántas se han puesto (para las pruebas)
 var efectos_infusion: int = 0                       ## cuántas veces la infusión ha actuado sobre un golpe parado
+var flechas_ardiendo: int = 0                       ## 7/12: flechas que han salido rebotadas ardiendo (resina)
+var prendidos_caida: int = 0                        ## 7/12: reactivos que han prendido esas flechas al caer
+var apagados: int = 0                               ## 7/12: proyectiles de fuego apagados por la guardia húmeda (odre)
 var _cupula: MeshInstance3D = null
 var _mat: ShaderMaterial = null
 var _t_visual: float = 0.0
@@ -428,7 +435,83 @@ func proyectil(flecha: Node3D, p: Vector3, anterior: Vector3, dano: float) -> St
 	if r == R_PERFECTA and tirador != null and flecha != null:
 		_devolver(flecha, p, tirador)
 		return "devuelve"
+	# 7/12 (flecos de la guardia): la infusión también toca la flecha que para (no si la rompió).
+	if flecha != null and (r == R_PARADA or r == R_PERFECTA):
+		if infusion == "humeda" and flecha.has_meta("ardiendo"):
+			_apagar_flecha(flecha, p)
+			return "apaga"                              # Contacto._detener(«apaga»): le quita la marca y cae al suelo, sin fuego
+		if infusion == "ardiente" and not flecha.has_meta("ardiendo") and j != null and j.mundo != null and j.mundo.is_inside_tree():
+			_rebote_ardiendo(flecha, p, anterior)       # sale rebotada ARDIENDO
 	return "rebota"
+
+
+## 7/12: guardia ARDIENTE (resina): la flecha que rebota sale ardiendo y, al caer, prende lo inflamable que toca.
+## El rebote lo hace una COPIA de la flecha (la original la libera su tirador al acabar su vuelo, `Combate3D._flecha_llega`, y cortaría la caída): la original queda parada,
+## oculta y con la marca «ardiendo»; la copia (meta «rebote» de la original) hace el rebote de siempre (`Contacto._detener`, «rebota») ya ardiendo. `Contacto.flecha_en` no vuelve a detener la original.
+func _rebote_ardiendo(flecha: Node3D, p: Vector3, anterior: Vector3) -> void:
+	var copia: Node3D = flecha.duplicate() as Node3D
+	for m in copia.get_meta_list():
+		copia.remove_meta(m)
+	copia.name = "FlechaRebotada"
+	j.mundo.add_child(copia)
+	copia.global_transform = flecha.global_transform
+	_arder_flecha(copia)
+	flecha.set_meta("ardiendo", true)
+	flecha.set_meta("parada", true)
+	flecha.set_meta("contacto", "rebota")
+	flecha.set_meta("rebote", copia)
+	flecha.visible = false
+	Contacto._detener(copia, "rebota", p, anterior, j.mundo)
+
+
+## La flecha queda ardiendo: el mismo estado que la que cruza una llama (`Combate3D._encender_flecha`: marca «ardiendo», naranja con brillo).
+## Al caer al suelo tras el rebote prende lo inflamable que toca (como `Combate3D._prender_en` al impactar).
+func _arder_flecha(flecha: Node3D) -> void:
+	flecha.set_meta("ardiendo", true)
+	flecha.set_meta("ardiendo_guardia", true)
+	var mallas: Array[Node] = flecha.find_children("*", "MeshInstance3D", true, false)
+	if flecha is MeshInstance3D:
+		mallas.append(flecha)
+	for n in mallas:
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Combate3D.COLOR_FLECHA_ARDIENDO
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.emission_enabled = true
+		m.emission = Combate3D.COLOR_FLECHA_ARDIENDO
+		m.emission_energy_multiplier = 2.0
+		(n as MeshInstance3D).material_override = m
+	efectos_infusion += 1
+	flechas_ardiendo += 1
+	PlayLog.event("guardia_infusion_actua", {"efecto": infusion, "flecha": "ardiendo"})
+	if flecha.is_inside_tree():
+		var tw: Tween = flecha.create_tween()
+		tw.tween_interval(Contacto.T_CAIDA + 0.05)          # ya en el suelo (la flecha se queda ahí 0,4 s más antes de liberarse)
+		tw.tween_callback(_prender_donde_cae.bind(flecha))
+
+
+## La flecha rebotada y ardiendo llega al suelo: prende los reactivos inflamables que toca.
+func _prender_donde_cae(flecha: Node3D) -> void:
+	if not is_instance_valid(flecha) or not flecha.is_inside_tree() or not flecha.has_meta("ardiendo"):
+		return
+	var p: Vector3 = flecha.global_position
+	for n in flecha.get_tree().get_nodes_in_group(Reactivo3D.GRUPO_REACTIVO):
+		if is_instance_valid(n) and n is Reactivo3D and (n as Reactivo3D).can_burn() and (n as Reactivo3D).toca_punto(p, RADIO_PRENDE_CAIDA):
+			(n as Reactivo3D).ignite(p)
+			prendidos_caida += 1
+
+
+## 7/12: guardia HÚMEDA (odre): el proyectil de fuego que para se APAGA en vapor (el de agua sobre fuego, `VfxReaccion3D.apagar_vapor`) con su siseo, en vez de su impacto de fuego.
+func _apagar_flecha(flecha: Node3D, p: Vector3) -> void:
+	for n in flecha.find_children("*", "MeshInstance3D", true, false):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = COLOR_FLECHA_APAGADA                # tiznada: ya no brilla
+		(n as MeshInstance3D).material_override = m
+	efectos_infusion += 1
+	apagados += 1
+	PlayLog.event("guardia_infusion_actua", {"efecto": infusion, "flecha": "apagada"})
+	if j != null and j.mundo != null and j.mundo.is_inside_tree():
+		VfxReaccion3D.apagar_vapor(j.mundo, p, null, ESC_VAPOR_APAGA)
+		Sfx.play_en(j.mundo, "siseo_apagado", p)
 
 
 ## Un proyectil que no es flecha (la bola del chamán) entra en la cúpula: gasta `dano` (o es perfecta). Devuelve true si lo paró (siempre que haya guardia levantada).

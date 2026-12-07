@@ -4,6 +4,7 @@ extends RefCounted
 ## B1 (tercera tanda, 2/11): las teclas del juego como ACCIONES del InputMap (definidas en project.godot [input]) y su remapeo.
 ## El código de juego pregunta por la acción (`event.is_action("mochila")`, `Input.is_action_pressed("correr")`), no por la tecla; así el menú Controles puede cambiarlas.
 ## Las teclas de depuración y laboratorio (F1-F12, laboratorios/, herramientas/) siguen con `KEY_` y NO están aquí. Ratón: apuntar (clic derecho) y lanzar (clic izquierdo) no se remapean.
+## 7/12: la guardia (única acción con «raton») admite además un botón de ratón en el remapeo (`remapear_raton`): derecho, central o laterales; se guarda en «guardia_raton».
 ## Las acciones FIJAS existen en el InputMap pero no se listan ni se remapean: `pausa` (Escape cancela y cierra en todas partes) y `pestana_anterior/siguiente` (Q/E dentro de la mochila).
 ## Remapeo: una acción con dos teclas de fábrica (mover: WASD y flechas) conserva la segunda; elegir una tecla que ya usa OTRA acción las INTERCAMBIA (la otra recibe la antigua principal).
 ## Guardado: `user://ajustes.cfg` (`MenuPausa.RUTA_AJUSTES`), sección [controles], solo las acciones que difieren de fábrica; `MenuPausa.cargar_ajustes()` lo aplica al arrancar.
@@ -18,7 +19,7 @@ const ACCIONES: Array = [
 	{"id": "saltar", "texto": "Saltar", "teclas": [KEY_SPACE]},
 	{"id": "voltereta", "texto": "Voltereta", "teclas": [KEY_CTRL]},
 	{"id": "golpe", "texto": "Golpe cuerpo a cuerpo", "teclas": [KEY_F]},
-	{"id": "guardia", "texto": "Guardia (mantener)", "teclas": [KEY_C], "raton": [MOUSE_BUTTON_RIGHT]},     # 5/12: «raton» = botones de ratón de fábrica (no se remapean: remapear solo toca las teclas)
+	{"id": "guardia", "texto": "Guardia (mantener)", "teclas": [KEY_C], "raton": [MOUSE_BUTTON_RIGHT]},     # 5/12: «raton» = botones de ratón de fábrica; 7/12: solo las acciones con «raton» admiten un botón en el remapeo (`remapear_raton`)
 	{"id": "interactuar", "texto": "Interactuar", "teclas": [KEY_E]},
 	{"id": "usar_consumible", "texto": "Usar consumible", "teclas": [KEY_Q]},
 	{"id": "cambiar_consumible", "texto": "Cambiar consumible", "teclas": [KEY_R]},
@@ -129,7 +130,62 @@ static func nombre_boton(b: int) -> String:
 		MOUSE_BUTTON_LEFT: return "Clic izq."
 		MOUSE_BUTTON_RIGHT: return "Clic der."
 		MOUSE_BUTTON_MIDDLE: return "Clic central"
+		MOUSE_BUTTON_XBUTTON1: return "Ratón lateral 1"
+		MOUSE_BUTTON_XBUTTON2: return "Ratón lateral 2"
 	return "Ratón %d" % b
+
+
+## 7/12: ¿Admite la acción un botón de ratón en el remapeo? Solo las que llevan «raton» de fábrica (la guardia).
+static func admite_raton(id: String) -> bool:
+	for d in ACCIONES:
+		if String(d["id"]) == id:
+			return d.has("raton")
+	return false
+
+
+## 7/12: ¿Se puede asignar ese botón? No el izquierdo (lanza y apunta) ni la rueda (4-7: son golpes sueltos, no se pueden mantener).
+static func boton_asignable(b: int) -> bool:
+	return b == MOUSE_BUTTON_RIGHT or b == MOUSE_BUTTON_MIDDLE or b == MOUSE_BUTTON_XBUTTON1 or b == MOUSE_BUTTON_XBUTTON2
+
+
+## 7/12: sustituye los botones de ratón de la acción por `botones` (las teclas se quedan como están).
+static func poner_botones(id: String, botones: Array) -> void:
+	if not InputMap.has_action(id):
+		InputMap.add_action(id)
+	for ev in InputMap.action_get_events(id):
+		if ev is InputEventMouseButton:
+			InputMap.action_erase_event(id, ev)
+	for b in botones:
+		var mb := InputEventMouseButton.new()
+		mb.button_index = int(b) as MouseButton
+		mb.pressed = true
+		InputMap.action_add_event(id, mb)
+
+
+## 7/12: pone el botón de ratón `boton` en la acción `id` (sustituye al que tuviera; las teclas no cambian). Si otra acción que admite ratón lo usaba, las intercambia.
+## Devuelve {"ok": bool, "intercambio": id de la otra acción o ""}, como `remapear`. No guarda en disco.
+static func remapear_raton(id: String, boton: int) -> Dictionary:
+	if not ids().has(id) or not admite_raton(id) or not boton_asignable(boton):
+		return {"ok": false, "intercambio": ""}
+	var propios: Array = botones_raton(id)
+	if propios == [boton]:
+		return {"ok": true, "intercambio": ""}
+	var otra: String = ""
+	for d in ACCIONES:
+		var o: String = String(d["id"])
+		if o != id and botones_raton(o).has(boton):
+			otra = o
+			break
+	if otra != "":
+		var suyos: Array = []
+		for b in botones_raton(otra):
+			if int(b) != boton:
+				suyos.append(int(b))
+		if not propios.is_empty() and not suyos.has(int(propios[0])):
+			suyos.append(int(propios[0]))
+		poner_botones(otra, suyos)
+	poner_botones(id, [boton])
+	return {"ok": true, "intercambio": otra}
 
 
 ## ¿Qué acción REMAPEABLE (distinta de `excepto`) usa esa tecla? "" si ninguna.
@@ -195,20 +251,33 @@ static func remapear(id: String, codigo: int) -> Dictionary:
 static func restaurar() -> void:
 	for d in ACCIONES + FIJAS:
 		poner_teclas(String(d["id"]), d["teclas"] as Array)
+		poner_botones(String(d["id"]), botones_de_fabrica(String(d["id"])))      # 7/12: también el botón de ratón remapeado
 
 
-## ¿Difiere la acción de su configuración de fábrica?
+## ¿Difiere la acción de su configuración de fábrica? (teclas o, en las que admiten ratón, el botón)
 static func modificada(id: String) -> bool:
-	return teclas(id) != de_fabrica(id)
+	return teclas(id) != de_fabrica(id) or raton_modificado(id)
 
 
-## Escribe la sección [controles] en `c` (solo lo que difiere de fábrica; borra lo anterior).
+## 7/12: ¿Tiene la acción otros botones de ratón que los de fábrica? Solo cuenta en las que admiten ratón.
+static func raton_modificado(id: String) -> bool:
+	return admite_raton(id) and botones_raton(id) != botones_de_fabrica(id)
+
+
+## Clave del botón de ratón de `id` en la sección [controles] («guardia_raton»).
+static func clave_raton(id: String) -> String:
+	return id + "_raton"
+
+
+## Escribe la sección [controles] en `c` (solo lo que difiere de fábrica; borra lo anterior). 7/12: el botón de ratón va aparte, en «<id>_raton».
 static func escribir(c: ConfigFile) -> void:
 	if c.has_section(SECCION):
 		c.erase_section(SECCION)
 	for id in ids():
-		if modificada(id):
+		if teclas(id) != de_fabrica(id):
 			c.set_value(SECCION, id, teclas(id))
+		if raton_modificado(id):
+			c.set_value(SECCION, clave_raton(id), botones_raton(id))
 
 
 ## Aplica la sección [controles] de `c` (si la hay). Ignora lo que no sea una lista de teclas asignables.
@@ -217,6 +286,15 @@ static func leer(c: ConfigFile) -> void:
 	if not c.has_section(SECCION):
 		return
 	for id in ids():
+		if admite_raton(id) and c.has_section_key(SECCION, clave_raton(id)):         # 7/12: el botón de ratón remapeado (solo botones asignables)
+			var vr: Variant = c.get_value(SECCION, clave_raton(id))
+			var botones: Array = []
+			if vr is Array:
+				for x in (vr as Array):
+					if (x is int) and boton_asignable(int(x)) and not botones.has(int(x)):
+						botones.append(int(x))
+			if not botones.is_empty():
+				poner_botones(id, botones)
 		if not c.has_section_key(SECCION, id):
 			continue
 		var v: Variant = c.get_value(SECCION, id)

@@ -176,6 +176,49 @@ func _sin_escena() -> void:
 	Controles.restaurar()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(AJUSTES))
 
+	# --- 8b · 7/12: la guardia admite un botón de ratón en el remapeo, y se guarda y se carga ---
+	_ok("8b de fábrica la guardia es C y clic derecho, y no cuenta como modificada", Controles.teclas("guardia") == [KEY_C] and Controles.botones_raton("guardia") == [MOUSE_BUTTON_RIGHT] and not Controles.modificada("guardia"))
+	r = Controles.remapear_raton("guardia", MOUSE_BUTTON_MIDDLE)
+	_ok("8b remapear_raton(guardia, central) vale y no intercambia", bool(r["ok"]) and String(r["intercambio"]) == "")
+	_ok("8b guardia = C + clic central (la tecla se queda)", Controles.teclas("guardia") == [KEY_C] and Controles.botones_raton("guardia") == [MOUSE_BUTTON_MIDDLE], "%s %s" % [str(Controles.teclas("guardia")), str(Controles.botones_raton("guardia"))])
+	_ok("8b el clic central casa con «guardia» y el derecho ya no", _boton(MOUSE_BUTTON_MIDDLE).is_action("guardia") and not _boton(MOUSE_BUTTON_RIGHT).is_action("guardia") and _ev(KEY_C).is_action("guardia"))
+	_ok("8b la guardia cuenta como modificada y el texto dice «C / Clic central»", Controles.modificada("guardia") and Controles.texto_teclas("guardia") == "C / Clic central", Controles.texto_teclas("guardia"))
+	_ok("8b guardar escribe guardia_raton = [central] y no las teclas (no han cambiado)", MenuPausa.guardar_ajustes() and _cfg().get_value("controles", "guardia_raton", []) == [MOUSE_BUTTON_MIDDLE] and not _cfg().has_section_key("controles", "guardia"),
+		str(_cfg().get_section_keys("controles")) if _cfg().has_section("controles") else "sin [controles]")
+	Controles.poner_botones("guardia", [MOUSE_BUTTON_RIGHT])          # «arranque nuevo»
+	_ok("8b cargar_ajustes() recupera el clic central", MenuPausa.cargar_ajustes() and Controles.botones_raton("guardia") == [MOUSE_BUTTON_MIDDLE] and Controles.teclas("guardia") == [KEY_C])
+	r = Controles.remapear("guardia", KEY_V)
+	_ok("8b remapear la TECLA de la guardia (V) conserva el botón remapeado", bool(r["ok"]) and Controles.teclas("guardia") == [KEY_V] and Controles.botones_raton("guardia") == [MOUSE_BUTTON_MIDDLE])
+	MenuPausa.guardar_ajustes()
+	Controles.restaurar()
+	MenuPausa.cargar_ajustes()
+	_ok("8b tecla y botón se guardan y se cargan juntos (V + central)", Controles.teclas("guardia") == [KEY_V] and Controles.botones_raton("guardia") == [MOUSE_BUTTON_MIDDLE])
+	var no_vale_b: bool = true
+	for b in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_NONE]:
+		if bool(Controles.remapear_raton("guardia", b)["ok"]):
+			no_vale_b = false
+	_ok("8b el clic izquierdo (lanza) y la rueda no se pueden asignar (sigue el central)", no_vale_b and Controles.botones_raton("guardia") == [MOUSE_BUTTON_MIDDLE])
+	_ok("8b una acción sin ratón (golpe) no admite botón", not bool(Controles.remapear_raton("golpe", MOUSE_BUTTON_MIDDLE)["ok"]) and Controles.botones_raton("golpe").is_empty())
+	_ok("8b los laterales sí valen", bool(Controles.remapear_raton("guardia", MOUSE_BUTTON_XBUTTON1)["ok"]) and Controles.botones_raton("guardia") == [MOUSE_BUTTON_XBUTTON1])
+	var sucio_b := ConfigFile.new()
+	sucio_b.set_value("controles", "guardia_raton", [MOUSE_BUTTON_LEFT, "x"])
+	sucio_b.set_value("controles", "golpe_raton", [MOUSE_BUTTON_MIDDLE])
+	sucio_b.save(AJUSTES)
+	Controles.restaurar()
+	MenuPausa.cargar_ajustes()
+	_ok("8b un guardia_raton inválido se ignora (sigue el derecho) y golpe no recibe ratón", Controles.botones_raton("guardia") == [MOUSE_BUTTON_RIGHT] and Controles.botones_raton("golpe").is_empty())
+	Controles.restaurar()
+	MenuPausa.guardar_ajustes()
+	_ok("8b Restaurar vuelve a C + clic derecho y el .cfg no lleva [controles]", Controles.teclas("guardia") == [KEY_C] and Controles.botones_raton("guardia") == [MOUSE_BUTTON_RIGHT] and not _cfg().has_section("controles"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(AJUSTES))
+
+
+func _boton(b: MouseButton, pulsado: bool = true) -> InputEventMouseButton:
+	var ev := InputEventMouseButton.new()
+	ev.button_index = b
+	ev.pressed = pulsado
+	return ev
+
 
 func _con_mayus(k: Key) -> InputEventKey:
 	var ev: InputEventKey = _ev(k)
@@ -395,6 +438,22 @@ func _pantalla_controles(p: MenuPausa) -> void:
 	_ok("15 elegir una tecla ocupada INTERCAMBIA (misiones = K, mochila = J)", Controles.teclas("misiones") == [KEY_K] and Controles.teclas("mochila") == [KEY_J])
 	_ok("15 suena «no_puedes_ui» y el aviso lo dice", Sfx.veces("no_puedes_ui") == 1 and p.aviso_controles.contains("intercambiado"), "%d · %s" % [Sfx.veces("no_puedes_ui"), p.aviso_controles])
 	_ok("15 sin teclas repetidas", _sin_repetidas())
+
+	# 7/12: la guardia admite un botón de ratón desde la pantalla.
+	p.ctrl_fila = Controles.ids().find("guardia")
+	p._input(_ev(KEY_ENTER))
+	_ok("15 en la guardia, el aviso pide tecla o botón del ratón", p.capturando and p.aviso_controles.contains("ratón"), p.aviso_controles)
+	p._input(_boton(MOUSE_BUTTON_LEFT))
+	_ok("15 el clic izquierdo no se puede usar: sigue esperando y la guardia no cambia", p.capturando and Controles.botones_raton("guardia") == [MOUSE_BUTTON_RIGHT] and p.aviso_controles.contains("no se puede"), p.aviso_controles)
+	p._input(_boton(MOUSE_BUTTON_MIDDLE))
+	_ok("15 el clic central se asigna a la guardia y la fila dice «C / Clic central»", not p.capturando and Controles.botones_raton("guardia") == [MOUSE_BUTTON_MIDDLE] and (p._ctrl_filas[p.ctrl_fila]["tecla"] as Label).text == "C / Clic central",
+		(p._ctrl_filas[p.ctrl_fila]["tecla"] as Label).text)
+	_ok("15 y lo guarda en el .cfg (guardia_raton)", _cfg().get_value("controles", "guardia_raton", []) == [MOUSE_BUTTON_MIDDLE])
+	p.ctrl_fila = Controles.ids().find("mochila")
+	p._input(_ev(KEY_ENTER))
+	p._input(_boton(MOUSE_BUTTON_MIDDLE))
+	_ok("15 una acción sin ratón (mochila) no toma el botón: sigue esperando tecla", p.capturando and Controles.botones_raton("mochila").is_empty())
+	p._input(_ev(KEY_ESCAPE))
 
 	# Restaurar.
 	p.ctrl_fila = Controles.ACCIONES.size()
