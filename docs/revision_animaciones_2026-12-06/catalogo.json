@@ -321,6 +321,38 @@
    "dur": 6.0,
    "pablo_estado": "Pendiente",
    "pablo_comentario": "Revisar la cruz, evitar que quede fija como un poste entre animaciones."
+  },
+  {
+   "id": "goblin_archer_chibi",
+   "clip": "QuemandoseSacudida",
+   "veredicto": "arreglada",
+   "instante": 0.75,
+   "problema": "Pedido por Pablo en el lab (7/12): ManoQuemada «no parece que se queme. Faltaría una animación de quemándose».",
+   "arreglo": "",
+   "avisos_falsos": "",
+   "hecho": "Propuesta A. ElectrocutionReaction (Meshy, ya en el GLB del arquero) de 2,0 a 3,5 s: el cuerpo al 85 %, los tirones eléctricos al 55 %, el brazo del arco al 30 % y la mano derecha dando manotazos al pecho (2,5 por segundo). Entra desde Idle002 y vuelve a Idle002. Aún no la usa el juego: elige A o B.",
+   "motivo": "",
+   "antes": "pablo",
+   "roles": [],
+   "dur": 1.5,
+   "pablo_estado": "Pendiente",
+   "pablo_comentario": ""
+  },
+  {
+   "id": "goblin_archer_chibi",
+   "clip": "QuemandoseFuego",
+   "veredicto": "arreglada",
+   "instante": 0.75,
+   "problema": "Pedido por Pablo en el lab (7/12): ManoQuemada «no parece que se queme. Faltaría una animación de quemándose».",
+   "arreglo": "",
+   "avisos_falsos": "",
+   "hecho": "Propuesta B. hit_fire («Hit_Fire_Reaction» de Meshy, del elemental del bosque; mismo rig de 28 huesos) pasada al arquero, de 2,0 a 3,5 s: el cuerpo al 85 %, el brazo del arco al 30 %. Entra desde Idle002 y vuelve a Idle002. Aún no la usa el juego: elige A o B.",
+   "motivo": "",
+   "antes": "pablo",
+   "roles": [],
+   "dur": 1.5,
+   "pablo_estado": "Pendiente",
+   "pablo_comentario": ""
   }
  ],
  "fuera": [

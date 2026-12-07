@@ -12,6 +12,10 @@ const PASADA_7_12_VERSION: int = 1
 const PASADA_7_12_VUELTAS: Dictionary = {"goblin_chaman/clavar": 2}
 const PASADA_7_12: Dictionary = {
 	"goblin_archer_chibi/TensarSostenido": "disparo nuevo: TensarArco hasta 0,91 s, sostiene apuntando 0,5 s y suelta",
+	# Propuestas para «faltaría una animación de quemándose» (ManoQuemada descartada). Solo existen en el lab (ARQUERO.propuestas); el juego sigue con
+	# ManoQuemada hasta que ARQUERO.QUEMANDOSE_CLIP diga cuál.
+	"goblin_archer_chibi/QuemandoseSacudida": "PROPUESTA A de quemándose: ElectrocutionReaction 2,0–3,5 s, tirones al 55 %, manotazos de la mano derecha al pecho",
+	"goblin_archer_chibi/QuemandoseFuego": "PROPUESTA B de quemándose: hit_fire del elemental 2,0–3,5 s pasado al arquero",
 	"goblin_asesino/PunaladaDoble": "la carga (0,213–0,367 s) va el doble de lenta",
 	"goblin_asesino/walk": "piernas abiertas 9°: los pies ya no se cruzan",
 	"goblin_asesino/drowning": "sin dagas al ahogarse (en el juego; aquí no se ven las piezas)",
@@ -62,6 +66,7 @@ var modo_raton_anterior: Input.MouseMode = Input.MOUSE_MODE_VISIBLE
 
 func _ready() -> void:
 	Pj3D.validar_al_cargar = false
+	ARQUERO.propuestas = true      # 7/12: las dos propuestas de «quemándose» del arquero (QuemandoseSacudida y QuemandoseFuego) solo se construyen aquí
 	if FileAccess.file_exists(MEDIDAS):
 		var fuente = JSON.parse_string(FileAccess.get_file_as_string(MEDIDAS))
 		if fuente is Dictionary:

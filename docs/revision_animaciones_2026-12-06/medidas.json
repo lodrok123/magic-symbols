@@ -1569,6 +1569,18 @@
 					"roles": [
 						"attack"
 					]
+				},
+				{
+					"avisos": [],
+					"clip": "QuemandoseSacudida",
+					"dur": 1.5,
+					"roles": []
+				},
+				{
+					"avisos": [],
+					"clip": "QuemandoseFuego",
+					"dur": 1.5,
+					"roles": []
 				}
 			],
 			"id": "goblin_archer_chibi"
