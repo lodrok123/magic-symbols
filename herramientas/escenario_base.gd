@@ -46,6 +46,8 @@ var _avisos: int = 0
 ## 22/11 (PLAN_HECHIZOS §2.2b): las escenas de la ruta de la demo llevan ya `kit = "demo_inicio"` (fuego, ᛇ y ᛜ), y los escenarios se escribieron con el kit de pruebas
 ## (los 6 elementos). `cargar` sustituye ese kit por «pruebas», como estaban antes. Un escenario que quiera el arranque REAL de la demo pone esto a false antes de `cargar`.
 var kit_de_pruebas: bool = true
+## 7/12: con algo, `cargar` pone ese `estilo` a la maqueta antes de montarla («bosque», «cueva»…).
+var estilo_forzado: String = ""
 
 
 func _initialize() -> void:
@@ -95,6 +97,8 @@ func cargar(ruta: String = RUTA_BOSQUE, usar_escena: bool = false, fotogramas_ma
 	maqueta = paquete.instantiate()
 	if "usar_escena" in maqueta:
 		maqueta.set("usar_escena", usar_escena)
+	if estilo_forzado != "" and "estilo" in maqueta:
+		maqueta.set("estilo", estilo_forzado)          # 7/12: la misma escena en otro bioma (capturas del activador de agua)
 	root.add_child(maqueta)
 	var n: int = 0
 	while n < fotogramas_max and (get_first_node_in_group("spellcaster") == null or Terreno3D.agua_sim == null):

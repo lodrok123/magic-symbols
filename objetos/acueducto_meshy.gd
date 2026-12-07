@@ -12,6 +12,10 @@ const Recursos = preload("res://presentacion/elementos/recursos_elementales.gd")
 const Norn = preload("res://presentacion/elementos/norn/materiales.gd")
 
 static var usar: bool = true
+## 7/12 · Bioma del nivel (la maqueta lo pone con su `estilo`): con «bosque» (y «pantano») o «cueva», cada pieza que tenga versión de ese
+## bioma (`<pieza>_bosque`, `<pieza>_cueva` en medidas.json, de `scripts/piezas_bioma.py`) se cambia por ella; las que no (cerrojo, cuenco de
+## fuego, polea, T y puente) siguen siendo las de ruinas. "" o «ruinas» = las de ruinas.
+static var bioma: String = ""
 const CARPETA: String = "res://arte/meshy/activador_agua/piezas/"
 const CALADO: float = 0.4                   ## parte del alto del flotador que queda bajo el agua (madera)
 
@@ -30,12 +34,21 @@ static func medidas() -> Dictionary:
 	return _medidas
 
 
+## La clave de `nombre` en el bioma actual: `<nombre>_<bioma>` si existe; si no, la de ruinas.
+static func clave(nombre: String) -> String:
+	var b: String = {"bosque": "bosque", "pantano": "bosque", "cueva": "cueva"}.get(bioma, "")
+	if b != "" and medidas().has(nombre + "_" + b):
+		return nombre + "_" + b
+	return nombre
+
+
 static func hay(nombre: String) -> bool:
-	return usar and medidas().has(nombre) and ResourceLoader.exists(CARPETA + String((medidas()[nombre] as Dictionary)["glb"]))
+	var k: String = clave(nombre)
+	return usar and medidas().has(k) and ResourceLoader.exists(CARPETA + String((medidas()[k] as Dictionary)["glb"]))
 
 
 static func m(nombre: String) -> Dictionary:
-	return medidas().get(nombre, {})
+	return medidas().get(clave(nombre), {})
 
 
 static func pieza(nombre: String) -> Node3D:
@@ -133,11 +146,111 @@ static func hundir(nombre: String, k: float) -> float:
 	return -float(m(nombre)["fondo"]) * k
 
 
-## Alto (sobre el fondo, ya a ras) al que corre el agua del surco y su ancho, en u.
+## Alto (sobre el fondo, ya a ras) al que corre el agua del surco y su ancho, en u. 7/12: el ancho es el del canal ÚTIL a la altura del
+## agua (`agua_ancho` de `scripts/medir_agua.py`: lo libre en TODA la pieza; el canal de Meshy serpentea y no mide igual en todas partes).
 static func agua_surco() -> Vector2:
 	var r: Dictionary = m("surco_recto")
 	var k: float = k_recto()
-	return Vector2((float(r["labio"]) - float(r["fondo"])) * k * 0.45, float(r["ancho_int"]) * k)
+	return Vector2((float(r["labio"]) - float(r["fondo"])) * k * 0.45, float(r.get("agua_ancho", r["ancho_int"])) * k)
+
+
+## 7/12 · Nivel del agua dentro de la pieza `nombre` (unidades del GLB, con la pieza escalada `k`): el del surco (`agua_surco().x` sobre
+## el fondo, que queda a ras) pero NUNCA por encima de su rebose (`rebose` de `scripts/medir_agua.py`: por encima, el agua se saldría por
+## un labio bajo; el recto de Meshy rebosa al 44 % de su hondo y su codo al 48 %) y NUNCA por debajo de su `paso_agua` (el nivel al que el
+## agua llega de una boca a la otra: el codo de ruinas tiene un escalón en el brazo +X, al 30 % del hondo, y por debajo esa punta queda seca).
+static func nivel_agua(nombre: String, k: float) -> float:
+	var mp: Dictionary = m(nombre)
+	var fondo: float = float(mp["fondo"])
+	var deseado: float = fondo + agua_surco().x / k
+	if mp.has("paso_agua"):         # el agua se embalsa hasta pasar el escalón (y un poco más, para que corra)
+		deseado = maxf(deseado, float(mp["paso_agua"]) + 0.1 * (float(mp["labio"]) - fondo))
+	if mp.has("rebose"):
+		return minf(deseado, float(mp["rebose"]) - 0.04 * (float(mp["labio"]) - fondo))
+	return deseado
+
+
+## 7/12 · Lámina del agua de la pieza `nombre` (recto o codo) a la altura `nivel` (unidades del GLB), entre `x_min` y `x_max` de la pieza:
+## la superficie del agua sobre la rejilla del fondo de su canal (`rejilla` de `scripts/medir_agua.py`), por marching squares. Llega justo
+## hasta donde la pared alcanza el nivel, siga la curva que siga y serpentee lo que serpentee el canal. null si no hay rejilla o agua.
+static var _laminas: Dictionary = {}
+static func lamina_rejilla(nombre: String, nivel: float, x_min: float = -INF, x_max: float = INF) -> ArrayMesh:
+	var mp: Dictionary = m(nombre)
+	if not mp.has("rejilla"):
+		return null
+	var clave_l: String = "%s|%.4f|%.4f|%.4f" % [clave(nombre), nivel, maxf(x_min, -99.0), minf(x_max, 99.0)]
+	if _laminas.has(clave_l):
+		return _laminas[clave_l]
+	var rj: Dictionary = mp["rejilla"]
+	var x0: float = float(rj["x0"])
+	var z0: float = float(rj["z0"])
+	var paso: float = float(rj["paso"])
+	var nx: int = int(rj["nx"])
+	var nz: int = int(rj["nz"])
+	var h: Array = rj["h"]
+	var caja: Array = rj.get("caja", [-INF, -INF, INF, INF])
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var hay_agua: bool = false
+	for iz in range(nz - 1):
+		for ix in range(nx - 1):
+			var xa: float = x0 + ix * paso
+			if xa + paso < x_min or xa > x_max:
+				continue
+			var esquinas: Array = [Vector2(ix, iz), Vector2(ix + 1, iz), Vector2(ix + 1, iz + 1), Vector2(ix, iz + 1)]
+			var vals: Array = []
+			var alguno: bool = false
+			for e in esquinas:
+				var v: float = nivel - float(h[int((e as Vector2).y) * nx + int((e as Vector2).x)])
+				vals.append(v)
+				alguno = alguno or v > 0.0
+			if not alguno:
+				continue
+			# la casilla recortada por el nivel (esquinas en orden horario vista desde arriba), en coordenadas de la pieza
+			var poli: Array = []
+			for i in range(4):
+				var a: Vector2 = esquinas[i]
+				var b: Vector2 = esquinas[(i + 1) % 4]
+				var va: float = vals[i]
+				var vb: float = vals[(i + 1) % 4]
+				if va > 0.0:
+					poli.append(Vector2(x0, z0) + a * paso)
+				if (va > 0.0) != (vb > 0.0):
+					poli.append(Vector2(x0, z0) + a.lerp(b, va / (va - vb)) * paso)
+			poli = _recortar(_recortar(poli, maxf(x_min, caja[0]), true, 0), minf(x_max, caja[2]), false, 0)
+			poli = _recortar(_recortar(poli, caja[1], true, 1), caja[3], false, 1)
+			if poli.size() < 3:
+				continue
+			hay_agua = true
+			for i in range(1, poli.size() - 1):
+				for q in [poli[0], poli[i], poli[i + 1]]:
+					st.set_uv((q as Vector2) * 3.0)
+					st.add_vertex(Vector3((q as Vector2).x, nivel, (q as Vector2).y))
+	var malla: ArrayMesh = st.commit() if hay_agua else null
+	_laminas[clave_l] = malla
+	return malla
+
+
+static func _en_planta(v: Vector3) -> Vector3:
+	return Vector3(v.x, 0.0, v.z).normalized()
+
+
+## Recorta el polígono (x, z) por la recta x = `lim` (`eje` 0) o z = `lim` (`eje` 1): se queda con lo >= lim si `mayor`, si no con lo
+## <= lim. Sutherland–Hodgman.
+static func _recortar(poli: Array, lim: float, mayor: bool, eje: int) -> Array:
+	if poli.is_empty() or is_inf(lim):
+		return poli
+	var res: Array = []
+	for i in range(poli.size()):
+		var a: Vector2 = poli[i]
+		var b: Vector2 = poli[(i + 1) % poli.size()]
+		var a_in: bool = (a[eje] >= lim) if mayor else (a[eje] <= lim)
+		var b_in: bool = (b[eje] >= lim) if mayor else (b[eje] <= lim)
+		if a_in:
+			res.append(a)
+		if a_in != b_in:
+			res.append(a.lerp(b, (lim - a[eje]) / (b[eje] - a[eje])))
+	return res
 
 
 ## Tiende el surco por `puntos` (globales, en el suelo). En los giros de 90° en planta pone un codo; en lo demás, rectos seguidos (si no
@@ -157,10 +270,15 @@ static func tender_surco(puntos: Array, normal: Vector3) -> Node3D:
 	# recortes por extremo de cada tramo (lo que ocupa el codo)
 	var corte_ini: Array = []
 	var corte_fin: Array = []
+	var entra_ini: Array = []                     ## 7/12: lo que le falta al agua del codo para llegar a la punta de su brazo (`entra_x/z`)
+	var entra_fin: Array = []
 	for k in range(puntos.size() - 1):
 		corte_ini.append(0.0)
 		corte_fin.append(0.0)
+		entra_ini.append(0.0)
+		entra_fin.append(0.0)
 	var codos: Array = []
+	var codos_k: Array = []                       ## 7/12: el punto del camino de cada codo (para su lámina de agua)
 	for k in range(1, puntos.size() - 1):
 		var p: Vector3 = puntos[k]
 		var d_in: Vector3 = (p - (puntos[k - 1] as Vector3))
@@ -190,15 +308,25 @@ static func tender_surco(puntos: Array, normal: Vector3) -> Node3D:
 		var origen: Vector3 = p - base_c * (Vector3(esq.x, 0.0, esq.z) * kc)
 		origen.y = p.y + hundir("surco_codo", kc)
 		codos.append(Transform3D(t.basis, origen))
+		codos_k.append(k)
 		corte_fin[k - 1] = brazo_in
 		corte_ini[k] = brazo_out
-	for t in codos:
+		var media_celda: float = float((mc.get("rejilla", {}) as Dictionary).get("paso", 0.0)) * 0.5
+		var ex: float = (float(mc.get("entra_x", 0.0)) + media_celda) * kc
+		var ez: float = (float(mc.get("entra_z", 0.0)) + media_celda) * kc
+		entra_fin[k - 1] = ex if bx == u else ez
+		entra_ini[k] = ez if bx == u else ex
+	raiz.set_meta("corte_ini", corte_ini)
+	raiz.set_meta("corte_fin", corte_fin)
+	for i in range(codos.size()):
 		var c: Node3D = pieza("surco_codo")
 		if c != null:
 			raiz.add_child(c)
-			c.transform = t
+			c.transform = codos[i]
+			c.set_meta("k", codos_k[i])
 	var largo_r: float = float(m("surco_recto")["largo"]) * kr
 	var cz: float = float(m("surco_recto")["centro_z"]) * kr
+	var solape_codo: float = float(mc["ancho_int"]) * kc * 0.25
 	var alterna: int = 0
 	for k in range(puntos.size() - 1):
 		var a: Vector3 = puntos[k]
@@ -208,21 +336,41 @@ static func tender_surco(puntos: Array, normal: Vector3) -> Node3D:
 		if l < 0.02:
 			continue
 		var dir: Vector3 = d / l
+		var l0: float = l
 		var ultimo: bool = k == puntos.size() - 2
 		# en un giro sin codo los dos rectos llegan hasta cubrir la esquina (medio ancho de más)
 		var mas_ini: float = ANCHO_SURCO * 0.5 if k > 0 and float(corte_ini[k]) == 0.0 else 0.0
 		var mas_fin: float = ANCHO_SURCO * 0.5 if not ultimo and float(corte_fin[k]) == 0.0 else 0.0
-		l = l - float(corte_ini[k]) + mas_ini - float(corte_fin[k]) + mas_fin
+		# 7/12: contra un codo el recto se mete `solape_codo` en su brazo: la punta del codo de Meshy es irregular y, a tope, en el centro
+		# del canal quedaban 2 cm sin piedra ni agua (lo vio `prueba_agua_en_molde.gd`)
+		var c_ini: float = maxf(0.0, float(corte_ini[k]) - solape_codo) if float(corte_ini[k]) > 0.0 else 0.0
+		var c_fin: float = maxf(0.0, float(corte_fin[k]) - solape_codo) if float(corte_fin[k]) > 0.0 else 0.0
+		l = l - c_ini + mas_ini - c_fin + mas_fin
 		if l < 0.05:
 			continue                                  # lo cubren los codos
-		a = a + dir * (float(corte_ini[k]) - mas_ini)
+		a = a + dir * (c_ini - mas_ini)
 		b = a + dir * l
 		var vertical: bool = absf(dir.y) > 0.9
-		var eje_y: Vector3 = normal.normalized() if vertical else Vector3.UP
+		# 7/12: en una bajada (un desnivel del suelo) el recto se INCLINA entero; con UP a pelo la base salía cizallada (pieza deformada)
+		var eje_y: Vector3 = normal.normalized() if vertical else (Vector3.UP - dir * dir.y).normalized()
 		var eje_z: Vector3 = dir.cross(eje_y).normalized()
 		var base_r := Basis(dir, eje_y, eje_z)
-		var n: int = maxi(1, ceili(l / largo_r - 0.02))
+		# 7/12: siempre un poco solapados (las puntas de las piezas no son cortes limpios: a tope, entre dos quedaba una rendija sin fondo)
+		var n: int = maxi(1, ceili(l / (largo_r * 0.97) - 0.02))
 		var hueco: float = 0.0 if n == 1 else (l - largo_r) / float(n - 1)
+		# 7/12 · el agua del tramo (en metros desde su principio): de donde acaba el codo de antes (o del principio; tras un giro SIN codo,
+		# medio ancho después: la esquina la cubre el de antes) a donde empieza el codo de después (o el final; medio ancho más en un giro
+		# sin codo). Cada recto lleva su trozo, cortado a mitad del solape con el de al lado (sin dos capas de agua).
+		var media_agua: float = float(m("surco_recto")["ancho_int"]) * kr * 0.5      # todo el canal (el de antes cubre la esquina entera)
+		# (solo en un GIRO sin codo: donde el surco sigue recto en planta, aunque cambie la pendiente, el agua acaba justo en el vértice)
+		var giro_ini: bool = mas_ini > 0.0 and _en_planta(dir).dot(_en_planta((puntos[k] as Vector3) - (puntos[k - 1] as Vector3))) < 0.9
+		var giro_fin: bool = mas_fin > 0.0 and _en_planta(dir).dot(_en_planta((puntos[k + 2] as Vector3) - (puntos[k + 1] as Vector3))) < 0.9
+		# (contra un codo, el agua del recto se mete en su brazo justo lo que le falta a la del codo para llegar a la punta)
+		# (tras un giro sin codo, el agua del de antes llega de lado hasta media lámina, no medio canal: ahí empieza esta)
+		var media_lamina: float = float(m("surco_recto").get("agua_ancho", m("surco_recto")["ancho_int"])) * kr * 0.5
+		var ws: float = float(corte_ini[k]) - float(entra_ini[k]) if float(corte_ini[k]) > 0.0 else (media_lamina if giro_ini else 0.0)
+		var we: float = l0 - float(corte_fin[k]) + float(entra_fin[k]) if float(corte_fin[k]) > 0.0 else (l0 + media_agua if giro_fin else l0)
+		var piezas_tramo: Array = []
 		for i in range(n):
 			var centro: Vector3 = a + dir * (largo_r * 0.5 + hueco * i)
 			if n == 1 and l < largo_r:
@@ -243,4 +391,23 @@ static func tender_surco(puntos: Array, normal: Vector3) -> Node3D:
 			var sube: float = hundir("surco_recto", kr) + (0.004 if alterna % 2 == 1 else 0.0)
 			alterna += 1
 			r.transform = Transform3D(base_r.scaled(Vector3(kr, kr, kr)), centro + eje_y * sube - eje_z * cz)
+			piezas_tramo.append([r, (centro - (puntos[k] as Vector3)).dot(dir)])
+		if vertical:
+			continue
+		for i in range(piezas_tramo.size()):
+			var s_i: float = piezas_tramo[i][1]
+			var lo: float = maxf(s_i - largo_r * 0.5, ws)
+			var hi: float = minf(s_i + largo_r * 0.5, we)
+			if i > 0:
+				lo = maxf(lo, (s_i + float(piezas_tramo[i - 1][1])) * 0.5)
+			if i < piezas_tramo.size() - 1:
+				hi = minf(hi, (s_i + float(piezas_tramo[i + 1][1])) * 0.5)
+			if hi - lo < 0.005:
+				continue
+			var rp: Node3D = piezas_tramo[i][0]
+			rp.set_meta("tramo", k)
+			rp.set_meta("s_ini", lo)
+			rp.set_meta("s_fin", hi)
+			rp.set_meta("x_min", (lo - s_i) / kr)
+			rp.set_meta("x_max", (hi - s_i) / kr)
 	return raiz

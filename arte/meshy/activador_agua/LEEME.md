@@ -45,6 +45,68 @@ ponía dos capas y el agua salía blanca.
 Escala en el juego: boca del embudo 0,95 u de diámetro; columna 2,2 u de alto; surco 0,3 u de ancho; cerrojo 0,55 u de alto; cuenco
 0,4 u; polea 0,36 u. Sin estos GLB (o con `AcueductoMeshy.usar = false`), vuelven las piezas simples.
 
+## Bosque y cueva (7/12/2026)
+
+Pablo: «haz las versiones de bosque y cueva». No salen de Meshy: `scripts/piezas_bioma.py` las modela en Blender con la MISMA forma útil
+que las de ruinas (boca, caño, canal, ranura, entrada) y otros materiales, y las mide con las mismas funciones (`scripts/medir_aa.py`,
+que también usa `preparar.py`). Las texturas teñidas van a `originales/bioma/` (fuera de git, se rehacen con el script).
+
+| Pieza | Bosque (también pantano) | Cueva |
+|---|---|---|
+| `embudo_*` | Cubeta de duelas de madera con aros de cuerda y caño de tronco vaciado. | Cuenco de basalto tallado con caño de piedra. |
+| `surco_recto_*`, `surco_codo_*` | Canal de tronco vaciado. | Canal de basalto. |
+| `columna_*` (+ `engranaje`) | Columna de madera con ranura. | Columna hexagonal de basalto (girada 30° para que la ranura dé a una cara). |
+| `flotador_*` | El de ruinas. | El de ruinas recoloreado (piedra pómez). |
+
+El cerrojo, el cuenco de fuego, la polea, el surco en T y el puente son los de ruinas en todos los biomas. `AcueductoMeshy.bioma` (lo pone
+`presentacion/prueba_test2.gd` con el estilo del mapa) elige `<pieza>_bosque` o `<pieza>_cueva` si existe en `medidas.json`; si no, la
+de ruinas.
+
+    blender --background --factory-startup --python scripts/piezas_bioma.py -- [<carpeta de renders>]
+
+**Que no dependa de un nivel**: `herramientas/prueba_conexiones_combinaciones.gd` monta 12 plantillas del catálogo (con `v: 2`, que
+puede reflejarlas) en ruinas, bosque y cueva y comprueba en cada conexión: surco a escuadra (en llano o en bajada; vertical solo la
+subida por el marco), sin pisar paredes, piezas de su bioma, embudo con la boca del caño al principio del surco y mirando por él,
+columna con su entrada al final, codos en los giros y rectos sobre el camino; y que al activar la fuente se cumple la condición en 4 s.
+
+    godot --headless --path . --script res://herramientas/prueba_conexiones_combinaciones.gd [-- <plantilla> <bioma>]
+
+## El agua dentro del molde (7/12/2026)
+
+Pablo: «haz pruebas combinando geometrías para testear que el agua se comporta dentro del molde del asset». El agua del surco ya no es
+una tira recta del ancho del canal (rozaba las paredes del recto de ruinas, que serpentean ±3 mm, y en los codos curvos asomaba la
+esquina). Cada recto y cada codo lleva SU lámina, sacada del fondo real de su canal:
+
+- `scripts/medir_agua.py` (Blender, sobre los GLB de `piezas/`) mide y guarda en `medidas.json`:
+  - `rejilla`: el fondo del canal en una rejilla (9 = fuera).
+  - `rebose`: el nivel más alto al que el agua no se sale más que por las bocas.
+  - `paso_agua`: el nivel al que el agua de una boca llega a la otra. El codo de ruinas tiene un escalón al 30 % del hondo y, por
+    debajo, la punta del brazo +X quedaba seca.
+  - En los rectos, `agua_z` y `agua_ancho`: el canal útil.
+  - En los codos, `entra_x` y `entra_z`: lo que le falta al agua del codo para llegar a la punta de cada brazo.
+- `AcueductoMeshy.nivel_agua` pone el agua entre `paso_agua` (+10 % del hondo) y `rebose` (−4 %). `lamina_rejilla` hace la lámina a
+  ese nivel (marching squares), recortada a la pieza.
+- `tender_surco` mete los rectos 1/4 de canal dentro del brazo del codo, porque las puntas de Meshy son irregulares. A tope quedaban
+  2 cm sin piedra. El agua del recto llega justo hasta donde empieza la del codo.
+- El agua de cada pieza se ve cuando el agua que corre la alcanza.
+- El agua del pozo de la columna queda un 8 % del hondo detrás de la cara: la grieta de la de cueva se abre arriba.
+
+Las pruebas lanzan rayos contra las mallas de verdad (`herramientas/molde_agua.gd`):
+
+- `herramientas/prueba_agua_en_molde.gd`: 48 surcos sueltos × 3 biomas (144 casos).
+  - Los surcos: rectos cortos y largos, L, U, S, zigzag, bajadas antes y después de un giro y 30 al azar.
+  - Comprueba que bajo el agua hay fondo, que el agua no está dentro de la piedra, que el camino está mojado entero y que no hay dos
+    capas.
+  - Las juntas de menos de 2 cm (las puntas de Meshy no son cortes limpios) se cuentan aparte, sin fallar.
+- `prueba_conexiones_combinaciones.gd` lo pasa además en cada puzle del catálogo, con el agua corriendo:
+  - el surco;
+  - el embudo, a 4 niveles;
+  - la columna, a 3 niveles;
+  - y que en reposo no se vea agua.
+
+    blender --background --factory-startup --python scripts/medir_agua.py
+    godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_agua_en_molde.gd [-- <bioma> <caso>]
+
 ## Repetirlo
 
 Blender 5.2, sin interfaz:

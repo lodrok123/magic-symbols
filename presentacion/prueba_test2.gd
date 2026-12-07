@@ -1599,6 +1599,7 @@ func _ready() -> void:
 	PAREDES_SS.gruesos = ruinas_muros_gruesos and estilo == "ruinas"      # 2/12: muros gruesos del pack
 	PAREDES_SS.corte_sur = ruinas_corte_pared_sur if ruinas_corte_pared_sur > 0.0 else PAREDES_SS.ESCALA_SUR_INTERIOR      # 2/12: altura de la pared sur
 	Pulsador3D.modelo_por_defecto = "ruinas" if estilo == "ruinas" else ""      # 2/12: placas, pilas y pedestales de las ruinas (objetos/pulsador_3d.gd)
+	AcueductoMeshy.bioma = estilo      # 7/12: embudo, surcos y columna de su bioma (objetos/acueducto_meshy.gd)
 	_colocar_letras()
 	_suelo_oscuro_interior()      # 2/12: ruinas de interior (no hace nada fuera de ellas)
 	if _ruinas_ss():

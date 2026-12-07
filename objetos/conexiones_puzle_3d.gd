@@ -164,6 +164,7 @@ class Conexion extends Node3D:
 	var nivel: float = 0.0                     ## 0..1 de la columna (agua de una pila)
 	var cerrojo_abierto: bool = false
 	var _rellenos: Array = []                  ## por tramo: {pivote, largo}
+	var _aguas_pieza: Array = []               ## 7/12: {nodo: lámina de un recto o codo, s_ini, s_fin: el trozo del surco que cubre}
 	var _llamas: Array = []                    ## {nodo, s}
 	var _eslabones: Array = []
 	var _mat_relleno: StandardMaterial3D = null
@@ -300,7 +301,7 @@ class Conexion extends Node3D:
 
 	## Ruta a escuadra del principio al final de `pts`. Si el camino por casillas es corto (activador junto a la reja), un solo giro en L
 	## con el ÚLTIMO tramo a lo largo de `ultimo_eje` (la columna: entrando de frente; el cerrojo: pegado al muro). Si es largo, el mismo
-	## camino con un punto de giro donde dos puntos seguidos no están alineados. Tramos de menos de 0,3 u se quitan (un pequeño sesgo).
+	## camino con un punto de giro donde dos puntos seguidos no están alineados. Tramos de menos de 0,3 u se quitan sin dejar sesgo (_sin_quiebros).
 	func _ruta_a_escuadra(pts: Array, ultimo_eje: Vector3) -> Array:
 		var s: Vector3 = pts[0]
 		var e: Vector3 = pts[pts.size() - 1]
@@ -308,6 +309,10 @@ class Conexion extends Node3D:
 		if pts.size() <= 4:
 			var eje: Vector3 = Vector3(absf(ultimo_eje.x), 0.0, absf(ultimo_eje.z))
 			var k: Vector3 = Vector3(s.x, s.y, e.z) if eje.x > eje.z else Vector3(e.x, s.y, s.z)
+			# 7/12: si esa L bordea el muro POR DENTRO (pisa casillas de pared lejos de la reja), la otra L: por la sala y entrando de frente
+			var otra: Vector3 = Vector3(e.x, s.y, s.z) if eje.x > eje.z else Vector3(s.x, s.y, e.z)
+			if _en_pared([s, k, e]) > _en_pared([s, otra, e]):
+				k = otra
 			if k.distance_to(s) > 0.3 and k.distance_to(e) > 0.3:
 				res.append(k)
 		else:
@@ -321,13 +326,68 @@ class Conexion extends Node3D:
 				res.append(p)
 			res.remove_at(res.size() - 1)
 		res.append(e)
-		# fuera tramos minúsculos (salvo el primero y el último)
-		var limpio: Array = [res[0]]
-		for i in range(1, res.size() - 1):
-			if (res[i] as Vector3).distance_to(limpio[limpio.size() - 1]) > 0.3:
-				limpio.append(res[i])
-		limpio.append(res[res.size() - 1])
-		return limpio
+		return _sin_quiebros(res)
+
+	## 7/12: fuera los tramos de menos de 0,3 u SIN dejar diagonales. Antes se quitaba el punto y quedaba un tramo sesgado (el quiebro de
+	## 0,16 u que deja `_desplazar` al volver al pie del cerrojo o a la entrada de la columna); ahora el tramo de antes (o el de después) se
+	## corre ese poco de lado, a escuadra. El final (entrada de la columna o pie del cerrojo) no se mueve; el principio sí, ese poco (sale
+	## igual del activador, y con el embudo el surco empieza luego en la boca del caño).
+	static func _sin_quiebros(entrada: Array) -> Array:
+		var r: Array = _sin_alineados(entrada)
+		var vueltas: int = 0
+		var cambio: bool = true
+		while cambio and vueltas < 20:
+			cambio = false
+			vueltas += 1
+			for j in range(r.size() - 1):
+				var d: Vector3 = (r[j + 1] as Vector3) - (r[j] as Vector3)
+				if absf(d.y) > 0.05 or d.length() >= 0.3:
+					continue
+				if j >= 1:
+					r[j - 1] = (r[j - 1] as Vector3) + Vector3(d.x, 0.0, d.z)
+					r[j] = (r[j] as Vector3) + Vector3(d.x, 0.0, d.z)
+					r.remove_at(j + 1 if j + 1 < r.size() - 1 else j)
+				elif j + 2 <= r.size() - 2:
+					r[j + 1] = (r[j + 1] as Vector3) - Vector3(d.x, 0.0, d.z)
+					r[j + 2] = (r[j + 2] as Vector3) - Vector3(d.x, 0.0, d.z)
+					r.remove_at(j + 1)
+				elif r.size() > 2 and j > 0 and j < r.size() - 2:
+					r.remove_at(j + 1)                       # sin sitio para correrlo: se queda el sesgo de antes
+				else:
+					continue
+				r = _sin_alineados(r)
+				cambio = true
+				break
+		return r
+
+	## Cuántas muestras (cada 0,3 u) de la polilínea caen en casillas de pared que no son el marco de la reja (a una casilla del final).
+	static func _en_pared(pts: Array) -> int:
+		var fin: Vector2i = Terreno3D.celda_de(pts[pts.size() - 1])
+		var n: int = 0
+		for k in range(pts.size() - 1):
+			var a: Vector3 = pts[k]
+			var b: Vector3 = pts[k + 1]
+			var pasos: int = maxi(1, ceili(a.distance_to(b) / 0.3))
+			for i in range(pasos + 1):
+				var cc: Vector2i = Terreno3D.celda_de(a.lerp(b, float(i) / pasos))
+				if Terreno3D.letra_de(cc) == "#" and maxi(absi(cc.x - fin.x), absi(cc.y - fin.y)) > 1:
+					n += 1
+		return n
+
+	## Quita los puntos intermedios de tramos que siguen la misma dirección o vuelven sobre ella (y los repetidos).
+	static func _sin_alineados(pts: Array) -> Array:
+		var r: Array = [pts[0]]
+		for k in range(1, pts.size() - 1):
+			var a: Vector3 = r[r.size() - 1]
+			var p: Vector3 = pts[k]
+			var b: Vector3 = pts[k + 1]
+			if p.distance_to(a) < 0.01:
+				continue
+			if absf((p - a).normalized().dot((b - p).normalized())) > 0.999:
+				continue                                         # sigue recto o da media vuelta sobre sí mismo
+			r.append(p)
+		r.append(pts[pts.size() - 1])
+		return r
 
 	static func PuertaPuzle_ancho() -> float:
 		return Puzle3D.PuertaPuzle.ANCHO_MARCO * Terreno3D.casilla * 0.5
@@ -363,8 +423,15 @@ class Conexion extends Node3D:
 		_mat_surco_agua = AcueductoMeshy.material_agua(true) if contenido == "agua" else _mat_relleno
 		# 7/12: con las piezas de Meshy, el surco es de rectos y codos, y lo que corre va por el FONDO de su canal, con su ancho.
 		var agua: Vector2 = AcueductoMeshy.agua_surco() if _meshy else Vector2(ALTO * 0.35, ANCHO * 0.62)
+		var surco_n: Node3D = null
 		if _meshy:
-			add_child(AcueductoMeshy.tender_surco(puntos, _normal))
+			surco_n = AcueductoMeshy.tender_surco(puntos, _normal)
+			add_child(surco_n)
+		# 7/12 (Pablo: «que el agua se comporte dentro del molde del asset»): con agua, cada recto y cada codo llevan SU lámina, sacada de
+		# la rejilla del fondo de su canal (`AcueductoMeshy.lamina_rejilla`, de `scripts/medir_agua.py`): llega justo a las paredes, sigue la
+		# curva del codo y lo que serpentea el canal de Meshy, y no pasa de donde la pieza rebosaría. Cada recto, solo su trozo del tramo.
+		var molde: bool = _meshy and contenido == "agua" and surco_n != null and AcueductoMeshy.m("surco_recto").has("rejilla") \
+				and AcueductoMeshy.m("surco_codo").has("rejilla")
 		for k in range(puntos.size() - 1):
 			var p0: Vector3 = puntos[k]
 			var p1: Vector3 = puntos[k + 1]
@@ -392,9 +459,41 @@ class Conexion extends Node3D:
 					pl.size = Vector2(agua.y * 0.98, largo_r)
 					r.mesh = pl
 				r.position = Vector3(0.0, agua.x, -l * 0.5)
+				r.visible = not molde                                     # con molde, el agua va en las piezas
 				piv.add_child(r)
 			piv.visible = false
 			_rellenos.append({"pivote": piv, "largo": l})
+		if molde:
+			var corte_ini: Array = surco_n.get_meta("corte_ini", [])
+			var corte_fin: Array = surco_n.get_meta("corte_fin", [])
+			var nivel_r: float = AcueductoMeshy.nivel_agua("surco_recto", AcueductoMeshy.k_recto())
+			var nivel_c: float = AcueductoMeshy.nivel_agua("surco_codo", AcueductoMeshy.k_codo())
+			for pz in surco_n.get_children():
+				var nodo: Node = pz as Node
+				var malla: ArrayMesh = null
+				var s_ini: float = 0.0
+				var s_fin: float = 0.0
+				if nodo.has_meta("tramo"):
+					var kt: int = int(nodo.get_meta("tramo"))
+					malla = AcueductoMeshy.lamina_rejilla("surco_recto", nivel_r, float(nodo.get_meta("x_min")), float(nodo.get_meta("x_max")))
+					s_ini = float(largos[kt]) + float(nodo.get_meta("s_ini"))
+					s_fin = float(largos[kt]) + float(nodo.get_meta("s_fin"))
+				elif nodo.has_meta("k"):
+					var kc: int = int(nodo.get_meta("k"))
+					malla = AcueductoMeshy.lamina_rejilla("surco_codo", nivel_c)
+					s_ini = float(largos[kc]) - float(corte_fin[kc - 1])
+					s_fin = float(largos[kc]) + float(corte_ini[kc])
+				if malla == null:
+					continue
+				var mi := MeshInstance3D.new()
+				mi.name = "LaminaAgua"
+				mi.mesh = malla
+				mi.material_override = _mat_surco_agua
+				mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				mi.visible = false
+				nodo.add_child(mi)
+				# (dentro del surco: un codo pegado al activador mete su brazo debajo, s < 0, y se veía lleno en reposo)
+				_aguas_pieza.append({"nodo": mi, "s_ini": maxf(s_ini, 0.0), "s_fin": minf(s_fin, total)})
 		if contenido == "fuego":
 			var s2: float = 0.25
 			while s2 < total:
@@ -585,13 +684,17 @@ class Conexion extends Node3D:
 		var z_cara: float = float(mc["cara_delante"])
 		_col_y0 = AcueductoMeshy.v3(mc["entrada"]).y
 		# Agua del pozo: algo más ancha que la ranura (los bordes quedan tras la piedra), del fondo del pozo a justo detrás de la cara.
+		# 7/12: «justo detrás» = un 8 % del hondo del pozo: en la columna de cueva la grieta se abre arriba y, a 3 mm de la cara, las
+		# esquinas del agua se veían por fuera (lo vio `molde_agua.gd` en `prueba_conexiones_combinaciones.gd`)
+		var z_agua: float = z_cara - maxf(0.003, 0.08 * (z_cara - z_fondo))
 		_agua_col = MeshInstance3D.new()
+		_agua_col.name = "AguaPozo"
 		var caja := BoxMesh.new()
-		caja.size = Vector3(ancho_r * 1.25, 1.0, (z_cara - 0.003) - z_fondo)
+		caja.size = Vector3(ancho_r * 1.25, 1.0, z_agua - z_fondo)
 		_agua_col.mesh = caja
 		_agua_col.material_override = _mat_dentro
 		_agua_col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		_agua_col.position = Vector3(x_r, _col_y0, (z_cara - 0.003 + z_fondo) * 0.5)
+		_agua_col.position = Vector3(x_r, _col_y0, (z_agua + z_fondo) * 0.5)
 		_agua_col.scale = Vector3(1.0, 0.001, 1.0)
 		_col_modelo.add_child(_agua_col)
 		# Flotador: un poco más estrecho que la ranura; su cremallera no puede salir por la tapa.
@@ -730,6 +833,8 @@ class Conexion extends Node3D:
 				var dir: Vector3 = ((puntos[k + 1] as Vector3) - p0) / l
 				piv.global_position = p0 + dir * ini
 				piv.scale = Vector3(1.0, 1.0, (fin - ini) / l)
+		for ac in _aguas_pieza:
+			(ac["nodo"] as Node3D).visible = cabeza > float(ac["s_ini"]) + 0.01 and cola < float(ac["s_fin"]) - 0.01
 		# Fuego: llamitas que tiemblan donde hay aceite ardiendo.
 		for ll in _llamas:
 			var nodo: Node3D = ll["nodo"]

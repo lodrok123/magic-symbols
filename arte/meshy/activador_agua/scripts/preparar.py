@@ -18,112 +18,8 @@ os.makedirs(PIEZAS, exist_ok=True)
 M = {}
 
 
-def t3(v):
-    return [r4(v.x), r4(v.z), r4(v.y)]
-
-
-def r4(x):
-    return round(float(x), 4)
-
-
-def mover(obs, d):
-    for x in obs:
-        C.hornear(x)
-        x.data.transform(Matrix.Translation(-d))
-
-
-def nodo_en(ob, centro):
-    """El objeto queda con su origen en `centro` (para girarlo o deslizarlo en el juego)."""
-    C.hornear(ob)
-    ob.data.transform(Matrix.Translation(-centro))
-    ob.location = centro
-
-
-def alturas(t, x0, x1, y0, y1, paso):
-    """Mapa de alturas visto desde arriba: {(i, j): z}."""
-    H = {}
-    nx, ny = int((x1 - x0) / paso) + 1, int((y1 - y0) / paso) + 1
-    for i in range(nx):
-        for j in range(ny):
-            p = A.rayo(t, (x0 + i * paso, y0 + j * paso, 5.0), (0, 0, -1))
-            if p is not None:
-                H[(i, j)] = p.z
-    return H
-
-
-def cuenco(t, mn, mx, paso=0.002):
-    """Boca abierta hacia arriba (embudo, cuenco), que puede estar INCLINADA. Por ángulo, del centro hacia fuera, el perfil del fondo hasta
-    la CRESTA del borde. El centro es el del anillo de crestas (se repite tres veces). El agua es horizontal: a un nivel L ocupa, en cada
-    ángulo, hasta donde el fondo llega a L; rebosa por la cresta más baja."""
-    zmax, zmin = -1e9, 1e9
-    pts = []
-    for i in range(int((mx.x - mn.x) / paso) + 1):
-        for j in range(int((mx.y - mn.y) / paso) + 1):
-            x, y = mn.x + i * paso, mn.y + j * paso
-            p = A.rayo(t, (x, y, 5.0), (0, 0, -1))
-            if p is not None:
-                pts.append((x, y, p.z))
-                zmax = max(zmax, p.z)
-                zmin = min(zmin, p.z)
-    # Primera idea del centro: lo alto visto desde arriba (la boca tapa el pie; lo bajo que asoma es el pie o el caño).
-    alto_ = [p for p in pts if p[2] > zmin + (zmax - zmin) * 0.5]
-    cx = sum(p[0] for p in alto_) / len(alto_); cy = sum(p[1] for p in alto_) / len(alto_)
-    lim = max(mx.x - mn.x, mx.y - mn.y)
-    zmin = min(p[2] for p in pts if math.hypot(p[0] - cx, p[1] - cy) < lim * 0.15)        # el fondo de la boca
-    for vuelta in range(4):
-        crestas, r_crestas, perfiles = [], [], []
-        for k in range(36):
-            a = math.radians(k * 10)
-            r, alto, r_alto, prof = 0.0, -1e9, 0.0, []
-            while r < lim:
-                p = A.rayo(t, (cx + r * math.cos(a), cy + r * math.sin(a), 5.0), (0, 0, -1))
-                if p is None:
-                    break
-                cerca_borde = alto > zmin + (zmax - zmin) * 0.55
-                if cerca_borde and p.z < alto - 0.008 and r > r_alto + 0.004:
-                    break
-                if p.z > alto:
-                    alto, r_alto = p.z, r
-                prof.append((r, p.z))
-                r += paso
-            crestas.append(alto)
-            r_crestas.append(r_alto)
-            perfiles.append([q for q in prof if q[0] <= r_alto])
-        if vuelta < 3:
-            anillo = [(cx + r_crestas[k] * math.cos(math.radians(k * 10)), cy + r_crestas[k] * math.sin(math.radians(k * 10))) for k in range(36)]
-            cx = sum(q[0] for q in anillo) / 36; cy = sum(q[1] for q in anillo) / 36
-    print("CRESTAS", [round(c, 3) for c in crestas]); print("R_CRESTAS", [round(r, 3) for r in r_crestas])
-    k_m = min(range(36), key=lambda k: crestas[k])                 # la cresta más baja: por ahí rebosa (el pico, si lo hay)
-    fondo = min(z for prof in perfiles for _, z in prof)
-    # perfiles por ángulo (cada 4 mm), en ejes de Godot: el ángulo k*10 grados se mide desde +X hacia +Y de Blender (= -Z de Godot)
-    angs = [[[r4(rr), r4(z)] for rr, z in prof[::2]] + [[r4(prof[-1][0]), r4(prof[-1][1])]] for prof in perfiles]
-    return {"centro": Vector((cx, cy, max(crestas))), "borde_alto": max(crestas), "rebosa_alto": crestas[k_m], "radio_boca": sorted(r_crestas)[18],
-            "perfil": angs, "fondo": fondo, "muesca_ang": k_m * 10, "muesca_radio": r_crestas[k_m]}
-
-
-def seccion(t, a, b, n=160):
-    """Corte de un surco entre a y b (puntos en planta): devuelve fondo, labio, centro y anchos (interior a media altura, exterior)."""
-    zs = []
-    for k in range(n + 1):
-        p = a.lerp(b, k / n)
-        h = A.rayo(t, (p.x, p.y, 5.0), (0, 0, -1))
-        zs.append((p, h.z if h is not None else None))
-    con = [(p, z) for p, z in zs if z is not None]
-    fondo = min(z for _, z in con[len(con) // 4: 3 * len(con) // 4])
-    labio = max(z for _, z in con)
-    medio = (fondo + labio) * 0.5
-    # el canal: el tramo SEGUIDO bajo la media altura que contiene el punto más hondo del centro (fuera de los labios también baja)
-    k0 = min(range(len(con) // 4, 3 * len(con) // 4), key=lambda k: con[k][1])
-    i0 = k0
-    while i0 > 0 and con[i0 - 1][1] < medio:
-        i0 -= 1
-    i1 = k0
-    while i1 < len(con) - 1 and con[i1 + 1][1] < medio:
-        i1 += 1
-    dentro = [p for p, z in con[i0:i1 + 1]]
-    cen = sum(dentro, Vector()) / len(dentro)
-    return {"fondo": fondo, "labio": labio, "centro": cen, "ancho_int": (dentro[-1] - dentro[0]).length,
-            "ancho_ext": (con[-1][0] - con[0][0]).length}
+from medir_aa import r4, t3, mover, nodo_en, cuenco, seccion  # noqa: E402
+import medir_aa as MA  # noqa: E402
 
 
 def foto(obs, nombre, vistas=(("34", (1.0, -1.3, 0.9)), ("frente", (0, -1, 0.15)), ("arriba", (0, -0.001, 1)))):
@@ -152,28 +48,12 @@ t = A.bvh(embudo)
 mn, mx = C.caja_de(embudo)
 cu = cuenco(t, mn, mx)
 # Caño (+X): rayos desde +X; la cara del caño es lo que más sale; su agujero, lo que queda hundido dentro de esa cara.
-paso = 0.0015
-caras = []
-for j in range(int((mx.y - mn.y) / paso) + 1):
-    for k in range(int((cu["fondo"] - mn.z) / paso) + 1):
-        y, z = mn.y + j * paso, mn.z + k * paso
-        p = A.rayo(t, (5.0, y, z), (-1, 0, 0))
-        if p is not None:
-            caras.append((y, z, p.x))
-xs = max(c[2] for c in caras)
-cara = [c for c in caras if c[2] > xs - 0.03]                       # lo que asoma del pie: el caño
-cara_y = (min(c[0] for c in cara), max(c[0] for c in cara)); cara_z = (min(c[1] for c in cara), max(c[1] for c in cara))
-agujero = [c for c in caras if cara_y[0] < c[0] < cara_y[1] and cara_z[0] < c[1] < cara_z[1] and c[2] < xs - 0.012]
-if agujero:
-    ay = sum(c[0] for c in agujero) / len(agujero)
-    az0 = min(c[1] for c in agujero); az1 = max(c[1] for c in agujero)
-else:
-    ay = sum(cara_y) / 2; az0 = cara_z[0]; az1 = cara_z[1]
+xs, ay, az0, cano_alto, cano_ancho = MA.cano(t, mn, mx, cu["fondo"])
 M["embudo"] = {
     "glb": "embudo.glb", "tam": t3(mx - mn), "ancho_planta": r4(max(mx.x - mn.x, mx.y - mn.y)),
     "boca_centro": g(cu["centro"]), "borde_alto": r4(cu["borde_alto"]), "rebosa_alto": r4(cu["rebosa_alto"]), "radio_boca": r4(cu["radio_boca"]),
     "fondo_alto": r4(cu["fondo"]), "perfil": cu["perfil"],
-    "cano_salida": g(Vector((xs, ay, az0))), "cano_hueco_alto": r4(az1 - az0), "cano_hueco_ancho": r4(max(c[0] for c in agujero) - min(c[0] for c in agujero)) if agujero else 0.0,
+    "cano_salida": g(Vector((xs, ay, az0))), "cano_hueco_alto": r4(cano_alto), "cano_hueco_ancho": r4(cano_ancho),
 }
 print("EMBUDO", json.dumps({k: v for k, v in M["embudo"].items() if k != "perfil"}))
 emb = A.unir(embudo, "embudo")
@@ -190,44 +70,11 @@ base = Vector(((bmn.x + bmx.x) / 2, (bmn.y + bmx.y) / 2, bmn.z))
 mover(columna, base)
 cuerpo_t = A.bvh(cuerpo)
 bmn, bmx = C.caja_de(cuerpo)
-# Ranura: mirando de frente (-Y), lo que queda hundido respecto a la cara.
-paso = 0.0015
-hondo = []
-frente = []
-for i in range(int((bmx.x - bmn.x) / paso) + 1):
-    for k in range(int((bmx.z - bmn.z) / paso) + 1):
-        x, z = bmn.x + i * paso, bmn.z + k * paso
-        p = A.rayo(cuerpo_t, (x, -5.0, z), (0, 1, 0))
-        if p is not None:
-            frente.append((x, z, p.y))
-ys = sorted(c[2] for c in frente if bmn.z + 0.3 * (bmx.z - bmn.z) < c[1] < bmn.z + 0.8 * (bmx.z - bmn.z))
-cara_y = ys[len(ys) // 5]                              # la cara de delante (la mayoría de los rayos)
-ranura = [c for c in frente if c[2] > cara_y + 0.012 and abs(c[0]) < (bmx.x - bmn.x) * 0.35 and c[1] > bmn.z + 0.08 * (bmx.z - bmn.z)]
-rx0 = sorted(c[0] for c in ranura)[len(ranura) // 50]; rx1 = sorted(c[0] for c in ranura)[-len(ranura) // 50 - 1]
-# Alto de la ranura: las filas en las que casi todo el ancho está hundido, y de ellas el tramo seguido más largo.
-n_ancho = max(1, int((rx1 - rx0) / paso))
-filas = {}
-for c in ranura:
-    if rx0 <= c[0] <= rx1:
-        filas[round(c[1] / paso)] = filas.get(round(c[1] / paso), 0) + 1
-buenas = sorted(k for k, n in filas.items() if n >= 0.7 * n_ancho)
-mejor, actual = [], []
-for k in buenas:
-    actual = actual + [k] if actual and k == actual[-1] + 1 else [k]
-    if len(actual) > len(mejor):
-        mejor = actual
-rz0, rz1 = mejor[0] * paso, mejor[-1] * paso
-r_fondo = sorted(c[2] for c in ranura)[len(ranura) // 2]
-# Entrada (abajo, delante): su boca es lo hundido dentro de su silueta.
+# Ranura: mirando de frente (-Y), lo que queda hundido respecto a la cara; la entrada (abajo, delante): lo hundido dentro de su silueta.
+fr = MA.frente(cuerpo_t, bmn, bmx)
+cara_y, rx0, rx1, rz0, rz1, r_fondo = MA.ranura(fr, bmn, bmx)
 emn, emx = C.caja(entrada_isla)
-ent = [c for c in frente if emn.x < c[0] < emx.x and emn.z < c[1] < emx.z]
-ent_cara = min(c[2] for c in ent)
-ent_hueco = [c for c in ent if c[2] > ent_cara + 0.006]
-if ent_hueco:
-    ex = sum(c[0] for c in ent_hueco) / len(ent_hueco); ez = min(c[1] for c in ent_hueco)
-    eh = max(c[1] for c in ent_hueco) - ez; ew = max(c[0] for c in ent_hueco) - min(c[0] for c in ent_hueco)
-else:
-    ex = (emn.x + emx.x) / 2; ez = emn.z; eh = emx.z - emn.z; ew = emx.x - emn.x
+ex, ez, eh, ew = MA.entrada(fr, emn, emx)
 gmn, gmx = C.caja_de(eng_islas)
 gc = (gmn + gmx) / 2
 radio_eng = max(gmx.y - gmn.y, gmx.z - gmn.z) / 2
@@ -417,6 +264,5 @@ so = A.unir(resto, "soporte")
 foto([so, ru], "polea")
 A.exportar([so, ru], os.path.join(PIEZAS, "polea.glb"))
 
-with open(os.path.join(PIEZAS, "medidas.json"), "w", encoding="utf-8") as f:
-    json.dump(M, f, ensure_ascii=False, indent=1)
+MA.guardar(M)
 print("OK medidas.json")

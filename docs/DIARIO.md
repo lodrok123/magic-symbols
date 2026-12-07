@@ -8554,3 +8554,20 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
 ## 7/12/2026 · Decisión: el agua del activador es el agua aprobada (commit 0757508e8)
 - **Decisión de Pablo (chat, 7/12):** «ten en cuenta que el agua tiene que comportarse como el agua aprobada». El agua del embudo, del surco, de la columna y de sus gotas es el líquido oficial de los recipientes (`RecursosElementales.liquido`: paleta del agua del mundo, cáusticas que se mueven, Fresnel, espuma de contacto), no un azul propio; con F8, el de Norn. Vale para cualquier pieza nueva que lleve agua dentro.
 - Hecho: `AcueductoMeshy.material_agua(somera)` con el contacto afinado a lo poco hondo de cada pieza; el surco con una sola lámina (la caja fina ponía dos capas y salía blanca). Pruebas: prueba_conexiones_puzle 0, prueba_embudo_no_moja 0, captura 0. Capturas en `docs/capturas/activador_agua_aprobada_2026-12-07/hoja.jpg`. Sin jugar.
+
+## 7/12/2026 · Activador de agua: bosque y cueva, combinaciones y el agua dentro del molde
+- **Peticiones de Pablo (chat, 7/12):** «haz las versiones de bosque y cueva y prueba varias combinaciones para que no estén hardcodeados los puzzles» y «haz pruebas combinando geometrías para testear que el agua se comporta dentro del molde del asset».
+- Bosque y cueva:
+  - `scripts/piezas_bioma.py` modela en Blender el embudo, los surcos, la columna y el flotador de bosque (madera) y de cueva (basalto), con la misma forma útil que las de ruinas.
+  - `AcueductoMeshy.bioma` elige las de cada bioma según el estilo del mapa.
+- Combinaciones: `herramientas/prueba_conexiones_combinaciones.gd` monta 12 plantillas del catálogo × 3 biomas en mapas generados.
+  - Arreglado: un quiebro en diagonal, una L que pasaba por la pared y los rectos en bajada deformados.
+- Molde:
+  - Cada recto y cada codo lleva su propia lámina, sacada del fondo medido de su canal (`scripts/medir_agua.py`: rejilla, rebose y paso de boca a boca).
+  - El agua se embalsa hasta pasar el escalón del codo de ruinas.
+  - Los rectos se meten 1/4 de canal en el brazo del codo: a tope quedaban 2 cm sin piedra.
+  - El agua del pozo de la columna queda un 8 % del hondo tras la cara.
+  - Un codo pegado al activador ya no sale lleno en reposo.
+  - Pruebas con rayos contra las mallas (`herramientas/molde_agua.gd`): `prueba_agua_en_molde.gd` 144 casos, 0 fallos; `prueba_conexiones_combinaciones.gd` 0 fallos, con surco, embudo, columna y reposo; `prueba_conexiones_puzle` 0; `prueba_embudo_no_moja` 0.
+- Capturas en `docs/capturas/activador_agua_molde_{ruinas,bosque,cueva}_2026-12-07/hoja.jpg`. Sin jugar.
+- Queda: el surco en T y el puente no se usan todavía.

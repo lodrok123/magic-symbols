@@ -81,7 +81,8 @@ func _origen_generico(e: Dictionary) -> Vector2i:
 ## Genera un mapa con la plantilla `cid` puesta a mano en la primera sala libre donde cabe (salas, semillas 1…), lo exporta con un nombre temporal, recarga el juego y
 ## deja listos `_z`, `_o` y `_tw`. `ancla` es la pieza local que fija la esquina de la plantilla y (dx, dy) su casilla local (sin ancla, la fija la primera pieza de la plantilla).
 ## `ancho` > 0 fuerza el ancho de una plantilla `estira x` (parámetro `ancho_puzle` del generador); `extra` suma parámetros al mapa.
-func _caso(cid: String, etiqueta: String, ancla: String, dx: int, dy: int, ancho: int = 0, extra: Dictionary = {}) -> bool:
+## `semilla0` (7/12): la primera semilla que se prueba; otra semilla da otro mapa, otra sala y, con `v: 2`, la plantilla reflejada o no.
+func _caso(cid: String, etiqueta: String, ancla: String, dx: int, dy: int, ancho: int = 0, extra: Dictionary = {}, semilla0: int = 1) -> bool:
 	Flags.nuevo()
 	Estado.nuevo()
 	_error_caso = ""
@@ -89,7 +90,7 @@ func _caso(cid: String, etiqueta: String, ancla: String, dx: int, dy: int, ancho
 	_nombres.append(nombre)
 	_m = {}
 	_sala_id = -1
-	for semilla in range(1, MAX_SEMILLAS + 1):
+	for semilla in range(semilla0, semilla0 + MAX_SEMILLAS):
 		var par: Dictionary = {"algoritmo": "salas", "semilla": semilla, "enemigos": 0.0, "nombre": nombre}
 		if ancho > 0:
 			par["ancho_puzle"] = ancho

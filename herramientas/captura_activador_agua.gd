@@ -18,6 +18,9 @@ var _centro: Vector3 = Vector3.INF
 
 func _escenario() -> void:
 	kit_de_pruebas = true
+	# 7/12: segundo argumento = bioma (`-- res://docs/capturas/<carpeta> bosque`): el mismo nivel con las piezas de ese bioma
+	if OS.get_cmdline_user_args().size() > 1:
+		estilo_forzado = OS.get_cmdline_user_args()[1]
 	root.get_window().size = Vector2i(1600, 900)
 	await cargar(NIVEL, true)
 	if maqueta == null:
