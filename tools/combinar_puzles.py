@@ -207,7 +207,9 @@ def combinar(c, mod):
             a, b = conds
             pruebas.append(("nada_sueltas", ["golpe agua %s desde 1:2" % a["uid"], "reposo 1", "golpe agua %s desde 1:2" % b["uid"], "nunca " + resuelto, "durante 2"]))
         if (bloquea or al_final) and paso_peligro:
-            pruebas.append(("nada_sin_" + peligro["id"], pasos_cond + ["espera " + resuelto, "max 5", "cruza 1:2 a 1:0 con_dano"]))
+            # 7/12: la prensa avisa 1,4 s sin herir; para que la prueba no cruce en ese hueco, espera a que EMPIECE un golpe (`no golpeando` y luego `golpeando`)
+            espera_golpe = ["espera %s no golpeando" % peligro["id"], "max 12", "espera %s golpeando" % peligro["id"], "max 12"] if peligro.get("pieza", "").find("tipo=prensa") >= 0 else []
+            pruebas.append(("nada_sin_" + peligro["id"], pasos_cond + ["espera " + resuelto, "max 5"] + espera_golpe + ["cruza 1:2 a 1:0 con_dano"]))
         eq = []
         for m in conds:
             eq += [paso(m, e) for e in m["equivocados"]]

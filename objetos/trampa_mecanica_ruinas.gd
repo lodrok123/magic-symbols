@@ -72,6 +72,10 @@ var peso_valor: int = PESO_PRENSA
 ## Condiciones del puzle (`atascada` | `libre`, `activa` | `apagada`).
 var atascada_ya: bool = false
 var activa: bool = true
+## 7/12: condición `golpeando` (la prensa abajo, el mazo barriendo…). Las pruebas «sin proteger hiere» esperan a esto para cruzar:
+## desde que la prensa avisa más rato y no hiere en el aviso, cruzar a ciegas podía caer en el hueco.
+var golpeando: bool:
+	get: return fase == "golpe"
 var _apagada_t: float = 0.0
 var _afectados: Dictionary = {}
 var _avance_roca: int = 0

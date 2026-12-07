@@ -16,7 +16,7 @@
 ; prueba nada: nunca rj abierta | durante 3
 ; prueba nada_solo_rec: golpe tierra rec con flecha+raido desde 1:2 | nunca rj abierta | durante 3
 ; prueba nada_solo_br: golpe fuego br desde 1:2 | nunca rj abierta | durante 3
-; prueba nada_sin_pr: golpe fuego br desde 1:2 | golpe tierra rec con flecha+raido desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 con_dano
+; prueba nada_sin_pr: golpe fuego br desde 1:2 | golpe tierra rec con flecha+raido desde 1:2 | espera rj abierta | max 5 | espera pr no golpeando | max 12 | espera pr golpeando | max 12 | cruza 1:2 a 1:0 con_dano
 ; prueba nada_equivocado: golpe tierra rec desde 1:2 | golpe agua rec desde 1:2 | golpe agua br desde 1:2 | golpe tierra br desde 1:2 | nunca rj abierta | durante 3
 #R#
 #.T
