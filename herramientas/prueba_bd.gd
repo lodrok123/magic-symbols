@@ -14,7 +14,7 @@ const VIAS_FIJAS: Array = ["pulso", "E", "golpe", "romper", "abrir", "sintesis",
 const PIEZAS: Array = ["seta", "flor", "raiz", "alga", "bayas", "lavanda", "helecho", "flor_silvestre", "rocas_pequenas", "musgo", "helecho_cueva", "seta_palida",
 	"veta", "cristal_resonante", "jarron", "lava", "geoda", "hierba", "arbol", "colmena", "nido", "telarana", "seto", "goblin", "goblin_escudo", "limo", "chaman",
 	"golem", "elemental", "loberno", "canouro", "cofre", "cofre_epico", "cofre_legendario", "alquimista", "librera", "guardabosques", "basalto", "esquirla_cristal", "seta_resonante", "capa",
-	"tunica", "capucha", ""]
+	"tunica", "capucha", "tronco_resina", "ramas", "bejin", ""]      # 7/12: las tres plantas nuevas cuyo objeto tiene otro nombre
 ## Los 36 ids que tenía `Objetos.DATOS` antes de F0 (sacados de `git show HEAD:nucleo/objetos.gd`).
 const IDS_DE_ANTES: Array = ["oro", "pocion", "tonico_tinta", "balsamo_protector", "infusion_brezo", "lavanda", "baya", "helecho", "piedra", "flor_silvestre",
 	"seta", "seta_electrificada", "seta_asada", "seta_helada", "seta_humeda", "esporas", "flor_luna", "flor_ardiente", "flor_rocio", "flor_chispa", "petalos",
@@ -44,7 +44,7 @@ func _initialize() -> void:
 func _carga() -> void:
 	BD.recargar()
 	_ok("1 las siete tablas cargan sin filas mal formadas", BD.errores().is_empty(), str(BD.errores()))
-	_ok("1 objetos: 113 filas", BD.objetos().size() == 113, str(BD.objetos().size()))      # 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña
+	_ok("1 objetos: 115 filas", BD.objetos().size() == 115, str(BD.objetos().size()))      # 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña; 7/12: +brote de chispa y cristal de escarcha
 	_ok("1 las demás tablas no están vacías", not BD.fuentes().is_empty() and not BD.recetas().is_empty() and not BD.mejoras().is_empty()
 		and not BD.estados_mundo().is_empty() and not BD.tabla("goblin").is_empty() and not BD.reactivos("arbol").is_empty())
 	var pocion: Dictionary = BD.objeto("pocion")
@@ -191,8 +191,12 @@ func _compatibilidad() -> void:
 	_ok("4 PLANTAS.alga igual que antes (la reacción de la charca electrificada espera a su fase)", Objetos.PLANTAS["alga"] == {"base": "alga_cueva", "tabla": {"fuego": "alga_seca"}}, str(Objetos.PLANTAS["alga"]))
 	_ok("4 PLANTAS nuevas: musgo, helecho de cueva y seta pálida, con base y sin tabla", Objetos.PLANTAS["musgo"] == {"base": "musgo_cueva", "tabla": {}}
 		and Objetos.PLANTAS["helecho_cueva"] == {"base": "helecho_cueva", "tabla": {}} and Objetos.PLANTAS["seta_palida"] == {"base": "seta_palida", "tabla": {}}
-		and Objetos.PLANTAS.size() == 14 and Objetos.PLANTAS["lavanda"]["base"] == "lavanda" and Objetos.PLANTAS["bayas"]["base"] == "baya"
+		and Objetos.PLANTAS.size() == 19 and Objetos.PLANTAS["lavanda"]["base"] == "lavanda" and Objetos.PLANTAS["bayas"]["base"] == "baya"
 		and Objetos.PLANTAS["nenufar"] == {"base": "nenufar", "tabla": {}} and Objetos.PLANTAS["espadana"] == {"base": "espadana", "tabla": {}}, str(Objetos.PLANTAS.keys()))      # 3/12: +nenúfar y espadaña (pantano)
+	_ok("4 PLANTAS 7/12: tronco de resina, ramas, bejín, brote de chispa y cristal de escarcha dan su objeto, sin tabla de reacciones",
+		Objetos.PLANTAS["tronco_resina"] == {"base": "resina", "tabla": {}} and Objetos.PLANTAS["ramas"] == {"base": "corteza", "tabla": {}}
+		and Objetos.PLANTAS["bejin"] == {"base": "esporas", "tabla": {}} and Objetos.PLANTAS["brote_chispa"] == {"base": "brote_chispa", "tabla": {}}
+		and Objetos.PLANTAS["cristal_escarcha"] == {"base": "cristal_escarcha", "tabla": {}}, str(Objetos.PLANTAS.keys()))
 	_ok("4 seta resonante conecta viento e hielo desde fuentes.tsv", Objetos.PLANTAS["seta_resonante"] == {"base":"seta_resonante","tabla":{"viento":"esporas_luminosas","hielo":"seta_cristalizada"}})
 	_ok("4 MINERALES igual que antes", Objetos.MINERALES == {"veta": {"via": "tierra", "golpes": 1, "da": "mineral_veta"},
 		"cristal_resonante": {"via": "golpe", "golpes": 2, "da": "esquirla_cristal"}, "jarron": {"via": "romper", "golpes": 1, "da": "esquirla_cristal"}}, str(Objetos.MINERALES))

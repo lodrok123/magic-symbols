@@ -14,13 +14,16 @@ extends RefCounted
 ## [pieza de mapa (`escenas/puzle.gd`), peso]. Solo piezas con modelo 3D (`arte/piezas`) y sin condición de hielo ni de viento (`colmena`, `nido` piden viento; `alga` pide
 ## suelo helado; `basalto`, lava enfriada: quedan fuera). La seta sale siempre ROJA (1/12, inventario visual: se acepta el enlace «seta ↔ setas rojas»;
 ## las azules son la base de la seta empapada/helada y las marrones no encajan con ningún objeto).
-const TABLA_BOSQUE: Array = [["seta", 3], ["flor", 2], ["raiz", 2], ["lavanda", 2], ["bayas", 2], ["helecho", 2], ["flor_silvestre", 2]]
+## 7/12: la demo solo tiene fuego, agua y tierra, y varios ingredientes solo salían con viento, rayo, hielo o el golpe F. Cinco fuentes nuevas que se cogen con E (peso 1 cada una):
+## `tronco_resina` (resina; deja el tronco sin resina hasta rebrotar) y `ramas` (corteza) en bosque y ruinas, `bejin` (esporas) en bosque, ruinas y cueva,
+## `brote_chispa` (brote de chispa) en cueva y pantano, `cristal_escarcha` (cristal de escarcha) en cueva.
+const TABLA_BOSQUE: Array = [["seta", 3], ["flor", 2], ["raiz", 2], ["lavanda", 2], ["bayas", 2], ["helecho", 2], ["flor_silvestre", 2], ["tronco_resina", 1], ["ramas", 1], ["bejin", 1]]
 const POR_BIOMA: Dictionary = {
 	"bosque": TABLA_BOSQUE,
 	"ruinas": TABLA_BOSQUE,
-	"cueva": [["musgo", 2], ["helecho_cueva", 2], ["seta_palida", 1]],
+	"cueva": [["musgo", 2], ["helecho_cueva", 2], ["seta_palida", 1], ["bejin", 1], ["brote_chispa", 1], ["cristal_escarcha", 1]],
 	# 3/12 (Pablo: «sí, hazlo»): el pantano tenía la del bosque. Espadaña y nenúfar del pack Stylescape HD; el nenúfar solo en la ORILLA (`SOLO_ORILLA`).
-	"pantano": [["espadana", 3], ["nenufar", 3], ["helecho", 1], ["seta", 1], ["raiz", 1]],
+	"pantano": [["espadana", 3], ["nenufar", 3], ["helecho", 1], ["seta", 1], ["raiz", 1], ["brote_chispa", 1]],
 }
 ## Plantas que solo salen junto al agua (una casilla `~` en las 4 direcciones). En un sitio seco se cambian por la planta de al lado. Sin mapa cargado
 ## (la vista del generador) no se comprueba.

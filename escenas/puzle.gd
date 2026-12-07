@@ -376,6 +376,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"guardian": "levanta", "puente": "tendido", "trampa_dragon": "escupe", "trampa_flechas": "dispara",
 	"colmena": "cae_panal", "nube_veneno": "disipada", "respiradero": "exhala", "balsa": "atraca", "secuencia": "completa", "mural": "limpio", "nido": "suelta", "musgo": "recogida", "helecho_cueva": "recogida", "seta_palida": "recogida",
 	"flor": "recogida", "raiz": "recogida", "lavanda": "recogida", "bayas": "recogida", "helecho": "recogida", "flor_silvestre": "recogida",
+	"tronco_resina": "recogida", "ramas": "recogida", "bejin": "recogida", "brote_chispa": "recogida", "cristal_escarcha": "recogida",      # 7/12: cinco recogibles con E
 	"nenufar": "recogida", "espadana": "recogida",      # 3/12: plantas del pantano (modelos del pack Stylescape HD)
 	"bancal": "germino", "mamoa": "tapada", "dragon_jefe": "derrotado", "verraco": "derrotado", "coca": "calmada",
 	"mecanismo": "golpea",
@@ -452,6 +453,8 @@ const SENALES: Dictionary = {
 	"seta_palida": {"recogida": ["recogido", 1, null]},
 	"flor": {"recogida": ["recogido", 1, null]}, "raiz": {"recogida": ["recogido", 1, null]}, "lavanda": {"recogida": ["recogido", 1, null]},
 	"bayas": {"recogida": ["recogido", 1, null]}, "helecho": {"recogida": ["recogido", 1, null]}, "flor_silvestre": {"recogida": ["recogido", 1, null]},
+	"tronco_resina": {"recogida": ["recogido", 1, null]}, "ramas": {"recogida": ["recogido", 1, null]}, "bejin": {"recogida": ["recogido", 1, null]},
+	"brote_chispa": {"recogida": ["recogido", 1, null]}, "cristal_escarcha": {"recogida": ["recogido", 1, null]},
 	"nenufar": {"recogida": ["recogido", 1, null]}, "espadana": {"recogida": ["recogido", 1, null]},
 }
 const CONDICIONES: Dictionary = {
@@ -509,6 +512,9 @@ const CONDICIONES: Dictionary = {
 	"flor": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "raiz": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"lavanda": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "bayas": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"helecho": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "flor_silvestre": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
+	"tronco_resina": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "ramas": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
+	"bejin": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "brote_chispa": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
+	"cristal_escarcha": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"nenufar": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "espadana": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 }
 ## Acción → cuántos argumentos admite como máximo.
@@ -538,6 +544,7 @@ const ACCIONES: Dictionary = {
 	"helecho_cueva": {"recoger": 0},
 	"seta_palida": {"recoger": 0},
 	"flor": {"recoger": 0}, "raiz": {"recoger": 0}, "lavanda": {"recoger": 0}, "bayas": {"recoger": 0}, "helecho": {"recoger": 0}, "flor_silvestre": {"recoger": 0},
+	"tronco_resina": {"recoger": 0}, "ramas": {"recoger": 0}, "bejin": {"recoger": 0}, "brote_chispa": {"recoger": 0}, "cristal_escarcha": {"recoger": 0},
 	"nenufar": {"recoger": 0}, "espadana": {"recoger": 0},
 	"cristal": {"latir": 0},
 	"receptor": {"activar": 0, "apagar": 0},
@@ -602,6 +609,8 @@ const CLAVES: Dictionary = {
 	"seta_palida": {"coge_si": "expr", "rebrota": "f"},
 	"flor": {"coge_si": "expr", "rebrota": "f"}, "raiz": {"coge_si": "expr", "rebrota": "f"}, "lavanda": {"coge_si": "expr", "rebrota": "f"},
 	"bayas": {"coge_si": "expr", "rebrota": "f"}, "helecho": {"coge_si": "expr", "rebrota": "f"}, "flor_silvestre": {"coge_si": "expr", "rebrota": "f"},
+	"tronco_resina": {"coge_si": "expr", "rebrota": "f"}, "ramas": {"coge_si": "expr", "rebrota": "f"}, "bejin": {"coge_si": "expr", "rebrota": "f"},
+	"brote_chispa": {"coge_si": "expr", "rebrota": "f"}, "cristal_escarcha": {"coge_si": "expr", "rebrota": "f"},
 	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
 	"colmena": {},
 	"baba": {"seca":"b"},
@@ -3267,7 +3276,7 @@ func _crear(pz: Pieza) -> void:
 			pz.nodo = se
 		"zona_recolectables":
 			_montar_recolectables_azar(pz, cont)
-		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre", "nenufar", "espadana":
+		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre", "nenufar", "espadana", "tronco_resina", "ramas", "bejin", "brote_chispa", "cristal_escarcha":
 			# Materiales de la Cueva (docs/MATERIALES_CUEVA.md): un Recolectable3D que solo existe mientras se cumple `coge_si`.
 			# 11/11: y las plantas del bosque (REVISION_OBJETOS_SINTESIS §4): flor (de luna), raíz, lavanda, bayas, helecho y flor silvestre. Un elemento lanzado
 			# antes transforma las que tienen tabla (flor y raíz: Objetos.PLANTAS), como la seta.

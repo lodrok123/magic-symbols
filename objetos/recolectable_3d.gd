@@ -25,12 +25,13 @@ const VARIANTES: Dictionary = {"roja": "setas_rojas", "azul": "setas_azules", "m
 const ORDEN_VARIANTES: Array = ["roja", "azul", "marron"]
 ## Las plantas que no son setas usan una pieza del decorado que ya existe (sin arte nuevo) teñida con el color de su objeto.
 ## 24/10 (tercera tanda): `alga_cueva` y `basalto_suelto` ya son piezas propias (antes `planta_agua` y `rocas_pequenas` teñidas con el color del objeto): llevan su color pintado y no se tiñen.
-const VISUAL_PLANTA: Dictionary = {"alga": "alga_cueva", "basalto": "basalto_suelto"}
+const VISUAL_PLANTA: Dictionary = {"alga": "alga_cueva", "basalto": "basalto_suelto",
+	"tronco_resina": "tronco_resina", "ramas": "ramas_suelo", "bejin": "setas_amarillas"}      # 7/12: tronco con resina, ramas y bejín (piezas ya existentes; no teñidas)
 const VISUAL_PROVISIONAL: Array = []        ## las plantas cuyo modelo es un préstamo teñido (hoy ninguna)
-const ESCALA_VISUAL: Dictionary = {"basalto": 1.5}
+const ESCALA_VISUAL: Dictionary = {"basalto": 1.5, "bejin": 2.0}
 ## 11/11: modelos de planta que solo están como escena en `arte/piezas` (no en las bibliotecas de la maqueta): se cargan de ahí sin preguntar a la maqueta,
 ## que si no avisaría «sin pieza» (las plantas del bosque: flor de luna, raíz, lavanda, bayas, flor silvestre).
-const SOLO_ESCENA: Array = ["flores_blancas", "raiz_reactiva", "planta_violeta", "arbusto_bayas", "flores_colores"]
+const SOLO_ESCENA: Array = ["flores_blancas", "raiz_reactiva", "planta_violeta", "arbusto_bayas", "flores_colores", "tronco_resina", "tronco_sin_resina"]   # 7/12: el tronco conserva su «cuerpo» (colisión) de la escena
 ## 3/12/2026 (Pablo: «sí, hazlo», tarjeta «Packs nuevos: piezas que pueden ser recogibles»): MODELO PROPIO del pack Stylescape HD (arte/stylescape_hd/piezas,
 ## fuera de git) para objetos que tomaban prestado otro. objeto -> [pieza, escala uniforme]. Cuando se le lanza un elemento y el objeto nuevo tiene aquí su
 ## modelo, se CAMBIA el modelo (la flor de luna quemada pasa a ser la flor roja) en vez de teñir el de antes. Sin el pack, todo sale como antes.
@@ -44,7 +45,15 @@ const MODELO_PACK: Dictionary = {
 	"lavanda": ["shd_flower_pink_03", 1.4],
 	"nenufar": ["shd_waterlily_patch_01", 1.0],
 	"espadana": ["shd_bulrush_02", 1.2],
+	# 7/12: dos fuentes del pack Lost Cave (arte/lostcave, fuera de git). Si el primer elemento empieza por `res://` es la RUTA COMPLETA; si no, `RUTA_PACK % id`.
+	# Medido en escenas/PruebaRecogiblesPacks: la planta brillante mide 0,46 u nativa (a 1,5 queda en 0,69) y el cristal azul 0,64 (a 1,0). Sin el pack cae a la primitiva.
+	"brote_chispa": ["res://arte/lostcave/piezas/lost_glowingplant_a.tscn", 1.5],
+	"cristal_escarcha": ["res://arte/lostcave/piezas/lost_singlecrystal_blue_a.tscn", 1.0],
+	# 7/12: las ramas (corteza) con las ramas sueltas de Stylescape HD: `ramas_suelo` (Meshy) lleva pegado un disco de tierra gris que se lee como un parche.
+	"corteza": ["shd_branch_scatter_01", 1.0],
 }
+## 7/12: plantas que, al cogerse, dejan otra pieza en su sitio hasta que rebrotan (como las bayas con su arbusto agotado): planta -> pieza de arte/piezas.
+const RESIDUO_PLANTA: Dictionary = {"tronco_resina": "tronco_sin_resina"}
 ## F1 (29/10, PLAN_BASE_DATOS): el basalto cogido sobre roca que enfrió el HIELO es OBSIDIANA (`Lava3D.via_de_roca`). Se mira al estar disponible y al cogerlo.
 const OBJETO_ROCA_HIELO: String = "obsidiana"   ## la roca suelta se lee mal a la altura de la cámara: se agranda
 const CADA_CONDICION: float = 0.2      ## s entre mirada y mirada a `coge_si`
@@ -131,11 +140,15 @@ static func modelo_pack(obj: String) -> Node3D:
 	if not MODELO_PACK.has(obj):
 		return null
 	var m: Array = MODELO_PACK[obj]
-	var ruta: String = RUTA_PACK % String(m[0])
+	var ruta: String = String(m[0]) if String(m[0]).begins_with("res://") else RUTA_PACK % String(m[0])
 	if not ResourceLoader.exists(ruta):
 		return null
 	var pieza: Node3D = (load(ruta) as PackedScene).instantiate() as Node3D
 	pieza.scale = Vector3.ONE * float(m[1])
+	var cuerpo: Node = pieza.get_node_or_null("cuerpo")       # una planta recogible no bloquea el paso
+	if cuerpo != null:
+		pieza.remove_child(cuerpo)
+		cuerpo.free()
 	var n := Node3D.new()
 	n.add_child(pieza)
 	Ocluso3D.convertir_nodo(n)          # el material del juego (se quema, se moja, transparencia junto a la jugadora)
@@ -411,6 +424,17 @@ func recoger() -> bool:
 			var agotado = preload("res://presentacion/feedback_objeto_3d.gd").instalar(_residuo,_residuo,true)
 			agotado.estado(0,0,0,0,1)
 			agotado.marcar_frutos_vacios()
+	if RESIDUO_PLANTA.has(planta) and _visual != null:
+		# 7/12: el tronco deja el tronco sin resina (con su colisión) hasta rebrotar; el tronco con resina se retira del todo para que no bloquee por duplicado
+		var escena: PackedScene = load("res://arte/piezas/%s.tscn" % String(RESIDUO_PLANTA[planta])) as PackedScene
+		if escena != null:
+			_residuo = escena.instantiate() as Node3D
+			_residuo.name = "residuo"
+			_residuo.rotation = _visual.rotation
+			add_child(_residuo)
+			remove_child(_visual)
+			_visual.queue_free()
+			_visual = null
 	if get_parent() is Node3D:
 		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(),global_position+Vector3.UP*0.15,"hoja",Objetos.color(objeto),4,0.5)
 	if _visual != null:

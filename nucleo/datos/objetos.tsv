@@ -112,3 +112,5 @@ saquito_vendaval	Saquito de vendaval	lanzable	comun	5	-	0	lanzar	lanza=viento;la
 semilla_imantada	Semilla imantada	lanzable	comun	5	-	0	lanzar	lanza=iman;lanzamiento_pendiente=1	todas	esfera	#B6B9E0	-	nuevo	Raíz magnética alimentada por un cristal cargado para atraer piezas metálicas. Fabricable; efecto de lanzamiento pendiente	Síntesis: raíz magnética + cristal cargado|Lanzamiento pendiente de implementar
 nenufar	Nenúfar	planta	comun	20	agua,vital	1	ingrediente	-	pantano	hoja	#7FA65A	shd_waterlily_patch_01	nuevo	Flota en la orilla del pantano	-
 espadana	Espadaña	planta	comun	20	agua,tierra	1	ingrediente	-	pantano	hoja	#8C8A4D	shd_bulrush_02	nuevo	La anea del pantano: tallo y mazorca parda	-
+brote_chispa	Brote de chispa	planta	comun	20	electrico,resonante	1	ingrediente	-	cueva	hoja	#9FE0FF	lost_glowingplant_a	nuevo	Chisporrotea al rozarlo	-
+cristal_escarcha	Cristal de escarcha	mineral	comun	20	frio,resonante	1	ingrediente	-	cueva	cristal	#CDEBFF	lost_singlecrystal_blue_a	nuevo	Frío al tacto aunque no haya hielo	-

@@ -23,3 +23,10 @@
 ; pieza espadana_1 espadana 8 5
 ; pieza espadana_2 espadana 8 6
 ; pieza nenufar_seco nenufar 5 5
+; 7/12/2026: cinco fuentes nuevas que se cogen con E (fila y=1): tronco con resina (deja el tronco sin resina), ramas (corteza), bejín (esporas),
+; brote de chispa y cristal de escarcha (pack Lost Cave). Las prueba herramientas/captura_recogibles_nuevos.gd.
+; pieza tronco_resina_1 tronco_resina 2 1
+; pieza ramas_1 ramas 4 1
+; pieza bejin_1 bejin 6 1
+; pieza brote_chispa_1 brote_chispa 8 1
+; pieza cristal_escarcha_1 cristal_escarcha 10 1

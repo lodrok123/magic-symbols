@@ -120,3 +120,8 @@ saquito_vendaval	receta	-	sintesis	-	1	1	1	todas	30/11: recetas.tsv; dos esporas
 semilla_imantada	receta	-	sintesis	-	1	1	1	todas	30/11: recetas.tsv; raíz magnética + cristal cargado
 nenufar	recoger	nenufar	E	-	1	1	1	pantano	modelo shd_waterlily_patch_01 (Stylescape HD); solo en la orilla
 espadana	recoger	espadana	E	-	1	1	1	pantano	modelo shd_bulrush_02 (Stylescape HD)
+resina	recoger	tronco_resina	E	-	1	1	1	bosque	7/12: tronco con resina (arte/piezas/tronco_resina); deja tronco_sin_resina hasta que rebrota
+corteza	recoger	ramas	E	-	1	1	1	bosque	7/12: ramas del suelo (arte/piezas/ramas_suelo)
+esporas	recoger	bejin	E	-	1	1	1	todas	7/12: bejín, la seta que suelta esporas (arte/piezas/setas_amarillas)
+brote_chispa	recoger	brote_chispa	E	-	1	1	1	cueva	7/12: Lost Cave lost_glowingplant_a (fuera de git); también en el pantano
+cristal_escarcha	recoger	cristal_escarcha	E	-	1	1	1	cueva	7/12: Lost Cave lost_singlecrystal_blue_a (fuera de git)
