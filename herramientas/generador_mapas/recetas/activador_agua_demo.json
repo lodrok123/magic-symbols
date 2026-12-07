@@ -1,0 +1,40 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Embudo, flotador y surcos"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "cb_fuego_y_agua"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "cb_eco_y_brasa"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "cb_reja_que_se_seca"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "cb_agua_y_tierra"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {"de": "inicio", "a": "s1"},
+    {"de": "s1", "a": "s2"},
+    {"de": "s2", "a": "s3"},
+    {"de": "s3", "a": "s4"},
+    {"de": "s4", "a": "tesoro"}
+  ]
+}

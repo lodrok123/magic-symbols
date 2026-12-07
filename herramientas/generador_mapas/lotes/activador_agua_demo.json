@@ -1,0 +1,46 @@
+{
+  "lote": "activador_agua_demo",
+  "descripcion": "7/12: embudo + flotador y surcos con cerrojo (decisión de Pablo). Cuatro salas combinadas con agua: Brasero y pila, Todo con agua, La reja que se seca y Pila y placa.",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtActivadorAgua",
+      "base": "prueba",
+      "kit": "demo",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 1,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "mazmorra",
+        "kit": "demo",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "ruinas_completas": true,
+        "ruinas_interior": true,
+        "techo_ruinas": true,
+        "titulo_nivel": "Ruinas: embudo, flotador y surcos"
+      },
+      "receta_de": "activador_agua_demo",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

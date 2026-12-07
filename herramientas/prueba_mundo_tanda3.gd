@@ -265,6 +265,20 @@ func _ambiente() -> void:
 		amb.paso(0.1)
 	_ok("2 en una sala suena solo el zumbido", amb.capas_sonando().size() == 1 and amb.capas_sonando().has("sala"), str(amb.capas_sonando()))
 
+	# 7/12 (MS-71): el pantano tiene su ambiente (insectos y agua baja), sin el bosque ni sus pájaros.
+	fm.zona_luz = "pantano"
+	for _i in range(25):
+		amb.paso(0.1)
+	var disp_p: int = amb.pajaros_disparados
+	for _i in range(100):
+		amb.paso(0.1)
+	var capas_p: Dictionary = amb.capas_sonando()
+	_ok("2 en el pantano suenan insectos y agua (sin bosque ni pájaros)", capas_p.has("pantano") and capas_p.has("lago") and not capas_p.has("bosque")
+		and amb.pajaros_disparados == disp_p and _cerca(float(capas_p["lago"]), AmbienteZona.NIVEL_AGUA_PANTANO, 0.01), str(capas_p))
+	fm.zona_luz = "santuario"
+	for _i in range(25):
+		amb.paso(0.1)
+
 	# Silencio.
 	AmbienteZona.AMBIENTE_ACTIVO = false
 	amb.paso(0.1)

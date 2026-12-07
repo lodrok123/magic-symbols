@@ -6,6 +6,7 @@ extends Node
 ##   · bosque (exteriores)      viento suave; de día, trinos de pájaros sueltos cada `INTERVALO_PAJAROS` s al azar; de noche los pájaros callan y entran los grillos (`CicloDia3D.es_noche()`)
 ##   · cueva                    goteo y viento grave
 ##   · sala (interior)          zumbido bajo
+##   · pantano                  (7/12, MS-71) insectos de día y de noche (el bucle de los grillos) y agua quieta muy baja (la del lago); sin pájaros
 ## Qué tipo es cada zona lo dice `TIPO_POR_LUZ`, sobre los mismos nombres que `LuzZona3D.ZONAS`; la zona actual la da `Zonas3D.luz_actual()` (la luz de la escena si el mapa no tiene zonas).
 ##
 ## SONIDO. Reproductores PLANOS (`AudioStreamPlayer`, sin posición) en el bus «Mundo» (el mismo que Sfx3D: el volumen Mundo del menú de pausa los gobierna). Los sonidos son los de `Sfx.CATALOGO`
@@ -19,9 +20,13 @@ static var INTERVALO_PAJAROS: Vector2 = Vector2(6.0, 14.0)           ## s entre 
 static var TIPO_POR_LUZ: Dictionary = {
 	"bosque": "bosque", "clasico": "bosque", "atardecer": "bosque", "ruinas": "bosque", "hielo": "bosque", "agua": "bosque", "fuego": "bosque",
 	"cueva": "cueva", "cueva_lava": "cueva", "cueva_goblin": "cueva", "cueva_hielo": "cueva", "cueva_ruinas": "cueva",
-	"santuario": "sala"}
+	"santuario": "sala", "pantano": "pantano"}
 static var TIPO_DEFECTO: String = "bosque"                           ## una luz que no está en la tabla
-const SONIDO_POR_TIPO: Dictionary = {"bosque": "amb_bosque", "cueva": "amb_cueva", "sala": "amb_sala", "grillos": "amb_grillos", "lago": "amb_lago"}
+const SONIDO_POR_TIPO: Dictionary = {"bosque": "amb_bosque", "cueva": "amb_cueva", "sala": "amb_sala", "grillos": "amb_grillos", "lago": "amb_lago",
+	"pantano": "amb_grillos"}
+## 7/12 (MS-71): en el pantano sonaba el bosque con pájaros. No hay aún sonido propio (ranas, chapoteo): mientras, insectos (la capa «pantano», que usa el bucle
+## de los grillos a todas horas) y, por debajo, el agua quieta del lago a este nivel (0-1 sobre `DB_LAGO`).
+static var NIVEL_AGUA_PANTANO: float = 0.6
 ## 30/11 (Pablo, en el lago de la Coca: «el sonido del agua es muy irritante; usa el agua fluyendo pero más sutil»): el tipo «lago» sustituye el goteo de la cueva por el bucle de agua
 ## fluyendo (el ambiente «agua» de `Sfx3D.AMBIENTES`, la referencia de Pablo), bastante más bajo que las otras capas. No sale de la luz de la zona: lo pide quien monta la sala con
 ## `AmbienteZona.pedir_tipo(maqueta, "lago")` (lo hace `Coca3D.preparar`). `Sfx.AJUSTES["amb_lago"]` manda sobre `DB_LAGO`, como en las demás.
@@ -97,6 +102,8 @@ func paso(dt: float) -> void:
 			metas["grillos"] = 1.0
 		if tipo_actual != "":
 			metas[tipo_actual] = 1.0
+		if tipo_actual == "pantano":
+			metas["lago"] = NIVEL_AGUA_PANTANO
 	_mover_capas(metas, dt)
 	_paso_pajaros(dt, AMBIENTE_ACTIVO and tipo_actual == "bosque" and not CicloDia3D.es_noche())
 	_paso_cueva(dt, AMBIENTE_ACTIVO and tipo_actual == "cueva")
@@ -126,7 +133,11 @@ func _tipo_ahora() -> String:
 		luz = String(_zonas.call("luz_actual"))
 	elif _m != null:
 		luz = String(_m.get("zona_luz"))
-	return tipo_de_luz(luz)
+	var tipo: String = tipo_de_luz(luz)
+	# 7/12 (MS-71): un mapa de estilo pantano con la luz del bosque (los generados) suena a pantano, no a bosque con pájaros.
+	if tipo == "bosque" and _m != null and is_instance_valid(_m) and "estilo" in _m and String(_m.get("estilo")) == "pantano":
+		return "pantano"
+	return tipo
 
 
 func _mover_capas(metas: Dictionary, dt: float) -> void:

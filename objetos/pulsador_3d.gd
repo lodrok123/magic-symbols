@@ -106,6 +106,9 @@ const ANCHO_PEDESTAL: float = 1.1
 
 
 func _dibujar() -> void:
+	if modo == "agua" and USAR_EMBUDO:
+		_dibujar_embudo()
+		return
 	if (modelo if modelo != "" else modelo_por_defecto) == "ruinas" and _dibujar_ruinas():
 		return
 	if modo == "presencia" and modelo == "cueva" and ResourceLoader.exists(PLACA_CUEVA):
@@ -291,6 +294,102 @@ func _dibujar_ruinas() -> bool:
 	return false
 
 
+## 7/12/2026 (decisión de Pablo, DIARIO; arte/meshy/PROMPTS_ACTIVADOR_AGUA.md): el pulsador de AGUA es un EMBUDO de bronce sobre un pie de
+## piedra, con la boca abierta hacia arriba («échame agua»). Al mojarlo se llena un instante y el agua se va por el surco hasta la columna
+## con flotador junto a lo que abre (objetos/conexiones_puzle_3d.gd). Piezas simples hasta que lleguen los GLB de Meshy. En todos los
+## biomas. `USAR_EMBUDO = false` vuelve a la pila y al botón azul.
+const USAR_EMBUDO: bool = true
+const BRONCE: Color = Color(0.66, 0.52, 0.3)
+var _embudo_agua: MeshInstance3D = null      ## la lámina de agua de la boca (se ve al mojarlo)
+var _mat_lamina: StandardMaterial3D = null
+
+
+func _dibujar_embudo() -> void:
+	var piedra := StandardMaterial3D.new()
+	piedra.albedo_color = Color(0.42, 0.4, 0.42)
+	piedra.roughness = 0.85
+	var pie := MeshInstance3D.new()
+	var bp := BoxMesh.new()
+	bp.size = Vector3(0.62, 0.42, 0.62)
+	pie.mesh = bp
+	pie.material_override = piedra
+	pie.position = Vector3(0.0, 0.21, 0.0)
+	add_child(pie)
+	var cano := MeshInstance3D.new()
+	var bc := BoxMesh.new()
+	bc.size = Vector3(0.16, 0.12, 0.32)
+	cano.mesh = bc
+	cano.material_override = piedra
+	cano.position = Vector3(0.0, 0.1, 0.4)
+	cano.name = "Caño"
+	add_child(cano)
+	_mat = StandardMaterial3D.new()
+	_mat.albedo_color = BRONCE
+	_mat.metallic = 0.25
+	_mat.roughness = 0.5
+	var cono := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.52
+	cm.bottom_radius = 0.13
+	cm.height = 0.5
+	cm.radial_segments = 20
+	cono.mesh = cm
+	cono.material_override = _mat
+	cono.position = Vector3(0.0, 0.42 + 0.25, 0.0)
+	cono.rotation = Vector3(deg_to_rad(-12.0), 0.0, 0.0)       # un poco inclinado hacia la cámara
+	add_child(cono)
+	_cuerpo = cono
+	var borde := MeshInstance3D.new()
+	var tb := TorusMesh.new()
+	tb.inner_radius = 0.46
+	tb.outer_radius = 0.56
+	borde.mesh = tb
+	borde.material_override = _mat
+	borde.position = Vector3(0.0, 0.25, 0.0)
+	cono.add_child(borde)
+	# La boca: un hueco oscuro y, encima, la lámina de agua (invisible en seco).
+	var hueco := MeshInstance3D.new()
+	var dh := CylinderMesh.new()
+	dh.top_radius = 0.47
+	dh.bottom_radius = 0.47
+	dh.height = 0.01
+	hueco.mesh = dh
+	var mh := StandardMaterial3D.new()
+	mh.albedo_color = Color(0.08, 0.07, 0.06)
+	hueco.material_override = mh
+	hueco.position = Vector3(0.0, 0.245, 0.0)
+	cono.add_child(hueco)
+	_embudo_agua = MeshInstance3D.new()
+	var dl := CylinderMesh.new()
+	dl.top_radius = 0.45
+	dl.bottom_radius = 0.45
+	dl.height = 0.01
+	_embudo_agua.mesh = dl
+	_mat_lamina = StandardMaterial3D.new()
+	_mat_lamina.albedo_color = Color(0.32, 0.6, 0.9, 0.0)
+	_mat_lamina.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mat_lamina.roughness = 0.1
+	_mat_lamina.emission_enabled = true
+	_mat_lamina.emission = Color(0.32, 0.6, 0.9)
+	_mat_lamina.emission_energy_multiplier = 0.3
+	_embudo_agua.material_override = _mat_lamina
+	_embudo_agua.position = Vector3(0.0, 0.252, 0.0)
+	cono.add_child(_embudo_agua)
+	_sin_rotulo = true
+
+
+## El agua entra en el embudo: la boca se llena, salpica y se vacía por el caño (en ~1 s).
+func _llenar_embudo() -> void:
+	if _mat_lamina == null or not is_inside_tree():
+		return
+	var tw: Tween = create_tween()
+	tw.tween_property(_mat_lamina, "albedo_color:a", 0.9, 0.08)
+	tw.tween_interval(0.35)
+	tw.tween_property(_mat_lamina, "albedo_color:a", 0.0, 0.7)
+	if get_parent() is Node3D:
+		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, global_position + Vector3(0.0, 0.95, 0.0), "gota", Color(0.45, 0.7, 1.0), 10, 1.3)
+
+
 ## Escala `n` (uniforme) para que su huella mayor mida `ancho` y apoya su base en y = 0. Devuelve la altura resultante.
 static func encajar(n: Node3D, ancho: float) -> float:
 	var caja: AABB = aabb_de(n)
@@ -340,6 +439,12 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	return true
 
 
+## 7/12/2026 (Pablo: «que no moje todo el grid»): el embudo se bebe el agua que le entra (la manda por su surco); el hechizo que para en él no
+## deja charco ni suelo mojado alrededor (HechizoVivo._lo_bebe). Solo el agua: el hielo o el fuego que lo golpean siguen como siempre.
+func bebe_materia(elemento: String) -> bool:
+	return _embudo_agua != null and elemento == "agua"
+
+
 func carried_element() -> RuneData:
 	return null
 
@@ -367,6 +472,8 @@ func _disparar(como: String) -> void:
 		_pieza.poner_estado("hundida" if modo == "presencia" else "hundido")      # 3/12: la pieza modelada se hunde y se enciende sola
 	elif _campana != null:
 		_tanir(0.5)
+	elif _embudo_agua != null:
+		_llenar_embudo()                 # 7/12: el embudo no se hunde: se llena y el agua se va por el surco
 	elif _cuerpo != null:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
 		# 3/12 (Pablo: «deja un clic visible cuando pones peso y una animación de meterse para dentro»): la placa de PESO se hundía entre 1,4 y 5 cm en
@@ -469,6 +576,8 @@ func _rearmar() -> void:
 	activo = false
 	if _pieza != null:
 		_pieza.poner_estado("arriba")
+	elif _embudo_agua != null:
+		pass                             # 7/12: el embudo ya se vació; lo que baja es el flotador de la columna
 	elif _cuerpo != null:
 		if is_inf(_y_sin_peso): _y_sin_peso = _cuerpo.position.y
 		if _tween_hundimiento != null and _tween_hundimiento.is_valid(): _tween_hundimiento.kill()

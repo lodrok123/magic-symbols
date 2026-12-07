@@ -2313,6 +2313,7 @@ func iniciar(p_mundo: Variant, p_nivel: String = "", p_texto: String = "") -> vo
 	for pz in _orden:
 		_enlazar(pz as Pieza)             # lo que apunta a otra pieza (`rele=`, `sostiene=`) se enlaza cuando ya están todas
 	_conectar()
+	ConexionesPuzle3D.montar(self, _contenedor())      # 7/12 (Pablo): el surco de cada activador a lo que abre, con su cerrojo (solo dibujo)
 	_restaurar_glifos()
 	set_process(true)
 	listo = true

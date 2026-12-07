@@ -181,6 +181,7 @@ var _viaja_sig: Array = []                 ## para cada acción de al_viajar, el
 var _estela_sig: float = 0.0
 var _golpeo_lanzador: bool = false
 var _sitio_golpe: Vector3 = Vector3.INF         ## dónde estaba lo que lo paró de un golpe (el sitio de su impacto); INF = no lo paró un golpe
+var _bebido: bool = false                        ## 7/12/2026: lo que lo paró de un golpe se bebe su materia (el embudo y el agua): no deja nada en el suelo
 var _contacto_celdas: Array = []                 ## 29/10: las casillas que tocó al pararse (pared, barrera, objeto, enemigo o suelo): de ahí sale su momento «final» (el pulso ᚱ); vacío = no tocó nada
 var _contado: bool = false
 
@@ -2303,6 +2304,7 @@ func _golpes_areas(desde: Vector3, hasta: Vector3) -> void:
 		if not volviendo and golpes_dados > h.perfora:
 			_sitio_golpe = (obj as Node3D).global_position
 			_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
+			_bebido = _lo_bebe(obj)
 			_terminar_o_volver("golpe")
 			return
 		_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
@@ -2497,6 +2499,7 @@ func _golpes_del_paso() -> void:
 				if not volviendo and golpes_dados > h.perfora:
 					_sitio_golpe = (obj as Node3D).global_position
 					_contacto_celdas = [Lanzador3D.celda_de(_sitio_golpe)]
+					_bebido = _lo_bebe(obj)
 					_terminar_o_volver("golpe")
 					return
 				_sonar_impacto_vuelo("golpe", (obj as Node3D).global_position)
@@ -2526,6 +2529,12 @@ func _rastro() -> void:
 			_accion(acciones[i] as Dictionary, p, v.normalized(), {})
 
 
+## 7/12/2026 (Pablo: «que no moje todo el grid, solo lo que tendría sentido»): ¿se bebe `obj` la materia de este hechizo? El embudo de agua (Pulsador3D)
+## se bebe el agua que le entra y la manda por su surco: el proyectil que para no deja charco ni casillas mojadas alrededor.
+func _lo_bebe(obj: Object) -> bool:
+	return is_instance_valid(obj) and obj.has_method("bebe_materia") and bool(obj.call("bebe_materia", elemento))
+
+
 ## Acaba la ida: si `retorna`, da la vuelta (nuevo tramo: puede volver a golpear a todos); si no, acaba.
 func _terminar_o_volver(causa: String) -> void:
 	_fin_de_ida(causa)
@@ -2539,6 +2548,7 @@ func _fin_de_ida(causa: String) -> void:
 		golpes_dados = 0
 		recorrido = 0.0
 		_sitio_golpe = Vector3.INF
+		_bebido = false
 		_contacto_celdas = []
 		edad = 0.0
 		if v.length() < VEL_MIN_PROYECTIL:
@@ -2596,7 +2606,8 @@ func _terminar(causa: String) -> void:
 	if causa != "retorno":
 		# el sitio del impacto es donde se para; si lo paró un golpe, donde está lo golpeado (un goblin en el agua se hiela con su casilla, no la de antes)
 		var sitio: Vector3 = _sitio_golpe if (causa == "golpe" and _sitio_golpe != Vector3.INF) else p
-		_aplicar_materia_en_el_sitio(sitio, dir_fin)
+		if not (causa == "golpe" and _bebido):
+			_aplicar_materia_en_el_sitio(sitio, dir_fin)    # 7/12/2026 (Pablo): lo que se bebe la materia (el embudo, el agua) no la deja en el suelo de alrededor
 		if seco:
 			prevision["fin"] = sitio
 			prevision["causa"] = causa
