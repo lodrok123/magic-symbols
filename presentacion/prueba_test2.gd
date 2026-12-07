@@ -8389,10 +8389,15 @@ func _ajustar_filo_ribera() -> void:
 ## disco una vez; si no está, el agua queda como siempre. `fuerza` = cuánto inclina la normal · `tam` = u por repetición · `luz` = claroscuro en el color.
 const NORMAL_AGUA_PACK: String = "res://arte/lostcave/_fuente/texturas/T_Water_01_N.png"
 const RIZADO_AGUA: Dictionary = {"fuerza": 0.35, "tam": 2.6, "luz": 0.35}
-static var _tex_rizado_agua: ImageTexture = null
+## 7/12 (MS-188): `_fuente` no entra en una build. Primero la copia importada que deja tools\preparar_lostcave.cmd (generar_piezas_lostcave.gd); si esta máquina
+## no la tiene, la de la carpeta fuente, como antes.
+const RIZADO_AGUA_IMPORTADO: String = "res://arte/lostcave/texturas/agua_rizado.png"
+static var _tex_rizado_agua: Texture2D = null
 func _rizado_agua_pack() -> void:
 	if estilo != "ruinas" or _agua_render == null:
 		return
+	if _tex_rizado_agua == null and ResourceLoader.exists(RIZADO_AGUA_IMPORTADO):
+		_tex_rizado_agua = load(RIZADO_AGUA_IMPORTADO) as Texture2D
 	if _tex_rizado_agua == null:
 		var ruta: String = ProjectSettings.globalize_path(NORMAL_AGUA_PACK)
 		if not FileAccess.file_exists(ruta):

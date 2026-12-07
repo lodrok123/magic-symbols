@@ -120,6 +120,14 @@ func _texturas() -> void:
 					n += _bajar(cn, hechas)
 			"llama":
 				n += _bajar("T_FlameAlpha_O", hechas)
+	# 7/12 (MS-188): el rizado del agua de las ruinas (PruebaTest2._rizado_agua_pack) leía T_Water_01_N de `_fuente`, que no entra en una build. Copia a 1K con
+	# un nombre sin «_N» para que `--ajustes` no la importe como mapa de normales (el shader la quiere tal cual, como la leía del disco).
+	var agua: Image = _cargar_fuente("T_Water_01_N")
+	if agua != null:
+		if agua.get_width() > 1024:
+			agua.resize(1024, 1024, Image.INTERPOLATE_LANCZOS)
+		agua.save_png(ProjectSettings.globalize_path(T.CARPETA_TEXTURAS + "agua_rizado.png"))
+		n += 1
 	var f := FileAccess.open(ALFA_JSON, FileAccess.WRITE)
 	f.store_string(JSON.stringify(_alfa, "\t"))
 	print("RESULTADO texturas escritas: %d (lado máximo %d) en %s" % [n, T.LADO_MAX, T.CARPETA_TEXTURAS])
