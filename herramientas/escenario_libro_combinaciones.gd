@@ -34,6 +34,9 @@ const R_VACIA: String = "página sin glifos"
 const R_ALTURA: String = "altura de sólido de más de 2 niveles"
 const R_TINTA: String = "tinta insuficiente"
 const R_NO_CABE: String = "construcción imposible, sin cobrar"      ## aviso «Ahí no se puede construir» de un sólido quieto: sin gastar tinta ni recarga (24/10)
+## 7/12/2026: regla del mundo «rayo o muro» (Pablo, 1/12; `Sigils.LINEAS_SIN_MEZCLA`): ᛁ horizontal y ᛁ vertical no conviven en una página; al escribir la contraria el libro borra
+## todas las ᛁ y la nueva no entra (`Grimorio._anular_lineas`). Esas recetas no se lanzan tal cual: se comprueba que el libro dejó justo lo que dice la regla.
+const R_MEZCLA: String = "rayo o muro: el libro borra las líneas"
 const AVISO_NO_CABE: String = "Ahí no se puede construir"
 
 var _zonas: Array = []                           ## Array de Rect2i (esquina + tamaño) en casillas
@@ -72,7 +75,7 @@ func _escenario() -> void:
 
 	# --- El barrido ---
 	var salen: int = 0
-	var rechazos: Dictionary = {R_VACIA: 0, R_ALTURA: 0, R_TINTA: 0, R_NO_CABE: 0}
+	var rechazos: Dictionary = {R_VACIA: 0, R_ALTURA: 0, R_TINTA: 0, R_NO_CABE: 0, R_MEZCLA: 0}
 	var falladas: int = 0
 	var cuantas: int = 0
 	var vivos_al_plazo: int = 0
@@ -109,6 +112,7 @@ func _escenario() -> void:
 	print("    rechazadas · %-34s: %d" % [R_ALTURA, int(rechazos[R_ALTURA])])
 	print("    rechazadas · %-34s: %d" % [R_TINTA, int(rechazos[R_TINTA])])
 	print("    rechazadas · %-34s: %d" % [R_NO_CABE, int(rechazos[R_NO_CABE])])
+	print("    rechazadas · %-34s: %d" % [R_MEZCLA, int(rechazos[R_MEZCLA])])
 	print("    falladas (rechazo raro o nada nace): %d" % falladas)
 	print("    hechizos aún vivos al agotar T_ESPERA (%.1f s): %d · tiempo simulado máximo esperado %.2f s" % [T_ESPERA, vivos_al_plazo, peor_espera])
 	print("    tiempo de pared del barrido: %.1f s (total del escenario %.1f s)" % [t_total, float(Time.get_ticks_msec() - t0) / 1000.0])
@@ -118,7 +122,7 @@ func _escenario() -> void:
 	# 7/12/2026 (Pablo, D02): fuego y agua sin glifos tampoco se rechazan: son el TOQUE BÁSICO (casilla de delante, 4 de tinta). Solo los demás elementos siguen pidiendo glifo.
 	_ok("5b las páginas vacías son rechazadas por «sin glifos» (una por elemento salvo la tierra, que levanta su escalón, y el fuego y el agua, que son un toque)", int(rechazos[R_VACIA]) == ELEMENTOS.size() - 3, str(rechazos[R_VACIA]))
 	_ok("5c con la tinta llena ninguna receta se rechaza por tinta", int(rechazos[R_TINTA]) == 0, "%d (114 de las 990 cuestan la barra entera: debería alcanzar)" % int(rechazos[R_TINTA]))
-	_ok("5d salieron todas las demás (990 − vacías − altura − sin cabida)", salen + int(rechazos[R_VACIA]) + int(rechazos[R_ALTURA]) + int(rechazos[R_TINTA]) + int(rechazos[R_NO_CABE]) + falladas == cuantas)
+	_ok("5d salieron todas las demás (990 − vacías − altura − sin cabida)", salen + int(rechazos[R_VACIA]) + int(rechazos[R_ALTURA]) + int(rechazos[R_TINTA]) + int(rechazos[R_NO_CABE]) + int(rechazos[R_MEZCLA]) + falladas == cuantas)
 	if int(rechazos[R_NO_CABE]) > 0:
 		_aviso("8 hay %d recetas de sólido quieto que no caben en la casilla apuntada (aviso conocido «%s»; no cobraron tinta ni recarga)" % [int(rechazos[R_NO_CABE]), AVISO_NO_CABE])
 	if int(rechazos[R_ALTURA]) > 0:
@@ -137,6 +141,18 @@ func _kit_completo() -> bool:
 
 
 ## Todos los multiconjuntos de 0 a MAX_GLIFOS_RECETA glifos, en orden estable.
+## Lo que queda en la página tras escribir `glifos` en orden con la regla «rayo o muro» (`Sigils.LINEAS_SIN_MEZCLA`): al llegar la ᛁ contraria se borran todas las ᛁ y la nueva no entra.
+static func _tras_regla_lineas(glifos: Array) -> Array:
+	var quedan: Array = []
+	for g in glifos:
+		var contraria: String = Sigils.linea_contraria(String(g))
+		if Sigils.LINEAS_SIN_MEZCLA and contraria != "" and quedan.has(contraria):
+			quedan = quedan.filter(func(x) -> bool: return Sigils.linea_contraria(String(x)) == "")
+			continue
+		quedan.append(g)
+	return quedan
+
+
 func _recetas() -> Array:
 	var res: Array = [[]]
 	var parcial: Array = [[]]
@@ -345,6 +361,12 @@ func _lanzar_receta(elemento: String, glifos: Array) -> Dictionary:
 	for g in glifos:
 		lanzador.place_sigil(String(g))
 	var puestos: int = lanzador.sigils_used()
+	var tras_regla: Array = _tras_regla_lineas(glifos)
+	if tras_regla.size() != glifos.size():
+		# Regla «rayo o muro»: el libro tiene que haber dejado exactamente lo que dice la regla (sin ninguna ᛁ si se mezclaron).
+		if puestos != tras_regla.size():
+			return {"res": "FALLO", "info": "regla «rayo o muro»: la página admitió %d glifos y la regla deja %d" % [puestos, tras_regla.size()], "vivo_al_plazo": false, "espera": 0.0}
+		return {"res": R_MEZCLA, "info": "", "vivo_al_plazo": false, "espera": 0.0}
 	if puestos != glifos.size():
 		return {"res": "FALLO", "info": "la página admitió %d de %d glifos" % [puestos, glifos.size()], "vivo_al_plazo": false, "espera": 0.0}
 	var rune: RuneData = lanzador.page_element_data(0)

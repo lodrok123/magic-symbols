@@ -40,15 +40,18 @@ func _initialize() -> void:
 			_l.cooldown_left[0] = 0.0
 			_l.tinta.actual = Tinta.MAXIMA_INICIAL
 			# 7/12/2026 (Pablo, D02): fuego y agua sin glifos se admiten como TOQUE BÁSICO (antes el libro los rechazaba); el resto de sellos sin glifos seguiría rechazado (hoy la demo solo tiene fuego, agua y tierra).
-			var esperado: bool = not combo.is_empty() or elemento == "tierra" or Hechizo.es_toque_de(elemento, 0)
+			# 7/12/2026: regla del mundo «rayo o muro» (Pablo, 1/12; `Sigils.LINEAS_SIN_MEZCLA`): si se escriben ᛁ horizontal y vertical, el libro borra todas las ᛁ y la nueva no entra.
+			# Lo que se espera en la página es lo que deja esa regla, no la combinación escrita.
+			var queda: Array = _tras_regla_lineas(combo)
+			var esperado: bool = not queda.is_empty() or elemento == "tierra" or Hechizo.es_toque_de(elemento, 0)
 			var preparada: bool = _l._preparar_pagina(0)
 			verificar_filtro(preparada == esperado, "la página se admite (con glifos, como losa de tierra o como toque de fuego/agua): " + _l.feedback_text, id)
 			verificar_filtro(_l.tinta.actual == Tinta.MAXIMA_INICIAL and _l.cooldown_left[0] == 0.0, "preparar no cobra ni activa recarga", id)
 			verificar_filtro(not _l.modo_lanzar and is_equal_approx(Engine.time_scale, 1.0), "preparar no apunta ni altera el tiempo", id)
 			if preparada:
 				var h: Hechizo = _l._preparado["hechizo"]
-				verificar_filtro(h.n_glifos == combo.size(), "no se pierde ningún glifo al escribir", id)
-				verificar_filtro(iguales_filtro(h.glifos, _contadores(combo)), "la página conserva orientación y repetición", id)
+				verificar_filtro(h.n_glifos == queda.size(), "no se pierde ningún glifo al escribir (salvo las ᛁ que borra la regla «rayo o muro»)", id)
+				verificar_filtro(iguales_filtro(h.glifos, _contadores(queda)), "la página conserva orientación y repetición", id)
 			else:
 				rechazadas.append({"id": id, "elemento": elemento, "glifos": combo.duplicate(), "aviso": _l.feedback_text})
 			_l._preparado = {}
@@ -70,3 +73,15 @@ func _initialize() -> void:
 	print("RESUMEN: " + JSON.stringify(resumen_filtro))
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
+
+
+## Lo que queda en la página tras escribir `glifos` en orden con la regla «rayo o muro» (`Sigils.LINEAS_SIN_MEZCLA`): al llegar la ᛁ contraria se borran todas las ᛁ y la nueva no entra.
+static func _tras_regla_lineas(glifos: Array) -> Array:
+	var quedan: Array = []
+	for g in glifos:
+		var contraria: String = Sigils.linea_contraria(String(g))
+		if Sigils.LINEAS_SIN_MEZCLA and contraria != "" and quedan.has(contraria):
+			quedan = quedan.filter(func(x) -> bool: return Sigils.linea_contraria(String(x)) == "")
+			continue
+		quedan.append(g)
+	return quedan

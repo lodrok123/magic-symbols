@@ -1507,7 +1507,7 @@ func _abrir_zona(ctx: Dictionary) -> int:
 	var z := Lanzador3D.ZonaV2.new()
 	z.lanz = lanz
 	z.ajena = linaje != null and linaje.ajeno
-	z.sin_dano_propio = h.muro_geo           # 27/11 (experimental: muro por geometría): el muro que lanzas no te quema a ti
+	z.sin_dano_propio = h.muro_geo or h.toque          # 27/11 (experimental: muro por geometría): el muro que lanzas no te quema a ti. 7/12/2026 (Pablo: «revisa que el fuego propio no dañe»): el TOQUE básico tampoco, ni cuando nace a tus pies (pared delante) ni si entras en su casilla
 	z.rune = rune
 	z.elemento = String(ctx["elemento"])
 	z.dir = ctx["dir"]
