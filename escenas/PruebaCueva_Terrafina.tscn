@@ -12,7 +12,6 @@ estilo = "cueva"
 zona_luz = "cueva"
 agua_fisica = true
 agua_corre = false
-arqueros = true
 kit = "demo"
 camara_por_sala = true
 metadata/generador_mapas = true

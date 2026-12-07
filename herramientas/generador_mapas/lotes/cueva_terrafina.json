@@ -1,0 +1,97 @@
+{
+ "lote": "cueva_terrafina",
+ "descripcion": "7/12/2026 (Pablo: «Revisa la cueva terrafina. Créala con las modificaciones que sea un pasillo con ramificaciones con al menos 6 puzzles»). Cueva_Terrafina rehecha con la receta cueva_terrafina: un pasillo principal con cuatro puzles que abren el paso (barreras) y cuatro ramales con premio, todos aceptados en playtest, siguiendo la fila de la cueva del MAPA CONCEPTUAL DEMO (fuego y flecha, cofre de línea al final, savia y página del grimorio en los ramales). La copia del nivel anterior está en output/copias_niveles/2026-12-03/Cueva_Terrafina.txt (y en git).",
+ "script": "herramientas/generar_cueva_terrafina.gd",
+ "comun": {},
+ "niveles": [
+  {
+   "nombre": "Cueva_Terrafina",
+   "descripcion": "Boca → vagoneta → galería de los gatopedros → relé de braseros → pasillo → dos braseros → pasillo → cristal dormido → cofre de la línea → sala de la salida (Bosque_01). Ramales: vagoneta contra el muro, savia, muro hueco con la página del grimorio, pista de las dos piedras.",
+   "parametros": {
+    "algoritmo": "recorrido",
+    "semilla": 2,
+    "ancho": 0,
+    "alto": 0,
+    "tamano_auto": true,
+    "estilo": "cueva",
+    "luz": "cueva",
+    "paredes": "kit",
+    "kit": "demo",
+    "runas": "fuego,flecha",
+    "solo_aceptados": true,
+    "puzles": 0,
+    "enemigos": 0.0,
+    "arqueros": 0,
+    "jarrones": 1.0,
+    "braseros": 1.0,
+    "charcas": 0,
+    "decorado": true,
+    "terreno": true,
+    "acabado": true,
+    "camara_sala": true,
+    "rotulo": true,
+    "tesoro": true,
+    "titulo_nivel": "Cueva de Terra Fina",
+    "piezas_mano": {
+     "cats6_premio": {
+      "claves": {
+       "modelo": "epico",
+       "da": "fragmento_savia:1+oro:40"
+      }
+     },
+     "cats8_cofre": {
+      "claves": {
+       "modelo": "legendario",
+       "da": "hoja_grimorio:1"
+      }
+     }
+    },
+    "rotulos_claros": true
+   },
+   "receta_de": "cueva_terrafina",
+   "anadidos": [
+    {
+     "que": "cofre",
+     "tipo": "legendario",
+     "premio": "glifo:linea",
+     "c": [
+      64,
+      15
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      24,
+      37
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      28,
+      39
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      25,
+      41
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      64,
+      9
+     ]
+    }
+   ]
+  }
+ ]
+}

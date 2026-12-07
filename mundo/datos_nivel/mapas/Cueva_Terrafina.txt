@@ -1,98 +1,162 @@
-######################################################################
-######################################################################
-################################################..####################
-#################################..############...####################
-###############ggg##############....##########..W.####################
-##############ggg..#############.....#####~~......####################
-##############ggg......#########......gggggg......W###################
-################g.......g#######..A...ggggg##......g##########gW##W.##
-##################.....Agg######.....Tggggg#######Tgg#########g......#
-###################.....ggggg###ggggggggggg########ggg#########......#
-###################W....gggggg##g~~ggggggggg###################..~...#
-###################....Tggggggg#g~~ggggggggg####################~~...#
-######.....#######~ggggggggggggggggggggggggg###################~~....#
-######.....#g####gggggggggggggggggggggg.#######################~gggg##
-######.....#ggggggggggggggggggggggggggg.##.##########~~~#######~gg####
-########.###ggggggggggggggggggggggggggg.##.##.gg####gg~~~ggg###gg#####
-########.###gggggggggggg###gggggggggggg.##.##.ggg##ggg~~ggggg##gg#####
-#######....Tgggggggggg#####.....ggggggg.##.##.ggggggggg~gggggg gg#####
-#######gggggggggggggg######..~..ggggggg.##.##.gggggggggggggggg g######
-########ggggggggg########~~~~~..ggggggg.......gggggggggggggggg########
-#########ggggggg########~~~~A...ggggggggggggggggggggggggggggggg#######
-##########gg###########~~~~.....ggg#####gggggggggggggggggggg#gg#######
-######################~~~~.....###########gggggggggggg#######gg#######
-#####################~gggT.....############gggggggggg########..#######
-##############~~~T##~~~~gggggggg##gg#######~gggggggg#########~~#.#####
-####gggg#####.W~..g~~~~~ggggggggggg~~#######~~T.....#########.....####
-####ggggggg....~..ggg~ggggg##gggggg~gg#######~~......#######~....A####
-####gggggg~~~.....ggggggggg##gggggT.W...#####~~......g######...W.#####
-#####ggg#####.....ggggggggg##ggggg.......####~~~W..W.g#####..~..######
-#############.....###gggggg##ggggg..W...######~~~....g#####T...#######
-##############...#####ggggg##ggggg......#######~...########gggg#######
-######################gggggg##gggg.......##################gggg#######
-######################gggggg#########....gg################gggg#######
-######################.....T##########...gggg###############gggg######
-######################......##########ggggggg~###############ggg######
-######################......###########gggggg#########################
-######################..S...##########################################
-######################.....###########################################
-#######################..#############################################
-######################################################################
+###################################################################################
+###################################################################################
+#########################################################################T.......##
+#########################################################################........##
+#########################################################################........##
+#########################################################################........##
+#########################################################################........##
+#############################################################........####........##
+#############################################################........g..g........##
+#############################################################........##############
+#############################################################........##############
+#############################################################........##############
+#############################################################.......T##############
+#############################################################g#####################
+####################################.............############........##############
+####################################.###########.##.........#........##############
+####################################.###.###.###.##.#######.g........##############
+####################################.###.###.###.##.#.....#.#.......T##############
+####################################.###.###.###.##.#.....#.#######################
+####################################.###.###.###.##.#.....#.#######################
+##################.......##.......##.###.###.###.##.###.###.#######################
+##################.#####.##.T...T.##.............##.###.###.#######################
+##.......#########.##.##.##.......##.............##.........#######################
+##.#####.#########.##.##.##...T...############g####g###############################
+##.##.##.#########.##.##.##.......##########.....#...##############################
+##.##.##.#########.##.##.########g##########.T.T.g...##############################
+##.#...#.#########.##.##.########.##########.....##################################
+##.#...#.#########.......########.##########.....##################################
+##.#...#.###########g############g##########g######################################
+##.#...#.###########.#########.........#.....######################################
+##.##.##.###########.#########.T.T.T.T.g.....######################################
+##.##.##.###########.#########.........############################################
+##.......###########.#########.........############################################
+#######g############g#########g####################################################
+#######.############............###################################################
+#######.############............###################################################
+#######g############............###################################################
+#######.......######............###################################################
+#######.#####.######............###################################################
+#######.##.##.######............###################################################
+#######.##.##.######............###################################################
+#######.##.##.g....g............###################################################
+#######.##.##.######...........T###################################################
+#######.##.##.#####################################################################
+#######.......#####################################################################
+#############g#####################################################################
+########....g.....#################################################################
+########....#.....#################################################################
+########....#######################################################################
+########....#######################################################################
+########.S..#######################################################################
+########....#######################################################################
+########...T#######################################################################
+###################################################################################
+###################################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «Cueva_Terrafina», 70 × 40, algoritmo «cueva», semilla 542611.
-;  12 salas, 0 puertas, 19 enemigos, 2 cofres, 12 jarrones. Escena: escenas/PruebaCueva_Terrafina.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «Cueva_Terrafina», 83 × 55, algoritmo «recorrido», semilla 2.
+;  21 salas, 20 puertas, 4 enemigos, 2 cofres, 5 jarrones. Escena: escenas/PruebaCueva_Terrafina.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
-; PRECIPICIO «precipicio_2» en (62, 17): 2 casillas sin suelo (letra espacio), 1 de hondo. Barrera sin activador: se cruza con el puente de tierra (tierra + suelo + flecha, +1 casilla por línea) lanzado desde el borde.
-; generador {"acabado":true,"agua":8,"algoritmo":"cueva","alto":40,"ancho":70,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":20,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":1.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.5,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"Cueva_Terrafina","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,flecha,linea","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":542611,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulos_claros":""}
-; puzles 6>piedra_premio
-; anadidos salida|Bosque_01:inicio|pisar;1;si;llegada_m1;|61,19 salida|MonteSumicio:desde_fraga|pisar;1;si;llegada_m2;|24,38 enemigo|gatopedro||24,29 enemigo|gatopedro||33,28 enemigo|gatopedro||19,15 enemigo|gatopedro||37,11 cofre|legendario|glifo:barrera|33,15
-; apariciones a6<a4+a5+a2+a3
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"Cueva_Terrafina","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"piezas_mano":{"cats6_premio":{"claves":{"da":"fragmento_savia:1+oro:40","modelo":"epico"}},"cats8_cofre":{"claves":{"da":"hoja_grimorio:1","modelo":"legendario"}}},"puertas":50,"puzles":0,"receta":{"nodos":[{"a":"MonteSumicio:desde_fraga","id":"boca","tipo":"inicio","titulo":"Boca de la cueva"},{"id":"pas1","tipo":"pasillo"},{"id":"p1","plantilla":"vagoneta_pista","tipo":"puzle","titulo":"La vía de la vagoneta"},{"id":"r1","plantilla":"vagoneta_boton","tipo":"puzle","titulo":"La vagoneta contra el muro"},{"id":"galeria","tam":[12,9],"tipo":"libre","titulo":"Galería de los gatopedros"},{"id":"p2","plantilla":"rele_braseros","tipo":"puzle","titulo":"El relé de braseros"},{"id":"r2","plantilla":"braseros_premio","tipo":"puzle","titulo":"Tres braseros y la savia"},{"id":"pas2","tipo":"pasillo"},{"id":"r3","plantilla":"barril_muro","tipo":"puzle","titulo":"El muro que suena hueco"},{"id":"p3","plantilla":"braseros_puerta","tipo":"puzle","titulo":"Dos braseros que abren"},{"id":"r4","plantilla":"pista_dos_piedras","tipo":"puzle","titulo":"La pista de las dos piedras"},{"id":"pas3","tipo":"pasillo"},{"id":"p4","plantilla":"cristal_receptor","tipo":"puzle","titulo":"El cristal dormido"},{"id":"linea","tipo":"tesoro","titulo":"El cofre de la línea"},{"id":"fin","tam":[8,6],"tipo":"libre","titulo":"Sala de la salida"},{"a":"Bosque_01:inicio","id":"salida","llegada":"llegada_m1","tipo":"salida","titulo":"Salida al bosque"}],"uniones":[{"a":"pas1","de":"boca"},{"a":"p1","de":"pas1"},{"a":"r1","de":"p1"},{"a":"galeria","abre":"p1","cierre":"barrera","de":"p1"},{"a":"p2","de":"galeria"},{"a":"r3","de":"galeria"},{"a":"r2","de":"p2"},{"a":"pas2","abre":"p2","cierre":"barrera","de":"p2"},{"a":"p3","de":"pas2"},{"a":"r4","de":"p3"},{"a":"pas3","abre":"p3","cierre":"barrera","de":"p3"},{"a":"p4","de":"pas3"},{"a":"linea","abre":"p4","cierre":"barrera","de":"p4"},{"a":"fin","de":"linea"},{"a":"salida","de":"fin"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"fuego,flecha","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":2,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":true,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Cueva de Terra Fina","titulos_claros":"","v":2}
+; anadidos cofre|legendario|glifo:linea|64,14 enemigo|gatopedro||24,37 enemigo|gatopedro||28,39 enemigo|gatopedro||25,41 enemigo|gatopedro||64,9
 ;
-; zona 1,1..68,38 cueva mezcla=0.8 rotulo=Cueva_Terrafina
+; zona 1,1..81,53 cueva mezcla=0.8 rotulo=Cueva_de_Terra_Fina
 ;
-; pieza inicio entrada 24 36
-; pieza cat1_bloque bloque 42 16 material=piedra
-; pieza cat1_placa pulsador 42 14 modo=presencia peso=3 modelo=cueva
-; puzle cat1_marca cuando=cat1_placa.pulsado hace=flag.poner(cueva_terrafina.cat1.hecho)
-; pieza cat1_cofre cofre 44 19 modelo=epico aparece_si=flag.cueva_terrafina.cat1.hecho abierto=cueva_terrafina.cat1.cofre da=tabla:cofre_pequeno
-; pieza cat2_cristal cristal 6 12 cada=0
-; pieza cat2_veta veta 7 12 celdas=7,12..9,12
-; pieza cat2_receptor receptor 10 12 elemento=fuego flag=cueva_terrafina.cat2.fuego
-; pieza puente_1 puente 61 24 celdas=61,24+62,24
-; pieza tesoro cofre 66 9 abierto=cueva_terrafina.tesoro.cofre da=oro:60+pocion:1
-; pieza brasero_1 brasero 27 33 luz=2.4 modelo=cueva
-; pieza jarron_1 jarron 67 7 botin=oro
-; pieza brasero_2 brasero 37 8 luz=2.4 modelo=cueva
-; pieza jarron_2 jarron 33 3 botin=oro
-; pieza brasero_3 brasero 11 17 luz=2.4 modelo=cueva
-; pieza jarron_3 jarron 9 17 botin=oro
-; pieza jarron_4 jarron 7 17 botin=oro
-; pieza brasero_4 brasero 46 25 luz=2.4 modelo=cueva
-; pieza jarron_5 jarron 52 26 botin=pocion
-; pieza brasero_5 brasero 25 23 luz=2.4 modelo=cueva
-; pieza brasero_6 brasero 17 24 luz=2.4 modelo=cueva
-; pieza jarron_6 jarron 13 25 botin=oro
-; pieza brasero_7 brasero 23 11 luz=2.4 modelo=cueva
-; pieza jarron_7 jarron 23 7 botin=oro
-; pieza jarron_8 jarron 22 6 botin=pocion
-; pieza brasero_8 brasero 59 29 luz=2.4 modelo=cueva
-; pieza jarron_9 jarron 65 25 botin=oro
-; pieza brasero_9 brasero 34 27 luz=2.4 modelo=cueva
-; pieza jarron_10 jarron 40 28 botin=oro
-; pieza brasero_10 brasero 50 8 luz=2.4 modelo=cueva
-; pieza jarron_11 jarron 47 3 botin=oro
-; pieza jarron_12 jarron 44 5 botin=oro
-; pieza salida_m1 salida 61 19 a=Bosque_01:inicio
-; pieza llegada_m1 entrada 61 18
-; pieza salida_m2 salida 24 38 a=MonteSumicio:desde_fraga
-; pieza llegada_m2 entrada 24 37
-; pieza enemigo_m1 gatopedro 24 29
-; pieza enemigo_m2 gatopedro 33 28
-; pieza enemigo_m3 gatopedro 19 15
-; pieza enemigo_m4 gatopedro 37 11
-; pieza cofre_m1 cofre 33 15 modelo=legendario glifo=barrera abierto=cueva_terrafina.cofre_m1.abierto da=oro:150+pocion_grande:2 aparece_si=flag.cueva_terrafina.cofre_m1.aparece
-; pieza vigia_ap1 vigia 19 15 de=19,15+37,11+24,29+33,28 flag=cueva_terrafina.cofre_m1.aparece
-; puzle resuelve_puente_1 cuando=cat2_receptor.activado hace=flag.poner(cueva_terrafina.puente_1.abierta)
-; puzle abre_puente_1 cuando=flag.cueva_terrafina.puente_1.abierta hace=puente_1.tender
+; camara 8,46..11,52
+; camara 13,46..17,47
+; camara 7,37..13,44
+; camara 2,22..8,32
+; camara 20,34..31,42
+; camara 30,29..38,32
+; camara 27,20..33,24
+; camara 40,29..44,30
+; camara 18,20..24,27
+; camara 44,24..48,27
+; camara 36,14..48,22
+; camara 50,24..52,25
+; camara 51,15..59,22
+; camara 61,14..68,17
+; camara 61,7..68,12
+; camara 73,2..80,8
+; camara 7,34..7,35
+; camara 15,41..18,41
+; camara 20,29..20,32
+; camara 33,26..33,27
+; camara 70,8..71,8
+;
+; pieza inicio entrada 9 50
+; pieza a_salida_1 salida 9 52 a=MonteSumicio:desde_fraga
+; pieza cats2_vag vagoneta 10 41 rieles=10,39..10,41
+; pieza cats2_placa pulsador 10 39 modo=presencia peso=3 modelo=cueva
+; pieza cats3_cofre cofre 5 24 abierto=cueva_terrafina.cats3.cofre da=oro:30+pocion:1
+; pieza cats3_muro muro 5 25 golpes=6
+; pieza cats3_vag vagoneta 5 28 rieles=5,26..5,28 sentido=n
+; pieza cats3_boton pulsador 6 26 modo=magia rearme=1
+; puzle cats3_lanza cuando=cats3_boton.pulsado hace=cats3_vag.rodar
+; pieza cats5_a brasero 31 30 rele=cats5_b modelo=cueva
+; pieza cats5_b brasero 33 30 rele=cats5_c modelo=cueva
+; pieza cats5_c brasero 35 30 rele=cats5_d modelo=cueva
+; pieza cats5_d brasero 37 30 dura=6 modelo=cueva
+; pieza cats5_luces contador 34 31 de=31,30+37,30 modelo=totem
+; pieza cats6_luces contador 30 21 de=32,21+28,21+30,23 modelo=totem
+; pieza cats6_premio cofre 30 22 aparece_si=flag.cueva_terrafina.cats6.hecho abierto=cueva_terrafina.cats6.cofre da=fragmento_savia:1+oro:40 modelo=epico
+; puzle cats6_listo cuando=cats6_luces.todos hace=flag.poner(cueva_terrafina.cats6.hecho)
+; pieza cats8_cofre cofre 21 22 abierto=cueva_terrafina.cats8.cofre da=hoja_grimorio:1 modelo=legendario
+; pieza cats8_muro muro 21 23 golpes=2
+; pieza cats8_barril barril 21 24
+; pieza cats9_luces contador 46 26 de=47,25+45,25 modelo=totem
+; pieza cats9_luz_a brasero 47 25 luz=2.4 modelo=cueva
+; pieza cats9_luz_b brasero 45 25 luz=2.4 modelo=cueva
+; pieza cats10_pa pulsador 44 16 modo=presencia peso=3 modelo=cueva
+; pieza cats10_pb pulsador 40 16 modo=presencia peso=3 modelo=cueva
+; pieza cats10_ba bloque 44 18 material=piedra
+; pieza cats10_bb bloque 40 18 material=piedra
+; pieza cats10_verja puerta 40 20 modelo=reja
+; puzle cats10_abre cuando=cats10_pa.pulsado hace=cats10_verja.abrir
+; pieza cats10_cofre cofre 42 21 modelo=epico aparece_si=cats10_pa.activo+cats10_pb.activo abierto=cueva_terrafina.cats10.cofre da=tabla:cofre_pequeno
+; pieza cats12_cristal cristal 53 17 cada=0
+; pieza cats12_veta veta 54 17 celdas=54,17..56,17
+; pieza cats12_receptor receptor 57 17 elemento=fuego flag=cueva_terrafina.cats12.fuego
+; pieza a_salida_2 salida 76 8 a=Bosque_01:inicio
+; pieza llegada_m1 entrada 76 6
+; pieza puerta_1 puerta 19 41
+; pieza puerta_2 puerta 39 30
+; pieza puerta_3 puerta 49 25
+; pieza puerta_4 puerta 60 16
+; pieza tesoro cofre 64 15 abierto=cueva_terrafina.tesoro.cofre da=oro:60+pocion:1
+; pieza brasero_s0_1 brasero 11 52 luz=2.4 modelo=cueva
+; pieza jarron_s0_1 jarron 8 46 botin=pocion
+; pieza brasero_s4_1 brasero 31 42 luz=2.4 modelo=cueva
+; pieza jarron_s4_1 jarron 27 34 botin=oro
+; pieza brasero_s13_1 brasero 68 17 luz=2.4 modelo=cueva
+; pieza jarron_s13_1 jarron 63 14 botin=oro
+; pieza brasero_s14_1 brasero 68 12 luz=2.4 modelo=cueva
+; pieza jarron_s14_1 jarron 62 7 botin=oro
+; pieza brasero_s15_1 brasero 73 2 luz=2.4 modelo=cueva
+; pieza jarron_s15_1 jarron 77 2 botin=oro
+; pieza cofre_m1 cofre 64 14 modelo=legendario glifo=linea abierto=cueva_terrafina.cofre_m1.abierto da=oro:150+pocion_grande:2
+; pieza enemigo_m1 gatopedro 24 37
+; pieza enemigo_m2 gatopedro 28 39
+; pieza enemigo_m3 gatopedro 25 41
+; pieza enemigo_m4 gatopedro 64 9
+; puzle resuelve_puerta_1 cuando=cats2_placa.pulsado hace=flag.poner(cueva_terrafina.puerta_1.abierta)
+; puzle abre_puerta_1 cuando=flag.cueva_terrafina.puerta_1.abierta hace=puerta_1.abrir
+; puzle resuelve_puerta_2 cuando=cats5_luces.todos hace=flag.poner(cueva_terrafina.puerta_2.abierta)
+; puzle abre_puerta_2 cuando=flag.cueva_terrafina.puerta_2.abierta hace=puerta_2.abrir
+; puzle resuelve_puerta_3 cuando=cats9_luces.todos hace=flag.poner(cueva_terrafina.puerta_3.abierta)
+; puzle abre_puerta_3 cuando=flag.cueva_terrafina.puerta_3.abierta hace=puerta_3.abrir
+; puzle resuelve_puerta_4 cuando=cats12_receptor.activado hace=flag.poner(cueva_terrafina.puerta_4.abierta)
+; puzle abre_puerta_4 cuando=flag.cueva_terrafina.puerta_4.abierta hace=puerta_4.abrir
+; zona 8,46..11,52 cueva mezcla=0.5 nombre=claro_0 rotulo=La_entrada
+; zona 7,37..13,44 cueva mezcla=0.5 nombre=pz_vagoneta_pista rotulo=Vagoneta_a_la_placa_a_mano
+; zona 2,22..8,32 cueva mezcla=0.5 nombre=pz_vagoneta_boton rotulo=Vagoneta_lanzada_contra_el_muro_mecanismo
+; zona 30,29..38,32 cueva mezcla=0.5 nombre=pz_rele_braseros rotulo=Relé_de_braseros
+; zona 27,20..33,24 cueva mezcla=0.5 nombre=pz_braseros_premio rotulo=Tres_braseros_y_un_cofre
+; zona 18,20..24,27 cueva mezcla=0.5 nombre=pz_barril_muro rotulo=Voladura_barril_contra_el_muro
+; zona 44,24..48,27 cueva mezcla=0.5 nombre=pz_braseros_puerta rotulo=Dos_braseros_que_abren
+; zona 36,14..48,22 cueva mezcla=0.5 nombre=pz_pista_dos_piedras rotulo=La_pista_de_las_dos_piedras
+; zona 51,15..59,22 cueva mezcla=0.5 nombre=pz_cristal_receptor rotulo=Cristal_dormido_y_receptor_de_fuego
+; zona 61,14..68,17 cueva mezcla=0.5 nombre=claro_13 rotulo=El_claro_del_tesoro
+; zona 73,2..80,8 cueva mezcla=0.5 nombre=claro_15 rotulo=El_paso_a_Bosque_01

@@ -60,7 +60,11 @@ func _escenario() -> void:
 	_dir_sueltas = ProjectSettings.globalize_path("user://capturas_sueltas")
 	DirAccess.make_dir_recursive_absolute(_dir_sueltas)
 	root.get_window().size = Vector2i(1600, 900)
-	for n in ([NIVEL_COMPLETO] if _completo else NIVELES):
+	# 7/12: `nivel=` vale también para un nivel que no está en la lista (Cueva_Terrafina rehecha).
+	var lista: Array = [NIVEL_COMPLETO] if _completo else NIVELES
+	if nivel != "" and not lista.has(nivel):
+		lista = [nivel]
+	for n in lista:
 		if nivel == "" or nivel == n:
 			await _nivel(n)
 
