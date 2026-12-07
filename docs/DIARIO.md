@@ -8714,3 +8714,7 @@ Siguiendo la decisión de arriba («lo que ya funciona»), hay seis plantillas n
 Nivel de revisión: `PtRevisionLaminas` (lote `revision_laminas`, `generar_revision_meshy.gd -- --exportar revision_laminas`; el generador acepta ya un filtro de lotes). Capturas en `docs/capturas/laminas_agua_tierra_2026-12-07/`. La captura marca dos FALLOS (veta y mural) solo porque el script de capturas no sabe activar un receptor ni una secuencia; el comprobador sí las resuelve.
 
 Pendiente: las láminas que piden piezas nuevas (balsa, desviador, vasos comunicantes, puente en llamas, arcilla, pulso al otro lado, cuña y roca rodante). La lámina tierra 4-6 no está guardada como archivo.
+
+## 7/12/2026 · Corrección a la entrada anterior (dos placas)
+
+No hacía falta pregunta en el tablero: Pablo ya lo decidió el 6/12 («Sí, que pese»). Las púas de tierra + línea pulsan la placa mientras cruzan su casilla. Como es un instante, no sujetan dos placas a la vez: en `lm_dos_placas_tierra` la solución es un escalón en cada placa.
