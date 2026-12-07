@@ -67,6 +67,8 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 			continue
 		var conds: Array = []
 		var fuente: Object = pz.call("pieza", String(rr.get("cuando_id", "")))
+		if fuente != null and String(fuente.get("tipo")) == "colgante":
+			continue                         # 7/12: un peso colgante lleva su propia cuerda por el aire (PesoColgante3D), sin surco
 		if fuente != null:
 			var c: String = _cond_de_senal(String(fuente.get("tipo")), String(rr.get("senal", "")))
 			if c != "":

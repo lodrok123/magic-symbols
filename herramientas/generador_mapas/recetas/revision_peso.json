@@ -3,27 +3,27 @@
     {
       "id": "inicio",
       "tipo": "inicio",
-      "titulo": "Peso: cuerdas y poleas"
+      "titulo": "Peso: pesos colgando"
     },
     {
       "id": "s1",
       "tipo": "puzle",
-      "plantilla": "rv_peso_largo"
+      "plantilla": "rv_cesta_rocas"
     },
     {
       "id": "s2",
       "tipo": "puzle",
-      "plantilla": "rv_dos_placas"
+      "plantilla": "rv_cubo_agua"
     },
     {
       "id": "s3",
       "tipo": "puzle",
-      "plantilla": "rv_placa_dos_rejas"
+      "plantilla": "rv_contrapeso_placa"
     },
     {
       "id": "s4",
       "tipo": "puzle",
-      "plantilla": "rv_placa_boton_cruce"
+      "plantilla": "rv_balanza"
     },
     {
       "id": "tesoro",

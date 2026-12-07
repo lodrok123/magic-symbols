@@ -3,14 +3,14 @@ extends SceneTree
 ## (poleas + cuerdas) y otro para agua con los elementos nuevos integrados. Crea puzzles que utilicen los 10 elementos nuevos»):
 ##   · PtRevisionAgua (lote revision_agua): Una pila, dos rejas (T) · El agua pasa por encima del fuego (puente, cuenco de fuego) ·
 ##     La reja que se seca (columna que gotea).
-##   · PtRevisionPeso (lote revision_peso): La cuerda larga · Dos placas, dos cuerdas · Una placa, dos rejas (T con argolla) ·
-##     Cuerdas que se cruzan (puente).
+##   · PtRevisionPeso (lote revision_peso; 7/12, Pablo: «pon pesos colgando»): La cesta y las rocas · El cubo que se llena ·
+##     El contrapeso (placa o fuego) · La balanza. Pesos colgantes con cuerda por el aire (objetos/peso_colgante_3d.gd).
 ## Sin --exportar, comprueba el montaje sin escribir niveles.
 ##   godot --headless --path . --script res://herramientas/generar_revision_meshy.gd [-- --exportar]
 const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")
 const NIVELES: Dictionary = {
 	"revision_agua": ["PtRevisionAgua", ["rv_pila_dos_rejas", "rv_acueducto_sobre_fuego", "cb_reja_que_se_seca"]],
-	"revision_peso": ["PtRevisionPeso", ["rv_peso_largo", "rv_dos_placas", "rv_placa_dos_rejas", "rv_placa_boton_cruce"]],
+	"revision_peso": ["PtRevisionPeso", ["rv_cesta_rocas", "rv_cubo_agua", "rv_contrapeso_placa", "rv_balanza"]],
 }
 
 

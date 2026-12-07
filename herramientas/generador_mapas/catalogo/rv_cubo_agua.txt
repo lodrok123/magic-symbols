@@ -1,0 +1,27 @@
+; catalogo rv_cubo_agua
+; titulo El cubo que se llena
+; tipo paso
+; necesita tierra
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · PESOS COLGANDO (decisión de Pablo): la pila llena un cubo colgado; lleno pesa 3 y baja (pide 2), y la reja sube. Gotea: 8 s después ya pesa menos de 2, sube y la reja vuelve a bajar.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba nada: nunca rj abierta | durante 3
+###R####
+........
+........
+........
+........
+........
+; pieza rj puerta 3 0 modelo=reja
+; pieza pila pulsador 2 3 modo=agua
+; pieza cb colgante 3 3 tipo=cubo pide=2 gotea=8 lado=n
+; puzle llena cuando=pila.pulsado hace=cb.llenar
+; puzle abre cuando=cb.tira hace=rj.abrir
+; puzle cierra cuando=cb.suelta hace=rj.cerrar

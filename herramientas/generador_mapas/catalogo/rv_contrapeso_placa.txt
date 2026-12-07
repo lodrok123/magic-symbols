@@ -1,0 +1,26 @@
+; catalogo rv_contrapeso_placa
+; titulo El contrapeso
+; tipo paso
+; necesita tierra
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · PESOS COLGANDO (decisión de Pablo): una piedra cuelga en alto sujeta por una cuerda de retención. La placa tira del pestillo por una cuerda por el aire y la suelta; también se puede quemar la retención con fuego. Cae y la reja sube.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba nada: nunca rj abierta | durante 3
+###R####
+........
+........
+........
+........
+........
+; pieza rj puerta 3 0 modelo=reja
+; pieza placa pulsador 2 4 modo=presencia $MODELO
+; pieza cp colgante 5 2 tipo=contrapeso lado=n
+; puzle suelta cuando=placa.pulsado hace=cp.soltar
+; puzle abre cuando=cp.tira hace=rj.abrir

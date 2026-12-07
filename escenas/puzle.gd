@@ -229,6 +229,11 @@ extends Node
 ##              casilla siguiente hay agua de `calado` (si el foso se seca, queda varada y se hunde donde esté). Al llegar queda ATRACADA, aunque luego se hunda. `cofre=<id>`: lleva ese cofre encima (el cofre se mueve con
 ##              ella y la casilla que bloquea también); para que no se abra desde el fondo del foso vacío, el cofre lleva `abre_si=<id de la balsa>.atracada`. Ej. (Q12 de PuzlesAgua):
 ##              `; pieza b balsa 26 30 ruta=27,30+28,30 cofre=cf` · `; pieza cf cofre 26 30 abre_si=b.atracada`. Señales `atraca`, `flota`, `se_hunde`; condiciones `atracada`|`en_ruta`, `a_flote`|`hundida`. Sin acciones.
+##   colgante   tipo=cesta|cubo|contrapeso|balanza  pide=<peso> (2)  en=x,y (el otro platillo de la balanza)  agua=<peso del agua> (3)  gotea=<s>  arde=si  lado=n|e|s|o
+##              PesoColgante3D (7/12, decisión de Pablo): PESO COLGADO de un poste con polea; su cuerda va POR EL AIRE hasta una polea encima de la reja
+##              (`cuando=<id>.tira hace=<reja>.abrir`; `cuando=<id>.suelta hace=<reja>.cerrar`) y la reja SUBE mientras baja el peso. La cesta baja con `pide`
+##              de rocas o tierra; el cubo con agua (`hace=<id>.llenar`); el contrapeso cae con `hace=<id>.soltar` o quemando su cuerda de retención; en la balanza
+##              baja el platillo que más pesa. Señales `tira`, `suelta`, `rota`; condiciones `tirando`|`floja`, `rota`; acciones `soltar`, `llenar`, `quemar`.
 ##   nido       (sin claves)                                                        Nido3D (F1): el viento suelta una `pluma`, como mucho cada 45 s. Señal `suelta`
 ##   bancal     flag=<nivel.sala.hecho> (obligatoria)                                Tierra o arena. Agua (o agua → naturaleza) germina la casilla y guarda la flag. 23/11: basta el agua, decisión de la demo.
 ##              Señal `germino`; condiciones `germinado` y `pendiente`. La flag restaura la hierba al volver al mapa.
@@ -380,6 +385,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"nenufar": "recogida", "espadana": "recogida",      # 3/12: plantas del pantano (modelos del pack Stylescape HD)
 	"bancal": "germino", "mamoa": "tapada", "dragon_jefe": "derrotado", "verraco": "derrotado", "coca": "calmada",
 	"mecanismo": "golpea",
+	"colgante": "tira",
 }
 ## Señal de usuario → [señal de Godot, cuántos argumentos trae, filtro]: un filtro `true`/`false` deja pasar solo ese valor del primer argumento.
 const SENALES: Dictionary = {
@@ -443,6 +449,7 @@ const SENALES: Dictionary = {
 	"nube_veneno": {"disipada": ["disipada", 0, null]},
 	"respiradero": {"exhala": ["exhala", 0, null], "apagado": ["apagado", 0, null], "prende": ["prende", 0, null], "se_apaga_llama": ["se_apaga_llama", 0, null]},
 	"mecanismo": {"golpea": ["golpea", 0, null], "atascada": ["atasco_cambio", 1, true], "libre": ["atasco_cambio", 1, false]},
+	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null]},
 	"balsa": {"atraca": ["atraca", 0, null], "flota": ["a_flote", 1, true], "se_hunde": ["a_flote", 1, false]},
 	"secuencia": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
 	"mural": {"limpio": ["limpio", 0, null]},
@@ -503,6 +510,7 @@ const CONDICIONES: Dictionary = {
 	"colmena": {"colgada": ["colgada", true], "vacia": ["colgada", false]},
 	"respiradero": {"activo": ["activo", true], "apagado": ["activo", false], "ardiendo": ["ardiendo", true]},
 	"mecanismo": {"atascada": ["atascada_ya", true], "libre": ["atascada_ya", false], "activa": ["activa", true], "apagada": ["activa", false], "golpeando": ["golpeando", true]},
+	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true]},
 	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false]},
 	"secuencia": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
 	"mural": {"limpio": ["limpio_ya", true], "tapado": ["limpio_ya", false]},
@@ -565,6 +573,7 @@ const ACCIONES: Dictionary = {
 	"respiradero": {"apagar": 1, "encender": 0},
 	"mecanismo": {"apagar": 1, "encender": 0},
 	"mural": {"limpiar": 0},
+	"colgante": {"soltar": 0, "llenar": 0, "quemar": 0},
 }
 ## Otros nombres de un tipo de pieza (se normalizan al leer la línea: la pieza queda con el tipo de la derecha, así que condiciones, acciones y señales son las suyas). 18/11: `seta_veneno` = `respiradero`.
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
@@ -621,6 +630,7 @@ const CLAVES: Dictionary = {
 	"respiradero": {"cada": "f", "vida": "f", "radio": "f", "crece": "f", "dir": "s:n|e|s|o", "desfase": "f", "agua": "b", "quema": "f", "arde": "f"},
 	"mecanismo": {"tipo": "s:pinchos|pendulo|prensa|roca", "dir": "s:n|e|s|o", "cada": "f", "desfase": "f", "largo": "f", "dura": "f"},
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f"},
+	"colgante": {"tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o"},
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
@@ -1720,6 +1730,13 @@ class PuertaPuzle extends Node3D:
 			return (load(ruta) as PackedScene).instantiate() as Node3D
 		return null
 
+	## 7/12 · Reja COLGADA de un peso (PesoColgante3D): no se hunde, SUBE como un rastrillo a la vez que baja el peso (`altura_colgada`, 0..1).
+	var colgada: bool = false
+
+	func altura_colgada(f: float) -> void:
+		if _losa != null:
+			_losa.position.y = _y0 + PesoColgante3D.SUBE_REJA * clampf(f, 0.0, 1.0)
+
 	func poner(si: bool) -> void:
 		if si == abierta:
 			return
@@ -1729,8 +1746,9 @@ class PuertaPuzle extends Node3D:
 			Terreno3D.liberar_celda(celda)
 		else:
 			Terreno3D.bloquear_celda(celda)
-		var tw: Tween = create_tween()
-		tw.tween_property(_losa, "position:y", _y0 - 2.1 if si else _y0, 0.8).set_trans(Tween.TRANS_SINE)
+		if not colgada:
+			var tw: Tween = create_tween()
+			tw.tween_property(_losa, "position:y", _y0 - 2.1 if si else _y0, 0.8).set_trans(Tween.TRANS_SINE)
 		cambio.emit(si)
 
 	func abrir() -> void:
@@ -4036,6 +4054,13 @@ func _crear(pz: Pieza) -> void:
 				"desfase": float(pz.p.get("desfase", 0.0)), "largo": int(pz.p.get("largo", 2)), "dura": float(pz.p.get("dura", 0.65))})
 			cont.add_child(mc)
 			pz.nodo = mc
+		"colgante":
+			# 7/12 (decisión de Pablo): pesos colgando con cuerdas por el aire (objetos/peso_colgante_3d.gd). La reja que levanta se enlaza en `_enlazar`.
+			var pc := PesoColgante3D.new()
+			pc.name = pz.id
+			pc.preparar(pz.celda, pz.p)
+			cont.add_child(pc)
+			pz.nodo = pc
 		"pared_hueca":
 			var ph := ParedHuecaPulso3D.new()
 			ph.name = pz.id
@@ -4180,6 +4205,8 @@ func _enlazar(pz: Pieza) -> void:
 				_avisar_pieza(pz, "sostiene=%s: tiene que ser una compuerta o un puente que se haya montado" % pz.p["sostiene"])
 			else:
 				(pz.nodo as Cuerda3D).sostiene = po.nodo
+		"colgante":
+			(pz.nodo as PesoColgante3D).enlazar(self)
 
 
 func _reactivo(tipo: String, c: Vector2i) -> Reactivo3D:
@@ -5037,6 +5064,9 @@ func _ejecutar(a: Dictionary) -> void:
 		"limpiar":
 			if nd != null:
 				nd.call("limpiar")
+		"soltar", "llenar":
+			if nd != null:
+				nd.call(String(a["accion"]))         # 7/12: pesos colgando (PesoColgante3D)
 		"usar":
 			if nd != null:
 				nd.call("usar")

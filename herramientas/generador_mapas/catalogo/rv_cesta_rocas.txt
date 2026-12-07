@@ -1,0 +1,27 @@
+; catalogo rv_cesta_rocas
+; titulo La cesta y las rocas
+; tipo paso
+; necesita tierra
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · PESOS COLGANDO (decisión de Pablo): una cesta cuelga de un poste; su cuerda va por el aire a la reja. Empuja la roca mediana (2) y la pequeña (1) dentro de la cesta: con 3 baja y la reja sube.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba nada: nunca rj abierta | durante 3
+###R####
+........
+........
+........
+........
+........
+; pieza rj puerta 3 0 modelo=reja
+; pieza cs colgante 5 2 tipo=cesta pide=3 lado=n
+; pieza r1 roca_empujable 3 2 tam=mediana
+; pieza r2 roca_empujable 5 4 tam=pequena
+; puzle abre cuando=cs.tira hace=rj.abrir
+; puzle cierra cuando=cs.suelta hace=rj.cerrar

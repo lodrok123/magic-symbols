@@ -1,6 +1,6 @@
 {
   "lote": "revision_peso",
-  "descripcion": "7/12: revisión de las piezas de peso (placas, cuerda con ruedas en las esquinas y polea al pie, T con argolla, puente, cerrojo).",
+  "descripcion": "7/12: revisión de los pesos colgando (cesta, cubo, contrapeso y balanza; cuerdas por el aire hasta la reja, que sube).",
   "comun": {},
   "niveles": [
     {
@@ -26,7 +26,7 @@
         "ruinas_completas": true,
         "ruinas_interior": true,
         "techo_ruinas": true,
-        "titulo_nivel": "Revisión: peso (cuerdas y poleas)"
+        "titulo_nivel": "Revisión: pesos colgando"
       },
       "receta_de": "revision_peso",
       "post_mapa": [
