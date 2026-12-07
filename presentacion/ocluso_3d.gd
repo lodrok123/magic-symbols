@@ -282,6 +282,14 @@ void vertex() {
 		vec3 desp2 = vec3(ap.x, 0.0, ap.y) * (h2 * h2 * 0.3 * caja_y.y * esc2 * apartar);
 		VERTEX += (transpose(mat3(MODEL_MATRIX)) * desp2) / max(esc2 * esc2, 0.0001);
 	}
+	// 7/12 (MS-320): un combustible que se consume no se borra entero: las ramas se encogen hacia el pie y la mata se hunde un poco
+	// (como un seto que se deshace en brasas). Solo con el frente de combustión (`combustion_activa`); el resto del decorado no cambia.
+	if (combustion_activa > 0.5 && disolver > 0.0 && caja_y.y > 0.0001) {
+		float hc = clamp((VERTEX.y - caja_y.x) / caja_y.y, 0.0, 1.0);
+		float k = smoothstep(0.0, 1.0, disolver);
+		VERTEX.xz *= 1.0 - 0.30 * k * hc;
+		VERTEX.y = mix(VERTEX.y, caja_y.x, 0.45 * k * hc);
+	}
 }
 
 void fragment() {
@@ -334,7 +342,9 @@ void fragment() {
 	if (disolver > 0.0) {
 		vec3 v = voronoi(po / celda);
 		float altura = caja_y.y > 0.0001 ? clamp((vy - caja_y.x) / caja_y.y, 0.0, 1.0) : 0.5;
-		float vida = mix(v.x, 1.0 - altura, 0.25);
+		// 7/12 (MS-320): en un combustible las puntas se van antes (las ramas se consumen de fuera adentro) y el borde es brasa roja, no naranja claro.
+		float sesgo = combustion_activa > 0.5 ? 0.6 : 0.25;
+		float vida = mix(v.x, 1.0 - altura, sesgo);
 		float resto = vida - disolver * (1.0 + borde);
 		if (resto < 0.0) {
 			discard;
@@ -342,7 +352,8 @@ void fragment() {
 		float brillo = 1.0 - smoothstep(0.0, borde, resto);
 		float orilla = 1.0 - smoothstep(0.0, 0.18, v.z);
 		brillo *= mix(0.7, 1.0, orilla);
-		brillo_extra += disolver_color.rgb * brillo * disolver_energia;
+		vec3 borde_c = combustion_activa > 0.5 ? mix(vec3(1.0, 0.10, 0.015), vec3(1.0, 0.26, 0.03), fract(v.x * 7.31)) * 0.55 : disolver_color.rgb;
+		brillo_extra += borde_c * brillo * disolver_energia;
 	}
 
 	// QUEMADO: el frente avanza con `quemado`; p es «cuándo le toca» a cada punto (ruido + altura: el fuego sube).
@@ -359,9 +370,21 @@ void fragment() {
 		carbon *= fibra;
 		brasa *= fibra;
 		if (combustion_tela > 0.5 && avance > 0.15) { discard; }
-		a.rgb = mix(a.rgb, a.rgb * vec3(0.075, 0.055, 0.045), carbon);
+		// 7/12 (MS-320): antes era albedo × 0,06 (casi negro y plano). Ahora CARBÓN MARRÓN OSCURO que conserva el relieve de la textura
+		// (las vetas claras quedan algo más claras), con manchas de ceniza parda en lo más quemado y PUNTOS INCANDESCENTES que laten detrás
+		// del frente (rojo y naranja, nunca amarillo) mientras queda calor. Con agua (calor 0) el carbón se queda sin brasas.
+		float lum = dot(a.rgb, vec3(0.2126, 0.7152, 0.0722));
+		float mota = ruido3(local_c * 9.0 + 7.0);
+		vec3 carbon_c = vec3(0.085, 0.040, 0.020) * mix(0.55, 1.35, mota) * (0.55 + 1.6 * lum);
+		float ceniza_c = smoothstep(0.35, 0.9, avance) * smoothstep(0.62, 0.85, ruido3(local_c * 15.0 + 2.0));
+		carbon_c = mix(carbon_c, vec3(0.16, 0.135, 0.115) * mix(0.8, 1.15, mota), ceniza_c * 0.55);
+		a.rgb = mix(a.rgb, carbon_c, carbon);
 		a.rgb *= 1.0 - 0.23 * combustion_humedad;
 		brillo_extra += vec3(1.0, 0.19, 0.012) * brasa * (1.1 + 0.35 * sin(TIME * 17.0 + n * 19.0));
+		float punto = smoothstep(0.72, 0.80, ruido3(local_c * 30.0 + 3.0)) * smoothstep(0.08, 0.20, avance) * (1.0 - ceniza_c);
+		float latido = 0.5 + 0.5 * sin(TIME * (2.4 + 1.8 * mota) + n * 23.0);
+		vec3 brasa_c = mix(vec3(1.0, 0.07, 0.01), vec3(1.0, 0.24, 0.025), mota);
+		brillo_extra += brasa_c * punto * carbon * combustion_calor * (0.35 + 1.15 * latido * latido);
 	}
 	if (quemado > 0.0 && combustion_activa < 0.5) {
 		float n = ruido3(po * ruido_escala) * 0.65 + ruido3(po * ruido_escala * 2.7 + 5.0) * 0.35;

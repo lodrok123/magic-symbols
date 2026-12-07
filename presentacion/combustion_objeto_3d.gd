@@ -25,6 +25,11 @@ var _humo_reloj: float = 0.0
 var _humo: Node3D
 var _luz: OmniLight3D
 var _caja: AABB
+## 7/12 (MS-320): una mata (seto) al consumirse deja un resto breve de ceniza con brasas en el suelo, en vez de no dejar nada.
+var restos_ceniza: bool = false
+var _consumiendo: bool = false
+const T_RESCOLDO: float = 0.6          ## s que tardan en apagarse las brasas del carbón mientras la pieza se deshace
+const T_RESTO_CENIZA: float = 2.6      ## s que dura el montoncito de ceniza antes de hundirse en el suelo
 
 func montar(visual: Node3D, es_tela: bool, es_madera: bool = false) -> void:
 	tela = es_tela
@@ -173,16 +178,20 @@ func reiniciar() -> void:
 	humedad = 0.0
 	progreso = 0.0
 	_inicio = 0.0
+	_consumiendo = false
 	_aplicar()
 	for f in focos: f.visible = false
 
 func consumir() -> void:
 	ardiendo = false
-	calor = 0.0
+	# 7/12 (MS-320): mientras se deshace le queda calor: las brasas del carbón siguen latiendo y se apagan en T_RESCOLDO s.
+	calor = 1.0 if _luz != null and not materiales.is_empty() and not tela else 0.0
+	_consumiendo = calor > 0.0
 	progreso = 1.0
 	_aplicar()
 	for f in focos: f.visible = false
 	if restos_madera: _dejar_tablas()
+	elif restos_ceniza: _dejar_ceniza()
 	if is_instance_valid(_humo):
 		# El dueño desaparece al acabar su disolución; el humo tiene su propia cola.
 		var cola: Node3D = _humo
@@ -224,6 +233,91 @@ func _dejar_tablas() -> void:
 	fin.tween_property(restos,"scale",Vector3.ONE*0.001,0.7)
 	fin.tween_callback(restos.queue_free)
 
+## 7/12 (MS-320): resto breve de una mata quemada: montoncito de ceniza parda, unas ramitas carbonizadas caídas y brasas rojas y naranjas
+## que laten y se apagan; a los T_RESTO_CENIZA s se hunde en el suelo y se libera. Solo presentación: sin colisión ni botín.
+func _dejar_ceniza() -> void:
+	if not is_inside_tree(): return
+	var restos := Node3D.new()
+	restos.name = "RestosCeniza"
+	get_tree().root.add_child(restos)
+	restos.global_transform = global_transform
+	var centro: Vector3 = _caja.get_center()*Vector3(1,0,1)
+	var ancho: float = clampf(maxf(_caja.size.x,_caja.size.z),0.4,2.0)
+	var ceniza: Node3D = preload("res://presentacion/estados_blender_3d.gd").cargar("ceniza_restos")
+	if ceniza != null:
+		restos.add_child(ceniza)
+		ceniza.position = centro+Vector3.UP*0.05
+		var huella: Vector3 = Pieza3D._caja(ceniza,Transform3D.IDENTITY).size
+		ceniza.scale = Vector3.ONE*clampf(ancho*0.6/maxf(maxf(huella.x,huella.z),0.01),0.3,3.0)
+		ceniza.create_tween().tween_property(ceniza,"position:y",0.0,0.35)
+		# La ceniza del glb es gris claro con un punto rosado: aquí, más oscura y parda (ceniza de mata, no piedras).
+		for n in ceniza.find_children("*","MeshInstance3D",true,false):
+			var mi: MeshInstance3D = n as MeshInstance3D
+			if mi.mesh == null: continue
+			for s in mi.mesh.get_surface_count():
+				var m: Material = mi.get_active_material(s)
+				if m is StandardMaterial3D:
+					var copia: StandardMaterial3D = m.duplicate()
+					copia.albedo_color = copia.albedo_color*Color(0.55,0.5,0.46)
+					mi.set_surface_override_material(s,copia)
+	var carbon := StandardMaterial3D.new()
+	carbon.albedo_color = Color(0.20,0.12,0.075)
+	carbon.roughness = 1.0
+	for i in 5:
+		var rama := MeshInstance3D.new()
+		var caja := BoxMesh.new()
+		caja.size = Vector3(0.045,0.04,ancho*(0.11+0.04*(i%3)))
+		rama.mesh = caja
+		rama.material_override = carbon
+		rama.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		restos.add_child(rama)
+		var angulo: float = float(i)*2.399963
+		rama.position = centro+Vector3(sin(angulo)*ancho*0.16,0.16,cos(angulo)*ancho*0.16)
+		rama.rotation = Vector3(0.6,angulo,0.2)
+		var tw := rama.create_tween().set_parallel(true)
+		tw.tween_property(rama,"position",centro+Vector3(sin(angulo)*ancho*0.2,0.03,cos(angulo)*ancho*0.2),0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw.tween_property(rama,"rotation",Vector3(0,angulo+0.5,0),0.35)
+	# Brasas: rojo y naranja (nunca amarillo, gusto de Pablo), cada una con su latido y apagándose antes que la ceniza.
+	for i in 7:
+		var brasa := MeshInstance3D.new()
+		var esfera := SphereMesh.new()
+		esfera.radius = 0.03+0.01*float(i%3)
+		esfera.height = esfera.radius*1.4
+		esfera.radial_segments = 8
+		esfera.rings = 4
+		brasa.mesh = esfera
+		brasa.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mb := StandardMaterial3D.new()
+		mb.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		var col: Color = Color(1.0,0.16,0.03) if i%2 == 0 else Color(1.0,0.36,0.06)
+		mb.albedo_color = col
+		brasa.material_override = mb
+		restos.add_child(brasa)
+		var angulo: float = float(i)*2.399963+0.7
+		var r: float = ancho*(0.06+0.035*float(i))
+		brasa.position = centro+Vector3(sin(angulo)*r,0.08,cos(angulo)*r)
+		var oscuro: Color = col.darkened(0.55)
+		var late := brasa.create_tween()
+		late.set_loops(4+i%3)
+		late.tween_property(mb,"albedo_color",oscuro,0.28+0.07*float(i%4))
+		late.tween_property(mb,"albedo_color",col,0.28+0.07*float(i%4))
+		var fin_b := brasa.create_tween()
+		fin_b.tween_interval(T_RESTO_CENIZA*(0.55+0.06*float(i%4)))
+		fin_b.tween_property(brasa,"scale",Vector3.ONE*0.001,0.5)
+	var luz := OmniLight3D.new()
+	luz.light_color = Color(1.0,0.30,0.06)
+	luz.omni_range = ancho*1.2
+	luz.light_energy = 0.45
+	luz.shadow_enabled = false
+	luz.position = centro+Vector3.UP*0.25
+	restos.add_child(luz)
+	luz.create_tween().tween_property(luz,"light_energy",0.0,T_RESTO_CENIZA*0.8)
+	var fin := restos.create_tween()
+	fin.tween_interval(T_RESTO_CENIZA)
+	fin.tween_property(restos,"position:y",restos.position.y-0.12,0.8)
+	fin.parallel().tween_property(restos,"scale",restos.scale*Vector3(1.0,0.05,1.0),0.8)
+	fin.tween_callback(restos.queue_free)
+
 func _aplicar() -> void:
 	for mat in materiales:
 		mat.set_shader_parameter("combustion_activa",1.0)
@@ -243,6 +337,9 @@ func _process(delta: float) -> void:
 	_luz.position = origen+Vector3.UP*0.20
 	if not ardiendo:
 		humedad = maxf(0.0,humedad-delta/8.0)
+		if _consumiendo:
+			calor = maxf(0.0,calor-delta/T_RESCOLDO)
+			_consumiendo = calor > 0.0
 		_aplicar()
 		return
 	_aplicar()

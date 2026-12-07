@@ -1045,6 +1045,7 @@ func _montar_combustion() -> void:
 	_combustion = preload("res://presentacion/combustion_objeto_3d.gd").new()
 	add_child(_combustion)
 	_combustion.montar(visual,tipo == "telarana",tipo in ["tronco","puerta_goblin","torre_goblin"] and not has_meta("tocon"))
+	_combustion.restos_ceniza = MATERIAL_POR_TIPO.get(tipo,"") == "vegetal" and not has_meta("tocon")   # 7/12 (MS-320): la mata deja ceniza con brasas
 	if _combustion.materiales.is_empty() or _combustion.puntos.is_empty():
 		_combustion.free()
 		_combustion = null
