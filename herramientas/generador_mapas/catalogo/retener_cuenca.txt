@@ -20,7 +20,7 @@
 ##...##
 .......
 ; pieza manantial manantial 3 1 caudal=0.8 volumen=0 rampa=no inicia=no
-; pieza vaso cuenca 3 2 celdas=3,2..3,3
+; pieza vaso cuenca 3 2 celdas=3,2..3,3 estable=si
 ; pieza desague cuenca 3 4 fijo=0.02
 ; pieza nivel nivel 3 2 objetivo=0.3
 ; pieza riego pulsador 2 5 modo=agua rearme=2

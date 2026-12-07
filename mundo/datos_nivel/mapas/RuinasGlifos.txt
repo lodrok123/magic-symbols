@@ -198,7 +198,7 @@
 ; pieza cats7_placa pulsador 7 41 modo=presencia
 ; pieza cats7_cofre cofre 8 41 abierto=ruinasglifos.cats7.cofre da=oro:35+pocion:1
 ; puzle cats7_seguro cuando=cats7_placa.pulsado hace=cats7_trampa.apagar(3600)
-; pieza cats8_cauce cuenca 23 37 celdas=17,37..23,37+21,38..21,40
+; pieza cats8_cauce cuenca 23 37 celdas=17,37..23,37+21,38..21,40 estable=si
 ; pieza cats8_manantial manantial 23 37 caudal=1 rampa=no
 ; pieza cats8_sumidero cuenca 17 37 fijo=0.02
 ; pieza cats8_nivel nivel 21 40 objetivo=0.3

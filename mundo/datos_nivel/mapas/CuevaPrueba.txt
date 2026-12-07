@@ -162,7 +162,7 @@
 ; pieza cat4_rio lava 67 12 celdas=67,12..68,16
 ; pieza cat4_columna columna 66 13 golpes=99 cae=e puente=cat4_rio largo=2 flag=cuevaprueba.cat4.puente
 ; pieza cat4_cofre cofre 70 14 abierto=cuevaprueba.cat4.cofre da=oro:40+pocion:1
-; pieza cat5_foso cuenca 28 87 celdas=28,87..30,89 nivel=0.35
+; pieza cat5_foso cuenca 28 87 celdas=28,87..30,89 nivel=0.35 estable=si
 ; pieza cat5_canal cuenca 25 88 celdas=25,88..27,88
 ; pieza cat5_manantial manantial 25 88 caudal=1.2 volumen=0 rampa=no inicia=no
 ; pieza cat5_muro muro 26 88 golpes=2
@@ -181,7 +181,7 @@
 ; puzle cat6_abre cuando=cat6_nivel.alcanzado hace=cat6_verja.abrir
 ; puzle cat6_cierra cuando=cat6_nivel.perdido hace=cat6_verja.cerrar
 ; pieza cat7_manantial manantial 55 86 caudal=0.8 volumen=0 rampa=no inicia=no
-; pieza cat7_vaso cuenca 55 87 celdas=55,87..55,88
+; pieza cat7_vaso cuenca 55 87 celdas=55,87..55,88 estable=si
 ; pieza cat7_desague cuenca 55 89 fijo=0.02
 ; pieza cat7_nivel nivel 55 87 objetivo=0.3
 ; pieza cat7_riego pulsador 54 90 modo=agua rearme=2

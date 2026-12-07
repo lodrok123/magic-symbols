@@ -20,7 +20,7 @@
 ##..c....##
 ##.......##
 ...........
-; pieza cauce cuenca 2 2 celdas=2,2..8,2+4,3..4,5
+; pieza cauce cuenca 2 2 celdas=2,2..8,2+4,3..4,5 estable=si
 ; pieza manantial manantial 2 2 caudal=1 rampa=no
 ; pieza sumidero cuenca 8 2 fijo=0.02
 ; pieza nivel nivel 4 5 objetivo=0.3

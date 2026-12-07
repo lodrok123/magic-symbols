@@ -90,7 +90,7 @@
 ; pieza cat3_isla pulsador 12 20 modo=presencia peso=1 modelo=cueva
 ; pieza cat3_cofre cofre 11 24 aparece_si=cat3_isla.activo abierto=pttierra2.cat3.cofre da=oro:35+pocion:1
 ; pieza cat4_manantial manantial 19 11 caudal=0.8 volumen=0 rampa=no inicia=no
-; pieza cat4_vaso cuenca 19 12 celdas=19,12..19,13
+; pieza cat4_vaso cuenca 19 12 celdas=19,12..19,13 estable=si
 ; pieza cat4_desague cuenca 19 14 fijo=0.02
 ; pieza cat4_nivel nivel 19 12 objetivo=0.3
 ; pieza cat4_riego pulsador 18 15 modo=agua rearme=2

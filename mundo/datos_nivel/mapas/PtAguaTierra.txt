@@ -90,7 +90,7 @@
 ; pieza cat6_bloque bloque 29 24 material=hielo
 ; pieza cat6_placa pulsador 29 23 modo=presencia modelo=cueva
 ; pieza cat7_embalse cuenca 39 19 celdas=39,19..41,20 fondo=0.54 nivel=0.35
-; pieza cat7_vaso cuenca 43 19 celdas=43,19..43,20
+; pieza cat7_vaso cuenca 43 19 celdas=43,19..43,20 estable=si
 ; pieza cat7_dique compuerta 42 20 abre_con=explosion estrecha=no modelo=muro
 ; pieza cat7_dique_alto compuerta 42 19 abre_con=explosion estrecha=no modelo=muro
 ; pieza cat7_barril barril 42 21

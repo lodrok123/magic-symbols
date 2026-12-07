@@ -116,7 +116,7 @@
 ; pieza cat3_placa pulsador 51 26 modo=presencia peso=1
 ; puzle cat3_marca cuando=cat3_placa.pulsado hace=flag.poner(bosqueproto02.cat3.hecho)
 ; pieza cat3_cofre cofre 51 24 aparece_si=flag.bosqueproto02.cat3.hecho abierto=bosqueproto02.cat3.cofre da=oro:35+pocion:1
-; pieza cat4_foso cuenca 30 7 celdas=30,7..32,9 nivel=0.35
+; pieza cat4_foso cuenca 30 7 celdas=30,7..32,9 nivel=0.35 estable=si
 ; pieza cat4_manantial manantial 30 7 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat4_riego pulsador 29 11 modo=agua rearme=2
 ; puzle cat4_llena cuando=cat4_riego.pulsado hace=cat4_manantial.abrir_cauce(0.6,20)

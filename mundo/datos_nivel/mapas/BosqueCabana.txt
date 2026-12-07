@@ -88,7 +88,7 @@
 ; pieza cat2_desague cuenca 2 55 fijo=0.02
 ; pieza cat2_puente puente 8 54 celdas=8,54..8,55
 ; pieza cat2_cuerda cuerda 8 56 sostiene=cat2_puente
-; pieza cat3_foso cuenca 51 30 celdas=51,30..53,32 nivel=0.35
+; pieza cat3_foso cuenca 51 30 celdas=51,30..53,32 nivel=0.35 estable=si
 ; pieza cat3_manantial manantial 51 30 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat3_riego pulsador 50 34 modo=agua rearme=2
 ; puzle cat3_llena cuando=cat3_riego.pulsado hace=cat3_manantial.abrir_cauce(0.6,20)

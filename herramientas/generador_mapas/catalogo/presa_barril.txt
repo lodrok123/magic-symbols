@@ -22,7 +22,7 @@
 ###.###
 ###.###
 ; pieza embalse cuenca 1 1 celdas=1,1..3,2 fondo=0.54 nivel=0.35
-; pieza vaso cuenca 5 1 celdas=5,1..5,2
+; pieza vaso cuenca 5 1 celdas=5,1..5,2 estable=si
 ; pieza dique compuerta 4 2 abre_con=explosion estrecha=no modelo=muro
 ; pieza dique_alto compuerta 4 1 abre_con=explosion estrecha=no modelo=muro
 ; pieza barril barril 4 3

@@ -25,7 +25,7 @@
 ##...c.##
 ##...c.##
 .........
-; pieza foso cuenca 3 2 celdas=3,2..5,4 nivel=0.35
+; pieza foso cuenca 3 2 celdas=3,2..5,4 nivel=0.35 estable=si
 ; pieza manantial manantial 3 2 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza riego pulsador 2 6 modo=agua rearme=2
 ; puzle llena cuando=riego.pulsado hace=manantial.abrir_cauce(0.6,20)

@@ -75,7 +75,7 @@
 ; pieza cat2_roca roca_empujable 15 25 tam=pequena
 ; pieza cat2_peso pulsador 19 25 modo=presencia peso=1 modelo=cueva
 ; pieza cat2_cofre cofre 14 23 aparece_si=cat2_peso.activo abierto=ptagua2.cat2.cofre da=oro:35+pocion:1
-; pieza cat3_foso cuenca 16 6 celdas=16,6..18,8 nivel=0.35
+; pieza cat3_foso cuenca 16 6 celdas=16,6..18,8 nivel=0.35 estable=si
 ; pieza cat3_manantial manantial 16 6 caudal=0.6 volumen=0 rampa=no inicia=no
 ; pieza cat3_riego pulsador 15 10 modo=agua rearme=2
 ; puzle cat3_llena cuando=cat3_riego.pulsado hace=cat3_manantial.abrir_cauce(0.6,20)
