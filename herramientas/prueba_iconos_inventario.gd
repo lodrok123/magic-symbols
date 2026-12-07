@@ -92,6 +92,29 @@ func _init() -> void:
 	_ok(not Objetos.tiene_icono("seta_roja_inexistente") and Objetos.icono("seta_roja_inexistente") == null, "un id sin PNG no tiene icono (cae al dibujo en código)")
 	_ok(Objetos.icono("pocion", 40.0) == Objetos.icono("pocion", 50.0), "la copia reducida se reutiliza (una sola reducción por tamaño)")
 
+	# 7/12 (MS-303): nenúfar y espadaña, renders de sus modelos del pack (`herramientas/captura_iconos_pack.gd`). La espadaña es de tallos finos: cubre
+	# menos que los de la lámina, así que aquí se pide solo un mínimo.
+	print("== Plantas del pantano (render del pack)")
+	for id in ["nenufar", "espadana"]:
+		var t: Texture2D = Objetos.icono(id)
+		_ok(Objetos.tiene_icono(id) and t != null and t.get_width() == 256 and t.get_height() == 256, "%s tiene su PNG de 256×256 en arte/iconos/" % id)
+		if t == null:
+			continue
+		var img: Image = t.get_image()
+		var cubre: int = 0
+		var borde_opaco: int = 0
+		var sat: float = 0.0
+		for y in range(256):
+			for x in range(256):
+				var c: Color = img.get_pixel(x, y)
+				if c.a > 0.5:
+					cubre += 1
+					sat += c.s
+				if c.a > 0.05 and (x < 6 or y < 6 or x > 249 or y > 249):
+					borde_opaco += 1
+		_ok(cubre > 65536 * 0.06 and borde_opaco == 0 and img.get_pixel(0, 0).a < 0.01, "%s: fondo transparente, margen y cubre %.2f" % [id, float(cubre) / 65536.0])
+		_ok(sat / float(maxi(cubre, 1)) < 0.5, "%s: saturación bajada como las setas (media %.2f < 0,50)" % [id, sat / float(maxi(cubre, 1))])
+
 	print("== Recetas")
 	var f: FileAccess = FileAccess.open("res://nucleo/datos/recetas.tsv", FileAccess.READ)
 	var recetas_con_icono: int = 0
