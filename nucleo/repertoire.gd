@@ -37,6 +37,13 @@ const GLIFOS_FUERA_DE_DEMO: PackedStringArray = ["barrera", "altura", "levitacio
 const KITS_DE_DEMO: PackedStringArray = ["demo", "demo_inicio", "proto_bosques"]
 ## true mientras el repertorio montado es de un kit de demo (lo pone `Lanzador3D.aplicar_progresion`).
 static var kit_de_demo: bool = false
+## 7/12/2026 (MS-75): con un kit de demo no hay teclas de prueba (paleta F1, F2-F12 de la maqueta, F7 pigmento, F11 invocar, P/K/B/N…). Con `true` vuelven.
+static var DEPURACION_EN_DEMO: bool = false
+
+
+## ¿Responden ahora las teclas de prueba? Sí fuera de los kits de demo, o si `DEPURACION_EN_DEMO`.
+static func teclas_de_prueba() -> bool:
+	return DEPURACION_EN_DEMO or not kit_de_demo
 
 
 ## ¿Este glifo está fuera de la demo (y por tanto no se entrega) con el repertorio de ahora?

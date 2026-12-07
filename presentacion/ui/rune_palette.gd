@@ -47,7 +47,7 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	var k := event as InputEventKey
 	if k != null and k.pressed and not k.echo and k.keycode == TECLA:
-		visible = not visible
+		visible = not visible and Repertoire.teclas_de_prueba()      # 7/12 (MS-75): en los kits de demo F1 no la abre
 		get_viewport().set_input_as_handled()
 
 

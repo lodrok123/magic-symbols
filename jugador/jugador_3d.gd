@@ -1093,7 +1093,7 @@ func _process(delta: float) -> void:
 	_t_sin_combate += delta
 	tinta.actualizar(delta, _t_sin_combate < TINTA_COMBATE)
 	# F7: cambia de pigmento (comando de prueba hasta que haya recetas y mochila de pigmentos). F8 no: es "detener" en el editor de Godot.
-	var f7: bool = Input.is_key_pressed(KEY_F7)
+	var f7: bool = Input.is_key_pressed(KEY_F7) and Repertoire.teclas_de_prueba()      # 7/12 (MS-75): no en los kits de demo
 	if f7 and not _f7_previa:
 		tinta.siguiente_pigmento()
 		if lanz != null:
@@ -1477,7 +1477,7 @@ func _gestionar_acciones(libre: bool, mov: Vector3) -> void:
 	# F11: invoca un elemental de bosque 6 u por delante (banco de pruebas; los niveles lo traerán con su marcador).
 	# Mayús+F11: invoca un Gatopedro (el lince que huye) en el mismo sitio. Alt+F11: un goblin asesino.
 	# No F8: es el atajo del editor de Godot para DETENER el juego y la ventana se cerraba antes de llegar aquí.
-	var f8: bool = libre and Input.is_key_pressed(KEY_F11)
+	var f8: bool = libre and Input.is_key_pressed(KEY_F11) and Repertoire.teclas_de_prueba()      # 7/12 (MS-75): no en los kits de demo
 	if f8 and not _f8_previa and lanz != null:
 		var m: Vector3 = _mirada.normalized()
 		var destino: Vector3 = position + m * 6.0

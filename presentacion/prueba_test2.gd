@@ -7577,11 +7577,18 @@ func _precalentar(capa: CanvasLayer) -> void:
 
 ## --- Bucle ---
 
+## Teclas de la maqueta que siguen valiendo en los kits de demo (MS-75): zoom y giro de cámara.
+const TECLAS_EN_DEMO: Array = [KEY_EQUAL, KEY_PLUS, KEY_KP_ADD, KEY_MINUS, KEY_KP_SUBTRACT, KEY_Z, KEY_C]
+
 func _unhandled_input(ev: InputEvent) -> void:
 	if not (ev is InputEventKey):
 		return
 	var k: InputEventKey = ev as InputEventKey
 	if not k.pressed or k.echo:
+		return
+	# 7/12 (MS-75): en los kits de demo no responden las teclas de prueba (F2-F12, P y K que esconden efectos y objetos, B, N, [ ], RePág…).
+	# Solo quedan el zoom y el giro de cámara. `Repertoire.DEPURACION_EN_DEMO = true` las devuelve.
+	if not Repertoire.teclas_de_prueba() and not TECLAS_EN_DEMO.has(k.keycode):
 		return
 	match k.keycode:
 		KEY_F2:
