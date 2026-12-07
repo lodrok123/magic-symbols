@@ -8,6 +8,9 @@ extends RefCounted
 ## la ranura desde la entrada de abajo y el flotador flota en ella (calado 40 %); el engranaje gira lo que sube la cremallera.
 ## Sin los GLB (o con `usar = false`), todo vuelve a las piezas simples.
 
+const Recursos = preload("res://presentacion/elementos/recursos_elementales.gd")
+const Norn = preload("res://presentacion/elementos/norn/materiales.gd")
+
 static var usar: bool = true
 const CARPETA: String = "res://arte/meshy/activador_agua/piezas/"
 const CALADO: float = 0.4                   ## parte del alto del flotador que queda bajo el agua (madera)
@@ -93,16 +96,19 @@ static func lamina(medida: Dictionary, nivel: float) -> ArrayMesh:
 	return st.commit()
 
 
-## Material del agua de estas piezas: el azul del surco, con brillo leve (como el agua del mundo).
-static func material_agua(alfa: float = 0.85) -> StandardMaterial3D:
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.32, 0.6, 0.9, alfa)
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.roughness = 0.08
-	mat.emission_enabled = true
-	mat.emission = Color(0.32, 0.6, 0.9)
-	mat.emission_energy_multiplier = 0.25
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+## Material del agua de estas piezas: el agua APROBADA (7/12, Pablo: «el agua tiene que comportarse como el agua aprobada»), el mismo
+## líquido que el resto del agua contenida del juego (`RecursosElementales.liquido`: paleta oficial, cáusticas que se mueven, borde por
+## Fresnel y espuma donde toca la piedra). El contacto se afina como en los recipientes de `MaterialPuzle3D`, porque el agua de un surco
+## o de un embudo mide centímetros y el fundido de un charco la borraría. Con F8 (Norn), el líquido de Norn.
+## En el surco el agua corre a unos 5 cm del fondo: con el contacto de un recipiente la espuma la tapaba entera (salía blanca), así que
+## allí va `somera = true` (fundido de 8 mm y la espuma de contacto baja).
+static func material_agua(somera: bool = false) -> ShaderMaterial:
+	if Norn.activo():
+		return Norn.liquido()
+	var mat: ShaderMaterial = Recursos.liquido()
+	mat.set_shader_parameter("suavidad_contacto", 0.008 if somera else 0.025)
+	if somera:
+		mat.set_shader_parameter("espuma_contacto", 0.08)
 	return mat
 
 

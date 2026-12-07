@@ -401,8 +401,7 @@ func _dibujar_embudo_meshy() -> void:
 	_embudo_agua = MeshInstance3D.new()
 	_embudo_agua.name = "Lamina"
 	_embudo_agua.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_mat_lamina = AcueductoMeshy.material_agua(0.85)
-	_embudo_agua.material_override = _mat_lamina
+	_embudo_agua.material_override = AcueductoMeshy.material_agua()     # el agua aprobada (su nivel lo da la malla, no la transparencia)
 	_embudo_modelo.add_child(_embudo_agua)   # en unidades del GLB: la malla sale de sus medidas
 	_poner_nivel_embudo(0.0)
 	_sin_rotulo = true
@@ -447,7 +446,7 @@ func salida_cano() -> Vector3:
 
 ## El agua entra en el embudo: la boca se llena, salpica y se vacía por el caño (en ~1 s).
 func _llenar_embudo() -> void:
-	if _mat_lamina == null or not is_inside_tree():
+	if _embudo_agua == null or not is_inside_tree():
 		return
 	if _embudo_modelo != null:
 		# Se llena de golpe y se vacía por el fondo: lento al principio (arriba la boca es ancha) y rápido al final (Torricelli en un cono).

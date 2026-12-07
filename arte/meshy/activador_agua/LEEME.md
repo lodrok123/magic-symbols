@@ -37,6 +37,11 @@ color como `<nombre>_color.png` y el normal como `<nombre>_normal.png`.
   dividido por su radio (piñón y cremallera).
 - **Cerrojo**: el recorrido del pestillo (hasta quedar dentro de la placa) y el punto de abajo, donde cuelga la boca de su elemento.
 
+**El agua es la aprobada** (Pablo, 7/12): `AcueductoMeshy.material_agua()` es `RecursosElementales.liquido()`, el líquido oficial de
+los recipientes del juego (paleta del agua del mundo, cáusticas que se mueven, Fresnel, espuma de contacto), con el contacto afinado a
+lo poco hondo de cada pieza (`somera` en el surco). Con F8 (Norn), el líquido de Norn. El surco lleva una sola lámina: una caja fina
+ponía dos capas y el agua salía blanca.
+
 Escala en el juego: boca del embudo 0,95 u de diámetro; columna 2,2 u de alto; surco 0,3 u de ancho; cerrojo 0,55 u de alto; cuenco
 0,4 u; polea 0,36 u. Sin estos GLB (o con `AcueductoMeshy.usar = false`), vuelven las piezas simples.
 

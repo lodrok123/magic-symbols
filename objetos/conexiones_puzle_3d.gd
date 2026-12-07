@@ -167,6 +167,8 @@ class Conexion extends Node3D:
 	var _llamas: Array = []                    ## {nodo, s}
 	var _eslabones: Array = []
 	var _mat_relleno: StandardMaterial3D = null
+	var _mat_surco_agua: Material = null        ## el del surco: la misma agua, con el contacto de su poco hondo
+	var _mat_dentro: Material = null            ## lo que se ve correr: con agua, el agua aprobada; si no, `_mat_relleno`
 	var _mat_cadena: StandardMaterial3D = null
 	var _pestillo: Node3D = null
 	var _pestillo_cerrado: Vector3 = Vector3.ZERO
@@ -355,6 +357,10 @@ class Conexion extends Node3D:
 			_mat_relleno.emission_enabled = true
 			_mat_relleno.emission = col
 			_mat_relleno.emission_energy_multiplier = 0.25
+		# 7/12 (Pablo: «el agua tiene que comportarse como el agua aprobada»): el agua del surco, de la columna y de sus gotas es el
+		# líquido oficial del juego, el mismo de los recipientes (cáusticas que se mueven, Fresnel, espuma donde toca la piedra).
+		_mat_dentro = AcueductoMeshy.material_agua() if contenido == "agua" else _mat_relleno
+		_mat_surco_agua = AcueductoMeshy.material_agua(true) if contenido == "agua" else _mat_relleno
 		# 7/12: con las piezas de Meshy, el surco es de rectos y codos, y lo que corre va por el FONDO de su canal, con su ancho.
 		var agua: Vector2 = AcueductoMeshy.agua_surco() if _meshy else Vector2(ALTO * 0.35, ANCHO * 0.62)
 		if _meshy:
@@ -379,7 +385,12 @@ class Conexion extends Node3D:
 			piv.global_transform = Transform3D(Basis.looking_at(dir, arriba), p0)
 			if contenido != "cadena":
 				var largo_r: float = l + (agua.y if _meshy else 0.0)          # con piezas: medio ancho de más por punta, cierra los codos
-				var r := ConexionesPuzle3D._caja(Vector3(agua.y * (0.98 if _meshy else 1.0), 0.012 if _meshy else ALTO * 0.6, largo_r), _mat_relleno)
+				var r := ConexionesPuzle3D._caja(Vector3(agua.y * (0.98 if _meshy else 1.0), 0.012 if _meshy else ALTO * 0.6, largo_r), _mat_surco_agua)
+				if _meshy and contenido == "agua":
+					# una sola lámina (como la del embudo): la caja fina ponía dos capas de agua, una encima de otra
+					var pl := PlaneMesh.new()
+					pl.size = Vector2(agua.y * 0.98, largo_r)
+					r.mesh = pl
 				r.position = Vector3(0.0, agua.x, -l * 0.5)
 				piv.add_child(r)
 			piv.visible = false
@@ -494,7 +505,7 @@ class Conexion extends Node3D:
 		tapa.position = Vector3(0.0, al - 0.07, 0.0)
 		base.add_child(tapa)
 		# Agua dentro (crece desde el zócalo).
-		_agua_col = ConexionesPuzle3D._caja(Vector3(an - 0.42, 1.0, fo - 0.14), _mat_relleno)
+		_agua_col = ConexionesPuzle3D._caja(Vector3(an - 0.42, 1.0, fo - 0.14), _mat_dentro)
 		_agua_col.position = Vector3(0.0, 0.18, 0.02)
 		_agua_col.scale = Vector3(1.0, 0.001, 1.0)
 		base.add_child(_agua_col)
@@ -578,7 +589,7 @@ class Conexion extends Node3D:
 		var caja := BoxMesh.new()
 		caja.size = Vector3(ancho_r * 1.25, 1.0, (z_cara - 0.003) - z_fondo)
 		_agua_col.mesh = caja
-		_agua_col.material_override = _mat_relleno
+		_agua_col.material_override = _mat_dentro
 		_agua_col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_agua_col.position = Vector3(x_r, _col_y0, (z_cara - 0.003 + z_fondo) * 0.5)
 		_agua_col.scale = Vector3(1.0, 0.001, 1.0)
@@ -794,7 +805,7 @@ class Conexion extends Node3D:
 		sm.radius = 0.035
 		sm.height = 0.07
 		g.mesh = sm
-		g.material_override = _mat_relleno
+		g.material_override = _mat_dentro
 		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(g)
 		g.global_position = _base_col + Vector3(randf_range(-0.12, 0.12), 0.2, randf_range(-0.12, 0.12))
