@@ -7,7 +7,7 @@ extends "res://herramientas/prueba_sensacion_2.gd"
 ##   5 CÁMARA: `meta_adelanto` se adelanta hacia donde anda (más corriendo), hacia donde mira apuntando, y nunca pasa de ADELANTO_MAX; el director lo deja en `adelanto_actual`;
 ##   6 un proyectil que se PARA contra una pared pide `impacto_mundo` (y uno que acierta a un enemigo, no);
 ##   7 CARGA: entrar en el modo de lanzar monta el aro y su zumbido; salir lo apaga;
-##   8 con la sensación apagada, nada de esto.
+##   8 con la sensación apagada, nada de lo VISUAL (viñeta de daño, aro visible); el sonido de golpe, daño, voltereta y carga sigue (decisión del 30/11/2026).
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_sensacion_4.gd
 
 
