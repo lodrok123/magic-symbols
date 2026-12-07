@@ -58,12 +58,21 @@ const DURA_DESHACER: float = 1.7
 const QUEMADO_AL_ARDER: float = 0.55      ## `quemado` al acabar ARDIENDO (carbón con brasas); de ahí sube a 1 (ceniza) durante QUEMADA
 const CELDA_DISOLVER: float = 0.08        ## m; la enredadera mide ~0,3 de alto: con la celda de serie (0,2) serían dos celdas
 const SIN_CORTE: float = -1000.0
+## 7/12 (Pablo: «enredaderas y viento»). Lo afinable:
+static var VIENTO_VIVA: float = 2.5         ## `viento` del shader común mientras está viva (es baja: con el 1 de un árbol apenas se movería)
+static var APARTAR_VIVA: float = 0.8        ## se inclina alejándose de la jugadora al pasar al lado (el arbusto es 1)
+static var BROTE_ESCALA_INI: float = 0.45   ## al brotar crece desde este tamaño (proporción uniforme: no se deforma) mientras sube de la tierra
+static var DURA_CHAMUSCAR: float = 0.6      ## s del paso de la malla viva a la quemada: la viva se deshace por celdas con borde de brasa y la quemada aparece igual, de abajo arriba
 var fase: Fase = Fase.OCULTA
 var ancho: float = 1.3                ## ancho en el mundo (la malla mide 1,0 a escala 1)
 var _fx: Vfx3D = null
 var _viva: MeshInstance3D = null
 var _quemada: MeshInstance3D = null
 var _mat: ShaderMaterial = null
+var _mat_q: ShaderMaterial = null     ## 7/12: copia del material para la malla quemada y los restos (se ve a la vez que la viva durante DURA_CHAMUSCAR)
+var _tw_x: Tween = null               ## 7/12: el cruce viva → quemada
+var _tw_b: Tween = null               ## 7/12: el crecimiento del brote
+var _esc_m: Vector3 = Vector3.ZERO    ## 7/12: tamaño final de las mallas (si el fuego la pilla brotando, se queda en este)
 var _tw: Tween = null
 var _tw_q: Tween = null               ## el avance de `quemado`
 var _llamas: Array = []
@@ -131,13 +140,21 @@ func preparar(fx: Vfx3D = null, p_ancho: float = 1.3, variante: String = "") -> 
 	_mat.set_shader_parameter("caja_y", Vector2(y0, alto_max))
 	_mat.set_shader_parameter("corte_y", SIN_CORTE)
 	Ocluso3D.configurar_disolver(_mat, Ocluso3D.DISOLVER_COLOR, CELDA_DISOLVER)
-	for n in [_viva, _quemada] + _restos:
+	# 7/12: la quemada y los restos llevan su copia (quietos); la viva se mece con el viento común y se aparta un poco de la jugadora.
+	_mat_q = _mat.duplicate() as ShaderMaterial
+	_mat.set_shader_parameter("viento", VIENTO_VIVA)
+	_mat.set_shader_parameter("apartar", APARTAR_VIVA)
+	if _viva != null:
+		_viva.material_override = _mat
+		_viva.visible = false
+	for n in [_quemada] + _restos:
 		if n != null:
-			(n as MeshInstance3D).material_override = _mat
+			(n as MeshInstance3D).material_override = _mat_q
 			(n as MeshInstance3D).visible = false
 
 
-## Sale de la tierra: sube desde debajo del suelo con un pequeño rebote.
+## Sale de la tierra: sube desde debajo del suelo con un pequeño rebote. 7/12: y a la vez CRECE (escala uniforme desde BROTE_ESCALA_INI, con un
+## poco de retraso respecto a la subida), para que se lea como una planta que brota y no como una pieza que sale de una trampilla.
 func brotar() -> void:
 	if fase != Fase.OCULTA or _viva == null:
 		return
@@ -146,10 +163,17 @@ func brotar() -> void:
 		Sfx3D.play(self, "elemental_enredadera_brote", sfx_elemental_db)
 	_viva.visible = true
 	var hundida: float = HUNDIDA * ancho
-	(_viva.get_parent() as Node3D).position.y = -hundida
+	var m: Node3D = _viva.get_parent() as Node3D
+	m.position.y = -hundida
+	var esc_final: Vector3 = m.scale
+	_esc_m = esc_final
+	m.scale = esc_final * BROTE_ESCALA_INI
 	Ocluso3D.poner_corte_y(_mat, global_position.y - 0.005)
 	_tw = create_tween()
-	_tw.tween_property(_viva.get_parent(), "position:y", 0.0, DURA_BROTE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tw.tween_property(m, "position:y", 0.0, DURA_BROTE).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# El crecimiento va en su tween (acaba un poco después de subir): la fase VIVA llega a la misma hora que antes.
+	_tw_b = create_tween()
+	_tw_b.tween_property(m, "scale", esc_final, DURA_BROTE * 1.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT).set_delay(DURA_BROTE * 0.1)
 	_tw.tween_callback(func() -> void:
 		fase = Fase.VIVA
 		Ocluso3D.poner_corte_y(_mat, SIN_CORTE)
@@ -166,6 +190,10 @@ func quemar() -> void:
 		_tw.kill()
 	Ocluso3D.poner_corte_y(_mat, SIN_CORTE)
 	(_viva.get_parent() as Node3D).position.y = 0.0
+	if _tw_b != null:
+		_tw_b.kill()
+	if _esc_m != Vector3.ZERO:
+		(_viva.get_parent() as Node3D).scale = _esc_m
 	fase = Fase.ARDIENDO
 	ardiendo.emit()
 	_tw = create_tween()
@@ -193,6 +221,13 @@ func deshacer() -> void:
 		Sfx3D.play(self, "elemental_enredadera_fin", sfx_elemental_db)
 	if _tw != null:
 		_tw.kill()
+	if _tw_b != null:
+		_tw_b.kill()
+	if _tw_x != null:
+		_tw_x.kill()                               # 7/12: si se deshace a medio cruce, el cruce acaba de golpe y se deshace lo que se ve
+	if fase == Fase.QUEMADA and _viva != null and _viva.visible:
+		_viva.visible = false
+		Ocluso3D.poner_disolver(_mat_q, 0.0)
 	if fase != Fase.QUEMADA and fase != Fase.ARDIENDO:
 		_mostrar(false)
 	fase = Fase.DESHACIENDO
@@ -201,8 +236,10 @@ func deshacer() -> void:
 		_tw_q.kill()
 	_tw = create_tween()
 	if Ocluso3D.usar_quemado_disolver:
-		# V6: el disolver por celdas común (el mismo del seto y el tronco), no el de arriba abajo propio de antes.
-		_tw.tween_method(func(v: float) -> void: Ocluso3D.poner_disolver(_mat, v), 0.0, 1.0, DURA_DESHACER)
+		# V6: el disolver por celdas común (el mismo del seto y el tronco), no el de arriba abajo propio de antes. 7/12: en los dos materiales.
+		_tw.tween_method(func(v: float) -> void:
+			Ocluso3D.poner_disolver(_mat, v)
+			Ocluso3D.poner_disolver(_mat_q, v), 0.0, 1.0, DURA_DESHACER).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_SINE)
 	else:
 		# Interruptor apagado: como el resto del decorado antes de V6, se aplasta.
 		var m: Node3D = _viva.get_parent() as Node3D
@@ -230,7 +267,24 @@ func _nuevo_foco() -> void:
 
 func _pasar_a_quemada() -> void:
 	fase = Fase.QUEMADA
-	_mostrar(true)
+	if Ocluso3D.usar_quemado_disolver and _viva != null and _quemada != null and _mat_q != null and DURA_CHAMUSCAR > 0.0:
+		# 7/12: ya no cambia de malla de golpe. La viva se deshace por celdas (lo alto antes) con borde de brasa y, a la vez, la quemada
+		# y los restos aparecen por celdas (lo bajo antes). Las dos se ven juntas durante DURA_CHAMUSCAR.
+		Ocluso3D.poner_disolver(_mat_q, 1.0)
+		_quemada.visible = true
+		for r in _restos:
+			(r as MeshInstance3D).visible = true
+		if _tw_x != null:
+			_tw_x.kill()
+		_tw_x = create_tween()
+		_tw_x.tween_method(func(v: float) -> void:
+			Ocluso3D.poner_disolver(_mat, v)
+			Ocluso3D.poner_disolver(_mat_q, 1.0 - v), 0.0, 1.0, DURA_CHAMUSCAR).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+		_tw_x.tween_callback(func() -> void:
+			_viva.visible = false
+			Ocluso3D.poner_disolver(_mat, 0.0))
+	else:
+		_mostrar(true)
 	# se apagan todas las llamas menos la última: lo quemado sigue humeando un poco
 	while _llamas.size() > 1:
 		var l: Node3D = _llamas.pop_front()
@@ -246,7 +300,9 @@ func _animar_quemado(hasta: float, dur: float, desde: float) -> void:
 	if _tw_q != null:
 		_tw_q.kill()
 	_tw_q = create_tween()
-	_tw_q.tween_method(func(v: float) -> void: Ocluso3D.poner_quemado(_mat, v), desde, hasta, dur)
+	_tw_q.tween_method(func(v: float) -> void:
+		Ocluso3D.poner_quemado(_mat, v)
+		Ocluso3D.poner_quemado(_mat_q, v), desde, hasta, dur)     # 7/12: la quemada lleva su copia del material
 
 
 func _mostrar(quemada_: bool) -> void:

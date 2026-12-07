@@ -121,6 +121,7 @@ uniform vec4 rast3 = vec4(0.0);
 uniform vec4 rast4 = vec4(0.0);
 uniform vec4 rast5 = vec4(0.0);
 uniform vec2 empuje = vec2(0.0);         // W2: velocidad de la jugadora sobre el suelo / velocidad de correr (arrastra las puntas)
+// RACHAS_RAFAGA
 vec2 apartar_de(vec2 o, vec2 p, float peso) {
 	vec2 d = o - p;
 	return normalize(d + vec2(0.001, 0.0)) * (1.0 - smoothstep(0.0, radio_pisar, length(d))) * peso;
@@ -161,11 +162,21 @@ void vertex() {
 	float t = TIME * 1.7 + mundo.x * 0.55 + mundo.z * 0.35 + INSTANCE_CUSTOM.a * 6.2832;
 	// Mojada pesa y se mueve menos; con escarcha está tiesa.
 	float rigidez = mix(1.0, 0.6, mojado) * (1.0 - 0.85 * escarcha);
-	float meneo = (sin(t) * 0.6 + sin(t * 2.3 + 1.7) * 0.25) * viento * alto * alto * rigidez;
+	// 7/12: la dirección es la común (`viento_dir`) y pasan RACHAS (la misma cuenta que árboles y arbustos): al pasar, se tumba a favor del viento y se mece más.
+	vec2 dv = normalize(viento_dir.xy + vec2(0.0001, 0.0));
+	float racha = racha_en(origen.xz, dv) * viento_dir.z;
+	float meneo = ((sin(t) * 0.6 + sin(t * 2.3 + 1.7) * 0.25) * (1.0 + 0.8 * racha) + 1.1 * racha) * viento * alto * alto * rigidez;
 	float inv_x = 1.0 / max(length(MODEL_MATRIX[0].xyz), 0.001);
 	float inv_z = 1.0 / max(length(MODEL_MATRIX[2].xyz), 0.001);
-	VERTEX.x += meneo * 0.05 * inv_x;
-	VERTEX.z += meneo * 0.025 * inv_z;
+	VERTEX.x += meneo * 0.05 * dv.x * inv_x;
+	VERTEX.z += meneo * 0.05 * dv.y * inv_z;
+	// Ráfaga de un impacto: el anillo que se abre desde donde golpeó el hechizo tumba las briznas hacia fuera.
+	if (rafaga.w != 0.0) {
+		vec2 dr = origen.xz - rafaga.xy;
+		vec2 er = normalize(dr + vec2(0.001, 0.0)) * rafaga_muelle(length(dr)) * alto * alto * 0.22 * (1.0 - 0.7 * escarcha);
+		VERTEX.x += er.x * inv_x;
+		VERTEX.z += er.y * inv_z;
+	}
 	// Pisada por celda (solo aspecto): se tumba hacia +x+z.
 	float tumbar = texture(pisado, uv_e).r * alto * alto;
 	VERTEX.x += tumbar * 0.18 * inv_x;
@@ -225,6 +236,7 @@ uniform vec4 rast3 = vec4(0.0);
 uniform vec4 rast4 = vec4(0.0);
 uniform vec4 rast5 = vec4(0.0);
 uniform vec2 empuje = vec2(0.0);
+// RACHAS_RAFAGA
 vec2 apartar_de(vec2 o, vec2 p, float peso) {
 	vec2 d = o - p;
 	return normalize(d + vec2(0.001, 0.0)) * (1.0 - smoothstep(0.0, radio_pisar, length(d))) * peso;
@@ -274,7 +286,15 @@ void vertex() {
 	vec3 arr = normalize(INV_VIEW_MATRIX[1].xyz);
 	float t = TIME * 1.7 + origen.x * 0.55 + origen.z * 0.35;
 	float rigidez = mix(1.0, 0.6, mojado) * (1.0 - 0.85 * escarcha);
-	float meneo = (sin(t) * 0.6 + sin(t * 2.3 + 1.7) * 0.25) * viento * alto * alto * 0.12 * rigidez;
+	// 7/12: rachas y ráfaga de impacto como en las briznas, proyectadas sobre el eje de la pantalla en que se inclina la tarjeta.
+	vec2 dv = normalize(viento_dir.xy + vec2(0.0001, 0.0));
+	vec2 der_xz = normalize(der.xz + vec2(0.0001, 0.0));
+	float racha = racha_en(origen.xz, dv) * viento_dir.z;
+	float meneo = ((sin(t) * 0.6 + sin(t * 2.3 + 1.7) * 0.25) * (1.0 + 0.8 * racha) + 1.1 * racha * dot(dv, der_xz)) * viento * alto * alto * 0.12 * rigidez;
+	if (rafaga.w != 0.0) {
+		vec2 dr = origen.xz - rafaga.xy;
+		meneo += dot(normalize(dr + vec2(0.001, 0.0)), der_xz) * rafaga_muelle(length(dr)) * alto * alto * 0.45 * (1.0 - 0.7 * escarcha);
+	}
 	float porte = fuerza_contacto > 0.0 ? escala_contacto(origen.xz) : 1.0;
 	vec3 mundo = origen + (der * (VERTEX.x + meneo + tumbar) + arr * VERTEX.y * escala_y) * esc * porte;
 	VERTEX = (inverse(MODEL_MATRIX) * vec4(mundo, 1.0)).xyz;
@@ -437,8 +457,32 @@ float escala_contacto(vec2 origen) {
 
 
 ## El código del shader según `RECIBE_SOMBRA`: igual que `base` (sin sombra) o sin el `shadows_disabled` del render_mode.
+## 7/12 (Pablo: «enredaderas y viento»): lo que briznas y tarjetas comparten con el shader común (Ocluso3D): la dirección y fuerza de las rachas
+## (`viento_dir` = `Ocluso3D.viento_global()`) y la ráfaga de un impacto (`rafaga` = `Ocluso3D.tick_rafaga()`, la pone `set_rafaga`). Son uniforms
+## del material y no globales para que la hierba compile aunque no haya nada del shader común en la escena.
+const RACHAS_RAFAGA: String = """
+uniform vec4 viento_dir = vec4(0.8, 0.6, 1.0, 7.0);
+uniform vec4 rafaga = vec4(0.0);
+uniform vec4 rafaga2 = vec4(14.0, 1.8, 3.2, 1.1);
+float racha_en(vec2 p, vec2 dir) {
+	float r = smoothstep(0.45, 1.0, sin(dot(p, dir) * 0.11 - TIME * 0.85) * 0.5 + 0.5);
+	return r * (0.6 + 0.4 * sin(dot(p, vec2(-dir.y, dir.x)) * 0.07 + TIME * 0.23));
+}
+// Cuánto se inclina hacia fuera una mata a `d` m del impacto: vaivén amortiguado desde que le llega el frente. La misma cuenta que el shader común.
+float rafaga_muelle(float d) {
+	float tau = rafaga.z - d / max(rafaga2.x, 0.1);
+	if (rafaga.w == 0.0 || tau <= 0.0 || tau >= rafaga2.w) {
+		return 0.0;
+	}
+	float m = exp(-rafaga2.z * tau) * cos(6.2832 * rafaga2.y * tau) * (1.0 - tau / rafaga2.w) * (1.0 - exp(-tau * 30.0));
+	float alcance = max(viento_dir.w, 2.5);
+	return rafaga.w * m * (1.0 - smoothstep(alcance * 0.3, alcance, d));
+}
+"""
+
+
 static func _codigo(base: String) -> String:
-	var codigo: String = base.replace("// FUNCIONES_CONTACTO", FUNCIONES_CONTACTO)
+	var codigo: String = base.replace("// FUNCIONES_CONTACTO", FUNCIONES_CONTACTO).replace("// RACHAS_RAFAGA", RACHAS_RAFAGA)
 	return codigo.replace(", shadows_disabled", "") if RECIBE_SOMBRA else codigo
 
 
@@ -850,6 +894,23 @@ func set_apartado(rastro: Array, radio: float, empuje: Vector2) -> void:
 		_mat_matojo.set_shader_parameter("fuerza_apartar", APARTAR_FUERZA)
 	if _mat_tarjeta != null:
 		_mat_tarjeta.set_shader_parameter("fuerza_apartar", APARTAR_FUERZA * 0.83)
+
+
+## 7/12: el viento común (`Ocluso3D.viento_global()`, por si se cambió en caliente) y la ráfaga del último impacto. Cada fotograma desde `Caminar3D.actualizar`.
+var _rafaga_puesta: Vector4 = Vector4(-1.0, 0.0, 0.0, 0.0)
+var _viento_puesto: Vector4 = Vector4.ZERO
+
+func set_rafaga(r: Vector4) -> void:
+	var v: Vector4 = Ocluso3D.viento_global()
+	if r == _rafaga_puesta and v == _viento_puesto:
+		return
+	_rafaga_puesta = r
+	_viento_puesto = v
+	for m in [_mat_matojo, _mat_tarjeta]:
+		if m != null:
+			(m as ShaderMaterial).set_shader_parameter("rafaga", r)
+			(m as ShaderMaterial).set_shader_parameter("rafaga2", Ocluso3D.rafaga_params())
+			(m as ShaderMaterial).set_shader_parameter("viento_dir", v)
 
 
 ## Lo que el shader tiene ahora de cada uniform del apartado (para las pruebas).

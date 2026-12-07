@@ -74,6 +74,11 @@ global uniform vec4 ap_r2;
 global uniform vec4 ap_r3;
 global uniform vec4 ap_r4;
 global uniform vec4 ap_r5;
+// 7/12 (Pablo: «enredaderas y viento»): el viento es uno para todo el mapa. `vi_viento` = (dirección x, dirección z, fuerza de las rachas, 0) y
+// `vi_rafaga` = el soplo de un impacto (centro x, centro z, radio del frente, fuerza; 0 = nada). Los escribe `Ocluso3D` (viento_global / tick_rafaga).
+global uniform vec4 vi_viento;
+global uniform vec4 vi_rafaga;
+global uniform vec4 vi_rafaga2;     // (velocidad del frente m/s, vaivén Hz, amortiguación, duración del vaivén s)
 uniform float rampa_contraste = 1.0;   // offset por FAMILIA dentro de la rampa comun (no hay rampa propia): multiplica a amb_sombra.a
 uniform float rampa_sombra = 1.0;      // 1 = tinte de sombra completo, 0 = sin tinte (la sombra no se enfria)
 uniform float apartar = 0.0;            // 0 = no se aparta; > 0 = fuerza (1 = arbusto). Solo `poner_apartar` lo sube
@@ -202,6 +207,24 @@ vec2 apartar_de(vec2 o, vec4 r, float radio) {
 	return normalize(d + vec2(0.001, 0.0)) * (1.0 - smoothstep(0.0, radio, length(d))) * r.w;
 }
 
+// RACHA (7/12): un frente de viento más fuerte que cruza el mapa en la dirección del viento, unos 7 s entre una y otra; su fuerza cambia
+// despacio de un sitio a otro para que no sean todas iguales. 0 = calma, 1 = racha plena. La misma cuenta está en la hierba (Hierba3D).
+float racha_en(vec2 p, vec2 dir) {
+	float r = smoothstep(0.45, 1.0, sin(dot(p, dir) * 0.11 - TIME * 0.85) * 0.5 + 0.5);
+	return r * (0.6 + 0.4 * sin(dot(p, vec2(-dir.y, dir.x)) * 0.07 + TIME * 0.23));
+}
+
+// RÁFAGA (7/12): cuánto se inclina hacia fuera una planta a `d` m del impacto. Su vaivén amortiguado empieza cuando le llega el frente
+// (`r` = vi_rafaga: centro, segundos, fuerza; `p` = vi_rafaga2) y se apaga con la distancia hasta `alcance`. La misma cuenta, en la hierba.
+float rafaga_muelle(float d, vec4 r, vec4 p, float alcance) {
+	float tau = r.z - d / max(p.x, 0.1);
+	if (r.w == 0.0 || tau <= 0.0 || tau >= p.w) {
+		return 0.0;
+	}
+	float m = exp(-p.z * tau) * cos(6.2832 * p.y * tau) * (1.0 - tau / p.w) * (1.0 - exp(-tau * 30.0));
+	return r.w * m * (1.0 - smoothstep(alcance * 0.3, alcance, d));
+}
+
 void vertex() {
 	if (seta_contraccion > 0.0 && caja_y.y > 0.0001) {
 		float copa = smoothstep(0.30, 0.65, (VERTEX.y - caja_y.x) / caja_y.y);
@@ -222,14 +245,30 @@ void vertex() {
 		float h = clamp((VERTEX.y - caja_y.x) / caja_y.y, 0.0, 1.0);
 		vec3 base_w = MODEL_MATRIX[3].xyz;
 		float fase = base_w.x * 0.31 + base_w.z * 0.47;
-		float balanceo = sin(TIME * 1.3 + fase) * 0.7 + sin(TIME * 2.1 + fase * 1.9) * 0.3;
-		float aleteo = sin(TIME * 5.7 + dot(VERTEX, vec3(4.1, 3.3, 3.7)) + fase);
+		// 7/12: dirección común (`vi_viento`; sin registrar vale 0 y se usa la de siempre) y RACHAS: al pasar una, la mata se inclina a favor del
+		// viento, se mece más y las puntas aletean más deprisa.
+		vec2 dir2 = length(vi_viento.xy) > 0.01 ? normalize(vi_viento.xy) : vec2(0.8, 0.6);
+		float racha = racha_en(base_w.xz, dir2) * vi_viento.z;
+		float balanceo = (sin(TIME * 1.3 + fase) * 0.7 + sin(TIME * 2.1 + fase * 1.9) * 0.3) * (1.0 + 0.8 * racha);
+		float aleteo = sin(TIME * (5.7 + 2.5 * racha) + dot(VERTEX, vec3(4.1, 3.3, 3.7)) + fase) * (1.0 + 1.2 * racha);
 		float esc = length(MODEL_MATRIX[0].xyz);
 		float alto_m = caja_y.y * esc;
-		vec3 dir = vec3(0.8, 0.0, 0.6);
-		vec3 lado = vec3(-0.6, 0.0, 0.8);
-		vec3 desp = (dir * balanceo * 0.035 * h * h + lado * aleteo * 0.012 * h) * alto_m * viento;
+		vec3 dir = vec3(dir2.x, 0.0, dir2.y);
+		vec3 lado = vec3(-dir2.y, 0.0, dir2.x);
+		vec3 desp = (dir * (balanceo + 1.1 * racha) * 0.035 * h * h + lado * aleteo * 0.012 * h) * alto_m * viento;
 		VERTEX += (transpose(mat3(MODEL_MATRIX)) * desp) / max(esc * esc, 0.0001);
+	}
+	// RÁFAGA DE IMPACTO (7/12): un hechizo que golpea cerca empuja las plantas hacia fuera (lo que se mece con el viento o se aparta al pasar;
+	// las piedras no). Un frente se abre desde el impacto; cada planta, al llegarle, se inclina hacia fuera y vuelve con muelle (rafaga_muelle),
+	// menos cuanto más lejos (hasta vi_viento.w m). Como el viento, en metros del mundo y con el pie quieto.
+	if (vi_rafaga.w != 0.0 && (viento > 0.0 || apartar > 0.0) && caja_y.y > 0.0001) {
+		float h3 = clamp((VERTEX.y - caja_y.x) / caja_y.y, 0.0, 1.0);
+		vec3 base_r = MODEL_MATRIX[3].xyz;
+		vec2 dr = base_r.xz - vi_rafaga.xy;
+		float esc3 = length(MODEL_MATRIX[0].xyz);
+		vec2 emp = normalize(dr + vec2(0.001, 0.0)) * rafaga_muelle(length(dr), vi_rafaga, vi_rafaga2, max(vi_viento.w, 2.5));
+		vec3 desp3 = vec3(emp.x, 0.0, emp.y) * (h3 * h3 * 0.12 * caja_y.y * esc3);
+		VERTEX += (transpose(mat3(MODEL_MATRIX)) * desp3) / max(esc3 * esc3, 0.0001);
 	}
 	// W5: APARTADO. La mata se inclina alejándose de la jugadora (y de su rastro, con muelle), más cuanto más alto el vértice; el pie no se mueve. Como el viento: se mide en metros del mundo.
 	if (apartar > 0.0 && ap_p.w > 0.0 && caja_y.y > 0.0001) {
@@ -445,6 +484,106 @@ static func preparar() -> void:
 	RenderingServer.global_shader_parameter_add(PARAM, RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.0, 0.0, 0.0, 0.0))
 	for n in PARAMS_APARTAR:      # W5: apartado de arbustos y helechos (todo a 0 = apagado)
 		RenderingServer.global_shader_parameter_add(n, RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4(0.0, 0.0, 0.0, 0.0))
+	_registrar_viento()
+
+
+## --- 7/12 (Pablo: «enredaderas y viento»): VIENTO COMÚN, RACHAS y RÁFAGA DE IMPACTO ---
+## Lo afinable. La hierba (Hierba3D) lee los mismos valores, así que hierba, arbustos, árboles y enredaderas se mueven a la vez.
+static var VIENTO_DIR: Vector2 = Vector2(0.8, 0.6)       ## hacia dónde sopla (plano XZ); la de siempre
+static var RACHA_FUERZA: float = 1.0                     ## 0 = sin rachas (el balanceo de antes); 1 = rachas que cruzan el mapa cada ~7 s
+static var RAFAGA_DURA: float = 1.1                      ## s que tarda en apagarse el soplo de un impacto
+static var RAFAGA_VEL: float = 14.0                      ## m/s a los que se abre el frente desde el impacto (lo que ya alcanzó se inclina hacia fuera)
+static var RAFAGA_ALCANCE: float = 7.0                   ## m: más allá ya no empuja (de 2 m a este, cada vez menos)
+static var RAFAGA_MUELLE_HZ: float = 1.8                 ## vaivén de vuelta: se inclina hacia fuera, pasa un poco al otro lado y se queda quieta
+static var RAFAGA_AMORTIGUA: float = 3.2                 ## cuánto se frena el vaivén (más = vuelve antes)
+## Fuerza del soplo por elemento (0 = no sopla). El viento es el que más empuja.
+static var RAFAGA_ELEMENTO: Dictionary = {"viento": 1.6, "tierra": 1.0, "fuego": 0.8, "rayo": 0.8, "agua": 0.6, "hielo": 0.5}
+static var _viento_listo: bool = false
+static var _raf_centro: Vector2 = Vector2.ZERO
+static var _raf_t0_ms: int = -100000
+static var _raf_fuerza: float = 0.0
+static var rafaga_ultima: Vector4 = Vector4.ZERO         ## lo último que se mandó como `vi_rafaga` (para las pruebas: no se pueden leer los globales)
+
+
+## Registra `vi_viento` y `vi_rafaga` (una vez). Hace falta antes de compilar el shader común.
+static func _registrar_viento() -> void:
+	if _viento_listo:
+		return
+	_viento_listo = true
+	RenderingServer.global_shader_parameter_add("vi_viento", RenderingServer.GLOBAL_VAR_TYPE_VEC4, viento_global())
+	RenderingServer.global_shader_parameter_add("vi_rafaga", RenderingServer.GLOBAL_VAR_TYPE_VEC4, Vector4.ZERO)
+	RenderingServer.global_shader_parameter_add("vi_rafaga2", RenderingServer.GLOBAL_VAR_TYPE_VEC4, rafaga_params())
+
+
+## (dir x, dir z, fuerza de las rachas, alcance de la ráfaga en m): lo que va en `vi_viento`.
+static func viento_global() -> Vector4:
+	var d: Vector2 = VIENTO_DIR.normalized() if VIENTO_DIR.length() > 0.01 else Vector2(0.8, 0.6)
+	return Vector4(d.x, d.y, RACHA_FUERZA, RAFAGA_ALCANCE)
+
+
+## Cambia la dirección o la fuerza de las rachas en caliente (todos los materiales a la vez).
+static func poner_viento_global(dir: Vector2, racha: float) -> void:
+	VIENTO_DIR = dir
+	RACHA_FUERZA = racha
+	_registrar_viento()
+	RenderingServer.global_shader_parameter_set("vi_viento", viento_global())
+
+
+## Un impacto en `punto` sopla las plantas de alrededor (`fuerza` 1 = tierra). Si ya había un soplo, manda el más fuerte que quede.
+static func rafaga(punto: Vector3, fuerza: float) -> void:
+	if fuerza <= 0.0:
+		return
+	if _envolvente_rafaga() > fuerza:
+		return
+	_raf_centro = Vector2(punto.x, punto.z)
+	_raf_t0_ms = Time.get_ticks_msec()
+	_raf_fuerza = fuerza
+
+
+## Lo que queda de fuerza del soplo en curso (sin el vaivén) junto al impacto, para decidir si uno nuevo lo pisa.
+static func _envolvente_rafaga() -> float:
+	var t: float = float(Time.get_ticks_msec() - _raf_t0_ms) / 1000.0
+	if t < 0.0 or t >= RAFAGA_DURA or _raf_fuerza <= 0.0:
+		return 0.0
+	return _raf_fuerza * exp(-RAFAGA_AMORTIGUA * t)
+
+
+## Lo que va en `vi_rafaga`: (centro x, centro z, segundos desde el impacto, fuerza). Cero cuando el frente ya pasó del alcance y el último
+## vaivén acabó. El VAIVÉN lo calcula el shader para cada planta desde que le llega el frente (`rafaga_muelle`), con `rafaga_params`.
+static func _rafaga_ahora() -> Vector4:
+	var t: float = float(Time.get_ticks_msec() - _raf_t0_ms) / 1000.0
+	if t < 0.0 or _raf_fuerza <= 0.0 or t >= RAFAGA_DURA + RAFAGA_ALCANCE / maxf(RAFAGA_VEL, 0.1):
+		return Vector4.ZERO
+	return Vector4(_raf_centro.x, _raf_centro.y, t, _raf_fuerza)
+
+
+## Lo que va en `vi_rafaga2`: (velocidad del frente, vaivén en Hz, amortiguación, duración del vaivén de cada planta).
+static func rafaga_params() -> Vector4:
+	return Vector4(maxf(RAFAGA_VEL, 0.1), RAFAGA_MUELLE_HZ, RAFAGA_AMORTIGUA, maxf(RAFAGA_DURA, 0.05))
+
+
+## Lo mismo que el shader (`rafaga_muelle`) en GDScript, para las pruebas: cuánto se inclina hacia fuera una planta a `d` m del impacto, ahora.
+static func rafaga_en(d: float) -> float:
+	var r: Vector4 = _rafaga_ahora()
+	return _muelle(d, r.z, r.w, rafaga_params()) * (1.0 - smoothstep(RAFAGA_ALCANCE * 0.3, RAFAGA_ALCANCE, d))
+
+
+static func _muelle(d: float, t: float, f: float, p: Vector4) -> float:
+	var tau: float = t - d / p.x
+	if f == 0.0 or tau <= 0.0 or tau >= p.w:
+		return 0.0
+	return f * exp(-p.z * tau) * cos(TAU * p.y * tau) * (1.0 - tau / p.w) * (1.0 - exp(-tau * 30.0))
+
+
+## Cada fotograma (lo llama `Caminar3D.actualizar`): manda el soplo al shader común y lo devuelve para la hierba.
+static func tick_rafaga() -> Vector4:
+	var r: Vector4 = _rafaga_ahora()
+	if r != rafaga_ultima and _viento_listo:
+		RenderingServer.global_shader_parameter_set("vi_rafaga", r)
+		if rafaga_ultima == Vector4.ZERO:
+			RenderingServer.global_shader_parameter_set("vi_rafaga2", rafaga_params())     # por si se afinó en caliente
+	rafaga_ultima = r
+	return r
 
 
 ## Pecho del jugador (mundo) y radio del círculo en metros. radio <= 0 lo apaga.
@@ -456,6 +595,7 @@ static func actualizar(pos: Vector3, radio: float) -> void:
 
 static func _shader(cull: String) -> Shader:
 	Ambiente3D.preparar_global()    # el shader declara amb_sombra y amb_rampa: han de existir antes de compilar
+	_registrar_viento()             # 7/12: y vi_viento / vi_rafaga
 	if not _shaders.has(cull):
 		var sh := Shader.new()
 		sh.code = CODIGO.replace("render_mode CULL;", "render_mode %s;" % cull)

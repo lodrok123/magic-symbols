@@ -53,6 +53,11 @@ func _correr() -> void:
 		while _t() - t0 < obj:
 			await process_frame
 		await _foto("enredadera_ardiendo_%d" % i, "quemado %.2f fase %d" % [Ocluso3D.quemado_de(e._mat), e.fase])
+		if i == 1:
+			# 7/12: el cruce viva → quemada (las dos mallas a la vez, por celdas con borde de brasa), a mitad de DURA_CHAMUSCAR
+			while _t() - t0 < Enredadera3D.DURA_ARDER + Enredadera3D.DURA_CHAMUSCAR * 0.5:
+				await process_frame
+			await _foto("enredadera_cruce", "cruce viva %.2f · quemada %.2f" % [Ocluso3D.disolver_de(e._mat), Ocluso3D.disolver_de(e._mat_q)])
 		i += 1
 	while is_instance_valid(e) and e.fase != Enredadera3D.Fase.DESHACIENDO:
 		await process_frame

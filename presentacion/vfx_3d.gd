@@ -19,6 +19,16 @@ extends Node3D
 
 signal impacto(elemento: String, punto: Vector3)
 
+
+## 7/12 (Pablo: «enredaderas y viento»): cada impacto sopla las plantas de alrededor (hierba, arbustos, árboles, enredaderas). La fuerza por elemento está en `Ocluso3D.RAFAGA_ELEMENTO`.
+func _ready() -> void:
+	if not impacto.is_connected(_soplo_impacto):
+		impacto.connect(_soplo_impacto)
+
+
+func _soplo_impacto(elemento: String, punto: Vector3) -> void:
+	Ocluso3D.rafaga(punto, float(Ocluso3D.RAFAGA_ELEMENTO.get(elemento, 0.0)))
+
 const ARTE_ENTORNO = preload("res://presentacion/arte_entorno_3d.gd")     ## el vapor de la hoja vapor.png (ver `vapor`)
 const SUELO_TIERRA: String ="res://arte/suelo_meshy/dirt_arriba.png"
 const ELEMENTOS: Array = ["fuego", "agua", "tierra", "viento", "rayo", "hielo"]

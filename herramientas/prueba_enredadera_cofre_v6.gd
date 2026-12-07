@@ -40,7 +40,14 @@ func _enredadera(variante: String, ancho: float) -> void:
 	_ok(et + "1. usa el material común de Ocluso3D", Ocluso3D.es_comun(e._mat), str(e._mat))
 	var cod: String = e._mat.shader.code
 	_ok(et + "1. el shader común trae corte_y, quemado y disolver", cod.contains("uniform float corte_y") and cod.contains("uniform float quemado") and cod.contains("uniform float disolver"))
-	_ok(et + "1. viva, quemada y restos comparten ese material", e._viva.material_override == e._mat and e._quemada.material_override == e._mat)
+	# 7/12 (enredaderas y viento): la quemada y los restos llevan su COPIA del material común (`_mat_q`) para el cruce viva → quemada; la viva se mece.
+	var restos_ok: bool = true
+	for r in e._restos:
+		restos_ok = restos_ok and (r as MeshInstance3D).material_override == e._mat_q
+	_ok(et + "1. viva con el material común; quemada y restos con su copia común", e._viva.material_override == e._mat and e._quemada.material_override == e._mat_q
+			and Ocluso3D.es_comun(e._mat_q) and e._mat_q != e._mat and restos_ok)
+	_ok(et + "1. viva: se mece (viento) y se aparta; la quemada, quieta", float(e._mat.get_shader_parameter("viento")) == Enredadera3D.VIENTO_VIVA
+			and float(e._mat.get_shader_parameter("apartar")) == Enredadera3D.APARTAR_VIVA and float(_param(e._mat_q, "viento")) == 0.0)
 	_ok(et + "1. parte con quemado 0, disolver 0 y sin recorte", Ocluso3D.quemado_de(e._mat) == 0.0 and Ocluso3D.disolver_de(e._mat) == 0.0 and float(e._mat.get_shader_parameter("corte_y")) < -999.0)
 	# --- brote intacto ---
 	e.brotar()
@@ -51,6 +58,9 @@ func _enredadera(variante: String, ancho: float) -> void:
 	_ok(et + "2. brotando: recorte del suelo activo y hundida", e.fase == Enredadera3D.Fase.BROTANDO and corte > -1.0 and rama.position.y < -0.05, "corte_y %.3f y %.3f" % [corte, rama.position.y])
 	await create_timer(Enredadera3D.DURA_BROTE + 0.1).timeout
 	_ok(et + "2. brotada: viva, a ras de suelo y recorte quitado", e.fase == Enredadera3D.Fase.VIVA and absf(rama.position.y) < 0.001 and float(e._mat.get_shader_parameter("corte_y")) < -999.0, "y %.3f" % rama.position.y)
+	await create_timer(Enredadera3D.DURA_BROTE * 0.5).timeout
+	_ok(et + "2. al acabar de crecer tiene su tamaño final (escala uniforme, sin deformar)", e._esc_m != Vector3.ZERO and rama.scale.is_equal_approx(e._esc_m)
+			and absf(rama.scale.x - rama.scale.y) < 0.0001, str(rama.scale))
 	# --- arde, se quema, se deshace: se muestrea cada cuadro ---
 	var t0: float = _t()
 	e.quemar()
@@ -59,7 +69,8 @@ func _enredadera(variante: String, ancho: float) -> void:
 	while is_instance_valid(e) and (_t() - t0) < 9.0:
 		await process_frame
 		if is_instance_valid(e):
-			m.append([_t() - t0, e.fase, Ocluso3D.quemado_de(e._mat), Ocluso3D.disolver_de(e._mat), e.position.y, _disolver_visible(e)])
+			m.append([_t() - t0, e.fase, Ocluso3D.quemado_de(e._mat), Ocluso3D.disolver_de(e._mat), e.position.y, _disolver_visible(e),
+					Ocluso3D.disolver_de(e._mat_q), e._viva.visible, e._quemada.visible, Ocluso3D.quemado_de(e._mat_q)])
 	_ok(et + "3. se borra sola al acabar", not is_instance_valid(e))
 	var q_fin_arder: float = -1.0
 	var q_antes_deshacer: float = 0.0
@@ -75,6 +86,11 @@ func _enredadera(variante: String, ancho: float) -> void:
 	var d_crece: bool = true
 	var cuando_quemada: float = -1.0
 	var mitad_q: float = -1.0
+	var cruce_n: int = 0             # 7/12: muestras dentro del cruce viva → quemada
+	var cruce_ambas: int = 0         # …en las que se ven las dos mallas
+	var cruce_medio: bool = false    # …alguna con la viva medio ida y la quemada medio venida
+	var cruce_q_igual: bool = true   # …y las dos con el mismo quemado
+	var cruce_acaba: bool = true     # tras el cruce: viva oculta y quemada entera
 	for s in m:
 		var fase: int = int(s[1])
 		if fase == Enredadera3D.Fase.ARDIENDO and mitad_q < 0.0 and float(s[0]) >= Enredadera3D.DURA_ARDER * 0.5:
@@ -82,8 +98,21 @@ func _enredadera(variante: String, ancho: float) -> void:
 		if fase == Enredadera3D.Fase.QUEMADA and q_fin_arder < 0.0:
 			q_fin_arder = float(s[2])
 			cuando_quemada = float(s[0])
+		# 7/12: el cruce viva → quemada (DURA_CHAMUSCAR tras pasar a QUEMADA) sí mueve el disolver; fuera de él, nada hasta DESHACIENDO.
+		var en_cruce: bool = fase == Enredadera3D.Fase.QUEMADA and cuando_quemada >= 0.0 and float(s[0]) - cuando_quemada <= Enredadera3D.DURA_CHAMUSCAR + 0.1
+		if en_cruce:
+			cruce_n += 1
+			if bool(s[7]) and bool(s[8]):
+				cruce_ambas += 1
+			if float(s[3]) > 0.3 and float(s[6]) < 0.7:
+				cruce_medio = true
+			if float(s[9]) != float(s[2]):
+				cruce_q_igual = false
+		elif fase == Enredadera3D.Fase.QUEMADA:
+			if bool(s[7]) or float(s[6]) > 0.0001:
+				cruce_acaba = false
 		if fase != Enredadera3D.Fase.DESHACIENDO:
-			if float(s[3]) > 0.0:
+			if (float(s[3]) > 0.0 or (float(s[6]) > 0.0 and fase != Enredadera3D.Fase.QUEMADA)) and not en_cruce:
 				disolver_antes = true
 			q_antes_deshacer = float(s[2])
 		if fase == Enredadera3D.Fase.DESHACIENDO:
@@ -106,7 +135,11 @@ func _enredadera(variante: String, ancho: float) -> void:
 	_ok(et + "3. al pasar a QUEMADA lleva ~QUEMADO_AL_ARDER", absf(q_fin_arder - Enredadera3D.QUEMADO_AL_ARDER) < 0.08, "%.2f" % q_fin_arder)
 	_ok(et + "3. QUEMADA: sigue hasta ceniza (quemado ~1)", q_antes_deshacer > 0.95, "%.2f" % q_antes_deshacer)
 	_ok(et + "3. el tiempo hasta QUEMADA es el de antes (DURA_ARDER)", absf(cuando_quemada - Enredadera3D.DURA_ARDER) < 0.2, "%.2f s" % cuando_quemada)
-	_ok(et + "3. el disolver no se mueve hasta DESHACIENDO", not disolver_antes)
+	_ok(et + "3. fuera del cruce viva → quemada, el disolver no se mueve hasta DESHACIENDO", not disolver_antes)
+	_ok(et + "3. cruce (7/12): durante DURA_CHAMUSCAR se ven las dos mallas, la viva se va y la quemada llega por celdas", cruce_n > 5 and cruce_ambas > 3 and cruce_medio,
+			"%d muestras, %d con las dos" % [cruce_n, cruce_ambas])
+	_ok(et + "3. cruce: viva y quemada llevan el mismo quemado", cruce_q_igual)
+	_ok(et + "3. tras el cruce: la viva se oculta y la quemada queda entera (disolver 0)", cruce_acaba)
 	_ok(et + "3. DESHACIENDO: disolver común sube de 0 a ~1 sin saltos atrás", d_crece and d_max > 0.9, "max %.2f" % d_max)
 	_ok(et + "3. DESHACIENDO: el material de la malla VISIBLE tiene el mismo disolver > 0", visible_ok and visible_n > 5, "%d muestras" % visible_n)
 	_ok(et + "3. DESHACIENDO dura DURA_DESHACER", absf((t_des_fin - t_des_ini) - Enredadera3D.DURA_DESHACER) < 0.2, "%.2f s" % (t_des_fin - t_des_ini))
@@ -258,6 +291,12 @@ func _mallas_ok(raiz: Node, v: float) -> bool:
 
 
 ## Disolver del material activo de la malla visible de la enredadera (-1 si no hay ninguna visible).
+## Un uniform del material; sin poner (en headless vuelve null) cuenta como 0.
+func _param(mat: ShaderMaterial, nombre: String) -> float:
+	var v: Variant = mat.get_shader_parameter(nombre)
+	return 0.0 if v == null else float(v)
+
+
 func _disolver_visible(e: Enredadera3D) -> float:
 	for mi in [e._viva, e._quemada] + e._restos:
 		var m := mi as MeshInstance3D

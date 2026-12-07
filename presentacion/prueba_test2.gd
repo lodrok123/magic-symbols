@@ -146,7 +146,9 @@ const FRACCION_SOMBRA: float = 0.125
 ## Bloque 1 EoW: piezas del decorado que se mecen con el viento y con cuánta fuerza (1 = árbol de copa redonda). El pino, más rígido.
 ## Solo en las piezas de los lotes (el decorado que no reacciona): un seto que arde lleva los materiales de Reactivo3D.
 const VIENTO_DECORADO: Dictionary = {"arbol_redondo": 1.0, "arbol_redondo_2": 1.0, "pino": 0.6, "pino_2": 0.6,
-	"arbusto": 1.0, "arbusto_flores": 1.0, "arbusto_otono": 1.0}
+	"arbusto": 1.0, "arbusto_flores": 1.0, "arbusto_otono": 1.0,
+	# 7/12 (Pablo: «enredaderas y viento»): los árboles que se quedaban quietos (pantano y variantes del pack). Los de tronco grueso, menos.
+	"sauce": 0.9, "abedul_amarillo": 1.0, "arbol_viejo": 0.5, "arbol_manglar": 0.6, "arbol_sumicio": 0.8, "cipres_calvo": 0.5, "arbusto_bayas": 1.0}
 
 const COLOR_ELEMENTO: Dictionary = {
 	"fuego": Color(1.0, 0.55, 0.25), "agua": Color(0.45, 0.75, 1.0), "rayo": Color(1.0, 0.92, 0.4),

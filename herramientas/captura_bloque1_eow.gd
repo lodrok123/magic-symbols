@@ -29,8 +29,14 @@ func _escenario() -> void:
 	var con: float = await _diferencia("viento_con")
 	_poner_viento(0.0)
 	var sin_v: float = await _diferencia("viento_sin")
+	# 7/12 · ráfaga de impacto: con el viento del decorado casi a cero (0,001: casi quieto, pero la ráfaga solo mueve lo que se mece), un soplo a
+	# 1,5 m del jugador mueve plantas y hierba. Se toma la foto que más cambia en 0,4 s, con ráfaga y sin ella.
+	_poner_viento(0.001)
+	var sin_corto: float = await _diferencia("viento_corto", 0.4)
+	var raf_dif: float = await _diferencia("rafaga", 0.4, true)
 	_poner_viento(1.0)
 	_ok("1 el decorado se mueve con viento", con > sin_v * 1.2 and con > 0.0005, "dif media con %.5f · sin %.5f" % [con, sin_v])
+	_ok("1b una ráfaga de impacto mueve las plantas de alrededor", raf_dif > sin_corto * 1.5 and raf_dif > 0.0005, "mayor dif en 0,4 s con ráfaga %.5f · sin ella %.5f" % [raf_dif, sin_corto])
 
 	var c0: Vector2i = celda_jugador()
 
@@ -108,13 +114,61 @@ func _escenario() -> void:
 
 
 ## Dos fotos separadas 0,7 s con el mundo quieto salvo lo que se mueve solo; devuelve la diferencia media (0..1) entre ellas.
-func _diferencia(nombre: String) -> float:
+## 7/12: con `seg` corto se toman 8 fotos repartidas en `seg` y se queda la que más difiere de la primera (para la ráfaga, que va y vuelve con
+## muelle, y para su comparación sin ráfaga). `rafaga`: justo después de la primera foto sopla una ráfaga de viento a 1,5 m del jugador.
+func _diferencia(nombre: String, seg: float = 0.7, rafaga: bool = false) -> float:
 	await avanzar(10)
 	var a: Image = root.get_viewport().get_texture().get_image()
-	await avanzar_s(0.7)
-	var b: Image = root.get_viewport().get_texture().get_image()
+	if seg >= 0.7:
+		await avanzar_s(seg)
+		var b0: Image = root.get_viewport().get_texture().get_image()
+		a.save_png(_dir.path_join(nombre + "_a.png"))
+		b0.save_png(_dir.path_join(nombre + "_b.png"))
+		return _dif_img(a, b0)
+	if rafaga:
+		Ocluso3D.rafaga(_punto_rafaga(), float(Ocluso3D.RAFAGA_ELEMENTO["viento"]))
+	var mejor: float = 0.0
+	var mejor_img: Image = null
+	for i in range(8):
+		await avanzar_s(seg / 8.0)
+		var bi: Image = root.get_viewport().get_texture().get_image()
+		var d: float = _dif_img(a, bi)
+		if rafaga:
+			print("      ráfaga en el shader: %s · a 3 m se inclina %.2f · dif %.5f" % [str(Ocluso3D.rafaga_ultima), Ocluso3D.rafaga_en(3.0), d])
+		if d > mejor:
+			mejor = d
+			mejor_img = bi
 	a.save_png(_dir.path_join(nombre + "_a.png"))
-	b.save_png(_dir.path_join(nombre + "_b.png"))
+	if mejor_img != null:
+		mejor_img.save_png(_dir.path_join(nombre + "_b.png"))
+	return mejor
+
+
+## Dónde soplar: a 2,5 m (hacia el jugador) de la planta con viento más cercana a él, para que la ráfaga tenga algo que mover aunque el jugador
+## esté en un claro. Sin plantas a menos de 12 m, a 1,5 m del jugador.
+func _punto_rafaga() -> Vector3:
+	var pj: Vector3 = (jugador as Node3D).global_position
+	var mejor: Vector3 = Vector3.INF
+	for mi in root.find_children("lote_*", "MultiMeshInstance3D", true, false):
+		var mm: MultiMesh = (mi as MultiMeshInstance3D).multimesh
+		if mm == null or mm.mesh == null or mm.mesh.get_surface_count() == 0:
+			continue
+		var mat: Material = mm.mesh.surface_get_material(0)
+		if not (mat is ShaderMaterial) or not Ocluso3D.es_comun(mat) or (mat as ShaderMaterial).get_shader_parameter("viento") == null:
+			continue
+		for i in range(mm.instance_count):
+			var p: Vector3 = (mi as MultiMeshInstance3D).global_transform * mm.get_instance_transform(i).origin
+			if p.distance_to(pj) < mejor.distance_to(pj):
+				mejor = p
+	if mejor == Vector3.INF or mejor.distance_to(pj) > 12.0:
+		print("      ráfaga: sin plantas con viento cerca; se sopla junto al jugador")
+		return pj + Vector3(1.5, 0.0, 0.0)
+	var hacia: Vector3 = Vector3(pj.x - mejor.x, 0.0, pj.z - mejor.z).normalized()
+	print("      ráfaga junto a la planta de %s (a %.1f m del jugador)" % [str(mejor), mejor.distance_to(pj)])
+	return mejor + hacia * 2.5
+
+
+func _dif_img(a: Image, b: Image) -> float:
 	var suma: float = 0.0
 	var n: int = 0
 	for y in range(0, a.get_height(), 4):
@@ -142,12 +196,14 @@ func _poner_viento(v: float) -> void:
 			if not (m is ShaderMaterial) or not Ocluso3D.es_comun(m):
 				continue
 			var sm: ShaderMaterial = m as ShaderMaterial
-			if v <= 0.0:
+			if v < 1.0:      # 7/12: un valor pequeño (> 0) deja las plantas casi quietas pero sigue dejando que la ráfaga las mueva
 				var bruto: Variant = sm.get_shader_parameter("viento")     # null si nunca se puso (el valor por defecto del shader, 0)
 				var f: float = float(bruto) if bruto != null else 0.0
+				if _viento_guardado.has(sm):
+					f = float(_viento_guardado[sm])
 				if f > 0.0:
 					_viento_guardado[sm] = f
-					sm.set_shader_parameter("viento", 0.0)
+					sm.set_shader_parameter("viento", v)
 			elif _viento_guardado.has(sm):
 				sm.set_shader_parameter("viento", _viento_guardado[sm])
 

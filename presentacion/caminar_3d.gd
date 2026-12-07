@@ -383,6 +383,11 @@ static func actualizar(j, hay_mov: bool, delta: float) -> void:
 	if vn > 0.0 or Sensacion3D._bal_peso > 0.0 or not activa:
 		Sensacion3D.balanceo_carrera(j.get_viewport(), vn, delta)
 	_rastro(j, e, vel, delta, activa)
+	# 7/12: la ráfaga del último impacto (Ocluso3D.rafaga) llega a la vez a las piezas del decorado (global) y a la hierba.
+	var raf: Vector4 = Ocluso3D.tick_rafaga()
+	var hr: Hierba3D = _hierba(j.mundo)
+	if hr != null:
+		hr.set_rafaga(raf)
 	_agua(j, e, delta)
 	e.t_bloques -= delta
 	if e.t_bloques <= 0.0:
@@ -616,7 +621,9 @@ static func _agua(j, e: EstCam, delta: float) -> void:
 
 ## ¿Es una pieza del decorado que se mece y se aparta? (arbustos, helechos, hierba alta/crecida/espesa).
 static func es_pieza_viva(id: String) -> bool:
-	return id.begins_with("arbusto") or id.begins_with("helecho") or id == "hierba_alta" or id == "hierba_crecida" or id == "hierba_espesa"
+	# 7/12 (Pablo: «enredaderas y viento»): también juncos, cañas, lirios y matas de flores: se mecen y se apartan al pasar.
+	return id.begins_with("arbusto") or id.begins_with("helecho") or id == "hierba_alta" or id == "hierba_crecida" or id == "hierba_espesa" \
+			or id.begins_with("juncos") or id == "canas" or id == "lirio_pantano" or id.begins_with("flores_") or id == "flor_heliconia"
 
 
 ## `fuerza` de `Ocluso3D.poner_viento` que da VIENTO_PIEZAS (el shader desplaza 0,035 × alto × fuerza en la copa).
