@@ -1,0 +1,31 @@
+; catalogo jarra_de_resina
+; titulo La jarra de resina
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; pide el JARRÓN CARGADO de resina (lanzarlo al grupo o dejarlo y romperlo con una flecha cuando pasen) y la hierba alta del paso; la GUARDIA para ganar tiempo
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:10 a 5:9 | derrota todos | espera cofre cerrado | abre cofre desde 5:9 | max 10
+; prueba nada: vida 9999 | cruza 5:10 a 5:9 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 1 (6/12/2026, PtCombate4 · a, salas de JARRONES CARGADOS). Sala de 7 × 9 partida por un muro con un PASO de tres casillas de HIERBA ALTA (v). Tres GUERREROS (W: el golpe avisa en ROJO, se
+;  puede parar o rodar) esperan arriba y vienen JUNTOS por el paso; la jugadora entra por abajo. Cerca de la entrada hay DOS JARRONES DE RESINA (`jarron contenido=resina`): romperlos prende la casilla donde
+;  caen (y la hierba que toquen) y quema a quien esté dentro. La PREGUNTA: «¿lo lanzo al grupo, o lo dejo y le doy con una flecha cuando pasen?». Lanzado, el jarrón cae a 3,5 casillas y aturde a quien
+;  acierta; dejado con Q en el paso, se rompe con cualquier hechizo (fuego, agua, tierra) o explosión cuando los tres cruzan; y, si te golpean con él en brazos, se te cae y la resina estalla a tus pies
+;  (el riesgo de cargarlo). R1 (ventaja de escenario): los dos jarrones y la hierba alta del paso, que arde. Doble filo: el fuego de la hierba también alcanza a la jugadora si está pegada. Cifras: 3 guerreros
+;  (50 de vida, golpe de 20), 2 jarrones de resina (sin botín). El cofre (común) aparece al limpiar.
+###########
+##.......##
+##.W.W.W.##
+##.......##
+##.......##
+####vvv####
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza ja1 jarron 3 8 contenido=resina
+; pieza ja2 jarron 7 8 contenido=resina
+; pieza vg vigia 2 1 de=2,1..8,9 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 5 9 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:60+tonico_tinta:1

@@ -1,0 +1,35 @@
+; catalogo gd24
+; titulo Del rebote al seguimiento
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 5
+; entrada s
+; espejo auto
+; pide rebote y buscar (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: proto_bosques. ¿Qué parte del tiro resuelve cada glifo?
+;  Receta sugerida: fuego + flecha + flecha + rebote + buscar; agua + flecha a la brasa
+;  Geometría: La reflexión supera la oclusión inicial; después el seguimiento puede corregir hacia un objetivo visible en su cono.
+;  Atajo a contrastar: Buscar puede desviarlo antes de la reflexión o elegir al guerrero: es una hipótesis de combinación, no un tiro garantizado.
+;  Criterio: Registrar el objetivo de cada tramo y conservar solo las posiciones donde ambos glifos aportan.
+;  Apoyo opcional: El brasero tras el tabique sirve de blanco visible para ensayar rebote y buscar; la tinaja añade una llegada de agua al flanco de la brasa.
+;  Coste del apoyo: Buscar puede desviarse hacia el brasero apagado: primero encenderlo es una elección, no un requisito para limpiar.
+#############
+##.........##
+##.........##
+##.........##
+##.###...W.##
+##.###.....##
+##.........##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 chaman 4 2
+; pieza pz3 limo 8 3 elemento=fuego coraza=brasa
+; pieza pz4 caja 3 8
+; pieza pz5 brasero 3 3
+; pieza pz6 tinaja_fragil 9 3
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

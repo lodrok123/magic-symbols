@@ -1,0 +1,30 @@
+; catalogo cb_eco_brasero_prensa
+; titulo Eco, brasero y prensa
+; tipo paso
+; necesita tierra+flecha+raido+fuego
+; bioma ruinas
+; validacion aceptado
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; nota_playtest 6/12 Pablo (tanda 2): aceptado.
+; diseno Generada por tools/combinar_puzles.py: Receptor de pulso Y Brasero → Reja · con Prensa. Atasca la prensa con una losa de tierra; enciende el brasero con una flecha de fuego; haz llegar un pulso al receptor (flecha + pulso, de cualquier elemento).
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pr atascada | max 3 | golpe fuego br desde 1:2 | golpe tierra rec con flecha+raido desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_solo_rec: golpe tierra rec con flecha+raido desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_solo_br: golpe fuego br desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_sin_pr: golpe fuego br desde 1:2 | golpe tierra rec con flecha+raido desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 con_dano
+; prueba nada_equivocado: golpe tierra rec desde 1:2 | golpe agua rec desde 1:2 | golpe agua br desde 1:2 | golpe tierra br desde 1:2 | nunca rj abierta | durante 3
+#R#
+#.T
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza rec receptor 0 2
+; pieza veta veta 1 2 celdas=1,2
+; pieza br brasero 2 1 $MODELO
+; pieza pr mecanismo 1 1 tipo=prensa cada=0.2 dura=2.2
+; puzle abre_a cuando=rec.activado si=br.encendido hace=rj.abrir
+; puzle abre_b cuando=br.encendido si=rec.activo hace=rj.abrir

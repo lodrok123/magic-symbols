@@ -1,0 +1,34 @@
+; catalogo gd21
+; titulo Dos nichos y una decisión
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 4
+; entrada s
+; espejo auto
+; pide rebote (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: proto_bosques. ¿Desde qué lado resuelvo el primer nicho sin abrirme al segundo?
+;  Receta sugerida: agua + flecha + flecha + rebote al nicho derecho; fuego al arquero
+;  Geometría: Los nichos obligan a cambiar el ángulo de entrada. El rebote puede conservar una cobertura al cambiar de objetivo.
+;  Atajo a contrastar: Rodear es válido. Si el primer rebote no tiene pared alcanzable, no se arregla añadiendo enemigos.
+;  Criterio: Alcanzar un objetivo desde el lado protegido y resolver el segundo sin quedarse encajada.
+;  Apoyo opcional: Cada nicho ofrece una ayuda distinta: agua rompible junto a la brasa y pólvora cerca del arquero. Puedes probar un rebote al objeto en vez de al enemigo.
+;  Coste del apoyo: La explosión cercana también amenaza tu recorrido entre nichos y la tinaja solo se aprovecha una vez.
+#############
+##.........##
+##.A.......##
+##.........##
+#####...#####
+#####...#####
+##.........##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz2 limo 9 2 elemento=fuego coraza=brasa
+; pieza pz3 caja 3 8
+; pieza pz4 tinaja_fragil 8 2
+; pieza pz5 barril 4 3 tam=pequeno
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

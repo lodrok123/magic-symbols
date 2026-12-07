@@ -47,6 +47,7 @@ const RECETAS: Dictionary = {
 const COLOR_LOSAS: Color = Color(0.82, 0.82, 0.82)
 ## 3.º (Pablo: «marca las juntas»): oclusión entera con luz directa y más relieve (antes 0,6 y 1,6). Con la luz de arriba eso apenas se notaba
 ## (las juntas de esta textura casi no tienen AO), así que además las juntas se OSCURECEN en el color (`_losa_juntas`).
+const SUELO_TINTE: Color = Color(1.0, 0.95, 0.87)     ## 7/12: tinte del material de las losas (MI_Floors), algo más cálido que el gris de antes
 const AO_LOSAS: float = 1.0
 const RELIEVE_LOSAS: float = 2.4
 ## Cuánto oscurece el color según lo inclinada que está la normal (juntas y bordes de losa) y hasta dónde como mucho.
@@ -306,6 +307,14 @@ const UE_ESCALARES: Dictionary = {"Spec Power": "spec_potencia", "Roughness Powe
 const UE_VECTORES: Dictionary = {"Tint": "tinte", "Top Layer Tint": "capa_tinte"}
 const UE_TEXTURAS: Dictionary = {"Diffuse": "tex_color", "Normal": "tex_normal", "AO_R_S": "tex_aors", "Top Layer Diffuse": "capa_color", "Top Layer Normal": "capa_normal"}
 const SHADER_MAESTRO: String = "res://presentacion/piedra_stylescape.gdshader"
+## 7/12/2026 (Pablo, opción A): musgo de la textura H64 S0,66 -> H74 S0,35; madera H26 S0,45 V0,49 -> H20 S0,35 V0,38 (medido sobre la textura).
+## En pantalla, antes: musgo H62 S0,42 y madera H33 S0,53 (piloto de ruinas V2). Para volver al pack tal cual: 0, blanco, 0, blanco, y regenerar.
+const MUSGO_DESATURACION: float = 0.4
+const MUSGO_TINTE: Color = Color(0.92, 1.0, 0.92)
+const MADERA_DESATURACION: float = 0.1     # 7/12 (Pablo: «el mismo tono [del barril de explosivos] a la madera del pack»); antes 0,5
+const MADERA_TINTE: Color = Color(0.85, 0.75, 0.68)     # 7/12: ámbar del barril; antes (0,86; 0,78; 0,74), que la dejaba rosada
+## Con la madera más oscura, el musgo de la capa tapaba los peldaños (la escalera se leía verde): en la madera, menos musgo (en el pack, 1).
+const MADERA_MUSGO: float = 0.3     # 7/12: menos musgo en la madera (el verde la apartaba del barril); antes 0,55
 var _informe: Dictionary = {}
 var _padres: Dictionary = {}
 
@@ -337,6 +346,16 @@ func _material_maestro(m: String) -> ShaderMaterial:
 				var v: Array = valores[k]
 				mat.set_shader_parameter(String(UE_VECTORES[k]), Color(float(v[0]), float(v[1]), float(v[2])).linear_to_srgb())      # en Unreal van en lineal
 	mat.set_shader_parameter("u_por_metro", ESCALA)
+	# 7/12/2026 (Pablo, «Sí, opción A», tras el análisis de color del piloto de ruinas V2): el musgo de la capa, menos saturado y un poco hacia el
+	# verde de la hiedra; la madera, más oscura y apagada. La piedra (tex_color y tinte de las demás) no cambia.
+	mat.set_shader_parameter("capa_desaturacion", MUSGO_DESATURACION)
+	mat.set_shader_parameter("capa_tinte", MUSGO_TINTE)
+	if m == "MI_Wall_Wood":
+		mat.set_shader_parameter("desaturacion", MADERA_DESATURACION)
+		mat.set_shader_parameter("tinte", MADERA_TINTE)
+		mat.set_shader_parameter("capa_opacidad", MADERA_MUSGO)
+	if m == "MI_Floors":
+		mat.set_shader_parameter("tinte", SUELO_TINTE)      # 7/12 (Pablo: «más variedad de suelo»): losas algo más cálidas
 	return mat
 
 

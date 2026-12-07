@@ -1,0 +1,31 @@
+; catalogo agua_en_tinajas
+; titulo Agua en tinajas
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; pide agua que NO está en el libro (la sala solo admite fuego y tierra): los JARRONES DE AGUA rompen la costra de brasa; fuego o tierra para el guerrero
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:7 a 5:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10
+; prueba nada: vida 9999 | cruza 5:7 a 5:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 2 (6/12/2026, PtCombate4 · b, salas de JARRONES CARGADOS). Sala de 7 × 6 con un GOBLIN CON COSTRA DE BRASA (`goblin_coraza coraza=brasa`: el fuego la AVIVA, la tierra rebota, solo el AGUA la
+;  rompe) y un GUERRERO (W). Un ATRIL sin página (`permite=fuego,tierra`) cierra la sala al sello de agua: lanzar agua da el «no puedes» con «Aquí solo valen: fuego, tierra» antes de gastar tinta (el libro
+;  no se bloquea, solo el lanzamiento). El agua no está en el libro: está en la sala. Hay TRES JARRONES DE AGUA (`jarron contenido=agua`) repartidos: al romperse (lanzados, o con un hechizo de fuego o tierra,
+;  o una explosión) derraman agua SIN daño por la casilla y las vecinas, y la costra de brasa de quien esté dentro salta en vapor. La PREGUNTA: «el agua no está en el libro: está en la sala». R1 (ventaja de
+;  escenario): los tres jarrones. Doble filo: el derrame moja también a la jugadora y apaga su propio fuego, y un jarrón que te golpea en brazos se vacía a tus pies. Cifras: 1 goblin con brasa (50 de vida,
+;  1 golpe de agua rompe la costra), 1 guerrero (50 de vida, golpe de 20), 3 jarrones de agua (sin botín). El cofre (común) aparece al limpiar.
+###########
+##.......##
+##.W.....##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza k1 goblin_coraza 7 2 coraza=brasa
+; pieza ja1 jarron 3 4 contenido=agua
+; pieza ja2 jarron 7 4 contenido=agua
+; pieza ja3 jarron 5 3 contenido=agua
+; pieza atr atril 2 6 permite=fuego,tierra sala=2,1..8,6 hasta=$NIVEL.$ID.limpio
+; pieza vg vigia 2 1 de=2,1..8,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 5 6 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1

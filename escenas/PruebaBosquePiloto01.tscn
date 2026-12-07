@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/piloto_gen/piloto_arte_gen.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="PruebaBosquePiloto01" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "BosquePiloto01"
+estilo = "bosque"
+zona_luz = "bosque"
+agua_fisica = true
+agua_corre = false
+kit = "demo_inicio"
+usar_escena = false
+modo_inicial = 1
+camara_por_sala = true
+metadata/generador_mapas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")

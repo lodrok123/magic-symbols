@@ -1,0 +1,68 @@
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+####################################################
+#########.........##################################
+#########.........##################################
+#########.......A.##################################
+#########.###.....##################################
+#########.###.....##################################
+#########.........##################################
+#########.........##################################
+#########.........##################################
+#########.........##################################
+#######.............################################
+########............################################
+#############g######################################
+#############..#####################################
+#############..#####################################
+#############..#####################################
+#############..####.............####################
+#############..####.............####################
+#############g#####.............####################
+###########.......g.............####################
+###################.............####################
+###################......S......####################
+###################.............####################
+###################.............####################
+###################.............####################
+###################.............####################
+###################.............####################
+####################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-05. Nivel «PtGlifos19», 52 × 44, algoritmo «pagina», semilla 1.
+;  4 salas, 3 puertas, 2 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtGlifos19.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":44,"ancho":52,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"proto_bosques","lado_max":14,"lado_min":11,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":4,"nombre":"PtGlifos19","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 3>gd19
+;
+; zona 1,1..50,42 cueva mezcla=0.8 rotulo=PtGlifos19
+;
+; camara 19,32..31,42
+; camara 11,35..17,35
+; camara 13,29..14,33
+; camara 7,17..19,27
+;
+; pieza inicio entrada 25 37
+; pieza cat1_pz1 limo 11 18 elemento=fuego coraza=brasa
+; pieza cat1_pz3 caja 10 24
+; pieza cat1_pz4 tinaja_fragil 10 18
+; pieza cat1_pz5 barril 15 20 tam=pequeno
+; pieza cat1_vg vigia 9 17 de=9,17..17,25 flag=ptglifos19.cat1.limpio puesto=si
+; pieza cat1_premio cofre 13 24 aparece_si=flag.ptglifos19.cat1.limpio abierto=ptglifos19.cat1.cofre da=oro:40
+; zona 7,16..19,27 cueva mezcla=0.5 nombre=pt_gd19 rotulo=1._Tiro_por_el_lateral

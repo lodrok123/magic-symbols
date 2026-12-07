@@ -1,0 +1,26 @@
+; catalogo rojo_y_morado
+; titulo Rojo y morado
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; pide la GUARDIA y la voltereta, y fuego para el barril
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:7 a 5:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10
+; prueba nada: vida 9999 | cruza 5:7 a 5:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 2 (5/12/2026, PtCombate3 · b, salas de DEFENSA). Sala de 7 × 6 con un GUERRERO (W: su golpe avisa en ROJO, se puede parar con la guardia o rodar) y un GÓLEM (`golem`: el mazazo avisa en MORADO, la
+;  guardia NO lo para: solo se rueda). La PREGUNTA: «¿Paro, o ruedo?». Hay que mirar el color del aviso antes de decidir: parar el rojo, rodar el morado (y quien levanta la guardia contra el mazazo, la pierde). El
+;  BARRIL (b1) del medio revienta a los dos si se enciende cuando están cerca (R1: ventaja de escenario; doble filo: la explosión también atraviesa la guardia, y a la jugadora si está pegada). Cifras: 1 guerrero
+;  (50 de vida, golpe de 20), 1 gólem (el mazazo hace más daño y no se para). El cofre (común) aparece al limpiar.
+###########
+##.......##
+##.W.....##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza g1 golem 7 2
+; pieza b1 barril 5 4
+; pieza vg vigia 2 1 de=2,1..8,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 5 6 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1

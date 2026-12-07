@@ -1,0 +1,35 @@
+; catalogo gd15
+; titulo El grupo bajo el ritual
+; tipo combate
+; necesita tierra+flecha
+; validacion pendiente
+; dificultad 4
+; entrada s
+; espejo auto
+; pide pulso (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Quemo las protecciones juntas o separo la escolta?
+;  Receta sugerida: fuego + flecha + raido a los escudos de naturaleza; tierra + flecha al barro
+;  Geometría: El fuego retira naturaleza; el barro no se resuelve así. Se propone un cambio entre daño de grupo y tratamiento individual.
+;  Atajo a contrastar: Fuego endurece el barro: no vender el pulso como respuesta a todas las defensas. No usarlo junto al barril.
+;  Criterio: Afectar dos escudos de naturaleza con el pulso y cambiar a tierra antes de insistir en la coraza.
+;  Apoyo opcional: Geoda en un flanco para atraer la escolta y agua preparada en el otro: dos apoyos que favorecen cambiar la forma del grupo antes del pulso.
+;  Coste del apoyo: Disparar ambos consumibles sin esperar a los enemigos desperdicia su efecto; el agua puede apagar el fuego útil.
+#############
+##.........##
+##.........##
+##...W.....##
+##.........##
+##...###...##
+##...###...##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 chaman 6 2
+; pieza pz3 goblin_coraza 7 3 coraza=barro
+; pieza pz4 barril 9 8
+; pieza pz5 geoda 8 4
+; pieza pz6 tinaja_fragil 4 3
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

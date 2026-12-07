@@ -101,6 +101,8 @@ const ICONOS: Dictionary = {
 	"verraco": ["Ja", Color(0.42, 0.36, 0.3), 3, "jabalí con barda (embiste)"],
 	# 1/12 (Pablo): el goblin asesino (pestaña «Enemigos»): casi invisible, lo revelan el fuego y la luz.
 	"asesino": ["s", Color(0.2, 0.2, 0.28), 0, "goblin asesino (sigilo)"],
+	# 5/12 (Pablo): el loberno que salta (pestaña «Enemigos»): aviso rojo, cae sobre ella desde 2,5-6 u.
+	"loberno": ["Ø", Color(0.72, 0.36, 0.2), 3, "loberno (salta)"],
 	# 3/12 (Pablo: «que estén todos los enemigos nuevos»): los que faltaban en la pestaña «Enemigos» y en el reparto por bioma. Letras que no usa ningún otro icono ni el plano.
 	"goblin_escudo": ["D", Color(0.72, 0.3, 0.25), 0, "goblin con escudo"], "goblin_coraza": ["Q", Color(0.5, 0.44, 0.38), 0, "goblin con coraza (barro o brasa)", true],
 	"compana": ["Ñ", Color(0.62, 0.66, 0.78), 6, "Santa Compaña (su camino va en el texto)"], "mamoa": ["M", Color(0.42, 0.46, 0.5), 1, "mámoa del mouro (tápala y no vuelve)"],
@@ -119,7 +121,7 @@ const ICONOS_VARIANTES: Dictionary = {
 	"goblin_coraza_barro": ["Q", Color(0.6, 0.45, 0.2), 0, "goblin con coraza de barro", true], "goblin_coraza_brasa": ["Q", Color(0.9, 0.3, 0.12), 0, "goblin con costra de brasa", true],
 }
 const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino",
-	"goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe"]       # 3/12: los nuevos (los mismos que Generador.TIPOS_ENEMIGO)
+	"goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe", "loberno"]       # 3/12: los nuevos (los mismos que Generador.TIPOS_ENEMIGO)
 const TIPOS_COFRE: Array[String] = ["cofre_tesoro", "cofre_llave", "cofre_comun", "cofre_epico", "cofre_legendario"]
 ## Cambiar uno de estos cambia la forma del mapa: los retoques pintados a mano dejan de tener sentido y se borran.
 const CLAVES_FORMA: Array[String] = ["algoritmo", "semilla", "ancho", "alto", "sala_min", "sala_max", "reparto", "densidad_salas", "puertas", "recto", "callejones",
@@ -269,8 +271,16 @@ const CAMPOS_AVANZADOS: Array = [
 		"a": "Los cofres comunes y el del tesoro eligen entre varios premios (siempre con oro, sin repetir dos veces seguidas). No toca los épicos ni los legendarios.\nCon un kit de demo, el cofre épico del campamento no da la capa de escarcha. Un mapa nuevo empieza marcado."},
 	{"k": "enemigos_bioma", "r": "Enemigos según el bioma", "t": "bool", "serie": false,
 		"a": "Solo con dados por etapa (mapas nuevos). Marcado (de serie en un mapa nuevo): cada sala recibe una mezcla del bioma del estilo en vez de solo goblins:\nbosque: goblins (y, más raros, con escudo y con coraza), limos, gólem, jabalí y Santa Compaña (raros, lejos y en salas grandes); cueva: goblins, limos de fuego, agua y tierra, gólem;\npantano: goblins, limos de agua, mouro con su mámoa; ruinas: goblins, asesino, chamán, gólem.\n«Enemigos (cantidad)» sigue diciendo cuántos: un gólem cuenta como tres goblins y un jabalí como cuatro. «· arqueros entre los goblins» vale dentro de los goblins.\nUna sala con jabalí o Compaña no se cierra (el vigía no ve al jabalí y la Compaña se repone). Tabla: ENEMIGOS_POR_BIOMA en generador_mazmorra.gd."},
+	{"k": "ventaja_escenario", "r": "Ventaja de escenario en las salas de relleno", "t": "bool", "serie": false,
+		"a": "Regla R1 (5/12): una sala con enemigos del reparto por bioma (sin plantilla) lleva además UN barril o jarrón en una casilla que no corta el paso, para que la jugadora tenga algo que usar a su favor (de doble filo). Solo con «Enemigos según el bioma».\nUn mapa nuevo empieza marcado. Una receta lo apaga con \"ventaja_escenario\": false en su raíz. Tabla: VENTAJAS_DE_ESCENARIO en catalogo_puzles.gd."},
+	# 7/12 (Pablo: «que no sean salas vacías, mete densidad en la generación»): encendido (1,0) en un mapa nuevo; los que ya existen no lo guardan y salen igual.
+	{"k": "vestido", "r": "Vestido de ruinas (densidad)", "t": "float", "serie": 0.0, "min": 0.0, "max": 3.0, "paso": 0.25, "estilo": "ruinas",
+		"a": "Solo con el estilo «ruinas»: atrezo de la Ciudadela de Gondemunde (el PPTX) según el papel de cada sala. Celdas: lecho de paja, letrina, cuencos, cepos, grilletes y pintadas.\nGuardia: mesa con banquetas, estantes, barriles y ganchos de llaves. Almacén: cajas, barriles y sacos. Patio (la sala corriente más grande): pozo con losas grabadas, árbol joven y hierba.\nTesoro: arcón, velas y monedas. Pasillos: soportes de antorcha, grilletes y losas levantadas por raíces. Salas de puzle: solo lo que va contra el muro.\nLos muebles van pegados al muro, en la media casilla que deja libre el muro fino (no quitan casillas al juego); la mesa, las cajas del centro, el pozo y el árbol sí bloquean la suya.\n1,0 = de serie en un mapa nuevo; 2,0 = el doble; 0 = nada. Código: `_vestir_ruinas` en generador_mazmorra.gd."},
 	{"t": "titulo", "r": "NIVEL"},
 	{"k": "titulo_nivel", "r": "Título del rótulo", "t": "texto", "serie": "", "a": "El texto del rótulo que sale la primera vez que se entra al mapa (con «Rótulo al entrar»), en vez del nombre del nivel. Vacío = el nombre del nivel."},
+	# 5/12 (Pablo: «Sí, enlázalo»): apagado de serie también en un mapa nuevo; los mapas que existen no lo guardan y no cambian.
+	{"k": "aspecto_piloto", "r": "Aspecto del piloto de arte y cámara A (solo bosque)", "t": "bool", "serie": false,
+		"a": "Solo con el estilo «bosque». La escena se exporta con el aspecto del piloto de arte V8 (luz de tarde, suelo, hierba, masas de árboles propios y matas de cierre) calculado desde este mapa,\ny arranca con la cámara A (persecución). No pone hitos ni rincones. El mapa se escribe cuadrado (se completa con bosque por el este o el sur): conviene que «Ancho» y «Alto» sean iguales y no pasen de 48.\nLa primera vez que se abre el nivel tarda más (calcula y guarda relieve y suelo). En la vista de la herramienta no cambia nada: se ve al jugar el nivel."},
 ]
 ## Valores de serie de los dos parámetros de ruinas que tienen casilla en «Mapa» pero no están en `parametros_defecto()` (sin ellos, abrir un mapa que no los guarda fallaba).
 ## 3/12 (Pablo: «Sí, hazlo», que las ruinas generadas salgan como la cárcel): `ruinas_completas` pasa a encendida de serie (suelo de losas del pack)

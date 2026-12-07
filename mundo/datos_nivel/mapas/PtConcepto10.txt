@@ -1,0 +1,28 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##########.##########
+##.................##
+##.................##
+##......#####......##
+##......#####......##
+##......#####......##
+##......#####......##
+##......#####......##
+##.................##
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 10: Cerrar el camino al perseguidor
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 10 5 modelo=reja
+; pieza perseguidor goblin_escudo 10 7 
+; pieza boton pulsador 17 7 modo=magia rearme=1
+; pieza premio cofre 10 3 abre_si=flag.conceptos.c10.resuelto da=oro:1

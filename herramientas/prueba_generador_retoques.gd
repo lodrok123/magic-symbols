@@ -450,16 +450,18 @@ func _f_origen_y_enlaces() -> void:
 	if recetas.is_empty():
 		print("AVISO F6 no hay recetas guardadas: no se comprueba el origen «receta»")
 	else:
+		# 5/12: la receta pequeña de ejemplo si está (la primera por orden alfabético es ahora «densa_ruinasAlternativasA», de 30 salas, que no cabe en un mapa de serie).
+		var nombre_rec: String = "ejemplo_ruinas" if recetas.has("ejemplo_ruinas") else recetas[0]
 		var rr: Array = []
 		for semilla in range(1, 30):                   # la primera semilla con la que la receta cabe (si no cabe, no manda y todo es automático)
-			rr = _gen({"algoritmo": "recorrido", "semilla": semilla, "receta": Exportador.leer_receta(recetas[0]), "nombre": "PruebaRetoquesReceta"})
+			rr = _gen({"algoritmo": "recorrido", "semilla": semilla, "receta": Exportador.leer_receta(nombre_rec), "nombre": "PruebaRetoquesReceta"})
 			if (rr[1]["errores"] as PackedStringArray).is_empty():
 				break
 		var de_rec: String = ""
 		for nd in rr[0].dependencias()["nodos"]:
 			if ["puzle", "lugar", "combate", "tesoro"].has(String(nd["tipo"])) and de_rec == "":
 				de_rec = rr[0].origen_de("sala:%d" % int(nd["sala"]))
-		_ok(de_rec == "receta", "F6 una sala con papel de la receta («%s»): «%s»" % [recetas[0], de_rec])
+		_ok(de_rec == "receta", "F6 una sala con papel de la receta («%s»): «%s»" % [nombre_rec, de_rec])
 	# Enlaces: un cofre de puzle que aparece al resolverlo, el cofre de la llave, un goblin de una sala con vigía y el puente de una barrera.
 	var cofre_ap: String = ""
 	for l in m0["lineas"]:
@@ -501,7 +503,7 @@ func _g_facetas() -> void:
 		"braseros_premio": ["braseros"],                                         # contador + T T T
 		"vagoneta_curva": ["placas", "vagonetas"],                               # vagoneta, pulsador, cofre
 		"cristal_receptor": ["cristales/receptores"],                            # cristal, veta, receptor
-		"emboscada_goblins": ["enemigos/combate"],                               # vigía, cerrojo, cofre + W
+		"emboscada_goblins": ["barriles", "enemigos/combate"],                   # vigía, cerrojo, cofre + W; 5/12: + barril (regla R1, ventaja de escenario)
 		"charca_helada": ["agua/cauce"],                                         # sin piezas, ~ en el plano
 		"rio_lava": ["lava"],                                                    # lava + R (losa: no da familia)
 		"puente_raices": ["agua/cauce", "puentes/cuerdas", "raíces/naturaleza"],  # bancal, puente + ~

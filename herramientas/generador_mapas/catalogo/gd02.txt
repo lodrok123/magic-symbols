@@ -1,0 +1,35 @@
+; catalogo gd02
+; titulo La galería de barro
+; tipo combate
+; necesita tierra+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide línea horizontal (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Cómo golpeo a los dos antes de que se separen?
+;  Receta sugerida: tierra + linea_x; agua para ablandar antes
+;  Geometría: Los dos cuerpos ocupan el mismo eje desde la entrada; el arquero lateral impide apuntar quieta indefinidamente.
+;  Atajo a contrastar: Tierra + flecha mata por turnos; comparar tinta y daño recibido.
+;  Criterio: Ablandar con la tinaja y cambiar de eje entre los guardias usando cobertura; el haz de tierra se corta en el primero.
+;  Apoyo opcional: Romper la tinaja junto al barro prepara el agua sin gastar esa página; la caja ofrece cobertura rompible contra el arquero.
+;  Coste del apoyo: La tinaja se gasta una vez. La caja también puede cortar tu propio tiro; el haz de tierra se corta en el primer enemigo.
+#############
+##.........##
+##.......A.##
+##.........##
+##.##...##.##
+##.##...##.##
+##.........##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 goblin_coraza 6 2 coraza=barro
+; pieza pz2 goblin_coraza 6 3 coraza=barro
+; pieza pz4 caja 3 8
+; pieza pz5 tinaja_fragil 7 3
+; pieza pz6 caja 9 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

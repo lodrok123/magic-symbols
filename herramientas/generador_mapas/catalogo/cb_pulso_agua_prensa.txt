@@ -1,0 +1,31 @@
+; catalogo cb_pulso_agua_prensa
+; titulo Eco, pila y prensa
+; tipo paso
+; necesita tierra+flecha+raido+agua
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; nota_playtest 6/12 Pablo: «irresoluble con pulso». Mismo motivo y mismo cambio que Eco y pila. Sin volver a jugar.
+; diseno Generada por tools/combinar_puzles.py: Receptor de pulso Y Pila de agua → Reja · con Prensa. Atasca la prensa con una losa de tierra; haz llegar un pulso al receptor (flecha + pulso, de cualquier elemento); riega la pila con una flecha de agua.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:1 con ninguno desde 1:2 | espera pr atascada | max 3 | golpe tierra rec con flecha+raido desde 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_solo_rec: golpe tierra rec con flecha+raido desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_solo_pila: golpe agua pila desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_sin_pr: golpe tierra rec con flecha+raido desde 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 con_dano
+; prueba nada_equivocado: golpe tierra rec desde 1:2 | golpe agua rec desde 1:2 | golpe fuego pila desde 1:2 | golpe tierra pila desde 1:2 | nunca rj abierta | durante 3
+#R#
+#.#
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza rec receptor 0 2
+; pieza veta veta 1 2 celdas=1,2
+; pieza pila pulsador 2 2 modo=agua rearme=6
+; pieza pr mecanismo 1 1 tipo=prensa cada=0.2 dura=2.2
+; puzle abre_a cuando=rec.activado si=pila.activo hace=rj.abrir
+; puzle abre_b cuando=pila.pulsado si=rec.activo hace=rj.abrir

@@ -1,0 +1,32 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##########.##########
+##.................##
+##.................##
+##.................##
+##.............######
+##................###
+##................###
+##................###
+##.............######
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 1: El circuito que se borra
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 10 5 modelo=reja
+; pieza origen cristal 4 11 cada=0 alcance=20
+; pieza red veta 5 11 celdas=5,11..8,11+10,11..15,11+11,10+11,8
+; pieza enlace nexo 9 11 
+; pieza ramal nexo 11 9 
+; pieza riesgo geoda 11 7 
+; pieza receptor receptor 16 11 elemento=fuego
+; pieza premio cofre 10 3 abre_si=flag.conceptos.c1.resuelto da=oro:1

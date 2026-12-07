@@ -1,0 +1,34 @@
+; catalogo gd10
+; titulo Huellas junto al brasero
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide suelo (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Preparo una zona de detección o busco al asesino a disparos?
+;  Receta sugerida: fuego + suelo en seco y retroceder junto al brasero; fuego + flecha al revelado
+;  Geometría: El asesino oculto no es apuntable por buscar; una trampa se activa cuando entra y el fuego lo revela.
+;  Atajo a contrastar: Encender el brasero ya revela cerca de él. Si eso basta, separar la ruta del asesino del halo del brasero.
+;  Criterio: Revelar al asesino mediante una trampa activada antes de que conecte un golpe.
+;  Apoyo opcional: El brasero ilumina; la caja dibuja un borde donde dejar una trampa de suelo. Hierba y tinaja permiten ampliar o apagar esa zona de fuego.
+;  Coste del apoyo: Vaciar la tinaja cerca del brasero puede devolver oscuridad y quitar tu referencia para revelar al asesino.
+#############
+##.........##
+##.........##
+##......v..##
+##......vW.##
+##.##...##.##
+##.##...##.##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 asesino 4 3
+; pieza pz3 brasero 6 7
+; pieza pz4 tinaja_fragil 7 7
+; pieza pz5 caja 5 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

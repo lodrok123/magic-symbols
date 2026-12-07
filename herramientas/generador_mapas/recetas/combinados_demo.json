@@ -1,0 +1,109 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Salas combinadas"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "cd_moja_corre_enciende"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "cd_peso_sujeta_reja"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "cd_eco_abre_por_dentro"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "cd_apaga_pinchos_enciende"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "cd_prensa_fuego_agua"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "cd_puente_apaga_pesa"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "cd_tres_llaves"
+    },
+    {
+      "id": "s8",
+      "tipo": "puzle",
+      "plantilla": "cd_mazo_guarda_pila"
+    },
+    {
+      "id": "s9",
+      "tipo": "puzle",
+      "plantilla": "cd_dos_llaves_un_peso"
+    },
+    {
+      "id": "s10",
+      "tipo": "puzle",
+      "plantilla": "cd_brasero_pinchos_mazo"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "s8"
+    },
+    {
+      "de": "s8",
+      "a": "s9"
+    },
+    {
+      "de": "s9",
+      "a": "s10"
+    },
+    {
+      "de": "s10",
+      "a": "tesoro"
+    }
+  ]
+}

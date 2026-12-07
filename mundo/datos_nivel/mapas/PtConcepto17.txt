@@ -1,0 +1,26 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##############.######
+#######..........####
+#######..........####
+#######..........####
+#######..........####
+##########.##########
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 17: Las huellas bajo el barro
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 14 5 modelo=reja
+; pieza premio cofre 14 3 abre_si=flag.conceptos.c17.resuelto da=oro:1

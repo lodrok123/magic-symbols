@@ -26,6 +26,23 @@ const CARTA_BOSQUE: Dictionary = {
 	"metal": [0.30, 0.12, 0.70, 0.0, Color.WHITE],
 	"objeto": [0.70, 0.10, 0.90, 0.0, Color.WHITE],
 }
+## Carta de las RUINAS (7/12/2026, Pablo: «unifica los materiales»). La referencia es el material maestro del pack de ruinas (piedra_stylescape.gdshader,
+## que NO pasa por aquí): piedra gris templada, madera oscura y poco saturada (la opción A del 7/12) y musgo apagado. Lo que llega de otros packs (cajas,
+## barriles y velas de Lost Cave, barriles y arcones de sh_, plantas de Stylescape HD, cofres de Fantasy) se acerca a eso: menos saturación, valor más
+## bajo (las cajas claras de Lost Cave se iban a blanco al sol) y un tinte de familia algo más fuerte que en el bosque.
+const CARTA_RUINAS: Dictionary = {
+	"piedra": [0.22, 0.12, 0.78, 0.30, Color(0.62, 0.60, 0.55)],
+	"corteza": [0.38, 0.08, 0.58, 0.30, Color(0.40, 0.31, 0.23)],
+	"madera": [0.60, 0.38, 0.82, 0.85, Color(1.0, 0.72, 0.44)],     # 7/12, Pablo: «prefiero el tono del barril de explosivos»: ámbar medido en el barril (28°, 0,53, 0,46); las cajas quedan en 24°, 0,55, 0,42. Tinte fuerte: las texturas de Lost Cave y sh_ tiran a rojo o rosa
+	"follaje": [0.50, 0.08, 0.72, 0.20, Color(0.46, 0.55, 0.36)],
+	"helecho": [0.50, 0.08, 0.72, 0.20, Color(0.46, 0.55, 0.36)],
+	"copa": [0.50, 0.08, 0.72, 0.20, Color(0.46, 0.55, 0.36)],
+	"metal": [0.20, 0.08, 0.58, 0.0, Color.WHITE],
+	"objeto": [0.42, 0.08, 0.72, 0.0, Color.WHITE],
+}
+## 7/12: familia fija de algunas piezas en las ruinas (trozo del id -> familia).
+const ID_RUINAS: Dictionary = {"coin": "metal", "cadena": "metal", "farol": "metal", "lost_table": "madera", "prov_bench": "madera", "prov_stool": "madera",
+	"raices": "corteza", "hojas_caidas": "follaje", "shd_grass": "helecho"}
 ## Piezas propias (Meshy) que son piedra aunque su nombre no lo diga en inglés.
 const ID_PIEDRA := ["roca", "piedra", "rocas", "menhir", "losa", "muro", "escombro", "petroglifo", "castro"]
 
@@ -91,16 +108,26 @@ static func poner(encendido: bool) -> void:
 
 
 ## Familia de un material YA convertido por Ocluso3D (ha perdido el nombre: se mira su textura, su recorte y el nombre de la pieza y de la malla).
-static func familia_de(mat: ShaderMaterial, id: String, malla: String) -> String:
+static func familia_de(mat: ShaderMaterial, id: String, malla: String, ruinas: bool = false) -> String:
 	var tex = mat.get_shader_parameter("tex_albedo")
 	var nombre_tex: String = (tex as Texture2D).resource_path.get_file() if tex is Texture2D else ""
 	var recorte = mat.get_shader_parameter("recorte")
 	var d := {"tex": tex, "color": Color.WHITE, "alfa": recorte != null and float(recorte) > 0.0, "vcol": false, "nombres": nombre_tex}
+	if ruinas:
+		# 7/12: piezas del vestido de ruinas que el clasificador general pone en otra familia (vistas con ESTILO_DEPURA=1)
+		for k in ID_RUINAS:
+			if id.contains(k):
+				return String(ID_RUINAS[k])
 	if not id.begins_with("pn_") and not id.begins_with("lost_") and not id.begins_with("shd_") and not id.begins_with("fe_"):
 		# Piezas propias: una sola textura para todo el objeto (tronco y copa juntos). Solo se distingue la piedra; el resto, color normalizado sin tinte.
 		for p in ID_PIEDRA:
 			if id.contains(p):
 				return "piedra"
+		if ruinas:
+			# 7/12: en las ruinas, los muebles de sh_ y los propios (barril, caja, arcón, mesa…) son madera, como los de Lost Cave
+			for p in FAMILIAS.P_MADERA + ["arcon", "mesa", "banco", "estante", "paja"]:
+				if id.contains(p):
+					return "madera"
 		return "follaje" if d["alfa"] else "objeto"
 	return FAMILIAS.familia(d, id, malla)
 
@@ -112,8 +139,15 @@ static func aplicar(mat: Material, id: String, malla: String = "", carta: Dictio
 	var emision = sm.get_shader_parameter("emision")
 	if emision is Color and ((emision as Color).r + (emision as Color).g + (emision as Color).b) > 0.01:
 		return      # lo que emite luz se deja como está
-	var fam := familia_de(sm, id, malla)
+	var fam := familia_de(sm, id, malla, carta == CARTA_RUINAS)
 	var f: Array = carta.get(fam, carta["objeto"])
+	# 7/12: para la lámina de maderas, `ESTILO_MADERA=sat,vmin,vmax,fuerza[,r,g,b]` sustituye la fila de la madera de la carta de ruinas (solo pruebas)
+	if fam == "madera" and carta == CARTA_RUINAS and OS.has_environment("ESTILO_MADERA"):
+		var v: PackedFloat64Array = OS.get_environment("ESTILO_MADERA").split_floats(",")
+		if v.size() == 4:
+			f = [v[0], v[1], v[2], v[3], f[4]]
+		elif v.size() == 7:
+			f = [v[0], v[1], v[2], v[3], Color(v[4], v[5], v[6])]
 	sm.set_shader_parameter("estilo_fam", Vector4(f[0], f[1], f[2], f[3]))
 	sm.set_shader_parameter("estilo_tinte", f[4])
 	recuento[fam] = int(recuento.get(fam, 0)) + 1

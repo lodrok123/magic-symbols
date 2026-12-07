@@ -1,0 +1,47 @@
+{
+  "lote": "ruinas_aceptadas",
+  "descripcion": "6/12/2026 (Pablo: «adapta el generador de mapas para que pueda crear mapas con los últimos avances aceptados»). Ruinas generadas SOLAS (sin receta): el reparto automático solo pone puzles ACEPTADOS en playtest (`solo_aceptados`), entre ellos las salas combinadas aceptadas (cb_* y cd_* que tools/combinar_puzles.py deja sin `solo_mano`). Cambiar la semilla da otro mapa.",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "RuinasAceptadas01",
+      "base": "prueba",
+      "kit": "demo",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 7,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "mazmorra",
+        "kit": "demo",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo",
+        "puzles": 0,
+        "solo_aceptados": true,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "ruinas_completas": true,
+        "ruinas_interior": true,
+        "techo_ruinas": true,
+        "titulo_nivel": "Ruinas: solo puzles aceptados"
+      },
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ],
+      "receta_de": "ruinas_aceptadas"
+    }
+  ]
+}

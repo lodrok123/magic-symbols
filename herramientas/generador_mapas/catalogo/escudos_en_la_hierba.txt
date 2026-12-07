@@ -1,0 +1,27 @@
+; catalogo escudos_en_la_hierba
+; titulo Escudos en la hierba
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 2
+; pide fuego (con cuidado: la hierba arde hacia ti) o rodear los escudos
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:7 a 5:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10
+; prueba nada: vida 9999 | cruza 5:7 a 5:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 2 (5/12/2026, PtCombate2 · b). Sala de 7 × 6. Dos goblins con ESCUDO de madera (`goblin_escudo`) y un guerrero (W) en medio de HIERBA ALTA (v), con un BRASERO apagado (b1) junto al camino de la jugadora.
+;  El enemigo de otra página: el escudo PARA la flecha (de frente no hace nada); el fuego lo prende y, mientras arde, el goblin se quema el brazo y no ataca, y deja la hierba en llamas. La PREGUNTA: ¿quemo la hierba
+;  con ellos dentro (y me quedo sin sitio por el que flanquear) o enciendo el brasero para tener un fuego controlado? R1 (ventaja de escenario): hierba alta + brasero; doble filo: la hierba arde en cadena y llega a las
+;  casillas de la jugadora si dispara desde pegado. Cifras: 2 escudos + 1 guerrero. El cofre (común) aparece al limpiar.
+###########
+##.vvvvv.##
+##.vvvvv.##
+##.vvWvv.##
+##.vvvvv.##
+##......T##
+##.......##
+...........
+; pieza e1 goblin_escudo 4 2
+; pieza e2 goblin_escudo 6 2
+; pieza b1 brasero 8 5 $MODELO
+; pieza vg vigia 2 1 de=2,1..8,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 5 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1

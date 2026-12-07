@@ -19,5 +19,6 @@
 ##.....##
 .........
 ; pieza ch chaman 4 3
+; pieza b1 barril 6 5
 ; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
 ; pieza cofre cofre 4 1 abre_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:60+pocion:1

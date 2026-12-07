@@ -1,0 +1,35 @@
+; catalogo gd11
+; titulo Barro delante del ritual
+; tipo combate
+; necesita tierra+flecha
+; validacion pendiente
+; dificultad 4
+; entrada s
+; espejo auto
+; pide suelo (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Cómo gano tiempo para llegar al ritual sin que el guardia me alcance?
+;  Receta sugerida: tierra + suelo + flecha al paso; fuego + flecha al chamán; tierra al barro
+;  Geometría: El barro castiga usar solo fuego y la capa desacopla la llegada del guardia del ritual.
+;  Atajo a contrastar: Correr directo al chamán puede ser mejor. Comparar daño recibido en esa ruta con el control del paso.
+;  Criterio: Interrumpir al chamán con el guardia todavía retenido en el corredor.
+;  Apoyo opcional: El guardia puede mojarse con la tinaja mientras preparas tierra y suelo; el jarrón lateral es una pequeña recompensa por cambiar de ángulo.
+;  Coste del apoyo: Gastar el agua antes de que llegue el guardia pierde la ocasión de ablandarlo; acercarte al jarrón abre el flanco.
+#############
+##.........##
+##.........##
+##.........##
+##.........##
+#####...#####
+#####...#####
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 goblin_coraza 6 3 coraza=barro
+; pieza pz2 chaman 9 2
+; pieza pz3 caja 3 8
+; pieza pz4 tinaja_fragil 7 3
+; pieza pz5 jarron 9 4 botin=pocion cantidad=1
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

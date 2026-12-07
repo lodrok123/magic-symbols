@@ -1,0 +1,35 @@
+; catalogo gd13
+; titulo Dos brasas a la vez
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide pulso (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Rompo dos costras con una sola llegada de agua?
+;  Receta sugerida: agua + flecha + raido hacia el grupo
+;  Geometría: El pulso ocurre al terminar el proyectil; el guerrero obliga a elegir el momento sin perseguir dos objetivos por separado.
+;  Atajo a contrastar: El pulso debe comprobarse contra corazas en juego; si solo rompe la primera, reubicar o rechazar esta intención.
+;  Criterio: Un único proyectil con pulso alcanza las dos costras, dentro del radio real.
+;  Apoyo opcional: Un pulso puede activar la geoda cuando se acerque el grupo. El barril pequeño permite otra preparación: llevarlo y encenderlo después.
+;  Coste del apoyo: La geoda se consume aunque el grupo ya se haya alejado. El barril sí puede herirte, incluso en las manos.
+#############
+##.........##
+##.........##
+##.........##
+##.......W.##
+##...###...##
+##...###...##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 limo 5 3 elemento=fuego coraza=brasa
+; pieza pz2 limo 7 3 elemento=fuego coraza=brasa
+; pieza pz4 jarron 3 8
+; pieza pz5 geoda 6 4
+; pieza pz6 barril 9 7 tam=pequeno
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

@@ -1,0 +1,34 @@
+; catalogo gd03
+; titulo El ritual tras la escolta
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide línea horizontal (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Interrumpo el ritual o despejo a sus guardias?
+;  Receta sugerida: fuego + linea_x desde un flanco; tierra + suelo para retener la escolta
+;  Geometría: La escolta móvil abre y cierra el tiro al chamán. Recolocarse hasta alinear dos enemigos tiene una recompensa visible.
+;  Atajo a contrastar: Si una flecha frontal interrumpe siempre el ritual, separar más la escolta del chamán.
+;  Criterio: Interrumpir un ritual y tocar al menos a un guardia con el mismo haz.
+;  Apoyo opcional: El haz puede prender brasero y hierba; la tinaja permite mojar la escolta si prefieres preparar tierra y suelo.
+;  Coste del apoyo: El agua puede apagar el fuego que acabas de preparar y la hierba ardiendo afecta la retirada.
+#############
+##.........##
+##.........##
+##.........##
+##...W.W...##
+##.##...##.##
+##.##...##.##
+##..vv.....##
+##.........##
+##.........##
+.............
+; pieza pz3 chaman 6 2
+; pieza pz4 barril 9 7
+; pieza pz5 tinaja_fragil 6 3
+; pieza pz6 brasero 3 3
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

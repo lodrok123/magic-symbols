@@ -1312,6 +1312,8 @@ var _sin_hierba: Dictionary = {}          ## casillas con runa en el suelo: la h
 var _rc_tipo: Dictionary = {}
 var _rc_enlosada: Dictionary = {}
 var _rc_piezas: Array = []
+## 7/12: el material de las losas del pack del suelo de las ruinas (`RuinasCompletas.material_losas`): recibe el estado del juego como el suelo pintado.
+var _mat_losas: ShaderMaterial = null
 var ruinas_cuentas: Dictionary = {}        ## lo que ha puesto `RuinasCompletas.vestir` (para las pruebas y el informe)
 var _img_mapa: Image = null
 var _arte_entorno: Node3D = null            ## ArteEntorno3D: lo que se ve de los estados escombro/vapor y de la hierba germinada
@@ -1549,8 +1551,8 @@ func _ready() -> void:
 		Ocluso3D.preparar()
 		Albedos3D.parchear_ocluso()         # albedos: la corrección de las piezas entra en el shader común (idempotente); el interruptor es el uniforme global
 		Albedos3D.poner_piezas(albedos_eow)
-		if estilo == "bosque":
-			ESTILO_COMUN.preparar()             # estilo común de packs: embudo de color por familia dentro del shader común
+		if estilo == "bosque" or estilo == "ruinas":
+			ESTILO_COMUN.preparar()             # estilo común de packs: embudo de color por familia dentro del shader común (7/12: también en las ruinas)
 	_crono("antes de bibliotecas")
 	_cargar_bibliotecas()
 	_crono("bibliotecas")
@@ -1640,7 +1642,7 @@ func _ready() -> void:
 	vfx_estado.casilla = Terreno3D.casilla
 	vfx_estado.alto_nivel = Terreno3D.ALTO_NIVEL
 	vfx_estado.y_pies = func(c: Vector2i) -> float: return Terreno3D.y_pies(c)
-	if _velo != null:
+	if _velo != null and not _ya_precalentado:
 		vfx_estado.precalentar(_jugador.position)       # detrás del velo de «Preparando efectos…»: compila los siete efectos antes de jugar
 	# 20/10 (entrada 203): el efecto por ELEMENTO vuelve a mandar. VfxElemento3D escucha lo mismo que VfxEstado3D (el `HechizoVivo` que entra en el
 	# lanzador y `hechizo_v2`) y cuelga del HechizoVivo las piezas de VfxKit3D del elemento. VfxEstado3D (por estado de la materia) se queda APAGADO hasta
@@ -2202,6 +2204,7 @@ func _construir_suelo(dibujar: bool = true) -> void:
 	_rc_tipo = {}
 	_rc_enlosada = {}
 	_rc_piezas = []
+	_mat_losas = null
 	if _ruinas_completas_activas():
 		RuinasCompletas.planificar(self)       # 27/11: el enlosado roto de las ruinas (solo cambia el mapa de tipos que pinta el shader)
 	var img := Image.create_empty(_lado, _lado, false, Image.FORMAT_RGBA8)
@@ -2243,6 +2246,9 @@ func _construir_suelo(dibujar: bool = true) -> void:
 		mat_suelo.set_shader_parameter("usa_normal_tierra", 1.0)
 	# 2/12: la tierra del TERRENO de Pure Nature, si está (presentacion/tierra_terreno.gd): sustituye también ese mapa de normales.
 	TierraTerreno.aplicar(mat_suelo, estilo)
+	if estilo == "ruinas" and _interior():
+		# 7/12 (Pablo: «más variedad de suelo»): la tierra que asoma entre las losas de las ruinas de interior, más oscura y menos naranja que la del bosque
+		mat_suelo.set_shader_parameter("tinte_tierra", TINTE_TIERRA_RUINAS)
 	# 11/10 (Pablo): piedra = las losas que pasó Pablo (losas_piedra.png, 3×3 losas, se repite sin costura) si están; si no, la de siempre.
 	# Es el suelo de tipo 3: bajo el cristal, la tinaja, los canales y el cauce seco.
 	var piedra: String = "losas_piedra.png" if ResourceLoader.exists(SUELO + "losas_piedra.png") else "stone_arriba.png"
@@ -3341,6 +3347,8 @@ func _subir_estado_juego() -> void:
 	if tex != _tex_estado_juego:
 		_tex_estado_juego = tex
 		_mat_suelo.set_shader_parameter("estado_juego", tex)
+		if _mat_losas != null:
+			_mat_losas.set_shader_parameter("estado_juego", tex)      # 7/12: las losas del pack de las ruinas pintan los estados encima
 		if _mat_agua != null:
 			_mat_agua.set_shader_parameter("estado", tex)
 		if _hierba != null:
@@ -4577,10 +4585,10 @@ func _plantilla(id: String, ruta: String = "") -> Array:
 			malla = Ocluso3D.malla_con_hueco(malla)
 			if parte[2] != null:
 				parte[2] = Ocluso3D.convertir(parte[2] as Material)
-			if estilo == "bosque":
-				ESTILO_COMUN.aplicar(parte[2] as Material, id, malla.resource_name)
+			if estilo == "bosque" or estilo == "ruinas":
+				ESTILO_COMUN.aplicar(parte[2] as Material, id, malla.resource_name, _carta_estilo())
 				for i in range(malla.get_surface_count()):
-					ESTILO_COMUN.aplicar(malla.surface_get_material(i), id, malla.resource_name)
+					ESTILO_COMUN.aplicar(malla.surface_get_material(i), id, malla.resource_name, _carta_estilo())
 			# W5 (2/11): además de los de VIENTO_DECORADO, helechos y hierba alta se mecen un poco, y todos ellos (arbustos incluidos) se apartan al pasar la jugadora (`Caminar3D`).
 			var viva: bool = Caminar3D.es_pieza_viva(id)
 			if viento_decorado > 0.0 and (VIENTO_DECORADO.has(id) or viva):
@@ -5025,6 +5033,7 @@ var _trampas_pared_leidas: bool = false
 ## huellas (Jugador3D._puede_estar): enemigos, hechizos y rutas siguen viendo la casilla entera. Sin huella (masa de muro, contrafuertes de las
 ## trampas de pared, casillas con pieza): la casilla entera, como antes. Lo llama Terreno3D.calcular_huellas (que antes las borra).
 const HUELLA_PASO: float = 0.23          ## u entre círculos a lo largo de un tramo
+var _huellas_atrezo: Dictionary = {}     ## 7/12: casilla `#` -> [Vector3(x, z, radio)] de las piezas `; atrezo … bloquea=si` puestas en su franja
 func huellas_muros() -> int:
 	if not _ruinas_ss():
 		return 0
@@ -5047,6 +5056,7 @@ func huellas_muros() -> int:
 				while k <= S * 0.5 + 0.001:
 					lista.append(Vector3(centro.x + float(d.x) * k, centro.z + float(d.y) * k, r))
 					k += HUELLA_PASO
+			lista.append_array(_huellas_atrezo.get(c, []) as Array)       # 7/12: las piezas de atrezo con `bloquea=si` en la franja de este muro
 			if not Terreno3D.huellas.has(c):
 				Terreno3D.huellas[c] = []
 			(Terreno3D.huellas[c] as Array).append_array(lista)
@@ -5095,6 +5105,7 @@ func _extras_ss() -> void:
 		return
 	var en: bool = _en_marcador
 	_en_marcador = false
+	_huellas_atrezo.clear()
 	for linea in FileAccess.get_file_as_string(ruta).split("\n"):
 		var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
 		if t.size() >= 4 and t[0] == "ss" and t[2].is_valid_int() and t[3].is_valid_int():
@@ -5216,6 +5227,12 @@ func _bruma_techo_entorno() -> void:
 ## `sh_*` (arte/sh_assets/atrezo), o el nombre de una pieza de arte/piezas o de arte/meshy/piezas. Es decorado: no bloquea ni reacciona.
 ## `escala` es UNIFORME (regla de Pablo: los assets no se deforman). Si la pieza no existe en esta máquina (packs fuera de git), se avisa y se sigue.
 ## 2/12/2026: también las `fe_*` (Fantasy Environment) y `shd_*` (Stylescape HD), ver docs/INVENTARIO_PACKS_FANTASY_STYLESCAPEHD_2026-12-02.md.
+const TINTE_TIERRA_RUINAS: Vector3 = Vector3(0.34, 0.42, 0.70)     ## multiplica en lineal: la tierra de Meadows es muy naranja; esto la deja parda oscura
+const LUZ_FAROL_COLOR: Color = Color(1.0, 0.64, 0.32)
+const LUZ_FAROL_ENERGIA: float = 1.6
+const LUZ_FAROL_ALCANCE: float = 4.2
+const LUZ_FAROL_ALTO: float = 0.75     ## u sobre el pie de la pieza (la llama del farol de pared)
+var _luces_farol: int = 0
 const RUTAS_ATREZO: Array = ["res://arte/sh_assets/atrezo/%s.glb", "res://arte/pure_nature/piezas/%s.tscn", "res://arte/piezas/%s.tscn", "res://arte/meshy/piezas/%s.glb",
 	"res://arte/fantasy_env/piezas/%s.tscn", "res://arte/stylescape_hd/piezas/%s.tscn"]
 func _atrezo_del_mapa(t: PackedStringArray) -> void:
@@ -5225,6 +5242,11 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 	var off := Vector3.ZERO
 	var escala: float = 1.0
 	var color_calca := Color(0, 0, 0, 0)
+	var bloquea_at: bool = false
+	var radio_at: float = 0.35
+	var ancho_at: float = 0.0
+	var sin_sombra: bool = false
+	var con_luz: bool = false
 	for k in t:
 		var kv: PackedStringArray = k.split("=")
 		if kv.size() != 2:
@@ -5236,9 +5258,47 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 			"dy": off.y = float(kv[1])
 			"escala": escala = maxf(float(kv[1]), 0.01)
 			"color": color_calca = Color.html(kv[1]) if Color.html_is_valid(kv[1]) else Color(0, 0, 0, 0)
+			"bloquea": bloquea_at = kv[1] == "si"
+			"r": radio_at = maxf(float(kv[1]), 0.05)
+			"ancho": ancho_at = maxf(float(kv[1]), 0.0)
+			"sombra": sin_sombra = kv[1] == "no"
+			"luz": con_luz = kv[1] == "si"
 	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(giro)) * Basis.from_scale(Vector3.ONE * escala), _centro_celda(c, ALTO) + off)
+	# 7/12/2026 (Pablo: «que no sean salas vacías»; el vestido de ruinas del generador): `bloquea=si` hace sólida la pieza. En una casilla de suelo, la
+	# casilla entera. En una casilla `#` con muro fino (la pieza va en la media casilla libre entre la cara del muro y el suelo), solo un círculo de radio `r`
+	# alrededor de la pieza: se añade a las huellas del muro (`huellas_muros`), así la casilla de suelo de delante sigue libre para el juego.
+	# 7/12/2026 (Pablo: «1 a 6»; propuesta 6): `luz=si` = el farol da luz de verdad. OmniLight cálida SIN sombra (las luces sin sombra del renderizador
+	# por agrupación cuestan poco; el generador pone una de cada dos y como mucho `VEST_LUZ_TOPE` por mapa).
+	if con_luz:
+		var luz := OmniLight3D.new()
+		luz.name = "LuzFarol"
+		luz.light_color = LUZ_FAROL_COLOR
+		luz.light_energy = LUZ_FAROL_ENERGIA
+		luz.omni_range = LUZ_FAROL_ALCANCE
+		luz.omni_attenuation = 1.4
+		luz.shadow_enabled = false
+		luz.position = xf.origin + Vector3(0.0, LUZ_FAROL_ALTO * escala, 0.0)
+		_props.add_child(luz)
+		_luces_farol += 1
+	if bloquea_at:
+		if _letra(c) == "#":
+			if not _huellas_atrezo.has(c):
+				_huellas_atrezo[c] = []
+			# `ancho=` (u, ya escalado): una pieza alargada (mesa, estante, banco) lleva una fila de círculos de radio `r` a lo largo de su eje X
+			var mitad: float = maxf(ancho_at * 0.5 - radio_at, 0.0)
+			var eje: Vector3 = xf.basis.x.normalized()
+			var k: float = -mitad
+			while k <= mitad + 0.001:
+				var q: Vector3 = xf.origin + eje * k
+				(_huellas_atrezo[c] as Array).append(Vector3(q.x, q.z, radio_at))
+				k += maxf(radio_at, 0.1)
+		else:
+			_bloquear(c)
 	if id.begins_with("lost_") or id.begins_with("ss_"):
 		var puesta: Node3D = _poner_escena(id, c, xf, false)
+		if puesta != null and sin_sombra:
+			for h in puesta.find_children("*", "GeometryInstance3D", true, false):
+				(h as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		if puesta == null:
 			push_warning("atrezo: no está la pieza «%s» (¿pack sin generar?)" % id)
 		elif color_calca.a > 0.0:
@@ -5261,7 +5321,13 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 				for s in range(mi.mesh.get_surface_count()):
 					var m: Material = mi.get_active_material(s)
 					if m != null and not (m is ShaderMaterial):
-						mi.set_surface_override_material(s, Ocluso3D.convertir(m.duplicate() as Material))
+						var conv_at: Material = Ocluso3D.convertir(m.duplicate() as Material)
+						if estilo == "ruinas":
+							ESTILO_COMUN.aplicar(conv_at, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: materiales unificados
+						mi.set_surface_override_material(s, conv_at)
+		if sin_sombra:
+			for h in n.find_children("*", "GeometryInstance3D", true, false):
+				(h as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_props.add_child(n)
 		return
 	push_warning("atrezo: no está la pieza «%s»" % id)
@@ -5324,9 +5390,16 @@ func _poner_escena(id: String, c: Vector2i, t: Transform3D, bloquea: bool) -> No
 						var caja: AABB = mi.mesh.get_aabb()
 						(conv as ShaderMaterial).set_shader_parameter("musgo_ruina", MUSGO_SS)
 						(conv as ShaderMaterial).set_shader_parameter("musgo_altura", Vector2(caja.position.y, caja.size.y))
+					elif estilo == "ruinas" and not id.begins_with("ss_"):
+						ESTILO_COMUN.aplicar(conv, id, mi.mesh.resource_name, ESTILO_COMUN.CARTA_RUINAS)     # 7/12: Lost Cave se acerca al material del pack
 					mi.set_surface_override_material(s, conv)
 	_props.add_child(n)
 	return n
+
+
+## 7/12: la carta del estilo común según el estilo del nivel (bosque: la del piloto V7; ruinas: la del pack de ruinas).
+func _carta_estilo() -> Dictionary:
+	return ESTILO_COMUN.CARTA_RUINAS if estilo == "ruinas" else ESTILO_COMUN.CARTA_BOSQUE
 
 
 func _junto_a_pared(c: Vector2i) -> bool:
@@ -6543,8 +6616,9 @@ func _destellos(p: Vector3, color: Color) -> void:
 
 ## Pétalos y hojas que caen despacio alrededor de la cámara.
 func _ambiente() -> void:
-	if estilo == "cueva":
+	if estilo == "cueva" or estilo == "ruinas":
 		# La cueva: motas de polvo que flotan despacio (no pétalos ni hojas, que caen de los árboles).
+		# 7/12 (MS-188, Pablo: «1 a 6»): las ruinas también; los pétalos rosas y las hojas verdes del bosque se leían como objetos que se cogen.
 		var p := _particulas(VFX + "polvo.png", Vector3.ZERO, 18, 9.0, Vector3(9, 1.2, 9), 0.08, 60.0, 0.06, false,
 			1, Vector3(0.04, 0.02, 0.03), 0.5)
 		p.name = "AmbienteCueva"
@@ -7426,7 +7500,10 @@ func _precalentar(capa: CanvasLayer) -> void:
 	_t_velo = 0.0
 	_f_velo = 0
 	_ms_velo = Time.get_ticks_msec()
-	_fx.precalentar(_jugador.position, _jugador.position + Vector3(1.5, 0.0, 1.5))
+	# 7/12: si ya se precalentó en esta sesión, el velo se levanta a los 10 fotogramas, antes de que aterricen los hechizos de prueba: no se lanzan
+	# (los shaders ya están compilados) y así no aparece hielo junto a la jugadora al viajar de nivel.
+	if not _ya_precalentado:
+		_fx.precalentar(_jugador.position, _jugador.position + Vector3(1.5, 0.0, 1.5))
 
 
 ## --- Bucle ---
@@ -7984,6 +8061,7 @@ func _process(delta: float) -> void:
 		if _f_velo > 10 and (_t_velo >= PRECALENTAR or _ya_precalentado):
 			_velo.queue_free()
 			_velo = null
+			_fx.limpiar_restos()      # 7/12: sin esto los cristales de hielo del precalentado se veían en el punto de aparición
 			_precalentando = false
 			_ya_precalentado = true
 	_t_hud += delta

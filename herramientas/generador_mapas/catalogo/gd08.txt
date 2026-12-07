@@ -1,0 +1,35 @@
+; catalogo gd08
+; titulo Cebo para dos brasas
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide suelo (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Qué ruta quiero que sigan, y cuál dejo abierta para huir?
+;  Receta sugerida: agua + suelo en seco, retirarse y atraerlos; agua + flecha para rematar
+;  Geometría: La isla divide la persecución. Una trampa de agua bajo los pies debe ponerse en la ruta elegida, no en el charco.
+;  Atajo a contrastar: Agua + flecha sirve: la trampa solo merece quedarse si alcanza a los dos o mejora la seguridad.
+;  Criterio: Activar una trampa de agua sobre suelo seco y alcanzar a dos limos.
+;  Apoyo opcional: La caja modifica una de las dos rutas y la tinaja permite un golpe de agua desde el otro lado de la isla.
+;  Coste del apoyo: Romper la caja demasiado pronto dispersa la pareja; la trampa de suelo sigue necesitando tierra seca.
+#############
+##.........##
+##.........##
+##.........##
+##.........##
+##...###...##
+##...###...##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 limo 3 3 elemento=fuego coraza=brasa
+; pieza pz2 limo 9 3 elemento=fuego coraza=brasa
+; pieza pz3 caja 3 8
+; pieza pz4 tinaja_fragil 8 4
+; pieza pz5 caja 4 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

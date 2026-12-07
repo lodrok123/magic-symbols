@@ -1,0 +1,30 @@
+; catalogo ra26_07
+; titulo 07 El muelle que viene a ti
+; tipo premio
+; necesita agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; resuelto cofre.abierto
+; diseno Trae la balsa al muelle para abrir su cofre amarrado. Riega la alimentación, deja subir el nivel y espera a que la balsa alcance el muelle. El cierre del cofre solo se libera al atracar.
+; alternativa Acercarse nadando o tender tierra no libera el amarre. Se puede añadir agua directamente al vaso como alternativa al pulsador.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua riego desde 3:6 | espera balsa atracada | max 35 | abre cofre
+; prueba nada_sin_agua: nunca balsa atracada | durante 8
+#######
+#######
+##ccc##
+##ccc##
+##ccc##
+##....#
+.......
+; pieza foso cuenca 2 2 celdas=2,2..4,4 nivel=0.35 estable=si
+; pieza fuente manantial 2 2 caudal=1.2 volumen=0 rampa=no inicia=no
+; pieza riego pulsador 2 5 modo=agua rearme=2
+; pieza balsa balsa 2 2 ruta=3,2+4,2+4,3+4,4 cofre=cofre calado=0.5 vel=1.5
+; pieza nivel nivel 3 4 objetivo=0.5
+; pieza cofre cofre 2 2 abre_si=balsa.atracada abierto=$NIVEL.$ID.cofre da=oro:30
+; puzle alimenta cuando=riego.pulsado hace=fuente.abrir_cauce(1.2,28)

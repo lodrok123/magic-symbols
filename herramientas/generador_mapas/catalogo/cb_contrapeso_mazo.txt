@@ -1,0 +1,27 @@
+; catalogo cb_contrapeso_mazo
+; titulo El contrapeso del mazo
+; tipo paso
+; necesita fuego+flecha+tierra
+; bioma ruinas
+; validacion aceptado
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; nota_playtest 6/12 Pablo (tanda 2): aceptado.
+; diseno Generada por tools/combinar_puzles.py: Brasero → Reja · con Mazo (o Contrapeso). El mazo barre el centro: se resuelve desde el umbral y se cruza entre golpes; enciende el brasero con una flecha de fuego; otra manera de quitar el peligro: pon tierra (la que sea) en la placa de contrapeso.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego br desde 1:2 | espera rj abierta | max 5
+; prueba solucion B: golpe tierra peso con ninguno desde 1:2 | espera peso activo | max 3 | espera mazo apagada | max 4 | golpe fuego br desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_equivocado: golpe agua br desde 1:2 | golpe tierra br desde 1:2 | nunca rj abierta | durante 3
+#R#
+T..
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza br brasero 0 1 $MODELO
+; pieza mazo mecanismo 1 1 tipo=pendulo dir=e cada=2.8
+; pieza peso pulsador 2 2 modo=presencia peso=1
+; puzle abre cuando=br.encendido hace=rj.abrir
+; puzle corta cuando=peso.pulsado hace=mazo.apagar

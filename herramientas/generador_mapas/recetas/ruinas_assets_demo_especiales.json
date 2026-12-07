@@ -1,0 +1,55 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Cuatro instalaciones de ruinas"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "ra26_07"
+    },
+    {
+      "id": "s9",
+      "tipo": "puzle",
+      "plantilla": "ra26_09"
+    },
+    {
+      "id": "s10",
+      "tipo": "puzle",
+      "plantilla": "ra26_10"
+    },
+    {
+      "id": "s8",
+      "tipo": "puzle",
+      "plantilla": "ra26_08"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "s9"
+    },
+    {
+      "de": "s9",
+      "a": "s10"
+    },
+    {
+      "de": "s10",
+      "a": "s8"
+    },
+    {
+      "de": "s8",
+      "a": "tesoro"
+    }
+  ]
+}

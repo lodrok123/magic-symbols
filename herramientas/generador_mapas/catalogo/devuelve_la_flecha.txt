@@ -1,0 +1,35 @@
+; catalogo devuelve_la_flecha
+; titulo Devuelve la flecha
+; tipo combate
+; necesita -
+; validacion pendiente
+; dificultad 3
+; pide la GUARDIA (clic derecho o C): ninguna runa; solo parar la flecha en el instante justo
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:11 a 5:10 | espera cj cerrado | derrota todos | espera cj abierto | espera cofre cerrado | abre cofre desde 3:10 | max 10
+; prueba nada: vida 9999 | cruza 5:11 a 5:10 | espera cj cerrado | nunca cofre cerrado | nunca cj abierto | durante 6 | max 10
+;  ENCUENTRO 1 (5/12/2026, PtCombate3 · a, salas de DEFENSA). Dos arqueros de puesto (A, `puesto=si`) en la orilla de ARRIBA de un foso de agua honda (~) de cinco casillas; la jugadora, en la de abajo. La
+;  PREGUNTA: «¿Me cubro, o la devuelvo?». Los arqueros están a 7 casillas de la primera fila de la orilla (16 u) y a 8 de la segunda (18 u): la flecha del arquero de puesto llega a 20 u (8,7 casillas), así que
+;  las dos primeras filas reciben flechas; el alcance máximo de lo que lanza el kit demo es de 6 casillas (la flecha con cinco glifos, la raya con tres: 13,8 u, más lo que mide la mano y el cuerpo del goblin, unos 14,7 u): desde
+;  ninguna casilla pisable de esta sala le llega un hechizo a un arquero. Se gana con la GUARDIA PERFECTA: levantarla justo al llegar la flecha (los primeros 0,20 s) la DEVUELVE a su tirador, y le pega lo que
+;  pega ella (12; los arqueros tienen 50: cinco devoluciones por arquero). El aviso de la flecha es ROJO: se puede parar o rodar. Cubrirse a secas (guardia normal) gasta aguante: a la tercera flecha la guardia se
+;  rompe y queda aturdida 1,5 s. El foso corta el paso (el agua honda no se anda), y el único camino a su orilla es la columna de la izquierda, CERRADA por el cerrojo mientras dura la pelea: no se les llega andando.
+;  R1 (ventaja de escenario): la COLUMNA de roca de 2 × 2 de la orilla (rompe la línea de tiro: se sale a mirar y se vuelve a tapar) y el descanso de la fila de abajo, fuera de su alcance, donde la guardia se recupera
+;  (14 de aguante por segundo). Doble filo: salir de detrás de la columna es exponerse. Cifras: 2 arqueros (50 de vida, flecha de 12), aguante de la guardia 60. No hay forma de bajarles la vida desde la plantilla
+;  (la pieza no admite `vida` en el arquero de letra): quedan en cinco devoluciones cada uno. El cofre (común) aparece al limpiar.
+###########
+##.A...A.##
+##.......##
+##.~~~~~~##
+##.~~~~~~##
+##.~~~~~~##
+##.~~~~~~##
+##.~~~~~~##
+##...##..##
+##...##..##
+##.......##
+...........
+; pieza vg vigia 2 1 de=2,1..8,10 flag=$NIVEL.$ID.limpio puesto=si
+; pieza cj cerrojo 2 7 celdas=2,7 sala=2,8..8,10 hasta=$NIVEL.$ID.limpio
+; puzle abre cuando=vg.todos_derrotados hace=cj.abrir
+; pieza cofre cofre 3 10 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:60+tonico_tinta:1

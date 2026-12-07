@@ -1,0 +1,32 @@
+; catalogo cd_mazo_guarda_pila
+; titulo El mazo guarda la pila
+; tipo paso
+; necesita tierra+agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno Generada por tools/combinar_puzles.py (cadena de 2 acciones): Placa de peso → Reja interior → Pila de agua bajo el mazo → Salida. Pon tierra sobre la placa (vale cualquiera: losa, suelo, muro): se abre la reja interior; en la cámara del fondo barre un mazo: se pasa entre golpe y golpe; la salida vuelve a cerrarse cuando la pila se seca (5 s); riega la pila con una flecha de agua: se abre la salida.
+; referencia Tanda 2: «La reja que se seca» (aceptada), ahora detrás de una primera llave.
+; referencia Zelda: puerta temporizada con una trampa que barre el camino.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra placa con ninguno desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | reposo 1 | cruza 1:2 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_desde_fuera: golpe agua pila desde 1:4 | nunca rj abierta | durante 3
+#R#
+...
+#.#
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza placa pulsador 0 3 modo=presencia peso=1
+; pieza ri puerta 1 2 modelo=reja
+; pieza pila pulsador 0 1 modo=agua rearme=5
+; pieza mazo mecanismo 1 1 tipo=pendulo dir=e cada=2.8
+; puzle paso cuando=placa.pulsado hace=ri.abrir
+; puzle abre cuando=pila.pulsado hace=rj.abrir
+; puzle cierra cuando=pila.soltado hace=rj.cerrar

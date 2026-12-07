@@ -1,0 +1,35 @@
+; catalogo cd_prensa_fuego_agua
+; titulo Tras la prensa, fuego y agua
+; tipo paso
+; necesita tierra+suelo+fuego+flecha+agua
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno Generada por tools/combinar_puzles.py (cadena de 3 acciones): Atascar la prensa (o Cuerda) → Prensa → Brasero Y Pila de agua → Salida. Prensa corta el paso: atáscala con tierra (losa, o tierra + suelo desde delante); otra manera: quema la cuerda que lo mueve; enciende el brasero con una flecha de fuego; riega la pila con una flecha de agua: se abre la salida.
+; referencia Zelda: sala en dos tiempos, primero neutralizar la trampa y luego el cerrojo de dos interruptores.
+; referencia Mystralia O15: tres braseros con un obstáculo en medio.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:2 con suelo desde 1:3 | espera pp atascada | max 3 | cruza 1:4 a 1:1 | golpe fuego br desde 1:1 | golpe agua pila desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba solucion B: golpe fuego cuerda desde 1:4 | espera cuerda rota | max 4 | espera pp apagada | max 4 | cruza 1:4 a 1:1 | golpe fuego br desde 1:1 | golpe agua pila desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_sin_atascar: cruza 1:4 a 1:1 con_dano
+; prueba nada_solo_br: golpe tierra 1:2 con suelo desde 1:3 | espera pp atascada | max 3 | cruza 1:4 a 1:1 | golpe fuego br desde 1:1 | nunca rj abierta | durante 3
+; prueba nada_solo_pila: golpe tierra 1:2 con suelo desde 1:3 | espera pp atascada | max 3 | cruza 1:4 a 1:1 | golpe agua pila desde 1:1 | nunca rj abierta | durante 3
+#R#
+T..
+#.#
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza pp mecanismo 1 2 tipo=prensa cada=0.2 dura=2.2
+; pieza cuerda cuerda 2 3
+; pieza br brasero 0 1 $MODELO
+; pieza pila pulsador 2 1 modo=agua rearme=6
+; puzle corta cuando=cuerda.rota hace=pp.apagar
+; puzle abre_a cuando=br.encendido si=pila.activo hace=rj.abrir
+; puzle abre_b cuando=pila.pulsado si=br.encendido hace=rj.abrir

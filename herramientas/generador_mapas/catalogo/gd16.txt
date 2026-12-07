@@ -1,0 +1,33 @@
+; catalogo gd16
+; titulo La pareja y el tirador
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide pulso (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Busco un impacto que afecte a ambos sin quedarme quieta?
+;  Receta sugerida: fuego + flecha + raido a los guerreros; tierra + linea_z frente al arquero
+;  Geometría: La pareja converge al avanzar y el arquero presiona desde un solo sector. Combina cobertura y castigo en área.
+;  Atajo a contrastar: Si las flechas individuales limpian antes de que converjan, adelantar a la pareja una casilla y repetir.
+;  Criterio: Tocar a los dos guerreros con un pulso después de bloquear una flecha.
+;  Apoyo opcional: La columna crea un refugio corto contra el arquero. Un pulso puede activar la geoda y agrietar esa misma cobertura.
+;  Coste del apoyo: Preparar área y destruir tu refugio pueden ocurrir en la misma acción: decide cuándo te conviene abrir el centro.
+#############
+##.........##
+##.......A.##
+##.........##
+##...W.W...##
+##.##......##
+##.##...##.##
+##......##.##
+##.........##
+##.........##
+.............
+; pieza pz4 caja 3 8
+; pieza pz5 geoda 6 3
+; pieza pz6 columna 6 6 golpes=2 cae=n
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

@@ -54,7 +54,7 @@ const LADO_MEDIANO: int = 11
 const FAMILIA_ENEMIGO: Dictionary = {
 	"guerrero": "goblins", "arquero": "goblins", "chaman": "goblins", "asesino": "goblins", "goblin_escudo": "goblins", "goblin_coraza_barro": "goblins", "goblin_coraza_brasa": "goblins",
 	"limo": "limos", "limo_fuego": "limos", "limo_agua": "limos", "limo_tierra": "limos", "limo_grande": "limos", "limo_brasa": "limos", "limo_barro": "limos",
-	"gatopedro": "bestias", "verraco_piedra": "bestias", "verraco_madera": "bestias",
+	"gatopedro": "bestias", "verraco_piedra": "bestias", "verraco_madera": "bestias", "loberno": "bestias",
 	"mouro": "espíritus", "compana": "espíritus",
 	"golem": "jefes y grandes", "elemental": "jefes y grandes", "elemental_jefe": "jefes y grandes", "dragon_jefe": "jefes y grandes", "coca": "jefes y grandes",
 	"trampa_flechas": "trampas", "trampa_dragon": "trampas",

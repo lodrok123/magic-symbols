@@ -1,0 +1,28 @@
+; catalogo carga_y_tirador
+; titulo Carga y tirador: ¿a quién primero?
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 2
+; pide fuego (y decidir a quién se mata primero)
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:9 a 5:8 | derrota todos | espera cofre cerrado | abre cofre desde 5:8 | max 10
+; prueba nada: vida 9999 | cruza 5:9 a 5:8 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 1 (5/12/2026, PtCombate2 · a). Sala de 7 × 8. Dos guerreros (W) CARGAN desde el fondo y un arquero (A) de PUESTO (`puesto=si`: no persigue) los tapa desde atrás, detrás de una fila de setos secos
+;  (z) con un hueco en el centro. La PREGUNTA: ¿a quién primero? Los guerreros llegan en dos segundos; el arquero castiga mientras se les huye. Se resuelve solo con FUEGO: una flecha de fuego al barril (b1) del
+;  pasillo central revienta justo cuando pasan los guerreros (35 de daño a ellos; a la jugadora si está a una casilla y pico), las columnas (dos de 2 × 1) dan cobertura contra el arquero, y el fuego a los setos
+;  quema la fila. R1 (ventaja de escenario): barril + columnas + setos; doble filo: el barril también te revienta si lo enciendes de cerca y los setos arden hacia ti. No lleva enemigo de otra página (R2 no
+;  se aplica al primer encuentro). Cifras: 2 guerreros (50 de vida), 1 arquero (la flecha pega 12). El cofre (común) aparece al limpiar.
+###########
+##.......##
+##...A...##
+##.zz.zz.##
+##.W...W.##
+##.##.##.##
+##.##.##.##
+##.......##
+##.......##
+...........
+; pieza b1 barril 5 6
+; pieza vg vigia 2 1 de=2,1..8,8 flag=$NIVEL.$ID.limpio puesto=si
+; pieza cofre cofre 5 7 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40+seta_asada:2

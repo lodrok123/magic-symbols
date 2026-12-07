@@ -1,0 +1,334 @@
+######################################
+######################################
+##..........##########################
+##.T......T.###....##....##....#######
+##..........###....##....##....#######
+##..........###....##....##....#######
+##..........###....##....##....#######
+##..........####g#####g######g########
+##..........g.....T.........T.....####
+##..........g.....................####
+######g#############g#################
+######g#############g#################
+######g########...........###.......##
+##,,,,..,,,,,##...........###.......##
+##,T,,...,,T.##...........###.......##
+##,,.,...,,,,##...,,,,,...###.......##
+##.,,,..,,,,,##...,,,,,...###.......##
+##,,,,.......gg...,,,,,...ggg.......##
+##,,.,..,,,.,##...,,,,,...###.......##
+##,.,,...,,,,##...,,,,,...###.......##
+##.,.,..,,,,.##...........###.......##
+##.,,,.S,,..,##...........###.......##
+##,,,,..,,,.,##...........############
+#######g##############################
+######################################
+######################################
+; ======================================================================================================================================================
+;  PILOTO DE ARTE DE LAS RUINAS V2 (6/12/2026). Hecho a mano con herramientas/mapa_piloto_ruinas_v2.py: NO lo edites a mano (se reescribe).
+;  Pablo, tras jugar la V1: «haría una versión más grande aprovechando todos los elementos del pack de ruinas; quiero ver si los colores están armonizados».
+;  Un trozo de la Ciudadela de Gondemunde: A capilla · B corredor de la cárcel con tres celdas · C claustro con jardín · D torre derrumbada · E patio de armas.
+;  Se entra por el patio (S). Todo el decorado es del pack Stylescape: Ruins (`; ss`); `bloquea=si` lo bloquea el piloto (piloto_ruinas_v2.gd).
+;  Lo lanza laboratorios/piloto_ruinas/PilotoRuinasV2.tscn (tools\probar_piloto_ruinas_v2.cmd).
+; ======================================================================================================================================================
+; # pared · . suelo · , hierba corta · S inicio · T brasero · g tierra pisada (puertas)
+; zona 1,1..36,24 mazmorra_techada mezcla=0.8 rotulo=Ciudadela_de_Gondemunde
+; techo 1 1 12 10
+; techo 12 2 34 10
+; techo 14 11 26 13
+; techo 14 21 26 23
+; techo 14 14 16 20
+; techo 24 14 26 20
+; techo 28 11 36 22
+; boquete 6.6 5.4 1.0
+; boquete 9.8 8.2 0.6
+; boquete 3.2 7.6 0.5
+; boquete 16.8 4.6 0.8
+; boquete 22.6 4.5 1.15
+; boquete 21.2 8.7 0.6
+; boquete 25.8 8.6 0.45
+; boquete 31.4 8.5 0.7
+; boquete 19.0 12.3 0.5
+; boquete 15.4 18.6 0.45
+; boquete 24.8 21.9 0.55
+; boquete 32.0 16.6 1.5
+; boquete 34.6 20.4 0.55
+; --- A · CAPILLA (x 2..11, y 2..9): nave con arquería, pasillo de losas grandes, altar y ventanas ciegas ---
+; ss SM_floor_6x4_01 7 4 giro=90 dx=-1.150 dz=-0.575
+; ss SM_floor_6x4_03_alt 7 5 giro=90 dx=-1.150 dz=0.575
+; ss SM_floor_6x4_03_dmg 7 7 giro=90 dx=-1.150 dz=-0.575
+; ss SM_floor_6x4_02 7 8 giro=90 dx=-1.150 dz=0.575
+; ss SM_floor_4x4_03 4 2
+; ss SM_floor_4x4_01_alt 5 2
+; ss SM_floor_4x4_01 6 2
+; ss SM_floor_4x4_03 7 2
+; ss SM_floor_4x4_01_alt 8 2
+; ss SM_floor_4x4_01 9 2
+; ss SM_stairs_half 7 3 giro=180 dx=-1.150 dz=0.115 bloquea=si      escalón del altar
+; ss SM_pillar_03 7 2 dx=-1.150 dz=-0.345 dy=0.060 bloquea=si      altar
+; ss SM_pillar_01 4 5 bloquea=si
+; ss SM_pillar_01 4 7 bloquea=si
+; ss SM_arch_01 4 6 giro=90 dy=1.730
+; ss SM_pillar_01 9 5 bloquea=si
+; ss SM_pillar_01_dmg 9 7 bloquea=si
+; ss SM_arch_01 9 6 giro=90 dy=1.730
+; ss SM_windowframe_01 3 1 dx=-1.150 dz=0.403 dy=0.450
+; ss SM_windowframe_01 11 1 dx=-1.150 dz=0.403 dy=0.450
+; ss SM_wall_archdetail_04 4 1 dy=1.720      crestería sobre el muro norte
+; ss SM_wall_archdetail_04 7 1 dx=-1.150 dy=1.720      crestería sobre el muro norte
+; ss SM_wall_archdetail_04 9 1 dy=1.720      crestería sobre el muro norte
+; ss SM_wall_archdetail_corneroutside 1 1 dy=1.720
+; ss SM_wall_archdetail_corneroutside 12 1 giro=90 dy=1.720
+; ss SM_edge_stones_01 1 1 dx=0.518 dz=0.518
+; ss SM_edge_stones_02 12 1 dx=-0.563 dz=0.564
+; ss SM_edge_stones_03 1 9 dx=0.472 dz=-0.230
+; ss SM_crate_01 2 8 giro=20 dx=0.230 dz=0.460 bloquea=si
+; ss SM_crate_01 2 8 giro=65 dx=0.575 dz=0.115 dy=0.460
+; ss SM_doorframe_01 6 10 dz=-0.403      marco de la puerta al patio
+; --- B · CORREDOR DE LA CÁRCEL (x 13..33, y 8..9) y tres celdas ---
+; ss SM_wall_arch_01 12 8 giro=90
+; ss SM_wall_arch_01 12 9 giro=90
+; ss SM_wall_door_thick_01 16 7
+; ss SM_wooddoor_single 16 7 giro=70 dx=0.506 dz=-0.345
+; ss SM_wall_door_thick_01 22 7
+; ss SM_wooddoor_single 22 7 giro=25 dx=0.506 dz=-0.345
+; ss SM_wall_door_thick_01 29 7
+; ss SM_wooddoor_single 29 5 giro=95 dx=-1.150 dz=0.920      la puerta de la celda 3, arrancada
+; ss SM_crate_01 32 8 giro=10 dx=0.230 dz=-0.345 bloquea=si
+; ss SM_crate_01 33 8 giro=-15 dx=-1.035 dz=-0.230
+; ss SM_crate_01 32 8 giro=40 dx=0.690 dz=-0.230 dy=0.460
+; ss SM_wall_ledgedetail_04 14 7 dz=0.357 dy=1.250
+; ss SM_wall_ledgedetail_04 25 7 dz=0.357 dy=1.250
+; ss SM_rubble_01 15 3 giro=40 dx=0.230 dz=0.230
+; ss SM_stone_01 17 5 giro=10 dx=0.230 dz=0.920
+; ss SM_stone_03 17 6 giro=80 dx=0.920 dz=-0.690
+; ss SM_wood_floor_2x1 17 3 dx=0.690 dz=0.230      camastro de tablas
+; ss SM_wood_floor_2x1 17 3 dx=0.690 dz=0.805
+; ss SM_floor_ceiling_02_dmg_01 22 4 giro=15 dx=-1.150 dz=-0.460
+; ss SM_floor_ceiling_02_dmg_03 23 4 giro=70 dx=0.230 dz=0.920
+; ss SM_floor_ceiling_2x2_03_tilt 21 5 giro=200 dx=0.690 dz=0.460
+; ss SM_floor_ceiling_01_dmg_alt 23 3 giro=300 dx=0.920
+; ss SM_rafter_dmg 22 5 giro=35 dx=0.460 dz=-0.460
+; ss SM_rafter_02 21 3 giro=110 dx=0.230 dz=0.460
+; ss SM_rubble_02 24 6 dx=-0.690 dz=-1.150
+; ss SM_wood_floor_2x2 28 3 dx=-1.150 dz=0.805
+; ss SM_wood_floor_2x2 28 4 dx=-1.150 dz=0.805
+; ss SM_wood_floor_2x2 29 3 dx=-1.150 dz=0.805
+; ss SM_wood_floor_2x2 29 4 dx=-1.150 dz=0.805
+; ss SM_wood_floor_2x2 30 3 dx=-1.150 dz=0.805
+; ss SM_wood_floor_2x2 30 4 dx=-1.150 dz=0.805
+; ss SM_crate_01 30 3 dz=0.230 bloquea=si
+; ss SM_floor_ceiling_01_2x1 27 6 giro=30 dx=0.230 dz=-0.920
+; ss SM_floor_ceiling_02_2x1 28 6 giro=160 dx=-0.690 dz=-0.460
+; --- C · CLAUSTRO (x 15..25, y 12..22): arquería de doce pilares alrededor del jardín, con barandilla de piedra ---
+; ss SM_pillar_01 17 14 bloquea=si
+; ss SM_pillar_01 17 20 bloquea=si
+; ss SM_pillar_01 19 14 bloquea=si
+; ss SM_pillar_01_dmg 19 20 bloquea=si
+; ss SM_pillar_01 21 14 bloquea=si
+; ss SM_pillar_01 21 20 bloquea=si
+; ss SM_pillar_01 23 14 bloquea=si
+; ss SM_pillar_01 23 20 bloquea=si
+; ss SM_pillar_01 17 16 bloquea=si
+; ss SM_pillar_01_dmg 23 16 bloquea=si
+; ss SM_pillar_01 17 18 bloquea=si
+; ss SM_pillar_01 23 18 bloquea=si
+; ss SM_arch_01 18 14 dy=1.730
+; ss SM_railing_02_03 18 14 dx=-0.862 bloquea=si
+; ss SM_railing_02_03 18 14 dx=0.862
+; ss SM_arch_01 20 14 dy=1.730
+; ss SM_arch_01 22 14 dy=1.730
+; ss SM_railing_02_03 22 14 dx=-0.862 bloquea=si
+; ss SM_railing_02_03 22 14 dx=0.862
+; ss SM_arch_01 18 20 dy=1.730
+; ss SM_railing_02_03 18 20 dx=-0.862 bloquea=si
+; ss SM_railing_02_03 18 20 dx=0.862
+; ss SM_arch_01 20 20 dy=1.730
+; ss SM_arch_01 22 20 dy=1.730
+; ss SM_railing_02_03 22 20 dx=-0.862 bloquea=si
+; ss SM_railing_02_03 22 20 dx=0.862
+; ss SM_arch_01 17 15 giro=90 dy=1.730
+; ss SM_railing_02_03 17 15 giro=90 dz=-0.862 bloquea=si
+; ss SM_railing_02_03 17 15 giro=90 dz=0.862
+; ss SM_arch_01 17 17 giro=90 dy=1.730
+; ss SM_arch_01 17 19 giro=90 dy=1.730
+; ss SM_railing_02_03 17 19 giro=90 dz=-0.862 bloquea=si
+; ss SM_railing_02_03 17 19 giro=90 dz=0.862
+; ss SM_arch_01 23 15 giro=90 dy=1.730
+; ss SM_railing_02_03 23 15 giro=90 dz=-0.862 bloquea=si
+; ss SM_railing_02_03 23 15 giro=90 dz=0.862
+; ss SM_arch_01 23 17 giro=90 dy=1.730
+; ss SM_arch_01 23 19 giro=90 dy=1.730
+; ss SM_railing_02_03 23 19 giro=90 dz=-0.862 bloquea=si
+; ss SM_railing_02_03 23 19 giro=90 dz=0.862
+; ss SM_pillar_03 20 17 giro=45 bloquea=si      pila en el centro del jardín
+; ss SM_railing_02_corner 20 17 giro=180 dx=0.520 dz=0.520
+; ss SM_railing_02_corner 20 17 giro=90 dx=-0.520 dz=0.520
+; ss SM_railing_02_corner 20 17 dx=-0.520 dz=-0.520
+; ss SM_railing_02_corner 20 17 giro=-90 dx=0.520 dz=-0.520
+; ss SM_wall_arch_01 20 11
+; ss SM_wall_arch_01 20 10
+; ss SM_wall_arch_01 13 17 giro=90
+; ss SM_wall_arch_01 14 17 giro=90
+; ss SM_wall_ledge_thick_corner_big 15 12 dx=-0.460 dz=-0.460 dy=1.720
+; ss SM_wall_ledge_thick_corner_big 25 12 dx=0.460 dz=-0.460 dy=1.720
+; ss SM_wall_ledge_thick_corner_big 15 22 dx=-0.460 dz=0.460 dy=1.720
+; ss SM_wall_ledge_thick_corner_big 25 22 dx=0.460 dz=0.460 dy=1.720
+; ss SM_rafter_dmg 16 21 giro=70 dx=-0.920 dz=0.230
+; ss SM_floor_ceiling_02_dmg_02 24 21 giro=20 dx=0.230 dz=0.460
+; --- D · TORRE DERRUMBADA (x 29..35, y 12..21): escalera de madera a un balcón, techo caído en el centro ---
+; ss SM_wall_arch_01 26 17 giro=90
+; ss SM_wall_arch_01 28 17 giro=90
+; ss SM_stairs_wood_2floor_start 30 12 dx=0.115 dz=-0.920 bloquea=si
+; ss SM_stairs_wood_2floor_end 31 12 dx=-0.115 dz=-0.920 dy=0.970 bloquea=si
+; ss SM_stairs_railing_merged_02 30 12 dx=0.920 dz=-0.391
+; ss SM_rafter_ceiling 32 12 dz=0.805 bloquea=si
+; ss SM_rafter_ceiling 33 12 dz=0.805 bloquea=si
+; ss SM_rafter_ceiling 34 12 dz=0.805 bloquea=si
+; ss SM_rafter_ceiling 35 12 dz=0.805 bloquea=si
+; ss SM_rafter_01 32 12 giro=90 dx=-0.575 dz=-0.575 dy=1.670
+; ss SM_rafter_01 32 12 giro=90 dx=0.575 dz=-0.575 dy=1.670
+; ss SM_rafter_01 33 12 giro=90 dx=-0.575 dz=-0.575 dy=1.670
+; ss SM_rafter_01 33 12 giro=90 dx=0.575 dz=-0.575 dy=1.670
+; ss SM_rafter_01 34 12 giro=90 dx=-0.575 dz=-0.575 dy=1.670
+; ss SM_rafter_01 34 12 giro=90 dx=0.575 dz=-0.575 dy=1.670
+; ss SM_rafter_01 35 12 giro=90 dx=-0.575 dz=-0.575 dy=1.670
+; ss SM_wood_floor_2x2 32 12 dx=-0.575 dz=-0.575 dy=1.760
+; ss SM_wood_floor_2x2 33 12 dx=-0.575 dz=-0.575 dy=1.760
+; ss SM_wood_floor_2x2 34 12 dx=-0.575 dz=-0.575 dy=1.760
+; ss SM_wood_floor_2x2 35 12 dx=-0.575 dz=-0.575 dy=1.760
+; ss SM_railing_01_04 33 12 dx=-1.150 dz=0.575 dy=1.820
+; ss SM_railing_01_03 34 12 dx=1.035 dz=0.575 dy=1.820
+; ss SM_railing_pillar_01 32 12 dx=-1.150 dz=0.575 dy=1.820
+; ss SM_railing_pillar_01_corner 35 12 dx=0.575 dz=0.575 dy=1.820
+; ss SM_rafter_intersection 34 13 giro=25 dx=-0.690 dz=0.230
+; ss SM_floor_ceiling_2x2_01 31 16 giro=20 dx=-0.230 dz=-1.150
+; ss SM_floor_ceiling_2x2_03_tilt 32 16 giro=75 dx=0.230 dz=0.690
+; ss SM_floor_ceiling_01_dmg 31 17 giro=140 dx=0.920 dz=0.920
+; ss SM_floor_ceiling_2x2_02_alt 33 15 giro=310 dx=-0.230 dz=0.230
+; ss SM_floor_ceiling_02_dmg_04 30 18 giro=230 dx=0.230 dz=0.230
+; ss SM_floor_ceiling_01_1x1 33 18 giro=15 dx=-0.690 dz=-0.230
+; ss SM_floor_ceiling_02_1x1 30 15 giro=60 dx=-0.690 dz=-0.460
+; ss SM_floor_ceiling_2x2_03_alt 34 17 giro=190 dx=-0.920 dz=-0.460
+; ss SM_rafter_02 32 16 giro=30 dx=-1.150
+; ss SM_rafter_dmg 33 17 giro=120 dx=-1.150 dz=0.230
+; ss SM_rafter_01 31 17 giro=80 dx=-0.690 dz=-0.690
+; ss SM_rafter_dmg 34 16 giro=10 dx=-1.150 dz=-1.150
+; ss SM_rubble_01 32 17 dx=-0.690 dz=-0.690 bloquea=si
+; ss SM_rubble_02 30 16 giro=200 dx=0.920 dz=0.230
+; ss SM_stairs_wood_full 34 20 giro=90 dx=0.230 dz=-0.690 bloquea=si      una escalera suelta, caída
+; ss SM_wood_stair_plank 33 19 giro=35 dx=-0.230 dz=0.230
+; ss SM_wood_stair_plank 33 20 giro=170 dx=-1.150 dz=-0.460
+; ss SM_wood_floor_2x1 29 20 giro=15 dx=0.690 dz=0.230
+; ss SM_crate_01 29 13 giro=5 dx=0.230 dz=-0.230 bloquea=si
+; ss SM_crate_01 29 13 giro=30 dx=0.460 dz=0.920
+; --- E · PATIO DE ARMAS (x 2..12, y 13..22), al aire libre: lienzos sueltos, columnas rotas, escalera de piedra ---
+; ss SM_floor_4x4_03_dmg 6 21 giro=90
+; ss SM_floor_4x2_01 6 20 dx=0.506 dz=-0.575
+; ss SM_floor_3x2_02 6 19 dz=-0.460
+; ss SM_floor_4x4_01_dmg 6 18 giro=90 dx=0.506 dz=-1.150
+; ss SM_floor_4x2_03 6 16 dz=0.575
+; ss SM_floor_3x2_01 6 15 dx=0.506 dz=0.690
+; ss SM_floor_4x2_02 6 14 giro=90 dz=0.230
+; ss SM_floor_4x4_03 6 13 dx=0.506
+; ss SM_floor_6x4_01_alt 9 17 dx=-0.690
+; ss SM_floor_6x4_03 11 17 dx=0.230
+; ss SM_wall_loopholes_thick_01 3 16 giro=90 dz=-1.150 bloquea=si
+; ss SM_wall_thick_dmg_02_half_01 3 17 giro=90 dz=-1.150 bloquea=si
+; ss SM_wall_windows_half_thick 3 14 giro=90 dz=0.690 bloquea=si
+; ss SM_wall_thick_archdetail_04 3 16 giro=90 dz=-1.150 dy=1.720
+; ss SM_wall_ledge_thick_04_bottom 3 16 giro=90 dz=-1.150
+; ss SM_wall_thick_04 10 20 dx=-1.150 bloquea=si
+; ss SM_wall_thick_archdetail_03 9 20 dx=0.575 dy=1.720
+; ss SM_wall_thick_dmg_03_alt 11 20 dx=0.690 bloquea=si
+; ss SM_wall_ledge_thick_03 9 20 dx=0.230 dy=2.460
+; ss SM_wall_ledge_thick_corner 8 20 dx=0.805
+; ss SM_wall_arch_01 10 14 dz=0.690 bloquea=si
+; ss SM_wall_archdetail_04 10 14 dz=0.690 dy=1.720
+; ss SM_pillar_05 4 20 giro=15 dx=0.230 dz=-0.230 bloquea=si
+; ss SM_pillar_04 5 13 dx=-1.150 dz=0.230 bloquea=si
+; ss SM_pillar_02 9 13 dx=-1.150 dz=0.460 bloquea=si
+; ss SM_pillar_01_dmg 11 22 dx=0.230 dz=-1.150 bloquea=si
+; ss SM_edge_stones_02 2 21 giro=30 dx=-0.230 dz=0.230 bloquea=si
+; ss SM_edge_stones_01_half_01 2 22 dx=0.920 dz=-0.920
+; ss SM_edge_stones_01_half_02 12 13 giro=50 dx=-0.690 dz=-0.460
+; ss SM_stairs_half 2 19 giro=90 dx=0.230 dz=-1.150 bloquea=si
+; ss SM_stairs_railing 3 19 giro=90 dx=-1.035 dz=-1.150
+; ss SM_stairs_railing_end 3 19 dx=-1.035 dz=0.920
+; ss SM_stairs_railing_01 2 18 giro=90 dx=-0.805 dz=0.460
+; ss SM_railing_01_02 8 15 dx=0.230 dz=-0.230
+; ss SM_railing_01_02 9 15 dx=0.575 dz=-0.230
+; ss SM_railing_01_02 8 16 giro=90 dx=-1.150 dz=-1.150
+; ss SM_railing_01_02 10 16 giro=90 dx=-0.345 dz=-1.150
+; ss SM_railing_02_01 8 22 dx=-0.460 dz=-0.230
+; ss SM_railing_02_02 9 22 dx=-0.460 dz=-0.230
+; ss SM_stairs_railing_3 5 18 giro=30 dx=-0.920 dz=-0.230
+; ss SM_stairs_railing_01_alt 4 21 giro=60 dx=-0.690 dz=-0.230
+; ss SM_stairs_railing_01_alt_2 11 15 giro=110 dx=0.920 dz=0.230
+; ss SM_stairs_railing_3_alt_2 2 13 giro=20 dx=0.230 dz=0.230
+; ss SM_stairs_railing_5_alt 12 19 giro=90 dx=-0.460 dz=-1.150
+; ss SM_stairs_railing_merged_01 8 13 dz=-0.230
+; ss SM_stairs_wood_3floor_start 33 21 giro=180 dx=-0.690 dz=-1.150 bloquea=si      tramo de escalera caído (torre)
+; ss SM_stairs_wood_3floor_mid 30 13 giro=90 dx=0.230 dz=0.230 bloquea=si
+; ss SM_stairs_wood_3floor_end 30 20 giro=90 dx=-1.150 dz=0.920 bloquea=si
+; ss SM_stairs_wood_tower_start 34 15 giro=90 dx=0.460 dz=-1.150 bloquea=si
+; ss SM_stairs_wood_tower_end 34 17 giro=90 dx=0.460 dz=-0.920 bloquea=si
+; ss SM_wooddoor_double 7 23 dz=-0.518      la puerta de la ciudadela, cerrada
+; ss SM_wall_door_01 7 23
+; ss SM_stone_02 5 17 giro=196.1 dx=-0.460 dz=0.230
+; ss SM_stone_01 8 19 giro=329.3 dx=0.920 dz=-0.920
+; ss SM_rubble_02 3 13 giro=144.3 dx=0.920 dz=0.230
+; ss SM_rubble_01 11 18 giro=61.8 dx=-0.230 dz=0.690
+; ss SM_stone_03 7 14 giro=292.3 dx=0.920 dz=-0.460
+; ss SM_wall_ledge_thick_01 2 15 giro=99.9 dx=0.460 dz=-0.690
+; ss SM_wall_ledge_thick_02 12 16 giro=84 dx=-1.150 dz=-0.230
+; ss SM_wall_ledge_corner 6 22 giro=222 dx=-1.150 dz=-0.460
+; ss SM_wall_ledgedetail_inside 3 14 dz=0.690 dy=1.720
+; ss SM_wall_ledgedetail_outside 3 17 dz=-0.230 dy=0.860
+; ss SM_wall_ledgedetail_01 11 20 dx=0.690 dy=0.900
+; ss SM_wall_ledgedetail_02 10 20 dx=-1.150 dz=0.690 dy=1.300
+; ss SM_wall_ledgedetail_03 3 16 giro=90 dx=0.690 dz=-1.150 dy=1.300
+; ss SM_wall_archdetail_01 9 14 dx=-0.460 dz=0.690
+; ss SM_wall_archdetail_02 11 21 giro=30 dx=0.920
+; ss SM_wall_archdetail_03 4 22 dx=-0.230 dz=-0.230
+; ss SM_wall_archdetail_cornerinside 2 13 dx=-0.460 dz=-0.460
+; ss SM_wall_window_archdetail 3 14 giro=90 dz=0.690 dy=1.720
+; ss SM_wall_window_archdetail_half 12 21 giro=90 dx=-0.230 dz=0.460
+; ss SM_wall_thick_archdetail_01 5 13 dx=0.460 dz=-0.575
+; ss SM_wall_thick_archdetail_02 2 20 dz=-1.150 dy=0.820
+; --- F · el resto del pack: pretil derruido al sur del patio, tabique caído en la torre, losas y techos sueltos ---
+; ss SM_wall_thick_dmg_01_half_01 2 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_dmg_01_half_02 3 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_half_01 4 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_dmg_04_half_01 5 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_dmg_02_half_02 8 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_dmg_03_half_02 9 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_half_03 10 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_01 11 22 dx=0.230 dz=0.506 bloquea=si
+; ss SM_wall_thick_dmg_01 12 21 giro=90 dx=0.506 dz=-1.150 bloquea=si
+; ss SM_wall_thick_dmg_01_alt 12 19 giro=90 dx=0.506 dz=0.230 bloquea=si
+; ss SM_wall_thick_dmg_02_alt 2 17 giro=90 dx=-0.506 bloquea=si
+; ss SM_wall_thick_03 2 15 giro=90 dx=-0.506 dz=-1.150 bloquea=si
+; ss SM_wall_dmg_01_half_01 29 19 dx=0.230 bloquea=si
+; ss SM_wall_01 30 19 dx=-0.690 bloquea=si
+; ss SM_wall_dmg_01_alt 30 19 dx=1.035 bloquea=si
+; ss SM_wall_dmg_02_alt 33 19 dx=-1.035 bloquea=si
+; ss SM_wall_03 34 19 dx=-1.150 bloquea=si
+; ss SM_wall_dmg_01 35 19 dx=-0.690 bloquea=si
+; ss SM_wall_dmg_01_half_02 31 20 giro=70 dz=-0.460
+; ss SM_wall_dmg_02_half_01 32 18 giro=160 dx=0.230 dz=0.690
+; ss SM_wall_dmg_02_half_02 34 18 giro=15 dx=-0.230 dz=0.920
+; ss SM_wall_dmg_03_half_02 35 20 giro=100 dx=-0.230 dz=-0.230
+; ss SM_wall_dmg_04_half_01 29 18 giro=200 dx=0.920 dz=0.460
+; ss SM_wall_half_01 33 21 dx=0.230 dz=0.230
+; ss SM_wall_half_03 30 21 dx=-0.230 dz=0.230
+; ss SM_floor_4x4_02 3 4
+; ss SM_floor_4x4_03_alt 10 4
+; ss SM_floor_6x4_topface_01 4 8 giro=90 dx=-1.150
+; ss SM_floor_6x4_topface_02 10 8 giro=90 dx=-1.150
+; ss SM_floor_6x4_topface_03 19 21 dz=0.230
+; ss SM_floor_ceiling_2x2_01_alt 21 3 giro=40 dx=-0.690 dz=0.230
+; ss SM_floor_ceiling_2x2_02 24 6 giro=290 dx=-0.920 dz=-0.920
+; ss SM_floor_ceiling_2x2_03 30 17 giro=110 dx=0.230 dz=0.230
+; ss SM_railing_01_01 8 16 giro=90 dx=-0.460 dz=0.230
+; ss SM_railing_02_04 20 22 dz=0.575

@@ -1,0 +1,35 @@
+; catalogo gd18
+; titulo Examen de tres páginas
+; tipo combate
+; necesita agua+tierra+flecha
+; validacion pendiente
+; dificultad 5
+; entrada s
+; espejo auto
+; pide suelo (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Qué preparo antes de entrar y qué conservo para cuando se junten?
+;  Receta sugerida: tierra + suelo + flecha; agua + flecha + raido; tierra + linea_x
+;  Geometría: El corredor permite control, el grupo premia área y los dos materiales impiden una única página elemental.
+;  Atajo a contrastar: Resolver con agua y tierra + flecha es válido. Comprobar si suelo y pulso ofrecen otra preparación legible y divertida.
+;  Criterio: Usar control del paso y un impacto múltiple, manteniendo una ruta seca de salida.
+;  Apoyo opcional: Agua preparada junto a ambas defensas y geoda junto al tirador permiten decidir qué amenaza resolver con el escenario y cuál con tus páginas.
+;  Coste del apoyo: Ambos apoyos son de un uso; gastarlos juntos puede dejarte sin recurso para una segunda ventana.
+#############
+##.........##
+##.........##
+##.......A.##
+##.........##
+#####...#####
+#####...#####
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 limo 5 2 elemento=fuego coraza=brasa
+; pieza pz2 goblin_coraza 7 2 coraza=barro
+; pieza pz4 jarron 3 8
+; pieza pz5 tinaja_fragil 6 3
+; pieza pz6 geoda 9 4
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

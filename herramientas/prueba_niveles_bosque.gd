@@ -190,6 +190,11 @@ func _comprobar_estatico() -> void:
 		bloqueo_objeto[q] = true
 	for q in (m["cabana"] as Dictionary).get("huella", []):       # la huella de la casa (el generador solo apunta su casilla central como objeto)
 		bloqueo_objeto[q] = true
+	# 7/12/2026: el atrezo sólido (`; atrezo <id> x y … bloquea=si`: columnas, islas y muñones del vestido de ruinas) ocupa su casilla a propósito
+	for linea in m["lineas"]:
+		var ta: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
+		if ta.size() >= 4 and ta[0] == "atrezo" and ta.has("bloquea=si") and ta[2].is_valid_int() and ta[3].is_valid_int():
+			bloqueo_objeto[Vector2i(ta[2].to_int(), ta[3].to_int())] = true
 	var mal_suelo: int = 0
 	var mal_pared: int = 0
 	var cuales: Array = []
@@ -452,6 +457,15 @@ func _recorrer(fisico: bool) -> void:
 		aqui = por_ir[mejor_i][1]
 		metas.append(por_ir[mejor_i])
 		por_ir.remove_at(mejor_i)
+	# 7/12/2026: el recorrido prueba el MAPA, no el combate (como la vida a 9999 en `_andar`): los cerrojos de las salas de combate (`CerrojoPuzle`,
+	# escenas/puzle.gd) se cierran al entrar y solo se abren al vencer a los enemigos, y la jugadora se quedaba encerrada (RuinasGlifos, puerta 24,69).
+	var vencidos: int = 0
+	for n in root.find_children("*", "Node3D", true, false):
+		if n.has_method("abrir") and n.has_method("reiniciar") and n.get("vencido") != null:
+			n.call("abrir")
+			vencidos += 1
+	if vencidos > 0:
+		print("      %s: %d cerrojos de combate abiertos para el recorrido" % [nombre, vencidos])
 	var llegadas: int = 0
 	for h in metas:
 		var meta: Vector2i = h[1]

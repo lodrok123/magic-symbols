@@ -1,0 +1,29 @@
+; catalogo dos_saltos
+; titulo Dos saltos
+; tipo combate
+; bioma bosque
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; pide ponerse detrás de lo sólido (o de un seto) para que el salto se estrelle; fuego a los setos si estorban
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:8 a 5:7 | derrota todos | espera cofre cerrado | abre cofre desde 5:7 | max 10
+; prueba nada: vida 9999 | cruza 5:8 a 5:7 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 3 (5/12/2026, PtCombate3 · c, salas de DEFENSA). Sala de 7 × 7 con DOS LOBERNOS (`loberno`) al fondo, sin arqueros: solo ellos. Cada uno, desde 2,5-6 u, se agazapa 0,55 s con un aviso ROJO (una tira
+;  hasta donde está ella + 1 u) y cae 0,35 s después (16 de daño; no corrige en el aire); si ella ya no está en la tira, falla y queda 1,2 s en el suelo, expuesto. La PREGUNTA: «¿Dónde me planto para que el salto se
+;  estrelle?». Una fila de SETOS secos (z) y dos COLUMNAS de 2 × 2 (#) cortan la carrera (el salto se detiene en lo sólido); la voltereta de lado también lo esquiva, pero los dos a la vez no se rodean. R1 (ventaja de
+;  escenario): setos + columnas; doble filo: los setos arden hacia ti. Cifras: 2 lobernos (salto 16, enfriamiento 3,5 s; el coordinador deja a lo sumo dos agazapados o en el aire a la vez). El cofre (común) aparece
+;  al limpiar.
+###########
+##.......##
+##.......##
+##.zz.zz.##
+##.......##
+##.##.##.##
+##.##.##.##
+##.......##
+...........
+; pieza lb1 loberno 3 1
+; pieza lb2 loberno 7 1
+; pieza vg vigia 2 1 de=2,1..8,7 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 5 7 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+seta_asada:2

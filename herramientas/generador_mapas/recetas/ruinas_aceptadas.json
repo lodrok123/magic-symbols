@@ -1,0 +1,79 @@
+{
+ "nodos": [
+  {
+   "id": "inicio",
+   "tipo": "inicio",
+   "titulo": "Ruinas: solo aceptados"
+  },
+  {
+   "id": "p1",
+   "tipo": "puzle",
+   "filtro": {
+    "tipo": "paso",
+    "validacion": "aceptado"
+   }
+  },
+  {
+   "id": "p2",
+   "tipo": "puzle",
+   "filtro": {
+    "tipo": "paso",
+    "validacion": "aceptado"
+   }
+  },
+  {
+   "id": "p3",
+   "tipo": "puzle",
+   "filtro": {
+    "tipo": "paso",
+    "validacion": "aceptado"
+   }
+  },
+  {
+   "id": "p4",
+   "tipo": "puzle",
+   "filtro": {
+    "tipo": "paso",
+    "validacion": "aceptado"
+   }
+  },
+  {
+   "id": "p5",
+   "tipo": "puzle",
+   "filtro": {
+    "tipo": "paso",
+    "validacion": "aceptado"
+   }
+  },
+  {
+   "id": "tesoro",
+   "tipo": "tesoro"
+  }
+ ],
+ "uniones": [
+  {
+   "de": "inicio",
+   "a": "p1"
+  },
+  {
+   "de": "p1",
+   "a": "p2"
+  },
+  {
+   "de": "p2",
+   "a": "p3"
+  },
+  {
+   "de": "p3",
+   "a": "p4"
+  },
+  {
+   "de": "p4",
+   "a": "p5"
+  },
+  {
+   "de": "p5",
+   "a": "tesoro"
+  }
+ ]
+}

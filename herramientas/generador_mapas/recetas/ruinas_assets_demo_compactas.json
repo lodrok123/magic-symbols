@@ -1,0 +1,73 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Seis problemas compactos"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "ra26_01"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "ra26_03"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "ra26_05"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "ra26_04"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "ra26_06"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "ra26_02"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "tesoro"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+; catalogo cb_grieta_pila_placa
+; titulo Pila y placa ante la grieta
+; tipo paso
+; necesita agua+flecha+tierra+suelo
+; bioma ruinas
+; solo_mano si
+; validacion aceptado
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; nota_playtest 6/12 Pablo (tanda 2): aceptado.
+; diseno Generada por tools/combinar_puzles.py: Pila de agua Y Placa de peso → Reja · con Grieta. Tiende suelo sobre la grieta con tierra + suelo + flecha; pon tierra sobre la placa (vale cualquiera: losa, suelo, muro); riega la pila con una flecha de agua.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+#R#
+ccc
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza pila pulsador 0 2 modo=agua rearme=6
+; pieza placa pulsador 2 2 modo=presencia peso=1
+; pieza foso_galeria_vacio cuenca 0 1 celdas=0,1+1,1+2,1
+; puzle abre_a cuando=pila.pulsado si=placa.activo hace=rj.abrir
+; puzle abre_b cuando=placa.pulsado si=pila.activo hace=rj.abrir

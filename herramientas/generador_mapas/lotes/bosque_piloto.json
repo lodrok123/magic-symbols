@@ -1,0 +1,83 @@
+{
+	"lote": "bosque_piloto",
+	"descripcion": "Bosques generados con el aspecto del piloto de arte V8 y la cámara A (5/12/2026, decisión de Pablo «Sí, enlázalo»). Mapas cuadrados. Parámetro `aspecto_piloto`: ver exportador_mapa.gd y laboratorios/piloto_gen/piloto_arte_gen.gd.",
+	"comun": {
+		"algoritmo": "bosque",
+		"estilo": "bosque",
+		"luz": "bosque",
+		"paredes": "kit",
+		"decorado": true,
+		"terreno": true,
+		"acabado": true,
+		"camara_sala": true,
+		"rotulo": true,
+		"rotulos_claros": true,
+		"ancho_camino": 2.0,
+		"ancho_rio": 2.0,
+		"hierba_alta": 15.0,
+		"solo_aceptados": false,
+		"runas": "",
+		"braseros": 0.0,
+		"jarrones": 1.0,
+		"charcas": 0.0,
+		"salas_cerradas": 0.0,
+		"llave": false,
+		"sala_jefe": "no",
+		"puzles": 0.0,
+		"barreras": 0.0,
+		"recolectables": 3.0,
+		"jarrones_zona": true,
+		"cofres_variados": true,
+		"fuentes_reactivas": 1.0,
+		"v": 2.0,
+		"enemigos_bioma": true,
+		"aspecto_piloto": true
+	},
+	"niveles": [
+		{
+			"nombre": "BosquePiloto01",
+			"descripcion": "Primer bosque generado con aspecto piloto: 44 × 44, seis claros, río con vado y tres puzles de fuego y empujar.",
+			"parametros": {
+				"titulo_nivel": "El bosque de la tarde",
+				"ancho": 44.0,
+				"alto": 44.0,
+				"claros": 6.0,
+				"tamano_claro": 4.0,
+				"sinuosidad": 45.0,
+				"bucles_claros": 25.0,
+				"apertura": 60.0,
+				"rio": "ns",
+				"paso_tierra": 0.0,
+				"enemigos": 0.5,
+				"arqueros": 0.0,
+				"jarrones": 2.0,
+				"campamentos": 0.0,
+				"barreras": 0.0,
+				"tesoro": true,
+				"kit": "demo_inicio",
+				"lados_salida": "",
+				"rotulos_claros": false,
+				"semilla": 1
+			},
+			"colocar": {
+				"modo": "claros",
+				"puzles": [
+					"braseros_premio",
+					"piedra_premio",
+					"barril_muro"
+				],
+				"cofre": "comun",
+				"avisos_ok": [],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"puzles_mano": {
+				"2": "barril_muro",
+				"4": "piedra_premio",
+				"6": "braseros_premio"
+			},
+			"anadidos": [],
+			"apariciones": []
+		}
+	]
+}

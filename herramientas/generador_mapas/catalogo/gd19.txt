@@ -1,0 +1,34 @@
+; catalogo gd19
+; titulo Tiro por el lateral
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide rebote (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: proto_bosques. ¿Me expongo para abrir ángulo o uso la pared lateral?
+;  Receta sugerida: agua + flecha + flecha + rebote desde el lateral del tabique
+;  Geometría: El objetivo está tapado desde el eje de entrada. La pared lateral deja ensayar un tiro con una reflexión.
+;  Atajo a contrastar: Buscar no atraviesa paredes. Comprobar la trayectoria real del rebote y su alcance antes de aceptar.
+;  Criterio: Un tiro reflejado alcanza la brasa desde cobertura y cuesta menos exposición que rodear.
+;  Apoyo opcional: Tras el tabique hay un recipiente al que puedes llegar con un rebote: el impacto libera agua junto a la brasa. El barril propone un desvío explosivo.
+;  Coste del apoyo: La tinaja también se puede romper rodeando. La pólvora cuesta tiempo y tiene fuego amigo; el rebote debe conservar alcance suficiente.
+#############
+##.........##
+##.........##
+##.......A.##
+##.###.....##
+##.###.....##
+##.........##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 limo 4 2 elemento=fuego coraza=brasa
+; pieza pz3 caja 3 8
+; pieza pz4 tinaja_fragil 3 2
+; pieza pz5 barril 8 4 tam=pequeno
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

@@ -1,0 +1,34 @@
+; catalogo gd09
+; titulo La retirada preparada
+; tipo combate
+; necesita tierra+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide suelo (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Sigo retrocediendo o preparo el siguiente giro?
+;  Receta sugerida: tierra + suelo en el giro; tierra + flecha contra el barro
+;  Geometría: Dos tabiques cortos rompen el tiro continuo. Cada giro ofrece un lugar para ralentizar al perseguidor.
+;  Atajo a contrastar: Si todos se atascan en el primer tabique, descartar la geometría: un fallo de navegación no cuenta como control.
+;  Criterio: Retirarse por dos giros y hacer pisar la capa a un perseguidor sin atasco.
+;  Apoyo opcional: Una caja acorta el paso del giro; puedes mantenerla y preparar suelo o romperla para ampliar la salida. El brasero añade un borde de fuego opcional.
+;  Coste del apoyo: El fuego cerca de una capa de tierra puede cambiar las reacciones de los perseguidores; el refugio no es permanente.
+#############
+##.........##
+##..W......##
+##.........##
+######.....##
+######..W..##
+##......#####
+##......#####
+##.........##
+##.........##
+.............
+; pieza pz2 goblin_coraza 9 3 coraza=barro
+; pieza pz4 jarron 3 8
+; pieza pz5 caja 6 5 botin=nada
+; pieza pz6 brasero 7 8
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

@@ -1,0 +1,34 @@
+; catalogo gd04
+; titulo Dos tiros y un muro
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide línea vertical (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Dónde corto dos líneas de tiro con una sola cobertura?
+;  Receta sugerida: tierra + linea_z delante; agua + flecha al limo
+;  Geometría: Los arqueros disparan desde el mismo sector. Un bloque bien colocado tapa ambos mientras se cambia a agua.
+;  Atajo a contrastar: Rodar y matar arqueros primero es válido; si gana siempre, acercar sus ángulos, no aumentar su vida.
+;  Criterio: Un bloque tapa las dos trayectorias y permite romper la brasa sin recibir flechas.
+;  Apoyo opcional: La tinaja junto a la brasa ofrece una apertura alternativa; el jarrón a un lado da un motivo para construir cobertura y cruzar.
+;  Coste del apoyo: Ir por la poción te expone al segundo arquero. Puedes ignorar ambos objetos.
+#############
+##.........##
+##..A...A..##
+##.........##
+##.........##
+##...###...##
+##...###...##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz3 limo 6 4 elemento=fuego coraza=brasa
+; pieza pz4 caja 3 8
+; pieza pz5 tinaja_fragil 7 4
+; pieza pz6 jarron 9 7 botin=pocion cantidad=1
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

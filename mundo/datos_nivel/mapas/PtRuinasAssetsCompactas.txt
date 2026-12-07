@@ -1,0 +1,128 @@
+################
+################
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+##RRRRRRRRRRR###
+#######g########
+#######R########
+######...#######
+######...#######
+#######g########
+#######.########
+#######.########
+#######g########
+#####...########
+##### cc########
+#####...########
+#####g##########
+#####R##########
+####...#########
+####...#########
+####g###########
+####.###########
+####.###########
+####.###########
+####.###########
+####g###########
+####R###########
+###...##########
+###...##########
+#####g##########
+#####R##########
+####...#########
+####...#########
+####g###########
+####.###########
+####.###########
+####.###########
+####g###########
+####R###########
+###...##########
+###...##########
+#####g##########
+#####.........##
+#####.........##
+#####.........##
+#####.........##
+#####....S....##
+#####.........##
+#####.........##
+#####.........##
+#####.........##
+#####.........##
+################
+################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-06. Nivel «PtRuinasAssetsCompactas», 16 × 61, algoritmo «recorrido», semilla 1.
+;  11 salas, 10 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtRuinasAssetsCompactas.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":3,"nombre":"PtRuinasAssetsCompactas","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Seis problemas compactos"},{"id":"s1","plantilla":"ra26_01","tipo":"puzle"},{"id":"s3","plantilla":"ra26_03","tipo":"puzle"},{"id":"s5","plantilla":"ra26_05","tipo":"puzle"},{"id":"s4","plantilla":"ra26_04","tipo":"puzle"},{"id":"s6","plantilla":"ra26_06","tipo":"puzle"},{"id":"s2","plantilla":"ra26_02","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s3","de":"s1"},{"a":"s5","de":"s3"},{"a":"s4","de":"s5"},{"a":"s6","de":"s4"},{"a":"s2","de":"s6"},{"a":"tesoro","de":"s2"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"ruinas_completas":true,"ruinas_interior":true,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"techo_ruinas":true,"terreno":true,"tesoro":true,"titulo_nivel":"Ruinas: seis salas compactas","titulos_claros":"","v":2}
+;
+; zona 1,1..14,59 mazmorra_techada mezcla=0.8 rotulo=Ruinas:_seis_salas_compactas
+;
+; camara 5,49..13,58
+; camara 3,45..5,47
+; camara 4,37..6,39
+; camara 3,33..5,35
+; camara 4,24..6,26
+; camara 5,20..7,22
+; camara 6,13..8,15
+; camara 2,2..12,11
+; camara 4,41..4,43
+; camara 4,28..4,31
+; camara 7,17..7,18
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 15 60
+; boquete 1.7 5.0 1.02
+; boquete 5.4 35.2 0.96
+; boquete 4.1 25.7 0.82
+; boquete 11.9 49.7 0.97
+; boquete 6.4 21.3 0.87
+; boquete 11.0 56.6 0.61
+; boquete 8.0 55.0 0.86
+; boquete 11.2 9.0 0.63
+; boquete 7.7 6.7 1.04
+; boquete 6.7 14.1 0.66
+; boquete 2.9 10.7 0.74
+;
+; pieza inicio entrada 9 53
+; pieza cats1_rj puerta 4 45 modelo=reja
+; pieza cats1_a pulsador 4 46 modo=agua rearme=0.25
+; pieza cats1_b pulsador 5 46 modo=agua rearme=0.25
+; puzle cats1_a_b cuando=cats1_a.pulsado si=cats1_b.activo hace=cats1_rj.abrir
+; puzle cats1_b_a cuando=cats1_b.pulsado si=cats1_a.activo hace=cats1_rj.abrir
+; pieza cats2_hueca pared_hueca 5 37 mira=s
+; pieza cats2_veta veta 5 38 celdas=5,38..5,39
+; pieza cats2_mazo mecanismo 5 38 tipo=pendulo dir=e cada=2.8
+; pieza cats3_rj puerta 4 33 modelo=reja
+; pieza cats3_roca roca_empujable 3 35 tam=mediana
+; pieza cats3_pa pulsador 3 35 modo=presencia peso=1
+; pieza cats3_pb pulsador 5 34 modo=presencia peso=2
+; puzle cats3_ambas_a cuando=cats3_pa.pulsado si=cats3_pb.activo hace=cats3_rj.abrir
+; puzle cats3_ambas_b cuando=cats3_pb.pulsado si=cats3_pa.activo hace=cats3_rj.abrir
+; pieza cats4_roca muro 5 24 termica=si calor=8
+; pieza cats4_pi mecanismo 5 25 tipo=pinchos
+; pieza cats5_mazo mecanismo 7 20 tipo=pendulo dir=o cada=3
+; pieza cats5_llegada pulsador 5 20 modo=presencia
+; pieza cats6_rj puerta 7 13 modelo=reja
+; pieza cats6_peso pulsador 6 14 modo=presencia peso=2
+; pieza cats6_pr mecanismo 6 14 tipo=prensa cada=2.4 dura=2.2
+; pieza cats6_riego pulsador 8 14 modo=agua rearme=0.4
+; puzle cats6_bomba cuando=cats6_riego.pulsado si=cats6_peso.activo hace=cats6_rj.abrir
+; pieza tesoro cofre 7 6 abierto=ptruinasassetscompactas.tesoro.cofre da=oro:60+pocion:1
+; zona 3,45..5,47 mazmorra_techada mezcla=0.5 nombre=pt_ra26_01 rotulo=1._Dos_caños_un_solo_trazo
+; zona 4,37..6,39 mazmorra_techada mezcla=0.5 nombre=pt_ra26_03 rotulo=2._El_eco_bajo_el_mazo
+; zona 3,33..5,35 mazmorra_techada mezcla=0.5 nombre=pt_ra26_05 rotulo=3._Una_roca_para_dos_placas
+; zona 4,24..6,26 mazmorra_techada mezcla=0.5 nombre=pt_ra26_04 rotulo=4._La_roca_caliente_entre_pinchos
+; zona 5,20..7,22 mazmorra_techada mezcla=0.5 nombre=pt_ra26_06 rotulo=5._Tender_suelo_hasta_el_mazo
+; zona 6,13..8,15 mazmorra_techada mezcla=0.5 nombre=pt_ra26_02 rotulo=6._La_prensa_que_debe_seguir_trabajando

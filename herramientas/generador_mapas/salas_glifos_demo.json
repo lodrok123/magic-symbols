@@ -1,0 +1,2223 @@
+{
+  "version": 2,
+  "fecha": "2026-12-05",
+  "salas": [
+    {
+      "id": "gd01",
+      "titulo": "La fila que se recompone",
+      "objetivo": "línea horizontal",
+      "terreno": "pilares_bajos",
+      "enemigos": [
+        {
+          "tipo": "compana",
+          "x": 3,
+          "y": 3,
+          "claves": {
+            "animas": 3,
+            "camino": "3,3+9,3+9,4+3,4"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "jarron",
+          "x": 4,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Disparo a una o espero a que se alineen?",
+      "receta": "fuego + linea_x (repetir línea para ajustar alcance)",
+      "razon": "El camino presenta un tramo recto largo. La procesión repone bajas separadas; el haz alcanza varios cuerpos.",
+      "atajo": "Matar una a una y agotar reposiciones sigue siendo una salida real.",
+      "criterio": "Romper la procesión por ventana con menos bajas que la ruta de agotamiento.",
+      "necesita": "fuego+flecha",
+      "dificultad": 2,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "brasero",
+            "x": 3,
+            "y": 7,
+            "claves": {}
+          },
+          {
+            "tipo": "brasero",
+            "x": 3,
+            "y": 8,
+            "claves": {}
+          }
+        ],
+        "uso": "Dos braseros en el mismo eje permiten ensayar un haz de fuego que encienda ambos y después girar hacia la procesión.",
+        "coste": "El encendido es opcional; las llamas y el cambio de posición también pueden estorbar.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.##...##.##",
+        "##.##...##.##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd01.txt"
+    },
+    {
+      "id": "gd02",
+      "titulo": "La galería de barro",
+      "objetivo": "línea horizontal",
+      "terreno": "galeria",
+      "enemigos": [
+        {
+          "tipo": "goblin_coraza",
+          "x": 6,
+          "y": 2,
+          "claves": {
+            "coraza": "barro"
+          }
+        },
+        {
+          "tipo": "goblin_coraza",
+          "x": 6,
+          "y": 3,
+          "claves": {
+            "coraza": "barro"
+          }
+        },
+        {
+          "tipo": "A",
+          "x": 9,
+          "y": 2,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Cómo golpeo a los dos antes de que se separen?",
+      "receta": "tierra + linea_x; agua para ablandar antes",
+      "razon": "Los dos cuerpos ocupan el mismo eje desde la entrada; el arquero lateral impide apuntar quieta indefinidamente.",
+      "atajo": "Tierra + flecha mata por turnos; comparar tinta y daño recibido.",
+      "criterio": "Ablandar con la tinaja y cambiar de eje entre los guardias usando cobertura; el haz de tierra se corta en el primero.",
+      "necesita": "tierra+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 7,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 9,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "Romper la tinaja junto al barro prepara el agua sin gastar esa página; la caja ofrece cobertura rompible contra el arquero.",
+        "coste": "La tinaja se gasta una vez. La caja también puede cortar tu propio tiro; el haz de tierra se corta en el primer enemigo.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.......A.##",
+        "##.........##",
+        "##.##...##.##",
+        "##.##...##.##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd02.txt"
+    },
+    {
+      "id": "gd03",
+      "titulo": "El ritual tras la escolta",
+      "objetivo": "línea horizontal",
+      "terreno": "pilares_bajos",
+      "enemigos": [
+        {
+          "tipo": "W",
+          "x": 5,
+          "y": 4,
+          "claves": {}
+        },
+        {
+          "tipo": "W",
+          "x": 7,
+          "y": 4,
+          "claves": {}
+        },
+        {
+          "tipo": "chaman",
+          "x": 6,
+          "y": 2,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "barril",
+          "x": 9,
+          "y": 7,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Interrumpo el ritual o despejo a sus guardias?",
+      "receta": "fuego + linea_x desde un flanco; tierra + suelo para retener la escolta",
+      "razon": "La escolta móvil abre y cierra el tiro al chamán. Recolocarse hasta alinear dos enemigos tiene una recompensa visible.",
+      "atajo": "Si una flecha frontal interrumpe siempre el ritual, separar más la escolta del chamán.",
+      "criterio": "Interrumpir un ritual y tocar al menos a un guardia con el mismo haz.",
+      "necesita": "fuego+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 6,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "brasero",
+            "x": 3,
+            "y": 3,
+            "claves": {}
+          }
+        ],
+        "uso": "El haz puede prender brasero y hierba; la tinaja permite mojar la escolta si prefieres preparar tierra y suelo.",
+        "coste": "El agua puede apagar el fuego que acabas de preparar y la hierba ardiendo afecta la retirada.",
+        "marcas": [
+          [
+            4,
+            7
+          ],
+          [
+            5,
+            7
+          ]
+        ],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##...W.W...##",
+        "##.##...##.##",
+        "##.##...##.##",
+        "##..vv.....##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd03.txt"
+    },
+    {
+      "id": "gd04",
+      "titulo": "Dos tiros y un muro",
+      "objetivo": "línea vertical",
+      "terreno": "isla_central",
+      "enemigos": [
+        {
+          "tipo": "A",
+          "x": 4,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "A",
+          "x": 8,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "limo",
+          "x": 6,
+          "y": 4,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Dónde corto dos líneas de tiro con una sola cobertura?",
+      "receta": "tierra + linea_z delante; agua + flecha al limo",
+      "razon": "Los arqueros disparan desde el mismo sector. Un bloque bien colocado tapa ambos mientras se cambia a agua.",
+      "atajo": "Rodar y matar arqueros primero es válido; si gana siempre, acercar sus ángulos, no aumentar su vida.",
+      "criterio": "Un bloque tapa las dos trayectorias y permite romper la brasa sin recibir flechas.",
+      "necesita": "agua+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 7,
+            "y": 4,
+            "claves": {}
+          },
+          {
+            "tipo": "jarron",
+            "x": 9,
+            "y": 7,
+            "claves": {
+              "botin": "pocion",
+              "cantidad": 1
+            }
+          }
+        ],
+        "uso": "La tinaja junto a la brasa ofrece una apertura alternativa; el jarrón a un lado da un motivo para construir cobertura y cruzar.",
+        "coste": "Ir por la poción te expone al segundo arquero. Puedes ignorar ambos objetos.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##..A...A..##",
+        "##.........##",
+        "##.........##",
+        "##...###...##",
+        "##...###...##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd04.txt"
+    },
+    {
+      "id": "gd05",
+      "titulo": "Cobertura con flanco",
+      "objetivo": "línea vertical",
+      "terreno": "pilar_izquierdo",
+      "enemigos": [
+        {
+          "tipo": "A",
+          "x": 8,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "goblin_coraza",
+          "x": 5,
+          "y": 4,
+          "claves": {
+            "coraza": "barro"
+          }
+        },
+        {
+          "tipo": "W",
+          "x": 9,
+          "y": 5,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "jarron",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Uso la columna existente o construyo otra que cubra mi retirada?",
+      "receta": "tierra + linea_z; agua + flecha y tierra + flecha a la coraza",
+      "razon": "La cobertura natural está desplazada. El guerrero del flanco obliga a revisar el sitio del bloque.",
+      "atajo": "Si la columna protege de todo sin moverse, el bloque es redundante: desplazar el arquero.",
+      "criterio": "Crear cobertura que permita una acción segura y abandonarla cuando llegue el flanqueador.",
+      "necesita": "tierra+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 6,
+            "y": 4,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 7,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "Agua preparada junto al barro y una cobertura frágil desplazada permiten elegir dónde completar el frente con tierra vertical.",
+        "coste": "Romper la caja abre tu tiro y el del arquero a la vez; mojar antes de fuego puede apagar la quemadura.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##......A..##",
+        "##.........##",
+        "##.........##",
+        "##.##....W.##",
+        "##.##......##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd05.txt"
+    },
+    {
+      "id": "gd06",
+      "titulo": "El núcleo bajo las flechas",
+      "objetivo": "línea vertical",
+      "terreno": "pilares_laterales",
+      "enemigos": [
+        {
+          "tipo": "golem",
+          "x": 6,
+          "y": 4,
+          "claves": {}
+        },
+        {
+          "tipo": "A",
+          "x": 9,
+          "y": 2,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Cómo aprovecho el núcleo sin comerme un disparo por la espalda?",
+      "receta": "tierra + linea_z contra el arquero; fuego + flecha al núcleo expuesto",
+      "razon": "El gólem exige provocar y esquivar su mazazo; la cobertura temporal protege la ventana de castigo.",
+      "atajo": "Matar al arquero antes es una solución alternativa, no una prueba de uso obligatorio del muro.",
+      "criterio": "Sobrevivir al mazazo y aprovechar una exposición con el disparo del arquero bloqueado.",
+      "necesita": "fuego+flecha",
+      "dificultad": 4,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "brasero",
+            "x": 7,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 6,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "La caja sirve de primer refugio mientras eliges un muro; el brasero ofrece una fuente de fuego que puedes encender durante otra ventana.",
+        "coste": "La caja se rompe y también tapa el paso central. Mantener el brasero encendido cerca de la pelea tiene riesgo.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.......A.##",
+        "##.........##",
+        "##.........##",
+        "##.##......##",
+        "##.##...##.##",
+        "##......##.##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd06.txt"
+    },
+    {
+      "id": "gd07",
+      "titulo": "El embudo de vuelta",
+      "objetivo": "suelo",
+      "terreno": "embudo",
+      "enemigos": [
+        {
+          "tipo": "goblin_coraza",
+          "x": 5,
+          "y": 2,
+          "claves": {
+            "coraza": "barro"
+          }
+        },
+        {
+          "tipo": "W",
+          "x": 7,
+          "y": 2,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "barril",
+          "x": 9,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Dónde preparo el suelo para que los dos tengan que pisarlo?",
+      "receta": "tierra + suelo + flecha al corredor desde la antesala; tierra + flecha a la coraza",
+      "razon": "El embudo deja una ruta central. La capa nace desde los pies y se prepara antes de retroceder.",
+      "atajo": "Disparar desde fuera de la sala puede trivializarla; medir desde la primera detección.",
+      "criterio": "Ambos perseguidores pisan el tramo y se abre tiempo para cambiar de página.",
+      "necesita": "tierra+flecha",
+      "dificultad": 2,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "caja",
+            "x": 5,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          },
+          {
+            "tipo": "caja",
+            "x": 7,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "Las dos cajas encauzan el centro: puedes preparar tierra y suelo ahí, o romper una caja para abrir otra ruta.",
+        "coste": "El mismo embudo estrecha tu retirada; romperlo sacrifica el lugar que preparaste para la trampa.",
+        "marcas": [
+          [
+            6,
+            6
+          ],
+          [
+            6,
+            7
+          ]
+        ],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.....W...##",
+        "##.........##",
+        "##.........##",
+        "#####...#####",
+        "#####.v.#####",
+        "##....v....##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd07.txt"
+    },
+    {
+      "id": "gd08",
+      "titulo": "Cebo para dos brasas",
+      "objetivo": "suelo",
+      "terreno": "dos_rutas",
+      "enemigos": [
+        {
+          "tipo": "limo",
+          "x": 3,
+          "y": 3,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        },
+        {
+          "tipo": "limo",
+          "x": 9,
+          "y": 3,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Qué ruta quiero que sigan, y cuál dejo abierta para huir?",
+      "receta": "agua + suelo en seco, retirarse y atraerlos; agua + flecha para rematar",
+      "razon": "La isla divide la persecución. Una trampa de agua bajo los pies debe ponerse en la ruta elegida, no en el charco.",
+      "atajo": "Agua + flecha sirve: la trampa solo merece quedarse si alcanza a los dos o mejora la seguridad.",
+      "criterio": "Activar una trampa de agua sobre suelo seco y alcanzar a dos limos.",
+      "necesita": "agua+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 8,
+            "y": 4,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 4,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "La caja modifica una de las dos rutas y la tinaja permite un golpe de agua desde el otro lado de la isla.",
+        "coste": "Romper la caja demasiado pronto dispersa la pareja; la trampa de suelo sigue necesitando tierra seca.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##...###...##",
+        "##...###...##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd08.txt"
+    },
+    {
+      "id": "gd09",
+      "titulo": "La retirada preparada",
+      "objetivo": "suelo",
+      "terreno": "zigzag",
+      "enemigos": [
+        {
+          "tipo": "W",
+          "x": 4,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "goblin_coraza",
+          "x": 9,
+          "y": 3,
+          "claves": {
+            "coraza": "barro"
+          }
+        },
+        {
+          "tipo": "W",
+          "x": 8,
+          "y": 5,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "jarron",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Sigo retrocediendo o preparo el siguiente giro?",
+      "receta": "tierra + suelo en el giro; tierra + flecha contra el barro",
+      "razon": "Dos tabiques cortos rompen el tiro continuo. Cada giro ofrece un lugar para ralentizar al perseguidor.",
+      "atajo": "Si todos se atascan en el primer tabique, descartar la geometría: un fallo de navegación no cuenta como control.",
+      "criterio": "Retirarse por dos giros y hacer pisar la capa a un perseguidor sin atasco.",
+      "necesita": "tierra+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "caja",
+            "x": 6,
+            "y": 5,
+            "claves": {
+              "botin": "nada"
+            }
+          },
+          {
+            "tipo": "brasero",
+            "x": 7,
+            "y": 8,
+            "claves": {}
+          }
+        ],
+        "uso": "Una caja acorta el paso del giro; puedes mantenerla y preparar suelo o romperla para ampliar la salida. El brasero añade un borde de fuego opcional.",
+        "coste": "El fuego cerca de una capa de tierra puede cambiar las reacciones de los perseguidores; el refugio no es permanente.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##..W......##",
+        "##.........##",
+        "######.....##",
+        "######..W..##",
+        "##......#####",
+        "##......#####",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd09.txt"
+    },
+    {
+      "id": "gd10",
+      "titulo": "Huellas junto al brasero",
+      "objetivo": "suelo",
+      "terreno": "pilares_bajos",
+      "enemigos": [
+        {
+          "tipo": "asesino",
+          "x": 4,
+          "y": 3,
+          "claves": {}
+        },
+        {
+          "tipo": "W",
+          "x": 9,
+          "y": 4,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "brasero",
+          "x": 6,
+          "y": 7,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Preparo una zona de detección o busco al asesino a disparos?",
+      "receta": "fuego + suelo en seco y retroceder junto al brasero; fuego + flecha al revelado",
+      "razon": "El asesino oculto no es apuntable por buscar; una trampa se activa cuando entra y el fuego lo revela.",
+      "atajo": "Encender el brasero ya revela cerca de él. Si eso basta, separar la ruta del asesino del halo del brasero.",
+      "criterio": "Revelar al asesino mediante una trampa activada antes de que conecte un golpe.",
+      "necesita": "fuego+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 7,
+            "y": 7,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 5,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "El brasero ilumina; la caja dibuja un borde donde dejar una trampa de suelo. Hierba y tinaja permiten ampliar o apagar esa zona de fuego.",
+        "coste": "Vaciar la tinaja cerca del brasero puede devolver oscuridad y quitar tu referencia para revelar al asesino.",
+        "marcas": [
+          [
+            8,
+            3
+          ],
+          [
+            8,
+            4
+          ]
+        ],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##......v..##",
+        "##......vW.##",
+        "##.##...##.##",
+        "##.##...##.##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd10.txt"
+    },
+    {
+      "id": "gd11",
+      "titulo": "Barro delante del ritual",
+      "objetivo": "suelo",
+      "terreno": "embudo",
+      "enemigos": [
+        {
+          "tipo": "goblin_coraza",
+          "x": 6,
+          "y": 3,
+          "claves": {
+            "coraza": "barro"
+          }
+        },
+        {
+          "tipo": "chaman",
+          "x": 9,
+          "y": 2,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Cómo gano tiempo para llegar al ritual sin que el guardia me alcance?",
+      "receta": "tierra + suelo + flecha al paso; fuego + flecha al chamán; tierra al barro",
+      "razon": "El barro castiga usar solo fuego y la capa desacopla la llegada del guardia del ritual.",
+      "atajo": "Correr directo al chamán puede ser mejor. Comparar daño recibido en esa ruta con el control del paso.",
+      "criterio": "Interrumpir al chamán con el guardia todavía retenido en el corredor.",
+      "necesita": "tierra+flecha",
+      "dificultad": 4,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 7,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "jarron",
+            "x": 9,
+            "y": 4,
+            "claves": {
+              "botin": "pocion",
+              "cantidad": 1
+            }
+          }
+        ],
+        "uso": "El guardia puede mojarse con la tinaja mientras preparas tierra y suelo; el jarrón lateral es una pequeña recompensa por cambiar de ángulo.",
+        "coste": "Gastar el agua antes de que llegue el guardia pierde la ocasión de ablandarlo; acercarte al jarrón abre el flanco.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "#####...#####",
+        "#####...#####",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd11.txt"
+    },
+    {
+      "id": "gd12",
+      "titulo": "Tapar el regreso",
+      "objetivo": "línea vertical",
+      "terreno": "pilares_laterales",
+      "enemigos": [
+        {
+          "tipo": "mouro",
+          "x": 6,
+          "y": 3,
+          "claves": {
+            "mamoa": "tumba"
+          }
+        },
+        {
+          "tipo": "A",
+          "x": 9,
+          "y": 2,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "mamoa",
+          "x": 6,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Sigo matando al espectro o tapo su origen?",
+      "receta": "tierra + linea_z sobre la mámoa; fuego + flecha cuando quede sellada",
+      "razon": "La mámoa abierta mantiene al mouro en el encuentro. Un sólido de tierra sobre ella corta el rebrote; la caja ofrece otra solución.",
+      "atajo": "La caja puede taparla y el agua puede inundarla. No declarar exclusiva la línea vertical.",
+      "criterio": "Conseguir muerte definitiva sin un segundo rebrote, usando bloque o caja.",
+      "necesita": "tierra+linea | agua+flecha",
+      "dificultad": 4,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "roca_empujable",
+            "x": 5,
+            "y": 2,
+            "claves": {}
+          },
+          {
+            "tipo": "tinaja_fragil",
+            "x": 7,
+            "y": 2,
+            "claves": {}
+          }
+        ],
+        "uso": "Roca al lado de la mámoa y agua preparada ofrecen otras formas de resolver el regreso, además de levantar un bloque.",
+        "coste": "El agua puede deshacer tu preparación de fuego; mover la roca te acerca al mouro. La tinaja no es una llave del cofre.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.......A.##",
+        "##.........##",
+        "##.........##",
+        "##.##......##",
+        "##.##...##.##",
+        "##......##.##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd12.txt"
+    },
+    {
+      "id": "gd13",
+      "titulo": "Dos brasas a la vez",
+      "objetivo": "pulso",
+      "terreno": "isla_central",
+      "enemigos": [
+        {
+          "tipo": "limo",
+          "x": 5,
+          "y": 3,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        },
+        {
+          "tipo": "limo",
+          "x": 7,
+          "y": 3,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        },
+        {
+          "tipo": "W",
+          "x": 9,
+          "y": 4,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "jarron",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Rompo dos costras con una sola llegada de agua?",
+      "receta": "agua + flecha + raido hacia el grupo",
+      "razon": "El pulso ocurre al terminar el proyectil; el guerrero obliga a elegir el momento sin perseguir dos objetivos por separado.",
+      "atajo": "El pulso debe comprobarse contra corazas en juego; si solo rompe la primera, reubicar o rechazar esta intención.",
+      "criterio": "Un único proyectil con pulso alcanza las dos costras, dentro del radio real.",
+      "necesita": "agua+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "geoda",
+            "x": 6,
+            "y": 4,
+            "claves": {}
+          },
+          {
+            "tipo": "barril",
+            "x": 9,
+            "y": 7,
+            "claves": {
+              "tam": "pequeno"
+            }
+          }
+        ],
+        "uso": "Un pulso puede activar la geoda cuando se acerque el grupo. El barril pequeño permite otra preparación: llevarlo y encenderlo después.",
+        "coste": "La geoda se consume aunque el grupo ya se haya alejado. El barril sí puede herirte, incluso en las manos.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.......W.##",
+        "##...###...##",
+        "##...###...##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd13.txt"
+    },
+    {
+      "id": "gd14",
+      "titulo": "La compaña gira",
+      "objetivo": "pulso",
+      "terreno": "pilares_bajos",
+      "enemigos": [
+        {
+          "tipo": "compana",
+          "x": 4,
+          "y": 2,
+          "claves": {
+            "animas": 3,
+            "camino": "4,2+9,2+9,4+4,4+4,2"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 9,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Espero el tramo recto o golpeo cuando la fila dobla?",
+      "receta": "fuego + flecha + raido al vértice; fuego + linea_x en el tramo recto",
+      "razon": "La curva concentra momentáneamente la procesión sin poner a todos en un eje. Compara dos formas válidas de resolver su ventana.",
+      "atajo": "El haz en la recta es una alternativa deseada. El pulso tiene que aportar otra ventana, no más daño arbitrario.",
+      "criterio": "Romper por ventana en el giro con pulso y en la recta con haz en dos intentos.",
+      "necesita": "fuego+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "geoda",
+            "x": 6,
+            "y": 5,
+            "claves": {}
+          },
+          {
+            "tipo": "columna",
+            "x": 3,
+            "y": 3,
+            "claves": {
+              "golpes": 2,
+              "cae": "n"
+            }
+          }
+        ],
+        "uso": "La geoda junto al giro suma una oportunidad de área; la columna es cobertura que puedes conservar o retirar con pulsos.",
+        "coste": "La columna no golpea enemigos al caer. Gastar pulsos en quitarla también elimina un refugio contra la maldición.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.##...##.##",
+        "##.##...##.##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd14.txt"
+    },
+    {
+      "id": "gd15",
+      "titulo": "El grupo bajo el ritual",
+      "objetivo": "pulso",
+      "terreno": "dos_rutas",
+      "enemigos": [
+        {
+          "tipo": "chaman",
+          "x": 6,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "W",
+          "x": 5,
+          "y": 3,
+          "claves": {}
+        },
+        {
+          "tipo": "goblin_coraza",
+          "x": 7,
+          "y": 3,
+          "claves": {
+            "coraza": "barro"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "barril",
+          "x": 9,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Quemo las protecciones juntas o separo la escolta?",
+      "receta": "fuego + flecha + raido a los escudos de naturaleza; tierra + flecha al barro",
+      "razon": "El fuego retira naturaleza; el barro no se resuelve así. Se propone un cambio entre daño de grupo y tratamiento individual.",
+      "atajo": "Fuego endurece el barro: no vender el pulso como respuesta a todas las defensas. No usarlo junto al barril.",
+      "criterio": "Afectar dos escudos de naturaleza con el pulso y cambiar a tierra antes de insistir en la coraza.",
+      "necesita": "tierra+flecha",
+      "dificultad": 4,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "geoda",
+            "x": 8,
+            "y": 4,
+            "claves": {}
+          },
+          {
+            "tipo": "tinaja_fragil",
+            "x": 4,
+            "y": 3,
+            "claves": {}
+          }
+        ],
+        "uso": "Geoda en un flanco para atraer la escolta y agua preparada en el otro: dos apoyos que favorecen cambiar la forma del grupo antes del pulso.",
+        "coste": "Disparar ambos consumibles sin esperar a los enemigos desperdicia su efecto; el agua puede apagar el fuego útil.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##...W.....##",
+        "##.........##",
+        "##...###...##",
+        "##...###...##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd15.txt"
+    },
+    {
+      "id": "gd16",
+      "titulo": "La pareja y el tirador",
+      "objetivo": "pulso",
+      "terreno": "pilares_laterales",
+      "enemigos": [
+        {
+          "tipo": "W",
+          "x": 5,
+          "y": 4,
+          "claves": {}
+        },
+        {
+          "tipo": "W",
+          "x": 7,
+          "y": 4,
+          "claves": {}
+        },
+        {
+          "tipo": "A",
+          "x": 9,
+          "y": 2,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Busco un impacto que afecte a ambos sin quedarme quieta?",
+      "receta": "fuego + flecha + raido a los guerreros; tierra + linea_z frente al arquero",
+      "razon": "La pareja converge al avanzar y el arquero presiona desde un solo sector. Combina cobertura y castigo en área.",
+      "atajo": "Si las flechas individuales limpian antes de que converjan, adelantar a la pareja una casilla y repetir.",
+      "criterio": "Tocar a los dos guerreros con un pulso después de bloquear una flecha.",
+      "necesita": "fuego+flecha",
+      "dificultad": 3,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "geoda",
+            "x": 6,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "columna",
+            "x": 6,
+            "y": 6,
+            "claves": {
+              "golpes": 2,
+              "cae": "n"
+            }
+          }
+        ],
+        "uso": "La columna crea un refugio corto contra el arquero. Un pulso puede activar la geoda y agrietar esa misma cobertura.",
+        "coste": "Preparar área y destruir tu refugio pueden ocurrir en la misma acción: decide cuándo te conviene abrir el centro.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.......A.##",
+        "##.........##",
+        "##...W.W...##",
+        "##.##......##",
+        "##.##...##.##",
+        "##......##.##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd16.txt"
+    },
+    {
+      "id": "gd17",
+      "titulo": "Una cobertura para cruzar",
+      "objetivo": "línea vertical",
+      "terreno": "charca_lateral",
+      "enemigos": [
+        {
+          "tipo": "A",
+          "x": 8,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "limo",
+          "x": 4,
+          "y": 3,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        },
+        {
+          "tipo": "goblin_coraza",
+          "x": 9,
+          "y": 5,
+          "claves": {
+            "coraza": "barro"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿En qué orden preparo cobertura, agua y tierra?",
+      "receta": "tierra + linea_z; agua + flecha a la brasa; tierra + flecha al barro",
+      "razon": "Dos defensas exigen dos elementos; el arquero hace relevante construir un sitio desde el que cambiar de página.",
+      "atajo": "No cerrar la única salida con el bloque. La ruta seca rodea la charca y evita depender de nadar.",
+      "criterio": "Romper ambas defensas con los elementos correctos y sin bloquear la retirada.",
+      "necesita": "agua+tierra+flecha",
+      "dificultad": 4,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 8,
+            "y": 4,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 7,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "Agua junto al barro y cobertura frágil junto a la charca: puedes preparar el enemigo o completar la cobertura con tu muro.",
+        "coste": "La caja no cubre todos los ángulos. La tinaja no reemplaza el control del segundo enemigo.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##......A..##",
+        "##.........##",
+        "##.........##",
+        "##..~~.....##",
+        "##..~~..##.##",
+        "##......##.##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd17.txt"
+    },
+    {
+      "id": "gd18",
+      "titulo": "Examen de tres páginas",
+      "objetivo": "suelo",
+      "terreno": "embudo",
+      "enemigos": [
+        {
+          "tipo": "limo",
+          "x": 5,
+          "y": 2,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        },
+        {
+          "tipo": "goblin_coraza",
+          "x": 7,
+          "y": 2,
+          "claves": {
+            "coraza": "barro"
+          }
+        },
+        {
+          "tipo": "A",
+          "x": 9,
+          "y": 3,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "jarron",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Qué preparo antes de entrar y qué conservo para cuando se junten?",
+      "receta": "tierra + suelo + flecha; agua + flecha + raido; tierra + linea_x",
+      "razon": "El corredor permite control, el grupo premia área y los dos materiales impiden una única página elemental.",
+      "atajo": "Resolver con agua y tierra + flecha es válido. Comprobar si suelo y pulso ofrecen otra preparación legible y divertida.",
+      "criterio": "Usar control del paso y un impacto múltiple, manteniendo una ruta seca de salida.",
+      "necesita": "agua+tierra+flecha",
+      "dificultad": 5,
+      "kit": "demo",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 6,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "geoda",
+            "x": 9,
+            "y": 4,
+            "claves": {}
+          }
+        ],
+        "uso": "Agua preparada junto a ambas defensas y geoda junto al tirador permiten decidir qué amenaza resolver con el escenario y cuál con tus páginas.",
+        "coste": "Ambos apoyos son de un uso; gastarlos juntos puede dejarte sin recurso para una segunda ventana.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.......A.##",
+        "##.........##",
+        "#####...#####",
+        "#####...#####",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd18.txt"
+    },
+    {
+      "id": "gd19",
+      "titulo": "Tiro por el lateral",
+      "objetivo": "rebote",
+      "terreno": "tabique_izquierdo",
+      "enemigos": [
+        {
+          "tipo": "limo",
+          "x": 4,
+          "y": 2,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        },
+        {
+          "tipo": "A",
+          "x": 9,
+          "y": 3,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Me expongo para abrir ángulo o uso la pared lateral?",
+      "receta": "agua + flecha + flecha + rebote desde el lateral del tabique",
+      "razon": "El objetivo está tapado desde el eje de entrada. La pared lateral deja ensayar un tiro con una reflexión.",
+      "atajo": "Buscar no atraviesa paredes. Comprobar la trayectoria real del rebote y su alcance antes de aceptar.",
+      "criterio": "Un tiro reflejado alcanza la brasa desde cobertura y cuesta menos exposición que rodear.",
+      "necesita": "agua+flecha",
+      "dificultad": 3,
+      "kit": "proto_bosques",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 3,
+            "y": 2,
+            "claves": {}
+          },
+          {
+            "tipo": "barril",
+            "x": 8,
+            "y": 4,
+            "claves": {
+              "tam": "pequeno"
+            }
+          }
+        ],
+        "uso": "Tras el tabique hay un recipiente al que puedes llegar con un rebote: el impacto libera agua junto a la brasa. El barril propone un desvío explosivo.",
+        "coste": "La tinaja también se puede romper rodeando. La pólvora cuesta tiempo y tiene fuego amigo; el rebote debe conservar alcance suficiente.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.......A.##",
+        "##.###.....##",
+        "##.###.....##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd19.txt"
+    },
+    {
+      "id": "gd20",
+      "titulo": "La esquina del chamán",
+      "objetivo": "rebote",
+      "terreno": "tabique_derecho",
+      "enemigos": [
+        {
+          "tipo": "chaman",
+          "x": 8,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "W",
+          "x": 4,
+          "y": 4,
+          "claves": {}
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "jarron",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Interrumpo desde el ángulo protegido o rodeo al guardia?",
+      "receta": "fuego + flecha + flecha + rebote hacia la pared norte",
+      "razon": "El tabique separa al chamán del eje de entrada. El guerrero mantiene la presión mientras se busca la reflexión.",
+      "atajo": "El chamán se mueve: si sale del refugio antes de dibujar, el encuentro deja de examinar rebote.",
+      "criterio": "Interrumpir un ritual con un proyectil reflejado, con línea directa obstruida.",
+      "necesita": "fuego+flecha",
+      "dificultad": 4,
+      "kit": "proto_bosques",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "brasero",
+            "x": 9,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 6,
+            "y": 7,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "Un brasero tras la esquina ofrece un segundo blanco de rebote; la caja permite preparar el tiro y decidir cuándo abrir el paso.",
+        "coste": "Con buscar, el brasero apagado puede atraer el fuego antes que el chamán. Encenderlo cambia la selección del objetivo.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##..W..###.##",
+        "##.....###.##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd20.txt"
+    },
+    {
+      "id": "gd21",
+      "titulo": "Dos nichos y una decisión",
+      "objetivo": "rebote",
+      "terreno": "nichos",
+      "enemigos": [
+        {
+          "tipo": "A",
+          "x": 3,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "limo",
+          "x": 9,
+          "y": 2,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Desde qué lado resuelvo el primer nicho sin abrirme al segundo?",
+      "receta": "agua + flecha + flecha + rebote al nicho derecho; fuego al arquero",
+      "razon": "Los nichos obligan a cambiar el ángulo de entrada. El rebote puede conservar una cobertura al cambiar de objetivo.",
+      "atajo": "Rodear es válido. Si el primer rebote no tiene pared alcanzable, no se arregla añadiendo enemigos.",
+      "criterio": "Alcanzar un objetivo desde el lado protegido y resolver el segundo sin quedarse encajada.",
+      "necesita": "agua+flecha",
+      "dificultad": 4,
+      "kit": "proto_bosques",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 8,
+            "y": 2,
+            "claves": {}
+          },
+          {
+            "tipo": "barril",
+            "x": 4,
+            "y": 3,
+            "claves": {
+              "tam": "pequeno"
+            }
+          }
+        ],
+        "uso": "Cada nicho ofrece una ayuda distinta: agua rompible junto a la brasa y pólvora cerca del arquero. Puedes probar un rebote al objeto en vez de al enemigo.",
+        "coste": "La explosión cercana también amenaza tu recorrido entre nichos y la tinaja solo se aprovecha una vez.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.A.......##",
+        "##.........##",
+        "#####...#####",
+        "#####...#####",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd21.txt"
+    },
+    {
+      "id": "gd22",
+      "titulo": "La caza entre columnas",
+      "objetivo": "buscar",
+      "terreno": "pilares_laterales",
+      "enemigos": [
+        {
+          "tipo": "gatopedro",
+          "x": 6,
+          "y": 3,
+          "claves": {}
+        },
+        {
+          "tipo": "limo",
+          "x": 9,
+          "y": 4,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "jarron",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Persigo al que huye o mantengo una página capaz de corregir el tiro?",
+      "receta": "agua + flecha + buscar contra la brasa; fuego + flecha + buscar al gatopedro",
+      "razon": "El gatopedro corre en tramos y permite comparar el tiro manual con el seguimiento; la brasa impide usar solo fuego.",
+      "atajo": "Buscar requiere enemigo apuntable en cono y camino físico libre; no es una bala que rodea cualquier columna.",
+      "criterio": "Conectar durante una carrera con corrección visible, sin que el proyectil atraviese la columna.",
+      "necesita": "agua+flecha",
+      "dificultad": 3,
+      "kit": "proto_bosques",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "brasero",
+            "x": 8,
+            "y": 8,
+            "claves": {
+              "ruta": "8,8+10,8",
+              "vel": 2.2
+            }
+          },
+          {
+            "tipo": "tinaja_fragil",
+            "x": 9,
+            "y": 3,
+            "claves": {}
+          }
+        ],
+        "uso": "Un brasero móvil y apagado permite probar buscar también contra un objeto encendible; el agua junto a la brasa deja otra forma de preparar al perseguidor.",
+        "coste": "El brasero puede robar un proyectil de fuego que querías dirigir al gatopedro; encendido deja de atraer buscar.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.##......##",
+        "##.##...##.##",
+        "##......##.##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd22.txt"
+    },
+    {
+      "id": "gd23",
+      "titulo": "Revelar antes de buscar",
+      "objetivo": "buscar",
+      "terreno": "isla_central",
+      "enemigos": [
+        {
+          "tipo": "asesino",
+          "x": 4,
+          "y": 3,
+          "claves": {}
+        },
+        {
+          "tipo": "limo",
+          "x": 9,
+          "y": 3,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "brasero",
+          "x": 6,
+          "y": 7,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Por qué mi proyectil no busca al asesino?",
+      "receta": "fuego + flecha para revelar; fuego + flecha + buscar durante el revelado; agua a la brasa",
+      "razon": "La invisibilidad desactiva el apuntado automático. El cambio de estado da un antes y después comprobable.",
+      "atajo": "Si se mata con la flecha que revela, no se ha enseñado buscar. Separar revelado y persecución, sin inflar vida.",
+      "criterio": "Confirmar que buscar lo ignora oculto y corrige hacia él cuando ya está revelado.",
+      "necesita": "agua+flecha",
+      "dificultad": 4,
+      "kit": "proto_bosques",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "tinaja_fragil",
+            "x": 7,
+            "y": 7,
+            "claves": {}
+          },
+          {
+            "tipo": "caja",
+            "x": 8,
+            "y": 6,
+            "claves": {
+              "botin": "nada"
+            }
+          }
+        ],
+        "uso": "Hierba cerca del asesino amplía la zona que puedes iluminar; una caja cambia el ángulo de persecución y el agua permite apagar tu fuego.",
+        "coste": "Buscar no atraviesa la caja y el agua junto al brasero puede ocultar otra vez al asesino.",
+        "marcas": [
+          [
+            4,
+            4
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##..vv.....##",
+        "##...###...##",
+        "##...###...##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd23.txt"
+    },
+    {
+      "id": "gd24",
+      "titulo": "Del rebote al seguimiento",
+      "objetivo": "rebote y buscar",
+      "terreno": "tabique_izquierdo",
+      "enemigos": [
+        {
+          "tipo": "chaman",
+          "x": 4,
+          "y": 2,
+          "claves": {}
+        },
+        {
+          "tipo": "W",
+          "x": 9,
+          "y": 4,
+          "claves": {}
+        },
+        {
+          "tipo": "limo",
+          "x": 8,
+          "y": 3,
+          "claves": {
+            "elemento": "fuego",
+            "coraza": "brasa"
+          }
+        }
+      ],
+      "ventajas": [
+        {
+          "tipo": "caja",
+          "x": 3,
+          "y": 8,
+          "claves": {}
+        }
+      ],
+      "pregunta": "¿Qué parte del tiro resuelve cada glifo?",
+      "receta": "fuego + flecha + flecha + rebote + buscar; agua + flecha a la brasa",
+      "razon": "La reflexión supera la oclusión inicial; después el seguimiento puede corregir hacia un objetivo visible en su cono.",
+      "atajo": "Buscar puede desviarlo antes de la reflexión o elegir al guerrero: es una hipótesis de combinación, no un tiro garantizado.",
+      "criterio": "Registrar el objetivo de cada tramo y conservar solo las posiciones donde ambos glifos aportan.",
+      "necesita": "agua+flecha",
+      "dificultad": 5,
+      "kit": "proto_bosques",
+      "apoyos": {
+        "piezas": [
+          {
+            "tipo": "brasero",
+            "x": 3,
+            "y": 3,
+            "claves": {}
+          },
+          {
+            "tipo": "tinaja_fragil",
+            "x": 9,
+            "y": 3,
+            "claves": {}
+          }
+        ],
+        "uso": "El brasero tras el tabique sirve de blanco visible para ensayar rebote y buscar; la tinaja añade una llegada de agua al flanco de la brasa.",
+        "coste": "Buscar puede desviarse hacia el brasero apagado: primero encenderlo es una elección, no un requisito para limpiar.",
+        "marcas": [],
+        "opcional": true
+      },
+      "filas": [
+        "#############",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.###...W.##",
+        "##.###.....##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "##.........##",
+        "............."
+      ],
+      "entrada": [
+        6,
+        10
+      ],
+      "sala": [
+        2,
+        1,
+        10,
+        9
+      ],
+      "cofre": [
+        6,
+        8
+      ],
+      "ruta_catalogo": "herramientas/generador_mapas/catalogo/gd24.txt"
+    }
+  ]
+}

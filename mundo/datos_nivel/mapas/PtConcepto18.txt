@@ -1,0 +1,29 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##########.##########
+##.....#....#......##
+##.....#....#......##
+#####.####.####.#####
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 18: Escuchar desde distintos sitios
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 10 5 modelo=reja
+; pieza pared_5 puerta 5 8 modelo=reja
+; pieza pared_10 puerta 10 8 modelo=reja
+; pieza pared_15 puerta 15 8 modelo=reja
+; pieza premio cofre 10 3 abre_si=flag.conceptos.c18.resuelto da=oro:1

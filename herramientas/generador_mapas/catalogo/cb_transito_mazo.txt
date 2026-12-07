@@ -1,0 +1,19 @@
+; catalogo cb_transito_mazo
+; titulo El paso del mazo
+; tipo paso
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; nota_playtest 6/12 Pablo (era «El eco bajo el mazo»): el pulso no le funcionó; «como zona de tránsito esquivando podría valer». Convertida en tránsito: sin pared hueca ni pulso. Sin volver a jugar.
+; diseno Generada por tools/combinar_puzles.py: Paso libre · con Mazo. El mazo barre el centro: se resuelve desde el umbral y se cruza entre golpes; no hay nada que abrir: es una zona de tránsito que se cruza esquivando.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: cruza 1:2 a 1:0
+#.#
+...
+...
+; pieza mazo mecanismo 1 1 tipo=pendulo dir=e cada=2.8

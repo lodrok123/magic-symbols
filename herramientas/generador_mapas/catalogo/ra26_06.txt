@@ -1,0 +1,21 @@
+; catalogo ra26_06
+; titulo 06 Tender suelo hasta el mazo
+; tipo paso
+; necesita tierra+suelo+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto llegada.pulsado
+; diseno Cruza la grieta y alcanza la placa del otro lado. Tierra + suelo + flecha tiende el paso desde el borde sur. Al llegar, cruza entre los golpes del mazo o asegúralo con un peso.
+; alternativa Una flecha no crea suelo. Los muros no son puentes. La placa de llegada por sí sola no elimina la grieta.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+...
+ccc
+...
+; pieza foso_galeria_vacio cuenca 0 1 celdas=0,1..2,1
+; pieza mazo mecanismo 2 0 tipo=pendulo dir=o cada=3
+; pieza llegada pulsador 0 0 modo=presencia

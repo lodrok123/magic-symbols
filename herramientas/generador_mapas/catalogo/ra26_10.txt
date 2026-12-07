@@ -1,0 +1,28 @@
+; catalogo ra26_10
+; titulo 10 Dejar que el mazo abra la cantera
+; tipo premio
+; necesita -
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; resuelto cofre.abierto
+; diseno Abre la pared de la cantera y decide qué peligro dejas activo. Empuja hacia el sur la roca que atasca el mazo: su siguiente golpe rompe el muro, pero el barrido queda activo. Alternativa: rompe el muro con pedradas y conserva el mazo bloqueado.
+; alternativa Las dos soluciones dejan estados finales distintos: la máquina liberada sigue siendo peligrosa. Poner más tierra en su recorrido no abre la cantera.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja roca s 1 | espera muro roto | max 8 | abre cofre
+; prueba solucion B: golpe tierra muro desde 4:5 | golpe tierra muro desde 4:5 | golpe tierra muro desde 4:5 | espera muro roto | max 5 | abre cofre
+; prueba nada_fuego: golpe fuego muro desde 4:5 | nunca muro roto | durante 5
+#######
+#######
+##..###
+##....#
+##...##
+##...##
+.......
+; pieza mazo mecanismo 3 3 tipo=pendulo dir=e cada=2.4
+; pieza roca roca_empujable 3 3 tam=pequena
+; pieza muro muro 4 3 golpes=3
+; pieza cofre cofre 5 3 abierto=$NIVEL.$ID.cofre da=oro:40

@@ -1,0 +1,85 @@
+############################################
+##############,..,##########################
+#############,.~,###########################
+##############,.~,##############,,,v########
+#######,#######,..,,###########..,,,,#######
+######,,########,.~.,########......,,#######
+####....#########,.~,,#######vvW...,v#######
+###,..############,~~.,,#####vvv....vv######
+###,..##.##########,,...,###vvvgggv.v#######
+###,..##.############,.~,###,ggggg.vv#######
+###,..##.##.,,########,~.,##gggggg..########
+####..##.##.,v#######,..,##gggg.gg.,########
+####..##.##.,,######,.~,##gggg,ggg,#########
+#####.......g,######,~~,#gggg#,ggg,#########
+#####.......gg#####,~~,ggggg##ggg,,#########
+#####vvggg,gggg####,~Rggggg,##ggg,,#########
+#####,vggg##.........Rggg....ggg,,##########
+#####v,ggg###.#####..gg,.....ggg############
+#####,,ggg###.##.##..g,,...vgggv############
+#####,,gg###..##.##..v,.ggWggggv############
+#####,,gg###..##.##..ggggggggg.#############
+#######ggv##..##.##..gggggvggg,#############
+#######gg,##..##.##~.vv##...ggg,############
+#######gg,,v.......~~,###..vWggg############
+######.....g.......~~,#######ggg############
+##,........gggg,#v,,..v#######ggg###########
+###........gg,,#####,~.,######gggg,##v######
+###.T...T..g,,######,.~,#######gggg,vv######
+###........,,########,~.,#######gggg,vv#####
+###...T....,#########,~~,########ggg...,####
+###........#########,,~.,########.ggg..,####
+####.......########,.~~,#########.gggg..,###
+######.....,,,,v####,~.,#########..ggg..,,##
+#######,gggg,,.v.,,,~.,########,v...gg..,,##
+########,gggg.....~~~,#########,,.......,,##
+##########gggg...~~,,##########,,v.....vv###
+##########,ggggS~~.,############,,,,,..,####
+############gggRR..##############,,,,,,#####
+############..RRg..#########################
+############.~~....#########################
+############,~~...##########################
+############,~~,############################
+############,~~,############################
+############################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-05. Nivel «BosquePiloto01», 44 × 44, algoritmo «bosque», semilla 1.
+;  7 salas, 0 puertas, 6 enemigos, 1 cofres, 6 jarrones. Escena: escenas/PruebaBosquePiloto01.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R vado de piedras · ~ río
+; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":44,"ancho":44,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":60,"arqueros":0,"aspecto_piloto":true,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":25,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.5,"enemigos_bioma":true,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":2.0,"jarrones_zona":true,"kit":"demo_inicio","lado_max":8,"lado_min":4,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosquePiloto01","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":true,"sinuosidad":45,"solo_aceptados":false,"suavizados":2,"tamano_claro":4,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"El bosque de la tarde","titulos_claros":"","v":2}
+; puzles 2>barril_muro 4>piedra_premio 6>braseros_premio
+;
+; zona 1,1..42,42 bosque mezcla=0.8 rotulo=El_bosque_de_la_tarde botin=bosque
+;
+; pieza inicio entrada 15 36
+; pieza cats2_cofre cofre 8 8 abierto=bosquepiloto01.cats2.cofre da=oro:30+pocion:1
+; pieza cats2_muro muro 8 9 golpes=2
+; pieza cats2_barril barril 8 10
+; pieza cats4_bloque bloque 16 20 material=piedra
+; pieza cats4_placa pulsador 16 18 modo=presencia peso=3
+; puzle cats4_marca cuando=cats4_placa.pulsado hace=flag.poner(bosquepiloto01.cats4.hecho)
+; pieza cats4_cofre cofre 14 23 modelo=epico aparece_si=flag.bosquepiloto01.cats4.hecho abierto=bosquepiloto01.cats4.cofre da=tabla:cofre_pequeno
+; pieza cats6_luces contador 6 27 de=4,27+8,27+6,29 modelo=totem
+; pieza cats6_premio cofre 6 28 aparece_si=flag.bosquepiloto01.cats6.hecho abierto=bosquepiloto01.cats6.cofre da=oro:40
+; puzle cats6_listo cuando=cats6_luces.todos hace=flag.poner(bosquepiloto01.cats6.hecho)
+; pieza tesoro cofre 36 32 abierto=bosquepiloto01.tesoro.cofre da=oro:60+tarro_baba:2
+; pieza enem_s1_1 limo 33 9 elemento=fuego
+; pieza enem_s3_1 limo 39 29 elemento=tierra
+; pieza enem_s3_2 limo 35 31 elemento=fuego
+; pieza jarron_s0_1 jarron 16 33 botin=zona
+; pieza jarron_s1_1 jarron 31 4 botin=zona
+; pieza jarron_s1_2 jarron 29 5 botin=zona
+; pieza jarron_s3_1 jarron 38 28 botin=zona
+; pieza jarron_s5_1 jarron 31 22 botin=zona
+; pieza jarron_s5_2 jarron 29 16 botin=zona
+; pieza rec_zona_0 zona_recolectables 15 40 bioma=bosque min=3 max=3 rebrota=90 sitios=15,40+12,40+17,40
+; pieza rec_zona_1 zona_recolectables 34 5 bioma=bosque min=4 max=8 rebrota=90 sitios=34,5+28,9+35,11+30,8+35,7+33,7+35,9+31,11
+; pieza rec_zona_3 zona_recolectables 38 32 bioma=bosque min=4 max=8 rebrota=90 sitios=38,32+33,32+35,35+37,35+39,36+33,34+36,28+33,30+33,36+39,34+37,30
+; pieza rec_zona_5 zona_recolectables 26 17 bioma=bosque min=4 max=7 rebrota=90 sitios=26,17+25,23+30,20+26,21+31,18+23,17+23,19
+; pieza fte_1 arbol 16 40 modelo=arbol_redondo
+; pieza fte_2 arbol 35 10 modelo=pino
+; pieza fte_3 arbol 33 31 modelo=pino
+; pieza fte_4 arbol 26 23 modelo=arbol_redondo

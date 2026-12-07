@@ -1,0 +1,30 @@
+; catalogo humo_y_baba
+; titulo Humo y baba
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; pide elegir entre CEGAR a los arqueros (humo) y FRENAR al guerrero (baba): los dos JARRONES CARGADOS de la sala; la GUARDIA para cruzar el tiro
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:9 a 5:8 | derrota todos | espera cofre cerrado | abre cofre desde 5:8 | max 10
+; prueba nada: vida 9999 | cruza 5:9 a 5:8 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 3 (6/12/2026, PtCombate4 · c, salas de JARRONES CARGADOS). Sala de 7 × 8 con DOS ARQUEROS de puesto (A, `puesto=si`) al fondo y un GUERRERO (W) en medio que sale a por ella. Cerca de la
+;  entrada hay dos JARRONES CARGADOS: uno de HUMO (`contenido=humo`: los enemigos a ≤ 2 casillas pierden de vista a la jugadora 4 s y van a buscarla donde la vieron) y uno de BABA (`contenido=baba`: la casilla y sus cuatro
+;  vecinas quedan pegajosas 6 s y frenan a quien las pise, también a ella). La PREGUNTA: «¿ciego a los arqueros para acercarme, o freno al que viene?». El humo lanzado a los arqueros les quita el tiro mientras
+;  dura; la baba delante del guerrero le quita la carrera (y a ti, si entras). R1 (ventaja de escenario): los dos jarrones y la COLUMNA de roca del centro (cobertura contra los arqueros). Doble filo: el humo
+;  también te oculta del guerrero solo si estás dentro, y la baba te frena a ti en el mismo suelo. Cifras: 2 arqueros (50 de vida, flecha de 12), 1 guerrero (50 de vida, golpe de 20), 2 jarrones (sin botín).
+;  El cofre (común) aparece al limpiar.
+###########
+##.A...A.##
+##.......##
+##.......##
+##...W...##
+##...#...##
+##...#...##
+##.......##
+##.......##
+...........
+; pieza ja1 jarron 3 8 contenido=humo
+; pieza ja2 jarron 7 8 contenido=baba
+; pieza vg vigia 2 1 de=2,1..8,8 flag=$NIVEL.$ID.limpio puesto=si
+; pieza cofre cofre 5 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1

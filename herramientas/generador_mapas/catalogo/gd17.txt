@@ -1,0 +1,35 @@
+; catalogo gd17
+; titulo Una cobertura para cruzar
+; tipo combate
+; necesita agua+tierra+flecha
+; validacion pendiente
+; dificultad 4
+; entrada s
+; espejo auto
+; pide línea vertical (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿En qué orden preparo cobertura, agua y tierra?
+;  Receta sugerida: tierra + linea_z; agua + flecha a la brasa; tierra + flecha al barro
+;  Geometría: Dos defensas exigen dos elementos; el arquero hace relevante construir un sitio desde el que cambiar de página.
+;  Atajo a contrastar: No cerrar la única salida con el bloque. La ruta seca rodea la charca y evita depender de nadar.
+;  Criterio: Romper ambas defensas con los elementos correctos y sin bloquear la retirada.
+;  Apoyo opcional: Agua junto al barro y cobertura frágil junto a la charca: puedes preparar el enemigo o completar la cobertura con tu muro.
+;  Coste del apoyo: La caja no cubre todos los ángulos. La tinaja no reemplaza el control del segundo enemigo.
+#############
+##.........##
+##......A..##
+##.........##
+##.........##
+##..~~.....##
+##..~~..##.##
+##......##.##
+##.........##
+##.........##
+.............
+; pieza pz2 limo 4 3 elemento=fuego coraza=brasa
+; pieza pz3 goblin_coraza 9 5 coraza=barro
+; pieza pz4 caja 3 8
+; pieza pz5 tinaja_fragil 8 4
+; pieza pz6 caja 7 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

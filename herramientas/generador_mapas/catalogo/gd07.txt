@@ -1,0 +1,34 @@
+; catalogo gd07
+; titulo El embudo de vuelta
+; tipo combate
+; necesita tierra+flecha
+; validacion pendiente
+; dificultad 2
+; entrada s
+; espejo auto
+; pide suelo (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Dónde preparo el suelo para que los dos tengan que pisarlo?
+;  Receta sugerida: tierra + suelo + flecha al corredor desde la antesala; tierra + flecha a la coraza
+;  Geometría: El embudo deja una ruta central. La capa nace desde los pies y se prepara antes de retroceder.
+;  Atajo a contrastar: Disparar desde fuera de la sala puede trivializarla; medir desde la primera detección.
+;  Criterio: Ambos perseguidores pisan el tramo y se abre tiempo para cambiar de página.
+;  Apoyo opcional: Las dos cajas encauzan el centro: puedes preparar tierra y suelo ahí, o romper una caja para abrir otra ruta.
+;  Coste del apoyo: El mismo embudo estrecha tu retirada; romperlo sacrifica el lugar que preparaste para la trampa.
+#############
+##.........##
+##.....W...##
+##.........##
+##.........##
+#####...#####
+#####.v.#####
+##....v....##
+##.........##
+##.........##
+.............
+; pieza pz1 goblin_coraza 5 2 coraza=barro
+; pieza pz3 barril 9 8
+; pieza pz4 caja 5 7 botin=nada
+; pieza pz5 caja 7 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

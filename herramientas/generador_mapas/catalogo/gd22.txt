@@ -1,0 +1,35 @@
+; catalogo gd22
+; titulo La caza entre columnas
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide buscar (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: proto_bosques. ¿Persigo al que huye o mantengo una página capaz de corregir el tiro?
+;  Receta sugerida: agua + flecha + buscar contra la brasa; fuego + flecha + buscar al gatopedro
+;  Geometría: El gatopedro corre en tramos y permite comparar el tiro manual con el seguimiento; la brasa impide usar solo fuego.
+;  Atajo a contrastar: Buscar requiere enemigo apuntable en cono y camino físico libre; no es una bala que rodea cualquier columna.
+;  Criterio: Conectar durante una carrera con corrección visible, sin que el proyectil atraviese la columna.
+;  Apoyo opcional: Un brasero móvil y apagado permite probar buscar también contra un objeto encendible; el agua junto a la brasa deja otra forma de preparar al perseguidor.
+;  Coste del apoyo: El brasero puede robar un proyectil de fuego que querías dirigir al gatopedro; encendido deja de atraer buscar.
+#############
+##.........##
+##.........##
+##.........##
+##.........##
+##.##......##
+##.##...##.##
+##......##.##
+##.........##
+##.........##
+.............
+; pieza pz1 gatopedro 6 3
+; pieza pz2 limo 9 4 elemento=fuego coraza=brasa
+; pieza pz3 jarron 3 8
+; pieza pz4 brasero 8 8 ruta=8,8+10,8 vel=2.2
+; pieza pz5 tinaja_fragil 9 3
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

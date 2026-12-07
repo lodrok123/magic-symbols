@@ -45,8 +45,43 @@ uniform float capa_normal_suave = 1.25;                   // Top Layer Normal So
 // Del juego (no del pack):
 uniform float u_por_metro = 0.575;       // escala de las piezas (4 m = una casilla de 2,3 u): la capa se mide en centímetros del pack
 uniform float ao_en_luz = 0.35;          // cuánto oscurece la oclusión también la luz directa (en Unreal solo la indirecta; aquí el ambiente es plano y sin esto no se nota)
+uniform float desaturacion = 0.0;       // 7/12/2026 (Pablo, opción A): quita color a la base antes del tinte; lo usa la madera (MI_Wall_Wood)
 uniform float alfa_min = 0.12;
 uniform float margen = 0.5;
+
+// --- 7/12/2026: LAS LOSAS DEL SUELO DEL JUEGO (presentacion/ruinas_completas_3d.gd las encienden con `suelo_juego = 1`; muros y demás piezas, apagado) ---
+// Pablo: «Sí, empieza» (revisión de mejoras de las ruinas, MS de los estados del suelo y de la variación continua).
+// 1) ESTADOS: la losa tapaba el suelo pintado y con él el mojado, el quemado y el helado. Aquí se lee la MISMA imagen de estado del juego
+//    (`estado_juego`, R quemada · G mojada · B helada, un píxel por casilla) con el mismo contorno cortado por ruido que el suelo pintado.
+// 2) VARIACIÓN CONTINUA: suciedad y musgo en manchas de mundo que cruzan varias losas (antes, 7/12 por la mañana, una variante por losa entera:
+//    se leían cuadrados), y `suelo_marcas` (R = junto al muro: más musgo y suciedad · G = paso por puertas y pasillos: piedra gastada, más clara y lisa).
+uniform float suelo_juego = 0.0;
+uniform sampler2D estado_juego : hint_default_black, filter_linear, repeat_disable;
+uniform sampler2D suelo_campo : hint_default_white, filter_linear, repeat_enable;      // el ruido del suelo pintado (`campo`)
+uniform sampler2D suelo_marcas : hint_default_black, filter_linear, repeat_disable;
+uniform float celda = 2.3;
+uniform float lado = 64.0;
+uniform float estado_ruido_borde = 0.18;     // el `ruido` del suelo pintado: cuánto se tuerce la lectura de la casilla
+uniform float estado_ruido = 0.6;
+uniform float estado_filo = 0.06;
+uniform vec3 carbon_mult = vec3(0.10, 0.09, 0.085);
+uniform vec3 chamusco_mult = vec3(0.50, 0.38, 0.27);
+uniform vec3 color_ceniza_gris : source_color = vec3(0.50, 0.49, 0.47);
+uniform float quemado_losa = 0.75;
+uniform vec3 tinte_mojado = vec3(0.62, 0.66, 0.78);
+uniform float filo_mojado = 0.14;
+uniform float rug_mojado = 0.18;
+uniform float espec_mojado = 0.6;
+uniform vec3 color_escarcha : source_color = vec3(0.84, 0.94, 0.98);
+uniform float rug_hielo = 0.12;
+uniform float espec_hielo = 0.7;
+uniform float var_escala = 1.0;              // frecuencia de las manchas de suciedad y musgo (más = manchas más pequeñas)
+uniform vec3 sucio_tinte = vec3(0.84, 0.74, 0.60);
+uniform float sucio_fuerza = 0.7;
+uniform float musgo_fuerza = 0.6;      // poco y claro: el musgo oscuro se confundía con lo quemado
+uniform vec3 musgo_tinte = vec3(1.05, 1.18, 0.88);
+uniform vec3 gastado_tinte = vec3(1.10, 1.07, 1.02);
+uniform float gastado_fuerza = 0.6;
 
 varying vec3 pos_mundo;
 varying vec3 n_geo;
@@ -63,7 +98,8 @@ vec3 desempaquetar(vec2 rg) {
 
 void fragment() {
 	// --- BASE ---
-	vec3 base = texture(tex_color, UV).rgb * tinte;
+	vec3 base = texture(tex_color, UV).rgb;
+	base = mix(base, vec3(dot(base, vec3(0.3, 0.59, 0.11))), desaturacion) * tinte;
 	vec3 aors = texture(tex_aors, UV).rgb;
 	vec3 nt = desempaquetar(texture(tex_normal, UV).rg);
 	vec3 n_base_t = normalize(mix(nt, vec3(0.0, 0.0, 1.0), normal_plana));                 // FlattenNormal
@@ -100,6 +136,53 @@ void fragment() {
 	METALLIC = 0.0;
 	AO = mix(ao_base, 1.0, alfa);
 	AO_LIGHT_AFFECT = ao_en_luz;
+
+	// --- 7/12: losas del suelo del juego (ver arriba) ---
+	if (suelo_juego > 0.5) {
+		// casillas, como el suelo pintado. La posición se saca de la vista (no de `pos_mundo`): en un MultiMesh esa no lleva la de cada losa
+		vec2 c = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz / celda;
+		vec3 col = ALBEDO;
+		float rug = ROUGHNESS;
+		float esp = SPECULAR;
+		// variación continua: dos ruidos de mundo (grueso + fino) para que el borde de cada mancha sea irregular y cruce las juntas
+		vec2 qv = c / lado * var_escala;
+		float n_s = texture(suelo_campo, qv + vec2(0.13, 0.71)).r * 0.6 + texture(suelo_campo, c / lado * 4.1 + vec2(0.57, 0.29)).g * 0.4;
+		float n_m = texture(suelo_campo, qv + vec2(0.83, 0.37)).g * 0.6 + texture(suelo_campo, c / lado * 4.7 + vec2(0.21, 0.91)).b * 0.4;
+		vec2 marcas = texture(suelo_marcas, c / lado).rg;
+		float sucio = smoothstep(0.52, 0.66, n_s + marcas.r * 0.22) * (1.0 - marcas.g * 0.7);
+		float musgo = smoothstep(0.55, 0.70, n_m + marcas.r * 0.28) * (1.0 - marcas.g);
+		col = mix(col, col * sucio_tinte, sucio * sucio_fuerza);
+		col = mix(col, max(capa * musgo_tinte, col * vec3(0.92, 1.0, 0.86)), musgo * musgo_fuerza);
+		rug = mix(rug, rug_capa, musgo * musgo_fuerza);
+		col = mix(col, col * gastado_tinte, marcas.g * gastado_fuerza);
+		rug = mix(rug, rug * 0.85, marcas.g * gastado_fuerza);
+		// estados del juego (la misma lectura que CODIGO_SUELO de presentacion/prueba_test2.gd, rama V4)
+		vec4 rr = texture(suelo_campo, c / lado);
+		vec2 uvm = (c + (rr.rg - 0.5) * 2.0 * estado_ruido_borde) / lado;
+		vec3 est = texture(estado_juego, uvm).rgb;
+		float nq = texture(suelo_campo, c / lado * 2.3).r * 0.55 + texture(suelo_campo, c / lado * 5.7 + vec2(0.37, 0.11)).g * 0.45;
+		float nm = texture(suelo_campo, c / lado * 2.9 + vec2(0.52, 0.23)).g * 0.55 + texture(suelo_campo, c / lado * 6.3 + vec2(0.11, 0.71)).r * 0.45;
+		float nh = texture(suelo_campo, c / lado * 3.3 + vec2(0.81, 0.47)).r * 0.55 + texture(suelo_campo, c / lado * 7.1 + vec2(0.29, 0.93)).g * 0.45;
+		float fq = est.r + (nq - 0.5) * estado_ruido;
+		float q = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, fq) * quemado_losa;
+		float dentro = smoothstep(0.5 + estado_filo, 0.5 + estado_filo + 0.22, fq);
+		float mancha = smoothstep(0.46, 0.64, texture(suelo_campo, c / lado * 9.0).b * 0.5 + texture(suelo_campo, c / lado * 15.0 + vec2(0.2, 0.6)).g * 0.5);
+		vec3 quemado = mix(col * chamusco_mult, mix(col * carbon_mult, color_ceniza_gris * (0.8 + 0.4 * rr.a), mancha), dentro);
+		col = mix(col, quemado, q);
+		float fm = est.g + (nm - 0.5) * estado_ruido;
+		float mo = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, fm);
+		float filo_m = mo * (1.0 - smoothstep(0.5 + estado_filo, 0.5 + estado_filo + 0.2, fm));
+		col = mix(col, col * tinte_mojado, mo);
+		col *= 1.0 - filo_mojado * filo_m;
+		float fh = est.b + (nh - 0.5) * estado_ruido;
+		float he = smoothstep(0.5 - estado_filo, 0.5 + estado_filo, fh);
+		col = mix(col, mix(col * vec3(0.8, 0.95, 1.05), color_escarcha * (0.9 + 0.2 * rr.a), 0.7), he);
+		rug = mix(mix(rug, rug_mojado, mo), rug_hielo, he);
+		esp = max(esp, max(mo * espec_mojado, he * espec_hielo));
+		ALBEDO = col;
+		ROUGHNESS = rug;
+		SPECULAR = esp;
+	}
 
 	// --- del juego: círculo de transparencia alrededor de la jugadora (igual que Ocluso3D) ---
 	if (oc_jugador.w > 0.0 && !IN_SHADOW_PASS) {

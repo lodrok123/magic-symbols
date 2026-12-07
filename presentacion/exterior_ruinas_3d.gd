@@ -12,7 +12,7 @@ extends RefCounted
 ## alumbran. Si la textura no está en esta máquina, un verde musgo liso.
 const HierbaTerreno = preload("res://presentacion/hierba_terreno.gd")
 const SUELO: Color = Color(0.20, 0.23, 0.15)
-const TINTE_TEXTURA: Color = Color(0.42, 0.46, 0.36)
+const TINTE_TEXTURA: Color = Color(0.58, 0.62, 0.46)     # 7/12 (Pablo: «1 a 6», punto 5: «verde oscuro liso»): antes (0,42; 0,46; 0,36)
 const CASILLAS_POR_REPETICION: float = 2.0
 
 
@@ -43,16 +43,16 @@ const PLANTAS: Array = [
 	["pn_meadows_grass2", 2.0, 0.5, 0.8],
 	["pn_mountains_fern1", 2.5, 0.6, 0.9],
 	["pn_mountains_fern2", 2.0, 0.6, 0.9],
-	["pn_fantasyforest_deadleaves1", 2.0, 0.8, 1.1],
-	["pn_fantasyforest_deadleaves2", 2.0, 0.8, 1.1],
-	["pn_mountains_pebble1", 0.8, 0.7, 1.0],
-	["pn_mountains_pebble2", 0.8, 0.7, 1.0],
+	["pn_fantasyforest_deadleaves1", 3.0, 0.8, 1.2],
+	["pn_fantasyforest_deadleaves2", 3.0, 0.8, 1.2],
+	["pn_mountains_pebble1", 2.0, 0.7, 1.2],
+	["pn_mountains_pebble2", 2.0, 0.7, 1.2],
 ]
 const MANCHA: float = 3.0           ## casillas: tamaño de las manchas de vegetación
 const UMBRAL: float = 0.22          ## por debajo de este ruido, solo el mínimo
-const MINIMO: float = 1.2           ## plantas por casilla en cualquier sitio del exterior (que no queden calvas)
-const POR_CASILLA: float = 5.0      ## plantas por casilla en el corazón de una mancha
-const TOPE: int = 30000             ## plantas como mucho en el mapa (RuinasGlifos, el mapa más grande, pide ~15 000)
+const MINIMO: float = 3.0           ## plantas por casilla en cualquier sitio del exterior (que no queden calvas)
+const POR_CASILLA: float = 9.0      ## plantas por casilla en el corazón de una mancha
+const TOPE: int = 45000             ## plantas como mucho en el mapa (RuinasGlifos pedía ~15 000; con la densidad del 7/12, unas 35 000)
 const HUNDIR: float = 0.03          ## u que se hunde cada planta (que no flote sobre el suelo)
 
 

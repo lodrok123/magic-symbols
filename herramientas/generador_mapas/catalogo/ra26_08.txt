@@ -1,0 +1,36 @@
+; catalogo ra26_08
+; titulo 08 Cerrar el ramal de descarga
+; tipo premio
+; necesita agua+fuego+raido
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 4
+; espejo no
+; entrada s
+; resuelto cofre.abierto
+; diseno Completa el ramal bueno y aísla el que descarga el circuito. Moja el nexo del ramal principal, seca el lateral y emite fuego + pulso desde la veta inicial. Dos pulsos en la página amplían el alcance; acercarte por la veta es otra posibilidad. El receptor bueno acciona la reja solo si el ramal de descarga está aislado.
+; alternativa El pulso lanzado desde cerca sigue necesitando el enlace mojado y el ramal aislado. Esperar a que se seque el nexo lateral es una alternativa lenta admitida: evita secarlo activamente con fuego, aunque el receptor sigue pidiendo un pulso de fuego.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: cruza 3:8 a 3:7 | golpe agua enlace desde 4:5 | golpe fuego ramal desde 5:5 | golpe fuego 2:6 con raido+raido desde 2:6 | espera rj abierta | max 6 | abre cofre
+; prueba nada_enlace_seco: cruza 3:8 a 3:7 | golpe fuego ramal desde 5:5 | golpe fuego 2:6 con raido+raido desde 2:6 | nunca rj abierta | durante 5
+###########
+###########
+##.....#..#
+##.....#.##
+##.......##
+##.......##
+##.......##
+###.#######
+###.#######
+; pieza inicio pulsador 3 7 modo=presencia
+; pieza principal veta 2 6 celdas=2,6..3,6+5,6..8,6+6,5+6,3
+; pieza enlace nexo 4 6 
+; pieza ramal nexo 6 4 
+; pieza bueno receptor 8 5 elemento=fuego
+; pieza malo receptor 6 2 elemento=fuego rearme=3
+; pieza rj puerta 8 3 modelo=reja
+; pieza cofre cofre 9 2 abre_si=rj.abierta abierto=$NIVEL.$ID.cofre da=oro:40
+; puzle carga_inicial cuando=inicio.pulsado hace=ramal.mojar
+; puzle abre cuando=bueno.activado si=enlace.conduce+ramal.corta hace=rj.abrir
+; puzle descarga cuando=malo.activado si=ramal.conduce hace=rj.cerrar

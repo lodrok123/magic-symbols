@@ -47,6 +47,18 @@ const LOSAS_PACK: Array = ["ss_floor_4x4_topface_01", "ss_floor_4x4_topface_02",
 const LOSAS_PACK_CUARTO: Array = ["ss_floor_2x2_01_topface", "ss_floor_2x2_02_topface", "ss_floor_2x2_03_topface"]
 const ALTO_LOSA_PACK: float = 0.008     ## u por encima del suelo pintado (más los 0,004 de `_losas_por_lotes`)
 const TROZO_LOTE: int = 20             ## casillas de lado de cada trozo del mapa con su propio MultiMesh de losas (pocas losas: trozos grandes, pocos lotes)
+## 7/12/2026 (Pablo: «más variedad de suelo» y, tras la revisión de mejoras, «Sí, empieza»): las losas del pack del SUELO (las de casilla, las de cuarto bajo
+## los muros y la del agujero) llevan UN material propio por maqueta: el maestro del pack (MI_Floors) con `suelo_juego = 1` (piedra_stylescape.gdshader).
+## Así la losa pinta encima los ESTADOS del juego (mojado, quemado, helado: antes los tapaba) y una variación CONTINUA de suciedad y musgo en manchas
+## que cruzan varias losas (antes, una variante de material por losa entera: se leían cuadrados), más `marcas` (R junto al muro, G paso por puertas).
+## Las demás piezas del pack (muros, pilares…) no cambian.
+const MATERIAL_LOSAS: String = "res://arte/stylescape/materiales/MI_Floors.tres"
+## Marcas del suelo: R = musgo y suciedad junto al muro (por distancia 1, 2), G = piedra gastada en las puertas y a su alrededor, y en los pasillos.
+## Zonas del dibujo de las losas: `tam` casillas por zona de ruido, `suelta` = proporción de losas de otro dibujo dentro de una zona.
+const ZONAS_LOSA: Dictionary = {"tam": 5.0, "suelta": 0.12}
+const MARCAS: Dictionary ={"muro1": 1.0, "muro2": 0.45, "puerta": 1.0, "junto_puerta": 0.6, "pasillo": 0.45}
+## 7/12: en las ruinas de INTERIOR también falta alguna losa: asoma TIERRA (tipo 2 del suelo pintado), no hierba. Menos que fuera, nunca junto a lo del puzle ni en las puertas.
+const PARCHES_INTERIOR: Dictionary = {"umbral": 0.94, "peso_ruina": 0.30, "borde1": 0.08}
 const ESCOMBRO: Array = ["ss_rubble_01", "ss_rubble_02", "ss_stone_01", "ss_stone_02", "ss_stone_03", "ss_edge_stones_01_half_01", "ss_edge_stones_01_half_02"]
 
 ## --- EL VESTIDO ---
@@ -107,7 +119,13 @@ static func planificar(m: Node) -> void:
 			umbral = 2.0                              # marcadores, braseros, enemigos: sobre losa entera
 		if _es_puerta(m, c):
 			umbral = 2.0
-		if ruido > umbral and not m._interior():      # 2/12: en las ruinas de interior no falta ninguna losa (no hay hierba que asome)
+		if m._interior():
+			# 7/12: en interior faltan menos losas y por ellas asoma tierra (antes, 2/12, no faltaba ninguna)
+			if umbral < 1.5:
+				umbral = float(PARCHES_INTERIOR["umbral"]) - ruina * float(PARCHES_INTERIOR["peso_ruina"]) - (float(PARCHES_INTERIOR["borde1"]) if d <= 1 else 0.0)
+				if l2 == "g":
+					umbral = 2.0
+		if ruido > umbral:      # 2/12: en las ruinas de interior no falta ninguna losa (no hay hierba que asome)
 			sin_losa[c] = true
 	# 2) el tipo que pinta el shader y las piezas sueltas
 	for c in enlosable:
@@ -115,7 +133,7 @@ static func planificar(m: Node) -> void:
 		var r: float = float(h % 10000) / 10000.0
 		if sin_losa.has(c):
 			# la hierba asoma (el suelo pintado es hierba aquí, también en la sala del tesoro); si está rodeada de losas, a veces una losa con agujero encima (la hierba sale por el agujero)
-			m._rc_tipo[c] = 0
+			m._rc_tipo[c] = 2 if m._interior() else 0      # 7/12: en interior, tierra
 			var vecinas: int = 0
 			for dv in DIRS4:
 				if enlosable.has(c + dv) and not sin_losa.has(c + dv):
@@ -127,7 +145,12 @@ static func planificar(m: Node) -> void:
 		m._rc_tipo[c] = 3
 		m._rc_enlosada[c] = true
 		if SUELO_PACK:
-			m._rc_piezas.append([LOSAS_PACK[(h >> 5) % LOSAS_PACK.size()], c, 90.0 * float((h >> 9) % 4), ALTO_LOSA_PACK])
+			# 7/12: el dibujo de la losa (3 del pack: losas grandes, cuadrícula pequeña…) por ZONAS de ruido, no al azar por casilla (se leía un damero),
+			# con alguna suelta (`ZONAS_LOSA["suelta"]`)
+			var i_losa: int = clampi(int(smoothstep(0.2, 0.8, m._vruido(Vector2(c) / float(ZONAS_LOSA["tam"]), sal + 41)) * float(LOSAS_PACK.size())), 0, LOSAS_PACK.size() - 1)
+			if float((h >> 15) % 100) < 100.0 * float(ZONAS_LOSA["suelta"]):
+				i_losa = (h >> 5) % LOSAS_PACK.size()
+			m._rc_piezas.append([LOSAS_PACK[i_losa], c, 90.0 * float((h >> 9) % 4), ALTO_LOSA_PACK])
 	# 3) el suelo bajo los muros finos, con el MISMO criterio de `_tipo_suelo` de la maqueta pero mirando el suelo ya enlosado de las casillas vecinas: el tipo más alto de las vecinas que no son
 	# piedra; piedra solo si TODAS las vecinas de suelo son piedra. (Sin esto, junto a una puerta —`g`, tierra de siempre— el muro se quedaba sobre una mancha de tierra bajo el enlosado.)
 	for cz in range(lado):
@@ -237,6 +260,63 @@ static func _losas_por_lotes(m: Node, S: float, y: float, cuentas: Dictionary) -
 	return lotes
 
 
+static func _es_losa_suelo(id: String) -> bool:
+	return LOSAS_PACK.has(id) or LOSAS_PACK_CUARTO.has(id) or LOSA_AGUJERO.has(id)
+
+
+## 7/12: el material de las losas del suelo de la maqueta `m` (se crea una vez y se guarda en `m._mat_losas`; la maqueta le sube el estado del juego
+## en `_subir_estado_juego`, como al suelo pintado).
+static func material_losas(m: Node, S: float) -> ShaderMaterial:
+	if m._mat_losas != null:
+		return m._mat_losas
+	if not ResourceLoader.exists(MATERIAL_LOSAS):
+		return null
+	var mat: ShaderMaterial = (load(MATERIAL_LOSAS) as ShaderMaterial).duplicate() as ShaderMaterial
+	mat.set_shader_parameter("suelo_juego", 1.0)
+	mat.set_shader_parameter("celda", S)
+	mat.set_shader_parameter("lado", float(m._lado))
+	if m._img_campo != null:
+		mat.set_shader_parameter("suelo_campo", ImageTexture.create_from_image(m._img_campo))
+	if m._mat_suelo != null:
+		var rb = m._mat_suelo.get_shader_parameter("ruido")
+		if rb != null:
+			mat.set_shader_parameter("estado_ruido_borde", float(rb))
+	mat.set_shader_parameter("suelo_marcas", ImageTexture.create_from_image(_imagen_marcas(m)))
+	mat.set_shader_parameter("estado_juego", Mundo3D.textura_estados())
+	m._mat_losas = mat
+	return mat
+
+
+## R = cerca del muro (musgo y suciedad), G = paso (piedra gastada): puertas, su alrededor y los pasillos. Un píxel por casilla (el shader lo lee con filtro).
+static func _imagen_marcas(m: Node) -> Image:
+	var lado: int = int(m._lado)
+	var img := Image.create_empty(lado, lado, false, Image.FORMAT_RGBA8)
+	var dist: Dictionary = _distancias(m, lado)
+	for cz in range(lado):
+		for cx in range(lado):
+			var c := Vector2i(cx, cz)
+			var d: int = int(dist.get(c, 9))
+			var r: float = float(MARCAS["muro1"]) if d == 1 else (float(MARCAS["muro2"]) if d == 2 else 0.0)
+			var g: float = float(MARCAS["pasillo"]) if m._letra(c) == "g" else 0.0
+			img.set_pixel(cx, cz, Color(r, g, 0.0, 1.0))
+	for cz in range(lado):
+		for cx in range(lado):
+			var c2 := Vector2i(cx, cz)
+			if not _es_puerta(m, c2):
+				continue
+			for dz in range(-2, 3):
+				for dx in range(-2, 3):
+					var q: Vector2i = c2 + Vector2i(dx, dz)
+					if q.x < 0 or q.y < 0 or q.x >= lado or q.y >= lado:
+						continue
+					var k: float = float(MARCAS["puerta"]) if dx == 0 and dz == 0 else (float(MARCAS["junto_puerta"]) * (1.0 - 0.3 * float(maxi(absi(dx), absi(dz)) - 1)))
+					var px: Color = img.get_pixel(q.x, q.y)
+					px.g = maxf(px.g, k)
+					px.r *= 0.5
+					img.set_pixel(q.x, q.y, px)
+	return img
+
+
 ## MultiMesh de las mallas de una pieza `ss_*` (con el material del juego, `Ocluso3D`, como las piezas puestas con `_poner_escena`), por trozos del mapa.
 static func _lote_de_escena(m: Node, id: String, copias: Array, S: float) -> int:
 	var ruta: String = RUTA + id + ".tscn"
@@ -258,6 +338,13 @@ static func _lote_de_escena(m: Node, id: String, copias: Array, S: float) -> int
 	for parte in partes:
 		var malla: Mesh = (parte[0] as Mesh).duplicate() as Mesh      # propia: así los materiales convertidos no tocan los de la pieza original
 		var mat_nodo: Material = parte[2] as Material
+		if _es_losa_suelo(id):
+			# 7/12: el material del suelo del juego (estados + variación continua), uno para todas las losas de la maqueta
+			var mat_l: ShaderMaterial = material_losas(m, S)
+			if mat_l != null:
+				for i in range(malla.get_surface_count()):
+					malla.surface_set_material(i, mat_l)
+				mat_nodo = null
 		if m.transparencia_jugador:
 			for i in range(malla.get_surface_count()):
 				var sm: Material = malla.surface_get_material(i)

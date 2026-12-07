@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2"]
+[ext_resource type="Script" path="res://laboratorios/puzles_concepto/control_concepto.gd" id="3"]
+
+[node name="PruebaPtConcepto02" type="Node3D"]
+script = ExtResource("1")
+nivel = "PtConcepto02"
+estilo = "ruinas"
+zona_luz = "ruinas"
+kit = "demo"
+agua_fisica = true
+agua_corre = true
+fuego_nuevo = true
+usar_escena = false
+camara_por_sala = true
+precalentar_al_inicio = false
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2")
+
+[node name="Concepto" type="Node3D" parent="."]
+script = ExtResource("3")
+numero = 2

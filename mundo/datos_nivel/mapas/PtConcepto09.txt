@@ -1,0 +1,30 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##########.##########
+##.................##
+##.................##
+##.................##
+##.......###.......##
+##.......###.......##
+##.......###.......##
+##.................##
+##.................##
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 9: El refugio de dos caras
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 10 5 modelo=reja
+; pieza este trampa_flechas 1 8 mira=e cada=1 alcance=18 elemento=ninguno
+; pieza norte trampa_flechas 14 17 mira=n cada=1 alcance=13 elemento=ninguno
+; pieza pa pulsador 6 7 modo=presencia
+; pieza pb pulsador 16 12 modo=presencia
+; pieza premio cofre 10 3 abre_si=flag.conceptos.c9.resuelto da=oro:1

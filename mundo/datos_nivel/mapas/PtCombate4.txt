@@ -1,0 +1,76 @@
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#################################################
+#####.............###############################
+#####.............##..###########################
+#####.###########.##..###########################
+#####.##.......##.##..###########################
+#####.##.W.....##.##..###########################
+#####.##.......##.##g############################
+#####.##.......##.#............##################
+#####.##.......##.#.#############################
+#####.##.......##.#.##.......####################
+#####.............g.##.W.W.W.####################
+#####.............#.##.......####################
+#####.............#.##.......####################
+#####.............#.####vvv######################
+##########g########.##.......####################
+#####............##.##.......####################
+################.##.##.......####################
+#######.A...A.##.##.##.......####################
+#######.......##.##............##################
+#######.......##.#######g########################
+#######...W...##.##...........###################
+#######...#...##.##...........###################
+#######...#...##.##...........###################
+#######.......##.##...........###################
+#######.......##.##...........###################
+#####............##.....S.....###################
+###################...........###################
+###################...........###################
+###################...........###################
+###################...........###################
+#############.....g...........###################
+#################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-06. Nivel «PtCombate4», 49 × 38, algoritmo «pagina», semilla 3.
+;  6 salas, 5 puertas, 7 enemigos, 0 cofres, 1 jarrones. Escena: escenas/PruebaPtCombate4.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":38,"ancho":49,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":13,"lado_min":11,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":6,"nombre":"PtCombate4","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano":"auto","tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 2>jarra_de_resina 3>agua_en_tinajas 4>humo_y_baba
+;
+; zona 1,1..47,36 cueva mezcla=0.8 rotulo=PtCombate4
+;
+; camara 19,26..29,36
+; camara 13,36..17,36
+; camara 19,13..30,24
+; camara 5,7..17,19
+; camara 5,21..16,31
+; camara 20,8..21,11
+;
+; pieza inicio entrada 24 31
+; pieza cat1_ja1 jarron 23 22 contenido=resina
+; pieza cat1_ja2 jarron 27 22 contenido=resina
+; pieza cat1_vg vigia 22 15 de=22,15..28,23 flag=ptcombate4.cat1.limpio
+; pieza cat1_cofre cofre 25 23 aparece_si=flag.ptcombate4.cat1.limpio abierto=ptcombate4.cat1.cofre da=oro:60+tonico_tinta:1
+; pieza cat2_k1 goblin_coraza 13 11 coraza=brasa
+; pieza cat2_ja1 jarron 9 13 contenido=agua
+; pieza cat2_ja2 jarron 13 13 contenido=agua
+; pieza cat2_ja3 jarron 11 12 contenido=agua
+; pieza cat2_atr atril 8 15 permite=fuego,tierra sala=8,10..14,15 hasta=ptcombate4.cat2.limpio
+; pieza cat2_vg vigia 8 10 de=8,10..14,15 flag=ptcombate4.cat2.limpio
+; pieza cat2_cofre cofre 11 15 aparece_si=flag.ptcombate4.cat2.limpio abierto=ptcombate4.cat2.cofre da=oro:50+pocion:1
+; pieza cat3_ja1 jarron 8 30 contenido=humo
+; pieza cat3_ja2 jarron 12 30 contenido=baba
+; pieza cat3_vg vigia 7 23 de=7,23..13,30 flag=ptcombate4.cat3.limpio puesto=si
+; pieza cat3_cofre cofre 10 30 aparece_si=flag.ptcombate4.cat3.limpio abierto=ptcombate4.cat3.cofre da=oro:50+tonico_tinta:1
+; pieza jarron_1 jarron 29 26 botin=pocion
+; zona 19,13..30,24 cueva mezcla=0.5 nombre=pt_jarra_de_resina rotulo=1._La_jarra_de_resina
+; zona 5,7..17,19 cueva mezcla=0.5 nombre=pt_agua_en_tinajas rotulo=2._Agua_en_tinajas
+; zona 5,21..16,31 cueva mezcla=0.5 nombre=pt_humo_y_baba rotulo=3._Humo_y_baba

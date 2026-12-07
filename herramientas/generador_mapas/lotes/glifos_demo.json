@@ -1,0 +1,895 @@
+{
+	"lote": "glifos_demo",
+	"descripcion": "24 propuestas de combate, una sala por nivel; pendientes de playtest",
+	"comun": {},
+	"niveles": [
+		{
+			"nombre": "PtGlifos01",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd01"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd01"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos02",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd02"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd02"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos03",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd03"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd03"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos04",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd04"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd04"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos05",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd05"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd05"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos06",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd06"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd06"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos07",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd07"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd07"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos08",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd08"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd08"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos09",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd09"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd09"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos10",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd10"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd10"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos11",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd11"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd11"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos12",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd12"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd12"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos13",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd13"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd13"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos14",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd14"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd14"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos15",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd15"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd15"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos16",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd16"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd16"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos17",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd17"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd17"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos18",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd18"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd18"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos19",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd19"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd19"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos20",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd20"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd20"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos21",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd21"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd21"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos22",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd22"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd22"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos23",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd23"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd23"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtGlifos24",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"semilla": 1,
+				"lado_min": 11.0,
+				"lado_max": 14.0,
+				"ancho": 52.0,
+				"alto": 44.0,
+				"n_salas": 4.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"gd24"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 60.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"3": "gd24"
+			},
+			"anadidos": [],
+			"apariciones": []
+		}
+	]
+}

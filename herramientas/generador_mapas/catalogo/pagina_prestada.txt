@@ -1,0 +1,29 @@
+; catalogo pagina_prestada
+; titulo La página prestada
+; tipo combate
+; necesita -
+; validacion pendiente
+; dificultad 2
+; pide E en el atril (la página prestada: fuego + línea) y alinear a la procesión
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:7 a 5:6 | usa atr | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10
+; prueba nada: vida 9999 | cruza 5:7 a 5:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 5 (5/12/2026, PtCombate3 · e, salas de DEFENSA). Sala de 7 × 6 con una SANTA COMPAÑA de tres ánimas en fila que recorre la fila de arriba (`compana`, camino de lado a lado) y, delante, un ATRIL
+;  (`atril`) con la página `fuego + línea` (pagina=fuego+linea_x). La PREGUNTA: «¿La uso tal cual, o la adapto?». E junto al atril presta la página (rótulo «Página prestada: fuego + línea») hasta que se limpie la
+;  sala, se salga de ella o se muera; mientras dura, el fuego y la línea están en el libro para componer con ellos. `permite=fuego` deja lanzar SOLO fuego en esta sala (lo demás da el «no puedes» con «Aquí solo
+;  valen: fuego», antes de gastar tinta): el control en negativo. La raya de fuego atraviesa a las ánimas en fila (el haz alcanza varios cuerpos). R1 (ventaja de escenario): el BARRIL (b1) del lado, que revienta
+;  a las que pasen cerca; doble filo: también te alcanza a ti. El atril NO cuenta como ventaja de escenario. Cifras: 3 ánimas (se reponen si no caen las tres en 2,5 s: la fila alineada es lo que se premia).
+;  El cofre (común) aparece al limpiar.
+###########
+##.......##
+##.......##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza pz1 compana 3 2 animas=3 camino=3,2+8,2
+; pieza atr atril 5 5 pagina=fuego+linea_x permite=fuego sala=2,1..8,6 hasta=$NIVEL.$ID.limpio
+; pieza b1 barril 8 4
+; pieza vg vigia 2 1 de=2,1..8,6 flag=$NIVEL.$ID.limpio puesto=si
+; pieza cofre cofre 5 6 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1

@@ -1,0 +1,113 @@
+#############################################################
+#############################################################
+##############.......########################################
+##############.W...W.########################################
+##############.......########################################
+##############.......########################################
+##############.......########################################
+##############.......###............#########################
+############...........#............####.............########
+###################g####.###############.............########
+#########.......g......g.##.......######.###########.########
+#########.......########.##.......######.##.......##.########
+########################.##..~~~..######.##...A...##.########
+###########............#.##..~~~..######.##.......##.########
+######################.#.##.......######.##.......##.########
+#############......A##.#.##.......######.##~~.....##.########
+#############.......##.g............####.##~~.....##.########
+#############.......##.#............####.............########
+#############.##.##.##.#............####.............########
+#############.##.##.##.#............####.............########
+#############.......##.######g##############g################
+#############.......##.#.............#............###########
+###########............#.###########.#............###########
+###########............#.##.......##.#.######################
+###############g########.##...A...##.#.##.vvvvv.#############
+#########............###.##.zz.zz.##.#.##.vvvvv.#############
+####################.###.##.W...W.##.g.##.vvWvv.#############
+###########......A##.###.##.##.##.##.#.##.vvvvv.#############
+###########.......##.###.##.##.##.##.#.##......T#############
+###########.zz.zz.##.###.##.......##.#.##.......#############
+###########.#...#.##.###.##.......##.#............###########
+###########.......##.###.............#............###########
+###########.......##.###.............#............###########
+###########.......##.#########g#######............###########
+#########............###.............########################
+#########............###.............########################
+#########............###.............########################
+########################.............########################
+########################.............########################
+########################......S......########################
+########################.............########################
+########################.............########################
+########################.............########################
+########################.............########################
+########################.............########################
+########################.............########################
+#############################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-05. Nivel «PtCombate2», 61 × 47, algoritmo «pagina», semilla 111.
+;  10 salas, 9 puertas, 15 enemigos, 0 cofres, 1 jarrones. Escena: escenas/PruebaPtCombate2.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":47,"ancho":61,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":13,"lado_min":11,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":10,"nombre":"PtCombate2","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":111,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano":"auto","tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 1>carga_y_tirador 2>coraza_en_el_charco 3>escudos_en_la_hierba 4>verraco_entre_columnas 5>brasa_y_agua 7>manada_al_salto 8>mojados_y_debiles
+;
+; zona 1,1..59,45 cueva mezcla=0.8 rotulo=PtCombate2
+;
+; camara 24,34..36,45
+; camara 24,21..36,32
+; camara 24,7..35,19
+; camara 38,21..49,33
+; camara 11,13..22,23
+; camara 40,8..52,19
+; camara 17,10..22,10
+; camara 9,25..20,36
+; camara 12,2..22,8
+; camara 9,10..15,11
+;
+; pieza inicio entrada 30 39
+; pieza cat1_b1 barril 30 28
+; pieza cat1_vg vigia 27 23 de=27,23..33,30 flag=ptcombate2.cat1.limpio puesto=si
+; pieza cat1_cofre cofre 30 29 aparece_si=flag.ptcombate2.cat1.limpio abierto=ptcombate2.cat1.cofre da=oro:40+seta_asada:2
+; pieza cat2_c1 goblin_coraza 28 11 coraza=barro
+; pieza cat2_c2 goblin_coraza 32 11 coraza=barro
+; pieza cat2_ca1 caja 27 14
+; pieza cat2_ca2 caja 33 14
+; pieza cat2_vg vigia 27 10 de=27,10..33,15 flag=ptcombate2.cat2.limpio
+; pieza cat2_cofre cofre 30 14 aparece_si=flag.ptcombate2.cat2.limpio abierto=ptcombate2.cat2.cofre da=oro:50+esquirla_cristal:2
+; pieza cat3_e1 goblin_escudo 43 25
+; pieza cat3_e2 goblin_escudo 45 25
+; pieza cat3_b1 brasero 47 28 modelo=cueva
+; pieza cat3_vg vigia 41 24 de=41,24..47,29 flag=ptcombate2.cat3.limpio
+; pieza cat3_cofre cofre 44 28 aparece_si=flag.ptcombate2.cat3.limpio abierto=ptcombate2.cat3.cofre da=oro:45+pocion:1
+; pieza cat4_jabali verraco 16 15 mira=s vida=90 barda=piedra
+; pieza cat4_ja1 jarron 13 21
+; pieza cat4_ja2 jarron 19 21
+; pieza cat4_ja3 jarron 13 16
+; pieza cat4_vg vigia 13 15 de=13,15..19,21 flag=ptcombate2.cat4.arq puesto=si
+; puzle cat4_gana cuando=cat4_jabali.derrotado hace=flag.poner(ptcombate2.cat4.jab)
+; pieza cat4_cofre cofre 16 20 aparece_si=flag.ptcombate2.cat4.arq+flag.ptcombate2.cat4.jab abierto=ptcombate2.cat4.cofre da=oro:60+esquirla_cristal:2
+; pieza cat5_l1 limo 44 13 elemento=fuego coraza=brasa
+; pieza cat5_l2 limo 48 13 elemento=fuego coraza=brasa
+; pieza cat5_b1 barril 48 15
+; pieza cat5_vg vigia 43 11 de=43,11..49,16 flag=ptcombate2.cat5.limpio puesto=si
+; pieza cat5_cofre cofre 46 15 aparece_si=flag.ptcombate2.cat5.limpio abierto=ptcombate2.cat5.cofre da=oro:50+pocion:1
+; pieza cat6_lb1 loberno 13 28
+; pieza cat6_lb2 loberno 15 28
+; pieza cat6_barr barril 14 31
+; pieza cat6_vg vigia 11 27 de=11,27..17,33 flag=ptcombate2.cat6.limpio puesto=si
+; pieza cat6_cofre cofre 14 32 aparece_si=flag.ptcombate2.cat6.limpio abierto=ptcombate2.cat6.cofre da=oro:50+seta_asada:2
+; pieza cat7_l1 limo 17 4 elemento=agua
+; pieza cat7_b1 barril 20 6
+; pieza cat7_vg vigia 14 2 de=14,2..20,7 flag=ptcombate2.cat7.limpio debil=tierra resiste=fuego
+; pieza cat7_cofre cofre 17 6 aparece_si=flag.ptcombate2.cat7.limpio abierto=ptcombate2.cat7.cofre da=oro:50+tonico_tinta:1
+; pieza jarron_1 jarron 35 34 botin=oro
+; zona 12,1..22,8 cueva mezcla=0.5 nombre=pt_mojados_y_debiles rotulo=1._Mojados_y_débiles
+; zona 24,21..36,32 cueva mezcla=0.5 nombre=pt_carga_y_tirador rotulo=2._Carga_y_tirador_¿a_quién_primero?
+; zona 38,21..49,33 cueva mezcla=0.5 nombre=pt_escudos_en_la_hierba rotulo=3._Escudos_en_la_hierba
+; zona 24,7..35,19 cueva mezcla=0.5 nombre=pt_coraza_en_el_charco rotulo=4._Coraza_en_el_charco
+; zona 11,13..22,23 cueva mezcla=0.5 nombre=pt_verraco_entre_columnas rotulo=5._El_jabalí_entre_columnas
+; zona 40,8..52,19 cueva mezcla=0.5 nombre=pt_brasa_y_agua rotulo=6._Brasa_y_agua
+; zona 9,25..20,36 cueva mezcla=0.5 nombre=pt_manada_al_salto rotulo=7._La_manada_al_salto

@@ -31,6 +31,7 @@
 			"nombre": "RuinasGlifos",
 			"descripcion": "Nivel aislado de los nueve diseños, generador «pagina» con estilo ruinas.",
 			"parametros": {
+				"vestido": 1.0,
 				"estilo": "ruinas",
 				"luz": "mazmorra",
 				"titulo_nivel": "Ruinas de los glifos - nueve salas",

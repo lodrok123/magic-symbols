@@ -23,5 +23,6 @@
 ; pieza l1 limo 4 1
 ; pieza l2 limo 2 4
 ; pieza l3 limo 6 3
+; pieza b1 barril 2 6
 ; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
 ; pieza cofre cofre 4 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:30+esquirla_cristal:2

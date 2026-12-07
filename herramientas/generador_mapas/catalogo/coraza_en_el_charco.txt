@@ -1,0 +1,29 @@
+; catalogo coraza_en_el_charco
+; titulo Coraza en el charco
+; tipo combate
+; necesita tierra+flecha
+; bioma bosque pantano
+; validacion pendiente
+; dificultad 3
+; pide tierra (y agua para ablandar la coraza)
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:7 a 5:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10
+; prueba nada: vida 9999 | cruza 5:7 a 5:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 3 (5/12/2026, PtCombate2 · c). Sala de 7 × 6 con un CHARCO de agua (~) en medio y dos goblins con CORAZA DE BARRO (`goblin_coraza coraza=barro`) a los lados. El enemigo de otra página: mientras la
+;  coraza está entera NADA le quita vida; el fuego la ENDURECE (contraproducente), la TIERRA la agrieta (tres golpes) y el AGUA la ablanda (entonces un golpe de tierra la rompe). Rota, cualquier hechizo hiere.
+;  La PREGUNTA: ¿gasto tres de tierra o mojo primero (el charco no hace nada solo: hay que lanzar agua)? R1 (ventaja de escenario): el charco (los que pisan el agua se frenan; el fuego apagado al cruzarla) y
+;  dos CAJAS lanzables junto a él (doble filo: las cajas también cubren a los goblins). Cifras: 2 corazas. El cofre (común) aparece al limpiar. Necesita TIERRA: con solo fuego no se gana.
+###########
+##.......##
+##.......##
+##..~~~..##
+##..~~~..##
+##.......##
+##.......##
+...........
+; pieza c1 goblin_coraza 3 2 coraza=barro
+; pieza c2 goblin_coraza 7 2 coraza=barro
+; pieza ca1 caja 2 5
+; pieza ca2 caja 8 5
+; pieza vg vigia 2 1 de=2,1..8,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 5 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+esquirla_cristal:2

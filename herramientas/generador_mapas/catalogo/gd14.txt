@@ -1,0 +1,34 @@
+; catalogo gd14
+; titulo La compaña gira
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide pulso (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Espero el tramo recto o golpeo cuando la fila dobla?
+;  Receta sugerida: fuego + flecha + raido al vértice; fuego + linea_x en el tramo recto
+;  Geometría: La curva concentra momentáneamente la procesión sin poner a todos en un eje. Compara dos formas válidas de resolver su ventana.
+;  Atajo a contrastar: El haz en la recta es una alternativa deseada. El pulso tiene que aportar otra ventana, no más daño arbitrario.
+;  Criterio: Romper por ventana en el giro con pulso y en la recta con haz en dos intentos.
+;  Apoyo opcional: La geoda junto al giro suma una oportunidad de área; la columna es cobertura que puedes conservar o retirar con pulsos.
+;  Coste del apoyo: La columna no golpea enemigos al caer. Gastar pulsos en quitarla también elimina un refugio contra la maldición.
+#############
+##.........##
+##.........##
+##.........##
+##.........##
+##.##...##.##
+##.##...##.##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 compana 4 2 animas=3 camino=4,2+9,2+9,4+4,4+4,2
+; pieza pz2 caja 9 8
+; pieza pz3 geoda 6 5
+; pieza pz4 columna 3 3 golpes=2 cae=n
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

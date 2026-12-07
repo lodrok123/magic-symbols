@@ -847,6 +847,141 @@
 			"apariciones": []
 		},
 		{
+			"nombre": "PtCombate2",
+			"titulo": "Combate 2 · encuentros con ventaja de escenario y un enemigo de otra página",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"lado_max": 13.0,
+				"lado_min": 11.0,
+				"tamano": "auto",
+				"semilla": 111.0,
+				"jarrones": 1.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"carga_y_tirador",
+					"escudos_en_la_hierba",
+					"coraza_en_el_charco",
+					"brasa_y_agua",
+					"verraco_entre_columnas",
+					"mojados_y_debiles",
+					"manada_al_salto"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "carga_y_tirador",
+				"2": "coraza_en_el_charco",
+				"3": "escudos_en_la_hierba",
+				"4": "verraco_entre_columnas",
+				"5": "brasa_y_agua",
+				"7": "manada_al_salto",
+				"8": "mojados_y_debiles"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtCombate3",
+			"titulo": "Combate 3 · devolver la flecha, rojo y morado, dos saltos, no solo cubrirse y la página prestada",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"lado_max": 13.0,
+				"lado_min": 11.0,
+				"tamano": "auto",
+				"semilla": 63.0,
+				"jarrones": 1.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"devuelve_la_flecha",
+					"rojo_y_morado",
+					"dos_saltos",
+					"no_solo_cubrirse",
+					"pagina_prestada"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"1": "devuelve_la_flecha",
+				"2": "rojo_y_morado",
+				"3": "dos_saltos",
+				"5": "no_solo_cubrirse",
+				"7": "pagina_prestada"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
+			"nombre": "PtCombate4",
+			"titulo": "Combate 4 · jarrones cargados: la jarra de resina, agua en tinajas y humo y baba",
+			"base": "prueba",
+			"kit": "demo",
+			"parametros": {
+				"lado_max": 13.0,
+				"lado_min": 11.0,
+				"tamano": "auto",
+				"semilla": 3.0,
+				"jarrones": 1.0
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"jarra_de_resina",
+					"agua_en_tinajas",
+					"humo_y_baba"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"2": "jarra_de_resina",
+				"3": "agua_en_tinajas",
+				"4": "humo_y_baba"
+			},
+			"anadidos": [],
+			"apariciones": []
+		},
+		{
 			"nombre": "PtVasoEstable",
 			"titulo": "Ensayo · vaso estable (agua)",
 			"base": "prueba",
@@ -894,7 +1029,7 @@
 				"muros_interiores": "finos",
 				"tamano": "auto",
 				"n_salas": 6.0,
-				"semilla": 1
+				"semilla": 1.0
 			},
 			"colocar": {
 				"modo": "en_orden",

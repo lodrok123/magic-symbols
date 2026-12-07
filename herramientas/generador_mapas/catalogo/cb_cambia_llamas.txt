@@ -1,0 +1,28 @@
+; catalogo cb_cambia_llamas
+; titulo Cambia las llamas
+; tipo paso
+; necesita agua+flecha+fuego
+; bioma ruinas
+; solo_mano si
+; validacion ajustes
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; nota_playtest 6/12 Pablo (tanda 2): la idea es buena pero falta un indicador que diga lo que hay que hacer; sin el nombre del puzle no habría sabido hacerlo.
+; diseno Generada por tools/combinar_puzles.py: Brasero encendido Y Brasero → Reja. Apaga el brasero que arde con una flecha de agua; enciende el brasero con una flecha de fuego.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua brasa desde 1:2 | golpe fuego br desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_solo_brasa: golpe agua brasa desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_solo_br: golpe fuego br desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_equivocado: golpe tierra brasa desde 1:2 | golpe fuego brasa desde 1:2 | golpe agua br desde 1:2 | golpe tierra br desde 1:2 | nunca rj abierta | durante 3
+#R#
+T.T
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza brasa brasero 0 1 $MODELO encendido=si
+; pieza br brasero 2 1 $MODELO
+; puzle abre_a cuando=brasa.apagado si=br.encendido hace=rj.abrir
+; puzle abre_b cuando=br.encendido si=brasa.apagado hace=rj.abrir

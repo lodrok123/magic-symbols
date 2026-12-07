@@ -1,0 +1,29 @@
+; catalogo cb_dos_pilas_mojadas
+; titulo Dos pilas mojadas a la vez
+; tipo paso
+; necesita agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; nota_playtest 6/12 Pablo: las pilas solo deben entender que están mojadas, sin forzar la solución; sí pueden pedir estar activas a la vez. Cambiado: fuera la ventana de 0,25 s que obligaba a la línea; margen de 3 s. Sin volver a jugar.
+; diseno Generada por tools/combinar_puzles.py: Pila de agua Y Pila de agua → Reja. Riega la pila con una flecha de agua; riega la pila con una flecha de agua.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua pilaa desde 1:2 | golpe agua pilab desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_solo_pilaa: golpe agua pilaa desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_solo_pilab: golpe agua pilab desde 1:2 | nunca rj abierta | durante 3
+; prueba nada_tarde: golpe agua pilaa desde 1:2 | reposo 5 | golpe agua pilab desde 1:2 | nunca rj abierta | durante 2
+; prueba nada_equivocado: golpe fuego pilaa desde 1:2 | golpe tierra pilaa desde 1:2 | golpe fuego pilab desde 1:2 | golpe tierra pilab desde 1:2 | nunca rj abierta | durante 3
+#R#
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza pilaa pulsador 0 1 modo=agua rearme=3
+; pieza pilab pulsador 2 1 modo=agua rearme=3
+; puzle abre_a cuando=pilaa.pulsado si=pilab.activo hace=rj.abrir
+; puzle abre_b cuando=pilab.pulsado si=pilaa.activo hace=rj.abrir

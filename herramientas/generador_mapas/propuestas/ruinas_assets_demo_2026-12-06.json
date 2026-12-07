@@ -1,0 +1,1001 @@
+{
+  "fecha": "2026-12-06",
+  "kit": "demo",
+  "sellos": [
+    "fuego",
+    "agua",
+    "tierra"
+  ],
+  "glifos": [
+    "flecha",
+    "linea",
+    "raido",
+    "suelo"
+  ],
+  "assets": [
+    {
+      "nombre": "placa_pinchos",
+      "ruta": "arte/meshy/trampas/piezas/placa_pinchos.glb",
+      "bytes": 705876,
+      "triangulos": 2859,
+      "sha256": "a3ad4766d233121c0e712d19bff504fc1477da1da2d8123cae34516434483362",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "pincho",
+      "ruta": "arte/meshy/trampas/piezas/pincho.glb",
+      "bytes": 349864,
+      "triangulos": 1748,
+      "sha256": "393d8110417efd1eb3b2b1cecd671da3669082e5954ea7e252c515c5e5c6e233",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "pilar_guia",
+      "ruta": "arte/meshy/trampas/piezas/pilar_guia.glb",
+      "bytes": 339892,
+      "triangulos": 1385,
+      "sha256": "5192d6fd3e9b4567318803a768cc7d298f625ac0656ce0276b2ad54f6a795f68",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "bloque_prensa",
+      "ruta": "arte/meshy/trampas/piezas/bloque_prensa.glb",
+      "bytes": 338164,
+      "triangulos": 1252,
+      "sha256": "ee14ec669e79cf43dbf1e969f63ca69dcc00863f5382db5f59b5b7937543e8a7",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "poste_brazo",
+      "ruta": "arte/meshy/trampas/piezas/poste_brazo.glb",
+      "bytes": 579624,
+      "triangulos": 6377,
+      "sha256": "d1a07739846ace484475143a278a70aea66701f99497b015fcf5d0b61acd69c6",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "mango_horquilla",
+      "ruta": "arte/meshy/trampas/piezas/mango_horquilla.glb",
+      "bytes": 473068,
+      "triangulos": 2783,
+      "sha256": "ae3bee35384a9906d3a87662882167aa870108cdfb893961c6a29733164e7cbe",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "bloque_encaje",
+      "ruta": "arte/meshy/trampas/piezas/bloque_encaje.glb",
+      "bytes": 556956,
+      "triangulos": 5698,
+      "sha256": "c612ea1683fcf1d791a12fba9239afe488ec564dbde9a62e61f99b8e797e4c8b",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "balsa",
+      "ruta": "arte/meshy/trampas/piezas/balsa.glb",
+      "bytes": 496420,
+      "triangulos": 6231,
+      "sha256": "033436aa02f1f26f77f794822c5066b2fedfbaf0d00f6616e2aee6d8362d3e90",
+      "integracion": "Ya consumido por los mecanismos o la balsa nativos."
+    },
+    {
+      "nombre": "poste_muescas",
+      "ruta": "arte/meshy/trampas/piezas/poste_muescas.glb",
+      "bytes": 331348,
+      "triangulos": 788,
+      "sha256": "171a3183e7fc32d4a875c6a19c4841447dd2de4c2574887ac821f68f48ff485e",
+      "integracion": "Pendiente de vestir el indicador: no conectado a NivelAgua3D."
+    }
+  ],
+  "salas": [
+    {
+      "n": 1,
+      "id": "ra26_01",
+      "titulo": "Dos caños, un solo trazo",
+      "familia": "simultaneidad",
+      "filas": [
+        "#R#",
+        "...",
+        "..."
+      ],
+      "ancho": 3,
+      "alto": 3,
+      "necesita": "agua+linea",
+      "objetivo": "Abre la reja regando dos pilas casi a la vez.",
+      "solucion": "Ponte al oeste de las dos pilas y lanza una línea de agua. La ventana de coincidencia es 0,25 s.",
+      "atajos": "Dos flechas separadas por la recarga no coinciden. El muro de agua que alcance ambas sigue siendo una alternativa válida de Línea.",
+      "assets": [
+        "poste_muescas"
+      ],
+      "tipo": "paso",
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "a",
+          "tipo": "pulsador",
+          "x": 1,
+          "y": 1,
+          "param": "modo=agua rearme=0.25"
+        },
+        {
+          "id": "b",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 1,
+          "param": "modo=agua rearme=0.25"
+        }
+      ],
+      "reglas": [
+        "; puzle a_b cuando=a.pulsado si=b.activo hace=rj.abrir",
+        "; puzle b_a cuando=b.pulsado si=a.activo hace=rj.abrir"
+      ],
+      "pruebas": [
+        "; prueba solucion A: golpe agua a con linea_x+linea_x desde 0:1 | espera rj abierta | max 3",
+        "; prueba nada_flechas: golpe agua a desde 0:2 | reposo 1 | golpe agua b desde 2:2 | nunca rj abierta | durante 2",
+        "; prueba nada_fuego: golpe fuego a desde 0:2 | golpe fuego b desde 2:2 | nunca rj abierta | durante 2"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "n",
+      "resuelto": "rj.abierta",
+      "dificultad": 2,
+      "estado": "pendiente",
+      "dependencias": [
+        "El poste puede vestir la pila de salida, pero aún no está enlazado al detector nativo; no se exige para resolver."
+      ],
+      "negativos": [
+        "flechas separadas",
+        "fuego",
+        "peso sobre el suelo"
+      ],
+      "compacta": true,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_01.txt"
+    },
+    {
+      "n": 2,
+      "id": "ra26_02",
+      "titulo": "La prensa que debe seguir trabajando",
+      "familia": "sincronizacion",
+      "filas": [
+        "#R#",
+        "...",
+        "..."
+      ],
+      "ancho": 3,
+      "alto": 3,
+      "necesita": "agua+flecha",
+      "objetivo": "Riega la pila mientras la prensa mantiene hundida la placa pesada.",
+      "solucion": "Observa el ciclo y riega durante la bajada. La prensa aporta peso 2; una losa de tierra solo pesa 1.",
+      "atajos": "Atascar la prensa impide que aporte su peso. No hay roca mediana en la sala. El agua no apaga esta máquina de piedra.",
+      "assets": [
+        "pilar_guia",
+        "bloque_prensa"
+      ],
+      "tipo": "paso",
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "peso",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 1,
+          "param": "modo=presencia peso=2"
+        },
+        {
+          "id": "pr",
+          "tipo": "mecanismo",
+          "x": 0,
+          "y": 1,
+          "param": "tipo=prensa cada=2.4 dura=2.2"
+        },
+        {
+          "id": "riego",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 1,
+          "param": "modo=agua rearme=0.4"
+        }
+      ],
+      "reglas": [
+        "; puzle bomba cuando=riego.pulsado si=peso.activo hace=rj.abrir"
+      ],
+      "pruebas": [
+        "; prueba solucion A: espera peso activo | max 8 | golpe agua riego desde 2:2 | espera rj abierta | max 4",
+        "; prueba nada_tierra: golpe tierra 0:1 con ninguno desde 0:3 | golpe agua riego desde 2:2 | nunca rj abierta | durante 6"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "n",
+      "resuelto": "rj.abierta",
+      "dificultad": 3,
+      "estado": "pendiente",
+      "dependencias": [],
+      "negativos": [
+        "tierra bajo la prensa",
+        "agua sin ventana",
+        "fuego y tierra al riego"
+      ],
+      "compacta": true,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_02.txt"
+    },
+    {
+      "n": 3,
+      "id": "ra26_03",
+      "titulo": "El eco bajo el mazo",
+      "familia": "resonancia",
+      "filas": [
+        "#R#",
+        "...",
+        "..."
+      ],
+      "ancho": 3,
+      "alto": 3,
+      "necesita": "fuego+raido | agua+raido | tierra+raido",
+      "objetivo": "Abre la pared hueca sin tener que entrar en el barrido.",
+      "solucion": "Emite un pulso desde la veta del umbral. La señal recorre la veta y abre la pared; puedes protegerte antes, pero la tierra sola no abre el secreto.",
+      "atajos": "Ni encender ni romper a pedradas sustituye al pulso. Emitirlo desde otra casilla conductora también es una solución.",
+      "assets": [
+        "poste_brazo",
+        "mango_horquilla",
+        "bloque_encaje"
+      ],
+      "tipo": "paso",
+      "piezas": [
+        {
+          "id": "hueca",
+          "tipo": "pared_hueca",
+          "x": 1,
+          "y": 0,
+          "param": "mira=s"
+        },
+        {
+          "id": "veta",
+          "tipo": "veta",
+          "x": 1,
+          "y": 1,
+          "param": "celdas=1,1..1,2"
+        },
+        {
+          "id": "mazo",
+          "tipo": "mecanismo",
+          "x": 1,
+          "y": 1,
+          "param": "tipo=pendulo dir=e cada=2.8"
+        }
+      ],
+      "reglas": [],
+      "pruebas": [
+        "; prueba solucion A: golpe fuego 1:2 con raido desde 1:2 | espera hueca abierta | max 5",
+        "; prueba nada_flecha: golpe tierra hueca desde 1:2 | nunca hueca abierta | durante 3"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "n",
+      "resuelto": "hueca.abierta",
+      "dificultad": 2,
+      "estado": "pendiente",
+      "dependencias": [],
+      "negativos": [
+        "fuego + flecha",
+        "tierra + flecha",
+        "atascar el mazo"
+      ],
+      "compacta": true,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_03.txt"
+    },
+    {
+      "n": 4,
+      "id": "ra26_04",
+      "titulo": "La roca caliente entre pinchos",
+      "familia": "transformacion",
+      "filas": [
+        "#R#",
+        "...",
+        "..."
+      ],
+      "ancho": 3,
+      "alto": 3,
+      "necesita": "fuego+agua+flecha",
+      "objetivo": "Abre la roca térmica que cierra el paso.",
+      "solucion": "Calienta la roca con fuego y enfríala con agua antes de que pierda el rojo. Los pinchos añaden una decisión de posición o protección.",
+      "atajos": "La roca térmica resiste las pedradas y las explosiones. Tierra puede asegurar el suelo, pero no sustituye al cambio de estado.",
+      "assets": [
+        "placa_pinchos",
+        "pincho"
+      ],
+      "tipo": "paso",
+      "piezas": [
+        {
+          "id": "roca",
+          "tipo": "muro",
+          "x": 1,
+          "y": 0,
+          "param": "termica=si calor=8"
+        },
+        {
+          "id": "pi",
+          "tipo": "mecanismo",
+          "x": 1,
+          "y": 1,
+          "param": "tipo=pinchos"
+        }
+      ],
+      "reglas": [],
+      "pruebas": [
+        "; prueba solucion A: golpe fuego roca desde 0:1 | espera roca caliente | max 3 | golpe agua roca desde 0:1 | espera roca roto | max 4",
+        "; prueba nada_tierra: golpe tierra roca desde 0:1 | golpe tierra roca desde 0:1 | nunca roca roto | durante 3",
+        "; prueba nada_agua: golpe agua roca desde 0:1 | nunca roca roto | durante 3"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "n",
+      "resuelto": "roca.roto",
+      "dificultad": 3,
+      "estado": "pendiente",
+      "dependencias": [],
+      "negativos": [
+        "tierra repetida",
+        "agua sola",
+        "fuego solo"
+      ],
+      "compacta": true,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_04.txt"
+    },
+    {
+      "n": 5,
+      "id": "ra26_05",
+      "titulo": "Una roca para dos placas",
+      "familia": "reutilizacion",
+      "filas": [
+        "#R#",
+        "...",
+        "..."
+      ],
+      "ancho": 3,
+      "alto": 3,
+      "necesita": "tierra",
+      "objetivo": "Mantén dos placas de distinto peso activas a la vez.",
+      "solucion": "Saca la roca mediana de la placa de peso 1, reemplázala con tierra y lleva la roca a la placa de peso 2. El traslado está limitado a tres empujones.",
+      "atajos": "La jugadora no cuenta como peso. La tierra no se apila para fabricar peso 2; dos losas no sustituyen a la roca.",
+      "assets": [
+        "apoyo:placas_y_roca"
+      ],
+      "tipo": "paso",
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "roca",
+          "tipo": "roca_empujable",
+          "x": 0,
+          "y": 2,
+          "param": "tam=mediana"
+        },
+        {
+          "id": "pa",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 2,
+          "param": "modo=presencia peso=1"
+        },
+        {
+          "id": "pb",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 1,
+          "param": "modo=presencia peso=2"
+        }
+      ],
+      "reglas": [
+        "; puzle ambas_a cuando=pa.pulsado si=pb.activo hace=rj.abrir",
+        "; puzle ambas_b cuando=pb.pulsado si=pa.activo hace=rj.abrir"
+      ],
+      "pruebas": [
+        "; prueba solucion A: empuja roca e 1 | golpe tierra pa con ninguno desde 2:2 | empuja roca e 1 | empuja roca n 1 | espera rj abierta | max 3",
+        "; prueba nada_solo_roca: empuja roca e 2 | empuja roca n 1 | nunca rj abierta | durante 3"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "n",
+      "resuelto": "rj.abierta",
+      "dificultad": 3,
+      "estado": "pendiente",
+      "dependencias": [],
+      "negativos": [
+        "la jugadora sobre la placa",
+        "solo la roca",
+        "tierra en la placa de peso 2"
+      ],
+      "compacta": true,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_05.txt"
+    },
+    {
+      "n": 6,
+      "id": "ra26_06",
+      "titulo": "Tender suelo hasta el mazo",
+      "familia": "construccion",
+      "filas": [
+        "...",
+        "ccc",
+        "..."
+      ],
+      "ancho": 3,
+      "alto": 3,
+      "necesita": "tierra+suelo+flecha",
+      "objetivo": "Cruza la grieta y alcanza la placa del otro lado.",
+      "solucion": "Tierra + suelo + flecha tiende el paso desde el borde sur. Al llegar, cruza entre los golpes del mazo o asegúralo con un peso.",
+      "atajos": "Una flecha no crea suelo. Los muros no son puentes. La placa de llegada por sí sola no elimina la grieta.",
+      "assets": [
+        "poste_brazo",
+        "mango_horquilla",
+        "bloque_encaje"
+      ],
+      "tipo": "paso",
+      "piezas": [
+        {
+          "id": "foso_galeria_vacio",
+          "tipo": "cuenca",
+          "x": 0,
+          "y": 1,
+          "param": "celdas=0,1..2,1"
+        },
+        {
+          "id": "mazo",
+          "tipo": "mecanismo",
+          "x": 2,
+          "y": 0,
+          "param": "tipo=pendulo dir=o cada=3"
+        },
+        {
+          "id": "llegada",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 0,
+          "param": "modo=presencia"
+        }
+      ],
+      "reglas": [],
+      "pruebas": [],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "n",
+      "resuelto": "llegada.pulsado",
+      "dificultad": 3,
+      "estado": "pendiente",
+      "dependencias": [
+        "post_mapa: adaptar_huecos convierte el marcador de cuenca en vacío antes de exportar. No usar la plantilla sin ese post-paso."
+      ],
+      "negativos": [
+        "flecha de tierra",
+        "muro sobre el hueco",
+        "activar llegada sin cruzar"
+      ],
+      "compacta": true,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_06.txt"
+    },
+    {
+      "n": 7,
+      "id": "ra26_07",
+      "titulo": "El muelle que viene a ti",
+      "familia": "transporte",
+      "filas": [
+        "#######",
+        "#######",
+        "##ccc##",
+        "##ccc##",
+        "##ccc##",
+        "##....#",
+        "......."
+      ],
+      "ancho": 7,
+      "alto": 7,
+      "necesita": "agua+flecha",
+      "objetivo": "Trae la balsa al muelle para abrir su cofre amarrado.",
+      "solucion": "Riega la alimentación, deja subir el nivel y espera a que la balsa alcance el muelle. El cierre del cofre solo se libera al atracar.",
+      "atajos": "Acercarse nadando o tender tierra no libera el amarre. Se puede añadir agua directamente al vaso como alternativa al pulsador.",
+      "assets": [
+        "balsa",
+        "poste_muescas"
+      ],
+      "tipo": "premio",
+      "piezas": [
+        {
+          "id": "foso",
+          "tipo": "cuenca",
+          "x": 2,
+          "y": 2,
+          "param": "celdas=2,2..4,4 nivel=0.35 estable=si"
+        },
+        {
+          "id": "fuente",
+          "tipo": "manantial",
+          "x": 2,
+          "y": 2,
+          "param": "caudal=1.2 volumen=0 rampa=no inicia=no"
+        },
+        {
+          "id": "riego",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 5,
+          "param": "modo=agua rearme=2"
+        },
+        {
+          "id": "balsa",
+          "tipo": "balsa",
+          "x": 2,
+          "y": 2,
+          "param": "ruta=3,2+4,2+4,3+4,4 cofre=cofre calado=0.5 vel=1.5"
+        },
+        {
+          "id": "nivel",
+          "tipo": "nivel",
+          "x": 3,
+          "y": 4,
+          "param": "objetivo=0.5"
+        },
+        {
+          "id": "cofre",
+          "tipo": "cofre",
+          "x": 2,
+          "y": 2,
+          "param": "abre_si=balsa.atracada abierto=$NIVEL.$ID.cofre da=oro:30"
+        }
+      ],
+      "reglas": [
+        "; puzle alimenta cuando=riego.pulsado hace=fuente.abrir_cauce(1.2,28)"
+      ],
+      "pruebas": [
+        "; prueba solucion A: golpe agua riego desde 3:6 | espera balsa atracada | max 35 | abre cofre",
+        "; prueba nada_sin_agua: nunca balsa atracada | durante 8"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "",
+      "resuelto": "cofre.abierto",
+      "dificultad": 2,
+      "estado": "pendiente",
+      "dependencias": [
+        "Vestir NivelAgua3D con poste_muescas queda pendiente de arte; la lógica usa el detector nativo existente."
+      ],
+      "negativos": [
+        "abrir antes de atracar",
+        "tierra como peso",
+        "fuego al pulsador"
+      ],
+      "compacta": false,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_07.txt"
+    },
+    {
+      "n": 8,
+      "id": "ra26_08",
+      "titulo": "Cerrar el ramal de descarga",
+      "familia": "conexion",
+      "filas": [
+        "###########",
+        "###########",
+        "##.....#..#",
+        "##.....#.##",
+        "##.......##",
+        "##.......##",
+        "##.......##",
+        "###.#######",
+        "###.#######"
+      ],
+      "ancho": 11,
+      "alto": 9,
+      "necesita": "agua+fuego+raido",
+      "objetivo": "Completa el ramal bueno y aísla el que descarga el circuito.",
+      "solucion": "Moja el nexo del ramal principal, seca el lateral y emite fuego + pulso desde la veta inicial. Dos pulsos en la página amplían el alcance; acercarte por la veta es otra posibilidad. El receptor bueno acciona la reja solo si el ramal de descarga está aislado.",
+      "atajos": "El pulso lanzado desde cerca sigue necesitando el enlace mojado y el ramal aislado. Esperar a que se seque el nexo lateral es una alternativa lenta admitida: evita secarlo activamente con fuego, aunque el receptor sigue pidiendo un pulso de fuego.",
+      "assets": [
+        "poste_muescas"
+      ],
+      "tipo": "premio",
+      "piezas": [
+        {
+          "id": "inicio",
+          "tipo": "pulsador",
+          "x": 3,
+          "y": 7,
+          "param": "modo=presencia"
+        },
+        {
+          "id": "principal",
+          "tipo": "veta",
+          "x": 2,
+          "y": 6,
+          "param": "celdas=2,6..3,6+5,6..8,6+6,5+6,3"
+        },
+        {
+          "id": "enlace",
+          "tipo": "nexo",
+          "x": 4,
+          "y": 6,
+          "param": ""
+        },
+        {
+          "id": "ramal",
+          "tipo": "nexo",
+          "x": 6,
+          "y": 4,
+          "param": ""
+        },
+        {
+          "id": "bueno",
+          "tipo": "receptor",
+          "x": 8,
+          "y": 5,
+          "param": "elemento=fuego"
+        },
+        {
+          "id": "malo",
+          "tipo": "receptor",
+          "x": 6,
+          "y": 2,
+          "param": "elemento=fuego rearme=3"
+        },
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 8,
+          "y": 3,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "cofre",
+          "tipo": "cofre",
+          "x": 9,
+          "y": 2,
+          "param": "abre_si=rj.abierta abierto=$NIVEL.$ID.cofre da=oro:40"
+        }
+      ],
+      "reglas": [
+        "; puzle carga_inicial cuando=inicio.pulsado hace=ramal.mojar",
+        "; puzle abre cuando=bueno.activado si=enlace.conduce+ramal.corta hace=rj.abrir",
+        "; puzle descarga cuando=malo.activado si=ramal.conduce hace=rj.cerrar"
+      ],
+      "pruebas": [
+        "; prueba solucion A: cruza 3:8 a 3:7 | golpe agua enlace desde 4:5 | golpe fuego ramal desde 5:5 | golpe fuego 2:6 con raido+raido desde 2:6 | espera rj abierta | max 6 | abre cofre",
+        "; prueba nada_enlace_seco: cruza 3:8 a 3:7 | golpe fuego ramal desde 5:5 | golpe fuego 2:6 con raido+raido desde 2:6 | nunca rj abierta | durante 5"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "",
+      "resuelto": "cofre.abierto",
+      "dificultad": 4,
+      "estado": "pendiente",
+      "dependencias": [
+        "El control de inicio moja el nexo durante 30 s; no existe un estado de humedad permanente en estos datos. La espera es una solución válida.",
+        "El poste se propone para el indicador de carga; su integración visual no está hecha."
+      ],
+      "negativos": [
+        "flecha sin pulso",
+        "pulso con enlace seco",
+        "pulso con descarga conectada",
+        "origen de pulso junto al receptor"
+      ],
+      "compacta": false,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_08.txt"
+    },
+    {
+      "n": 9,
+      "id": "ra26_09",
+      "titulo": "Un muro con ventana de tiro",
+      "familia": "cobertura",
+      "filas": [
+        "#######",
+        "###.###",
+        "###.#.#",
+        "###...#",
+        "###...#",
+        "##...##",
+        ".......",
+        "......."
+      ],
+      "ancho": 7,
+      "alto": 8,
+      "necesita": "tierra+linea+agua+flecha | agua+flecha",
+      "objetivo": "Abre el nicho y llega a él sin quedar expuesta al tirador.",
+      "solucion": "Pon un muro entre el mascarón y el cruce, dejando libre la rama lateral. Desde el cruce riega la pila y entra al nicho. Alternativa: apagar el mascarón con agua y aprovechar sus 8 s.",
+      "atajos": "Una losa en el cruce puede estorbar más que ayudar. Tierra sola no abre el nicho; agua sola es válida si combina posición y tiempo, no basta un único disparo.",
+      "assets": [
+        "placa_pinchos",
+        "pincho"
+      ],
+      "tipo": "premio",
+      "piezas": [
+        {
+          "id": "tirador",
+          "tipo": "trampa_flechas",
+          "x": 3,
+          "y": 0,
+          "param": "mira=s cada=0.9 alcance=6 elemento=ninguno cerca=5"
+        },
+        {
+          "id": "riego",
+          "tipo": "pulsador",
+          "x": 5,
+          "y": 4,
+          "param": "modo=agua"
+        },
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 5,
+          "y": 3,
+          "param": "modelo=reja"
+        },
+        {
+          "id": "cofre",
+          "tipo": "cofre",
+          "x": 5,
+          "y": 2,
+          "param": "abierto=$NIVEL.$ID.cofre da=oro:40"
+        },
+        {
+          "id": "pi",
+          "tipo": "mecanismo",
+          "x": 4,
+          "y": 4,
+          "param": "tipo=pinchos"
+        }
+      ],
+      "reglas": [
+        "; puzle nicho cuando=riego.pulsado hace=rj.abrir"
+      ],
+      "pruebas": [
+        "; prueba solucion A: golpe agua tirador con flecha+flecha+flecha desde 3:4 | espera tirador apagada | max 3 | golpe agua riego desde 4:4 | espera rj abierta | max 3 | abre cofre",
+        "; prueba solucion B: golpe tierra 3:2 con linea_x desde 3:4 | reposo 1.5 | golpe agua riego con linea_x+linea_x desde 3:4 | espera rj abierta | max 3 | abre cofre"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "",
+      "resuelto": "cofre.abierto",
+      "dificultad": 3,
+      "estado": "pendiente",
+      "dependencias": [
+        "Las pruebas de hechizos parten de posiciones fijas. El acceso al codo, la protección efectiva del muro y cuánto daño se puede aguantar requieren playtest de recorrido."
+      ],
+      "negativos": [
+        "tierra sin agua",
+        "fuego repetido",
+        "muro que cierre el codo"
+      ],
+      "compacta": false,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_09.txt"
+    },
+    {
+      "n": 10,
+      "id": "ra26_10",
+      "titulo": "Dejar que el mazo abra la cantera",
+      "familia": "aprovechar_entorno",
+      "filas": [
+        "#######",
+        "#######",
+        "##..###",
+        "##....#",
+        "##...##",
+        "##...##",
+        "......."
+      ],
+      "ancho": 7,
+      "alto": 7,
+      "necesita": "-",
+      "objetivo": "Abre la pared de la cantera y decide qué peligro dejas activo.",
+      "solucion": "Empuja hacia el sur la roca que atasca el mazo: su siguiente golpe rompe el muro, pero el barrido queda activo. Alternativa: rompe el muro con pedradas y conserva el mazo bloqueado.",
+      "atajos": "Las dos soluciones dejan estados finales distintos: la máquina liberada sigue siendo peligrosa. Poner más tierra en su recorrido no abre la cantera.",
+      "assets": [
+        "poste_brazo",
+        "mango_horquilla",
+        "bloque_encaje"
+      ],
+      "tipo": "premio",
+      "piezas": [
+        {
+          "id": "mazo",
+          "tipo": "mecanismo",
+          "x": 3,
+          "y": 3,
+          "param": "tipo=pendulo dir=e cada=2.4"
+        },
+        {
+          "id": "roca",
+          "tipo": "roca_empujable",
+          "x": 3,
+          "y": 3,
+          "param": "tam=pequena"
+        },
+        {
+          "id": "muro",
+          "tipo": "muro",
+          "x": 4,
+          "y": 3,
+          "param": "golpes=3"
+        },
+        {
+          "id": "cofre",
+          "tipo": "cofre",
+          "x": 5,
+          "y": 3,
+          "param": "abierto=$NIVEL.$ID.cofre da=oro:40"
+        }
+      ],
+      "reglas": [],
+      "pruebas": [
+        "; prueba solucion A: empuja roca s 1 | espera muro roto | max 8 | abre cofre",
+        "; prueba solucion B: golpe tierra muro desde 4:5 | golpe tierra muro desde 4:5 | golpe tierra muro desde 4:5 | espera muro roto | max 5 | abre cofre",
+        "; prueba nada_fuego: golpe fuego muro desde 4:5 | nunca muro roto | durante 5"
+      ],
+      "rotulos": [],
+      "entrada": "s",
+      "bocas": "",
+      "resuelto": "cofre.abierto",
+      "dificultad": 2,
+      "estado": "pendiente",
+      "dependencias": [],
+      "negativos": [
+        "fuego al muro",
+        "añadir peso al mazo",
+        "no intervenir"
+      ],
+      "compacta": false,
+      "ruta": "herramientas/generador_mapas/catalogo/ra26_10.txt"
+    }
+  ],
+  "ordenCompacto": [
+    1,
+    3,
+    5,
+    4,
+    6,
+    2
+  ],
+  "ordenEspecial": [
+    7,
+    9,
+    10,
+    8
+  ],
+  "estado": "Propuesta nativa pendiente de playtest",
+  "criterio": "La trampa no decide la solución de toda la sala. Se alternan simultaneidad, resonancia, peso, transformación, suelo, tiempo, transporte, cobertura y uso del entorno.",
+  "matrizAtajos": {
+    "columnas": [
+      "flecha_fuego",
+      "flecha_agua",
+      "flecha_tierra",
+      "peso_tierra",
+      "pulso",
+      "suelo"
+    ],
+    "filas": [
+      {
+        "id": "ra26_01",
+        "respuestas": [
+          "No",
+          "Parcial",
+          "No",
+          "No",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "id": "ra26_02",
+        "respuestas": [
+          "No",
+          "Sí, con ventana",
+          "No",
+          "Perjudica",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "id": "ra26_03",
+        "respuestas": [
+          "No",
+          "No",
+          "No",
+          "No",
+          "Sí",
+          "No"
+        ]
+      },
+      {
+        "id": "ra26_04",
+        "respuestas": [
+          "Solo calienta",
+          "Solo enfría",
+          "No",
+          "Solo protege",
+          "No",
+          "Solo protege"
+        ]
+      },
+      {
+        "id": "ra26_05",
+        "respuestas": [
+          "No",
+          "No",
+          "No",
+          "Sí, con roca",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "id": "ra26_06",
+        "respuestas": [
+          "No",
+          "No",
+          "No",
+          "No",
+          "No",
+          "Sí, cruzando"
+        ]
+      },
+      {
+        "id": "ra26_07",
+        "respuestas": [
+          "No",
+          "Sí, transporte",
+          "No",
+          "No",
+          "No",
+          "No"
+        ]
+      },
+      {
+        "id": "ra26_08",
+        "respuestas": [
+          "No",
+          "Solo conecta",
+          "No",
+          "No",
+          "Sí, con red preparada",
+          "No"
+        ]
+      },
+      {
+        "id": "ra26_09",
+        "respuestas": [
+          "No",
+          "Sí, con posición y tiempo",
+          "No",
+          "Parcial",
+          "No",
+          "Parcial"
+        ]
+      },
+      {
+        "id": "ra26_10",
+        "respuestas": [
+          "No",
+          "No",
+          "Sí, alternativa",
+          "No",
+          "No",
+          "No"
+        ]
+      }
+    ],
+    "nota": "Evaluación de diseño, no barrido automatizado de todas las recetas. Las pruebas nativas escritas en cada plantilla son casos concretos."
+  }
+}

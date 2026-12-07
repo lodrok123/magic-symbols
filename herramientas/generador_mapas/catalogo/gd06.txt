@@ -1,0 +1,34 @@
+; catalogo gd06
+; titulo El núcleo bajo las flechas
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 4
+; entrada s
+; espejo auto
+; pide línea vertical (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Cómo aprovecho el núcleo sin comerme un disparo por la espalda?
+;  Receta sugerida: tierra + linea_z contra el arquero; fuego + flecha al núcleo expuesto
+;  Geometría: El gólem exige provocar y esquivar su mazazo; la cobertura temporal protege la ventana de castigo.
+;  Atajo a contrastar: Matar al arquero antes es una solución alternativa, no una prueba de uso obligatorio del muro.
+;  Criterio: Sobrevivir al mazazo y aprovechar una exposición con el disparo del arquero bloqueado.
+;  Apoyo opcional: La caja sirve de primer refugio mientras eliges un muro; el brasero ofrece una fuente de fuego que puedes encender durante otra ventana.
+;  Coste del apoyo: La caja se rompe y también tapa el paso central. Mantener el brasero encendido cerca de la pelea tiene riesgo.
+#############
+##.........##
+##.......A.##
+##.........##
+##.........##
+##.##......##
+##.##...##.##
+##......##.##
+##.........##
+##.........##
+.............
+; pieza pz1 golem 6 4
+; pieza pz3 caja 3 8
+; pieza pz4 brasero 7 3
+; pieza pz5 caja 6 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

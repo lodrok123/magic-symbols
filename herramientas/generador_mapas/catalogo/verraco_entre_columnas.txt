@@ -1,0 +1,31 @@
+; catalogo verraco_entre_columnas
+; titulo El jabalí entre columnas
+; tipo combate
+; necesita fuego+flecha | tierra+flecha
+; validacion pendiente
+; dificultad 4
+; pide lo sólido: que el jabalí se estrelle contra una columna (o tierra y fuego a la barda)
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:8 a 5:7 | derrota todos | espera cofre cerrado | abre cofre desde 5:7 | max 10
+; prueba nada: vida 9999 | cruza 5:8 a 5:7 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 5 (5/12/2026, PtCombate2 · e). Sala de 7 × 7: un JABALÍ con barda de piedra (verraco, 90 de vida; invulnerable de frente salvo su debilidad: la tierra; los choques contra lo sólido también le arrancan
+;  la barda) mirando al sur, dos columnas de 2 × 2 (# # en dos filas) que dejan tres carriles, tres JARRONES lanzables y un arquero (A) que molesta desde una esquina (de puesto). La PREGUNTA: ¿quién se estrella contra
+;  quién? Se pone una columna entre ella y el jabalí y este choca (la barda cae y queda expuesto), o se rompe la barda con tierra y se remata con fuego; con una línea vertical de tierra se levanta un muro nuevo.
+;  R1 (ventaja de escenario): las columnas (lo sólido, además cubren del arquero) y los jarrones; doble filo: el jabalí embiste también por los carriles laterales y rompe los jarrones. El jabalí no lo cuenta el
+;  vigía: su flag la pone una regla (`jab`), y el cofre (común) aparece con las dos (arquero caído Y jabalí derrotado).
+###########
+##......A##
+##.......##
+##.......##
+##.##.##.##
+##.##.##.##
+##.......##
+##.......##
+...........
+; pieza jabali verraco 5 1 mira=s vida=90 barda=piedra
+; pieza ja1 jarron 2 7
+; pieza ja2 jarron 8 7
+; pieza ja3 jarron 2 2
+; pieza vg vigia 2 1 de=2,1..8,7 flag=$NIVEL.$ID.arq puesto=si
+; puzle gana cuando=jabali.derrotado hace=flag.poner($NIVEL.$ID.jab)
+; pieza cofre cofre 5 6 aparece_si=flag.$NIVEL.$ID.arq+flag.$NIVEL.$ID.jab abierto=$NIVEL.$ID.cofre da=oro:60+esquirla_cristal:2

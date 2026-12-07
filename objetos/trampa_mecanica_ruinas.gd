@@ -103,7 +103,14 @@ func actualizar(delta: float) -> void:
 			if (tipo == "pinchos" and _alguien_encima()) or (tipo != "pinchos" and tiempo >= descanso):
 				fase = "aviso"
 				tiempo = 0
+				_baja_sonada = false
+				if tipo == "pinchos": Sfx.play(self, "pinchos_aviso")      # 6/12 revisión SFX H01: un clic al entrar en aviso
 		"aviso":
+			# 6/12 revisión SFX H02: la cabeza de la prensa cae de golpe al empezar «golpe» (no hay animación de bajada); el
+			# descenso suena justo antes, para que el golpe caiga al final de su sonido. Una vez por ciclo.
+			if tipo == "prensa" and not _baja_sonada and tiempo >= AVISO - PRENSA_BAJA_ANTES:
+				_baja_sonada = true
+				Sfx.play(self, "prensa_baja")
 			if tiempo >= AVISO:
 				fase = "golpe"
 				tiempo = 0
@@ -112,10 +119,12 @@ func actualizar(delta: float) -> void:
 				_afectados.clear()
 				_avance_roca = 0
 				if tipo == "prensa": add_to_group("peso")
+				_sonar_inicio_golpe()
 				golpea.emit()
 		"golpe":
 			var punto: Vector3 = punto_peligro()
 			if tipo == "roca":
+				_rueda_segun_velocidad(punto, delta)
 				# La roca avanza casilla a casilla; lo que la para (muro, roca, jarrón) recibe el golpe.
 				var paso: int = clampi(int(tiempo / duracion_golpe() * float(largo) + 0.5), 0, largo)
 				while _avance_roca < paso:
@@ -123,6 +132,7 @@ func actualizar(delta: float) -> void:
 					var c: Vector2i = celda + dir * _avance_roca
 					if (Terreno3D.hay_mundo() and Terreno3D.bloqueada(c)) or _hay_rompible(c):
 						_afectar(c, punto)
+						Sfx.play(self, "roca_choca")      # 6/12 revisión SFX H04: un golpe al chocar, uno por golpe (se sale de la fase aquí mismo)
 						_salir_de_golpe()
 						fase = "recuperacion"
 						tiempo = 0
@@ -147,6 +157,52 @@ func actualizar(delta: float) -> void:
 
 func _salir_de_golpe() -> void:
 	if is_in_group("peso"): remove_from_group("peso")
+	_parar_rueda()
+
+
+# ---- Sonido (6/12/2026, revisión SFX: casos H01-H04) ----
+## s antes del golpe a los que suena la bajada de la prensa (dura 0,5 s: el golpe llega al acabar).
+const PRENSA_BAJA_ANTES: float = 0.5
+## Casillas/s de la roca a las que el bucle de rodadura suena a tono 1 y a su volumen de catálogo (hoy rueda a 1 casilla/s).
+const ROCA_V_REF: float = 1.0
+var _baja_sonada: bool = false
+var _rueda: AudioStreamPlayer3D = null
+var _rueda_pos: Vector3 = Vector3.INF
+var _rueda_db: float = 0.0
+
+
+## Lo que suena al empezar la fase «golpe»: pinchos fuera, prensa que contacta (su cabeza está abajo desde este fotograma),
+## mazo que arranca (aviso: solo cuando inicia el movimiento, nota de Pablo en H03) y la rodadura de la roca.
+func _sonar_inicio_golpe() -> void:
+	match tipo:
+		"pinchos": Sfx.play(self, "pinchos_salida")
+		"prensa": Sfx.play(self, "prensa_golpe")
+		"pendulo": Sfx.play(self, "mazo_inicia")
+		"roca":
+			_parar_rueda()
+			_rueda = Sfx3D.ambiente(self, "roca_rueda")
+			_rueda_pos = Vector3.INF
+			if _rueda != null:
+				_rueda_db = _rueda.volume_db
+				_rueda.volume_db = _rueda_db - 18.0        # arranca casi en silencio; sube con la velocidad
+
+
+## Tono y volumen del bucle de rodadura según la velocidad real de la roca (u/s), medida entre fotogramas.
+func _rueda_segun_velocidad(punto: Vector3, delta: float) -> void:
+	if _rueda == null or not is_instance_valid(_rueda):
+		return
+	if _rueda_pos != Vector3.INF and delta > 0.0:
+		var k: float = clampf(punto.distance_to(_rueda_pos) / delta / (ROCA_V_REF * Terreno3D.casilla), 0.0, 1.3)
+		_rueda.pitch_scale = lerpf(0.7, 1.0, minf(k, 1.0)) + maxf(k - 1.0, 0.0) * 0.5
+		_rueda.volume_db = _rueda_db + linear_to_db(maxf(k, 0.05))
+	_rueda_pos = punto
+
+
+## Apaga la rodadura con fundido (Sfx3D.parar): al chocar, al acabar el recorrido, al atascarse o al apagarse.
+func _parar_rueda() -> void:
+	if _rueda != null:
+		Sfx3D.parar(_rueda)
+		_rueda = null
 
 func duracion_golpe() -> float:
 	return float(largo) if tipo == "roca" else (1.4 if tipo == "pendulo" else abajo)
@@ -175,6 +231,15 @@ func hay_peso() -> bool:
 		if peso == self or not (peso is Node3D): continue
 		if Terreno3D.celda_de((peso as Node3D).global_position) in vigiladas:
 			return true
+	# 6/12/2026 (Pablo: «toda tierra que esté en esa casilla hará de peso»; playtest: «que suelo + tierra bloquee los pinchos»): también atasca la tierra de un hechizo que no es un nodo «peso»
+	# (la capa de tierra + suelo, el muro, las púas mientras están fuera). La misma pregunta que hace la placa de peso.
+	for grupo in ["spellcaster", "player"]:
+		for n in get_tree().get_nodes_in_group(grupo):
+			if n != null and n.has_method("hay_tierra_en"):
+				for c in vigiladas:
+					if bool(n.call("hay_tierra_en", c)):
+						return true
+				return false
 	return false
 
 func _alguien_encima() -> bool:
@@ -224,7 +289,7 @@ func _golpear(actor: Node3D, punto: Vector3) -> void:
 	if not _cerca(actor, punto, 0.55) or golpes.has(actor.get_instance_id()): return
 	golpes[actor.get_instance_id()] = true
 	if actor.has_method("recibir_dano"):
-		actor.recibir_dano(DANO[tipo], punto + Vector3(0, 1, -0.5))
+		actor.recibir_dano(DANO[tipo], punto + Vector3(0, 1, -0.5), true)      # 5/12: pinchos, prensa y péndulo atraviesan la guardia
 		impactos += 1
 
 ## Acciones del puzle: `apagar(s)` (sin s, hasta `encender`) y `encender`.

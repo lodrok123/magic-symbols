@@ -1,0 +1,35 @@
+; catalogo gd12
+; titulo Tapar el regreso
+; tipo combate
+; necesita tierra+linea | agua+flecha
+; validacion pendiente
+; dificultad 4
+; entrada s
+; espejo auto
+; pide línea vertical (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Sigo matando al espectro o tapo su origen?
+;  Receta sugerida: tierra + linea_z sobre la mámoa; fuego + flecha cuando quede sellada
+;  Geometría: La mámoa abierta mantiene al mouro en el encuentro. Un sólido de tierra sobre ella corta el rebrote; la caja ofrece otra solución.
+;  Atajo a contrastar: La caja puede taparla y el agua puede inundarla. No declarar exclusiva la línea vertical.
+;  Criterio: Conseguir muerte definitiva sin un segundo rebrote, usando bloque o caja.
+;  Apoyo opcional: Roca al lado de la mámoa y agua preparada ofrecen otras formas de resolver el regreso, además de levantar un bloque.
+;  Coste del apoyo: El agua puede deshacer tu preparación de fuego; mover la roca te acerca al mouro. La tinaja no es una llave del cofre.
+#############
+##.........##
+##.......A.##
+##.........##
+##.........##
+##.##......##
+##.##...##.##
+##......##.##
+##.........##
+##.........##
+.............
+; pieza pz1 mouro 6 3 mamoa=tumba
+; pieza tumba mamoa 6 2
+; pieza pz4 caja 3 8
+; pieza pz5 roca_empujable 5 2
+; pieza pz6 tinaja_fragil 7 2
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

@@ -1,0 +1,739 @@
+{
+  "_que_es": "Contrapropuesta del 6/12/2026. Módulos de puzle con puertos y las combinaciones que se piden. tools/combinar_puzles.py los convierte en plantillas nativas del catálogo (cb_*.txt) con sus pruebas. Aquí no hay coordenadas: el combinador coloca.",
+  "condiciones": {
+    "brasero": {
+      "nombre": "Brasero",
+      "id": "br",
+      "pieza": "brasero {x} {y} $MODELO",
+      "letra": "T",
+      "solido": true,
+      "evento": "encendido",
+      "estado": "encendido",
+      "orden": 1,
+      "resuelve": "golpe fuego {id} desde {tiro}",
+      "runas": [
+        "fuego",
+        "flecha"
+      ],
+      "equivocados": [
+        "golpe agua {id} desde {tiro}",
+        "golpe tierra {id} desde {tiro}"
+      ],
+      "dice": "enciende el brasero con una flecha de fuego"
+    },
+    "receptor": {
+      "nombre": "Receptor de pulso",
+      "id": "rec",
+      "pieza": "receptor {x} {y}",
+      "letra": ".",
+      "solido": false,
+      "veta": true,
+      "evento": "activado",
+      "estado": "activo",
+      "orden": 2,
+      "_playtest": "6/12: con `elemento=fuego` Pablo no supo que pedía fuego (solo probó agua) y dio las salas por irresolubles. Ahora escucha un pulso de cualquier elemento: no se fuerza la solución.",
+      "resuelve": "golpe tierra {id} con flecha+raido desde {tiro}",
+      "runas": [
+        "tierra",
+        "flecha",
+        "raido"
+      ],
+      "equivocados": [
+        "golpe tierra {id} desde {tiro}",
+        "golpe agua {id} desde {tiro}"
+      ],
+      "dice": "haz llegar un pulso al receptor (flecha + pulso, de cualquier elemento)"
+    },
+    "placa": {
+      "nombre": "Placa de peso",
+      "id": "placa",
+      "pieza": "pulsador {x} {y} modo=presencia peso=1",
+      "letra": ".",
+      "solido": false,
+      "evento": "pulsado",
+      "estado": "activo",
+      "orden": 3,
+      "resuelve": "golpe tierra {id} con ninguno desde {tiro}",
+      "runas": [
+        "tierra"
+      ],
+      "equivocados": [
+        "golpe fuego {id} desde {tiro}",
+        "golpe agua {id} desde {tiro}"
+      ],
+      "dice": "pon tierra sobre la placa (vale cualquiera: losa, suelo, muro)"
+    },
+    "pila": {
+      "nombre": "Pila de agua",
+      "id": "pila",
+      "pieza": "pulsador {x} {y} modo=agua rearme={ventana}",
+      "letra": ".",
+      "solido": false,
+      "evento": "pulsado",
+      "estado": "activo",
+      "orden": 4,
+      "ventana": 6,
+      "resuelve": "golpe agua {id} desde {tiro}",
+      "runas": [
+        "agua",
+        "flecha"
+      ],
+      "equivocados": [
+        "golpe fuego {id} desde {tiro}",
+        "golpe tierra {id} desde {tiro}"
+      ],
+      "dice": "riega la pila con una flecha de agua"
+    },
+    "brasa": {
+      "nombre": "Brasero encendido",
+      "id": "brasa",
+      "pieza": "brasero {x} {y} $MODELO encendido=si",
+      "letra": "T",
+      "solido": true,
+      "evento": "apagado",
+      "estado": "apagado",
+      "orden": 1,
+      "resuelve": "golpe agua {id} desde {tiro}",
+      "runas": [
+        "agua",
+        "flecha"
+      ],
+      "equivocados": [
+        "golpe tierra {id} desde {tiro}",
+        "golpe fuego {id} desde {tiro}"
+      ],
+      "dice": "apaga el brasero que arde con una flecha de agua"
+    }
+  },
+  "peligros": {
+    "pinchos": {
+      "nombre": "Placa de pinchos",
+      "id": "pi",
+      "pieza": "mecanismo 1 1 tipo=pinchos",
+      "bloquea": true,
+      "resuelve": "golpe tierra 1:1 con ninguno desde 1:2 | espera {id} atascada | max 3",
+      "runas": [
+        "tierra"
+      ],
+      "dice": "atasca los pinchos con una losa de tierra"
+    },
+    "prensa": {
+      "nombre": "Prensa",
+      "id": "pr",
+      "pieza": "mecanismo 1 1 tipo=prensa cada=0.2 dura=2.2",
+      "bloquea": true,
+      "resuelve": "golpe tierra 1:1 con ninguno desde 1:2 | espera {id} atascada | max 3",
+      "runas": [
+        "tierra"
+      ],
+      "dice": "atasca la prensa con una losa de tierra"
+    },
+    "mazo": {
+      "nombre": "Mazo",
+      "id": "mazo",
+      "pieza": "mecanismo 1 1 tipo=pendulo dir=e cada=2.8",
+      "bloquea": false,
+      "resuelve": "",
+      "runas": [],
+      "dice": "el mazo barre el centro: se resuelve desde el umbral y se cruza entre golpes"
+    },
+    "grieta": {
+      "nombre": "Grieta",
+      "id": "foso_galeria_vacio",
+      "pieza": "cuenca 0 1 celdas=0,1+1,1+2,1",
+      "bloquea": true,
+      "fila": "ccc",
+      "sin_prueba": true,
+      "resuelve": "golpe tierra 1:1 con suelo+flecha desde 1:2",
+      "runas": [
+        "tierra",
+        "suelo",
+        "flecha"
+      ],
+      "dice": "tiende suelo sobre la grieta con tierra + suelo + flecha"
+    },
+    "mascaron": {
+      "nombre": "Mascarón de flechas",
+      "id": "masc",
+      "pieza": "trampa_flechas 0 1 mira=e cada=1.4 alcance=3 elemento=ninguno",
+      "bloquea": false,
+      "muro": [
+        0,
+        1
+      ],
+      "al_final": true,
+      "resuelve": "golpe agua {id} desde 1:2 | espera {id} apagada | max 3",
+      "runas": [
+        "agua",
+        "flecha"
+      ],
+      "dice": "el mascarón barre la fila central: mójalo para callarlo 8 s (o cruza entre flecha y flecha)"
+    }
+  },
+  "cierres": {
+    "reja": {
+      "nombre": "Reja",
+      "id": "rj",
+      "pieza": "puerta 1 0 modelo=reja",
+      "accion": "abrir",
+      "resuelto": "rj abierta"
+    },
+    "termica": {
+      "nombre": "Roca térmica",
+      "id": "roca",
+      "pieza": "muro 1 0 termica=si calor=8",
+      "propio": true,
+      "resuelto": "roca roto",
+      "resuelve": "golpe fuego roca desde {tiro} | espera roca caliente | max 3 | golpe agua roca desde {tiro}",
+      "runas": [
+        "fuego",
+        "agua",
+        "flecha"
+      ],
+      "solos": {
+        "solo_fuego": "golpe fuego roca desde {tiro}",
+        "solo_agua": "golpe agua roca desde {tiro}",
+        "solo_tierra": "golpe tierra roca desde {tiro} | golpe tierra roca desde {tiro}"
+      },
+      "dice": "calienta la roca con fuego y enfríala con agua antes de que pierda el rojo"
+    },
+    "libre": {
+      "nombre": "Paso libre",
+      "id": "paso",
+      "propio": true,
+      "libre": true,
+      "runas": [],
+      "dice": "no hay nada que abrir: es una zona de tránsito que se cruza esquivando"
+    },
+    "hueca": {
+      "nombre": "Pared hueca",
+      "id": "hueca",
+      "pieza": "pared_hueca 1 0 mira=s",
+      "propio": true,
+      "resuelto": "hueca abierta",
+      "veta_centro": true,
+      "resuelve": "golpe fuego 1:2 con raido desde 1:2",
+      "runas": [
+        "fuego",
+        "raido"
+      ],
+      "solos": {
+        "solo_flecha": "golpe tierra hueca desde 1:2",
+        "solo_fuego": "golpe fuego hueca desde 1:2"
+      },
+      "dice": "emite un pulso desde la veta del umbral: la señal recorre la veta y abre la pared"
+    }
+  },
+  "combinaciones": [
+    {
+      "id": "cb_fuego_y_agua",
+      "titulo": "Brasero y pila",
+      "condiciones": [
+        "brasero",
+        "pila"
+      ],
+      "cierre": "reja",
+      "validacion": "aceptado",
+      "notas_playtest": [
+        "6/12 Pablo: aceptado. Repensar la pila para que sea un dispositivo o mecanismo que se lea que se activa con agua."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_agua_y_tierra",
+      "titulo": "Pila y placa",
+      "condiciones": [
+        "pila",
+        "placa"
+      ],
+      "cierre": "reja",
+      "validacion": "ajustes",
+      "notas_playtest": [
+        "6/12 Pablo: «no sé con qué tierra puedo activarlo». Probó tierra con flecha, con suelo y con línea; la placa solo acepta la losa (tierra sin glifo). Pendiente: que la placa pese con cualquier tierra.",
+        "6/12 (después): hecho, toda tierra que esté en la casilla pesa (losa, suelo a los pies, tramo de suelo + flecha, muro). Sin volver a jugar."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_pulso_y_agua",
+      "titulo": "Eco y pila",
+      "condiciones": [
+        "receptor",
+        "pila"
+      ],
+      "cierre": "reja",
+      "notas_playtest": [
+        "6/12 Pablo: «no se puede resolver». El receptor pedía fuego y nada lo decía (solo probó agua). Cambiado: escucha un pulso de cualquier elemento. Sin volver a jugar."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_dos_pilas_mojadas",
+      "titulo": "Dos pilas mojadas a la vez",
+      "condiciones": [
+        "pila",
+        "pila"
+      ],
+      "ventana": 3,
+      "cierre": "reja",
+      "notas_playtest": [
+        "6/12 Pablo: las pilas solo deben entender que están mojadas, sin forzar la solución; sí pueden pedir estar activas a la vez. Cambiado: fuera la ventana de 0,25 s que obligaba a la línea; margen de 3 s. Sin volver a jugar."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_tres_elementos",
+      "titulo": "Brasero, pila y prensa",
+      "condiciones": [
+        "brasero",
+        "pila"
+      ],
+      "peligro": "prensa",
+      "cierre": "reja",
+      "validacion": "ajustes",
+      "notas_playtest": [
+        "6/12 Pablo: le gusta que pida dos elementos distintos. A la prensa le falta un movimiento más sutil y anticipación (en el vídeo el bloque aparece abajo de golpe; recibió 22 de daño dos veces)."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_pulso_agua_prensa",
+      "titulo": "Eco, pila y prensa",
+      "condiciones": [
+        "receptor",
+        "pila"
+      ],
+      "peligro": "prensa",
+      "cierre": "reja",
+      "notas_playtest": [
+        "6/12 Pablo: «irresoluble con pulso». Mismo motivo y mismo cambio que Eco y pila. Sin volver a jugar."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_transito_mazo",
+      "titulo": "El paso del mazo",
+      "condiciones": [],
+      "peligro": "mazo",
+      "cierre": "libre",
+      "notas_playtest": [
+        "6/12 Pablo (era «El eco bajo el mazo»): el pulso no le funcionó; «como zona de tránsito esquivando podría valer». Convertida en tránsito: sin pared hueca ni pulso. Sin volver a jugar."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_grieta_brasero",
+      "titulo": "Brasero ante la grieta",
+      "condiciones": [
+        "brasero"
+      ],
+      "peligro": "grieta",
+      "cierre": "reja",
+      "validacion": "aceptado",
+      "notas_playtest": [
+        "6/12 Pablo: aceptado."
+      ],
+      "tanda": 1
+    },
+    {
+      "id": "cb_cambia_llamas",
+      "titulo": "Cambia las llamas",
+      "condiciones": [
+        "brasa",
+        "brasero"
+      ],
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "ajustes",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): la idea es buena pero falta un indicador que diga lo que hay que hacer; sin el nombre del puzle no habría sabido hacerlo."
+      ]
+    },
+    {
+      "id": "cb_reja_que_se_seca",
+      "titulo": "La reja que se seca",
+      "condiciones": [
+        "pila"
+      ],
+      "peligro": "mazo",
+      "cierre": "reja",
+      "temporal": true,
+      "ventana": 5,
+      "tanda": 2,
+      "validacion": "aceptado",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): aceptado."
+      ]
+    },
+    {
+      "id": "cb_cuerda_prensa",
+      "titulo": "La cuerda de la prensa",
+      "condiciones": [
+        "pila"
+      ],
+      "peligro": "prensa",
+      "corte": "cuerda",
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "ajustes",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): «no he necesitado la cuerda». El corte sobra si atascar con tierra es igual de fácil."
+      ]
+    },
+    {
+      "id": "cb_brasero_pinchos_placa",
+      "titulo": "El brasero de los pinchos",
+      "condiciones": [
+        "placa"
+      ],
+      "peligro": "pinchos",
+      "corte": "brasero",
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "ajustes",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): el concepto está bien, pero hace falta un indicador visual o que suelo + tierra bloquee los pinchos. Hecho lo segundo el mismo día: tierra + suelo pone el suelo en la casilla de delante y atasca los pinchos. Falta el indicador. Sin volver a jugar."
+      ]
+    },
+    {
+      "id": "cb_contrapeso_mazo",
+      "titulo": "El contrapeso del mazo",
+      "condiciones": [
+        "brasero"
+      ],
+      "peligro": "mazo",
+      "corte": "placa",
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "aceptado",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): aceptado."
+      ]
+    },
+    {
+      "id": "cb_eco_y_peso",
+      "titulo": "Eco y peso",
+      "condiciones": [
+        "receptor",
+        "placa"
+      ],
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "ajustes",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): aceptado el concepto, pero el espíritu del pulso es que sea ÚTIL; ahora se puede forzar (el pulso no hace falta: se resuelve sin que aporte nada)."
+      ]
+    },
+    {
+      "id": "cb_eco_y_brasa",
+      "titulo": "Todo con agua",
+      "condiciones": [
+        "receptor",
+        "brasa"
+      ],
+      "pulso": "agua",
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "ajustes",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): está bien, pero no hay ningún feedback de que todo se hace con agua."
+      ]
+    },
+    {
+      "id": "cb_grieta_pila_placa",
+      "titulo": "Pila y placa ante la grieta",
+      "condiciones": [
+        "pila",
+        "placa"
+      ],
+      "peligro": "grieta",
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "aceptado",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): aceptado."
+      ]
+    },
+    {
+      "id": "cb_brasa_placa_pinchos",
+      "titulo": "Apaga, pesa y atasca",
+      "condiciones": [
+        "brasa",
+        "placa"
+      ],
+      "peligro": "pinchos",
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "aceptado",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): aceptado."
+      ]
+    },
+    {
+      "id": "cb_eco_brasero_prensa",
+      "titulo": "Eco, brasero y prensa",
+      "condiciones": [
+        "receptor",
+        "brasero"
+      ],
+      "peligro": "prensa",
+      "cierre": "reja",
+      "tanda": 2,
+      "validacion": "aceptado",
+      "notas_playtest": [
+        "6/12 Pablo (tanda 2): aceptado."
+      ]
+    },
+    {
+      "id": "cd_moja_corre_enciende",
+      "titulo": "Moja, corre y enciende",
+      "cadena": {
+        "paso": "reja",
+        "a": [
+          "pila"
+        ],
+        "a_temporal": 5,
+        "b": [
+          "brasero"
+        ]
+      },
+      "refs": [
+        "Zelda (mazmorras 2D y 3D): interruptor que abre una puerta con cuenta atrás; hay que llegar antes de que se cierre.",
+        "Mystralia O15: braseros que se encienden en orden."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_peso_sujeta_reja",
+      "titulo": "El peso sujeta la reja",
+      "cadena": {
+        "paso": "reja",
+        "a": [
+          "placa"
+        ],
+        "a_mantenida": true,
+        "b": [
+          "pila"
+        ]
+      },
+      "refs": [
+        "Zelda (A Link to the Past, Link's Awakening): la puerta solo sigue abierta mientras hay algo sobre el interruptor de suelo."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_eco_abre_por_dentro",
+      "titulo": "El eco abre por dentro",
+      "cadena": {
+        "paso": "reja",
+        "a": [],
+        "eco": true,
+        "b": [
+          "brasero"
+        ]
+      },
+      "refs": [
+        "Zelda (interruptor de cristal al otro lado de una reja: no se llega andando, hay que hacerle llegar algo).",
+        "Mystralia O29: la esfera tras el murete, hay que cambiar el hechizo para llegar."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_apaga_pinchos_enciende",
+      "titulo": "Apaga los pinchos, enciende la salida",
+      "cadena": {
+        "paso": "pinchos",
+        "a": [],
+        "corte": "brasa",
+        "b": [
+          "brasero"
+        ]
+      },
+      "refs": [
+        "Zelda (Ocarina, Twilight Princess): antorchas que hay que apagar o encender para que cambie la sala.",
+        "Mystralia O13: apagar lo que estorba antes de pasar."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_prensa_fuego_agua",
+      "titulo": "Tras la prensa, fuego y agua",
+      "cadena": {
+        "paso": "prensa",
+        "a": [],
+        "corte": "cuerda",
+        "b": [
+          "brasero",
+          "pila"
+        ]
+      },
+      "refs": [
+        "Zelda: sala en dos tiempos, primero neutralizar la trampa y luego el cerrojo de dos interruptores.",
+        "Mystralia O15: tres braseros con un obstáculo en medio."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_puente_apaga_pesa",
+      "titulo": "Puente, llama y peso",
+      "cadena": {
+        "paso": "grieta",
+        "a": [],
+        "b": [
+          "brasa",
+          "placa"
+        ]
+      },
+      "refs": [
+        "Mystralia O14 y O5: el hechizo de suelo tiende el camino sobre el vacío.",
+        "Zelda: cruzar el foso para llegar a los interruptores del otro lado."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_tres_llaves",
+      "titulo": "Tres llaves",
+      "cadena": {
+        "paso": "reja",
+        "a": [
+          "brasero"
+        ],
+        "b": [
+          "pila",
+          "placa"
+        ]
+      },
+      "refs": [
+        "Zelda: una antorcha abre el paso a la sala del cerrojo doble.",
+        "Tanda 2: «Pila y placa» y los braseros, aceptados por separado."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_mazo_guarda_pila",
+      "titulo": "El mazo guarda la pila",
+      "cadena": {
+        "paso": "reja",
+        "a": [
+          "placa"
+        ],
+        "b": [
+          "pila"
+        ],
+        "b_mazo": true,
+        "b_temporal": 5
+      },
+      "refs": [
+        "Tanda 2: «La reja que se seca» (aceptada), ahora detrás de una primera llave.",
+        "Zelda: puerta temporizada con una trampa que barre el camino."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_dos_llaves_un_peso",
+      "titulo": "Dos llaves y un peso",
+      "cadena": {
+        "paso": "reja",
+        "a": [
+          "brasero",
+          "pila"
+        ],
+        "b": [
+          "placa"
+        ]
+      },
+      "refs": [
+        "Tanda 1: «Brasero y pila» (aceptada) como primera mitad.",
+        "Zelda: dos interruptores abren la antesala; dentro, el interruptor de peso."
+      ],
+      "tanda": 3
+    },
+    {
+      "id": "cd_brasero_pinchos_mazo",
+      "titulo": "Pinchos, mazo y prisa",
+      "cadena": {
+        "paso": "pinchos",
+        "a": [],
+        "corte": "brasero",
+        "b": [
+          "pila"
+        ],
+        "b_mazo": true,
+        "b_temporal": 5
+      },
+      "refs": [
+        "Tanda 2: «El brasero de los pinchos» + «La reja que se seca».",
+        "Zelda: gauntlet corto de trampas con la puerta a contrarreloj al final."
+      ],
+      "tanda": 3
+    }
+  ],
+  "_descartadas_playtest_6_12": [
+    "cb_brasero_pinchos (dos braseros tras los pinchos): «no aporta nada, es tirar dos flechas; repensar». El combinador rechaza ya dos módulos iguales sin ventana de tiempo.",
+    "cb_termica_pinchos (roca caliente entre pinchos): «no hay puzle aquí». Retirada; el cierre `termica` se queda en la lista sin usar."
+  ],
+  "_cortes_que_es": "Tanda 2 (6/12): un CORTE es otra manera de quitar el peligro (apagarlo para siempre) además de atascarlo con tierra. Así la sala no fuerza una solución.",
+  "cortes": {
+    "cuerda": {
+      "nombre": "Cuerda",
+      "id": "cuerda",
+      "pieza": "cuerda {x} {y}",
+      "letra": ".",
+      "evento": "rota",
+      "resuelve": "golpe fuego {id} desde {tiro} | espera {id} rota | max 4",
+      "runas": [
+        "fuego",
+        "flecha"
+      ],
+      "dice": "quema la cuerda que lo mueve"
+    },
+    "brasero": {
+      "nombre": "Brasero del mecanismo",
+      "id": "brc",
+      "pieza": "brasero {x} {y} $MODELO",
+      "letra": "T",
+      "evento": "encendido",
+      "resuelve": "golpe fuego {id} desde {tiro} | espera {id} encendido | max 3",
+      "runas": [
+        "fuego",
+        "flecha"
+      ],
+      "dice": "enciende el brasero que lo gobierna"
+    },
+    "placa": {
+      "nombre": "Contrapeso",
+      "id": "peso",
+      "pieza": "pulsador {x} {y} modo=presencia peso=1",
+      "letra": ".",
+      "evento": "pulsado",
+      "resuelve": "golpe tierra {id} con ninguno desde {tiro} | espera {id} activo | max 3",
+      "runas": [
+        "tierra"
+      ],
+      "dice": "pon tierra (la que sea) en la placa de contrapeso"
+    },
+    "brasa": {
+      "nombre": "Brasero que alimenta la trampa",
+      "id": "brasac",
+      "pieza": "brasero {x} {y} $MODELO encendido=si",
+      "letra": "T",
+      "evento": "apagado",
+      "resuelve": "golpe agua {id} desde {tiro} | espera {id} apagado | max 3",
+      "runas": [
+        "agua",
+        "flecha"
+      ],
+      "dice": "apaga con agua el brasero que la alimenta"
+    }
+  },
+  "_pendientes_tanda_2": [
+    "cb_mascaron_brasero (mascarón de flechas en la fila central + brasero): retirada antes de la lámina. En el comprobador el mascarón empotrado en 0,1 ni se apaga con una flecha de agua desde 1:2 ni hiere al cruzar. El módulo `mascaron` se queda definido sin usar hasta saber cómo se monta en una sala de 3 × 3.",
+    "Brasero junto a una cuerda: al encenderlo se quema la cuerda de la casilla de al lado y el peligro se apaga solo. El combinador no debe poner un corte de cuerda al lado de un brasero."
+  ],
+  "_reglas_de_playtest": [
+    "6/12 tanda 1: no forzar soluciones; dos módulos iguales sin tiempo de por medio no son un puzle; la sala no puede pedir un elemento que no enseña.",
+    "6/12 tanda 2: lo que hay que hacer tiene que LEERSE sin el título (indicador en la sala); un corte que no hace falta sobra; el pulso solo entra donde sea útil (que no se pueda sustituir por una flecha); toda acción necesita feedback.",
+    "6/12 para la tanda 3 (Pablo): puzles más elaborados, no de una sola acción: CADENAS de 2 o 3 acciones, con referencias de Zelda, Mystralia, etc."
+  ],
+  "_cadenas_que_es": "Tanda 3 (6/12, Pablo: «puzles más elaborados, una cadena de 2/3 acciones»). Una CADENA es una sala de 3 × 5 en dos cámaras: la de entrada (A) y la del fondo (B), separadas por un PASO (reja interior, pinchos, prensa o grieta). Lo de A abre o quita el paso; lo de B abre la salida y no se alcanza desde A. `paso`: reja|pinchos|prensa|grieta · `a`/`b`: condiciones · `a_temporal`: la reja interior se cierra al secarse la pila · `a_mantenida`: se cierra al quitarse el peso · `corte`: otra manera de quitar el peligro del paso · `eco`: el receptor está en B y solo llega el pulso por la veta · `b_mazo`, `b_temporal`."
+}

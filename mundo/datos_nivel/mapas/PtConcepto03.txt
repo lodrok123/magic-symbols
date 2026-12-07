@@ -1,0 +1,31 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##########.##########
+##.................##
+##.................##
+##.................##
+##......ccc........##
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 3: El nivel justo
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 10 5 modelo=reja
+; pieza vaso cuenca 8 9 celdas=8,9..10,9 estable=si
+; pieza fuente manantial 8 9 caudal=4 volumen=0 inicia=no rampa=no
+; pieza riego pulsador 6 11 modo=agua rearme=1
+; pieza marca nivel 9 9 objetivo=0.40 banda=0.08
+; puzle llena cuando=riego.pulsado hace=fuente.abrir_cauce(4,12)
+; pieza premio cofre 10 3 abre_si=flag.conceptos.c3.resuelto da=oro:1

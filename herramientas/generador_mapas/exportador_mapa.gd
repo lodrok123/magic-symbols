@@ -76,7 +76,7 @@ static func texto_mapa(m: Dictionary) -> String:
 	var nombre: String = String(p["nombre"])
 	var st: Dictionary = m["stats"]
 	var l: PackedStringArray = PackedStringArray()
-	l.append_array(m["filas"])
+	l.append_array(filas_cuadradas(m["filas"]) if aspecto_piloto(p) else m["filas"])
 	l.append("; " + "=".repeat(118))
 	l.append(";  %s. %s. Nivel «%s», %d × %d, algoritmo «%s», semilla %d." % [MARCA, Time.get_date_string_from_system(), nombre, int(m["ancho"]), int(m["alto"]), String(p["algoritmo"]), int(p["semilla"])])
 	l.append(";  %d salas, %d puertas, %d enemigos, %d cofres, %d jarrones. Escena: escenas/Prueba%s.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir" % [int(st["salas"]), int(st["puertas"]), int(st["enemigos"]), int(st["cofres"]), int(st["jarrones"]), nombre])
@@ -226,14 +226,38 @@ static func lineas_techo(m: Dictionary) -> PackedStringArray:
 	return l
 
 
+## 5/12/2026 (Pablo: «Sí, enlázalo»): ASPECTO PILOTO. Parámetro opcional `aspecto_piloto: true` (no está en `parametros_defecto()`: los mapas que ya existen
+## no cambian), solo en el estilo «bosque», que es el único con piloto de arte. La escena sale con el guion `GUION_PILOTO` (el piloto de arte V8 con las
+## anclas sacadas del mapa: laboratorios/piloto_gen/piloto_arte_gen.gd) en vez de la maqueta, arranca con la cámara A (persecución) y no enciende el
+## decorado por bioma ni la riqueza del suelo (el piloto trae su vestido). El mapa se escribe CUADRADO (`filas_cuadradas`): el piloto recorre lado × lado.
+const GUION_MAQUETA: String = "res://presentacion/prueba_test2.gd"
+const GUION_PILOTO: String = "res://laboratorios/piloto_gen/piloto_arte_gen.gd"
+static func aspecto_piloto(p: Dictionary) -> bool:
+	return bool(p.get("aspecto_piloto", false)) and String(p.get("estilo", "")) == "bosque"
+
+
+## Las filas del mapa completadas con masa `#` (por el este y por el sur) hasta que sea cuadrado. Las coordenadas de lo que ya había no cambian.
+static func filas_cuadradas(filas: PackedStringArray) -> PackedStringArray:
+	var lado: int = filas.size()
+	for f in filas:
+		lado = maxi(lado, String(f).length())
+	var r := PackedStringArray()
+	for f in filas:
+		r.append(String(f) + "#".repeat(lado - String(f).length()))
+	while r.size() < lado:
+		r.append("#".repeat(lado))
+	return r
+
+
 static func texto_escena(m: Dictionary) -> String:
 	var p: Dictionary = m["parametros"]
 	var nombre: String = String(p["nombre"])
 	var cueva: bool = String(p["estilo"]) == "cueva"
+	var piloto: bool = aspecto_piloto(p)
 	var l: PackedStringArray = PackedStringArray()
 	l.append("[gd_scene format=3]")
 	l.append("")
-	l.append("[ext_resource type=\"Script\" path=\"res://presentacion/prueba_test2.gd\" id=\"1_poc\"]")
+	l.append("[ext_resource type=\"Script\" path=\"%s\" id=\"1_poc\"]" % (GUION_PILOTO if piloto else GUION_MAQUETA))
 	l.append("[ext_resource type=\"Script\" path=\"res://escenas/puzle.gd\" id=\"2_pz\"]")
 	if cueva:
 		l.append("[ext_resource type=\"Script\" path=\"res://presentacion/luz_portatil_cueva.gd\" id=\"3_luz\"]")
@@ -259,7 +283,10 @@ static func texto_escena(m: Dictionary) -> String:
 		# El acabado del terreno (orillas y juntas) es de serie en la maqueta desde el 17/11; sin la casilla, se apaga en esta escena.
 		l.append("orilla_integrada = false")
 		l.append("juntas_entremezcladas = false")
-	if not cueva and bool(p.get("decorado", true)):
+	if piloto:
+		l.append("usar_escena = false")
+		l.append("modo_inicial = 1")      # cámara A (persecución elevada) del laboratorio de cámara
+	if not cueva and not piloto and bool(p.get("decorado", true)):
 		# 26/11: la variedad de decorado por bioma (árboles, arbustos y rocas del pack Pure Nature mezclados con los de siempre, ver
 		# presentacion/tabla_decorado_bioma.gd) y la capa de riqueza del suelo de hierba (hierba corta, flores, trébol, restos de ruina: presentacion/riqueza_suelo_3d.gd).
 		# En la maqueta están APAGADAS por defecto (los niveles hechos a mano no cambian); las escenas generadas las encienden. `decorado = false` en los

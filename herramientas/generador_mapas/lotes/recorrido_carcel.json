@@ -8,6 +8,7 @@
 			"nombre": "RecorridoCarcel",
 			"descripcion": "inicio → puzle de fuego que abre una barrera → la cárcel sumicia (lugar único) → cuerpo de guardia → puzle de fuego → tesoro tras una puerta con llave.",
 			"parametros": {
+				"vestido": 1.0,
 				"algoritmo": "recorrido",
 				"semilla": 1,
 				"ancho": 0,

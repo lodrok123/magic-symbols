@@ -1,0 +1,916 @@
+{
+  "fecha": "2026-12-06",
+  "tanda": 3,
+  "salas": [
+    {
+      "id": "cd_moja_corre_enciende",
+      "titulo": "Moja, corre y enciende",
+      "filas": [
+        "#R#",
+        "T..",
+        "#.#",
+        "...",
+        "..."
+      ],
+      "formula": "Pila de agua → Reja interior → Brasero → Salida",
+      "dice": [
+        "riega la pila con una flecha de agua: se abre la reja interior",
+        "enciende el brasero con una flecha de fuego: se abre la salida"
+      ],
+      "runas": [
+        "agua",
+        "flecha",
+        "fuego"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 2,
+      "refs": [
+        "Zelda (mazmorras 2D y 3D): interruptor que abre una puerta con cuenta atrás; hay que llegar antes de que se cierre.",
+        "Mystralia O15: braseros que se encienden en orden."
+      ],
+      "pruebas": [
+        "solucion A",
+        "nada",
+        "nada_desde_fuera",
+        "nada_se_cierra"
+      ],
+      "notas": [
+        "La reja interior se cierra cuando la pila se seca (5 s)."
+      ],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "pila",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "ri",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "br",
+          "tipo": "brasero",
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "pila",
+        "brasero"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_peso_sujeta_reja",
+      "titulo": "El peso sujeta la reja",
+      "filas": [
+        "#R#",
+        "...",
+        "#.#",
+        "...",
+        "..."
+      ],
+      "formula": "Placa de peso → Reja interior → Pila de agua → Salida",
+      "dice": [
+        "pon tierra sobre la placa (vale cualquiera: losa, suelo, muro): se abre la reja interior",
+        "riega la pila con una flecha de agua: se abre la salida"
+      ],
+      "runas": [
+        "tierra",
+        "agua",
+        "flecha"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 2,
+      "refs": [
+        "Zelda (A Link to the Past, Link's Awakening): la puerta solo sigue abierta mientras hay algo sobre el interruptor de suelo."
+      ],
+      "pruebas": [
+        "solucion A",
+        "nada",
+        "nada_desde_fuera",
+        "nada_se_cierra"
+      ],
+      "notas": [
+        "La reja interior solo sigue abierta mientras haya tierra en la placa."
+      ],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "ri",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "pila",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "placa",
+        "pila"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_eco_abre_por_dentro",
+      "titulo": "El eco abre por dentro",
+      "filas": [
+        "#R#",
+        "..T",
+        "#.#",
+        "...",
+        "..."
+      ],
+      "formula": "Pulso por la veta → Reja interior → Brasero → Salida",
+      "dice": [
+        "el receptor está al otro lado de la reja: emite un pulso sobre la veta y deja que llegue solo: se abre la reja interior",
+        "enciende el brasero con una flecha de fuego: se abre la salida"
+      ],
+      "runas": [
+        "agua",
+        "raido",
+        "fuego",
+        "flecha"
+      ],
+      "dificultad": 2,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 2,
+      "refs": [
+        "Zelda (interruptor de cristal al otro lado de una reja: no se llega andando, hay que hacerle llegar algo).",
+        "Mystralia O29: la esfera tras el murete, hay que cambiar el hechizo para llegar."
+      ],
+      "pruebas": [
+        "solucion A",
+        "nada",
+        "nada_desde_fuera",
+        "nada_flecha_al_receptor"
+      ],
+      "notas": [
+        "Aquí el pulso es la única manera: al receptor no se llega ni andando ni con una flecha."
+      ],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "ri",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "rec",
+          "tipo": "receptor",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "veta",
+          "tipo": "veta",
+          "x": 1,
+          "y": 4
+        },
+        {
+          "id": "br",
+          "tipo": "brasero",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "brasero"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_apaga_pinchos_enciende",
+      "titulo": "Apaga los pinchos, enciende la salida",
+      "filas": [
+        "#R#",
+        "T..",
+        "#.#",
+        "..T",
+        "..."
+      ],
+      "formula": "Atascar los pinchos (o Brasero que alimenta la trampa) → Pinchos → Brasero → Salida",
+      "dice": [
+        "placa de pinchos corta el paso: atáscala con tierra (losa, o tierra + suelo desde delante)",
+        "otra manera: apaga con agua el brasero que la alimenta",
+        "enciende el brasero con una flecha de fuego: se abre la salida"
+      ],
+      "runas": [
+        "tierra",
+        "suelo",
+        "agua",
+        "flecha",
+        "fuego"
+      ],
+      "dificultad": 2,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 2,
+      "refs": [
+        "Zelda (Ocarina, Twilight Princess): antorchas que hay que apagar o encender para que cambie la sala.",
+        "Mystralia O13: apagar lo que estorba antes de pasar."
+      ],
+      "pruebas": [
+        "solucion A",
+        "solucion B",
+        "nada",
+        "nada_sin_atascar"
+      ],
+      "notas": [
+        "Dos maneras de quitar el peligro del paso: atascarlo con tierra o apaga con agua el brasero que la alimenta."
+      ],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "pp",
+          "tipo": "mecanismo",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "brasac",
+          "tipo": "brasero",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "br",
+          "tipo": "brasero",
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "brasero"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_prensa_fuego_agua",
+      "titulo": "Tras la prensa, fuego y agua",
+      "filas": [
+        "#R#",
+        "T..",
+        "#.#",
+        "...",
+        "..."
+      ],
+      "formula": "Atascar la prensa (o Cuerda) → Prensa → Brasero Y Pila de agua → Salida",
+      "dice": [
+        "prensa corta el paso: atáscala con tierra (losa, o tierra + suelo desde delante)",
+        "otra manera: quema la cuerda que lo mueve",
+        "enciende el brasero con una flecha de fuego",
+        "riega la pila con una flecha de agua: se abre la salida"
+      ],
+      "runas": [
+        "tierra",
+        "suelo",
+        "fuego",
+        "flecha",
+        "agua"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 3,
+      "refs": [
+        "Zelda: sala en dos tiempos, primero neutralizar la trampa y luego el cerrojo de dos interruptores.",
+        "Mystralia O15: tres braseros con un obstáculo en medio."
+      ],
+      "pruebas": [
+        "solucion A",
+        "solucion B",
+        "nada",
+        "nada_sin_atascar",
+        "nada_solo_br",
+        "nada_solo_pila"
+      ],
+      "notas": [
+        "Dos maneras de quitar el peligro del paso: atascarlo con tierra o quema la cuerda que lo mueve."
+      ],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "pp",
+          "tipo": "mecanismo",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "cuerda",
+          "tipo": "cuerda",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "br",
+          "tipo": "brasero",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "pila",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "brasero",
+        "pila"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_puente_apaga_pesa",
+      "titulo": "Puente, llama y peso",
+      "filas": [
+        "#R#",
+        "T..",
+        "ccc",
+        "...",
+        "..."
+      ],
+      "formula": "Puente de tierra → Grieta → Brasero encendido Y Placa de peso → Salida",
+      "dice": [
+        "tiende suelo sobre la grieta (tierra + suelo; con flecha llega más lejos)",
+        "apaga el brasero que arde con una flecha de agua",
+        "pon tierra sobre la placa (vale cualquiera: losa, suelo, muro): se abre la salida"
+      ],
+      "runas": [
+        "tierra",
+        "suelo",
+        "flecha",
+        "agua"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 3,
+      "refs": [
+        "Mystralia O14 y O5: el hechizo de suelo tiende el camino sobre el vacío.",
+        "Zelda: cruzar el foso para llegar a los interruptores del otro lado."
+      ],
+      "pruebas": [],
+      "notas": [],
+      "rehace": "",
+      "sin_prueba": true,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "foso_galeria_vacio",
+          "tipo": "cuenca",
+          "x": 0,
+          "y": 2
+        },
+        {
+          "id": "brasa",
+          "tipo": "brasero",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "brasa",
+        "placa"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_tres_llaves",
+      "titulo": "Tres llaves",
+      "filas": [
+        "#R#",
+        "...",
+        "#.#",
+        "T..",
+        "..."
+      ],
+      "formula": "Brasero → Reja interior → Pila de agua Y Placa de peso → Salida",
+      "dice": [
+        "enciende el brasero con una flecha de fuego: se abre la reja interior",
+        "pon tierra sobre la placa (vale cualquiera: losa, suelo, muro)",
+        "riega la pila con una flecha de agua: se abre la salida"
+      ],
+      "runas": [
+        "fuego",
+        "flecha",
+        "agua",
+        "tierra"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 3,
+      "refs": [
+        "Zelda: una antorcha abre el paso a la sala del cerrojo doble.",
+        "Tanda 2: «Pila y placa» y los braseros, aceptados por separado."
+      ],
+      "pruebas": [
+        "solucion A",
+        "nada",
+        "nada_desde_fuera",
+        "nada_solo_pila",
+        "nada_solo_placa"
+      ],
+      "notas": [],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "br",
+          "tipo": "brasero",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "ri",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "pila",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "brasero",
+        "pila",
+        "placa"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_mazo_guarda_pila",
+      "titulo": "El mazo guarda la pila",
+      "filas": [
+        "#R#",
+        "...",
+        "#.#",
+        "...",
+        "..."
+      ],
+      "formula": "Placa de peso → Reja interior → Pila de agua bajo el mazo → Salida",
+      "dice": [
+        "pon tierra sobre la placa (vale cualquiera: losa, suelo, muro): se abre la reja interior",
+        "en la cámara del fondo barre un mazo: se pasa entre golpe y golpe",
+        "la salida vuelve a cerrarse cuando la pila se seca (5 s)",
+        "riega la pila con una flecha de agua: se abre la salida"
+      ],
+      "runas": [
+        "tierra",
+        "agua",
+        "flecha"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 2,
+      "refs": [
+        "Tanda 2: «La reja que se seca» (aceptada), ahora detrás de una primera llave.",
+        "Zelda: puerta temporizada con una trampa que barre el camino."
+      ],
+      "pruebas": [
+        "solucion A",
+        "nada",
+        "nada_desde_fuera"
+      ],
+      "notas": [],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "ri",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "pila",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "mazo",
+          "tipo": "mecanismo",
+          "x": 1,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "placa",
+        "pila"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_dos_llaves_un_peso",
+      "titulo": "Dos llaves y un peso",
+      "filas": [
+        "#R#",
+        "...",
+        "#.#",
+        "T..",
+        "..."
+      ],
+      "formula": "Brasero Y Pila de agua → Reja interior → Placa de peso → Salida",
+      "dice": [
+        "enciende el brasero con una flecha de fuego",
+        "riega la pila con una flecha de agua: se abre la reja interior",
+        "pon tierra sobre la placa (vale cualquiera: losa, suelo, muro): se abre la salida"
+      ],
+      "runas": [
+        "fuego",
+        "flecha",
+        "agua",
+        "tierra"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 3,
+      "refs": [
+        "Tanda 1: «Brasero y pila» (aceptada) como primera mitad.",
+        "Zelda: dos interruptores abren la antesala; dentro, el interruptor de peso."
+      ],
+      "pruebas": [
+        "solucion A",
+        "nada",
+        "nada_solo_br",
+        "nada_solo_pila"
+      ],
+      "notas": [],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "br",
+          "tipo": "brasero",
+          "x": 0,
+          "y": 3
+        },
+        {
+          "id": "pila",
+          "tipo": "pulsador",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "ri",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "placa",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "brasero",
+        "pila",
+        "placa"
+      ],
+      "oficial": false
+    },
+    {
+      "id": "cd_brasero_pinchos_mazo",
+      "titulo": "Pinchos, mazo y prisa",
+      "filas": [
+        "#R#",
+        "...",
+        "#.#",
+        "..T",
+        "..."
+      ],
+      "formula": "Atascar los pinchos (o Brasero del mecanismo) → Pinchos → Pila de agua bajo el mazo → Salida",
+      "dice": [
+        "placa de pinchos corta el paso: atáscala con tierra (losa, o tierra + suelo desde delante)",
+        "otra manera: enciende el brasero que lo gobierna",
+        "en la cámara del fondo barre un mazo: se pasa entre golpe y golpe",
+        "la salida vuelve a cerrarse cuando la pila se seca (5 s)",
+        "riega la pila con una flecha de agua: se abre la salida"
+      ],
+      "runas": [
+        "tierra",
+        "suelo",
+        "fuego",
+        "flecha",
+        "agua"
+      ],
+      "dificultad": 3,
+      "ancho": 3,
+      "alto": 5,
+      "acciones": 2,
+      "refs": [
+        "Tanda 2: «El brasero de los pinchos» + «La reja que se seca».",
+        "Zelda: gauntlet corto de trampas con la puerta a contrarreloj al final."
+      ],
+      "pruebas": [
+        "solucion A",
+        "solucion B",
+        "nada",
+        "nada_sin_atascar"
+      ],
+      "notas": [
+        "Dos maneras de quitar el peligro del paso: atascarlo con tierra o enciende el brasero que lo gobierna."
+      ],
+      "rehace": "",
+      "sin_prueba": false,
+      "validacion": "pendiente",
+      "tanda": 3,
+      "notas_playtest": [],
+      "piezas": [
+        {
+          "id": "rj",
+          "tipo": "puerta",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "id": "pp",
+          "tipo": "mecanismo",
+          "x": 1,
+          "y": 2
+        },
+        {
+          "id": "brc",
+          "tipo": "brasero",
+          "x": 2,
+          "y": 3
+        },
+        {
+          "id": "pila",
+          "tipo": "pulsador",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "id": "mazo",
+          "tipo": "mecanismo",
+          "x": 1,
+          "y": 1
+        }
+      ],
+      "modulos": [
+        "pila"
+      ],
+      "oficial": false
+    }
+  ],
+  "modulos": {
+    "condiciones": {
+      "brasero": {
+        "nombre": "Brasero",
+        "runas": [
+          "fuego",
+          "flecha"
+        ]
+      },
+      "receptor": {
+        "nombre": "Receptor de pulso",
+        "runas": [
+          "tierra",
+          "flecha",
+          "raido"
+        ]
+      },
+      "placa": {
+        "nombre": "Placa de peso",
+        "runas": [
+          "tierra"
+        ]
+      },
+      "pila": {
+        "nombre": "Pila de agua",
+        "runas": [
+          "agua",
+          "flecha"
+        ]
+      },
+      "brasa": {
+        "nombre": "Brasero encendido",
+        "runas": [
+          "agua",
+          "flecha"
+        ]
+      }
+    },
+    "peligros": {
+      "pinchos": {
+        "nombre": "Placa de pinchos",
+        "runas": [
+          "tierra"
+        ]
+      },
+      "prensa": {
+        "nombre": "Prensa",
+        "runas": [
+          "tierra"
+        ]
+      },
+      "mazo": {
+        "nombre": "Mazo",
+        "runas": []
+      },
+      "grieta": {
+        "nombre": "Grieta",
+        "runas": [
+          "tierra",
+          "suelo",
+          "flecha"
+        ]
+      },
+      "mascaron": {
+        "nombre": "Mascarón de flechas",
+        "runas": [
+          "agua",
+          "flecha"
+        ]
+      }
+    },
+    "cierres": {
+      "reja": {
+        "nombre": "Reja",
+        "runas": []
+      },
+      "termica": {
+        "nombre": "Roca térmica",
+        "runas": [
+          "fuego",
+          "agua",
+          "flecha"
+        ]
+      },
+      "libre": {
+        "nombre": "Paso libre",
+        "runas": []
+      },
+      "hueca": {
+        "nombre": "Pared hueca",
+        "runas": [
+          "fuego",
+          "raido"
+        ]
+      }
+    },
+    "cortes": {
+      "cuerda": {
+        "nombre": "Cuerda",
+        "runas": [
+          "fuego",
+          "flecha"
+        ]
+      },
+      "brasero": {
+        "nombre": "Brasero del mecanismo",
+        "runas": [
+          "fuego",
+          "flecha"
+        ]
+      },
+      "placa": {
+        "nombre": "Contrapeso",
+        "runas": [
+          "tierra"
+        ]
+      },
+      "brasa": {
+        "nombre": "Brasero que alimenta la trampa",
+        "runas": [
+          "agua",
+          "flecha"
+        ]
+      }
+    }
+  }
+}

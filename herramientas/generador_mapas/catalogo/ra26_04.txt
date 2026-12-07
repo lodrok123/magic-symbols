@@ -1,0 +1,23 @@
+; catalogo ra26_04
+; titulo 04 La roca caliente entre pinchos
+; tipo paso
+; necesita fuego+agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto roca.roto
+; diseno Abre la roca térmica que cierra el paso. Calienta la roca con fuego y enfríala con agua antes de que pierda el rojo. Los pinchos añaden una decisión de posición o protección.
+; alternativa La roca térmica resiste las pedradas y las explosiones. Tierra puede asegurar el suelo, pero no sustituye al cambio de estado.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego roca desde 0:1 | espera roca caliente | max 3 | golpe agua roca desde 0:1 | espera roca roto | max 4
+; prueba nada_tierra: golpe tierra roca desde 0:1 | golpe tierra roca desde 0:1 | nunca roca roto | durante 3
+; prueba nada_agua: golpe agua roca desde 0:1 | nunca roca roto | durante 3
+#R#
+...
+...
+; pieza roca muro 1 0 termica=si calor=8
+; pieza pi mecanismo 1 1 tipo=pinchos

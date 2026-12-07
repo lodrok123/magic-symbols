@@ -1,0 +1,34 @@
+; catalogo gd05
+; titulo Cobertura con flanco
+; tipo combate
+; necesita tierra+flecha
+; validacion pendiente
+; dificultad 3
+; entrada s
+; espejo auto
+; pide línea vertical (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Uso la columna existente o construyo otra que cubra mi retirada?
+;  Receta sugerida: tierra + linea_z; agua + flecha y tierra + flecha a la coraza
+;  Geometría: La cobertura natural está desplazada. El guerrero del flanco obliga a revisar el sitio del bloque.
+;  Atajo a contrastar: Si la columna protege de todo sin moverse, el bloque es redundante: desplazar el arquero.
+;  Criterio: Crear cobertura que permita una acción segura y abandonarla cuando llegue el flanqueador.
+;  Apoyo opcional: Agua preparada junto al barro y una cobertura frágil desplazada permiten elegir dónde completar el frente con tierra vertical.
+;  Coste del apoyo: Romper la caja abre tu tiro y el del arquero a la vez; mojar antes de fuego puede apagar la quemadura.
+#############
+##.........##
+##......A..##
+##.........##
+##.........##
+##.##....W.##
+##.##......##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz2 goblin_coraza 5 4 coraza=barro
+; pieza pz4 jarron 3 8
+; pieza pz5 tinaja_fragil 6 4
+; pieza pz6 caja 7 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

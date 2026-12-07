@@ -1,0 +1,34 @@
+; catalogo gd20
+; titulo La esquina del chamán
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 4
+; entrada s
+; espejo auto
+; pide rebote (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: proto_bosques. ¿Interrumpo desde el ángulo protegido o rodeo al guardia?
+;  Receta sugerida: fuego + flecha + flecha + rebote hacia la pared norte
+;  Geometría: El tabique separa al chamán del eje de entrada. El guerrero mantiene la presión mientras se busca la reflexión.
+;  Atajo a contrastar: El chamán se mueve: si sale del refugio antes de dibujar, el encuentro deja de examinar rebote.
+;  Criterio: Interrumpir un ritual con un proyectil reflejado, con línea directa obstruida.
+;  Apoyo opcional: Un brasero tras la esquina ofrece un segundo blanco de rebote; la caja permite preparar el tiro y decidir cuándo abrir el paso.
+;  Coste del apoyo: Con buscar, el brasero apagado puede atraer el fuego antes que el chamán. Encenderlo cambia la selección del objetivo.
+#############
+##.........##
+##.........##
+##.........##
+##..W..###.##
+##.....###.##
+##.........##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 chaman 8 2
+; pieza pz3 jarron 3 8
+; pieza pz4 brasero 9 3
+; pieza pz5 caja 6 7 botin=nada
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

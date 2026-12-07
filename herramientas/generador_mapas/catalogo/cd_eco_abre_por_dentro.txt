@@ -1,0 +1,32 @@
+; catalogo cd_eco_abre_por_dentro
+; titulo El eco abre por dentro
+; tipo paso
+; necesita agua+raido+fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno Generada por tools/combinar_puzles.py (cadena de 2 acciones): Pulso por la veta → Reja interior → Brasero → Salida. El receptor está al otro lado de la reja: emite un pulso sobre la veta y deja que llegue solo: se abre la reja interior; enciende el brasero con una flecha de fuego: se abre la salida.
+; referencia Zelda (interruptor de cristal al otro lado de una reja: no se llega andando, hay que hacerle llegar algo).
+; referencia Mystralia O29: la esfera tras el murete, hay que cambiar el hechizo para llegar.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua 1:4 con raido desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:1 | golpe fuego br desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_desde_fuera: golpe fuego br desde 1:4 | nunca rj abierta | durante 3
+; prueba nada_flecha_al_receptor: golpe agua rec desde 1:4 | golpe tierra rec desde 1:4 | nunca ri abierta | durante 3
+#R#
+..T
+#.#
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza ri puerta 1 2 modelo=reja
+; pieza rec receptor 0 1
+; pieza veta veta 1 4 celdas=1,4+1,3+1,2+1,1+0,1
+; pieza br brasero 2 1 $MODELO
+; puzle paso cuando=rec.activado hace=ri.abrir
+; puzle abre cuando=br.encendido hace=rj.abrir

@@ -1,0 +1,22 @@
+; catalogo cb_grieta_brasero
+; titulo Brasero ante la grieta
+; tipo paso
+; necesita fuego+flecha+tierra+suelo
+; bioma ruinas
+; solo_mano si
+; validacion aceptado
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; nota_playtest 6/12 Pablo: aceptado.
+; diseno Generada por tools/combinar_puzles.py: Brasero → Reja · con Grieta. Tiende suelo sobre la grieta con tierra + suelo + flecha; enciende el brasero con una flecha de fuego.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+#R#
+ccc
+T..
+; pieza rj puerta 1 0 modelo=reja
+; pieza br brasero 0 2 $MODELO
+; pieza foso_galeria_vacio cuenca 0 1 celdas=0,1+1,1+2,1
+; puzle abre cuando=br.encendido hace=rj.abrir

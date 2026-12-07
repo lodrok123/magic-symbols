@@ -1,0 +1,27 @@
+; catalogo brasa_y_agua
+; titulo Brasa y agua
+; tipo combate
+; necesita agua+flecha
+; validacion pendiente
+; dificultad 3
+; pide agua (el fuego aviva la costra de brasa; la tierra rebota)
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:7 a 5:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10
+; prueba nada: vida 9999 | cruza 5:7 a 5:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 4 (5/12/2026, PtCombate2 · d). Sala de 7 × 6: dos LIMOS DE FUEGO con COSTRA DE BRASA (`limo elemento=fuego coraza=brasa`) y un arquero (A) de puesto al fondo. El enemigo de otra página: la costra
+;  hace rebotar la tierra, el fuego la AVIVA (contraproducente) y el AGUA la rompe (dos golpes si está avivada); rota, el agua ya le hace daño al limo. La PREGUNTA: ¿agua a los limos con el arquero disparando, o
+;  me tapo primero? R1 (ventaja de escenario): un charco (~) a la izquierda, cerca de la entrada (zona de agua a la vista para quien piense en el agua; los limos lo bordean) y un BARRIL a la derecha (revienta con
+;  el fuego: doble filo, el fuego también aviva la costra del limo que esté cerca). Cifras: 2 limos de fuego (con hijos al partirse), 1 arquero. Necesita AGUA: con solo fuego no se gana bien. El cofre (común) aparece al limpiar.
+###########
+##.......##
+##...A...##
+##.......##
+##.......##
+##~~.....##
+##~~.....##
+...........
+; pieza l1 limo 3 3 elemento=fuego coraza=brasa
+; pieza l2 limo 7 3 elemento=fuego coraza=brasa
+; pieza b1 barril 7 5
+; pieza vg vigia 2 1 de=2,1..8,6 flag=$NIVEL.$ID.limpio puesto=si
+; pieza cofre cofre 5 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1

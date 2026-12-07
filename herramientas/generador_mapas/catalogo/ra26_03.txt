@@ -1,0 +1,23 @@
+; catalogo ra26_03
+; titulo 03 El eco bajo el mazo
+; tipo paso
+; necesita fuego+raido | agua+raido | tierra+raido
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto hueca.abierta
+; diseno Abre la pared hueca sin tener que entrar en el barrido. Emite un pulso desde la veta del umbral. La señal recorre la veta y abre la pared; puedes protegerte antes, pero la tierra sola no abre el secreto.
+; alternativa Ni encender ni romper a pedradas sustituye al pulso. Emitirlo desde otra casilla conductora también es una solución.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 1:2 con raido desde 1:2 | espera hueca abierta | max 5
+; prueba nada_flecha: golpe tierra hueca desde 1:2 | nunca hueca abierta | durante 3
+#R#
+...
+...
+; pieza hueca pared_hueca 1 0 mira=s
+; pieza veta veta 1 1 celdas=1,1..1,2
+; pieza mazo mecanismo 1 1 tipo=pendulo dir=e cada=2.8

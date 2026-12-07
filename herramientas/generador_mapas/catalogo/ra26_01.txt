@@ -1,0 +1,26 @@
+; catalogo ra26_01
+; titulo 01 Dos caños, un solo trazo
+; tipo paso
+; necesita agua+linea
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno Abre la reja regando dos pilas casi a la vez. Ponte al oeste de las dos pilas y lanza una línea de agua. La ventana de coincidencia es 0,25 s.
+; alternativa Dos flechas separadas por la recarga no coinciden. El muro de agua que alcance ambas sigue siendo una alternativa válida de Línea.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua a con linea_x+linea_x desde 0:1 | espera rj abierta | max 3
+; prueba nada_flechas: golpe agua a desde 0:2 | reposo 1 | golpe agua b desde 2:2 | nunca rj abierta | durante 2
+; prueba nada_fuego: golpe fuego a desde 0:2 | golpe fuego b desde 2:2 | nunca rj abierta | durante 2
+#R#
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza a pulsador 1 1 modo=agua rearme=0.25
+; pieza b pulsador 2 1 modo=agua rearme=0.25
+; puzle a_b cuando=a.pulsado si=b.activo hace=rj.abrir
+; puzle b_a cuando=b.pulsado si=a.activo hace=rj.abrir

@@ -446,9 +446,11 @@ static func necesita_dicho(e: Dictionary) -> String:
 ##   · puente.celdas es «orden»: el sentido de cada tramo sale de una casilla a la siguiente (`PuenteRaices3D._direccion`).
 const ESPEJO_PIEZAS: Dictionary = {
 	"aguja": {"a": "dir", "b": "dir", "tronco": "dir"},
+	"atril": {"pagina": "nada", "permite": "nada", "auto": "nada", "sala": "celdas", "hasta": "nada"},       # 5/12: atril de préstamo (objetos/atril_prestamo_3d.gd)
 	"balsa": {"ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada"},
 	"bancal": {"flag": "nada", "modelo": "nada", "dir": "dir"},
 	"barril": {"tam": "nada"},
+	"tinaja_fragil": {},
 	"bloque": {"material": "nada"},
 	"brasero": {"rele": "nada", "espera": "nada", "dura": "nada", "luz": "nada", "modelo": "nada", "por_hierba": "nada", "encendido": "nada", "ruta": "orden", "vel": "nada"},
 	"caja": {"botin": "nada", "cantidad": "nada", "pequena": "nada", "celdas": "orden"},
@@ -456,6 +458,8 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"chaman": {"quieto": "nada"},
 	"cofre": {"aparece_si": "expr", "abierto": "nada", "modelo": "nada", "abre_si": "expr", "glifo": "nada", "sello": "nada", "da": "nada", "gasta": "nada", "reto": "nada", "reto_en": "no"},
 	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada"},
+	# Las rutas mantienen su orden al reflejarse; las referencias a mámoas son ids, no coordenadas.
+	"compana": {"animas": "nada", "camino": "orden"},
 	"compuerta": {"abierta": "nada", "abre_con": "nada", "cierra_con": "nada", "estrecha": "nada", "vertical": "nada", "modelo": "nada", "caudal": "nada", "tarda": "nada"},
 	"contador": {"de": "celdas", "minimo": "nada", "modelo": "nada"},
 	"cristal": {"cada": "nada", "alcance": "nada"},
@@ -468,12 +472,15 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"goblin_coraza": {"quieto": "nada", "coraza": "nada"},
 	"golem": {"quieto": "nada"},
 	"asesino": {"quieto": "nada"},
-	"jarron": {"botin": "nada", "cantidad": "nada", "alto": "nada", "celdas": "orden", "modelo": "nada"},
+	"loberno": {"quieto": "nada"},
+	"jarron": {"botin": "nada", "cantidad": "nada", "alto": "nada", "celdas": "orden", "modelo": "nada", "contenido": "nada"},       # 6/12: `contenido=resina|agua|baba|humo` (objetos/jarron_cargado.gd)
 	"lava": {"celdas": "celdas", "vuelve": "nada"},
 	"limo": {"elemento": "nada", "grande": "nada", "coraza": "nada"},
+	"mamoa": {"agrietada": "nada", "tapada": "nada"},
 	"manantial": {"caudal": "nada", "volumen": "nada", "rampa": "nada", "inicia": "nada", "celdas": "orden", "sin_piedra": "nada", "bloque": "celdas", "terraza": "nada", "pilares": "nada", "espuma": "nada"},
 	"mecanismo": {"tipo": "nada", "dir": "dir", "cada": "nada", "desfase": "nada", "largo": "nada", "dura": "nada"},
 	"molino": {"umbral": "nada", "vertical": "nada", "hechizo": "nada"},
+	"mouro": {"mamoa": "nada", "quieto": "nada"},
 	"muestrario": {"_tipo": "no"},
 	"mural": {"de": "orden", "flag": "nada"},
 	"muro": {"golpes": "nada", "termica": "nada", "calor": "nada", "modelo": "nada", "flag": "nada"},
@@ -684,6 +691,105 @@ static func _reflejar_casillas_expr(v: String, tw: int) -> String:
 #  3/12 · Fase 3: editar una plantilla desde la herramienta (`texto_de`, `analizar_texto`, `guardar`)
 # =====================================================================================================================
 
+## 5/12/2026 · REGLA R1 (Pablo): VENTAJA DE ESCENARIO. Todo combate lleva en su sala al menos un elemento que la jugadora puede usar a su favor, de doble filo y opcional (nunca la
+## única salida). Esta tabla dice, por bioma, qué cuenta como ventaja: `piezas` (el tipo de `; pieza <id> <tipo> …`), `letras` (en el plano, dentro de la sala: `z` seto seco, `v` hierba
+## alta que arde, `~` agua) y `colocar`: las piezas SENCILLAS (sin claves obligatorias) que el generador puede añadir solo a una sala de relleno (etapa 7, parámetro `ventaja_escenario`).
+## Además cuenta como ventaja una COLUMNA o pilar: una `#` dentro de la sala con suelo a los dos lados (cobertura contra arqueros; lo sólido contra el jabalí).
+## `analizar_texto` da ERROR a una plantilla `; tipo combate` sin ninguna (ver `ventajas_de_plantilla`). Sin `; bioma` en la plantilla vale la unión de todos.
+const VENTAJAS_DE_ESCENARIO: Dictionary = {
+	"bosque": {"piezas": ["barril", "brasero", "jarron", "caja"], "letras": "zv~", "colocar": ["barril", "jarron"]},
+	"cueva": {"piezas": ["barril", "brasero", "jarron", "caja", "geoda", "estalagmita"], "letras": "~", "colocar": ["barril", "jarron"]},
+	"pantano": {"piezas": ["barril", "brasero", "jarron", "caja"], "letras": "v~", "colocar": ["barril", "jarron"]},
+	"ruinas": {"piezas": ["barril", "brasero", "jarron", "caja", "trampa_dragon", "trampa_flechas"], "letras": "z", "colocar": ["barril", "jarron"]},
+}
+
+
+## Las ventajas de escenario que lleva el TEXTO de una plantilla (R1): lista de nombres legibles, vacía si no lleva ninguna. Mira las piezas (también las `; cueva pieza`), las letras
+## del plano dentro de la sala y las columnas. La «sala» es la `de=` de su vigía o, sin vigía, el rectángulo de las filas con suelo a los dos lados del plano.
+static func ventajas_de_plantilla(texto: String) -> Array:
+	var bio: Array = []
+	var filas: Array = []
+	var tipos_pieza: Array = []
+	var de: Rect2i = Rect2i()
+	var re_de: RegEx = RegEx.new()
+	re_de.compile("de=(\\d+),(\\d+)\\.\\.(\\d+),(\\d+)")
+	for l0 in texto.split("\n"):
+		var l: String = String(l0).replace("\r", "")
+		if not l.begins_with(";"):
+			if l.strip_edges() != "":
+				filas.append(l)
+			continue
+		var t: PackedStringArray = l.substr(1).strip_edges().split(" ", false)
+		if t.size() >= 2 and t[0] == "bioma":
+			for k in range(1, t.size()):
+				bio.append(t[k])
+		var base: int = 1 if (t.size() >= 4 and t[0] == "cueva" and t[1] == "pieza") else 0
+		if t.size() >= base + 3 and t[base] == "pieza":
+			tipos_pieza.append(String(t[base + 2]))
+			if t[base + 2] == "vigia":
+				var m: RegExMatch = re_de.search(l)
+				if m != null:
+					de = Rect2i(int(m.get_string(1)), int(m.get_string(2)), int(m.get_string(3)) - int(m.get_string(1)) + 1, int(m.get_string(4)) - int(m.get_string(2)) + 1)
+	if bio.is_empty():
+		bio = VENTAJAS_DE_ESCENARIO.keys()
+	var piezas_ok: Array = []
+	var letras_ok: String = ""
+	for b in bio:
+		if VENTAJAS_DE_ESCENARIO.has(b):
+			piezas_ok.append_array(VENTAJAS_DE_ESCENARIO[b]["piezas"])
+			letras_ok += String(VENTAJAS_DE_ESCENARIO[b]["letras"])
+	var res: Array = []
+	for tp in tipos_pieza:
+		if piezas_ok.has(tp) and not res.has(tp):
+			res.append(tp)
+	# La sala: la del vigía, o las filas que son suelo en la 3.ª columna y en la antepenúltima (la convención: 2 de pared a cada lado).
+	if de.size == Vector2i.ZERO and not filas.is_empty():
+		var ancho: int = 0
+		for f in filas:
+			ancho = maxi(ancho, String(f).length())
+		var y0: int = -1
+		var y1: int = -1
+		for y in range(filas.size()):
+			var f: String = String(filas[y])
+			if f.length() >= 5 and f[2] != "#" and f[2] != " " and f[f.length() - 3] != "#" and f[f.length() - 3] != " ":
+				y0 = y if y0 < 0 else y0
+				y1 = y
+		if y0 >= 0:
+			de = Rect2i(2, y0, ancho - 4, y1 - y0 + 1)
+	for y in range(de.position.y, de.end.y):
+		if y >= filas.size():
+			break
+		var f2: String = String(filas[y])
+		for x in range(de.position.x, mini(de.end.x, f2.length())):
+			var ch: String = f2[x]
+			if ch != "#" and letras_ok.contains(ch):
+				var nom: String = {"z": "seto (z)", "v": "hierba alta (v)", "~": "agua (~)"}.get(ch, ch)
+				if not res.has(nom):
+					res.append(nom)
+			elif ch == "#":
+				var izq: bool = _hay_suelo_en(filas, x, y, -1, 0, de)
+				var der: bool = _hay_suelo_en(filas, x, y, 1, 0, de)
+				var arr: bool = _hay_suelo_en(filas, x, y, 0, -1, de)
+				var aba: bool = _hay_suelo_en(filas, x, y, 0, 1, de)
+				if (izq and der) or (arr and aba):
+					if not res.has("columna"):
+						res.append("columna")
+	return res
+
+
+## ¿Hay suelo (algo que no es `#` ni espacio) al recorrer el plano desde (x, y) en (dx, dy) sin salirse de `sala`? Salta las `#` seguidas (una columna de 2 × 2 tiene dos).
+static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: Rect2i) -> bool:
+	var cx: int = x + dx
+	var cy: int = y + dy
+	while sala.has_point(Vector2i(cx, cy)) and cy < filas.size() and cx < String(filas[cy]).length():
+		var ch: String = String(filas[cy])[cx]
+		if ch != "#":
+			return ch != " "
+		cx += dx
+		cy += dy
+	return false
+
+
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
@@ -849,6 +955,8 @@ static func analizar_texto(texto: String) -> Dictionary:
 	# --- Coherencia ---
 	if String(e["tipo"]) == "salida" and not String(e["activa"]).contains("."):
 		_hallazgo(hall, _linea_de(lineas, "tipo"), "AVISO", "`; tipo salida` sin `; activa <pieza>.<señal>`: no se puede enlazar a ninguna barrera")
+	if es_combate(e) and ventajas_de_plantilla(texto).is_empty():
+		_hallazgo(hall, _linea_de(lineas, "tipo"), "ERROR", "R1 (ventaja de escenario): una sala de combate necesita al menos un elemento que la jugadora pueda usar a su favor (barril, brasero, jarrón, caja, setos `z`, hierba alta `v`, agua `~`, una columna…; ver VENTAJAS_DE_ESCENARIO)")
 	if es_lugar(e) and String(e["espejo"]) == "si":
 		_hallazgo(hall, _linea_de(lineas, "espejo"), "AVISO", "un lugar no se refleja nunca: `; espejo si` no hace nada")
 	hall.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return int(a["linea"]) < int(b["linea"]))
@@ -1007,13 +1115,14 @@ const SIN_INDICAR: String = "sin indicar"
 const FAMILIAS_POR_PIEZA: Dictionary = {
 	"brasero": "braseros", "contador": "braseros",
 	"cuenca": "agua/cauce", "manantial": "agua/cauce", "nivel": "agua/cauce", "compuerta": "agua/cauce", "balsa": "agua/cauce", "molino": "agua/cauce",
-	"tinaja": "agua/cauce", "condensador": "agua/cauce", "liquidos": "agua/cauce",
+	"tinaja": "agua/cauce", "tinaja_fragil": "agua/cauce", "condensador": "agua/cauce", "liquidos": "agua/cauce",
 	"vagoneta": "vagonetas", "aguja": "vagonetas",
 	"roca_empujable": "empuje/bloques", "bloque": "empuje/bloques",
 	"pulsador": "placas",
 	"puerta": "puertas/rejas",
+	"atril": "enemigos/combate",       # 5/12: el atril de préstamo solo sale en salas de combate (no es ventaja de escenario: R1 no lo cuenta)
 	"vigia": "enemigos/combate", "cerrojo": "enemigos/combate", "limo": "enemigos/combate", "chaman": "enemigos/combate", "golem": "enemigos/combate",
-	"mouro": "enemigos/combate", "gatopedro": "enemigos/combate", "verraco": "enemigos/combate", "asesino": "enemigos/combate", "goblin_escudo": "enemigos/combate",
+	"mouro": "enemigos/combate", "gatopedro": "enemigos/combate", "verraco": "enemigos/combate", "asesino": "enemigos/combate", "loberno": "enemigos/combate", "goblin_escudo": "enemigos/combate",
 	"goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
 	"trampa_dragon": "trampas", "trampa_flechas": "trampas", "mecanismo": "trampas", "respiradero": "trampas", "nube_veneno": "trampas",
 	"cristal": "cristales/receptores", "receptor": "cristales/receptores", "prisma": "cristales/receptores", "veta": "cristales/receptores",

@@ -1,0 +1,32 @@
+; catalogo cd_moja_corre_enciende
+; titulo Moja, corre y enciende
+; tipo paso
+; necesita agua+flecha+fuego
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno Generada por tools/combinar_puzles.py (cadena de 2 acciones): Pila de agua → Reja interior → Brasero → Salida. Riega la pila con una flecha de agua: se abre la reja interior; enciende el brasero con una flecha de fuego: se abre la salida.
+; referencia Zelda (mazmorras 2D y 3D): interruptor que abre una puerta con cuenta atrás; hay que llegar antes de que se cierre.
+; referencia Mystralia O15: braseros que se encienden en orden.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua pila desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:1 | golpe fuego br desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_desde_fuera: golpe fuego br desde 1:4 | nunca rj abierta | durante 3
+; prueba nada_se_cierra: golpe agua pila desde 1:4 | espera ri abierta | max 5 | espera ri cerrada | max 20
+#R#
+T..
+#.#
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza pila pulsador 0 3 modo=agua rearme=5
+; pieza ri puerta 1 2 modelo=reja
+; pieza br brasero 0 1 $MODELO
+; puzle paso cuando=pila.pulsado hace=ri.abrir
+; puzle paso_cierra cuando=pila.soltado hace=ri.cerrar
+; puzle abre cuando=br.encendido hace=rj.abrir

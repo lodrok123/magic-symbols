@@ -6,7 +6,7 @@ extends "res://herramientas/escenario_base.gd"
 const TRAMPA = preload("res://objetos/trampa_mecanica_ruinas.gd")
 class Actor extends Node3D:
 	var vida: float = 100.0
-	func recibir_dano(dano: float, _origen: Vector3) -> void: vida -= dano
+	func recibir_dano(dano: float, _origen: Vector3, _atraviesa_guardia: bool = false) -> void: vida -= dano     # 5/12: la trampa pasa ahora el tercer parámetro
 class Rompible extends Node3D:
 	var celda: Vector2i
 	var golpes: int = 0

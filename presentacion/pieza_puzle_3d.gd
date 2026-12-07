@@ -566,7 +566,7 @@ func _e_compuerta(id: String, animar: bool, antes: String) -> void:
 	var abierta: bool = id == "abierta"
 	_t_(_n["hoja"], "position:y", -BAJA_COMPUERTA if abierta else 0.0, T_COMPUERTA)
 	if antes != id and antes != "":
-		_suena("compuerta_baja", animar)
+		_suena("compuerta_madera", animar)   # 6/12: hoja de madera → el sonido de antes (S10 es para piedra)
 		if _hay_fx(animar):
 			VfxPuzle3D.polvo(_fx_padre(), _fx_pos(Vector3(0, 0.15, 0)), 0.5)
 
@@ -1042,7 +1042,7 @@ func _e_reja(id: String, animar: bool, antes: String) -> void:
 				_tween.tween_callback(func() -> void:
 					estado = "abierta"                    # al terminar de bajar queda «abierta» (sin repetir sonido ni efecto)
 					estado_cambiado.emit("abierta")).set_delay(1.4)
-			_suena("compuerta_baja", animar)
+			_suena("compuerta_madera", animar)   # 6/12: reja de hierro → el sonido de antes (S10 es para piedra)
 			if _hay_fx(animar):
 				VfxPuzle3D.polvo(_fx_padre(), _fx_pos(Vector3(0, 0.15, 0)), 0.7)
 		"abierta":

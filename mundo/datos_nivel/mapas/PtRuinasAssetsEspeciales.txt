@@ -1,0 +1,141 @@
+####################################
+####################################
+##############.............#########
+##############.###########.#########
+##############.###########.#########
+##############.##.....#..#.#########
+##############.##.....#.##.#########
+##############.##.......##.#########
+##RRRRRRRRRRR#.##.......##.#########
+##RRRRRRRRRRR#.##.......##.#########
+##RRRRRRRRRRRg.###.#######.#########
+##RRRRRRRRRRR#.###.#######.#########
+##RRRRRRRRRRR#.............#########
+##RRRRRRRRRRR##########g############
+##RRRRRRRRRRR#####.........#########
+##RRRRRRRRRRR#####.#######.#########
+##RRRRRRRRRRR#####.#######.#########
+##RRRRRRRRRRR#####.##..###.#########
+##################.##....#.#########
+##################.##...##.#########
+##################.##...##.#########
+##################.........#########
+##################.........#########
+#####################g##############
+#####################.##############
+#####################.##############
+#####################g##############
+##################.........#########
+##################.#######.#########
+##################.###.###.#########
+##################.###.#.#.#########
+##################.###...#.#########
+##################.###...#.#########
+##################.##...##.#########
+##################.........#########
+##################.........#########
+##################.........#########
+#######################g############
+#######################.############
+#######################.############
+#######################.############
+#######################.############
+#######################g############
+####################.........#######
+####################.#######.#######
+####################.#######.#######
+####################.##ccc##.#######
+####################.##ccc##.#######
+####################.##ccc##.#######
+####################.##....#.#######
+####################.........#######
+####################.........#######
+#########################g##########
+#########################.........##
+#########################.........##
+#########################.........##
+#########################.........##
+#########################....S....##
+#########################.........##
+#########################.........##
+#########################.........##
+#########################.........##
+#########################.........##
+####################################
+####################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-06. Nivel «PtRuinasAssetsEspeciales», 36 × 65, algoritmo «recorrido», semilla 1.
+;  8 salas, 7 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtRuinasAssetsEspeciales.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":3,"nombre":"PtRuinasAssetsEspeciales","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Cuatro instalaciones de ruinas"},{"id":"s7","plantilla":"ra26_07","tipo":"puzle"},{"id":"s9","plantilla":"ra26_09","tipo":"puzle"},{"id":"s10","plantilla":"ra26_10","tipo":"puzle"},{"id":"s8","plantilla":"ra26_08","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s7","de":"inicio"},{"a":"s9","de":"s7"},{"a":"s10","de":"s9"},{"a":"s8","de":"s10"},{"a":"tesoro","de":"s8"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"ruinas_completas":true,"ruinas_interior":true,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"techo_ruinas":true,"terreno":true,"tesoro":true,"titulo_nivel":"Ruinas: cuatro instalaciones","titulos_claros":"","v":2}
+;
+; zona 1,1..34,63 mazmorra_techada mezcla=0.8 rotulo=Ruinas:_cuatro_instalaciones
+;
+; camara 25,53..33,62
+; camara 20,43..28,51
+; camara 18,27..26,36
+; camara 18,14..26,22
+; camara 14,2..26,12
+; camara 2,8..12,17
+; camara 23,38..23,41
+; camara 21,24..21,25
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 35 64
+; boquete 19.7 49.0 1.02
+; boquete 4.8 13.0 0.65
+; boquete 21.2 20.3 0.68
+; boquete 7.7 11.1 0.96
+; boquete 19.7 27.3 0.90
+; boquete 27.3 53.1 0.97
+; boquete 25.6 7.8 0.92
+; boquete 25.0 60.1 0.67
+; boquete 26.2 31.0 0.81
+; boquete 18.2 16.4 0.81
+; boquete 2.0 15.9 0.75
+; boquete 25.8 27.4 0.74
+; boquete 10.4 14.9 0.90
+; boquete 25.7 1.7 0.87
+; boquete 33.1 57.9 0.54
+; boquete 22.6 42.1 0.66
+; boquete 23.6 51.2 0.63
+; boquete 26.0 16.2 1.02
+; boquete 31.8 53.8 0.72
+; boquete 33.0 61.7 0.96
+;
+; pieza inicio entrada 29 57
+; pieza cats1_foso cuenca 23 46 celdas=23,46..25,48 nivel=0.35 estable=si
+; pieza cats1_fuente manantial 23 46 caudal=1.2 volumen=0 rampa=no inicia=no
+; pieza cats1_riego pulsador 23 49 modo=agua rearme=2
+; pieza cats1_balsa balsa 23 46 ruta=24,46+25,46+25,47+25,48 cofre=cats1_cofre calado=0.5 vel=1.5
+; pieza cats1_nivel nivel 24 48 objetivo=0.5
+; pieza cats1_cofre cofre 23 46 abre_si=cats1_balsa.atracada abierto=ptruinasassetsespeciales.cats1.cofre da=oro:30
+; puzle cats1_alimenta cuando=cats1_riego.pulsado hace=cats1_fuente.abrir_cauce(1.2,28)
+; pieza cats2_tirador trampa_flechas 22 28 mira=s cada=0.9 alcance=6 elemento=ninguno cerca=5
+; pieza cats2_riego pulsador 24 32 modo=agua
+; pieza cats2_rj puerta 24 31 modelo=reja
+; pieza cats2_cofre cofre 24 30 abierto=ptruinasassetsespeciales.cats2.cofre da=oro:40
+; pieza cats2_pi mecanismo 23 32 tipo=pinchos
+; puzle cats2_nicho cuando=cats2_riego.pulsado hace=cats2_rj.abrir
+; pieza cats3_mazo mecanismo 22 18 tipo=pendulo dir=e cada=2.4
+; pieza cats3_roca roca_empujable 22 18 tam=pequena
+; pieza cats3_muro muro 23 18 golpes=3
+; pieza cats3_cofre cofre 24 18 abierto=ptruinasassetsespeciales.cats3.cofre da=oro:40
+; pieza cats4_inicio pulsador 18 10 modo=presencia
+; pieza cats4_principal veta 17 9 celdas=17,9..18,9+20,9..23,9+21,8+21,6
+; pieza cats4_enlace nexo 19 9
+; pieza cats4_ramal nexo 21 7
+; pieza cats4_bueno receptor 23 8 elemento=fuego
+; pieza cats4_malo receptor 21 5 elemento=fuego rearme=3
+; pieza cats4_rj puerta 23 6 modelo=reja
+; pieza cats4_cofre cofre 24 5 abre_si=cats4_rj.abierta abierto=ptruinasassetsespeciales.cats4.cofre da=oro:40
+; puzle cats4_carga_inicial cuando=cats4_inicio.pulsado hace=cats4_ramal.mojar
+; puzle cats4_abre cuando=cats4_bueno.activado si=cats4_enlace.conduce+cats4_ramal.corta hace=cats4_rj.abrir
+; puzle cats4_descarga cuando=cats4_malo.activado si=cats4_ramal.conduce hace=cats4_rj.cerrar
+; pieza tesoro cofre 7 12 abierto=ptruinasassetsespeciales.tesoro.cofre da=oro:60+pocion:1
+; zona 21,44..27,50 mazmorra_techada mezcla=0.5 nombre=pt_ra26_07 rotulo=1._El_muelle_que_viene_a_ti
+; zona 19,28..25,35 mazmorra_techada mezcla=0.5 nombre=pt_ra26_09 rotulo=2._Un_muro_con_ventana_de_tiro
+; zona 19,15..25,21 mazmorra_techada mezcla=0.5 nombre=pt_ra26_10 rotulo=3._Dejar_que_el_mazo_abra_la_cantera
+; zona 15,3..25,11 mazmorra_techada mezcla=0.5 nombre=pt_ra26_08 rotulo=4._Cerrar_el_ramal_de_descarga

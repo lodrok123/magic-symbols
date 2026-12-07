@@ -1,0 +1,91 @@
+######################################################
+######################################################
+######################################################
+######################################################
+######################################################
+######################################################
+######################################################
+######################################################
+#########.......######################################
+#########.......######################################
+#########.zz.zz.######################################
+#########.......######################################
+#########.##.##.###########################.......####
+#########.##.##.###########################.......####
+#########.......###########################.......####
+#######...........#####################.###.......####
+#######...........############.A...A.##.###.......####
+#######...........############.......##.###.......####
+#######...........############.~~~~~~##.#...........##
+#######...........############.~~~~~~##.#...........##
+############g#################.~~~~~~##.#...........##
+######.............###########.~~~~~~##.#...........##
+######.............###########.~~~~~~##.#...........##
+######.###########.###########...##..##.######g#######
+######.##.......##.###########...##..##.#............#
+######.##.W.....##.###########.......##.g............#
+######.##.......##.#########............#.#########..#
+######.##.......##.#########............#.##.....##..#
+######.##.......##.###########g##########.##.W.W.##..#
+######.##.......##.#.............########.##.....##..#
+######.............g.............########.##.....##..#
+######.............#.............g.....##.##.....##..#
+######.............#.............########.##.....##..#
+####################.............########............#
+###########........g......S......########............#
+###########........#.............########............#
+####################.............#####################
+####################.............#####################
+####################.............#####################
+####################.............#####################
+####################.............#####################
+######################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-05. Nivel «PtCombate3», 54 × 42, algoritmo «pagina», semilla 63.
+;  8 salas, 7 puertas, 8 enemigos, 0 cofres, 1 jarrones. Escena: escenas/PruebaPtCombate3.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":42,"ancho":54,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":13,"lado_min":11,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":8,"nombre":"PtCombate3","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":63,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano":"auto","tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 1>devuelve_la_flecha 2>rojo_y_morado 3>dos_saltos 5>no_solo_cubrirse 7>pagina_prestada
+;
+; zona 1,1..52,40 cueva mezcla=0.8 rotulo=PtCombate3
+;
+; camara 20,29..32,40
+; camara 28,15..39,27
+; camara 6,21..18,32
+; camara 7,8..17,19
+; camara 11,34..18,35
+; camara 41,24..52,35
+; camara 34,31..38,31
+; camara 41,12..51,22
+;
+; pieza inicio entrada 26 34
+; pieza cat1_vg vigia 30 16 de=30,16..36,25 flag=ptcombate3.cat1.limpio puesto=si
+; pieza cat1_cj cerrojo 30 22 celdas=30,22 sala=30,23..36,25 hasta=ptcombate3.cat1.limpio
+; puzle cat1_abre cuando=cat1_vg.todos_derrotados hace=cat1_cj.abrir
+; pieza cat1_cofre cofre 31 25 aparece_si=flag.ptcombate3.cat1.limpio abierto=ptcombate3.cat1.cofre da=oro:60+tonico_tinta:1
+; pieza cat2_g1 golem 14 25
+; pieza cat2_b1 barril 12 27
+; pieza cat2_vg vigia 9 24 de=9,24..15,29 flag=ptcombate3.cat2.limpio
+; pieza cat2_cofre cofre 12 29 aparece_si=flag.ptcombate3.cat2.limpio abierto=ptcombate3.cat2.cofre da=oro:50+tonico_tinta:1
+; pieza cat3_lb1 loberno 10 8
+; pieza cat3_lb2 loberno 14 8
+; pieza cat3_vg vigia 9 8 de=9,8..15,14 flag=ptcombate3.cat3.limpio
+; pieza cat3_cofre cofre 12 14 aparece_si=flag.ptcombate3.cat3.limpio abierto=ptcombate3.cat3.cofre da=oro:50+seta_asada:2
+; pieza cat4_e1 goblin_escudo 46 29
+; pieza cat4_ja1 jarron 44 31
+; pieza cat4_ja2 jarron 48 31
+; pieza cat4_vg vigia 44 27 de=44,27..48,32 flag=ptcombate3.cat4.limpio
+; pieza cat4_cofre cofre 46 31 aparece_si=flag.ptcombate3.cat4.limpio abierto=ptcombate3.cat4.cofre da=oro:50+pocion:1
+; pieza cat5_pz1 compana 44 13 animas=3 camino=44,13+49,13
+; pieza cat5_atr atril 46 16 pagina=fuego+linea_x permite=fuego sala=43,12..49,17 hasta=ptcombate3.cat5.limpio
+; pieza cat5_b1 barril 49 15
+; pieza cat5_vg vigia 43 12 de=43,12..49,17 flag=ptcombate3.cat5.limpio puesto=si
+; pieza cat5_cofre cofre 46 17 aparece_si=flag.ptcombate3.cat5.limpio abierto=ptcombate3.cat5.cofre da=oro:50+tonico_tinta:1
+; pieza jarron_1 jarron 24 29 botin=oro
+; zona 28,15..39,27 cueva mezcla=0.5 nombre=pt_devuelve_la_flecha rotulo=1._Devuelve_la_flecha
+; zona 6,21..18,32 cueva mezcla=0.5 nombre=pt_rojo_y_morado rotulo=2._Rojo_y_morado
+; zona 41,24..52,35 cueva mezcla=0.5 nombre=pt_no_solo_cubrirse rotulo=3._No_solo_cubrirse
+; zona 7,7..17,19 cueva mezcla=0.5 nombre=pt_dos_saltos rotulo=4._Dos_saltos
+; zona 41,11..51,22 cueva mezcla=0.5 nombre=pt_pagina_prestada rotulo=5._La_página_prestada

@@ -32,6 +32,7 @@
 			"nombre": "RuinasAlternativasA",
 			"descripcion": "Ala A - caminos y mecanismos",
 			"parametros": {
+				"vestido": 1.0,
 				"estilo": "ruinas",
 				"luz": "mazmorra",
 				"algoritmo": "recorrido",
@@ -65,6 +66,7 @@
 			"nombre": "RuinasAlternativasB",
 			"descripcion": "Ala B - formas y punteria",
 			"parametros": {
+				"vestido": 1.0,
 				"estilo": "ruinas",
 				"luz": "mazmorra",
 				"algoritmo": "recorrido",
@@ -98,6 +100,7 @@
 			"nombre": "RuinasAlternativasC",
 			"descripcion": "Ala C - materia y reacciones",
 			"parametros": {
+				"vestido": 1.0,
 				"estilo": "ruinas",
 				"luz": "mazmorra",
 				"algoritmo": "recorrido",

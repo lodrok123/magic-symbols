@@ -19,6 +19,7 @@
 ####.####
 ####.####
 .........
+; pieza b1 barril 6 4
 ; pieza vg vigia 2 1 de=2,1..6,4 flag=$NIVEL.$ID.limpio
 ; pieza cj cerrojo 4 5 celdas=4,5 sala=2,1..6,4 hasta=$NIVEL.$ID.limpio
 ; puzle abre cuando=vg.todos_derrotados hace=cj.abrir

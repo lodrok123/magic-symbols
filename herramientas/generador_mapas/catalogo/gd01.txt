@@ -1,0 +1,34 @@
+; catalogo gd01
+; titulo La fila que se recompone
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 2
+; entrada s
+; espejo auto
+; pide línea horizontal (intención táctica; ver atlas, no requisito exclusivo)
+; resuelto vg.todos_derrotados
+;  Kit de revisión: demo. ¿Disparo a una o espero a que se alineen?
+;  Receta sugerida: fuego + linea_x (repetir línea para ajustar alcance)
+;  Geometría: El camino presenta un tramo recto largo. La procesión repone bajas separadas; el haz alcanza varios cuerpos.
+;  Atajo a contrastar: Matar una a una y agotar reposiciones sigue siendo una salida real.
+;  Criterio: Romper la procesión por ventana con menos bajas que la ruta de agotamiento.
+;  Apoyo opcional: Dos braseros en el mismo eje permiten ensayar un haz de fuego que encienda ambos y después girar hacia la procesión.
+;  Coste del apoyo: El encendido es opcional; las llamas y el cambio de posición también pueden estorbar.
+#############
+##.........##
+##.........##
+##.........##
+##.........##
+##.##...##.##
+##.##...##.##
+##.........##
+##.........##
+##.........##
+.............
+; pieza pz1 compana 3 3 animas=3 camino=3,3+9,3+9,4+3,4
+; pieza pz2 jarron 4 8
+; pieza pz3 brasero 3 7
+; pieza pz4 brasero 3 8
+; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
+; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

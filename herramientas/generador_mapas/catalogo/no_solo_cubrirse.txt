@@ -1,0 +1,28 @@
+; catalogo no_solo_cubrirse
+; titulo No solo cubrirse
+; tipo combate
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; pide la GUARDIA con cabeza (parar, devolver el golpe, rodar) y fuego o jarrones para responder
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 4:6 a 4:5 | derrota todos | espera cofre cerrado | abre cofre desde 4:5 | max 10
+; prueba nada: vida 9999 | cruza 4:6 a 4:5 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 4 (5/12/2026, PtCombate3 · d, salas de DEFENSA). Sala ESTRECHA de 5 × 5 con tres goblins cuerpo a cuerpo: dos guerreros (W) y un goblin con ESCUDO (`goblin_escudo`, que aguanta de frente). La PREGUNTA:
+;  «¿Me cubro, o respondo?». Quien solo se cubre pierde la guardia: cada golpe parado gasta su daño bruto (el de un guerrero, 20) del aguante de 60, así que al TERCER golpe la guardia se rompe y queda aturdida
+;  1,5 s con los tres encima; la guardia perfecta no gasta aguante y aturde a quien pega (1,2 s). Hay que alternar: parar, soltar la guardia para que se recupere (14 por segundo tras 1 s sin ella) y devolver con fuego o con
+;  los JARRONES (R1: ventaja de escenario; doble filo: los jarrones también se rompen con los golpes y la sala estrecha no deja sitio para rodar). Cifras: 2 guerreros (50 de vida, golpe de 20), 1 goblin con
+;  escudo. El cofre (común) aparece al limpiar.
+#########
+##.....##
+##.W.W.##
+##.....##
+##.....##
+##.....##
+##.....##
+.........
+; pieza e1 goblin_escudo 4 3
+; pieza ja1 jarron 2 5
+; pieza ja2 jarron 6 5
+; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 4 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+pocion:1

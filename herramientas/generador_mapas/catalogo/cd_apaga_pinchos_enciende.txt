@@ -1,0 +1,31 @@
+; catalogo cd_apaga_pinchos_enciende
+; titulo Apaga los pinchos, enciende la salida
+; tipo paso
+; necesita tierra+suelo+agua+flecha+fuego
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno Generada por tools/combinar_puzles.py (cadena de 2 acciones): Atascar los pinchos (o Brasero que alimenta la trampa) → Pinchos → Brasero → Salida. Placa de pinchos corta el paso: atáscala con tierra (losa, o tierra + suelo desde delante); otra manera: apaga con agua el brasero que la alimenta; enciende el brasero con una flecha de fuego: se abre la salida.
+; referencia Zelda (Ocarina, Twilight Princess): antorchas que hay que apagar o encender para que cambie la sala.
+; referencia Mystralia O13: apagar lo que estorba antes de pasar.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:2 con suelo desde 1:3 | espera pp atascada | max 3 | cruza 1:4 a 1:1 | golpe fuego br desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba solucion B: golpe agua brasac desde 1:4 | espera brasac apagado | max 3 | espera pp apagada | max 4 | cruza 1:4 a 1:1 | golpe fuego br desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_sin_atascar: cruza 1:4 a 1:1 con_dano
+#R#
+T..
+#.#
+..T
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza pp mecanismo 1 2 tipo=pinchos
+; pieza brasac brasero 2 3 $MODELO encendido=si
+; pieza br brasero 0 1 $MODELO
+; puzle corta cuando=brasac.apagado hace=pp.apagar
+; puzle abre cuando=br.encendido hace=rj.abrir

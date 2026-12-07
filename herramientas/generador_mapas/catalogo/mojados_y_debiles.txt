@@ -1,0 +1,27 @@
+; catalogo mojados_y_debiles
+; titulo Mojados y débiles
+; tipo combate
+; necesita tierra+flecha
+; bioma cueva pantano
+; validacion pendiente
+; dificultad 3
+; pide tierra (los enemigos de esta sala resisten el fuego y son débiles a la tierra; el limo moja el suelo)
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:7 a 5:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:6 | max 10
+; prueba nada: vida 9999 | cruza 5:7 a 5:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 6 (5/12/2026, PtCombate2 · f; MS-52). Sala de 7 × 6 de CUEVA o PANTANO. El VIGÍA lleva `debil=tierra resiste=fuego` (6/11, A2): los enemigos que nacen dentro de su zona (dos guerreros y un limo de agua)
+;  son débiles a la tierra (más daño y rombo del color de la tierra sobre la cabeza) y resisten el fuego (menos daño), así que la flecha de fuego de siempre se queda corta. El LIMO DE AGUA deja el suelo mojado
+;  a su paso (el fuego sobre suelo mojado es vapor). La PREGUNTA: ¿cambio de página? R1 (ventaja de escenario): un BARRIL en una esquina (la explosión no depende de la resistencia del goblin al fuego; doble filo si
+;  se enciende cerca). Cifras: 2 guerreros + 1 limo de agua (con hijos al partirse). El cofre (común) aparece al limpiar. Necesita TIERRA.
+###########
+##.......##
+##.W...W.##
+##.......##
+##.......##
+##.......##
+##.......##
+...........
+; pieza l1 limo 5 3 elemento=agua
+; pieza b1 barril 8 5
+; pieza vg vigia 2 1 de=2,1..8,6 flag=$NIVEL.$ID.limpio debil=tierra resiste=fuego
+; pieza cofre cofre 5 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+tonico_tinta:1

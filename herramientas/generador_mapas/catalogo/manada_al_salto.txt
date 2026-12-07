@@ -1,0 +1,29 @@
+; catalogo manada_al_salto
+; titulo La manada al salto
+; tipo combate
+; bioma bosque
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; pide cortar el salto (setos y columnas) y el barril para la manada
+; resuelto vg.todos_derrotados
+; prueba solucion A: vida 9999 | cruza 5:8 a 5:7 | derrota todos | espera cofre cerrado | abre cofre desde 5:7 | max 10
+; prueba nada: vida 9999 | cruza 5:8 a 5:7 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  ENCUENTRO 7 (5/12/2026, PtCombate2 · g). Sala de 7 × 7. Dos LOBERNOS (`loberno`) al fondo y un arquero (A) de puesto en la esquina. El loberno SALTA: desde 2,5-6 u se agazapa con un aviso rojo (una tira hasta donde
+;  está ella + 1 u) y cae 0,35 s después (16 de daño; no corrige en el aire); si la jugadora se ha movido de la tira, falla y se queda 1,2 s en el suelo, expuesto. La PREGUNTA: ¿cómo corto el salto? Dos filas de setos
+;  secos (z) y dos columnas (#) cortan la carrera (el salto se detiene en lo sólido) y dan cobertura contra el arquero; el BARRIL (b1) del centro revienta a la manada si se enciende cuando pasan. R1 (ventaja de
+;  escenario): setos + columnas + barril; doble filo: los setos arden hacia ti y el barril también te revienta de cerca. Cifras: 2 lobernos (salto 16) + 1 arquero (flecha 12). El cofre (común) aparece al limpiar.
+###########
+##......A##
+##.......##
+##.zz.zz.##
+##.#...#.##
+##.......##
+##.......##
+##.......##
+...........
+; pieza lb1 loberno 4 2
+; pieza lb2 loberno 6 2
+; pieza barr barril 5 5
+; pieza vg vigia 2 1 de=2,1..8,7 flag=$NIVEL.$ID.limpio puesto=si
+; pieza cofre cofre 5 6 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+seta_asada:2

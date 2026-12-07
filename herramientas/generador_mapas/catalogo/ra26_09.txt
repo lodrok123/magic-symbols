@@ -1,0 +1,30 @@
+; catalogo ra26_09
+; titulo 09 Un muro con ventana de tiro
+; tipo premio
+; necesita tierra+linea+agua+flecha | agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; resuelto cofre.abierto
+; diseno Abre el nicho y llega a él sin quedar expuesta al tirador. Pon un muro entre el mascarón y el cruce, dejando libre la rama lateral. Desde el cruce riega la pila y entra al nicho. Alternativa: apagar el mascarón con agua y aprovechar sus 8 s.
+; alternativa Una losa en el cruce puede estorbar más que ayudar. Tierra sola no abre el nicho; agua sola es válida si combina posición y tiempo, no basta un único disparo.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua tirador con flecha+flecha+flecha desde 3:4 | espera tirador apagada | max 3 | golpe agua riego desde 4:4 | espera rj abierta | max 3 | abre cofre
+; prueba solucion B: golpe tierra 3:2 con linea_x desde 3:4 | reposo 1.5 | golpe agua riego con linea_x+linea_x desde 3:4 | espera rj abierta | max 3 | abre cofre
+#######
+###.###
+###.#.#
+###...#
+###...#
+##...##
+.......
+.......
+; pieza tirador trampa_flechas 3 0 mira=s cada=0.9 alcance=6 elemento=ninguno cerca=5
+; pieza riego pulsador 5 4 modo=agua
+; pieza rj puerta 5 3 modelo=reja
+; pieza cofre cofre 5 2 abierto=$NIVEL.$ID.cofre da=oro:40
+; pieza pi mecanismo 4 4 tipo=pinchos
+; puzle nicho cuando=riego.pulsado hace=rj.abrir

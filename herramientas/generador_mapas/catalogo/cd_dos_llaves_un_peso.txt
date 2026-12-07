@@ -1,0 +1,33 @@
+; catalogo cd_dos_llaves_un_peso
+; titulo Dos llaves y un peso
+; tipo paso
+; necesita fuego+flecha+agua+tierra
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno Generada por tools/combinar_puzles.py (cadena de 3 acciones): Brasero Y Pila de agua → Reja interior → Placa de peso → Salida. Enciende el brasero con una flecha de fuego; riega la pila con una flecha de agua: se abre la reja interior; pon tierra sobre la placa (vale cualquiera: losa, suelo, muro): se abre la salida.
+; referencia Tanda 1: «Brasero y pila» (aceptada) como primera mitad.
+; referencia Zelda: dos interruptores abren la antesala; dentro, el interruptor de peso.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego br desde 1:4 | golpe agua pila desde 1:4 | espera ri abierta | max 5 | cruza 1:4 a 1:1 | golpe tierra placa con ninguno desde 1:1 | espera rj abierta | max 5 | reposo 1 | cruza 1:1 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_solo_br: golpe fuego br desde 1:4 | nunca ri abierta | durante 3
+; prueba nada_solo_pila: golpe agua pila desde 1:4 | nunca ri abierta | durante 3
+#R#
+...
+#.#
+T..
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza br brasero 0 3 $MODELO
+; pieza pila pulsador 2 3 modo=agua rearme=6
+; pieza ri puerta 1 2 modelo=reja
+; pieza placa pulsador 0 1 modo=presencia peso=1
+; puzle paso_a cuando=br.encendido si=pila.activo hace=ri.abrir
+; puzle paso_b cuando=pila.pulsado si=br.encendido hace=ri.abrir
+; puzle abre cuando=placa.pulsado hace=rj.abrir

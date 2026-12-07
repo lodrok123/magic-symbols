@@ -1,0 +1,28 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##########.##########
+##.................##
+##.................##
+##.................##
+##.................##
+#########ccc#### ####
+#########ccc#### ####
+#########ccc#### ####
+##.................##
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 16: La vuelta se prepara antes
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 10 5 modelo=reja
+; pieza cauce cuenca 9 10 celdas=9,10..11,12 estable=si
+; pieza retorno puerta 10 11 modelo=reja
+; pieza premio cofre 10 15 abre_si=flag.conceptos.c16.resuelto da=oro:1

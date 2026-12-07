@@ -1,0 +1,28 @@
+#####################
+#####################
+##.................##
+##.................##
+##.................##
+##########.##########
+##.................##
+##.................##
+##.ccccc.....ccccc.##
+##.ccccc.....ccccc.##
+##.ccccc.....ccccc.##
+##.ccccc.....ccccc.##
+##.ccccc.....ccccc.##
+##.................##
+##.................##
+##.................##
+##........S........##
+#####################
+#####################
+; CONCEPTO 2: La esclusa
+; Kit demo. Pendiente de playtest. Regenerar con herramientas/disenar_puzles_concepto.cjs
+; camara 2,2..18,16
+; zona 2,2..18,16 ruinas mezcla=0.7
+; pieza inicio entrada 10 16 mira=n
+; pieza salida puerta 10 5 modelo=reja
+; pieza vaso_a cuenca 3 8 celdas=3,8..7,12 nivel=0.70 estable=si
+; pieza vaso_b cuenca 13 8 celdas=13,8..17,12 nivel=0.02 estable=si
+; pieza premio cofre 10 3 abre_si=flag.conceptos.c2.resuelto da=oro:1

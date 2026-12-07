@@ -155,19 +155,19 @@ var movidos_hechos: Dictionary = {}     ## lo que de verdad se movió: casilla d
 ## tampoco: el puzle entero se mueve de sala en la pestaña «Puzles».
 const MOVIBLES: Array[String] = ["guerrero", "arquero", "brasero", "jarron", "cofre_tesoro", "cofre_llave", "salida", "entrada", "inicio",
 	"limo", "golem", "chaman", "mouro", "elemental", "cofre_comun", "cofre_epico", "cofre_legendario", "gatopedro", "barril", "verraco", "asesino",
-	"goblin_escudo", "goblin_coraza", "dragon_jefe"]       # 3/12: la Compaña (su camino), la Coca (sus pozas) y las trampas (su muro) no: se quitan y se vuelven a poner
+	"goblin_escudo", "goblin_coraza", "dragon_jefe", "loberno"]       # 3/12: la Compaña (su camino), la Coca (sus pozas) y las trampas (su muro) no: se quitan y se vuelven a poner
 
 ## ENEMIGOS que se pueden añadir a mano (18/11, pestaña «Enemigos»). Son los que el juego sabe montar desde un mapa de letras sin guion
 ## de nivel: los goblins y el elemental van por LETRA; limo, gólem, chamán, mouro, gatopedro, jabalí (verraco) y goblin asesino, por línea `; pieza` (escenas/puzle.gd).
-## No están el loberno ni el canouro: esos los crea el guion de cada nivel hecho a mano leyendo `; marcador`, y un
+## No está el canouro (desde 5/12 el loberno SÍ: pieza `loberno`): ese lo crea el guion de cada nivel hecho a mano leyendo `; marcador`, y un
 ## mapa generado no lleva guion (el goblin asesino también salía de un `; marcador`; desde 1/12 tiene su pieza `asesino`). `icono` = el tipo con que se dibuja.
 ## 3/12 (Pablo: «que estén todos los enemigos nuevos»): se añaden al final TODOS los demás que `escenas/puzle.gd` sabe montar desde una línea `; pieza` (tabla CLAVES): el goblin con
 ## escudo y con coraza (barro y brasa), los limos con costra, la Santa Compaña (con un camino corto dentro de la sala, `_camino_compana`), el elemental como pieza de jefe,
 ## el dragón jefe, la Coca (solo en agua honda con orilla, `_pozas_coca`) y las dos trampas de pared (van METIDAS en el muro más cercano y miran a la sala, `_pared_trampa`).
 ## Se añaden al final y no se reordena: la lista guarda claves, pero así ningún índice de la pestaña cambia. `pared` = va en una casilla de muro.
-## Siguen fuera el loberno y el canouro: solo los crea el guion de su nivel leyendo `; marcador` (escenas/bosque_02_3d.gd), no hay pieza.
+## Sigue fuera el canouro: solo lo crea el guion de su nivel leyendo `; marcador` (escenas/bosque_02_3d.gd), no hay pieza. El loberno (5/12) sí tiene pieza, al final de la lista.
 const ORDEN_ENEMIGOS: Array[String] = ["guerrero", "arquero", "limo", "limo_fuego", "limo_agua", "limo_tierra", "limo_grande", "golem", "chaman", "asesino", "mouro", "gatopedro", "verraco_piedra", "verraco_madera", "elemental",
-	"goblin_escudo", "goblin_coraza_barro", "goblin_coraza_brasa", "limo_brasa", "limo_barro", "compana", "elemental_jefe", "dragon_jefe", "coca", "trampa_flechas", "trampa_dragon"]
+	"goblin_escudo", "goblin_coraza_barro", "goblin_coraza_brasa", "limo_brasa", "limo_barro", "compana", "elemental_jefe", "dragon_jefe", "coca", "trampa_flechas", "trampa_dragon", "loberno"]
 const GATOPEDRO_SUELO_MIN: int = 30     ## 24/11: casillas de suelo a 4 o menos que pide un gatopedro para huir sin atascarse (el círculo de radio 4 tiene 49)
 ## 30/11 (Pablo: «un enemigo jabalí con 2 variantes»): el VERRACO a mano. No huye: acecha, se planta y EMBISTE en línea recta (VISTA 7 casillas, pasada de 2), así que pide
 ## sitio para coger carrera, no un círculo ancho. Se avisa (no se descarta) si a su alrededor hay menos de VERRACO_SUELO_MIN casillas de suelo a 3 o menos (el círculo
@@ -210,13 +210,15 @@ const ENEMIGOS: Dictionary = {
 	"coca": {"titulo": "Coca (jefe del agua: en agua honda con orilla)", "pieza": "coca", "icono": "coca"},
 	"trampa_flechas": {"titulo": "Trampa de flechas (en la pared, mira a la sala)", "pieza": "trampa_flechas", "extra": " elemento=ninguno", "icono": "trampa_flechas", "pared": true},
 	"trampa_dragon": {"titulo": "Cabeza de dragón (en la pared, escupe fuego)", "pieza": "trampa_dragon", "icono": "trampa_dragon", "pared": true},
+	# 5/12 (Pablo): el loberno que SALTA (enemigos/loberno_salto.gd): se agazapa con aviso rojo y cae sobre ella desde 2,5-6 u. Es un Combate3D (el vigía lo cuenta).
+	"loberno": {"titulo": "Loberno (salta desde 2,5-6 u; aviso rojo)", "pieza": "loberno", "icono": "loberno"},
 }
 ## 3/12: los enemigos que NO son Combate3D (un vigía no los ve): el cofre enlazado a uno aparece por su señal, con una regla (`_aplicar_apariciones`). Pieza → señal.
 const SENAL_ENEMIGO: Dictionary = {"verraco": "derrotado", "dragon_jefe": "derrotado", "coca": "calmada"}
 ## 3/12: los que SÍ cuenta un vigía (Combate3D, o sus ánimas): no pueden salir de una sala con vigía al moverlos (`_aplicar_movidos`).
-const TIPOS_DE_VIGIA: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "asesino", "goblin_escudo", "goblin_coraza", "compana"]
+const TIPOS_DE_VIGIA: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "asesino", "goblin_escudo", "goblin_coraza", "compana", "loberno"]
 ## 3/12: piezas de enemigo cuya línea `; pieza` se lleva con el dibujo al moverlas (solo con v2; ver `_trasladar`).
-const PIEZAS_ENEMIGO_MOVIBLES: Array[String] = ["limo", "golem", "chaman", "mouro", "gatopedro", "verraco", "asesino", "goblin_escudo", "goblin_coraza", "dragon_jefe", "elemental_jefe"]
+const PIEZAS_ENEMIGO_MOVIBLES: Array[String] = ["limo", "golem", "chaman", "mouro", "gatopedro", "verraco", "asesino", "goblin_escudo", "goblin_coraza", "dragon_jefe", "elemental_jefe", "loberno"]
 
 ## COFRES que se pueden añadir a mano (pestaña «Cofres»), por CALIDAD (Pablo, 18/11: «pedir calidad; recompensa aleatoria para los
 ## comunes y recompensas específicas para épico y legendario»).
@@ -302,7 +304,7 @@ var _indice_hecho: Array = []           ## por cada añadido pedido, su sitio en
 var _apariciones_pedidas: Array = []
 var apariciones_hechas: Array = []
 const TIPOS_ENEMIGO: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino",
-	"goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe"]       # 3/12: los nuevos de la pestaña «Enemigos» (las trampas no son enemigos)
+	"goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe", "loberno"]       # 3/12: los nuevos de la pestaña «Enemigos» (las trampas no son enemigos)
 const COFRES_ENLAZABLES: Array[String] = ["cofre_tesoro", "cofre_comun", "cofre_epico", "cofre_legendario"]
 var _arqueros_cat: bool = false         ## 30/11: alguna plantilla del catálogo trae goblins arqueros (letra A) en su plano
 var _ultimo_act: String = ""            ## el activador que dejó la última plantilla `salida` estampada
@@ -3184,6 +3186,8 @@ func _poblar() -> void:
 		if _v2() and bool(p.get("enemigos_bioma", false)):
 			# 3/12 (`enemigos_bioma`, solo v2): la mezcla del bioma con `n` como presupuesto de coste (ver ENEMIGOS_POR_BIOMA). Mismo dado de la sala.
 			hay_arquero = _enemigos_de_bioma(s, celdas, n, float(int(s["dist"])) / float(dmax)) or hay_arquero
+			if _ventaja_activa() and int(s["enemigos"]) > 0:
+				_poner_ventaja(s, celdas)             # 5/12 (R1): una sala con enemigos y sin plantilla lleva también algo que usar a su favor
 			continue
 		for k in range(mini(n, celdas.size())):
 			var c: Vector2i = celdas[k]
@@ -3305,6 +3309,7 @@ func _poblar() -> void:
 	_rotulos_de_claros()
 	_mover_inicio()                                    # 3/12: `inicio_en` (opcional): la S donde se pide, con todo lo demás ya puesto
 	_aplicar_retoques_finos()                          # 3/12 (fase 4): quitados, premios, piezas retocadas y pincel de terreno (sin las claves, nada)
+	_vestir_ruinas()                                   # 7/12: el vestido de las ruinas según la Ciudadela de Gondemunde (parámetro `vestido`; apagado = no hace nada)
 
 
 ## Las charcas de `_poblar` (paso 5), sacadas aquí el 2/12 para poder ponerlas después de los enemigos con v2 (con v1, en su sitio de siempre y sin cambios).
@@ -3556,6 +3561,447 @@ func _rotulos_de_claros() -> void:
 
 
 # =====================================================================================================================
+#  Vestido de las ruinas (7/12/2026): la Ciudadela de Gondemunde
+# =====================================================================================================================
+## Pablo (7/12): «revisa las ruinas, mete elementos acorde al pptx. Quiero que no sean salas vacías, mete densidad en la generación». El PPTX es
+## C:\Users\pablo\Downloads\Ciudadela-de-Gondemunde.pptx: la cárcel sumicia (corredores con losas levantadas por raíces, soportes de antorcha, grilletes en
+## las paredes, celdas con lecho, cuencos, letrina, cepos y pintadas, zona administrativa con mesas, estantes y ganchos de llaves, patio con pozo, losas
+## grabadas y un árbol joven). Con estilo «ruinas» y `vestido` > 0, cada sala recibe un TEMA según su papel y su tamaño y se escriben líneas `; atrezo`:
+##   · FRANJA: los muebles van en la media casilla `#` que el muro fino deja libre entre su cara y el suelo, pegados al muro y con huella propia
+##     (`bloquea=si r= ancho=`, ver `_atrezo_del_mapa` en presentacion/prueba_test2.gd): no quitan ninguna casilla al juego.
+##   · MURO: lo que cuelga (soporte de antorcha, grilletes, estandarte) y las pintadas, solo en muros altos (el muro norte de una sala que no tiene otra sala justo detrás).
+##   · ISLA: una pieza grande en medio de la sala (mesa de la guardia, pila de cajas, pozo, árbol joven) que bloquea su casilla, solo si `_puede_bloquear`.
+##   · SUELO: cosas bajas que se pisan sin estorbo (escombro, raíces, losas levantadas, cuencos, velas, hierba del patio), sin sombra.
+## Las salas de puzle llevan MURO, FRANJA y un poco de escombro gris lejos de toda pieza. Va al final de `_poblar`, con su propio dado por sala (no toca `rng`): apagado, el mapa sale igual.
+## `vestido` = densidad: 1,0 de serie en un mapa nuevo (`extras_mapa_nuevo`), 0 en los que ya existían. Piezas medidas el 7/12 (escalas: los muebles del pack
+## sh_ vienen a 2,5 veces su tamaño; los de Lost Cave ya van a la escala de la jugadora).
+const VESTIDO_MEDIO_MURO: float = 0.145        ## u: medio grueso del muro fino (PAREDES_SS.MEDIO_GRUESO)
+const VESTIDO_FRANJA: float = 0.95             ## u: fondo máximo de una pieza de franja (entre la cara del muro y la casilla de suelo hay 1,0)
+## id -> [ancho, alto, fondo] ya ESCALADOS (u), y la escala (uniforme) con que se pone. Medidas: caja de la pieza × escala.
+const VESTIDO_PIEZAS: Dictionary = {
+	"lost_table": [1.44, 0.60, 0.94, 1.0], "lost_toolshelf": [1.20, 0.71, 0.95, 0.8], "lost_bench": [1.08, 0.52, 0.58, 1.0], "prov_bench": [1.47, 0.37, 0.35, 1.0],
+	"lost_chair": [0.51, 0.36, 0.44, 1.0], "prov_stool": [0.40, 0.35, 0.39, 1.0],
+	"lost_box_a": [0.53, 0.54, 0.53, 1.0], "lost_box_c": [0.53, 0.52, 0.53, 1.0], "lost_barrel_a": [0.43, 0.62, 0.43, 1.0], "lost_bag_a": [0.53, 0.52, 0.31, 1.0],
+	"lost_bag_c": [0.39, 0.48, 0.41, 1.0], "sh_barril": [0.50, 0.61, 0.49, 0.42], "sh_caja_cerrada": [0.55, 0.58, 0.52, 0.38], "sh_arcon": [0.95, 0.46, 0.51, 0.36],
+	"sh_tinaja_a": [0.64, 0.45, 0.64, 0.45], "tinaja_ruina": [0.61, 0.75, 0.58, 0.5], "paja": [0.64, 0.58, 0.49, 1.3], "sh_arbusto_1": [0.98, 0.68, 0.91, 0.35],
+	"fe_chest01": [0.55, 0.34, 0.38, 1.0], "lost_brokenbox_a": [0.45, 0.43, 0.43, 1.0],
+	"pila_ofrenda": [1.20, 0.51, 1.15, 1.0], "shd_maple_01": [0.72, 1.29, 0.46, 1.0],
+	"sh_farol_pared": [1.17, 1.37, 0.52, 1.0], "sh_cadena": [0.06, 0.58, 0.06, 1.0], "estandarte_trisquel": [0.93, 1.19, 0.15, 1.0],
+	"cuenco_piedra": [0.36, 0.06, 0.25, 0.45], "sh_cuenco_d2": [0.19, 0.18, 0.14, 0.3], "lost_rope_a": [0.41, 0.11, 0.43, 1.0], "lost_candle_a": [0.12, 0.15, 0.10, 1.0],
+	"lost_candle_c": [0.17, 0.20, 0.14, 1.0], "lost_book_a": [0.23, 0.06, 0.18, 1.0], "lost_book_c": [0.24, 0.06, 0.17, 1.0], "ss_rubble_01": [0.68, 0.40, 0.52, 1.0],
+	"ss_rubble_02": [0.68, 0.40, 0.52, 1.0], "ss_stone_02": [0.36, 0.16, 0.18, 1.0], "sh_piedra_rota_1": [0.54, 0.19, 0.54, 0.6], "raices_musgo": [0.98, 0.36, 0.62, 0.7],
+	"raices_secas": [1.12, 0.30, 0.73, 0.7], "hojas_caidas": [0.65, 0.23, 0.29, 1.0], "ss_floor_ceiling_2x2_03_tilt": [1.15, 0.15, 1.15, 1.0],
+	"shd_animalskull_01": [0.23, 0.14, 0.33, 1.0], "fe_coin02": [0.14, 0.03, 0.14, 1.0], "jarron_roto": [0.40, 0.35, 0.41, 1.0],
+	"ss_pillar_01": [1.04, 1.73, 1.04, 1.0], "ss_pillar_01_dmg": [1.04, 1.73, 1.04, 1.0], "ss_pillar_02": [0.86, 1.78, 0.86, 1.0], "ss_pillar_03": [0.77, 0.86, 0.76, 1.0],
+	"ss_pillar_04": [0.61, 1.78, 0.59, 1.0], "ss_pillar_05": [0.54, 1.75, 0.50, 1.0], "ss_wall_thick_dmg_01_half_01": [0.76, 0.86, 0.58, 1.0], "ss_wall_thick_dmg_03_half_02": [0.91, 0.86, 0.61, 1.0],
+	"shd_mossy_grass_01": [0.54, 0.22, 0.66, 2.0], "shd_grass_02": [0.59, 0.30, 0.77, 1.6], "shd_clover_01": [0.66, 0.11, 0.68, 1.5], "shd_fern_01": [0.90, 0.34, 1.01, 0.8],
+}
+## Pintadas de las celdas (PPTX, diapositivas 51-62): calcas de Lost Cave teñidas con los pigmentos del texto (rojo de óxido, amarillo de los cepos,
+## negro de carbón, blanco de las juntas) y las tallas propias.
+const VESTIDO_PINTADAS: Array = [["lost_calca_symbol_a", "a03020"], ["lost_calca_symbol_b", "1a1a1a"], ["lost_calca_symbol_c", "c08a2a"], ["lost_calca_symbol_d", "d8d0c0"],
+	["lost_calca_symbol_a", "1a1a1a"], ["lost_calca_symbol_c", "a03020"], ["calca_petroglifo_muro", ""], ["calca_espiral_muro", ""]]
+## Grupos para las islas de más de las salas grandes: [id, dx, dz, dy, giro]; la primera pieza bloquea la casilla.
+const VI_CAJAS: Array = [["lost_box_a", -0.3, 0.0, 0.0, 10.0], ["lost_box_c", 0.32, 0.05, 0.0, -15.0], ["lost_box_a", 0.0, 0.0, 0.54, 40.0]]
+const VI_BARRILES: Array = [["lost_barrel_a", 0.0, 0.0, 0.0, 0.0], ["lost_barrel_a", 0.45, 0.1, 0.0, 0.0], ["sh_barril", -0.1, 0.48, 0.0, 30.0]]
+const VI_SACOS: Array = [["lost_bag_a", 0.0, 0.0, 0.0, 0.0], ["lost_bag_c", 0.4, 0.15, 0.0, 40.0], ["lost_box_c", -0.45, -0.1, 0.0, 12.0]]
+const VI_ESCOMBRO: Array = [["ss_rubble_01", 0.0, 0.0, 0.0, 0.0], ["ss_rubble_02", 0.38, 0.28, 0.0, 120.0], ["ss_stone_02", -0.42, 0.3, 0.0, 30.0], ["ss_rubble_02", -0.2, -0.45, 0.0, 15.0]]
+const VI_ARBUSTO: Array = [["sh_arbusto_1", 0.0, 0.0, 0.0, 0.0], ["shd_fern_01", 0.5, 0.3, 0.0, 0.0], ["shd_grass_02", -0.45, -0.2, 0.0, 0.0]]
+## 7/12 (propuesta 4): un MUÑÓN de muro caído en medio de la sala (dos medios muros rotos del pack seguidos, 1,7 u) con su escombro.
+const VI_MUNON: Array = [["ss_wall_thick_dmg_01_half_01", -0.40, 0.0, 0.0, 0.0], ["ss_wall_thick_dmg_03_half_02", 0.44, 0.0, 0.0, 0.0], ["ss_rubble_01", 0.1, 0.62, 0.0, 30.0]]
+const VI_TINAJAS: Array = [["tinaja_ruina", 0.0, 0.0, 0.0, 0.0], ["sh_tinaja_a", 0.45, 0.15, 0.0, 0.0], ["jarron_roto", -0.32, 0.4, 0.0, 0.0]]
+## Temas. Cada uno: `isla_extra` (grupos para las islas de más de las salas grandes), `franja` (muebles contra el muro, por turno), `muro` (lo que cuelga), `isla` (pieza central y sus acompañantes [id, dx, dz, dy, giro]),
+## `suelo` (cosas bajas), y cuántas de cada por casilla de muro o de suelo (`p_franja`, `p_muro`, `p_suelo`) antes de multiplicar por `vestido`.
+const VESTIDO_TEMAS: Dictionary = {
+	# diapositivas 50-52 y 57-62: lecho de paja en el suelo, letrina, cuencos de gachas, cepos de tronco y cuerdas, grilletes y pintadas
+	"celda": {"franja": ["paja", "sh_tinaja_a", "lost_bench", "paja", "lost_bag_c"], "muro": ["grilletes", "pintada", "pintada", "grilletes"],
+		"isla": [], "suelo": ["cuenco_piedra", "sh_cuenco_d2", "lost_rope_a", "ss_stone_02", "lost_candle_a", "hojas_caidas", "shd_mossy_grass_01"], "isla_extra": [VI_ESCOMBRO, VI_MUNON],
+		"p_franja": 0.75, "p_muro": 0.45, "p_suelo": 0.5},
+	# diapositiva 64: el puesto de vigilancia: mesas de madera podrida, estantes con tablillas, ganchos oxidados de las llaves
+	"guardia": {"franja": ["lost_toolshelf", "lost_barrel_a", "lost_box_a", "prov_bench", "lost_box_c", "sh_barril"], "muro": ["ganchos", "farol", "ganchos", "estandarte"],
+		"isla": [["lost_table", 0.0, 0.0, 0.0, 0.0], ["lost_chair", -0.55, 0.62, 0.0, 190.0], ["prov_stool", 0.55, 0.6, 0.0, 0.0], ["lost_book_a", -0.3, -0.1, 0.6, 20.0],
+			["lost_candle_c", 0.45, -0.15, 0.6, 0.0], ["lost_book_c", 0.05, 0.12, 0.6, -35.0]],
+		"suelo": ["ss_rubble_01", "lost_candle_a", "ss_stone_02", "hojas_caidas", "lost_book_c", "shd_mossy_grass_01"], "isla_extra": [VI_CAJAS, VI_BARRILES, VI_ESCOMBRO, VI_MUNON], "p_franja": 0.7, "p_muro": 0.3, "p_suelo": 0.45},
+	# almacén de la cárcel: cajas, barriles y sacos (sin texto propio en el PPTX; da masa a las salas de relleno grandes)
+	"almacen": {"franja": ["lost_box_a", "lost_barrel_a", "sh_caja_cerrada", "lost_bag_a", "sh_barril", "lost_box_c", "tinaja_ruina", "lost_bag_c"], "muro": ["farol", "ganchos"],
+		"isla": [["lost_box_a", -0.3, 0.0, 0.0, 10.0], ["lost_box_c", 0.32, 0.05, 0.0, -15.0], ["lost_box_a", 0.0, 0.0, 0.54, 40.0], ["lost_barrel_a", 0.05, 0.6, 0.0, 0.0]],
+		"suelo": ["lost_brokenbox_a", "jarron_roto", "ss_rubble_02", "ss_stone_02", "hojas_caidas"], "isla_extra": [VI_CAJAS, VI_BARRILES, VI_SACOS, VI_TINAJAS], "p_franja": 0.8, "p_muro": 0.2, "p_suelo": 0.45},
+	# diapositivas 68-70: hierba alta, musgo y arbustos, un pozo de piedra rodeado de losas con espirales y un árbol joven de Giamonios
+	"patio": {"franja": ["sh_arbusto_1", "sh_arbusto_1", "tinaja_ruina"], "muro": ["estandarte", "farol"],
+		"isla": [["pila_ofrenda", 0.0, 0.0, 0.0, 0.0]], "suelo": ["shd_mossy_grass_01", "shd_grass_02", "shd_clover_01", "shd_fern_01", "shd_grass_02", "raices_musgo"], "isla_extra": [VI_ARBUSTO, VI_ARBUSTO, VI_ESCOMBRO, VI_MUNON],
+		"p_franja": 0.5, "p_muro": 0.2, "p_suelo": 0.8},
+	# la sala del tesoro: arcón, cofrecillo, velas y monedas
+	"tesoro": {"franja": ["sh_arcon", "fe_chest01", "lost_box_c"], "muro": ["estandarte", "farol", "estandarte"], "isla": [],
+		"suelo": ["lost_candle_c", "lost_candle_a", "fe_coin02", "lost_candle_c", "fe_coin02"], "isla_extra": [VI_TINAJAS], "p_franja": 0.7, "p_muro": 0.4, "p_suelo": 0.35},
+	# diapositivas 17-18 y 41: el umbral, con los pendones de Gondemunde
+	"umbral": {"franja": ["lost_barrel_a", "lost_box_a"], "muro": ["estandarte", "farol", "estandarte"], "isla": [],
+		"suelo": ["ss_rubble_01", "raices_musgo", "ss_rubble_02", "hojas_caidas", "shd_mossy_grass_01", "shd_clover_01"], "isla_extra": [VI_ESCOMBRO, VI_BARRILES, VI_MUNON], "p_franja": 0.4, "p_muro": 0.45, "p_suelo": 0.35},
+	# diapositivas 43-47: corredores largos, losas levantadas por raíces, soportes de antorcha y grilletes en las paredes
+	"corredor": {"franja": ["lost_barrel_a", "lost_bag_c"], "muro": ["farol", "grilletes", "farol", "pintada"], "isla": [],
+		"suelo": ["ss_rubble_02", "raices_musgo", "shd_mossy_grass_01", "ss_rubble_02", "hojas_caidas", "ss_stone_02", "shd_clover_01"], "p_franja": 0.12, "p_muro": 0.2, "p_suelo": 0.4},
+	# sala de puzle: las paredes y, en el suelo, escombro, hojas y cacharros rotos a dos casillas o más de cualquier pieza (que no se confunda con el puzle).
+	# 7/12, Pablo: «mete más densidad en las salas de puzle también»: franja 0,35 → 0,65, muro 0,3 → 0,5, suelo 0,2 → 0,5.
+	# 7/12, Pablo: «más variedad de suelo»: matas de musgo (y trébol en corredores y umbral) entre lo del suelo de casi todas las salas.
+	"puzle": {"franja": ["lost_barrel_a", "lost_box_a", "lost_bag_a", "sh_tinaja_a"], "muro": ["farol", "grilletes", "estandarte", "pintada"], "isla": [],
+		"suelo": ["hojas_caidas", "ss_stone_02", "raices_musgo", "ss_rubble_02", "shd_mossy_grass_01", "raices_musgo", "ss_rubble_01", "lost_brokenbox_a", "jarron_roto", "shd_mossy_grass_01"],
+		"p_franja": 0.65, "p_muro": 0.5, "p_suelo": 0.5},
+}
+## Lo que cuelga: [id, dy (u sobre el suelo), separación a lo largo del muro (para el par de grilletes y la fila de ganchos)].
+const VESTIDO_COLGADOS: Dictionary = {"farol": ["sh_farol_pared", 0.45, 0.0], "estandarte": ["estandarte_trisquel", 0.0, 0.0],
+	"grilletes": ["sh_cadena", 0.75, 0.32], "ganchos": ["sh_cadena", 0.9, 0.28]}
+
+var _vest_lineas: Array = []
+var _vest_usadas: Dictionary = {}         ## casillas `#` que ya llevan algo del vestido (o una pieza del mapa)
+var _vest_vedada_baja: Dictionary = {}    ## casillas donde no va ni lo bajo del suelo (los objetos y el entorno de la entrada y la salida)
+const VESTIDO_LETRAS_TERRENO: String = "gR"   ## letras de suelo pintado (pasillo, losas del tesoro): no son objetos, se puede vestir encima
+
+
+## ¿Lleva la casilla una letra de OBJETO (no de suelo pintado)?
+func _letra_objeto(c: Vector2i) -> bool:
+	return letras.has(c) and not VESTIDO_LETRAS_TERRENO.contains(String(letras[c]))
+
+
+func _vestir_ruinas() -> void:
+	var dens: float = clampf(float(p.get("vestido", 0.0)), 0.0, 3.0)
+	if dens <= 0.0 or String(p.get("estilo", "")) != "ruinas":
+		return
+	_vest_lineas = []
+	_vest_usadas = {}
+	_vest_faroles = 0
+	# Casillas que ya tienen una pieza del mapa (trampas de pared, plantillas con `; ss` / `; atrezo`): ni franja ni muro ahí.
+	for l in lineas:
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
+			_vest_usadas[Vector2i(t[3].to_int(), t[4].to_int())] = true
+		elif t.size() >= 4 and (t[0] == "ss" or t[0] == "atrezo") and t[2].is_valid_int() and t[3].is_valid_int():
+			_vest_usadas[Vector2i(t[2].to_int(), t[3].to_int())] = true
+	var vedada: Dictionary = _casillas_vedadas()
+	# Para lo BAJO del suelo (se pisa, no tapa nada) basta con no ponerlo encima de un objeto ni junto a la entrada o la salida.
+	_vest_vedada_baja = {}
+	for o in objetos:
+		_vedar(_vest_vedada_baja, o["c"], 1 if ["inicio", "entrada", "salida"].has(String(o["tipo"])) else 0)
+	for l in lineas:
+		var t2: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t2.size() >= 5 and t2[0] == "pieza" and t2[2] != "zona_recolectables" and t2[3].is_valid_int() and t2[4].is_valid_int():
+			_vedar(_vest_vedada_baja, Vector2i(t2[3].to_int(), t2[4].to_int()), 1 if t2[2] == "entrada" or t2[2] == "salida" else 0)
+	var dado := RandomNumberGenerator.new()
+	var semilla: int = int(p.get("semilla", 0))
+	var vivas: Array = _vivas()
+	# El patio: la sala corriente más grande (de 5 × 5 o más), una por mapa.
+	var patio_id: int = -1
+	var mejor_area: int = 29
+	for s in vivas:
+		var r: Rect2i = s["rect"]
+		if ["", "grande", "salida", "combate"].has(String(s["rol"])) and r.size.x >= 5 and r.size.y >= 5 and r.get_area() > mejor_area and not _vacia(int(s["id"])):
+			mejor_area = r.get_area()
+			patio_id = int(s["id"])
+	var en_sala: Dictionary = {}
+	for s in vivas:
+		var tema: String = _tema_vestido(s, patio_id, semilla)
+		dado.seed = _h("vestido %d sala %d" % [semilla, int(s["id"])])
+		var celdas: Array = _celdas_sala(s)
+		for c in celdas:
+			en_sala[c] = true
+		_vest_columnas(s, tema == "puzle", dado, vedada)
+		_vestir_zona(VESTIDO_TEMAS[tema], celdas, dens, dado, vedada, tema != "puzle" and tema != "corredor", tema == "puzle")
+	# Los pasillos: el suelo que no es de ninguna sala.
+	var pasillo: Array = []
+	for i in range(w * h):
+		var c := Vector2i(i % w, i / w)
+		if g[i] == SUELO and not en_sala.has(c):
+			pasillo.append(c)
+	dado.seed = _h("vestido %d pasillos" % semilla)
+	_vestir_zona(VESTIDO_TEMAS["corredor"], pasillo, dens, dado, vedada, false, false)
+	lineas.append("; --- vestido de ruinas (Ciudadela de Gondemunde, 7/12): %d piezas" % _vest_lineas.size())
+	lineas.append_array(_vest_lineas)
+
+
+## El tema de una sala según su papel y su tamaño (estable por sala: no gasta el dado).
+func _tema_vestido(s: Dictionary, patio_id: int, semilla: int) -> String:
+	var rol: String = String(s["rol"])
+	var r: Rect2i = s["rect"]
+	if ["puzle", "jefe", "campamento", "cabana"].has(rol) or s.has("activador") or _vacia(int(s["id"])):
+		return "puzle"
+	if int(s["id"]) == patio_id:
+		return "patio"
+	match rol:
+		"inicio":
+			return "umbral"
+		"tesoro":
+			return "tesoro"
+		"combate":
+			return "guardia"
+	if r.get_area() <= 20 or mini(r.size.x, r.size.y) <= 3:
+		return "celda"
+	return ["guardia", "almacen", "celda"][_h("tema %d %d" % [semilla, int(s["id"])]) % 3]
+
+
+## Viste un conjunto de casillas de suelo (una sala o los pasillos) con un tema.
+func _vestir_zona(tema: Dictionary, celdas: Array, dens: float, dado: RandomNumberGenerator, vedada: Dictionary, con_isla: bool, estricto: bool) -> void:
+	var en_zona: Dictionary = {}
+	for c in celdas:
+		en_zona[c] = true
+	# --- FRANJA y MURO: las casillas `#` que tocan la zona por el norte, el oeste o el este (el sur es la pared que mira a la cámara: se deja)
+	var bordes: Array = []           # [casilla #, lado (de la # hacia el suelo)]
+	for c in celdas:
+		for lado in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0)]:
+			var wc: Vector2i = c - lado
+			if _tipo(wc) != MURO or _vest_usadas.has(wc) or _cerca_de_puerta(wc, 1) or not _dentro(wc):
+				continue
+			# tramo recto: la # tiene muro a los dos lados a lo largo del tramo (si no, ahí hay un poste o una esquina)
+			var a: Vector2i = Vector2i(absi(lado.y), absi(lado.x))
+			if _tipo(wc + a) != MURO or _tipo(wc - a) != MURO:
+				continue
+			bordes.append([wc, lado])
+	_barajar_con(bordes, dado)
+	var franja: Array = tema["franja"]
+	var colgados: Array = tema["muro"]
+	var i_f: int = 0
+	var i_m: int = 0
+	for b in bordes:
+		var wc: Vector2i = b[0]
+		var lado: Vector2i = b[1]
+		if _vest_usadas.has(wc):
+			continue
+		# muro ALTO: el norte de la sala sin otra sala justo detrás (la pared sur de la de arriba va baja o cortada), o un muro lateral
+		var alto: bool = lado != Vector2i(0, 1) or _tipo(wc + Vector2i(0, -1)) == MURO
+		if alto and not colgados.is_empty() and dado.randf() < float(tema["p_muro"]) * dens:
+			_vest_colgado(String(colgados[i_m % colgados.size()]), wc, lado, dado)
+			i_m += 1
+			_vest_usadas[wc] = true
+			continue
+		if not franja.is_empty() and dado.randf() < float(tema["p_franja"]) * dens:
+			_vest_franja(String(franja[i_f % franja.size()]), wc, lado, dado)
+			i_f += 1
+			_vest_usadas[wc] = true
+	# --- ISLA: la pieza grande en medio
+	var isla: Array = tema["isla"]
+	var islas_puestas: Array = []
+	if con_isla and not isla.is_empty() and celdas.size() >= 12:
+		var centro := Vector2.ZERO
+		for c in celdas:
+			centro += Vector2(c)
+		centro /= float(celdas.size())
+		var orden: Array = celdas.duplicate()
+		orden.sort_custom(func(x: Vector2i, y: Vector2i) -> bool: return Vector2(x).distance_squared_to(centro) < Vector2(y).distance_squared_to(centro))
+		for c in orden.slice(0, 6):
+			if vedada.has(c) or _letra_objeto(c) or _cerca_de_puerta(c, 2) or not _puede_bloquear(c):
+				continue
+			_ocupar(c, true)
+			vedada[c] = true
+			_vest_vedada_baja[c] = true
+			for k in range(isla.size()):
+				var e: Array = isla[k]
+				var id: String = String(e[0])
+				var extra: String = " bloquea=si" if k == 0 else ""
+				_vest_linea(id, c, float(e[1]), float(e[2]), float(e[3]), float(e[4]), extra + ("" if k == 0 else " sombra=no"))
+			if String(isla[0][0]) == "pila_ofrenda":
+				_vest_patio(c, dado, vedada)
+			islas_puestas.append(c)
+			break
+	# --- ISLAS DE MÁS en las salas grandes (una cada 20 casillas pasadas las 12, hasta 3): grupos de `isla_extra`, a 3 casillas o más
+	# de las otras islas, con suelo a los cuatro lados (no tapan un paso pegado al muro) y solo si `_puede_bloquear`.
+	var extras: Array = tema.get("isla_extra", [])
+	if con_isla and not extras.is_empty() and celdas.size() >= 24:
+		var n_extra: int = mini(3, int(round(float(celdas.size() - 12) / 20.0 * dens)))
+		var cand: Array = celdas.duplicate()
+		_barajar_con(cand, dado)
+		for c in cand:
+			if n_extra <= 0:
+				break
+			var lejos: bool = true
+			for o in islas_puestas:
+				lejos = lejos and maxi(absi(c.x - (o as Vector2i).x), absi(c.y - (o as Vector2i).y)) >= 3
+			if not lejos or vedada.has(c) or _letra_objeto(c) or _cerca_de_puerta(c, 2):
+				continue
+			var rodeada: bool = true
+			for d in DIRS:
+				rodeada = rodeada and en_zona.has(c + d) and _tipo(c + d) == SUELO
+			if not rodeada or not _puede_bloquear(c):
+				continue
+			_ocupar(c, true)
+			vedada[c] = true
+			_vest_vedada_baja[c] = true
+			islas_puestas.append(c)
+			var grupo: Array = extras[dado.randi() % extras.size()]
+			var giro0: float = float(dado.randi() % 4) * 90.0 + dado.randf_range(-12.0, 12.0)
+			for k in range(grupo.size()):
+				var e2: Array = grupo[k]
+				var v := Vector2(float(e2[1]), float(e2[2])).rotated(deg_to_rad(-giro0))
+				_vest_linea(String(e2[0]), c, v.x, v.y, float(e2[3]), float(e2[4]) + giro0, " bloquea=si" if k == 0 else " sombra=no")
+			n_extra -= 1
+	# --- SUELO: cosas bajas que se pisan
+	var suelo: Array = tema["suelo"]
+	if suelo.is_empty():
+		return
+	# `estricto` (salas de puzle): lejos de todo objeto (la vedada de radio 1) y de cualquier letra
+	var veda: Dictionary = vedada if estricto else _vest_vedada_baja
+	var libres: Array = celdas.filter(func(c: Vector2i) -> bool: return not veda.has(c) and not (letras.has(c) if estricto else _letra_objeto(c)) and not _ocupada.has(c) and not _cerca_de_puerta(c, 1))
+	_barajar_con(libres, dado)
+	var n: int = int(round(float(libres.size()) * float(tema["p_suelo"]) * dens))
+	for k in range(mini(n, libres.size())):
+		var c: Vector2i = libres[k]
+		# a veces un corrillo de dos (escombro con una piedra suelta, dos matas de hierba, un cuenco junto a la vela)
+		for _j in range(1 + int(dado.randf() < 0.4)):
+			var id: String = String(suelo[dado.randi() % suelo.size()])
+			_vest_linea(id, c, dado.randf_range(-0.6, 0.6), dado.randf_range(-0.6, 0.6), 0.0, float(dado.randi() % 360), " sombra=no")
+
+
+## 7/12/2026 (Pablo: «1 a 6»; propuesta 4, masa de arquitectura): COLUMNAS del pack en las salas de 5 × 5 o más, a una casilla de las esquinas (queda paso entre la
+## columna y el muro) y, si la sala es larga, también a media pared. La fila de abajo (la que tapa a la jugadora ante la cámara) lleva el pilar bajo.
+## Cada columna bloquea su casilla: solo donde `_puede_bloquear`, fuera de la vedada, sin objeto y lejos de las puertas. En las salas de PUZLE, además, ninguna
+## letra (pieza, bloque, marcador) en la misma fila ni en la misma columna de la sala: así no corta la línea de una flecha, un haz o un empuje.
+const VEST_COLUMNAS_ALTAS: Array = ["ss_pillar_01", "ss_pillar_02", "ss_pillar_04", "ss_pillar_05", "ss_pillar_01_dmg"]
+const VEST_COLUMNA_BAJA: String = "ss_pillar_03"
+func _vest_columnas(s: Dictionary, estricto: bool, dado: RandomNumberGenerator, vedada: Dictionary) -> void:
+	var r: Rect2i = s["rect"]
+	if r.size.x < 5 or r.size.y < 5:
+		return
+	var xs: Array = [r.position.x + 1, r.end.x - 2]
+	var ys: Array = [r.position.y + 1, r.end.y - 2]
+	if r.size.x >= 9:
+		xs.insert(1, r.position.x + r.size.x / 2)
+	if r.size.y >= 9:
+		ys.insert(1, r.position.y + r.size.y / 2)
+	var puestas: int = 0
+	var tope: int = 2 if estricto else 6
+	for y in ys:
+		for x in xs:
+			if puestas >= tope:
+				return
+			var c := Vector2i(int(x), int(y))
+			# solo el contorno de la rejilla (no en medio de la sala)
+			if x != xs[0] and x != xs[xs.size() - 1] and y != ys[0] and y != ys[ys.size() - 1]:
+				continue
+			if _tipo(c) != SUELO or vedada.has(c) or _letra_objeto(c) or _ocupada.has(c) or _cerca_de_puerta(c, 2):
+				continue
+			if estricto:
+				var limpia: bool = true
+				for k in range(r.position.x, r.end.x):
+					limpia = limpia and not letras.has(Vector2i(k, c.y))
+				for k in range(r.position.y, r.end.y):
+					limpia = limpia and not letras.has(Vector2i(c.x, k))
+				if not limpia:
+					continue
+			if not _puede_bloquear(c):
+				continue
+			_ocupar(c, true)
+			vedada[c] = true
+			_vest_vedada_baja[c] = true
+			var abajo: bool = int(y) == int(ys[ys.size() - 1])
+			var id: String = VEST_COLUMNA_BAJA if abajo else String(VEST_COLUMNAS_ALTAS[dado.randi() % VEST_COLUMNAS_ALTAS.size()])
+			_vest_linea(id, c, 0.0, 0.0, 0.0, float(dado.randi() % 4) * 90.0, " bloquea=si")
+			# escombro caído al pie de alguna
+			if dado.randf() < 0.5:
+				_vest_linea("ss_rubble_02", c, dado.randf_range(-0.5, 0.5), 0.62, 0.0, float(dado.randi() % 360), " sombra=no")
+			puestas += 1
+
+
+## El pozo del patio: cuatro losas grabadas alrededor y el árbol joven con sus raíces en una casilla cercana (diapositivas 69-70).
+func _vest_patio(c: Vector2i, dado: RandomNumberGenerator, vedada: Dictionary) -> void:
+	var grabadas: Array = ["calca_espiral_suelo", "calca_rueda_suelo", "calca_espiral_suelo", "calca_trisquel_suelo"]
+	var k: int = 0
+	for d in DIRS:
+		var q: Vector2i = c + d
+		if _tipo(q) == SUELO and not _letra_objeto(q):
+			_vest_linea(String(grabadas[k % grabadas.size()]), q, 0.0, 0.0, 0.0, float(k * 90), "")
+			vedada[q] = true
+			_vest_vedada_baja[q] = true
+			k += 1
+	for r in [Vector2i(2, -1), Vector2i(-2, -1), Vector2i(2, 1), Vector2i(-2, 1), Vector2i(0, -2), Vector2i(0, 2)]:
+		var q: Vector2i = c + r
+		if _tipo(q) != SUELO or vedada.has(q) or _letra_objeto(q) or _cerca_de_puerta(q, 2) or not _puede_bloquear(q):
+			continue
+		_ocupar(q, true)
+		vedada[q] = true
+		_vest_vedada_baja[q] = true
+		_vest_linea("shd_maple_01", q, 0.0, 0.0, 0.0, float(dado.randi() % 360), " bloquea=si")
+		_vest_linea("raices_musgo", q, 0.35, 0.3, 0.0, float(dado.randi() % 360), " sombra=no")
+		_vest_linea("raices_musgo", q, -0.4, -0.2, 0.0, float(dado.randi() % 360), " sombra=no")
+		break
+
+
+## Un mueble en la franja de la casilla `#` `wc`, pegado a la cara del muro que mira a `lado`, con su huella.
+func _vest_franja(id: String, wc: Vector2i, lado: Vector2i, dado: RandomNumberGenerator) -> void:
+	var m: Array = VESTIDO_PIEZAS.get(id, [0.5, 0.5, 0.5, 1.0])
+	var ancho: float = float(m[0])
+	var fondo: float = minf(float(m[2]), VESTIDO_FRANJA)
+	var a: Vector2i = Vector2i(absi(lado.y), absi(lado.x))
+	var off: float = VESTIDO_MEDIO_MURO + fondo * 0.5 + 0.03
+	var corre: float = dado.randf_range(-0.25, 0.25)
+	var giro: float = _giro_lado(lado) + dado.randf_range(-6.0, 6.0)
+	_vest_linea(id, wc, float(lado.x) * off + float(a.x) * corre, float(lado.y) * off + float(a.y) * corre, 0.0, giro,
+		" bloquea=si r=%.2f ancho=%.2f" % [fondo * 0.5, ancho])
+	# el lecho de paja es de dos haces
+	if id == "paja":
+		_vest_linea(id, wc, float(lado.x) * off + float(a.x) * (corre + 0.62), float(lado.y) * off + float(a.y) * (corre + 0.62), 0.0, giro + 8.0, " sombra=no")
+
+
+const VEST_LUZ_CADA: int = 2
+const VEST_LUZ_TOPE: int = 14
+var _vest_faroles: int = 0
+## Lo que cuelga del muro alto de `wc` (o una pintada en la casilla de suelo de delante).
+func _vest_colgado(que: String, wc: Vector2i, lado: Vector2i, dado: RandomNumberGenerator) -> void:
+	var a: Vector2i = Vector2i(absi(lado.y), absi(lado.x))
+	var giro: float = _giro_lado(lado)
+	if que == "pintada":
+		var pt: Array = VESTIDO_PINTADAS[dado.randi() % VESTIDO_PINTADAS.size()]
+		var c: Vector2i = wc + lado
+		# como las de la cárcel (`; atrezo lost_calca_symbol_a x y dz=-1.0 dy=-0.3`): la calca proyecta hacia -Z desde la casilla de suelo
+		var col: String = (" color=%s" % String(pt[1])) if String(pt[1]) != "" else ""
+		_vest_linea(String(pt[0]), c, -float(lado.x) * 1.0, -float(lado.y) * 1.0, -0.3 if String(pt[0]).begins_with("lost_") else 0.0, giro, col)
+		return
+	var cg: Array = VESTIDO_COLGADOS[que]
+	# 7/12 (propuesta 6): uno de cada `VEST_LUZ_CADA` faroles da luz de verdad (`luz=si`: una OmniLight sin sombra en la maqueta), hasta `VEST_LUZ_TOPE` por mapa
+	var luz: String = ""
+	if que == "farol":
+		_vest_faroles += 1
+		if _vest_faroles % VEST_LUZ_CADA == 1 and (_vest_faroles - 1) / VEST_LUZ_CADA < VEST_LUZ_TOPE:
+			luz = " luz=si"
+	var id: String = String(cg[0])
+	var m: Array = VESTIDO_PIEZAS[id]
+	var off: float = VESTIDO_MEDIO_MURO + float(m[2]) * 0.5 + 0.02
+	var sep: float = float(cg[2])
+	var n: int = 1 if sep <= 0.0 else (2 if que == "grilletes" else 3)
+	for k in range(n):
+		var t: float = (float(k) - float(n - 1) * 0.5) * sep
+		_vest_linea(id, wc, float(lado.x) * off + float(a.x) * t, float(lado.y) * off + float(a.y) * t, float(cg[1]) + (0.12 * float(k % 2) if que == "ganchos" else 0.0), giro,
+			(" sombra=no" if id == "sh_cadena" else "") + luz)
+
+
+func _giro_lado(lado: Vector2i) -> float:
+	if lado == Vector2i(1, 0):
+		return 90.0
+	if lado == Vector2i(-1, 0):
+		return -90.0
+	return 0.0
+
+
+func _vest_linea(id: String, c: Vector2i, dx: float, dz: float, dy: float, giro: float, extra: String) -> void:
+	var m: Array = VESTIDO_PIEZAS.get(id, [0, 0, 0, 1.0])
+	var esc: float = float(m[3]) if m.size() > 3 else 1.0
+	var t: String = "; atrezo %s %d %d" % [id, c.x, c.y]
+	if absf(dx) > 0.004:
+		t += " dx=%.2f" % dx
+	if absf(dz) > 0.004:
+		t += " dz=%.2f" % dz
+	if absf(dy) > 0.004:
+		t += " dy=%.2f" % dy
+	if absf(giro) > 0.5:
+		t += " giro=%d" % int(round(giro))
+	if absf(esc - 1.0) > 0.001:
+		t += " escala=%.2f" % esc
+	_vest_lineas.append(t + extra)
+
+
+func _barajar_con(a: Array, dado: RandomNumberGenerator) -> void:
+	for i in range(a.size() - 1, 0, -1):
+		var j: int = dado.randi_range(0, i)
+		var t: Variant = a[i]
+		a[i] = a[j]
+		a[j] = t
+
+
+# =====================================================================================================================
 #  Objetos procedurales (30/11): recolectables del bioma, jarrones de zona y cofres variados
 # =====================================================================================================================
 
@@ -3571,12 +4017,73 @@ static func bioma_de(par: Dictionary) -> String:
 	return "bosque"
 
 
+## 5/12: el bioma de `par` para una TABLA que puede no tener fila de ese bioma. El pantano solo tiene tabla propia de recolectables (3/12); para fuentes de
+## ingredientes, cofres variados y botín de jarrones usa la del bosque, como antes del 3/12 (sin esto un pantano nuevo salía sin ninguna fuente).
+static func bioma_con_tabla(par: Dictionary, tabla: Dictionary) -> String:
+	var b: String = bioma_de(par)
+	return b if tabla.has(b) else "bosque"
+
+
 ## 3/12 (Pablo: «que los mapas NUEVOS lleven de forma procedural los recogibles y objetos que dan densidad, y todos los enemigos nuevos en el reparto»): lo que la
 ## herramienta mete en los parámetros de un mapa NUEVO, encima de `parametros_defecto()`. Ninguna de estas claves está en los de serie (los mapas que ya existen salen
 ## igual) y todas se ven y se apagan en la pestaña «Avanzado». Los valores son los de los bosques del 30/11 (lotes/bosque.json, BosqueGen01…): recolectables 3,0
 ## (≈ 6 plantas por sala, de 4 a 8 cada vez que se carga), una fuente por sala, jarrones y cofres del bioma. Y el reparto de enemigos por bioma (ENEMIGOS_POR_BIOMA).
 static func extras_mapa_nuevo() -> Dictionary:
-	return {"v": 2, "recolectables": 3.0, "fuentes_reactivas": 1.0, "jarrones_zona": true, "cofres_variados": true, "enemigos_bioma": true}
+	# 7/12: `vestido` (el atrezo de las ruinas, `_vestir_ruinas`): solo actúa con estilo «ruinas»
+	return {"v": 2, "recolectables": 3.0, "fuentes_reactivas": 1.0, "jarrones_zona": true, "cofres_variados": true, "enemigos_bioma": true, "ventaja_escenario": true,
+		"vestido": 1.0}
+
+
+## 5/12 (regla R1 de Pablo): ¿lleva el mapa la ventaja de escenario de relleno? Parámetro `ventaja_escenario` (encendido de serie solo en los mapas NUEVOS, `extras_mapa_nuevo`; los
+## que ya existen no lo guardan y salen igual). Una receta puede apagarlo con la clave `"ventaja_escenario": false` en su raíz (junto a `nodos` y `uniones`) y manda sobre el parámetro.
+func _ventaja_activa() -> bool:
+	if p.get("receta") is Dictionary and (p["receta"] as Dictionary).has("ventaja_escenario"):
+		return bool((p["receta"] as Dictionary)["ventaja_escenario"])
+	return bool(p.get("ventaja_escenario", false))
+
+
+## 5/12 (R1): pone UNA ventaja de escenario de la tabla `Catalogo.VENTAJAS_DE_ESCENARIO` (`colocar` del bioma: barril o jarrón) en una casilla de la sala `s` donde no
+## corte el paso (`_puede_bloquear`: la tierra que queda sigue siendo una sola pieza, y no junto a una puerta). Si la sala ya lleva un barril, un jarrón o un brasero, no pone otra.
+## Va con el dado de la sala (la misma tirada que sus enemigos: otra tirada de una sala solo cambia esa sala). Devuelve si ha puesto algo.
+func _poner_ventaja(s: Dictionary, celdas: Array) -> bool:
+	var r: Rect2i = s["rect"]
+	for o in objetos:
+		if r.has_point(o["c"]) and ["barril", "jarron", "brasero"].has(String(o["tipo"])):
+			return false
+	var colocables: Array = Catalogo.VENTAJAS_DE_ESCENARIO[bioma_enemigos(p)]["colocar"]
+	if colocables.is_empty():
+		return false
+	var tipo: String = String(colocables[_azar(0, colocables.size() - 1)])
+	var sid: int = int(s["id"])
+	# Junto a los enemigos de la sala (a 2 o 3 casillas de alguno): es donde sirve (el barril revienta entre ellos) y donde ya no caben otras cosas (los sitios de las fuentes de
+	# ingredientes y de los recolectables se apartan de toda pieza): así la ventaja no les quita el sitio que les quedaba lejos de los enemigos.
+	var enem: Array = []
+	for o in objetos:
+		if r.has_point(o["c"]) and TIPOS_ENEMIGO.has(String(o["tipo"])):
+			enem.append(o["c"])
+	var cand: Array = []
+	for k in range(celdas.size()):
+		var c: Vector2i = celdas[k]
+		if not _libre(c) or _ocupado_bioma.has(c):
+			continue
+		var d: int = 99
+		for e in enem:
+			d = mini(d, absi(e.x - c.x) + absi(e.y - c.y))
+		cand.append([0 if d >= 2 and d <= 3 else 1, k, c])         # 0 = a 2 o 3 casillas de un enemigo; 1 = el resto (por el orden del barajado)
+	cand.sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]) or (int(a[0]) == int(b[0]) and int(a[1]) < int(b[1])))
+	for x in cand:
+		var c: Vector2i = x[2]
+		if not _puede_bloquear(c):
+			continue
+		_ocupar(c, true)
+		var id_v: String = _id("ventaja_%s_s%d" % [tipo, sid])
+		_objeto(c, tipo, id_v)
+		if tipo == "jarron":
+			lineas.append("; pieza %s jarron %d %d botin=%s" % [id_v, c.x, c.y, "zona" if bool(p.get("jarrones_zona", false)) else "oro"])
+		else:
+			lineas.append("; pieza %s %s %d %d" % [id_v, tipo, c.x, c.y])
+		return true
+	return false
 
 
 ## 3/12 · El bioma del mapa para el reparto de enemigos: el del estilo tal cual (el pantano tiene el suyo, a diferencia de `bioma_de`); cualquier otro, bosque.
@@ -3593,10 +4100,19 @@ static func bioma_enemigos(par: Dictionary) -> String:
 ## el dragón y la Coca (puzle o jefe) y las trampas. El chamán solo en las ruinas y solo donde ya hay algún goblin (escuda a los de alrededor; es de campamento).
 const ENEMIGOS_POR_BIOMA: Dictionary = {
 	"bosque": [["goblin", 10, 1, 0.0, 0], ["goblin_escudo", 2, 2, 0.25, 0], ["goblin_coraza_barro", 1, 2, 0.4, 0], ["limo", 3, 1, 0.0, 0], ["limo_tierra", 2, 1, 0.0, 0],
-		["limo_fuego", 1, 1, 0.2, 0], ["golem", 1, 3, 0.5, 30], ["verraco_madera", 1, 4, 0.5, 40], ["verraco_piedra", 1, 4, 0.6, 40], ["compana", 1, 3, 0.5, 30]],
+		["limo_fuego", 1, 1, 0.2, 0], ["golem", 1, 3, 0.5, 30], ["verraco_madera", 1, 4, 0.5, 40], ["verraco_piedra", 1, 4, 0.6, 40], ["compana", 1, 3, 0.5, 30],
+		# 5/12 (encuentros, MS-49): los que piden OTRA PÁGINA (agua o tierra), lejos del inicio: limo de agua (moja el suelo), costra de brasa (la rompe el agua) y chamán (escuda a los goblins de su sala).
+		["limo_agua", 2, 1, 0.2, 0], ["limo_brasa", 1, 1, 0.5, 0], ["chaman", 1, 2, 0.5, 0]],
+		# 5/12: el loberno que salta NO entra aún en el relleno de serie: cambiaba el reparto de BosquePiloto01 (nivel real). Llega por la plantilla `manada_al_salto`.
+		# Para meterlo: añadir ["loberno", 1, 2, 0.3, 0] a esta fila y regenerar los niveles de bosque que usen `enemigos_bioma`.
 	"cueva": [["goblin", 5, 1, 0.0, 0], ["limo_fuego", 3, 1, 0.0, 0], ["limo_agua", 3, 1, 0.0, 0], ["limo_tierra", 3, 1, 0.0, 0], ["limo_grande", 1, 2, 0.4, 0],
-		["golem", 3, 3, 0.3, 20]],
-	"pantano": [["goblin", 6, 1, 0.0, 0], ["limo_agua", 5, 1, 0.0, 0], ["limo", 1, 1, 0.0, 0], ["mouro", 3, 3, 0.25, 12]],
+		["golem", 3, 3, 0.3, 20],
+		# 5/12 (MS-49): escudo (lo quema el fuego), coraza de barro (la rompe la tierra), costra de brasa (la rompe el agua), limo de tierra con coraza, chamán y jabalí de piedra (débil a tierra; con sitio para embestir).
+		["goblin_escudo", 2, 2, 0.25, 0], ["goblin_coraza_barro", 2, 2, 0.4, 0], ["limo_brasa", 2, 1, 0.4, 0], ["limo_barro", 1, 1, 0.5, 0], ["chaman", 1, 2, 0.5, 0], ["verraco_piedra", 1, 4, 0.6, 40]],
+	"pantano": [["goblin", 6, 1, 0.0, 0], ["limo_agua", 5, 1, 0.0, 0], ["limo", 1, 1, 0.0, 0], ["mouro", 3, 3, 0.25, 12],
+		# 5/12 (MS-49): el barro del pantano pide tierra (coraza de barro, limo de barro), la brasa pide agua; escudo (fuego), gólem, chamán y jabalí de piedra, todos lejos del inicio.
+		["goblin_escudo", 1, 2, 0.25, 0], ["goblin_coraza_barro", 2, 2, 0.4, 0], ["limo_brasa", 1, 1, 0.5, 0], ["limo_barro", 1, 1, 0.5, 0], ["golem", 1, 3, 0.5, 30],
+		["chaman", 1, 2, 0.5, 0], ["verraco_piedra", 1, 4, 0.6, 40]],
 	"ruinas": [["goblin", 8, 1, 0.0, 0], ["asesino", 3, 2, 0.2, 0], ["goblin_escudo", 2, 2, 0.25, 0], ["chaman", 3, 2, 0.4, 0], ["golem", 2, 3, 0.4, 20]],
 }
 ## Los que dejan su sala sin cerrojo (`sin_cerrar`) y no van a la sala de la llave ni a la que la receta obliga a cerrar: el jabalí no lo ve el vigía y la Compaña se repone.
@@ -3714,13 +4230,16 @@ func _enemigos_de_bioma(s: Dictionary, celdas: Array, n: int, lejania: float) ->
 
 ## El `botin=` que llevan las zonas del mapa ("" = ninguno): solo con `jarrones_zona`.
 func botin_zona() -> String:
-	return bioma_de(p) if bool(p.get("jarrones_zona", false)) else ""
+	if not bool(p.get("jarrones_zona", false)):
+		return ""
+	var b: String = bioma_de(p)
+	return b if Botin.existe("jarron_" + b) else "bosque"      # 5/12: el pantano no tiene tabla `jarron_pantano`: la del bosque
 
 
 ## Los premios que puede dar un cofre común con `cofres_variados`: los de todos los biomas más los ingredientes del suyo.
 func premios_variados() -> Array:
 	var res: Array = COFRES_VARIADOS_TODOS.duplicate()
-	for q in (COFRES_VARIADOS_BIOMA.get(bioma_de(p), []) as Array):
+	for q in (COFRES_VARIADOS_BIOMA.get(bioma_con_tabla(p, COFRES_VARIADOS_BIOMA), []) as Array):
 		if not res.has(q):
 			res.append(q)
 	return res
@@ -3854,7 +4373,7 @@ func _poner_fuentes_reactivas() -> void:
 		return
 	var en_demo: bool = Repertoire.KITS_DE_DEMO.has(String(p.get("kit", "")))
 	var tabla: Array = []
-	for t in (FUENTES_REACTIVAS_POR_BIOMA.get(bioma_de(p), []) as Array):
+	for t in (FUENTES_REACTIVAS_POR_BIOMA.get(bioma_con_tabla(p, FUENTES_REACTIVAS_POR_BIOMA), []) as Array):
 		if en_demo and FUENTES_FUERA_DE_DEMO.has(String((t as Array)[3])):
 			continue                                  # la demo no tiene hielo, rayo, viento ni pulso
 		tabla.append(t)
@@ -5313,7 +5832,7 @@ func _resultado() -> Dictionary:
 	var n_jarrones: int = 0
 	for o in objetos:
 		match String(o["tipo"]):
-			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino", "goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe":
+			"guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino", "goblin_escudo", "goblin_coraza", "compana", "coca", "dragon_jefe", "loberno":
 				n_enem += 1
 			"cofre_tesoro", "cofre_llave", "cofre_comun", "cofre_epico", "cofre_legendario":
 				n_cofres += 1
@@ -5633,7 +6152,7 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			if t[2] != "brasero":
 				# 30/11: los enemigos por pieza (limo, chamán…) y el cerrojo de una sala de combate se dibujan (y cuentan) como lo que son.
 				var icono: String = String({"bloque": "bloque", "pulsador": "placa", "contador": "contador", "limo": "limo", "chaman": "chaman", "gatopedro": "gatopedro", "mouro": "mouro",
-					"golem": "golem", "verraco": "verraco", "asesino": "asesino", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
+					"golem": "golem", "verraco": "verraco", "asesino": "asesino", "loberno": "loberno", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
 				objetos.append({"c": cp, "tipo": icono, "id": t[1], "txt": t[2].substr(0, 1).to_upper()})
 			for k in range(5, t.size()):
 				if t[2] == "contador" and t[k].begins_with("de="):
@@ -7856,7 +8375,7 @@ func _mapa_de_plantilla(id: String, opciones: Dictionary, error_txt: String) -> 
 const LETRAS_TERRENO_MANO: String = "gR,v"      ## 3/12: las letras del pincel de terreno: camino, losa, hierba, hierba alta
 ## 3/12: lo que se puede quitar, por tipo de objeto de la vista: los enemigos, jarrones, braseros, recolectables, fuentes y cofres comunes.
 const QUITABLES: Array[String] = ["guerrero", "arquero", "limo", "golem", "chaman", "mouro", "elemental", "gatopedro", "verraco", "asesino", "goblin_escudo",
-	"goblin_coraza", "compana", "coca", "dragon_jefe", "jarron", "brasero", "recolectable", "fuente", "cofre_comun"]
+	"goblin_coraza", "compana", "coca", "dragon_jefe", "loberno", "jarron", "brasero", "recolectable", "fuente", "cofre_comun"]
 ## 3/12: claves de pieza cuyas casillas son las de OTRAS piezas (contador de braseros, enlaces de vetas…): si una cita la casilla de la pieza movida, la cita la sigue.
 ## Las demás claves de casillas (celdas, sala, camino, rieles, ruta, canal, bloque, en, pozas…) son áreas o recorridos: si citan la casilla, se rechaza el movimiento.
 const CLAVES_QUE_SIGUEN: Array[String] = ["de", "enlaces"]

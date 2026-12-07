@@ -45,7 +45,7 @@
 ########################.......#..........##############
 ########################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-11-30. Nivel «PtCombate1», 56 × 46, algoritmo «pagina», semilla 30.
+;  GENERADO por herramientas/generador_mapas. 2026-12-05. Nivel «PtCombate1», 56 × 46, algoritmo «pagina», semilla 30.
 ;  9 salas, 8 puertas, 18 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtCombate1.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
@@ -73,14 +73,17 @@
 ; pieza cat2_l1 limo 9 27
 ; pieza cat2_l2 limo 7 30
 ; pieza cat2_l3 limo 11 29
+; pieza cat2_b1 barril 7 32
 ; pieza cat2_vg vigia 7 27 de=7,27..11,32 flag=ptcombate1.cat2.limpio
 ; pieza cat2_cofre cofre 9 31 aparece_si=flag.ptcombate1.cat2.limpio abierto=ptcombate1.cat2.cofre da=oro:30+esquirla_cristal:2
 ; pieza cat3_ch chaman 19 18
+; pieza cat3_b1 barril 21 20
 ; pieza cat3_vg vigia 17 16 de=17,16..21,21 flag=ptcombate1.cat3.limpio
 ; pieza cat3_cofre cofre 19 16 abre_si=flag.ptcombate1.cat3.limpio abierto=ptcombate1.cat3.cofre da=oro:60+pocion:1
 ; pieza cat4_dragon trampa_dragon 17 2 mira=s ciclo=1.5,3.0 alcance=5 cerca=8
 ; pieza cat4_vg vigia 15 3 de=15,3..19,8 flag=ptcombate1.cat4.limpio
 ; pieza cat4_cofre cofre 19 7 aparece_si=flag.ptcombate1.cat4.limpio abierto=ptcombate1.cat4.cofre da=oro:50+antidoto:1
+; pieza cat5_b1 barril 39 30
 ; pieza cat5_vg vigia 35 27 de=35,27..39,30 flag=ptcombate1.cat5.limpio
 ; pieza cat5_cj cerrojo 37 31 celdas=37,31 sala=35,27..39,30 hasta=ptcombate1.cat5.limpio
 ; puzle cat5_abre cuando=cat5_vg.todos_derrotados hace=cat5_cj.abrir

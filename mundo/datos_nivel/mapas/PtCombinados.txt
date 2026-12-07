@@ -1,0 +1,220 @@
+####################
+####################
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+##RRRRRRRRRRR#######
+#######g############
+#######R############
+######...###########
+#######.############
+######..T###########
+######...###########
+#######g############
+#######R############
+######...###########
+#######.############
+######T..###########
+######...###########
+########g###########
+########R###########
+#######...##########
+########.###########
+#######...##########
+#######...##########
+########g###########
+########R###########
+#######...##########
+########.###########
+#######T..##########
+#######...##########
+#########g##########
+#########R##########
+########T..#########
+########   #########
+########...#########
+########...#########
+##########g#########
+##########R#########
+#########T..########
+##########.#########
+#########...########
+#########...########
+#########g##########
+#########R##########
+########T..#########
+#########.##########
+########..T#########
+########...#########
+########g###########
+########.###########
+########.###########
+########.###########
+########.###########
+########g###########
+########R###########
+#######..T##########
+########.###########
+#######...##########
+#######...##########
+#########g##########
+#########R##########
+########...#########
+#########.##########
+########...#########
+########...#########
+########g###########
+########.###########
+########.###########
+########.###########
+########g###########
+########R###########
+#######T..##########
+########.###########
+#######...##########
+#######...##########
+#########g##########
+#########.........##
+#########.........##
+#########.........##
+#########.........##
+#########....S....##
+#########.........##
+#########.........##
+#########.........##
+#########.........##
+#########.........##
+####################
+####################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «PtCombinados», 20 × 94, algoritmo «recorrido», semilla 1.
+;  14 salas, 13 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtCombinados.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":3,"nombre":"PtCombinados","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Salas combinadas"},{"id":"s1","plantilla":"cd_moja_corre_enciende","tipo":"puzle"},{"id":"s2","plantilla":"cd_peso_sujeta_reja","tipo":"puzle"},{"id":"s3","plantilla":"cd_eco_abre_por_dentro","tipo":"puzle"},{"id":"s4","plantilla":"cd_apaga_pinchos_enciende","tipo":"puzle"},{"id":"s5","plantilla":"cd_prensa_fuego_agua","tipo":"puzle"},{"id":"s6","plantilla":"cd_puente_apaga_pesa","tipo":"puzle"},{"id":"s7","plantilla":"cd_tres_llaves","tipo":"puzle"},{"id":"s8","plantilla":"cd_mazo_guarda_pila","tipo":"puzle"},{"id":"s9","plantilla":"cd_dos_llaves_un_peso","tipo":"puzle"},{"id":"s10","plantilla":"cd_brasero_pinchos_mazo","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"s6","de":"s5"},{"a":"s7","de":"s6"},{"a":"s8","de":"s7"},{"a":"s9","de":"s8"},{"a":"s10","de":"s9"},{"a":"tesoro","de":"s10"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"ruinas_completas":true,"ruinas_interior":true,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"techo_ruinas":true,"terreno":true,"tesoro":true,"titulo_nivel":"Ruinas: salas combinadas","titulos_claros":"","v":2}
+;
+; zona 1,1..18,92 mazmorra_techada mezcla=0.8 rotulo=Ruinas:_salas_combinadas
+;
+; camara 9,82..17,91
+; camara 7,76..9,80
+; camara 8,66..10,70
+; camara 7,60..9,64
+; camara 8,49..10,53
+; camara 9,43..11,47
+; camara 8,37..10,41
+; camara 7,31..9,35
+; camara 7,25..9,29
+; camara 6,19..8,23
+; camara 6,13..8,17
+; camara 2,2..12,11
+; camara 8,72..8,74
+; camara 8,55..8,58
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 19 93
+; boquete 9.7 87.0 1.02
+; boquete 11.8 6.0 0.65
+; boquete 13.1 83.7 0.82
+; boquete 6.9 76.7 0.97
+; boquete 17.4 87.3 0.87
+; boquete 3.0 8.6 0.61
+; boquete 10.0 52.0 0.86
+; boquete 10.1 67.2 0.76
+; boquete 6.0 4.8 0.87
+; boquete 7.7 73.4 0.65
+; boquete 8.9 79.7 0.62
+; boquete 6.7 9.8 0.61
+; boquete 8.7 36.7 0.56
+; boquete 8.8 48.3 0.51
+;
+; pieza inicio entrada 13 86
+; pieza cats1_rj puerta 8 76 modelo=reja
+; pieza cats1_pila pulsador 7 79 modo=agua rearme=5
+; pieza cats1_ri puerta 8 78 modelo=reja
+; pieza cats1_br brasero 7 77
+; puzle cats1_paso cuando=cats1_pila.pulsado hace=cats1_ri.abrir
+; puzle cats1_paso_cierra cuando=cats1_pila.soltado hace=cats1_ri.cerrar
+; puzle cats1_abre cuando=cats1_br.encendido hace=cats1_rj.abrir
+; pieza cats2_rj puerta 9 66 modelo=reja
+; pieza cats2_placa pulsador 8 69 modo=presencia peso=1
+; pieza cats2_ri puerta 9 68 modelo=reja
+; pieza cats2_pila pulsador 8 67 modo=agua rearme=6
+; puzle cats2_paso cuando=cats2_placa.pulsado hace=cats2_ri.abrir
+; puzle cats2_paso_cierra cuando=cats2_placa.soltado hace=cats2_ri.cerrar
+; puzle cats2_abre cuando=cats2_pila.pulsado hace=cats2_rj.abrir
+; pieza cats3_rj puerta 8 60 modelo=reja
+; pieza cats3_ri puerta 8 62 modelo=reja
+; pieza cats3_rec receptor 7 61
+; pieza cats3_veta veta 8 64 celdas=8,64+8,63+8,62+8,61+7,61
+; pieza cats3_br brasero 9 61
+; puzle cats3_paso cuando=cats3_rec.activado hace=cats3_ri.abrir
+; puzle cats3_abre cuando=cats3_br.encendido hace=cats3_rj.abrir
+; pieza cats4_rj puerta 9 49 modelo=reja
+; pieza cats4_pp mecanismo 9 51 tipo=pinchos
+; pieza cats4_brasac brasero 10 52 encendido=si
+; pieza cats4_br brasero 8 50
+; puzle cats4_corta cuando=cats4_brasac.apagado hace=cats4_pp.apagar
+; puzle cats4_abre cuando=cats4_br.encendido hace=cats4_rj.abrir
+; pieza cats5_rj puerta 10 43 modelo=reja
+; pieza cats5_pp mecanismo 10 45 tipo=prensa cada=0.2 dura=2.2
+; pieza cats5_cuerda cuerda 11 46
+; pieza cats5_br brasero 9 44
+; pieza cats5_pila pulsador 11 44 modo=agua rearme=6
+; puzle cats5_corta cuando=cats5_cuerda.rota hace=cats5_pp.apagar
+; puzle cats5_abre_a cuando=cats5_br.encendido si=cats5_pila.activo hace=cats5_rj.abrir
+; puzle cats5_abre_b cuando=cats5_pila.pulsado si=cats5_br.encendido hace=cats5_rj.abrir
+; pieza cats6_rj puerta 9 37 modelo=reja
+; pieza cats6_brasa brasero 8 38 encendido=si
+; pieza cats6_placa pulsador 10 38 modo=presencia peso=1
+; puzle cats6_abre_a cuando=cats6_brasa.apagado si=cats6_placa.activo hace=cats6_rj.abrir
+; puzle cats6_abre_b cuando=cats6_placa.pulsado si=cats6_brasa.apagado hace=cats6_rj.abrir
+; pieza cats7_rj puerta 8 31 modelo=reja
+; pieza cats7_br brasero 7 34
+; pieza cats7_ri puerta 8 33 modelo=reja
+; pieza cats7_pila pulsador 7 32 modo=agua rearme=6
+; pieza cats7_placa pulsador 9 32 modo=presencia peso=1
+; puzle cats7_paso cuando=cats7_br.encendido hace=cats7_ri.abrir
+; puzle cats7_abre_a cuando=cats7_pila.pulsado si=cats7_placa.activo hace=cats7_rj.abrir
+; puzle cats7_abre_b cuando=cats7_placa.pulsado si=cats7_pila.activo hace=cats7_rj.abrir
+; pieza cats8_rj puerta 8 25 modelo=reja
+; pieza cats8_placa pulsador 7 28 modo=presencia peso=1
+; pieza cats8_ri puerta 8 27 modelo=reja
+; pieza cats8_pila pulsador 7 26 modo=agua rearme=5
+; pieza cats8_mazo mecanismo 8 26 tipo=pendulo dir=e cada=2.8
+; puzle cats8_paso cuando=cats8_placa.pulsado hace=cats8_ri.abrir
+; puzle cats8_abre cuando=cats8_pila.pulsado hace=cats8_rj.abrir
+; puzle cats8_cierra cuando=cats8_pila.soltado hace=cats8_rj.cerrar
+; pieza cats9_rj puerta 7 19 modelo=reja
+; pieza cats9_br brasero 6 22
+; pieza cats9_pila pulsador 8 22 modo=agua rearme=6
+; pieza cats9_ri puerta 7 21 modelo=reja
+; pieza cats9_placa pulsador 6 20 modo=presencia peso=1
+; puzle cats9_paso_a cuando=cats9_br.encendido si=cats9_pila.activo hace=cats9_ri.abrir
+; puzle cats9_paso_b cuando=cats9_pila.pulsado si=cats9_br.encendido hace=cats9_ri.abrir
+; puzle cats9_abre cuando=cats9_placa.pulsado hace=cats9_rj.abrir
+; pieza cats10_rj puerta 7 13 modelo=reja
+; pieza cats10_pp mecanismo 7 15 tipo=pinchos
+; pieza cats10_brc brasero 8 16
+; pieza cats10_pila pulsador 6 14 modo=agua rearme=5
+; pieza cats10_mazo mecanismo 7 14 tipo=pendulo dir=e cada=2.8
+; puzle cats10_corta cuando=cats10_brc.encendido hace=cats10_pp.apagar
+; puzle cats10_abre cuando=cats10_pila.pulsado hace=cats10_rj.abrir
+; puzle cats10_cierra cuando=cats10_pila.soltado hace=cats10_rj.cerrar
+; pieza tesoro cofre 7 6 abierto=ptcombinados.tesoro.cofre da=oro:60+pocion:1
+; zona 7,76..9,80 mazmorra_techada mezcla=0.5 nombre=pt_cd_moja_corre_enciende rotulo=1._Moja_corre_y_enciende
+; zona 8,66..10,70 mazmorra_techada mezcla=0.5 nombre=pt_cd_peso_sujeta_reja rotulo=2._El_peso_sujeta_la_reja
+; zona 7,60..9,64 mazmorra_techada mezcla=0.5 nombre=pt_cd_eco_abre_por_dentro rotulo=3._El_eco_abre_por_dentro
+; zona 8,49..10,53 mazmorra_techada mezcla=0.5 nombre=pt_cd_apaga_pinchos_enciende rotulo=4._Apaga_los_pinchos_enciende_la_salida
+; zona 9,43..11,47 mazmorra_techada mezcla=0.5 nombre=pt_cd_prensa_fuego_agua rotulo=5._Tras_la_prensa_fuego_y_agua
+; zona 8,37..10,41 mazmorra_techada mezcla=0.5 nombre=pt_cd_puente_apaga_pesa rotulo=6._Puente_llama_y_peso
+; zona 7,31..9,35 mazmorra_techada mezcla=0.5 nombre=pt_cd_tres_llaves rotulo=7._Tres_llaves
+; zona 7,25..9,29 mazmorra_techada mezcla=0.5 nombre=pt_cd_mazo_guarda_pila rotulo=8._El_mazo_guarda_la_pila
+; zona 6,19..8,23 mazmorra_techada mezcla=0.5 nombre=pt_cd_dos_llaves_un_peso rotulo=9._Dos_llaves_y_un_peso
+; zona 6,13..8,17 mazmorra_techada mezcla=0.5 nombre=pt_cd_brasero_pinchos_mazo rotulo=10._Pinchos_mazo_y_prisa
