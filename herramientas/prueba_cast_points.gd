@@ -9,10 +9,17 @@ extends "res://herramientas/escenario_base.gd"
 ##   F  sin clip (variación inexistente / sin cast point) el conjuro es el de siempre (RETARDO_CONJURO)
 ##   G  clip a UNA mano (fuente `usar_una_mano`): se usa CastOneHand* y el modificador se apaga
 ##   H  el camino real (cast_page + soltar): el libro se queda en la mano mientras se lanza y vuelve al cinto al acabar; escala del elemento
+##   FAM (7/12) el gesto sale de la FAMILIA VFX del hechizo (CastPoints.POR_FAMILIA: bola, pilar, muro, barrera, onda, haz), la misma figura con que se dibuja
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cast_points.gd
 
 const DESDE := Vector2i(6, 24)
 const POSICIONES: Dictionary = {"x_mano": ["linea_x"], "alto": ["altura"], "abajo": ["barrera", "linea_x", "linea_x", "linea_x"]}       # 28/11: ᛁ HORIZONTAL (linea_x; la vertical es ahora un muro) · 21/10: ᛁ sola es un rayo (x_mano): el volumen plano y quieto que va al suelo es el muro (barrera + ᛁ)
+
+## FAM (7/12): recetas (glifos, elemento) que recorren las familias VFX. Agua para la bola: flecha + fuego sale con el conjuro UAL, sin cast point.
+## Medido (7/12): ᛁ sola = HAZ; barrera sola ya es un MURO (0,5 × 1 × 0,1); la cúpula sale con ᛁ en X y en Z; barrera + flecha = BARRERA que viaja (onda).
+const FAMILIA_CASOS: Array = [[["flecha"], "water"], [["altura"], "fire"], [["linea_x"], "fire"], [["barrera", "linea_x", "linea_x", "linea_x"], "fire"], [["barrera"], "water"], [["linea_x", "linea_z"], "water"], [["barrera", "flecha"], "water"]]
+## Las familias que puede dar cada figura de FuegoToy (BOLA, MURO, PILAR, BARRERA, HAZ).
+const FAMILIA_DE_FIG: Array = [["bola", "zona"], ["muro", "onda"], ["pilar"], ["barrera", "onda"], ["haz"]]
 
 var pj: Pj3D = null
 
@@ -26,6 +33,8 @@ func _escenario() -> void:
 	if pj == null or pj._ap == null:
 		return
 	var guardado: Dictionary = CastPoints.a_diccionario()
+	# 7/12: A–I miden cada variación forzándola por su NOMBRE derivado (POR_NOMBRE); la elección por familia VFX se mira en FAM, al final.
+	CastPoints.usar_familia = false
 
 	# --- A · los datos ---
 	_ok("A hay seis variaciones en el orden del lab, más la del haz (19/11)", CastPoints.ORDEN.size() == 6 and CastPoints.VARIACIONES.size() == 7 and CastPoints.existe(CastPoints.HAZ) and CastPoints.variacion_de("haz") == CastPoints.HAZ)
@@ -302,6 +311,41 @@ func _escenario() -> void:
 	var t_tierra: float = await _tiempo_hasta_instante("earth")
 	_ok("H rayo ×0,6 y tierra ×1,3 del tiempo del fuego", absf(t_rayo / t_fuego - 0.6) < 0.01 and absf(t_tierra / t_fuego - 1.3) < 0.01, "fuego %.3f · rayo %.3f · tierra %.3f" % [t_fuego, t_rayo, t_tierra])
 	CastPoints.desde_diccionario(guardado)
+
+	# --- FAM · 7/12 (Pablo: «enlazar los cast point en los hechizos por familia VFX») ---
+	CastPoints.usar_familia = true
+	_ok("FAM cada familia tiene una variación que existe", CastPoints.FAMILIAS.all(func(f): return CastPoints.existe(String(CastPoints.POR_FAMILIA.get(f, "")))), str(CastPoints.POR_FAMILIA))
+	var dic_f: Dictionary = CastPoints.a_diccionario()
+	CastPoints.POR_FAMILIA["muro"] = "x_mano"
+	CastPoints.desde_diccionario(dic_f)
+	_ok("FAM la tabla por familia se guarda y se carga", String(CastPoints.POR_FAMILIA["muro"]) == String(dic_f["por_familia"]["muro"]) and CastPoints.tabla_texto().contains("POR_FAMILIA"))
+	var vistas: Dictionary = {}
+	for caso in FAMILIA_CASOS:
+		var glifos: Array = caso[0]
+		var elem: String = String(caso[1])
+		var r := Lanzador3D.Receta3D.new(Vector2.RIGHT)
+		for g in glifos:
+			r.apply(String(g))
+		var rune: RuneData = load("res://nucleo/%s_rune.tres" % elem) as RuneData
+		var h: Hechizo = r.hechizo(rune)
+		var fam: String = CastPoints.familia_de(h)
+		var fig: int = int(FuegoToy.describir(h)["figura"])
+		vistas[fam] = true
+		_ok("FAM %s (%s): la familia «%s» es la de su figura VFX (%s)" % [str(glifos), elem, fam, FuegoToy.Figura.keys()[fig]], FAMILIA_DE_FIG[fig].has(fam))
+		await _esperar_cooldown()
+		var datos_f: Dictionary = {"indice": 0, "receta": r, "rune": rune, "calidad": 1.0, "glifos": glifos, "elemento_nombre": elem}
+		lanzador.lanzar_ahora(datos_f, jugador.position, Vector3.RIGHT, true)
+		var esperado: String = String(CastPoints.POR_FAMILIA[fam])
+		_ok("FAM %s (%s): se lanza con el gesto de su familia (%s → %s)" % [str(glifos), elem, fam, esperado], pj.punto_activo() == esperado, "punto %s · nombre derivado «%s»" % [pj.punto_activo(), r.forma()])
+		var tfam: float = 0.0
+		while lanzador.conjurando and tfam < 4.0:
+			tfam += await avanzar_s(0.05)
+		await avanzar_s(0.3)
+		pj.soltar_lanzar()
+	_ok("FAM los casos recorren bola, pilar, muro, barrera, onda y haz", vistas.has("bola") and vistas.has("pilar") and vistas.has("muro") and vistas.has("barrera") and vistas.has("onda") and vistas.has("haz"), str(vistas.keys()))
+	CastPoints.usar_familia = false
+	_ok("FAM sin familia el gesto vuelve a salir del nombre derivado", CastPoints.variacion_de_hechizo((_datos_de("alto", "fire")["receta"] as Lanzador3D.Receta3D).hechizo(load("res://nucleo/fire_rune.tres")), "alto") == CastPoints.variacion_de("alto"))
+	CastPoints.usar_familia = true
 
 
 ## Jugador3D vuelve a poner idle/walk cada fotograma si no cree que está lanzando; las pruebas que llaman a Pj3D directamente se lo hacen creer.

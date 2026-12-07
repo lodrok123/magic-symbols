@@ -72,7 +72,11 @@ func lanzar() -> bool:
 	var pj: Variant = _pj()
 	if pj != null:
 		pj.libro_en_manos(true, 0.2, CastPoints.mano_libro(id()))
+	# 7/12: aquí se afina UNA variación, así que el gesto no lo elige la familia VFX (CastPoints.POR_FAMILIA) sino el nombre de la receta de prueba.
+	var con_familia: bool = CastPoints.usar_familia
+	CastPoints.usar_familia = false
 	var ficha: Dictionary = lab._lanzar_completo(r, cont, ELEMENTO_PRUEBA, lab.direccion())
+	CastPoints.usar_familia = con_familia
 	lanzamientos += 1
 	valoracion = -1
 	ultimo_mensaje = "lanzado %s%s" % [id(), (" · rechazo: " + String(ficha["rechazo"])) if String(ficha.get("rechazo", "")) != "" else ""]

@@ -78,6 +78,11 @@ el destello dura 0,10 s y no hay pausa de impacto. El elemental recibe ×0,15.
 
 Tabla `forma → id` en el mismo archivo; Pablo la cambia en el lab.
 
+**7/12/2026 · por familia VFX.** El juego ya no elige el gesto solo por el nombre derivado: `CastPoints.POR_FAMILIA` lo elige por la
+familia del VFX que dibuja el hechizo (`CastPoints.familia_de`, con la misma regla que los toys, `FuegoToy.describir`): bola → `x_mano`,
+zona → `abajo_golpe`, pilar → `alto_cielo`, muro → `alto_alza`, barrera (cúpula) → `abajo_golpe`, onda (muro o barrera que viaja) →
+`x_empuje`, haz → `x_haz`. Una familia sin variación válida usa `POR_NOMBRE` como antes; `CastPoints.usar_familia = false` lo apaga.
+
 ### 2.3 Lo que falta: el libro en la otra mano
 
 Todos los clips son a dos manos salvo MageSoellCast003. Para «libro recogido en una mano, la otra lanza» hace falta:

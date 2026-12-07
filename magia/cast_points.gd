@@ -30,6 +30,18 @@ extends RefCounted
 ## 19/11: «haz» no es un nombre derivado (un haz se deriva como «x_mano»): es la entrada que mira el lanzador cuando el hechizo ES un haz. Sin ella, un haz usa la de su nombre.
 static var POR_NOMBRE: Dictionary = {"x_mano": "x_mano", "alto": "alto_cielo", "abajo": "abajo_golpe", "haz": "x_haz"}
 
+## 7/12 (Pablo: «enlazar los cast point en los hechizos por familia VFX»): el gesto lo elige la FAMILIA del VFX que dibuja el hechizo, no solo su nombre derivado.
+## La familia sale de `FuegoToy.describir` (la regla que usan TODOS los toys: el elemento no cambia la figura), así el gesto y el dibujo no pueden discrepar:
+##   bola     lo que vuela y la esfera quieta (FuegoToy BOLA)             zona     la BOLA aplanada en el suelo (nombre derivado «abajo», sin figura propia)
+##   pilar    columna (PILAR)                                             muro     MURO quieto (alargado en planta)
+##   barrera  cúpula (BARRERA)                                            onda     MURO o BARRERA que se desplaza (`Hechizo.volumen_viaja`)
+##   haz      la línea (HAZ; el gesto se sostiene lo que dura, ver Lanzador3D)
+## Valores de partida: LAB_CASTPOINT §2.2 («qué formas lo usan»). Una familia sin variación válida usa la de su nombre derivado (`POR_NOMBRE`), como antes.
+const FAMILIAS: Array = ["bola", "zona", "pilar", "muro", "barrera", "onda", "haz"]
+static var POR_FAMILIA: Dictionary = {"bola": "x_mano", "zona": "abajo_golpe", "pilar": "alto_cielo", "muro": "alto_alza", "barrera": "abajo_golpe", "onda": "x_empuje", "haz": "x_haz"}
+## false = el gesto vuelve a salir solo del nombre derivado (lo de antes del 7/12). El lab de cast points (F2) lo apaga mientras lanza una variación concreta.
+static var usar_familia: bool = true
+
 ## Las seis variaciones de partida (LAB_CASTPOINT §2.2).
 static var VARIACIONES: Dictionary = {
 	"x_mano": {"posicion": "x_mano", "clip": "cast_proyectil", "inicio": 0.40, "fin": 0.85, "instante": 0.62, "origen": "mano_libre", "sostener": 0.0,
@@ -76,6 +88,43 @@ static var peso_brazo: float = 0.9
 static func variacion_de(nombre_derivado: String) -> String:
 	var id: String = String(POR_NOMBRE.get(nombre_derivado, ""))
 	return id if VARIACIONES.has(id) else ""
+
+
+## La familia VFX de un hechizo (una de FAMILIAS; "" sin hechizo). Misma regla que el dibujo: `FuegoToy.describir`.
+static func familia_de(h: Hechizo) -> String:
+	if h == null:
+		return ""
+	var d: Dictionary = FuegoToy.describir(h)
+	match int(d.get("figura", FuegoToy.Figura.BOLA)):
+		FuegoToy.Figura.HAZ:
+			return "haz"
+		FuegoToy.Figura.PILAR:
+			return "pilar"
+		FuegoToy.Figura.MURO:
+			return "onda" if h.volumen_viaja else "muro"
+		FuegoToy.Figura.BARRERA:
+			return "onda" if h.volumen_viaja else "barrera"
+	if not bool(d.get("viaja", false)) and String(d.get("nombre", "")) == "abajo":
+		return "zona"
+	return "bola"
+
+
+## La variación que usa un hechizo: la de su familia VFX (`POR_FAMILIA`, con `usar_familia`); si no hay, la de su nombre derivado (`POR_NOMBRE`).
+static func variacion_de_hechizo(h: Hechizo, nombre_derivado: String) -> String:
+	if usar_familia and h != null:
+		var id: String = String(POR_FAMILIA.get(familia_de(h), ""))
+		if VARIACIONES.has(id):
+			return id
+	if h != null and h.haz and variacion_de("haz") != "":
+		return variacion_de("haz")       # un haz se deriva como «x_mano»: su entrada propia de POR_NOMBRE (19/11)
+	return variacion_de(nombre_derivado)
+
+
+## La variación de los haces («» si no hay: entonces el haz sale con el gesto de su nombre y sin sostenerlo).
+static func variacion_haz() -> String:
+	if usar_familia and VARIACIONES.has(String(POR_FAMILIA.get("haz", ""))):
+		return String(POR_FAMILIA["haz"])
+	return variacion_de("haz")
 
 
 ## Los datos del cast point de un nombre derivado (x_mano · alto · abajo) para un elemento: la variación que le toca más `origen` y el factor de tiempo del
@@ -182,6 +231,7 @@ static func tabla_texto() -> String:
 	var t: PackedStringArray = []
 	t.append("# Cast points · magia/cast_points.gd")
 	t.append("POR_NOMBRE = %s" % str(POR_NOMBRE))
+	t.append("POR_FAMILIA = %s · usar_familia = %s" % [str(POR_FAMILIA), str(usar_familia)])
 	for id in ORDEN:
 		var d: Dictionary = VARIACIONES[id]
 		var a: Array = d["anticipacion"]
@@ -194,7 +244,7 @@ static func tabla_texto() -> String:
 
 ## Para el lab (G): todo lo editable como diccionario serializable.
 static func a_diccionario() -> Dictionary:
-	return {"por_nombre": POR_NOMBRE.duplicate(), "variaciones": VARIACIONES.duplicate(true), "usar_una_mano": usar_una_mano, "brazo_activo": brazo_activo, "peso_brazo": peso_brazo}
+	return {"por_nombre": POR_NOMBRE.duplicate(), "por_familia": POR_FAMILIA.duplicate(), "variaciones": VARIACIONES.duplicate(true), "usar_una_mano": usar_una_mano, "brazo_activo": brazo_activo, "peso_brazo": peso_brazo}
 
 
 ## Carga lo que escribió G (o lo que sea con la misma forma). Los ids desconocidos se ignoran; los campos que faltan se quedan como estaban.
@@ -205,6 +255,11 @@ static func desde_diccionario(d: Dictionary) -> int:
 		for k in (pn as Dictionary):
 			if VARIACIONES.has(String((pn as Dictionary)[k])):
 				POR_NOMBRE[String(k)] = String((pn as Dictionary)[k])
+	var pf: Variant = d.get("por_familia", {})
+	if pf is Dictionary:
+		for k in (pf as Dictionary):
+			if FAMILIAS.has(String(k)) and VARIACIONES.has(String((pf as Dictionary)[k])):
+				POR_FAMILIA[String(k)] = String((pf as Dictionary)[k])
 	var vs: Variant = d.get("variaciones", {})
 	if vs is Dictionary:
 		for id in (vs as Dictionary):

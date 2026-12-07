@@ -1521,15 +1521,19 @@ func lanzar_ahora(datos: Dictionary, origen: Vector3, dir: Vector3, con_conjuro:
 	if jugador != null:
 		jugador.call("mirar_hacia", dir)
 		# T-CP1: el cast point sale del nombre DERIVADO de la receta (x_mano · alto · abajo → variación de CastPoints). Sin variación o sin clip: como siempre.
-		var punto: String = CastPoints.variacion_de(String(receta.geo().get("nombre", "")))
+		# 7/12: si no, de la FAMILIA VFX del hechizo (bola, zona, pilar, muro, barrera, onda, haz: `CastPoints.POR_FAMILIA`), la misma figura con la que se dibuja.
+		var nombre_gesto: String = String(receta.geo().get("nombre", ""))
+		var h_gesto: Hechizo = receta.hechizo(rune)
+		var punto: String = CastPoints.variacion_de_hechizo(h_gesto, nombre_gesto)
 		# 19/11 (Pablo): un HAZ se lanza con la mano extendida (CastPoints.HAZ) y el gesto se SOSTIENE lo que dura el haz (Hechizo.HAZ_DURA_S + su permanencia).
 		var sostener_gesto: float = -1.0
-		var h_gesto: Hechizo = receta.hechizo(rune)
-		var punto_haz: String = CastPoints.variacion_de("haz")
+		var punto_haz: String = CastPoints.variacion_haz()
 		var es_haz: bool = GESTO_HAZ and h_gesto != null and h_gesto.haz and punto_haz != ""
 		if es_haz:
 			punto = punto_haz
 			sostener_gesto = Hechizo.HAZ_DURA_S + h_gesto.permanencia
+		elif h_gesto != null and h_gesto.haz:
+			punto = CastPoints.variacion_de(nombre_gesto)       # un haz sin su gesto propio sale con el de su nombre derivado, como antes
 		# 25/11: flecha + fuego se lanza con el conjuro UAL (soltar → salir), sin cast point; un haz conserva su gesto sostenido.
 		var conjuro: bool = usa_conjuro_ual(receta, elemento) and not es_haz
 		if conjuro:

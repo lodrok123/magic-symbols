@@ -117,6 +117,7 @@ var _pared: Node3D = null                          ## la pared de prueba de los 
 ## NACE en el instante del gesto; un HAZ sostiene la mano extendida lo que dura (Hechizo.HAZ_DURA_S) y vive eso. Mayús+Tab = cámara lenta (×0,25).
 ## La figura → el nombre derivado que el juego le daría al hechizo (x_mano · alto · abajo · haz), APROXIMADO: el juego lo saca de la receta, no de la figura.
 const GESTO_DE_FIGURA: Array = ["x_mano", "abajo", "alto", "x_mano", "haz"]      ## BOLA, MURO, PILAR, BARRERA, HAZ
+const FAMILIA_DE_FIGURA: Array = ["bola", "muro", "pilar", "barrera", "haz"]      ## 7/12: la familia de CastPoints.POR_FAMILIA de cada figura (mismo orden)
 const CAMARA_LENTA: float = 0.25
 var gesto_activo: bool = false
 var _gesto: Dictionary = {}                         ## {id, clip, a, b, t_inst, vel, sostener, hold, paso}: el gesto en curso (vacío = ninguno)
@@ -1460,8 +1461,14 @@ func tecla_gesto(mayus: bool) -> void:
 
 
 ## El cast point (id de CastPoints) que el juego usaría con esta figura; "" si no hay.
+## 7/12: con `CastPoints.usar_familia` (lo del juego) lo dice la tabla por familia VFX (`CastPoints.POR_FAMILIA`); si no, el nombre derivado de antes.
 static func gesto_de(figura: int) -> String:
-	return CastPoints.variacion_de(String(GESTO_DE_FIGURA[clampi(figura, 0, GESTO_DE_FIGURA.size() - 1)]))
+	var i: int = clampi(figura, 0, GESTO_DE_FIGURA.size() - 1)
+	if CastPoints.usar_familia:
+		var id: String = String(CastPoints.POR_FAMILIA.get(FAMILIA_DE_FIGURA[i], ""))
+		if CastPoints.existe(id):
+			return id
+	return CastPoints.variacion_de(String(GESTO_DE_FIGURA[i]))
 
 
 ## La jugadora hace el gesto de la figura de `e` y el efecto nace en el instante (como Lanzador3D con el cast point). Sin clip, sale ya.
