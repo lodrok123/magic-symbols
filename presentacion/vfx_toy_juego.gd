@@ -29,7 +29,8 @@ const CARGA_RADIO_MAX: float = 0.45           ## la bola de la mano de lo que NO
 ## 7/12 (Pablo: «integra la carga del fuego mientras apuntas»): la carga del lab de VFX (G: brillo y chispas que se aglutinan en la mano, se llena en 1,2 s y luego RESPIRA mientras se
 ## sostiene) empieza al ENTRAR en el modo de apuntar (`Lanzador3D.modo_cambiado`), no al soltar. Al soltar, el conjuro (runa → voluta → forma) sigue con la MISMA carga y el disparo la suelta
 ## con su «pop». Cancelar el apuntado la encoge y la apaga. Solo los elementos de la lista; los demás cargan como antes (desde la fase «forma»).
-static var CARGA_AL_APUNTAR: PackedStringArray = ["fuego"]
+## 7/12 (Pablo: «sí, agua y tierra»): los tres elementos de la demo.
+static var CARGA_AL_APUNTAR: PackedStringArray = ["fuego", "agua", "tierra"]
 const CARGA_APUNTAR_S: float = 1.2            ## s REALES hasta llenarse (= DURACION_CARGA_LAB del lab); el apuntado va a cámara lenta y se compensa
 const CARGA_APUNTAR_ESPERA_S: float = 0.3     ## s reales tras salir del apuntado: si no empezó el conjuro ni salió un proyectil, se apaga (cancelado o rechazado)
 const ALTO_BOLA_QUIETA_MIN: float = 0.3
