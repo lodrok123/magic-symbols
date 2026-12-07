@@ -774,6 +774,8 @@ func _v3_escalar_grupo(nombre: String, e: float) -> void:
 
 ## La escena de prueba pone bajo los muros gruesos un plano de roca oscura (cueva_terrafina_luz.gd, `_relleno_muros`). Bajo un afloramiento
 ## suelto ese plano asoma como un cuadrado de bordes rectos. La V3 lo esconde y pone uno igual sin las casillas de los afloramientos.
+const RELLENO_FUNDIDO: float = 1.1               ## u desde el borde que da al suelo en las que el plano oscuro se funde (0 = junta recta)
+const RELLENO_TROZOS: int = 6                    ## subdivisiones por casilla (más = fundido más suave)
 var _v3_relleno_base: Node3D
 var _v3_relleno: MeshInstance3D
 
@@ -790,23 +792,55 @@ func _v3_rehacer_relleno() -> void:
 	var S: float = Terreno3D.casilla
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var n := 0
+	var su: Callable = func(q: Vector2i) -> bool: return bool(call("_suelo_de_cueva", q))
+	var N: int = RELLENO_TROZOS
 	for cy in _mapa.size():
 		for cx in String(_mapa[cy]).length():
 			var c := Vector2i(cx, cy)
 			if _letra(c) != "#" or de_isla.has(c):
 				continue
-			var su: Callable = func(q: Vector2i) -> bool: return bool(call("_suelo_de_cueva", q))
 			if (su.call(c + Vector2i(0, 1)) and su.call(c - Vector2i(0, 1))) or (su.call(c + Vector2i(1, 0)) and su.call(c - Vector2i(1, 0))):
 				continue
 			var y: float = Terreno3D.y_pies(c) + 0.04
 			var x0: float = float(cx) * S
 			var z0: float = float(cy) * S
-			for v in [Vector3(x0, y, z0), Vector3(x0 + S, y, z0), Vector3(x0 + S, y, z0 + S), Vector3(x0, y, z0), Vector3(x0 + S, y, z0 + S), Vector3(x0, y, z0 + S)]:
-				st.set_normal(Vector3.UP)
-				st.set_uv(Vector2(v.x, v.z) / (S * 2.0))
-				st.add_vertex(v)
-			n += 1
+			# Junta difuminada (Pablo, 7/12: «esa junta no me gusta»): por cada lado o esquina que da al suelo, el plano se aclara hasta
+			# desaparecer en el borde; ya no corta recto contra el suelo.
+			var bordes: Array = []          # direcciones de los lados que dan al suelo
+			for d in [Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1)]:
+				if su.call(c + d):
+					bordes.append(d)
+			var esquinas: Array = []
+			for d in [Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+				if su.call(c + d) and not su.call(c + Vector2i(d.x, 0)) and not su.call(c + Vector2i(0, d.y)):
+					esquinas.append(Vector2(x0 + (S if d.x > 0 else 0.0), z0 + (S if d.y > 0 else 0.0)))
+			var malla: Array = []
+			for j in N + 1:
+				for i in N + 1:
+					var p := Vector2(x0 + S * float(i) / float(N), z0 + S * float(j) / float(N))
+					var dist := 99.0
+					for d in bordes:
+						if d.x < 0: dist = minf(dist, p.x - x0)
+						elif d.x > 0: dist = minf(dist, x0 + S - p.x)
+						elif d.y < 0: dist = minf(dist, p.y - z0)
+						else: dist = minf(dist, z0 + S - p.y)
+					for e in esquinas:
+						dist = minf(dist, p.distance_to(e))
+					var a: float = smoothstep(0.0, RELLENO_FUNDIDO, dist)
+					malla.append([Vector3(p.x, y, p.y), a])
+			for j in N:
+				for i in N:
+					var k: int = j * (N + 1) + i
+					for idx in [k, k + 1, k + N + 2, k, k + N + 2, k + N + 1]:
+						var v: Vector3 = malla[idx][0]
+						st.set_color(Color(1, 1, 1, float(malla[idx][1])))
+						st.set_normal(Vector3.UP)
+						st.set_uv(Vector2(v.x, v.z) / (S * 2.0))
+						st.add_vertex(v)
+	if mat is StandardMaterial3D:
+		mat = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+		(mat as StandardMaterial3D).vertex_color_use_as_albedo = true
+		(mat as StandardMaterial3D).transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	st.set_material(mat)
 	_v3_relleno = MeshInstance3D.new()
 	_v3_relleno.name = "RellenoMurosV3"

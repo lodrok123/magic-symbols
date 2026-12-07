@@ -66,3 +66,7 @@ Ojo: durante las medidas había otros tres Godot abiertos (otras sesiones) y la 
 - La malla propia del musgo necesita `vertex_color_is_srgb` (sin eso sale pálida) y las caras en el orden de Godot (al revés solo se veía el borde).
 - `_v3_repartir_sombras()` vuelve a encender las sombras cada 0,3 s: para medir sin sombras hay que pararlo.
 - El relleno oscuro bajo los muros (`cueva_terrafina_luz.gd`) asoma como un cuadrado bajo una roca suelta; la V3 pone uno propio sin las casillas de los afloramientos.
+
+## Revisión de Pablo (7/12)
+
+- «Esa junta no me gusta»: el plano oscuro bajo los muros cortaba recto contra el suelo al pie de las paredes. Ahora se funde: en cada lado o esquina de casilla de muro que da al suelo, el plano se aclara hasta desaparecer en 1,1 u (`RELLENO_FUNDIDO`, 0 = junta recta; `RELLENO_TROZOS` = 6 subdivisiones por casilla). Recapturadas las vistas 02, 05, 07, 11 y 13.

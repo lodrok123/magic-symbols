@@ -1,85 +1,6 @@
 {
-	"coste": [
-		{
-			"cpu_ms": 2.4,
-			"gpu_ms": 14.55,
-			"piloto": false,
-			"vista": "02_galeria_antorcha"
-		},
-		{
-			"cpu_ms": 2.36,
-			"gpu_ms": 11.63,
-			"piloto": true,
-			"vista": "02_galeria_antorcha"
-		},
-		{
-			"cpu_ms": 4.34,
-			"gpu_ms": 25.38,
-			"piloto": false,
-			"vista": "03_charca_cristales"
-		},
-		{
-			"cpu_ms": 1.96,
-			"gpu_ms": 9.06,
-			"piloto": true,
-			"vista": "03_charca_cristales"
-		},
-		{
-			"cpu_ms": 5.62,
-			"gpu_ms": 25.02,
-			"piloto": false,
-			"vista": "05_mina"
-		},
-		{
-			"cpu_ms": 2.99,
-			"gpu_ms": 11.8,
-			"piloto": true,
-			"vista": "05_mina"
-		},
-		{
-			"cpu_ms": 4.26,
-			"gpu_ms": 36.23,
-			"piloto": false,
-			"vista": "09_panoramica_charca"
-		},
-		{
-			"cpu_ms": 2.23,
-			"gpu_ms": 9.24,
-			"piloto": true,
-			"vista": "09_panoramica_charca"
-		}
-	],
+	"coste": [],
 	"fotos": [
-		{
-			"archivo": "01_boca_base.png",
-			"celda": [
-				24,
-				34
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
-			"archivo": "01_boca_piloto.png",
-			"celda": [
-				24,
-				34
-			],
-			"giro": 0.0,
-			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "02_galeria_antorcha_base.png",
-			"celda": [
-				18,
-				15
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 3
-		},
 		{
 			"archivo": "02_galeria_antorcha_piloto.png",
 			"celda": [
@@ -88,56 +9,6 @@
 			],
 			"giro": 0.0,
 			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "03_charca_cristales_base.png",
-			"celda": [
-				28,
-				21
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
-			"archivo": "03_charca_cristales_piloto.png",
-			"celda": [
-				28,
-				21
-			],
-			"giro": 0.0,
-			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "04_charca_orilla_base.png",
-			"celda": [
-				27,
-				22
-			],
-			"giro": 60.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
-			"archivo": "04_charca_orilla_piloto.png",
-			"celda": [
-				27,
-				22
-			],
-			"giro": 60.0,
-			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "05_mina_base.png",
-			"celda": [
-				35,
-				29
-			],
-			"giro": 0.0,
-			"piloto": false,
 			"preajuste": 3
 		},
 		{
@@ -151,36 +22,6 @@
 			"preajuste": 3
 		},
 		{
-			"archivo": "06_santuario_base.png",
-			"celda": [
-				36,
-				7
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
-			"archivo": "06_santuario_piloto.png",
-			"celda": [
-				36,
-				7
-			],
-			"giro": 0.0,
-			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "07_setas_oeste_base.png",
-			"celda": [
-				8,
-				15
-			],
-			"giro": 20.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
 			"archivo": "07_setas_oeste_piloto.png",
 			"celda": [
 				8,
@@ -191,76 +32,6 @@
 			"preajuste": 3
 		},
 		{
-			"archivo": "08_cristales_este_base.png",
-			"celda": [
-				67,
-				8
-			],
-			"giro": -20.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
-			"archivo": "08_cristales_este_piloto.png",
-			"celda": [
-				67,
-				8
-			],
-			"giro": -20.0,
-			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "09_panoramica_charca_base.png",
-			"celda": [
-				28,
-				22
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 0
-		},
-		{
-			"archivo": "09_panoramica_charca_piloto.png",
-			"celda": [
-				28,
-				22
-			],
-			"giro": 0.0,
-			"piloto": true,
-			"preajuste": 0
-		},
-		{
-			"archivo": "10_panoramica_galeria_base.png",
-			"celda": [
-				21,
-				15
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 0
-		},
-		{
-			"archivo": "10_panoramica_galeria_piloto.png",
-			"celda": [
-				21,
-				15
-			],
-			"giro": 0.0,
-			"piloto": true,
-			"preajuste": 0
-		},
-		{
-			"archivo": "11_galeria_afloramiento_base.png",
-			"celda": [
-				30,
-				18
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
 			"archivo": "11_galeria_afloramiento_piloto.png",
 			"celda": [
 				30,
@@ -268,36 +39,6 @@
 			],
 			"giro": 0.0,
 			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "12_este_afloramiento_base.png",
-			"celda": [
-				51,
-				23
-			],
-			"giro": 0.0,
-			"piloto": false,
-			"preajuste": 3
-		},
-		{
-			"archivo": "12_este_afloramiento_piloto.png",
-			"celda": [
-				51,
-				23
-			],
-			"giro": 0.0,
-			"piloto": true,
-			"preajuste": 3
-		},
-		{
-			"archivo": "13_galeria_afloramiento_oeste_base.png",
-			"celda": [
-				26,
-				15
-			],
-			"giro": 0.0,
-			"piloto": false,
 			"preajuste": 3
 		},
 		{
