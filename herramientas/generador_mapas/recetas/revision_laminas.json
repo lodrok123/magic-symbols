@@ -26,21 +26,6 @@
       "plantilla": "lm_escudo_en_marcha"
     },
     {
-      "id": "s5",
-      "tipo": "puzle",
-      "plantilla": "lm_dos_placas_tierra"
-    },
-    {
-      "id": "s6",
-      "tipo": "puzle",
-      "plantilla": "lm_veta_interrumpida"
-    },
-    {
-      "id": "s7",
-      "tipo": "puzle",
-      "plantilla": "lm_mural_oculto"
-    },
-    {
       "id": "tesoro",
       "tipo": "tesoro"
     }
@@ -64,18 +49,6 @@
     },
     {
       "de": "s4",
-      "a": "s5"
-    },
-    {
-      "de": "s5",
-      "a": "s6"
-    },
-    {
-      "de": "s6",
-      "a": "s7"
-    },
-    {
-      "de": "s7",
       "a": "tesoro"
     }
   ]

@@ -3,8 +3,8 @@
 ; tipo paso
 ; necesita tierra+suelo+flecha
 ; bioma ruinas
-; solo_mano si
-; validacion pendiente
+; validacion aceptado
+; nota_playtest 8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)
 ; dificultad 1
 ; espejo no
 ; entrada s

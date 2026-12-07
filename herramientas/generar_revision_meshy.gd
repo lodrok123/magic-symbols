@@ -14,8 +14,11 @@ const NIVELES: Dictionary = {
 	"revision_agua": ["PtRevisionAgua", ["rv_pila_dos_rejas", "rv_acueducto_sobre_fuego", "cb_reja_que_se_seca"]],
 	"revision_peso": ["PtRevisionPeso", ["rv_cesta_rocas", "rv_cubo_agua", "rv_contrapeso_placa", "rv_balanza"]],
 	# 7/12 · láminas de puzles de agua y tierra de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07), con piezas que ya existen
-	"revision_laminas": ["PtRevisionLaminas", ["lm_puente_moldeado", "lm_escalones_tierra", "escudo_flechas", "lm_escudo_en_marcha",
-		"lm_dos_placas_tierra", "lm_veta_interrumpida", "lm_mural_oculto"]],
+	# 8/12: Pablo acepta 1-4; dos placas, veta y mural, descartados (`; validacion rechazado`)
+	"revision_laminas": ["PtRevisionLaminas", ["lm_puente_moldeado", "lm_escalones_tierra", "escudo_flechas", "lm_escudo_en_marcha"]],
+	# 7/12 · láminas de puzles de fuego del bosque de Pablo (arte/conceptos/puzles_fuego_bosque_2026-12-07), puzles 1-8 con piezas que ya existen
+	"revision_fuego_bosque": ["PtFuegoBosque", ["lf_puente_suspendido", "lf_mecha_bifurcada", "choque_termico", "braseros_orden",
+		"setas_veneno", "rele_braseros", "gotera_brasero", "lf_jarron_une_llamas"]],
 }
 
 

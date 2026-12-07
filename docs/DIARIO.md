@@ -8718,3 +8718,13 @@ Pendiente: las láminas que piden piezas nuevas (balsa, desviador, vasos comunic
 ## 7/12/2026 · Corrección a la entrada anterior (dos placas)
 
 No hacía falta pregunta en el tablero: Pablo ya lo decidió el 6/12 («Sí, que pese»). Las púas de tierra + línea pulsan la placa mientras cruzan su casilla. Como es un instante, no sujetan dos placas a la vez: en `lm_dos_placas_tierra` la solución es un escalón en cada placa.
+
+## 8/12/2026 · Decisión: láminas de agua y tierra, 1 al 4 aceptados
+
+Pablo (chat, tras jugar PtRevisionLaminas): «1 al 4- aceptados resto descartados».
+- Aceptados: `lm_puente_moldeado`, `lm_escalones_tierra`, `escudo_flechas` (la cobertura) y `lm_escudo_en_marcha`.
+- Rechazados: `lm_dos_placas_tierra`, `lm_veta_interrumpida` y `lm_mural_oculto`.
+
+Está en la hoja maestra (decision_pablo) y en las plantillas (`; validacion`). Les quité el `; solo_mano si`, que venía copiado de los muestrarios: son puzles de verdad, y el generador puede usar los aceptados. PtRevisionLaminas se queda con las cuatro salas aceptadas.
+
+Ojo para quien use `validacion_puzles.py sincronizar`: cinco plantillas `cb_*` (brasa_placa_pinchos, contrapeso_mazo, eco_brasero_prensa, fuego_y_agua, reja_que_se_seca) tienen `aceptado` en el .txt pero la hoja no tiene la decisión, y `sincronizar` las devuelve a pendiente. Las restauré a mano.
