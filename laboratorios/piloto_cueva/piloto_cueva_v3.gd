@@ -344,13 +344,24 @@ func _v3_leer_islas() -> void:
 	print("PilotoCuevaV3: %d afloramientos en el mapa" % _v3_islas.size())
 
 
+## Las piedras caídas al pie de los afloramientos y bajo los pozos (la V4 cambia cuáles).
+func _v3_derrubio() -> Array:
+	return DERRUBIO
+
+
+## Escala de cada piedra de derrubio (la V3 las pone a escala 1).
+func _v3_derrubio_escala(_ruta: String) -> float:
+	return 1.0
+
+
 func _v3_vestir_islas() -> void:
 	var estal: Dictionary = {}
 	var derr: Dictionary = {}
 	var musgo: Array = []
+	var derrubio: Array = _v3_derrubio()
 	for r in ESTALAGMITAS:
 		estal[r] = []
-	for r in DERRUBIO:
+	for r in derrubio:
 		derr[r] = []
 	var S: float = Terreno3D.casilla
 	for isla in _v3_islas:
@@ -378,7 +389,8 @@ func _v3_vestir_islas() -> void:
 				var fz: float = (0.5 - 0.5 * float(d.y) + float(d.y) * a) if d.y != 0 else lat
 				var pos2 := Vector3((float(q.x) + fx) * S, Terreno3D.alto_suelo, (float(q.y) + fz) * S)
 				if _v3_rng.randf() < 0.45:
-					(derr[DERRUBIO[_v3_rng.randi() % DERRUBIO.size()]] as Array).append(Transform3D(Basis(Vector3.UP, _v3_rng.randf() * TAU), pos2))
+					var rd: String = derrubio[_v3_rng.randi() % derrubio.size()]
+					(derr[rd] as Array).append(Transform3D(Basis(Vector3.UP, _v3_rng.randf() * TAU).scaled(Vector3.ONE * _v3_derrubio_escala(rd)), pos2))
 				else:
 					musgo.append(_v3_xf_musgo(pos2))
 	for r in estal:
@@ -441,7 +453,8 @@ func _v3_pozos() -> void:
 	var S: float = Terreno3D.casilla
 	var piedras: Dictionary = {}
 	var helechos: Dictionary = {}
-	for r in DERRUBIO:
+	var derrubio: Array = _v3_derrubio()
+	for r in derrubio:
 		piedras[r] = []
 	for r in HELECHOS:
 		helechos[r] = []
@@ -457,7 +470,8 @@ func _v3_pozos() -> void:
 				continue
 			var pos := Vector3(q.x, Terreno3D.alto_suelo, q.y)
 			if _v3_rng.randf() < 0.35:
-				(piedras[DERRUBIO[_v3_rng.randi() % DERRUBIO.size()]] as Array).append(Transform3D(Basis(Vector3.UP, _v3_rng.randf() * TAU), pos))
+				var rp: String = derrubio[_v3_rng.randi() % derrubio.size()]
+				(piedras[rp] as Array).append(Transform3D(Basis(Vector3.UP, _v3_rng.randf() * TAU).scaled(Vector3.ONE * _v3_derrubio_escala(rp)), pos))
 			else:
 				musgo.append(_v3_xf_musgo(pos, 1.25))
 		for _k in 7:
