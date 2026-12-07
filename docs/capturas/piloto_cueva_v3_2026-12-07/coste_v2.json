@@ -1,0 +1,266 @@
+[
+	{
+		"ahorra_ms": 0.0,
+		"gpu_ms": 24.13,
+		"quita": "todo",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 19.29,
+		"gpu_ms": 4.83,
+		"quita": "sombras_puntuales",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 19.3,
+		"gpu_ms": 4.83,
+		"quita": "luces_puntuales",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 0.64,
+		"gpu_ms": 23.49,
+		"quita": "atrezo",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 0.17,
+		"gpu_ms": 23.95,
+		"quita": "paredes",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 0.44,
+		"gpu_ms": 23.68,
+		"quita": "agua",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 2.07,
+		"gpu_ms": 22.05,
+		"quita": "vestido_piloto",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 0.58,
+		"gpu_ms": 23.54,
+		"quita": "ssao",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": -1.1,
+		"gpu_ms": 25.23,
+		"quita": "glow",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 0.13,
+		"gpu_ms": 24.0,
+		"quita": "niebla",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 0.59,
+		"gpu_ms": 23.54,
+		"quita": "msaa",
+		"vista": "galeria"
+	},
+	{
+		"ahorra_ms": 0.0,
+		"gpu_ms": 36.37,
+		"quita": "todo",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 30.86,
+		"gpu_ms": 5.5,
+		"quita": "sombras_puntuales",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 31.57,
+		"gpu_ms": 4.8,
+		"quita": "luces_puntuales",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 1.49,
+		"gpu_ms": 34.88,
+		"quita": "atrezo",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 0.51,
+		"gpu_ms": 35.86,
+		"quita": "paredes",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 1.62,
+		"gpu_ms": 34.75,
+		"quita": "agua",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 3.27,
+		"gpu_ms": 33.1,
+		"quita": "vestido_piloto",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 1.1,
+		"gpu_ms": 35.27,
+		"quita": "ssao",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 0.31,
+		"gpu_ms": 36.06,
+		"quita": "glow",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 0.44,
+		"gpu_ms": 35.93,
+		"quita": "niebla",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 0.66,
+		"gpu_ms": 35.71,
+		"quita": "msaa",
+		"vista": "charca"
+	},
+	{
+		"ahorra_ms": 0.0,
+		"gpu_ms": 40.78,
+		"quita": "todo",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 36.15,
+		"gpu_ms": 4.63,
+		"quita": "sombras_puntuales",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 36.07,
+		"gpu_ms": 4.71,
+		"quita": "luces_puntuales",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 0.85,
+		"gpu_ms": 39.93,
+		"quita": "atrezo",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 0.58,
+		"gpu_ms": 40.2,
+		"quita": "paredes",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 0.38,
+		"gpu_ms": 40.4,
+		"quita": "agua",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 3.65,
+		"gpu_ms": 37.12,
+		"quita": "vestido_piloto",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 0.51,
+		"gpu_ms": 40.27,
+		"quita": "ssao",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": -0.14,
+		"gpu_ms": 40.92,
+		"quita": "glow",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": -0.59,
+		"gpu_ms": 41.37,
+		"quita": "niebla",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": -0.33,
+		"gpu_ms": 41.11,
+		"quita": "msaa",
+		"vista": "mina"
+	},
+	{
+		"ahorra_ms": 0.0,
+		"gpu_ms": 64.96,
+		"quita": "todo",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": 59.19,
+		"gpu_ms": 5.76,
+		"quita": "sombras_puntuales",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": 60.32,
+		"gpu_ms": 4.63,
+		"quita": "luces_puntuales",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": 1.28,
+		"gpu_ms": 63.68,
+		"quita": "atrezo",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": 0.68,
+		"gpu_ms": 64.28,
+		"quita": "paredes",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": -7.09,
+		"gpu_ms": 72.05,
+		"quita": "agua",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": 2.52,
+		"gpu_ms": 62.44,
+		"quita": "vestido_piloto",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": -2.08,
+		"gpu_ms": 67.04,
+		"quita": "ssao",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": -2.54,
+		"gpu_ms": 67.5,
+		"quita": "glow",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": -2.75,
+		"gpu_ms": 67.71,
+		"quita": "niebla",
+		"vista": "panoramica"
+	},
+	{
+		"ahorra_ms": -1.65,
+		"gpu_ms": 66.61,
+		"quita": "msaa",
+		"vista": "panoramica"
+	}
+]
