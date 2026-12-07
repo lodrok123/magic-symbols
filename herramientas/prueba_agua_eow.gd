@@ -76,7 +76,7 @@ func _sombreado(et: String) -> void:
 		return
 	var m: ShaderMaterial = r.material_agua()
 	r.agua_filtro = false      # 22/10 (agua filtro): el filtro (por defecto encendido) tiene su prueba (prueba_agua_filtro.gd); aquí se mide la refracción y las olas como eran
-	var cod: String = m.shader.code
+	var cod: String = _codigo_expandido(m.shader)
 	_ok("%s2 el shader lee la pantalla y la profundidad de la escena" % et, cod.contains("hint_screen_texture") and cod.contains("hint_depth_texture"))
 	_ok("%s3 el shader declara la tercera escala (ola3_altura, ola3_k, ola3_vel, ola3_dir, ola3_dir2)" % et,
 		cod.contains("uniform float ola3_altura") and cod.contains("uniform float ola3_k") and cod.contains("uniform float ola3_vel") and cod.contains("uniform vec2 ola3_dir"))
@@ -262,3 +262,27 @@ func _bosque() -> void:
 	_ok("C24 el flow map sigue vivo con la tercera escala (flujo_activo %.0f, textura de flujo puesta)" % float(m.get_shader_parameter("flujo_activo")),
 		float(m.get_shader_parameter("flujo_activo")) > 0.5 and m.get_shader_parameter("flujo") != null)
 	await _impacto("C3")
+
+
+## Código del shader con los `#include` expandidos en su sitio (recursivo): Shader.code solo trae el texto del .gdshader.
+func _codigo_expandido(sh: Shader, prof: int = 0) -> String:
+	return _expandir_includes(sh.code, prof)
+
+
+func _expandir_includes(cod: String, prof: int = 0) -> String:
+	if prof > 8:
+		return cod
+	var sal: PackedStringArray = PackedStringArray()
+	for linea: String in cod.split("\n"):
+		var t: String = linea.strip_edges()
+		if t.begins_with("#include"):
+			var a: int = t.find("\"")
+			var b: int = t.find("\"", a + 1)
+			if a >= 0 and b > a:
+				var ruta: String = t.substr(a + 1, b - a - 1)
+				var f: FileAccess = FileAccess.open(ruta, FileAccess.READ)
+				if f != null:
+					sal.append(_expandir_includes(f.get_as_text(), prof + 1))
+					continue
+		sal.append(linea)
+	return "\n".join(sal)

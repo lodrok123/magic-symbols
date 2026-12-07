@@ -235,7 +235,7 @@ func _escena(et: String) -> void:
 		AguaRender3D.FILTRO_CONTRASTE_FACETA <= 0.05 and is_equal_approx(float(m.get_shader_parameter("ola3_altura")), AguaRender3D.FILTRO_OLA3_ALTURA) and AguaRender3D.FILTRO_OLA3_ALTURA < AguaRender3D.OLA3_ALTURA)
 	_ok("%s8 el lecho FALSO (red de Voronoi en la superficie) está apagado: uniform lecho = %.2f" % [et, float(m.get_shader_parameter("lecho"))], is_equal_approx(float(m.get_shader_parameter("lecho")), 0.0))
 	_ok("%s9 espuma del centro reducida (×%.2f) y el agua pasa la primera (lee la pantalla)" % [et, AguaRender3D.FILTRO_MANCHAS], AguaRender3D.FILTRO_MANCHAS < 0.5 and m.render_priority == AguaRender3D.AGUA_PRIORIDAD)
-	var cod: String = m.shader.code
+	var cod: String = _codigo_expandido(m.shader)
 	_ok("%s10 el shader lleva la absorción de Beer y la guarda del lecho falso" % et, cod.contains("exp(-filtro_k * filtro_dens * pf)") and cod.contains("filtro < 0.5") and cod.contains("normal_suave"))
 	# El lecho de verdad.
 	var malla: ArrayMesh = maqueta.get("_malla_lecho_agua") as ArrayMesh
@@ -283,7 +283,7 @@ func _escena(et: String) -> void:
 		and is_equal_approx(float(m.get_shader_parameter("filtro_tinte_visto")), AguaRender3D.FILTRO_TINTE_VISTO) and is_equal_approx(float(pared.get_shader_parameter("filtro_tinte_visto")), AguaRender3D.FILTRO_TINTE_VISTO))
 	_ok("%s30 el shader de la superficie usa la profundidad vista (bajo) con tope en la de la casilla, solo con filtro" % et,
 		cod.contains("pf = mix(pf, min(pf, max(bajo, 0.0)), bueno * filtro_tinte_visto)") and cod.find("min(pf, max(bajo") > cod.find("if (filtro > 0.5) {\n\t\t\t// AGUA FILTRO"))
-	var cod_p: String = (pared.shader as Shader).code
+	var cod_p: String = _codigo_expandido(pared.shader as Shader)
 	_ok("%s31 las paredes del agua: alfa por la profundidad en cada punto de la cara (arriba transparente), solo con filtro" % et,
 		cod_p.contains("float p_aqui = mix(max(v_p, 0.0), max(v_p, 0.0) * (1.0 - v_t), filtro_tinte_visto)") and cod_p.contains("if (filtro > 0.5) {") and cod_p.find("p_aqui") > cod_p.find("if (filtro > 0.5) {"))
 	# Con el filtro apagado el sombreado estilizado no se toca: la rama de antes no menciona la profundidad vista.
@@ -348,3 +348,27 @@ func _adornos_escena(et: String, r: AguaRender3D) -> int:
 	var otra: Node3D = maqueta.get("_adornos_lecho") as Node3D
 	_ok("%s19c agua_adornos = true: vuelven (%d, los mismos)" % [et, int(otra.get_meta("instancias", 0)) if otra != null else 0], otra != null and int(otra.get_meta("instancias", 0)) == n)
 	return n
+
+
+## Código del shader con los `#include` expandidos en su sitio (recursivo): Shader.code solo trae el texto del .gdshader.
+func _codigo_expandido(sh: Shader, prof: int = 0) -> String:
+	return _expandir_includes(sh.code, prof)
+
+
+func _expandir_includes(cod: String, prof: int = 0) -> String:
+	if prof > 8:
+		return cod
+	var sal: PackedStringArray = PackedStringArray()
+	for linea: String in cod.split("\n"):
+		var t: String = linea.strip_edges()
+		if t.begins_with("#include"):
+			var a: int = t.find("\"")
+			var b: int = t.find("\"", a + 1)
+			if a >= 0 and b > a:
+				var ruta: String = t.substr(a + 1, b - a - 1)
+				var f: FileAccess = FileAccess.open(ruta, FileAccess.READ)
+				if f != null:
+					sal.append(_expandir_includes(f.get_as_text(), prof + 1))
+					continue
+		sal.append(linea)
+	return "\n".join(sal)
