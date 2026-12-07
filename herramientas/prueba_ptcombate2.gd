@@ -445,7 +445,7 @@ func _prueba_debiles() -> void:
 	var total_fuego: float = va - a.health
 	var total_tierra: float = vb - b.health
 	_ok("C18 débiles: su multiplicador de daño es mayor con tierra que con fuego (%.2f contra %.2f)" % [a.multiplicador("tierra"), a.multiplicador("fuego")], a.multiplicador("tierra") > 1.0 and a.multiplicador("fuego") < 1.0)
-	_aviso("C18b débiles: a los 0,25 s el fuego les quitó %.1f y la tierra %.1f; a los 2 s, %.1f y %.1f (los tics de quemadura ya respetan `resiste`/`debil` desde el 5/12; medido: el fuego sigue ganando en 2 s por golpes de ~7-10 cada 0,5 s que NO son la quemadura (tic 2,25), ver entrega T1)" % [golpe_fuego, golpe_tierra, total_fuego, total_tierra])
+	_aviso("C18b débiles: a los 0,25 s el fuego les quitó %.1f y la tierra %.1f; a los 2 s, %.1f y %.1f (medido el 7/12: lo que pasa de ~17 es el PULSO de la zona de plasma que deja la flecha de fuego (`HechizoVivo.pulso_plasma`: 40/s × 0,25 s × resiste 0,75 = 7,5 cada 0,25 s durante 3 s; ya respeta `resiste`). Solo cobra si el goblin, quieto en la prueba, se queda en la casilla de la zona tras el empujón; en juego huye del fuego (MIEDO_FUEGO). Por eso sale ~17 o ~69 según la casilla)" % [golpe_fuego, golpe_tierra, total_fuego, total_tierra])
 
 
 func _prueba_barril() -> void:
