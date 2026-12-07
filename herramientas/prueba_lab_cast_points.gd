@@ -4,6 +4,7 @@ extends SceneTree
 ##   A  para cada familia (bola, zona, pilar, muro, barrera, onda, haz): apuntar crea la carga en la mano libre; soltar hace el gesto de CastPoints.POR_FAMILIA;
 ##      en su instante el hechizo nace en el cast point (la marca amarilla queda ahí) y sale el efecto; la bola es la MISMA carga, que sale volando
 ##   B  pausa (K) congela el gesto; J avanza un paso; L cámara lenta
+##   C  Espacio una vez apunta y la carga se queda en bucle (sin sostener la tecla); otra vez dispara; Retroceso cancela
 ##   godot --headless --path . --script res://herramientas/prueba_lab_cast_points.gd
 
 var _lab: Node3D = null
@@ -106,6 +107,42 @@ func _correr() -> void:
 	l.pressed = true
 	_lab._unhandled_input(l)
 	_ok("B L cámara lenta ×0,25", is_equal_approx(Engine.time_scale, 0.25))
+	_lab._unhandled_input(l)
+	_lab._unhandled_input(l)                            # ×0,1 → ×1
+	# --- C · Espacio una vez = apuntar con la carga en bucle; otra vez = disparar; Retroceso cancela ---
+	while String(m.get("estado")) != "quieto":
+		await process_frame
+	await _seg(0.5)
+	m.call("elegir", 0)
+	var sp := InputEventKey.new()
+	sp.keycode = KEY_SPACE
+	sp.pressed = true
+	_lab._unhandled_input(sp)
+	await process_frame
+	var cb: Node3D = m.get("_carga")
+	_ok("C Espacio (1.ª) apunta y empieza la carga", String(m.get("estado")) == "apuntando" and cb != null and bool(cb.call("esta_cargando")))
+	var conv: Node = cb.get_node_or_null("Carga/Convergencia") if cb != null else null
+	await _seg(2.5)
+	var ch1: Array = conv.call("estado_chispas") if conv != null and is_instance_valid(conv) else []
+	await _seg(0.2)
+	var ch2: Array = conv.call("estado_chispas") if conv != null and is_instance_valid(conv) else []
+	_ok("C sin tocar nada, a los 2,7 s sigue apuntando y la carga en bucle (llena, cargando y con las chispas cayendo)", String(m.get("estado")) == "apuntando" and is_instance_valid(cb) and bool(cb.call("esta_cargando"))
+		and float(cb.call("progreso_carga")) >= 0.999 and ch1.size() > 0 and ch1.size() == ch2.size() and str(ch1[0]["pos"]) != str(ch2[0]["pos"]), "chispas %d" % ch1.size())
+	_lab._unhandled_input(sp)
+	await process_frame
+	_ok("C Espacio (2.ª) dispara: empieza el gesto", String(m.get("estado")) == "gesto")
+	while String(m.get("estado")) != "quieto":
+		await process_frame
+	await _seg(0.5)
+	_lab._unhandled_input(sp)
+	await process_frame
+	var cc: Node3D = m.get("_carga")
+	var bs := InputEventKey.new()
+	bs.keycode = KEY_BACKSPACE
+	bs.pressed = true
+	_lab._unhandled_input(bs)
+	await _seg(0.4)
+	_ok("C Retroceso deja de apuntar sin lanzar y apaga la carga", String(m.get("estado")) == "quieto" and (cc == null or not is_instance_valid(cc)) and m.get("_carga") == null)
 	_lab._unhandled_input(ev)
 	await process_frame
 	_ok("0 Ctrl+P lo quita y el tiempo vuelve a ×1", Modo.de(_lab) == null or (Modo.de(_lab) as Node).is_queued_for_deletion() and is_equal_approx(Engine.time_scale, 1.0))

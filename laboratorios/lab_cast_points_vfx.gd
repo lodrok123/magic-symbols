@@ -1,12 +1,14 @@
 extends Node3D
 ## MODO CAST POINTS del LabVfxComparativa3D (7/12, Pablo: «prepáralo para un laboratorio rápido donde pueda ampliar y revisar los cast point girando la cámara»).
 ## No es un lab nuevo: es un modo del lab de VFX (Ctrl+P, o el acceso directo LAB_CAST_POINTS.cmd, que lo abre ya puesto). Repite el proceso del juego con la jugadora real:
-##   mantener ESPACIO = apuntar: la carga de la mano (la del juego desde el 7/12, VfxToyJuego.CARGA_AL_APUNTAR) crece en la mano libre y respira llena
-##   soltar ESPACIO   = el gesto de la FAMILIA elegida (CastPoints.POR_FAMILIA) con su clip recortado; en su `instante` el hechizo NACE en el cast point
+##   ESPACIO (1.ª vez) = apuntar: la carga de la mano (la del juego desde el 7/12, VfxToyJuego.CARGA_AL_APUNTAR) crece en la mano libre y se queda EN BUCLE
+##                       (llena, respira y las chispas siguen cayendo) hasta que se dispara: no hace falta sostener la tecla para girar la cámara
+##   ESPACIO (2.ª vez) = disparar: el gesto de la FAMILIA elegida (CastPoints.POR_FAMILIA) con su clip recortado; en su `instante` el hechizo NACE en el cast point
+##   Retroceso         = deja de apuntar sin lanzar
 ##                      (Pj3D.posicion_punto con su origen + el desplazamiento de la variación), como Lanzador3D._pos_cast_point.
 ## Marcas: ROJA = el cast point en vivo (sigue la mano mientras dura el gesto) · AMARILLA = donde nació el último (se queda hasta el siguiente) · AZUL = la mano libre.
 ## Teclas (con el modo puesto mandan estas; las demás del lab siguen igual: Z elemento, C cámara, H panel, flechas / WASD andar):
-##   1-7 familia: bola · zona · pilar · muro · barrera · onda · haz       Espacio apuntar (mantener) y lanzar (soltar) · Intro repite sin cargar
+##   1-7 familia: bola · zona · pilar · muro · barrera · onda · haz       Espacio apunta (carga en bucle) / Espacio dispara · Retroceso cancela · Intro repite sin cargar
 ##   K pausa / sigue · J un paso (1/30 s) · L cámara lenta ×1 → ×0,25 → ×0,1
 ##   F foco de la cámara: el cuerpo / el cast point (para acercarse con la rueda a la mano)
 ##   Cámara libre: ratón dcho. arrastrando gira, rueda acerca, central desplaza; teclado num. 4/6 gira, 8/2 sube/baja, 7/9 acerca/aleja, 5 repone
@@ -34,7 +36,6 @@ var pausa: bool = false
 var foco_en_punto: bool = false
 var ultimo: Dictionary = {}                      ## {familia, id, punto: Vector3, dist_mano, t_instante}
 var _carga: Node3D = null
-var _espacio: bool = false
 var _onda: Node3D = null
 var _onda_t: float = 0.0
 var _marca_viva: MeshInstance3D = null
@@ -174,9 +175,16 @@ func tecla(k: InputEventKey) -> bool:
 		KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7:
 			elegir(k.keycode - KEY_1)
 		KEY_SPACE:
-			pass                                     # se lee en _process (mantener / soltar)
+			# 7/12 (Pablo: «deja la carga en bucle mientras se apunta o previo a lanzar y después disparas»): una pulsación apunta y la carga
+			# se queda en bucle (llena, respira y las chispas siguen cayendo) el tiempo que haga falta; otra pulsación dispara. Así se gira la cámara sin sostener nada.
+			if estado == "quieto":
+				empezar_apuntar()
+			elif estado == "apuntando":
+				soltar_apuntar()
 		KEY_ENTER, KEY_KP_ENTER:
 			lanzar_sin_carga()
+		KEY_BACKSPACE:
+			cancelar_apuntar()
 		KEY_K:
 			poner_pausa(not pausa)
 		KEY_J:
@@ -213,7 +221,7 @@ func un_paso() -> void:
 
 # ------------------------------------------------------------------ el proceso del hechizo ------------------------------------------------------------------
 
-## Espacio pulsado: apuntar. La carga crece en la mano libre (como en el juego al apuntar) y el libro sale a la mano.
+## Espacio (1.ª pulsación): apuntar. La carga crece en la mano libre (como en el juego al apuntar) y el libro sale a la mano.
 func empezar_apuntar() -> void:
 	if estado != "quieto":
 		return
@@ -233,7 +241,7 @@ func empezar_apuntar() -> void:
 	estado = "apuntando"
 
 
-## Espacio suelto: el gesto de la familia; el hechizo nace en su instante.
+## Espacio (2.ª pulsación): el gesto de la familia; el hechizo nace en su instante.
 func soltar_apuntar() -> void:
 	if estado != "apuntando":
 		return
@@ -244,6 +252,17 @@ func soltar_apuntar() -> void:
 		estado = "quieto"
 		return
 	estado = "gesto"
+
+
+## Retroceso: deja de apuntar sin lanzar (la carga se encoge y se apaga, como al cancelar en el juego).
+func cancelar_apuntar() -> void:
+	if estado != "apuntando":
+		return
+	_quitar_carga()
+	var pj: Pj3D = _pj()
+	if pj != null and pj.has_method("libro_en_manos"):
+		pj.libro_en_manos(false, 0.25, CastPoints.mano_libro(id()), true)
+	estado = "quieto"
 
 
 ## Intro: el gesto sin la fase de apuntar (para repetirlo rápido).
@@ -261,12 +280,6 @@ func _process(delta: float) -> void:
 	if _paso_pendiente > 0:
 		_paso_pendiente -= 1
 		Engine.time_scale = 1.0 if _paso_pendiente == 1 else 0.0
-	var sp: bool = Input.is_key_pressed(KEY_SPACE)
-	if sp and not _espacio:
-		empezar_apuntar()
-	elif _espacio and not sp:
-		soltar_apuntar()
-	_espacio = sp
 	var p: Vector3 = punto_cast()
 	var m: Vector3 = mano_libre()
 	if _carga != null and is_instance_valid(_carga) and _carga.has_method("esta_cargando") and bool(_carga.call("esta_cargando")):
@@ -372,7 +385,7 @@ func texto_modo() -> String:
 		var rec: Vector2 = CastPoints.recorte(v)
 		s += "gesto %s · clip %s · recorte %.2f–%.2f · instante %.2f · origen %s · libro en la %s · desplazamiento %s\n" % [v, CastPoints.rol_clip(v), rec.x, rec.y, float(d["instante"]),
 			String(d["origen"]), CastPoints.mano_libro(v), str(CastPoints.desplazamiento(v))]
-	s += "ESPACIO mantener = apuntar (carga en la mano) · soltar = gesto y nace · Intro repite sin cargar · ahora: %s" % estado
+	s += "ESPACIO apunta (carga en bucle en la mano) · ESPACIO otra vez dispara (gesto y nace) · Retroceso cancela · Intro repite sin cargar · ahora: %s" % estado
 	s += "\nK pausa %s · J un paso · L cámara lenta ×%.2f · F foco en %s" % ["SÍ" if pausa else "no", float(LENTAS[lenta_i]), "el cast point" if foco_en_punto else "el cuerpo"]
 	s += "\nmarcas: ROJA cast point en vivo · AMARILLA donde nació el último · AZUL la mano libre"
 	if not ultimo.is_empty():
