@@ -1,0 +1,107 @@
+[
+ {
+  "clave": "sala_limpia",
+  "archivo": "sn_rev_sala_limpia.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "respaldo": "rev_sala_limpia_respaldo.wav -0.0 dB",
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "mision_completada",
+  "archivo": "sn_rev_mision_completada.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "respaldo": "rev_mision_completada_respaldo.wav +0.0 dB",
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "llenado",
+  "archivo": "rev_llenado.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 0.9614,
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "logro_brillo",
+  "archivo": "sn_rev_logro_brillo.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "respaldo": "rev_logro_brillo_respaldo.wav +0.0 dB",
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "vagoneta_chirrido",
+  "archivo": "rev_vagoneta_chirrido.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "placa_hunde",
+  "archivo": "sn_rev_placa_hunde.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "respaldo": "rev_placa_hunde_respaldo.wav +0.0 dB",
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "mecanismo_asienta",
+  "archivo": "rev_mecanismo_asienta.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "aviso_arma",
+  "archivo": "sn_rev_aviso_arma.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "respaldo": "rev_aviso_arma_respaldo.wav +0.0 dB",
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "aviso_arco",
+  "archivo": "sn_rev_aviso_arco.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "respaldo": "rev_aviso_arco_respaldo.wav +0.0 dB",
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "aviso_naturaleza",
+  "archivo": "lc_rev_aviso_naturaleza.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "aviso_rayo",
+  "archivo": "rev_aviso_rayo.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "esquiva_perfecta",
+  "archivo": "lc_rev_esquiva_perfecta.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "recipiente_cae",
+  "archivo": "lc_rev_recipiente_cae.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "nota": "ya estaba al nivel escuchado"
+ },
+ {
+  "clave": "bolsa_registrar",
+  "archivo": "sn_rev_bolsa_registrar.wav",
+  "ganancia_db": 0.0,
+  "correlacion": 1.0,
+  "respaldo": "rev_bolsa_registrar_respaldo.wav +0.0 dB",
+  "nota": "ya estaba al nivel escuchado"
+ }
+]

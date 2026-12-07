@@ -9,6 +9,8 @@ extends "res://herramientas/prueba_sensacion_2.gd"
 
 
 func _escenario() -> void:
+	# 6/12 (revisión SFX S23 A): el juego ya no pone la capa rítmica de combate; esta prueba sigue midiendo esa ruta con su interruptor.
+	Sensacion3D.CAPA_COMBATE_LOOP = true
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA_BOSQUE, false)

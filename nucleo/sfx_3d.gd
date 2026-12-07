@@ -75,8 +75,9 @@ const CATALOGO: Dictionary = {
 	# 13/11 (Pipeline, inventario de SFX): estos cuatro se pedían por `Sfx3D.play` y solo estaban en `Sfx.CATALOGO`, así que NO SONABAN: el mazazo y la muerte del gólem
 	# («derrumbe»), el «Piedra» del gólem y la runa del ritual del chamán («escudo_golpe») y el «ding» de la esquiva perfecta («sello_ok»). Mismos archivos y dB que en Sfx.
 	"derrumbe":     {"f": ["derrumbe.wav"], "f_sn": ["sn_derrumbe_0.ogg"], "db": -7.0, "tono": 0.10},
-	"escudo_golpe": {"f": ["escudo_golpe.wav"], "f_sn": ["sn_escudo_golpe_0.ogg"], "db": -8.0, "tono": 0.10},
-	"sello_ok":     {"f": ["sello_ok.wav"], "db": -11.0, "tono": 0.03},
+	# 7/12 (revisión SFX, G6): mismos archivos que las entradas VALIDADAS de Sfx (antes conservaban el sonido viejo, sin validar, 9 dB más fuerte el escudo).
+	"escudo_golpe": {"validado": true, "f": ["escudo_madera_golpe_0.wav", "escudo_madera_golpe_1.wav"], "db": -8.0, "tono": 0.05},
+	"sello_ok":     {"validado": true, "f": ["rev_sello_ok.wav"], "db": 0.0, "tono": 0.03},   # S02
 	# 13/11: acciones de enemigos que no sonaban. «f» = respaldo sin el lote de Sonniss. «maza_impacto» es el arma del goblin al conectar (`Combate3D._conectar`); los rugidos, el aviso del gólem
 	# (`snd_alerta`) y el del Elemental del bosque al ver a la jugadora; «limo_divide», el limo que se parte.
 	"maza_impacto": {"validado": true, "f": ["kenney_golpe_carne_0.ogg"], "f_sn": ["sn_maza_impacto_0.ogg"], "db": -10.0, "tono": 0.10},
@@ -88,6 +89,8 @@ const CATALOGO: Dictionary = {
 	"arco_carga":      {"f": ["creak.ogg"], "f_sn": ["sn_arco_carga_0.ogg"], "db": -12.0, "tono": 0.08},
 	"golem_rugido": {"validado": true, "f": ["derrumbe.wav"], "f_sn": ["sn_golem_rugido_0.ogg"], "db": -8.0, "tono": 0.06, "base": 0.8},
 	"jefe_rugido":  {"f": ["derrumbe.wav"], "f_sn": ["sn_jefe_rugido_0.ogg"], "db": -6.0, "tono": 0.04},
+	# 7/12 (revisión SFX, G4): el bufido del verraco al ponerse en pose de embestida. PROVISIONAL, sin escuchar: el rugido del gólem más agudo (×1,3).
+	"verraco_carga": {"f": ["derrumbe.wav"], "f_sn": ["sn_golem_rugido_0.ogg"], "db": -8.0, "tono": 0.06, "base": 1.3},
 	"limo_divide":  {"validado": true, "f": ["limo_golpe.wav"], "f_sn": ["sn_limo_divide_0.ogg"], "db": -9.0, "tono": 0.10},
 	# 13/11 (pack de magia de Leonardo Calvo, CC BY 4.0): el chamán suelta la bola de veneno, la bola revienta en el suelo y las raíces del Elemental brotan. Antes no sonaban.
 	"veneno_bola":   {"validado": true, "f": ["limo_golpe.wav"], "f_lc": ["lc_veneno_bola_0.ogg"], "db": -13.0, "tono": 0.08},   # 30/11: caso 78, variante 1
@@ -99,7 +102,13 @@ const CATALOGO: Dictionary = {
 	# 25/11: junta seca y corta, sin cola de campana.
 	"vagoneta_junta":    {"validado": true, "f": ["vagoneta_junta_0.wav", "vagoneta_junta_1.wav", "vagoneta_junta_2.wav"], "db": -13.0, "tono": 0.06, "unidad": 3.0, "alcance": 14.0},
 	"vagoneta_choque":   {"f": ["kenney_vagoneta_choque_0.ogg", "kenney_vagoneta_choque_1.ogg"], "db": -5.0, "tono": 0.06},
-	"vagoneta_chirrido": {"f": ["rueda_chirria.wav"], "db": -15.0, "tono": 0.12, "unidad": 3.0, "alcance": 14.0},
+	"vagoneta_chirrido": {"validado": true, "f": ["rev_vagoneta_chirrido.wav"], "db": 6.0, "tono": 0.12, "unidad": 3.0, "alcance": 14.0},   # 6/12 revisión SFX R14; db +6: la llamada (Vagoneta3D) resta 6
+	# 6/12 (revisión SFX, cinco tandas): sonidos elegidos por Pablo, renderizados por audio/integrar_revision_sfx_2026_12_06.py
+	# (nivel dentro del archivo: db 0). sn_rev_* = Sonniss (fuera de git) con respaldo rev_*_respaldo.wav.
+	"esquiva_perfecta": {"validado": true, "f": ["lc_rev_esquiva_perfecta.wav"], "db": 6.5, "tono": 0.0},   # 6/12 revisión SFX R02   # 7/12 (Pablo, láminas de escucha): +6.5 dB
+	"chaman_barrera": {"validado": true, "f": ["lc_rev_chaman_barrera.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX S06
+	"veneno_flecha_sale": {"validado": true, "f_sn": ["sn_rev_veneno_flecha_sale.wav"], "f": ["rev_veneno_flecha_sale_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N11
+	"chaman_cura": {"validado": true, "f_sn": ["sn_rev_chaman_cura.wav"], "f": ["rev_chaman_cura_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N12; N12 A a −18 dB (el «muuuy suave» de Pablo; nivel por confirmar, MS en Decide Pablo)
 }
 
 ## Bucles: nombre -> archivo, db, y las distancias (más cerrado que los sonidos sueltos: son muchos a la vez).
@@ -108,7 +117,7 @@ const AMBIENTES: Dictionary = {
 	# Los sintetizados de antes (fuego_loop, agua_loop) siguen en audio/.
 	"fuego": {"f": "oga_fuego_crepita_loop.wav", "db": -6.0, "unidad": 2.0, "alcance": 13.0, "alto": 0.5},
 	"agua": {"f": "agua_flujo_referencia_loop.wav", "db": -10.0, "unidad": 3.0, "alcance": 14.0, "alto": 0.3},   # 29/11: referencia de Pablo enlazada; nivel de fuente equiparado al anterior
-	"agua_cae": {"f": "agua_cae_loop.ogg", "db": -6.0, "unidad": 3.0, "alcance": 16.0, "alto": 0.4},   # 15/10 (Pablo): el chorro de la tinaja al caer
+	"agua_cae": {"f": "agua_cae_loop.ogg", "db": -18.0, "unidad": 3.0, "alcance": 16.0, "alto": 0.4},   # 15/10 (Pablo): el chorro de la tinaja al caer   # 7/12 (Pablo, láminas de escucha): muy molesto, -12.0 dB
 	"murmullo": {"f": "conversacion_murmullo_loop.ogg", "db": -10.0, "unidad": 3.0, "alcance": 12.0, "alto": 1.2},
 	# 25/11: arrastre granular de grava/piedra aprobado por Pablo; nivel sutil.
 	# 2/11 (tarea R): el ronroneo del gato quieto cerca de la jugadora (OpenGameArt «cat purr meow», CC0).
@@ -117,6 +126,9 @@ const AMBIENTES: Dictionary = {
 	# 25/11: traqueteo seco de ruedas/ejes con roce continuo, sin silbido tonal.
 	# Vagoneta3D le cambia el tono y el volumen con la velocidad.
 	"vagoneta_rueda": {"f": "vagoneta_rueda_loop.wav", "db": -9.0, "unidad": 3.0, "alcance": 14.0, "alto": 0.3},
+	# 6/12 (revisión SFX): bucles elegidos por Pablo (roca de trampa H04 B, eje del molino H08 A).
+	"roca_rueda": {"f": "rev_roca_rueda.wav", "db": 0.0, "unidad": 2.0, "alcance": 10.0, "alto": 0.3},   # 6/12 revisión SFX H04
+	"molino_eje": {"f": "sn_rev_molino_eje.wav", "f_respaldo": "rev_molino_eje_respaldo.wav", "db": 0.0, "unidad": 2.0, "alcance": 10.0, "alto": 0.3},   # 6/12 revisión SFX H08
 }
 
 ## OCLUSIÓN (1/11, tarea O): todo AudioStreamPlayer3D de Sfx3D va al bus «Mundo» (0 dB) si hay línea de vista con el oyente, o al bus «Ocluido»
@@ -158,6 +170,10 @@ static func play(origen: Node3D, nombre: String, db_extra: float = 0.0, tono_mul
 	var clave: String = "%s|%d" % [nombre, origen.get_instance_id()]
 	if ahora - int(_ultima.get(clave, -9999)) < VEDA_MS:
 		return
+	if _ultima.size() > Sfx.PODAR_VEDA_A:          # 7/12 (mezcla A): cada emisor deja su clave; se podan las de hace más de 1 s
+		for k in _ultima.keys():
+			if ahora - int(_ultima[k]) > 1000:
+				_ultima.erase(k)
 	_ultima[clave] = ahora
 	var lista: Array = Sfx.archivos_de(cfg)
 	var i: int = randi() % lista.size()
@@ -180,6 +196,7 @@ static func play(origen: Node3D, nombre: String, db_extra: float = 0.0, tono_mul
 	p.global_position = origen.global_position + Vector3(0.0, 0.6, 0.0)
 	p.bus = bus_para(p)
 	p.finished.connect(p.queue_free)
+	Sfx.tope_voces(nombre, p)
 	p.play()
 
 
@@ -189,6 +206,8 @@ static func bucle(nombre: String) -> AudioStream:
 	if not AMBIENTES.has(nombre):
 		return null
 	var base: AudioStream = _flujo(String((AMBIENTES[nombre] as Dictionary)["f"]))
+	if base == null and (AMBIENTES[nombre] as Dictionary).has("f_respaldo"):
+		base = _flujo(String((AMBIENTES[nombre] as Dictionary)["f_respaldo"]))     # 6/12: el sn_* no está en esta máquina (fuera de git)
 	if base == null:
 		return null
 	var s: AudioStream = base.duplicate() as AudioStream
@@ -280,7 +299,9 @@ static func _pos_oyente(p: Node3D) -> Variant:
 	return o.global_position + Vector3(0.0, ALTO_OIDO, 0.0)
 
 
-## Crea «Mundo» y «Ocluido» (a Master) si el layout no los trae, y deja el corte del filtro de «Ocluido» en CORTE_OCLUSION.
+## Crea «Mundo» y «Ocluido» si el layout no los trae, y deja el corte del filtro de «Ocluido» en CORTE_OCLUSION.
+## 7/12 (mezcla A): «Ocluido» va a «Mundo» (no a Master), para que el deslizador «Mundo» del menú baje también lo que suena tras una pared;
+## y Master lleva un limitador (LIMITE_MASTER_DB) para que muchos golpes a la vez no saturen.
 static func _asegurar_buses() -> void:
 	for par in [[BUS_MUNDO, VOLUMEN_BUS_MUNDO], [BUS_OCLUIDO, VOLUMEN_BUS_OCLUIDO]]:
 		if AudioServer.get_bus_index(par[0]) >= 0:
@@ -293,11 +314,32 @@ static func _asegurar_buses() -> void:
 		if par[0] == BUS_OCLUIDO:
 			var f := AudioEffectLowPassFilter.new()
 			AudioServer.add_bus_effect(n, f)
+	var io: int = AudioServer.get_bus_index(BUS_OCLUIDO)
+	if io >= 0 and AudioServer.get_bus_index(BUS_MUNDO) >= 0 and AudioServer.get_bus_send(io) != BUS_MUNDO:
+		AudioServer.set_bus_send(io, BUS_MUNDO)
+	_asegurar_limitador()
 	var i: int = AudioServer.get_bus_index(BUS_OCLUIDO)
 	if i >= 0 and AudioServer.get_bus_effect_count(i) > 0:
 		var ef: AudioEffect = AudioServer.get_bus_effect(i, 0)
 		if ef is AudioEffectLowPassFilter and not is_equal_approx((ef as AudioEffectLowPassFilter).cutoff_hz, CORTE_OCLUSION):
 			(ef as AudioEffectLowPassFilter).cutoff_hz = CORTE_OCLUSION
+
+
+static var LIMITE_MASTER_DB: float = -0.5   ## 7/12 (mezcla A): techo del limitador de Master (dBFS); nada pasa de aquí aunque suenen muchos golpes a la vez
+
+## 7/12 (mezcla A): pone un AudioEffectHardLimiter en Master si no lo hay (el layout ya lo trae; esto cubre un layout viejo).
+static func _asegurar_limitador() -> void:
+	var m: int = AudioServer.get_bus_index("Master")
+	if m < 0:
+		return
+	for k in range(AudioServer.get_bus_effect_count(m)):
+		var ef: AudioEffect = AudioServer.get_bus_effect(m, k)
+		if ef is AudioEffectHardLimiter:
+			(ef as AudioEffectHardLimiter).ceiling_db = LIMITE_MASTER_DB
+			return
+	var lim := AudioEffectHardLimiter.new()
+	lim.ceiling_db = LIMITE_MASTER_DB
+	AudioServer.add_bus_effect(m, lim)
 
 
 ## Apaga un bucle con un fundido de medio segundo y lo libera. Acepta null o un reproductor ya liberado.

@@ -74,7 +74,14 @@ func _jugadora(c: Vector2i) -> Jugador3D:
 	return j
 
 
+## 6/12: la veda de `Sfx._ultima` va por «nombre|id» si el emisor es 3D, y por «nombre» si no: vale cualquiera de las dos.
+func _sono(nombre: String) -> bool:
+	return Sfx._ultima.keys().any(func(k: Variant) -> bool: return String(k) == nombre or String(k).begins_with(nombre + "|"))
+
+
 func _escenario() -> void:
+	# 6/12 (revisión SFX S19 A): el juego ya no pone la capa común de salida; esta prueba sigue midiendo esa ruta con su interruptor.
+	Sensacion3D.CAPA_SALIDA_COMUN = true
 	Flags.nuevo()
 	Estado.nuevo()
 	await cargar(RUTA_BOSQUE, false)
@@ -105,7 +112,7 @@ func _caso_disparo() -> void:
 	_ok("1 el disparo pide la sensación una vez", int(Sensacion3D.cuenta["disparo"]) == antes + 1)
 	_ok("1 retroceso: la jugadora recibe un empujón CONTRA la dirección del disparo", j._empuje.dot(este) < -0.5, str(j._empuje))
 	_ok("1 la cámara se acerca (golpe de zoom)", cam != null and cam.size < base - 0.001, "%.3f → %.3f" % [base, cam.size if cam != null else 0.0])
-	_ok("1 suena la salida común", Sfx._ultima.has("lanzar_salida"))
+	_ok("1 suena la salida común", _sono("lanzar_salida"))
 	var p0: Vector3 = j.position
 	await avanzar_s(0.5)
 	var atras: float = (p0 - j.position).dot(este)
@@ -121,7 +128,8 @@ func _caso_no_puedes() -> void:
 	var antes: int = int(Sensacion3D.cuenta["no_puedes"])
 	lanzador.pulsar_pagina(0)
 	_ok("2 en recarga, pulsar la página no entra", not lanzador.modo_lanzar)
-	_ok("2 y da el «no puedes»", int(Sensacion3D.cuenta["no_puedes"]) == antes + 1 and Sfx._ultima.has("no_puedes"))
+	# 7/12 (gamefeel tanda 2, 3.1): UN solo sonido de fallo (`sello_no`); `no_puedes` ya no suena aparte.
+	_ok("2 y da el «no puedes» con UN solo sonido de fallo (sello_no)", int(Sensacion3D.cuenta["no_puedes"]) == antes + 1 and _sono("sello_no") and not _sono("no_puedes"))
 	var hud: Control = lanzador._page_hud
 	_ok("2 la página 1 tiembla en el HUD", hud != null and int(hud.get("_temblor_i")) == 0 and int(hud.get("_temblor_hasta")) > Time.get_ticks_msec())
 	lanzador.soltar_pagina(0)
@@ -238,7 +246,8 @@ func _caso_aviso() -> void:
 		await avanzar(1)
 		min_y = minf(min_y, g.pj.scale.y / maxf(g._squash.y, 0.001) * g._squash.y)
 	_ok("5 al avisar se encoge (escala y mínima %.2f de %.2f)" % [min_y, g.pj.scale.y], g._squash.y < 0.99 or min_y < g.pj.scale.y)
-	_ok("5 el aviso suena", Sfx._ultima.has("aviso_ataque"))
+	# 6/12 (revisión SFX R03 B): el guerrero avisa con el sonido de su familia, «aviso_arma». La clave de Sfx._ultima es «nombre|id» para emisores 3D.
+	_ok("5 el aviso suena", Sfx._ultima.keys().any(func(k: Variant) -> bool: return String(k).begins_with("aviso_arma")))
 	_limpiar()
 	await avanzar_s(0.5)
 

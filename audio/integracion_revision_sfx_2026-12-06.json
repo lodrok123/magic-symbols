@@ -1,0 +1,1567 @@
+[
+ {
+  "clave": "sello_ok",
+  "catalogo": "S",
+  "caso": "S02",
+  "eleccion": [
+   "t1",
+   "S02",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_sello_ok.wav",
+  "sha256": "4d55248452f7c1ed8d09c243aadf7402a71d5adee2298f3949d5dc49da4cc779",
+  "duracion_s": 0.307,
+  "pico_dbfs": -7.83,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "sello_ok.wav",
+   "db": -11
+  }
+ },
+ {
+  "clave": "sello_no",
+  "catalogo": "S",
+  "caso": "S03",
+  "eleccion": [
+   "t1",
+   "S03",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_sello_no.wav",
+  "sha256": "06d0a4d5ef70febd08091ebce9ac862905fb11316f012ff92042565926488cfb",
+  "duracion_s": 0.25,
+  "pico_dbfs": -30.62,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookFlip2.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "sello_no.wav",
+   "db": -12
+  }
+ },
+ {
+  "clave": "logro_pista",
+  "catalogo": "S",
+  "caso": "S14",
+  "eleccion": [
+   "t1",
+   "S14",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_logro_pista.wav",
+  "sha256": "5b237c93dea7322589449279ef04bda4a9cf856afc0da85911f665e5e9f8f354",
+  "duracion_s": 0.2,
+  "pico_dbfs": -17.8,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "logro_pista.wav",
+   "db": -14
+  }
+ },
+ {
+  "clave": "pira_muerte",
+  "catalogo": "S",
+  "caso": "S16",
+  "eleccion": [
+   "t1",
+   "S16",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_pira_muerte.wav",
+  "sha256": "d1ba7b95b0fc6f221616edf38c7efadc228efe3067a87f2881bec69ef37979ca",
+  "duracion_s": 0.6,
+  "pico_dbfs": -31.06,
+  "fuentes": [
+   "audio/oga_fuego_crepita_loop.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "pira.wav",
+   "db": -14
+  }
+ },
+ {
+  "clave": "golpe_mundo",
+  "catalogo": "S",
+  "caso": "S20",
+  "eleccion": [
+   "t1",
+   "S20",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_golpe_mundo.wav",
+  "sha256": "344b5a0f9e1e0f8a19ed2c3f35a3e3b852d944ba2754bb56a581f22f028fe166",
+  "duracion_s": 0.158,
+  "pico_dbfs": -25.45,
+  "fuentes": [
+   "audio/escudo_madera_golpe_0.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "golpe_mundo.wav",
+   "db": -11
+  }
+ },
+ {
+  "clave": "sala_limpia",
+  "catalogo": "S",
+  "caso": "T01",
+  "eleccion": [
+   "t3",
+   "T01",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_sala_limpia.wav",
+  "sha256": "923b0c425a8e8d319892235e15f20a781d95aebf74d7b63ca57c9d1b4c00d1b9",
+  "duracion_s": 1.012,
+  "pico_dbfs": -24.31,
+  "fuentes": [
+   "output/revision_sfx_2026-12-06/revision2/muestras_privadas/R07_03.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 0.11829,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_sala_limpia_respaldo.wav",
+  "respaldo_sha256": "4551d729bb5d85e1de5ccfb171c7cc4667f1d181d2430e27da4d3b918eabf68c",
+  "respaldo_fuentes": [
+   "audio/sala_limpia.wav"
+  ],
+  "anterior": {
+   "archivo": "sala_limpia.wav",
+   "db": -9
+  }
+ },
+ {
+  "clave": "mision_completada",
+  "catalogo": "S",
+  "caso": "R08",
+  "eleccion": [
+   "t2",
+   "R08",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_mision_completada.wav",
+  "sha256": "e54c4e173abf91ffedc51824df886fb9c8ff9564886405afa920b5ff28dfa811",
+  "duracion_s": 0.9,
+  "pico_dbfs": -20.39,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/Cinematic Sound Design - Hybrid Game & UI Elements/Cofetti Whoosh Pluck Spill.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 0.29087,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_mision_completada_respaldo.wav",
+  "respaldo_sha256": "82629b5f81353671b68d97cdb35c31de410f947fb98c0b172899a013494ca741",
+  "respaldo_fuentes": [
+   "audio/mision_completada.wav"
+  ],
+  "anterior": {
+   "archivo": "mision_completada.wav",
+   "db": -8
+  }
+ },
+ {
+  "clave": "llenado",
+  "catalogo": "S",
+  "caso": "T02",
+  "eleccion": [
+   "t3",
+   "T02",
+   0
+  ],
+  "modo": "bucle",
+  "archivo": "rev_llenado.wav",
+  "sha256": "08ca39baebf17f4ce458065f829241f532a05be09e07d033a9a676658e2311ef",
+  "duracion_s": 1.65,
+  "pico_dbfs": -35.96,
+  "fuentes": [
+   "output/revision_sfx_2026-12-06/revision2/muestras_privadas/R10_02.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "anterior": {
+   "archivo": "llenado.wav",
+   "db": -10
+  }
+ },
+ {
+  "clave": "logro_brillo",
+  "catalogo": "S",
+  "caso": "T03",
+  "eleccion": [
+   "t3",
+   "T03",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_logro_brillo.wav",
+  "sha256": "f58318c10135ed081b7a04ee2ddcdcc0e4f235b2591314665b5ac6ec16be5b1e",
+  "duracion_s": 0.24,
+  "pico_dbfs": -26.84,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/Cinematic Sound Design - User Interface/Interface Plucks Happy.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 0.06585,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_logro_brillo_respaldo.wav",
+  "respaldo_sha256": "adc5740132e2dcf3b4bb54b178f7d309aff60902d799c618c3e01918bbadaf25",
+  "respaldo_fuentes": [
+   "audio/logro_brillo.wav"
+  ],
+  "anterior": {
+   "archivo": "logro_brillo.wav",
+   "db": -12
+  }
+ },
+ {
+  "clave": "vagoneta_chirrido",
+  "catalogo": "3",
+  "caso": "R14",
+  "eleccion": [
+   "t2",
+   "R14",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_vagoneta_chirrido.wav",
+  "sha256": "e3da3630195f772eed73bffd9ff802f78a24b51a6ddde97f0df9d2b6a331ba6c",
+  "duracion_s": 0.3,
+  "pico_dbfs": -35.18,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/creak3.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 0.02891,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "rueda_chirria.wav",
+   "db": -21
+  }
+ },
+ {
+  "clave": "prender",
+  "catalogo": "S",
+  "caso": "N01",
+  "eleccion": [
+   "t4",
+   "N01",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_prender.wav",
+  "sha256": "cbb14e37154da823dee58d81b14cbacbb2d439ff39a890c0d156f5fbbd0fd6cf",
+  "duracion_s": 0.35,
+  "pico_dbfs": -32.54,
+  "fuentes": [
+   "audio/oga_fuego_crepita_loop.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "prender.wav",
+   "db": -9
+  }
+ },
+ {
+  "clave": "derretido",
+  "catalogo": "S",
+  "caso": "N03",
+  "eleccion": [
+   "t4",
+   "N03",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_derretido.wav",
+  "sha256": "24740607cb93ae80a43a672cf97faaeea451e31b48386bd92f5b6f656b01956a",
+  "duracion_s": 0.45,
+  "pico_dbfs": -48.69,
+  "fuentes": [
+   "audio/oga_agua_corriendo_loop.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "derretido.wav",
+   "db": -11
+  }
+ },
+ {
+  "clave": "mecha",
+  "catalogo": "S",
+  "caso": "N04",
+  "eleccion": [
+   "t4",
+   "N04",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_mecha.wav",
+  "sha256": "64c286af18d393601a3f034580ff1714043270e76fb23391a0ca88e7368c023f",
+  "duracion_s": 1.3,
+  "pico_dbfs": -32.5,
+  "fuentes": [
+   "audio/oga_fuego_crepita_loop.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "mecha.wav",
+   "db": -11
+  }
+ },
+ {
+  "clave": "brasero_linde_resuelto",
+  "catalogo": "S",
+  "caso": "N14",
+  "eleccion": [
+   "t4",
+   "N14",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_brasero_linde_resuelto.wav",
+  "sha256": "753d574a1007952756f445bcded7f672bab61f00946467f722e599c5a814e220",
+  "duracion_s": 0.46,
+  "pico_dbfs": -15.6,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace2.ogg",
+   "audio/fuentes/kenney_rpg-audio/Audio/metalLatch.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "brasero_linde_resuelto.wav",
+   "db": -8
+  }
+ },
+ {
+  "clave": "objetivo_cumplido",
+  "catalogo": "S",
+  "caso": "P08",
+  "eleccion": [
+   "t5",
+   "P08",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_objetivo_cumplido.wav",
+  "sha256": "25b43744bb1dccc2e0fd5e8d255e123f66fe0f599b4db8ccafe1b5ea4a388f05",
+  "duracion_s": 0.24,
+  "pico_dbfs": -21.07,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "anterior": {
+   "archivo": "objetivo_cumplido.wav",
+   "db": -12
+  }
+ },
+ {
+  "clave": "placa_hunde",
+  "catalogo": "S",
+  "caso": "R12",
+  "eleccion": [
+   "t2",
+   "R12",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_placa_hunde.wav",
+  "sha256": "ea2031235c1e499336da6091500e3215d257f5692e11f3f0d6318410122cba81",
+  "duracion_s": 0.25,
+  "pico_dbfs": -24.32,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/Epic Stock Media - HD Lock And Mechanism Sound Design Kit/MECHLtch_Click Deep Mechanism Latch Button Nearfield Thunk 02_ESM_HDLM.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "respaldo": "rev_placa_hunde_respaldo.wav",
+  "respaldo_sha256": "eef582c1b4bf650c2e955b985f26d6ed7d0c09e97c2df2fd3802c9462a251211",
+  "respaldo_fuentes": [
+   "audio/placa_hunde.wav"
+  ],
+  "anterior": {
+   "archivo": "placa_hunde.wav",
+   "db": -7
+  }
+ },
+ {
+  "clave": "compuerta_baja",
+  "catalogo": "S",
+  "caso": "S10",
+  "eleccion": [
+   "t1",
+   "S10",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_compuerta_baja.wav",
+  "sha256": "86bc405c2912cc4bf2ad30f42a717cd5a8d6281138a5b888c74ba532046027d7",
+  "duracion_s": 0.8,
+  "pico_dbfs": -26.27,
+  "fuentes": [
+   "audio/arrastre_piedra_loop.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "anterior": {
+   "archivo": "compuerta_baja.wav",
+   "db": -7
+  }
+ },
+ {
+  "clave": "mecanismo_asienta",
+  "catalogo": "S",
+  "caso": "R12",
+  "eleccion": [
+   "t2",
+   "R12",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_mecanismo_asienta.wav",
+  "sha256": "1e35a6381554d585c7a0c9c0d5e27871526e3fbbc4cfff2a818a4f88da9340c7",
+  "duracion_s": 0.22,
+  "pico_dbfs": -23.6,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace2.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "compuerta_tope",
+  "catalogo": "S",
+  "caso": "S10",
+  "eleccion": [
+   "t1",
+   "S10",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_compuerta_tope.wav",
+  "sha256": "8ca6ef3842b69b4b9dd0f76a0d69c7520ecc243cae47337948cb4806163a9608",
+  "duracion_s": 0.3,
+  "pico_dbfs": -12.06,
+  "fuentes": [
+   "audio/kenney_golpe_piedra_0.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "aviso_arma",
+  "catalogo": "S",
+  "caso": "R03",
+  "eleccion": [
+   "t2",
+   "R03",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_aviso_arma.wav",
+  "sha256": "1e8b8249a9ea4631561c9ede2f87be221335a7fadc5a53e745c8175584d5d20b",
+  "duracion_s": 0.28,
+  "pico_dbfs": -41.16,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/Epic Stock Media - HD Game Materials/WOODFric_Wood Shaker Microphone Head Roll Table Alternate Grainy 05_ESM_HDGM.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 0.12025,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_aviso_arma_respaldo.wav",
+  "respaldo_sha256": "b80c4be4752ad6590f07909f3abca7b9344ae2b5b4efec13f6d4c65c47e3ea50",
+  "respaldo_fuentes": [
+   "audio/aviso_ataque.wav"
+  ]
+ },
+ {
+  "clave": "aviso_arco",
+  "catalogo": "S",
+  "caso": "R04",
+  "eleccion": [
+   "t2",
+   "R04",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_aviso_arco.wav",
+  "sha256": "ef1113f5b88dc65bfe589df6c880560af6158ec624e43888c61c1a7837bb06cc",
+  "duracion_s": 0.28,
+  "pico_dbfs": -39.44,
+  "fuentes": [
+   "audio/sn_arco_carga_0.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 0.14837,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_aviso_arco_respaldo.wav",
+  "respaldo_sha256": "58429dcd824c45bbc716c47cdea3c536223d7ebaeb6adeba442ff5d28c2fa08d",
+  "respaldo_fuentes": [
+   "audio/arco.wav"
+  ]
+ },
+ {
+  "clave": "aviso_naturaleza",
+  "catalogo": "S",
+  "caso": "R05",
+  "eleccion": [
+   "t2",
+   "R05",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_aviso_naturaleza.wav",
+  "sha256": "d63ffa2b609239acfefc14730d805acc88d5f7d4e178005a45a579fd499bf6fe",
+  "duracion_s": 0.4,
+  "pico_dbfs": -34.56,
+  "fuentes": [
+   "audio/lc_raices_brotan_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 0.07755,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "aviso_rayo",
+  "catalogo": "S",
+  "caso": "R05",
+  "eleccion": [
+   "t2",
+   "R05",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_aviso_rayo.wav",
+  "sha256": "d7b16a3abd9a9014f93f5db59fbd5c04eb420b7b501c95636c037508743e94f8",
+  "duracion_s": 0.25,
+  "pico_dbfs": -53.16,
+  "fuentes": [
+   "audio/oga_descarga_chasquidos.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 0.49898,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "esquiva_perfecta",
+  "catalogo": "3",
+  "caso": "R02",
+  "eleccion": [
+   "t2",
+   "R02",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_esquiva_perfecta.wav",
+  "sha256": "db5a588d498fb489d52054a87221ae69483f08fd04c7b151fd069ac2c83e1327",
+  "duracion_s": 0.28,
+  "pico_dbfs": -21.15,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/magic_spell_pack_48k/Magic Spell/WIND SPELL/Wind Spell Pack/48000 kHz/ogg/wind_spell_cast_air_short_whoosh_01.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 0.02729,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "chaman_barrera",
+  "catalogo": "3",
+  "caso": "S06",
+  "eleccion": [
+   "t1",
+   "S06",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_chaman_barrera.wav",
+  "sha256": "9510797e4c4c62822dfc336a2c9c92ec6e8cbdd474cb23ef551a10bafe4a4d51",
+  "duracion_s": 0.4,
+  "pico_dbfs": -29.56,
+  "fuentes": [
+   "audio/lc_raices_brotan_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "veneno_flecha_sale",
+  "catalogo": "3",
+  "caso": "N11",
+  "eleccion": [
+   "t4",
+   "N11",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_veneno_flecha_sale.wav",
+  "sha256": "85187803fbfa5f6853a49d03aa2ceb37775b5fcd804a863ebcd155b8381deb68",
+  "duracion_s": 0.22,
+  "pico_dbfs": -27.73,
+  "fuentes": [
+   "audio/lc_viento_0.ogg",
+   "audio/sn_limo_golpe_0.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_veneno_flecha_sale_respaldo.wav",
+  "respaldo_sha256": "3585ffc49af7661821d1f84c3f6df85bb9e50fdfd8fe317ee57a0bffa3790084",
+  "respaldo_fuentes": [
+   "audio/lc_viento_0.ogg"
+  ]
+ },
+ {
+  "clave": "chaman_cura",
+  "catalogo": "3",
+  "caso": "N12",
+  "eleccion": [
+   "t4",
+   "N12",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_chaman_cura.wav",
+  "sha256": "b2d012da129ef2ac6a546671c7dadd73f442b1c51cb39b13f86f5cdf12b5544b",
+  "duracion_s": 0.6,
+  "pico_dbfs": -55.23,
+  "fuentes": [
+   "audio/sn_sintetizar_0.ogg"
+  ],
+  "extra_db": -18,
+  "sonniss": true,
+  "respaldo": "rev_chaman_cura_respaldo.wav",
+  "respaldo_sha256": "baff7d0b00067a1c52a8da69bbeb0bb34f722d1f94a112e48b29aed0c445717e",
+  "respaldo_fuentes": [
+   "audio/escudo_golpe.wav"
+  ]
+ },
+ {
+  "clave": "guardia_sube",
+  "catalogo": "S",
+  "caso": "P01",
+  "eleccion": [
+   "t5",
+   "P01",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_guardia_sube.wav",
+  "sha256": "3323cc9ee18f5f903ac86f83214769d0fe157a45f94ec6b24c519b19609311a5",
+  "duracion_s": 0.32,
+  "pico_dbfs": -26.25,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/magic_spell_pack_48k/Magic Spell/DARK SPELL/Dark Spell Pack/48000 kHz/ogg/dark_spell_cast_force_energy_field_01.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "guardia_baja",
+  "catalogo": "S",
+  "caso": "P01",
+  "eleccion": [
+   "t5",
+   "P01",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_guardia_baja.wav",
+  "sha256": "7b3fa842e59024c830a93157276bc83e2e2bb40886d53c8d0794a6133fd1eae8",
+  "duracion_s": 0.24,
+  "pico_dbfs": -32.13,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/magic_spell_pack_48k/Magic Spell/DARK SPELL/Dark Spell Pack/48000 kHz/ogg/dark_spell_cast_energy_wave_03.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "guardia_perfecta",
+  "catalogo": "S",
+  "caso": "P03",
+  "eleccion": [
+   "t5",
+   "P03",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_guardia_perfecta.wav",
+  "sha256": "f5610ce16a8f6b20d3c6a0b4466e1ffba4c3c396d0323b55665886146a3a2fdd",
+  "duracion_s": 0.26,
+  "pico_dbfs": -23.08,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/magic_spell_pack_48k/Magic Spell/DARK SPELL/Dark Spell Pack/48000 kHz/ogg/dark_spell_cast_force_energy_field_02.ogg",
+   "C:/Users/pablo/Downloads/magic_spell_pack_48k/Magic Spell/WIND SPELL/Wind Spell Pack/48000 kHz/ogg/wind_spell_cast_air_short_whoosh_01.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "guardia_rota",
+  "catalogo": "S",
+  "caso": "P04",
+  "eleccion": [
+   "t5",
+   "P04",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_guardia_rota.wav",
+  "sha256": "3ca59cd23dc015c80267633c1d46933800041ed15e2f34d63f0518fa52d39407",
+  "duracion_s": 0.347,
+  "pico_dbfs": -24.19,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/magic_spell_pack_48k/Magic Spell/WIND SPELL/Wind Spell Pack/48000 kHz/ogg/wind_spell_cast_air_short_whoosh_01.ogg",
+   "audio/burbuja_rotura_sutil.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "infusion_fin",
+  "catalogo": "S",
+  "caso": "P05",
+  "eleccion": [
+   "t5",
+   "P05",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_infusion_fin.wav",
+  "sha256": "e7ffc5cd7fcfd63aa12cddab2b209c690a3f307eec5a68d571fe94559322f7d0",
+  "duracion_s": 0.45,
+  "pico_dbfs": -58.28,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/magic_spell_pack_48k/Magic Spell/HOLY SPELL/Holy Spell Pack/48000kHz/ogg/Holy_spell_heal_dust_cast_evolving_01.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "veneno_entra",
+  "catalogo": "S",
+  "caso": "P06",
+  "eleccion": [
+   "t5",
+   "P06",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_veneno_entra.wav",
+  "sha256": "e26c6a5eaa910c591b1254bef9273fddc0fc647668a898769463b561eb211024",
+  "duracion_s": 0.4,
+  "pico_dbfs": -32.2,
+  "fuentes": [
+   "audio/sn_hundido_burbujas_0.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_veneno_entra_respaldo.wav",
+  "respaldo_sha256": "27455edca3f1858f8197483fcfcce09b81d46586382dea1bb3101b586456a398",
+  "respaldo_fuentes": [
+   "audio/hundido_burbujas.wav"
+  ]
+ },
+ {
+  "clave": "veneno_lavado",
+  "catalogo": "S",
+  "caso": "P07",
+  "eleccion": [
+   "t5",
+   "P07",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_veneno_lavado.wav",
+  "sha256": "b6172b44ee7e06434534b4f76ece60617acd11329ccf72b05af34c1a8356b590",
+  "duracion_s": 0.4,
+  "pico_dbfs": -53.3,
+  "fuentes": [
+   "audio/oga_agua_corriendo_loop.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "nivel_completado",
+  "catalogo": "S",
+  "caso": "P09",
+  "eleccion": [
+   "t5",
+   "P09",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_nivel_completado.wav",
+  "sha256": "accd28c13e35089e02d6b6a52d91dacf2a8417048e3e0a23b5a3334a1b83fb54",
+  "duracion_s": 1.0,
+  "pico_dbfs": -23.65,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/CB_Sounddesign - Applicable Sounds - Organic UI and Building Games SFX/UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds.wav",
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace3.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_nivel_completado_respaldo.wav",
+  "respaldo_sha256": "07d09a13bbb26a79bddf1bbf57b02274669fbb4fd5af8dd12b26929a74c709e1",
+  "respaldo_fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace3.ogg",
+   "audio/logro_fanfarria.wav"
+  ]
+ },
+ {
+  "clave": "coger_agarre",
+  "catalogo": "S",
+  "caso": "N07",
+  "eleccion": [
+   "t4",
+   "N07",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_coger_agarre.wav",
+  "sha256": "a328ef489840ce51814e0041cfbaa158903cefee699091658542c2b3402b7112",
+  "duracion_s": 0.25,
+  "pico_dbfs": -29.68,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/clothBelt.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "coger_apoyo",
+  "catalogo": "S",
+  "caso": "N07",
+  "eleccion": [
+   "t4",
+   "N07",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_coger_apoyo.wav",
+  "sha256": "e61b587eb6dba50daa98f8fb7a083133bfd0aebd3108ad15bf9183996daf7bed",
+  "duracion_s": 0.167,
+  "pico_dbfs": -29.45,
+  "fuentes": [
+   "audio/escudo_madera_golpe_0.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "losas_suben",
+  "catalogo": "S",
+  "caso": "N09",
+  "eleccion": [
+   "t4",
+   "N09",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_losas_suben.wav",
+  "sha256": "1d63152840a59f6f2639a719909d16f8399ff0eeb4899b8e337866ddf25ad8b0",
+  "duracion_s": 0.65,
+  "pico_dbfs": -30.27,
+  "fuentes": [
+   "audio/arrastre_piedra_loop.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "losas_asientan",
+  "catalogo": "S",
+  "caso": "N09",
+  "eleccion": [
+   "t4",
+   "N09",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_losas_asientan.wav",
+  "sha256": "0edf73e4c60517c930584f392c5696fec5f1687060355330e654d3f750c35cff",
+  "duracion_s": 0.3,
+  "pico_dbfs": -15.18,
+  "fuentes": [
+   "audio/kenney_golpe_piedra_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "flotador_entra",
+  "catalogo": "S",
+  "caso": "N10",
+  "eleccion": [
+   "t4",
+   "N10",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_flotador_entra.wav",
+  "sha256": "61988142d1fc85d1d49548428f4d94e7d084614a684621e70c21915ac469ef21",
+  "duracion_s": 0.45,
+  "pico_dbfs": -28.07,
+  "fuentes": [
+   "audio/lc_salpicadura_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "pinchos_aviso",
+  "catalogo": "S",
+  "caso": "H01",
+  "eleccion": [
+   "t1",
+   "H01",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_pinchos_aviso.wav",
+  "sha256": "48bd02fe424c3eecde3756f068a77b77089126d861bd414c6c0ff6e8e467fae3",
+  "duracion_s": 0.16,
+  "pico_dbfs": -13.55,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/metalLatch.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "pinchos_salida",
+  "catalogo": "S",
+  "caso": "H01",
+  "eleccion": [
+   "t1",
+   "H01",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_pinchos_salida.wav",
+  "sha256": "988674b73c23282bdca99ea07358fde508b8643d71385ff5c3aaac3a245c9835",
+  "duracion_s": 0.25,
+  "pico_dbfs": -19.91,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/knifeSlice.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "prensa_baja",
+  "catalogo": "S",
+  "caso": "H02",
+  "eleccion": [
+   "t1",
+   "H02",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_prensa_baja.wav",
+  "sha256": "ded8de0a7361d7733228d18e010fe21b6fa81763eb0ea6a603bddf9dedad3ee8",
+  "duracion_s": 0.5,
+  "pico_dbfs": -30.33,
+  "fuentes": [
+   "audio/arrastre_piedra_loop.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "prensa_golpe",
+  "catalogo": "S",
+  "caso": "H02",
+  "eleccion": [
+   "t1",
+   "H02",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_prensa_golpe.wav",
+  "sha256": "675546817a380ee9b2ed61ddff4c55382f44cadd678bc30fdc186101f2cb7bad",
+  "duracion_s": 0.4,
+  "pico_dbfs": -7.03,
+  "fuentes": [
+   "audio/kenney_golpe_piedra_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "mazo_inicia",
+  "catalogo": "S",
+  "caso": "H03",
+  "eleccion": [
+   "t1",
+   "H03",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_mazo_inicia.wav",
+  "sha256": "ffd3ad2bb639707b9e4fbe1776b476addded9fa5c89a9c0f570343abc682e06a",
+  "duracion_s": 1.0,
+  "pico_dbfs": -24.74,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/344 Audio - Elemental Palette Designed Vol. 1/METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4 01_344 Audio_Elemental Palette Designed Vol 1.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_mazo_inicia_respaldo.wav",
+  "respaldo_sha256": "3b36ab0769aab7e4b7174dc1fe161dab96d9d3e45cb109796d5bdb20b0e03bb6",
+  "respaldo_fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/knifeSlice2.ogg"
+  ]
+ },
+ {
+  "clave": "roca_rueda",
+  "catalogo": "A",
+  "caso": "H04",
+  "eleccion": [
+   "t1",
+   "H04",
+   1
+  ],
+  "modo": "bucle",
+  "archivo": "rev_roca_rueda.wav",
+  "sha256": "0aa5fff8b5237aedd4b57f4d93e8f86ce42da737a1813bcb7c2f8cb0ab5f512a",
+  "duracion_s": 1.35,
+  "pico_dbfs": -32.76,
+  "fuentes": [
+   "audio/arrastre_piedra_loop.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "roca_choca",
+  "catalogo": "S",
+  "caso": "H04",
+  "eleccion": [
+   "t1",
+   "H04",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_roca_choca.wav",
+  "sha256": "9e7e040a61f744aad2f9635080151ee29b5a9a8bac99b7383bceed3e18ec1f3a",
+  "duracion_s": 0.3,
+  "pico_dbfs": -13.06,
+  "fuentes": [
+   "audio/kenney_golpe_piedra_0.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "balsa_flota",
+  "catalogo": "S",
+  "caso": "H05",
+  "eleccion": [
+   "t1",
+   "H05",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_balsa_flota.wav",
+  "sha256": "9d82652220f5e65b142e5c4ce6093e27bb62479d5a4b7d90028099827c92b411",
+  "duracion_s": 0.5,
+  "pico_dbfs": -31.26,
+  "fuentes": [
+   "audio/lc_salpicadura_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "balsa_atraca",
+  "catalogo": "S",
+  "caso": "H05",
+  "eleccion": [
+   "t1",
+   "H05",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_balsa_atraca.wav",
+  "sha256": "812d87803d22a2c22e17f66e8c77f5c34f006e01f96178dbba3a8bc01ad37ed6",
+  "duracion_s": 0.178,
+  "pico_dbfs": -25.45,
+  "fuentes": [
+   "audio/escudo_madera_golpe_0.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "tinaja_rompe",
+  "catalogo": "S",
+  "caso": "H06",
+  "eleccion": [
+   "t1",
+   "H06",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_tinaja_rompe.wav",
+  "sha256": "5822742ab66c109e76fdbee1527429892047b42e4a1fc7d38533786c27065b83",
+  "duracion_s": 0.65,
+  "pico_dbfs": -25.5,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/Epic Stock Media - Elemental Mutation Whooshes and Impacts/GLASMvmt_Whoosh Glass Crystal Fragments Sharp Shards Dry 05_ESM_EMWI.wav",
+   "audio/lc_salpicadura_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_tinaja_rompe_respaldo.wav",
+  "respaldo_sha256": "21c95e778c33c848f78f6c2a9ddcfdce9d4ab13d18baf14c583f35cde40aa90d",
+  "respaldo_fuentes": [
+   "audio/lc_salpicadura_1.ogg"
+  ]
+ },
+ {
+  "clave": "cuerda_rompe",
+  "catalogo": "S",
+  "caso": "H07",
+  "eleccion": [
+   "t1",
+   "H07",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_cuerda_rompe.wav",
+  "sha256": "34277bf59835b11df08fec04a5a66b8390a80a8ed566473b6076f9c195f07561",
+  "duracion_s": 0.48,
+  "pico_dbfs": -26.54,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/cloth4.ogg",
+   "audio/fuentes/kenney_rpg-audio/Audio/creak1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "molino_eje",
+  "catalogo": "A",
+  "caso": "H08",
+  "eleccion": [
+   "t1",
+   "H08",
+   0
+  ],
+  "modo": "bucle",
+  "archivo": "sn_rev_molino_eje.wav",
+  "sha256": "a3c2f2b63447e200ed5d5f48dedb15e0db86a6e797050b12ded015db3a58f49e",
+  "duracion_s": 2.35,
+  "pico_dbfs": -33.19,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/Epic Stock Media - HD Game Materials/WOODFric_Wood Shaker Microphone Head Roll Table Alternate Grainy 05_ESM_HDGM.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "respaldo": "rev_molino_eje_respaldo.wav",
+  "respaldo_sha256": "d42868be24b1138967db0d5e46034ce623cc207b20b0c27f44a2bbf946b2b208",
+  "respaldo_fuentes": [
+   "audio/arrastre_piedra_loop.wav"
+  ]
+ },
+ {
+  "clave": "nexo_cambia",
+  "catalogo": "S",
+  "caso": "H09",
+  "eleccion": [
+   "t1",
+   "H09",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_nexo_cambia.wav",
+  "sha256": "72926bd507a417b810a77ee27232e4fff8da841c637acfe4c518079bca8fb685",
+  "duracion_s": 0.2,
+  "pico_dbfs": -49.75,
+  "fuentes": [
+   "audio/oga_descarga_chasquidos.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "nivel_agua_toca",
+  "catalogo": "S",
+  "caso": "H10",
+  "eleccion": [
+   "t1",
+   "H10",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_nivel_agua_toca.wav",
+  "sha256": "39968308cee753ee84ddbfff001ef9b1e9c26be998f2c9c866bb114b28ea78ab",
+  "duracion_s": 0.2,
+  "pico_dbfs": -27.04,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/metalLatch.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "tronco_cruje",
+  "catalogo": "S",
+  "caso": "H12",
+  "eleccion": [
+   "t1",
+   "H12",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_tronco_cruje.wav",
+  "sha256": "feb756c6221be58b01a2633f8277e60611ecbd4729ad03e84b8f51d84b40bcb3",
+  "duracion_s": 0.5,
+  "pico_dbfs": -27.83,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/creak3.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "tronco_agua",
+  "catalogo": "S",
+  "caso": "H12",
+  "eleccion": [
+   "t1",
+   "H12",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_tronco_agua.wav",
+  "sha256": "ea8d0cdb1e860f0bd6fc3334a45fbb12c79143e5e718fc106f04438109fd08d3",
+  "duracion_s": 0.5,
+  "pico_dbfs": -31.26,
+  "fuentes": [
+   "audio/lc_salpicadura_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false
+ },
+ {
+  "clave": "puente_raices_crece",
+  "catalogo": "S",
+  "caso": "H13",
+  "eleccion": [
+   "t1",
+   "H13",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_puente_raices_crece.wav",
+  "sha256": "337963924ef4d19e393e60885d10ba125ff43d30b528991179c72d76ea6770ab",
+  "duracion_s": 1.2,
+  "pico_dbfs": -25.95,
+  "fuentes": [
+   "audio/lc_raices_brotan_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "receptor_rearme",
+  "catalogo": "S",
+  "caso": "H14",
+  "eleccion": [
+   "t1",
+   "H14",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_receptor_rearme.wav",
+  "sha256": "e87236618d4553f1b4ea064fc293b4fd59b1307a068617fdd0d3589f4194b929",
+  "duracion_s": 0.22,
+  "pico_dbfs": -20.6,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookPlace2.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "panal_cae",
+  "catalogo": "S",
+  "caso": "H15",
+  "eleccion": [
+   "t1",
+   "H15",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_panal_cae.wav",
+  "sha256": "e1b4849f3ec3b444e427f68a0d30027d91e577598e28b2566ef3b66cc805ad5a",
+  "duracion_s": 0.42,
+  "pico_dbfs": -24.86,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/clothBelt.ogg",
+   "audio/fuentes/kenney_rpg-audio/Audio/dropLeather.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "nido_sacude",
+  "catalogo": "S",
+  "caso": "H16",
+  "eleccion": [
+   "t1",
+   "H16",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_nido_sacude.wav",
+  "sha256": "7e23bad54e8ab9fd332ac556a50970557a45be89212470d4fcb4ca83b5bc95a3",
+  "duracion_s": 0.35,
+  "pico_dbfs": -23.39,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/cloth1.ogg",
+   "audio/oga_paso_hojas_0.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "mamoa_losa",
+  "catalogo": "S",
+  "caso": "H17",
+  "eleccion": [
+   "t1",
+   "H17",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "rev_mamoa_losa.wav",
+  "sha256": "08fffd6fbfd559abcdec09403eef10ad02fc0d12bd35d03539d8acca40ec5f54",
+  "duracion_s": 0.35,
+  "pico_dbfs": -19.18,
+  "fuentes": [
+   "audio/kenney_golpe_piedra_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "respiradero_sopla",
+  "catalogo": "S",
+  "caso": "H18",
+  "eleccion": [
+   "t1",
+   "H18",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_respiradero_sopla.wav",
+  "sha256": "b689abd99df9b600e326e0dd33f08304c74353efe7ad266ab25cc6acb6a2af1f",
+  "duracion_s": 0.6,
+  "pico_dbfs": -38.54,
+  "fuentes": [
+   "audio/sn_viento_impacto_a.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_respiradero_sopla_respaldo.wav",
+  "respaldo_sha256": "2b5cfe7204ed849f4c0a56cb2ef2eefbcc9871264f931b86a56badcb4df12344",
+  "respaldo_fuentes": [
+   "audio/elem_viento.wav"
+  ]
+ },
+ {
+  "clave": "atril_presta",
+  "catalogo": "S",
+  "caso": "H19",
+  "eleccion": [
+   "t1",
+   "H19",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "rev_atril_presta.wav",
+  "sha256": "e5fec8361a96535b80ccb3878d90bde1323fe3d84f1901586e47c3dfe60aba3c",
+  "duracion_s": 0.4,
+  "pico_dbfs": -24.98,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/bookFlip2.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "recipiente_cae",
+  "catalogo": "S",
+  "caso": "R15",
+  "eleccion": [
+   "t2",
+   "R15",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "lc_rev_recipiente_cae.wav",
+  "sha256": "fd5dfd204a2382372f3c77aa894e0ec16dc0901e90bf5f86cd5fbcbba6f14004",
+  "duracion_s": 0.38,
+  "pico_dbfs": -18.9,
+  "fuentes": [
+   "audio/fuentes/kenney_rpg-audio/Audio/metalPot1.ogg",
+   "audio/lc_salpicadura_1.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": false,
+  "dif_con_escuchado": 0.14666,
+  "dif_largo_muestras": 0
+ },
+ {
+  "clave": "bolsa_registrar",
+  "catalogo": "S",
+  "caso": "R15",
+  "eleccion": [
+   "t2",
+   "R15",
+   1
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_bolsa_registrar.wav",
+  "sha256": "24585e2231c8caed444f63e7f36ba708a0229d9a30b6cace40635dc4bc73183d",
+  "duracion_s": 0.4,
+  "pico_dbfs": -15.86,
+  "fuentes": [
+   "C:/Users/pablo/Downloads/sonniss_gdc2026/Epic Stock Media - Fantasy Game 2 - Sound Kit for Enchanted Realms/CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide Light 02_ESM_FG2.wav"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 0.13283,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_bolsa_registrar_respaldo.wav",
+  "respaldo_sha256": "69a8bfbce5950cd75363fb37585242b4496e698ab361c2132c28d9e9e3112c11",
+  "respaldo_fuentes": [
+   "audio/kenney_bolsa_tela.ogg"
+  ]
+ },
+ {
+  "clave": "amb_cueva_espaciado",
+  "catalogo": "S",
+  "caso": "S22",
+  "eleccion": [
+   "t1",
+   "S22",
+   0
+  ],
+  "modo": "uno",
+  "archivo": "sn_rev_amb_cueva_espaciado.wav",
+  "sha256": "90be326ec652452f33c0ced920ce221f2abe1881201f061d57c8eb7e0a2ef752",
+  "duracion_s": 4.0,
+  "pico_dbfs": -31.67,
+  "fuentes": [
+   "audio/sn_amb_cueva_0.ogg"
+  ],
+  "extra_db": 0,
+  "sonniss": true,
+  "dif_con_escuchado": 3e-05,
+  "dif_largo_muestras": 0,
+  "respaldo": "rev_amb_cueva_espaciado_respaldo.wav",
+  "respaldo_sha256": "0df20afe37ec5e4436a1032a1d2399c8e24e8275f7c2decbb898802be643a801",
+  "respaldo_fuentes": [
+   "audio/amb_cueva_loop.wav"
+  ]
+ }
+]

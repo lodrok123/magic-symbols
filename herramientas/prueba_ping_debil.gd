@@ -20,6 +20,9 @@ func _escenario() -> void:
 	Repertoire.activate_all()
 	_vaciar_nivel()
 	Sfx.REGISTRAR = true
+	# 6/12 (revisión SFX R01, Pablo): en el juego la debilidad ya no suena con un ping aparte, sino con el impacto del elemento +3 dB
+	# (eso lo mide herramientas/prueba_sfx_revision_combate.gd). Esta prueba sigue midiendo la ruta del ping con su interruptor encendido.
+	Sensacion3D.PING_DEBIL_SEPARADO = true
 	# 13/11: desde el bloque E (1324d0a5, E2, 6/11) las reacciones fuertes (aturdido del rayo, prendido del fuego…) suenan un tintineo que REUTILIZA el sonido
 	# «ping_debil» con otro tono (`FeedbackReaccion3D.SONIDO`, pendiente de sonido propio). Esta prueba mide el ping de DEBILIDAD (tarea D): se apaga ese feedback.
 	var feedback_antes: bool = FeedbackReaccion3D.ACTIVO
@@ -157,7 +160,9 @@ func _caso_area() -> void:
 	_ok("4 cuatro golpes en %d ms (≤ 50)" % ms, ms <= 50)
 	_ok("4 cuatro peticiones de ping", int(Sensacion3D.cuenta["ping_debil"]) == p0 + 4, str(int(Sensacion3D.cuenta["ping_debil"]) - p0))
 	_ok("4 UN solo flash", int(Sensacion3D.cuenta["flash_debil"]) == f0 + 1, str(int(Sensacion3D.cuenta["flash_debil"]) - f0))
-	_ok("4 `Sfx` aplica su veda de 70 ms por nombre: los cuatro pings son UN sonido (%d)" % _veces("ping_debil"), _veces("ping_debil") == 1)
+	# 6/12: la veda de `Sfx` es por nombre Y emisor 3D («nombre|id»: dos proyectiles distintos pueden sonar a la vez), así que cuatro bichos suenan
+	# cuatro pings. Solo pasa con PING_DEBIL_SEPARADO (la ruta vieja); en el juego, R01 refuerza UN impacto.
+	_ok("4 `Sfx` aplica su veda por nombre y emisor: un ping por bicho (%d)" % _veces("ping_debil"), _veces("ping_debil") == 4)
 	await avanzar(2)
 	_ok("4 la capa se apagó", not _flash_visible())
 	# pasada la veda de 120 ms, otro débil vuelve a destellar

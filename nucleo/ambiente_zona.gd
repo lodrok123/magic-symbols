@@ -99,6 +99,7 @@ func paso(dt: float) -> void:
 			metas[tipo_actual] = 1.0
 	_mover_capas(metas, dt)
 	_paso_pajaros(dt, AMBIENTE_ACTIVO and tipo_actual == "bosque" and not CicloDia3D.es_noche())
+	_paso_cueva(dt, AMBIENTE_ACTIVO and tipo_actual == "cueva")
 
 
 ## Las capas que están sonando ahora (nivel > 0), con su nivel lineal (0-1). Las pruebas lo leen.
@@ -201,6 +202,48 @@ func _paso_pajaros(dt: float, toca: bool) -> void:
 	_pajaros.volume_db = Sfx.db_de(SONIDO_PAJAROS)
 	_pajaros.pitch_scale = 1.0 + randf_range(-v, v)
 	_pajaros.play()
+
+
+## 6/12 (revisión SFX, S22 A; Pablo: «para bioma cueva pero espaciado como los pájaros, si no suena estridente»): en la cueva, además del
+## bucle de siempre, suena de vez en cuando el aire de cueva elegido (`amb_cueva_espaciado`, 4 s), cada `INTERVALO_CUEVA` s al azar.
+## La sala (interior) no cambia. Con `CUEVA_ESPACIADA = false` no suena.
+static var CUEVA_ESPACIADA: bool = true
+static var INTERVALO_CUEVA: Vector2 = Vector2(6.0, 14.0)
+const SONIDO_CUEVA_ESPACIADO: String = "amb_cueva_espaciado"
+var cueva_disparados: int = 0                 ## veces que ha sonado (las pruebas)
+var _cueva_p: AudioStreamPlayer = null
+var _t_cueva: float = -1.0
+
+
+func _paso_cueva(dt: float, toca: bool) -> void:
+	if _t_cueva < 0.0:
+		_t_cueva = randf_range(INTERVALO_CUEVA.x, INTERVALO_CUEVA.y)
+	if not toca or not CUEVA_ESPACIADA:
+		if not AMBIENTE_ACTIVO and _cueva_p != null and is_instance_valid(_cueva_p) and _cueva_p.playing:
+			_cueva_p.stop()
+		_t_cueva = maxf(_t_cueva, 0.5)
+		return
+	_t_cueva -= dt
+	if _t_cueva > 0.0:
+		return
+	_t_cueva = randf_range(minf(INTERVALO_CUEVA.x, INTERVALO_CUEVA.y), maxf(INTERVALO_CUEVA.x, INTERVALO_CUEVA.y))
+	var cfg: Dictionary = Sfx.CATALOGO.get(SONIDO_CUEVA_ESPACIADO, {})
+	if cfg.is_empty():
+		return
+	cueva_disparados += 1
+	Sfx._anotar(SONIDO_CUEVA_ESPACIADO, Sfx.db_de(SONIDO_CUEVA_ESPACIADO), 1.0)
+	var flujo: AudioStream = load(Sfx.CARPETA + String(Sfx.archivos_de(cfg)[0])) as AudioStream
+	if flujo == null:
+		return
+	if _cueva_p == null or not is_instance_valid(_cueva_p):
+		_cueva_p = AudioStreamPlayer.new()
+		_cueva_p.name = "CuevaEspaciada"
+		_cueva_p.bus = Sfx3D.BUS_MUNDO
+		_cueva_p.process_mode = Node.PROCESS_MODE_ALWAYS
+		add_child(_cueva_p)
+	_cueva_p.stream = flujo
+	_cueva_p.volume_db = Sfx.db_de(SONIDO_CUEVA_ESPACIADO)
+	_cueva_p.play()
 
 
 func _sorteo_pajaro() -> float:

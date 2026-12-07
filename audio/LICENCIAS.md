@@ -240,6 +240,8 @@ bajo el pico, tope de duración por sonido) y el volumen se iguala al del archiv
 
 | archivo en audio/ | entrada del catálogo | pista original |
 |---|---|---|
+| `lc_aviso_solo_rodar.wav` (6/12, revisión SFX P11 A, escuchado por Pablo) | Sfx `aviso_solo_rodar` | `Dark Spell Pack/dark_spell_cast_energy_riser_01.ogg` (tono ×0,7, 0,38 s, −27 dB, mono) |
+| `lc_aviso_ventana.wav` (6/12, revisión SFX P12 B, escuchado por Pablo) | Sfx `aviso_ventana` | `Wind Spell Pack/wind_spell_cast_air_short_whoosh_01.ogg` (tono ×1,12, 0,14 s, −29 dB, mono) |
 | `lc_fuego_0.ogg` | Sfx `fuego` | `fire_spell_fireball_burst_warm_01.ogg` |
 | `lc_fuego_1.ogg` | Sfx `fuego` | `fire_spell_fireball_burst_warm_02.ogg` |
 | `lc_fuego_2.ogg` | Sfx `fuego` | `fire_spell_fireball_burst_warm_03.ogg` |
@@ -413,3 +415,100 @@ Vistos y NO bajados (CC-BY 4.0, exigen acreditar; decide Pablo): «Magic Spell S
 carga/lanzar/vuelo; 1,5 GB), «Reading & Writing Sound Pack» de The Soundrack (266: libros, páginas, lápiz), «Free Monster Sounds»
 de Coucassi (8 criaturas con aparecer/ataque/daño/muerte/pasos; trae limo y orco). De pago: «Monster Vocalizations» de Morphonaut
 (CC0, 2 $, el único con goblin, gólem y goo). Los bundles GDC de Sonniss anteriores (2015–2024, 9–48 GB cada uno; gratis, sin atribución, sin redistribuir) siguen sin bajar; el de 2026 sí (arriba).
+
+
+## Revisión SFX del 6/12/2026: sonidos elegidos por Pablo, integrados (`rev_*`, `lc_rev_*`, `sn_rev_*`)
+
+Renderizados con `audio/integrar_revision_sfx_2026_12_06.py` (Blender) a partir de las recetas exactas de la revisión
+(output/revision_sfx_2026-12-06/**: recorte, tono, filtro y nivel); huellas y fuentes completas en `audio/integracion_revision_sfx_2026-12-06.json`.
+Licencia según la fuente: **`sn_rev_*` = Sonniss GDC (no se pueden distribuir sueltos: fuera de git por `.gitignore`)**, cada uno con un
+`rev_*_respaldo.wav` sin Sonniss; **`lc_rev_*` = Magic Spell Full Pack de Leonardo Calvo (CC BY 4.0, citar en créditos)**;
+`rev_*` = Kenney (CC0), OpenGameArt (CC0: `oga_*`), recortes Kenney ya documentados (`escudo_madera_golpe_*`, `arrastre_piedra_loop.wav`),
+síntesis propia (`burbuja_rotura_sutil.wav` y los anteriores de cada clave en los respaldos). **Ojo:** `rev_llenado.wav` sale de
+`agua_flujo_referencia_loop.wav` (vídeo de Pablo, autor y licencia sin identificar, ver arriba): antes de publicar el juego hay que aclararlo o cambiarlo.
+Para regenerarlos en otra máquina hacen falta los packs en `C:\Users\pablo\Downloads\sonniss_gdc2026` y `...\magic_spell_pack_48k`.
+
+| archivo | clave (caso) | fuentes |
+|---|---|---|
+| `rev_sello_ok.wav` | sello_ok (S02) | bookPlace1.ogg |
+| `rev_sello_no.wav` | sello_no (S03) | bookFlip2.ogg |
+| `rev_logro_pista.wav` | logro_pista (S14) | bookPlace1.ogg |
+| `rev_pira_muerte.wav` | pira_muerte (S16) | oga_fuego_crepita_loop.wav |
+| `rev_golpe_mundo.wav` | golpe_mundo (S20) | escudo_madera_golpe_0.wav |
+| `sn_rev_sala_limpia.wav` | sala_limpia (T01) | R07_03.wav |
+| `rev_sala_limpia_respaldo.wav` | respaldo de sala_limpia | sala_limpia.wav |
+| `sn_rev_mision_completada.wav` | mision_completada (R08) | Cofetti Whoosh Pluck Spill.wav |
+| `rev_mision_completada_respaldo.wav` | respaldo de mision_completada | mision_completada.wav |
+| `rev_llenado.wav` | llenado (T02) | R10_02.wav |
+| `sn_rev_logro_brillo.wav` | logro_brillo (T03) | Interface Plucks Happy.wav |
+| `rev_logro_brillo_respaldo.wav` | respaldo de logro_brillo | logro_brillo.wav |
+| `rev_vagoneta_chirrido.wav` | vagoneta_chirrido (R14) | creak3.ogg |
+| `rev_prender.wav` | prender (N01) | oga_fuego_crepita_loop.wav |
+| `rev_derretido.wav` | derretido (N03) | oga_agua_corriendo_loop.ogg |
+| `rev_mecha.wav` | mecha (N04) | oga_fuego_crepita_loop.wav |
+| `rev_brasero_linde_resuelto.wav` | brasero_linde_resuelto (N14) | bookPlace2.ogg, metalLatch.ogg |
+| `rev_objetivo_cumplido.wav` | objetivo_cumplido (P08) | bookPlace1.ogg |
+| `sn_rev_placa_hunde.wav` | placa_hunde (R12) | MECHLtch_Click Deep Mechanism Latch Button Nearfield Thunk 02_ESM_HDLM.wav |
+| `rev_placa_hunde_respaldo.wav` | respaldo de placa_hunde | placa_hunde.wav |
+| `rev_compuerta_baja.wav` | compuerta_baja (S10) | arrastre_piedra_loop.wav |
+| `rev_mecanismo_asienta.wav` | mecanismo_asienta (R12) | bookPlace2.ogg |
+| `rev_compuerta_tope.wav` | compuerta_tope (S10) | kenney_golpe_piedra_0.ogg |
+| `sn_rev_aviso_arma.wav` | aviso_arma (R03) | WOODFric_Wood Shaker Microphone Head Roll Table Alternate Grainy 05_ESM_HDGM.wav |
+| `rev_aviso_arma_respaldo.wav` | respaldo de aviso_arma | aviso_ataque.wav |
+| `sn_rev_aviso_arco.wav` | aviso_arco (R04) | sn_arco_carga_0.ogg |
+| `rev_aviso_arco_respaldo.wav` | respaldo de aviso_arco | arco.wav |
+| `lc_rev_aviso_naturaleza.wav` | aviso_naturaleza (R05) | lc_raices_brotan_1.ogg |
+| `rev_aviso_rayo.wav` | aviso_rayo (R05) | oga_descarga_chasquidos.wav |
+| `lc_rev_esquiva_perfecta.wav` | esquiva_perfecta (R02) | wind_spell_cast_air_short_whoosh_01.ogg |
+| `lc_rev_chaman_barrera.wav` | chaman_barrera (S06) | lc_raices_brotan_1.ogg |
+| `sn_rev_veneno_flecha_sale.wav` | veneno_flecha_sale (N11) | lc_viento_0.ogg, sn_limo_golpe_0.ogg |
+| `rev_veneno_flecha_sale_respaldo.wav` | respaldo de veneno_flecha_sale | lc_viento_0.ogg |
+| `sn_rev_chaman_cura.wav` | chaman_cura (N12) | sn_sintetizar_0.ogg |
+| `rev_chaman_cura_respaldo.wav` | respaldo de chaman_cura | escudo_golpe.wav |
+| `lc_rev_guardia_sube.wav` | guardia_sube (P01) | dark_spell_cast_force_energy_field_01.ogg |
+| `lc_rev_guardia_baja.wav` | guardia_baja (P01) | dark_spell_cast_energy_wave_03.ogg |
+| `lc_rev_guardia_perfecta.wav` | guardia_perfecta (P03) | dark_spell_cast_force_energy_field_02.ogg, wind_spell_cast_air_short_whoosh_01.ogg |
+| `lc_rev_guardia_rota.wav` | guardia_rota (P04) | burbuja_rotura_sutil.wav, wind_spell_cast_air_short_whoosh_01.ogg |
+| `lc_rev_infusion_fin.wav` | infusion_fin (P05) | Holy_spell_heal_dust_cast_evolving_01.ogg |
+| `sn_rev_veneno_entra.wav` | veneno_entra (P06) | sn_hundido_burbujas_0.ogg |
+| `rev_veneno_entra_respaldo.wav` | respaldo de veneno_entra | hundido_burbujas.wav |
+| `rev_veneno_lavado.wav` | veneno_lavado (P07) | oga_agua_corriendo_loop.ogg |
+| `sn_rev_nivel_completado.wav` | nivel_completado (P09) | UIMisc_Kalimba 3 Up_CB Sounddesign_APPlicable Sounds.wav, bookPlace3.ogg |
+| `rev_nivel_completado_respaldo.wav` | respaldo de nivel_completado | bookPlace3.ogg, logro_fanfarria.wav |
+| `rev_coger_agarre.wav` | coger_agarre (N07) | clothBelt.ogg |
+| `rev_coger_apoyo.wav` | coger_apoyo (N07) | escudo_madera_golpe_0.wav |
+| `rev_losas_suben.wav` | losas_suben (N09) | arrastre_piedra_loop.wav |
+| `rev_losas_asientan.wav` | losas_asientan (N09) | kenney_golpe_piedra_1.ogg |
+| `lc_rev_flotador_entra.wav` | flotador_entra (N10) | lc_salpicadura_1.ogg |
+| `rev_pinchos_aviso.wav` | pinchos_aviso (H01) | metalLatch.ogg |
+| `rev_pinchos_salida.wav` | pinchos_salida (H01) | knifeSlice.ogg |
+| `rev_prensa_baja.wav` | prensa_baja (H02) | arrastre_piedra_loop.wav |
+| `rev_prensa_golpe.wav` | prensa_golpe (H02) | kenney_golpe_piedra_1.ogg |
+| `sn_rev_mazo_inicia.wav` | mazo_inicia (H03) | METLMisc_Metal, Slow Whoosh, Rattle, Pass By x4 01_344 Audio_Elemental Palette Designed Vol 1.wav |
+| `rev_mazo_inicia_respaldo.wav` | respaldo de mazo_inicia | knifeSlice2.ogg |
+| `rev_roca_rueda.wav` | roca_rueda (H04) | arrastre_piedra_loop.wav |
+| `rev_roca_choca.wav` | roca_choca (H04) | kenney_golpe_piedra_0.ogg |
+| `lc_rev_balsa_flota.wav` | balsa_flota (H05) | lc_salpicadura_1.ogg |
+| `rev_balsa_atraca.wav` | balsa_atraca (H05) | escudo_madera_golpe_0.wav |
+| `sn_rev_tinaja_rompe.wav` | tinaja_rompe (H06) | GLASMvmt_Whoosh Glass Crystal Fragments Sharp Shards Dry 05_ESM_EMWI.wav, lc_salpicadura_1.ogg |
+| `rev_tinaja_rompe_respaldo.wav` | respaldo de tinaja_rompe | lc_salpicadura_1.ogg |
+| `rev_cuerda_rompe.wav` | cuerda_rompe (H07) | cloth4.ogg, creak1.ogg |
+| `sn_rev_molino_eje.wav` | molino_eje (H08) | WOODFric_Wood Shaker Microphone Head Roll Table Alternate Grainy 05_ESM_HDGM.wav |
+| `rev_molino_eje_respaldo.wav` | respaldo de molino_eje | arrastre_piedra_loop.wav |
+| `rev_nexo_cambia.wav` | nexo_cambia (H09) | oga_descarga_chasquidos.wav |
+| `rev_nivel_agua_toca.wav` | nivel_agua_toca (H10) | metalLatch.ogg |
+| `rev_tronco_cruje.wav` | tronco_cruje (H12) | creak3.ogg |
+| `lc_rev_tronco_agua.wav` | tronco_agua (H12) | lc_salpicadura_1.ogg |
+| `lc_rev_puente_raices_crece.wav` | puente_raices_crece (H13) | lc_raices_brotan_1.ogg |
+| `rev_receptor_rearme.wav` | receptor_rearme (H14) | bookPlace2.ogg |
+| `rev_panal_cae.wav` | panal_cae (H15) | clothBelt.ogg, dropLeather.ogg |
+| `rev_nido_sacude.wav` | nido_sacude (H16) | cloth1.ogg, oga_paso_hojas_0.ogg |
+| `rev_mamoa_losa.wav` | mamoa_losa (H17) | kenney_golpe_piedra_1.ogg |
+| `sn_rev_respiradero_sopla.wav` | respiradero_sopla (H18) | sn_viento_impacto_a.wav |
+| `rev_respiradero_sopla_respaldo.wav` | respaldo de respiradero_sopla | elem_viento.wav |
+| `rev_atril_presta.wav` | atril_presta (H19) | bookFlip2.ogg |
+| `lc_rev_recipiente_cae.wav` | recipiente_cae (R15) | lc_salpicadura_1.ogg, metalPot1.ogg |
+| `sn_rev_bolsa_registrar.wav` | bolsa_registrar (R15) | CLOTHFlp_Action Inventory Open Flip Cloth Canvas Bag Slide Light 02_ESM_FG2.wav |
+| `rev_bolsa_registrar_respaldo.wav` | respaldo de bolsa_registrar | kenney_bolsa_tela.ogg |
+| `sn_rev_amb_cueva_espaciado.wav` | amb_cueva_espaciado (S22) | sn_amb_cueva_0.ogg |
+| `rev_amb_cueva_espaciado_respaldo.wav` | respaldo de amb_cueva_espaciado | amb_cueva_loop.wav |

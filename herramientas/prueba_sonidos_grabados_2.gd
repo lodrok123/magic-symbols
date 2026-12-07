@@ -59,7 +59,9 @@ func _catalogo() -> void:
 			continue
 		var f: Array = cfg["f"]
 		var fs: Array = cfg["f_sint"]
-		_ok("1 «%s»: lo grabado no es lo sintetizado" % n, f != fs)
+		# 7/12: las validadas por Pablo (25/11) pueden usar el mismo archivo en los dos modos (no_puedes_ui: «síntesis sutil también sin grabados»).
+		var validada: bool = bool(cfg.get("validado", false))
+		_ok("1 «%s»: lo grabado no es lo sintetizado (o es una elección validada)" % n, f != fs or validada)
 		var largo: float = 0.0
 		var malos: Array = []
 		for a in f + fs:
@@ -70,7 +72,7 @@ func _catalogo() -> void:
 		_ok("1 «%s»: %d + %d archivos cargan y duran < 3 s" % [n, f.size(), fs.size()], malos.is_empty(), "máx %.2f s %s" % [largo, str(malos)])
 		for a in f:
 			var pref: bool = String(a).begins_with("kenney_") or String(a).begins_with("oga_") or String(a).begins_with("fs_")
-			if not pref:
+			if not pref and not validada:
 				_ok("1 «%s»: %s lleva prefijo de procedencia" % [n, a], false)
 	# Con GRABADOS = true suenan los grabados (play_ui registra el nombre y elige de «f»).
 	_ok("1 los de Sfx3D que no se sustituyen siguen igual (goblin_grito sin f_sint)", not Sfx3D.CATALOGO["goblin_grito"].has("f_sint"))
@@ -81,7 +83,9 @@ func _nuevos() -> void:
 	for n in ["paso_goblin", "paso_golem"]:
 		var cfg: Dictionary = Sfx3D.CATALOGO.get(n, {})
 		var nf: int = (cfg.get("f", []) as Array).size()
-		_ok("2 «%s» está en Sfx3D con 3-4 variantes" % n, nf >= 3 and nf <= 4, "%d" % nf)
+		# 7/12: el 25/11 Pablo validó UNA variante (paso_goblin: «variante 1 aprobada»); sin validar, 3-4.
+		var min_var: int = 1 if bool(cfg.get("validado", false)) else 3
+		_ok("2 «%s» está en Sfx3D con %d-4 variantes" % [n, min_var], nf >= min_var and nf <= 4, "%d" % nf)
 		var todos: bool = nf > 0
 		for a in cfg.get("f", []):
 			todos = todos and _duracion(String(a)) > 0.0 and _duracion(String(a)) < 3.0
@@ -91,14 +95,20 @@ func _nuevos() -> void:
 	var amb: Dictionary = Sfx3D.AMBIENTES.get("gato_ronroneo", {})
 	var bucle: AudioStream = Sfx3D.bucle("gato_ronroneo")
 	_ok("2 gato_ronroneo es un ambiente de Sfx3D que sale en bucle", not amb.is_empty() and bucle is AudioStreamWAV and (bucle as AudioStreamWAV).loop_mode == AudioStreamWAV.LOOP_FORWARD, str(amb.get("f", "")))
-	_ok("2 gato_maullido: las 3 grabaciones de OGA", (Sfx3D.CATALOGO["gato_maullido"]["f"] as Array).size() == 3 and String((Sfx3D.CATALOGO["gato_maullido"]["f"] as Array)[0]).begins_with("oga_gato"))
+	# 7/12: validado con una sola grabación (la 3.ª de OGA); sin validar eran las 3.
+	var gm: Dictionary = Sfx3D.CATALOGO["gato_maullido"]
+	var n_gm: int = (gm["f"] as Array).size()
+	_ok("2 gato_maullido: grabaciones de OGA (3, o las validadas)", (n_gm == 3 or (bool(gm.get("validado", false)) and n_gm >= 1)) and String((gm["f"] as Array)[0]).begins_with("oga_gato"), str(gm["f"]))
 	for n in ["pluma_bucle", "paginas_bucle"]:
 		var cfg: Dictionary = Sfx.CATALOGO.get(n, {})
 		var f0: String = String((cfg.get("f", [""]) as Array)[0])
 		var flujo: AudioStream = Sfx.flujo_en_bucle(n)
-		_ok("2 «%s» apunta a un fs_ y sale en bucle" % n, f0.begins_with("fs_") and flujo != null and bool(flujo.get("loop")), "%s %s" % [f0, str(flujo)])
+		# 7/12: paginas_bucle es ahora un WAV validado (bucle por loop_mode), no el mp3 (propiedad «loop»).
+		var en_bucle: bool = flujo != null and ((flujo is AudioStreamWAV and (flujo as AudioStreamWAV).loop_mode != AudioStreamWAV.LOOP_DISABLED) or (not (flujo is AudioStreamWAV) and bool(flujo.get("loop"))))
+		_ok("2 «%s» apunta a un fs_ y sale en bucle" % n, f0.begins_with("fs_") and en_bucle, "%s %s" % [f0, str(flujo)])
 	_ok("2 el mp3 de Freesound se importó como AudioStreamMP3 y carga", load(Sfx.CARPETA + "fs_paginas_bucle.mp3") is AudioStreamMP3 and load(Sfx.CARPETA + "fs_pluma_pergamino.mp3") is AudioStreamMP3)
-	_ok("2 no_puedes (del mundo) no cambia", Sfx.CATALOGO["no_puedes"]["f"] == ["no_puedes.wav"] and not Sfx.CATALOGO["no_puedes"].has("f_sint"))
+	# 7/12: el 25/11 Pablo aprobó la opción C también en el mundo («muy sutil»): no_puedes usa ui_rechazo_sutil.wav, validado y sin «f_sint».
+	_ok("2 no_puedes (del mundo): la opción C validada, sin «f_sint»", Sfx.CATALOGO["no_puedes"]["f"] == ["ui_rechazo_sutil.wav"] and bool(Sfx.CATALOGO["no_puedes"].get("validado", false)) and not Sfx.CATALOGO["no_puedes"].has("f_sint"), str(Sfx.CATALOGO["no_puedes"]["f"]))
 	var restos: Array = []
 	for fich in DirAccess.get_files_at("res://presentacion/ui"):
 		if String(fich).ends_with(".gd"):
@@ -115,14 +125,23 @@ func _nuevos() -> void:
 ## 3 · El interruptor.
 func _interruptor() -> void:
 	Sfx.GRABADOS = false
+	# 7/12: las validadas por Pablo no dependen de este conmutador viejo (`Sfx.archivos_de`: «las decisiones de Pablo no dependen de conmutadores
+	# antiguos de comparación»): suenan siempre su elección. Solo las no validadas vuelven a «f_sint».
 	var mal: Array = []
-	for n in SUSTITUIDAS_SFX:
-		if Sfx.archivos_de(Sfx.CATALOGO[n]) != Sfx.CATALOGO[n]["f_sint"]:
-			mal.append(n)
-	for n in SUSTITUIDAS_3D:
-		if Sfx.archivos_de(Sfx3D.CATALOGO[n]) != Sfx3D.CATALOGO[n]["f_sint"]:
-			mal.append(n)
-	_ok("3 GRABADOS = false: todas las sustituidas devuelven «f_sint»", mal.is_empty(), str(mal))
+	for par in SUSTITUIDAS_SFX.map(func(n): return [n, Sfx.CATALOGO[n]]) + SUSTITUIDAS_3D.map(func(n): return [n, Sfx3D.CATALOGO[n]]):
+		var cfg: Dictionary = par[1]
+		var espera: Array = cfg["f_sint"]
+		if bool(cfg.get("validado", false)):
+			espera = Sfx.archivos_de(cfg)          # la elegida, con el conmutador que sea
+			Sfx.GRABADOS = true
+			var con_grabados: Array = Sfx.archivos_de(cfg)
+			Sfx.GRABADOS = false
+			if espera != con_grabados:
+				mal.append(String(par[0]) + " (validada y cambia)")
+			continue
+		if Sfx.archivos_de(cfg) != espera:
+			mal.append(par[0])
+	_ok("3 GRABADOS = false: las sustituidas sin validar devuelven «f_sint»; las validadas no cambian", mal.is_empty(), str(mal))
 	# Y de verdad al sonar: el reproductor que crea play_ui/Sfx3D usa el sintetizado.
 	var c: Dictionary = Sfx.CATALOGO["moneda"]
 	_ok("3 GRABADOS = false: «moneda» → moneda.wav", Sfx.archivos_de(c) == ["moneda.wav"])
@@ -272,6 +291,9 @@ func _gato() -> void:
 
 ## 5 · La pluma.
 func _pluma() -> void:
+	# 7/12: la sala lleva el libro avanzado (dos zonas de dibujo, sin «círculo»): aquí se prueba la pluma, no las zonas, así que el libro de siempre.
+	var libro_antes: String = Repertoire.libro
+	Repertoire.libro = ""
 	Sfx.vaciar_registro()
 	var libro: Control = load("res://presentacion/ui/spellbook.gd").new()
 	root.add_child(libro)
@@ -328,19 +350,21 @@ func _pluma() -> void:
 	libro.call("_actualizar_pluma", dt)
 	_ok("5 un trazo cancelado sin soltar también calla la pluma", libro.get("_pluma") == null)
 	libro.queue_free()
+	Repertoire.libro = libro_antes
 
 
 ## 6 · Impacto por elemento.
 func _impacto_elemento() -> void:
 	lanzador.sonidos_fase.clear()
+	# 7/12: «fuego_impacto» existe desde el 30/11 (aprobado). Para probar el derivado se quita un momento y se repone al final.
+	var cat: Dictionary = Sfx.CATALOGO
+	var escribible: bool = not cat.is_read_only()
+	var fuego_aprobado: Variant = cat.get("fuego_impacto") if escribible else null
+	if escribible:
+		cat.erase("fuego_impacto")
 	lanzador._sonar_fase_v2("impacto", "fuego", "x_mano", Vector3.ZERO)
 	var antes: String = String((lanzador.sonidos_fase.back() as Dictionary)["suena"])
 	_ok("6 sin «fuego_impacto» suena el derivado de siempre (x_mano_impacto)", antes == "x_mano_impacto", antes)
-	# Una entrada falsa «en caliente». El catálogo es const: si no deja escribir, se prueba con una copia (ver el aviso).
-	var cat: Dictionary = Sfx.CATALOGO
-	var escribible: bool = true
-	if cat.is_read_only():
-		escribible = false
 	if escribible:
 		cat["fuego_impacto"] = {"f": ["kenney_golpe_piedra_0.ogg"], "db": -9.0, "tono": 0.05}
 		lanzador._sonar_fase_v2("impacto", "fuego", "x_mano", Vector3.ZERO)
@@ -358,6 +382,8 @@ func _impacto_elemento() -> void:
 		lanzador._sonar_fase_v2("carga", "fuego")
 		_ok("6 la fase «carga» no se ve afectada", String((lanzador.sonidos_fase.back() as Dictionary)["suena"]) == "fuego_carga")
 		cat.erase("fuego_impacto")
+		if fuego_aprobado != null:
+			cat["fuego_impacto"] = fuego_aprobado
 	else:
 		_ok("6 el catálogo (const) es de solo lectura: no se puede añadir en caliente", false, "hay que hacerlo static var")
 

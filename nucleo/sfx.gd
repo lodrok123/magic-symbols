@@ -51,7 +51,7 @@ static var CATALOGO: Dictionary = {
 	"prueba_aviso_goblin": {"f_sn": ["sn_aviso_goblin_respiro.wav"], "f": ["aviso_natural_respaldo.wav"], "db": 0.0, "tono": 0.0},
 	"prueba_aviso_golem": {"f": ["aviso_golem_roce.wav"], "db": 0.0, "tono": 0.0},
 	"prueba_aviso_limo": {"f_sn": ["sn_aviso_limo_compresion.wav"], "f": ["aviso_natural_respaldo.wav"], "db": 0.0, "tono": 0.0},
-	"elemental_aviso": {"validado": true, "f": ["elemental_aviso.wav"], "db": 0.0, "tono": 0.0},
+	"elemental_aviso": {"validado": true, "f": ["elemental_aviso.wav"], "db": 23.0, "tono": 0.0},   # 7/12 (Pablo, láminas de escucha): +23.0 dB
 	"elemental_aturdido": {"validado": true, "f": ["elemental_aturdido.wav"], "db": 0.0, "tono": 0.0},
 	# 1/12: los derivados tienen nivel y tono aplicados al PCM aprobado.
 	"elemental_arde": {"validado": true, "f": ["oga_fuego_crepita_loop.wav"], "db": -20.0, "tono": 0.0},
@@ -75,7 +75,7 @@ static var CATALOGO: Dictionary = {
 	"tiempo":  {"f": ["elem_tiempo.wav"],  "db": -10.0, "tono": 0.05},
 
 	# --- Magia del mundo (sintetizados).
-	"prender":  {"f": ["prender.wav"],  "db": -9.0,  "tono": 0.12},
+	"prender": {"validado": true, "f": ["rev_prender.wav"], "db": 0.0, "tono": 0.12},   # 6/12 revisión SFX N01
 	"congelar": {"validado": true, "f": ["oga_congelar_1.wav"], "db": -6.0, "tono": 0.06},   # 25/11: variante 2 aprobada en el comentario de Pablo
 	"chispa":   {"f": ["chispa.wav"],   "db": -12.0, "tono": 0.14},
 	"derrumbe": {"f": ["derrumbe.wav"], "f_sn": ["sn_derrumbe_0.ogg"], "db": -7.0,  "tono": 0.10},
@@ -113,7 +113,7 @@ static var CATALOGO: Dictionary = {
 	# 2/11 (tarea R): la pluma que suena MIENTRAS se arrastra el trazo (bucle; volumen por velocidad: `Spellbook`), y las hojas pasando para la animación de página (tarea L; sin uso aún).
 	"pluma_bucle":   {"f": ["fs_pluma_pergamino.mp3"], "db": -30.0, "tono": 0.0},
 	"paginas_bucle": {"validado": true, "f": ["fs_paginas_50_55_loop.wav"], "db": -16.0, "tono": 0.0},
-	"sello_ok": {"f": ["sello_ok.wav"], "db": -11.0, "tono": 0.03},
+	"sello_ok": {"validado": true, "f": ["rev_sello_ok.wav"], "db": 0.0, "tono": 0.03},   # 6/12 revisión SFX S02
 	# 25/11 (Pablo): escritura + carga del elemento; se conserva la clave como alias
 	# para las llamadas existentes. Ya no selecciona los siete conjuros rechazados.
 	"conjuro_arcano": {"validado": true, "f": ["fs_conjuro_escritura_0.wav", "fs_conjuro_escritura_1.wav", "fs_conjuro_escritura_2.wav"], "db": -13.0, "tono": 0.02},
@@ -127,19 +127,21 @@ static var CATALOGO: Dictionary = {
 	"amb_grillos": {"f": ["amb_grillos_loop.wav"], "f_sn": ["sn_amb_grillos_0.ogg"], "db": -18.0, "tono": 0.0},
 	"amb_pajaros": {"f": ["amb_pajaros_0.wav", "amb_pajaros_1.wav", "amb_pajaros_2.wav"], "db": -18.0, "tono": 0.06},
 	"pulso_resonante": {"f": ["pulso_resonante.wav"], "db": -10.0, "tono": 0.02},      # 26/10: sonido propio del pulso (audio/gen_sfx_pulso.py); lo usan Pulso3D y todo lo que responde
-	"sello_no": {"f": ["sello_no.wav"], "db": -12.0, "tono": 0.03},
+	"sello_no": {"validado": true, "f": ["rev_sello_no.wav"], "db": 0.0, "tono": 0.03},   # 6/12 revisión SFX S03
 
 	# --- Piezas de puzle (16/10, Pipeline; audio/gen_sfx_puzles.py). Las llama PiezaPuzle3D al cambiar de estado; el Juego puede llamarlas
 	# también con Sfx.play(nodo, "nombre"). «llenado» se toca con `Sfx.llenado(nodo, nivel)` para que el tono suba con el agua.
 	"boton_clic":        {"f": ["boton_clic.wav"], "f_sn": ["sn_boton_clic_0.ogg"],        "db": -8.0,  "tono": 0.05},
-	"placa_hunde":       {"f": ["placa_hunde.wav"],       "db": -7.0,  "tono": 0.06},
-	"compuerta_baja":    {"f": ["compuerta_baja.wav"],    "db": -7.0,  "tono": 0.05},
+	"placa_hunde": {"validado": true, "f_sn": ["sn_rev_placa_hunde.wav"], "f": ["rev_placa_hunde_respaldo.wav"], "db": 0.0, "tono": 0.06},   # 6/12 revisión SFX R12
+	"compuerta_baja": {"validado": true, "f": ["rev_compuerta_baja.wav"], "db": 0.0, "tono": 0.05},   # 6/12 revisión SFX S10
+	# 6/12: S10 eligió la piedra que desliza solo para puertas de PIEDRA; las de madera y reja conservan el sonido de antes con su nivel de antes.
+	"compuerta_madera": {"f": ["compuerta_baja.wav"], "db": -7.0, "tono": 0.05},
 	"hielo_quiebra":     {"validado": true, "f": ["hielo_quiebra.wav"], "f_sn": ["sn_hielo_quiebra_0.ogg"], "db": -9.0, "tono": 0.08},   # 25/11: variante 1 aprobada
-	"mecha":             {"f": ["mecha.wav"],             "db": -11.0, "tono": 0.04},
+	"mecha": {"validado": true, "f": ["rev_mecha.wav"], "db": 0.0, "tono": 0.04},   # 6/12 revisión SFX N04
 	"explosion":         {"validado": true, "f": ["explosion.wav"], "f_sn": ["sn_explosion_0.ogg"], "db": -6.0,  "tono": 0.06},
 	"rueda_chirria":     {"f": ["rueda_chirria.wav"],     "db": -13.0, "tono": 0.1},
 	"zumbido_electrico": {"f": ["zumbido_electrico.wav"], "f_sn": ["sn_zumbido_electrico_0.ogg"], "db": -12.0, "tono": 0.03},
-	"llenado":           {"f": ["llenado.wav"],           "db": -10.0, "tono": 0.0},
+	"llenado": {"validado": true, "f": ["rev_llenado.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX T02; T02 A; ya no sube de tono con el nivel (Sfx.llenado)
 
 	# --- Fases del conjuro V2 (18/10, Pipeline; audio/gen_sfx_hechizos.py, diario 160/162). Las llama Lanzador3D._sonar_fase_v2: «<elemento>_carga» al
 	# empezar el conjuro, y «<nombre derivado>_impacto» (x_mano · alto · abajo) al materializarse el volumen. «<elemento>_disparo» no lleva sonido
@@ -184,7 +186,7 @@ static var CATALOGO: Dictionary = {
 	"moneda":           {"f": ["kenney_monedas_0.ogg", "kenney_monedas_1.ogg"], "f_sn": ["sn_moneda_0.ogg", "sn_moneda_1.ogg"], "f_sint": ["moneda.wav"], "db": -14.0, "tono": 0.08},
 	# 29/10 (gamefeel lote 3): la capa de combate (en bucle; la pone Sensacion3D.DirectorSensacion con su propio volumen) y el remate al limpiar la sala.
 	"combate_loop":     {"f": ["combate_loop.wav"],     "db": -17.0, "tono": 0.0},
-	"sala_limpia":      {"f": ["sala_limpia.wav"],      "db": -9.0,  "tono": 0.0},
+	"sala_limpia": {"validado": true, "f_sn": ["sn_rev_sala_limpia.wav"], "f": ["rev_sala_limpia_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX T01
 	# 29/10 (gamefeel lote 4, Juego; audio/gen_sfx_sensacion.py). El cuerpo que encaja un golpe (`Combate3D.snd_golpe` por familia), la jugadora que lo encaja, el latido
 	# de la vida baja (bucle, `Sensacion3D.DirectorSensacion`), la voltereta, el clic de «ya puedes otra vez», el proyectil contra el mundo y el aro de carga (bucle).
 	# (golpe_carne, golpe_piedra, limo_golpe y limo_muere están en Sfx3D.CATALOGO: son del cuerpo del enemigo y llevan distancia, como su grito.)
@@ -192,19 +194,19 @@ static var CATALOGO: Dictionary = {
 	"latido":           {"f": ["latido.wav"],           "db": -8.0,  "tono": 0.0},
 	"voltereta":        {"validado": true, "f": ["voltereta.wav"], "f_sn": ["sn_voltereta_1.ogg"], "db": -17.0, "tono": 0.0},   # 25/11: variante 2, 3 dB más discreta
 	"recarga_lista":    {"validado": true, "f": ["recarga_lista.wav"], "f_sn": ["sn_recarga_lista_0.ogg"],    "db": -24.0, "tono": 0.03},   # 25/11: aviso muy sutil, 8 dB menos
-	"golpe_mundo":      {"f": ["golpe_mundo.wav"],      "db": -11.0, "tono": 0.10},
+	"golpe_mundo": {"validado": true, "f": ["rev_golpe_mundo.wav"], "db": 0.0, "tono": 0.1},   # 6/12 revisión SFX S20
 	"carga_bucle":      {"f": ["carga_bucle.wav"], "f_sn": ["sn_carga_bucle_0.ogg"],      "db": -18.0, "tono": 0.0},
 	"secado":           {"f": ["secado.wav"],           "db": -13.0, "tono": 0.08},
-	"derretido":        {"f": ["derretido.wav"],        "db": -11.0, "tono": 0.08},
+	"derretido": {"validado": true, "f": ["rev_derretido.wav"], "db": 0.0, "tono": 0.08},   # 6/12 revisión SFX N03
 
 	# --- Respuesta positiva al jugador (21/10, Juego; audio/gen_sfx_logros.py; PLAN_EOW_VISUAL §4). Los elige `Logros3D.TABLA` por el nombre del logro
 	# (`Mundo3D.logro`). Campanas sintetizadas, tono casi fijo (son música: un do-mi-sol desafinado al azar suena a error). SE AFINA ESCUCHANDO.
-	"logro_pista":     {"f": ["logro_pista.wav"],     "db": -14.0, "tono": 0.01},
+	"logro_pista": {"validado": true, "f": ["rev_logro_pista.wav"], "db": 0.0, "tono": 0.01},   # 6/12 revisión SFX S14
 	"logro_acierto":   {"f": ["logro_acierto.wav"], "f_sn": ["sn_logro_acierto_0.ogg"],   "db": -9.0,  "tono": 0.01},
-	"objetivo_cumplido": {"f": ["objetivo_cumplido.wav"], "f_sn": ["sn_objetivo_cumplido_0.ogg"], "db": -12.0, "tono": 0.0},
+	"objetivo_cumplido": {"validado": true, "f": ["rev_objetivo_cumplido.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX P08
 	"puzle_resuelto": {"validado": true, "f": ["puzle_resuelto.wav"], "f_sn": ["sn_puzle_resuelto_0.ogg"], "db": -8.0, "tono": 0.0},
-	"mision_completada": {"f": ["mision_completada.wav"], "db": -8.0, "tono": 0.0},
-	"logro_brillo":    {"f": ["logro_brillo.wav"], "f_sn": ["sn_logro_brillo_0.ogg"],    "db": -12.0, "tono": 0.01},
+	"mision_completada": {"validado": true, "f_sn": ["sn_rev_mision_completada.wav"], "f": ["rev_mision_completada_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX R08
+	"logro_brillo": {"validado": true, "f_sn": ["sn_rev_logro_brillo.wav"], "f": ["rev_logro_brillo_respaldo.wav"], "db": 0.0, "tono": 0.01},   # 6/12 revisión SFX T03
 	"logro_fanfarria": {"f": ["logro_fanfarria.wav"], "db": -7.0,  "tono": 0.0},
 	"cofre_revelado": {"validado": true, "f": ["cofre_revelado.wav"], "f_sn": ["sn_cofre_revelado_0.ogg"], "db": -11.0, "tono": 0.0},
 
@@ -212,7 +214,7 @@ static var CATALOGO: Dictionary = {
 	# más los de la mochila. «pitch» (solo `play_ui`) es el tono base del archivo: `pocion_fin` es la poción +15 %. «moneda» (arriba) también se toca por `play_ui` al subir el oro.
 	"bolsa":      {"validado": true, "f": ["kenney_bolsa_tela.ogg", "kenney_bolsa_1.ogg"], "f_sn": ["sn_bolsa_0.ogg"], "f_sint": ["bolsa.wav"], "db": -10.0, "tono": 0.04},
 	"brasero_linde_paso": {"f": ["brasero_linde_paso.wav"], "db": -10.0, "tono": 0.0},
-	"brasero_linde_resuelto": {"f": ["brasero_linde_resuelto.wav"], "db": -8.0, "tono": 0.0},
+	"brasero_linde_resuelto": {"validado": true, "f": ["rev_brasero_linde_resuelto.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N14
 	"pocion":     {"validado": true, "f": ["pocion.wav"],     "db": -8.0,  "tono": 0.0},
 	"pocion_fin": {"f": ["pocion.wav"],     "db": -8.0,  "tono": 0.0, "pitch": 1.15},
 	"recoger":    {"validado": true, "f": ["kenney_recoger_0.ogg"], "f_sint": ["recoger.wav"], "db": -11.9382, "tono": 0.0},   # variante 1, −20 % de amplitud (bajada provisional)
@@ -228,8 +230,13 @@ static var CATALOGO: Dictionary = {
 	# 1/11 (gamefeel tarea D): el ping de «has acertado la debilidad» y el golpe sordo de «resiste» (del mundo: `Sfx.play(enemigo, …)`, bus Master).
 	"ping_debil":  {"f": ["ping_debil.wav"],  "db": -10.0, "tono": 0.02},
 	"golpe_sordo": {"f": ["golpe_sordo.wav"], "db": -12.0, "tono": 0.06},
+	# 6/12 (revisión SFX, quinta tanda): los dos sonidos del aviso de ataque «tinta» (AvisoAtaque3D). P11 A «tensión oscura grave»
+	# al salir un aviso de «solo rodar»; P12 B «aire mínimo» al abrirse la ventana de esquiva. Recortes de Leonardo Calvo (CC BY 4.0)
+	# copiados tal cual de output/revision_sfx_2026-12-06/revision5 (versión a nivel propuesto: el nivel ya va en el archivo, db 0).
+	"aviso_solo_rodar": {"validado": true, "f": ["lc_aviso_solo_rodar.wav"], "db": 17.0, "tono": 0.0},   # 7/12 (Pablo, láminas de escucha): +17.0 dB
+	"aviso_ventana":    {"validado": true, "f": ["lc_aviso_ventana.wav"],    "db": 19.5, "tono": 0.0},   # 7/12 (Pablo, láminas de escucha): +19.5 dB
 	# 1/11 (gamefeel tarea E2): el remate de la muerte por elemento, tras el grito (`Combate3D._muerte_elemental`). «pira_muerte» y «derrumbe_muerte» son los de siempre más bajos.
-	"pira_muerte":     {"f": ["pira.wav"],     "db": -14.0, "tono": 0.0},
+	"pira_muerte": {"validado": true, "f": ["rev_pira_muerte.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX S16
 	"derrumbe_muerte": {"validado": true, "f": ["derrumbe_piedra_muerte.wav"], "db": -12.0, "tono": 0.0},   # 25/11: referencia de Pablo, recorte corto aprobado (2 s)
 	"hielo_rompe":     {"f": ["hielo_rompe.wav"], "f_sn": ["sn_hielo_rompe_0.ogg"], "db": -9.0, "tono": 0.06},
 	"chispazo":        {"f_lc": ["lc_chispazo_0.ogg", "lc_chispazo_1.ogg", "lc_chispazo_2.ogg"], "f": ["chispazo.wav"], "f_sn": ["sn_chispazo_0.ogg"],    "db": -11.0, "tono": 0.06},
@@ -261,6 +268,51 @@ static var CATALOGO: Dictionary = {
 	"rayo_vuelo": {"validado": true, "f": ["oga_rayo_vuelo.wav"], "db": -25.0, "tono": 0.0},
 	"viento_vuelo": {"validado": true, "f": ["viento_vuelo.wav"], "db": -28.0, "tono": 0.0},
 	"tierra_vuelo": {"validado": true, "f": ["tierra_vuelo.wav"], "db": -24.0, "tono": 0.0},
+	# 6/12 (revisión SFX, cinco tandas): sonidos elegidos por Pablo, renderizados por audio/integrar_revision_sfx_2026_12_06.py
+	# (nivel dentro del archivo: db 0). sn_rev_* = Sonniss (fuera de git) con respaldo rev_*_respaldo.wav.
+	"mecanismo_asienta": {"validado": true, "f": ["rev_mecanismo_asienta.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX R12
+	"compuerta_tope": {"validado": true, "f": ["rev_compuerta_tope.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX S10
+	"aviso_arma": {"validado": true, "f_sn": ["sn_rev_aviso_arma.wav"], "f": ["rev_aviso_arma_respaldo.wav"], "db": 6.5, "tono": 0.0},   # 6/12 revisión SFX R03   # 7/12 (Pablo, láminas de escucha): +6.5 dB
+	"aviso_arco": {"validado": true, "f_sn": ["sn_rev_aviso_arco.wav"], "f": ["rev_aviso_arco_respaldo.wav"], "db": 6.5, "tono": 0.0},   # 6/12 revisión SFX R04   # 7/12 (Pablo, láminas de escucha): +6.5 dB
+	"aviso_naturaleza": {"validado": true, "f": ["lc_rev_aviso_naturaleza.wav"], "db": 7.0, "tono": 0.0},   # 6/12 revisión SFX R05   # 7/12 (Pablo, láminas de escucha): +7.0 dB
+	"aviso_rayo": {"validado": true, "f": ["rev_aviso_rayo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX R05
+	"guardia_sube": {"validado": true, "f": ["lc_rev_guardia_sube.wav"], "db": 15.5, "tono": 0.0},   # 6/12 revisión SFX P01   # 7/12 (Pablo, láminas de escucha): +15.5 dB
+	"guardia_baja": {"validado": true, "f": ["lc_rev_guardia_baja.wav"], "db": 22.0, "tono": 0.0},   # 6/12 revisión SFX P01   # 7/12 (Pablo, láminas de escucha): +22.0 dB
+	"guardia_perfecta": {"validado": true, "f": ["lc_rev_guardia_perfecta.wav"], "db": 10.5, "tono": 0.0},   # 6/12 revisión SFX P03   # 7/12 (Pablo, láminas de escucha): +10.5 dB
+	"guardia_rota": {"validado": true, "f": ["lc_rev_guardia_rota.wav"], "db": 14.5, "tono": 0.0},   # 6/12 revisión SFX P04   # 7/12 (Pablo, láminas de escucha): +14.5 dB
+	"infusion_fin": {"validado": true, "f": ["lc_rev_infusion_fin.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX P05
+	"veneno_entra": {"validado": true, "f_sn": ["sn_rev_veneno_entra.wav"], "f": ["rev_veneno_entra_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX P06
+	"veneno_lavado": {"validado": true, "f": ["rev_veneno_lavado.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX P07
+	"nivel_completado": {"validado": true, "f_sn": ["sn_rev_nivel_completado.wav"], "f": ["rev_nivel_completado_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX P09
+	"coger_agarre": {"validado": true, "f": ["rev_coger_agarre.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N07
+	"coger_apoyo": {"validado": true, "f": ["rev_coger_apoyo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N07
+	"losas_suben": {"validado": true, "f": ["rev_losas_suben.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N09
+	"losas_asientan": {"validado": true, "f": ["rev_losas_asientan.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N09
+	"flotador_entra": {"validado": true, "f": ["lc_rev_flotador_entra.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX N10
+	"pinchos_aviso": {"validado": true, "f": ["rev_pinchos_aviso.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H01
+	"pinchos_salida": {"validado": true, "f": ["rev_pinchos_salida.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H01
+	"prensa_baja": {"validado": true, "f": ["rev_prensa_baja.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H02
+	"prensa_golpe": {"validado": true, "f": ["rev_prensa_golpe.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H02
+	"mazo_inicia": {"validado": true, "f_sn": ["sn_rev_mazo_inicia.wav"], "f": ["rev_mazo_inicia_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H03
+	"roca_choca": {"validado": true, "f": ["rev_roca_choca.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H04
+	"balsa_flota": {"validado": true, "f": ["lc_rev_balsa_flota.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H05
+	"balsa_atraca": {"validado": true, "f": ["rev_balsa_atraca.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H05
+	"tinaja_rompe": {"validado": true, "f_sn": ["sn_rev_tinaja_rompe.wav"], "f": ["rev_tinaja_rompe_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H06
+	"cuerda_rompe": {"validado": true, "f": ["rev_cuerda_rompe.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H07
+	"nexo_cambia": {"validado": true, "f": ["rev_nexo_cambia.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H09
+	"nivel_agua_toca": {"validado": true, "f": ["rev_nivel_agua_toca.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H10
+	"tronco_cruje": {"validado": true, "f": ["rev_tronco_cruje.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H12
+	"tronco_agua": {"validado": true, "f": ["lc_rev_tronco_agua.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H12
+	"puente_raices_crece": {"validado": true, "f": ["lc_rev_puente_raices_crece.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H13
+	"receptor_rearme": {"validado": true, "f": ["rev_receptor_rearme.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H14
+	"panal_cae": {"validado": true, "f": ["rev_panal_cae.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H15
+	"nido_sacude": {"validado": true, "f": ["rev_nido_sacude.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H16
+	"mamoa_losa": {"validado": true, "f": ["rev_mamoa_losa.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H17
+	"respiradero_sopla": {"validado": true, "f_sn": ["sn_rev_respiradero_sopla.wav"], "f": ["rev_respiradero_sopla_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H18
+	"atril_presta": {"validado": true, "f": ["rev_atril_presta.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX H19
+	"recipiente_cae": {"validado": true, "f": ["lc_rev_recipiente_cae.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX R15
+	"bolsa_registrar": {"validado": true, "f_sn": ["sn_rev_bolsa_registrar.wav"], "f": ["rev_bolsa_registrar_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX R15
+	"amb_cueva_espaciado": {"validado": true, "f_sn": ["sn_rev_amb_cueva_espaciado.wav"], "f": ["rev_amb_cueva_espaciado_respaldo.wav"], "db": 0.0, "tono": 0.0},   # 6/12 revisión SFX S22
 }
 
 ## El bus de la interfaz. Vive en `default_bus_layout.tres` (−6 dB, enviado a Master); si no está (pruebas sin el layout), `play_ui` lo crea al primer uso.
@@ -416,6 +468,37 @@ const VEDA_MS: int = 70
 
 static var _ultima: Dictionary = {}
 
+## 7/12 (mezcla A): distancia (u) más allá de la cual un sonido 3D de `play`/`bucle` ya no se oye. Antes no tenía tope (se oía a cualquier distancia);
+## el volumen cerca no cambia (unit_size sigue en el de Godot). A 40 u ya va unos 12 dB por debajo. Sfx3D corta a 22 u con otra curva.
+static var ALCANCE_3D: float = 40.0
+const PODAR_VEDA_A: int = 400        ## 7/12: con más claves que esto, `_ultima` se poda de las viejas (cada emisor 3D deja la suya)
+
+
+## 7/12 (mezcla A): cuántas copias del MISMO sonido suelto pueden sonar a la vez (`play`, `play_en`, `Sfx3D.play`). Con una más, se corta la más vieja:
+## un área que da a ocho goblins suena con fuerza, pero no ocho impactos apilados. Los bucles no cuentan. 0 = sin tope.
+static var MAX_VOCES_POR_SONIDO: int = 4
+static var _voces: Dictionary = {}           ## nombre -> [reproductores vivos], de la más vieja a la más nueva
+
+
+## Apunta `p` entre las voces de `nombre` y corta la más vieja si pasan de MAX_VOCES_POR_SONIDO.
+static func tope_voces(nombre: String, p: Node) -> void:
+	if MAX_VOCES_POR_SONIDO <= 0:
+		return
+	var vivas: Array = (_voces.get(nombre, []) as Array).filter(func(q: Variant) -> bool: return is_instance_valid(q) and not (q as Node).is_queued_for_deletion())
+	while vivas.size() >= MAX_VOCES_POR_SONIDO:
+		var vieja: Node = vivas.pop_front()
+		parar(vieja, 0.05)
+	vivas.append(p)
+	_voces[nombre] = vivas
+
+
+static func _podar_veda(ahora: int) -> void:
+	if _ultima.size() <= PODAR_VEDA_A:
+		return
+	for k in _ultima.keys():
+		if ahora - int(_ultima[k]) > 1000:
+			_ultima.erase(k)
+
 
 ## Suena EN EL SITIO donde pasa la cosa, no en el centro de la pantalla.
 ## Un AudioStreamPlayer2D se atenúa y se reparte según dónde esté, así
@@ -426,12 +509,13 @@ static var _ultima: Dictionary = {}
 ## justo cuando el objeto DESAPARECE —una roca que se desmorona, una
 ## flecha que se clava— y un hijo se va con su padre.
 ## `tono` > 0 fija el pitch_scale (16/10: el llenado sube con el nivel); 0 = el aleatorio de siempre. Quien llama sin él no nota nada.
-static func play(origen: Node, nombre: String, tono: float = 0.0) -> void:
-	play_en(origen, nombre, Vector3.INF, tono)
+## `db_extra` (6/12, revisión SFX H10/H19): dB sumados al del catálogo, para la versión suave de un mismo sonido. 0 = como siempre.
+static func play(origen: Node, nombre: String, tono: float = 0.0, db_extra: float = 0.0) -> void:
+	play_en(origen, nombre, Vector3.INF, tono, db_extra)
 
 
 ## Como `play`, pero EN `pos` (mundo) y no donde está `origen`: un proyectil que choca lejos de quien lo lanzó (29/10, gamefeel lote 4). `pos` = INF → donde está `origen`.
-static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.0) -> void:
+static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.0, db_extra: float = 0.0) -> void:
 	if not CATALOGO.has(nombre) or origen == null or not origen.is_inside_tree():
 		return
 
@@ -440,6 +524,7 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 	var clave_veda: String = "%s|%d" % [nombre, origen.get_instance_id()] if origen is Node3D else nombre
 	if ahora - int(_ultima.get(clave_veda, -9999)) < VEDA_MS:
 		return
+	_podar_veda(ahora)
 	_ultima[clave_veda] = ahora
 
 	var cfg: Dictionary = CATALOGO[nombre]
@@ -447,12 +532,12 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 	var flujo: AudioStream = load(CARPETA + String(archivos.pick_random()))
 	if flujo == null:
 		return
-	_anotar(nombre, db_de(nombre), tono)
+	_anotar(nombre, db_de(nombre) + db_extra, tono)
 
 	# M4: el origen puede ser un nodo 3D (Lanzador3D, Grimorio) o uno 2D (el libro, el 2D que aún queda). 3D → reproductor 3D.
 	var p: Node = AudioStreamPlayer3D.new() if origen is Node3D else AudioStreamPlayer2D.new()
 	p.set("stream", flujo)
-	p.set("volume_db", db_de(nombre))
+	p.set("volume_db", db_de(nombre) + db_extra)
 	var v: float = float(cfg["tono"])
 	p.set("pitch_scale", 1.0 if v <= 0.0 else randf_range(1.0 - v, 1.0 + v))
 	if tono > 0.0:
@@ -474,7 +559,11 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 		p.set("global_position", origen.get("global_position"))
 	if p is AudioStreamPlayer3D:
 		(p as AudioStreamPlayer3D).bus = Sfx3D.bus_para(p as Node3D)
+		(p as AudioStreamPlayer3D).max_distance = ALCANCE_3D
+	else:
+		p.set("bus", Sfx3D.BUS_MUNDO)      # 7/12 (mezcla A): el reproductor 2D iba a Master y el volumen «Mundo» del menú no le llegaba
 	p.connect("finished", p.queue_free)
+	tope_voces(nombre, p)
 	p.call("play")
 
 
@@ -538,8 +627,9 @@ static func flujo_en_bucle(nombre: String) -> AudioStream:
 		var w: AudioStreamWAV = (flujo as AudioStreamWAV).duplicate() as AudioStreamWAV
 		w.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		w.loop_begin = 0
-		var muestras: int = w.data.size() / (2 if w.format == AudioStreamWAV.FORMAT_16_BITS else 1) / (2 if w.stereo else 1)
-		w.loop_end = muestras
+		# 6/12: el final sale de la DURACIÓN, como en Sfx3D.bucle (24/11): los .wav se importan comprimidos (QOA) y el tamaño de `data`
+		# no da las muestras: el bucle se cortaba antes de tiempo.
+		w.loop_end = int(round(w.get_length() * float(w.mix_rate)))
 		flujo = w
 	return flujo
 
@@ -568,8 +658,26 @@ static func bucle(origen: Node, nombre: String, tono: float = 1.0) -> Node:
 	p.set("global_position", origen.get("global_position"))
 	if p is AudioStreamPlayer3D:
 		(p as AudioStreamPlayer3D).bus = Sfx3D.bus_para(p as Node3D)
+		(p as AudioStreamPlayer3D).max_distance = ALCANCE_3D
+	else:
+		p.set("bus", Sfx3D.BUS_MUNDO)      # 7/12 (mezcla A): como en play_en
+	# 7/12 (mezcla A): si quien lo pidió sale del árbol y no vuelve (se libera sin llamar a `parar`), el bucle se corta solo en vez de quedarse sonando.
+	# Se guardan los id y no los nodos: una lambda que captura un nodo ya liberado da error en Godot.
+	var id_p: int = p.get_instance_id()
+	var id_o: int = origen.get_instance_id()
+	origen.tree_exited.connect(func() -> void: _vigilar_bucle.call_deferred(id_p, id_o), CONNECT_ONE_SHOT)
 	p.call("play")
 	return p
+
+
+## 7/12 (mezcla A): un fotograma después de que el dueño de un bucle salga del árbol: si no ha vuelto (se liberó), corta el bucle.
+static func _vigilar_bucle(id_p: int, id_o: int) -> void:
+	var p: Object = instance_from_id(id_p)
+	if p == null or not is_instance_valid(p):
+		return
+	var o: Object = instance_from_id(id_o)
+	if o == null or not is_instance_valid(o) or not (o as Node).is_inside_tree():
+		parar(p as Node, 0.2)
 
 
 ## Corta un bucle de `Sfx.bucle` con un fundido (`fundido` s; 0 = de golpe) y libera el reproductor. Admite null y reproductores ya liberados.
@@ -591,5 +699,28 @@ static func parar(p: Node, fundido: float = 0.12) -> void:
 ## El llenado de un pozo o una cuenca: `nivel` 0..1 (profundidad / profundidad máxima) sube el tono de 0,7 a 1,6, como cuando se llena
 ## un vaso. El antirráfaga (VEDA_MS) lo deja sonar a lo sumo cada 70 ms: llamarlo cada 0,3 s con el nivel actual va bien.
 static func llenado(origen: Node, nivel: float) -> void:
-	play(origen, "llenado", lerpf(0.7, 1.6, clampf(nivel, 0.0, 1.0)))
+	# 6/12 (revisión SFX R10/T02, Pablo): el llenado es el agua del vídeo de referencia, un flujo continuo: ya NO sube de tono
+	# como un vaso (`nivel` se ignora). Suena en bucle mientras sigan llegando llamadas y se apaga LLENADO_SIGUE s después de la última
+	# (quien llama lo hace cada 0,8 s mientras el agua sube), así se detiene al alcanzar el nivel sin sumar voces.
+	if origen == null or not is_instance_valid(origen):
+		return
+	var id: int = origen.get_instance_id()
+	var p: Node = _llenando.get(id) as Node if _llenando.has(id) else null
+	if p == null or not is_instance_valid(p):
+		p = bucle(origen, "llenado")
+		if p == null:
+			return
+		_llenando[id] = p
+		var t := Timer.new()
+		t.name = "Sigue"
+		t.one_shot = true
+		t.timeout.connect(func() -> void:
+			_llenando.erase(id)
+			parar(p, 0.4))
+		p.add_child(t)
+	(p.get_node("Sigue") as Timer).start(LLENADO_SIGUE)
+
+
+static var LLENADO_SIGUE: float = 1.2
+static var _llenando: Dictionary = {}       ## id del origen -> el bucle de llenado que suena
 

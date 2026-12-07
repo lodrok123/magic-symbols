@@ -221,7 +221,7 @@ func _caso_esquiva() -> void:
 	j._iniciar_voltereta(Vector3(-1, 0, 0))
 	_ok("3 rodar a tiempo abre el tiempo bruja y pide la esquiva vistosa", TiempoBruja.activa() and int(Sensacion3D.cuenta["esquiva"]) == e0 + 1)
 	var ef: Node = j.get_node_or_null("EfectoBruja")
-	_ok("3 cuelga el efecto de la jugadora y suena el tic", ef != null and int(Sensacion3D.cuenta["tic"]) > tic0 and Sfx._ultima.has("tiempo_tic"))
+	_ok("3 cuelga el efecto de la jugadora y suena el tic", ef != null and int(Sensacion3D.cuenta["tic"]) > tic0 and _sono("tiempo_tic"))
 	await avanzar_s(0.12)            # s de juego: a 0,3 son ~0,4 s reales
 	var fuerza: float = float(ef.get("fuerza")) if is_instance_valid(ef) else 0.0
 	var copias: int = int(ef.get("copias")) if is_instance_valid(ef) else 0
@@ -284,7 +284,7 @@ func _caso_muerte() -> void:
 		imanto = imanto or bool(oro.get("imantada"))
 		t += await avanzar_s(1.0 / 30.0)
 	_ok("4 a 1,8 u se imanta hacia ella", imanto)
-	_ok("4 y se recoge al llegar (+7) con su sonido", not is_instance_valid(oro) and Estado.i().oro == oro0 + 7 and Sfx._ultima.has("moneda"), "%d → %d" % [oro0, Estado.i().oro])
+	_ok("4 y se recoge al llegar (+7) con su sonido", not is_instance_valid(oro) and Estado.i().oro == oro0 + 7 and _sono("moneda"), "%d → %d" % [oro0, Estado.i().oro])
 	# Con el tiempo de otro (el libro a 0,3): el último no lo toca.
 	var c: Combate3D = _goblin(Vector2i(9, 33), true, 10.0)
 	await avanzar(2)
@@ -348,15 +348,22 @@ func _reaccion(elemento: String, rotulo: String) -> void:
 	_ok("5 rótulo grande «%s»" % rotulo, grande != null and grande.scale.x > Sensacion3D.ESCALA_ROTULO * 0.9, str(_etiquetas().filter(func(l): return not e0.has(l)).map(func(l): return l.text)))
 	_ok("5 hitstop del mundo: el OTRO goblin también se congela", otro._hitstop > 0.0, "%.3f" % otro._hitstop)
 	_ok("5 y ella", j._t_hitstop > 0.0)
-	_ok("5 con su sonido", Sfx._ultima.has("reaccion_grande"))
+	_ok("5 con su sonido", _sono("reaccion_grande"))
 	_limpiar()
 	await avanzar_s(1.0)
 
 
 func _caso_reacciones() -> void:
 	await _reaccion("rayo", "¡Descarga!")
-	Sfx._ultima.erase("reaccion_grande")
+	for k in Sfx._ultima.keys():
+		if String(k) == "reaccion_grande" or String(k).begins_with("reaccion_grande|"):
+			Sfx._ultima.erase(k)
 	await _reaccion("fuego", "¡Vapor!")
+
+
+## 7/12: la veda de `Sfx._ultima` va por «nombre|id» si el emisor es 3D, y por «nombre» si no: vale cualquiera de las dos.
+func _sono(nombre: String) -> bool:
+	return Sfx._ultima.keys().any(func(k: Variant) -> bool: return String(k) == nombre or String(k).begins_with(nombre + "|"))
 
 
 # --- 6 · apagada -------------------------------------------------------------------------------------------------------

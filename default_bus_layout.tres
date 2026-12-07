@@ -1,5 +1,9 @@
 [gd_resource type="AudioBusLayout" format=3 uid="uid://bmryd6hic40db"]
 
+[sub_resource type="AudioEffectHardLimiter" id="AudioEffectHardLimiter_master"]
+resource_name = "HardLimiter"
+ceiling_db = -0.5
+
 [sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_mundo"]
 resource_name = "LowPassFilter"
 cutoff_hz = 20500.0
@@ -9,6 +13,8 @@ resource_name = "LowPassFilter"
 cutoff_hz = 900.0
 
 [resource]
+bus/0/effect/0/effect = SubResource("AudioEffectHardLimiter_master")
+bus/0/effect/0/enabled = true
 bus/1/name = &"Interfaz"
 bus/1/solo = false
 bus/1/mute = false
@@ -28,6 +34,6 @@ bus/3/solo = false
 bus/3/mute = false
 bus/3/bypass_fx = false
 bus/3/volume_db = -6.0
-bus/3/send = &"Master"
+bus/3/send = &"Mundo"
 bus/3/effect/0/effect = SubResource("AudioEffectLowPassFilter_ocluido")
 bus/3/effect/0/enabled = true
