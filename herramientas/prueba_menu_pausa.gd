@@ -140,8 +140,8 @@ func _escenario() -> void:
 
 	# --- 7 · Salir pide confirmación y no cierra ---
 	p.fila = 0
-	p.mover(8)                                         # 2/11: la fila 7 es «Salir al menú principal» y, con «Controles» (B1) tras Sensación, «Salir» es la 8
-	_ok("7 la fila 8 es «Salir»", p.id_fila(p.fila) == "salir")
+	p.mover(9)                                         # 7/12: con «Créditos» tras «Controles», «Salir» es la 9. 2/11: la fila 7 es «Salir al menú principal» y, con «Controles» (B1) tras Sensación, «Salir» es la 8
+	_ok("7 la fila 9 es «Salir»", p.id_fila(p.fila) == "salir")
 	await _pausa_de_veda()
 	await _pulsar(KEY_ENTER)
 	_ok("7 el primer Enter solo pide confirmación", p.confirmando == "salir")
@@ -150,6 +150,14 @@ func _escenario() -> void:
 	_ok("7 Escape cancela la confirmación sin cerrar el menú", p.confirmando == "" and p.abierta)
 	p.mover(-1)
 	_ok("7 cambiar de fila también cancela la confirmación", p.confirmando == "")
+
+	# --- 7b · MS-73: Créditos se abre desde la pausa y Escape vuelve a la lista ---
+	_ok("7b el texto de créditos cita a Leonardo Calvo", str(MenuPausa.lineas_creditos()).contains("Leonardo Calvo"))
+	p._elegir(p._indice("creditos"))
+	await _pulsar(KEY_ENTER)
+	_ok("7b Enter en «Créditos» abre la pantalla", p.en_creditos and p._panel_cred.visible and not p._panel.visible)
+	await _pulsar(KEY_ESCAPE)
+	_ok("7b Escape vuelve a la pausa sin cerrarla", not p.en_creditos and not p._panel_cred.visible and p._panel.visible and p.abierta)
 
 	# --- 8 · ACTIVA = false abre sin tween ---
 	await _pulsar(KEY_ESCAPE)                          # cierra
@@ -170,8 +178,8 @@ func _escenario() -> void:
 	await _pausa_de_veda()
 	await _pulsar(KEY_ESCAPE)
 	p.fila = 0
-	p.mover(6)                                         # B1 (2/11): «Controles» ocupa la fila 5; «Reiniciar nivel» pasa a la 6
-	_ok("9 la fila 6 es «Reiniciar nivel»", p.id_fila(p.fila) == "reiniciar")
+	p.mover(7)                                         # 7/12: «Créditos» ocupa la 6. B1 (2/11): «Controles» ocupa la fila 5; «Reiniciar nivel» pasa a la 6
+	_ok("9 la fila 7 es «Reiniciar nivel»", p.id_fila(p.fila) == "reiniciar")
 	await _pulsar(KEY_ENTER)
 	_ok("9 el primer Enter pide confirmación y no reinicia", p.confirmando == "reiniciar" and p.reinicios == 0 and is_instance_valid(maqueta) and current_scene == maqueta)
 	var vieja: Node = maqueta

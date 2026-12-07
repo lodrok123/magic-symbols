@@ -20,6 +20,7 @@ const FILAS: Array = [
 	{"id": "interfaz", "texto": "Volumen de la interfaz", "tipo": "volumen", "bus": "Interfaz"},
 	{"id": "sensacion", "texto": "Sensación", "tipo": "interruptor"},
 	{"id": "controles", "texto": "Controles", "tipo": "submenu"},
+	{"id": "creditos", "texto": "Créditos", "tipo": "submenu"},
 	{"id": "reiniciar", "texto": "Reiniciar nivel", "tipo": "peligro"},
 	{"id": "menu", "texto": "Salir al menú principal", "tipo": "peligro"},
 	{"id": "salir", "texto": "Salir", "tipo": "peligro"},
@@ -38,6 +39,7 @@ static var VOL_MIN_DB: float = -30.0
 static var VOL_MAX_DB: float = 6.0
 static var PASO_DB: float = 2.0                 ## lo que mueve ← → un deslizador
 static var DB_SONIDO: float = -12.0             ## libro_abre / libro_cierra
+const RUTA_CREDITOS: String = "res://nucleo/datos/creditos.txt"   ## 7/12 (MS-73): lo genera `tools/generar_creditos.py` desde `docs/CREDITOS.md`
 const COLOR_TITULO: Color = Color("8a5a1c")     ## 2/12: el dorado oscuro que se lee sobre el pergamino (el dorado claro de antes era para el panel oscuro)
 
 var abierta: bool = false
@@ -50,6 +52,9 @@ var en_controles: bool = false                  ## B1: se ve la pantalla Control
 var ctrl_fila: int = 0                          ## la fila elegida de Controles: 0..N-1 acciones, N «Restaurar», N+1 «Volver»
 var capturando: bool = false                    ## esperando la tecla nueva de la acción `ctrl_fila` (Escape cancela)
 var aviso_controles: String = ""                ## la línea de ayuda / aviso de la pantalla Controles
+var en_creditos: bool = false                  ## MS-73: se ve la pantalla de Créditos (texto con scroll; Esc o Enter vuelven)
+var _panel_cred: PanelContainer
+var _cred_scroll: ScrollContainer
 var _panel_ctrl: PanelContainer
 var _ctrl_filas: Array = []                     ## por fila de Controles: {panel, nombre, tecla}
 var _ctrl_aviso: Label
@@ -106,6 +111,7 @@ func _ready() -> void:
 	caja.add_child(pie)
 	Controles.registrar()
 	_construir_controles()
+	_construir_creditos()
 	_refrescar()
 
 
@@ -421,7 +427,10 @@ func accion() -> void:
 			_alternar_sensacion()
 		"submenu":
 			Sfx.play_ui("ui_equipar")
-			abrir_controles()
+			if String(d["id"]) == "creditos":
+				abrir_creditos()
+			else:
+				abrir_controles()
 		"volumen":
 			Sfx.play_ui("no_puedes_ui")
 		"peligro":
@@ -487,6 +496,9 @@ func _salir_al_menu() -> void:
 
 ## Escape con una confirmación pendiente la cancela; si no, cierra el menú.
 func _escape() -> void:
+	if en_creditos:
+		cerrar_creditos()
+		return
 	if en_controles:
 		if capturando:
 			capturando = false
@@ -589,6 +601,9 @@ func cerrar_controles() -> void:
 func _salir_de_controles() -> void:
 	en_controles = false
 	capturando = false
+	en_creditos = false
+	if _panel_cred != null:
+		_panel_cred.visible = false
 	if _panel != null:
 		_panel.visible = true
 	if _panel_ctrl != null:
@@ -700,6 +715,113 @@ func _refrescar_controles() -> void:
 		_ctrl_scroll.ensure_control_visible(_ctrl_filas[ctrl_fila]["panel"])
 
 
+## --- MS-73 · Pantalla de Créditos: el texto de `RUTA_CREDITOS` con scroll (↑↓ y RePág/AvPág o la rueda), Esc o Enter vuelven ---
+
+func _construir_creditos() -> void:
+	_panel_cred = PanelContainer.new()
+	_panel_cred.custom_minimum_size = Vector2(620.0, 0.0)
+	_panel_cred.visible = false
+	_centro.add_child(_panel_cred)
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override("separation", 6)
+	_panel_cred.add_child(caja)
+	var titulo := Label.new()
+	titulo.text = "Créditos"
+	titulo.add_theme_font_size_override("font_size", 28)
+	titulo.add_theme_color_override("font_color", COLOR_TITULO)
+	titulo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caja.add_child(titulo)
+	_cred_scroll = ScrollContainer.new()
+	_cred_scroll.custom_minimum_size = Vector2(0.0, 360.0)
+	_cred_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	caja.add_child(_cred_scroll)
+	var lista := VBoxContainer.new()
+	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lista.add_theme_constant_override("separation", 4)
+	_cred_scroll.add_child(lista)
+	for par in lineas_creditos():
+		var et := Label.new()
+		et.text = String(par["texto"])
+		et.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		et.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		et.custom_minimum_size = Vector2(580.0, 0.0)
+		et.mouse_filter = Control.MOUSE_FILTER_PASS
+		if String(par["tipo"]) == "titulo":
+			et.add_theme_font_size_override("font_size", 20)
+			et.add_theme_color_override("font_color", COLOR_TITULO)
+		else:
+			et.add_theme_font_size_override("font_size", TemaInterfaz.TAM_FUENTE_PEQUENO)
+		lista.add_child(et)
+	var pie := Label.new()
+	pie.text = TemaInterfaz.pie([["↑↓", "desplazar"], ["Esc", "volver"]])
+	pie.add_theme_font_size_override("font_size", TemaInterfaz.TAM_FUENTE_PEQUENO)
+	pie.add_theme_color_override("font_color", TemaInterfaz.TINTA_SUAVE)
+	pie.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caja.add_child(pie)
+
+
+## Las líneas de `RUTA_CREDITOS` como [{tipo: "titulo" | "texto", texto}], sin el primer título («Créditos», ya está arriba) y sin líneas vacías.
+## Sin archivo devuelve un aviso (el juego no se rompe).
+static func lineas_creditos() -> Array:
+	var r: Array = []
+	var f := FileAccess.open(RUTA_CREDITOS, FileAccess.READ)
+	if f == null:
+		r.append({"tipo": "texto", "texto": "No se encuentra el archivo de créditos (nucleo/datos/creditos.txt). Se genera con tools/generar_creditos.py."})
+		return r
+	var primera: bool = true
+	while not f.eof_reached():
+		var l: String = f.get_line().strip_edges()
+		if l == "":
+			continue
+		if l.begins_with("# "):
+			if primera:
+				primera = false
+				continue
+			r.append({"tipo": "titulo", "texto": l.substr(2)})
+		else:
+			primera = false
+			r.append({"tipo": "texto", "texto": l})
+	return r
+
+
+func abrir_creditos() -> void:
+	en_creditos = true
+	en_controles = false
+	capturando = false
+	_panel.visible = false
+	_panel_ctrl.visible = false
+	_panel_cred.visible = true
+	_panel_cred.modulate.a = 1.0
+	_cred_scroll.scroll_vertical = 0
+
+
+func cerrar_creditos() -> void:
+	if not en_creditos:
+		return
+	_salir_de_controles()
+	Sfx.play_ui("ui_tick")
+	_refrescar()
+
+
+## Teclas de Créditos: ↑↓ y RePág/AvPág desplazan, Esc o Enter vuelven; el resto no llega al juego.
+func _creditos_input(k: InputEventKey) -> void:
+	get_viewport().set_input_as_handled()
+	match k.keycode:
+		KEY_ESCAPE, KEY_ENTER, KEY_KP_ENTER:
+			cerrar_creditos()
+		KEY_UP:
+			_cred_scroll.scroll_vertical -= 48
+		KEY_DOWN:
+			_cred_scroll.scroll_vertical += 48
+		KEY_PAGEUP:
+			_cred_scroll.scroll_vertical -= 300
+		KEY_PAGEDOWN:
+			_cred_scroll.scroll_vertical += 300
+		_:
+			if k.is_action("pausa"):
+				cerrar_creditos()
+
+
 ## --- Dibujo de las filas ---
 
 func _refrescar() -> void:
@@ -746,6 +868,9 @@ func _input(event: InputEvent) -> void:
 			ctrl_asignar(int(k.keycode) if k.keycode != KEY_NONE else int(k.physical_keycode))
 		return
 	if k.alt_pressed or k.ctrl_pressed or k.meta_pressed:
+		return
+	if abierta and en_creditos:
+		_creditos_input(k)
 		return
 	if not abierta:
 		if k.is_action("pausa") and not sin_partida and _puede_abrir():

@@ -224,7 +224,9 @@ func _menu_principal() -> void:
 	m.ajustes.mover(1)
 	_ok("B1 desde Sensación ↓ cae en «Controles» (fila nueva del 2/11, antes caía en «Salir»)", m.ajustes.id_fila(m.ajustes.fila) == "controles")
 	m.ajustes.mover(1)
-	_ok("A1 desde Controles ↓ salta Reiniciar y Salir al menú y cae en «Salir»", m.ajustes.id_fila(m.ajustes.fila) == "salir")
+	_ok("MS-73 desde Controles ↓ cae en «Créditos»", m.ajustes.id_fila(m.ajustes.fila) == "creditos")
+	m.ajustes.mover(1)
+	_ok("A1 desde Créditos ↓ salta Reiniciar y Salir al menú y cae en «Salir»", m.ajustes.id_fila(m.ajustes.fila) == "salir")
 	var ajus: MenuPausa = m.ajustes
 	await _pausa_aj_cerrar(m)
 	_ok("A1 Escape cierra Ajustes y el menú principal sigue ahí", ajus != null and not ajus.abierta and m.modo == "principal" and m.ajustes == null)
