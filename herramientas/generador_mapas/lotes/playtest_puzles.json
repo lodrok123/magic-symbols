@@ -1061,6 +1061,61 @@
 			},
 			"anadidos": [],
 			"apariciones": []
+		},
+		{
+			"nombre": "PtLineaCueva",
+			"titulo": "Línea en la cueva · la fila que se apaga (haz) y las raíces que rebrotan (muro de fuego)",
+			"base": "prueba",
+			"kit": "proto_bosques",
+			"parametros": {
+				"estilo": "cueva",
+				"luz": "cueva",
+				"tamano": "auto",
+				"semilla": 3
+			},
+			"colocar": {
+				"modo": "en_orden",
+				"puzles": [
+					"haz_fila_braseros",
+					"muro_fuego_raices"
+				],
+				"semilla_ini": 1.0,
+				"semillas_max": 399.0
+			},
+			"post_mapa": [
+				"zonas_playtest"
+			],
+			"post_escena": [
+				{
+					"nombre": "AtajosPlaytest",
+					"tipo": "Node",
+					"script": "res://escenas/atajos_playtest.gd",
+					"id": "9_atajos"
+				}
+			],
+			"puzles_mano": {
+				"2": "muro_fuego_raices",
+				"3": "haz_fila_braseros"
+			},
+			"anadidos": [
+				{
+					"que": "cofre",
+					"tipo": "comun",
+					"premio": "",
+					"c": [
+						12,
+						7
+					]
+				}
+			],
+			"apariciones": [
+				{
+					"cofre": "a0",
+					"enemigos": [
+						"pz3"
+					]
+				}
+			]
 		}
 	]
 }

@@ -1,0 +1,57 @@
+################################
+################################
+################################
+################################
+##############........#........#
+####..TTTT...#.##...###........#
+####.........#.##zzz###........#
+####.........g.##...###........#
+######.......#........g........#
+######.......#........#........#
+######.......#........#........#
+######.......#........#........#
+##############........#........#
+#################g#####........#
+##########...........###########
+##########...........###########
+##########...........###########
+####.....g...........###########
+##########.....S.....###########
+##########...........###########
+##########...........###########
+##########...........###########
+##########...........###########
+##########...........###########
+################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «PtLineaCueva», 32 × 25, algoritmo «pagina», semilla 3.
+;  5 salas, 4 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtLineaCueva.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"pagina","alto":25,"ancho":32,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"proto_bosques","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"cueva","metodo":"fractal","n_salas":5,"nombre":"PtLineaCueva","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano":"auto","tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulos_claros":""}
+; puzles 2>muro_fuego_raices 3>haz_fila_braseros
+; anadidos cofre|comun|pocion:2|11,8
+; apariciones a0<pz3
+;
+; zona 1,1..30,23 cueva mezcla=0.8 rotulo=PtLineaCueva
+;
+; camara 10,14..20,23
+; camara 4,17..8,17
+; camara 14,4..21,12
+; camara 4,5..12,11
+; camara 23,4..30,13
+;
+; pieza inicio entrada 15 18
+; pieza cat1_ra seto 17 6 rebrota=cat1
+; pieza cat1_rb seto 18 6 rebrota=cat1
+; pieza cat1_rc seto 19 6 rebrota=cat1
+; pieza cat2_bc1 brasero 6 5 dura=3 modelo=pared
+; pieza cat2_bc2 brasero 7 5 dura=3 modelo=pared
+; pieza cat2_bc3 brasero 8 5 dura=3 modelo=pared
+; pieza cat2_bc4 brasero 9 5 dura=3 modelo=pared
+; pieza cat2_luces contador 12 7 de=6,5+7,5+8,5+9,5 modelo=totem
+; pieza cofre_m1 cofre 11 8 abierto=ptlineacueva.cofre_m1.abierto da=pocion:2 aparece_si=flag.ptlineacueva.cofre_m1.pz3
+; puzle apa_cofre_m1_pz3 cuando=cat2_luces.todos hace=flag.poner(ptlineacueva.cofre_m1.pz3)
+; zona 14,4..21,12 cueva mezcla=0.5 nombre=pt_muro_fuego_raices rotulo=1._Las_raíces_que_rebrotan
+; zona 4,4..12,11 cueva mezcla=0.5 nombre=pt_haz_fila_braseros rotulo=2._La_fila_que_se_apaga

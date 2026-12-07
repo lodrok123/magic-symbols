@@ -472,7 +472,7 @@ const CONDICIONES: Dictionary = {
 	"brasero": {"encendido": ["is_lit", true], "apagado": ["is_lit", false]},
 	"contador": {"todos": ["completo", true], "no_todos": ["completo", false]},
 	"cuerda": {"rota": ["rota_ya", true], "entera": ["rota_ya", false]},
-	"seto": {"ardiendo": ["is_lit", true]},
+	"seto": {"ardiendo": ["is_lit", true], "consumido": ["consumido", true]},        # 7/12: `consumido` lo resuelve `_cumple` aparte (el nodo ya no existe)
 	"vigia": {"todos": ["completo", true], "quedan": ["completo", false]},
 	"cerrojo": {"cerrado": ["cerrado", true], "abierto": ["cerrado", false]},
 	"cofre": {"oculto": ["es_oculto", true], "cerrado": ["es_cerrado", true], "abierto": ["es_abierto", true]},
@@ -583,7 +583,7 @@ const CLAVES: Dictionary = {
 	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f"},
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
 	"muestrario": {"pack": "s:ss|lc|kit", "grupo": "nombre", "ancho": "f", "alto": "f", "luz": "b", "celdas": "celdas"},
-	"seto": {"mojable": "b"},
+	"seto": {"mojable": "b", "rebrota": "nombre"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
 	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem"},
 	"cuerda": {"sostiene": "id"},
 	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
@@ -3520,6 +3520,17 @@ func _crear(pz: Pieza) -> void:
 				_avisar_pieza(pz, "no hay seto de la maqueta en %s (letra «z»)" % pz.celda)
 				return
 			se.mojable = bool(pz.p.get("mojable", false))
+			if pz.p.has("rebrota"):
+				# 7/12: las raíces que rebrotan. Todas las del mismo grupo comparten el MISMO Array (guardado en el contenedor de este nivel), no pasan la llama
+				# y solo se consumen si prenden juntas (Reactivo3D._familia_prendio_junta).
+				var clave_fam: String = "rebrote_" + String(pz.p["rebrota"])
+				if not cont.has_meta(clave_fam):
+					cont.set_meta(clave_fam, [])
+				var familia: Array = cont.get_meta(clave_fam)
+				familia.append(se)
+				se.rebrote_familia = familia
+				se._fijar_papel(Reactivo3D.P_PROPAGA_LLAMA, false)
+			se.consumido.connect(func(_c: Vector2i) -> void: pz.set_meta("consumido", true))
 			pz.nodo = se
 		"contador":
 			if not pz.p.has("de"):
@@ -4902,6 +4913,8 @@ func _roca_enfriada_en(c: Vector2i) -> bool:
 
 func _cumple(id: String, cond: String) -> bool:
 	var pz: Pieza = _piezas.get(id, null)
+	if pz != null and pz.tipo == "seto" and cond == "consumido":
+		return pz.has_meta("consumido")          # 7/12: el seto se libera al consumirse; lo apunta la señal `consumido` (ver `_crear`, «seto»)
 	if pz == null or not is_instance_valid(pz.nodo):
 		return false
 	var c: Array = (CONDICIONES[pz.tipo] as Dictionary)[cond]

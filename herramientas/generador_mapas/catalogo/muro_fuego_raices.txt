@@ -1,0 +1,30 @@
+; catalogo muro_fuego_raices
+; titulo Las raíces que rebrotan
+; tipo paso
+; necesita fuego+linea
+; validacion pendiente
+; pide fuego
+; bioma cueva
+; entrada s
+; bocas n
+; espejo no
+; diseno 7/12/2026 (MAPA CONCEPTUAL DEMO, «Las raíces que rebrotan», aceptado como idea por Pablo: «puede ser el bloqueo de la salida de la cueva»; sin cofre: el muro de fuego es la puerta).
+;  Tres raíces secas (`seto … rebrota=$ID`) cierran la boca norte, de tres casillas. No se pasan la llama entre ellas y, si no prenden JUNTAS (en menos de 1 s),
+;  la que acaba de arder rebrota. Con la flecha, una a una, siempre rebrotan. Un muro de fuego (fuego + ᛁ vertical, 3 rayas: 3 casillas de ancho) lanzado
+;  contra la fila las prende a la vez y caen todas: se abre el paso. Pieza nueva del 7/12: `rebrota` en `escenas/puzle.gd` y `Reactivo3D.rebrote_familia`.
+; prueba mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 3:1 con linea_z+linea_z+linea_z desde 3:2 | espera ra consumido | espera rb consumido | espera rc consumido | max 8 | cruza 3:5 a 3:1
+; prueba nada_flechas_rapidas: golpe fuego ra desde 2:2 | reposo 1.0 | golpe fuego rb desde 3:2 | reposo 1.0 | golpe fuego rc desde 4:2 | nunca ra consumido | durante 8
+; prueba nada: nunca ra consumido | durante 4
+; prueba nada_flecha_centro: golpe fuego rb desde 3:2 | nunca rb consumido | durante 6
+; prueba rebrota: golpe fuego rb desde 3:2 | espera rb ardiendo | max 2 | reposo 4.5 | golpe fuego rb desde 3:2 | espera rb ardiendo | max 2
+; alternativa El muro de fuego nace pegado a la jugadora (medido: lanzado a dos casillas de la fila no la alcanza): hay que acercarse a las raíces.
+##...##
+##zzz##
+##...##
+.......
+.......
+.......
+; pieza ra seto 2 1 rebrota=$ID
+; pieza rb seto 3 1 rebrota=$ID
+; pieza rc seto 4 1 rebrota=$ID

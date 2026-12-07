@@ -611,6 +611,8 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "niveles": 1, "vida": vida_vfx, "origen": origen, "dir": d3, "estado": estado,
 		"fraccion": 1.0, "tocados": ya_tocados, "golpes": golpes_camino.duplicate()}
 	_golpes_del_camino(ctx)
+	if not seco and lanz != null and lanz.is_inside_tree():
+		_haz_antorchas_pared(ctx)
 	_materia_haz(ctx)
 	if not seco and elemento == "tierra" and lanz != null:
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
@@ -1090,6 +1092,23 @@ func _golpes_del_camino(ctx: Dictionary) -> void:
 			continue
 		tocados[obj.get_instance_id()] = true
 		_golpear(obj, gp["dir"], gp["punto"], gp["desde"])
+
+
+## 7/12/2026 («La fila que se apaga», `haz_fila_braseros`): la antorcha de pared (brasero `modelo=pared`, BraseroPack) está colgada DENTRO del muro, fuera
+## de la recta del haz, pero su casilla del mapa (`celda`) es la de suelo que tiene delante. El haz que recorre esa casilla también la golpea, una vez: así
+## una fila de antorchas a lo largo de un muro se prende con un haz pegado a la pared. Solo las de pared: al resto de reactivos ya los toca la recta.
+func _haz_antorchas_pared(ctx: Dictionary) -> void:
+	var tocados: Dictionary = ctx["tocados"]
+	var celdas: Dictionary = {}
+	for c in ctx["celdas"]:
+		celdas[c] = true
+	for obj in lanz.get_tree().get_nodes_in_group("reactivo3d"):
+		if not is_instance_valid(obj) or tocados.has(obj.get_instance_id()) or String(obj.get_meta("modelo_pack", "")) != "pared":
+			continue
+		if not celdas.has(obj.get("celda")):
+			continue
+		tocados[obj.get_instance_id()] = true
+		_golpear(obj, ctx["dir"], (obj as Node3D).global_position, ctx["origen"])
 
 
 ## Golpe de contacto de los estados que no lo dan en su materia: a cada reactivo y enemigo de las casillas, una vez por hechizo.

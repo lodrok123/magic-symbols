@@ -239,6 +239,15 @@ var rele_dura: float = T_RELE_DURA
 var _t_rele: float = 0.0
 var _rele_contagiado: bool = false
 
+## --- 7/12/2026 · RAÍCES QUE REBROTAN (plantilla `muro_fuego_raices`, «Las raíces que rebrotan» del MAPA CONCEPTUAL DEMO) ---
+## Un seto con familia de rebrote (`seto … rebrota=<grupo>` en Puzle3D; todos los del mismo grupo comparten ESTE Array) no pasa la llama a sus vecinos
+## (Puzle3D le quita `propaga_llama`) y, al acabar de arder, solo se consume si TODA su familia prendió a la vez: cada hermano arde con un `_t` que no se
+## aparta del suyo más de `REBROTE_VENTANA` s, o ya se consumió. Si no, REBROTA: vuelve a sano, sin chamuscado. Entre dos flechas hay al menos la recarga
+## de la flecha (1 s) más el trazo, así que una fila de raíces solo cae con algo que las prenda juntas: el muro de fuego (fuego + ᛁ vertical).
+const REBROTE_VENTANA: float = 1.0
+var rebrote_familia: Array = []
+signal rebrotado(celda: Vector2i)
+
 ## --- 16/10 (Fase 14.6) · LEÑA MOJABLE (el cortafuegos) ---
 ## El contagio (1,7 casillas cada 0,8 s) corre más que la combustión (3,5 s), así que un hueco quemado no frena un incendio: el único
 ## cortafuegos posible es no dar combustible. Con `mojable = true` el agua MOJA un seto/tronco sano y no prende durante T_MOJADO s
@@ -1118,7 +1127,41 @@ func _process(delta: float) -> void:
 		_t_contagio = 0.0
 		_contagiar(CONTAGIO, Vector3.ZERO)
 	if _t >= float(_num_combustible()[0]):
-		_consumir()
+		if not rebrote_familia.is_empty() and not _familia_prendio_junta():
+			_rebrotar()
+		else:
+			_consumir()
+
+
+## 7/12: ¿prendió toda la familia de rebrote a la vez? (ver REBROTE_VENTANA). Un hermano ya liberado cuenta como consumido.
+func _familia_prendio_junta() -> bool:
+	for n in rebrote_familia:
+		if n == self or not is_instance_valid(n):
+			continue
+		var h: Reactivo3D = n as Reactivo3D
+		if h == null or h.estado == EstadoObj.CONSUMIDO:
+			continue
+		if h.estado != EstadoObj.ARDIENDO or absf(h._t - _t) > REBROTE_VENTANA:
+			return false
+	return true
+
+
+## 7/12: la raíz rebrota: vuelve a sana, sin llama y sin chamuscado (el chamuscado vuelve a cero con un fundido).
+func _rebrotar() -> void:
+	estado = EstadoObj.SANO
+	is_lit = false
+	_t = 0.0
+	_quitar_fuego()
+	if _clave_carbonizacion() != "":
+		Flags.i().quitar(_clave_carbonizacion())
+	if _combustion != null and _combustion.has_method("reiniciar"):
+		_combustion.call("reiniciar")
+	_ver_ardiendo(false)
+	_k = maxf(_k, _quemado_v)
+	_animar_k(0.0)
+	fx.ceniza(global_position)
+	rebrotado.emit(celda)
+	set_process(_mojado_s > 0.0 or _hay_relojes())
 
 
 ## R2: cuenta atrás de los estados con reloj (conducción, congelado, enredado, escarcha, al rojo); al acabar cada uno avisa su señal y devuelve el color.

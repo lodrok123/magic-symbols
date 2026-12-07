@@ -166,6 +166,16 @@ func apagar() -> void:
 	if _humo != null:
 		for i in 5: _humo.emitir(origen+Vector3.UP*0.12,Vector3((i-2)*0.06,0.5,0),0.8,1.3)
 
+## 7/12: vuelve a la pieza sana, sin chamuscado (la raíz que rebrota de `Reactivo3D._rebrotar`).
+func reiniciar() -> void:
+	ardiendo = false
+	calor = 0.0
+	humedad = 0.0
+	progreso = 0.0
+	_inicio = 0.0
+	_aplicar()
+	for f in focos: f.visible = false
+
 func consumir() -> void:
 	ardiendo = false
 	calor = 0.0

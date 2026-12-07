@@ -29,6 +29,9 @@ const PARED_SALIENTE: float = 0.42
 ## Cuánto se tiñe de naranja el modelo al arder (1 = como el brasero de metal del juego; ahí el pedestal de piedra entero salía naranja).
 const EMISION_AL_ARDER: float = 0.2
 const PARED_SALIENTE_FINO: float = 0.16     ## con los muros finos (0,29 u de grueso)
+## 7/12/2026 («La fila que se apaga» en la cueva): en estilo cueva el muro es roca que ocupa TODA su casilla, y la antorcha metida hasta el centro del muro
+## (S − saliente) quedaba enterrada: no se veía ni apagada ni ardiendo. Ahí se separa del centro de SU casilla solo esto (u), a ras de la cara de la roca.
+const PARED_CUEVA: float = 0.95
 ## Lado del muro -> [casilla vecina, giro en grados]. La pieza mira al sur tal cual (soporte al norte).
 const LADOS: Array = [[Vector2i(0, -1), 0.0], [Vector2i(-1, 0), 90.0], [Vector2i(1, 0), -90.0], [Vector2i(0, 1), 180.0]]
 
@@ -55,7 +58,10 @@ static func vestir(br: Reactivo3D, modelo: String, mundo: Object = null, celda: 
 		var lado: Array = _lado_con_muro(mundo, celda)
 		var hacia := Vector3(float((lado[0] as Vector2i).x), 0.0, float((lado[0] as Vector2i).y))
 		var gruesos: bool = mundo != null and bool(mundo.get("ruinas_muros_gruesos"))
-		br.position += hacia * (S - (PARED_SALIENTE if gruesos else PARED_SALIENTE_FINO))
+		var hacia_muro: float = S - (PARED_SALIENTE if gruesos else PARED_SALIENTE_FINO)
+		if mundo != null and String(mundo.get("estilo")) == "cueva":
+			hacia_muro = PARED_CUEVA        # 7/12: en la cueva la roca llena la casilla de muro entera: la antorcha va en su cara, no dentro
+		br.position += hacia * hacia_muro
 		visual.position = Vector3(0.0, PARED_ALTO, 0.0)
 		visual.rotation.y = deg_to_rad(float(lado[1]))
 	if not br.llama.is_connected(_al_cambiar_llama.bind(br)):
