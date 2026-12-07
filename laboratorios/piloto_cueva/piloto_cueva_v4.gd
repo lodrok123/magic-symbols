@@ -123,6 +123,7 @@ func _esperar_base() -> void:
 	_v4.name = "VestidoPilotoCuevaV4"
 	add_child(_v4)
 	_v4_campos()
+	_v4_antes_de_vestir()
 	_v4_zocalo()
 	_v4_vinetas()
 	_v4_mina()
@@ -229,6 +230,24 @@ func _v4_campos() -> void:
 				cola2.append(q2)
 	for a in _pc_reglas.get("atrezo"):
 		_v4_atrezo[a[2]] = true
+
+
+## Ganchos para la V5 (en la V4 no hacen nada).
+func _v4_antes_de_vestir() -> void:
+	pass
+
+
+func _v4_temas() -> Dictionary:
+	return TEMAS
+
+
+func _v4_vineta_ok(_c: Vector2i) -> bool:
+	return true
+
+
+## Una raíz corta: `hacia` es la dirección de la pared (cero en lo abierto).
+func _v4_poner_raiz(lista: Array, q: Vector2, _hacia: Vector2, emin: float, emax: float, hunde: float) -> void:
+	_v4_poner(_al_azar(lista), q, _v4_rng.randf_range(emin, emax), hunde)
 
 
 func _v4_pared(c: Vector2i) -> int:
@@ -384,7 +403,7 @@ func _v4_zocalo() -> void:
 			elif t < 0.48:
 				_v4_roca(ZOCALO_MEDIAS, q, 1.0, 0.04, 10.0)
 			elif t < 0.60 and sala != "mina":
-				_v4_poner(_al_azar(RAICES), q, _v4_rng.randf_range(0.7, 1.1), 0.02)
+				_v4_poner_raiz(RAICES, q, hacia, 0.7, 1.1, 0.02)
 			elif t < 0.72:
 				_v4_poner(_al_azar(MATAS), q, _v4_rng.randf_range(0.8, 1.2), 0.0, 0.0, ORILLA_TINTE if cerca_agua else MASA_TINTE)
 			elif t < 0.80:
@@ -407,7 +426,7 @@ func _v4_vinetas() -> void:
 	# Candidatas: cada casilla de suelo a 2 o más de la pared, no junto al agua ni a piezas; en orden al azar (reparto de disco de Poisson).
 	var cand: Array = []
 	for c in _v4_dpared:
-		if _v4_pared(c) >= 2 and _v4_agua(c) >= 2 and not _v2_ocupadas.has(c) and not _v3_piezas.has(c):
+		if _v4_pared(c) >= 2 and _v4_agua(c) >= 2 and not _v2_ocupadas.has(c) and not _v3_piezas.has(c) and _v4_vineta_ok(c):
 			cand.append(c)
 	var diag := {"suelo": 0, "pared<2": 0, "agua<2": 0, "puzle": 0, "pieza": 0, "atrezo": 0}
 	for c in _v4_dpared:
@@ -437,7 +456,7 @@ func _v4_vinetas() -> void:
 		if not lejos:
 			continue
 		centros.append(q)
-		var tema: Dictionary = TEMAS.get(String(_v4_sala.get(c, "")), {"laja": 2, "rocas": 2})
+		var tema: Dictionary = _v4_temas().get(String(_v4_sala.get(c, "")), {"laja": 2, "rocas": 2})
 		_v4_vineta(_v4_elegir(tema), q)
 	_v4_cuenta["vinetas"] = centros.size()
 
@@ -487,7 +506,7 @@ func _v4_vineta(tipo: String, q: Vector2) -> void:
 			for _i in _v4_rng.randi_range(2, 3):
 				var p := _v4_cerca(q, 0.3, 0.8)
 				if _v4_libre_en(p):
-					_v4_poner(_al_azar(RAICES.slice(0, 2)), p, _v4_rng.randf_range(0.8, 1.1), 0.02)
+					_v4_poner_raiz(RAICES.slice(0, 2), p, Vector2.ZERO, 0.8, 1.1, 0.02)
 			var p2 := _v4_cerca(q, 0.4, 0.8)
 			if _v4_libre_en(p2):
 				_v4_roca(ZOCALO_MEDIAS, p2, 0.5, 0.03, 12.0)

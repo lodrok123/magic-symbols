@@ -1,0 +1,62 @@
+[
+	{
+		"celda": [
+			17,
+			5
+		],
+		"objetivo": [
+			17,
+			7
+		],
+		"sala": "galeria_oeste",
+		"tipo": "raiz"
+	},
+	{
+		"celda": [
+			28,
+			10
+		],
+		"objetivo": [
+			28,
+			12
+		],
+		"sala": "galeria_este",
+		"tipo": "raiz"
+	},
+	{
+		"celda": [
+			38,
+			27
+		],
+		"objetivo": [
+			38,
+			29
+		],
+		"sala": "mina",
+		"tipo": "frente"
+	},
+	{
+		"celda": [
+			41,
+			6
+		],
+		"objetivo": [
+			41,
+			8
+		],
+		"sala": "santuario",
+		"tipo": "altar"
+	},
+	{
+		"celda": [
+			60,
+			16
+		],
+		"objetivo": [
+			60,
+			18
+		],
+		"sala": "este",
+		"tipo": "cristales"
+	}
+]

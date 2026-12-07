@@ -1,0 +1,220 @@
+{
+	"coste": [
+		{
+			"cpu_ms": 2.29,
+			"escena": "v4",
+			"gpu_ms": 16.5,
+			"vista": "02_galeria_antorcha"
+		},
+		{
+			"cpu_ms": 2.16,
+			"escena": "v4",
+			"gpu_ms": 11.44,
+			"vista": "03_charca_cristales"
+		},
+		{
+			"cpu_ms": 2.06,
+			"escena": "v4",
+			"gpu_ms": 16.56,
+			"vista": "05_mina"
+		},
+		{
+			"cpu_ms": 2.41,
+			"escena": "v4",
+			"gpu_ms": 11.74,
+			"vista": "09_panoramica_charca"
+		}
+	],
+	"fotos": [
+		{
+			"archivo": "01_boca_v4.png",
+			"celda": [
+				24,
+				34
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_galeria_antorcha_v4.png",
+			"celda": [
+				18,
+				15
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_charca_cristales_v4.png",
+			"celda": [
+				28,
+				21
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "04_charca_orilla_v4.png",
+			"celda": [
+				27,
+				22
+			],
+			"escena": "v4",
+			"giro": 60.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "05_mina_v4.png",
+			"celda": [
+				35,
+				29
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_santuario_v4.png",
+			"celda": [
+				40,
+				9
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_setas_oeste_v4.png",
+			"celda": [
+				8,
+				15
+			],
+			"escena": "v4",
+			"giro": 20.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_cristales_este_v4.png",
+			"celda": [
+				67,
+				8
+			],
+			"escena": "v4",
+			"giro": -20.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_panoramica_charca_v4.png",
+			"celda": [
+				28,
+				22
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 0
+		},
+		{
+			"archivo": "10_panoramica_galeria_v4.png",
+			"celda": [
+				21,
+				15
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 0
+		},
+		{
+			"archivo": "11_galeria_afloramiento_v4.png",
+			"celda": [
+				30,
+				18
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "12_este_afloramiento_v4.png",
+			"celda": [
+				51,
+				23
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "13_galeria_afloramiento_oeste_v4.png",
+			"celda": [
+				26,
+				15
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "14_panoramica_mina_v4.png",
+			"celda": [
+				35,
+				29
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 0
+		},
+		{
+			"archivo": "15_hito_galeria_oeste_v4.png",
+			"celda": [
+				17,
+				7
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "16_hito_galeria_este_v4.png",
+			"celda": [
+				28,
+				12
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "17_hito_mina_v4.png",
+			"celda": [
+				38,
+				29
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "18_hito_santuario_v4.png",
+			"celda": [
+				41,
+				8
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		},
+		{
+			"archivo": "19_hito_este_v4.png",
+			"celda": [
+				60,
+				18
+			],
+			"escena": "v4",
+			"giro": 0.0,
+			"preajuste": 3
+		}
+	]
+}
