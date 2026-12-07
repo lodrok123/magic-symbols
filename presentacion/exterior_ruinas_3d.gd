@@ -48,6 +48,76 @@ const PLANTAS: Array = [
 	["pn_mountains_pebble1", 2.0, 0.7, 1.2],
 	["pn_mountains_pebble2", 2.0, 0.7, 1.2],
 ]
+## 7/12 (tarjeta «Ruinas de interior: huecos verdes con plantas entre salas»): en los HUECOS CERRADOS (masa de muro que no llega al borde del mapa: el espacio
+## entre dos salas, dentro de la ruina) el prado con helechos rompía la sensación de interior. Ahí va tierra oscura (`material_hueco`) con hojarasca,
+## piedras y cascotes del pack, menos densos; la hierba y los helechos quedan para el exterior (lo que da al borde del mapa).
+const PLANTAS_HUECO: Array = [
+	["pn_fantasyforest_deadleaves1", 3.0, 0.7, 1.1],
+	["pn_fantasyforest_deadleaves2", 3.0, 0.7, 1.1],
+	["pn_mountains_pebble1", 2.5, 0.7, 1.2],
+	["pn_mountains_pebble2", 2.5, 0.7, 1.2],
+	["ss_rubble_02", 1.0, 0.8, 1.1],
+]
+const MINIMO_HUECO: float = 1.0
+const POR_CASILLA_HUECO: float = 3.0
+const TIERRA_HUECO: Color = Color(0.34, 0.28, 0.22)     ## tierra parda, algo cálida (la luz de las ruinas es fría). 0,17 salía casi negro bajo el techo: parecía un agujero
+
+
+## ¿Va con la tierra del hueco esta casilla `#`? Las del hueco y las de la franja junto al muro que tocan un hueco (si no, quedaba un borde verde).
+static func en_hueco(huecos: Dictionary, c: Vector2i) -> bool:
+	if huecos.is_empty():
+		return false
+	if huecos.has(c):
+		return true
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			if huecos.has(c + Vector2i(dx, dy)):
+				return true
+	return false
+
+
+## Tierra oscura del suelo de los huecos cerrados (sin textura de hierba).
+static func material_hueco() -> StandardMaterial3D:
+	var mat := StandardMaterial3D.new()
+	mat.roughness = 1.0
+	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mat.albedo_color = TIERRA_HUECO
+	return mat
+
+
+## Las casillas `#` de los huecos cerrados: componentes (4 vecinas) de casillas de MASA (`#` sin suelo en sus ocho vecinas: se avanza solo por masa, no
+## por los muros finos, que unen todo con el anillo de fuera) que no tocan el borde del mapa. Vector2i -> true.
+static func huecos_cerrados(m: Node) -> Dictionary:
+	var res: Dictionary = {}
+	var visto: Dictionary = {}
+	var lado: int = int(m._lado)
+	for yy in range(lado):
+		for x in range(m._mapa[yy].length()):
+			var c0 := Vector2i(x, yy)
+			if visto.has(c0) or not _es_masa(m, c0):
+				continue
+			var comp: Array = [c0]
+			visto[c0] = true
+			var abierto: bool = false
+			var i: int = 0
+			while i < comp.size():
+				var c: Vector2i = comp[i]
+				i += 1
+				for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var q: Vector2i = c + d
+					if not m._en_mapa(q) or m._letra(q) == " ":
+						abierto = true
+						continue
+					if visto.has(q) or not _es_masa(m, q):
+						continue
+					visto[q] = true
+					comp.append(q)
+			if not abierto:
+				for c in comp:
+					res[c] = true
+	return res
+
+
 const MANCHA: float = 3.0           ## casillas: tamaño de las manchas de vegetación
 const UMBRAL: float = 0.22          ## por debajo de este ruido, solo el mínimo
 const MINIMO: float = 3.0           ## plantas por casilla en cualquier sitio del exterior (que no queden calvas)
@@ -58,18 +128,14 @@ const HUNDIR: float = 0.03          ## u que se hunde cada planta (que no flote 
 
 ## Siembra en `m._lotes`. `S` lado de casilla, `y` altura del suelo. Devuelve {"plantas": n, "casillas": n, "especies": n}.
 func sembrar(m: Node, S: float, y: float, semilla: int) -> Dictionary:
-	var validas: Array = []
-	var pesos: Array = []
-	var total: float = 0.0
-	for p in PLANTAS:
-		var id: String = m._id_real(String(p[0]))
-		if m._plantilla(id).is_empty():
-			continue
-		validas.append([id, float(p[2]), float(p[3])])
-		total += float(p[1])
-		pesos.append(total)
+	var tabla: Array = _tabla(m, PLANTAS)
+	var tabla_h: Array = _tabla(m, PLANTAS_HUECO)
+	var validas: Array = tabla[0]
+	var pesos: Array = tabla[1]
+	var total: float = float(tabla[2])
 	if validas.is_empty():
 		return {"plantas": 0, "casillas": 0, "especies": 0}
+	var huecos: Dictionary = huecos_cerrados(m)
 	var ruido := FastNoiseLite.new()
 	ruido.seed = semilla * 31 + 7
 	ruido.noise_type = FastNoiseLite.TYPE_VALUE_CUBIC
@@ -86,16 +152,21 @@ func sembrar(m: Node, S: float, y: float, semilla: int) -> Dictionary:
 			var r: float = (ruido.get_noise_2d(float(x), float(yy)) + 1.0) * 0.5
 			var rng := RandomNumberGenerator.new()
 			rng.seed = hash(Vector3i(x, yy, semilla))
-			var cuantas: float = MINIMO + POR_CASILLA * clampf((r - UMBRAL) / 0.25, 0.0, 1.0)
+			var hueco: bool = huecos.has(c) and not (tabla_h[0] as Array).is_empty()
+			var cuantas: float = (MINIMO_HUECO + POR_CASILLA_HUECO * clampf((r - UMBRAL) / 0.25, 0.0, 1.0)) if hueco \
+				else (MINIMO + POR_CASILLA * clampf((r - UMBRAL) / 0.25, 0.0, 1.0))
+			var v_c: Array = tabla_h[0] if hueco else validas
+			var p_c: Array = tabla_h[1] if hueco else pesos
+			var t_c: float = float(tabla_h[2]) if hueco else total
 			var k: int = int(cuantas) + (1 if rng.randf() < cuantas - floorf(cuantas) else 0)
 			for i in range(k):
 				if n >= TOPE:
 					break
-				var tirada: float = rng.randf() * total
+				var tirada: float = rng.randf() * t_c
 				var j: int = 0
-				while j < pesos.size() - 1 and tirada > float(pesos[j]):
+				while j < p_c.size() - 1 and tirada > float(p_c[j]):
 					j += 1
-				var pl: Array = validas[j]
+				var pl: Array = v_c[j]
 				var pos := Vector3((float(x) + rng.randf()) * S, y - HUNDIR, (float(yy) + rng.randf()) * S)
 				var esc: float = rng.randf_range(float(pl[1]), float(pl[2]))
 				var id: String = String(pl[0])
@@ -105,6 +176,32 @@ func sembrar(m: Node, S: float, y: float, semilla: int) -> Dictionary:
 				usadas[id] = true
 				n += 1
 	return {"plantas": n, "casillas": casillas, "especies": usadas.size()}
+
+
+static func _es_masa(m: Node, c: Vector2i) -> bool:
+	if not m._en_mapa(c) or m._letra(c) != "#":
+		return false
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var q: Vector2i = c + Vector2i(dx, dy)
+			if m._en_mapa(q) and m._letra(q) != "#" and m._letra(q) != " ":
+				return false
+	return true
+
+
+## [especies válidas [id, esc_min, esc_max], pesos acumulados, total] de una tabla de siembra (sin las que no están en esta máquina).
+func _tabla(m: Node, plantas: Array) -> Array:
+	var validas: Array = []
+	var pesos: Array = []
+	var total: float = 0.0
+	for p in plantas:
+		var id: String = m._id_real(String(p[0]))
+		if m._plantilla(id).is_empty():
+			continue
+		validas.append([id, float(p[2]), float(p[3])])
+		total += float(p[1])
+		pesos.append(total)
+	return [validas, pesos, total]
 
 
 ## Casilla de la masa de muro: `#` sin suelo en ninguna de sus ocho vecinas.

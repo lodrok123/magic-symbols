@@ -4951,6 +4951,11 @@ func _suelo_oscuro_interior() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var n: int = 0
+	# 7/12 (tarjeta «huecos verdes con plantas entre salas»): los huecos CERRADOS entre salas, en tierra oscura (ExteriorRuinas.material_hueco), no en hierba
+	var huecos: Dictionary = ExteriorRuinas.huecos_cerrados(self) if _exterior_ruinas_activo() else {}
+	var st_h := SurfaceTool.new()
+	st_h.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var n_h: int = 0
 	var es_suelo := func(q: Vector2i) -> bool: return _en_mapa(q) and _letra(q) != "#" and _letra(q) != " "
 	for y in range(_lado):
 		for x in range(_mapa[y].length()):
@@ -4968,11 +4973,24 @@ func _suelo_oscuro_interior() -> void:
 					var b := Vector3(x0 + S * 0.5, y0, z0)
 					var d := Vector3(x0, y0, z0 + S * 0.5)
 					var e := Vector3(x0 + S * 0.5, y0, z0 + S * 0.5)
+					var en_h: bool = ExteriorRuinas.en_hueco(huecos, c)
+					var sti: SurfaceTool = st_h if en_h else st
 					for v in [a, b, e, a, e, d]:
-						st.set_normal(Vector3.UP)
-						st.set_uv(Vector2(v.x, v.z) / (S * ExteriorRuinas.CASILLAS_POR_REPETICION))
-						st.add_vertex(v)
-					n += 1
+						sti.set_normal(Vector3.UP)
+						sti.set_uv(Vector2(v.x, v.z) / (S * ExteriorRuinas.CASILLAS_POR_REPETICION))
+						sti.add_vertex(v)
+					if en_h:
+						n_h += 1
+					else:
+						n += 1
+	if n_h > 0:
+		var mi_h := MeshInstance3D.new()
+		mi_h.name = "SueloHuecosInterior"
+		mi_h.mesh = st_h.commit()
+		mi_h.material_override = ExteriorRuinas.material_hueco()
+		mi_h.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi_h)
+		print("Ruinas de interior: ", n_h, " cuartos de casilla de huecos cerrados (tierra oscura)")
 	if n == 0:
 		return
 	var mat: StandardMaterial3D = ExteriorRuinas.material_suelo() if _exterior_ruinas_activo() else null      # 3/12: la hierba del terreno, oscurecida y con luz
