@@ -182,6 +182,16 @@ class Conexion extends Node3D:
 	var _t_gota: float = 0.0
 	var _col_arriba: bool = false
 	var _t: float = 0.0
+	# 7/12: piezas de Meshy (AcueductoMeshy): sin ellas, las cajas de siempre
+	var _meshy: bool = false
+	var _normal: Vector3 = Vector3.FORWARD
+	var _col_modelo: Node3D = null             ## la columna (unidades del GLB): el agua, el flotador y el engranaje van dentro
+	var _col_k_flot: float = 1.0
+	var _col_y0: float = 0.0                   ## suelo del pozo (la entrada)
+	var _col_ymax: float = 0.0                 ## agua más alta (la cremallera no sale por la tapa)
+	var _rueda: Node3D = null                  ## la rueda de la polea (cadena)
+	var _k_polea: float = 1.0
+	var _llama_cuenco: Node3D = null
 
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
 		puzle = pz
@@ -212,8 +222,19 @@ class Conexion extends Node3D:
 		lado_usado[lado] = piso + 1
 		var jamba: float = PuertaPuzle_ancho() + 0.25
 		var es_columna: bool = _pulsador != null
+		_normal = normal
+		_meshy = AcueductoMeshy.hay("surco_recto") and AcueductoMeshy.hay("surco_codo") and (not es_columna or AcueductoMeshy.hay("columna") and AcueductoMeshy.hay("flotador"))
 		var pie: Vector3 = centro + a * lado * (jamba + (0.2 if es_columna else 0.0)) + normal * (0.45 if es_columna else 0.32)
 		pie.y = Terreno3D.y_pies(delante) + 0.01
+		# Con la columna de Meshy el surco acaba en su ENTRADA (abajo, delante, mirando a la sala), no en su pie.
+		var entrada_col: Vector3 = Vector3.INF
+		if _meshy and es_columna:
+			var mc: Dictionary = AcueductoMeshy.m("columna")
+			var kcol: float = _alto_col / float(mc["alto"])
+			var t_base := Transform3D(Basis.looking_at(normal, Vector3.UP), pie)
+			var t_mod := Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(kcol, kcol, kcol)), Vector3.ZERO)
+			entrada_col = t_base * t_mod * AcueductoMeshy.v3(mc["entrada"])
+			entrada_col.y = pie.y
 		# Camino por casillas libres del activador a la de delante de la puerta.
 		camino = ConexionesPuzle3D._camino(c_src, delante, ocupadas)
 		if camino.is_empty():
@@ -224,40 +245,87 @@ class Conexion extends Node3D:
 			pts.append(Terreno3D.centro_de(cc, Terreno3D.y_pies(cc) + 0.01))
 		# Del centro de la casilla de delante al pie del cerrojo (en L, pegado al muro).
 		var ultimo: Vector3 = pts[pts.size() - 1]
-		var esquina: Vector3 = ultimo + a * a.dot(pie - ultimo)
+		var fin: Vector3 = entrada_col if entrada_col != Vector3.INF else pie
+		var esquina: Vector3 = ultimo + a * a.dot(fin - ultimo)
 		if esquina.distance_to(ultimo) > 0.05:
 			pts.append(esquina)
-		pts.append(pie)
+		pts.append(fin)
 		pts = ConexionesPuzle3D._sin_retrocesos(pts)
 		# Separar surcos que van juntos.
 		if n > 1:
 			pts = ConexionesPuzle3D._desplazar(pts, (float(i) - float(n - 1) * 0.5) * SEPARA)
-			pts[pts.size() - 1] = pie
-		# Sale del borde del activador, no de su centro.
-		if pts.size() >= 2:
+			pts[pts.size() - 1] = fin
+		# 7/12: con las piezas de Meshy el surco va a escuadra (rectos y codos): ruta con giros de 90°.
+		if _meshy:
+			pts = _ruta_a_escuadra(pts, normal if es_columna else a)
+		# Sale del borde del activador, no de su centro (el embudo de Meshy ya lo pone en la boca de su caño).
+		var con_cano: bool = _pulsador != null and (_pulsador as Object).get("_embudo_modelo") != null
+		if pts.size() >= 2 and not con_cano:
 			var d0: Vector3 = (pts[1] - pts[0])
 			if d0.length() > 0.6:
 				pts[0] = pts[0] + d0.normalized() * 0.45
 		var y_cerrojo: float = pie.y + ALTO_CERROJO + piso * 0.55
 		if not es_columna:
-			pts.append(Vector3(pie.x, y_cerrojo - 0.3, pie.z))      # sube por el marco hasta la boca del cerrojo
-		puntos = pts
-		# El caño del embudo apunta a donde sale el surco.
+			pts.append(Vector3(pie.x, y_cerrojo - (0.5 if _meshy else 0.3), pie.z))      # sube por el marco hasta la boca del cerrojo
+		# El caño del embudo apunta a donde sale el surco (con el GLB, el embudo entero gira y el surco empieza en la boca del caño).
 		if _pulsador != null and pts.size() >= 2:
-			var cano: Node3D = (_pulsador as Node).find_child("Caño", false, false) as Node3D
 			var d: Vector3 = (pts[1] as Vector3) - (pts[0] as Vector3)
 			d.y = 0.0
-			if cano != null and d.length() > 0.01:
-				d = d.normalized()
-				cano.position = Vector3(d.x * 0.4, 0.1, d.z * 0.4)
-				cano.rotation.y = atan2(d.x, d.z)
+			if con_cano:
+				# el caño mira por el primer tramo y el embudo se corre de lado hasta que su boca cae en la línea del surco
+				(_pulsador as Object).call("orientar_cano", d, pts[1])
+				var sal: Vector3 = (_pulsador as Object).call("salida_cano")
+				pts[0] = Vector3(sal.x, (pts[0] as Vector3).y, sal.z)
+			else:
+				var cano: Node3D = (_pulsador as Node).find_child("Caño", false, false) as Node3D
+				if cano != null and d.length() > 0.01:
+					d = d.normalized()
+					cano.position = Vector3(d.x * 0.4, 0.1, d.z * 0.4)
+					cano.rotation.y = atan2(d.x, d.z)
+		puntos = pts
 		_medir()
 		_dibujar_surco()
 		if es_columna:
-			_dibujar_columna(pie, a * lado, normal)
+			if _meshy:
+				_dibujar_columna_meshy(pie, a * lado, normal)
+			else:
+				_dibujar_columna(pie, a * lado, normal)
+		elif _meshy and AcueductoMeshy.hay("cerrojo"):
+			_dibujar_cerrojo_meshy(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
 		else:
 			_dibujar_cerrojo(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
 		set_process(true)
+
+	## Ruta a escuadra del principio al final de `pts`. Si el camino por casillas es corto (activador junto a la reja), un solo giro en L
+	## con el ÚLTIMO tramo a lo largo de `ultimo_eje` (la columna: entrando de frente; el cerrojo: pegado al muro). Si es largo, el mismo
+	## camino con un punto de giro donde dos puntos seguidos no están alineados. Tramos de menos de 0,3 u se quitan (un pequeño sesgo).
+	func _ruta_a_escuadra(pts: Array, ultimo_eje: Vector3) -> Array:
+		var s: Vector3 = pts[0]
+		var e: Vector3 = pts[pts.size() - 1]
+		var res: Array = [s]
+		if pts.size() <= 4:
+			var eje: Vector3 = Vector3(absf(ultimo_eje.x), 0.0, absf(ultimo_eje.z))
+			var k: Vector3 = Vector3(s.x, s.y, e.z) if eje.x > eje.z else Vector3(e.x, s.y, s.z)
+			if k.distance_to(s) > 0.3 and k.distance_to(e) > 0.3:
+				res.append(k)
+		else:
+			for i in range(1, pts.size()):
+				var p: Vector3 = pts[i]
+				var q: Vector3 = res[res.size() - 1]
+				if absf(p.x - q.x) > 0.05 and absf(p.z - q.z) > 0.05:
+					var prev_dir_x: bool = res.size() >= 2 and absf((q - (res[res.size() - 2] as Vector3)).x) > 0.05
+					var k2: Vector3 = Vector3(p.x, q.y, q.z) if prev_dir_x else Vector3(q.x, q.y, p.z)
+					res.append(k2)
+				res.append(p)
+			res.remove_at(res.size() - 1)
+		res.append(e)
+		# fuera tramos minúsculos (salvo el primero y el último)
+		var limpio: Array = [res[0]]
+		for i in range(1, res.size() - 1):
+			if (res[i] as Vector3).distance_to(limpio[limpio.size() - 1]) > 0.3:
+				limpio.append(res[i])
+		limpio.append(res[res.size() - 1])
+		return limpio
 
 	static func PuertaPuzle_ancho() -> float:
 		return Puzle3D.PuertaPuzle.ANCHO_MARCO * Terreno3D.casilla * 0.5
@@ -287,6 +355,10 @@ class Conexion extends Node3D:
 			_mat_relleno.emission_enabled = true
 			_mat_relleno.emission = col
 			_mat_relleno.emission_energy_multiplier = 0.25
+		# 7/12: con las piezas de Meshy, el surco es de rectos y codos, y lo que corre va por el FONDO de su canal, con su ancho.
+		var agua: Vector2 = AcueductoMeshy.agua_surco() if _meshy else Vector2(ALTO * 0.35, ANCHO * 0.62)
+		if _meshy:
+			add_child(AcueductoMeshy.tender_surco(puntos, _normal))
 		for k in range(puntos.size() - 1):
 			var p0: Vector3 = puntos[k]
 			var p1: Vector3 = puntos[k + 1]
@@ -295,18 +367,20 @@ class Conexion extends Node3D:
 				_rellenos.append({"pivote": null, "largo": l})
 				continue
 			var dir: Vector3 = (p1 - p0) / l
-			var arriba: Vector3 = Vector3.UP if absf(dir.y) < 0.9 else Vector3(0.0, 0.0, 1.0)
-			# El surco (piedra oscura, un poco más largo para cerrar las esquinas).
-			var s := ConexionesPuzle3D._caja(Vector3(ANCHO, ALTO, l + ANCHO), mat_s)
-			add_child(s)
-			s.global_transform = Transform3D(Basis.looking_at(dir, arriba), (p0 + p1) * 0.5)
+			var arriba: Vector3 = Vector3.UP if absf(dir.y) < 0.9 else (_normal if _meshy else Vector3(0.0, 0.0, 1.0))
+			if not _meshy:
+				# El surco (piedra oscura, un poco más largo para cerrar las esquinas).
+				var s := ConexionesPuzle3D._caja(Vector3(ANCHO, ALTO, l + ANCHO), mat_s)
+				add_child(s)
+				s.global_transform = Transform3D(Basis.looking_at(dir, arriba), (p0 + p1) * 0.5)
 			# Lo que corre dentro: un pivote en p0 que se estira a lo largo del tramo.
 			var piv := Node3D.new()
 			add_child(piv)
 			piv.global_transform = Transform3D(Basis.looking_at(dir, arriba), p0)
 			if contenido != "cadena":
-				var r := ConexionesPuzle3D._caja(Vector3(ANCHO * 0.62, ALTO * 0.6, l), _mat_relleno)
-				r.position = Vector3(0.0, ALTO * 0.35, -l * 0.5)
+				var largo_r: float = l + (agua.y if _meshy else 0.0)          # con piezas: medio ancho de más por punta, cierra los codos
+				var r := ConexionesPuzle3D._caja(Vector3(agua.y * (0.98 if _meshy else 1.0), 0.012 if _meshy else ALTO * 0.6, largo_r), _mat_relleno)
+				r.position = Vector3(0.0, agua.x, -l * 0.5)
 				piv.add_child(r)
 			piv.visible = false
 			_rellenos.append({"pivote": piv, "largo": l})
@@ -476,6 +550,145 @@ class Conexion extends Node3D:
 		_pestillo_abierto = hacia_dentro * (an * 0.5 - 0.15) + Vector3(0.0, ALTO_CERROJO, 0.0)
 		_pestillo.position = _pestillo_cerrado
 
+	## 7/12: la columna de Meshy. Va de pie en `pie`, con la ranura mirando a la sala. Dentro (en unidades del GLB, medidas de
+	## AcueductoMeshy): el agua, que sube desde el suelo del pozo (la entrada) detrás de la ranura; el flotador, que flota en ella con su
+	## calado, y el engranaje del GLB, que gira lo que sube la cremallera (piñón y cremallera). El pestillo es un cerrojo de Meshy en el lado
+	## de la columna que da a la reja.
+	func _dibujar_columna_meshy(pie: Vector3, hacia_fuera: Vector3, normal: Vector3) -> void:
+		var mc: Dictionary = AcueductoMeshy.m("columna")
+		var mf: Dictionary = AcueductoMeshy.m("flotador")
+		var base := Node3D.new()
+		add_child(base)
+		base.global_transform = Transform3D(Basis.looking_at(normal, Vector3.UP), pie)
+		_base_col = pie
+		var kcol: float = _alto_col / float(mc["alto"])
+		_col_modelo = AcueductoMeshy.pieza("columna")
+		base.add_child(_col_modelo)
+		_col_modelo.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(kcol, kcol, kcol)), Vector3.ZERO)
+		_engranaje = _col_modelo.find_child("engranaje", true, false) as Node3D
+		var rx: Array = mc["ranura_x"]
+		var ry: Array = mc["ranura_y"]
+		var ancho_r: float = float(rx[1]) - float(rx[0])
+		var x_r: float = (float(rx[0]) + float(rx[1])) * 0.5
+		var z_fondo: float = float(mc["ranura_fondo"])
+		var z_cara: float = float(mc["cara_delante"])
+		_col_y0 = AcueductoMeshy.v3(mc["entrada"]).y
+		# Agua del pozo: algo más ancha que la ranura (los bordes quedan tras la piedra), del fondo del pozo a justo detrás de la cara.
+		_agua_col = MeshInstance3D.new()
+		var caja := BoxMesh.new()
+		caja.size = Vector3(ancho_r * 1.25, 1.0, (z_cara - 0.003) - z_fondo)
+		_agua_col.mesh = caja
+		_agua_col.material_override = _mat_relleno
+		_agua_col.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_agua_col.position = Vector3(x_r, _col_y0, (z_cara - 0.003 + z_fondo) * 0.5)
+		_agua_col.scale = Vector3(1.0, 0.001, 1.0)
+		_col_modelo.add_child(_agua_col)
+		# Flotador: un poco más estrecho que la ranura; su cremallera no puede salir por la tapa.
+		_col_k_flot = ancho_r * 0.92 / float(mf["ancho"])
+		_flotador = AcueductoMeshy.pieza("flotador")
+		_col_modelo.add_child(_flotador)
+		_flotador.scale = Vector3(_col_k_flot, _col_k_flot, _col_k_flot)
+		var hb: float = float(mf["bloque_alto"]) * _col_k_flot
+		var calado: float = AcueductoMeshy.CALADO * hb
+		var tope_barra: float = float(mc["alto"]) - 0.006 - float(mf["barra_arriba"]) * _col_k_flot + calado
+		var tope_ranura: float = float(ry[1]) - (hb - calado) - 0.004
+		_col_ymax = minf(tope_barra, tope_ranura)
+		_flotador.position = Vector3(x_r, _col_y0, (z_cara + z_fondo) * 0.5)
+		# Cerrojo en el lado de la columna que da a la reja, a la altura de siempre.
+		var medio_ancho: float = float((mc["tam"] as Array)[0]) * kcol * 0.5
+		if AcueductoMeshy.hay("cerrojo"):
+			_dibujar_cerrojo_meshy(pie - hacia_fuera * (medio_ancho + 0.02) + Vector3(0.0, ALTO_CERROJO, 0.0) + normal * 0.05, hacia_fuera, normal, false)
+
+	## Nivel de la columna (0..1) a la altura del agua, del flotador y al giro del engranaje.
+	func _poner_columna_meshy() -> void:
+		var mf: Dictionary = AcueductoMeshy.m("flotador")
+		var hb: float = float(mf["bloque_alto"]) * _col_k_flot
+		var calado: float = AcueductoMeshy.CALADO * hb
+		var y_agua: float = lerpf(_col_y0, _col_ymax, nivel)
+		var y_flot: float = maxf(_col_y0, y_agua - calado)         # sin agua bastante, descansa en el fondo
+		_agua_col.scale = Vector3(1.0, maxf(y_agua - _col_y0, 0.0005), 1.0)
+		_agua_col.position.y = _col_y0 + _agua_col.scale.y * 0.5
+		_agua_col.visible = y_agua > _col_y0 + 0.001
+		_flotador.position.y = y_flot
+		if _engranaje != null:
+			var r: float = float(AcueductoMeshy.m("columna")["engranaje_radio"]) * 0.85        # radio primitivo, ~ el 85 % del exterior
+			_engranaje.rotation.x = -(y_flot - _col_y0) / r
+
+	## 7/12: cerrojo de Meshy en el marco: la placa contra el marco, el frente a la sala, el pestillo hacia la reja (se refleja si la reja
+	## queda del otro lado: el modelo no es simétrico). Debajo, la boca de su elemento: cuenco de bronce (fuego), polea (cadena) o lo de siempre.
+	func _dibujar_cerrojo_meshy(pos: Vector3, hacia_fuera: Vector3, normal: Vector3, con_boca: bool = true) -> void:
+		var mc: Dictionary = AcueductoMeshy.m("cerrojo")
+		var base := Node3D.new()
+		add_child(base)
+		base.global_transform = Transform3D(Basis.looking_at(normal, Vector3.UP), pos)   # -Z local mira a la sala
+		var k: float = 0.55 / float(mc["alto"])
+		var modelo: Node3D = AcueductoMeshy.pieza("cerrojo")
+		base.add_child(modelo)
+		var hacia_dentro: Vector3 = base.global_basis.inverse() * (-hacia_fuera)
+		var refleja: bool = hacia_dentro.x > 0.0
+		modelo.transform = Transform3D(Basis(Vector3.UP, PI) * Basis.from_scale(Vector3(-k if refleja else k, k, k)), Vector3.ZERO)
+		_pestillo = modelo.find_child("pestillo", true, false) as Node3D
+		if _pestillo != null:
+			_pestillo_cerrado = _pestillo.position
+			_pestillo_abierto = _pestillo.position - Vector3(float(mc["pestillo_recorrido"]), 0.0, 0.0)
+		if not con_boca:
+			return
+		var zocalo: Vector3 = modelo.global_transform * AcueductoMeshy.v3(mc["boca"])          # la parte de abajo del cerrojo
+		var col: Color = COLOR[contenido]
+		_boca_mat = ConexionesPuzle3D._material(col.darkened(0.45))
+		match contenido:
+			"fuego":
+				if AcueductoMeshy.hay("cuenco_fuego"):
+					var mq: Dictionary = AcueductoMeshy.m("cuenco_fuego")
+					var kq: float = 0.4 / float((mq["tam"] as Array)[0])
+					var cu: Node3D = AcueductoMeshy.pieza("cuenco_fuego")
+					add_child(cu)
+					# la escuadra (+X del GLB) contra el marco; la boca justo bajo el cerrojo
+					cu.global_transform = Transform3D(base.global_basis * Basis(Vector3.UP, -PI * 0.5).scaled(Vector3(kq, kq, kq)), zocalo - Vector3(0.0, float((mq["tam"] as Array)[1]) * kq + 0.02, 0.0))
+					# aceite: lámina a 3/4 del rebose, oscura y brillante; arde con una llama cuando llega el fuego
+					var aceite := MeshInstance3D.new()
+					var nivel_a: float = float(mq["fondo_alto"]) + (float(mq["rebosa_alto"]) - float(mq["fondo_alto"])) * 0.75
+					aceite.mesh = AcueductoMeshy.lamina(mq, nivel_a)
+					aceite.material_override = _boca_mat
+					cu.add_child(aceite)
+					_llama_cuenco = MeshInstance3D.new()
+					var cono := CylinderMesh.new()
+					cono.top_radius = 0.0
+					cono.bottom_radius = float(mq["radio_boca"]) * 0.8
+					cono.height = 0.25 / kq
+					(_llama_cuenco as MeshInstance3D).mesh = cono
+					(_llama_cuenco as MeshInstance3D).material_override = ConexionesPuzle3D._material(Color(1.0, 0.42, 0.14), 2.2)
+					var bc: Vector3 = AcueductoMeshy.v3(mq["boca_centro"])
+					_llama_cuenco.position = Vector3(bc.x, nivel_a + cono.height * 0.5, bc.z)
+					_llama_cuenco.visible = false
+					cu.add_child(_llama_cuenco)
+					return
+			"cadena":
+				if AcueductoMeshy.hay("polea"):
+					var mp: Dictionary = AcueductoMeshy.m("polea")
+					_k_polea = 0.36 / float((mp["tam"] as Array)[1])
+					var po: Node3D = AcueductoMeshy.pieza("polea")
+					add_child(po)
+					# la placa de la polea contra el marco (su -Y hacia la pared), el eje de la rueda a lo ancho del marco
+					po.global_transform = Transform3D(base.global_basis * Basis(Vector3.RIGHT, -PI * 0.5).scaled(Vector3(_k_polea, _k_polea, _k_polea)), Vector3(pos.x, zocalo.y - 0.22, pos.z))
+					_rueda = po.find_child("rueda", true, false) as Node3D
+					return
+		# pulso y agua: la boca simple de siempre
+		var boca := MeshInstance3D.new()
+		if contenido == "pulso":
+			var pr := PrismMesh.new()
+			pr.size = Vector3(0.18, 0.26, 0.18)
+			boca.mesh = pr
+		else:
+			var to := TorusMesh.new()
+			to.inner_radius = 0.06
+			to.outer_radius = 0.13
+			boca.mesh = to
+			boca.rotation = Vector3(PI * 0.5, 0.0, 0.0)
+		boca.material_override = _boca_mat
+		add_child(boca)
+		boca.global_position = zocalo - Vector3(0.0, 0.14, 0.0)
+
 	func _process(delta: float) -> void:
 		_t += delta
 		cumplida = puzle != null and bool(puzle.call("_cumple", fuente_id, cond))
@@ -520,7 +733,14 @@ class Conexion extends Node3D:
 		if contenido == "cadena" and not _eslabones.is_empty():
 			if absf(cabeza - antes) > 0.0001 or cola > 0.0:
 				_colocar_eslabones(cabeza * 0.35 - cola * 0.35)
+				if _rueda != null:
+					# la rueda gira lo que corre la cadena por su garganta
+					_rueda.rotation.x = -(cabeza * 0.35 - cola * 0.35) / maxf(float(AcueductoMeshy.m("polea")["garganta_radio"]) * _k_polea, 0.01)
 			_mat_cadena.albedo_color = Color(0.33, 0.33, 0.36).lerp(Color(0.72, 0.72, 0.76), clampf(cabeza / maxf(total, 0.01), 0.0, 1.0))
+		if _llama_cuenco != null:
+			_llama_cuenco.visible = cumplida and cabeza >= total - 0.001
+			if _llama_cuenco.visible:
+				_llama_cuenco.scale = Vector3(1.0, 0.85 + 0.3 * sin(_t * 11.0) + 0.1 * sin(_t * 23.0), 1.0)
 		# Columna con flotador.
 		if _flotador != null:
 			var objetivo: float = 0.0
@@ -537,11 +757,14 @@ class Conexion extends Node3D:
 				_col_arriba = true
 			elif not cumplida:
 				_col_arriba = false
-			var sube: float = (_alto_col - 1.45) * nivel
-			_agua_col.scale = Vector3(1.0, maxf(sube + 0.02, 0.001), 1.0)
-			_agua_col.position.y = 0.18 + _agua_col.scale.y * 0.5
-			_flotador.position.y = 0.18 + sube
-			_engranaje.rotation.z = -nivel * TAU * 0.6
+			if _col_modelo != null:
+				_poner_columna_meshy()
+			else:
+				var sube: float = (_alto_col - 1.45) * nivel
+				_agua_col.scale = Vector3(1.0, maxf(sube + 0.02, 0.001), 1.0)
+				_agua_col.position.y = 0.18 + _agua_col.scale.y * 0.5
+				_flotador.position.y = 0.18 + sube
+				_engranaje.rotation.z = -nivel * TAU * 0.6
 			if nivel > 0.02 and nivel < antes_n and _pulsador != null and float(_pulsador.get("rearme")) > 0.0:
 				_gotear(delta)
 		# Cerrojo.

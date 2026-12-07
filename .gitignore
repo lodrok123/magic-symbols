@@ -112,3 +112,4 @@ __pycache__/
 # Se regenera con tools/montar_casa_sh.py (ver arte/sh_assets/LEEME.md).
 arte/sh_assets/*
 !arte/sh_assets/LEEME.md
+arte/meshy/activador_agua/originales/

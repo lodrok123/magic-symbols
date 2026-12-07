@@ -6,7 +6,8 @@ extends "res://herramientas/escenario_base.gd"
 ## Salida: docs/capturas/activador_agua_2026-12-07/ (una PNG por foto y la hoja `hoja.jpg`).
 
 const NIVEL: String = "res://escenas/PruebaPtActivadorAgua.tscn"
-const DIR: String = "res://docs/capturas/activador_agua_2026-12-07"
+## Otra carpeta de salida: `-- res://docs/capturas/<carpeta>` (7/12: la de las piezas de Meshy es activador_agua_meshy_2026-12-07).
+var DIR: String = OS.get_cmdline_user_args()[0] if OS.get_cmdline_user_args().size() > 0 else "res://docs/capturas/activador_agua_2026-12-07"
 const ZOOM: float = 0.8
 const MINI: Vector2i = Vector2i(800, 450)
 

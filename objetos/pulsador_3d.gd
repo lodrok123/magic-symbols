@@ -304,7 +304,16 @@ var _embudo_agua: MeshInstance3D = null      ## la lámina de agua de la boca (s
 var _mat_lamina: StandardMaterial3D = null
 
 
+## 7/12/2026: con el GLB de Meshy (AcueductoMeshy), la boca mide `DIAMETRO_BOCA` u; la lámina de agua sigue la pared medida.
+const DIAMETRO_BOCA: float = 0.95
+var _embudo_modelo: Node3D = null            ## el GLB (escalado); su +X es el caño: se gira hacia donde sale el surco
+var _nivel_embudo: float = 0.0
+
+
 func _dibujar_embudo() -> void:
+	if AcueductoMeshy.hay("embudo"):
+		_dibujar_embudo_meshy()
+		return
 	var piedra := StandardMaterial3D.new()
 	piedra.albedo_color = Color(0.42, 0.4, 0.42)
 	piedra.roughness = 0.85
@@ -378,9 +387,77 @@ func _dibujar_embudo() -> void:
 	_sin_rotulo = true
 
 
+func _dibujar_embudo_meshy() -> void:
+	var me: Dictionary = AcueductoMeshy.m("embudo")
+	var giro := Node3D.new()
+	giro.name = "Caño"                         # ConexionesPuzle3D lo gira hacia el surco (orientar_cano)
+	add_child(giro)
+	_embudo_modelo = AcueductoMeshy.pieza("embudo")
+	giro.add_child(_embudo_modelo)
+	var k: float = DIAMETRO_BOCA / (2.0 * float(me["radio_boca"]))
+	_embudo_modelo.scale = Vector3(k, k, k)
+	_cuerpo = _embudo_modelo
+	_mat = StandardMaterial3D.new()          # (sin dibujar: `_rechazar` lo pide para el temblor)
+	_embudo_agua = MeshInstance3D.new()
+	_embudo_agua.name = "Lamina"
+	_embudo_agua.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_mat_lamina = AcueductoMeshy.material_agua(0.85)
+	_embudo_agua.material_override = _mat_lamina
+	_embudo_modelo.add_child(_embudo_agua)   # en unidades del GLB: la malla sale de sus medidas
+	_poner_nivel_embudo(0.0)
+	_sin_rotulo = true
+
+
+## Nivel del embudo de 0 (seco: fondo) a 1 (casi rebosa por la parte baja del borde, la de delante).
+func _poner_nivel_embudo(n: float) -> void:
+	_nivel_embudo = n
+	if _embudo_agua == null or _embudo_modelo == null:
+		return
+	var me: Dictionary = AcueductoMeshy.m("embudo")
+	var fondo: float = float(me["fondo_alto"])
+	var nivel: float = lerpf(fondo + 0.004, fondo + (float(me["rebosa_alto"]) - fondo) * 0.85, n)
+	_embudo_agua.mesh = AcueductoMeshy.lamina(me, nivel) if n > 0.01 else null
+
+
+## Gira el embudo para que su caño (+X del GLB) mire hacia `d` (planta) y, si se da `por`, lo corre de lado hasta que la boca del caño
+## caiga en la recta que pasa por `por` con esa dirección (la del surco).
+func orientar_cano(d: Vector3, por: Vector3 = Vector3.INF) -> void:
+	var giro: Node3D = find_child("Caño", false, false) as Node3D
+	if giro == null or _embudo_modelo == null:
+		return
+	d.y = 0.0
+	if d.length() < 0.01:
+		return
+	d = d.normalized()
+	giro.rotation.y = atan2(-d.z, d.x)
+	giro.position = Vector3.ZERO
+	if por != Vector3.INF:
+		var off: Vector3 = salida_cano() - por
+		off.y = 0.0
+		var lado: Vector3 = off - d * off.dot(d)
+		giro.global_position -= lado
+
+
+## Punto global de la boca del caño (abajo, donde el agua sale al surco). Sin el GLB, el centro.
+func salida_cano() -> Vector3:
+	if _embudo_modelo == null:
+		return global_position
+	return _embudo_modelo.global_transform * AcueductoMeshy.v3(AcueductoMeshy.m("embudo")["cano_salida"])
+
+
 ## El agua entra en el embudo: la boca se llena, salpica y se vacía por el caño (en ~1 s).
 func _llenar_embudo() -> void:
 	if _mat_lamina == null or not is_inside_tree():
+		return
+	if _embudo_modelo != null:
+		# Se llena de golpe y se vacía por el fondo: lento al principio (arriba la boca es ancha) y rápido al final (Torricelli en un cono).
+		var tw_m: Tween = create_tween()
+		tw_m.tween_method(_poner_nivel_embudo, _nivel_embudo, 1.0, 0.12).set_ease(Tween.EASE_OUT)
+		tw_m.tween_interval(0.25)
+		tw_m.tween_method(_poner_nivel_embudo, 1.0, 0.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		if get_parent() is Node3D:
+			var boca: Vector3 = _embudo_modelo.global_transform * AcueductoMeshy.v3(AcueductoMeshy.m("embudo")["boca_centro"])
+			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, boca + Vector3(0.0, 0.05, 0.0), "gota", Color(0.45, 0.7, 1.0), 10, 1.3)
 		return
 	var tw: Tween = create_tween()
 	tw.tween_property(_mat_lamina, "albedo_color:a", 0.9, 0.08)
