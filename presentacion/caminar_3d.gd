@@ -5,7 +5,7 @@ extends RefCounted
 ## Nada de esto cambia velocidad, colisión ni reglas: es solo aspecto. Todo `static var` (abajo, por tarea) y todo se apaga con `Sensacion3D.ACTIVA = false` (menos las ondas del agua, que son del mundo).
 ##
 ## Quién llama a qué (cambios mínimos y aditivos en los archivos de otros):
-##   · `Jugador3D._sonar_pasos`      → `Caminar3D.paso(self, correr)`: polvo y huellas (W1) y vadeo (W4) en cada paso.
+##   · `Jugador3D._sonar_pasos`      → `Caminar3D.paso(self, correr)`: polvo y huellas (W1) y vadeo (W4) en cada paso; 7/12 (MS-322): gotas bajas en suelo mojado y orilla.
 ##   · `Jugador3D._process`          → `Caminar3D.actualizar(self, hay_mov, delta)` cada fotograma: cuerpo (aplastar, inclinar), balanceo de cámara (W3), rastro de la hierba y las piezas (W2, W5), agua (W4), hojas y pájaros (W5).
 ##   · `Jugador3D._vertical`         → `Caminar3D.aterrizar(self, vy)`: aplastamiento al tocar suelo (W1).
 ##   · `Hierba3D._crear_bloque`      → `Caminar3D.decorar_bloque(...)`: hojas y motas por BLOQUE cargado (W5); nacen y mueren con el bloque.
@@ -17,10 +17,11 @@ extends RefCounted
 # ---------------------------------------------------------------------------------------------------------------------
 static var POLVO_PASO_ACTIVO: bool = true
 static var POLVO_PASO_N: Vector2i = Vector2i(4, 7)                 ## partículas por paso: andando, corriendo
-static var POLVO_PASO_TAM: Vector2 = Vector2(0.12, 0.2)            ## u (mín, máx)
+static var POLVO_PASO_TAM: Vector2 = Vector2(0.14, 0.24)           ## u (mín, máx). 7/12 (MS-322): antes 0,12-0,2
 static var POLVO_PASO_VIDA: float = 0.5                            ## s
 static var POLVO_PASO_SUBE: float = 0.15                           ## u/s de subida
-static var POLVO_PASO_COLOR: Color = Color(0.72, 0.62, 0.5, 0.35)  ## camino; la tierra, algo más oscura
+## 7/12 (MS-322): más claro que el suelo (antes 0,72/0,62/0,5 con alfa 0,35: sobre la tierra naranja no se veía nada). El polvo levantado es el suelo aclarado.
+static var POLVO_PASO_COLOR: Color = Color(0.88, 0.8, 0.68, 0.5)  ## camino; la tierra, algo más oscura
 static var POLVO_PASO_COLOR_HIERBA: Color = Color(0.42, 0.7, 0.26, 0.9)   ## las motas verdes de la hierba
 static var POLVO_PASO_LADO: float = 0.12                           ## u: cada pie, a un lado de la marcha
 static var MOTAS_PASO_N: int = 2                                   ## motas verdes que saltan por paso en hierba
@@ -28,6 +29,17 @@ static var MOTAS_PASO_SALTO: float = 0.3                           ## u que sube
 static var ATERRIZA_FUERTE: Vector3 = Vector3(1.08, 0.9, 1.08)     ## aplastamiento si cae de alto (vy <= -Sensacion3D.VY_POLVO_CAIDA)
 static var ATERRIZA_LEVE: Vector3 = Vector3(1.03, 0.96, 1.03)      ## en cualquier otro aterrizaje
 static var T_ATERRIZA: float = 0.12
+## 7/12 (MS-322, punto 15 del vídeo: «polvo tenue al andar o correr en tierra y arena seca, salpicaduras en suelo mojado y orilla»).
+## El polvo de paso solo sale en suelo SECO; la arena (material «arena» de EstadosSuelo3D) levanta un polvo más claro. En suelo mojado (estado
+## «mojada», charco o lámina de agua que no llega a ser «agua») y en la orilla (el pie a menos de SALPICA_ORILLA_U u de una casilla de agua)
+## salpican unas gotas bajas en vez de polvo. Un solo emisor por jugadora (EstCam.salpica), reutilizado en cada paso.
+static var POLVO_ARENA_COLOR: Color = Color(0.86, 0.78, 0.6, 0.3)   ## arena seca: más clara y algo más tenue que el camino
+static var SALPICA_PASO_ACTIVO: bool = true
+static var SALPICA_PASO_N: Vector2i = Vector2i(3, 5)               ## gotas por paso en suelo mojado: andando, corriendo (la orilla, una menos)
+static var SALPICA_PASO_VEL: Vector2 = Vector2(0.9, 1.5)           ## u/s: con g = 9 suben 4-12 cm (bajas: no tapan a la jugadora)
+static var SALPICA_PASO_TAM: Vector2 = Vector2(0.07, 0.11)         ## u (las gotas del vadeo: 0,05-0,09; la salpicadura grande: 0,13)
+static var SALPICA_PASO_COLOR: Color = Color(0.8, 0.92, 1.0, 0.85)
+static var SALPICA_ORILLA_U: float = 0.3                           ## u: el pie a menos de esto del borde de una casilla de agua cuenta como orilla
 
 # ---------------------------------------------------------------------------------------------------------------------
 #  W2 · Hierba viva
@@ -103,7 +115,7 @@ static var DB_PAJAROS: float = -14.0
 
 ## Para las pruebas: cuántas veces ha hecho cada cosa.
 static var cuenta: Dictionary = {"polvo_paso": 0, "motas": 0, "huellas": 0, "aterriza": 0, "arranque": 0, "frenada": 0, "gotas": 0, "onda": 0, "onda_sin_agua": 0, "salpica": 0,
-		"chapoteo": 0, "hojas": 0, "pajaros": 0}
+		"chapoteo": 0, "hojas": 0, "pajaros": 0, "salpica_paso": 0}
 
 static var _tex_pajaro: ImageTexture = null
 static var _arboles: Dictionary = {}              ## id del mundo -> PackedVector3Array con los árboles (piezas «arbol*») de su decorado
@@ -116,6 +128,7 @@ class EstCam extends RefCounted:
 	var polvo: Array = [null, null]            ## un emisor por pie
 	var motas: GPUParticles3D = null
 	var gotas: GPUParticles3D = null
+	var salpica: GPUParticles3D = null         ## 7/12 (MS-322): gotas bajas de los pasos en suelo mojado y orilla
 	var hojas: GPUParticles3D = null
 	var pajaros: GPUParticles3D = null
 	var par: int = 0                           ## qué pie toca
@@ -284,11 +297,19 @@ static func paso(j, correr: bool) -> void:
 		return
 	if Terreno3D.letra_de(c) == "b":
 		return
-	var tipo: int = 0
-	if j.mundo != null and j.mundo.has_method("_tipo_suelo"):
-		tipo = int(j.mundo.call("_tipo_suelo", c))
+	var tipo: int = _tipo_pie(j, c)
 	var k: float = 1.0 if correr else 0.0
-	var punto: Vector3 = polvo_paso(j, j.position, k, tipo)
+	# 7/12 (MS-322): mojado u orilla → gotas bajas en vez de polvo (en hierba siguen además sus motas verdes); seco → el polvo de siempre.
+	var moja: int = humedad_pie(j.position)
+	var punto: Vector3 = j.position
+	if moja > 0:
+		if tipo == 0:
+			punto = polvo_paso(j, j.position, k, tipo)                 # motas verdes (ya elige el pie)…
+			salpica_paso(j, punto, k, moja, false)                    # …y las gotas en ese mismo pie
+		else:
+			punto = salpica_paso(j, j.position, k, moja)
+	else:
+		punto = polvo_paso(j, j.position, k, tipo)
 	if tipo == 1 or tipo == 2:
 		var hu: Huellas3D = Huellas3D.de(j.mundo)
 		if hu != null:
@@ -325,10 +346,81 @@ static func polvo_paso(j, pos_pie: Vector3, k: float, tipo: int) -> Vector3:
 				_textura("polvo"), true, 0.08, 0.6)
 	var n_p: int = int(round(lerpf(float(POLVO_PASO_N.x), float(POLVO_PASO_N.y), clampf(k, 0.0, 1.0))))
 	var col: Color = POLVO_PASO_COLOR
-	if tipo == 2:
-		col = Color(col.r * 0.86, col.g * 0.84, col.b * 0.82, col.a)       # la tierra, más oscura que el camino
+	if _material(Terreno3D.celda_de(pos_pie)) == "arena":
+		col = POLVO_ARENA_COLOR                                            # 7/12 (MS-322): la arena seca, más clara
+	elif tipo == 2:
+		col = Color(col.r * 0.95, col.g * 0.91, col.b * 0.88, col.a)       # la tierra, algo más oscura que el camino (7/12, MS-322: antes ×0,86, no se veía)
 	_disparar(e.polvo[pie] as GPUParticles3D, punto, n_p, POLVO_PASO_N.y, col)
 	cuenta["polvo_paso"] = int(cuenta["polvo_paso"]) + 1
+	return punto
+
+
+## 7/12 (MS-322): el tipo de suelo bajo el pie para el polvo (el de la maqueta, `_tipo_suelo`); una casilla de material «arena» que no sea piedra cuenta como tierra
+## (levanta polvo, color de arena, y deja huella).
+static func _tipo_pie(j, c: Vector2i) -> int:
+	var tipo: int = 0
+	if j.mundo != null and j.mundo.has_method("_tipo_suelo"):
+		tipo = int(j.mundo.call("_tipo_suelo", c))
+	if tipo != 3 and _material(c) == "arena":
+		tipo = 2
+	return tipo
+
+
+static func _material(c: Vector2i) -> String:
+	if Terreno3D.estados == null or not Terreno3D.hay_mundo() or not Terreno3D.en_mapa(c):
+		return ""
+	return Terreno3D.estados.material_de(c)
+
+
+## 7/12 (MS-322): ¿está mojado el suelo bajo `pos`? 0 seco; 1 orilla (el pie a menos de SALPICA_ORILLA_U u de una casilla de agua); 2 mojado (estado «mojada»
+## de la casilla, suelo que la simulación tiene empapado, o una lámina/charco de agua que no llega a ser «agua» del juego). El agua de verdad la lleva `_paso_agua`.
+static func humedad_pie(pos: Vector3) -> int:
+	if not Terreno3D.hay_mundo():
+		return 0
+	var c: Vector2i = Terreno3D.celda_de(pos)
+	if not Terreno3D.en_mapa(c):
+		return 0
+	if Terreno3D.estados != null and (Terreno3D.estados.tiene(c, EstadosSuelo3D.MOJADA)):
+		return 2
+	if Terreno3D.agua_sim != null and (Terreno3D.agua_sim.profundidad_en(pos) > AguaSim3D.PROF_CHARCO or Terreno3D.agua_sim.casilla_mojada(c)):
+		return 2
+	var centro: Vector3 = Terreno3D.centro_de(c)
+	var medio: float = Terreno3D.casilla * 0.5
+	for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		# distancia del pie al borde que comparte con esa vecina
+		var hasta_borde: float = medio - ((pos.x - centro.x) * float(d.x) + (pos.z - centro.z) * float(d.y))
+		if hasta_borde < SALPICA_ORILLA_U and Terreno3D.es_agua(c + d):
+			return 1
+	return 0
+
+
+## 7/12 (MS-322): unas gotas bajas en el pie al pisar suelo mojado (`moja` 2) o la orilla (`moja` 1, una gota menos). `k` 0 andando, 1 corriendo. Un emisor por
+## jugadora (EstCam.salpica) que se reinicia en cada paso. Con `elegir_pie` (lo normal) alterna el pie como el polvo; si no, salpica justo en `pos_pie`.
+## Devuelve el punto donde salpicó (o `pos_pie` si no hizo nada).
+static func salpica_paso(j, pos_pie: Vector3, k: float, moja: int, elegir_pie: bool = true) -> Vector3:
+	if not Sensacion3D.ACTIVA or not SALPICA_PASO_ACTIVO or j == null or not j.is_inside_tree() or moja <= 0:
+		return pos_pie
+	var e: EstCam = estado(j)
+	var punto: Vector3 = pos_pie
+	if elegir_pie:
+		var dir: Vector3 = j._mirada
+		dir.y = 0.0
+		dir = dir.normalized() if dir.length() > 0.01 else Vector3(0.0, 0.0, 1.0)
+		var signo: float = 1.0 if e.par == 0 else -1.0
+		e.par = 1 - e.par
+		punto = pos_pie + Vector3(-dir.z, 0.0, dir.x) * (POLVO_PASO_LADO * signo) + Vector3(0.0, 0.03, 0.0)
+	if Terreno3D.agua_sim != null:
+		var prof: float = Terreno3D.agua_sim.profundidad_en(pos_pie)
+		if prof > AguaSim3D.PROF_CHARCO:
+			punto.y = maxf(punto.y, Terreno3D.agua_sim.superficie_en(pos_pie) + 0.02)   # en una lámina de agua, desde su superficie
+	var n_max: int = maxi(SALPICA_PASO_N.y, 1)
+	if e.salpica == null or not is_instance_valid(e.salpica):
+		e.salpica = _emisor(j, n_max, 0.32, SALPICA_PASO_TAM, SALPICA_PASO_VEL, Vector3(0.0, -9.0, 0.0), Vector3.UP, 55.0, _textura("gota"), false, 0.07)
+	var n: int = int(round(lerpf(float(SALPICA_PASO_N.x), float(SALPICA_PASO_N.y), clampf(k, 0.0, 1.0))))
+	if moja == 1:
+		n = maxi(n - 1, 1)
+	_disparar(e.salpica, punto, n, n_max, SALPICA_PASO_COLOR)
+	cuenta["salpica_paso"] = int(cuenta["salpica_paso"]) + 1
 	return punto
 
 
@@ -418,8 +510,12 @@ static func _cuerpo(j, e: EstCam, hay_mov: bool, vel: float, en_suelo: bool, del
 			e.frenando = true                                              # soltó las teclas viniendo a tope
 			e.t_frenada = T_FRENADA
 			var c: Vector2i = Terreno3D.celda_de(j.position)
-			var tipo: int = int(j.mundo.call("_tipo_suelo", c)) if (j.mundo != null and j.mundo.has_method("_tipo_suelo")) else 0
-			if Terreno3D.letra_de(c) != "b" and (tipo == 1 or tipo == 2):
+			var tipo: int = _tipo_pie(j, c)
+			var firme: bool = Terreno3D.letra_de(c) != "b" and not Terreno3D.es_agua(c)
+			var moja: int = humedad_pie(j.position) if firme else 0
+			if moja > 0:
+				salpica_paso(j, j.position, 1.0, moja)                     # 7/12 (MS-322): en mojado, gotas (las de correr) en vez de polvo
+			elif firme and (tipo == 1 or tipo == 2):
 				polvo_paso(j, j.position, 1.0, tipo)                       # ráfaga doble: los dos pies
 				polvo_paso(j, j.position, 1.0, tipo)
 			cuenta["frenada"] = int(cuenta["frenada"]) + 1

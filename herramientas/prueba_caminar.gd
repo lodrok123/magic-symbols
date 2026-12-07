@@ -4,6 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ## de una pieza para llamar a sus funciones a mano con deltas conocidos; los pasos y la marcha completos se prueban con el Input real (WASD + Mayús).
 ##   1 W1  polvo de paso en tierra y camino (tras DIST_PASO_ANDAR), nada en piedra ni en puente, motas verdes en hierba, pies alternos, huellas creadas y desvanecidas a los 6 s (anillo de 48),
 ##         nada en hierba, aplastamiento al aterrizar (fuerte y leve) y que vuelve a su escala
+##   1b    7/12 (MS-322): polvo solo en seco; gotas bajas (un emisor reutilizado) en casilla «mojada» y en la orilla; polvo de arena en material «arena»
 ##   2 W2  posicion_jugador y pisado se actualizan en las dos escenas con hierba (0,35 andando, 0,55 corriendo), `empuje` sigue la velocidad, radio 0,9/1,2, el rastro con muelle (rebote y 0 a los 0,6 s),
 ##         briznas sueltas corriendo por hierba alta
 ##   3 W3  `v_offset` oscila solo corriendo (la mitad andando; nada nadando, en el aire, rodando ni en pausa) y vuelve a la base (±0,001); inclinación al girar y a 0 en recto; aplastamiento al arrancar;
@@ -43,6 +44,7 @@ func _escenario() -> void:
 	await avanzar(40)
 	jugador.set_process(false)
 	await _w1()
+	_w1_mojado()
 	await _w3()
 	await _w4()
 	await _w5()
@@ -192,7 +194,9 @@ func _w1() -> void:
 			and _cerca(emisor.amount_ratio, 4.0 / 7.0, 0.02), str(emisor.amount_ratio) if emisor != null else "ninguno")
 	_ok("1 sin sombras, coordenadas de mundo, vida 0,5 s", emisor != null and emisor.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and not emisor.local_coords and _cerca(emisor.lifetime, 0.5, 0.001))
 	var pm: ParticleProcessMaterial = emisor.process_material as ParticleProcessMaterial
-	_ok("1 color del suelo con el alfa de POLVO_PASO_COLOR (0,35), tamaño 0,12-0,2", _cerca(pm.color.a, 0.35, 0.01) and _cerca(pm.scale_min, 0.12, 0.001) and _cerca(pm.scale_max, 0.2, 0.001), str(pm.color))
+	# 7/12 (MS-322): polvo más claro que el suelo (alfa 0,5) y algo mayor (0,14-0,24): antes no se veía sobre la tierra.
+	_ok("1 color del suelo aclarado con el alfa de POLVO_PASO_COLOR (0,5), tamaño 0,14-0,24", _cerca(pm.color.a, Caminar3D.POLVO_PASO_COLOR.a, 0.01) and _cerca(pm.color.a, 0.5, 0.01)
+			and _cerca(pm.scale_min, 0.14, 0.001) and _cerca(pm.scale_max, 0.24, 0.001), str(pm.color))
 	_paso(false)                                       # el segundo pie estrena su emisor
 	var hijos_antes: int = jugador.get_child_count()
 	for _i in range(6):
@@ -280,6 +284,83 @@ func _w1() -> void:
 	_ok("1 un aterrizaje cualquiera aplasta menos (1,03 / 0,96)", _estado().sq_pico.is_equal_approx(Caminar3D.ATERRIZA_LEVE))
 	for _i in range(20):
 		Caminar3D.actualizar(jugador, false, DT)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  1b · 7/12 (MS-322): polvo solo en suelo seco (y de arena en la arena); gotas bajas en suelo mojado y en la orilla
+# ---------------------------------------------------------------------------------------------------------------------
+func _w1_mojado() -> void:
+	Sensacion3D.ACTIVA = true
+	var suelo: Vector2i = _buscar(1) if _buscar(1).x >= 0 else _buscar(2)
+	_poner(suelo)
+	var e: Caminar3D.EstCam = _estado()
+	_ok("1b el camino de prueba está seco (humedad 0)", Caminar3D.humedad_pie(jugador.position) == 0, str(suelo))
+	var p0: int = _n("polvo_paso")
+	var s0: int = _n("salpica_paso")
+	_paso(false)
+	_ok("1b en seco: polvo y ninguna salpicadura", _n("polvo_paso") == p0 + 1 and _n("salpica_paso") == s0)
+	# Mojado (estado «mojada» de la casilla): gotas en vez de polvo.
+	Terreno3D.estados.poner(suelo, EstadosSuelo3D.MOJADA, true)
+	_ok("1b con la casilla «mojada», humedad 2", Caminar3D.humedad_pie(jugador.position) == 2)
+	p0 = _n("polvo_paso")
+	var h0: int = _n("huellas")
+	_paso(false)
+	_ok("1b en mojado: una salpicadura, sin polvo (y la huella sigue)", _n("salpica_paso") == s0 + 1 and _n("polvo_paso") == p0 and _n("huellas") == h0 + 1)
+	var gp: GPUParticles3D = e.salpica
+	_ok("1b emisor de gotas: %d como mucho, %d andando, sin sombra, coordenadas de mundo" % [Caminar3D.SALPICA_PASO_N.y, Caminar3D.SALPICA_PASO_N.x], gp != null and gp.emitting
+			and gp.amount == Caminar3D.SALPICA_PASO_N.y and _cerca(gp.amount_ratio, float(Caminar3D.SALPICA_PASO_N.x) / float(Caminar3D.SALPICA_PASO_N.y), 0.02)
+			and gp.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and not gp.local_coords, str(gp.amount_ratio) if gp != null else "ninguno")
+	var pm: ParticleProcessMaterial = gp.process_material as ParticleProcessMaterial if gp != null else null
+	var alto: float = pow(pm.initial_velocity_max, 2.0) / (2.0 * absf(pm.gravity.y)) if pm != null else 9.0
+	_ok("1b gotas bajas: suben como mucho %.2f u (< 0,15) y son pequeñas (≤ 0,12 u, menos que la salpicadura de 0,13)" % alto, alto < 0.15 and pm.scale_max <= 0.12)
+	var hijos: int = jugador.get_child_count()
+	for _i in range(6):
+		_paso(false)
+	_ok("1b seis pasos mojados más no crean emisores nuevos", jugador.get_child_count() == hijos, "%d → %d" % [hijos, jugador.get_child_count()])
+	_paso(true)
+	_ok("1b corriendo por mojado, la ráfaga entera (%d)" % Caminar3D.SALPICA_PASO_N.y, _cerca(e.salpica.amount_ratio, 1.0, 0.02))
+	Sensacion3D.ACTIVA = false
+	s0 = _n("salpica_paso")
+	_paso(false)
+	_ok("1b con ACTIVA = false no salpica", _n("salpica_paso") == s0)
+	Sensacion3D.ACTIVA = true
+	Terreno3D.estados.poner(suelo, EstadosSuelo3D.MOJADA, false)
+	p0 = _n("polvo_paso")
+	_paso(false)
+	_ok("1b al secarse vuelve el polvo", _n("polvo_paso") == p0 + 1 and _n("salpica_paso") == s0)
+	# Orilla: el pie junto al borde de una casilla de agua.
+	var par: Array = _orilla()
+	if par.size() == 2:
+		var agua: Vector2i = par[0]
+		var tierra: Vector2i = par[1]
+		var c_t: Vector3 = Terreno3D.centro_de(tierra, Terreno3D.y_pies(tierra))
+		var hacia: Vector3 = Vector3(float(agua.x - tierra.x), 0.0, float(agua.y - tierra.y))
+		_poner(tierra)
+		jugador.position = c_t + hacia * (Terreno3D.casilla * 0.5 - 0.15)
+		var en_borde: int = Caminar3D.humedad_pie(jugador.position)
+		jugador.position = c_t
+		var en_medio: int = Caminar3D.humedad_pie(jugador.position)
+		_ok("1b orilla: a 0,15 u del agua humedad 1 (o 2 si la orilla está empapada); en medio de la casilla no es orilla", en_borde >= 1 and en_medio != 1, "borde %d medio %d" % [en_borde, en_medio])
+		jugador.position = c_t + hacia * (Terreno3D.casilla * 0.5 - 0.15)
+		s0 = _n("salpica_paso")
+		_paso(false)
+		_ok("1b un paso en la orilla salpica", _n("salpica_paso") == s0 + 1)
+	else:
+		_aviso("1b sin orilla en este mapa", "")
+	# Arena: polvo más claro, como tierra.
+	var hierba: Vector2i = _buscar(0, true)
+	Terreno3D.estados.poner_material(hierba, "arena")
+	_poner(hierba)
+	p0 = _n("polvo_paso")
+	var m0: int = _n("motas")
+	_paso(false)
+	var col: Color = Color()
+	for g in e.polvo:
+		if g != null and (g as GPUParticles3D).emitting and (g as GPUParticles3D).global_position.distance_to(jugador.position) < 0.5:
+			col = ((g as GPUParticles3D).process_material as ParticleProcessMaterial).color
+	_ok("1b una casilla de arena levanta polvo color arena (no motas verdes)", _n("polvo_paso") == p0 + 1 and _n("motas") == m0 and col.is_equal_approx(Caminar3D.POLVO_ARENA_COLOR), str(col))
+	Terreno3D.estados.poner_material(hierba, "")
+	_poner(suelo)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
