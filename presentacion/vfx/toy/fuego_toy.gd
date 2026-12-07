@@ -1574,6 +1574,9 @@ func _soltar_rescoldo() -> void:
 		aro.reparent(padre, true)
 		aro.add_to_group("rescoldo_fuego")
 		var ma: ShaderMaterial = aro.material_override as ShaderMaterial
+		for par in [["enfria", 0.0], ["vida", 1.0]]:
+			if ma != null and ma.get_shader_parameter(String(par[0])) == null:
+				ma.set_shader_parameter(String(par[0]), par[1])      # 7/12: sin valor puesto el tween partía de Nil («Type mismatch between initial and final value: Nil and float»)
 		var twa: Tween = aro.create_tween()
 		twa.tween_property(ma, "shader_parameter/enfria", 1.0, PILAR_RESCOLDO_S)
 		twa.parallel().tween_property(ma, "shader_parameter/vida", 0.0, PILAR_RESCOLDO_S).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

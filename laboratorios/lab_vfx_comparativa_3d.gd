@@ -19,6 +19,7 @@ const ESCENA_BOLA: String = "res://presentacion/vfx/efectos/BolaFuego.tscn"
 const LabVientoVeneno = preload("res://laboratorios/lab_viento_veneno.gd")     ## 11/11: teclas «,» y «.» (campo de viento y nube de veneno como gas pesado)
 const LabImpactosEffekseer = preload("res://laboratorios/lab_impactos_effekseer.gd")     ## 25/11: Ctrl+4..7, comparativa de impactos de ahora frente a los traducidos de Effekseer
 const LabBloquesVfx = preload("res://laboratorios/lab_bloques_vfx.gd")                   ## 25/11: Ctrl+9 / Ctrl+0, galería de efectos «bloques» (veneno del chamán, explosiones, rayo, portal, decals)
+const LabCastPointsVfx = preload("res://laboratorios/lab_cast_points_vfx.gd")             ## 7/12: Ctrl+P, modo CAST POINTS (apuntar, gesto por familia, marca donde nace, cámara que gira); LAB_CAST_POINTS.cmd lo abre puesto
 const ESCENA_MURO: String = "res://presentacion/vfx/efectos/MuroFuego.tscn"
 const ESCENA_COLUMNA: String = "res://presentacion/vfx/efectos/ColumnaFuego.tscn"
 const ESCENA_MURO_TOON: String = "res://presentacion/vfx/toon/MuroFuegoToon.tscn"
@@ -144,6 +145,8 @@ func _ready() -> void:
 	add_child(_cam)
 	_montar_panel()
 	poner_camara(0)
+	if OS.get_cmdline_user_args().has(LabCastPointsVfx.ARG):
+		LabCastPointsVfx.poner.call_deferred(self)          # 7/12: LAB_CAST_POINTS.cmd abre el lab con el modo de cast points puesto
 
 
 func _montar_mapa() -> void:
@@ -245,10 +248,14 @@ func _process(delta: float) -> void:
 	_seguir_camara()
 	if _masa != null and is_instance_valid(_masa) and _param != null and is_instance_valid(_param) and _param.is_inside_tree():
 		_masa.alimentar()                       # mientras el haz viva, la masa se alimenta (si el haz se rehace, la masa sigue)
-	if _panel != null:
+	if _panel != null and LabCastPointsVfx.de(self) != null:
+		# 7/12: con el modo de cast points, solo lo suyo (el panel entero tapa media pantalla)
+		_panel.text = ("fps %d · cámara %s (C cambia) · H oculta el panel · flechas / WASD andar" % [int(Engine.get_frames_per_second()), CAMARAS[camara_actual]] + LabCastPointsVfx.texto(self)
+			+ ("\nCÁMARA LIBRE: ratón dcho. gira · rueda acerca · central desplaza · teclado num. 4/6 gira, 8/2 sube/baja, 7/9 acerca/aleja, 5 repone" if camara_actual == CAMARAS.find("libre") else "")) if _panel_visible else ""
+	elif _panel != null:
 		var lp: Array = luces_y_particulas()
 		_panel.text = ("fps %d · luces %d · partículas %d · efectos %d · cámara %s\n1 bola · 2 muro · 3 columna · 4 PARRILLA de los 7 elementos (con parrilla, 8 la rehace) · 5 muro toon · 6 columna toon · 7 bola toon · 0 diez muros · 9 diez toon · X limpia · F muro del haz · F12 masa de fuego (muro / esfera / nada) · Mayús+F12 GAS 3D (port de la demo: esfera / muro / nada) · C cámara · flechas andar · H panel\n%s"
-			% [int(Engine.get_frames_per_second()), lp[0], lp[1], _efectos.get_child_count(), CAMARAS[camara_actual], _texto_mandos_toon()] + _texto_param() + _texto_carga() + _texto_dummy() + _texto_gesto_camara() + "\nSupr congelado (CongeladoToy) · \\ arder (ArdiendoToy: cuerpo incandescente, lenguas, brasas y luz; el dummy con fuego también) · Insert placa de hielo" + "\n8 humo por regla (HumoRegla; con parrilla puesta, Mayús+8): %s (magma: %s)" % ["SÍ" if HumoRegla.hay_alguna() else "no", "sí" if HumoRegla.capas.get("magma", false) else "no"] + "\n. chispas tipo repo (ChispasRepo: rayo, electrificado, brasas de magma): %s · , electrificar un muñeco y una casilla de agua (arcos en su cápsula: %s)" % ["SÍ" if ChispasRepo.hay_alguna() else "no", "sí" if ChispasRepo.activa("electrificado_capsula") else "no"] + LabVientoVeneno.texto() + "\nCtrl+1 ᚠ copias · Ctrl+2 ᚢ rebote · Ctrl+3 nace un hijo (sello: el elemento de Z) — efectos comunes de glifo (GlifoComunVfx)" + LabImpactosEffekseer.texto(self) + LabBloquesVfx.texto(self)) if _panel_visible else ""
+			% [int(Engine.get_frames_per_second()), lp[0], lp[1], _efectos.get_child_count(), CAMARAS[camara_actual], _texto_mandos_toon()] + _texto_param() + _texto_carga() + _texto_dummy() + _texto_gesto_camara() + "\nSupr congelado (CongeladoToy) · \\ arder (ArdiendoToy: cuerpo incandescente, lenguas, brasas y luz; el dummy con fuego también) · Insert placa de hielo" + "\n8 humo por regla (HumoRegla; con parrilla puesta, Mayús+8): %s (magma: %s)" % ["SÍ" if HumoRegla.hay_alguna() else "no", "sí" if HumoRegla.capas.get("magma", false) else "no"] + "\n. chispas tipo repo (ChispasRepo: rayo, electrificado, brasas de magma): %s · , electrificar un muñeco y una casilla de agua (arcos en su cápsula: %s)" % ["SÍ" if ChispasRepo.hay_alguna() else "no", "sí" if ChispasRepo.activa("electrificado_capsula") else "no"] + LabVientoVeneno.texto() + "\nCtrl+1 ᚠ copias · Ctrl+2 ᚢ rebote · Ctrl+3 nace un hijo (sello: el elemento de Z) — efectos comunes de glifo (GlifoComunVfx)" + LabImpactosEffekseer.texto(self) + LabBloquesVfx.texto(self) + LabCastPointsVfx.texto(self)) if _panel_visible else ""
 
 
 ## 24/11 (sesión HECHIZOS): EFECTOS COMUNES DE GLIFO (GlifoComunVfx), sin hechizo debajo: aquí se juzga solo cómo se ven.
@@ -279,6 +286,12 @@ func _unhandled_input(ev: InputEvent) -> void:
 	if not (ev is InputEventKey) or not ev.is_pressed() or ev.is_echo():
 		return
 	var tecla: InputEventKey = ev as InputEventKey
+	if tecla.ctrl_pressed and tecla.keycode == KEY_P:                                                  # 7/12: modo cast points
+		LabCastPointsVfx.alternar(self)
+		return
+	var modo_cp: Node = LabCastPointsVfx.de(self)
+	if modo_cp != null and not tecla.ctrl_pressed and bool(modo_cp.call("tecla", tecla)):
+		return
 	if tecla.ctrl_pressed and [KEY_1, KEY_2, KEY_3].has(tecla.keycode):
 		glifo_comun(tecla.keycode - KEY_1)
 		return
