@@ -439,8 +439,11 @@ func _grimorio() -> void:
 	var l := Lanzador3D.new()
 	root.add_child(l)
 	await process_frame
+	# El Lanzador3D es el libro avanzado (dos medallones) y su página 0 viene con un hechizo de partida (viento + raido):
+	# el fuego iría al segundo medallón. Se parte de la página vacía, como en el núcleo, para mirar el primer medallón.
+	l.clear_sequence()
 	l.add_gesture(_dibujar(String(TrazosRectos.ELEMENTOS["fuego"]), 1.0, 0.1, false, false, false), Vector2.ZERO)
-	_ok("6 el Lanzador3D también reconoce un elemento por trazos rectos", l.current_element == Runes.Type.SHAPE_TRIANGLE)
+	_ok("6 el Lanzador3D también reconoce un elemento por trazos rectos", l.current_element == Runes.Type.SHAPE_TRIANGLE, "%s | %s" % [str(l.current_element), l.feedback_text])
 	l.queue_free()
 	g.queue_free()
 

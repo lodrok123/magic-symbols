@@ -266,7 +266,9 @@ func _caso_impacto_mundo() -> void:
 
 func _caso_carga() -> void:
 	_jugadora(Vector2i(11, 33))
-	_pagina("fuego", ["flecha"])
+	# Agua, no fuego: el aro de fuego no lleva zumbido (crepitar propio de ConjuroVfx3D; DIARIO 26/11/2026,
+	# «bucles sostenidos 54–58»: «Fuego conserva su ruta… no se añade una segunda reproducción en el aro»).
+	_pagina("agua", ["flecha"])
 	await avanzar(3)
 	var c0: int = int(Sensacion3D.cuenta["carga"])
 	lanzador.cast_page(0)
@@ -297,16 +299,26 @@ func _caso_apagada() -> void:
 	var d0: int = int(Sensacion3D.cuenta["dano_son"])
 	var v0: int = int(Sensacion3D.cuenta["voltereta"])
 	var c0: int = int(Sensacion3D.cuenta["carga"])
+	var dano0: int = int(Sensacion3D.cuenta["dano"])
+	# Primero la carga: tras el daño y la voltereta la jugadora no puede entrar en el modo de lanzar.
+	_pagina("fuego", ["flecha"])
+	lanzador.cast_page(0)
+	await avanzar(2)
+	var aro: Node = lanzador.get_node_or_null("AroCarga")
+	var aro_oculto: bool = aro == null or not (aro as Node3D).visible
+	lanzador.call("_cancelar_modo")
 	g.golpe(_hechizo(), Vector3(-1, 0, 0))
 	j._t_inv = 0.0
 	j.recibir_dano(5.0)
 	j._roll_cd = 0.0
 	j._iniciar_voltereta(Vector3(1, 0, 0))
-	_pagina("fuego", ["flecha"])
-	lanzador.cast_page(0)
 	await avanzar(2)
-	_ok("8 apagada: ni golpe, ni daño, ni voltereta, ni aro", int(Sensacion3D.cuenta["golpe_son"]) == s0 and int(Sensacion3D.cuenta["dano_son"]) == d0
-		and int(Sensacion3D.cuenta["voltereta"]) == v0 and int(Sensacion3D.cuenta["carga"]) == c0 and lanzador.get_node_or_null("AroCarga") == null)
+	# Decisión (DIARIO, revisión de integración SFX 30/11/2026): «el audio de daño/voltereta/recarga/carga queda
+	# independiente del interruptor visual». Apagada, lo visual calla (viñeta de daño, aro invisible) y el sonido sigue.
+	_ok("8 apagada: ni viñeta de daño ni aro visible", int(Sensacion3D.cuenta["dano"]) == dano0 and aro != null and aro_oculto)
+	_ok("8 apagada: el sonido de golpe, daño, voltereta y carga sigue (audio independiente)", int(Sensacion3D.cuenta["golpe_son"]) == s0 + 1
+		and int(Sensacion3D.cuenta["dano_son"]) == d0 + 1 and int(Sensacion3D.cuenta["voltereta"]) == v0 + 1 and int(Sensacion3D.cuenta["carga"]) == c0 + 1,
+		"golpe %d daño %d voltereta %d carga %d" % [int(Sensacion3D.cuenta["golpe_son"]) - s0, int(Sensacion3D.cuenta["dano_son"]) - d0, int(Sensacion3D.cuenta["voltereta"]) - v0, int(Sensacion3D.cuenta["carga"]) - c0])
 	lanzador.call("_cancelar_modo")
 	_ok("8 apagada: andar instantáneo y sin adelanto", Sensacion3D.velocidad_suelo(Vector3.ZERO, Vector3(1.6, 0, 0), 0.001).is_equal_approx(Vector3(1.6, 0, 0)))
 	await avanzar_s(0.5)
