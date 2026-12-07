@@ -841,13 +841,13 @@ func place_sigil(sigil_name: String) -> void:
 func add_gesture(strokes: Array, sector: Vector2) -> void:
 	var antes_sellos: int = sigils_used()
 	var antes_elemento: Runes.Type = current_element
-	var antes_aviso: int = feedback_until
+	var antes_aviso: int = avisos_dados          # 7/12/2026: el contador de avisos, no `feedback_until` (dos avisos en el mismo ms dejaban la misma marca)
 	super.add_gesture(strokes, sector)
 	var cambio: bool = sigils_used() != antes_sellos or current_element != antes_elemento
 	if cambio:
 		PlayLog3D.gesto("reconocido", "elemento" if sector == Vector2.ZERO else "glifo")
 		Estadisticas.contar_trazo(true)          # M1 (22/11)
-	elif feedback_until != antes_aviso:
+	elif avisos_dados != antes_aviso:
 		if feedback_text.contains("se parece a"):
 			PlayLog3D.gesto("confundido", feedback_text)
 			Estadisticas.contar_trazo(false)

@@ -656,7 +656,7 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 	elif destino == "nucleo" and not _pagina_tiene_dos_sellos() and Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
 		Repertoire.libro = _libro_previo         # un sello solo: el libro de siempre (no se crea un segundo sello por accidente)
 	var antes: String = _foto_pagina()
-	var fb_antes: int = c.feedback_until
+	var fb_antes: int = c.avisos_dados        # 7/12/2026: el contador, no `feedback_until` (dos avisos en el mismo ms dejaban la misma marca y sonaban dos `sello_no`)
 	c.add_gesture(enviar, sector_de_destino())
 	var despues: String = _foto_pagina()
 	if despues == antes:
@@ -664,7 +664,7 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 			Repertoire.libro = libro_antes
 		# 7/12 (gamefeel tanda 2, 3.3): el grimorio del lanzador ya suena `sello_no` en cada rechazo que deja un aviso (no reconocido, trazo corto, sello bloqueado, hueco ocupado, página
 		# llena…). Si no dejó ninguno, el rechazo era mudo: ahí suena el libro. Así nunca hay dos fallos a la vez.
-		var caster_callo: bool = c.feedback_until == fb_antes
+		var caster_callo: bool = c.avisos_dados == fb_antes
 		return _rechazar(crudos, c.feedback_text if c.feedback_text != "" else "No reconocido: corrígelo o bórralo (clic derecho)", lectura, caster_callo)
 	if orden_por_huecos:
 		reordenar_por_huecos()

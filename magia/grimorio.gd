@@ -143,6 +143,9 @@ var cooldown_total: Array = [0.0, 0.0, 0.0]
 ## tiene el juego parado) hasta el que el libro debe enseñarlo.
 var feedback_text: String = ""
 var feedback_until: int = 0
+## 7/12/2026: cuántos avisos ha dado (`_feedback`). Para saber si una acción dejó aviso hay que mirar ESTO, no `feedback_until`: dos avisos en el mismo milisegundo
+## (dos rechazos seguidos sin ventana) dejan el mismo `feedback_until` y parecía que el segundo no había avisado (el libro rojo sonaba entonces un segundo `sello_no`).
+var avisos_dados: int = 0
 
 ## Lo último que se reconoció en el trazo, para poder decir "se parece a X".
 var _parecido: String = ""
@@ -353,6 +356,7 @@ func page_cooldown_fraction(indice: int) -> float:
 func _feedback(texto: String, segundos: float = 1.4) -> void:
 	feedback_text = texto
 	feedback_until = Time.get_ticks_msec() + int(segundos * 1000.0)
+	avisos_dados += 1
 
 
 ## --- H7 (29/10, PLAN_SISTEMA_HECHIZOS §3): LO QUE EL LIBRO SABE DE LA PÁGINA SIN LANZARLA ---

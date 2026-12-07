@@ -87,14 +87,15 @@ func _escenario() -> void:
 	var primera: Vector2i = ancla - paso * 3
 	colocar_jugador(primera + Vector2i(-paso.y, paso.x))
 	var comienzo: Vector3 = Terreno3D.centro_de(primera, Terreno3D.y_pies(primera))
-	for glifo in ["linea_z", "linea_x"]:
-		var largo: int = 3 if glifo == "linea_z" else 4
+	# 7/12/2026: regla del mundo «rayo o muro» (Pablo, 1/12; `Sigils.LINEAS_SIN_MEZCLA`): en el libro no se mezclan ᛁ horizontal y vertical (al escribir la contraria se borran todas).
+	# El largo del puente es 1 + nº de ᛁ (`Hechizo.longitud_plataforma_tierra`, cualquier orientación), así que se alarga con más ᛁ HORIZONTALES, como la que ya lleva la página.
+	for largo in [3, 4]:
 		var sector: Vector2 = Vector2.UP if largo == 3 else Vector2(1, -1).normalized()
-		lanzador.add_sigil(sector, glifo)
+		lanzador.add_sigil(sector, "linea_x")
 		lanzador.cooldown_left[0] = 0.0
 		jugador.tinta.actual = jugador.tinta.maxima
 		var preparada: bool = lanzador._preparar_pagina(0)
-		_ok("el libro prepara el puente de %d casillas con líneas de ambos ejes" % largo, preparada)
+		_ok("el libro prepara el puente de %d casillas con %d líneas horizontales" % [largo, largo - 1], preparada and (lanzador._preparado["hechizo"] as Hechizo).glifos_linea() == largo - 1)
 		if not preparada:
 			return
 		datos = lanzador._preparado.duplicate()
