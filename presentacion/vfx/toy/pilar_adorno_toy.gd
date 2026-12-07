@@ -24,6 +24,11 @@ var _t: float = 0.0
 var _mm: MultiMeshInstance3D = null
 var _brasas: Array = []               ## [{fase (0..1 a lo largo de la subida), ang0, r_k, tam}]
 var _aros: Array = []                 ## MeshInstance3D
+## 7/12 (perfil de CPU: 19 copias en el Pasadizo, ~50 µs cada una por fotograma): los mismos valores de `_brasas` en arrays de 64 bits, sin buscar en un diccionario por brasa y fotograma.
+var _fase: PackedFloat64Array = PackedFloat64Array()
+var _ang0: PackedFloat64Array = PackedFloat64Array()
+var _r_k: PackedFloat64Array = PackedFloat64Array()
+var _tam: PackedFloat64Array = PackedFloat64Array()
 
 
 static func crear(dueno_: Node3D, radio_: float, alto_: float) -> Node3D:
@@ -45,6 +50,11 @@ func _ready() -> void:
 	for i in N_BRASAS:
 		_brasas.append({"fase": float(i) / float(N_BRASAS) + rng.randf_range(-0.02, 0.02), "ang0": TAU * float(i % 2) * 0.5 + rng.randf_range(-0.3, 0.3),
 			"r_k": rng.randf_range(1.05, 1.35), "tam": rng.randf_range(0.6, 1.1)})
+	for b in _brasas:
+		_fase.append(float(b["fase"]))
+		_ang0.append(float(b["ang0"]))
+		_r_k.append(float(b["r_k"]))
+		_tam.append(float(b["tam"]))
 	var gr: Gradient = (FuegoToy._rampa_bola as GradientTexture1D).gradient
 	for k in N_AROS:
 		var q: QuadMesh = QuadMesh.new()
@@ -78,19 +88,36 @@ func intensidad() -> float:
 	return smoothstep(0.5, 1.0, cr) * (1.0 - smoothstep(0.0, 0.35, co))
 
 
+## 7/12 (perfil de CPU): mismas cuentas, en el mismo orden, que antes (`SpriteToy.poner_chispa` escrita aquí dentro, sin diccionarios y con lo que no cambia entre brasas fuera del bucle):
+## mismas posiciones, tamaños y colores bit a bit (comprobado contra la versión anterior).
 func _process(delta: float) -> void:
 	_t += delta
 	var k: float = intensidad()
 	var mm: MultiMesh = _mm.multimesh
-	for i in _brasas.size():
-		var b: Dictionary = _brasas[i]
-		var u: float = fposmod(float(b["fase"]) + _t / SUBE_S, 1.0)
-		var ang: float = float(b["ang0"]) + TAU * VUELTAS_S * _t + u * TAU * 1.2
-		var r: float = radio * float(b["r_k"]) * lerpf(0.9, 1.4, u)
+	var sube: float = _t / SUBE_S
+	var giro: float = TAU * VUELTAS_S * _t
+	var esc: float = sqrt(radio / 0.5)
+	for i in _fase.size():
+		var u: float = fposmod(_fase[i] + sube, 1.0)
+		var ang: float = _ang0[i] + giro + u * TAU * 1.2
+		var r: float = radio * _r_k[i] * lerpf(0.9, 1.4, u)
 		var pos: Vector3 = Vector3(cos(ang) * r, u * alto * 0.95, sin(ang) * r)
 		var dir: Vector3 = Vector3(-sin(ang), 0.55, cos(ang)).normalized()
 		var alfa: float = k * smoothstep(0.0, 0.08, u) * (1.0 - smoothstep(0.7, 1.0, u))
-		SpriteToy.poner_chispa(mm, i, pos, dir, 0.26 * float(b["tam"]) * sqrt(radio / 0.5), 0.075 * float(b["tam"]) * sqrt(radio / 0.5), 0.5 - 0.35 * u, alfa, false)
+		var largo: float = 0.26 * _tam[i] * esc
+		var ancho: float = 0.075 * _tam[i] * esc
+		# --- SpriteToy.poner_chispa(mm, i, pos, dir, largo, ancho, 0.5 - 0.35 * u, alfa, false), tal cual ---
+		var y: Vector3 = dir.normalized() if dir.length() > 0.0001 else Vector3.UP
+		var x: Vector3 = y.cross(Vector3.FORWARD)
+		if x.length() < 0.001:
+			x = y.cross(Vector3.RIGHT)
+		x = x.normalized()
+		var z: Vector3 = x.cross(y).normalized()
+		var vivo: bool = alfa > 0.001 and ancho > 0.0
+		var w: float = ancho if vivo else 0.0
+		var l: float = maxf(largo, ancho) if vivo else 0.0
+		mm.set_instance_transform(i, Transform3D(Basis(x * w, y * l, z * w), pos))
+		mm.set_instance_custom_data(i, Color(clampf(0.5 - 0.35 * u, 0.0, 1.0), clampf(alfa, 0.0, 1.0), 0.0, 0.0))
 	for j in _aros.size():
 		var mi: MeshInstance3D = _aros[j]
 		var ta: float = fposmod(_t - float(j) * PERIODO / float(N_AROS), PERIODO)

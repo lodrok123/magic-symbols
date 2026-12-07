@@ -2668,7 +2668,40 @@ func clip_de(rol: String) -> String:
 	return _buscar_clip(rol) if _ap != null else ""
 
 
+## 7/12 (perfil de CPU, herramientas/perfil_cpu_scripts.gd): `_buscar_clip` recorría la lista de clips (que el AnimationPlayer ordena en cada llamada) pasando cada nombre a
+## minúsculas, y `duracion` la llama varias veces por enemigo y fotograma (`Combate3D._animar`, `v_base`, `umbral_correr`): unos 7 µs cada vez. El resultado solo depende del
+## personaje (`id`) y de los NOMBRES de los clips, así que se guarda por rol. Se vacía en cuanto cambia la lista (señal `animation_list_changed`, que el AnimationPlayer emite en el acto
+## al añadir, quitar o renombrar un clip o una biblioteca: comprobado en Godot 4.7), el AnimationPlayer o el `id`. Solo guarda el nombre: la duración se sigue leyendo del clip.
+var _clips_cache: Dictionary = {}
+var _clips_cache_ap: AnimationPlayer = null
+var _clips_cache_id: String = ""
+
+
+func _vaciar_cache_clips() -> void:
+	_clips_cache.clear()
+
+
 func _buscar_clip(nombre: String) -> String:
+	if _ap == null:
+		return _buscar_clip_en_lista(nombre)            # como antes (falla igual que antes si no hay AnimationPlayer)
+	if _ap != _clips_cache_ap or id != _clips_cache_id:
+		if _clips_cache_ap != _ap:
+			if is_instance_valid(_clips_cache_ap) and _clips_cache_ap.animation_list_changed.is_connected(_vaciar_cache_clips):
+				_clips_cache_ap.animation_list_changed.disconnect(_vaciar_cache_clips)
+			if not _ap.animation_list_changed.is_connected(_vaciar_cache_clips):
+				_ap.animation_list_changed.connect(_vaciar_cache_clips)
+		_clips_cache_ap = _ap
+		_clips_cache_id = id
+		_clips_cache.clear()
+	var guardado: Variant = _clips_cache.get(nombre)
+	if guardado != null:
+		return guardado
+	var clip: String = _buscar_clip_en_lista(nombre)
+	_clips_cache[nombre] = clip
+	return clip
+
+
+func _buscar_clip_en_lista(nombre: String) -> String:
 	var lista: PackedStringArray = _ap.get_animation_list()
 	var propios: Dictionary = CLIPS_DE.get(id, {})
 	if propios.has(nombre):
