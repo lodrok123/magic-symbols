@@ -1,0 +1,445 @@
+################
+################
+######RRRRR#####
+######RRRRR#####
+######RRRRA#####
+######RRRRR#####
+######RRRRW#####
+######RRRRT#####
+######g#########
+######.#########
+######.#########
+######.#########
+######.#########
+######g#########
+######R#########
+#####T.T########
+#####...########
+######g#########
+#####....#######
+#####A...#######
+#####....#######
+#####....#######
+#####..W.#######
+#####....#######
+#####....#######
+#####...T#######
+#####g##########
+#####R##########
+####T.##########
+####...#########
+######g#########
+######.#########
+######.#########
+######.#########
+######.#########
+######g#########
+######R#########
+#####...########
+#####...########
+#######g########
+####......WT####
+####........####
+####........####
+####........####
+####........####
+####..A.....####
+####..W.....####
+####........####
+#########g######
+#######...######
+########.#######
+#######...######
+########g#######
+######.R.#######
+######T.T#######
+######...#######
+#######g########
+#######.########
+#######.########
+#######g########
+##.......T######
+##..A.....######
+##........######
+##........######
+##.....W..######
+##........######
+##........######
+########g#######
+########.#######
+########.#######
+########.#######
+########.#######
+########g#######
+########...#####
+########T..#####
+########...#####
+#########g######
+########......##
+########......##
+########......##
+########..S...##
+########......##
+########......##
+########.....T##
+################
+################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «RuinasLuzObjetivo», 16 × 86, algoritmo «recorrido», semilla 1.
+;  15 salas, 14 puertas, 9 enemigos, 1 cofres, 5 jarrones. Escena: escenas/PruebaRuinasLuzObjetivo.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":20,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":1.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"mazmorra","luz_objetivo":true,"metodo":"fractal","n_salas":9,"nombre":"RuinasLuzObjetivo","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Ruinas compactas"},{"id":"p1","plantilla":"t3_pinchos","tipo":"puzle"},{"id":"c1","tipo":"combate","titulo":"Guardia"},{"id":"p2","plantilla":"t3_braseros_reja","tipo":"puzle"},{"id":"p3","plantilla":"t3_prensa","tipo":"puzle"},{"id":"c2","tipo":"combate","titulo":"Guardia"},{"filtro":{"tipo":"paso"},"id":"p4","tipo":"puzle"},{"id":"p5","plantilla":"t3c_prensa_reja","tipo":"puzle"},{"id":"c3","tipo":"combate","titulo":"Guardia"},{"id":"p6","plantilla":"t3c_pinchos_braseros","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"p1","de":"inicio"},{"a":"c1","de":"p1"},{"a":"p2","de":"c1"},{"a":"p3","de":"p2"},{"a":"c2","de":"p3"},{"a":"p4","de":"c2"},{"a":"p5","de":"p4"},{"a":"c3","de":"p5"},{"a":"p6","de":"c3"},{"a":"tesoro","de":"p6"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,tierra,flecha,linea,rebote,buscar,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Ruinas compactas","titulos_claros":"","v":2,"vestido":1.0}
+;
+; zona 1,1..14,84 mazmorra_techada mezcla=0.8 rotulo=Ruinas_compactas
+;
+; camara 8,77..13,83
+; camara 8,73..10,75
+; camara 2,60..9,66
+; camara 6,53..8,55
+; camara 7,49..9,51
+; camara 4,40..11,47
+; camara 5,36..7,38
+; camara 4,27..6,29
+; camara 5,18..8,25
+; camara 5,14..7,16
+; camara 6,2..10,7
+; camara 8,68..8,71
+; camara 7,57..7,58
+; camara 6,31..6,34
+; camara 6,9..6,12
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 15 85
+; boquete 8.8 74.4 0.75
+; boquete 6.8 54.4 0.75
+; boquete 8.8 50.4 0.75
+; boquete 4.8 28.4 0.75
+; boquete 5.8 15.4 0.75
+; boquete 5.8 37.4 0.75
+; boquete 8.7 44.0 1.02
+; boquete 7.8 3.0 0.65
+; boquete 3.1 63.7 0.82
+; boquete 10.2 81.4 0.96
+; boquete 10.8 41.0 0.51
+; boquete 6.2 65.0 0.80
+; boquete 6.9 25.0 0.94
+; boquete 5.0 19.7 0.55
+; boquete 8.9 7.2 0.84
+; boquete 7.9 21.4 0.64
+; boquete 8.1 60.1 0.61
+; boquete 3.6 42.7 0.81
+; boquete 2.8 59.7 0.90
+;
+; pieza inicio entrada 10 80
+; pieza cats1_br brasero 8 74
+; pieza cats1_pa mecanismo 9 74 tipo=pinchos
+; pieza cats1_pb mecanismo 10 74 tipo=pinchos
+; puzle cats1_apaga cuando=cats1_br.encendido hace=cats1_pa.apagar y=cats1_pb.apagar
+; pieza cats3_rj puerta 7 53 modelo=reja
+; pieza cats3_ba brasero 6 54
+; pieza cats3_bb brasero 8 54
+; puzle cats3_abre1 cuando=cats3_ba.encendido si=cats3_bb.encendido hace=cats3_rj.abrir
+; puzle cats3_abre2 cuando=cats3_bb.encendido si=cats3_ba.encendido hace=cats3_rj.abrir
+; pieza cats4_pr mecanismo 8 50 tipo=prensa cada=0.2 dura=2.2
+; pieza cats4_cuerda cuerda 9 51
+; puzle cats4_para cuando=cats4_cuerda.rota hace=cats4_pr.apagar
+; pieza cats7_rj puerta 5 27 modelo=reja
+; pieza cats7_br brasero 4 28
+; pieza cats7_pr mecanismo 5 28 tipo=prensa cada=0.2 dura=2.2
+; puzle cats7_abre cuando=cats7_br.encendido hace=cats7_rj.abrir
+; pieza cats9_rj puerta 6 14 modelo=reja
+; pieza cats9_ba brasero 5 15
+; pieza cats9_bb brasero 7 15
+; pieza cats9_pi mecanismo 6 15 tipo=pinchos
+; puzle cats9_abre1 cuando=cats9_ba.encendido si=cats9_bb.encendido hace=cats9_rj.abrir
+; puzle cats9_abre2 cuando=cats9_bb.encendido si=cats9_ba.encendido hace=cats9_rj.abrir
+; pieza cats6_rj puerta 6 36 modelo=reja
+; pieza cats6_pila pulsador 5 37 modo=agua rearme=5
+; pieza cats6_mazo mecanismo 6 37 tipo=pendulo dir=e cada=2.8
+; puzle cats6_abre cuando=cats6_pila.pulsado hace=cats6_rj.abrir
+; puzle cats6_cierra cuando=cats6_pila.soltado hace=cats6_rj.cerrar
+; pieza tesoro cofre 8 4 abierto=ruinasluzobjetivo.tesoro.cofre da=oro:60+pocion:1
+; pieza vigia_2 vigia 2 60 de=2,60..9,66 flag=ruinasluzobjetivo.sala_2.limpia
+; pieza cerrojo_2 cerrojo 8 67 celdas=8,67+7,59 sala=2,60..9,66 hasta=ruinasluzobjetivo.sala_2.limpia
+; puzle abre_2 cuando=vigia_2.todos_derrotados hace=cerrojo_2.abrir
+; pieza vigia_5 vigia 4 40 de=4,40..11,47 flag=ruinasluzobjetivo.sala_5.limpia
+; pieza cerrojo_5 cerrojo 9 48 celdas=9,48+7,39 sala=4,40..11,47 hasta=ruinasluzobjetivo.sala_5.limpia
+; puzle abre_5 cuando=vigia_5.todos_derrotados hace=cerrojo_5.abrir
+; pieza vigia_8 vigia 5 18 de=5,18..8,25 flag=ruinasluzobjetivo.sala_8.limpia
+; pieza cerrojo_8 cerrojo 5 26 celdas=5,26+6,17 sala=5,18..8,25 hasta=ruinasluzobjetivo.sala_8.limpia
+; puzle abre_8 cuando=vigia_8.todos_derrotados hace=cerrojo_8.abrir
+; pieza jarron_s0_1 jarron 12 77 botin=oro
+; pieza jarron_s2_1 jarron 4 60 botin=oro
+; pieza jarron_s5_1 jarron 4 40 botin=pocion
+; pieza jarron_s8_1 jarron 8 18 botin=oro
+; pieza jarron_s10_1 jarron 8 2 botin=oro
+; --- vestido de ruinas (Ciudadela de Gondemunde, 7/12): 267 piezas
+; atrezo sh_farol_pared 11 76 dz=0.43 dy=0.45 luz=si
+; atrezo sh_farol_pared 10 72 dz=0.43 dy=0.45 luz=si
+; atrezo sh_farol_pared 9 59 dz=0.43 dy=0.45 luz=si
+; atrezo sh_farol_pared 6 52 dz=0.43 dy=0.45 luz=si
+; atrezo sh_farol_pared 9 39 dz=0.43 dy=0.45 luz=si
+; atrezo sh_farol_pared 8 17 dz=0.43 dy=0.45 luz=si
+; atrezo estandarte_trisquel 12 76 dz=0.24
+; atrezo sh_farol_pared 7 80 dx=0.43 dy=0.45 giro=90
+; atrezo estandarte_trisquel 14 77 dx=-0.24 giro=-90
+; atrezo estandarte_trisquel 14 79 dx=-0.24 giro=-90
+; atrezo lost_barrel_a 7 78 dx=0.39 dz=-0.24 giro=87 bloquea=si r=0.22 ancho=0.43
+; atrezo sh_farol_pared 14 81 dx=-0.43 dy=0.45 giro=-90
+; atrezo lost_box_a 14 80 dx=-0.44 dz=0.22 giro=-88 bloquea=si r=0.27 ancho=0.53
+; atrezo lost_barrel_a 7 79 dx=0.39 dz=0.21 giro=93 bloquea=si r=0.22 ancho=0.43
+; atrezo estandarte_trisquel 7 77 dx=0.24 giro=90
+; atrezo estandarte_trisquel 7 83 dx=0.24 giro=90
+; atrezo sh_farol_pared 13 76 dz=0.43 dy=0.45
+; atrezo ss_rubble_01 11 82 dx=-0.37 dz=-0.09 giro=120 sombra=no
+; atrezo ss_rubble_02 11 82 dx=-0.43 dz=0.02 giro=270 sombra=no
+; atrezo hojas_caidas 13 82 dx=0.19 dz=-0.36 giro=327 sombra=no
+; atrezo shd_clover_01 8 83 dx=-0.37 dz=-0.35 giro=253 escala=1.50 sombra=no
+; atrezo shd_mossy_grass_01 13 79 dx=0.57 dz=-0.17 giro=135 escala=2.00 sombra=no
+; atrezo ss_rubble_02 11 78 dx=0.45 dz=-0.00 giro=290 sombra=no
+; atrezo hojas_caidas 13 78 dx=0.09 dz=-0.37 giro=342 sombra=no
+; atrezo ss_rubble_01 13 78 dx=-0.55 dz=-0.40 giro=187 sombra=no
+; atrezo ss_rubble_02 8 80 dx=0.03 dz=0.02 giro=332 sombra=no
+; atrezo shd_mossy_grass_01 8 80 dx=0.44 dz=-0.24 giro=344 escala=2.00 sombra=no
+; atrezo raices_musgo 8 81 dx=-0.56 dz=-0.13 giro=95 escala=0.70 sombra=no
+; atrezo ss_rubble_02 10 78 dx=-0.24 dz=0.42 giro=285 sombra=no
+; atrezo shd_mossy_grass_01 8 82 dx=-0.42 dz=0.09 giro=33 escala=2.00 sombra=no
+; atrezo lost_barrel_a 11 73 dx=-0.39 dz=0.19 giro=-90 bloquea=si r=0.22 ancho=0.43
+; atrezo sh_farol_pared 7 74 dx=0.43 dy=0.45 giro=90
+; atrezo lost_box_a 11 74 dx=-0.44 dz=-0.15 giro=-95 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_cadena 11 75 dx=-0.19 dz=-0.16 dy=0.75 giro=-90 sombra=no
+; atrezo sh_cadena 11 75 dx=-0.19 dz=0.16 dy=0.75 giro=-90 sombra=no
+; atrezo lost_bag_a 7 75 dx=0.33 dz=0.12 giro=92 bloquea=si r=0.16 ancho=0.53
+; atrezo ss_pillar_03 3 65 giro=90 bloquea=si
+; atrezo sh_cadena 1 65 dx=0.19 dz=-0.28 dy=0.90 giro=90 sombra=no
+; atrezo sh_cadena 1 65 dx=0.19 dy=1.02 giro=90 sombra=no
+; atrezo sh_cadena 1 65 dx=0.19 dz=0.28 dy=0.90 giro=90 sombra=no
+; atrezo lost_toolshelf 1 62 dx=0.65 dz=0.12 giro=92 escala=0.80 bloquea=si r=0.47 ancho=1.20
+; atrezo sh_farol_pared 10 60 dx=-0.43 dy=0.45 giro=-90
+; atrezo lost_barrel_a 1 61 dx=0.39 dz=0.23 giro=91 bloquea=si r=0.22 ancho=0.43
+; atrezo lost_box_a 3 59 dx=0.10 dz=0.44 giro=-4 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_cadena 10 65 dx=-0.19 dz=-0.28 dy=0.90 giro=-90 sombra=no
+; atrezo sh_cadena 10 65 dx=-0.19 dy=1.02 giro=-90 sombra=no
+; atrezo sh_cadena 10 65 dx=-0.19 dz=0.28 dy=0.90 giro=-90 sombra=no
+; atrezo prov_bench 10 63 dx=-0.35 dz=0.18 giro=-90 bloquea=si r=0.17 ancho=1.47
+; atrezo estandarte_trisquel 1 66 dx=0.24 giro=90
+; atrezo lost_box_c 10 61 dx=-0.44 dz=-0.17 giro=-87 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_cadena 4 59 dx=-0.28 dz=0.19 dy=0.90 sombra=no
+; atrezo sh_cadena 4 59 dz=0.19 dy=1.02 sombra=no
+; atrezo sh_cadena 4 59 dx=0.28 dz=0.19 dy=0.90 sombra=no
+; atrezo sh_barril 10 62 dx=-0.42 dz=-0.10 giro=-92 escala=0.42 bloquea=si r=0.25 ancho=0.50
+; atrezo sh_farol_pared 10 64 dx=-0.43 dy=0.45 giro=-90
+; atrezo sh_cadena 1 64 dx=0.19 dz=-0.28 dy=0.90 giro=90 sombra=no
+; atrezo sh_cadena 1 64 dx=0.19 dy=1.02 giro=90 sombra=no
+; atrezo sh_cadena 1 64 dx=0.19 dz=0.28 dy=0.90 giro=90 sombra=no
+; atrezo lost_toolshelf 2 59 dx=0.15 dz=0.65 giro=1 escala=0.80 bloquea=si r=0.47 ancho=1.20
+; atrezo lost_barrel_a 10 66 dx=-0.39 dz=-0.02 giro=-85 bloquea=si r=0.22 ancho=0.43
+; atrezo lost_table 5 63 bloquea=si
+; atrezo lost_chair 5 63 dx=-0.55 dz=0.62 giro=190 sombra=no
+; atrezo prov_stool 5 63 dx=0.55 dz=0.60 sombra=no
+; atrezo lost_book_a 5 63 dx=-0.30 dz=-0.10 dy=0.60 giro=20 sombra=no
+; atrezo lost_candle_c 5 63 dx=0.45 dz=-0.15 dy=0.60 sombra=no
+; atrezo lost_book_c 5 63 dx=0.05 dz=0.12 dy=0.60 giro=-35 sombra=no
+; atrezo lost_barrel_a 8 62 giro=262 bloquea=si
+; atrezo lost_barrel_a 8 62 dx=-0.16 dz=0.43 giro=262 sombra=no
+; atrezo sh_barril 8 62 dx=-0.46 dz=-0.16 giro=292 escala=0.42 sombra=no
+; atrezo lost_candle_a 8 65 dx=0.50 dz=-0.34 giro=146 sombra=no
+; atrezo lost_book_c 8 65 dx=-0.56 dz=0.41 giro=179 sombra=no
+; atrezo lost_candle_a 3 62 dx=-0.36 dz=-0.01 giro=23 sombra=no
+; atrezo ss_stone_02 2 65 dx=-0.40 dz=0.60 giro=273 sombra=no
+; atrezo ss_rubble_01 6 63 dx=0.53 dz=-0.37 giro=87 sombra=no
+; atrezo hojas_caidas 6 63 dx=0.18 dz=-0.35 giro=290 sombra=no
+; atrezo hojas_caidas 2 61 dx=0.47 dz=-0.33 giro=323 sombra=no
+; atrezo lost_book_c 2 61 dx=-0.02 dz=0.55 giro=358 sombra=no
+; atrezo ss_stone_02 3 60 dx=-0.32 dz=0.29 giro=9 sombra=no
+; atrezo hojas_caidas 3 60 dx=0.49 dz=0.40 giro=168 sombra=no
+; atrezo shd_mossy_grass_01 7 62 dx=-0.14 dz=0.49 giro=180 escala=2.00 sombra=no
+; atrezo ss_stone_02 9 62 dx=-0.48 dz=-0.25 giro=137 sombra=no
+; atrezo hojas_caidas 9 64 dx=0.17 dz=0.59 giro=317 sombra=no
+; atrezo ss_rubble_01 7 61 dx=0.43 dz=0.15 giro=131 sombra=no
+; atrezo hojas_caidas 6 62 dx=-0.17 dz=-0.25 giro=331 sombra=no
+; atrezo lost_candle_a 7 65 dx=0.57 dz=-0.17 giro=141 sombra=no
+; atrezo hojas_caidas 7 65 dx=-0.35 dz=0.04 giro=268 sombra=no
+; atrezo shd_mossy_grass_01 9 63 dx=-0.45 dz=-0.32 giro=220 escala=2.00 sombra=no
+; atrezo ss_rubble_01 9 63 dx=-0.06 dz=-0.10 giro=243 sombra=no
+; atrezo shd_mossy_grass_01 6 66 dx=-0.41 dz=-0.36 giro=173 escala=2.00 sombra=no
+; atrezo hojas_caidas 4 64 dx=0.41 dz=0.50 giro=199 sombra=no
+; atrezo ss_rubble_01 4 64 dx=0.38 dz=-0.48 giro=255 sombra=no
+; atrezo ss_stone_02 5 64 dx=0.57 dz=-0.58 giro=245 sombra=no
+; atrezo shd_mossy_grass_01 5 64 dx=-0.07 dz=0.48 giro=173 escala=2.00 sombra=no
+; atrezo ss_rubble_01 7 63 dx=0.12 dz=0.55 giro=283 sombra=no
+; atrezo ss_rubble_01 4 66 dx=-0.08 dz=0.58 giro=355 sombra=no
+; atrezo lost_book_c 8 63 dx=-0.07 dz=-0.26 giro=277 sombra=no
+; atrezo sh_farol_pared 9 55 dx=-0.43 dy=0.45 giro=-90
+; atrezo sh_cadena 5 55 dx=0.19 dz=-0.16 dy=0.75 giro=90 sombra=no
+; atrezo sh_cadena 5 55 dx=0.19 dz=0.16 dy=0.75 giro=90 sombra=no
+; atrezo estandarte_trisquel 5 54 dx=0.24 giro=90
+; atrezo lost_barrel_a 10 51 dx=-0.39 dz=0.13 giro=-84 bloquea=si r=0.22 ancho=0.43
+; atrezo estandarte_trisquel 4 39 dz=0.24
+; atrezo sh_farol_pared 12 43 dx=-0.43 dy=0.45 giro=-90
+; atrezo sh_arbusto_1 3 41 dx=0.63 dz=-0.12 giro=87 escala=0.35 bloquea=si r=0.46 ancho=0.98
+; atrezo sh_arbusto_1 5 39 dx=0.02 dz=0.63 giro=2 escala=0.35 bloquea=si r=0.46 ancho=0.98
+; atrezo tinaja_ruina 3 42 dx=0.46 dz=-0.08 giro=88 escala=0.50 bloquea=si r=0.29 ancho=0.61
+; atrezo estandarte_trisquel 3 46 dx=0.24 giro=90
+; atrezo sh_arbusto_1 3 44 dx=0.63 dz=0.10 giro=87 escala=0.35 bloquea=si r=0.46 ancho=0.98
+; atrezo sh_farol_pared 10 39 dz=0.43 dy=0.45
+; atrezo estandarte_trisquel 12 40 dx=-0.24 giro=-90
+; atrezo sh_arbusto_1 12 46 dx=-0.63 dz=-0.03 giro=-85 escala=0.35 bloquea=si r=0.46 ancho=0.98
+; atrezo sh_farol_pared 3 43 dx=0.43 dy=0.45 giro=90
+; atrezo tinaja_ruina 11 39 dx=0.06 dz=0.46 giro=-3 escala=0.50 bloquea=si r=0.29 ancho=0.61
+; atrezo pila_ofrenda 8 44 bloquea=si
+; atrezo calca_triquetra_suelo 8 43 giro=360
+; atrezo calca_rueda_suelo 9 44 giro=450
+; atrezo calca_trisquel_suelo 8 45 giro=540
+; atrezo calca_hexapetala_suelo 7 44 giro=630
+; atrezo shd_maple_01 10 43 giro=99 bloquea=si
+; atrezo raices_musgo 10 43 dx=0.35 dz=0.30 giro=273 escala=0.70 sombra=no
+; atrezo raices_musgo 10 43 dx=-0.40 dz=-0.20 giro=291 escala=0.70 sombra=no
+; atrezo ss_rubble_01 5 42 giro=-6 bloquea=si
+; atrezo ss_rubble_02 5 42 dx=0.35 dz=0.32 giro=114 sombra=no
+; atrezo ss_stone_02 5 42 dx=-0.45 dz=0.25 giro=24 sombra=no
+; atrezo ss_rubble_02 5 42 dx=-0.15 dz=-0.47 giro=9 sombra=no
+; atrezo shd_mossy_grass_01 4 45 dx=0.02 dz=0.36 giro=223 escala=2.00 sombra=no
+; atrezo raices_musgo 4 45 dx=-0.20 dz=-0.16 giro=48 escala=0.70 sombra=no
+; atrezo shd_fern_01 11 41 dx=0.01 dz=0.52 giro=13 escala=0.80 sombra=no
+; atrezo shd_fern_01 9 40 dx=0.11 dz=0.36 giro=43 escala=0.80 sombra=no
+; atrezo raices_musgo 9 40 dx=-0.54 dz=0.32 giro=106 escala=0.70 sombra=no
+; atrezo shd_clover_01 5 45 dx=-0.20 dz=-0.52 giro=63 escala=1.50 sombra=no
+; atrezo raices_musgo 5 44 dx=0.11 dz=0.01 giro=172 escala=0.70 sombra=no
+; atrezo shd_mossy_grass_01 11 43 dx=0.20 dz=-0.20 giro=228 escala=2.00 sombra=no
+; atrezo shd_clover_01 6 44 dx=0.12 dz=0.16 giro=115 escala=1.50 sombra=no
+; atrezo shd_grass_02 7 45 dx=-0.26 dz=-0.48 giro=348 escala=1.60 sombra=no
+; atrezo shd_grass_02 7 45 dx=-0.59 dz=-0.36 giro=263 escala=1.60 sombra=no
+; atrezo shd_fern_01 6 41 dx=-0.03 dz=0.16 giro=169 escala=0.80 sombra=no
+; atrezo shd_grass_02 6 41 dx=-0.03 dz=0.48 giro=302 escala=1.60 sombra=no
+; atrezo shd_mossy_grass_01 9 43 dx=-0.02 dz=-0.36 giro=249 escala=2.00 sombra=no
+; atrezo raices_musgo 10 45 dx=0.09 dz=0.47 giro=272 escala=0.70 sombra=no
+; atrezo shd_grass_02 10 46 dx=-0.22 dz=0.34 giro=261 escala=1.60 sombra=no
+; atrezo shd_clover_01 5 47 dx=-0.40 dz=-0.25 giro=331 escala=1.50 sombra=no
+; atrezo raices_musgo 9 45 dx=-0.01 dz=-0.16 giro=15 escala=0.70 sombra=no
+; atrezo shd_clover_01 11 42 dx=0.55 dz=-0.25 giro=216 escala=1.50 sombra=no
+; atrezo shd_fern_01 8 42 dx=0.31 dz=-0.03 giro=277 escala=0.80 sombra=no
+; atrezo raices_musgo 8 42 dx=-0.44 dz=-0.27 giro=207 escala=0.70 sombra=no
+; atrezo shd_clover_01 7 42 dx=0.48 dz=-0.34 giro=192 escala=1.50 sombra=no
+; atrezo shd_clover_01 7 42 dx=-0.05 dz=0.53 giro=72 escala=1.50 sombra=no
+; atrezo shd_clover_01 5 40 dx=-0.01 dz=0.20 giro=31 escala=1.50 sombra=no
+; atrezo raices_musgo 5 40 dx=0.41 dz=0.38 giro=248 escala=0.70 sombra=no
+; atrezo shd_clover_01 10 44 dx=-0.28 dz=-0.18 giro=345 escala=1.50 sombra=no
+; atrezo shd_fern_01 4 42 dx=0.38 dz=-0.08 giro=206 escala=0.80 sombra=no
+; atrezo shd_mossy_grass_01 4 47 dx=0.37 dz=-0.20 giro=165 escala=2.00 sombra=no
+; atrezo shd_grass_02 10 42 dx=0.58 dz=0.23 giro=147 escala=1.60 sombra=no
+; atrezo shd_clover_01 8 41 dx=0.55 dz=-0.19 giro=179 escala=1.50 sombra=no
+; atrezo shd_grass_02 10 41 dx=0.04 dz=-0.19 giro=308 escala=1.60 sombra=no
+; atrezo shd_grass_02 10 41 dx=-0.15 dz=0.11 giro=256 escala=1.60 sombra=no
+; atrezo shd_clover_01 8 46 dx=-0.10 dz=0.06 giro=294 escala=1.50 sombra=no
+; atrezo shd_grass_02 7 43 dx=-0.17 dz=-0.31 giro=12 escala=1.60 sombra=no
+; atrezo shd_grass_02 7 47 dx=-0.14 dz=-0.40 giro=81 escala=1.60 sombra=no
+; atrezo shd_grass_02 7 47 dx=-0.29 dz=-0.53 giro=163 escala=1.60 sombra=no
+; atrezo raices_musgo 6 43 dx=0.35 dz=0.05 giro=145 escala=0.70 sombra=no
+; atrezo shd_grass_02 4 41 dx=-0.16 dz=-0.55 giro=288 escala=1.60 sombra=no
+; atrezo shd_fern_01 6 42 dx=-0.18 dz=-0.27 giro=220 escala=0.80 sombra=no
+; atrezo shd_grass_02 4 46 dx=0.11 dz=0.39 giro=85 escala=1.60 sombra=no
+; atrezo shd_fern_01 4 43 dx=-0.03 dz=-0.37 giro=333 escala=0.80 sombra=no
+; atrezo shd_grass_02 7 46 dx=-0.07 dz=-0.52 giro=65 escala=1.60 sombra=no
+; atrezo shd_grass_02 7 46 dx=0.21 dz=0.58 giro=65 escala=1.60 sombra=no
+; atrezo shd_mossy_grass_01 11 45 dx=0.59 dz=-0.12 giro=136 escala=2.00 sombra=no
+; atrezo shd_grass_02 7 41 dx=-0.12 dz=0.11 giro=108 escala=1.60 sombra=no
+; atrezo shd_fern_01 9 41 dx=-0.33 dz=-0.28 giro=274 escala=0.80 sombra=no
+; atrezo shd_grass_02 4 44 dx=0.34 dz=-0.40 giro=259 escala=1.60 sombra=no
+; atrezo shd_clover_01 4 44 dx=-0.11 dz=-0.02 giro=190 escala=1.50 sombra=no
+; atrezo sh_farol_pared 8 37 dx=-0.43 dy=0.45 giro=-90
+; atrezo sh_cadena 4 38 dx=0.19 dz=-0.16 dy=0.75 giro=90 sombra=no
+; atrezo sh_cadena 4 38 dx=0.19 dz=0.16 dy=0.75 giro=90 sombra=no
+; atrezo sh_farol_pared 3 29 dx=0.43 dy=0.45 giro=90
+; atrezo lost_toolshelf 9 20 dx=-0.65 dz=0.23 giro=-87 escala=0.80 bloquea=si r=0.47 ancho=1.20
+; atrezo sh_cadena 4 19 dx=0.19 dz=-0.28 dy=0.90 giro=90 sombra=no
+; atrezo sh_cadena 4 19 dx=0.19 dy=1.02 giro=90 sombra=no
+; atrezo sh_cadena 4 19 dx=0.19 dz=0.28 dy=0.90 giro=90 sombra=no
+; atrezo sh_farol_pared 9 23 dx=-0.43 dy=0.45 giro=-90
+; atrezo lost_barrel_a 9 18 dx=-0.39 dz=-0.13 giro=-90 bloquea=si r=0.22 ancho=0.43
+; atrezo lost_box_a 9 25 dx=-0.44 dz=0.06 giro=-84 bloquea=si r=0.27 ancho=0.53
+; atrezo prov_bench 4 23 dx=0.35 dz=-0.08 giro=85 bloquea=si r=0.17 ancho=1.47
+; atrezo lost_box_c 4 20 dx=0.44 dz=-0.08 giro=94 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_barril 4 21 dx=0.42 dz=-0.15 giro=87 escala=0.42 bloquea=si r=0.25 ancho=0.50
+; atrezo sh_cadena 4 18 dx=0.19 dz=-0.28 dy=0.90 giro=90 sombra=no
+; atrezo sh_cadena 4 18 dx=0.19 dy=1.02 giro=90 sombra=no
+; atrezo sh_cadena 4 18 dx=0.19 dz=0.28 dy=0.90 giro=90 sombra=no
+; atrezo lost_toolshelf 4 24 dx=0.65 giro=93 escala=0.80 bloquea=si r=0.47 ancho=1.20
+; atrezo estandarte_trisquel 9 21 dx=-0.24 giro=-90
+; atrezo lost_barrel_a 4 22 dx=0.39 dz=-0.18 giro=84 bloquea=si r=0.22 ancho=0.43
+; atrezo lost_box_a 9 22 dx=-0.44 dz=-0.05 giro=-93 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_cadena 9 24 dx=-0.19 dz=-0.28 dy=0.90 giro=-90 sombra=no
+; atrezo sh_cadena 9 24 dx=-0.19 dy=1.02 giro=-90 sombra=no
+; atrezo sh_cadena 9 24 dx=-0.19 dz=0.28 dy=0.90 giro=-90 sombra=no
+; atrezo ss_rubble_01 7 20 giro=191 bloquea=si
+; atrezo ss_rubble_02 7 20 dx=-0.43 dz=-0.20 giro=311 sombra=no
+; atrezo ss_stone_02 7 20 dx=0.35 dz=-0.38 giro=221 sombra=no
+; atrezo ss_rubble_02 7 20 dx=0.28 dz=0.40 giro=206 sombra=no
+; atrezo ss_rubble_01 5 21 dx=0.03 dz=0.54 giro=110 sombra=no
+; atrezo ss_rubble_01 5 23 dx=-0.38 dz=-0.38 giro=243 sombra=no
+; atrezo hojas_caidas 8 24 dx=0.13 dz=-0.33 giro=179 sombra=no
+; atrezo hojas_caidas 8 24 dx=-0.33 dz=-0.56 giro=65 sombra=no
+; atrezo ss_stone_02 5 22 dx=-0.41 dz=-0.21 giro=318 sombra=no
+; atrezo lost_candle_a 5 22 dx=-0.22 dz=0.44 giro=264 sombra=no
+; atrezo lost_candle_a 6 22 dx=-0.01 dz=0.24 giro=269 sombra=no
+; atrezo shd_mossy_grass_01 7 25 dx=-0.43 dz=-0.45 giro=19 escala=2.00 sombra=no
+; atrezo hojas_caidas 8 20 dx=-0.37 dz=0.52 giro=334 sombra=no
+; atrezo shd_mossy_grass_01 8 20 dx=0.49 dz=-0.36 giro=269 escala=2.00 sombra=no
+; atrezo ss_rubble_01 8 23 dx=0.59 dz=-0.47 giro=89 sombra=no
+; atrezo lost_book_c 8 23 dx=-0.53 dz=-0.30 giro=104 sombra=no
+; atrezo hojas_caidas 6 23 dx=0.41 dz=-0.32 giro=234 sombra=no
+; atrezo hojas_caidas 7 24 dx=0.09 dz=0.02 giro=211 sombra=no
+; atrezo sh_farol_pared 8 16 dx=-0.43 dy=0.45 giro=-90
+; atrezo sh_cadena 8 15 dx=-0.19 dz=-0.16 dy=0.75 giro=-90 sombra=no
+; atrezo sh_cadena 8 15 dx=-0.19 dz=0.16 dy=0.75 giro=-90 sombra=no
+; atrezo estandarte_trisquel 4 16 dx=0.24 giro=90
+; atrezo lost_calca_symbol_c 5 15 dx=-1.00 dy=-0.30 giro=90 color=a03020
+; atrezo estandarte_trisquel 11 3 dx=-0.24 giro=-90
+; atrezo sh_farol_pared 11 6 dx=-0.43 dy=0.45 giro=-90
+; atrezo estandarte_trisquel 5 4 dx=0.24 giro=90
+; atrezo estandarte_trisquel 10 1 dz=0.24
+; atrezo sh_farol_pared 11 2 dx=-0.43 dy=0.45 giro=-90
+; atrezo estandarte_trisquel 5 2 dx=0.24 giro=90
+; atrezo estandarte_trisquel 6 1 dz=0.24
+; atrezo sh_farol_pared 5 5 dx=0.43 dy=0.45 giro=90
+; atrezo sh_arcon 5 3 dx=0.43 dz=-0.07 giro=88 escala=0.36 bloquea=si r=0.26 ancho=0.95
+; atrezo estandarte_trisquel 5 6 dx=0.24 giro=90
+; atrezo fe_chest01 11 4 dx=-0.36 dz=-0.22 giro=-95 bloquea=si r=0.19 ancho=0.55
+; atrezo estandarte_trisquel 8 1 dz=0.24
+; atrezo sh_farol_pared 7 1 dz=0.43 dy=0.45
+; atrezo lost_box_c 11 7 dx=-0.44 dz=0.06 giro=-85 bloquea=si r=0.27 ancho=0.53
+; atrezo sh_arcon 9 1 dx=-0.07 dz=0.43 giro=3 escala=0.36 bloquea=si r=0.26 ancho=0.95
+; atrezo lost_candle_a 8 7 dx=-0.51 dz=0.49 giro=261 sombra=no
+; atrezo fe_coin02 6 6 dx=-0.30 dz=-0.02 giro=343 sombra=no
+; atrezo fe_coin02 9 5 dx=0.21 dz=-0.03 giro=334 sombra=no
+; atrezo fe_coin02 9 5 dx=0.56 dz=-0.41 giro=66 sombra=no
+; atrezo fe_coin02 6 4 dx=-0.36 dz=-0.60 giro=212 sombra=no
+; atrezo lost_candle_c 6 4 dx=-0.26 dz=-0.35 giro=116 sombra=no
+; atrezo lost_candle_a 10 2 dx=0.40 dz=-0.26 giro=299 sombra=no
+; atrezo lost_candle_c 7 3 dx=0.51 dz=0.13 giro=318 sombra=no
+; atrezo lost_candle_c 7 6 dx=-0.22 dz=0.02 giro=118 sombra=no
+; atrezo fe_coin02 8 3 dx=0.21 dz=0.29 giro=179 sombra=no
+; atrezo fe_coin02 8 3 dx=-0.06 dz=-0.30 giro=237 sombra=no
+; atrezo sh_cadena 7 69 dx=0.19 dz=-0.16 dy=0.75 giro=90 sombra=no
+; atrezo sh_cadena 7 69 dx=0.19 dz=0.16 dy=0.75 giro=90 sombra=no
+; atrezo paja 9 69 dx=-0.42 dz=-0.18 giro=-92 escala=1.30 bloquea=si r=0.25 ancho=0.64
+; atrezo paja 9 69 dx=-0.42 dz=0.44 giro=-84 escala=1.30 sombra=no
+; atrezo sh_tinaja_a 7 70 dx=0.50 dz=-0.04 giro=87 escala=0.45 bloquea=si r=0.32 ancho=0.64
+; atrezo lost_calca_symbol_c 8 70 dx=1.00 dy=-0.30 giro=-90 color=a03020
+; atrezo sh_cuenco_d2 8 69 dx=0.58 dz=-0.26 giro=6 escala=0.30 sombra=no
+; atrezo paja 7 32 dx=-0.42 dz=-0.18 giro=-92 escala=1.30 bloquea=si r=0.25 ancho=0.64
+; atrezo paja 7 32 dx=-0.42 dz=0.44 giro=-84 escala=1.30 sombra=no
+; atrezo sh_cadena 7 33 dx=-0.19 dz=-0.16 dy=0.75 giro=-90 sombra=no
+; atrezo sh_cadena 7 33 dx=-0.19 dz=0.16 dy=0.75 giro=-90 sombra=no
+; atrezo lost_calca_symbol_b 6 33 dx=-1.00 dy=-0.30 giro=90 color=1a1a1a
+; atrezo calca_triquetra_muro 6 32 dx=-1.00 giro=90
+; atrezo lost_rope_a 6 32 dx=0.15 dz=-0.48 giro=130 sombra=no
+; atrezo lost_candle_a 6 32 dx=-0.20 dz=-0.31 giro=139 sombra=no
+; atrezo sh_cadena 7 10 dx=-0.19 dz=-0.16 dy=0.75 giro=-90 sombra=no
+; atrezo sh_cadena 7 10 dx=-0.19 dz=0.16 dy=0.75 giro=-90 sombra=no
+; atrezo paja 5 11 dx=0.42 dz=0.21 giro=92 escala=1.30 bloquea=si r=0.25 ancho=0.64
+; atrezo paja 5 11 dx=0.42 dz=0.83 giro=100 escala=1.30 sombra=no
+; atrezo lost_calca_symbol_c 6 11 dx=1.00 dy=-0.30 giro=-90 color=c08a2a
+; atrezo ss_stone_02 6 11 dx=-0.39 dz=0.07 giro=31 sombra=no

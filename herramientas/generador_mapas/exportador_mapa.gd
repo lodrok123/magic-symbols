@@ -176,6 +176,40 @@ static func texto_mapa(m: Dictionary) -> String:
 const BOQUETE_CASILLAS: int = 22
 const BOQUETE_RADIO: Vector2 = Vector2(0.5, 1.05)     ## radio (casillas), mínimo y máximo
 const BOQUETE_SEPARA: float = 3.2                      ## distancia mínima entre centros (casillas)
+## 7/12 · LUZ SOBRE EL OBJETIVO (parámetro `luz_objetivo`, encendido en los mapas nuevos). El sol de «mazmorra_techada» va hacia (−0,54, −0,79, −0,29)
+## y el techo queda 2,62 u sobre el suelo (ALTO_MURO 1,72 + TECHO_ALTO 0,9), así que el charco cae 0,79 casillas al oeste y 0,42 al norte del agujero:
+## el boquete se corre lo contrario. Medido con herramientas/sonda_sol_techo.gd; si cambia la luz o el techo, volver a medir.
+const BOQUETE_SOL_DESVIO: Vector2 = Vector2(0.79, 0.42)
+const BOQUETE_RADIO_OBJETIVO: float = 0.75
+## Lo que se alumbra en cada puzle, por orden: el premio y después lo que se acciona. El `mecanismo` (prensas, pinchos: lo que se esquiva) va el último.
+const OBJETIVO_TIPOS: Array[String] = ["cofre", "palanca", "pulsador", "placa", "nivel", "brasero", "mecanismo"]
+
+
+## Las casillas objetivo de los puzles del mapa (ver OBJETIVO_TIPOS), una por puzle. Las piezas de un puzle comparten el prefijo de su id
+## (`cat4_…`, `cats6_…`: la plantilla colocada en el mapa); las sueltas del generador (`fte_`, `vest_`…) no cuentan.
+static func objetivos_puzle(lineas: Array) -> Array:
+	var re := RegEx.create_from_string("^cats?\\d+$")
+	var por_puzle: Dictionary = {}          # prefijo -> [rango, casilla]
+	var orden: Array = []
+	for l in lineas:
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() < 5 or t[0] != "pieza" or not t[3].is_valid_int() or not t[4].is_valid_int():
+			continue
+		var pre: String = t[1].get_slice("_", 0)
+		var k: int = OBJETIVO_TIPOS.find(t[2])
+		if k < 0 or re.search(pre) == null:
+			continue
+		if not por_puzle.has(pre):
+			orden.append(pre)
+			por_puzle[pre] = [k, Vector2i(t[3].to_int(), t[4].to_int())]
+		elif k < int((por_puzle[pre] as Array)[0]):
+			por_puzle[pre] = [k, Vector2i(t[3].to_int(), t[4].to_int())]
+	var res: Array = []
+	for pre in orden:
+		res.append((por_puzle[pre] as Array)[1])
+	return res
+
+
 static func lleva_techo(p: Dictionary) -> bool:
 	return String(p.get("estilo", "")) == "ruinas" and bool(p.get("ruinas_interior", true)) and bool(p.get("techo_ruinas", true))
 
@@ -208,6 +242,13 @@ static func lineas_techo(m: Dictionary) -> PackedStringArray:
 	rng.seed = hash(["techo", int(p.get("semilla", 0))])
 	var quiero: int = maxi(1, suelo.size() / BOQUETE_CASILLAS)
 	var puestos: Array = []
+	# 7/12 (tarjeta «la luz marca el objetivo del puzle»): con `luz_objetivo`, primero un boquete cuyo charco de sol cae sobre el objetivo de cada sala de
+	# puzle; después, los de siempre, separados de estos. Sin el parámetro (los mapas que ya existen) no cambia nada.
+	if bool(p.get("luz_objetivo", false)):
+		for o in objetivos_puzle(m["lineas"]):
+			var b := Vector2(o.x, o.y) + BOQUETE_SOL_DESVIO
+			puestos.append(Vector3(b.x, b.y, BOQUETE_RADIO_OBJETIVO))
+		quiero += puestos.size()
 	var intentos: int = 0
 	while puestos.size() < quiero and intentos < quiero * 40:
 		intentos += 1

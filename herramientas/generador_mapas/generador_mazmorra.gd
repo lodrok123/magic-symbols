@@ -3699,6 +3699,7 @@ func _vestir_ruinas() -> void:
 			mejor_area = r.get_area()
 			patio_id = int(s["id"])
 	var en_sala: Dictionary = {}
+	_vest_faroles_acceso()          # 7/12: con `luz_objetivo`, un farol con luz junto a cada puerta (antes que los colgados de las salas)
 	for s in vivas:
 		var tema: String = _tema_vestido(s, patio_id, semilla)
 		dado.seed = _h("vestido %d sala %d" % [semilla, int(s["id"])])
@@ -3943,6 +3944,46 @@ func _vest_franja(id: String, wc: Vector2i, lado: Vector2i, dado: RandomNumberGe
 const VEST_LUZ_CADA: int = 2
 const VEST_LUZ_TOPE: int = 14
 var _vest_faroles: int = 0
+var _vest_luz_acceso: bool = false      ## 7/12: el farol que se cuelga ahora es de acceso (`_vest_faroles_acceso`): da luz siempre (hasta el tope)
+var _vest_luces: int = 0
+
+
+## 7/12 (tarjeta «la luz marca el objetivo del puzle y los faroles los accesos»), con `luz_objetivo`: un farol CON LUZ en el muro de cada puerta,
+## a dos casillas de ella por un lado (la casilla de al lado es el poste del marco), en un tramo recto y alto; los demás faroles del vestido, sin luz.
+## Hasta VEST_LUZ_TOPE luces por mapa. No gasta el dado (el orden es fijo: este, oeste, norte, sur).
+func _vest_faroles_acceso() -> void:
+	_vest_luces = 0
+	if not bool(p.get("luz_objetivo", false)):
+		return
+	for pu in puertas:
+		if _vest_luces >= VEST_LUZ_TOPE:
+			return
+		var c: Vector2i = pu["c"]
+		var horiz: bool = _tipo(c + Vector2i(1, 0)) == MURO and _tipo(c + Vector2i(-1, 0)) == MURO
+		var vert: bool = _tipo(c + Vector2i(0, 1)) == MURO and _tipo(c + Vector2i(0, -1)) == MURO
+		if horiz == vert:
+			continue                                       # ni muro este-oeste ni norte-sur claro: esquina o boca abierta
+		var a: Vector2i = Vector2i(1, 0) if horiz else Vector2i(0, 1)
+		var lados: Array = [Vector2i(0, 1)] if horiz else [Vector2i(1, 0), Vector2i(-1, 0)]      # el muro que mira a la cámara (lado norte) no lleva nada
+		var puesto: bool = false
+		for sentido in [1, -1]:
+			if puesto:
+				break
+			var wc: Vector2i = c + a * (2 * sentido)
+			if _tipo(wc) != MURO or _tipo(wc + a) != MURO or _vest_usadas.has(wc) or not _dentro(wc):
+				continue
+			for lado in lados:
+				var ld: Vector2i = lado
+				if _tipo(wc + ld) != SUELO or (ld == Vector2i(0, 1) and _tipo(wc + Vector2i(0, -1)) != MURO):
+					continue                                   # delante, suelo; y si es un muro norte, que sea alto (con muro detrás)
+				_vest_luz_acceso = true
+				_vest_colgado("farol", wc, ld, null)
+				_vest_luz_acceso = false
+				_vest_usadas[wc] = true
+				puesto = true
+				break
+
+
 ## Lo que cuelga del muro alto de `wc` (o una pintada en la casilla de suelo de delante).
 func _vest_colgado(que: String, wc: Vector2i, lado: Vector2i, dado: RandomNumberGenerator) -> void:
 	var a: Vector2i = Vector2i(absi(lado.y), absi(lado.x))
@@ -3957,7 +3998,12 @@ func _vest_colgado(que: String, wc: Vector2i, lado: Vector2i, dado: RandomNumber
 	var cg: Array = VESTIDO_COLGADOS[que]
 	# 7/12 (propuesta 6): uno de cada `VEST_LUZ_CADA` faroles da luz de verdad (`luz=si`: una OmniLight sin sombra en la maqueta), hasta `VEST_LUZ_TOPE` por mapa
 	var luz: String = ""
-	if que == "farol":
+	if que == "farol" and bool(p.get("luz_objetivo", false)):
+		# 7/12: con `luz_objetivo` solo dan luz los faroles de acceso (`_vest_faroles_acceso`), hasta el tope
+		if _vest_luz_acceso and _vest_luces < VEST_LUZ_TOPE:
+			_vest_luces += 1
+			luz = " luz=si"
+	elif que == "farol":
 		_vest_faroles += 1
 		if _vest_faroles % VEST_LUZ_CADA == 1 and (_vest_faroles - 1) / VEST_LUZ_CADA < VEST_LUZ_TOPE:
 			luz = " luz=si"
@@ -4035,7 +4081,7 @@ static func bioma_con_tabla(par: Dictionary, tabla: Dictionary) -> String:
 static func extras_mapa_nuevo() -> Dictionary:
 	# 7/12: `vestido` (el atrezo de las ruinas, `_vestir_ruinas`): solo actúa con estilo «ruinas»
 	return {"v": 2, "recolectables": 3.0, "fuentes_reactivas": 1.0, "jarrones_zona": true, "cofres_variados": true, "enemigos_bioma": true, "ventaja_escenario": true,
-		"vestido": 1.0}
+		"vestido": 1.0, "luz_objetivo": true}      # 7/12: el sol sobre el objetivo de cada puzle y faroles con luz en las puertas (ruinas con techo)
 
 
 ## 5/12 (regla R1 de Pablo): ¿lleva el mapa la ventaja de escenario de relleno? Parámetro `ventaja_escenario` (encendido de serie solo en los mapas NUEVOS, `extras_mapa_nuevo`; los
