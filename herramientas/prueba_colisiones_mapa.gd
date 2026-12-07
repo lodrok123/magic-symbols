@@ -293,6 +293,8 @@ func _rellenar(cub: Dictionary) -> Dictionary:
 
 ## 0 = se puede estar; 1 = choca con una FORMA (casilla parcial); 2 = casilla bloqueada ENTERA. Lo mismo que decide Jugador3D._puede_estar.
 func _choca(p: Vector3, c: Vector2i) -> int:
+	if Terreno3D.choca_jamba(p):
+		return 1                       # 7/12 (MS-174 A): las jambas de la puerta del pack, como en Jugador3D._puede_estar
 	if Terreno3D.es_parcial(c, true):
 		return 1 if Terreno3D.choca_huella(c, p) else 0
 	return 2 if Terreno3D.bloqueada(c) else 0

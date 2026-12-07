@@ -1028,6 +1028,24 @@ static func cabe(celdas: Array, nivel_desde: int, alto: int = 1, sobre_agua: boo
 ## Los hechizos y los goblins siguen usando la casilla entera.
 static var huellas: Dictionary = {}        ## Vector2i -> Array de Vector3(x, z, radio)
 const MARGEN_HUELLA: float = 0.3
+## 7/12/2026 (Pablo, MS-174 A): las JAMBAS de las puertas del pack en casillas LIBRES (la puerta `g` de las ruinas). Mismo formato que `huellas`, pero en una
+## casilla que no está bloqueada: solo la jugadora choca con ellas (`choca_jamba`); enemigos, rutas, agua y hechizos ven la casilla libre, como antes.
+## Las pone el mundo en `huellas_muros` (PruebaTest2, con `ruinas_completas`); `calcular_huellas` las borra.
+static var jambas: Dictionary = {}         ## Vector2i -> Array de Vector3(x, z, radio)
+
+
+## ¿Toca el punto `p` (centro de la jugadora) una jamba de su casilla?
+static func choca_jamba(p: Vector3) -> bool:
+	if jambas.is_empty():
+		return false
+	var lista: Variant = jambas.get(celda_de(p))
+	if lista == null:
+		return false
+	for h in (lista as Array):
+		var hv: Vector3 = h
+		if Vector2(p.x - hv.x, p.z - hv.y).length() <= hv.z + MARGEN_HUELLA:
+			return true
+	return false
 
 
 ## ---- Realces: lo bajo que se SUBE (4/11, Pablo: «que puedas pasar por rocas o pequeñas elevaciones, como los troncos») ----
@@ -1100,6 +1118,7 @@ static func realce_en(p: Vector3) -> float:
 
 static func calcular_huellas(p_mundo: Node3D) -> int:
 	huellas.clear()
+	jambas.clear()
 	realces.clear()
 	var lotes: Variant = p_mundo.get("_lotes")
 	if not (lotes is Dictionary) or (lotes as Dictionary).is_empty():

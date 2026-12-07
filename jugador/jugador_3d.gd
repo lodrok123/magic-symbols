@@ -1817,6 +1817,8 @@ func _puede_estar(p: Vector3) -> bool:
 		return false
 	if TroncoEstanque3D.bloquea_a(p, position.y) and not TroncoEstanque3D.bloquea_a(position, position.y):
 		return false                       # 22/10: el tronco del estanque (aún en el fondo del cauce) no se atraviesa
+	if Terreno3D.choca_jamba(p) and not Terreno3D.choca_jamba(position):
+		return false                       # 7/12 (MS-174 A): las jambas de la puerta del pack no se atraviesan (si ya estaba dentro, puede salir)
 	var c: Vector2i = Terreno3D.celda_de(p)
 	var actual: Vector2i = Terreno3D.celda_de(position)
 	var parcial: bool = Terreno3D.es_parcial(c, true)      # 12/11: también el contorno del modelo de los objetos (rompibles, barriles, bloques…), no su casilla entera

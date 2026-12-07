@@ -5061,6 +5061,14 @@ func huellas_muros() -> int:
 				Terreno3D.huellas[c] = []
 			(Terreno3D.huellas[c] as Array).append_array(lista)
 			n += 1
+	# 7/12 (Pablo, MS-174 A): las jambas del marco de cada puerta del pack se cierran al paso (solo la jugadora; ver RuinasCompletas.jambas_puerta).
+	if _ruinas_completas_activas():
+		for y in range(_lado):
+			for x in range(_mapa[y].length()):
+				var cp := Vector2i(x, y)
+				var js: Array = RuinasCompletas.jambas_puerta(self, cp, S, r)
+				if not js.is_empty():
+					Terreno3D.jambas[cp] = js
 	return n
 
 

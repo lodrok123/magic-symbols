@@ -453,26 +453,55 @@ static func _pilar_en_union(m: Node, a: Vector2i, b: Vector2i, eje: int, S: floa
 ## EL HUECO Y LA CASILLA (Pablo: «¿por qué no alargas el muro o solapas el muro para cubrir el hueco faltante?»): el hueco de la pieza mide media casilla
 ## (1,15 u) y la puerta del mapa una entera, que se pisa de lado a lado. Primero se alargó el tramo 1,6 veces; Pablo fijó después la regla «los assets no
 ## los deformes o aplanes; mételos en el suelo o recórtalos», así que va A SU TAMAÑO: queda una jamba de 0,575 u a cada lado DENTRO de la casilla, que la
-## jugadora atraviesa si pasa pegada al borde. PENDIENTE de decidir: cerrar esas jambas al paso (`Terreno3D.bloquear_contorno`) o puertas de dos casillas.
+## jugadora atravesaba si pasaba pegada al borde. 7/12 (Pablo, MS-174, opción A): las jambas se cierran al paso (`jambas_puerta`, solo para la jugadora).
 ## Donde el mapa ya pone una pieza de puzle en la puerta (una reja, una puerta con llave, un cerrojo) no se monta: esa pieza trae su propio marco.
 const PUERTA_HUECO: float = 1.05           ## u: ancho interior del marco del pack (sin alargar)
 const PUERTA_ALTO_HUECO: float = 1.42      ## u: alto interior del marco
 const HOJA_CAJA: Vector3 = Vector3(0.64, 1.56, 0.12)      ## la hoja de madera del pack (ancho, alto, grueso)
 const HOJAS_CADA: int = 2                  ## 1 de cada n puertas conserva sus hojas de madera (abiertas)
+## La orientación (0 = muro este-oeste, 1 = norte-sur) de la puerta del pack que `_puertas` monta en `c`, o -1 si ahí no va ninguna. La usan también las
+## JAMBAS al paso (`jambas_puerta`), así que las dos cosas salen siempre en las mismas casillas.
+static func puerta_montada(m: Node, c: Vector2i) -> int:
+	m._contrafuerte_ss(Vector2i(-1, -1))          # lee las piezas del mapa una vez (`_celdas_pieza_ss`)
+	var o: int = orientacion_puerta(m, c)
+	if o < 0 or (m._celdas_pieza_ss as Dictionary).has(c):
+		return -1
+	var d: Vector2i = Vector2i(1, 0) if o == 0 else Vector2i(0, 1)
+	if not (_vestida(m, c + d) and _vestida(m, c - d)):
+		return -1
+	if m._contrafuerte_ss(c + d) != Vector2i.ZERO or m._contrafuerte_ss(c - d) != Vector2i.ZERO:
+		return -1
+	return o
+
+
+## 7/12/2026 (Pablo, MS-174, opción A: «se cierran al paso»): las dos jambas del marco de cada puerta montada, como círculos en planta (x, z, radio) a lo
+## largo del muro, desde el canto del hueco (PUERTA_HUECO / 2) hasta el borde de la casilla. Solo para la JUGADORA (`Terreno3D.jambas`, que mira
+## `Jugador3D._puede_estar`): la casilla de la puerta sigue libre para enemigos, rutas, agua y hechizos, como antes. `r` = medio grueso del muro.
+## Con MARGEN_HUELLA (0,3) el centro de la jugadora pasa por |x| < 0,225 y su cuerpo (radio 0,25) cabe justo en el hueco de 1,05 u.
+static func jambas_puerta(m: Node, c: Vector2i, S: float, r: float) -> Array:
+	var o: int = puerta_montada(m, c)
+	if o < 0:
+		return []
+	var eje := Vector2(1.0, 0.0) if o == 0 else Vector2(0.0, 1.0)
+	var centro := Vector2((float(c.x) + 0.5) * S, (float(c.y) + 0.5) * S)
+	var res: Array = []
+	for lado_j in [-1.0, 1.0]:
+		var k: float = PUERTA_HUECO * 0.5 + r
+		while k <= S * 0.5 + 0.001:
+			var q: Vector2 = centro + eje * (float(lado_j) * k)
+			res.append(Vector3(q.x, q.y, r))
+			k += 0.23
+	return res
+
+
 static func _puertas(m: Node, S: float, y: float, cuentas: Dictionary) -> void:
 	var lado: int = int(m._lado)
 	var sal: int = 6100 + posmod(int(m.semilla_decorado), 997)
-	m._contrafuerte_ss(Vector2i(-1, -1))          # lee las piezas del mapa una vez (`_celdas_pieza_ss`)
 	for cz in range(lado):
 		for cx in range(lado):
 			var c := Vector2i(cx, cz)
-			var o: int = orientacion_puerta(m, c)
-			if o < 0 or (m._celdas_pieza_ss as Dictionary).has(c):
-				continue
-			var d: Vector2i = Vector2i(1, 0) if o == 0 else Vector2i(0, 1)
-			if not (_vestida(m, c + d) and _vestida(m, c - d)):
-				continue
-			if m._contrafuerte_ss(c + d) != Vector2i.ZERO or m._contrafuerte_ss(c - d) != Vector2i.ZERO:
+			var o: int = puerta_montada(m, c)
+			if o < 0:
 				continue
 			var h: int = m._hash(c.x, c.y, sal + 60)
 			var giro: float = 0.0 if o == 0 else PI * 0.5
