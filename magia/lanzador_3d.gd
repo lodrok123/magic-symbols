@@ -972,6 +972,10 @@ static func receta_de_ficha(ficha: Dictionary, rune: RuneData, tinta_: Tinta = n
 		hechizo.con({"en_punto": false})
 	if hechizo != null and tinta_ != null and rune != null:
 		hechizo.dano *= tinta_.mult_dano(Objetos.elemento_de(rune))
+	# 7/12/2026 (Pablo, D02): fuego o agua sin ningún glifo = TOQUE BÁSICO (casilla de delante, tinta `Dano.TINTA_TOQUE`). Se marca AQUÍ, donde se monta la página, para que el cobro, el libro y la
+	# previsión lean el mismo hechizo. Las recetas montadas a mano (laboratorios, `prueba_filtro_demo`) no pasan por aquí y siguen siendo el volumen pequeño en la mano.
+	if hechizo != null and rune != null and Hechizo.es_toque_de(Objetos.elemento_de(rune), glifos.size()):
+		hechizo.como_toque()
 	return {"receta": receta, "rune": rune, "calidad": calidad, "glifos": glifos, "hechizo": hechizo}      # `rune`: la runa con que se construyó (el derivado, si lo hay)
 
 
@@ -1015,6 +1019,8 @@ static func avisos_de(hechizo: Hechizo, rune: RuneData, ignorados: PackedStringA
 ## Lo que el libro cuenta como información (no es un aviso, no impide nada): de dónde nace el hechizo.
 static func notas_de(hechizo: Hechizo) -> Array[String]:
 	var salida: Array[String] = []
+	if hechizo != null and hechizo.toque:
+		salida.append("Toque: actúa en la casilla de delante")      # 7/12/2026 (Pablo, D02)
 	if hechizo != null and hechizo.en_punto:
 		salida.append("Nace donde apuntas")
 	if hechizo != null and hechizo.suelo:
@@ -1088,7 +1094,9 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 		return false
 	if String(pareja["estado"]) == CombosSellos.REACCION:
 		element_data = pareja["rune"]
-	if componentes.is_empty() and Objetos.elemento_de(element_data) != "tierra":
+	# 7/12/2026 (Pablo, D02): fuego o agua SIN glifos ya no se rechazan: salen como TOQUE BÁSICO (`Hechizo.como_toque`, en `receta_de_ficha`). La tierra sola tenía lo suyo (la losa); los demás elementos
+	# (y una reacción de dos sellos, p. ej. magma) siguen pidiendo algún glifo, como antes.
+	if componentes.is_empty() and Objetos.elemento_de(element_data) != "tierra" and not Hechizo.es_toque_de(Objetos.elemento_de(element_data), 0):
 		_negar(indice, "A la página %d le falta algún glifo" % (indice + 1))      # 7/12 (gamefeel tanda 2): antes mudo
 		return false
 	if cooldown_left[indice] > 0.0:
@@ -1615,7 +1623,14 @@ func lanzar_ahora(datos: Dictionary, origen: Vector3, dir: Vector3, con_conjuro:
 		datos["carga_en_mano"] = carga
 		tiempos = [tiempos[0], tiempos[1], float(tiempos[2]) + carga]
 	if con_conjuro and conjuro_activo and is_inside_tree():
-		_mostrar_prevision_casteo(_con_cambios(hechizo_de(datos)), origen, dir, true, true)
+		var h_prev: Hechizo = _con_cambios(hechizo_de(datos))
+		var origen_prev: Vector3 = origen
+		var dir_prev: Vector3 = dir
+		if h_prev != null and h_prev.toque:      # 7/12/2026 (Pablo, D02): el toque se prepara sobre su casilla
+			var del_toque: Dictionary = ajustar_toque(h_prev, origen, dir)
+			origen_prev = del_toque["centro"]
+			dir_prev = del_toque["dir"]
+		_mostrar_prevision_casteo(h_prev, origen_prev, dir_prev, true, true)
 	if con_conjuro and conjuro_activo and is_inside_tree() and not _cast_point.is_empty() and conjuro_escala > 0.0:
 		_conjurar_punto(datos, origen, dir)       # el clip manda: el hechizo nace en el `instante` del cast point
 	elif con_conjuro and conjuro_activo and is_inside_tree() and (float(tiempos[0]) + float(tiempos[1]) + float(tiempos[2])) > 0.0:
@@ -2103,8 +2118,17 @@ func _pintar_previsualizacion(origen: Vector3, dir: Vector3) -> void:
 				cs.append(p_s["c"])
 		else:
 			cs = [GlifoSuelo.celda_base(self, hechizo, origen, dir)]      # 6/12: tierra + suelo sin flecha va a la casilla de delante
+	# 7/12/2026 (Pablo, D02): el TOQUE BÁSICO actúa en la casilla de delante: es la que se pinta (la previsión de reacciones ya sale de `HechizoVivo.prever`, que lo ajusta por dentro).
+	var del_toque: Dictionary = ajustar_toque(hechizo, origen, dir)
+	if hechizo != null and hechizo.toque and motivo == "":
+		cs = [del_toque["celda"]]
 	var no_vale: bool = not valido or motivo != ""
-	_mostrar_prevision_casteo(_con_cambios(hechizo_de(_preparado)), origen, dir, not no_vale)
+	var origen_prev: Vector3 = origen
+	var dir_prev: Vector3 = dir
+	if hechizo != null and hechizo.toque:
+		origen_prev = del_toque["centro"]
+		dir_prev = del_toque["dir"]
+	_mostrar_prevision_casteo(_con_cambios(hechizo_de(_preparado)), origen_prev, dir_prev, not no_vale)
 	while _prev_casillas.size() < cs.size():
 		var mi := MeshInstance3D.new()
 		var caja := BoxMesh.new()
@@ -2974,6 +2998,49 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 	if h.es_plataforma_tierra():
 		return _rechazo_anclaje_tierra(c)
 	return puede_construir_en(c, h.niveles, rune.deja == "helado")
+
+
+## 7/12/2026 (Pablo, D02) · TOQUE BÁSICO: la casilla donde actúa. La de DELANTE de la jugadora según el eje dominante de lo apuntado (el mismo criterio que `GlifoSuelo.celda_base` y el tramo de tierra:
+## `GlifoSuelo.paso_de`); si delante se sale del mapa, es vacío o hay una pared (una casilla bloqueada en la que no hay nada que reaccione), se queda en la de la jugadora (`origen`).
+## Un objeto que reacciona (seto, brasero, cuerda, enemigo, hielo, agua) NO cuenta como pared aunque bloquee la casilla: el toque está hecho justo para eso.
+func celda_de_toque(origen: Vector3, dir: Vector3) -> Vector2i:
+	var pies: Vector2i = celda_de(origen)
+	if Vector2(dir.x, dir.z).length() < 0.001:
+		return pies
+	var c: Vector2i = pies + GlifoSuelo.paso_de(dir)
+	if not en_mapa(c) or Terreno3D.es_vacio(c):
+		return pies
+	if bloqueada(c) and not _hay_algo_que_reacciona_en(c):
+		return pies
+	return c
+
+
+## ¿Hay en la casilla `c` algo con lo que el fuego o el agua hagan algo (reactivos, lo que arde, enemigos, lo que toca agua, hielo o agua)? Solo se pregunta para no tomar por pared el sitio de un objeto.
+func _hay_algo_que_reacciona_en(c: Vector2i) -> bool:
+	if es_agua(c) or Terreno3D.hielo_fisico(c):
+		return true
+	if not is_inside_tree():
+		return false
+	for grupo in ["reactivo3d", Reactivo3D.GRUPO_ARDE, "combate3d", HechizoVivo.GRUPO_TOCA_AGUA]:
+		for n in get_tree().get_nodes_in_group(grupo):
+			if is_instance_valid(n) and n is Node3D and celda_de((n as Node3D).global_position) == c:
+				return true
+	return false
+
+
+## 7/12/2026 (Pablo, D02) · TOQUE BÁSICO: de dónde y hacia dónde sale un hechizo `toque`. Devuelve {origen, dir, celda, centro}: `celda` es la de `celda_de_toque`, `centro` el centro de esa casilla,
+## `dir` el eje de la casilla (cuatro direcciones, sin diagonales) y `origen` el punto del que hay que partir para que el volumen del toque (que se adelanta `GeometriaV2.adelanto` casillas, como todo
+## volumen quieto) quede CENTRADO en la casilla: así cubre la casilla entera y no toca la de al lado. Un hechizo que no es toque sale tal cual (`celda` = la del origen). Lo llaman `HechizoVivo.crear`
+## y `HechizoVivo.prever` (una sola vez cada uno: el resultado NO se vuelve a ajustar) y la previsión del indicador.
+func ajustar_toque(h: Hechizo, origen: Vector3, dir: Vector3) -> Dictionary:
+	if h == null or not h.toque:
+		return {"origen": origen, "dir": dir, "celda": celda_de(origen), "centro": origen}
+	var c: Vector2i = celda_de_toque(origen, dir)
+	var eje: Vector2i = GlifoSuelo.paso_de(dir)
+	var d3 := Vector3(float(eje.x), 0.0, float(eje.y))
+	var centro: Vector3 = centro_de(c, origen.y)
+	var adelanto_u: float = GeometriaV2.adelanto(h.geo()) * Terreno3D.casilla
+	return {"origen": centro - d3 * adelanto_u, "dir": d3, "celda": c, "centro": centro}
 
 
 func _rechazo_anclaje_tierra(c: Vector2i) -> String:

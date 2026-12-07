@@ -39,9 +39,10 @@ func _initialize() -> void:
 				_l.place_sigil(glifo)
 			_l.cooldown_left[0] = 0.0
 			_l.tinta.actual = Tinta.MAXIMA_INICIAL
-			var esperado: bool = not combo.is_empty() or elemento == "tierra"
+			# 7/12/2026 (Pablo, D02): fuego y agua sin glifos se admiten como TOQUE BÁSICO (antes el libro los rechazaba); el resto de sellos sin glifos seguiría rechazado (hoy la demo solo tiene fuego, agua y tierra).
+			var esperado: bool = not combo.is_empty() or elemento == "tierra" or Hechizo.es_toque_de(elemento, 0)
 			var preparada: bool = _l._preparar_pagina(0)
-			verificar_filtro(preparada == esperado, "la página se admite salvo fuego/agua sin glifos: " + _l.feedback_text, id)
+			verificar_filtro(preparada == esperado, "la página se admite (con glifos, como losa de tierra o como toque de fuego/agua): " + _l.feedback_text, id)
 			verificar_filtro(_l.tinta.actual == Tinta.MAXIMA_INICIAL and _l.cooldown_left[0] == 0.0, "preparar no cobra ni activa recarga", id)
 			verificar_filtro(not _l.modo_lanzar and is_equal_approx(Engine.time_scale, 1.0), "preparar no apunta ni altera el tiempo", id)
 			if preparada:

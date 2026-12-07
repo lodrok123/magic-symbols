@@ -115,7 +115,8 @@ func _escenario() -> void:
 	_ok("4 se barrieron todas las combinaciones", cuantas == recetas.size() * ELEMENTOS.size(), "%d" % cuantas)
 	_ok("5 ninguna receta falla (cada una sale o se rechaza con un aviso conocido)", falladas == 0, "%d falladas" % falladas)
 	# DIARIO 453: la página de TIERRA sin glifos ya no se rechaza: levanta el escalón de tierra (`Lanzador3D._preparar_pagina`, prueba_plataforma_tierra). Las otras cinco, sí.
-	_ok("5b las páginas vacías son rechazadas por «sin glifos» (una por elemento salvo la tierra, que levanta su escalón)", int(rechazos[R_VACIA]) == ELEMENTOS.size() - 1, str(rechazos[R_VACIA]))
+	# 7/12/2026 (Pablo, D02): fuego y agua sin glifos tampoco se rechazan: son el TOQUE BÁSICO (casilla de delante, 4 de tinta). Solo los demás elementos siguen pidiendo glifo.
+	_ok("5b las páginas vacías son rechazadas por «sin glifos» (una por elemento salvo la tierra, que levanta su escalón, y el fuego y el agua, que son un toque)", int(rechazos[R_VACIA]) == ELEMENTOS.size() - 3, str(rechazos[R_VACIA]))
 	_ok("5c con la tinta llena ninguna receta se rechaza por tinta", int(rechazos[R_TINTA]) == 0, "%d (114 de las 990 cuestan la barra entera: debería alcanzar)" % int(rechazos[R_TINTA]))
 	_ok("5d salieron todas las demás (990 − vacías − altura − sin cabida)", salen + int(rechazos[R_VACIA]) + int(rechazos[R_ALTURA]) + int(rechazos[R_TINTA]) + int(rechazos[R_NO_CABE]) + falladas == cuantas)
 	if int(rechazos[R_NO_CABE]) > 0:

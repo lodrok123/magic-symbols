@@ -236,6 +236,12 @@ signal rebotado(pos: Vector3, normal: Vector3)
 ## `copia` (24/10): qué proyectil de los `copias` del hechizo es éste. El que llama pasa 0 y `crear` lanza los demás (hermanos con el mismo linaje); solo el hechizo lanzado (profundidad 0)
 ## se multiplica, un hijo de `crear_hijo` no (ya lleva su propio abanico). `casillas` del devuelto suma las de todos los hermanos.
 static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lanzador3D, linaje_: Linaje = null, ya_golpeados: Dictionary = {}, a_mano: bool = false, copia: int = 0) -> HechizoVivo:
+	# 7/12/2026 (Pablo, D02): TOQUE BÁSICO: el hechizo nace en la casilla de delante de quien lo lanza (`Lanzador3D.ajustar_toque`), centrado en ella. Solo el lanzado (profundidad 0, copia 0): lo que ya
+	# llega ajustado (un hermano, un hijo) no se vuelve a mover.
+	if hechizo != null and hechizo.toque and hechizo.profundidad == 0 and copia == 0 and lanzador != null:
+		var del_toque: Dictionary = lanzador.ajustar_toque(hechizo, origen, dir)
+		origen = del_toque["origen"]
+		dir = del_toque["dir"]
 	var nuevo: HechizoVivo = preparar(hechizo, lanzador)
 	nuevo.linaje = linaje_ if linaje_ != null else Linaje.new()
 	nuevo.linaje.vivos += 1
@@ -340,6 +346,10 @@ static func prever(hechizo: Hechizo, lanzador: Lanzador3D, origen: Vector3, dir:
 	var res: Dictionary = {"golpes": [], "suelo": [], "fines": [], "causas": [], "rebotes": 0, "caminos": [], "volumenes": [], "cruces": []}     # B5: cruces = lo que haría el proyectil al pasar por zonas de otro hechizo · caminos (28/10, apuntado): los puntos del vuelo de cada copia, para dibujarlo
 	if hechizo == null or lanzador == null or lanzador.mundo == null or not lanzador.is_inside_tree():
 		return res
+	if hechizo.toque and hechizo.profundidad == 0:
+		var del_toque: Dictionary = lanzador.ajustar_toque(hechizo, origen, dir)      # 7/12/2026 (Pablo, D02): se prevé donde nacerá (la casilla de delante), igual que `crear`
+		origen = del_toque["origen"]
+		dir = del_toque["dir"]
 	var copias: int = copias_de_proyectil(hechizo)
 	for i in range(copias if hechizo.proyectil else 1):
 		var v := HechizoVivo.new()
@@ -1406,6 +1416,8 @@ func _materia_liquido(ctx: Dictionary) -> int:
 	if libres.is_empty():
 		return 0
 	var volumen: float = Sigils.volumen_agua_v2(ctx["g"])
+	if h.toque:
+		volumen = Sigils.VOLUMEN_AGUA_BASE_V2      # 7/12/2026 (Pablo, D02): el toque de agua echa la cantidad base de siempre (la de la esfera sin glifos), aunque su volumen dibujado cubra la casilla
 	if lanz != null and h.solidez > 0.0 and h.glifos_linea() > 0 and not h.viaja:
 		volumen = minf(volumen, lanz.limite_agua_muro)
 	var total: float = volumen * pow(Terreno3D.casilla, 3.0) * float(ctx.get("fraccion", 1.0)) * FACTOR_AGUA_HECHIZO   # R3: copias y tandas reparten el volumen

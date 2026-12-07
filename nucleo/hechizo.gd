@@ -382,6 +382,32 @@ var n_glifos_dano: int = 0             ## H3: glifos OFENSIVOS (los que tienen `
 var nivel_dano: int = 0                ## H3: Dano.LIGERA / MEDIA / ALTA según `n_glifos_dano` (cortes 1-2 · 3-4 · 5-6)
 var recarga: float = 0.0
 
+## 7/12/2026 (Pablo, D02): TOQUE BÁSICO. Un sello de fuego o de agua SIN ningún glifo no se rechaza: se lanza como un toque que actúa en la casilla de DELANTE de la jugadora (hacia donde
+## apunta; si delante hay pared o se sale del mapa, en la suya) y cubre esa casilla entera. Es el hechizo de siempre (la misma materia, los mismos golpes y reacciones del mundo: el fuego prende y
+## quema, el agua apaga y moja); lo único propio es el tamaño (`TOQUE_SEMIEJE_CAS`), la tinta (`Dano.TINTA_TOQUE`) y DÓNDE nace (`Lanzador3D.ajustar_toque`). La tierra sola ya tenía lo suyo (la losa).
+const TOQUE_ELEMENTOS: PackedStringArray = ["fuego", "agua"]
+const TOQUE_SEMIEJE_CAS: float = 0.5       ## semieje del toque en casillas: una esfera de una casilla de diámetro (cubre la casilla entera y no alcanza el centro de las vecinas)
+var toque: bool = false                    ## ¿es un toque básico? Lo marca `como_toque`; se copia con `copiar`
+
+
+## ¿Un hechizo de este elemento y con `n_glifos` glifos dibujados es un toque básico? Lo preguntan el libro, el lanzador y las pruebas: un solo criterio.
+static func es_toque_de(elemento: String, n_glifos: int) -> bool:
+	return n_glifos <= 0 and TOQUE_ELEMENTOS.has(elemento)
+
+
+## Convierte este hechizo (el de un sello sin glifos) en un toque básico: marca `toque`, lo agranda a `TOQUE_SEMIEJE_CAS` y fija su tinta en `Dano.TINTA_TOQUE`. Devuelve self.
+## `_derivar` recalcula forma y tamaño relativo con los semiejes nuevos y vuelve a poner la tinta de nivel 0, por eso la tinta se fija DESPUÉS (y `con` ya la conserva).
+func como_toque() -> Hechizo:
+	toque = true
+	semieje_x = TOQUE_SEMIEJE_CAS
+	semieje_y = TOQUE_SEMIEJE_CAS
+	semieje_z = TOQUE_SEMIEJE_CAS
+	for e in ["x", "y", "z"]:
+		origen["semiejes." + e] = "toque"
+	_derivar()
+	coste_tinta = Dano.TINTA_TOQUE
+	return self
+
 ## De dónde viene el valor de cada campo (HC5): "defecto" · "elemento" · "glifo:<nombre>" · "calidad". Los componentes de semiejes llevan «semiejes.x».
 var origen: Dictionary = {}
 var _tocados: Dictionary = {}          ## campos que algún glifo ha tocado (para `desde` y para contar propiedades)

@@ -141,7 +141,15 @@ func _comprobar_avisos() -> void:
 	lanzador.add_sigil(Vector2.RIGHT, "flecha", 1.0)
 	_ok("avisos: glifos sin elemento = «Sin elemento»", (lanzador.resumen_pagina(0)["avisos"] as Array).has("Sin elemento"))
 	lanzador.clear_sequence()
+	# 7/12/2026 (Pablo, D02): fuego (y agua) sin glifos ya no «faltan glifo»: son un toque básico, sin aviso y se pueden lanzar. El aviso de «falta algún glifo» lo sigue dando otro elemento (hielo).
 	lanzador.place_element("fuego")
+	_ok("avisos: fuego sin glifos = toque básico, sin aviso", (lanzador.resumen_pagina(0)["avisos"] as Array).is_empty() and bool((lanzador.resumen_pagina(0)["hechizo"] as Hechizo).toque))
+	lanzador.cast_page(0)
+	_ok("avisos: fuego sin glifos entra en apuntado", lanzador.modo_lanzar)
+	lanzador._cancelar_modo()
+	lanzador.clear_sequence()
+	Repertoire.unlock_element("hielo")
+	lanzador.place_element("hielo")
 	var falta: Array = lanzador.resumen_pagina(0)["avisos"]
 	lanzador.cast_page(0)
 	_ok("avisos: elemento sin glifos = el de cast_page («%s»)" % lanzador.feedback_text, falta.size() == 1 and String(falta[0]) == lanzador.feedback_text)

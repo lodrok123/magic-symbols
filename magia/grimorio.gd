@@ -438,7 +438,11 @@ func _actualizar_resumen(i: int) -> void:
 	if anterior == null:
 		anterior = Lanzador3D.receta_de_ficha({"element": Runes.Type.NONE, "element_q": 1.0, "components": []}, null)["hechizo"]
 	var cambio_elemento: bool = String(previo.get("elemento", "")) != elemento
-	var dif: Array = [] if (h == null or cambio_elemento) else h.diferencia(anterior)
+	# 7/12/2026 (Pablo, D02): el TOQUE BÁSICO (fuego o agua sin glifos) tiene otro tamaño y otra tinta que el hechizo base, pero eso no es «lo que cambió un glifo»: ni se explica como cambio ni
+	# se usa de punto de partida (el primer glifo se compara con la receta base de siempre).
+	if anterior != null and anterior.toque and rune != null:
+		anterior = (Lanzador3D.Receta3D.new(Vector2.RIGHT)).hechizo(rune)
+	var dif: Array = [] if (h == null or cambio_elemento or h.toque) else h.diferencia(anterior)
 	var frases: Array = Hechizo.frases_cambio(dif)
 	var texto: String = Hechizo.texto_cambio(dif)
 	if cambio_elemento and rune != null:
@@ -484,7 +488,7 @@ func _avisos_de_pagina(i: int, ficha: Dictionary, rune: RuneData, h: Hechizo, ig
 		return avisos
 	if rune == null:
 		avisos.append("Sin elemento")
-	elif (ficha["components"] as Array).is_empty() and Objetos.elemento_de(rune) != "tierra":
+	elif (ficha["components"] as Array).is_empty() and Objetos.elemento_de(rune) != "tierra" and not Hechizo.es_toque_de(Objetos.elemento_de(rune), 0):      # 7/12/2026 (Pablo, D02): fuego y agua sin glifos son un toque básico, no un fallo
 		avisos.append("A la página %d le falta algún glifo" % (i + 1))
 	avisos.append_array(Lanzador3D.avisos_de(h, rune, ignorados, t))
 	return avisos
@@ -1250,7 +1254,7 @@ func page_ready(indice: int) -> bool:
 	if p["element"] == Runes.Type.NONE:
 		return false
 	var rune: RuneData = rune_de_ficha(p)["rune"]
-	return not p["components"].is_empty() or (rune != null and Objetos.elemento_de(rune) == "tierra")
+	return not p["components"].is_empty() or (rune != null and (Objetos.elemento_de(rune) == "tierra" or Hechizo.es_toque_de(Objetos.elemento_de(rune), 0)))      # 7/12/2026 (Pablo, D02): fuego y agua solos (toque básico) también se lanzan
 
 
 ## El elemento de una página cualquiera, para pintar su pestaña del color

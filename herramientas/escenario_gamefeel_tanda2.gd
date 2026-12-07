@@ -129,7 +129,8 @@ func _escenario() -> void:
 	_comprobar_rechazo("ahora no", "Ahora no puedes", Lanzador3D.COLOR_AVISO_NO)
 	j._t_gesto = 0.0
 
-	_pagina("fuego", [])
+	# 7/12/2026 (Pablo, D02): fuego y agua sin glifos ya no se niegan (son un toque básico); la página sin glifos que se sigue negando es la de otro elemento (hielo).
+	_pagina("hielo", [])
 	_a_cero()
 	_ok("1 página sin glifos (antes MUDO): se niega", not lanzador._preparar_pagina(0))
 	_comprobar_rechazo("sin glifos", "le falta algún glifo", Lanzador3D.COLOR_AVISO_NO)

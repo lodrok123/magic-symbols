@@ -148,7 +148,7 @@ func construir_filtro(id: String, elemento: String, rune: RuneData, combo: Array
 		dudas.append("rebote_sin_viaje")
 	if int(c.get("rebote", 0)) > 3 or int(c.get("buscar", 0)) > 3 or int(c.get("raido", 0)) > 3:
 		dudas.append("repeticiones_sobre_tope")
-	return {"id": id, "elemento": elemento, "glifos": combo.duplicate(), "n_glifos": combo.size(), "figura": h.figura(), "rama": "suelo" if h.suelo else _rama_de(h), "tinta": h.coste_tinta, "recarga": h.recarga, "dano": h.dano, "duracion": h.persiste + h.permanencia, "alcance": h.distancia_max, "alcance_haz": h.alcance_haz, "solidez": h.solidez, "rebotes": h.rebotes, "busca": h.busca, "resuena": h.resuena, "dudas": dudas, "pagina_admite": not combo.is_empty() or elemento == "tierra"}
+	return {"id": id, "elemento": elemento, "glifos": combo.duplicate(), "n_glifos": combo.size(), "figura": h.figura(), "rama": "suelo" if h.suelo else _rama_de(h), "tinta": h.coste_tinta, "recarga": h.recarga, "dano": h.dano, "duracion": h.persiste + h.permanencia, "alcance": h.distancia_max, "alcance_haz": h.alcance_haz, "solidez": h.solidez, "rebotes": h.rebotes, "busca": h.busca, "resuena": h.resuena, "dudas": dudas, "pagina_admite": not combo.is_empty() or elemento == "tierra" or Hechizo.es_toque_de(elemento, combo.size())}      # 7/12/2026 (Pablo, D02): fuego y agua sin glifos = toque básico
 
 
 func ejecutar_filtro(fila: Dictionary, rune: RuneData, combo: Array) -> void:
@@ -172,8 +172,8 @@ func ejecutar_filtro(fila: Dictionary, rune: RuneData, combo: Array) -> void:
 		fila["dudas"].append("rechazo_en_llano")
 		await process_frame
 		return
-	# Aun cuando el libro rechaza un sello desnudo, medir su ejecución interna
-	# por separado permite reconocer diferencias entre laboratorio y demo.
+	# Aquí el hechizo se construye a pelo (`Hechizo.construir`), sin pasar por el libro: un sello desnudo sale como el volumen pequeño en la mano de siempre. El libro
+	# (desde el 7/12/2026, D02) lo convierte en TOQUE BÁSICO en `Lanzador3D.receta_de_ficha`: eso lo mira prueba_toque_basico.gd.
 	var previsto: Dictionary = {} if h.suelo else HechizoVivo.prever(h, _l, origen, Vector3.RIGHT)
 	var n: int = _l.lanzar_hechizo(h, origen, Vector3.RIGHT)
 	fila["manifestaciones"] = n

@@ -38,6 +38,9 @@ const GLIFOS_ALTA_DANO: int = 5
 ## Por potencia [ligera, media, alta].
 const BASE: Array = [12.0, 24.0, 40.0]           ## B: daño base
 const TINTA_BASE: Array = [8.0, 18.0, 34.0]      ## T_base: tinta (la barra es de 100)
+## 7/12/2026 (Pablo, D02): TOQUE BÁSICO (un sello de fuego o de agua sin ningún glifo): cuesta la MITAD del nivel más bajo (`TINTA_BASE[0]` = 8). Es el número que Pablo ajusta; el cobro
+## (`Hechizo.coste_tinta`), la previsión y lo que enseña el libro salen todos de aquí (`Hechizo.como_toque`).
+const TINTA_TOQUE: float = 4.0
 
 ## E: multiplicador de cada elemento con tabla.
 ## 6/11 (bloque A1, decisión de Pablo: «ningún elemento es más fuerte que otro»): rayo ×1,00 y hielo ×0,90 entran en la tabla. Antes iban «aparcados» con su daño fijo del .tres
