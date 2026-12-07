@@ -541,7 +541,6 @@
 ; atrezo lost_singlecrystal_blue_c 26 26 giro=70.17 dx=-0.68 dz=0.34
 ; atrezo lost_glowingplant_a 27 26 giro=263.68 dx=1.28 dz=-0.09
 ; atrezo lost_bag_a 29 26 giro=68.43 dx=-1.12 dz=-0.19
-; atrezo lost_brokenrail_a 32 26 giro=172.73
 ; atrezo lost_rope_b 36 26 giro=129.00 dx=0.08 dz=-0.56
 ; atrezo lost_dynamite_b 37 26 giro=-17.43 dx=-0.25 dz=-0.13
 ; atrezo piedra_est_1 48 26 giro=251.80 dx=0.22 dz=0.41
@@ -585,7 +584,6 @@
 ; atrezo lost_glowingplant_a 27 28 giro=301.41 dx=0.58 dz=0.71
 ; atrezo lost_glowingplant_b 27 28 giro=127.55 dx=1.51 dz=-0.24
 ; atrezo lost_glowingplant_a 27 28 giro=216.79 dx=1.01 dz=1.06
-; atrezo lost_trolley_c 31 28 giro=356.83
 ; atrezo pn_mountains_pebble1 37 28 giro=208.98 dx=0.08 dz=0.17
 ; atrezo piedra_est_1 49 28 giro=300.36 dx=-0.45 dz=-0.41
 ; atrezo lost_smallcrystals 62 28 giro=119.33 dx=-0.19 dz=-0.14
@@ -605,7 +603,6 @@
 ; atrezo lost_clover_cluster 29 29 giro=132.29 dx=-0.43 dz=1.12
 ; atrezo pn_fantasyforest_grassmoss 29 29 giro=259.12 dx=-1.17 dz=0.91
 ; atrezo lost_roundleaf_cluster 29 29 giro=338.23 dx=-0.87 dz=-0.08
-; atrezo lost_trolley_c 35 29 giro=65.45
 ; atrezo lost_groundcover_a 49 29 giro=9.31 dx=-0.34 dz=-0.37
 ; atrezo lost_singlecrystal_red_b 51 29 giro=175.19 dx=0.10 dz=0.62
 ; atrezo lost_singlecrystal_blue_a 62 29 giro=275.23 dx=0.63 dz=0.22

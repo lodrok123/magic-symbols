@@ -1,27 +1,27 @@
 {
 	"coste": [
 		{
-			"cpu_ms": 2.42,
+			"cpu_ms": 2.17,
 			"escena": "v5",
-			"gpu_ms": 16.74,
+			"gpu_ms": 16.85,
 			"vista": "02_galeria_antorcha"
 		},
 		{
-			"cpu_ms": 2.34,
+			"cpu_ms": 1.76,
 			"escena": "v5",
-			"gpu_ms": 11.8,
+			"gpu_ms": 11.83,
 			"vista": "03_charca_cristales"
 		},
 		{
-			"cpu_ms": 2.23,
+			"cpu_ms": 2.14,
 			"escena": "v5",
-			"gpu_ms": 16.78,
+			"gpu_ms": 16.79,
 			"vista": "05_mina"
 		},
 		{
-			"cpu_ms": 2.27,
+			"cpu_ms": 2.01,
 			"escena": "v5",
-			"gpu_ms": 11.75,
+			"gpu_ms": 11.89,
 			"vista": "09_panoramica_charca"
 		}
 	],
@@ -215,6 +215,39 @@
 			"escena": "v5",
 			"giro": 0.0,
 			"preajuste": 3
+		},
+		{
+			"archivo": "10_panoramica_galeria_suave_v5.png",
+			"celda": [
+				21,
+				15
+			],
+			"escena": "v5",
+			"giro": 0.0,
+			"preajuste": 0,
+			"ruta": "suave"
+		},
+		{
+			"archivo": "14_panoramica_mina_suave_v5.png",
+			"celda": [
+				35,
+				29
+			],
+			"escena": "v5",
+			"giro": 0.0,
+			"preajuste": 0,
+			"ruta": "suave"
+		},
+		{
+			"archivo": "09_panoramica_charca_suave_v5.png",
+			"celda": [
+				28,
+				22
+			],
+			"escena": "v5",
+			"giro": 0.0,
+			"preajuste": 0,
+			"ruta": "suave"
 		}
 	]
 }

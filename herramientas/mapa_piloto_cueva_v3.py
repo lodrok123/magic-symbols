@@ -89,6 +89,11 @@ def componentes(rejilla):
 	return n
 
 
+# Piloto V5 (7/12/2026, revisión de Pablo: «siguen las vagonetas fuera de vía»): las vagonetas sueltas y el raíl roto de la mina se
+# quitan; el piloto V5 pone un apartadero con sus vagonetas.
+QUITAR_ATREZO = {("lost_trolley_c", 31, 28), ("lost_trolley_c", 35, 29), ("lost_brokenrail_a", 32, 26)}
+
+
 def main():
 	rng = random.Random(SEMILLA)
 	lineas, idx, rejilla = leer()
@@ -144,6 +149,9 @@ def main():
 			continue
 		t = l.lstrip(";").split()
 		if len(t) >= 4 and t[0] == "atrezo" and t[2].isdigit() and t[3].isdigit() and (int(t[2]), int(t[3])) in tapadas:
+			quitadas += 1
+			continue
+		if len(t) >= 4 and t[0] == "atrezo" and t[2].isdigit() and t[3].isdigit() and (t[1], int(t[2]), int(t[3])) in QUITAR_ATREZO:
 			quitadas += 1
 			continue
 		salida.append(l)

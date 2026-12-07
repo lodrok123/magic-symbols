@@ -52,6 +52,15 @@ func _escenario() -> void:
 	for cl in root.find_children("*", "CanvasLayer", true, false):
 		(cl as CanvasLayer).visible = false
 	await avanzar(200)
+	if esc == "v5" and maqueta.get("_v5_veg") is Texture2D:
+		(maqueta.get("_v5_veg") as Texture2D).get_image().save_png(ProjectSettings.globalize_path(DIR + "/mascara_humedad_v5.png"))
+		var mat: ShaderMaterial = maqueta.get("_pc_lab").get("_mat") as ShaderMaterial
+		if "listar" in args:
+			for nd in maqueta.find_children("*", "MultiMeshInstance3D", true, false):
+				var mm: MultiMesh = (nd as MultiMeshInstance3D).multimesh
+				if mm != null and mm.instance_count > 0:
+					print("MMI ", nd.get_path(), " n=", mm.instance_count, " malla=", mm.mesh.resource_path if mm.mesh else "-", " y0=", ((nd as Node3D).global_transform * mm.get_instance_transform(0)).origin)
+		print("MASCARA rect ", mat.get_shader_parameter("mascara_rect"), " veg_suelo ", mat.get_shader_parameter("veg_suelo"), " misma ", mat.get_shader_parameter("mascara_veg") == maqueta.get("_v5_veg"))
 	# Vistas de los hitos: la jugadora delante de cada uno (la V5 los guarda; la V4 los lee).
 	var vistas: Array = VISTAS.duplicate(true)
 	var ruta_hitos := DIR + "/hitos.json"
@@ -85,12 +94,56 @@ func _escenario() -> void:
 		var nombre := "%s_%s.png" % [v[0], esc]
 		_ok(nombre, await _foto(nombre))
 		fotos.append({"archivo": nombre, "escena": esc, "celda": [v[1].x, v[1].y], "giro": v[2], "preajuste": v[3]})
+	if esc == "v5" and solo.is_empty():
+		await _ruta_suave()
+		await _acercamiento(hitos)
 	var coste: Array = []
 	if "medir" in args:
 		coste = await _medir_coste(vistas, esc)
 	var f := FileAccess.open(DIR + "/capturas_%s.json" % esc, FileAccess.WRITE)
 	if f != null:
 		f.store_string(JSON.stringify({"fotos": fotos, "coste": coste}, "\t"))
+
+
+## Las dos panorámicas con el recorrido «suave» (la intensidad de la primera V5), para compararlas con «marcada».
+func _ruta_suave() -> void:
+	maqueta.call("poner_ruta", "suave")
+	for v in [VISTAS[9], VISTAS[13], VISTAS[8]]:
+		colocar_jugador(v[1])
+		maqueta.call("fijar_modo", 1, v[3])
+		maqueta.set("_giro_cam", v[2])
+		maqueta.set("_camara_salto", true)
+		await avanzar(70)
+		var nombre := "%s_suave_v5.png" % v[0]
+		_ok(nombre, await _foto(nombre))
+		fotos.append({"archivo": nombre, "escena": "v5", "ruta": "suave", "celda": [v[1].x, v[1].y], "giro": v[2], "preajuste": v[3]})
+	maqueta.call("poner_ruta", "marcada")
+
+
+## Acercamiento al hito oeste caminando hacia él, con tres giros de cámara: si la roca tapa a la jugadora y si se abre el círculo.
+func _acercamiento(hitos: Array) -> void:
+	var o := Vector2i(17, 7)
+	for h in hitos:
+		if h["sala"] == "galeria_oeste":
+			o = Vector2i(int(h["objetivo"][0]), int(h["objetivo"][1]))
+	var registro: Array = []
+	for giro in [-35.0, 0.0, 35.0]:
+		for paso in [4, 2, 0]:
+			var c := o + Vector2i(paso, 0)
+			colocar_jugador(c)
+			maqueta.call("fijar_modo", 1, 3)
+			maqueta.set("_giro_cam", giro)
+			maqueta.set("_camara_salto", true)
+			await avanzar(50)
+			var nombre := "aprox_g%+d_p%d_v5.png" % [int(giro), paso]
+			_ok(nombre, await _foto(nombre))
+			var r := {"archivo": nombre, "celda": [c.x, c.y], "giro": giro, "tapada": bool(maqueta.get("v5_tapada")),
+				"radio": snappedf(float(maqueta.get("radio_transparencia")), 0.01)}
+			registro.append(r)
+			print("APROX ", JSON.stringify(r))
+	var f := FileAccess.open(DIR + "/acercamiento_v5.json", FileAccess.WRITE)
+	f.store_string(JSON.stringify(registro, "\t"))
+	f.close()
 
 
 ## Coste de render (GPU y CPU del viewport) en cuatro vistas.

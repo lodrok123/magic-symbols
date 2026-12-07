@@ -38,10 +38,27 @@ La V5 cuesta lo mismo que la V4 (entre 0,1 y 0,4 ms más). Hay 5 luces nuevas, s
 - En la lista de atrezo del mapa, el nodo guardado no siempre es la pieza que se dibuja: esconder ese nodo no esconde la vagoneta (probado y retirado).
 - El sombreador del suelo tiene tres parámetros nuevos (`mascara_paso`, `recorrido`, `color_deposito`). Con `recorrido` = 0, que es su valor por defecto, no cambia nada en las demás escenas.
 
+## Segunda tanda (revisión de Pablo, 7/12)
+
+La galería es ahora **V5 primera / V5 segunda**, con el acercamiento y la comparación de recorridos arriba (la primera V5 se lee del commit 3b325573).
+
+| # | Lo que vio Pablo | Qué se ha hecho |
+|---|---|---|
+| 1 | **Oclusión**: en el hito oeste la jugadora queda tras roca punteada y pierde color | El círculo ya no está siempre abierto: cada 0,05 s se lanzan tres rayos de la cámara a los pies, el pecho y la cabeza (`OCLUSION_PUNTOS`). Si alguno choca con algo con cuerpo antes de llegar, el círculo crece hasta 1,45 u; si no, se cierra (a 7 u/s, sin saltos). La opacidad mínima vuelve a 0. Acercamiento probado en 3 casillas × 3 giros (−35°, 0°, +35°): solo se abre en la posición que de verdad queda detrás de la roca. |
+| 2 | **Raíces**: los dos hitos repiten un abanico y se ven cortes rectos en las puntas | Cada hito tiene su silueta: oeste «barrido» (un tronco y tres raíces de largos muy distintos hacia un lado, la larga casi pegada a la pared); este «nudo» (dos troncos que se cruzan sobre un montón de piedras y cuatro raíces cortas pegadas a la pared). Las raíces se inclinan 8–12° para que la punta se meta en el suelo, y llevan roca en la punta (70 %) y en la unión (50 %), con musgo. |
+| 3 | **Musgo**: en la charca parece una alfombra recortada | Máscara de humedad nueva (`mascara_veg` del suelo, que ya existía): alrededor de cada pieza de musgo del suelo (12 304, también las del piloto) la tierra se oscurece y verdea, y el borde de la mancha se funde (`VEG_BORDE` 0,6 u, `VEG_FUERZA` 0,9). El borde de la malla de musgo es menos oscuro y más plano. Trampa: la máscara es L8 y guarda luminancia; hay que escribir gris, no solo rojo. |
+| 4 | **Recorrido** poco legible; los depósitos destacan más que el centro | El sombreador separa `recorrido_claro`, `recorrido_liso` y `recorrido_deposito`. Hay dos intensidades: «suave» (la de la primera V5) y «marcada» (centro más claro y liso, depósitos más bajos), que es la que va por defecto (`RUTA_INICIAL`; `poner_ruta()`). Ramales nuevos hasta los mecanismos reales del nivel (19) y desde el almacén y el apartadero de la mina. La diferencia entre las dos es pequeña: conservar el tono aprobado no deja ir mucho más lejos. |
+| 5 | **Mina**: vagonetas fuera de la vía, una donde sale la jugadora | Quitadas del mapa `CuevaTerrafinaLuzV3` las dos vagonetas sueltas y el raíl roto, también en el generador (`QUITAR_ATREZO` en `herramientas/mapa_piloto_cueva_v3.py`, para que no vuelvan al regenerar; afecta igual a V3 y V4). El piloto pone un **apartadero**: un tramo de vía paralelo a la del mapa con dos vagonetas, un tope de tablón y una caja rota. El desgaste del suelo llega del almacén y del apartadero al camino. |
+
+Coste igual que antes (GPU 16,9 / 11,8 / 16,8 / 11,9 ms en galería, charca, mina y panorámica).
+
+Capturas nuevas: `aprox_g<giro>_p<casillas>_v5.png` y `acercamiento_v5.json`, `*_suave_v5.png`, `mascara_humedad_v5.png`.
+
 ## Lo que no está hecho o no está comprobado
 
-1. **Sin jugar a mano.** Solo hay capturas automáticas. Tampoco está mirada la cámara en movimiento, que la mejora 5 pedía revisar.
-2. **Mina:** dos vagonetas sueltas del mapa (`lost_trolley_c` en 31,28 y 35,29) y un raíl roto (32,26) siguen fuera de la vía. Hay que quitarlas o moverlas en el mapa, no desde el piloto. En la vista de la mina la jugadora sale dentro de una de ellas (en la V4 también).
-3. La banda del recorrido es sutil a propósito, para mantener el tono aprobado. Si se lee poco, se sube con `RUTA_FUERZA` (o con la claridad del centro, en el sombreador).
-4. La trama de transparencia es la misma, solo más pequeña y suave. Para quitarla del todo habría que cambiar el sombreador común (`Ocluso3D`).
+1. **Sin jugar a mano.** Solo hay capturas automáticas; el acercamiento es por saltos de casilla, no caminando de verdad. Falta ver en juego que el círculo no parpadee al rozar rocas.
+2. ~~Mina: vagonetas sueltas~~ (segunda tanda: quitadas del mapa; el piloto pone un apartadero).
+3. Las dos intensidades del recorrido se distinguen poco desde la cámara habitual. Si «marcada» se lee poco, el siguiente paso es estrechar la banda, no aclararla más.
+4. Cuando el círculo se abre, la trama de transparencia es la de siempre (`Ocluso3D`); ahora solo aparece cuando algo tapa de verdad.
+5. La máscara de humedad oscurece bastante la charca: es lo que funde el musgo, pero conviene mirarla con Pablo.
 5. Las lenguas de la galería salen de la pared, pero el centro de la galería sigue bastante abierto (es el paso).

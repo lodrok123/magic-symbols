@@ -26,29 +26,47 @@ const RUTA_PX_POR_U: float = 2.0            ## resolución de la máscara del re
 const RUTA_PIEDRAS: float = 0.30            ## probabilidad de piedra suelta cada 0,8 u a cada lado del paso
 const RUTA_FUNDIDO: float = 3.0             ## u en las que la banda se estrecha hasta desaparecer al llegar a una sala sin recorrido
 const SUELO_V5: Dictionary = {"zona_paso": 0.3}   ## el paso claro genérico, más suave: ahora lo marca el recorrido
+## Revisión de Pablo (7/12, segunda tanda): claridad, desgaste y depósitos por separado; dos intensidades para comparar desde la cámara.
+## «suave» es la de la primera entrega de la V5.
+const RUTAS_V5: Dictionary = {
+	"suave": {"recorrido_claro": 0.30, "recorrido_liso": 0.6, "recorrido_deposito": 0.6},
+	"marcada": {"recorrido_claro": 0.42, "recorrido_liso": 0.7, "recorrido_deposito": 0.35},
+}
+const RUTA_INICIAL: String = "marcada"
 ## --- 2 · Masas de la galería ---
 const LENGUAS_POR_SALA: int = 7             ## grupos que nacen de la pared hacia dentro (además de los que van a los afloramientos)
 const LENGUA_LARGO: Vector2 = Vector2(2.0, 3.6)   ## casillas
 const LENGUA_SEPARACION: float = 4.0        ## casillas entre arranques
 ## --- 3 · Hitos ---
-const HITOS: Array = [["galeria_oeste", "raiz"], ["galeria_este", "raiz"], ["mina", "frente"], ["santuario", "altar"], ["este", "cristales"]]
+## [sala, tipo, variante] (las dos raíces, con silueta distinta: «barrido» se va hacia un lado, «nudo» son dos troncos sobre un montón de piedras)
+const HITOS: Array = [["galeria_oeste", "raiz", "barrido"], ["galeria_este", "raiz", "nudo"], ["mina", "frente", ""], ["santuario", "altar", ""],
+	["este", "cristales", ""]]
 const HITO_RESERVA: float = 2.3             ## u alrededor del hito sin decorado suelto
 const RAIZ_TRONCO_ESCALA: float = 1.3         ## la raíz gruesa que sube por la pared (lost_root_b)
-const RAIZ_ABANICO: int = 7                   ## raíces planas (lost_root_d) que salen de su pie por el suelo
 ## --- 4 · Musgo y raíces ---
 const MUSGO_V5_TAM: Vector2 = Vector2(0.14, 0.34)   ## radio del cojín (u): más ancho que en la V3 (0,07-0,20)…
-const MUSGO_V5_ALTO: Vector2 = Vector2(0.8, 1.2)    ## …y mucho más bajo (malla propia de la V5: una mancha de borde lobulado, 0,1 de alto)
+const MUSGO_V5_ALTO: Vector2 = Vector2(0.6, 1.0)    ## …y mucho más bajo (malla propia de la V5: una mancha de borde lobulado, 0,1 de alto)
 const MUSGO_BORDE: float = 0.4              ## cojines sueltos alrededor de cada corro (× los del corro)
 const MUSGO_ROCA_PROB: float = 0.45         ## rocas con musgo encima
 const RAIZ_ENTERRADA: Vector2 = Vector2(0.35, 0.5)  ## fracción del alto enterrada (junto a la pared, en lo abierto)
 ## --- 5 · Oclusión ---
-const OCLUSION_RADIO: float = 1.45          ## radio del círculo de transparencia (la escena de la V4 lleva 1,9)
-const OCLUSION_ALFA_MIN: float = 0.4        ## opacidad mínima en el centro (Ocluso3D lleva 0,12)
+## Segunda tanda: el círculo solo se abre cuando algo con cuerpo tapa DE VERDAD a la jugadora (rayos de la cámara a sus pies, pecho y
+## cabeza); entonces es un hueco limpio (se ve con su color), no una trama. Si nada la tapa, no hay círculo: las rocas bajas no se punteán.
+const OCLUSION_RADIO: float = 1.45          ## radio del hueco cuando la tapan (la escena de la V4 lleva 1,9 siempre)
+const OCLUSION_ALFA_MIN: float = 0.0        ## opacidad en el centro del hueco (Ocluso3D lleva 0,12; la primera V5, 0,4)
+const OCLUSION_PUNTOS: Array = [0.25, 0.9, 1.5]   ## alturas (u) de la jugadora a las que se tiran los rayos
+const OCLUSION_VELOCIDAD: float = 7.0       ## u/s a las que se abre y se cierra el hueco
+## --- Musgo fundido con el suelo (segunda tanda): máscara de vegetación del sombreador (tierra húmeda y verde alrededor de cada mancha) ---
+const VEG_BORDE: float = 0.6                ## u de tierra húmeda que rodean cada pieza de musgo (además de su tamaño)
+const VEG_FUERZA: float = 0.9               ## veg_suelo
+const VEG_MARGEN: float = 2.0               ## × el radio de cada mancha de musgo
+const VEG_PX_POR_U: float = 3.0
 ## --- 6 · Mina ---
 const RAIL: String = LC5 + "lost_straightrail_a.tscn"   ## 2,41 u de largo (eje X)
 const RAIL_PASO: float = 2.36
 const RAILES_MAX: int = 7
 const ALMACENES: int = 2
+const APARTADERO: bool = true               ## vía corta paralela con las vagonetas sueltas (las del mapa se quitan del mapa)
 
 var _v5_rng := RandomNumberGenerator.new()
 var _v5_ok := true
@@ -65,6 +83,14 @@ var _v5_mascara: ImageTexture
 var v5_hitos: Array = []                    ## [{sala, tipo, celda, pos}] (las capturas los leen)
 var _v5_frente: Dictionary = {}
 var _v5_railes_mapa: Array = []             ## Node3D de los raíles del mapa (la vía de la mina)
+var _v5_caminos: Dictionary = {}            ## sala -> [siguiente casilla hacia el hito, casilla del hito]
+var _v5_veg: ImageTexture
+var _v5_veg0 = null
+var _v5_veg_suelo0 = null
+var ruta_v5: String = RUTA_INICIAL
+var _v5_radio := 0.0
+var _v5_tapa_t := 0.0
+var v5_tapada := false
 
 
 func _esperar_base() -> void:
@@ -73,6 +99,7 @@ func _esperar_base() -> void:
 	if not v4_listo:
 		return
 	_v5_oclusion()
+	_v5_mascara_veg()
 	print("PilotoCuevaV5: hitos ", v5_hitos)
 	poner_v4(true)
 
@@ -83,11 +110,25 @@ func poner_v4(activo: bool) -> void:
 	if mat != null and _v5_mascara != null:
 		mat.set_shader_parameter("mascara_paso", _v5_mascara)
 		mat.set_shader_parameter("recorrido", RUTA_FUERZA if activo else 0.0)
+		var preset: Dictionary = RUTAS_V5.get(ruta_v5, RUTAS_V5[RUTA_INICIAL])
+		for k in preset:
+			mat.set_shader_parameter(k, preset[k])
 		if activo:                                  # al apagar, la V4 ya devuelve los de partida
 			for k in SUELO_V5:
 				mat.set_shader_parameter(k, SUELO_V5[k])
+	if mat != null and _v5_veg != null:
+		if _v5_veg_suelo0 == null:
+			_v5_veg_suelo0 = mat.get_shader_parameter("veg_suelo")
+		mat.set_shader_parameter("mascara_veg", _v5_veg if activo else _v5_veg0)
+		mat.set_shader_parameter("veg_suelo", VEG_FUERZA if activo else _v5_veg_suelo0)
 	if _rotulo_pc != null and piloto_activo:
 		_rotulo_pc.text = "PILOTO DE CUEVA %s\nCtrl+F1 piloto / base · Ctrl+F2 V5 / V3 · Ctrl+1…7 salas · Ins cámara" % ("V5" if activo else "V3")
+
+
+## Intensidad del recorrido («suave» o «marcada»; ver RUTAS_V5).
+func poner_ruta(nombre: String) -> void:
+	ruta_v5 = nombre
+	poner_v4(v4_activo)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -111,9 +152,20 @@ func _v4_antes_de_vestir() -> void:
 			_v5_isla[c] = true
 	_v5_en_hito = true
 	for h in HITOS:
-		_v5_hito(String(h[0]), String(h[1]))
+		_v5_hito(String(h[0]), String(h[1]), String(h[2]))
 	_v5_en_hito = false
 	_v5_recorrido()
+	# Almacenes y apartadero de la mina, lejos del paso; luego su propio camino al frente (el desgaste llega hasta ellos).
+	var zonas: Array = _v5_almacenes()
+	if APARTADERO:
+		var ap: Vector2i = _v5_apartadero()
+		if ap.x >= 0:
+			zonas.append(ap)
+	for c in zonas:
+		if _v5_caminos.has("mina"):
+			_v5_trazar("mina", _v5_caminos["mina"][0], c, _v5_caminos["mina"][1], true)
+	_v5_rasterizar()
+	_v4_cuenta["recorridos"] = _v5_rutas.size()
 	_v5_en_hito = true
 	_v5_railes()
 	_v5_en_hito = false
@@ -290,7 +342,7 @@ func _v5_elegir_hito(sala: String) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
-func _v5_hito(sala: String, tipo: String) -> void:
+func _v5_hito(sala: String, tipo: String, variante: String = "") -> void:
 	var c := Vector2i(-1, -1)
 	var hacia := Vector2(0.0, -1.0)
 	if tipo == "frente":
@@ -311,21 +363,7 @@ func _v5_hito(sala: String, tipo: String) -> void:
 	var R := _v5_rng
 	match tipo:
 		"raiz":
-			# Una raíz grande que baja por la pared y se mete en el suelo, otra que sale hacia la sala, plantas luminosas y musgo.
-			# Un abanico de raíces: la gruesa sube por la pared y de su pie salen raíces largas que se abren por el suelo, medio enterradas.
-			_v5_pieza(LC5 + "lost_root_b.tscn", w + fr * 0.25, giro0 + R.randf_range(-0.15, 0.15), RAIZ_TRONCO_ESCALA, 0.2)
-			for k in RAIZ_ABANICO:
-				var a: float = lerpf(-1.15, 1.15, (float(k) + R.randf_range(-0.25, 0.25)) / float(RAIZ_ABANICO - 1))
-				var dir2: Vector2 = fr.rotated(a)
-				var largo: bool = k % 2 == 0          # (lost_root_c es un arco de 1,7 u de alto: de pie parecía un palo; solo raíces planas)
-				var ruta2: String = LC5 + "lost_root_d.tscn"
-				var caja2: AABB = _v4_caja(ruta2)
-				var esc2: float = R.randf_range(1.2, 1.5) if largo else R.randf_range(0.8, 1.05)
-				var media: float = maxf(caja2.size.x, caja2.size.z) * esc2 * 0.5
-				var g2: float = atan2(-dir2.y, dir2.x) + (0.0 if caja2.size.x >= caja2.size.z else PI * 0.5)
-				_v5_pieza(ruta2, w + fr * 0.5 + dir2 * media * 0.85, g2, esc2, caja2.size.y * esc2 * (0.3 if largo else 0.15))
-			for _i in 3:
-				_v5_raiz(w + fr * R.randf_range(1.2, 2.2) + lado * R.randf_range(-2.2, 2.2), fr.rotated(R.randf_range(-1.0, 1.0)), 1.1, 0.4)
+			_v5_hito_raiz(w, fr, lado, giro0, variante)
 			for _i in 34:
 				var p := w + fr * absf(R.randfn(1.3, 0.7)) + lado * R.randfn(0.0, 1.5)
 				_v4_musgo.append(_v3_xf_musgo(Vector3(p.x, Terreno3D.alto_suelo, p.y), 1.2))
@@ -458,6 +496,7 @@ func _v5_recorrido() -> void:
 						frontera[otra] = {}
 					frontera[otra][c] = true
 		var caminos := _v5_dijkstra(sala, objetivo)
+		_v5_caminos[sala] = [caminos, objetivo]
 		for otra in frontera:
 			for comp in _v5_componentes(frontera[otra]):
 				var medio := Vector2.ZERO
@@ -468,31 +507,52 @@ func _v5_recorrido() -> void:
 				for c in comp:
 					if Vector2(c).distance_to(medio) < Vector2(acceso).distance_to(medio):
 						acceso = c
-				if not caminos.has(acceso):
-					continue
-				var celdas: Array = []
-				var k: Vector2i = acceso
-				while k != objetivo:
-					celdas.append(k)
-					k = caminos[k]
-				celdas.append(objetivo)
-				if celdas.size() < 3:
-					continue
-				var pts := PackedVector2Array()
-				for c in celdas:
-					pts.append(_v5_centro(c))
-				pts = _v5_chaikin(_v5_chaikin(pts))
-				# Peso: 1 en todo el camino; si la sala vecina no tiene recorrido, se funde al llegar a ella.
-				var pesos := PackedFloat32Array()
-				var cont: bool = RECORRIDO_SALAS.has(otra)
-				var acum := 0.0
-				for i in pts.size():
-					if i > 0:
-						acum += pts[i].distance_to(pts[i - 1])
-					pesos.append(1.0 if cont else clampf(acum / RUTA_FUNDIDO, 0.0, 1.0))
-				_v5_rutas.append([sala, pts, pesos])
-	_v5_rasterizar()
-	_v4_cuenta["recorridos"] = _v5_rutas.size()
+				_v5_trazar(sala, caminos, acceso, objetivo, RECORRIDO_SALAS.has(otra))
+		# Mecanismos de verdad (piezas del nivel): un ramal desde la casilla libre más cercana a cada grupo de piezas.
+		var piezas: Dictionary = {}
+		for c in _v3_piezas:
+			if String(_v4_sala.get(c, "")) == sala:
+				piezas[c] = true
+		for comp in _v5_componentes(piezas):
+			var medio2 := Vector2.ZERO
+			for c in comp:
+				medio2 += Vector2(c)
+			medio2 /= float(comp.size())
+			var mejor := Vector2i(-1, -1)
+			for c in comp:
+				for d in _v4_vecinas8():
+					var q: Vector2i = c + d
+					if (caminos.has(q) or q == objetivo) and not piezas.has(q):
+						if mejor.x < 0 or Vector2(q).distance_to(medio2) < Vector2(mejor).distance_to(medio2):
+							mejor = q
+			if mejor.x >= 0:
+				_v5_trazar(sala, caminos, mejor, objetivo, true)
+				_v4_cuenta["ramales_mecanismo"] = int(_v4_cuenta.get("ramales_mecanismo", 0)) + 1
+
+
+## Añade el camino de `desde` al objetivo (por `caminos`). `cont` = false: se funde al empezar (acceso a una sala sin recorrido).
+func _v5_trazar(sala: String, caminos: Dictionary, desde: Vector2i, objetivo: Vector2i, cont: bool) -> void:
+	if not caminos.has(desde):
+		return
+	var celdas: Array = []
+	var k: Vector2i = desde
+	while k != objetivo:
+		celdas.append(k)
+		k = caminos[k]
+	celdas.append(objetivo)
+	if celdas.size() < 3:
+		return
+	var pts := PackedVector2Array()
+	for c in celdas:
+		pts.append(_v5_centro(c))
+	pts = _v5_chaikin(_v5_chaikin(pts))
+	var pesos := PackedFloat32Array()
+	var acum := 0.0
+	for i in pts.size():
+		if i > 0:
+			acum += pts[i].distance_to(pts[i - 1])
+		pesos.append(1.0 if cont else clampf(acum / RUTA_FUNDIDO, 0.0, 1.0))
+	_v5_rutas.append([sala, pts, pesos])
 
 
 ## Camino más cómodo de cada casilla de la sala al objetivo (siguiente casilla hacia él).
@@ -704,7 +764,10 @@ func _v5_en(pts: PackedVector2Array, acum: Array, s: float) -> Vector2:
 
 
 func _v4_mina() -> void:
-	var S: float = Terreno3D.casilla
+	pass                                          # la V5 pone los almacenes antes de vestir (_v5_almacenes)
+
+
+func _v5_almacenes() -> Array:
 	var cand: Array = []
 	for c in _v4_dpared:
 		if int(_v4_dpared[c]) != 1 or String(_v4_sala.get(c, "")) != "mina" or not _v5_casilla_libre(c):
@@ -736,6 +799,7 @@ func _v4_mina() -> void:
 			puestos.append(c)
 			_v5_almacen(c)
 	_v4_cuenta["almacenes"] = puestos.size()
+	return puestos
 
 
 ## Un almacén en el rincón `c`: fila de cajas contra la pared (una encima), barriles delante, caja de herramientas al lado.
@@ -874,7 +938,7 @@ func _v3_malla_musgo() -> ArrayMesh:
 	ruido.seed = 616
 	ruido.frequency = 0.9
 	var SEG := 28
-	var anillos: Array = [[1.0, -0.015, 0.0], [0.86, 0.05, 0.55], [0.62, 0.085, 0.9], [0.32, 0.1, 1.0]]   # [radio, alto, mezcla pie→color]
+	var anillos: Array = [[1.0, -0.012, 0.5], [0.86, 0.035, 0.75], [0.62, 0.06, 0.95], [0.32, 0.07, 1.0]]   # [radio, alto, mezcla pie→color]
 	for a in anillos.size():
 		for sg in SEG:
 			var ang: float = TAU * float(sg) / float(SEG)
@@ -883,7 +947,7 @@ func _v3_malla_musgo() -> ArrayMesh:
 			st.set_color(MUSGO_COLOR_PIE.lerp(MUSGO_COLOR, float(anillos[a][2])))
 			st.add_vertex(Vector3(cos(ang) * r, float(anillos[a][1]) * (1.0 + 0.3 * ruido.get_noise_2d(cos(ang) * 4.0 + 9.0, sin(ang) * 4.0)), sin(ang) * r))
 	st.set_color(MUSGO_COLOR)
-	st.add_vertex(Vector3(0.0, 0.105, 0.0))
+	st.add_vertex(Vector3(0.0, 0.075, 0.0))
 	var cima: int = anillos.size() * SEG
 	for a in anillos.size():
 		for sg in SEG:
@@ -986,3 +1050,206 @@ func _v5_oclusion() -> void:
 					(m as ShaderMaterial).set_shader_parameter("alfa_min", OCLUSION_ALFA_MIN)
 					n += 1
 	_v4_cuenta["oclusion_materiales"] = n
+	_v5_radio = 0.0
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Segunda tanda · oclusión según lo que tapa de verdad
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _process(delta: float) -> void:
+	if v4_listo:
+		_v5_tapa_t -= delta
+		if _v5_tapa_t <= 0.0:
+			_v5_tapa_t = 0.05
+			v5_tapada = _v5_tapada()
+		var obj: float = OCLUSION_RADIO
+		if v4_activo:
+			obj = OCLUSION_RADIO if v5_tapada else 0.0
+		_v5_radio = move_toward(_v5_radio, obj, delta * OCLUSION_VELOCIDAD)
+		set("radio_transparencia", _v5_radio)
+	super._process(delta)
+
+
+## ¿Algo con cuerpo (muro, roca, pieza que bloquea) entre la cámara y los pies, el pecho o la cabeza de la jugadora?
+func _v5_tapada() -> bool:
+	var j: Node3D = get("_jugador") as Node3D
+	var cam: Camera3D = get_viewport().get_camera_3d()
+	if j == null or cam == null:
+		return false
+	var espacio: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
+	var excl: Array[RID] = []
+	if j is CollisionObject3D:
+		excl.append((j as CollisionObject3D).get_rid())
+	for h in OCLUSION_PUNTOS:
+		var meta: Vector3 = j.global_position + Vector3(0.0, float(h), 0.0)
+		var q := PhysicsRayQueryParameters3D.create(cam.global_position, meta)
+		q.exclude = excl
+		var r: Dictionary = espacio.intersect_ray(q)
+		if not r.is_empty() and (r["position"] as Vector3).distance_to(meta) > 0.4:
+			return true
+	return false
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Segunda tanda · raíces con silueta propia, puntas enterradas y uniones tapadas
+# ---------------------------------------------------------------------------------------------------------------------
+
+## «barrido»: un tronco grueso y raíces que se van casi todas hacia un lado, de largos muy distintos. «nudo»: dos troncos que se cruzan
+## sobre un montón de piedras, con pocas raíces cortas que corren pegadas a la pared hacia los dos lados.
+func _v5_hito_raiz(w: Vector2, fr: Vector2, lado: Vector2, giro0: float, variante: String) -> void:
+	var R := _v5_rng
+	var base: Vector2 = w + fr * 0.55
+	var raices: Array = []                                    # [ángulo respecto a la sala, escala]
+	if variante == "nudo":
+		_v5_pieza(LC5 + "lost_root_b.tscn", w + fr * 0.2 - lado * 0.8, giro0 - 0.25, 1.0, 0.25)
+		_v5_pieza(LC5 + "lost_root_b.tscn", w + fr * 0.15 + lado * 0.9, giro0 + 0.35, 1.4, 0.2)
+		for a in [-1.9, -1.45, 1.35, 1.85]:
+			raices.append([float(a) + R.randf_range(-0.15, 0.15), R.randf_range(0.7, 1.15)])
+		for _i in 6:
+			_v4_roca(ZOCALO_MEDIAS, base + lado * R.randf_range(-0.9, 0.9) + fr * R.randf_range(-0.15, 0.35), R.randf_range(0.8, 1.2), 0.05, 10.0)
+		_v4_roca(ZOCALO_GRANDES, w + fr * 0.35, 0.8, 0.12, 6.0)
+	else:
+		_v5_pieza(LC5 + "lost_root_b.tscn", w + fr * 0.25, giro0 + R.randf_range(-0.15, 0.15), RAIZ_TRONCO_ESCALA, 0.2)
+		var sg: float = -1.0 if R.randf() < 0.5 else 1.0
+		# Tres raíces de largos muy distintos hacia un lado: la larga casi pegada a la pared, una media y un muñón.
+		for r0 in [[1.4, 2.0], [0.55, 1.2], [-0.25, 0.6]]:
+			raices.append([sg * float(r0[0]) + R.randf_range(-0.1, 0.1), float(r0[1]) * R.randf_range(0.92, 1.08)])
+		_v4_roca(ZOCALO_MEDIAS, base - lado * sg * 0.6 + fr * 0.2, R.randf_range(0.7, 0.9), 0.05, 8.0)
+	var ruta: String = LC5 + "lost_root_d.tscn"
+	var caja: AABB = _v4_caja(ruta)
+	var largo_x: bool = caja.size.x >= caja.size.z
+	var largo0: float = maxf(caja.size.x, caja.size.z)
+	for r in raices:
+		var dir: Vector2 = fr.rotated(float(r[0]))
+		var esc: float = float(r[1])
+		var media: float = largo0 * esc * 0.5
+		var centro: Vector2 = base + dir * media * 0.8
+		var g: float = atan2(-dir.y, dir.x) + (0.0 if largo_x else PI * 0.5)
+		# La punta se mete en el suelo (inclinada hacia abajo por su extremo): no se ve el corte.
+		var eje := Vector3(dir.y, 0.0, -dir.x).normalized()
+		var b: Basis = Basis(eje, deg_to_rad(R.randf_range(8.0, 12.0))) * Basis(Vector3.UP, g).scaled(Vector3.ONE * esc)
+		_v5_pieza_b(ruta, b, Vector3(centro.x, Terreno3D.alto_suelo - caja.size.y * esc * 0.3, centro.y))
+		var punta: Vector2 = base + dir * media * 1.65
+		if R.randf() < 0.7:
+			_v4_roca(ZOCALO_MEDIAS, punta, R.randf_range(0.45, 0.75), 0.04, 12.0)
+		for _i in R.randi_range(3, 6):
+			var pm := punta + Vector2(R.randfn(0.0, 0.25), R.randfn(0.0, 0.25))
+			_v4_musgo.append(_v3_xf_musgo(Vector3(pm.x, Terreno3D.alto_suelo, pm.y), 0.9))
+		if R.randf() < 0.5:
+			_v4_roca(ZOCALO_MEDIAS, base + dir * 0.35, R.randf_range(0.5, 0.8), 0.04, 10.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Segunda tanda · musgo fundido con el suelo (máscara de vegetación del sombreador)
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _v5_mascara_veg() -> void:
+	var mat: ShaderMaterial = _pc_lab.get("_mat") as ShaderMaterial
+	if mat == null or _v5_rect == Vector4.ZERO:
+		return
+	var w: int = int(ceil(_v5_rect.z * VEG_PX_POR_U))
+	var h: int = int(ceil(_v5_rect.w * VEG_PX_POR_U))
+	var acc := PackedFloat32Array()
+	acc.resize(w * h)
+	_v5_veg0 = mat.get_shader_parameter("mascara_veg")
+	if _v5_veg0 is Texture2D:
+		var im: Image = (_v5_veg0 as Texture2D).get_image()
+		if im != null:
+			if im.is_compressed():
+				im.decompress()
+			im.resize(w, h)
+			for y in h:
+				for x in w:
+					acc[y * w + x] = im.get_pixel(x, y).r
+	var n := 0
+	# Todo el musgo de los vestidos (el de la V3 cuelga del nodo de la V2), también el nuevo de este piloto.
+	for raiz in [self]:
+		for nd in (raiz as Node).find_children("MusgoCueva*", "MultiMeshInstance3D", true, false):
+			var mmi: MultiMeshInstance3D = nd as MultiMeshInstance3D
+			if not mmi.is_visible_in_tree() and not String(mmi.get_parent().name).contains("V2"):
+				continue
+			var mm: MultiMesh = mmi.multimesh
+			for k in mm.instance_count:
+				var xf: Transform3D = mmi.global_transform * mm.get_instance_transform(k)
+				if xf.origin.y > Terreno3D.alto_suelo + 0.15:
+					continue                                  # el musgo de encima de las rocas no moja el suelo
+				var radio: float = (xf.basis.x.length() * VEG_MARGEN + VEG_BORDE) * VEG_PX_POR_U
+				var cx: float = (xf.origin.x - _v5_rect.x) * VEG_PX_POR_U
+				var cz: float = (xf.origin.z - _v5_rect.y) * VEG_PX_POR_U
+				var r2: int = int(ceil(radio))
+				for j in range(-r2, r2 + 1):
+					for i in range(-r2, r2 + 1):
+						var x: int = int(cx) + i
+						var y: int = int(cz) + j
+						if x < 0 or y < 0 or x >= w or y >= h:
+							continue
+						var d: float = Vector2(float(i), float(j)).length() / maxf(radio, 0.5)
+						acc[y * w + x] = maxf(acc[y * w + x], clampf(1.0 - d * d * 0.7, 0.0, 1.0))
+				n += 1
+	var img := Image.create(w, h, false, Image.FORMAT_L8)
+	for y in h:
+		for x in w:
+			var v: float = acc[y * w + x]
+			img.set_pixel(x, y, Color(v, v, v))          # L8 guarda la luminancia: hay que darle gris, no solo rojo
+	_v5_veg = ImageTexture.create_from_image(img)
+	_v4_cuenta["musgo_en_mascara"] = n
+	print("PilotoCuevaV5: máscara de humedad %dx%d con %d piezas de musgo (base %s)" % [w, h, n, "sí" if _v5_veg0 is Texture2D else "no"])
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Segunda tanda · apartadero de la mina: una vía corta paralela a la del mapa, con dos vagonetas y un tope
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _v5_apartadero() -> Vector2i:
+	if _v5_railes_mapa.is_empty():
+		return Vector2i(-1, -1)
+	var S: float = Terreno3D.casilla
+	var e3: Vector3 = (_v5_railes_mapa[0] as Node3D).global_transform.basis.x
+	var eje := Vector2(e3.x, e3.z).normalized()
+	var d := Vector2i(roundi(eje.x), roundi(eje.y))
+	if d == Vector2i.ZERO:
+		d = Vector2i(0, 1)
+	var via: Array = []
+	for nd in _v5_railes_mapa:
+		via.append(Vector2((nd as Node3D).global_position.x, (nd as Node3D).global_position.z))
+	var mejor := Vector2i(-1, -1)
+	var mejor_p := 1e9
+	for c in _v4_sala:
+		if String(_v4_sala[c]) != "mina":
+			continue
+		var ok := true
+		for k in [-1, 0, 1]:
+			var q: Vector2i = c + d * int(k)
+			if not _v5_casilla_libre(q) or _v5_dist_ruta(_v5_centro(q)) < RUTA_NUCLEO + 0.9:
+				ok = false
+				break
+			for v in _v5_reservas:
+				if Vector2(v.x, v.y).distance_to(_v5_centro(q)) < float(v.z) + 0.8:
+					ok = false
+		if not ok:
+			continue
+		var dv := 1e9
+		for pv in via:
+			dv = minf(dv, (pv as Vector2).distance_to(_v5_centro(c)))
+		if dv < 2.5 * S:
+			continue
+		var pp: float = absf(dv - 3.0 * S) + float(_v4_pared(c)) * 0.8
+		if pp < mejor_p:
+			mejor_p = pp
+			mejor = c
+	if mejor.x < 0:
+		print("PilotoCuevaV5: sin sitio para el apartadero")
+		return mejor
+	var m := _v5_centro(mejor)
+	var dd := Vector2(d)
+	var g: float = atan2(-dd.y, dd.x)
+	var R := _v5_rng
+	_v5_pieza(LC5 + "lost_straightrail_b.tscn", m, g, 1.0)
+	_v5_pieza(LC5 + "lost_trolley_c.tscn", m - dd * 1.0, g, 1.0, 0.0, null, 0.1)
+	_v5_pieza(LC5 + "lost_trolley_e.tscn", m + dd * 1.25, g + 0.04, 1.0, 0.0, null, 0.1)
+	_v5_pieza(LC5 + "lost_woodenplank.tscn", m + dd * 2.55, g + PI * 0.5, 0.6)          # tope al final de la vía
+	_v5_pieza(LC5 + "lost_brokenbox_b.tscn", m + dd * 2.95 + Vector2(-dd.y, dd.x) * 0.45, R.randf() * TAU, 1.0)
+	_v5_reservas.append(Vector3(m.x, m.y, 2.8))
+	_v4_cuenta["apartadero"] = mejor
+	return mejor

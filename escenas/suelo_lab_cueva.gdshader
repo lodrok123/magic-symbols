@@ -70,6 +70,9 @@ uniform float orilla_suave = 0.0;        // 56: ancho (casillas) de la orilla h�
 uniform float orilla_tramos = 0.0;      // 0 = franja de orilla continua · 0,5 = interrumpida en la mitad de su recorrido
 uniform sampler2D mascara_paso : hint_default_black, filter_linear, repeat_disable;   // piloto V5: R = centro del recorrido, G = depósitos a los lados
 uniform float recorrido = 0.0;          // piloto V5: fuerza de las bandas de desgaste del recorrido (0 = nada)
+uniform float recorrido_claro = 0.30;   // piloto V5: cuánto más claro es el centro del paso
+uniform float recorrido_liso = 0.6;     // piloto V5: desgaste del centro (textura hacia su color medio, menos relieve)
+uniform float recorrido_deposito = 0.6; // piloto V5: fuerza de los depósitos de los lados
 uniform vec3 color_deposito : source_color = vec3(0.30, 0.25, 0.19);
 uniform float ondulacion = 0.0;          // 29: amplitud (u) de ondulaciones amplias del terreno
 uniform float onda_escala = 30.0;        // u por repetición del ruido de la ondulación
@@ -207,15 +210,15 @@ void fragment() {
 	if (recorrido > 0.0) {
 		vec2 mp = texture(mascara_paso, mk_uv).rg;
 		float kc = smoothstep(0.12, 0.8, mp.r + (rn2 - 0.5) * 0.45 + (rn - 0.5) * 0.25) * recorrido;
-		col = mix(col, col_m, kc * 0.6);
-		col *= 1.0 + kc * 0.30;
-		nn.xy *= 1.0 - kc * 0.7;
+		col = mix(col, col_m, kc * recorrido_liso);
+		col *= 1.0 + kc * recorrido_claro;
+		nn.xy *= 1.0 - kc * min(recorrido_liso * 1.2, 1.0);
 		float tramo = smoothstep(0.42, 0.62, texture(ruido, v_mundo.xz / 7.0 + vec2(0.61, 0.19)).r);   // los depósitos van a tramos, no en hilera
 		float kd = smoothstep(0.3, 0.8, mp.g + (rn2 - 0.5) * 0.6 + (rn - 0.5) * 0.4) * recorrido * (1.0 - kc) * tramo;
 		vec3 frag2 = texture(t_grava, v_mundo.xz / 1.3).rgb;
 		vec3 dep = color_deposito * (0.85 + rn2 * 0.3) * mix(vec3(1.0), frag2 * 1.4, 0.4);
-		col = mix(col, dep * (lum(col) / max(lum(dep), 0.01)) * 0.82, kd * 0.6);     // del valor del suelo, algo más oscuro y cálido
-		nn = mix(nn, normal_ts(n_grava, v_mundo.xz / 1.3), kd * 0.5);
+		col = mix(col, dep * (lum(col) / max(lum(dep), 0.01)) * 0.82, kd * recorrido_deposito);     // del valor del suelo, algo más oscuro y cálido
+		nn = mix(nn, normal_ts(n_grava, v_mundo.xz / 1.3), kd * recorrido_deposito * 0.8);
 	}
 	if (zona_humeda > 0.0) {
 		float kh = (1.0 - smoothstep(1.0, 3.2, d_agua + (rn - 0.5))) * smoothstep(0.15, 0.5, mk.a) * zona_humeda;

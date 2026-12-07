@@ -1,0 +1,92 @@
+[
+	{
+		"archivo": "aprox_g-35_p4_v5.png",
+		"celda": [
+			21,
+			7
+		],
+		"giro": -35.0,
+		"radio": 0.0,
+		"tapada": false
+	},
+	{
+		"archivo": "aprox_g-35_p2_v5.png",
+		"celda": [
+			19,
+			7
+		],
+		"giro": -35.0,
+		"radio": 0.0,
+		"tapada": false
+	},
+	{
+		"archivo": "aprox_g-35_p0_v5.png",
+		"celda": [
+			17,
+			7
+		],
+		"giro": -35.0,
+		"radio": 0.0,
+		"tapada": false
+	},
+	{
+		"archivo": "aprox_g+0_p4_v5.png",
+		"celda": [
+			21,
+			7
+		],
+		"giro": 0.0,
+		"radio": 0.0,
+		"tapada": false
+	},
+	{
+		"archivo": "aprox_g+0_p2_v5.png",
+		"celda": [
+			19,
+			7
+		],
+		"giro": 0.0,
+		"radio": 0.0,
+		"tapada": false
+	},
+	{
+		"archivo": "aprox_g+0_p0_v5.png",
+		"celda": [
+			17,
+			7
+		],
+		"giro": 0.0,
+		"radio": 1.45,
+		"tapada": true
+	},
+	{
+		"archivo": "aprox_g+35_p4_v5.png",
+		"celda": [
+			21,
+			7
+		],
+		"giro": 35.0,
+		"radio": 0.0,
+		"tapada": false
+	},
+	{
+		"archivo": "aprox_g+35_p2_v5.png",
+		"celda": [
+			19,
+			7
+		],
+		"giro": 35.0,
+		"radio": 0.0,
+		"tapada": false
+	},
+	{
+		"archivo": "aprox_g+35_p0_v5.png",
+		"celda": [
+			17,
+			7
+		],
+		"giro": 35.0,
+		"radio": 0.0,
+		"tapada": false
+	}
+]
