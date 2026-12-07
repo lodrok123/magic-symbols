@@ -8611,3 +8611,23 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
   - Al pisar la placa, su peso tira de la cuerda: acelera y se tensa en unos 0,26 s, lo que tarda en bajar la placa. Las ruedas giran con ella y el pestillo del cerrojo sube a la vez.
   - Al soltar, el peso del cerrojo la devuelve: cae acelerando en unos 0,32 s y rebota un poco.
 - Pruebas: `prueba_conexiones_combinaciones` 0 fallos, `prueba_conexiones_puzle` 0 y capturas de `PtRevisionPeso` 0. Sin jugar.
+
+## 7/12/2026 · Decisión: cuerdas con pesos colgando
+- Pablo (chat, 7/12): «No. Pon pesos colgando, busca referencias de puzles con pesos y cuerdas y mira cómo se hacen». Referencias: Uncharted 4 (cubo que se llena de agua), Tomb Raider (contrapesos), TotK santuario Rotsumamu (balancines con contrapeso), Amnesia (trampilla con polea).
+- **Decisiones (respuestas a las preguntas del chat):**
+  - Se prueban las tres variantes: cesta junto a la reja que baja al cargarla, contrapeso que suelta la placa y balanza de dos cestas.
+  - Cargan la cesta: rocas empujables, bloque de tierra y agua de la pila.
+  - La cuerda va por el aire, entre poleas. Los surcos del suelo se quedan para el agua y el fuego.
+  - El fuego quema la cuerda y el peso cae.
+
+## 7/12/2026 · Pesos colgando: cesta, cubo, contrapeso y balanza
+- Hecho tras la decisión de arriba. Pieza nueva `colgante` (`objetos/peso_colgante_3d.gd`, en `Puzle3D`): un poste de madera con brazo y polea de hierro junto al peso; la cuerda va por el aire hasta una polea encima de la reja y baja a la hoja. La reja colgada (`PuertaPuzle.colgada`) SUBE 1,5 u como un rastrillo mientras baja el peso, en vez de hundirse.
+  - Cesta: baja cuando lleva `pide` (rocas 1/2/3 y tierra 1, como la placa de peso). Las rocas bajan con la plataforma.
+  - Cubo: `hace=<id>.llenar` (desde la pila) lo llena en 1,8 s con el agua aprobada; lleno pesa 3. Con `gotea=s` se queda abajo s segundos y vuelve a subir: es el reloj.
+  - Contrapeso: piedra colgada en alto, sujeta por una cuerda de retención. La suelta la placa (cuerda por el aire hasta un poste junto a la placa) o el fuego, que quema la retención.
+  - Balanza: dos platillos con la cuerda de polea a polea (`en=x,y`); baja el que más pesa y, a igual peso, quedan nivelados.
+  - La física es por aceleración (cae acelerando, rebote corto). En la cesta, el cubo y la balanza la cuerda solo arde con `arde=si`, porque rota la reja ya no se abriría.
+- Las conexiones de surco ya no salen de un peso colgante (lleva su propia cuerda).
+- `PtRevisionPeso` rehecho con cuatro salas: la cesta y las rocas, el cubo que se llena, el contrapeso, la balanza.
+- Pruebas: `herramientas/prueba_pesos_colgantes.gd` 0 fallos (27 comprobaciones: peso que falta, que basta, rocas que bajan, reja que sube y se cierra, cubo que gotea, placa y fuego en el contrapeso, balanza nivelada). `prueba_conexiones_combinaciones` 0 y `prueba_conexiones_puzle` 0.
+- Capturas en `docs/capturas/pesos_colgantes_2026-12-07/hoja.jpg`. Sin jugar. Piezas hechas con primitivas: si gusta, faltan modelos (poste con polea, cesta, cubo, contrapeso).
