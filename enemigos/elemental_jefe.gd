@@ -747,6 +747,7 @@ func _tocar_referencia() -> bool:
 		return false
 	if _audio_ref == null or not is_instance_valid(_audio_ref):
 		_audio_ref = AudioStreamPlayer.new()
+		_audio_ref.bus = &"Mundo"     # 7/12 (mezcla A): antes iba a Master y el menú no la bajaba
 		c.add_child(_audio_ref)
 	_audio_ref.stream = s
 	_audio_ref.volume_db = SONIDO_REFERENCIA_DB
