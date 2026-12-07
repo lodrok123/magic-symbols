@@ -107,6 +107,22 @@ Las pruebas lanzan rayos contra las mallas de verdad (`herramientas/molde_agua.g
     blender --background --factory-startup --python scripts/medir_agua.py
     godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_agua_en_molde.gd [-- <bioma> <caso>]
 
+## Cuerda con poleas (7/12/2026)
+
+Las conexiones de placa y botón («cadena») llevan una cuerda de verdad: `objetos/cuerda_polea_3d.gd`. Sustituye a los eslabones cuando hay piezas Meshy, polea y cerrojo.
+- La cuerda va por el fondo del surco y sigue el fondo medido de cada pieza (`rejilla` de `medir_agua.py`), porque el suelo de las piezas no es plano.
+- En cada giro del suelo hay una rueda de `polea.glb`, tumbada en la esquina de dentro, con su perno de hierro.
+- Al pie del marco va la polea entera, de pie y hundida en el suelo. La cuerda pasa por debajo y sube al cerrojo.
+- El último recto se recorta con un plano (`AcueductoMeshy.recortar`) para que no pase de la polea. No se deforma nada.
+- Floja, culebrea en el surco y hace barriga en la subida. Al cumplirse la condición, se tensa desde el activador, corre 0.3 hacia él y las ruedas giran lo que corre. Al soltar, la holgura vuelve desde el activador.
+- El sombreador hace tres cabos trenzados, con fibra.
+- Pruebas:
+  - `molde_agua.cuerda` comprueba que la cuerda no flota, no se hunde ni atraviesa la piedra.
+  - `prueba_conexiones_combinaciones.gd` lo comprueba en las 12 plantillas × 3 biomas, junto con las ruedas, la holgura y que tensa va recta.
+- Capturas: `docs/capturas/cuerda_polea_{ruinas,bosque,cueva}_2026-12-07/`.
+
+    godot --path . --script res://herramientas/captura_cuerda_polea.gd -- res://docs/capturas/<carpeta> <bioma>
+
 ## Repetirlo
 
 Blender 5.2, sin interfaz:

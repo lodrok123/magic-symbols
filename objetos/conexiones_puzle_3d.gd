@@ -9,7 +9,8 @@ extends Node3D
 ##   · pila de agua (`pulsador modo=agua`) y brasero que hay que APAGAR -> agua;
 ##   · brasero que hay que encender -> fuego (sigue ardiendo mientras arde el brasero);
 ##   · receptor de pulso -> pulso;
-##   · lo demás (placas, botones…) -> una cadena que se tensa y se desliza.
+##   · lo demás (placas, botones…) -> una cadena que se tensa y se desliza; con las piezas Meshy, una CUERDA CON POLEAS
+##     (`cuerda_polea_3d.gd`): rueda en cada esquina, polea al pie del marco y se tensa desde el activador.
 ## El surco acaba en un CERROJO por condición, en el marco, que se abre cuando su condición se cumple (aunque la reja aún no se abra:
 ## así se ve qué falta). El de agua es la COLUMNA CON FLOTADOR: el nivel sube, el flotador y la cremallera suben y el engranaje gira; si
 ## la pila tiene `rearme`, la columna gotea y el flotador baja durante esos segundos (es el reloj).
@@ -33,6 +34,7 @@ const COLOR: Dictionary = {
 	"cadena": Color(0.62, 0.62, 0.66),
 }
 const TIPOS_OBJETIVO: Array = ["puerta", "compuerta"]
+const CUERDA_POLEA = preload("res://objetos/cuerda_polea_3d.gd")     ## 7/12: la cuerda con poleas de las conexiones de cadena
 const ACCIONES_ABREN: Array = ["abrir", "alternar"]
 
 var conexiones: Array = []                 ## las Conexion montadas (para las pruebas)
@@ -193,6 +195,7 @@ class Conexion extends Node3D:
 	var _col_y0: float = 0.0                   ## suelo del pozo (la entrada)
 	var _col_ymax: float = 0.0                 ## agua más alta (la cremallera no sale por la tapa)
 	var _rueda: Node3D = null                  ## la rueda de la polea (cadena)
+	var _cuerda: Node3D = null          ## 7/12: con piezas de Meshy, la cadena es una cuerda con poleas (objetos/cuerda_polea_3d.gd)
 	var _k_polea: float = 1.0
 	var _llama_cuenco: Node3D = null
 
@@ -425,8 +428,22 @@ class Conexion extends Node3D:
 		var agua: Vector2 = AcueductoMeshy.agua_surco() if _meshy else Vector2(ALTO * 0.35, ANCHO * 0.62)
 		var surco_n: Node3D = null
 		if _meshy:
-			surco_n = AcueductoMeshy.tender_surco(puntos, _normal)
+			# con cuerda, la subida por el marco va al aire (la cuerda sube tensa de la polea del pie al cerrojo): sin surco de pie
+			var pts_surco: Array = puntos
+			if _con_cuerda() and puntos.size() >= 3 and absf(((puntos[puntos.size() - 1] as Vector3) - (puntos[puntos.size() - 2] as Vector3)).normalized().y) > 0.9:
+				pts_surco = puntos.slice(0, puntos.size() - 1)
+			surco_n = AcueductoMeshy.tender_surco(pts_surco, _normal)
 			add_child(surco_n)
+			if pts_surco.size() < puntos.size() and pts_surco.size() >= 2:
+				# el surco acaba en la polea del pie del muro: lo que se pasaba del último recto se recorta (sin deformarlo; la base de
+				# la polea tapa el corte)
+				var pie_c: Vector3 = pts_surco[pts_surco.size() - 1]
+				var dir_c: Vector3 = (pie_c - (pts_surco[pts_surco.size() - 2] as Vector3))
+				dir_c.y = 0.0
+				if dir_c.length() > 0.01:
+					dir_c = dir_c.normalized()
+					for pz in surco_n.get_children():
+						AcueductoMeshy.recortar(pz as Node3D, Plane(dir_c, pie_c + dir_c * 0.03))
 		# 7/12 (Pablo: «que el agua se comporte dentro del molde del asset»): con agua, cada recto y cada codo llevan SU lámina, sacada de
 		# la rejilla del fondo de su canal (`AcueductoMeshy.lamina_rejilla`, de `scripts/medir_agua.py`): llega justo a las paredes, sigue la
 		# curva del codo y lo que serpentea el canal de Meshy, y no pasa de donde la pieza rebosaría. Cada recto, solo su trozo del tramo.
@@ -510,7 +527,7 @@ class Conexion extends Node3D:
 				ll.visible = false
 				_llamas.append({"nodo": ll, "s": s2})
 				s2 += 0.55
-		if contenido == "cadena":
+		if contenido == "cadena" and not _con_cuerda():
 			_mat_cadena = ConexionesPuzle3D._material(Color(0.33, 0.33, 0.36))
 			var s3: float = 0.0
 			var n: int = 0
@@ -527,6 +544,19 @@ class Conexion extends Node3D:
 				n += 1
 				s3 += 0.14
 			_colocar_eslabones(0.0)
+
+	## 7/12: la cadena de las piezas de Meshy es una cuerda con poleas (la polea, del set de Meshy; sin ella, los eslabones de siempre).
+	func _con_cuerda() -> bool:
+		return contenido == "cadena" and _meshy and AcueductoMeshy.hay("polea") and AcueductoMeshy.hay("cerrojo")
+
+	## La cuerda: por el camino de la conexión, con la subida hasta `atada` (debajo del cerrojo, donde tira del pestillo).
+	func _montar_cuerda(atada: Vector3) -> void:
+		var pts: Array = puntos.duplicate()
+		pts[pts.size() - 1] = atada
+		_cuerda = CUERDA_POLEA.new()
+		_cuerda.name = "CuerdaPolea"
+		add_child(_cuerda)
+		_cuerda.call("montar", pts, _normal, find_child("SurcoMeshy", false, false))
 
 	func _colocar_eslabones(desliz: float) -> void:
 		for k in range(_eslabones.size()):
@@ -778,6 +808,9 @@ class Conexion extends Node3D:
 					cu.add_child(_llama_cuenco)
 					return
 			"cadena":
+				if _con_cuerda():
+					_montar_cuerda(zocalo - Vector3(0.0, 0.02, 0.0))      # la polea va al pie del muro, con la cuerda
+					return
 				if AcueductoMeshy.hay("polea"):
 					var mp: Dictionary = AcueductoMeshy.m("polea")
 					_k_polea = 0.36 / float((mp["tam"] as Array)[1])
@@ -845,6 +878,9 @@ class Conexion extends Node3D:
 				nodo.scale = Vector3(1.0, f, 1.0)
 		if contenido == "fuego" and _mat_relleno != null:
 			_mat_relleno.emission_energy_multiplier = 1.1 + 0.3 * sin(_t * 9.0)
+		# 7/12 · Cuerda: se tensa desde el activador (con la cabeza), corre y gira las poleas; al soltarse vuelve la holgura (con la cola).
+		if _cuerda != null and (absf(cabeza - antes) > 0.0001 or cola > 0.0):
+			_cuerda.call("poner", cabeza / maxf(total, 0.01), cola / maxf(total, 0.01) if cola > 0.0 else 0.0)
 		# Cadena: se desliza mientras se tensa o se afloja; tensa, clara.
 		if contenido == "cadena" and not _eslabones.is_empty():
 			if absf(cabeza - antes) > 0.0001 or cola > 0.0:

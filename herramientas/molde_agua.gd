@@ -296,6 +296,71 @@ func surco(c: Object) -> Array:
 
 
 # -------------------------------------------------------------------------------------------------------------------------------------
+#  Cuerda con poleas (7/12)
+# -------------------------------------------------------------------------------------------------------------------------------------
+
+## La cuerda de `c` (Conexion con `_cuerda`, objetos/cuerda_polea_3d.gd) tal como está ahora, contra las piezas del surco: en el suelo va por
+## el FONDO del canal (debajo, a menos de su grosor y un poco más, hay piedra) y no está dentro de la piedra; en la subida, solo eso último.
+## Lo que abraza una rueda y los 10 cm de cada punta no cuentan. Un trozo malo de más de 2 cm es fallo; los sueltos se cuentan aparte.
+func cuerda(c: Object) -> Array:
+	var f := Fallos.new()
+	var cu: Object = c.get("_cuerda")
+	if cu == null:
+		return ["sin cuerda"]
+	var eje: PackedVector3Array = cu.call("eje_actual")
+	var muestras: Array = cu.get("muestras")
+	var ruedas: Array = cu.get("ruedas")
+	var largo: float = cu.get("largo")
+	var r: float = 0.022
+	var tramos: Dictionary = {}                     # qué -> [[l0, l1, dónde]]
+	for i in range(1, eje.size()):
+		var m: Dictionary = muestras[i]
+		var l: float = m["l"]
+		if l < 0.1 or l > largo - 0.1:
+			continue
+		var p: Vector3 = eje[i]
+		var junto_rueda: bool = false
+		for rd in ruedas:
+			if p.distance_to(rd["centro"]) < float(rd["radio"]) + 0.12:
+				junto_rueda = true
+		if junto_rueda:
+			continue
+		var que: String = ""
+		var arriba: Dictionary = rayo(p, p + Vector3.UP * 0.6)
+		if not arriba.is_empty() and bool(arriba["dentro"]):
+			que = "la cuerda va dentro de la piedra"
+		var vertical: bool = absf((eje[i] - eje[i - 1]).normalized().y) > 0.9
+		if que == "" and not vertical:
+			var abajo: Dictionary = rayo(p + Vector3.UP * 0.001, p - Vector3.UP * 0.3)
+			if abajo.is_empty():
+				que = "la cuerda no tiene surco debajo"
+			else:
+				var hueco: float = float(abajo["d"]) - 0.001 - r
+				_peor("cuerda: hueco bajo la cuerda", hueco)
+				_peor("cuerda: cuerda hundida en el fondo", -hueco)
+				if hueco > 0.035:
+					que = "la cuerda flota sobre el surco"
+				elif hueco < -0.012:
+					que = "la cuerda se hunde en el fondo"
+		if que == "":
+			continue
+		var lista: Array = tramos.get(que, [])
+		if not lista.is_empty() and l - float(lista[-1][1]) < 0.06:
+			lista[-1][1] = l
+		else:
+			lista.append([l, l, "l=%.2f" % l])
+		tramos[que] = lista
+	for que in tramos.keys():
+		for tr in tramos[que]:
+			var lt: float = float(tr[1]) - float(tr[0])
+			if lt > 0.02:
+				f.add(que, String(tr[2]), lt)
+			else:
+				_contar("cuerda: %s, punto suelto (< 2 cm)" % que)
+	return f.lista()
+
+
+# -------------------------------------------------------------------------------------------------------------------------------------
 #  Embudo
 # -------------------------------------------------------------------------------------------------------------------------------------
 

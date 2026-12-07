@@ -9,7 +9,9 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##   · la columna es la de su bioma y el surco acaba en su entrada;
 ##   · las piezas del surco son las de su bioma; cada codo cae en un giro del camino con sus dos brazos encima del camino; cada recto, encima;
 ##   · al cumplir la condición (pila, brasero, placa) lo que corre llega al final, el cerrojo se abre y, si es una columna, el flotador sube;
-##   · con el agua ya corriendo, el agua va DENTRO del molde de sus piezas (`molde_agua.gd`: surco, embudo a varios niveles y columna).
+##   · con el agua ya corriendo, el agua va DENTRO del molde de sus piezas (`molde_agua.gd`: surco, embudo a varios niveles y columna);
+##   · 7/12: la cadena es una cuerda con poleas (`objetos/cuerda_polea_3d.gd`): una rueda en cada giro del suelo y la polea al pie del muro;
+##     floja y tensa, va por el fondo del surco sin meterse en la piedra; tensa, recta (el camino de las poleas) y las ruedas han girado.
 ## Al final, una tabla plantilla × bioma.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_conexiones_combinaciones.gd
 ##   … -- cb_fuego_y_agua bosque            (filtra por plantilla y/o bioma)
@@ -68,9 +70,12 @@ func _combinacion(cid: String, bioma: String, etq: String) -> void:
 		var llenas: Array = (c.get("_aguas_pieza") as Array).filter(func(x: Dictionary) -> bool: return (x["nodo"] as Node3D).visible)
 		_ok("%s/%s %s: en reposo no se ve agua en el surco" % [cid, bioma, String(c.fuente_id)], llenas.is_empty(), "%d láminas" % llenas.size())
 	for c in raiz.conexiones:
+		await _cuerda(c, "%s/%s %s" % [cid, bioma, String(c.fuente_id)], false)
+	for c in raiz.conexiones:
 		await _activar(c, "%s/%s %s" % [cid, bioma, String(c.fuente_id)])
 	for c in raiz.conexiones:
 		await _molde(c, "%s/%s %s" % [cid, bioma, String(c.fuente_id)])
+		await _cuerda(c, "%s/%s %s" % [cid, bioma, String(c.fuente_id)], true)
 	_tabla[clave] = ("OK %d" % raiz.conexiones.size()) if _fallos == antes else ("FALLO %d" % (_fallos - antes))
 
 
@@ -281,6 +286,57 @@ func _molde(c: Object, n: String) -> void:
 	if c.get("_col_modelo") != null:
 		malos = molde.columna(c)
 		_ok("%s: el agua va dentro de la columna" % n, malos.is_empty(), "; ".join(PackedStringArray(malos.map(func(x): return String(x)))))
+	molde.limpiar()
+
+
+## 7/12 · La cuerda con poleas de una conexión de cadena, floja (`tensa` false, en reposo) o tensa (ya activada).
+func _cuerda(c: Object, n: String, tensa: bool) -> void:
+	if String(c.contenido) != "cadena" or not bool(c.get("_meshy")) or not AcueductoMeshy.hay("polea"):
+		return
+	var cu: Object = c.get("_cuerda")
+	_ok("%s: la cadena es una cuerda con poleas" % n, cu != null)
+	if cu == null:
+		return
+	var estado: String = "tensa" if tensa else "floja"
+	if not tensa:
+		# una rueda por giro de 90° en el suelo y la polea entera al pie del muro
+		var pts: Array = c.puntos
+		var giros: int = 0
+		for k in range(1, pts.size() - 1):
+			var din: Vector3 = ((pts[k] as Vector3) - (pts[k - 1] as Vector3)).normalized()
+			var dout: Vector3 = ((pts[k + 1] as Vector3) - (pts[k] as Vector3)).normalized()
+			if absf(din.y) < 0.1 and absf(dout.y) < 0.1 and absf(din.dot(dout)) < 0.2:
+				giros += 1
+		var ruedas: Array = cu.get("ruedas")
+		var al_pie: int = ruedas.filter(func(x: Dictionary) -> bool: return bool(x["pie"])).size()
+		_ok("%s: una rueda en cada giro (%d) y la polea al pie" % [n, giros], ruedas.size() - al_pie == giros and al_pie == 1, "%d ruedas, %d al pie" % [ruedas.size(), al_pie])
+		var eje_f: PackedVector3Array = cu.call("eje_actual")
+		var eje_t: PackedVector3Array = cu.call("eje_tenso")
+		var aparte: float = 0.0
+		for i in range(eje_f.size()):
+			aparte = maxf(aparte, eje_f[i].distance_to(eje_t[i]))
+		_ok("%s: en reposo la cuerda está floja (se aparta del camino tenso)" % n, aparte > 0.02, "%.3f u" % aparte)
+	else:
+		var eje_f2: PackedVector3Array = cu.call("eje_actual")
+		var eje_t2: PackedVector3Array = cu.call("eje_tenso")
+		var aparte2: float = 0.0
+		for i in range(eje_f2.size()):
+			# en planta (la altura sigue el fondo de verdad del canal, que en ruinas no es plano)
+			aparte2 = maxf(aparte2, Vector2(eje_f2[i].x - eje_t2[i].x, eje_f2[i].z - eje_t2[i].z).length())
+		_ok("%s: activada, la cuerda está tensa (recta entre poleas, en planta)" % n, aparte2 < 0.002, "%.4f u" % aparte2)
+		var giradas: int = 0
+		for rd in (cu.get("ruedas") as Array):
+			if absf((rd["nodo"] as Node3D).rotation.x - float(rd["giro0"])) > 0.5:
+				giradas += 1
+		_ok("%s: las ruedas han girado lo que corre la cuerda" % n, giradas == (cu.get("ruedas") as Array).size(), "%d de %d" % [giradas, (cu.get("ruedas") as Array).size()])
+	var nodos: Array = []
+	var surco: Node = c.find_child("SurcoMeshy", false, false)
+	if surco != null:
+		nodos.append_array(surco.get_children())
+	var molde := MoldeAgua.new(self)
+	await molde.preparar(nodos)
+	var malos: Array = molde.cuerda(c)
+	_ok("%s: la cuerda %s va por el fondo del surco" % [n, estado], malos.is_empty(), "; ".join(PackedStringArray(malos.map(func(x): return String(x)))))
 	molde.limpiar()
 
 

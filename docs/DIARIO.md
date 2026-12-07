@@ -8571,3 +8571,21 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
   - Pruebas con rayos contra las mallas (`herramientas/molde_agua.gd`): `prueba_agua_en_molde.gd` 144 casos, 0 fallos; `prueba_conexiones_combinaciones.gd` 0 fallos, con surco, embudo, columna y reposo; `prueba_conexiones_puzle` 0; `prueba_embudo_no_moja` 0.
 - Capturas en `docs/capturas/activador_agua_molde_{ruinas,bosque,cueva}_2026-12-07/hoja.jpg`. Sin jugar.
 - Queda: el surco en T y el puente no se usan todavía.
+
+## 7/12/2026 · Cuerda con poleas en las conexiones de placa y botón
+- **Petición de Pablo (chat, 7/12):** «integra también las poleas con cuerdas, haz que quede realista».
+- Lo que no estaba en el DIARIO ni en el tablero lo he decidido yo:
+  - La cuerda va por el fondo del surco.
+  - En cada giro hay una rueda de `polea.glb` tumbada, en la esquina de dentro y con su perno.
+  - Al pie del marco va la polea entera, de pie y hundida. La cuerda pasa por debajo y sube al cerrojo.
+- `objetos/cuerda_polea_3d.gd` sustituye a los eslabones de la cadena cuando hay piezas Meshy.
+  - Sigue el fondo medido de cada pieza.
+  - Floja, culebrea y hace barriga. Al cumplirse la condición, se tensa desde el activador, corre 0.3 y las ruedas giran lo que corre. Al soltar, la holgura vuelve desde el activador.
+  - Sombreador de tres cabos trenzados.
+- El último recto se recorta con un plano (`AcueductoMeshy.recortar`) para que no pase de la polea del pie. Se recorta, no se deforma.
+- Pruebas:
+  - `molde_agua.cuerda` comprueba que no flota, no se hunde ni atraviesa la piedra.
+  - `prueba_conexiones_combinaciones` (12 plantillas × 3 biomas): 0 fallos, 144 comprobaciones de cuerda. Mira también las ruedas, la holgura y que tensa va recta.
+  - `prueba_conexiones_puzle` 0, `prueba_embudo_no_moja` 0, `prueba_agua_en_molde` 144/0.
+- Capturas en `docs/capturas/cuerda_polea_{ruinas,bosque,cueva}_2026-12-07/hoja.jpg`. Sin jugar.
+- En ruinas, el borde del codo tapa un poco la cuerda desde la cámara del juego.

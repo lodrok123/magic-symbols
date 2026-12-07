@@ -59,6 +59,88 @@ static func pieza(nombre: String) -> Node3D:
 	return n
 
 
+## 7/12 · RECORTA la pieza `nodo` por un plano GLOBAL: quita lo que queda del lado positivo de `plano` (corta los triángulos por la línea,
+## con sus normales, UV y tangentes interpoladas; no estira ni aplasta nada). Para el final de un surco que no cabe entero (la cuerda acaba en
+## la polea del pie del muro y el último recto se pasaba casi una pieza). Cada malla recortada es una copia: las demás piezas no cambian.
+static func recortar(nodo: Node3D, plano: Plane) -> void:
+	for mi in nodo.find_children("*", "MeshInstance3D", true, false):
+		var inst: MeshInstance3D = mi
+		if inst.mesh == null:
+			continue
+		var pl_local: Plane = inst.global_transform.affine_inverse() * plano
+		var nueva := ArrayMesh.new()
+		for si in range(inst.mesh.get_surface_count()):
+			var arr: Array = inst.mesh.surface_get_arrays(si)
+			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+			var ns: PackedVector3Array = arr[Mesh.ARRAY_NORMAL] if arr[Mesh.ARRAY_NORMAL] != null else PackedVector3Array()
+			var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+			var tg: PackedFloat32Array = arr[Mesh.ARRAY_TANGENT] if arr[Mesh.ARRAY_TANGENT] != null else PackedFloat32Array()
+			var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
+			if idx.is_empty():
+				idx.resize(vs.size())
+				for i in range(vs.size()):
+					idx[i] = i
+			var tiene_n: bool = ns.size() == vs.size()
+			var tiene_uv: bool = uvs.size() == vs.size()
+			var tiene_t: bool = tg.size() == vs.size() * 4
+			var o_v := PackedVector3Array()
+			var o_n := PackedVector3Array()
+			var o_uv := PackedVector2Array()
+			var o_t := PackedFloat32Array()
+			for tri in range(0, idx.size() - 2, 3):
+				var poli: Array = []
+				var d: Array = []
+				for e in range(3):
+					var i: int = idx[tri + e]
+					poli.append([vs[i], ns[i] if tiene_n else Vector3.UP, uvs[i] if tiene_uv else Vector2.ZERO,
+							Vector4(tg[i * 4], tg[i * 4 + 1], tg[i * 4 + 2], tg[i * 4 + 3]) if tiene_t else Vector4(1, 0, 0, 1)])
+					d.append(pl_local.distance_to(vs[i]))
+				var dentro: int = 0
+				for x in d:
+					if float(x) <= 0.0:
+						dentro += 1
+				if dentro == 0:
+					continue
+				if dentro < 3:
+					var corte: Array = []
+					for e in range(3):
+						var a: Array = poli[e]
+						var b: Array = poli[(e + 1) % 3]
+						var da: float = d[e]
+						var db: float = d[(e + 1) % 3]
+						if da <= 0.0:
+							corte.append(a)
+						if (da <= 0.0) != (db <= 0.0):
+							var f: float = da / (da - db)
+							corte.append([(a[0] as Vector3).lerp(b[0], f), (a[1] as Vector3).lerp(b[1], f).normalized(),
+									(a[2] as Vector2).lerp(b[2], f), (a[3] as Vector4).lerp(b[3], f)])
+					poli = corte
+				for e in range(1, poli.size() - 1):
+					for v in [poli[0], poli[e], poli[e + 1]]:
+						o_v.append(v[0])
+						o_n.append(v[1])
+						o_uv.append(v[2])
+						var t4: Vector4 = v[3]
+						o_t.append_array([t4.x, t4.y, t4.z, t4.w])
+			if o_v.is_empty():
+				# (superficie entera fuera: un triángulo vacío, para que los materiales de la instancia sigan en su sitio)
+				o_v.append_array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
+				o_n.append_array([Vector3.UP, Vector3.UP, Vector3.UP])
+				o_uv.append_array([Vector2.ZERO, Vector2.ZERO, Vector2.ZERO])
+				o_t.append_array([1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1])
+			var out: Array = []
+			out.resize(Mesh.ARRAY_MAX)
+			out[Mesh.ARRAY_VERTEX] = o_v
+			out[Mesh.ARRAY_NORMAL] = o_n
+			if tiene_uv:
+				out[Mesh.ARRAY_TEX_UV] = o_uv
+			if tiene_t:
+				out[Mesh.ARRAY_TANGENT] = o_t
+			nueva.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
+			nueva.surface_set_material(si, inst.mesh.surface_get_material(si))
+		inst.mesh = nueva
+
+
 static func v3(a: Variant) -> Vector3:
 	var l: Array = a
 	return Vector3(float(l[0]), float(l[1]), float(l[2]))
