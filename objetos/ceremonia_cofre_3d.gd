@@ -69,6 +69,14 @@ const T_VUELO_RUNA := 0.40 * RITMO               ## s de vuelo de la runa hasta 
 const T_ESCRITURA := 1.1 * RITMO                 ## s que tarda en escribirse la runa, trazo a trazo
 const T_DESTELLO := 0.25 * RITMO                 ## s del destello al cerrar el último trazo, antes de la pausa (la tinta se funde con el glifo pintado)
 const T_REGRESO := 1.0 * RITMO                   ## s desde «continuar» hasta devolver el control (el libro se cierra y va al cinto, la cámara vuelve)
+## Ajustes del 7/12 (tarjeta «Cofre legendario: ajustes pendientes de la ceremonia»)
+const RECENTRA_COFRE := 0.75             ## 7/12: el encuadre de la anticipación se centra en este punto entre Mid (0) y el cofre (1); antes seguía a Mid y el cofre quedaba en el cuarto de arriba
+const RECENTRA_ALTO := 0.6               ## m sobre el suelo del punto del cofre que se centra (deja aire arriba para la columna del estallido)
+const T_RECENTRA := 0.6 * RITMO          ## s que tarda el encuadre en deslizarse (mismo ritmo que Mid al colocarse; sin girar ni hacer zoom: solo se desplaza)
+const LUCES_RADIO := 9.0                 ## 7/12: m alrededor del cofre en que las luces de la sala (receptor, antorchas…) se atenúan con la penumbra
+const LUCES_PENUMBRA := 0.1              ## fracción de su energía que les queda a esas luces en la penumbra (vuelven al estallido, en T_LUZ_VUELTA)
+const ESCALA_LIBRO := 1.3                ## 7/12: el libro de la ceremonia, más grande para que la runa escrita se lea (con LibroCeremonia3D.ESCRITURA_LADO 0,26 → 0,36)
+const LIBRO_ALTO := 1.62                 ## m sobre los pies de Mid del libro (antes 1,5; sube con la escala para no taparle la cabeza)
 
 var cofre: Node3D
 var ctrl: Cofre3D
@@ -165,6 +173,8 @@ var _mid_final := Vector3.ZERO                      ## dónde acaba Mid (tras el
 var _guia: Array = []                                ## trazos del glifo en el orden en que se dibuja (vacío = sin datos: se funde como antes)
 var escritura := 0.0                                ## 0..1 lo escrito de la runa (las pruebas)
 var _pausa_fin := false
+var _recentrado := Vector3.ZERO                     ## 7/12: desplazamiento (en el plano de la cámara) que lleva el centro del encuadre al cofre durante la anticipación
+var _luces: Array = []                              ## 7/12: [luz, energía base, última escrita] de las luces cercanas que se atenúan en la penumbra
 var _empuje_dir := Vector3.BACK
 var empuje_dist := 0.0                              ## lo que se la lanza de verdad (las pruebas)
 
@@ -194,6 +204,7 @@ func iniciar(p_cofre: Node3D, p_ctrl: Object, p_mundo: Object, p_glifo: String) 
 	if _anticipa:
 		process_priority = 1000          # se procesa DESPUÉS de la jugadora: su _vertical (gravedad/suelo) no se come el arco del empujón
 		_preparar_anticipacion()
+		_buscar_luces()                  # 7/12: las luces de la sala que la penumbra apaga
 	if ctrl != null:
 		ctrl.gesto_externo = true
 	if _pj != null:
@@ -360,7 +371,7 @@ func _crear_visuales() -> void:
 		_visuales.add_child(_libro)
 		_libro.preparar(nivel_libro if nivel_libro > 0 else Equipo3D.nivel_grimorio)
 		var base: Vector3 = _mid_final if _jugador != null else (_pj.global_position if _pj != null else cofre.global_position + Vector3(0, 0, 1.0))
-		_libro.global_position = base + Vector3(0, 1.5, 0)
+		_libro.global_position = base + Vector3(0, LIBRO_ALTO, 0)          # 7/12: antes 1,5 (el libro es ahora ESCALA_LIBRO veces mayor)
 		if _cam != null:
 			_libro.global_position += _cam.global_basis.x * 0.3
 		# La página mira hacia la cámara conservando profundidad y las dos tapas visibles.
@@ -391,6 +402,10 @@ func _process(delta: float) -> void:
 		_jugador.global_position = _acercar_de.lerp(_acercar_a, smoothstep(0, T_ACERCAR_FRENTE if _anticipa else 0.35, t))
 		if _anticipa and t >= T_ESTALLIDO:
 			_jugador.global_position = _posicion_empujada()
+			# 7/12 (arco medido ~0,2 m de 0,35): Jugador3D copia su posición al modelo ANTES que esta ceremonia (process_priority 1000) y su _vertical la va bajando
+			# con gravedad; se veía el arco del fotograma anterior ya recortado. El modelo visible se coloca aquí también, así el arco que se ve es EMPUJE_ALTURA entero.
+			if is_instance_valid(_pj) and not _jugador.is_ancestor_of(_pj):
+				_pj.global_position = _jugador.global_position
 	_mirar_cofre()
 	if _anticipa:
 		_actualizar_anticipacion()
@@ -455,7 +470,7 @@ func _process(delta: float) -> void:
 		var recogida: float = smoothstep(fin - 0.4, fin, t) if _continuado else 0.0
 		var cinto: Vector3 = _pj.punto_ceremonia_libro() if _pj != null else _libro_pos - Vector3.UP * 0.6
 		_libro.global_position = _libro_pos.lerp(cinto, recogida)
-		_libro.scale = Vector3.ONE * lerpf(1.0, 0.25, recogida)
+		_libro.scale = Vector3.ONE * lerpf(ESCALA_LIBRO, 0.25, recogida)          # 7/12: ESCALA_LIBRO (antes 1,0), para que la runa escrita se lea
 		if _evento("libro", abre_libro):
 			Sfx.play(cofre, "libro_abre")
 		if _evento("vuelo", vuelo):
@@ -466,7 +481,7 @@ func _process(delta: float) -> void:
 			_runa.global_position = _alto.lerp(destino, k) + Vector3.UP * sin(k * PI) * 0.3
 			var q0: Quaternion = _cam.global_basis.get_rotation_quaternion() if _cam != null else Quaternion.IDENTITY
 			var q1: Quaternion = (_libro.pagina.global_basis * Basis(Vector3.RIGHT, -PI / 2)).get_rotation_quaternion()
-			_runa.global_basis = Basis(q0.slerp(q1, k)).scaled(Vector3.ONE * lerpf(1.0, 0.45, k))
+			_runa.global_basis = Basis(q0.slerp(q1, k)).scaled(Vector3.ONE * lerpf(1.0, 0.45 * ESCALA_LIBRO * LibroCeremonia3D.ESCRITURA_LADO / 0.26, k))      # 7/12: llega del tamaño de la runa escrita (libro y caja mayores)
 			for i in _estela.size():
 				var h: float = k - (i + 1) * 0.035
 				_estela[i].visible = h > 0 and t < inscribe and not efectos_reducidos
@@ -523,6 +538,11 @@ func _process(delta: float) -> void:
 		if t > T_ESTALLIDO:
 			fraccion = lerpf(LUZ_ANTICIPACION, LUZ_ZONA_FRACCION, smoothstep(T_ESTALLIDO, T_ESTALLIDO + T_LUZ_VUELTA, t))
 		luz_baja = lerpf(1.0, fraccion, salida)
+		# 7/12: la penumbra también apaga las luces de la sala (el receptor de al lado dejaba un charco amarillo en pleno temblor); vuelven con el estallido.
+		var penumbra: float = smoothstep(0.0, T_HUNDE, t)
+		if t > T_ESTALLIDO:
+			penumbra *= 1.0 - smoothstep(T_ESTALLIDO, T_ESTALLIDO + T_LUZ_VUELTA, t)
+		_atenuar_luces(lerpf(1.0, LUCES_PENUMBRA, penumbra * salida))
 	if _sol != null:
 		_sol.light_energy = _sol0 * luz_baja
 	if _env != null:
@@ -706,6 +726,69 @@ func _quitar_brillo() -> void:
 	_brillo = null
 
 
+## 7/12: lo que alumbra la sala a menos de LUCES_RADIO m del cofre: las luces (omni y focos; el sol ya lo lleva `luz_baja`) y el brillo de las piezas del pulso
+## (receptor, prisma, cristal): su emisión y su mancha de luz en el suelo (`BrilloPulso3D`, aditiva: el suelo de la cueva casi no responde a las luces, y era esa
+## mancha amarilla del receptor la que no dejaba la sala a oscuras). Fuera quedan el propio cofre (brillo, columna, estallido: los gobierna la ceremonia), la
+## ceremonia y Mid. Cada entrada: [luz o material, parámetro ("" = light_energy), energía base, última escrita].
+func _buscar_luces() -> void:
+	_luces.clear()
+	if not is_inside_tree() or not is_instance_valid(cofre):
+		return
+	var centro: Vector3 = cofre.global_position
+	var vistos: Dictionary = {}
+	for n in get_tree().root.find_children("*", "VisualInstance3D", true, false):
+		var v := n as Node3D
+		if not v.is_inside_tree() or v.global_position.distance_to(centro) > LUCES_RADIO:
+			continue
+		if cofre.is_ancestor_of(v) or is_ancestor_of(v):
+			continue
+		if (is_instance_valid(_jugador) and _jugador.is_ancestor_of(v)) or (is_instance_valid(_pj) and _pj.is_ancestor_of(v)):
+			continue
+		if v is Light3D:
+			var l := v as Light3D
+			if not l is DirectionalLight3D and l.light_energy > 0.0:
+				_luces.append([l, "", l.light_energy, l.light_energy])
+		elif v is MeshInstance3D:
+			var mi := v as MeshInstance3D
+			var mats: Array = [mi.material_override]
+			if mi.mesh != null:
+				for s in mi.mesh.get_surface_count():
+					mats.append(mi.get_surface_override_material(s))
+			for m in mats:
+				var sm := m as ShaderMaterial
+				if sm == null or sm.shader == null:
+					continue
+				var params: Array = []
+				if sm.shader.code == BrilloPulso3D.CODIGO_SUELO:
+					params = ["energia"]
+				elif sm.shader.code == BrilloPulso3D.CODIGO:
+					params = ["energia", "energia_reposo"]
+				for p: String in params:
+					var valor: Variant = sm.get_shader_parameter(p)
+					var clave: String = "%d:%s" % [sm.get_instance_id(), p]
+					if valor == null or vistos.has(clave):            # un material compartido por varias mallas se atenúa una sola vez
+						continue
+					vistos[clave] = true
+					_luces.append([sm, p, float(valor), float(valor)])
+
+
+## Pone lo que alumbra la sala a `f` de su energía. Si su dueño la ha cambiado entretanto (una luz que late, el destello del receptor), se toma la nueva como base.
+func _atenuar_luces(f: float) -> void:
+	for e: Array in _luces:
+		if not is_instance_valid(e[0]):
+			continue
+		var param: String = e[1]
+		var actual: float = (e[0] as Light3D).light_energy if param == "" else float((e[0] as ShaderMaterial).get_shader_parameter(param))
+		if not is_equal_approx(actual, float(e[3])):
+			e[2] = actual
+		var nueva: float = float(e[2]) * f
+		if param == "":
+			(e[0] as Light3D).light_energy = nueva
+		else:
+			(e[0] as ShaderMaterial).set_shader_parameter(param, nueva)
+		e[3] = nueva
+
+
 ## Empujón: dónde acaba Mid (cofre → Mid, EMPUJE_DIST m) comprobando obstáculos y suelo; si no cabe se acorta hasta donde quepa (0 = no se mueve).
 func _calcular_empuje() -> void:
 	_empuje_dir = _acercar_a - cofre.global_position
@@ -830,6 +913,8 @@ func _restaurar() -> void:
 		_sol.light_energy = _sol0
 	if is_instance_valid(_env):
 		_env.ambient_light_energy = _amb0
+	_atenuar_luces(1.0)                                   # 7/12: las luces de la sala, a su energía
+	_luces.clear()
 	if is_instance_valid(_pj):
 		_pj.terminar_ceremonia_libro()
 		_pj.animacion_actual = ""
@@ -852,7 +937,11 @@ func cancelar() -> void:
 
 func _exit_tree() -> void:
 	if activa:
+		# 7/12: al cerrar el juego con la ceremonia en marcha, la entrega (recompensa_lista → CofrePuzle._al_abrirse) creaba las motas de apertura con un add_child
+		# sobre un padre que está quitando hijos («Parent node is busy…»). Se entrega igual (botín y flags), pero sin motas.
+		VfxCalidad3D.sin_motas = true
 		_confirmar()
+		VfxCalidad3D.sin_motas = false
 		if _anticipa:
 			_cortar_temblor()
 			_quitar_brillo()
@@ -891,6 +980,9 @@ func _esperar_confirmacion() -> void:
 	fase = "presentacion"
 	if not glifo.is_empty():
 		_lamina = LaminaGlifo.mostrar(self, glifo, true, false)      # la ficha de la runa (23/11): trae su propio nombre, así que se oculta el rótulo 3D
+		var zona_libro: Rect2 = _rect_libro_pantalla()
+		if zona_libro.has_area():
+			_lamina.dejar_libre(zona_libro)                         # 7/12: la lámina centrada tapaba el libro con la runa recién escrita: se aparta y no lo oscurece
 		_nombre.visible = false
 	else:
 		_nombre.visible = true
@@ -943,6 +1035,17 @@ func _preparar_travelling() -> void:
 	_cam_tamano = clampf(_tam0 * 0.55, 2.6, 3.6)
 	_cam = cine
 	cine.make_current()
+	# 7/12: en la anticipación la cámara de juego venía centrada en Mid y el cofre (y su columna) quedaba arriba, cortado. Se calcula cuánto hay que
+	# desplazar el encuadre, sin girarlo, para que el centro de la pantalla caiga entre Mid y el cofre (RECENTRA_COFRE). Lo aplica _actualizar_travelling.
+	_recentrado = Vector3.ZERO
+	if _anticipa:
+		var mid_pie: Vector3 = _acercar_a if _jugador != null else cofre.global_position
+		var foco: Vector3 = (mid_pie + Vector3.UP * 0.8).lerp(cofre.global_position + Vector3.UP * RECENTRA_ALTO, RECENTRA_COFRE)
+		var b: Basis = _cam_inicio.basis.orthonormalized()
+		var rel: Vector3 = foco - _cam_inicio.origin
+		var dx: float = rel.dot(b.x) - _h0                # el centro del cuadro ya está corrido h_offset / v_offset
+		var dy: float = rel.dot(b.y) - _v0
+		_recentrado = b.x * dx + b.y * dy               # (en perspectiva también vale: desplazar la cámara en su plano lleva el punto al eje de la vista)
 
 func _actualizar_travelling(sale: float, fin: float) -> void:
 	if not is_instance_valid(_cam) or not is_instance_valid(_cam_juego):
@@ -950,6 +1053,8 @@ func _actualizar_travelling(sale: float, fin: float) -> void:
 	var k: float = smoothstep(sale, sale + _trav(), t) if not efectos_reducidos else 0.0
 	var regreso: float = smoothstep(fin - 0.65, fin, t) if _continuado else 0.0
 	var pose: Transform3D = _pose_orbita(k * (1.0 - regreso))
+	# 7/12: recentrado suave en la anticipación (entra con Mid colocándose; se lo va comiendo el travelling, que ya encuadra a los dos). Solo traslada: ni gira ni hace zoom.
+	pose.origin += _recentrado * smoothstep(0.0, T_RECENTRA, t) * (1.0 - k) * (1.0 - regreso)
 	var tam: float = lerpf(_tam0, _cam_tamano, k)
 	_cam.global_transform = pose.interpolate_with(_cam_juego.global_transform, regreso)
 	_cam.size = lerpf(tam, _tam0, regreso)
@@ -989,6 +1094,30 @@ func _pulsar_continuar() -> bool:
 		_lamina.completar_texto()
 		return true
 	return continuar()
+
+
+## 7/12: el rectángulo (px del viewport, con margen) que ocupa en pantalla el libro abierto; vacío si no hay libro o cámara.
+func _rect_libro_pantalla() -> Rect2:
+	if _libro == null or not is_instance_valid(_cam) or not _libro.is_inside_tree():
+		return Rect2()
+	var r := Rect2()
+	var primero: bool = true
+	for m in _libro.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		if mi.mesh == null or not mi.is_visible_in_tree():
+			continue
+		var bb: AABB = mi.get_aabb()
+		for i in 8:
+			var p: Vector3 = mi.global_transform * bb.get_endpoint(i)
+			if _cam.is_position_behind(p):
+				continue
+			var q: Vector2 = _cam.unproject_position(p)
+			if primero:
+				r = Rect2(q, Vector2.ZERO)
+				primero = false
+			else:
+				r = r.expand(q)
+	return r.grow(24.0) if not primero else Rect2()
 
 
 func _cerrar_lamina() -> void:

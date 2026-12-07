@@ -41,6 +41,9 @@ void fragment() {
 """
 static var _shader_columna: Shader = null
 static var _mat_motas: StandardMaterial3D = null
+## 7/12: true = `motas` no crea nada (devuelve null). Lo pone CeremoniaCofre3D._exit_tree mientras entrega la recompensa al salir del árbol: ahí los padres están
+## ocupados quitando hijos y el `add_child` de las motas de apertura (CofrePuzle._al_abrirse) daba «Parent node is busy…». Al salir no hay nadie que las vea.
+static var sin_motas: bool = false
 
 
 ## Pone la columna de luz de `color` en el origen de `padre` (el cofre). Devuelve el nodo raíz de la columna; se apaga con `apagar(raiz)`.
@@ -121,6 +124,8 @@ static func encendida(raiz: Variant) -> bool:
 ## Una ráfaga de motas del color en `pos` (GLOBAL). `continuo`: no se apaga sola (la columna de luz las lleva subiendo).
 static func motas(padre: Node3D, pos: Vector3, color: Color, n: int = 26, vida: float = 1.1, tam: float = 0.1, vel: float = 1.8, radio: float = 0.4, continuo: bool = false,
 		direccion: Vector3 = Vector3.UP, abanico: float = 55.0) -> GPUParticles3D:
+	if sin_motas or padre == null:
+		return null                                   # 7/12: saliendo del árbol (ver `sin_motas`)
 	var gp := GPUParticles3D.new()
 	gp.name = "MotasCalidad"
 	gp.add_to_group(GRUPO_MOTAS)

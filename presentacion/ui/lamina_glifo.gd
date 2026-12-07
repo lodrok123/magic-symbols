@@ -46,6 +46,14 @@ var _cerrando: bool = false
 var _t_cierre: float = 0.0
 var _pauso: bool = false
 var _congelada: bool = false
+## 7/12: zona de la pantalla (px del viewport) que la lámina deja a la vista: la ceremonia del cofre le pasa el libro con la runa recién escrita, que la lámina centrada tapaba.
+## Vacía = como siempre (centrada, con el velo entero).
+var _zona: Rect2 = Rect2()
+var _velo: ColorRect
+var _vineta: TextureRect
+var _velos_zona: Array[ColorRect] = []
+const GRUPO: Rect2 = Rect2(460.0, 300.0, 1000.0, 520.0)     ## 7/12: lo que ocupan rótulo y carta en el lienzo de referencia (lo que se mueve al dejar libre una zona)
+const FRANJA_ABAJO: float = 110.0                            ## px de referencia que se dejan libres abajo (el «Continuar» de quien la muestra)
 
 
 static func mostrar(padre: Node, p_id: String, p_nueva: bool = true, p_cierre_propio: bool = false) -> LaminaGlifo:
@@ -141,6 +149,7 @@ func _construir() -> void:
 	vel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fondo.add_child(vel)
+	_velo = vel
 	var gr := Gradient.new()
 	gr.offsets = PackedFloat32Array([0.45, 1.0])
 	gr.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0.55)])
@@ -158,6 +167,7 @@ func _construir() -> void:
 	vineta.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	vineta.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_fondo.add_child(vineta)
+	_vineta = vineta
 	# El lienzo de referencia.
 	_lienzo = Control.new()
 	_lienzo.name = "Lienzo"
@@ -250,6 +260,60 @@ func _ajustar() -> void:
 	var s: float = minf(vp.x / REF.x, vp.y / REF.y)
 	_lienzo.scale = Vector2(s, s)
 	_lienzo.position = (vp - REF * s) * 0.5
+	if _zona.has_area():
+		_ajustar_a_zona(vp, s)
+
+
+## 7/12: deja a la vista `zona` (px del viewport): la carta (con su rótulo) se encoge lo justo y se coloca en el hueco libre más amplio (a un lado, encima o
+## debajo de la zona, sin pisar la franja de abajo del «Continuar»), y el velo oscuro rodea la zona en vez de cubrirla.
+func dejar_libre(zona: Rect2) -> void:
+	_zona = zona
+	_ajustar()
+
+
+func _ajustar_a_zona(vp: Vector2, s0: float) -> void:
+	var alto_util: float = vp.y - FRANJA_ABAJO * s0
+	var z: Rect2 = _zona
+	var huecos: Array[Rect2] = [
+		Rect2(z.end.x, 0.0, vp.x - z.end.x, alto_util),
+		Rect2(0.0, 0.0, z.position.x, alto_util),
+		Rect2(0.0, z.end.y, vp.x, alto_util - z.end.y),
+		Rect2(0.0, 0.0, vp.x, z.position.y),
+	]
+	var mejor := Rect2()
+	var s_mejor: float = 0.0
+	for h: Rect2 in huecos:
+		if h.size.x <= 0.0 or h.size.y <= 0.0:
+			continue
+		var sh: float = minf(s0, minf(h.size.x * 0.94 / GRUPO.size.x, h.size.y * 0.94 / GRUPO.size.y))
+		if sh > s_mejor:
+			s_mejor = sh
+			mejor = h
+	if s_mejor > 0.0:
+		_lienzo.scale = Vector2(s_mejor, s_mejor)
+		_lienzo.position = mejor.get_center() - GRUPO.get_center() * s_mejor
+	# el velo, en cuatro piezas alrededor de la zona (la zona queda sin oscurecer); sin viñeta, que oscurecería sus bordes
+	if _velo != null:
+		_velo.visible = false
+	if _vineta != null:
+		_vineta.visible = false
+	if _velos_zona.is_empty() and _fondo != null and _velo != null:
+		for i in 4:
+			var r := ColorRect.new()
+			r.color = _velo.color
+			r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			_fondo.add_child(r)
+			_velos_zona.append(r)
+	var zr: Rect2 = z.intersection(Rect2(Vector2.ZERO, vp))
+	var piezas: Array[Rect2] = [
+		Rect2(0.0, 0.0, vp.x, zr.position.y),
+		Rect2(0.0, zr.end.y, vp.x, vp.y - zr.end.y),
+		Rect2(0.0, zr.position.y, zr.position.x, zr.size.y),
+		Rect2(zr.end.x, zr.position.y, vp.x - zr.end.x, zr.size.y),
+	]
+	for i in _velos_zona.size():
+		_velos_zona[i].position = piezas[i].position
+		_velos_zona[i].size = piezas[i].size
 
 
 # ---------------------------------------------------------------------------------------------------------------------

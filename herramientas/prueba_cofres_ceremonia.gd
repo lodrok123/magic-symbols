@@ -180,7 +180,7 @@ func _initialize() -> void:
 		ok(absf(r["y"]) < 0.01, "empuje %s Mid acaba en el suelo (y=%.3f)" % [nombre, r["y"]])
 		match nombre:
 			"libre":
-				ok(absf(r["recorrido"] - CeremoniaCofre3D.EMPUJE_DIST) < 0.02 and r["en_aire"] > 0.1, "empuje libre: %.2f m con arco de %.2f m" % [r["recorrido"], r["en_aire"]])
+				ok(absf(r["recorrido"] - CeremoniaCofre3D.EMPUJE_DIST) < 0.02 and r["en_aire"] > CeremoniaCofre3D.EMPUJE_ALTURA - 0.02, "empuje libre: %.2f m con arco de %.2f m (pedido %.2f; 7/12: antes bastaba > 0,1)" % [r["recorrido"], r["en_aire"], CeremoniaCofre3D.EMPUJE_ALTURA])
 				ok(r["detras"] > 0.99 and r["mira"] > 0.99, "empuje libre: detrás del cofre (%.3f) y mirándolo (%.3f)" % [r["detras"], r["mira"]])
 			"muro":
 				ok(r["recorrido"] < CeremoniaCofre3D.EMPUJE_DIST - 0.4 and r["recorrido"] > 0.3 and r["atraviesa_muro"] == false, "empuje con muro detrás se acorta sin atravesarlo (%.2f m)" % r["recorrido"])

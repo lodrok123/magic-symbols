@@ -53,7 +53,7 @@ func inscribir(tex: Texture2D, progreso: float) -> void:
 	if inscripcion == null:
 		inscripcion = MeshInstance3D.new()
 		var q := QuadMesh.new()
-		q.size = Vector2(0.34, 0.43)
+		q.size = Vector2(0.34, 0.43) * (ESCRITURA_LADO / 0.26)          # 7/12: crece con la caja del trazo, para que la tinta se funda con el glifo pintado en el mismo sitio
 		inscripcion.mesh = q
 		pagina.add_child(inscripcion)
 		inscripcion.rotation.x = -PI / 2.0
@@ -73,8 +73,8 @@ func inscribir(tex: Texture2D, progreso: float) -> void:
 ## --- Escritura trazo a trazo (6.º encargo) ---
 ## `guia` = polilíneas del glifo en el orden en que el jugador lo traza (`TrazosRectos.guia_polilineas(TrazosRectos.texto_guia(id, false))`,
 ## cajas de 1x1 con la y hacia abajo). Se pintan sobre la página con la misma orientación que la textura de `inscribir`.
-const ESCRITURA_LADO := 0.26                 ## m: lado de la caja del glifo en la página
-const ESCRITURA_GROSOR := 0.017              ## m: ancho de la tinta
+const ESCRITURA_LADO := 0.36                 ## m: lado de la caja del glifo en la página (7/12: antes 0,26, se leía poco; la página útil mide 0,44 de ancho)
+const ESCRITURA_GROSOR := 0.023              ## m: ancho de la tinta (7/12: crece con la caja, antes 0,017)
 const ESCRITURA_TINTA := Color(0.20, 0.11, 0.035)
 const ESCRITURA_ESTELA := 0.10               ## fracción del recorrido que brilla detrás de la punta
 var _tinta: MeshInstance3D = null
@@ -125,8 +125,8 @@ func escribir(guia: Array, progreso: float, color: Color, con_punta: bool) -> Ve
 		_tinta.position.y = 0.007
 		_punta = MeshInstance3D.new()
 		var esfera := SphereMesh.new()
-		esfera.radius = 0.016
-		esfera.height = 0.032
+		esfera.radius = 0.02                      # 7/12: antes 0,016 (la tinta es más gruesa)
+		esfera.height = 0.04
 		_punta.mesh = esfera
 		var mp := StandardMaterial3D.new()
 		mp.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -206,7 +206,7 @@ func destello(f: float, color: Color) -> void:
 		pagina.add_child(_flash)
 		_flash.position.y = 0.012
 	_flash.visible = f > 0.0 and f < 1.0
-	_flash.scale = Vector3.ONE * lerpf(0.22, 0.46, f)
+	_flash.scale = Vector3.ONE * lerpf(0.22, 0.46, f) * (ESCRITURA_LADO / 0.26)          # 7/12: crece con la caja del trazo
 	(_flash.material_override as StandardMaterial3D).albedo_color = Color(color, (1.0 - f) * 0.55)
 
 

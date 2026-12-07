@@ -326,14 +326,18 @@ func _secuencia(c: Vector2i) -> void:
 	var fin_extra: int = 0
 	var t_prev: float = -1.0
 	var fase_ant_vista: String = ""
+	var arco: float = 0.0                      # 7/12: lo que sube el modelo visible de Mid en el empujón
 	while n < 600 and fin_extra < 6:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var img: Image = root.get_viewport().get_texture().get_image()
 		img.save_png(carpeta.path_join("sec_%04d.png" % n))
+		if not seq.hecha and seq.t >= CeremoniaCofre3D.T_ESTALLIDO and seq.t <= CeremoniaCofre3D.T_ESTALLIDO + CeremoniaCofre3D.EMPUJE_T + 0.05:
+			arco = maxf(arco, (jugador.get("pj") as Node3D).global_position.y - seq._acercar_a.y)
 		if seq.fase_anticipacion != fase_ant_vista or (seq.esperando_input and en_pausa == 0):
 			fase_ant_vista = seq.fase_anticipacion
-			print("FASE sec_%04d t=%.3f fase_anticipacion=%s fase=%s" % [n, seq.t, seq.fase_anticipacion, seq.fase])
+			var cam_v: Camera3D = root.get_viewport().get_camera_3d()
+			print("FASE sec_%04d t=%.3f fase_anticipacion=%s fase=%s cofre_px=%s" % [n, seq.t, seq.fase_anticipacion, seq.fase, _px(cam_v, _tesoro.global_position + Vector3(0, 0.5, 0)) if cam_v != null else Vector2.ZERO])
 		if n % 6 == 0 or seq.esperando_input and en_pausa == 0:
 			print("sec_%04d t=%.2f fase=%s/%s pausa=%s Mid=%s escritura=%.2f" % [n, seq.t, seq.fase, seq.fase_anticipacion, seq.esperando_input, _px(_cam, jugador.global_position), seq.escritura])
 		if seq.hecha:
@@ -347,6 +351,7 @@ func _secuencia(c: Vector2i) -> void:
 						seq._pulsar_continuar()
 		t_prev = seq.t
 		n += 1
+	print("secuencia: arco visible del empujón %.3f m (pedido %.2f)" % [arco, CeremoniaCofre3D.EMPUJE_ALTURA])
 	print("secuencia: %d fotogramas en %s" % [n, carpeta])
 
 

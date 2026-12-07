@@ -26,8 +26,31 @@ func _escenario() -> void:
 	var mira_al_cofre := true
 	var pagina_legible := false
 	var libro_sobre_personaje := false
+	var arco_visto: float = 0.0                 # 7/12: lo que sube el MODELO visible de Mid en el empujón (con la jugadora real: su gravedad no debe comérselo)
+	var luces_rec: Array = receptor.find_children("*", "Light3D", true, false)       # 7/12: la luz del receptor de al lado se apaga en la penumbra y vuelve después
+	var energia_rec0: Array = []
+	for l in luces_rec:
+		energia_rec0.append((l as Light3D).light_energy)
+	var mancha: ShaderMaterial = null                 # 7/12: y su mancha de luz en el suelo (BrilloPulso3D.suelo_azul), que es la que se ve
+	var mancha_mi := receptor.find_child("suelo_azul", true, false) as MeshInstance3D
+	if mancha_mi != null:
+		mancha = mancha_mi.material_override as ShaderMaterial
+	var mancha0: float = float(mancha.get_shader_parameter("energia")) if mancha != null else 0.0
+	var mancha_temblor: float = -1.0
+	var rec_en_temblor: float = -1.0
+	var cofre_y_temblor: float = -1.0
 	while not seq.hecha and reloj.t - inicio < 16:
 		await process_frame
+		if seq.fase_anticipacion == "tiembla" and cofre_y_temblor < 0.0:
+			var vp: Vector2 = root.get_viewport().get_visible_rect().size
+			cofre_y_temblor = seq._cam.unproject_position(tesoro.global_position + Vector3.UP * 0.5).y / vp.y
+			rec_en_temblor = 0.0
+			for i in luces_rec.size():
+				rec_en_temblor = maxf(rec_en_temblor, (luces_rec[i] as Light3D).light_energy / maxf(float(energia_rec0[i]), 0.0001))
+			if mancha != null:
+				mancha_temblor = float(mancha.get_shader_parameter("energia")) / maxf(mancha0, 0.0001)
+		if seq._anticipa and seq.t >= CeremoniaCofre3D.T_ESTALLIDO and seq.t <= CeremoniaCofre3D.T_ESTALLIDO + CeremoniaCofre3D.EMPUJE_T:
+			arco_visto = maxf(arco_visto, jugador.pj.global_position.y - seq._acercar_a.y)
 		if seq.esperando_input:
 			if espera_desde < 0:
 				espera_desde = reloj.t
@@ -54,6 +77,15 @@ func _escenario() -> void:
 			pagina_legible = pagina_legible or normal.dot(seq._cam.global_basis.z.normalized()) > 0.4
 			libro_sobre_personaje = libro_sobre_personaje or (seq._libro.global_position - jugador.global_position - Vector3.UP).dot(seq._cam.global_basis.y) > 0.2
 	_ok("personaje mira al cofre durante toda la ceremonia", mira_al_cofre)
+	if seq._anticipa and seq.empuje_dist > 0.05:
+		_ok("el empujón se ve con su arco entero (%.2f m de %.2f; 7/12)" % [arco_visto, CeremoniaCofre3D.EMPUJE_ALTURA], arco_visto >= CeremoniaCofre3D.EMPUJE_ALTURA * 0.9)
+	if seq._anticipa:
+		_ok("en el temblor el cofre está cerca del centro vertical del cuadro (%.2f de la altura; 7/12)" % cofre_y_temblor, cofre_y_temblor > 0.35 and cofre_y_temblor < 0.65)
+		var vuelve: bool = true
+		for i in luces_rec.size():
+			vuelve = vuelve and is_equal_approx((luces_rec[i] as Light3D).light_energy, float(energia_rec0[i]))
+		_ok("la luz del receptor se apaga en el temblor (%.2f de su energía) y vuelve al acabar (7/12)" % rec_en_temblor, not luces_rec.is_empty() and rec_en_temblor <= CeremoniaCofre3D.LUCES_PENUMBRA + 0.01 and vuelve)
+		_ok("y su mancha de luz en el suelo también (%.2f) y vuelve (7/12)" % mancha_temblor, mancha != null and mancha_temblor <= CeremoniaCofre3D.LUCES_PENUMBRA + 0.01 and is_equal_approx(float(mancha.get_shader_parameter("energia")), mancha0))
 	_ok("presentacion espera confirmacion explicita", verifico_espera)
 	_ok("libro tridimensional y vuelo presentes", hubo_pagina and hubo_vuelo)
 	_ok("pagina orientada hacia la camara del nivel", pagina_legible)
