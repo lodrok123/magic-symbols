@@ -1,0 +1,45 @@
+Edit IMAGE1, the existing six-panel Magic Symbols B2 storyboard, to faithfully implement SCRIPT REVISION 2. Preserve the exact 3 columns x 2 rows grid, typography hierarchy, cream caption bands, charcoal headers, cave rendering and CURRENT stylized slender green-uniform Mid. This is a precise production correction, not a redesign. Output one complete high-resolution landscape six-panel sheet.
+
+REFERENCES:
+Image1 is the edit target, previous B2 sheet. KEEP its borders, title layout, chest design, stylized Mid identity, green bell tunic and short capelet, camera continuity. Its faulty floor cracks, book page assignment, orange stroke, wrong HUD location are replaced below.
+Image2 is the real cave screenshot. It is AUTHORITATIVE for existing floor CRACK GEOMETRY and all cave props. Trace ONLY these actual cyan fissures; do not invent, redraw, extend or add any branches. In particular NO NEW CYAN VERTICAL BRANCH leading straight up under chest. Use the same rocky texture and existing floor cracks in panel01 and panel06, pixel-identical projected paths for the same wide camera, only brightness changes. Light can flow toward chest along those existing paths without any newly drawn connection. Keep floor veins dark02-05.
+Image3 is the authoritative current stylized Mid model in green bell tunic and capelet. Keep longer legs, smaller head, slim stylized proportions, peach-copper hair, green hood edged cream, flared tunic sleeves, cream embroidery, brown boots and belt. Do not revert to squat baby chibi, leaf cape or bare arms.
+Image4 is actual GAME HUD screenshot. Use ONLY its bottom-center trio of parchment spell cards and placement. Ignore old Mid, forest, debug overlays and all other UI. HUD is screen-space, NOT an object floating in the room. Normalize actual layout within panel06 scene viewport: three card centers x=45.2%,50%,54.8%, y≈93.2% of screen height (viewport before caption strip), each card roughly4% viewport width x7% viewport height. 1,2,3 left-to-right. Keep this modest HUD scale. The three cards must sit just above the BOTTOM EDGE of the game image, not mid-scene, and above but almost touching the caption strip.
+
+Title exact "COFRE LEGENDARIO · B2 REVISIÓN 2".
+Subtitle exact "La runa busca su página · Una sola pausa, al terminar de escribir".
+Footer exact "≈ 4,1 s + confirmación + 0,5 s · Una sola pausa, con la runa ya escrita · Mantener para saltar".
+Small footer note "Azul elemental: provisional".
+Keep same SIX Spanish captions:
+01 "La cueva entrega su luz al cofre."
+02 "La tapa cede; Mid retrocede."
+03 "La runa sale y no espera."
+04 "Las páginas buscan la hoja en blanco."
+05 "Se escribe como tú la trazarás."
+06 "Libro cerrado; el hechizo ya está en el HUD."
+
+APPLY PANEL BY PANEL:
+01 "01 · LLAMADA" timing "0–0,8 s":
+Wide game camera. Mid LEFT of whole CLOSED chest, three-quarter, reaching clasp. Cyan light traveling TOWARD chest exclusively ALONG EXISTING fissures from image2; use brighter moving segments and small directional pulses INSIDE those same fissures, no drawn arrows on floor, no new crack branches. Gold leaks only from chest seams and lid trembles. Match projected floor path EXACTLY again in06.
+02 "02 · APERTURA" timing "0,8–1,5 s":
+Keep lid open with strong contained vertical GOLD column, Mid recoiling a step LEFT and shielding face with forearm, cyan fissures dark. Whole chest unobstructed. Keep as target apart from floor path consistency.
+03 "03 · LA RUNA SUBE" timing "1,5–2,1 s":
+BLUE angular R-shaped Pulse rune ascends above chest; gold column fading. Explicitly Mid's shielding ARM IS NOW LOWERED to her side, head and eyes visibly tilted UP toward high rune, chin up. Camera begins smooth approach. NO name, NO Continue, NO early pause. Dark fissures.
+04 "04 · EL LIBRO LA LLAMA" timing "2,1–2,9 s":
+SAME game camera approached; NO over-shoulder cutaway, NO foreground hand-held 3D book. Illustrated 2D green grimoire overlay slides from bottom occupying LOWER HALF, with rapidly flipping pages. Empty glowing circle MUST BE ON THE LEFT PAGE (viewer-left) and NOT right. Airborne BLUE rune angles down toward that LEFT circle with continuous BLUE trail. Mid visibly follows descending rune WITH HEAD AND EYES, now gazing down-right toward the book compared to up-look in03. Ensure Mid's ENTIRE BODY remains visible above/left of book: reposition scene framing slightly upward and place Mid at left within upper half so overlay does NOT cover legs, torso or face. Keep same relative room geography, Mid left of chest. Right page blank. Do not show name or button yet.
+05 "05 · LUZ A TINTA" timing "2,9–4,1 s + espera":
+Same book overlay in lower half. Rune writes itself STROKE BY STROKE on LEFT PAGE inside same circle as04. Correct angular R symbol: earlier strokes dark brown/black ink, leading WRITING TIP luminous BLUE (same elemental hue as airborne rune). The trailing blue cools directly into dark ink. A tiny BLUE completion flash at final endpoint. ABSOLUTELY NO ORANGE, EMBERS, GOLD, GOLDEN SPARKS OR GOLD DUST on the book or rune. Remove prior 1,2,3 stroke numbers and numbered arrows; use visible partial stroke and writing tip to express sequential drawing. RIGHT PAGE has exact:
+"Pulso"
+"Suelta una onda de su elemento."
+"Continuar"
+This is the ONLY pause/control in the sequence. Mid remains ENTIRELY visible in the cave upper-left, head tracking the left page. Book should be green leather, cream parchment and dark ink with muted neutral stone-grey/silver fittings (no gold trim or gold highlights on book); blue is its ONLY magical glow. Maintain nice illustrated art. No unrelated glyphs on paper.
+06 "06 · REGRESO" timing "0,5 s tras confirmar":
+Return to SAME WIDE camera and EXACT EXISTING floor crack geometry as01 / image2. The chest stays OPEN BUT COMPLETELY POWERLESS AND UNLIT: interior DARK NAVY, gold fittings DULL aged metal, no emission, no warm halo or gold ground light, no column, no hovering rune. Separate existing pedestal may retain normal pale glow.
+Cyan fissures restore brightness along EXACTLY same paths as01.
+At VERY BOTTOM CENTER draw three small real HUD parchment cards1,2,3 using image4 positions described above. Card1 glows BLUE with Pulse icon; cards2,3 neutral.
+The book is CLOSED and SHRINKING DIAGONALLY INTO HUD CARD1: show one SMALL closed green book in motion just above-left of slot1, smaller than the full overlay but larger than card, with a thin BLUE tapered motion trail ending PRECISELY at slot1. It must visually converge to first HUD card, not fall out of frame bottom-left or toward screen center. One book only. No duplicate floating oversized HUD, no numbers as world objects.
+Entire Mid visible left, control restored. Keep game image, caption and footer separate.
+
+COLOR RULE: gold belongs to chest and its01/02 opening light only; airborne rune03/04, writing tip05, completion flash05 and HUD1 in06 all SAME BLUE. Paper inscription cools from BLUE to INK, never orange. NO GOLD ANYWHERE ON BOOK04/05/06, including decorative fittings, switch to muted grey/silver. Cyan floor separate from blue rune. Mid's ordinary cream outfit piping not emissive.
+
+STRICT: preserve exact six-panel arrangement for comparison; preserve current redesigned Mid; all times corrected; left circle in04 and left inscription05; right name/text/button05; Mid unobstructed04/05 and follows rune with head; existing crack paths only01/06; real bottom-center HUD; book shrinks to1; chest totally dark06. No new subplot, invented environment, watermark or debug text.

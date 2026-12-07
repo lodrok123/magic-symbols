@@ -1,0 +1,51 @@
+Use case: stylized-concept.
+Create ONE finished landscape six-panel storyboard reference sheet for Magic Symbols, revision B2. Follow the supplied B2 script EXACTLY, replacing the choreography of alternative B. This is a new image using references, not a revision of the environment. Same SIX-panel grid (3 columns x 2 rows), same panel sizes, dark charcoal header bars with gold serif titles, narrow cream caption strips, restrained gold dividers and dark header/footer as reference 4, so it can be compared side-by-side with that earlier sheet. Clean legible Spanish typography. Large game scenes, not too much border.
+Title exact "COFRE LEGENDARIO · ALTERNATIVA B2".
+Subtitle exact "La runa busca su página · Una sola pausa, al terminar de escribir".
+Output polished high-resolution landscape sheet, ideally 3072 x 2048.
+
+REFERENCE PRIORITIES — IMPORTANT:
+IMAGE 1: the REAL cave screenshot. Preserve this exact game environment, coarse cracked blue-grey stone floor, cyan cracks, low chunky stone walls, stalagmites, navy-and-gold chest near upper center and luminous stone pedestal immediately to its right, slanted stone device lower right. Preserve layout, look and game-rendered geometry. Do not invent rooms, furniture, windows or shelves. Ignore OLD SMALL CHARACTER in this screenshot.
+IMAGE 2: authoritative CURRENT REDESIGNED MID, green outfit ONLY, multi-view "campana" model sheet. Match her stylized proportions: longer slim legs, smaller head relative to body than the obsolete baby/chibi model, expressive face, peach-copper hair, forest-green pointed soft hood, smooth short green capelet with thin cream-gold edging, long-sleeved bell-shaped green tunic with cream-gold flared cuffs and split flared embroidered skirt hem, brown belt and pouch, olive slim trousers, tall brown boots. Consistent face and costume in EVERY panel. Do not use the former oversized-headed squat chibi Mid, scalloped leaf cape or bare forearms. Character proportions and outfit from image2 OVERRIDE ALL other images. No red clothes. Retain stylized game art, not photorealistic adult.
+IMAGE 3: illustrated green GRIMOIRE UI art. Use its green leather, gold fittings and cream parchment as a SCREEN-SPACE 2D illustrated foreground overlay in 04 and 05. It is NOT a handheld 3D book, no over-the-shoulder cutaway, no giant body or hands in foreground. Ignore debug text, side menus, labels and existing drawn example glyphs. Preserve only book art and empty circular inscription field.
+IMAGE 4: previous ALTERNATIVE B storyboard. Use ONLY its exact 3x2 grid, border layout, type hierarchy, the angular R-like PULSO rune silhouette and restrained game-rendered cave/chest visual style. DO NOT copy old character model, old chronology, old captions, golden airborne rune, early Continue button, handheld book or over-the-shoulder composition. B2 overrides its ACTION.
+
+CAMERA: all panels remain within same cave. Mid positioned screen-LEFT of the whole chest, seen in THREE-QUARTER rather than standing centered blocking it. Initial elevated orthographic game camera. Smooth push-in starts in 03; 04 and 05 continue SAME camera with illustrated book overlay sliding up across LOWER HALF of frame. Keep actual Mid and cofre visible in upper scene. 06 returns to normal game camera and HUD.
+
+COLOR STORY:
+Cyan: cave floor cracks only; flow toward chest in01, go DARK in02 and STAY DARK through03,04,05; relight only in06.
+Gold: legendary chest metalwork, its seam light, column at opening and final gold dust burst.
+ELEMENT COLOR: airborne rune in03 and flight in04 MUST be saturated luminous BLUE (provisional elemental example), not gold, not white. Distinguish blue rune from gold chest light. No change of rune shape.
+Ink: drawn rune on page, dark brown/black permanent strokes. Fresh leading edge briefly glows ember-orange before cooling into ink. Gold dust only at completion.
+
+EXACT SIX PANELS:
+01 title "01 · LLAMADA" timing "0–0,8 s".
+Scene: Mid arrives three-quarter on the LEFT of CLOSED chest, whole chest unobstructed. She reaches and touches clasp from left side. Cyan crack light visibly runs along EXISTING floor fissures toward chest as traveling streaks on ground, concentrating at chest feet, gold light leaks from seams, lid subtly shakes (fine action accents). Preserve existing pedestal and cave landmarks.
+Caption exact "La cueva entrega su luz al cofre."
+
+02 title "02 · APERTURA" timing "0,8–1,5 s".
+Scene: lid springs OPEN on rear hinge, still attached to chest, a strong narrow COLUMN OF GOLD LIGHT bursts UP from within. This column is explicitly required, unlike earlier B. Mid steps back leftward with one forearm shielding her face, readable recoil pose, no contact with lid now. Chest fully visible. Existing cave fissures around chest now dark blue-grey, completely unlit, energy spent. Golden illumination on Mid and rock, silhouettes legible, no white screen flash.
+Caption exact "La tapa cede; Mid retrocede."
+
+03 title "03 · LA RUNA SUBE" timing "1,5–2,3 s".
+Scene: angular R-shaped Pulse rune ascends from OPEN chest in luminous BLUE, independent of fading gold column. Blue rune full clear silhouette, chest light softer now. Mid remains left watching. Camera begins gentle approach. Floor cracks remain DARK. NO glyph name anywhere in scene, NO button, NO pause indicator. Motion continues straight onward.
+Caption exact "La runa sale y no espera."
+
+04 title "04 · EL LIBRO LA LLAMA" timing "2,3–2,9 s".
+Scene: SAME camera pushed nearer, same actual cave and Mid and open chest in upper HALF. Illustrated ornate green grimoire rises from bottom as clean 2D SCREEN OVERLAY occupying lower HALF of frame, open spread parallel to screen, no hands. Pages flip themselves (show lifted curling leaf at fold) toward blank page, a single EMPTY circular receptacle softly glowing on paper. Airborne BLUE R-rune tilts from world toward that blank circle with continuous curved BLUE trailing stroke linking world and foreground book. Show it IN TRANSIT, no settled ink glyph yet. Floor cracks remain dark. No name or Continue yet.
+Caption exact "Las páginas buscan la hoja en blanco."
+
+05 title "05 · LUZ A TINTA" timing "2,9–4,1 s + espera".
+Scene: same book overlay lower half, same cave world above, NO over-shoulder camera. Show angular R-rune being WRITTEN STROKE BY STROKE inside the page circle rather than an intact icon simply dropping in. Give a clear trailing writing tip, earlier strokes dark ink, current stroke ember-orange fading to ink, tiny golden dust puff at finishing leg. To convey chronology within still frame, use subtle tiny numbered stroke arrows 1,2,3 on the diagram (stem, angular upper bowl, diagonal leg), no extra inset panels or separate duplicate runes. Empty circle and ink remain crisp.
+After completion this is the ONLY pause: on the paper show exact name "Pulso", short explanation "Emite un pulso que recorre los conductores." and tasteful small "Continuar" control. These appear ONLY IN PANEL05, never03 or04. Ink rune is the focus, no other invented glyphs.
+Caption exact "Se escribe como tú la trazarás."
+
+06 title "06 · REGRESO" timing "0,5 s tras confirmar".
+Scene: SAME normal wide game camera as01. Book overlay snaps SHUT and slides down off bottom edge; show just closed illustrated cover exiting bottom as action accent, no hands. Mid upright screen-left, ready to move. Chest stays OPEN, no column, no light or rune above it. Existing floor cyan fissures glow again, visibly restored to cyan along original paths. A small normal GAME HUD along bottom has THREE spell slots; one newly unlocked slot visibly lights up with BLUE Pulse rune icon and subtle activation glow. This HUD activation is the visual payoff. Nothing says Continue here.
+Caption exact "Libro cerrado; el hechizo ya está en el HUD."
+
+FOOTER exact:
+"≈ 4,1 s + confirmación + 0,5 s · Una sola pausa, con la runa ya escrita · Mantener para saltar"
+Small restrained production note at footer edge: "Azul elemental: provisional".
+
+STRICT CONTINUITY: Exactly six panels. Chest closed01, open02 onward. Mid never blocks whole chest and is not squat baby chibi. Cyan fissures dark02-05 and restored06. Airborne rune blue03-04, fresh stroke ember then dark ink05. Gold column only opening02, no giant persistent pillar. No name or Continue03; only05 waits. Foreground book is illustrated screen-space overlay04-05, not held or floating physical prop. Same cave throughout; no invented environment. Same layout as reference4 but NEW B2 chronology and CURRENT MID. No watermarks or debug UI.

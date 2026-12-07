@@ -1,0 +1,95 @@
+MAGIC SYMBOLS — LEGENDARY CHEST OPENING STORYBOARD
+
+GOAL
+Create a six-panel animation reference sheet for Magic Symbols, a stylized 3D adventure and puzzle game in which magic is learned and written into a grimoire. The sequence must be achievable inside the existing level shown in the attached reference images.
+
+OUTPUT
+One high-resolution landscape image, ideally 3072 x 2048 pixels, with exactly six equally sized panels arranged in three columns and two rows. Read left to right across the top row, then the bottom row. Use understated borders, readable English headings, timing labels and short captions. Give most of the sheet to the actual scenes.
+Title: "MAGIC SYMBOLS — LEGENDARY CHEST OPENING"
+Subtitle: "The rune finds its page"
+All visible captions must be in English.
+
+REFERENCE IMAGES — ATTACH IN THIS ORDER
+
+IMAGE 1: 01_environment_cave.png
+This is the mandatory environment and camera reference. Preserve the existing cave layout: chunky blue-grey cracked rock floor, cyan luminous cracks, low rough stone walls, small stalagmites, the navy-and-gold chest near the upper middle, a small glowing pedestal immediately to its right, and the slanted stone device toward the lower right.
+Preserve the relative positions, scale, floor patterns and visual style of these objects. Do not invent another room. Environment and framing take priority from this image.
+
+IMAGE 2: 02_mid_character_green_variant.png
+This is a close-up turnaround of Mid wearing ONE green uniform, seen from several angles. All views depict the same character and outfit. Use this image as the authoritative reference for her face, hair, hood, cape silhouette, clothing details and materials.
+Mid is a petite chibi elf girl with fair skin, short copper-peach hair and large expressive eyes. Match her actual face and proportions. Preserve the olive-green hood with its broad pale cream edging, the short leaf-like cape with its scalloped cream border, the green tunic with cream botanical embroidery, and the brown belt. Keep her olive trousers and brown boots consistent with the in-level silhouette in image 1.
+Keep the same character model, outfit and proportions across all six panels. Ignore the neutral grey background and repeated views. The close-up is cropped at the torso; retain the full body in the wide storyboard shots. For the book's design and colour, image 3 takes priority over the brown belt book visible in this character reference. This character reference takes priority over any older outfit in images 1 or 4.
+
+IMAGE 3: 03_open_green_grimoire.png
+Use the green leather, gold corner fittings, green gemstones, thick cream parchment and fine circular writing diagrams as the book's design reference.
+Ignore ALL interface text, menus, debug overlays and the example glyph already drawn in this screenshot. Do not copy its interface into the storyboard.
+Render a physical, hand-sized 3D book, approximately torso-width when open, with visible thickness and perspective. It must not look like a floating UI window. Receiving inscription fields should be empty until the new glyph arrives.
+
+IMAGE 4: 04_legendary_chest_pulse_glyph.png
+Use this image for the actual chest's navy panels, chunky aged-gold metalwork, lid construction and the angular gold R-shaped Pulse glyph, labelled "pulso" in the original screenshot.
+Preserve that exact glyph silhouette as it appears, travels and becomes ink. Use "Pulse" for its English name.
+Ignore the old character outfit, neutral background, UI controls and oversized decorative halo.
+
+ART DIRECTION
+Match the existing stylized 3D game rendering: simple chunky geometry, chibi proportions, textured surfaces and grounded contact shadows. Treat the sheet as a storyboard paintover of the real level.
+Keep the cave's cool blue-grey lighting. Gold magic adds restrained local illumination. Effects are limited to light through the chest seam, a few motes, one glyph, one short curved trail and a subtle pulse on paper.
+The chest remains the same size relative to Mid as in the actual level.
+
+CAMERA AND STAGING
+Panels 1, 2, 3 and 6 use the same elevated orthographic game camera and level composition as image 1.
+Mid starts directly in front of the chest, below it on screen, facing toward it. Show her from behind or three-quarter rear. Do not rotate her toward the viewer just to display her face.
+Panels 4 and 5 cut to an over-the-shoulder close-up of her hands and book in that SAME location. The same open chest and glowing pedestal remain recognizable and softly blurred behind her. This is a camera cut, not a teleport or environment change.
+
+PANEL 01 — CONTACT
+Timing: "0–0.6 s"
+The chest is fully closed. Mid finishes approaching, leans forward and touches the front clasp. Her hands make visible contact. Feet remain planted. The closed grimoire is at her belt. No floating glyph yet.
+Caption: "Mid touches the clasp."
+
+PANEL 02 — OPENING
+Timing: "0.6–1.6 s"
+Same camera and environment. Mid lifts the lid with believable hand contact. The lid pivots on the rear hinge, away from Mid; the chest base remains still. A narrow warm light from inside illuminates her hands and the edges of her hood. The book stays at her belt.
+Caption: "The lid gives way; light rises from within."
+
+PANEL 03 — DISCOVERY
+Timing: "1.6–2.5 s + player confirmation"
+Same game camera. The chest is now open. Mid straightens and watches the complete angular gold R-shaped Pulse glyph hovering just above it. Use only a few motes, without an oversized halo.
+Add the small name "Pulse" near the glyph and an understated "Continue" prompt at the bottom of the panel. The grimoire is still at her belt. This moment waits indefinitely for player confirmation.
+Caption: "The rune waits above the chest."
+
+PANEL 04 — OPENING THE GRIMOIRE
+Timing: "After confirmation: 0.8 s"
+Cut to the over-the-shoulder close-up. Mid has taken out her grimoire. Her left hand supports its spine and underside, while her right hand finishes opening the cover. Both pages are visible in perspective.
+The glyph is still hovering over the same open chest in the background. The book is no longer at her belt.
+Caption: "Mid opens the book in her hands."
+
+PANEL 05 — LIGHT INTO INK
+Timing: "Next 1.0 s"
+Keep the close-up. Mid holds the book continuously; her left hand supports it and her right hand steadies its outer edge.
+Show the moment when the SAME Pulse glyph reaches an empty circular inscription field on the page. A short continuous curved golden trail connects the open chest in the background to the receiving glyph.
+Some strokes are still glowing gold; others have become crisp dark ink on the parchment. Preserve the R-shaped silhouette. Add one tiny localized page pulse. The glyph is becoming a permanent written mark.
+Caption: "Light becomes ink on the page."
+
+PANEL 06 — RETURN
+Timing: "Final 0.7 s"
+Return to exactly the initial game camera and environment composition. Mid stands before the permanently open chest. Her book is closed and back at her belt.
+The hovering glyph and trail have disappeared. The chest light has faded; the pedestal and cyan floor cracks remain unchanged. The scene is ready for player movement again.
+Caption: "Book at her belt; control returns."
+
+MANDATORY CONTINUITY
+Exactly one chest, one physical book and one newly discovered glyph.
+The book must never appear at the belt and in the hands at the same time.
+The chest remains open from panel 3 onward.
+Preserve the same glyph silhouette throughout reveal, travel and inscription.
+Keep the room geometry and object placement consistent between wide shots and close-ups.
+Use only empty circular writing guides around the new inscription; do not introduce unrelated glyphs from the book reference.
+The last panel must clearly match the first panel's location and framing.
+
+AVOID
+Invented libraries, windows, shelves, furniture or alternate chambers.
+Character redesigns, red clothing, outfit changes or realistic adult proportions.
+Giant chests, oversized floating books, detached pages or UI-like book screens.
+Additional characters, weapons, coins or unrelated symbols.
+Pillars of light, fireworks, confetti, white screen flashes or bloom that hides the action.
+Broken hand contact, intersecting lid geometry, duplicate objects, inconsistent camera geography, debug overlays and watermarks.
+
+Footer: "Target duration: 5 seconds + player confirmation"

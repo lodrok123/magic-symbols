@@ -1,5 +1,17 @@
 # docs/ — cómo está organizado
 
+- [Cuarta tanda de SFX · decisiones registradas (6/12/2026)](REVISION_SFX_CUARTA_TANDA_2026-12-06.html): 14 respuestas guardadas; N02/N05/N06/N08 conservan actual, N13 sigue pendiente y N12 A queda elegido con nivel mucho más suave. [Registro y muestras elegidas](DECISIONES_CUARTA_REVISION_SFX_2026-12-06.md) · [Comparar solo el nivel de curación](REVISION_SFX_CURACION_SUAVE_2026-12-06.html) · [Auditoría y cobertura](AUDITORIA_SFX_AMPLIADA_2026-12-06.md). Sin integrar al juego.
+
+- [Tercera tanda de SFX · cerrada (6/12/2026)](REVISION_SFX_TERCERA_TANDA_2026-12-06.html): elegidas T01 B (cuerdas suaves ×0,84), T02 A (agua −3 dB) y T03 C (punteo mágico corto). [Registro y muestras elegidas](DECISIONES_TERCERA_REVISION_SFX_2026-12-06.md) · [Historial de segunda tanda](DECISIONES_SEGUNDA_REVISION_SFX_2026-12-06.md). R06, R11 y R16 se mantienen pendientes; sin integrar al juego.
+
+- [Segunda tanda de SFX (6/12/2026)](REVISION_SFX_SEGUNDA_TANDA_2026-12-06.html): 16 fichas y 48 muestras tras las notas de Pablo; impactos elementales reforzados, esquiva de viento, avisos por amenaza, referencias de arco, progreso, agua recuperada y ajustes por material. [44 decisiones y reglas de uso](DECISIONES_SFX_2026-12-06.md). Sin integrar al juego.
+
+- [Revisión de SFX y cobertura (6/12/2026)](REVISION_SFX_Y_COBERTURA_2026-12-06.html): 11 láminas con 24 candidatos de sustitución y 20 eventos sin señal propia o con cobertura parcial; comparaciones actual/A/B, nivel igualado y exportación de decisiones. Propuestas con los packs existentes, sin integrar cambios. [Informe](REVISION_SFX_Y_COBERTURA_2026-12-06.md) · [PDF](../output/revision_sfx_2026-12-06/laminas/revision_sfx_2026-12-06.pdf).
+
+- [Prueba de arte V9 frente a V8 (6/12/2026)](PILOTO_ARTE_V9_2026-12-06.html): diez comparaciones con cortinilla y cámaras iguales; matorral propio, hierba curva y ribera terrestre. Escena independiente sobre el mapa V8, con controles de relieve, bloqueos y agua. [Abrir V9](../tools/probar_piloto_arte_v9.cmd).
+
+- [24 salas de combate para los glifos demo (5/12/2026)](SALAS_COMBATE_GLIFOS_DEMO_2026-12-05.html): revisión de enemigos, atlas con filtros y coordenadas, 48 colocaciones con sus reflejos y 48 apoyos opcionales añadidos al escenario. Geodas, coberturas, braseros, hierba y la nueva tinaja de agua rompible amplían las opciones sin imponer una solución. Plantillas `gd01–gd24` y niveles `PtGlifos01–24`, pendientes de playtest. [Seis planos prioritarios](SALAS_COMBATE_GLIFOS_DEMO_2026-12-05.svg).
+
 - [Mecanismos de ruinas, bosque y cueva: conceptos (3/12/2026)](CONCEPTOS_MECANISMOS_BIOMAS_2026-12-03.html): ocho tipos solicitados, diez PNG contando las variantes de brasero de una, dos y tres muescas; cuatro láminas de máximo tres elementos. Receptores de agua vacíos, braseros sin llama, fuente y prompts en `arte/conceptos/mecanismos_biomas_2026-12-03/`; sin generar GLB ni integrar en juego.
 
 - [Nueve conceptos por pieza para trampas de ruinas (3/12/2026)](CONCEPTOS_RUINAS_TRAMPAS_PIEZAS_2026-12-03.html): PNG independientes con transparencia siguiendo `arte/meshy/PROMPTS_RUINAS_TRAMPAS.md`; piezas fijas y móviles separadas, prensa sin dintel y mazo de un pilar. Imágenes y prompts en `arte/conceptos/ruinas_trampas_piezas_2026-12-03/`; sin generar GLB ni integrar en juego.
@@ -151,3 +163,17 @@ borradores: su dueño los integra en los vivos y los borra.
 - [Shaders Norn adaptados: prueba A/B](ADAPTACION_SHADERS_NORN_2026-12-02.html): doce muestras aisladas y comparación en el patio con F8. PRUEBA_NORN.cmd / LAB_NORN_SHADERS.cmd. [Fuentes, alcance y validación](ADAPTACION_SHADERS_NORN_2026-12-02.md).
 
 - [Prueba controlada con recursos del juego](CONTROL_RECURSOS_JUEGO_2026-12-02.html): nueve casos A/B con paleta y texturas propias, reloj fijo, carga visual 1/9, comparador deslizante y medición CPU/GPU. PRUEBA_CONTROLADA_GODOT.cmd. [Protocolo y límites](CONTROL_RECURSOS_JUEGO_2026-12-02.md).
+
+- [Un mapa por concepto de puzzle](MAPAS_CONCEPTOS_PUZLES_2026-12-05.html): atlas de 20 prototipos independientes con el kit demo, planos, pistas y favoritos. Abrir con `tools\probar_puzles_concepto.cmd` y elegir 1–20; R reinicia, RePág/AvPág cambian de mapa y F1 muestra la pista. Pendientes de playtest.
+
+- [Ruinas: diez puzzles con los assets nuevos y el kit demo](PROPUESTA_PUZLES_RUINAS_ASSETS_2026-12-06.html): seis salas 3x3 y cuatro instalaciones opcionales, planos, soluciones, atajos y favoritos. Diez plantillas nativas, dos recetas y dos recorridos exportados. Abrir `tools/probar_ruinas_assets_demo.cmd`; Alt + número cambia de sala. Pendientes de playtest.
+
+- [Quinta revisión SFX: 13 casos nuevos](REVISION_SFX_QUINTA_TANDA_2026-12-06.html): guardia mágica, veneno/lavado, objetivo intermedio, fin de nivel, conversación y los nuevos avisos provisionales de combate. Cuatro láminas y 39 muestras; [evidencia y límites](AUDITORIA_SFX_QUINTA_TANDA_2026-12-06.md). Propuestas sin integrar; decisiones anteriores conservadas.
+
+- [Decisiones de la quinta revisión SFX](DECISIONES_QUINTA_REVISION_SFX_2026-12-06.md): doce casos cerrados y P10 para revisar. [Voz grabada para P10](REVISION_SFX_VOZ_GRABADA_2026-12-06.html): fragmento humano continuo y seis sílabas montadas de una grabación instalada, tono natural; comparación con las tres voces actuales. Sin integración.
+
+- [Jugadora: segunda pasada de animaciones](REVISION_JUGADORA_SEGUNDA_PASADA_2026-12-06.md): diez clips corregidos, 21 aceptados ocultos y una animación pendiente. Historial conservado; volver a validar en REVISION_ANIMACIONES.cmd.
+
+- [Jugadora: tercera pasada](REVISION_JUGADORA_TERCERA_PASADA_2026-12-06.md): 28 aceptadas y cuatro casos ajustados de nuevo; comentarios e historial conservados.
+
+- [Goblin guerrero: segunda pasada](REVISION_GOBLIN_SEGUNDA_PASADA_2026-12-06.md): porra orientada según la referencia, golpe y sacudida al fuego corregidos, Walk002 en la aproximación. Tres casos para volver a validar y respuestas conservadas.
