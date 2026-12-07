@@ -30,16 +30,16 @@ Referencias: las de cueva de `referencias_arte/tablero_referencias.html` (Tunic,
 
 Todo se afina en las constantes del principio de `piloto_cueva_v4.gd`.
 
-## Coste (GPU, 1600 × 900, misma pasada, con otros tres Godot abiertos)
+## Coste (GPU, 1600 × 900, misma pasada, con otros tres Godot abiertos; con cristales y sombras de contacto)
 
 | Vista | V3 | V4 |
 |---|---|---|
-| Galería | 10,7 ms | 11,9 ms |
-| Charca | 8,7 ms | 9,7 ms |
-| Mina | 11,0 ms | 12,1 ms |
-| Panorámica de la charca | 9,1 ms | 10,4 ms |
+| Galería | 12,9 ms | 14,0 ms |
+| Charca | 9,6 ms | 10,5 ms |
+| Mina | 13,1 ms | 14,1 ms |
+| Panorámica de la charca | 10,0 ms | 10,9 ms |
 
-La V4 cuesta entre 1 y 1,3 ms más. Todo va en lotes (MultiMesh) sin sombra, salvo las setas.
+La V4 cuesta en torno a 1 ms más que la V3 en la misma pasada (la máquina estaba más cargada que en la primera medida). Todo va en lotes (MultiMesh) sin sombra, salvo las setas y los cristales.
 
 ## Trampas (nuevas)
 
@@ -52,6 +52,11 @@ La V4 cuesta entre 1 y 1,3 ms más. Todo va en lotes (MultiMesh) sin sombra, sal
 
 1. **Sin jugar a mano**: solo capturas automáticas. Los grupos no tienen cuerpo, así que no deberían estorbar, pero nadie ha cruzado las salas.
 2. La sala de los cristales del este (vista 08) apenas cambia: casi todo su suelo está junto a piezas de puzle, donde no se pone nada.
-3. Faltan los cristales sueltos en lo abierto: hay que ponerlos como atrezo de verdad, igual que las setas.
-4. Las rocas grandes del zócalo (copias de `lost_stonearray_a`) se leen como bloques oscuros; si parecen sillares, se puede bajar su escala o su número (`ZOCALO_GRANDES`).
-5. El suelo sigue liso en el centro de la galería: no hay grupos a menos de 2 casillas de la pared, para dejar paso.
+3. Las rocas grandes del zócalo (copias de `lost_stonearray_a`) se leen como bloques oscuros; si parecen sillares, se puede bajar su escala o su número (`ZOCALO_GRANDES`).
+4. El suelo sigue liso en el centro de la galería: no hay grupos a menos de 2 casillas de la pared, para dejar paso.
+
+## Segunda tanda (Pablo, 7/12: «pon los cristales sueltos como atrezo, revisa como estan asentados los objetos pon una sombra sutil debajo como en el bosque»)
+
+- **Cristales sueltos:** grupos de una roca, de 1 a 3 cristales azules pequeños y musgo, como atrezo de verdad (`_atrezo_del_mapa`), así conservan su material y su brillo. Van en la charca, el este, los santuarios y la sala de los cristales: 8 grupos y 14 cristales. Pocos, porque el azul ya pasa de la carta de color en la charca.
+- **Asiento:** al inclinar una pieza, uno de sus bordes subía y quedaba aire debajo. Ahora se hunde lo que sube ese borde (media planta × seno del ángulo). Las lajas se inclinan como mucho 3° (antes 7°): alguna asomaba como un tablón. Las piezas del mapa ya llevaban su sombra de la prueba de suelo 52 y no se tocan.
+- **Sombra de contacto:** la misma del bosque (`SombraContacto3D`, la mancha de degradado suave de la maqueta, opacidad 0,34) bajo los 1726 objetos que ponen la V3 y la V4: rocas, lajas, raíces, setas, cristales, aperos y antorchas de sala. Su tamaño es el de la planta del objeto × 1,3. No va bajo el musgo (ya lleva el pie oscuro), ni bajo las gradas de los muros, ni bajo lo plano (menos de 0,05 u de alto), ni sobre el agua. Un solo MultiMesh. Se afina en `SOMBRA_ALFA_V4`, `SOMBRA_MARGEN` y `SOMBRA_COLOR_V4`.

@@ -45,20 +45,20 @@ const LAJAS: Array = [[LC4 + "lost_stair_d.tscn", 0.40, 0.65], [LC4 + "lost_flat
 const LAJA_ASOMA: Vector2 = Vector2(0.08, 0.20)            ## u que asoma la laja sobre el suelo
 ## Setas: en lote salen blancas (la trampa de la V3), así que van como atrezo de verdad (ids del mapa).
 const SETITAS: Array = ["lost_smallmushrooms_a", "lost_smallmushrooms_b", "lost_smallmushrooms_c", "lost_groundmushrooms_b"]
-const CRISTALITOS: Array = [LC4 + "lost_smallcrystals.tscn", LC4 + "lost_singlecrystal_blue_c.tscn", LC4 + "lost_singlecrystal_blue_d.tscn"]
-## Temas por sala (nombre de FOCOS): pesos de cada viñeta. La de cristales («cristal») queda sin usar: las piezas de cristal llevan emisión y en lote
-## salen blancas (y el azul ya pasa de la carta de color en la charca).
+## Cristales sueltos: como las setas, atrezo de verdad (en lote salen blancos por la emisión). Pocos: el azul ya pasa de la carta en la charca.
+const CRISTALITOS: Array = ["lost_smallcrystals", "lost_singlecrystal_blue_b", "lost_singlecrystal_blue_c", "lost_singlecrystal_blue_d"]
+## Temas por sala (nombre de FOCOS): pesos de cada viñeta.
 const TEMAS: Dictionary = {
 	"boca": {"laja": 3, "rocas": 3, "raices": 2},
 	"galeria_oeste": {"laja": 3, "rocas": 2, "raices": 3, "setas": 1},
 	"galeria_este": {"laja": 3, "rocas": 2, "raices": 3, "setas": 1},
-	"charca": {"rocas": 3, "laja": 2, "setas": 1},
+	"charca": {"rocas": 3, "laja": 2, "setas": 1, "cristal": 1},
 	"mina": {"mina": 4, "laja": 2, "rocas": 2},
 	"setas": {"setas": 5, "rocas": 2, "raices": 1},
-	"este": {"rocas": 3, "laja": 2, "raices": 2, "setas": 1},
-	"cristales": {"rocas": 3, "laja": 2},
-	"santuario": {"laja": 4, "rocas": 2},
-	"santuario_este": {"laja": 3, "rocas": 2},
+	"este": {"rocas": 3, "laja": 2, "raices": 2, "setas": 1, "cristal": 1},
+	"cristales": {"cristal": 4, "rocas": 2, "laja": 1},
+	"santuario": {"laja": 4, "rocas": 2, "cristal": 1},
+	"santuario_este": {"laja": 3, "rocas": 2, "cristal": 2},
 }
 ## --- 3 · Mina ---
 ## (los sacos tienen el color a 1 y salen blancos con el brillo; el farol también: fuera)
@@ -73,6 +73,11 @@ const MINA_SUELO: Array = [LC4 + "lost_woodenplank.tscn", LC4 + "lost_brokenrail
 const MINA_PARED_PROB: float = 0.45                        ## casillas de pared de la mina con un grupo de aperos
 ## --- 4 · Suelo con zonas (parámetros del sombreador del suelo; se ven los de partida al arrancar) ---
 const SUELO_V4: Dictionary = {"pie_pared": 1.3, "pie_tramos": 0.0, "zona_paso": 0.7, "grietas": 0.7}
+## --- 6 · Sombra de contacto (SombraContacto3D, la del bosque) ---
+const SOMBRA_ALFA_V4: float = 0.34                         ## opacidad en el centro (la del bosque, SOMBRA_ALFA de la maqueta)
+const SOMBRA_COLOR_V4: Color = Color(0.03, 0.04, 0.05)
+const SOMBRA_MARGEN: float = 1.3                           ## × la planta del objeto (la mancha asoma por los lados)
+const SOMBRA_MIN_ALTO: float = 0.05                        ## u sobre el suelo por debajo de las que no se pone (lo plano)
 ## --- 5 · Pozo de la mina y derrubio ---
 const POZO_MINA: Vector2 = Vector2(34.0, 28.5)             ## casilla del pozo de la mina (POZOS_V3)
 ## El haz de los pozos (cono del sombreador rayo_cueva), visto desde arriba, deja una mancha casi blanca en el suelo: se baja en todos.
@@ -122,6 +127,7 @@ func _esperar_base() -> void:
 	_v4_vinetas()
 	_v4_mina()
 	_v4_volcar()
+	_v4_sombras()
 	_v4_preparar_suelo()
 	print("PilotoCuevaV4: ", _v4_cuenta)
 	v4_listo = true
@@ -261,11 +267,37 @@ func _v4_poner(ruta: String, q: Vector2, esc: float, hunde: float = 0.0, incl: f
 	var b := Basis(Vector3.UP, _v4_rng.randf() * TAU)
 	if incl > 0.0:
 		var eje := Vector3(_v4_rng.randf_range(-1.0, 1.0), 0.0, _v4_rng.randf_range(-1.0, 1.0)).normalized()
-		b = Basis(eje, deg_to_rad(_v4_rng.randf_range(0.0, incl))) * b
+		var ang: float = deg_to_rad(_v4_rng.randf_range(0.0, incl))
+		b = Basis(eje, ang) * b
+		# Asiento (Pablo, 7/12: «revisa cómo están asentados»): al inclinarla, un borde sube; se hunde lo que sube ese borde para que no quede aire.
+		var caja: AABB = _v4_caja(ruta)
+		hunde += maxf(caja.size.x, caja.size.z) * 0.5 * esc * sin(ang)
 	b = b.scaled(Vector3.ONE * esc)
 	(_v4_lotes[ruta][0] as Array).append(Transform3D(b, Vector3(q.x, Terreno3D.alto_suelo - hunde, q.y)))
 	var tipo: String = ruta.get_file().get_basename()
 	_v4_cuenta[tipo] = int(_v4_cuenta.get(tipo, 0)) + 1
+
+
+var _v4_cajas: Dictionary = {}
+
+
+## Caja (AABB) de la pieza a escala 1.
+func _v4_caja(ruta: String) -> AABB:
+	if not _v4_cajas.has(ruta):
+		var caja := AABB()
+		if ResourceLoader.exists(ruta):
+			var raiz: Node = (load(ruta) as PackedScene).instantiate()
+			var mallas: Array = raiz.find_children("*", "MeshInstance3D", true, false)
+			if raiz is MeshInstance3D:
+				mallas.append(raiz)
+			for h in mallas:
+				var mi: MeshInstance3D = h as MeshInstance3D
+				if mi.mesh != null:
+					var bb: AABB = mi.transform * mi.mesh.get_aabb()
+					caja = bb if caja.size == Vector3.ZERO else caja.merge(bb)
+			raiz.free()
+		_v4_cajas[ruta] = caja
+	return _v4_cajas[ruta]
 
 
 ## Una roca de la lista [ruta, escala mín, máx], a la escala que toque × `f`.
@@ -436,7 +468,7 @@ func _v4_vineta(tipo: String, q: Vector2) -> void:
 			var ruta: String = String(lj[0])
 			var esc: float = _v4_rng.randf_range(float(lj[1]), float(lj[2]))
 			var alto: float = _v2_alto(ruta) * esc
-			_v4_poner(ruta, q, esc, maxf(alto - _v4_rng.randf_range(LAJA_ASOMA.x, LAJA_ASOMA.y), 0.0), 7.0, ROCA_TINTE)
+			_v4_poner(ruta, q, esc, maxf(alto - _v4_rng.randf_range(LAJA_ASOMA.x, LAJA_ASOMA.y), 0.0), 3.0, ROCA_TINTE)
 			var borde := _v4_cerca(q, 0.6, 0.9)
 			for _i in _v4_rng.randi_range(1, 3):
 				var p := _v4_cerca(borde, 0.0, 0.4)
@@ -474,7 +506,7 @@ func _v4_vineta(tipo: String, q: Vector2) -> void:
 			for _i in _v4_rng.randi_range(1, 3):
 				var p := _v4_cerca(q, 0.25, 0.5)
 				if _v4_libre_en(p):
-					_v4_poner(_al_azar(CRISTALITOS), p, _v4_rng.randf_range(0.8, 1.2), 0.02, 18.0)
+					_v4_atrezo_real(_al_azar(CRISTALITOS), p, _v4_rng.randf_range(0.9, 1.4))
 			_v4_corro_musgo(_v4_cerca(q, 0.2, 0.4), _v4_rng.randi_range(5, 9), 0.15)
 		"mina":
 			_v4_poner(_al_azar(MINA_SUELO), q, 1.0, 0.0)
@@ -482,6 +514,66 @@ func _v4_vineta(tipo: String, q: Vector2) -> void:
 				var p := _v4_cerca(q, 0.4, 0.8)
 				if _v4_libre_en(p):
 					_v4_roca(ZOCALO_MEDIAS, p, 0.45, 0.03, 12.0)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  6 · Sombra de contacto (como en el bosque: SombraContacto3D, la mancha suave que usa la maqueta bajo el decorado)
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Una mancha oscura y suave bajo cada objeto que la V3 y la V4 ponen en el suelo (rocas, lajas, raíces, setas, cristales, aperos, antorchas).
+## No va bajo el musgo (ya lleva el pie oscuro), ni bajo las gradas de los muros, ni bajo lo plano. Un solo MultiMesh.
+func _v4_sombras() -> void:
+	var cajas: Array = []
+	for raiz in [_v3, _v4]:
+		for nd in (raiz as Node3D).get_children():
+			if nd is MultiMeshInstance3D:
+				var mmi: MultiMeshInstance3D = nd as MultiMeshInstance3D
+				if String(mmi.name).begins_with("MusgoCueva") or mmi.get_layer_mask_value(CAPA_MUROS) or mmi.multimesh == null or mmi.multimesh.mesh == null:
+					continue
+				var bb: AABB = mmi.multimesh.mesh.get_aabb()
+				for i in mmi.multimesh.instance_count:
+					cajas.append((mmi.global_transform * mmi.multimesh.get_instance_transform(i)) * bb)
+			elif nd is Node3D and not nd is MeshInstance3D and not nd is Light3D:
+				var caja := AABB()
+				for h in (nd as Node3D).find_children("*", "MeshInstance3D", true, false):
+					var mi: MeshInstance3D = h as MeshInstance3D
+					if mi.mesh == null or not mi.visible:
+						continue
+					var g: AABB = mi.global_transform * mi.mesh.get_aabb()
+					caja = g if caja.size == Vector3.ZERO else caja.merge(g)
+				if caja.size != Vector3.ZERO:
+					cajas.append(caja)
+	var xfs: Array = []
+	var suelo: float = Terreno3D.alto_suelo
+	for c in cajas:
+		var caja2: AABB = c
+		var alto: float = caja2.end.y - suelo
+		var ancho: float = maxf(caja2.size.x, caja2.size.z)
+		if alto < SOMBRA_MIN_ALTO or ancho < 0.1:
+			continue
+		var centro := caja2.get_center()
+		var celda := Vector2i(int(floor(centro.x / Terreno3D.casilla)), int(floor(centro.z / Terreno3D.casilla)))
+		if _pc_agua(celda):
+			continue
+		# Las piezas altas y estrechas (antorchas, estalagmitas) no se ensanchan: la mancha es la de su pie.
+		var k: float = SOMBRA_MARGEN
+		xfs.append(Transform3D(Basis.IDENTITY.scaled(Vector3(caja2.size.x * k, 1.0, caja2.size.z * k)), Vector3(centro.x, suelo + 0.012, centro.z)))
+	if xfs.is_empty():
+		return
+	var mat: ShaderMaterial = SombraContacto3D.material(SOMBRA_ALFA_V4, 0.0)
+	mat.set_shader_parameter("color", SOMBRA_COLOR_V4)
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = SombraContacto3D.malla(mat)
+	mm.instance_count = xfs.size()
+	for i in xfs.size():
+		mm.set_instance_transform(i, xfs[i])
+	var mmi2 := MultiMeshInstance3D.new()
+	mmi2.name = "SombrasContactoV4"
+	mmi2.multimesh = mm
+	mmi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_v4.add_child(mmi2)
+	_v4_cuenta["sombras"] = xfs.size()
 
 
 # ---------------------------------------------------------------------------------------------------------------------
