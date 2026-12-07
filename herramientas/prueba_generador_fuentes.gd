@@ -156,9 +156,15 @@ func _demo_y_fuera() -> void:
 		for k in _tipos(mc):
 			vistos[k] = true
 	_ok("2 fuera de la demo salen árboles, colmenas, nidos, vetas y cristales (%s)" % str(vistos.keys()), vistos.has("arbol") and vistos.has("colmena") and vistos.has("nido") and vistos.has("veta") and vistos.has("cristal"))
-	# Ruinas: la tabla está vacía (el árbol es del bosque).
-	var ruinas: Dictionary = Generador.new().generar({"algoritmo": "bosque", "semilla": 7, "ancho": 64, "alto": 52, "claros": 6, "estilo": "ruinas", "luz": "ruinas", "nombre": "ZzFuentesRuinas", "fuentes_reactivas": 4.0})
-	_ok("2 ruinas: sin fuentes (no hay pieza suelta de ruinas)", _fuentes(ruinas).is_empty())
+	# Ruinas (7/12, Pablo, MS-253 opción B): nido y veta. Fuera de la demo salen los dos (en varias semillas); en demo, solo vetas (el nido pide viento).
+	var vistos_r: Dictionary = {}
+	for semilla in range(1, 7):
+		var mr: Dictionary = Generador.new().generar({"algoritmo": "bosque", "semilla": semilla, "ancho": 64, "alto": 52, "claros": 6, "estilo": "ruinas", "luz": "ruinas", "nombre": "ZzFuentesRuinas", "kit": "pruebas", "fuentes_reactivas": 4.0})
+		for k in _tipos(mr):
+			vistos_r[k] = true
+	_ok("2 ruinas fuera de la demo: salen nidos y vetas, y nada más (%s)" % str(vistos_r.keys()), vistos_r.has("nido") and vistos_r.has("veta") and vistos_r.size() == 2)
+	var ruinas_demo: Dictionary = Generador.new().generar({"algoritmo": "bosque", "semilla": 7, "ancho": 64, "alto": 52, "claros": 6, "estilo": "ruinas", "luz": "ruinas", "nombre": "ZzFuentesRuinas", "kit": "demo", "fuentes_reactivas": 4.0})
+	_ok("2 ruinas en demo: hay fuentes y todas son vetas (%s)" % str(_tipos(ruinas_demo)), _fuentes(ruinas_demo).size() > 0 and _tipos(ruinas_demo).keys() == ["veta"])
 	# Todas las piezas escritas son de la tabla del bioma y llevan su extra.
 	var tabla_b: Array = []
 	for t in (Generador.FUENTES_REACTIVAS_POR_BIOMA["bosque"] as Array):

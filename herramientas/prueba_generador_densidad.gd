@@ -134,10 +134,7 @@ func _densidad_y_bioma() -> void:
 				var zonas: int = (m["zonas_recolectables"] as Array).size()
 				_ok(zonas > 0 and sitios > 0, "1 %s: trae sitios de recolectables (%d en %d salas)" % [que, sitios, zonas])
 				var n_fte: int = (m["fuentes"] as Array).size()
-				if estilo == "ruinas":
-					_ok(n_fte == 0 and (Generador.FUENTES_REACTIVAS_POR_BIOMA["ruinas"] as Array).is_empty(), "1 %s: las ruinas no tienen tabla de fuentes (ninguna, como dice la tabla)" % que)
-				else:
-					_ok(n_fte > 0, "1 %s: trae fuentes de ingredientes (%d)" % [que, n_fte])
+				_ok(n_fte > 0, "1 %s: trae fuentes de ingredientes (%d)" % [que, n_fte])      # 7/12 (MS-253 B): también las ruinas (nido y veta)
 				var jarrones: int = 0
 				var jar_zona: int = 0
 				var braseros: int = 0

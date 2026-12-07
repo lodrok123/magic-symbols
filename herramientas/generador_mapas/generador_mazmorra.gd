@@ -258,15 +258,15 @@ const RECOLECTABLE_MAX_PCT: float = 1.3
 ## 1/12 · FUENTES REACTIVAS (inventario visual docs/INVENTARIO_VISUAL_INGREDIENTES_2026-12-01.html: la FUENTE de cada ingrediente en el mundo). Parámetro opcional y apagado `fuentes_reactivas`.
 ## FUENTES_REACTIVAS_POR_BIOMA: [pieza de mapa (`escenas/puzle.gd`), extra de la línea, peso, elemento que pide ("" = ninguno), ¿bloquea su casilla?]. Solo piezas que funcionan SUELTAS en un mapa generado:
 ##   · `arbol` (bosque): un golpe F suelta la tabla `tronco_golpe` (resina, corteza). Bloquea: solo en casillas de borde y donde `_puede_bloquear` (no parte el mapa ni tapa puertas).
-##   · `colmena` y `nido` (bosque): cuelgan a 1,4 u de su casilla (no bloquean); el viento suelta panal / pluma. Solo en casilla de borde (junto a una pared o un árbol).
-##   · `veta` con `mineral=si` (cueva): una casilla suelta; un hechizo de tierra suelta `mineral_veta`. Lejos de cualquier otra pieza (conduce el pulso).
+##   · `colmena` y `nido` (bosque; el nido también en ruinas): cuelgan a 1,4 u de su casilla (no bloquean); el viento suelta panal / pluma. Solo en casilla de borde (junto a una pared o un árbol).
+##   · `veta` con `mineral=si` (cueva y ruinas): una casilla suelta; un hechizo de tierra suelta `mineral_veta`. Lejos de cualquier otra pieza (conduce el pulso).
 ##   · `cristal` con `cada=0` (cueva): `cristal_resonante`, dos golpes suelta `esquirla_cristal`; al golpearlo late un pulso. Bloquea (mismas reglas que el árbol).
 ## Quedan FUERA (sin pieza suelta o sin montaje): `piedra` (`rocas_pequenas` es decorado, no hay pieza recolectable), `telarana` (no hay pieza de mapa; es del decorado de Bosque_01/02), `alga` (pide casilla
 ## helada), `basalto` (pide lava enfriada), `geoda` (solo explota con un pulso que le llegue por una veta: pide montaje con cristal y veta).
 ## Con un kit de demo (solo fuego, agua y tierra, sin pulso) no sale ninguna que pida `FUENTES_FUERA_DE_DEMO`.
 const FUENTES_REACTIVAS_POR_BIOMA: Dictionary = {
 	"bosque": [["arbol", "modelo=arbol_redondo", 2, "", true], ["arbol", "modelo=pino", 2, "", true], ["colmena", "", 1, "viento", false], ["nido", "", 1, "viento", false]],
-	"ruinas": [],
+	"ruinas": [["veta", "mineral=si", 2, "tierra", false], ["nido", "", 1, "viento", false]],     # 7/12 (Pablo, MS-253, opción B): nido y veta; en demo, solo veta (el nido pide viento)
 	"cueva": [["veta", "mineral=si", 3, "tierra", false], ["cristal", "cada=0", 1, "pulso", true]],
 }
 const FUENTES_FUERA_DE_DEMO: Array[String] = ["hielo", "rayo", "viento", "pulso"]
@@ -3599,7 +3599,11 @@ const VESTIDO_PIEZAS: Dictionary = {
 ## Pintadas de las celdas (PPTX, diapositivas 51-62): calcas de Lost Cave teñidas con los pigmentos del texto (rojo de óxido, amarillo de los cepos,
 ## negro de carbón, blanco de las juntas) y las tallas propias.
 const VESTIDO_PINTADAS: Array = [["lost_calca_symbol_a", "a03020"], ["lost_calca_symbol_b", "1a1a1a"], ["lost_calca_symbol_c", "c08a2a"], ["lost_calca_symbol_d", "d8d0c0"],
-	["lost_calca_symbol_a", "1a1a1a"], ["lost_calca_symbol_c", "a03020"], ["calca_petroglifo_muro", ""], ["calca_espiral_muro", ""]]
+	["lost_calca_symbol_a", "1a1a1a"], ["lost_calca_symbol_c", "a03020"], ["calca_petroglifo_muro", ""], ["calca_espiral_muro", ""],
+	# 7/12 (Pablo, MS-231: «valen las seis»): las otras cuatro tallas propias en el muro
+	["calca_trisquel_muro", ""], ["calca_hexapetala_muro", ""], ["calca_triquetra_muro", ""], ["calca_rueda_muro", ""]]
+## 7/12 (MS-231): las seis tallas de suelo; las losas grabadas del pozo del patio salen de aquí (por la casilla, sin gastar el dado).
+const VESTIDO_TALLAS_SUELO: Array = ["calca_trisquel_suelo", "calca_hexapetala_suelo", "calca_espiral_suelo", "calca_petroglifo_suelo", "calca_triquetra_suelo", "calca_rueda_suelo"]
 ## Grupos para las islas de más de las salas grandes: [id, dx, dz, dy, giro]; la primera pieza bloquea la casilla.
 const VI_CAJAS: Array = [["lost_box_a", -0.3, 0.0, 0.0, 10.0], ["lost_box_c", 0.32, 0.05, 0.0, -15.0], ["lost_box_a", 0.0, 0.0, 0.54, 40.0]]
 const VI_BARRILES: Array = [["lost_barrel_a", 0.0, 0.0, 0.0, 0.0], ["lost_barrel_a", 0.45, 0.1, 0.0, 0.0], ["sh_barril", -0.1, 0.48, 0.0, 30.0]]
@@ -3898,8 +3902,8 @@ func _vest_columnas(s: Dictionary, estricto: bool, dado: RandomNumberGenerator, 
 
 ## El pozo del patio: cuatro losas grabadas alrededor y el árbol joven con sus raíces en una casilla cercana (diapositivas 69-70).
 func _vest_patio(c: Vector2i, dado: RandomNumberGenerator, vedada: Dictionary) -> void:
-	var grabadas: Array = ["calca_espiral_suelo", "calca_rueda_suelo", "calca_espiral_suelo", "calca_trisquel_suelo"]
-	var k: int = 0
+	var grabadas: Array = VESTIDO_TALLAS_SUELO          # 7/12 (MS-231): las seis, empezando en una que depende de la casilla del pozo
+	var k: int = posmod(c.x * 7 + c.y * 13, grabadas.size())
 	for d in DIRS:
 		var q: Vector2i = c + d
 		if _tipo(q) == SUELO and not _letra_objeto(q):
