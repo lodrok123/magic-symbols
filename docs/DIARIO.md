@@ -8589,3 +8589,18 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
   - `prueba_conexiones_puzle` 0, `prueba_embudo_no_moja` 0, `prueba_agua_en_molde` 144/0.
 - Capturas en `docs/capturas/cuerda_polea_{ruinas,bosque,cueva}_2026-12-07/hoja.jpg`. Sin jugar.
 - En ruinas, el borde del codo tapa un poco la cuerda desde la cámara del juego.
+
+## 7/12/2026 · Trasvase del embudo, surco en T, puente y niveles de revisión
+- **Peticiones de Pablo (chat, 7/12):** con un vídeo, «haz que haya un trasvase desde la parte superior al embudo para que se vaya llenando el canal progresivamente… es demasiado instantáneo»; y «prepara una revisión tanto para los elementos con peso (poleas + cuerdas) y otro para agua con los elementos nuevos integrados. Crea puzzles que utilicen los 10 elementos nuevos creados».
+- Trasvase:
+  - El embudo se vacía por el caño en lo que tarda el agua en recorrer el surco (`Pulsador3D.t_vaciar`), con un chorro que cae del caño.
+  - El frente de agua avanza dentro de cada pieza (`AcueductoMeshy.lamina_entre`). Agua a 2 casillas/s; la columna sube en 1 s al llegar y el goteo del rearme empieza cuando está llena.
+- Surco en T: si un activador abre dos cosas, la segunda conexión sigue la ruta de la primera hasta J y sale en perpendicular por `surco_t` (`_ruta_t`, `poner_t`). Rectos recortados a los lados y agua cortada recta en los brazos. Con cuerda, la rama sale de una argolla.
+- Puente: dos conexiones que se cruzan en ángulo recto; la de arriba va por `surco_puente` (`_cruces`, `poner_puente`). `cruces_sin_puente` debe ser 0.
+- `medir_agua.py` mide la T y el puente; la cuerda usa su fondo con prioridad.
+- Con esto se usan los 10 elementos: embudo, columna con engranaje, flotador, surco recto, codo, T, puente, cerrojo, cuenco de fuego y polea.
+- Niveles de revisión (`herramientas/generar_revision_meshy.gd -- --exportar`, plantillas `rv_*` nuevas):
+  - `PtRevisionAgua`: una pila dos rejas (T), el agua pasa por encima del fuego (puente sobre el fuego del brasero), la reja que se seca (columna que gotea).
+  - `PtRevisionPeso`: la cuerda larga, dos placas dos cuerdas, una placa dos rejas (T con argolla), cuerdas que se cruzan (puente).
+- Pruebas: `prueba_conexiones_combinaciones` 0 fallos (18 plantillas, con las 6 `rv_*`, × 3 biomas; cuenta T, puentes y cruces sin puente); `prueba_agua_en_molde` 144/0; `prueba_conexiones_puzle` 0; `prueba_embudo_no_moja` 0. `captura_revision_meshy.gd` comprueba que se abre cada cerrojo: 0 fallos en los dos niveles.
+- Capturas en `docs/capturas/revision_{agua,peso}_2026-12-07/hoja.jpg`. Sin jugar.

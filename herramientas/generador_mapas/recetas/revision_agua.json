@@ -1,0 +1,46 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Agua: T, puente y columna"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "rv_pila_dos_rejas"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "rv_acueducto_sobre_fuego"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "cb_reja_que_se_seca"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "tesoro"
+    }
+  ]
+}

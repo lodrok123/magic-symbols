@@ -1,0 +1,29 @@
+; catalogo rv_placa_dos_rejas
+; titulo Una placa, dos rejas
+; tipo paso
+; necesita tierra+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · REVISIÓN: una placa de peso abre la salida y el nicho del cofre. Su cuerda va por el surco hasta una T; allí se ata la segunda cuerda con una argolla y cada una sigue a su cerrojo.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra placa con suelo desde 2:4 | espera rj abierta | max 6 | espera rc abierta | max 2
+; prueba nada: nunca rj abierta | durante 3
+###R####
+......##
+......R.
+......##
+......##
+......##
+; pieza rj puerta 3 0 modelo=reja
+; pieza rc puerta 6 2 modelo=reja
+; pieza cofre cofre 7 2 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza placa pulsador 1 4 modo=presencia peso=1 $MODELO
+; pieza roca roca_empujable 3 4 tam=pequena
+; puzle abre cuando=placa.pulsado hace=rj.abrir
+; puzle abre_nicho cuando=placa.pulsado hace=rc.abrir

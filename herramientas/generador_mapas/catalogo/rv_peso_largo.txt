@@ -1,0 +1,27 @@
+; catalogo rv_peso_largo
+; titulo La cuerda larga
+; tipo paso
+; necesita tierra+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · REVISIÓN de las piezas de peso (surco, codos, ruedas de polea en las esquinas, polea al pie del marco, cerrojo). La placa está en la otra punta de la sala: la cuerda recorre el suelo, gira por sus ruedas y sube al cerrojo. Empuja la roca a la placa o pon tierra encima.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra placa con suelo desde 1:4 | espera rj abierta | max 6
+; prueba nada: nunca rj abierta | durante 3
+#####R#
+.......
+.......
+.......
+.......
+.......
+; pieza rj puerta 5 0 modelo=reja
+; pieza placa pulsador 0 5 modo=presencia peso=1 $MODELO
+; pieza roca roca_empujable 2 3 tam=pequena
+; puzle abre cuando=placa.pulsado hace=rj.abrir
+; puzle cierra cuando=placa.soltado hace=rj.cerrar

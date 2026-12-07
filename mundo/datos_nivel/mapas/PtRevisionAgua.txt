@@ -1,0 +1,102 @@
+##################
+##################
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+##RRRRRRRRRRR#####
+####g#############
+####R#############
+###...############
+###...############
+#####g############
+#####R############
+##......##########
+##......R.########
+##......##########
+##......##########
+##....T.##########
+#####g############
+#####.############
+#####.############
+#####.############
+#####g############
+#####R############
+##......##########
+##......R.########
+##......##########
+##......##########
+##......##########
+#######g##########
+#######.........##
+#######.........##
+#######.........##
+#######.........##
+#######....S....##
+#######.........##
+#######.........##
+#######.........##
+#######.........##
+#######.........##
+##################
+##################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «PtRevisionAgua», 18 × 47, algoritmo «recorrido», semilla 1.
+;  6 salas, 5 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtRevisionAgua.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":3,"nombre":"PtRevisionAgua","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Agua: T, puente y columna"},{"id":"s1","plantilla":"rv_pila_dos_rejas","tipo":"puzle"},{"id":"s2","plantilla":"rv_acueducto_sobre_fuego","tipo":"puzle"},{"id":"s3","plantilla":"cb_reja_que_se_seca","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"tesoro","de":"s3"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"ruinas_completas":true,"ruinas_interior":true,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"techo_ruinas":true,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: agua (embudo, T, puente, columna)","titulos_claros":"","v":2}
+;
+; zona 1,1..16,45 mazmorra_techada mezcla=0.8 rotulo=Revisión:_agua_(embudo,_T,_puente,_columna)
+;
+; camara 7,35..15,44
+; camara 2,28..9,33
+; camara 2,17..9,22
+; camara 3,13..5,15
+; camara 2,2..12,11
+; camara 5,24..5,26
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 17 46
+; boquete 4.7 15.0 1.02
+; boquete 11.4 38.2 0.96
+; boquete 10.1 41.7 0.82
+; boquete 4.8 1.7 0.94
+; boquete 6.6 9.6 0.63
+; boquete 5.1 32.0 0.57
+; boquete 11.1 4.2 0.76
+; boquete 15.0 43.2 0.76
+; boquete 7.0 18.6 0.71
+; boquete 8.1 36.9 0.72
+; boquete 2.1 19.8 0.69
+; boquete 6.8 40.7 0.79
+;
+; pieza inicio entrada 11 39
+; pieza cats1_rj puerta 5 28 modelo=reja
+; pieza cats1_rc puerta 8 30 modelo=reja
+; pieza cats1_cofre cofre 9 30 abierto=ptrevisionagua.cats1.cofre da=oro:30+pocion:1
+; pieza cats1_pila pulsador 3 32 modo=agua
+; puzle cats1_abre cuando=cats1_pila.pulsado hace=cats1_rj.abrir
+; puzle cats1_abre_nicho cuando=cats1_pila.pulsado hace=cats1_rc.abrir
+; pieza cats2_rj puerta 5 17 modelo=reja
+; pieza cats2_rc puerta 8 19 modelo=reja
+; pieza cats2_cofre cofre 9 19 abierto=ptrevisionagua.cats2.cofre da=oro:30+pocion:1
+; pieza cats2_br brasero 6 22
+; pieza cats2_pila pulsador 2 20 modo=agua
+; puzle cats2_abre cuando=cats2_br.encendido hace=cats2_rj.abrir
+; puzle cats2_abre_nicho cuando=cats2_pila.pulsado hace=cats2_rc.abrir
+; pieza cats3_rj puerta 4 13 modelo=reja
+; pieza cats3_pila pulsador 3 14 modo=agua rearme=5
+; pieza cats3_mazo mecanismo 4 14 tipo=pendulo dir=e cada=2.8
+; puzle cats3_abre cuando=cats3_pila.pulsado hace=cats3_rj.abrir
+; puzle cats3_cierra cuando=cats3_pila.soltado hace=cats3_rj.cerrar
+; pieza tesoro cofre 7 6 abierto=ptrevisionagua.tesoro.cofre da=oro:60+pocion:1
+; zona 2,28..9,33 mazmorra_techada mezcla=0.5 nombre=pt_rv_pila_dos_rejas rotulo=1._Una_pila_dos_rejas
+; zona 2,17..9,22 mazmorra_techada mezcla=0.5 nombre=pt_rv_acueducto_sobre_fuego rotulo=2._El_agua_pasa_por_encima_del_fuego
+; zona 3,13..5,15 mazmorra_techada mezcla=0.5 nombre=pt_cb_reja_que_se_seca rotulo=3._La_reja_que_se_seca

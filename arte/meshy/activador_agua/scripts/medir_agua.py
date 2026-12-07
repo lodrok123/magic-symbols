@@ -196,17 +196,55 @@ def codo(t, mn, mx, med):
     return {"rejilla": rj, "rebose": rebose, "paso_agua": paso_agua, "entra_x": MA.r4(entra_x), "entra_z": MA.r4(entra_z)}
 
 
+def en_t(t, mn, mx, med):
+    """7/12 · Surco en T: el paso de lado a lado por X (a la altura de `cruce`) y el pie hacia -Z. Tres bocas."""
+    cr = med["cruce"]
+    ai = float(med["ancho_int"])
+    paso_b = ai * 0.6
+    semillas = [(cr[0], cr[2]), (cr[0] + 0.1, cr[2]), (cr[0] - 0.1, cr[2]), (cr[0], cr[2] - 0.15)]
+    bocas = [lambda x, z: x < mn.x + paso_b and abs(z - cr[2]) < ai, lambda x, z: x > mx.x - paso_b and abs(z - cr[2]) < ai,
+             lambda x, z: z < -mx.y + paso_b and abs(x - cr[0]) < ai]
+    rj, rebose, paso_agua = rejilla(t, mn, mx, med, semillas, bocas)
+    return {"rejilla": rj, "rebose": rebose, "paso_agua": paso_agua}
+
+
+def puente(t, mn, mx, med):
+    """7/12 · Puente: el canal va por encima de un arco (sube y baja), así que no hay UN nivel de agua: la rejilla guarda el fondo de lo
+    que es canal (a menos de medio ancho útil del eje) y el juego pone el agua a un hondo fijo sobre ese fondo."""
+    ai = float(med["ancho_int"])
+    cz = float(med.get("centro_z", 0.0))
+    paso = ai / 14.0
+    x0, z0 = mn.x, -mx.y
+    nx = int((mx.x - mn.x) / paso) + 1
+    nz = int((mx.y - mn.y) / paso) + 1
+    h = []
+    for iz in range(nz):
+        for ix in range(nx):
+            x, z = x0 + ix * paso, z0 + iz * paso
+            f = suelo(t, x, -z)
+            h.append(MA.r4(f) if f is not None and abs(z - cz) < ai * 0.45 else 9)
+    caja = [MA.r4(mn.x), MA.r4(-mx.y), MA.r4(mx.x), MA.r4(-mn.y)]
+    print("  rejilla del puente %d×%d" % (nx, nz))
+    return {"rejilla": {"x0": MA.r4(x0), "z0": MA.r4(z0), "paso": MA.r4(paso), "nx": nx, "nz": nz, "caja": caja, "h": h},
+            "sigue_fondo": True}
+
+
 with open(MA.MEDIDAS, encoding="utf-8") as f:
     M = json.load(f)
 nuevas = {}
 for clave, med in M.items():
-    if not (clave.startswith("surco_recto") or clave.startswith("surco_codo")):
+    if not clave.startswith(("surco_recto", "surco_codo", "surco_t", "surco_puente")):
         continue
     ruta = os.path.join(PIEZAS, med["glb"])
     if not os.path.exists(ruta):
         continue
     t, mn, mx = cargar(ruta)
-    extra = recto(t, mn, mx, med) if clave.startswith("surco_recto") else codo(t, mn, mx, med)
+    if clave.startswith("surco_t"):
+        extra = en_t(t, mn, mx, med)
+    elif clave.startswith("surco_puente"):
+        extra = puente(t, mn, mx, med)
+    else:
+        extra = recto(t, mn, mx, med) if clave.startswith("surco_recto") else codo(t, mn, mx, med)
     print(clave, {k: v for k, v in extra.items() if k != "rejilla"}, "(centro_z %s, ancho_int %s)" % (med.get("centro_z"), med.get("ancho_int")))
     d = dict(med)
     d.update(extra)

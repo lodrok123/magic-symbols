@@ -13,7 +13,7 @@ color como `<nombre>_color.png` y el normal como `<nombre>_normal.png`.
 | `flotador` | `taller` | Nada. | Dentro de la columna. |
 | `surco_recto` | `acueducto` | Venía girado 47° en planta: enderezado a lo largo de X. | Tramos del surco. |
 | `surco_codo` | `acueducto` | El brazo largo venía torcido 7,7°: enderezado desde la curva. | Giros del surco, cuando caben sus brazos. |
-| `surco_t`, `surco_puente` | `acueducto`, `mecanismos` | Nada. | Aún no los usa nada (no hay surcos que se bifurquen o se crucen). |
+| `surco_t`, `surco_puente` | `acueducto`, `mecanismos` | Nada. | T: un activador que abre dos cosas. Puente: dos conexiones que se cruzan (7/12). |
 | `cerrojo` (+ nodo `pestillo`) | `mecanismos` | El pestillo va aparte, para deslizarlo. | Cerrojo de cada condición en el marco de la reja. Del lado izquierdo se refleja (el modelo no es simétrico). |
 | `cuenco_fuego` | `mecanismos` | Nada. | Boca del cerrojo de FUEGO: aceite dentro, que arde cuando llega el fuego. |
 | `polea` (+ nodo `rueda`) | `polea` | La rueda va aparte, con el origen en su eje (X). | Boca del cerrojo de CADENA: la rueda gira lo que corre la cadena. |
@@ -122,6 +122,17 @@ Las conexiones de placa y botón («cadena») llevan una cuerda de verdad: `obje
 - Capturas: `docs/capturas/cuerda_polea_{ruinas,bosque,cueva}_2026-12-07/`.
 
     godot --path . --script res://herramientas/captura_cuerda_polea.gd -- res://docs/capturas/<carpeta> <bioma>
+
+## Trasvase, T y puente (7/12/2026)
+
+- Trasvase (Pablo: «es demasiado instantáneo»): el embudo se vacía por el caño en lo que tarda el agua en recorrer el surco. Del caño cae un chorro, el frente de agua avanza dentro de cada pieza (`AcueductoMeshy.lamina_entre`, cortada por la distancia a lo largo del surco) y la columna sube en 1 s cuando llega. Agua a 2 casillas/s (`VEL_AGUA`).
+- T: si un activador abre dos cosas, la segunda conexión sigue la de la primera hasta un punto J y sale en perpendicular por `surco_t`. Los rectos de los lados se recortan con planos; el agua se corta recta en los brazos. Con cuerda, la rama sale de una argolla en J.
+- Puente: si dos conexiones se cruzan en ángulo recto, la de arriba pasa por `surco_puente` (el agua va por encima y la de abajo pasa por debajo). `cruces_sin_puente` cuenta los cruces sin sitio para el puente; las pruebas piden 0.
+- `medir_agua.py` mide también la T (tres bocas) y el puente (`sigue_fondo`); la cuerda los usa con prioridad para no hundirse ni flotar.
+- Niveles de revisión: `PtRevisionAgua` (una pila dos rejas, el agua pasa por encima del fuego, la reja que se seca) y `PtRevisionPeso` (cuerda larga, dos placas, una placa dos rejas, cuerdas que se cruzan), con `herramientas/generar_revision_meshy.gd -- --exportar`.
+- Capturas: `docs/capturas/revision_{agua,peso}_2026-12-07/hoja.jpg`.
+
+    godot --path . --script res://herramientas/captura_revision_meshy.gd -- <agua|peso> res://docs/capturas/<carpeta> [<bioma>]
 
 ## Repetirlo
 

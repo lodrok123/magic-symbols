@@ -48,9 +48,9 @@ func montar(pts: Array, normal: Vector3, surco: Node3D = null) -> void:
 		for pz in surco.get_children():
 			var n3: Node3D = pz as Node3D
 			var nombre: String = "surco_codo" if n3.scene_file_path.get_file().begins_with("surco_codo") else "surco_recto"
-			var med: Dictionary = AcueductoMeshy.m(nombre)
-			if med.has("rejilla"):
-				_piezas.append({"inv": n3.global_transform.affine_inverse(), "t": n3.global_transform, "rj": med["rejilla"]})
+			if n3.has_meta("rejilla_de"):
+				nombre = String(n3.get_meta("rejilla_de"))
+			_meter_pieza(n3, nombre)
 	for h in get_children():
 		h.queue_free()
 	muestras.clear()
@@ -231,7 +231,9 @@ func poner(p_tensa: float, p_suelta: float) -> void:
 				flojo = maxf(flojo, 1.0 - smoothstep(l_s - FRENTE, l_s, l))
 			if tensa >= 1.0 and suelta <= 0.0:
 				flojo = 0.0
-			q += (m["lado"] as Vector3) * sin(float(m["n"]) * PI * float(m["t"])) * flojo
+			# (7/12: sobre una T o un puente, quieta en el centro del canal: su canal no es el del recto)
+			if not _junto_a_pieza(q):
+				q += (m["lado"] as Vector3) * sin(float(m["n"]) * PI * float(m["t"])) * flojo
 		if not bool(m.get("aire", false)):
 			var y_f: float = _fondo(q)
 			if is_finite(y_f):
@@ -246,10 +248,43 @@ func poner(p_tensa: float, p_suelta: float) -> void:
 	_malla.mesh = _tubo(_eje_cuerda)
 
 
+var _centros_quietos: Array = []          ## 7/12: centros de la T y el puente (sin culebreo a menos de 1,2 u)
+
+
+func _junto_a_pieza(q: Vector3) -> bool:
+	for c in _centros_quietos:
+		if Vector2(q.x - (c as Vector3).x, q.z - (c as Vector3).z).length() < 1.2:
+			return true
+	return false
+
+
+## 7/12 · Una pieza más del surco por la que va la cuerda (la T o el puente, que se ponen después de montarla).
+func anadir_pieza(n3: Node3D, nombre: String) -> void:
+	_meter_pieza(n3, nombre)
+	var caja := AABB()
+	var primera: bool = true
+	for mi in n3.find_children("*", "MeshInstance3D", true, false):
+		var b: AABB = (mi as MeshInstance3D).global_transform * (mi as MeshInstance3D).get_aabb()
+		caja = b if primera else caja.merge(b)
+		primera = false
+	_centros_quietos.append(caja.get_center() if not primera else n3.global_position)
+	poner(tensa, suelta)
+
+
+func _meter_pieza(n3: Node3D, nombre: String) -> void:
+	var med: Dictionary = AcueductoMeshy.m(nombre)
+	if med.has("rejilla"):
+		# (el puente sube su canal hasta 0,27 u sobre el suelo: más margen de alto para reconocerlo como suyo)
+		# (la T y el puente mandan: los rectos de al lado se recortan bajo ellos, pero su rejilla sigue diciendo que hay fondo)
+		_piezas.append({"inv": n3.global_transform.affine_inverse(), "t": n3.global_transform, "rj": med["rejilla"],
+				"tol": 0.45 if bool(med.get("sigue_fondo", false)) else 0.25, "manda": n3.has_meta("rejilla_de")})
+
+
 ## Alto (global) del fondo del canal bajo `q`: el más alto de las piezas que tienen canal ahí (donde se solapan, la cuerda va por encima).
 ## INF si ninguna.
 func _fondo(q: Vector3) -> float:
 	var mejor: float = -INF
+	var mejor_manda: float = -INF
 	for pz in _piezas:
 		var l: Vector3 = (pz["inv"] as Transform3D) * q
 		var rj: Dictionary = pz["rj"]
@@ -263,9 +298,13 @@ func _fondo(q: Vector3) -> float:
 			continue
 		# si la pieza está muy por encima o por debajo (otra planta, la subida), no es la suya
 		var y: float = ((pz["t"] as Transform3D) * Vector3(l.x, h, l.z)).y
-		if absf(y - q.y) > 0.25:
+		if absf(y - q.y) > float(pz.get("tol", 0.25)):
 			continue
+		if bool(pz.get("manda", false)):
+			mejor_manda = maxf(mejor_manda, y)
 		mejor = maxf(mejor, y)
+	if mejor_manda > -INF:
+		return mejor_manda
 	return mejor if mejor > -INF else INF
 
 

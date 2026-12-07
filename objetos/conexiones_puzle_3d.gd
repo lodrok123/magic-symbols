@@ -14,6 +14,11 @@ extends Node3D
 ## El surco acaba en un CERROJO por condición, en el marco, que se abre cuando su condición se cumple (aunque la reja aún no se abra:
 ## así se ve qué falta). El de agua es la COLUMNA CON FLOTADOR: el nivel sube, el flotador y la cremallera suben y el engranaje gira; si
 ## la pila tiene `rearme`, la columna gotea y el flotador baja durante esos segundos (es el reloj).
+## TRASVASE (7/12): el embudo se vacía por el caño con un chorro mientras el frente de agua avanza dentro de cada pieza; la columna
+## sube al llegar.
+## T y PUENTE (7/12): si un mismo activador abre dos cosas, la segunda conexión sigue la ruta de la primera hasta un punto J y sale
+## en perpendicular por un SURCO EN T (`_ruta_t`, `poner_t`; con cuerda, una argolla). Si dos conexiones se cruzan en ángulo recto,
+## la de arriba pasa por un PUENTE (`_cruces`, `poner_puente`); `cruces_sin_puente` cuenta los que no caben.
 ##
 ## SOLO ES DIBUJO: no abre nada ni cambia ninguna regla; lee el estado con `Puzle3D._cumple`. No bloquea casillas ni para hechizos.
 ## Piezas simples (cajas y cilindros) hasta que lleguen los modelos de Meshy. `activas = false` lo quita en todos los niveles.
@@ -22,6 +27,10 @@ static var activas: bool = true
 
 const MAX_CASILLAS: int = 10               ## más lejos que esto no se traza surco (queda para la marca compartida, si Pablo la pide)
 const VELOCIDAD: float = 5.0               ## casillas por segundo a las que avanza lo que corre por el surco
+## 7/12 (Pablo, vídeo: «es demasiado instantáneo»): el agua va más despacio. El embudo se vacía por el caño mientras el frente avanza
+## por el surco, y la columna sube después.
+const VEL_AGUA: float = 2.0
+const SUBE_COLUMNA: float = 1.0            ## de la columna llena por segundo (antes 3: subía en 0,3 s; una pila con rearme=3 aún llega)
 const ANCHO: float = 0.26                  ## u, ancho del surco
 const ALTO: float = 0.04                   ## u, lo que asoma del suelo
 const SEPARA: float = 0.32                 ## u entre dos surcos que van juntos
@@ -98,9 +107,89 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 			var cx := Conexion.new()
 			cx.name = "C_%s_%s" % [String(c["id"]), String(o)]
 			raiz.add_child(cx)                  # antes de preparar: coloca sus piezas con coordenadas globales
+			# 7/12: si este activador ya tiene surco (abre otra cosa), este sale de aquel por una T
+			var primera: Conexion = null
+			for x in raiz.conexiones:
+				if String((x as Conexion).fuente_id) == String(c["id"]) and (x as Conexion)._t_base == null:
+					primera = x
+					break
+			if primera != null and primera._meshy:
+				cx._t_base = primera
 			cx.preparar(pz, fuente, String(c["cond"]), obj, ocupadas, lado_usado, i, lista.size())
 			raiz.conexiones.append(cx)
+			if cx._t_base != null:
+				var t: Node3D = (cx._t_base as Conexion).poner_t(cx)
+				if t != null:
+					raiz.piezas_t += 1
+					if cx._cuerda != null:
+						cx._cuerda.call("anadir_pieza", t, "surco_t")
+	raiz._cruces()
 	return raiz
+
+
+## 7/12 · Donde dos surcos se cruzan, uno pasa por un PUENTE sobre el otro (PROMPTS_CONEXIONES: «dos surcos no se cruzan: si tienen que
+## hacerlo, uno pasa por un puente de piedra pequeño sobre el otro»). El de arriba necesita un tramo recto que quepa el puente entero y el
+## de abajo, recto donde pasa (sin codos bajo el arco). Arriba va el agua si puede (un acueducto). Lo que no cabe se cuenta en `cruces_sin_puente`.
+var piezas_t: int = 0
+var puentes: int = 0
+var cruces_sin_puente: int = 0
+func _cruces() -> void:
+	if not AcueductoMeshy.hay("surco_puente"):
+		return
+	var medio: float = float(AcueductoMeshy.m("surco_puente")["largo"]) * AcueductoMeshy.k_puente() * 0.5
+	for i in range(conexiones.size()):
+		for j in range(i + 1, conexiones.size()):
+			var p: Conexion = conexiones[i]
+			var q: Conexion = conexiones[j]
+			if not p._meshy or not q._meshy or p.fuente_id == q.fuente_id:
+				continue
+			for tp in p.tramos_suelo():
+				for tq in q.tramos_suelo():
+					var r: Dictionary = _cruce(tp, tq)
+					if r.is_empty():
+						continue
+					# ¿quién arriba? (margen del puente en el suyo; el otro, recto bajo el arco)
+					var p_arriba: bool = float(r["dp"]) >= medio + 0.3 and float(r["dq"]) >= 1.2
+					var q_arriba: bool = float(r["dq"]) >= medio + 0.3 and float(r["dp"]) >= 1.2
+					if p_arriba and q_arriba:
+						p_arriba = p.contenido == "agua" or q.contenido != "agua"
+						q_arriba = not p_arriba
+					if p_arriba:
+						p.poner_puente(r["x"], r["dir_p"])
+						puentes += 1
+					elif q_arriba:
+						var xq: Vector3 = r["x"]
+						xq.y = (tq[0] as Vector3).y
+						q.poner_puente(xq, r["dir_q"])
+						puentes += 1
+					else:
+						cruces_sin_puente += 1
+
+
+## Cruce en planta de dos tramos perpendiculares: {x (en el alto del primero), dir_p, dir_q, dp, dq (distancia del cruce al extremo más
+## cercano de cada tramo)}. {} si no se cruzan.
+static func _cruce(tp: Array, tq: Array) -> Dictionary:
+	var a: Vector3 = tp[0]
+	var b: Vector3 = tp[1]
+	var c: Vector3 = tq[0]
+	var e: Vector3 = tq[1]
+	var dp := Vector3(b.x - a.x, 0.0, b.z - a.z)
+	var dq := Vector3(e.x - c.x, 0.0, e.z - c.z)
+	if dp.length() < 0.05 or dq.length() < 0.05:
+		return {}
+	var up: Vector3 = dp.normalized()
+	var uq: Vector3 = dq.normalized()
+	if absf(up.dot(uq)) > 0.1:
+		return {}
+	# a + up*t = c + uq*u (en planta)
+	var den: float = up.x * uq.z - up.z * uq.x
+	var w := Vector3(c.x - a.x, 0.0, c.z - a.z)
+	var t: float = (w.x * uq.z - w.z * uq.x) / den
+	var u: float = (w.x * up.z - w.z * up.x) / den
+	if t <= 0.0 or t >= dp.length() or u <= 0.0 or u >= dq.length():
+		return {}
+	var x: Vector3 = a.lerp(b, t / dp.length())
+	return {"x": x, "dir_p": up, "dir_q": uq, "dp": minf(t, dp.length() - t), "dq": minf(u, dq.length() - u)}
 
 
 ## La condición que deja cumplida una señal (`pulsado` -> `activo`; `encendido` -> `encendido`). "" = no se sabe leer.
@@ -186,6 +275,7 @@ class Conexion extends Node3D:
 	var _base_col: Vector3 = Vector3.ZERO
 	var _t_gota: float = 0.0
 	var _col_arriba: bool = false
+	var _t_fuga: float = 0.0                   ## lo que le quedaba al reloj de la pila cuando el flotador llegó arriba
 	var _t: float = 0.0
 	# 7/12: piezas de Meshy (AcueductoMeshy): sin ellas, las cajas de siempre
 	var _meshy: bool = false
@@ -198,6 +288,17 @@ class Conexion extends Node3D:
 	var _cuerda: Node3D = null          ## 7/12: con piezas de Meshy, la cadena es una cuerda con poleas (objetos/cuerda_polea_3d.gd)
 	var _k_polea: float = 1.0
 	var _llama_cuenco: Node3D = null
+	# 7/12 · BIFURCACIÓN (surco en T): un activador que abre dos cosas. La segunda conexión sigue el surco de la primera (`_t_base`) hasta
+	# `_t_punto` y allí sale de lado (`_t_tallo`) por una pieza en T; la primera lleva la T.
+	var _t_base: Object = null
+	var _t_k: int = -1                         ## índice de la T en `puntos` (lo de antes es el surco de la primera)
+	var _t_s: float = 0.0
+	var _t_punto: Vector3 = Vector3.ZERO
+	var _t_dir: Vector3 = Vector3.ZERO         ## dirección del surco de la primera en la T
+	var _t_tallo: Vector3 = Vector3.ZERO       ## por donde sale esta
+	var _chorro: MeshInstance3D = null         ## 7/12: el agua que cae del caño del embudo al surco mientras se vacía
+	var _chorro_arriba: Vector3 = Vector3.ZERO
+	var _chorro_alto: float = 0.0
 
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
 		puzle = pz
@@ -264,9 +365,15 @@ class Conexion extends Node3D:
 		# 7/12: con las piezas de Meshy el surco va a escuadra (rectos y codos): ruta con giros de 90°.
 		if _meshy:
 			pts = _ruta_a_escuadra(pts, normal if es_columna else a)
+			if _t_base != null:
+				var por_t: Array = _ruta_t(fin, normal if es_columna else a)
+				if por_t.is_empty():
+					_t_base = null                  # sin sitio para la T: su propio surco, como antes
+				else:
+					pts = por_t
 		# Sale del borde del activador, no de su centro (el embudo de Meshy ya lo pone en la boca de su caño).
 		var con_cano: bool = _pulsador != null and (_pulsador as Object).get("_embudo_modelo") != null
-		if pts.size() >= 2 and not con_cano:
+		if pts.size() >= 2 and not con_cano and _t_base == null:      # (con T, el principio ya es el de la primera)
 			var d0: Vector3 = (pts[1] - pts[0])
 			if d0.length() > 0.6:
 				pts[0] = pts[0] + d0.normalized() * 0.45
@@ -291,6 +398,8 @@ class Conexion extends Node3D:
 		puntos = pts
 		_medir()
 		_dibujar_surco()
+		if con_cano:
+			_preparar_trasvase()
 		if es_columna:
 			if _meshy:
 				_dibujar_columna_meshy(pie, a * lado, normal)
@@ -432,7 +541,7 @@ class Conexion extends Node3D:
 			var pts_surco: Array = puntos
 			if _con_cuerda() and puntos.size() >= 3 and absf(((puntos[puntos.size() - 1] as Vector3) - (puntos[puntos.size() - 2] as Vector3)).normalized().y) > 0.9:
 				pts_surco = puntos.slice(0, puntos.size() - 1)
-			surco_n = AcueductoMeshy.tender_surco(pts_surco, _normal)
+			surco_n = AcueductoMeshy.tender_surco(pts_surco, _normal, [_t_k] if _t_base != null else [])
 			add_child(surco_n)
 			if pts_surco.size() < puntos.size() and pts_surco.size() >= 2:
 				# el surco acaba en la polea del pie del muro: lo que se pasaba del último recto se recorta (sin deformarlo; la base de
@@ -444,6 +553,8 @@ class Conexion extends Node3D:
 					dir_c = dir_c.normalized()
 					for pz in surco_n.get_children():
 						AcueductoMeshy.recortar(pz as Node3D, Plane(dir_c, pie_c + dir_c * 0.03))
+			if _t_base != null:
+				_quitar_tramo_comun(surco_n)
 		# 7/12 (Pablo: «que el agua se comporte dentro del molde del asset»): con agua, cada recto y cada codo llevan SU lámina, sacada de
 		# la rejilla del fondo de su canal (`AcueductoMeshy.lamina_rejilla`, de `scripts/medir_agua.py`): llega justo a las paredes, sigue la
 		# curva del codo y lo que serpentea el canal de Meshy, y no pasa de donde la pieza rebosaría. Cada recto, solo su trozo del tramo.
@@ -510,7 +621,9 @@ class Conexion extends Node3D:
 				mi.visible = false
 				nodo.add_child(mi)
 				# (dentro del surco: un codo pegado al activador mete su brazo debajo, s < 0, y se veía lleno en reposo)
-				_aguas_pieza.append({"nodo": mi, "s_ini": maxf(s_ini, 0.0), "s_fin": minf(s_fin, total)})
+				_aguas_pieza.append({"nodo": mi, "s_ini": maxf(s_ini, 0.0), "s_fin": minf(s_fin, total), "base": malla,
+						"vals": PackedFloat32Array(), "corte": Vector2(-1.0, -1.0),
+						"lo_min": _t_s + _tallo_t() - _entra_t(true) if _t_base != null else -1.0e6})
 		if contenido == "fuego":
 			var s2: float = 0.25
 			while s2 < total:
@@ -545,6 +658,377 @@ class Conexion extends Node3D:
 				s3 += 0.14
 			_colocar_eslabones(0.0)
 
+
+	# ---------------------------------------------------------------------------------------------------------------------------
+	#  7/12 · Surco en T (un activador que abre dos cosas) y puente (dos surcos que se cruzan)
+	# ---------------------------------------------------------------------------------------------------------------------------
+
+	## Lo que sale el tallo de la T desde el centro del cruce (u).
+	static func _tallo_t() -> float:
+		var mt: Dictionary = AcueductoMeshy.m("surco_t")
+		return (float((mt["cruce"] as Array)[2]) - float(mt["fin_menos_z"])) * AcueductoMeshy.k_t()
+
+	## Lo que le falta al agua de la T para llegar a la punta de su tallo (`tallo`) o de sus brazos de paso (u): ahí empieza el agua del recto.
+	static func _entra_t(tallo: bool) -> float:
+		var mt: Dictionary = AcueductoMeshy.m("surco_t")
+		var cr: Array = mt["cruce"]
+		if tallo:
+			return AcueductoMeshy.entra_rejilla("surco_t", Vector2(float(cr[0]), float(mt["fin_menos_z"])), Vector2(0.0, 1.0)) * AcueductoMeshy.k_t()
+		var fx: Array = mt["fin_x"]
+		return maxf(AcueductoMeshy.entra_rejilla("surco_t", Vector2(float(fx[1]), float(cr[2])), Vector2(-1.0, 0.0)),
+				AcueductoMeshy.entra_rejilla("surco_t", Vector2(float(fx[0]), float(cr[2])), Vector2(1.0, 0.0))) * AcueductoMeshy.k_t()
+
+	## Medio largo de la T a lo largo del surco que la atraviesa (u).
+	static func _medio_t() -> float:
+		return float((AcueductoMeshy.m("surco_t")["fin_x"] as Array)[1]) * AcueductoMeshy.k_t()
+
+	## Ruta de esta conexión por el surco de `_t_base` hasta una T y de ahí, a escuadra, hasta `fin` (el último tramo a lo largo de `ultimo`,
+	## como siempre: pegado al muro hasta el cerrojo o de frente a la columna). La T va en un tramo recto de la primera, lejos de sus giros
+	## (sus codos) y de sus extremos; de las que caben, la que deja el surco más corto y menos metido en la pared. [] si no cabe.
+	func _ruta_t(fin: Vector3, ultimo: Vector3) -> Array:
+		if not AcueductoMeshy.hay("surco_t"):
+			return []
+		var base_pts: Array = []
+		for q in (_t_base.get("puntos") as Array):
+			if base_pts.size() >= 1 and absf((q as Vector3).y - (base_pts[base_pts.size() - 1] as Vector3).y) > 0.3:
+				break                               # la subida por el marco
+			base_pts.append(q)
+		var ult := Vector3(absf(ultimo.x), 0.0, absf(ultimo.z)).normalized()
+		var tallo: float = _tallo_t()
+		var medio: float = _medio_t()
+		var mejor: Array = []
+		var mejor_v: float = INF
+		var s_acum: float = 0.0
+		for k in range(base_pts.size() - 1):
+			var a: Vector3 = base_pts[k]
+			var b: Vector3 = base_pts[k + 1]
+			var l: float = a.distance_to(b)
+			if l < 0.01:
+				continue
+			var d: Vector3 = Vector3(b.x - a.x, 0.0, b.z - a.z).normalized()
+			var m0: float = 1.0 if k == 0 else 1.2 + medio
+			var m1: float = 1.2 + medio
+			var t: float = m0
+			while t <= l - m1:
+				var j: Vector3 = a.lerp(b, t / l)
+				var perp := Vector3(-d.z, 0.0, d.x)
+				var dp: float = (fin - j).dot(perp)
+				if dp < 0.0:
+					perp = -perp
+					dp = -dp
+				var da: float = (fin - j).dot(d)
+				var ruta: Array = []
+				if dp >= tallo + 0.3:
+					if absf(ult.dot(perp)) > 0.9:
+						if absf(da) < 0.05:
+							j += d * da                  # (justo enfrente: la T se corre ese poco y el tallo va recto)
+							ruta = [j, fin]
+						elif absf(da) >= 0.6 and dp >= tallo + 0.9:
+							var t1: float = minf(maxf(tallo + 0.3, dp * 0.5), dp - 0.6)
+							var k1: Vector3 = j + perp * t1
+							ruta = [j, k1, k1 + d * da, fin]
+					else:
+						var kk: Vector3 = j + perp * dp
+						if Vector2(fin.x - kk.x, fin.z - kk.z).length() < 0.05:
+							ruta = [j, fin]
+						elif Vector2(fin.x - kk.x, fin.z - kk.z).length() >= 0.6:
+							ruta = [j, kk, fin]
+				if not ruta.is_empty():
+					var largo_r: float = 0.0
+					for i in range(ruta.size() - 1):
+						largo_r += (ruta[i] as Vector3).distance_to(ruta[i + 1])
+					var v: float = largo_r + 3.0 * float(_en_pared(ruta))
+					if v < mejor_v:
+						mejor_v = v
+						mejor = base_pts.slice(0, k + 1) + ruta
+						_t_k = k + 1
+						_t_punto = j
+						_t_dir = d
+						_t_tallo = perp
+						_t_s = s_acum + Vector2(j.x - a.x, j.z - a.z).length()
+				t += 0.25
+			s_acum += l
+		return mejor
+
+	## Del surco de esta conexión, fuera lo que comparte con la primera (hasta la T) y el principio del tallo, que es de la T.
+	func _quitar_tramo_comun(surco_n: Node3D) -> void:
+		var tallo: float = _tallo_t()
+		for pz in surco_n.get_children():
+			var n3: Node3D = pz as Node3D
+			var quitar: bool = int(n3.get_meta("k")) <= _t_k if n3.has_meta("k") else _s_en_planta(n3.global_position) < _t_s + 0.05
+			if quitar:
+				surco_n.remove_child(n3)
+				n3.queue_free()
+			elif _s_en_planta(n3.global_position) < _t_s + tallo + 1.5:
+				AcueductoMeshy.recortar(n3, Plane(-_t_tallo, _t_punto + _t_tallo * (tallo - 0.06)))      # (se mete bajo la punta del tallo)
+
+	## Parte los rectos de este surco que pisan el trozo [x - medio, x + medio] a lo largo de `d` (ahí va una T o un puente): cada uno en
+	## dos copias recortadas, la de antes y la de después (recortadas, no deformadas). Su agua, igual: topes en s.
+	func _partir_rectos(surco: Node3D, x: Vector3, d: Vector3, medio: float, agua_lo: float, agua_hi: float) -> void:
+		var largo_r: float = float(AcueductoMeshy.m("surco_recto")["largo"]) * AcueductoMeshy.k_recto()
+		var lado := Vector3(-d.z, 0.0, d.x)
+		# el recto se corta 3 cm antes de donde empieza su agua: la punta de Meshy de la otra pieza no es un corte limpio y, cortado más
+		# atrás, su agua quedaba sin fondo
+		var s_x: float = _s_en_planta(x)
+		var c1: float = minf(medio, s_x - agua_lo) - 0.03
+		var c2: float = minf(medio, agua_hi - s_x) - 0.03
+		for pz in surco.get_children():
+			var n3: Node3D = pz as Node3D
+			if not n3.scene_file_path.get_file().begins_with("surco_recto"):
+				continue
+			if absf(n3.global_basis.x.normalized().dot(d)) < 0.95:
+				continue
+			var rel: Vector3 = n3.global_position - x
+			rel.y = 0.0
+			if absf(rel.dot(lado)) > 0.3:
+				continue
+			var u: float = rel.dot(d)
+			if u + largo_r * 0.5 < -c1 or u - largo_r * 0.5 > c2:
+				continue
+			var copia: Node3D = n3.duplicate() as Node3D
+			surco.add_child(copia)
+			copia.global_transform = n3.global_transform
+			AcueductoMeshy.recortar(n3, Plane(d, x - d * c1))
+			AcueductoMeshy.recortar(copia, Plane(-d, x + d * c2))
+			for ac in _aguas_pieza.duplicate():
+				if (ac["nodo"] as Node).get_parent() != n3:
+					continue
+				ac["hi_max"] = minf(float(ac.get("hi_max", 1.0e6)), agua_lo)
+				var lam: MeshInstance3D = copia.find_child("LaminaAgua", false, false) as MeshInstance3D
+				if lam != null:
+					var nuevo: Dictionary = ac.duplicate()
+					nuevo["nodo"] = lam
+					nuevo["vals"] = PackedFloat32Array()
+					nuevo["corte"] = Vector2(-1.0, -1.0)
+					nuevo["hi_max"] = 1.0e6
+					nuevo["lo_min"] = maxf(float(ac.get("lo_min", -1.0e6)), agua_hi)
+					_aguas_pieza.append(nuevo)
+
+	## La T en el surco de esta conexión (la primera), donde sale `b`. Devuelve la pieza.
+	func poner_t(b: Object) -> Node3D:
+		var surco: Node3D = find_child("SurcoMeshy", false, false) as Node3D
+		if surco == null:
+			return null
+		var j: Vector3 = b.get("_t_punto")
+		var d: Vector3 = b.get("_t_dir")
+		var tallo: Vector3 = b.get("_t_tallo")
+		var kt: float = AcueductoMeshy.k_t()
+		var mt: Dictionary = AcueductoMeshy.m("surco_t")
+		var medio: float = _medio_t()
+		var t: Node3D = AcueductoMeshy.pieza("surco_t")
+		if t == null:
+			return null
+		t.name = "SurcoT"
+		surco.add_child(t)
+		var bx: Vector3 = d if Vector3.UP.cross(d).dot(tallo) > 0.0 else -d
+		var base := Basis(bx, Vector3.UP, bx.cross(Vector3.UP))
+		var cr: Vector3 = AcueductoMeshy.v3(mt["cruce"])
+		var o: Vector3 = j - base * (Vector3(cr.x, 0.0, cr.z) * kt)
+		o.y = j.y + AcueductoMeshy.hundir("surco_t", kt)
+		t.global_transform = Transform3D(base.scaled(Vector3(kt, kt, kt)), o)
+		t.set_meta("rejilla_de", "surco_t")
+		var s_j: float = _s_en_planta(j)
+		if contenido == "agua" and mt.has("rejilla") and not _aguas_pieza.is_empty():
+			var mi := MeshInstance3D.new()
+			mi.name = "LaminaAgua"
+			mi.mesh = AcueductoMeshy.lamina_rejilla("surco_t", AcueductoMeshy.nivel_agua("surco_t", kt))
+			mi.material_override = _mat_surco_agua
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visible = false
+			t.add_child(mi)
+			_aguas_pieza.append({"nodo": mi, "s_ini": s_j - medio, "s_fin": s_j + medio, "base": mi.mesh,
+					"vals": PackedFloat32Array(), "corte": Vector2(-1.0, -1.0)})
+		# hasta dónde llega el agua de la T: ahí acaba (y empieza) la de los rectos partidos y empieza la de la otra conexión, tras el tallo
+		# 7/12: el agua de la T acaba en un corte RECTO en cada brazo de paso, un poco antes de su punta (la de Meshy es irregular: en la
+		# línea del surco no llegaba a donde llegaba en la orilla) y ahí empieza la del recto. Cada brazo mide lo suyo (el cruce no está
+		# centrado en la pieza).
+		var fx: Array = mt["fin_x"]
+		var brazo_mas: float = float(fx[1]) - cr.x              # el brazo +X del GLB
+		var brazo_menos: float = cr.x - float(fx[0])
+		var entra_mas: float = AcueductoMeshy.entra_rejilla("surco_t", Vector2(float(fx[1]), cr.z), Vector2(-1.0, 0.0))
+		var entra_menos: float = AcueductoMeshy.entra_rejilla("surco_t", Vector2(float(fx[0]), cr.z), Vector2(1.0, 0.0))
+		# (el más corto de los dos, a los dos lados: lo cubren seguro los dos brazos)
+		var hacia_d: float = minf(brazo_mas - entra_mas, brazo_menos - entra_menos) * kt - 0.045
+		var hacia_atras: float = hacia_d
+		for ac in _aguas_pieza:
+			if ac["nodo"] != null and (ac["nodo"] as Node).get_parent() == t:
+				ac["lo_min"] = s_j - hacia_atras
+				ac["hi_max"] = s_j + hacia_d
+		var ext: Array = _extension_agua(t, j, d, tallo)
+		_partir_rectos(surco, j, d, medio, s_j - hacia_atras, s_j + hacia_d)
+		if ext.size() > 0:
+			for ac in (b.get("_aguas_pieza") as Array):
+				if float(ac.get("lo_min", -1.0e6)) > -1.0e5:
+					ac["lo_min"] = float(b.get("_t_s")) + float(ext[2])
+		if _cuerda != null:
+			_cuerda.call("anadir_pieza", t, "surco_t")
+			# la cuerda de la otra va atada a esta con una argolla de hierro
+			var arg := MeshInstance3D.new()
+			arg.name = "Argolla"
+			var tor := TorusMesh.new()
+			tor.inner_radius = 0.03
+			tor.outer_radius = 0.048
+			arg.mesh = tor
+			arg.material_override = ConexionesPuzle3D._material(Color(0.2, 0.2, 0.22))
+			add_child(arg)
+			arg.global_transform = Transform3D(Basis(tallo, d, tallo.cross(d)), j + Vector3(0.0, 0.035, 0.0))
+		return t
+
+	## Un puente de esta conexión sobre otra en `x` (el surco de esta va a lo largo de `d`): esta sube por él y la otra pasa por debajo.
+	func poner_puente(x: Vector3, d: Vector3) -> Node3D:
+		var surco: Node3D = find_child("SurcoMeshy", false, false) as Node3D
+		if surco == null or not AcueductoMeshy.hay("surco_puente"):
+			return null
+		var kp: float = AcueductoMeshy.k_puente()
+		var mp: Dictionary = AcueductoMeshy.m("surco_puente")
+		var perfil: Array = mp["perfil_fondo"]
+		var medio: float = float(mp["largo"]) * kp * 0.5
+		var p: Node3D = AcueductoMeshy.pieza("surco_puente")
+		if p == null:
+			return null
+		p.name = "SurcoPuente"
+		surco.add_child(p)
+		var base := Basis(d, Vector3.UP, d.cross(Vector3.UP))
+		var cx: float = (float((perfil[0] as Array)[0]) + float((perfil[perfil.size() - 1] as Array)[0])) * 0.5
+		var pie: float = (float((perfil[0] as Array)[1]) + float((perfil[perfil.size() - 1] as Array)[1])) * 0.5
+		var o: Vector3 = x - base * (Vector3(cx, 0.0, float(mp.get("centro_z", 0.0))) * kp)
+		o.y = x.y - pie * kp                     # las puntas del canal del puente, a ras del fondo de los rectos
+		p.global_transform = Transform3D(base.scaled(Vector3(kp, kp, kp)), o)
+		p.set_meta("rejilla_de", "surco_puente")
+		var s_x: float = _s_en_planta(x)
+		if contenido == "agua" and mp.has("rejilla") and not _aguas_pieza.is_empty():
+			var mi := MeshInstance3D.new()
+			mi.name = "LaminaAgua"
+			mi.mesh = AcueductoMeshy.lamina_sobre_fondo("surco_puente", AcueductoMeshy.agua_surco().x / kp)
+			mi.material_override = _mat_surco_agua
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mi.visible = false
+			p.add_child(mi)
+			_aguas_pieza.append({"nodo": mi, "s_ini": s_x - medio, "s_fin": s_x + medio, "base": mi.mesh,
+					"vals": PackedFloat32Array(), "corte": Vector2(-1.0, -1.0)})
+		var ext: Array = _extension_agua(p, x, d, Vector3(-d.z, 0.0, d.x))
+		_partir_rectos(surco, x, d, medio - 0.02, float(ext[0]) if ext.size() > 0 else s_x - medio, float(ext[1]) if ext.size() > 0 else s_x + medio)
+		if _cuerda != null:
+			_cuerda.call("anadir_pieza", p, "surco_puente")
+		return p
+
+	## Hasta dónde llega el agua de la pieza `pieza` (su LaminaAgua): [s mínima, s máxima] a lo largo de este surco (lo que va por el paso,
+	## a menos de 0,2 u de la línea) y lo más lejos que llega hacia `tallo` desde `x`. [] sin agua.
+	func _extension_agua(pieza: Node3D, x: Vector3, d: Vector3, tallo: Vector3) -> Array:
+		# (sin agua, la cuerda: la misma lámina, solo para medir dónde tiene canal la pieza)
+		var nombre: String = String(pieza.get_meta("rejilla_de", ""))
+		var malla: Mesh = AcueductoMeshy.lamina_sobre_fondo(nombre, 0.0) if nombre == "surco_puente" \
+				else AcueductoMeshy.lamina_rejilla(nombre, AcueductoMeshy.nivel_agua(nombre, AcueductoMeshy.k_t()))
+		if malla == null:
+			return []
+		var vs: PackedVector3Array = malla.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		var tr: Transform3D = pieza.global_transform
+		var s_x: float = _s_en_planta(x)
+		var lo: float = INF
+		var hi: float = -INF
+		var lejos: float = 0.0
+		# donde la lámina corta la LÍNEA del surco (su orilla es irregular: lo que llega en el centro del canal)
+		for i in range(0, vs.size() - 2, 3):
+			var uw: Array = []
+			for e in range(3):
+				var g: Vector3 = tr * vs[i + e]
+				var rel := Vector3(g.x - x.x, 0.0, g.z - x.z)
+				lejos = maxf(lejos, rel.dot(tallo))
+				uw.append(Vector2(rel.dot(d), rel.dot(tallo)))
+			for e in range(3):
+				var p0: Vector2 = uw[e]
+				var p1: Vector2 = uw[(e + 1) % 3]
+				if (p0.y <= 0.0) != (p1.y <= 0.0):
+					var u: float = lerpf(p0.x, p1.x, p0.y / (p0.y - p1.y))
+					lo = minf(lo, s_x + u)
+					hi = maxf(hi, s_x + u)
+		return [lo, hi, lejos] if lo < hi else []
+
+	## Tramos en el suelo de esta conexión (sin la subida; con T, solo lo suyo, desde la T): [a, b, s_a].
+	func tramos_suelo() -> Array:
+		var r: Array = []
+		for k in range(puntos.size() - 1):
+			var a: Vector3 = puntos[k]
+			var b: Vector3 = puntos[k + 1]
+			if absf(b.y - a.y) > 0.3 or (_t_base != null and k < _t_k):
+				continue
+			r.append([a, b, float(largos[k])])
+		return r
+
+	## 7/12 · TRASVASE del embudo al surco: el embudo se vacía en lo que tarda el agua en recorrer el surco (VEL_AGUA), y mientras se
+	## vacía cae un chorro de la boca del caño al agua del surco.
+	func _preparar_trasvase() -> void:
+		var tarda: float = total / maxf(VEL_AGUA * Terreno3D.casilla, 0.01)
+		(_pulsador as Object).set("t_vaciar", maxf(tarda, 0.9))
+		var sal: Vector3 = (_pulsador as Object).call("salida_cano")
+		var y_agua: float = (puntos[0] as Vector3).y + AcueductoMeshy.agua_surco().x
+		_chorro_arriba = sal + Vector3(0.0, 0.03, 0.0)
+		_chorro_alto = maxf(_chorro_arriba.y - y_agua, 0.04)
+		_chorro = MeshInstance3D.new()
+		_chorro.name = "Chorro"
+		var cil := CylinderMesh.new()
+		cil.top_radius = 0.028
+		cil.bottom_radius = 0.04
+		cil.height = 1.0
+		cil.radial_segments = 10
+		cil.rings = 1
+		_chorro.mesh = cil
+		_chorro.material_override = AcueductoMeshy.material_agua(true)
+		_chorro.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_chorro.visible = false
+		add_child(_chorro)
+
+	## El chorro: tan grueso como lleno esté el embudo (cae más fuerte al principio) y solo mientras el agua avanza por el surco.
+	func _poner_chorro() -> void:
+		var lleno_e: float = float((_pulsador as Object).get("_nivel_embudo")) if _pulsador != null else 0.0
+		_chorro.visible = cumplida and lleno_e > 0.02 and cola <= 0.0
+		if not _chorro.visible:
+			return
+		var g: float = 0.45 + 0.55 * sqrt(lleno_e)
+		var temblor: float = 1.0 + 0.08 * sin(_t * 31.0) + 0.05 * sin(_t * 17.0)
+		_chorro.scale = Vector3(g * temblor, _chorro_alto, g * (2.0 - temblor))
+		_chorro.global_position = _chorro_arriba - Vector3(0.0, _chorro_alto * 0.5, 0.0)
+
+	## Recorta la lámina de una pieza al trozo lleno [cola, cabeza]: el frente del agua avanza DENTRO de la pieza, no a piezas enteras.
+	func _frente_agua(ac: Dictionary) -> void:
+		var mi_a: MeshInstance3D = ac["nodo"]
+		var base: ArrayMesh = ac["base"]
+		var vals: PackedFloat32Array = ac["vals"]
+		if vals.is_empty():
+			# el punto del surco al que cae cada vértice de la lámina (en planta, por el tramo más cercano)
+			var vs: PackedVector3Array = base.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+			vals.resize(vs.size())
+			var tr: Transform3D = mi_a.global_transform
+			for i in range(vs.size()):
+				vals[i] = _s_en_planta(tr * vs[i])
+			ac["vals"] = vals
+		# (con margen: la lámina pasa un poco de los cortes de la pieza, por el solape del codo)
+		var lo: float = snappedf(cola, 0.01) if cola > float(ac["s_ini"]) + 0.01 else -1.0e6
+		var hi: float = snappedf(cabeza, 0.01) if cabeza < float(ac["s_fin"]) - 0.01 else 1.0e6
+		lo = maxf(lo, float(ac.get("lo_min", -1.0e6)))          # 7/12: lo que tapa una T o un puente no lleva el agua de esta pieza
+		hi = minf(hi, float(ac.get("hi_max", 1.0e6)))
+		if ac["corte"] == Vector2(lo, hi):
+			return
+		ac["corte"] = Vector2(lo, hi)
+		mi_a.mesh = base if lo < -1.0e5 and hi > 1.0e5 else AcueductoMeshy.lamina_entre(base, vals, lo, hi)
+
+	func _s_en_planta(q: Vector3) -> float:
+		var mejor: float = INF
+		var s_mejor: float = 0.0
+		for k in range(puntos.size() - 1):
+			var a: Vector3 = puntos[k]
+			var b: Vector3 = puntos[k + 1]
+			var ab := Vector2(b.x - a.x, b.z - a.z)
+			var l2: float = ab.length_squared()
+			if l2 < 0.0025:
+				continue                     # la subida por el marco no tiene planta
+			var t: float = clampf(Vector2(q.x - a.x, q.z - a.z).dot(ab) / l2, 0.0, 1.0)
+			var d: float = Vector2(q.x - a.x, q.z - a.z).distance_to(ab * t)
+			if d < mejor - 0.0001:
+				mejor = d
+				s_mejor = float(largos[k]) + a.distance_to(b) * t
+		return s_mejor
+
 	## 7/12: la cadena de las piezas de Meshy es una cuerda con poleas (la polea, del set de Meshy; sin ella, los eslabones de siempre).
 	func _con_cuerda() -> bool:
 		return contenido == "cadena" and _meshy and AcueductoMeshy.hay("polea") and AcueductoMeshy.hay("cerrojo")
@@ -553,6 +1037,8 @@ class Conexion extends Node3D:
 	func _montar_cuerda(atada: Vector3) -> void:
 		var pts: Array = puntos.duplicate()
 		pts[pts.size() - 1] = atada
+		if _t_base != null and _t_k > 0:
+			pts = pts.slice(_t_k)              # 7/12: con T, esta cuerda va atada a la de la primera en la T (una argolla)
 		_cuerda = CUERDA_POLEA.new()
 		_cuerda.name = "CuerdaPolea"
 		add_child(_cuerda)
@@ -839,7 +1325,7 @@ class Conexion extends Node3D:
 	func _process(delta: float) -> void:
 		_t += delta
 		cumplida = puzle != null and bool(puzle.call("_cumple", fuente_id, cond))
-		var vel: float = VELOCIDAD * Terreno3D.casilla * delta
+		var vel: float = (VEL_AGUA if contenido == "agua" else VELOCIDAD) * Terreno3D.casilla * delta
 		var antes: float = cabeza
 		if cumplida:
 			cola = 0.0
@@ -867,7 +1353,12 @@ class Conexion extends Node3D:
 				piv.global_position = p0 + dir * ini
 				piv.scale = Vector3(1.0, 1.0, (fin - ini) / l)
 		for ac in _aguas_pieza:
-			(ac["nodo"] as Node3D).visible = cabeza > float(ac["s_ini"]) + 0.01 and cola < float(ac["s_fin"]) - 0.01
+			var mi_a: MeshInstance3D = ac["nodo"]
+			mi_a.visible = cabeza > float(ac["s_ini"]) + 0.01 and cola < float(ac["s_fin"]) - 0.01
+			if mi_a.visible:
+				_frente_agua(ac)
+		if _chorro != null:
+			_poner_chorro()
 		# Fuego: llamitas que tiemblan donde hay aceite ardiendo.
 		for ll in _llamas:
 			var nodo: Node3D = ll["nodo"]
@@ -880,7 +1371,9 @@ class Conexion extends Node3D:
 			_mat_relleno.emission_energy_multiplier = 1.1 + 0.3 * sin(_t * 9.0)
 		# 7/12 · Cuerda: se tensa desde el activador (con la cabeza), corre y gira las poleas; al soltarse vuelve la holgura (con la cola).
 		if _cuerda != null and (absf(cabeza - antes) > 0.0001 or cola > 0.0):
-			_cuerda.call("poner", cabeza / maxf(total, 0.01), cola / maxf(total, 0.01) if cola > 0.0 else 0.0)
+			var s0_c: float = _t_s if _t_base != null else 0.0
+			var largo_c: float = maxf(total - s0_c, 0.01)
+			_cuerda.call("poner", clampf((cabeza - s0_c) / largo_c, 0.0, 1.0), clampf((cola - s0_c) / largo_c, 0.0, 1.0) if cola > 0.0 else 0.0)
 		# Cadena: se desliza mientras se tensa o se afloja; tensa, clara.
 		if contenido == "cadena" and not _eslabones.is_empty():
 			if absf(cabeza - antes) > 0.0001 or cola > 0.0:
@@ -898,11 +1391,18 @@ class Conexion extends Node3D:
 			var objetivo: float = 0.0
 			if lleno and _pulsador != null:
 				var rearme: float = float(_pulsador.get("rearme"))
-				# Se llena hasta arriba y, con `rearme`, baja por la fuga: arriba el primer 15 % del tiempo, abajo justo al acabar.
-				objetivo = 1.0 if rearme <= 0.0 else clampf(float(_pulsador.get("_t_rearme")) / rearme * 1.15, 0.0, 1.0)
+				# Se llena hasta arriba y, con `rearme`, baja por la fuga en lo que le queda al reloj (7/12: el agua ya no llega al instante;
+				# la fuga empieza cuando el flotador llega arriba y acaba justo al rearmarse).
+				objetivo = 1.0
+				if rearme > 0.0 and _col_arriba:
+					if _t_fuga <= 0.0:
+						_t_fuga = maxf(float(_pulsador.get("_t_rearme")), 0.01)
+					objetivo = clampf(float(_pulsador.get("_t_rearme")) / _t_fuga * 1.15, 0.0, 1.0)
+			if not cumplida:
+				_t_fuga = 0.0
 			var antes_n: float = nivel
 			if objetivo > nivel:
-				nivel = move_toward(nivel, objetivo, delta * 3.0)          # sube rápido (≈ 0,3 s)
+				nivel = move_toward(nivel, objetivo, delta * SUBE_COLUMNA)   # sube en ≈ 1 s
 			else:
 				nivel = move_toward(nivel, objetivo, delta * (1.5 if cumplida else 4.0))
 			if cumplida and nivel >= 0.9:

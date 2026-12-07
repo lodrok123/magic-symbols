@@ -1,0 +1,129 @@
+######################
+######################
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+#########RRRRRRRRRRR##
+##########g###########
+##########R###########
+#######......#########
+#######......R.#######
+#######......#########
+#######......#########
+#######......#########
+##########g###########
+##########.###########
+##########.###########
+##########.###########
+##########.###########
+##########g###########
+##########R###########
+#######......#########
+#######......R.#######
+#######......#########
+#######......#########
+#######......#########
+#########g############
+#########R############
+######.......#########
+######.......#########
+######.......#########
+######.......#########
+#######g##############
+#######.##############
+#######.##############
+#######.##############
+#######g##############
+#######R##############
+##.......#############
+##.......#############
+##.......#############
+##.......#############
+##.......#############
+##g###################
+##.........###########
+##.........###########
+##.........###########
+##.........###########
+##....S....###########
+##.........###########
+##.........###########
+##.........###########
+##.........###########
+##.........###########
+######################
+######################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «PtRevisionPeso», 22 × 61, algoritmo «recorrido», semilla 1.
+;  8 salas, 7 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtRevisionPeso.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":3,"nombre":"PtRevisionPeso","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Peso: cuerdas y poleas"},{"id":"s1","plantilla":"rv_peso_largo","tipo":"puzle"},{"id":"s2","plantilla":"rv_dos_placas","tipo":"puzle"},{"id":"s3","plantilla":"rv_placa_dos_rejas","tipo":"puzle"},{"id":"s4","plantilla":"rv_placa_boton_cruce","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"tesoro","de":"s4"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"ruinas_completas":true,"ruinas_interior":true,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":1,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"techo_ruinas":true,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: peso (cuerdas y poleas)","titulos_claros":"","v":2}
+;
+; zona 1,1..20,59 mazmorra_techada mezcla=0.8 rotulo=Revisión:_peso_(cuerdas_y_poleas)
+;
+; camara 2,49..10,58
+; camara 2,42..8,47
+; camara 6,32..12,36
+; camara 7,25..14,30
+; camara 7,13..14,18
+; camara 9,2..19,11
+; camara 7,38..7,40
+; camara 10,20..10,23
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 21 60
+; boquete 16.7 11.0 1.02
+; boquete 5.8 50.0 0.65
+; boquete 4.2 55.3 0.68
+; boquete 8.7 33.1 0.96
+; boquete 11.4 15.3 0.87
+; boquete 9.6 53.8 0.87
+; boquete 10.0 7.9 0.56
+; boquete 13.2 2.0 0.63
+; boquete 17.9 4.2 0.84
+; boquete 8.7 4.3 0.51
+; boquete 7.6 46.1 0.66
+; boquete 14.6 5.2 0.63
+; boquete 8.1 14.0 0.70
+; boquete 8.2 29.8 0.85
+; boquete 9.7 26.1 0.65
+;
+; pieza inicio entrada 6 53
+; pieza cats1_rj puerta 7 42 modelo=reja
+; pieza cats1_placa pulsador 2 47 modo=presencia peso=1
+; pieza cats1_roca roca_empujable 4 45 tam=pequena
+; puzle cats1_abre cuando=cats1_placa.pulsado hace=cats1_rj.abrir
+; puzle cats1_cierra cuando=cats1_placa.soltado hace=cats1_rj.cerrar
+; pieza cats2_rj puerta 9 32 modelo=reja
+; pieza cats2_pa pulsador 6 36 modo=presencia peso=1
+; pieza cats2_pb pulsador 12 36 modo=presencia peso=1
+; pieza cats2_roca roca_empujable 8 35 tam=pequena
+; puzle cats2_abre_a cuando=cats2_pa.pulsado si=cats2_pb.activo hace=cats2_rj.abrir
+; puzle cats2_abre_b cuando=cats2_pb.pulsado si=cats2_pa.activo hace=cats2_rj.abrir
+; pieza cats3_rj puerta 10 25 modelo=reja
+; pieza cats3_rc puerta 13 27 modelo=reja
+; pieza cats3_cofre cofre 14 27 abierto=ptrevisionpeso.cats3.cofre da=oro:30+pocion:1
+; pieza cats3_placa pulsador 8 29 modo=presencia peso=1
+; pieza cats3_roca roca_empujable 10 29 tam=pequena
+; puzle cats3_abre cuando=cats3_placa.pulsado hace=cats3_rj.abrir
+; puzle cats3_abre_nicho cuando=cats3_placa.pulsado hace=cats3_rc.abrir
+; pieza cats4_rj puerta 10 13 modelo=reja
+; pieza cats4_rc puerta 13 15 modelo=reja
+; pieza cats4_cofre cofre 14 15 abierto=ptrevisionpeso.cats4.cofre da=oro:30+pocion:1
+; pieza cats4_boton pulsador 11 18 modo=magia
+; pieza cats4_placa pulsador 7 16 modo=presencia peso=1
+; puzle cats4_abre cuando=cats4_boton.pulsado hace=cats4_rj.abrir
+; puzle cats4_abre_nicho cuando=cats4_placa.pulsado hace=cats4_rc.abrir
+; pieza tesoro cofre 14 6 abierto=ptrevisionpeso.tesoro.cofre da=oro:60+pocion:1
+; zona 2,42..8,47 mazmorra_techada mezcla=0.5 nombre=pt_rv_peso_largo rotulo=1._La_cuerda_larga
+; zona 6,32..12,36 mazmorra_techada mezcla=0.5 nombre=pt_rv_dos_placas rotulo=2._Dos_placas_dos_cuerdas
+; zona 7,25..14,30 mazmorra_techada mezcla=0.5 nombre=pt_rv_placa_dos_rejas rotulo=3._Una_placa_dos_rejas
+; zona 7,13..14,18 mazmorra_techada mezcla=0.5 nombre=pt_rv_placa_boton_cruce rotulo=4._Cuerdas_que_se_cruzan

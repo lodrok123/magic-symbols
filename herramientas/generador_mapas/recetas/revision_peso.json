@@ -1,0 +1,55 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Peso: cuerdas y poleas"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "rv_peso_largo"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "rv_dos_placas"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "rv_placa_dos_rejas"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "rv_placa_boton_cruce"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "tesoro"
+    }
+  ]
+}

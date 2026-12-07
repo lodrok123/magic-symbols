@@ -1,0 +1,67 @@
+extends SceneTree
+## 7/12/2026 · Niveles de REVISIÓN de las piezas de Meshy integradas (Pablo: «prepara una revisión tanto para los elementos con peso
+## (poleas + cuerdas) y otro para agua con los elementos nuevos integrados. Crea puzzles que utilicen los 10 elementos nuevos»):
+##   · PtRevisionAgua (lote revision_agua): Una pila, dos rejas (T) · El agua pasa por encima del fuego (puente, cuenco de fuego) ·
+##     La reja que se seca (columna que gotea).
+##   · PtRevisionPeso (lote revision_peso): La cuerda larga · Dos placas, dos cuerdas · Una placa, dos rejas (T con argolla) ·
+##     Cuerdas que se cruzan (puente).
+## Sin --exportar, comprueba el montaje sin escribir niveles.
+##   godot --headless --path . --script res://herramientas/generar_revision_meshy.gd [-- --exportar]
+const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")
+const NIVELES: Dictionary = {
+	"revision_agua": ["PtRevisionAgua", ["rv_pila_dos_rejas", "rv_acueducto_sobre_fuego", "cb_reja_que_se_seca"]],
+	"revision_peso": ["PtRevisionPeso", ["rv_peso_largo", "rv_dos_placas", "rv_placa_dos_rejas", "rv_placa_boton_cruce"]],
+}
+
+
+func _initialize() -> void:
+	var exportar: bool = OS.get_cmdline_user_args().has("--exportar")
+	var fallos: int = 0
+	for lote in NIVELES.keys():
+		var resultado: Dictionary = Lotes.exportar_lote(lote, {"escribir": exportar})
+		if exportar and resultado["ok"]:
+			var error: String = _rotular(String(NIVELES[lote][0]), NIVELES[lote][1])
+			if error != "":
+				resultado["errores"].append(error)
+				resultado["ok"] = false
+		for nivel in resultado["niveles"]: print(nivel["nombre"], ": ", nivel["estado"], " ", nivel["error"])
+		for error in resultado["errores"]: print("FALLO: ", error)
+		print(lote, " · ARCHIVOS ESCRITOS: ", (resultado["escritos"] as Array).size())
+		fallos += (resultado["errores"] as Array).size()
+	print("TOTAL DE FALLOS: ", fallos)
+	quit(0 if fallos == 0 else 1)
+
+
+## Rótulos de Alt + número (como generar_activador_agua_demo.gd): el origen de cada sala sale de la primera pieza exportada.
+func _rotular(nombre: String, plantillas: Array) -> String:
+	var ruta: String = "res://mundo/datos_nivel/mapas/%s.txt" % nombre
+	var texto: String = FileAccess.get_file_as_string(ruta)
+	for i in range(plantillas.size()):
+		var plantilla: String = FileAccess.get_file_as_string("res://herramientas/generador_mapas/catalogo/%s.txt" % plantillas[i])
+		var titulo: String = plantillas[i]
+		var m_t: RegExMatch = RegEx.create_from_string("(?m)^; titulo (.+)$").search(plantilla)
+		if m_t != null: titulo = m_t.get_string(1).strip_edges()
+		# tamaño de la plantilla: sus filas de rejilla (las que no empiezan por «;»)
+		var filas: Array = []
+		for l in plantilla.split("\n"):
+			if l.strip_edges() != "" and not l.begins_with(";"):
+				filas.append(l.strip_edges())
+		var ancho: int = (filas[0] as String).length() if not filas.is_empty() else 3
+		var alto: int = maxi(filas.size(), 1)
+		var origen := Vector2i.ZERO
+		var encontrado: bool = false
+		for m in RegEx.create_from_string("(?m)^; pieza (\\w+) \\w+ (\\d+) (\\d+)").search_all(plantilla):
+			var patron := RegEx.create_from_string("(?m)^; pieza cats%d_%s \\w+ (\\d+) (\\d+)" % [i + 1, m.get_string(1)])
+			var e: RegExMatch = patron.search(texto)
+			if e == null: continue
+			origen = Vector2i(e.get_string(1).to_int() - m.get_string(2).to_int(), e.get_string(2).to_int() - m.get_string(3).to_int())
+			encontrado = true
+			break
+		if not encontrado: return "%s: no se encuentra el anclaje exportado de %s" % [nombre, plantillas[i]]
+		var fin := origen + Vector2i(ancho - 1, alto - 1)
+		texto += "; zona %d,%d..%d,%d mazmorra_techada mezcla=0.5 nombre=pt_%s rotulo=%d._%s\n" % [origen.x, origen.y, fin.x, fin.y, plantillas[i], i + 1, titulo.replace(" ", "_").replace(",", "")]
+	var archivo := FileAccess.open(ruta, FileAccess.WRITE)
+	if archivo == null: return "No se puede escribir " + ruta
+	archivo.store_string(texto)
+	print(nombre, ": SALAS ROTULADAS PARA ALT + NUMERO: ", plantillas.size())
+	return ""

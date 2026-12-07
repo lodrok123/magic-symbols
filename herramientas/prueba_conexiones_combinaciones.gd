@@ -19,7 +19,14 @@ extends "res://herramientas/catalogo_jugar.gd"
 const PLANTILLAS: Array = [
 	"cb_fuego_y_agua", "cb_eco_y_brasa", "cb_reja_que_se_seca", "cb_agua_y_tierra", "cb_dos_pilas_mojadas", "cb_grieta_pila_placa",
 	"cb_pulso_y_agua", "cb_tres_elementos", "cb_pulso_agua_prensa", "cb_cuerda_prensa", "placa_y_boton", "braseros_puerta",
+	# 7/12 · las salas de revisión (PtRevisionAgua, PtRevisionPeso): T, puente, cuerdas
+	"rv_pila_dos_rejas", "rv_acueducto_sobre_fuego", "rv_peso_largo", "rv_dos_placas", "rv_placa_dos_rejas", "rv_placa_boton_cruce",
 ]
+## 7/12 · piezas en T y puentes que tiene que poner cada plantilla de revisión (las demás: las que salgan, y ningún cruce sin puente)
+const ESPERA: Dictionary = {
+	"rv_pila_dos_rejas": [1, 0], "rv_acueducto_sobre_fuego": [0, 1], "rv_peso_largo": [0, 0], "rv_dos_placas": [0, 0],
+	"rv_placa_dos_rejas": [1, 0], "rv_placa_boton_cruce": [0, 1],
+}
 const BIOMAS: Dictionary = {"ruinas": 3, "bosque": 11, "cueva": 19}       ## bioma -> primera semilla (cada uno, otro mapa)
 const TOL: float = 0.04
 const MoldeAgua = preload("res://herramientas/molde_agua.gd")
@@ -63,6 +70,11 @@ func _combinacion(cid: String, bioma: String, etq: String) -> void:
 		return
 	var antes: int = _fallos
 	_ok("%s/%s: AcueductoMeshy.bioma = %s" % [cid, bioma, bioma], AcueductoMeshy.bioma == bioma)
+	print("      %s/%s: %d T · %d puentes · %d cruces sin puente" % [cid, bioma, raiz.piezas_t, raiz.puentes, raiz.cruces_sin_puente])
+	_ok("%s/%s: ningún cruce de surcos sin puente" % [cid, bioma], raiz.cruces_sin_puente == 0, "%d" % raiz.cruces_sin_puente)
+	if ESPERA.has(cid):
+		_ok("%s/%s: %d T y %d puentes" % [cid, bioma, ESPERA[cid][0], ESPERA[cid][1]],
+				raiz.piezas_t == int(ESPERA[cid][0]) and raiz.puentes == int(ESPERA[cid][1]), "hay %d T y %d puentes" % [raiz.piezas_t, raiz.puentes])
 	for c in raiz.conexiones:
 		_geometria(c, "%s/%s %s" % [cid, bioma, String(c.fuente_id)], bioma)
 	# en reposo, el surco seco (7/12: un codo pegado al activador salía lleno antes de mojar nada)
@@ -86,7 +98,7 @@ func _combinacion(cid: String, bioma: String, etq: String) -> void:
 func _geometria(c: Object, n: String, bioma: String) -> void:
 	var pts: Array = c.puntos
 	var suf: String = {"bosque": "_bosque", "cueva": "_cueva"}.get(bioma, "")
-	print("      %s: %s · %d puntos · %.1f m" % [n, c.contenido, pts.size(), c.total])
+	print("      %s: %s · %d puntos · %.1f m · camino %s" % [n, c.contenido, pts.size(), c.total, str(c.camino)])
 	# a escuadra y en llano (la subida final, vertical)
 	var malos: Array = []
 	for k in range(pts.size() - 1):
@@ -268,16 +280,22 @@ func _molde(c: Object, n: String) -> void:
 	if String(c.contenido) != "agua" or not bool(c.get("_meshy")):
 		return
 	var nodos: Array = []
-	var surco: Node = c.find_child("SurcoMeshy", false, false)
-	if surco != null:
-		nodos.append_array(surco.get_children())
+	var aguas: Array = []
+	# 7/12: con una T, las conexiones del mismo activador comparten surco (hasta la T, el de la primera; la T, en la primera)
+	for x in c.get_parent().get("conexiones"):
+		if x != c and String(x.fuente_id) != String(c.fuente_id):
+			continue
+		var surco: Node = x.find_child("SurcoMeshy", false, false)
+		if surco != null:
+			nodos.append_array(surco.get_children())
+		aguas.append_array((x.get("_aguas_pieza") as Array).map(func(y: Dictionary) -> Node: return y["nodo"]))
 	var pul: Object = c.get("_pulsador")
 	if pul != null and pul.get("_embudo_modelo") != null:
 		nodos.append(pul.get("_embudo_modelo"))
 	if c.get("_col_modelo") != null:
 		nodos.append(c.get("_col_modelo"))
 	var molde := MoldeAgua.new(self)
-	await molde.preparar(nodos, (c.get("_aguas_pieza") as Array).map(func(x: Dictionary) -> Node: return x["nodo"]))
+	await molde.preparar(nodos, aguas)
 	var malos: Array = molde.surco(c)
 	_ok("%s: el agua va dentro del surco" % n, malos.is_empty(), "; ".join(PackedStringArray(malos.map(func(x): return String(x)))))
 	if pul != null and pul.get("_embudo_modelo") != null and pul.get("_embudo_agua") != null:
@@ -302,7 +320,9 @@ func _cuerda(c: Object, n: String, tensa: bool) -> void:
 		# una rueda por giro de 90° en el suelo y la polea entera al pie del muro
 		var pts: Array = c.puntos
 		var giros: int = 0
-		for k in range(1, pts.size() - 1):
+		# (7/12: la de una T empieza en la T, atada a la otra: sus giros, de ahí en adelante)
+		var desde_k: int = int(c.get("_t_k")) + 1 if c.get("_t_base") != null else 1
+		for k in range(desde_k, pts.size() - 1):
 			var din: Vector3 = ((pts[k] as Vector3) - (pts[k - 1] as Vector3)).normalized()
 			var dout: Vector3 = ((pts[k + 1] as Vector3) - (pts[k] as Vector3)).normalized()
 			if absf(din.y) < 0.1 and absf(dout.y) < 0.1 and absf(din.dot(dout)) < 0.2:
@@ -330,9 +350,12 @@ func _cuerda(c: Object, n: String, tensa: bool) -> void:
 				giradas += 1
 		_ok("%s: las ruedas han girado lo que corre la cuerda" % n, giradas == (cu.get("ruedas") as Array).size(), "%d de %d" % [giradas, (cu.get("ruedas") as Array).size()])
 	var nodos: Array = []
-	var surco: Node = c.find_child("SurcoMeshy", false, false)
-	if surco != null:
-		nodos.append_array(surco.get_children())
+	for x in c.get_parent().get("conexiones"):
+		if x != c and String(x.fuente_id) != String(c.fuente_id):
+			continue                            # (con una T, la otra lleva la T)
+		var surco: Node = x.find_child("SurcoMeshy", false, false)
+		if surco != null:
+			nodos.append_array(surco.get_children())
 	var molde := MoldeAgua.new(self)
 	await molde.preparar(nodos)
 	var malos: Array = molde.cuerda(c)

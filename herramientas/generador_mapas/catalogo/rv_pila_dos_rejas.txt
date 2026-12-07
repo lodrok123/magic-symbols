@@ -1,0 +1,28 @@
+; catalogo rv_pila_dos_rejas
+; titulo Una pila, dos rejas
+; tipo paso
+; necesita agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · REVISIÓN de las piezas de agua (embudo, surco recto, codo, T, columna con flotador y engranaje). Una sola pila abre la salida y el nicho del cofre: su surco se bifurca en una T y cada rama acaba en su columna. Riega la pila con una flecha de agua.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua pila desde 2:5 | espera rj abierta | max 8 | espera rc abierta | max 2
+; prueba nada: nunca rj abierta | durante 3
+###R####
+......##
+......R.
+......##
+......##
+......##
+; pieza rj puerta 3 0 modelo=reja
+; pieza rc puerta 6 2 modelo=reja
+; pieza cofre cofre 7 2 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza pila pulsador 1 4 modo=agua
+; puzle abre cuando=pila.pulsado hace=rj.abrir
+; puzle abre_nicho cuando=pila.pulsado hace=rc.abrir

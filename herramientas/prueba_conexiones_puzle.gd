@@ -67,18 +67,20 @@ func _correr() -> void:
 	if pila != null and c_pila != null and c_br != null:
 		pila.pulsar()
 		var maximo: float = 0.0
-		for k in range(16):
+		for k in range(45):              # 7/12: el agua recorre el surco y la columna sube poco a poco (≈ 3-4 s)
 			await esperar(0.1)
 			maximo = maxf(maximo, c_pila.nivel)
+			if maximo > 0.95 and c_pila.cerrojo_abierto:
+				break
 		ok(c_pila.cabeza >= c_pila.total - 0.01, "pila: el agua llega por el surco hasta la columna")
 		ok(maximo > 0.95, "pila: el flotador llega arriba (máximo %.2f)" % maximo)
 		ok(c_pila.cerrojo_abierto, "pila: el cerrojo de agua se abre")
 		ok(not bool(puzle.call("_cumple", "cats1_rj", "abierta")), "pila sola: la reja sigue cerrada")
 		var n1: float = c_pila.nivel
-		await esperar(2.0)
+		await esperar(1.0)
 		ok(c_pila.nivel < n1, "pila con rearme: el flotador baja mientras gotea (%.2f -> %.2f)" % [n1, c_pila.nivel])
 		ok(c_pila.cerrojo_abierto, "pila con rearme: el cerrojo sigue abierto mientras la pila está activa")
-		await esperar(4.5)
+		await esperar(5.5)               # el resto del rearme (6 s) y que el surco se vacíe a VEL_AGUA
 		ok(c_pila.nivel < 0.05 and c_pila.cabeza == 0.0, "pila: pasado el rearme, columna y surco vacíos")
 		var br: Node = puzle.nodo("cats1_br")
 		br.call("encender_llama")

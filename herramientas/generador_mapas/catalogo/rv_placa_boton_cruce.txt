@@ -1,0 +1,30 @@
+; catalogo rv_placa_boton_cruce
+; titulo Cuerdas que se cruzan
+; tipo paso
+; necesita tierra+flecha | fuego+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · REVISIÓN: la cuerda de la placa (al nicho del cofre) cruza la del botón de magia (a la salida) y pasa por un PUENTE por encima. Dale al botón con cualquier hechizo (salida); pon peso en la placa (cofre).
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego boton desde 3:5 | espera rj abierta | max 5
+; prueba cofre: golpe tierra placa con suelo desde 1:4 | espera rc abierta | max 6
+; prueba nada: nunca rj abierta | durante 3
+###R####
+......##
+......R.
+......##
+......##
+......##
+; pieza rj puerta 3 0 modelo=reja
+; pieza rc puerta 6 2 modelo=reja
+; pieza cofre cofre 7 2 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza boton pulsador 4 5 modo=magia $MODELO
+; pieza placa pulsador 0 3 modo=presencia peso=1 $MODELO
+; puzle abre cuando=boton.pulsado hace=rj.abrir
+; puzle abre_nicho cuando=placa.pulsado hace=rc.abrir

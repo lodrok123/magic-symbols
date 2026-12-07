@@ -1,0 +1,30 @@
+; catalogo rv_acueducto_sobre_fuego
+; titulo El agua pasa por encima del fuego
+; tipo paso
+; necesita fuego+agua+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · REVISIÓN: el surco de agua de la pila (al nicho del cofre) cruza el de fuego del brasero (a la salida) y pasa por un PUENTE por encima; el fuego acaba en el cuenco de su cerrojo. Enciende el brasero con una flecha de fuego (salida) y riega la pila con una de agua (cofre).
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego br desde 3:5 | espera rj abierta | max 6
+; prueba cofre: golpe agua pila desde 1:4 | espera rc abierta | max 8
+; prueba nada: nunca rj abierta | durante 3
+###R####
+......##
+......R.
+......##
+......##
+....T.##
+; pieza rj puerta 3 0 modelo=reja
+; pieza rc puerta 6 2 modelo=reja
+; pieza cofre cofre 7 2 abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1
+; pieza br brasero 4 5 $MODELO
+; pieza pila pulsador 0 3 modo=agua
+; puzle abre cuando=br.encendido hace=rj.abrir
+; puzle abre_nicho cuando=pila.pulsado hace=rc.abrir

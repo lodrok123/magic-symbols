@@ -308,6 +308,7 @@ var _mat_lamina: StandardMaterial3D = null
 const DIAMETRO_BOCA: float = 0.95
 var _embudo_modelo: Node3D = null            ## el GLB (escalado); su +X es el caño: se gira hacia donde sale el surco
 var _nivel_embudo: float = 0.0
+var t_vaciar: float = 0.9                    ## 7/12: lo que tarda en vaciarse por el caño (ConexionesPuzle3D lo iguala a lo que tarda el agua en recorrer el surco)
 
 
 func _dibujar_embudo() -> void:
@@ -452,8 +453,8 @@ func _llenar_embudo() -> void:
 		# Se llena de golpe y se vacía por el fondo: lento al principio (arriba la boca es ancha) y rápido al final (Torricelli en un cono).
 		var tw_m: Tween = create_tween()
 		tw_m.tween_method(_poner_nivel_embudo, _nivel_embudo, 1.0, 0.12).set_ease(Tween.EASE_OUT)
-		tw_m.tween_interval(0.25)
-		tw_m.tween_method(_poner_nivel_embudo, 1.0, 0.0, 0.9).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+		tw_m.tween_interval(0.1)
+		tw_m.tween_method(_poner_nivel_embudo, 1.0, 0.0, t_vaciar).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		if get_parent() is Node3D:
 			var boca: Vector3 = _embudo_modelo.global_transform * AcueductoMeshy.v3(AcueductoMeshy.m("embudo")["boca_centro"])
 			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent() as Node3D, boca + Vector3(0.0, 0.05, 0.0), "gota", Color(0.45, 0.7, 1.0), 10, 1.3)

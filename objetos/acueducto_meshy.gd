@@ -69,6 +69,7 @@ static func recortar(nodo: Node3D, plano: Plane) -> void:
 			continue
 		var pl_local: Plane = inst.global_transform.affine_inverse() * plano
 		var nueva := ArrayMesh.new()
+		var queda: bool = false
 		for si in range(inst.mesh.get_surface_count()):
 			var arr: Array = inst.mesh.surface_get_arrays(si)
 			var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
@@ -122,6 +123,8 @@ static func recortar(nodo: Node3D, plano: Plane) -> void:
 						o_uv.append(v[2])
 						var t4: Vector4 = v[3]
 						o_t.append_array([t4.x, t4.y, t4.z, t4.w])
+			if not o_v.is_empty():
+				queda = true
 			if o_v.is_empty():
 				# (superficie entera fuera: un triángulo vacío, para que los materiales de la instancia sigan en su sitio)
 				o_v.append_array([Vector3.ZERO, Vector3.ZERO, Vector3.ZERO])
@@ -138,7 +141,80 @@ static func recortar(nodo: Node3D, plano: Plane) -> void:
 				out[Mesh.ARRAY_TANGENT] = o_t
 			nueva.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, out)
 			nueva.surface_set_material(si, inst.mesh.surface_get_material(si))
+		if not queda:
+			# 7/12: todo fuera (un recto entero bajo una T o un puente): sin malla (un triángulo vacío rompía las colisiones de las pruebas)
+			inst.mesh = null
+			inst.visible = false
+			continue
 		inst.mesh = nueva
+
+
+## 7/12 · Trozo de la lámina `base` (una superficie de triángulos sueltos, como las de `lamina_rejilla`) donde el valor por vértice
+## `vals` (el punto del surco al que cae cada vértice) está entre `lo` y `hi`: el frente del agua que avanza por la pieza y, al vaciarse,
+## la cola. Corta los triángulos por la línea, sin estirar nada. null si no queda nada.
+static func lamina_entre(base: ArrayMesh, vals: PackedFloat32Array, lo: float, hi: float) -> ArrayMesh:
+	if base == null or hi - lo < 0.002:
+		return null
+	var arr: Array = base.surface_get_arrays(0)
+	var vs: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV] if arr[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
+	var tiene_uv: bool = uvs.size() == vs.size()
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var hay: bool = false
+	for tri in range(0, vs.size() - 2, 3):
+		var poli: Array = []
+		var dentro: int = 0
+		for e in range(3):
+			var v: float = vals[tri + e]
+			if v >= lo and v <= hi:
+				dentro += 1
+			poli.append([vs[tri + e], uvs[tri + e] if tiene_uv else Vector2.ZERO, v])
+		if dentro < 3:
+			poli = _cortar_valor(_cortar_valor(poli, lo, true), hi, false)
+		if poli.size() < 3:
+			continue
+		hay = true
+		for i in range(1, poli.size() - 1):
+			for q in [poli[0], poli[i], poli[i + 1]]:
+				st.set_uv(q[1])
+				st.add_vertex(q[0])
+	return st.commit() if hay else null
+
+
+## Sutherland–Hodgman por el valor (índice 2 de cada vértice [pos, uv, valor]): se queda con lo >= `lim` si `mayor`, si no con lo <= lim.
+static func _cortar_valor(poli: Array, lim: float, mayor: bool) -> Array:
+	var res: Array = []
+	for i in range(poli.size()):
+		var a: Array = poli[i]
+		var b: Array = poli[(i + 1) % poli.size()]
+		var a_in: bool = (float(a[2]) >= lim) if mayor else (float(a[2]) <= lim)
+		var b_in: bool = (float(b[2]) >= lim) if mayor else (float(b[2]) <= lim)
+		if a_in:
+			res.append(a)
+		if a_in != b_in:
+			var f: float = (lim - float(a[2])) / (float(b[2]) - float(a[2]))
+			res.append([(a[0] as Vector3).lerp(b[0], f), (a[1] as Vector2).lerp(b[1], f), lim])
+	return res
+
+
+## 7/12 · Cuánto le falta al agua de la pieza `nombre` (su rejilla) para llegar a su boca en `boca` (x, z del GLB), entrando hacia `hacia`
+## (x, z): como `entra_x/z` del codo, para que el agua del recto de al lado empiece justo ahí (sin rendija ni dos capas). En unidades del GLB.
+static func entra_rejilla(nombre: String, boca: Vector2, hacia: Vector2) -> float:
+	var rj: Dictionary = m(nombre).get("rejilla", {})
+	if rj.is_empty():
+		return 0.0
+	var paso: float = float(rj["paso"])
+	for i in range(400):
+		var q: Vector2 = boca + hacia.normalized() * paso * i
+		var ix: int = roundi((q.x - float(rj["x0"])) / paso)
+		var iz: int = roundi((q.y - float(rj["z0"])) / paso)
+		if ix < 0 or iz < 0 or ix >= int(rj["nx"]) or iz >= int(rj["nz"]):
+			continue
+		if float((rj["h"] as Array)[iz * int(rj["nx"]) + ix]) < 9.0:
+			return paso * i + paso * 0.5
+	return 0.0
 
 
 static func v3(a: Variant) -> Vector3:
@@ -221,6 +297,57 @@ static func k_recto() -> float:
 
 static func k_codo() -> float:
 	return k_recto() * float(m("surco_recto")["ancho_int"]) / float(m("surco_codo")["ancho_int"])
+
+
+## 7/12 · El surco en T y el puente, escalados para que su canal mida por dentro lo mismo que el del recto.
+static func k_t() -> float:
+	return k_recto() * float(m("surco_recto")["ancho_int"]) / float(m("surco_t")["ancho_int"])
+
+
+static func k_puente() -> float:
+	return k_recto() * float(m("surco_recto")["ancho_int"]) / float(m("surco_puente")["ancho_int"])
+
+
+## 7/12 · Lámina que SIGUE el fondo (el puente sube y baja): `hondo` por encima del fondo de cada casilla de canal de la rejilla (unidades
+## del GLB), recortada a `x_min`..`x_max`. Triángulos sueltos con UV, como `lamina_rejilla`.
+static func lamina_sobre_fondo(nombre: String, hondo: float) -> ArrayMesh:
+	var mp: Dictionary = m(nombre)
+	if not mp.has("rejilla"):
+		return null
+	var clave_l: String = "%s|fondo|%.4f" % [clave(nombre), hondo]
+	if _laminas.has(clave_l):
+		return _laminas[clave_l]
+	var rj: Dictionary = mp["rejilla"]
+	var x0: float = float(rj["x0"])
+	var z0: float = float(rj["z0"])
+	var paso: float = float(rj["paso"])
+	var nx: int = int(rj["nx"])
+	var nz: int = int(rj["nz"])
+	var h: Array = rj["h"]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	st.set_normal(Vector3.UP)
+	var hay: bool = false
+	for iz in range(nz - 1):
+		for ix in range(nx - 1):
+			var c: Array = [Vector2i(ix, iz), Vector2i(ix + 1, iz), Vector2i(ix + 1, iz + 1), Vector2i(ix, iz + 1)]
+			var ps: Array = []
+			for e in c:
+				var v: float = float(h[(e as Vector2i).y * nx + (e as Vector2i).x])
+				if v >= 9.0:
+					break
+				var q := Vector2(x0 + (e as Vector2i).x * paso, z0 + (e as Vector2i).y * paso)
+				ps.append(Vector3(q.x, v + hondo, q.y))
+			if ps.size() < 4:
+				continue
+			hay = true
+			for i in [0, 1, 2, 0, 2, 3]:
+				var p: Vector3 = ps[i]
+				st.set_uv(Vector2(p.x, p.z) * 3.0)
+				st.add_vertex(p)
+	var malla: ArrayMesh = st.commit() if hay else null
+	_laminas[clave_l] = malla
+	return malla
 
 
 ## Hundimiento de la pieza para que el FONDO de su canal quede a ras del suelo (las piezas no se deforman: se hunden).
@@ -338,7 +465,7 @@ static func _recortar(poli: Array, lim: float, mayor: bool, eje: int) -> Array:
 ## Tiende el surco por `puntos` (globales, en el suelo). En los giros de 90° en planta pone un codo; en lo demás, rectos seguidos (si no
 ## cabe uno entero, se solapan un poco; se alternan 4 mm de alto para que no parpadeen). Un tramo vertical (sube por el marco) va con rectos
 ## de pie, abiertos hacia `normal`. Devuelve el nodo con todo.
-static func tender_surco(puntos: Array, normal: Vector3) -> Node3D:
+static func tender_surco(puntos: Array, normal: Vector3, sin_codo: Array = []) -> Node3D:
 	var raiz := Node3D.new()
 	raiz.name = "SurcoMeshy"
 	if puntos.size() < 2:
@@ -365,8 +492,8 @@ static func tender_surco(puntos: Array, normal: Vector3) -> Node3D:
 		var p: Vector3 = puntos[k]
 		var d_in: Vector3 = (p - (puntos[k - 1] as Vector3))
 		var d_out: Vector3 = ((puntos[k + 1] as Vector3) - p)
-		if absf(d_in.y) > 0.05 or absf(d_out.y) > 0.05 or d_in.length() < 0.05 or d_out.length() < 0.05:
-			continue
+		if absf(d_in.y) > 0.05 or absf(d_out.y) > 0.05 or d_in.length() < 0.05 or d_out.length() < 0.05 or sin_codo.has(k):
+			continue                                      # (7/12: `sin_codo`: ahí va otra pieza, la T de una bifurcación)
 		var u: Vector3 = -d_in.normalized()
 		var v: Vector3 = d_out.normalized()
 		if absf(u.dot(v)) > 0.2:

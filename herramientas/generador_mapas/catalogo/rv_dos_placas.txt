@@ -1,0 +1,27 @@
+; catalogo rv_dos_placas
+; titulo Dos placas, dos cuerdas
+; tipo paso
+; necesita tierra+flecha
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 7/12 · REVISIÓN de las piezas de peso: dos placas, una a cada lado; cada una tira de su cuerda hasta su cerrojo, uno a cada lado del marco. La reja se abre con las dos (una con la roca, otra con tierra).
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra pa con suelo desde 1:3 | golpe tierra pb con suelo desde 5:3 | espera rj abierta | max 6
+; prueba nada_una: golpe tierra pa con suelo desde 1:3 | nunca rj abierta | durante 3
+###R###
+.......
+.......
+.......
+.......
+; pieza rj puerta 3 0 modelo=reja
+; pieza pa pulsador 0 4 modo=presencia peso=1 $MODELO
+; pieza pb pulsador 6 4 modo=presencia peso=1 $MODELO
+; pieza roca roca_empujable 2 3 tam=pequena
+; puzle abre_a cuando=pa.pulsado si=pb.activo hace=rj.abrir
+; puzle abre_b cuando=pb.pulsado si=pa.activo hace=rj.abrir
