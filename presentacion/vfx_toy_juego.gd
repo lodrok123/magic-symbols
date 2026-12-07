@@ -26,6 +26,12 @@ const SITIOS_MAX: int = 4                     ## copias de un volumen que se dib
 const CARGA_MIN_S: float = 0.3
 const CARGA_PERDIDA_S: float = 6.0            ## si el disparo no llega (jugadora muerta), la carga de la mano se retira sola
 const CARGA_RADIO_MAX: float = 0.45           ## la bola de la mano de lo que NO es un proyectil no crece hasta el tamaño del muro: este tope (m)
+## 7/12 (Pablo: «integra la carga del fuego mientras apuntas»): la carga del lab de VFX (G: brillo y chispas que se aglutinan en la mano, se llena en 1,2 s y luego RESPIRA mientras se
+## sostiene) empieza al ENTRAR en el modo de apuntar (`Lanzador3D.modo_cambiado`), no al soltar. Al soltar, el conjuro (runa → voluta → forma) sigue con la MISMA carga y el disparo la suelta
+## con su «pop». Cancelar el apuntado la encoge y la apaga. Solo los elementos de la lista; los demás cargan como antes (desde la fase «forma»).
+static var CARGA_AL_APUNTAR: PackedStringArray = ["fuego"]
+const CARGA_APUNTAR_S: float = 1.2            ## s REALES hasta llenarse (= DURACION_CARGA_LAB del lab); el apuntado va a cámara lenta y se compensa
+const CARGA_APUNTAR_ESPERA_S: float = 0.3     ## s reales tras salir del apuntado: si no empezó el conjuro ni salió un proyectil, se apaga (cancelado o rechazado)
 const ALTO_BOLA_QUIETA_MIN: float = 0.3
 const MAX_AGUA_ELECTRICA: int = 24            ## casillas de suelo electrificado que se dibujan a la vez (cada una, un EstadoRayoToy SUPERFICIE)
 const T_ENTIDAD_ELECTRICA: float = 1.2        ## s que dura el estado electrificado dibujado en una entidad tras cada descarga (renovable)
@@ -43,6 +49,9 @@ var _ultimo_hv: WeakRef = null
 var _vivos: int = 0
 var _carga: Node3D = null
 var _carga_el: String = ""
+var _carga_apuntando: bool = false            ## 7/12: la carga es la del apuntado y aún no se ha soltado (sigue a la mano, sin reloj de pérdida)
+var _carga_heredada: bool = false             ## 7/12: la carga viene del apuntado y el conjuro ya empezó: la fase «forma» no la rehace
+var cargas_al_apuntar: int = 0                ## 7/12: cargas empezadas al apuntar (pruebas)
 var _sigue: Array = []                        ## [{toy: WeakRef, hv: WeakRef | null, ruta: Array, t: float}]
 var _con_luz: Dictionary = {}                 ## lanzamientos (Linaje) que ya tienen un toy con luz: las copias de ᚠ no suman luces
 var _columnas: Array = []                     ## R4: [{toy: WeakRef, ini: ms, nace, t0, t}]: los pilares que crecen de abajo arriba (se escala su Y con el crecimiento lógico)
@@ -133,6 +142,8 @@ static func conectar(lanzador: Object, mundo: Node3D) -> VfxToyJuego:
 		lanzador.connect("tierra_deshecha", v._al_tierra_deshecha)
 	if lanzador != null and lanzador.has_signal("plataforma_tierra_lanzada"):
 		lanzador.connect("plataforma_tierra_lanzada", v._retirar_carga)
+	if lanzador != null and lanzador.has_signal("modo_cambiado"):
+		lanzador.connect("modo_cambiado", v._al_modo)
 	if lanzador is Node:
 		(lanzador as Node).child_entered_tree.connect(v._en_nodo)
 	v._enganchar_estados()
@@ -252,15 +263,82 @@ func _menos_uno() -> void:
 func _al_fase(fase: String, elemento: String, posicion: Vector3) -> void:
 	match fase:
 		"runa":
+			if _carga_apuntando and is_instance_valid(_carga) and _carga_el == elemento:
+				# 7/12: el conjuro empieza con la carga del apuntado: se queda (ahora con su reloj de pérdida, por si el disparo no llega)
+				_carga_apuntando = false
+				_carga_heredada = true
+				_mundo.get_tree().create_timer(CARGA_PERDIDA_S, false).timeout.connect(_carga_perdida.bind(weakref(_carga)))
+				return
 			_retirar_carga()                       # lo que quedara de un conjuro anterior que no llegó a disparar
 		"voluta":
+			if _carga_heredada and is_instance_valid(_carga) and _carga_el == elemento:
+				return
 			if usa_cast_propio(elemento) and _lanzador != null and _lanzador.has_method("_pos_cast_point"):
 				_empezar_carga(elemento, _lanzador.call("_pos_cast_point") as Vector3)
 		"forma":
-			if usa_cast_propio(elemento) and is_instance_valid(_carga) and _carga_el == elemento:
+			if (usa_cast_propio(elemento) or _carga_heredada) and is_instance_valid(_carga) and _carga_el == elemento:
 				return
 			if usa_toy(elemento):
 				_empezar_carga(elemento, posicion)
+
+
+## Radio (m) de la bola de la mano para un hechizo: la misma que saldrá volando si es un proyectil; si no, con tope (no crece hasta el tamaño del muro).
+static func _radio_carga(h: Hechizo) -> float:
+	if h == null:
+		return 0.3
+	if h.proyectil:
+		return maxf(h.semiejes_vuelo.x, h.semiejes_vuelo.z) * Terreno3D.casilla
+	return clampf(maxf(h.semieje_x, h.semieje_z) * Terreno3D.casilla, 0.15, CARGA_RADIO_MAX)
+
+
+# 7/12: entra / sale el modo de apuntar del Lanzador3D.
+func _al_modo(apuntando: bool) -> void:
+	if apuntando:
+		_empezar_carga_apuntando()
+	elif _carga_apuntando and is_instance_valid(_carga) and _mundo != null and _mundo.is_inside_tree():
+		# Al soltar, el conjuro empieza en este mismo fotograma (fase «runa»); si en CARGA_APUNTAR_ESPERA_S no empezó ni se llevó la bola un proyectil, era cancelar.
+		_mundo.get_tree().create_timer(CARGA_APUNTAR_ESPERA_S, true, false, true).timeout.connect(_apuntado_sin_lanzar.bind(weakref(_carga)))
+
+
+func _apuntado_sin_lanzar(ref: WeakRef) -> void:
+	var t: Node3D = ref.get_ref() as Node3D
+	if t != null and t == _carga and _carga_apuntando:
+		_retirar_carga()
+
+
+## La carga del lab (brillo y chispas que se aglutinan, se llena y respira) desde que se entra a apuntar con un elemento de CARGA_AL_APUNTAR.
+func _empezar_carga_apuntando() -> void:
+	if _lanzador == null or not "_preparado" in _lanzador:
+		return
+	var prep: Variant = _lanzador.get("_preparado")
+	if not prep is Dictionary or (prep as Dictionary).is_empty():
+		return
+	var rune: RuneData = (prep as Dictionary).get("rune") as RuneData
+	var receta: Object = (prep as Dictionary).get("receta") as Object
+	if rune == null or receta == null:
+		return
+	var elemento: String = Objetos.elemento_de(rune)
+	if not CARGA_AL_APUNTAR.has(elemento) or not usa_toy(elemento) or usa_cast_propio(elemento):
+		return
+	_retirar_carga()
+	if _vivos >= MAX_VIVOS or _mundo == null or not is_instance_valid(_mundo):
+		return
+	var h: Hechizo = receta.call("hechizo", rune) as Hechizo if receta.has_method("hechizo") else null
+	var t: Node3D = _nuevo(elemento)
+	_colgar(t)
+	t.global_position = _pos_mano_lanzador()
+	t.call("empezar_carga", CARGA_APUNTAR_S * maxf(Engine.time_scale, 0.05), _radio_carga(h))      # el apuntado va a cámara lenta: se llena en CARGA_APUNTAR_S reales
+	_carga = t
+	_carga_el = elemento
+	_carga_apuntando = true
+	cargas += 1
+	cargas_al_apuntar += 1
+
+
+func _pos_mano_lanzador() -> Vector3:
+	if _lanzador != null and _lanzador.has_method("_pos_mano"):
+		return _lanzador.call("_pos_mano") as Vector3
+	return Vector3.ZERO
 
 
 func _empezar_carga(elemento: String, pos: Vector3) -> void:
@@ -276,12 +354,7 @@ func _empezar_carga(elemento: String, pos: Vector3) -> void:
 	if _lanzador != null and _lanzador.has_method("tiempos_conjuro"):
 		t_forma = float((_lanzador.call("tiempos_conjuro", elemento) as Array)[2])
 	var dur: float = maxf(t_forma + carga_s, CARGA_MIN_S)
-	var r: float = 0.3
-	if h != null:
-		if h.proyectil:
-			r = maxf(h.semiejes_vuelo.x, h.semiejes_vuelo.z) * Terreno3D.casilla       # la MISMA bola que saldrá volando
-		else:
-			r = clampf(maxf(h.semieje_x, h.semieje_z) * Terreno3D.casilla, 0.15, CARGA_RADIO_MAX)
+	var r: float = _radio_carga(h)
 	var t: Node3D = _nuevo(elemento)
 	_colgar(t)
 	t.global_position = pos
@@ -304,6 +377,8 @@ func _retirar_carga() -> void:
 		_carga.call("cancelar_carga")
 	_carga = null
 	_carga_el = ""
+	_carga_apuntando = false
+	_carga_heredada = false
 
 
 func _tomar_carga(elemento: String) -> Node3D:
@@ -311,6 +386,8 @@ func _tomar_carga(elemento: String) -> Node3D:
 		var t: Node3D = _carga
 		_carga = null
 		_carga_el = ""
+		_carga_apuntando = false
+		_carga_heredada = false
 		return t
 	return null
 
@@ -407,7 +484,9 @@ func _quitar_seguido(t: Node3D) -> void:
 
 
 func _process(delta: float) -> void:
-	if _carga != null and is_instance_valid(_carga) and _lanzador != null and _lanzador.has_method("_pos_cast_point"):
+	if _carga != null and is_instance_valid(_carga) and _carga_apuntando:
+		_carga.global_position = _pos_mano_lanzador()      # 7/12: apuntando aún no hay cast point (el de `_cast_point` es del lanzamiento anterior): la mano
+	elif _carga != null and is_instance_valid(_carga) and _lanzador != null and _lanzador.has_method("_pos_cast_point"):
 		_carga.global_position = _lanzador.call("_pos_cast_point") as Vector3      # sigue a la mano mientras carga
 	var quedan: Array = []
 	for s in _sigue:
