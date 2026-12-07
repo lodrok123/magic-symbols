@@ -4498,7 +4498,7 @@ func _aplicar_anadidos(nv: String) -> void:
 			continue
 		if not es_cofre and (bool((ENEMIGOS[tipo] as Dictionary).get("pared", false)) or tipo == "coca"):
 			# 3/12: las trampas van METIDAS en un muro y la Coca en el agua: no buscan suelo libre como los demás (ver `_anadir_enemigo_especial`).
-			if _anadir_enemigo_especial(tipo, pedido, n_enem + 1):
+			if _anadir_enemigo_especial(tipo, pedido, n_enem + 1, String(ped.get("mira", ""))):
 				n_enem += 1
 			continue
 		var candidatos: Array = []
@@ -4631,7 +4631,9 @@ func _aplicar_anadidos(nv: String) -> void:
 ## 3/12 · Un enemigo añadido a mano que no va en suelo libre: las TRAMPAS de pared (en la casilla de muro más cercana a la pedida que tenga suelo delante; `mira`
 ## apunta a ese suelo, como pide `Puzle3D._casilla_valida`) y la COCA (en agua honda «~» con orilla: sus `pozas` y su `bajio` salen de `_pozas_coca`; sin agua
 ## así cerca no se pone y se dice por qué). `n` = su número (`enemigo_m<n>`). false si no se ha puesto.
-func _anadir_enemigo_especial(tipo: String, pedido: Vector2i, n: int) -> bool:
+## 7/12: `mira_pedida` = hacia dónde miraba la trampa al guardarse (el `.txt` la guarda): sin ella, al regenerar desde el archivo la trampa metida en un muro con suelo a los dos lados
+## elegía otra mira (la primera en empate) y el texto no salía igual.
+func _anadir_enemigo_especial(tipo: String, pedido: Vector2i, n: int, mira_pedida: String = "") -> bool:
 	var def_e: Dictionary = ENEMIGOS[tipo]
 	var eid: String = "enemigo_m%d" % n
 	var puesto: Vector2i = Vector2i(-1, -1)
@@ -4659,7 +4661,7 @@ func _anadir_enemigo_especial(tipo: String, pedido: Vector2i, n: int) -> bool:
 				pedido.x, pedido.y, COCA_POZAS_MIN + 1, COCA_RADIO])
 			return false
 	else:
-		var pt: Array = _pared_trampa(pedido)
+		var pt: Array = _pared_trampa(pedido, mira_pedida)
 		if pt.is_empty():
 			avisos.append("No se ha podido poner %s cerca de (%d, %d): no hay ningún muro con suelo libre delante a 6 casillas o menos. No se añade." % [String(def_e["titulo"]).to_lower(), pedido.x, pedido.y])
 			return false
@@ -4674,7 +4676,10 @@ func _anadir_enemigo_especial(tipo: String, pedido: Vector2i, n: int) -> bool:
 	_objeto(puesto, String(def_e["icono"]), eid)
 	objetos[objetos.size() - 1]["anadido"] = anadidos_hechos.size()
 	_indice_hecho[_indice_hecho.size() - 1] = anadidos_hechos.size()
-	anadidos_hechos.append({"que": "enemigo", "tipo": tipo, "c": puesto})
+	var hecho_e: Dictionary = {"que": "enemigo", "tipo": tipo, "c": puesto}
+	if tipo != "coca":
+		hecho_e["mira"] = String(extra.get_slice("mira=", 1).get_slice(" ", 0))       # (para guardarla en el .txt)
+	anadidos_hechos.append(hecho_e)
 	return true
 
 
@@ -4682,7 +4687,7 @@ func _anadir_enemigo_especial(tipo: String, pedido: Vector2i, n: int) -> bool:
 ## mira («n» | «e» | «s» | «o»)], o [] si no hay. A igual distancia manda el orden de la rejilla (arriba primero) y, en la casilla, la dirección cuyo suelo queda más cerca
 ## de lo pedido.
 const MIRAS_DIRS: Array[String] = ["n", "e", "s", "o"]          ## la `mira` de una pieza para cada una de DIRS, en su orden
-func _pared_trampa(pedido: Vector2i) -> Array:
+func _pared_trampa(pedido: Vector2i, mira_pedida: String = "") -> Array:
 	var mejor: Array = []
 	var md: int = 1 << 30
 	for dy in range(-6, 7):
@@ -4699,6 +4704,11 @@ func _pared_trampa(pedido: Vector2i) -> Array:
 				if (v - pedido).length_squared() < dd:
 					dd = (v - pedido).length_squared()
 					dir_k = k
+			if dir_k >= 0 and c == pedido and mira_pedida != "" and MIRAS_DIRS.has(mira_pedida):
+				var k_p: int = MIRAS_DIRS.find(mira_pedida)
+				var v_p: Vector2i = c + DIRS[k_p]
+				if _tipo(v_p) == SUELO and not precipicio.has(v_p) and not _bloqueos.has(v_p):
+					dir_k = k_p                    # la que ya tenía (mismo muro, mismo suelo delante)
 			if dir_k < 0:
 				continue
 			var dist: int = (c - pedido).length_squared() * 8 + dd

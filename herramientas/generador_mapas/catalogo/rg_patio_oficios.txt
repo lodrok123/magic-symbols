@@ -1,7 +1,8 @@
 ; catalogo rg_patio_oficios
 ; titulo 09 El patio de la roca rodante
 ; tipo premio
-; necesita - | tierra+flecha
+; necesita -
+; (sin runas se resuelve; con tierra + flecha se resuelve mejor)
 ; validacion pendiente
 ; bioma ruinas
 ; resuelto cofre.abierto

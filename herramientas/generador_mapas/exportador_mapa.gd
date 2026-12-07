@@ -135,7 +135,7 @@ static func texto_mapa(m: Dictionary) -> String:
 	if not an.is_empty():
 		var ta: PackedStringArray = PackedStringArray()
 		for a in an:
-			ta.append("%s|%s|%s|%d,%d" % [String(a["que"]), String(a["tipo"]), String(a.get("premio", "")), int(a["c"].x), int(a["c"].y)])
+			ta.append("%s|%s|%s|%d,%d" % [String(a["que"]), String(a["tipo"]), String(a.get("premio", a.get("mira", ""))), int(a["c"].x), int(a["c"].y)])
 		l.append("; anadidos " + " ".join(ta))
 	var apa: Array = m.get("apariciones", [])
 	if not apa.is_empty():
@@ -917,6 +917,8 @@ static func anadidos_de(texto: String) -> Array:
 				var a: Dictionary = {"que": trozos[0], "tipo": trozos[1], "c": Vector2i(xy[0].to_int(), xy[1].to_int())}
 				if trozos[0] == "cofre" and trozos[1] != "comun":
 					a["premio"] = trozos[2]
+				elif trozos[0] == "enemigo" and ["n", "e", "s", "o"].has(trozos[2]):
+					a["mira"] = trozos[2]                       # 7/12: hacia dónde mira una trampa de pared (tercer campo, como el premio de un cofre)
 				elif trozos[0] == "salida":
 					# El tercer campo de una salida es `modo;ancho;marca;llegada`.
 					var ajustes: PackedStringArray = trozos[2].split(";")

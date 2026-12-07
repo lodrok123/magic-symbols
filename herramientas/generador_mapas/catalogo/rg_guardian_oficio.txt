@@ -1,7 +1,8 @@
 ; catalogo rg_guardian_oficio
 ; titulo 01 El totem prestado
 ; tipo premio
-; necesita - | tierra+fuego+flecha
+; necesita -
+; (sin runas se resuelve; con tierra + fuego + flecha se resuelve mejor)
 ; validacion pendiente
 ; bioma ruinas
 ; resuelto cofre.abierto

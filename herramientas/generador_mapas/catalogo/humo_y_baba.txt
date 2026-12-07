@@ -8,8 +8,8 @@
 ; resuelto vg.todos_derrotados
 ; prueba solucion A: vida 9999 | cruza 5:9 a 5:8 | derrota todos | espera cofre cerrado | abre cofre desde 5:8 | max 10
 ; prueba nada: vida 9999 | cruza 5:9 a 5:8 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
-;  ENCUENTRO 3 (6/12/2026, PtCombate4 · c, salas de JARRONES CARGADOS). Sala de 7 × 8 con DOS ARQUEROS de puesto (A, `puesto=si`) al fondo y un GUERRERO (W) en medio que sale a por ella. Cerca de la
-;  entrada hay dos JARRONES CARGADOS: uno de HUMO (`contenido=humo`: los enemigos a ≤ 2 casillas pierden de vista a la jugadora 4 s y van a buscarla donde la vieron) y uno de BABA (`contenido=baba`: la casilla y sus cuatro
+;  ENCUENTRO 3 (6/12/2026, PtCombate4 · c, salas de JARRONES CARGADOS). Sala de 7 × 8 con DOS ARQUEROS de puesto (A, `puesto=si`) al fondo y un GUERRERO (W) en medio que sale a por ella. Cerca de la entrada
+;  hay dos JARRONES CARGADOS: uno de HUMO (`contenido=humo`: los enemigos a ≤ 2 casillas pierden de vista a la jugadora 4 s y van a buscarla donde la vieron) y uno de BABA (`contenido=baba`: la casilla y sus cuatro
 ;  vecinas quedan pegajosas 6 s y frenan a quien las pise, también a ella). La PREGUNTA: «¿ciego a los arqueros para acercarme, o freno al que viene?». El humo lanzado a los arqueros les quita el tiro mientras
 ;  dura; la baba delante del guerrero le quita la carrera (y a ti, si entras). R1 (ventaja de escenario): los dos jarrones y la COLUMNA de roca del centro (cobertura contra los arqueros). Doble filo: el humo
 ;  también te oculta del guerrero solo si estás dentro, y la baba te frena a ti en el mismo suelo. Cifras: 2 arqueros (50 de vida, flecha de 12), 1 guerrero (50 de vida, golpe de 20), 2 jarrones (sin botín).

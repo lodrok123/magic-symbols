@@ -889,12 +889,21 @@ func _anadir_enemigos_y_cofres() -> void:
 			var hechos: Array = m["anadidos"]
 			var avisos: String = "\n".join(m["avisos"])
 			_ok(avisos.contains("no se reconoce"), "un añadido de tipo desconocido se descarta con aviso: " + quien)
-			_ok(hechos.size() + avisos.count("No se ha podido poner") == anad.size() - 1, "todo lo pedido o se pone o se avisa de que no: " + quien, "%d puestos de %d" % [hechos.size(), anad.size() - 1])
+			# 7/12: la Coca sin agua honda cerca se rechaza con otro aviso («necesita AGUA HONDA…»), no con «No se ha podido poner».
+			_ok(hechos.size() + avisos.count("No se ha podido poner") + avisos.count("necesita AGUA HONDA") == anad.size() - 1, "todo lo pedido o se pone o se avisa de que no: " + quien, "%d puestos de %d" % [hechos.size(), anad.size() - 1])
 			var lineas: String = "\n".join(m["lineas"])
 			for a in hechos:
 				puestos += 1
 				var c2: Vector2i = a["c"]
-				_ok(m["filas"][c2.y][c2.x] != "#" and m["filas"][c2.y][c2.x] != "~", "lo añadido queda en suelo: " + quien, "%s en %s" % [a["tipo"], c2])
+				# 7/12: las trampas de pared (flechas y dragón) van METIDAS en un muro, con suelo delante (3/12); la Coca, en agua honda. Todo lo demás, en suelo.
+				var en_muro: bool = String(a["tipo"]) == "trampa_flechas" or String(a["tipo"]) == "trampa_dragon"
+				var car: String = String(m["filas"][c2.y][c2.x])
+				if en_muro:
+					_ok(car == "#", "las trampas de pared quedan en un muro: " + quien, "%s en %s (%s)" % [a["tipo"], c2, car])
+				elif String(a["tipo"]) == "coca":
+					_ok(car == "~", "la Coca queda en agua: " + quien, "%s en %s (%s)" % [a["tipo"], c2, car])
+				else:
+					_ok(car != "#" and car != "~", "lo añadido queda en suelo: " + quien, "%s en %s" % [a["tipo"], c2])
 				var esta: bool = false
 				for o2 in m["objetos"]:
 					esta = esta or ((o2["c"] as Vector2i) == c2 and o2.has("anadido"))

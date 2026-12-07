@@ -524,8 +524,8 @@ func _g_facetas() -> void:
 		var a: Array = (Catalogo.facetas(cat[cid])["elementos"] as Array).duplicate()
 		a.sort()
 		return a
-	_ok(el.call("braseros_premio") == ["fuego"] and el.call("dos_placas_cofre") == ["ninguno"] and el.call("rg_guardian_oficio") == ["fuego", "ninguno", "tierra"]
-		and el.call("geoda_columna") == ["agua", "fuego", "tierra"], "G2 elementos: fuego · ninguno («-») · ninguno, tierra y fuego · los tres")
+	_ok(el.call("braseros_premio") == ["fuego"] and el.call("dos_placas_cofre") == ["ninguno"] and el.call("rg_guardian_oficio") == ["ninguno"]
+		and el.call("geoda_columna") == ["agua", "fuego", "tierra"], "G2 elementos: fuego · ninguno («-») · ninguno (rg_guardian_oficio: `; necesita -`; hasta el 7/12 llevaba `- | tierra+fuego+flecha`, que el comprobador rechaza) · los tres")
 	var fb: Dictionary = Catalogo.facetas(cat["braseros_premio"])
 	_ok(fb["tamano"] == [5, 3] and fb["bioma"] == [Catalogo.SIN_INDICAR] and fb["dificultad"] == Catalogo.SIN_INDICAR and fb["validacion"] == "aceptado" and fb["tipo"] == "premio"
 		and fb["solo_mano"] == "no" and fb["lugar"] == "no", "G3 braseros_premio: 5×3, bioma y dificultad sin indicar, aceptado, premio", str(fb))
