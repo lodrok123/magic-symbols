@@ -69,9 +69,9 @@ func _fuente_finita() -> void:
 	a.limitar_fuente(Vector2i(1, 1), 3.0)
 	_correr(a, 12.0)
 	var b: Dictionary = _cuadra("1 fuente finita en vaso cerrado", a)
-	# HALLAZGO (ver informe): `_gastar_topes` descuenta del tope el caudal del paso ANTES de `_paso` y, al agotarlo, apaga la fuente antes de que ese último paso la emita: el manantial
-	# finito echa su volumen MENOS hasta un paso de caudal (q·dt = 1/30 u³ aquí). La prueba lo acota (no lo oculta): echó entre 3 − q·dt y 3.
-	_ok("1 el manantial finito echó su volumen (hasta un paso menos: q·dt)", float(b["bal_fuentes"]) <= 3.0 + 1.0e-3 and float(b["bal_fuentes"]) >= 3.0 - 1.0 / 30.0 - 1.0e-3, "bal_fuentes %.5f de 3" % b["bal_fuentes"])
+	# 7/12/2026 (MS-235): antes el último paso se perdía (echaba 2,967 de 3) y la prueba lo acotaba. Arreglado en `_gastar_topes`: el último paso echa
+	# justo lo que quedaba. Ahora se exige el volumen exacto.
+	_ok("1 el manantial finito echó su volumen exacto", absf(float(b["bal_fuentes"]) - 3.0) < 1.0e-3, "bal_fuentes %.5f de 3" % b["bal_fuentes"])
 	_ok("1 y lo que hay + lo que bebió el suelo = lo que echó", float(b["referencia"]) == 0.0 and absf(float(b["presente"]) + float(b["bal_absorbido"]) - float(b["bal_restos"]) - float(b["bal_fuentes"])) < 1.0e-3, "presente %.5f + absorbido %.5f + restos tirados %.5f" % [b["presente"], b["bal_absorbido"], -float(b["bal_restos"])])
 	# Manantial que se aprieta con el recorte a 0: una fuente NEGATIVA (sumar_fuente la recorta; fuente_en no) en un trocito casi seco.
 	var c: AguaSim3D = _vaso(3)

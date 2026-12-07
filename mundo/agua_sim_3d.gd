@@ -110,6 +110,7 @@ var _acumulado: float = 0.0
 var _limites: Dictionary = {}           ## Vector2i -> u³/s: casillas con LÍMITE DE CAUDAL de salida (ver `limitar_paso`)
 var _rampas: Array = []                 ## manantiales que suben poco a poco: [{c: Vector2i, v: u³/s ganados por segundo, t: s que faltan}]
 var _topes: Dictionary = {}             ## Vector2i -> u³ que le quedan por echar a un manantial FINITO (una tinaja): al llegar a 0 se apaga
+var _cerrar_tras_paso: Array[Vector2i] = []   ## manantiales finitos que echan su resto en este paso y se cierran al acabarlo (MS-235)
 var _agotadas: Array = []               ## casillas cuyo manantial finito se ha agotado desde la última vez que alguien preguntó
 var _x0: int = 0                        ## caja (en trocitos) donde hay agua, fuentes o suelo mojado; vacía si _x1 < _x0
 var _x1: int = -1
@@ -550,10 +551,16 @@ func _gastar_topes(dt: float) -> void:
 		var gasto: float = caudal_en(c) * dt
 		if gasto <= 0.0:
 			continue
-		var queda: float = float(_topes[c]) - gasto
+		var tenia: float = float(_topes[c])
+		var queda: float = tenia - gasto
 		if queda <= 0.0:
 			_topes.erase(c)
 			apagar_fuente(c)
+			# 7/12/2026 (MS-235): antes se apagaba ANTES de echar este último paso y la tinaja daba un paso de caudal de menos
+			# (3 u³ a 1 u³/s echaban 2,967). Ahora este paso echa justo lo que quedaba y se cierra tras `_paso`.
+			if tenia > 1.0e-9:
+				fuente_en(c, tenia / dt)
+				_cerrar_tras_paso.append(c)
 			_agotadas.append(c)
 		else:
 			_topes[c] = queda
@@ -1384,6 +1391,10 @@ func paso(delta: float) -> void:
 		if not _topes.is_empty():
 			_gastar_topes(PASO_FIJO)
 		_paso(PASO_FIJO)
+		if not _cerrar_tras_paso.is_empty():
+			for c in _cerrar_tras_paso:
+				fuente_en(c, 0.0)
+			_cerrar_tras_paso.clear()
 		n_pasos += 1
 	if n_pasos > 0:
 		_revisar_casillas()
