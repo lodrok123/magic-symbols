@@ -103,6 +103,8 @@ shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 uniform vec3 base : source_color = vec3(0.58, 0.77, 0.45);
 uniform vec3 punta : source_color = vec3(0.76, 0.93, 0.63);
+uniform float pie_oscuro = 1.0;          // 7/12 (MS-313): valor del pie de la brizna (1 = como siempre); sube a 1 hasta `pie_alto` de su altura
+uniform float pie_alto = 0.45;
 uniform float viento = 1.0;
 uniform float brillo = 1.0;
 uniform vec2 alb_hierba = vec2(1.0);     // albedos: (K, VALOR) de Albedos3D; (1, 1) = como antes
@@ -205,7 +207,7 @@ void fragment() {
 	c = mix(c, vec3(0.55, 0.49, 0.30), quemado * 0.7);   // 6.14: rastrojo pajizo, no negro
 	c *= mix(1.0, 0.6, mojado);                                                   // mojada: más oscura (EoW: −30 a −40 %)
 	c = mix(c, vec3(0.80, 0.88, 0.94), escarcha * mix(0.2, 0.6, alto));          // escarcha: blanco azulado, más en las puntas (sin llegar a nieve)
-	ALBEDO = c * tinte * brillo * mix(vec3(1.0), vec3(0.76, 0.77, 0.67), cobertura_copa);
+	ALBEDO = c * tinte * brillo * mix(vec3(1.0), vec3(0.76, 0.77, 0.67), cobertura_copa) * mix(pie_oscuro, 1.0, smoothstep(0.0, pie_alto, alto));
 	ROUGHNESS = mix(1.0, 0.45, max(mojado, escarcha * 0.8));
 	SPECULAR = max(mojado * 0.35, escarcha * 0.4);                              // un brillo: mojada y escarcha reflejan algo de luz
 }
@@ -217,6 +219,8 @@ const CODIGO_TARJETA: String = """
 shader_type spatial;
 render_mode cull_disabled, shadows_disabled;
 uniform sampler2D atlas : source_color, filter_linear_mipmap;
+uniform float pie_oscuro = 1.0;          // 7/12 (MS-313): como en las briznas
+uniform float pie_alto = 0.45;
 uniform float viento = 1.0;
 uniform float brillo = 1.0;
 uniform vec2 alb_hierba = vec2(1.0);     // albedos: (K, VALOR) de Albedos3D; (1, 1) = como antes
@@ -310,7 +314,7 @@ void fragment() {
 	vec3 col = mix(base_col, vec3(0.55, 0.49, 0.30), quemado * 0.7);   // 6.14: pajizo, no negro
 	col *= mix(1.0, 0.6, mojado);                                                // mojada: más oscura
 	col = mix(col, vec3(0.80, 0.88, 0.94), escarcha * mix(0.2, 0.6, alto_v));    // escarcha: más en las puntas (sin llegar a nieve)
-	ALBEDO = col * brillo * mix(vec3(1.0), vec3(0.76, 0.77, 0.67), cobertura_copa);
+	ALBEDO = col * brillo * mix(vec3(1.0), vec3(0.76, 0.77, 0.67), cobertura_copa) * mix(pie_oscuro, 1.0, smoothstep(0.0, pie_alto, alto_v));
 	ROUGHNESS = mix(1.0, 0.45, max(mojado, escarcha * 0.8));
 	SPECULAR = max(mojado * 0.35, escarcha * 0.4);
 }
@@ -823,6 +827,16 @@ func rehacer_bloque_en(p: Vector3) -> void:
 	_bloques.erase(b)
 	_stats.erase(b)
 	_crear_bloque(b)
+
+
+## 7/12: rehace TODOS los bloques creados (el peso de la hierba cambió en todo el mapa: el deshilachado del laboratorio de cámara, Mayús+Ins).
+func rehacer_todo() -> void:
+	for b in _bloques.keys():
+		(_bloques[b] as Node3D).free()
+		_bloques.erase(b)
+		_stats.erase(b)
+		_crear_bloque(b)
+	set_modo(modo)
 
 
 ## 0 briznas · 1 tarjetas pintadas · 2 las dos.

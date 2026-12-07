@@ -343,6 +343,11 @@ uniform vec3 zona_frio = vec3(0.86, 0.95, 0.93);
 uniform vec3 zona_sol = vec3(1.08, 1.05, 0.84);
 uniform vec3 zona_sendero = vec3(0.93, 0.90, 0.74);
 uniform float sendero_tierra = 0.0;       // cuánta tierra asoma entre la hierba aplastada del sendero
+// 7/12 (MS-312, revisión del vídeo, punto 3): humedad junto al río. zonas_hierba.a = cercanía al agua (1 a una casilla, 0 a ~2,5). De serie no cambia nada.
+uniform float humedad_rio = 0.0;
+uniform vec3 zona_humeda = vec3(1.0);
+uniform float humedad_liso = 0.0;          // cuánto se calma el dibujo de las briznas en lo húmedo (0 = nada)
+uniform float humedad_valor = 0.10;        // valor (luminancia lineal) hacia el que se calma
 // 5/12 (revisión del vídeo, punto 5: «la orilla brilla tanto que parece agua»): 0 = como siempre (brilla todo lo mojado y toda la ribera);
 // 1 = el brillo solo en la banda pegada al agua (ribera_mascara ≥ orilla_banda_desde). Lo mojado se sigue oscureciendo igual. No toca el mojado de los hechizos.
 uniform float orilla_banda = 0.0;
@@ -595,6 +600,14 @@ void fragment() {
 		float grano_s = texture(campo, espejo(c / lado * 11.0)).g;
 		float asoma_s = smoothstep(0.45, 0.75, zn.b * (0.55 + 0.9 * grano_s));
 		col = mix(col, mt(t, m), asoma_s * w.r * sendero_tierra * zonas_fuerza);
+		if (humedad_rio > 0.0) {
+			// Lo húmedo: más oscuro y algo más frío, y las briznas dibujadas más calmadas (hacia su propio valor medio: suelo más liso).
+			float hu = texture(zonas_hierba, c / lado).a * (w.r + w.g) * humedad_rio * zonas_fuerza;
+			// Calmar = acercar el VALOR de cada píxel a uno de referencia (el de la hierba media), manteniendo su tono: menos claroscuro entre briznas.
+			float valor_h = max(dot(col, vec3(0.2126, 0.7152, 0.0722)), 0.0001);
+			vec3 calmado = col * (mix(valor_h, humedad_valor, humedad_liso) / valor_h);
+			col = mix(col, calmado * zona_humeda, hu);
+		}
 	}
 	float humedad_ribera = 0.0;
 	float brillo_ribera = 0.0;
@@ -3779,7 +3792,10 @@ func _peso_hierba(x: float, z: float) -> float:
 	var e: float = 0.16
 	if _img_zona_v != null:
 		# Solo ZONA_V: el mismo borde ondulado de siempre, pero el mapa solo tiene esas casillas.
-		var wz: float = smoothstep(0.5 - e, 0.5 + e, _bilineal(_img_zona_v, uvm, false).r)
+		var zona_v: float = _bilineal(_img_zona_v, uvm, false).r
+		if hierba_deshilachada > 0.0:
+			zona_v += (_vruido(Vector2(x, z) / S * 2.6, 71) - 0.5) * hierba_deshilachada
+		var wz: float = smoothstep(0.5 - e, 0.5 + e, zona_v)
 		if wz < 0.02 and detalle_en_bloques and l == ".":
 			# 6/11: el suelo llano lleva CORROS de hierba tupida y, entre ellos, matojos ralos y bajos (solo aspecto: `_es_hierba` no los cuenta, no arden)
 			var m: float = _mata_hierba(x, z)
@@ -6777,6 +6793,10 @@ const HIERBA_RALA: Dictionary = {"peso_rala": 0.05, "mata_min": 0.35, "alto_rala
 ## Hierba en macizos con claros entre ellos (como Link's Awakening / Echoes of Wisdom). Solo en los niveles de la siembra por zonas (`_solo_zona_v`: Bosque 01/02, etc.);
 ## el Test 2 y los laboratorios siguen con el reparto pareja de siempre.
 @export var hierba_en_matas: bool = true
+## 7/12 (MS-317, revisión del vídeo, punto 7): DESHILACHADO del borde de la hierba alta (casillas `v`). Con la cámara en perspectiva se ven las rectas y las
+## esquinas de las casillas. >0 = el umbral del borde se mueve con un ruido fino (matas que se adelantan, huecos, alturas distintas por el «borde» de Hierba3D).
+## Solo aspecto: qué casilla es hierba para el juego (`_es_hierba`, arder, esconderse) no cambia. 0 = como siempre (de serie).
+var hierba_deshilachada: float = 0.0
 ## Adornos pequeños (setas y piedrecitas pisables, sin colisión) en los claros de hierba: solo en el bosque (no en cueva ni lava).
 @export var adornos_en_claros: bool = true
 ## 6/11 (Pablo: «en vez de esparcir… pequeños bloques; lo mismo con pedruscos y demás; quitar la planicie»): la hierba sale procedural (`Hierba3D.procedural`) y los

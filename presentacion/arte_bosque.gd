@@ -21,7 +21,7 @@ const TablaDecorado = preload("res://presentacion/tabla_decorado_bioma.gd")
 
 ## --- 1 y 2 · Suelo ---
 const SUELO: Dictionary = {
-	"contraste_hierba": 0.45,      ## briznas dibujadas a menos de la mitad de contraste: base tranquila
+	"contraste_hierba": 0.35,      ## briznas dibujadas a un tercio de contraste: base tranquila (5/12: 0,45; 7/12, MS-312: «suavizar más el detalle fino»)
 	"relieve_hierba_tex": 0.55,    ## relieve de la textura (era 1,5)
 	"sat_hierba": 0.80,            ## −20 % de saturación
 	"macro_escala": 0.35,          ## manchas de tono ~3 veces más anchas
@@ -34,13 +34,18 @@ const SUELO: Dictionary = {
 	"zona_sendero": Vector3(0.94, 0.91, 0.78),     ## hierba aplastada
 	"sendero_tierra": 0.3,                         ## con 0,6 ya era un camino marrón (la revisión pide que no lo sea)
 	"orilla_banda": 1.0,                           ## revisión del vídeo, punto 5: el brillo de la orilla solo pegado al agua
+	# 7/12 (MS-312, revisión del vídeo, punto 3): junto al río, más oscuro y más liso; y el detalle fino de las briznas, más suave en todo el suelo.
+	"humedad_rio": 1.0,
+	"zona_humeda": Vector3(0.66, 0.74, 0.72),       ## 0,74/0,80/0,78 apenas se leía en la cámara A (captura rio_*, 7/12)
+	"humedad_liso": 0.6,
 }
 ## Parámetros cuyo valor «de siempre» es 0 (si el material no lo tenía puesto, al apagar se vuelve a 0, no a 1).
-const SUELO_CERO: Array = ["zonas_fuerza", "sendero_tierra", "orilla_banda"]
+const SUELO_CERO: Array = ["zonas_fuerza", "sendero_tierra", "orilla_banda", "humedad_rio", "humedad_liso"]
 const RES: int = 4                                 ## muestras de la textura de zonas por casilla
 const FRIO_RADIO: Vector2 = Vector2(1.0, 6.5)      ## u desde el tronco: 1 de lleno → 0 a esta distancia
 const SOL_ESCALA: float = 7.0                      ## casillas: tamaño de las manchas de sol
 const SENDERO_ANCHO: Vector2 = Vector2(0.45, 1.25) ## u desde el eje: pleno hasta .x, nada desde .y (franja de ~1,5 u)
+const HUMEDAD_CASILLAS: Vector2 = Vector2(1.0, 2.5) ## casillas desde el borde del agua (~ y b): húmedo de lleno hasta .x, seco desde .y
 
 ## --- 4 · Borde del bosque ---
 ## [ruta, escala mín, escala máx]. Uniforme siempre (assets sin deformar).
@@ -68,12 +73,41 @@ const AMBIENTE_COLOR: Color = Color(0.86, 0.82, 0.84, 0.75)
 const AMBIENTE_FUNDE: Vector2 = Vector2(2.0, 4.5)
 const AMBIENTE_EN_COMBATE: float = 0.3      ## fracción de partículas con enemigos persiguiendo
 
+## --- Fondo en perspectiva (7/12, MS-316, revisión del vídeo, punto 10) ---
+## Fuera del mapa no había nada: entre los pinos del borde se veía el color liso del fondo y el borde era una fila de pinos iguales, como una valla.
+## Ahora, por fuera: un suelo oscuro de bosque (bajo el del mapa: solo asoma fuera) y una SEGUNDA LÍNEA de árboles más altos y variados, con las
+## mismas piezas que los árboles del nivel, en bandas a FONDO_BANDA casillas del borde y con huecos. Con el cielo y la niebla del lab (Fin) se funden.
+const FONDO_BANDA: Vector2 = Vector2(1.2, 5.5)     ## casillas fuera del borde: de dónde a dónde van los árboles
+const FONDO_PASO: float = 1.6                      ## u entre árboles (antes del desorden)
+const FONDO_ESCALA: Vector2 = Vector2(1.25, 1.9)   ## uniforme
+const FONDO_HUECOS: float = 0.30                   ## fracción de sitios sin árbol (claros por ruido)
+const FONDO_SUELO: Color = Color(0.16, 0.19, 0.12)
+
+## --- Hierba alta deshilachada (7/12, MS-317): ver `PruebaTest2.hierba_deshilachada`. Solo aspecto. ---
+const DESHILACHAR: float = 0.55
+
+## --- Luz por planos (7/12, MS-313, revisión del vídeo, punto 2) ---
+## Sombras más frías: lo que llena la sombra es el ambiente (color liso, `AMBIENT_SOURCE_COLOR`): un poco más azul, misma energía aproximada.
+## El pie de las matas, más oscuro (oclusión pintada en briznas y tarjetas). Las hojas claras sin quemarse: más margen al blanco del tonemap.
+const AMBIENTE_FRIO: Color = Color(0.89, 0.93, 1.02)     ## (0,84; 0,90; 1,06) volvía lilas las piedras grises
+const PIE_OSCURO: float = 0.62
+const BLANCO_TONEMAP: float = 1.25          ## multiplica `tonemap_white` (solo si el tonemap no es lineal)
+
+## --- Composiciones (7/12, MS-319, revisión del vídeo, punto 9): grupos pequeños en vez de objetos sueltos, sin llenar el claro ---
+## roca + helechos + piedras pequeñas (en la mitad de las rocas, al azar fijo) · brasero (`T`) + ceniza en el suelo + ramas quemadas.
+## (árbol + raíces + hojarasca ya lo hace la riqueza del suelo y el borde del bosque.)
+const ROCAS_COMPONER: Array = ["piedra_est_musgo_1", "piedra_est_musgo_2", "piedra_est_musgo_3", "piedra_est_musgo_4", "piedras"]
+const ROCA_PROB: float = 0.55
+const CENIZA_COLOR: Color = Color(0.17, 0.15, 0.13, 0.85)
+const CENIZA_RADIO: float = 0.75            ## u
+
 ## --- 6 · Luz de borde de la jugadora ---
 const RIM: Dictionary = {"potencia": 2.8, "intensidad": 0.5, "arriba": 1.0}
 
 static var _orig_suelo: Dictionary = {}
 static var _orig_hierba: Dictionary = {}
 static var _orig_rim: Dictionary = {}
+static var _orig_env: Dictionary = {}
 static var encendido: bool = false
 
 
@@ -90,6 +124,7 @@ static func montar(m: Node, sendero: Array, evitar: Array = []) -> void:
 	if mat == null:
 		return
 	_orig_suelo.clear()
+	_orig_env.clear()          # cada escena trae su entorno (y su luz de zona)
 	for k in SUELO.keys():
 		_orig_suelo[k] = mat.get_shader_parameter(k)
 	mat.set_shader_parameter("zonas_hierba", ImageTexture.create_from_image(_zonas(m, sendero)))
@@ -99,6 +134,8 @@ static func montar(m: Node, sendero: Array, evitar: Array = []) -> void:
 		var mt: ShaderMaterial = h.get("_mat_tarjeta")
 		_orig_hierba = {"punta": mm.get_shader_parameter("punta") if mm != null else null, "brillo": mt.get_shader_parameter("brillo") if mt != null else null}
 	_montar_borde(m, sendero + evitar)
+	_montar_fondo(m)
+	_montar_composiciones(m, sendero + evitar)
 
 
 static func encender(m: Node, si: bool) -> void:
@@ -108,11 +145,15 @@ static func encender(m: Node, si: bool) -> void:
 		for k in SUELO.keys():
 			var v: Variant = SUELO[k] if si else _orig_suelo.get(k)
 			if v == null:
-				v = 0.0 if SUELO_CERO.has(k) else 1.0
+				v = Vector3.ONE if SUELO[k] is Vector3 else (0.0 if SUELO_CERO.has(k) else 1.0)
 			mat.set_shader_parameter(k, v)
 	var borde: Node = m.get_node_or_null("ArteBordeBosque")
 	if borde != null:
 		(borde as Node3D).visible = si
+	for nombre in ["ArteFondoBosque", "ArteComposiciones"]:
+		var nd: Node = m.get_node_or_null(nombre)
+		if nd != null:
+			(nd as Node3D).visible = si
 	# 5: el arbusto con la paleta de copa (fuerza 0,8 como los árboles) o sin ella; las puntas de la hierba.
 	for sm in (m.get("_materiales_copas") as Array):
 		var pal: Variant = (sm as ShaderMaterial).get_shader_parameter("paleta_copa")
@@ -126,8 +167,23 @@ static func encender(m: Node, si: bool) -> void:
 			mm.set_shader_parameter("punta", PUNTA_HIERBA if si else _orig_hierba["punta"])
 		if mt != null and _orig_hierba["brillo"] != null:
 			mt.set_shader_parameter("brillo", BRILLO_TARJETAS if si else _orig_hierba["brillo"])
+		for mh in [mm, mt]:
+			if mh != null:
+				(mh as ShaderMaterial).set_shader_parameter("pie_oscuro", PIE_OSCURO if si else 1.0)
+	var env: Environment = m.get("_env")
+	if env != null:
+		if _orig_env.is_empty():
+			_orig_env = {"ambiente": env.ambient_light_color, "blanco": env.tonemap_white}
+		env.ambient_light_color = AMBIENTE_FRIO if si else _orig_env["ambiente"]
+		var lineal: bool = env.tonemap_mode == Environment.TONE_MAPPER_LINEAR
+		env.tonemap_white = float(_orig_env["blanco"]) * (BLANCO_TONEMAP if si and not lineal else 1.0)
 	aplicar_rim(m)
 	_ambiente(m, si)
+	if "hierba_deshilachada" in m and h != null:
+		var d: float = DESHILACHAR if si else 0.0
+		if float(m.get("hierba_deshilachada")) != d:
+			m.set("hierba_deshilachada", d)
+			h.call("rehacer_todo")
 
 
 static func _ambiente(m: Node, si: bool) -> void:
@@ -186,7 +242,7 @@ static func _zonas(m: Node, sendero: Array) -> Image:
 	var lado: int = int(m.get("_lado"))
 	var s: float = Terreno3D.casilla
 	var n: int = lado * RES
-	var img := Image.create_empty(n, n, false, Image.FORMAT_RGB8)
+	var img := Image.create_empty(n, n, false, Image.FORMAT_RGBA8)
 	var frio := PackedFloat32Array()
 	frio.resize(n * n)
 	var ppu: float = float(RES) / s
@@ -200,6 +256,26 @@ static func _zonas(m: Node, sendero: Array) -> Image:
 				var v: float = 1.0 - smoothstep(FRIO_RADIO.x, FRIO_RADIO.y, d)
 				if v > frio[y * n + x]:
 					frio[y * n + x] = v
+	# A: humedad junto al agua (distancia de cada muestra al borde de la casilla de agua más cercana, con el borde ondulado por el ruido).
+	var humedo := PackedFloat32Array()
+	humedo.resize(n * n)
+	var mapa: PackedStringArray = m.get("_mapa")
+	var alcance: float = HUMEDAD_CASILLAS.y * 1.25 * s
+	for cy in range(mapa.size()):
+		for cx in range(mapa[cy].length()):
+			if mapa[cy][cx] != "~" and mapa[cy][cx] != "b":
+				continue
+			var x0: float = float(cx) * s
+			var z0: float = float(cy) * s
+			for y in range(maxi(int((z0 - alcance) * ppu), 0), mini(int((z0 + s + alcance) * ppu) + 1, n)):
+				for x in range(maxi(int((x0 - alcance) * ppu), 0), mini(int((x0 + s + alcance) * ppu) + 1, n)):
+					var pw0 := Vector2((float(x) + 0.5) / ppu, (float(y) + 0.5) / ppu)
+					var ddx: float = maxf(maxf(x0 - pw0.x, pw0.x - x0 - s), 0.0)
+					var ddz: float = maxf(maxf(z0 - pw0.y, pw0.y - z0 - s), 0.0)
+					var d: float = Vector2(ddx, ddz).length() / s * (0.8 + 0.4 * float(m.call("_vruido", pw0 / s / 1.3, 53)))
+					var hv: float = 1.0 - smoothstep(HUMEDAD_CASILLAS.x, HUMEDAD_CASILLAS.y, d)
+					if hv > humedo[y * n + x]:
+						humedo[y * n + x] = hv
 	var tramos: Array = []
 	for i in range(sendero.size() - 1):
 		tramos.append([Terreno3D.centro_de(sendero[i], 0.0), Terreno3D.centro_de(sendero[i + 1], 0.0)])
@@ -221,7 +297,7 @@ static func _zonas(m: Node, sendero: Array) -> Image:
 				# El borde de la franja ondula con el ruido: que no sea una cinta recta.
 				var ancho: float = 1.0 + 0.35 * (float(m.call("_vruido", pw / s / 1.7, 43)) - 0.5) * 2.0
 				b = maxf(b, 1.0 - smoothstep(SENDERO_ANCHO.x * ancho, SENDERO_ANCHO.y * ancho, d2))
-			img.set_pixel(x, y, Color(r_f, sol, b))
+			img.set_pixel(x, y, Color(r_f, sol, b, humedo[y * n + x]))
 	return img
 
 
@@ -298,3 +374,166 @@ static func _montar_borde(m: Node, evitar: Array) -> void:
 				poner.call(HELECHOS, centro_h + Vector3(rng.randf_range(-0.7, 0.7), 0.0, rng.randf_range(-0.7, 0.7)))
 			if rng.randf() < 0.25:
 				poner.call(PIEDRAS, cc + Vector3(rng.randf_range(-0.8, 0.8), 0.0, rng.randf_range(-0.8, 0.8)))
+
+
+## --- Fondo: suelo oscuro y segunda línea de árboles por fuera del mapa ---
+static func _montar_fondo(m: Node) -> void:
+	var viejo: Node = m.get_node_or_null("ArteFondoBosque")
+	if viejo != null:
+		viejo.free()
+	var raiz := Node3D.new()
+	raiz.name = "ArteFondoBosque"
+	m.add_child(raiz)
+	var s: float = Terreno3D.casilla
+	var lado: int = int(m.get("_lado"))
+	var ancho: float = float(lado) * s
+	var alto: float = float((m.get("_mapa") as PackedStringArray).size()) * s
+	# Suelo: un plano bajo el del mapa (5 cm), que cubre la banda de fuera.
+	var plano := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	var margen: float = (FONDO_BANDA.y + 3.0) * s
+	pm.size = Vector2(ancho + margen * 2.0, alto + margen * 2.0)
+	plano.mesh = pm
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = FONDO_SUELO
+	mat.roughness = 1.0
+	plano.material_override = mat
+	plano.position = Vector3(ancho * 0.5, -0.05, alto * 0.5)
+	plano.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	raiz.add_child(plano)
+	# Qué árboles: los del nivel (pinos y árboles), cada uno con su peso según cuántos hay.
+	var lotes: Dictionary = m.get("_lotes")
+	var ids: Array = []
+	for id in lotes.keys():
+		var es_arbol: bool = String(id).begins_with("pino") or String(id).begins_with("arbol") or String(id) == "sauce" \
+			or TablaDecorado.copa_como(String(id)) != ""
+		if es_arbol and not (lotes[id] as Array).is_empty():
+			ids.append(String(id))
+	if ids.is_empty():
+		return
+	ids.sort()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7122026
+	var puestos: Dictionary = {}      # id -> Array[Transform3D]
+	var x0: float = -FONDO_BANDA.y * s
+	var x1: float = ancho + FONDO_BANDA.y * s
+	var z0: float = -FONDO_BANDA.y * s
+	var z1: float = alto + FONDO_BANDA.y * s
+	var z: float = z0
+	while z <= z1:
+		var x: float = x0
+		while x <= x1:
+			var p := Vector2(x + rng.randf_range(-0.6, 0.6), z + rng.randf_range(-0.6, 0.6))
+			x += FONDO_PASO
+			# Distancia por fuera del rectángulo del mapa, en casillas: solo la banda.
+			var fx: float = maxf(maxf(-p.x, p.x - ancho), 0.0)
+			var fz: float = maxf(maxf(-p.y, p.y - alto), 0.0)
+			var fuera: float = maxf(fx, fz) / s
+			if fuera < FONDO_BANDA.x or fuera > FONDO_BANDA.y:
+				continue
+			if float(m.call("_vruido", p / s / 3.1, 61)) < FONDO_HUECOS:
+				continue
+			var id: String = ids[rng.randi() % ids.size()]
+			var esc: float = rng.randf_range(FONDO_ESCALA.x, FONDO_ESCALA.y) * (1.0 + 0.08 * (fuera - FONDO_BANDA.x))
+			if not puestos.has(id):
+				puestos[id] = []
+			(puestos[id] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * esc), Vector3(p.x, -0.05, p.y)))
+		z += FONDO_PASO
+	for id in puestos:
+		var partes: Array = m.call("_plantilla", id)
+		for parte in partes:
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = parte[0] as Mesh
+			var copias: Array = puestos[id]
+			mm.instance_count = copias.size()
+			for i in range(copias.size()):
+				mm.set_instance_transform(i, (copias[i] as Transform3D) * (parte[1] as Transform3D))
+			var mi := MultiMeshInstance3D.new()
+			mi.multimesh = mm
+			if parte[2] != null:
+				mi.material_override = parte[2] as Material
+			raiz.add_child(mi)
+
+
+## --- Composiciones: helechos y piedras al pie de las rocas; ceniza y ramas junto a los braseros ---
+static func _montar_composiciones(m: Node, evitar: Array) -> void:
+	var viejo: Node = m.get_node_or_null("ArteComposiciones")
+	if viejo != null:
+		viejo.free()
+	var raiz := Node3D.new()
+	raiz.name = "ArteComposiciones"
+	m.add_child(raiz)
+	var s: float = Terreno3D.casilla
+	var mapa: PackedStringArray = m.get("_mapa")
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7122027
+	var escenas: Dictionary = {}
+	var poner := func(lista: Array, p: Vector3) -> void:
+		var c: Vector2i = Terreno3D.celda_de(p)
+		if c.y < 0 or c.y >= mapa.size() or c.x < 0 or c.x >= mapa[c.y].length() or evitar.has(c):
+			return
+		var l: String = mapa[c.y][c.x]
+		if l != "." and l != "," and l != "v":
+			return            # ni en el agua, ni en muros, ni encima de piezas del juego
+		var e: Array = lista[rng.randi() % lista.size()]
+		if not escenas.has(e[0]):
+			escenas[e[0]] = load(String(e[0]))
+		var ps: PackedScene = escenas[e[0]]
+		if ps == null:
+			return
+		var n3: Node3D = ps.instantiate() as Node3D
+		n3.position = Vector3(p.x, Terreno3D.y_pies(c), p.z)
+		n3.rotation.y = rng.randf() * TAU
+		n3.scale = Vector3.ONE * rng.randf_range(float(e[1]), float(e[2]))
+		raiz.add_child(n3)
+	# Rocas
+	var lotes: Dictionary = m.get("_lotes")
+	for id in ROCAS_COMPONER:
+		if not lotes.has(id):
+			continue
+		for xf: Transform3D in lotes[id]:
+			if rng.randf() > ROCA_PROB:
+				continue
+			var o: Vector3 = xf.origin
+			var radio: float = 0.45 + 0.35 * xf.basis.get_scale().x
+			# Los helechos se agrupan a un lado (el de la sombra: al norte), no en corona.
+			var lado := Vector3(rng.randf_range(-0.5, 0.5), 0.0, -1.0).normalized()
+			for i in range(1 + rng.randi() % 3):
+				var a: float = rng.randf_range(-0.9, 0.9)
+				poner.call(HELECHOS, o + lado.rotated(Vector3.UP, a) * radio * rng.randf_range(0.8, 1.3))
+			if rng.randf() < 0.6:
+				poner.call(PIEDRAS, o + Vector3(rng.randf_range(-1.0, 1.0), 0.0, rng.randf_range(-1.0, 1.0)).normalized() * radio * 1.1)
+	# Braseros
+	var tex := GradientTexture2D.new()
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	var g := Gradient.new()
+	g.set_color(0, Color(1, 1, 1, 1))
+	g.set_color(1, Color(1, 1, 1, 0))
+	g.add_point(0.55, Color(1, 1, 1, 0.8))
+	tex.gradient = g
+	var mat := StandardMaterial3D.new()
+	mat.albedo_texture = tex
+	mat.albedo_color = CENIZA_COLOR
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.roughness = 1.0
+	for y in range(mapa.size()):
+		for x in range(mapa[y].length()):
+			if mapa[y][x] != "T":
+				continue
+			var c := Vector2i(x, y)
+			var cc: Vector3 = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
+			var q := MeshInstance3D.new()
+			var pm := PlaneMesh.new()
+			pm.size = Vector2.ONE * CENIZA_RADIO * 2.0 * rng.randf_range(0.9, 1.15)
+			q.mesh = pm
+			q.material_override = mat
+			q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			q.position = cc + Vector3(rng.randf_range(-0.1, 0.1), 0.012, rng.randf_range(-0.1, 0.1))
+			q.rotation.y = rng.randf() * TAU
+			raiz.add_child(q)
+			for i in range(2):
+				var ang: float = rng.randf() * TAU
+				poner.call(AGUJAS, cc + Vector3(cos(ang), 0.0, sin(ang)) * s * rng.randf_range(0.45, 0.6))

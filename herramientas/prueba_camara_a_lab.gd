@@ -53,6 +53,12 @@ func _escenario() -> void:
 	while reloj.t - t0 < 6.0 and Sensacion3D.enemigos_en_combate(jugador).is_empty():
 		await process_frame
 	var en_combate: int = Sensacion3D.enemigos_en_combate(jugador).size()
+	# 7/12 (MS-310): en combate el encuadre se abre poco a poco (fov +FOV_COMBATE) sin acercar la cámara.
+	await avanzar_s(1.5)
+	var k_c: float = float(maqueta.get("_combate_k"))
+	var fov_c: float = (maqueta.get("_camara") as Camera3D).fov
+	_ok("5a en combate el encuadre se abre (k %.2f, fov %.1f sobre %.1f)" % [k_c, fov_c, float(maqueta.get("cp_fov"))],
+		en_combate > 0 and k_c > 0.9 and fov_c > float(maqueta.get("cp_fov")) + 4.0)
 	_tecla(KEY_H, true)
 	await avanzar(3)
 	_tecla(KEY_H, false)

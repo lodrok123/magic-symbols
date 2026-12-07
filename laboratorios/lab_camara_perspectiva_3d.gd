@@ -12,7 +12,7 @@ extends "res://presentacion/prueba_test2.gd"
 ##
 ## TECLAS (F7, F8 y F9 NO sirven: F7 alterna el diorama y cambia de pigmento a la jugadora, F8 es VfxEstado y «detener» del editor,
 ## F9 HORNEA el nivel a disco; F10 es la capa de agua, F11 invoca un elemental y F12 es el PlayLog):
-##   Ins = modo · Supr = preajuste · Fin = cielo/niebla · Tab = cambiar de escena (bosque → cueva → ruinas → combate → alturas → escaleras → prueba A)
+##   Ins = modo · Supr = preajuste · Fin = cielo/niebla · Mayús+Fin = oculta el texto del lab (7/12, MS-324) · Tab = cambiar de escena (bosque → cueva → ruinas → combate → alturas → escaleras → prueba A)
 ##   H = abre el libro (como la T), también en combate (en todo el juego desde el 4/12)
 ##   A: ratón = yaw y distancia del punto · rueda = distancia de la cámara · Esc suelta el cursor, clic lo recaptura · Z/C mantenidas giran
 ##   B: Z/C = giro de 90° · rueda = distancia · ratón libre
@@ -69,7 +69,7 @@ const PRESET_A_ENTRADA: int = 3
 const PRESETS_B: Array = [["B1", 40.0, 50.0, 18.0], ["B2", 30.0, 55.0, 24.0], ["B3", 50.0, 45.0, 14.0]]
 const DIST_A: Vector2 = Vector2(3.5, 18.0)
 const DIST_B: Vector2 = Vector2(8.0, 35.0)
-const SENS_YAW: float = 0.15                 ## °/px del ratón horizontal
+const SENS_YAW: float = 0.10                 ## °/px del ratón horizontal (7/12, MS-310: era 0,15; la revisión del vídeo pedía un giro más contenido)
 const SENS_APUNTE: float = 0.012             ## u de d_apunte por px del ratón vertical
 const APUNTE_DEFECTO: float = 2.0            ## casillas
 const APUNTE_MIN: float = 1.0                ## casillas
@@ -85,7 +85,16 @@ const MOSTRAR_MIRILLA: bool = false
 ## la regla del 4/11 (radio 0: decorado entero y la jugadora con contorno). Cubre a la jugadora, el suelo cercano y los avisos de ataque.
 const RADIO_HUECO: float = 2.4
 const GIRO_TECLAS: float = 120.0           ## °/s con Z/C mantenidas en A (alternativa al ratón)
-const RAPIDEZ_YAW: float = 14.0
+const RAPIDEZ_YAW: float = 7.0              ## 7/12 (MS-310): era 14; el giro de la vista persigue al del ratón más despacio (más suave)
+## 7/12 (MS-310, revisión del vídeo, punto 11): ADELANTO hacia donde se apunta y ENCUADRE DE COMBATE. Todo lento y pequeño (regla: la cámara no marea).
+##   · el centro del encuadre se corre hacia P esta fracción de lo que P se aleja de su distancia de siempre;
+##   · con enemigos en combate, el encuadre se ABRE (fov +FOV_COMBATE) y se corre hacia el enemigo más cercano (fracción, con tope en u),
+##     sin acercar la cámara; entra en ~1 s y sale en ~2 s.
+const ADELANTO_APUNTE: float = 0.35
+const FOV_COMBATE: float = 6.0
+const HACIA_ENEMIGO: float = 0.3
+const HACIA_ENEMIGO_MAX: float = 2.0
+const RAPIDEZ_COMBATE: Vector2 = Vector2(1.0, 0.5)      ## 1/s al entrar · al salir
 const RAPIDEZ_POS: float = 20.0
 const ALTURA_CABEZA: float = 1.6
 const HOLGURA_PARED: float = 0.3
@@ -94,6 +103,7 @@ const HOLGURA_PARED: float = 0.3
 static var g_modo: int = Modo.ORTO
 static var g_preset: int = 0
 static var g_cielo: bool = false
+static var g_cielo_elegido: bool = false     ## 7/12 (MS-316): hasta que se pulse Fin, el bosque arranca CON cielo y niebla (fondo en perspectiva); lo demás, sin
 
 @export var indice_escena: int = 0
 ## Modo con el que arranca la escena (−1 = el que traía de la anterior, o ORTO). La prueba de la cámara A arranca en A (A4).
@@ -121,6 +131,10 @@ var _cp_reticula: Control
 var _cp_disco: MeshInstance3D
 var _entorno_orig: Dictionary = {}
 var _cp_ayudante: Node
+var _adelanto_suave: float = 0.0
+var _combate_k: float = 0.0
+var _hacia_enemigo := Vector3.ZERO
+var _hud_oculto: bool = false             ## 7/12 (MS-324): Mayús+Fin oculta el texto del lab (para grabar playtests)
 
 
 class Ayudante extends Node:
@@ -178,7 +192,7 @@ func _ready() -> void:
 	# suelta y se recaptura desde aquí, que sigue corriendo en pausa.
 	_cp_ayudante.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(_cp_ayudante)
-	cp_cielo = g_cielo
+	cp_cielo = g_cielo if g_cielo_elegido else estilo == "bosque"
 	if ESCENARIOS.has(nivel):
 		_montar_escaleras()
 	if estilo == "bosque":
@@ -517,6 +531,30 @@ func _colocar_camara() -> void:
 	cp_apunte = clampf(cp_apunte, APUNTE_MIN * Terreno3D.casilla, _apunte_maximo())
 	var base: Vector3 = Vector3(_pies_suave.x, pies.y, _pies_suave.z)
 	_punto_mira = base + h * cp_apunte
+	# 7/12 (MS-310): adelanto suave hacia P y encuadre de combate (ver ADELANTO_APUNTE).
+	var adel_obj: float = (cp_apunte - APUNTE_DEFECTO * Terreno3D.casilla) * ADELANTO_APUNTE
+	_adelanto_suave = adel_obj if snap else lerpf(_adelanto_suave, adel_obj, 1.0 - exp(-3.0 * dt))
+	var enemigos: Array = Sensacion3D.enemigos_en_combate(_jugador)
+	var hacia_obj := Vector3.ZERO
+	if not enemigos.is_empty():
+		var cerca: Node3D = null
+		for e in enemigos:
+			if cerca == null or (e as Node3D).global_position.distance_to(pies) < cerca.global_position.distance_to(pies):
+				cerca = e
+		var v: Vector3 = cerca.global_position - pies
+		v.y = 0.0
+		hacia_obj = v * HACIA_ENEMIGO
+		if hacia_obj.length() > HACIA_ENEMIGO_MAX:
+			hacia_obj = hacia_obj.normalized() * HACIA_ENEMIGO_MAX
+	var k_obj: float = 0.0 if enemigos.is_empty() else 1.0
+	if snap:
+		_combate_k = k_obj
+		_hacia_enemigo = hacia_obj
+	else:
+		var rap: float = RAPIDEZ_COMBATE.x if k_obj > _combate_k else RAPIDEZ_COMBATE.y
+		_combate_k = move_toward(_combate_k, k_obj, rap * dt)
+		_hacia_enemigo = _hacia_enemigo.lerp(hacia_obj, 1.0 - exp(-1.5 * dt))
+	base += h * _adelanto_suave + _hacia_enemigo * _combate_k
 	var cabeza: Vector3 = pies + Vector3(0.0, ALTURA_CABEZA * _jugador.scale.y, 0.0)
 	# Terreno (pisos, terrazas) entre la cámara y las PIERNAS: la cámara SUBE (más picado, misma distancia) hasta verlas; sube deprisa y
 	# vuelve despacio. Solo si ni a +SUBIDA_MAX basta, la cámara se acerca (más abajo).
@@ -552,7 +590,7 @@ func _colocar_camara() -> void:
 	else:
 		_fraccion_pared = lerpf(_fraccion_pared, objetivo_fr, 1.0 - exp(-4.0 * dt))
 	var pos: Vector3 = cabeza.lerp(completa, _fraccion_pared)
-	_camara.fov = cp_fov
+	_camara.fov = cp_fov + FOV_COMBATE * _combate_k
 	_camara.transform = Transform3D(Basis.looking_at(centro - pos, Vector3.UP), pos)
 	_cp_disco.position = _punto_mira + Vector3(0.0, 0.05, 0.0)
 
@@ -660,6 +698,9 @@ func _dibujar_reticula() -> void:
 
 
 func _cp_actualizar_hud() -> void:
+	_hud_cp.visible = not _hud_oculto
+	if _hud_oculto:
+		return
 	var l1: String
 	if cp_modo == Modo.ORTO:
 		l1 = "ORTO · cámara actual · zoom %.1f · incl %.0f°" % [_tam_camara, _incl]
@@ -671,9 +712,11 @@ func _cp_actualizar_hud() -> void:
 				l1 += " · SUBE +%.0f°" % _elev_extra
 			if _fraccion_pared < 0.98:
 				l1 += " · PARED %.0f%%" % (_fraccion_pared * 100.0)
+			if _combate_k > 0.01:
+				l1 += " · COMBATE %.0f%%" % (_combate_k * 100.0)
 	if estilo == "bosque":
 		l1 += " · arte %s" % ("NUEVO" if ArteBosque.encendido else "antes")
-	_hud_cp.text = "%s · %d fps · cielo %s\nIns modo · Mayús+Ins arte · Supr preajuste · Fin cielo · Tab escena · rueda dist · %s" % [l1, Engine.get_frames_per_second(), "sí" if cp_cielo else "no",
+	_hud_cp.text = "%s · %d fps · cielo %s\nIns modo · Mayús+Ins arte · Supr preajuste · Fin cielo · Mayús+Fin oculta este texto · Tab escena · rueda dist · %s" % [l1, Engine.get_frames_per_second(), "sí" if cp_cielo else "no",
 		"ratón o Z/C=giro, ratón vertical=apunte, Esc suelta" if cp_modo == Modo.A else ("Z/C gira 90°" if cp_modo == Modo.B else "cámara de referencia")]
 
 
@@ -721,8 +764,14 @@ func _unhandled_input(ev: InputEvent) -> void:
 				get_viewport().set_input_as_handled()
 				return
 			KEY_END:
+				if (ev as InputEventKey).shift_pressed:
+					_hud_oculto = not _hud_oculto
+					_cp_actualizar_hud()
+					get_viewport().set_input_as_handled()
+					return
 				cp_cielo = not cp_cielo
 				g_cielo = cp_cielo
+				g_cielo_elegido = true
 				_aplicar_cielo(cp_cielo and cp_modo != Modo.ORTO)
 				get_viewport().set_input_as_handled()
 				return
