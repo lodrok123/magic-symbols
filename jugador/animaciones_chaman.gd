@@ -45,8 +45,10 @@ const POLO_CODO_D: Vector3 = Vector3(-0.5, -0.8, -0.3)
 const POLO_CODO_I: Vector3 = Vector3(0.5, -0.8, -0.3)
 ## 7/12 (Pablo, revisión: en «clavar» «están los brazos metidos dentro del cuerpo»): al clavar los codos van hacia FUERA (a los lados) y no hacia abajo, que con
 ## las manos juntas delante del pecho los metía en el torso.
-const POLO_CLAVAR_D: Vector3 = Vector3(-1.0, -0.3, -0.15)
-const POLO_CLAVAR_I: Vector3 = Vector3(1.0, -0.3, -0.15)
+const POLO_CLAVAR_D: Vector3 = Vector3(-1.0, 0.1, -0.1)
+const POLO_CLAVAR_I: Vector3 = Vector3(1.0, 0.1, -0.1)
+## 7/12, segunda vuelta (Pablo: «separa los hombros del cuerpo»): en clavar las clavículas se alzan hacia fuera estos grados.
+const HOMBROS_CLAVAR: float = 40.0
 const POLO_RODILLA: Vector3 = Vector3(0.0, 0.0, 1.0)
 const MANO_IZQ_PALMA: Vector3 = Vector3(0.012, 0.035, 0.0)  ## el centro de la palma izquierda, en el espacio de su hueso (simétrico al de la derecha)
 
@@ -177,6 +179,8 @@ static func _estado_clavar(t: float) -> Dictionary:
 	var impacto: Dictionary = _estado_rho(RHO_CLAVAR, 0.0)
 	impacto["polo_d"] = POLO_CLAVAR_D
 	impacto["polo_i"] = POLO_CLAVAR_I
+	for e0 in [ini, atras, arriba, impacto]:
+		e0["hombros"] = HOMBROS_CLAVAR
 	const T_ATRAS: float = 0.2      # 6/12: con 0,12 el antebrazo giraba 50° por fotograma al empezar
 	if t <= T_ATRAS:
 		return _mezcla(ini, atras, _suave(t / T_ATRAS))
@@ -346,6 +350,11 @@ class _Rig:
 		eul["Spine2"] = Vector3(incl * float(rep[3]), 0, 0)
 		eul["Neck"] = Vector3(-incl * 0.2, 0, 0)
 		eul["Head"] = Vector3(-incl * (AnimacionesChaman.CABEZA_CONTRA - 0.2), 0, 0)
+		# 7/12: «hombros» (°) alza las dos clavículas hacia fuera (giro sobre el eje delante-atrás): el brazo arranca más arriba y más separado del torso.
+		var hombros: float = float(est.get("hombros", 0.0))
+		if hombros != 0.0:
+			eul["RightShoulder"] = Vector3(0.0, 0.0, -hombros)
+			eul["LeftShoulder"] = Vector3(0.0, 0.0, hombros)
 		var ov: Dictionary = {}
 		var res: Dictionary = {"res_d": 0.0, "res_i": 0.0}
 		# El bastón: punta, dirección y las dos manos.
