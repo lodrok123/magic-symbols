@@ -6,6 +6,7 @@ extends RefCounted
 ## `malla_charco` (disco con menisco y contorno irregular) y `malla_pelicula` (resina pegada a la boca de un jarrón con chorretones).
 ## Datos por vértice para el shader: COLOR = pesos de la deformación del colgante; UV.x = grosor local aproximado (radio del perfil o altura del charco), UV.y = 0..1 de arriba a abajo.
 const SHADER = preload("res://presentacion/elementos/sustancia.gdshader")
+const SHADER_BARRO = preload("res://presentacion/elementos/barro.gdshader")        ## opaco y mate: el barro (puente del puzle 12); la resina no lo usa
 
 static var _cache: Dictionary = {}
 
@@ -22,6 +23,14 @@ static func resina() -> ShaderMaterial:
 		"color_emision": Color(1.0, 0.45, 0.08),
 	})
 
+
+## Material del BARRO (opaco, mate, procedural): `estado` 0 = crudo (húmedo, oscuro, con grumos y charquitos), 1 = moldeado (más claro y liso, con estrías en la dirección `dir_paso`,
+## algo húmedo), 2 = cocido (terracota mate con grietas de secado). Entre medias se mezcla. `calor` hace brillar las grietas al rojo (cocción). Ver `barro.gdshader`.
+static func barro(dir_paso: Vector2 = Vector2(0.0, 1.0)) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = SHADER_BARRO
+	m.set_shader_parameter("dir_paso", dir_paso)
+	return m
 
 ## Sube o baja el fundido (0 sólida, 1 fundida) de un material de sustancia.
 static func poner_fundido(m: Material, k: float) -> void:
