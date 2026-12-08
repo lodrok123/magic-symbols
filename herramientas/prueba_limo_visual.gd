@@ -119,7 +119,7 @@ func _initialize() -> void:
 	await _s(0.3)
 	var trazo: MeshInstance3D = tz.get_node_or_null("Escala/Aplaste/Cuerpo/Trazo")
 	_ok("8 existe el nodo Trazo con malla y shader", trazo != null and trazo.mesh != null and trazo.mesh.get_surface_count() == 1 and tz.material_trazo != null and trazo.material_override == tz.material_trazo)
-	_ok("8 el núcleo está en el arranque grueso de la pincelada", absf(tz.get_node("Escala/Aplaste/Cuerpo/Nucleo").position.y - tz._punto_trazo(0.0).y) < 0.001)
+	_ok("8 el núcleo es el ojo del remolino (el final de la pincelada)", absf(tz.get_node("Escala/Aplaste/Cuerpo/Nucleo").position.y - tz._punto_trazo(1.0).y) < 0.001)
 	var mt: ShaderMaterial = tz.material_trazo
 	_ok("8 neutro: patrón 0 y tinta añil/azulada", int(mt.get_shader_parameter("patron_nue")) == 0 and (mt.get_shader_parameter("color_nue") as Color).b > (mt.get_shader_parameter("color_nue") as Color).r)
 	var patrones: Array = []
@@ -187,12 +187,17 @@ func _initialize() -> void:
 	var mc: ShaderMaterial = fz.material_cuerpo
 	_ok("9 silueta: lóbulos en la base y punta posterior (uniforms del vertex)", float(mc.get_shader_parameter("fo_lobulos")) > 0.05 and float(mc.get_shader_parameter("fo_punta")) > 0.2 and float(mc.get_shader_parameter("fo_curl")) > 0.1 and fz._cuerpo.get_aabb().size.z >= 0.99)
 	_ok("9 la punta no se recorta por culling (margen extra)", fz._trazo.extra_cull_margin > 0.0)
-	var pts_z_atras: bool = fz._punto_trazo(1.0).z < 0.0 and fz._punto_trazo(0.0).z > 0.1
-	_ok("9 la pincelada va de delante (z>0) a la parte de atrás (z<0)", pts_z_atras, "ini %.2f · fin %.2f" % [fz._punto_trazo(0.0).z, fz._punto_trazo(1.0).z])
+	var delante: bool = true
+	for k9 in 11:
+		delante = delante and fz._punto_trazo(float(k9) / 10.0).z > 0.1
+	_ok("9 la pincelada se pinta en la cara delantera (z>0 en todo el recorrido: se ve de frente)", delante, "ini %.2f · fin %.2f" % [fz._punto_trazo(0.0).z, fz._punto_trazo(1.0).z])
 	var a_ini: Vector3 = fz._punto_trazo(0.0)
 	var a_fin: Vector3 = fz._punto_trazo(1.0)
-	_ok("9 la pincelada es un arco abierto (el final no vuelve al inicio)", a_ini.distance_to(a_fin) > 0.3, "%.2f" % a_ini.distance_to(a_fin))
-	_ok("9 cinta con dos capas y 5 vértices a lo ancho", (fz._trazo.mesh as ArrayMesh).surface_get_arrays(0)[Mesh.ARRAY_VERTEX].size() == 2 * (LimoVisual3D.TRAZO_SEGMENTOS + 1) * 5)
+	var c9: Vector2 = LimoVisual3D.TRAZO_CENTRO
+	var r_ini9: float = (Vector2(a_ini.x, a_ini.dot(LimoVisual3D.TRAZO_VISTA_ARRIBA)) - c9).length()
+	var r_fin9: float = (Vector2(a_fin.x, a_fin.dot(LimoVisual3D.TRAZO_VISTA_ARRIBA)) - c9).length()
+	_ok("9 la pincelada es un remolino que se cierra hacia dentro (el final, más cerca del centro; no vuelve al inicio)", r_fin9 < r_ini9 * 0.6 and a_ini.distance_to(a_fin) > 0.15, "r ini %.2f · fin %.2f · dist %.2f" % [r_ini9, r_fin9, a_ini.distance_to(a_fin)])
+	_ok("9 la pincelada es una capa pintada: cáscara esférica más pequeña que el cuerpo y espiral en los uniforms", (fz._trazo.mesh is SphereMesh) and (fz._trazo.mesh as SphereMesh).radius < 0.5 and float(fz.material_trazo.get_shader_parameter("giro")) > 4.0 and float(fz.material_trazo.get_shader_parameter("r_fin")) < float(fz.material_trazo.get_shader_parameter("r_ini")))
 	# Retraso de la tinta al saltar: se queda atrás (opuesto al avance), y al aterrizar se asienta.
 	fz.position = Vector3(0.0, 0.0, 6.0)
 	await _s(0.2)

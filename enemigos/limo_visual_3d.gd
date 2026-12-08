@@ -65,23 +65,18 @@ const SOMBRA_TOON: float = 0.4                   ## 0..1: profundidad de la somb
 const RIMS: Dictionary = {"fuego": Color(1.0, 0.46, 0.12), "agua": Color(0.36, 0.82, 1.0), "tierra": Color(0.80, 0.46, 0.18), "hielo": Color(0.50, 0.68, 1.0), "rayo": Color(1.0, 0.72, 0.16), "viento": Color(0.55, 0.92, 0.90)}
 const RIM_NEUTRO: Color = Color(0.97, 0.98, 1.0)
 const TINTE_CUERPO_MUERTE: float = 0.95          ## ídem tras `tenir_muerte` (el carbón o el hielo sí tiñen el cuerpo entero)
-const TRAZO_ANCHO: float = 0.34                  ## grosor de la pincelada en u de esfera (en el grande se multiplica por 1 + TRAZO_ESPESOR_GRANDE)
 const TRAZO_ESPESOR_GRANDE: float = 0.3          ## cuánto más ancho es el trazo del limo grande (0,3 = +30 %)
 ## La PINCELADA es un arco abierto que recorre el cuerpo por dentro: arranca gruesa abajo a la izquierda y por delante, sube por el lado
 ## izquierdo, pasa por DETRÁS de la cara (rodeando los ojos) y acaba fina hacia la punta posterior. La abertura queda abajo a la derecha.
 const TRAZO_VISTA: Vector3 = Vector3(0.0, 0.66, 0.75)         ## hacia la cámara del juego, en el espacio del cuerpo (aplastado): el trazo se dibuja en el plano de la pantalla
 const TRAZO_VISTA_ARRIBA: Vector3 = Vector3(0.0, 0.75, -0.66) ## «arriba» de la pantalla en ese mismo espacio
-const TRAZO_ARCO: float = 165.0                 ## grados que recorre el arco (negativo = sentido horario visto de frente; 360 sería un aro cerrado)
-const TRAZO_ANGULO_INI: float = 156.0            ## grados donde arranca (270 = abajo, 180 = izquierda, 90 = arriba)
-const TRAZO_CENTRO: Vector2 = Vector2(-0.05, 0.0)  ## centro del arco (x, y locales de la esfera de radio 0,5)
-const TRAZO_RADIOS: Vector2 = Vector2(0.37, 0.31) ## radio del arco en x e y (elipse: la gelatina es más ancha que alta)
-const TRAZO_RADIO_FIN: float = 0.4              ## fracción del radio con la que acaba el arco (se cierra hacia dentro)
-const TRAZO_PROFUNDIDAD: float = 1.0            ## 0..1: cuánto de hondo (respecto a la superficie de la esfera) arranca el trazo; 1 = pegado a la piel
-const TRAZO_PROF_FIN: float = -0.75              ## ídem al acabar: negativo = pasa a la parte de atrás de la gelatina
-const TRAZO_RAIZ_PUNTA: Vector3 = Vector3(0.04, 0.26, -0.34)   ## hacia dónde se dirige el final del trazo (la raíz de la punta posterior)
-const TRAZO_VOLUMEN: float = 0.022               ## abombado de la cinta a lo ancho (u locales) y separación de su segunda capa (el «grosor»)
-const TRAZO_MARGEN: float = 2.2                  ## la cinta es MARGEN × el ancho: el hueco para el grande, las lenguas de llama y la espuma
-const TRAZO_SEGMENTOS: int = 80
+const TRAZO_CENTRO: Vector2 = Vector2(-0.15, -0.01)  ## centro del remolino EN PANTALLA (unidades de la esfera de radio 0,5; x a la derecha, y arriba): a la izquierda de la cara
+const TRAZO_R_INI: float = 0.28                  ## radio del remolino donde arranca la pincelada (gruesa, arriba a la izquierda, a la altura de los ojos)
+const TRAZO_R_FIN: float = 0.1                  ## radio donde acaba: el remolino se cierra sobre sí mismo hacia dentro
+const TRAZO_ANGULO_INI: float = 75.0             ## grados donde arranca (90 = arriba, 180 = izquierda)
+const TRAZO_VUELTAS: float = 0.95                ## vueltas del remolino (positivo = antihorario: baja por el lado izquierdo y vuelve hacia el centro)
+const TRAZO_SEMIANCHO: float = 0.23              ## semiancho de la zona de pintura (la pincelada ocupa ~45 % y el resto es para lenguas, nubes y ramitas)
+const TRAZO_CASCARA: float = 0.9                 ## radio de la cáscara donde se pinta, relativo al cuerpo (algo dentro de la gelatina: da paralaje)
 const TRAZO_REZAGO: float = 0.085                ## cuánto se queda atrás la tinta al moverse el cuerpo (u por u/s de velocidad)
 const TRAZO_MUELLE: float = 90.0                 ## rigidez del muelle del rezago (más = vuelve antes);
 const TRAZO_AMORTIGUA: float = 7.0               ## amortiguación del muelle (menos = rebota más al aterrizar)
@@ -283,21 +278,19 @@ float vn(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
+uniform vec2 centro = vec2(-0.27, -0.02);   // centro del remolino en pantalla
+uniform float r_ini = 0.22;
+uniform float r_fin = 0.06;
+uniform float ang_ini = 1.31;
+uniform float giro = 6.6;              // radianes que recorre (positivo = antihorario)
+uniform float semiancho = 0.14;        // la coordenada d (-1..1) mide la distancia al eje en unidades de este semiancho
 varying float lim;
-varying float capa;
+varying vec3 ppos;
 varying float ypos;
 void vertex() {
-	lim = length(vec2(VERTEX.x, dot(VERTEX, vec3(0.0, 0.75, -0.66)))) / 0.5;                       // 0 en el centro de la cara, 1 en el contorno de la esfera
-	capa = COLOR.r;                                      // 1 = segunda capa (el grosor de la pincelada, por debajo y más oscura)
+	ppos = VERTEX;
 	ypos = VERTEX.y;
-	float w = sin(tt * 1.5 + UV.x * 6.0);
-	VERTEX.y += w * vaiven;
-	VERTEX.x += cos(tt * 1.2 + UV.x * 5.0) * vaiven * 0.6;
-	VERTEX += rezago * (0.3 + 0.7 * UV.x);                // el final de la pincelada es lo que más se retrasa
-	float ext = max(1.0 - smoothstep(0.0, 0.12, UV.x), smoothstep(0.7, 1.0, UV.x));
-	VERTEX.y += f_llama * ext * 0.1 * (0.6 + 0.4 * sin(tt * 6.0 + UV.x * 9.0));   // fuego: los extremos se levantan en llama
-	float zz = abs(fract(UV.x * 7.0) - 0.5) * 2.0 - 0.5;
-	VERTEX.xy += f_zig * 0.05 * vec2(zz, -zz * 0.6);                              // rayo: quiebros
+	lim = length(vec2(VERTEX.x, dot(VERTEX, vec3(0.0, 0.75, -0.66)))) / 0.45;
 }
 // Un dibujo del trazo: devuelve color y alfa. s = a lo largo (0..1), d = a lo ancho (-1..1, 0 = eje).
 vec4 pinta(float p, float s, float d, vec3 c1, vec3 c2) {
@@ -398,24 +391,42 @@ vec4 pinta(float p, float s, float d, vec3 c1, vec3 c2) {
 	return vec4(col, clamp(a, 0.0, 1.0));
 }
 void fragment() {
-	float s = UV.x / fin;
-	float d = (UV.y - 0.5) * 2.0;
+	// Coordenadas de pantalla del punto de la cáscara (el plano que ve la cámara del juego) y desplazamiento por el rezago del cuerpo.
+	vec3 pp = ppos;
+	vec2 q = vec2(pp.x, dot(pp, vec3(0.0, 0.75, -0.66)));
+	q -= vec2(rezago.x, dot(rezago, vec3(0.0, 0.75, -0.66))) * 0.7;
+	q += vaiven * 1.5 * vec2(cos(tt * 1.2 + q.y * 9.0), sin(tt * 1.5 + q.x * 8.0));
+	// Espiral: se busca la vuelta más cercana al punto; s = recorrido (0 al arrancar, 1 al acabar), d = distancia al eje (en semianchos).
+	vec2 v = q - centro;
+	float r = length(v);
+	float phi = atan(v.y, v.x);
+	float mejor = 1e9;
+	float s0 = -1.0;
+	for (int n = -1; n <= 2; n++) {
+		float th = phi + 6.2831853 * float(n);
+		float u = (th - ang_ini) / giro;
+		if (u >= -0.02 && u <= 1.04) {
+			float dd = r - mix(r_ini, r_fin, clamp(u, 0.0, 1.0));
+			if (abs(dd) < abs(mejor)) { mejor = dd; s0 = u; }
+		}
+	}
+	float d = mejor / semiancho;
+	float s = s0 / fin;
+	float en = step(0.0, s0) * step(abs(d), 1.0) * step(s, 1.02);
 	vec4 A = pinta(patron_ant, s, d, color_ant.rgb, color2_ant.rgb);
 	vec4 B = pinta(patron_nue, s, d, color_nue.rgb, color2_nue.rgb);
-	float alfa = mix(A.a, B.a, fundido);
-	vec3 col = mix(A.rgb * A.a, B.rgb * B.a, fundido) / max(alfa, 0.001);
+	float alfa = mix(A.a, B.a, fundido) * en;
+	vec3 col = mix(A.rgb * A.a, B.rgb * B.a, fundido) / max(mix(A.a, B.a, fundido), 0.001);
+	col *= mix(0.8, 1.0, smoothstep(0.0, 0.45, s));                          // más pigmento (más oscuro) en el arranque
 	float lum = dot(col, vec3(0.299, 0.587, 0.114));
 	col = mix(vec3(lum), col, 1.0 + 0.2 * grande);                       // el grande, más saturado
 	col = mix(col, vec3(lum) * 0.8 + vec3(0.12, 0.17, 0.26), 0.65 * congelado);   // en el hielo, apagado y desaturado
 	col += vec3(0.5) * destello;
-	// Va POR ENCIMA del velo pero «dentro»: se atenúa y oscurece hacia el contorno de la esfera.
 	float fr = clamp(lim, 0.0, 1.2);
-	col *= 1.0 - 0.15 * fr;
-	col *= 1.0 - 0.28 * smoothstep(0.35, 1.0, abs(d));                        // sombreado más oscuro hacia el pliegue de los bordes
-	float capa_a = 1.0;
-	if (capa > 0.5) { col *= 0.5; capa_a = 0.7; }                             // segunda capa: más oscura, da grosor
+	col *= 1.0 - 0.12 * fr;
+	col *= 1.0 - 0.25 * smoothstep(0.35, 1.0, abs(d));                        // borde algo más oscuro: da grosor
 	ALBEDO = clamp(col, 0.0, 1.0);
-	ALPHA = alfa * capa_a * opacidad * (1.0 - 0.4 * congelado) * (1.0 - 0.6 * smoothstep(0.8, 1.15, fr));
+	ALPHA = alfa * opacidad * (1.0 - 0.4 * congelado) * (1.0 - 0.7 * smoothstep(0.8, 1.1, fr));
 }
 """
 
@@ -888,67 +899,29 @@ func _colores_trazo(p_elem: String) -> Array:
 			return [c.darkened(0.45), c.darkened(0.15)]
 
 
-## Punto de la línea central de la pincelada (t de 0 a 1), en coordenadas locales de la esfera de radio 0,5. Un arco abierto de ARCO grados que
-## baja de radio y se va hacia atrás (z negativa) y hacia la raíz de la punta posterior. La profundidad sigue la curvatura de la gelatina.
+## Punto de la línea central de la pincelada (t de 0 a 1) en coordenadas locales de la esfera de radio 0,5: el remolino 2D (espiral antihoraria
+## que se cierra) proyectado desde delante sobre la superficie del cuerpo, como lo pinta el shader.
 func _punto_trazo(t: float) -> Vector3:
-	var ang: float = deg_to_rad(TRAZO_ANGULO_INI + t * TRAZO_ARCO)
-	var r: float = lerpf(1.0, TRAZO_RADIO_FIN, t)
-	var x: float = TRAZO_CENTRO.x + cos(ang) * r * TRAZO_RADIOS.x + 0.03 * sin(t * 9.0)
-	var y: float = TRAZO_CENTRO.y + sin(ang) * r * TRAZO_RADIOS.y + 0.02 * sin(t * 7.0 + 1.0)
+	var ang: float = deg_to_rad(TRAZO_ANGULO_INI) + t * TRAZO_VUELTAS * TAU
+	var r: float = lerpf(TRAZO_R_INI, TRAZO_R_FIN, t)
+	var x: float = TRAZO_CENTRO.x + cos(ang) * r
+	var y: float = TRAZO_CENTRO.y + sin(ang) * r
 	var zf: float = sqrt(maxf(0.25 - x * x - y * y, 0.01))
-	var prof: float = lerpf(TRAZO_PROFUNDIDAD, TRAZO_PROF_FIN, smoothstep(0.62, 1.0, t))
-	var p: Vector3 = Vector3(x, 0.0, 0.0) + TRAZO_VISTA_ARRIBA * y + TRAZO_VISTA * (zf * prof)   # x, y = coordenadas EN PANTALLA: la «C» se dibuja de cara a la cámara del juego
-	return p
+	return Vector3(x, 0.0, 0.0) + TRAZO_VISTA_ARRIBA * y + TRAZO_VISTA * zf
 
 
-## Cinta de la pincelada: sigue `_punto_trazo` por dentro de la gelatina; 5 vértices a lo ancho (abombada, con el centro hacia fuera) y una
-## segunda capa más oscura por debajo y algo más ancha que le da grosor. UV: x a lo largo (0 = arranque grueso junto al núcleo, 1 = final fino),
-## y a lo ancho (0,5 = el eje). El ancho de la pincelada y el dibujo los pone el shader; la malla solo da el hueco (`TRAZO_MARGEN`).
+## La pincelada es una capa PINTADA: una cáscara esférica algo más pequeña que el cuerpo (nodo «Trazo») donde el shader dibuja el remolino como una
+## curva 2D (espiral) proyectada desde la cámara del juego, con cerdas, borde seco y final deshilachado. Ya no hay cinta 3D.
 func _construir_trazo() -> void:
-	var n: int = TRAZO_SEGMENTOS
-	var pts: Array[Vector3] = []
-	for i in n + 1:
-		pts.append(_punto_trazo(float(i) / n))
-	var medio: float = TRAZO_ANCHO * TRAZO_MARGEN * 0.5
-	var vs := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var ns := PackedVector3Array()
-	var cols := PackedColorArray()
-	var idx := PackedInt32Array()
+	var esf := SphereMesh.new()
+	esf.radius = 0.5 * TRAZO_CASCARA
+	esf.height = esf.radius * 2.0
+	esf.radial_segments = 48
+	esf.rings = 24
 	_trz_longitud = 0.0
-	const ANCHO_V: int = 5
-	for capa in 2:
-		var base: int = vs.size()
-		for i in n + 1:
-			var a: Vector3 = pts[maxi(i - 1, 0)]
-			var b: Vector3 = pts[mini(i + 1, n)]
-			var tg: Vector3 = (b - a).normalized()
-			var nor: Vector3 = pts[i].normalized()   # normal de la esfera (hacia fuera)
-			var lado: Vector3 = tg.cross(nor).normalized()
-			var u: float = float(i) / n
-			for k in ANCHO_V:
-				var off: float = (float(k) / (ANCHO_V - 1) - 0.5) * 2.0
-				var q: Vector3 = pts[i] + lado * off * medio * (1.12 if capa == 1 else 1.0)
-				q += nor * (-TRAZO_VOLUMEN * off * off * 3.0 + (TRAZO_VOLUMEN * (-1.2 if capa == 1 else 0.6)))
-				vs.append(q)
-				ns.append(nor)
-				uvs.append(Vector2(u, float(k) / (ANCHO_V - 1)))
-				cols.append(Color(float(capa), 0.0, 0.0, 1.0))
-			if capa == 0 and i < n:
-				_trz_longitud += pts[i].distance_to(pts[i + 1])
-			if i < n:
-				for k in ANCHO_V - 1:
-					var c0: int = base + i * ANCHO_V + k
-					idx.append_array(PackedInt32Array([c0, c0 + 1, c0 + ANCHO_V, c0 + 1, c0 + ANCHO_V + 1, c0 + ANCHO_V]))
-	var arr: Array = []
-	arr.resize(Mesh.ARRAY_MAX)
-	arr[Mesh.ARRAY_VERTEX] = vs
-	arr[Mesh.ARRAY_NORMAL] = ns
-	arr[Mesh.ARRAY_TEX_UV] = uvs
-	arr[Mesh.ARRAY_COLOR] = cols
-	arr[Mesh.ARRAY_INDEX] = idx
-	var malla := ArrayMesh.new()
-	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	var n: int = 60
+	for i in n:
+		_trz_longitud += _punto_trazo(float(i) / n).distance_to(_punto_trazo(float(i + 1) / n))
 	var sh := Shader.new()
 	sh.code = CODIGO_TRAZO
 	material_trazo = ShaderMaterial.new()
@@ -959,12 +932,18 @@ func _construir_trazo() -> void:
 	material_trazo.set_shader_parameter("cerdas", TRAZO_CERDAS)
 	material_trazo.set_shader_parameter("opacidad", TRAZO_OPACIDAD)
 	material_trazo.set_shader_parameter("vaiven", TRAZO_VAIVEN)
+	material_trazo.set_shader_parameter("centro", TRAZO_CENTRO)
+	material_trazo.set_shader_parameter("r_ini", TRAZO_R_INI)
+	material_trazo.set_shader_parameter("r_fin", TRAZO_R_FIN)
+	material_trazo.set_shader_parameter("ang_ini", deg_to_rad(TRAZO_ANGULO_INI))
+	material_trazo.set_shader_parameter("giro", TRAZO_VUELTAS * TAU)
+	material_trazo.set_shader_parameter("semiancho", TRAZO_SEMIANCHO)
 	var cn: Array = _colores_trazo("")
 	_trz_c_ant = cn.duplicate()
 	_trz_c_nue = cn.duplicate()
 	_trazo = MeshInstance3D.new()
 	_trazo.name = "Trazo"
-	_trazo.mesh = malla
+	_trazo.mesh = esf
 	_trazo.material_override = material_trazo
 	_trazo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_trazo.extra_cull_margin = 1.0
@@ -1744,5 +1723,5 @@ func _animar_nucleo() -> void:
 	var comp := Vector3(1.0 / _cuerpo.scale.x, 1.0 / _cuerpo.scale.y, 1.0 / _cuerpo.scale.z)
 	var r: float = lerpf(RADIO_NUCLEO, RADIO_NUCLEO_GRANDE, _g) * 2.0 * (1.0 + 0.04 * late * (0.4 + 0.6 * _carga) + 0.35 * _destello)
 	_nucleo.scale = Vector3.ONE * r * comp
-	var ini: Vector3 = _punto_trazo(0.0)
+	var ini: Vector3 = _punto_trazo(1.0)
 	_nucleo.position = ini - Vector3(0.0, 0.0, DETRAS_NUCLEO)   # fundido con el arranque grueso de la pincelada, también en el bloque de hielo
