@@ -78,6 +78,13 @@ static func poner_marca(raiz: Node3D, contenido: String, alto: float) -> Node3D:
 	tapon.position = Vector3(0.0, MARCA_RADIO_TAPON * 0.6, 0.0)
 	tapon.name = "tapon"
 	marca.add_child(tapon)
+	if contenido == "resina":
+		# 8/12 (Pablo, 2.ª pasada): la resina rebosa un poco: una masa viscosa pegada al borde que escurre por fuera (cuelga del aro, hijo 0 de la marca)
+		var desborde := ResinaColgante.new()
+		desborde.montar(0.24, 0.0, 0.0, false, false, 0.5)
+		desborde.position = Vector3(MARCA_RADIO_ARO + 0.01, 0.0, 0.0)
+		desborde.name = "desborde"
+		aro.add_child(desborde)
 	raiz.add_child(marca)
 	return marca
 

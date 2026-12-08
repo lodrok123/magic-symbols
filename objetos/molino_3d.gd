@@ -64,8 +64,7 @@ var atasco: bool = false
 var vapor: bool = false
 var hierve_s: float = 0.0               ## s de hervor que le quedan al cuenco (`vapor`)
 var _fundir_s: float = -1.0             ## > 0 mientras la resina se funde
-var _resina: Array = []                 ## pegotes de resina (MeshInstance3D)
-var _mat_resina: ShaderMaterial = null  ## material de sustancia de los pegotes (su `fundido` sube mientras se funden)
+var _resina: Array = []                 ## pegotes de resina (ResinaColgante)
 var _cuenco: Node3D = null
 var _humo: CPUParticles3D = null
 var _brasas: OmniLight3D = null
@@ -144,31 +143,17 @@ func _ready() -> void:
 
 ## Dos pegotes de resina ámbar, uno a cada lado de la rueda, sobre el eje.
 func _montar_resina() -> void:
-	# 8/12 (Pablo): shader común de sustancia (ámbar con burbujas) en vez del naranja plano; `fundido` sube al fundirla.
-	var mat := Sustancias.resina()
-	_mat_resina = mat
+	# 8/12 (Pablo, 2.ª pasada): una sola masa viscosa por lado (unión redondeada al eje, cuello y gota que se forma, cae y vuelve a formarse; ver
+	# `ResinaColgante`). Al fundirse (`poner_fundido`) escurre y deja un charco. Los dos lados van desfasados.
+	var i: int = 0
 	for lado in [-1.0, 1.0]:
-		var bola := MeshInstance3D.new()
-		var sm := SphereMesh.new()
-		sm.radius = 0.22
-		sm.height = 0.36
-		bola.mesh = sm
-		bola.material_override = mat
+		var colg := ResinaColgante.new()
+		colg.montar(maxf(_cy - 0.12, 0.2), 0.12, 0.5 * float(i), true, true)
 		var off: float = lado * Terreno3D.casilla * 0.3
-		bola.position = Vector3(off, _cy, 0.0) if vertical else Vector3(0.0, _cy, off)
-		add_child(bola)
-		_resina.append(bola)
-		# un hilo que cuelga del pegote: la resina gotea al suelo
-		var hilo := MeshInstance3D.new()
-		var cm := CylinderMesh.new()
-		cm.top_radius = 0.05
-		cm.bottom_radius = 0.09
-		cm.height = maxf(_cy - 0.1, 0.2)
-		hilo.mesh = cm
-		hilo.material_override = mat
-		hilo.position = bola.position + Vector3(0.0, -cm.height * 0.5, 0.0)
-		add_child(hilo)
-		_resina.append(hilo)
+		colg.position = Vector3(off, _cy, 0.0) if vertical else Vector3(0.0, _cy, off)
+		add_child(colg)
+		_resina.append(colg)
+		i += 1
 
 
 ## El cuenco de piedra con agua en la casilla de al lado y el caño (cobre) que lleva su vapor a la rueda.
@@ -594,10 +579,9 @@ func _physics_process(delta: float) -> void:
 		if _fundir_s > 0.0:
 			_fundir_s -= delta
 			var k: float = clampf(_fundir_s / T_FUNDIR, 0.0, 1.0)
-			Sustancias.poner_fundido(_mat_resina, 1.0 - k)
 			for r in _resina:
 				if is_instance_valid(r):
-					(r as Node3D).scale = Vector3(k, k * 0.6 + 0.4 * k * k, k)
+					(r as ResinaColgante).poner_fundido(1.0 - k)    # escurre, gotea más y deja un charco; al final se encoge
 			if _fundir_s <= 0.0:
 				atasco = false
 				for r in _resina:

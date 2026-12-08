@@ -1,66 +1,101 @@
 shader_type spatial;
 render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 
-// SUSTANCIA (8/12/2026): shader común para materias viscosas del juego (resina, y más adelante baba, aceite, barro, escombro).
-// Aspecto de ámbar translúcido estilizado, sin transparencia alfa (se simula con color): núcleo oscuro, borde claro por fresnel,
-// burbujas atrapadas y vetas procedurales (ruido 3D en coordenadas de OBJETO, no depende de UVs ni de texturas de packs).
-// Se usa con el helper `Sustancias` (presentacion/elementos/sustancias.gd), que pone los valores de cada sustancia.
+// SUSTANCIA (8/12/2026, 2.ª pasada): shader común para materias viscosas (resina, y más adelante baba, aceite, barro, escombro).
+// Aspecto de MIEL / ámbar dorado, sin transparencia alfa (se simula con color): cuerpo dorado, zonas gruesas más anaranjadas, bordes finos
+// luminosos, reflejos grandes color crema que recorren la curvatura (superficie húmeda) y burbujas SUAVES que se ven por dentro (con paralaje).
+// Todo procedural en coordenadas de objeto: no depende de UVs ni de texturas de packs.
+// Con `colgante` = 1 deforma una malla de `Sustancias.malla_colgante` (gota que se forma, se estira y cae; fundido que escurre hacia abajo).
+// Se usa con `Sustancias` (presentacion/elementos/sustancias.gd) y `ResinaColgante` (presentacion/elementos/resina_colgante.gd).
 
 group_uniforms colores;
-/// Color del cuerpo de la sustancia (resina: #D9772B, el de objetos.tsv).
+/// Color de las zonas GRUESAS (resina: #D9772B, el de objetos.tsv): más anaranjado.
 uniform vec4 color_base : source_color = vec4(0.851, 0.467, 0.169, 1.0);
-/// Color del fondo, hacia donde miras a través de la masa. Rojizo y oscuro.
-uniform vec4 color_nucleo : source_color = vec4(0.45, 0.13, 0.04, 1.0);
-/// Color del borde claro (fresnel). Naranja-miel, nunca amarillo.
-uniform vec4 color_borde : source_color = vec4(1.0, 0.58, 0.24, 1.0);
-/// Color de las burbujas y de sus reflejos.
-uniform vec4 color_burbuja : source_color = vec4(1.0, 0.66, 0.34, 1.0);
-/// Color de la luz interior (emisión). Naranja-rojizo.
-uniform vec4 color_emision : source_color = vec4(1.0, 0.36, 0.06, 1.0);
+/// Color del cuerpo: miel dorada (nunca amarillo limón ni verdoso).
+uniform vec4 color_miel : source_color = vec4(0.97, 0.54, 0.08, 1.0);
+/// Color de los bordes finos: luminoso, dorado cálido.
+uniform vec4 color_borde : source_color = vec4(1.0, 0.70, 0.26, 1.0);
+/// Color de las burbujas interiores.
+uniform vec4 color_burbuja : source_color = vec4(1.0, 0.84, 0.52, 1.0);
+/// Color de los reflejos grandes y puntos de luz: crema.
+uniform vec4 color_crema : source_color = vec4(1.0, 0.93, 0.74, 1.0);
+/// Color de la luz interior (emisión). Naranja.
+uniform vec4 color_emision : source_color = vec4(1.0, 0.45, 0.08, 1.0);
 
 group_uniforms superficie;
-/// Rugosidad: baja = brillo especular claro y duro.
-uniform float rugosidad : hint_range(0.0, 1.0) = 0.12;
-/// Fuerza del brillo especular.
+/// Rugosidad: baja = brillo especular claro y duro (húmedo).
+uniform float rugosidad : hint_range(0.0, 1.0) = 0.1;
+/// Fuerza del brillo especular del motor.
 uniform float especular : hint_range(0.0, 1.0) = 0.9;
-/// Cuánto se aclara el borde por fresnel (0 = nada, 1 = todo el borde al color de borde).
+/// Cuánto se aclara el borde fino (0 = nada, 1.5 = mucho).
 uniform float fuerza_borde : hint_range(0.0, 1.5) = 1.0;
 /// Potencia del fresnel: más alta = borde más fino.
-uniform float potencia_borde : hint_range(0.5, 6.0) = 2.2;
+uniform float potencia_borde : hint_range(0.5, 6.0) = 2.4;
+/// Cuánto vira a naranja el centro grueso (0 = todo miel). Sin marrón.
+uniform float grosor_color : hint_range(0.0, 1.0) = 0.85;
+
+group_uniforms reflejos;
+/// Fuerza de las manchas crema alargadas que recorren la curvatura (0 = sin ellas).
+uniform float fuerza_reflejos : hint_range(0.0, 1.5) = 1.0;
+/// Anchura de la mancha alargada principal (en componente de la normal de vista).
+uniform float ancho_reflejo : hint_range(0.02, 0.4) = 0.11;
+/// Posición lateral de la mancha principal (negativo = izquierda).
+uniform float pos_reflejo : hint_range(-0.9, 0.9) = -0.5;
+/// Fuerza de los puntos de luz pequeños.
+uniform float fuerza_puntos : hint_range(0.0, 1.5) = 1.0;
 
 group_uniforms burbujas;
 /// Celdas de burbujas por unidad de objeto (más = burbujas más pequeñas).
-uniform float escala_burbujas : hint_range(1.0, 60.0) = 12.0;
-/// Cuántas burbujas se ven: 0 = ninguna, 1 = todas las celdas con burbuja.
-uniform float densidad_burbujas : hint_range(0.0, 1.0) = 0.65;
-/// Escala de las vetas (ruido grande que oscurece / aclara la masa).
-uniform float escala_vetas : hint_range(0.5, 20.0) = 4.5;
-/// Intensidad de las vetas.
-uniform float fuerza_vetas : hint_range(0.0, 1.0) = 0.45;
+uniform float escala_burbujas : hint_range(1.0, 60.0) = 10.0;
+/// Cuántas burbujas se ven (0 = ninguna).
+uniform float densidad_burbujas : hint_range(0.0, 1.0) = 0.5;
+/// Profundidad de la capa de burbujas más cercana (unidades de objeto): el paralaje las mete hacia dentro.
+uniform float profundidad_burbujas : hint_range(0.0, 0.3) = 0.05;
+/// Escala de las vetas suaves del color.
+uniform float escala_vetas : hint_range(0.5, 20.0) = 4.0;
+/// Intensidad de las vetas de color.
+uniform float fuerza_vetas : hint_range(0.0, 1.0) = 0.3;
 /// Velocidad de la ondulación lenta de burbujas y vetas.
-uniform float velocidad : hint_range(0.0, 2.0) = 0.25;
+uniform float velocidad : hint_range(0.0, 2.0) = 0.2;
 
 group_uniforms luz_interior;
-/// Emisión débil constante (para que se lea translúcido aun en sombra).
-uniform float emision_base : hint_range(0.0, 2.0) = 0.12;
-/// Emisión extra al fundirse con el fuego (se ilumina por dentro).
+/// Emisión débil constante (se lee translúcido aun en sombra).
+uniform float emision_base : hint_range(0.0, 2.0) = 0.16;
+/// Emisión extra al fundirse con el fuego.
 uniform float emision_fundido : hint_range(0.0, 6.0) = 2.4;
 
-group_uniforms fundido;
-/// 0 = sólida, 1 = fundida por el fuego: brilla por dentro y la superficie se mueve.
+group_uniforms fundido_params;
+/// 0 = sólida, 1 = fundida por el fuego: brilla por dentro, ondula y (si es colgante) escurre hacia abajo.
 uniform float fundido : hint_range(0.0, 1.0) = 0.0;
 /// Cuánto ondula la superficie al fundirse (unidades de objeto).
-uniform float ondulacion : hint_range(0.0, 0.1) = 0.02;
+uniform float ondulacion : hint_range(0.0, 0.1) = 0.012;
+
+group_uniforms colgante_params;
+/// 1 = esta malla es un colgante (`Sustancias.malla_colgante`) y se deforma con `ciclo`; 0 = malla cualquiera, sin deformar.
+uniform float colgante : hint_range(0.0, 1.0) = 0.0;
+/// Fase del goteo, 0..1 (la pone `ResinaColgante`): 0..0.8 la gota crece y el cuello se adelgaza; 0.8..0.92 la gota se suelta y el hilo se recoge.
+uniform float ciclo : hint_range(0.0, 1.0) = 0.0;
+/// Cuánto sube el extremo cuando la gota está recogida (unidades de objeto).
+uniform float estiramiento : hint_range(0.0, 0.4) = 0.12;
+/// Cuánto se adelgaza el cuello al llenarse la gota (0 = nada, 1 = hilo).
+uniform float grosor_cuello : hint_range(0.0, 0.9) = 0.5;
+/// Cuánto más pequeña es la gota recién formada (0 = igual, 0.6 = 40 % del tamaño).
+uniform float crecimiento_gota : hint_range(0.0, 0.8) = 0.5;
+/// Cuánto baja la gota al fundirse del todo (unidades de objeto): la distancia punta-suelo (la pone `ResinaColgante`).
+uniform float bajada_fundido : hint_range(0.0, 0.5) = 0.14;
+/// y local del centro de la gota (la pone `ResinaColgante`).
+uniform float y_gota = -0.6;
 
 varying vec3 pos_obj;
+varying vec3 vista_obj;
 
 vec3 hash3(vec3 p) {
 	p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
 	return fract(sin(p) * 43758.5453123);
 }
 
-// Voronoi 3D: x = distancia a la burbuja más cercana, y = su radio relativo aleatorio, z = su azar de presencia.
-vec3 burbujas_voronoi(vec3 p, float t) {
+// Voronoi 3D: x = distancia al centro más cercano, y = radio aleatorio, z = azar de presencia.
+vec3 voronoi(vec3 p, float t) {
 	vec3 ip = floor(p);
 	vec3 fp = fract(p);
 	float mejor = 9.0;
@@ -71,7 +106,6 @@ vec3 burbujas_voronoi(vec3 p, float t) {
 			for (int i = -1; i <= 1; i++) {
 				vec3 g = vec3(float(i), float(j), float(k));
 				vec3 h = hash3(ip + g);
-				// el centro de cada burbuja deriva despacio
 				vec3 c = g + 0.5 + 0.35 * sin(t + 6.2831 * h);
 				float d = length(c - fp);
 				if (d < mejor) {
@@ -94,54 +128,88 @@ float ruido_valor(vec3 p) {
 	return mix(a, b, f.z);
 }
 
+// Una burbuja interior SUAVE (sin contorno): 1 en el centro, 0 en el borde.
+float burbuja(vec3 q, float densidad, float t) {
+	vec3 b = voronoi(q, t);
+	float r = mix(0.2, 0.42, b.y * b.y);
+	float hay = step(b.z, densidad);
+	return (1.0 - smoothstep(r * 0.2, r, b.x)) * hay;
+}
+
 void vertex() {
 	pos_obj = VERTEX;
-	if (fundido > 0.0) {
-		// la superficie se mueve al fundirse
+	vec3 cam_obj = (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[3].xyz, 1.0)).xyz;
+	vista_obj = cam_obj - VERTEX;
+	float f = fundido;
+	if (colgante > 0.5) {
+		float wn = COLOR.r;   // peso del cuello
+		float wb = COLOR.g;   // peso de la gota
+		float u = COLOR.b;    // 0 arriba .. 1 punta
+		float wt = COLOR.a;   // peso de la masa de arriba (la unión al eje)
+		float g = clamp(ciclo / 0.8, 0.0, 1.0);
+		float s = smoothstep(0.0, 1.0, clamp((ciclo - 0.8) / 0.12, 0.0, 1.0));
+		float c = g * (1.0 - s);   // cuánto está llena la gota
+		float rg = mix(1.0 - crecimiento_gota, 1.0, c) * (1.0 + 1.3 * f);   // tamaño de la gota
+		// la gota se encoge (también en vertical) alrededor de su centro
+		VERTEX.y = mix(VERTEX.y, y_gota + (VERTEX.y - y_gota) * rg, wb);
+		float rad = mix(1.0, rg, wb);
+		rad *= 1.0 - grosor_cuello * c * wn;                 // el cuello se adelgaza
+		rad *= 1.0 - 0.6 * f * wt;                           // fundido: la unión se vacía...
+		rad *= 1.0 + 1.2 * f * wn * (1.0 - 0.5 * c);         // ...y la masa baja por el cuello
+		VERTEX.xz *= rad;
+		VERTEX.y += (1.0 - c) * estiramiento * u;            // recogida = el extremo sube
+		VERTEX.y -= bajada_fundido * f * wb;                 // fundido: la gota baja hasta el suelo
+	}
+	if (f > 0.0) {
 		float o = sin(VERTEX.x * 23.0 + TIME * 3.1) * sin(VERTEX.y * 19.0 - TIME * 2.3) * sin(VERTEX.z * 21.0 + TIME * 2.7);
-		VERTEX += NORMAL * o * ondulacion * fundido;
+		VERTEX += NORMAL * o * ondulacion * f;
 	}
 }
 
 void fragment() {
 	float t = TIME * velocidad;
-	// ondulación lenta del dominio del ruido: más viva al fundirse
-	vec3 q = pos_obj + 0.03 * vec3(sin(pos_obj.y * 9.0 + t * 2.0), sin(pos_obj.z * 9.0 + t * 1.7), sin(pos_obj.x * 9.0 + t * 2.3)) * (1.0 + 2.0 * fundido);
+	vec3 vo = normalize(vista_obj);
+	vec3 n = normalize(NORMAL);
+	float f = fundido;
 
-	// vetas: ruido grande en dos octavas
-	float v = ruido_valor(q * escala_vetas + vec3(0.0, t * 0.5, 0.0)) * 0.65 + ruido_valor(q * escala_vetas * 2.3 - vec3(t * 0.3)) * 0.35;
-	float veta = smoothstep(0.35, 0.8, v);
+	// vetas suaves de color
+	vec3 q = pos_obj + 0.02 * vec3(sin(pos_obj.y * 9.0 + t * 2.0), sin(pos_obj.z * 9.0 + t * 1.7), sin(pos_obj.x * 9.0 + t * 2.3)) * (1.0 + 2.0 * f);
+	float v = ruido_valor(q * escala_vetas + vec3(0.0, t * 0.5, 0.0));
 
-	// burbujas atrapadas
-	vec3 b = burbujas_voronoi(q * escala_burbujas, t);
-	float r = mix(0.1, 0.3, b.y * b.y);
-	float hay = step(b.z, densidad_burbujas);
-	float cuerpo = (1.0 - smoothstep(r * 0.8, r, b.x)) * hay;
-	float anillo = smoothstep(r * 0.55, r, b.x) * (1.0 - smoothstep(r, r * 1.35, b.x)) * hay;
-	// el centro de la burbuja es un punto de luz
-	float brillo = (1.0 - smoothstep(0.0, r * 0.35, b.x)) * hay;
+	float hondo = clamp(dot(n, normalize(VIEW)), 0.0, 1.0);
+	float fres = pow(1.0 - hondo, potencia_borde);
 
-	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), potencia_borde);
+	// cuerpo: miel dorada; más grueso (centro, vetas) = más anaranjado
+	float grueso = clamp(hondo * 0.95 + (v - 0.5) * fuerza_vetas * 1.2, 0.0, 1.0) * grosor_color;
+	vec3 col = mix(color_miel.rgb, color_base.rgb, grueso);
 
-	// masa: del núcleo oscuro al color base, con las vetas
-	// profundidad: cuanto más de frente se mira, más hondo (más oscuro) se ve el interior
-	float hondo = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
-	vec3 masa = mix(color_base.rgb, color_nucleo.rgb, hondo * 0.75);
-	masa = mix(masa, color_nucleo.rgb * 0.8, (1.0 - veta) * fuerza_vetas * 0.7);
-	masa = mix(masa, color_base.rgb * 1.15, veta * fuerza_vetas * 0.35 * (1.0 - hondo * 0.5));
-	// las burbujas dejan ver un interior más claro y un anillo más oscuro (borde de la burbuja)
-	masa = mix(masa, color_burbuja.rgb * 0.65, cuerpo * 0.4);
-	masa = mix(masa, color_nucleo.rgb * 0.45, anillo * 0.7);
-	masa = mix(masa, color_burbuja.rgb, brillo * 0.5);
-	// borde claro por fresnel
-	vec3 col = mix(masa, color_borde.rgb, clamp(fres * fuerza_borde, 0.0, 1.0));
+	// burbujas interiores: dos capas metidas hacia dentro según la vista (paralaje); sin contorno oscuro
+	vec3 p1 = (pos_obj - vo * profundidad_burbujas) * escala_burbujas;
+	vec3 p2 = (pos_obj - vo * profundidad_burbujas * 2.6 + vec3(3.7, 1.3, 8.1)) * escala_burbujas * 0.7;
+	float b1 = burbuja(p1, densidad_burbujas, t);
+	float b2 = burbuja(p2, densidad_burbujas, t * 0.8) * 0.65;
+	float bb = clamp(b1 + b2, 0.0, 1.0);
+	col = mix(col, color_burbuja.rgb, bb * 0.85);
+	col = mix(col, color_crema.rgb, bb * bb * 0.4);
 
-	ALBEDO = col;
-	ROUGHNESS = clamp(rugosidad + cuerpo * 0.04, 0.0, 1.0);
+	// borde fino luminoso
+	col = mix(col, color_borde.rgb, clamp(fres * fuerza_borde, 0.0, 1.0));
+
+	// reflejos falsos en espacio de vista: una mancha alargada que sigue la curvatura, una media luna abajo y puntos
+	float b_alta = 1.0 - smoothstep(ancho_reflejo * 0.35, ancho_reflejo, abs(n.x - pos_reflejo));
+	float mancha = b_alta * smoothstep(0.1, 0.5, n.z) * smoothstep(-0.55, 0.0, n.y) * (0.8 + 0.2 * sin(pos_obj.y * 7.0 + 1.0));
+	float b_baja = 1.0 - smoothstep(ancho_reflejo * 0.25, ancho_reflejo * 0.7, abs(n.x + pos_reflejo * 0.9));
+	float luna = b_baja * smoothstep(0.1, 0.5, n.z) * smoothstep(0.1, -0.35, n.y) * 0.5;
+	float punto1 = smoothstep(0.972, 0.99, dot(n, normalize(vec3(-0.30, 0.60, 0.74))));
+	float punto2 = smoothstep(0.985, 0.996, dot(n, normalize(vec3(0.42, -0.45, 0.78)))) * 0.8;
+	float hl = clamp((mancha + luna) * fuerza_reflejos + (punto1 + punto2) * fuerza_puntos, 0.0, 1.0);
+
+	ALBEDO = mix(col, color_crema.rgb, hl * 0.85);
+	ROUGHNESS = rugosidad;
 	SPECULAR = especular;
 	METALLIC = 0.0;
-	// luz interior: más fuerte en el centro de la masa (menos fresnel) y en las burbujas; el fundido la sube
-	float interior = (1.0 - fres * 0.6) * (0.6 + 0.4 * veta + 0.5 * cuerpo);
-	float e = emision_base + emision_fundido * fundido * (0.8 + 0.4 * sin(TIME * 4.0 + pos_obj.y * 12.0));
-	EMISSION = color_emision.rgb * e * interior;
+	// luz interior: más fuerte donde es fino/claro y en las burbujas; el fundido la sube y la hace latir
+	float interior = (0.7 + 0.5 * fres + 0.4 * bb);
+	float e = emision_base + emision_fundido * f * (0.8 + 0.4 * sin(TIME * 4.0 + pos_obj.y * 12.0));
+	EMISSION = color_emision.rgb * e * interior + color_crema.rgb * hl * 0.35;
 }

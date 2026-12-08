@@ -21,6 +21,7 @@ var resultado: Dictionary = {}       ## lo que devolvió `Lanzables.aplicar` (lo
 var aterrizado: bool = false
 var _t: float = 0.0
 var _dura: float = 0.5
+var _gota_resina: MeshInstance3D = null   ## la bola de la bomba de resina (gota con la punta hacia atrás)
 
 
 func _ready() -> void:
@@ -45,6 +46,11 @@ func _ready() -> void:
 	var mi := MeshInstance3D.new()
 	mi.name = "bola"
 	mi.mesh = esfera
+	if objeto == "bomba_resina":
+		# 8/12 (Pablo, 2.ª pasada): la resina en vuelo es una gota con la punta atrás, no una esfera perfecta
+		mi.mesh = Sustancias.malla_gota(RADIO_BOLA, RADIO_BOLA * 1.7)
+		mi.material_override = esfera.material
+		_gota_resina = mi
 	add_child(mi)
 
 
@@ -55,6 +61,8 @@ func _process(delta: float) -> void:
 	var u: float = clampf(_t / _dura, 0.0, 1.0)
 	var p: Vector3 = desde.lerp(hasta, u)
 	p.y += 4.0 * Lanzables.ALTO_ARCO * u * (1.0 - u)
+	if _gota_resina != null and (p - position).length() > 0.0001:
+		_gota_resina.global_transform.basis = Basis(Quaternion(Vector3.UP, (position - p).normalized()))    # la punta de la lágrima queda atrás
 	position = p
 	if u >= 1.0:
 		aterrizar()
