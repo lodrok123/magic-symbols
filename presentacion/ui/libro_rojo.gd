@@ -104,6 +104,16 @@ const RUBI: Color = Color(0.70, 0.08, 0.12)
 const SELECCION: Color = Color(0.70, 0.08, 0.12, 0.85)
 const RECHAZO: Color = Color(0.55, 0.45, 0.40, 0.9)
 
+## MODO GRABACIÓN de muestras de gestos (8/12/2026, Pablo: «con el libro verde no puedo grabar»). Como la tecla G del libro de siempre (`Spellbook`):
+## con el libro ABIERTO, G enciende/apaga la grabación; ← / → recorren `GestureLibrary.RECORDABLE` (con vuelta); lo que se dibuja NO se reconoce ni se escribe en la página:
+## al cerrarse el gesto (PAUSA_GESTO) se guarda como muestra del gesto elegido (`GestureRecognizer.normalize` de los trazos CRUDOS, sin rectificar, como el libro de siempre);
+## Retroceso borra la última muestra del gesto elegido y Supr dos veces seguidas las borra todas. Mientras se graba, 1/2/3 NO pasan página (no hacen nada: así un dedo
+## despistado no cambia la página). Al cerrar el libro la grabación se apaga. Solo existe jugando desde el repo (`OS.has_feature("editor")`): en un build exportado no se
+## puede escribir en res://. Pablo puede apagarlo del todo con `GRABACION_ACTIVA = false`.
+const GRABACION_ACTIVA: bool = true
+const TECLA_GRABAR: Key = KEY_G
+const TINTA_GRABANDO: Color = Color(0.78, 0.28, 0.10)       ## el RECORD_INK del libro de siempre: el trazo grabado se ve distinto del de escribir
+
 ## Estilo del libro: "rojo" (el del lab) o "verde" (los niveles de demo). Cambia la lámina y los colores de acento (selección, guías, ✓).
 var estilo: String = "rojo":
 	set(v):
@@ -131,6 +141,11 @@ var aviso: String = ""
 var practica: String = ""                      ## símbolo elegido en el catálogo para practicar ("" = ninguno)
 var practica_es_elemento: bool = false
 
+var grabando: bool = false                     ## modo grabación de muestras (ver TECLA_GRABAR)
+var _grab_indice: int = -1                     ## posición en GestureLibrary.RECORDABLE del gesto que se graba (-1 = aún sin elegir: al encender, el primer glifo de la demo, «flecha»; después se recuerda)
+var _grab_borrar_armado: bool = false          ## Supr pulsado una vez: la segunda borra todas las muestras
+var biblioteca: GestureLibrary = null          ## null = la compartida de siempre; las pruebas ponen una propia
+var guardar_en_disco: bool = true              ## false = no escribe `gesture_library.tres` (las pruebas)
 var _trazos: Array = []                        ## [PackedVector2Array] del gesto en curso (pantalla)
 var _trazo: PackedVector2Array = PackedVector2Array()
 var _dibujando: bool = false
@@ -202,6 +217,8 @@ func cerrar(lanzar: bool = false) -> void:
 	var lz: Grimorio = caster() if lanzar and en_juego() else null
 	abierto = false
 	visible = false
+	grabando = false                 # cerrar el libro apaga la grabación
+	_grab_borrar_armado = false
 	_trazos.clear()
 	_trazo = PackedVector2Array()
 	_dibujando = false
@@ -235,7 +252,12 @@ func _input(ev: InputEvent) -> void:
 		elif abierto and k == KEY_ESCAPE:
 			cerrar()
 			get_viewport().set_input_as_handled()
-		elif abierto and not _dibujando:
+		elif abierto and not _dibujando and not catalogo_abierto and k == TECLA_GRABAR and grabacion_disponible():
+			_alternar_grabacion()
+			get_viewport().set_input_as_handled()
+		elif abierto and grabando and not _dibujando and _tecla_de_grabacion(ev, k):
+			get_viewport().set_input_as_handled()
+		elif abierto and not _dibujando and not grabando:
 			# 6/12/2026 (Pablo: «con el libro nuevo, el verde, han dejado de funcionar las páginas 1/2/3»): con el libro ABIERTO, 1/2/3 pasan página, como en el
 			# libro de siempre (`Spellbook`: «fuera lanza la página 2, dentro te lleva a ella»). Antes solo se podía cambiar con la pestaña del lateral.
 			for i in range(3):
@@ -244,6 +266,114 @@ func _input(ev: InputEvent) -> void:
 						Sfx.play_ui("pagina")
 					get_viewport().set_input_as_handled()
 					break
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  Grabación de muestras (ver TECLA_GRABAR)
+# ---------------------------------------------------------------------------------------------------------------------
+
+## Solo jugando desde el repo y con el interruptor puesto.
+static func grabacion_disponible() -> bool:
+	return GRABACION_ACTIVA and OS.has_feature("editor")
+
+
+func _biblioteca() -> GestureLibrary:
+	return biblioteca if biblioteca != null else GestureLibrary.get_shared()
+
+
+## El gesto que se graba ahora.
+func grab_gesto() -> String:
+	if _grab_indice < 0:
+		return ""
+	return GestureLibrary.RECORDABLE[_grab_indice]
+
+
+func _alternar_grabacion() -> void:
+	grabando = not grabando
+	_grab_borrar_armado = false
+	_trazos.clear()
+	_trazo = PackedVector2Array()
+	_cuenta = 0.0
+	_trazo_rechazado = false
+	aviso = ""
+	if grabando and _grab_indice < 0:
+		# Primer glifo del universo de la demo que se pueda grabar: es lo que Pablo necesita grabar con este libro. Después se recuerda el último elegido.
+		_grab_indice = 0
+		for g in UNIVERSO_DEMO_GLIFOS:
+			var i: int = GestureLibrary.RECORDABLE.find(String(g))
+			if i >= 0:
+				_grab_indice = i
+				break
+	print("Modo grabación (libro verde): ", "ON" if grabando else "OFF")
+	queue_redraw()
+
+
+## Teclas del modo grabación. Devuelve true si la tecla es suya (se consume, también 1/2/3, que mientras se graba no pasan página).
+func _tecla_de_grabacion(ev: InputEvent, k: Key) -> bool:
+	if k == KEY_LEFT or k == KEY_RIGHT:
+		_grab_indice = posmod(_grab_indice + (1 if k == KEY_RIGHT else -1), GestureLibrary.RECORDABLE.size())
+		_grab_borrar_armado = false
+		aviso = ""
+		queue_redraw()
+		return true
+	if k == KEY_BACKSPACE:
+		_grab_borrar(false)
+		return true
+	if k == KEY_DELETE:
+		_grab_borrar(true)
+		return true
+	for i in range(3):
+		if InputMap.has_action("pagina_%d" % (i + 1)) and ev.is_action("pagina_%d" % (i + 1)):
+			return true
+	return false
+
+
+## Como `Spellbook._erase`: Retroceso quita la última muestra; Supr, dos veces seguidas, todas.
+func _grab_borrar(todas: bool) -> void:
+	var nombre: String = grab_gesto()
+	var bib: GestureLibrary = _biblioteca()
+	if not todas:
+		bib.remove_last_sample(nombre)
+		_grab_borrar_armado = false
+		aviso = "Borrada la última muestra: quedan %d" % bib.sample_count(nombre)
+		print("Borrada la última muestra de '", nombre, "': quedan ", bib.sample_count(nombre))
+	elif _grab_borrar_armado:
+		bib.clear_gesture(nombre)
+		_grab_borrar_armado = false
+		aviso = "Borradas TODAS las muestras de «%s»" % nombre
+		print("Borradas TODAS las muestras de '", nombre, "'")
+	else:
+		_grab_borrar_armado = true
+		aviso = "Pulsa Supr otra vez para borrar todas las muestras"
+		print("Pulsa SUPR otra vez para borrar todas las muestras de '", nombre, "'")
+		queue_redraw()
+		return
+	if guardar_en_disco:
+		bib.save()
+	queue_redraw()
+
+
+## Guarda `crudos` (trazos de pantalla, sin rectificar) como muestra del gesto elegido, igual que `Spellbook._record_sample`. Devuelve true si se guardó.
+func _grabar_muestra(crudos: Array) -> bool:
+	_cuenta = 0.0
+	var normalizado: PackedVector2Array = GestureRecognizer.normalize(crudos)
+	_trazos.clear()
+	_trazo = PackedVector2Array()
+	if normalizado.is_empty():
+		aviso = "Gesto inválido, no se guarda"
+		print("Gesto inválido, no se guarda.")
+		return false
+	var nombre: String = grab_gesto()
+	var bib: GestureLibrary = _biblioteca()
+	bib.add_sample(nombre, normalizado, crudos.size())
+	if guardar_en_disco:
+		bib.save()
+	_grab_borrar_armado = false
+	aviso = "Guardada muestra %d de «%s»" % [bib.sample_count(nombre), nombre]
+	print("Guardada muestra de '", nombre, "': ", bib.sample_count(nombre), " en total")
+	PlayLog.event("libro_rojo_muestra", {"gesto": nombre, "total": bib.sample_count(nombre), "trazos": crudos.size()})
+	queue_redraw()
+	return true
 
 
 ## Pone el libro en la página `i` (0-2) si la jugadora ya la tiene. Lo usan la pestaña del lateral y las teclas 1/2/3. Devuelve false si no se puede.
@@ -637,6 +767,8 @@ func preparar_trazos(trazos: Array) -> Array:
 func cerrar_gesto(trazos: Array = []) -> bool:
 	var c: Grimorio = caster()
 	var crudos: Array = trazos if not trazos.is_empty() else _trazos.duplicate()
+	if grabando:
+		return _grabar_muestra(crudos) if not crudos.is_empty() else false     # grabando no se reconoce ni se escribe: se guarda como muestra
 	_cuenta = 0.0
 	if c == null or crudos.is_empty() or familia_esperada() == "":
 		return false
@@ -1084,7 +1216,7 @@ func _gui_input(ev: InputEvent) -> void:
 				accept_event()
 				return
 			var z: Dictionary = zona_trazado()
-			if not catalogo_abierto and familia_esperada() != "" and mb.position.distance_to(z["centro"]) <= float(z["radio"]):
+			if not catalogo_abierto and (familia_esperada() != "" or grabando) and mb.position.distance_to(z["centro"]) <= float(z["radio"]):
 				if _trazo_rechazado:
 					_trazos.clear()                  # empezar a dibujar tras un rechazo: se corrige desde cero
 					_trazo_rechazado = false
@@ -1402,11 +1534,16 @@ func _dibujar_trazado() -> void:
 	draw_line(cz - Vector2(0.0, rz), cz + Vector2(0.0, rz), Color(TINTA_GUIA, 0.10), 1.0)
 	var fam: String = familia_esperada()
 	var titulo: String = texto_destino() if fam == "" else "%s · dibuja un %s" % [texto_destino(), fam]
-	_texto(Vector2(l.get_center().x, l.position.y + 40.0), titulo, 18, TINTA, true, l.size.x - 40.0)
+	if grabando:
+		_dibujar_cartel_grabacion(l)
+	else:
+		_texto(Vector2(l.get_center().x, l.position.y + 40.0), titulo, 18, TINTA, true, l.size.x - 40.0)
 	# AYUDA AL DIBUJO: el gesto de práctica (del catálogo), animado; si no, el del símbolo que ya hay en el destino, tenue.
 	var guia: String = ""
 	var guia_elem: bool = false
-	if practica != "":
+	if grabando:
+		pass                                    # grabando no hay guía: se graba como sale de la mano
+	elif practica != "":
 		guia = practica
 		guia_elem = practica_es_elemento
 	else:
@@ -1425,7 +1562,7 @@ func _dibujar_trazado() -> void:
 				TrazosRectos.dibujar_guia(self, texto_g, caja, Color(TINTA, 0.10), 2.0)
 	# La chuleta MÍNIMA: solo los últimos símbolos de la familia esperada que se han escrito o practicado (la referencia completa está en la hoja de catálogo).
 	# (5.ª vuelta: la chuleta va en las notas del personaje, fuera del libro; la zona de trazado queda limpia.)
-	var col: Color = RECHAZO if _trazo_rechazado else TINTA
+	var col: Color = TINTA_GRABANDO if grabando else (RECHAZO if _trazo_rechazado else TINTA)
 	var grosor: float = 3.0
 	if _trazo_rechazado and _t_rechazo >= 0.0:
 		# 7/12 (gamefeel tanda 2, 3.3): el trazo rechazado nace rojo y algo más grueso y se apaga hasta su color tachado.
@@ -1436,7 +1573,7 @@ func _dibujar_trazado() -> void:
 		if (t as PackedVector2Array).size() >= 2:
 			draw_polyline(t, col, grosor, true)
 	if _trazo.size() >= 2:
-		draw_polyline(_trazo, TINTA, 3.0, true)
+		draw_polyline(_trazo, TINTA_GRABANDO if grabando else TINTA, 3.0, true)
 	# 7/12 (gamefeel tanda 2, 3.3): la espera de PAUSA_GESTO antes de reconocer se ve: un aro fino que se cierra en la punta del último trazo.
 	if ESPERA_VISIBLE and _cuenta > 0.0 and not _dibujando and not _trazo_rechazado and not _trazos.is_empty():
 		var ult: PackedVector2Array = _trazos[_trazos.size() - 1]
@@ -1449,6 +1586,16 @@ func _dibujar_trazado() -> void:
 		_texto(Vector2(l.get_center().x, y_aviso), aviso, 16, RUBI, true, l.size.x - 40.0)
 	elif _cuenta > 0.0 and not _trazos.is_empty():
 		_texto(Vector2(l.get_center().x, y_aviso), "…", 18)
+
+
+## El cartel del modo grabación en la página izquierda: qué gesto se graba, cuántas muestras lleva y las teclas.
+func _dibujar_cartel_grabacion(l: Rect2) -> void:
+	var nombre: String = grab_gesto()
+	var runa: String = String((GestureLibrary.BIBLIA.get(nombre, {}) as Dictionary).get("futhark", ""))
+	var n: int = _biblioteca().sample_count(nombre)
+	var x: float = l.get_center().x
+	_texto(Vector2(x, l.position.y + 36.0), "GRABANDO %s %s — %d %s" % [runa, nombre, n, "muestra" if n == 1 else "muestras"], 18, TINTA_GRABANDO, true, l.size.x - 40.0)
+	_texto(Vector2(x, l.position.y + 58.0), "← → cambia · Retroceso borra la última · Supr×2 borra todas · G sale", 13, Color(TINTA_GRABANDO, 0.9), true, l.size.x - 40.0)
 
 
 func _simbolo_actual_de(d: String) -> String:
