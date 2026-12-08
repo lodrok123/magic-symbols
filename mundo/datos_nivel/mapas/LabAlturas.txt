@@ -1,0 +1,22 @@
+##################
+#................#
+#................#
+#................#
+#................#
+#................#
+#................#
+#................#
+#..cccc....~~~~..#
+#..cccc....~~~~..#
+#................#
+#.......S........#
+#................#
+##################
+; LABORATORIO DE ALTURAS (8/12/2026). Pablo: «haz un concepto de alturas: 0 la normal, -1 un pozo o caída, +1 y +2 alturas operables;
+; revisa que las texturas se comportan bien y no quedan como papel pintado». Ver docs/CONCEPTO_ALTURAS_2026-12-08.md.
+; Las alturas NO van en letras: las fija herramientas/captura_alturas.gd con Terreno3D.fijar_altura y las dibuja con TerraFina3D._montar_terrazas
+; (el mismo código que Terra Fina), con los materiales de la maqueta del estilo que toque.
+;   · +2: x 2-15, y 1-3 (2,07 u sobre el suelo).
+;   · +1: x 2-8, y 4-5 (escalón 0 → +1 → +2 al oeste). Al este, x 10-15, el suelo 0 da directamente a la pared de +2.
+;   · −1: cauce seco «c» (foso de 0,94 u, cauce hondo) en x 3-6, y 8-9; al lado, agua «~» en x 11-14, y 8-9.
+; # pared · . suelo · c foso · ~ agua · S inicio
