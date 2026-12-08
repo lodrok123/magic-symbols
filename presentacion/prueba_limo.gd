@@ -36,6 +36,13 @@ func _ready() -> void:
 	add_child(principal)
 	principal.position = Vector3(0.0, 0.0, 1.6)
 	limos.append(principal)
+	# Segunda fila (limo de tinta viva, 8/12): la silueta de los elementos que no salen en la primera fila. Índices 8 en adelante.
+	for ex in [["tierra", -4.0], ["hielo", -2.6], ["rayo", -1.2], ["viento", 0.2]]:
+		var lx := LimoVisual3D.new()
+		add_child(lx)
+		lx.position = Vector3(ex[1], 0.0, -3.4)
+		lx.cargar(ex[0])
+		limos.append(lx)
 	_interfaz()
 
 

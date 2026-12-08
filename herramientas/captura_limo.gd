@@ -67,6 +67,32 @@ func _initialize() -> void:
 	_e.enfocar(p.global_position + Vector3(0, 0.3, 0), 4.2, 60.0)
 	await process_frame
 	await _foto("dividir")
+	# Tercera pasada: la silueta de cada elemento de cerca (segunda fila de PruebaLimo: tierra, hielo, rayo, viento).
+	for par in [["tierra", 8], ["hielo", 9], ["rayo", 10], ["viento", 11]]:
+		_e.enfocar(l[par[1]].global_position + Vector3(0, 0.3, 0), 1.5, 60.0)
+		await _esperar(0.3)
+		await _foto("cerca_" + par[0] + "_forma")
+	# Perfil y tres cuartos (neutro, fuego y agua) para ver la punta posterior.
+	for vista in [["perfil", Vector3(-1.0, -0.25, 0.0)], ["tres_cuartos", Vector3(-0.7, -0.35, -0.6)]]:
+		for quien in [["", l[0]], ["_fuego", l[1]], ["_agua", l[2]]]:
+			var dir: Vector3 = (vista[1] as Vector3).normalized()
+			var foco: Vector3 = (quien[1] as Node3D).global_position + Vector3(0, 0.3, 0)
+			_e.camara.size = 1.6
+			_e.camara.transform = Transform3D(Basis.looking_at(dir, Vector3.UP), foco - dir * 40.0)
+			await _esperar(0.3)
+			await _foto(String(vista[0]) + String(quien[0]))
+	# Salto con la tinta rezagada: en el aire y justo al aterrizar (neutro, cámara del juego cerrada).
+	var sj := LimoVisual3D.new()
+	_e.add_child(sj)
+	sj.position = Vector3(-1.5, 0.0, 3.2)
+	await _esperar(0.4)
+	_e.enfocar(sj.global_position + Vector3(1.1, 0.7, 0), 3.0, 60.0)
+	sj.saltar(Vector3.RIGHT)
+	await _esperar(0.18 + 0.5 * 0.5)
+	await _foto("salto_aire")
+	await _esperar(0.5 * 0.5 + 0.03)
+	await _foto("salto_aterriza")
+	await _esperar(1.5)
 	# Segunda pasada: fundido a medias (neutro → fuego) y grandes de agua y tierra.
 	var fu := LimoVisual3D.new()
 	_e.add_child(fu)
