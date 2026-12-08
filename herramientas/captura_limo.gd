@@ -27,6 +27,15 @@ func _initialize() -> void:
 	_e.enfocar(l[1].global_position + Vector3(0, 0.3, 0), 1.5, 82.0)
 	await _esperar(0.2)
 	await _foto("cerca_fuego")
+	_e.enfocar(l[2].global_position + Vector3(0, 0.3, 0), 1.5, 82.0)    # limo de tinta viva (8/12): agua y tierra también de cerca
+	await _esperar(0.2)
+	await _foto("cerca_agua")
+	var pt: LimoVisual3D = _e.principal
+	pt.cargar("tierra")
+	_e.enfocar(pt.global_position + Vector3(0, 0.3, 0), 1.5, 82.0)
+	await _esperar(0.7)
+	await _foto("cerca_tierra")
+	pt.cargar("")
 	_e.enfocar(l[4].global_position + Vector3(0, 0.3, 0), 1.5, 82.0)
 	await _esperar(0.2)
 	await _foto("congelado")
