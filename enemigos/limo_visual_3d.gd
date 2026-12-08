@@ -31,7 +31,7 @@ const T_CRECER: float = 0.7
 const ALTO: float = 0.6                          ## alto total en reposo (u)
 const ANCHO: float = 1.0
 const PROFUNDO: float = 0.9
-const ESCALA_CUERPO: Vector3 = Vector3(ANCHO, 0.72, PROFUNDO)   ## sobre una esfera de radio 0,5: 1,0 × 0,72 × 0,9 con la base recortada (≈0,6 de alto)
+const ESCALA_CUERPO: Vector3 = Vector3(1.06, 0.62, 0.94)   ## sobre una esfera de radio 0,5: 1,0 × 0,72 × 0,9 con la base recortada (≈0,6 de alto)
 const PLANO_BASE: float = -0.34                  ## y local (esfera de radio 0,5) donde se aplasta la base
 const CASILLA: float = 2.3
 const ALTO_SALTO: float = 0.9
@@ -86,6 +86,132 @@ const TRAZO_AMORTIGUA: float = 7.0               ## amortiguación del muelle (m
 const TRAZO_RESPIRA: float = 0.8                 ## 0..1: cuánto se contrae y se abre la cinta en reposo (como si se dibujara)
 const TRAZO_T_RESPIRA: float = 5.0               ## s que dura un ciclo de respiración del trazo
 ## SILUETA (vertex de la gelatina): lóbulos en la base y punta posterior curvada. Cada elemento mezcla su propio juego de parámetros.
+const PUNTA_ANILLOS: int = 44                    ## anillos del tubo de la punta (a lo largo)
+const PUNTA_LADOS: int = 12                      ## lados del tubo (la sección pentagonal del hielo sale de aquí)
+const PUNTA_ALFA_CENTRO: float = 0.55               ## opacidad del centro del tubo (el cuerpo tiene 0,07: la punta es más densa para que se lea con volumen)
+const PUNTA_GROSOR: float = 0.115                ## radio del tubo en la raíz (u del cuerpo)
+const PUNTA_RAIZ: Vector3 = Vector3(0.10, 0.24, -0.40)   ## dónde nace la punta (en el nodo Aplaste)
+const PUNTA_DIR: Vector3 = Vector3(-0.92, 0.0, -0.12)    ## hacia dónde se enrosca (visible de frente: el rizo vive en el plano XY)
+## Tono vivo del cuerpo por elemento (más saturado que el color de la runa): lo que de verdad se ve en la gelatina.
+const TONOS_CUERPO: Dictionary = {
+	"fuego": Color(1.0, 0.42, 0.14), "agua": Color(0.25, 0.60, 0.95), "tierra": Color(0.85, 0.55, 0.20),
+	"hielo": Color(0.66, 0.78, 1.0), "rayo": Color(1.0, 0.85, 0.30), "viento": Color(0.70, 0.93, 0.90),
+}
+# ---- VFX vivo alrededor del limo teñido (quinta pasada). Neutro: nada. Pequeños, baratos y blandos; se apagan al congelar. ----
+const VFX_ACTIVO: bool = true
+const VFX_CANTIDAD: float = 1.0                  ## × la cantidad de partículas de cada emisor (0 = sin VFX; 0,5 = la mitad)
+const VFX_TAMANO: float = 1.0                    ## × el tamaño de las partículas (el limo grande ya las trae × su tamaño)
+const VFX_VELOCIDAD: float = 1.0                 ## × la velocidad y la vida (más = más rápido)
+const VFX_CENTRO: Vector3 = Vector3(0.0, 0.22, 0.0)         ## desde dónde nacen (sobre el cuerpo, en el nodo Escala)
+const VFX_FORMA_EMISION: Vector3 = Vector3(0.6, 0.34, 0.5)  ## semiejes de la superficie desde la que nacen (la piel del cuerpo)
+const VFX_TOLERANCIA_CONGELADO: float = 0.35     ## por encima de este `congelado` se apaga todo
+## Un emisor: n partículas, vida (s), forma (0 disco blando, 1 lengua, 2 gota, 3 chispa, 4 granito, 5 cristal, 6 arco de rayo), tam (min, max u),
+## vel (min, max u/s), dir, spread (°), grav, colores = [[desplazamiento, Color], …] (el alfa es la opacidad en esa edad), esc = [inicio, medio, fin]
+## del tamaño relativo, atras (true = se pinta detrás del cuerpo: solo asoma por la silueta y no tapa la cara), expl (explosividad: 0 continuo, 1 todo a la vez), giro (° máx. de rotación al nacer), emision: «piel» o «dentro».
+const VFX: Dictionary = {
+	"fuego": [
+		{"n": 16, "vida": 0.85, "forma": 1, "tam": Vector2(0.24, 0.42), "vel": Vector2(0.15, 0.42), "dir": Vector3(0, 1, 0), "spread": 50.0, "grav": Vector3(0, 0.55, 0), "giro": 12.0, "expl": 0.0, "atras": true, "esc": Vector3(0.55, 1.0, 0.25),
+			"colores": [[0.0, Color(1.0, 0.58, 0.24, 0.0)], [0.12, Color(1.0, 0.46, 0.12, 0.92)], [0.6, Color(0.92, 0.22, 0.05, 0.75)], [1.0, Color(0.50, 0.05, 0.03, 0.0)]]},
+		{"n": 8, "vida": 1.3, "forma": 0, "tam": Vector2(0.03, 0.055), "vel": Vector2(0.25, 0.6), "dir": Vector3(0, 1, 0), "spread": 70.0, "grav": Vector3(0, 0.15, 0), "giro": 0.0, "expl": 0.0, "esc": Vector3(1.0, 1.0, 0.4),
+			"colores": [[0.0, Color(1.0, 0.7, 0.35, 0.0)], [0.15, Color(1.0, 0.48, 0.14, 1.0)], [1.0, Color(0.9, 0.18, 0.05, 0.0)]]},
+	],
+	"agua": [
+		{"n": 9, "vida": 1.0, "forma": 2, "tam": Vector2(0.06, 0.1), "vel": Vector2(0.35, 0.7), "dir": Vector3(0, 1, 0), "spread": 60.0, "grav": Vector3(0, -2.0, 0), "giro": 0.0, "expl": 0.0, "esc": Vector3(0.6, 1.0, 0.8),
+			"colores": [[0.0, Color(0.66, 0.95, 0.92, 0.0)], [0.1, Color(0.34, 0.74, 0.72, 0.95)], [0.8, Color(0.20, 0.60, 0.90, 0.8)], [1.0, Color(0.12, 0.46, 0.50, 0.0)]]},
+		{"n": 6, "vida": 1.8, "forma": 0, "atras": true, "tam": Vector2(0.16, 0.26), "vel": Vector2(0.05, 0.15), "dir": Vector3(0, 1, 0), "spread": 90.0, "grav": Vector3(0, 0.08, 0), "giro": 0.0, "expl": 0.0, "esc": Vector3(0.7, 1.0, 1.2),
+			"colores": [[0.0, Color(0.70, 0.92, 1.0, 0.0)], [0.35, Color(0.62, 0.88, 1.0, 0.22)], [1.0, Color(0.62, 0.88, 1.0, 0.0)]]},
+	],
+	"tierra": [
+		{"n": 9, "vida": 0.9, "forma": 4, "tam": Vector2(0.04, 0.07), "vel": Vector2(0.15, 0.4), "dir": Vector3(0, 1, 0), "spread": 80.0, "grav": Vector3(0, -2.4, 0), "giro": 180.0, "expl": 0.0, "esc": Vector3(1.0, 1.0, 0.8),
+			"colores": [[0.0, Color(0.62, 0.45, 0.26, 0.0)], [0.1, Color(0.55, 0.38, 0.20, 1.0)], [0.85, Color(0.45, 0.31, 0.17, 0.9)], [1.0, Color(0.40, 0.28, 0.16, 0.0)]]},
+		{"n": 6, "vida": 1.8, "forma": 0, "atras": true, "tam": Vector2(0.2, 0.32), "vel": Vector2(0.03, 0.1), "dir": Vector3(0, 1, 0), "spread": 100.0, "grav": Vector3(0, 0.05, 0), "giro": 0.0, "expl": 0.0, "esc": Vector3(0.7, 1.0, 1.2),
+			"colores": [[0.0, Color(0.78, 0.64, 0.44, 0.0)], [0.3, Color(0.78, 0.64, 0.44, 0.28)], [1.0, Color(0.70, 0.58, 0.42, 0.0)]]},
+	],
+	"hielo": [
+		{"n": 8, "vida": 1.6, "forma": 5, "tam": Vector2(0.05, 0.09), "vel": Vector2(0.05, 0.2), "dir": Vector3(0, 1, 0), "spread": 180.0, "grav": Vector3(0, -0.18, 0), "giro": 180.0, "expl": 0.0, "esc": Vector3(0.6, 1.0, 0.7),
+			"colores": [[0.0, Color(0.90, 0.97, 1.0, 0.0)], [0.15, Color(0.82, 0.94, 1.0, 0.95)], [0.8, Color(0.62, 0.80, 1.0, 0.7)], [1.0, Color(0.55, 0.75, 1.0, 0.0)]]},
+		{"n": 6, "vida": 2.0, "forma": 0, "atras": true, "tam": Vector2(0.22, 0.34), "vel": Vector2(0.02, 0.08), "dir": Vector3(0, -1, 0), "spread": 90.0, "grav": Vector3(0, -0.1, 0), "giro": 0.0, "expl": 0.0, "esc": Vector3(0.8, 1.0, 1.2),
+			"colores": [[0.0, Color(0.80, 0.92, 1.0, 0.0)], [0.35, Color(0.78, 0.90, 1.0, 0.2)], [1.0, Color(0.70, 0.85, 1.0, 0.0)]]},
+	],
+	"rayo": [
+		{"n": 8, "vida": 0.35, "forma": 3, "tam": Vector2(0.22, 0.38), "vel": Vector2(0.5, 1.2), "dir": Vector3(0, 1, 0), "spread": 180.0, "grav": Vector3(0, 0, 0), "giro": 180.0, "expl": 0.0, "esc": Vector3(1.0, 1.0, 0.4),
+			"colores": [[0.0, Color(1.0, 0.95, 0.70, 0.0)], [0.1, Color(1.0, 0.88, 0.42, 1.0)], [1.0, Color(1.0, 0.72, 0.18, 0.0)]]},
+		{"n": 3, "vida": 0.5, "forma": 6, "tam": Vector2(0.55, 0.8), "vel": Vector2(0.0, 0.0), "dir": Vector3(0, 1, 0), "spread": 0.0, "grav": Vector3(0, 0, 0), "giro": 180.0, "expl": 0.0, "esc": Vector3(1.0, 1.0, 1.0),
+			"colores": [[0.0, Color(1.0, 0.85, 0.30, 0.0)], [0.05, Color(1.0, 0.88, 0.40, 1.0)], [0.3, Color(1.0, 0.80, 0.25, 0.8)], [0.55, Color(1.0, 0.70, 0.20, 0.0)], [1.0, Color(1.0, 0.70, 0.20, 0.0)]]},
+	],
+}
+## Cintas de aire del viento (mallas propias, sin partículas): radio (u), ancho (u), arco (°), velocidad de giro (°/s), inclinación (°), altura (u).
+const VFX_CINTAS: Array = [
+	{"radio": 0.62, "ancho": 0.07, "arco": 230.0, "vel": 85.0, "incl": 12.0, "alto": 0.28},
+	{"radio": 0.54, "ancho": 0.05, "arco": 190.0, "vel": -110.0, "incl": -16.0, "alto": 0.16},
+	{"radio": 0.70, "ancho": 0.06, "arco": 150.0, "vel": 65.0, "incl": 22.0, "alto": 0.38},
+]
+const VFX_COLOR_CINTA: Color = Color(0.74, 0.95, 0.92, 0.6)
+
+const CODIGO_VFX: String = """
+shader_type spatial;
+render_mode blend_mix, unshaded, depth_draw_never, cull_disabled;
+uniform int forma = 0;
+varying vec4 vcol;
+void vertex() {
+	vcol = COLOR;
+	float ang = INSTANCE_CUSTOM.x;
+	mat4 mv = VIEW_MATRIX * mat4(INV_VIEW_MATRIX[0], INV_VIEW_MATRIX[1], INV_VIEW_MATRIX[2], MODEL_MATRIX[3]);
+	mv = mv * mat4(vec4(length(MODEL_MATRIX[0].xyz), 0.0, 0.0, 0.0), vec4(0.0, length(MODEL_MATRIX[1].xyz), 0.0, 0.0), vec4(0.0, 0.0, length(MODEL_MATRIX[2].xyz), 0.0), vec4(0.0, 0.0, 0.0, 1.0));
+	float c = cos(ang);
+	float s = sin(ang);
+	VERTEX.xy = mat2(vec2(c, s), vec2(-s, c)) * VERTEX.xy;
+	MODELVIEW_MATRIX = mv;
+	MODELVIEW_NORMAL_MATRIX = mat3(mv);
+}
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	vec2 q = vec2(p.x, -p.y);                               // q.y hacia arriba
+	float a = 0.0;
+	vec3 col = vcol.rgb;
+	if (forma == 0) {
+		a = smoothstep(1.0, 0.15, length(p));
+	} else if (forma == 1) {                                // lengua: gota de pico arriba, blanda
+		float t = (q.y + 1.0) * 0.5;
+		float xq = q.x + 0.22 * sin(t * 7.0 + float(1)) * t;       // la lengua ondula
+		float hw = t < 0.32 ? 0.66 * sqrt(max(1.0 - pow((0.32 - t) / 0.32, 2.0), 0.0)) : 0.66 * pow(max(1.0 - (t - 0.32) / 0.68, 0.0), 1.35);   // base redonda, punta que se afila
+		a = smoothstep(hw, hw * 0.05, abs(xq)) * step(0.001, t) * (1.0 - smoothstep(0.94, 1.0, t));
+		col = mix(col, vec3(1.0, 0.86, 0.66), 0.4 * smoothstep(0.5, 0.0, length(vec2(q.x * 1.8, q.y + 0.6))));   // núcleo claro y pequeño, abajo
+	} else if (forma == 2) {                                // gota: redonda abajo, pico arriba
+		float t = (q.y + 1.0) * 0.5;
+		float hw = t < 0.38 ? 0.62 * sqrt(max(1.0 - pow((0.38 - t) / 0.38, 2.0), 0.0)) : 0.62 * (1.0 - (t - 0.38) / 0.62);
+		a = smoothstep(hw, hw * 0.45, abs(q.x)) * step(0.001, t);
+		col += vec3(0.25) * smoothstep(0.3, 0.0, length(q - vec2(-0.2, 0.0)));     // brillo de la gota
+	} else if (forma == 3) {                                // chispa: raya fina
+		float hw = 0.1 * (1.0 - abs(q.y));
+		a = smoothstep(hw, hw * 0.3, abs(q.x)) * (1.0 - smoothstep(0.7, 1.0, abs(q.y)));
+	} else if (forma == 4) {                                // granito: cuadradito blando
+		a = smoothstep(1.0, 0.45, max(abs(p.x), abs(p.y)));
+	} else if (forma == 5) {                                // cristalito: rombo estrecho blando
+		a = smoothstep(1.0, 0.4, abs(p.x) * 1.7 + abs(p.y) * 0.75);
+	} else {                                                // arco de rayo: zigzag corto
+		float x = p.x * 3.0;
+		float zz = (abs(fract(x * 0.5 + 0.25) - 0.5) * 2.0 - 0.5) * 0.7;
+		float d = abs(p.y - zz * (1.0 - abs(p.x) * 0.5));
+		a = smoothstep(0.2, 0.0, d) * (1.0 - smoothstep(0.75, 1.0, abs(p.x)));
+		col = mix(col, vec3(1.0, 0.97, 0.85), 0.55 * smoothstep(0.08, 0.0, d));
+	}
+	ALBEDO = col;
+	ALPHA = a * vcol.a;
+}
+"""
+const CODIGO_CINTA: String = """
+shader_type spatial;
+render_mode blend_mix, unshaded, depth_draw_never, cull_disabled;
+uniform vec4 color : source_color = vec4(0.74, 0.95, 0.92, 0.6);
+void fragment() {
+	float a = sin(UV.x * 3.14159265);
+	a = a * a * smoothstep(0.0, 0.35, UV.y) * (1.0 - smoothstep(0.65, 1.0, UV.y));
+	ALBEDO = color.rgb;
+	ALPHA = color.a * a * (0.7 + 0.3 * sin(TIME * 2.0 + UV.x * 6.0));
+}
+"""
+
 const T_FORMA: float = 0.45                      ## s que tarda la silueta en pasar a la de un elemento (y en volver al neutro)
 const FORMA_NEUTRA: Dictionary = {
 	"lobulos": 0.10,      # amplitud de los 3-4 lóbulos suaves de la base
@@ -101,12 +227,12 @@ const FORMA_NEUTRA: Dictionary = {
 }
 ## Diferencias respecto a FORMA_NEUTRA por elemento (lo que no se nombra se queda como el neutro).
 const FORMAS: Dictionary = {
-	"fuego": {"lobulos": 0.05, "punta": 0.45, "curl": 0.5, "llama": 1.0, "bajo": -0.06},
-	"agua": {"lobulos": 0.05, "punta": 0.36, "curl": 0.10, "ola": 1.0, "bajo": 0.12},
-	"tierra": {"lobulos": 0.04, "punta": 0.20, "curl": 0.0, "roca": 1.0, "bajo": 0.16},
-	"hielo": {"lobulos": 0.03, "punta": 0.48, "curl": 0.0, "faceta": 1.0},
-	"rayo": {"lobulos": 0.04, "punta": 0.42, "curl": 0.0, "zig": 1.0},
-	"viento": {"lobulos": 0.06, "punta": 0.42, "curl": 0.35, "remolino": 1.0, "bajo": -0.04},
+	"fuego": {"lobulos": 0.05, "punta": 0.55, "curl": 0.08, "llama": 1.0, "bajo": -0.04},
+	"agua": {"lobulos": 0.05, "punta": 0.50, "curl": 0.36, "ola": 1.0, "bajo": 0.12},
+	"tierra": {"lobulos": 0.04, "punta": 0.40, "curl": 0.20, "roca": 1.0, "bajo": 0.16},
+	"hielo": {"lobulos": 0.03, "punta": 0.52, "curl": 0.0, "faceta": 1.0},
+	"rayo": {"lobulos": 0.04, "punta": 0.50, "curl": 0.0, "zig": 1.0},
+	"viento": {"lobulos": 0.06, "punta": 0.50, "curl": 0.50, "remolino": 1.0, "bajo": -0.02},
 }
 const TRAZO_FLUJO: float = 0.45                  ## velocidad a la que fluye la tinta por el trazo (u de recorrido por segundo)
 const TRAZO_VAIVEN: float = 0.012                ## amplitud (u locales) del leve vaivén del trazo dentro de la gelatina
@@ -294,6 +420,7 @@ const CODIGO_GELATINA: String = """
 shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_back;
 uniform vec4 color_elemento : source_color = vec4(0.6, 0.8, 1.0, 1.0);
+uniform vec4 tono_cuerpo : source_color = vec4(0.0);   // si alfa > 0, es el tono vivo del cuerpo (más saturado que el de la runa); si no, color_elemento
 uniform float carga = 0.0;        // 0 blanco lechoso ... 1 teñido del elemento
 uniform float aplastar = 0.0;     // 0..1: temblor de gelatina (golpe)
 uniform float congelado = 0.0;    // 0 gelatina ... 1 cubo de hielo
@@ -366,7 +493,7 @@ void vertex() {
 	cola.x += fo_llama * 0.1 * sin(TIME * 2.6 + v.y * 6.0) * em;            // fuego: la punta se riza y parpadea
 	cola.x += fo_zig * 0.12 * sign(sin(v.y * 18.0)) * em;                   // rayo: punta en zigzag
 	cola.xz += fo_remolino * 0.14 * vec2(cos(TIME * 2.0 + v.y * 9.0), sin(TIME * 2.0 + v.y * 9.0)) * em;   // viento: espiral abierta
-	g += cola * (1.0 - f);
+	// (la punta posterior es ahora una malla propia con volumen: nodo «Punta»)
 	vec3 ng = NORMAL;
 	if (v.y <= plano) { ng = vec3(0.0, -1.0, 0.0); }
 	g.y = max(g.y, plano);
@@ -382,7 +509,7 @@ void fragment() {
 	float grosor = 1.0 - fres;                                     // más grueso hacia el centro
 	vec3 leche_borde = vec3(0.97, 0.98, 1.0);
 	vec3 leche_hondo = vec3(0.84, 0.89, 0.96);                      // gelatina clara: que se lea el trazo de dentro
-	vec3 el = color_elemento.rgb * (1.0 + 0.18 * intensidad);
+	vec3 el = mix(color_elemento.rgb, tono_cuerpo.rgb, tono_cuerpo.a) * (1.0 + 0.18 * intensidad);
 	float cg = carga * tinte_cuerpo;
 	vec3 borde = mix(leche_borde, mix(el, vec3(1.0), 0.35 - 0.15 * intensidad), cg * (0.8 + 0.15 * intensidad));
 	vec3 hondo = mix(leche_hondo, el, cg * (0.9 + 0.1 * intensidad));                  // dispersión: más color donde hay más gelatina
@@ -396,7 +523,8 @@ void fragment() {
 	// contorno: franja clara y brillante del mismo tono
 	float anillo = smoothstep(0.2, 0.8, fres);
 	col = mix(col, rim_color.rgb, anillo * rim_fuerza * carga);
-	float alfa = mix(0.07, 0.85, pow(fres, 0.9)) + cg * 0.6 * (1.0 - fres);                      // centro más transparente
+	float alfa = mix(0.07, 0.85, pow(fres, 0.9)) + cg * 0.95 * (1.0 - 0.5 * fres);       // con elemento casi no deja pasar el fondo (que no se lave a coral)
+	alfa = min(alfa, 0.97);                      // centro más transparente
 	// nacarado: reflejos blancos suaves en el contorno y una iridiscencia discreta
 	float nacar = 0.5 + 0.5 * sin(fres * 8.0 + pos_l.y * 5.0 + pos_l.x * 3.0);
 	col += (vec3(0.96, 0.98, 1.0) * 0.16 + 0.07 * vec3(sin(fres * 7.0 + pos_l.y * 4.0), sin(fres * 7.0 + 2.1 + pos_l.x * 4.0), sin(fres * 7.0 + 4.2))) * fres * (0.5 + 0.5 * nacar) * (1.0 - cg);
@@ -422,6 +550,70 @@ void fragment() {
 }
 """
 
+## PUNTA POSTERIOR: un rizo grueso de la misma gelatina (tubo con volumen real). La malla solo da (u, ángulo) en el UV; el centro, el radio y el
+## marco del tubo se calculan aquí, así cada elemento cambia su camino y su sección: fuego = lengua que parpadea, agua = cresta plana que rompe,
+## tierra = rizo romo y rugoso, hielo = carámbano de tramos rectos y sección pentagonal, rayo = punta quebrada, viento = cinta retorcida.
+## El fragmento es el de la gelatina (se le pega a la cabecera de CODIGO_GELATINA, que ya declara los uniforms y los varyings).
+const CODIGO_PUNTA_VERTEX: String = """
+uniform vec3 raiz = vec3(0.10, 0.24, -0.40);       // dónde nace la punta (coordenadas del cuerpo ya escalado, en el nodo Aplaste)
+uniform vec3 dir_u = vec3(-0.92, 0.0, -0.12);      // hacia dónde se enrosca (en el plano del rizo)
+uniform float grosor_punta = 0.115;                // radio del tubo en la raíz
+uniform float corte = 1.0;                         // 0 = sin punta (bloque de hielo), 1 = entera
+vec3 camino(float u) {
+	float R = fo_punta * 0.46;
+	float th = (3.2 + 6.0 * fo_curl) * u;
+	float r = R * mix(1.0, 0.36, u);
+	vec3 U = normalize(dir_u);
+	vec3 V = vec3(0.0, 1.0, 0.0);
+	vec3 cc = raiz + U * R;
+	vec3 p = cc + r * (-U * cos(th) + V * sin(th)) + V * (fo_punta * 0.62 * u);
+	float tri = abs(fract(u * 3.0) - 0.5) * 2.0;                                    // rayo: tres tramos en zigzag
+	vec3 pz = raiz + V * (fo_punta * 1.55 * u) + U * ((tri - 0.5) * 0.26 * smoothstep(0.0, 0.25, u));
+	p = mix(p, pz, fo_zig);
+	p += U * fo_llama * 0.08 * sin(TIME * 3.2 + u * 7.0) * u * u;                      // fuego: la lengua se mece
+	p += U * fo_llama * 0.05 * sin(TIME * 5.1 + u * 11.0) * u;
+	return p;
+}
+vec3 camino_q(float u) {
+	float q = u * 4.0;                                                                // hielo: cuatro tramos rectos
+	float i = floor(min(q, 3.999));
+	vec3 pq = mix(camino(i / 4.0), camino((i + 1.0) / 4.0), q - i);
+	return mix(camino(u), pq, fo_faceta);
+}
+void vertex() {
+	float u = clamp(UV.x, 0.0, 1.0);
+	float a = UV.y * 6.2831853;
+	vec3 V = vec3(0.0, 1.0, 0.0);
+	vec3 U = normalize(dir_u);
+	vec3 W = normalize(cross(U, V));
+	vec3 c = camino_q(u);
+	vec3 T = normalize(camino_q(min(u + 0.02, 1.0)) - camino_q(max(u - 0.02, 0.0)));
+	vec3 N1 = normalize(cross(W, T));
+	// radio: grueso en la raíz (se funde con el cuerpo) y se cierra en la punta, redondeado
+	float expo = mix(0.78, 0.45, fo_roca);
+	expo = mix(expo, 1.3, fo_llama);
+	expo = mix(expo, 1.0, fo_zig);
+	float rr = grosor_punta * pow(max(1.0 - u, 0.0), expo) * (1.0 + 0.7 * (1.0 - smoothstep(0.0, 0.2, u)));
+	rr *= 1.0 + fo_llama * 0.25 * sin(u * 9.0 - TIME * 4.0);
+	rr *= 1.0 + fo_roca * 0.28 * sign(sin(u * 14.0 + a * 3.0));                        // tierra: rugosa, a bultos
+	rr *= mix(1.0, 0.75, fo_zig);
+	float pent = cos(3.14159265 / 5.0) / cos(mod(a, 6.2831853 / 5.0) - 3.14159265 / 5.0);   // hielo: sección pentagonal
+	rr *= mix(1.0, pent * 1.1, fo_faceta);
+	float tw = a + u * 4.7 * fo_remolino;                                              // viento: la cinta se retuerce
+	float ex = mix(1.0, 0.5, fo_ola);                                                  // agua: sección plana y ancha (cresta)
+	float ey = mix(1.0, 2.3, fo_ola);
+	ex = mix(ex, 0.22, fo_remolino);
+	ey = mix(ey, 3.1, fo_remolino);
+	vec3 d = N1 * cos(tw) * ex + W * sin(tw) * ey;
+	vec3 g = c + d * rr * corte;
+	g = raiz + (g - raiz) * corte;
+	vec3 ng = normalize(N1 * cos(tw) / max(ex, 0.05) + W * sin(tw) / max(ey, 0.05));
+	pos_c = g - vec3(0.0, 0.5, 0.0);
+	pos_l = g - vec3(0.0, 0.5, 0.0);
+	VERTEX = g;
+	NORMAL = ng;
+}
+"""
 ## Elemento con el que está teñido («» = neutro). `tamano`: 1,0 normal, 0,6 pequeño.
 var elemento: String = ""
 var tamano: float = 1.0:
@@ -443,6 +635,14 @@ var _nucleo: MeshInstance3D = null
 var _mat_nucleo: ShaderMaterial = null
 var material_trazo: ShaderMaterial = null         ## shader de la pincelada de tinta (uniforms `patron_nue`, `color_nue`, `grande`…; lo leen las pruebas)
 var _trazo: MeshInstance3D = null
+var material_punta: ShaderMaterial = null         ## gelatina de la punta posterior (comparte uniforms con `material_cuerpo`)
+var _punta: MeshInstance3D = null
+var _vfx: Array[GPUParticles3D] = []              ## emisores de partículas (se crean la primera vez que el limo se tiñe; neutro no cuesta nada)
+var _vfx_cintas: Array[MeshInstance3D] = []       ## cintas de aire del viento
+var _vfx_elem: String = "#"                       ## elemento para el que están configurados («#» = ninguno todavía)
+var _vfx_nodo: Node3D = null                      ## contenedor «Vfx» bajo Escala (crece con el limo grande)
+static var _sh_vfx: Shader = null
+static var _sh_cinta: Shader = null
 var _trz_patron_ant: int = 0
 var _trz_patron_nue: int = 0
 var _trz_c_ant: Array = [Color.WHITE, Color.WHITE]   ## [principal, secundario] del dibujo que se va
@@ -517,7 +717,7 @@ func _construir() -> void:
 	sh.code = CODIGO_GELATINA
 	material_cuerpo = ShaderMaterial.new()
 	material_cuerpo.shader = sh
-	material_cuerpo.set_shader_parameter("color_elemento", Pulso3D.COLOR_BASE)
+	_param("color_elemento", Pulso3D.COLOR_BASE)
 	var esf := SphereMesh.new()
 	esf.radius = 0.5
 	esf.height = 1.0
@@ -530,6 +730,7 @@ func _construir() -> void:
 	_cuerpo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_squash.add_child(_cuerpo)
 
+	_construir_punta()
 	_construir_trazo()
 
 	# Núcleo: gota de tinta densa en el centro del remolino (se dibuja antes que el velo de gelatina, encima del trazo).
@@ -554,6 +755,56 @@ func _construir() -> void:
 	_construir_burbujas()
 
 
+## Tubo de la punta posterior: solo da (u, ángulo) en el UV; el shader pone el camino, el radio y la sección de cada elemento.
+func _construir_punta() -> void:
+	var sh := Shader.new()
+	var i: int = CODIGO_GELATINA.find("void vertex()")
+	var j: int = CODIGO_GELATINA.find("void fragment()")
+	var frag: String = CODIGO_GELATINA.substr(j).replace("float alfa = mix(0.07, 0.85, pow(fres, 0.9))", "float alfa = mix(PUNTA_ALFA_CENTRO, 0.92, pow(fres, 0.9))").replace("float cg = carga * tinte_cuerpo;", "float cg = carga * min(1.0, tinte_cuerpo + 0.15);").replace("	ALBEDO = col;", "	col = mix(col, el * 0.95, cg * 0.45);\n	ALBEDO = col;")   # la punta es más densa: un tubo, no una lámina
+	sh.code = CODIGO_GELATINA.substr(0, i) + CODIGO_PUNTA_VERTEX.replace("PUNTA_ALFA_CENTRO", str(PUNTA_ALFA_CENTRO)) + frag.replace("PUNTA_ALFA_CENTRO", str(PUNTA_ALFA_CENTRO))
+	material_punta = ShaderMaterial.new()
+	material_punta.shader = sh
+	material_punta.render_priority = -1                              # antes que el velo del cuerpo: el cuerpo se superpone a su raíz
+	material_punta.set_shader_parameter("raiz", PUNTA_RAIZ)
+	material_punta.set_shader_parameter("dir_u", PUNTA_DIR)
+	material_punta.set_shader_parameter("grosor_punta", PUNTA_GROSOR)
+	material_punta.set_shader_parameter("color_elemento", Pulso3D.COLOR_BASE)
+	var vs := PackedVector3Array()
+	var uvs := PackedVector2Array()
+	var idx := PackedInt32Array()
+	for a in PUNTA_ANILLOS + 1:
+		for k in PUNTA_LADOS + 1:
+			vs.append(Vector3.ZERO)
+			uvs.append(Vector2(float(a) / PUNTA_ANILLOS, float(k) / PUNTA_LADOS))
+	for a in PUNTA_ANILLOS:
+		for k in PUNTA_LADOS:
+			var c0: int = a * (PUNTA_LADOS + 1) + k
+			idx.append_array(PackedInt32Array([c0, c0 + 1, c0 + PUNTA_LADOS + 1, c0 + 1, c0 + PUNTA_LADOS + 2, c0 + PUNTA_LADOS + 1]))
+	var arr: Array = []
+	arr.resize(Mesh.ARRAY_MAX)
+	arr[Mesh.ARRAY_VERTEX] = vs
+	arr[Mesh.ARRAY_TEX_UV] = uvs
+	arr[Mesh.ARRAY_INDEX] = idx
+	var malla := ArrayMesh.new()
+	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	malla.custom_aabb = AABB(Vector3(-1.2, -0.2, -1.6), Vector3(2.4, 2.4, 2.4))
+	_punta = MeshInstance3D.new()
+	_punta.name = "Punta"
+	_punta.mesh = malla
+	_punta.material_override = material_punta
+	_punta.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_punta.extra_cull_margin = 2.0
+	_squash.add_child(_punta)
+
+
+## Pasa un uniform a la gelatina del cuerpo Y a la de la punta (comparten aspecto).
+func _param(nombre: String, valor: Variant) -> void:
+	if material_cuerpo != null:
+		material_cuerpo.set_shader_parameter(nombre, valor)
+	if material_punta != null:
+		material_punta.set_shader_parameter(nombre, valor)
+
+
 ## Tinta neutra: la de la barra de tinta del juego, acercada al añil.
 func _tinta_neutra() -> Color:
 	return COLOR_TINTA_JUEGO.lerp(COLOR_ANIL, ANIL_MEZCLA)
@@ -564,7 +815,7 @@ func _tinta_neutra() -> Color:
 func _colores_trazo(p_elem: String) -> Array:
 	match p_elem:
 		"fuego":
-			return [Color(0.80, 0.22, 0.04), Color(0.55, 0.05, 0.03)]
+			return [Color(0.64, 0.06, 0.03), Color(0.82, 0.14, 0.03)]
 		"agua":
 			return [PALETA_AGUA.HONDO, PALETA_AGUA.HONDO.darkened(0.3)]
 		"tierra":
@@ -573,6 +824,12 @@ func _colores_trazo(p_elem: String) -> Array:
 		"":
 			var n: Color = _tinta_neutra()
 			return [Color.from_hsv(n.h, 0.95, 0.34), Color.from_hsv(n.h + 0.02, 0.85, 0.52)]   # añil saturado y oscuro, como tinta
+		"hielo":
+			return [Color(0.13, 0.15, 0.52), Color(0.30, 0.38, 0.80)]                # añil de escarcha
+		"rayo":
+			return [Color(0.50, 0.28, 0.01), Color(0.78, 0.50, 0.02)]                # ámbar oscuro sobre el dorado
+		"viento":
+			return [Color(0.10, 0.45, 0.50), Color(0.30, 0.68, 0.70)]
 		_:
 			var c: Color = Pulso3D.color_de(p_elem)
 			return [c.darkened(0.45), c.darkened(0.15)]
@@ -851,7 +1108,8 @@ func cargar(p_elemento: String) -> void:
 	elemento = nuevo
 	_carga_obj = 1.0 if elemento != "" else 0.0
 	if elemento != "" and material_cuerpo != null:
-		material_cuerpo.set_shader_parameter("color_elemento", Pulso3D.color_de(elemento))
+		_param("color_elemento", Pulso3D.color_de(elemento))
+		_param("tono_cuerpo", TONOS_CUERPO.get(elemento, Color(0, 0, 0, 0)))
 	_muerte = 0.0
 	_forma_obj = _forma_de(elemento)
 	if material_trazo != null:
@@ -927,8 +1185,8 @@ func golpe(color: Color = Color.WHITE, fuerza: float = 1.0) -> void:
 	_flash_color = color
 	_flash_fuerza = clampf(fuerza, 0.0, 1.0)
 	if material_cuerpo != null:
-		material_cuerpo.set_shader_parameter("flash_color", _flash_color)
-		material_cuerpo.set_shader_parameter("flash_fuerza", _flash_fuerza)
+		_param("flash_color", _flash_color)
+		_param("flash_fuerza", _flash_fuerza)
 	if _estado == "salto" or _estado == "dividir":
 		return
 	_estado = "golpe"
@@ -938,7 +1196,8 @@ func golpe(color: Color = Color.WHITE, fuerza: float = 1.0) -> void:
 ## Tarea E3 (1/11): la muerte por elemento tiñe el cuerpo de `color` (carbón del fuego, azul claro del hielo): el tinte del elemento (`color_elemento`) pasa a ser éste y la carga sube a 1.
 func tenir_muerte(color: Color) -> void:
 	if material_cuerpo != null:
-		material_cuerpo.set_shader_parameter("color_elemento", color)
+		_param("color_elemento", color)
+		_param("tono_cuerpo", Color(0, 0, 0, 0))
 	_muerte = 1.0
 	if material_trazo != null:                            # la tinta también se vuelve del color de la muerte (mismo dibujo, otro color)
 		_trz_patron_ant = _trz_patron_nue
@@ -995,6 +1254,198 @@ func reunir() -> void:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+#  VFX alrededor del limo teñido
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _gradiente(paradas: Array) -> GradientTexture1D:
+	var g := Gradient.new()
+	var offs := PackedFloat32Array()
+	var cols := PackedColorArray()
+	for s in paradas:
+		offs.append(float(s[0]))
+		cols.append(s[1] as Color)
+	g.offsets = offs
+	g.colors = cols
+	var gt := GradientTexture1D.new()
+	gt.gradient = g
+	gt.width = 64
+	return gt
+
+
+func _curva(e: Vector3) -> CurveTexture:
+	var c := Curve.new()
+	c.add_point(Vector2(0.0, e.x))
+	c.add_point(Vector2(0.4, e.y))
+	c.add_point(Vector2(1.0, e.z))
+	var ct := CurveTexture.new()
+	ct.curve = c
+	ct.width = 32
+	return ct
+
+
+## Configura (o crea) los emisores del elemento. Neutro, muerte y VFX_ACTIVO = false: no se crea nada.
+func _vfx_configurar(p_elem: String) -> void:
+	if p_elem == _vfx_elem:
+		return
+	_vfx_elem = p_elem
+	var lista: Array = VFX.get(p_elem, []) if VFX_ACTIVO else []
+	if lista.is_empty() and p_elem != "viento":
+		for v in _vfx:
+			v.emitting = false
+		for c in _vfx_cintas:
+			c.visible = false
+		return
+	if _vfx_nodo == null:
+		_vfx_nodo = Node3D.new()
+		_vfx_nodo.name = "Vfx"
+		_escala.add_child(_vfx_nodo)
+	if _sh_vfx == null:
+		_sh_vfx = Shader.new()
+		_sh_vfx.code = CODIGO_VFX
+	for i in lista.size():
+		if i >= _vfx.size():
+			var np := GPUParticles3D.new()
+			np.name = "Particulas" + str(i + 1)
+			np.local_coords = true
+			np.visibility_aabb = AABB(Vector3(-1.6, -0.8, -1.6), Vector3(3.2, 3.2, 3.2))
+			np.draw_order = GPUParticles3D.DRAW_ORDER_INDEX
+			np.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var q := QuadMesh.new()
+			q.size = Vector2.ONE
+			np.draw_pass_1 = q
+			_vfx_nodo.add_child(np)
+			_vfx.append(np)
+		var d: Dictionary = lista[i]
+		var gp: GPUParticles3D = _vfx[i]
+		var pm := ParticleProcessMaterial.new()
+		pm.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_SPHERE_SURFACE
+		pm.emission_sphere_radius = 1.0
+		pm.emission_shape_scale = VFX_FORMA_EMISION
+		pm.emission_shape_offset = VFX_CENTRO
+		pm.direction = d["dir"]
+		pm.spread = d["spread"]
+		pm.initial_velocity_min = float(d["vel"].x) * VFX_VELOCIDAD
+		pm.initial_velocity_max = float(d["vel"].y) * VFX_VELOCIDAD
+		pm.gravity = (d["grav"] as Vector3) * VFX_VELOCIDAD
+		pm.scale_min = float(d["tam"].x) * VFX_TAMANO
+		pm.scale_max = float(d["tam"].y) * VFX_TAMANO
+		pm.scale_curve = _curva(d["esc"])
+		pm.color_ramp = _gradiente(d["colores"])
+		pm.angle_min = -float(d["giro"])
+		pm.angle_max = float(d["giro"])
+		gp.process_material = pm
+		gp.amount = maxi(1, roundi(float(d["n"]) * VFX_CANTIDAD))
+		gp.lifetime = float(d["vida"]) / VFX_VELOCIDAD
+		gp.explosiveness = float(d["expl"])
+		gp.randomness = 0.5
+		gp.preprocess = float(d["vida"]) * 0.6                    # nace ya con partículas en vuelo
+		var m := ShaderMaterial.new()
+		m.shader = _sh_vfx
+		m.render_priority = -2 if bool(d.get("atras", false)) else 6      # «atrás»: se pinta ANTES que el cuerpo y solo asoma por la silueta (no tapa la cara)
+		m.set_shader_parameter("forma", int(d["forma"]))
+		(gp.draw_pass_1 as QuadMesh).material = m
+		gp.visible = true
+	for i in range(lista.size(), _vfx.size()):
+		_vfx[i].emitting = false
+	if p_elem == "viento":
+		_vfx_construir_cintas()
+	for c in _vfx_cintas:
+		c.visible = p_elem == "viento"
+
+
+func _vfx_construir_cintas() -> void:
+	if not _vfx_cintas.is_empty():
+		return
+	if _sh_cinta == null:
+		_sh_cinta = Shader.new()
+		_sh_cinta.code = CODIGO_CINTA
+	for d in VFX_CINTAS:
+		var n: int = 28
+		var vs := PackedVector3Array()
+		var uvs := PackedVector2Array()
+		var idx := PackedInt32Array()
+		var arco: float = deg_to_rad(float(d["arco"]))
+		var w: float = float(d["ancho"])
+		for i in n + 1:
+			var u: float = float(i) / n
+			var a: float = u * arco
+			var r: float = float(d["radio"]) * (1.0 - 0.18 * u)
+			var y: float = 0.1 * sin(u * PI * 1.5)
+			for k in 2:
+				var rr: float = r + (w if k == 1 else -w) * (0.4 + 0.6 * sin(u * PI))
+				vs.append(Vector3(cos(a) * rr, y, sin(a) * rr))
+				uvs.append(Vector2(u, float(k)))
+		for i in n:
+			var c0: int = i * 2
+			idx.append_array(PackedInt32Array([c0, c0 + 1, c0 + 2, c0 + 1, c0 + 3, c0 + 2]))
+		var arr: Array = []
+		arr.resize(Mesh.ARRAY_MAX)
+		arr[Mesh.ARRAY_VERTEX] = vs
+		arr[Mesh.ARRAY_TEX_UV] = uvs
+		arr[Mesh.ARRAY_INDEX] = idx
+		var malla := ArrayMesh.new()
+		malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+		var mi := MeshInstance3D.new()
+		mi.name = "Cinta" + str(_vfx_cintas.size() + 1)
+		mi.mesh = malla
+		var m := ShaderMaterial.new()
+		m.shader = _sh_cinta
+		m.render_priority = 6
+		m.set_shader_parameter("color", VFX_COLOR_CINTA)
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.extra_cull_margin = 1.0
+		mi.position = VFX_CENTRO + Vector3(0.0, float(d["alto"]) - 0.1, 0.0)
+		mi.rotation_degrees = Vector3(float(d["incl"]), 0.0, -float(d["incl"]) * 0.6)
+		_vfx_nodo.add_child(mi)
+		_vfx_cintas.append(mi)
+
+
+## Cada fotograma: configura el elemento si cambió, apaga todo al congelar o tras la muerte, y gira las cintas del viento.
+func _animar_vfx(delta: float) -> void:
+	var quiere: String = elemento if (elemento != "" and _muerte < 0.5) else ""
+	if quiere != _vfx_elem:
+		_vfx_configurar(quiere)
+	if _vfx_nodo == null:
+		return
+	var activo: bool = quiere != "" and congelado < VFX_TOLERANCIA_CONGELADO and _carga > 0.3 and _squash.visible
+	var n_emisores: int = (VFX.get(_vfx_elem, []) as Array).size()
+	for i in _vfx.size():
+		_vfx[i].emitting = activo and i < n_emisores
+		_vfx[i].visible = activo and i < n_emisores
+	for i in _vfx_cintas.size():
+		var c: MeshInstance3D = _vfx_cintas[i]
+		c.visible = activo and _vfx_elem == "viento"
+		c.rotation.y += deg_to_rad(float(VFX_CINTAS[i]["vel"])) * delta * VFX_VELOCIDAD
+
+
+## Cuántos nodos y partículas añade este limo ahora mismo (para medir el coste): [nodos, partículas vivas posibles].
+func vfx_coste() -> Array:
+	var nodos: int = 0
+	var parts: int = 0
+	if _vfx_nodo != null:
+		nodos = 1
+		for v in _vfx:
+			if v.emitting:
+				nodos += 1
+				parts += v.amount
+		for c in _vfx_cintas:
+			if c.visible:
+				nodos += 1
+	return [nodos, parts]
+
+
+## Hay VFX encendido (emisores emitiendo o cintas visibles).
+func vfx_activo() -> bool:
+	for v in _vfx:
+		if v.emitting:
+			return true
+	for c in _vfx_cintas:
+		if c.visible:
+			return true
+	return false
+
+# ---------------------------------------------------------------------------------------------------------------------
 #  Animación
 # ---------------------------------------------------------------------------------------------------------------------
 
@@ -1047,17 +1498,19 @@ func _process(delta: float) -> void:
 	_aplicar_forma()
 	_animar_burbujas(delta)
 	_animar_nucleo()
-	material_cuerpo.set_shader_parameter("carga", _carga)
-	material_cuerpo.set_shader_parameter("congelado", congelado)
-	material_cuerpo.set_shader_parameter("aplastar", _temblor)
-	material_cuerpo.set_shader_parameter("flash_color", _flash_color)
-	material_cuerpo.set_shader_parameter("flash_fuerza", _flash_fuerza)
-	material_cuerpo.set_shader_parameter("tinte_cuerpo", lerpf(TINTE_CUERPO, TINTE_CUERPO_MUERTE, _muerte))
-	material_cuerpo.set_shader_parameter("rim_color", RIM_NEUTRO.lerp(_rim_elemento(), _carga))
-	material_cuerpo.set_shader_parameter("rim_fuerza", RIM_FUERZA)
-	material_cuerpo.set_shader_parameter("rim_emision", RIM_EMISION)
-	material_cuerpo.set_shader_parameter("interior", INTERIOR_OSCURO)
-	material_cuerpo.set_shader_parameter("sombra_toon", SOMBRA_TOON)
+	_animar_vfx(delta)
+	_param("carga", _carga)
+	material_punta.set_shader_parameter("corte", 1.0 - smoothstep(0.0, 1.0, congelado))
+	_param("congelado", congelado)
+	_param("aplastar", _temblor)
+	_param("flash_color", _flash_color)
+	_param("flash_fuerza", _flash_fuerza)
+	_param("tinte_cuerpo", lerpf(TINTE_CUERPO, TINTE_CUERPO_MUERTE, _muerte))
+	_param("rim_color", RIM_NEUTRO.lerp(_rim_elemento(), _carga))
+	_param("rim_fuerza", RIM_FUERZA)
+	_param("rim_emision", RIM_EMISION)
+	_param("interior", INTERIOR_OSCURO)
+	_param("sombra_toon", SOMBRA_TOON)
 	_animar_trazo(delta)
 
 
@@ -1081,7 +1534,7 @@ func _animar_forma(delta: float) -> void:
 	for k in _forma:
 		_forma[k] = move_toward(float(_forma[k]), float(_forma_obj[k]), delta / T_FORMA)
 	for k in _forma:
-		material_cuerpo.set_shader_parameter("fo_" + String(k), float(_forma[k]))
+		_param("fo_" + String(k), float(_forma[k]))
 	material_trazo.set_shader_parameter("f_llama", float(_forma["llama"]))
 	material_trazo.set_shader_parameter("f_zig", float(_forma["zig"]))
 	material_trazo.set_shader_parameter("f_ola", float(_forma["ola"]))
@@ -1233,7 +1686,7 @@ func _animar_nucleo() -> void:
 		base = neutro.lerp(vivo, _carga)
 	_mat_nucleo.set_shader_parameter("color", base)
 	_mat_nucleo.set_shader_parameter("emision", (0.22 + (0.3 + 0.25 * _g) * late * _carga + 1.4 * _destello) * (1.0 - 0.6 * congelado))
-	material_cuerpo.set_shader_parameter("intensidad", _g)
+	_param("intensidad", _g)
 	var comp := Vector3(1.0 / _cuerpo.scale.x, 1.0 / _cuerpo.scale.y, 1.0 / _cuerpo.scale.z)
 	var r: float = lerpf(RADIO_NUCLEO, RADIO_NUCLEO_GRANDE, _g) * 2.0 * (1.0 + 0.04 * late * (0.4 + 0.6 * _carga) + 0.35 * _destello)
 	_nucleo.scale = Vector3.ONE * r * comp
