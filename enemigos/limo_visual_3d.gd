@@ -56,8 +56,15 @@ const COLOR_TINTA_JUEGO: Color = Color(0.30, 0.55, 1.0)
 const COLOR_ANIL: Color = Color(0.30, 0.25, 0.62)
 const ANIL_MEZCLA: float = 0.6                   ## 0 = azul de la tinta del juego, 1 = añil puro
 const OSCURECER_NUCLEO: float = 0.7             ## 0..1: cuánto más oscura que la tinta es la gota del núcleo (neutro)
-const TINTE_CUERPO: float = 0.3                  ## 0..1: cuánto color de elemento toma la gelatina (el color vive en el trazo)
-const TINTE_CUERPO_MUERTE: float = 0.85          ## ídem tras `tenir_muerte` (el carbón o el hielo sí tiñen el cuerpo entero)
+const TINTE_CUERPO: float = 0.85                 ## 0..1: cuánto color de elemento toma la gelatina (como en los slimes de Genshin: todo el cuerpo; la pincelada va más oscura encima)
+const RIM_FUERZA: float = 0.85                   ## 0..1: cuánto se tiñe el contorno (fresnel) del tono claro del elemento al teñirse
+const RIM_EMISION: float = 0.45                  ## brillo propio del contorno teñido
+const INTERIOR_OSCURO: float = 0.35              ## 0..1: cuánto se oscurece y satura el interior hacia la base
+const SOMBRA_TOON: float = 0.4                   ## 0..1: profundidad de la sombra suave del cuerpo teñido
+## Color del contorno por elemento (franja clara del mismo tono); el resto, el color de su runa aclarado.
+const RIMS: Dictionary = {"fuego": Color(1.0, 0.62, 0.26), "agua": Color(0.62, 0.9, 1.0), "tierra": Color(0.93, 0.8, 0.56)}
+const RIM_NEUTRO: Color = Color(0.97, 0.98, 1.0)
+const TINTE_CUERPO_MUERTE: float = 0.95          ## ídem tras `tenir_muerte` (el carbón o el hielo sí tiñen el cuerpo entero)
 const TRAZO_ANCHO: float = 0.25                  ## grosor de la pincelada en u de esfera (en el grande se multiplica por 1 + TRAZO_ESPESOR_GRANDE)
 const TRAZO_ESPESOR_GRANDE: float = 0.3          ## cuánto más ancho es el trazo del limo grande (0,3 = +30 %)
 ## La PINCELADA es un arco abierto que recorre el cuerpo por dentro: arranca gruesa abajo a la izquierda y por delante, sube por el lado
@@ -293,6 +300,11 @@ uniform float congelado = 0.0;    // 0 gelatina ... 1 cubo de hielo
 uniform float intensidad = 0.0;   // 0..1: el limo GRANDE tiñe más fuerte
 uniform float tinte_cuerpo = 0.3; // 0..1: cuánto de `carga` llega a la gelatina (el color vive en el trazo)
 uniform float plano = -0.34;
+uniform vec4 rim_color : source_color = vec4(0.97, 0.98, 1.0, 1.0);   // color del contorno: blanco nacarado en neutro, tono claro del elemento al teñirse
+uniform float rim_fuerza = 0.85;    // cuánto se tiñe el contorno de rim_color
+uniform float rim_emision = 0.45;   // cuánto brilla el contorno
+uniform float interior = 0.35;      // cuánto se oscurece el interior hacia la base (dispersión)
+uniform float sombra_toon = 0.4;    // profundidad de la sombra suave (tono oscuro del elemento)
 // Silueta paramétrica (se mezcla por elemento desde GDScript; ver FORMA_NEUTRA)
 uniform float fo_lobulos = 0.1;
 uniform float fo_punta = 0.3;
@@ -375,10 +387,19 @@ void fragment() {
 	vec3 borde = mix(leche_borde, mix(el, vec3(1.0), 0.35 - 0.15 * intensidad), cg * (0.8 + 0.15 * intensidad));
 	vec3 hondo = mix(leche_hondo, el, cg * (0.9 + 0.1 * intensidad));                  // dispersión: más color donde hay más gelatina
 	vec3 col = mix(borde, hondo, pow(grosor, 1.3));
-	float alfa = mix(0.07, 0.85, pow(fres, 0.9));                      // centro más transparente
+	// Teñido a lo Genshin: el cuerpo entero del color del elemento, más oscuro y saturado hacia la base, con sombra suave tipo toon
+	vec3 prof = el * (1.0 - interior * (1.0 - smoothstep(plano, 0.4, pos_l.y)));
+	prof = mix(vec3(dot(prof, vec3(0.333))), prof, 1.25);
+	float luz_t = smoothstep(0.05, 0.4, dot(n, normalize(vec3(-0.35, 0.65, 0.7))));
+	vec3 tono = mix(prof * (1.0 - sombra_toon), prof, luz_t);
+	col = mix(col, tono, cg * (1.0 - 0.3 * fres));
+	// contorno: franja clara y brillante del mismo tono
+	float anillo = smoothstep(0.2, 0.8, fres);
+	col = mix(col, rim_color.rgb, anillo * rim_fuerza * carga);
+	float alfa = mix(0.07, 0.85, pow(fres, 0.9)) + cg * 0.6 * (1.0 - fres);                      // centro más transparente
 	// nacarado: reflejos blancos suaves en el contorno y una iridiscencia discreta
 	float nacar = 0.5 + 0.5 * sin(fres * 8.0 + pos_l.y * 5.0 + pos_l.x * 3.0);
-	col += (vec3(0.96, 0.98, 1.0) * 0.16 + 0.07 * vec3(sin(fres * 7.0 + pos_l.y * 4.0), sin(fres * 7.0 + 2.1 + pos_l.x * 4.0), sin(fres * 7.0 + 4.2))) * fres * (0.5 + 0.5 * nacar);
+	col += (vec3(0.96, 0.98, 1.0) * 0.16 + 0.07 * vec3(sin(fres * 7.0 + pos_l.y * 4.0), sin(fres * 7.0 + 2.1 + pos_l.x * 4.0), sin(fres * 7.0 + 4.2))) * fres * (0.5 + 0.5 * nacar) * (1.0 - cg);
 	// hielo: azul pálido, más opaco, aristas claras y grietas
 	vec3 hielo_h = mix(vec3(0.62, 0.86, 0.98), el, carga * 0.35);
 	vec3 hielo_b = vec3(0.90, 0.98, 1.0);
@@ -397,7 +418,7 @@ void fragment() {
 	SPECULAR = 0.9;
 	vec3 L = normalize(vec3(-0.35, 0.65, 0.7));                     // brillo pequeño de ventana, en el espacio de la cámara
 	float h = pow(max(dot(n, normalize(L + normalize(VIEW))), 0.0), 90.0);
-	EMISSION = col * 0.15 + vec3(h) * 0.85 + vec3(arista * 0.25 * congelado) + flash_color.rgb * flash_fuerza * 1.2;
+	EMISSION = col * 0.15 + rim_color.rgb * anillo * rim_emision * carga * (1.0 - congelado) + vec3(h) * 0.85 + vec3(arista * 0.25 * congelado) + flash_color.rgb * flash_fuerza * 1.2;
 }
 """
 
@@ -543,18 +564,18 @@ func _tinta_neutra() -> Color:
 func _colores_trazo(p_elem: String) -> Array:
 	match p_elem:
 		"fuego":
-			return [Color(0.98, 0.40, 0.07), Color(0.70, 0.07, 0.06)]
+			return [Color(0.80, 0.22, 0.04), Color(0.55, 0.05, 0.03)]
 		"agua":
-			return [PALETA_AGUA.HONDO, PALETA_AGUA.SOMERO]
+			return [PALETA_AGUA.HONDO, PALETA_AGUA.HONDO.darkened(0.3)]
 		"tierra":
 			var t: Color = Pulso3D.color_de("tierra")
-			return [t.darkened(0.45), t.lightened(0.05)]
+			return [t.darkened(0.6), t.darkened(0.35)]
 		"":
 			var n: Color = _tinta_neutra()
 			return [Color.from_hsv(n.h, 0.95, 0.34), Color.from_hsv(n.h + 0.02, 0.85, 0.52)]   # añil saturado y oscuro, como tinta
 		_:
 			var c: Color = Pulso3D.color_de(p_elem)
-			return [c, c.lightened(0.4)]
+			return [c.darkened(0.45), c.darkened(0.15)]
 
 
 ## Punto de la línea central de la pincelada (t de 0 a 1), en coordenadas locales de la esfera de radio 0,5. Un arco abierto de ARCO grados que
@@ -639,6 +660,15 @@ func _construir_trazo() -> void:
 	_trazo.extra_cull_margin = 1.0
 	_cuerpo.add_child(_trazo)
 	_trazo_subir_uniforms()
+
+## Color claro del contorno del elemento actual (o de la muerte); neutro = blanco nacarado.
+func _rim_elemento() -> Color:
+	if _muerte > 0.5 and material_cuerpo != null:
+		return (material_cuerpo.get_shader_parameter("color_elemento") as Color).lightened(0.4)
+	if elemento == "":
+		return RIM_NEUTRO
+	return RIMS.get(elemento, Pulso3D.color_de(elemento).lightened(0.45))
+
 
 ## Parámetros de silueta de un elemento (los de FORMA_NEUTRA con las diferencias de FORMAS).
 func _forma_de(p_elem: String) -> Dictionary:
@@ -1023,6 +1053,11 @@ func _process(delta: float) -> void:
 	material_cuerpo.set_shader_parameter("flash_color", _flash_color)
 	material_cuerpo.set_shader_parameter("flash_fuerza", _flash_fuerza)
 	material_cuerpo.set_shader_parameter("tinte_cuerpo", lerpf(TINTE_CUERPO, TINTE_CUERPO_MUERTE, _muerte))
+	material_cuerpo.set_shader_parameter("rim_color", RIM_NEUTRO.lerp(_rim_elemento(), _carga))
+	material_cuerpo.set_shader_parameter("rim_fuerza", RIM_FUERZA)
+	material_cuerpo.set_shader_parameter("rim_emision", RIM_EMISION)
+	material_cuerpo.set_shader_parameter("interior", INTERIOR_OSCURO)
+	material_cuerpo.set_shader_parameter("sombra_toon", SOMBRA_TOON)
 	_animar_trazo(delta)
 
 
