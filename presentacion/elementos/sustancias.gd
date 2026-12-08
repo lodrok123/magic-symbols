@@ -65,14 +65,14 @@ static func malla_colgante(alto: float, r_tope: float, r_cuello: float, r_gota: 
 	var cs: Array = []
 	var ts: Array = []
 	# casquete de arriba (elipsoide)
-	for i in 9:
-		var a: float = (PI * 0.5) * float(i) / 8.0
+	for i in 13:
+		var a: float = (PI * 0.5) * float(i) / 12.0
 		ys.append(h_tope * cos(a))
 		rs.append(r_tope * sin(a))
 		cs.append(Color(0.0, 0.0, 0.0, 1.0))
 		ts.append(0.0)
 	# tramo central: de la unión al cuello y a la gota
-	var n_med: int = 34
+	var n_med: int = 52
 	for i in range(1, n_med):
 		var t: float = float(i) / float(n_med)
 		var r: float = r_cuello + (r_tope - r_cuello) * (1.0 - smoothstep(0.0, 0.5, t)) + (r_gota - r_cuello) * smoothstep(0.72, 1.0, t)
@@ -84,8 +84,8 @@ static func malla_colgante(alto: float, r_tope: float, r_cuello: float, r_gota: 
 		cs.append(Color(wn, wb, clampf(-y_gc * t / alto, 0.0, 1.0), wt))
 		ts.append(t)
 	# casquete de abajo (la gota)
-	for i in 11:
-		var a: float = (PI * 0.5) * float(i) / 10.0
+	for i in 17:
+		var a: float = (PI * 0.5) * float(i) / 16.0
 		var y: float = y_gc - r_gota * sin(a)
 		ys.append(y)
 		rs.append(r_gota * cos(a))
@@ -99,8 +99,8 @@ static func malla_colgante(alto: float, r_tope: float, r_cuello: float, r_gota: 
 		# eje curvado: el cuello se va a un lado y la gota queda descentrada
 		var d: float = curva * sin(PI * clampf(t, 0.0, 1.0) * 0.85) + arrastre * smoothstep(0.55, 1.0, t)
 		var fila := PackedVector3Array()
-		for j in 21:
-			var an: float = TAU * float(j) / 20.0
+		for j in 41:
+			var an: float = TAU * float(j) / 40.0
 			fila.append(Vector3(lado.x * d + float(rs[i]) * cos(an), float(ys[i]), lado.y * d + float(rs[i]) * sin(an)))
 		filas.append(fila)
 		colores.append(cs[i])
@@ -148,6 +148,9 @@ static func malla_gota(radio: float, punta: float) -> ArrayMesh:
 ## Charco con volumen: un disco de radio 1 con el borde redondeado (perfil de menisco, no un cilindro) y el contorno irregular (el radio varía con el ángulo
 ## según `semilla`). Su altura en el centro es `ALTO_CHARCO` (se escala entero). UV.x = grosor (más en el centro): el shader lo pinta más naranja allí y miel fina en el borde.
 const ALTO_CHARCO: float = 0.12
+## Cuánto se estrecha hacia abajo la pared del jarrón por cada unidad que baja (el cilindro de las capturas: 0,08 de radio en 0,5 de alto). Medida de relleno: no hay
+## modelo importado del jarrón para medir; si el real es más recto o más panzudo, ajustar aquí.
+const INCLINACION_PARED: float = 0.16
 
 static func malla_charco(semilla: int = 0) -> ArrayMesh:
 	var clave: String = "charco_%d" % semilla
@@ -161,19 +164,32 @@ static func malla_charco(semilla: int = 0) -> ArrayMesh:
 	var filas: Array = []
 	var colores: Array = []
 	var uvs: Array = []
-	var n: int = 16
-	for i in n + 1:
-		var s: float = float(i) / float(n)
-		var h: float = ALTO_CHARCO * pow(clampf(1.0 - pow(s, 2.6), 0.0, 1.0), 0.42)   # cúpula con el borde redondeado
+	var uvs2: Array = []
+	# filas por radio relativo s (0 centro .. 1 borde): densas en el centro (donde sube el filete del pegote) y cerca del borde (menisco redondeado)
+	var ss: Array = []
+	for i in 41:
+		ss.append(0.7 * float(i) / 40.0)
+	for i in range(1, 25):
+		ss.append(0.7 + 0.3 * (1.0 - pow(1.0 - float(i) / 24.0, 2.0)))
+	var cols: int = 96
+	for s in ss:
 		var fila := PackedVector3Array()
-		for j in 65:
-			var an: float = TAU * float(j) / 64.0
-			var ruido: float = 1.0 + 0.12 * sin(3.0 * an + f1) + 0.06 * sin(5.0 * an + f2) + 0.07 * sin(2.0 * an + f3) + 0.025 * sin(9.0 * an + f1 * 2.0)
-			fila.append(Vector3(s * ruido * cos(an), h, s * ruido * sin(an)))
+		var uv_fila := PackedVector2Array()
+		var uv2_fila := PackedVector2Array()
+		for j in cols + 1:
+			var an: float = TAU * float(j) / float(cols)
+			# posición de reposo (cúpula de radio 1): el shader la recalcula entera con los uniformes del charco; esto fija el tamaño y el orden de la malla
+			var h0: float = ALTO_CHARCO * pow(clampf(1.0 - pow(float(s), 2.6), 0.0, 1.0), 0.42)
+			fila.append(Vector3(float(s) * cos(an), h0, float(s) * sin(an)))
+			uv_fila.append(Vector2(h0 * 1.5, float(s)))
+			uv2_fila.append(Vector2(float(s), an))
 		filas.append(fila)
 		colores.append(Color(0, 0, 0, 0))
-		uvs.append(Vector2(h * 1.5, s))
-	var malla := _rejilla(filas, colores, uvs, Vector3.UP, Vector3.ZERO)
+		uvs.append(uv_fila)
+		uvs2.append(uv2_fila)
+	var malla := _rejilla(filas, colores, uvs, Vector3.UP, Vector3.ZERO, uvs2)
+	malla.custom_aabb = AABB(Vector3(-3.0, -1.0, -3.0), Vector3(6.0, 3.0, 6.0))
+	malla.set_meta("fases", Vector3(f1, f2, f3))
 	_cache[clave] = malla
 	return malla
 
@@ -194,8 +210,8 @@ static func malla_pelicula(radio_boca: float, semilla: int = 0) -> ArrayMesh:
 	var filas: Array = []
 	var colores: Array = []
 	var uvs: Array = []
-	var lados: int = 64
-	for i in 31:
+	var lados: int = 160     # columnas suficientes para que cada lengua tenga sección redondeada y no un panel
+	for i in 43:
 		var fila := PackedVector3Array()
 		var uv_fila := PackedVector2Array()
 		var grosor: float = 0.05
@@ -204,10 +220,10 @@ static func malla_pelicula(radio_boca: float, semilla: int = 0) -> ArrayMesh:
 			var d1: float = absf(wrapf(an - a1, -PI, PI))
 			var d2: float = absf(wrapf(an - a2, -PI, PI))
 			# chorretones con la punta redondeada (semielipse en el ángulo), no en V
-			var g1: float = sqrt(clampf(1.0 - pow(d1 / 0.24, 2.0), 0.0, 1.0))
-			var g2: float = sqrt(clampf(1.0 - pow(d2 / 0.17, 2.0), 0.0, 1.0))
+			var g1: float = sqrt(clampf(1.0 - pow(d1 / 0.3, 2.0), 0.0, 1.0))
+			var g2: float = sqrt(clampf(1.0 - pow(d2 / 0.23, 2.0), 0.0, 1.0))
 			var chorro: float = maxf(g1, g2)
-			var largo: float = 0.06 + 0.035 * sin(3.0 * an + 1.0) + 0.2 * g1 + 0.12 * g2     # cuánto baja la película en este ángulo
+			var largo: float = 0.07 + 0.2 * g1 + 0.12 * g2     # cuánto baja la película en este ángulo (lenguas redondeadas, sin pliegues)
 			var r: float
 			var y: float
 			if i <= 8:                      # cúpula de la boca
@@ -226,14 +242,16 @@ static func malla_pelicula(radio_boca: float, semilla: int = 0) -> ArrayMesh:
 				y = rl * cos(al)
 				grosor = 0.06
 			else:                           # película por fuera con el chorretón
-				var w: float = float(i - 18) / 12.0
+				var w: float = float(i - 18) / 24.0
 				var base_r: float = R + rl * 0.9
-				var peso: float = smoothstep(0.3, 0.8, w) * (1.0 - smoothstep(0.88, 1.0, w))
-				r = base_r + 0.012 * (1.0 - w) + (0.015 + 0.075 * chorro) * peso
+				# lenguas gruesas y redondeadas pegadas a la pared (que se estrecha hacia abajo: INCLINACION_PARED), rematadas en una gota
+				var cierre: float = 1.0 - smoothstep(0.9, 1.0, w)
+				var cuerpo: float = chorro * chorro * (0.03 + 0.05 * smoothstep(0.55, 0.85, w)) * smoothstep(0.0, 0.2, w) * cierre     # sección redondeada: se afina hacia los lados
+				r = base_r - INCLINACION_PARED * w * largo + 0.012 * (1.0 - w) + 0.02 * cierre + cuerpo
 				y = rl * cos(PI * 0.55) - w * largo
-				grosor = 0.02 + 0.1 * chorro * peso
+				grosor = 0.02 + 0.1 * chorro * cierre
 			fila.append(Vector3(r * cos(an), y, r * sin(an)))
-			uv_fila.append(Vector2(grosor, float(i) / 30.0))
+			uv_fila.append(Vector2(grosor, float(i) / 42.0))
 		filas.append(fila)
 		colores.append(Color(0, 0, 0, 0))
 		uvs.append(uv_fila)
@@ -244,7 +262,7 @@ static func malla_pelicula(radio_boca: float, semilla: int = 0) -> ArrayMesh:
 
 ## Malla a partir de una rejilla de vértices: `filas[i][j]` (la columna última repite la primera: la rejilla se cierra en ángulo), un color y un UV por fila.
 ## Las normales salen de la propia superficie (producto de las tangentes), sin costura; en un polo (fila de un solo punto) se usa `normal_ini` / `normal_fin`.
-static func _rejilla(filas: Array, colores: Array, uvs: Array, normal_ini: Vector3, normal_fin: Vector3) -> ArrayMesh:
+static func _rejilla(filas: Array, colores: Array, uvs: Array, normal_ini: Vector3, normal_fin: Vector3, uvs2: Array = []) -> ArrayMesh:
 	var n: int = filas.size()
 	var m: int = (filas[0] as PackedVector3Array).size()
 	var lados: int = m - 1
@@ -252,6 +270,7 @@ static func _rejilla(filas: Array, colores: Array, uvs: Array, normal_ini: Vecto
 	var nm := PackedVector3Array()
 	var co := PackedColorArray()
 	var uv := PackedVector2Array()
+	var uv2 := PackedVector2Array()
 	var idx := PackedInt32Array()
 	for i in n:
 		var fila: PackedVector3Array = filas[i]
@@ -274,6 +293,8 @@ static func _rejilla(filas: Array, colores: Array, uvs: Array, normal_ini: Vecto
 				uv.append((uvs[i] as PackedVector2Array)[j])    # un UV por vértice
 			else:
 				uv.append(uvs[i] as Vector2)                    # uno por fila
+			if not uvs2.is_empty():
+				uv2.append((uvs2[i] as PackedVector2Array)[j])
 	for i in n - 1:
 		for j in lados:
 			var a: int = i * m + j
@@ -285,6 +306,8 @@ static func _rejilla(filas: Array, colores: Array, uvs: Array, normal_ini: Vecto
 	arrays[Mesh.ARRAY_NORMAL] = nm
 	arrays[Mesh.ARRAY_COLOR] = co
 	arrays[Mesh.ARRAY_TEX_UV] = uv
+	if not uv2.is_empty():
+		arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	arrays[Mesh.ARRAY_INDEX] = idx
 	var malla := ArrayMesh.new()
 	malla.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

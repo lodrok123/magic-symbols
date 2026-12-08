@@ -80,15 +80,7 @@ func _montar() -> void:
 	JarronCargado.poner_marca(jarron, "resina", 0.5)
 	_cam.position = Vector3(0.0, 1.3, 8.0)
 	_cam.look_at(Vector3(0.0, 0.9, 0.0))
-	await _foto("resina_v3")
-
-	# ---- goteo: un pegote grande en cuatro momentos
-	for i in 4:
-		_nueva_escena()
-		var c: ResinaColgante = _colgante(Vector3(0, CY * 2.6, 0), 2.6, 0.0, 1)
-		c.ir_a_fase([0.05, 0.5, 0.79, 0.815][i])
-		_cam_solo()
-		await _foto("resina_v3_goteo_%d" % (i + 1))
+	await _foto("resina_v4")
 
 	# ---- fundido: escurre y deja el charco
 	for i in 3:
@@ -97,16 +89,40 @@ func _montar() -> void:
 		c.ir_a_fase(0.7)
 		c.poner_fundido([0.3, 0.6, 0.85][i])
 		_cam_solo()
-		await _foto("resina_v3_fundido_%d" % (i + 1))
+		await _foto("resina_v4_fundido_%d" % (i + 1))
 
-	# ---- primer plano del charco
+	# ---- primer plano del charco (el mismo encuadre que el de la v3) y de perfil rasante
 	_nueva_escena()
 	var ch: ResinaColgante = _colgante(Vector3(0, CY * 2.6, 0), 2.6, 0.0, 1)
 	ch.ir_a_fase(0.7)
 	ch.poner_fundido(0.6)
 	_cam.position = Vector3(0.6, 0.9, 3.4)
 	_cam.look_at(Vector3(0.0, 0.25, 0.0))
-	await _foto("resina_v3_charco")
+	await _foto("resina_v4_charco")
+	_cam.position = Vector3(1.2, 0.16, 3.6)
+	_cam.look_at(Vector3(0.0, 0.2, 0.0))
+	await _foto("resina_v4_charco_perfil")
+
+	# ---- jarrón de cerca
+	_nueva_escena()
+	var j2 := Node3D.new()
+	j2.scale = Vector3.ONE * 3.0
+	_cont.add_child(j2)
+	var cm2 := MeshInstance3D.new()
+	var cil2 := CylinderMesh.new()
+	cil2.top_radius = 0.3
+	cil2.bottom_radius = 0.22
+	cil2.height = 0.5
+	cm2.mesh = cil2
+	cm2.position = Vector3(0, 0.25, 0)
+	var mj2 := StandardMaterial3D.new()
+	mj2.albedo_color = Color(0.5, 0.35, 0.25)
+	cm2.material_override = mj2
+	j2.add_child(cm2)
+	JarronCargado.poner_marca(j2, "resina", 0.5)
+	_cam.position = Vector3(0.5, 2.4, 4.6)
+	_cam.look_at(Vector3(0.0, 1.0, 0.0))
+	await _foto("resina_v4_jarron")
 	quit()
 
 

@@ -57,6 +57,10 @@ uniform float profundidad_burbujas : hint_range(0.0, 0.3) = 0.05;
 uniform float escala_vetas : hint_range(0.5, 20.0) = 4.0;
 /// Intensidad de las vetas de color.
 uniform float fuerza_vetas : hint_range(0.0, 1.0) = 0.3;
+/// Escala del ruido amplio de ámbar y oro (más bajo = manchas más grandes).
+uniform float escala_variacion : hint_range(0.5, 10.0) = 2.6;
+/// Cuánto varía el color entre oro claro y ámbar hondo (0 = uniforme).
+uniform float variacion_ambar : hint_range(0.0, 1.0) = 0.55;
 /// Velocidad de la ondulación lenta de burbujas y vetas.
 uniform float velocidad : hint_range(0.0, 2.0) = 0.2;
 
@@ -74,7 +78,7 @@ uniform float ondulacion : hint_range(0.0, 0.1) = 0.012;
 
 group_uniforms colgante_params;
 /// 1 = esta malla es un colgante (`Sustancias.malla_colgante`) y se deforma con `ciclo`; 0 = malla cualquiera, sin deformar.
-uniform float colgante : hint_range(0.0, 1.0) = 0.0;
+uniform float colgante : hint_range(0.0, 2.0) = 0.0;
 /// Fase del goteo, 0..1 (la pone `ResinaColgante`): 0..0.8 la gota crece y el cuello se adelgaza; 0.8..0.92 la gota se suelta y el hilo se recoge.
 uniform float ciclo : hint_range(0.0, 1.0) = 0.0;
 /// Cuánto sube el extremo cuando la gota está recogida (unidades de objeto).
@@ -87,6 +91,18 @@ uniform float crecimiento_gota : hint_range(0.0, 0.8) = 0.5;
 uniform float bajada_fundido : hint_range(0.0, 0.5) = 0.14;
 /// y local del centro de la gota (la pone `ResinaColgante`).
 uniform float y_gota = -0.6;
+
+group_uniforms charco;
+/// Radio medio del charco (unidades de objeto). Lo pone `ResinaColgante` (modo colgante = 2).
+uniform float charco_radio = 0.13;
+/// Altura del charco en el centro, sin el filete.
+uniform float charco_alto = 0.03;
+/// Radio de la columna del pegote que se apoya (donde empieza el filete); 0 = sin filete.
+uniform float charco_columna = 0.0;
+/// Radio del filete cóncavo: lo que sube la masa por encima del charco hasta el ecuador de la gota.
+uniform float charco_filete = 0.0;
+/// Tres fases propias del contorno y la ondulación de este charco (semilla).
+uniform vec3 charco_fases = vec3(0.0, 1.0, 2.0);
 
 varying vec3 pos_obj;
 varying vec3 vista_obj;
@@ -132,11 +148,39 @@ float ruido_valor(vec3 p) {
 }
 
 // Una burbuja interior SUAVE (sin contorno): 1 en el centro, 0 en el borde.
+// Se suma la aportación de las 27 celdas vecinas (no solo la más cercana): sin cortes rectos en los límites de las celdas.
 float burbuja(vec3 q, float densidad, float t) {
-	vec3 b = voronoi(q, t);
-	float r = mix(0.2, 0.42, b.y * b.y);
-	float hay = step(b.z, densidad);
-	return (1.0 - smoothstep(r * 0.2, r, b.x)) * hay;
+	vec3 ip = floor(q);
+	vec3 fp = fract(q);
+	float total = 0.0;
+	for (int k = -1; k <= 1; k++) {
+		for (int j = -1; j <= 1; j++) {
+			for (int i = -1; i <= 1; i++) {
+				vec3 g = vec3(float(i), float(j), float(k));
+				vec3 h = hash3(ip + g);
+				vec3 c = g + 0.5 + 0.35 * sin(t + 6.2831 * h);
+				float r = mix(0.2, 0.42, h.x * h.x);
+				float hay = step(h.y, densidad);
+				total = max(total, (1.0 - smoothstep(r * 0.2, r, length(c - fp))) * hay);
+			}
+		}
+	}
+	return total;
+}
+
+// Superficie del charco (modo colgante = 2): cúpula con borde redondeado, ondulación grande y, si el pegote se apoya, un filete cóncavo que sube hasta su ecuador.
+// s = radio relativo (0 centro, 1 borde), an = ángulo.
+vec3 pos_charco(float s, float an) {
+	float rho = 1.0 + 0.12 * sin(3.0 * an + charco_fases.x) + 0.06 * sin(5.0 * an + charco_fases.y) + 0.07 * sin(2.0 * an + charco_fases.z) + 0.025 * sin(9.0 * an + charco_fases.x * 2.0);
+	float r = s * charco_radio * rho;
+	float ond = 1.0 + 0.22 * sin(2.0 * an + charco_fases.y) * sin(s * 4.5 + charco_fases.z);
+	float h = charco_alto * pow(clamp(1.0 - pow(s, 2.6), 0.0, 1.0), 0.42) * ond;
+	if (charco_filete > 0.001) {
+		float wf = max(charco_filete * 0.9, 0.02);
+		float x = clamp((r - charco_columna) / wf, 0.0, 1.0);
+		h += charco_filete * pow(1.0 - x, 3.0);
+	}
+	return vec3(r * cos(an), h, r * sin(an));
 }
 
 void vertex() {
@@ -145,7 +189,20 @@ void vertex() {
 	vista_obj = cam_obj - VERTEX;
 	float f = fundido;
 	grosor_v = UV.x;
-	if (colgante > 0.5) {
+	if (colgante > 1.5) {
+		// charco: toda su forma sale de los uniformes (el pegote que cae lo sujeta por un filete continuo)
+		float s0 = UV2.x;
+		float an0 = UV2.y;
+		vec3 P = pos_charco(s0, an0);
+		vec3 tj = pos_charco(s0, an0 + 0.04) - pos_charco(s0, an0 - 0.04);
+		vec3 ti = pos_charco(min(s0 + 0.01, 1.0), an0) - pos_charco(max(s0 - 0.01, 0.0), an0);
+		vec3 nn = cross(tj, ti);
+		VERTEX = P;
+		NORMAL = length(nn) > 0.000001 ? normalize(nn) : vec3(0.0, 1.0, 0.0);
+		grosor_v = min(P.y * 1.5, 0.125);     // acotado: el filete alto no se vuelve una banda tostada
+		pos_obj = P;
+		f = 0.0;
+	} else if (colgante > 0.5) {
 		float wn = COLOR.r;   // peso del cuello
 		float wb = COLOR.g;   // peso de la gota
 		float u = COLOR.b;    // 0 arriba .. 1 punta
@@ -160,7 +217,6 @@ void vertex() {
 		rad *= 1.0 - grosor_cuello * c * wn;                 // el cuello se adelgaza
 		rad *= 1.0 - 0.6 * f * wt;                           // fundido: la unión se vacía...
 		rad *= 1.0 + 1.2 * f * wn * (1.0 - 0.5 * c);         // ...y la masa baja por el cuello
-		rad *= 1.0 + 0.9 * f * wb * smoothstep(0.7, 1.0, u); // fundido: la base de la gota se ensancha como un pie que se abre al charco
 		grosor_v *= rad;
 		VERTEX.xz *= rad;
 		VERTEX.y += (1.0 - c) * estiramiento * u;            // recogida = el extremo sube
@@ -187,11 +243,15 @@ void fragment() {
 
 	// grosor aproximado: radio local del perfil (dato de vértice) + fresnel (mirar de frente = atravesar más masa) + vetas
 	float th = smoothstep(0.015, 0.14, grosor_v);
-	float espesor = clamp(th * 0.65 + hondo * 0.35 + (v - 0.5) * fuerza_vetas * 0.5, 0.0, 1.0);
+	float espesor = clamp(th * 0.78 + hondo * 0.22 + (v - 0.5) * fuerza_vetas * 0.5, 0.0, 1.0);
 	// rampa de profundidad: amarillo miel fino -> miel anaranjada -> naranja del icono -> tostado en lo más hondo, con transición suave
 	vec3 col = mix(color_borde.rgb, color_miel.rgb, smoothstep(0.05, 0.45, espesor));
 	col = mix(col, color_base.rgb, smoothstep(0.35, 0.8, espesor) * grosor_color);
 	col = mix(col, color_tostado.rgb, smoothstep(0.72, 1.0, espesor) * grosor_color * 0.8);
+	// variaciones amplias y suaves de ámbar y oro (ruido de baja frecuencia en espacio de objeto); las zonas hondas se oscurecen hacia el tostado, sin subir el brillo
+	float amplio = ruido_valor(pos_obj * escala_variacion + vec3(1.7, 4.1, 0.3) + vec3(0.0, t * 0.3, 0.0));
+	col = mix(col, color_borde.rgb * 0.92, smoothstep(0.55, 0.85, amplio) * variacion_ambar * (1.0 - espesor * 0.5));
+	col = mix(col, color_tostado.rgb * 0.9, (1.0 - smoothstep(0.12, 0.45, amplio)) * variacion_ambar * (0.35 + 0.65 * espesor));
 	// luz que entra por el lado opuesto a la cámara y atraviesa la masa: brilla dorado donde es fina
 	float trans = clamp(dot(vec3(0.45, 0.35, -0.8), n) + 0.4, 0.0, 1.0) * (1.0 - espesor * 0.6);
 	col = mix(col, color_borde.rgb, trans * 0.35);
@@ -216,7 +276,7 @@ void fragment() {
 	float varia = smoothstep(0.2, 0.75, ruido_valor(vec3(pos_obj.y * 9.0 + 3.0, pos_obj.x * 6.0, 1.7)));
 	float mancha = b_alta * smoothstep(0.1, 0.5, n.z) * smoothstep(-0.55, 0.0, n.y) * (0.25 + 0.75 * varia) * (0.35 + 0.65 * th);
 	float b_baja = 1.0 - smoothstep(anch * 0.25, anch * 0.8, abs(n.x + pos_reflejo * 0.9 - meandro));
-	float luna = b_baja * smoothstep(0.1, 0.5, n.z) * smoothstep(0.1, -0.35, n.y) * 0.5 * (0.3 + 0.7 * varia) * th;
+	float luna = b_baja * smoothstep(0.1, 0.5, n.z) * (1.0 - smoothstep(-0.35, 0.1, n.y)) * 0.5 * (0.3 + 0.7 * varia) * th;
 	float punto1 = smoothstep(0.972, 0.99, dot(n, normalize(vec3(-0.30, 0.60, 0.74))));
 	float punto2 = smoothstep(0.985, 0.996, dot(n, normalize(vec3(0.42, -0.45, 0.78)))) * 0.8;
 	float hl = clamp((mancha + luna) * fuerza_reflejos + (punto1 + punto2) * fuerza_puntos, 0.0, 1.0);

@@ -13,7 +13,7 @@ const GRAVEDAD: float = 9.0             ## u/s²: caída de la gota suelta
 const VEL_GOTEO_FUNDIDO: float = 4.0    ## cuánto más deprisa gotea cuando está del todo fundida (×(1 + esto))
 const RADIO_CHARCO: float = 0.13        ## u: charco en reposo
 const RADIO_CHARCO_FUNDIDO: float = 0.5 ## u: charco con la resina fundida
-const GROSOR_CHARCO: float = 0.55       ## escala vertical del charco respecto a la horizontal (la malla ya es una cúpula baja: `Sustancias.ALTO_CHARCO`)
+const ALTURA_CHARCO: float = 0.2        ## altura del charco en el centro como fracción de su radio (grosor visible del menisco)
 
 var alto: float = 0.75
 var caida: float = 0.12                 ## u entre la punta y el suelo
@@ -34,6 +34,7 @@ var _gota: MeshInstance3D = null
 var _charco: MeshInstance3D = null
 var _mat: ShaderMaterial = null
 var _mat_pasivo: ShaderMaterial = null
+var _mat_charco: ShaderMaterial = null
 
 
 ## Monta las mallas (antes de añadirlo al árbol). Tamaños en unidades del mundo, `escala` los multiplica todos.
@@ -74,8 +75,14 @@ func montar(p_alto: float, p_caida: float, p_fase: float, p_gotea: bool, p_charc
 	if charco:
 		_charco = MeshInstance3D.new()
 		_charco.name = "charco"
-		_charco.mesh = Sustancias.malla_charco(semilla)       # cúpula con borde redondeado y contorno irregular
-		_charco.material_override = _mat_pasivo
+		var malla_ch: ArrayMesh = Sustancias.malla_charco(semilla)
+		_charco.mesh = malla_ch                                # la forma la calcula el shader (modo colgante = 2) con los uniformes de `_actualizar`
+		_mat_charco = Sustancias.resina()
+		_mat_charco.set_shader_parameter("colgante", 2.0)
+		_mat_charco.set_shader_parameter("fuerza_puntos", 0.2)
+		_mat_charco.set_shader_parameter("densidad_burbujas", 0.0)
+		_mat_charco.set_shader_parameter("charco_fases", malla_ch.get_meta("fases") as Vector3)
+		_charco.material_override = _mat_charco
 		_charco.position = Vector3(_desvio.x, -alto - caida - 0.004, _desvio.z)
 		add_child(_charco)
 	_actualizar(0.0)
@@ -86,6 +93,8 @@ func poner_fundido(k: float) -> void:
 	_fundido = clampf(k, 0.0, 1.0)
 	Sustancias.poner_fundido(_mat, _fundido)
 	Sustancias.poner_fundido(_mat_pasivo, _fundido * 0.3)
+	if _mat_charco != null:
+		Sustancias.poner_fundido(_mat_charco, _fundido * 0.3)
 	_actualizar(0.0)
 
 
@@ -125,6 +134,26 @@ func _actualizar(delta: float) -> void:
 		else:
 			_gota.visible = false
 	if _charco != null:
+		# Geometría de la gota tal como la deja el shader (mismas fórmulas que `vertex()` de sustancia.gdshader): radio y altura de su ecuador
+		var g: float = clampf(p / 0.8, 0.0, 1.0)
+		var sc: float = smoothstep(0.0, 1.0, clampf((p - 0.8) / 0.12, 0.0, 1.0))
+		var c: float = g * (1.0 - sc)
+		var rg: float = lerpf(0.5, 1.0, c) * (1.0 + 1.3 * _fundido)
+		var bajada: float = caida + r_gota * 0.7
+		var r_eq: float = r_gota * rg * s
+		var y_eq: float = ((-alto + r_gota) + (1.0 - c) * 0.12 * 0.85 - bajada * _fundido) * s
+		var y_suelo: float = -alto - caida - 0.004
 		var k: float = smoothstep(0.1, 0.7, _fundido)
-		var r: float = lerpf(RADIO_CHARCO, RADIO_CHARCO_FUNDIDO, k) * (1.0 - smoothstep(0.85, 1.0, _fundido))
-		_charco.scale = Vector3(maxf(r, 0.0001), maxf(r * GROSOR_CHARCO, 0.0001), maxf(r, 0.0001))
+		var radio: float = lerpf(RADIO_CHARCO, RADIO_CHARCO_FUNDIDO, k) * (1.0 - smoothstep(0.85, 1.0, _fundido))
+		var alto_ch: float = ALTURA_CHARCO * radio
+		# la masa se apoya cuando su fondo toca el charco: el filete cóncavo sube hasta su ecuador, sin junta
+		var holgura: float = (y_eq - r_gota * rg * s) - y_suelo - alto_ch
+		var m: float = (1.0 - smoothstep(0.0, 0.8 * maxf(r_eq, 0.001), holgura)) * s * s
+		var filete: float = maxf((y_eq - y_suelo) - alto_ch * 0.95, 0.0) * m
+		radio = maxf(radio, r_eq * m + filete * 0.9 + 0.05) if m > 0.0 else radio
+		_mat_charco.set_shader_parameter("charco_radio", maxf(radio, 0.0001))
+		_mat_charco.set_shader_parameter("charco_alto", alto_ch)
+		_mat_charco.set_shader_parameter("charco_columna", r_eq * m * 0.9)    # algo por dentro del ecuador: la unión con la gota queda tapada, sin dientes
+		_mat_charco.set_shader_parameter("charco_filete", filete)
+		_charco.position = Vector3(_desvio.x * rg * s, y_suelo, _desvio.z * rg * s)
+		_charco.visible = radio > 0.002
