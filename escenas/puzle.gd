@@ -156,7 +156,7 @@ extends Node
 ##   elemental_jefe  quieto=si (no)  epiteto=…  nombre=…  secuencia=si (no)  aparicion=suelo|muerte|dormido|sentado (suelo)  cierra=c,f+c,f…  fila=<n> (13)  radio=<u> (0)    1/12: el elemental del bosque como JEFE (`Combate3D.invocar_elemental_jefe`, enemigos/elemental_jefe.gd): rótulo con `epiteto` y `nombre`
 ##              `secuencia=si` (Pablo): PRESENTACIÓN DE JEFE (enemigos/secuencia_jefe.gd): hundido bajo un montículo; al llegar la jugadora a la fila `fila` (o más al norte) crujido, `cierra` (casillas de las bocas, una enredadera
 ##              de cierre en cada una: bloquean, no arden, se abren al morir), sale del suelo (`aparicion=suelo`) o se levanta con el clip `death` al revés (`aparicion=muerte`), o está DORMIDO a la vista (tumbado, respira, «Z»; salta por `fila`/`radio` o si le pegan: `aparicion=dormido`), primer plano, rótulo y combate. Segunda vez (flag): versión corta. Sin `secuencia=si`, como antes
-##              (los «_» son espacios; de serie «Guardián de la boca de la cueva» / «Elemental del bosque»), tres fases por vida, va a beber a las charcas (`~`) del mapa, lo aturde el muro de fuego. Es un Combate3D: el vigía lo cuenta
+##              (los «_» son espacios; de serie «Guardián de la frontera» / «Gigantón», 8/12), tres fases por vida, va a beber a las charcas (`~`) del mapa, lo aturde el muro de fuego. Es un Combate3D: el vigía lo cuenta
 ##   mamoa      agrietada=si (no)  tapada=si (no)                            Mamoa3D (E4): el brocal de pozo del que vuelve el mouro. Se TAPA con un bloque empujable encima, la tierra o el hielo de un hechizo vivo, o la
 ##              acción `tapar` (la destapa `destapar`); tapada se ve la losa. 21/11: también la tapa CUALQUIER cosa sólida en su casilla (roca, caja, jarrón soltado…) y el AGUA: con su
 ##              casilla mojada o helada el pozo se inunda y queda tapado para siempre. `agrietada=si` nace en su estado final (el mouro ya no vuelve). Sellada con un mouro dentro suelta las reliquias.
@@ -3763,7 +3763,7 @@ func _crear(pz: Pieza) -> void:
 			pz.nodo = lb
 		"elemental_jefe":
 			# 1/12 (Pablo, jefe al salir de Cueva_Terrafina): `Combate3D.invocar_elemental_jefe`, colgado del MUNDO como el asesino. Rótulo con `epiteto` y `nombre` (los «_» son espacios;
-			# de serie «Guardián de la boca de la cueva» / «Elemental del bosque»), tres fases y charcas del mapa. Es un Combate3D: el vigía lo cuenta.
+			# de serie «Guardián de la frontera» / «Gigantón»), tres fases y charcas del mapa. Es un Combate3D: el vigía lo cuenta.
 			var cel_ej: Vector2i = pz.celda
 			var lz_ej: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
 			var jug_ej: Jugador3D = lz_ej.jugador as Jugador3D if lz_ej != null else null

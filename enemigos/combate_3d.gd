@@ -2398,8 +2398,8 @@ func _dir_patrulla(delta: float) -> Vector3:
 
 func _rango_ataque() -> float:
 	if _jefe_elem != null:
-		return ELEM_RANGO * _k_ref() + _jefe_elem.rango_extra()      # 2/12 (Pablo, MS-206): con ella escondida tras una columna pega desde más lejos (ElementalJefe)
-	return ELEM_RANGO * _k_ref() if elemental else RANGO_ATAQUE
+		return ELEM_RANGO * _k_puno() + _jefe_elem.rango_extra()      # 2/12 (Pablo, MS-206): con ella escondida tras una columna pega desde más lejos (ElementalJefe)
+	return ELEM_RANGO * _k_puno() if elemental else RANGO_ATAQUE
 
 
 func _atacar(delta: float) -> void:
@@ -2720,7 +2720,7 @@ func _avisar_ataque(efecto: Callable, t_golpe: float) -> void:
 		_aviso.seguir(jugador)
 		_poner_linea_de_mira(t_golpe, AvisoAtaque3D.COLOR)
 	elif efecto == _golpe_elemental:
-		var k: float = _k_ref()
+		var k: float = _k_puno()
 		_aviso = AvisoAtaque3D.rectangulo(mundo, position, mirada, ELEM_ALCANCE_GOLPE * k, ELEM_ANCHO_GOLPE * k, t_golpe, self, 0.3)
 		_aviso.marcar_imparable()                       # 5/12: el puñetazo al suelo atraviesa la guardia (morado)
 	elif efecto == _conectar_corte:
@@ -3838,6 +3838,14 @@ func _k_ref() -> float:
 	return altura / ELEM_ALTO_REF
 
 
+## 7/12 (Pablo, opción A de ESCALA_MAPAS_Y_ARENAS): escala del PUÑETAZO (alcance, ancho, aviso, fuego del suelo y distancia a la que empieza a pegar). Igual que `_k_ref()` en el elemental
+## normal; en el jefe la fija ElementalJefe (`k_golpe`): más corta que su cuerpo y sin crecer con el agua. Cápsula, brotes y enredaderas siguen con `_k_ref()`.
+func _k_puno() -> float:
+	if _jefe_elem != null:
+		return _jefe_elem.k_golpe()
+	return _k_ref()
+
+
 ## --- AGUA: lo cura y lo agranda una sola vez ---
 func _agua_elemental() -> void:
 	if ELEMENTAL_V2:
@@ -4031,7 +4039,7 @@ func _golpe_elemental() -> void:
 	_descanso = maxf(_descanso, _ataque + 0.65)
 	var f: Vector3 = Vector3(mirada.x, 0.0, mirada.z)
 	f = f.normalized() if f.length() > 0.01 else Vector3(0, 0, 1)
-	var k: float = _k_ref()
+	var k: float = _k_puno()
 	var centro: Vector3 = position + f * (ELEM_ALCANCE_GOLPE * 0.5 * k)
 	var fx: Node = mundo.get("_fx")
 	if fx != null and Vfx3D.ELEMENTOS.has("tierra"):

@@ -1,6 +1,6 @@
 extends "res://herramientas/escenario_base.gd"
 ## 1/12 (Pablo, presentación de jefe «inspirada en Zelda»): ESCENARIO de la SECUENCIA del elemental jefe (enemigos/secuencia_jefe.gd + ElementalJefe.seq_*) sobre la escena real
-## PruebaPtJefeElemental (pieza `elemental_jefe ... secuencia=si cierra=11,4+12,4+11,17+12,17`).
+## PruebaPtJefeElemental (pieza `elemental_jefe ... secuencia=si cierra=11,5+12,5+11,16+12,16`).
 ## NECESITA VENTANA 16:9 (la cámara y el encuadre se miden en pantalla; sin ventana sale cuadrada):
 ##   godot --path . --resolution 1280x720 --script res://herramientas/prueba_secuencia_jefe_elemental.gd
 ## Comprueba: 1) antes del disparo (hundido, quieto, sin barra, control libre, montículo, bocas abiertas); 2) tras el disparo (control bloqueado, las DOS bocas cerradas de verdad, no arden);
@@ -8,7 +8,7 @@ extends "res://herramientas/escenario_base.gd"
 ## 6) muerte: se abren las dos bocas; 7) con la flag puesta, versión corta (sin rótulo, ≤ 1 s sin control); 8) `aparicion=muerte`: el clip `death` al revés.
 
 const ESCENA: String = "res://escenas/PruebaPtJefeElemental.tscn"
-const BOCAS: Array = [Vector2i(11, 4), Vector2i(12, 4), Vector2i(11, 17), Vector2i(12, 17)]
+const BOCAS: Array = [Vector2i(11, 5), Vector2i(12, 5), Vector2i(11, 16), Vector2i(12, 16)]
 
 var _jefe: Combate3D = null
 var _seq: SecuenciaJefe = null
@@ -41,10 +41,10 @@ func _escenario() -> void:
 	_ok("1 entra por el sur con control normal (anda con el teclado) y no salta la secuencia", llego and not (jugador as Jugador3D).bloqueado and _seq.fase == SecuenciaJefe.Fase.ESPERA,
 		"celda %s, fase %s" % [str(celda_jugador()), str(_seq.fase)])
 	# --- 2 · disparo ---
-	colocar_jugador(Vector2i(11, 13))
+	colocar_jugador(Vector2i(11, 14))
 	var t_disparo: float = reloj.t
 	await avanzar(3)
-	_ok("2 al llegar a la fila 13 salta el cierre", _seq.fase == SecuenciaJefe.Fase.CIERRE, str(_seq.fase))
+	_ok("2 al llegar a la fila 14 salta el cierre", _seq.fase == SecuenciaJefe.Fase.CIERRE, str(_seq.fase))
 	_ok("2 el control está bloqueado", (jugador as Jugador3D).bloqueado)
 	var bloqueadas: int = 0
 	for c in BOCAS:
@@ -52,15 +52,15 @@ func _escenario() -> void:
 			bloqueadas += 1
 	_ok("2 las DOS bocas (norte y sur) quedan bloqueadas de verdad", bloqueadas == 4 and _seq.vides.size() == 4, "%d bloqueadas, %d enredaderas" % [bloqueadas, _seq.vides.size()])
 	var pasa: bool = true
-	for c in [Vector2i(11, 4), Vector2i(12, 4)]:
+	for c in [Vector2i(11, 5), Vector2i(12, 5)]:
 		pasa = pasa and Terreno3D.bloqueada(c)
 	await avanzar_s(1.3)
 	# La cámara guionizada enseña la boca principal (la norte: la más lejana a la jugadora) mientras se cierra; la verja de raíces ya ha reventado.
 	var rect_c: Rect2 = cam.get_viewport().get_visible_rect()
 	var pb: Vector3 = _seq.boca_principal
-	var norte_en_pantalla: bool = rect_c.grow(-4.0).has_point(cam.unproject_position(pb)) and rect_c.has_point(cam.unproject_position(Terreno3D.centro_de(Vector2i(11, 4), 0.0))) \
-		and rect_c.has_point(cam.unproject_position(Terreno3D.centro_de(Vector2i(12, 4), 0.0)))
-	_ok("2 la cámara va a la boca NORTE y la enseña en pantalla durante el cierre", _seq.fase == SecuenciaJefe.Fase.CIERRE and norte_en_pantalla and pb.z < Terreno3D.centro_de(Vector2i(11, 8), 0.0).z,
+	var norte_en_pantalla: bool = rect_c.grow(-4.0).has_point(cam.unproject_position(pb)) and rect_c.has_point(cam.unproject_position(Terreno3D.centro_de(Vector2i(11, 5), 0.0))) \
+		and rect_c.has_point(cam.unproject_position(Terreno3D.centro_de(Vector2i(12, 5), 0.0)))
+	_ok("2 la cámara va a la boca NORTE y la enseña en pantalla durante el cierre", _seq.fase == SecuenciaJefe.Fase.CIERRE and norte_en_pantalla and pb.z < Terreno3D.centro_de(Vector2i(11, 9), 0.0).z,
 		"boca %s, zoom %.1f, fase %s" % [str(pb), cam.size, str(_seq.fase)])
 	var raices_vivas: int = 0
 	for r in _seq.raices_verja:
@@ -117,7 +117,7 @@ func _escenario() -> void:
 			guion_visto = guion_visto or bool(maqueta.call("camara_guion_activa"))
 	var t_total: float = reloj.t - t_disparo
 	_ok("3 el jefe se hace visible y sube durante la aparición", vio_aparicion)
-	_ok("3 acaba la aparición de pie en su casilla (11,8) y sin montículo", celda_pie == Vector2i(11, 8) and absf(y_pie) < 0.01 and pj.visible and monticulo_fin == null,
+	_ok("3 acaba la aparición de pie en su casilla (11,9) y sin montículo", celda_pie == Vector2i(11, 9) and absf(y_pie) < 0.01 and pj.visible and monticulo_fin == null,
 		"celda %s, y %.3f" % [str(celda_pie), y_pie])
 	_ok("4 primer plano: la cámara guionizada cierra el zoom (%.1f de %.1f)" % [vio_zoom, base], guion_visto and vio_zoom < base * 0.7, "zoom mínimo %.2f" % vio_zoom)
 	_ok("4 el rótulo sale una sola vez", rotulo_visto and _jefe._jefe_elem.titulos_mostrados == 1, "veces %d" % _jefe._jefe_elem.titulos_mostrados)
@@ -169,7 +169,7 @@ func _escenario() -> void:
 	await _montar("suelo")
 	_ok("7 con la flag puesta, la secuencia es la corta y el jefe ya está de pie", _seq.corta and _jefe.pj.visible and absf(_jefe.respingo.y) < 0.01 and _jefe.quieto and _jefe._jefe_elem._monticulo == null)
 	(jugador as Jugador3D).vida = 1.0e9
-	colocar_jugador(Vector2i(11, 13))
+	colocar_jugador(Vector2i(11, 14))
 	var t0: float = reloj.t
 	await avanzar(3)
 	_ok("7 salta el cierre rápido y se bloquea el control", _seq.fase == SecuenciaJefe.Fase.CIERRE_CORTO and (jugador as Jugador3D).bloqueado)
@@ -197,7 +197,7 @@ func _escenario() -> void:
 	await _montar("muerte")
 	_jefe._jefe_elem.modo_aparicion = "muerte"
 	(jugador as Jugador3D).vida = 1.0e9
-	colocar_jugador(Vector2i(11, 13))
+	colocar_jugador(Vector2i(11, 14))
 	var al_reves: bool = false
 	var clip_inv: String = ""
 	var max8: float = reloj.t + 6.0
@@ -207,7 +207,7 @@ func _escenario() -> void:
 			al_reves = true
 			clip_inv = _jefe.pj.arbol().clip_actual()
 	_ok("8 aparicion=muerte: reproduce el clip death al revés", al_reves and clip_inv.ends_with("__inverso"), clip_inv)
-	_ok("8 y acaba de pie en su casilla", Terreno3D.celda_de(_jefe.position) == Vector2i(11, 8) and _jefe.pj.visible)
+	_ok("8 y acaba de pie en su casilla", Terreno3D.celda_de(_jefe.position) == Vector2i(11, 9) and _jefe.pj.visible)
 	# La animación invertida es la original con el tiempo al revés: misma longitud y claves en orden contrario.
 	var ap: AnimationPlayer = _jefe.pj.get("_ap") as AnimationPlayer
 	var orig: String = _jefe.pj._buscar_clip("death")
@@ -234,14 +234,14 @@ func _escenario() -> void:
 ## 9 · `aparicion=dormido` (el modo del mapa): tumbado y a la vista, no salta al entrar, salta cerca de la salida, se levanta con el clip death al revés, rótulo una vez y combate.
 func _bloque_dormido() -> void:
 	Flags.nuevo()
-	await _montar("dormido", false)              # el mapa trae otro modo: se reconfigura en `dormido` en su misma casilla (13,5), fila 8, radio 5
+	await _montar("dormido", false)              # el mapa trae otro modo: se reconfigura en `dormido` en su misma casilla (13,7), fila 9, radio 5
 	if _seq == null:
 		return
 	var cam: Camera3D = maqueta.get("_camara") as Camera3D
 	var base: float = float(maqueta.get("_tam_camara"))
 	var pj: Pj3D = _jefe.pj
 	var je: ElementalJefe = _jefe._jefe_elem
-	_ok("9 el mapa lo trae en modo dormido, en (13,5), fila 8", je.modo_aparicion == "dormido" and Terreno3D.celda_de(_jefe.position) == Vector2i(13, 5) and _seq.fila_disparo == 8, "%s %s fila %d" % [je.modo_aparicion, str(Terreno3D.celda_de(_jefe.position)), _seq.fila_disparo])
+	_ok("9 el mapa lo trae en modo dormido, en (13,7), fila 9", je.modo_aparicion == "dormido" and Terreno3D.celda_de(_jefe.position) == Vector2i(13, 7) and _seq.fila_disparo == 9, "%s %s fila %d" % [je.modo_aparicion, str(Terreno3D.celda_de(_jefe.position)), _seq.fila_disparo])
 	_ok("9 está a la vista, tumbado (clip death invertido congelado) y quieto", pj.visible and je._durmiendo and _jefe.quieto and pj.arbol().estado.ends_with("_inverso") and pj.arbol().vel_global == 0.0,
 		"estado %s, vel %.2f" % [pj.arbol().estado, pj.arbol().vel_global])
 	_ok("9 sin montículo, sin barra, sin rótulo y la cámara no lo encuadra", je._monticulo == null and not je.presentacion.barra_visible and je.titulos_mostrados == 0 and (maqueta.get("_camara_tambien") as Array).is_empty() and not bool(maqueta.call("camara_guion_activa")))
@@ -252,13 +252,13 @@ func _bloque_dormido() -> void:
 	colocar_jugador(Vector2i(11, 18))
 	await avanzar_s(0.5)
 	var llego: bool = await mover_hacia(Vector2i(11, 15), 8.0, 0.6)
-	colocar_jugador(Vector2i(9, 11))               # (las charcas de la fila 14 cortan el paso recto: se la sube de un salto a la fila 11)
+	colocar_jugador(Vector2i(9, 11))               # (las charcas de la fila 13 cortan el paso recto: se la sube de un salto a la fila 11)
 	await avanzar_s(0.6)
 	_ok("9 entra por el sur con control normal y NO dispara (fila 11)", llego and not (jugador as Jugador3D).bloqueado and _seq.fase == SecuenciaJefe.Fase.ESPERA, "celda %s, fase %s" % [str(celda_jugador()), str(_seq.fase)])
-	colocar_jugador(Vector2i(12, 8))
+	colocar_jugador(Vector2i(12, 9))
 	var t_disparo: float = reloj.t
 	await avanzar(3)
-	_ok("9 al llegar a la fila 8 (cerca de la salida) dispara", _seq.fase == SecuenciaJefe.Fase.CIERRE and (jugador as Jugador3D).bloqueado, str(_seq.fase))
+	_ok("9 al llegar a la fila 9 (cerca de la salida) dispara", _seq.fase == SecuenciaJefe.Fase.CIERRE and (jugador as Jugador3D).bloqueado, str(_seq.fase))
 	var cerradas: int = 0
 	for c in BOCAS:
 		cerradas += 1 if Terreno3D.bloqueada(c) else 0
@@ -284,7 +284,7 @@ func _bloque_dormido() -> void:
 		if _seq.fase == SecuenciaJefe.Fase.ROTULO:
 			rotulo = rotulo or je.presentacion.titulo_visible
 	var t_total: float = reloj.t - t_disparo
-	_ok("9 se levanta con el clip death al revés y acaba de pie en su casilla (13,5)", se_levanto and celda_pie == Vector2i(13, 5), "celda %s" % str(celda_pie))
+	_ok("9 se levanta con el clip death al revés y acaba de pie en su casilla (13,7)", se_levanto and celda_pie == Vector2i(13, 7), "celda %s" % str(celda_pie))
 	_ok("9 el rótulo sale una sola vez", rotulo and je.titulos_mostrados == 1, "%d" % je.titulos_mostrados)
 	_ok("9 duración total ≈ 7,2 s (6,8-7,8)", t_total > 6.8 and t_total < 7.8, "%.2f s" % t_total)
 	_ok("9 combate abierto: control libre, barra, no quieto, escala normal", not (jugador as Jugador3D).bloqueado and je.presentacion.barra_visible and not _jefe.quieto and pj.scale.is_equal_approx(je._escala_base))
@@ -326,7 +326,7 @@ func _bloque_sentado() -> void:
 	var je: ElementalJefe = _jefe._jefe_elem
 	var par: Array = je._clips_sentado()
 	var largo_lev: float = (float(par[4]) if float(par[4]) > 0.0 else (pj.get("_ap") as AnimationPlayer).get_animation(String(par[1])).length) - float(par[3])     # el tramo del clip que se usa
-	_ok("11 el mapa lo trae en modo sentado, en (13,5), fila 8", je.modo_aparicion == "sentado" and Terreno3D.celda_de(_jefe.position) == Vector2i(13, 5) and _seq.fila_disparo == 8, "%s %s" % [je.modo_aparicion, str(Terreno3D.celda_de(_jefe.position))])
+	_ok("11 el mapa lo trae en modo sentado, en (13,7), fila 9", je.modo_aparicion == "sentado" and Terreno3D.celda_de(_jefe.position) == Vector2i(13, 7) and _seq.fila_disparo == 9, "%s %s" % [je.modo_aparicion, str(Terreno3D.celda_de(_jefe.position))])
 	_ok("11 está a la vista, sentado con el clip de Mixamo en bucle (el clip va a velocidad normal) y quieto", pj.visible and je._sentado and _jefe.quieto and pj.arbol().estado == "idle_sentado" and pj.arbol().clip_actual() == String(par[0]) and pj.arbol().vel_global > 0.0,
 		"estado %s, clip %s" % [pj.arbol().estado, pj.arbol().clip_actual()])
 	_ok("11 sin «Z» ni escala (no respira por escala), sin barra, sin rótulo, la cámara no lo encuadra", je._zetas.is_empty() and pj.scale.is_equal_approx(je._escala_base) and not je.presentacion.barra_visible and je.titulos_mostrados == 0 and (maqueta.get("_camara_tambien") as Array).is_empty() and not bool(maqueta.call("camara_guion_activa")))
@@ -337,10 +337,10 @@ func _bloque_sentado() -> void:
 	colocar_jugador(Vector2i(9, 11))
 	await avanzar_s(0.6)
 	_ok("11 a la fila 11 no dispara", _seq.fase == SecuenciaJefe.Fase.ESPERA)
-	colocar_jugador(Vector2i(12, 8))
+	colocar_jugador(Vector2i(12, 9))
 	var t_disparo: float = reloj.t
 	await avanzar(3)
-	_ok("11 al llegar a la fila 8 dispara: control bloqueado y las dos bocas cerrándose", _seq.fase == SecuenciaJefe.Fase.CIERRE and (jugador as Jugador3D).bloqueado and _seq.vides.size() == 4, str(_seq.fase))
+	_ok("11 al llegar a la fila 9 dispara: control bloqueado y las dos bocas cerrándose", _seq.fase == SecuenciaJefe.Fase.CIERRE and (jugador as Jugador3D).bloqueado and _seq.vides.size() == 4, str(_seq.fase))
 	await avanzar_s(1.3)
 	var rect: Rect2 = cam.get_viewport().get_visible_rect()
 	_ok("11 durante el cierre la cámara enseña la boca norte", rect.grow(-4.0).has_point(cam.unproject_position(_seq.boca_principal)) and _seq.fase == SecuenciaJefe.Fase.CIERRE)
@@ -376,7 +376,7 @@ func _bloque_sentado() -> void:
 	var t_total: float = reloj.t - t_disparo
 	_ok("11 la verja se cierra ANTES de que empiece a levantarse (matorral brotando y 4 casillas bloqueadas)", se_levanto and verja_antes)
 	_ok("11 la aparición dura hasta el primer plano del guion", absf(_seq.duracion_aparicion - ElementalJefe.GUION_T_PRIMER_PLANO) < 0.05 and largo_lev > 0.0, "%.2f s" % _seq.duracion_aparicion)
-	_ok("11 acaba de pie en su casilla (13,5)", celda_pie == Vector2i(13, 5), str(celda_pie))
+	_ok("11 acaba de pie en su casilla (13,7)", celda_pie == Vector2i(13, 7), str(celda_pie))
 	_ok("11 el rótulo sale una sola vez", rotulo and je.titulos_mostrados == 1, "%d" % je.titulos_mostrados)
 	# 6/12 (Pablo, DIARIO 6/12, MS-207): despertar entero, ~7 s hasta el rótulo, y el rótulo al ponerse en guardia. Tramos del vídeo de referencia, en su orden y sin rugido.
 	var t_pp: float = je.seq_duracion_primer_plano()
@@ -418,7 +418,7 @@ func _bloque_sentado_golpe() -> void:
 	_ok("12 acaba la presentación y se abre el combate", _seq.fase == SecuenciaJefe.Fase.LISTA and not _jefe.quieto and not (jugador as Jugador3D).bloqueado)
 
 
-## Carga la escena de verdad y deja `_jefe` y `_seq`. `forzar`: si no es "", coloca al jefe en (11,8) con la fila 13 y lo reconfigura en ese modo de aparición (el mapa trae el modo `dormido`).
+## Carga la escena de verdad y deja `_jefe` y `_seq`. `forzar`: si no es "", coloca al jefe en (11,9) con la fila 14 y lo reconfigura en ese modo de aparición (el mapa trae el modo `dormido`).
 func _montar(forzar: String = "", colocar: bool = true) -> void:
 	await cargar(ESCENA, true)
 	_jefe = null
@@ -432,8 +432,8 @@ func _montar(forzar: String = "", colocar: bool = true) -> void:
 	_ok("0 la escena crea al jefe con secuencia", _jefe != null and _seq != null)
 	if forzar != "" and _jefe != null and _seq != null:
 		if colocar:
-			_jefe.position = Terreno3D.centro_de(Vector2i(11, 8), Terreno3D.y_pies(Vector2i(11, 8)))
-			_seq.fila_disparo = 13
+			_jefe.position = Terreno3D.centro_de(Vector2i(11, 9), Terreno3D.y_pies(Vector2i(11, 9)))
+			_seq.fila_disparo = 14
 			_seq.radio_disparo = 0.0
 		_jefe._jefe_elem.reconfigurar(forzar)
 		await avanzar(3)

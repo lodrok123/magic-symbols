@@ -206,7 +206,7 @@ func _presentacion() -> void:
 	var g := _nuevo(Vector2i(4, Y))
 	var j: ElementalJefe = g._jefe_elem
 	_ok("1 invocar_elemental_jefe da un elemental con ElementalJefe", g.elemental and j != null)
-	_ok("1 epíteto y nombre de serie", j.epiteto == "Guardián de la boca de la cueva" and j.nombre_jefe == "Elemental del bosque" and g.nombre == "Elemental del bosque")
+	_ok("1 epíteto y nombre de serie", j.epiteto == "Guardián de la frontera" and j.nombre_jefe == "Gigantón" and g.nombre == "Gigantón")
 	var capas: int = 0
 	for n in g.get_children():
 		if n is PresentacionJefe:
@@ -214,6 +214,11 @@ func _presentacion() -> void:
 	_ok("1 una sola barra: lleva la de PresentacionJefe y no la grande de Combate3D", capas == 1 and g._jefe_capa == null)
 	var normal := _nuevo(Vector2i(4, 6), false)
 	_ok("1 el elemental normal conserva su barra grande y no lleva presentación", normal._jefe_capa != null and normal._jefe_elem == null)
+	# 7/12 (Pablo, opción A de ESCALA_MAPAS_Y_ARENAS): el puñetazo del jefe es más corto que su cuerpo; el del normal no cambia
+	var k_p: float = g._k_puno()
+	print("AVISO jefe: altura %.2f, k_ref %.2f, k_puno %.2f → alcance %.2f, a cada lado %.2f, empieza a %.2f" % [g.altura, g._k_ref(), k_p, Combate3D.ELEM_ALCANCE_GOLPE * k_p, Combate3D.ELEM_ANCHO_GOLPE * k_p, Combate3D.ELEM_RANGO * k_p])
+	_ok("1 puñetazo del jefe: alcance 4,4-4,8 u, 2,0-2,2 a cada lado, empieza a pegar a 3,3-3,5 u", Combate3D.ELEM_ALCANCE_GOLPE * k_p >= 4.4 and Combate3D.ELEM_ALCANCE_GOLPE * k_p <= 4.8 and Combate3D.ELEM_ANCHO_GOLPE * k_p >= 2.0 and Combate3D.ELEM_ANCHO_GOLPE * k_p <= 2.2 and Combate3D.ELEM_RANGO * k_p >= 3.3 and Combate3D.ELEM_RANGO * k_p <= 3.5 and g._rango_ataque() == Combate3D.ELEM_RANGO * k_p)
+	_ok("1 el elemental normal pega con la escala de su altura (no cambia)", is_equal_approx(normal._k_puno(), normal._k_ref()) and normal._k_puno() == 1.0)
 	for _i in range(3):
 		j.tick(DT)
 	_ok("1 sin haber visto a la jugadora no sale el rótulo", j.titulos_mostrados == 0 and not j.presentacion.titulo_visible)
@@ -308,6 +313,8 @@ func _charcas() -> void:
 	_pasos(g, int((ElementalJefe.T_BEBER + 0.3) / DT))
 	_ok("3 al terminar de beber se cura +%d" % int(Combate3D.ELEM_CURA_AGUA), j.charcas_bebidas == 1 and g.health >= vida_antes + Combate3D.ELEM_CURA_AGUA - 1.0, "vida %.1f → %.1f" % [vida_antes, g.health])
 	_ok("3 y crece (el agua lo agranda la primera vez)", g._ya_crecio and g._potenciado)
+	print("AVISO jefe tras beber: altura %.2f, k_ref %.2f, k_puno %.2f → alcance %.2f, a cada lado %.2f, empieza a %.2f" % [g.altura, g._k_ref(), g._k_puno(), Combate3D.ELEM_ALCANCE_GOLPE * g._k_puno(), Combate3D.ELEM_ANCHO_GOLPE * g._k_puno(), Combate3D.ELEM_RANGO * g._k_puno()])
+	_ok("3 crecido con el agua, el puñetazo no pasa de 5 u de alcance", Combate3D.ELEM_ALCANCE_GOLPE * g._k_puno() <= 5.0)
 	_ok("3 vuelve a su IA (libre) y no repite hasta pasado el intervalo", j.estado == ElementalJefe.Modo.LIBRE)
 	_pasos(g, 120)
 	_ok("3 pasados 2 s sigue sin volver (faltan %.0f s)" % ElementalJefe.T_IR_A_CHARCA, j.estado == ElementalJefe.Modo.LIBRE and j.charcas_bebidas == 1)

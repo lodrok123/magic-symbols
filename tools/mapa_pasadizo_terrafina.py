@@ -63,7 +63,7 @@ for y, fila in enumerate(ARENA):
 piezas += [
     '; --- 8 · ARENA DEL ELEMENTAL DEL BOSQUE (la de PtJefeElemental, corrida 5 columnas) ---',
     '; pieza a_bosque salida 16 1 celdas=16,1+17,1 a=Bosque_01:inicio',
-    '; pieza jefe elemental_jefe 18 5 nombre=Elemental_del_bosque secuencia=si aparicion=sentado fila=8 radio=5 cierra=16,4+17,4+16,17+17,17',
+    '; pieza jefe elemental_jefe 18 5 secuencia=si aparicion=sentado fila=8 radio=5 cierra=16,4+17,4+16,17+17,17',
     '; pieza columna_oeste columna 13 10 jefe=si',
     '; pieza columna_este columna 20 10 jefe=si',
     '; pieza columna_sur columna 19 12 jefe=si',

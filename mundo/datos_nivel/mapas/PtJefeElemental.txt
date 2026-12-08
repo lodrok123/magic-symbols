@@ -3,18 +3,18 @@
 ###########..###########
 ###########..###########
 ###########..###########
-#########......#########
+###########..###########
+##########....##########
 ########T......T########
-#######....~~....#######
-######T..........T######
-######............######
-######............######
-######............######
-######............######
-######T..........T######
-#######....~~....#######
+########...~~...########
+#######T........T#######
+#######..........#######
+#######..........#######
+#######T........T#######
+########...~~...########
 ########T......T########
-#########......#########
+##########....##########
+###########..###########
 ###########..###########
 ###########..###########
 ###########S.###########
@@ -22,44 +22,45 @@
 ########################
 ; ======================================================================================================================
 ;  Nivel de prueba «PtJefeElemental» (a mano: no lleva la palabra que autoriza al generador a reescribirlo). 24 × 22.
-;  La sala de salida de Cueva_Terrafina con el elemental del bosque como JEFE (pieza `elemental_jefe`, enemigos/elemental_jefe.gd): arena CIRCULAR de 12 casillas
-;  de diámetro (1/12, Pablo) con el bioma de CUEVA (sin hierba, como Cueva_Terrafina) y dos charcas pequeñas (~, el agua a la que va a beber en las fases 2 y 3).
+;  La sala de salida de Cueva_Terrafina con el elemental del bosque como JEFE (pieza `elemental_jefe`, enemigos/elemental_jefe.gd): arena CIRCULAR de 10 casillas
+;  de diámetro (7/12, Pablo, opción A de ESCALA_MAPAS_Y_ARENAS: antes 12; con el puñetazo del jefe más corto) con el bioma de CUEVA (sin hierba, como Cueva_Terrafina) y dos charcas pequeñas (~, el agua a la que va a beber en las fases 2 y 3).
 ;  Kit de la demo: fuego, flecha, línea vertical (muro) y horizontal (haz). Cámara propia de sala de jefe, más inclinada (la escena: inclinacion_camara / zoom_camara),
 ;  que además mantiene al jefe siempre en pantalla (prueba_test2 `camara_tambien_ver`: centra a los dos y abre el zoom lo justo).
+; 7/12 (Pablo, opción A de ESCALA_MAPAS_Y_ARENAS): arena de 10 casillas (columnas 7-16, filas 6-15; antes 6-17 y 5-16). Todo lo de abajo se movió con ella.
 ;  Escena: escenas/PruebaPtJefeElemental.tscn. Pruebas: herramientas/prueba_elemental_jefe.gd, comprobar_escena_jefe_elemental.gd y prueba_secuencia_jefe_elemental.gd (la presentación).
 ; ======================================================================================================================
 ; # pared · . suelo · ~ charca (agua) · S entrada (sur, desde la cueva) · la salida es el pasillo del norte · T brasero de cueva (antorcha, encendido de serie)
 ;
 ; zona 1,1..22,20 cueva mezcla=0.8 rotulo=PtJefeElemental
 ;
-; camara 6,5..17,16
+; camara 7,6..16,15
 ;
 ; pieza inicio entrada 11 19 mira=n
 ; pieza desde_cueva entrada 11 19 mira=n
 ; 1/12 (Pablo): sale al NORTE; lo que viene después de la cueva es Bosque_01 (como la salida m1 de Cueva_Terrafina)
 ; pieza a_bosque salida 11 1 celdas=11,1+12,1 a=Bosque_01:inicio
-; (el parámetro `epiteto=` solo admite letras sin acentos y «_»; sin él sale el de serie, «Guardián de la boca de la cueva»)
-; 1/12 (Pablo): PRESENTACIÓN «inspirada en Zelda» (secuencia=si, enemigos/secuencia_jefe.gd): el jefe espera hundido bajo un montículo; al llegar ella a la fila 13 (o más al norte) crujido, se cierran las DOS bocas con
-; enredaderas (cierra=: pasillo norte (11,4)+(12,4) y entrada sur (11,17)+(12,17); no arden y se abren al morir), sale del suelo, primer plano, rótulo y combate. `aparicion=muerte` = el clip de muerte al revés (para comparar).
-; 1/12 (Pablo, experimento «dormido»): el jefe DUERME tumbado a la vista junto a la salida, en (13,5) (suelo del borde noreste de la arena, pegado al pasillo norte —columnas 11-12— pero lejos de los braseros (8,6) y (15,6), que lo prenderían: tumbado a lo largo
-; del eje norte-sur no tapa el paso ni se mete en la pared). Salta al pasar ella por la fila 8 (`fila=8`: la boca norte está en la 4), si se acerca a menos de 5 u de él (`radio=5`) o si le PEGA. Se levanta (clip de muerte al revés), primer plano, rótulo y combate.
+; (los parámetros `epiteto=` y `nombre=` solo admiten letras sin acentos y «_»; sin ellos salen los de serie, «Guardián de la frontera» / «Gigantón», 8/12)
+; 1/12 (Pablo): PRESENTACIÓN «inspirada en Zelda» (secuencia=si, enemigos/secuencia_jefe.gd): el jefe espera hundido bajo un montículo; al llegar ella a la fila 14 (o más al norte) crujido, se cierran las DOS bocas con
+; enredaderas (cierra=: pasillo norte (11,5)+(12,5) y entrada sur (11,16)+(12,16); no arden y se abren al morir), sale del suelo, primer plano, rótulo y combate. `aparicion=muerte` = el clip de muerte al revés (para comparar).
+; 1/12 (Pablo, experimento «dormido»): el jefe DUERME tumbado a la vista junto a la salida, en (13,7) (suelo del borde noreste de la arena, pegado al pasillo norte —columnas 11-12— pero lejos de los braseros (8,7) y (15,7), que lo prenderían: tumbado a lo largo
+; del eje norte-sur no tapa el paso ni se mete en la pared). Salta al pasar ella por la fila 9 (`fila=9`: la boca norte está en la 5), si se acerca a menos de 5 u de él (`radio=5`) o si le PEGA. Se levanta (clip de muerte al revés), primer plano, rótulo y combate.
 ; 1/12 (Pablo): ahora paricion=sentado (en cuclillas sobre una roca baja, clip de Mixamo; sin «Z»; el golpe lo despierta igual). paricion=dormido = tumbado con «Z».
-; Para volver a las otras formas de aparecer: `aparicion=suelo` (hundido bajo un montículo, pónlo en (11,8) y `fila=13`) o `aparicion=muerte`.
-; pieza jefe elemental_jefe 13 5 nombre=Elemental_del_bosque secuencia=si aparicion=sentado fila=8 radio=5 cierra=11,4+12,4+11,17+12,17
+; Para volver a las otras formas de aparecer: `aparicion=suelo` (hundido bajo un montículo, pónlo en (11,9) y `fila=14`) o `aparicion=muerte`.
+; pieza jefe elemental_jefe 13 7 secuencia=si aparicion=sentado fila=9 radio=5 cierra=11,5+12,5+11,16+12,16
 ;
 ; 1/12 (Pablo, «antorchas alrededor de su arena para que haya luz ambiental»): ocho braseros de cueva encendidos en el borde del círculo
-; pieza antorcha_1 brasero 8 6 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_2 brasero 15 6 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_3 brasero 6 8 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_4 brasero 17 8 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_5 brasero 6 13 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_6 brasero 17 13 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_7 brasero 8 15 modelo=cueva encendido=si luz=2.2
-; pieza antorcha_8 brasero 15 15 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_1 brasero 8 7 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_2 brasero 15 7 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_3 brasero 7 9 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_4 brasero 16 9 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_5 brasero 7 12 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_6 brasero 16 12 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_7 brasero 8 14 modelo=cueva encendido=si luz=2.2
+; pieza antorcha_8 brasero 15 14 modelo=cueva encendido=si luz=2.2
 ;
 ; 2/12 (Pablo, MS-206 «B: columna»): PUZLE ALTERNATIVO PARA DAÑAR AL JEFE. Tres columnas agrietadas (`jefe=si`, objetos/columna_jefe_3d.gd): si ella se esconde detrás de una, en línea con él, su puñetazo
 ; da en la columna y esta se le cae encima (daño grande + aturdido; un solo uso; la casilla queda libre). No las rompe ningún hechizo. Repartidas: una a cada lado de la arena y una al sur, lejos de las charcas
-; (11,7) (12,7) (11,14) (12,14), de los pasillos (columnas 11-12) y de los braseros.
-; pieza columna_oeste columna 8 10 jefe=si
-; pieza columna_este columna 15 10 jefe=si
+; (11,8) (12,8) (11,13) (12,13), de los pasillos (columnas 11-12) y de los braseros.
+; pieza columna_oeste columna 9 10 jefe=si
+; pieza columna_este columna 14 10 jefe=si
 ; pieza columna_sur columna 14 12 jefe=si

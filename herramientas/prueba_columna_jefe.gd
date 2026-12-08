@@ -167,7 +167,7 @@ func _principal() -> void:
 	col.recibir_explosion(col.global_position)
 	_ok("1 una explosión no la rompe", not col.roto_ya)
 	_ok("1 sigue bloqueando su casilla (si la prueba tiene solidez)", Terreno3D.bloqueada(cc) == bloqueada)
-	_ok("1 el jefe la ve como columna que esconde a la jugadora (y su rango crece %.1f u)" % ElementalJefe.RANGO_EXTRA_COLUMNA, j.columna_que_la_esconde() == col and is_equal_approx(g._rango_ataque(), Combate3D.ELEM_RANGO * g._k_ref() + ElementalJefe.RANGO_EXTRA_COLUMNA))
+	_ok("1 el jefe la ve como columna que esconde a la jugadora (y su rango crece %.1f u)" % ElementalJefe.RANGO_EXTRA_COLUMNA, j.columna_que_la_esconde() == col and is_equal_approx(g._rango_ataque(), Combate3D.ELEM_RANGO * g._k_puno() + ElementalJefe.RANGO_EXTRA_COLUMNA))
 	# 2. pega a la columna, no a ella
 	_persigue(g)
 	var vida_j: float = _jug.vida
@@ -244,7 +244,7 @@ func _normal() -> void:
 	var col := _columna(Vector2i(9, Y))
 	var g := _jefe(Vector2i(5, Y), false)
 	_poner_jugadora(Vector2i(11, Y))
-	_ok("6 el elemental normal no tiene ElementalJefe: su rango no cambia y no golpea columnas", g._jefe_elem == null and is_equal_approx(g._rango_ataque(), Combate3D.ELEM_RANGO * g._k_ref()))
+	_ok("6 el elemental normal no tiene ElementalJefe: su rango no cambia y no golpea columnas", g._jefe_elem == null and is_equal_approx(g._rango_ataque(), Combate3D.ELEM_RANGO * g._k_puno()) and is_equal_approx(g._k_puno(), g._k_ref()))
 	_persigue(g)
 	g._golpe_elemental()
 	_ok("6 su puñetazo no rompe la columna", not col.roto_ya)

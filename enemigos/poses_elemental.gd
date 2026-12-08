@@ -182,7 +182,9 @@ static func _peso(f: Dictionary, t: float) -> float:
 ## con suavidad, y empieza y acaba EXACTAMENTE en la primera y la última pose.
 ## `fijaciones`: contactos que se mantienen FOTOGRAMA A FOTOGRAMA con IK mientras el cuerpo se mueve. Cada una: {"raiz", "medio", "punta", "objetivo": Vector3, "polo": Vector3,
 ## "t0", "t1", "entra", "sale" (s), y opcionales "hijo" + "dir" (orientar la punta: su hueso hijo mira a `dir`) o "conservar": true}.
+## Una clave [s, pose, curva, true] es MARCADA: el suavizado no le quita amplitud (ver `CONSERVA_ANCHO`).
 const FPS: float = 30.0
+static var CONSERVA_ANCHO: float = 0.14            ## s a cada lado de una clave marcada en que el suavizado va cediendo
 static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.16, fijaciones: Array = []) -> Animation:
 	var an := Animation.new()
 	var dur: float = float((claves[claves.size() - 1] as Array)[0])
@@ -211,6 +213,16 @@ static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.1
 		tramo.append(k)
 		avance.append(u)
 	var pasadas: int = int(round(2.0 * pow(suavizado * FPS, 2.0)))
+	# 7/12 (revisión de Pablo, punto 4: «el suavizado borra la anticipación y el golpe»): las claves MARCADAS (4.º elemento true: hundirse antes de empujar, lo más alto, el
+	# pisotón, los puños que se plantan) conservan su amplitud: cerca de ellas el fotograma vuelve a la curva sin suavizar (peso 1 en la clave, 0 a `CONSERVA_ANCHO` s).
+	var conserva: PackedFloat32Array = PackedFloat32Array()
+	conserva.resize(n)
+	for c in claves:
+		var ca: Array = c
+		if ca.size() > 3 and bool(ca[3]):
+			for f in n:
+				var w: float = clampf(1.0 - absf(float(f) / FPS - float(ca[0])) / CONSERVA_ANCHO, 0.0, 1.0)
+				conserva[f] = maxf(conserva[f], w * w * (3.0 - 2.0 * w))
 	var todo: Array = []                           # todo[hueso][fotograma] = Quaternion
 	for b in nb:
 		var qs: Array = []
@@ -221,6 +233,7 @@ static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.1
 			if f > 0 and (qs[f - 1] as Quaternion).dot(q) < 0.0:
 				q = -q
 			qs.append(q)
+		var crudo: Array = qs.duplicate()
 		for p in pasadas:
 			var nuevo: Array = qs.duplicate()
 			for f in range(1, n - 1):
@@ -229,17 +242,24 @@ static func clip_de_claves(sk: Skeleton3D, claves: Array, suavizado: float = 0.1
 				var a2: Quaternion = qs[f + 1] as Quaternion
 				nuevo[f] = Quaternion(a0.x + 2.0 * a1.x + a2.x, a0.y + 2.0 * a1.y + a2.y, a0.z + 2.0 * a1.z + a2.z, a0.w + 2.0 * a1.w + a2.w).normalized()
 			qs = nuevo
+		for f in n:
+			if conserva[f] > 0.0:
+				qs[f] = (qs[f] as Quaternion).slerp(crudo[f] as Quaternion, conserva[f])
 		todo.append(qs)
 	var ps: Array = []
 	for f in n:
 		var pa: Vector3 = ((claves[tramo[f]] as Array)[1] as Dictionary)["cadera"] as Vector3
 		var pb: Vector3 = ((claves[tramo[f] + 1] as Array)[1] as Dictionary)["cadera"] as Vector3
 		ps.append(pa.lerp(pb, avance[f]))
+	var ps_crudo: Array = ps.duplicate()
 	for p in pasadas:
 		var nuevo_p: Array = ps.duplicate()
 		for f in range(1, n - 1):
 			nuevo_p[f] = ((ps[f - 1] as Vector3) + 2.0 * (ps[f] as Vector3) + (ps[f + 1] as Vector3)) * 0.25
 		ps = nuevo_p
+	for f in n:
+		if conserva[f] > 0.0:
+			ps[f] = (ps[f] as Vector3).lerp(ps_crudo[f] as Vector3, conserva[f])
 	# Contactos fijos: IK en cada fotograma en que la fijación pesa
 	for fj in fijaciones:
 		var fd: Dictionary = fj

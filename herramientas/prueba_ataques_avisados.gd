@@ -193,7 +193,7 @@ func _caso_elemental() -> void:
 	_ok("3 elemental: sale ≥ 0,4 s antes (%.2f s)" % a.t_impacto, a.t_impacto >= AvisoAtaque3D.T_MIN - 0.001)
 	var gp: Vector3 = g.position
 	var f: Vector3 = Vector3(g.mirada.x, 0.0, g.mirada.z).normalized()
-	var k: float = g._k_ref()
+	var k: float = g._k_puno()                               # 7/12: la escala del puñetazo (en el normal es la de su altura; en el jefe, ElementalJefe.k_golpe)
 	var regla := func(p: Vector3) -> bool:
 		var rel: Vector3 = p - gp
 		rel.y = 0.0

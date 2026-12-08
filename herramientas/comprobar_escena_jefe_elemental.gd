@@ -34,9 +34,15 @@ func _initialize() -> void:
 	if jefes.size() == 1:
 		var j: Combate3D = jefes[0]
 		var celda: Vector2i = Terreno3D.celda_de(j.position)
-		var bien_puesto: bool = celda == Vector2i(13, 5)
-		print(("OK    " if bien_puesto else "FALLO ") + "está en su casilla del mapa (13,5)  " + str(celda))
+		var bien_puesto: bool = celda == Vector2i(13, 7)
+		print(("OK    " if bien_puesto else "FALLO ") + "está en su casilla del mapa (13,7)  " + str(celda))
 		if not bien_puesto:
+			fallos += 1
+		var kp: float = j._k_puno()       # 7/12 (Pablo, opción A de ESCALA_MAPAS_Y_ARENAS): con el modelo de verdad (agrandado ×1,7) se mide el puñetazo del jefe frente a su cuerpo
+		print("AVISO jefe real: altura %.2f, k_ref %.2f, k_puno %.2f → alcance %.2f, a cada lado %.2f, empieza a %.2f" % [j.altura, j._k_ref(), kp, Combate3D.ELEM_ALCANCE_GOLPE * kp, Combate3D.ELEM_ANCHO_GOLPE * kp, j._rango_ataque()])
+		var puno_ok: bool = j._k_ref() > kp and Combate3D.ELEM_ALCANCE_GOLPE * kp <= 4.8 and Combate3D.ELEM_ANCHO_GOLPE * kp <= 2.2 and j._rango_ataque() <= 3.5
+		print(("OK    " if puno_ok else "FALLO ") + "el puñetazo del jefe es más corto que su cuerpo (alcance ≤ 4,8 u, ≤ 2,2 a cada lado, empieza a ≤ 3,5 u)")
+		if not puno_ok:
 			fallos += 1
 		var barra: bool = j._jefe_capa == null and j._jefe_elem.presentacion != null
 		print(("OK    " if barra else "FALLO ") + "una sola barra (la de la presentación)")
@@ -50,7 +56,7 @@ func _initialize() -> void:
 		if not con_secuencia:
 			fallos += 1
 		else:
-			maq.call("ir_a", Vector2i(12, 8))             # el jefe duerme (aparicion=dormido, fila 8): la fila lo despierta
+			maq.call("ir_a", Vector2i(12, 9))             # 7/12: arena de 10 casillas (antes (12,8)); el jefe duerme (aparicion=dormido, fila 9): la fila lo despierta
 			var t_fin: int = Time.get_ticks_msec() + 20000
 			while seq.fase != SecuenciaJefe.Fase.LISTA and Time.get_ticks_msec() < t_fin:
 				await process_frame
@@ -76,7 +82,7 @@ func _jefe_siempre_visible(maq: Node, j: Combate3D) -> int:
 	j.quieto = true
 	var fallos: int = 0
 	var rect: Rect2 = cam.get_viewport().get_visible_rect()
-	for celda in [Vector2i(11, 15), Vector2i(11, 16), Vector2i(6, 11), Vector2i(17, 11), Vector2i(9, 16), Vector2i(14, 5), Vector2i(12, 9)]:
+	for celda in [Vector2i(11, 14), Vector2i(11, 16), Vector2i(7, 11), Vector2i(16, 11), Vector2i(9, 14), Vector2i(13, 6), Vector2i(12, 9)]:
 		maq.call("ir_a", celda)
 		for i in 3:
 			await process_frame
