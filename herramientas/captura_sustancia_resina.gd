@@ -1,5 +1,5 @@
 extends SceneTree
-## CAPTURA del shader de sustancia aplicado a la resina (8/12/2026, 2.ª pasada). NECESITA VENTANA (GPU):
+## CAPTURA del shader de sustancia aplicado a la resina (8/12/2026, 3.ª pasada: ficheros resina_v3*). NECESITA VENTANA (GPU):
 ##   tools\Godot_v4.7.2-stable_win64.exe --path . --resolution 1600x800 --script res://herramientas/captura_sustancia_resina.gd
 ## Hace, en la carpeta de revisión, con el icono de referencia (arte/iconos/resina.png) pegado arriba a la izquierda:
 ##   resina_v2.png          · de izquierda a derecha: esfera con el material ANTIGUO plano, pegote del molino (fase 0.7 del goteo, fundido 0), el mismo a fundido 0.6,
@@ -51,9 +51,9 @@ func _montar() -> void:
 	# ---- foto general
 	_nueva_escena()
 	_esfera(Vector3(-3.4, 0.4, 0), 0.22 * 1.6, _material_antiguo())
-	var a: ResinaColgante = _colgante(Vector3(-1.8, CY * 1.6, 0), 1.6, 0.0)
+	var a: ResinaColgante = _colgante(Vector3(-1.8, CY * 1.6, 0), 1.6, 0.0, 1)
 	a.ir_a_fase(0.7)
-	var b: ResinaColgante = _colgante(Vector3(-0.2, CY * 1.6, 0), 1.6, 0.0)
+	var b: ResinaColgante = _colgante(Vector3(-0.2, CY * 1.6, 0), 1.6, 0.0, 2)
 	b.ir_a_fase(0.7)
 	b.poner_fundido(0.6)
 	var lz := Lanzable3D.new()
@@ -80,24 +80,33 @@ func _montar() -> void:
 	JarronCargado.poner_marca(jarron, "resina", 0.5)
 	_cam.position = Vector3(0.0, 1.3, 8.0)
 	_cam.look_at(Vector3(0.0, 0.9, 0.0))
-	await _foto("resina_v2")
+	await _foto("resina_v3")
 
 	# ---- goteo: un pegote grande en cuatro momentos
 	for i in 4:
 		_nueva_escena()
-		var c: ResinaColgante = _colgante(Vector3(0, CY * 2.6, 0), 2.6, 0.0)
+		var c: ResinaColgante = _colgante(Vector3(0, CY * 2.6, 0), 2.6, 0.0, 1)
 		c.ir_a_fase([0.05, 0.5, 0.79, 0.815][i])
 		_cam_solo()
-		await _foto("resina_v2_goteo_%d" % (i + 1))
+		await _foto("resina_v3_goteo_%d" % (i + 1))
 
 	# ---- fundido: escurre y deja el charco
 	for i in 3:
 		_nueva_escena()
-		var c: ResinaColgante = _colgante(Vector3(0, CY * 2.6, 0), 2.6, 0.0)
+		var c: ResinaColgante = _colgante(Vector3(0, CY * 2.6, 0), 2.6, 0.0, 1)
 		c.ir_a_fase(0.7)
 		c.poner_fundido([0.3, 0.6, 0.85][i])
 		_cam_solo()
-		await _foto("resina_v2_fundido_%d" % (i + 1))
+		await _foto("resina_v3_fundido_%d" % (i + 1))
+
+	# ---- primer plano del charco
+	_nueva_escena()
+	var ch: ResinaColgante = _colgante(Vector3(0, CY * 2.6, 0), 2.6, 0.0, 1)
+	ch.ir_a_fase(0.7)
+	ch.poner_fundido(0.6)
+	_cam.position = Vector3(0.6, 0.9, 3.4)
+	_cam.look_at(Vector3(0.0, 0.25, 0.0))
+	await _foto("resina_v3_charco")
 	quit()
 
 
@@ -121,9 +130,9 @@ func _nueva_escena() -> void:
 	_cont.add_child(suelo)
 
 
-func _colgante(pos: Vector3, escala: float, fase: float) -> ResinaColgante:
+func _colgante(pos: Vector3, escala: float, fase: float, semilla: int = 0) -> ResinaColgante:
 	var c := ResinaColgante.new()
-	c.montar(CY - 0.12, 0.12, fase, true, true)
+	c.montar(CY - 0.12, 0.12, fase, true, true, 1.0, semilla)
 	c.position = pos
 	c.scale = Vector3.ONE * escala
 	_cont.add_child(c)

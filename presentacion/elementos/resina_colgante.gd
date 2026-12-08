@@ -13,7 +13,7 @@ const GRAVEDAD: float = 9.0             ## u/s²: caída de la gota suelta
 const VEL_GOTEO_FUNDIDO: float = 4.0    ## cuánto más deprisa gotea cuando está del todo fundida (×(1 + esto))
 const RADIO_CHARCO: float = 0.13        ## u: charco en reposo
 const RADIO_CHARCO_FUNDIDO: float = 0.5 ## u: charco con la resina fundida
-const GROSOR_CHARCO: float = 0.14       ## relación alto/radio del charco (una esfera aplastada)
+const GROSOR_CHARCO: float = 0.55       ## escala vertical del charco respecto a la horizontal (la malla ya es una cúpula baja: `Sustancias.ALTO_CHARCO`)
 
 var alto: float = 0.75
 var caida: float = 0.12                 ## u entre la punta y el suelo
@@ -21,6 +21,8 @@ var r_tope: float = 0.2
 var r_cuello: float = 0.045
 var r_gota: float = 0.11
 var fase: float = 0.0                   ## desfase del ciclo, 0..1
+var semilla: int = 0                    ## variación propia de este pegote (curva del cuello, gota descentrada, contorno del charco); 0 = sin variación
+var _desvio: Vector3 = Vector3.ZERO     ## desvío lateral del centro de la gota
 var gotea: bool = false                 ## si deja caer gotas (en un borde de jarrón, no)
 var charco: bool = false                ## si hay charco en el suelo
 
@@ -35,24 +37,31 @@ var _mat_pasivo: ShaderMaterial = null
 
 
 ## Monta las mallas (antes de añadirlo al árbol). Tamaños en unidades del mundo, `escala` los multiplica todos.
-func montar(p_alto: float, p_caida: float, p_fase: float, p_gotea: bool, p_charco: bool, escala: float = 1.0) -> void:
+func montar(p_alto: float, p_caida: float, p_fase: float, p_gotea: bool, p_charco: bool, escala: float = 1.0, p_semilla: int = 0) -> void:
 	alto = p_alto
 	caida = p_caida
 	fase = p_fase
 	gotea = p_gotea
 	charco = p_charco
+	semilla = p_semilla
 	r_tope *= escala
 	r_cuello *= escala
 	r_gota *= escala
+	var malla: ArrayMesh = Sustancias.malla_colgante(alto, r_tope, r_cuello, r_gota, semilla)
+	r_gota = float(malla.get_meta("r_gota"))                  # con la variación de la semilla
+	_desvio = malla.get_meta("desvio_gota") as Vector3        # la gota queda descentrada
 	_mat = Sustancias.resina()
 	_mat.set_shader_parameter("colgante", 1.0)
 	_mat.set_shader_parameter("y_gota", -alto + r_gota)
 	_mat.set_shader_parameter("ciclo", 0.55)
 	_mat.set_shader_parameter("bajada_fundido", caida + r_gota * 0.7)
 	_mat_pasivo = Sustancias.resina()
+	# el charco y la gota que cae son suaves: sin puntos blancos y casi sin burbujas
+	_mat_pasivo.set_shader_parameter("fuerza_puntos", 0.2)
+	_mat_pasivo.set_shader_parameter("densidad_burbujas", 0.0)
 	_masa = MeshInstance3D.new()
 	_masa.name = "masa"
-	_masa.mesh = Sustancias.malla_colgante(alto, r_tope, r_cuello, r_gota)
+	_masa.mesh = malla
 	_masa.material_override = _mat
 	add_child(_masa)
 	if gotea:
@@ -65,14 +74,9 @@ func montar(p_alto: float, p_caida: float, p_fase: float, p_gotea: bool, p_charc
 	if charco:
 		_charco = MeshInstance3D.new()
 		_charco.name = "charco"
-		var sm := SphereMesh.new()
-		sm.radius = 1.0
-		sm.height = 2.0
-		sm.radial_segments = 40
-		sm.rings = 8
-		_charco.mesh = sm
+		_charco.mesh = Sustancias.malla_charco(semilla)       # cúpula con borde redondeado y contorno irregular
 		_charco.material_override = _mat_pasivo
-		_charco.position = Vector3(0.0, -alto - caida, 0.0)
+		_charco.position = Vector3(_desvio.x, -alto - caida - 0.004, _desvio.z)
 		add_child(_charco)
 	_actualizar(0.0)
 
@@ -117,10 +121,10 @@ func _actualizar(delta: float) -> void:
 			var y: float = (-alto + r_gota) - 0.5 * GRAVEDAD * dt * dt
 			var suelo: float = -alto - caida + r_gota * 0.6
 			_gota.visible = y > suelo and s > 0.05
-			_gota.position = Vector3(0.0, maxf(y, suelo), 0.0)
+			_gota.position = Vector3(_desvio.x, maxf(y, suelo), _desvio.z)
 		else:
 			_gota.visible = false
 	if _charco != null:
 		var k: float = smoothstep(0.1, 0.7, _fundido)
 		var r: float = lerpf(RADIO_CHARCO, RADIO_CHARCO_FUNDIDO, k) * (1.0 - smoothstep(0.85, 1.0, _fundido))
-		_charco.scale = Vector3(r, maxf(r * GROSOR_CHARCO, 0.0001), r)
+		_charco.scale = Vector3(maxf(r, 0.0001), maxf(r * GROSOR_CHARCO, 0.0001), maxf(r, 0.0001))

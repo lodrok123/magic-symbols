@@ -11,10 +11,12 @@ render_mode cull_back, diffuse_burley, specular_schlick_ggx;
 group_uniforms colores;
 /// Color de las zonas GRUESAS (resina: #D9772B, el de objetos.tsv): más anaranjado.
 uniform vec4 color_base : source_color = vec4(0.851, 0.467, 0.169, 1.0);
-/// Color del cuerpo: miel dorada (nunca amarillo limón ni verdoso).
+/// Color del cuerpo de grosor medio: miel dorada anaranjada (nunca amarillo limón ni verdoso).
 uniform vec4 color_miel : source_color = vec4(0.97, 0.54, 0.08, 1.0);
-/// Color de los bordes finos: luminoso, dorado cálido.
-uniform vec4 color_borde : source_color = vec4(1.0, 0.70, 0.26, 1.0);
+/// Color de las zonas muy finas (bordes, hilos): amarillo miel luminoso, cálido (nunca verdoso).
+uniform vec4 color_borde : source_color = vec4(1.0, 0.72, 0.24, 1.0);
+/// Color de las zonas más gruesas y hondas: naranja tostado (rojizo, sin llegar a marrón).
+uniform vec4 color_tostado : source_color = vec4(0.74, 0.30, 0.04, 1.0);
 /// Color de las burbujas interiores.
 uniform vec4 color_burbuja : source_color = vec4(1.0, 0.84, 0.52, 1.0);
 /// Color de los reflejos grandes y puntos de luz: crema.
@@ -88,6 +90,7 @@ uniform float y_gota = -0.6;
 
 varying vec3 pos_obj;
 varying vec3 vista_obj;
+varying float grosor_v;   // grosor local aproximado (radio del perfil o altura del charco), ya deformado
 
 vec3 hash3(vec3 p) {
 	p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
@@ -141,6 +144,7 @@ void vertex() {
 	vec3 cam_obj = (inverse(MODEL_MATRIX) * vec4(INV_VIEW_MATRIX[3].xyz, 1.0)).xyz;
 	vista_obj = cam_obj - VERTEX;
 	float f = fundido;
+	grosor_v = UV.x;
 	if (colgante > 0.5) {
 		float wn = COLOR.r;   // peso del cuello
 		float wb = COLOR.g;   // peso de la gota
@@ -156,6 +160,8 @@ void vertex() {
 		rad *= 1.0 - grosor_cuello * c * wn;                 // el cuello se adelgaza
 		rad *= 1.0 - 0.6 * f * wt;                           // fundido: la unión se vacía...
 		rad *= 1.0 + 1.2 * f * wn * (1.0 - 0.5 * c);         // ...y la masa baja por el cuello
+		rad *= 1.0 + 0.9 * f * wb * smoothstep(0.7, 1.0, u); // fundido: la base de la gota se ensancha como un pie que se abre al charco
+		grosor_v *= rad;
 		VERTEX.xz *= rad;
 		VERTEX.y += (1.0 - c) * estiramiento * u;            // recogida = el extremo sube
 		VERTEX.y -= bajada_fundido * f * wb;                 // fundido: la gota baja hasta el suelo
@@ -179,9 +185,16 @@ void fragment() {
 	float hondo = clamp(dot(n, normalize(VIEW)), 0.0, 1.0);
 	float fres = pow(1.0 - hondo, potencia_borde);
 
-	// cuerpo: miel dorada; más grueso (centro, vetas) = más anaranjado
-	float grueso = clamp(hondo * 0.95 + (v - 0.5) * fuerza_vetas * 1.2, 0.0, 1.0) * grosor_color;
-	vec3 col = mix(color_miel.rgb, color_base.rgb, grueso);
+	// grosor aproximado: radio local del perfil (dato de vértice) + fresnel (mirar de frente = atravesar más masa) + vetas
+	float th = smoothstep(0.015, 0.14, grosor_v);
+	float espesor = clamp(th * 0.65 + hondo * 0.35 + (v - 0.5) * fuerza_vetas * 0.5, 0.0, 1.0);
+	// rampa de profundidad: amarillo miel fino -> miel anaranjada -> naranja del icono -> tostado en lo más hondo, con transición suave
+	vec3 col = mix(color_borde.rgb, color_miel.rgb, smoothstep(0.05, 0.45, espesor));
+	col = mix(col, color_base.rgb, smoothstep(0.35, 0.8, espesor) * grosor_color);
+	col = mix(col, color_tostado.rgb, smoothstep(0.72, 1.0, espesor) * grosor_color * 0.8);
+	// luz que entra por el lado opuesto a la cámara y atraviesa la masa: brilla dorado donde es fina
+	float trans = clamp(dot(vec3(0.45, 0.35, -0.8), n) + 0.4, 0.0, 1.0) * (1.0 - espesor * 0.6);
+	col = mix(col, color_borde.rgb, trans * 0.35);
 
 	// burbujas interiores: dos capas metidas hacia dentro según la vista (paralaje); sin contorno oscuro
 	vec3 p1 = (pos_obj - vo * profundidad_burbujas) * escala_burbujas;
@@ -195,11 +208,15 @@ void fragment() {
 	// borde fino luminoso
 	col = mix(col, color_borde.rgb, clamp(fres * fuerza_borde, 0.0, 1.0));
 
-	// reflejos falsos en espacio de vista: una mancha alargada que sigue la curvatura, una media luna abajo y puntos
-	float b_alta = 1.0 - smoothstep(ancho_reflejo * 0.35, ancho_reflejo, abs(n.x - pos_reflejo));
-	float mancha = b_alta * smoothstep(0.1, 0.5, n.z) * smoothstep(-0.55, 0.0, n.y) * (0.8 + 0.2 * sin(pos_obj.y * 7.0 + 1.0));
-	float b_baja = 1.0 - smoothstep(ancho_reflejo * 0.25, ancho_reflejo * 0.7, abs(n.x + pos_reflejo * 0.9));
-	float luna = b_baja * smoothstep(0.1, 0.5, n.z) * smoothstep(0.1, -0.35, n.y) * 0.5;
+	// reflejos falsos en espacio de vista que dependen del grosor local: anchos en los abultamientos, finos en el cuello, de intensidad variable
+	// (ruido a lo largo y un leve meandro lateral para que no parezcan pintados)
+	float anch = ancho_reflejo * (0.3 + 1.4 * th);
+	float meandro = (ruido_valor(vec3(pos_obj.y * 5.0, 2.3, pos_obj.x * 5.0)) - 0.5) * 0.28;
+	float b_alta = 1.0 - smoothstep(anch * 0.3, anch, abs(n.x - pos_reflejo - meandro));
+	float varia = smoothstep(0.2, 0.75, ruido_valor(vec3(pos_obj.y * 9.0 + 3.0, pos_obj.x * 6.0, 1.7)));
+	float mancha = b_alta * smoothstep(0.1, 0.5, n.z) * smoothstep(-0.55, 0.0, n.y) * (0.25 + 0.75 * varia) * (0.35 + 0.65 * th);
+	float b_baja = 1.0 - smoothstep(anch * 0.25, anch * 0.8, abs(n.x + pos_reflejo * 0.9 - meandro));
+	float luna = b_baja * smoothstep(0.1, 0.5, n.z) * smoothstep(0.1, -0.35, n.y) * 0.5 * (0.3 + 0.7 * varia) * th;
 	float punto1 = smoothstep(0.972, 0.99, dot(n, normalize(vec3(-0.30, 0.60, 0.74))));
 	float punto2 = smoothstep(0.985, 0.996, dot(n, normalize(vec3(0.42, -0.45, 0.78)))) * 0.8;
 	float hl = clamp((mancha + luna) * fuerza_reflejos + (punto1 + punto2) * fuerza_puntos, 0.0, 1.0);
@@ -211,5 +228,6 @@ void fragment() {
 	// luz interior: más fuerte donde es fino/claro y en las burbujas; el fundido la sube y la hace latir
 	float interior = (0.7 + 0.5 * fres + 0.4 * bb);
 	float e = emision_base + emision_fundido * f * (0.8 + 0.4 * sin(TIME * 4.0 + pos_obj.y * 12.0));
-	EMISSION = color_emision.rgb * e * interior + color_crema.rgb * hl * 0.35;
+	EMISSION = color_emision.rgb * e * interior + color_crema.rgb * hl * 0.35 + color_miel.rgb * trans * 0.18;
+	BACKLIGHT = color_miel.rgb * (1.0 - espesor * 0.5) * 0.5;
 }

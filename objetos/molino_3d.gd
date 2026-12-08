@@ -148,7 +148,8 @@ func _montar_resina() -> void:
 	var i: int = 0
 	for lado in [-1.0, 1.0]:
 		var colg := ResinaColgante.new()
-		colg.montar(maxf(_cy - 0.12, 0.2), 0.12, 0.5 * float(i), true, true)
+		# 3.ª pasada: cada pegote lleva su semilla (cuello curvado, gota descentrada, charco irregular propios; los dos lados no son iguales)
+		colg.montar(maxf(_cy - 0.12, 0.2), 0.12, 0.5 * float(i), true, true, 1.0, 1 + i + absi(celda.x * 31 + celda.y * 17) % 997)
 		var off: float = lado * Terreno3D.casilla * 0.3
 		colg.position = Vector3(off, _cy, 0.0) if vertical else Vector3(0.0, _cy, off)
 		add_child(colg)

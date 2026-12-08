@@ -242,7 +242,8 @@ func _marca_y_pista() -> void:
 	await avanzar(3)
 	_ok("B1 el jarrón vacío no lleva marca ni nombre de contenido", vacio.get_node_or_null("marca_contenido") == null and vacio.nombre_contenido() == "" and vacio.contenido == "" and vacio.causa == "golpe")
 	var marca: Node3D = jr.get_node_or_null("marca_contenido") as Node3D
-	_ok("B2 el jarrón cargado lleva la marca (aro y tapón)", marca != null and marca.get_child_count() == 2 and marca.get_child(0) is MeshInstance3D and marca.get_child(1) is MeshInstance3D)
+	# 8/12 (3.ª pasada de la resina): la marca de resina es una sola película continua («pelicula»), ya no un aro y un tapón sueltos; esta prueba solo exige que haya marca con mallas
+	_ok("B2 el jarrón cargado lleva la marca (película de resina: una malla continua)", marca != null and marca.get_child_count() >= 1 and marca.get_child(0) is MeshInstance3D and (marca.get_child(0) as MeshInstance3D).mesh != null)
 	var col: Color = JarronCargado.CONTENIDOS["resina"]["color"]
 	var mat: Material = (marca.get_child(0) as MeshInstance3D).material_override if marca != null else null
 	# 8/12: la resina usa el shader de sustancia (su `color_base` es el color del contenido); el resto, StandardMaterial3D
