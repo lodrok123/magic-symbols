@@ -16,7 +16,7 @@ extends Node3D
 ## tinta se queda quieta y apagada; `dividir()` la parte en dos limos pequeños; el GRANDE espesa y satura el trazo.
 ##
 ## Dibujo: el cuerpo es un shader TRANSLÚCIDO sin escribir profundidad (`depth_draw_never`); trazo y núcleo van antes
-## (`render_priority` -2 y -1), así que el velo de gelatina queda encima; ojos, boca y burbujas van con `render_priority` mayor,
+## (`render_priority` 3 y 4) POR ENCIMA del velo de gelatina (para que no lo blanquee) y de las burbujas (2); ojos y boca (5) van encima de todo,
 ## ENCIMA del velo, y se leen. Origen del nodo: el suelo, en el centro de la base.
 
 signal salto_terminado
@@ -44,9 +44,9 @@ const ESCALA_OJOS: float = 1.3
 const ALTO_CARA: float = 0.32
 const SEPARACION_OJOS: float = 0.165
 const ALTO_BOCA: float = 0.25
-const N_BURBUJAS: int = 7
-const RADIO_NUCLEO: float = 0.075                ## radio de la gota de tinta (u de esfera)
-const RADIO_NUCLEO_GRANDE: float = 0.1            ## ≈ 26 % del ancho en el grande
+const N_BURBUJAS: int = 5
+const RADIO_NUCLEO: float = 0.06                 ## radio de la gota de tinta (u de esfera)
+const RADIO_NUCLEO_GRANDE: float = 0.08           ## ≈ 26 % del ancho en el grande
 const DETRAS_NUCLEO: float = 0.03                ## cuánto queda el núcleo por detrás del plano del trazo (u locales; más = más hondo en la gelatina)
 
 # --- AJUSTES DEL LIMO DE TINTA VIVA (Pablo puede tocarlos) ---------------------------------------------------------------
@@ -55,15 +55,15 @@ const DETRAS_NUCLEO: float = 0.03                ## cuánto queda el núcleo por
 const COLOR_TINTA_JUEGO: Color = Color(0.30, 0.55, 1.0)
 const COLOR_ANIL: Color = Color(0.30, 0.25, 0.62)
 const ANIL_MEZCLA: float = 0.6                   ## 0 = azul de la tinta del juego, 1 = añil puro
-const OSCURECER_NUCLEO: float = 0.8             ## 0..1: cuánto más oscura que la tinta es la gota del núcleo (neutro)
+const OSCURECER_NUCLEO: float = 0.7             ## 0..1: cuánto más oscura que la tinta es la gota del núcleo (neutro)
 const TINTE_CUERPO: float = 0.3                  ## 0..1: cuánto color de elemento toma la gelatina (el color vive en el trazo)
 const TINTE_CUERPO_MUERTE: float = 0.85          ## ídem tras `tenir_muerte` (el carbón o el hielo sí tiñen el cuerpo entero)
-const TRAZO_ANCHO: float = 0.17                  ## grosor de la pincelada en u de esfera (en el grande se multiplica por 1 + TRAZO_ESPESOR_GRANDE)
+const TRAZO_ANCHO: float = 0.2                   ## grosor de la pincelada en u de esfera (en el grande se multiplica por 1 + TRAZO_ESPESOR_GRANDE)
 const TRAZO_ESPESOR_GRANDE: float = 0.3          ## cuánto más ancho es el trazo del limo grande (0,3 = +30 %)
 const TRAZO_VUELTAS: float = 1.2                 ## vueltas del remolino (1,0 = una «C» casi cerrada)
-const TRAZO_CENTRO: Vector2 = Vector2(0.0, -0.08) ## centro del remolino (x, y locales de la esfera de radio 0,5; los ojos están por encima de y = 0,2)
-const TRAZO_RADIOS: Vector2 = Vector2(0.37, 0.26) ## radio exterior del remolino en x e y (elipse: la gelatina es más ancha que alta)
-const TRAZO_RADIO_INI: float = 0.2              ## fracción del radio exterior donde arranca el trazo (cerca del núcleo)
+const TRAZO_CENTRO: Vector2 = Vector2(0.0, 0.03) ## centro del remolino (x, y locales de la esfera de radio 0,5; los ojos están por encima de y = 0,2)
+const TRAZO_RADIOS: Vector2 = Vector2(0.41, 0.34) ## radio exterior del remolino en x e y (elipse: la gelatina es más ancha que alta)
+const TRAZO_RADIO_INI: float = 0.3              ## fracción del radio exterior donde arranca el trazo (cerca del núcleo)
 const TRAZO_ANGULO_INI: float = 3.49             ## ángulo (rad) donde arranca; 3,49 ≈ 200° = a la izquierda y algo abajo. El trazo gira en sentido horario
 const TRAZO_PROFUNDIDAD: float = 0.8            ## 0..1: cuánto de hondo (respecto a la superficie de la esfera) va el trazo; 1 = pegado a la piel
 const TRAZO_MARGEN: float = 2.2                  ## la cinta es MARGEN × el ancho: el hueco para el grande, las lenguas de llama y la espuma
@@ -71,7 +71,7 @@ const TRAZO_SEGMENTOS: int = 72
 const TRAZO_FLUJO: float = 0.45                  ## velocidad a la que fluye la tinta por el trazo (u de recorrido por segundo)
 const TRAZO_VAIVEN: float = 0.012                ## amplitud (u locales) del leve vaivén del trazo dentro de la gelatina
 const TRAZO_CERDAS: float = 1.0                  ## 0..1,5: lo marcadas que son las cerdas del pincel seco en los bordes
-const TRAZO_OPACIDAD: float = 0.95
+const TRAZO_OPACIDAD: float = 1.0
 const T_FUNDIDO_TRAZO: float = 0.35              ## s del fundido entre el dibujo viejo y el nuevo al teñirse (igual que `_carga`)
 ## Patrón de dibujo del trazo por elemento (0 = neutro/solo color). La demo usa fuego, agua y tierra.
 const PATRONES: Dictionary = {"": 0, "fuego": 1, "agua": 2, "tierra": 3, "hielo": 4, "rayo": 5, "viento": 6, "tiempo": 0}
@@ -104,7 +104,9 @@ float vn(vec2 p) {
 	f = f * f * (3.0 - 2.0 * f);
 	return mix(mix(h21(i), h21(i + vec2(1.0, 0.0)), f.x), mix(h21(i + vec2(0.0, 1.0)), h21(i + vec2(1.0, 1.0)), f.x), f.y);
 }
+varying float lim;
 void vertex() {
+	lim = length(VERTEX.xy) / 0.5;                       // 0 en el centro de la cara, 1 en el contorno de la esfera
 	float w = sin(tt * 1.5 + UV.x * 6.0);
 	VERTEX.y += w * vaiven;
 	VERTEX.x += cos(tt * 1.2 + UV.x * 5.0) * vaiven * 0.6;
@@ -125,17 +127,20 @@ vec4 pinta(float p, float s, float d, vec3 c1, vec3 c2) {
 		float hueco = vn(vec2(sf * 1.4, d * 34.0));
 		a *= smoothstep(seco * 0.8, seco * 0.8 + 0.2, hueco + 0.2);
 		float dens = vn(vec2(sf * 3.0, d * 9.0));
-		col = mix(c1, c2, clamp(smoothstep(0.0, 1.0, abs(d) / max(hw, 0.05)) * 0.5 + (1.0 - dens) * 0.4, 0.0, 1.0));
+		col = mix(c1, c2, clamp(smoothstep(0.0, 1.0, abs(d) / max(hw, 0.05)) * 0.3 + (1.0 - dens) * 0.3, 0.0, 1.0));
 	} else if (p < 1.5) {
 		// FUEGO: el borde del trazo son lenguas de llama que suben y parpadean; rojos y naranjas, nunca amarillo.
-		float n1 = vn(vec2(sf * 7.0, tt * 2.4));
-		float n2 = vn(vec2(sf * 14.0 + 5.0, tt * 3.8));
-		float lengua = pow(n1 * 0.62 + n2 * 0.38, 2.0);
-		float borde = hw * 0.75 + lengua * 0.95 * mix(0.3, 1.0, smoothstep(0.0, 0.2, s)) * (1.0 - 0.7 * smoothstep(0.85, 1.0, s));
-		a = smoothstep(borde, borde - 0.16, abs(d));
-		float calor = clamp(1.0 - abs(d) / max(borde, 0.05), 0.0, 1.0);
-		col = mix(c2, c1, pow(calor, 0.9));
-		col *= 1.0 + 0.25 * vn(vec2(sf * 5.0, tt * 3.0));
+		// Pocas lenguas, grandes y puntiagudas: una por tramo, con altura propia que parpadea; rojo en la base, naranja en la punta.
+		float k = sf * 2.2 + 0.35 * sin(tt * 2.0 + sf);
+		float idx = floor(k);
+		float tri = 1.0 - abs(fract(k) * 2.0 - 1.0);
+		float alto = 0.4 + 0.6 * vn(vec2(idx * 3.7, tt * 3.2));
+		float lengua = pow(tri, 1.4) * alto;
+		float borde = hw * 0.55 + lengua * 1.0 * mix(0.35, 1.0, smoothstep(0.0, 0.2, s)) * (1.0 - 0.7 * smoothstep(0.85, 1.0, s));
+		a = smoothstep(borde, borde - 0.07, abs(d));
+		float punta = clamp((abs(d) - hw * 0.25) / max(borde - hw * 0.25, 0.05), 0.0, 1.0);
+		col = mix(c2, c1, smoothstep(0.0, 0.7, punta));
+		col *= 1.0 + 0.15 * vn(vec2(sf * 5.0, tt * 3.0));
 	} else if (p < 2.5) {
 		// AGUA: el trazo se curva como una ola; borde festoneado con espuma y nubecillas.
 		float dd = d - 0.28 * sin(sf * 4.0 + tt * 1.6);
@@ -152,8 +157,8 @@ vec4 pinta(float p, float s, float d, vec3 c1, vec3 c2) {
 		float tramo = smoothstep(0.26, 0.34, m);
 		float borde = hw + (vn(vec2(sf * 8.0, d * 8.0)) - 0.5) * 0.34;
 		a = smoothstep(borde, borde - 0.08, abs(d)) * tramo;
-		float g = h21(floor(vec2(sf * 70.0, d * 24.0)));
-		a *= 1.0 - 0.4 * step(g, 0.22);
+		float g = vn(vec2(sf * 46.0, d * 18.0));                                 // grano suave: ruido interpolado, sin cuadritos
+		a *= 1.0 - 0.45 * smoothstep(0.55, 0.8, vn(vec2(sf * 30.0 + 9.0, d * 12.0)));
 		float cr = vn(vec2(sf * 6.0, d * 6.0));
 		float grieta = 1.0 - smoothstep(0.0, 0.05, abs(cr - 0.5));
 		col = mix(c1, c2, clamp(g * 0.5 + 0.25 + (1.0 - abs(d) / max(hw, 0.05)) * 0.2, 0.0, 1.0));
@@ -198,8 +203,11 @@ void fragment() {
 	col = mix(vec3(lum), col, 1.0 + 0.2 * grande);                       // el grande, más saturado
 	col = mix(col, vec3(lum) * 0.8 + vec3(0.12, 0.17, 0.26), 0.65 * congelado);   // en el hielo, apagado y desaturado
 	col += vec3(0.5) * destello;
+	// Va POR ENCIMA del velo pero «dentro»: se atenúa y oscurece hacia el contorno de la esfera.
+	float fr = clamp(lim, 0.0, 1.2);
+	col *= 1.0 - 0.15 * fr;
 	ALBEDO = clamp(col, 0.0, 1.0);
-	ALPHA = alfa * opacidad * (1.0 - 0.4 * congelado);
+	ALPHA = alfa * opacidad * (1.0 - 0.4 * congelado) * (1.0 - 0.6 * smoothstep(0.8, 1.15, fr));
 }
 """
 
@@ -211,7 +219,8 @@ uniform float emision = 0.0;
 void fragment() {
 	vec3 n = normalize(NORMAL);
 	float f = pow(1.0 - clamp(dot(n, normalize(VIEW)), 0.0, 1.0), 2.2);
-	ALBEDO = color.rgb * (0.85 + 0.15 * n.y) + color.rgb * emision;   // sin brillo especular: solo un degradado suave
+	float luz = smoothstep(0.86, 0.96, dot(n, normalize(vec3(-0.45, 0.55, 0.7))));   // punto de luz propio: la gota brilla
+	ALBEDO = color.rgb * (0.85 + 0.15 * n.y) + color.rgb * emision + vec3(0.85) * luz;
 	ALPHA = mix(1.0, 0.0, f);                                           // borde suave: más transparente en el contorno
 }
 """
@@ -401,7 +410,7 @@ func _construir() -> void:
 	shn.code = CODIGO_NUCLEO
 	_mat_nucleo = ShaderMaterial.new()
 	_mat_nucleo.shader = shn
-	_mat_nucleo.render_priority = -1                              # antes que el velo: el cuerpo lo cubre
+	_mat_nucleo.render_priority = 4                               # por ENCIMA del velo (cuerpo 0, burbujas 2, trazo 3) y por debajo de ojos y boca (5)
 	_nucleo = MeshInstance3D.new()
 	_nucleo.name = "Nucleo"
 	_nucleo.mesh = en
@@ -436,7 +445,7 @@ func _colores_trazo(p_elem: String) -> Array:
 			return [t.darkened(0.45), t.lightened(0.05)]
 		"":
 			var n: Color = _tinta_neutra()
-			return [n.darkened(0.65), n.darkened(0.15)]
+			return [Color.from_hsv(n.h, 0.95, 0.34), Color.from_hsv(n.h + 0.02, 0.85, 0.52)]   # añil saturado y oscuro, como tinta
 		_:
 			var c: Color = Pulso3D.color_de(p_elem)
 			return [c, c.lightened(0.4)]
@@ -467,8 +476,10 @@ func _construir_trazo() -> void:
 		var tg: Vector3 = (b - a).normalized()
 		var nor: Vector3 = Vector3(pts[i].x, pts[i].y, pts[i].z / TRAZO_PROFUNDIDAD).normalized()
 		var lado: Vector3 = tg.cross(nor).normalized()
-		vs.append(pts[i] - lado * medio)
-		vs.append(pts[i] + lado * medio)
+		var rloc: float = Vector2(pts[i].x - TRAZO_CENTRO.x, pts[i].y - TRAZO_CENTRO.y).length()
+		var med_i: float = minf(medio, rloc * 0.7)   # junto al núcleo la cinta nace estrecha: más ancha que el radio del giro se pliega y dibuja rayos
+		vs.append(pts[i] - lado * med_i)
+		vs.append(pts[i] + lado * med_i)
 		ns.append(nor)
 		ns.append(nor)
 		var u: float = float(i) / n
@@ -490,7 +501,7 @@ func _construir_trazo() -> void:
 	sh.code = CODIGO_TRAZO
 	material_trazo = ShaderMaterial.new()
 	material_trazo.shader = sh
-	material_trazo.render_priority = -2                           # antes que el núcleo y que el velo de gelatina
+	material_trazo.render_priority = 3                              # por ENCIMA del velo de gelatina y de las burbujas (2); ojos y boca (5) quedan encima
 	material_trazo.set_shader_parameter("longitud", _trz_longitud)
 	material_trazo.set_shader_parameter("espesor_grande", TRAZO_ESPESOR_GRANDE)
 	material_trazo.set_shader_parameter("cerdas", TRAZO_CERDAS)
@@ -661,7 +672,7 @@ func _construir_burbujas() -> void:
 		m.mesh = esf
 		m.material_override = mat
 		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var r: float = _rng.randf_range(0.028, 0.055)
+		var r: float = _rng.randf_range(0.02, 0.038)
 		m.scale = Vector3.ONE * r * 2.0 * comp
 		_cuerpo.add_child(m)
 		_burbujas.append(m)
@@ -1006,14 +1017,14 @@ func _animar_burbujas(delta: float) -> void:
 ## El núcleo late a ~1 Hz y toma el color del elemento, más saturado que el cuerpo.
 func _animar_nucleo() -> void:
 	var late: float = 0.5 + 0.5 * sin(_t * TAU * 1.0)
-	var neutro: Color = _tinta_neutra().darkened(OSCURECER_NUCLEO)     # la gota de tinta densa y oscura
+	var neutro: Color = Color.from_hsv(_tinta_neutra().h, 0.95, 1.0 - OSCURECER_NUCLEO + 0.1)     # la gota de tinta densa, saturada y oscura
 	var base: Color = neutro
 	if elemento != "":
 		var ce: Color = (_trz_c_nue[0] as Color) if _muerte < 0.5 else Pulso3D.color_de(elemento)   # el núcleo toma el color del trazo (el del agua, el turquesa del mundo)
-		var vivo := Color.from_hsv(ce.h, minf(ce.s * (0.92 + 0.08 * _g), 1.0), clampf(ce.v * (0.42 + 0.1 * _g), 0.0, 1.0))
+		var vivo := Color.from_hsv(ce.h, minf(ce.s * 1.05 + 0.08, 1.0), clampf(ce.v * (0.78 + 0.1 * _g), 0.0, 1.0))
 		base = neutro.lerp(vivo, _carga)
 	_mat_nucleo.set_shader_parameter("color", base)
-	_mat_nucleo.set_shader_parameter("emision", (0.04 + (0.3 + 0.25 * _g) * late * _carga + 1.4 * _destello) * (1.0 - 0.6 * congelado))
+	_mat_nucleo.set_shader_parameter("emision", (0.22 + (0.3 + 0.25 * _g) * late * _carga + 1.4 * _destello) * (1.0 - 0.6 * congelado))
 	material_cuerpo.set_shader_parameter("intensidad", _g)
 	var comp := Vector3(1.0 / _cuerpo.scale.x, 1.0 / _cuerpo.scale.y, 1.0 / _cuerpo.scale.z)
 	var r: float = lerpf(RADIO_NUCLEO, RADIO_NUCLEO_GRANDE, _g) * 2.0 * (1.0 + 0.04 * late * (0.4 + 0.6 * _carga) + 0.35 * _destello)

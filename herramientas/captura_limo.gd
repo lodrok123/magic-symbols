@@ -67,6 +67,29 @@ func _initialize() -> void:
 	_e.enfocar(p.global_position + Vector3(0, 0.3, 0), 4.2, 60.0)
 	await process_frame
 	await _foto("dividir")
+	# Segunda pasada: fundido a medias (neutro → fuego) y grandes de agua y tierra.
+	var fu := LimoVisual3D.new()
+	_e.add_child(fu)
+	fu.position = Vector3(0.0, 0.0, 3.0)
+	await _esperar(0.3)
+	fu.cargar("fuego")
+	await _esperar(0.15)
+	_e.enfocar(fu.global_position + Vector3(0, 0.3, 0), 1.5, 60.0)
+	await process_frame
+	await _foto("fundido_neutro_fuego")
+	var z: float = -3.0
+	for el in ["agua", "tierra"]:
+		var g := LimoVisual3D.new()
+		_e.add_child(g)
+		g.position = Vector3(0.0, 0.0, z)
+		g.cargar(el)
+		await _esperar(0.5)
+		g.cargar(el)
+		await _esperar(1.3)
+		_e.enfocar(g.global_position + Vector3(0, 0.45, 0), 2.4, 60.0)
+		await _esperar(0.2)
+		await _foto("grande_" + el)
+		g.position = Vector3(30.0, 0.0, 0.0)
 	print("fotos hechas")
 	quit(0)
 
