@@ -26,6 +26,24 @@ var _desvio: Vector3 = Vector3.ZERO     ## desvío lateral del centro de la gota
 var gotea: bool = false                 ## si deja caer gotas (en un borde de jarrón, no)
 var charco: bool = false                ## si hay charco en el suelo
 
+## 8/12 (integración en el juego, Pablo: «sí, arréglalo»). Tres ajustes que el laboratorio no necesita (valores por defecto = como antes):
+##   · `configurar_aspecto(brillo, tostado)`: con el bloom del juego la luz interior hacía un caramelo con luz propia (amarillo, y salmón al fundirse).
+##   · `radio_charco_max`: el charco seco no pasa de la casilla (ni de la pared del canal).
+##   · `sonda_agua`: si bajo el pegote hay agua (devuelve la y LOCAL de su superficie; NAN si no) NO hay charco: la gota entra en el agua con un anillo, una onda
+##     (AguaOndas3D, la que ya montan los chorros) y unos hilos ámbar que la corriente se lleva y se desvanecen; el fundido además gotea más deprisa.
+const EMISION_BASE: float = 0.16        ## los valores por defecto del shader, para escalarlos
+const EMISION_FUNDIDO: float = 2.4
+const VEL_GOTEO_EN_AGUA: float = 2.0    ## el goteo del fundido, ×esto más deprisa si cae al agua
+const FUERZA_ONDA_GOTA: float = 0.035   ## altura (u) de la onda que levanta cada gota (una salpicadura del juego levanta 0,05)
+var radio_charco_max: float = RADIO_CHARCO_FUNDIDO
+var sonda_agua: Callable = Callable()   ## () -> float: y local de la superficie del agua bajo el pegote, o NAN si no hay
+var sonda_flujo: Callable = Callable()  ## () -> Vector3: dirección (mundo, horizontal) de la corriente bajo el pegote, ZERO si no hay
+var brillo: float = 1.0
+var tostado: float = 0.0
+var _salpicado: bool = false            ## la gota de este ciclo ya entró en el agua
+var _hilos: CPUParticles3D = null
+var _ref_ondas: AguaOndas3D = null
+
 var congelado: bool = false             ## el reloj del ciclo está parado (capturas y pruebas)
 var _t: float = 0.0
 var _fundido: float = 0.0
@@ -88,6 +106,100 @@ func montar(p_alto: float, p_caida: float, p_fase: float, p_gotea: bool, p_charc
 	_actualizar(0.0)
 
 
+## Luz interior y tono (después de `montar`): `p_brillo` multiplica la emisión de reposo y de fundido; `p_tostado` (0..1) tira los colores a un ámbar más oscuro y
+## anaranjado (menos amarillo y menos crema, que con el bloom se vuelven salmón).
+func configurar_aspecto(p_brillo: float, p_tostado: float) -> void:
+	brillo = p_brillo
+	tostado = clampf(p_tostado, 0.0, 1.0)
+	var destinos: Dictionary = {
+		"color_miel": [Color(0.97, 0.54, 0.08), Color(0.78, 0.34, 0.04)],
+		"color_borde": [Color(1.0, 0.72, 0.24), Color(0.92, 0.46, 0.10)],
+		"color_crema": [Color(1.0, 0.93, 0.74), Color(0.93, 0.66, 0.38)],
+		"color_burbuja": [Color(1.0, 0.84, 0.52), Color(0.92, 0.62, 0.28)],
+		"color_emision": [Color(1.0, 0.45, 0.08), Color(0.88, 0.28, 0.04)],
+	}
+	for m in [_mat, _mat_pasivo, _mat_charco]:
+		if m == null:
+			continue
+		(m as ShaderMaterial).set_shader_parameter("emision_base", EMISION_BASE * brillo)
+		(m as ShaderMaterial).set_shader_parameter("emision_fundido", EMISION_FUNDIDO * brillo)
+		for nombre in destinos:
+			var par: Array = destinos[nombre]
+			(m as ShaderMaterial).set_shader_parameter(nombre, (par[0] as Color).lerp(par[1] as Color, tostado))
+
+
+## La gota llega al agua: anillo ámbar que se abre, onda en el agua del juego y unos hilos que la corriente se lleva.
+func _chapoteo(y_agua: float) -> void:
+	var p: Vector3 = Vector3(_desvio.x, y_agua, _desvio.z)
+	var anillo := MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = r_gota * 0.55
+	tm.outer_radius = r_gota * 0.85
+	tm.rings = 24
+	tm.ring_segments = 6
+	anillo.mesh = tm
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color = Color(0.9, 0.5, 0.12, 0.55)
+	anillo.material_override = mat
+	anillo.scale = Vector3(1.0, 0.12, 1.0)
+	anillo.position = p + Vector3(0.0, 0.01, 0.0)
+	add_child(anillo)
+	var tw: Tween = anillo.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(anillo, "scale", Vector3(3.2, 0.12, 3.2), 0.7).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, 0.7)
+	tw.chain().tween_callback(anillo.queue_free)
+	# onda en el agua (la zona de ondas que montan los chorros, si hay)
+	var o: AguaOndas3D = _ondas()
+	if o != null:
+		o.impulso(to_global(p), FUERZA_ONDA_GOTA, 0.5)
+	# hilos ámbar cortos que la corriente se lleva
+	if _hilos == null:
+		_hilos = CPUParticles3D.new()
+		_hilos.one_shot = true
+		_hilos.amount = 4
+		_hilos.lifetime = 1.6
+		_hilos.explosiveness = 1.0
+		_hilos.local_coords = false
+		_hilos.gravity = Vector3.ZERO
+		_hilos.spread = 10.0
+		_hilos.initial_velocity_min = 0.25
+		_hilos.initial_velocity_max = 0.55
+		_hilos.particle_flag_align_y = true
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.025, 0.2, 0.025)
+		_hilos.mesh = bm
+		var mh := StandardMaterial3D.new()
+		mh.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mh.vertex_color_use_as_albedo = true
+		_hilos.material_override = mh
+		var g := Gradient.new()
+		g.colors = PackedColorArray([Color(0.85, 0.42, 0.08, 0.85), Color(0.85, 0.42, 0.08, 0.0)])
+		g.offsets = PackedFloat32Array([0.3, 1.0])
+		_hilos.color_ramp = g
+		add_child(_hilos)
+	_hilos.position = p
+	var dir: Vector3 = sonda_flujo.call() if sonda_flujo.is_valid() else Vector3.ZERO
+	_hilos.direction = dir.normalized() if dir.length() > 0.01 else Vector3(0.0, 0.0, -1.0)
+	_hilos.restart()
+	_hilos.emitting = true
+
+
+func _ondas() -> AguaOndas3D:
+	if _ref_ondas != null and is_instance_valid(_ref_ondas):
+		return _ref_ondas
+	var n: Node = get_parent()
+	while n != null:
+		if n.has_method("_asegurar_ondas"):
+			_ref_ondas = n.call("_asegurar_ondas") as AguaOndas3D
+			return _ref_ondas
+		n = n.get_parent()
+	return null
+
+
 ## Fundido de la resina: 0 sólida, 1 del todo fundida.
 func poner_fundido(k: float) -> void:
 	_fundido = clampf(k, 0.0, 1.0)
@@ -117,8 +229,13 @@ func _process(delta: float) -> void:
 func _actualizar(delta: float) -> void:
 	if _masa == null:
 		return
+	# ¿hay agua bajo el pegote? (la y local de su superficie, o NAN)
+	var y_agua: float = NAN
+	if sonda_agua.is_valid():
+		y_agua = float(sonda_agua.call())
+	var en_agua: bool = not is_nan(y_agua)
 	if not congelado:
-		_t += delta * (1.0 + VEL_GOTEO_FUNDIDO * _fundido)
+		_t += delta * (1.0 + VEL_GOTEO_FUNDIDO * (VEL_GOTEO_EN_AGUA if en_agua else 1.0) * _fundido)
 	var p: float = fase_actual() if gotea else 0.6
 	_mat.set_shader_parameter("ciclo", p)
 	# la masa se encoge del todo al final del fundido
@@ -129,11 +246,22 @@ func _actualizar(delta: float) -> void:
 			var dt: float = (p - SUELTA_EN) * PERIODO
 			var y: float = (-alto + r_gota) - 0.5 * GRAVEDAD * dt * dt
 			var suelo: float = -alto - caida + r_gota * 0.6
-			_gota.visible = y > suelo and s > 0.05
+			if en_agua:
+				# cae hasta la superficie, entra con un anillo y desaparece (sin charco)
+				suelo = y_agua
+				if y <= suelo and not _salpicado and s > 0.05:
+					_salpicado = true
+					_chapoteo(y_agua)
+				_gota.visible = y > suelo and s > 0.05
+			else:
+				_gota.visible = y > suelo and s > 0.05
 			_gota.position = Vector3(_desvio.x, maxf(y, suelo), _desvio.z)
 		else:
 			_gota.visible = false
-	if _charco != null:
+			_salpicado = false
+	if _charco != null and en_agua:
+		_charco.visible = false
+	elif _charco != null:
 		# Geometría de la gota tal como la deja el shader (mismas fórmulas que `vertex()` de sustancia.gdshader): radio y altura de su ecuador
 		var g: float = clampf(p / 0.8, 0.0, 1.0)
 		var sc: float = smoothstep(0.0, 1.0, clampf((p - 0.8) / 0.12, 0.0, 1.0))
@@ -151,6 +279,7 @@ func _actualizar(delta: float) -> void:
 		var m: float = (1.0 - smoothstep(0.0, 0.8 * maxf(r_eq, 0.001), holgura)) * s * s
 		var filete: float = maxf((y_eq - y_suelo) - alto_ch * 0.95, 0.0) * m
 		radio = maxf(radio, r_eq * m + filete * 0.9 + 0.05) if m > 0.0 else radio
+		radio = minf(radio, radio_charco_max)          # el charco no pasa de la casilla (ni de la pared del canal)
 		_mat_charco.set_shader_parameter("charco_radio", maxf(radio, 0.0001))
 		_mat_charco.set_shader_parameter("charco_alto", alto_ch)
 		_mat_charco.set_shader_parameter("charco_columna", r_eq * m * 0.9)    # algo por dentro del ecuador: la unión con la gota queda tapada, sin dientes

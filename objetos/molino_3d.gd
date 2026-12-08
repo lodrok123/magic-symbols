@@ -60,7 +60,13 @@ var _rueda: Node3D = null
 ##     (T_FUNDIR s, gotea) y desde entonces gira como un molino normal. Mientras está atascada la corriente no cuenta para `girando`.
 ##   · VAPOR (`vapor=si`, «el molinillo de vapor»): un cuenco de agua de piedra en la casilla de al lado (CUENCO_LADO), unido a la rueda por un caño. FUEGO al
 ##     cuenco (o a la rueda): hierve T_VAPOR s, sale vapor por el caño y la rueda gira a VEL_MAX mientras hierve. No necesita agua en el cauce.
-const T_FUNDIR: float = 1.2
+## 8/12 (integración en el juego): T_FUNDIR era 1,2 s y no daba tiempo a ver cómo escurría; ahora ~3 s (AJUSTABLE por Pablo) y escalonado (`curva_fundido`):
+## primero se ablanda y brilla, luego cuelga y gotea más deprisa y al final se suelta. La rueda queda libre al acabar el tiempo.
+const T_FUNDIR: float = 3.0
+const FUNDIR_ABLANDA: float = 0.3       ## fracción de T_FUNDIR que se ablanda (casi no se mueve, solo brilla)
+const FUNDIR_ESCURRE: float = 0.85      ## hasta aquí cuelga y gotea más deprisa; el resto, se suelta del todo
+const BRILLO_RESINA: float = 0.4        ## × la luz interior del shader en el juego (el laboratorio la ve a 1): con el bloom parecía un caramelo con luz propia
+const TOSTADO_RESINA: float = 0.6       ## 0..1: tira los ámbares a un naranja más tostado, sin amarillo ni salmón
 const T_VAPOR: float = 8.0
 const COLOR_RESINA: Color = Color(0.85, 0.45, 0.1)
 var atasco: bool = false
@@ -156,8 +162,45 @@ func _montar_resina() -> void:
 		var off: float = lado * Terreno3D.casilla * 0.3
 		colg.position = Vector3(off, _cy, 0.0) if vertical else Vector3(0.0, _cy, off)
 		add_child(colg)
+		# 8/12: la luz y el tono del juego; el charco seco no pasa de la casilla (el pegote está a ±0,3 casillas del centro y la pared a 0,5);
+		# y si bajo el pegote hay agua, no hay charco: la gota entra en el agua (anillo, onda e hilos).
+		colg.configurar_aspecto(BRILLO_RESINA, TOSTADO_RESINA)
+		colg.radio_charco_max = maxf(Terreno3D.casilla * 0.5 - absf(off) - 0.08, 0.1)
+		colg.sonda_agua = _sonda_agua.bind(colg)
+		colg.sonda_flujo = _sonda_flujo.bind(colg)
 		_resina.append(colg)
 		i += 1
+
+
+## y LOCAL (del pegote) de la superficie del agua bajo él, o NAN si no hay agua (bajo la simulación, con al menos un par de centímetros).
+func _sonda_agua(colg: Node3D) -> float:
+	var sim: AguaSim3D = Terreno3D.agua_sim
+	if sim == null or not is_instance_valid(colg) or not colg.is_inside_tree():
+		return NAN
+	var p: Vector3 = colg.global_position
+	if sim.profundidad_en(p) < 0.03:
+		return NAN
+	return sim.superficie_en(p) - p.y
+
+
+## Dirección (mundo, horizontal) de la corriente bajo el pegote.
+func _sonda_flujo(colg: Node3D) -> Vector3:
+	var sim: AguaSim3D = Terreno3D.agua_sim
+	if sim == null or not is_instance_valid(colg) or not colg.is_inside_tree():
+		return Vector3.ZERO
+	var v: Vector2 = sim.corriente_en(colg.global_position)
+	return Vector3(v.x, 0.0, v.y)
+
+
+## Fundido escalonado: progreso de tiempo u (0..1) -> fundido visual k (0..1): ablanda y brilla (0..0,3), cuelga y gotea más deprisa (hasta 0,8), se suelta.
+static func curva_fundido(u: float) -> float:
+	u = clampf(u, 0.0, 1.0)
+	if u < FUNDIR_ABLANDA:
+		return 0.3 * smoothstep(0.0, 1.0, u / FUNDIR_ABLANDA)
+	if u < FUNDIR_ESCURRE:
+		var v: float = (u - FUNDIR_ABLANDA) / (FUNDIR_ESCURRE - FUNDIR_ABLANDA)
+		return lerpf(0.3, 0.8, v * v * (3.0 - 2.0 * v))
+	return lerpf(0.8, 1.0, (u - FUNDIR_ESCURRE) / (1.0 - FUNDIR_ESCURRE))
 
 
 ## El cuenco de piedra con agua en la casilla de al lado y el caño (cobre) que lleva su vapor a la rueda.
@@ -643,7 +686,7 @@ func _physics_process(delta: float) -> void:
 			var k: float = clampf(_fundir_s / T_FUNDIR, 0.0, 1.0)
 			for r in _resina:
 				if is_instance_valid(r):
-					(r as ResinaColgante).poner_fundido(1.0 - k)    # escurre, gotea más y deja un charco; al final se encoge
+					(r as ResinaColgante).poner_fundido(curva_fundido(1.0 - k))    # escalonado: se ablanda, escurre y gotea más, se suelta (en seco deja un charco)
 			if _fundir_s <= 0.0:
 				atasco = false
 				for r in _resina:

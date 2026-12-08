@@ -19,6 +19,9 @@ func _escenario() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	if args.size() > 0:
 		DIR = args[0]
+	# segundo argumento «cerca»: toda la toma con el zoom del juego más cerrado (para ver las gotas entrar en el agua); las fotos llevan prefijo cerca_
+	var cerca: bool = args.size() > 1 and args[1] == "cerca"
+	var pre: String = "cerca_" if cerca else ""
 	DirAccess.make_dir_recursive_absolute(DIR)
 	root.get_window().size = Vector2i(1600, 900)
 	await cargar("res://escenas/PruebaPtFuegoBosque2.tscn", true)
@@ -42,13 +45,18 @@ func _escenario() -> void:
 	var cam: Camera3D = maqueta.get("_camara")
 	if cam != null:
 		print("[camara] size=", cam.size, " proyeccion=", cam.projection, " rot=", cam.rotation_degrees, " pos=", cam.global_position)
-	await _foto("juego_1_atascado")
+	await _foto(pre + "juego_1_atascado")
 	await avanzar_s(2.7)
-	await _foto("juego_1b_goteo_a")
+	await _foto(pre + "juego_1b_goteo_a")
 	await avanzar_s(3.2)
-	await _foto("juego_1b_goteo_b")
+	await _foto(pre + "juego_1b_goteo_b")
 	# Cerca (antes del fuego, que es cuando hay resina): se acerca el zoom ortográfico, solo para leer el detalle.
-	if cam != null:
+	if cam != null and cerca:
+		var tam1: float = float(maqueta.get("_tam_camara"))
+		maqueta.set("_tam_camara", tam1 * 0.55)
+		maqueta.set("_zoom_destino_sala", tam1 * 0.55)
+		await avanzar_s(1.5)
+	elif cam != null:
 		var tam0: float = float(maqueta.get("_tam_camara"))
 		maqueta.set("_tam_camara", tam0 * 0.6)
 		maqueta.set("_zoom_destino_sala", tam0 * 0.6)
@@ -65,13 +73,17 @@ func _escenario() -> void:
 	var cuadros: Array = []   # [fundir_s, Image]
 	var t: float = 0.0
 	var visto: bool = false
-	while t < 8.0 and cuadros.size() < 110:
+	var n_cuadro: int = 0
+	while t < 8.0 and cuadros.size() < 120:
 		await avanzar(1)
 		t += 1.0 / 60.0
 		var f: float = float(mo.get("_fundir_s"))
 		if f > 0.0:
 			visto = true
 		if visto:
+			n_cuadro += 1
+			if n_cuadro % 3 != 0 and mo.atasco:
+				continue
 			cuadros.append([f, root.get_viewport().get_texture().get_image()])
 			if not mo.atasco:
 				break
@@ -81,9 +93,9 @@ func _escenario() -> void:
 			t = 3.4
 	print("[cuadros] ", cuadros.size(), " fundir_s: ", cuadros.map(func(c): return snappedf(c[0], 0.01)))
 	var tf: float = float(mo.get("T_FUNDIR"))
-	var nombres: Array = ["juego_2_fundiendo_a", "juego_2_fundiendo_b", "juego_2_fundiendo_c"]
-	var fracs: Array = [0.85, 0.5, 0.15]   # _fundir_s es lo que QUEDA (cuenta atrás desde T_FUNDIR)
-	for k in range(3):
+	var nombres: Array = ["juego_2_fundiendo_a", "juego_2_fundiendo_b", "juego_2_fundiendo_c", "juego_2_fundiendo_d", "juego_2_fundiendo_e"]
+	var fracs: Array = [0.9, 0.7, 0.5, 0.3, 0.12] if cerca else [0.85, 0.5, 0.15]   # _fundir_s es lo que QUEDA (cuenta atrás desde T_FUNDIR)
+	for k in range(fracs.size()):
 		var mejor: int = 0
 		var dif: float = 1e9
 		for q in range(cuadros.size()):
@@ -92,17 +104,17 @@ func _escenario() -> void:
 				dif = d
 				mejor = q
 		if cuadros.size() > 0:
-			(cuadros[mejor][1] as Image).save_png(DIR + "/" + String(nombres[k]) + ".png")
+			(cuadros[mejor][1] as Image).save_png(DIR + "/" + pre + String(nombres[k]) + ".png")
 			print("[foto] ", nombres[k], " fundir_s=", cuadros[mejor][0])
 	var siguiente: int = cuadros.size()
 	_ok("el molino se libera", not mo.atasco or siguiente > 0)
 	await avanzar_s(3.5)
-	await _foto("juego_3_libre")
+	await _foto(pre + "juego_3_libre")
 	_ok("el molino gira", mo.activo)
 	# Dos fotos separadas 0,2 s con la rueda girando (se guardan en memoria para que el PNG no mueva el reloj).
 	var g1: Image = root.get_viewport().get_texture().get_image()
 	await avanzar_s(0.2)
 	var g2: Image = root.get_viewport().get_texture().get_image()
-	g1.save_png(DIR + "/juego_3b_gira_a.png")
-	g2.save_png(DIR + "/juego_3b_gira_b.png")
+	g1.save_png(DIR + "/" + pre + "juego_3b_gira_a.png")
+	g2.save_png(DIR + "/" + pre + "juego_3b_gira_b.png")
 	print("[foto] juego_3b_gira_a/b  velocidad=", mo.velocidad)
