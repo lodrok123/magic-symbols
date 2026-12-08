@@ -19,7 +19,16 @@ La hoja maestra (docs/BD_INTERACTUABLES.xlsx, pestaña Puzzles) es donde Pablo d
       3/12: crea (si faltan) las columnas `dificultad`, `bioma` (las decide Pablo; doradas), `dificultad_propuesta` y `bioma_propuesto` (las rellena Claude) y
       escribe las propuestas razonadas de cada fila `cat_<id>`. En `bioma` solo copia el `; bioma` que ya trae el .txt (si la celda está vacía); `dificultad`
       no la toca nunca.
-  Opciones para probar sobre una copia: `--hoja <ruta.xlsx>` y `--catalogo <carpeta>` (por defecto, la hoja maestra y el catálogo de verdad).
+  python tools/validacion_puzles.py importar
+      8/12: pasa a la hoja las revisiones que Pablo hace en el juego con Intro (panel Aceptado / A cambiar / Rechazado + comentario), guardadas en
+      %APPDATA%/Godot/app_userdata/Magic_Symbols/playtest_logs/revisiones.jsonl. Por puzle gana la última revisión nueva:
+        aceptado  -> decision_pablo Aceptar,  nota_pablo = comentario
+        rechazado -> decision_pablo Rechazar, nota_pablo = comentario
+        cambiar   -> decision_pablo vacía,    nota_pablo = comentario
+      y verificado = «Pablo (visto)». Si la nota tenía otro texto, lo imprime («nota anterior»). Las ya importadas se anotan (fecha|puzle) en
+      `revisiones_importadas.txt`, junto al jsonl; luego llama a `sincronizar`. Al final lista las «A cambiar» con su captura.
+  Opciones para probar sobre una copia: `--hoja <ruta.xlsx>`, `--catalogo <carpeta>` y `--revisiones <ruta.jsonl>` (por defecto, la hoja maestra, el catálogo
+  y las revisiones de verdad).
 Con la hoja abierta en Excel no se puede guardar: ciérrala antes.
 """
 import os, re, sys
@@ -120,7 +129,9 @@ def alta():
 	print("Puzzles: %d filas cat_* (%d nuevas)" % (len(datos), nuevas))
 
 
-def sincronizar():
+def sincronizar(solo=None):
+	"""`solo`: conjunto de ids de plantilla; si se da, solo se tocan esas (lo usa `importar`, para no pisar plantillas cuyo estado
+	no está en la hoja, como las salas combinadas cb_* aceptadas a mano: 8/12)."""
 	wb = openpyxl.load_workbook(HOJA, read_only=True)
 	ws = wb["Puzzles"]
 	filas = list(ws.iter_rows(values_only=True))
@@ -130,6 +141,8 @@ def sincronizar():
 	for f in filas[1:]:
 		fid = str(f[col["id"]] or "")
 		if not fid.startswith("cat_") or fid[4:] not in cat:
+			continue
+		if solo is not None and fid[4:] not in solo:
 			continue
 		e = cat[fid[4:]]
 		decision = str(f[col["decision_pablo"]] or "").strip().lower()
@@ -352,9 +365,85 @@ def proponer():
 	print("Puzzles: columnas nuevas %s; %d filas con propuesta; %d biomas copiados del .txt" % (", ".join(nuevas) or "ninguna", n_prop, n_bioma))
 
 
+REVISIONES = os.path.join(os.environ.get("APPDATA", ""), "Godot", "app_userdata", "Magic_Symbols", "playtest_logs", "revisiones.jsonl")
+DECISION_DE = {"aceptado": "Aceptar", "rechazado": "Rechazar", "cambiar": ""}
+
+
+def importar():
+	"""8/12 · Pasa las revisiones hechas en el juego (Intro en un nivel de playtest) a la hoja maestra y de ahí a las plantillas."""
+	import json
+	if not os.path.exists(REVISIONES):
+		print("No hay revisiones: no existe %s" % REVISIONES)
+		return
+	ruta_imp = os.path.join(os.path.dirname(REVISIONES), "revisiones_importadas.txt")
+	hechas = set(l.strip() for l in open(ruta_imp, encoding="utf8")) if os.path.exists(ruta_imp) else set()
+	nuevas = {}      # puzle -> última revisión nueva
+	claves = []      # todas las claves nuevas (también las que pierden contra otra más reciente del mismo puzle)
+	for l in open(REVISIONES, encoding="utf8"):
+		l = l.strip()
+		if not l:
+			continue
+		try:
+			r = json.loads(l)
+		except ValueError:
+			print("AVISO línea que no es JSON, se salta: %s" % l[:80])
+			continue
+		clave = "%s|%s" % (r.get("fecha", ""), r.get("puzle", ""))
+		if clave in hechas:
+			continue
+		claves.append(clave)
+		nuevas[r["puzle"]] = r
+	if not nuevas:
+		print("Nada nuevo que importar.")
+		return
+	wb = openpyxl.load_workbook(HOJA)
+	ws = wb["Puzzles"]
+	col = columnas(ws)
+	filas = {str(ws.cell(r, 1).value): r for r in range(2, ws.max_row + 1) if ws.cell(r, 1).value}
+	n_ok = 0
+	a_cambiar = []
+	tocadas = set()
+	for puzle, r in nuevas.items():
+		fila = filas.get("cat_" + puzle)
+		if fila is None:
+			print("AVISO %s: no hay fila cat_%s en la hoja; se salta" % (puzle, puzle))
+			continue
+		decision = str(r.get("decision", ""))
+		if decision not in DECISION_DE:
+			print("AVISO %s: decisión «%s» desconocida; se salta" % (puzle, decision))
+			continue
+		comentario = str(r.get("comentario", "") or "").strip()
+		celda_nota = ws.cell(fila, col["nota_pablo"] + 1)
+		anterior = str(celda_nota.value or "").strip()
+		if anterior and anterior != comentario:
+			print("%s · nota anterior: %s" % (puzle, anterior))
+		ws.cell(fila, col["decision_pablo"] + 1).value = DECISION_DE[decision] or None
+		celda_nota.value = comentario or None
+		ws.cell(fila, col["verificado"] + 1).value = "Pablo (visto)"
+		n_ok += 1
+		tocadas.add(puzle)
+		print("%s -> %s%s" % (puzle, decision, (" · " + comentario) if comentario else ""))
+		if decision == "cambiar":
+			a_cambiar.append((puzle, comentario, str(r.get("captura", "") or "")))
+	try:
+		wb.save(HOJA)
+	except PermissionError:
+		print("ERROR: no se puede guardar la hoja. Cierra la hoja en Excel y vuelve a ejecutar; no se ha marcado nada como importado.")
+		sys.exit(1)
+	with open(ruta_imp, "a", encoding="utf8", newline="\n") as f:
+		for c in claves:
+			f.write(c + "\n")
+	sincronizar(solo=tocadas)   # solo las importadas: el resto del catálogo se queda como esté
+	print("%d revisiones importadas." % n_ok)
+	if a_cambiar:
+		print("A cambiar (%d):" % len(a_cambiar))
+		for puzle, comentario, captura in a_cambiar:
+			print("  - %s: %s · captura: %s" % (puzle, comentario, captura or "(sin captura)"))
+
+
 def _opciones():
-	"""`--hoja <ruta>` y `--catalogo <carpeta>` (para probar sobre una copia). Devuelve la orden."""
-	global HOJA, CATALOGO
+	"""`--hoja <ruta>`, `--catalogo <carpeta>` y `--revisiones <ruta.jsonl>` (para probar sobre una copia). Devuelve la orden."""
+	global HOJA, CATALOGO, REVISIONES
 	args = sys.argv[1:]
 	orden = ""
 	k = 0
@@ -365,6 +454,9 @@ def _opciones():
 		elif args[k] == "--catalogo" and k + 1 < len(args):
 			CATALOGO = os.path.abspath(args[k + 1])
 			k += 2
+		elif args[k] == "--revisiones" and k + 1 < len(args):
+			REVISIONES = os.path.abspath(args[k + 1])
+			k += 2
 		else:
 			orden = orden or args[k]
 			k += 1
@@ -372,4 +464,4 @@ def _opciones():
 
 
 if __name__ == "__main__":
-	{"alta": alta, "sincronizar": sincronizar, "proponer": proponer}.get(_opciones(), lambda: print(__doc__))()
+	{"alta": alta, "sincronizar": sincronizar, "proponer": proponer, "importar": importar}.get(_opciones(), lambda: print(__doc__))()

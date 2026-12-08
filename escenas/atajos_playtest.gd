@@ -8,10 +8,21 @@ extends Node
 ##   · con Alt + número (o el número del teclado numérico) lleva a la jugadora a la ENTRADA de esa sala: la casilla libre de la sala más cercana a su
 ##     borde de abajo (el lado de la cámara), para que el puzle quede delante.
 ## Solo para playtest: un nivel oficial no lo lleva.
+##
+## 8/12/2026 (Pablo: «dándole a intro pueda poner en un panel aceptado, rechazado o a cambiar + una caja de comentarios»):
+##   · crea un `RevisionPuzles` (escenas/revision_puzles.gd): Intro abre el panel de revisión de la sala actual (o la última en la que estuvo);
+##   · delante de cada sala de la lista va su estado: ✔ aceptado, ✎ ajustes/a cambiar, ✖ rechazado, ○ pendiente. Es la última revisión guardada sin pasar a
+##     la hoja o, si no hay, el `; validacion` de la plantilla (se lee una vez al montar y tras cada guardado, no en cada refresco);
+##   · Alt + 0 (o el 0 del teclado numérico) lleva a la siguiente sala, después de la actual y dando la vuelta, que no esté aceptada ni rechazada.
 
 const RUTA_MAPA: String = "res://mundo/datos_nivel/mapas/%s.txt"
+const MARCAS: Dictionary = {"aceptado": "✔", "ajustes": "✎", "rechazado": "✖", "pendiente": "○"}
 
 var salas: Array = []          ## [{n, titulo, nombre, rect: Rect2i}] en orden
+var nivel: String = ""
+var revision: RevisionPuzles = null
+var _estados: Dictionary = {}  ## id de plantilla -> pendiente | ajustes | aceptado | rechazado
+var _ultima_n: int = -1        ## la última sala en la que estuvo la jugadora
 var _hud: Label = null
 var _t: float = 0.0
 
@@ -22,7 +33,7 @@ func _ready() -> void:
 
 func _leer() -> void:
 	var mundo: Node = get_parent()
-	var nivel: String = String(mundo.get("nivel")) if mundo != null and mundo.get("nivel") != null else ""
+	nivel = String(mundo.get("nivel")) if mundo != null and mundo.get("nivel") != null else ""
 	var ruta: String = RUTA_MAPA % nivel
 	if nivel == "" or not FileAccess.file_exists(ruta):
 		return
@@ -52,6 +63,11 @@ func _leer() -> void:
 	_hud.add_theme_font_size_override("font_size", 15)
 	_hud.add_theme_color_override("font_color", Color(1.0, 0.93, 0.72))
 	_panel.add_child(_hud)
+	revision = RevisionPuzles.new()
+	revision.name = "RevisionPuzles"
+	revision.atajos = self
+	add_child(revision)
+	refrescar_estados()
 	_pintar()
 
 
@@ -59,19 +75,77 @@ var _panel: PanelContainer = null
 
 
 func _process(delta: float) -> void:
+	sala_actual()
 	_t -= delta
 	if _t <= 0.0 and _hud != null:
 		_t = 0.3
 		_pintar()
 	# Alt + número, leído del teclado en cada fotograma: el evento se lo queda antes la acción de la página del libro (`pagina_N`, que también salta con Alt).
+	# El 0 (Alt+0) es «la siguiente sala sin revisar».
 	var n_alt: int = -1
 	if Input.is_key_pressed(KEY_ALT):
-		for k in range(1, 10):
+		for k in range(0, 10):
 			if Input.is_key_pressed(KEY_0 + k):
 				n_alt = k
-	if n_alt > 0 and n_alt != _alt_antes:
-		ir_a(n_alt)
+	if n_alt >= 0 and n_alt != _alt_antes:
+		if n_alt == 0:
+			siguiente_pendiente()
+		else:
+			ir_a(n_alt)
 	_alt_antes = n_alt
+
+
+## La sala donde está la jugadora; si no está en ninguna, la última en la que estuvo; {} si nunca ha estado en una.
+func sala_actual() -> Dictionary:
+	var j: Node3D = _jugador()
+	if j != null:
+		var aqui: Vector2i = Terreno3D.celda_de(j.global_position)
+		for s in salas:
+			if (s["rect"] as Rect2i).has_point(aqui):
+				_ultima_n = int(s["n"])
+				return s
+	for s in salas:
+		if int(s["n"]) == _ultima_n:
+			return s
+	return {}
+
+
+## Estado de cada sala: el `; validacion` de su plantilla, tapado por la última revisión guardada que aún no está en la hoja.
+func refrescar_estados() -> void:
+	_estados.clear()
+	for s in salas:
+		var id: String = String(s["nombre"]).trim_prefix("pt_")
+		_estados[id] = String(RevisionPuzles.leer_plantilla(id)["estado"])
+	if revision != null:
+		var rev: Dictionary = revision.estados_sin_importar()
+		for id in rev:
+			if _estados.has(id):
+				_estados[id] = rev[id]
+	if _hud != null:
+		_pintar()
+
+
+func estado_de(s: Dictionary) -> String:
+	return String(_estados.get(String(s["nombre"]).trim_prefix("pt_"), "pendiente"))
+
+
+## Alt+0: lleva a la siguiente sala (después de la actual, dando la vuelta) que no esté aceptada ni rechazada.
+func siguiente_pendiente() -> bool:
+	if salas.is_empty():
+		return false
+	var actual: int = 0
+	var s_act: Dictionary = sala_actual()
+	for i in range(salas.size()):
+		if not s_act.is_empty() and int(salas[i]["n"]) == int(s_act["n"]):
+			actual = i
+	for paso in range(1, salas.size() + 1):
+		var s: Dictionary = salas[(actual + paso) % salas.size()] if not s_act.is_empty() else salas[paso - 1]
+		var e: String = estado_de(s)
+		if e != "aceptado" and e != "rechazado":
+			return ir_a(int(s["n"]))
+	if revision != null:
+		revision.aviso("No quedan puzles por revisar en este nivel")
+	return false
 
 
 var _alt_antes: int = -1
@@ -80,9 +154,9 @@ var _alt_antes: int = -1
 func _pintar() -> void:
 	var j: Node3D = _jugador()
 	var aqui: Vector2i = Terreno3D.celda_de(j.global_position) if j != null else Vector2i(-99, -99)
-	var t: String = "PLAYTEST · Alt + número = ir a la sala\n"
+	var t: String = "PLAYTEST · Alt + número = ir a la sala · Intro = revisar · Alt+0 = siguiente pendiente\n"
 	for s in salas:
-		t += "%s Alt+%d · %d. %s\n" % ["▶" if (s["rect"] as Rect2i).has_point(aqui) else "  ", int(s["n"]), int(s["n"]), String(s["titulo"])]
+		t += "%s %s Alt+%d · %d. %s\n" % ["▶" if (s["rect"] as Rect2i).has_point(aqui) else "  ", String(MARCAS.get(estado_de(s), "○")), int(s["n"]), int(s["n"]), String(s["titulo"])]
 	_hud.text = t.strip_edges(false, true)
 	if _panel != null:
 		var vp: Vector2 = get_viewport().get_visible_rect().size
@@ -97,9 +171,12 @@ func _input(ev: InputEvent) -> void:
 		return
 	var k: InputEventKey = ev
 	var n: int = -1
-	if k.keycode >= KEY_KP_1 and k.keycode <= KEY_KP_9:
+	if k.keycode >= KEY_KP_0 and k.keycode <= KEY_KP_9:
 		n = k.keycode - KEY_KP_0
-	if n > 0 and ir_a(n):
+	if n == 0:
+		siguiente_pendiente()
+		get_viewport().set_input_as_handled()
+	elif n > 0 and ir_a(n):
 		get_viewport().set_input_as_handled()
 
 

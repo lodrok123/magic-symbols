@@ -4,12 +4,12 @@
 ; necesita agua+flecha+tierra
 ; bioma ruinas
 ; validacion aceptado
+; nota_playtest 6/12 Pablo (tanda 2): aceptado.
 ; dificultad 3
 ; espejo no
 ; entrada s
 ; bocas n
 ; resuelto rj.abierta
-; nota_playtest 6/12 Pablo (tanda 2): aceptado.
 ; diseno Generada por tools/combinar_puzles.py: Brasero encendido Y Placa de peso → Reja · con Placa de pinchos. Atasca los pinchos con una losa de tierra; apaga el brasero que arde con una flecha de agua; pon tierra sobre la placa (vale cualquiera: losa, suelo, muro).
 ; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
 ; prueba solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pi atascada | max 3 | golpe agua brasa desde 1:2 | golpe tierra placa con suelo desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano
