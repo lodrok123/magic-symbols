@@ -99,3 +99,10 @@ func _escenario() -> void:
 	await avanzar_s(3.5)
 	await _foto("juego_3_libre")
 	_ok("el molino gira", mo.activo)
+	# Dos fotos separadas 0,2 s con la rueda girando (se guardan en memoria para que el PNG no mueva el reloj).
+	var g1: Image = root.get_viewport().get_texture().get_image()
+	await avanzar_s(0.2)
+	var g2: Image = root.get_viewport().get_texture().get_image()
+	g1.save_png(DIR + "/juego_3b_gira_a.png")
+	g2.save_png(DIR + "/juego_3b_gira_b.png")
+	print("[foto] juego_3b_gira_a/b  velocidad=", mo.velocidad)

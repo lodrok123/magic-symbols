@@ -38,6 +38,9 @@ const HISTERESIS: float = 0.8           ## `girando` se suelta por debajo de est
 const PUNTA_SOBRE_FONDO: float = 0.1    ## u: la punta de las palas queda así sobre el fondo de su casilla
 const RADIO: float = 0.75
 const PALAS: int = 8
+## 8/12 (Pablo: «revisa y usa el molino de agua que hay»): la rueda de los molinos de agua (no la del vapor) es la pieza del pack Provencal; si el archivo no está
+## (el pack puede faltar en otra máquina) se vuelve a las primitivas de siempre (eje y palas de caja).
+const RUEDA_MODELO: String = "res://arte/piezas/prov_watermill_wheel.tscn"
 
 var celda: Vector2i = Vector2i.ZERO
 var umbral: float = 0.3                 ## u/s de corriente a partir de la cual gira
@@ -341,6 +344,57 @@ func _calor() -> void:
 			_llamas.emitting = true
 
 
+## Monta el modelo de la rueda dentro de `_rueda` y devuelve su madera (para el eje y los postes), o null si no se pudo (entonces se dibujan las primitivas).
+## El modelo gira alrededor de su Z (la rueda es lo más fino en Z): se gira 90° en Y para que ese eje sea la X local de `_rueda`, se centra en su caja y se
+## escala UNIFORME hasta que el radio exterior (las puntas de los cangilones) sea RADIO, como las palas de antes. Sin colisión: la casilla la bloquea el canal.
+func _rueda_de_modelo() -> StandardMaterial3D:
+	if not ResourceLoader.exists(RUEDA_MODELO):
+		return null
+	var ps: PackedScene = load(RUEDA_MODELO) as PackedScene
+	if ps == null:
+		return null
+	var inst: Node3D = ps.instantiate() as Node3D
+	if inst == null:
+		return null
+	var cuerpo: Node = inst.get_node_or_null("cuerpo")
+	if cuerpo != null:
+		inst.remove_child(cuerpo)
+		cuerpo.free()
+	var caja: AABB = _limites_modelo(inst, Transform3D.IDENTITY)
+	if caja.size.x <= 0.01 or caja.size.y <= 0.01 or caja.size.z >= minf(caja.size.x, caja.size.y) * 0.9:
+		inst.free()
+		return null
+	var s: float = RADIO / (maxf(caja.size.x, caja.size.y) * 0.5)
+	var giro := Basis(Vector3.UP, PI * 0.5) * Basis.from_scale(Vector3.ONE * s)
+	var pivote := Node3D.new()
+	pivote.name = "ModeloRueda"
+	pivote.transform = Transform3D(giro, -(giro * caja.get_center()))
+	pivote.add_child(inst)
+	_rueda.add_child(pivote)
+	var madera := StandardMaterial3D.new()
+	var malla: MeshInstance3D = inst.get_node_or_null("modelo/malla") as MeshInstance3D
+	if malla != null and malla.get_surface_override_material(0) is StandardMaterial3D:
+		madera = (malla.get_surface_override_material(0) as StandardMaterial3D).duplicate() as StandardMaterial3D
+	madera.uv1_triplanar = true
+	madera.uv1_scale = Vector3.ONE * 0.9
+	return madera
+
+
+func _limites_modelo(nodo: Node, acumulada: Transform3D) -> AABB:
+	var t: Transform3D = acumulada * (nodo as Node3D).transform if nodo is Node3D else acumulada
+	var caja := AABB()
+	var vacia: bool = true
+	if nodo is MeshInstance3D and (nodo as MeshInstance3D).mesh != null:
+		caja = t * (nodo as MeshInstance3D).mesh.get_aabb()
+		vacia = false
+	for hijo in nodo.get_children():
+		var sub: AABB = _limites_modelo(hijo, t)
+		if sub.size != Vector3.ZERO:
+			caja = sub if vacia else caja.merge(sub)
+			vacia = false
+	return caja
+
+
 func _dibujar() -> void:
 	_rueda = Node3D.new()
 	_rueda.position = Vector3(0.0, _cy, 0.0)
@@ -373,6 +427,13 @@ func _dibujar() -> void:
 		cubo.rotation.z = PI * 0.5
 		cubo.material_override = laton
 		_rueda.add_child(cubo)
+	# 8/12: en los molinos de agua la rueda es el modelo del pack (aros, ocho radios, cubo y cangilones); el eje y los postes toman su madera.
+	var con_modelo: bool = false
+	if not vapor:
+		var madera: StandardMaterial3D = _rueda_de_modelo()
+		if madera != null:
+			con_modelo = true
+			mat = madera
 	var eje := MeshInstance3D.new()
 	var cil := CylinderMesh.new()
 	cil.top_radius = 0.08
@@ -382,7 +443,7 @@ func _dibujar() -> void:
 	eje.rotation.z = PI * 0.5               # el eje tumbado, de este a oeste
 	eje.material_override = mat
 	_rueda.add_child(eje)
-	for k in range(PALAS):
+	for k in range(0 if con_modelo else PALAS):
 		var pala := MeshInstance3D.new()
 		var b := BoxMesh.new()
 		b.size = Vector3(0.06, RADIO, 0.6)
