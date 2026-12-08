@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode cull_back, diffuse_burley, specular_schlick_ggx;
+render_mode cull_back, depth_draw_always, diffuse_burley, specular_schlick_ggx;
 
 // BARRO (8/12/2026, textura del puente de barro del puzle 12): shader opaco y mate, hermano de `sustancia.gdshader` (que es translúcido y viscoso y no sirve para tierra).
 // Todo procedural en coordenadas de MUNDO (los tramos y los bultos del puente comparten material y se funden sin junta); no usa texturas de packs.
@@ -36,8 +36,13 @@ uniform float celdas_por_unidad = 1.7;
 
 varying vec3 pos_m;
 varying vec3 nor_m;
+varying vec4 col_v;
+
+/// 0 = cuerpo de barro; 1 = banda de contacto con el agua (espuma y agua turbia, sin relieve; usa el color de vértice: r = opacidad, g = espuma).
+uniform float modo = 0.0;
 
 void vertex() {
+	col_v = COLOR;
 	pos_m = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - origen_mundo;
 	nor_m = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
@@ -131,6 +136,16 @@ float altura(vec3 p, float liso, float coc, float borde_celda) {
 
 void fragment() {
 	vec3 p = pos_m;
+	if (modo > 0.5) {
+		float ruido = fbm(vec3(p.xz * 3.2, 1.0 + TIME * 0.05));
+		float espuma = smoothstep(0.35, 0.75, col_v.g * (0.55 + 0.9 * ruido));
+		vec3 turbio = vec3(0.19, 0.145, 0.10);
+		ALBEDO = mix(turbio, vec3(0.78, 0.74, 0.66), espuma);
+		ALPHA = clamp(col_v.r * (0.55 + 0.45 * ruido) + espuma * 0.35, 0.0, 0.85);
+		ROUGHNESS = 0.6;
+		SPECULAR = 0.2;
+		METALLIC = 0.0;
+	} else {
 	vec3 n = normalize(nor_m);
 	vec3 an = abs(n);
 	vec2 q = an.y > 0.6 ? p.xz : (an.x > an.z ? p.zy : p.xy);
@@ -204,8 +219,13 @@ void fragment() {
 	rug = mix(rug, 0.2, charco);
 	rug = mix(rug, 0.32, huella * (1.0 - coc));
 	ALBEDO = base;
+	float orilla = col_v.r;
+	if (orilla < 0.999) {
+		ALPHA = smoothstep(0.35, 0.65, orilla + (fbm(vec3(p.xz * 4.0, 5.0)) - 0.5) * 0.5);
+	}
 	ROUGHNESS = clamp(rug, 0.05, 1.0);
 	SPECULAR = mix(0.12, 0.45, clamp(charco + huella * (1.0 - coc), 0.0, 1.0));
 	METALLIC = 0.0;
 	EMISSION = color_brasa * calor * (0.12 + 1.6 * grieta + 0.3 * cerca);
+}
 }

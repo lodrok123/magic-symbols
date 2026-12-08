@@ -4,7 +4,7 @@ extends "res://herramientas/escenario_base.gd"
 ## además de un primer plano y dos de la cocción. NECESITA VENTANA.
 ##   godot --path . --resolution 1600x900 --script res://herramientas/captura_barro_juego.gd -- [carpeta absoluta]
 
-var DIR: String = "C:/Users/pablo/Documents/magic-symbols/revision_barro_2026-12-08/v2"
+var DIR: String = "C:/Users/pablo/Documents/magic-symbols/revision_barro_2026-12-08/v3"
 var _pb: PuenteBarro3D = null
 
 
@@ -83,6 +83,10 @@ func _escenario() -> void:
 	if barros.is_empty():
 		return
 	_pb = barros[0]
+	if args.size() > 1 and args[1] == "sin_espuma":
+		var ce: Node = _pb.get_node_or_null("contacto_agua")
+		if ce != null:
+			ce.queue_free()
 	var cb: Vector2i = Terreno3D.celda_de(_pb.global_position)
 	var desde: Vector2i = Vector2i(13, 17)
 	colocar_jugador(desde)
@@ -141,3 +145,17 @@ func _escenario() -> void:
 	await _recorte("4_cocido")
 	await _recorte_plano("4_cocido_plano", PuenteBarro3D.COLOR_COCIDO)
 	await _primer_plano("4_cocido_cerca", tam0)
+	# toma abierta con las dos orillas (la cámara real, más lejos) y la jugadora cruzando el puente cocido
+	colocar_jugador(Vector2i(13, 16))
+	maqueta.set("_tam_camara", tam0 * 2.1)
+	maqueta.set("_zoom_destino_sala", tam0 * 2.1)
+	await avanzar_s(2.5)
+	await _recorte("5_abierta_cocido", 1500, 860)
+	colocar_jugador(Vector2i(13, 14))
+	await avanzar_s(1.5)
+	var llego: bool = await mover_hacia(Vector2i(13, 18), 25.0, 0.6)
+	var cruzo: bool = false
+	var celda_fin: Vector2i = celda_jugador()
+	print("[cruce] ok=", llego, " celda=", celda_fin)
+	await _recorte("6_cruce_cocido", 1500, 860)
+	_ok("la jugadora cruza el puente cocido hasta la otra orilla", llego and celda_fin.y >= 17)
