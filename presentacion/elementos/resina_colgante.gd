@@ -326,6 +326,7 @@ var _y_c_act: float = 0.0              ## y local del centro de la gota gorda co
 var _sc_act: float = 1.0               ## su escala
 var _d_act: float = 0.0                ## cuánto ha bajado del eje
 var _d_rel: float = 0.0
+var _gota_igual: bool = false          ## la lágrima ya usa una copia del material del pegote
 var _bajada_ef: float = 0.14            ## lo que baja la gota gorda (limitado por el agua: no se hunde en ella)
 
 
@@ -402,6 +403,15 @@ func _actualizar(delta: float) -> void:
 			_y_c_act = y_c_fin
 			_sc_act = sc_fin
 		Sustancias.poner_fundido(_mat_pasivo, f)
+		# la lágrima luce como el pegote: puntos y burbujas del shader tal cual (null = valor por defecto), con el mismo aspecto y el mismo fundido
+		if not _gota_igual and _gota != null:
+			_mat_pasivo = _mat.duplicate() as ShaderMaterial       # el mismo material del pegote con todos sus uniforms (aspecto, fundido), solo sin deformar la malla
+			_mat_pasivo.set_shader_parameter("colgante", 0.0)
+			# la lágrima se ve algo más hondo de color que el pegote con el mismo material (su luz y su sombra son otras): se le quita parte de la rampa de grosor
+			_mat_pasivo.set_shader_parameter("grosor_color", 0.3)
+			_mat_pasivo.set_shader_parameter("emision_fundido", EMISION_FUNDIDO * brillo * 1.7)
+			_gota.material_override = _mat_pasivo
+			_gota_igual = true
 	_bajada_ef = bajada
 	_mat.set_shader_parameter("ciclo", p)
 	_mat.set_shader_parameter("bajada_fundido", bajada)
