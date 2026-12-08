@@ -52,6 +52,40 @@ var _signo_impulso: float = 1.0
 var _w_agua: float = 0.0                ## la parte de ω que viene del agua (corriente y chorro sostenido): la que cuenta para `girando`
 var _w_golpe: float = 0.0               ## el empujón de un golpe con `hechizo=no`: no cuenta
 var _rueda: Node3D = null
+## 8/12 (láminas de fuego del bosque de Pablo, puzles 9 y 10). Dos maneras nuevas de mover (o no) la rueda; las pone quien monta la pieza ANTES de añadirla:
+##   · ATASCO DE RESINA (`atasco=si`, «el eje de resina»): un pegote de resina ámbar en el eje la tiene clavada aunque el agua corra. Un golpe de FUEGO lo funde
+##     (T_FUNDIR s, gotea) y desde entonces gira como un molino normal. Mientras está atascada la corriente no cuenta para `girando`.
+##   · VAPOR (`vapor=si`, «el molinillo de vapor»): un cuenco de agua de piedra en la casilla de al lado (CUENCO_LADO), unido a la rueda por un caño. FUEGO al
+##     cuenco (o a la rueda): hierve T_VAPOR s, sale vapor por el caño y la rueda gira a VEL_MAX mientras hierve. No necesita agua en el cauce.
+const T_FUNDIR: float = 1.2
+const T_VAPOR: float = 8.0
+const COLOR_RESINA: Color = Color(0.85, 0.45, 0.1)
+var atasco: bool = false
+var vapor: bool = false
+var hierve_s: float = 0.0               ## s de hervor que le quedan al cuenco (`vapor`)
+var _fundir_s: float = -1.0             ## > 0 mientras la resina se funde
+var _resina: Array = []                 ## pegotes de resina (MeshInstance3D)
+var _mat_resina: ShaderMaterial = null  ## material de sustancia de los pegotes (su `fundido` sube mientras se funden)
+var _cuenco: Node3D = null
+var _humo: CPUParticles3D = null
+var _brasas: OmniLight3D = null
+
+
+## 8/12 (playtest de Pablo del 10: «no se entiende qué hay que accionar ni cómo eso abriría la reja»): `cuenco=n|e|s|o` pone el cuenco en ese lado (si no, el de
+## siempre). Con la rueda de cara a la cámara (`vertical=no`) el cuenco va al este o al oeste, a la vista.
+var cuenco_dir: Vector2i = Vector2i.ZERO
+var _engranaje: Node3D = null
+var _cadena: Node3D = null
+var _llamas: CPUParticles3D = null
+const COLOR_LATON: Color = Color(0.78, 0.58, 0.26)
+const COLOR_HIERRO: Color = Color(0.22, 0.22, 0.24)
+
+
+## Casilla (relativa) del cuenco del molino de vapor: `cuenco_dir` si se dio; si no, al oeste con el eje N-S (vertical), al norte con el eje E-O.
+func cuenco_lado() -> Vector2i:
+	if cuenco_dir != Vector2i.ZERO:
+		return cuenco_dir
+	return Vector2i(-1, 0) if vertical else Vector2i(0, -1)
 
 
 func preparar(p_celda: Vector2i, p_umbral: float = 0.3, p_vertical: bool = true) -> void:
@@ -94,7 +128,231 @@ func _ready() -> void:
 	forma.position = Vector3(0.0, _cy, 0.0)
 	add_child(forma)
 	_dibujar()
+	if atasco:
+		_montar_resina()
+	if vapor:
+		_montar_cuenco()
+		var forma_c := CollisionShape3D.new()
+		var caja_c := BoxShape3D.new()
+		caja_c.size = Vector3(1.2, 1.2, 1.2)
+		forma_c.shape = caja_c
+		var lado: Vector2i = cuenco_lado()
+		forma_c.position = Vector3(lado.x * Terreno3D.casilla, 0.6, lado.y * Terreno3D.casilla)
+		add_child(forma_c)
 	set_physics_process(true)
+
+
+## Dos pegotes de resina ámbar, uno a cada lado de la rueda, sobre el eje.
+func _montar_resina() -> void:
+	# 8/12 (Pablo): shader común de sustancia (ámbar con burbujas) en vez del naranja plano; `fundido` sube al fundirla.
+	var mat := Sustancias.resina()
+	_mat_resina = mat
+	for lado in [-1.0, 1.0]:
+		var bola := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.22
+		sm.height = 0.36
+		bola.mesh = sm
+		bola.material_override = mat
+		var off: float = lado * Terreno3D.casilla * 0.3
+		bola.position = Vector3(off, _cy, 0.0) if vertical else Vector3(0.0, _cy, off)
+		add_child(bola)
+		_resina.append(bola)
+		# un hilo que cuelga del pegote: la resina gotea al suelo
+		var hilo := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.05
+		cm.bottom_radius = 0.09
+		cm.height = maxf(_cy - 0.1, 0.2)
+		hilo.mesh = cm
+		hilo.material_override = mat
+		hilo.position = bola.position + Vector3(0.0, -cm.height * 0.5, 0.0)
+		add_child(hilo)
+		_resina.append(hilo)
+
+
+## El cuenco de piedra con agua en la casilla de al lado y el caño (cobre) que lleva su vapor a la rueda.
+## 8/12 (playtest de Pablo: «no hay un objetivo claro para el fuego», «el disco parece una pieza provisional y tapa la zona»): el cuenco es más pequeño y
+## va sobre un HOGAR de piedras con LEÑA debajo (lo que se enciende, en el color de la madera seca, distinto de postes y rueda); al calentarlo la leña
+## arde de verdad. El caño sube del cuenco y entra por el centro de la rueda, sin cruzarse con nada.
+func _montar_cuenco() -> void:
+	var lado: Vector2i = cuenco_lado()
+	var p: Vector3 = Vector3(lado.x * Terreno3D.casilla, 0.0, lado.y * Terreno3D.casilla)
+	_cuenco = Node3D.new()
+	_cuenco.position = p
+	add_child(_cuenco)
+	var piedra := StandardMaterial3D.new()
+	piedra.albedo_color = Color(0.55, 0.52, 0.47)
+	piedra.roughness = 0.95
+	# hogar: un anillo de piedras
+	for k in range(9):
+		var a: float = TAU * float(k) / 9.0
+		var pi_ := MeshInstance3D.new()
+		var sp := SphereMesh.new()
+		sp.radius = 0.17
+		sp.height = 0.24
+		pi_.mesh = sp
+		pi_.material_override = piedra
+		pi_.position = Vector3(cos(a) * 0.55, 0.1, sin(a) * 0.55)
+		_cuenco.add_child(pi_)
+	# leña cruzada dentro del hogar
+	var madera := StandardMaterial3D.new()
+	madera.albedo_color = Color(0.42, 0.27, 0.15)
+	madera.roughness = 0.9
+	var corte := StandardMaterial3D.new()
+	corte.albedo_color = Color(0.82, 0.66, 0.44)
+	for k in range(4):
+		var tronco := MeshInstance3D.new()
+		var cl := CylinderMesh.new()
+		cl.top_radius = 0.075
+		cl.bottom_radius = 0.085
+		cl.height = 0.85
+		tronco.mesh = cl
+		tronco.material_override = madera
+		tronco.rotation = Vector3(0.0, PI * 0.25 * k, PI * 0.5)
+		tronco.position = Vector3(0.0, 0.09 + 0.07 * (k % 2), 0.0)
+		_cuenco.add_child(tronco)
+	# dos patas de piedra a los lados del fuego y el cuenco encima
+	for s in [-1.0, 1.0]:
+		var pata := MeshInstance3D.new()
+		var bp := BoxMesh.new()
+		bp.size = Vector3(0.16, 0.5, 0.3)
+		pata.mesh = bp
+		pata.material_override = piedra
+		pata.position = Vector3(s * 0.42, 0.25, 0.0)
+		_cuenco.add_child(pata)
+	var taza := MeshInstance3D.new()
+	var ct := CylinderMesh.new()
+	ct.top_radius = 0.46
+	ct.bottom_radius = 0.3
+	ct.height = 0.3
+	taza.mesh = ct
+	taza.position = Vector3(0.0, 0.65, 0.0)
+	taza.material_override = piedra
+	_cuenco.add_child(taza)
+	var agua := MeshInstance3D.new()
+	var ca := CylinderMesh.new()
+	ca.top_radius = 0.4
+	ca.bottom_radius = 0.4
+	ca.height = 0.02
+	agua.mesh = ca
+	agua.position = Vector3(0.0, 0.79, 0.0)
+	var ma := StandardMaterial3D.new()
+	ma.albedo_color = Color(0.35, 0.72, 0.78)
+	ma.roughness = 0.1
+	agua.material_override = ma
+	_cuenco.add_child(agua)
+	# caño de cobre: sube del borde del cuenco que da a la rueda y entra horizontal hasta el cubo de la rueda
+	var cobre := StandardMaterial3D.new()
+	cobre.albedo_color = Color(0.72, 0.42, 0.24)
+	cobre.metallic = 0.6
+	cobre.roughness = 0.4
+	var hacia: Vector3 = -p.normalized()                       # del cuenco a la rueda
+	var borde: Vector3 = p + hacia * 0.36
+	var y_eje: float = maxf(_cy, 0.95)
+	var sube := MeshInstance3D.new()
+	var cs := CylinderMesh.new()
+	cs.top_radius = 0.07
+	cs.bottom_radius = 0.07
+	cs.height = y_eje - 0.7
+	sube.mesh = cs
+	sube.material_override = cobre
+	sube.position = borde + Vector3(0.0, 0.7 + cs.height * 0.5, 0.0)
+	add_child(sube)
+	var cano := MeshInstance3D.new()
+	var cc := CylinderMesh.new()
+	cc.top_radius = 0.07
+	cc.bottom_radius = 0.07
+	cc.height = borde.length() - 0.12
+	cano.mesh = cc
+	cano.material_override = cobre
+	cano.position = borde * 0.5 + Vector3(0.0, y_eje, 0.0)
+	cano.rotation = Vector3(0.0, 0.0, PI * 0.5) if lado.x != 0 else Vector3(PI * 0.5, 0.0, 0.0)
+	add_child(cano)
+	var codo := MeshInstance3D.new()
+	var sc := SphereMesh.new()
+	sc.radius = 0.1
+	sc.height = 0.2
+	codo.mesh = sc
+	codo.material_override = cobre
+	codo.position = borde + Vector3(0.0, y_eje, 0.0)
+	add_child(codo)
+	# llamas de la leña (rojo-naranja, nunca amarillo): solo mientras hierve
+	_llamas = CPUParticles3D.new()
+	_llamas.emitting = false
+	_llamas.amount = 36
+	_llamas.lifetime = 0.6
+	_llamas.direction = Vector3.UP
+	_llamas.spread = 15.0
+	_llamas.initial_velocity_min = 0.6
+	_llamas.initial_velocity_max = 1.1
+	_llamas.gravity = Vector3(0.0, 0.8, 0.0)
+	_llamas.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_llamas.emission_sphere_radius = 0.22
+	_llamas.scale_amount_min = 0.5
+	_llamas.scale_amount_max = 1.0
+	var fm := SphereMesh.new()
+	fm.radius = 0.1
+	fm.height = 0.2
+	var mf := StandardMaterial3D.new()
+	mf.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mf.vertex_color_use_as_albedo = true
+	mf.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	fm.material = mf
+	_llamas.mesh = fm
+	var gf := Gradient.new()
+	gf.set_color(0, Color(1.0, 0.45, 0.12, 0.95))
+	gf.set_color(1, Color(0.85, 0.15, 0.05, 0.0))
+	_llamas.color_ramp = gf
+	_llamas.position = Vector3(0.0, 0.2, 0.0)
+	_cuenco.add_child(_llamas)
+	_humo = CPUParticles3D.new()
+	_humo.emitting = false
+	_humo.amount = 40
+	_humo.lifetime = 1.6
+	_humo.direction = Vector3(0.0, 1.0, 0.0)
+	_humo.spread = 18.0
+	_humo.initial_velocity_min = 0.6
+	_humo.initial_velocity_max = 1.1
+	_humo.gravity = Vector3(0.0, 0.4, 0.0)
+	_humo.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+	_humo.emission_sphere_radius = 0.35
+	_humo.scale_amount_min = 0.6
+	_humo.scale_amount_max = 1.3
+	var bm := SphereMesh.new()
+	bm.radius = 0.22
+	bm.height = 0.44
+	var mh := StandardMaterial3D.new()
+	mh.albedo_color = Color(0.95, 0.95, 0.93, 0.45)
+	mh.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mh.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mh.vertex_color_use_as_albedo = true
+	bm.material = mh
+	_humo.mesh = bm
+	var grad := Gradient.new()
+	grad.set_color(0, Color(1, 1, 1, 0.8))
+	grad.set_color(1, Color(1, 1, 1, 0.0))
+	_humo.color_ramp = grad
+	_humo.position = Vector3(0.0, 0.85, 0.0)
+	_cuenco.add_child(_humo)
+	_brasas = OmniLight3D.new()
+	_brasas.light_color = Color(1.0, 0.45, 0.15)       # rojo-naranja, nunca amarillo
+	_brasas.light_energy = 0.0
+	_brasas.omni_range = 2.5
+	_brasas.position = Vector3(0.0, 0.3, 0.0)
+	_cuenco.add_child(_brasas)
+
+
+## El fuego funde la resina (`atasco`) o pone a hervir el cuenco (`vapor`).
+func _calor() -> void:
+	if atasco and _fundir_s < 0.0:
+		_fundir_s = T_FUNDIR
+	if vapor:
+		hierve_s = T_VAPOR
+		if _humo != null:
+			_humo.emitting = true
+		if _llamas != null:
+			_llamas.emitting = true
 
 
 func _dibujar() -> void:
@@ -105,6 +363,30 @@ func _dibujar() -> void:
 	add_child(_rueda)
 	var mat := StandardMaterial3D.new()
 	mat.albedo_color = Color(0.5, 0.36, 0.2)
+	if vapor:
+		# 8/12: la rueda del vapor es de latón, con aro y cubo: se lee como RUEDA (de canto parecía un travesaño más) y no se confunde con la leña
+		var laton := StandardMaterial3D.new()
+		laton.albedo_color = COLOR_LATON
+		laton.metallic = 0.7
+		laton.roughness = 0.35
+		mat = laton
+		var aro := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = RADIO - 0.07
+		tm.outer_radius = RADIO + 0.03
+		aro.mesh = tm
+		aro.rotation.z = PI * 0.5
+		aro.material_override = laton
+		_rueda.add_child(aro)
+		var cubo := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.2
+		cm.bottom_radius = 0.2
+		cm.height = 0.3
+		cubo.mesh = cm
+		cubo.rotation.z = PI * 0.5
+		cubo.material_override = laton
+		_rueda.add_child(cubo)
 	var eje := MeshInstance3D.new()
 	var cil := CylinderMesh.new()
 	cil.top_radius = 0.08
@@ -140,10 +422,94 @@ func _dibujar() -> void:
 		add_child(poste)
 
 
+## 8/12 (playtest de Pablo del 10: «la cuerda llega hasta la polea superior, pero no se aprecia cómo conecta con la reja», «es necesario que la cuerda no sea
+## accesible»): la TRANSMISIÓN propia del molino de vapor, en lugar de la cuerda con poleas de ConexionesPuzle3D (que la salta para este molino). Un engranaje
+## de hierro en el extremo del eje que da a la cámara gira con la rueda, y una CADENA de hierro sube de él a otro engranaje en lo alto del marco de la reja.
+## Es hierro: el fuego no le hace nada y no se confunde con madera ni cuerda. Solo dibujo (la regla `cuando=molino.girando hace=reja.abrir` es la que abre).
+func enlazar(destino: Node3D) -> void:
+	if _rueda == null or destino == null or not is_inside_tree() or not destino.is_inside_tree():
+		return
+	var hierro := StandardMaterial3D.new()
+	hierro.albedo_color = COLOR_HIERRO
+	hierro.metallic = 0.5
+	hierro.roughness = 0.5
+	# el extremo del eje: el que mira a la cámara (+Z) si el eje va de norte a sur; si no, el que da a la reja
+	var a: Vector3 = _rueda.global_basis.x.normalized()
+	var s: float = 1.0
+	if absf(a.z) > 0.5:
+		s = signf(a.z)
+	else:
+		s = signf(a.dot(destino.global_position - global_position))
+	_engranaje = _hacer_engranaje(0.32, 10, hierro)
+	_engranaje.position = Vector3(s * 0.62, 0.0, 0.0)
+	_rueda.add_child(_engranaje)
+	var desde: Vector3 = _engranaje.global_position + Vector3.UP * 0.3
+	var hacia_m: Vector3 = (global_position - destino.global_position)
+	hacia_m.y = 0.0
+	var arriba: Vector3 = destino.global_position + Vector3(0.0, 2.35, 0.0) + hacia_m.normalized() * Terreno3D.casilla * 0.38
+	arriba.z = desde.z
+	var g2: Node3D = _hacer_engranaje(0.2, 8, hierro)
+	add_child(g2)
+	g2.global_position = arriba
+	g2.global_basis = _rueda.global_basis
+	_cadena = Node3D.new()
+	add_child(_cadena)
+	var v: Vector3 = arriba - desde
+	var n: int = maxi(int(v.length() / 0.13), 2)
+	var eslabon := BoxMesh.new()
+	eslabon.size = Vector3(0.05, 0.16, 0.09)
+	var ey: Vector3 = v.normalized() if v.length() > 0.01 else Vector3.UP
+	var ex: Vector3 = ey.cross(Vector3.BACK)
+	if ex.length() < 0.1:
+		ex = ey.cross(Vector3.RIGHT)
+	ex = ex.normalized()
+	var ez: Vector3 = ex.cross(ey).normalized()
+	for i in range(n + 1):
+		var e := MeshInstance3D.new()
+		e.mesh = eslabon
+		e.material_override = hierro
+		_cadena.add_child(e)
+		e.global_position = desde + v * (float(i) / float(n))
+		e.global_basis = Basis(ex, ey, ez)
+		e.rotate_object_local(Vector3.UP, PI * 0.5 * float(i % 2))
+
+
+## Un engranaje (disco con dientes) en el plano YZ local: gira alrededor de su X local, como la rueda.
+func _hacer_engranaje(r: float, dientes: int, mat: Material) -> Node3D:
+	var g := Node3D.new()
+	var disco := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = r
+	cm.bottom_radius = r
+	cm.height = 0.08
+	disco.mesh = cm
+	disco.rotation.z = PI * 0.5
+	disco.material_override = mat
+	g.add_child(disco)
+	for k in range(dientes):
+		var brazo := Node3D.new()
+		brazo.rotation.x = TAU * float(k) / float(dientes)
+		var d := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(0.08, 0.1, 0.09)
+		d.mesh = bm
+		d.position = Vector3(0.0, r + 0.04, 0.0)
+		d.material_override = mat
+		brazo.add_child(d)
+		g.add_child(brazo)
+	return g
+
+
 ## --- Contrato con los hechizos: solo el agua la empuja ---
 
 func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo_lanzado: Hechizo = null) -> void:
+	if rune_data != null and (atasco or vapor) and Materia.calienta(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data)):
+		_calor()
+		return
 	if rune_data == null or not Materia.riega(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data)):
+		return
+	if atasco:
+		_w_golpe = 0.0
 		return
 	# Sentido: el de la dirección del chorro proyectada en el plano de la rueda (las palas de abajo van con el chorro). Sin componente, +1.
 	var d := Vector2(direccion.x, direccion.z)
@@ -157,6 +523,8 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo_lanzado: Hechizo = null) -> bool:
+	if rune_data != null and Materia.calienta(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data)):
+		return atasco or vapor
 	return rune_data != null and Materia.riega(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data))
 
 
@@ -212,6 +580,36 @@ func _physics_process(delta: float) -> void:
 	var w_obj: float = omega_de(flujo().dot(dir_abajo()))
 	if hechizo and _t_impulso > 0.0:
 		w_obj = _signo_impulso * VEL_MAX
+	if vapor:
+		hierve_s = maxf(hierve_s - delta, 0.0)
+		if hierve_s > 0.0:
+			w_obj = VEL_MAX
+		if _humo != null and _humo.emitting and hierve_s <= 0.0:
+			_humo.emitting = false
+			if _llamas != null:
+				_llamas.emitting = false
+		if _brasas != null:
+			_brasas.light_energy = 1.2 if hierve_s > 0.0 else 0.0
+	if atasco:
+		if _fundir_s > 0.0:
+			_fundir_s -= delta
+			var k: float = clampf(_fundir_s / T_FUNDIR, 0.0, 1.0)
+			Sustancias.poner_fundido(_mat_resina, 1.0 - k)
+			for r in _resina:
+				if is_instance_valid(r):
+					(r as Node3D).scale = Vector3(k, k * 0.6 + 0.4 * k * k, k)
+			if _fundir_s <= 0.0:
+				atasco = false
+				for r in _resina:
+					if is_instance_valid(r):
+						(r as Node3D).queue_free()
+				_resina.clear()
+		else:
+			# clavada: la corriente empuja pero la rueda solo tiembla
+			w_obj = 0.0
+			_w_agua = 0.0
+			if _rueda != null and flujo().length() > ROZ_ESTATICO:
+				_rueda.rotate_object_local(Vector3.RIGHT, sin(Time.get_ticks_msec() * 0.03) * 0.004)
 	if w_obj != 0.0:
 		_w_agua += (w_obj - _w_agua) * (1.0 - exp(-delta / TAU_AGUA))
 	else:

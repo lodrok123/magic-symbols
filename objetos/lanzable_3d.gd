@@ -32,13 +32,16 @@ func _ready() -> void:
 	esfera.height = RADIO_BOLA * 2.0
 	esfera.radial_segments = 12
 	esfera.rings = 6
-	var m := StandardMaterial3D.new()
-	var col: Color = Objetos.color(objeto)
-	m.albedo_color = col
-	m.emission_enabled = true
-	m.emission = col
-	m.emission_energy_multiplier = 0.6
-	esfera.material = m
+	if objeto == "bomba_resina":
+		esfera.material = Sustancias.resina()      # 8/12 (Pablo): la resina usa el shader común de sustancia
+	else:
+		var m := StandardMaterial3D.new()
+		var col: Color = Objetos.color(objeto)
+		m.albedo_color = col
+		m.emission_enabled = true
+		m.emission = col
+		m.emission_energy_multiplier = 0.6
+		esfera.material = m
 	var mi := MeshInstance3D.new()
 	mi.name = "bola"
 	mi.mesh = esfera

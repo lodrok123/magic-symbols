@@ -50,12 +50,17 @@ static func poner_marca(raiz: Node3D, contenido: String, alto: float) -> Node3D:
 	var marca := Node3D.new()
 	marca.name = "marca_contenido"
 	marca.position = Vector3(0.0, alto * MARCA_ALTO_K, 0.0)
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = color
-	mat.roughness = 0.5
-	mat.emission_enabled = true
-	mat.emission = color
-	mat.emission_energy_multiplier = 0.6
+	var mat: Material
+	if contenido == "resina":
+		mat = Sustancias.resina()      # 8/12 (Pablo): la resina usa el shader común de sustancia
+	else:
+		var sm := StandardMaterial3D.new()
+		sm.albedo_color = color
+		sm.roughness = 0.5
+		sm.emission_enabled = true
+		sm.emission = color
+		sm.emission_energy_multiplier = 0.6
+		mat = sm
 	var aro := MeshInstance3D.new()
 	var toro := TorusMesh.new()
 	toro.inner_radius = MARCA_RADIO_ARO - MARCA_GROSOR_ARO

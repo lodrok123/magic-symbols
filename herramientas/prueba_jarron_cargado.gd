@@ -244,8 +244,14 @@ func _marca_y_pista() -> void:
 	var marca: Node3D = jr.get_node_or_null("marca_contenido") as Node3D
 	_ok("B2 el jarrón cargado lleva la marca (aro y tapón)", marca != null and marca.get_child_count() == 2 and marca.get_child(0) is MeshInstance3D and marca.get_child(1) is MeshInstance3D)
 	var col: Color = JarronCargado.CONTENIDOS["resina"]["color"]
-	var mat: StandardMaterial3D = ((marca.get_child(0) as MeshInstance3D).material_override as StandardMaterial3D) if marca != null else null
-	_ok("B3 y la marca es del color del contenido (resina %s)" % col.to_html(false), mat != null and mat.albedo_color.is_equal_approx(col))
+	var mat: Material = (marca.get_child(0) as MeshInstance3D).material_override if marca != null else null
+	# 8/12: la resina usa el shader de sustancia (su `color_base` es el color del contenido); el resto, StandardMaterial3D
+	var col_mat: Color = Color(0, 0, 0, 0)
+	if mat is ShaderMaterial:
+		col_mat = (mat as ShaderMaterial).get_shader_parameter("color_base")
+	elif mat is StandardMaterial3D:
+		col_mat = (mat as StandardMaterial3D).albedo_color
+	_ok("B3 y la marca es del color del contenido (resina %s)" % col.to_html(false), mat != null and col_mat.is_equal_approx(col))
 	var m_v: Node3D = vacio.get_node_or_null("modelo") as Node3D
 	var m_c: Node3D = jr.get_node_or_null("modelo") as Node3D
 	_ok("B4 el modelo del cargado es el mismo que el del vacío: misma escala, sin deformar (uniforme)", m_v != null and m_c != null and m_v.scale.is_equal_approx(m_c.scale) \
