@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/lab_alturas/lab_alturas_3d.gd" id="1_lab"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="LabAlturasRuinas" type="Node3D"]
+script = ExtResource("1_lab")
+fuego_nuevo = true
+nivel = "LabAlturas"
+estilo = "ruinas"
+zona_luz = "mazmorra_techada"
+agua_fisica = true
+agua_corre = false
+kit = "pruebas"
+usar_escena = false
+ruinas_completas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
