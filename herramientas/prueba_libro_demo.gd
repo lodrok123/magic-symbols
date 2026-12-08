@@ -65,6 +65,17 @@ func _escenario() -> void:
 		return
 	_ok("1 es el VERDE", _lr.estilo == "verde" and _lr.lamina() != null and _lr.lamina().get_size() == LibroRojo.LAMINA_TAM, "estilo %s" % _lr.estilo)
 	_ok("1 en MODO DEMO", _lr.modo_demo)
+	# 8/12 (Pablo: «barrera va a dejar de usarse»): el catálogo de la demo no enseña barrera ni altura; con el interruptor apagado, o fuera de la demo, vuelven.
+	var forma: Array = _lr.familia_catalogo(LibroRojo.FAMILIA_FORMA)
+	var potencia: Array = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA)
+	_ok("1 el catálogo de la demo no enseña barrera ni altura", not potencia.has("barrera") and not forma.has("altura") and potencia.has("raido") and forma.has("linea"), "%s · %s" % [str(forma), str(potencia)])
+	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false
+	var con_interruptor_apagado: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
+	Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = true
+	_lr.modo_demo = false
+	var fuera_de_demo: bool = _lr.familia_catalogo(LibroRojo.FAMILIA_POTENCIA).has("barrera")
+	_lr.modo_demo = true
+	_ok("1 con el interruptor apagado, o fuera de la demo (lab), la barrera vuelve al catálogo", con_interruptor_apagado and fuera_de_demo)
 	_ok("1 se abre con la acción del libro", _lr.accion_abrir == "libro" and _lr.en_juego())
 	_ok("1 el libro de siempre sigue montado (y cerrado)", lanzador.libro != null and not bool(lanzador.libro.get("is_open")))
 	_ok("1 la hoja de las notas se carga", _lr.hoja_nota() != null)

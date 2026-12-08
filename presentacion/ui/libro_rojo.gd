@@ -67,6 +67,12 @@ const SOMBRA_CAPAS: int = 6                                          ## la sombr
 const FAMILIA_SELLOS: Array = ["fuego", "agua", "tierra", "viento", "rayo", "hielo"]
 const FAMILIA_FORMA: Array = ["flecha", "linea", "altura", "pulso", "permanencia", "rebote", "buscar", "repeticion", "retorno"]
 const FAMILIA_POTENCIA: Array = ["barrera", "raido", "perforar", "suelo", "retardo"]
+## 8/12/2026 (Pablo: «barrera va a dejar de usarse»): en la demo el catálogo no enseña los glifos que la demo ya no entrega (`Repertoire.GLIFOS_FUERA_DE_DEMO`:
+## barrera y altura, interruptor `DEMO_SIN_BARRERA_NI_ALTURA` del 28/11). En el lab (fuera de la demo) se ve todo, porque su código sigue vivo.
+func familia_catalogo(familia: Array) -> Array:
+	if not modo_demo or not Repertoire.DEMO_SIN_BARRERA_NI_ALTURA:
+		return familia
+	return familia.filter(func(g: Variant) -> bool: return not Repertoire.GLIFOS_FUERA_DE_DEMO.has(String(g)))
 const FAMILIA_CONDICIONES: Array = ["al impactar", "al acabar", "a la vez", "al rebotar"]
 ## Los textos de la ficha (frase, con qué vale, verbo) viven en `FichasGlifo` (23/11): son PROVISIONALES y los decide Pablo. Aquí solo van estos dos envoltorios.
 ## `ficha_de` devuelve [frase (una sola, la misma de la lámina), con qué vale].
@@ -2106,8 +2112,8 @@ func _dibujar_catalogo() -> void:
 	var r: float = clampf(ancho / 9.0 * 0.40, 12.0, 20.0)        # radio de un hueco: caben 9 en una fila
 	var paso: float = ancho / 9.0
 	y = _fila_familia("SELLOS", "", FAMILIA_SELLOS, x0, y, paso, r)
-	y = _fila_familia("FORMA", "cómo se mueve o crece · no sube el daño", FAMILIA_FORMA, x0, y, paso, r)
-	y = _fila_familia("POTENCIA", "lo que sube el daño", FAMILIA_POTENCIA, x0, y, paso, r)
+	y = _fila_familia("FORMA", "cómo se mueve o crece · no sube el daño", familia_catalogo(FAMILIA_FORMA), x0, y, paso, r)
+	y = _fila_familia("POTENCIA", "lo que sube el daño", familia_catalogo(FAMILIA_POTENCIA), x0, y, paso, r)
 	# Condiciones: la página de dos círculos (H12, H15), aún bloqueadas.
 	_texto(Vector2(x0, y + 12.0), "CONDICIONES · dos círculos", 13, TINTA, false, ancho)
 	var cx: float = x0
