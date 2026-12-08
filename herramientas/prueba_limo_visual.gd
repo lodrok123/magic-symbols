@@ -141,7 +141,7 @@ func _initialize() -> void:
 	var cf2: Color = colores2[0]
 	_ok("8 el fuego del trazo es rojo/naranja, nunca amarillo", cf.r > 0.6 and cf.g < 0.5 and cf.g < cf.r * 0.6 and cf2.r > 0.5 and cf2.g < 0.2)
 	_ok("8 el agua del trazo usa la paleta del agua del mundo", (colores[1] as Color).is_equal_approx(LimoVisual3D.PALETA_AGUA.HONDO))
-	_ok("8 la gelatina entera toma el color del elemento (tinte alto, como en Genshin)", tz.material_cuerpo.get_shader_parameter("tinte_cuerpo") >= 0.8)
+	_ok("8 la gelatina entera toma el color del elemento (tinte alto con el centro claro: ≥ 0,55 y contorno saturado)", tz.material_cuerpo.get_shader_parameter("tinte_cuerpo") >= 0.55)
 	tz.cargar("")
 	await _s(0.5)
 	_ok("8 cargar(\"\") devuelve el trazo a la tinta neutra", int(mt.get_shader_parameter("patron_nue")) == 0)

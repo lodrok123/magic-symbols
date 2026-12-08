@@ -56,24 +56,26 @@ const COLOR_TINTA_JUEGO: Color = Color(0.30, 0.55, 1.0)
 const COLOR_ANIL: Color = Color(0.30, 0.25, 0.62)
 const ANIL_MEZCLA: float = 0.6                   ## 0 = azul de la tinta del juego, 1 = añil puro
 const OSCURECER_NUCLEO: float = 0.7             ## 0..1: cuánto más oscura que la tinta es la gota del núcleo (neutro)
-const TINTE_CUERPO: float = 0.85                 ## 0..1: cuánto color de elemento toma la gelatina (como en los slimes de Genshin: todo el cuerpo; la pincelada va más oscura encima)
-const RIM_FUERZA: float = 0.85                   ## 0..1: cuánto se tiñe el contorno (fresnel) del tono claro del elemento al teñirse
-const RIM_EMISION: float = 0.45                  ## brillo propio del contorno teñido
+const TINTE_CUERPO: float = 0.64                 ## 0..1: cuánto color de elemento toma la gelatina (como en los slimes de Genshin: todo el cuerpo; la pincelada va más oscura encima)
+const RIM_FUERZA: float = 0.95                   ## 0..1: cuánto se tiñe el contorno (fresnel) del tono claro del elemento al teñirse
+const RIM_EMISION: float = 0.6                  ## brillo propio del contorno teñido
 const INTERIOR_OSCURO: float = 0.35              ## 0..1: cuánto se oscurece y satura el interior hacia la base
 const SOMBRA_TOON: float = 0.4                   ## 0..1: profundidad de la sombra suave del cuerpo teñido
 ## Color del contorno por elemento (franja clara del mismo tono); el resto, el color de su runa aclarado.
-const RIMS: Dictionary = {"fuego": Color(1.0, 0.62, 0.26), "agua": Color(0.62, 0.9, 1.0), "tierra": Color(0.93, 0.8, 0.56)}
+const RIMS: Dictionary = {"fuego": Color(1.0, 0.46, 0.12), "agua": Color(0.36, 0.82, 1.0), "tierra": Color(0.93, 0.64, 0.28), "hielo": Color(0.50, 0.68, 1.0), "rayo": Color(1.0, 0.72, 0.16), "viento": Color(0.55, 0.92, 0.90)}
 const RIM_NEUTRO: Color = Color(0.97, 0.98, 1.0)
 const TINTE_CUERPO_MUERTE: float = 0.95          ## ídem tras `tenir_muerte` (el carbón o el hielo sí tiñen el cuerpo entero)
-const TRAZO_ANCHO: float = 0.25                  ## grosor de la pincelada en u de esfera (en el grande se multiplica por 1 + TRAZO_ESPESOR_GRANDE)
+const TRAZO_ANCHO: float = 0.30                  ## grosor de la pincelada en u de esfera (en el grande se multiplica por 1 + TRAZO_ESPESOR_GRANDE)
 const TRAZO_ESPESOR_GRANDE: float = 0.3          ## cuánto más ancho es el trazo del limo grande (0,3 = +30 %)
 ## La PINCELADA es un arco abierto que recorre el cuerpo por dentro: arranca gruesa abajo a la izquierda y por delante, sube por el lado
 ## izquierdo, pasa por DETRÁS de la cara (rodeando los ojos) y acaba fina hacia la punta posterior. La abertura queda abajo a la derecha.
-const TRAZO_ARCO: float = -235.0                 ## grados que recorre el arco (negativo = sentido horario visto de frente; 360 sería un aro cerrado)
-const TRAZO_ANGULO_INI: float = 215.0            ## grados donde arranca (270 = abajo, 180 = izquierda, 90 = arriba)
-const TRAZO_CENTRO: Vector2 = Vector2(0.0, 0.0)  ## centro del arco (x, y locales de la esfera de radio 0,5)
-const TRAZO_RADIOS: Vector2 = Vector2(0.40, 0.36) ## radio del arco en x e y (elipse: la gelatina es más ancha que alta)
-const TRAZO_RADIO_FIN: float = 0.62              ## fracción del radio con la que acaba el arco (se cierra hacia dentro)
+const TRAZO_VISTA: Vector3 = Vector3(0.0, 0.66, 0.75)         ## hacia la cámara del juego, en el espacio del cuerpo (aplastado): el trazo se dibuja en el plano de la pantalla
+const TRAZO_VISTA_ARRIBA: Vector3 = Vector3(0.0, 0.75, -0.66) ## «arriba» de la pantalla en ese mismo espacio
+const TRAZO_ARCO: float = -245.0                 ## grados que recorre el arco (negativo = sentido horario visto de frente; 360 sería un aro cerrado)
+const TRAZO_ANGULO_INI: float = 222.0            ## grados donde arranca (270 = abajo, 180 = izquierda, 90 = arriba)
+const TRAZO_CENTRO: Vector2 = Vector2(0.01, 0.0)  ## centro del arco (x, y locales de la esfera de radio 0,5)
+const TRAZO_RADIOS: Vector2 = Vector2(0.40, 0.33) ## radio del arco en x e y (elipse: la gelatina es más ancha que alta)
+const TRAZO_RADIO_FIN: float = 0.55              ## fracción del radio con la que acaba el arco (se cierra hacia dentro)
 const TRAZO_PROFUNDIDAD: float = 0.85            ## 0..1: cuánto de hondo (respecto a la superficie de la esfera) arranca el trazo; 1 = pegado a la piel
 const TRAZO_PROF_FIN: float = -0.75              ## ídem al acabar: negativo = pasa a la parte de atrás de la gelatina
 const TRAZO_RAIZ_PUNTA: Vector3 = Vector3(0.04, 0.26, -0.34)   ## hacia dónde se dirige el final del trazo (la raíz de la punta posterior)
@@ -88,14 +90,14 @@ const TRAZO_T_RESPIRA: float = 5.0               ## s que dura un ciclo de respi
 ## SILUETA (vertex de la gelatina): lóbulos en la base y punta posterior curvada. Cada elemento mezcla su propio juego de parámetros.
 const PUNTA_ANILLOS: int = 44                    ## anillos del tubo de la punta (a lo largo)
 const PUNTA_LADOS: int = 12                      ## lados del tubo (la sección pentagonal del hielo sale de aquí)
-const PUNTA_ALFA_CENTRO: float = 0.55               ## opacidad del centro del tubo (el cuerpo tiene 0,07: la punta es más densa para que se lea con volumen)
-const PUNTA_GROSOR: float = 0.115                ## radio del tubo en la raíz (u del cuerpo)
+const PUNTA_ALFA_CENTRO: float = 0.88               ## opacidad del centro del tubo (el cuerpo tiene 0,07: la punta es más densa para que se lea con volumen)
+const PUNTA_GROSOR: float = 0.14                ## radio del tubo en la raíz (u del cuerpo)
 const PUNTA_RAIZ: Vector3 = Vector3(0.10, 0.24, -0.40)   ## dónde nace la punta (en el nodo Aplaste)
 const PUNTA_DIR: Vector3 = Vector3(-0.92, 0.0, -0.12)    ## hacia dónde se enrosca (visible de frente: el rizo vive en el plano XY)
 ## Tono vivo del cuerpo por elemento (más saturado que el color de la runa): lo que de verdad se ve en la gelatina.
 const TONOS_CUERPO: Dictionary = {
-	"fuego": Color(1.0, 0.42, 0.14), "agua": Color(0.25, 0.60, 0.95), "tierra": Color(0.85, 0.55, 0.20),
-	"hielo": Color(0.66, 0.78, 1.0), "rayo": Color(1.0, 0.85, 0.30), "viento": Color(0.70, 0.93, 0.90),
+	"fuego": Color(1.0, 0.30, 0.04), "agua": Color(0.18, 0.55, 0.96), "tierra": Color(0.74, 0.38, 0.06),
+	"hielo": Color(0.58, 0.72, 1.0), "rayo": Color(0.98, 0.64, 0.10), "viento": Color(0.62, 0.92, 0.88),
 }
 # ---- VFX vivo alrededor del limo teñido (quinta pasada). Neutro: nada. Pequeños, baratos y blandos; se apagan al congelar. ----
 const VFX_ACTIVO: bool = true
@@ -281,7 +283,7 @@ varying float lim;
 varying float capa;
 varying float ypos;
 void vertex() {
-	lim = length(VERTEX.xy) / 0.5;                       // 0 en el centro de la cara, 1 en el contorno de la esfera
+	lim = length(vec2(VERTEX.x, dot(VERTEX, vec3(0.0, 0.75, -0.66)))) / 0.5;                       // 0 en el centro de la cara, 1 en el contorno de la esfera
 	capa = COLOR.r;                                      // 1 = segunda capa (el grosor de la pincelada, por debajo y más oscura)
 	ypos = VERTEX.y;
 	float w = sin(tt * 1.5 + UV.x * 6.0);
@@ -311,64 +313,75 @@ vec4 pinta(float p, float s, float d, vec3 c1, vec3 c2) {
 		float dens = vn(vec2(sf * 3.0, d * 9.0));
 		col = mix(c1, c2, clamp(smoothstep(0.0, 1.0, abs(d) / max(hw, 0.05)) * 0.3 + (1.0 - dens) * 0.3, 0.0, 1.0));
 	} else if (p < 1.5) {
-		// FUEGO: el borde del trazo son lenguas de llama que suben y parpadean; rojos y naranjas, nunca amarillo.
-		// Pocas lenguas, grandes y puntiagudas: una por tramo, con altura propia que parpadea; rojo en la base, naranja en la punta.
-		float k = sf * 2.2 + 0.35 * sin(tt * 2.0 + sf);
+		// FUEGO: pincelada rojo oscuro con cerdas que se abre por fuera en lenguas de llama blandas (naranja hacia la punta), nunca amarillo.
+		float bris = vn(vec2(sf * 2.0, d * 12.0));
+		float bb = hw * 0.62 + (bris - 0.5) * 0.3 * cerdas;
+		float banda = smoothstep(bb, bb - 0.12, abs(d));
+		float k = sf * 2.6 + 0.3 * sin(tt * 1.7 + sf);
 		float idx = floor(k);
-		float tri = 1.0 - abs(fract(k) * 2.0 - 1.0);
-		float alto = 0.4 + 0.6 * vn(vec2(idx * 3.7, tt * 3.2));
-		float lengua = pow(tri, 1.4) * alto;
-		float borde = hw * 0.55 + lengua * 1.0 * mix(0.35, 1.0, smoothstep(0.0, 0.2, s)) * (1.0 - 0.7 * smoothstep(0.85, 1.0, s));
-		a = smoothstep(borde, borde - 0.07, abs(d));
-		float punta = clamp((abs(d) - hw * 0.25) / max(borde - hw * 0.25, 0.05), 0.0, 1.0);
-		col = mix(c2, c1, smoothstep(0.0, 0.7, punta));
-		col *= 1.0 + 0.15 * vn(vec2(sf * 5.0, tt * 3.0));
+		float dd = max(-d - hw * 0.25, 0.0);                                  // las lenguas salen por el lado de fuera (d < 0: el arco gira en sentido horario)
+		float H = 0.35 + 0.65 * vn(vec2(idx * 3.7, tt * 1.4));
+		H *= 0.9 * smoothstep(0.0, 0.2, s) * (1.0 - 0.6 * smoothstep(0.8, 1.0, s));
+		float x = fract(k) - 0.5 + 0.28 * dd * sin(tt * 3.0 + idx * 2.0);
+		float half_w = 0.44 * pow(max(1.0 - dd / max(H, 0.05), 0.0), 0.8);
+		float leng = smoothstep(half_w, half_w * 0.3, abs(x)) * step(dd, H) * step(0.0, -d);
+		a = max(banda, leng);
+		float alt = clamp(dd / max(H, 0.05), 0.0, 1.0);
+		col = mix(c1, c2, smoothstep(0.0, 0.5, abs(d) / max(hw, 0.05) + 0.2 * bris));
+		col = mix(col, vec3(1.0, 0.50, 0.10), leng * smoothstep(0.15, 0.85, alt) * (1.0 - banda * 0.5));
 	} else if (p < 2.5) {
-		// AGUA: el trazo se curva como una ola; borde festoneado con espuma y nubecillas.
-		float dd = d - 0.28 * sin(sf * 4.0 + tt * 1.6);
-		float fest = pow(abs(sin(sf * 8.0 + tt * 0.8)), 0.6);
-		float borde = hw * 0.85 + 0.17 * fest;
-		a = smoothstep(borde, borde - 0.34, abs(dd)) * 0.9;                       // acuarela: el pigmento sangra suave por los bordes
-		float espuma = smoothstep(borde - 0.24, borde - 0.02, abs(dd));
-		float burbuja = step(0.78, vn(vec2(sf * 16.0, dd * 14.0 + tt * 0.8)));
-		col = mix(c1, c2, 0.35 + 0.4 * (1.0 - abs(dd) / max(borde, 0.05)));
-		col = mix(col, vec3(0.96, 0.99, 1.0), clamp(espuma * 0.85 + burbuja * 0.5 * a, 0.0, 1.0));
+		// AGUA: ola de acuarela: pincelada que se curva, con nubecillas claras que sangran a los lados.
+		float dd = d - 0.22 * sin(sf * 3.5 + tt * 1.4);
+		float bb = hw * 0.8 + 0.1 * pow(abs(sin(sf * 6.0 + tt * 0.7)), 0.6);
+		float banda = smoothstep(bb, bb - 0.3, abs(dd)) * 0.92;
+		float nube = smoothstep(0.52, 0.72, vn(vec2(sf * 4.5 + tt * 0.15, dd * 3.2 + 2.0))) * smoothstep(1.1, 0.5, abs(dd));
+		float nube2 = smoothstep(0.55, 0.75, vn(vec2(sf * 9.0 - tt * 0.2, dd * 6.0 + 9.0))) * smoothstep(1.0, 0.4, abs(dd)) * 0.7;
+		a = max(banda, max(nube * 0.85, nube2));
+		col = mix(c1, c2, 0.3 + 0.5 * (1.0 - abs(dd) / max(bb, 0.05)));
+		col = mix(col, mix(c2, vec3(0.62, 0.92, 0.95), 0.6), clamp(nube * (1.0 - banda * 0.7) + nube2 * 0.5, 0.0, 1.0));
 	} else if (p < 3.5) {
-		// TIERRA: trazo roto en manchas, con grano de pincel seco y grietas.
+		// TIERRA: trazo terroso, ancho, roto en manchas y con salpicaduras de pigmento a los lados.
 		float m = vn(vec2(sf * 3.2, d * 3.0 + 7.0));
-		float tramo = smoothstep(0.26, 0.34, m);
-		float borde = hw + (vn(vec2(sf * 8.0, d * 8.0)) - 0.5) * 0.34;
-		a = smoothstep(borde, borde - 0.08, abs(d)) * tramo;
-		float g = vn(vec2(sf * 46.0, d * 18.0));                                 // grano suave: ruido interpolado, sin cuadritos
-		a *= 1.0 - 0.45 * smoothstep(0.55, 0.8, vn(vec2(sf * 30.0 + 9.0, d * 12.0)));
+		float tramo = smoothstep(0.22, 0.32, m);
+		float borde = hw * 1.05 + (vn(vec2(sf * 8.0, d * 8.0)) - 0.5) * 0.45;
+		float banda = smoothstep(borde, borde - 0.1, abs(d)) * tramo;
+		float mancha = smoothstep(0.6, 0.7, vn(vec2(sf * 7.0 + 3.0, d * 5.0 + 1.0))) * smoothstep(1.05, 0.5, abs(d));
+		a = max(banda, mancha * 0.9);
+		float g = vn(vec2(sf * 40.0, d * 16.0));
+		a *= 1.0 - 0.4 * smoothstep(0.58, 0.8, vn(vec2(sf * 26.0 + 9.0, d * 11.0)));
 		float cr = vn(vec2(sf * 6.0, d * 6.0));
 		float grieta = 1.0 - smoothstep(0.0, 0.05, abs(cr - 0.5));
-		col = mix(c1, c2, clamp(g * 0.5 + 0.25 + (1.0 - abs(d) / max(hw, 0.05)) * 0.2, 0.0, 1.0));
-		col = mix(col, c1 * 0.45, grieta * 0.85);
+		col = mix(c1, c2, clamp(g * 0.6 + 0.2 + mancha * 0.3, 0.0, 1.0));
+		col = mix(col, c1 * 0.5, grieta * 0.7);
 	} else if (p < 4.5) {
-		// HIELO: tronco fino con ramitas de escarcha.
-		float nucleo = smoothstep(hw * 0.5, hw * 0.5 - 0.1, abs(d));
-		float x = fract(sf * 4.0);
-		float dist = abs(abs(d) - (0.12 + x * 0.8));
-		float ramita = smoothstep(0.1, 0.03, dist) * (1.0 - x) * step(0.1, taper);
-		a = max(nucleo, ramita * 0.95);
-		col = mix(c1, c2, clamp(ramita + 0.3, 0.0, 1.0));
+		// HIELO: tronco añil con ramitas de escarcha a los dos lados.
+		float nucleo = smoothstep(hw * 0.42, hw * 0.42 - 0.08, abs(d));
+		float x = fract(sf * 4.5);
+		float dist = abs(abs(d) - (0.1 + x * 0.85));
+		float ramita = smoothstep(0.075, 0.02, dist) * (1.0 - x) * step(0.1, taper);
+		float x2 = fract(sf * 4.5 + 0.5);
+		float dist2 = abs(abs(d) - (0.1 + x2 * 0.6));
+		float ramita2 = smoothstep(0.06, 0.015, dist2) * (1.0 - x2) * step(0.1, taper) * 0.8;
+		a = max(nucleo, max(ramita, ramita2) * 0.95);
+		col = mix(c1, c2, clamp(max(ramita, ramita2) + 0.3, 0.0, 1.0));
 	} else if (p < 5.5) {
-		// RAYO: el trazo hace zigzag, con un halo.
-		float tri = abs(fract(sf * 3.0) - 0.5) * 4.0 - 1.0;
-		float jit = (h21(vec2(floor(sf * 3.0), floor(tt * 10.0))) - 0.5) * 0.2;
-		float dz = d - tri * 0.35 - jit;
-		float nucleo = smoothstep(hw * 0.42, hw * 0.42 - 0.1, abs(dz));
-		float halo = smoothstep(hw * 1.1, 0.0, abs(dz)) * 0.35;
-		a = max(nucleo, halo);
+		// RAYO: rayo dorado quebrado, grueso, con ramas y halo.
+		float tri = abs(fract(sf * 2.2) - 0.5) * 4.0 - 1.0;
+		float jit = (h21(vec2(floor(sf * 2.2), floor(tt * 8.0))) - 0.5) * 0.18;
+		float dz = d - tri * 0.4 - jit;
+		float nucleo = smoothstep(hw * 0.6, hw * 0.6 - 0.1, abs(dz));
+		float rama = smoothstep(0.07, 0.02, abs(d - tri * 0.4 * 0.0 - 0.55 * (fract(sf * 2.2) - 0.5) * 2.0 * sign(tri)));
+		float halo = smoothstep(hw * 1.2, 0.0, abs(dz)) * 0.3;
+		a = max(max(nucleo, halo), rama * 0.7 * step(0.1, taper));
 		col = mix(c1, c2, nucleo);
 	} else {
-		// VIENTO: dos cintas finas que se enroscan.
-		float o = sin(sf * 3.0 + tt * 1.2) * 0.12;
-		float a1 = smoothstep(0.2, 0.09, abs(d - 0.38 - o));
-		float a2 = smoothstep(0.2, 0.09, abs(d + 0.38 - o * 0.7));
-		a = max(a1, a2) * step(0.12, taper);
-		col = mix(c1, c2, 0.5 * a2);
+		// VIENTO: tres cintas finas que se enroscan en espiral.
+		float o = sin(sf * 2.6 + tt * 1.2) * 0.16;
+		float a1 = smoothstep(0.16, 0.06, abs(d - 0.5 - o));
+		float a2 = smoothstep(0.16, 0.06, abs(d + 0.5 - o * 0.7));
+		float a3 = smoothstep(0.13, 0.05, abs(d - o * 1.3 * sin(sf * 1.7 + 1.0)));
+		a = max(max(a1, a2), a3) * step(0.12, taper);
+		col = mix(c1, c2, 0.5 * a2 + 0.3 * a3);
 	}
 	// zonas con poco pigmento (pincel seco): manchas claras a lo largo del trazo
 	a *= mix(1.0, 0.35 + 0.65 * smoothstep(0.2, 0.5, vn(vec2(sf * 0.9 + 3.0, d * 1.5 + 1.7))), smoothstep(0.12, 0.4, s));
@@ -473,17 +486,23 @@ void vertex() {
 	float lob = fo_lobulos * (0.6 * sin(3.0 * ang + 0.7) + 0.4 * sin(4.0 * ang + 2.1));
 	lob += fo_roca * 0.1 * (sign(sin(2.5 * ang + 1.0)) * 0.6 + sin(5.0 * ang));
 	g.xz *= 1.0 + 0.12 * f + (r * 2.5 + lob * 2.0) * f;
-	g.y += lob * 0.35 * smoothstep(plano + 0.3, plano + 0.02, v.y) * 0.5;   // alturas distintas en los lóbulos
+	g.y += lob * 0.35 * smoothstep(plano + 0.3, plano + 0.02, v.y) * 0.5;
+	float terr = sin(ang * 6.0) * sin(v.y * 13.0 + ang * 2.0);
+	g += n0 * fo_roca * 0.05 * smoothstep(-0.15, 0.25, terr) * libre;   // terrones   // alturas distintas en los lóbulos
 	// agua: el borde de abajo gotea en ondas
 	g.xz *= 1.0 + fo_ola * 0.05 * sin(ang * 7.0 + TIME * 2.0) * f;
+	float atras_ola = smoothstep(0.1, -0.7, n0.z) * smoothstep(-0.1, 0.4, v.y);   // cresta de ola por detrás que rompe hacia delante
+	g.y += fo_ola * 0.2 * atras_ola;
+	g.z += fo_ola * 0.1 * atras_ola * (0.5 + 0.5 * sin(TIME * 1.3));
 	// fuego: lenguas de llama en el borde de arriba, con parpadeo lento
-	float lenguas = pow(max(sin(ang * 4.0 + TIME * 1.6 + v.y * 5.0), 0.0), 2.0) * smoothstep(0.05, 0.45, v.y);
-	g.y += fo_llama * 0.2 * lenguas * (0.4 + 0.6 * libre);
-	g.xz *= 1.0 - fo_llama * 0.12 * lenguas * libre;
+	float lenguas = pow(max(sin(ang * 5.0 + TIME * 1.6 + v.y * 5.0), 0.0), 1.4) * smoothstep(0.0, 0.4, v.y);
+	g.y += fo_llama * 0.34 * lenguas * (0.4 + 0.6 * libre);
+	g.xz *= 1.0 - fo_llama * 0.2 * lenguas * libre;
 	// rayo: bordes quebrados en zigzag
-	g.xz *= 1.0 + fo_zig * 0.07 * sign(sin(ang * 6.0 + v.y * 9.0)) * (0.3 + alto) * libre;
+	g.xz *= 1.0 + fo_zig * 0.14 * sign(sin(ang * 6.0 + v.y * 9.0)) * (0.3 + alto) * libre;
+	g.y += fo_zig * 0.1 * max(sign(sin(ang * 6.0 + 1.0)), 0.0) * smoothstep(0.1, 0.45, v.y);
 	// hielo: facetado cristalino (la posición se acerca a una rejilla gruesa)
-	g = mix(g, floor(g * 5.0 + 0.5) / 5.0, 0.4 * fo_faceta * libre);
+	g = mix(g, floor(g * 5.0 + 0.5) / 5.0, 0.5 * fo_faceta * libre);
 	// PUNTA POSTERIOR: una pincelada que se riza hacia arriba y atrás (cola de la lámina)
 	vec3 eje = normalize(vec3(0.0, 0.12, -0.99));
 	float em = pow(max(dot(n0, eje), 0.0), mix(10.0, 4.0, fo_roca) + 8.0 * fo_faceta);
@@ -516,14 +535,15 @@ void fragment() {
 	vec3 col = mix(borde, hondo, pow(grosor, 1.3));
 	// Teñido a lo Genshin: el cuerpo entero del color del elemento, más oscuro y saturado hacia la base, con sombra suave tipo toon
 	vec3 prof = el * (1.0 - interior * (1.0 - smoothstep(plano, 0.4, pos_l.y)));
-	prof = mix(vec3(dot(prof, vec3(0.333))), prof, 1.25);
+	prof = mix(vec3(dot(prof, vec3(0.333))), prof, 1.6);
 	float luz_t = smoothstep(0.05, 0.4, dot(n, normalize(vec3(-0.35, 0.65, 0.7))));
 	vec3 tono = mix(prof * (1.0 - sombra_toon), prof, luz_t);
-	col = mix(col, tono, cg * (1.0 - 0.3 * fres));
+	float aro = smoothstep(0.05, 0.65, fres);                     // 0 en el centro, 1 hacia el contorno
+	col = mix(col, tono, cg * mix(0.88, 1.0, aro));
 	// contorno: franja clara y brillante del mismo tono
 	float anillo = smoothstep(0.2, 0.8, fres);
 	col = mix(col, rim_color.rgb, anillo * rim_fuerza * carga);
-	float alfa = mix(0.07, 0.85, pow(fres, 0.9)) + cg * 0.95 * (1.0 - 0.5 * fres);       // con elemento casi no deja pasar el fondo (que no se lave a coral)
+	float alfa = mix(0.07, 0.85, pow(fres, 0.9)) + cg * mix(0.85, 0.95, aro);       // centro más translúcido (se lee el trazo); el contorno, casi opaco
 	alfa = min(alfa, 0.97);                      // centro más transparente
 	// nacarado: reflejos blancos suaves en el contorno y una iridiscencia discreta
 	float nacar = 0.5 + 0.5 * sin(fres * 8.0 + pos_l.y * 5.0 + pos_l.x * 3.0);
@@ -595,7 +615,7 @@ void vertex() {
 	expo = mix(expo, 1.0, fo_zig);
 	float rr = grosor_punta * pow(max(1.0 - u, 0.0), expo) * (1.0 + 0.7 * (1.0 - smoothstep(0.0, 0.2, u)));
 	rr *= 1.0 + fo_llama * 0.25 * sin(u * 9.0 - TIME * 4.0);
-	rr *= 1.0 + fo_roca * 0.28 * sign(sin(u * 14.0 + a * 3.0));                        // tierra: rugosa, a bultos
+	rr *= 1.0 + fo_roca * 0.1 * sin(u * 9.0 + a * 2.0);                        // tierra: rugosa, a bultos
 	rr *= mix(1.0, 0.75, fo_zig);
 	float pent = cos(3.14159265 / 5.0) / cos(mod(a, 6.2831853 / 5.0) - 3.14159265 / 5.0);   // hielo: sección pentagonal
 	rr *= mix(1.0, pent * 1.1, fo_faceta);
@@ -760,7 +780,7 @@ func _construir_punta() -> void:
 	var sh := Shader.new()
 	var i: int = CODIGO_GELATINA.find("void vertex()")
 	var j: int = CODIGO_GELATINA.find("void fragment()")
-	var frag: String = CODIGO_GELATINA.substr(j).replace("float alfa = mix(0.07, 0.85, pow(fres, 0.9))", "float alfa = mix(PUNTA_ALFA_CENTRO, 0.92, pow(fres, 0.9))").replace("float cg = carga * tinte_cuerpo;", "float cg = carga * min(1.0, tinte_cuerpo + 0.15);").replace("	ALBEDO = col;", "	col = mix(col, el * 0.95, cg * 0.45);\n	ALBEDO = col;")   # la punta es más densa: un tubo, no una lámina
+	var frag: String = CODIGO_GELATINA.substr(j).replace("float alfa = mix(0.07, 0.85, pow(fres, 0.9))", "float alfa = mix(PUNTA_ALFA_CENTRO, 0.92, pow(fres, 0.9))").replace("float cg = carga * tinte_cuerpo;", "float cg = carga * min(1.0, tinte_cuerpo + 0.15);").replace("	ALBEDO = col;", "	col = mix(col, mix(vec3(dot(el, vec3(0.333))), el, 1.3), cg * 0.8);\n	ALBEDO = col;")   # la punta es más densa: un tubo, no una lámina
 	sh.code = CODIGO_GELATINA.substr(0, i) + CODIGO_PUNTA_VERTEX.replace("PUNTA_ALFA_CENTRO", str(PUNTA_ALFA_CENTRO)) + frag.replace("PUNTA_ALFA_CENTRO", str(PUNTA_ALFA_CENTRO))
 	material_punta = ShaderMaterial.new()
 	material_punta.shader = sh
@@ -817,10 +837,10 @@ func _colores_trazo(p_elem: String) -> Array:
 		"fuego":
 			return [Color(0.64, 0.06, 0.03), Color(0.82, 0.14, 0.03)]
 		"agua":
-			return [PALETA_AGUA.HONDO, PALETA_AGUA.HONDO.darkened(0.3)]
+			return [PALETA_AGUA.HONDO, PALETA_AGUA.SOMERO]
 		"tierra":
 			var t: Color = Pulso3D.color_de("tierra")
-			return [t.darkened(0.6), t.darkened(0.35)]
+			return [t.darkened(0.6), Color(0.80, 0.50, 0.14)]
 		"":
 			var n: Color = _tinta_neutra()
 			return [Color.from_hsv(n.h, 0.95, 0.34), Color.from_hsv(n.h + 0.02, 0.85, 0.52)]   # añil saturado y oscuro, como tinta
@@ -843,8 +863,8 @@ func _punto_trazo(t: float) -> Vector3:
 	var x: float = TRAZO_CENTRO.x + cos(ang) * r * TRAZO_RADIOS.x + 0.03 * sin(t * 9.0)
 	var y: float = TRAZO_CENTRO.y + sin(ang) * r * TRAZO_RADIOS.y + 0.02 * sin(t * 7.0 + 1.0)
 	var zf: float = sqrt(maxf(0.25 - x * x - y * y, 0.01))
-	var prof: float = lerpf(TRAZO_PROFUNDIDAD, TRAZO_PROF_FIN, smoothstep(0.0, 1.0, t))
-	var p := Vector3(x, y, zf * prof)
+	var prof: float = lerpf(TRAZO_PROFUNDIDAD, TRAZO_PROF_FIN, smoothstep(0.62, 1.0, t))
+	var p: Vector3 = Vector3(x, 0.0, 0.0) + TRAZO_VISTA_ARRIBA * y + TRAZO_VISTA * (zf * prof)   # x, y = coordenadas EN PANTALLA: la «C» se dibuja de cara a la cámara del juego
 	return p.lerp(TRAZO_RAIZ_PUNTA, smoothstep(0.72, 1.0, t) * 0.4)
 
 
@@ -870,7 +890,7 @@ func _construir_trazo() -> void:
 			var a: Vector3 = pts[maxi(i - 1, 0)]
 			var b: Vector3 = pts[mini(i + 1, n)]
 			var tg: Vector3 = (b - a).normalized()
-			var nor: Vector3 = Vector3(pts[i].x, pts[i].y, sqrt(maxf(0.25 - pts[i].x * pts[i].x - pts[i].y * pts[i].y, 0.01))).normalized()   # normal de la esfera (hacia fuera)
+			var nor: Vector3 = pts[i].normalized()   # normal de la esfera (hacia fuera)
 			var lado: Vector3 = tg.cross(nor).normalized()
 			var u: float = float(i) / n
 			for k in ANCHO_V:
@@ -1091,7 +1111,7 @@ func _construir_burbujas() -> void:
 		m.scale = Vector3.ONE * r * 2.0 * comp
 		_cuerpo.add_child(m)
 		_burbujas.append(m)
-		var d := Vector4(_rng.randf_range(-0.28, 0.28), _rng.randf_range(-0.22, 0.22), _rng.randf_range(0.05, 0.11), _rng.randf() * TAU)
+		var d := Vector4(_rng.randf_range(-0.28, 0.28), _rng.randf_range(-0.34, -0.12), _rng.randf_range(0.05, 0.11), _rng.randf() * TAU)
 		_datos_burbuja.append(d)
 		m.position = Vector3(d.x, _rng.randf_range(-0.22, 0.08), d.y)
 
@@ -1668,7 +1688,7 @@ func _animar_burbujas(delta: float) -> void:
 		if p.y > 0.1:
 			p.y = -0.2
 			d.x = _rng.randf_range(-0.28, 0.28)
-			d.y = _rng.randf_range(-0.22, 0.22)
+			d.y = _rng.randf_range(-0.34, -0.12)
 			_datos_burbuja[i] = d
 		p.x = d.x + sin(_t * 1.3 + d.w) * 0.02
 		p.z = d.y

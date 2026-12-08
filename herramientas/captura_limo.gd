@@ -70,7 +70,7 @@ func _hoja(l: Array) -> void:
 	for cs in casillas:
 		for lm in l:
 			(lm as Node3D).visible = (lm == l[cs[1]])
-		await _tres_cuartos(l[cs[1]], 1.9)
+		await _tres_cuartos(l[cs[1]], 3.1 if cs[1] == 6 else 1.9)      # el grande, más lejos para que se vea entero
 		await process_frame
 		var im: Image = root.get_viewport().get_texture().get_image()
 		var w: int = im.get_width()
