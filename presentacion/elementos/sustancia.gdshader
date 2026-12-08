@@ -91,6 +91,12 @@ uniform float crecimiento_gota : hint_range(0.0, 0.8) = 0.5;
 uniform float bajada_fundido : hint_range(0.0, 0.5) = 0.14;
 /// y local del centro de la gota (la pone `ResinaColgante`).
 uniform float y_gota = -0.6;
+/// Cuánto se hincha el cuello al fundirse (1 = como siempre, 0 = nada): el final del fundido lo baja a 0 para que la masa se alargue en un hilo y una gota gorda, no en una seta.
+/// Cuánto crece la gota al fundirse (1.3 = como siempre; la resina del molino lo baja para que la gota final no sea mayor que el pegote).
+uniform float crece_fundido : hint_range(0.0, 2.0) = 1.3;
+/// Cuánto del ancho de la gota se conserva (1 = entera, ~0 = un hilo): en el final del fundido la gota gorda es una malla aparte y aquí solo queda el hilo.
+uniform float colapso_gota : hint_range(0.0, 1.0) = 1.0;
+uniform float hinchazon_fundido : hint_range(0.0, 1.0) = 1.0;
 
 group_uniforms charco;
 /// Radio medio del charco (unidades de objeto). Lo pone `ResinaColgante` (modo colgante = 2).
@@ -210,13 +216,13 @@ void vertex() {
 		float g = clamp(ciclo / 0.8, 0.0, 1.0);
 		float s = smoothstep(0.0, 1.0, clamp((ciclo - 0.8) / 0.12, 0.0, 1.0));
 		float c = g * (1.0 - s);   // cuánto está llena la gota
-		float rg = mix(1.0 - crecimiento_gota, 1.0, c) * (1.0 + 1.3 * f);   // tamaño de la gota
+		float rg = mix(1.0 - crecimiento_gota, 1.0, c) * (1.0 + crece_fundido * f);   // tamaño de la gota
 		// la gota se encoge (también en vertical) alrededor de su centro
 		VERTEX.y = mix(VERTEX.y, y_gota + (VERTEX.y - y_gota) * rg, wb);
-		float rad = mix(1.0, rg, wb);
+		float rad = mix(1.0, rg, wb) * mix(1.0, colapso_gota, wb);
 		rad *= 1.0 - grosor_cuello * c * wn;                 // el cuello se adelgaza
 		rad *= 1.0 - 0.6 * f * wt;                           // fundido: la unión se vacía...
-		rad *= 1.0 + 1.2 * f * wn * (1.0 - 0.5 * c);         // ...y la masa baja por el cuello
+		rad *= 1.0 + 1.2 * f * wn * (1.0 - 0.5 * c) * hinchazon_fundido;         // ...y la masa baja por el cuello
 		grosor_v *= rad;
 		VERTEX.xz *= rad;
 		VERTEX.y += (1.0 - c) * estiramiento * u;            // recogida = el extremo sube

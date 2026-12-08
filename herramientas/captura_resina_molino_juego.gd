@@ -67,14 +67,18 @@ func _escenario() -> void:
 		maqueta.set("_zoom_destino_sala", tam0)
 		await avanzar_s(1.5)
 	# Fuego por la ruta real del juego: un hechizo de fuego + flecha lanzado de lado contra el molino.
+	for rr in mo.get("_resina"):
+		print("[resina] alto=", rr.alto, " r_gota=", rr.r_gota, " y_agua_local=", rr.sonda_agua.call(), " cy=", mo.get("_cy"), " pos_y=", rr.global_position.y)
 	var ok_lanza: bool = lanzar_a_celda("fuego", ["flecha"], cm, orilla)
 	print("[lanzado] ", ok_lanza)
-	# Se guardan los fotogramas en memoria (sin codificar PNG entre medias, que retrasaría el juego) y se eligen después por fracción de fundido.
-	var cuadros: Array = []   # [fundir_s, Image]
+	# Se guardan los fotogramas en memoria (sin codificar PNG entre medias, que retrasaría el juego) y se eligen después: el fundido por lo que QUEDA (`_fundir_s`) y el
+	# final (la rueda ya libre, la última gota cayendo y lo que queda desvaneciéndose) por segundos desde que quedó libre.
+	var cuadros: Array = []   # [fundir_s, Image, s desde que quedó libre (-1 antes)]
 	var t: float = 0.0
 	var visto: bool = false
 	var n_cuadro: int = 0
-	while t < 8.0 and cuadros.size() < 120:
+	var t_libre: float = -1.0
+	while t < 9.0 and cuadros.size() < 140:
 		await avanzar(1)
 		t += 1.0 / 60.0
 		var f: float = float(mo.get("_fundir_s"))
@@ -82,30 +86,50 @@ func _escenario() -> void:
 			visto = true
 		if visto:
 			n_cuadro += 1
-			if n_cuadro % 3 != 0 and mo.atasco:
-				continue
-			cuadros.append([f, root.get_viewport().get_texture().get_image()])
-			if not mo.atasco:
+			if not mo.atasco and t_libre < 0.0:
+				t_libre = Time.get_ticks_msec() / 1000.0
+			var desde_libre: float = (Time.get_ticks_msec() / 1000.0 - t_libre) if t_libre >= 0.0 else -1.0
+			if desde_libre > 1.4:
 				break
+			if (n_cuadro % 4 != 0 and mo.atasco) or (n_cuadro % 2 != 0 and not mo.atasco):
+				continue
+			cuadros.append([f, root.get_viewport().get_texture().get_image(), desde_libre])
 		if t > 3.5 and not visto and mo.atasco:
 			print("[aviso] el hechizo no llego; se usa _calor")
 			mo.call("_calor")
 			t = 3.4
+	print("[ondas] nodo=", maqueta.get_node_or_null("OndasAgua"), " ref=", maqueta.get("_ondas_agua"), " render=", maqueta.get("_agua_render"))
 	print("[cuadros] ", cuadros.size(), " fundir_s: ", cuadros.map(func(c): return snappedf(c[0], 0.01)))
 	var tf: float = float(mo.get("T_FUNDIR"))
-	var nombres: Array = ["juego_2_fundiendo_a", "juego_2_fundiendo_b", "juego_2_fundiendo_c", "juego_2_fundiendo_d", "juego_2_fundiendo_e"]
-	var fracs: Array = [0.9, 0.7, 0.5, 0.3, 0.12] if cerca else [0.85, 0.5, 0.15]   # _fundir_s es lo que QUEDA (cuenta atrás desde T_FUNDIR)
+	var nombres: Array = ["juego_2_fundiendo_a", "juego_2_fundiendo_b", "juego_2_fundiendo_c", "juego_2_fundiendo_d"]
+	var fracs: Array = [0.9, 0.6, 0.3, 0.1] if cerca else [0.85, 0.5, 0.15]   # _fundir_s es lo que QUEDA (cuenta atrás desde T_FUNDIR)
 	for k in range(fracs.size()):
-		var mejor: int = 0
+		var mejor: int = -1
 		var dif: float = 1e9
 		for q in range(cuadros.size()):
+			if float(cuadros[q][2]) >= 0.0:
+				continue
 			var d: float = absf(float(cuadros[q][0]) - tf * float(fracs[k]))
 			if d < dif:
 				dif = d
 				mejor = q
-		if cuadros.size() > 0:
+		if mejor >= 0:
 			(cuadros[mejor][1] as Image).save_png(DIR + "/" + pre + String(nombres[k]) + ".png")
 			print("[foto] ", nombres[k], " fundir_s=", cuadros[mejor][0])
+	var tiempos: Array = [0.0, 0.1, 0.2, 0.3, 0.45, 0.6, 0.8, 1.1] if cerca else [0.0, 0.3, 0.7]
+	for k in range(tiempos.size()):
+		var mejor2: int = -1
+		var dif2: float = 1e9
+		for q in range(cuadros.size()):
+			if float(cuadros[q][2]) < 0.0:
+				continue
+			var d2: float = absf(float(cuadros[q][2]) - float(tiempos[k]))
+			if d2 < dif2:
+				dif2 = d2
+				mejor2 = q
+		if mejor2 >= 0:
+			(cuadros[mejor2][1] as Image).save_png(DIR + "/" + pre + "juego_2_final_%d.png" % k)
+			print("[foto] final_", k, " t=", snappedf(float(cuadros[mejor2][2]), 0.01))
 	var siguiente: int = cuadros.size()
 	_ok("el molino se libera", not mo.atasco or siguiente > 0)
 	await avanzar_s(3.5)

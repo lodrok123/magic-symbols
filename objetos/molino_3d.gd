@@ -165,6 +165,7 @@ func _montar_resina() -> void:
 		# 8/12: la luz y el tono del juego; el charco seco no pasa de la casilla (el pegote está a ±0,3 casillas del centro y la pared a 0,5);
 		# y si bajo el pegote hay agua, no hay charco: la gota entra en el agua (anillo, onda e hilos).
 		colg.configurar_aspecto(BRILLO_RESINA, TOSTADO_RESINA)
+		colg.final_gota = true
 		colg.radio_charco_max = maxf(Terreno3D.casilla * 0.5 - absf(off) - 0.08, 0.1)
 		colg.sonda_agua = _sonda_agua.bind(colg)
 		colg.sonda_flujo = _sonda_flujo.bind(colg)
@@ -688,10 +689,10 @@ func _physics_process(delta: float) -> void:
 				if is_instance_valid(r):
 					(r as ResinaColgante).poner_fundido(curva_fundido(1.0 - k))    # escalonado: se ablanda, escurre y gotea más, se suelta (en seco deja un charco)
 			if _fundir_s <= 0.0:
-				atasco = false
+				atasco = false          # la rueda queda libre cuando se suelta la última gota
 				for r in _resina:
 					if is_instance_valid(r):
-						(r as Node3D).queue_free()
+						(r as ResinaColgante).soltar_ultima()    # cae, el hilo se recoge y lo que queda se desvanece; luego se libera solo
 				_resina.clear()
 		else:
 			# clavada: la corriente empuja pero la rueda solo tiembla

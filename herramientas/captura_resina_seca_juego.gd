@@ -51,10 +51,41 @@ func _escenario() -> void:
 	colg.radio_charco_max = maxf(Terreno3D.casilla * 0.5 - 0.69 - 0.08, 0.1)
 	maqueta.add_child(colg)
 	colg.global_position = suelo + Vector3(0.0, 0.87, 0.0)
+	colg.final_gota = true
 	await avanzar_s(1.0)
 	await _foto("seca_1_reposo")
-	for par in [["seca_2_ablanda", 0.25], ["seca_3_escurre", 0.6], ["seca_4_charco", 0.85]]:
-		colg.poner_fundido(Molino3D.curva_fundido(float(par[1])))
-		await avanzar_s(0.8)
-		await _foto(String(par[0]))
-	print("[charco] radio_max=", colg.radio_charco_max)
+	# Fundido escalonado como el del molino (T_FUNDIR s, `curva_fundido`), fotograma a fotograma; al acabar se suelta la última gota.
+	var tf: float = Molino3D.T_FUNDIR
+	var t0: float = Time.get_ticks_msec() / 1000.0
+	var hechas: Dictionary = {}
+	while true:
+		await avanzar(1)
+		var u: float = (Time.get_ticks_msec() / 1000.0 - t0) / tf
+		if u >= 1.0:
+			break
+		colg.poner_fundido(Molino3D.curva_fundido(u))
+		for par in [["seca_2_ablanda", 0.25], ["seca_3_escurre", 0.6], ["seca_4_cuelga", 0.9]]:
+			if u >= float(par[1]) and not hechas.has(par[0]):
+				hechas[par[0]] = true
+				await _foto(String(par[0]))
+	colg.poner_fundido(1.0)
+	colg.soltar_ultima()
+	var t1: float = Time.get_ticks_msec() / 1000.0
+	var cuadros: Array = []
+	while Time.get_ticks_msec() / 1000.0 - t1 < 1.3 and is_instance_valid(colg):
+		await avanzar(1)
+		cuadros.append([Time.get_ticks_msec() / 1000.0 - t1, root.get_viewport().get_texture().get_image()])
+	var k: int = 0
+	for tt in [0.0, 0.15, 0.3, 0.5, 0.8, 1.1]:
+		var mejor: int = -1
+		var dif: float = 1e9
+		for q in range(cuadros.size()):
+			var d: float = absf(float(cuadros[q][0]) - float(tt))
+			if d < dif:
+				dif = d
+				mejor = q
+		if mejor >= 0:
+			(cuadros[mejor][1] as Image).save_png(DIR + "/seca_5_final_%d.png" % k)
+			print("[foto] seca_5_final_", k, " t=", snappedf(float(cuadros[mejor][0]), 0.01))
+		k += 1
+	print("[colg] liberado=", not is_instance_valid(colg) or colg.is_queued_for_deletion())
