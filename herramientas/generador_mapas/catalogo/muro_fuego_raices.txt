@@ -2,7 +2,8 @@
 ; titulo Las raíces que rebrotan
 ; tipo paso
 ; necesita fuego+linea
-; validacion pendiente
+; validacion ajustes
+; nota_playtest No puedo pasar el puzzle
 ; pide fuego
 ; bioma cueva
 ; entrada s

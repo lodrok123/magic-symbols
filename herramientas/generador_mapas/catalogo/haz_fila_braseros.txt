@@ -2,7 +2,8 @@
 ; titulo La fila que se apaga
 ; tipo salida
 ; necesita fuego+linea
-; validacion pendiente
+; validacion ajustes
+; nota_playtest la fila no funciona. No es lo sufcente larga.
 ; pide fuego
 ; activa luces.todos
 ; barrera si
