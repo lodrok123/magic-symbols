@@ -35,22 +35,24 @@ func _escenario() -> void:
 	_ok("2 pasados 0,7 s ha salido UN hechizo", lanzados.size() == 1, str(lanzados.size()))
 	_ok("2 las fases salieron en orden: runa, voluta, forma, disparo", _nombres(fases) == ["runa", "voluta", "forma", "disparo"], str(_nombres(fases)))
 	var previsto: float = lanzador.retardo_total("fuego")
-	_ok("2 el retardo previsto del fuego ronda los 0,45 s", absf(previsto - 0.45) < 0.001, "%.3f" % previsto)
+	# 9/12: cast fase A: RETARDO_CONJURO baja a ~0,25 s de anticipación total (fuego 0,06 + 0,09 + 0,10).
+	_ok("2 el retardo previsto del fuego ronda los 0,25 s (9/12: cast fase A)", absf(previsto - 0.25) < 0.001, "%.3f" % previsto)
 	var real: float = float(casts_retardo(eventos("cast")))
 	# T-CP1 (18/10): con cast point el disparo sale cuando el CLIP llega a su instante (x_mano: ≈ 0,40 s), no por el reloj de RETARDO_CONJURO (0,45 s).
-	_ok("2 y el disparo salió entre 0,35 y 0,55 s (de juego) después de soltar", real > 0.35 and real < 0.55, "%.2f s" % real)
+	# 9/12: cast fase A: flecha + fuego ya no usa el conjuro UAL sino el cast point x_mano (`t_disparo` 0,25 s): el disparo sale a ~0,25–0,35 s.
+	_ok("2 y el disparo salió entre 0,2 y 0,5 s (de juego) después de soltar (9/12: cast fase A)", real > 0.2 and real < 0.5, "%.2f s" % real)
 	_ok("2 ya no hay conjuro en marcha", not lanzador.conjurando)
 	var casts: Array = eventos("cast")
-	_ok("2 PlayLog: un `cast` más, con su retardo", casts.size() == casts_antes + 1 and float(casts.back().get("retardo", 0.0)) > 0.3, str(casts.back()) if not casts.is_empty() else "")
+	_ok("2 PlayLog: un `cast` más, con su retardo", casts.size() == casts_antes + 1 and float(casts.back().get("retardo", 0.0)) > 0.2, str(casts.back()) if not casts.is_empty() else "")
 	var conj: Array = eventos("conjuro")
-	_ok("2 PlayLog: evento `conjuro` con lo previsto y lo medido", not conj.is_empty() and float(conj.back().get("previsto", 0.0)) > 0.4 and float(conj.back().get("retardo", 0.0)) > 0.3 and not bool(conj.back().get("interrumpido", true)), str(conj.back()) if not conj.is_empty() else "")
+	_ok("2 PlayLog: evento `conjuro` con lo previsto y lo medido", not conj.is_empty() and float(conj.back().get("previsto", 0.0)) > 0.2 and float(conj.back().get("retardo", 0.0)) > 0.2 and not bool(conj.back().get("interrumpido", true)), str(conj.back()) if not conj.is_empty() else "")
 
 	# --- 3. Parametrizable por elemento y con la escala global ---
 	_ok("3 el rayo tarda menos que el fuego", lanzador.retardo_total("rayo") < lanzador.retardo_total("fuego"))
 	_ok("3 la tierra tarda más que el fuego", lanzador.retardo_total("tierra") > lanzador.retardo_total("fuego"))
-	_ok("3 un elemento sin entrada usa el «defecto»", is_equal_approx(lanzador.retardo_total("cosa_rara"), 0.45))
+	_ok("3 un elemento sin entrada usa el «defecto»", is_equal_approx(lanzador.retardo_total("cosa_rara"), 0.25))      # 9/12: cast fase A (antes 0,45)
 	lanzador.conjuro_escala = 2.0
-	_ok("3 la escala 2 duplica el retardo", is_equal_approx(lanzador.retardo_total("fuego"), 0.9))
+	_ok("3 la escala 2 duplica el retardo", is_equal_approx(lanzador.retardo_total("fuego"), 0.5))      # 9/12: cast fase A (antes 0,9)
 	lanzador.conjuro_escala = 0.0
 	_ok("3 la escala 0 lo quita", is_equal_approx(lanzador.retardo_total("fuego"), 0.0))
 	await avanzar_s(lanzador.cooldown_total[0] + 0.3)

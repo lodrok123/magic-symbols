@@ -139,6 +139,13 @@ const FUENTE_ELEMENTAL_SENTADO: Dictionary = {
 		"Mixamo_ElemAgachado": "Goalkeeper_Idle", "Mixamo_ElemErguirse": "Stand",
 	}}
 
+## 9/12 (piloto Empuje Blender): el gesto Empuje del cast x_mano hecho por script en Blender (herramientas/blender/clip_empuje_piloto.py: poses clave, IK de pies, solapes) sobre el esqueleto de
+## jugadora_intermedia (mismos huesos que jugadora_base: entra por el mismo retarget). Libro en la IZQUIERDA, lanza la DERECHA. 21 fotogramas a 30 fps: f0 preparar · f3 arrancar · f8 SOLTAR (disparo) · f10 rebase · f20 recuperar.
+## «referencia»: «Reposo» (el primer fotograma del idle) fija la altura de los pies. Se usa con CastPoints.EMPUJE_BLENDER.
+const RUTA_EMPUJE_BLENDER: String = "res://arte/animaciones/jugadora_empuje_blender.glb"
+const FUENTE_EMPUJE_BLENDER: Dictionary = {
+	"ruta": RUTA_EMPUJE_BLENDER, "referencia": "Reposo", "clips": {"Blender_Empuje": "Blender_Empuje"}}
+
 ## Modelos que SÍ traen AnimationPlayer propio (la elfa jugadora) y solo reciben clips de más: id de GLB -> fuentes (mismo formato que FUENTES). Nunca pisan un clip que ya tenga.
 const EXTRAS: Dictionary = {
 	"woodland_wanderer_suave": [FUENTE_CLIPS_JUGADORA, FUENTE_CLIPS_CARGA],
@@ -190,11 +197,12 @@ const FUENTES: Dictionary = {
 		FUENTE_CLIPS_MIXAMO,         # 5/11: Mixamo_CastDosManos, Mixamo_Nadar, Mixamo_Flotar y Mixamo_Voltereta (ver arriba)
 		FUENTE_CLIPS_UAL,            # 25/11: los cuatro del conjuro de Quaternius (flecha + fuego; ver arriba)
 		FUENTE_CLIPS_UAL2,           # 25/11: abrir cofre pequeño y romper (ver arriba)
+		FUENTE_EMPUJE_BLENDER,       # 9/12: el Empuje hecho en Blender (piloto)
 	],
 	# Jugadora de proporción intermedia (2/12, prueba de laboratorio; tools/autorig_jugadora_intermedia.py): el mismo esqueleto que jugadora_base, sus mismos clips.
 	"jugadora_intermedia": [
 		{"ruta": "res://arte/modelos/chibi_elf.glb", "referencia": "Idle", "clips": {}},
-		FUENTE_CLIPS_JUGADORA, FUENTE_UNA_MANO, FUENTE_CLIPS_CARGA, FUENTE_CLIPS_MIXAMO, FUENTE_CLIPS_UAL, FUENTE_CLIPS_UAL2,
+		FUENTE_CLIPS_JUGADORA, FUENTE_UNA_MANO, FUENTE_CLIPS_CARGA, FUENTE_CLIPS_MIXAMO, FUENTE_CLIPS_UAL, FUENTE_CLIPS_UAL2, FUENTE_EMPUJE_BLENDER,
 	],
 	# Chamán goblin (28/10): el esqueleto de Marimanta (66 huesos con las MISMAS bases de hueso: tools/autorig_chaman.py) y sus 7 clips (idle, andar de anciana, hablar, tramar, correr); las reacciones
 	# (hit, death, ahogarse), del goblin guerrero como las del asesino. `trazar` y `clavar` los genera AnimacionesChaman. Con `{}` se traen todos los de Marimanta con su nombre.

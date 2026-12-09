@@ -35,8 +35,8 @@ static var ACTIVA: bool = true
 static var RETROCESO_V0: float = 1.1           ## u/s hacia atrás al soltar (el empuje decae ×7/s: recorre ~0,16 u)
 static var ZOOM_GOLPE: float = 0.025           ## la cámara se acerca un 2,5 %…
 static var T_ZOOM: float = 0.12                ## …y vuelve en este tiempo
-static var DESTELLO_MANO: float = 0.55         ## tamaño de la estrella de la mano (× la de impacto)
-static var T_DESTELLO_MANO: float = 0.08
+static var DESTELLO_MANO: float = 0.2          ## tamaño de la estrella de la mano (× la de impacto). 9/12 (Pablo: «no es necesario que sea una VFX muy prominente; mejor que el peso lo lleve el hechizo en sí»): 0,55 → 0,2
+static var T_DESTELLO_MANO: float = 0.06       ## 9/12: 0,08 → 0,06
 ## 1/11 (tarea C1): la cámara retrocede al lanzar. Píxeles de pantalla (se convierten a unidades de `h_offset`/`v_offset` con el tamaño de la cámara) en sentido contrario al disparo:
 ## RETROCESO_CAM_MIN con 1 glifo en la receta, RETROCESO_CAM_MAX con 5, y vuelve en T_RETROCESO_CAM s (TRANS_BACK). 0 en MAX = sin retroceso de cámara.
 static var RETROCESO_CAM_MIN: float = 2.0

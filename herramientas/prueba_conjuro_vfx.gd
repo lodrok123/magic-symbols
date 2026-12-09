@@ -37,8 +37,14 @@ func _initialize() -> void:
 	await process_frame
 	var mundo := Node3D.new(); root.add_child(mundo)
 	var l := FalsoLanzador.new(); mundo.add_child(l)
+	# 9/12: cast fase A: con la tinta activa (de serie) la voluta elemental de ConjuroVfx3D no se dibuja (la sustituye TintaConjuro3D); esta prueba mide la voluta elemental, así que se apaga.
+	TintaConjuro3D.activo = false
 	var c: ConjuroVfx3D = ConjuroVfx3D.conectar(l, mundo)
 	ok(c != null, "conectar devuelve el nodo")
+	ok(c != null and c.tinta != null, "conectar monta también TintaConjuro3D (9/12)")
+	if c != null and c.tinta != null:
+		c.tinta.free()           # 9/12: esta prueba cuenta los hijos de ConjuroVfx3D: la tinta (un hijo fijo) se aparta
+		c.tinta = null
 	ok(ConjuroVfx3D.conectar(Node.new(), mundo) == null, "sin señal conjuro_fase no conecta")
 	await process_frame      # calentamiento: el primer fotograma de un script trae un delta enorme que se come de golpe el temporizador de 0,14 s, y el primer paso de un tween es de 0 s
 	var libro := Vector3(-0.3, 0.55, 0.0)
@@ -81,7 +87,7 @@ func _initialize() -> void:
 	l2.conjuro_fase.emit("disparo", "agua", cp["mano_libre"])
 	await create_timer(0.6).timeout
 	await process_frame
-	ok(c2._vivos.is_empty() and c2.get_child_count() == 0, "sin origen_conjuro: nada vivo tras el disparo")
+	ok(c2._vivos.is_empty() and c2.get_child_count() == (1 if c2.tinta != null else 0), "sin origen_conjuro: nada vivo tras el disparo")
 	# Si el disparo no llega, la runa siguiente retira lo que quedara.
 	l.origen = "suelo_delante"
 	l.conjuro_fase.emit("runa", "tierra", cp["suelo_delante"])

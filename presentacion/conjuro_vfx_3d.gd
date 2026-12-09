@@ -140,6 +140,7 @@ var _mano: Vector3 = Vector3.ZERO
 var _vivos: Array[Node] = []
 var _origen: String = "mano_libre"      ## origen del cast point del conjuro en curso (lo resuelve `_resolver_origen` al empezar «forma»)
 var _destino: Vector3 = Vector3.INF    ## punto del suelo donde nacerá el hechizo (INF = no lo sabemos)
+var tinta: TintaConjuro3D = null       ## 9/12 (cast fase A): la tinta dorada genérica (voluta, aros, círculo de glifos); sustituye a la voluta elemental mientras `TintaConjuro3D.activo`
 var _snd_carga: Node = null            ## bucle de sonido de la carga (20/10, solo fuego: FasesFuego3D); se corta al disparar o al limpiar
 
 
@@ -152,6 +153,7 @@ static func conectar(lanzador: Object, padre: Node) -> ConjuroVfx3D:
 	padre.add_child(c)
 	c._lanzador = lanzador
 	lanzador.connect("conjuro_fase", Callable(c, "_al_fase"))
+	c.tinta = TintaConjuro3D.conectar(lanzador, c)     # 9/12: hijo suyo, escucha la misma señal
 	if "forma_externa" in lanzador:
 		lanzador.set("forma_externa", true)     # 22/10: la forma la dibuja este nodo; sin la esfera lisa del Lanzador encima
 	return c
@@ -161,12 +163,17 @@ func _al_fase(fase: String, elemento: String, posicion: Vector3) -> void:
 	var t: Array = [0.1, 0.25, 0.1]
 	if _lanzador != null and _lanzador.has_method("tiempos_conjuro"):
 		t = _lanzador.call("tiempos_conjuro", elemento)
+	# 9/12 (cast fase A): con cast point los tiempos reales son otros (los reparte el clip): el Lanzador los deja en `tiempos_fase_actual`.
+	if _lanzador != null and "tiempos_fase_actual" in _lanzador:
+		var real: Variant = _lanzador.get("tiempos_fase_actual")
+		if real is Array and (real as Array).size() == 3:
+			t = real as Array
 	match fase:
 		"runa":
 			limpiar()                    # lo que quedara de un conjuro anterior que no llegó a disparar
 			_mano = posicion
 		"voluta":
-			if not VfxToyJuego.usa_cast_propio(elemento):
+			if not VfxToyJuego.usa_cast_propio(elemento) and not TintaConjuro3D.activo:     # 9/12: con la tinta activa, ella dibuja la voluta
 				voluta(elemento, posicion, _mano, float(t[1]))
 		"forma":
 			_mano = posicion
@@ -533,15 +540,17 @@ func destello(elemento: String, pos: Vector3, origen: String = "mano_libre") -> 
 	esf.radius = RADIO_FORMA
 	esf.height = RADIO_FORMA * 2.0
 	m.mesh = esf
-	var mat := _material(Color(p["color"]).lerp(Color.WHITE, 0.5), 3.0)
+	# 9/12 (Pablo: «no es necesario que sea una VFX muy prominente; mejor que el peso lo lleve el hechizo en sí»): destello más pequeño y menos blanco (energía 3,0 → 1,2, mezcla con blanco 0,5 → 0,2, escala ×2,2 → ×1,2; suelo 2,6 → 1,6).
+	var mat := _material(Color(p["color"]).lerp(Color.WHITE, 0.2), 1.2)
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.albedo_color.a = 0.6
 	m.material_override = mat
 	m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(m)
 	m.global_position = pos
-	var fin: Vector3 = Vector3.ONE * 2.2
+	var fin: Vector3 = Vector3.ONE * 1.2
 	if origen == "suelo_delante":
-		fin = Vector3(2.6, 0.7, 2.6)
+		fin = Vector3(1.6, 0.5, 1.6)
 	if FasesFuego3D.aplica(elemento):
 		fin *= FasesFuego3D.v("carga_destello")          # 0 = sin destello (20/10)
 	var tw := m.create_tween().set_parallel(true)
@@ -575,7 +584,7 @@ func onda(elemento: String, pos: Vector3, origen: String = "mano_libre") -> void
 	mi.scale = Vector3.ONE * 2.0
 	var tw := mi.create_tween().set_parallel(true)
 	tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("radio", v), 0.1, 0.95, 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("alfa", v), 1.0, 0.0, 0.25)
+	tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("alfa", v), 0.45, 0.0, 0.25)      # 9/12: la onda del disparo más tenue (1,0 → 0,45)
 	tw.chain().tween_callback(mi.queue_free)
 
 

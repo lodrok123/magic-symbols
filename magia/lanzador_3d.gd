@@ -300,15 +300,19 @@ signal agua_cambio(c: Vector2i, es_agua: bool)
 ## Qué espera el Pipeline (VFX/pose): la señal `conjuro_fase(fase, elemento, posicion)` sale al empezar cada tiempo ("runa", "voluta",
 ## "forma", "disparo"); `posicion` es la de la mano (la del libro en "voluta" para el arranque). Lo que se ve hoy es un sustituto
 ## (hilo de luz y una esfera brillante) que ellos cambiarán por el VFX de verdad sin tocar los tiempos.
+## 9/12 (cast fase A, concepto del cast de la jugadora): el camino SIN cast point baja a ~0,25 s de anticipación total (antes ~0,45 s).
 const RETARDO_CONJURO: Dictionary = {
-	"defecto": [0.10, 0.25, 0.10],
-	"fuego": [0.10, 0.25, 0.10],
-	"agua": [0.10, 0.28, 0.12],
-	"viento": [0.08, 0.20, 0.08],
-	"rayo": [0.06, 0.14, 0.06],      ## el rayo es instantáneo por naturaleza: la anticipación más corta
-	"hielo": [0.10, 0.26, 0.12],
-	"tierra": [0.12, 0.30, 0.14],    ## la tierra es lenta y pesada
+	"defecto": [0.06, 0.09, 0.10],
+	"fuego": [0.06, 0.09, 0.10],
+	"agua": [0.06, 0.10, 0.11],
+	"viento": [0.05, 0.08, 0.08],
+	"rayo": [0.04, 0.06, 0.06],      ## el rayo es instantáneo por naturaleza: la anticipación más corta
+	"hielo": [0.06, 0.10, 0.11],
+	"tierra": [0.08, 0.12, 0.15],    ## la tierra es lenta y pesada
 }
+## 9/12 (cast fase A): los tres tiempos REALES [runa, voluta, forma] del conjuro en curso (con cast point no son los de `tiempos_conjuro`: se reparten el tiempo del clip hasta
+## el instante). `ConjuroVfx3D` los usa si no está vacío. Se vacía al disparar.
+var tiempos_fase_actual: Array = []
 var conjuro_activo: bool = true
 var conjuro_escala: float = 1.0
 ## T-CP1: el cast point del lanzamiento en curso ({} = ninguno): id, origen (CastPoints), dir, origen_mundo, elemento. Lo borra cada `lanzar_ahora`.
@@ -1213,6 +1217,9 @@ func pulsar_pagina(indice: int) -> void:
 		return
 	if not _preparar_pagina(indice, true):
 		return
+	# 9/12 (cast fase A): pulsar otra página corta el cierre del lanzamiento anterior si ya se puede (el libro se cierra y esta página entra a apuntar: la pulsación no se pierde).
+	if jugador != null and jugador.has_method("pulsacion_lanzar"):
+		jugador.call("pulsacion_lanzar")
 	if lanzamiento_inteligente and indice >= fichas_combate.size():
 		_lanzar_al_instante()
 		return
@@ -1585,7 +1592,8 @@ func _avisar_sin_construir(motivo: String) -> void:
 ## CONJURO UAL (25/11, Pablo: «para la flecha + fuego (hechizos de movimiento) usa en bucle el conjunto UAL conjuro 1, 2, 3 y 4»): elementos con los que un hechizo con
 ## FLECHA se apunta y se lanza con las cuatro fases del conjuro de Quaternius (Pj3D.apuntar_conjuro / lanzar_conjuro) en vez de readandwrite + el clip de la forma.
 ## Para dárselo a otro elemento basta añadirlo aquí.
-const CONJURO_UAL_ELEMENTOS: PackedStringArray = ["fuego"]
+## 9/12 (Pablo): flecha + fuego pasa al gesto Empuje; el conjuro UAL queda sin uso (el código se conserva: basta volver a poner "fuego").
+const CONJURO_UAL_ELEMENTOS: PackedStringArray = []
 
 
 static func usa_conjuro_ual(receta: Receta3D, elemento: String) -> bool:
@@ -1733,6 +1741,7 @@ func _conjurar(datos: Dictionary, origen: Vector3, dir: Vector3, tiempos: Array)
 	conjurando = true
 	_conjuro_serie += 1
 	var serie: int = _conjuro_serie              # 6/12: si `cancelar_conjuro` la cambia, esta corrutina se retira sin disparar
+	tiempos_fase_actual = [float(tiempos[0]), float(tiempos[1]), float(tiempos[2])]
 	# 1. La runa brilla en la página.
 	conjuro_fase.emit("runa", elemento, _pos_mano())
 	_sonar_fase_v2("carga", elemento)
@@ -1744,7 +1753,7 @@ func _conjurar(datos: Dictionary, origen: Vector3, dir: Vector3, tiempos: Array)
 	# 2. La voluta del libro a la mano.
 	var libro_p: Vector3 = _pos_libro()
 	conjuro_fase.emit("voluta", elemento, libro_p)
-	if not VfxToyJuego.usa_cast_propio(elemento):
+	if not VfxToyJuego.usa_cast_propio(elemento) and not _tinta_sustituye_voluta():
 		_voluta(libro_p, color, float(tiempos[1]))
 	await get_tree().create_timer(float(tiempos[1]), false).timeout
 	if serie != _conjuro_serie:
@@ -1785,11 +1794,12 @@ func _conjurar_punto(datos: Dictionary, origen: Vector3, dir: Vector3) -> void:
 	conjurando = true
 	_conjuro_serie += 1
 	var serie: int = _conjuro_serie              # 6/12: si `cancelar_conjuro` la cambia, esta corrutina se retira sin disparar
-	conjuro_fase.emit("runa", elemento, _pos_mano())
-	_sonar_fase_v2("carga", elemento)
 	var t_runa: float = total * float(anticipacion[0])
 	var t_voluta: float = total * float(anticipacion[1])
 	var t_forma: float = total * float(anticipacion[2])
+	tiempos_fase_actual = [t_runa, t_voluta, t_forma]
+	conjuro_fase.emit("runa", elemento, _pos_mano())
+	_sonar_fase_v2("carga", elemento)
 	var carga: float = float(datos.get("carga_en_mano", 0.0))
 	if _page_hud != null and _page_hud.has_method("destello"):
 		_page_hud.call("destello", indice, t_runa + 0.15)
@@ -1798,7 +1808,7 @@ func _conjurar_punto(datos: Dictionary, origen: Vector3, dir: Vector3) -> void:
 		return
 	var libro_p: Vector3 = _pos_libro()
 	conjuro_fase.emit("voluta", elemento, libro_p)
-	if not VfxToyJuego.usa_cast_propio(elemento):
+	if not VfxToyJuego.usa_cast_propio(elemento) and not _tinta_sustituye_voluta():
 		_voluta(libro_p, color, t_voluta)
 	await get_tree().create_timer(maxf(t_voluta, 0.001), false).timeout
 	if serie != _conjuro_serie:
@@ -1880,6 +1890,9 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	var forma: String = receta.forma()
 	ultimo_disparo = {"pagina": indice + 1, "origen": origen, "dir": dir}
 	conjuro_fase.emit("disparo", elemento, _pos_mano())
+	tiempos_fase_actual = []
+	if jugador != null and jugador.has_method("marcar_disparo"):
+		jugador.call("marcar_disparo")          # 9/12 (cast fase A): desde aquí cuenta la ventana de cancelación del cierre
 	# 26/11: una FLECHA (hechizo que viaja) usa «<elemento>_flecha»; los seis elementos tienen variante 1 aprobada para esta salida.
 	var snd_flecha: String = "%s_flecha" % elemento
 	if Sfx.CATALOGO.has(snd_flecha) and bool(receta.geo().get("viaja", false)):
@@ -1974,6 +1987,16 @@ func _salida_de_mano(hechizo: Hechizo, origen: Vector3) -> Vector3:
 
 
 ## La mano que lanza (la derecha: la de las motas del lanzamiento). Sin esqueleto (laboratorios) se aproxima.
+## 9/12 (cast fase A): con `ConjuroVfx3D` conectado (`forma_externa`) y la tinta activa, la voluta de tinta dorada sustituye al hilo de luz del elemento (también al de este lanzador).
+func _tinta_sustituye_voluta() -> bool:
+	return forma_externa and TintaConjuro3D.activo
+
+
+## Dónde está el libro (pública para `TintaConjuro3D`: el círculo de glifos flota sobre la página).
+func pos_libro() -> Vector3:
+	return _pos_libro()
+
+
 ## Dónde está la mano que lanza (pública desde el 29/10: el aro de carga de `Sensacion3D` la sigue).
 func pos_mano() -> Vector3:
 	return _pos_mano()

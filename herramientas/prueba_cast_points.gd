@@ -35,6 +35,9 @@ func _escenario() -> void:
 	var guardado: Dictionary = CastPoints.a_diccionario()
 	# 7/12: A–I miden cada variación forzándola por su NOMBRE derivado (POR_NOMBRE); la elección por familia VFX se mira en FAM, al final.
 	CastPoints.usar_familia = false
+	# 9/12: piloto Empuje Blender: A–H miden la variación x_mano ORIGINAL (MageSoellCast003, libro en la derecha); el clip de Blender se mide en la sección I.
+	var empuje_blender0: bool = CastPoints.EMPUJE_BLENDER
+	CastPoints.EMPUJE_BLENDER = false
 
 	# --- A · los datos ---
 	_ok("A hay seis variaciones en el orden del lab, más la del haz (19/11)", CastPoints.ORDEN.size() == 6 and CastPoints.VARIACIONES.size() == 7 and CastPoints.existe(CastPoints.HAZ) and CastPoints.variacion_de("haz") == CastPoints.HAZ)
@@ -73,7 +76,11 @@ func _escenario() -> void:
 	await avanzar_s(0.8)
 	_mantener_lanzando(true)
 	var dur: float = pj.lanzar("proyectil", "fire", "x_mano")
-	var esperada: float = (0.85 - 0.40) * pj._ap.get_animation(pj._buscar_clip("cast_proyectil")).length / (1.6 / CastPoints.escala_tiempo("fire"))
+	# 9/12: cast fase A: hasta el instante el clip va a `t_disparo` (0,25 s en x_mano) y el resto a la velocidad de siempre, más el `sostener` (0,05 s).
+	var largo_x: float = pj._ap.get_animation(pj._buscar_clip("cast_proyectil")).length
+	var d_x: Dictionary = CastPoints.datos("x_mano")
+	var tramo_x: float = (0.85 - 0.40) * largo_x
+	var esperada: float = float(d_x["t_disparo"]) * CastPoints.escala_tiempo("fire") + (1.0 - float(d_x["instante"])) * tramo_x / (1.6 / CastPoints.escala_tiempo("fire")) + float(d_x["sostener"])
 	_ok("C lanzar(id) devuelve lo que dura el recorte a su velocidad (%.2f s)" % esperada, absf(dur - esperada) < 0.01, "%.3f" % dur)
 	_ok("C hay un lanzamiento por cast point en curso y es x_mano", pj.cast_activo() and pj.punto_activo() == "x_mano")
 	await avanzar(1)
@@ -104,17 +111,17 @@ func _escenario() -> void:
 	CastPoints.VARIACIONES["x_mano"]["sostener"] = 0.5
 	_mantener_lanzando(true)
 	var dur_s: float = pj.lanzar("proyectil", "fire", "x_mano")
-	_ok("C con sostener 0,5 el lanzamiento dura 0,5 s más", absf(dur_s - dur - 0.5) < 0.01, "%.3f vs %.3f" % [dur_s, dur])
+	_ok("C con sostener 0,5 el lanzamiento dura 0,5 s más (9/12: la tabla trae 0,05)", absf(dur_s - dur - (0.5 - float(d_x["sostener"]))) < 0.01, "%.3f vs %.3f" % [dur_s, dur])
 	var tt: float = reloj.t
 	while reloj.t - tt < pj.tiempo_instante() + 0.25 and not pj.paso_instante():
 		await process_frame
 	await avanzar(2)
 	var f_a: float = pj.fraccion_clip()
 	await avanzar_s(0.2)
-	_ok("C sostener congela el clip en el instante (no avanza en 0,2 s)", pj.paso_instante() and absf(pj.fraccion_clip() - f_a) < 0.005 and absf(f_a - 0.62) < 0.03, "%.3f → %.3f" % [f_a, pj.fraccion_clip()])
+	_ok("C sostener congela el clip en el instante (no avanza en 0,2 s)", pj.paso_instante() and absf(pj.fraccion_clip() - f_a) < 0.005 and absf(f_a - 0.62) < 0.07, "%.3f → %.3f" % [f_a, pj.fraccion_clip()])
 	await avanzar_s(0.6)
 	_ok("C pasado el sostener el clip sigue", pj.fraccion_clip() > f_a + 0.05, "%.3f" % pj.fraccion_clip())
-	CastPoints.VARIACIONES["x_mano"]["sostener"] = 0.0
+	CastPoints.VARIACIONES["x_mano"]["sostener"] = float(d_x["sostener"])      # 9/12: cast fase A (0,05)
 	pj.soltar_lanzar()
 	_mantener_lanzando(false)
 	await avanzar_s(0.7)
@@ -310,6 +317,17 @@ func _escenario() -> void:
 	var t_rayo: float = await _tiempo_hasta_instante("lightning")
 	var t_tierra: float = await _tiempo_hasta_instante("earth")
 	_ok("H rayo ×0,6 y tierra ×1,3 del tiempo del fuego", absf(t_rayo / t_fuego - 0.6) < 0.01 and absf(t_tierra / t_fuego - 1.3) < 0.01, "fuego %.3f · rayo %.3f · tierra %.3f" % [t_fuego, t_rayo, t_tierra])
+	# --- I · piloto Empuje Blender (9/12): x_mano con el clip hecho en Blender ---
+	CastPoints.EMPUJE_BLENDER = true
+	var di: Dictionary = CastPoints.datos("x_mano")
+	_ok("I x_mano con EMPUJE_BLENDER: clip cast_empuje_blender, libro en la izquierda, instante f8 (0,40)", String(di["clip"]) == "cast_empuje_blender" and CastPoints.mano_libro("x_mano") == "izquierda" and is_equal_approx(float(di["instante"]), 0.40), str(di))
+	var clip_i: String = pj._buscar_clip("cast_empuje_blender")
+	_ok("I el GLB trae el clip Blender_Empuje (21 fotogramas)", clip_i != "" and absf(pj._ap.get_animation(clip_i).length - 20.0 / 30.0) < 0.01, clip_i)
+	_ok("I el resto de variaciones no cambia (x_empuje sigue con cast_empuje)", String(CastPoints.datos("x_empuje")["clip"]) == "cast_empuje")
+	# (el disparo en el instante con el clip de Blender lo mide prueba_cast_fase_a: soltar → disparo 0,25 s)
+	CastPoints.EMPUJE_BLENDER = false
+	_ok("I con EMPUJE_BLENDER = false vuelve MageSoellCast003 con el libro en la derecha", String(CastPoints.datos("x_mano")["clip"]) == "cast_proyectil" and CastPoints.mano_libro("x_mano") == "derecha")
+	CastPoints.EMPUJE_BLENDER = empuje_blender0
 	CastPoints.desde_diccionario(guardado)
 
 	# --- FAM · 7/12 (Pablo: «enlazar los cast point en los hechizos por familia VFX») ---

@@ -40,7 +40,8 @@ func _correr() -> void:
 
 	var r := Lanzador3D.Receta3D.new()
 	r.contadores = {"flecha": 1}
-	_ok(Lanzador3D.usa_conjuro_ual(r, "fuego"), "fuego + flecha usa el conjuro")
+	# 9/12: cast fase A (Pablo): flecha + fuego pasa al gesto Empuje; `CONJURO_UAL_ELEMENTOS` queda vacío y el conjuro UAL sin uso (el código se conserva).
+	_ok(not Lanzador3D.usa_conjuro_ual(r, "fuego"), "fuego + flecha YA NO usa el conjuro (9/12: cast fase A)")
 	_ok(not Lanzador3D.usa_conjuro_ual(r, "agua"), "agua + flecha no")
 	var r2 := Lanzador3D.Receta3D.new()
 	r2.contadores = {"barrera": 1}
