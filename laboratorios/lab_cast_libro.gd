@@ -39,6 +39,9 @@ static var SUELO_SUBE: Vector2 = Vector2(3.45, 4.6)
 static var SUELO_VEL: float = 2.6
 static var T_TOCA: float = 0.55
 static var N_PUAS: int = 6
+static var CHORRO_LARGO: float = 1.3       ## arriba: largo del chorro de agua que sale del dedo, en alturas de la jugadora
+static var CHORRO_RADIO: float = 0.05      ## arriba: radio del chorro donde se abre (en el dedo es el del haz del toy)
+static var CHORRO_VIDA: float = 0.8        ## arriba: s que se sostiene el chorro entero (sin contar lo que tarda en salir y en romperse en gotas)
 static var RADIO_CARGA: float = 0.06      ## radio final de la carga en la punta del dedo, en alturas (la del juego es 0,12 m)
 
 ## --- El libro ---
@@ -75,6 +78,7 @@ var _hilo_mat: ShaderMaterial = null
 var _circulo: MeshInstance3D = null
 var _circulo_mat: ShaderMaterial = null
 var _carga: Node3D = null
+var _chorro: Node3D = null                 ## arriba: el chorro de agua, que sigue al dedo hasta que baja el brazo
 var _b: Dictionary = {}                   ## índices de huesos
 var _desde_cinto: Transform3D = Transform3D.IDENTITY
 var _der_desde: Vector3 = Vector3.ZERO    ## dónde estaba el objetivo de la derecha al empezar el tramo
@@ -449,6 +453,7 @@ func soltar() -> void:
 
 ## Fin: el libro vuelve al cinto, los IK se apagan y el cuerpo vuelve a idle.
 func _terminar() -> void:
+	_cortar_chorro()
 	fase = "quieto"
 	_t = 0.0
 	var pj: Pj3D = _pj()
@@ -606,7 +611,9 @@ func _soltar_mano(t: float) -> void:
 	var senala: Vector3 = hombro + dir_senala * largo
 	var t1: float = T_TIRAR
 	var t2: float = t1 + T_SENALAR
-	var t3: float = t2 + T_REMATE
+	# Arriba, el brazo se queda arriba lo que el chorro tarda en salir y se sostiene (tiempos del toy, en segundos de verdad).
+	var remate: float = maxf(T_REMATE, (AguaToy.T_HAZ_NACER_IF + CHORRO_VIDA) / _escala_tiempo()) if arriba else T_REMATE
+	var t3: float = t2 + remate
 	var t4: float = t3 + T_GUARDAR
 	if t < t1:
 		var k: float = _tramo(t, 0.0, T_TIRAR)
@@ -624,8 +631,10 @@ func _soltar_mano(t: float) -> void:
 		if not _eventos.has("nace"):
 			_eventos["nace"] = true
 			_nacer_mano(arriba, dir_senala)
+		_colocar_chorro()
 		_poner_brillo(0.0)
 	elif t < t4:
+		_cortar_chorro()
 		var k4: float = _tramo(t, t3, T_GUARDAR)
 		_ik_der.influence = 1.0 - k4
 		_dedo.influence = 1.0 - k4
@@ -640,6 +649,23 @@ func _soltar_mano(t: float) -> void:
 		_dibujar_hilo(_pagina(), punta_dedo(), 1.0 if t < t2 else 1.0 - (t - t2) / 0.1)
 	else:
 		(_hilo.mesh as ImmediateMesh).clear_surfaces()
+
+
+## El chorro de pie en la punta del dedo. El toy lo echa hacia su −Z y lo levanta `_haz_alt` (0,4) sobre su +Y: con −Z hacia arriba y +Y hacia atrás
+## de ella, el origen va 0,4 por delante del dedo.
+func _colocar_chorro() -> void:
+	if _chorro == null or not is_instance_valid(_chorro):
+		return
+	var atras: Vector3 = -_dir()
+	var b := Basis(atras.cross(Vector3.DOWN).normalized(), atras, Vector3.DOWN)        # x, y = atrás, z = abajo (−Z = arriba)
+	_chorro.global_transform = Transform3D(b, punta_dedo() - atras * 0.4)
+
+
+## Corta el chorro: el toy lo suelta del dedo, sube un poco y se rompe en gotas.
+func _cortar_chorro() -> void:
+	if _chorro != null and is_instance_valid(_chorro) and _chorro.has_method("morir"):
+		_chorro.call("morir")
+	_chorro = null
 
 
 func _cinto_ahora() -> Transform3D:
@@ -678,11 +704,15 @@ func _nacer_mano(arriba: bool, dir: Vector3) -> void:
 		if e != null:
 			e.queue_free()
 		return
-	# La columna (PILAR del toy) desde el dedo hacia arriba. (Probado el 9/12: el HAZ de agua puesto de pie no sirve, el toy lo dibuja tumbado.)
-	e.call("definir", 2, 0.14, 1.6, 0.14, false)
+	# El chorro (HAZ del toy de agua) puesto de pie, saliendo de la punta del dedo. El toy lo echa hacia su −Z y lo levanta `_haz_alt`
+	# (= máx(y, 0,4)) sobre su +Y: con −Z hacia arriba y +Y hacia atrás de ella, el origen va esa distancia por delante del dedo.
+	e.call("definir", 4, CHORRO_LARGO * 0.5 * _alto(), 0.4, CHORRO_RADIO * _alto(), false)
 	efectos.add_child(e)
-	e.global_position = p
-	e.call("lanzar", 1.4)
+	_chorro = e
+	_colocar_chorro()
+	# Se corta (morir) cuando baja el brazo; esta vida es solo un tope. Tiene que cubrir nacer + sostenerse + morir: el toy empieza a morir cuando le
+	# queda T_HAZ_MORIR_IF (9/12: con 1,4 s solo crecía un 29 % antes de cortarse, por eso parecía que el haz «no salía»).
+	e.call("lanzar", AguaToy.T_HAZ_NACER_IF + CHORRO_VIDA + AguaToy.T_HAZ_MORIR_IF + 0.5)
 	_lab.set("ultimo_efecto", e)
 
 
