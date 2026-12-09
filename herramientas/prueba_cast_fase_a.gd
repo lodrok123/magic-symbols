@@ -84,6 +84,7 @@ func _escenario() -> void:
 		return
 	var guardado: Dictionary = CastPoints.a_diccionario()
 	_por_nombre0 = CastPoints.POR_NOMBRE.duplicate()
+	CastPoints.usar_familia = false     # 9/12 (merge con el gesto por familia VFX del 7/12): aquí se mide el gesto de cada variación por su nombre derivado
 	vfx = maqueta.find_child("ConjuroVfx3D", true, false) as ConjuroVfx3D
 	if vfx == null:
 		vfx = ConjuroVfx3D.conectar(lanzador, maqueta)
