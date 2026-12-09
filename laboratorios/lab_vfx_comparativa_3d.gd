@@ -20,6 +20,7 @@ const LabVientoVeneno = preload("res://laboratorios/lab_viento_veneno.gd")     #
 const LabImpactosEffekseer = preload("res://laboratorios/lab_impactos_effekseer.gd")     ## 25/11: Ctrl+4..7, comparativa de impactos de ahora frente a los traducidos de Effekseer
 const LabBloquesVfx = preload("res://laboratorios/lab_bloques_vfx.gd")                   ## 25/11: Ctrl+9 / Ctrl+0, galería de efectos «bloques» (veneno del chamán, explosiones, rayo, portal, decals)
 const LabCastPointsVfx = preload("res://laboratorios/lab_cast_points_vfx.gd")             ## 7/12: Ctrl+P, modo CAST POINTS (apuntar, gesto por familia, marca donde nace, cámara que gira); LAB_CAST_POINTS.cmd lo abre puesto
+const LabCastLibro = preload("res://laboratorios/lab_cast_libro.gd")                       ## 9/12: Ctrl+L, modo CASTEO CON LIBRO (concepto: frente, arriba, suelo); LAB_CAST_LIBRO.cmd lo abre puesto
 const ESCENA_MURO: String = "res://presentacion/vfx/efectos/MuroFuego.tscn"
 const ESCENA_COLUMNA: String = "res://presentacion/vfx/efectos/ColumnaFuego.tscn"
 const ESCENA_MURO_TOON: String = "res://presentacion/vfx/toon/MuroFuegoToon.tscn"
@@ -147,6 +148,8 @@ func _ready() -> void:
 	poner_camara(0)
 	if OS.get_cmdline_user_args().has(LabCastPointsVfx.ARG):
 		LabCastPointsVfx.poner.call_deferred(self)          # 7/12: LAB_CAST_POINTS.cmd abre el lab con el modo de cast points puesto
+	if OS.get_cmdline_user_args().has(LabCastLibro.ARG):
+		LabCastLibro.poner.call_deferred(self)              # 9/12: LAB_CAST_LIBRO.cmd abre el lab con el modo de casteo con libro puesto
 
 
 func _montar_mapa() -> void:
@@ -238,7 +241,10 @@ func _montar_panel() -> void:
 
 
 func _process(delta: float) -> void:
-	if _gesto.is_empty():
+	var cast_libro: Node = LabCastLibro.de(self)
+	if cast_libro != null and String(cast_libro.get("fase")) != "quieto":
+		pass                                    # 9/12: el modo de casteo con libro lleva el cuerpo (si no, _andar le pone idle en cada fotograma)
+	elif _gesto.is_empty():
 		_andar(delta)
 	else:
 		_avanzar_gesto(delta)
@@ -248,7 +254,11 @@ func _process(delta: float) -> void:
 	_seguir_camara()
 	if _masa != null and is_instance_valid(_masa) and _param != null and is_instance_valid(_param) and _param.is_inside_tree():
 		_masa.alimentar()                       # mientras el haz viva, la masa se alimenta (si el haz se rehace, la masa sigue)
-	if _panel != null and LabCastPointsVfx.de(self) != null:
+	if _panel != null and LabCastLibro.de(self) != null:
+		# 9/12: con el modo de casteo con libro, solo lo suyo
+		_panel.text = ("fps %d · cámara %s (C cambia) · H oculta el panel" % [int(Engine.get_frames_per_second()), CAMARAS[camara_actual]] + LabCastLibro.texto(self)
+			+ ("\nCÁMARA LIBRE: ratón dcho. gira · rueda acerca · central desplaza · teclado num. 4/6 gira, 8/2 sube/baja, 7/9 acerca/aleja, 5 repone" if camara_actual == CAMARAS.find("libre") else "")) if _panel_visible else ""
+	elif _panel != null and LabCastPointsVfx.de(self) != null:
 		# 7/12: con el modo de cast points, solo lo suyo (el panel entero tapa media pantalla)
 		_panel.text = ("fps %d · cámara %s (C cambia) · H oculta el panel · flechas / WASD andar" % [int(Engine.get_frames_per_second()), CAMARAS[camara_actual]] + LabCastPointsVfx.texto(self)
 			+ ("\nCÁMARA LIBRE: ratón dcho. gira · rueda acerca · central desplaza · teclado num. 4/6 gira, 8/2 sube/baja, 7/9 acerca/aleja, 5 repone" if camara_actual == CAMARAS.find("libre") else "")) if _panel_visible else ""
@@ -287,7 +297,17 @@ func _unhandled_input(ev: InputEvent) -> void:
 		return
 	var tecla: InputEventKey = ev as InputEventKey
 	if tecla.ctrl_pressed and tecla.keycode == KEY_P:                                                  # 7/12: modo cast points
+		if LabCastLibro.de(self) != null:
+			LabCastLibro.alternar(self)                                                              # 9/12: no conviven con el de casteo con libro
 		LabCastPointsVfx.alternar(self)
+		return
+	if tecla.ctrl_pressed and tecla.keycode == KEY_L:                                                  # 9/12: modo casteo con libro
+		if LabCastPointsVfx.de(self) != null:
+			LabCastPointsVfx.alternar(self)                                                          # los dos modos no conviven (mueven la misma mano)
+		LabCastLibro.alternar(self)
+		return
+	var modo_cl: Node = LabCastLibro.de(self)
+	if modo_cl != null and not tecla.ctrl_pressed and bool(modo_cl.call("tecla", tecla)):
 		return
 	var modo_cp: Node = LabCastPointsVfx.de(self)
 	if modo_cp != null and not tecla.ctrl_pressed and bool(modo_cp.call("tecla", tecla)):

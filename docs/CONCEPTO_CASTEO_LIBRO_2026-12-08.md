@@ -51,7 +51,7 @@ Hoy el libro solo se lleva en la mano: el hechizo sale de la mano y el libro aco
 | 4 | **Disparo** | — | el gesto de la familia (cast point) | **el libro se cierra de golpe** («clac») justo en el disparo: ese golpe es el gatillo | los cast points |
 | 5 | **Recoger** | 0,3 s | libre desde el disparo (tanda 1) | se queda cerrado en la mano **1,5 s**; si no lanzas otra página en ese tiempo, vuela a la cadera | el vuelo a la cadera |
 
-- **Fases 0 a 4:** unos 0,42 s, dentro del tope de 0,45 s.
+- **De soltar al disparo (fases 2 a 4):** unos 0,30 s (runa 0,10 + voluta 0,20), dentro del tope de 0,45 s. El desenfundado (0,12 s) va al pulsar, antes de apuntar, así que no se suma a ese tiempo. (Corregido el 9/12: antes ponía 0,42 s porque sumaba también el desenfundado.)
 - **Si se encadenan páginas,** el libro no hace el ir y venir: se reabre en la mano (fase 0 sin el vuelo).
 
 ### Libro abierto (T/H) para escribir
@@ -87,3 +87,26 @@ El libro hace siempre lo mismo. Lo que cambia es la mano libre (los cast points 
 - **El tamaño:** a ×0,8 la runa de la página son pocos píxeles. Lo que se lee es la luz de la página, no el dibujo. Opción: subir el libro a ×1,0–1,2 solo mientras está en la mano (escala uniforme, sin deformarlo).
 - **Clips a dos manos:** el modificador del brazo ya los arregla, pero con el libro abierto los cruces con la otra mano se notarán más. Hay que revisarlos familia por familia.
 - **La capa roja** puede tapar el desenfundado desde la cadera derecha. Hay que verlo en el lab.
+
+## 6. Lo que cambia con el vídeo de Pablo (9/12)
+
+Pablo pasó un concepto en vídeo (Kling, Downloads/kling_20261209_VIDEO_Fixed_came_4157_0.mp4, 12 s) con tres variantes, y se han montado en el lab (Ctrl+L en el lab de VFX, o LAB_CAST_LIBRO.cmd):
+
+| Variante | Elemento | Qué pasa |
+|---|---|---|
+| 1 Frente | fuego | El libro se abre en la mano izquierda y el índice derecho **moja la página**, que se enciende. Tira de la tinta (un hilo de la página al dedo), estira el brazo y **señala**: la bola nace en la punta del dedo. |
+| 2 Arriba | agua | Igual hasta tirar de la tinta, pero el brazo **sube** y del dedo sale una columna de agua. |
+| 3 Suelo | tierra | El libro se **cierra** y se queda en la mano. Se arrodilla, toca el suelo con el dedo, se dibuja un **círculo rúnico** y brotan púas alrededor. |
+
+Diferencias con la propuesta de arriba:
+- **El libro no se cierra de golpe al disparar:** se queda abierto (salvo en suelo) y se cierra al acabar. El gatillo es el dedo que moja la página y señala.
+- **La tinta la lleva el dedo,** no una voluta que vuela sola.
+- **Al apuntar,** el dedo se queda en la página brillando (fuego y agua), o con la carga en la punta y el libro cerrado (suelo).
+
+Cómo está hecho (solo en el lab, el juego no cambia):
+- laboratorios/lab_cast_libro.gd y laboratorios/cast_libro/dedo_senala_3d.gd.
+- Dos IK de dos huesos (TwoBoneIK3D): la mano izquierda sostiene el libro y la derecha va a la página.
+- Un modificador cierra la mano dejando el índice recto.
+- El libro articulado es el de la ceremonia del cofre (cajas lisas), todavía no el grimorio.
+- El suelo usa CollectObject.
+- Capturas: docs/capturas/lab_cast_libro_2026-12-09/hoja.png.
