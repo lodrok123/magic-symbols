@@ -972,6 +972,8 @@ func lanzar(forma: String, elemento: String, punto: String = "", sostener: float
 	if _ap == null:
 		return 0.0
 	_quitar_chispas()
+	if punto != "" and CastPoints.existe(punto) and casteo_libro() != null:
+		return _lanzar_libro(punto, elemento, sostener)          # 9/12: la jugadora lanza con el libro (CasteoLibro3D)
 	if punto != "" and CastPoints.existe(punto):
 		var d: float = _lanzar_punto(punto, elemento, sostener)
 		if d > 0.0:
@@ -996,6 +998,11 @@ func lanzar(forma: String, elemento: String, punto: String = "", sostener: float
 ## para lanzar: el libro tiene que seguir en la mano durante el lanzamiento); true = lo guarda en el cinto (el final de siempre).
 func soltar_lanzar(devolver_libro: bool = true) -> void:
 	_quitar_chispas()
+	if _casteo != null and is_instance_valid(_casteo) and _casteo.activo():
+		if devolver_libro:
+			_casteo.volver()                                  # 9/12: el libro se cierra y vuelve al cinto desde donde esté
+		else:
+			_casteo_sin_lanzar.call_deferred()                # se sale de apuntar para lanzar: si al final no se lanza, que no se quede apuntando
 	_cp = {}
 	_brazo_libro_peso(0.0)
 	if _arbol != null:
@@ -1070,11 +1077,14 @@ func _lanzar_punto(id: String, elemento: String, sostener: float = -1.0) -> floa
 
 ## ¿Hay un lanzamiento por cast point en curso?
 func cast_activo() -> bool:
-	return not _cp.is_empty()
+	return not _cp.is_empty() or _casteo_soltando() != null
 
 
 ## Por dónde va el clip recortado: 0 en `inicio`, 1 en `fin` (el `instante` de CastPoints se mide en esta escala). -1 si no hay lanzamiento por cast point.
 func fraccion_clip() -> float:
+	var c: CasteoLibro3D = _casteo_soltando()
+	if c != null:
+		return c.fraccion()                             # 9/12: con el libro, 0 hasta que nace y 1 desde que nace
 	if _cp.is_empty() or _arbol == null:
 		return -1.0
 	var rango: float = float(_cp["b"]) - float(_cp["a"])
@@ -1083,6 +1093,9 @@ func fraccion_clip() -> float:
 
 ## Segundos (de juego) que tarda el clip en llegar al instante desde que arranca. 0 si no hay lanzamiento por cast point.
 func tiempo_instante() -> float:
+	var c: CasteoLibro3D = _casteo_soltando()
+	if c != null:
+		return c.tiempo_hasta_nacer()
 	if _cp.is_empty():
 		return 0.0
 	return (float(_cp["t_inst"]) - float(_cp["a"])) / maxf(float(_cp["vel"]), 0.0001)
@@ -1090,16 +1103,25 @@ func tiempo_instante() -> float:
 
 ## ¿Ya ha pasado el clip por el instante? (con `sostener` el clip queda congelado exactamente en él.)
 func paso_instante() -> bool:
+	var c: CasteoLibro3D = _casteo_soltando()
+	if c != null:
+		return c.nacio
 	return not _cp.is_empty() and bool(_cp["paso"])
 
 
 func punto_activo() -> String:
+	var c: CasteoLibro3D = _casteo_soltando()
+	if c != null:
+		return c.id_punto
 	return String(_cp.get("id", ""))
 
 
 ## Dónde está el punto del que nace el hechizo, en el mundo: `origen` de CastPoints (mano_libre · manos_alto · suelo_delante); `dir` es hacia donde se lanza
 ## (en el plano). La mano libre es la contraria a la del libro.
 func posicion_punto(origen: String, dir: Vector3, lado_libro: String = "") -> Vector3:
+	# 9/12: con el libro, el hechizo nace en la punta del dedo (al frente o arriba); en el suelo, en su casilla, como siempre.
+	if origen != "suelo_delante" and casteo_libro_activo():
+		return _casteo.punta_dedo()
 	var lado: String = lado_libro if lado_libro != "" else String(_cp.get("lado", "izquierda"))
 	var libre: String = "derecha" if lado == "izquierda" else "izquierda"
 	match origen:
@@ -1535,11 +1557,102 @@ func libro_en_manos(abrir: bool, dur: float = 0.3, mano: String = "izquierda", c
 ## Flujo del Juego (cadena de casteo 6.2):  T/página → `apuntar()`  ·  mientras se apunta, no hace falta llamar a nada más  ·
 ## al soltar/confirmar → `lanzar(forma, elemento)` (cierra el libro y pone el clip de lanzar)  ·  al terminar → `soltar_lanzar()`.
 ## Si se cancela el apuntado: `cancelar_apuntar()`. `readandwrite` va y vuelve (PINGPONG): sin salto al repetirse.
-func apuntar() -> void:
+func apuntar(punto: String = "", elemento: String = "") -> void:
 	_quitar_chispas()
 	animacion_actual = ""
+	var c: CasteoLibro3D = casteo_libro()
+	if c != null:
+		# 9/12: con el libro: el cuerpo en el conjuro de mantener y el libro articulado sale del cinto (el de la mano de siempre va escondido: lleva el estado).
+		jugar(rol_apuntar())
+		libro_en_manos(true)
+		_esconder_libro_mano()
+		c.apuntar(CasteoLibro3D.variante_de_punto(punto), elemento)
+		return
 	jugar("leer")
 	libro_en_manos(true)
+
+
+## --- 9/12 CASTEO CON EL LIBRO (CasteoLibro3D; concepto de Pablo «el libro es la varita», lab Ctrl+L) ---
+## Solo la jugadora (`Jugador3D.montar` llama a `activar_casteo_libro`). Con `CasteoLibro3D.en_juego` false, todo vuelve a los cast points de siempre.
+## El libro de la mano de siempre (`libro_en_manos`) se sigue sacando, pero escondido: lleva la máquina de estados del libro y lo que miran el lanzador y las pruebas;
+## el que se ve es el grimorio articulado del componente.
+var _casteo: CasteoLibro3D = null
+var _casteo_permitido: bool = false
+
+
+func activar_casteo_libro() -> bool:
+	_casteo_permitido = true
+	return casteo_libro() != null
+
+
+## El componente, si este personaje lanza con el libro (se monta la primera vez y se rehace si cambia el modelo). Null si no.
+func casteo_libro() -> CasteoLibro3D:
+	if not _casteo_permitido or not CasteoLibro3D.en_juego or _modelo == null:
+		return null
+	if _casteo != null and is_instance_valid(_casteo):
+		if is_instance_valid(_casteo._sk) and _modelo.is_ancestor_of(_casteo._sk):
+			return _casteo
+		_casteo.quitar()
+	_casteo = CasteoLibro3D.new()
+	_casteo.name = "CasteoLibro"
+	_casteo.tiempo_real_apuntando = true
+	add_child(_casteo)
+	if not _casteo.preparar(self):
+		_casteo.queue_free()
+		_casteo = null
+		_casteo_permitido = false
+	return _casteo
+
+
+func casteo_libro_activo() -> bool:
+	return _casteo != null and is_instance_valid(_casteo) and _casteo.activo()
+
+
+func _casteo_soltando() -> CasteoLibro3D:
+	return _casteo if _casteo != null and is_instance_valid(_casteo) and _casteo.id_punto != "" and _casteo.fase == "soltar" else null
+
+
+## La punta del dedo y la página (para el lanzador: de dónde sale la carga y de dónde la tinta).
+func casteo_punta() -> Vector3:
+	return _casteo.punta_dedo() if casteo_libro_activo() else posicion_mano("derecha")
+
+
+func casteo_pagina() -> Vector3:
+	return _casteo.pos_libro() if casteo_libro_activo() else posicion_mano("izquierda")
+
+
+## El clip del cuerpo mientras se apunta (Jugador3D lo pide cada fotograma estando quieta): con el libro, el conjuro de mantener de UAL; si no, leer.
+func rol_apuntar() -> String:
+	if casteo_libro() != null and _buscar_clip("cast_conjuro_mantener") != "":
+		return "cast_conjuro_mantener"
+	return "leer"
+
+
+func _esconder_libro_mano() -> void:
+	if _libro != null and is_instance_valid(_libro):
+		_libro.visible = false
+
+
+## Lanza con el libro: el resto del gesto según la variante de `punto` (por dónde nace el hechizo). Devuelve lo que dura hasta que el libro vuelve al cinto.
+func _lanzar_libro(punto: String, elemento: String, sostener: float) -> float:
+	var c: CasteoLibro3D = casteo_libro()
+	_cp = {}
+	_brazo_libro_peso(0.0)
+	libro_en_manos(true, 0.3, "izquierda", false)
+	_esconder_libro_mano()
+	var variante: String = CasteoLibro3D.variante_de_punto(punto)
+	if variante != "suelo":
+		animacion_actual = ""
+		jugar(rol_apuntar())
+	# Cast fase A (Pablo, 9/12: disparo rápido): de soltar a nacer, el `t_disparo` de la variación a la escala del elemento, como con los clips.
+	var t_disp: float = float(CastPoints.datos(punto).get("t_disparo", 0.0)) * CastPoints.escala_tiempo(elemento)
+	return c.soltar(variante, elemento, punto, sostener, t_disp)
+
+
+## Se salió de apuntar para lanzar pero no se lanzó (el hechizo no cabía): el libro vuelve.
+func _casteo_sin_lanzar() -> void:
+	if _casteo != null and is_instance_valid(_casteo) and _casteo.fase == "apuntar":
+		_casteo.volver()
 
 
 func cancelar_apuntar() -> void:

@@ -38,6 +38,9 @@ func _escenario() -> void:
 	# 9/12: piloto Empuje Blender: A–H miden la variación x_mano ORIGINAL (MageSoellCast003, libro en la derecha); el clip de Blender se mide en la sección I.
 	var empuje_blender0: bool = CastPoints.EMPUJE_BLENDER
 	CastPoints.EMPUJE_BLENDER = false
+	# 9/12: esta prueba mide los CLIPS recortados de cada variación; la jugadora lanza con el libro (CasteoLibro3D), que se mide en prueba_casteo_libro.gd.
+	var con_libro0: bool = CasteoLibro3D.en_juego
+	CasteoLibro3D.en_juego = false
 
 	# --- A · los datos ---
 	_ok("A hay seis variaciones en el orden del lab, más la del haz (19/11)", CastPoints.ORDEN.size() == 6 and CastPoints.VARIACIONES.size() == 7 and CastPoints.existe(CastPoints.HAZ) and CastPoints.variacion_de("haz") == CastPoints.HAZ)
@@ -328,6 +331,7 @@ func _escenario() -> void:
 	CastPoints.EMPUJE_BLENDER = false
 	_ok("I con EMPUJE_BLENDER = false vuelve MageSoellCast003 con el libro en la derecha", String(CastPoints.datos("x_mano")["clip"]) == "cast_proyectil" and CastPoints.mano_libro("x_mano") == "derecha")
 	CastPoints.EMPUJE_BLENDER = empuje_blender0
+	CasteoLibro3D.en_juego = con_libro0
 	CastPoints.desde_diccionario(guardado)
 
 	# --- FAM · 7/12 (Pablo: «enlazar los cast point en los hechizos por familia VFX») ---

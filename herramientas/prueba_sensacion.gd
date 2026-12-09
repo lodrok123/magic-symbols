@@ -211,7 +211,9 @@ func _caso_enemigo() -> void:
 		t += await avanzar_s(1.0 / 60.0)
 	var dano: float = v0 - g.health
 	_ok("4 el fuego le da (%.0f; es su debilidad)" % dano, dano > 0.0)
-	_ok("4 hitstop del enemigo = el proporcional (el máximo: débil)", absf(g._hitstop - Combate3D.HITSTOP_DEBIL) < 0.02, "%.3f" % g._hitstop)
+	# 9/12 (casteo con el libro): la bola nace en la punta del dedo y el golpe puede caer en un fotograma en que el goblin ya ha descontado uno de su congelado
+	# antes de que aquí se mire: se admite ese fotograma (1/30 s). El compartido de la jugadora, abajo, confirma que se pidió el máximo.
+	_ok("4 hitstop del enemigo = el proporcional (el máximo: débil)", absf(g._hitstop - Combate3D.HITSTOP_DEBIL) < 0.02 + 1.0 / 30.0, "%.3f" % g._hitstop)
 	_ok("4 la jugadora se congela también (hitstop compartido)", j._t_hitstop > 0.0 and j._t_hitstop <= Combate3D.HITSTOP_DEBIL * Sensacion3D.HITSTOP_COMPARTIDO + 0.001, "%.3f" % j._t_hitstop)
 	var nuevas: Array = maqueta.get_children().filter(func(n): return n is Label3D and not etiquetas0.has(n))
 	var num: Label3D = null

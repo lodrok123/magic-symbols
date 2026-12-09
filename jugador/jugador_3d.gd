@@ -280,6 +280,7 @@ static func montar(p_mundo: Node3D) -> Jugador3D:
 	j.name = "Jugador3D"
 	j.mundo = p_mundo
 	j.pj = modelo
+	modelo.activar_casteo_libro()               # 9/12: la jugadora lanza con el libro (CasteoLibro3D; se apaga con CasteoLibro3D.en_juego)
 	j.position = modelo.position
 	j.puntos_inicio = modelo.position
 	j._ultima = modelo.position
@@ -426,14 +427,14 @@ func apuntar_en_marcha(b: bool) -> void:
 var _conjuro_ual: bool = false
 
 
-func apuntar_lanzar(elemento: String, _forma: String, ralentizado: float, conjuro_ual: bool = false) -> void:
+func apuntar_lanzar(elemento: String, _forma: String, ralentizado: float, conjuro_ual: bool = false, punto: String = "") -> void:
 	# 6.2: mientras se apunta se SOSTIENE readandwrite en bucle (una forma vacía no está en ANIM_CAST: Pj3D usa "leer") y
 	# las motas del elemento en la mano. El clip de la forma (`cast`) sale solo al soltar (lanzar_clip).
 	_conjuro_ual = conjuro_ual
 	if conjuro_ual:
 		pj.apuntar_conjuro()
 	else:
-		pj.apuntar()                               # 6.11: libro en las manos + readandwrite sostenido
+		pj.apuntar(punto, elemento)                # 6.11: libro en las manos + readandwrite sostenido (9/12: con el libro, el gesto de la variante de `punto`)
 	pj.set_velocidad_animacion(1.0 / maxf(ralentizado, 0.1))
 
 
@@ -2007,7 +2008,7 @@ func _animar(mov: Vector3, correr: bool) -> void:
 		elif _conjuro_ual:
 			pj.apuntar_conjuro()                       # 25/11: quieta, el conjuro (entrar → mantener); no lo reinicia si ya suena
 		else:
-			pj.jugar("leer")
+			pj.jugar(pj.rol_apuntar())                  # 9/12: con el libro, el conjuro de mantener; si no, leer
 		return
 	if _t_lanzar > 0.0 or _t_golpe > 0.0 or (lanz != null and lanz.modo_lanzar):
 		return

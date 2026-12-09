@@ -1327,7 +1327,7 @@ func _entrar_modo_lanzar(rapido: bool = false, pagina: int = -1) -> void:
 		else:
 			jugador.call("bloquear", true)
 		jugador.call("apuntar_lanzar", Objetos.elemento_de(rune), (_preparado["receta"] as Receta3D).forma_vfx(), tiempo,
-			usa_conjuro_ual(_preparado["receta"] as Receta3D, Objetos.elemento_de(rune)))
+			usa_conjuro_ual(_preparado["receta"] as Receta3D, Objetos.elemento_de(rune)), String(gesto_de(_preparado["receta"] as Receta3D, rune)["punto"]))
 	_crear_marcadores(rune.color)
 	Sensacion3D.carga(self, Objetos.elemento_de(rune))     # gamefeel lote 4: el aro que se cierra en la mano y el zumbido que sube
 	if rapido:
@@ -1616,25 +1616,9 @@ func lanzar_ahora(datos: Dictionary, origen: Vector3, dir: Vector3, con_conjuro:
 	_cast_point = {}
 	if jugador != null:
 		jugador.call("mirar_hacia", dir)
-		# T-CP1: el cast point sale del nombre DERIVADO de la receta (x_mano · alto · abajo → variación de CastPoints). Sin variación o sin clip: como siempre.
-		# 7/12: si no, de la FAMILIA VFX del hechizo (bola, zona, pilar, muro, barrera, onda, haz: `CastPoints.POR_FAMILIA`), la misma figura con la que se dibuja.
-		var nombre_gesto: String = String(receta.geo().get("nombre", ""))
-		var h_gesto: Hechizo = receta.hechizo(rune)
-		var punto: String = CastPoints.variacion_de_hechizo(h_gesto, nombre_gesto)
-		# 19/11 (Pablo): un HAZ se lanza con la mano extendida (CastPoints.HAZ) y el gesto se SOSTIENE lo que dura el haz (Hechizo.HAZ_DURA_S + su permanencia).
-		var sostener_gesto: float = -1.0
-		var punto_haz: String = CastPoints.variacion_haz()
-		var es_haz: bool = GESTO_HAZ and h_gesto != null and h_gesto.haz and punto_haz != ""
-		if es_haz:
-			punto = punto_haz
-			sostener_gesto = Hechizo.HAZ_DURA_S + h_gesto.permanencia
-		elif h_gesto != null and h_gesto.haz:
-			punto = CastPoints.variacion_de(nombre_gesto)       # un haz sin su gesto propio sale con el de su nombre derivado, como antes
-		# 25/11: flecha + fuego se lanza con el conjuro UAL (soltar → salir), sin cast point; un haz conserva su gesto sostenido.
-		var conjuro: bool = usa_conjuro_ual(receta, elemento) and not es_haz
-		if conjuro:
-			punto = ""
-		jugador.call("lanzar_clip", elemento, receta.forma_vfx(), punto, sostener_gesto, conjuro)
+		var gesto: Dictionary = gesto_de(receta, rune)
+		var punto: String = String(gesto["punto"])
+		jugador.call("lanzar_clip", elemento, receta.forma_vfx(), punto, float(gesto["sostener"]), bool(gesto["conjuro"]))
 		var activo: String = String(jugador.call("punto_cast")) if jugador.has_method("punto_cast") else ""
 		if activo != "":
 			_cast_point = {"id": activo, "origen": String(CastPoints.datos(activo)["origen"]), "dir": dir, "origen_mundo": origen, "elemento": elemento}
@@ -1686,6 +1670,31 @@ func lanzar_ahora(datos: Dictionary, origen: Vector3, dir: Vector3, con_conjuro:
 	else:
 		_disparar(datos, origen, dir, 0.0)
 	return true
+
+
+## El gesto con que se lanza la receta: {punto: variación de CastPoints («» = sin cast point), sostener: s que se sostiene (un haz; −1 = el de la tabla), conjuro: el conjuro UAL}.
+## Lo usan `lanzar_ahora` y, desde el 9/12, el apuntado (el casteo con el libro apunta ya con la variante del hechizo: frente, arriba o suelo).
+func gesto_de(receta: Receta3D, rune: RuneData) -> Dictionary:
+	var elemento: String = Objetos.elemento_de(rune)
+	# T-CP1: el cast point sale del nombre DERIVADO de la receta (x_mano · alto · abajo → variación de CastPoints). Sin variación o sin clip: como siempre.
+	# 7/12: si no, de la FAMILIA VFX del hechizo (bola, zona, pilar, muro, barrera, onda, haz: `CastPoints.POR_FAMILIA`), la misma figura con la que se dibuja.
+	var nombre_gesto: String = String(receta.geo().get("nombre", ""))
+	var h_gesto: Hechizo = receta.hechizo(rune)
+	var punto: String = CastPoints.variacion_de_hechizo(h_gesto, nombre_gesto)
+	# 19/11 (Pablo): un HAZ se lanza con la mano extendida (CastPoints.HAZ) y el gesto se SOSTIENE lo que dura el haz (Hechizo.HAZ_DURA_S + su permanencia).
+	var sostener_gesto: float = -1.0
+	var punto_haz: String = CastPoints.variacion_haz()
+	var es_haz: bool = GESTO_HAZ and h_gesto != null and h_gesto.haz and punto_haz != ""
+	if es_haz:
+		punto = punto_haz
+		sostener_gesto = Hechizo.HAZ_DURA_S + h_gesto.permanencia
+	elif h_gesto != null and h_gesto.haz:
+		punto = CastPoints.variacion_de(nombre_gesto)       # un haz sin su gesto propio sale con el de su nombre derivado, como antes
+	# 25/11: flecha + fuego se lanza con el conjuro UAL (soltar → salir), sin cast point; un haz conserva su gesto sostenido.
+	var conjuro: bool = usa_conjuro_ual(receta, elemento) and not es_haz
+	if conjuro:
+		punto = ""
+	return {"punto": punto, "sostener": sostener_gesto, "conjuro": conjuro}
 
 
 ## 6/12 (tanda 1): corta el conjuro en marcha ANTES de que salga el hechizo y devuelve lo cobrado al soltar (tinta, frascos, pigmento y recarga de la página, tal como
@@ -1860,9 +1869,15 @@ func _pos_cast_point() -> Vector3:
 	var p: Vector3 = _pos_mano()
 	if jugador != null and jugador.has_method("posicion_punto_cast") and not _cast_point.is_empty():
 		p = jugador.call("posicion_punto_cast", String(_cast_point["origen"]), _cast_point["dir"] as Vector3) as Vector3
-	if not _cast_point.is_empty():
-		p += CastPoints.desplazamiento_mundo(String(_cast_point["id"]), _cast_point["dir"] as Vector3)
+	if not _cast_point.is_empty() and not _con_libro():
+		p += CastPoints.desplazamiento_mundo(String(_cast_point["id"]), _cast_point["dir"] as Vector3)      # (afina los clips; con el libro nace en la punta del dedo)
 	return p
+
+
+## 9/12: ¿la jugadora está lanzando con el libro (CasteoLibro3D)? Entonces la mano es la punta del dedo y el libro, la página.
+func _con_libro() -> bool:
+	var pj: Node = jugador.get("pj") if jugador != null else null
+	return pj != null and pj.has_method("casteo_libro_activo") and bool(pj.call("casteo_libro_activo"))
 
 
 ## Para ConjuroVfx3D (148): de dónde sale el hechizo en curso y a qué punto del suelo va. `origen` es mano_libre · manos_alto · suelo_delante (sin cast point,
@@ -2004,6 +2019,8 @@ func pos_mano() -> Vector3:
 
 func _pos_mano() -> Vector3:
 	var pj: Node3D = jugador.get("pj") if jugador != null else null
+	if pj != null and _con_libro():
+		return pj.call("casteo_punta") as Vector3
 	if pj != null:
 		var chispas: Variant = pj.get("_chispas")
 		if chispas is Node3D and is_instance_valid(chispas) and (chispas as Node3D).is_inside_tree():
@@ -2017,6 +2034,8 @@ func _pos_mano() -> Vector3:
 ## El libro del jugador: el del cinto si se ve, o un punto en la cadera.
 func _pos_libro() -> Vector3:
 	var pj: Node3D = jugador.get("pj") if jugador != null else null
+	if pj != null and _con_libro():
+		return pj.call("casteo_pagina") as Vector3
 	if pj != null:
 		# T-CP1: con el libro YA en la mano (no vuelve al cinto al lanzar) la voluta sale de él.
 		var en_mano: Variant = pj.get("_libro")
