@@ -96,8 +96,12 @@ static var INV_VOLTERETA: float = 1.0
 ## 6/12 (tanda 1; es el punto 2.1 de PLAN_GAMEFEEL_2026-11-22): con el hechizo YA FUERA (`fase_accion()` = lanzar/recuperacion), el resto del clip de lanzar se puede cortar:
 ## rodar y subir la guardia lo cortan al instante; andar, pasados T_COLA_LANZAR s (para que se vea el remate del gesto si solo se mantiene una tecla de moverse).
 ## Un haz sostenido NO se corta (el gesto dura lo que el haz). Antes de que salga el hechizo no se cancela nada (pendiente de decisión de Pablo).
+## 9/12 (merge con el cast de fase A): es el ÚNICO corte del lanzamiento. Andar (entrada ≥ UMBRAL_ENTRADA_CANCELAR) u otra página (`pulsacion_lanzar`) cortan pasados
+## T_COLA_LANZAR s desde que salió el hechizo (`marcar_disparo`); rodar y la guardia, al instante. Todos cierran el libro con su «clac» (`_cerrar_libro_cast`)
+## y anotan `cast_cancelado` con el motivo. La ventana cuenta tiempo de juego: el hitstop de salida del hechizo (`Sensacion3D.juice_hechizo`) no la consume.
 static var LIBRE_TRAS_LANZAR: bool = true
 static var T_COLA_LANZAR: float = 0.10
+const UMBRAL_ENTRADA_CANCELAR: float = 0.3         ## 9/12: módulo mínimo del vector de entrada de movimiento para cortar la cola
 ## --- 6.7 Beber poción: bloqueado mientras bebe; cura al terminar; un golpe la interrumpe ---
 const T_BEBER: float = 1.5
 const CURA_POCION: float = 40.0
@@ -157,12 +161,6 @@ var _lanzando: bool = false
 var _lanzar_sostenido: bool = false          ## 6/12: el clip de lanzar en curso sostiene un haz (no se corta con LIBRE_TRAS_LANZAR)
 var _t_cola_lanzar: float = 0.0              ## 6/12: s que lleva en la recuperación del lanzamiento (hechizo ya fuera)
 var _roll_acelerado: bool = false            ## 6/12: la voltereta en curso lleva el clip acelerado (DUR_VOLTERETA); al acabar vuelve a 1
-## 9/12 (cast fase A): la ventana de cancelación del cierre. Desde que sale el hechizo (`marcar_disparo`, lo llama `Lanzador3D._disparar`) cuenta `_t_desde_disparo`; pasados
-## `CANCELAR_CIERRE_DESDE` s, moverse o lanzar otra página corta el cierre del lanzamiento (salvo un gesto sostenido, el haz). -1 = no hay disparo contando.
-const CANCELAR_CIERRE_DESDE: float = 0.10
-const UMBRAL_ENTRADA_CANCELAR: float = 0.3         ## módulo mínimo del vector de entrada de movimiento para cancelar
-var _t_desde_disparo: float = -1.0
-var _cast_sostenido: bool = false
 var _t_golpe: float = 0.0
 var _t_inv: float = 0.0
 ## 6/11 (Pablo, «El elemental»): ENRAIZADA. Las raíces del elemental de bosque la sujetan `_t_enraizada` s: no anda, no corre, no salta, no rueda y no la empuja nada; SÍ puede lanzar hechizos
@@ -375,15 +373,15 @@ func conjuro_cancelable() -> bool:
 
 
 ## 6/12 (tanda 1): corta el clip de lanzar (lo mismo que hace `_process` cuando el clip acaba solo).
-func cortar_lanzar() -> void:
+## 9/12: cierra el libro como el fin natural (clac + polvo de tinta). `motivo`: «movimiento» | «pagina» | «voltereta» | «guardia».
+func cortar_lanzar(motivo: String = "") -> void:
 	if not _lanzando:
 		return
+	PlayLog.event("cast_cancelado", {"motivo": motivo, "desde_disparo": snappedf(_t_cola_lanzar, 0.01), "t_restante": snappedf(_t_lanzar, 0.01)})
 	_t_lanzar = 0.0
 	_lanzando = false
 	_lanzar_sostenido = false
-	_t_cola_lanzar = 0.0
-	pj.soltar_lanzar()
-	PlayLog.event("lanzar_cortado", {})
+	_cerrar_libro_cast()
 
 
 func lleva_carga() -> bool:                    ## 4/11: con un objeto en las manos no se corre, salta, rueda, golpea ni lanza hechizos
@@ -439,40 +437,29 @@ func apuntar_lanzar(elemento: String, _forma: String, ralentizado: float, conjur
 	pj.set_velocidad_animacion(1.0 / maxf(ralentizado, 0.1))
 
 
-## Sale del modo apuntar (al soltar o al cancelar): vuelve a idle. Si se soltó, lanzar_clip vuelve a poner el clip.
-## `lanzando` true = se sale del apuntado PARA LANZAR: el libro se queda en la mano (T-CP1: no vuelve al cinto hasta que acabe el lanzamiento).
-## 9/12 (cast fase A): `Lanzador3D._disparar` avisa de que el hechizo acaba de salir: desde aquí cuenta la ventana de cancelación del cierre.
+## 9/12 (cast fase A): `Lanzador3D._disparar` avisa de que el hechizo acaba de salir: desde aquí cuenta la ventana de la cola (`_t_cola_lanzar`).
 func marcar_disparo() -> void:
 	if _lanzando:
-		_t_desde_disparo = 0.0
+		_t_cola_lanzar = 0.0
 
 
-## ¿Se puede cortar ahora el cierre del lanzamiento? (disparo hecho, pasada la ventana y no es un gesto sostenido.)
+## ¿Se puede cortar ya la cola andando o con otra página? (hechizo fuera, no es un gesto sostenido y han pasado T_COLA_LANZAR s de juego.)
 func puede_cancelar_cast() -> bool:
-	return _lanzando and not _cast_sostenido and _t_desde_disparo >= CANCELAR_CIERRE_DESDE
-
-
-## Termina el lanzamiento en el acto y cierra el libro (movimiento o nueva página). `motivo`: «movimiento» | «pagina».
-func _cancelar_cast(motivo: String) -> void:
-	PlayLog.event("cast_cancelado", {"motivo": motivo, "desde_disparo": snappedf(_t_desde_disparo, 0.01), "t_restante": snappedf(_t_lanzar, 0.01)})
-	_lanzando = false
-	_lanzar_sostenido = false
-	_t_lanzar = 0.0
-	_cerrar_libro_cast()
+	return recuperando_lanzar() and _t_cola_lanzar >= T_COLA_LANZAR
 
 
 ## `Lanzador3D.pulsar_pagina` lo llama cuando una página nueva va a entrar a apuntar: si el lanzamiento anterior ya se puede cortar, se corta (y la pulsación no se pierde: el lanzador sigue).
 ## Devuelve true si cortó.
 func pulsacion_lanzar() -> bool:
 	if puede_cancelar_cast():
-		_cancelar_cast("pagina")
+		cortar_lanzar("pagina")
 		return true
 	return false
 
 
-## 9/12 (cast fase A): el cierre del libro tras un lanzamiento REAL (fin natural o cancelado; no al cancelar el apuntado sin lanzar): vuelve al cinto, suena el «clac» y sale el polvo de tinta.
+## 9/12 (cast fase A): el cierre del libro tras un lanzamiento REAL (fin natural o cortado; no al cancelar el apuntado sin lanzar): vuelve al cinto, suena el «clac» y sale el polvo de tinta.
 func _cerrar_libro_cast() -> void:
-	_t_desde_disparo = -1.0
+	_t_cola_lanzar = 0.0
 	var pos: Vector3 = global_position + Vector3(0.0, 0.9, 0.0)
 	if lanz != null and lanz.has_method("pos_libro"):
 		pos = lanz.call("pos_libro") as Vector3
@@ -482,12 +469,14 @@ func _cerrar_libro_cast() -> void:
 		TintaConjuro3D.polvo(mundo if mundo != null else self, pos)
 
 
+## Sale del modo apuntar (al soltar o al cancelar): vuelve a idle. Si se soltó, lanzar_clip vuelve a poner el clip.
+## `lanzando` true = se sale del apuntado PARA LANZAR: el libro se queda en la mano (T-CP1: no vuelve al cinto hasta que acabe el lanzamiento).
 func terminar_apuntar(lanzando: bool = false) -> void:
 	_conjuro_ual = false                           # al lanzar, `lanzar_clip` recibe el suyo
 	pj.set_velocidad_animacion(1.0)
 	pj.soltar_lanzar(not lanzando)
 	_lanzando = false
-	_t_desde_disparo = -1.0
+	_t_cola_lanzar = 0.0
 
 
 func mirar_hacia(dir: Vector3) -> void:
@@ -510,8 +499,6 @@ func lanzar_clip(elemento: String, forma: String, punto: String = "", sostener: 
 	_conjuro_ual = false
 	_lanzar_sostenido = sostener >= 0.0           # 6/12: un haz sostiene el gesto; su cola no se corta
 	_t_cola_lanzar = 0.0
-	_t_desde_disparo = -1.0
-	_cast_sostenido = sostener >= 0.0          # 9/12: un haz (gesto sostenido) no se cancela
 	if conjuro_ual and pj.tiene_conjuro_ual():
 		# 25/11 (flecha + fuego): soltar y salir del conjuro UAL; vuelve a idle al acabar (soltar_lanzar), como los casts de siempre.
 		_t_lanzar = clampf(pj.lanzar_conjuro(elemento), 0.4, 2.5)
@@ -1110,8 +1097,6 @@ func _process(delta: float) -> void:
 		position = pj.position              # lo han movido desde fuera (ir_a)
 		vy = 0.0
 	_t_lanzar = maxf(0.0, _t_lanzar - delta)
-	if _lanzando and _t_desde_disparo >= 0.0:
-		_t_desde_disparo += delta
 	if _lanzando and _t_lanzar <= 0.0:
 		_lanzando = false
 		_lanzar_sostenido = false
@@ -1196,7 +1181,7 @@ func _process(delta: float) -> void:
 		if Input.is_action_pressed("mover_atras"):
 			entrada.y += 1.0
 	if puede_cancelar_cast() and entrada.length() >= UMBRAL_ENTRADA_CANCELAR:
-		_cancelar_cast("movimiento")        # 9/12: moverse corta el cierre del libro (la misma entrada que la mueve)
+		cortar_lanzar("movimiento")         # 6/12 + 9/12: con el hechizo ya fuera, andar corta el remate del gesto y cierra el libro
 	var sin_guardia: bool = not guardia_alzada() and not esta_aturdida()       # 5/12: con la guardia alta o aturdida no se corre ni se salta
 	var correr: bool = libre and sin_guardia and not apuntando_rapido and not lleva_carga() and Input.is_action_pressed("correr")     # A1: apuntando de pie-andando no se corre ni se salta
 	var salto: bool = libre and sin_guardia and not apuntando_rapido and not lleva_carga() and salto_activo and _t_enraizada <= 0.0 and Input.is_action_pressed("saltar")
@@ -1206,8 +1191,6 @@ func _process(delta: float) -> void:
 	# la mirada y la animación parten de este `mov` ya girado, así que ahí no hay que tocar nada.
 	var mov := Vector3(entrada.x, 0.0, entrada.y).normalized().rotated(Vector3.UP, deg_to_rad(_giro_camara()))
 	_gestionar_acciones(libre, mov)
-	if mov != Vector3.ZERO and recuperando_lanzar() and _t_cola_lanzar >= T_COLA_LANZAR:
-		cortar_lanzar()              # 6/12 (tanda 1): con el hechizo ya fuera, andar corta el remate del gesto
 	if _t_golpe > 0.0 or _t_beber > 0.0 or _lanzando or _t_gesto > 0.0 or _t_pegar > 0.0 or (carga != null and carga.quieta()):
 		mov = Vector3.ZERO           # el golpe te frena; beber, el clip de lanzar (6.2b), los gestos (agacharse...) y coger o lanzar algo te dejan quieto hasta que acaban
 	if _t_enraizada > 0.0:
@@ -1591,7 +1574,7 @@ func _iniciar_voltereta(mov: Vector3) -> void:
 	_roll_dir = Vector3(_roll_dir.x, 0.0, _roll_dir.z).normalized()
 	if conjuro_cancelable():
 		lanz.call("cancelar_conjuro")              # 6/12 (tanda 1): rodar ANTES de que salga el hechizo lo cancela y devuelve tinta y recarga
-	cortar_lanzar()                               # 6/12 (tanda 1): rodar en la cola del lanzamiento corta el gesto (si no estaba lanzando, no hace nada)
+	cortar_lanzar("voltereta")                    # 6/12 (tanda 1): rodar en la cola del lanzamiento corta el gesto (si no estaba lanzando, no hace nada)
 	var dur_clip: float = clampf(pj.duracion("roll"), 0.35, 1.0) if pj.duracion("roll") > 0.0 else 0.6
 	var dur: float = clampf(DUR_VOLTERETA, 0.2, 1.0) if DUR_VOLTERETA > 0.0 else dur_clip       # 6/12: más corta que su clip (0 = como antes)
 	_t_roll = dur

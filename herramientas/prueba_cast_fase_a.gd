@@ -107,6 +107,8 @@ func _escenario() -> void:
 	# --- 1 · tiempos de disparo y de fin ---
 	var casos: Array = [["x_mano", "fire", 1.0], ["alto", "fire", 1.0], ["abajo", "fire", 1.0], ["x_mano", "lightning", 0.6], ["x_mano", "earth", 1.3]]
 	var anotar: PackedStringArray = []
+	# 9/12: un lanzamiento de calentamiento que no se mide. El primero de la partida compila shaders y llega ~0,05 s tarde (medido: 0,300 en frío, 0,256 en caliente).
+	await _medir("x_mano", "fire")
 	for caso in casos:
 		var nombre: String = String(caso[0])
 		var elem: String = String(caso[1])
@@ -144,13 +146,26 @@ func _escenario() -> void:
 		var tl: float = 0.0
 		while not _hubo("disparo") and tl < 3.0:
 			tl += await avanzar_s(0.03)
-		var t_disp: float = reloj.t
+		# 9/12 (merge): la ventana cuenta tiempo de JUEGO; el hitstop de salida del hechizo (Sensacion3D.juice_hechizo) la congela. Se mide desde que acaba.
+		var th: float = 0.0
+		while float(jugador.get("_t_hitstop")) > 0.0 and th < 1.0:
+			th += await avanzar_s(0.005)
 		var resto: float = float(jugador.get("_t_lanzar"))
-		await avanzar_s(maxf(espera_ms - (reloj.t - t_disp), 0.0))
+		# Se espera con el contador de la propia jugadora (`_t_cola_lanzar`, tiempo de juego), no sumando fotogramas: a --fixed-fps 30 cada uno son 0,033 s
+		# y «esperar 0,05 y dar dos fotogramas» ya se pasaba de la ventana. El caso «pronto» pulsa en cuanto acaba el hitstop y comprueba que la pulsación
+		# llegó antes de T_COLA_LANZAR; el caso «tarde» espera a `espera_ms` de cola.
+		var tc: float = 0.0
+		while bool(caso[3]) and float(jugador.get("_t_cola_lanzar")) < espera_ms and tc < 1.0:
+			tc += await avanzar_s(0.005)
 		var antes: int = Sfx.veces("libro_cierra")
 		_tecla(KEY_W, true)
-		await avanzar(2)
+		await avanzar(1)
+		var cola_al_pulsar: float = float(jugador.get("_t_cola_lanzar"))
+		await avanzar(1)
 		var sigue: bool = bool(jugador.get("_lanzando"))
+		if not bool(caso[3]):
+			_ok("2 (el caso «pronto» pulsa dentro de la ventana: cola %.3f s < %.2f s)" % [cola_al_pulsar, Jugador3D.T_COLA_LANZAR], cola_al_pulsar < Jugador3D.T_COLA_LANZAR)
+			espera_ms = cola_al_pulsar
 		_tecla(KEY_W, false)
 		var cerro: int = Sfx.veces("libro_cierra") - antes
 		if bool(caso[3]):

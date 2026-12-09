@@ -361,7 +361,7 @@ func _humo_velo() -> void:
 ## =====================================================================================================
 
 func subir() -> void:
-	j.cortar_lanzar()                    # 6/12 (gamefeel, tanda 1): subirla en la cola del lanzamiento corta el remate del gesto
+	j.cortar_lanzar("guardia")           # 6/12 (gamefeel, tanda 1): subirla en la cola del lanzamiento corta el remate del gesto
 	levantada = true
 	t_arriba = 0.0
 	perfecta_lista = t_baja >= ENFRIA_PERFECTA
