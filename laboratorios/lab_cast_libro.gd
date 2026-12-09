@@ -67,7 +67,7 @@ var _obj_izq: Node3D = null
 var _obj_der: Node3D = null
 var _polo_izq: Node3D = null
 var _polo_der: Node3D = null
-var _libro: LibroCeremonia3D = null
+var _libro: GrimorioArticulado3D = null
 var _brillo: MeshInstance3D = null
 var _luz: OmniLight3D = null
 var _hilo: MeshInstance3D = null
@@ -134,11 +134,11 @@ func _ready() -> void:
 	_dedo.name = "CastLibroDedo"
 	_dedo.influence = 0.0
 	_sk.add_child(_dedo)
-	_libro = LibroCeremonia3D.new()
+	_libro = GrimorioArticulado3D.new()                 # 9/12: el grimorio del cinto partido para que se abra (antes, el libro de cajas de la ceremonia)
 	_libro.name = "LibroCasteo"
 	_libro.top_level = true
 	add_child(_libro)
-	_libro.preparar(2)                                  # el azul de partida
+	_libro.preparar(Equipo3D.nivel_grimorio)            # el mismo que lleva en el cinto
 	_libro.visible = false
 	_brillo = _crear_brillo()
 	_libro.pagina.add_child(_brillo)
@@ -219,7 +219,7 @@ func _largo_dedo() -> float:
 func _crear_brillo() -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	var q := QuadMesh.new()
-	q.size = Vector2(0.5, 0.62)
+	q.size = Vector2(0.34, 0.40)                          # 9/12: dentro de la página del grimorio (con 0,5 × 0,62 se desbordaba y parecía una losa encendida)
 	mi.mesh = q
 	mi.rotation.x = -PI / 2.0
 	mi.position.y = 0.006
@@ -414,12 +414,12 @@ func empezar_apuntar() -> void:
 	_auto_soltar = -1.0
 	# El libro del cinto se esconde: el que se ve es el articulado, que sale de donde estaba.
 	var cinto: Node3D = pj._libro_cinto()
-	_desde_cinto = cinto.global_transform if cinto != null else Transform3D(Basis(), _hueso("Hips"))
+	_desde_cinto = _libro_en_cinto()
 	if cinto != null:
 		cinto.visible = false
 	_libro.visible = true
 	_libro.poner_apertura(0.0)
-	_libro.global_transform = _escalar(_desde_cinto, 0.3)
+	_libro.global_transform = _desde_cinto
 	var clip: String = pj.clip_de("cast_conjuro_mantener")
 	if clip != "":
 		pj._ap.play(clip, 0.2, 1.0)
@@ -516,7 +516,7 @@ func _libro_pecho() -> Transform3D:
 	var der: Vector3 = f.cross(Vector3.UP)
 	var b := Basis(der, Vector3.UP, -f)                    # x = su derecha (las tapas se abren a los lados), y = las páginas, z = el lomo
 	b = b * Basis(Vector3.RIGHT, deg_to_rad(LIBRO_INCLINA))
-	var esc: float = LIBRO_ANCHO * _alto() / 0.96          # 0,96 = ancho del LibroCeremonia3D abierto
+	var esc: float = LIBRO_ANCHO * _alto() / GrimorioArticulado3D.ANCHO_ABIERTO
 	return Transform3D(b.scaled(Vector3.ONE * esc), _hueso("Spine2") + _rel(POS_LIBRO))
 
 
@@ -526,13 +526,9 @@ func _libro_mano() -> Transform3D:
 	var g: Transform3D = _sk.global_transform * _sk.get_bone_global_pose(i)
 	var base := Transform3D(g.basis.orthonormalized(), g.origin)
 	var off := Transform3D(Basis.from_euler(Vector3(deg_to_rad(90.0), deg_to_rad(90.0), 0.0)), Vector3(0.0, 0.05, 0.03) * _alto())
-	var esc: float = 0.20 * _alto() / 0.74                  # cerrado: el lomo (0,74) mide un 20 % de su altura
+	var esc: float = _desde_cinto.basis.get_scale().x       # cerrado en la mano: del tamaño del grimorio del cinto
 	var t: Transform3D = base * off
 	return Transform3D(t.basis.scaled(Vector3.ONE * esc), t.origin)
-
-
-func _escalar(t: Transform3D, k: float) -> Transform3D:
-	return Transform3D(t.basis.orthonormalized().scaled(Vector3.ONE * (LIBRO_ANCHO * _alto() / 0.96) * k), t.origin)
 
 
 ## Mezcla dos transformaciones (posición en arco: sube un poco a mitad de camino).
@@ -574,14 +570,14 @@ func _apuntar(t: float) -> void:
 	var k_sacar: float = _tramo(t, 0.0, T_SACAR)
 	if variante() == "suelo":
 		# El libro sale, pero CERRADO y a la mano: es la mano la que va a tocar el suelo.
-		_libro.global_transform = _mezclar(_escalar(_desde_cinto, 0.3), _libro_mano(), k_sacar, 0.05 * _alto())
+		_libro.global_transform = _mezclar(_desde_cinto, _libro_mano(), k_sacar, 0.05 * _alto())
 		_libro.poner_apertura(0.0)
 		_dedo.influence = _tramo(t, T_SACAR * 0.5, T_CERRAR)
 		if t >= T_SACAR and not _eventos.has("carga"):
 			_eventos["carga"] = true
 			_empezar_carga(0.6)
 		return
-	_libro.global_transform = _mezclar(_escalar(_desde_cinto, 0.3), _libro_pecho(), k_sacar, 0.08 * _alto())
+	_libro.global_transform = _mezclar(_desde_cinto, _libro_pecho(), k_sacar, 0.08 * _alto())
 	_libro.poner_apertura(_tramo(t, T_SACAR * 0.35, T_SACAR * 0.65))
 	_mano_izq_al_libro()
 	_ik_izq.influence = _tramo(t, 0.0, T_SACAR * 0.7)
@@ -635,7 +631,7 @@ func _soltar_mano(t: float) -> void:
 		_dedo.influence = 1.0 - k4
 		_ik_izq.influence = 1.0 - k4
 		_libro.poner_apertura(1.0 - _tramo(t, t3, T_GUARDAR * 0.4))
-		_libro.global_transform = _mezclar(_libro_pecho(), _escalar(_cinto_ahora(), 0.3), _tramo(t, t3 + T_GUARDAR * 0.3, T_GUARDAR * 0.7), 0.06 * _alto())
+		_libro.global_transform = _mezclar(_libro_pecho(), _cinto_ahora(), _tramo(t, t3 + T_GUARDAR * 0.3, T_GUARDAR * 0.7), 0.06 * _alto())
 	else:
 		_terminar()
 		return
@@ -647,8 +643,18 @@ func _soltar_mano(t: float) -> void:
 
 
 func _cinto_ahora() -> Transform3D:
+	return _libro_en_cinto()
+
+
+## El libro, cerrado, justo donde está el grimorio del cinto (aunque esté escondido): así se cambia uno por otro sin que se note.
+func _libro_en_cinto() -> Transform3D:
 	var c: Node3D = _pj()._libro_cinto() if _pj() != null else null
-	return c.global_transform if c != null else _desde_cinto
+	if c != null:
+		var m: Array = c.find_children("*", "MeshInstance3D", true, false)
+		if not m.is_empty():
+			return _libro.desde_modelo((m[0] as MeshInstance3D).global_transform)
+	var esc: float = 0.3 * LIBRO_ANCHO * _alto() / GrimorioArticulado3D.ANCHO_ABIERTO
+	return Transform3D(Basis().scaled(Vector3.ONE * esc), _hueso("Hips"))
 
 
 func _nacer_mano(arriba: bool, dir: Vector3) -> void:
@@ -711,7 +717,7 @@ func _soltar_suelo(t: float) -> void:
 		_ik_der.influence = 1.0 - _tramo(t, t2, sube * 0.4)
 		_dedo.influence = 1.0 - _tramo(t, t2 + sube * 0.5, sube * 0.5)
 	elif t < t4:
-		_libro.global_transform = _mezclar(_libro_mano(), _escalar(_cinto_ahora(), 0.3), _tramo(t, t3, 0.15), 0.03 * _alto())
+		_libro.global_transform = _mezclar(_libro_mano(), _cinto_ahora(), _tramo(t, t3, 0.15), 0.03 * _alto())
 	else:
 		_terminar()
 
