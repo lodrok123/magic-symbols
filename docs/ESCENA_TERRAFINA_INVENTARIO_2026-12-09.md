@@ -76,17 +76,17 @@ Para la identidad y la luz no hace falta esperar: entran como capas y se pueden 
 
 ## Entrega: escena completa CuevaTerraFina (9/12/2026, capas 1 a 3)
 
-Pablo eligió el nivel rehecho («Sí, el rehecho»). La escena nueva es \escenas/CuevaTerraFina.tscn\ con su script \escenas/cueva_terra_fina.gd\. No toca el mapa \Cueva_Terrafina.txt\ ni \PruebaCueva_Terrafina.tscn\.
+Pablo eligió el nivel rehecho («Sí, el rehecho»). La escena nueva es `escenas/CuevaTerraFina.tscn` con su script `escenas/cueva_terra_fina.gd`. No toca el mapa `Cueva_Terrafina.txt` ni `PruebaCueva_Terrafina.tscn`.
 
-- **Capa 1.** Muros Lost Cave homogéneos y suelo de la prueba 59. Las zonas húmedas y las lajas son propias de este mapa (\SUELO_TF\).
-- **Capa 2.** Luz «Cueva tenue» del piloto. Cada sala tiene una antorcha de pie junto a la pared y lejos de las piezas de puzle (\SALAS_TF\); las sombras siguen el reparto de V3, con un pozo de luz en la galería de los gatopedros. Las zonas del mapa ya no cambian la luz, porque ponían la luz azul «cueva» encima de la del piloto; conservan su nombre y su rótulo.
-- **Capa 3.** El vestido del V5, regenerado para este mapa con \	ools/vestido_cueva_terra_fina.py\ y guardado en \Cueva_Terrafina_vestido.txt\: 216 piezas y 7 antorchas de pared. No se ponen piezas en las casillas de puzle ni en los pasillos de una casilla.
-- **Ganchos en los pilotos.** V1, V3, V4 y V5 leen salas, hitos, recorrido y pozos con \_pc_*()\, así que la escena nueva los cambia sin copiar código. Los pilotos se ven igual que antes.
+- **Capa 1.** Muros Lost Cave homogéneos y suelo de la prueba 59. Las zonas húmedas y las lajas son propias de este mapa (`SUELO_TF`).
+- **Capa 2.** Luz «Cueva tenue» del piloto. Cada sala tiene una antorcha de pie junto a la pared y lejos de las piezas de puzle (`SALAS_TF`); las sombras siguen el reparto de V3, con un pozo de luz en la galería de los gatopedros. Las zonas del mapa ya no cambian la luz, porque ponían la luz azul «cueva» encima de la del piloto; conservan su nombre y su rótulo.
+- **Capa 3.** El vestido del V5, regenerado para este mapa con `	ools/vestido_cueva_terra_fina.py` y guardado en `Cueva_Terrafina_vestido.txt`: 216 piezas y 7 antorchas de pared. No se ponen piezas en las casillas de puzle ni en los pasillos de una casilla.
+- **Ganchos en los pilotos.** V1, V3, V4 y V5 leen salas, hitos, recorrido y pozos con `_pc_*()`, así que la escena nueva los cambia sin copiar código. Los pilotos se ven igual que antes.
 - **Cámara.** Arranca en la cámara A de los pilotos (MS-309, aún sin decidir). Pulsando Ins dos veces se pasa a la del juego.
 - **Comprobado.**
-  - \herramientas/prueba_cueva_terra_fina_escena.gd\: 24 OK y solo el fallo conocido de las salidas (MS-262). Se llega andando a todas las salas.
-  - Coste medido con \herramientas/captura_cueva_terra_fina.gd\: de 7 a 15 ms de GPU por sala a 1280×720; el nivel real cuesta unos 4 ms.
-  - Lámina en \Documents/magic-symbols/revision_cueva_terra_fina_2026-12-09/\, hecha con \	ools/laminas_cueva_terra_fina.py\.
+  - `herramientas/prueba_cueva_terra_fina_escena.gd`: 24 OK y solo el fallo conocido de las salidas (MS-262). Se llega andando a todas las salas.
+  - Coste medido con `herramientas/captura_cueva_terra_fina.gd`: de 7 a 15 ms de GPU por sala a 1280×720; el nivel real cuesta unos 4 ms.
+  - Lámina en `Documents/magic-symbols/revision_cueva_terra_fina_2026-12-09/`, hecha con `	ools/laminas_cueva_terra_fina.py`.
 - **Falta.**
   - Capa 4, la identidad.
   - Los hitos de la raíz de la entrada y de los cristales, que no encuentran sitio en estas salas.
