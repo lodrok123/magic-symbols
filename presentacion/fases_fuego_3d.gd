@@ -25,7 +25,8 @@ const DEF: Array = [
 	["carga_radio", 0.7, 0.2, 1.5, 0.05, "carga", "radio desde el que vienen las chispas (u)"],
 	["carga_tam", 0.09, 0.03, 0.30, 0.01, "carga", "tamaño de cada chispa (u)"],
 	["carga_luz", 2.4, 0.0, 6.0, 0.1, "carga", "luz de la mano al final de la carga"],
-	["carga_destello", 1.6, 0.0, 4.0, 0.1, "carga", "destello al soltar (× el de siempre)"],
+	# 9/12 (Pablo: el destello al soltar, sutil; el peso lo lleva el hechizo): carga_destello 1,6 → 0,6.
+	["carga_destello", 0.6, 0.0, 4.0, 0.1, "carga", "destello al soltar (× el de siempre)"],
 	["snd_activo", 1.0, 0.0, 1.0, 1.0, "sonido", "bucle de carga (1 sí, 0 no)"],
 	["snd_db", -14.0, -30.0, 0.0, 1.0, "sonido", "volumen al final de la carga (dB)"],
 	["snd_tono_ini", 0.8, 0.4, 1.5, 0.05, "sonido", "tono al empezar"],

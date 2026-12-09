@@ -8117,3 +8117,47 @@ Pablo (chat): «las briznas son muy oscuras y hacen mucho contraste, prueba a ac
 - 6/12, séptima pasada (aplica las decisiones 1 y 2 de la línea anterior). `CeremoniaCofre3D`: `RITMO := 1.5` escala hundimiento, quietud, temblor, runa, travelling (solo con B2), libro, vuelo, escritura, destello y regreso; no escala el estallido, el empujón ni la frecuencia del temblor. Tramo nuevo `abre_lenta` entre el temblor y el estallido (`T_APERTURA_LENTA 0.9`, `APERTURA_GRADOS 22`, `APERTURA_LUZ 2.5`): cofre quieto, tapa de 7° a 22°, luz creciente; `_sostener_tapa_estallido()` evita que la tapa caiga a 0° al arrancar el clip. Tiempos: fin temblor 2,175 s, estallido 3,125, runa 3,95, libro 5,225, escritura 6,275-7,925, pausa 8,30, regreso 1,5 s. `prueba_cofres_ceremonia` (tiempos derivados de las constantes), `prueba_cofres_cueva`, `prueba_glifo_equipado`, `escenario_cueva_pulso` y `escenario_cueva_completa`: 0 fallos. Vídeo rehecho (139 fotogramas). Sin jugar a mano.
 
 - 6/12, playtest de Pablo de las salas combinadas (`PtCombinados`, contrapropuesta de `tools/combinar_puzles.py`; tarjeta «Contrapropuesta de puzles» del tablero). Decisiones: (1) «Brasero y pila» ACEPTADA, pero la pila hay que repensarla como un dispositivo o mecanismo que se lea que se activa con agua (MS-305). (2) «Pila y placa»: «no sé con qué tierra puedo activarlo» (probó flecha, suelo y línea; solo valía la losa sin glifo): la placa tiene que pesar con cualquier tierra. (3) y (6) receptor de pulso: irresolubles para él; pedía fuego sin decirlo y solo probó agua. Regla: no se pide un elemento que la sala no enseña. (4) REGLA GENERAL: las pilas «solo deberían entender que están mojadas, así no forzamos soluciones»; sí pueden pedir estar activas a la vez. Fuera las ventanas de 0,25 s que obligan a un glifo concreto. (5) «Brasero, pila y prensa»: le gusta que pida dos elementos distintos; a la prensa le falta un movimiento más sutil y anticipación. (7) Dos braseros: «no aporta nada, es tirar dos flechas; repensar». Dos módulos iguales sin tiempo no son un puzle. (8) Roca térmica entre pinchos: «no hay puzle aquí». Retirada. (9) Pared hueca con mazo: el pulso no le funcionó; «como zona de tránsito esquivando podría valer». (10) «Brasero ante la grieta» ACEPTADA. Aplicado el mismo día en el combinador: receptor sin `elemento` (cualquier pulso), dos pilas con 3 s de margen, la 9 convertida en tránsito (`cb_transito_mazo`), 7 y 8 fuera, y el combinador rechaza dos módulos iguales sin ventana. 34 de 34 pruebas automáticas; los cambios están SIN volver a jugar.
+
+## 9/12/2026 · Juego · Cast de la jugadora: concepto «de la página a la mano» y fase A
+- Concepto `docs/CONCEPTO_CAST_JUGADORA_2026-12-09.md`, bocetos `docs/LAMINA_CAST_JUGADORA_2026-12-09.html`, y lámina v2 de Pablo y vídeo de Kling en `arte/conceptos/cast_jugadora_2026-12-09/`. Decisiones de Pablo: tinta genérica (una por elemento quizá más adelante), Plantar con la rodilla en el suelo, flecha + fuego pasa a Empuje.
+- Fase A (sin clips nuevos, sin commit):
+  - `CastPoints.t_disparo`: disparo a 0,25 / 0,30 / 0,35 s; el resto del clip a la velocidad de siempre (`ArbolAnimPj.poner_vel_estado`). `sostener` 0,05.
+  - `RETARDO_CONJURO` a ~0,25 s y `CONJURO_UAL_ELEMENTOS` vacío.
+  - El libro queda `en_mano_abierto` mientras se lanza.
+  - Cancelar el cierre a los 0,10 s del disparo, moviéndose o pulsando otra página (`Jugador3D.CANCELAR_CIERRE_DESDE`).
+  - Al cerrar: «clac» (`libro_cierra`) y polvo de tinta.
+  - Nuevo `TintaConjuro3D`: hilo, aros y círculo de glifos; además, el rasgado `pagina` detrás de `sonido_arrancar`.
+- Pruebas:
+  - `prueba_cast_fase_a` da 0 fallos. Medido (soltar → disparo / → control, fuego): x_mano 0,27 / 0,57; alto_cielo 0,30 / 0,67; abajo_golpe 0,37 / 0,87.
+  - Expectativas actualizadas en `prueba_cast_points`, `escenario_conjuro`, `prueba_conjuro_ual` y `prueba_conjuro_vfx`.
+  - Fallan igual sin los cambios: `prueba_apuntado` (1), `prueba_pasar_pagina` (2), `prueba_vfx_en_juego` (1) y `prueba_fases_fuego` (3).
+- Capturas con ventana: `docs/capturas/cast_fase_a_2026-12-09/` (`herramientas/captura_cast_fase_a.gd`). **La tinta no se lee con la cámara de juego.**
+  - La voluta dura ~0,09 s y mide < 0,4 u.
+  - Los aros miden ~8 px y se confunden con el ribete dorado de la manga.
+  - El círculo mide ~17 px.
+  - En Plantar, la forma de fuego lo tapa todo.
+  - En el plano cercano sí se ven. Hace falta otra pasada de escala y persistencia antes de dar la tinta por buena.
+- 9/12, pasada 2 de la tinta (Pablo: «Sí, hazla»). Valores en `TintaConjuro3D`, como `static var`:
+  - Hilo: semiancho 0,07; queda 0,22 s y se recoge en 0,12 s; arco de 0,55 por encima del hombro.
+  - Aros: radios 0,16 / 0,20, tubo 0,022, emisión 3,0, casi blancos.
+  - Círculo: radio 0,40, a 0,30 sobre el libro.
+  - Polvo: 16 motas, 75 % doradas.
+- Medido con la cámara de juego (1 u ≈ 108 px): hilo de 15 px durante 13–14 fotogramas, aro de 43 px, círculo de 86 px. Cumple los cuatro objetivos.
+- La «columna de fuego en Plantar» era un fallo de la captura: era el hechizo de `alto_cielo` que seguía vivo, no algo de la tinta ni del juego.
+- Pruebas `prueba_cast_fase_a`, `prueba_conjuro_vfx`, `prueba_cast_points` y `prueba_errores_consola`: 0 fallos.
+- Ojo: en el plano cercano los aros quedan más anchos que el torso y casi blancos. Para la cámara de juego se leen bien; si sobran, bajar a radios ~0,13 / 0,16, tubo 0,014 y emisión ~2.
+- 9/12, pasada 3 (Pablo: «el destello dorado mucho más sutil»). Valores nuevos en `TintaConjuro3D`:
+  - Aros: radios 0,10 / 0,12, tubo 0,010, dorados (1; 0,84; 0,52), emisión 1,0; al disparar se abren ×1,6.
+  - Hilo: semiancho 0,045, con un núcleo del 25 %. Gota: 0,05.
+  - Círculo: radio 0,32, con energía 0,3.
+- Medido con la cámara de juego: hilo de 9,7 px, aro de 26 px, círculo de 69 px.
+- `prueba_cast_fase_a` (con `--fixed-fps 30`, que es como se corre; sin ese parámetro falla por tiempos) y `prueba_conjuro_vfx`: 0 fallos.
+- El fogonazo blanco del disparo no es de la tinta: es el destello del elemento (`ConjuroVfx3D.destello` / toy). No se ha tocado.
+- 9/12, destello del disparo suavizado (Pablo: «no es necesario que sea una VFX muy prominente; mejor que el peso lo lleve el hechizo en sí»). Cambios:
+  - `Sensacion3D.DESTELLO_MANO`: 0,55 → 0,2. Es la estrella blanca de la mano, la misma para todos los elementos. `T_DESTELLO_MANO`: 0,08 → 0,06.
+  - `ConjuroVfx3D.destello`: energía 3,0 → 1,2; blanco 0,5 → 0,2; alfa 0,6; escala ×2,2 → ×1,2 (en el suelo, 2,6 → 1,6). Alfa de `onda`: 1,0 → 0,45.
+  - `FuegoToy.carga_destello`: 1,0 → 0,4.
+  - `FasesFuego3D` `carga_destello`: 1,6 → 0,6.
+- Capturas rehechas: el fogonazo desaparece y la flecha de fuego lleva el peso.
+- Pruebas: `prueba_conjuro_vfx` y `prueba_cast_fase_a` dan 0 fallos.
+- `prueba_fases_fuego` (3) y `prueba_carga_impacto_toy` (3, con un SCRIPT ERROR en `_escala`) fallan IGUAL con el código de HEAD: comprobado apartando los 9 archivos con `git stash`.

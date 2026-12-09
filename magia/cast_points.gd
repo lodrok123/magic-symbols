@@ -18,6 +18,8 @@ extends RefCounted
 ##   origen        mano_libre (la que NO lleva el libro) · manos_alto (punto medio de las dos manos, sobre la cabeza) · suelo_delante (a los pies,
 ##                 una casilla hacia donde se lanza) · destino (el punto que se apunta)
 ##   sostener      s que se queda el clip CONGELADO en el instante, tras el disparo (que el gesto se lea); 0 = sigue
+##   t_disparo     9/12 (cast fase A): s OBJETIVO desde soltar hasta el instante, a escala de elemento 1 (rayo ×0,6, tierra ×1,3 lo multiplican). Si es > 0, el tramo
+##                 inicio → instante del clip va a esa duración (`Pj3D._lanzar_punto`) y el resto a `velocidad`: disparo rápido, salida normal. 0 = todo a `velocidad`.
 ##   anticipacion  [runa, voluta, forma]: reparto del tiempo hasta el instante (suma 1). La forma acaba JUSTO en el instante.
 ##   desplazamiento [adelante, arriba, lado] (u, respecto al jugador y hacia donde lanza; lado + = su derecha): mueve el punto de origen. Lo afina el lab con las flechas.
 ##   mano_libro    izquierda | derecha: la mano que sostiene el libro. MageSoellCast003 lanza con la izquierda: ahí el libro va a la derecha.
@@ -32,22 +34,22 @@ static var POR_NOMBRE: Dictionary = {"x_mano": "x_mano", "alto": "alto_cielo", "
 
 ## Las seis variaciones de partida (LAB_CASTPOINT §2.2).
 static var VARIACIONES: Dictionary = {
-	"x_mano": {"posicion": "x_mano", "clip": "cast_proyectil", "inicio": 0.40, "fin": 0.85, "instante": 0.62, "origen": "mano_libre", "sostener": 0.0,
+	"x_mano": {"posicion": "x_mano", "clip": "cast_proyectil", "inicio": 0.40, "fin": 0.85, "instante": 0.62, "origen": "mano_libre", "sostener": 0.05, "t_disparo": 0.25,
 		"anticipacion": [0.30, 0.35, 0.35], "mano_libro": "derecha", "velocidad": 1.6, "clip_una_mano": "cast_mano_frente", "desplazamiento": [0.0, 0.0, 0.0]},
-	"x_empuje": {"posicion": "x_mano", "clip": "cast_empuje", "inicio": 0.25, "fin": 0.65, "instante": 0.52, "origen": "mano_libre", "sostener": 0.0,
+	"x_empuje": {"posicion": "x_mano", "clip": "cast_empuje", "inicio": 0.25, "fin": 0.65, "instante": 0.52, "origen": "mano_libre", "sostener": 0.05, "t_disparo": 0.25,
 		"anticipacion": [0.25, 0.35, 0.40], "mano_libro": "izquierda", "velocidad": 1.6, "clip_una_mano": "cast_mano_frente"},
-	"alto_cielo": {"posicion": "alto", "clip": "cast_columna", "inicio": 0.30, "fin": 0.85, "instante": 0.69, "origen": "manos_alto", "sostener": 0.0,
+	"alto_cielo": {"posicion": "alto", "clip": "cast_columna", "inicio": 0.30, "fin": 0.85, "instante": 0.69, "origen": "manos_alto", "sostener": 0.05, "t_disparo": 0.30,
 		"anticipacion": [0.25, 0.35, 0.40], "mano_libro": "izquierda", "velocidad": 1.6, "clip_una_mano": "cast_mano_alto"},
-	"alto_alza": {"posicion": "alto", "clip": "cast_proyectil", "inicio": 0.10, "fin": 0.45, "instante": 0.74, "origen": "manos_alto", "sostener": 0.0,
+	"alto_alza": {"posicion": "alto", "clip": "cast_proyectil", "inicio": 0.10, "fin": 0.45, "instante": 0.74, "origen": "manos_alto", "sostener": 0.05, "t_disparo": 0.30,
 		"anticipacion": [0.25, 0.35, 0.40], "mano_libro": "derecha", "velocidad": 1.6, "clip_una_mano": "cast_mano_alto"},
-	"abajo_golpe": {"posicion": "abajo", "clip": "cast_corro", "inicio": 0.35, "fin": 0.80, "instante": 0.62, "origen": "suelo_delante", "sostener": 0.0,
+	"abajo_golpe": {"posicion": "abajo", "clip": "cast_corro", "inicio": 0.35, "fin": 0.80, "instante": 0.62, "origen": "suelo_delante", "sostener": 0.05, "t_disparo": 0.35,
 		"anticipacion": [0.25, 0.35, 0.40], "mano_libro": "izquierda", "velocidad": 1.6, "clip_una_mano": "cast_mano_suelo"},
 	# 19/11 (Pablo: «el gesto de extender la mano; esto se usará con figuras tipo haz. El gesto debe sostenerse durante la duración del hechizo»): el clip a una mano al frente
 	# (CastOneHandFront, 1,10 s). El `sostener` de la tabla es 0: lo que dura el haz lo pasa el lanzador en cada lanzamiento (`Lanzador3D`, `Pj3D.lanzar(..., sostener)`).
 	# `inicio`, `fin` e `instante` están puestos A OJO (no se ha medido en qué fotograma queda el brazo extendido): afinar en el lab de cast points.
-	"x_haz": {"posicion": "x_mano", "clip": "cast_mano_frente", "inicio": 0.10, "fin": 0.95, "instante": 0.50, "origen": "mano_libre", "sostener": 0.0,
+	"x_haz": {"posicion": "x_mano", "clip": "cast_mano_frente", "inicio": 0.10, "fin": 0.95, "instante": 0.50, "origen": "mano_libre", "sostener": 0.05, "t_disparo": 0.25,
 		"anticipacion": [0.30, 0.35, 0.35], "mano_libro": "izquierda", "velocidad": 1.6, "clip_una_mano": "cast_mano_frente"},
-	"abajo_deja": {"posicion": "abajo", "clip": "pick_up", "inicio": 0.45, "fin": 0.80, "instante": 0.60, "origen": "suelo_delante", "sostener": 0.0,
+	"abajo_deja": {"posicion": "abajo", "clip": "pick_up", "inicio": 0.45, "fin": 0.80, "instante": 0.60, "origen": "suelo_delante", "sostener": 0.05, "t_disparo": 0.35,
 		"anticipacion": [0.25, 0.35, 0.40], "mano_libro": "izquierda", "velocidad": 2.5, "clip_una_mano": "cast_mano_suelo"},
 }
 
@@ -100,6 +102,7 @@ static func datos(id: String) -> Dictionary:
 	var d: Dictionary = (VARIACIONES[id] as Dictionary).duplicate(true)
 	d["id"] = id
 	d["sostener"] = float(d.get("sostener", 0.0))
+	d["t_disparo"] = float(d.get("t_disparo", 0.0))
 	d["velocidad"] = float(d.get("velocidad", 1.6))
 	d["anticipacion"] = normalizar_anticipacion(d.get("anticipacion", [0.25, 0.35, 0.40]))
 	d["desplazamiento"] = desplazamiento(id)
@@ -185,8 +188,8 @@ static func tabla_texto() -> String:
 	for id in ORDEN:
 		var d: Dictionary = VARIACIONES[id]
 		var a: Array = d["anticipacion"]
-		t.append("%-12s %-9s clip %-15s recorte %.2f–%.2f  instante %.2f  origen %-13s sostener %.2f  anticipación %.2f/%.2f/%.2f  libro %-9s vel %.2f  una_mano %s" % [
-			id, String(d["posicion"]), String(d["clip"]), float(d["inicio"]), float(d["fin"]), float(d["instante"]), String(d["origen"]), float(d["sostener"]),
+		t.append("%-12s %-9s clip %-15s recorte %.2f–%.2f  instante %.2f  origen %-13s sostener %.2f  t_disparo %.2f  anticipación %.2f/%.2f/%.2f  libro %-9s vel %.2f  una_mano %s" % [
+			id, String(d["posicion"]), String(d["clip"]), float(d["inicio"]), float(d["fin"]), float(d["instante"]), String(d["origen"]), float(d["sostener"]), float(d.get("t_disparo", 0.0)),
 			float(a[0]), float(a[1]), float(a[2]), String(d["mano_libro"]), float(d["velocidad"]), String(d.get("clip_una_mano", ""))])
 	t.append("usar_una_mano = %s · brazo_activo = %s · peso_brazo = %.2f" % [str(usar_una_mano), str(brazo_activo), peso_brazo])
 	return "\n".join(t)

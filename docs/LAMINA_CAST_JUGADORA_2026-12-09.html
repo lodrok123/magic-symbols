@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lámina de concepto · cast de la jugadora · 9/12/2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#25262b;color:#edecf0;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1280px;margin:auto;padding:32px 24px 60px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:.2em 0 .3em}
+h2{font-size:20px;margin:0 0 4px}
+.lema{font-size:20px;color:#f3d9a8;max-width:900px;margin:10px 0 0}
+.muted{color:#b9bcc5;font-size:13px}
+section{border:1px solid #4d4f57;border-radius:10px;background:#303238;padding:20px 22px;margin:22px 0}
+.row{display:grid;gap:14px}
+.r4{grid-template-columns:repeat(4,1fr)}
+.r3{grid-template-columns:repeat(3,1fr)}
+.r6{grid-template-columns:repeat(6,1fr)}
+.r2{grid-template-columns:1fr 1fr}
+.card{background:#c9c7c2;border-radius:8px;overflow:hidden;color:#26262b}
+.card.dark{background:#1c1d21;color:#edecf0}
+.card svg{display:block;width:100%;height:auto}
+.cap{padding:8px 12px 12px;font-size:13px}
+.cap b{font-size:14px}
+.t{display:inline-block;font:600 12px ui-monospace,monospace;background:#26262b;color:#f3d9a8;border-radius:4px;padding:1px 6px;margin-right:6px}
+.card.dark .t{background:#3a3c44}
+.bar{display:flex;height:26px;border-radius:5px;overflow:hidden;font:600 11px ui-monospace,monospace;margin-top:6px}
+.bar div{display:flex;align-items:center;justify-content:center;white-space:nowrap;overflow:hidden;color:#1d1d22}
+.lbl{font-size:13px;color:#b9bcc5;margin-top:12px}
+img.cap-img{display:block;width:100%;height:auto}
+code{font:12px ui-monospace,monospace;color:#c6d6ef}
+@media (max-width:900px){.r4,.r6{grid-template-columns:repeat(2,1fr)}.r3,.r2{grid-template-columns:1fr}}
+</style>
+<main>
+<p class="muted">9 de diciembre de 2026 · Lámina de concepto · acompaña a <code>docs/CONCEPTO_CAST_JUGADORA_2026-12-09.md</code></p>
+<h1>El cast de la jugadora: de la página a la mano</h1>
+<p class="lema">Ella no lanza con la mano: lanza con el libro. La mano solo arranca la tinta de la página y la suelta.</p>
+<p class="muted">Bocetos de intención (poses y ritmo), no capturas del motor. Proporciones chibi aproximadas a <code>jugadora_base</code> con el uniforme rojo de Sumicio.</p>
+
+<section>
+<h2>1 · Las cuatro fases (gesto Empuje, fuego)</h2>
+<p class="muted">Siempre el mismo orden: abrir, arrancar, soltar, cerrar. El jugador aprende la historia y la siente sin leerla.</p>
+<div class="row r4" id="fases"></div>
+<div class="lbl">Tiempo objetivo de un proyectil (pulsar → control completo)</div>
+<div class="bar">
+  <div style="flex:0.125;background:#e7b76a">arrancar 0,12</div>
+  <div style="flex:0.13;background:#e0704a;color:#fff">soltar + hold 0,13</div>
+  <div style="flex:0.10;background:#9fb3c8">cierre 0,10</div>
+  <div style="flex:0.30;background:#5b6b7d;color:#fff">cerrar · cancelable al moverse o lanzar 0,30</div>
+  <div style="flex:0.35;background:#3a3c44;color:#9aa">libre</div>
+</div>
+<div class="bar" style="height:20px;opacity:.85">
+  <div style="flex:0.25;background:#f3d9a8">↑ disparo a 0,25 s</div>
+  <div style="flex:0.75;background:transparent;color:#b9bcc5;justify-content:flex-start;padding-left:8px">hoy: 0,6 – 2,5 s con el cuerpo bloqueado (muro de agua ≈ 3 s)</div>
+</div>
+</section>
+
+<section>
+<h2>2 · Tres gestos, uno por origen de cast point</h2>
+<p class="muted">Prueba de silueta: arriba en negro, como se leerían a 75 px; abajo, el gesto con su VFX. Los tres salen de la misma pose «Preparar» y vuelven a ella.</p>
+<div class="row r3" id="sil"></div>
+<div class="row r3" id="gestos" style="margin-top:14px"></div>
+</section>
+
+<section>
+<h2>3 · El elemento es el color del hilo, no un clip nuevo</h2>
+<p class="muted">Mismo gesto y mismo cierre; cambian el hilo de tinta, el ritmo (<code>RETARDO_CONJURO</code>) y un acento aditivo opcional.</p>
+<div class="row r6" id="elems"></div>
+</section>
+
+<section>
+<h2>4 · Hoy frente a la propuesta</h2>
+<div class="row r2">
+  <div class="card dark">
+    <img class="cap-img" src="capturas/jugadora_integrada/escenario_apuntar_tres_cuartos.png" alt="Captura actual apuntando">
+    <div class="cap"><b>Hoy</b> · apuntar = pose de lectura (<code>readandwrite</code>); soltar = clips prestados a dos manos (<code>MageSoellCast*</code>, <code>Charged*</code>) con el brazo del libro forzado por <code>BrazoLibro3D</code>. El libro va de pasajero.</div>
+  </div>
+  <div class="card" id="propuesta"></div>
+</div>
+</section>
+
+<section>
+<h2>5 · El momento del disparo (detalle)</h2>
+<div class="row r2">
+  <div class="card" id="detalle"></div>
+  <div class="card dark"><div class="cap" style="padding:18px 20px;font-size:14px;line-height:1.7">
+    <b>Lo que vende el golpe</b><br>
+    <span class="t">1</span>Pose extrema congelada 2–3 fotogramas (hold) + hitstop de <code>Sensacion3D</code>.<br>
+    <span class="t">2</span>Smear de tinta de 1 fotograma detrás de la mano.<br>
+    <span class="t">3</span>El hilo se tensa en línea con el brazo y estalla en el elemento.<br>
+    <span class="t">4</span>Impulso a los muelles de la capa (<code>CapaMuelles3D</code>): la capa vuela hacia atrás.<br>
+    <span class="t">5</span>Paso atrás de 3–5 cm (retroceso ya existente).<br>
+    <span class="t">6</span>Al cerrar: «clac» del libro y polvo de tinta. Es la firma sonora del cast.<br>
+    <span class="muted">Solo la ropa reacciona: malla, pelo y orejas de la base no se tocan.</span>
+  </div></div>
+</div>
+</section>
+</main>
+
+<script>
+const C={pelo:'#f2a487',pelo2:'#d9826a',piel:'#f6e4dc',chaleco:'#4b3224',manga:'#f4f1ec',pant:'#5e6b45',bota:'#7a4a2a',capa:'#b3342c',capa2:'#8d2421',libro:'#7d4f2b',oro:'#d9b45a',pag:'#f6edd6',tinta:'#2b2340'};
+const EL={fuego:'#ff7a2e',agua:'#3aa7e8',tierra:'#a07a43',rayo:'#7fb4ff',viento:'#b8f0d8',hielo:'#bfe9ff'};
+const rad=d=>d*Math.PI/180;
+function seg(p,len,ang){return [p[0]+len*Math.sin(rad(ang)),p[1]+len*Math.cos(rad(ang))];}
+function up(p,len,ang){return [p[0]+len*Math.sin(rad(ang)),p[1]-len*Math.cos(rad(ang))];}
+function pose(P){
+  // ángulos de brazos y piernas: desde «hacia abajo», + = hacia delante (+x)
+  const hip=[0,0], torso=P.torso||0;
+  const neck=up(hip,36,torso);
+  const sh=up(hip,30,torso);
+  const shN=[sh[0]+3,sh[1]], shF=[sh[0]-5,sh[1]-1];
+  const head=up(neck,22,torso+(P.head||0));
+  const eN=seg(shN,17,P.rU), hN=seg(eN,16,P.rL);
+  const eF=seg(shF,17,P.lU), hF=seg(eF,16,P.lL);
+  const hipN=[3,2], hipF=[-4,1];
+  const kN=seg(hipN,18,P.nU), fN=seg(kN,19,P.nL);
+  const kF=seg(hipF,18,P.fU), fF=seg(kF,19,P.fL);
+  const pie=Math.max(fN[1],fF[1])+5.5;return {hip,neck,sh,shN,shF,head,eN,hN,eF,hF,hipN,hipF,kN,fN,kF,fF,torso,pie};
+}
+function L(a,b,w,c){return `<path d="M${a[0].toFixed(1)} ${a[1].toFixed(1)}L${b[0].toFixed(1)} ${b[1].toFixed(1)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`;}
+function L3(a,b,c2,w,c){return `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}L${c2[0]} ${c2[1]}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;}
+function libro(h,P,col){
+  const [x,y]=h, a=P.libroAng||0, s=col;
+  if(P.libro==='cerrado') return `<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-7" y="-9" width="14" height="18" rx="2" fill="${s?s:C.libro}"/>${s?'':`<rect x="-7" y="-9" width="3" height="18" fill="${C.oro}"/><circle cx="2" cy="0" r="2.4" fill="${C.oro}"/>`}</g>`;
+  const glow=(!s&&P.pagina)?`<ellipse cx="0" cy="-2" rx="17" ry="9" fill="${P.pagina}" opacity=".35"/>`:'';
+  return `<g transform="translate(${x} ${y}) rotate(${a})">${glow}<path d="M0 0 L-15 -5 L-14 7 L0 11 Z" fill="${s||C.libro}"/><path d="M0 0 L15 -5 L14 7 L0 11 Z" fill="${s||C.libro}"/>`+
+   (s?'':`<path d="M0 1 L-12 -3 L-11.5 6 L0 9.5 Z" fill="${C.pag}"/><path d="M0 1 L12 -3 L11.5 6 L0 9.5 Z" fill="${C.pag}"/>`+
+   (P.pagina?`<path d="M-9 0 l3 3 l3 -3 M4 0 h6 M7 -2 v5" stroke="${P.pagina}" stroke-width="1.4" fill="none"/>`:''))+`</g>`;
+}
+function figura(P,opt={}){
+  const k=pose(P), sil=opt.sil?'#141416':null, c=x=>sil||x;
+  let s='';
+  // capa detrás
+  const fl=P.capa||0.2, cb=[k.shF[0]-6-fl*26, 30-fl*8], cm=[k.shF[0]-2-fl*14, 10];
+  s+=`<path d="M${k.shF[0]-2} ${k.shF[1]-2} Q${cm[0]} ${cm[1]-14} ${cb[0]} ${cb[1]-6} L${cb[0]+10+fl*6} ${cb[1]} Q${k.hip[0]+4} 8 ${k.shN[0]+2} ${k.shN[1]+2} Z" fill="${c(C.capa2)}"/>`;
+  // pierna lejana
+  s+=L3(k.hipF,k.kF,k.fF,10,c('#4d5838'));
+  s+=L(k.kF,k.fF,10,c('#6a3f24'));
+  s+=`<ellipse cx="${k.fF[0]+3}" cy="${k.fF[1]+2}" rx="7" ry="3.6" fill="${c('#6a3f24')}"/>`;
+  // brazo lejano (libro)
+  s+=L3(k.shF,k.eF,k.hF,7,c('#e3ddd5'));
+  if(P.libroDetras) s+=libro(k.hF,P,sil);
+  // torso
+  const t=k.torso;
+  const a=up([0,0],0,t);
+  s+=`<g transform="rotate(${t})"><path d="M-11 2 Q-13 -18 -9 -32 L9 -32 Q13 -18 12 2 Z" fill="${c(C.chaleco)}"/><rect x="-12" y="-4" width="24" height="5" rx="2" fill="${c('#6b4528')}"/><rect x="-1" y="-4" width="5" height="5" fill="${c(C.oro)}"/></g>`;
+  // pierna cercana
+  s+=L3(k.hipN,k.kN,k.fN,11,c(C.pant));
+  s+=L(k.kN,k.fN,11,c(C.bota));
+  s+=`<ellipse cx="${k.fN[0]+3}" cy="${k.fN[1]+2}" rx="7.5" ry="4" fill="${c(C.bota)}"/>`;
+  // capucha caída sobre hombros
+  s+=`<g transform="translate(${k.sh[0]} ${k.sh[1]}) rotate(${t})"><path d="M-14 4 Q-16 -6 -6 -7 L8 -7 Q15 -5 12 4 Q0 9 -14 4Z" fill="${c(C.capa)}"/></g>`;
+  // cabeza
+  const h=k.head, ht=t+(P.head||0);
+  s+=`<g transform="translate(${h[0]} ${h[1]}) rotate(${ht})">`+
+     `<path d="M-6 -2 L-30 -10 L-8 6 Z" fill="${c(C.piel)}"/>`+
+     `<path d="M-25 8 Q-30 -22 -4 -28 Q22 -30 26 -4 Q28 10 20 16 L-20 16 Q-26 14 -25 8Z" fill="${c(C.pelo2)}"/>`+
+     `<circle cx="2" cy="0" r="20" fill="${c(C.piel)}"/>`+
+     `<path d="M-22 -2 Q-20 -26 4 -26 Q26 -24 24 -4 Q14 -16 -2 -14 Q-12 -10 -22 -2Z" fill="${c(C.pelo)}"/>`+
+     `<path d="M-20 0 Q-24 12 -18 18 L-12 4Z" fill="${c(C.pelo)}"/>`+
+     (sil?'':`<ellipse cx="13" cy="2" rx="3" ry="4.2" fill="#2a1d1a"/><ellipse cx="13.8" cy="0.6" rx="1" ry="1.3" fill="#fff"/><path d="M15 11 q2 1 4 0" stroke="#b56" stroke-width="1.2" fill="none"/><ellipse cx="9" cy="9" rx="3" ry="1.6" fill="#f3a9a0" opacity=".6"/>`)+
+     `</g>`;
+  // libro delante
+  if(!P.libroDetras) s+=libro(k.hF,P,sil);
+  // brazo cercano (lanza)
+  s+=L3(k.shN,k.eN,k.hN,7.5,c(C.manga));
+  s+=`<circle cx="${k.hN[0]}" cy="${k.hN[1]}" r="4.3" fill="${c(C.piel)}"/>`;
+  return {svg:s,k};
+}
+function hilo(a,b,col,curva=-20,w=3,estilo=''){
+  const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2+curva;
+  let d=`M${a[0]} ${a[1]} Q${mx} ${my} ${b[0]} ${b[1]}`;
+  return `<path d="${d}" stroke="${col}" stroke-width="${w+5}" opacity=".25" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${col}" stroke-width="${w}" fill="none" stroke-linecap="round" ${estilo}/><path d="${d}" stroke="#fff" stroke-width="${w*0.35}" fill="none" opacity=".8" stroke-linecap="round"/>`;
+}
+function estallido(p,col,r=16){
+  let s=`<circle cx="${p[0]}" cy="${p[1]}" r="${r*1.6}" fill="${col}" opacity=".18"/><circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="${col}" opacity=".85"/><circle cx="${p[0]}" cy="${p[1]}" r="${r*0.45}" fill="#fff"/>`;
+  for(let i=0;i<8;i++){const a=i*45+12;const q=[p[0]+Math.cos(rad(a))*r*1.3,p[1]+Math.sin(rad(a))*r*1.3],q2=[p[0]+Math.cos(rad(a))*r*2,p[1]+Math.sin(rad(a))*r*2];s+=L(q,q2,2.2,col);}
+  return s;
+}
+function aro(x,col,y=1){return `<ellipse cx="${x}" cy="${y}" rx="40" ry="9" fill="none" stroke="${col}" stroke-width="2.5" opacity=".75"/><ellipse cx="${x}" cy="${y}" rx="30" ry="6" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="3 4" opacity=".7"/>`;}
+function escena(P,extra,{w=260,h=230,sil=false,suelo=true,fondo=null,vb=null}={}){
+  const f=figura(P,{sil});const k=f.k;
+  const pie=Math.max(k.fN[1],k.fF[1])+5.5;
+  const dy=-pie;
+  const ex=extra?extra(k,sil):{back:'',front:''};
+  const box=vb||'-80 -135 165 145';
+  return `<svg viewBox="${box}" width="${w}" height="${h}">${fondo?`<rect x="-200" y="-300" width="500" height="500" fill="${fondo}"/>`:''}`+
+   (suelo?`<ellipse cx="0" cy="2" rx="44" ry="7" fill="#000" opacity=".16"/>`:'')+
+   `<g transform="translate(0 ${dy})">${ex.back||''}${f.svg}${ex.front||''}</g></svg>`;
+}
+// ---------- poses ----------
+const POSES={
+ preparar:{torso:7,head:-6,rU:62,rL:100,lU:30,lL:105,nU:8,nL:0,fU:-12,fL:-4,libro:'abierto',libroAng:-8,pagina:EL.fuego,capa:.25},
+ arrancar:{torso:-8,head:2,rU:12,rL:175,lU:42,lL:100,nU:16,nL:4,fU:-14,fL:-6,libro:'abierto',libroAng:-14,pagina:'#ffd4a8',capa:.35},
+ empuje:{torso:15,head:-12,rU:96,rL:92,lU:-30,lL:-12,nU:28,nL:6,fU:-30,fL:-14,libro:'abierto',libroAng:30,libroDetras:true,capa:1},
+ cerrar:{torso:3,head:-2,rU:12,rL:18,lU:18,lL:62,nU:5,nL:0,fU:-6,fL:-2,libro:'cerrado',libroAng:20,capa:.45},
+ alzar:{torso:-12,head:-24,rU:168,rL:172,lU:-8,lL:18,nU:6,nL:0,fU:-10,fL:-2,libro:'abierto',libroAng:10,capa:.55},
+ plantar:{torso:38,head:-28,rU:40,rL:30,lU:-150,lL:-160,nU:78,nL:-8,fU:-40,fL:40,libro:'abierto',libroAng:-150,libroDetras:true,capa:.85}
+};
+const tFuego=EL.fuego;
+const extras={
+ preparar:(k,s)=>({back:s?'':aro(8,tFuego,k.pie-2),front:s?'':[0,1,2].map(i=>`<text x="${k.hF[0]-14+i*9}" y="${k.hF[1]-14-i*3}" font-size="9" fill="${tFuego}" font-weight="700">${['ᚠ','ᛁ','ᛏ'][i]}</text>`).join('')}),
+ arrancar:(k,s)=>({back:s?'':aro(8,tFuego,k.pie-2),front:s?'':hilo([k.hF[0],k.hF[1]-3],k.hN,tFuego,-18)+`<path d="M${k.hN[0]-4} ${k.hN[1]+6} q6 4 10 -1 q-5 -4 -9 2" stroke="${tFuego}" stroke-width="2" fill="none"/>`}),
+ empuje:(k,s)=>{const o=[k.hN[0]+16,k.hN[1]];return {back:s?'':`<path d="M${k.hN[0]-30} ${k.hN[1]-9} Q${k.hN[0]-12} ${k.hN[1]-2} ${k.hN[0]} ${k.hN[1]} Q${k.hN[0]-14} ${k.hN[1]+6} ${k.hN[0]-34} ${k.hN[1]+8}Z" fill="${C.tinta}" opacity=".45"/>`,front:s?'':hilo(k.hF,k.hN,tFuego,30,2)+estallido(o,tFuego,11)};},
+ cerrar:(k,s)=>({front:s?'':[0,1,2,3,4].map(i=>`<circle cx="${k.hF[0]-6+i*4}" cy="${k.hF[1]-10-(i%2)*5}" r="${1.6+(i%3)*.6}" fill="${C.tinta}" opacity=".55"/>`).join('')+`<text x="${k.hF[0]+8}" y="${k.hF[1]-12}" font-size="11" font-weight="800" fill="#26262b">¡clac!</text>`}),
+ alzar:(k,s)=>({front:s?'':hilo(k.hF,k.hN,EL.hielo==''?'':'#7fd0ff',-10,2)+estallido([k.hN[0],k.hN[1]-16],'#7fd0ff',12)+`<path d="M${k.hN[0]} ${k.hN[1]-30} l0 -22" stroke="#7fd0ff" stroke-width="5" opacity=".5"/>`}),
+ plantar:(k,s)=>{const g=[k.hN[0]+6,k.hN[1]+4];return {front:s?'':hilo(k.hF,k.hN,EL.tierra,-26,3)+`<path d="M${g[0]-14} ${g[1]+2} l6 -16 l6 12 l5 -20 l7 22 l6 -10 l4 12 Z" fill="${EL.tierra}" stroke="#5a4426" stroke-width="1.5"/><ellipse cx="${g[0]+8}" cy="${g[1]+3}" rx="22" ry="4" fill="#5a4426" opacity=".5"/>`};}
+};
+const VB={plantar:'-85 -115 175 125',alzar:'-80 -175 165 185'};
+// ---------- 1: fases ----------
+const FASES=[
+ ['preparar','0 · Preparar','bucle','Libro abierto al pecho, dos dedos sobre la página encendida, glifos flotando, aro en el suelo. Se puede andar.'],
+ ['arrancar','1 · Arrancar','0,10–0,15 s','Los dedos tiran de la página hacia el hombro; la tinta se enrosca en la muñeca. Torso un cuarto atrás.'],
+ ['empuje','2 · Soltar','0,08 s + hold 0,05','Brazo recto al frente; la tinta estalla en fuego. Capa hacia atrás, smear de tinta.'],
+ ['cerrar','3 · Cerrar','0,25–0,35 s','El libro se cierra de golpe y baja a la cadera. Cancelable desde 0,10 s.']
+];
+document.getElementById('fases').innerHTML=FASES.map(([p,t,d,x])=>`<div class="card">${escena(POSES[p],extras[p])}<div class="cap"><b>${t}</b><br><span class="t">${d}</span>${x}</div></div>`).join('');
+// ---------- 2: gestos ----------
+const G=[['empuje','Empuje','mano_libre · flecha, proyectil, haz','Diagonal limpia libro → mano.'],['alzar','Alzar','manos_alto · columna, altura, cielo','La figura se estira en vertical.'],['plantar','Plantar','suelo_delante · corro, muro, tierra','La figura se hace baja y ancha; el libro de contrapeso.']];
+document.getElementById('sil').innerHTML=G.map(([p,n])=>`<div class="card" style="background:#9a9a9e">${escena(POSES[p],null,{sil:true,suelo:false,vb:VB[p]})}<div class="cap" style="color:#1c1c20"><b>${n}</b> · silueta</div></div>`).join('');
+document.getElementById('gestos').innerHTML=G.map(([p,n,o,x])=>`<div class="card">${escena(POSES[p],extras[p],{vb:VB[p]})}<div class="cap"><b>${n}</b><br><span class="t">${o}</span>${x}</div></div>`).join('');
+// ---------- 3: elementos ----------
+const ELS=[['fuego','Brasa que chisporrotea','normal','latigazo de muñeca'],['agua','Hilo líquido con gotas','algo lento','la mano sigue en curva'],['tierra','Trazo grueso con grava','lento, pesado','pisotón'],['rayo','Zigzag que chasquea','el más corto','suelta seca, sin torso'],['viento','Cinta translúcida','corto','medio giro, capa al aire'],['hielo','Trazo que se escarcha','pausa 0,1 s','mano quieta: cristaliza']];
+function hiloEl(e){
+  const c=EL[e];const a=[-70,20],b=[70,-20];
+  if(e==='rayo') return `<path d="M-70 20 L-40 0 L-28 16 L0 -8 L14 6 L40 -16 L70 -20" stroke="${c}" stroke-width="7" opacity=".3" fill="none"/><path d="M-70 20 L-40 0 L-28 16 L0 -8 L14 6 L40 -16 L70 -20" stroke="${c}" stroke-width="3" fill="none"/><path d="M-70 20 L-40 0 L-28 16 L0 -8 L14 6 L40 -16 L70 -20" stroke="#fff" stroke-width="1" fill="none"/>`;
+  if(e==='viento') return `<path d="M-70 20 C-40 -30 -10 40 20 -6 S60 -30 70 -20" stroke="${c}" stroke-width="12" opacity=".35" fill="none"/><path d="M-70 26 C-40 -24 -10 46 20 0 S60 -24 70 -14" stroke="#e9fff6" stroke-width="2" opacity=".8" fill="none"/>`;
+  let s=hilo(a,b,c,-36,e==='tierra'?6:3);
+  if(e==='fuego') for(let i=0;i<7;i++) s+=`<circle cx="${-50+i*17}" cy="${-14-((i*37)%13)}" r="${1.4+(i%3)*.7}" fill="#ffd27a"/>`;
+  if(e==='agua') for(let i=0;i<5;i++) s+=`<path d="M${-48+i*22} ${10-i*2} q3 6 0 8 q-3 -2 0 -8" fill="${c}"/>`;
+  if(e==='tierra') for(let i=0;i<6;i++) s+=`<rect x="${-55+i*20}" y="${4-i*3+(i%2)*8}" width="4" height="4" transform="rotate(${i*25} ${-53+i*20} ${6-i*3})" fill="#6d5230"/>`;
+  if(e==='hielo') for(let i=0;i<5;i++){const x=-44+i*22,y=-4-i*4;s+=`<path d="M${x} ${y-6} v12 M${x-5} ${y-3} l10 6 M${x-5} ${y+3} l10 -6" stroke="#eaf8ff" stroke-width="1.4"/>`;}
+  return s;
+}
+document.getElementById('elems').innerHTML=ELS.map(([e,h,r,a])=>`<div class="card dark"><svg viewBox="-90 -50 180 90"><rect x="-90" y="-50" width="180" height="90" fill="#1c1d21"/>${hiloEl(e)}<g transform="translate(-74 22) scale(.55)">${libro([0,0],{libro:'abierto',pagina:EL[e]})}</g><circle cx="72" cy="-21" r="5" fill="${C.piel}"/></svg><div class="cap"><b style="color:${EL[e]}">${e[0].toUpperCase()+e.slice(1)}</b><br>${h}<br><span class="t">${r}</span><br><span class="muted">acento: ${a}</span></div></div>`).join('');
+// ---------- 4: propuesta ----------
+document.getElementById('propuesta').innerHTML=`<svg viewBox="-230 -150 460 175">${['preparar','arrancar','empuje','cerrar'].map((p,i)=>{const f=figura(POSES[p]);const k=f.k;const dy=-(Math.max(k.fN[1],k.fF[1])+5.5);const ex=extras[p](k,false);return `<g transform="translate(${-170+i*113} 0) scale(.82)"><g transform="translate(0 ${dy})">${ex.back||''}${f.svg}${ex.front||''}</g></g>`}).join('')}</svg><div class="cap"><b>Propuesta</b> · un gesto propio a una mano, el libro siempre en la izquierda y protagonista: se abre, da la tinta y se cierra con un golpe. Disparo a 0,25 s.</div>`;
+// ---------- 5: detalle ----------
+document.getElementById('detalle').innerHTML=escena(POSES.empuje,(k,s)=>{const r=extras.empuje(k,s);return {back:r.back+`<path d="M-60 -90 q-20 10 -30 30 M-58 -70 q-18 8 -26 22" stroke="${C.capa}" stroke-width="2" fill="none" opacity=".6"/>`,front:r.front+`<path d="M${k.hip[0]-30} -4 h-14 M${k.hip[0]-32} 2 h-10" stroke="#555" stroke-width="2" stroke-linecap="round"/><text x="${k.hN[0]+2}" y="${k.hN[1]+30}" font-size="8" fill="#26262b" font-weight="700">hold 2–3 f</text>`};},{vb:'-90 -135 185 145'})+`<div class="cap"><b>Soltar · Empuje</b> · smear, hilo tenso, estallido, capa atrás y retroceso.</div>`;
+</script>
+</html>

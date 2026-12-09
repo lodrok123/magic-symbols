@@ -1029,22 +1029,28 @@ func _lanzar_punto(id: String, elemento: String, sostener: float = -1.0) -> floa
 	var a: float = rec.x * largo
 	var b: float = rec.y * largo
 	var t_inst: float = a + clampf(float(d["instante"]), 0.0, 1.0) * (b - a)
+	# 9/12 (cast fase A, Pablo: disparo rápido, salida normal): con `t_disparo` > 0 el tramo a → instante va a esa duración (a escala de elemento) y el resto a la velocidad de siempre.
+	var vel_antes: float = vel
+	var t_disparo: float = float(d.get("t_disparo", 0.0))
+	if t_disparo > 0.0 and t_inst > a:
+		vel_antes = (t_inst - a) / maxf(t_disparo * CastPoints.escala_tiempo(elemento), 0.02)
 	var una_mano: bool = CastPoints.es_una_mano(id) and rol == String(d["clip_una_mano"])
 	var lado: String = CastPoints.mano_libro(id) if not una_mano else "izquierda"
 	# El libro en la mano que corresponde (si ya estaba en la otra, pasa a esta).
-	libro_en_manos(true, 0.3, lado, true)           # lanzando: el libro está «en_mano_cerrado»
+	# 9/12 (cast fase A): el libro está ABIERTO hasta que se cierra al acabar (`Jugador3D._cerrar_libro_cast`): estado «en_mano_abierto».
+	libro_en_manos(true, 0.3, lado, false)
 	# El brazo del libro quieto (solo con el clip original: el de una mano ya trae el brazo del libro en su sitio, salvo en los esqueletos con pose a mano, POSE_LIBRO_BRAZO:
 	# allí el clip a una mano viene traducido de otro reposo y deja la palma de lado, y el modificador sigue puesto).
 	_brazo_libro_lado(lado)
 	_brazo_libro_peso(CastPoints.peso_brazo if CastPoints.brazo_activo and (not una_mano or POSE_LIBRO_BRAZO.has(self.id)) else 0.0)   # (`id` es el del punto de cast: el del personaje, con self)
 	# El clip recortado [a, b] es un estado propio del árbol (sin bucle: al llegar a `b` se queda en ese fotograma).
 	_arbol.vel_global = 1.0
-	_arbol.pedir("lanzar_" + id, clip, {"desde": a, "hasta": b, "bucle": Animation.LOOP_NONE, "vel": vel, "mezcla": MEZCLA_CLIPS})
+	_arbol.pedir("lanzar_" + id, clip, {"desde": a, "hasta": b, "bucle": Animation.LOOP_NONE, "vel": vel_antes, "mezcla": MEZCLA_CLIPS})
 	animacion_actual = rol
-	_cp = {"id": id, "clip": clip, "len": largo, "a": a, "b": b, "t_inst": t_inst, "vel": vel, "sostener": float(d["sostener"]), "hold": 0.0,
+	_cp = {"id": id, "clip": clip, "len": largo, "a": a, "b": b, "t_inst": t_inst, "vel": vel_antes, "vel_despues": vel, "sostener": float(d["sostener"]), "hold": 0.0,
 		"paso": false, "fin": false, "lado": lado, "una_mano": una_mano}
 	_poner_chispas(elemento, "derecha" if lado == "izquierda" else "izquierda")
-	return (b - a) / vel + float(d["sostener"])
+	return (t_inst - a) / vel_antes + (b - t_inst) / vel + float(d["sostener"])
 
 
 ## ¿Hay un lanzamiento por cast point en curso?
@@ -1203,6 +1209,7 @@ func _process(delta: float) -> void:
 		return
 	if not bool(_cp["paso"]) and t >= float(_cp["t_inst"]):
 		_cp["paso"] = true
+		_arbol.poner_vel_estado(float(_cp.get("vel_despues", _cp["vel"])))     # 9/12: pasado el instante, la salida va a la velocidad de siempre
 		if float(_cp["sostener"]) > 0.0:
 			_arbol.retenido = true
 			_cp["hold"] = float(_cp["sostener"])

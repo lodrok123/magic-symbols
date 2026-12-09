@@ -222,7 +222,7 @@ static var _blob: GradientTexture2D = null
 @export_range(0.03, 0.6, 0.01) var carga_tam_inicial: float = 0.12
 @export_range(0.3, 3.0, 0.05) var carga_curva: float = 0.8
 @export_range(0, 40, 1) var carga_chispas: int = 28: set = _set_carga_chispas      ## chispas que se aglutinan alrededor de la mano al final de la carga (la mitad al principio: crecen con ella)
-@export_range(0.0, 3.0, 0.05) var carga_destello: float = 1.0
+@export_range(0.0, 3.0, 0.05) var carga_destello: float = 0.4       ## 9/12 (Pablo: el destello al soltar, sutil; el peso lo lleva el hechizo): 1,0 → 0,4
 @export_range(0.0, 0.2, 0.005) var carga_respiro: float = 0.05
 @export_range(0.0, 3.0, 0.05) var carga_brillo: float = 1.0: set = _set_carga_brillo       ## brillo suave de la mano (halo + punto final)
 @export_range(0.5, 2.0, 0.05) var carga_radio: float = 1.0: set = _set_carga_radio         ## Ã— el radio de la nube de chispas (â‰ˆ 0,3-0,5 m con la bola de 0,4)

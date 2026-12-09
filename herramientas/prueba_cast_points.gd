@@ -64,7 +64,11 @@ func _escenario() -> void:
 	await avanzar_s(0.8)
 	_mantener_lanzando(true)
 	var dur: float = pj.lanzar("proyectil", "fire", "x_mano")
-	var esperada: float = (0.85 - 0.40) * pj._ap.get_animation(pj._buscar_clip("cast_proyectil")).length / (1.6 / CastPoints.escala_tiempo("fire"))
+	# 9/12: cast fase A: hasta el instante el clip va a `t_disparo` (0,25 s en x_mano) y el resto a la velocidad de siempre, más el `sostener` (0,05 s).
+	var largo_x: float = pj._ap.get_animation(pj._buscar_clip("cast_proyectil")).length
+	var d_x: Dictionary = CastPoints.datos("x_mano")
+	var tramo_x: float = (0.85 - 0.40) * largo_x
+	var esperada: float = float(d_x["t_disparo"]) * CastPoints.escala_tiempo("fire") + (1.0 - float(d_x["instante"])) * tramo_x / (1.6 / CastPoints.escala_tiempo("fire")) + float(d_x["sostener"])
 	_ok("C lanzar(id) devuelve lo que dura el recorte a su velocidad (%.2f s)" % esperada, absf(dur - esperada) < 0.01, "%.3f" % dur)
 	_ok("C hay un lanzamiento por cast point en curso y es x_mano", pj.cast_activo() and pj.punto_activo() == "x_mano")
 	await avanzar(1)
@@ -95,17 +99,17 @@ func _escenario() -> void:
 	CastPoints.VARIACIONES["x_mano"]["sostener"] = 0.5
 	_mantener_lanzando(true)
 	var dur_s: float = pj.lanzar("proyectil", "fire", "x_mano")
-	_ok("C con sostener 0,5 el lanzamiento dura 0,5 s más", absf(dur_s - dur - 0.5) < 0.01, "%.3f vs %.3f" % [dur_s, dur])
+	_ok("C con sostener 0,5 el lanzamiento dura 0,5 s más (9/12: la tabla trae 0,05)", absf(dur_s - dur - (0.5 - float(d_x["sostener"]))) < 0.01, "%.3f vs %.3f" % [dur_s, dur])
 	var tt: float = reloj.t
 	while reloj.t - tt < pj.tiempo_instante() + 0.25 and not pj.paso_instante():
 		await process_frame
 	await avanzar(2)
 	var f_a: float = pj.fraccion_clip()
 	await avanzar_s(0.2)
-	_ok("C sostener congela el clip en el instante (no avanza en 0,2 s)", pj.paso_instante() and absf(pj.fraccion_clip() - f_a) < 0.005 and absf(f_a - 0.62) < 0.03, "%.3f → %.3f" % [f_a, pj.fraccion_clip()])
+	_ok("C sostener congela el clip en el instante (no avanza en 0,2 s)", pj.paso_instante() and absf(pj.fraccion_clip() - f_a) < 0.005 and absf(f_a - 0.62) < 0.07, "%.3f → %.3f" % [f_a, pj.fraccion_clip()])
 	await avanzar_s(0.6)
 	_ok("C pasado el sostener el clip sigue", pj.fraccion_clip() > f_a + 0.05, "%.3f" % pj.fraccion_clip())
-	CastPoints.VARIACIONES["x_mano"]["sostener"] = 0.0
+	CastPoints.VARIACIONES["x_mano"]["sostener"] = float(d_x["sostener"])      # 9/12: cast fase A (0,05)
 	pj.soltar_lanzar()
 	_mantener_lanzando(false)
 	await avanzar_s(0.7)

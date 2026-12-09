@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>Fotogramas Kling</title>
+<style>body{margin:0;background:#222;color:#eee;font:12px sans-serif}#g{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px}canvas{width:100%;display:block;background:#000}div.c{position:relative}span{position:absolute;left:4px;top:2px;background:#000a;padding:0 4px;font-weight:700}</style>
+<div id="info"></div><div id="g"></div>
+<video id="v" muted preload="auto" style="display:none"></video>
+<script>
+const v=document.getElementById('v'),g=document.getElementById('g');
+const P=new URLSearchParams(location.search);const a=+(P.get('a')||0),b=+(P.get('b')||0),n=+(P.get('n')||16);
+fetch('kling_referencia_tres_gestos.mp4').then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b)});
+v.addEventListener('loadedmetadata',async()=>{
+ const fin=b||v.duration;document.getElementById('info').textContent=`dur ${v.duration.toFixed(2)} s · ${v.videoWidth}x${v.videoHeight} · ${a}–${fin.toFixed(2)}`;
+ for(let i=0;i<n;i++){const t=a+(fin-a)*i/(n-1)-(i==n-1?0.05:0);
+  await new Promise(r=>{v.onseeked=r;v.currentTime=t;});
+  const c=document.createElement('canvas');c.width=v.videoWidth/2;c.height=v.videoHeight/2;c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const d=document.createElement('div');d.className='c';d.appendChild(c);const s=document.createElement('span');s.textContent=t.toFixed(2)+' s';d.appendChild(s);g.appendChild(d);}
+ document.title='listo';
+});
+</script>

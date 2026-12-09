@@ -228,6 +228,12 @@ func _viajar(destino: String, mezcla: float, reiniciar: bool) -> void:
 	pb.travel(destino)
 
 
+## 9/12 (cast fase A): cambia la velocidad de la reproducción en curso sin volver a pedirla (el cast point acelera hasta el instante y sigue a su paso).
+func poner_vel_estado(v: float) -> void:
+	vel_estado = v
+	_aplicar_escala()
+
+
 func _aplicar_escala() -> void:
 	if tree_root != null:
 		set("parameters/TS/scale", 0.0 if retenido else vel_estado * vel_global * vel_tiempo)

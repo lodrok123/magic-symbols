@@ -141,6 +141,12 @@ var _mirada: Vector3 = Vector3(0, 0, 1)
 var _empuje: Vector3 = Vector3.ZERO
 var _t_lanzar: float = 0.0
 var _lanzando: bool = false
+## 9/12 (cast fase A): la ventana de cancelación del cierre. Desde que sale el hechizo (`marcar_disparo`, lo llama `Lanzador3D._disparar`) cuenta `_t_desde_disparo`; pasados
+## `CANCELAR_CIERRE_DESDE` s, moverse o lanzar otra página corta el cierre del lanzamiento (salvo un gesto sostenido, el haz). -1 = no hay disparo contando.
+const CANCELAR_CIERRE_DESDE: float = 0.10
+const UMBRAL_ENTRADA_CANCELAR: float = 0.3         ## módulo mínimo del vector de entrada de movimiento para cancelar
+var _t_desde_disparo: float = -1.0
+var _cast_sostenido: bool = false
 var _t_golpe: float = 0.0
 var _t_inv: float = 0.0
 ## 6/11 (Pablo, «El elemental»): ENRAIZADA. Las raíces del elemental de bosque la sujetan `_t_enraizada` s: no anda, no corre, no salta, no rueda y no la empuja nada; SÍ puede lanzar hechizos
@@ -387,11 +393,52 @@ func apuntar_lanzar(elemento: String, _forma: String, ralentizado: float, conjur
 
 ## Sale del modo apuntar (al soltar o al cancelar): vuelve a idle. Si se soltó, lanzar_clip vuelve a poner el clip.
 ## `lanzando` true = se sale del apuntado PARA LANZAR: el libro se queda en la mano (T-CP1: no vuelve al cinto hasta que acabe el lanzamiento).
+## 9/12 (cast fase A): `Lanzador3D._disparar` avisa de que el hechizo acaba de salir: desde aquí cuenta la ventana de cancelación del cierre.
+func marcar_disparo() -> void:
+	if _lanzando:
+		_t_desde_disparo = 0.0
+
+
+## ¿Se puede cortar ahora el cierre del lanzamiento? (disparo hecho, pasada la ventana y no es un gesto sostenido.)
+func puede_cancelar_cast() -> bool:
+	return _lanzando and not _cast_sostenido and _t_desde_disparo >= CANCELAR_CIERRE_DESDE
+
+
+## Termina el lanzamiento en el acto y cierra el libro (movimiento o nueva página). `motivo`: «movimiento» | «pagina».
+func _cancelar_cast(motivo: String) -> void:
+	PlayLog.event("cast_cancelado", {"motivo": motivo, "desde_disparo": snappedf(_t_desde_disparo, 0.01), "t_restante": snappedf(_t_lanzar, 0.01)})
+	_lanzando = false
+	_t_lanzar = 0.0
+	_cerrar_libro_cast()
+
+
+## `Lanzador3D.pulsar_pagina` lo llama cuando una página nueva va a entrar a apuntar: si el lanzamiento anterior ya se puede cortar, se corta (y la pulsación no se pierde: el lanzador sigue).
+## Devuelve true si cortó.
+func pulsacion_lanzar() -> bool:
+	if puede_cancelar_cast():
+		_cancelar_cast("pagina")
+		return true
+	return false
+
+
+## 9/12 (cast fase A): el cierre del libro tras un lanzamiento REAL (fin natural o cancelado; no al cancelar el apuntado sin lanzar): vuelve al cinto, suena el «clac» y sale el polvo de tinta.
+func _cerrar_libro_cast() -> void:
+	_t_desde_disparo = -1.0
+	var pos: Vector3 = global_position + Vector3(0.0, 0.9, 0.0)
+	if lanz != null and lanz.has_method("pos_libro"):
+		pos = lanz.call("pos_libro") as Vector3
+	pj.soltar_lanzar(true)                  # quita las motas, devuelve el libro al cinto y vuelve a idle
+	if is_inside_tree():
+		Sfx.play_en(self, "libro_cierra", pos)
+		TintaConjuro3D.polvo(mundo if mundo != null else self, pos)
+
+
 func terminar_apuntar(lanzando: bool = false) -> void:
 	_conjuro_ual = false                           # al lanzar, `lanzar_clip` recibe el suyo
 	pj.set_velocidad_animacion(1.0)
 	pj.soltar_lanzar(not lanzando)
 	_lanzando = false
+	_t_desde_disparo = -1.0
 
 
 func mirar_hacia(dir: Vector3) -> void:
@@ -412,6 +459,8 @@ func mirada() -> Vector3:
 func lanzar_clip(elemento: String, forma: String, punto: String = "", sostener: float = -1.0, conjuro_ual: bool = false) -> void:
 	pj.mirar(_mirada, 1.0)
 	_conjuro_ual = false
+	_t_desde_disparo = -1.0
+	_cast_sostenido = sostener >= 0.0          # 9/12: un haz (gesto sostenido) no se cancela
 	if conjuro_ual and pj.tiene_conjuro_ual():
 		# 25/11 (flecha + fuego): soltar y salir del conjuro UAL; vuelve a idle al acabar (soltar_lanzar), como los casts de siempre.
 		_t_lanzar = clampf(pj.lanzar_conjuro(elemento), 0.4, 2.5)
@@ -988,9 +1037,11 @@ func _process(delta: float) -> void:
 		position = pj.position              # lo han movido desde fuera (ir_a)
 		vy = 0.0
 	_t_lanzar = maxf(0.0, _t_lanzar - delta)
+	if _lanzando and _t_desde_disparo >= 0.0:
+		_t_desde_disparo += delta
 	if _lanzando and _t_lanzar <= 0.0:
 		_lanzando = false
-		pj.soltar_lanzar()                  # quita las motas y vuelve a idle
+		_cerrar_libro_cast()                # quita las motas, cierra el libro (clac + polvo de tinta) y vuelve a idle
 	_t_golpe = maxf(0.0, _t_golpe - delta)
 	_t_inv = maxf(0.0, _t_inv - delta)
 	_t_enraizada = maxf(0.0, _t_enraizada - delta)
@@ -1062,6 +1113,8 @@ func _process(delta: float) -> void:
 			entrada.y -= 1.0
 		if Input.is_action_pressed("mover_atras"):
 			entrada.y += 1.0
+	if puede_cancelar_cast() and entrada.length() >= UMBRAL_ENTRADA_CANCELAR:
+		_cancelar_cast("movimiento")        # 9/12: moverse corta el cierre del libro (la misma entrada que la mueve)
 	var correr: bool = libre and not apuntando_rapido and not lleva_carga() and Input.is_action_pressed("correr")     # A1: apuntando de pie-andando no se corre ni se salta
 	var salto: bool = libre and not apuntando_rapido and not lleva_carga() and salto_activo and _t_enraizada <= 0.0 and Input.is_action_pressed("saltar")
 	# Las teclas son de PANTALLA: W = «hacia arriba» como la ve el jugador, sea cual sea el giro de la cámara (Q/E, de 90° en 90°).
