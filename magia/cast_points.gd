@@ -26,11 +26,18 @@ extends RefCounted
 ##   velocidad     del clip (1 = original). 1,6 es la VEL_CAST de siempre; CollectObject va al ×2,5 (dura 6 s).
 ##   clip_una_mano ROL de un clip a UNA mano con la otra sujetando el libro (CastOneHandFront/Up/Ground, del Pipeline). Con la fuente «una mano»
 ##                 (`usar_una_mano`) se usa ese clip y el modificador del brazo se apaga. Vacío = no hay.
+##   mezcla        9/12: s REALES del fundido desde la pose anterior al clip de esta variación (opcional; sin él, `Pj3D.MEZCLA_CLIPS` = 0,15). El Empuje de Blender pide 0,10 (medido: 0,05 hace saltar los brazos 60° en 1,5 fotogramas; 0,15 deja la anticipación al 89 %).
 ## Todo es `static var` para que el laboratorio lo toque en vivo; nada se guarda solo: G del lab escribe user://cast_points.json y P imprime esta tabla.
 
 ## Qué variación usa cada nombre derivado.
 ## 19/11: «haz» no es un nombre derivado (un haz se deriva como «x_mano»): es la entrada que mira el lanzador cuando el hechizo ES un haz. Sin ella, un haz usa la de su nombre.
 static var POR_NOMBRE: Dictionary = {"x_mano": "x_mano", "alto": "alto_cielo", "abajo": "abajo_golpe", "haz": "x_haz"}
+
+## 9/12 (piloto Empuje Blender): true = la variación x_mano usa el clip Empuje hecho en Blender (herramientas/blender/clip_empuje_piloto.py) en vez de MageSoellCast003; false = como antes.
+## El clip trae el brazo del libro (izquierda) y lanza con la derecha; 21 fotogramas, el disparo (SOLTAR) en f8 = 0,40 del clip.
+static var EMPUJE_BLENDER: bool = true
+## 9/12: `static var` (no const) para que las pruebas y capturas puedan cambiar `mezcla`.
+static var EMPUJE_BLENDER_DATOS: Dictionary = {"clip": "cast_empuje_blender", "inicio": 0.0, "fin": 1.0, "instante": 0.40, "mano_libro": "izquierda", "velocidad": 1.4, "sin_brazo": true, "mezcla": 0.10}
 
 ## Las seis variaciones de partida (LAB_CASTPOINT §2.2).
 static var VARIACIONES: Dictionary = {
@@ -91,6 +98,22 @@ static func de(nombre_derivado: String, elemento: String = "") -> Dictionary:
 	return d
 
 
+## Los datos de la variación SIN el clip de Blender (para un modelo que no lo trae: `Pj3D._lanzar_punto`).
+static func datos_originales(id: String) -> Dictionary:
+	var antes: bool = EMPUJE_BLENDER
+	EMPUJE_BLENDER = false
+	var d: Dictionary = datos(id)
+	EMPUJE_BLENDER = antes
+	return d
+
+
+## El rol de clip de unos datos ya leídos (como `rol_clip`, pero sin volver a la tabla).
+static func rol_clip_de(d: Dictionary) -> String:
+	if usar_una_mano and String(d.get("clip_una_mano", "")) != "":
+		return String(d["clip_una_mano"])
+	return String(d["clip"])
+
+
 static func existe(id: String) -> bool:
 	return VARIACIONES.has(id)
 
@@ -100,6 +123,8 @@ static func datos(id: String) -> Dictionary:
 	if not VARIACIONES.has(id):
 		return {}
 	var d: Dictionary = (VARIACIONES[id] as Dictionary).duplicate(true)
+	if EMPUJE_BLENDER and id == "x_mano":
+		d.merge(EMPUJE_BLENDER_DATOS, true)
 	d["id"] = id
 	d["sostener"] = float(d.get("sostener", 0.0))
 	d["t_disparo"] = float(d.get("t_disparo", 0.0))

@@ -8161,3 +8161,18 @@ Pablo (chat): «las briznas son muy oscuras y hacen mucho contraste, prueba a ac
 - Capturas rehechas: el fogonazo desaparece y la flecha de fuego lleva el peso.
 - Pruebas: `prueba_conjuro_vfx` y `prueba_cast_fase_a` dan 0 fallos.
 - `prueba_fases_fuego` (3) y `prueba_carga_impacto_toy` (3, con un SCRIPT ERROR en `_escala`) fallan IGUAL con el código de HEAD: comprobado apartando los 9 archivos con `git stash`.
+
+## 9/12/2026 · Juego · Cast de la jugadora, fase B: libro abierto y piloto de clip en Blender
+- Libro animable a partir del `grimorio_2`. Prueba en `docs/capturas/libro_apertura_2026-12-09/`, con los scripts.
+  - Se parte limpio. Cerrado es idéntico al original.
+  - Las páginas se parten en dos mitades, una con cada tapa.
+  - Falta: un eje común en el lomo (abierto del todo, los dos pliegos no quedan en el mismo plano), quitar la correa cuando está abierto, textura de pergamino en las páginas y el escalón del corte (solo se ve en primer plano).
+- Piloto del clip de Empuje hecho en Blender. Script `herramientas/blender/clip_empuje_piloto.py`, con las poses en `CLAVES`. Salida `arte/animaciones/jugadora_empuje_blender.glb`. Interruptor `CastPoints.EMPUJE_BLENDER` (activo).
+  - Pasada 1: poses tímidas.
+  - Pasada 2: brazo estirado, palma al objetivo y contrapeso con el libro.
+  - Pasada 3: zancada. Pie delantero +32 cm, trasero −13 cm, rodilla de atrás a 165°, cadera +23 cm. Los pies no resbalan (0,01 cm).
+  - En el juego el paso mide un 61 % del de Blender: es la escala del modelo (1,606 → 0,98 u), no una atenuación.
+  - Mezcla de entrada: el campo nuevo `mezcla` por variación vale 0,10 en Empuje. Con 0,15 el enrosque del f3 llegaba al 89 %. Con 0,05 los brazos saltan al entrar (61°), porque el f0 del clip es la pose con el libro y no el idle.
+  - Disparo a 0,25 s. Pruebas `prueba_cast_fase_a`, `prueba_cast_points` y `prueba_estados_anim`: 0 fallos.
+  - Sin commit.
+- Pendiente: Pablo tiene que borrar a mano la carpeta suelta `C:\output\clip_empuje_piloto\`.

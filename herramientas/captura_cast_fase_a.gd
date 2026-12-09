@@ -8,9 +8,13 @@ extends "res://herramientas/escenario_base.gd"
 ## Salida: docs/capturas/cast_fase_a_2026-12-09/<variacion>_<momento>_<camara>.png y hoja.png (hoja de contactos etiquetada).
 
 const DESDE := Vector2i(6, 24)
-const SALIDA: String = "res://docs/capturas/cast_fase_a_2026-12-09/"
+## 9/12 (piloto Empuje Blender), argumentos tras «--» (todos opcionales): `variacion=x_mano` solo esa fila · `salida=res://ruta/` · `prefijo=nuevo` (nombre de los PNG: <prefijo>_<momento>_<camara>.png, y sin hoja)
+##   · `empuje=1|0` (CastPoints.EMPUJE_BLENDER) · `mezcla=0.05` (fundido de entrada del clip, s reales). Sin ellos, todo como antes.
+var SALIDA: String = "res://docs/capturas/cast_fase_a_2026-12-09/"
+var _prefijo: String = ""
 const POSICIONES: Dictionary = {"x_mano": ["linea_x"], "alto": ["altura"], "abajo": ["barrera", "linea_x", "linea_x", "linea_x"]}
-const MOMENTOS: Array = ["1_apuntando", "2_voluta", "2b_tras_llegar", "3_antes_disparo", "4_disparo", "5_cierre"]
+## 9/12: «3a_coil» = el clip va por el 15 % (f3 del Empuje de Blender: la anticipación), antes de «3_antes_disparo».
+const MOMENTOS: Array = ["1_apuntando", "2_voluta", "2b_tras_llegar", "3_antes_disparo", "4_disparo", "5_cierre", "3a_coil"]
 ## variación → [nombre derivado, altura a la que mira el plano cercano (u sobre los pies)]
 const VARIACIONES: Array = [["x_mano", "x_mano", 1.2], ["alto_cielo", "alto", 1.5], ["abajo_golpe", "abajo", 0.95]]
 
@@ -88,6 +92,18 @@ func _px(cam: Camera3D, p: Vector3, largo: float) -> float:
 
 
 func _escenario() -> void:
+	var solo: String = ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("variacion="):
+			solo = a.get_slice("=", 1)
+		elif a.begins_with("salida="):
+			SALIDA = a.get_slice("=", 1)
+		elif a.begins_with("prefijo="):
+			_prefijo = a.get_slice("=", 1)
+		elif a.begins_with("mezcla="):
+			CastPoints.EMPUJE_BLENDER_DATOS["mezcla"] = float(a.get_slice("=", 1))
+		elif a.begins_with("empuje="):
+			CastPoints.EMPUJE_BLENDER = a.get_slice("=", 1) == "1"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(SALIDA))
 	Flags.nuevo()
 	Estado.nuevo()
@@ -124,6 +140,8 @@ func _escenario() -> void:
 	for v in VARIACIONES:
 		var id: String = String(v[0])
 		var nombre: String = String(v[1])
+		if solo != "" and id != solo:
+			continue
 		_mira_y = float(v[2])
 		CastPoints.POR_NOMBRE[nombre] = id
 		await _reposo()
@@ -144,7 +162,7 @@ func _escenario() -> void:
 		var instante: float = float(CastPoints.datos(id)["instante"])
 		fases.clear()
 		lanzador.lanzar_ahora(dat, jugador.position, Vector3.RIGHT, true)
-		var hecho: Array = [false, false, false, false, false]
+		var hecho: Array = [false, false, false, false, false, false]
 		frames_hilo = 0
 		_llegada = -1.0
 		var t_cierre: float = -1.0
@@ -162,6 +180,9 @@ func _escenario() -> void:
 			elif not hecho[1] and _llegada >= 0.0 and t - _llegada >= 0.10:
 				hecho[1] = true
 				await _foto(id, MOMENTOS[2])
+			elif not hecho[5] and fases.has("forma") and not fases.has("disparo") and float(lanzador.jugador.call("fraccion_cast")) >= instante - 0.25:
+				hecho[5] = true
+				await _foto(id, MOMENTOS[6])
 			elif not hecho[2] and fases.has("forma") and not fases.has("disparo") and float(lanzador.jugador.call("fraccion_cast")) >= instante - 0.12:
 				hecho[2] = true
 				await _foto(id, MOMENTOS[3])
@@ -174,7 +195,7 @@ func _escenario() -> void:
 				hecho[4] = true
 				await _foto(id, MOMENTOS[5])
 		print("HILO %s: visible %d fotogramas a 30 fps (%.2f s)" % [id, frames_hilo, frames_hilo / 30.0])
-		_ok("%s: momentos capturados %s" % [id, str(hecho)], hecho[0] and hecho[1] and hecho[2] and hecho[3] and hecho[4])
+		_ok("%s: momentos capturados %s" % [id, str(hecho)], hecho[0] and hecho[1] and hecho[2] and hecho[3] and hecho[4] and hecho[5])
 		await _reposo()
 		# El hechizo anterior (p. ej. la columna de fuego de «altura», que dura segundos) se quedaría en la escena y taparía a la jugadora en la variación siguiente.
 		await avanzar_s(9.0)
@@ -182,8 +203,10 @@ func _escenario() -> void:
 	CastPoints.desde_diccionario(guardado)
 	CastPoints.POR_NOMBRE = (guardado["por_nombre"] as Dictionary).duplicate()
 	for k in fotos:
-		(fotos[k] as Image).save_png(ProjectSettings.globalize_path(SALIDA + "%s.png" % k))
-	await _hoja()
+		var nombre_png: String = String(k) if _prefijo == "" else "%s_%s" % [_prefijo, String(k).trim_prefix(solo + "_")]
+		(fotos[k] as Image).save_png(ProjectSettings.globalize_path(SALIDA + "%s.png" % nombre_png))
+	if _prefijo == "":
+		await _hoja()
 	print("CAPTURAS EN ", ProjectSettings.globalize_path(SALIDA))
 
 

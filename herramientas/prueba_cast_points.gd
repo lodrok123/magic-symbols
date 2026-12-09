@@ -26,6 +26,9 @@ func _escenario() -> void:
 	if pj == null or pj._ap == null:
 		return
 	var guardado: Dictionary = CastPoints.a_diccionario()
+	# 9/12: piloto Empuje Blender: A–H miden la variación x_mano ORIGINAL (MageSoellCast003, libro en la derecha); el clip de Blender se mide en la sección I.
+	var empuje_blender0: bool = CastPoints.EMPUJE_BLENDER
+	CastPoints.EMPUJE_BLENDER = false
 
 	# --- A · los datos ---
 	_ok("A hay seis variaciones en el orden del lab, más la del haz (19/11)", CastPoints.ORDEN.size() == 6 and CastPoints.VARIACIONES.size() == 7 and CastPoints.existe(CastPoints.HAZ) and CastPoints.variacion_de("haz") == CastPoints.HAZ)
@@ -305,6 +308,17 @@ func _escenario() -> void:
 	var t_rayo: float = await _tiempo_hasta_instante("lightning")
 	var t_tierra: float = await _tiempo_hasta_instante("earth")
 	_ok("H rayo ×0,6 y tierra ×1,3 del tiempo del fuego", absf(t_rayo / t_fuego - 0.6) < 0.01 and absf(t_tierra / t_fuego - 1.3) < 0.01, "fuego %.3f · rayo %.3f · tierra %.3f" % [t_fuego, t_rayo, t_tierra])
+	# --- I · piloto Empuje Blender (9/12): x_mano con el clip hecho en Blender ---
+	CastPoints.EMPUJE_BLENDER = true
+	var di: Dictionary = CastPoints.datos("x_mano")
+	_ok("I x_mano con EMPUJE_BLENDER: clip cast_empuje_blender, libro en la izquierda, instante f8 (0,40)", String(di["clip"]) == "cast_empuje_blender" and CastPoints.mano_libro("x_mano") == "izquierda" and is_equal_approx(float(di["instante"]), 0.40), str(di))
+	var clip_i: String = pj._buscar_clip("cast_empuje_blender")
+	_ok("I el GLB trae el clip Blender_Empuje (21 fotogramas)", clip_i != "" and absf(pj._ap.get_animation(clip_i).length - 20.0 / 30.0) < 0.01, clip_i)
+	_ok("I el resto de variaciones no cambia (x_empuje sigue con cast_empuje)", String(CastPoints.datos("x_empuje")["clip"]) == "cast_empuje")
+	# (el disparo en el instante con el clip de Blender lo mide prueba_cast_fase_a: soltar → disparo 0,25 s)
+	CastPoints.EMPUJE_BLENDER = false
+	_ok("I con EMPUJE_BLENDER = false vuelve MageSoellCast003 con el libro en la derecha", String(CastPoints.datos("x_mano")["clip"]) == "cast_proyectil" and CastPoints.mano_libro("x_mano") == "derecha")
+	CastPoints.EMPUJE_BLENDER = empuje_blender0
 	CastPoints.desde_diccionario(guardado)
 
 

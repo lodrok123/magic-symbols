@@ -21,6 +21,7 @@ const SINONIMOS: Dictionary = {
 	"cast_muro": ["magesoellcast002"],
 	# T-CP1 (18/10): el empuje a dos manos (variación x_empuje) y los tres clips a UNA mano del Pipeline (diario 150; están en woodland_wanderer_suave.glb).
 	"cast_empuje": ["magesoellcast001"],
+	"cast_empuje_blender": ["blender_empuje"],      # 9/12 piloto Empuje Blender (ClipsFamilia.FUENTE_EMPUJE_BLENDER)
 	"cast_mano_frente": ["castonehandfront"],
 	"cast_mano_alto": ["castonehandup"],
 	"cast_mano_suelo": ["castonehandground"],
@@ -1021,10 +1022,18 @@ func _lanzar_punto(id: String, elemento: String, sostener: float = -1.0) -> floa
 	if clip == "" and rol != String(d["clip"]):
 		rol = String(d["clip"])                 # la variación pide un clip a una mano y este GLB no lo trae: el original
 		clip = _buscar_clip(rol)
+	# 9/12 (piloto Empuje Blender): un modelo sin el clip del Empuje de Blender (los que no son la jugadora) lanza x_mano con el original.
+	if clip == "" and bool(d.get("sin_brazo", false)):
+		var sostener_d: float = float(d["sostener"])
+		d = CastPoints.datos_originales(id)
+		d["sostener"] = sostener_d
+		rol = CastPoints.rol_clip_de(d)
+		clip = _buscar_clip(rol)
 	if clip == "" or _arbol == null or _arbol.motivo_prohibida(_arbol.estado, "lanzar_" + id) != "":
 		return 0.0
 	var largo: float = _ap.get_animation(clip).length
-	var rec: Vector2 = CastPoints.recorte(id)
+	var ini_d: float = clampf(float(d["inicio"]), 0.0, 0.98)
+	var rec: Vector2 = Vector2(ini_d, clampf(float(d["fin"]), ini_d + 0.02, 1.0))
 	var vel: float = float(d["velocidad"]) / maxf(CastPoints.escala_tiempo(elemento), 0.05)
 	var a: float = rec.x * largo
 	var b: float = rec.y * largo
@@ -1035,17 +1044,17 @@ func _lanzar_punto(id: String, elemento: String, sostener: float = -1.0) -> floa
 	if t_disparo > 0.0 and t_inst > a:
 		vel_antes = (t_inst - a) / maxf(t_disparo * CastPoints.escala_tiempo(elemento), 0.02)
 	var una_mano: bool = CastPoints.es_una_mano(id) and rol == String(d["clip_una_mano"])
-	var lado: String = CastPoints.mano_libro(id) if not una_mano else "izquierda"
+	var lado: String = String(d.get("mano_libro", "izquierda")) if not una_mano else "izquierda"
 	# El libro en la mano que corresponde (si ya estaba en la otra, pasa a esta).
 	# 9/12 (cast fase A): el libro está ABIERTO hasta que se cierra al acabar (`Jugador3D._cerrar_libro_cast`): estado «en_mano_abierto».
 	libro_en_manos(true, 0.3, lado, false)
 	# El brazo del libro quieto (solo con el clip original: el de una mano ya trae el brazo del libro en su sitio, salvo en los esqueletos con pose a mano, POSE_LIBRO_BRAZO:
 	# allí el clip a una mano viene traducido de otro reposo y deja la palma de lado, y el modificador sigue puesto).
 	_brazo_libro_lado(lado)
-	_brazo_libro_peso(CastPoints.peso_brazo if CastPoints.brazo_activo and (not una_mano or POSE_LIBRO_BRAZO.has(self.id)) else 0.0)   # (`id` es el del punto de cast: el del personaje, con self)
+	_brazo_libro_peso(CastPoints.peso_brazo if CastPoints.brazo_activo and not bool(d.get("sin_brazo", false)) and (not una_mano or POSE_LIBRO_BRAZO.has(self.id)) else 0.0)   # 9/12: el clip del Empuje de Blender trae el brazo del libro   # (`id` es el del punto de cast: el del personaje, con self)
 	# El clip recortado [a, b] es un estado propio del árbol (sin bucle: al llegar a `b` se queda en ese fotograma).
 	_arbol.vel_global = 1.0
-	_arbol.pedir("lanzar_" + id, clip, {"desde": a, "hasta": b, "bucle": Animation.LOOP_NONE, "vel": vel_antes, "mezcla": MEZCLA_CLIPS})
+	_arbol.pedir("lanzar_" + id, clip, {"desde": a, "hasta": b, "bucle": Animation.LOOP_NONE, "vel": vel_antes, "mezcla": float(d.get("mezcla", MEZCLA_CLIPS))})   # 9/12: `mezcla` opcional por variación (el Empuje de Blender: 0,05)
 	animacion_actual = rol
 	_cp = {"id": id, "clip": clip, "len": largo, "a": a, "b": b, "t_inst": t_inst, "vel": vel_antes, "vel_despues": vel, "sostener": float(d["sostener"]), "hold": 0.0,
 		"paso": false, "fin": false, "lado": lado, "una_mano": una_mano}
