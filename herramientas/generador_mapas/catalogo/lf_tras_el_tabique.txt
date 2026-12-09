@@ -1,0 +1,28 @@
+; catalogo lf_tras_el_tabique
+; titulo 14 Tras el tabique
+; tipo salida
+; necesita fuego+linea+perforar
+; validacion pendiente
+; pide fuego, línea (haz) y perforar
+; activa luces.todos
+; resuelto luces.todos
+; prueba solucion A: golpe fuego br con linea_x+linea_x+perforar desde 3:6 | espera br encendido | max 4
+; prueba nada_haz: golpe fuego br con linea_x+linea_x desde 3:6 | nunca br encendido | durante 4
+; prueba nada_reja: golpe fuego br con linea_x+linea_x+perforar desde 0:3 | nunca br encendido | durante 4
+; prueba nada_reja2: golpe fuego 3:3 con linea_x+linea_x+perforar desde 0:3 | nunca br encendido | durante 4
+; prueba nada_flecha: golpe fuego br con flecha+perforar desde 3:6 | nunca br encendido | durante 4
+;  Lámina 5 de fuego del bosque (Pablo, 7/12). Un brasero metido en un nicho de piedra. Por delante, un tabique de una casilla y, entre el tabique y el brasero,
+;  una casilla libre (perforar cuenta el brasero como muro: pegado al tabique, el haz lo atraviesa sin prenderlo). Por el lado, una reja que no se abre: deja ver la
+;  llama, pero ni la flecha ni el haz pasan. Solo el HAZ de fuego (línea) con PERFORAR, desde delante, cruza el tabique y lo prende. Encendido, abre la salida.
+.......
+..###..
+..#T#..
+.R..#..
+..###..
+.......
+.......
+.......
+; pieza br brasero 3 2 $MODELO
+; pieza rj puerta 1 3 modelo=reja
+; pieza luces contador 6 7 de=3,2 modelo=totem
+; puzle abre cuando=br.encendido hace=rj.abrir

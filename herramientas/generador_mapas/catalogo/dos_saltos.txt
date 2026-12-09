@@ -3,7 +3,7 @@
 ; tipo combate
 ; bioma bosque
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion rechazado
 ; dificultad 3
 ; pide ponerse detrás de lo sólido (o de un seto) para que el salto se estrelle; fuego a los setos si estorban
 ; resuelto vg.todos_derrotados

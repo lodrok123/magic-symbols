@@ -1,0 +1,476 @@
+{
+  "tanda": "Puzles ya montados (catálogo del generador)",
+  "actualizado": "2026-12-08 20:53:18",
+  "puzles": {
+    "cb_fuego_y_agua": {
+      "decision": "aceptado",
+      "comentario": "6/12 Pablo: aceptado. Repensar la pila para que sea un dispositivo o mecanismo que se lea que se activa con agua.",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "balanza_rocas": {
+      "decision": "cambiar",
+      "comentario": "26/11: revisa la hitbox de cuando empieza a empujar la roca pequeña; por lo demás bien (corregido, falta volver a jugarlo)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "presa_barril": {
+      "decision": "cambiar",
+      "comentario": "26/11: el sonido no es agua fluyendo; un estanque vacío que llene el otro; las rocas de la explosión deben desaparecer (corregido, falta volver a jugarlo)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "lf_eje_resina": {
+      "decision": "aceptado",
+      "comentario": "8/12 Pablo: «1 aceptado» (sala 1 de PtFuegoBosque2).",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "cristal_receptor": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "muro_fuego_raices": {
+      "decision": "cambiar",
+      "comentario": "No puedo pasar el puzzle",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "haz_fila_braseros": {
+      "decision": "cambiar",
+      "comentario": "la fila no funciona. No es lo sufcente larga.",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "cb_reja_que_se_seca": {
+      "decision": "aceptado",
+      "comentario": "6/12 Pablo (tanda 2): aceptado.",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "lm_puente_moldeado": {
+      "decision": "aceptado",
+      "comentario": "8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "lm_escalones_tierra": {
+      "decision": "aceptado",
+      "comentario": "8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "lm_escudo_en_marcha": {
+      "decision": "aceptado",
+      "comentario": "8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "braseros_premio": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "buscar_farol_movil": {
+      "decision": "aceptado",
+      "comentario": "Probado y aceptado (dicho a Claude el 28/11).",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "braseros_puerta": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "rele_braseros": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "barril_muro": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "contrafuego": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "pista_dos_piedras": {
+      "decision": "aceptado",
+      "comentario": "Aceptado en playtest (dicho a Claude el 28/11).",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "escudo_flechas": {
+      "decision": "aceptado",
+      "comentario": "8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "vagoneta_pista": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "vagoneta_boton": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "vagoneta_aguja": {
+      "decision": "aceptado",
+      "comentario": "La vagoneta sale demasiado rápido: a la velocidad del empuje / Cambiar la aguja con E, no con un hechizo a la palanca / Palanca con un asset del pack",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "cb_brasa_placa_pinchos": {
+      "decision": "aceptado",
+      "comentario": "6/12 Pablo (tanda 2): aceptado.",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "cb_contrapeso_mazo": {
+      "decision": "aceptado",
+      "comentario": "6/12 Pablo (tanda 2): aceptado.",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "cb_eco_brasero_prensa": {
+      "decision": "aceptado",
+      "comentario": "6/12 Pablo (tanda 2): aceptado.",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "lm_dos_placas_tierra": {
+      "decision": "rechazado",
+      "comentario": "8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "lm_mural_oculto": {
+      "decision": "rechazado",
+      "comentario": "8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "lm_veta_interrumpida": {
+      "decision": "rechazado",
+      "comentario": "8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)",
+      "fecha": "",
+      "origen": "catálogo"
+    },
+    "dos_riegos": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:14:21"
+    },
+    "lava_roca_peso": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:16:38"
+    },
+    "puente_raices": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:22:05"
+    },
+    "dragon_seto_cofre": {
+      "decision": "rechazado",
+      "comentario": "No creo que sea bueno impedir recompensas.",
+      "fecha": "2026-12-08 17:25:00"
+    },
+    "puente_aliviadero": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:28:39"
+    },
+    "cofre_balsa": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:29:01"
+    },
+    "riega_pulsador": {
+      "decision": "aceptado",
+      "comentario": "Vale pero importante que la placa se entienda como \"necesito que eches agua\"",
+      "fecha": "2026-12-08 17:29:53"
+    },
+    "rio_lava": {
+      "decision": "aceptado",
+      "comentario": "Vale, tambien podemos aceptar tierra como solución si pones un suelo.",
+      "fecha": "2026-12-08 17:30:31"
+    },
+    "puente_cuerda": {
+      "decision": "aceptado",
+      "comentario": "Lo importante aqui es la ejecución de los assets aceptado el concepto.",
+      "fecha": "2026-12-08 17:31:18"
+    },
+    "escondite_muro": {
+      "decision": "aceptado",
+      "comentario": "Este concepto puede ser usado mucho para esconder cosas.",
+      "fecha": "2026-12-08 17:31:56"
+    },
+    "hielo_pista": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:32:28"
+    },
+    "arena_reactiva": {
+      "decision": "aceptado",
+      "comentario": "Falta probarlo.",
+      "fecha": "2026-12-08 17:37:37"
+    },
+    "emboscada_goblins": {
+      "decision": "aceptado",
+      "comentario": "Depende del bioma puedes cerrar con enredaderas o en una ruinas puede ser una verja.",
+      "fecha": "2026-12-08 17:41:18"
+    },
+    "limos_entre_columnas": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:41:32"
+    },
+    "arqueros_a_cubierto": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:48:31"
+    },
+    "guardia_del_cofre": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 17:48:42"
+    },
+    "ruinas_trampa_viva": {
+      "decision": "cambiar",
+      "comentario": "Daria un sentido mas estrategido al dragon. Ponerlo en un lugar central de la sala para que la jugadora pueda aprovecharse del escenario.",
+      "fecha": "2026-12-08 17:54:00"
+    },
+    "mojados_y_debiles": {
+      "decision": "aceptado",
+      "comentario": "Es importante el tamaño de la sala para poder ver si seria visible todo desde una posición inicial. Si confirmas ese detalle aceptado.",
+      "fecha": "2026-12-08 17:56:42"
+    },
+    "carga_y_tirador": {
+      "decision": "cambiar",
+      "comentario": "Los guerreros tienen que ser una amenaza inmediata y el arquero una amenaza incipiente. Da opciones de echar resina (una tinaja de resina) para controlar o barriles para que haya formas de destruirlo.",
+      "fecha": "2026-12-08 18:01:00"
+    },
+    "escudos_en_la_hierba": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:01:07"
+    },
+    "coraza_en_el_charco": {
+      "decision": "aceptado",
+      "comentario": "Ok pero habria que quedar una textura que se entienda bien.",
+      "fecha": "2026-12-08 18:01:46"
+    },
+    "verraco_entre_columnas": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:01:54"
+    },
+    "brasa_y_agua": {
+      "decision": "aceptado",
+      "comentario": "Limo de fuego directamente.",
+      "fecha": "2026-12-08 18:12:51"
+    },
+    "devuelve_la_flecha": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:13:35"
+    },
+    "manada_al_salto": {
+      "decision": "aceptado",
+      "comentario": "Esto solo funciona si el muro de agua/fuego no detiene que el animal salte.",
+      "fecha": "2026-12-08 18:14:39"
+    },
+    "rojo_y_morado": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:14:50"
+    },
+    "no_solo_cubrirse": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:15:07"
+    },
+    "dos_saltos": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:15:25"
+    },
+    "piedra_premio": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:16:38"
+    },
+    "piedra_pista": {
+      "decision": "rechazado",
+      "comentario": "Muy parecido.",
+      "fecha": "2026-12-08 18:23:14"
+    },
+    "agua_en_tinajas": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:25:35"
+    },
+    "jarra_de_resina": {
+      "decision": "rechazado",
+      "comentario": "Hay muchos con goblin ya\nTendriamos que mezclar.",
+      "fecha": "2026-12-08 18:26:07"
+    },
+    "humo_y_baba": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:52:07"
+    },
+    "pared_hueca_nicho": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 18:52:11"
+    }
+  },
+  "puzles_juego": {
+    "cb_fuego_y_agua": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:19:19"
+    },
+    "dos_riegos": {
+      "decision": "cambiar",
+      "comentario": "Cambiar el asset no se entiende que haya que hacer un haz de agua ahi",
+      "fecha": "2026-12-08 20:19:56"
+    },
+    "lava_roca_peso": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:21:07"
+    },
+    "puente_raices": {
+      "decision": "aceptado",
+      "comentario": "Revisar asset (las raices no me convencen) y habria que crear algun tipo de semilla para que se intuya \"aqui crece algosi le hecho agua).",
+      "fecha": "2026-12-08 20:22:08"
+    },
+    "dragon_seto_cofre": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:22:38"
+    },
+    "puente_aliviadero": {
+      "decision": "cambiar",
+      "comentario": "En concepto funciona pero no es legible tendria que poderse leer si hago estocurrira esto. Aqui parece que surgira un puente de la nada.",
+      "fecha": "2026-12-08 20:23:41"
+    },
+    "cofre_balsa": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:23:49"
+    },
+    "riega_pulsador": {
+      "decision": "cambiar",
+      "comentario": "Ver asset yo ahi no veo lo que dices..",
+      "fecha": "2026-12-08 20:24:28"
+    },
+    "rio_lava": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:24:37"
+    },
+    "puente_cuerda": {
+      "decision": "cambiar",
+      "comentario": "No usaria un puente asi, no es logico. Puedes poner un tronco con raices que lo bloquean.",
+      "fecha": "2026-12-08 20:25:25"
+    },
+    "escondite_muro": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:29:10"
+    },
+    "hielo_pista": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:30:35"
+    },
+    "balanza_rocas": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:31:03"
+    },
+    "presa_barril": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:31:39"
+    },
+    "ruinas_trampa_viva": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:32:01"
+    },
+    "emboscada_goblins": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:32:39"
+    },
+    "limos_entre_columnas": {
+      "decision": "cambiar",
+      "comentario": "Revisa la sala y que  sea resolvible. Pero el combate es bueno.",
+      "fecha": "2026-12-08 20:40:41"
+    },
+    "arqueros_a_cubierto": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:40:51"
+    },
+    "guardia_del_cofre": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:45:46"
+    },
+    "mojados_y_debiles": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:46:35"
+    },
+    "carga_y_tirador": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:51:43"
+    },
+    "escudos_en_la_hierba": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:51:50"
+    },
+    "verraco_entre_columnas": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:51:54"
+    },
+    "brasa_y_agua": {
+      "decision": "aceptado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:52:00"
+    },
+    "manada_al_salto": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:53:10"
+    },
+    "devuelve_la_flecha": {
+      "decision": "rechazado",
+      "comentario": "",
+      "fecha": "2026-12-08 20:53:18"
+    }
+  }
+}

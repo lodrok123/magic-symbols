@@ -27,6 +27,7 @@ extends Node
 ##              con aviso y, si todas se tapan, sale por el `bajio` y queda varada: con la runa encendida recibe daño de todo. No muere: a vida 0 se calma. Señales `calmada`, `emerge`, `chorro`, `varada`
 ##   pulsador   modo=magia|agua|presencia (magia)  rearme=<s> (0)  modelo=cueva          Pulsador3D: botón, pulsador de agua o placa (modelo=cueva: la placa de piedra de la Cueva)
 ##              26/11 `pista=tierra+barrera`: escribe bajo su rótulo el hechizo que pide (sellos y glifos del libro unidos con «+»)
+##              8/12 `pisada=si` (placa de presencia): solo la PISADA la pulsa; la tierra encima (escalón, tramo, bloque) y lo que pesa NO. Evita dejar un escalón en la placa para sujetar una reja
 ##   compuerta  abierta (no)  abre_con=fuego|agua|hielo|rayo|explosion  cierra_con=…  estrecha (si)  vertical (sola)  caudal=<u³/s>  tarda=<s>   Compuerta3D
 ##                                                                                   `vertical` es solo el DIBUJO de la losa (si no se da, se orienta sola); el agua pasa por los lados de la casilla que dan a cauce/agua.
 ##                                                                                   `caudal` o `tarda` (26/11): al abrirse se abre ENTERA y el agua que sale de su casilla se limita a ese caudal, o al volumen del lado
@@ -39,6 +40,8 @@ extends Node
 ##   nexo                                                                            NexoRayo3D (pila que conduce mojada)
 ##   puerta     modelo=llave (losa)                                                  losa que bloquea su casilla hasta abrirse (PuertaPuzle). `modelo=llave`: el marco
 ##                                                                                   de piedra y la hoja con herrajes (arte/piezas/puerta_llave_*), girados con la pared
+##              8/12 `atasca=si`: al cerrarse, si hay TIERRA en su casilla (escalón, tramo de tierra + suelo + flecha, bloque, roca) NO acaba de cerrar: asoma `ALTO_ATASCO` u y se queda encajada en la cuña,
+##              con la casilla libre, hasta que la tierra caduca (entonces cierra; no sobre alguien). Condición `atascada`; señales `atascada` / `desatascada`. `abrir` la suelta
 ##   emisor                                                                          EmisorRayo3D: la fuente eléctrica (letra «e»)
 ##   cuenca     celdas=<lista> (la propia x,y)  nivel=<u> (no llena)  fijo=<u>|si  bordes (no)   abre casillas c o canal al agua; `nivel` las llena a esa
 ##                                                                                   profundidad; `fijo=<u>` mantiene ese nivel (un desagüe);
@@ -73,7 +76,7 @@ extends Node
 ##              24/11: se ve como el TÓTEM de piedra del pack Lost Cave con un símbolo por reactivo, que se enciende en naranja al arder (sin el pack, o con
 ##              `modelo=placa`, la placa con gemas y el rótulo «ENCENDIDAS n/m» de antes)
 ##   cuerda     sostiene=<id>                                                        Cuerda3D: arde 1 s y se rompe; lo que sostiene (una compuerta o un puente) cae
-##   vigia      de=<lista de casillas> (obligatoria)  flag=<nombre>  puesto=si (no, 27/10: sus arqueros son DE PUESTO, Combate3D.fijo: baten desde donde nacen sin perseguir)
+##   vigia      de=<lista de casillas> (obligatoria)  flag=<nombre>  puesto=si (no, 27/10: sus arqueros son DE PUESTO, Combate3D.fijo: baten desde donde nacen sin perseguir)  carga=si (no, 8/12: al pisar `de` la jugadora, todos la ven a la vez y van a por ella, salvo los arqueros de puesto)
 ##                              VigiaPuzle (C3): vigila a los Combate3D cuya casilla de PARTIDA (`casa`) está en `de`
 ##              (un rectángulo `x0,y0..x1,y1` es "la zona"). Cuando han caído todos (muertos o hundidos) emite `todos_derrotados` y, si hay
 ##              `flag`, la pone. Mientras no haya encontrado ninguno no se da por cumplido (una lista que no casa con nadie avisa)
@@ -135,7 +138,10 @@ extends Node
 ##              23/11 `estilo=zarcillos` (PUENTE DE ZARCILLOS, el concepto elegido; mismo PuenteRaices3D con `zarcillos=true`, modelos provisionales por código): el primer tramo es el ARRANQUE en abanico (estrecho junto al
 ##              nudo, del ancho del puente al otro extremo), los siguientes son TEJIDO de enrejado plano, y en la casilla que sigue al último tramo (en su sentido) se monta el ANCLAJE: dos rocas con anillos verdes que se cierran
 ##              al acabar el último tramo (solo decorado, no bloquea; si esa casilla es pared, agua o está fuera del mapa no se monta y avisa). `completo` sale al cerrarse los anillos. Pensado para `bancal modelo=surco`.
-##   limo       elemento=fuego|agua|hielo|rayo|tierra|viento (sin teñir)  grande=si (no)   Limo3D (E1, 28/10): el limo elemental. Persigue a brincos y salta encima (15; 30 de grande),
+##              8/12 `arde=si` (PUENTE EN LLAMAS, objetos/puente_arde_3d.gd; ignora `estilo`): tablero de madera que YA arde: se pisa desde el principio pero quema (el estado «quemada» de la jugadora; prende a los enemigos) hasta que
+##              un golpe de AGUA o frío (flecha, línea o el toque del sello a su casilla) lo apaga; entonces `tendido` (= `apagado`) y se cruza sin daño. `reaviva=<s>`: con un brasero encendido a ≤ 2,5 casillas vuelve a arder a los `s` s
+##              de apagado (señal `reavivado`). Condiciones `apagado` | `ardiendo`; acción `tender` = apagar.
+##   limo      elemento=fuego|agua|hielo|rayo|tierra|viento (sin teñir)  grande=si (no)   Limo3D (E1, 28/10): el limo elemental. Persigue a brincos y salta encima (15; 30 de grande),
 ##              se tiñe del primer elemento que le llega (hechizo o casilla), con su elemento otra vez crece y, grande, su elemento lo cura. Es un Combate3D: el vigía lo cuenta
 ##              (su casilla de partida es la de la pieza). No bloquea su casilla
 ##   golem      quieto=si (no)                                                      Golem3D (E3, 28/10): el gólem de piedra. De pie nada le hace daño; persigue lento y golpea con aviso (30 y empuje); tras el
@@ -145,6 +151,8 @@ extends Node
 ##              mirándote: la ventana de tiro) sin alejarse más de 9 u de su casilla; muy cerca o recién golpeado huye sin pausas. Cae con 2 hechizos de fuego medios
 ##              (vida 45). Es el blanco del tutorial: obliga a disparar desde las páginas sobre la marcha. Es un Combate3D: el vigía lo cuenta. No bloquea su casilla.
 ##              No se repone al reaparecer la jugadora (G1). Pide sitio: una sala abierta de unas 4 casillas de radio alrededor
+##   goblin     quieto=si (no)  ardiendo=si (no)                                       8/12: un goblin guerrero plano (sin escudo ni coraza). `ardiendo=si`: nace ARDIENDO y no se consume (`Combate3D.arde_siempre`: su quemadura no lo hiere) hasta
+##              que agua, hielo o tierra lo apagan; apagado, no vuelve a arder. Es un Combate3D: el vigía lo cuenta. Condiciones `ardiendo` | `apagado` | `ciego` (el vapor lo ciega unos segundos) | `derrotado`
 ##   goblin_escudo  quieto=si (no)                                                  21/11 (arena de combate): un goblin guerrero con ESCUDO (Escudo3D). De frente para todo; el fuego lo prende y,
 ##              mientras arde, se quema el brazo y no ataca; consumido, pelea sin escudo. Es un Combate3D: el vigía lo cuenta. No bloquea su casilla
 ##   chaman     quieto=si (no)                                                      Chaman3D (E2, 28/10): el chamán goblin. Escuda primero (traza un rombo en el suelo con el bastón, lo clava y una onda verde da un escudo de
@@ -401,7 +409,7 @@ const SENALES: Dictionary = {
 	"tinaja_fragil": {"derramada": ["derramada", 0, null]},
 	"barril_almacen": {"abierto": ["apertura_cambiada", 1, true], "cerrado": ["apertura_cambiada", 1, false]},
 	"caldera": {"abollada": ["danada", 0, null]},
-	"puerta": {"abierta": ["cambio", 1, true], "cerrada": ["cambio", 1, false]},
+	"puerta": {"abierta": ["cambio", 1, true], "cerrada": ["cambio", 1, false], "atascada": ["atasco", 1, true], "desatascada": ["atasco", 1, false]},      # 8/12: señales del atasco
 	"totem": {"activado": ["activado", 2, null],
 		# R2 (6/11): la naturaleza enreda el tótem y el hielo lo congela (señales de Reactivo3D); un puzle puede esperar a que lo liberen o descongelen.
 		"enredado": ["enredado_cambio", 1, true], "liberado": ["enredado_cambio", 1, false], "congelado": ["congelado_cambio", 1, true], "descongelado": ["congelado_cambio", 1, false]},
@@ -435,7 +443,7 @@ const SENALES: Dictionary = {
 	"aguja": {"cambia": ["cambia", 1, null]},
 	"estatuas": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
 	"guardian": {"levanta": ["levanta", 1, null]},
-	"puente": {"tendido": ["completo", 0, null]},
+	"puente": {"tendido": ["completo", 0, null], "apagado": ["completo", 0, null], "reavivado": ["reavivado", 0, null]},      # 8/12: `apagado` (= `tendido`) y `reavivado` del puente en llamas
 	"mamoa": {"tapada": ["tapada", 0, null], "destapada": ["destapada", 0, null], "agrietada": ["agrietada", 0, null]},
 	"trampa_dragon": {"escupe": ["escupe", 0, null], "calla": ["calla", 0, null], "apagada": ["apagada", 0, null]},
 	"trampa_flechas": {"dispara": ["dispara", 0, null], "apagada": ["apagada", 0, null]},
@@ -470,7 +478,7 @@ const CONDICIONES: Dictionary = {
 	"liquidos": {"separado":["esta_separado",true]},
 	"bancal": {"germinado": ["germinado", true], "pendiente": ["germinado", false]},
 	"compuerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false]},
-	"puerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false]},
+	"puerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false], "atascada": ["atascada", true]},      # 8/12: `atascada` = la tierra de su casilla la sujeta al cerrar (`abierta` sigue siendo true: se pasa)
 	"nivel": {"alcanzado": ["alcanzado", true], "perdido": ["alcanzado", false]},
 	"nexo": {"conduce": ["conduce", true], "corta": ["conduce", false]},
 	"molino": {"girando": ["activo", true], "parado": ["activo", false]},
@@ -503,7 +511,7 @@ const CONDICIONES: Dictionary = {
 	"vagoneta": {"quieto": ["moviendo", false], "en_marcha": ["moviendo", true]},
 	"aguja": {"en_a": ["en_b", false], "en_b": ["en_b", true]},
 	"estatuas": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
-	"puente": {"tendido": ["tendido", true], "plegado": ["tendido", false]},
+	"puente": {"tendido": ["tendido", true], "plegado": ["tendido", false], "apagado": ["tendido", true], "ardiendo": ["tendido", false]},      # 8/12: el puente en llamas (`arde=si`) está «tendido» cuando se apaga
 	"mamoa": {"abierta": ["abierta", true], "tapada": ["abierta", false], "agrietada": ["esta_agrietada", true]},
 	"trampa_dragon": {"activa": ["activa", true], "apagada": ["activa", false]},
 	"trampa_flechas": {"activa": ["activa", true], "apagada": ["activa", false]},
@@ -511,6 +519,7 @@ const CONDICIONES: Dictionary = {
 	"respiradero": {"activo": ["activo", true], "apagado": ["activo", false], "ardiendo": ["ardiendo", true]},
 	"mecanismo": {"atascada": ["atascada_ya", true], "libre": ["atascada_ya", false], "activa": ["activa", true], "apagada": ["activa", false], "golpeando": ["golpeando", true]},
 	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true]},
+	"goblin": {"ardiendo": ["quemando", true], "apagado": ["quemando", false], "ciego": ["cegado", true], "derrotado": ["muerto", true]},      # 8/12: los resuelve `_cumple` aparte (ver `_estado_goblin`): `quemando` es un reloj, no un bool
 	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false]},
 	"secuencia": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
 	"mural": {"limpio": ["limpio_ya", true], "tapado": ["limpio_ya", false]},
@@ -579,22 +588,22 @@ const ACCIONES: Dictionary = {
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
-	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta"},
+	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b"},      # 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
 	"compuerta": {"abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
-	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b"},
+	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o"},
 	"barril": {"tam": "s:normal|pequeno"},
 	"tinaja_fragil": {},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f"},
 	"nexo": {},
-	"puerta": {"modelo": "s:llave|reja", "giro": "f", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag"},
+	"puerta": {"modelo": "s:llave|reja", "giro": "f", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag", "atasca": "b"},      # 8/12: `atasca=si`: la tierra en su casilla la atasca al cerrar
 	"emisor": {},
 	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f"},
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
 	"tinaja": {"canal": "celdas"},
 	"totem": {},
-	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f"},
+	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f", "sombra": "s:n|e|s|o", "figuras": "celdas", "molde": "celdas", "flag": "flag"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
 	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f"},
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
@@ -602,7 +611,7 @@ const CLAVES: Dictionary = {
 	"seto": {"mojable": "b", "rebrota": "nombre"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
 	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem"},
 	"cuerda": {"sostiene": "id"},
-	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
+	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
@@ -653,11 +662,12 @@ const CLAVES: Dictionary = {
 	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre"},
 	"entrada": {"mira": "s:n|e|s|o"},
 	"guardian": {"en": "celdas", "cada": "f", "elemento": "s:fuego|agua|hielo|tierra|rayo|viento", "cerca": "f", "roto": "b"},
-	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos", "tendido_si": "expr", "dir": "s:n|e|s|o"},
+	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos|barro", "tendido_si": "expr", "dir": "s:n|e|s|o", "arde": "b", "reaviva": "f"},      # 8/12: `arde=si` = el puente en llamas (objetos/puente_arde_3d.gd)
 	"limo": {"elemento": "s:fuego|agua|hielo|rayo|tierra|viento", "grande": "b", "coraza": "s:barro|brasa"},
 	"golem": {"quieto": "b"},
 	"gatopedro": {},
 	"goblin_escudo": {"quieto": "b"},
+	"goblin": {"quieto": "b", "ardiendo": "b"},      # 8/12: goblin guerrero plano; `ardiendo=si` nace ardiendo (Combate3D.arde_siempre)
 	# B1 de PLAN_COMBATE (22/11): guerrero con coraza de elemento (`CorazaElemento3D`); de serie, de barro (la rompe la tierra).
 	"goblin_coraza": {"quieto": "b", "coraza": "s:barro|brasa"},
 	"chaman": {"quieto": "b"},
@@ -1525,9 +1535,18 @@ void fragment() {
 ## Losa que bloquea su casilla hasta que el puzle se cumple (y vuelve a cerrarse si deja de cumplirse). Antes vivía en el laboratorio.
 class PuertaPuzle extends Node3D:
 	signal cambio(abierta: bool)
+	signal atasco(si: bool)                    ## 8/12: se atasca (true) / se desatasca y acaba de cerrarse (false)
 	var celda: Vector2i = Vector2i.ZERO
 	var abierta: bool = false
-	const ANCHO_MARCO: float = 0.78           ## dónde van las jambas, en medias casillas desde el centro (ajustado a ojo en la Cueva)
+	## 8/12 (lámina de tierra 4 «la cuña y la compuerta»; `atasca=si`): con tierra (un escalón, el tramo de tierra + suelo + flecha, un bloque, una roca) en su casilla la reja NO acaba de cerrarse: sube hasta
+	## `ALTO_ATASCO` u, se encaja en la cuña y se queda ahí (la casilla sigue libre: se pasa por encima de la cuña) hasta que la tierra desaparece (caduca): entonces acaba de cerrar. Si la jugadora o un enemigo está
+	## justo en su casilla al desatascarse, espera a que salga (no se cierra sobre nadie). `abrir` la suelta de la cuña y la vuelve a hundir.
+	var atasca: bool = false
+	var atascada: bool = false                 ## intentó cerrarse y la tierra la sujeta
+	const ALTO_ATASCO: float = 0.55            ## u que asoma la reja sobre su posición abierta cuando se atasca (se ven las puntas de los barrotes junto a la cuña)
+	const CADA_ATASCO: float = 0.1             ## s entre dos miradas a ver si la cuña sigue ahí
+	var _t_atasco: float = 0.0
+	const ANCHO_MARCO: float = 0.78          ## dónde van las jambas, en medias casillas desde el centro (ajustado a ojo en la Cueva)
 	## PUERTA CON LLAVE DE VERDAD (23/10, EoW): con `llave` puesta la puerta no la abre una regla, sino la jugadora: hace falta la flag Y estar delante (tocarla o pulsar E).
 	const ALCANCE_TOQUE: float = 1.9           ## u del centro de la casilla: ya la toca (media casilla + el cuerpo de la jugadora)
 	const ALCANCE_USAR: float = 3.2            ## u: a cuánto vale E (una casilla de margen)
@@ -1605,6 +1624,16 @@ class PuertaPuzle extends Node3D:
 		Puzle3D._logro("puerta_abierta", self)
 
 	func _process(delta: float) -> void:
+		if atascada:
+			_t_atasco -= delta
+			if _t_atasco <= 0.0:
+				_t_atasco = CADA_ATASCO
+				if not _hay_tierra_en_celda() and not _alguien_en_celda():
+					atascada = false
+					atasco.emit(false)
+					set_process(llave != "")
+					poner(false)                     # la cuña ha caducado: acaba de cerrarse
+			return
 		_t_aviso -= delta
 		_t_puerta -= delta
 		if _t_puerta > 0.0 or abierta or llave == "":
@@ -1737,8 +1766,55 @@ class PuertaPuzle extends Node3D:
 		if _losa != null:
 			_losa.position.y = _y0 + PesoColgante3D.SUBE_REJA * clampf(f, 0.0, 1.0)
 
+	## ¿Hay tierra en la casilla de la puerta? La del hechizo (escalón, tramo, bloque: `Lanzador3D.hay_tierra_en`) o algo que pesa (una roca, un bloque de piedra: grupo «peso»).
+	func _hay_tierra_en_celda() -> bool:
+		if not is_inside_tree():
+			return false
+		for grupo in ["spellcaster", "player"]:
+			var lanz: Node = get_tree().get_first_node_in_group(grupo)
+			if lanz != null and lanz.has_method("hay_tierra_en"):
+				if bool(lanz.call("hay_tierra_en", celda)):
+					return true
+				break
+		for n in get_tree().get_nodes_in_group("peso"):
+			if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
+				return true
+		return false
+
+	## ¿Está la jugadora o un enemigo dentro de la casilla de la puerta? Una reja no se cierra sobre nadie.
+	func _alguien_en_celda() -> bool:
+		var j: Node3D = Puzle3D.jugador_nodo(get_tree(), _mundo)
+		if j != null and Terreno3D.celda_de(j.global_position) == celda:
+			return true
+		for n in get_tree().get_nodes_in_group("combate3d"):
+			if n is Combate3D and is_instance_valid(n) and not bool((n as Combate3D).muerto) and Terreno3D.celda_de((n as Combate3D).global_position) == celda:
+				return true
+		return false
+
+	## Intenta cerrarse con `atasca`: con tierra en su casilla se encaja en la cuña (la casilla sigue libre) y espera a que caduque.
+	func _atascar() -> void:
+		atascada = true
+		_t_atasco = CADA_ATASCO
+		set_process(true)
+		Sfx.play(self, "puerta_cierra")
+		if not colgada and _losa != null:
+			var tw: Tween = create_tween()
+			tw.tween_property(_losa, "position:y", _y0 - 2.1 + ALTO_ATASCO, 0.35).set_trans(Tween.TRANS_SINE)
+		atasco.emit(true)
+
 	func poner(si: bool) -> void:
+		if si and atascada:
+			# abrir una reja atascada: suelta la cuña y se hunde del todo (sigue «abierta»)
+			atascada = false
+			atasco.emit(false)
+			if not colgada and _losa != null:
+				var tw_a: Tween = create_tween()
+				tw_a.tween_property(_losa, "position:y", _y0 - 2.1, 0.5).set_trans(Tween.TRANS_SINE)
+			return
 		if si == abierta:
+			return
+		if not si and atasca and _hay_tierra_en_celda():
+			_atascar()
 			return
 		abierta = si
 		Sfx.play(self, "puerta_abre" if si else "puerta_cierra")     # 13/11 (inventario SFX): antes no sonaba
@@ -1773,6 +1849,11 @@ class VigiaPuzle extends Node:
 	var completo: bool = false
 	var vistos: Array = []                       ## los Combate3D que vigila
 	var puesto: bool = false                     ## 27/10: sus ARQUEROS son de puesto (`Combate3D.fijo`): no persiguen, baten desde donde nacen
+	## 8/12 (carga_y_tirador; Pablo: «los guerreros tienen que ser una amenaza inmediata y el arquero una amenaza incipiente»): `carga=si` → en cuanto la jugadora pisa
+	## una casilla de `de`, todos sus enemigos la ven a la vez (sin esperar a tenerla a RADIO_DETECCION) y van a por ella; los arqueros que no son de puesto también, así
+	## que se acercan hasta su alcance (los de puesto siguen siendo torretas).
+	var carga: bool = false
+	var _cargado: bool = false
 	var debil: String = ""                       ## 6/11 (bloque A2): "" = no toca la debilidad del enemigo (la del nivel); si no, `Combate3D.fijar_debilidad`
 	var resiste: String = ""
 	var _t: float = 0.0
@@ -1856,6 +1937,8 @@ class VigiaPuzle extends Node:
 			return
 		_t = CADA_LOGICA
 		_escanear()
+		if carga:
+			_comprobar_carga()
 		if not empezado:
 			for e in vistos:
 				if not is_instance_valid(e) or bool((e as Combate3D).muerto) or (e as Combate3D).health < (e as Combate3D).vida_max - 0.01 or (e as Combate3D).objetivo != null:
@@ -1875,6 +1958,40 @@ class VigiaPuzle extends Node:
 			if flag != "":
 				Flags.i().poner(flag)
 			todos_derrotados.emit()
+
+	func _comprobar_carga() -> void:
+		var j: Node3D = null
+		for e in vistos:
+			if is_instance_valid(e) and (e as Combate3D).jugador != null:
+				j = (e as Combate3D).jugador as Node3D
+				break
+		if j == null or not is_instance_valid(j) or not de.has(Terreno3D.celda_de(j.global_position)):
+			return
+		if _cargado:
+			# Mientras ella siga en la sala, el arquero que acosa (nace lejos y anda despacio) sigue yendo a donde está ella, hasta tenerla a la vista.
+			# Solo los arqueros: a los de cuerpo a cuerpo no se les renueva, para que el humo y el vapor sigan despistándolos como siempre.
+			for e in vistos:
+				var a: Combate3D = e as Combate3D
+				if is_instance_valid(a) and not a.muerto and a.acosa and a.arquero and a.estado != "persigue":
+					if a.objetivo == null:
+						a.objetivo = a.jugador
+					a.ultima_pos = j.position
+					a.investiga = maxf(a.investiga, 1.0)
+					a.estado = "busca"
+			return
+		_cargado = true
+		var n: int = 0
+		for e in vistos:
+			var c: Combate3D = e as Combate3D
+			if is_instance_valid(c) and not c.muerto and c.objetivo == null and not (c.arquero and c.fijo):
+				c.objetivo = c.jugador
+				c.ultima_pos = j.position
+				c.vista_perdida = 0.0
+				c.estado = "persigue"
+				c.acosa = true                           # no se rinde por distancia (el arquero nace lejos)
+				c.investiga = maxf(c.investiga, 6.0)     # y va a buscarla a donde la vio hasta tenerla a la vista
+				n += 1
+		PlayLog.event("vigia_carga", {"vigia": String(name), "cargan": n})
 
 	func _escanear() -> void:
 		for grupo in ["combate3d", "goblins"]:
@@ -3193,7 +3310,8 @@ func _casilla_valida(pz: Pieza, c: Vector2i) -> bool:
 	if esperada != "" and letra != esperada:
 		_avisar_pieza(pz, "en %s esperaba la letra «%s» (la maqueta pone ahí la pieza) y hay «%s»" % [c, esperada, letra])
 		return false
-	if pz.tipo in NECESITAN_CAUCE and not (letra == "c" or letra == "~" or Terreno3D.es_canal(c)):
+	# 8/12: el molino de vapor (`vapor=si`, lámina de fuego del bosque 10) lo mueve el vapor de su cuenco: va en suelo seco.
+	if pz.tipo in NECESITAN_CAUCE and not (pz.tipo == "molino" and bool(pz.p.get("vapor", false))) and not (letra == "c" or letra == "~" or Terreno3D.es_canal(c)):
 		_avisar_pieza(pz, "la casilla %s es «%s»: una pieza de agua va sobre un cauce «c», un canal «-»/«L» o un río «~»" % [c, letra])
 		return false
 	return true
@@ -3246,6 +3364,7 @@ func _crear(pz: Pieza) -> void:
 			b.name = pz.id
 			b.modelo = String(pz.p.get("modelo", ""))
 			b.peso_min = maxi(0, int(pz.p.get("peso", 0)))
+			b.solo_pisada = bool(pz.p.get("pisada", false))      # 8/12: la tierra encima no la pulsa (solo una pisada)
 			b.pista = pz.p.get("pista", []) as Array
 			b.preparar(pz.celda, String(pz.p.get("modo", "magia")), float(pz.p.get("rearme", 0.0)))
 			cont.add_child(b)
@@ -3270,6 +3389,9 @@ func _crear(pz: Pieza) -> void:
 			var mo := Molino3D.new()
 			mo.name = pz.id
 			mo.hechizo = bool(pz.p.get("hechizo", true))
+			mo.atasco = bool(pz.p.get("atasco", false))       # 8/12: el eje de resina (lámina de fuego del bosque, 9)
+			mo.vapor = bool(pz.p.get("vapor", false))         # 8/12: el molinillo de vapor (lámina de fuego del bosque, 10)
+			mo.cuenco_dir = ({"n": Vector2i(0, -1), "e": Vector2i(1, 0), "s": Vector2i(0, 1), "o": Vector2i(-1, 0)} as Dictionary).get(String(pz.p.get("cuenco", "")), Vector2i.ZERO)      # 8/12: lado del cuenco (playtest del 10)
 			mo.preparar(pz.celda, float(pz.p.get("umbral", 0.3)), bool(pz.p.get("vertical", true)))
 			cont.add_child(mo)
 			pz.nodo = mo
@@ -3367,6 +3489,7 @@ func _crear(pz: Pieza) -> void:
 			var pu := PuertaPuzle.new()
 			pu.name = pz.id
 			pu.preparar(pz.celda, String(pz.p.get("modelo", "")), mundo as Node)
+			pu.atasca = bool(pz.p.get("atasca", false))        # 8/12: con tierra en su casilla no acaba de cerrarse (lámina de tierra 4)
 			if pz.p.has("giro"):
 				pu.rotation.y = deg_to_rad(float(pz.p["giro"]))        # 28/10: girarla a mano (una reja entre dos casillas libres)
 			cont.add_child(pu)
@@ -3521,6 +3644,13 @@ func _crear(pz: Pieza) -> void:
 				return
 			br.mult_luz = maxf(float(pz.p.get("luz", 1.0)), 0.1)
 			br.enciende_por_hierba = bool(pz.p.get("por_hierba", false))
+			if pz.p.has("sombra"):
+				# 8/12 (lámina de fuego del bosque, 11 «el secreto de las sombras»): tres rocas empujables hacen de figuras (`figuras`); encendido, sus sombras
+				# caen en el muro y, cuando encajan en los huecos tallados del `molde`, sale la flecha de sombra y se pone `flag` (objetos/sombra_pista_3d.gd).
+				var sp := SombraPista3D.new()
+				sp.name = pz.id + "_sombra"
+				sp.preparar(pz.celda, String(pz.p["sombra"]), br, pz.p.get("figuras", []) as Array, pz.p.get("molde", []) as Array, String(pz.p.get("flag", "")))
+				cont.add_child(sp)
 			if pz.p.has("ruta"):
 				br.configurar_vaiven([pz.celda] + (pz.p["ruta"] as Array), float(pz.p.get("vel", Reactivo3D.VAIVEN_VEL_DEFECTO)))     # 28/11: el farol que no para (va y viene por la ruta)
 			if br.enciende_por_hierba:
@@ -3602,6 +3732,7 @@ func _crear(pz: Pieza) -> void:
 			vg.name = pz.id
 			vg.preparar(pz.p["de"], String(pz.p.get("flag", "")))
 			vg.puesto = bool(pz.p.get("puesto", false))
+			vg.carga = bool(pz.p.get("carga", false))
 			vg.debil = String(pz.p.get("debil", ""))
 			vg.resiste = String(pz.p.get("resiste", ""))
 			vg.aviso.connect(_avisar)
@@ -3690,6 +3821,29 @@ func _crear(pz: Pieza) -> void:
 			gk.quieto = bool(pz.p.get("quieto", false))
 			gk.name = pz.id
 			pz.nodo = gk
+		"goblin":
+			# 8/12 (lámina de agua 18 «la trampa de vapor»): un goblin guerrero PLANO como pieza (los de letra `W` no se pueden marcar), con `ardiendo=si`: nace ardiendo y no se consume (`Combate3D.arde_siempre`)
+			# hasta que algo lo apague. Misma construcción que el goblin con coraza, sin coraza.
+			var cel_g2: Vector2i = pz.celda
+			var lz_g2: Lanzador3D = get_tree().get_first_node_in_group("spellcaster") as Lanzador3D if is_inside_tree() else null
+			var jug_g2: Jugador3D = lz_g2.jugador as Jugador3D if lz_g2 != null else null
+			var gg: Combate3D = null
+			if (mundo as Node3D).has_method("_personaje"):
+				var mod_g2: Pj3D = (mundo as Node3D).call("_personaje", ["goblin_warrior_chibi"], Terreno3D.centro_de(cel_g2, Terreno3D.y_pies(cel_g2)))
+				if mod_g2 != null:
+					var lista_g2: Variant = (mundo as Node3D).get("_goblins")
+					if lista_g2 is Array:
+						(lista_g2 as Array).append(mod_g2)
+					gg = Combate3D.equipar(mod_g2, mundo as Node3D, jug_g2, lz_g2)
+			if gg == null:
+				_avisar_pieza(pz, "el goblin no tiene modelo (goblin_warrior_chibi.glb)")
+				return
+			gg.quieto = bool(pz.p.get("quieto", false))
+			if bool(pz.p.get("ardiendo", false)):
+				gg.arde_siempre = true
+				gg.quemando = Combate3D.ARDE_SIEMPRE_MIN_S
+			gg.name = pz.id
+			pz.nodo = gg
 		"goblin_escudo":
 			# 21/11: guerrero + Escudo3D, colgado del MUNDO como el gólem (Puzle3D crea sus piezas después de que el Jugador3D equipe los goblins de letra).
 			var cel_e: Vector2i = pz.celda
@@ -3825,7 +3979,26 @@ func _crear(pz: Pieza) -> void:
 			var al_lista: Callable = func(c: Vector2i) -> void:
 				Terreno3D.poner_letra(c, "b")
 				Terreno3D.liberar_celda(c)
-			if String(pz.p.get("estilo", "losas")) in ["raices", "zarcillos"]:
+			if bool(pz.p.get("arde", false)):
+				# 8/12 (lámina de agua 5 «el puente en llamas»): un puente de madera que YA arde y quema al que lo cruza hasta que un golpe de agua lo apaga (objetos/puente_arde_3d.gd).
+				# Se pisa desde el principio (las casillas son puente «b» ya), así que aquí se conecta `losa_lista` y se llama a `arrancar`.
+				var pa := PuenteArde3D.new()
+				pa.name = pz.id
+				pa.reaviva = float(pz.p.get("reaviva", 0.0))
+				cont.add_child(pa)
+				pa.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua, fx_p as Vfx3D)
+				pa.losa_lista.connect(al_lista)
+				pa.arrancar()
+				pz.nodo = pa
+			elif String(pz.p.get("estilo", "losas")) == "barro":
+				# 8/12 (lámina de fuego del bosque, 12 «el paso de barro»): tierra lo moldea, fuego lo cuece y entonces se pisa (objetos/puente_barro_3d.gd).
+				var pb := PuenteBarro3D.new()
+				pb.name = pz.id
+				cont.add_child(pb)
+				pb.preparar(celdas_p, centros_p, Terreno3D.alto_agua + 0.12, Terreno3D.alto_agua)
+				pb.losa_lista.connect(al_lista)
+				pz.nodo = pb
+			elif String(pz.p.get("estilo", "losas")) in ["raices", "zarcillos"]:
 				# 23/11: el puente de raíces / de zarcillos (misma interfaz que las losas). Crece desde la primera casilla de `celdas`.
 				var pq := PuenteRaices3D.new()
 				pq.name = pz.id
@@ -4954,8 +5127,24 @@ func _cumple(id: String, cond: String) -> bool:
 		return pz.has_meta("consumido")          # 7/12: el seto se libera al consumirse; lo apunta la señal `consumido` (ver `_crear`, «seto»)
 	if pz == null or not is_instance_valid(pz.nodo):
 		return false
+	if pz.tipo == "goblin" and pz.nodo is Combate3D:
+		return _estado_goblin(pz.nodo as Combate3D, cond)
 	var c: Array = (CONDICIONES[pz.tipo] as Dictionary)[cond]
 	return bool(pz.nodo.get(String(c[0]))) == bool(c[1])
+
+
+## 8/12: el estado de un `goblin` (pieza plana): `ardiendo` (su quemadura sigue), `apagado` (vivo y ya no arde), `ciego` (el vapor del agua sobre quien ardía: `Combate3D.cegado`) o `derrotado`.
+func _estado_goblin(g: Combate3D, cond: String) -> bool:
+	match cond:
+		"ardiendo":
+			return g.esta_ardiendo()
+		"apagado":
+			return not g.muerto and not g.esta_ardiendo()
+		"ciego":
+			return g.cegado > 0.0 and not g.muerto
+		"derrotado":
+			return bool(g.muerto)
+	return false
 
 
 func _ejecutar(a: Dictionary) -> void:

@@ -20,7 +20,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##         Lanza ese hechizo (por defecto con el glifo `flecha`) a la casilla de la pieza, en orden y separados por `,`. `desde` fija la casilla de tiro (la orilla de entrada);
 ##         sin él se usa la casilla pisable más cercana al blanco (mejor ponerlo: si no, puede elegir una orilla que la jugadora no alcanza). Con el glifo `barrera` (la
 ##         tierra levantada en el blanco) el hechizo sale en el punto, como en la Cueva Resonante. 27/11: también salen en el punto `posicion` y la tierra/el hielo sin `flecha`;
-##         `con ninguno` = el sello solo, sin glifos (la tierra sola es una LOSA que solo «pesa»: no corta agua ni flechas); las rayas se piden con su nombre (`linea_x`, `linea_z`).
+##         `con ninguno` = el sello solo, sin glifos (7/12/2026: la tierra sola ya NO es una losa, es la piedra que levita y sigue a la jugadora; el escalón que «pesa» es `con suelo` (la casilla de delante del tirador, si el blanco es contiguo en línea recta) o `con suelo+posicion` (la casilla del blanco, a ≤ 3 casillas)); las rayas se piden con su nombre (`linea_x`, `linea_z`).
 ##     muro_geometria                   27/11: enciende `Hechizo.MURO_POR_GEOMETRIA` para esa prueba (cada prueba restaura el valor de serie al empezar y al acabar; con el de serie encendido es redundante): agua + `linea_z` = muro sin barrera.
 ##         REGLA DE TIRO: antes de cada golpe de FUEGO se mira que entre la casilla de tiro y el blanco no haya agua (la flecha de fuego se apaga al cruzar agua).
 ##         Si la hay, FALLO con explicación: es un error de diseño de la plantilla.
@@ -45,6 +45,7 @@ extends "res://herramientas/catalogo_jugar.gd"
 ##                                      `todas_bajo` (TODAS por debajo: es la que dice si un cauce largo se pisa entero) y `alguna_sobre`. Con 0,25 u o más una casilla no se pisa.
 ##     alcanzable <pieza>               hay una casilla pisable a ≤ 2,7 u (el alcance de E) de la pieza (el cofre sobre la balsa que se mueve).
 ##     jugador herido | sano            26/11: la jugadora ha perdido vida (o no) desde que empezó la prueba (trampas, veneno).
+##     trampa x:y armada                8/12: hay una trampa de suelo (agua + suelo…) plantada y sin disparar en esa casilla (se pierde al explotar o al caducar).
 ##     <pieza> [no] <estado>            el estado de una pieza por la tabla `CONDICIONES` de `escenas/puzle.gd`: `compuerta abierta`, `puente tendido`, `molino girando`, `balsa atracada`,
 ##                                      `nivel alcanzado`, `cofre abierto`, `cuerda rota`… `no` lo niega.
 ## EJEMPLOS:
@@ -61,6 +62,7 @@ var _resultados: Array = []
 var _sin_sala: Dictionary = {}                         ## "plantilla/ancho" → por qué no se pudo montar (para no repetir la búsqueda)
 var _n: int = 0
 var _muro_defecto: bool = true                          ## el valor de serie de `Hechizo.MURO_POR_GEOMETRIA` (cada prueba lo restaura al empezar y al acabar)
+var _guardias: bool = false                           ## 7/12 (`+guardias` en la línea de órdenes): cada plantilla se monta con `guardia_puzles` 1: la sala lleva su guardia y la solución tiene que seguir valiendo
 var _vida_prueba: float = 100.0                        ## la vida de la jugadora al empezar la prueba (para `jugador herido|sano`)
 
 
@@ -70,6 +72,9 @@ func _escenario() -> void:
 	_limpiar()
 	_barrer_restos()
 	var solo: PackedStringArray = OS.get_cmdline_user_args()
+	_guardias = solo.has("+guardias")
+	if _guardias:
+		solo.remove_at(solo.find("+guardias"))
 	var t0: float = Time.get_ticks_msec() * 0.001
 	var cat: Dictionary = Catalogo.todos()
 	var ids: Array = cat.keys()
@@ -130,7 +135,7 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 		return _fin(r, false, String(_sin_sala[clave]))
 	if i < 0:
 		return _fin(r, false, "la línea no tiene «nombre: pasos»: «%s»" % texto)
-	var montado: bool = await _caso(cid, etq, "", 0, 0, ancho, e["mapa"])
+	var montado: bool = await _caso(cid, etq, "", 0, 0, ancho, (e["mapa"] as Dictionary).merged({"guardia_puzles": 1.0}, true) if _guardias else e["mapa"])
 	r["ancho"] = _tw if _tw > 0 else ancho
 	if not montado or _z == null or not _z.avisos.is_empty():
 		_sin_sala[clave] = _error_caso
@@ -146,6 +151,13 @@ func _una(cid: String, e: Dictionary, ancho: int, texto: String, etq: String) ->
 	var durante: float = float(plan["durante"])
 	r["nunca"] = segs.any(func(s: Dictionary) -> bool: return String(s["k"]) == "nunca")
 	await avanzar_s(REPOSO_INICIAL)
+	if _guardias:
+		jugador.set("vida", 9999.0)                         # la guardia pega: que no mate a la jugadora mientras se prueba (como el paso `vida 9999`)
+		var sala_g: Dictionary = {}
+		for sg in _m["salas"]:
+			if int(sg["id"]) == _sala_id:
+				sala_g = sg
+		print("   guardia: %s" % ("sala %d con %d enemigos" % [_sala_id, int(sala_g.get("enemigos", 0))] if bool(sala_g.get("mixta", false)) else "esta sala NO lleva guardia (excluida o sin sitio)"))
 	_vida_prueba = float(jugador.get("vida"))
 	var t_golpe: float = reloj.t
 	var t_fin: float = -1.0
@@ -486,7 +498,7 @@ func _parsear_golpe(txt: String) -> Dictionary:
 	var k: int = 2
 	while k < t.size():
 		if t[k] == "con" and k + 1 < t.size():
-			# 27/11: `con ninguno` = el sello solo, sin glifos (la tierra sola levanta un escalón de una casilla)
+			# 27/11: `con ninguno` = el sello solo, sin glifos (7/12/2026: la tierra sola es la piedra que levita; el escalón de una casilla es suelo + tierra)
 			g["glifos"] = [] if t[k + 1] == "ninguno" else Array(t[k + 1].split("+", false))
 			k += 2
 		elif t[k] == "desde" and k + 1 < t.size():
@@ -517,6 +529,12 @@ func _parsear_cond(t: PackedStringArray) -> Dictionary:
 		if t.size() < 2 or not ["herido", "sano"].has(t[1]):
 			return {"err": "«%s»: se escribe `jugador herido|sano`" % txt}
 		return {"k": "jugador", "estado": t[1], "txt": txt}
+	if t[0] == "trampa":
+		# 8/12: `trampa x:y armada` = hay una TRAMPA de suelo (agua + suelo, fuego + suelo…) plantada y sin disparar en esa casilla (`GlifoSuelo`, caso TRAMPA, activa).
+		var cel_t: Variant = _casilla(t[1]) if t.size() > 1 else null
+		if cel_t == null or t.size() < 3 or t[2] != "armada":
+			return {"err": "«%s»: se escribe `trampa x:y armada`" % txt}
+		return {"k": "trampa", "celda": cel_t, "txt": txt}
 	if t[0] == "alcanzable":
 		var id: String = _id_pieza(t[1]) if t.size() > 1 else ""
 		if id == "":
@@ -561,6 +579,12 @@ func _cumple(c: Dictionary) -> bool:
 		"jugador":
 			var herido: bool = float(jugador.get("vida")) < _vida_prueba - 0.01
 			return herido if String(c["estado"]) == "herido" else not herido
+		"trampa":
+			for s_t in lanzador.suelos_vivos():
+				var gs: GlifoSuelo = s_t as GlifoSuelo
+				if gs != null and gs.activo and not gs.disparada and gs.caso == GlifoSuelo.Caso.TRAMPA and gs.celda == (c["celda"] as Vector2i):
+					return true
+			return false
 		"alcanzable":
 			var nodo: Node3D = _z.nodo(String(c["id"])) as Node3D
 			if nodo == null:
@@ -618,6 +642,9 @@ func _golpear(g: Dictionary) -> String:
 		if not medio.is_empty():
 			return "ERROR DE DISEÑO DE LA PLANTILLA en «%s»: entre la orilla de tiro %s y el blanco %s hay agua (%s) y la flecha de fuego se apaga al cruzar agua" % [g["txt"], str(desde), str(objetivo), str(medio)]
 	var glifos: Array = g["glifos"]
+	# 8/12/2026: el kit de pruebas no trae `posicion` (`add_sigil` rechaza un glifo inactivo y el golpe salía sin él): el comprobador da lo que pide el paso. La progresión de verdad la declara `; necesita` de la plantilla.
+	for gl in glifos:
+		Repertoire.unlock_sigil(String(gl))
 	var salio: bool = false
 	# 27/11: sale «en el punto» lo que nace donde se apunta: la barrera, la posición y un sólido (tierra, hielo) sin flecha (escalón, bloque).
 	var en_punto: bool = glifos.has("barrera") or glifos.has("posicion") or (["tierra", "hielo"].has(elem) and not glifos.has("flecha"))

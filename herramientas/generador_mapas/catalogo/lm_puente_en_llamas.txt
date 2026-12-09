@@ -1,0 +1,31 @@
+; catalogo lm_puente_en_llamas
+; titulo El puente en llamas
+; tipo paso
+; necesita agua
+; bioma ruinas
+; validacion pendiente
+; diseno 8/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07/agua_4-6.webp): agua 5. Un río de pared a pared y un puente de madera que ya arde: se puede pisar pero quema (12 por golpe, cada 0,8 s, más la quemada). Un golpe de agua lo apaga (humo, madera mojada) y se cruza sin daño; el fuego no lo apaga y la tierra tampoco. Al otro lado, pisar la placa abre la reja. (decisión 8/12)
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua 4:4 con ninguno desde 4:5 | espera puente apagado | max 3 | cruza 4:5 a 4:1 sin_dano | espera rj abierta | max 6
+; prueba solucion B: golpe agua 4:4 desde 4:5 | espera puente apagado | max 3 | cruza 4:5 a 4:1 sin_dano | espera rj abierta | max 6
+; prueba nada: cruza 4:5 a 4:1 con_dano
+; prueba nada_fuego: golpe fuego 4:4 desde 4:5 | nunca puente apagado | durante 3
+; prueba nada_tierra: golpe tierra 4:4 desde 4:5 | nunca puente apagado | durante 3
+####R####
+#.......#
+#.......#
+#~~~~~~~#
+#~~~~~~~#
+#.......#
+.........
+; pieza rj puerta 4 0 modelo=reja
+; pieza placa pulsador 4 1 modo=presencia $MODELO
+; pieza puente puente 4 3 celdas=4,3+4,4 arde=si
+; puzle abre cuando=placa.pulsado hace=rj.abrir
+; puzle marca cuando=puente.apagado hace=flag.poner($NIVEL.$ID.puente)
+; puzle vuelve cuando=flag.$NIVEL.$ID.puente hace=puente.tender

@@ -1,0 +1,43 @@
+{
+  "lote": "revision_fuego_bosque2",
+  "descripcion": "8/12: láminas de puzles de fuego del bosque de Pablo, puzles 9-12 (piezas nuevas).",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtFuegoBosque2",
+      "base": "prueba",
+      "kit": "demo",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 2,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "bosque",
+        "luz": "bosque",
+        "kit": "demo",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "titulo_nivel": "Revisión: láminas de fuego del bosque 9-12"
+      },
+      "receta_de": "revision_fuego_bosque2",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

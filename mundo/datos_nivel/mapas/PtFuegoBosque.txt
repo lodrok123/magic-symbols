@@ -1,0 +1,169 @@
+################################
+################################
+########...........#############
+########.#########.#############
+########.#########.#############
+########...........#############
+########.Tzzz.zzz..#############
+########...........#############
+########...........#############
+########...........#RRRRRRRRRR##
+########...........gRRRRRRRRRR##
+########g###########RRRRRRRRRR##
+##.........#########RRRRRRRRRR##
+##.#######.#########RRRRRRRRRR##
+##.#######.#########RRRRRRRRRR##
+##.........#########RRRRRRRRRR##
+##.........#########RRRRRRRRRR##
+##..T......#####################
+##.........#####################
+##.........#####################
+##########g#####################
+####.........###################
+####.T.T.T.T.###################
+####.........###################
+####.........###################
+##########g#####################
+#######.........################
+#######.###.###.################
+#######.###.###.################
+#######.###.###.################
+#######.###.###.################
+#######.###.###.################
+#######.###.###.################
+#######.###.###.################
+#######.........################
+#######.........################
+##########g#####################
+##########.#####################
+##########.#####################
+##########.#####################
+##########.#####################
+##########g#####################
+########.......#################
+########.T...T.#################
+########.......#################
+########.......#################
+########.......#################
+########.T...T.#################
+########.......#################
+###########g####################
+###########.####################
+###########.####################
+###########.####################
+###########.####################
+###########g####################
+##########.......###############
+##########.#####.###############
+##########.##.##.###############
+##########.##.##.###############
+##########.......###############
+##########.......###############
+##############g#################
+#####...........################
+#####.....#T#...################
+#####.....#z#...################
+#####......zzz..################
+#####...zzzz....################
+#####...........################
+#####...........################
+#####...........################
+######g#########################
+######...#######################
+######...#######################
+######...#######################
+######...#######################
+######~~~#######################
+######~~~#######################
+######...#######################
+######...#######################
+######...#######################
+#######g########################
+#######.......##################
+#######.......##################
+#######.......##################
+#######.......##################
+#######...S...##################
+#######.......##################
+#######.......##################
+#######.......##################
+#######.......##################
+#######.......##################
+################################
+################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «PtFuegoBosque», 32 × 93, algoritmo «recorrido», semilla 2.
+;  12 salas, 11 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtFuegoBosque.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":3,"nombre":"PtFuegoBosque","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Láminas: fuego del bosque 1-8"},{"id":"s1","plantilla":"lf_puente_suspendido","tipo":"puzle"},{"id":"s2","plantilla":"lf_mecha_bifurcada","tipo":"puzle"},{"id":"s3","plantilla":"choque_termico","tipo":"puzle"},{"id":"s4","plantilla":"braseros_orden","tipo":"puzle"},{"id":"s5","plantilla":"setas_veneno","tipo":"puzle"},{"id":"s6","plantilla":"rele_braseros","tipo":"puzle"},{"id":"s7","plantilla":"gotera_brasero","tipo":"puzle"},{"id":"s8","plantilla":"lf_jarron_une_llamas","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"s6","de":"s5"},{"a":"s7","de":"s6"},{"a":"s8","de":"s7"},{"a":"tesoro","de":"s8"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":2,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: láminas de fuego del bosque","titulos_claros":"","v":2}
+;
+; zona 1,1..30,91 bosque mezcla=0.8 rotulo=Revisión:_láminas_de_fuego_del_bosque
+;
+; camara 7,81..13,90
+; camara 6,71..8,79
+; camara 5,62..15,69
+; camara 10,55..16,60
+; camara 8,42..14,48
+; camara 7,26..15,35
+; camara 4,21..12,24
+; camara 2,12..10,19
+; camara 8,2..18,10
+; camara 20,9..29,16
+; camara 11,50..11,53
+; camara 10,37..10,40
+;
+; pieza inicio entrada 10 85
+; pieza cats1_puente puente 8 75 celdas=8,75+8,76
+; pieza cats1_cuerda cuerda 7 77 sostiene=cats1_puente
+; puzle cats1_marca cuando=cats1_puente.tendido hace=flag.poner(ptfuegobosque.cats1.puente)
+; puzle cats1_vuelve cuando=flag.ptfuegobosque.cats1.puente hace=cats1_puente.tender
+; pieza cats2_brasero brasero 11 63 por_hierba=si
+; pieza cats2_seto_u1 seto 11 64 mojable=si
+; pieza cats2_seto_t1 seto 13 65 mojable=si
+; pieza cats2_seto_t2 seto 12 65 mojable=si
+; pieza cats2_seto_t3 seto 11 65 mojable=si
+; pieza cats2_seto_d1 seto 11 66 mojable=si
+; pieza cats2_seto_d2 seto 10 66 mojable=si
+; pieza cats2_seto_d3 seto 9 66 mojable=si
+; pieza cats2_seto_d4 seto 8 66 mojable=si
+; pieza cats2_barril barril 7 66
+; pieza cats2_cofre cofre 6 66 abre_si=!cats2_barril.explotado abierto=ptfuegobosque.cats2.cofre da=oro:35+pocion:1
+; pieza cats2_luces contador 14 68 de=11,63 modelo=totem
+; pieza cats3_cofre cofre 13 57 abierto=ptfuegobosque.cats3.cofre da=oro:30+pocion:1
+; pieza cats3_muro muro 13 58 termica=si
+; pieza cats4_orden secuencia 11 46 de=13,43+9,47+13,47+9,43 flag=ptfuegobosque.cats4.orden
+; pieza cats4_mural mural 11 45 de=13,43+9,47+13,47+9,43 flag=ptfuegobosque.cats4.mural
+; pieza cats4_cofre cofre 11 44 aparece_si=flag.ptfuegobosque.cats4.orden abierto=ptfuegobosque.cats4.cofre da=oro:40+pocion:1
+; pieza cats5_seta_b respiradero 11 29 cada=10 vida=9 radio=1 crece=1.5 desfase=7 quema=0.5 arde=6
+; pieza cats5_seta_a respiradero 11 31 cada=10 vida=9 radio=1 crece=1.5 desfase=8 quema=0.5 arde=6
+; pieza cats5_cofre cofre 11 27 abierto=ptfuegobosque.cats5.cofre da=oro:35+pocion:1
+; pieza cats6_a brasero 5 22 rele=cats6_b
+; pieza cats6_b brasero 7 22 rele=cats6_c
+; pieza cats6_c brasero 9 22 rele=cats6_d
+; pieza cats6_d brasero 11 22 dura=6
+; pieza cats6_luces contador 8 23 de=5,22+11,22 modelo=totem
+; pieza cats7_gotera trampa_dragon 4 14 mira=s ciclo=1.5,5.5 alcance=4 elemento=agua agua=no
+; pieza cats7_brasero brasero 4 17
+; pieza cats7_cuerda cuerda 7 15
+; pieza cats7_cofre cofre 8 17 abre_si=cats7_brasero.encendido abierto=ptfuegobosque.cats7.cofre da=oro:35+pocion:1
+; puzle cats7_corta cuando=cats7_cuerda.rota hace=cats7_gotera.apagar
+; pieza cats8_seto_a1 seto 16 6
+; pieza cats8_seto_a2 seto 15 6
+; pieza cats8_seto_a3 seto 14 6
+; pieza cats8_seto_b1 seto 12 6
+; pieza cats8_seto_b2 seto 11 6
+; pieza cats8_seto_b3 seto 10 6
+; pieza cats8_brasero brasero 9 6 por_hierba=si
+; pieza cats8_jarron jarron 16 8 contenido=resina
+; pieza cats8_luces contador 9 9 de=9,6 modelo=totem
+; pieza tesoro cofre 24 12 abierto=ptfuegobosque.tesoro.cofre da=oro:60+pocion:1
+; zona 6,72..6,78 mazmorra_techada mezcla=0.5 nombre=pt_lf_puente_suspendido rotulo=1._1_El_puente_suspendido
+; zona 8,63..16,68 mazmorra_techada mezcla=0.5 nombre=pt_lf_mecha_bifurcada rotulo=2._2_La_mecha_bifurcada
+; zona 11,56..15,59 mazmorra_techada mezcla=0.5 nombre=pt_choque_termico rotulo=3._Choque_térmico:_la_roca_al_rojo
+; zona 9,43..13,47 mazmorra_techada mezcla=0.5 nombre=pt_braseros_orden rotulo=4._Braseros_en_orden_y_mural_de_barro
+; zona 8,27..14,34 mazmorra_techada mezcla=0.5 nombre=pt_setas_veneno rotulo=5._El_pasillo_de_las_setas_de_veneno
+; zona 5,22..11,23 mazmorra_techada mezcla=0.5 nombre=pt_rele_braseros rotulo=6._Relé_de_braseros
+; zona 3,13..9,18 mazmorra_techada mezcla=0.5 nombre=pt_gotera_brasero rotulo=7._Brasero_bajo_la_gotera
+; zona 15,3..23,9 mazmorra_techada mezcla=0.5 nombre=pt_lf_jarron_une_llamas rotulo=8._8_El_jarrón_que_une_las_llamas

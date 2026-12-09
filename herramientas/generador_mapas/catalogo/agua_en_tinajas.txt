@@ -2,7 +2,7 @@
 ; titulo Agua en tinajas
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion rechazado
 ; dificultad 3
 ; pide agua que NO está en el libro (la sala solo admite fuego y tierra): los JARRONES DE AGUA rompen la costra de brasa; fuego o tierra para el guerrero
 ; resuelto vg.todos_derrotados

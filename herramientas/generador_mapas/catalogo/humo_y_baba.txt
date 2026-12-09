@@ -2,7 +2,7 @@
 ; titulo Humo y baba
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion rechazado
 ; dificultad 3
 ; pide elegir entre CEGAR a los arqueros (humo) y FRENAR al guerrero (baba): los dos JARRONES CARGADOS de la sala; la GUARDIA para cruzar el tiro
 ; resuelto vg.todos_derrotados

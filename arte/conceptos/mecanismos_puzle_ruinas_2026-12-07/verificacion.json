@@ -1,0 +1,92 @@
+[
+  {
+    "id": "embudo_agua_ruinas",
+    "width": 1312,
+    "height": 1199,
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "transparent_pixels": 809877,
+    "high_alpha_pixels": 736132
+  },
+  {
+    "id": "columna_flotador_ruinas",
+    "width": 1024,
+    "height": 1536,
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 821833,
+    "high_alpha_pixels": 721626
+  },
+  {
+    "id": "flotador_cremallera",
+    "width": 1024,
+    "height": 1536,
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 1166012,
+    "high_alpha_pixels": 389473
+  },
+  {
+    "id": "surco_ruinas_recto",
+    "width": 1774,
+    "height": 887,
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "transparent_pixels": 1119282,
+    "high_alpha_pixels": 431909
+  },
+  {
+    "id": "surco_ruinas_codo",
+    "width": 1536,
+    "height": 1024,
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 1030513,
+    "high_alpha_pixels": 518738
+  },
+  {
+    "id": "surco_ruinas_t",
+    "width": 1536,
+    "height": 1024,
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 1070640,
+    "high_alpha_pixels": 479394
+  },
+  {
+    "id": "surco_ruinas_puente",
+    "width": 1774,
+    "height": 887,
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "transparent_pixels": 925094,
+    "high_alpha_pixels": 629430
+  },
+  {
+    "id": "cerrojo_marco_ruinas",
+    "width": 1024,
+    "height": 1536,
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 536991,
+    "high_alpha_pixels": 1015212
+  },
+  {
+    "id": "boca_fuego_bronce",
+    "width": 1536,
+    "height": 1024,
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 902635,
+    "high_alpha_pixels": 647858
+  },
+  {
+    "id": "polea_marco",
+    "width": 1312,
+    "height": 1199,
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "transparent_pixels": 921073,
+    "high_alpha_pixels": 632361
+  }
+]

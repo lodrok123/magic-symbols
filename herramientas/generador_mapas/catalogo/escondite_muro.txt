@@ -2,7 +2,8 @@
 ; titulo Escondite tras el muro agrietado
 ; tipo premio
 ; necesita tierra+flecha
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Este concepto puede ser usado mucho para esconder cosas.
 ; resuelto muro.roto
 ; pide tierra
 ;  El escondite del Bosque 02 (norte de la linde). Un muro agrietado cierra un hueco en la pared; detrás espera un cofre. Lo rompen dos

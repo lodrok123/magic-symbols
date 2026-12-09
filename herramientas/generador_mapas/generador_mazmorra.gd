@@ -3176,6 +3176,8 @@ func _poblar() -> void:
 		_dado_sala("enemigos", int(s["id"]))
 		var celdas: Array = _celdas_sala(s).filter(func(c: Vector2i) -> bool: return not _ocupada.has(c) and not _cerca_de_puerta(c) and absi(c.x - inicio.x) + absi(c.y - inicio.y) >= 5)
 		var n: int = clampi(int(round(celdas.size() / CASILLAS_POR_ENEMIGO * fuerza * (0.6 + 0.8 * int(s["dist"]) / float(dmax)))), 0, 5)
+		if int(p.get("enemigo_minimo", 0)) > 0 and not celdas.is_empty():
+			n = maxi(n, clampi(int(p["enemigo_minimo"]), 0, 5))      # 7/12 (mapas nuevos): ninguna sala corriente sin enemigos; solo cambia las que salían a 0 (el dado de las demás no se toca)
 		if rol == "llave" and fuerza > 0.0:
 			n = maxi(n, 1)
 		if bool(s.get("rec_cerrar", false)):
@@ -3298,6 +3300,7 @@ func _poblar() -> void:
 					botin_j = "zona"                       # 30/11: ingrediente de la zona en vez de la poción (tabla `jarron_<bioma>`)
 				lineas.append("; pieza %s jarron %d %d botin=%s" % [jid, c.x, c.y, botin_j])
 				quiero_j -= 1
+	_poner_guardias_de_puzle(vivas, dmax)              # 7/12 (salas mixtas): guardia ligera en parte de las salas de puzle (`guardia_puzles`; sin el parámetro, nada)
 	p["_arqueros"] = hay_arquero
 	_aplicar_movidos()
 	_aplicar_anadidos(nv)
@@ -3310,6 +3313,107 @@ func _poblar() -> void:
 	_mover_inicio()                                    # 3/12: `inicio_en` (opcional): la S donde se pide, con todo lo demás ya puesto
 	_aplicar_retoques_finos()                          # 3/12 (fase 4): quitados, premios, piezas retocadas y pincel de terreno (sin las claves, nada)
 	_vestir_ruinas()                                   # 7/12: el vestido de las ruinas según la Ciudadela de Gondemunde (parámetro `vestido`; apagado = no hace nada)
+
+
+## 7/12 (Pablo: «salas mixtas», ESCALA_MAPAS_Y_ARENAS §6.3) · GUARDIA LIGERA DE LOS PUZLES. Con `guardia_puzles` (0..1; de serie 0 = nada, así que los mapas que ya existen salen igual; 0,7 en los
+## mapas nuevos, `DENSIDAD_MAPA_NUEVO`) esa fracción de las salas de puzle CORRIENTES que se pueden guardar lleva 1 o 2 enemigos cuerpo a cuerpo (2 si quedan 30 casillas libres o más).
+## Con v2 (dado propio por sala: `_dado_sala("guardia", id)`, y el dado de los demás pasos se deja como estaba). Una sala de puzle es ELEGIBLE salvo que:
+##   · su plantilla diga `; mixta no`, o lleve (sin `; mixta si`) un barril explosivo, una trampa (`trampa_*`), una vagoneta, una cuerda, una tinaja frágil, un mecanismo (prensa, mazo) o algo con
+##     tiempo (`dura=`, `fuga`, un id con «reloj»): un enemigo en medio las estropearía o las dispararía. Los PULSADORES no cuentan: ningún enemigo pisa una placa (`Pulsador3D` solo mira a la jugadora y al grupo `peso`);
+##   · sea campamento, jefe, lugar, combate (ya es mixta) o activador de una barrera (esa sala no es «puzle»), o esté en `salas_vacias`;
+##   · tras los márgenes queden menos de GUARDIA_CELDAS_MIN casillas libres (a 1 de una puerta, a 2 de toda pieza o casilla que nombre la plantilla, y sin agua).
+## `; mixta si` salta las exclusiones de la plantilla y el mínimo de casillas (basta con que haya sitio). La mezcla sale de la tabla del bioma, solo con GUARDIA_ENEMIGOS (los goblins, siempre
+## guerreros: sin arqueros que disparen a las piezas). El puzle NUNCA se abre al vencerlos: sin vigía ni cerrojo. La sala queda marcada con `mixta = true`.
+const GUARDIA_CELDAS_MIN: int = 8
+const GUARDIA_MARGEN: int = 1
+const GUARDIA_ENEMIGOS: Array[String] = ["goblin", "limo", "limo_tierra"]
+const GUARDIA_PIEZAS_VETADAS: Array[String] = ["barril", "trampa_dragon", "trampa_flechas", "vagoneta", "cuerda", "tinaja_fragil", "mecanismo"]
+
+
+func _poner_guardias_de_puzle(vivas: Array, dmax: int) -> void:
+	var fraccion: float = clampf(float(p.get("guardia_puzles", 0.0)), 0.0, 1.0)
+	if fraccion <= 0.0:
+		return
+	var estado: int = rng.state                       # el dado de los pasos siguientes (si alguno sigue la tirada de aquí) no se mueve
+	var cat: Dictionary = Catalogo.todos()
+	for s in vivas:
+		var sid: int = int(s["id"])
+		if String(s["rol"]) != "puzle" or _vacia(sid) or not puzles_puestos.has(sid) or bool(s.get("camp_mano", false)) or s.has("jefe_mano"):
+			continue
+		var cid: String = String(puzles_puestos[sid])
+		if not cat.has(cid) or cid == CAMPAMENTO or JEFES.has(cid):
+			continue
+		var e: Dictionary = cat[cid]
+		if Catalogo.es_combate(e) or Catalogo.es_lugar(e) or String(e.get("mixta", "auto")) == "no":
+			continue
+		var forzada: bool = String(e.get("mixta", "auto")) == "si"
+		if not forzada and _plantilla_sin_guardia(e):
+			continue
+		var celdas: Array = _celdas_de_guardia(s, sid)
+		if celdas.size() < (1 if forzada else GUARDIA_CELDAS_MIN):
+			continue
+		_dado_sala("guardia", sid)
+		if not _pct(fraccion * 100.0):
+			continue
+		var n: int = 2 if celdas.size() >= 30 else 1
+		_barajar(celdas)
+		var antes: int = int(s["enemigos"])
+		if _v2() and bool(p.get("enemigos_bioma", false)):
+			_enemigos_de_bioma(s, celdas, n, float(int(s["dist"])) / float(maxi(1, dmax)), GUARDIA_ENEMIGOS)
+		else:
+			for k in range(mini(n, celdas.size())):
+				letras[celdas[k]] = "W"
+				_ocupar(celdas[k])
+				_objeto(celdas[k], "guerrero")
+				s["enemigos"] = int(s["enemigos"]) + 1
+		if int(s["enemigos"]) > antes:
+			s["mixta"] = true
+	rng.state = estado
+
+
+## ¿Lleva la plantilla algo que un enemigo estropearía o que corre contra el reloj? (ver `_poner_guardias_de_puzle`)
+func _plantilla_sin_guardia(e: Dictionary) -> bool:
+	if String(e.get("id", "")).contains("reloj"):
+		return true
+	for l in (e["lineas"] as Array) + (e.get("lineas_cueva", []) as Array):
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 3 and t[0] == "pieza" and GUARDIA_PIEZAS_VETADAS.has(t[2]):
+			return true
+		if String(l).contains(" dura=") or String(l).contains(" fuga") or String(l).contains("=fuga"):
+			return true
+	return false
+
+
+## Las casillas de la sala `sid` donde cabe un guardia: suelo libre (sin agua), a más de una de una puerta y a más de GUARDIA_MARGEN (1 = no pegado: distancia 2 o más) de toda casilla ocupada (piezas y plano de la plantilla) y de toda casilla
+## que nombren sus líneas `; pieza` / `; puzle` ya trasladadas (celdas, rutas, bloques… = donde va la solución), dentro de la sala.
+func _celdas_de_guardia(s: Dictionary, sid: int) -> Array:
+	var r: Rect2i = s["rect"]
+	var cerca: Dictionary = {}
+	var marca: Callable = func(c: Vector2i) -> void:
+		for dy in range(-GUARDIA_MARGEN, GUARDIA_MARGEN + 1):
+			for dx in range(-GUARDIA_MARGEN, GUARDIA_MARGEN + 1):
+				cerca[c + Vector2i(dx, dy)] = true
+	var rx_sala: RegEx = RegEx.new()
+	rx_sala.compile("cats%d[a-z]?_" % sid)                # las piezas de esta sala (`cats4_…`, `cats4b_…`; no `cats40_…`)
+	var rx: RegEx = RegEx.new()
+	rx.compile("(\\d+),(\\d+)")
+	for c in _ocupada:
+		if r.grow(GUARDIA_MARGEN).has_point(c):
+			marca.call(c)
+	for l in lineas:
+		var txt: String = String(l)
+		if rx_sala.search(txt) == null:
+			continue
+		var t: PackedStringArray = txt.substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
+			marca.call(Vector2i(t[3].to_int(), t[4].to_int()))
+		for m in rx.search_all(txt):
+			marca.call(Vector2i(m.get_string(1).to_int(), m.get_string(2).to_int()))
+	var res: Array = []
+	for c in _celdas_sala(s):
+		if _libre(c) and not cerca.has(c) and not _cerca_de_puerta(c):
+			res.append(c)
+	return res
 
 
 ## Las charcas de `_poblar` (paso 5), sacadas aquí el 2/12 para poder ponerlas después de los enemigos con v2 (con v1, en su sitio de siempre y sin cambios).
@@ -4080,8 +4184,27 @@ static func bioma_con_tabla(par: Dictionary, tabla: Dictionary) -> String:
 ## (≈ 6 plantas por sala, de 4 a 8 cada vez que se carga), una fuente por sala, jarrones y cofres del bioma. Y el reparto de enemigos por bioma (ENEMIGOS_POR_BIOMA).
 static func extras_mapa_nuevo() -> Dictionary:
 	# 7/12: `vestido` (el atrezo de las ruinas, `_vestir_ruinas`): solo actúa con estilo «ruinas»
-	return {"v": 2, "recolectables": 3.0, "fuentes_reactivas": 1.0, "jarrones_zona": true, "cofres_variados": true, "enemigos_bioma": true, "ventaja_escenario": true,
+	var extras: Dictionary = {"v": 2, "recolectables": 3.0, "fuentes_reactivas": 1.0, "jarrones_zona": true, "cofres_variados": true, "enemigos_bioma": true, "ventaja_escenario": true,
 		"vestido": 1.0, "luz_objetivo": true}      # 7/12: el sol sobre el objetivo de cada puzle y faroles con luz en las puertas (ruinas con techo)
+	extras.merge(DENSIDAD_MAPA_NUEVO, true)
+	return extras
+
+
+## 7/12 (Pablo: «densidad de ESCALA_MAPAS_Y_ARENAS §6.3 por defecto en un nivel nuevo»): tamaño y contenido de serie de un mapa NUEVO, para un nivel de 60-90 s de ruta (10-14 salas,
+## 6-8 puzles, 2-4 enemigos por sala, 5-7 cofres, 2-4 rompibles por sala). A diferencia del resto de `extras_mapa_nuevo`, estas claves SÍ existen en `parametros_defecto()` (con su
+## valor de siempre: así los mapas que ya existen, los lotes y las pruebas salen idénticos); solo la herramienta las pisa al crear un mapa nuevo (`_ready`). Las que no son de
+## ese algoritmo no se ven en el panel y no hacen nada (OJO: `guardia_puzles` es la excepción, no está en `parametros_defecto()`: sin él vale 0) (`n_salas`/`lado_*`: página; `tamano_sala`: cueva; `claros`/`tamano_claro`: bosque).
+const DENSIDAD_MAPA_NUEVO: Dictionary = {
+	"ancho": 48, "alto": 44,                                       # mapa de ~40-55 casillas de lado (antes 40 × 34)
+	"sala_min": 3, "sala_max": 4, "reparto": "densas",             # salas: salas de 8-11 casillas (antes 5-11) y pasillos cortos
+	"n_salas": 13, "lado_min": 6, "lado_max": 9,                   # página (antes 9 salas de 4-8)
+	"tamano_sala": 5.0, "relleno": 50,                             # cueva (antes 10 y 56): con 7 y 56 salían 9-10 claros; los claros son suelo / 70 (tope 12), así que lo que los sube es el suelo (`relleno`): ahora 11-12
+	"claros": 12, "tamano_claro": 3,                               # bosque (antes 6 claros de radio 5); con radio 4 solo caben 7-9 salas y los puzles se las llevan todas
+	"puzles": 6, "puzles_combate": 3,                              # 6 puzles y 3 salas de combate de plantilla (antes 0 y 0): con las de guardia son las salas mixtas del nivel
+	"combates_primero": true, "enemigo_minimo": 1,                 # 7/12 (2.ª pasada de salas mixtas): combates de plantilla antes que los puzles (en salas de 9 × 8 o más) y al menos 1 enemigo en toda sala corriente; no están en `parametros_defecto()`: sin ellos, nada
+	"guardia_puzles": 0.7,                                         # 7/12: el 70 % de los puzles corrientes que se pueden guardar lleva 1-2 enemigos cuerpo a cuerpo (`_poner_guardias_de_puzle`); no está en `parametros_defecto()`: sin él, 0
+	"enemigos": 1.3, "jarrones": 4.0,                              # 2-4 enemigos por sala de combate y 2-4 rompibles por sala (antes 1,0 y 1,0)
+}
 
 
 ## 5/12 (regla R1 de Pablo): ¿lleva el mapa la ventaja de escenario de relleno? Parámetro `ventaja_escenario` (encendido de serie solo en los mapas NUEVOS, `extras_mapa_nuevo`; los
@@ -4126,6 +4249,7 @@ func _poner_ventaja(s: Dictionary, celdas: Array) -> bool:
 		if not _puede_bloquear(c):
 			continue
 		_ocupar(c, true)
+		_ocupado_bioma[c] = true                    # 7/12: las charcas (que van después, con lo ocupado ANTES de los enemigos) esquivan también la ventaja: antes podían inundarla («cae en el agua»)
 		var id_v: String = _id("ventaja_%s_s%d" % [tipo, sid])
 		_objeto(c, tipo, id_v)
 		if tipo == "jarron":
@@ -4177,7 +4301,8 @@ var _ocupado_bioma: Dictionary = {}
 ## distancia / la mayor. Usa el dado de la sala (v2): otra tirada de una sala solo cambia esa sala. Cada uno va en la primera casilla libre que le vale (el jabalí, con
 ## sitio para embestir; el mouro, con su mámoa al lado dentro de la sala; la Compaña, con su camino dentro de la sala); si no hay ninguna, ese tipo no sale en esta sala.
 ## Devuelve si ha puesto algún arquero.
-func _enemigos_de_bioma(s: Dictionary, celdas: Array, n: int, lejania: float) -> bool:
+func _enemigos_de_bioma(s: Dictionary, celdas: Array, n: int, lejania: float, solo: Array = []) -> bool:
+	# 7/12 (salas mixtas): `solo` (vacío = toda la tabla, como siempre) limita la mezcla a esas claves y el goblin sale siempre guerrero (guardia ligera de un puzle: `_poner_guardias_de_puzle`).
 	var tabla: Array = ENEMIGOS_POR_BIOMA[bioma_enemigos(p)]
 	var sid: int = int(s["id"])
 	var r: Rect2i = s["rect"]
@@ -4198,6 +4323,8 @@ func _enemigos_de_bioma(s: Dictionary, celdas: Array, n: int, lejania: float) ->
 			var clave: String = String(fila[0])
 			if vetados.has(clave) or int(fila[2]) > presupuesto or lejania < float(fila[3]) or celdas.size() < int(fila[4]):
 				continue
+			if not solo.is_empty() and not solo.has(clave):
+				continue
 			if (solo_vigia and ENEMIGOS_SIN_CERRAR.has(clave)) or (clave == "chaman" and goblins < 1):
 				continue
 			opciones.append(fila)
@@ -4215,7 +4342,7 @@ func _enemigos_de_bioma(s: Dictionary, celdas: Array, n: int, lejania: float) ->
 		if clave_e == "goblin":
 			var cg: Vector2i = celdas[i]
 			i += 1
-			var arquero: bool = _pct(float(p["arqueros"]))
+			var arquero: bool = false if not solo.is_empty() else _pct(float(p["arqueros"]))
 			letras[cg] = "A" if arquero else "W"
 			hay_arquero = hay_arquero or arquero
 			_ocupar(cg)
@@ -6294,7 +6421,7 @@ func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String,
 		if kv.size() != 2:
 			continue
 		var valor: String = kv[1]
-		if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces"].has(kv[0]) or valor.contains("casilla("):
+		if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde"].has(kv[0]) or valor.contains("casilla("):
 			var res: String = ""
 			var desde: int = 0
 			for m in pares.search_all(valor):
@@ -6449,7 +6576,12 @@ func _repartir_v2(vivas: Array, nv: String, cat: Dictionary, quiero: int, quiero
 		else:
 			avisos.append("La plantilla «%s» de la sala fijada %d no se ha podido poner: %s" % [cid, int(s["id"]), motivo])
 			huerfanos.append({"tipo": "puzle", "clave": str(int(s["id"])), "puzle": cid, "motivo": motivo})
-	for combate in [false, true]:
+	# 7/12 (`combates_primero`, solo mapas nuevos): las salas de combate, ANTES que los puzles y solo en salas que las alojan sin excavar (COMBATE_SALA_MIN); las que no caben ahí se reparten al final como siempre.
+	var primero: bool = bool(p.get("combates_primero", false)) and quiero_c > 0
+	var pasadas: Array = [true, false, true] if primero else [false, true]
+	for k_pasada in range(pasadas.size()):
+		var combate: bool = pasadas[k_pasada]
+		var solo_grandes: bool = primero and k_pasada == 0
 		var pedido: int = quiero_c if combate else quiero
 		if pedido <= 0:
 			continue
@@ -6466,6 +6598,8 @@ func _repartir_v2(vivas: Array, nv: String, cat: Dictionary, quiero: int, quiero
 		var paso: String = "combate" if combate else "puzles"
 		var sp: int = _semilla_paso(paso)
 		var libres: Array = vivas.filter(func(s: Dictionary) -> bool: return String(s["rol"]) == "" and not _vacia(int(s["id"])) and _fija(int(s["id"])) == null)
+		if solo_grandes:
+			libres = libres.filter(func(s: Dictionary) -> bool: return (s["rect"] as Rect2i).size.x >= COMBATE_SALA_MIN.x and (s["rect"] as Rect2i).size.y >= COMBATE_SALA_MIN.y)
 		var prio: Dictionary = {}
 		for s in libres:
 			prio[int(s["id"])] = _h("%d|sala|%d" % [sp, int(s["id"])])
@@ -6484,8 +6618,15 @@ func _repartir_v2(vivas: Array, nv: String, cat: Dictionary, quiero: int, quiero
 					usadas[cid] = true
 					puestos += 1
 					break
+		if solo_grandes:
+			faltan[1] = int(faltan[1]) - puestos
+			continue
 		if puestos < falta:
 			avisos.append("Solo caben %d %s del catálogo de los %d pedidos." % [puestos + pedido - falta, "salas de combate" if combate else "puzles", pedido])
+
+
+## Tamaño mínimo de sala para las plantillas de combate de `combates_primero` (las de 9 × 8 de ancho × alto; las de 11 × 8, 13 × 11… se prueban y, si no caben, se pasa a otra sala).
+const COMBATE_SALA_MIN: Vector2i = Vector2i(9, 8)
 
 
 ## Los ids de plantilla ordenados por su puntuación con esa semilla de sala (la mayor primero).
@@ -7879,7 +8020,7 @@ func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv
 				if kv.size() != 2:
 					continue
 				var valor: String = kv[1]
-				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces"].has(kv[0]) or valor.contains("casilla("):
+				if ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde"].has(kv[0]) or valor.contains("casilla("):
 					valor = mover_pares.call(valor)
 				for id in locales:
 					var er: RegEx = RegEx.create_from_string("(?<![A-Za-z0-9_.])" + String(id) + "(?![A-Za-z0-9_])")

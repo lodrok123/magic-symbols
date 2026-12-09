@@ -3,7 +3,8 @@
 ; tipo combate
 ; necesita fuego+flecha
 ; bioma cueva
-; validacion pendiente
+; validacion aceptado
+; nota_playtest La mejor sala de combate pero no se como se puede pasar.
 ; pide fuego
 ; resuelto vg.todos_derrotados
 ; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 4:4 | max 10
@@ -12,6 +13,9 @@
 ;  pequeños, que el vigía también cuenta si nacen dentro de la sala). Se pelea esquivando de columna en columna; el limo es lento, así que el riesgo es el cerco. Cifras: 3 limos (con los hijos, 5 o 6 cuerpos
 ;  en total). El cofre (común) está en medio y APARECE al limpiar. No usa gatopedros: huyen a saltos y piden mucho suelo libre alrededor (30 casillas a 4 o menos), que esta sala con columnas no da; podrían
 ;  ser una plantilla aparte en una sala más abierta.
+;  8/12 (playtest de Pablo: «La mejor sala de combate pero no sé cómo se puede pasar»): la nota de arriba estaba mal. Un limo SIN elemento ABSORBE el primer fuego (se tiñe de fuego) y desde ahí el fuego
+;  lo hace crecer y lo cura: con «pide fuego» no se podía. Ahora los tres nacen TEÑIDOS DE AGUA (azules): el fuego los PARTE en dos pequeños y un pequeño con fuego MUERE. Solución: flecha de fuego a
+;  cada limo, y otra a cada pequeño. Ojo: el agua los hace crecer (y, grandes, los cura); su salto moja.
 #########
 ##.....##
 ##.##..##
@@ -20,9 +24,9 @@
 ##...####
 ##...####
 .........
-; pieza l1 limo 4 1
-; pieza l2 limo 2 4
-; pieza l3 limo 6 3
+; pieza l1 limo 4 1 elemento=agua
+; pieza l2 limo 2 4 elemento=agua
+; pieza l3 limo 6 3 elemento=agua
 ; pieza b1 barril 2 6
 ; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
 ; pieza cofre cofre 4 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:30+esquirla_cristal:2

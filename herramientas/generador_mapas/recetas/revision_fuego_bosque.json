@@ -1,0 +1,91 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Láminas: fuego del bosque 1-8"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "lf_puente_suspendido"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "lf_mecha_bifurcada"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "choque_termico"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "braseros_orden"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "setas_veneno"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "rele_braseros"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "gotera_brasero"
+    },
+    {
+      "id": "s8",
+      "tipo": "puzle",
+      "plantilla": "lf_jarron_une_llamas"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "s8"
+    },
+    {
+      "de": "s8",
+      "a": "tesoro"
+    }
+  ]
+}

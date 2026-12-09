@@ -2,7 +2,7 @@
 ; titulo Rojo y morado
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion rechazado
 ; dificultad 3
 ; pide la GUARDIA y la voltereta, y fuego para el barril
 ; resuelto vg.todos_derrotados

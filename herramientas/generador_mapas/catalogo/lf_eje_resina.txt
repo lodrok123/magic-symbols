@@ -1,0 +1,28 @@
+; catalogo lf_eje_resina
+; titulo 9 El eje de resina
+; tipo salida
+; necesita fuego+flecha
+; validacion aceptado
+; nota_playtest 8/12 Pablo: «1 aceptado» (sala 1 de PtFuegoBosque2).
+; pide fuego
+; activa molino.girando
+; resuelto molino.girando
+; prueba solucion A: reposo 3 | golpe fuego molino desde 2:4 | espera molino girando | max 20
+; prueba nada: reposo 10 | nunca molino girando | durante 8
+; prueba nada_agua: reposo 3 | golpe agua molino desde 2:4 | nunca molino girando | durante 8
+;  Lámina 3 de fuego del bosque (Pablo, 7/12). Un manantial echa agua sin parar por un canal y la rueda de un molino está metida en él, pero un
+;  ATASCO DE RESINA (pegotes ámbar en el eje) la tiene clavada: el agua corre y la rueda solo tiembla. Un golpe de FUEGO a la rueda funde la resina
+;  (gotea) y la rueda gira con la corriente: se abre la salida. El agua no la mueve. Es `molino_hielo` sin la compuerta de hielo (el hielo está fuera
+;  de la demo); la resina va en el propio molino (`atasco=si`). Se dispara de lado, desde la orilla: la flecha de fuego se apagaría cruzando el canal.
+#######
+###c###
+###c###
+###c###
+#..c..#
+#..c..#
+#.....#
+.......
+; pieza manantial manantial 3 1 caudal=1.5 rampa=no
+; pieza canal cuenca 3 2 celdas=3,2..3,4
+; pieza molino molino 3 4 umbral=0.3 hechizo=no atasco=si
+; pieza desague cuenca 3 5 fijo=0.02

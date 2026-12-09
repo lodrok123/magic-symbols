@@ -1,0 +1,177 @@
+{
+  "fecha": "2026-12-08",
+  "autor": "Claude",
+  "titulo": "Fuego y agua del bosque · puzles 22-42 (segunda integración)",
+  "carpeta_laminas": "res://output/conceptos_puzles_2026-12-08/fuego_agua_22-42",
+  "nota": "Análisis de viabilidad de las láminas 22-42 (fuego y agua, bosque) contra las piezas que ya tiene el juego (escenas/puzle.gd) y las decisiones de Pablo. coste: bajo = solo plantilla y reglas; medio = una pieza o variante nueva pequeña; alto = mecánica nueva. recomendacion: aceptar | cambiar | rechazar (es la de Claude; decide Pablo en el laboratorio).",
+  "puzles": {
+    "22": {
+      "existe": "Zarzas que arden (seto, letra z), bancal que germina con agua y guarda la flag, puente que se tiende por regla.",
+      "falta": "El dibujo: semilla en un cuenco de piedra y un puente con forma de raíz arqueada (variante del puente).",
+      "riesgo": "Atajo: un escalón de tierra (suelo + tierra) podría cruzar el corte. Si el agua llega a la semilla con la cáscara puesta no debe germinar.",
+      "mejora": "Corte de dos casillas de agua honda para que la tierra no lo salve, y regla «germina solo si la zarza está consumida». Prueba «nada_tierra» obligatoria.",
+      "coste": "bajo",
+      "recomendacion": "aceptar"
+    },
+    "23": {
+      "existe": "La balsa flota cuando el agua de su casilla llega al calado; hay hierba y zarzas que arden.",
+      "falta": "Nenúfar pisable (una balsa de una casilla sin ruta, con aspecto de hoja) y la red que lo retiene (regla: no flota mientras la red esté entera). De dónde sale el agua que sube el estanque (tinaja o manantial).",
+      "riesgo": "Subir el estanque con hechizos de agua puede pedir demasiado volumen. La receta «fuego + líneas (haz)» es fina de más: las hojas no arden.",
+      "mejora": "Fuego normal a la red; el agua la da una tinaja que la jugadora abre con agua. Tres hojas en fila como pasos.",
+      "coste": "medio",
+      "recomendacion": "aceptar"
+    },
+    "24": {
+      "existe": "El mural que se limpia con agua (mural: limpiar).",
+      "falta": "Carbón, turbidez y filtro; llevar la leña de la hornilla a la cesta (la jugadora no transporta objetos así).",
+      "riesgo": "Tres conceptos nuevos para una recompensa que es solo una pista. Poco legible: «agua turbia» no se lee en la maqueta.",
+      "mejora": "Simplificar: la leña se quema DENTRO de la cesta de piedra (seto en su casilla) y, consumida, el agua que cae por ella limpia el mural de abajo (regla si=seto.consumido). Mismo mensaje, cero piezas nuevas.",
+      "coste": "alto",
+      "recomendacion": "cambiar"
+    },
+    "25": {
+      "existe": "Balanza colgante (colgante tipo=balanza, plantilla balanza_rocas) y cubos con peso de agua.",
+      "falta": "Evaporar agua de una cubeta con fuego poco a poco y que la viga sea la pasarela.",
+      "riesgo": "Ajuste fino de pesos: frustrante si no se ve cuánto falta. Repite la balanza que ya hay.",
+      "mejora": "Pesos en pasos discretos (cada fuego quita una medida, cada agua añade una) y marca de nivel en el bastidor.",
+      "coste": "alto",
+      "recomendacion": "cambiar"
+    },
+    "26": {
+      "existe": "Cubo colgante con gotera (colgante tipo=cubo gotea=) que sube la reja; barro que se cuece con fuego (puente de barro del puzle 12).",
+      "falta": "Parche de arcilla en el cubo: agua lo ablanda, fuego lo cuece.",
+      "riesgo": "26, 27 y 36 son el mismo mecanismo (cubo, polea, reja): tres salas iguales cansan.",
+      "mejora": "Fusionar con 27 en una sala de dos pasos o quedarse solo con uno de los tres.",
+      "coste": "medio",
+      "recomendacion": "cambiar"
+    },
+    "27": {
+      "existe": "Cubo colgante que pesa con agua y sube la reja; cuerda que arde; reja.",
+      "falta": "El pasador como retención (regla: la reja solo sube si el pasador está roto). La cuerda de carga no debe arder (colgante sin arde=si).",
+      "riesgo": "Si el pasador se quema antes de llenar, el cubo vacío no pesa: bien, pero hay que poder volver a llenarlo.",
+      "mejora": "Ninguna de fondo; es el más limpio de los tres de cubo.",
+      "coste": "bajo",
+      "recomendacion": "aceptar"
+    },
+    "28": {
+      "existe": "Seta venenosa que exhala nube (respiradero; acción apagar), nube que arde, detector de nivel de agua (nivel alcanzado).",
+      "falta": "Dibujo de la varilla flotador → tapa. Regla: cuando=nivel.alcanzado hace=respiradero.apagar.",
+      "riesgo": "Quemar la nube sin cerrar la fuente: vuelve a exhalar a los pocos segundos, así que ya obliga.",
+      "mejora": "Que la tapa baje despacio y se vea; la nube restante solo se quema con fuego desde fuera del radio.",
+      "coste": "bajo",
+      "recomendacion": "aceptar"
+    },
+    "29": {
+      "existe": "Braseros, contador de lo que arde, cuenco con agua (condensador: el calor lo evapora), puerta.",
+      "falta": "Solo el montaje y la pista grabada (llama · gota · llama).",
+      "riesgo": "Fácil si el fuego no seca el cuenco: hay que comprobar que un fuego ancho lo evapore y que el agua apague los braseros.",
+      "mejora": "Receptores a una casilla de distancia: con fuego ancho se pierde el agua, con agua ancha se apagan los braseros. Obliga a formas finas sin pedir glifos raros.",
+      "coste": "bajo",
+      "recomendacion": "aceptar"
+    },
+    "30": {
+      "existe": "Compuerta que se abre con fuego (compuerta abre_con=fuego), resina que el fuego funde (molino del puzle 9), bancal que germina con agua.",
+      "falta": "Tapón de corcho que flota por una guía.",
+      "riesgo": "Repite el 9 (resina) y el 37 (flotador).",
+      "mejora": "Simplificar: el tapón de resina es una compuerta abre_con=fuego; al abrirse el agua corre por gravedad y germina el parterre, que abre el paso. Sin flotador.",
+      "coste": "bajo",
+      "recomendacion": "cambiar"
+    },
+    "31": {
+      "existe": "Cuenco que hierve con fuego (molino de vapor del puzle 10).",
+      "falta": "Cámara cerrada, pistón y peldaño que sube a un rellano.",
+      "riesgo": "Choca con la decisión «demo sin barrera ni altura» (27/11): no hay alturas que subir. Repite el vapor del 10.",
+      "mejora": "Si se quiere salvar: el vapor empuja un puente levadizo en horizontal. Pero sería otro 10.",
+      "coste": "alto",
+      "recomendacion": "rechazar"
+    },
+    "32": {
+      "existe": "Condensador (MaterialPuzle): el calor evapora de su reserva y llena un receptor. Reja por regla.",
+      "falta": "Dibujo de campana, conducto y receptor tras el muro; regla cuando=condensador.lleno hace=reja.abrir.",
+      "riesgo": "Hay que comprobar si el condensador necesita frío para condensar (la demo no tiene hielo).",
+      "mejora": "Receptor a la vista pero fuera de tiro (detrás de un muro con ventana), para que se entienda sin vista de corte.",
+      "coste": "bajo",
+      "recomendacion": "aceptar"
+    },
+    "33": {
+      "existe": "Boca de dragón (trampa_dragon), muro de agua con permanencia (glifos), telaraña o zarzas que arden.",
+      "falta": "Nada: solo el montaje.",
+      "riesgo": "Atajo: el agua apaga la boca del dragón (trampa_dragon agua=si por defecto). Comprobar que la permanencia esté en el kit de la demo.",
+      "mejora": "Trampa con agua=no, para que la pared de agua sea la solución y no mojar la boca.",
+      "coste": "bajo",
+      "recomendacion": "aceptar"
+    },
+    "34": {
+      "existe": "Cuerda que arde y suelta un puente o compuerta; zarza mojable que no prende un rato (seto mojable=si).",
+      "falta": "Cuerda mojable (como el seto mojable) y el glifo de ALTURA para dar arriba y no abajo.",
+      "riesgo": "Apuntar a dos alturas en la misma casilla es poco legible con cámara fija.",
+      "mejora": "Sin altura: las dos cuerdas en planta, en línea; una flecha de fuego las quemaría las dos si no mojas antes la de la cesta. Misma idea (proteger una, quemar otra) y legible.",
+      "coste": "medio",
+      "recomendacion": "cambiar"
+    },
+    "35": {
+      "existe": "Bloque empujable, muro que se rompe a golpes, muro de agua viajero (decisión línea vertical + flecha).",
+      "falta": "Que la ola empuje el tronco y que el choque rompa la puerta de tablones.",
+      "riesgo": "Física de empuje nueva y difícil de afinar.",
+      "mejora": "Tronco = bloque empujable que el muro de agua viajero arrastra; puerta = muro de un golpe que rompe al chocar. Si el muro viajero no empuja bloques hoy, es trabajo nuevo.",
+      "coste": "alto",
+      "recomendacion": "cambiar"
+    },
+    "36": {
+      "existe": "Cubo colgante con polea; telaraña o zarzas que arden.",
+      "falta": "Que el cubo levante una prensa en vez de una reja.",
+      "riesgo": "Tercer puzle de cubo y polea (con 26 y 27).",
+      "mejora": "Descartar o guardar la telaraña sobre el cofre como remate de otro puzle.",
+      "coste": "medio",
+      "recomendacion": "rechazar"
+    },
+    "37": {
+      "existe": "Detector de nivel, cofre que aparece por flag, zarzas o corteza que arden.",
+      "falta": "Pozo con flotador y llave que sube con el agua (dibujo y movimiento).",
+      "riesgo": "Parecido al 30 si se conserva el flotador allí.",
+      "mejora": "La tapa de corteza es una zarza; al alcanzar el nivel el flotador sube con la llave hasta la boca (la llave es un objeto que se coge).",
+      "coste": "medio",
+      "recomendacion": "aceptar"
+    },
+    "38": {
+      "existe": "Pista de sombras con molde (puzle 11, objetos/sombra_pista_3d.gd), balsa que flota, brasero.",
+      "falta": "Que la altura del brasero (según el agua) mueva la sombra entre tres marcas.",
+      "riesgo": "Repite el 11 (sombras) justo cuando acaba de rehacerse.",
+      "mejora": "Aparcar hasta ver cómo queda el 11 en el playtest; si gusta, esta es su versión con agua.",
+      "coste": "medio",
+      "recomendacion": "cambiar"
+    },
+    "39": {
+      "existe": "Suelo quemado (estado del suelo), braseros, compuertas que abren con fuego, cauces.",
+      "falta": "Depósito elevado con tres bajantes y el alero que tapa los tiros directos.",
+      "riesgo": "Un fuego ancho funde los tres tapones y apaga los braseros: es la gracia, pero hay que medirlo.",
+      "mejora": "Tapones = tres compuertas abre_con=fuego en fila; solo la del centro cae sobre el pasillo. Sin piezas nuevas salvo el dibujo del alero.",
+      "coste": "medio",
+      "recomendacion": "aceptar"
+    },
+    "40": {
+      "existe": "Roca térmica que se pone al rojo y se enfría (muro termica=si), vapor al mojar lo caliente, precipicio.",
+      "falta": "Losas pisables con retención de calor distinta y losas falsas que caen.",
+      "riesgo": "Ensayo y error castigado si falso y verdadero se ven iguales; choca con «suelo legible» (6/11).",
+      "mejora": "Las falsas no se caen: solo no humean y llevan a un callejón. O que el vapor dure lo bastante para memorizar el camino.",
+      "coste": "alto",
+      "recomendacion": "cambiar"
+    },
+    "41": {
+      "existe": "Balsa con ruta y cofre encima, compuertas, cuerda que suelta una compuerta al arder.",
+      "falta": "Elegir ramal: la balsa sigue una ruta fija; con la compuerta cerrada no hay agua y no avanza.",
+      "riesgo": "Si se queman los dos pasadores la balsa se va por el ramal malo: necesita volver a empezar (reaparecer).",
+      "mejora": "Una ruta por el ramal hoja; el ramal espiral desvía el agua y deja la balsa varada hasta reiniciar con un pulsador.",
+      "coste": "medio",
+      "recomendacion": "aceptar"
+    },
+    "42": {
+      "existe": "Brasero que va y viene por una ruta (farol móvil, sala 6 de PtFuegoBosque3), balsa con ruta, compuerta o zarza que arde.",
+      "falta": "Llevar el brasero encima de la balsa y que su llama prenda el cierre al llegar.",
+      "riesgo": "Parecido a «buscar el farol móvil».",
+      "mejora": "Cierre de cera = compuerta abre_con=fuego al lado del muelle; la balsa atraca y su brasero la abre.",
+      "coste": "medio",
+      "recomendacion": "aceptar"
+    }
+  }
+}

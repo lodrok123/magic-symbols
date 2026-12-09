@@ -269,6 +269,9 @@ class _Captador extends Node:
 
 	func _input(ev: InputEvent) -> void:
 		if rev != null and rev._abierto and ev is InputEventKey:
+			if rev._escribir_tecla_del_juego(ev as InputEventKey):
+				get_viewport().set_input_as_handled()
+				return
 			rev._tecla_abierto(ev as InputEventKey)
 			if (ev as InputEventKey).keycode in [KEY_1, KEY_2, KEY_3, KEY_KP_1, KEY_KP_2, KEY_KP_3, KEY_ESCAPE, KEY_TAB]:
 				get_viewport().set_input_as_handled()      # aunque no cambie nada (p. ej. la suelta de la tecla), que no llegue al juego
@@ -287,6 +290,20 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	if _captador != null and is_instance_valid(_captador):
 		_captador.queue_free()
+
+
+## 8/12 (Pablo: «algunas teclas no escriben, M e I»; «revisa si hay más»): con la caja de comentario escribiendo, las letras que además son teclas del juego (M = mapa,
+## I = mochila, J = misiones, también en mayúscula) y los números 1/2/3 (hechizos, y la decisión del propio panel) se los quedaban los `_input` del juego, que van ANTES
+## que la caja (Godot reparte `_input` y luego la interfaz). Aquí, que va el primero, TODO carácter escribible se escribe en la caja a mano y no sigue: así no depende de
+## qué teclas tenga hoy el juego. Lo que no es un carácter (flechas, borrar, Intro, Inicio/Fin, Ctrl+C/V/Z) sigue su camino normal hasta la caja. AltGr (Ctrl+Alt a la
+## vez en Windows: @, #, €) sí escribe. true si lo ha escrito.
+func _escribir_tecla_del_juego(k: InputEventKey) -> bool:
+	if _caja == null or not _caja.has_focus() or not k.pressed or k.unicode < 32 or k.unicode == 127 or k.meta_pressed:
+		return false
+	if k.ctrl_pressed != k.alt_pressed:
+		return false                                    # Ctrl+letra (atajos de la caja) o Alt+letra: no es escribir
+	_caja.insert_text_at_caret(char(k.unicode))
+	return true
 
 
 func _tecla_abierto(k: InputEventKey) -> void:

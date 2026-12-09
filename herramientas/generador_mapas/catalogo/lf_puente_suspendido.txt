@@ -1,0 +1,22 @@
+; catalogo lf_puente_suspendido
+; titulo 1 El puente suspendido
+; tipo paso
+; necesita fuego+flecha
+; validacion pendiente
+; resuelto puente.tendido
+; pide fuego
+; estira x
+;  Lámina 1 de fuego del bosque (Pablo, 7/12; arte/conceptos/puzles_fuego_bosque_2026-12-07). Es `puente_cuerda` sin la placa de agua: un arroyo
+;  hondo de lado a lado y un puente plegado que lo cruza, sostenido por una cuerda en esta orilla. Fuego a la cuerda: arde, el puente cae y queda
+;  tendido (flag). OJO (chat 7/12): se resuelve con un solo disparo de fuego. En la lámina el tablero cae como un puente levadizo; aquí se despliega.
+.
+.
+.
+~
+~
+.
+.
+; pieza puente puente $X1 3 celdas=$X1,3+$X1,4
+; pieza cuerda cuerda 1 5 sostiene=puente
+; puzle marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)
+; puzle vuelve cuando=flag.$NIVEL.$ID.puente hace=puente.tender

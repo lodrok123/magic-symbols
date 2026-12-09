@@ -2,7 +2,7 @@
 ; titulo La roca sobre la lava enfriada
 ; tipo premio
 ; necesita agua+flecha
-; validacion pendiente
+; validacion aceptado
 ; pide agua y empujar
 ; resuelto peso.activo
 ; prueba solucion A: golpe agua rio desde 2:2 | empuja roca e 4 | espera peso activo | espera cofre cerrado | max 15 | abre cofre

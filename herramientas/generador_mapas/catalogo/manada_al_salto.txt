@@ -3,7 +3,8 @@
 ; tipo combate
 ; bioma bosque
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Esto solo funciona si el muro de agua/fuego no detiene que el animal salte.
 ; dificultad 3
 ; pide cortar el salto (setos y columnas) y el barril para la manada
 ; resuelto vg.todos_derrotados

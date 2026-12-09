@@ -2,7 +2,8 @@
 ; titulo Río de lava
 ; tipo paso
 ; necesita agua+flecha | hielo+flecha
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Vale, tambien podemos aceptar tierra como solución si pones un suelo.
 ; pide agua
 ; estira x
 ;  El río de lava de la Cueva (C3), de lado a lado de la sala. El agua o el hielo lo enfrían en roca (la casilla y sus cuatro vecinas) y

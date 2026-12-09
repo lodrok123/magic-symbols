@@ -1,0 +1,27 @@
+; catalogo lm_cuna_compuerta
+; titulo La cuña y la compuerta
+; tipo paso
+; necesita tierra+suelo+flecha+linea
+; bioma ruinas
+; validacion pendiente
+; diseno 8/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07/tierra_4-6.png): tierra 4. Una reja que solo está abierta mientras se pisa una placa, a tres casillas de ella por un pasillo, y se cierra en cuanto se suelta: correr no basta. Con la placa pisada, tierra + suelo + flecha + una línea tiende tierra por el pasillo hasta la casilla de la reja (tierra + suelo + flecha cubre dos casillas; la línea añade la tercera); al soltar la placa la reja intenta cerrarse, se atasca en la cuña de tierra y se pasa por encima hasta que la tierra caduca. La placa es de pisada (`pisada=si`): dejar un escalón encima NO la sujeta, así que el atajo de sujetar la placa con tierra no existe. (decisión 8/12)
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.atascada
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: cruza 4:4 a 4:3 | espera rj abierta | max 3 | golpe tierra 4:0 con suelo+flecha+linea_x desde 4:3 | reposo 1 | cruza 4:3 a 4:1 | espera rj atascada | max 3 | cruza 4:1 a 4:0
+; prueba nada: cruza 4:4 a 4:3 | espera rj abierta | max 3 | cruza 4:3 a 4:1 | espera rj cerrada | max 3 | reposo 3 | nunca rj abierta | durante 3
+; prueba nada_corto: cruza 4:4 a 4:3 | espera rj abierta | max 3 | golpe tierra 4:0 con suelo+flecha desde 4:3 | reposo 1 | cruza 4:3 a 4:1 | espera rj cerrada | max 3 | nunca rj atascada | durante 3
+; prueba nada_escalon_en_la_placa: cruza 4:4 a 4:4 | golpe tierra 4:3 con suelo desde 4:4 | reposo 1.5 | nunca rj abierta | durante 3
+####R####
+####.####
+####.####
+##.....##
+##.....##
+.........
+; pieza rj puerta 4 0 modelo=reja atasca=si
+; pieza placa pulsador 4 3 modo=presencia pisada=si $MODELO
+; puzle abre cuando=placa.pulsado hace=rj.abrir
+; puzle cierra cuando=placa.soltado hace=rj.cerrar

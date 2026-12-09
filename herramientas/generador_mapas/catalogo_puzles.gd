@@ -53,6 +53,12 @@ extends RefCounted
 ##   ; cueva pieza …               una línea que solo se escribe si el estilo del mapa es «cueva» (el brasero con el modelo de la Cueva)
 ##   ; bioma ruinas [cueva …]      (27/11) los ESTILOS del mapa (`estilo` del generador: cueva | bosque | pantano | ruinas) donde el REPARTO AUTOMÁTICO puede poner la plantilla. Sin la línea, vale en todos
 ##                                   (las 41 de antes). Solo filtra el reparto automático (`puzles` > 0): a mano (pestaña «Puzles» o `; puzles` del mapa) se puede poner en cualquier estilo.
+##   ; mixta si | no | auto        (7/12, salas mixtas: ESCALA_MAPAS_Y_ARENAS §6.3) si la plantilla de puzle puede llevar una GUARDIA ligera (parámetro `guardia_puzles` del mapa: 1-2 enemigos
+##                                   cuerpo a cuerpo del bioma, a 2 casillas o más de toda pieza, marca y puerta; el puzle nunca se abre matándolos). `no`: nunca. `si`: siempre que haya sitio, aunque
+##                                   lleve piezas de las que se excluyen solas. Sin la línea (`auto`): sí, salvo que lleve un barril, una trampa (`trampa_dragon`, `trampa_flechas`), una vagoneta,
+##                                   una cuerda, una tinaja frágil, un mecanismo (prensa, mazo) o algo con tiempo (`dura=`, `fuga`, un id con «reloj»), o que la sala deje menos de 12 casillas libres.
+##                                   Los PULSADORES no excluyen: ningún enemigo pisa una placa (`Pulsador3D` solo cuenta a la jugadora y a lo del grupo `peso`, que no son enemigos). Las plantillas
+##                                   `; tipo combate` ya son mixtas y no llevan guardia.
 ##   ; solo_mano si                (27/11) el reparto automático NUNCA la elige (las salas «muestrario» de piezas, que solo tienen sentido en los niveles de revisión de assets)
 ##   <filas del plano>               # pared · . suelo · ~ agua · c cauce del juego (suelo ocupado, SIN icono «?» por casilla; la vista lo pinta azul) ·
 ##                                   espacio = no tocar · cualquier otra letra = suelo con esa letra del juego (y un icono «?» en la vista)
@@ -276,7 +282,7 @@ static func _leer() -> Dictionary:
 
 static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	var e: Dictionary = {"id": id_defecto, "titulo": id_defecto, "tipo": "premio", "pide": "", "activa": "", "resuelto": "", "estira": "", "ancho_min": 0, "barrera": false, "filas": [], "lineas": [], "lineas_cueva": [], "ancho": 0, "alto": 0,
-		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false,
+		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false, "mixta": "auto",
 		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {},       # 3/12: las de la fase 2 (ver arriba)
 		"espejo": "auto", "dificultad": 0, "peso": 1.0}                                       # 3/12: las de la fase 3 (0 = sin dificultad)
 	for linea in texto.split("\n"):
@@ -307,6 +313,8 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 						(e["bioma"] as Array).append(String(b))
 				"solo_mano":
 					e["solo_mano"] = resto == "si"
+				"mixta":
+					e["mixta"] = resto if ["si", "no", "auto"].has(resto) else "auto"
 				"nota_playtest":
 					(e["notas"] as Array).append(resto)
 				"activa":
@@ -452,7 +460,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"barril": {"tam": "nada"},
 	"tinaja_fragil": {},
 	"bloque": {"material": "nada"},
-	"brasero": {"rele": "nada", "espera": "nada", "dura": "nada", "luz": "nada", "modelo": "nada", "por_hierba": "nada", "encendido": "nada", "ruta": "orden", "vel": "nada"},
+	"brasero": {"rele": "nada", "espera": "nada", "dura": "nada", "luz": "nada", "modelo": "nada", "por_hierba": "nada", "encendido": "nada", "ruta": "orden", "vel": "nada", "sombra": "dir", "figuras": "orden", "molde": "orden", "flag": "nada"},
 	"caja": {"botin": "nada", "cantidad": "nada", "pequena": "nada", "celdas": "orden"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "nada"},
 	"chaman": {"quieto": "nada"},
@@ -469,6 +477,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"gatopedro": {},
 	"geoda": {"flag": "nada", "escala": "nada", "cerca": "nada"},
 	"goblin_escudo": {"quieto": "nada"},
+	"goblin": {"quieto": "nada", "ardiendo": "nada"},       # 8/12: goblin guerrero plano (puzle.gd); `ardiendo=si` nace ardiendo
 	"goblin_coraza": {"quieto": "nada", "coraza": "nada"},
 	"golem": {"quieto": "nada"},
 	"asesino": {"quieto": "nada"},
@@ -479,7 +488,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"mamoa": {"agrietada": "nada", "tapada": "nada"},
 	"manantial": {"caudal": "nada", "volumen": "nada", "rampa": "nada", "inicia": "nada", "celdas": "orden", "sin_piedra": "nada", "bloque": "celdas", "terraza": "nada", "pilares": "nada", "espuma": "nada"},
 	"mecanismo": {"tipo": "nada", "dir": "dir", "cada": "nada", "desfase": "nada", "largo": "nada", "dura": "nada"},
-	"molino": {"umbral": "nada", "vertical": "nada", "hechizo": "nada"},
+	"molino": {"umbral": "nada", "vertical": "nada", "hechizo": "nada", "atasco": "nada", "vapor": "nada", "cuenco": "dir"},
 	"mouro": {"mamoa": "nada", "quieto": "nada"},
 	"muestrario": {"_tipo": "no"},
 	"mural": {"de": "orden", "flag": "nada"},
@@ -487,9 +496,9 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"nivel": {"objetivo": "nada", "banda": "nada", "invertido": "nada"},
 	"pared_hueca": {"flag": "nada", "mira": "dir"},
 	"prisma": {"_tipo": "no"},
-	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir"},
-	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada"},
-	"pulsador": {"modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada"},
+	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada"},
+	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
+	"pulsador": {"modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
 	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
 	"respiradero": {"cada": "nada", "vida": "nada", "radio": "nada", "crece": "nada", "dir": "dir", "desfase": "nada", "agua": "nada", "quema": "nada", "arde": "nada"},
 	"roca_empujable": {"tam": "nada", "variante": "nada", "forma": "nada"},
@@ -500,7 +509,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"vagoneta": {"rieles": "celdas", "sentido": "dir"},
 	"verraco": {"mira": "dir", "vida": "nada", "barda": "nada"},
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "nada", "mineral": "nada"},
-	"vigia": {"de": "celdas", "flag": "nada", "puesto": "nada", "debil": "nada", "resiste": "nada"},
+	"vigia": {"de": "celdas", "flag": "nada", "puesto": "nada", "carga": "nada", "debil": "nada", "resiste": "nada"},
 }
 ## Por qué un tipo o una clave es «no» (lo que sale en `espejo_motivos`).
 const ESPEJO_MOTIVOS: Dictionary = {
@@ -793,7 +802,7 @@ static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: 
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
-	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso"]
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
 const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV"
@@ -840,9 +849,9 @@ static func analizar_texto(texto: String) -> Dictionary:
 			"validacion":
 				if not VALIDACIONES.has(resto):
 					_hallazgo(hall, n, "ERROR", "`; validacion %s` no existe (valen: %s)" % [resto, ", ".join(PackedStringArray(VALIDACIONES))])
-			"espejo":
+			"espejo", "mixta":
 				if not ["si", "no", "auto"].has(resto):
-					_hallazgo(hall, n, "ERROR", "`; espejo %s`: vale si, no o auto" % resto)
+					_hallazgo(hall, n, "ERROR", "`; %s %s`: vale si, no o auto" % [p[0], resto])
 			"dificultad":
 				if not resto.is_valid_int() or resto.to_int() < 1 or resto.to_int() > 5:
 					_hallazgo(hall, n, "ERROR", "`; dificultad %s`: tiene que ser un entero del 1 al 5" % resto)
@@ -1123,7 +1132,7 @@ const FAMILIAS_POR_PIEZA: Dictionary = {
 	"atril": "enemigos/combate",       # 5/12: el atril de préstamo solo sale en salas de combate (no es ventaja de escenario: R1 no lo cuenta)
 	"vigia": "enemigos/combate", "cerrojo": "enemigos/combate", "limo": "enemigos/combate", "chaman": "enemigos/combate", "golem": "enemigos/combate",
 	"mouro": "enemigos/combate", "gatopedro": "enemigos/combate", "verraco": "enemigos/combate", "asesino": "enemigos/combate", "loberno": "enemigos/combate", "goblin_escudo": "enemigos/combate",
-	"goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
+	"goblin": "enemigos/combate", "goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
 	"trampa_dragon": "trampas", "trampa_flechas": "trampas", "mecanismo": "trampas", "respiradero": "trampas", "nube_veneno": "trampas",
 	"cristal": "cristales/receptores", "receptor": "cristales/receptores", "prisma": "cristales/receptores", "veta": "cristales/receptores",
 	"geoda": "cristales/receptores", "emisor": "cristales/receptores", "estatuas": "cristales/receptores",

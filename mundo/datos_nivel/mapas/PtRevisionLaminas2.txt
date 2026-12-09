@@ -1,0 +1,239 @@
+##########################
+##########################
+##########################
+##########################
+###########......##..#####
+###########.......#..#####
+###########.......~..#####
+###########.......~..#####
+###########.......########
+###########.......########
+#########.........########
+##########g###############
+##########R###############
+#######~~~~~~~############
+#######.......############
+#######...W...############
+#####...........##########
+#####...........##########
+######g###################
+######R###################
+###.......################
+###ccccccc################
+###ccccccc################
+###ccccccc################
+###ccccccc################
+###.......################
+########g#################
+########.#################
+########.#################
+########.#################
+########g#################
+########R#################
+######...##..#############
+######...##.##############
+######...cc.##############
+######...#################
+######...#################
+#####.........############
+###########g##############
+###########R##############
+###########.##############
+###########.##############
+#########.....############
+#########.....############
+#######.........##########
+#######g##################
+#######R##################
+#######.......############
+#######.......############
+#######.......############
+#####...........##########
+#####...........##########
+###############g##########
+###############R##########
+############.......#######
+############.......#######
+############.......#######
+############.........#####
+############.......#######
+############.......#######
+##########............####
+#############g############
+#############R############
+############..############
+#######.......############
+#######..#################
+######.........###########
+###########g##############
+###########R##############
+#########....#############
+##########.###############
+##########.###############
+#####......###############
+#####..###################
+#####.........############
+########g#################
+########.#################
+########.#################
+########g#################
+########R#################
+########.#################
+####ccc#.#################
+####.##....###############
+####.......###############
+##.........###############
+########g#################
+########R#################
+########.#################
+#####.##.#################
+#####.##.#################
+##.........###############
+##.........###############
+#########g################
+#########R################
+######.......#############
+######.......#############
+######~~~~~~~#############
+######~~~~~~~#############
+######.......#############
+#####.........############
+##########g###############
+####.........#############
+####.........#############
+####.........#############
+####.........#############
+####.........#############
+####....S....#############
+####.........#############
+####.........#############
+####.........#############
+####.........#############
+####.........#############
+##########################
+##########################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «PtRevisionLaminas2», 26 × 114, algoritmo «recorrido», semilla 4.
+;  15 salas, 14 puertas, 1 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtRevisionLaminas2.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"mazmorra","metodo":"fractal","n_salas":3,"nombre":"PtRevisionLaminas2","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Láminas: agua y tierra, tanda 1"},{"id":"s1","plantilla":"lm_puente_en_llamas","tipo":"puzle"},{"id":"s2","plantilla":"lm_cuenco_tras_muro","tipo":"puzle"},{"id":"s3","plantilla":"lm_ni_una_gota","tipo":"puzle"},{"id":"s4","plantilla":"lm_camino_basalto","tipo":"puzle"},{"id":"s5","plantilla":"lm_dragon_pasillo","tipo":"puzle"},{"id":"s6","plantilla":"lm_trampa_de_vapor","tipo":"puzle"},{"id":"s7","plantilla":"lm_ola_que_avanza","tipo":"puzle"},{"id":"s8","plantilla":"lm_cuna_compuerta","tipo":"puzle"},{"id":"s9","plantilla":"lm_pulso_otro_lado","tipo":"puzle"},{"id":"s10","plantilla":"lm_camino_que_nace","tipo":"puzle"},{"id":"s11","plantilla":"lm_muro_que_despeja","tipo":"puzle"},{"id":"s12","plantilla":"lm_muro_esquina","tipo":"puzle"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"s6","de":"s5"},{"a":"s7","de":"s6"},{"a":"s8","de":"s7"},{"a":"s9","de":"s8"},{"a":"s10","de":"s9"},{"a":"s11","de":"s10"},{"a":"s12","de":"s11"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"ruinas_completas":true,"ruinas_interior":true,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo,posicion,rebote","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":4,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"techo_ruinas":true,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: láminas de agua y tierra, tanda 1","titulos_claros":"","v":2}
+;
+; zona 1,1..24,112 mazmorra_techada mezcla=0.8 rotulo=Revisión:_láminas_de_agua_y_tierra,_tanda_1
+;
+; camara 4,101..12,111
+; camara 5,93..13,99
+; camara 2,86..10,91
+; camara 2,79..10,84
+; camara 5,68..13,74
+; camara 6,62..14,66
+; camara 10,53..21,60
+; camara 5,46..15,51
+; camara 7,39..15,44
+; camara 5,31..13,37
+; camara 3,19..9,25
+; camara 5,12..15,17
+; camara 9,4..20,10
+; camara 8,76..8,77
+; camara 8,27..8,29
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 25 113
+; boquete 10.9 5.8 0.79
+; boquete 5.8 105.8 0.81
+; boquete 11.7 106.6 1.00
+; boquete 12.3 9.1 0.89
+; boquete 15.2 17.0 0.84
+; boquete 8.7 96.2 1.02
+; boquete 4.6 109.9 0.99
+; boquete 7.1 22.1 0.54
+; boquete 10.3 100.9 1.01
+; boquete 7.1 48.4 0.64
+; boquete 2.2 90.7 0.91
+; boquete 9.9 71.2 0.77
+; boquete 11.9 53.8 0.73
+; boquete 10.8 60.0 0.56
+; boquete 11.8 16.4 0.69
+; boquete 6.3 36.4 0.98
+; boquete 7.3 15.3 0.81
+; boquete 13.3 13.3 0.52
+; boquete 15.2 59.0 0.62
+; boquete 10.1 37.2 0.78
+; boquete 15.1 51.2 0.93
+; boquete 15.0 5.8 0.71
+; boquete 2.9 24.7 0.55
+; boquete 10.9 47.7 1.04
+; boquete 14.8 55.2 0.63
+;
+; pieza inicio entrada 8 106
+; pieza cats1_rj puerta 9 93 modelo=reja
+; pieza cats1_placa pulsador 9 94 modo=presencia
+; pieza cats1_puente puente 9 96 celdas=9,96+9,97 arde=si
+; puzle cats1_abre cuando=cats1_placa.pulsado hace=cats1_rj.abrir
+; puzle cats1_marca cuando=cats1_puente.apagado hace=flag.poner(ptrevisionlaminas2.cats1.puente)
+; puzle cats1_vuelve cuando=flag.ptrevisionlaminas2.cats1.puente hace=cats1_puente.tender
+; pieza cats2_mu muro 5 89 golpes=12
+; pieza cats2_rj puerta 8 86 modelo=reja
+; pieza cats2_pila pulsador 5 88 modo=agua
+; puzle cats2_abre cuando=cats2_pila.pulsado hace=cats2_rj.abrir
+; pieza cats3_rj puerta 8 79 modelo=reja
+; pieza cats3_vaso cuenca 4 81 celdas=4,81
+; pieza cats3_desague cuenca 6 81 fijo=0.02
+; pieza cats3_fuga compuerta 5 81 caudal=0.5
+; pieza cats3_nivel nivel 4 81 objetivo=0.30 banda=0.05
+; pieza cats3_placa pulsador 9 83 modo=presencia
+; puzle cats3_abre cuando=cats3_nivel.alcanzado hace=cats3_rj.abrir
+; puzle cats3_cierra cuando=cats3_nivel.perdido hace=cats3_rj.cerrar
+; puzle cats3_vacia cuando=cats3_placa.pulsado hace=cats3_fuga.abrir
+; puzle cats3_tapa cuando=cats3_placa.soltado hace=cats3_fuga.cerrar
+; pieza cats4_rj puerta 11 68 modelo=reja
+; pieza cats4_placa pulsador 12 69 modo=presencia
+; pieza cats4_lava lava 7 72 celdas=7,72..10,72+10,71+10,70 vuelve=12
+; puzle cats4_abre cuando=cats4_placa.pulsado hace=cats4_rj.abrir
+; pieza cats5_dragon trampa_dragon 6 64 mira=e ciclo=90,1 alcance=6
+; pieza cats5_rj puerta 13 62 modelo=reja
+; pieza cats5_cofre cofre 12 63 abierto=ptrevisionlaminas2.cats5.cofre da=oro:40+pocion:1
+; puzle cats5_abre cuando=cats5_cofre.abierto hace=cats5_rj.abrir
+; pieza cats6_rj puerta 15 53 modelo=reja
+; pieza cats6_goblin goblin 17 56 ardiendo=si
+; pieza cats6_cofre cofre 18 54 abierto=ptrevisionlaminas2.cats6.cofre da=oro:40+pocion:1
+; puzle cats6_abre cuando=cats6_cofre.abierto hace=cats6_rj.abrir
+; pieza cats7_rj puerta 7 46 modelo=reja
+; pieza cats7_pa pulsador 9 48 modo=agua rearme=2.5
+; pieza cats7_pb pulsador 10 47 modo=agua rearme=2.5
+; pieza cats7_pc pulsador 11 48 modo=agua rearme=2.5
+; puzle cats7_abre_a cuando=cats7_pa.pulsado si=cats7_pb.activo+cats7_pc.activo hace=cats7_rj.abrir
+; puzle cats7_abre_b cuando=cats7_pb.pulsado si=cats7_pa.activo+cats7_pc.activo hace=cats7_rj.abrir
+; puzle cats7_abre_c cuando=cats7_pc.pulsado si=cats7_pa.activo+cats7_pb.activo hace=cats7_rj.abrir
+; pieza cats8_rj puerta 11 39 modelo=reja atasca=si
+; pieza cats8_placa pulsador 11 42 modo=presencia pisada=si
+; puzle cats8_abre cuando=cats8_placa.pulsado hace=cats8_rj.abrir
+; puzle cats8_cierra cuando=cats8_placa.soltado hace=cats8_rj.cerrar
+; pieza cats9_rj puerta 8 31 modelo=reja
+; pieza cats9_foso cuenca 9 34 celdas=9,34..10,34
+; pieza cats9_veta_e veta 7 34 celdas=7,34+8,34
+; pieza cats9_veta_o veta 11 34 celdas=11,34+11,33+11,32
+; pieza cats9_receptor receptor 12 32 flag=ptrevisionlaminas2.cats9.hecho
+; puzle cats9_abre cuando=cats9_receptor.activado hace=cats9_rj.abrir
+; pieza cats10_rj puerta 6 19 modelo=reja
+; pieza cats10_placa pulsador 6 20 modo=presencia
+; pieza cats10_foso_camino cuenca 3 21 celdas=3,21..9,24
+; puzle cats10_abre cuando=cats10_placa.pulsado hace=cats10_rj.abrir
+; pieza cats11_vg vigia 7 14 de=7,14..13,17 flag=ptrevisionlaminas2.cats11.limpio debil=tierra resiste=fuego
+; pieza cats11_rj puerta 10 12 modelo=reja
+; puzle cats11_abre cuando=cats11_vg.todos_derrotados hace=cats11_rj.abrir
+; pieza cats12_mu muro 19 4 golpes=1
+; pieza cats12_cofre cofre 20 4 aparece_si=cats12_mu.roto abierto=ptrevisionlaminas2.cats12.cofre da=oro:40+pocion:1
+; zona 5,93..13,99 mazmorra_techada mezcla=0.5 nombre=pt_lm_puente_en_llamas rotulo=1._El_puente_en_llamas
+; zona 2,86..10,91 mazmorra_techada mezcla=0.5 nombre=pt_lm_cuenco_tras_muro rotulo=2._El_cuenco_tras_el_muro
+; zona 2,79..10,84 mazmorra_techada mezcla=0.5 nombre=pt_lm_ni_una_gota rotulo=3._Ni_una_gota_de_más
+; zona 5,68..13,74 mazmorra_techada mezcla=0.5 nombre=pt_lm_camino_basalto rotulo=4._El_camino_de_basalto
+; zona 6,62..14,66 mazmorra_techada mezcla=0.5 nombre=pt_lm_dragon_pasillo rotulo=5._El_dragón_del_pasillo
+; zona 10,53..21,60 mazmorra_techada mezcla=0.5 nombre=pt_lm_trampa_de_vapor rotulo=6._La_trampa_de_vapor
+; zona 5,46..15,51 mazmorra_techada mezcla=0.5 nombre=pt_lm_ola_que_avanza rotulo=7._La_ola_que_avanza
+; zona 7,39..15,44 mazmorra_techada mezcla=0.5 nombre=pt_lm_cuna_compuerta rotulo=8._La_cuña_y_la_compuerta
+; zona 5,31..13,37 mazmorra_techada mezcla=0.5 nombre=pt_lm_pulso_otro_lado rotulo=9._El_pulso_del_otro_lado
+; zona 3,19..9,25 mazmorra_techada mezcla=0.5 nombre=pt_lm_camino_que_nace rotulo=10._El_camino_que_nace
+; zona 5,12..15,17 mazmorra_techada mezcla=0.5 nombre=pt_lm_muro_que_despeja rotulo=11._El_muro_que_despeja
+; zona 9,2..23,10 mazmorra_techada mezcla=0.5 nombre=pt_lm_muro_esquina rotulo=12._El_muro_de_la_esquina

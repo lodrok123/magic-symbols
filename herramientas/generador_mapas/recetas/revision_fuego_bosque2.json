@@ -1,0 +1,55 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Láminas: fuego del bosque 9-12"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "lf_eje_resina"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "lf_molinillo_vapor"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "lf_secreto_sombras"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "lf_paso_barro"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "tesoro"
+    }
+  ]
+}

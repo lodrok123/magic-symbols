@@ -45,6 +45,51 @@ func _escenario() -> void:
 	_ok("5 la tecla 2 elige «A cambiar»", rev._decision == "cambiar")
 	_ok("5 «a cambiar» sin comentario -> false", not rev.guardar() and rev.esta_abierto())
 	_ok("5 sin escribir nada en el jsonl", _lineas().size() == 0)
+	# 8/12 (Pablo: «M e I no escriben»): las letras que son teclas del juego (M = mapa, I = mochila, J = misiones) escriben en la caja y no abren menús.
+	_ok("5b la caja de comentario tiene el foco", rev._caja.has_focus())
+	for c in "mi mapa":
+		_letra(c)
+	await avanzar(2)
+	_ok("5b «mi mapa» se escribe entero (M, I, A, P)", rev._caja.text == "mi mapa", "«%s»" % rev._caja.text)
+	var menu: Node = find_child_any("MenuPestanas")
+	_ok("5b y no se abre el libro ni la bolsa", menu == null or not bool(menu.get("abierta")), str(menu))
+	_ok("5b el panel sigue abierto", rev.esta_abierto())
+	# 8/12 (Pablo: «revisa si hay más teclas que den error»): TODAS las letras, números, la ñ, los acentos y los signos de un comentario normal.
+	var muestra: String = "abcdefghijklmnopqrstuvwxyz ñ áéíóú ü 0123456789 ABCDEFGHIJKLMNOPQRSTUVWXYZ Ñ .,;:¿?¡!()-_'\"/+*=<>@#%&"
+	rev._caja.text = ""
+	for c in muestra:
+		_letra(c)
+	await avanzar(2)
+	var faltan: String = ""
+	var escrito: String = rev._caja.text
+	for i in range(muestra.length()):
+		if not escrito.contains(muestra[i]) and not faltan.contains(muestra[i]):
+			faltan += muestra[i]
+	print("escrito: «%s»" % escrito)
+	_ok("5c se escriben todas las letras, números y signos", escrito == muestra, "faltan: «%s»" % faltan)
+	_ok("5c y el panel sigue abierto (ninguna tecla lo cierra ni guarda)", rev.esta_abierto())
+	_ok("5c y no se abre ningún menú", menu == null or not bool(menu.get("abierta")))
+	# Las teclas de editar (no escriben carácter): borrar, Supr, Intro (salto de línea), flechas, Inicio/Fin, Ctrl+Z.
+	rev._caja.text = ""
+	for c in "hola":
+		_letra(c)
+	for t in [KEY_BACKSPACE, KEY_ENTER, KEY_HOME, KEY_RIGHT]:
+		_tecla_editar(t)
+	_letra("X")
+	_tecla_editar(KEY_END)
+	_tecla_editar(KEY_LEFT)
+	_tecla_editar(KEY_DELETE)
+	_tecla_editar(KEY_UP)
+	_letra("1")
+	await avanzar(2)
+	var tras: String = rev._caja.text
+	print("tras editar: «%s»" % tras.replace("\n", "⏎"))
+	# hola →(borrar) hol →(Intro) hol⏎| →(Inicio, →: nada más) →X hol⏎X →(Fin, ←) hol⏎|X →(Supr) hol⏎ →(↑) |hol⏎ →1 1hol⏎
+	_ok("5d borrar, Supr, Intro, flechas e Inicio/Fin funcionan en la caja", tras == "1hol\n", tras.replace("\n", "⏎"))
+	_ok("5d Intro en la caja hace salto de línea y no guarda", rev.esta_abierto())
+	_tecla_editar(KEY_Z, true)
+	await avanzar(1)
+	_ok("5d Ctrl+Z deshace", rev._caja.text != tras, rev._caja.text.replace("\n", "⏎"))
 	rev.poner_comentario("Las raíces tardan demasiado")
 	_ok("6 «a cambiar» con comentario -> true", rev.guardar())
 	_ok("6 cierra el panel y despausa", not rev.esta_abierto() and not paused)
@@ -64,7 +109,8 @@ func _escenario() -> void:
 	var lineas_lista: PackedStringArray = at._hud.text.split("\n")
 	_ok("8 la cabecera de la lista dice Intro y Alt+0", lineas_lista[0].contains("Intro = revisar") and lineas_lista[0].contains("Alt+0 = siguiente pendiente"), lineas_lista[0])
 	_ok("8 la sala 1 lleva ✎", at.estado_de(at.salas[0]) == "ajustes" and lineas_lista[1].contains("✎"), lineas_lista[1])
-	_ok("8 la sala 2 no lleva ✎ (sigue como su .txt)", not lineas_lista[2].contains("✎"), lineas_lista[2])
+	var est2: String = String(RevisionPuzles.leer_plantilla(id2)["estado"])
+	_ok("8 la sala 2 sigue como su .txt (✎ solo si su plantilla está «a cambiar»)", lineas_lista[2].contains("✎") == (est2 == "ajustes"), "%s · %s" % [est2, lineas_lista[2]])
 
 	# --- Esc cancela
 	_tecla_pulsada(KEY_ENTER)
@@ -183,6 +229,42 @@ func _tecla_pulsada(tecla: Key) -> void:
 		ev.physical_keycode = tecla
 		ev.pressed = p
 		Input.parse_input_event(ev)
+
+
+## Una letra tal y como la manda el teclado: con su tecla y su carácter.
+func _letra(c: String) -> void:
+	var tecla: Key = KEY_SPACE if c == " " else OS.find_keycode_from_string(c.to_upper())
+	if tecla == KEY_NONE:
+		tecla = c.to_upper().unicode_at(0) as Key            # lo que manda Godot para las teclas sin nombre (ñ, ¡, ¿…): su carácter
+	var mayus: bool = c != c.to_lower()
+	for p in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = tecla
+		ev.physical_keycode = tecla
+		ev.unicode = c.unicode_at(0) if p else 0
+		ev.shift_pressed = mayus
+		ev.pressed = p
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+
+
+func _tecla_editar(tecla: Key, ctrl: bool = false) -> void:
+	for p in [true, false]:
+		var ev := InputEventKey.new()
+		ev.keycode = tecla
+		ev.physical_keycode = tecla
+		ev.ctrl_pressed = ctrl
+		ev.unicode = (tecla if tecla == KEY_Z and not ctrl else 0)
+		ev.pressed = p
+		Input.parse_input_event(ev)
+		Input.flush_buffered_events()
+
+
+func find_child_any(nombre: String) -> Node:
+	for n in root.find_children("*", "", true, false):
+		if String(n.name) == nombre or (n.get_script() != null and String((n.get_script() as Script).resource_path).get_file().get_basename() == "menu_pestanas"):
+			return n
+	return null
 
 
 func _lineas() -> Array:

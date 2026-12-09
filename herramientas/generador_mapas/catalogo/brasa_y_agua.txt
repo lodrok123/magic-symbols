@@ -2,7 +2,8 @@
 ; titulo Brasa y agua
 ; tipo combate
 ; necesita agua+flecha
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Limo de fuego directamente.
 ; dificultad 3
 ; pide agua (el fuego aviva la costra de brasa; la tierra rebota)
 ; resuelto vg.todos_derrotados

@@ -1,0 +1,29 @@
+; catalogo lf_peine_zarzas
+; titulo 16 El peine de zarzas
+; tipo premio
+; necesita fuego+linea
+; validacion pendiente
+; pide fuego y línea vertical (muro de fuego)
+; resuelto cofre.abierto
+; prueba solucion A: golpe fuego 3:4 con linea_z+linea_z+linea_z desde 3:5 | espera c1 consumido | max 8 | golpe fuego 3:3 con linea_z+linea_z+linea_z desde 3:4 | espera b1 consumido | max 8 | golpe fuego 3:2 con linea_z+linea_z+linea_z desde 3:3 | espera a1 consumido | max 8 | abre cofre desde 3:1
+; prueba nada_flecha: golpe fuego c2 desde 3:5 | nunca c2 consumido | durante 6
+;  Lámina 6 de fuego del bosque (Pablo, 7/12). Tres filas de zarzas secas entre la jugadora y el cofre. Son raíces que REBROTAN (`rebrota`): una fila
+;  solo cae si arde entera a la vez; una flecha prende una zarza y vuelve a crecer. La lámina pide un frente de fuego que avance (barrera + línea +
+;  viaja), pero la barrera está fuera de la demo: aquí cada fila cae con un MURO DE FUEGO (fuego + línea vertical), pegándose a ella.
+##...##
+##...##
+##zzz##
+##zzz##
+##zzz##
+.......
+.......
+; pieza cofre cofre 3 0 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; pieza a1 seto 2 2 rebrota=$ID_a
+; pieza a2 seto 3 2 rebrota=$ID_a
+; pieza a3 seto 4 2 rebrota=$ID_a
+; pieza b1 seto 2 3 rebrota=$ID_b
+; pieza b2 seto 3 3 rebrota=$ID_b
+; pieza b3 seto 4 3 rebrota=$ID_b
+; pieza c1 seto 2 4 rebrota=$ID_c
+; pieza c2 seto 3 4 rebrota=$ID_c
+; pieza c3 seto 4 4 rebrota=$ID_c

@@ -1,0 +1,36 @@
+; catalogo lf_orbita_santuario
+; titulo 17 La órbita del santuario
+; tipo salida
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego (desde la placa)
+; activa luces.todos
+; resuelto luces.todos
+; prueba solucion A: cruza 2:4 a 3:3 | golpe fuego b1 desde 3:3 | golpe fuego b2 desde 3:3 | golpe fuego b3 desde 3:3 | golpe fuego b4 desde 3:3 | espera luces todos | max 4
+; prueba nada_fuera: golpe fuego b1 desde 3:0 | golpe fuego b2 desde 0:3 | golpe fuego b3 desde 6:3 | golpe fuego b4 desde 3:6 | nunca luces todos | durante 4
+; prueba nada_suelta: cruza 2:4 a 3:3 | golpe fuego b1 desde 3:3 | golpe fuego b2 desde 3:3 | cruza 3:3 a 2:4 | espera b1 apagado | max 2
+;  Lámina 6 de fuego del bosque (Pablo, 7/12). Cuatro braseros en cruz alrededor de una placa, a dos casillas (la flecha de un glifo llega a 2,8: en
+;  diagonal no llegaría). Los braseros solo prenden mientras la jugadora pisa la placa: encendidos desde fuera se apagan en el acto (`si=placa.libre`)
+;  y al bajarse de la placa se apagan todos. Desde la placa hay que encender los cuatro (cada uno dura 6 s). La lámina dibuja el fuego orbitando
+;  (repetición + retorno, que no están en la demo); aquí basta con cuatro disparos seguidos desde la placa, girando.
+.......
+...T...
+.......
+.T...T.
+.......
+...T...
+.......
+; pieza b1 brasero 3 1 dura=6 $MODELO
+; pieza b2 brasero 1 3 dura=6 $MODELO
+; pieza b3 brasero 5 3 dura=6 $MODELO
+; pieza b4 brasero 3 5 dura=6 $MODELO
+; pieza placa pulsador 3 3 modo=presencia $MODELO
+; pieza luces contador 0 0 de=3,1+1,3+5,3+3,5 modelo=totem
+; puzle apaga1 cuando=placa.soltado hace=b1.apagar
+; puzle apaga2 cuando=placa.soltado hace=b2.apagar
+; puzle apaga3 cuando=placa.soltado hace=b3.apagar
+; puzle apaga4 cuando=placa.soltado hace=b4.apagar
+; puzle frio1 cuando=b1.encendido si=placa.libre hace=b1.apagar
+; puzle frio2 cuando=b2.encendido si=placa.libre hace=b2.apagar
+; puzle frio3 cuando=b3.encendido si=placa.libre hace=b3.apagar
+; puzle frio4 cuando=b4.encendido si=placa.libre hace=b4.apagar

@@ -2,27 +2,38 @@
 ; titulo Carga y tirador: ¿a quién primero?
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion ajustes
+; nota_playtest Los guerreros tienen que ser una amenaza inmediata y el arquero una amenaza incipiente. Da opciones de echar resina (una tinaja de resina) para controlar o barriles para que haya formas de destruirlo.
 ; dificultad 2
 ; pide fuego (y decidir a quién se mata primero)
 ; resuelto vg.todos_derrotados
 ; prueba solucion A: vida 9999 | cruza 5:9 a 5:8 | derrota todos | espera cofre cerrado | abre cofre desde 5:8 | max 10
 ; prueba nada: vida 9999 | cruza 5:9 a 5:8 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
-;  ENCUENTRO 1 (5/12/2026, PtCombate2 · a). Sala de 7 × 8. Dos guerreros (W) CARGAN desde el fondo y un arquero (A) de PUESTO (`puesto=si`: no persigue) los tapa desde atrás, detrás de una fila de setos secos
-;  (z) con un hueco en el centro. La PREGUNTA: ¿a quién primero? Los guerreros llegan en dos segundos; el arquero castiga mientras se les huye. Se resuelve solo con FUEGO: una flecha de fuego al barril (b1) del
-;  pasillo central revienta justo cuando pasan los guerreros (35 de daño a ellos; a la jugadora si está a una casilla y pico), las columnas (dos de 2 × 1) dan cobertura contra el arquero, y el fuego a los setos
-;  quema la fila. R1 (ventaja de escenario): barril + columnas + setos; doble filo: el barril también te revienta si lo enciendes de cerca y los setos arden hacia ti. No lleva enemigo de otra página (R2 no
-;  se aplica al primer encuentro). Cifras: 2 guerreros (50 de vida), 1 arquero (la flecha pega 12). El cofre (común) aparece al limpiar.
+; prueba barril_hueco: vida 9999 | reposo 1 | golpe fuego b1 con flecha+flecha desde 2:4 | espera b1 explotado | max 6
+; prueba setos_barril: vida 9999 | reposo 1 | golpe fuego 2:3 desde 2:4 | espera b2 explotado | max 15
+;  ENCUENTRO 1 (5/12/2026, PtCombate2 · a), REHECHO el 8/12 tras la revisión de Pablo en el laboratorio de conceptos («A cambiar»: «Los guerreros tienen que ser una amenaza inmediata y el arquero
+;  una amenaza incipiente. Da opciones de echar resina (una tinaja de resina) para controlar o barriles para que haya formas de destruirlo»). Sala de 7 × 8.
+;  · AMENAZA INMEDIATA: los dos guerreros (W) nacen a DOS casillas de la entrada y van a por ti en cuanto pisas la sala (vigía `carga=si`: te ven todos a la vez, sin esperar a tenerte a
+;    su radio de detección). Se acercan andando, como todos los guerreros (la aproximación de la revisión de combate); a dos casillas, eso es nada.
+;  · AMENAZA INCIPIENTE: el arquero (A) nace al FONDO, tras una fila de setos secos con UN hueco en el centro, y NO es de puesto (sin `puesto=si`): también te ve al entrar, pero para dispararte
+;    tiene que acercarse hasta unas tres casillas, y para eso cruza el hueco. Al principio no te alcanza; si tardas con los guerreros, llega.
+;  · CONTROLAR (resina): una TINAJA DE RESINA (`jarron contenido=resina`) junto a la entrada. Cógela (E) y lánzala a los guerreros: prende la casilla donde rompe (lo de la bomba de resina) y frena la carga.
+;  · DESTRUIRLO (barriles): un barril (b1) junto a la boca del hueco de los setos (a un lado: en la boca misma le tapaba el paso al arquero): una flecha de fuego desde el pasillo de la
+;    izquierda lo revienta cuando el arquero cruza. Y un segundo barril (b2) al fondo, pegado a los
+;    setos: si quemas la fila, el fuego llega al barril y revienta al arquero en su sitio. Doble filo: el barril del hueco también puede pillarte si te acercas, y los setos arden hacia ti.
+;  · Las columnas (dos de 2 × 1) siguen dando cobertura contra el arquero cuando por fin dispara. Cifras: 2 guerreros (50 de vida), 1 arquero (la flecha pega 12). El cofre (común) aparece al limpiar.
 ###########
-##.......##
 ##...A...##
-##.zz.zz.##
-##.W...W.##
-##.##.##.##
+##.......##
+##zzz.zzz##
+##.......##
 ##.##.##.##
 ##.......##
+##.W...W.##
 ##.......##
 ...........
-; pieza b1 barril 5 6
-; pieza vg vigia 2 1 de=2,1..8,8 flag=$NIVEL.$ID.limpio puesto=si
+; pieza b1 barril 4 4
+; pieza b2 barril 4 2
+; pieza res jarron 7 8 contenido=resina
+; pieza vg vigia 2 1 de=2,1..8,8 flag=$NIVEL.$ID.limpio carga=si
 ; pieza cofre cofre 5 7 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40+seta_asada:2

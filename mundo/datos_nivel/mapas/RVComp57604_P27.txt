@@ -1,0 +1,208 @@
+######################################################################
+###################gggggggggggggggggggggggggggggggggggggggggggggggggg#
+###################gggggggggggggggggggggggggggggggggggggggggggggggggg#
+###################gg######################################g#######gg#
+#gggggggg##########gggggggggggggg####ggggg#.......................#gg#
+#gggggggg##########gggggggggggggg####ggggg#.......................ggg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####gg######################gg####gg#gg#.......................#gg#
+#gg####ggggggggggg#############gg####gg#gg#.......................#gg#
+#gg####ggggggggggg#############gg####gg#ggg....###############....ggg#
+##g########g##g#gg#############gg####gg#gg#....###############....#gg#
+#..............#gg##########ggggggggggg#gg#....##.......######....#gg#
+#..............ggg##########ggggggggggg#gg#....##.......##..##....ggg#
+#..............#gg######################gg#....##...........##....#gg#
+#..............#gg####RRRRRRRRRRRRRT####gg#....##.......##..##....#gg#
+#..............#gg####RRRRRRRRRRRRRR####gg#....##.......######....ggg#
+#..............#gg####RRRRRRRRRRRRRR####gg#....##.......######....#gg#
+#..............#gg#gg#RRRRRRRRRRRRRR#gg#gg#.............######....#gg#
+#..............#gg#gg#RRRRRRRRRRRRRR#gg#ggg.......................#gg#
+#..............#gg#gg#RRRRRRRRRRRRRR#gg#gg#.......................#gg#
+#..............#ggggg#RRRRRRRRRRRRRR#gg#gg#.......................#gg#
+#..............#ggggg#RRRRRRRRRRRRRR#gg#gg#.......................#gg#
+#..............####gg#RRRRRRRRRRRRRR#gg#gg#.......................#gg#
+#..............####gg#RRRRRRRRRRRRRR#ggggg#.......................#gg#
+#..............####gg#RRRRRRRRRRRRRR#gggggg.......................ggg#
+#..............####gg#RRRRRRRRRRRRRR###########g#####g##g#####g##g#gg#
+#..............#ggggg#RRRRRRRRRRRRRR####gggggggggggggggggggggggggg#gg#
+#..............gggggg#RRRRRRRRRRRRRR####gggggggggggggggggggggggggg#gg#
+#..............#gg####RRRRRRRRRRRRRR####gg######################gg#gg#
+#..............#gg#gg#RRRRRRRRRRRRRR####gg#ggggggggggg##########gg#gg#
+#..............#gg#gggRRRRRRRRRRRRRR####gg#ggggggggggg##########gg#gg#
+##g##g##g#####g#gg#gg###################gg#gg#######gg##########gg#gg#
+#ggggggggggggggggggggggggggggggggggggggggg#ggggg####gg##########gg#gg#
+#ggggggggggggggggggggggggggggggggggggggggg#ggggg####gg##########gg#gg#
+#gg########g#####g##g##g##g########g########g##g####gg##########gg#gg#
+#gg####....................#ggggg#.................#gg##########gg#gg#
+#gg####....................gggggg#.................#gg##########gg#gg#
+#gg####....................####gg#.................#gg##########gg#gg#
+#gg#gg#....................#ggggg#.................#gg##########gg#gg#
+#gg#ggg....................#gggggg.................ggg##########gg#gg#
+#gg#gg#....................#gg#gg#.................#gg##########gg#gg#
+#gg#gg#....................#gg#gg#.................#gg##########gg#gg#
+#gg#gg#....................ggg#ggg.................#gg##########gg#gg#
+#gg#gg#....................#gg####.................#gg##########gg#gg#
+#gg#gg#.........S..........#gg####.................#gggggggggggggg#gg#
+#gg#gg#....................#gg####.................#gggggggggggggg#gg#
+#gg#gg#....................#gg####.................#gg#############gg#
+#gg#gg#....................#gg####.................#gg#gggggggggggggg#
+#gg#ggg....................#gg####T................#gg#gggggggggggggg#
+#gg#gg#....................#gg####################g#gg#gg#############
+#gg#gg#....................#ggggggggggggggggggggggg#gg#gg#############
+#gg#ggg....................gggggggggggggggggggggggg#gg#gg#############
+#gg#gg#....................#############gg##########gg#gg#############
+#ggggg#....................#############ggggggggggggggggg#############
+#ggggg#T...................#############ggggggggggggggggg#############
+######################################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «RVComp57604_P27», 70 × 58, algoritmo «salas», semilla 1.
+;  5 salas, 42 puertas, 0 enemigos, 2 cofres, 4 jarrones. Escena: escenas/PruebaRVComp57604_P27.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"salas","alto":60,"ancho":70,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":20,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"ruinas","metodo":"fractal","n_salas":9,"nombre":"RVComp57604_P27","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":8,"sala_min":5,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulos_claros":""}
+; puzles 1>rg_pila_esquina
+;
+; zona 1,1..68,56 ruinas mezcla=0.8 rotulo=RVComp57604_P27
+;
+; camara 22,16..35,32
+; camara 43,4..65,26
+; camara 7,37..26,56
+; camara 34,37..50,50
+; camara 1,13..14,32
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 69 57
+; boquete 51.7 9.0 1.02
+; boquete 59.8 5.0 0.65
+; boquete 15.2 47.3 0.68
+; boquete 67.7 30.1 0.96
+; boquete 30.7 14.3 0.90
+; boquete 13.3 30.1 0.97
+; boquete 5.6 33.8 0.92
+; boquete 64.0 45.1 0.67
+; boquete 9.2 24.0 0.81
+; boquete 43.2 29.4 0.81
+; boquete 17.0 30.9 0.75
+; boquete 30.9 20.0 0.56
+; boquete 44.4 9.9 0.90
+; boquete 27.7 43.7 0.87
+; boquete 49.1 30.7 0.64
+; boquete 17.9 53.7 0.74
+; boquete 44.1 39.8 0.92
+; boquete 1.7 33.0 0.87
+; boquete 22.2 20.4 0.70
+; boquete 66.8 37.9 0.63
+; boquete 31.7 44.3 0.59
+; boquete 18.8 1.3 0.83
+; boquete 7.0 51.8 0.55
+; boquete 3.8 40.8 0.82
+; boquete 3.2 28.9 0.67
+; boquete 1.1 37.8 0.69
+; boquete 24.8 50.7 0.79
+; boquete 36.8 7.0 1.02
+; boquete 10.8 51.9 0.79
+; boquete 52.7 51.3 0.87
+; boquete 1.9 12.9 0.68
+; boquete 21.7 47.8 0.78
+; boquete 29.8 27.6 0.83
+; boquete 9.0 38.7 0.64
+; boquete 31.3 39.1 0.98
+; boquete 32.3 33.8 0.77
+; boquete 21.7 42.4 0.78
+; boquete 37.4 48.1 0.82
+; boquete 35.0 18.1 0.59
+; boquete 5.0 13.2 1.02
+; boquete 14.2 41.6 0.56
+; boquete 46.0 21.3 0.66
+; boquete 25.8 31.2 0.66
+; boquete 1.3 5.3 0.77
+; boquete 61.4 0.8 0.87
+; boquete 56.6 6.2 0.60
+; boquete 68.4 21.8 0.56
+; boquete 3.6 47.9 0.82
+; boquete 52.3 15.9 1.02
+; boquete 40.0 14.2 0.96
+; boquete 7.8 30.2 0.94
+; boquete 43.7 46.2 0.76
+; boquete 34.2 22.3 0.71
+; boquete 1.9 9.3 1.03
+; boquete 52.4 45.8 0.86
+; boquete 48.7 16.1 0.59
+; boquete 7.0 46.1 0.57
+; boquete 55.9 53.9 0.58
+; boquete 24.7 26.9 0.76
+; boquete 34.0 25.9 0.70
+; boquete 3.0 20.0 1.01
+; boquete 19.2 39.1 0.55
+; boquete 39.2 1.1 0.70
+; boquete 1.1 54.2 0.54
+; boquete 43.8 24.1 0.78
+; boquete 47.9 5.9 0.79
+; boquete 57.9 49.8 1.00
+; boquete 52.7 33.7 0.75
+; boquete 53.9 20.7 0.88
+; boquete 24.2 4.4 0.67
+; boquete 26.3 19.7 0.76
+; boquete 40.1 30.7 0.98
+; boquete 64.6 2.3 1.00
+; boquete 28.0 24.9 0.71
+; boquete 41.6 19.8 0.51
+; boquete 20.0 27.3 0.81
+; boquete 24.7 40.2 0.83
+; boquete 24.1 16.8 0.82
+; boquete 17.0 14.3 0.59
+; boquete 65.0 12.0 1.04
+; boquete 60.8 24.8 0.87
+; boquete 36.7 43.7 0.81
+; boquete 35.7 13.9 0.86
+; boquete 52.9 1.1 0.79
+; boquete 46.8 33.7 0.74
+; boquete 55.1 13.3 0.84
+; boquete 46.2 54.8 1.01
+; boquete 49.0 2.2 0.53
+; boquete 23.1 53.6 0.89
+; boquete 62.2 20.2 0.82
+; boquete 25.1 46.9 0.55
+; boquete 42.1 55.2 0.99
+; boquete 7.2 18.0 0.83
+; boquete 68.4 34.3 0.71
+; boquete 40.6 43.3 0.72
+; boquete 49.2 47.9 0.76
+; boquete 68.0 48.3 0.93
+; boquete 57.7 1.7 0.51
+; boquete 38.0 21.7 0.65
+; boquete 60.2 28.1 0.88
+; boquete 14.6 9.7 0.88
+; boquete 16.9 23.1 0.89
+; boquete 42.9 50.3 0.98
+; boquete 39.7 52.9 0.54
+; boquete 25.2 56.1 0.97
+; boquete 55.2 28.6 0.85
+; boquete 11.1 10.0 1.03
+; boquete 38.4 33.8 1.00
+; boquete 22.1 32.3 0.67
+; boquete 28.9 53.3 0.68
+; boquete 28.2 49.9 0.94
+; boquete 51.9 39.2 0.95
+; boquete 22.3 23.8 0.90
+; boquete 64.2 28.9 0.59
+; boquete 1.0 25.2 0.76
+; boquete 5.3 4.6 0.92
+; boquete 8.3 7.3 0.84
+; boquete 14.1 53.6 0.58
+; boquete 10.9 45.7 0.78
+;
+; pieza inicio entrada 16 46
+; pieza cat1_pila pulsador 58 14 modo=agua
+; pieza cat1_mazo mecanismo 58 15 tipo=pendulo dir=e
+; pieza cat1_cofre cofre 54 17 aparece_si=cat1_pila.activo abierto=rvcomp57604_p27.cat1.cofre da=oro:35+pocion:1
+; pieza puerta_tesoro puerta 21 32 modelo=llave llave=rvcomp57604_p27.tesoro.llave gasta=no abierto=rvcomp57604_p27.tesoro.puerta
+; pieza tesoro cofre 28 24 abierto=rvcomp57604_p27.tesoro.cofre da=oro:60+pocion:1
+; pieza cofre_llave cofre 42 43 abierto=rvcomp57604_p27.tesoro.llave
+; pieza jarron_1 jarron 34 16 botin=oro
+; pieza jarron_2 jarron 14 37 botin=oro
+; pieza jarron_3 jarron 38 37 botin=oro
+; pieza jarron_4 jarron 4 13 botin=oro

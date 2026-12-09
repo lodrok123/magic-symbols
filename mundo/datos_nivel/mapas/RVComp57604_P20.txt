@@ -1,0 +1,200 @@
+##########################################################
+######################gg#........#gg#gggggggggggggggggggg#
+######################ggg........ggg#gggggggggggggggggggg#
+######################gg#........#gg#gg################gg#
+####gggggggggggggggggggg#........#gg#gg################gg#
+####gggggggggggggggggggg#.......T#gg#gg################gg#
+####gg#############gg########g####gg#gg################gg#
+#ggggg#TRRRRRRRRRR#gg#....T#ggggggggggg#T..........####gg#
+#ggggg#RRRRRRRRRRR#gg#.....#ggggggggggg#...........####gg#
+#gg####RRRRRRRRRRR#gg#.....#############...........####gg#
+#gg#gg#RRRRRRRRRRR#gg#.....#...........#...........####gg#
+#gg#gg#RRRRRRRRRRR#gg#.....~...........g...........####gg#
+#gg#gg###########g#gg#######...........################gg#
+#gg#gggggggg#.....#gg#....T#...........#gggggggggggggg#gg#
+#gg#ggggggggg.....#ggg.....#...........#gggggggggggggg#gg#
+#gg#gg#######.....#gg#.....#...........#gg##########gg#gg#
+#ggggg#....T#.....#gg#.....#...........#gg##########ggggg#
+#ggggg#.....#....T#gg#.....#T..........ggg##########ggggg#
+####gg#.....##g####gg#.....#####g########g#############gg#
+#ggggg#.....#ggggg#gg#.....#gggggggg#T.......#........#gg#
+#gggggg.....#ggggg#ggg.....ggggggggg#........g........ggg#
+#gg########g##g#gg#gg#############gg#........#........#gg#
+#gg#T..........#gggggggggggggggggggg#........#........#gg#
+#gg#...#####...#gggggggggggggggggggg#........#........#gg#
+#gg#...##.##...########g##########gg#........#........#gg#
+#gg#...##.##...#...........#T....#gg#........#........#gg#
+#ggg...##.##...g...........#.~~..ggg#........#T.......#gg#
+#gg#...##.##...#..###.###..#.~~..#gg#........########g#gg#
+#gg#...##.##...#..###.###..#.....#gg#........#ggggggggggg#
+#ggg...........#..###.###..g.....#ggg........gggggggggggg#
+##g##g##########..###...#..#####g######################gg#
+#...........#gg#..###.###..#...........#gg#...........#gg#
+#...........ggg#..#######..#...........ggg#...........#gg#
+#...........#gg##g##g#######...........#gg#...........#gg#
+#...........#ggggg#.....####...........#gg#...........#gg#
+#..........T#ggggg#.....####T..........ggg#T..........#gg#
+########g#######gg#.....##############g#gg#####g#####g#gg#
+####..........T#gg#.....#######........#gggggggg#ggggg#gg#
+####...........#gg#.....#######........ggggggggg#ggggg#gg#
+####...........#gg#.....#######........#gg####gg#gg#gg#gg#
+####...........#gg#.....#ggggg#........#gg####ggggg#ggggg#
+####...........#gg#.....gggggg#........#gg####ggggg#ggggg#
+########g#######gg#.....####gg#........#gg########g##g####
+#######gggggggg#gg#.....####gg#........#gg####...........#
+#######gggggggg#gg#....T####ggg........ggg####...........#
+#############gg#gg##g#######gg#........#gg####.....S.....#
+#############ggggggggggggggggg#........#ggggg#...........#
+#############ggggggggggggggggg#.......T#gggggg..........T#
+##########################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «RVComp57604_P20», 58 × 49, algoritmo «salas», semilla 1.
+;  20 salas, 49 puertas, 0 enemigos, 2 cofres, 19 jarrones. Escena: escenas/PruebaRVComp57604_P20.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"salas","alto":50,"ancho":60,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":20,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"ruinas","metodo":"fractal","n_salas":9,"nombre":"RVComp57604_P20","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulos_claros":""}
+; puzles 6>rg_pasillo_prestado
+;
+; zona 1,1..56,47 ruinas mezcla=0.8 rotulo=RVComp57604_P20
+;
+; camara 13,13..17,17
+; camara 28,31..38,35
+; camara 43,31..53,35
+; camara 28,25..32,29
+; camara 46,43..56,47
+; camara 4,37..14,41
+; camara 16,25..26,32
+; camara 40,7..50,11
+; camara 19,34..23,44
+; camara 7,7..17,11
+; camara 28,10..38,17
+; camara 4,22..14,29
+; camara 22,13..26,20
+; camara 46,19..53,26
+; camara 31,37..38,47
+; camara 7,16..11,20
+; camara 1,31..11,35
+; camara 25,1..32,5
+; camara 37,19..44,29
+; camara 22,7..26,11
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 57 48
+; boquete 45.7 24.0 1.02
+; boquete 41.8 46.0 0.65
+; boquete 24.2 16.3 0.68
+; boquete 3.7 25.1 0.96
+; boquete 44.7 29.3 0.90
+; boquete 15.3 17.1 0.97
+; boquete 30.6 38.8 0.92
+; boquete 43.0 1.1 0.67
+; boquete 2.2 34.0 0.81
+; boquete 11.2 32.4 0.81
+; boquete 31.0 9.9 0.75
+; boquete 50.9 31.0 0.56
+; boquete 31.4 23.0 0.53
+; boquete 38.9 21.2 0.84
+; boquete 13.7 37.1 0.66
+; boquete 6.7 40.8 0.57
+; boquete 52.7 1.0 0.65
+; boquete 54.8 19.8 0.99
+; boquete 16.2 30.6 0.60
+; boquete 41.1 9.9 0.72
+; boquete 48.1 35.2 0.74
+; boquete 8.2 36.9 0.71
+; boquete 48.1 10.0 0.70
+; boquete 12.4 43.1 0.81
+; boquete 56.3 47.1 0.66
+; boquete 40.6 36.2 0.52
+; boquete 4.9 28.8 0.57
+; boquete 25.8 32.0 0.55
+; boquete 32.4 2.2 0.95
+; boquete 47.3 45.3 0.53
+; boquete 37.3 6.6 0.94
+; boquete 29.1 41.8 0.98
+; boquete 29.2 5.3 0.74
+; boquete 21.0 19.7 0.81
+; boquete 34.9 10.1 0.94
+; boquete 11.1 19.6 0.74
+; boquete 53.7 16.4 0.78
+; boquete 51.1 44.8 0.81
+; boquete 35.0 28.1 0.93
+; boquete 24.0 23.1 0.75
+; boquete 5.9 12.7 0.51
+; boquete 38.2 14.8 0.89
+; boquete 22.9 35.3 0.98
+; boquete 16.3 43.1 0.61
+; boquete 55.8 33.3 0.78
+; boquete 22.3 10.4 0.76
+; boquete 19.2 26.2 0.82
+; boquete 55.3 29.7 0.88
+; boquete 13.3 23.9 0.79
+; boquete 42.3 24.4 1.02
+; boquete 15.1 11.3 0.67
+; boquete 31.0 33.1 0.57
+; boquete 56.0 7.3 0.71
+; boquete 40.9 18.7 0.87
+; boquete 11.4 7.1 1.05
+; boquete 49.9 13.9 1.00
+; boquete 7.2 20.1 0.55
+; boquete 43.6 6.7 0.89
+; boquete 0.9 27.3 0.87
+; boquete 54.9 4.1 0.77
+; boquete 28.2 23.4 0.52
+; boquete 1.6 20.4 0.92
+; boquete 45.0 10.9 0.69
+; boquete 25.7 26.1 0.55
+; boquete 52.3 25.0 0.98
+; boquete 6.9 32.0 0.68
+; boquete 36.6 41.9 0.80
+; boquete 5.0 37.8 0.87
+; boquete 34.8 46.7 0.94
+; boquete 32.8 19.7 0.93
+; boquete 55.7 25.9 0.50
+; boquete 26.3 3.1 0.83
+; boquete 31.8 16.3 1.03
+; boquete 48.8 19.8 1.00
+; boquete 16.8 35.9 0.83
+; boquete 44.3 20.0 0.87
+; boquete 37.0 35.2 1.05
+; boquete 23.0 38.9 0.96
+; boquete 38.3 31.2 0.89
+; boquete 1.1 10.8 0.97
+;
+; pieza inicio entrada 51 45
+; pieza cat1_trampa trampa_flechas 21 32 mira=n cada=1 elemento=ninguno alcance=6 cerca=4
+; pieza cat1_placa pulsador 22 30 modo=presencia
+; pieza cat1_cofre cofre 23 30 abierto=rvcomp57604_p20.cat1.cofre da=oro:35+pocion:1
+; puzle cat1_seguro cuando=cat1_placa.pulsado hace=cat1_trampa.apagar(3600)
+; pieza puerta_tesoro puerta 17 12 modelo=llave llave=rvcomp57604_p20.tesoro.llave gasta=no abierto=rvcomp57604_p20.tesoro.puerta
+; pieza cat2_placa pulsador 28 1 modo=agua
+; pieza puente_1 puente 27 11 celdas=27,11
+; pieza cat3_vag vagoneta 9 26 rieles=9,24..9,26
+; pieza cat3_placa pulsador 9 24 modo=presencia peso=3
+; pieza puerta_2 puerta 39 11
+; pieza tesoro cofre 12 9 abierto=rvcomp57604_p20.tesoro.cofre da=oro:60+pocion:1
+; pieza cofre_llave cofre 28 3 abierto=rvcomp57604_p20.tesoro.llave
+; pieza jarron_1 jarron 15 13 botin=oro
+; pieza jarron_2 jarron 30 31 botin=oro
+; pieza jarron_3 jarron 53 31 botin=oro
+; pieza jarron_4 jarron 29 25 botin=oro
+; pieza jarron_5 jarron 47 43 botin=oro
+; pieza jarron_6 jarron 4 37 botin=oro
+; pieza jarron_7 jarron 46 7 botin=pocion
+; pieza jarron_8 jarron 23 34 botin=pocion
+; pieza jarron_9 jarron 13 7 botin=oro
+; pieza jarron_10 jarron 33 10 botin=oro
+; pieza jarron_11 jarron 8 29 botin=oro
+; pieza jarron_12 jarron 25 13 botin=oro
+; pieza jarron_13 jarron 48 19 botin=pocion
+; pieza jarron_14 jarron 36 37 botin=pocion
+; pieza jarron_15 jarron 8 16 botin=oro
+; pieza jarron_16 jarron 10 31 botin=oro
+; pieza jarron_17 jarron 27 1 botin=oro
+; pieza jarron_18 jarron 38 19 botin=pocion
+; pieza jarron_19 jarron 23 7 botin=oro
+; puzle resuelve_puente_1 cuando=cat2_placa.pulsado hace=flag.poner(rvcomp57604_p20.puente_1.abierta)
+; puzle abre_puente_1 cuando=flag.rvcomp57604_p20.puente_1.abierta hace=puente_1.tender
+; puzle resuelve_puerta_2 cuando=cat3_placa.pulsado hace=flag.poner(rvcomp57604_p20.puerta_2.abierta)
+; puzle abre_puerta_2 cuando=flag.rvcomp57604_p20.puerta_2.abierta hace=puerta_2.abrir

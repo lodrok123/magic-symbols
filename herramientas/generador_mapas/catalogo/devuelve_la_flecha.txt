@@ -2,7 +2,7 @@
 ; titulo Devuelve la flecha
 ; tipo combate
 ; necesita -
-; validacion pendiente
+; validacion rechazado
 ; dificultad 3
 ; pide la GUARDIA (clic derecho o C): ninguna runa; solo parar la flecha en el instante justo
 ; resuelto vg.todos_derrotados

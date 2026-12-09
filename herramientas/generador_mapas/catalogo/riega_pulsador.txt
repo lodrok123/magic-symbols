@@ -2,7 +2,8 @@
 ; titulo Riega la placa
 ; tipo salida
 ; necesita agua+flecha
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Vale pero importante que la placa se entienda como "necesito que eches agua"
 ; pide agua
 ; activa placa.pulsado
 ; barrera si

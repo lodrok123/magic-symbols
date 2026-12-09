@@ -1,0 +1,33 @@
+; catalogo lm_pulso_otro_lado
+; titulo El pulso del otro lado
+; tipo paso
+; necesita tierra+flecha+raido
+; bioma ruinas
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 8/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07, tierra 9): un foso corta la veta; su otro tramo lleva a un receptor escondido en un nicho, sin tiro directo. Tierra + flecha + pulso al comienzo de la veta del otro lado: el pulso nace donde impacta, corre por la veta y activa el receptor. (decisión 8/12)
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra veta_o con flecha+raido desde 3:3 | espera rj abierta | max 6
+; prueba solucion B: golpe tierra veta_o con raido+flecha desde 3:3 | espera rj abierta | max 6
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_sin_pulso: golpe tierra veta_o con flecha desde 3:3 | nunca receptor activo | durante 5
+; prueba nada_sin_flecha: golpe tierra 4:3 con raido desde 3:3 | nunca receptor activo | durante 5
+; prueba nada_este_lado: golpe tierra veta_e con flecha+raido desde 1:3 | nunca receptor activo | durante 5
+; prueba nada_directo: golpe tierra receptor con flecha+raido desde 3:1 | nunca receptor activo | durante 5
+###R#####
+#...##..#
+#...##.##
+#...cc.##
+#...#####
+#...#####
+.........
+; pieza rj puerta 3 0 modelo=reja
+; pieza foso cuenca 4 3 celdas=4,3..5,3
+; pieza veta_e veta 2 3 celdas=2,3+3,3
+; pieza veta_o veta 6 3 celdas=6,3+6,2+6,1
+; pieza receptor receptor 7 1 flag=$NIVEL.$ID.hecho
+; puzle abre cuando=receptor.activado hace=rj.abrir

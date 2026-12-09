@@ -1,5 +1,7 @@
 # docs/ — cómo está organizado
 
+- [Mecanismos y conjuntos con lógica física (8/12/2026)](REVISION_MECANISMOS_2026-12-08.md): contrapeso/reja, depósito/canal/cubo y balanza; [integrados con los assets existentes](INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md), banco F6, 49 comprobaciones y 13 capturas nuevas. Revisión de los montajes antiguos y límites de integración.
+
 - [Cuarta tanda de SFX · decisiones registradas (6/12/2026)](REVISION_SFX_CUARTA_TANDA_2026-12-06.html): 14 respuestas guardadas; N02/N05/N06/N08 conservan actual, N13 sigue pendiente y N12 A queda elegido con nivel mucho más suave. [Registro y muestras elegidas](DECISIONES_CUARTA_REVISION_SFX_2026-12-06.md) · [Comparar solo el nivel de curación](REVISION_SFX_CURACION_SUAVE_2026-12-06.html) · [Auditoría y cobertura](AUDITORIA_SFX_AMPLIADA_2026-12-06.md). Sin integrar al juego.
 
 - [Tercera tanda de SFX · cerrada (6/12/2026)](REVISION_SFX_TERCERA_TANDA_2026-12-06.html): elegidas T01 B (cuerdas suaves ×0,84), T02 A (agua −3 dB) y T03 C (punteo mágico corto). [Registro y muestras elegidas](DECISIONES_TERCERA_REVISION_SFX_2026-12-06.md) · [Historial de segunda tanda](DECISIONES_SEGUNDA_REVISION_SFX_2026-12-06.md). R06, R11 y R16 se mantienen pendientes; sin integrar al juego.

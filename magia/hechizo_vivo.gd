@@ -290,7 +290,9 @@ static func salida_de_copia(hechizo: Hechizo, i: int, n: int, dir: Vector3) -> D
 	var d0: Vector3 = dir.normalized() if dir.length() > 0.001 else Vector3.RIGHT
 	if n <= 1:
 		return {"dir": d0, "desvio": Vector3.ZERO}
-	var grados: float = lerpf(-hechizo.dispersion * 0.5, hechizo.dispersion * 0.5, float(i) / float(n - 1))
+	# 8/12/2026: el abanico ABRE hacia el lado de cada copia. Antes la copia 0 salía desplazada a −lado y girada hacia +lado (girar +θ en torno a UP lleva
+	# hacia −lado): las copias se cruzaban a ~2 casillas (0,575 m / tan 7,5°) y a esa distancia caían todas en la casilla del centro.
+	var grados: float = lerpf(hechizo.dispersion * 0.5, -hechizo.dispersion * 0.5, float(i) / float(n - 1))
 	var lado: Vector3 = d0.cross(Vector3.UP).normalized()
 	var desvio: Vector3 = lado * ((float(i) - float(n - 1) * 0.5) * hechizo.separacion * Terreno3D.casilla)
 	return {"dir": d0.rotated(Vector3.UP, deg_to_rad(grados)), "desvio": desvio}
@@ -566,6 +568,8 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var restante_cas: float = h.alcance_haz
 	var atravesadas: int = 0
 	var fin2: Vector2 = o2
+	var cruza_lava: bool = lanz != null and lanz.is_inside_tree() and (Materia.enfria(Materia.de(h)) or Materia.moja(Materia.de(h)))
+	var lavas_cruzadas: int = 0
 	while true:
 		var pedido_m: float = restante_cas * cas
 		var tramo: Array = camino(inicio_s, d2, restante_cas, 0, true)
@@ -575,6 +579,16 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		segmentos.append([inicio_s, fin2])
 		golpes_total.append_array(golpes_camino)
 		restante_cas -= inicio_s.distance_to(fin2) / cas
+		# 8/12/2026 (lámina «El camino de basalto»): el haz de AGUA (o hielo) no se para ante la lava: la enfría a su paso y sigue por encima (ver `_haz_cruza_lava`). No gasta `perfora`.
+		if cruza_lava and restante_cas >= 0.05 and lavas_cruzadas < HAZ_LAVA_PASOS_MAX:
+			var sal_lava: Variant = _haz_cruza_lava(fin2, d2, restante_cas * cas)
+			if sal_lava != null:
+				lavas_cruzadas += 1
+				segmentos.append([fin2, sal_lava as Vector2])
+				restante_cas -= fin2.distance_to(sal_lava as Vector2) / cas
+				inicio_s = sal_lava as Vector2
+				fin2 = inicio_s
+				continue
 		if atravesadas >= h.perfora or restante_cas < 0.05:
 			break
 		var salto: Dictionary = _haz_salto_obstaculo(fin2, d2, restante_cas * cas)
@@ -584,6 +598,9 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		restante_cas -= fin2.distance_to(salto["salida"] as Vector2) / cas
 		inicio_s = salto["salida"]
 		fin2 = inicio_s
+	if cruza_lava:
+		# La lava ya se ha enfriado casilla a casilla al cruzarla: su Area (dentro de la casilla bloqueada) NO recibe además el golpe del recorrido, que enfriaría de más (la lava más cercana a la 1ª casilla).
+		golpes_total = golpes_total.filter(func(gp: Dictionary) -> bool: return not (is_instance_valid(gp["obj"]) and gp["obj"] is Lava3D))
 	# Las casillas del recorrido: la recta de la mano al final muestreada a un cuarto de casilla (una diagonal no se salta ninguna), sin la del lanzador ni las sólidas.
 	var c0: Vector2i = Terreno3D.celda_de(origen)
 	var celdas: Array = _haz_celdas(segmentos, c0)
@@ -961,6 +978,44 @@ func _haz_recortar(segmentos: Array, o2: Vector2, d2: Vector2, corte_m: float) -
 
 ## `perfora` del haz: si justo delante de `desde` (a menos de media casilla) hay una casilla sólida o una barrera, sigue en línea recta hasta salir de ella (como mucho `max_m` metros) y devuelve
 ## {salida: Vector2 (un poco más allá), n: casillas sólidas distintas y barreras atravesadas}. Vacío si no hay obstáculo delante o no se sale de él dentro del alcance.
+const HAZ_LAVA_PASOS_MAX: int = 8             ## cuántas veces como mucho puede reanudar el haz tras enfriar lava (tope de seguridad del bucle)
+const HAZ_LAVA_SONDA_K: float = 0.35          ## en casillas: a cuánto del final del tramo se busca la lava que lo ha parado (el trazo acaba unos cm antes de su casilla)
+
+## 8/12/2026 (lámina «El camino de basalto», agua 10): la lava bloquea sus casillas (`Lava3D`), así que el haz se paraba en su borde como ante una pared y no la enfriaba.
+## Si justo delante de `desde` hay lava y el elemento enfría o moja, cruza las casillas de lava seguidas que el alcance (`max_m`) permita: cada una se enfría (ella y sus
+## vecinas, la regla de siempre; en la previsión `seco` no se toca nada) y devuelve el punto de salida. null si delante no hay lava. NO es un obstáculo que se perfore: no gasta `perfora`.
+func _haz_cruza_lava(desde: Vector2, d: Vector2, max_m: float) -> Variant:
+	var cas: float = Terreno3D.casilla
+	var lavas: Array = []
+	for n in lanz.get_tree().get_nodes_in_group("lava3d"):
+		if n is Lava3D:
+			lavas.append(n)
+	if lavas.is_empty():
+		return null
+	var paso: float = cas * 0.1
+	var via: String = Lava3D.VIA_HIELO if Materia.enfria(Materia.de(h)) else Lava3D.VIA_AGUA
+	var dentro: bool = false
+	var rec: float = paso
+	while rec <= max_m:
+		var q: Vector2 = desde + d * rec
+		var cq: Vector2i = Terreno3D.celda_de(Vector3(q.x, 0.0, q.y))
+		var lv: Lava3D = null
+		for l in lavas:
+			if (l as Lava3D).es_lava(cq):
+				lv = l
+				break
+		if lv != null:
+			dentro = true
+			if not seco:
+				lv.enfriar_en(cq, via)
+		elif dentro:
+			return q
+		elif rec > cas * HAZ_LAVA_SONDA_K:
+			return null                                     # no había lava pegada al final del tramo
+		rec += paso
+	return (desde + d * max_m) if dentro else null
+
+
 func _haz_salto_obstaculo(desde: Vector2, d: Vector2, max_m: float) -> Dictionary:
 	if lanz == null or lanz.mundo == null:
 		return {}
@@ -1184,7 +1239,13 @@ func eventos_de(geo: Dictionary, origen: Vector2, d: Vector2) -> Array:
 			_evento(eventos, ya, geo, float(f["s"]), o, di, h.retardo + float(f["t"]), sigue, i)
 		if viaja > 0.0:
 			var t0: float = h.retardo + float((fases.back() as Dictionary)["t"])
-			var recorrido: Array = camino(o, di, viaja, rebotes)
+			# 8/12/2026: el muro que viaja (ᛁ vertical + ᛇ, o ᛜ + ᛇ) nace `adelanto` casillas por delante de la mano: la ruta se traza desde SU CUERPO, no desde la mano, o una pared a esa distancia no lo pararía
+			# (el rayo acababa antes de ella pero el volumen entraba en su casilla). Las posiciones se devuelven relativas a la mano, como siempre (`_evento` vuelve a sumar el adelanto).
+			var adel_m: float = Lanzador3D.GeometriaV2.adelanto(geo) * cas if (sigue and Hechizo.MURO_VIAJA_CON_FLECHA) else 0.0
+			var recorrido: Array = camino(o + di * adel_m, di, viaja, rebotes)
+			if adel_m > 0.0:
+				for paso_r in recorrido:
+					paso_r["p"] = (paso_r["p"] as Vector2) - (paso_r["d"] as Vector2) * adel_m
 			for j in range(recorrido.size()):
 				var paso: Dictionary = recorrido[j]
 				_evento(eventos, ya, geo, 1.0, paso["p"], paso["d"], t0 + float(j + 1) / vel, sigue, i)

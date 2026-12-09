@@ -1,0 +1,27 @@
+; catalogo lf_molinillo_vapor
+; titulo 10 El molinillo de vapor
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; pide fuego
+; resuelto rj.abierta
+; prueba solucion A: golpe fuego 3:2 desde 3:4 | espera molino girando | max 6 | espera rj abierta | max 4 | abre cofre desde 5:2
+; prueba solucion B: golpe fuego molino con flecha desde 4:4 | espera molino girando | max 6 | espera rj abierta | max 4 | abre cofre desde 5:2
+; prueba nada: nunca rj abierta | durante 6
+; prueba nada_agua: golpe agua 3:2 desde 3:4 | nunca rj abierta | durante 6
+;  Lámina 4 de fuego del bosque (Pablo, 7/12). Rehecho tras el playtest de Pablo del 8/12 («no se entiende qué hay que accionar ni cómo abriría la reja»).
+;  Contra el fondo, en fila y a la vista, de izquierda a derecha: el CUENCO de agua sobre un hogar con LEÑA (lo que se enciende), el caño de cobre que
+;  sube y entra en el cubo de una RUEDA de latón de cara a la cámara, y la REJA del cofre pegada a la rueda. Un engranaje de hierro en el eje de la rueda
+;  y una CADENA de hierro suben hasta lo alto de la reja (sin cuerda: no hay nada que quemar). FUEGO a la leña: hierve 8 s, vapor, la rueda gira, la
+;  cadena tira y la reja sube y se queda abierta. El agua no la mueve (`hechizo=no`). El fuego a la rueda también la calienta.
+#######
+#####.#
+###..R#
+.......
+.......
+.......
+.......
+; pieza cofre cofre 5 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza rj puerta 5 2 modelo=reja
+; pieza molino molino 4 2 umbral=0.3 hechizo=no vapor=si vertical=no cuenco=o
+; puzle abre cuando=molino.girando hace=rj.abrir

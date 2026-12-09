@@ -21,13 +21,13 @@
 #############.......##.######g##############g################
 #############.......##.#.............#............###########
 ###########............#.###########.#............###########
-###########............#.##.......##.#.######################
-###############g########.##...A...##.#.##.vvvvv.#############
-#########............###.##.zz.zz.##.#.##.vvvvv.#############
-####################.###.##.W...W.##.g.##.vvWvv.#############
+###########............#.##...A...##.#.######################
+###############g########.##.......##.#.##.vvvvv.#############
+#########............###.##zzz.zzz##.#.##.vvvvv.#############
+####################.###.##.......##.g.##.vvWvv.#############
 ###########......A##.###.##.##.##.##.#.##.vvvvv.#############
-###########.......##.###.##.##.##.##.#.##......T#############
-###########.zz.zz.##.###.##.......##.#.##.......#############
+###########.......##.###.##.......##.#.##......T#############
+###########.zz.zz.##.###.##.W...W.##.#.##.......#############
 ###########.#...#.##.###.##.......##.#............###########
 ###########.......##.###.............#............###########
 ###########.......##.###.............#............###########
@@ -46,7 +46,7 @@
 ########################.............########################
 #############################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-05. Nivel «PtCombate2», 61 × 47, algoritmo «pagina», semilla 111.
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «PtCombate2», 61 × 47, algoritmo «pagina», semilla 111.
 ;  10 salas, 9 puertas, 15 enemigos, 0 cofres, 1 jarrones. Escena: escenas/PruebaPtCombate2.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
@@ -68,8 +68,10 @@
 ; camara 9,10..15,11
 ;
 ; pieza inicio entrada 30 39
-; pieza cat1_b1 barril 30 28
-; pieza cat1_vg vigia 27 23 de=27,23..33,30 flag=ptcombate2.cat1.limpio puesto=si
+; pieza cat1_b1 barril 29 26
+; pieza cat1_b2 barril 29 24
+; pieza cat1_res jarron 32 30 contenido=resina
+; pieza cat1_vg vigia 27 23 de=27,23..33,30 flag=ptcombate2.cat1.limpio carga=si
 ; pieza cat1_cofre cofre 30 29 aparece_si=flag.ptcombate2.cat1.limpio abierto=ptcombate2.cat1.cofre da=oro:40+seta_asada:2
 ; pieza cat2_c1 goblin_coraza 28 11 coraza=barro
 ; pieza cat2_c2 goblin_coraza 32 11 coraza=barro

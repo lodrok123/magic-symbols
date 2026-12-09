@@ -1,22 +1,22 @@
 ########################################################
 ########################################################
 ########################################################
-###############.....####################################
-###############.W.W.####################################
-###############..W..####################################
-###############.....####################################
-###############.....####################################
-###############.....####################################
 #############.........##################################
-##############.......###################################
-##############.......###################################
-##############.......###################################
+#############..W...W..##################################
+#############.........##################################
+#############.........##################################
+#############....#....##################################
+#############.........##################################
+#############.........##################################
+#############.........##################################
+#############.........##################################
+############...........#################################
 #################g######################################
 ###############..........###############################
-########################.#.##A.A.A##.###################
+########################.#.#########.###################
+#################.....##.#.##A.A.A##.###################
 #################.....##.#.##zz.zz##.###################
-#################.....##.#.##.....##.###################
-#################.....##.g.##.##..##.###################
+#################.....##.g.##.....##.###################
 #################.W.W.##.#.##.##..##.###################
 #################.....##.#.##.....##.###################
 #################.....##.#...........###################
@@ -24,13 +24,13 @@
 ###############..........###############################
 ###################g####################################
 ####...........#.......#################################
-####.#########.#.......#.......#.#######################
-####.##.....##.#.......#.......#.##.....################
-####.##.##..##.#.......#.......#.##.W.W.################
-####.##.##..##.g.......g.......g.##..W..################
-####.##.....##.#.......#.......#.##.....################
-####.##...####.#.......#.......#.####.##################
-####.##...####.#.......#.......#.####.##################
+####.#########.#.......#.......#.########.##############
+####.##.....##.#.......#.......#.##....##.##############
+####.##.##..##.#.......#.......#.##W..W##.##############
+####.##.##..##.g.......g.......g.##.W..##.##############
+####.##.....##.#.......#.......#.####.###.##############
+####.##...####.#.......#.......#.####.###.##############
+####.##...####.#.......#.......#..........##############
 ####...........#.......#.......#..........##############
 ####...........#.......####g############################
 ################.......#.......#..........##############
@@ -45,8 +45,8 @@
 ########################.......#..........##############
 ########################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-05. Nivel «PtCombate1», 56 × 46, algoritmo «pagina», semilla 30.
-;  9 salas, 8 puertas, 18 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtCombate1.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «PtCombate1», 56 × 46, algoritmo «pagina», semilla 30.
+;  9 salas, 8 puertas, 19 enemigos, 0 cofres, 0 jarrones. Escena: escenas/PruebaPtCombate1.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
@@ -61,7 +61,7 @@
 ; camara 16,25..22,35
 ; camara 4,25..14,34
 ; camara 15,14..24,23
-; camara 13,3..21,12
+; camara 12,3..22,12
 ; camara 32,26..41,33
 ; camara 26,15..36,21
 ;
@@ -70,9 +70,9 @@
 ; pieza cat1_b2 barril 39 39
 ; pieza cat1_vg vigia 35 37 de=35,37..39,42 flag=ptcombate1.cat1.limpio
 ; pieza cat1_cofre cofre 37 41 aparece_si=flag.ptcombate1.cat1.limpio abierto=ptcombate1.cat1.cofre da=oro:35+seta_asada:2
-; pieza cat2_l1 limo 9 27
-; pieza cat2_l2 limo 7 30
-; pieza cat2_l3 limo 11 29
+; pieza cat2_l1 limo 9 27 elemento=agua
+; pieza cat2_l2 limo 7 30 elemento=agua
+; pieza cat2_l3 limo 11 29 elemento=agua
 ; pieza cat2_b1 barril 7 32
 ; pieza cat2_vg vigia 7 27 de=7,27..11,32 flag=ptcombate1.cat2.limpio
 ; pieza cat2_cofre cofre 9 31 aparece_si=flag.ptcombate1.cat2.limpio abierto=ptcombate1.cat2.cofre da=oro:30+esquirla_cristal:2
@@ -80,19 +80,26 @@
 ; pieza cat3_b1 barril 21 20
 ; pieza cat3_vg vigia 17 16 de=17,16..21,21 flag=ptcombate1.cat3.limpio
 ; pieza cat3_cofre cofre 19 16 abre_si=flag.ptcombate1.cat3.limpio abierto=ptcombate1.cat3.cofre da=oro:60+pocion:1
-; pieza cat4_dragon trampa_dragon 17 2 mira=s ciclo=1.5,3.0 alcance=5 cerca=8
-; pieza cat4_vg vigia 15 3 de=15,3..19,8 flag=ptcombate1.cat4.limpio
-; pieza cat4_cofre cofre 19 7 aparece_si=flag.ptcombate1.cat4.limpio abierto=ptcombate1.cat4.cofre da=oro:50+antidoto:1
-; pieza cat5_b1 barril 39 30
-; pieza cat5_vg vigia 35 27 de=35,27..39,30 flag=ptcombate1.cat5.limpio
-; pieza cat5_cj cerrojo 37 31 celdas=37,31 sala=35,27..39,30 hasta=ptcombate1.cat5.limpio
+; pieza cat4_dn trampa_dragon 17 7 mira=n ciclo=1.5,4.5 desfase=0 alcance=3
+; pieza cat4_de trampa_dragon 17 7 mira=e ciclo=1.5,4.5 desfase=4.5 alcance=3
+; pieza cat4_ds trampa_dragon 17 7 mira=s ciclo=1.5,4.5 desfase=3 alcance=3
+; pieza cat4_do trampa_dragon 17 7 mira=o ciclo=1.5,4.5 desfase=1.5 alcance=3
+; pieza cat4_v1 verraco 13 7 mira=e barda=madera
+; pieza cat4_v2 verraco 21 7 mira=o barda=madera
+; puzle cat4_gv1 cuando=cat4_v1.derrotado hace=flag.poner(ptcombate1.cat4.v1)
+; puzle cat4_gv2 cuando=cat4_v2.derrotado hace=flag.poner(ptcombate1.cat4.v2)
+; pieza cat4_vg vigia 13 3 de=13,3..21,11 flag=ptcombate1.cat4.limpio
+; pieza cat4_cofre cofre 20 11 aparece_si=flag.ptcombate1.cat4.limpio+flag.ptcombate1.cat4.v1+flag.ptcombate1.cat4.v2 abierto=ptcombate1.cat4.cofre da=oro:60+antidoto:1
+; pieza cat5_b1 barril 38 27
+; pieza cat5_vg vigia 35 27 de=35,27..38,29 flag=ptcombate1.cat5.limpio
+; pieza cat5_cj cerrojo 37 30 celdas=37,30 sala=35,27..38,29 hasta=ptcombate1.cat5.limpio
 ; puzle cat5_abre cuando=cat5_vg.todos_derrotados hace=cat5_cj.abrir
-; pieza cat5_cofre cofre 37 27 aparece_si=flag.ptcombate1.cat5.limpio abierto=ptcombate1.cat5.cofre da=oro:45+pocion:1
-; pieza cat6_vg vigia 30 15 de=29,15..33,20 flag=ptcombate1.cat6.limpio puesto=si
-; pieza cat6_cofre cofre 31 17 aparece_si=flag.ptcombate1.cat6.limpio abierto=ptcombate1.cat6.cofre da=oro:40+tonico_tinta:1
-; zona 32,35..41,44 cueva mezcla=0.5 nombre=pt_arena_reactiva rotulo=1._Arena_reactiva_barriles_y_setos
-; zona 32,26..41,33 cueva mezcla=0.5 nombre=pt_emboscada_goblins rotulo=2._Emboscada_la_sala_que_se_cierra
-; zona 4,25..14,34 cueva mezcla=0.5 nombre=pt_limos_entre_columnas rotulo=3._Limos_entre_columnas
-; zona 26,14..36,21 cueva mezcla=0.5 nombre=pt_arqueros_a_cubierto rotulo=4._Arqueros_a_cubierto
-; zona 15,14..24,23 cueva mezcla=0.5 nombre=pt_guardia_del_cofre rotulo=5._La_guardia_del_cofre
-; zona 13,2..21,12 cueva mezcla=0.5 nombre=pt_ruinas_trampa_viva rotulo=6._Ruinas_el_dragón_del_muro_también_les_quema
+; pieza cat5_cofre cofre 36 27 aparece_si=flag.ptcombate1.cat5.limpio abierto=ptcombate1.cat5.cofre da=oro:45+pocion:1
+; pieza cat6_vg vigia 30 16 de=29,16..33,20 flag=ptcombate1.cat6.limpio puesto=si
+; pieza cat6_cofre cofre 31 18 aparece_si=flag.ptcombate1.cat6.limpio abierto=ptcombate1.cat6.cofre da=oro:40+tonico_tinta:1
+; zona 12,2..22,12 cueva mezcla=0.5 nombre=pt_ruinas_trampa_viva rotulo=1._Ruinas_el_dragón_del_centro_también_les_quema
+; zona 32,35..41,44 cueva mezcla=0.5 nombre=pt_arena_reactiva rotulo=2._Arena_reactiva_barriles_y_setos
+; zona 32,26..41,33 cueva mezcla=0.5 nombre=pt_emboscada_goblins rotulo=3._Emboscada_la_sala_que_se_cierra
+; zona 4,25..14,34 cueva mezcla=0.5 nombre=pt_limos_entre_columnas rotulo=4._Limos_entre_columnas
+; zona 26,15..36,21 cueva mezcla=0.5 nombre=pt_arqueros_a_cubierto rotulo=5._Arqueros_a_cubierto
+; zona 15,14..24,23 cueva mezcla=0.5 nombre=pt_guardia_del_cofre rotulo=6._La_guardia_del_cofre

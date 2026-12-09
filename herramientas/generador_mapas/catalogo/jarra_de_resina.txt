@@ -2,7 +2,9 @@
 ; titulo La jarra de resina
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion rechazado
+; nota_playtest Hay muchos con goblin ya
+; nota_playtest Tendriamos que mezclar.
 ; dificultad 3
 ; pide el JARRÓN CARGADO de resina (lanzarlo al grupo o dejarlo y romperlo con una flecha cuando pasen) y la hierba alta del paso; la GUARDIA para ganar tiempo
 ; resuelto vg.todos_derrotados

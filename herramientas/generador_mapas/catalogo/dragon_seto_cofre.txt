@@ -2,7 +2,8 @@
 ; titulo El dragón que enciende la mecha
 ; tipo premio
 ; necesita agua+flecha
-; validacion pendiente
+; validacion rechazado
+; nota_playtest No creo que sea bueno impedir recompensas.
 ; pide agua
 ; resuelto cofre.abierto
 ; prueba solucion A: golpe agua seto_3 desde 3:5 | nunca barril explotado | durante 22 | abre cofre

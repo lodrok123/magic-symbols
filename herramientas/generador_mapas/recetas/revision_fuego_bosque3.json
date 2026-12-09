@@ -1,0 +1,82 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Láminas: fuego del bosque 13-20"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "rebote_brasero_pared"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "lf_tras_el_tabique"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "lf_dos_a_la_vez"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "lf_peine_zarzas"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "lf_orbita_santuario"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "buscar_farol_movil"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "lf_onda_otro_lado"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "tesoro"
+    }
+  ]
+}

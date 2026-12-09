@@ -257,6 +257,13 @@ const CAMPOS_AVANZADOS: Array = [
 		"a": "Solo con el bosque abierto: meandros cortos en las orillas del río y un ancho que respira entre «ancho − 1» y «ancho + 1». 0 = el río recto de siempre, idéntico casilla a casilla."},
 	{"k": "puzles_combate", "r": "Salas de combate del catálogo", "t": "int", "serie": 0, "min": 0, "max": 12,
 		"a": "Cuántas plantillas de combate del catálogo (`; tipo combate`) se reparten solas en salas corrientes. «Puzles repartidos solos» (pestaña Mapa) NUNCA las reparte. 0 = ninguna."},
+	# 7/12 (salas mixtas): 0 de serie (los mapas que ya existen salen igual); un mapa nuevo empieza en 0,7.
+	{"k": "combates_primero", "r": "Combates de plantilla antes que los puzles", "t": "bool", "serie": false,
+		"a": "7/12: reparte primero las salas de combate del catálogo (`puzles_combate`), solo en salas de 9 × 8 o más; las que no caben ahí se reparten después como siempre. Un mapa nuevo empieza marcado; los que ya existen no lo guardan."},
+	{"k": "enemigo_minimo", "r": "Enemigos mínimos por sala corriente", "t": "int", "serie": 0, "min": 0, "max": 5,
+		"a": "7/12: toda sala corriente (ni inicio, salida, tesoro con llave, campamento, cabaña, jefe ni puzle) que saldría sin enemigos lleva al menos tantos, del reparto del bioma. 0 = como antes. Un mapa nuevo empieza en 1."},
+	{"k": "guardia_puzles", "r": "Guardia en las salas de puzle (fracción)", "t": "float", "serie": 0.0, "min": 0.0, "max": 1.0, "paso": 0.1,
+		"a": "Salas mixtas: la fracción de las salas de puzle corrientes que se pueden guardar y que llevan 1-2 enemigos cuerpo a cuerpo del bioma (2 si hay 30 casillas libres o más), a 2 casillas o más de toda pieza.\nEl puzle no se abre al vencerlos (sin vigía ni cerrojo). No se guardan las plantillas con barril, trampa, vagoneta, cuerda, tinaja frágil, mecanismo o tiempo, ni las de `; mixta no` (`; mixta si` las fuerza). Con v2 y «Enemigos según el bioma», la mezcla sale de la tabla del bioma (goblins, limos de tierra); si no, goblins. 0 = ninguna."},
 	{"k": "ancho_puzle", "r": "Ancho forzado de la franja (casillas)", "t": "int", "serie": 0, "min": 0, "max": 80,
 		"a": "Solo para plantillas «franja» (`; estira x`): fuerza el ancho al que se estiran, en vez del de la sala. Lo usa el comprobador de puzles de agua. 0 = el ancho de la sala."},
 	# 3/12: los cinco de abajo vienen ENCENDIDOS en un mapa nuevo (`Generador.extras_mapa_nuevo()`: los valores de los bosques del 30/11); «serie» es el valor de un mapa

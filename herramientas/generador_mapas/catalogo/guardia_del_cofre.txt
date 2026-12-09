@@ -2,7 +2,7 @@
 ; titulo La guardia del cofre
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion aceptado
 ; pide fuego
 ; resuelto vg.todos_derrotados
 ; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera vg todos | abre cofre desde 4:2 | max 10

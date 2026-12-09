@@ -1,0 +1,29 @@
+; catalogo lf_paso_barro
+; titulo 12 El paso de barro
+; tipo paso
+; necesita fuego
+; validacion pendiente
+; resuelto puente.tendido
+; pide fuego
+; estira x
+; ancho_min 3
+; prueba anchos 5 9
+; prueba solucion A: golpe fuego puente desde $XC:5 | espera puente tendido | max 4 | cruza $XC:6 a $XC:0
+; prueba solucion B: golpe fuego puente con flecha desde $XC:6 | espera puente tendido | max 4
+; prueba nada: nunca puente tendido | durante 4
+; prueba nada_agua: golpe agua puente desde $XC:5 | nunca puente tendido | durante 4
+; prueba nada_tierra: golpe tierra puente desde $XC:5 | nunca puente tendido | durante 4
+;  Lámina 4 de fuego del bosque (Pablo, 7/12). Rehecho tras el playtest de Pablo del 8/12 («no he conseguido hacer el puente; el río no cubre todo y he
+;  podido esquivarlo»). Un arroyo hondo de pared a pared (`estira x`: ocupa todo el ancho de la sala) y, cruzándolo, un PASO DE BARRO liso pero blando
+;  (brilla de mojado y tiene huellas hundidas): parece camino, pero no aguanta. Un golpe de FUEGO lo cuece (terracota con grietas) y se cruza. Como en la
+;  lámina, ya viene moldeado: no hace falta tierra. Puente `estilo=barro` (objetos/puente_barro_3d.gd).
+.
+.
+.
+~
+~
+.
+.
+; pieza puente puente $XC 4 celdas=$XC,4+$XC,3 estilo=barro
+; puzle marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)
+; puzle vuelve cuando=flag.$NIVEL.$ID.puente hace=puente.tender

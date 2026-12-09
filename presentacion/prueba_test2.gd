@@ -14,6 +14,7 @@ extends Node3D
 ## llega a 30 m. El HUD enseña llamadas de dibujo, primitivas y memoria de vídeo para la tabla de §1.2.
 
 const TEST2 = preload("res://mundo/datos_nivel/datos_test2.gd")
+const TINTE_PIEDRA = preload("res://presentacion/tinte_piedra_3d.gd")     # 7/12: piedra cálida de Terra Fina (`piedra_calida`)
 const ESTILO_COMUN = preload("res://presentacion/estilo_comun_3d.gd")     # 5/12: estilo común de packs (bosque primero); Mayús+F12 lo alterna
 const ARTE_ENTORNO = preload("res://presentacion/arte_entorno_3d.gd")     # 6/11: escombro en relieve, vapor por casilla y brotes de naturaleza (sin class_name: no pide reimportar)
 
@@ -424,7 +425,8 @@ vec3 mt(vec2 p, float mezcla) {
 	}
 	return ct;
 }
-vec3 mp(vec2 p, float mezcla) { return alb_corr(t_piedra, muestra(t_piedra, p, mezcla), alb_piedra); }
+uniform vec3 tinte_piedra = vec3(1.0);     // 7/12: piedra cálida de Terra Fina (presentacion/tinte_piedra_3d.gd); 1 = la de siempre
+vec3 mp(vec2 p, float mezcla) { return alb_corr(t_piedra, muestra(t_piedra, p, mezcla), alb_piedra) * tinte_piedra; }
 // Una pareja de materiales. `k` selecciona los canales de `mapa` (+ el que lame, - el lamido): `d` = +1 dentro del que lame, -1 dentro del otro,
 // 0 en la frontera. De d y de su gradiente sale la distancia con signo `sd` (u; + = dentro del que lame) a la frontera, igual que el borde de hierba.
 // Devuelve el color de la pareja y, en `peso`, cuánto manda esa pareja en este punto (0 lejos de ella).
@@ -1020,6 +1022,9 @@ void light() {
 ## presentacion/paredes_lostcave.gd) y siembra junto a las paredes setas y cristalitos del pack. "" = el kit de siempre. Si el pack no está
 ## generado en esta máquina (arte/lostcave, fuera de git) vuelve solo al kit.
 @export var paredes_cueva: String = ""
+## 7/12 (identidad de Terra Fina, Pablo: «el color de piedra de la cara, un gris más cálido»): 0..1, cuánto se lleva el tono de la piedra del
+## nivel (muros, rocas y suelo) al de la piedra del rostro de Giamonios, sin cambiar su valor. 0 = como siempre. Ver presentacion/tinte_piedra_3d.gd.
+@export_range(0.0, 1.0) var piedra_calida: float = 0.0
 ## Bloque 4 EoW: escala del render 3D (1 = nativa). Medido en una Intel UHD 620 (Bosque): 0,75 da ≈ +20 % de FPS; el HUD sigue nítido.
 @export_range(0.5, 1.0, 0.05) var escala_render: float = 1.0
 ## Bloque 4 EoW: la sombra de árboles y pinos la proyecta una copia reducida (`SOMBRA_REDUCIDA`). Desmarcar = la malla entera, como antes.
@@ -1633,6 +1638,7 @@ func _ready() -> void:
 	_sembrar_hierba()
 	_crono("hierba")
 	_ambiente()
+	poner_piedra_calida(float(OS.get_environment("PIEDRA_CALIDA")) if OS.has_environment("PIEDRA_CALIDA") else piedra_calida)     # la variable: solo para capturas
 	for b in _bibliotecas:
 		b.free()
 	_bibliotecas.clear()
@@ -5461,6 +5467,16 @@ func _poner_escena(id: String, c: Vector2i, t: Transform3D, bloquea: bool) -> No
 					mi.set_surface_override_material(s, conv)
 	_props.add_child(n)
 	return n
+
+
+## 7/12: piedra cálida de Terra Fina (`piedra_calida`). Tiñe la piedra de todo lo montado y el suelo; quien añada piezas después (pilotos,
+## muestras) puede volver a llamarla: lo ya teñido no se tiñe dos veces.
+func poner_piedra_calida(fuerza: float) -> void:
+	if fuerza <= 0.0:
+		return
+	TINTE_PIEDRA.aplicar(self, fuerza)
+	TINTE_PIEDRA.suelo(_mat_suelo, fuerza)
+	print("Piedra cálida: ", TINTE_PIEDRA.recuento)
 
 
 ## 7/12: la carta del estilo común según el estilo del nivel (bosque: la del piloto V7; ruinas: la del pack de ruinas).

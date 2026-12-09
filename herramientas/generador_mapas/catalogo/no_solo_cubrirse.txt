@@ -2,7 +2,7 @@
 ; titulo No solo cubrirse
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion rechazado
 ; dificultad 3
 ; pide la GUARDIA con cabeza (parar, devolver el golpe, rodar) y fuego o jarrones para responder
 ; resuelto vg.todos_derrotados

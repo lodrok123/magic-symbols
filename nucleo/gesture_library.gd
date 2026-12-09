@@ -64,6 +64,7 @@ const SIGILS: PackedStringArray = [
 	"retorno",     # ᛃ jera (30/10, H5): el proyectil vuelve al acabar la ida. Sin muestras ni PNG todavía
 	"buscar",      # ᚨ ansuz (30/10, H5): el proyectil gira hacia el enemigo más cercano. Sin muestras hasta que Pablo las grabe con G
 	"suelo",       # ᛒ berkana (18/11, diseño de Pablo): el hechizo se PLANTA a los pies de la jugadora (28/11; en la apuntada solo con posición) (plataforma, capa o trampa según el elemento). Sin muestras hasta que Pablo las grabe con G
+	"posicion",    # 8/12/2026: el hechizo NACE donde señalas (a ≤ 3 casillas; `Hechizo.en_punto`). Es glifo del libro para que un nivel pueda darlo (`Repertoire.unlock_sigil`, lista de runas del nivel): SIN dibujo, icono ni muestras todavía (la Sala del Chamán ya lo usaba)
 ]
 
 ## El orden en que las teclas 1..9 los seleccionan al grabar. Primero
@@ -74,7 +75,7 @@ const RECORDABLE: PackedStringArray = [
 	"flecha", "barrera", "levitacion", "repeticion", "amplificar",
 	"rebote", "retardo", "pulso", "atraccion", "espejo",
 	# 16/10 (biblia de runas de Pablo): también se graban los que aún no lanzan nada, para tenerlos listos (assets, enemigos, señuelos).
-	"linea", "veneno", "naturaleza", "sombra", "luz", "perforar", "retorno", "buscar", "raido", "permanencia", "suelo",       # 18/11: «berkana» pasa a ser el glifo «suelo» (el id de las muestras es el del glifo)
+	"linea", "veneno", "naturaleza", "sombra", "luz", "perforar", "retorno", "buscar", "raido", "permanencia", "suelo", "posicion",       # 8/12: «posicion» sin dibujo aún (se podrá grabar con G cuando Pablo lo diseñe) · 18/11: «berkana» pasa a ser el glifo «suelo» (el id de las muestras es el del glifo)
 ]
 
 ## --- BIBLIA DE RUNAS (16/10, lámina de Pablo: 24 runas del futhark antiguo) ---
@@ -104,6 +105,7 @@ const BIBLIA: Dictionary = {
 	"rayo":       {"futhark": "ᛊ", "nombre_runa": "sowilo", "uso": "elemento"},
 	"levitacion": {"futhark": "ᛏ", "nombre_runa": "tiwaz", "uso": "sello"},
 	"suelo":      {"futhark": "ᛒ", "nombre_runa": "berkana", "uso": "sello"},      # 18/11 (diseño de Pablo): antes «berkana», libre. El id es el del glifo (suelo), la runa sigue siendo berkana
+	"posicion":   {"futhark": "", "nombre_runa": "sin runa asignada", "uso": "sello"},       # 8/12: sin runa ni dibujo todavía: Pablo tiene que elegirlos (ver `SIGILS`)
 	"tierra":     {"futhark": "ᛗ", "nombre_runa": "mannaz", "uso": "elemento"},
 	"viento":     {"futhark": "ᚢ", "nombre_runa": "uruz (variante de lados rectos, lámina aparte)", "uso": "elemento"},
 	"agua":       {"futhark": "ᛚ", "nombre_runa": "laguz", "uso": "elemento"},

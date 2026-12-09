@@ -2,7 +2,7 @@
 ; titulo Dos riegos a la vez
 ; tipo premio
 ; necesita agua+linea
-; validacion pendiente
+; validacion aceptado
 ; pide agua y línea
 ; resuelto cofre.aparecido
 ; prueba solucion A: golpe agua riego_a con linea_x+linea_x desde 1:1 | espera cofre cerrado | max 4 | abre cofre

@@ -106,6 +106,12 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 			var fuente: Object = pz.call("pieza", String(c["id"]))
 			if fuente == null or not is_instance_valid(fuente.get("nodo")) or not is_instance_valid(obj.get("nodo")):
 				continue
+			# 8/12 (playtest de Pablo, molinillo de vapor): el molino de vapor lleva su propia transmisión (engranaje y cadena de hierro hasta la reja),
+			# sin surco ni cuerda con poleas en el suelo: una cuerda a mano invitaba a quemarla.
+			var nf: Node = fuente.get("nodo")
+			if nf is Molino3D and (nf as Molino3D).vapor and obj.get("nodo") is Node3D:
+				(nf as Molino3D).enlazar(obj.get("nodo") as Node3D)
+				continue
 			var cx := Conexion.new()
 			cx.name = "C_%s_%s" % [String(c["id"]), String(o)]
 			raiz.add_child(cx)                  # antes de preparar: coloca sus piezas con coordenadas globales

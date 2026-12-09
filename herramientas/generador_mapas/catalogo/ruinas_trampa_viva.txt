@@ -1,26 +1,43 @@
 ; catalogo ruinas_trampa_viva
-; titulo Ruinas: el dragón del muro también les quema
+; titulo Ruinas: el dragón del centro también les quema
 ; tipo combate
 ; necesita fuego+flecha
 ; bioma ruinas
-; validacion pendiente
-; pide fuego
+; validacion ajustes
+; nota_playtest Añade verrancos a la sala
+; pide fuego (y llevar a los verracos contra la columna o al chorro)
 ; resuelto vg.todos_derrotados
 ; prueba mapa estilo=ruinas luz=ruinas
-; prueba solucion A: vida 9999 | cruza 4:7 a 4:6 | derrota todos | espera cofre cerrado | abre cofre desde 5:5 | max 10
-; prueba nada: vida 9999 | cruza 4:7 a 4:6 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
-;  COMBATE 6 (30/11/2026, bioma RUINAS). Una cabeza de dragón metida en el muro del fondo escupe un chorro de fuego por el centro de la sala (1,5 s de fuego, 3 de descanso, 5 casillas de alcance; duerme
-;  hasta que la jugadora está a 8 casillas) y hace daño a TODO lo que pille: la jugadora (10 por tick) y los goblins (el chorro es el haz real de los hechizos). Tres guerreros: uno justo en el chorro (se
-;  chamusca solo) y dos a los lados; la gracia es llevarlos al chorro. El cofre (común) está fuera de la línea y APARECE al limpiar. Cifras: 3 guerreros y el chorro; si el chorro mata a uno, el vigía lo
-;  cuenta igual (caído es caído).
-#########
-##.....##
-##.W.W.##
-##..W..##
-##.....##
-##.....##
-##.....##
-.........
-; pieza dragon trampa_dragon 4 0 mira=s ciclo=1.5,3.0 alcance=5 cerca=8
-; pieza vg vigia 2 1 de=2,1..6,6 flag=$NIVEL.$ID.limpio
-; pieza cofre cofre 6 5 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:50+antidoto:1
+; prueba solucion A: vida 9999 | cruza 5:10 a 5:9 | derrota todos | espera cofre cerrado | abre cofre desde 7:9 | max 10
+; prueba nada: vida 9999 | cruza 5:10 a 5:9 | nunca cofre cerrado | nunca vg todos | durante 6 | max 10
+;  COMBATE 6 (30/11/2026, bioma RUINAS), REHECHO el 8/12 tras la revisión de Pablo en el laboratorio de conceptos («A cambiar»: «Daría un sentido más estratégico al dragón. Ponerlo en un lugar central
+;  de la sala para que la jugadora pueda aprovecharse del escenario»). Sala de 9 × 9 con una COLUMNA en el centro y CUATRO cabezas de dragón en sus cuatro caras (n, e, s, o). Escupen POR TURNOS, 1,5 s
+;  cada una (ciclo 1,5 encendida / 4,5 apagada, desfases 0 · 4,5 · 3 · 1,5): el chorro GIRA alrededor de la columna en el sentido del reloj (este → sur → oeste → norte) con 3 casillas de alcance. Cada
+;  cabeza avisa 0,5 s antes (retrocede y echa brasas): se puede predecir qué brazo viene.
+;  La gracia: las cuatro DIAGONALES nunca arden (zonas seguras) y la columna tapa; los enemigos persiguen en línea recta, así que la jugadora los lleva a cruzar el brazo que está a punto de encenderse.
+;  8/12, 2.ª vuelta (playtest de Pablo en PtCombate1: «Añade verracos a la sala»): DOS VERRACOS con barda de MADERA, uno en el brazo oeste y otro en el este, mirando a la columna. Encajan con el dragón:
+;  embisten en línea recta, así que si la jugadora se pone detrás de la columna el verraco se ESTRELLA contra ella (le arranca una placa de la barda), y la madera es su debilidad: el chorro del dragón se la
+;  chamusca igual que una flecha de fuego. Para no llenar la sala, los guerreros bajan de tres a DOS (en el norte, fuera del alcance del chorro).
+;  El chorro es el haz real: quema a enemigos y a la jugadora por igual (10 por haz a ella). Los verracos no los cuenta el vigía (solo cuenta a los Combate3D): cada uno pone su flag con una regla, y el cofre
+;  (común, en una diagonal) APARECE con las tres flags. Si el chorro mata a uno, cuenta igual (caído es caído).
+###########
+#.........#
+#..W...W..#
+#.........#
+#.........#
+#....#....#
+#.........#
+#.........#
+#.........#
+#.........#
+...........
+; pieza dn trampa_dragon 5 5 mira=n ciclo=1.5,4.5 desfase=0 alcance=3
+; pieza de trampa_dragon 5 5 mira=e ciclo=1.5,4.5 desfase=4.5 alcance=3
+; pieza ds trampa_dragon 5 5 mira=s ciclo=1.5,4.5 desfase=3 alcance=3
+; pieza do trampa_dragon 5 5 mira=o ciclo=1.5,4.5 desfase=1.5 alcance=3
+; pieza v1 verraco 1 5 mira=e barda=madera
+; pieza v2 verraco 9 5 mira=o barda=madera
+; puzle gv1 cuando=v1.derrotado hace=flag.poner($NIVEL.$ID.v1)
+; puzle gv2 cuando=v2.derrotado hace=flag.poner($NIVEL.$ID.v2)
+; pieza vg vigia 1 1 de=1,1..9,9 flag=$NIVEL.$ID.limpio
+; pieza cofre cofre 8 9 aparece_si=flag.$NIVEL.$ID.limpio+flag.$NIVEL.$ID.v1+flag.$NIVEL.$ID.v2 abierto=$NIVEL.$ID.cofre da=oro:60+antidoto:1

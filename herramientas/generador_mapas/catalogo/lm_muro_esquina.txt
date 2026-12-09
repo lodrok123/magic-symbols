@@ -1,0 +1,39 @@
+; catalogo lm_muro_esquina
+; titulo El muro de la esquina
+; tipo paso
+; necesita tierra+flecha+rebote
+; bioma ruinas
+; validacion pendiente
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_tierra_16-18.png): tierra 16. Un muro agrietado (1 golpe de tierra) tapa un cofre en una capilla a la que no se entra (la ventana es de agua honda, que no se nada) y a la que ninguna casilla de la sala ve en línea recta (el muro de la derecha de la sala y el vano lo esconden). Tierra + flecha + rebote: la pedrada entra por la ventana, rebota en la pared del fondo de la capilla y vuelve a golpear el muro agrietado; el cofre aparece. Es paso solo para que el generador admita la capilla (unida por agua); no cierra el camino de la sala. Alcance: tierra + cinco flechas + rebote (con menos no llega). (decisión 8/12)
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto cofre.abierto
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=ruinas luz=ruinas kit=demo
+; prueba solucion A: golpe tierra 13:2 con flecha+flecha+flecha+flecha+flecha+rebote desde 8:5 | espera mu roto | max 6 | abre cofre
+; prueba nada: nunca cofre cerrado | durante 4
+; prueba nada_sin_rebote: golpe tierra 13:2 con flecha+flecha+flecha+flecha+flecha desde 8:5 | nunca mu roto | durante 4
+; prueba nd_8_3: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 8:3 | nunca mu roto | durante 3
+; prueba nd_8_4: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 8:4 | nunca mu roto | durante 3
+; prueba nd_8_5: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 8:5 | nunca mu roto | durante 3
+; prueba nd_8_6: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 8:6 | nunca mu roto | durante 3
+; prueba nd_8_7: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 8:7 | nunca mu roto | durante 3
+; prueba nd_7_2: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 7:2 | nunca mu roto | durante 3
+; prueba nd_7_6: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 7:6 | nunca mu roto | durante 3
+; prueba nd_6_7: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 6:7 | nunca mu roto | durante 3
+; prueba nd_5_3: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 5:3 | nunca mu roto | durante 3
+; prueba nd_4_5: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 4:5 | nunca mu roto | durante 3
+; prueba nd_7_3: golpe tierra mu con flecha+flecha+flecha+flecha+flecha desde 7:3 | nunca mu roto | durante 3
+; prueba nada_agua: golpe agua 13:2 con flecha+flecha+flecha+flecha+flecha+rebote desde 8:5 | nunca mu roto | durante 4
+###############
+###############
+##......##..###
+##.......#..###
+##.......~..###
+##.......~..###
+##.......######
+##.......######
+.........######
+; pieza mu muro 10 2 golpes=1
+; pieza cofre cofre 11 2 aparece_si=mu.roto abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

@@ -32,7 +32,7 @@ const CATALOGO: Dictionary = {
 	"elemental_enredadera_fin": {"validado": true, "f": ["elemental_enredadera_fin.wav"], "db": 0.0, "tono": 0.0},
 	"elemental_crecer": {"validado": true, "f_lc": ["lc_elemental_crecer.wav"], "f": ["creak.ogg"], "db": 0.0, "tono": 0.0},
 	"elemental_furia": {"validado": true, "f_sn": ["sn_elemental_furia.wav"], "f": ["derrumbe.wav"], "db": 0.0, "tono": 0.0},
-	"elemental_golpe_suelo": {"validado": true, "f_sn": ["sn_impacto_suelo_0.ogg"], "f": ["derrumbe.wav"], "db": -6.0, "tono": 0.0},
+	"elemental_golpe_suelo": {"validado": true, "f_sn": ["sn_impacto_suelo_0.ogg"], "f": ["derrumbe.wav"], "db": -2.0, "tono": 0.0},   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	"elemental_muere": {"validado": true, "f_sn": ["sn_jefe_rugido_0.ogg"], "f": ["derrumbe.wav"], "db": -6.0, "tono": 0.0, "base": 0.75},
 	# 26/11: finales 71–76 aprobados; hielo B. Una vez al terminar la persistencia.
 	"fuego_fin": {"validado": true, "f": ["fuego_fin.wav"], "db": -22.0, "tono": 0.0, "unidad": 2.0, "alcance": 16.0},
@@ -60,7 +60,7 @@ const CATALOGO: Dictionary = {
 	# 29/10 (gamefeel lote 4, audio/gen_sfx_sensacion.py): el CUERPO que encaja un hechizo (`Combate3D.snd_golpe`: carne, piedra del gólem, chapoteo del limo) y el limo
 	# que revienta. Aquí y no en Sfx porque son del enemigo: con distancia y veda por emisor (tres goblins golpeados a la vez suenan tres veces).
 	# 2/11 (tarea R): «f» grabado (Kenney Impact, CC0), «f_sint» lo sintetizado de antes (suena con Sfx.GRABADOS = false).
-	"golpe_carne":  {"validado": true, "f": ["kenney_golpe_carne_0.ogg", "kenney_golpe_carne_1.ogg", "kenney_golpe_carne_2.ogg"], "f_sn": ["sn_golpe_carne_0.ogg", "sn_golpe_carne_1.ogg", "sn_golpe_carne_2.ogg", "sn_golpe_carne_3.ogg"], "f_sint": ["golpe_carne_0.wav", "golpe_carne_1.wav"], "db": -9.0, "tono": 0.12},
+	"golpe_carne":  {"validado": true, "f": ["kenney_golpe_carne_0.ogg", "kenney_golpe_carne_1.ogg", "kenney_golpe_carne_2.ogg"], "f_sn": ["sn_golpe_carne_0.ogg", "sn_golpe_carne_1.ogg", "sn_golpe_carne_2.ogg", "sn_golpe_carne_3.ogg"], "f_sint": ["golpe_carne_0.wav", "golpe_carne_1.wav"], "db": -5.0, "tono": 0.12},   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	"golpe_piedra": {"validado": true, "f": ["kenney_golpe_piedra_0.ogg", "kenney_golpe_piedra_1.ogg"], "f_sint": ["golpe_piedra.wav"], "db": -8.0, "tono": 0.08},   # 25/11: variantes 1 y 2 aprobadas para impacto de roca sobre gólem
 	# Pasos de los enemigos (tarea R): el gólem pesa (concreto, tono ×0,6, fuerte); el goblin es ligero (hierba y madera, tono ×1,2). Los dispara el propio enemigo al andar (`PasosEnemigo3D`).
 	"paso_golem":   {"validado": true, "f": ["kenney_paso_golem_0.ogg"], "db": -4.0, "tono": 0.06, "base": 0.6, "unidad": 4.0, "alcance": 16.0},
@@ -80,7 +80,7 @@ const CATALOGO: Dictionary = {
 	"sello_ok":     {"validado": true, "f": ["rev_sello_ok.wav"], "db": 0.0, "tono": 0.03},   # S02
 	# 13/11: acciones de enemigos que no sonaban. «f» = respaldo sin el lote de Sonniss. «maza_impacto» es el arma del goblin al conectar (`Combate3D._conectar`); los rugidos, el aviso del gólem
 	# (`snd_alerta`) y el del Elemental del bosque al ver a la jugadora; «limo_divide», el limo que se parte.
-	"maza_impacto": {"validado": true, "f": ["kenney_golpe_carne_0.ogg"], "f_sn": ["sn_maza_impacto_0.ogg"], "db": -10.0, "tono": 0.10},
+	"maza_impacto": {"validado": true, "f": ["kenney_golpe_carne_0.ogg"], "f_sn": ["sn_maza_impacto_0.ogg"], "db": -6.0, "tono": 0.10},   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	# 13/11 (elección de Pablo): el loberno ladra al ver a la jugadora y gruñe al morir (antes, voces de goblin); los puños del gólem y del Elemental contra el suelo
 	# (cuatro tomas); el arquero tensa el arco antes de soltar.
 	"loberno_ladrido": {"validado": true, "f": ["goblin_grito_0.ogg", "goblin_grito_1.ogg", "goblin_grito_2.ogg"], "f_sn": ["sn_loberno_ladrido_2.ogg"], "db": -6.0, "tono": 0.08},
@@ -93,10 +93,10 @@ const CATALOGO: Dictionary = {
 	"verraco_carga": {"f": ["derrumbe.wav"], "f_sn": ["sn_golem_rugido_0.ogg"], "db": -8.0, "tono": 0.06, "base": 1.3},
 	"limo_divide":  {"validado": true, "f": ["limo_golpe.wav"], "f_sn": ["sn_limo_divide_0.ogg"], "db": -9.0, "tono": 0.10},
 	# 13/11 (pack de magia de Leonardo Calvo, CC BY 4.0): el chamán suelta la bola de veneno, la bola revienta en el suelo y las raíces del Elemental brotan. Antes no sonaban.
-	"veneno_bola":   {"validado": true, "f": ["limo_golpe.wav"], "f_lc": ["lc_veneno_bola_0.ogg"], "db": -13.0, "tono": 0.08},   # 30/11: caso 78, variante 1
+	"veneno_bola":   {"validado": true, "f": ["limo_golpe.wav"], "f_lc": ["lc_veneno_bola_0.ogg"], "db": -9.0, "tono": 0.08},   # 30/11: caso 78, variante 1   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	"veneno_charco": {"validado": true, "f": ["limo_muere.wav"], "f_lc": ["lc_veneno_bola_1.ogg"], "db": -12.0, "tono": 0.03, "base": 0.85},   # 25/11: caso 21 variante 2 destinada al impacto; 3 dB menos, conserva tono grave
 	"raices_brotan": {"validado": true, "f": ["derrumbe.wav"], "f_lc": ["lc_raices_brotan_1.ogg"], "db": -8.0, "tono": 0.06},
-	"arco":         {"f": ["arco.wav"], "db": -10.0, "tono": 0.08},                                        # el arquero suelta la flecha (antes «arco» estaba en Sfx y nadie lo pedía)
+	"arco":         {"f": ["arco.wav"], "db": -6.0, "tono": 0.08},                                        # el arquero suelta la flecha (antes «arco» estaba en Sfx y nadie lo pedía)   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	# 24/11 (Pablo: «sonido metálico al circular»): la VAGONETA (Vagoneta3D). «junta» = el traqueteo de la rueda al pasar cada junta de raíl (una por casilla);
 	# «choque» = el golpe de hierro al chocar rodando; «chirrido» queda solo en curvas. Junta seca propia, choque Kenney (CC0).
 	# 25/11: junta seca y corta, sin cola de campana.

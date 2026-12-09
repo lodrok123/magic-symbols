@@ -59,6 +59,7 @@ func _initialize() -> void:
 	await _barrera_y_linea()
 	await _dibujo()
 	await _haz_de_puas()
+	await _haz_sobre_lava()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
@@ -368,4 +369,53 @@ func _haz_de_puas() -> void:
 	var barrera_t: Hechizo = _hz("tierra", {"barrera": 1})
 	_lanzar(barrera_t)
 	_ok("7 ᛝ de tierra sin ᛁ sigue siendo el MURO de solidez (solideces %d)" % _l._solideces_v2.size(), not barrera_t.haz and not barrera_t.es_plataforma_tierra() and not _l._solideces_v2.is_empty())
+
+
+# 8. El haz de AGUA pasa por ENCIMA de la lava y la enfría a su paso (8/12/2026, plantilla `lm_camino_basalto`) ------------------------------------
+# La lava bloquea sus casillas (Lava3D), así que el haz se paraba en su borde como ante una pared. Ahora, si lo que lanza ENFRÍA o MOJA (agua, hielo), la lava delante no lo para:
+# la enfría (la casilla y sus vecinas, como siempre) y el haz sigue por la roca con el alcance que le queda. Una pared de verdad detrás de la lava sí lo para.
+
+const LAVA_FILA: int = 8                                 ## la fila del haz (la de SALIDA)
+const LAVA_DESDE_X: int = 7                              ## primera casilla del charco (el haz sale de la 5)
+
+func _lava_montar(hasta_x: int, pared_x: int = -1) -> Lava3D:
+	_montar()
+	if pared_x >= 0:
+		_m._bloqueadas[Vector2i(pared_x, LAVA_FILA)] = true
+		Terreno3D.bloquear_celda(Vector2i(pared_x, LAVA_FILA))
+	var celdas: Array = []
+	for x in range(LAVA_DESDE_X, hasta_x + 1):
+		celdas.append(Vector2i(x, LAVA_FILA))
+	var lv := Lava3D.new()
+	lv.preparar(celdas)
+	_m.add_child(lv)
+	return lv
+
+
+func _roca_en_fila(lv: Lava3D) -> Array:
+	var r: Array = []
+	for x in range(LAVA_DESDE_X, LADO):
+		if lv.es_roca(Vector2i(x, LAVA_FILA)):
+			r.append(x)
+	return r
+
+
+func _haz_sobre_lava() -> void:
+	# alcance con 2 ᛁ = 4 casillas: del 6 al 9 de la fila; la lava va del 7 al 12
+	var lv: Lava3D = _lava_montar(12)
+	await process_frame
+	_lanzar(_hz("agua", {"linea_x": 2}))
+	var roca: Array = _roca_en_fila(lv)
+	_ok("8 agua + ᛁᛁ sobre lava: el haz pasa por encima y la enfría a su paso (roca en x = %s)" % str(roca), roca.has(7) and roca.has(8) and roca.has(9))
+	_ok("8 …y no llega más allá de su alcance (el 12 sigue siendo lava: %s)" % str(lv.es_lava(Vector2i(12, LAVA_FILA))), lv.es_lava(Vector2i(12, LAVA_FILA)))
+	var sin: Lava3D = _lava_montar(12)
+	await process_frame
+	_lanzar(_hz("fuego", {"linea_x": 2}))
+	_ok("8 el fuego NO la enfría (roca: %s)" % str(_roca_en_fila(sin)), _roca_en_fila(sin).is_empty())
+	var tras: Lava3D = _lava_montar(8, 10)
+	await process_frame
+	var enemigo: Combate3D = _enemigo(Vector2i(11, LAVA_FILA))
+	var vida: float = enemigo.health
+	_lanzar(_hz("agua", {"linea_x": 3}))
+	_ok("8 una pared DE VERDAD detrás de la lava sí lo para: enfría su charco (roca %s) y no hiere al de detrás (%.0f → %.1f)" % [str(_roca_en_fila(tras)), vida, enemigo.health], _roca_en_fila(tras).size() >= 2 and enemigo.health == vida)
 

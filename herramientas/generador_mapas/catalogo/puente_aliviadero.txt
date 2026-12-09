@@ -2,7 +2,7 @@
 ; titulo El puente y el aliviadero
 ; tipo paso
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion aceptado
 ; pide fuego
 ; estira x
 ; ancho_min 5

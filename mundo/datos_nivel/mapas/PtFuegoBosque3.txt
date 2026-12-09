@@ -1,0 +1,170 @@
+###############################################
+###############################################
+##RRRRRRRR#####################################
+##RRRRRRRR#####################################
+##RRRRRRRR#####################################
+##RRRRRRRR#####################################
+##RRRRRRRR######...........####################
+##RRRRRRRR######...........####################
+##RRRRRRRR######..T..T..T..####################
+##RRRRRRRR######...........####################
+##RRRRRRRRg....g........T..####################
+##RRRRRRRR######...........####################
+##RRRRRRRR######...........####################
+################...........####################
+################...........####################
+#######################g#######################
+#######################.#######################
+#######################.#######################
+#######################.#######################
+#######################.#######################
+#######################g#######################
+##################.............################
+##################.###########.################
+##################.###########.################
+##################.##......T##.################
+##################.##.......##.################
+##################.##.......##.################
+##################.##.......##.################
+##################.##.......##.################
+##################.............################
+##################.............################
+##########################g####################
+######################.........################
+######################.........################
+######################....T....################
+######################.........################
+######################..T...T..################
+######################.........################
+######################....T....################
+######################.........################
+######################.........################
+##############################g################
+##########################.........############
+##########################.##...##.############
+##########################.##...##.############
+##########################.##zzz##.############
+##########################.##zzz##.############
+##########################.##zzz##.############
+##########################.........############
+##########################.........############
+##########################.........############
+##################################g############
+#########################...........###########
+#########################...........###########
+#########################....T.T....###########
+#########################...........###########
+#########################...........###########
+#########################...........###########
+#########################...........###########
+#########################...........###########
+###############################g###############
+############################.........##########
+############################.........##########
+############################...###...##########
+############################...#T#...##########
+############################...#..R..##########
+############################...###...##########
+############################.........##########
+############################.........##########
+############################.........##########
+############################.........##########
+#############################g#################
+#########################.................#####
+#########################.###############.#####
+#########################.###############.#####
+#########################.##.......#T.###.#####
+#########################.##.......#..###.#####
+#########################.##..........###.#####
+#########################.##..........###.#####
+#########################.##.......######.#####
+#########################.##.......######.#####
+#########################..........######.#####
+#########################.................#####
+######################################g########
+##################################...........##
+##################################...........##
+##################################...........##
+##################################...........##
+##################################.....S.....##
+##################################...........##
+##################################...........##
+##################################...........##
+##################################...........##
+##################################...........##
+###############################################
+###############################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «PtFuegoBosque3», 47 × 96, algoritmo «recorrido», semilla 3.
+;  11 salas, 10 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtFuegoBosque3.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"pruebas","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":3,"nombre":"PtFuegoBosque3","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Láminas: fuego del bosque 13-20"},{"id":"s1","plantilla":"rebote_brasero_pared","tipo":"puzle"},{"id":"s2","plantilla":"lf_tras_el_tabique","tipo":"puzle"},{"id":"s3","plantilla":"lf_dos_a_la_vez","tipo":"puzle"},{"id":"s4","plantilla":"lf_peine_zarzas","tipo":"puzle"},{"id":"s5","plantilla":"lf_orbita_santuario","tipo":"puzle"},{"id":"s6","plantilla":"buscar_farol_movil","tipo":"puzle"},{"id":"s7","plantilla":"lf_onda_otro_lado","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"s5","de":"s4"},{"a":"s6","de":"s5"},{"a":"s7","de":"s6"},{"a":"tesoro","de":"s7"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo,repeticion,perforar,rebote,buscar","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":3,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: láminas de fuego del bosque 13-20","titulos_claros":"","v":2}
+;
+; zona 1,1..45,94 bosque mezcla=0.8 rotulo=Revisión:_láminas_de_fuego_del_bosque_13-20
+;
+; camara 34,84..44,93
+; camara 25,72..41,82
+; camara 28,61..36,70
+; camara 25,52..35,59
+; camara 26,42..34,50
+; camara 22,32..30,40
+; camara 18,21..30,30
+; camara 16,6..26,14
+; camara 2,2..9,12
+; camara 23,16..23,19
+; camara 11,10..14,10
+;
+; pieza inicio entrada 39 88
+; pieza cats1_br brasero 36 75
+; puzle cats1_marca cuando=cats1_br.encendido hace=flag.poner(ptfuegobosque3.cats1.hecho)
+; pieza cats1_cofre cofre 34 75 aparece_si=flag.ptfuegobosque3.cats1.hecho abierto=ptfuegobosque3.cats1.cofre da=oro:40+pocion:1
+; pieza cats2_br brasero 32 64
+; pieza cats2_rj puerta 34 65 modelo=reja
+; pieza cats2_luces contador 29 69 de=32,64 modelo=totem
+; puzle cats2_abre cuando=cats2_br.encendido hace=cats2_rj.abrir
+; pieza cats3_ba brasero 29 54 dura=1
+; pieza cats3_bb brasero 31 54 dura=1
+; pieza cats3_luces contador 26 58 de=29,54+31,54 modelo=totem
+; pieza cats4_cofre cofre 30 43 abierto=ptfuegobosque3.cats4.cofre da=oro:40+pocion:1
+; pieza cats4_a1 seto 29 45 rebrota=cats4_a
+; pieza cats4_a2 seto 30 45 rebrota=cats4_a
+; pieza cats4_a3 seto 31 45 rebrota=cats4_a
+; pieza cats4_b1 seto 29 46 rebrota=cats4_b
+; pieza cats4_b2 seto 30 46 rebrota=cats4_b
+; pieza cats4_b3 seto 31 46 rebrota=cats4_b
+; pieza cats4_c1 seto 29 47 rebrota=cats4_c
+; pieza cats4_c2 seto 30 47 rebrota=cats4_c
+; pieza cats4_c3 seto 31 47 rebrota=cats4_c
+; pieza cats5_b1 brasero 26 34 dura=6
+; pieza cats5_b2 brasero 24 36 dura=6
+; pieza cats5_b3 brasero 28 36 dura=6
+; pieza cats5_b4 brasero 26 38 dura=6
+; pieza cats5_placa pulsador 26 36 modo=presencia
+; pieza cats5_luces contador 23 33 de=26,34+24,36+28,36+26,38 modelo=totem
+; puzle cats5_apaga1 cuando=cats5_placa.soltado hace=cats5_b1.apagar
+; puzle cats5_apaga2 cuando=cats5_placa.soltado hace=cats5_b2.apagar
+; puzle cats5_apaga3 cuando=cats5_placa.soltado hace=cats5_b3.apagar
+; puzle cats5_apaga4 cuando=cats5_placa.soltado hace=cats5_b4.apagar
+; puzle cats5_frio1 cuando=cats5_b1.encendido si=cats5_placa.libre hace=cats5_b1.apagar
+; puzle cats5_frio2 cuando=cats5_b2.encendido si=cats5_placa.libre hace=cats5_b2.apagar
+; puzle cats5_frio3 cuando=cats5_b3.encendido si=cats5_placa.libre hace=cats5_b3.apagar
+; puzle cats5_frio4 cuando=cats5_b4.encendido si=cats5_placa.libre hace=cats5_b4.apagar
+; pieza cats6_br brasero 27 24 ruta=26,24+25,24+24,24+23,24+22,24+21,24 vel=2.5
+; puzle cats6_marca cuando=cats6_br.encendido hace=flag.poner(ptfuegobosque3.cats6.hecho)
+; pieza cats6_cofre cofre 22 28 aparece_si=flag.ptfuegobosque3.cats6.hecho abierto=ptfuegobosque3.cats6.cofre da=oro:40+pocion:1
+; pieza cats7_b1 brasero 18 8 dura=1.5
+; pieza cats7_b2 brasero 24 8 dura=1.5
+; pieza cats7_b3 brasero 24 10 dura=1.5
+; pieza cats7_altar brasero 21 8
+; pieza cats7_veta veta 18 9 celdas=18,9+19,9+20,9+21,9+22,9+23,9+24,9
+; pieza cats7_luces contador 17 13 de=18,8+24,8+24,10 modelo=totem
+; pieza tesoro cofre 5 7 abierto=ptfuegobosque3.tesoro.cofre da=oro:60+pocion:1
+; zona 26,73..40,81 mazmorra_techada mezcla=0.5 nombre=pt_rebote_brasero_pared rotulo=1._El_brasero_tras_la_pared
+; zona 29,62..35,69 mazmorra_techada mezcla=0.5 nombre=pt_lf_tras_el_tabique rotulo=2._14_Tras_el_tabique
+; zona 26,53..34,58 mazmorra_techada mezcla=0.5 nombre=pt_lf_dos_a_la_vez rotulo=3._15_Dos_a_la_vez
+; zona 27,43..33,49 mazmorra_techada mezcla=0.5 nombre=pt_lf_peine_zarzas rotulo=4._16_El_peine_de_zarzas
+; zona 23,33..29,39 mazmorra_techada mezcla=0.5 nombre=pt_lf_orbita_santuario rotulo=5._17_La_órbita_del_santuario
+; zona 25,22..35,29 mazmorra_techada mezcla=0.5 nombre=pt_buscar_farol_movil rotulo=6._El_farol_que_no_para
+; zona 17,7..25,13 mazmorra_techada mezcla=0.5 nombre=pt_lf_onda_otro_lado rotulo=7._20_La_onda_del_otro_lado

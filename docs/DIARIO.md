@@ -8525,6 +8525,20 @@ Variación continua en lugar de una variante por losa: el dibujo de la losa por 
   - **Riqueza del suelo y decorado por bioma (2/12, MS-203):** `presentacion/riqueza_suelo_3d.gd` y `tabla_decorado_bioma.gd` (petición de Pablo del 26/11: hierba corta, flores en corros, rocas, ramas y restos de ruina sobre el suelo de hierba, sin colisión y deterministas). El cambio del 2/12, por las capturas de `docs/capturas/riqueza_atraccion_2026-12-02/`: raíces y hojarasca atraídas al pie de los árboles, hierbas vetadas donde no tocan, la hierba del prado corregida según el lado del claro y muro de troncos gruesos, probado en BosqueGenPrueba. No consta la frase exacta de la petición.
 - 7/12 (Claude). **Copia de trabajo ordenada en seis commits por tema** (todas las sesiones estaban paradas): b2f4dd15 animaciones, 70939abb sonido, fdd6e588 ruinas y generador, b06334bb pilotos de arte, 7d94edc8 combate y gamefeel, a925d178 documentos. No es un commit por tarea: los archivos compartidos mezclaban trabajo de varias sesiones; cada mensaje remite al diario. Fuera de git a propósito: `output/` y los 660 mapas y escenas generados `CatComp*`. Sin push.
 
+### 7/12/2026 — La puerta (24, 69) de RuinasGlifos en la prueba de niveles
+
+- La jugadora de `prueba_niveles_cueva_ruinas` no pasaba de (24, 69). No era el mapa: es el cerrojo de la sala de combate del claro 3 (`CerrojoPuzle`, nodo `puerta_24_69`). Se cierra al entrar y solo se abre al vencer a los enemigos.
+- La prueba recorre el mapa y no pelea, así que ahora abre los cerrojos antes de andar (`herramientas/prueba_niveles_bosque.gd`). En «suelos sólidos» descuenta el atrezo con `bloquea=si`.
+- Resultado: se llega andando a los 20 claros de RuinasGlifos y a los 26 de CuevaPrueba. Siguen fallando 4 comprobaciones que no casan con el suelo de interior del 2/12, y la prueba se cuelga después de la cueva. Está en el tablero. Sin commit.
+
+## 7/12/2026 · Tanda larga: bloque 3 (decisiones de Pablo ya tomadas)
+
+- **MS-236, `estable=si` en los vasos de llenado** (commit 32b39b6b). Se aplica en cinco plantillas y en la línea del vaso de los ocho niveles que las usan, sin regenerarlos. comprobar_puzles_agua: 0 fallos. En retener_cuenca y rg_cisterna el vaso no es válido al montar (el desagüe fijo queda dentro) y pasa a estable al cerrarlo con tierra. Queda la segunda parte (la pieza `nivel` leyendo volumen/capacidad) en «Por hacer».
+- **MS-253 B, nido y veta en ruinas** (commit 54b79d16). Es la tabla de fuentes de ruinas del generador; en demo, solo veta. Se actualizan prueba_generador_fuentes y _densidad, que fijaban «ruinas sin fuentes».
+- **MS-231, las seis tallas** (mismo commit). Entran en el vestido de ruinas: muro, en las pintadas; suelo, en las losas del pozo, elegidas por la casilla. El muestrario de la cárcel no se toca.
+- **MS-174 A, jambas al paso** (commit a72c03ca). Va en `Terreno3D.jambas`, solo para la jugadora; la casilla de la puerta sigue libre para el resto. Prueba nueva prueba_jambas_puerta: 0 fallos en 19 puertas.
+- **Generador:** MS-245 a «Para revisar». Pared de punta (MS-246), fuentes en salas llenas (cueva s23) y hashes de ruinas (MS-302) van en una sola pregunta de «Decide Pablo».
+
 - 7/12, 07:30 (Claude). **Lab de cast points: la carga es tan grande como la de G** (Pablo: «haz la carga del lab tan grande como la de G»). `lab_cast_points_vfx.RADIO_CARGA` pasa de 0,12 m (el de la bola del juego) a 0,4 m (`RADIO_BOLA_LAB`, el de G). Solo cambia el lab: en el juego la carga sigue con 0,12 m. Con la familia bola, la bola que sale volando también es la grande (es la misma carga). `prueba_lab_cast_points`: 0 fallos. **No verificado:** verlo en ventana.
 
 ## 7/12/2026 · Decisión: piloto de cueva V5 aceptado · Cueva de Terra Fina rehecha
@@ -8533,17 +8547,94 @@ Decisión de Pablo (chat, 7/12) sobre la segunda tanda del piloto de cueva V5: �
 
 Pablo pidió crear un nivel de juego: «Revisa la cueva terrafina. Créala con las modificaciones que sea un pasillo con ramificaciones con al menos 6 puzzles». Cueva_Terrafina rehecha con el generador (algoritmo «recorrido», receta `cueva_terrafina`, lote del mismo nombre), siguiendo la fila de la cueva del MAPA CONCEPTUAL DEMO: 4 puzles que abren el camino principal hasta el cofre legendario de la línea y 4 ramales con premio (hoja del grimorio, fragmento de savia), los 8 aceptados en playtest, y 4 gatopedros. Prueba sin ventana: se llega andando a todo; queda el fallo de siempre de las entradas sin nombre (MS-262). Sin jugar a mano. Faltan los dos puzles de línea del Excel (sin diseñar), las trampas y la entrada desde TerraFina. Documento: `docs/CUEVA_TERRAFINA_2026-12-07.md`.
 
-## 7/12/2026 · Los dos puzles de línea de la cueva, diseñados
-
-Pablo (chat, 7/12): «Sí, diséñalos» (los dos puzles de línea del MAPA CONCEPTUAL DEMO para la Sala de la salida de Cueva_Terrafina). Hechos como plantillas del catálogo, en «pendiente»: `haz_fila_braseros` («La fila que se apaga»: cuatro antorchas de pared que se apagan a los 3 s; las prende a la vez un haz de fuego) y `muro_fuego_raices` («Las raíces que rebrotan»: tres raíces que rebrotan si no prenden juntas; las tumba el muro de fuego). Pieza nueva `seto … rebrota=<grupo>` (Reactivo3D.rebrote_familia, ventana de 1 s). Dos retoques: el haz golpea las antorchas de pared de las casillas que recorre (hechizo_vivo.gd) y en estilo cueva la antorcha de pared se cuelga en la cara de la roca (brasero_pack.gd, `PARED_CUEVA`). Comprobador: 9 de 9 OK; las plantillas del haz y los braseros que ya había, sin cambios. Nivel de playtest `PtLineaCueva` (`tools\probar_ptlineacueva.cmd`). Sin jugar a mano; no están en Cueva_Terrafina. Documento: `docs/PUZLES_LINEA_CUEVA_2026-12-07.md`.
 
 ## 7/12/2026 · Decisión: el interruptor de agua es «embudo + flotador»
 
 Decisión de Pablo (chat, 7/12), dentro de la propuesta de rediseño de objetos poco claros (docs/PROPUESTA_REDISENO_OBJETOS_POCO_CLAROS_2026-12-07.md). Pidió «algo que active mecanismos»; de cuatro ideas (embudo y pistón, flotador, rueda de cangilones, cigoñal) eligió **embudo + flotador**: el agua entra por una boca de embudo, baja por un canal a la vista y llena una columna con flotador junto a lo que abre; el flotador sube con el nivel y mueve, con cremallera y engranaje, la reja o la compuerta. El cigoñal queda descartado. Sustituye al botón azul y a la pila de ofrenda (pulsador modo=agua); MS-305 (pila, abrevadero, cuenco) queda sustituida por esto. Diseño y prompts: `arte/meshy/PROMPTS_ACTIVADOR_AGUA.md`.
 
+- Pablo: «sube también los golpes del grupo». +4 dB en el catálogo: arco (Sfx −9 → −5 y Sfx3D −10 → −6), flecha_clava −10 → −6, maza_impacto −10 → −6, veneno_bola −13 → −9, elemental_golpe_suelo −6 → −2, golpe_carne −9 → −5 (este es también el golpe de la jugadora a los enemigos). Siguen por encima de los avisos (−26 LUFS): entre −21 y −29. Pruebas de sonido 0 fallos. `prueba_sensacion` falla en «rueda en cuanto acaba el golpe (0,41 s)» con los dB de antes y de ahora: no es del sonido.
+
 ## 7/12/2026 · Decisión: la conexión activador → objetivo es física (surco)
 
 Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que quede claro». Contesta la pregunta de «Decide Pablo» «Puzles: ¿qué lenguaje visual para "esta pieza manda sobre aquella"?» por la opción B (hilo), como pieza del mundo: un **surco** en el suelo del activador al objetivo por el que corre lo que pide el activador (agua, aceite que arde, cadena; en la cueva, la veta con el pulso) y que acaba en **un cerrojo por condición** en el marco de lo que abre. La marca compartida (A) queda solo para activadores lejanos si hace falta; el color (C), no. Diseño y prompts: `arte/meshy/PROMPTS_CONEXIONES.md`.
+
+
+## 7/12/2026 — Tanda larga, bloque 4 (combate, baba, ruinas)
+- Baba visible (MS-205), flecos de la guardia, huecos cerrados con tierra parda, luz sobre el objetivo de los puzles (luz_objetivo), jambas de puerta, estable=si en vasos (MS-236), nido y veta en ruinas, tallas de suelo: con commit, en Para probar / Para revisar.
+- Mojados y débiles: el fuego extra es el pulso de la zona de plasma de la flecha (ya respeta 
+esiste); solo cambia el aviso C18b.
+- Rizado del agua de ruinas desde arte/lostcave/texturas/agua_rizado.png (MS-188). Huellas de regresión al día en 7 mapas; las ruinas siguen cambiando a la espera de Pablo.
+- Techo de sombra (MS-237) medido: bruma 0,1-0,4 ms, sombra 0,77 ms; hechizos legibles bajo la bruma; luces sin doblar.
+
+## 7/12/2026 — Tanda larga, bloque 5 (cámara A y bosque, solo en el lab)
+- Lab de cámara: Mayús+Fin oculta el texto (MS-324); giro 0,10 °/px y más suave, adelanto hacia el apuntado y encuadre de combate que se abre sin acercar (MS-310).
+- Revisión de arte del bosque (Mayús+Ins): humedad junto al río y detalle fino más suave (MS-312), ambiente más frío, pie de la hierba oscuro y margen al blanco (MS-313), suelo y segunda línea de árboles fuera del mapa más cielo con niebla de serie en el bosque (MS-316), borde de la hierba alta deshilachado (MS-317, solo aspecto), helechos al pie de rocas y ceniza junto a braseros (MS-319).
+- MS-311 (apuntado legible) sin hacer: es del lanzador del juego.
+
+## 7/12/2026 · Los dos puzles de línea de la cueva, diseñados
+
+Pablo (chat, 7/12): «Sí, diséñalos» (los dos puzles de línea del MAPA CONCEPTUAL DEMO para la Sala de la salida de Cueva_Terrafina). Hechos como plantillas del catálogo, en «pendiente»: `haz_fila_braseros` («La fila que se apaga»: cuatro antorchas de pared que se apagan a los 3 s; las prende a la vez un haz de fuego) y `muro_fuego_raices` («Las raíces que rebrotan»: tres raíces que rebrotan si no prenden juntas; las tumba el muro de fuego). Pieza nueva `seto … rebrota=<grupo>` (Reactivo3D.rebrote_familia, ventana de 1 s). Dos retoques: el haz golpea las antorchas de pared de las casillas que recorre (hechizo_vivo.gd) y en estilo cueva la antorcha de pared se cuelga en la cara de la roca (brasero_pack.gd, `PARED_CUEVA`). Comprobador: 9 de 9 OK; las plantillas del haz y los braseros que ya había, sin cambios. Nivel de playtest `PtLineaCueva` (`tools\probar_ptlineacueva.cmd`). Sin jugar a mano; no están en Cueva_Terrafina. Documento: `docs/PUZLES_LINEA_CUEVA_2026-12-07.md`.
+
+
+## 7/12/2026 — Tanda larga, bloque 7 (gamefeel, VFX y demo)
+- Pantano con sonido propio de zona: insectos y agua quieta, sin pájaros (MS-71, c6abd5e5); faltan ranas y chapoteo.
+- En los kits de demo no responden las teclas de prueba: paleta F1, F2-F12, P/K/B/N, F7, F11 (MS-75, 1d52b42f); `Repertoire.DEPURACION_EN_DEMO` las devuelve.
+- Combustión: carbón marrón con brasas y resto de ceniza al consumirse la mata (MS-320, dd8b3ccc).
+- Paso: polvo claro en seco y gotitas en mojado y en la orilla (MS-322, a09b2759).
+- Iconos de nenúfar y espadaña renderizados del pack (MS-303, b121e254); la espadaña se lee mal a tamaño de hueco.
+- Ceremonia del cofre legendario: encuadre en el cofre, runa más grande, lámina que no tapa el libro, sala a oscuras, arco de 0,35 m y sin error al cerrar (19064fa3).
+- MS-57: capturas de la tierra junto a las rocas grises (46063a16); la columna sale más clara y cálida que la roca, sin cambiar.
+- MS-321 y MS-323 sin hacer (combate entero; tanda de interfaz).
+
+
+### 7/12/2026 — Cinco recogibles nuevos para la demo (fuego, agua y tierra)
+
+- **Petición de Pablo (chat, 7/12):** «revisa que los objetos sean recogibles; si tiene sentido crea nuevos si hiciera falta». Sale de la revisión docs/REUTILIZAR_INTERACTUABLES_2026-12-07.md: con solo fuego, agua y tierra, 19 ingredientes no se podían conseguir y la propiedad «eléctrico» no salía de nada (Frasco hondo I y II imposibles).
+- Cinco recogibles con E, con modelos ya existentes: `tronco_resina` → resina (arte/piezas/tronco_resina; al cogerlo queda `tronco_sin_resina`, que bloquea igual, hasta que rebrota: `RESIDUO_PLANTA`); `ramas` → corteza (shd_branch_scatter_01; `ramas_suelo` de Meshy se descartó: lleva pegado un disco de tierra gris); `bejin` → esporas (setas_amarillas ×2, el mismo sombrero amarillo del icono de esporas); objetos NUEVOS `brote_chispa` (eléctrico, resonante; lost_glowingplant_a ×1,5) y `cristal_escarcha` (frío, resonante; lost_singlecrystal_blue_a). Las vías de antes (golpe F, viento) siguen.
+- Código: objetos.tsv (+2, 115 objetos), fuentes.tsv (+5 filas `recoger`), Objetos.PIEZAS_PLANTA (+5, 19 plantas), las seis tablas de puzle.gd, Recolectable3D (`MODELO_PACK` admite ruta completa `res://`; los modelos de pack pierden su nodo `cuerpo`: las plantas se pisan), reparto al azar: bosque y ruinas +tronco, ramas y bejín; cueva +bejín, brote y cristal; pantano +brote (peso 1 cada una).
+- Pruebas: captura_recogibles_packs (con ventana) 0 fallos, con las comprobaciones nuevas 5-9 (objeto, tamaño, modelo, colisión del tronco, mochila, residuo y rebrote); prueba_recolectables_azar 0; prueba_iconos_inventario 0; prueba_bd los 4 fallos de la mochila (bloque 5) que ya había. Capturas: docs/capturas/recogibles_nuevos_2026-12-07. Programado por un subagente Sonnet; capturas revisadas y pruebas repetidas después.
+- Sin comprobar: andar de verdad contra el tronco con la jugadora; jugado por Pablo, no. El brote de chispa es un tallo fino y se ve poco (brilla). Sin icono propio de bolsa para brote y cristal (icono por forma y color). Las mapas ya exportados con plantas puestas a mano no cambian; las zonas al azar sí, al cargar.
+- Queda abierta en «Decide Pablo» la vía de panal, pluma, seda, obsidiana, alga y pétalos.
+
+
+## 7/12/2026 — Tanda larga, bloque 6 (animaciones), anotado al cerrar la tanda
+- Catálogo de animaciones (f57c6ed5): docs/CATALOGO_ANIMACIONES_2026-12-07.md con su TSV (347 clips distintos que tenemos), el índice del espejo de Mixamo sin descargar (2.446 clips) y docs/FUENTES_ANIMACIONES_2026-12-07.md (dónde conseguir más y con qué licencia). Se regenera con herramientas/catalogo_animaciones.py.
+- Arquero quemándose (0b25bffe5): no hay ninguna animación libre de «quemarse»; dos propuestas en REVISION_ANIMACIONES.cmd (goblin_archer_chibi → QuemandoseSacudida y QuemandoseFuego), sin activar en el juego hasta que Pablo elija.
+- Con esto la tanda larga (bloques 0 a 7) queda entregada; lo que sigue abierto está en el tablero.
+
+
+## 7/12/2026 · Decisión: el puñetazo del elemental jefe se acorta y la arena pasa a 10 casillas (tarjeta «Jefe elemental: ¿bajar el alcance del puñetazo…?», sin número; chat: «opcion A»)
+- Sale de docs/ESCALA_MAPAS_Y_ARENAS_2026-12-07.md §5.1. Hoy el área del puñetazo escala ×2,5 con el modelo: ~7 u por delante (más que los 6,9 u de los hechizos) y ~3,25 u a cada lado (más que una voltereta de 2,3 u), así que no hay media distancia desde la que atacar a salvo.
+- Pablo elige la opción A: alcance del puñetazo ~4,5–5 u y ~2 u a cada lado (el golpe escala menos que el modelo) y arena de 10 casillas de diámetro (23 u) en lugar de 12. El jefe presiona con los brotes, no con el puño.
+
+
+## 7/12/2026 · Decisión: fuego y agua sin glifos tienen un toque básico (D02 del filtro de combinaciones; chat: «Sí, toque básico»)
+- Hasta hoy el libro rechazaba fuego y agua con solo el sello («A la página le falta algún glifo»); la tierra sola ya hacía la losa.
+- Pablo elige la opción B: un sello sin glifos hace un **toque** en la casilla de delante, más barato en tinta que con glifo (propuesta: 4). Fuego: enciende braseros y antorchas, prende setos, cuerdas y enredaderas, derrite hielo, quema a bocajarro. Agua: apaga (a ti si ardes, braseros, objetos), moja el suelo, llena cuencos y activadores, riega. La tierra sola sigue siendo la losa.
+- Motivo: da a fuego y agua la acción de cerca que la losa ya da a la tierra y la página de un sello recién conseguido sirve desde el primer momento.
+
+## 7/12/2026 · Diez referencias de mecanismos para Meshy (Codex)
+
+- Pablo pidió diez piezas y aclaró en el chat: imágenes de referencia para Meshy. Generadas individualmente con image_gen integrado: embudo_agua_ruinas, columna_flotador_ruinas, flotador_cremallera, surco_ruinas_recto, surco_ruinas_codo, surco_ruinas_t, surco_ruinas_puente, cerrojo_marco_ruinas, boca_fuego_bronce y polea_marco.
+- Entrega en `arte/conceptos/mecanismos_puzle_ruinas_2026-12-07/`: diez PNG, galería `index.html`, `prompts.txt`, `manifest.json`, verificación del canal alfa y ZIP. Paleta solicitada; madera ámbar del flotador según su descripción específica. Canales y receptores vacíos. Imágenes revisadas y los diez PNG comprobados con fondo alfa transparente.
+- Triángulos, resolución de textura, medidas, ejes y origen quedan como objetivos para producir los GLB. Son referencias 2D; no se modificaron escenas ni lógica de mecanismos. Sin commit.
+
+- 7/12/2026 (Codex). Pablo pidió las referencias anteriores en láminas de tres: creadas cuatro láminas PNG (3+3+3+1), mediante composición con image_gen integrado. Carpeta `arte/conceptos/mecanismos_puzle_ruinas_2026-12-07/laminas/`, con índice de nombres, procedencia/prompts y ZIP. La galería principal enlaza las láminas. Se conservan los diez PNG individuales. Sin cambios en el juego ni commit.
+
+
+## 7/12/2026 · Toque básico de fuego y agua sin glifos, hecho (commit 1bdb2f07d)
+- Una página con solo el sello de fuego o de agua se lanza como TOQUE: actúa en la casilla de delante (eje dominante de lo apuntado, como `GlifoSuelo.celda_base`); con pared, vacío o borde delante, en la casilla de la jugadora. Cubre esa casilla y usa los efectos de siempre (el fuego prende, quema y derrite; el agua apaga, moja y echa la cantidad base).
+- Código: `Hechizo.como_toque()` (nucleo/hechizo.gd), `Lanzador3D.receta_de_ficha`, `celda_de_toque`, `ajustar_toque` (magia/lanzador_3d.gd), `HechizoVivo.crear/prever`, grimorio sin el aviso «le falta algún glifo» para fuego y agua (nota «Toque: actúa en la casilla de delante»). Ajustables: `Dano.TINTA_TOQUE` = 4, `Hechizo.TOQUE_SEMIEJE_CAS` = 0,5, `Hechizo.TOQUE_ELEMENTOS`.
+- Pruebas: prueba_toque_basico (nueva) 0 fallos, repetida por mí; prueba_demo_sin_glifos, prueba_resumen_hechizo, prueba_libro_demo, prueba_libro_avanzado, prueba_dano_tinta, prueba_tinta y prueba_cifras_libro, 0. Fallan por otra cosa: prueba_filtro_demo_paginas --corto (6) y escenario_libro_combinaciones (54) en `linea_x`+`linea_z` (las dos líneas se anulan y la página admite 0 de 2 glifos, en todos los elementos); escenario_gamefeel_tanda2 (1, trazo corto) y prueba_plataforma_tierra (7, igual con el toque desactivado). Sin comprobar si los de las líneas ya fallaban antes.
+- Sin comprobar: daño y quemado sobre un enemigo concreto, el aspecto en pantalla. La reacción de dos sellos sin glifos (magma…) sigue rechazándose. Programado por un subagente Sonnet.
+
+- **Decisión (7/12/2026, chat: «Yes, apply them»):** los objetivos de densidad de docs/ESCALA_MAPAS_Y_ARENAS_2026-12-07.md §6.3 pasan a ser los valores de serie del generador de mapas para niveles nuevos. Son 10–14 salas, ~70 % con enemigos (2–4 por sala, máx. 6), 55–60 % con puzle, ≥ 3 salas con combate y puzle, 5–7 cofres, 2–4 rompibles por sala y pasillos cortos. Los mapas ya exportados no cambian.
+
+
+## 7/12/2026 · Toque sin daño propio y pruebas al día con «rayo o muro» (commit 04e6ebd1)
+- Pablo (chat): «mira el fallo de línea horizontal + vertical y revisa que el fuego propio no dañe».
+- Línea horizontal + vertical: no era un fallo del juego. Es la regla del mundo «rayo o muro» (Pablo, 1/12; `Sigils.LINEAS_SIN_MEZCLA`): al escribir la ᛁ contraria el libro borra todas las ᛁ. prueba_filtro_demo_paginas y escenario_libro_combinaciones no la conocían; ahora esperan lo que deja la regla. Resultado: --corto 0 fallos (108 páginas); escenario 0 fallos (933 salen, 3 vacías, 54 «rayo o muro»).
+- Fuego propio: el toque de fuego SÍ te quemaba por el fuego amigo (B7): con pared delante nacía a tus pies y, pasada la gracia de 0,6 s, quitaba 16 de vida; lo mismo si entrabas en su casilla. Ahora su zona lleva `sin_dano_propio` (como el muro por geometría). prueba_toque_basico: 4a bis, 0 fallos; sin el arreglo, 2 fallos (92 → 76 y 74 → 58). El resto del fuego amigo no cambia.
 
 ## 7/12/2026 · Activador de agua y surcos con las piezas de Meshy, medidas (commit f11b0cb92)
 - Pablo (chat): pasó los cinco zip/FBX de Meshy del 7/12 (acueducto, mecanismos, taller, polea) y pidió «mídelos para que el agua se comporte de forma realista».
@@ -8554,6 +8645,17 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
 ## 7/12/2026 · Decisión: el agua del activador es el agua aprobada (commit 0757508e8)
 - **Decisión de Pablo (chat, 7/12):** «ten en cuenta que el agua tiene que comportarse como el agua aprobada». El agua del embudo, del surco, de la columna y de sus gotas es el líquido oficial de los recipientes (`RecursosElementales.liquido`: paleta del agua del mundo, cáusticas que se mueven, Fresnel, espuma de contacto), no un azul propio; con F8, el de Norn. Vale para cualquier pieza nueva que lleve agua dentro.
 - Hecho: `AcueductoMeshy.material_agua(somera)` con el contacto afinado a lo poco hondo de cada pieza; el surco con una sola lámina (la caja fina ponía dos capas y salía blanca). Pruebas: prueba_conexiones_puzle 0, prueba_embudo_no_moja 0, captura 0. Capturas en `docs/capturas/activador_agua_aprobada_2026-12-07/hoja.jpg`. Sin jugar.
+
+
+## 7/12/2026 · Los dos fallos que quedaban: puente de tierra y doble «sello_no» (commit 557d9958)
+- Pablo (chat): «Sí, míralos» (escenario_gamefeel_tanda2 y prueba_plataforma_tierra).
+- prueba_plataforma_tierra (7 fallos): la prueba escribía en el libro el puente de 3 y 4 casillas con ᛁ horizontal + vertical, lo que la regla «rayo o muro» del 1/12 borra. No es fallo del juego. Ahora lo alarga con ᛁ horizontales (el largo es 1 + nº de ᛁ). 0 fallos.
+- escenario_gamefeel_tanda2 (1 fallo a ratos: «trazo demasiado corto» sonaba dos `sello_no`): fallo real, aunque en partida casi imposible. El libro rojo miraba si el lanzador había avisado comparando `feedback_until`, que es una marca en milisegundos; dos rechazos en el mismo milisegundo dejaban la misma marca y el libro sonaba otro `sello_no`. Ahora hay un contador (`Grimorio.avisos_dados`) y lo miran el libro rojo y el registro de gestos de PlayLog3D. Antes falló en 2 de 4 pasadas; ahora 4 de 4 sin fallos. prueba_toque_basico, prueba_libro_demo y prueba_demo_sin_glifos siguen en 0.
+
+
+## 7/12/2026 · Decisión: la tierra sola es una piedra que levita y te escuda; el escalón pasa a suelo + tierra (chat)
+- Pablo: «Haz que tierra sola genere una piedra que levite y se caiga sola cuando acabe su duración. Lo que hay ahora déjalo para suelo + tierra». Respuestas a las dudas: suelo + tierra sobre suelo firme = «escalón pisable que está quieto» (el de la tierra sola de hasta hoy; sobre un hueco, la losa de siempre; el tramo con flecha no cambia); la piedra es un «escudo que te sigue» (para proyectiles, no se pisa); al acabar su duración cae, «daña al de debajo» y «se rompe en cascotes» (no se queda).
+- Consecuencia: la piedra no pesa en placas. Los puzles que usaban la tierra sola como peso («Pila y placa», «La placa de la isla») pasan a resolverse con suelo + tierra.
 
 ## 7/12/2026 · Activador de agua: bosque y cueva, combinaciones y el agua dentro del molde
 - **Peticiones de Pablo (chat, 7/12):** «haz las versiones de bosque y cueva y prueba varias combinaciones para que no estén hardcodeados los puzzles» y «haz pruebas combinando geometrías para testear que el agua se comporta dentro del molde del asset».
@@ -8571,6 +8673,14 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
   - Pruebas con rayos contra las mallas (`herramientas/molde_agua.gd`): `prueba_agua_en_molde.gd` 144 casos, 0 fallos; `prueba_conexiones_combinaciones.gd` 0 fallos, con surco, embudo, columna y reposo; `prueba_conexiones_puzle` 0; `prueba_embudo_no_moja` 0.
 - Capturas en `docs/capturas/activador_agua_molde_{ruinas,bosque,cueva}_2026-12-07/hoja.jpg`. Sin jugar.
 - Queda: el surco en T y el puente no se usan todavía.
+
+
+## 7/12/2026 · Piedra de tierra (tierra sola) y escalón con suelo + tierra, hecho (commit 38ee1a79c)
+- Tierra sola: `PiedraTierra` (magia/piedra_tierra.gd). Flota a 1 m, a 1 casilla hacia donde apuntas, te sigue suavizada, dura persiste + permanencia (8 s), una sola viva (la nueva hace caer a la vieja). Para flechas de goblin y de trampa (`Contacto.flecha_en`), la bola de veneno del chamán y la línea del aviso de ataque si pasan a menos de 0,95 u. No para: aliento del dragón, proyectiles del jefe elemental, cuerpo a cuerpo, trampas de suelo. Al acabar cae, golpea con `_golpear` al enemigo de esa casilla y se rompe (`ImpactoTierraToy`). Sin cuerpo físico; no pesa en placas. Tinta 8. Ajustables al principio de piedra_tierra.gd (ALTURA_FLOTA_U, DISTANCIA_CAS, SUAVIZADO, RADIO_BLOQUEO_U, GRAVEDAD_CAIDA_U…).
+- Suelo + tierra sobre suelo firme: el escalón pisable de antes, en la casilla de delante (6/12); sobre vacío la losa; el tramo con flecha igual. La capa que ralentiza solo queda en el tramo.
+- Puzles: 33 plantillas del catálogo y rv16, rv20, rv21, rv27 pasan de «tierra con ninguno» a suelo + tierra (con flecha y línea si la placa está lejos). «La placa de la isla» pierde la solución B (solo queda tierra + ᛁ vertical). Comprobador: todas OK salvo `rg_pila_esquina` A (solo agua: «Aún no conoces ese sello: rebote»; sin comprobar si ya fallaba).
+- Pruebas: prueba_piedra_tierra (nueva) 0, y 0 en otras 14 (glifo_suelo, plataforma_tierra, toque_basico, materia_v2, muro_geometria, prevision_casteo…), repetidas por mí piedra, glifo_suelo y toque. Fallan y ya fallaban antes (comprobado en una copia del commit anterior): prueba_ejecucion_combinaciones A3 ×4 (muro de fuego), prueba_vfx_en_juego 7 (muro de tierra con altura), escenario_puzles_tierra T2.5 y T6.11 (caducidad del bloque de tierra con ᛁ vertical).
+- Sin ver con ventana. Fuera del commit: comentarios en herramientas/comprobar_puzles_agua.gd mezclados con cambios de otra sesión. Programado por un subagente Sonnet.
 
 ## 7/12/2026 · Cuerda con poleas en las conexiones de placa y botón
 - **Petición de Pablo (chat, 7/12):** «integra también las poleas con cuerdas, haz que quede realista».
@@ -8590,6 +8700,12 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
 - Capturas en `docs/capturas/cuerda_polea_{ruinas,bosque,cueva}_2026-12-07/hoja.jpg`. Sin jugar.
 - En ruinas, el borde del codo tapa un poco la cuerda desde la cámara del juego.
 
+
+## 7/12/2026 · Sellos sin glifos más pequeños (commit 71bcca1f)
+- Pablo (chat): «revisa el tamaño de los elementos sin glifos, son ahora demasiado grandes». Medido con capturas en PtNuevos1: el toque se dibujaba con semieje 0,5 casillas (1,15 m de radio): el fuego salía como una columna más alta que la pantalla y el agua como una esfera con aros de media sala. La piedra medía 1,1 u, casi como la jugadora, y flotaba a 2,3 u.
+- Ahora: `Hechizo.TOQUE_SEMIEJE_CAS` 0,15 (la esfera base de cualquier hechizo es 0,10); sigue actuando en toda la casilla de delante. Piedra: `TAMANO_U` 0,55, `DISTANCIA_CAS` 0,6, `RADIO_BLOQUEO_U` 0,75.
+- Pruebas: prueba_toque_basico (actualizada: el tamaño sale de la constante), prueba_piedra_tierra y prueba_demo_sin_glifos, 0 fallos. Se pasaron en una copia limpia del último commit porque otra sesión tenía objetos/conexiones_puzle_3d.gd a medio editar (llama a `_ruta_t()`, que no existe) y el proyecto no compilaba. Capturas antes/después: docs/capturas/sin_glifos_tamano_2026-12-07 (herramientas/captura_sin_glifos.gd).
+
 ## 7/12/2026 · Trasvase del embudo, surco en T, puente y niveles de revisión
 - **Peticiones de Pablo (chat, 7/12):** con un vídeo, «haz que haya un trasvase desde la parte superior al embudo para que se vaya llenando el canal progresivamente… es demasiado instantáneo»; y «prepara una revisión tanto para los elementos con peso (poleas + cuerdas) y otro para agua con los elementos nuevos integrados. Crea puzzles que utilicen los 10 elementos nuevos creados».
 - Trasvase:
@@ -8605,12 +8721,68 @@ Pablo (chat, 7/12): «también diseña el asset que conecte elementos para que q
 - Pruebas: `prueba_conexiones_combinaciones` 0 fallos (18 plantillas, con las 6 `rv_*`, × 3 biomas; cuenta T, puentes y cruces sin puente); `prueba_agua_en_molde` 144/0; `prueba_conexiones_puzle` 0; `prueba_embudo_no_moja` 0. `captura_revision_meshy.gd` comprueba que se abre cada cerrojo: 0 fallos en los dos niveles.
 - Capturas en `docs/capturas/revision_{agua,peso}_2026-12-07/hoja.jpg`. Sin jugar.
 
+
+## 2026-12-07 — Identidad de la Cueva de Terra Fina: sala de muestra
+
+- Propuesta en `docs/IDENTIDAD_CUEVA_TERRAFINA_2026-12-07.md`: el camino es obra moura enterrada, los ramales son roca, y Giamonios aparece con raíces y savia. Los prompts de Meshy están en `arte/meshy/PROMPTS_IDENTIDAD_CUEVA.md`.
+- Sala de muestra montada sobre la sala del cofre de la línea (`MuestraIdentidadCueva.tscn`, `tools\probar_muestra_identidad_cueva.cmd`).
+  - Solo se generó el rostro de Giamonios (FBX de Meshy pasado a GLB con `arte/identidad_cueva/convertir_rostro.py`).
+  - El resto es Lost Cave y Stylescape: arcos, arco enterrado con tierra, raíces con savia (`savia_venas.gdshader`), pila con el agua aprobada, enlosado roto, farol y motas doradas.
+- Coste: +0,7 ms de GPU. Capturas en `docs/capturas/identidad_cueva_2026-12-07/`. Sin jugar.
+- El color de la savia sigue pendiente de Pablo; la muestra usa la opción A: granate apagado con latido.
+
+
+## 2026-12-07 — Terra Fina: piedra cálida, el color de la cara
+
+- Pablo: «que la cueva de terrafina tenga el color de piedra de la cara un gris más cálido».
+- Nuevo `presentacion/tinte_piedra_3d.gd`: lleva el tono de cada textura de piedra (muros, rocas, piezas de Lost Cave y suelo) al de la piedra del rostro (#918574) sin cambiar su valor.
+- Se enciende con `piedra_calida` (0-1) en la escena. Está a 1 en `PruebaCueva_Terrafina.tscn` y en la sala de muestra; el resto de niveles no cambia.
+- El shader del suelo gana `tinte_piedra`, que vale 1 de serie.
+- Capturas en `docs/capturas/piedra_calida_2026-12-07/`. Sin jugar.
+- Pendiente de decidir: los muros que solo reciben la luz ambiente siguen azul marino (es la luz, no la piedra).
+
 ## 7/12/2026 · La cuerda funciona con peso
 - **Pablo (chat, 7/12):** «Las cuerdas deben funcionar con peso. No tiene sentido que actúen como agua.»
 - Antes la cuerda se tensaba por un frente que avanzaba desde el activador, igual que el agua. Ahora se mueve entera a la vez, porque no estira (`CuerdaPolea3D.tirar`, movida por `_tiro` en `conexiones_puzle_3d.gd`):
   - Al pisar la placa, su peso tira de la cuerda: acelera y se tensa en unos 0,26 s, lo que tarda en bajar la placa. Las ruedas giran con ella y el pestillo del cerrojo sube a la vez.
   - Al soltar, el peso del cerrojo la devuelve: cae acelerando en unos 0,32 s y rebota un poco.
 - Pruebas: `prueba_conexiones_combinaciones` 0 fallos, `prueba_conexiones_puzle` 0 y capturas de `PtRevisionPeso` 0. Sin jugar.
+
+
+## 2026-12-07 — Sala de muestra de Terra Fina: colocación como el concepto
+
+- Pablo: «Revisa la colocación, fíjate en la muestra».
+- Rostro centrado con la pila debajo, arco enterrado a la derecha con el cofre legendario delante, y arco con farol de pared y lienzo a la izquierda.
+- Enlosado en corro alrededor de la pila.
+- Los cofres del mapa se mueven solo en la muestra; Ctrl+F2 los devuelve a su sitio.
+- Sin jugar.
+
+
+## 2026-12-07 — Sala de muestra de Terra Fina: la cascada de la boca
+
+- Pablo: «arregla la cascada de agua de la boca de la estatua con forma de cara».
+- Antes: una varilla recta que nacía a la altura de la nariz (2,3 u) y flotaba 0,75 u por delante de la cara.
+- Ahora sale de la boca, bajo el bigote, a 1,78 u. Sigue un tiro parabólico hasta la pila, salvando la barba, y se abre un poco al caer.
+  - Usa el agua aprobada, con las franjas del caudal de la tinaja (con el color del agua aprobada) para que se lea que corre.
+  - Donde cae hay salpicadura continua y anillos en la pila (`VfxPuzle3D.caida_chorro` / `anillo_caida`).
+- La boca se midió en el perfil central del modelo; las cotas están en `muestra_identidad_cueva.gd` (`BOCA_*`, `CASCADA_*`).
+- Sin jugar.
+
+
+## 2026-12-07 — Sala de muestra de Terra Fina: agua que corre y suelo limpio
+
+- Pablo: «El agua no parece agua corriendo. Mira los shaders del cofre y el agua hay contaminación al suelo».
+- Chorro de la boca:
+  - Ahora tiene shader propio, `laboratorios/identidad_cueva/chorro_boca.gdshader`, hecho como la cortina de las cascadas del juego. Hebras de ruido bajan deprisa, el borde es más opaco que el centro y la superficie tiembla. Al pie hay espuma.
+  - Es sin luz, como la cortina: la luz granate de la savia lo teñía de rosa.
+  - Va por encima de la capa aditiva de la savia (`render_priority` 10).
+  - Lleva gotas sueltas (esferas, no cuadrados) que caen con él.
+  - Colores: los del agua aprobada.
+- Cofre legendario: las líneas amarillas del suelo eran su hilo dorado (BrilloTapa3D). Cuelga de la tapa y yo lo movía aparte, sacándolo del cofre. Ya no se mueve aparte.
+- Contaminación del suelo:
+  - Quitado el reguero azul que salía de la pila.
+  - La mancha redonda oscura junto a la pila era la calca de sombra de base del cofre pequeño, que pone `cueva_suelo_lab.gd`. Ahora viaja con el cofre.
+- Sin jugar; comprobado en capturas (0 fallos).
 
 ## 7/12/2026 · Decisión: cuerdas con pesos colgando
 - Pablo (chat, 7/12): «No. Pon pesos colgando, busca referencias de puzles con pesos y cuerdas y mira cómo se hacen». Referencias: Uncharted 4 (cubo que se llena de agua), Tomb Raider (contrapesos), TotK santuario Rotsumamu (balancines con contrapeso), Amnesia (trampilla con polea).
@@ -8719,6 +8891,51 @@ Pendiente: las láminas que piden piezas nuevas (balsa, desviador, vasos comunic
 
 No hacía falta pregunta en el tablero: Pablo ya lo decidió el 6/12 («Sí, que pese»). Las púas de tierra + línea pulsan la placa mientras cruzan su casilla. Como es un instante, no sujetan dos placas a la vez: en `lm_dos_placas_tierra` la solución es un escalón en cada placa.
 
+
+## 2026-12-07 — Terra Fina: suelo más claro que los muros (sala de muestra)
+
+- Pablo: «Sí, aclarar suelo». Al igualar los muros con la cara, el suelo (0,19 en pantalla) había quedado más oscuro que ellos. Se vuelve a la regla del piloto de cueva: el suelo, más claro que los muros.
+- Cambios en `muestra_identidad_cueva.gd`; con la muestra apagada (Ctrl+F2) vuelve todo como estaba:
+  - `SUELO_CLARIDAD` 5: el `brillo` del suelo del laboratorio pasa a 5 × 1,75.
+  - `LOSAS_CLARIDAD` 1,6 en las losas de la muestra (grupo `muestra_losa`).
+  - `MUROS_CLARIDAD` baja de 1,6 a 1,45. Con 1,6, suelo y muros quedaban al mismo valor y la sala se veía lavada y sin profundidad.
+- Medido en la captura 07 (claridad en pantalla):
+  - cara: 0,46;
+  - muros de delante: 0,40–0,46;
+  - muros del fondo: 0,27;
+  - losas: 0,40–0,45;
+  - el suelo entre losas, a ojo, más claro que todo lo anterior.
+- Ojo: la sala es ahora bastante más clara que el resto de la cueva (la referencia Fae Farm: suelo claro y liso). Si se lleva al nivel, hay que verlo con la oscuridad que se quiera para Terra Fina.
+- Sin jugar.
+
+
+## 2026-12-07 — Terra Fina: arcos aclarados (sala de muestra)
+
+- Pablo: «Tmb aclara el arco que quedó gris oscuro».
+- Con los muros y el suelo ya aclarados, los arcos seguían gris oscuro.
+- Cambio en `muestra_identidad_cueva.gd`: `ARCO_CLARIDAD` 1,8 sobre los materiales de los arcos, en el grupo `muestra_arco`. Funciona igual que las losas, con la función común `_mi_aclarar`.
+  - Arcos aclarados: el arco tallado enterrado del este con sus sillares caídos, y los dos arcos de sillería de las puertas norte y oeste.
+  - Con la muestra apagada (Ctrl+F2) vuelven a su color.
+- Sin jugar; capturas con 0 fallos.
+
+
+## 2026-12-07 — Láminas de puzles de fuego del bosque: nivel PtFuegoBosque (puzles 1-8)
+
+- Pablo (chat, 7/12) pasó cuatro láminas de puzles de fuego del bosque (1-12) y pidió montarlos. Guardadas en `arte/conceptos/puzles_fuego_bosque_2026-12-07/`.
+- Se montan los que salen con piezas que ya existen, como con las láminas de agua y tierra. Nivel `PtFuegoBosque` (escena `escenas/PruebaPtFuegoBosque.tscn`, estilo bosque, lote y receta `revision_fuego_bosque`, generado con `herramientas/generar_revision_meshy.gd`):
+  1. El puente suspendido: `lf_puente_suspendido` (nueva; `puente_cuerda` sin la placa de agua).
+  2. La mecha bifurcada: `lf_mecha_bifurcada` (nueva). Setos en Y: una rama al brasero del nicho (abre la salida), otra al barril pegado al cofre. Hay que mojar la rama del barril lejos de la horquilla (mojar el primer seto de la rama moja también el de la horquilla y el fuego no llega al brasero).
+  3. El corazón de piedra: `choque_termico`.
+  4. El orden del santuario: `braseros_orden`.
+  5. La senda de esporas: `setas_veneno`.
+  6. El relé de braseros: `rele_braseros`.
+  7. Entre dos gotas: `gotera_brasero` (cofre en vez de puerta).
+  8. El jarrón que une las llamas: `lf_jarron_une_llamas` (nueva). Dos tramos de setos con un hueco; el jarrón de resina roto en el hueco los une.
+- Cambio de juego: un brasero `por_hierba` lo prende también un seto vecino que arde, no solo la hierba (`objetos/objetos_3d.gd`, `_contagiar`). Antes la mecha de setos no encendía el brasero.
+- Trampas del generador encontradas: un brasero o seto de plantilla necesita su letra en el plano (`T`, `z`); y el activador de una plantilla `tipo salida` tiene que ser un `contador` (`; activa luces.todos`), porque un brasero suelto no se registra como activador.
+- Pruebas: `lf_mecha_bifurcada` 4/4 OK; `lf_jarron_une_llamas` «nada» OK (el fuego no salta el hueco). El jarrón de verdad no está probado: la prueba automática no sabe llevarlo. Sin jugar.
+- Los puzles 9-12 (eje de resina, molinillo de vapor, sombras, paso de barro) piden piezas nuevas: tarjeta en el tablero. Duda para Pablo: el 1 y el 8 se saltan con la flecha de fuego (tarjeta «Pregunta»).
+
 ## 8/12/2026 · Decisión: láminas de agua y tierra, 1 al 4 aceptados
 
 Pablo (chat, tras jugar PtRevisionLaminas): «1 al 4- aceptados resto descartados».
@@ -8728,3 +8945,275 @@ Pablo (chat, tras jugar PtRevisionLaminas): «1 al 4- aceptados resto descartado
 Está en la hoja maestra (decision_pablo) y en las plantillas (`; validacion`). Les quité el `; solo_mano si`, que venía copiado de los muestrarios: son puzles de verdad, y el generador puede usar los aceptados. PtRevisionLaminas se queda con las cuatro salas aceptadas.
 
 Ojo para quien use `validacion_puzles.py sincronizar`: cinco plantillas `cb_*` (brasa_placa_pinchos, contrapeso_mazo, eco_brasero_prensa, fuego_y_agua, reja_que_se_seca) tienen `aceptado` en el .txt pero la hoja no tiene la decisión, y `sincronizar` las devuelve a pendiente. Las restauré a mano.
+
+## 2026-12-08 — Láminas de fuego con formas y glifos: puzzles 13–21
+
+- Encargo de Pablo: ampliar hasta unos 21 puzzles variados, incluyendo viajar, líneas y combinaciones con glifos. Se añaden nueve conceptos en tres láminas; colección total: 21 propuestas en siete láminas.
+- Entregas finales en `output/conceptos_puzles_2026-12-08/`, todas 1536 × 1024, revisadas visualmente:
+  - `puzzles_fuego_bosque_13-15_v2.png`: disparo del recodo (viajar + rebote), tras el tabique (haz + perforar), dos a la vez (viajar + repetición). La revisión separa la piedra de rebote para que el recorrido rodee el muro opaco.
+  - `puzzles_fuego_bosque_16-18.png`: peine de zarzas (barrera + líneas + viajar), órbita del santuario (repetición + retorno sin viajar), linterna errante (viajar + buscar).
+  - `puzzles_fuego_bosque_19-21_v3.png`: sello que se enfría (líneas/muro + permanencia), onda del otro lado (viajar + pulso), deshielo selectivo (líneas/haz + repetición). Revisiones del hueco de tiro al altar y de las copias del haz, dibujadas paralelas con orígenes separados.
+- Base comprobada en código actual: `Sigils.GLIFOS`, `NOMBRE_VISIBLE`, `LINEAS_SIN_MEZCLA`; `Hechizo.haz`, `volumen_viaja`, `orbita`, `muro_geo`; haz perforante, búsqueda de braseros y permanencia en `HechizoVivo`.
+- Se respeta la diferencia entre líneas horizontal/haz y vertical/muro y no se mezclan en la página. El pulso visible usa `raido`; no se confunde con crecer. Viajar representa la flecha del código.
+- Nuevos montajes o reglas propuestas: coincidencia temporal de receptores, placa con activación circular, brasero en guía móvil, receptor térmico con enfriamiento, altar de pulso y dos canales de deshielo con puente central. Alcances, radios de giro, detectores y posibles soluciones alternativas se validarán al montar niveles; estas imágenes no implementan ni prueban jugabilidad.
+- Los prompts completos, recetas, referencias y versiones finales están en `prompts_fuego_bosque_13-21.json`; las correcciones tienen sus propios `prompt_revision_fuego_*.json`. Generación con image_gen integrado. Se conservan las versiones previas.
+- Solo arte conceptual y registro de trabajo. Sin cambios en scripts, niveles o configuración. Sin jugar. Verificados PNG y JSON.
+
+
+## 2026-12-08 — Láminas de fuego del bosque: puzles 9-12 con piezas nuevas (PtFuegoBosque2)
+
+- Pablo (chat): «monta también los puzzles 9-12». Las doce salas no caben en un mapa (recorrido de 20 × 138): PtFuegoBosque se queda con 1-8 y los nuevos van en `PtFuegoBosque2` (lote y receta `revision_fuego_bosque2`).
+- Piezas nuevas o ampliadas:
+  - `objetos/molino_3d.gd`: `atasco=si` (pegotes de resina en el eje; el fuego los funde en 1,2 s y desde entonces gira con la corriente; antes, solo tiembla) y `vapor=si` (cuenco de piedra con agua al lado y caño de cobre; fuego al cuenco o a la rueda: hierve 8 s, vapor y la rueda gira a tope; va en suelo seco, `puzle.gd` ya no le pide cauce).
+  - `objetos/sombra_pista_3d.gd` (brasero `sombra=e|o`): tres figuras de piedra, un muro de piedra detrás (en el bosque los `#` son árboles) y, con el brasero encendido, sus sombras y una flecha de sombra hacia el muro agrietado. Las sombras son mallas pintadas en el muro, no sombras de luz, para que se lean igual siempre.
+  - `objetos/puente_barro_3d.gd` (puente `estilo=barro`): crudo → tierra lo moldea → fuego lo cuece (terracota con grietas) y se pisa. Fuego al crudo solo echa vapor; agua al moldeado lo vuelve a ablandar.
+- Plantillas: `lf_eje_resina`, `lf_molinillo_vapor`, `lf_secreto_sombras`, `lf_paso_barro`. Pruebas `; prueba`: 10 de 10 en verde; los molinos de antes, igual (`molino_hielo` ya fallaba).
+- Capturas: `docs/capturas/fuego_bosque_2026-12-08` (`herramientas/captura_fuego_bosque2.gd`, necesita ventana). Todo con primitivas; sin jugar.
+
+
+## 2026-12-08 — Láminas de fuego del bosque: puzles 13-20 (PtFuegoBosque3)
+
+- Pablo mandó las láminas 5, 6 y 7 (puzles 13-21; la 5 y la 7 en varias versiones, tratadas como la misma). Nivel nuevo `PtFuegoBosque3` (lote y receta `revision_fuego_bosque3`, kit «pruebas»), siete salas: 13 `rebote_brasero_pared` (ya existía), 14 `lf_tras_el_tabique`, 15 `lf_dos_a_la_vez`, 16 `lf_peine_zarzas`, 17 `lf_orbita_santuario`, 18 `buscar_farol_movil` (ya existía) y 20 `lf_onda_otro_lado`. Pruebas `; prueba`: 35 de 35.
+- Fuera: 19 (permanencia, que no se consigue; y un muro de fuego no recalienta la roca térmica) y 21 (hielo, fuera de la demo). Pregunta en «Decide Pablo».
+- Lo que se aprendió montándolos:
+  - La flecha de un glifo alcanza ~2,8 casillas: un brasero en diagonal a dos casillas (2,83) ya no llega.
+  - Perforar cuenta el brasero como casilla sólida: pegado al tabique, el haz atraviesa los dos y no lo prende. Hace falta una casilla libre entre ellos.
+  - Un brasero encerrado sin casilla pisable al lado hace que el generador no encuentre sala; con una reja al lado sí cabe.
+  - El pulso nace donde se para la flecha (la casilla de delante del objetivo) y solo viaja por conductores (agua, vetas): una veta de piedra lleva la onda.
+- Cambios en el juego:
+  - `magia/hechizo_vivo.gd`, `salida_de_copia`: las copias de la repetición abren el abanico hacia su lado. Antes la copia de la izquierda salía girada a la derecha y se cruzaban a ~2 casillas. Pruebas de hechizos en verde.
+  - `magia/lanzador_3d.gd`: el kit «pruebas» trae ᚱ raido (prueba_kit: catorce glifos).
+- Sin jugar, sin commit.
+
+
+## 2026-12-08 — Playtest de PtFuegoBosque2 (puzles de fuego del bosque 9-12)
+
+- Pablo (chat, 8/12):
+  - **9 El eje de resina: aceptado.**
+  - 10 El molinillo de vapor: no se entiende qué hay que accionar ni cómo abre la reja. La cuerda no debe ser accesible (si no, la solución obvia es quemarla). La unión del mecanismo queda oculta: disco, barra naranja y travesaño se superponen; la cuerda llega a la polea pero no se ve cómo conecta con la reja; no hay un objetivo claro para el fuego (cuerda, postes y barras con el mismo material y color); el disco parece provisional y tapa la zona que hay que entender.
+  - 11 El secreto de las sombras: funciona, pero la resolución la deben producir las sombras: mover las estatuas para encajar sus sombras en un molde; al ajustarlo todo aparece la flecha y, mágicamente, el cofre.
+  - 12 El paso de barro: no consiguió hacer el puente, y el río no cubre todo el ancho: se puede rodear.
+
+
+## 8/12/2026 · Decisión: láminas de agua y tierra 21 + 21, primera tanda
+- Pablo (chat, 8/12) pasó `coleccion_21_agua_21_tierra.zip` (láminas nuevas en `output/conceptos_puzles_2026-12-08/`; la de tierra 4-6 se guarda en `arte/conceptos/puzles_agua_tierra_2026-12-07/tierra_4-6.png`). Claude revisó las 42 (tarjeta de «Decide Pablo» «Láminas de agua y tierra (21 + 21): revisión y cambios propuestos antes de montar»).
+- **Decisión** (Pablo: «Sí, monta la tanda»): se montan, con los cambios propuestos, agua 5, 7, 8, 10, 12, 18 y 19 y tierra 4, 9, 10, 14 y 16. Cambios aceptados con ello:
+  - barrera → línea vertical; altura → escalón (suelo + tierra);
+  - agua 7 con agua + posición (la flecha no hace parábola);
+  - agua 8 con desagüe para no bloquear la sala si te pasas;
+  - receptores de pulso (tierra 9) tras una reja, solo por la veta;
+  - sin carteles que den la solución;
+  - tierra 4: escalón bajo la reja la atasca.
+- Fuera por ahora (no se vuelven a proponer sin cambios): tierra 12 y 15 (altura; el 15 es el «dos placas» descartado). Repetidos entre elementos: uno por idea.
+
+## 2026-12-08 — Revisión de mecanismos y tres conjuntos con lógica física
+
+- Encargo: revisar assets y montajes y crear conjuntos lógicos de cuerdas/poleas y circulación de agua.
+- Nuevos archivos propios en `objetos/mecanismos/`: sistema de dos cargas con cuerda inextensible; circuito finito de depósito, válvula, tubería, cubo y desagüe; geometría de montaje; escenas `ContrapesoReja`, `DepositoCuboReja` y `Balanza`.
+- Banco F6: `laboratorios/LabConjuntosMecanicos.tscn` y su script. Botonera de inspección, 1–3 acercar, 0 general, R rearme. No integra protagonista, hechizos ni parser; no sustituye mapas existentes.
+- Se reutilizan rueda de polea Meshy, marco/hoja de reja y material del agua. Recorrido 1:1 de 1,50 m, aceleración por masas, tangencias, giro por radio, colisión de hoja y salida según carrera. Caudal con desnivel, pérdidas y tránsito; volumen finito y capacidad acorde a la geometría; desagüe y rebose visibles. Balanza con dos cargas y señal de equilibrio sobre marcas, sin tercera cuerda a una reja.
+- `herramientas/prueba_conjuntos_mecanicos.gd`: 35 comprobaciones, TOTAL DE FALLOS: 0. `captura_conjuntos_mecanicos.gd`: 13 PNG renderizados en `output/revision_mecanismos_2026-12-08/`; inspeccionados circuito, contrapeso y balanza. Corregidos postes dentro del paso y sobreexposición. Aviso de caché de shader user:// en captura; sin errores de script en prueba.
+- Hallazgos pendientes en montajes anteriores: cesta/cubo bajan 0,40 m pero reja sube 1,50 m sin transmisión; contrapeso baja 1,59 m; balanza con ramal adicional; conexiones solo gráficas que no gobiernan apertura; T sin reparto volumétrico; cadena de vapor con eslabones/segunda rueda estáticos y apertura por señal; puente de lámina representado como losas en vez de tablero articulado.
+- Informe y contratos: `docs/REVISION_MECANISMOS_2026-12-08.md`, enlazado desde LEEME. Se han dejado intactos los archivos de mecanismos y niveles que ya tenían cambios de otros chats. Modelos reducidos, sin gotas balísticas ni acoplamiento del drenaje a AguaSim3D; sin jugar salas de protagonista, sin commit.
+
+## 2026-12-08 — Panel de revisión de puzles y primer playtest con él (Claude)
+
+- Pablo: «dándole a intro pueda poner en un panel aceptado, rechazado o a cambiar + una caja de comentarios». Hecho (commit dc11e8a0d): Intro en los niveles Pt, marcas en la lista de salas, Alt+0 = siguiente pendiente; 	ools/importar_revisiones.cmd pasa las revisiones a la hoja y sincroniza solo esas plantillas.
+- De paso: las 5 salas cb_* aceptadas el 6/12 tenían su fila de la hoja vacía; apuntadas como Aceptar con su nota.
+- PLAYTEST de Pablo con el panel (PtLineaCueva): «Las raíces que rebrotan» (muro_fuego_raices) A CAMBIAR, «No soy capaz de hacer el puzzle» / «No puedo pasar el puzzle»; «La fila que se apaga» (haz_fila_braseros) A CAMBIAR, «la fila no funciona. No es lo suficiente larga.». Importado a la hoja (ajustes). Trabajo en la tarjeta «Ajustar los dos puzles de línea de la cueva tras el playtest».
+
+## 2026-12-08 — Conjuntos mecánicos integrados con los assets existentes
+
+- Pablo: «bien. Ahora intégralo con los assets creados». Se actualiza el mismo `LabConjuntosMecanicos.tscn` y sus tres escenas reutilizables.
+- Assets montados: pilar_guia, bloque_encaje (contrapeso), balsa (platillos), bloque_prensa (cargas), polea completa (rueda móvil y soporte fijo), embudo (depósito), embudo_bosque (recipiente colgante), surco_recto (acueducto inclinado) y reja existente. Se conservan las proporciones de la hoja; su colisión sale de sus límites reales. Poleas a 4,50 m, carrera 1,50 m y enganches a las alturas de cada carga. Sin cambiar GLB.
+- Nuevo `objetos/mecanismos/assets_conjuntos.gd`: carga y encaje uniforme de modelos; capacidades y niveles por integración de los 36 perfiles medidos de cada recipiente. Depósito útil ~0,84149 m³, agua inicial 0,65; cubo útil ~0,27893. Agua ajustada a los perfiles y a la rejilla interior del canal. El caño medido es la unión al canal/desagüe. El modelo de madera se mueve completo, con sus patas.
+- Los conductos existentes son canales abiertos: se monta una bajada por gravedad. Las cuerdas, ejes, riostras, travesaño, tapones y válvula siguen siendo geometría de unión. El banco abre con el mismo comando; controles iguales, cámara y separación ajustadas.
+- Prueba final: 49 comprobaciones, TOTAL DE FALLOS: 0; colisiones, proporciones, soporte fijo/rueda móvil, perfiles, capacidades, longitud y volumen conservados. 13 PNG nuevos y medidas/contacto de nueve modelos en `output/integracion_assets_mecanismos_2026-12-08/`; inspeccionados los tres conjuntos y la vista general. Sin errores de scripts en prueba final; captura con el aviso conocido de caché user://.
+- Documentación: `docs/INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md`, enlazada desde LEEME y la revisión anterior. Escenas reutilizables y laboratorio integrados; sin migrar mapas, parser ni mecanismos antiguos, sin commit.
+
+
+## 8/12/2026 · Decisión: el muro de línea vertical viaja con flecha
+- Pablo (chat, 8/12), a la tarjeta «Muro que viaja en la demo: ¿línea vertical + flecha lanza el muro hacia delante?»: «Sí, que viaje».
+- Línea vertical + flecha = el muro nace delante y avanza (moja o empuja lo que barre). Desbloquea agua 19 (la ola que avanza) y tierra 14 (el muro que despeja) de la tanda 1 de láminas.
+- En la misma conversación Pablo pide revisar `laboratorios/LabConjuntosMecanicos.tscn` (conjuntos de peso, cuerda y agua) e integrarlo en los puzles de esa interacción si funciona.
+
+
+## 8/12/2026 · Decisión: la barrera deja de usarse
+- Pablo (chat, 8/12): «barrera va a dejar de usarse porque no tiene uso procedural. Vamos a añadir una defensa a la jugadora». Antes, ese mismo día, borró a propósito las muestras de dibujo de barrera (commit 099d04a97).
+- Afecta a: el concepto del pasadizo de Terra Fina (barrera legendaria antes del jefe), los kits que aún la llevan (`todo`, `pruebas`, `nivel1`, `barrera`, `demo_inicio`; en los de demo ya la filtraba `GLIFOS_FUERA_DE_DEMO`) y las láminas que la usaban (ya pasadas a línea vertical).
+- La guardia (botón propio, C o clic derecho, decisión del 5/12) ya es una defensa fuera del libro. Queda por aclarar si la defensa nueva es ella o algo distinto.
+
+## 2026-12-08 — 21 conceptos adicionales de fuego y agua para bosque (22–42)
+
+- Encargo: «dame mas puzles de fuego y agua de tematica bosque unos 21 mas». Se entregan siete láminas de tres, continuando la numeración de fuego de este chat: 22–42. Consultados los 21 conceptos previos de agua/tierra y los de fuego para variar objetivos y reutilizaciones.
+- Carpeta: `output/fuego_agua_bosque_22-42_2026-12-08/`. Versiones finales, todas 1536 × 1024 e inspeccionadas visualmente:
+  - `fuego_agua_bosque_22-24.png`: semilla bajo la ceniza, nenúfar cautivo, filtro del manantial.
+  - `fuego_agua_bosque_25-27_v2.png`: balanza del rocío, cubo reparado, pestillo de madera.
+  - `fuego_agua_bosque_28-30.png`: respiradero inundado, sello de los opuestos, tapón que flota.
+  - `fuego_agua_bosque_31-33_v2.png`: pistón de vapor, recolector de rocío, cortina y salida.
+  - `fuego_agua_bosque_34-36_v2.png`: dos cuerdas/dos destinos, ariete del arroyo, prensa del guardabosques.
+  - `fuego_agua_bosque_37-39_v2.png`: llave del hueco, faro flotante, techo que llueve.
+  - `fuego_agua_bosque_40-42_v2.png`: losas que guardan calor, entrega del claro, farol del meandro.
+- Se aplica la crítica de legibilidad mecánica: se corrigió la balanza haciendo que su propia viga sea la pasarela; el pistón mueve un único peldaño; la prensa se conecta realmente al cubo mediante cuerda continua y poleas. También se corrigieron proyección de sombra y recorrido continuo de losas/canal en Y. Se conservan versiones iniciales y prompts de corrección.
+- Referencias: láminas aprobadas, catálogo previo y conjuntos integrados de `docs/INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md`. Recetas con agua y fuego separados y orden de lanzamiento explícito. Para los muros se usan líneas, no el glifo de barrera, coherente con la última decisión anotada hoy.
+- `catalogo_y_prompts.json`: 21 IDs únicos, objetivos, estados antes/después, recetas, referencias, generación con image_gen integrado y trabajo pendiente por pieza/regla. Incluye nombres de archivos finales. Es arte conceptual, no implementación ni prueba de unicidad de soluciones.
+- ZIP `coleccion_fuego_agua_bosque_22-42.zip`: siete PNG finales y seis JSON (catálogo más cinco correcciones), ~18 MB; verificado el contenido. Sin scripts, niveles o configuración modificados, sin jugar, sin commit.
+
+
+## 8/12/2026 · Concepto de alturas y revisión de sus paredes (Claude)
+- Pablo (chat): «haz un concepto de alturas: 0 la normal, −1 un pozo o caída, +1 y +2 alturas operables; revisa que las texturas no queden como papel pintado».
+- Documento: docs/CONCEPTO_ALTURAS_2026-12-08.md. Capturas y lámina: Documents\\magic-symbols\\revision_alturas_2026-12-08. Mapa de prueba mundo/datos_nivel/mapas/LabAlturas.txt y herramienta herramientas/captura_alturas.gd (necesita ventana). No se ha cambiado nada del juego.
+- Resultado: en bosque y cueva las paredes de +1/+2 son una franja plana de textura con la luz pintada, sin mapa de normales, labio ni pie; la de cueva corta su fila de piedras (repite cada 2,3 u y la pared mide 2,07). El foso de la cueva es una caja gris lisa; el del bosque lleva la pizarra de la cueva y un fondo de cantos de dibujo. Las ruinas van mejor (ladrillo del pack con normales). Solo Terra Fina dibuja terrazas; la maqueta y el generador no tienen alturas.
+- Trampa: TerraFina3D añadido al árbol arranca su escenario (titán y suelo) y tapa las terrazas; para reutilizar _montar_terrazas en otro mapa, llamarlo sin añadir el nodo.
+- Preguntas en el tablero (Decide Pablo): subir a +1 saltando o no, acabado de las paredes (A/B/C) y daño al caer a una sima.
+
+
+## 8/12/2026 · Decisión: textura de las sustancias, empezando por la resina (Claude)
+- Pregunta del tablero «Sustancias sin textura (resina, baba, barro, aceite, escombro)» (Decide Pablo, sin número asignado todavía). Pablo (chat): «Sí, la resina».
+- Decidido: opción A, un shader común de «sustancia» con las texturas de ruido que ya hay en el repo (ámbar translúcido, núcleo oscuro, borde claro, burbujas, brillo; al fundirse con fuego se ilumina y gotea). Se empieza por la resina: pegotes del eje del molino, bola de bomba_resina en vuelo y marca del jarrón de resina. Baba, aceite, barro y escombro, después con el mismo shader.
+
+
+## 8/12/2026 · Decisión: la defensa de la jugadora es la guardia
+- Pablo (chat, 8/12), a la tarjeta «Defensa nueva de la jugadora»: «Sí, la guardia».
+- La defensa que sustituye a la barrera es la guardia (C o clic derecho, fuera del libro, decisión del 5/12). No se crea otra defensa. Trabajo: tarjeta «Enseñar la guardia en la demo».
+
+- **8/12/2026 · Decisión de Pablo (chat), pregunta del tablero «Alturas: acabado de las paredes»:** «C: shader y piezas». Las paredes de altura (terrazas, fosos y bordes del mapa) llevan un acabado de sistema en todos los bordes (material del bioma con mapa de normales y repetición anclada al nivel, silueta quebrada, labio, falda y sombra al pie) y, además, piezas modeladas cada 2–4 casillas (taludes y sillares del piloto V3, raíces, rocas, albardilla en ruinas). Tarea en «Por hacer»: «Paredes de altura: acabado C». Siguen abiertas las otras dos preguntas (subir a +1 saltando; daño al caer a una sima).
+
+
+## 8/12/2026 · Decisión: donde se daba la barrera se da el nuevo bloqueo
+- Pablo (chat, 8/12), a la tarjeta «Sin barrera: ¿qué da el cofre legendario del pasadizo…?»: «Estamos rediseñando para acercarnos a una versión jugable de demo. Donde daba barrera daremos el nuevo bloqueo (falta pensar el objeto)».
+- El bloqueo (la guardia) deja de ser algo que la jugadora tiene de serie: se consigue con un objeto en los cofres legendarios que daban `glifo=barrera` (CuevaTerrafinaLuz y V3, PasadizoTerraFina; GrutaBatida pendiente). El objeto está por pensar. Tarjetas: «El bloqueo (guardia) se consigue con un objeto…» y «¿Qué objeto da el bloqueo?».
+
+
+## 8/12/2026 · Fuego del bosque: arreglos tras el playtest de PtFuegoBosque2 y 3, y laboratorio de conceptos 22-42 (Claude)
+- Decisión de Pablo (chat): el 9 (eje de resina) queda **aceptado** (`; validacion aceptado` en lf_eje_resina).
+- 10 molinillo de vapor, rehecho: cuenco sobre hogar con leña, caño de cobre a una rueda de latón y cadena de hierro hasta la reja (sin cuerda que quemar).
+- 11 secreto de las sombras, rehecho como pidió Pablo («que la resolución la produzcan las sombras»): tres figuras empujables (rocas vestidas de pirámide, bola y bloques), molde tallado en el muro, y con el brasero encendido las sombras tienen que caer en sus huecos; entonces sale la flecha de sombra y el cofre (objetos/sombra_pista_3d.gd, brasero `figuras=` `molde=` `flag=`). El generador ya traslada `figuras` y `molde` a coordenadas del mapa.
+- 12 paso de barro, rehecho: arroyo de pared a pared (no se rodea) y el barro ya viene moldeado (huellas, brillo); solo hay que cocerlo con fuego.
+- 13 brasero tras la pared (PtFuegoBosque3), que Pablo vio «skipeable»: ahora el brasero está en una capilla cerrada, a la que no se entra, detrás de una ventana de dos casillas. Desde ninguna casilla hay tiro directo (medido con 8 tiros a cinco flechas). Solo entra con rebote: fuego, cinco flechas y rebote desde 8:5.
+- Pruebas: 67 de 67 en las 11 salas de PtFuegoBosque2 y 3, y la prueba del generador de plantillas en verde. Los dos niveles se han regenerado.
+- Segunda integración del bosque: las láminas 22-42 (fuego y agua) son propuestas sin montar. Se crea **laboratorios/LabRevisionConceptos.tscn**: Pablo decide Aceptado / A cambiar / Rechazado por concepto, con comentario. Cada concepto lleva su fila de lámina y el análisis de Claude: qué existe, qué falta, atajos, mejora y recomendación. Recomienda aceptar 11 conceptos, cambiar 8 y rechazar 2 (31, por altura; 36, por ser el tercer cubo y polea). Datos en docs/conceptos/fuego_agua_bosque_22_42/; lo decidido queda en revision.json, y solo se monta lo aceptado o lo cambiado.
+
+
+## 8/12/2026 · Decisión: los puzles se validan en el laboratorio de conceptos
+- Pablo (chat, 8/12): «Todos los puzzles los vamos a dejar para validar ahí» (laboratorios/LabRevisionConceptos.tscn).
+- Regla: toda lámina o concepto de puzle nuevo entra en el laboratorio (docs/conceptos/<tanda>/: conceptos, análisis de Claude y recortes) y Pablo lo marca Aceptado / A cambiar / Rechazado antes de montarlo. Solo se monta lo aceptado o lo «a cambiar» con su comentario. Lo ya montado se sigue validando jugando (panel de Intro de los niveles Pt*).
+
+
+## 8/12/2026 · Alturas: acabado C montado en el laboratorio (para revisar)
+- Lo que Pablo decidió («C: shader y piezas»), hecho en LabAlturas (laboratorios/lab_alturas/, una escena por bioma). Ctrl+F1 cambia antes / después. Todavía no está en el juego.
+- ParedAltura3D (presentacion/pared_altura_3d.gd): crea la pared desde los bordes de altura. La roca es la del bioma, con normales triplanares y repetición anclada al nivel (shader pared_altura.gdshader). Tiene silueta quebrada, un labio de suelo que vuela y una falda al pie. La sombra de contacto es una franja multiplicativa que sigue la falda (sombra_pie_pared.gdshader). Las piezas son sillares del piloto V3 en paredes que miran al sur, taludes en las esquinas y bolos.
+- Trampas: el labio y la falda usan el material del suelo con COLOR negro y UV2 doblado, porque el shader del suelo elige la casilla por XZ y si no pinta la de abajo. La sombra tiene que ir por encima de la falda, porque si no la falda la tapa. TerraFina3D._montar_terrazas se llama sin añadir el nodo al árbol, ya que si no arranca su nivel. Las clases nuevas necesitan `--import` para que la captura las encuentre.
+- Láminas antes/después en Documents/magic-symbols/revision_alturas_2026-12-08/lamina_acabado_C_*.jpg. La tarjeta está en «Para revisar». Los fosos −1 todavía no tienen pared nueva y van en tarjeta aparte.
+
+
+## 8/12/2026 · Láminas de agua y tierra, tanda 1: PtRevisionLaminas2 (12 salas) y conjuntos mecánicos en los pesos colgantes
+- Hecho tras las decisiones de arriba (tanda 1, muro que viaja, integrar LabConjuntosMecanicos). Nivel `PtRevisionLaminas2` (`tools\probar_revision_laminas2.cmd`, Alt + número), lote/receta `revision_laminas2` con runas fuego, agua, tierra, flecha, línea, pulso, suelo, posición y rebote. Sin tesoro final (no cabía tras 12 salas).
+- Salas (plantillas `lm_*`, `; validacion pendiente`): 1 puente en llamas (agua 5), 2 cuenco tras el muro (agua 7, agua + posición), 3 ni una gota de más (agua 8, nivel en banda 0,30 ± 0,05 y placa de desagüe), 4 camino de basalto (agua 10, haz de agua; B con flecha), 5 dragón del pasillo (agua 12), 6 trampa de vapor (agua 18), 7 ola que avanza (agua 19, tres pilas con rearme 2,5 s), 8 cuña y compuerta (tierra 4), 9 pulso del otro lado (tierra 9), 10 camino que nace (tierra 10, foso de 4), 11 muro que despeja (tierra 14), 12 muro de la esquina (tierra 16, rebote).
+- Cambios de juego:
+  - línea vertical + flecha = muro que avanza (`Hechizo.MURO_VIAJA_CON_FLECHA`); arreglado de paso que el muro viajero trazaba su ruta desde la mano.
+  - `posicion` en `GestureLibrary.SIGILS`; agua + posición nace a ≤ 3 casillas cruzando un muro bajo de 1 casilla (`Lanzador3D.linea_libre_posicion`). Aún no se puede dibujar (falta runa, icono y trazo).
+  - el haz de agua cruza la lava enfriándola (`_haz_cruza_lava` en magia/hechizo_vivo.gd); antes se paraba en el borde.
+  - piezas nuevas: `puente arde=si reaviva=` (objetos/puente_arde_3d.gd), `goblin ardiendo=si` (arde sin morir hasta que lo apagan), `puerta atasca=si` (tierra debajo la deja en un tope de 0,55), `pulsador pisada=si` (solo cuenta quien la pisa).
+  - pieza `colgante` con la física de los conjuntos (objetos/peso_colgante_3d.gd, sistema_poleas): contrapeso 1:1 (1,50 m), cesta/cubo/balanza con torno visible 0,40 m → 1,50 m de reja; balanza sin ramal de más (el platillo de aquí ha de pesar `pide` más); reja con cajón de piedra. Banco con materiales de madera/piedra/bronce y cubo sin patas.
+- Pruebas (repetidas por Claude): comprobador en las 12 plantillas 83 pruebas, 0 fallos; prueba_muro_viaja 36/0; prueba_posicion_agua 0; prueba_conjuntos_mecanicos 49/0; prueba_pesos_colgantes 0; prueba_haz sección 8, 0 (agente). Exportado PtRevisionLaminas2 con 0 fallos y PtRevisionPeso con 0. Capturas: `docs/capturas/laminas_agua_tierra_2026-12-08/` (`herramientas/captura_revision_laminas2.gd`) y `docs/capturas/conjuntos_en_puzles_2026-12-08/`.
+- Visto en capturas: el fuego del puente se pinta como círculos de runa (no parece un puente ardiendo) y el chorro del dragón atraviesa la pared derecha de la sala.
+- Sin jugar. Sin commit: los cambios de código van mezclados con cambios sin commit de otras sesiones en los mismos archivos (puzle.gd, hechizo_vivo.gd, lanzador_3d.gd…).
+
+- Ampliación (Pablo, chat 8/12: «Sí, mete también los ya montados en el laboratorio»): los puzles ya montados también se revisan en el laboratorio. Tanda **docs/conceptos/montados**, generada por `herramientas/tanda_conceptos_montados.py`:
+  - Contiene las 162 plantillas del catálogo que son puzles: primero las 130 que están en niveles Pt*, por nivel y sala.
+  - Cada una lleva un esquema dibujado desde su rejilla, con sus piezas, y además su descripción, sus reglas, sus pruebas, sus notas de playtest y su estado actual.
+  - Las 28 decisiones que ya había en el catálogo vienen marcadas.
+  - Cada decisión se guarda en revision.json y en el registro de revisiones del juego. Después, `python tools/validacion_puzles.py importar` la lleva a la hoja y a la plantilla, igual que el panel de Intro.
+  - Arreglo en `importar`: da de alta las filas que faltan en la hoja y ya no marca como importada una revisión que se salta, que antes se perdía.
+
+- Segundo nivel de revisión (Pablo, chat 8/12: «falta un segundo nivel de ver como queda en el juego»): el laboratorio tiene **nivel 2 · en el juego**, que se abre con la tecla J o con el botón de la cabecera.
+  - Cada sala montada tiene dos fotos del juego: la sala entera (`juego/<id>.jpg`) y la vista de la cámara normal (`<id>_cerca.jpg`, que se ve con Z).
+  - Las hace `herramientas/captura_salas_montados.gd` nivel a nivel, lanzado desde `capturas_salas_montados.py`. Hay 134 salas fotografiadas.
+  - Lo que se decide en el nivel 2 se guarda aparte (`puzles_juego`). Al importar a la hoja gana sobre lo del nivel 1, porque es el veredicto viéndolo montado.
+  - Cuevas y salas techadas: con su luz real la foto amplia salía casi negra (88 de 134), así que se repite con una luz de revisión, marcada con una franja ámbar arriba a la izquierda. La foto «cerca» conserva la luz del juego. De paso se importaron a la hoja las 3 decisiones del laboratorio y una del juego que estaba pendiente (dragon_seto_cofre, rechazado).
+
+
+## 8/12/2026 · Decisión: la Gruta Batida se aparca
+- Pablo (chat, 8/12), a la tarjeta «Sin barrera: ¿qué pasa con la Gruta Batida?»: «La Gruta Batida, apárcala».
+- GrutaBatida.txt (kit «barrera») se queda en el repo sin tocar, fuera de la ruta de la demo. No se rehacen sus puzles ni da el bloqueo. Tarjeta en «Ideas y aparcado» por si se recupera.
+
+## 8/12/2026 · Decisiones de Pablo en el laboratorio de conceptos, tanda «montados», nivel 1 (34 puzles) (Claude)
+- Importadas a la hoja maestra y a las plantillas con `tools/validacion_puzles.py importar`. Quedan 22 aceptados, 2 a cambiar y 10 rechazados.
+- **Aceptados:** dos_riegos, lava_roca_peso, puente_raices, puente_aliviadero, cofre_balsa, hielo_pista, limos_entre_columnas, arqueros_a_cubierto, guardia_del_cofre, verraco_entre_columnas, piedra_premio y pared_hueca_nicho. Además, con comentario:
+  - riega_pulsador: la placa tiene que entenderse como «necesito que eches agua».
+  - rio_lava: se acepta también tierra como solución si se pone un suelo.
+  - puente_cuerda: lo importante es la ejecución de los assets; el concepto queda aceptado.
+  - escondite_muro: el concepto puede usarse mucho para esconder cosas.
+  - arena_reactiva: falta probarlo.
+  - emboscada_goblins: el cierre depende del bioma; enredaderas en el bosque, verja en las ruinas.
+  - mojados_y_debiles: aceptado si se confirma que desde la posición inicial se ve toda la sala. Claude lo midió y **no se ve** (ver la pregunta del tablero).
+  - coraza_en_el_charco: hace falta una textura que se entienda bien.
+  - brasa_y_agua: «limo de fuego directamente».
+  - manada_al_salto: «solo funciona si el muro de agua/fuego no detiene que el animal salte». Hoy el muro de hechizo sí corta el salto (ver la pregunta del tablero).
+- **A cambiar:**
+  - ruinas_trampa_viva: dar un sentido más estratégico al dragón y ponerlo en un lugar central para que la jugadora se aproveche del escenario.
+  - carga_y_tirador: los guerreros tienen que ser una amenaza inmediata y el arquero una amenaza incipiente. Dar opciones: una tinaja de resina para controlar, o barriles para destruirlos.
+- **Rechazados:** dragon_seto_cofre («no creo que sea bueno impedir recompensas»), escudos_en_la_hierba, devuelve_la_flecha, rojo_y_morado, no_solo_cubrirse, dos_saltos, piedra_pista («muy parecido»), agua_en_tinajas, jarra_de_resina («hay muchos con goblin ya, tendríamos que mezclar») y humo_y_baba.
+- Medida de Claude con `herramientas/medir_vista_sala.gd`: en las 7 salas de PtCombate2, desde la entrada no se ve la sala entera. La cámara normal enseña unas 4,6 × 3,7 casillas; en mojados_y_debiles los dos guerreros, a 4 filas, quedan fuera de la pantalla, y en la cueva solo se ve el halo de luz de la jugadora.
+
+## 8/12/2026 · Rehechos los dos «A cambiar» del laboratorio: ruinas_trampa_viva y carga_y_tirador (Claude)
+- **ruinas_trampa_viva** (PtCombate1, sala 1; Pablo: «poner el dragón en un lugar central para que la jugadora pueda aprovecharse del escenario»):
+  - Sala de 9 × 9 con una columna en el centro y cuatro cabezas de dragón, una en cada cara.
+  - Escupen por turnos (1,5 s cada una), en el sentido del reloj (este → sur → oeste → norte), con 3 casillas de alcance.
+  - Las diagonales nunca arden y la columna tapa; la idea es llevar a los guerreros al brazo que va a encenderse.
+- **carga_y_tirador** (PtCombate2, sala 2; Pablo: «guerreros amenaza inmediata, arquero amenaza incipiente, resina para controlar, barriles para destruirlo»):
+  - Los guerreros nacen a dos casillas de la entrada.
+  - El arquero nace al fondo, tras los setos, y no es de puesto: tiene que acercarse.
+  - Hay una tinaja de resina (`jarron contenido=resina`) junto a la entrada.
+  - Hay dos barriles: uno junto al hueco de los setos, que se revienta desde el pasillo izquierdo, y otro al fondo, que estalla si quemas la fila de setos.
+- Código nuevo:
+  - `vigia carga=si` (escenas/puzle.gd): al pisar la sala, todos sus enemigos te ven a la vez, salvo los arqueros de puesto.
+  - Lo marca con `Combate3D.acosa`, que no se rinde por distancia hasta RADIO_SOLTAR_ACOSO (30 u).
+  - Al arquero que acosa se le renueva dónde está ella mientras siga en la sala.
+- Medido en el juego (herramientas/prueba_combates_rehechos.gd):
+  - Las cabezas giran en orden y nunca escupen dos a la vez.
+  - Los guerreros llegan a su lado en 2,7 s.
+  - El arquero empieza a 6,8 casillas, llega a su alcance (2,8) en unos 12 s y entonces dispara.
+- Comprobador 6/6, prueba del generador de plantillas y prueba_ptcombate2 en verde. PtCombate1 y PtCombate2 regenerados; fotos del nivel 2 del laboratorio rehechas.
+- Observado, sin tocar: con la jugadora quieta, el guerrero que llega a su lado tarda unos 8 s más en dar el primer golpe (11,4 s desde que entra). Es el ritmo general del combate (aproximación andando, fichas de ataque), no de esta sala.
+
+## 8/12/2026 · Playtest de PtCombate1 (Pablo) y teclas que no escribían en el panel de revisión (Claude)
+- Revisiones importadas a la hoja y a las plantillas (`tools/validacion_puzles.py importar`):
+  - aceptados: arena_reactiva, guardia_del_cofre, limos_entre_columnas («la mejor sala de combate pero no sé cómo se puede pasar»), arqueros_a_cubierto («haría la sala más compacta pero bien»);
+  - a cambiar: ruinas_trampa_viva («Añade verracos a la sala») y emboscada_goblins («Haz una sala más pequeña»).
+- Aplicado:
+  - ruinas_trampa_viva: dos verracos con barda de madera en los brazos oeste y este, mirando a la columna. Si embisten contra la columna se estrellan, y el chorro del dragón les quema la barda. Los guerreros bajan de 3 a 2. El cofre sale con las tres flags (vigía + los dos verracos).
+  - emboscada_goblins: sala de 5 × 4 a 4 × 3, con los mismos tres guerreros.
+  - arqueros_a_cubierto: de 5 × 6 a 5 × 5; el pilar pasa de 2 × 2 a 2 × 1.
+  - limos_entre_columnas: la nota de la plantilla estaba mal. Un limo sin elemento absorbe el primer fuego y luego el fuego lo hace crecer y lo cura, así que «pide fuego» no se podía. Ahora nacen teñidos de agua: el fuego los parte y mata a los pequeños.
+- Teclas: en el panel de revisión (Intro) M e I no escribían; tampoco J ni ninguna otra letra con acción del juego. Los `_input` del libro y de la bolsa van antes que la caja de texto en Godot y se las quedaban. Arreglado en `escenas/revision_puzles.gd`: con la caja escribiendo, esas letras se escriben a mano y no siguen. La prueba `prueba_revision_puzles.gd` escribe «mi mapa»: sin el arreglo salía « apa».
+- Comprobador 8/8, prueba del generador de plantillas y prueba_combates_rehechos en verde. PtCombate1 regenerado; fotos del nivel 2 rehechas.
+
+## 8/12/2026 · Repaso de todas las teclas en las cajas de comentario (Claude)
+- Pablo: «revisa si hay más teclas que den error». Se ha probado escribir todas las letras (también en mayúscula), los números, la ñ, los acentos, la ü, los signos y el espacio, además de borrar, Supr, Intro, las flechas, Inicio, Fin y Ctrl+Z.
+- En el panel de revisión del juego (Intro en los niveles Pt*) fallaban más teclas de las que se habían visto:
+  - 1, 2 y 3: el panel las reservaba para la decisión aunque estuvieras escribiendo;
+  - I, J y M en mayúscula: el primer arreglo no las cubría.
+- Arreglo en `escenas/revision_puzles.gd`: con la caja activa, todo carácter que se pueda escribir va a la caja, sea o no tecla del juego (AltGr incluido). Las teclas de edición siguen su camino normal. Fuera de la caja, 1/2/3 siguen eligiendo la decisión.
+- El laboratorio de conceptos no tenía el fallo: escribe todo y ni la J ni el 1/2/3 cambian nada mientras escribes.
+- Pruebas: `prueba_revision_puzles.gd` (5b, 5c, 5d) y `prueba_lab_revision_conceptos.gd` (teclas), en verde. Las teclas se simulan, no se pulsan en un teclado real; AltGr (@, #, €) está razonado, no probado con un teclado de verdad.
+
+
+## 8/12/2026 · Decisión: categorías de sellos y glifos (tarjeta «Categorías de sellos y glifos»; chat: «Las 5 categorías»)
+- Sellos: **Básicos** (fuego, agua, tierra, viento) y **Reacciones** o sellos dobles (hielo, rayo, magma, naturaleza).
+- Glifos, por la pregunta que contestan: **Forma** (ᛁ línea, ᛏ altura, ᚷ crecer) · **Lugar** (ᛒ suelo, posición) · **Viaje** (flecha, rebote, ᛃ retorno, ᚨ buscar, ᚦ perforar) · **Tiempo** (ᛉ permanencia, ⧖ carga) · **Eco** (repetición, ᚱ pulso). Barrera fuera (retirada el 8/12).
+- Descartada la versión de 3 categorías (Forma, Viaje, Efecto).
+- Uso previsto: color y marco por categoría en el libro y orden de las pestañas; la receta no cambia.
+
+
+## 8/12/2026 · Decisión: el limo se rediseña como «limo de tinta viva» (tarjeta «Rediseño del limo: qué concepto»; chat: «Tinta viva»)
+- Elegido entre tres láminas de Pablo: manto, tinta viva y resina. Gana **tinta viva**: gelatina clara con un trazo de pincel dentro; el trazo cambia de color y de dibujo según el elemento con que se tiñe.
+- Recomendación de Claude aceptada con ella: de la resina se coge solo la idea de un **núcleo que se ve** (gota de tinta densa que se parte al dividirse). El manto y la resina como cuerpo quedan descartados.
+- Solo cambia el aspecto: las reglas del limo siguen como en MS-29 (5/12). Se hace sobre LimoVisual3D, cambiando el núcleo oscuro por el trazo.
+- Ajustes de la lámina propia: fuego en rojos y naranjas sin amarillo, agua con el color del agua del mundo, sin sonrisa.
+
+
+## 8/12/2026 · Barrera retirada: qué se hizo
+- La demo ya no entregaba barrera ni altura desde el 28/11 (`Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`). El catálogo del libro verde todavía las enseñaba: desde el commit 8517fea12, en modo demo no salen.
+- Se probó un interruptor para TODOS los kits (`BARRERA_RETIRADA`) y se deshizo: rompía 34 pruebas, porque el kit «pruebas» y los niveles antiguos usan la barrera como herramienta y su código sigue vivo (enemigos, labs). La retirada es de la demo, que es el juego que se está montando.

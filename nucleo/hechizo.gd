@@ -306,7 +306,7 @@ var persistente: bool:
 ## siendo la bola de siempre. Valorado y descartado: aplicarlo también a un volumen alargado sin solidez (ᛁᛁ + ᛇ): hoy es «un proyectil largo» y no hay nada sólido que desplazar (a confirmar por Pablo).
 var volumen_viaja: bool:
 	get:
-		return distancia_max > 0.0 and velocidad > 0.0 and solidez > 0.0
+		return distancia_max > 0.0 and velocidad > 0.0 and (solidez > 0.0 or muro_geo)       # 8/12/2026: el muro por geometría con flecha (ᛁ vertical + ᛇ) también viaja, sea o no sólido su elemento (el fuego/viento no tienen solidez: llevan su estado)
 ## ¿Es un PROYECTIL (un punto con volumen que se mueve paso a paso)? Velocidad > 0 salvo el volumen que viaja (R1): ése lo recorre el camino de eventos a la velocidad de la flecha. Lo que decide `crear`, `prever`, la escala
 ## en vuelo y qué dibuja cada VFX.
 var proyectil: bool:
@@ -429,6 +429,9 @@ var _tocados: Dictionary = {}          ## campos que algún glifo ha tocado (par
 ## (como `tierra + barrera`); ᛁ horizontal (`linea_x`) sigue siendo el haz (de púas, con la tierra). Para volver a lo de antes (ᛁ vertical = haz, muro solo con `barrera`): `Hechizo.MURO_POR_GEOMETRIA = false`
 ## (y `Repertoire.DEMO_SIN_BARRERA_NI_ALTURA = false` para devolver la barrera y la altura a los kits de la demo).
 static var MURO_POR_GEOMETRIA: bool = true
+## 8/12/2026 (Pablo: «línea vertical + flecha = el muro nace delante y avanza»): con `true` (de serie) ᛁ vertical + ᛇ es el MISMO muro de `muro_geo` pero que recorre su ruta (`volumen_viaja`, el código de ᛜ + ᛇ), y la ruta de
+## un muro que viaja se traza desde su cuerpo (no desde la mano). Con `false`, lo de antes: ᛁ vertical + ᛇ era un proyectil largo y sin muro. Para comparar contra lo de antes sin tocar código, se apaga con el argumento `--sin-muro-viaja`.
+static var MURO_VIAJA_CON_FLECHA: bool = not OS.get_cmdline_user_args().has("--sin-muro-viaja")
 
 
 ## Cuántas veces se ha llamado a `construir` (H1 del PLAN_SISTEMA_HECHIZOS, 29/10). Solo lo leen las pruebas: un lanzamiento del libro construye UNA vez (`_preparar_pagina`) y la previsión, ninguna.
@@ -613,13 +616,14 @@ var es_muro: bool:
 ## 27/11/2026 · EXPERIMENTAL «muro por geometría» (`MURO_POR_GEOMETRIA`, apagado de serie): ¿es un muro que decide la GEOMETRÍA y no el glifo `barrera`? Se deduce SOLO de glifos y propiedades, sin estado guardado:
 ## el interruptor encendido, ninguna `barrera`, un elemento no sólido (la tierra y el hielo no se tocan en esta prueba), alguna raya VERTICAL (`linea_z`) y al menos tantas como horizontales (`linea_x`; ronda 2: la ᛁ
 ## horizontal es el haz y la vertical el muro),
-## sin flecha (no viaja) y ni suelo ni órbita. NO depende de `en_punto`: con `posicion` nace donde apuntas y sigue siendo un muro. Sus consecuencias están en `haz`, `es_muro`, `figura()` y `_muro_geo_derivar`.
+## (con flecha o sin ella: con flecha avanza, 8/12) y ni suelo ni órbita. NO depende de `en_punto`: con `posicion` nace donde apuntas y sigue siendo un muro. Sus consecuencias están en `haz`, `es_muro`, `figura()` y `_muro_geo_derivar`.
 var muro_geo: bool:
 	get:
 		var verticales: int = maxi(int(glifos.get("linea_z", 0)), 0)
 		# 27/11 (ronda 2, aprobado por Pablo: «sí, hazlo»): la TIERRA entra (su ᛁ vertical levanta el muro de tierra como la barrera; su ᛁ horizontal sigue siendo el haz de púas del 6/11).
 		# El HIELO no (no está en la demo): `SOLIDOS_CON_HAZ` decide qué sólido entra.
-		return MURO_POR_GEOMETRIA and not glifos.has("barrera") and (estado_materia != "solido" or SOLIDOS_CON_HAZ.has(elemento)) and verticales > 0 and verticales >= maxi(int(glifos.get("linea_x", 0)), 0) and distancia_max <= 0.0 and not suelo and not orbita
+		# 8/12/2026 (Pablo: «línea vertical + flecha = el muro nace delante y avanza»): ya NO se exige `distancia_max <= 0`: con flecha es el MISMO muro, pero viaja (`volumen_viaja`).
+		return MURO_POR_GEOMETRIA and not glifos.has("barrera") and (estado_materia != "solido" or SOLIDOS_CON_HAZ.has(elemento)) and verticales > 0 and verticales >= maxi(int(glifos.get("linea_x", 0)), 0) and (MURO_VIAJA_CON_FLECHA or distancia_max <= 0.0) and not suelo and not orbita
 
 
 ## 27/11/2026 · experimental: muro por geometría, ronda 2. `linea_z` suma al semieje Z (fondo) y un muro necesita ANCHO de través: en un `muro_geo` las rayas verticales dan el ancho y las horizontales el fondo, es decir,

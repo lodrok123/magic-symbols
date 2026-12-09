@@ -1,0 +1,145 @@
+{
+	"coste": [],
+	"fotos": [
+		{
+			"archivo": "01_sala_muestra.png",
+			"celda": [
+				65,
+				17
+			],
+			"giro": 0.0,
+			"muestra": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "01_sala_sin.png",
+			"celda": [
+				65,
+				17
+			],
+			"giro": 0.0,
+			"muestra": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_entrada_oeste_muestra.png",
+			"celda": [
+				62,
+				16
+			],
+			"giro": 0.0,
+			"muestra": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "02_entrada_oeste_sin.png",
+			"celda": [
+				62,
+				16
+			],
+			"giro": 0.0,
+			"muestra": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_rostro_cerca_muestra.png",
+			"celda": [
+				65,
+				16
+			],
+			"giro": 0.0,
+			"muestra": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "03_rostro_cerca_sin.png",
+			"celda": [
+				65,
+				16
+			],
+			"giro": 0.0,
+			"muestra": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_arco_enterrado_muestra.png",
+			"celda": [
+				67,
+				16
+			],
+			"giro": 25.0,
+			"muestra": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "06_arco_enterrado_sin.png",
+			"celda": [
+				67,
+				16
+			],
+			"giro": 25.0,
+			"muestra": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "07_panoramica_muestra.png",
+			"celda": [
+				65,
+				17
+			],
+			"giro": 0.0,
+			"muestra": true,
+			"preajuste": 0
+		},
+		{
+			"archivo": "07_panoramica_sin.png",
+			"celda": [
+				65,
+				17
+			],
+			"giro": 0.0,
+			"muestra": false,
+			"preajuste": 0
+		},
+		{
+			"archivo": "08_lateral_a_muestra.png",
+			"celda": [
+				64,
+				16
+			],
+			"giro": -50.0,
+			"muestra": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "08_lateral_a_sin.png",
+			"celda": [
+				64,
+				16
+			],
+			"giro": -50.0,
+			"muestra": false,
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_lateral_b_muestra.png",
+			"celda": [
+				66,
+				16
+			],
+			"giro": 50.0,
+			"muestra": true,
+			"preajuste": 3
+		},
+		{
+			"archivo": "09_lateral_b_sin.png",
+			"celda": [
+				66,
+				16
+			],
+			"giro": 50.0,
+			"muestra": false,
+			"preajuste": 3
+		}
+	]
+}

@@ -1,0 +1,71 @@
+########################################
+########################################
+########################################
+########################################
+########################################
+########################################
+###############.......##################
+###############.......##################
+###############.......##################
+###############.......##################
+###############.......##################
+#############...........################
+##################..####################
+##################g#####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################g#####################
+#############T............##############
+#############.............##############
+#############.............##############
+#####.......g.............##############
+#############.............##############
+#############......S......##############
+#############.............##############
+#############.............##############
+#############.............##############
+#############.............##############
+#############.............##############
+########################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «RVComp51124_P41», 40 × 34, algoritmo «pagina», semilla 1.
+;  4 salas, 3 puertas, 0 enemigos, 0 cofres, 1 jarrones. Escena: escenas/PruebaRVComp51124_P41.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":0,"agua":8,"algoritmo":"pagina","alto":34,"ancho":40,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":0,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":14,"lado_min":11,"lados_salida":"","llave":0,"luz":"ruinas","metodo":"fractal","n_salas":4,"nombre":"RVComp51124_P41","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":0,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":0,"titulos_claros":""}
+; puzles 3>rv13_veta_dos_caminos
+;
+; zona 1,1..38,32 ruinas mezcla=0.8 rotulo=RVComp51124_P41
+;
+; camara 13,22..25,32
+; camara 5,25..11,25
+; camara 18,14..19,20
+; camara 13,6..23,12
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 39 33
+; boquete 13.7 30.0 1.02
+; boquete 13.8 23.0 0.65
+; boquete 17.2 27.3 0.68
+; boquete 21.9 22.7 0.97
+; boquete 18.4 18.3 0.87
+; boquete 13.2 11.0 0.68
+; boquete 16.0 5.7 0.66
+; boquete 17.2 11.0 0.63
+; boquete 24.9 31.2 0.84
+;
+; pieza inicio entrada 19 27
+; pieza cat1_cristal cristal 15 10 cada=0 alcance=16
+; pieza cat1_corta veta 16 10 celdas=16,10..17,10+19,10..20,10 enlaces=18,10
+; pieza cat1_larga veta 15 9 celdas=15,7..15,9+16,6..21,6+21,7..21,9
+; pieza cat1_prisma prisma 15 6 dir=n
+; pieza cat1_receptor receptor 21 10 elemento=fuego flag=rvcomp51124_p41.cat1.hecho
+; puzle cat1_recompensa cuando=cat1_receptor.activado hace=flag.poner(rvcomp51124_p41.cat1.premio)
+; pieza cat1_cofre cofre 20 8 aparece_si=flag.rvcomp51124_p41.cat1.premio abierto=rvcomp51124_p41.cat1.cofre da=oro:40
+; pieza jarron_1 jarron 22 22 botin=oro

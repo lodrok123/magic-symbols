@@ -1,0 +1,32 @@
+; catalogo lm_camino_basalto
+; titulo El camino de basalto
+; tipo paso
+; necesita agua+linea
+; bioma ruinas
+; validacion pendiente
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_agua_10-12.png): agua 10. Un río de lava en L entre la entrada y la reja. Agua + línea (el haz, sin flecha, pasa por encima de la lava y la enfría a su paso; también vale flecha + línea) enfría un tramo de golpe y se cruza antes de que la lava vuelva; el codo pide un segundo golpe. Un toque solo no basta. (decisión 8/12)
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua 2:4 con linea_x desde 1:4 | reposo 1.5 | cruza 1:4 a 5:4 sin_dano | golpe agua 5:3 con linea_x desde 5:4 | espera lava apagada | max 3 | reposo 1.5 | cruza 5:4 a 5:1 sin_dano | cruza 5:1 a 7:1 sin_dano | espera rj abierta | max 8
+; prueba nada_solo_haz: golpe agua 2:4 con linea_x desde 1:4 | nunca lava apagada | durante 3
+; prueba solucion B: golpe agua 2:4 con flecha+linea_x desde 1:4 | cruza 1:4 a 5:4 sin_dano | golpe agua 5:3 desde 5:4 | espera lava apagada | max 3 | cruza 5:4 a 5:1 sin_dano | cruza 5:1 a 7:1 sin_dano | espera rj abierta | max 8
+; prueba tanteo_toques: golpe agua 2:4 con ninguno desde 1:4 | cruza 1:4 a 3:4 sin_dano | golpe agua 4:4 con ninguno desde 3:4 | cruza 3:4 a 5:4 sin_dano | golpe agua 5:3 con ninguno desde 5:4 | cruza 5:4 a 5:1 sin_dano | cruza 5:1 a 7:1 sin_dano | espera rj abierta | max 8
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_un_toque: golpe agua 2:4 con ninguno desde 1:4 | nunca lava apagada | durante 3
+; prueba nada_una_flecha: golpe agua 2:4 desde 1:4 | nunca lava apagada | durante 3
+; prueba nada_fuego: golpe fuego 2:4 con flecha+linea_x desde 1:4 | nunca lava apagada | durante 3
+######R##
+####....#
+#####.###
+#####.###
+......###
+..#######
+.........
+; pieza rj puerta 6 0 modelo=reja
+; pieza placa pulsador 7 1 modo=presencia $MODELO
+; pieza lava lava 2 4 celdas=2,4..5,4+5,3+5,2 vuelve=12
+; puzle abre cuando=placa.pulsado hace=rj.abrir

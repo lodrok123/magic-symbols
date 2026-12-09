@@ -1,0 +1,24 @@
+; catalogo lf_dos_a_la_vez
+; titulo 15 Dos a la vez
+; tipo salida
+; necesita fuego+flecha+repeticion
+; validacion pendiente
+; pide fuego, flecha y repetición
+; activa luces.todos
+; resuelto luces.todos
+; prueba solucion A: golpe fuego 4:1 con repeticion+repeticion+flecha desde 4:3 | espera luces todos | max 4
+; prueba solucion B: golpe fuego 4:1 con repeticion+flecha+flecha desde 4:4 | espera luces todos | max 4
+; prueba nada_dos_flechas: golpe fuego ba desde 3:3 | reposo 1.0 | golpe fuego bb desde 5:3 | nunca luces todos | durante 4
+; prueba nada_sin_repeticion: golpe fuego 4:1 con flecha+flecha desde 4:4 | nunca luces todos | durante 4
+;  Lámina 5 de fuego del bosque (Pablo, 7/12). Dos braseros con reloj: cada uno se apaga a 1 s de prenderse. La salida se abre si arden los dos
+;  a la vez: dos flechas seguidas no llegan (la prueba deja 1 s entre una y otra, lo que se tarda en volver a dibujar); hay que abrir el disparo con REPETICIÓN:
+;  ᚠᚠ + flecha desde dos casillas, o ᚠ + flecha + flecha desde tres (más flechas = más alcance, y el abanico se abre más). Necesita el arreglo del abanico del 8/12.
+.........
+...T.T...
+.........
+.........
+.........
+.........
+; pieza ba brasero 3 1 dura=1 $MODELO
+; pieza bb brasero 5 1 dura=1 $MODELO
+; pieza luces contador 0 5 de=3,1+5,1 modelo=totem

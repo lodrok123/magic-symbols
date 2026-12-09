@@ -1,0 +1,27 @@
+; catalogo lm_dragon_pasillo
+; titulo El dragón del pasillo
+; tipo paso
+; necesita agua+flecha
+; bioma ruinas
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_agua_10-12.png): agua 12. Un dragón de piedra en la pared barre el pasillo hasta el cofre sin parar. Agua + flecha a su boca lo apaga unos segundos: se cruza. (decisión 8/12)
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua dragon desde 2:3 | cruza 2:3 a 7:2 sin_dano | abre cofre | espera rj abierta | max 4
+; prueba nada: cruza 2:3 a 7:2 con_dano
+; prueba nada_toque: golpe agua dragon con ninguno desde 2:3 | cruza 2:3 a 7:2 con_dano
+; prueba nada_fuego: golpe fuego dragon desde 2:3 | cruza 2:3 a 7:2 con_dano
+; prueba nada_plazo: golpe agua dragon desde 2:3 | reposo 9 | cruza 2:3 a 7:2 con_dano
+#######R#
+######..#
+#.......#
+#..######
+.........
+; pieza dragon trampa_dragon 0 2 mira=e ciclo=90,1 alcance=6
+; pieza rj puerta 7 0 modelo=reja
+; pieza cofre cofre 6 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; puzle abre cuando=cofre.abierto hace=rj.abrir

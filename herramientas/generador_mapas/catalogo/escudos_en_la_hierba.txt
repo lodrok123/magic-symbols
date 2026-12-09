@@ -2,7 +2,7 @@
 ; titulo Escudos en la hierba
 ; tipo combate
 ; necesita fuego+flecha
-; validacion pendiente
+; validacion rechazado
 ; dificultad 2
 ; pide fuego (con cuidado: la hierba arde hacia ti) o rodear los escudos
 ; resuelto vg.todos_derrotados

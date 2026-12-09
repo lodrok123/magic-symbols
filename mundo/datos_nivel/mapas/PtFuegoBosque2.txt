@@ -1,0 +1,109 @@
+#####################
+#####################
+##RRRRRRRRRR#########
+##RRRRRRRRRR#########
+##RRRRRRRRRR#########
+##RRRRRRRRRR#########
+##RRRRRRRRRR#########
+##RRRRRRRRRR#########
+##RRRRRRRRRR#########
+##RRRRRRRRRR#########
+###########g#########
+###########.....#####
+###########.....#####
+###########.....#####
+###########.....#####
+###########~~~~~#####
+###########~~~~~#####
+###########.....#####
+###########.....#####
+###########.....#####
+############g########
+############.########
+############.########
+############.########
+############.########
+############g########
+####............#####
+####.##########.#####
+####.##########.#####
+####.#........#.#####
+####.##.......#.#####
+####............#####
+####......T.....#####
+####............#####
+####............#####
+########g############
+##.........##########
+##.#######.##########
+##.#####.#.##########
+##.###..R#.##########
+##.........##########
+##.........##########
+##.........##########
+##.........##########
+##.........##########
+#####g###############
+#####.........#######
+#####.#######.#######
+#####.###c###.#######
+#####.###c###.#######
+#####.###c###.#######
+#####.#..c..#.#######
+#####.#..c..#.#######
+#####.#.....#.#######
+#####.........#######
+#####.........#######
+############g########
+############.......##
+############.......##
+############.......##
+############.......##
+############...S...##
+############.......##
+############.......##
+############.......##
+############.......##
+############.......##
+#####################
+#####################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «PtFuegoBosque2», 21 × 69, algoritmo «recorrido», semilla 2.
+;  7 salas, 6 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtFuegoBosque2.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":10,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":false,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":0.0,"kit":"demo","lado_max":11,"lado_min":7,"lados_salida":"","llave":false,"luz":"bosque","metodo":"fractal","n_salas":3,"nombre":"PtFuegoBosque2","octavas":4,"paredes":"kit","pasillos":20,"paso_tierra":0,"puertas":50,"puzles":0,"receta":{"nodos":[{"id":"inicio","tipo":"inicio","titulo":"Láminas: fuego del bosque 9-12"},{"id":"s1","plantilla":"lf_eje_resina","tipo":"puzle"},{"id":"s2","plantilla":"lf_molinillo_vapor","tipo":"puzle"},{"id":"s3","plantilla":"lf_secreto_sombras","tipo":"puzle"},{"id":"s4","plantilla":"lf_paso_barro","tipo":"puzle"},{"id":"tesoro","tipo":"tesoro"}],"uniones":[{"a":"s1","de":"inicio"},{"a":"s2","de":"s1"},{"a":"s3","de":"s2"},{"a":"s4","de":"s3"},{"a":"tesoro","de":"s4"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"fuego,agua,tierra,flecha,linea,raido,suelo","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"","semilla":2,"silueta":60,"simetria":false,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Revisión: láminas de fuego del bosque 9-12","titulos_claros":"","v":2}
+;
+; zona 1,1..19,67 bosque mezcla=0.8 rotulo=Revisión:_láminas_de_fuego_del_bosque_9-12
+;
+; camara 12,57..18,66
+; camara 5,46..13,55
+; camara 2,36..10,44
+; camara 4,26..15,34
+; camara 11,11..15,19
+; camara 2,2..11,9
+; camara 12,21..12,24
+;
+; pieza inicio entrada 15 61
+; pieza cats1_manantial manantial 9 48 caudal=1.5 rampa=no
+; pieza cats1_canal cuenca 9 49 celdas=9,49..9,51
+; pieza cats1_molino molino 9 51 umbral=0.3 hechizo=no atasco=si
+; pieza cats1_desague cuenca 9 52 fijo=0.02
+; pieza cats2_cofre cofre 8 38 abierto=ptfuegobosque2.cats2.cofre da=oro:35+pocion:1
+; pieza cats2_rj puerta 8 39 modelo=reja
+; pieza cats2_molino molino 7 39 umbral=0.3 hechizo=no vapor=si vertical=no cuenco=o
+; puzle cats2_abre cuando=cats2_molino.girando hace=cats2_rj.abrir
+; pieza cats3_f1 roca_empujable 8 30 tam=mediana
+; pieza cats3_f2 roca_empujable 12 30 tam=mediana
+; pieza cats3_f3 roca_empujable 10 30 tam=mediana
+; pieza cats3_brasero brasero 10 32 sombra=o figuras=8,30+12,30+10,30 molde=12,29+10,29+8,29 flag=ptfuegobosque2.cats3.molde
+; pieza cats3_cofre cofre 6 29 aparece_si=flag.ptfuegobosque2.cats3.molde abierto=ptfuegobosque2.cats3.cofre da=oro:50+pocion:1
+; pieza cats4_puente puente 13 16 celdas=13,16+13,15 estilo=barro
+; puzle cats4_marca cuando=cats4_puente.tendido hace=flag.poner(ptfuegobosque2.cats4.puente)
+; puzle cats4_vuelve cuando=flag.ptfuegobosque2.cats4.puente hace=cats4_puente.tender
+; pieza tesoro cofre 6 5 abierto=ptfuegobosque2.tesoro.cofre da=oro:60+pocion:1
+; zona 6,47..12,54 mazmorra_techada mezcla=0.5 nombre=pt_lf_eje_resina rotulo=1._9_El_eje_de_resina
+; zona 3,37..9,43 mazmorra_techada mezcla=0.5 nombre=pt_lf_molinillo_vapor rotulo=2._10_El_molinillo_de_vapor
+; zona 2,27..11,33 mazmorra_techada mezcla=0.5 nombre=pt_lf_secreto_sombras rotulo=3._11_El_secreto_de_las_sombras
+; zona 13,12..13,18 mazmorra_techada mezcla=0.5 nombre=pt_lf_paso_barro rotulo=4._12_El_paso_de_barro

@@ -61,7 +61,7 @@
 #################
 #################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «PtRevisionPeso», 17 × 62, algoritmo «recorrido», semilla 1.
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «PtRevisionPeso», 17 × 62, algoritmo «recorrido», semilla 1.
 ;  8 salas, 7 puertas, 0 enemigos, 1 cofres, 0 jarrones. Escena: escenas/PruebaPtRevisionPeso.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================

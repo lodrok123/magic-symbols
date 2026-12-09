@@ -1,0 +1,30 @@
+; catalogo lm_camino_que_nace
+; titulo El camino que nace
+; tipo paso
+; necesita tierra+suelo+flecha+linea
+; bioma ruinas
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_tierra_10-12.png): tierra 10. Un foso de cuatro casillas entre la entrada y la reja. Tierra + suelo + flecha tiende dos casillas; cada línea suma una: con dos líneas el camino nace casilla a casilla y llega al otro lado, pero las losas caducan en el mismo orden en que nacen. (decisión 8/12)
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 3:2 con suelo+flecha+linea_x+linea_x desde 3:6 | cruza 3:6 a 3:1 sin_dano | espera rj abierta | max 4
+; prueba solucion B: golpe tierra 3:2 con suelo+flecha+linea_z+linea_z desde 3:6 | cruza 3:6 a 3:1 sin_dano | espera rj abierta | max 4
+; prueba lenta: golpe tierra 3:2 con suelo+flecha+linea_x+linea_x desde 3:6 | reposo 4 | cruza 3:6 a 3:1 sin_dano | espera rj abierta | max 4
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_sin_lineas: golpe tierra 3:2 con suelo+flecha desde 3:6 | cruza 3:6 a 3:4 sin_dano | nunca rj abierta | durante 3
+; prueba nada_una_linea: golpe tierra 3:2 con suelo+flecha+linea_x desde 3:6 | cruza 3:6 a 3:3 sin_dano | nunca rj abierta | durante 3
+###R###
+.......
+ccccccc
+ccccccc
+ccccccc
+ccccccc
+.......
+; pieza rj puerta 3 0 modelo=reja
+; pieza placa pulsador 3 1 modo=presencia $MODELO
+; pieza foso_camino cuenca 0 2 celdas=0,2..6,5
+; puzle abre cuando=placa.pulsado hace=rj.abrir

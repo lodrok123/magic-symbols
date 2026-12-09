@@ -1,0 +1,61 @@
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:14:21","id":"dos_riegos"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:16:38","id":"lava_roca_peso"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:22:05","id":"puente_raices"}
+{"comentario":"No creo que sea bueno impedir recompensas.","decision":"rechazado","fecha":"2026-12-08 17:25:00","id":"dragon_seto_cofre"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:28:39","id":"puente_aliviadero"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:29:01","id":"cofre_balsa"}
+{"comentario":"Vale pero importante que la placa se entienda como \"necesito que eches agua\"","decision":"aceptado","fecha":"2026-12-08 17:29:53","id":"riega_pulsador"}
+{"comentario":"Vale, tambien podemos aceptar tierra como solución si pones un suelo.","decision":"aceptado","fecha":"2026-12-08 17:30:31","id":"rio_lava"}
+{"comentario":"Lo importante aqui es la ejecución de los assets aceptado el concepto.","decision":"aceptado","fecha":"2026-12-08 17:31:18","id":"puente_cuerda"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:31:22","id":"escondite_muro"}
+{"comentario":"Este concepto puede ser usado mucho para esconder cosas.","decision":"aceptado","fecha":"2026-12-08 17:31:56","id":"escondite_muro"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:32:28","id":"hielo_pista"}
+{"comentario":"Falta probarlo.","decision":"aceptado","fecha":"2026-12-08 17:37:37","id":"arena_reactiva"}
+{"comentario":"Depende del bioma puedes cerrar con enredaderas o en una ruinas puede ser una verja.","decision":"aceptado","fecha":"2026-12-08 17:41:18","id":"emboscada_goblins"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:41:32","id":"limos_entre_columnas"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:48:31","id":"arqueros_a_cubierto"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 17:48:42","id":"guardia_del_cofre"}
+{"comentario":"Daria un sentido mas estrategido al dragon. Ponerlo en un lugar central de la sala para que la jugadora pueda aprovecharse del escenario.","decision":"cambiar","fecha":"2026-12-08 17:54:00","id":"ruinas_trampa_viva"}
+{"comentario":"Es importante el tamaño de la sala para poder ver si seria visible todo desde una posición inicial. Si confirmas ese detalle aceptado.","decision":"aceptado","fecha":"2026-12-08 17:56:42","id":"mojados_y_debiles"}
+{"comentario":"Los guerreros tienen que ser una amenaza inmediata y el arquero una amenaza incipiente. Da opciones de echar resina (una tinaja de resina) para controlar o barriles para que haya formas de destruirlo.","decision":"cambiar","fecha":"2026-12-08 18:01:00","id":"carga_y_tirador"}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 18:01:07","id":"escudos_en_la_hierba"}
+{"comentario":"Ok pero habria que quedar una textura que se entienda bien.","decision":"aceptado","fecha":"2026-12-08 18:01:46","id":"coraza_en_el_charco"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 18:01:54","id":"verraco_entre_columnas"}
+{"comentario":"Limo de fuego directamente.","decision":"aceptado","fecha":"2026-12-08 18:12:51","id":"brasa_y_agua"}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 18:13:35","id":"devuelve_la_flecha"}
+{"comentario":"Esto solo funciona si el muro de agua/fuego no detiene que el animal salte.","decision":"aceptado","fecha":"2026-12-08 18:14:39","id":"manada_al_salto"}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 18:14:50","id":"rojo_y_morado"}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 18:15:07","id":"no_solo_cubrirse"}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 18:15:25","id":"dos_saltos"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 18:16:38","id":"piedra_premio"}
+{"comentario":"Muy parecido.","decision":"rechazado","fecha":"2026-12-08 18:23:14","id":"piedra_pista"}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 18:25:35","id":"agua_en_tinajas"}
+{"comentario":"Hay muchos con goblin ya\nTendriamos que mezclar.","decision":"rechazado","fecha":"2026-12-08 18:26:07","id":"jarra_de_resina"}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 18:52:07","id":"humo_y_baba"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 18:52:11","id":"pared_hueca_nicho"}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:19:19","id":"cb_fuego_y_agua","nivel":2}
+{"comentario":"Cambiar el asset no se entiende que haya que hacer un haz de agua ahi","decision":"cambiar","fecha":"2026-12-08 20:19:56","id":"dos_riegos","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:21:07","id":"lava_roca_peso","nivel":2}
+{"comentario":"Revisar asset (las raices no me convencen) y habria que crear algun tipo de semilla para que se intuya \"aqui crece algosi le hecho agua).","decision":"aceptado","fecha":"2026-12-08 20:22:08","id":"puente_raices","nivel":2}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 20:22:38","id":"dragon_seto_cofre","nivel":2}
+{"comentario":"En concepto funciona pero no es legible tendria que poderse leer si hago estocurrira esto. Aqui parece que surgira un puente de la nada.","decision":"cambiar","fecha":"2026-12-08 20:23:41","id":"puente_aliviadero","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:23:49","id":"cofre_balsa","nivel":2}
+{"comentario":"Ver asset yo ahi no veo lo que dices..","decision":"cambiar","fecha":"2026-12-08 20:24:28","id":"riega_pulsador","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:24:37","id":"rio_lava","nivel":2}
+{"comentario":"No usaria un puente asi, no es logico. Puedes poner un tronco con raices que lo bloquean.","decision":"cambiar","fecha":"2026-12-08 20:25:25","id":"puente_cuerda","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:29:10","id":"escondite_muro","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:30:35","id":"hielo_pista","nivel":2}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 20:31:03","id":"balanza_rocas","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:31:39","id":"presa_barril","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:32:01","id":"ruinas_trampa_viva","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:32:39","id":"emboscada_goblins","nivel":2}
+{"comentario":"Revisa la sala y que  sea resolvible. Pero el combate es bueno.","decision":"cambiar","fecha":"2026-12-08 20:40:41","id":"limos_entre_columnas","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:40:51","id":"arqueros_a_cubierto","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:45:46","id":"guardia_del_cofre","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:46:35","id":"mojados_y_debiles","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:51:43","id":"carga_y_tirador","nivel":2}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 20:51:50","id":"escudos_en_la_hierba","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:51:54","id":"verraco_entre_columnas","nivel":2}
+{"comentario":"","decision":"aceptado","fecha":"2026-12-08 20:52:00","id":"brasa_y_agua","nivel":2}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 20:53:10","id":"manada_al_salto","nivel":2}
+{"comentario":"","decision":"rechazado","fecha":"2026-12-08 20:53:18","id":"devuelve_la_flecha","nivel":2}

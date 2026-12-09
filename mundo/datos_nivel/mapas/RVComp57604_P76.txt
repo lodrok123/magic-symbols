@@ -1,0 +1,71 @@
+########################################
+########################################
+########################################
+########################################
+########################################
+################.....###################
+################.....###################
+################.....###################
+################.....###################
+################.....###################
+################.....###################
+##################.#####################
+##################.#####################
+##################g#####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################g#####################
+#############T............##############
+#############.............##############
+#############.............##############
+#####.......g.............##############
+#############.............##############
+#############......S......##############
+#############.............##############
+#############.............##############
+#############.............##############
+#############.............##############
+#############.............##############
+########################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «RVComp57604_P76», 40 × 34, algoritmo «pagina», semilla 1.
+;  4 salas, 3 puertas, 0 enemigos, 0 cofres, 1 jarrones. Escena: escenas/PruebaRVComp57604_P76.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":0,"agua":8,"algoritmo":"pagina","alto":34,"ancho":40,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":0,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":14,"lado_min":11,"lados_salida":"","llave":0,"luz":"ruinas","metodo":"fractal","n_salas":4,"nombre":"RVComp57604_P76","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":0,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":0,"titulos_claros":""}
+; puzles 3>rv23_vagoneta_aguja
+;
+; zona 1,1..38,32 ruinas mezcla=0.8 rotulo=RVComp57604_P76
+;
+; camara 13,22..25,32
+; camara 5,25..11,25
+; camara 18,14..19,20
+; camara 16,5..20,12
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 39 33
+; boquete 12.7 32.0 1.02
+; boquete 15.8 8.0 0.65
+; boquete 20.2 7.3 0.68
+; boquete 20.9 26.7 0.97
+; boquete 13.4 25.3 0.87
+; boquete 18.0 17.6 0.61
+; boquete 17.0 25.0 0.86
+; boquete 23.1 22.2 0.76
+; boquete 19.8 22.2 0.75
+;
+; pieza inicio entrada 19 27
+; pieza cat1_vag vagoneta 18 9 rieles=18,7..18,9+16,7..17,7+16,5..16,6+19,7..20,7+20,5..20,6 sentido=n
+; pieza cat1_aguja aguja 18 7 a=o b=e tronco=s
+; pieza cat1_placa pulsador 20 5 modo=presencia peso=3
+; pieza cat1_boton pulsador 16 10 modo=magia rearme=1
+; puzle cat1_lanza cuando=cat1_boton.pulsado hace=cat1_vag.rodar
+; puzle cat1_recompensa cuando=cat1_placa.pulsado hace=flag.poner(rvcomp57604_p76.cat1.premio)
+; pieza cat1_cofre cofre 17 5 aparece_si=flag.rvcomp57604_p76.cat1.premio abierto=rvcomp57604_p76.cat1.cofre da=oro:40
+; pieza jarron_1 jarron 22 22 botin=oro

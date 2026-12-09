@@ -1,0 +1,35 @@
+; catalogo lm_ola_que_avanza
+; titulo La ola que avanza
+; tipo paso
+; necesita agua+flecha+linea
+; bioma ruinas
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_agua_19-21.png): agua 19. Tres pilas de agua en media luna (dos a los lados, una algo más al fondo; el muro las toca a la vez) que se SECAN solas (rearme 2,5 s) y la reja solo abre con las tres mojadas A LA VEZ. Tres toques o tres flechas seguidos no llegan (la primera ya se ha secado); el muro de agua que AVANZA (agua + línea vertical + flecha, con tres líneas de ancho como mínimo: con una o dos solo moja la pila del centro) las moja todas de una pasada. (decisión 8/12)
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua 5:2 con flecha+linea_z+linea_z+linea_z desde 5:4 | espera rj abierta | max 4 | cruza 5:4 a 2:1 sin_dano
+; prueba solucion B: golpe agua 5:2 con flecha+linea_z+linea_z+linea_z+linea_z desde 5:4 | espera rj abierta | max 4
+; prueba nada_tres_toques: golpe agua pa con ninguno desde 4:3 | reposo 1.6 | golpe agua pb con ninguno desde 5:2 | reposo 1.6 | golpe agua pc con ninguno desde 6:3 | nunca rj abierta | durante 4
+; prueba nada_tres_flechas: golpe agua pa desde 4:4 | reposo 1.6 | golpe agua pb desde 5:4 | reposo 1.6 | golpe agua pc desde 6:4 | nunca rj abierta | durante 4
+; prueba nada_ola_estrecha: golpe agua 5:2 con flecha+linea_z desde 5:4 | nunca rj abierta | durante 4
+; prueba nada_ola_dos_lineas: golpe agua 5:2 con flecha+linea_z+linea_z desde 5:4 | nunca rj abierta | durante 4
+; prueba nada_muro_quieto: golpe agua 5:2 con linea_z+linea_z+linea_z desde 5:4 | nunca rj abierta | durante 4
+; prueba nada_fuego: golpe fuego 5:2 con flecha+linea_z+linea_z+linea_z desde 5:4 | nunca rj abierta | durante 4
+; prueba nada: nunca rj abierta | durante 4
+##R########
+##.......##
+##.......##
+##.......##
+...........
+...........
+; pieza rj puerta 2 0 modelo=reja
+; pieza pa pulsador 4 2 modo=agua rearme=2.5
+; pieza pb pulsador 5 1 modo=agua rearme=2.5
+; pieza pc pulsador 6 2 modo=agua rearme=2.5
+; puzle abre_a cuando=pa.pulsado si=pb.activo+pc.activo hace=rj.abrir
+; puzle abre_b cuando=pb.pulsado si=pa.activo+pc.activo hace=rj.abrir
+; puzle abre_c cuando=pc.pulsado si=pa.activo+pb.activo hace=rj.abrir

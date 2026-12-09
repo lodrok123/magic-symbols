@@ -115,6 +115,9 @@ const DESTELLO_DANO: float = 0.10              ## destello del daño que no es g
 ## --- IA (px del 2D pasados a unidades: 300 px ≈ 2,5 casillas, §4.3 del plan) ---
 const RADIO_DETECCION: float = 5.75
 const RADIO_SOLTAR: float = 10.0
+## 8/12 (carga_y_tirador, «el arquero una amenaza incipiente»): un enemigo al que su vigía ha lanzado a por la jugadora (`carga=si`, `acosa`) no se rinde por distancia
+## hasta este radio (u): va a donde la vio aunque nazca lejos. Lo demás (perderla de vista TIEMPO_PERDER s, el humo, el vapor) sigue igual.
+const RADIO_SOLTAR_ACOSO: float = 30.0
 const TIEMPO_PERDER: float = 3.5
 const INVESTIGA_EXTRA_S: float = 3.0         ## 11/11: lo que sigue buscando tras acabarse el humo antes de poder rendirse
 const CEBO_LLEGA: float = 0.4                ## casillas a las que se para a comer el cebo
@@ -391,7 +394,12 @@ var oro: int = ORO_BOTIN
 var altura: float = 0.85                ## alto del modelo, para la barra
 
 var quemando: float = 0.0
-var envenenado: float = 0.0             ## HC4: s que le quedan de veneno (lo deja `Hechizo.veneno`); hiere `_dps_veneno` por segundo, en pulsos de TICK_VENENO
+## 8/12/2026 (lámina de agua 18 «la trampa de vapor», pieza `goblin ardiendo=si`): nace ARDIENDO y no se consume: mantiene `quemando` por encima de ARDE_SIEMPRE_MIN_S mientras no esté mojado ni congelado y su quemadura NO le
+## hiere (arde como estado, no como reloj: es el guardián que arde, no un goblin que se está muriendo). Prende lo inflamable que pisa como cualquier enemigo ardiendo (`_fuego_por_contacto`). En cuanto un golpe lo apaga
+## (agua, hielo, tierra que lo sofoca) deja de arder para siempre: `golpe` pone `arde_siempre` a false.
+var arde_siempre: bool = false
+const ARDE_SIEMPRE_MIN_S: float = 1.0            ## s de quemadura que se le renuevan cada fotograma mientras `arde_siempre`
+var envenenado: float = 0.0            ## HC4: s que le quedan de veneno (lo deja `Hechizo.veneno`); hiere `_dps_veneno` por segundo, en pulsos de TICK_VENENO
 var _dps_veneno: float = 0.0
 var _tick_veneno: float = 0.0
 ## F4 (29/10): ESTADOS DEL MUNDO de la zona. `inmune_estados` = los que no le afectan (cada tipo pone los suyos: limo y chamán de veneno, el limo de fuego y el gólem de calor, el gólem de veneno).
@@ -412,6 +420,8 @@ var cegado: float = 0.0                ## B2 (6/11): s que le quedan ciego (agua
 ## 11/11 (bomba de humo, PROPUESTA_CONSUMIBLES §8): s que le quedan INVESTIGANDO. Mientras dure no se rinde aunque no vea a la jugadora: va a buscarla donde la vio por
 ## última vez (`ultima_pos`, estado «busca»). Es la contra del humo: corta la vista pero no borra la alerta.
 var investiga: float = 0.0
+## 8/12: lo ha lanzado su vigía a por la jugadora (`carga=si`): no se rinde por distancia hasta RADIO_SOLTAR_ACOSO. Lo pone `VigiaPuzle._comprobar_carga`.
+var acosa: bool = false
 ## 11/11 (cebo de miel): mientras `cebo_t` > 0 el animal deja a la jugadora y va a `cebo_pos` a comer (estado «cebo»). Lo pone `atraer`.
 var cebo_pos: Vector3 = Vector3.ZERO
 var cebo_t: float = 0.0
@@ -1453,6 +1463,8 @@ func golpe(hechizo: Hechizo, direccion: Vector3) -> void:
 	if mojado > 0.0 and hechizo.moja > 0.0:
 		lavar_veneno()                         # 2/12/2026: el agua lava el veneno (también en el mismo golpe: el veneno nuevo, si lo trae, se aplica después)
 	quemando = float(dec["quemando"])
+	if arde_siempre and quemando <= 0.0:
+		arde_siempre = false                      # 8/12: lo que lo apaga (agua, hielo, tierra) lo apaga para siempre
 	congelado = float(dec["congelado"])
 	if float(dec["costra"]) > 0.0 and costra <= 0.0:
 		texto_grande("¡Costra!", COLOR_COSTRA)
@@ -1886,12 +1898,16 @@ func _efectos(delta: float) -> void:
 	investiga = maxf(0.0, investiga - delta)
 	enraizado = maxf(0.0, enraizado - delta)
 	costra = maxf(0.0, costra - delta)
+	if arde_siempre and mojado <= 0.0 and congelado <= 0.0:
+		quemando = maxf(quemando, ARDE_SIEMPRE_MIN_S)        # 8/12: el que nace ardiendo no se consume (ver `arde_siempre`)
 	if quemando > 0.0:
 		quemando -= delta
 		if quemando <= 0.0:
 			_reaccionar(Mundo3D.R_CONSUMIDO)                # se le acabó el fuego solo: el Pipeline corta las llamas del cuerpo con `consumido`
 		_tick_fuego -= delta
-		if _tick_fuego <= 0.0:
+		if _tick_fuego <= 0.0 and arde_siempre:
+			_tick_fuego = 0.5                               # 8/12: arde sin herirse
+		elif _tick_fuego <= 0.0:
 			_tick_fuego = 0.5
 			_num_elemento = "fuego"
 			_dano_continuo = true
@@ -2203,7 +2219,7 @@ func _ia(delta: float) -> void:
 		estado = "persigue"
 	elif objetivo != null:
 		vista_perdida += delta
-		var lejos: bool = jugador != null and _dist(jugador.position) > RADIO_SOLTAR
+		var lejos: bool = jugador != null and _dist(jugador.position) > (RADIO_SOLTAR_ACOSO if acosa else RADIO_SOLTAR)
 		if (vista_perdida > TIEMPO_PERDER and investiga <= 0.0) or lejos:
 			objetivo = null
 			estado = "vuelve"

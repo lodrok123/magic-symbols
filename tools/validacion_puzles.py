@@ -396,6 +396,13 @@ def importar():
 	if not nuevas:
 		print("Nada nuevo que importar.")
 		return
+	# 8/12: el laboratorio de conceptos (tanda «montados») revisa todas las plantillas; si alguna aún no tiene fila cat_* en la hoja, se da de alta antes.
+	wb = openpyxl.load_workbook(HOJA, read_only=True)
+	ya = set(str(r[0]) for r in wb["Puzzles"].iter_rows(min_row=2, values_only=True) if r and r[0])
+	wb.close()
+	cat = plantillas()
+	if any("cat_" + p not in ya and p in cat for p in nuevas):
+		alta()
 	wb = openpyxl.load_workbook(HOJA)
 	ws = wb["Puzzles"]
 	col = columnas(ws)
@@ -432,7 +439,9 @@ def importar():
 		sys.exit(1)
 	with open(ruta_imp, "a", encoding="utf8", newline="\n") as f:
 		for c in claves:
-			f.write(c + "\n")
+			# 8/12: solo se marcan las de puzles aplicados; una saltada (sin fila en la hoja, decisión rara) se queda para la próxima vez.
+			if c.split("|", 1)[1] in tocadas:
+				f.write(c + "\n")
 	sincronizar(solo=tocadas)   # solo las importadas: el resto del catálogo se queda como esté
 	print("%d revisiones importadas." % n_ok)
 	if a_cambiar:

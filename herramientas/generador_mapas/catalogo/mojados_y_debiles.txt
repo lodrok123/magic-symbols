@@ -3,7 +3,8 @@
 ; tipo combate
 ; necesita tierra+flecha
 ; bioma cueva pantano
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Es importante el tamaño de la sala para poder ver si seria visible todo desde una posición inicial. Si confirmas ese detalle aceptado.
 ; dificultad 3
 ; pide tierra (los enemigos de esta sala resisten el fuego y son débiles a la tierra; el limo moja el suelo)
 ; resuelto vg.todos_derrotados

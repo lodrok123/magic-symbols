@@ -1,0 +1,24 @@
+; catalogo lf_sello_enfria
+; titulo 19 El sello que se enfría
+; tipo premio
+; necesita fuego+linea+permanencia
+; validacion pendiente
+; pide fuego, línea vertical (muro de fuego) y permanencia
+; resuelto cofre.abierto
+; prueba solucion A: golpe fuego sello con linea_z+permanencia desde 7:6 | espera sello caliente | max 2 | nunca sello fria | durante 6
+; prueba nada_flecha: golpe fuego sello desde 7:6 | espera sello caliente | max 2 | espera sello fria | max 6
+;  Lámina 7 de fuego del bosque (Pablo, 7/12). Un SELLO de piedra (roca térmica, `calor=2`) abre la reja del cofre mientras está caliente; la reja
+;  está al otro lado de una roca grande y el rodeo es más largo que lo que dura el calor de una flecha. Un MURO DE FUEGO con PERMANENCIA plantado junto
+;  al sello lo mantiene caliente mientras se rodea la roca. Permanencia (ᛉ) no está en la demo ni se consigue aún (falta su mazmorra).
+###.#####
+###R#####
+#.......#
+#.#####.#
+#.#####.#
+#.......#
+#.......#
+; pieza cofre cofre 3 0 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 3 1 modelo=reja
+; pieza sello muro 7 5 termica=si calor=2
+; puzle abre cuando=sello.calienta hace=rj.abrir
+; puzle cierra cuando=sello.se_enfria hace=rj.cerrar

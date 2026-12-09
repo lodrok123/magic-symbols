@@ -124,8 +124,9 @@ const PROGRESIONES: Dictionary = {
 	"bosque": {"sellos": ["fuego"], "glifos": ["flecha"], "paginas": 1, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO},
 	# Kit de pruebas (11.15, Pablo 12/10): el Bosque como laboratorio, con TODO el repertorio desde el principio, hielo incluido.
 	# Se elige con `mundo.kit = "pruebas"`; el Bosque3D no quita ni bloquea nada de esto (solo desbloquea, y es idempotente).
+	# 8/12/2026: + ᚱ raido (el pulso de la demo; antes solo llegaba por cofre y un nivel de pruebas no podía tener a la vez repetición, perforar y pulso: láminas de fuego del bosque, puzle 20).
 	"pruebas": {"sellos": ["fuego", "agua", "viento", "tierra", "rayo", "hielo"],
-		"glifos": ["flecha", "barrera", "linea", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo"],
+		"glifos": ["flecha", "barrera", "linea", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo", "raido"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado"},
 	# 27/10: la Gruta Batida (docs/GRUTA_BATIDA.md), el nivel de la BARRERA: tres elementos (fuego, tierra, hielo) y solo flecha, barrera y línea, para que cada puzle se lea como «¿dónde y de qué levanto la barrera?».
 	# El cofre del final da ᛉ permanencia (la barrera que dura).
@@ -594,6 +595,41 @@ static func pisable(c: Vector2i, nivel: int, sube: bool, max_nivel: int, nada: b
 
 static func linea_libre(a: Vector3, b: Vector3) -> bool:
 	return Terreno3D.linea_libre(a, b)    ## REENVÍO M1
+
+
+## 8/12/2026 (Pablo: «con posición el agua nace al otro lado de un muro bajo»): cuántas casillas BLOQUEADAS seguidas, a nivel del suelo, puede cruzar la línea de la POSICIÓN (un tabique o muro bajo de grosor 1).
+## Un muro más grueso o un bloque alto (altura mayor que la de quien mira) sigue tapando el punto. 0 = como antes (cualquier casilla bloqueada tapa).
+const MURO_BAJO_MAX_CAS: int = 1
+
+
+## Como `Terreno3D.linea_libre`, pero el glifo Posición «lanza por encima» de un muro bajo: tolera hasta `MURO_BAJO_MAX_CAS` casillas bloqueadas seguidas a nivel del suelo. La vista de los enemigos NO cambia
+## (sigue siendo `Terreno3D.linea_libre`): solo es la regla del punto señalado con posición. El resto de reglas son las de siempre: salir del mapa, una casilla más alta que quien mira o hielo la cortan.
+static func linea_libre_posicion(a: Vector3, b: Vector3) -> bool:
+	if Terreno3D.linea_libre(a, b):
+		return true
+	var d: Vector3 = b - a
+	d.y = 0.0
+	var largo: float = d.length()
+	var paso: float = Terreno3D.casilla * 0.25
+	var u: Vector3 = d / largo
+	var previa: Vector2i = Terreno3D.celda_de(a)
+	var nivel_vista: int = maxi(Terreno3D.altura_en(previa), Terreno3D.altura_en(Terreno3D.celda_de(b)))
+	var racha: int = 0
+	var rec: float = paso
+	while rec < largo:
+		var c: Vector2i = Terreno3D.celda_de(a + u * rec)
+		if c != previa:
+			if not Terreno3D.en_mapa(c) or Terreno3D.altura_en(c) > nivel_vista or Terreno3D.cubre_hielo(c):
+				return false
+			if Terreno3D.letra_de(c) != "~" and Terreno3D.bloqueada(c):
+				racha += 1
+				if racha > MURO_BAJO_MAX_CAS:
+					return false
+			else:
+				racha = 0
+			previa = c
+		rec += paso
+	return true
 
 
 static func montar_agua_sim(sub: int = 3) -> AguaSim3D:    ## REENVÍO M1 (y refresca el espejo agua_sim)
@@ -2955,7 +2991,7 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 				return "Posición: apunta al menos a una casilla de ti"
 			if distancia_s > ALCANCE_ORIGEN * Terreno3D.casilla + TOLERANCIA_ALCANCE_U:
 				return "queda fuera de tu alcance"
-			if not linea_libre(yo_s, origen):
+			if not linea_libre_posicion(yo_s, origen):
 				return "algo tapa el punto"
 		return GlifoSuelo.rechazo(self, h, origen, dir)       # ᛒ suelo: lo que no se puede plantar ahí (agua con tierra, vacío, casilla ocupada…) se dice ANTES de cobrar
 	if h.glifos.has("posicion"):
@@ -2968,7 +3004,7 @@ func rechazo_de_construccion(datos: Dictionary, origen: Vector3, dir: Vector3 = 
 			return "queda fuera de tu alcance"
 		if not en_mapa(destino) or Terreno3D.es_vacio(destino) or (bloqueada(destino) and not _solo_agua_bloquea(destino)):
 			return "el punto necesita suelo libre"
-		if not linea_libre(yo, origen):
+		if not linea_libre_posicion(yo, origen):       # 8/12: un muro bajo (grosor 1) no la tapa: la posición lanza por encima
 			return "algo tapa el punto"
 		if h.solidez > 0.0 and not h.viaja and dir != Vector3.ZERO:
 			for c in GeometriaV2.celdas(h.geo(), Vector2(origen.x, origen.z), Vector2(dir.x, dir.z), Terreno3D.casilla):

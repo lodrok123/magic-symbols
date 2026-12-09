@@ -11,6 +11,7 @@ const MINI: Vector2i = Vector2i(800, 450)
 
 var _z: Puzle3D = null
 var _fotos: Array = []
+var _oblicuas: int = 0
 var DIR: String = ""
 var _con_fotos: bool = false
 
@@ -73,6 +74,7 @@ func _cesta(c: PesoColgante3D) -> void:
 	_mirar(c)
 	await avanzar_s(1.0)
 	await _foto(c, "cesta vacía: arriba")
+	await _foto(c, "cesta vacía: arriba (de lado)", true)
 	_ok("cesta: vacía no tira y la reja está cerrada", not c.tirando and not bool(rj.get("abierta")) and c.bajada < 0.05, "bajada %.2f" % c.bajada)
 	_ok("cesta: la reja está colgada del peso", bool(rj.get("colgada")))
 	var r1: Node3D = _roca(c, "r1")
@@ -85,10 +87,18 @@ func _cesta(c: PesoColgante3D) -> void:
 	_a_casilla(r2, c.celda)
 	await avanzar_s(0.35)
 	await _foto(c, "cesta: bajando con 3")
+	# 8/12 · física de los conjuntos: a mitad de camino la hoja ha subido lo que corre la cuerda del torno (carrera 0,40 m -> 1,50 m), no «a ojo»
+	var corrida: float = c.sistema.posicion
+	_ok("cesta: en marcha, la reja sube exactamente lo que corre la cuerda (relación %.2f)" % PesoColgante3D.RELACION_TORNO,
+		corrida > 0.01 and corrida < PesoColgante3D.CARRERA_CARGA - 0.01 and absf(_reja_sube(rj) - corrida * PesoColgante3D.RELACION_TORNO) < 0.02,
+		"carga bajó %.3f, reja subió %.3f (esperado %.3f)" % [corrida, _reja_sube(rj), corrida * PesoColgante3D.RELACION_TORNO])
 	await avanzar_s(1.5)
 	await _foto(c, "cesta: abajo, la reja arriba")
+	await _foto(c, "cesta: abajo, la reja arriba (de lado)", true)
 	_ok("cesta: con 3 baja y tira", c.tirando and c.bajada > 0.97, "carga %.0f bajada %.2f" % [c.carga, c.bajada])
 	_ok("cesta: la reja se abre y sube", bool(rj.get("abierta")) and _reja_sube(rj) > PesoColgante3D.SUBE_REJA * 0.95, "%.2f u" % _reja_sube(rj))
+	_ok("cesta: la plataforma ha bajado su carrera de %.2f m" % PesoColgante3D.CARRERA_CARGA, absf((PesoColgante3D.H_ARRIBA - c.get("_plataforma").position.y) - PesoColgante3D.CARRERA_CARGA) < 0.01,
+		"bajó %.3f" % (PesoColgante3D.H_ARRIBA - c.get("_plataforma").position.y))
 	_ok("cesta: las rocas bajan con la plataforma", absf(r1.global_position.y - (Terreno3D.y_pies(c.celda) + PesoColgante3D.H_ABAJO)) < 0.35, "%.2f" % (r1.global_position.y - Terreno3D.y_pies(c.celda)))
 	_cuerdas_tensas(c, "cesta")
 	_a_casilla(r1, lejos1)
@@ -109,6 +119,7 @@ func _cubo(c: PesoColgante3D) -> void:
 	_ok("cubo: se está llenando", c.nivel_agua > 0.2 and c.nivel_agua < 0.9, "%.2f" % c.nivel_agua)
 	await avanzar_s(2.2)
 	await _foto(c, "cubo: lleno, abajo; la reja arriba")
+	await _foto(c, "cubo: lleno, abajo (de lado)", true)
 	_ok("cubo: lleno pesa 3, baja y abre", c.tirando and bool(rj.get("abierta")), "agua %.2f carga %.1f bajada %.2f" % [c.nivel_agua, c.carga, c.bajada])
 	await avanzar_s(4.0)
 	await _foto(c, "cubo: gotea y vuelve a subir")
@@ -121,6 +132,7 @@ func _contrapeso(c: PesoColgante3D) -> void:
 	_mirar(c)
 	await avanzar_s(1.0)
 	await _foto(c, "contrapeso: sujeto en alto")
+	await _foto(c, "contrapeso: sujeto en alto (de lado)", true)
 	_ok("contrapeso: sujeto, cerrado", not c.tirando and not bool(rj.get("abierta")))
 	_ok("contrapeso: tiene la cuerda por el aire hasta la placa", c.get("_fuentes").size() == 1)
 	var placa: Node = _z.nodo("%s_placa" % _pre(c))
@@ -131,7 +143,12 @@ func _contrapeso(c: PesoColgante3D) -> void:
 	await _foto(c, "contrapeso: cae")
 	await avanzar_s(1.2)
 	await _foto(c, "contrapeso: abajo; la reja arriba")
+	await _foto(c, "contrapeso: abajo (de lado)", true)
 	_ok("contrapeso: la placa lo suelta, cae y abre", c.suelto and c.tirando and bool(rj.get("abierta")), "bajada %.2f" % c.bajada)
+	# 8/12 · cuerda continua 1:1: lo que baja la piedra es lo que sube la reja (antes bajaba 1,59 m y la reja subía 1,50 m)
+	var cae: float = PesoColgante3D.Y_CONTRAPESO_ARRIBA - (c.get("_piedra") as Node3D).position.y
+	_ok("contrapeso: la piedra baja exactamente lo que sube la reja", absf(cae - _reja_sube(rj)) < 0.01 and absf(cae - PesoColgante3D.SUBE_REJA) < 0.01,
+		"piedra bajó %.3f, reja subió %.3f" % [cae, _reja_sube(rj)])
 	# fuego: otro contrapeso igual, montado aparte
 	var otro := PesoColgante3D.new()
 	otro.name = "cpfuego"
@@ -156,12 +173,20 @@ func _balanza(c: PesoColgante3D) -> void:
 	_ok("balanza: con la roca en el otro, este arriba", c.bajada < 0.05 and not bool(rj.get("abierta")), "bajada %.2f (%.0f / %.0f)" % [c.bajada, c.carga, c.carga_otra])
 	_a_casilla(r1, Vector2i((c.celda.x + c.otra.x) / 2, c.celda.y))
 	await avanzar_s(1.5)
-	await _foto(c, "balanza: nivelada")
-	_ok("balanza: sin peso en ninguno, nivelada", absf(c.bajada - 0.5) < 0.05, "bajada %.2f" % c.bajada)
+	await _foto(c, "balanza: sin peso en ningún platillo")
+	# 8/12 · CAMBIO A PROPÓSITO: antes «nivelada» (media carrera, reja a medio subir) porque la reja iba atada a la cuerda sin pesar. Ahora el torno de la
+	# reja va en el eje y su peso cuenta: con los platillos vacíos o iguales gana el contrapeso de la reja y el de aquí queda arriba.
+	_ok("balanza: sin peso en ninguno, la reja pesa y el de aquí queda arriba", c.bajada < 0.05 and not bool(rj.get("abierta")), "bajada %.2f" % c.bajada)
 	_a_casilla(r1, c.celda)
 	await avanzar_s(1.8)
 	await _foto(c, "balanza: la roca aquí; baja y la reja sube")
+	await _foto(c, "balanza: la roca aquí (de lado)", true)
 	_ok("balanza: con la roca aquí baja y abre", c.tirando and bool(rj.get("abierta")), "bajada %.2f" % c.bajada)
+	# la cuerda de los dos platillos es la misma: lo que baja uno lo sube el otro, y la reja sube lo que corre el torno
+	var pa: float = PesoColgante3D.H_ARRIBA - (c.get("_plataforma") as Node3D).position.y
+	var pb: float = (c.get("_plataforma_b") as Node3D).position.y - PesoColgante3D.H_ABAJO
+	_ok("balanza: lo que baja un platillo lo sube el otro", absf(pa - pb) < 0.01 and pa > PesoColgante3D.CARRERA_CARGA - 0.02, "baja %.3f, sube %.3f" % [pa, pb])
+	_ok("balanza: la reja sube lo que corre el torno, sin ramal de más", absf(_reja_sube(rj) - pa * PesoColgante3D.RELACION_TORNO) < 0.02, "reja %.3f esperado %.3f" % [_reja_sube(rj), pa * PesoColgante3D.RELACION_TORNO])
 	_cuerdas_tensas(c, "balanza")
 
 
@@ -182,10 +207,31 @@ func _mirar(c: PesoColgante3D) -> void:
 	colocar_jugador(c.celda + Vector2i(0, 3))
 
 
-func _foto(c: PesoColgante3D, rotulo: String) -> void:
+func _foto(c: PesoColgante3D, rotulo: String, oblicua: bool = false) -> void:
 	if not _con_fotos:
 		return
 	var cj: Camera3D = maqueta.get("_camara") as Camera3D
+	if oblicua:
+		# 8/12 · vista de revisión (no es la del juego, que es cenital): la mecánica vista de lado, para comprobar poleas, torno, cajón y cuerdas
+		var obl := Camera3D.new()
+		obl.fov = 38.0
+		obl.near = cj.near
+		obl.far = cj.far
+		maqueta.add_child(obl)
+		var rj_o: Node3D = _reja(c)
+		var foco: Vector3 = (c.global_position + rj_o.global_position) * 0.5 + Vector3(0.0, 1.8, 0.0)
+		obl.global_position = foco + Vector3(2.5, 5.0, 11.0)
+		obl.look_at(foco)
+		obl.current = true
+		await avanzar(4)
+		var img_o: Image = root.get_viewport().get_texture().get_image()
+		obl.queue_free()
+		cj.current = true
+		var no: int = _oblicuas + 1
+		_oblicuas = no
+		img_o.save_png(ProjectSettings.globalize_path("%s/obl_%02d.png" % [DIR, no]))
+		print("foto oblicua %02d: %s" % [no, rotulo])
+		return
 	var amplia := Camera3D.new()
 	amplia.projection = cj.projection
 	amplia.fov = cj.fov

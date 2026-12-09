@@ -1,0 +1,36 @@
+; catalogo lm_ni_una_gota
+; titulo Ni una gota de más
+; tipo paso
+; necesita agua
+; bioma ruinas
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_agua_7-9.png): agua 8. Un vaso con un detector de nivel EN BANDA unido a la reja: abre solo si el agua queda justo en la marca. Un toque de agua la acerca; un chorro grande se pasa. Un desagüe con placa vacía el vaso por si se pasa. (decisión 8/12)
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | espera nivel alcanzado | max 3 | espera rj abierta | max 3
+; prueba solucion B: golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | espera nivel alcanzado | max 3 | espera rj abierta | max 3
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_poco: golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | reposo 2 | nunca rj abierta | durante 3
+; prueba nada_demasiado: golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | reposo 2 | nunca rj abierta | durante 3
+; prueba nada_chorro: golpe agua vaso con flecha+flecha+flecha desde 2:3 | reposo 2 | nunca rj abierta | durante 3
+; prueba recupera: golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | reposo 2 | nunca rj abierta | durante 2 | cruza 2:3 a 7:4 | reposo 6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | golpe agua vaso con ninguno desde 2:3 | reposo 1.6 | espera nivel alcanzado | max 3 | espera rj abierta | max 3
+######R##
+######.##
+##ccc#.##
+##.##....
+##.......
+.........
+; pieza rj puerta 6 0 modelo=reja
+; pieza vaso cuenca 2 2 celdas=2,2
+; pieza desague cuenca 4 2 fijo=0.02
+; pieza fuga compuerta 3 2 caudal=0.5
+; pieza nivel nivel 2 2 objetivo=0.30 banda=0.05
+; pieza placa pulsador 7 4 modo=presencia $MODELO
+; puzle abre cuando=nivel.alcanzado hace=rj.abrir
+; puzle cierra cuando=nivel.perdido hace=rj.cerrar
+; puzle vacia cuando=placa.pulsado hace=fuga.abrir
+; puzle tapa cuando=placa.soltado hace=fuga.cerrar

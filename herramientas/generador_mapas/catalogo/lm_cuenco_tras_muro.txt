@@ -1,0 +1,31 @@
+; catalogo lm_cuenco_tras_muro
+; titulo El cuenco tras el muro
+; tipo paso
+; necesita agua+posicion
+; bioma ruinas
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_agua_7-9.png): agua 7. Una pila de agua (pulsador de agua) está en un hueco cerrado detrás de un murete bajo de UNA casilla (pieza muro de 12 golpes de tierra, que cuenta como casilla bloqueada) que no se rodea: la pila está en un hueco cerrado, no hay camino a ella. La flecha de agua muere contra el murete y el toque de agua cae delante, en el murete. Con agua + posición el agua NACE al otro lado del murete (a ≤ 3 casillas, el murete bajo no tapa el punto), llena la pila y abre la reja. Necesita el glifo POSICIÓN en la lista de runas del nivel. (decisión 8/12)
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua pila con posicion desde 3:4 | espera rj abierta | max 8
+; prueba solucion B: golpe agua pila con posicion desde 3:5 | espera rj abierta | max 8
+; prueba nada: nunca rj abierta | durante 4
+; prueba nada_flecha: golpe agua pila desde 3:4 | nunca rj abierta | durante 5
+; prueba nada_flecha_larga: golpe agua pila con flecha+flecha+flecha desde 3:4 | nunca rj abierta | durante 5
+; prueba nada_toque: golpe agua pila con ninguno desde 3:4 | nunca rj abierta | durante 5
+; prueba nada_tierra: golpe tierra mu desde 3:4 | reposo 1 | golpe tierra mu desde 3:4 | reposo 1 | golpe tierra mu desde 3:4 | nunca rj abierta | durante 4
+; prueba nada_fuego: golpe fuego pila con posicion desde 3:4 | nunca rj abierta | durante 4
+######R##
+######.##
+###.##.##
+###.##.##
+.........
+.........
+; pieza mu muro 3 3 golpes=12
+; pieza rj puerta 6 0 modelo=reja
+; pieza pila pulsador 3 2 modo=agua
+; puzle abre cuando=pila.pulsado hace=rj.abrir

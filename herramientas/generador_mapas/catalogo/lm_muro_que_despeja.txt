@@ -1,0 +1,28 @@
+; catalogo lm_muro_que_despeja
+; titulo El muro que despeja
+; tipo paso
+; necesita tierra+flecha+linea
+; bioma ruinas
+; validacion pendiente
+; dificultad 3
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_tierra_13-15.png): tierra 14. Un goblin guardián hace guardia en la cornisa, entre la jugadora y un canal de agua honda que guarda la reja. Tierra + línea vertical + flecha: el muro de tierra NACE delante y AVANZA, empuja al goblin y lo tira al canal (el agua honda se lo traga) y la reja se abre. Sin el muro hay que pelear (el vigía lo hace débil a la tierra y resistente al fuego); el muro de agua también lo empuja (solución C) y una flecha de fuego a veces lo hace huir al canal (medido 2,5 s). (decisión 8/12)
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: vida 9999 | golpe tierra 5:3 con flecha+linea_z+linea_z+linea_z desde 5:5 | espera rj abierta | max 12
+; prueba solucion B: vida 9999 | golpe tierra 5:3 con flecha+linea_z desde 5:5 | espera rj abierta | max 12
+; prueba nada_flecha_tierra: vida 9999 | golpe tierra 5:3 desde 5:5 | nunca rj abierta | durante 6
+; prueba nada_muro_quieto: vida 9999 | golpe tierra 5:3 con linea_z+linea_z+linea_z desde 5:5 | nunca rj abierta | durante 6
+; prueba solucion C: vida 9999 | golpe agua 5:3 con flecha+linea_z+linea_z+linea_z desde 5:5 | espera rj abierta | max 12
+; prueba nada: vida 9999 | nunca rj abierta | durante 6
+#####R#####
+##~~~~~~~##
+##.......##
+##...W...##
+...........
+...........
+; pieza vg vigia 2 2 de=2,2..8,5 flag=$NIVEL.$ID.limpio debil=tierra resiste=fuego
+; pieza rj puerta 5 0 modelo=reja
+; puzle abre cuando=vg.todos_derrotados hace=rj.abrir

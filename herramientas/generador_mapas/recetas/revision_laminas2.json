@@ -1,0 +1,119 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Láminas: agua y tierra, tanda 1"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "lm_puente_en_llamas"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "lm_cuenco_tras_muro"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "lm_ni_una_gota"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "lm_camino_basalto"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "lm_dragon_pasillo"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "lm_trampa_de_vapor"
+    },
+    {
+      "id": "s7",
+      "tipo": "puzle",
+      "plantilla": "lm_ola_que_avanza"
+    },
+    {
+      "id": "s8",
+      "tipo": "puzle",
+      "plantilla": "lm_cuna_compuerta"
+    },
+    {
+      "id": "s9",
+      "tipo": "puzle",
+      "plantilla": "lm_pulso_otro_lado"
+    },
+    {
+      "id": "s10",
+      "tipo": "puzle",
+      "plantilla": "lm_camino_que_nace"
+    },
+    {
+      "id": "s11",
+      "tipo": "puzle",
+      "plantilla": "lm_muro_que_despeja"
+    },
+    {
+      "id": "s12",
+      "tipo": "puzle",
+      "plantilla": "lm_muro_esquina"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "s7"
+    },
+    {
+      "de": "s7",
+      "a": "s8"
+    },
+    {
+      "de": "s8",
+      "a": "s9"
+    },
+    {
+      "de": "s9",
+      "a": "s10"
+    },
+    {
+      "de": "s10",
+      "a": "s11"
+    },
+    {
+      "de": "s11",
+      "a": "s12"
+    }
+  ]
+}

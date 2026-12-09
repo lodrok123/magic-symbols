@@ -1313,7 +1313,11 @@ func _contagiar(radio: float, viento: Vector3) -> void:
 	if not tiene_papel(P_PROPAGA_LLAMA):      # lo que arde pero no propaga (`-propaga_llama`) se consume sin pasar la llama
 		return
 	for otro in get_tree().get_nodes_in_group(GRUPO_ARDE):
-		if otro == self or not is_instance_valid(otro) or not otro.has_method("can_burn") or not otro.can_burn():
+		if otro == self or not is_instance_valid(otro) or not otro.has_method("can_burn"):
+			continue
+		# 7/12 (lámina de fuego del bosque, «la mecha bifurcada»): un brasero `por_hierba` también lo prende la llama de un seto vecino, no solo la hierba.
+		var brasero_mecha: bool = otro is Reactivo3D and (otro as Reactivo3D).enciende_por_hierba and not (otro as Reactivo3D).is_lit
+		if not otro.can_burn() and not brasero_mecha:
 			continue
 		var hacia: Vector3 = (otro as Node3D).global_position - global_position
 		hacia.y = 0.0
@@ -1321,7 +1325,10 @@ func _contagiar(radio: float, viento: Vector3) -> void:
 			continue
 		if viento != Vector3.ZERO and hacia.normalized().dot(viento.normalized()) < PUNTO_VIENTO:
 			continue
-		otro.ignite(global_position)
+		if brasero_mecha:
+			(otro as Reactivo3D).encender_llama()
+		else:
+			otro.ignite(global_position)
 	if hierba_cerca.is_valid():
 		hierba_cerca.call(global_position, radio, viento)
 

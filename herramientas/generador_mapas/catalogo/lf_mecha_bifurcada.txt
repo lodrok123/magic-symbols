@@ -1,0 +1,34 @@
+; catalogo lf_mecha_bifurcada
+; titulo 2 La mecha bifurcada
+; tipo salida
+; necesita fuego+agua+flecha
+; validacion pendiente
+; pide agua y fuego
+; activa luces.todos
+; resuelto brasero.encendido
+; prueba solucion A: golpe agua seto_d3 desde 5:5 | golpe fuego seto_t1 desde 1:4 | espera brasero encendido | max 20 | nunca barril explotado | durante 12 | abre cofre desde 8:4
+; prueba lumbre: golpe fuego seto_t1 desde 1:4 | espera seto_u1 ardiendo | max 20 | espera brasero encendido | max 20
+; prueba nada: golpe fuego seto_t1 desde 1:4 | espera barril explotado | max 30
+; prueba nada_cofre: golpe fuego seto_t1 desde 1:4 | espera barril explotado | max 30 | nunca cofre abierto | durante 4
+;  Lámina 1 de fuego del bosque (Pablo, 7/12). La mecha de `dragon_seto_cofre` partida en Y y sin dragón. Un tronco de setos secos se parte en dos
+;  ramas: la de arriba lleva el fuego a un BRASERO metido en un nicho (abre la salida); la de abajo, a un BARRIL pegado al cofre, que al reventar lo
+;  sella. El fuego corre en las dos direcciones, así que da igual dónde prendas: hay que MOJAR un seto de la rama de abajo antes de prender.
+;  El brasero está en un nicho para que no se encienda con una flecha directa (si no, la mecha sobra).
+..#T#....
+..#z#....
+.zzz.....
+...zzzz..
+.........
+.........
+; pieza brasero brasero 3 0 por_hierba=si $MODELO
+; pieza seto_u1 seto 3 1 mojable=si
+; pieza seto_t1 seto 1 2 mojable=si
+; pieza seto_t2 seto 2 2 mojable=si
+; pieza seto_t3 seto 3 2 mojable=si
+; pieza seto_d1 seto 3 3 mojable=si
+; pieza seto_d2 seto 4 3 mojable=si
+; pieza seto_d3 seto 5 3 mojable=si
+; pieza seto_d4 seto 6 3 mojable=si
+; pieza barril barril 7 3
+; pieza cofre cofre 8 3 abre_si=!barril.explotado abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
+; pieza luces contador 0 5 de=3,0 modelo=totem

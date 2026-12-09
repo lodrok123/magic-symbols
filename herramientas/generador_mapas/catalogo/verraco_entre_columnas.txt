@@ -2,7 +2,7 @@
 ; titulo El jabalí entre columnas
 ; tipo combate
 ; necesita fuego+flecha | tierra+flecha
-; validacion pendiente
+; validacion aceptado
 ; dificultad 4
 ; pide lo sólido: que el jabalí se estrelle contra una columna (o tierra y fuego a la barda)
 ; resuelto vg.todos_derrotados

@@ -1,0 +1,81 @@
+########################################
+#############gg#........#...........####
+#############ggg........g.###R####..####
+#############gg#........#.......##..####
+#.......T#gg#gg#........#.......R...####
+#........#gg#gg#........#.......##..####
+#........#gg#gg#........#.......##..####
+#........#ggggg#........#.......##..#gg#
+#........#gggggg.......T#...........ggg#
+#........#gg#####g########g##########gg#
+#........#ggggggggggg####gggggggggggggg#
+#........#ggggggggggg####gggggggggggggg#
+########g########g#gg#######gg#######gg#
+####gg#...........#gg#ggggg#gg#TRRRR#gg#
+####ggg...........#gg#ggggg#gg#RRRRR#gg#
+####gg#..#######..#gg#gg#gg#gg#RRRRR#gg#
+#ggggg#..#.....#..#gg#gg#ggggg#RRRRR#gg#
+#ggggg#..#.....#..ggg#gg#ggggg#RRRRR#gg#
+##g####..#.....#..#gg#gg#####g#RRRRR#gg#
+#....T#..###.###..#gg#gg#.....#RRRRR#gg#
+#.....#..###.###..#gg#gg#.....#RRRRR#gg#
+#.....#...........#gg#gg#.~~..#RRRRR#gg#
+#.....#...........#ggggg#.~~..#RRRRR#gg#
+#.....#T..........gggggg#.~~..gRRRRR#gg#
+###########g#############.....#######gg#
+#...........#ggggggggggg#.....#ggggg#gg#
+#...........ggggggggggggg.....#ggggg#gg#
+#...........#gg##########.....#gg####gg#
+#.....S.....#gg##########.....#gg####gg#
+#...........ggg##########....T#gg####gg#
+#...........#gg################gg####gg#
+#...........#gggggggggggggggggggggggggg#
+#T..........#gggggggggggggggggggggggggg#
+########################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-07. Nivel «ConxComb5664_C1», 40 × 34, algoritmo «salas», semilla 11.
+;  8 salas, 18 puertas, 0 enemigos, 2 cofres, 7 jarrones. Escena: escenas/PruebaConxComb5664_C1.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"salas","alto":34,"ancho":40,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":20,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"bosque","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"pruebas","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"ConxComb5664_C1","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":11,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulos_claros":"","v":2}
+; puzles 0>rv_pila_dos_rejas
+;
+; zona 1,1..38,32 cueva mezcla=0.8 rotulo=ConxComb5664_C1
+;
+; camara 25,1..35,8
+; camara 7,13..17,23
+; camara 31,13..35,23
+; camara 1,4..8,11
+; camara 16,1..23,8
+; camara 1,25..11,32
+; camara 1,19..5,23
+; camara 25,19..29,29
+;
+; pieza inicio entrada 6 28
+; pieza cats0_rj puerta 29 2 modelo=reja
+; pieza cats0_rc puerta 32 4 modelo=reja
+; pieza cats0_cofre cofre 33 4 abierto=conxcomb5664_c1.cats0.cofre da=oro:30+pocion:1
+; pieza cats0_pila pulsador 27 6 modo=agua
+; puzle cats0_abre cuando=cats0_pila.pulsado hace=cats0_rj.abrir
+; puzle cats0_abre_nicho cuando=cats0_pila.pulsado hace=cats0_rc.abrir
+; pieza puerta_tesoro puerta 30 23 modelo=llave llave=conxcomb5664_c1.tesoro.llave gasta=no abierto=conxcomb5664_c1.tesoro.puerta
+; pieza cats4_placa pulsador 19 5 modo=agua
+; pieza puerta_1 puerta 2 18
+; pieza cats1_cristal cristal 14 16 cada=0
+; pieza cats1_veta veta 13 16 celdas=11,16..13,16
+; pieza cats1_receptor receptor 10 16 elemento=fuego flag=conxcomb5664_c1.cats1.fuego
+; pieza puerta_2 puerta 8 12
+; pieza tesoro cofre 33 18 abierto=conxcomb5664_c1.tesoro.cofre da=oro:60+pocion:1
+; pieza cofre_llave cofre 19 4 abierto=conxcomb5664_c1.tesoro.llave
+; pieza jarron_s1_1 jarron 11 21 botin=oro
+; pieza jarron_s2_1 jarron 35 13 botin=oro
+; pieza jarron_s3_1 jarron 3 4 botin=oro
+; pieza jarron_s4_1 jarron 22 1 botin=oro
+; pieza jarron_s5_1 jarron 2 25 botin=oro
+; pieza jarron_s6_1 jarron 4 19 botin=pocion
+; pieza jarron_s7_1 jarron 27 19 botin=oro
+; puzle resuelve_puerta_1 cuando=cats4_placa.pulsado hace=flag.poner(conxcomb5664_c1.puerta_1.abierta)
+; puzle abre_puerta_1 cuando=flag.conxcomb5664_c1.puerta_1.abierta hace=puerta_1.abrir
+; puzle resuelve_puerta_2 cuando=cats1_receptor.activado hace=flag.poner(conxcomb5664_c1.puerta_2.abierta)
+; puzle abre_puerta_2 cuando=flag.conxcomb5664_c1.puerta_2.abierta hace=puerta_2.abrir

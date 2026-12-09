@@ -1,0 +1,46 @@
+{
+  "lote": "revision_laminas2",
+  "descripcion": "8/12: tanda 1 de las láminas nuevas de Pablo (output/conceptos_puzles_2026-12-08): agua 8, 10 y 12 y tierra 9 y 10, con plantillas nuevas lm_*; y, decisión de Pablo del 8/12, agua 5 (el puente en llamas), agua 18 (la trampa de vapor) y tierra 4 (la cuña y la compuerta). Todo `; validacion pendiente`.",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtRevisionLaminas2",
+      "base": "prueba",
+      "kit": "demo",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 4,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "mazmorra",
+        "kit": "demo",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo,posicion,rebote",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "ruinas_completas": true,
+        "ruinas_interior": true,
+        "techo_ruinas": true,
+        "titulo_nivel": "Revisión: láminas de agua y tierra, tanda 1"
+      },
+      "receta_de": "revision_laminas2",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

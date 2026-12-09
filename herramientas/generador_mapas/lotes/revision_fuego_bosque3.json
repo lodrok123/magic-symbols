@@ -1,0 +1,43 @@
+{
+  "lote": "revision_fuego_bosque3",
+  "descripcion": "8/12: láminas de puzles de fuego del bosque de Pablo, puzles 13-20 (13 = rebote_brasero_pared, 18 = buscar_farol_movil; 19 y 21 fuera). Kit «pruebas»: piden repetición, perforar, rebote, buscar y ᚱ.",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtFuegoBosque3",
+      "base": "prueba",
+      "kit": "pruebas",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 3,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "bosque",
+        "luz": "bosque",
+        "kit": "pruebas",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo,repeticion,perforar,rebote,buscar",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "titulo_nivel": "Revisión: láminas de fuego del bosque 13-20"
+      },
+      "receta_de": "revision_fuego_bosque3",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}

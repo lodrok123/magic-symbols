@@ -16,9 +16,9 @@ const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 ## Claves con coordenadas (las que traslada el generador) cuyo orden cuenta, por tipo; las demás se comparan como conjunto.
-const ORDENADAS: Dictionary = {"manantial": ["celdas"], "puente": ["celdas"], "estatuas": ["celdas"], "secuencia": ["de"], "mural": ["de"], "balsa": ["ruta"], "brasero": ["ruta"]}
-const CON_CASILLAS: Array[String] = ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces"]
-const DIRECCIONES: Array[String] = ["mira", "dir", "cae", "sentido", "a", "b", "tronco"]
+const ORDENADAS: Dictionary = {"manantial": ["celdas"], "puente": ["celdas"], "estatuas": ["celdas"], "secuencia": ["de"], "mural": ["de"], "balsa": ["ruta"], "brasero": ["ruta", "figuras", "molde"]}
+const CON_CASILLAS: Array[String] = ["celdas", "de", "sala", "en", "camino", "canal", "bloque", "rieles", "ruta", "enlaces", "figuras", "molde"]
+const DIRECCIONES: Array[String] = ["mira", "dir", "cae", "sentido", "a", "b", "tronco", "cuenco", "sombra"]
 
 var _fallos: int = 0
 var _hechas: int = 0

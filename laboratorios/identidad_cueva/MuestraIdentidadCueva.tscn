@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://laboratorios/identidad_cueva/muestra_identidad_cueva.gd" id="1_pc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+[ext_resource type="Script" path="res://presentacion/luz_portatil_cueva.gd" id="3_luz"]
+[ext_resource type="Script" path="res://escenas/cueva_terrafina_luz.gd" id="4_reglas"]
+
+[node name="MuestraIdentidadCueva" type="Node3D"]
+script = ExtResource("1_pc")
+fuego_nuevo = true
+nivel = "Cueva_Terrafina"
+piedra_calida = 1.0
+estilo = "cueva"
+paredes_cueva = "lostcave"
+zona_luz = "cueva"
+agua_fisica = true
+agua_corre = false
+radio_transparencia = 1.9
+adornos_en_claros = false
+hierba_en_matas = false
+detalle_en_bloques = false
+kit = "demo"
+camara_por_sala = false
+usar_escena = false
+indice_escena = 1
+modo_inicial = 1
+
+[node name="LuzPortatilCueva" type="OmniLight3D" parent="."]
+light_color = Color(1, 0.91, 0.72, 1)
+light_energy = 1.0
+light_specular = 0.0
+shadow_enabled = true
+omni_attenuation = 0.48
+script = ExtResource("3_luz")
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")
+
+[node name="Reglas" type="Node" parent="."]
+script = ExtResource("4_reglas")

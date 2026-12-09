@@ -14,6 +14,7 @@ agua_fisica = true
 agua_corre = false
 kit = "demo"
 camara_por_sala = true
+piedra_calida = 1.0
 metadata/generador_mapas = true
 
 [node name="LuzPortatilCueva" type="OmniLight3D" parent="."]

@@ -108,13 +108,13 @@ func _no_aplica() -> void:
 	var mixto: Hechizo = _h("fire", {"linea_z": 1, "linea_x": 2})
 	_ok(not mixto.muro_geo and mixto.haz, "fuego + ᛁz + 2 ᛁx (más verticales): sigue siendo haz")
 	var fl: Hechizo = _h("fire", {"linea_z": 1, "flecha": 1})
-	_ok(not fl.muro_geo and fl.viaja, "fuego + ᛁz + flecha: no es muro_geo")
+	_ok(fl.muro_geo and fl.viaja and fl.volumen_viaja and not fl.proyectil, "fuego + ᛁz + flecha: SÍ es muro_geo y viaja (8/12: el muro que avanza; ver prueba_muro_viaja)")
 	var sin_nada: Hechizo = _h("fire", {})
 	_ok(not sin_nada.muro_geo, "fuego sin glifos: no es muro_geo")
 	var alta: Hechizo = _h("fire", {"altura": 2})
 	_ok(not alta.muro_geo, "fuego + ᛏᛏ sin raya: no es muro_geo")
 	var casos: Array = [["earth", {"linea_x": 2}], ["earth", {"barrera": 1, "linea_x": 2}], ["earth", {"barrera": 1}], ["earth", {}], ["ice", {"linea_z": 1}], ["ice", {"linea_z": 2, "altura": 2}], ["fire", {"barrera": 1, "linea_z": 1}], ["water", {"barrera": 1, "linea_z": 2, "altura": 3}],
-		["fire", {"barrera": 1, "linea_z": 2, "altura": 3}], ["fire", {"linea_x": 2}], ["fire", {"linea_z": 1, "flecha": 1}]]
+		["fire", {"barrera": 1, "linea_z": 2, "altura": 3}], ["fire", {"linea_x": 2}], ["fire", {"linea_x": 1, "flecha": 1}]]       # 8/12: ᛁz + flecha ya NO es «igual con el interruptor apagado»: es el muro que avanza
 	var encendido: Array = []
 	for c in casos:
 		encendido.append(_foto(_h(String(c[0]), c[1] as Dictionary)))
@@ -165,7 +165,9 @@ func _tierra() -> void:
 	# la horizontal sigue siendo el haz de púas; mixto con más verticales, muro; con flecha, no
 	var h: Hechizo = _h("earth", {"linea_x": 2})
 	_ok(h.haz and not h.muro_geo and h.solidez <= 0.0 and h.figura() == "haz", "tierra + ᛁx: sigue siendo el haz de púas")
-	_ok(not _h("earth", {"linea_z": 1, "flecha": 1}).muro_geo, "tierra + ᛁz + flecha: no es muro")
+	var tv: Hechizo = _h("earth", {"linea_z": 1, "flecha": 1})
+	_ok(tv.muro_geo and tv.volumen_viaja and not tv.en_punto and tv.solidez > 0.0, "tierra + ᛁz + flecha: SÍ es muro (8/12) y viaja, sólido y delante")
+	_ok(not _h("earth", {"suelo": 1, "linea_z": 1, "flecha": 1}).muro_geo, "tierra + suelo + ᛁz + flecha: no es muro (el suelo manda)")
 	_ok(not _h("earth", {"barrera": 1, "linea_z": 1}).muro_geo, "tierra + barrera + ᛁz: manda la barrera")
 	_ok(_h("earth", {"barrera": 1, "linea_x": 2}).es_plataforma_tierra(), "tierra + barrera + ᛁ: sigue siendo el puente")
 	# con posición nace donde apuntas y sigue siendo muro

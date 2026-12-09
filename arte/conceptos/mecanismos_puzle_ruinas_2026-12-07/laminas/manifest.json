@@ -1,0 +1,50 @@
+{
+  "fecha": "2026-12-07",
+  "tipo": "Láminas de referencias 2D para Meshy",
+  "composicion": "3 + 3 + 3 + 1",
+  "metodo": "image_gen integrado; composición de las referencias existentes",
+  "laminas": [
+    {
+      "id": "lamina_01_receptor_flotador",
+      "ids": [
+        "embudo_agua_ruinas",
+        "columna_flotador_ruinas",
+        "flotador_cremallera"
+      ],
+      "imagen": "lamina_01_receptor_flotador.png",
+      "origen": "C:\\Users\\pablo\\.codex\\generated_images\\01a24e4a-53e2-7791-a4c3-b90a682ac2bd\\exec-5c2f8bbb-6792-4cf3-9dd6-2a86f631a4ab.png",
+      "prompt_usado": "Use case: background-extraction. Edit this three-object contact sheet. Keep ALL THREE objects EXACTLY as they are: same placement, scale, shape, geometry, paint, palette, materials and details. Remove ONLY the broad white/grey glow and residual soft backdrop around and between the objects. Make EVERYTHING outside the hard silhouette of the three objects fully transparent alpha 0, including the gaps. Do not retain any white halo, light cloud, shadow or vignette outside their silhouettes. Preserve all object pixels and empty openings. Do not move, regenerate or redesign any objects. No words, symbols, labels or borders."
+    },
+    {
+      "id": "lamina_02_surcos",
+      "ids": [
+        "surco_ruinas_recto",
+        "surco_ruinas_codo",
+        "surco_ruinas_t"
+      ],
+      "imagen": "lamina_02_surcos.png",
+      "origen": "C:\\Users\\pablo\\.codex\\generated_images\\01a24e4a-53e2-7791-a4c3-b90a682ac2bd\\exec-83f2e1f0-6874-4386-abf5-eb3613e01c0d.png",
+      "prompt_usado": "Use case: compositing. Combine the THREE supplied approved asset cutouts into ONE clean horizontal production reference sheet. These three input images are EDIT TARGETS, not loose style inspirations. Preserve each object's exact geometry, proportions, internal openings, color, surface painting, orientation and all details. Only lay them out side by side, with generous clear gaps and margins. From left to right use input image 1, image 2, image 3. Exactly THREE separate objects, each fully visible and large enough to inspect, never touching or overlapping. Independent presentation size to make each object readable; this is not physical shared scale. Landscape canvas, three equally sized columns. Preserve the true transparent background of the inputs; outside the silhouettes must stay transparent. No new props, no scene, no ground, no pedestal beyond what is already part of each object. No titles, captions, labels, symbols, divider lines or borders. Do not redesign, simplify, fuse or connect any objects. Objects: surco_ruinas_recto, surco_ruinas_codo, surco_ruinas_t."
+    },
+    {
+      "id": "lamina_03_puente_cerrojo_boca",
+      "ids": [
+        "surco_ruinas_puente",
+        "cerrojo_marco_ruinas",
+        "boca_fuego_bronce"
+      ],
+      "imagen": "lamina_03_puente_cerrojo_boca.png",
+      "origen": "C:\\Users\\pablo\\.codex\\generated_images\\01a24e4a-53e2-7791-a4c3-b90a682ac2bd\\exec-458be2cf-5b94-4cbd-b635-46cd2ef20b91.png",
+      "prompt_usado": "Use case: compositing. Combine the THREE supplied approved asset cutouts into ONE clean horizontal production reference sheet. These three input images are EDIT TARGETS, not loose style inspirations. Preserve each object's exact geometry, proportions, internal openings, color, surface painting, orientation and all details. Only lay them out side by side, with generous clear gaps and margins. From left to right use input image 1, image 2, image 3. Exactly THREE separate objects, each fully visible and large enough to inspect, never touching or overlapping. Independent presentation size to make each object readable; this is not physical shared scale. Landscape canvas, three equally sized columns. Preserve the true transparent background of the inputs; outside the silhouettes must stay transparent. No new props, no scene, no ground, no pedestal beyond what is already part of each object. No titles, captions, labels, symbols, divider lines or borders. Do not redesign, simplify, fuse or connect any objects. Objects: surco_ruinas_puente, cerrojo_marco_ruinas, boca_fuego_bronce."
+    },
+    {
+      "id": "lamina_04_polea",
+      "ids": [
+        "polea_marco"
+      ],
+      "imagen": "lamina_04_polea.png",
+      "origen": "C:\\Users\\pablo\\.codex\\generated_images\\01a24e4a-53e2-7791-a4c3-b90a682ac2bd\\exec-b7917318-3ff6-4b30-9060-ebcc5ac1d7de.png",
+      "prompt_usado": "Use case: compositing. One horizontal production reference sheet containing ONLY the exact approved iron pulley in the supplied edit target. Preserve its exact geometry, bracket, wheel, axle, texture, color and orientation. Place this single object centered on a wide landscape canvas, fully visible, generously padded, about 80 percent of canvas height. No duplication, no additional views, no other objects. True transparent background outside its hard silhouette. Remove any glow, halo, fog, atmospheric haze or shadow outside the object. No titles, captions, text, borders, ground or background."
+    }
+  ]
+}

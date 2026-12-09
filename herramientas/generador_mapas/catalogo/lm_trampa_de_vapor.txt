@@ -1,0 +1,28 @@
+; catalogo lm_trampa_de_vapor
+; titulo La trampa de vapor
+; tipo paso
+; necesita agua+suelo
+; bioma ruinas
+; validacion pendiente
+; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_agua_16-18.png): agua 18. Un goblin que NACE ARDIENDO guarda el cofre que abre la reja. La jugadora se esconde en un nicho de la pared, planta agua + suelo (con posición) en la boca del nicho y el goblin, al ir a por ella, pisa la trampa: el agua lo apaga, el vapor lo ciega unos segundos y se puede pasar a por el cofre (o vencerlo). La trampa solo salta con un enemigo; sin ella el goblin sigue ardiendo. (decisión 8/12)
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: vida 9999 | cruza 9:4 a 9:4 | golpe agua 10:4 con suelo desde 9:4 | espera trampa 9:4 armada | max 2 | cruza 9:4 a 10:4 | espera goblin apagado | max 30 | espera goblin ciego | max 3 | abre cofre desde 7:1 | espera rj abierta | max 8
+; prueba nada: vida 9999 | cruza 9:4 a 10:4 | reposo 10 | nunca goblin apagado | durante 6
+; prueba nada_jugadora: vida 9999 | cruza 9:4 a 9:4 | golpe agua 10:4 con suelo desde 9:4 | derrota todos | cruza 9:4 a 7:4 | cruza 7:4 a 10:4 | cruza 10:4 a 7:4 | espera trampa 9:4 armada | max 2
+#####R######
+##.......###
+##.......###
+##.......###
+##.........#
+##.......###
+##.......###
+............
+; pieza rj puerta 5 0 modelo=reja
+; pieza goblin goblin 7 3 ardiendo=si
+; pieza cofre cofre 8 1 abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
+; puzle abre cuando=cofre.abierto hace=rj.abrir

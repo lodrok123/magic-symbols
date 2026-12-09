@@ -80,7 +80,7 @@ static var CATALOGO: Dictionary = {
 	"chispa":   {"f": ["chispa.wav"],   "db": -12.0, "tono": 0.14},
 	"derrumbe": {"f": ["derrumbe.wav"], "f_sn": ["sn_derrumbe_0.ogg"], "db": -7.0,  "tono": 0.10},
 	"rodar":    {"f": ["rodar.wav"],    "db": -8.0,  "tono": 0.08},
-	"arco":     {"f": ["arco.wav"],     "db": -9.0,  "tono": 0.08},
+	"arco":     {"f": ["arco.wav"],     "db": -5.0,  "tono": 0.08},   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	"pira":     {"f": ["pira.wav"],     "db": -6.0,  "tono": 0.0},
 	"dano":     {"f": ["dano.wav"], "f_sn": ["sn_dano_0.ogg"],     "db": -7.0,  "tono": 0.10},
 	"muerte":   {"validado": true, "f": ["muerte.wav"], "f_sn": ["sn_muerte_sobria.wav"], "db": -8.0, "tono": 0.0},   # 25/11: caso 42, opción B aprobada; pantalla de muerte por play_ui
@@ -248,7 +248,7 @@ static var CATALOGO: Dictionary = {
 	"explosion_barril": {"f": ["explosion.wav"], "f_sn": ["sn_explosion_barril_0.ogg", "sn_explosion_barril_1.ogg"], "db": -5.0, "tono": 0.06},   # 13/11 (Pablo): el barril revienta con petardazo (Barril3D._explotar)
 	"salto":        {"validado": true, "f": ["voltereta.wav"],   "f_sn": ["sn_salto_0.ogg"],     "db": -20.0, "tono": 0.10},      # 30/11: caso 79 aprobado
 	"aterrizar":    {"validado": true, "f": ["golpe_sordo.wav"], "f_sn": ["sn_aterrizar_0.ogg"], "db": -16.0, "tono": 0.10},      # 30/11: caso 80 aprobado
-	"flecha_clava": {"validado": true, "f": ["kenney_clavar_0.ogg", "kenney_clavar_1.ogg"], "f_sn": ["sn_flecha_clava_0.ogg"], "db": -10.0, "tono": 0.10},   # 30/11: caso 82, variante 1
+	"flecha_clava": {"validado": true, "f": ["kenney_clavar_0.ogg", "kenney_clavar_1.ogg"], "f_sn": ["sn_flecha_clava_0.ogg"], "db": -6.0, "tono": 0.10},   # 30/11: caso 82, variante 1   # 7/12 (Pablo, láminas de escucha): +4 dB, con los avisos
 	"trueno":       {"f_lc": ["lc_trueno_0.ogg", "lc_trueno_1.ogg", "lc_trueno_2.ogg"], "f": ["oga_relampago_0.wav"], "f_sn": ["sn_trueno_0.ogg"], "db": -8.0, "tono": 0.06},      # EstadoZona3D.caer_rayo (tormenta)
 	"sintetizar":   {"f": ["pocion.wav"], "f_sn": ["sn_sintetizar_0.ogg"], "db": -10.0, "tono": 0.0},            # SintesisUI._sintetizar (play_ui)
 	"tinta_sube":   {"f": ["logro_fanfarria.wav"], "db": -8.0, "tono": 0.0},   # Tinta._ganar: sube la tinta máxima (play_ui). Sin grabación propia: la fanfarria sintetizada

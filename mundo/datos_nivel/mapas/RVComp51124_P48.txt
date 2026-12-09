@@ -1,0 +1,67 @@
+########################################
+########################################
+########################################
+########################################
+########################################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+##################g#####################
+##################..####################
+##################..####################
+##################..####################
+##################..####################
+######....########..####################
+######....########..####################
+######....########..####################
+######....########g#####################
+######....###.............##############
+######....###.............##############
+######....###.............##############
+####........g.............##############
+#############.............##############
+#############......S......##############
+#############.............##############
+#############.............##############
+#############.............##############
+#############.............##############
+#############............T##############
+########################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-08. Nivel «RVComp51124_P48», 40 × 34, algoritmo «pagina», semilla 1.
+;  4 salas, 3 puertas, 0 enemigos, 0 cofres, 1 jarrones. Escena: escenas/PruebaRVComp51124_P48.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":0,"agua":8,"algoritmo":"pagina","alto":34,"ancho":40,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":0,"densidad_salas":1.0,"enemigos":0.0,"estilo":"ruinas","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":14,"lado_min":11,"lados_salida":"","llave":0,"luz":"ruinas","metodo":"fractal","n_salas":4,"nombre":"RVComp51124_P48","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":false,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":1,"silueta":60,"simetria":0,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":0,"titulos_claros":""}
+; puzles 1>rv15_roca_tapa_chorro
+;
+; zona 1,1..38,32 ruinas mezcla=0.8 rotulo=RVComp51124_P48
+;
+; camara 13,22..25,32
+; camara 4,18..11,25
+; camara 18,14..19,20
+; camara 18,5..19,12
+;
+; techo de sombra con boquetes y bruma (3/12, `techo_ruinas`): ver `_techos_del_mapa` en presentacion/prueba_test2.gd
+; techo 0 0 39 33
+; boquete 24.7 26.0 1.02
+; boquete 14.8 23.0 0.65
+; boquete 16.1 28.7 0.82
+; boquete 12.9 30.7 0.97
+; boquete 18.8 16.0 0.51
+; boquete 25.2 22.0 0.80
+; boquete 18.8 10.1 0.92
+; boquete 9.2 18.0 0.63
+; boquete 20.9 28.2 0.84
+;
+; pieza inicio entrada 19 27
+; pieza cat1_dragon trampa_dragon 5 21 mira=e ciclo=90,1 alcance=5
+; pieza cat1_roca roca_empujable 7 23 tam=pequena
+; pieza cat1_cofre cofre 8 18 abierto=rvcomp51124_p48.cat1.cofre da=oro:40+pocion:1
+; pieza jarron_1 jarron 25 22 botin=oro

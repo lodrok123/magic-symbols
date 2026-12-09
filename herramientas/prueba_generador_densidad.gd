@@ -11,10 +11,14 @@ extends SceneTree
 ## 3 · Vigía y cerrojo: toda sala con vigía tiene algo que el vigía cuenta; una sala con jabalí o Compaña no se cierra. Otra tirada de una sala solo cambia sus enemigos.
 ## 4 · A MANO, cada tipo de la pestaña «Enemigos» (ORDEN_ENEMIGOS) se pone y sale en el texto con su pieza y claves válidas según `Puzle3D.CLAVES` (escenas/puzle.gd),
 ##     con su icono en la interfaz; la Coca sin agua honda no se pone y lo dice.
+## 5 · SALAS MIXTAS (7/12, `guardia_puzles`): de serie 0 (no está en `parametros_defecto()`; los mapas que ya existen salen igual) y 0,7 en un mapa nuevo; una sala de puzle guardada lleva 1-2 enemigos
+##     cuerpo a cuerpo a 2 casillas o más de toda pieza de la plantilla, de las puertas y del agua, sin vigía ni cerrojo; los enemigos de las demás salas no cambian; `; mixta si|no|auto` se lee
+##     y se valida; las plantillas con barril, trampa, cuerda… se excluyen y los pulsadores no.
 ## Los mapas que ya existen salen idénticos: eso lo vigila herramientas/prueba_generador_regresion.gd (no se repite aquí).
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
+const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const ALGORITMOS: Array[String] = ["salas", "cueva", "pagina", "bosque", "recorrido"]
 const ESTILOS: Array[String] = ["cueva", "bosque", "pantano", "ruinas"]
 const SEMILLAS: Array[int] = [11, 23]
@@ -39,6 +43,7 @@ func _initialize() -> void:
 	_densidad_y_bioma()
 	_raros()
 	_cerrojos_y_tiradas()
+	_mixtas()
 	_a_mano()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
@@ -58,6 +63,13 @@ func _ok(cond: bool, que: String, detalle: String = "") -> void:
 func _par(alg: String, estilo: String, semilla: int, extra: Dictionary = {}) -> Dictionary:
 	var par: Dictionary = Generador.parametros_defecto()
 	par.merge(Generador.extras_mapa_nuevo(), true)
+	# 7/12: este banco mide recolectables, fuentes y mezcla de enemigos con la densidad de siempre; el tamaño y los puzles de un nivel nuevo (DENSIDAD_MAPA_NUEVO) se vigilan en `_serie`.
+	for k in Generador.DENSIDAD_MAPA_NUEVO:
+		var serie: Dictionary = Generador.parametros_defecto()
+		if serie.has(k):
+			par[k] = serie[k]
+		else:
+			par.erase(k)
 	par.merge({"algoritmo": alg, "estilo": estilo, "semilla": semilla, "nombre": "ZzDensidad", "luz": estilo if Exportador.LUCES.has(estilo) else "cueva"}, true)
 	if alg == "recorrido":
 		par.merge({"receta": RECETA.duplicate(true), "ancho": 0, "alto": 0, "tamano_auto": true}, true)
@@ -91,8 +103,12 @@ func _tierra(m: Dictionary, c: Vector2i) -> bool:
 func _serie() -> void:
 	var ex: Dictionary = Generador.extras_mapa_nuevo()
 	var defecto: Dictionary = Generador.parametros_defecto()
-	var dentro: Array = ex.keys().filter(func(k) -> bool: return defecto.has(k))
+	# 7/12: salvo las de DENSIDAD_MAPA_NUEVO (tamaño y contenido de serie de un nivel nuevo), que sí están en `parametros_defecto()` con su valor de siempre: solo las pisa la herramienta.
+	var dens: Dictionary = Generador.DENSIDAD_MAPA_NUEVO
+	var dentro: Array = ex.keys().filter(func(k) -> bool: return defecto.has(k) and not dens.has(k))
 	_ok(dentro.is_empty(), "1 ninguna clave de un mapa nuevo está en `parametros_defecto()` (los mapas que ya existen no cambian)", str(dentro))
+	var pisa_mal: Array = dens.keys().filter(func(k) -> bool: return not ex.has(k) or ex[k] != dens[k])
+	_ok(pisa_mal.is_empty() and defecto["puzles"] == 0 and is_equal_approx(float(defecto["enemigos"]), 1.0) and int(defecto["ancho"]) == 40, "1 la densidad de un mapa nuevo (DENSIDAD_MAPA_NUEVO) la pone `extras_mapa_nuevo` y los de serie no cambian", str(pisa_mal))
 	_ok(int(ex["v"]) == 2 and float(ex["recolectables"]) > 0.0 and float(ex["fuentes_reactivas"]) > 0.0 and bool(ex["jarrones_zona"]) and bool(ex["cofres_variados"]) and bool(ex["enemigos_bioma"]),
 		"1 un mapa nuevo lleva v 2 y los cinco encendidos: %s" % str(ex))
 	var ui: Script = load("res://herramientas/generador_mapas/generador_mapas_ui.gd")
@@ -101,7 +117,7 @@ func _serie() -> void:
 	for campo in avanzados:
 		if (campo as Dictionary).has("k"):
 			con_control[String(campo["k"])] = String((campo as Dictionary).get("a", ""))
-	var sin: Array = ex.keys().filter(func(k) -> bool: return k != "v" and (not con_control.has(k) or String(con_control[k]) == ""))
+	var sin: Array = ex.keys().filter(func(k) -> bool: return k != "v" and not defecto.has(k) and (not con_control.has(k) or String(con_control[k]) == ""))
 	_ok(sin.is_empty(), "1 los cinco se ven y se apagan en «Avanzado», con su ayuda", str(sin))
 	var fuente: String = FileAccess.get_file_as_string("res://herramientas/generador_mapas/generador_mapas_ui.gd")
 	_ok(fuente.contains("_par.merge(Generador.extras_mapa_nuevo(), true)"), "1 la herramienta los mete al crear un mapa nuevo (`_ready`)")
@@ -366,6 +382,82 @@ func _enemigos_fuera(m: Dictionary, r: Rect2i) -> Array:
 
 func _enemigos_dentro(m: Dictionary, r: Rect2i) -> Array:
 	return _enemigos_en(m, r, true)
+
+
+# 5 · Salas mixtas --------------------------------------------------------------------------------------------------------
+
+func _par_nuevo(alg: String, estilo: String, semilla: int, extra: Dictionary = {}) -> Dictionary:
+	var par: Dictionary = Generador.parametros_defecto()
+	par.merge(Generador.extras_mapa_nuevo(), true)
+	par.merge({"algoritmo": alg, "estilo": estilo, "semilla": semilla, "nombre": "ZzMixta", "luz": estilo if Exportador.LUCES.has(estilo) else "cueva"}, true)
+	par.merge(extra, true)
+	return par
+
+
+func _mixtas() -> void:
+	var defecto: Dictionary = Generador.parametros_defecto()
+	_ok(not defecto.has("guardia_puzles") and is_equal_approx(float(Generador.DENSIDAD_MAPA_NUEVO["guardia_puzles"]), 0.7) and int(Generador.DENSIDAD_MAPA_NUEVO["puzles_combate"]) == 3,
+		"5 `guardia_puzles` no está en los de serie y un mapa nuevo la trae a 0,7 (con 3 salas de combate de plantilla)")
+	# Lectura y validación de `; mixta`
+	_ok(String(Catalogo.leer_texto("; mixta no\n#", "x")["mixta"]) == "no" and String(Catalogo.leer_texto("; mixta si\n#", "x")["mixta"]) == "si" and String(Catalogo.leer_texto("#", "x")["mixta"]) == "auto"
+		and String(Catalogo.leer_texto("; mixta quizas\n#", "x")["mixta"]) == "auto", "5 `; mixta` se lee (si, no; sin la línea, auto)")
+	var hall: Array = Catalogo.analizar_texto("; catalogo x\n; mixta quizas\n#.#\n")["hallazgos"]
+	_ok(hall.any(func(h: Dictionary) -> bool: return String(h["texto"]).contains("mixta")), "5 `; mixta quizas` es un error del analizador", str(hall))
+	# Qué plantillas se excluyen
+	var g: RefCounted = Generador.new()
+	var con: Callable = func(lineas: Array) -> bool: return g._plantilla_sin_guardia({"id": "t", "lineas": lineas, "lineas_cueva": []})
+	_ok(con.call(["; pieza b barril 1 1"]) and con.call(["; pieza t trampa_dragon 1 1"]) and con.call(["; pieza v vagoneta 1 1"]) and con.call(["; pieza c cuerda 1 1"])
+		and con.call(["; pieza j tinaja_fragil 1 1"]) and con.call(["; pieza m mecanismo 1 1 tipo=prensa"]) and con.call(["; pieza br brasero 1 1 dura=3"]) and con.call(["; pieza f fuga compuerta 1 1"]),
+		"5 se excluyen las plantillas con barril, trampa, vagoneta, cuerda, tinaja frágil, mecanismo o tiempo")
+	_ok(not con.call(["; pieza p pulsador 1 1 modo=presencia", "; pieza c cofre 2 2", "; pieza r roca_empujable 3 3"]), "5 un pulsador no excluye (ningún enemigo pisa una placa)")
+	# Mapas nuevos: reglas de la guardia
+	var guardadas: int = 0
+	var sin_guardia_ok: bool = true
+	for alg in ["salas", "cueva", "bosque", "pagina"]:
+		var estilo: String = "ruinas" if alg == "salas" or alg == "pagina" else alg
+		for sem in [11, 23, 37, 51]:
+			var par: Dictionary = _par_nuevo(alg, estilo, sem)
+			var m: Dictionary = _gen(par)
+			var m0: Dictionary = _gen(par.merged({"guardia_puzles": 0.0}, true))
+			var sin_clave: Dictionary = par.duplicate(true)
+			sin_clave.erase("guardia_puzles")
+			sin_guardia_ok = sin_guardia_ok and "\n".join(_gen(sin_clave)["lineas"]) == "\n".join(m0["lineas"]) and (_gen(sin_clave)["filas"] as PackedStringArray) == (m0["filas"] as PackedStringArray)
+			var txt: String = "\n".join(m["lineas"])
+			for sala in m["salas"]:
+				if not bool((sala as Dictionary).get("mixta", false)):
+					continue
+				guardadas += 1
+				var r: Rect2i = sala["rect"]
+				var sid: int = int(sala["id"])
+				var etq: String = "5 %s s%d sala %d" % [alg, sem, sid]
+				var enem: Array = []
+				for o in m["objetos"]:
+					if Generador.TIPOS_ENEMIGO.has(String(o["tipo"])) and r.has_point(o["c"]):
+						enem.append(o)
+				_ok(enem.size() >= 1 and enem.size() <= 2, "%s guardada: 1-2 enemigos (%d)" % [etq, enem.size()])
+				_ok(enem.all(func(o: Dictionary) -> bool: return String(o["tipo"]) != "arquero" and String(o["tipo"]) != "chaman" and String(o["tipo"]) != "golem"), "%s: sin arqueros ni enemigos de otro tipo que los de la guardia" % etq)
+				_ok(not txt.contains("pieza vigia_%d " % sid) and not txt.contains("pieza cerrojo_%d " % sid), "%s: sin vigía ni cerrojo (el puzle no se abre matándolos)" % etq)
+				# a 2 casillas o más de toda pieza de la plantilla (lo que nombran sus líneas) y del agua, y no en el borde de una puerta
+				var cerca: bool = false
+				var en_agua: bool = false
+				for o in enem:
+					var c: Vector2i = o["c"]
+					en_agua = en_agua or (m["filas"] as PackedStringArray)[c.y][c.x] == "~"
+					for l in m["lineas"]:
+						if not String(l).contains("cats%d_" % sid) and not String(l).contains("cats%db_" % sid):
+							continue
+						var pz: Dictionary = _pieza(String(l))
+						if not pz.is_empty() and maxi(absi(pz["c"].x - c.x), absi(pz["c"].y - c.y)) < 2:
+							cerca = true
+				_ok(not cerca and not en_agua, "%s: los guardias a 2 casillas o más de las piezas, y no en el agua" % etq)
+			# los enemigos de las demás salas no cambian con la guardia
+			for sala in m["salas"]:
+				if bool((sala as Dictionary).get("mixta", false)):
+					continue
+				var rr: Rect2i = sala["rect"]
+				sin_guardia_ok = sin_guardia_ok and _enemigos_dentro(m, rr) == _enemigos_dentro(m0, rr)
+	_ok(sin_guardia_ok, "5 sin `guardia_puzles` (o a 0) el mapa sale idéntico, y con ella solo cambian las salas guardadas")
+	_ok(guardadas >= 8, "5 en 16 mapas nuevos hay salas de puzle guardadas (%d)" % guardadas)
 
 
 # 4 · A mano -----------------------------------------------------------------------------------------------------------------

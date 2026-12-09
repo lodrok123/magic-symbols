@@ -2,7 +2,8 @@
 ; titulo Puente plegado: agua o fuego
 ; tipo paso
 ; necesita agua+flecha | fuego+flecha
-; validacion pendiente
+; validacion aceptado
+; nota_playtest Lo importante aqui es la ejecución de los assets aceptado el concepto.
 ; resuelto puente.tendido
 ; pide agua o fuego
 ; estira x

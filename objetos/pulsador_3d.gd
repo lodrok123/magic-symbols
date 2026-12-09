@@ -37,8 +37,10 @@ var modelo: String = ""                    ## 23/10: «cueva» = la placa de pie
 var pista: Array = []                      ## 26/11 (playtest de la balanza: Pablo lanzó la plataforma de tierra, que nace bajo los pies): el hechizo que pide la placa,
                                            ## en sellos y glifos («tierra», «barrera»); se escribe encima, «TIERRA + BARRERA», en el color del primer sello
 var peso_min: int = 0                      ## 5/11: > 0 = placa de PESO (solo modo presencia): se pisa con esa suma de `peso_valor` de lo que haya encima (grupo `peso`), no con la jugadora
+var solo_pisada: bool = false              ## 8/12 (`pisada=si`, lámina de tierra 4 «la cuña y la compuerta»): la placa solo siente a quien la PISA (la jugadora o los `cuerpos`): la tierra (escalón, tramo, bloque) y lo que pesa
+                                           ## ya no la pulsan. Sin esto, dejar un escalón en la placa mantendría abierta una reja que solo debe abrirse mientras alguien está de pie en ella
 var _avisado_ligero: bool = false
-var activo: bool = false                   ## pulsado y aún sin rearmar (o pisado)
+var activo: bool = false                  ## pulsado y aún sin rearmar (o pisado)
 var veces: int = 0                         ## cuántas veces se ha disparado (para las pruebas)
 var _t_rearme: float = 0.0
 var _t_lectura: float = 0.0
@@ -726,11 +728,11 @@ func _alguien_encima() -> bool:
 		if is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 			return true
 	# 27/10: lo que PESA (el bloque de tierra de un hechizo, grupo «peso») también la pisa: la barrera de tierra puesta a distancia sujeta una placa.
-	if is_inside_tree():
+	if is_inside_tree() and not solo_pisada:
 		for n in get_tree().get_nodes_in_group("peso"):
 			if n is Node3D and is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 				return true
-	if _tierra_de_hechizo():
+	if not solo_pisada and _tierra_de_hechizo():
 		return true                       # 6/12: cualquier tierra en la casilla la pisa (ver `peso_en_casilla`)
 	for grupo in ["spellcaster", "player"]:
 		var lanz: Node = get_tree().get_first_node_in_group(grupo)
