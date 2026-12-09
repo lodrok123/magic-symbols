@@ -332,6 +332,14 @@ func _initialize() -> void:
 		libro.poner_apertura(1.0)
 		ok(libro.pagina != null and is_equal_approx(libro.apertura, 1.0), "libro articulado nivel %d" % nivel)
 		libro.free()
+		# 9/12: el de la ceremonia es el grimorio del cinto partido (GrimorioArticulado3D): sus dos mitades con la página y la runa en la derecha.
+		var grim := GrimorioArticulado3D.new()
+		root.add_child(grim)
+		grim.preparar(nivel)
+		grim.poner_apertura(1.0)
+		var mallas: int = grim.find_children("*", "MeshInstance3D", true, false).size()
+		ok(grim.pagina != null and grim.pagina.get_parent() == grim.derecha and mallas == 4 and grim.nivel_libro == nivel, "grimorio articulado nivel %d (%d mallas)" % [nivel, mallas])
+		grim.free()
 	# Libro del personaje: entrada desde cinto y desde mano, sin perder su estado.
 	var pj := Pj3D.new()
 	root.add_child(pj)

@@ -367,7 +367,7 @@ func _crear_visuales() -> void:
 	_nombre.global_position = _alto + Vector3.UP * 0.55
 	_nombre.visible = false
 	if not glifo.is_empty():
-		_libro = LibroCeremonia3D.new()
+		_libro = GrimorioArticulado3D.new()                # 9/12: el grimorio del cinto, que se abre (antes, el libro de cajas)
 		_visuales.add_child(_libro)
 		_libro.preparar(nivel_libro if nivel_libro > 0 else Equipo3D.nivel_grimorio)
 		var base: Vector3 = _mid_final if _jugador != null else (_pj.global_position if _pj != null else cofre.global_position + Vector3(0, 0, 1.0))
