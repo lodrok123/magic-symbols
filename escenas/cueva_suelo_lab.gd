@@ -714,7 +714,8 @@ func _crear_orilla_piedras() -> void:
 const LAJA_GRANDE: Array = [["lost_flatstone_a", -0.85], ["lost_stair_d", -0.2]]     ## [pieza, hundir] (asoman ~0,25-0,3 u)
 const LAJA_PEQUENA: Array = [["laja_piedra", 0.04], ["cuenco_piedra", 0.0]]
 ## Grupos puestos a mano (dentro de las vistas de la lámina: la charca y la galería) y tope de grupos en todo el mapa («unas pocas»).
-const LAJAS_FIJAS: Array = [Vector2i(30, 22), Vector2i(23, 16)]
+## 9/12: `var` (no const) para que otra escena las dé para su mapa (cueva_terrafina_luz.gd → `lab_config`).
+var LAJAS_FIJAS: Array = [Vector2i(30, 22), Vector2i(23, 16)]
 const LAJAS_GRUPOS: int = 8
 func _crear_lajas_pared() -> void:
 	var rng := RandomNumberGenerator.new()
@@ -911,7 +912,7 @@ func _crear_pie_frag() -> void:
 
 
 ## 54 · tres zonas húmedas CONCRETAS, con causa: [centro (casillas), semiejes (casillas), giro (grados), plantas que nacen dentro].
-const ZONAS_HUMEDAS: Array = [
+var ZONAS_HUMEDAS: Array = [
 	[Vector2(30.2, 23.0), Vector2(0.9, 1.9), 0.0, ["lost_fern_a", "helechos_cueva", "lost_wallgrassclump_a", "lost_wallgrassclump_c", "lost_smallmushrooms_a"]],   # rincón de la charca, contra el muro
 	[Vector2(24.6, 24.2), Vector2(2.3, 0.8), 0.0, ["lost_wallgrassclump_b", "lost_roundleaf_cluster", "lost_smallmushrooms_b", "lost_groundmushrooms_a"]],          # junto a la orilla
 	[Vector2(19.8, 12.7), Vector2(1.8, 0.75), 25.0, ["lost_fern_a", "shd_fern_01", "lost_smallmushrooms_c", "lost_wallgrassclump_a"]],                          # grieta junto al pozo de la galería
@@ -1034,8 +1035,8 @@ func _crear_piedras_tumbadas() -> void:
 
 
 ## 57 / 58 · UN tramo corto del canto, en la charca (la vista de cerca): el borde entre la casilla de suelo (27, 21) y el agua de (26, 21).
-const TRAMO_SUELO: Vector2i = Vector2i(27, 21)
-const TRAMO_HACIA: Vector2i = Vector2i(-1, 0)         ## hacia el agua
+var TRAMO_SUELO: Vector2i = Vector2i(27, 21)
+var TRAMO_HACIA: Vector2i = Vector2i(-1, 0)         ## hacia el agua
 const ESCALON_HONDO: Vector2 = Vector2(0.2, 0.45)    ## u bajo la superficie del agua de la repisa y del segundo escalón
 
 

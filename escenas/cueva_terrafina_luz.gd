@@ -62,7 +62,8 @@ const LUCES: Array = [
 const LUZ_INICIAL: int = 0
 
 ## Salas para saltar con Ctrl+número y para las capturas: [nombre, casilla donde se pone a la jugadora].
-const SITIOS: Array = [
+## 9/12: `var` para que otra escena dé sus propias salas.
+var SITIOS: Array = [
 	["boca_sur", Vector2i(24, 34)],
 	["galeria_raices", Vector2i(20, 14)],
 	["charca_cristales", Vector2i(28, 21)],
@@ -76,6 +77,11 @@ var _m: Node3D = null
 var _actual: int = -1
 var atrezo: Array = []            ## [nodo, id, casilla] de cada pieza de `; atrezo` (el laboratorio de suelo las esconde, entierra…)
 var lab: Node = null              ## laboratorio de suelo (escenas/cueva_suelo_lab.gd)
+## 9/12 (escena completa sobre el nivel rehecho): el vestido (`; atrezo`, `; antorcha`, `; techo`) puede ir en un archivo aparte, para no
+## tocar el mapa real (lo reescribe el generador). Vacío = se lee del mapa del nivel, como siempre.
+@export_file("*.txt") var mapa_vestido: String = ""
+## Valores que se le pasan al laboratorio de suelo antes de prepararlo (LAJAS_FIJAS, TRAMO_SUELO, ZONAS_HUMEDAS… de SU mapa).
+var lab_config: Dictionary = {}
 var _luces: Array = []            ## [OmniLight3D/SpotLight3D, energía original]
 var _techos: Array = []           ## nodos TechoSombra y BrumaTecho
 var _glow0: float = 1.0
@@ -246,6 +252,8 @@ func _iniciar() -> void:
 	# 4/12: laboratorio de suelo (las 40 pruebas de Pablo). Alt+flechas izquierda/derecha; arranca en la prueba 0 (el suelo de ahora).
 	lab = (load("res://escenas/cueva_suelo_lab.gd") as GDScript).new()
 	lab.name = "SueloLab"
+	for k in lab_config:
+		lab.set(k, lab_config[k])
 	add_child(lab)
 	await lab.preparar(self)
 
@@ -253,7 +261,7 @@ func _iniciar() -> void:
 ## Las líneas `; atrezo` y `; techo` / `; boquete` del mapa. La maqueta solo las lee en el estilo «ruinas» (`_extras_ss`); aquí se leen con sus
 ## mismas funciones para no tocar prueba_test2.gd. (Si se quieren en las cuevas de verdad, basta con llamar a `_extras_ss()` también con estilo cueva.)
 func _atrezo_y_techo() -> void:
-	var ruta: String = HorneadorNivel.ruta_mapa(String(_m.get("nivel")))
+	var ruta: String = mapa_vestido if mapa_vestido != "" else HorneadorNivel.ruta_mapa(String(_m.get("nivel")))
 	if ruta == "" or not FileAccess.file_exists(ruta):
 		push_warning("CuevaTerrafinaLuz: no encuentro el mapa %s" % ruta)
 		return

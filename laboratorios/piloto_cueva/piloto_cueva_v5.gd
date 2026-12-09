@@ -151,7 +151,7 @@ func _v4_antes_de_vestir() -> void:
 		for c in isla[1]:
 			_v5_isla[c] = true
 	_v5_en_hito = true
-	for h in HITOS:
+	for h in _pc_hitos():
 		_v5_hito(String(h[0]), String(h[1]), String(h[2]))
 	_v5_en_hito = false
 	_v5_recorrido()
@@ -310,7 +310,7 @@ func _v5_elegir_hito(sala: String) -> Vector2i:
 		return Vector2i(-1, -1)
 	medio /= float(n)
 	var foco := Vector2i(-99, -99)
-	for f in FOCOS:
+	for f in _pc_focos():
 		if String(f[0]) == sala:
 			foco = f[1]
 	for umbral in [-0.7, -0.3]:
@@ -476,7 +476,7 @@ func _v5_herramienta(ruta: String, q: Vector2, apunta: Vector2, esc: float) -> v
 
 func _v5_recorrido() -> void:
 	var S: float = Terreno3D.casilla
-	for sala in RECORRIDO_SALAS:
+	for sala in _pc_recorrido():
 		var objetivo := Vector2i(-1, -1)
 		for h in v5_hitos:
 			if String(h["sala"]) == sala:
@@ -507,7 +507,7 @@ func _v5_recorrido() -> void:
 				for c in comp:
 					if Vector2(c).distance_to(medio) < Vector2(acceso).distance_to(medio):
 						acceso = c
-				_v5_trazar(sala, caminos, acceso, objetivo, RECORRIDO_SALAS.has(otra))
+				_v5_trazar(sala, caminos, acceso, objetivo, _pc_recorrido().has(otra))
 		# Mecanismos de verdad (piezas del nivel): un ramal desde la casilla libre más cercana a cada grupo de piezas.
 		var piezas: Dictionary = {}
 		for c in _v3_piezas:
@@ -1253,3 +1253,13 @@ func _v5_apartadero() -> Vector2i:
 	_v5_reservas.append(Vector3(m.x, m.y, 2.8))
 	_v4_cuenta["apartadero"] = mejor
 	return mejor
+
+
+## 9/12/2026 · GANCHO para otros mapas (escenas/cueva_terra_fina.gd, la escena completa sobre el nivel rehecho): devuelve la
+## constante; una escena hija lo redefine con las casillas y salas de SU mapa. El piloto no cambia.
+func _pc_hitos() -> Array:
+	return HITOS
+
+
+func _pc_recorrido() -> Array:
+	return RECORRIDO_SALAS

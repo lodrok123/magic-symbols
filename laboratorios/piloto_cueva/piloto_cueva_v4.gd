@@ -214,7 +214,7 @@ func _v4_campos() -> void:
 					cola.append(q)
 	# Sala: la del foco más cercano por el suelo (búsqueda en anchura desde todos a la vez).
 	var cola2: Array = []
-	for f in FOCOS:
+	for f in _pc_focos():
 		var c0: Vector2i = f[1]
 		if _pc_suelo(c0) and not _v4_sala.has(c0):
 			_v4_sala[c0] = String(f[0])
@@ -653,3 +653,5 @@ func _v4_preparar_suelo() -> void:
 				_v4_pozo = nd as SpotLight3D
 	if _v4_pozo != null:
 		print("PilotoCuevaV4: pozo de la mina %s a %.1f u, energía %.2f" % [_v4_pozo.name, mejor, _v4_pozo.light_energy])
+
+

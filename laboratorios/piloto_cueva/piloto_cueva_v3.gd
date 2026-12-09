@@ -205,7 +205,7 @@ func _v3_leer_piezas() -> void:
 
 ## Una antorcha de pie encendida por sala, en la primera casilla de suelo libre junto a la de FOCOS. Sus luces entran en el reparto de sombras.
 func _v3_poner_focos() -> void:
-	for f in FOCOS:
+	for f in _pc_focos():
 		var c: Vector2i = f[1]
 		var sitio := Vector2i(-1, -1)
 		for r in range(0, 3):
@@ -407,8 +407,8 @@ func _v3_vestir_islas() -> void:
 func _v3_pozos() -> void:
 	var sh := load("res://laboratorios/piloto_cueva/rayo_cueva.gdshader") as Shader
 	var mascara: Texture2D = _v3_mascara_pozo()
-	var todos: Array = POZOS.duplicate()
-	for p in POZOS_V3:
+	var todos: Array = _pc_pozos().duplicate()
+	for p in _pc_pozos_v3():
 		todos.append(p)
 		# Los nuevos, igual que los de la V1 (mismos valores).
 		var centro := Vector3(float(p[0]) * Terreno3D.casilla, Terreno3D.alto_suelo, float(p[1]) * Terreno3D.casilla)
@@ -861,3 +861,13 @@ func _v3_rehacer_relleno() -> void:
 	_v3_relleno.mesh = st.commit()
 	_v3_relleno.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_v3.add_child(_v3_relleno)
+
+
+## 9/12/2026 · GANCHO para otros mapas (escenas/cueva_terra_fina.gd, la escena completa sobre el nivel rehecho): devuelve la
+## constante; una escena hija lo redefine con las casillas y salas de SU mapa. El piloto no cambia.
+func _pc_focos() -> Array:
+	return FOCOS
+
+
+func _pc_pozos_v3() -> Array:
+	return POZOS_V3

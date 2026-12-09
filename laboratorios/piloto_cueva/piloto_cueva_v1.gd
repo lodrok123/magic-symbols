@@ -299,7 +299,7 @@ func _luz_contorno() -> void:
 
 func _pozos_de_luz() -> void:
 	var sh := load("res://laboratorios/piloto_cueva/rayo_cueva.gdshader") as Shader
-	for p in POZOS:
+	for p in _pc_pozos():
 		var centro := Vector3(float(p[0]) * Terreno3D.casilla, Terreno3D.alto_suelo, float(p[1]) * Terreno3D.casilla)
 		var radio: float = float(p[2]) * Terreno3D.casilla
 		var foco := SpotLight3D.new()
@@ -470,3 +470,9 @@ func _unhandled_input(ev: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	super._unhandled_input(ev)
+
+
+## 9/12/2026 · GANCHO para otros mapas (escenas/cueva_terra_fina.gd, la escena completa sobre el nivel rehecho): devuelve la
+## constante; una escena hija lo redefine con las casillas y salas de SU mapa. El piloto no cambia.
+func _pc_pozos() -> Array:
+	return POZOS
