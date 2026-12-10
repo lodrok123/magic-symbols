@@ -1,0 +1,5 @@
+fuego_ruido|T_PerlinNoise_Tiled.png|formas/t_voronoinoise001.tga,ruidos/sbs/voronoi/voronoi_1.png,ruidos/sbs/perlin/perlin_10.png
+fuego_lenguas|T_FirePanningCyl45.png|patrones/vfx_pattern_0000.png,ruidos/sbs/turbulence/turbulence_3.png,ruidos/sbs/turbulence/turbulence_11.png
+agua_causticas|T_Noise_Wf4.png|ruidos/basicos/portal_08.png,formas/t_voronoinoise002.tga,ruidos/sbs/vein/vein_1.png
+agua_flujo|T_Noise_W5i.png|ruidos/luos_normales/t_noisenormal_01.png,ruidos/sbs/swirl/swirl_1.png,ruidos/sbs/turbulence/turbulence_11.png
+tierra_marca|T_Groundmark19.png|ruidos/sbs/cracks/cracks_2.png,ruidos/sbs/cracks/cracks_4.png,ruidos/sbs/cracks/cracks_8.png
