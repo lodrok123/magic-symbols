@@ -48,7 +48,8 @@ func _textos(raiz: Node) -> Array:
 ## El título que debe llevar la lámina, escrito AQUÍ a mano (no sale de LaminaGlifo: así la prueba caza un cambio): el nombre de la runa del futhark.
 const TITULOS: Dictionary = {
 	"fuego": "Kenaz", "agua": "Laguz", "tierra": "Mannaz", "viento": "Uruz", "rayo": "Sowilo", "hielo": "Naudiz",
-	"flecha": "Eihwaz", "linea": "Isa", "altura": "Tiwaz", "levitacion": "Tiwaz", "pulso": "Gebo", "permanencia": "Algiz", "rebote": "Dagaz",
+	"flecha": "Eihwaz", "linea": "Isa", "haz": "Haz", "muro": "Muro",          # 10/12: ᛁ partida en dos glifos; la lámina lleva el nombre del glifo
+	 "altura": "Tiwaz", "levitacion": "Tiwaz", "pulso": "Gebo", "permanencia": "Algiz", "rebote": "Dagaz",
 	"buscar": "Ansuz", "repeticion": "Fehu", "retorno": "Jera", "barrera": "Ingwaz", "raido": "Raido", "perforar": "Thurisaz", "suelo": "Berkana",
 	"retardo": "Carga",                 # ⧖ no es del futhark (no está en la biblia): el título es su nombre visible
 }
@@ -91,7 +92,7 @@ func _initialize() -> void:
 		if GestureLibrary.ELEMENTS.has(id):
 			_ok("3 %s es sello" % id, fam == "sello" and FichasGlifo.es_sello(id))
 		else:
-			var clave: String = "linea_x" if id == "linea" else Sigils.glifo_v2(id)
+			var clave: String = {"linea": "linea_x", "haz": "linea_x", "muro": "linea_z"}.get(id, Sigils.glifo_v2(id))
 			_ok("3 %s: familia %s cuadra con cuenta_dano (%s)" % [id, fam, str(Sigils.cuenta_dano(clave))], fam == ("potencia" if Sigils.cuenta_dano(clave) else "forma") and not FichasGlifo.es_sello(id))
 	_ok("3 un id sin ficha da ficha vacía", FichasGlifo.ficha("nada").is_empty())
 

@@ -1,7 +1,7 @@
 ; catalogo lf_tras_el_tabique
 ; titulo 14 Tras el tabique
 ; tipo salida
-; necesita fuego+linea+perforar
+; necesita fuego+haz+perforar
 ; validacion pendiente
 ; pide fuego, línea (haz) y perforar
 ; activa luces.todos

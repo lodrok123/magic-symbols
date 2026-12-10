@@ -1,7 +1,7 @@
 ; catalogo gd12
 ; titulo Tapar el regreso
 ; tipo combate
-; necesita tierra+linea | agua+flecha
+; necesita tierra+muro | agua+flecha
 ; validacion pendiente
 ; dificultad 4
 ; entrada s

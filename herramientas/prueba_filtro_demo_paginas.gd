@@ -15,11 +15,15 @@ func _initialize() -> void:
 	_l.set_process(false)
 	_l.tinta = Tinta.new()
 	Lanzador3D.aplicar_progresion("demo")
+	# 10/12/2026: con ᛁ partida en haz y muro el universo de la demo son 7 glifos y el primer libro admite 6 (`CAPACIDAD_PRIMER_LIBRO`): esta prueba mide las páginas, no la capacidad, así que se quita el tope.
+	Repertoire.fijar_capacidad(0, 0)
 	for glifo in LibroRojo.UNIVERSO_DEMO_GLIFOS:
 		Repertoire.unlock_sigil(glifo)
 	for id in LibroRojo.UNIVERSO_DEMO_GLIFOS:
-		if id == "linea":
-			glifos_filtro.append_array(["linea_x", "linea_z"])
+		if id == "haz":
+			glifos_filtro.append("linea_x")          # 10/12/2026: ᛁ partida; en las páginas va con el nombre de su orientación
+		elif id == "muro":
+			glifos_filtro.append("linea_z")
 		else:
 			glifos_filtro.append(id)
 	var tope: int = 2 if OS.get_cmdline_user_args().has("--corto") else Hechizo.MAX_GLIFOS

@@ -1,7 +1,7 @@
 ; catalogo rv18_gotera_brasero
 ; titulo 18 La llama bajo la lluvia
 ; tipo premio
-; necesita fuego+flecha | tierra+linea+fuego+flecha | fuego+linea+flecha+buscar
+; necesita fuego+flecha | tierra+muro+fuego+flecha | fuego+muro+flecha+buscar
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

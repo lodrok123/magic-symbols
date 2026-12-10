@@ -565,9 +565,9 @@ func _lugar_sala_haz() -> void:
 			_ok(anillo, "%s: el anillo de la sala es pared salvo sus puertas" % que)
 			var texto: String = "\n".join(m["lineas"])
 			var vena: String = "; pieza %s_vena vena %d %d largo=12 dir=e" % [inst, 2 + d.x, 4 + d.y]
-			var tintero: String = "; pieza %s_tintero tintero %d %d vena=%s_vena glifo=linea abierto=%s.%s.tintero.escrito" % [inst, 14 + d.x, 4 + d.y, inst, "pruebarecorrido", inst]
+			var tintero: String = "; pieza %s_tintero tintero %d %d vena=%s_vena glifo=haz abierto=%s.%s.tintero.escrito" % [inst, 14 + d.x, 4 + d.y, inst, "pruebarecorrido", inst]
 			_ok(texto.contains(vena), "%s: el mapa lleva la vena trasladada («%s»)" % [que, vena])
-			_ok(texto.contains(tintero), "%s: el tintero apunta a SU vena (con el prefijo de la sala), da la línea y su flag va en este nivel" % que)
+			_ok(texto.contains(tintero), "%s: el tintero apunta a SU vena (con el prefijo de la sala), da el haz (10/12: ᛁ partida) y su flag va en este nivel" % que)
 			var raices: int = 0
 			for i in range(9):
 				raices += 1 if texto.contains("; pieza %s_raiz_%d seto %d %d rebrota=raices_vena ventana=3" % [inst, i + 1, 2 + i + d.x, 2 + d.y]) else 0

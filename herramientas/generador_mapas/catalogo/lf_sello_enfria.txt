@@ -1,7 +1,7 @@
 ; catalogo lf_sello_enfria
 ; titulo 19 El sello que se enfría
 ; tipo premio
-; necesita fuego+linea+permanencia
+; necesita fuego+muro+permanencia
 ; validacion pendiente
 ; pide fuego, línea vertical (muro de fuego) y permanencia
 ; resuelto cofre.abierto

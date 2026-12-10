@@ -1,7 +1,7 @@
 ; catalogo lm_veta_interrumpida
 ; titulo La veta interrumpida
 ; tipo paso
-; necesita tierra+linea+flecha
+; necesita tierra+muro+flecha
 ; bioma ruinas
 ; validacion rechazado
 ; nota_playtest 8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)

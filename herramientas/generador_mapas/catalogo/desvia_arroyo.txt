@@ -1,7 +1,7 @@
 ; catalogo desvia_arroyo
 ; titulo El arroyo y la presa de tierra
 ; tipo premio
-; necesita tierra+linea
+; necesita tierra+muro
 ; validacion pendiente
 ; bioma cueva
 ; pide tierra y línea vertical

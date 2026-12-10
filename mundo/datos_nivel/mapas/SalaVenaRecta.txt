@@ -23,7 +23,7 @@
 ;      hasta 10 casillas a 4 casillas/s): las nueve prenden en menos de 3 s y se consumen todas. Una flecha, o el haz instantáneo (máx. ~6 casillas), no basta: rebrotan.
 ;      No hay puerta que abrir: las raíces SON el tapón (consumidas, la casilla queda libre). Alrededor de la fila no hay rodeo: la fila ocupa de pared a pared por el oeste (x=2 pegada al anillo),
 ;      la pared norte es sólida salvo la boca g, y las casillas (11..15,2) son el sitio desde donde disparar.
-;  GLIFO: el tintero da `glifo=linea` (la línea que Mid ya conoce en la demo; con el kit `demo` ya la tiene y la ceremonia no la duplica).
+;  GLIFO: el tintero da `glifo=haz` (el haz, la línea horizontal; con el kit `demo` ya lo tiene y la ceremonia no lo duplica).
 ;  10/12: pasará a ser el glifo «haz» cuando la línea se parta en dos (CONCEPTO_RECORRIDO_TERRAFINA_2026-12-10.md §6)
 ;  SUSTITUTOS (a cambiar por Pablo): las raíces gigantes del oeste (tronco_enredadera, tronco_seco, raices_musgo, raices_secas de arte/piezas, agrandadas); el atril (prov_stool agrandado: falta una mesa/atril
 ;  de verdad; el pack Lost Cave trae `lost_table_*`); el libro abierto (sumicio_libro, de Meshy); las plumas rotas (prov_woodenplank_01, tablillas finas); los nichos (lost_minearch: arco de mina, no de
@@ -36,7 +36,7 @@
 ; pieza vena vena 2 4 largo=12 dir=e
 ; --- el tintero: al llegar la savia se llena y da la línea (la misma ceremonia que un cofre con `glifo=`) ---
 ;  10/12: pasará a ser el glifo «haz» cuando la línea se parta en dos (CONCEPTO_RECORRIDO_TERRAFINA_2026-12-10.md §6)
-; pieza tintero tintero 14 4 vena=vena glifo=linea abierto=salavenarecta.tintero.escrito
+; pieza tintero tintero 14 4 vena=vena glifo=haz abierto=salavenarecta.tintero.escrito
 ; --- el brasero del rincón sudeste ---
 ; pieza brasero_sala brasero 15 7 luz=2.4 modelo=cueva
 ; --- la fila de nueve raíces secas (una familia que rebrota; `ventana=3`: el haz sostenido las prende en menos de 3 s) ---

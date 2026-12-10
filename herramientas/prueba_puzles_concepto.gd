@@ -48,7 +48,7 @@ func _escenario() -> void:
 		_ok(nombre + " prototipo listo", bool(control.get("listo")))
 		var puzles: Puzle3D = maqueta.get_node("Puzles") as Puzle3D
 		_ok(nombre + " montaje sin avisos", puzles.avisos.is_empty(), str(puzles.avisos))
-		_ok(nombre + " kit efectivo", Repertoire.kit_de_demo and Lanzador3D.glifos_del_kit("demo") == ["flecha", "linea", "raido", "suelo"])
+		_ok(nombre + " kit efectivo", Repertoire.kit_de_demo and Lanzador3D.glifos_del_kit("demo") == ["flecha", "haz", "muro", "raido", "suelo"])
 		await avanzar_s(1.0)
 		_ok(nombre + " no se resuelve sola", not bool(control.get("resuelto")))
 		if bool(control.get("listo")): await _funcional(numero)

@@ -66,10 +66,12 @@ func _initialize() -> void:
 		Lanzador3D.aplicar_progresion(kit)
 		kits_filtro[kit] = {"sellos": Array(Repertoire.active_elements()), "glifos": Array(Repertoire.active_sigils()), "huecos": Grimorio.huecos_abiertos(), "capacidad": [Repertoire.max_elementos, Repertoire.max_glifos]}
 		verificar_filtro(not Repertoire.sigil_active("barrera") and not Repertoire.sigil_active("altura"), "el kit excluye barrera y altura", kit)
-	# `linea` es una familia de repertorio: ambas orientaciones son dibujables.
+	# 10/12/2026: ᛁ se partió en dos glifos del repertorio, `haz` (= linea_x) y `muro` (= linea_z): en las páginas van con el nombre de su orientación.
 	for id in LibroRojo.UNIVERSO_DEMO_GLIFOS:
-		if id == "linea":
-			glifos_filtro.append_array(["linea_x", "linea_z"])
+		if id == "haz":
+			glifos_filtro.append("linea_x")
+		elif id == "muro":
+			glifos_filtro.append("linea_z")
 		else:
 			glifos_filtro.append(id)
 	verificar_filtro(glifos_filtro.size() == 7, "seis familias y siete variantes", "universo")

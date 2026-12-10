@@ -58,7 +58,7 @@ func _probar() -> void:
 		var recetas: String = String(s["receta"])
 		for prohibido in ["barrera", "altura", "levitacion", "hielo", "viento", "rayo", "permanencia", "perforar", "retorno", "repeticion", "posicion"]:
 			_ok(id + " receta sin " + prohibido, not recetas.contains(prohibido))
-		var objetivos: Dictionary = {"línea horizontal": ["linea"], "línea vertical": ["linea"], "pulso": ["raido"], "suelo": ["suelo"], "rebote": ["rebote"], "buscar": ["buscar"], "rebote y buscar": ["rebote", "buscar"]}
+		var objetivos: Dictionary = {"línea horizontal": ["haz"], "línea vertical": ["muro"], "pulso": ["raido"], "suelo": ["suelo"], "rebote": ["rebote"], "buscar": ["buscar"], "rebote y buscar": ["rebote", "buscar"]}
 		for g in objetivos[String(s["objetivo"])]:
 			_ok(id + " glifo objetivo disponible", runas.has(g), String(g))
 		_ok(id + " reflejo admitido", Catalogo.se_puede_reflejar(e), str(Catalogo.espejo_motivos(e)))

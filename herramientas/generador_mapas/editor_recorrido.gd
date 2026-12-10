@@ -1700,7 +1700,7 @@ func _cuantas_cumplen(f: Dictionary) -> int:
 		for r in pide:
 			var en_alguna: bool = false
 			for alt in e["necesita"]:
-				en_alguna = en_alguna or (alt as Array).has(r)
+				en_alguna = en_alguna or (alt as Array).has(r) or (r == "linea" and ((alt as Array).has("haz") or (alt as Array).has("muro")))       # 10/12: `linea` (antiguo) vale por haz o muro
 			cumple = cumple and en_alguna
 		n += 1 if cumple else 0
 	return n

@@ -7,7 +7,10 @@ extends "res://herramientas/escenario_base.gd"
 ##   3 · con la página llena manda el rechazo de siempre y no se borra nada;
 ##   4 · `equipar_glifo_nuevo` no escribe una ᛁ donde borraría las del jugador;
 ##   5 · con `Sigils.LINEAS_SIN_MEZCLA = false` se mezclan como antes;
-##   6 · el rayo mide 2 · 4 · 6 m con 1 · 2 · 3 ᛁ (tope 6).
+##   6 · el rayo mide 2 · 4 · 6 m con 1 · 2 · 3 ᛁ (tope 6);
+##   7 · (10/12/2026, ᛁ partida en Haz y Muro) el libro DICE por qué borra: «Haz o Muro: no caben los dos en una página»;
+##   8 · con solo el Haz, trazar la vertical se rechaza con «Aún no conoces el Muro» (y al revés), sin escribir nada;
+##   9 · el alias antiguo `linea` desbloquea (y bloquea) los DOS glifos y nunca se guarda como tal.
 
 var _anulaciones: Array = []
 
@@ -45,7 +48,7 @@ func _escenario() -> void:
 	if lanzador == null:
 		_ok("escena preparada", false)
 		return
-	_ok("0 el kit de la escena tiene la línea", Repertoire.sigil_active("linea"))
+	_ok("0 el kit de la escena tiene el haz y el muro (10/12: ᛁ partida en dos glifos)", Repertoire.sigil_active("haz") and Repertoire.sigil_active("muro"))
 	_ok("0 la regla está encendida de serie", Sigils.LINEAS_SIN_MEZCLA)
 	var limite_antes: int = Repertoire.max_sigils_per_page
 	Repertoire.max_sigils_per_page = 6
@@ -71,7 +74,8 @@ func _escenario() -> void:
 	_ok("2 la vertical borra las dos horizontales", _cuenta("linea_x") == 0, str(lanzador.current_components))
 	_ok("2 y ella misma no entra", _cuenta("linea_z") == 0)
 	_ok("2 la flecha sigue en su hueco", _cuenta("flecha") == 1 and lanzador.sigils_used() == 1)
-	_ok("2 avisa en el libro", lanzador.feedback_text.contains("anulan"), lanzador.feedback_text)
+	_ok("2 avisa en el libro con el motivo: «%s»" % Sigils.AVISO_LINEAS_SIN_MEZCLA, lanzador.feedback_text == "Haz o Muro: no caben los dos en una página" and lanzador.feedback_text == Sigils.AVISO_LINEAS_SIN_MEZCLA, lanzador.feedback_text)
+	_ok("2 el aviso dura lo bastante para leerlo y el contador de anulaciones sube", Time.get_ticks_msec() < lanzador.feedback_until and lanzador.anulaciones_lineas >= 1)
 	_ok("2 emite `lineas_anuladas` con los 2 huecos vaciados y la ᛁ nueva", _anulaciones.size() == 1 and _anulaciones[0] == [2, "linea_z"], str(_anulaciones))
 	_ok("2 el deshacer solo guarda la flecha", (lanzador.undo_history as Array).size() == 1)
 	lanzador.undo_last()
@@ -101,7 +105,7 @@ func _escenario() -> void:
 	lanzador.select_page(0)
 	_anulaciones.clear()
 	var antes: int = _verticales_en_paginas()
-	var donde: int = lanzador.equipar_glifo_nuevo("linea")
+	var donde: int = lanzador.equipar_glifo_nuevo("haz")
 	var despues: int = _verticales_en_paginas()
 	_ok("4 equipar una ᛁ no borra los muros escritos", donde == -1 and antes > 0 and despues == antes and _anulaciones.is_empty(), "página %d, verticales %d → %d" % [donde, antes, despues])
 
@@ -118,6 +122,41 @@ func _escenario() -> void:
 	for n in range(1, 5):
 		alcances.append(Hechizo.construir(Grimorio.FIRE_RUNE, {"linea_x": n}).alcance_haz)
 	_ok("6 el rayo mide 2 · 4 · 6 · 6 m con 1..4 ᛁ", alcances == [2.0, 4.0, 6.0, 6.0], str(alcances))
+
+	# 7 · El mensaje sale por el mismo aviso del libro que los demás rechazos (`feedback_text`, que dibuja el Spellbook y recoge el libro rojo).
+	_pagina_limpia()
+	lanzador.feedback_text = ""
+	lanzador.place_sigil("linea_x")
+	lanzador.place_sigil("linea_z")
+	_ok("7 al mezclar, `feedback_text` dice «Haz o Muro: no caben los dos en una página»", lanzador.feedback_text == "Haz o Muro: no caben los dos en una página", lanzador.feedback_text)
+
+	# 8 · Un glifo que no se tiene: rechazo con mensaje.
+	Repertoire.lock_sigil("muro")
+	_pagina_limpia()
+	lanzador.feedback_text = ""
+	lanzador.place_sigil("linea_z")
+	_ok("8 con solo el Haz, la vertical se rechaza con «Aún no conoces el Muro»", lanzador.feedback_text == "Aún no conoces el Muro" and lanzador.sigils_used() == 0, lanzador.feedback_text)
+	lanzador.place_sigil("linea_x")
+	_ok("8 y el Haz sí entra", _cuenta("linea_x") == 1 and lanzador.sigils_used() == 1)
+	Repertoire.unlock_sigil("muro")
+	Repertoire.lock_sigil("haz")
+	_pagina_limpia()
+	lanzador.feedback_text = ""
+	lanzador.place_sigil("linea_x")
+	_ok("8 con solo el Muro, la horizontal se rechaza con «Aún no conoces el Haz»", lanzador.feedback_text == "Aún no conoces el Haz" and lanzador.sigils_used() == 0, lanzador.feedback_text)
+	Repertoire.unlock_sigil("haz")
+
+	# 9 · El alias `linea` (partidas viejas, flags `global.glifo.linea`, mapas con `glifo=linea`).
+	Repertoire.lock_sigil("linea")
+	_ok("9 bloquear `linea` quita los dos", not Repertoire.sigil_active("haz") and not Repertoire.sigil_active("muro") and not Repertoire.sigil_active("linea"))
+	_ok("9 desbloquear `linea` da el haz Y el muro", Repertoire.unlock_sigil("linea") and Repertoire.sigil_active("haz") and Repertoire.sigil_active("muro") and Repertoire.sigil_active("linea"))
+	_ok("9 y no se guarda como tal (el repertorio solo tiene haz y muro)", not Repertoire.active_sigils().has("linea") and Repertoire.active_sigils().has("haz") and Repertoire.active_sigils().has("muro"))
+	_ok("9 con los dos, el reconocedor sigue entendiendo el gesto `linea`", Repertoire.active_sigils_gestos().has("linea"))
+	Repertoire.lock_sigil("linea")
+	_ok("9 `conseguir_sigil(\"linea\")` da los dos y los deja por escribir en el libro", Repertoire.conseguir_sigil("linea") and Repertoire.tomar_por_escribir().size() >= 2)
+	Repertoire.desde_dic({"glifos": ["flecha", "linea"]})
+	_ok("9 una partida vieja con `linea` en sus glifos carga el haz y el muro", Repertoire.sigil_active("haz") and Repertoire.sigil_active("muro"))
+	Repertoire.unlock_sigil("linea")
 
 	lanzador.select_page(0)
 	lanzador.clear_sequence()

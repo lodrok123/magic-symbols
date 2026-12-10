@@ -1,7 +1,7 @@
 ; catalogo retener_cuenca
 ; titulo Retener el agua: tapón de tierra
 ; tipo premio
-; necesita tierra+linea+agua+flecha
+; necesita tierra+muro+agua+flecha
 ; validacion pendiente
 ; pide tierra, línea vertical y agua
 ; resuelto nivel.alcanzado

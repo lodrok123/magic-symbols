@@ -111,7 +111,7 @@ func _bosque() -> void:
 	# R3 (17/10): `tamano` se retira (cada eje tiene su glifo), así que el kit de pruebas tiene ocho glifos y no nueve.
 	# 30/10 (d534287c, base de datos F0–F4): el kit gana perforar, retorno, buscar y retardo: doce glifos.
 	# Después entró ᛒ suelo (PROGRESIONES["pruebas"] lleva 13): trece glifos. 8/12/2026: + ᚱ raido, catorce.
-	_ok("3 catorce glifos (sin tamano, con suelo y raido)", Repertoire.active_sigils().size() == 14 and Repertoire.active_sigils().has("raido") and Repertoire.active_sigils().has("suelo") and not Repertoire.active_sigils().has("tamano"), str(Repertoire.active_sigils()))
+	_ok("3 quince glifos (sin tamano, con suelo y raido; 10/12: la línea cuenta como dos, haz y muro)", Repertoire.active_sigils().size() == 15 and Repertoire.active_sigils().has("raido") and Repertoire.active_sigils().has("suelo") and not Repertoire.active_sigils().has("tamano"), str(Repertoire.active_sigils()))
 	_ok("3 tres páginas, seis glifos por página", Repertoire.max_pages == 3 and Repertoire.max_sigils_per_page == 6)
 	_ok("3 el libro de «pruebas» es el avanzado (12/11: el de los dos círculos de dibujo es el oficial; ya no hay progresión con libro «» ni «bosque»)", Repertoire.libro == "avanzado")
 	for k in Lanzador3D.PROGRESIONES:
@@ -140,11 +140,11 @@ func _demo() -> void:
 	_ok("13 demo: sellos exactamente fuego, agua y tierra", sellos.size() == 3 and sellos.has("fuego") and sellos.has("agua") and sellos.has("tierra"), str(sellos))
 	_ok("13 demo: sin viento, hielo ni rayo", not Repertoire.element_active("viento") and not Repertoire.element_active("hielo") and not Repertoire.element_active("rayo"))
 	var glifos: PackedStringArray = Repertoire.active_sigils()
-	var esperados: Array = ["flecha", "linea", "raido", "suelo"]          # 28/11 (Pablo): barrera y altura FUERA de la demo (`Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`); el muro sale de ᛁ vertical
+	var esperados: Array = ["flecha", "haz", "muro", "raido", "suelo"]          # 28/11 (Pablo): barrera y altura FUERA de la demo (`Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`); el muro sale de ᛁ vertical
 	var coinciden: bool = glifos.size() == esperados.size()
 	for g in esperados:
 		coinciden = coinciden and glifos.has(g)
-	_ok("13 demo: glifos exactamente flecha, linea, raido y suelo (sin barrera ni altura: 28/11)", coinciden, str(glifos))
+	_ok("13 demo: glifos exactamente flecha, haz, muro, raido y suelo (sin barrera ni altura: 28/11; ᛁ partida en haz y muro el 10/12)", coinciden, str(glifos))
 	_ok("13 demo: la barrera y la altura no se entregan por ningún camino (unlock_sigil las rechaza, también el alias levitacion)",
 		not Repertoire.unlock_sigil("barrera") and not Repertoire.unlock_sigil("altura") and not Repertoire.unlock_sigil("levitacion") and not Repertoire.sigil_active("barrera"))
 	# el interruptor lo revierte: con `false` el kit vuelve a ser el de antes (flecha, linea, barrera, altura, raido, suelo)
@@ -182,8 +182,8 @@ func _demo_inicio() -> void:
 		Repertoire.unlock_element(String(e))
 		caben = caben and Repertoire.element_active(String(e))
 	_ok("14 todo lo del kit «demo» cabe en el libro de arranque", caben, str(Repertoire.active_sigils()))
-	# 28/11: sin barrera ni altura el techo de la demo son 4 glifos (antes 6, y ᛉ era el séptimo: P3 aplazada). La capacidad del libro sigue siendo 6: caben dos más y el séptimo no.
-	_ok("14 el libro de arranque sigue admitiendo 6 glifos: caben ᛉ y ᚢ (5.º y 6.º) y un séptimo NO", Repertoire.unlock_sigil("permanencia") and Repertoire.unlock_sigil("rebote") and not Repertoire.unlock_sigil("pulso") and Repertoire.active_sigils().size() == 6, str(Repertoire.active_sigils()))
+	# 28/11: sin barrera ni altura el techo de la demo eran 4 glifos. 10/12: ᛁ se parte en haz y muro y son 5; la capacidad del libro sigue siendo 6: cabe uno más (ᛉ, el 6.º) y el séptimo no.
+	_ok("14 el libro de arranque sigue admitiendo 6 glifos: cabe ᛉ (el 6.º) y un séptimo NO", Repertoire.unlock_sigil("permanencia") and not Repertoire.unlock_sigil("rebote") and Repertoire.active_sigils().size() == 6, str(Repertoire.active_sigils()))
 	# Las escenas de la ruta llevan el kit.
 	for n in ["PruebaBosque01_v01", "PruebaBosque02", "PruebaCueva", "PruebaCuevaResonante", "PruebaMonteSumicio"]:
 		var txt: String = FileAccess.get_file_as_string("res://escenas/%s.tscn" % n)

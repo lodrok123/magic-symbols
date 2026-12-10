@@ -24,7 +24,8 @@ const COLOR_Z: Color = Color(0.20, 0.40, 0.58)
 const PAPEL: Color = Color(0.96, 0.90, 0.78)
 
 ## `linea.png` mira hacia arriba (vertical): X (horizontal) = girada un cuarto de vuelta; Z (profundidad) = como viene.
-const GIRO_LINEA: Dictionary = {"linea_x": PI * 0.5, "linea_z": 0.0}
+## 10/12/2026: `haz` (= linea_x) y `muro` (= linea_z) son los dos glifos del repertorio en que se partió ᛁ: se pintan igual que su lectura.
+const GIRO_LINEA: Dictionary = {"linea_x": PI * 0.5, "linea_z": 0.0, "haz": PI * 0.5, "muro": 0.0}
 
 ## Lo que hace cada propiedad, en una palabra (es el parámetro de la receta, `Sigils.GLIFOS[...]["modificadores"][..]["campo"]`, dicho en llano).
 const EFECTO: Dictionary = {"flecha": "viaja", "barrera": "solidez", "repeticion": "copias", "rebote": "rebotes", "pulso": "crecer", "raido": "pulso"}   # 23/10: ᚷ (id `pulso`) se ve como «crecer» y ᚱ (id `raido`) como «pulso» (Sigils.NOMBRE_VISIBLE)
@@ -86,6 +87,15 @@ static func dibujar_casilla(canvas: CanvasItem, nombre: String, glifo: Texture2D
 				_rotulo(canvas, centro + Vector2(sep * 0.72, tam * 0.60), "fondo", tam * 0.82, COLOR_Z)
 				_insignia(canvas, centro + Vector2(-sep - tam * 0.36, -tam * 0.52), int(usos.get("linea_x", 0)), tam, COLOR_X)
 				_insignia(canvas, centro + Vector2(sep + tam * 0.36, -tam * 0.52), int(usos.get("linea_z", 0)), tam, COLOR_Z)
+			return true
+		"haz", "muro":
+			# 10/12: cada mitad de ᛁ tiene ya su casilla en la chuleta: el haz horizontal (ancho), el muro vertical (fondo).
+			var es_haz: bool = nombre == "haz"
+			var color_eje: Color = COLOR_X if es_haz else COLOR_Z
+			_glifo(canvas, glifo, centro + Vector2(0.0, -tam * 0.04), tam * 0.92, giro_linea(nombre), pinta)
+			if conocida:
+				_rotulo(canvas, centro + Vector2(0.0, tam * 0.64), "ancho" if es_haz else "fondo", tam, color_eje)
+				_insignia(canvas, centro + Vector2(tam * 0.95, -tam * 0.52), int(usos.get("linea_x" if es_haz else "linea_z", 0)), tam, color_eje)
 			return true
 		"levitacion", "altura":
 			_glifo(canvas, glifo, centro + Vector2(0.0, -tam * 0.04), tam, 0.0, pinta)

@@ -151,7 +151,7 @@ func _escenario() -> void:
 
 	# 8 · Las polilíneas de la tinta y los libros de siempre.
 	var dentro: bool = true
-	for n in ["fuego", "agua", "tierra", "flecha", "barrera", "repeticion", "linea_x", "suelo"]:
+	for n in ["fuego", "agua", "tierra", "flecha", "barrera", "repeticion", "linea_x", "haz", "muro", "suelo"]:
 		var polis: Array = LibroRojo.polilineas(n)
 		dentro = dentro and not polis.is_empty()
 		for poli in polis:
@@ -169,8 +169,8 @@ func _escenario() -> void:
 	for fam in [["sello", Repertoire.active_elements()], ["glifo", Repertoire.active_sigils()]]:
 		_lr.elegir_destino("nucleo" if fam[0] == "sello" else "hueco:0")
 		for n in (fam[1] as PackedStringArray):
-			if TrazosRectos.texto_guia(String(n), fam[0] == "sello") == "" or String(n) == "linea":
-				continue
+			if TrazosRectos.texto_guia(String(n), fam[0] == "sello") == "" or String(n) == "linea" or String(n) == "haz" or String(n) == "muro":
+				continue          # la raya (ᛁ) es el atajo de un trazo: no pasa por el reconocedor de sellos (haz y muro son sus dos orientaciones, 10/12)
 			for escala in [45.0, 90.0, 150.0]:
 				var tr: Array = _trazos(String(n), escala, 3.0, rng)
 				var lec: Dictionary = _lr._leer(_lr.preparar_trazos(tr))
@@ -198,8 +198,8 @@ func _escenario() -> void:
 	var todos: Array = LibroRojo.FAMILIA_FORMA + LibroRojo.FAMILIA_POTENCIA
 	var en_tabla: bool = true
 	for id in todos:
-		en_tabla = en_tabla and Sigils.GLIFOS.has(Sigils.glifo_v2(String(id))) or String(id) == "linea" or String(id) == "altura"
-	_ok("10b FORMA (9) y POTENCIA (5) son glifos del juego", LibroRojo.FAMILIA_FORMA.size() == 9 and LibroRojo.FAMILIA_POTENCIA.size() == 5 and en_tabla)
+		en_tabla = en_tabla and Sigils.GLIFOS.has(Sigils.glifo_v2(String(id))) or String(id) == "linea" or String(id) == "haz" or String(id) == "muro" or String(id) == "altura"
+	_ok("10b FORMA (10: ᛁ partida en haz y muro) y POTENCIA (5) son glifos del juego", LibroRojo.FAMILIA_FORMA.size() == 10 and LibroRojo.FAMILIA_POTENCIA.size() == 5 and en_tabla)
 	_ok("10b FORMA son los que no suben el daño (B9a) y POTENCIA los que sí (salvo ᛃ, sin decidir)",
 		LibroRojo.FAMILIA_POTENCIA.all(func(g): return Sigils.cuenta_dano(String(g))) and ["flecha", "pulso", "permanencia", "rebote", "buscar", "repeticion"].all(func(g): return not Sigils.cuenta_dano(String(g))))
 	_ok("10b cada símbolo de las familias tiene su ficha", (LibroRojo.FAMILIA_SELLOS + todos).all(func(g): return FichasGlifo.FICHAS.has(String(g))))

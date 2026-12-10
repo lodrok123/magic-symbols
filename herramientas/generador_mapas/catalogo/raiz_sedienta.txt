@@ -1,7 +1,7 @@
 ; catalogo raiz_sedienta
 ; titulo La raíz sedienta
 ; tipo premio
-; necesita agua+linea
+; necesita agua+haz
 ; validacion pendiente
 ; dificultad 2
 ; espejo no

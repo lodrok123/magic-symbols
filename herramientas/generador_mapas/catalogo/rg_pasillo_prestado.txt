@@ -1,7 +1,7 @@
 ; catalogo rg_pasillo_prestado
 ; titulo 04 El pasillo prestado
 ; tipo premio
-; necesita tierra+linea | agua+flecha
+; necesita tierra+muro | agua+flecha
 ; validacion pendiente
 ; bioma ruinas
 ; resuelto cofre.abierto

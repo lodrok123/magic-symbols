@@ -417,10 +417,15 @@ static func se_puede(e: Dictionary, runas: Array) -> bool:
 	var nec: Array = e.get("necesita", [])
 	if nec.is_empty():
 		return true
+	# 10/12/2026: `linea` se partió en `haz` y `muro`. Compatibilidad: quien tiene `linea` en su lista de runas tiene las dos, y una plantilla que aún pide `linea` pide las dos.
+	var tiene: Array = runas
+	if runas.has("linea"):
+		tiene = runas + ["haz", "muro"]
 	for una in nec:
 		var vale: bool = true
 		for r in una:
-			if not runas.has(String(r)):
+			var rr: String = String(r)
+			if (rr == "linea" and not (tiene.has("haz") and tiene.has("muro"))) or (rr != "linea" and not tiene.has(rr)):
 				vale = false
 				break
 		if vale:

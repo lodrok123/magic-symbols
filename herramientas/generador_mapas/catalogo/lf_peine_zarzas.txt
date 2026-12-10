@@ -1,7 +1,7 @@
 ; catalogo lf_peine_zarzas
 ; titulo 16 El peine de zarzas
 ; tipo premio
-; necesita fuego+linea
+; necesita fuego+muro
 ; validacion pendiente
 ; pide fuego y línea vertical (muro de fuego)
 ; resuelto cofre.abierto

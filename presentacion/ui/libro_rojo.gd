@@ -65,7 +65,7 @@ const SOMBRA_CAPAS: int = 6                                          ## la sombr
 ## salen bloqueadas: se ve que hay más. Abajo, la FICHA del elegido (H8): nombre, una frase, con qué vale y su trazo animado, con «Practicar».
 ## Consulta y práctica, nunca inscripción: aquí se dibuja.
 const FAMILIA_SELLOS: Array = ["fuego", "agua", "tierra", "viento", "rayo", "hielo"]
-const FAMILIA_FORMA: Array = ["flecha", "linea", "altura", "pulso", "permanencia", "rebote", "buscar", "repeticion", "retorno"]
+const FAMILIA_FORMA: Array = ["flecha", "haz", "muro", "altura", "pulso", "permanencia", "rebote", "buscar", "repeticion", "retorno"]
 const FAMILIA_POTENCIA: Array = ["barrera", "raido", "perforar", "suelo", "retardo"]
 ## 8/12/2026 (Pablo: «barrera va a dejar de usarse»): en la demo el catálogo no enseña los glifos que la demo ya no entrega (`Repertoire.GLIFOS_FUERA_DE_DEMO`:
 ## barrera y altura, interruptor `DEMO_SIN_BARRERA_NI_ALTURA` del 28/11). En el lab (fuera de la demo) se ve todo, porque su código sigue vivo.
@@ -94,7 +94,7 @@ const UNION: Array = [["al impactar", "El segundo círculo nace donde choca el p
 	["a la vez", "Salen los dos casi juntos (≈ 0,17 s)."], ["combinar", "Dos sellos en el mismo núcleo: un solo hechizo (magma, naturaleza…)."]]
 ## Lo que la demo puede llegar a dar (`Lanzador3D.PROGRESIONES` demo/proto_bosques, sin los glifos de `Repertoire.GLIFOS_FUERA_DE_DEMO`): para el «por descubrir» de las notas.
 const UNIVERSO_DEMO_SELLOS: Array = ["fuego", "agua", "tierra"]
-const UNIVERSO_DEMO_GLIFOS: Array = ["flecha", "linea", "rebote", "buscar", "raido", "suelo"]
+const UNIVERSO_DEMO_GLIFOS: Array = ["flecha", "haz", "muro", "rebote", "buscar", "raido", "suelo"]
 const NOTAS_ANCHO_K: float = 0.205             ## parte del ancho de pantalla para las notas (el libro se aparta a la derecha)
 const T_PRACTICA_CUADERNO: float = 0.75        ## pausa que cierra el gesto en el recuadro de práctica del cuaderno
 
@@ -794,9 +794,17 @@ func cerrar_gesto(trazos: Array = []) -> bool:
 	elif destino == "nucleo" and not _pagina_tiene_dos_sellos() and Repertoire.libro == "avanzado" and _libro_previo != "avanzado":
 		Repertoire.libro = _libro_previo         # un sello solo: el libro de siempre (no se crea un segundo sello por accidente)
 	var antes: String = _foto_pagina()
+	var anula_antes: int = c.anulaciones_lineas          # 10/12/2026: regla «Haz o Muro» (el libro borra las líneas de la página y lo dice)
 	var fb_antes: int = c.avisos_dados        # 7/12/2026: el contador, no `feedback_until` (dos avisos en el mismo ms dejaban la misma marca y sonaban dos `sello_no`)
 	c.add_gesture(enviar, sector_de_destino())
 	var despues: String = _foto_pagina()
+	if c.anulaciones_lineas != anula_antes:
+		# La página cambió (se borraron las líneas), pero el trazo nuevo NO entró: se enseña el motivo en el aviso del libro (el sonido de pasar página ya lo dio el lanzador).
+		if combinar and not _pagina_tiene_dos_sellos():
+			Repertoire.libro = libro_antes
+		if orden_por_huecos:
+			reordenar_por_huecos()
+		return _rechazar(crudos, c.feedback_text, lectura, false)
 	if despues == antes:
 		if combinar and not _pagina_tiene_dos_sellos():
 			Repertoire.libro = libro_antes
@@ -835,9 +843,12 @@ func _cerrar_gesto_hijo(crudos: Array, enviar: Array, lectura: Dictionary) -> bo
 		return _rechazar(crudos, "Ya hay %d glifos en total: quita o mueve uno" % tope_total(), lectura)
 	var g: String = ""
 	if enviar.size() == 1 and _es_raya(enviar[0]):
-		if Repertoire.sigil_active("linea"):
-			var t: PackedVector2Array = enviar[0]
-			g = Sigils.orientacion_linea(t[0], t[t.size() - 1])
+		var t: PackedVector2Array = enviar[0]
+		var orientacion: String = Sigils.orientacion_linea(t[0], t[t.size() - 1])
+		if Repertoire.sigil_active(Sigils.repertorio_de(orientacion)):
+			g = orientacion
+		elif Repertoire.linea_activa():
+			return _rechazar(crudos, Sigils.aviso_linea_desconocida(orientacion), lectura)          # 10/12: se tiene el Haz pero no el Muro, o al revés
 	elif bool(lectura.get("accepted", false)) and Repertoire.sigil_active(String(lectura["name"])):
 		g = String(lectura["name"])
 	if g == "":
@@ -847,6 +858,13 @@ func _cerrar_gesto_hijo(crudos: Array, enviar: Array, lectura: Dictionary) -> bo
 	_aceptar(g, lectura)
 	_siguiente_hueco_libre()
 	return true
+
+
+## 10/12/2026: qué glifo de ᛁ es una raya según su orientación en la página: horizontal = «haz», vertical = «muro».
+static func _lectura_raya(t: PackedVector2Array) -> String:
+	if t.size() < 2:
+		return ""
+	return "haz" if Sigils.orientacion_linea(t[0], t[t.size() - 1]) == "linea_x" else "muro"
 
 
 static func _es_raya(t: PackedVector2Array) -> bool:
@@ -918,14 +936,22 @@ func actualizar_candidatos() -> void:
 	var es_sello: bool = tab_notas() == "sellos"
 	var voc: Dictionary = TrazosRectos.ELEMENTOS if es_sello else TrazosRectos.SELLOS
 	for id in ids:
-		if id == "linea":
-			_cand_vivos[id] = preparados.size() == 1 and _es_raya(preparados[0])
+		if id == "linea" or id == "haz" or id == "muro":
+			var es_una_raya: bool = preparados.size() == 1 and _es_raya(preparados[0])
+			if es_una_raya and id != "linea":
+				es_una_raya = _lectura_raya(preparados[0]) == id          # 10/12: el haz vive con una raya horizontal, el muro con una vertical
+			_cand_vivos[id] = es_una_raya
 			continue
 		var t: String = TrazosRectos.texto_guia(String(id), es_sello)
 		_cand_vivos[id] = t != "" and puede_ser(preparados, t)
-	if not es_sello and preparados.size() == 1 and _es_raya(preparados[0]) and ids.has("linea"):
-		_cand_lider = "linea"
-		return
+	if not es_sello and preparados.size() == 1 and _es_raya(preparados[0]):
+		var lectura_raya: String = _lectura_raya(preparados[0])
+		if ids.has(lectura_raya):
+			_cand_lider = lectura_raya
+			return
+		if ids.has("linea"):
+			_cand_lider = "linea"
+			return
 	var r: Dictionary = TrazosRectos.reconocer(preparados, voc)
 	if bool(r.get("accepted", false)) and ids.has(String(r["name"])):
 		_cand_lider = String(r["name"])
@@ -2021,7 +2047,7 @@ func evaluar_practica(trazos: Array = []) -> bool:
 	var leido: String = ""
 	var es_sello: bool = cuaderno_tab == "sellos"
 	if not es_sello and prep.size() == 1 and _es_raya(prep[0]):
-		leido = "linea"
+		leido = _lectura_raya(prep[0]) if sel_catalogo == "haz" or sel_catalogo == "muro" else "linea"          # 10/12: practicar Haz o Muro cuenta la orientación del trazo
 	else:
 		var r: Dictionary = TrazosRectos.reconocer(prep, TrazosRectos.ELEMENTOS if es_sello else TrazosRectos.SELLOS)
 		if bool(r.get("accepted", false)):

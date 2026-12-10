@@ -1,7 +1,7 @@
 ; catalogo escudo_flechas
 ; titulo Escudo de tierra contra las flechas
 ; tipo premio
-; necesita tierra+linea | agua+linea
+; necesita tierra+muro | agua+muro
 ; validacion aceptado
 ; nota_playtest 8/12 chat: «1 al 4 aceptados, resto descartados» (PtRevisionLaminas)
 ; pide tierra y línea vertical (o agua y línea vertical)

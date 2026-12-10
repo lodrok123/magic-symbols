@@ -137,7 +137,7 @@ func _construir() -> void:
 
 ## 28/11 (Pablo: «mira cómo no sale el muro»): la línea tiene DOS usos según cómo se dibuja la raya (`Sigils.orientacion_linea`): vertical (`linea_z`) = muro, horizontal (`linea_x`) = haz (con la tierra, púas).
 ## La paleta ponía el sello del repertorio (`linea`), que no es ninguno de los dos y la receta lo ignoraba: tierra + «Línea» se quedaba en tierra sola, la losa. Ahora hay un botón por orientación.
-const ROTULOS_LINEA: Dictionary = {"linea_z": "Línea | muro", "linea_x": "Línea — haz"}
+const ROTULOS_LINEA: Dictionary = {"linea_z": "Muro (línea vertical)", "linea_x": "Haz (línea horizontal)"}
 
 
 ## Los glifos que pone cada botón, en orden: los sellos activos del repertorio, con la línea desdoblada en sus dos orientaciones.
@@ -147,8 +147,11 @@ func glifos_que_pone() -> Array:
 		if not Repertoire.sigil_active(nombre):
 			continue
 		if String(nombre) == "linea":
-			lista.append("linea_z")
+			continue                       # 10/12: alias antiguo; cada mitad (haz, muro) tiene su botón si se tiene
+		elif String(nombre) == "haz":
 			lista.append("linea_x")
+		elif String(nombre) == "muro":
+			lista.append("linea_z")
 		else:
 			lista.append(String(nombre))
 	return lista

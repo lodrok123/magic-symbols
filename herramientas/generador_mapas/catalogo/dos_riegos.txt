@@ -1,7 +1,7 @@
 ; catalogo dos_riegos
 ; titulo Dos riegos a la vez
 ; tipo premio
-; necesita agua+linea
+; necesita agua+haz
 ; validacion aceptado
 ; pide agua y línea
 ; resuelto cofre.aparecido

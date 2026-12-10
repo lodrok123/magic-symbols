@@ -308,7 +308,7 @@ func _nombre_linea() -> String:
 ## (como las plantillas) sigue valiendo.
 func _reconocer_glifo(strokes: Array, sector: Vector2) -> Dictionary:
 	var plantillas: Dictionary = gesture_library.templates_for(GestureLibrary.SIGILS)
-	var activos: PackedStringArray = Repertoire.active_sigils()
+	var activos: PackedStringArray = Repertoire.active_sigils_gestos()
 	var directo: Dictionary = GestureRecognizer.recognize(strokes, plantillas, activos)
 
 	var giro: float = -GestureLibrary.giro_glifo(sector)

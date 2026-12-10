@@ -1,7 +1,7 @@
 ; catalogo muro_fuego_raices
 ; titulo Las raíces que rebrotan
 ; tipo paso
-; necesita fuego+linea
+; necesita fuego+muro
 ; validacion ajustes
 ; nota_playtest No puedo pasar el puzzle
 ; pide fuego

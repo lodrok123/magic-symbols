@@ -22,7 +22,10 @@ const FICHAS: Dictionary = {
 	"rayo": {"verbo": "Rayo", "frase": "Descarga y salta por lo mojado.", "bases": "cualquier glifo"},
 	"hielo": {"titulo": "Naudiz", "verbo": "Hielo", "frase": "Congela y hace suelo que resbala.", "bases": "cualquier glifo"},
 	"flecha": {"verbo": "Viaja", "frase": "Lanza el hechizo hacia donde apuntas.", "bases": "bola, barrera (muro que avanza)"},
-	"linea": {"verbo": "Línea", "frase": "Lo alarga en línea o, en vertical, lo levanta.", "bases": "bola (chorro), tierra o agua (muro)"},
+	"linea": {"verbo": "Línea", "frase": "Lo alarga en línea o, en vertical, lo levanta.", "bases": "bola (chorro), tierra o agua (muro)"},      # alias antiguo de Haz + Muro (10/12/2026): ya no es un glifo jugable, la ficha queda para mapas y partidas viejas
+	# 10/12/2026 (Pablo): ᛁ se parte en dos glifos que se ganan por separado. Misma runa (Isa), dos láminas: el título es el del glifo. Frases de UNA sola oración, sin nombrar el otro glifo.
+	"haz": {"titulo": "Haz", "verbo": "Haz", "frase": "Lo lanza recto en un rayo.", "bases": "bola (chorro), tierra (púas)"},
+	"muro": {"titulo": "Muro", "verbo": "Muro", "frase": "Lo levanta delante de ti.", "bases": "tierra, agua, fuego"},
 	"altura": {"verbo": "Altura", "frase": "Lo hace más alto.", "bases": "bloque, barrera"},
 	"pulso": {"verbo": "Crecer", "frase": "Crece mientras vive.", "bases": "bola, barrera"},
 	"permanencia": {"verbo": "Dura", "frase": "Dura más tiempo.", "bases": "barrera, bloque, zona"},
@@ -73,7 +76,7 @@ static func es_sello(id: String) -> bool:
 static func familia(id: String) -> String:
 	if es_sello(id):
 		return "sello"
-	var clave: String = "linea_x" if id == "linea" else Sigils.glifo_v2(id)
+	var clave: String = {"linea": "linea_x", "haz": "linea_x", "muro": "linea_z"}.get(id, Sigils.glifo_v2(id))          # 10/12: `haz` y `muro` son las dos lecturas de ᛁ (`linea` queda de alias)
 	return "potencia" if Sigils.cuenta_dano(clave) else "forma"
 
 

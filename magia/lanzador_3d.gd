@@ -121,7 +121,7 @@ const AVISO_CADUCA: float = 3.0             ## segundos finales en que parpadea
 const CAPACIDAD_PRIMER_LIBRO: Array = [4, 6]
 const PROGRESIONES: Dictionary = {
 	"todo": {"sellos": ["fuego", "agua", "viento", "tierra", "rayo", "hielo"],
-		"glifos": ["flecha", "barrera", "linea", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo"],
+		"glifos": ["flecha", "barrera", "haz", "muro", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado"},
 	# Primer nivel (Pablo, 8/10): UN sello y DOS glifos, una sola página, y como mucho dos glifos en ella.
 	"nivel1": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"], "paginas": 1, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO},
@@ -132,11 +132,11 @@ const PROGRESIONES: Dictionary = {
 	# Se elige con `mundo.kit = "pruebas"`; el Bosque3D no quita ni bloquea nada de esto (solo desbloquea, y es idempotente).
 	# 8/12/2026: + ᚱ raido (el pulso de la demo; antes solo llegaba por cofre y un nivel de pruebas no podía tener a la vez repetición, perforar y pulso: láminas de fuego del bosque, puzle 20).
 	"pruebas": {"sellos": ["fuego", "agua", "viento", "tierra", "rayo", "hielo"],
-		"glifos": ["flecha", "barrera", "linea", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo", "raido"],
+		"glifos": ["flecha", "barrera", "haz", "muro", "altura", "levitacion", "repeticion", "rebote", "pulso", "perforar", "retorno", "buscar", "retardo", "suelo", "raido"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado"},
 	# 27/10: la Gruta Batida (docs/GRUTA_BATIDA.md), el nivel de la BARRERA: tres elementos (fuego, tierra, hielo) y solo flecha, barrera y línea, para que cada puzle se lea como «¿dónde y de qué levanto la barrera?».
 	# El cofre del final da ᛉ permanencia (la barrera que dura).
-	"barrera": {"sellos": ["fuego", "tierra", "hielo"], "glifos": ["flecha", "barrera", "linea"],
+	"barrera": {"sellos": ["fuego", "tierra", "hielo"], "glifos": ["flecha", "barrera", "haz", "muro"],
 		"paginas": 3, "glifos_por_pagina": 4, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO},
 	# 28/10 (Pablo: «la barrera como concepto, sin más elementos que el fuego»): la Gruta Batida nueva. FUEGO + FLECHA y nada más: los tótems enseñan la barrera
 	# y el cofre del santuario da ᛜ (Puzle3D, `glifo=barrera`). La versión de tres elementos queda en docs/GRUTA_PERMANENCIA.md con el kit «barrera».
@@ -145,7 +145,7 @@ const PROGRESIONES: Dictionary = {
 	# cuando existan los cofres que dan cada sello y glifo, el arranque será fuego + flecha, como en «bosque».
 	# 30/11 (Pablo: «mete en el kit el grimorio nv 1»): `grimorio` = nivel del libro con el que arranca el kit (`Equipo3D.nivel_grimorio`: 1 verde de aprendiz, un sello por página · 2 azul · 3 rojo).
 	# Los tres kits de demo llevan el 1; un kit sin la clave lleva el de partida de siempre (`GRIMORIO_POR_DEFECTO`).
-	"demo": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "linea", "barrera", "altura", "raido", "suelo"],
+	"demo": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro", "barrera", "altura", "raido", "suelo"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	# 22/11 (docs/PLAN_HECHIZOS_2026-11-22.md §2): el ARRANQUE de la demo, el kit de todas las escenas de la ruta (Bosque 01 v01, Bosque 02, Cueva, Cueva Resonante,
 	# Monte Sumicio). Lo demás se gana: cofres `glifo=` / `sello=` (flags global.glifo.* / global.sello.*, que Puzle3D._restaurar_glifos rearma en cada nivel),
@@ -153,7 +153,7 @@ const PROGRESIONES: Dictionary = {
 	# (una minimazmorra-cueva que aún no existe, Pablo 22/11): mientras no exista, este kit las da; cuando exista, salen de aquí y las dan sus cofres.
 	# 28/11 (ronda 6, Pablo): kit de los niveles PROTO de Bosque 01 y 02 (`BosqueProto01/02`): es para PROBAR puzles, así que se puede resolver TODO desde que se entra: fuego y agua + flecha, línea, rebote y buscar.
 	# Sin barrera ni altura (es kit de demo: `Repertoire.KITS_DE_DEMO` filtra `GLIFOS_FUERA_DE_DEMO`) y sin cofres de glifo: las recompensas van después.
-	"proto_bosques": {"sellos": ["fuego", "agua"], "glifos": ["flecha", "linea", "rebote", "buscar"],
+	"proto_bosques": {"sellos": ["fuego", "agua"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
 		"paginas": 2, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},

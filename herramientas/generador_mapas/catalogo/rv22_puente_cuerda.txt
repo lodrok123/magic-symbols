@@ -1,7 +1,7 @@
 ; catalogo rv22_puente_cuerda
 ; titulo 22 Cuerda y contrapeso
 ; tipo paso
-; necesita fuego+flecha | agua+linea
+; necesita fuego+flecha | agua+haz
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

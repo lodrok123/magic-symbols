@@ -48,7 +48,7 @@ func _init() -> void:
 		_ok(Repertoire.unlock_element(e), "bosque: se gana %s" % e)
 	_ok(Repertoire.active_elements().size() == 4 and not Repertoire.cabe_elemento(), "bosque: 4 elementos y el libro está lleno de elementos")
 	_ok(not Repertoire.unlock_element("rayo") and not Repertoire.element_active("rayo"), "bosque: el quinto elemento (rayo) no entra")
-	for g in ["barrera", "linea", "altura", "levitacion", "repeticion"]:
+	for g in ["barrera", "linea", "altura", "levitacion"]:          # 10/12: `linea` da haz Y muro (dos casillas): con flecha son 6
 		_ok(Repertoire.unlock_sigil(g), "bosque: se gana %s" % g)
 	_ok(Repertoire.active_sigils().size() == 6 and not Repertoire.cabe_glifo(), "bosque: 6 glifos y el libro está lleno de glifos")
 	_ok(not Repertoire.unlock_sigil("rebote") and not Repertoire.sigil_active("rebote"), "bosque: el séptimo glifo (rebote) no entra")

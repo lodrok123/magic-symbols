@@ -41,7 +41,7 @@ const COLORES_SELLO: Dictionary = {
 	"fuego": Color(1.0, 0.42, 0.14), "agua": Color(0.3, 0.6, 1.0), "tierra": Color(0.72, 0.52, 0.26), "viento": Color(0.7, 0.95, 0.85),
 	"rayo": Color(0.95, 0.9, 0.3), "hielo": Color(0.7, 0.92, 1.0)}
 ## Cómo se escriben en el rótulo los glifos que tienen dos lecturas.
-const NOMBRE_GLIFO: Dictionary = {"linea_x": "línea", "linea_z": "línea", "linea": "línea"}
+const NOMBRE_GLIFO: Dictionary = {"linea_x": "haz", "linea_z": "muro", "linea": "haz"}      # 10/12/2026: ᛁ partida en Haz (horizontal) y Muro (vertical)
 
 ## El atril que está prestando AHORA (solo uno) y la foto de lo que había antes.
 static var _vigente: AtrilPrestamo3D = null

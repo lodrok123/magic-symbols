@@ -1,7 +1,7 @@
 ; catalogo molino_paso_bajo
 ; titulo El molino y la pasarela
 ; tipo salida
-; necesita tierra+linea
+; necesita tierra+muro
 ; validacion pendiente
 ; activa meta.pulsado
 ; pide tierra

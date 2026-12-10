@@ -33,7 +33,7 @@ func _escenario() -> void:
 	_ok("0 el kit proto_bosques es de demo (filtra barrera y altura) y trae lo que piden los 22 puzles", Repertoire.KITS_DE_DEMO.has("proto_bosques") and Lanzador3D.PROGRESIONES.has("proto_bosques"))
 	var kit: Dictionary = Lanzador3D.PROGRESIONES["proto_bosques"]
 	var glifos: Array = Lanzador3D.glifos_del_kit("proto_bosques")
-	_ok("0 kit: fuego y agua; flecha, línea, rebote y buscar; sin barrera ni altura", (kit["sellos"] as Array).has("fuego") and (kit["sellos"] as Array).has("agua") and glifos.has("flecha") and glifos.has("linea") and glifos.has("rebote") and glifos.has("buscar") and not glifos.has("barrera") and not glifos.has("altura"), str(glifos))
+	_ok("0 kit: fuego y agua; flecha, línea, rebote y buscar; sin barrera ni altura", (kit["sellos"] as Array).has("fuego") and (kit["sellos"] as Array).has("agua") and glifos.has("flecha") and glifos.has("haz") and glifos.has("muro") and glifos.has("rebote") and glifos.has("buscar") and not glifos.has("barrera") and not glifos.has("altura"), str(glifos))
 	# 01
 	await _medir_carga("BosqueProto01")
 	_comprobar_proto(P01, false)

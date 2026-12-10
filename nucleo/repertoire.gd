@@ -126,7 +126,25 @@ static func element_active(gesture_name: String) -> bool:
 
 
 static func sigil_active(sigil_name: String) -> bool:
+	if sigil_name == "linea":
+		return linea_activa()        # alias antiguo: vale si se tiene alguna de las dos mitades
 	return _sigils.has(sigil_name)
+
+
+## 10/12/2026 (Pablo: «Haz y Muro, dos glifos que se ganan por separado»): ᛁ `linea` se partió en `haz` (trazo horizontal, = linea_x) y `muro` (vertical, = linea_z).
+## `linea` queda como ALIAS de compatibilidad (partidas viejas, flags `global.glifo.linea`, mapas con `glifo=linea`, kits): desbloquearla da los DOS (`unlock_sigil`, `conseguir_sigil`),
+## bloquearla quita los dos, y preguntar si está activa responde por cualquiera de los dos. Nunca llega a estar en la lista de glifos: lo que se guarda es `haz` y `muro`.
+const LINEA_PARTES: PackedStringArray = ["haz", "muro"]
+
+
+## ¿Se tiene al menos una de las dos lecturas de ᛁ?
+static func linea_activa() -> bool:
+	return _sigils.has("haz") or _sigils.has("muro")
+
+
+## Los glifos del repertorio que se esconden tras un nombre: los dos de ᛁ para el alias `linea`, el propio nombre en el resto.
+static func glifos_de(sigil_name: String) -> PackedStringArray:
+	return LINEA_PARTES if sigil_name == "linea" else PackedStringArray([sigil_name])
 
 
 static func active_elements() -> PackedStringArray:
@@ -135,6 +153,14 @@ static func active_elements() -> PackedStringArray:
 
 static func active_sigils() -> PackedStringArray:
 	return _sigils.duplicate()
+
+
+## Los glifos activos con los NOMBRES DE GESTO que entiende el reconocedor: como `active_sigils`, y `linea` (el gesto de la raya) si se tiene el haz o el muro.
+static func active_sigils_gestos() -> PackedStringArray:
+	var lista: PackedStringArray = _sigils.duplicate()
+	if linea_activa() and not lista.has("linea"):
+		lista.append("linea")
+	return lista
 
 
 ## --- Cambios ---
@@ -165,6 +191,12 @@ static func unlock_element(gesture_name: String) -> bool:
 
 
 static func unlock_sigil(sigil_name: String) -> bool:
+	if sigil_name == "linea":
+		var alguno: bool = false
+		for parte in LINEA_PARTES:
+			if unlock_sigil(parte):
+				alguno = true
+		return alguno
 	if not GestureLibrary.SIGILS.has(sigil_name):
 		push_warning("Repertoire: '%s' no es un sello conocido." % sigil_name)
 		return false
@@ -212,6 +244,12 @@ const PREFIJO_DERIVADO: String = "derivado:"
 
 ## Desbloquea y, si era nuevo, lo deja pendiente de escribirse en el libro. Devuelve true si ERA NUEVO (como `unlock_sigil`).
 static func conseguir_sigil(sigil_name: String) -> bool:
+	if sigil_name == "linea":
+		var alguno: bool = false
+		for parte in LINEA_PARTES:
+			if conseguir_sigil(parte):
+				alguno = true
+		return alguno
 	var nuevo: bool = unlock_sigil(sigil_name)
 	if nuevo and not _por_escribir.has(sigil_name):
 		_por_escribir.append(sigil_name)
@@ -231,6 +269,10 @@ static func tomar_por_escribir() -> PackedStringArray:
 
 
 static func lock_sigil(sigil_name: String) -> void:
+	if sigil_name == "linea":
+		for parte in LINEA_PARTES:
+			lock_sigil(parte)
+		return
 	var i: int = _sigils.find(sigil_name)
 	if i >= 0:
 		_sigils.remove_at(i)

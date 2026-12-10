@@ -1,7 +1,7 @@
 ; catalogo ra26_09
 ; titulo 09 Un muro con ventana de tiro
 ; tipo premio
-; necesita tierra+linea+agua+flecha | agua+flecha
+; necesita tierra+haz+agua+flecha | agua+flecha
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

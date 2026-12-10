@@ -181,7 +181,7 @@ static func texto_solucion(e: Dictionary) -> String:
 
 
 const BLOQUEAN: Array[String] = ["cofre", "mural", "roca", "roca_empujable", "receptor", "puerta", "reja", "brasero", "bloque", "columna", "estatua"]
-const NOMBRE_GLIFO: Dictionary = {"flecha": "Flecha", "linea_x": "Haz", "linea_z": "Muro", "linea": "Haz", "raido": "Pulso", "barrera": "Barrera", "pulso": "Crecer", "retardo": "Carga"}
+const NOMBRE_GLIFO: Dictionary = {"flecha": "Flecha", "linea_x": "Haz", "linea_z": "Muro", "haz": "Haz", "muro": "Muro", "linea": "Haz", "raido": "Pulso", "barrera": "Barrera", "pulso": "Crecer", "retardo": "Carga"}
 ## [artículo, singular, plural] de lo que se nombra en los textos de la lámina.
 const NOMBRES: Dictionary = {"brasero": ["el", "brasero", "los braseros"], "cofre": ["el", "cofre", "los cofres"], "mural": ["el", "mural", "los murales"], "placa": ["la", "placa", "las placas"],
 	"roca": ["la", "roca", "las rocas"], "receptor": ["el", "receptor", "los receptores"], "reja": ["la", "reja", "las rejas"], "puerta": ["la", "puerta", "las puertas"],

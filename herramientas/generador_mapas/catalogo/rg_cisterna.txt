@@ -1,7 +1,7 @@
 ; catalogo rg_cisterna
 ; titulo 08 Las dos bocas de la cisterna
 ; tipo premio
-; necesita tierra+linea | agua+flecha
+; necesita tierra+muro | agua+flecha
 ; validacion pendiente
 ; bioma ruinas
 ; resuelto cofre.abierto

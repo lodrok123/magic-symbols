@@ -1,7 +1,7 @@
 ; catalogo lm_camino_que_nace
 ; titulo El camino que nace
 ; tipo paso
-; necesita tierra+suelo+flecha+linea
+; necesita tierra+suelo+flecha+haz
 ; bioma ruinas
 ; validacion pendiente
 ; dificultad 2

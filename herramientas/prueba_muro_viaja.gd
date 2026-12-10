@@ -159,7 +159,7 @@ func _mojada(c: Vector2i) -> bool:
 func _propiedades() -> void:
 	_ok("el interruptor del muro por geometría viene encendido", Hechizo.MURO_POR_GEOMETRIA)
 	var demo: Dictionary = Lanzador3D.PROGRESIONES["demo"]
-	_ok("el kit `demo` trae línea y flecha y NO trae posición ni la necesita (barrera aparte: no se usa)", (demo["glifos"] as Array).has("linea") and (demo["glifos"] as Array).has("flecha"))
+	_ok("el kit `demo` trae línea y flecha y NO trae posición ni la necesita (barrera aparte: no se usa)", (demo["glifos"] as Array).has("haz") and (demo["glifos"] as Array).has("muro") and (demo["glifos"] as Array).has("flecha"))
 	for el in ["fuego", "agua", "tierra"]:
 		var v: Hechizo = _hz(el, {"linea_z": 1, "flecha": 1})
 		_ok("%s · ᛁz + ᛇ: muro_geo, es_muro, viaja como volumen y NO es proyectil ni haz (alcance %.1f, vel %.1f)" % [el, v.distancia_max, v.velocidad],

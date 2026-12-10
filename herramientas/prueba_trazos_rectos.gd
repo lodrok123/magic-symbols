@@ -99,12 +99,12 @@ func _tabla() -> void:
 	for s in GestureLibrary.SIGILS:
 		if not TrazosRectos.SELLOS.has(s):
 			sin_trazo.append(s)
-	var esperados: PackedStringArray = ["levitacion", "amplificar", "retardo", "atraccion", "espejo", "linea", "posicion"]       # 8/12/2026: + posicion, glifo del libro que aún no tiene dibujo (pendiente de que Pablo lo diseñe)
+	var esperados: PackedStringArray = ["levitacion", "amplificar", "retardo", "atraccion", "espejo", "linea", "haz", "muro", "posicion"]       # 8/12/2026: + posicion, glifo del libro que aún no tiene dibujo (pendiente de que Pablo lo diseñe)
 	var raros: PackedStringArray = []
 	for s in sin_trazo:
 		if not esperados.has(s):
 			raros.append(s)
-	_ok("1 los sellos sin trazo son solo los antiguos y `linea`", raros.is_empty(), "sin trazo: " + str(sin_trazo))
+	_ok("1 los sellos sin trazo son solo los antiguos y `linea` (y haz y muro, sus dos orientaciones)", raros.is_empty(), "sin trazo: " + str(sin_trazo))
 	var mal: PackedStringArray = []
 	for tabla in [TrazosRectos.ELEMENTOS, TrazosRectos.SELLOS]:
 		for nombre in tabla:

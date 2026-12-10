@@ -1,7 +1,7 @@
 ; catalogo rv14_setas_veneno
 ; titulo 14 Dos maneras de despejar la niebla
 ; tipo premio
-; necesita fuego+flecha | agua+linea
+; necesita fuego+flecha | agua+haz
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

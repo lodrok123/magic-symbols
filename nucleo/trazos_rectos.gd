@@ -334,8 +334,10 @@ static func texto_guia(nombre: String, es_elemento: bool) -> String:
 	var tabla: Dictionary = ELEMENTOS if es_elemento else SELLOS
 	if tabla.has(nombre):
 		return String(tabla[nombre])
-	if not es_elemento and nombre == "linea":
+	if not es_elemento and (nombre == "linea" or nombre == "haz" or nombre == "linea_x"):
 		return "R"
+	if not es_elemento and (nombre == "muro" or nombre == "linea_z"):
+		return "D"          # 10/12: el muro es la raya vertical (el libro rojo ya enseñaba linea_z como «D»)
 	return ""
 
 

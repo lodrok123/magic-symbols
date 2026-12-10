@@ -1,7 +1,7 @@
 ; catalogo hielo_pista
 ; titulo Bloque de hielo en la pista
 ; tipo salida
-; necesita tierra+linea
+; necesita tierra+muro
 ; validacion aceptado
 ; pide tierra y línea vertical
 ; prueba solucion A: muro_geometria | golpe tierra 2:3 con linea_z desde 2:6 | empuja bloque n 1 | espera placa activo | max 10

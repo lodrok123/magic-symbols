@@ -1424,7 +1424,7 @@ func _familia_asistencia(strokes: Array) -> Dictionary:
 	for nombre in plantillas:
 		if EjesRecetaUi.exenta_del_giro(String(nombre)):
 			sin_giro.append(String(nombre))
-	return {"plantillas": plantillas, "activos": Repertoire.active_sigils(), "giro": giro, "sin_giro": sin_giro}
+	return {"plantillas": plantillas, "activos": Repertoire.active_sigils_gestos(), "giro": giro, "sin_giro": sin_giro}
 
 
 ## Una lectura de lo que llevas dibujado (los trazos cerrados y el que está en curso).
@@ -1489,7 +1489,7 @@ func _reconocer_real(caster: Node, strokes: Array, sector: Vector2) -> Dictionar
 	elif caster.has_method("_reconocer_glifo"):
 		r = caster.call("_reconocer_glifo", strokes, sector)
 	else:
-		r = GestureRecognizer.recognize(strokes, library.templates_for(GestureLibrary.SIGILS), Repertoire.active_sigils())
+		r = GestureRecognizer.recognize(strokes, library.templates_for(GestureLibrary.SIGILS), Repertoire.active_sigils_gestos())
 	return {"name": str(r.get("name", "")), "accepted": bool(r.get("accepted", false))}
 
 
@@ -1902,8 +1902,8 @@ func _draw_legend() -> void:
 		slot = 0
 		limite = casillas_abiertas(false)
 	for gesture_name in GestureLibrary.SIGILS:
-		if not Repertoire.sigil_active(gesture_name):
-			continue
+		if gesture_name == "linea" or not Repertoire.sigil_active(gesture_name):
+			continue                    # 10/12: `linea` es el alias antiguo de Haz + Muro, que tienen su propia casilla
 		if slot >= limite:
 			return
 		var glyph: Texture2D = Sigils.GLYPHS.get(gesture_name)
@@ -1955,8 +1955,8 @@ func _draw_legend_avanzado(caster) -> void:
 	var ley: Array = _libro().get("leyenda", [])
 	var slot: int = 0
 	for gesture_name in GestureLibrary.SIGILS:
-		if not Repertoire.sigil_active(gesture_name):
-			continue
+		if gesture_name == "linea" or not Repertoire.sigil_active(gesture_name):
+			continue                    # 10/12: `linea` es el alias antiguo de Haz + Muro, que tienen su propia casilla
 		if slot >= ley.size():
 			return
 		var glyph: Texture2D = Sigils.GLYPHS.get(gesture_name)

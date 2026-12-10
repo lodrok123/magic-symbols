@@ -57,7 +57,9 @@ const SIGILS: PackedStringArray = [
 	"atraccion",   # NUEVO: puntas que convergen
 	"espejo",      # NUEVO: eje con dos puntas hacia fuera
 	"permanencia", # ᛉ algiz (19/10, Pablo): lo que sale se queda más tiempo. Hasta que Pablo grabe sus muestras con G no se reconoce
-	"linea",       # raya (ᛁ isa): con un elemento es un RAYO («haz», 21/10, Pablo); el muro es solo de `barrera`
+	"linea",       # raya (ᛁ isa): el GESTO. Desde el 10/12/2026 ya no es un glifo del libro: se parte en `haz` y `muro` (abajo) y `linea` queda como alias de los dos (`Repertoire.unlock_sigil("linea")`)
+	"haz",         # 10/12/2026 (Pablo): ᛁ horizontal (= linea_x en las páginas): el rayo. Mismo trazo que `linea`, sin muestras propias: la orientación del trazo decide cuál de los dos es
+	"muro",        # 10/12/2026 (Pablo): ᛁ vertical (= linea_z): levanta un muro delante. Se gana por separado del haz
 	"altura",      # ⊥: estira la forma hacia arriba (fase 8)
 	"raido",       # ᚱ (23/10, Pablo): el glifo «pulso» nuevo (Sigils.nombre_visible); el volumen suelta un pulso que recorre los conductores. Se obtiene en el cofre legendario de la Cueva
 	"perforar",    # ᚦ thurisaz (30/10, H5): el proyectil atraviesa enemigos. Sin muestras hasta que Pablo las grabe con G
@@ -98,6 +100,8 @@ const BIBLIA: Dictionary = {
 	"veneno":     {"futhark": "ᚹ", "nombre_runa": "wunjo", "uso": "enemigos"},
 	"hielo":      {"futhark": "ᚺ", "nombre_runa": "hagalaz", "uso": "elemento"},
 	"linea":      {"futhark": "ᛁ", "nombre_runa": "isa", "uso": "sello"},
+	"haz":        {"futhark": "ᛁ", "nombre_runa": "isa", "uso": "sello"},       # 10/12: ᛁ partida en dos glifos (haz horizontal y muro vertical): la misma runa, dos usos
+	"muro":       {"futhark": "ᛁ", "nombre_runa": "isa", "uso": "sello"},
 	"naturaleza": {"futhark": "ᛃ", "nombre_runa": "jera", "uso": "asset"},
 	"flecha":     {"futhark": "ᛇ", "nombre_runa": "eihwaz", "uso": "sello"},
 	"sombra":     {"futhark": "ᛈ", "nombre_runa": "perthro", "uso": "asset"},

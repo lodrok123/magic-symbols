@@ -1,7 +1,7 @@
 ; catalogo lm_ola_que_avanza
 ; titulo La ola que avanza
 ; tipo paso
-; necesita agua+flecha+linea
+; necesita agua+flecha+muro
 ; bioma ruinas
 ; validacion pendiente
 ; dificultad 3

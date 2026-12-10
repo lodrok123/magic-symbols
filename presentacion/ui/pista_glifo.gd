@@ -156,6 +156,8 @@ func _poner_alfa(a: float, col: Color) -> void:
 
 ## ¿Este nombre de glifo de una página es la runa de la pista? (`linea_x`/`linea_z` son `linea`; `levitacion` vale como `altura`.)
 func _es_la_runa(g: String) -> bool:
+	if id == "linea":
+		return Sigils.repertorio_de(g) in Repertoire.LINEA_PARTES          # 10/12: la pista antigua de `linea` se cumple con el haz o con el muro
 	return g == id or Sigils.repertorio_de(g) == id or Sigils.glifo_v2(g) == Sigils.glifo_v2(id)
 
 

@@ -1,7 +1,7 @@
 ; catalogo rv17_riegos_gotera
 ; titulo 17 Un chorro o la gotera
 ; tipo premio
-; necesita agua+linea | agua+flecha
+; necesita agua+haz | agua+flecha
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

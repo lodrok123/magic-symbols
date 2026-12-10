@@ -1,7 +1,7 @@
 ; catalogo ra26_01
 ; titulo 01 Dos caños, un solo trazo
 ; tipo paso
-; necesita agua+linea
+; necesita agua+haz
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

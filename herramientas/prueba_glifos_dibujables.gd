@@ -66,6 +66,8 @@ func _procedencias_glifos() -> Dictionary:
 
 ## Con qué nombre de gesto se DIBUJA un glifo: el suyo si tiene muestras, o el de un alias (altura se traza como levitacion).
 func _gesto_de(glifo: String, lib: GestureLibrary) -> String:
+	if glifo == "haz" or glifo == "muro":
+		glifo = "linea"          # 10/12/2026: haz y muro son las dos orientaciones del mismo trazo (la raya `linea`)
 	if lib.sample_count(glifo) > 0:
 		return glifo
 	for alias in Sigils.ALIAS_V2:

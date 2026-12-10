@@ -235,7 +235,7 @@ const COFRES: Dictionary = {
 		"engarce_glifo:1": "Engarce de glifo", "hoja_grimorio:1+oro:50": "Hoja de grimorio y 50 de oro",
 		"fragmento_tintero:1+oro:40": "Fragmento de tintero y 40 de oro"}},       # 24/11: para cofres de secreto y de puzle (la savia, en los de combate)
 	"legendario": {"titulo": "Legendario", "modelo": "legendario", "da": "oro:150+pocion_grande:2", "premios": {
-		"glifo:barrera": "Glifo «barrera»", "glifo:linea": "Glifo «línea»", "glifo:raido": "Glifo «raido» (pulso)",
+		"glifo:barrera": "Glifo «barrera»", "glifo:haz": "Glifo «haz» (línea horizontal)", "glifo:muro": "Glifo «muro» (línea vertical)", "glifo:linea": "Glifo «línea» (antiguo: haz y muro a la vez)", "glifo:raido": "Glifo «raido» (pulso)",
 		"glifo:permanencia": "Glifo «permanencia»", "fragmento_savia:1": "Sin glifo: un fragmento de savia más",
 		"fragmento_tintero:1": "Sin glifo: un fragmento de tintero más"}},
 }
@@ -7310,7 +7310,7 @@ func _rec_candidatas_filtro(nd: Dictionary, usadas: Dictionary) -> Array:
 		for r in pide:
 			var en_alguna: bool = false
 			for alt in e["necesita"]:
-				en_alguna = en_alguna or (alt as Array).has(r)
+				en_alguna = en_alguna or (alt as Array).has(r) or (r == "linea" and ((alt as Array).has("haz") or (alt as Array).has("muro")))       # 10/12: `linea` (antiguo) vale por haz o muro
 			cumple = cumple and en_alguna
 		if cumple:
 			ids.append(cid)

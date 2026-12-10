@@ -122,6 +122,9 @@ const GLYPHS: Dictionary = {
 	# lo gira al pintar (`EjesRecetaUi.giro_linea`: linea_x 90°, linea_z 0°). `linea` se queda para la chuleta y la paleta (GestureLibrary.SIGILS).
 	"linea_x": preload("res://art/ui/glyphs/linea.png"),
 	"linea_z": preload("res://art/ui/glyphs/linea.png"),
+	# 10/12/2026 (Pablo): ᛁ se parte en DOS glifos que se ganan por separado: `haz` (= linea_x, trazo horizontal) y `muro` (= linea_z, vertical). Mismo PNG; el libro gira el del haz 90° (`EjesRecetaUi.giro_linea`).
+	"haz": preload("res://art/ui/glyphs/linea.png"),
+	"muro": preload("res://art/ui/glyphs/linea.png"),
 	# 19/10: ᛉ permanencia (el PNG ya existía en art/ui/glyphs): hace falta aquí para que el panel del laboratorio lo pinte.
 	"permanencia": preload("res://art/ui/glyphs/permanencia.png"),
 	# 23/10 (Pulso resonante, fase 2): ᚱ raido es el glifo «pulso» nuevo (el PNG ya existía en la lámina).
@@ -136,7 +139,7 @@ const GLYPHS: Dictionary = {
 ## NOMBRE QUE VE EL JUGADOR (23/10, decisión de Pablo): el id de un glifo es el de sus muestras grabadas (`GestureLibrary`), su PNG y las tablas, y NO se renombra. Lo que se
 ## muestra (chuleta del libro, paleta, «se parece a…») pasa por aquí: el ᚷ de siempre (id `pulso`, parámetro `crece`) se ve como «crecer», y el ᚱ nuevo (id `raido`, parámetro
 ## `resuena`) se ve como «pulso». Un id que no esté aquí se muestra tal cual.
-const NOMBRE_VISIBLE: Dictionary = {"pulso": "crecer", "raido": "pulso", "retardo": "carga"}      # 30/10: ⧖ retardo se ve como «carga» (más potente a cambio de esperar); el id no cambia
+const NOMBRE_VISIBLE: Dictionary = {"pulso": "crecer", "raido": "pulso", "retardo": "carga", "linea_x": "haz", "linea_z": "muro"}      # 10/12: las dos lecturas de ᛁ se ven como Haz y Muro      # 30/10: ⧖ retardo se ve como «carga» (más potente a cambio de esperar); el id no cambia
 
 
 static func nombre_visible(id: String) -> String:
@@ -263,7 +266,7 @@ static func allowed_on(sigil_name: String, sector: Vector2) -> bool:
 ##   inicio     valor con el que arranca (el radio base en los ejes; 1 en las copias y en la solidez; 0 en el resto)
 ##   por_glifo  cuánto aporta CADA glifo: se SUMA, o se MULTIPLICA si modo == "multiplica"
 ##   tope       el valor no pasa de aquí (en casillas de SEMIEJE para los ejes)
-##   repertorio nombre del glifo en el Repertoire/libro (linea_x y linea_z son dos lecturas del mismo ᛁ)
+##   repertorio nombre del glifo en el Repertoire/libro (10/12/2026: linea_x = `haz`, linea_z = `muro`: dos glifos que se ganan por separado; `linea` queda como alias de los dos)
 ##   cooldown   recarga de la página, la MISMA que le da hoy `FORM` (V2 no toca la recarga)
 const RADIO_BASE_V2: float = 0.10         ## semieje base en metros-casilla (24/10, decisión de Pablo «base 0,10 y cada glifo suma 0,10»: antes 0,25 desde el 19/10 y 0,15 antes; la esfera base mide 0,2 m de ancho)
 const TOPE_EJE_HORIZONTAL_V2: float = 3.0  ## semieje máximo en X y Z (§1.9: 6 m de ancho o fondo total)
@@ -388,8 +391,8 @@ static var HAZ_ACTIVO: bool = true
 ## Más `repertorio` (nombre en el libro) y `cooldown` (recarga de la página). **Un glifo nuevo es solo datos aquí.**
 ## 13/11 (T9): es la ÚNICA tabla de glifos de la receta V2. Se retiró `GLIFOS_V2` (la misma tabla en el idioma antiguo de ejes y propiedades) y `aplicar_v2` (su intérprete), que solo leía el camino «Campo».
 const GLIFOS: Dictionary = {
-	"linea_x": {"cuenta_dano": false, "repertorio": "linea", "cooldown": 2.0, "tinta": {"por_glifo": 0.0, "tope": 0.0}, "momento": "inicio", "paso": 1, "modificadores": [{"campo": "semiejes.x", "op": "suma_primero", "valor": PASO_ANCHO_V2, "luego": PASO_LUEGO_V2, "tope": TOPE_EJE_HORIZONTAL_V2}]},
-	"linea_z": {"cuenta_dano": false, "repertorio": "linea", "cooldown": 2.0, "tinta": {"por_glifo": 0.0, "tope": 0.0}, "momento": "inicio", "paso": 1, "modificadores": [{"campo": "semiejes.z", "op": "suma_primero", "valor": PASO_FONDO_V2, "luego": PASO_LUEGO_V2, "tope": TOPE_EJE_HORIZONTAL_V2}]},
+	"linea_x": {"cuenta_dano": false, "repertorio": "haz", "cooldown": 2.0, "tinta": {"por_glifo": 0.0, "tope": 0.0}, "momento": "inicio", "paso": 1, "modificadores": [{"campo": "semiejes.x", "op": "suma_primero", "valor": PASO_ANCHO_V2, "luego": PASO_LUEGO_V2, "tope": TOPE_EJE_HORIZONTAL_V2}]},
+	"linea_z": {"cuenta_dano": false, "repertorio": "muro", "cooldown": 2.0, "tinta": {"por_glifo": 0.0, "tope": 0.0}, "momento": "inicio", "paso": 1, "modificadores": [{"campo": "semiejes.z", "op": "suma_primero", "valor": PASO_FONDO_V2, "luego": PASO_LUEGO_V2, "tope": TOPE_EJE_HORIZONTAL_V2}]},
 	"altura": {"cuenta_dano": false, "repertorio": "altura", "cooldown": 2.0, "tinta": {"por_glifo": 0.0, "tope": 0.0}, "momento": "inicio", "paso": 1, "modificadores": [{"campo": "semiejes.y", "op": "suma_decreciente", "valor": PASO_ALTURA_V2, "factor": FACTOR_DECRECIENTE_ALTURA_V2, "tope": TOPE_EJE_ALTURA_V2}]},
 	# La flecha (18/10, diseño de Pablo): el 1.er glifo la pone en marcha (velocidad 4 u/s) y da 2 casillas de alcance; cada glifo SUCESIVO suma 1 casilla (solo alcance, la velocidad no cambia).
 	"flecha": {"cuenta_dano": false, "repertorio": "flecha", "cooldown": 1.0, "tinta": {"por_glifo": 2.0, "tope": 8.0}, "momento": "continuo", "paso": 3, "modificadores": [
@@ -473,6 +476,18 @@ static func glifo_v2(sigil_name: String) -> String:
 ## Repetir la misma sí (más largo o más ancho). Si se escribe la contraria, el libro BORRA todas las ᛁ de la página y la nueva no entra (`Grimorio._anular_lineas`).
 ## false = como antes (se mezclan y en empate gana el muro, `Hechizo.muro_geo`). Solo lo aplica el libro: `Hechizo.construir` y los laboratorios no lo miran.
 static var LINEAS_SIN_MEZCLA: bool = true
+## 10/12/2026 (Pablo: Haz y Muro son dos glifos y solo vale una geometría por página): lo que dice el libro al borrar las líneas de la página, y al trazar la orientación de un glifo que aún no se tiene.
+const AVISO_LINEAS_SIN_MEZCLA: String = "Haz o Muro: no caben los dos en una página"
+
+
+## «Aún no conoces el Muro» / «el Haz»: el aviso del libro cuando se traza la orientación de ᛁ de un glifo que no se tiene. "" si `sigil_name` no es una línea.
+static func aviso_linea_desconocida(sigil_name: String) -> String:
+	match glifo_v2(sigil_name):
+		"linea_x":
+			return "Aún no conoces el Haz"
+		"linea_z":
+			return "Aún no conoces el Muro"
+	return ""
 
 
 ## La orientación de ᛁ que choca con `sigil_name` según la regla «rayo o muro» («linea_z» para «linea_x» y al revés); "" si no es una línea.
@@ -555,7 +570,7 @@ static func glifos_hasta_tope(nombre: String) -> int:
 	return 1
 
 
-## Nombre del glifo en el Repertoire/libro: linea_x y linea_z son el mismo ᛁ (`linea`). Lo que no esté en GLIFOS se devuelve igual.
+## Nombre del glifo en el Repertoire/libro: linea_x -> `haz`, linea_z -> `muro` (10/12/2026; antes los dos eran `linea`). Lo que no esté en GLIFOS se devuelve igual.
 static func repertorio_de(sigil_name: String) -> String:
 	return String(GLIFOS[sigil_name]["repertorio"]) if GLIFOS.has(sigil_name) else sigil_name
 

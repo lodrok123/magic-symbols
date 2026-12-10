@@ -1,7 +1,7 @@
 ; catalogo rv13_veta_dos_caminos
 ; titulo 13 El atajo de piedra y el rodeo del pulso
 ; tipo premio
-; necesita tierra+linea+fuego+flecha | fuego+flecha
+; necesita tierra+muro+fuego+flecha | fuego+flecha
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

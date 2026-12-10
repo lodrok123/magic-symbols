@@ -9,7 +9,7 @@ extends "res://herramientas/escenario_base.gd"
 ## 5 · La ventana de los demás setos no cambia (1 s): el defecto y una línea sin `ventana=`.
 
 const RUTA: String = "res://escenas/PruebaSalaVenaRecta.tscn"
-const GLIFO: String = "linea"
+const GLIFO: String = "haz"          # 10/12/2026: ᛁ partida; el tintero da el haz (la línea horizontal)
 
 var _z: Puzle3D = null
 

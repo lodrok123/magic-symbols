@@ -1,7 +1,7 @@
 ; catalogo lm_muro_que_despeja
 ; titulo El muro que despeja
 ; tipo paso
-; necesita tierra+flecha+linea
+; necesita tierra+flecha+muro
 ; bioma ruinas
 ; validacion pendiente
 ; dificultad 3

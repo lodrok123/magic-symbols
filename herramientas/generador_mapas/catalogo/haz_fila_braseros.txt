@@ -1,7 +1,7 @@
 ; catalogo haz_fila_braseros
 ; titulo La fila que se apaga
 ; tipo salida
-; necesita fuego+linea
+; necesita fuego+haz
 ; validacion ajustes
 ; nota_playtest la fila no funciona. No es lo sufcente larga.
 ; pide fuego

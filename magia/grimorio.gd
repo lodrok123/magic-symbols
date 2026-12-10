@@ -563,10 +563,13 @@ func _add_sigil_gesture(strokes: Array, sector: Vector2) -> void:
 	# pasar por el $P, si el jugador lo conoce; si no lo conoce, sigue siendo el atajo de siempre (componente sin sello). Entra como `linea_x` o
 	# `linea_z` (`_nombre_linea`): sin eso la receta V2 no vería nunca ᛁ (`Receta3D` solo conoce las dos lecturas) y el libro no tendría qué enseñar.
 	if strokes.size() == 1 and _is_straight(strokes):
-		if Repertoire.sigil_active("linea") and Sigils.is_known("linea"):
-			Sfx.play(self, "sello_ok")
+		# 10/12/2026: ᛁ se partió en Haz (horizontal) y Muro (vertical). Con alguno de los dos, la raya entra con su orientación y `add_sigil` rechaza, con aviso, la que aún no se conoce.
+		if Repertoire.linea_activa() and Sigils.is_known("linea"):
+			var nombre_raya: String = _nombre_linea()
+			if Repertoire.sigil_active(Sigils.repertorio_de(nombre_raya)):
+				Sfx.play(self, "sello_ok")
 			PlayLog.event("trazo", {"tipo": "glifo", "nombre": "linea", "margen": 9.99, "calidad": 1.0, "girado": false, "raya": true})
-			add_sigil(sector, _nombre_linea(), 1.0)
+			add_sigil(sector, nombre_raya, 1.0)
 		else:
 			_add_component(sector)
 		return
@@ -667,7 +670,7 @@ func _nombre_linea() -> String:
 ## vale, y las plantillas grabadas en otro sector siguen valiendo.
 func _reconocer_glifo(strokes: Array, sector: Vector2) -> Dictionary:
 	var plantillas: Dictionary = gesture_library.templates_for(GestureLibrary.SIGILS)
-	var activos: PackedStringArray = Repertoire.active_sigils()
+	var activos: PackedStringArray = Repertoire.active_sigils_gestos()
 	var directo: Dictionary = GestureRecognizer.recognize(strokes, plantillas, activos)
 
 	if not ROTAR_POR_SECTOR or absf(sector.angle()) < 0.01:
@@ -807,7 +810,8 @@ func _gesture_name_of(rune: Runes.Type) -> String:
 func _refuse_locked(kind: String, gesture_name: String) -> void:
 	Sfx.play(self, "sello_no")
 	print("Aún no conoces ese ", kind, ": '", gesture_name, "'.")
-	_feedback("Aún no conoces '%s'" % gesture_name)
+	var linea: String = Sigils.aviso_linea_desconocida(gesture_name)          # 10/12: «Aún no conoces el Muro» / «el Haz»
+	_feedback(linea if linea != "" else "Aún no conoces '%s'" % gesture_name)
 	PlayLog.event("fallo", {"tipo": "bloqueado", "parece": gesture_name})
 
 
@@ -896,8 +900,12 @@ func _hay_glifo(glifo_v2: String) -> bool:
 	return false
 
 
-## Regla «rayo o muro»: quita de la página activa TODAS las ᛁ (las dos orientaciones) con su calidad y su paso de deshacer; la nueva (`nuevo`) no se escribe.
-## Rechazo sutil: el sonido de pasar página (no el «sello_no» de un error), un aviso corto y la señal `lineas_anuladas` para el VFX.
+## 10/12/2026: cuántas veces ha borrado el libro las líneas de una página por la regla «Haz o Muro» (el libro rojo lo mira para enseñar el aviso aunque la página haya cambiado).
+var anulaciones_lineas: int = 0
+
+
+## Regla «Haz o Muro» (antes «rayo o muro»): quita de la página activa TODAS las ᛁ (las dos orientaciones) con su calidad y su paso de deshacer; la nueva (`nuevo`) no se escribe.
+## Rechazo sutil: el sonido de pasar página (no el «sello_no» de un error), el aviso `Sigils.AVISO_LINEAS_SIN_MEZCLA` en el libro y la señal `lineas_anuladas` para el VFX.
 func _anular_lineas(nuevo: String, sector_nuevo: Vector2) -> void:
 	var vaciados: Array = []
 	var quitados: Array = []
@@ -928,7 +936,8 @@ func _anular_lineas(nuevo: String, sector_nuevo: Vector2) -> void:
 		if sellos.is_empty():
 			current_components.erase(component)
 	Sfx.play_ui("pagina", DB_DESHACER)
-	_feedback("El rayo y el muro se anulan")
+	anulaciones_lineas += 1
+	_feedback(Sigils.AVISO_LINEAS_SIN_MEZCLA, 2.2)          # 10/12: dice por qué se borró (Haz y Muro son dos glifos, pero en una página solo cabe una geometría)
 	print("Regla «rayo o muro»: '", nuevo, "' choca con ", quitados, "; se borran las líneas de la página.")
 	PlayLog.event("fallo", {"tipo": "lineas_anuladas", "nuevo": nuevo, "borrados": quitados})
 	_actualizar_resumen(page)
@@ -1089,7 +1098,7 @@ func quitar_glifo_hueco(i: int) -> bool:
 ## así que respeta el presupuesto de glifos por página (`Repertoire.max_sigils_per_page`), los huecos del libro activo, el nombre automático (H16) y el guardado (`volcar_paginas`).
 ## Si no cabe en ninguna NO toca nada (ni siquiera la página seleccionada): quien lo llama avisa «Escríbelo en el libro». No toca `Repertoire._por_escribir`: el libro sigue anotando el glifo.
 func equipar_glifo_nuevo(id: String) -> int:
-	var nombre: String = "linea_x" if id == "linea" else id          # `linea` es el id del repertorio; en las páginas va como su orientación
+	var nombre: String = {"linea": "linea_x", "haz": "linea_x", "muro": "linea_z"}.get(id, id)          # `haz` y `muro` son ids del repertorio; en las páginas van como su orientación (`linea`, el alias antiguo, como el haz)
 	if not Repertoire.sigil_active(Sigils.repertorio_de(nombre)):
 		return -1
 	var disponibles: int = mini(PAGES, mini(pages.size(), Repertoire.pages_available(PAGES)))
