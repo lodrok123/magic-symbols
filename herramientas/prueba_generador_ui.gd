@@ -1478,9 +1478,21 @@ func _fase3() -> void:
 		todas_2 = todas_2 and int(Catalogo.todos().get(String(pz2[k]), {}).get("dificultad", 0)) == 2
 	_ok(todas_2 and var_to_str((_ui.get("_par") as Dictionary).get("dificultad")) == var_to_str([2, 2]), "dificultad 2-2 «solo con dificultad»: el reparto solo pone plantillas de dificultad 2 (%s; sin filtro, %d)" % [str(pz2.values()), sin_filtro],
 		str((_ui.get("_mapa") as Dictionary)["avisos"]))
-	_ui.call("_poner_dificultad", 3, 3, true)
-	await _asentar()
-	_ok(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).is_empty(), "dificultad 3-3 «solo con dificultad»: ninguna plantilla la tiene, el reparto no pone ninguna")
+	# 10/12: la dificultad «vacía» se busca en el catálogo (antes se suponía la 3, que ya tienen varias plantillas): la primera de 1..5 que ninguna plantilla lleva.
+	var d_vacia: int = 0
+	for d in range(5, 0, -1):
+		var hay: bool = false
+		for cid in Catalogo.todos():
+			hay = hay or int(Catalogo.todos()[cid].get("dificultad", 0)) == d
+		if not hay:
+			d_vacia = d
+			break
+	if d_vacia > 0:
+		_ui.call("_poner_dificultad", d_vacia, d_vacia, true)
+		await _asentar()
+		_ok(((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).is_empty(), "dificultad %d-%d «solo con dificultad»: ninguna plantilla la tiene, el reparto no pone ninguna" % [d_vacia, d_vacia])
+	else:
+		_ok(true, "todas las dificultades 1..5 tienen plantillas: no hay una «vacía» que probar (se prueba el filtro 2-2 de arriba)")
 	_ui.call("_poner_dificultad", 1, 5, false)
 	await _asentar()
 	_ok(not (_ui.get("_par") as Dictionary).has("dificultad") and not (_ui.get("_par") as Dictionary).has("solo_con_dificultad") and ((_ui.get("_mapa") as Dictionary)["puzles"] as Dictionary).size() == sin_filtro,

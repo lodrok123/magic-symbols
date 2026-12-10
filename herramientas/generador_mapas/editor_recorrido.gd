@@ -281,11 +281,13 @@ class FichaFlotante extends PanelContainer:
 	const APARTE: float = 10.0                     ## píxeles entre la ficha y lo señalado
 	var pedir: Callable = Callable()               ## (pos: Vector2) -> String
 	var evitar: Callable = Callable()              ## (pos: Vector2) -> Rect2: lo que no debe tapar (vacío = solo el cursor)
+	var imagen: Callable = Callable()              ## 10/12 (opcional) (pos: Vector2) -> Texture2D: una imagen sobre el texto (la lámina de un puzle); null = sin imagen
 	var _pos: Vector2 = Vector2(-1, -1)
 	var _t: float = 0.0
 	var _clave: String = ""
 	var _txt: Label = Label.new()
 	var _gris: Label = Label.new()
+	var _img: TextureRect = TextureRect.new()
 
 	func _init() -> void:
 		visible = false
@@ -302,6 +304,11 @@ class FichaFlotante extends PanelContainer:
 		v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		v.add_theme_constant_override("separation", 2)
 		add_child(v)
+		_img.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_img.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		_img.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		_img.visible = false
+		v.add_child(_img)
 		for l in [_txt, _gris]:
 			(l as Label).mouse_filter = Control.MOUSE_FILTER_IGNORE
 			v.add_child(l)
@@ -347,6 +354,11 @@ class FichaFlotante extends PanelContainer:
 		_txt.text = texto.substr(0, k) if k >= 0 else texto
 		_gris.text = texto.substr(k + 1) if k >= 0 else ""
 		_gris.visible = _gris.text != ""
+		var tex: Texture2D = imagen.call(pos) as Texture2D if imagen.is_valid() else null
+		_img.texture = tex
+		_img.visible = tex != null
+		if tex != null:
+			_img.custom_minimum_size = tex.get_size()
 		_pos = pos
 		visible = true
 		size = Vector2.ZERO

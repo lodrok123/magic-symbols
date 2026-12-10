@@ -96,6 +96,7 @@ extends RefCounted
 ##                                   (pasa cualquier filtro, salvo que se pida `solo_con_dificultad`).
 ##   ; peso <decimal>                cuánto la prefiere el reparto estable de v2 (1 sin la línea): peso 2 sale el doble de veces a la larga (ver
 ##                                   `_plantillas_por_puntuacion` en el generador). 0 o negativo no vale.
+##   ; paso <n> <título> | <texto>  (10/12, opcional, hasta tres) un paso de la LÁMINA del puzle (`lamina_puzle.gd`: plano + tres pasos + captura del juego). El generador la ignora.
 ## Y `; entrada` (fase 2) ahora también cuenta fuera de «recorrido» (con v2): la plantilla que la declara solo se reparte sola en una sala con una puerta por
 ## alguno de esos lados (reflejada: e↔o). `analizar_texto` comprueba un texto sin guardarlo; `guardar` lo valida, hace copia y recarga.
 
@@ -284,7 +285,8 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	var e: Dictionary = {"id": id_defecto, "titulo": id_defecto, "tipo": "premio", "pide": "", "activa": "", "resuelto": "", "estira": "", "ancho_min": 0, "barrera": false, "filas": [], "lineas": [], "lineas_cueva": [], "ancho": 0, "alto": 0,
 		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false, "mixta": "auto",
 		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {},       # 3/12: las de la fase 2 (ver arriba)
-		"espejo": "auto", "dificultad": 0, "peso": 1.0}                                       # 3/12: las de la fase 3 (0 = sin dificultad)
+		"espejo": "auto", "dificultad": 0, "peso": 1.0,                                       # 3/12: las de la fase 3 (0 = sin dificultad)
+		"pasos": []}                                                                          # 10/12: `; paso <n> <título> | <texto>` de la lámina (ver `lamina_puzle.gd`)
 	for linea in texto.split("\n"):
 		var l: String = String(linea).replace("\r", "")
 		if l.strip_edges() == "":
@@ -357,6 +359,13 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 					e["dificultad"] = resto.to_int() if resto.is_valid_int() and resto.to_int() >= 1 and resto.to_int() <= 5 else 0
 				"peso":
 					e["peso"] = resto.to_float() if resto.is_valid_float() and resto.to_float() > 0.0 else 1.0
+				"paso":
+					# 10/12: un paso de la lámina del puzle (`herramientas/generador_mapas/lamina_puzle.gd`): `; paso 1 Lava el mural | Dispara agua al centro.` El generador no lo usa.
+					var pn: PackedStringArray = resto.split(" ", false)
+					if pn.size() >= 2 and pn[0].is_valid_int():
+						var cuerpo: String = resto.substr(pn[0].length()).strip_edges()
+						var barra: int = cuerpo.find("|")
+						(e["pasos"] as Array).append([pn[0].to_int(), (cuerpo.substr(0, barra) if barra >= 0 else cuerpo).strip_edges(), cuerpo.substr(barra + 1).strip_edges() if barra >= 0 else ""])
 				"desde_mapa":
 					e["desde_mapa"] = resto
 				"recorte":
@@ -380,6 +389,9 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	e["alto"] = (e["filas"] as Array).size()
 	if String(e["resuelto"]) == "" and String(e["activa"]).contains("."):
 		e["resuelto"] = e["activa"]                  # un activador está resuelto cuando da su señal
+	(e["pasos"] as Array).sort_custom(func(a: Array, b: Array) -> bool: return int(a[0]) < int(b[0]))
+	for i in range((e["pasos"] as Array).size()):
+		e["pasos"][i] = [e["pasos"][i][1], e["pasos"][i][2]]          # [título, texto] (el número solo ordena)
 	e["espejo_motivos"] = espejo_motivos(e)          # 3/12: por qué NO se puede reflejar en `auto` ([] = se puede); se calcula una vez al leer
 	return e
 
@@ -808,7 +820,7 @@ static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: 
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
-	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso"]
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
 const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV"

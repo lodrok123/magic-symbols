@@ -17,6 +17,8 @@ extends VBoxContainer
 ##     (cuenta todo lo demás que esté marcado, menos esa misma faceta). Dentro de una faceta, cualquiera de sus valores; entre facetas, todas.
 ##   · la LISTA: virtual (solo se dibujan las filas que se ven: con 500 plantillas no hay 500 controles), con miniatura o icono, título, marcas y, con sala, si cabe.
 ##     Ratón quieto encima = su ficha. Clic = `elegida`. Arrastrar = soltarla en el mapa (la vista acepta `{"biblioteca": entrada}`). Clic derecho = el menú «⋯».
+##     10/12: si existe `docs/laminas_puzles/<id>.png` (la lámina que hace `herramientas/lamina_puzle.gd`), la ficha de esa plantilla la lleva ENCIMA del texto (`ruta_lamina`, `imagen_lamina`;
+##     se carga al pedirla, reducida, y se guarda en una caché).
 ## Orden: sin sala, por título; con sala, el de `alternativas_detalle` (las libres, después las que usa otra sala) y luego el resto por título. Las «tres
 ## alternativas» del panel de la sala son `primeros_de_sala(3)`: la misma vista, con la misma función de orden.
 ## Recuerda el último filtro de facetas por combinación de clases. Los valores «sin indicar» (bioma, dificultad) siempre salen y nunca esconden nada por sí solos.
@@ -25,6 +27,7 @@ const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const EditorRecorrido = preload("res://herramientas/generador_mapas/editor_recorrido.gd")
 const EditorPlantilla = preload("res://herramientas/generador_mapas/editor_plantilla.gd")
+const Lamina = preload("res://herramientas/generador_mapas/lamina_puzle.gd")
 
 signal elegida(entrada: Dictionary)                       ## clic en una fila (o `elegir`)
 signal pide_catalogo(que: String, entrada: Dictionary)    ## «⋯»: recargar | nueva | comprobar | editar (entrada = la fila del menú)
@@ -75,6 +78,7 @@ class Lista extends Control:
 	var filas: Array = []
 	var pintar_fila: Callable = Callable()          ## (ci, rect: Rect2, entrada, sobre: bool) -> void
 	var texto_ficha: Callable = Callable()          ## (entrada) -> String
+	var imagen_ficha: Callable = Callable()         ## 10/12 (entrada) -> Texture2D: la lámina del puzle sobre el texto de la ficha (null = sin)
 	var marcada: String = ""                        ## id de la fila resaltada (la que está en la mano)
 	var ficha: EditorRecorrido.FichaFlotante = null
 	var barra: VScrollBar = VScrollBar.new()
@@ -95,6 +99,9 @@ class Lista extends Control:
 		ficha.pedir = func(p: Vector2) -> String:
 			var i: int = fila_en(p)
 			return String(texto_ficha.call(filas[i])) if i >= 0 and texto_ficha.is_valid() else ""
+		ficha.imagen = func(p: Vector2) -> Texture2D:
+			var i: int = fila_en(p)
+			return imagen_ficha.call(filas[i]) as Texture2D if i >= 0 and imagen_ficha.is_valid() else null
 		ficha.evitar = func(p: Vector2) -> Rect2:
 			var i: int = fila_en(p)
 			return rect_de_fila(i) if i >= 0 else Rect2(p, Vector2.ZERO)
@@ -308,6 +315,7 @@ func _init() -> void:
 	lista_recientes.custom_minimum_size = Vector2(0, ALTO_FILA)
 	lista_recientes.pintar_fila = _pintar_fila
 	lista_recientes.texto_ficha = texto_ficha
+	lista_recientes.imagen_ficha = imagen_lamina
 	lista_recientes.clic.connect(func(i: int) -> void: elegir(lista_recientes.filas[i]))
 	lista_recientes.clic_derecho.connect(func(i: int, p: Vector2) -> void: _abrir_menu_en(lista_recientes.filas[i], p))
 	_plegable_recientes.add_child(lista_recientes)
@@ -370,6 +378,7 @@ func _init() -> void:
 	lista.custom_minimum_size = Vector2(0, ALTO_FILA * 4)
 	lista.pintar_fila = _pintar_fila
 	lista.texto_ficha = texto_ficha
+	lista.imagen_ficha = imagen_lamina
 	lista.clic.connect(func(i: int) -> void: elegir(lista.filas[i]))
 	lista.clic_derecho.connect(func(i: int, p: Vector2) -> void: _abrir_menu_en(lista.filas[i], p))
 	add_child(lista)
@@ -1052,6 +1061,22 @@ func texto_ficha(en: Dictionary) -> String:
 		partidas.append_array(_partir(linea, ANCHO_FICHA))
 	partidas.append("%s · %s" % [String(en["id"]), accion])
 	return "\n".join(partidas)
+
+
+const ANCHO_LAMINA: int = 480         ## 10/12: ancho (px) de la lámina de un puzle en su ficha
+
+
+## 10/12: la ruta de la LÁMINA del puzle de esta fila (`docs/laminas_puzles/<id>.png`, la que hace `herramientas/lamina_puzle.gd`) SOLO si el archivo existe; "" si no.
+func ruta_lamina(en: Dictionary) -> String:
+	if (en.get("e", {}) as Dictionary).is_empty():
+		return ""
+	return Lamina.lamina_si_existe(String(en.get("id", "")))
+
+
+## La lámina de la fila, reducida a `ANCHO_LAMINA` (se carga al pedirla y se guarda en una caché; una lámina rehecha se recarga sola). null si no hay.
+func imagen_lamina(en: Dictionary) -> Texture2D:
+	var id: String = String(en.get("id", ""))
+	return Lamina.textura(id, ANCHO_LAMINA) if ruta_lamina(en) != "" else null
 
 
 const ANCHO_FICHA: int = 58           ## letras por línea de la ficha de una fila

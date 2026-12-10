@@ -11,11 +11,14 @@ extends VBoxContainer
 ##   · Guardar (`Catalogo.guardar`: con errores no guarda y lo dice; copia la versión anterior en output/copias_plantillas/), «Guardar como nueva…», «Probar esta
 ##     plantilla» (exporta el mapa de la vista previa como el nivel temporal TmpPlantilla_<id>, que «Abrir» no lista, y lo abre en el juego) y «Volver al mapa»
 ##     (si hay cambios sin guardar, pregunta).
+##   · 10/12, bajo la vista previa: la LÁMINA de la plantilla (`docs/laminas_puzles/<id>.png`, si existe) y «Hacer lámina», que lanza `herramientas/lamina_puzle.gd` en otro Godot
+##     (con ventana; usa la plantilla GUARDADA) y recarga la imagen cuando el archivo cambia.
 ## La vista la crea la herramienta (su clase `Vista`) y se la pasa a `montar`: así no se dibuja el mapa de dos maneras.
 
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
+const Lamina = preload("res://herramientas/generador_mapas/lamina_puzle.gd")
 const PREFIJO_PRUEBA: String = "TmpPlantilla"
 const RETRASO_ANALISIS: float = 0.25          ## segundos sin escribir antes de volver a mirar el texto
 const RETRASO_VISTA: float = 0.6              ## …y antes de rehacer la vista previa (generar tarda algo más)
@@ -56,6 +59,11 @@ var _t_analisis: float = -1.0
 var _t_vista: float = -1.0
 var _poniendo: bool = false                   ## el texto lo cambia el código (no cuenta como pulsación)
 var _dlg_salir: ConfirmationDialog = null
+var btn_lamina: Button = null
+var _img_lamina: TextureRect = null
+var _pid_lamina: int = 0                      ## el Godot que está haciendo la lámina (0 = ninguno)
+var _fecha_lamina: int = -1                   ## la fecha del PNG que se ve (para recargarlo cuando cambie)
+var _t_lamina: float = 0.0
 var _dlg_como: ConfirmationDialog = null
 var _le_como: LineEdit = null
 var btn_guardar: Button = null
@@ -149,6 +157,21 @@ func montar(v: Control, mono: Font) -> void:
 	cen.add_child(vista)
 	_info_vista = _rotulo("", Color(0.8, 0.8, 0.8), 12)
 	cen.add_child(_info_vista)
+	# --- la lámina del puzle (10/12) ---
+	var fila_l: HBoxContainer = HBoxContainer.new()
+	btn_lamina = _boton(fila_l, "Hacer lámina", hacer_lamina,
+		"Hace la LÁMINA de esta plantilla (plano, pasos y una captura real del juego con Mid a la entrada) en docs/laminas_puzles/<id>.png: lanza `herramientas/lamina_puzle.gd` en otro Godot, con ventana (unos 30 s).\nUsa la plantilla GUARDADA (no el texto sin guardar). Los pasos salen de las líneas `; paso <n> <título> | <texto>` o, si no hay, de la solución.")
+	var r_l: Label = _rotulo("  Lámina (docs/laminas_puzles/)", Color(0.8, 0.8, 0.8), 12)
+	r_l.autowrap_mode = TextServer.AUTOWRAP_OFF          # (en una fila, un rótulo que parte líneas se queda de una letra de ancho)
+	fila_l.add_child(r_l)
+	cen.add_child(fila_l)
+	_img_lamina = TextureRect.new()
+	_img_lamina.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_img_lamina.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_img_lamina.custom_minimum_size = Vector2(0, 210)
+	_img_lamina.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_img_lamina.visible = false
+	cen.add_child(_img_lamina)
 	# --- abajo: guardar, probar, volver ---
 	var pie: HBoxContainer = HBoxContainer.new()
 	pie.add_theme_constant_override("separation", 8)
@@ -190,6 +213,10 @@ func montar(v: Control, mono: Font) -> void:
 func _process(delta: float) -> void:
 	if not visible:
 		return
+	_t_lamina += delta
+	if _t_lamina >= 0.7:
+		_t_lamina = 0.0
+		_vigilar_lamina()
 	if _t_analisis >= 0.0:
 		_t_analisis -= delta
 		if _t_analisis < 0.0:
@@ -213,6 +240,8 @@ func abrir(cid: String) -> bool:
 	_poner_texto(t)
 	cb_reflejada.button_pressed = false
 	refrescar_ya()
+	_fecha_lamina = -1
+	_vigilar_lamina()
 	return true
 
 
@@ -227,6 +256,8 @@ func empezar_nueva(cid: String) -> String:
 	_poner_texto(texto_minimo(cid))
 	cb_reflejada.button_pressed = false
 	refrescar_ya()
+	_fecha_lamina = -1
+	_vigilar_lamina()
 	return ""
 
 
@@ -622,6 +653,40 @@ func probar() -> void:
 		aviso.emit("Nivel temporal escrito, pero no se pudo abrir el juego. Ábrelo a mano: " + String(r["escena"]))
 		return
 	aviso.emit("Probando la plantilla «%s» en el nivel temporal «%s» (no se ha guardado nada; se borra al volver a probar o al cerrar la herramienta)." % [id, String(r["nombre"])])
+
+
+## 10/12: «Hacer lámina». Lanza la captura (otro Godot, con ventana) para esta plantilla; hay que tenerla guardada (la captura lee el catálogo del disco).
+func hacer_lamina() -> void:
+	if nueva or not Catalogo.todos().has(id):
+		aviso.emit("La lámina se hace con la plantilla GUARDADA: guarda «%s» primero." % id)
+		return
+	if _pid_lamina > 0 and OS.is_process_running(_pid_lamina):
+		aviso.emit("Ya se está haciendo la lámina de «%s»…" % id)
+		return
+	var pid: int = OS.create_process(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), "--script", "res://herramientas/lamina_puzle.gd", "--", id])
+	if pid <= 0:
+		aviso.emit("No se pudo lanzar Godot. Hazla a mano: godot --path . --script res://herramientas/lamina_puzle.gd -- %s" % id)
+		return
+	_pid_lamina = pid
+	btn_lamina.disabled = true
+	aviso.emit("Haciendo la lámina de «%s» en otro Godot (con ventana, unos 30 s)%s. Aparece aquí cuando acabe." % [id, " (con el texto sin guardar NO: usa el guardado)" if hay_cambios() else ""])
+
+
+## Cada poco: ¿ha acabado el Godot de la lámina?, ¿ha cambiado el PNG? (entonces se vuelve a cargar, reducido, y se enseña bajo la vista previa).
+func _vigilar_lamina() -> void:
+	if _pid_lamina > 0 and not OS.is_process_running(_pid_lamina):
+		_pid_lamina = 0
+		btn_lamina.disabled = false
+	var r: String = Lamina.lamina_si_existe(id)
+	if r == "":
+		_img_lamina.visible = false
+		_fecha_lamina = -1
+		return
+	var f: int = FileAccess.get_modified_time(r)
+	if f != _fecha_lamina or not _img_lamina.visible:
+		_fecha_lamina = f
+		_img_lamina.texture = Lamina.textura(id, 900)
+		_img_lamina.visible = _img_lamina.texture != null
 
 
 ## «Volver al mapa»: si hay cambios sin guardar, pregunta.
