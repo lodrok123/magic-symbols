@@ -2306,6 +2306,14 @@ func hueso_ahora(hueso: String) -> Variant:
 	return sk.global_transform * sk.get_bone_global_pose(h)
 
 
+## La primera pieza de equipo puesta con ese id (null si no la lleva). 9/12: para el Brazal del Resguardo, que Guardia enciende.
+func pieza_equipo(pieza: String) -> Node3D:
+	for p in _equipo:
+		if is_instance_valid(p) and String(p.get_meta("equipo_id", "")) == pieza:
+			return p
+	return null
+
+
 ## Muestra u oculta la pieza de equipo `pieza` (el id de `Equipo3D.EQUIPO`: «escudo», «garrote»…). Devuelve cuántas cambió. Lo usa el escudo del goblin (`Escudo3D`)
 ## para que el de adorno del brazo no se duplique con el de verdad.
 func poner_equipo_visible(pieza: String, visible_: bool) -> int:

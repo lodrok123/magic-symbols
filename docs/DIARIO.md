@@ -17395,3 +17395,70 @@ Pablo (chat): «las briznas son muy oscuras y hacen mucho contraste, prueba a ac
   - Disparo a 0,25 s. Pruebas `prueba_cast_fase_a`, `prueba_cast_points` y `prueba_estados_anim`: 0 fallos.
   - Sin commit.
 - Pendiente: Pablo tiene que borrar a mano la carpeta suelta `C:\output\clip_empuje_piloto\`.
+
+## 9/12/2026 · Lámina de concepto: el libro es la varita (Codex)
+- A petición de Pablo, lámina generada con ImageGen a partir de su propuesta y las referencias de la jugadora con capa roja y grimorio: `arte/conceptos/casteo_libro_2026-12-09/el_libro_es_la_varita.png`. Prompt completo en la misma carpeta (`prompt.txt`).
+- Ilustra salto y apertura, apuntado, tinta de la página a la mano libre, cierre «clac» como gatillo y libro cerrado en la mano durante 1,5 s; incluye encadenado, lectura desde arriba, articulación del libro y cuatro decisiones pendientes.
+- Los ≈0,42 s aparecen como objetivo desde soltar hasta disparar; el apuntado tiene duración libre. Es una propuesta visual: sin implementar animaciones ni cambiar el tablero.
+
+## 9/12/2026 · Juego · Merge del cast de la jugadora y un solo corte del lanzamiento
+- Merge de `demo/puzles-por-bioma` (cast de la jugadora, fases A y B, del otro PC) en `claude/monte-sumicio-editable` (c148e4e20). Conflictos en `jugador_3d.gd`, `lanzador_3d.gd`, `cast_points.gd`, `prueba_cast_points.gd` y este diario: se quedan las dos partes.
+- Había dos cortes del lanzamiento con la misma ventana de 0,10 s: el del 6/12 (`cortar_lanzar`, `T_COLA_LANZAR`, voltereta y guardia) y el del 9/12 (`_cancelar_cast`, clac del libro, otra página). Ahora solo queda `cortar_lanzar(motivo)` (a239e8c8e):
+  - Andar (entrada ≥ 0,3) u otra página cortan pasados `T_COLA_LANZAR` s desde el disparo; la voltereta y la guardia, al instante. Un haz sostenido no se corta.
+  - Siempre cierra el libro con su «clac» y el polvo de tinta, y anota `cast_cancelado` con el motivo (movimiento, pagina, voltereta o guardia). Antes la voltereta y la guardia lo cerraban sin clac.
+  - La ventana cuenta tiempo de juego: el hitstop de salida del hechizo (`Sensacion3D.juice_hechizo`, hasta 0,12 s) no la gasta.
+- `prueba_cast_fase_a`: mide el gesto por nombre (`usar_familia = false`), espera con el contador de la jugadora (vale a `--fixed-fps 30`) y hace un lanzamiento de calentamiento. El primer lanzamiento de la partida llega ~0,05 s tarde porque compila shaders.
+- Las pruebas de cast points miden en fotogramas: se corren con `--fixed-fps 30`. Sin esa opción, `prueba_cast_points` da fallos sueltos de desfase.
+- Pruebas a 30 fps: 14 de lanzamiento, guardia, voltereta y gamefeel, todas en 0 fallos.
+- Sin push. Falta que Pablo lo juegue.
+
+- 9/12 (Claude). **Casteo con el libro: las tres variantes del vídeo de Pablo, en el lab** (Pablo: «mira el concepto para la nueva animación de cast. Revísala y haz las 3 variantes»; vídeo de Kling de 12 s).
+  - Variantes: frente (fuego: moja la página, tira de la tinta y señala, la bola nace en el dedo), arriba (agua: sube el brazo y sale una columna) y suelo (tierra: libro cerrado, se arrodilla, toca el suelo, círculo rúnico y púas).
+  - Dónde: modo Ctrl+L del LabVfxComparativa3D, o LAB_CAST_LIBRO.cmd. Teclas: 1/2/3 variante, Espacio apunta y Espacio suelta, Intro todo seguido, T ritmo juego o vídeo, K pausa, L cámara lenta.
+  - Cómo: TwoBoneIK3D en los dos brazos (Godot 4.6+) y DedoSenala3D para la mano. El libro es el LibroCeremonia3D. Tiempos y posiciones son static var de lab_cast_libro.gd.
+  - Capturas: docs/capturas/lab_cast_libro_2026-12-09 (con herramientas/captura_lab_cast_libro.gd).
+  - Cambio en el lab: mientras el modo trabaja, _andar no pone idle (antes pisaba el clip en cada fotograma).
+  - Probado: arriba con el haz de agua puesto de pie no sirve (el toy lo dibuja tumbado); se queda la columna.
+  - Sin probar en el juego: no hay cambios en él.
+
+- 9/12 (Claude). **DECISIÓN de Pablo: en el casteo, el libro se queda abierto y el gatillo es el dedo** (tarjeta «Casteo con el libro: cuatro decisiones», pregunta 1, todavía sin número MS; Pablo en el chat: «Sí, decidido»).
+  - Ya no se cierra de golpe al disparar (descartada la opción A del concepto del 8/12).
+  - El índice moja la página, tira de la tinta y señala, y el hechizo nace en la punta del dedo. El libro se cierra al acabar.
+  - Excepción, la variante suelo: el libro se cierra antes de arrodillarse.
+  - Así está en el lab de las tres variantes (Ctrl+L, commit 435d1fc5c). Las preguntas 2 a 4 de la tarjeta siguen abiertas.
+
+- 9/12 (Claude). **Grimorio articulado: el libro del cinto se abre** (Pablo: «haz el libro articulado con el grimorio»).
+  - `presentacion/grimorio_articulado_3d.gd` (`GrimorioArticulado3D`, hereda de LibroCeremonia3D y tiene la misma interfaz: `poner_apertura`, `pagina`, `inscribir`...).
+  - Cómo: el `grimorio_N.glb` se recorta, sin deformarlo, por el plano del medio de las páginas; cada mitad gira sobre el lomo. El corte se tapa con una página plana con su shader (papel y sombra del lomo). Se hace una vez por grimorio (unos 170 ms los tres) y se guarda en caché.
+  - Cerrado coincide con el del cinto: `desde_modelo(t)` da la transformación para cambiar uno por otro sin que se note.
+  - Probado y descartado: sacar la página del contorno del corte. Por dentro cada grimorio está hecho distinto: en el 1 las hojas no llegan al medio, en el 2 la correa cruza por dentro y en el 3 las hojas son láminas sueltas. Por eso la página sale de las tapas, y la bisagra va en el lado de dentro del lomo (en el de fuera o en la pluma se abría con hueco).
+  - En el lab de casteo (Ctrl+L) ya se usa el grimorio de `Equipo3D.nivel_grimorio`, que sale del cinto y vuelve a él. El halo de la página es ahora más pequeño. Capturas en docs/capturas/lab_cast_libro_2026-12-09.
+  - Sin probar: la ceremonia del cofre, que sigue con el libro de cajas (cambiarlo es una línea).
+
+- 9/12 (Claude). **La ceremonia del cofre usa el grimorio articulado** (Pablo: «Sí, pásala»). `ceremonia_cofre_3d.gd` saca `GrimorioArticulado3D` del nivel del jugador en vez del libro de cajas; la runa vuela a su página y se escribe igual. `prueba_cofres_ceremonia.gd`: 0 fallos (los dos errores de lambda del brillo ya salían antes). Captura: docs/capturas/ceremonia_grimorio_2026-12-09. Sin jugar en el juego.
+
+- 9/12 (Claude). **Casteo con el libro, variante arriba: el chorro de agua sale del dedo** (Pablo: «haz el chorro de agua que sale del dedo»).
+  - Es el HAZ del AguaToy puesto de pie, en la punta del dedo; sigue al dedo mientras el brazo está arriba. Al bajar el brazo se corta (`morir`): el toy lo suelta y lo rompe en gotas. Sustituye a la columna (PILAR) que salía por encima del dedo.
+  - El brazo se queda arriba lo que el chorro tarda en salir y se sostiene (`CHORRO_VIDA`, 0,8 s). Largo y radio: `CHORRO_LARGO` y `CHORRO_RADIO` de `lab_cast_libro.gd`.
+  - Corrige lo anotado esta mañana («el haz de agua puesto de pie no sirve, el toy lo dibuja tumbado»): no era eso. Le daba `lanzar(1,4)` y el toy empieza a morir cuando le quedan 1,15 s, así que solo crecía un 29 % antes de cortarse. Puesto de pie se dibuja bien.
+  - Capturas rehechas en docs/capturas/lab_cast_libro_2026-12-09 (fila del medio de hoja.png). Solo lab, el juego no cambia.
+
+- **9/12/2026 · La escena completa de la Cueva de Terra Fina va sobre el nivel REHECHO.** Pablo, a la pregunta «¿la escena completa de Terra Fina va sobre el nivel rehecho (Cueva_Terrafina) o sobre el pasadizo?»: «Sí, el rehecho». Se monta una escena nueva sobre el mapa real (sin tocarlo) con suelo 59, muros homogéneos, luz tenue, vestido del piloto V5 e identidad, por capas (docs/ESCENA_TERRAFINA_INVENTARIO_2026-12-09.md).
+
+- 9/12 (Claude). **Casteo con el libro en el juego: cada hechizo con su variante** (Pablo: «perfecto, enlázalos con los hechizos»). Commit 8f7a45d4e.
+  - La coreografía del lab pasa a `jugador/casteo_libro_3d.gd` (CasteoLibro3D). La usan el juego (solo la jugadora, `Pj3D.activar_casteo_libro`) y el lab (Ctrl+L), así que lo que se ajuste en sus `static var` vale para los dos.
+  - La variante sale de dónde nace el hechizo (`origen` de su variación de CastPoints): la mano (bola, onda, haz) → frente; alto (pilar, muro) → arriba; el suelo (zona, barrera) → suelo. Ojo: la barrera de fuego es de la familia muro (arriba); la de tierra, suelo.
+  - Al apuntar ya se usa la variante del hechizo (`Lanzador3D.gesto_de`, que ahora comparten apuntar y lanzar). El hechizo nace en la punta del dedo (frente y arriba) o en su casilla (suelo), al `t_disparo` de la fase A (0,25 / 0,30 / 0,35 s × elemento): de soltar a nacer el gesto se acelera para llegar a tiempo; un toque corto entra en la pose en 0,12 s.
+  - El libro de la mano de siempre se sigue sacando, escondido (lleva la máquina de estados del libro); el que se ve es el grimorio articulado. Cancelar o cortar el gesto andando cierra el libro y lo devuelve al cinto desde donde esté.
+  - `CasteoLibro3D.en_juego = false` vuelve a los clips de los cast points. `prueba_cast_points` los mide con esa opción; `prueba_casteo_libro` (nueva) mide el libro. Pasan cast_points, cast_fase_a, estados_anim, lanzamiento_rapido, conjuro_ual, carga_apuntar, sensacion (con un fotograma de margen en el hitstop del enemigo: la bola nace en el dedo y el golpe cae un fotograma antes de mirar), lab_cast_points, cofres_ceremonia. `prueba_apuntado` 6 ya fallaba sin el cambio.
+  - Capturas en el juego: docs/capturas/casteo_libro_juego_2026-12-09/hoja.png (bola de fuego, pilar de fuego, barrera de tierra).
+
+- 9/12 (Codex). Concepto para render del Brazal del Resguardo siguiendo arte/meshy/PROMPTS_BRAZAL_RESGUARDO.md: piedra ovalada grande, dos placas grises de Terra Fina, espirales sin runas y cuatro infusiones. Lamina y prompt en output/imagegen/brazal_resguardo_render_2026-12-09.png y .prompt.txt. Generado con la herramienta integrada y referencias del concepto anterior y la jugadora del juego; la referencia tablero/imagenes/guardia_brazal_del_resguardo.webp no esta en este checkout. Solo concepto visual, sin cambios de modelo ni integracion en el juego.
+
+- 9/12 (Codex). Lamina del Brazal del Resguardo solo flotando, sin brazo, fondo gris neutro y sin brillo emisivo, a partir del concepto aprobado. Imagen y prompt: output/imagegen/brazal_resguardo_flotando_2026-12-09.png y .prompt.txt. Herramienta integrada de generacion de imagenes. Sin cambios en el juego.
+
+
+- 10/12 (Claude). **Decisión de Pablo (9/12, tarjeta «¿Qué objeto da el bloqueo (la guardia)?»): el objeto de la guardia es el Brazal del Resguardo.** Pablo hizo la lámina (tablero/imagenes/guardia_brazal_del_resguardo.webp y la de cuatro paneles) y el modelo de Meshy («Moonstone Bracer»). Va en el antebrazo izquierdo; su piedra se enciende con la guardia y toma el color de la infusión.
+  - Integrado sin commit: arte/equipo/brazal_resguardo.glb (arte/equipo/convertir_brazal.py: tubo a lo largo de +Y, piedra hacia +Z como material «piedra» aparte, texturas a 1024; las tapas de las bocas se quedan porque quitarlas abría la pared). Medidas en arte/equipo/medir_antebrazo.py: antebrazo de 0,151, radio 0,022–0,027; el brazal mide 0,107 con radio interior 0,027.
+  - Equipo3D: entrada razal_resguardo en jugadora_intermedia, hueso LeftForeArm (BRAZAL_POS/GIRO). Pj3D.pieza_equipo. Guardia._actualizar_brazal: visible con ACTIVA; luz 0 en reposo, 0,6 con infusión, 2,2 alzada (+3 en el destello), coral con poco aguante.
+  - Problema visto en las capturas (docs/capturas/brazal_resguardo_2026-12-10/, herramientas/captura_brazal_resguardo.gd): la manga de campana llega a la muñeca y TAPA el brazal entero; la guardia no tiene pose de brazo (los brazos siguen caídos); y desde la cámara del juego la jugadora mide unos 100 px, así que el brazal serían 3 o 4. Pregunta en Decide Pablo.

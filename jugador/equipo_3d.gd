@@ -83,6 +83,15 @@ const GRIMORIO_JUGADORA_GIRO: Vector3 = Vector3(24.5, 180.0, 0.0)
 const GRIMORIO_INTERMEDIA_POS: Vector3 = Vector3(-0.17, -0.11, 0.1)
 const GRIMORIO_INTERMEDIA_GIRO: Vector3 = Vector3(8.0, -60.0, 0.0)
 const GRIMORIO_INTERMEDIA_ESCALA: Vector3 = Vector3(0.8, 0.8, 0.8)
+## 9/12 · BRAZAL DEL RESGUARDO (el objeto de la guardia; concepto en arte/meshy/PROMPTS_BRAZAL_RESGUARDO.md, lámina de Pablo en tablero\imagenes).
+## brazal_resguardo.glb sale de arte/equipo/convertir_brazal.py: el tubo a lo largo de +Y, centrado, y la PIEDRA hacia +Z (material «piedra» aparte,
+## que Guardia tiñe y enciende). Escalado en el GLB: radio interior 0,027 = el radio medio del antebrazo de jugadora_intermedia (arte/equipo/medir_antebrazo.py:
+## 0,022–0,027, antebrazo de 0,151) y 0,107 de largo. Va en el antebrazo IZQUIERDO (el del libro: la derecha ataca, la izquierda defiende), con la boca de abajo
+## en la muñeca y la de arriba bajo la manga de campana. En el espacio de LeftForeArm (Mixamo: +Y hacia la mano, +Z hacia el pulgar, la palma a +X en la
+## izquierda): +Y del brazal = +Y del hueso y la piedra (+Z) hacia −X, el dorso de la muñeca. Giro Y −90°: X→+Z, Z→−X.
+const BRAZAL_ID: String = "brazal_resguardo"
+const BRAZAL_POS: Vector3 = Vector3(0.0, 0.095, 0.0)
+const BRAZAL_GIRO: Vector3 = Vector3(0.0, -90.0, 0.0)
 
 ## Por personaje: [id de la pieza, hueso (final del nombre), posición, giro en grados, (opcional) multiplicador de escala por eje] en el espacio del hueso.
 ## Los huesos de mano de Mixamo apuntan con +Y hacia los dedos.
@@ -189,6 +198,7 @@ const EQUIPO: Dictionary = {
 	# (1,7): el mismo punto de la cadera. Sin afinar a ojo: su cadera es más estrecha.
 	"jugadora_intermedia": [
 		["grimorio", "Hips", GRIMORIO_INTERMEDIA_POS, GRIMORIO_INTERMEDIA_GIRO, GRIMORIO_INTERMEDIA_ESCALA],
+		[BRAZAL_ID, "LeftForeArm", BRAZAL_POS, BRAZAL_GIRO],     # 9/12: el Brazal del Resguardo; lo enseña y enciende Guardia (_actualizar_brazal)
 	],
 	"chibi_test": [
 		["grimorio", "Hips", Vector3(0.36, 0.02, -0.06), Vector3(0.0, 90.0, -8.0)],

@@ -133,6 +133,7 @@ func paso(delta: float) -> void:
 		t_aturdida = 0.0
 		_quitar_infusion("apagada" if not ACTIVA else "muerte")
 		_quitar_visual(true)
+		_actualizar_brazal(delta)
 		return
 	_t_visual += delta
 	if t_infusion > 0.0:
@@ -144,6 +145,7 @@ func paso(delta: float) -> void:
 		if t_aturdida <= 0.0:
 			aguante = AGUANTE_TRAS_ROTURA
 			t_baja = 0.0
+		_actualizar_brazal(delta)
 		return
 	var pulsada: bool = Input.is_action_pressed("guardia")
 	if not pulsada:
@@ -170,6 +172,7 @@ func paso(delta: float) -> void:
 	if not levantada and t_aturdida <= 0.0 and t_baja >= ESPERA_RECUPERA:
 		aguante = minf(AGUANTE_MAX, aguante + RECUPERA * delta)
 	_actualizar_visual(delta)
+	_actualizar_brazal(delta)
 
 
 ## ¿Puede estar (levantarse o seguir) la guardia ahora? No rodando, tambaleándose, bebiendo, golpeando, lanzando ni apuntando, con el libro abierto, cargando algo, nadando, en el aire o con el juego bloqueado.
@@ -719,6 +722,67 @@ func _actualizar_visual(delta: float) -> void:
 	_mat.set_shader_parameter("color_borde", _v3(borde))
 	_mat.set_shader_parameter("destello", _destello)
 	_mat.set_shader_parameter("tiempo", _t_visual)
+
+
+## =====================================================================================================
+##  El Brazal del Resguardo (9/12): la pieza del antebrazo izquierdo (Equipo3D.BRAZAL_ID). Se ve solo con la guardia activa, y su
+##  PIEDRA (material «piedra» del GLB) dice el estado: apagada y lechosa en reposo, encendida en blanco azulado con la guardia
+##  levantada (más con el destello de una parada), hacia coral con poco aguante y del color de la infusión mientras dura.
+## =====================================================================================================
+
+static var BRAZAL_LUZ_REPOSO: float = 0.0          ## energía de emisión de la piedra con la guardia baja y sin infusión
+static var BRAZAL_LUZ_INFUSION: float = 0.6        ## ...con la guardia baja y una infusión puesta (que se vea que «la lleva cargada»)
+static var BRAZAL_LUZ_ARRIBA: float = 2.2          ## ...con la guardia levantada
+static var BRAZAL_LUZ_DESTELLO: float = 3.0        ## extra en el destello de una parada
+static var BRAZAL_TINTE: float = 0.65              ## cuánto se tiñe el color de la piedra con la infusión
+static var BRAZAL_SUAVE: float = 10.0              ## rapidez con que la luz de la piedra sigue a su objetivo (1/s)
+var _brazal: Node3D = null
+var _brazal_mat: StandardMaterial3D = null
+var _brazal_albedo: Color = Color.WHITE
+var _brazal_luz: float = 0.0
+
+
+func _actualizar_brazal(delta: float) -> void:
+	if j == null or j.pj == null:
+		return
+	if _brazal == null or not is_instance_valid(_brazal):
+		_brazal = j.pj.pieza_equipo(Equipo3D.BRAZAL_ID) if j.pj.has_method("pieza_equipo") else null
+		_brazal_mat = null
+		if _brazal == null:
+			return
+		_brazal_mat = _material_piedra(_brazal)
+	_brazal.visible = ACTIVA
+	if _brazal_mat == null or not ACTIVA:
+		return
+	var color: Color = COLOR_CUPULA_MEDIO
+	var objetivo: float = BRAZAL_LUZ_REPOSO
+	if levantada:
+		objetivo = BRAZAL_LUZ_ARRIBA + BRAZAL_LUZ_DESTELLO * _destello
+		color = color.lerp(COLOR_CUPULA_BAJA, 1.0 - clampf(fraccion() * 2.0, 0.0, 1.0))
+	if infusion != "":
+		color = color_infusion()
+		objetivo = maxf(objetivo, BRAZAL_LUZ_INFUSION)
+	_brazal_luz = lerpf(_brazal_luz, objetivo, clampf(delta * BRAZAL_SUAVE, 0.0, 1.0)) if delta > 0.0 else objetivo
+	_brazal_mat.albedo_color = _brazal_albedo.lerp(color_infusion(), BRAZAL_TINTE) if infusion != "" else _brazal_albedo
+	_brazal_mat.emission_enabled = _brazal_luz > 0.01
+	_brazal_mat.emission = color
+	_brazal_mat.emission_energy_multiplier = _brazal_luz
+
+
+## Una copia propia del material «piedra» del brazal, puesta como override en su superficie (para no tocar el recurso del GLB).
+func _material_piedra(raiz: Node) -> StandardMaterial3D:
+	for mi in raiz.find_children("*", "MeshInstance3D", true, false):
+		var m3: MeshInstance3D = mi as MeshInstance3D
+		if m3.mesh == null:
+			continue
+		for s in range(m3.mesh.get_surface_count()):
+			var mat: Material = m3.get_active_material(s)
+			if mat is StandardMaterial3D and String(mat.resource_name).begins_with("piedra"):
+				var copia: StandardMaterial3D = (mat as StandardMaterial3D).duplicate() as StandardMaterial3D
+				m3.set_surface_override_material(s, copia)
+				_brazal_albedo = copia.albedo_color
+				return copia
+	return null
 
 
 static func _v3(c: Color) -> Vector3:
