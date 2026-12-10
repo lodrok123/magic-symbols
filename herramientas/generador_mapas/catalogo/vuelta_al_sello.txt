@@ -1,0 +1,30 @@
+; catalogo vuelta_al_sello
+; titulo La vuelta al sello
+; tipo premio
+; necesita fuego+flecha
+; validacion pendiente
+; dificultad 3
+; espejo no
+; pide Fuego y Flecha. Rodea el muro por la izquierda antes de que se enfríe el sello.
+; resuelto cofre.abierto
+; prueba solucion A: golpe fuego sello desde 7:7 | espera rj abierta | max 3 | cruza 7:7 a 1:7 | cruza 1:7 a 1:3 | cruza 1:3 a 3:3 | cruza 3:3 a 3:1 | abre cofre desde 3:1
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_tarde: golpe fuego sello desde 7:7 | espera rj abierta | max 3 | espera sello fria | max 32 | espera rj cerrada | max 32
+###.#####
+###.#####
+###R#####
+#.......#
+#.#####.#
+#.#####.#
+#.......#
+#.......#
+; pieza cofre cofre 3 0 abierto=$NIVEL.$ID.cofre da=oro:45+pocion:1
+; pieza rj puerta 3 2 modelo=reja
+; pieza sello muro 7 6 termica=si calor=25
+; pieza retorno pulsador 3 1 modo=presencia pisada=si
+; puzle seguro cuando=retorno.pulsado hace=flag.poner($NIVEL.$ID.paso)
+; puzle abre cuando=sello.calienta hace=rj.abrir
+; puzle cierra cuando=sello.se_enfria si=!flag.$NIVEL.$ID.paso hace=rj.cerrar
+
+
+; puzle vuelve cuando=flag.$NIVEL.$ID.paso hace=rj.abrir

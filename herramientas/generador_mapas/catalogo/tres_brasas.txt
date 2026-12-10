@@ -1,0 +1,21 @@
+; catalogo tres_brasas
+; titulo Las tres brasas
+; tipo premio
+; necesita agua+fuego+flecha
+; validacion pendiente
+; dificultad 2
+; espejo no
+; pide Agua para lavar el mural y fuego para encender los tres braseros en orden.
+; resuelto orden.completa
+; prueba solucion A: golpe agua mural desde 2:4 | espera mural limpio | max 6 | golpe fuego 4:3 desde 2:3 | golpe fuego 2:0 desde 0:0 | golpe fuego 0:3 desde 2:3 | espera orden completa | max 6 | abre cofre
+; prueba nada_desorden: golpe fuego 2:0 desde 0:0 | golpe fuego 4:3 desde 2:3 | golpe fuego 0:3 desde 2:3 | nunca orden completa | durante 4
+; prueba nada: nunca orden completa | durante 4
+; El mural es una pista opcional. Para variar la clave, cambiar ambos campos de= y las pruebas.
+..T..
+.....
+.....
+T...T
+.....
+; pieza orden secuencia 2 4 de=4,3+2,0+0,3 flag=$NIVEL.$ID.orden
+; pieza mural mural 2 2 de=4,3+2,0+0,3 flag=$NIVEL.$ID.mural
+; pieza cofre cofre 2 1 aparece_si=flag.$NIVEL.$ID.orden abierto=$NIVEL.$ID.cofre da=oro:30+pocion:1

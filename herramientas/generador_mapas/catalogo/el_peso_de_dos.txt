@@ -1,0 +1,24 @@
+; catalogo el_peso_de_dos
+; titulo El peso de dos
+; tipo premio
+; necesita -
+; validacion pendiente
+; dificultad 2
+; espejo no
+; pide Empujar y pisar, sin hechizos.
+; resuelto cofre.abierto
+; prueba mapa ancho=60 alto=50 estilo=ruinas luz=ruinas
+; prueba solucion A: empuja roca e 1 | empuja roca n 2 | cruza 1:3 a 1:1 | reposo 1 | abre cofre desde 1:1
+; prueba nada_solo_mid: cruza 1:3 a 1:1 | reposo 1 | no_abre cofre desde 1:1
+; prueba nada_solo_roca: empuja roca e 1 | empuja roca n 2 | no_abre cofre desde 2:2
+; La roca ocupa la placa derecha. Mid mantiene la izquierda mientras abre el cofre.
+; El borde libre permite rodear la roca para corregir el giro dentro de la sala.
+.....
+.....
+.....
+.....
+.....
+; pieza peso pulsador 3 1 modo=presencia peso=1 $MODELO
+; pieza paso pulsador 1 1 modo=presencia $MODELO
+; pieza roca roca_empujable 2 3 tam=pequena
+; pieza cofre cofre 2 1 abre_si=peso.activo+paso.activo abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

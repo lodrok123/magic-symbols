@@ -1,0 +1,26 @@
+; catalogo eco_gemelo
+; titulo Eco gemelo
+; tipo paso
+; necesita tierra+flecha+raido
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; pide Tierra con Flecha y Pulso en la veta que une los dos receptores.
+; diseno Las dos ramas comparten una veta. La reja queda abierta cuando los dos receptores están activos.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe tierra 1:2 con flecha+raido desde 1:3 | espera rj abierta | max 5 | cruza 1:3 a 1:0 sin_dano
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_sin_pulso: golpe tierra izq con flecha desde 1:2 | golpe tierra der con flecha desde 1:2 | nunca rj abierta | durante 3
+#R#
+...
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza izq receptor 0 1
+; pieza der receptor 2 1
+; pieza veta veta 1 2 celdas=0,2+1,2+2,2
+; puzle abre_i cuando=izq.activado si=der.activo hace=rj.abrir
+; puzle abre_d cuando=der.activado si=izq.activo hace=rj.abrir

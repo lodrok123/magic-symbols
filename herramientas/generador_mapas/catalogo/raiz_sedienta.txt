@@ -1,0 +1,26 @@
+; catalogo raiz_sedienta
+; titulo La raíz sedienta
+; tipo premio
+; necesita agua+linea
+; validacion pendiente
+; dificultad 2
+; espejo no
+; entrada s
+; resuelto trama.tendido
+; pide Agua y Haz para regar la raíz junto al canal.
+; diseno Sala en L. El bancal queda alineado con el cofre. El puente crece de sur a norte y se ancla en la casilla libre anterior al cofre.
+; prueba mapa ancho=64 alto=52 sala_min=7 sala_max=9 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe agua 5:4 con linea_x desde 4:4 | espera hueco germinado | espera trama tendido | max 10 | cruza 5:4 a 5:1 sin_dano | abre cofre desde 5:1
+; prueba nada: nunca trama tendido | durante 4
+; prueba nada_fuego: golpe fuego hueco desde 5:6 | nunca trama tendido | durante 4
+####..
+####..
+####~~
+####~~
+......
+......
+......
+; pieza hueco bancal 5 4 flag=$NIVEL.$ID.germino modelo=surco dir=n
+; pieza trama puente 5 3 celdas=5,3+5,2 estilo=zarcillos dir=n tendido_si=flag.$NIVEL.$ID.germino
+; puzle crece cuando=hueco.germino hace=trama.tender
+; pieza cofre cofre 5 0 abre_si=flag.$NIVEL.$ID.germino abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1
