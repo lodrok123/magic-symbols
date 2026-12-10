@@ -1080,6 +1080,17 @@ func cast_activo() -> bool:
 	return not _cp.is_empty() or _casteo_soltando() != null
 
 
+## 10/12/2026 · HAZ SOSTENIDO: mientras se sostiene, el gesto del haz se queda como está (con el libro, el brazo señalando: el remate crece lo que pasa el reloj; con un clip de cast point, congelado en su instante).
+func mantener_gesto_haz(dt: float) -> void:
+	var c: CasteoLibro3D = _casteo_soltando()
+	if c != null:
+		c.remate_min = maxf(c.remate_min, CasteoLibro3D.T_REMATE) + dt
+	elif not _cp.is_empty() and bool(_cp["paso"]):
+		_cp["hold"] = maxf(float(_cp["hold"]), 0.3)
+		if _arbol != null:
+			_arbol.retenido = true
+
+
 ## Por dónde va el clip recortado: 0 en `inicio`, 1 en `fin` (el `instante` de CastPoints se mide en esta escala). -1 si no hay lanzamiento por cast point.
 func fraccion_clip() -> float:
 	var c: CasteoLibro3D = _casteo_soltando()

@@ -1,0 +1,80 @@
+##################
+###g##############
+##zzzzzzzzz.....##
+##..............##
+##..............##
+##..............##
+##..............##
+##.............T##
+#############S####
+##################
+; ======================================================================================================================================================
+;  LA VENA RECTA (SALA DEL HAZ) · PRIMERA PASADA (10/12/2026). SEGUNDO LUGAR ÚNICO de la Cueva de Terra Fina (herramientas/generador_mapas/catalogo/lugar_sala_haz.txt).
+;  PABLO: esto es un primer montaje, hecho para ajustarlo A MANO en la pasada de ajuste fino (como la sala del rostro). Concepto 1 «La vena recta» de
+;  docs/CONCEPTOS_SALA_HAZ_2026-12-10.md, con tu lámina docs/laminas_sala_haz/01_vena.png. Lo lanza escenas/PruebaSalaVenaRecta.tscn (kit `demo`: fuego + línea).
+;  Cámara al norte, así que la línea horizontal se ve horizontal. Interior de 14 × 6 casillas (x 2..15, y 2..7), con dos alcobas: la entrada S (sur, cerca del este) y la boca g (norte, a la oeste).
+;    · OESTE: la gran raíz de Giamonios saliendo de la pared (atrezo: troncos y raíces gigantes; `sin_cuerpo=si`).
+;    · LA VENA (`; pieza vena vena`, objetos/vena_savia_3d.gd): canal recto de piedra a ras de suelo en la fila y=4, de la raíz (x=2) al tintero. Seca al entrar; la llena el tintero.
+;    · EL TINTERO (`; pieza tintero tintero`, objetos/tintero_savia_3d.gd) en (14,4), al final de la vena: con E pide a la vena que se llene y, cuando la savia llega, se llena y da el glifo con la
+;      MISMA ceremonia que un cofre con `glifo=`. Atril con el libro abierto y plumas rotas junto a él, al este.
+;    · PARED NORTE: tres nichos de ladrillo mouro (lost_minearch) con musgo.
+;    · PRIMER USO: nueve raíces secas en fila (y=2, x=2..10), pegadas a la pared norte y delante de la boca g (3,1), todas de la misma familia `rebrota=raices_vena` con `ventana=3`.
+;      Solución prevista: ponerse en el extremo este de la fila (x≈11, y=2) y lanzar fuego + haz hacia el oeste y SOSTENERLO (el haz sostenido, que otro agente añade ahora: dejando pulsado se alarga
+;      hasta 10 casillas a 4 casillas/s): las nueve prenden en menos de 3 s y se consumen todas. Una flecha, o el haz instantáneo (máx. ~6 casillas), no basta: rebrotan.
+;      No hay puerta que abrir: las raíces SON el tapón (consumidas, la casilla queda libre). Alrededor de la fila no hay rodeo: la fila ocupa de pared a pared por el oeste (x=2 pegada al anillo),
+;      la pared norte es sólida salvo la boca g, y las casillas (11..15,2) son el sitio desde donde disparar.
+;  GLIFO: el tintero da `glifo=linea` (la línea que Mid ya conoce en la demo; con el kit `demo` ya la tiene y la ceremonia no la duplica).
+;  10/12: pasará a ser el glifo «haz» cuando la línea se parta en dos (CONCEPTO_RECORRIDO_TERRAFINA_2026-12-10.md §6)
+;  SUSTITUTOS (a cambiar por Pablo): las raíces gigantes del oeste (tronco_enredadera, tronco_seco, raices_musgo, raices_secas de arte/piezas, agrandadas); el atril (prov_stool agrandado: falta una mesa/atril
+;  de verdad; el pack Lost Cave trae `lost_table_*`); el libro abierto (sumicio_libro, de Meshy); las plumas rotas (prov_woodenplank_01, tablillas finas); los nichos (lost_minearch: arco de mina, no de
+;  ladrillo mouro); los nueve setos (seto_seco de la maqueta, no raíces). El pack Lost Cave no está en toda máquina: sin él, `lost_*` avisa «no está la pieza» y no se ve.
+;  ESTIMADO sin verlo en pantalla: todas las posiciones y escalas del atrezo. La vena y el tintero sí se probaron por código (herramientas/prueba_vena_recta.gd).
+; ======================================================================================================================================================
+; zona 2,1..15,8 cueva mezcla=0.8 rotulo=La_vena_recta
+; camara 2,2..15,7
+; --- el canal de savia: de la raíz (borde oeste de la casilla (2,4)) a su final (casilla (13,4)); 12 casillas; el tintero cierra en (14,4) ---
+; pieza vena vena 2 4 largo=12 dir=e
+; --- el tintero: al llegar la savia se llena y da la línea (la misma ceremonia que un cofre con `glifo=`) ---
+;  10/12: pasará a ser el glifo «haz» cuando la línea se parta en dos (CONCEPTO_RECORRIDO_TERRAFINA_2026-12-10.md §6)
+; pieza tintero tintero 14 4 vena=vena glifo=linea abierto=salavenarecta.tintero.escrito
+; --- el brasero del rincón sudeste ---
+; pieza brasero_sala brasero 15 7 luz=2.4 modelo=cueva
+; --- la fila de nueve raíces secas (una familia que rebrota; `ventana=3`: el haz sostenido las prende en menos de 3 s) ---
+; pieza raiz_1 seto 2 2 rebrota=raices_vena ventana=3
+; pieza raiz_2 seto 3 2 rebrota=raices_vena ventana=3
+; pieza raiz_3 seto 4 2 rebrota=raices_vena ventana=3
+; pieza raiz_4 seto 5 2 rebrota=raices_vena ventana=3
+; pieza raiz_5 seto 6 2 rebrota=raices_vena ventana=3
+; pieza raiz_6 seto 7 2 rebrota=raices_vena ventana=3
+; pieza raiz_7 seto 8 2 rebrota=raices_vena ventana=3
+; pieza raiz_8 seto 9 2 rebrota=raices_vena ventana=3
+; pieza raiz_9 seto 10 2 rebrota=raices_vena ventana=3
+; --- OESTE: la gran raíz de Giamonios saliendo de la pared (SUSTITUTOS agrandados; el pie en el suelo, tocando la pared) ---
+; atrezo tronco_seco 2 4 giro=90.0 dx=-0.55 dz=0.00 dy=0.10 escala=2.60 sin_cuerpo=si
+; atrezo tronco_enredadera 2 3 giro=12.0 dx=-0.85 dz=0.15 escala=2.40 sin_cuerpo=si
+; atrezo tronco_enredadera 2 5 giro=-28.0 dx=-0.80 dz=-0.10 escala=2.20 sin_cuerpo=si
+; atrezo tronco_seco 2 6 giro=70.0 dx=-0.60 dz=0.10 escala=2.10 sin_cuerpo=si
+; atrezo tronco_seco 2 3 giro=100.0 dx=-0.35 dz=-0.60 dy=0.35 escala=1.90 sin_cuerpo=si
+; atrezo raices_musgo 2 4 giro=10.0 dx=0.15 dz=-0.75 escala=2.20 sin_cuerpo=si
+; atrezo raices_musgo 2 4 giro=-35.0 dx=0.05 dz=0.75 escala=2.00 sin_cuerpo=si
+; atrezo raices_secas 2 5 giro=200.0 dx=0.30 dz=0.55 escala=2.00 sin_cuerpo=si
+; atrezo raices_secas 2 7 giro=170.0 dx=-0.20 dz=0.20 escala=2.20 sin_cuerpo=si
+; atrezo raices_musgo 2 3 giro=60.0 dx=0.40 dz=0.30 escala=1.60 sin_cuerpo=si
+; --- PARED NORTE: tres nichos de ladrillo (lost_minearch, como los arcos de las puertas de la sala del rostro) con hiedra y musgo ---
+; atrezo lost_minearch 5 1 dz=1.00 escala=1.00 sin_cuerpo=si
+; atrezo lost_minearch 8 1 dz=1.00 escala=1.00 sin_cuerpo=si
+; atrezo lost_minearch 13 1 dz=1.00 escala=1.00 sin_cuerpo=si
+; atrezo ss_hangingivy_02 8 1 dx=-0.90 dz=1.20 dy=2.600 escala=0.90
+; atrezo ss_hangingivy_02 13 1 dx=0.80 dz=1.20 dy=2.600 escala=0.90
+; atrezo musgo_suelo 6 3 giro=20.0 dx=0.2 dz=0.3 escala=1.20 sin_cuerpo=si
+; atrezo musgo_suelo 11 3 giro=140.0 dx=-0.3 dz=-0.2 escala=1.30 sin_cuerpo=si
+; atrezo musgo_suelo 4 6 giro=80.0 dx=0.1 dz=0.2 escala=1.10 sin_cuerpo=si
+; atrezo musgo_suelo 9 6 giro=250.0 dx=0.4 dz=-0.1 escala=1.20 sin_cuerpo=si
+; atrezo musgo_suelo 14 7 giro=300.0 dx=-0.2 dz=0.1 escala=1.20 sin_cuerpo=si
+; atrezo lost_lantern 12 2 dx=0.40 dz=-0.85 dy=1.250 escala=1.00 sombra=no luz=si
+; --- ESTE: el atril con el libro abierto y las plumas rotas junto al tintero (SUSTITUTOS: prov_stool agrandado, sumicio_libro y tablillas finas) ---
+; atrezo prov_stool 15 4 giro=-90.0 dx=0.05 escala=2.40 sin_cuerpo=si
+; atrezo sumicio_libro 15 4 giro=-90.0 dx=0.05 dy=0.86 escala=2.20 giro_x=-12 sin_cuerpo=si
+; atrezo prov_woodenplank_01 15 5 giro=25.0 dx=-0.20 dz=0.15 dy=0.02 escala=0.45 sin_cuerpo=si
+; atrezo prov_woodenplank_01 15 5 giro=-40.0 dx=-0.35 dz=0.45 dy=0.02 escala=0.38 sin_cuerpo=si
+; atrezo prov_woodenplank_01 14 5 giro=70.0 dx=0.25 dz=0.50 dy=0.02 escala=0.42 sin_cuerpo=si

@@ -385,6 +385,32 @@ func cortar_lanzar(motivo: String = "") -> void:
 	_cerrar_libro_cast()
 
 
+## 10/12/2026 · HAZ SOSTENIDO (`Lanzador3D._avanzar_haz_sostenido`): por qué NO se puede seguir sosteniendo el haz. «» = se puede; «golpe» = la han herido; «bloqueo» = cualquier otra cosa que hoy impide lanzar
+## (muerta, guardia, aturdida, voltereta, nadando, en el aire, bebiendo o pegando). Andar y rodar ya los impide el propio gesto sostenido (`_lanzando` + `_lanzar_sostenido`).
+func motivo_corte_haz() -> String:
+	if muerto:
+		return "bloqueo"
+	if _t_golpe > 0.0:
+		return "golpe"
+	if guardia_alzada() or esta_aturdida() or nadando or not en_suelo or _t_roll > 0.0 or _t_beber > 0.0 or _t_pegar > 0.0 or _t_gesto > 0.0:
+		return "bloqueo"
+	return ""
+
+
+## 10/12 · HAZ SOSTENIDO: cada fotograma que se sostiene. La jugadora sigue con la mano al frente: quieta (`_lanzando` + gesto sostenido: no anda ni rueda) y con el gesto del haz congelado.
+func mantener_haz_sostenido(dt: float) -> void:
+	_lanzando = true
+	_lanzar_sostenido = true
+	_t_lanzar = maxf(_t_lanzar, 0.3)
+	_t_cola_lanzar = 0.0
+	pj.mantener_gesto_haz(dt)
+
+
+## 10/12 · HAZ SOSTENIDO: al soltar o cortarse, el gesto aguanta lo que se sigue viendo el haz y se acaba solo.
+func soltar_haz_sostenido(resto_s: float) -> void:
+	_t_lanzar = maxf(_t_lanzar, resto_s)
+
+
 func lleva_carga() -> bool:                    ## 4/11: con un objeto en las manos no se corre, salta, rueda, golpea ni lanza hechizos
 	return carga != null and carga.ocupa_manos()
 

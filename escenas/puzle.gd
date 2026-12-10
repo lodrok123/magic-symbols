@@ -59,6 +59,14 @@ extends Node
 ##   decorado   modelo=<pieza> (obligatoria)  giro=<grados> (0)  escala=<x> (1)         24/10: una pieza de ADORNO sin mecánica en su casilla (geoda_resonante, estalagmita_resonante…). No bloquea.
 ##              dx=<casillas> dz=<casillas> (0)  24/11: la corre desde el centro de su casilla (las rocas de pared de LostCave van medio fuera del suelo, sobre la oscuridad)
 ##              27/10: también estalagmitas_a|b, cueva_pared_baja, boca_cueva, llave_pequena, bloque_enlace, roca_musgosa, raices_musgo, rocas_salpicadura, helechos_cueva, musgo_colgante
+##   rostro     lado=n (n; solo vale n) escala=<x> (1) agua=si|no (si) dx=<casillas> (0)   10/12: el ROSTRO DORMIDO de Giamonios (objetos/rostro_giamonios_3d.gd): el modelo metido en la pared del norte, con su chorro de agua y su pila, vetas de savia en la barba y sus luces.
+##              x,y = la casilla de SUELO pegada a la pared, bajo el rostro (la pila cae 2,45 u por delante de la pared); `dx` lo corre de lado (con una sala de ancho par, `dx=0.5` lo centra en la arista entre dos casillas). Sólido: el bloque del rostro y la pila (como en el laboratorio)
+##   vena       largo=<casillas> (4)  dir=e|o|n|s (e)  llena=si|no (no)   10/12: el CANAL DE SAVIA de la sala de la vena recta (objetos/vena_savia_3d.gd): una tira de piedra con un surco, a ras de suelo (se pisa, sin colisión),
+##              que empieza en x,y y corre `largo` casillas hacia `dir`. Seca: surco oscuro. Acción `llenar`: la savia roja corre por él de su principio a su final en ~1,2 s y se queda encendida con un latido lento.
+##              Señal `llena` (al llegar) · condiciones `llena` | `seca`. `llena=si`: nace llena. Solo `dir=e` está mirada a fondo.
+##   tintero    vena=<id de la vena>  glifo=<id del libro>  abierto=<flag>   10/12: el TINTERO DE SAVIA (objetos/tintero_savia_3d.gd): una pila de piedra con el frente tallado, sólida, en x,y (al final de la vena). Con E (o la acción `usar`)
+##              pide a su `vena` que se llene; cuando llega, el tintero se llena (la superficie se pone roja) y da `glifo` con la MISMA ceremonia que un cofre con `glifo=` (CeremoniaCofre3D, sin cofre). Una sola vez:
+##              `abierto` se pone al acabar y, si ya está puesta al montar, nace lleno. Señal `escrito` · condición `escrito` · acción `usar`.
 ##   muestrario pack=ss|lc|kit (ss)  grupo=<nombre> ("" = todo el pack)  ancho=<casillas> (12)  alto=<casillas> (8)  luz=si|no (sí en `lc` y `kit`, no en `ss`: una rejilla de luces blancas sin sombra para ver las piezas en la cueva)  celdas=<x0,y0..x1,y1> (el rectángulo: la maqueta no pone decorado automático ni hierba dentro)       27/11 (revisión de assets): SALA MUESTRARIO de las piezas de un pack, a escala del juego, en
 ##              filas por categoría y con el id de cada una en un rótulo que mira a la cámara (objetos/muestrario_piezas_3d.gd: packs y grupos). x,y = esquina de arriba a la izquierda del rectángulo
 ##              (casillas de SUELO); `alto` ha de bastar (si no, avisa con lo que pide). Las pieza del pack se ponen como un `decorado` (con `ss_*` también valen en `decorado modelo=`). No añade mecánica
@@ -71,6 +79,8 @@ extends Node
 ##   brasero    ruta=<lista de casillas> vel=<u/s> (2,5)   28/11: «el farol que no para»: va de su casilla por la `ruta` y vuelve, sin parar, a `vel` u/s (Reactivo3D.configurar_vaiven). La flecha va a 4 u/s: un farol que cruza más rápido se le escapa en línea recta y solo `busca` lo alcanza. Sin `ruta` es el de siempre
 ##   seto       mojable (no)                                                         el seto de la MAQUETA (letra «z»), enlazado por casilla. `mojable=si`: el agua lo
 ##                                                                                   moja y no prende en Reactivo3D.T_MOJADO s (el cortafuegos)
+##              rebrota=<grupo>  ventana=<s> (1)   7/12: raíces que rebrotan (no se pasan la llama; solo se consumen si TODO el grupo arde «a la vez»). 10/12: `ventana` = cuántos segundos de diferencia valen
+##              por «a la vez» (defecto Reactivo3D.REBROTE_VENTANA = 1 s; la sala de la vena recta pide 3 para el haz sostenido). Se escribe en cada raíz del grupo
 ##   contador   de=<lista de casillas>  minimo=<n> (todos)                           ContadorReactivos3D: cuenta lo que arde (`is_lit`) en esas casillas (braseros,
 ##                                                                                   fogatas, setos…); rótulo «ENCENDIDAS n/m» sobre su casilla
 ##              24/11: se ve como el TÓTEM de piedra del pack Lost Cave con un símbolo por reactivo, que se enciende en naranja al arder (sin el pack, o con
@@ -398,6 +408,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"bancal": "germino", "mamoa": "tapada", "dragon_jefe": "derrotado", "verraco": "derrotado", "coca": "calmada",
 	"mecanismo": "golpea",
 	"colgante": "tira",
+	"vena": "llena", "tintero": "escrito",      # 10/12: la sala de la vena recta
 }
 ## Señal de usuario → [señal de Godot, cuántos argumentos trae, filtro]: un filtro `true`/`false` deja pasar solo ese valor del primer argumento.
 const SENALES: Dictionary = {
@@ -476,6 +487,7 @@ const SENALES: Dictionary = {
 	"brote_chispa": {"recogida": ["recogido", 1, null]}, "cristal_escarcha": {"recogida": ["recogido", 1, null]},
 	"rebusca": {"recogida": ["recogido", 1, null]},
 	"nenufar": {"recogida": ["recogido", 1, null]}, "espadana": {"recogida": ["recogido", 1, null]},
+	"vena": {"llena": ["llena", 0, null]}, "tintero": {"escrito": ["escrito", 0, null]},      # 10/12: la sala de la vena recta
 }
 const CONDICIONES: Dictionary = {
 	"baba": {"seca":["esta_seca",true],"rota":["esta_rota",true]},
@@ -539,6 +551,7 @@ const CONDICIONES: Dictionary = {
 	"cristal_escarcha": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"rebusca": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"nenufar": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "espadana": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
+	"vena": {"llena": ["llena_ya", true], "seca": ["llena_ya", false]}, "tintero": {"escrito": ["escrito_ya", true]},      # 10/12: la sala de la vena recta
 }
 ## Acción → cuántos argumentos admite como máximo.
 const ACCIONES: Dictionary = {
@@ -590,6 +603,7 @@ const ACCIONES: Dictionary = {
 	"mecanismo": {"apagar": 1, "encender": 0},
 	"mural": {"limpiar": 0},
 	"colgante": {"soltar": 0, "llenar": 0, "quemar": 0},
+	"vena": {"llenar": 0}, "tintero": {"usar": 0},      # 10/12: la sala de la vena recta (`llenar` ya lo despacha `_ejecutar` con el de los pesos colgantes; `usar` con el de la salida)
 }
 ## Otros nombres de un tipo de pieza (se normalizan al leer la línea: la pieza queda con el tipo de la derecha, así que condiciones, acciones y señales son las suyas). 18/11: `seta_veneno` = `respiradero`.
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
@@ -615,7 +629,12 @@ const CLAVES: Dictionary = {
 	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f"},
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
 	"muestrario": {"pack": "s:ss|lc|kit", "grupo": "nombre", "ancho": "f", "alto": "f", "luz": "b", "celdas": "celdas"},
-	"seto": {"mojable": "b", "rebrota": "nombre"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
+	# 10/12: el rostro de Giamonios (objetos/rostro_giamonios_3d.gd); `dx` en casillas
+	"rostro": {"lado": "s:n|e|s|o", "escala": "f", "agua": "b", "dx": "f"},
+	# 10/12: la sala de la vena recta (objetos/vena_savia_3d.gd y objetos/tintero_savia_3d.gd)
+	"vena": {"largo": "f", "dir": "s:e|o|n|s", "llena": "b"},
+	"tintero": {"vena": "id", "glifo": "glifo", "abierto": "flag"},
+	"seto": {"mojable": "b", "rebrota": "nombre", "ventana": "f"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
 	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem"},
 	"cuerda": {"sostiene": "id"},
 	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
@@ -3697,6 +3716,7 @@ func _crear(pz: Pieza) -> void:
 				var familia: Array = cont.get_meta(clave_fam)
 				familia.append(se)
 				se.rebrote_familia = familia
+				se.rebrote_ventana = maxf(float(pz.p.get("ventana", Reactivo3D.REBROTE_VENTANA)), 0.1)      # 10/12: `ventana=<s>` (defecto 1 s: los setos de siempre no cambian)
 				se._fijar_papel(Reactivo3D.P_PROPAGA_LLAMA, false)
 			se.consumido.connect(func(_c: Vector2i) -> void: pz.set_meta("consumido", true))
 			pz.nodo = se
@@ -4142,6 +4162,27 @@ func _crear(pz: Pieza) -> void:
 				_avisar_pieza(pz, "decorado necesita «modelo=<pieza>» y que la pieza exista")
 				return
 			pz.nodo = dec
+		"rostro":
+			# 10/12: el rostro dormido de Giamonios con su chorro y su pila (objetos/rostro_giamonios_3d.gd). Solo vale `lado=n`.
+			var ro := RostroGiamonios3D.new()
+			ro.name = pz.id
+			ro.preparar(pz.celda, String(pz.p.get("lado", "n")), float(pz.p.get("escala", 1.0)), bool(pz.p.get("agua", true)), float(pz.p.get("dx", 0.0)))
+			cont.add_child(ro)
+			pz.nodo = ro
+		"vena":
+			# 10/12: el canal de savia de la sala de la vena recta (objetos/vena_savia_3d.gd).
+			var ve := VenaSavia3D.new()
+			ve.name = pz.id
+			ve.preparar(pz.celda, int(float(pz.p.get("largo", 4.0))), String(pz.p.get("dir", "e")), bool(pz.p.get("llena", false)))
+			cont.add_child(ve)
+			pz.nodo = ve
+		"tintero":
+			# 10/12: el tintero de savia (objetos/tintero_savia_3d.gd). La vena se enlaza en `_enlazar`.
+			var tn := TinteroSavia3D.new()
+			tn.name = pz.id
+			tn.preparar(pz.celda, String(pz.p.get("glifo", "")), String(pz.p.get("abierto", "")), mundo)
+			cont.add_child(tn)
+			pz.nodo = tn
 		"muestrario":
 			# 27/11: sala muestrario de un pack (objetos/muestrario_piezas_3d.gd): cada pieza en su fila, a escala del juego, con su id en un rótulo que mira a la cámara. No bloquea nada (salvo lo que ya bloquee la propia pieza).
 			var cas_mu: float = Terreno3D.casilla
@@ -4392,6 +4433,16 @@ func _enlazar(pz: Pieza) -> void:
 				(pz.nodo as Cuerda3D).sostiene = po.nodo
 		"colgante":
 			(pz.nodo as PesoColgante3D).enlazar(self)
+		"tintero":
+			# 10/12: la vena que llena (clave `vena=`); arrancar() ya sabe si nace lleno (flag `abierto` puesta).
+			var tn: TinteroSavia3D = pz.nodo as TinteroSavia3D
+			if pz.p.has("vena"):
+				var pv: Pieza = _piezas.get(pz.p["vena"], null)
+				if pv == null or pv.tipo != "vena" or not is_instance_valid(pv.nodo):
+					_avisar_pieza(pz, "vena=%s: no es una vena que se haya montado" % pz.p["vena"])
+				else:
+					tn.vena = pv.nodo as VenaSavia3D
+			tn.arrancar()
 
 
 func _reactivo(tipo: String, c: Vector2i) -> Reactivo3D:

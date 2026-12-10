@@ -10,6 +10,8 @@ extends SceneTree
 ## D · El lugar `desde_mapa`: casilla a casilla igual al mapa de origen desplazado, su anillo de pared (salvo las puertas) y cada línea trasladada dentro de su marco.
 ## E · Plano congelado: lo mismo con `foto_plano()`, también tras pasar por el .txt del exportador.
 ## F · Sin receta nada cambia: un lugar en el catálogo no entra en el reparto automático; un lugar puesto a mano (sin receta) se estampa y no se repite.
+## G · La sala del rostro (10/12, segundo lugar): en el catálogo, se recorta bien, y una receta inicio → lugar → tesoro, en cueva y en ruinas, da un mapa válido con la pieza `rostro`.
+## H · La vena recta (10/12, la sala del haz): lo mismo con `lugar_sala_haz`, y la vena, el tintero y la fila de setos (`rebrota=` con `ventana=3`) llegan al mapa generado.
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.gd")
@@ -33,6 +35,8 @@ func _initialize() -> void:
 	_recetas_malas()
 	_lugar_trasladado()
 	_sin_receta()
+	_lugar_sala_cara()
+	_lugar_sala_haz()
 	_formato_archivo()
 	print("%d comprobaciones en %d ms" % [_hechas, Time.get_ticks_msec() - t0])
 	print("FALLOS: %d" % _fallos)
@@ -428,6 +432,151 @@ func _lugar_trasladado() -> void:
 			"s%d: la reja, su regla con los ids prefijados, la flag del cofre en este nivel y una cadena del muro, trasladadas" % s)
 		var techo_ok: bool = texto.contains("; techo %d %d %d %d" % [marco.position.x, marco.position.y, marco.end.x - 1, marco.end.y - 1])
 		_ok(techo_ok, "s%d: el techo (que en el mapa de origen se pasaba del borde) queda recortado al marco del lugar" % s)
+
+
+## G · La sala del rostro de Giamonios (10/12/2026): el segundo lugar único, primera pasada. Mismas comprobaciones que la cárcel, y la pieza `rostro` en el mapa generado.
+func _lugar_sala_cara() -> void:
+	var cat: Dictionary = Catalogo.todos()
+	_ok(cat.has("lugar_sala_cara") and Catalogo.es_lugar(cat["lugar_sala_cara"]), "la plantilla lugar_sala_cara está en el catálogo y es un lugar")
+	if not cat.has("lugar_sala_cara"):
+		return
+	var e: Dictionary = Catalogo.resolver_lugar(cat["lugar_sala_cara"])
+	_ok(String(e["error"]) == "" and e["origen"] == Vector2i(1, 1) and int(e["ancho"]) == 9 and int(e["alto"]) == 5 and e["entrada_c"] == Vector2i(0, 3),
+		"la sala se recorta a 9 × 5 desde (1,1) y su S queda de entrada en (0,3) %s %s %d×%d" % [str(e["origen"]), str(e["entrada_c"]), int(e["ancho"]), int(e["alto"])])
+	_ok(Catalogo.entradas(e) == ["o"] and (e["bocas"] as Array) == ["n"], "entra por el oeste y sale por el norte %s %s" % [str(Catalogo.entradas(e)), str(e["bocas"])])
+	var hay_rostro: bool = false
+	for l in e["lineas"]:
+		hay_rostro = hay_rostro or String(l).begins_with("; pieza rostro rostro ")
+	_ok(hay_rostro, "el lugar trae la pieza `rostro` de su mapa de origen")
+	var receta: Dictionary = {"nodos": [{"id": "inicio", "tipo": "inicio"}, {"id": "cara", "tipo": "lugar", "plantilla": "lugar_sala_cara"}, {"id": "tesoro", "tipo": "tesoro"}],
+		"uniones": [{"de": "inicio", "a": "cara"}, {"de": "cara", "a": "tesoro"}]}
+	var origen: PackedStringArray = PackedStringArray()
+	for l in FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/SalaCaraGiamonios.txt").split("\n"):
+		if l.strip_edges() != "" and not l.begins_with(";"):
+			origen.append(l.replace("\r", ""))
+	for estilo in ["cueva", "ruinas"]:
+		for s in SEMILLAS:
+			var par: Dictionary = _par(receta, s)
+			par["estilo"] = estilo
+			par["luz"] = estilo
+			var r: Array = _gen(par)
+			var g: RefCounted = r[0]
+			var m: Dictionary = r[1]
+			var que: String = "sala_cara %s s%d" % [estilo, s]
+			_ok((m["errores"] as PackedStringArray).is_empty(), "%s: sin errores %s" % [que, str(m["errores"])])
+			var val: PackedStringArray = Exportador.validar(m)
+			_ok(val.is_empty(), "%s: pasa Exportador.validar %s" % [que, str(val)])
+			var lug: Array = m["lugares"]
+			if lug.size() != 1 or String(lug[0]["plantilla"]) != "lugar_sala_cara":
+				_ok(false, "%s: el mapa lleva un único lugar, la sala del rostro (lleva %d)" % [que, lug.size()])
+				continue
+			var d: Vector2i = lug[0]["desplaza"]
+			var inst: String = String(lug[0]["inst"])
+			var filas: PackedStringArray = m["filas"]
+			var iguales: bool = true
+			var anillo: bool = true
+			var puertas: Dictionary = {}
+			for pu in g.puertas:
+				puertas[pu["c"]] = true
+			for y in range(0, 7):
+				for x in range(0, 11):
+					var c: Vector2i = Vector2i(x, y) + d
+					var esperado: String = origen[y][x] if x < origen[y].length() else "#"
+					var hay: String = filas[c.y][c.x]
+					if x == 0 or y == 0 or x == 10 or y == 6:
+						anillo = anillo and (hay == "#" or puertas.has(c))
+					else:
+						iguales = iguales and hay == ("." if esperado == "S" else esperado)
+			_ok(iguales, "%s: el plano de la sala, casilla a casilla, es el de SalaCaraGiamonios.txt desplazado %s" % [que, str(d)])
+			_ok(anillo, "%s: el anillo de la sala es pared salvo sus puertas" % que)
+			var texto: String = "\n".join(m["lineas"])
+			var rostro: String = "; pieza %s_rostro rostro %d %d dx=0.5" % [inst, 5 + d.x, 2 + d.y]
+			_ok(texto.contains(rostro), "%s: el mapa lleva la pieza `rostro` trasladada («%s»)" % [que, rostro])
+			_ok(texto.contains("modelo=legendario abierto=%s.%s.legendario.cofre" % ["pruebarecorrido", inst]) and not texto.contains("glifo="), "%s: el cofre legendario va sin glifo y con su flag en este nivel" % que)
+			var atrezo: int = 0
+			for l in m["lineas"]:
+				atrezo += 1 if String(l).begins_with("; atrezo lost_flatstone") else 0
+			_ok(atrezo == 51, "%s: las 51 losas del enlosado van como atrezo (%d)" % [que, atrezo])
+			_ok(Exportador.texto_escena(m).contains("atrezo_en_cueva = true"), "%s: la escena pide `atrezo_en_cueva` (su `; pide_escena`)" % que)
+
+
+## H · La vena recta (10/12/2026): el tercer lugar único (la sala del haz), primera pasada. Mismas comprobaciones que G, y las piezas `vena`, `tintero` y los nueve setos en el mapa generado.
+func _lugar_sala_haz() -> void:
+	var cat: Dictionary = Catalogo.todos()
+	_ok(cat.has("lugar_sala_haz") and Catalogo.es_lugar(cat["lugar_sala_haz"]), "la plantilla lugar_sala_haz está en el catálogo y es un lugar")
+	if not cat.has("lugar_sala_haz"):
+		return
+	var e: Dictionary = Catalogo.resolver_lugar(cat["lugar_sala_haz"])
+	_ok(String(e["error"]) == "" and e["origen"] == Vector2i(2, 1) and int(e["ancho"]) == 14 and int(e["alto"]) == 8 and e["entrada_c"] == Vector2i(11, 7),
+		"la sala se recorta a 14 × 8 desde (2,1) y su S queda de entrada en (11,7) %s %s %d×%d" % [str(e["origen"]), str(e["entrada_c"]), int(e["ancho"]), int(e["alto"])])
+	_ok(Catalogo.entradas(e) == ["s"] and (e["bocas"] as Array) == ["n"], "entra por el sur y sale por el norte %s %s" % [str(Catalogo.entradas(e)), str(e["bocas"])])
+	var hay_vena: bool = false
+	var hay_tintero: bool = false
+	var setos: int = 0
+	for l in e["lineas"]:
+		hay_vena = hay_vena or String(l).begins_with("; pieza vena vena ")
+		hay_tintero = hay_tintero or String(l).begins_with("; pieza tintero tintero ")
+		setos += 1 if String(l).contains(" seto ") and String(l).contains("rebrota=raices_vena ventana=3") else 0
+	_ok(hay_vena and hay_tintero and setos == 9, "el lugar trae la vena, el tintero y los nueve setos de la familia (%d)" % setos)
+	var receta: Dictionary = {"nodos": [{"id": "inicio", "tipo": "inicio"}, {"id": "vena", "tipo": "lugar", "plantilla": "lugar_sala_haz"}, {"id": "tesoro", "tipo": "tesoro"}],
+		"uniones": [{"de": "inicio", "a": "vena"}, {"de": "vena", "a": "tesoro"}]}
+	var origen: PackedStringArray = PackedStringArray()
+	var atrezo_origen: int = 0
+	for l in FileAccess.get_file_as_string("res://mundo/datos_nivel/mapas/SalaVenaRecta.txt").split("\n"):
+		if l.strip_edges() != "" and not l.begins_with(";"):
+			origen.append(l.replace("\r", ""))
+		elif l.begins_with("; atrezo "):
+			atrezo_origen += 1
+	for estilo in ["cueva", "ruinas"]:
+		for s in SEMILLAS:
+			var par: Dictionary = _par(receta, s)
+			par["estilo"] = estilo
+			par["luz"] = estilo
+			var r: Array = _gen(par)
+			var g: RefCounted = r[0]
+			var m: Dictionary = r[1]
+			var que: String = "sala_haz %s s%d" % [estilo, s]
+			_ok((m["errores"] as PackedStringArray).is_empty(), "%s: sin errores %s" % [que, str(m["errores"])])
+			var val: PackedStringArray = Exportador.validar(m)
+			_ok(val.is_empty(), "%s: pasa Exportador.validar %s" % [que, str(val)])
+			var lug: Array = m["lugares"]
+			if lug.size() != 1 or String(lug[0]["plantilla"]) != "lugar_sala_haz":
+				_ok(false, "%s: el mapa lleva un único lugar, la sala del haz (lleva %d)" % [que, lug.size()])
+				continue
+			var d: Vector2i = lug[0]["desplaza"]
+			var inst: String = String(lug[0]["inst"])
+			var filas: PackedStringArray = m["filas"]
+			var iguales: bool = true
+			var anillo: bool = true
+			var puertas: Dictionary = {}
+			for pu in g.puertas:
+				puertas[pu["c"]] = true
+			# El marco de la sala en el mapa de origen: x 1..16, y 0..9 (el recorte 2..15 × 1..8 más su anillo).
+			for y in range(0, 10):
+				for x in range(1, 17):
+					var c: Vector2i = Vector2i(x, y) + d
+					var esperado: String = origen[y][x] if x < origen[y].length() else "#"
+					var hay: String = filas[c.y][c.x]
+					if x == 1 or y == 0 or x == 16 or y == 9:
+						anillo = anillo and (hay == "#" or puertas.has(c))
+					else:
+						iguales = iguales and hay == ("." if esperado == "S" else esperado)
+			_ok(iguales, "%s: el plano de la sala, casilla a casilla, es el de SalaVenaRecta.txt desplazado %s" % [que, str(d)])
+			_ok(anillo, "%s: el anillo de la sala es pared salvo sus puertas" % que)
+			var texto: String = "\n".join(m["lineas"])
+			var vena: String = "; pieza %s_vena vena %d %d largo=12 dir=e" % [inst, 2 + d.x, 4 + d.y]
+			var tintero: String = "; pieza %s_tintero tintero %d %d vena=%s_vena glifo=linea abierto=%s.%s.tintero.escrito" % [inst, 14 + d.x, 4 + d.y, inst, "pruebarecorrido", inst]
+			_ok(texto.contains(vena), "%s: el mapa lleva la vena trasladada («%s»)" % [que, vena])
+			_ok(texto.contains(tintero), "%s: el tintero apunta a SU vena (con el prefijo de la sala), da la línea y su flag va en este nivel" % que)
+			var raices: int = 0
+			for i in range(9):
+				raices += 1 if texto.contains("; pieza %s_raiz_%d seto %d %d rebrota=raices_vena ventana=3" % [inst, i + 1, 2 + i + d.x, 2 + d.y]) else 0
+			_ok(raices == 9, "%s: los nueve setos de la fila, trasladados y con su familia y su ventana (%d)" % [que, raices])
+			var atrezo: int = 0
+			for l in m["lineas"]:
+				atrezo += 1 if String(l).begins_with("; atrezo ") else 0
+			_ok(atrezo == atrezo_origen and atrezo > 0, "%s: todo el atrezo de la sala va como `; atrezo` (%d de %d)" % [que, atrezo, atrezo_origen])
+			_ok(Exportador.texto_escena(m).contains("atrezo_en_cueva = true"), "%s: la escena pide `atrezo_en_cueva` (su `; pide_escena`)" % que)
 
 
 ## F · Sin receta: un lugar no entra en el reparto automático, y puesto a mano se estampa una sola vez.

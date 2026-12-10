@@ -1,0 +1,18 @@
+; catalogo lugar_sala_haz
+; titulo La vena recta (sala del haz)
+; tipo lugar
+; solo_mano si
+; necesita fuego+linea
+;  10/12 (Pablo eligió el concepto 1, «La vena recta», de docs/CONCEPTOS_SALA_HAZ_2026-12-10.md): el segundo LUGAR ÚNICO de la Cueva de Terra Fina, PRIMERA PASADA.
+;  El plano y todo su atrezo salen de mundo/datos_nivel/mapas/SalaVenaRecta.txt cada vez que se genera (se afina a mano allí y se prueba sola con escenas/PruebaSalaVenaRecta.tscn).
+;  Es la sala donde Mid recibe el glifo de la línea horizontal (el haz): una cámara larga de este a oeste con la gran raíz de Giamonios en la pared oeste, una vena (canal de savia a ras de
+;  suelo) hasta un tintero de piedra, y una fila de nueve raíces secas delante de la boca norte. El tintero da el glifo (hoy `glifo=linea`; pasará a ser «haz», CONCEPTO_RECORRIDO_TERRAFINA_2026-12-10.md §6).
+;  Primer uso: fuego + haz SOSTENIDO desde el extremo este de la fila prende las nueve raíces a la vez (`rebrota=` con `ventana=3`) y abre el paso. Una flecha, o el haz sin sostener, no.
+;  Se entra por el SUR (la S, en la alcoba del borde sur, cerca del este) y se sale por el NORTE (la boca g, en la alcoba del borde norte, a la oeste): `; entrada s` y `; bocas n`.
+;  Un lugar no se reparte nunca solo; `solo_mano si` sobra para el generador, pero así prueba_generador_mapas no intenta meterlo en sus mapas de 40 × 34.
+;  `necesita fuego+linea`: el sello de fuego (que Mid ya tiene) y la línea para el primer uso (el propio tintero la da; en la demo el kit ya la trae).
+;  `pide_escena atrezo_en_cueva=true`: el vestido de la sala es `; atrezo` y la escena de cueva solo lo lee con esa casilla (presentacion/prueba_test2.gd).
+; desde_mapa SalaVenaRecta
+; entrada s
+; bocas n
+; pide_escena atrezo_en_cueva=true

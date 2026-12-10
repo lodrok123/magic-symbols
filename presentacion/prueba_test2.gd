@@ -1111,6 +1111,9 @@ const ESCALA_VFX_NUEVO: float = 0.6
 ## puerta y escombros sobre la hierba. Solo con `estilo = "ruinas"`; es aspecto (la colisión y la rejilla no cambian). false = como antes: los niveles ya
 ## exportados no cambian. El exportador del generador lo enciende con el parámetro `ruinas_completas`.
 @export var ruinas_completas: bool = false
+## 10/12: las líneas `; ss` y `; atrezo` del mapa TAMBIÉN con `estilo = "cueva"` (de serie solo las leen las ruinas). Lo piden los lugares únicos de cueva (`; pide_escena atrezo_en_cueva=true`,
+## p. ej. la sala del rostro de Giamonios) y los mapas generados que los llevan; sin ellos, la cueva sigue exactamente igual.
+@export var atrezo_en_cueva: bool = false
 ## 2/12/2026 (Pablo: «en el generador con ruinas no debe parecer un bosque sino un interior, como una mazmorra»): RUINAS DE INTERIOR. Solo con
 ## `estilo = "ruinas"`. Todo el suelo de salas y pasillos es losa (sin hierba asomando, ni flores, ni setas, ni riqueza de bosque), los `#` que no
 ## llevan muro fino no ponen árbol sino nada, con el suelo oscuro bajo ellos (`OSCURO_INTERIOR`) y fondo casi negro: fuera de las salas es roca
@@ -1607,7 +1610,7 @@ func _ready() -> void:
 	AcueductoMeshy.bioma = estilo      # 7/12: embudo, surcos y columna de su bioma (objetos/acueducto_meshy.gd)
 	_colocar_letras()
 	_suelo_oscuro_interior()      # 2/12: ruinas de interior (no hace nada fuera de ellas)
-	if _ruinas_ss():
+	if _ruinas_ss() or (atrezo_en_cueva and estilo == "cueva"):
 		_extras_ss()      # 26/11: piezas del pack puestas a mano (`; ss`) y el muestrario (`; muestrario_ss`)
 	if _ruinas_completas_activas():
 		ruinas_cuentas = RuinasCompletas.vestir(self, S, ALTO)      # 27/11: losas sueltas, pilares, arcos y escombros del bioma ruinas
@@ -5311,6 +5314,7 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 	var id: String = t[1]
 	var c := Vector2i(int(t[2]), int(t[3]))
 	var giro: float = 0.0
+	var giro_x: float = 0.0          # 10/12: inclinación sobre el eje X (grados): los sillares tumbados de la sala del rostro
 	var off := Vector3.ZERO
 	var escala: float = 1.0
 	var color_calca := Color(0, 0, 0, 0)
@@ -5318,6 +5322,7 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 	var radio_at: float = 0.35
 	var ancho_at: float = 0.0
 	var sin_sombra: bool = false
+	var sin_cuerpo: bool = false      # 10/12: `sin_cuerpo=si` quita los cuerpos de colisión de la pieza (solo aspecto: lo que pisa la jugadora)
 	var con_luz: bool = false
 	for k in t:
 		var kv: PackedStringArray = k.split("=")
@@ -5325,6 +5330,7 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 			continue
 		match kv[0]:
 			"giro": giro = float(kv[1])
+			"giro_x": giro_x = float(kv[1])
 			"dx": off.x = float(kv[1])
 			"dz": off.z = float(kv[1])
 			"dy": off.y = float(kv[1])
@@ -5334,8 +5340,9 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 			"r": radio_at = maxf(float(kv[1]), 0.05)
 			"ancho": ancho_at = maxf(float(kv[1]), 0.0)
 			"sombra": sin_sombra = kv[1] == "no"
+			"sin_cuerpo": sin_cuerpo = kv[1] == "si"
 			"luz": con_luz = kv[1] == "si"
-	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(giro)) * Basis.from_scale(Vector3.ONE * escala), _centro_celda(c, ALTO) + off)
+	var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(giro)) * Basis(Vector3.RIGHT, deg_to_rad(giro_x)) * Basis.from_scale(Vector3.ONE * escala), _centro_celda(c, ALTO) + off)
 	# 7/12/2026 (Pablo: «que no sean salas vacías»; el vestido de ruinas del generador): `bloquea=si` hace sólida la pieza. En una casilla de suelo, la
 	# casilla entera. En una casilla `#` con muro fino (la pieza va en la media casilla libre entre la cara del muro y el suelo), solo un círculo de radio `r`
 	# alrededor de la pieza: se añade a las huellas del muro (`huellas_muros`), así la casilla de suelo de delante sigue libre para el juego.
@@ -5368,6 +5375,9 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 			_bloquear(c)
 	if id.begins_with("lost_") or id.begins_with("ss_"):
 		var puesta: Node3D = _poner_escena(id, c, xf, false)
+		if puesta != null and sin_cuerpo:
+			for cuerpo in puesta.find_children("*", "CollisionObject3D", true, false):
+				(cuerpo as Node).queue_free()
 		if puesta != null and sin_sombra:
 			for h in puesta.find_children("*", "GeometryInstance3D", true, false):
 				(h as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -5400,6 +5410,9 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 		if sin_sombra:
 			for h in n.find_children("*", "GeometryInstance3D", true, false):
 				(h as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if sin_cuerpo:      # 10/12: `sin_cuerpo=si` también en las piezas de arte/piezas, meshy… (las raíces gigantes de la sala de la vena recta)
+			for cuerpo in n.find_children("*", "CollisionObject3D", true, false):
+				(cuerpo as Node).queue_free()
 		_props.add_child(n)
 		return
 	push_warning("atrezo: no está la pieza «%s»" % id)

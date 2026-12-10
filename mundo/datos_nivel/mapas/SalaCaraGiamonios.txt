@@ -1,0 +1,106 @@
+###########
+##g########
+##........#
+##........#
+#S........#
+##.......T#
+###########
+; ======================================================================================================================================================
+;  LA SALA DEL ROSTRO (GIAMONIOS) · PRIMERA PASADA (10/12/2026). LUGAR ÚNICO del generador (herramientas/generador_mapas/catalogo/lugar_sala_cara.txt).
+;  PABLO: esto es un primer montaje, hecho para ajustarlo A MANO en la pasada de ajuste fino (10/12, Pablo: «la sala de la cara créala como lugar único; hace falta
+;  ajustarla, en la pasada de ajuste fino»). Cada posición de abajo sale de la sala de muestra del laboratorio (laboratorios/identidad_cueva/muestra_identidad_cueva.gd),
+;  convertida a casilla + dx/dz (u) + giro + escala.
+;  Es la sala del cofre de la línea de la Cueva de Terra Fina (casillas 61-68 × 14-17 de Cueva_Terrafina.txt, plano copiado tal cual), con sus dos puertas: la del OESTE
+;  (la S, casilla (1,4): por donde se entra) y la del NORTE ((2,1): por donde se sale). Casilla de este mapa = casilla de la cueva menos (59,12).
+;    · El rostro dormido de Giamonios en la pared norte, con el chorro de su boca cayendo a la pila (`; pieza rostro`, objetos/rostro_giamonios_3d.gd). Centrado en la
+;      sala: la sala mide 8 casillas de ancho, así que va en la arista entre la 5 y la 6 (`dx=0.5`).
+;    · Arcos de sillería (lost_minearch) en las dos puertas, farol con luz, hiedra sobre el arco norte, arco tallado medio enterrado (lost_shrinearch) a la derecha del rostro,
+;      lienzo de sillares tumbados a su izquierda, enlosado en corro alrededor de la pila (lost_flatstone) y piedrecitas.
+;    · El cofre LEGENDARIO delante del arco enterrado y el cofre pequeño junto al lienzo (en la muestra estaban movidos a mano: aquí tienen su casilla).
+;  Todo el atrezo lleva `sin_cuerpo=si` (como en el laboratorio: solo aspecto) salvo el rostro y la pila, que son sólidos.
+;  NO PORTADO del laboratorio: el tapón de tierra del arco enterrado (tres esferas con la textura de tierra) y su caja de colisión, la savia en las dos raíces del arco, las
+;  motas doradas del aire, la luz cálida de piedra del piloto V1 y el aclarado de los materiales de muros, suelo y losas.
+;  ESTIMADO sin poder medir (el pack Lost Cave no está en esta máquina): la altura de la hiedra sobre el arco norte (dy=2.6; en el laboratorio era la altura del arco - 0,25).
+;  Lo lanza escenas/PruebaSalaCaraGiamonios.tscn.
+; ======================================================================================================================================================
+; zona 1,1..9,5 cueva mezcla=0.8 rotulo=La_sala_del_rostro
+; camara 2,2..9,5
+; --- el rostro, su pila y su chorro. Casilla (5,2) = la de suelo pegada a la pared, bajo el rostro (cueva (64,14)); dx=0.5 lo centra entre las casillas 5 y 6 ---
+; pieza rostro rostro 5 2 dx=0.5
+; --- el brasero del rincón sudeste (el de la cueva: cueva (68,17)) ---
+; pieza brasero_sala brasero 9 5 luz=2.4 modelo=cueva
+; --- los dos cofres ---
+; premio pendiente: el Brazal del Resguardo (la guardia aún no se gana con un objeto)
+; pieza cofre_legendario cofre 7 3 modelo=legendario abierto=salacaragiamonios.legendario.cofre
+; pieza cofre_pequeno cofre 3 2 abierto=salacaragiamonios.tesoro.cofre da=oro:60+pocion:1
+; --- arcos de las puertas (norte en (2,1), oeste en (1,4)), hiedra, arco enterrado con sus raíces y sillares, farol; en el laboratorio, lost_minearch norte a z = pared - 0,15 ---
+; atrezo lost_minearch 2 1 dz=1.00 escala=1.00 sin_cuerpo=si
+; atrezo lost_minearch 1 4 giro=90.0 dx=1.30 escala=1.00 sin_cuerpo=si
+; atrezo ss_hangingivy_02 2 1 dx=-0.90 dz=1.20 dy=2.600 escala=0.90
+; atrezo lost_shrinearch 8 2 dx=0.45 dz=-1.25 dy=-0.800 escala=0.60 sin_cuerpo=si
+; atrezo lost_smallroot_a 8 2 giro=20.0 dx=0.10 dz=-1.10 dy=1.900 escala=0.80 sin_cuerpo=si
+; atrezo lost_smallroot_c 8 2 giro=-30.0 dx=0.85 dz=-1.05 dy=1.800 escala=0.75 sin_cuerpo=si
+; atrezo lost_stair_e 9 2 giro=-30.0 dx=-0.25 dz=-0.35 escala=0.30 sin_cuerpo=si
+; atrezo lost_lantern 3 2 dx=-0.85 dz=-0.85 dy=1.250 escala=1.00 sombra=no luz=si
+; --- lienzo de sillares tumbados entre el arco norte y el rostro (tres lost_stair_d apilados, tumbados con giro_x=-90) ---
+; atrezo lost_stair_d 3 2 giro=180.0 dx=0.95 dz=-1.25 dy=0.020 escala=0.42 giro_x=-90 sin_cuerpo=si
+; atrezo lost_stair_d 3 2 giro=184.0 dx=0.99 dz=-1.25 dy=0.360 escala=0.42 giro_x=-90 sin_cuerpo=si
+; atrezo lost_stair_d 3 2 giro=188.0 dx=1.03 dz=-1.25 dy=0.700 escala=0.42 giro_x=-90 sin_cuerpo=si
+; --- enlosado en corro alrededor de la pila (51 losas: la misma rejilla al tresbolillo y la misma semilla que el laboratorio; dy hunde cada losa hasta que asoma ~0,02 u) ---
+; atrezo lost_flatstone_b 3 2 giro=7.4 dx=0.60 dz=0.41 dy=-0.618 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_b 4 2 giro=145.4 dx=-0.18 dz=0.58 dy=-0.613 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_a 7 2 giro=325.7 dx=-0.05 dz=0.49 dy=-0.423 escala=0.37 sin_cuerpo=si
+; atrezo lost_flatstone_a 8 2 giro=100.8 dx=-1.03 dz=0.52 dy=-0.402 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_a 2 3 giro=217.7 dx=0.60 dz=-0.55 dy=-0.397 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_b 3 3 giro=34.9 dx=-0.12 dz=-0.41 dy=-0.585 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_b 3 3 giro=221.4 dx=1.09 dz=-0.68 dy=-0.641 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 4 3 giro=16.2 dx=0.23 dz=-0.47 dy=-0.371 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_a 7 3 giro=319.3 dx=-0.98 dz=-0.66 dy=-0.388 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_b 8 3 giro=204.7 dx=-0.36 dz=-0.62 dy=-0.636 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 8 3 giro=242.5 dx=0.97 dz=-0.64 dy=-0.598 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_b 3 3 giro=73.2 dx=-0.66 dz=0.60 dy=-0.652 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 3 3 giro=290.9 dx=0.64 dz=0.77 dy=-0.641 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 4 3 giro=100.8 dx=-0.32 dz=0.72 dy=-0.383 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_a 4 3 giro=204.4 dx=0.97 dz=0.55 dy=-0.385 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_a 5 3 giro=254.7 dx=0.13 dz=0.57 dy=-0.386 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_b 6 3 giro=138.9 dx=-0.82 dz=0.90 dy=-0.584 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_b 6 3 giro=58.5 dx=0.56 dz=0.81 dy=-0.647 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 7 3 giro=54.8 dx=-0.09 dz=0.57 dy=-0.584 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_a 8 3 giro=147.4 dx=-1.12 dz=0.73 dy=-0.396 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_a 8 3 giro=278.3 dx=0.25 dz=0.56 dy=-0.375 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_a 9 3 giro=81.5 dx=-0.54 dz=0.55 dy=-0.367 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_a 2 4 giro=150.0 dx=0.63 dz=-0.47 dy=-0.404 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 3 4 giro=196.2 dx=-0.33 dz=-0.27 dy=-0.632 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 4 4 giro=335.0 dx=-0.89 dz=-0.30 dy=-0.617 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_a 4 4 giro=308.5 dx=0.48 dz=-0.49 dy=-0.385 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_a 5 4 giro=216.0 dx=-0.60 dz=-0.49 dy=-0.408 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 5 4 giro=135.3 dx=0.91 dz=-0.49 dy=-0.382 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_a 6 4 giro=88.3 dx=-0.19 dz=-0.45 dy=-0.373 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_a 7 4 giro=87.6 dx=-1.14 dz=-0.23 dy=-0.396 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_a 7 4 giro=307.3 dx=0.47 dz=-0.27 dy=-0.414 escala=0.37 sin_cuerpo=si
+; atrezo lost_flatstone_a 8 4 giro=4.9 dx=-0.30 dz=-0.34 dy=-0.402 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_b 8 4 giro=343.3 dx=1.09 dz=-0.45 dy=-0.635 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 3 4 giro=10.1 dx=-0.74 dz=0.84 dy=-0.409 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 3 4 giro=41.5 dx=0.48 dz=0.75 dy=-0.422 escala=0.37 sin_cuerpo=si
+; atrezo lost_flatstone_b 4 4 giro=272.6 dx=-0.45 dz=0.80 dy=-0.598 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_b 4 4 giro=121.4 dx=0.97 dz=0.71 dy=-0.614 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_a 5 4 giro=56.3 dx=0.31 dz=0.92 dy=-0.383 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_a 6 4 giro=115.8 dx=-0.67 dz=0.90 dy=-0.394 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_b 6 4 giro=144.9 dx=0.48 dz=0.78 dy=-0.591 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_a 7 4 giro=21.7 dx=-0.11 dz=0.91 dy=-0.408 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 8 4 giro=131.0 dx=-1.03 dz=0.85 dy=-0.382 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_a 8 4 giro=87.8 dx=0.22 dz=0.83 dy=-0.410 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 4 5 giro=295.9 dx=0.21 dz=-0.18 dy=-0.379 escala=0.33 sin_cuerpo=si
+; atrezo lost_flatstone_b 5 5 giro=7.2 dx=-0.51 dz=-0.15 dy=-0.647 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 5 5 giro=227.2 dx=0.72 dz=-0.28 dy=-0.610 escala=0.34 sin_cuerpo=si
+; atrezo lost_flatstone_b 6 5 giro=326.7 dx=-0.04 dz=-0.42 dy=-0.647 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 7 5 giro=1.6 dx=-1.04 dz=-0.19 dy=-0.622 escala=0.35 sin_cuerpo=si
+; atrezo lost_flatstone_a 7 5 giro=334.2 dx=0.38 dz=-0.13 dy=-0.407 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_a 8 5 giro=74.1 dx=-0.49 dz=-0.39 dy=-0.407 escala=0.36 sin_cuerpo=si
+; atrezo lost_flatstone_b 9 5 giro=264.6 dx=0.09 dz=-0.24 dy=-0.591 escala=0.33 sin_cuerpo=si
+; --- piedrecitas sueltas por el suelo ---
+; atrezo lost_stonearray_c 9 4 giro=288.1 dx=-1.04 dz=0.18 dy=-0.030 escala=0.14 sin_cuerpo=si
+; atrezo lost_stonearray_c 8 3 giro=14.7 dx=0.69 dz=0.40 dy=-0.030 escala=0.12 sin_cuerpo=si
+; atrezo lost_stonearray_c 6 5 giro=181.5 dx=0.26 dz=-0.96 dy=-0.030 escala=0.16 sin_cuerpo=si
+; atrezo lost_stonearray_c 7 4 giro=144.0 dx=-0.69 dz=-0.75 dy=-0.030 escala=0.12 sin_cuerpo=si
+; atrezo lost_stonearray_c 9 5 giro=9.0 dx=-0.35 dz=-1.10 dy=-0.030 escala=0.13 sin_cuerpo=si

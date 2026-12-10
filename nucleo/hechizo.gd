@@ -86,9 +86,17 @@ const VELOCIDAD_VIAJE_DEFECTO: float = 8.0
 ## proyectil largo: no hay haz. El ancho lo pone el dibujo (`HAZ_ANCHO`); el recorrido es de una casilla de ancho.
 ## 1/12/2026 (Pablo: «que el máximo de línea sea 6 m y esté dividido por 3»): el tope de 6 m se reparte en tres ᛁ iguales: 2 · 4 · 6 m. Antes 3 m + 1 m por ᛁ (3 · 4 · 5 · 6).
 ## Una 4.ª ᛁ ya no alarga (pendiente: quizá una curva que reparta el tope entre los 6 glifos de la página).
-const HAZ_ALCANCE_BASE: float = 2.0           ## m con una sola ᛁ
-const HAZ_ALCANCE_POR_GLIFO: float = 2.0      ## m más por cada ᛁ sucesiva
-const HAZ_ALCANCE_MAX: float = 6.0            ## m (≤ LIM_DISTANCIA)
+const HAZ_ALCANCE_BASE: float = 2.0           ## CASILLAS con una sola ᛁ (10/12: el código siempre los usó como casillas, `HechizoVivo._materializar_haz` los multiplica por `Terreno3D.casilla`; los comentarios decían «m»)
+const HAZ_ALCANCE_POR_GLIFO: float = 2.0      ## casillas más por cada ᛁ sucesiva
+const HAZ_ALCANCE_MAX: float = 6.0            ## casillas (≤ LIM_DISTANCIA): tres ᛁ = «haz de 6 casillas»
+## 10/12/2026 · HAZ SOSTENIDO (Pablo: «para darle más identidad a haz y diferenciarlo de flecha, con haz podrás sostener el hechizo para extenderlo»). Por qué usar haz y no flecha: la flecha
+## sale y se va; el haz, si vuelves a pulsar y MANTIENES la tecla de su página mientras se ve, sigue saliendo y se ALARGA (más lejos que ninguna ᛁ, a costa de tinta por segundo y de
+## quedarte quieta). Solo en el lanzamiento rápido (el mismo ámbito que la sobrecarga). Las reglas de `Lanzador3D._avanzar_haz_sostenido`; aquí los números (static var: las pruebas y el laboratorio los afinan).
+static var HAZ_SOSTENIDO_CRECE: float = 4.0         ## casillas/s que se alarga el haz mientras se sostiene
+static var HAZ_SOSTENIDO_MAX: float = 10.0          ## casillas: el largo pedido nunca pasa de aquí, vengan las ᛁ que vengan (las ᛁ solo fijan el largo de salida)
+static var HAZ_SOSTENIDO_TINTA_S: float = 0.5       ## fracción del coste de la página (sin sobrecarga) que se cobra por segundo sostenido
+static var HAZ_SOSTENIDO_MAX_S: float = 3.0         ## s de sostén como máximo; luego se corta
+static var HAZ_SOSTENIDO_PASO_S: float = 0.25       ## s entre un dibujo del haz y el siguiente (el VFX no se actualiza en sitio: cada paso lo vuelve a emitir con el largo nuevo)
 const HAZ_ANCHO: float = 0.35                 ## m de grosor del dibujo (el golpe cubre la casilla entera)
 const HAZ_DURA_S: float = 0.9                 ## s que se ve el haz (+ `permanencia`)
 ## 6/11/2026 · decisión de Pablo («sí, haz de púas»): elementos SÓLIDOS que SÍ hacen haz con ᛁ. El 29/10 los sólidos quedaron fuera (una ᛁ de tierra o de hielo era un bloque ancho o largo,
@@ -377,7 +385,11 @@ var alcance_haz: float:
 	get:
 		if not haz:
 			return 0.0
+		if haz_alcance_fijo > 0.0:
+			return haz_alcance_fijo                     # 10/12: el haz sostenido pide su largo de este paso (ver `HAZ_SOSTENIDO_*`); sin él, el de las ᛁ
 		return clampf(HAZ_ALCANCE_BASE + HAZ_ALCANCE_POR_GLIFO * float(maxi(glifos_linea() - 1, 0)), 0.0, minf(HAZ_ALCANCE_MAX, LIM_DISTANCIA))
+## 10/12 · HAZ SOSTENIDO: largo (casillas) que se le pide al haz en este paso; ≤ 0 = el de las ᛁ. Solo lo pone `Lanzador3D` en una COPIA del hechizo (`copiar()` lo lleva).
+var haz_alcance_fijo: float = -1.0
 var forma: String = "x_mano"           ## nombre derivado: x_mano | alto | abajo (un haz siempre sale con la mano al frente)
 var cast_point: String = ""            ## id de la variación de CastPoints para esa forma
 var niveles: int = 1

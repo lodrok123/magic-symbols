@@ -246,6 +246,9 @@ var _rele_contagiado: bool = false
 ## de la flecha (1 s) más el trazo, así que una fila de raíces solo cae con algo que las prenda juntas: el muro de fuego (fuego + ᛁ vertical).
 const REBROTE_VENTANA: float = 1.0
 var rebrote_familia: Array = []
+## 10/12: la ventana de ESTE hermano (`seto … rebrota=<grupo> ventana=<s>`; defecto REBROTE_VENTANA: nada cambia). La sala de la vena recta pide 3 s: el haz sostenido
+## recorre la fila a 4 casillas/s y no la prende «a la vez» en 1 s, pero sí en 3.
+var rebrote_ventana: float = REBROTE_VENTANA
 signal rebrotado(celda: Vector2i)
 
 ## --- 16/10 (Fase 14.6) · LEÑA MOJABLE (el cortafuegos) ---
@@ -1142,7 +1145,7 @@ func _familia_prendio_junta() -> bool:
 		var h: Reactivo3D = n as Reactivo3D
 		if h == null or h.estado == EstadoObj.CONSUMIDO:
 			continue
-		if h.estado != EstadoObj.ARDIENDO or absf(h._t - _t) > REBROTE_VENTANA:
+		if h.estado != EstadoObj.ARDIENDO or absf(h._t - _t) > rebrote_ventana:
 			return false
 	return true
 

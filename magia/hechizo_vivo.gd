@@ -138,6 +138,12 @@ const HAZ_PUNTA_Y_U: float = 0.1           ## RAYO: altura sobre el suelo (u) de
 const HAZ_CORTA_EN_ENEMIGO: bool = true
 const HAZ_ATRAVIESA_ENEMIGOS: PackedStringArray = ["fuego", "viento", "magma"]
 const HAZ_CORTE_COLA_U: float = 0.6        ## un objeto (no enemigo) a esta distancia de la cara del corte, o menos, aún recibe el golpe (su radio de contacto)
+## 10/12/2026 (Pablo, «La vena recta»): el haz de FUEGO y de MAGMA atraviesa las matas (casillas con un `seto` sin consumir) y las prende a su paso, igual que ya atraviesa a los enemigos
+## (`HAZ_ATRAVIESA_ENEMIGOS`). Es una regla del elemento, no del sostén: vale para el haz instantáneo y para el sostenido. El resto de elementos se para en el seto como siempre; paredes, rocas,
+## braseros de pie y barreras paran también al fuego; un seto ya consumido no estorba (su casilla queda libre). A false, vuelve a pararse en el primero. Ver `_haz_cruza_matas`.
+static var HAZ_FUEGO_ATRAVIESA_MATAS: bool = true
+const HAZ_MATAS_ELEMENTOS: PackedStringArray = ["fuego", "magma"]
+const HAZ_MATAS_PASOS_MAX: int = 16             ## cuántas veces como mucho reanuda el haz tras cruzar matas (tope de seguridad del bucle)
 const HAZ_CORTE_MIN_U: float = 0.3        ## el haz cortado mide al menos esto (u): un enemigo pegado a la mano no lo reduce a nada
 
 ## Cuántos hechizos vivos lleva un mismo lanzamiento (el padre y sus hijos comparten uno): el tope es Hechizo.MAX_VIVOS.
@@ -192,6 +198,9 @@ var data: RuneData = null                  ## lo que ven los estados y los react
 var elemento: String = ""
 var estado: String = "campo"
 var casillas: int = 0                      ## cuántas manifestaciones ocupó al nacer (lo que devolvía `_materializar_v2`)
+## 10/12 (HAZ SOSTENIDO): lo que dejó el último haz materializado: {tocados: ids ya golpeados, celdas: {celda: true} ya cubiertas, largo_cas: lo que mide de verdad}. `Lanzador3D` lo recoge para encadenar los pasos.
+var haz_resultado: Dictionary = {}
+var _haz_estado: Dictionary = {}            ## 10/12: no vacío = paso de un haz sostenido (ver `crear`): {tocados, celdas, vida}
 var golpes_camino: Array = []              ## lo que tocó el último `camino`: [{obj, punto, dir, desde}] (los golpes se dan cuando llega el volumen)
 var _pendientes: int = 0                   ## eventos retardados por cumplir
 var _nacido: bool = false
@@ -235,7 +244,9 @@ signal rebotado(pos: Vector3, normal: Vector3)
 ## `linaje` y `ya_golpeados` los pasa `crear_hijo` (los límites son del lanzamiento entero y un hijo no repite el golpe de su padre); `a_mano` = no avanza solo (pruebas).
 ## `copia` (24/10): qué proyectil de los `copias` del hechizo es éste. El que llama pasa 0 y `crear` lanza los demás (hermanos con el mismo linaje); solo el hechizo lanzado (profundidad 0)
 ## se multiplica, un hijo de `crear_hijo` no (ya lleva su propio abanico). `casillas` del devuelto suma las de todos los hermanos.
-static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lanzador3D, linaje_: Linaje = null, ya_golpeados: Dictionary = {}, a_mano: bool = false, copia: int = 0) -> HechizoVivo:
+## 10/12 (HAZ SOSTENIDO): `haz_estado` no vacío = este HechizoVivo es un PASO de un haz que se sostiene (`Lanzador3D._avanzar_haz_sostenido`): vuelve a materializar el haz con el largo nuevo,
+## sin repetir golpes ni marcas de las casillas ya cubiertas, sin sonido de impacto, sin temblor ni hitstop y sin los momentos del hechizo (al_nacer…: ya los dio el primero).
+static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lanzador3D, linaje_: Linaje = null, ya_golpeados: Dictionary = {}, a_mano: bool = false, copia: int = 0, haz_estado: Dictionary = {}) -> HechizoVivo:
 	# 7/12/2026 (Pablo, D02): TOQUE BÁSICO: el hechizo nace en la casilla de delante de quien lo lanza (`Lanzador3D.ajustar_toque`), centrado en ella. Solo el lanzado (profundidad 0, copia 0): lo que ya
 	# llega ajustado (un hermano, un hijo) no se vuelve a mover.
 	if hechizo != null and hechizo.toque and hechizo.profundidad == 0 and copia == 0 and lanzador != null:
@@ -248,6 +259,7 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 	nuevo._contado = true
 	nuevo.golpeados = ya_golpeados.duplicate()
 	nuevo.manual = a_mano
+	nuevo._haz_estado = haz_estado
 	lanzador.add_child(nuevo)
 	nuevo.set_physics_process(not a_mano)
 	var n_proyectiles: int = copias_de_proyectil(hechizo)
@@ -259,7 +271,7 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 	nuevo._nacido = true
 	if nuevo.casillas == 0 and not nuevo.proyectil and hechizo.resuena > 0.0 and not nuevo._rechazado:
 		nuevo._pulso_sin_volumen(origen)
-	if nuevo.casillas > 0:
+	if nuevo.casillas > 0 and haz_estado.is_empty():
 		# 28/11 (vídeo de Pablo en PtNuevos1: «tiembla la pantalla y me desplaza»): el retroceso, el hitstop y el temblor son de lo que lanza la JUGADORA. Una trampa de pared (dragón, flechas) lanza por
 		# su Lanzador con `linaje.ajeno`: sin este filtro cada chorro del dragón (uno cada 0,8 s, desde cualquier punto del nivel) la empujaba 1,6 u/s, la congelaba 3 fotogramas y sacudía su cámara.
 		if copia == 0 and hechizo.profundidad == 0 and not nuevo.linaje.ajeno:
@@ -268,7 +280,7 @@ static func crear(hechizo: Hechizo, origen: Vector3, dir: Vector3, lanzador: Lan
 		nuevo._arrancar_momentos(origen, dir)
 		nuevo._programar_extincion(origen, dir)
 	nuevo._revisar_fin()
-	if copia == 0:
+	if copia == 0 and haz_estado.is_empty():
 		for i in range(1, n_proyectiles):
 			if nuevo.linaje.vivos >= Hechizo.MAX_VIVOS:
 				break                                                    # el tope de hechizos vivos es del lanzamiento entero (las copias también cuentan)
@@ -559,6 +571,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	d2 = d2.normalized()
 	var o2 := Vector2(origen.x, origen.z)
 	var cas: float = Terreno3D.casilla
+	var paso_sostenido: bool = not _haz_estado.is_empty()        # 10/12: un paso del haz sostenido (ver `crear`)
 	# 30/10 (playtest de Pablo: ᚦ «tiene que tener efecto en el punto de impacto»): sin flecha, `perfora` deja ATRAVESAR hasta `perfora` casillas sólidas o barreras: el haz sigue detrás de ellas
 	# con el alcance que le queda en vez de pararse en la primera. Cada tramo libre es un segmento; las casillas atravesadas no entran en el recorrido (siguen sin quemarse).
 	var segmentos: Array = []
@@ -570,6 +583,9 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var fin2: Vector2 = o2
 	var cruza_lava: bool = lanz != null and lanz.is_inside_tree() and (Materia.enfria(Materia.de(h)) or Materia.moja(Materia.de(h)))
 	var lavas_cruzadas: int = 0
+	var matas_cruzadas: int = 0
+	var celdas_matas: Array = []                   # 10/12: las casillas de seto que el haz de fuego cruza (para que reciban el golpe)
+	var cruza_matas: bool = HAZ_FUEGO_ATRAVIESA_MATAS and HAZ_MATAS_ELEMENTOS.has(elemento) and lanz != null and lanz.is_inside_tree()
 	while true:
 		var pedido_m: float = restante_cas * cas
 		var tramo: Array = camino(inicio_s, d2, restante_cas, 0, true)
@@ -589,6 +605,18 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 				inicio_s = sal_lava as Vector2
 				fin2 = inicio_s
 				continue
+		if cruza_matas and restante_cas >= 0.05 and matas_cruzadas < HAZ_MATAS_PASOS_MAX:
+			var por_matas: Dictionary = _haz_cruza_matas(fin2, d2, restante_cas * cas)
+			if not por_matas.is_empty():
+				matas_cruzadas += 1
+				celdas_matas.append_array(por_matas["celdas"] as Array)
+				segmentos.append([fin2, por_matas["salida"] as Vector2])
+				restante_cas -= fin2.distance_to(por_matas["salida"] as Vector2) / cas
+				inicio_s = por_matas["salida"]
+				fin2 = inicio_s
+				if restante_cas < 0.05:
+					break                                   # sin alcance para otro tramo (`camino` no traza menos de ~0,05 casillas)
+				continue
 		if atravesadas >= h.perfora or restante_cas < 0.05:
 			break
 		var salto: Dictionary = _haz_salto_obstaculo(fin2, d2, restante_cas * cas)
@@ -604,8 +632,12 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	# Las casillas del recorrido: la recta de la mano al final muestreada a un cuarto de casilla (una diagonal no se salta ninguna), sin la del lanzador ni las sólidas.
 	var c0: Vector2i = Terreno3D.celda_de(origen)
 	var celdas: Array = _haz_celdas(segmentos, c0)
+	for cm in celdas_matas:
+		if not celdas.has(cm):
+			celdas.append(cm)                           # 10/12: el seto cruzado recibe el golpe de fuego por el camino de siempre (`_contacto`)
 	# 21/11: los haces que no atraviesan enemigos se cortan en el primero (ver HAZ_CORTA_EN_ENEMIGO): se recorta el trazo, las casillas, los golpes y los topes a su cara, y el resto de enemigos se da por tocado.
-	var ya_tocados: Dictionary = {}
+	var ya_tocados: Dictionary = (_haz_estado["tocados"] as Dictionary) if paso_sostenido else {}       # 10/12: en un paso sostenido, lo ya golpeado no se vuelve a golpear
+	var marcados_corte: Array = []                 # 10/12: los que el corte da por «tocados» sin haberlos golpeado: no cuentan como golpeados para el paso siguiente
 	var cortes: Array = []
 	if HAZ_CORTA_EN_ENEMIGO and not HAZ_ATRAVIESA_ENEMIGOS.has(elemento) and lanz != null and lanz.is_inside_tree():
 		var pe: Dictionary = _haz_primer_enemigo(celdas, golpes_total, o2, d2)
@@ -623,12 +655,16 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 						return ob == pe["obj"]
 					return ((gp["punto"] as Vector3) - Vector3(o2.x, (gp["punto"] as Vector3).y, o2.y)).dot(Vector3(d2.x, 0.0, d2.y)) <= corte_m + HAZ_CORTE_COLA_U)
 				celdas = _haz_celdas(segmentos, c0)
+				for cm in celdas_matas:
+					if not celdas.has(cm):
+						celdas.append(cm)
 				var ce: Vector2i = Terreno3D.celda_de((pe["obj"] as Node3D).global_position)
 				if ce != c0 and not celdas.has(ce) and Lanzador3D.en_mapa(ce) and not Lanzador3D.celda_solida(ce, 0):
 					celdas.append(ce)                       # el suelo bajo el enemigo golpeado también recibe el estado
 				for n in lanz.get_tree().get_nodes_in_group("combate3d"):       # 28/11: `lanz`, no `self`: en la previsión (seco) este HechizoVivo no está en el árbol y `get_tree()` era null (error y sin cinta al apuntar un haz con un enemigo delante)
-					if n != pe["obj"]:
+					if n != pe["obj"] and not ya_tocados.has(n.get_instance_id()):
 						ya_tocados[n.get_instance_id()] = true
+						marcados_corte.append(n.get_instance_id())
 				cortes.append(Vector2(fin2.x, fin2.y))
 	golpes_camino = golpes_total
 	var largo: float = o2.distance_to(fin2)
@@ -637,7 +673,7 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var d3 := Vector3(d2.x, 0.0, d2.y)
 	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * HAZ_BOCA_U                # de donde sale: la altura de la mano de una flecha, un poco por delante
 	var punta := Vector3(fin2.x, suelo + HAZ_PUNTA_Y_U, fin2.y)                                                          # y acaba a ras del suelo, como el lanzallamas de siempre
-	var vida_vfx: float = Hechizo.HAZ_DURA_S + h.permanencia
+	var vida_vfx: float = float(_haz_estado["vida"]) if paso_sostenido else Hechizo.HAZ_DURA_S + h.permanencia       # 10/12: un paso intermedio del haz sostenido se ve poco (el siguiente lo sustituye)
 	if seco:
 		prevision["haz"] = PackedVector3Array([mano, punta])       # 28/10 (apuntado): por dónde va el haz, para dibujarlo; no cambia lo que hace
 	var volumen: Dictionary = {"x": g["x"], "y": g["y"], "z": g["z"], "celdas": celdas, "niveles": 1, "persiste": 0.0, "suelo": suelo,
@@ -646,9 +682,12 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": largo,
 			"choques": _haz_choques(topes, golpes_total, o2, d2, mano.y, cortes)}}
 	if not seco:
-		lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
+		if not paso_sostenido:
+			lanz._sonar_fase_v2("impacto", elemento, String(g.get("nombre", "")), origen)
 		lanz.hechizo_v2.emit(estado, elemento, volumen, origen, dir, g["props"])
-	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "niveles": 1, "vida": vida_vfx, "origen": origen, "dir": d3, "estado": estado,
+	var celdas_hechas: Dictionary = (_haz_estado["celdas"] as Dictionary) if paso_sostenido else {}
+	var celdas_nuevas: Array = celdas.filter(func(c: Variant) -> bool: return not celdas_hechas.has(c))      # 10/12: la marca de suelo (quemado, mojado…) solo en las casillas que el paso gana
+	var ctx: Dictionary = {"data": data, "elemento": elemento, "g": g, "celdas": celdas, "celdas_nuevas": celdas_nuevas, "niveles": 1, "vida": vida_vfx, "origen": origen, "dir": d3, "estado": estado,
 		"fraccion": 1.0, "tocados": ya_tocados, "golpes": golpes_camino.duplicate()}
 	_golpes_del_camino(ctx)
 	if not seco and lanz != null and lanz.is_inside_tree():
@@ -656,8 +695,14 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	_materia_haz(ctx)
 	if not seco and elemento == "tierra" and lanz != null:
 		lanz.anotar_puas_tierra(celdas, vida_vfx)       # 6/12 (Pablo: «sí, que pese»): mientras las púas están fuera, pesan en las casillas que recorren (placa de peso)
+	for id_marcado in marcados_corte:
+		ya_tocados.erase(id_marcado)                    # 10/12: lo que el corte solo dio por tocado sigue pudiendo recibir el golpe si el haz llega a él más adelante
+	for c in celdas:
+		celdas_hechas[c] = true
+	haz_resultado = {"tocados": ya_tocados, "celdas": celdas_hechas, "largo_cas": largo / cas}
 	if is_inside_tree() and not seco:
-		SonidoPersistencia3D.temporal(self, elemento, origen, vida_vfx, linaje)
+		if not paso_sostenido:
+			SonidoPersistencia3D.temporal(self, elemento, origen, vida_vfx, linaje)
 		_despues(vida_vfx, func() -> void: pass)         # el HechizoVivo vive lo que se ve el haz: el dibujo cuelga de él y, si se va antes, se apaga a los 0,5 s (VfxElemento3D._soltar)
 	return maxi(celdas.size(), 1)
 
@@ -1043,6 +1088,45 @@ func _haz_salto_obstaculo(desde: Vector2, d: Vector2, max_m: float) -> Dictionar
 	return {}
 
 
+## 10/12 (HAZ_FUEGO_ATRAVIESA_MATAS): si justo delante de `desde` (a menos de media casilla) hay una casilla con un seto sin consumir, el haz de fuego la cruza: sigue en línea recta por todas las casillas de seto
+## seguidas hasta la primera libre (o hasta `max_m`). Devuelve {salida: dónde reanuda, celdas: las de seto cruzadas}; {} si lo de delante no es un seto. Si tras las matas hay otra cosa sólida (una pared),
+## el haz se queda en el borde de la última mata y esa cosa lo para como siempre.
+func _haz_cruza_matas(desde: Vector2, d: Vector2, max_m: float) -> Dictionary:
+	var cas: float = Terreno3D.casilla
+	var paso: float = cas * 0.1
+	var matas: Array = []
+	var previa: Vector2i = Terreno3D.celda_de(Vector3(desde.x, 0.0, desde.y))
+	var ultima: Vector2 = desde
+	var rec: float = paso
+	while rec <= max_m:
+		var q: Vector2 = desde + d * rec
+		var cq: Vector2i = Terreno3D.celda_de(Vector3(q.x, 0.0, q.y))
+		if cq != previa:
+			if Lanzador3D.celda_solida(cq, 0):
+				if not _hay_mata_en(cq):
+					break                                   # una pared, una roca, un brasero de pie…: para como siempre
+				matas.append(cq)
+			elif not matas.is_empty():
+				return {"salida": q, "celdas": matas}       # primera casilla libre tras las matas
+			previa = cq
+		elif rec > cas * 0.6 and matas.is_empty():
+			return {}                                       # no hay mata pegada al final del tramo
+		if not matas.is_empty() and Lanzador3D.celda_solida(cq, 0):
+			ultima = q
+		rec += paso
+	if matas.is_empty():
+		return {}
+	return {"salida": ultima, "celdas": matas}
+
+
+## ¿Hay en esa casilla un seto sin consumir? (el que `HAZ_FUEGO_ATRAVIESA_MATAS` deja cruzar al fuego.)
+func _hay_mata_en(c: Vector2i) -> bool:
+	for obj in lanz.get_tree().get_nodes_in_group("reactivo3d"):
+		if is_instance_valid(obj) and str(obj.get("tipo")) == "seto" and obj.get("celda") == c and obj.get("estado") != Reactivo3D.EstadoObj.CONSUMIDO:
+			return true
+	return false
+
+
 ## Lo que el haz hace en sus casillas (RAYO): la ENERGÍA es la descarga de siempre (recorre el agua y los conductores y golpea a todo lo que haya); el resto marca el estado de suelo que deja el
 ## elemento (`deja`) y golpea UNA vez a cada enemigo y reactivo de las casillas, como un impacto de ese elemento (`_contacto` → `Lanzador3D._golpear`: daño, estados, empuje del viento…).
 func _materia_haz(ctx: Dictionary) -> int:
@@ -1053,7 +1137,7 @@ func _materia_haz(ctx: Dictionary) -> int:
 		return _descarga(ctx, {})
 	var rune: RuneData = ctx["data"]
 	if rune != null and rune.deja != "":
-		for c in celdas:
+		for c in (ctx["celdas_nuevas"] as Array if ctx.has("celdas_nuevas") else celdas):       # 10/12: un paso del haz sostenido solo marca las casillas que gana
 			_marcar(String(ctx["elemento"]), c as Vector2i)
 	_contacto(ctx)
 	return celdas.size()

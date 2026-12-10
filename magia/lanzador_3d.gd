@@ -62,6 +62,12 @@ const TINTA_SOBRECARGA: float = 2.0
 const TEMBLOR_SOBRECARGA: float = 0.05        ## Vfx3D.temblor al completarse el anillo
 const AVISO_SIN_TINTA_SOBRECARGA: String = "Sin tinta para sobrecargar"
 const ROTULO_SOBRECARGA: String = "¡Sobrecarga!"
+## 10/12/2026 · HAZ SOSTENIDO (Pablo: «con haz podrás sostener el hechizo para extenderlo»; los números, en `Hechizo.HAZ_SOSTENIDO_*`). Lanzamiento RÁPIDO (el ámbito de la sobrecarga): el haz sale como siempre
+## (mantener la tecla de la página para apuntar, soltar para lanzar). Si, MIENTRAS el haz se ve (`HAZ_DURA_S` + permanencia), se vuelve a pulsar y MANTENER esa misma tecla, el haz sigue saliendo en la misma
+## dirección y se alarga hasta `HAZ_SOSTENIDO_MAX` casillas; soltar lo corta. Cuesta `HAZ_SOSTENIDO_TINTA_S` × el coste de la página por segundo, dura como mucho `HAZ_SOSTENIDO_MAX_S` s y la jugadora
+## se queda quieta con la mano al frente (golpe, libro abierto o cualquier bloqueo lo cortan). Las casillas nuevas reciben el golpe del elemento UNA vez; las ya cubiertas no se repiten. La sobrecarga no cambia.
+const AVISO_HAZ_SIN_TINTA: String = "Sin tinta: el haz se corta"
+const MARGEN_PASO_HAZ_S: float = 0.15          ## s extra que se ve un paso intermedio del haz sostenido por encima de `HAZ_SOSTENIDO_PASO_S` (que no parpadee entre uno y el siguiente)
 const COLOR_ROTULO_SOBRECARGA: Color = Color(1.0, 0.82, 0.25)
 ## C4 (6/11/2026): como mucho `MAX_BARRERAS_VIVAS` barreras de la jugadora a la vez (Echoes of Wisdom, la energía de Tri): al lanzar la siguiente, la más antigua se disuelve. Fallo que evita: apilar
 ## barreras sin límite trivializaba el puzle y los combates (un muro por cada recarga de 3 s).
@@ -245,6 +251,10 @@ var _buffer_soltada: bool = false
 static var BUFFER_RECARGA: float = 0.35
 var _buffer_t0: float = BUFFER_PULSACION
 var _rapido: bool = false                      ## A1: el modo de apuntar actual es el de mantener 1/2/3 (no bloquea a la jugadora, se lanza al soltar la tecla)
+## 10/12 · HAZ SOSTENIDO: el haz lanzado en rápido que aún se ve. {pagina, hechizo (copia base), datos, origen, dir, vivo (el primero), ventana (s que le quedan), activo (se está sosteniendo),
+## estado (lo ya golpeado y cubierto, compartido con los pasos), pedido (largo pedido en casillas), largo (el que mide de verdad), t (s sostenidos), t_paso, coste_s (tinta/s), linaje}. Vacío = no hay.
+var _haz_sost: Dictionary = {}
+var _vivo_reciente: HechizoVivo = null          ## 10/12: el último HechizoVivo que creó `lanzar_hechizo` (lo recoge `_disparar` para el haz sostenido)
 var _pagina_rapida: int = -1                   ## A1: índice de la página (0–2) cuya tecla se mantiene
 ## A1: «lanzamiento inteligente» (ajuste del jugador): pulsar 1/2/3 lanza al instante hacia el ratón, sin indicador. Vive con las demás opciones del jugador en `Estado`
 ## (`asistencia`, `trazo_recto`); aún no hay pantalla de ajustes ni guardado, así que se cambia desde la paleta F1 o por código. El día que haya menú de opciones, engancharlo ahí.
@@ -1199,6 +1209,12 @@ func _preparar_pagina(indice: int, rapida: bool = false) -> bool:
 ## lanza hacia donde está el ratón; clic derecho o Esc cancelan sin cobrar y soltar después ya no hace nada. Un toque corto lanza igual. Mientras dura, otra página se ignora.
 ## Con `lanzamiento_inteligente` pulsar lanza al instante hacia el ratón, sin indicador. Si la página no se puede lanzar (recarga, tinta…) avisa y no entra en nada.
 func pulsar_pagina(indice: int) -> void:
+	# 10/12 · HAZ SOSTENIDO: mientras el haz de ESTA página se ve, pulsarla otra vez no apunta: lo sostiene. Con otra página, o sosteniendo, se ignora.
+	if not _haz_sost.is_empty() and not modo_lanzar:
+		if bool(_haz_sost["activo"]):
+			return
+		if indice == int(_haz_sost["pagina"]) and _empezar_haz_sostenido():
+			return
 	if modo_lanzar and _rapido:
 		return                                   # ya hay una página en la mano: la otra tecla se ignora hasta soltar o cancelar
 	# Gamefeel (28/10): pulsada mientras rueda, golpea o encaja un golpe, se GUARDA `BUFFER_PULSACION` s y entra en cuanto puede (si suelta antes, lanza al entrar).
@@ -1248,6 +1264,10 @@ func _atender_buffer(delta: float) -> void:
 
 ## Suelta la tecla de página: si es la que está apuntando en modo rápido, lanza. Si el modo ya se canceló (clic derecho, Esc, tinta…) o es otra página, no hace nada.
 func soltar_pagina(indice: int) -> void:
+	if not _haz_sost.is_empty() and bool(_haz_sost["activo"]):
+		if indice == int(_haz_sost["pagina"]):
+			_terminar_haz_sostenido("suelta")        # 10/12 · HAZ SOSTENIDO: soltar la tecla corta el haz
+		return
 	if indice == _buffer_pagina:
 		_buffer_soltada = true                   # se soltó mientras esperaba: al entrar, lanza en el acto (un toque corto)
 		return
@@ -1508,6 +1528,7 @@ func _process(delta: float) -> void:
 	if conjurando:
 		_t_conjuro += delta
 	_avanzar_caducidades(delta)
+	_avanzar_haz_sostenido(delta)
 	if modo_lanzar:
 		if Time.get_ticks_msec() - _ms_modo > int(TIEMPO_MAX_MODO * 1000.0):
 			avisar("Lanzamiento cancelado")
@@ -1558,6 +1579,90 @@ func _avanzar_sobrecarga(delta: float) -> void:
 		_page_hud.call("sobrecarga", _pagina_rapida, fraccion, lista)
 
 
+## 10/12 · HAZ SOSTENIDO: el haz recién lanzado en rápido abre su ventana (lo que se ve: `HAZ_DURA_S` + permanencia) durante la que volver a pulsar su tecla lo sostiene.
+func _abrir_ventana_haz(datos: Dictionary, hechizo: Hechizo, origen: Vector3, dir: Vector3, vivo: HechizoVivo) -> void:
+	if vivo.haz_resultado.is_empty():
+		return
+	var rune: RuneData = datos["rune"]
+	var coste: float = tinta.coste_efectivo(_coste_de(datos), Objetos.elemento_de(rune)) if tinta != null else _coste_de(datos)      # sin sobrecarga: `_coste_de` es el de la página
+	var res: Dictionary = vivo.haz_resultado
+	_haz_sost = {"pagina": int(datos["indice"]), "hechizo": hechizo.copiar(), "datos": datos, "origen": origen, "dir": dir, "vivo": vivo, "ventana": Hechizo.HAZ_DURA_S + hechizo.permanencia,
+		"activo": false, "estado": {"tocados": res["tocados"], "celdas": res["celdas"], "vida": Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S}, "pedido": hechizo.alcance_haz,
+		"largo": float(res.get("largo_cas", 0.0)), "t": 0.0, "t_paso": 0.0, "coste_s": coste * Hechizo.HAZ_SOSTENIDO_TINTA_S, "linaje": vivo.linaje}
+
+
+## Pulsar otra vez la tecla del haz que se ve: empieza a sostenerlo. Devuelve false si no se puede (la jugadora está ocupada o herida): entonces la pulsación sigue su camino de siempre.
+func _empezar_haz_sostenido() -> bool:
+	if jugador != null and (String(jugador.call("motivo_corte_haz")) != "" or libro_abierto()):
+		return false
+	if tinta != null and tinta.actual + 1e-4 < float(_haz_sost["coste_s"]) * get_process_delta_time():
+		return false
+	_haz_sost["activo"] = true
+	PlayLog.event("haz_sostenido_empieza", {"pagina": int(_haz_sost["pagina"]) + 1})
+	return true
+
+
+## Cada fotograma: la ventana de un haz que aún se ve (se cierra sola) y, si se sostiene, el cobro de tinta, el largo, el golpe de las casillas nuevas y el dibujo. Ver el bloque `AVISO_HAZ_SIN_TINTA`.
+func _avanzar_haz_sostenido(delta: float) -> void:
+	if _haz_sost.is_empty():
+		return
+	if not bool(_haz_sost["activo"]):
+		_haz_sost["ventana"] = float(_haz_sost["ventana"]) - delta
+		if float(_haz_sost["ventana"]) <= 0.0 or (jugador != null and bool(jugador.get("muerto"))):
+			_haz_sost = {}
+		return
+	var motivo: String = String(jugador.call("motivo_corte_haz")) if jugador != null else ""
+	if motivo == "" and libro_abierto():
+		motivo = "bloqueo"
+	if motivo != "":
+		_terminar_haz_sostenido(motivo)
+		return
+	var paga: float = float(_haz_sost["coste_s"]) * delta
+	if tinta != null:
+		if tinta.actual + 1e-4 < paga:
+			_terminar_haz_sostenido("tinta")
+			return
+		tinta.actual = maxf(0.0, tinta.actual - paga)         # cobro continuo: no pasa por `gastar` (que gasta frascos y pigmento de carga con cada llamada)
+		tinta._espera = Tinta.ESPERA_TRAS_GASTAR
+		tinta.cambiada.emit()
+	if jugador != null:
+		jugador.call("mantener_haz_sostenido", delta)
+	_haz_sost["t"] = float(_haz_sost["t"]) + delta
+	_haz_sost["pedido"] = minf(float(_haz_sost["pedido"]) + Hechizo.HAZ_SOSTENIDO_CRECE * delta, Hechizo.HAZ_SOSTENIDO_MAX)
+	_haz_sost["t_paso"] = float(_haz_sost["t_paso"]) - delta
+	if float(_haz_sost["t_paso"]) <= 0.0:
+		_haz_sost["t_paso"] = Hechizo.HAZ_SOSTENIDO_PASO_S
+		_emitir_paso_haz(false)
+	if float(_haz_sost["t"]) >= Hechizo.HAZ_SOSTENIDO_MAX_S:
+		_terminar_haz_sostenido("tope")
+
+
+## Un paso del haz: otro HechizoVivo con el largo pedido que materializa el haz desde el mismo origen y la misma dirección (golpea y marca solo lo nuevo; ver `HechizoVivo.crear`). `final`: el último, que se ve lo de siempre.
+func _emitir_paso_haz(final: bool) -> void:
+	var hz: Hechizo = _con_cambios((_haz_sost["hechizo"] as Hechizo).copiar())
+	hz.haz_alcance_fijo = float(_haz_sost["pedido"])
+	var estado: Dictionary = _haz_sost["estado"]
+	estado["vida"] = (Hechizo.HAZ_DURA_S + hz.permanencia) if final else (Hechizo.HAZ_SOSTENIDO_PASO_S + MARGEN_PASO_HAZ_S)
+	var paso: HechizoVivo = HechizoVivo.crear(hz, _haz_sost["origen"] as Vector3, _haz_sost["dir"] as Vector3, self, _haz_sost["linaje"] as HechizoVivo.Linaje, {}, false, 0, estado)
+	if not paso.haz_resultado.is_empty():
+		_haz_sost["largo"] = float(paso.haz_resultado.get("largo_cas", _haz_sost["largo"]))
+
+
+## Acaba el sostén (`motivo`: suelta | tinta | tope | golpe | bloqueo): un último dibujo con el largo final, que se ve lo de siempre, y la jugadora acaba el gesto.
+func _terminar_haz_sostenido(motivo: String) -> void:
+	if _haz_sost.is_empty():
+		return
+	var hs: Dictionary = _haz_sost
+	if not (jugador != null and bool(jugador.get("muerto"))):
+		_emitir_paso_haz(true)
+	_haz_sost = {}
+	if motivo == "tinta":
+		_negar(int(hs["pagina"]), AVISO_HAZ_SIN_TINTA, COLOR_AVISO_TINTA, COLOR_BORDE_TINTA)
+	if jugador != null:
+		jugador.call("soltar_haz_sostenido", Hechizo.HAZ_DURA_S)
+	PlayLog.event("haz_sostenido_fin", {"pagina": int(hs["pagina"]) + 1, "largo_cas": snappedf(float(hs["largo"]), 0.01), "s": snappedf(float(hs["t"]), 0.01), "motivo": motivo})
+
+
 func _soltar() -> void:
 	var origen: Vector3 = _origen_fijo if _fijado else _origen_vivo
 	var dir: Vector3 = _direccion_actual()
@@ -1572,6 +1677,8 @@ func _soltar() -> void:
 			else:
 				_fijado = false
 			return
+	if _rapido and not datos.is_empty():
+		datos["haz_sostenible"] = true            # 10/12 · HAZ SOSTENIDO: solo el lanzamiento rápido (como la sobrecarga); `_disparar` abre la ventana si lo que sale es un haz
 	_salir_modo(not datos.is_empty())
 	_preparado = {}
 	if datos.is_empty():
@@ -1922,8 +2029,12 @@ func _disparar(datos: Dictionary, origen: Vector3, dir: Vector3, retardo: float)
 	if float(datos.get("carga_en_mano", 0.0)) > 0.0 and hechizo != null:
 		hechizo.retardo = 0.0             # ⧖ carga: ya se esperó en la mano (`lanzar_ahora`)
 	desplaza_mano = _salida_de_mano(hechizo, origen)
+	_vivo_reciente = null
 	var n: int = lanzar_hechizo(hechizo, origen, dir)
 	desplaza_mano = Vector3.ZERO
+	_haz_sost = {}
+	if bool(datos.get("haz_sostenible", false)) and hechizo != null and hechizo.haz and _vivo_reciente != null and is_instance_valid(_vivo_reciente):
+		_abrir_ventana_haz(datos, hechizo, origen, dir, _vivo_reciente)
 	var n_glifos: int = maxi(1, (datos["glifos"] as Array).size()) if datos.get("glifos") is Array else 1      # tarea C1: cuántos glifos lleva la receta (la cámara retrocede más con más)
 	Sensacion3D.disparo(self, elemento, dir, _pos_mano(), not bool(datos.get("en_punto", false)), n_glifos)   # gamefeel: retroceso (si sale de la mano), golpe de zoom, destello y la salida común
 	var ev: Dictionary = {"pagina": indice + 1, "elemento": datos["elemento_nombre"], "glifos": datos["glifos"],
@@ -2281,6 +2392,7 @@ func lanzar_hechizo(hechizo: Hechizo, origen: Vector3, dir: Vector3) -> int:
 	if es_barrera:
 		_hacer_sitio_barrera()
 	var vivo: HechizoVivo = HechizoVivo.crear(hechizo, origen, dir, self)
+	_vivo_reciente = vivo
 	if es_barrera and vivo.casillas > 0:
 		barreras_vivas.append({"linaje": vivo.linaje, "pos": origen, "vivo": weakref(vivo)})
 	hechizo_vivo_creado.emit(vivo)          # 23/11: el prototipo de anidación del lab del libro rojo escucha aquí (nadie más; no cambia nada del juego)

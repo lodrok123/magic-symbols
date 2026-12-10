@@ -496,6 +496,9 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"nivel": {"objetivo": "nada", "banda": "nada", "invertido": "nada"},
 	"pared_hueca": {"flag": "nada", "mira": "dir"},
 	"prisma": {"_tipo": "no"},
+	"rostro": {"_tipo": "no"},       # 10/12: el rostro de Giamonios solo vale en la pared norte (objetos/rostro_giamonios_3d.gd)
+	"vena": {"_tipo": "no"},         # 10/12: la vena y el tintero de la sala de la vena recta (objetos/vena_savia_3d.gd, tintero_savia_3d.gd): solo de oeste a este
+	"tintero": {"_tipo": "no"},
 	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada"},
 	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
 	"pulsador": {"modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
@@ -515,6 +518,9 @@ const ESPEJO_PIEZAS: Dictionary = {
 const ESPEJO_MOTIVOS: Dictionary = {
 	"prisma": "el prisma gira siempre en sentido horario: reflejado, la solución pide otros golpes",
 	"muestrario": "el muestrario coloca modelos en una rejilla desde su esquina de arriba a la izquierda",
+	"rostro": "el rostro de Giamonios solo está hecho para la pared del norte",
+	"vena": "la vena de savia solo está mirada de oeste a este, con la cámara al norte",
+	"tintero": "el tintero va al final de la vena, que solo está mirada de oeste a este",
 	"cofre.reto_en": "el generador no traslada las casillas de `reto_en`",
 }
 ## Claves de dirección cuyo valor POR DEFECTO (sin escribirla) no es simétrico. Con "e" u "o": reflejada se escribe la contraria explícita. Con "": el juego

@@ -6318,7 +6318,9 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 						if not _letras_extra.contains(ch):
 							_letras_extra += ch
 						continue
-					_ocupar(c, ch == "T" or ch == "z")   # un brasero bloquea su casilla; un seto seco (contrafuego) también
+					# 10/12: en un LUGAR único el seto `z` no cuenta como bloqueo de plano: es el tapón que se QUEMA (la fila de raíces de la sala de la vena recta cierra la boca norte) y el plano a mano
+					# ya está pensado para que se resuelva; tratarlo como muro partía el nivel en dos y el lugar «no cabía». Fuera de los lugares no cambia nada.
+					_ocupar(c, ch == "T" or (ch == "z" and not es_lugar))   # un brasero bloquea su casilla; un seto seco (contrafuego) también
 					# 30/11 (salas de combate como plantillas): una `W` / `A` del plano es un goblin guerrero / arquero de verdad (cuenta como enemigo y se dibuja como tal); el resto, como siempre.
 					var tipo_letra: String = "brasero" if ch == "T" else ("guerrero" if ch == "W" else ("arquero" if ch == "A" else "catalogo"))
 					objetos.append({"c": c, "tipo": tipo_letra, "id": inst, "txt": ch})
