@@ -113,3 +113,7 @@ __pycache__/
 arte/sh_assets/*
 !arte/sh_assets/LEEME.md
 arte/meshy/activador_agua/originales/
+# Texturas de VFX del curso comprado por Pablo (10/12/2026): placeholders fuera de git; se regeneran con
+# python tools/preparar_vfx_curso.py (ver arte/vfx_curso/LEEME.md).
+arte/vfx_curso/*
+!arte/vfx_curso/LEEME.md
