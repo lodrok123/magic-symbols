@@ -1,0 +1,432 @@
+{
+ "fuego_ruido": [
+  {
+   "area": 54262,
+   "amarillo": 6.2,
+   "naranja": 69.2,
+   "rojo": 24.6,
+   "blanco": 4.3,
+   "movimiento": 18.5,
+   "n": 1,
+   "textura": "ACTUAL"
+  },
+  {
+   "area": 110018,
+   "amarillo": 19.7,
+   "naranja": 70.2,
+   "rojo": 10.0,
+   "blanco": 0.9,
+   "movimiento": 20.3,
+   "n": 2,
+   "textura": "perlin_10"
+  },
+  {
+   "area": 95387,
+   "amarillo": 15.7,
+   "naranja": 71.7,
+   "rojo": 12.6,
+   "blanco": 2.2,
+   "movimiento": 26.5,
+   "n": 3,
+   "textura": "voronoi_1"
+  },
+  {
+   "area": 262773,
+   "amarillo": 32.3,
+   "naranja": 57.6,
+   "rojo": 10.1,
+   "blanco": 0.2,
+   "movimiento": 26.2,
+   "n": 4,
+   "textura": "t_voronoinoise001"
+  },
+  {
+   "area": 168136,
+   "amarillo": 29.5,
+   "naranja": 58.6,
+   "rojo": 11.9,
+   "blanco": 1.3,
+   "movimiento": 22.3,
+   "n": 5,
+   "textura": "perlin_2"
+  },
+  {
+   "area": 126046,
+   "amarillo": 19.6,
+   "naranja": 70.6,
+   "rojo": 9.8,
+   "blanco": 1.3,
+   "movimiento": 30.6,
+   "n": 6,
+   "textura": "voronoi_5"
+  },
+  {
+   "area": 90762,
+   "amarillo": 4.4,
+   "naranja": 82.8,
+   "rojo": 12.8,
+   "blanco": 2.0,
+   "movimiento": 15.4,
+   "n": 7,
+   "textura": "super_perlin_1"
+  },
+  {
+   "area": 46066,
+   "amarillo": 9.7,
+   "naranja": 76.0,
+   "rojo": 14.2,
+   "blanco": 7.1,
+   "movimiento": 19.3,
+   "n": 8,
+   "textura": "portal_08"
+  },
+  {
+   "area": 81175,
+   "amarillo": 5.7,
+   "naranja": 77.4,
+   "rojo": 17.0,
+   "blanco": 2.4,
+   "movimiento": 18.0,
+   "n": 9,
+   "textura": "t_gradientnoise002"
+  },
+  {
+   "area": 267619,
+   "amarillo": 27.8,
+   "naranja": 63.6,
+   "rojo": 8.7,
+   "blanco": 0.5,
+   "movimiento": 42.7,
+   "n": 10,
+   "textura": "cracks_10"
+  }
+ ],
+ "fuego_lenguas": [
+  {
+   "area": 51736,
+   "amarillo": 7.5,
+   "naranja": 68.0,
+   "rojo": 24.5,
+   "blanco": 5.3,
+   "movimiento": 16.5,
+   "n": 1,
+   "textura": "ACTUAL"
+  },
+  {
+   "area": 74624,
+   "amarillo": 22.6,
+   "naranja": 65.3,
+   "rojo": 12.0,
+   "blanco": 2.4,
+   "movimiento": 27.3,
+   "n": 2,
+   "textura": "turbulence_11"
+  },
+  {
+   "area": 54329,
+   "amarillo": 11.5,
+   "naranja": 68.8,
+   "rojo": 19.7,
+   "blanco": 4.9,
+   "movimiento": 23.5,
+   "n": 3,
+   "textura": "turbulence_3"
+  },
+  {
+   "area": 63269,
+   "amarillo": 5.3,
+   "naranja": 78.8,
+   "rojo": 15.9,
+   "blanco": 4.3,
+   "movimiento": 11.4,
+   "n": 4,
+   "textura": "vfx_pattern_0000"
+  },
+  {
+   "area": 69132,
+   "amarillo": 16.6,
+   "naranja": 69.4,
+   "rojo": 14.0,
+   "blanco": 3.5,
+   "movimiento": 22.9,
+   "n": 5,
+   "textura": "turbulence_6"
+  },
+  {
+   "area": 79790,
+   "amarillo": 22.9,
+   "naranja": 66.9,
+   "rojo": 10.2,
+   "blanco": 2.4,
+   "movimiento": 15.5,
+   "n": 6,
+   "textura": "streak_1"
+  },
+  {
+   "area": 66988,
+   "amarillo": 10.3,
+   "naranja": 75.6,
+   "rojo": 14.1,
+   "blanco": 3.2,
+   "movimiento": 20.9,
+   "n": 7,
+   "textura": "streak_5"
+  },
+  {
+   "area": 60895,
+   "amarillo": 13.6,
+   "naranja": 69.6,
+   "rojo": 16.8,
+   "blanco": 4.4,
+   "movimiento": 25.7,
+   "n": 8,
+   "textura": "vfx_pattern_0001"
+  },
+  {
+   "area": 69169,
+   "amarillo": 14.5,
+   "naranja": 74.6,
+   "rojo": 10.9,
+   "blanco": 2.8,
+   "movimiento": 14.2,
+   "n": 9,
+   "textura": "melt_1"
+  },
+  {
+   "area": 56771,
+   "amarillo": 8.1,
+   "naranja": 75.3,
+   "rojo": 16.6,
+   "blanco": 4.1,
+   "movimiento": 20.9,
+   "n": 10,
+   "textura": "turbulence_13"
+  }
+ ],
+ "agua_causticas": [
+  {
+   "contraste": 18.9,
+   "detalle": 11.8,
+   "movimiento": 10.5,
+   "area": 81107,
+   "n": 1,
+   "textura": "ACTUAL"
+  },
+  {
+   "contraste": 18.5,
+   "detalle": 8.6,
+   "movimiento": 6.3,
+   "area": 79597,
+   "n": 2,
+   "textura": "portal_08"
+  },
+  {
+   "contraste": 20.3,
+   "detalle": 10.1,
+   "movimiento": 10.9,
+   "area": 81090,
+   "n": 3,
+   "textura": "t_voronoinoise002"
+  },
+  {
+   "contraste": 18.3,
+   "detalle": 23.8,
+   "movimiento": 14.8,
+   "area": 82607,
+   "n": 4,
+   "textura": "vein_1"
+  },
+  {
+   "contraste": 17.9,
+   "detalle": 25.0,
+   "movimiento": 15.8,
+   "area": 80640,
+   "n": 5,
+   "textura": "vein_5"
+  },
+  {
+   "contraste": 12.3,
+   "detalle": 6.5,
+   "movimiento": 6.1,
+   "area": 78107,
+   "n": 6,
+   "textura": "voronoi_3"
+  },
+  {
+   "contraste": 20.5,
+   "detalle": 11.7,
+   "movimiento": 10.1,
+   "area": 81821,
+   "n": 7,
+   "textura": "t_voronoinoise003"
+  },
+  {
+   "contraste": 15.2,
+   "detalle": 12.4,
+   "movimiento": 12.6,
+   "area": 80293,
+   "n": 8,
+   "textura": "gabor_1"
+  },
+  {
+   "contraste": 12.7,
+   "detalle": 7.5,
+   "movimiento": 6.8,
+   "area": 78231,
+   "n": 9,
+   "textura": "manifold_1"
+  },
+  {
+   "contraste": 20.8,
+   "detalle": 29.6,
+   "movimiento": 14.5,
+   "area": 81444,
+   "n": 10,
+   "textura": "swirl_9"
+  }
+ ],
+ "agua_flujo": [
+  {
+   "contraste": 18.9,
+   "detalle": 12.2,
+   "movimiento": 11.4,
+   "area": 80991,
+   "n": 1,
+   "textura": "ACTUAL"
+  },
+  {
+   "contraste": 19.0,
+   "detalle": 9.6,
+   "movimiento": 11.0,
+   "area": 79361,
+   "n": 2,
+   "textura": "t_noisenormal_01"
+  },
+  {
+   "contraste": 19.5,
+   "detalle": 10.0,
+   "movimiento": 10.4,
+   "area": 81614,
+   "n": 3,
+   "textura": "t_noisenormal_03"
+  },
+  {
+   "contraste": 19.4,
+   "detalle": 12.0,
+   "movimiento": 10.5,
+   "area": 83125,
+   "n": 4,
+   "textura": "swirl_1"
+  },
+  {
+   "contraste": 18.7,
+   "detalle": 25.3,
+   "movimiento": 11.8,
+   "area": 81163,
+   "n": 5,
+   "textura": "t_noisenormal_24"
+  },
+  {
+   "contraste": 19.2,
+   "detalle": 9.7,
+   "movimiento": 10.5,
+   "area": 79470,
+   "n": 6,
+   "textura": "vfx_pattern_nrm_0002"
+  },
+  {
+   "contraste": 19.5,
+   "detalle": 13.9,
+   "movimiento": 11.3,
+   "area": 81618,
+   "n": 7,
+   "textura": "swirl_4"
+  },
+  {
+   "contraste": 18.6,
+   "detalle": 16.5,
+   "movimiento": 11.3,
+   "area": 81271,
+   "n": 8,
+   "textura": "turbulence_11"
+  },
+  {
+   "contraste": 19.2,
+   "detalle": 10.3,
+   "movimiento": 10.7,
+   "area": 79594,
+   "n": 9,
+   "textura": "melt_1"
+  },
+  {
+   "contraste": 19.6,
+   "detalle": 11.6,
+   "movimiento": 11.6,
+   "area": 81573,
+   "n": 10,
+   "textura": "milky_1"
+  }
+ ],
+ "tierra_marca": [
+  {
+   "grieta": 14909,
+   "esquinas": 2.0,
+   "n": 1,
+   "textura": "ACTUAL"
+  },
+  {
+   "grieta": 11787,
+   "esquinas": 20.5,
+   "n": 2,
+   "textura": "cracks_2"
+  },
+  {
+   "grieta": 13769,
+   "esquinas": 8.2,
+   "n": 3,
+   "textura": "cracks_4"
+  },
+  {
+   "grieta": 14369,
+   "esquinas": 5.8,
+   "n": 4,
+   "textura": "cracks_1"
+  },
+  {
+   "grieta": 11391,
+   "esquinas": 18.4,
+   "n": 5,
+   "textura": "cracks_3"
+  },
+  {
+   "grieta": 95669,
+   "esquinas": 14.9,
+   "n": 6,
+   "textura": "cracks_7"
+  },
+  {
+   "grieta": 99174,
+   "esquinas": 13.0,
+   "n": 7,
+   "textura": "cracks_8"
+  },
+  {
+   "grieta": 158715,
+   "esquinas": 15.0,
+   "n": 8,
+   "textura": "craters_1"
+  },
+  {
+   "grieta": 123145,
+   "esquinas": 14.4,
+   "n": 9,
+   "textura": "cracks_11"
+  },
+  {
+   "grieta": 128038,
+   "esquinas": 13.9,
+   "n": 10,
+   "textura": "cracks_12"
+  }
+ ]
+}
