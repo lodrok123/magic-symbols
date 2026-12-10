@@ -256,7 +256,8 @@ func _t2() -> void:
 	_ok("T2.3 tierra + ᛁ vertical sobre la placa B (14,5) desde (12,6) sale", _lanzar_en("tierra", ["linea_z"], Vector2i(14, 5), Vector2i(12, 6)))
 	await avanzar_s(0.8)
 	_ok("T2.4 el bloque pisa la placa B pero con la A libre la puerta sigue CERRADA", _activo(pb) and not _activo(pa) and not _abierta(puerta))
-	var cae_a: float = await _esperar(func() -> bool: return not _activo(pb), 12.0)
+	# 23/11 (DIARIO «La barrera es un muro delante»): toda barrera dura BARRERA_DURA_BASE_S (6 s) más que antes; la tierra del kit de pruebas dura ~14 s, de ahí los 20 s de espera.
+	var cae_a: float = await _esperar(func() -> bool: return not _activo(pb), 20.0)
 	_ok("T2.5 el bloque caduca y la placa B se suelta (a los %.1f s)" % cae_a, cae_a >= 0.0 and _bloques_vivos() == 0)
 	# (b) Solo la roca: tampoco.
 	_ok("T2.6 se empuja la roca al norte sobre la placa A (10,5)", await _empujar_roca_t2(roca))
@@ -505,7 +506,7 @@ func _t6() -> void:
 	var t_pulso: float = await _esperar(func() -> bool: return _activo(receptor), 4.0)
 	_ok("T6.9 el pulso de TIERRA cruza el hueco tendido y activa el receptor (a los %.1f s)" % t_pulso, t_pulso >= 0.0)
 	_ok("T6.10 … y la puerta (12,14) se abre y se puede pasar", _abierta(puerta) and not Terreno3D.bloqueada(Vector2i(12, 14)))
-	await avanzar_s(9.0)
+	await _esperar(func() -> bool: return _bloques_vivos() == 0, 20.0)       # 23/11: la tierra dura ~14 s (BARRERA_DURA_BASE_S), ya no 7-8 s
 	_ok("T6.11 el bloque caduca y el receptor se queda activo (la puerta sigue abierta: es una vez)", _bloques_vivos() == 0 and _activo(receptor) and _abierta(puerta))
 	# Otra forma: el pulso de la propia jugadora (tierra + flecha + ᚱ) sobre la veta, con el hueco tendido.
 	await _recargar()

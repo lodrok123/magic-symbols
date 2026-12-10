@@ -84,7 +84,9 @@ func _muro(runes: Dictionary, el_muro: String, c: Vector2i, extra: Array = []) -
 	var combo: Array = ["barrera"]
 	combo.append_array(extra)
 	var hm: Hechizo = Hechizo.construir(runes[el_muro], _contadores(combo), 1.0)
-	HechizoVivo.crear(hm, Lanzador3D.centro_de(c, 0.0), Vector3.RIGHT, _l, null, {}, true)
+	# 23/11 (DIARIO «La barrera es un muro delante»): la barrera que nace en la mano se adelanta `GeometriaV2.adelanto` casillas; el origen se retrasa lo mismo para que el muro quede EN la casilla `c`.
+	var origen: Vector3 = Lanzador3D.centro_de(c, 0.0) - Vector3.RIGHT * Lanzador3D.GeometriaV2.adelanto(hm.geo()) * Terreno3D.casilla
+	HechizoVivo.crear(hm, origen, Vector3.RIGHT, _l, null, {}, true)
 	return _l._solideces_v2.size()
 
 
