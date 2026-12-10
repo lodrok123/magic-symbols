@@ -26,7 +26,7 @@
 ; pieza totem trampa_flechas 2 4 mira=e exenta=si cada=3 elemento=fuego alcance=5
 ; pieza roca roca_empujable 4 4 tam=pequena
 ; pieza placa pulsador 4 3 modo=presencia peso=1
-; pieza br brasero 6 4
+; pieza br brasero 6 4 $MODELO
 ; pieza verja puerta 8 2 modelo=reja
 ; pieza cofre cofre 8 1 abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
 ; puzle abre_por_roca cuando=placa.pulsado si=br.encendido hace=verja.abrir

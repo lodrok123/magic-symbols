@@ -29,6 +29,6 @@
 ; pieza pz3 chaman 6 2
 ; pieza pz4 barril 9 7
 ; pieza pz5 tinaja_fragil 6 3
-; pieza pz6 brasero 3 3
+; pieza pz6 brasero 3 3 $MODELO
 ; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
 ; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

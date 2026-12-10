@@ -24,8 +24,8 @@
 .T.........
 ...........
 ...........
-; pieza cercano brasero 4 3
-; pieza lejano brasero 6 2
+; pieza cercano brasero 4 3 $MODELO
+; pieza lejano brasero 6 2 $MODELO
 ; pieza verja puerta 8 2 modelo=reja
 ; pieza cofre cofre 8 1 abre_si=cercano.encendido+lejano.encendido abierto=$NIVEL.$ID.cofre da=oro:35+pocion:1
 ; puzle abre_cercano cuando=cercano.encendido si=lejano.encendido hace=verja.abrir

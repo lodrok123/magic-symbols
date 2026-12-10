@@ -28,7 +28,7 @@
 .............
 ; pieza pz1 compana 3 3 animas=3 camino=3,3+9,3+9,4+3,4
 ; pieza pz2 jarron 4 8
-; pieza pz3 brasero 3 7
-; pieza pz4 brasero 3 8
+; pieza pz3 brasero 3 7 $MODELO
+; pieza pz4 brasero 3 8 $MODELO
 ; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
 ; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

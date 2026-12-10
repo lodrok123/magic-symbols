@@ -28,7 +28,7 @@
 .............
 ; pieza pz1 golem 6 4
 ; pieza pz3 caja 3 8
-; pieza pz4 brasero 7 3
+; pieza pz4 brasero 7 3 $MODELO
 ; pieza pz5 caja 6 7 botin=nada
 ; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si
 ; pieza premio cofre 6 8 aparece_si=flag.$NIVEL.$ID.limpio abierto=$NIVEL.$ID.cofre da=oro:40

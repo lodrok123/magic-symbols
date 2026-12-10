@@ -27,7 +27,7 @@
 ##.........##
 .............
 ; pieza pz1 asesino 4 3
-; pieza pz3 brasero 6 7
+; pieza pz3 brasero 6 7 $MODELO
 ; pieza pz4 tinaja_fragil 7 7
 ; pieza pz5 caja 5 7 botin=nada
 ; pieza vg vigia 2 1 de=2,1..10,9 flag=$NIVEL.$ID.limpio puesto=si

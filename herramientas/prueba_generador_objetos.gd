@@ -242,6 +242,13 @@ func _revisar_recolectables(titulo: String, m: Dictionary, bioma: String) -> voi
 		if not Puzle3D.CLAVES.has(String((t as Array)[0])):
 			fuera.append(String((t as Array)[0]))
 	_ok("2 %s: la tabla del bioma es la de `RecolectablesAzar` (una sola) y todas sus plantas son piezas de mapa" % titulo, Generador.RECOLECTABLES_POR_BIOMA == RecAzar.POR_BIOMA and fuera.is_empty(), ", ".join(fuera))
+	# 10/12: la tabla VIVA (`RecAzar.tabla`: para bosque/ruinas sale del TSV de loot) también solo lleva piezas de mapa válidas; `rebusca` vale.
+	var fuera_viva: PackedStringArray = PackedStringArray()
+	for t in RecAzar.tabla(bioma):
+		var pieza_viva: String = String((t as Array)[0])
+		if pieza_viva != RecAzar.REBUSCA and not Puzle3D.CLAVES.has(pieza_viva):
+			fuera_viva.append(pieza_viva)
+	_ok("2 %s: la tabla viva del bioma (`RecAzar.tabla`) solo lleva piezas de mapa válidas" % titulo, fuera_viva.is_empty(), ", ".join(fuera_viva))
 	_ok("2 %s: Puzle3D lee la línea sin avisos" % titulo, (Puzle3D.parsear(texto_zonas)["avisos"] as Array).is_empty() and (Puzle3D.parsear(texto_zonas)["piezas"] as Array).size() == lineas_zona.size(), str(Puzle3D.parsear(texto_zonas)["avisos"]))
 	_ok("2 %s: el mapa pasa la validación del exportador" % titulo, Exportador.validar(m).is_empty(), "\n".join(Exportador.validar(m)))
 

@@ -243,7 +243,8 @@ const COFRES: Dictionary = {
 ## Bioma (para las tablas de abajo y el `botin=` de las zonas): `bioma_de(p)`: estilo «cueva» → cueva, «ruinas» → ruinas, cualquier otro (bosque, pantano) → bosque.
 ## 1/12 · RECOLECTABLES AL AZAR (Pablo: «que cada vez que cargues el mapa meta los objetos aleatoriamente en ciertos lugares»): el generador ya NO escribe cada planta, sino los SITIOS CANDIDATOS en una
 ## pieza POR SALA `; pieza rec_zona_<sala> zona_recolectables x y bioma=… min=… max=… rebrota=90 sitios=x,y+x,y+…`; el juego sortea cuáles se ocupan y con qué planta al cargar el nivel (mundo/recolectables_azar.gd).
-## La tabla de plantas por bioma (pieza de mapa, peso) vive ÚNICAMENTE en `RecolectablesAzar.POR_BIOMA`; aquí solo se referencia.
+## La tabla de plantas por bioma (pieza de mapa, peso) vive en `RecolectablesAzar`, no aquí. 10/12 (commit «Loot por bioma»): bosque y ruinas la construyen desde
+## `nucleo/datos/loot_biomas_prototipo.tsv` con `RecolectablesAzar.tabla(bioma)` (incluida la pieza nueva `rebusca`); `POR_BIOMA` queda solo para cueva/pantano y de respaldo.
 const RecAzar = preload("res://mundo/recolectables_azar.gd")
 const RECOLECTABLES_POR_BIOMA: Dictionary = RecAzar.POR_BIOMA
 const RECOLECTABLE_REBROTA: int = RecAzar.REBROTA
@@ -2505,9 +2506,11 @@ static func runas_de(par: Dictionary) -> Array:
 ##   · En los dos, un VIGÍA y un COFRE LEGENDARIO que aparece al vencer al jefe.
 ## Se pide en la pestaña Mapa («Sala del jefe») o a mano en una sala, como un puzle más (pestaña «Puzles»).
 const JEFES: Dictionary = {
-	"jefe_golem": {"titulo": "Sala del jefe: gólem (cueva)", "cerrojo": true},
-	"jefe_elemental": {"titulo": "Sala del jefe: elemental del bosque", "cerrojo": false},
+	"jefe_golem": {"titulo": "Sala del jefe: gólem (cueva)", "cerrojo": true, "lado_min": Vector2i(6, 6)},
+	# 10/12: el Gigantón (~4,25 u de alto) pide la arena de 10 casillas de PtJefeElemental (docs/ESCALA_MAPAS_Y_ARENAS_2026-12-07.md: 10–12).
+	"jefe_elemental": {"titulo": "Sala del jefe: elemental del bosque", "cerrojo": false, "lado_min": Vector2i(10, 10)},
 }
+## Mínimo general (por defecto) de una sala de jefe; cada jefe de `JEFES` fija el suyo en `lado_min` (10/12).
 const JEFE_LADO_MIN: Vector2i = Vector2i(6, 6)
 const JEFE_BOCAS_MAX: int = 6
 const JEFE_DA: String = "oro:150+pocion_grande:2+fragmento_savia:1"
@@ -2542,9 +2545,10 @@ func _reservar_jefe(vivas: Array) -> void:
 	if not JEFES.has(cid):
 		return
 	var dist: PackedInt32Array = _distancias(inicio)
+	var lado_min: Vector2i = (JEFES[cid] as Dictionary).get("lado_min", JEFE_LADO_MIN)     # 10/12: mínimo propio de cada jefe
 	var orden: Array = vivas.filter(func(s: Dictionary) -> bool:
 		var r: Rect2i = s["rect"]
-		return String(s["rol"]) == "" and not s.has("activador") and r.size.x >= JEFE_LADO_MIN.x and r.size.y >= JEFE_LADO_MIN.y and not _reservada(int(s["id"])))
+		return String(s["rol"]) == "" and not s.has("activador") and r.size.x >= lado_min.x and r.size.y >= lado_min.y and not _reservada(int(s["id"])))
 	var lejos: Callable = func(s: Dictionary) -> int:
 		var c: Vector2i = _centro_libre(s)
 		return dist[c.y * w + c.x] if c.x >= 0 else -1
@@ -2554,7 +2558,7 @@ func _reservar_jefe(vivas: Array) -> void:
 		var db: int = lejos.call(b)
 		return da > db or (da == db and (a["rect"] as Rect2i).get_area() > (b["rect"] as Rect2i).get_area()))
 	if orden.is_empty():
-		avisos.append("No cabe la sala del jefe: hace falta una sala de %d × %d o más, sin otro papel." % [JEFE_LADO_MIN.x, JEFE_LADO_MIN.y])
+		avisos.append("No cabe la sala del jefe: hace falta una sala de %d × %d o más, sin otro papel." % [lado_min.x, lado_min.y])
 		return
 	var s0: Dictionary = orden[0]
 	s0["rol"] = "puzle"

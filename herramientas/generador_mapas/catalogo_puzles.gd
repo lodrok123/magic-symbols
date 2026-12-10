@@ -1135,10 +1135,11 @@ const FAMILIAS_POR_PIEZA: Dictionary = {
 	"goblin": "enemigos/combate", "goblin_coraza": "enemigos/combate", "compana": "enemigos/combate", "elemental_jefe": "enemigos/combate", "dragon_jefe": "enemigos/combate", "coca": "enemigos/combate",
 	"trampa_dragon": "trampas", "trampa_flechas": "trampas", "mecanismo": "trampas", "respiradero": "trampas", "nube_veneno": "trampas",
 	"cristal": "cristales/receptores", "receptor": "cristales/receptores", "prisma": "cristales/receptores", "veta": "cristales/receptores",
-	"geoda": "cristales/receptores", "emisor": "cristales/receptores", "estatuas": "cristales/receptores",
+	"geoda": "cristales/receptores", "emisor": "cristales/receptores", "estatuas": "cristales/receptores", "nexo": "cristales/receptores",
 	"seto": "raíces/naturaleza", "bancal": "raíces/naturaleza", "arbol": "raíces/naturaleza", "colmena": "raíces/naturaleza", "nido": "raíces/naturaleza",
 	"lava": "lava",
 	"puente": "puentes/cuerdas", "cuerda": "puentes/cuerdas",
+	"colgante": "puentes/cuerdas",   # 10/12: pesos colgantes (objetos/peso_colgante_3d.gd): cesta, cubo, contrapeso, balanza colgados de una cuerda
 	"muro": "muros rompibles", "pared_hueca": "muros rompibles", "columna": "muros rompibles", "estalagmita": "muros rompibles",
 	"barril": "barriles", "barril_almacen": "barriles",
 	"secuencia": "secuencias", "mural": "secuencias",

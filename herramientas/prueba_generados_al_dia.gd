@@ -60,10 +60,17 @@ func _aviso(nombre: String, info: String = "") -> void:
 func _leer_escena(texto: String) -> Dictionary:
 	var props: Dictionary = {}
 	var nodos: Array = []
+	var scripts: Dictionary = {}          # id de ext_resource -> ruta (10/12: para saber qué guion lleva la raíz)
 	var en_raiz: bool = false
 	var raiz_vista: bool = false
 	for l in texto.split("\n"):
 		var t: String = l.strip_edges()
+		if t.begins_with("[ext_resource ") and t.contains("type=\"Script\""):
+			var ip: int = t.find("path=\"")
+			var ii: int = t.find(" id=\"")
+			if ip >= 0 and ii >= 0:
+				scripts[t.substr(ii + 5, t.find("\"", ii + 5) - ii - 5)] = t.substr(ip + 6, t.find("\"", ip + 6) - ip - 6)
+			continue
 		if t.begins_with("[node "):
 			if not raiz_vista:
 				raiz_vista = true
@@ -81,12 +88,16 @@ func _leer_escena(texto: String) -> Dictionary:
 			var k: String = t.get_slice(" = ", 0)
 			var v: String = t.substr(k.length() + 3)
 			props[k] = v
-	return {"props": props, "nodos": nodos}
+	var ruta_guion: String = ""
+	var sg: String = String(props.get("script", ""))
+	if sg.begins_with("ExtResource(\""):
+		ruta_guion = String(scripts.get(sg.substr(13, sg.length() - 15), ""))
+	return {"props": props, "nodos": nodos, "guion": ruta_guion}
 
 
-func _nombres_maqueta() -> Dictionary:
+func _nombres_maqueta(ruta: String = MAQUETA) -> Dictionary:
 	var r: Dictionary = {}
-	var s: Script = load(MAQUETA) as Script
+	var s: Script = load(ruta) as Script
 	for p in s.get_script_property_list():
 		r[String(p["name"])] = true
 	return r
@@ -99,11 +110,14 @@ func _valor(props: Dictionary, k: String) -> String:
 ## Las reglas de «al día» sobre una escena (sus propiedades de la raíz). `cab` = parámetros de la cabecera `; generador` del mapa ({} si no hay).
 func _revisar_escena(nombre: String, esc: Dictionary, cab: Dictionary, maqueta: Dictionary) -> void:
 	var props: Dictionary = esc["props"]
+	# 10/12: las escenas con aspecto piloto (5/12) llevan el guion del piloto, no la maqueta: sus propiedades se comparan con el suyo.
+	var piloto: bool = String(esc.get("guion", "")) == Exportador.GUION_PILOTO
+	var lista: Dictionary = _nombres_maqueta(Exportador.GUION_PILOTO) if piloto else maqueta
 	var obsoletas: Array = []
 	for k in props:
 		if String(k) in ["script", "metadata/generador_mapas"]:
 			continue
-		if not maqueta.has(String(k)):
+		if not lista.has(String(k)):
 			obsoletas.append(k)
 	_ok("%s: ninguna propiedad obsoleta (todas existen en prueba_test2.gd)" % nombre, obsoletas.is_empty(), str(obsoletas))
 	_ok("%s: fuego_nuevo y agua_fisica encendidos" % nombre, _valor(props, "fuego_nuevo") == "true" and _valor(props, "agua_fisica") == "true")
@@ -113,7 +127,9 @@ func _revisar_escena(nombre: String, esc: Dictionary, cab: Dictionary, maqueta: 
 	_ok("%s: luz de zona conocida («%s»)" % [nombre, luz], LuzZona3D.ZONAS.has(luz))
 	var estilo: String = _valor(props, "estilo")
 	_ok("%s: estilo conocido («%s»)" % [nombre, estilo], Exportador.ESTILOS.has(estilo))
-	if estilo in ["bosque", "ruinas"] and bool(cab.get("decorado", true)):
+	if piloto:
+		_ok("%s: aspecto piloto (5/12): usar_escena apagado y modo_inicial presente" % nombre, _valor(props, "usar_escena") == "false" and props.has("modo_inicial"))
+	elif estilo in ["bosque", "ruinas"] and bool(cab.get("decorado", true)):
 		_ok("%s: decorado por bioma y riqueza del suelo (26/11)" % nombre, _valor(props, "decorado_bioma") == "true" and _valor(props, "riqueza_suelo") == "true"
 			and props.has("semilla_decorado"))
 	if estilo == "cueva":
@@ -285,6 +301,9 @@ func _resuelve_sfx3d(cfg: Dictionary) -> bool:
 			todos = todos and ResourceLoader.exists(Sfx3D.CARPETA + String(a))
 		if todos:
 			return true
+	# 10/12: el juego cae a `f_respaldo` si falta el archivo principal (los `sn_*` están en .gitignore y no están en todas las máquinas).
+	if cfg.has("f_respaldo") and ResourceLoader.exists(Sfx3D.CARPETA + String(cfg["f_respaldo"])):
+		return true
 	return false
 
 
@@ -332,6 +351,10 @@ func _sfx() -> void:
 	_ok("6 toda clave de SFX pedida resuelve a archivos que están", sin_archivo.is_empty(), str(sin_archivo))
 	for tipo in AmbienteZona.SONIDO_POR_TIPO:
 		var clave: String = String(AmbienteZona.SONIDO_POR_TIPO[tipo])
+		if tipo == "lago":
+			# 10/12: el lago no usa Sfx.CATALOGO: `AmbienteZona._arrancar` toca `Sfx3D.bucle("agua")`.
+			_ok("6 ambiente de zona «%s» → bucle 3D «agua» resuelve" % tipo, Sfx3D.AMBIENTES.has("agua") and _resuelve_sfx3d(Sfx3D.AMBIENTES["agua"]))
+			continue
 		_ok("6 ambiente de zona «%s» → «%s» resuelve" % [tipo, clave], Sfx.CATALOGO.has(clave) and _resuelve_sfx(Sfx.CATALOGO[clave]))
 	_ok("6 pájaros del ambiente resuelven", Sfx.CATALOGO.has(AmbienteZona.SONIDO_PAJAROS) and _resuelve_sfx(Sfx.CATALOGO[AmbienteZona.SONIDO_PAJAROS]))
 	for clave in Sfx3D.AMBIENTES:
