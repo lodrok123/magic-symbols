@@ -94,6 +94,9 @@ extends Node
 ##   seta       variante=roja|azul|marron (la que toque por casilla)  rebrota=<s> (0)  madura=si (no)   Recolectable3D (la Cueva): setas que se cogen con E y dan
 ##              un ingrediente; un elemento lanzado antes las transforma (Objetos.PLANTAS). Sin variante se intercalan por casilla.
 ##              `madura=si` (24/10): un PULSO que la toca la hace brillar y la MADURA a `seta_resonante` (si aún no la había transformado un elemento)
+##   rebusca    bioma=bosque|ruinas|cueva|pantano (bosque)  rebrota=<s> (0)  coge_si=<expr>   10/12: el MONTÓN DE REBUSCA (Recolectable3D): no da un objeto fijo, sino una tirada entre los objetos del `loot_<bioma>_suelo` que no tienen planta
+##              propia (esquirla, mineral, seda, pluma…; `RecolectablesAzar.restos_suelo(bioma)`), con cantidad min..max. Tira al montarse y otra vez al rebrotar (el objeto se conoce antes de cogerlo).
+##              No se transforma con elementos. Lo sortea `zona_recolectables` en bosque y ruinas; a mano: `; pieza <id> rebusca <x> <y> bioma=ruinas`
 ##   zona_recolectables   sitios=<lista de casillas> bioma=bosque|ruinas|cueva  min=<n> max=<n>  rebrota=<s> (0)     1/12: recolectables AL AZAR. NO es una planta: lleva los SITIOS CANDIDATOS (la x,y es uno de ellos) y,
 ##              AL MONTAR el nivel (cada carga), sortea con azar de verdad entre `min` y `max` sitios y qué planta del bioma va en cada uno (tabla y reglas en mundo/recolectables_azar.gd; con
 ##              `RecolectablesAzar.semilla_forzada` >= 0, siempre el mismo reparto: las pruebas). Cada elegido es un Recolectable3D normal llamado `rec_azar_N`: NO es una pieza del mapa (sin id
@@ -390,6 +393,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"colmena": "cae_panal", "nube_veneno": "disipada", "respiradero": "exhala", "balsa": "atraca", "secuencia": "completa", "mural": "limpio", "nido": "suelta", "musgo": "recogida", "helecho_cueva": "recogida", "seta_palida": "recogida",
 	"flor": "recogida", "raiz": "recogida", "lavanda": "recogida", "bayas": "recogida", "helecho": "recogida", "flor_silvestre": "recogida",
 	"tronco_resina": "recogida", "ramas": "recogida", "bejin": "recogida", "brote_chispa": "recogida", "cristal_escarcha": "recogida",      # 7/12: cinco recogibles con E
+	"rebusca": "recogida",      # 10/12: el montón de rebusca (objetos del suelo sin planta propia; ver Recolectable3D)
 	"nenufar": "recogida", "espadana": "recogida",      # 3/12: plantas del pantano (modelos del pack Stylescape HD)
 	"bancal": "germino", "mamoa": "tapada", "dragon_jefe": "derrotado", "verraco": "derrotado", "coca": "calmada",
 	"mecanismo": "golpea",
@@ -470,6 +474,7 @@ const SENALES: Dictionary = {
 	"bayas": {"recogida": ["recogido", 1, null]}, "helecho": {"recogida": ["recogido", 1, null]}, "flor_silvestre": {"recogida": ["recogido", 1, null]},
 	"tronco_resina": {"recogida": ["recogido", 1, null]}, "ramas": {"recogida": ["recogido", 1, null]}, "bejin": {"recogida": ["recogido", 1, null]},
 	"brote_chispa": {"recogida": ["recogido", 1, null]}, "cristal_escarcha": {"recogida": ["recogido", 1, null]},
+	"rebusca": {"recogida": ["recogido", 1, null]},
 	"nenufar": {"recogida": ["recogido", 1, null]}, "espadana": {"recogida": ["recogido", 1, null]},
 }
 const CONDICIONES: Dictionary = {
@@ -532,6 +537,7 @@ const CONDICIONES: Dictionary = {
 	"tronco_resina": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "ramas": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"bejin": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "brote_chispa": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"cristal_escarcha": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
+	"rebusca": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 	"nenufar": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]}, "espadana": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
 }
 ## Acción → cuántos argumentos admite como máximo.
@@ -562,6 +568,7 @@ const ACCIONES: Dictionary = {
 	"seta_palida": {"recoger": 0},
 	"flor": {"recoger": 0}, "raiz": {"recoger": 0}, "lavanda": {"recoger": 0}, "bayas": {"recoger": 0}, "helecho": {"recoger": 0}, "flor_silvestre": {"recoger": 0},
 	"tronco_resina": {"recoger": 0}, "ramas": {"recoger": 0}, "bejin": {"recoger": 0}, "brote_chispa": {"recoger": 0}, "cristal_escarcha": {"recoger": 0},
+	"rebusca": {"recoger": 0},
 	"nenufar": {"recoger": 0}, "espadana": {"recoger": 0},
 	"cristal": {"latir": 0},
 	"receptor": {"activar": 0, "apagar": 0},
@@ -629,6 +636,7 @@ const CLAVES: Dictionary = {
 	"bayas": {"coge_si": "expr", "rebrota": "f"}, "helecho": {"coge_si": "expr", "rebrota": "f"}, "flor_silvestre": {"coge_si": "expr", "rebrota": "f"},
 	"tronco_resina": {"coge_si": "expr", "rebrota": "f"}, "ramas": {"coge_si": "expr", "rebrota": "f"}, "bejin": {"coge_si": "expr", "rebrota": "f"},
 	"brote_chispa": {"coge_si": "expr", "rebrota": "f"}, "cristal_escarcha": {"coge_si": "expr", "rebrota": "f"},
+	"rebusca": {"coge_si": "expr", "rebrota": "f", "bioma": "s:bosque|ruinas|cueva|pantano"},      # 10/12: montón de rebusca; `bioma=` elige el loot de suelo
 	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
 	"colmena": {},
 	"baba": {"seca":"b"},
@@ -3416,7 +3424,7 @@ func _crear(pz: Pieza) -> void:
 			pz.nodo = se
 		"zona_recolectables":
 			_montar_recolectables_azar(pz, cont)
-		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre", "nenufar", "espadana", "tronco_resina", "ramas", "bejin", "brote_chispa", "cristal_escarcha":
+		"alga", "basalto", "musgo", "helecho_cueva", "seta_palida", "flor", "raiz", "lavanda", "bayas", "helecho", "flor_silvestre", "nenufar", "espadana", "tronco_resina", "ramas", "bejin", "brote_chispa", "cristal_escarcha", "rebusca":
 			# Materiales de la Cueva (docs/MATERIALES_CUEVA.md): un Recolectable3D que solo existe mientras se cumple `coge_si`.
 			# 11/11: y las plantas del bosque (REVISION_OBJETOS_SINTESIS §4): flor (de luna), raíz, lavanda, bayas, helecho y flor silvestre. Un elemento lanzado
 			# antes transforma las que tienen tabla (flor y raíz: Objetos.PLANTAS), como la seta.
@@ -3424,6 +3432,8 @@ func _crear(pz: Pieza) -> void:
 			ma.name = pz.id
 			ma.coge_si = pz.exprs.get("coge_si", [])
 			ma.puzle = self
+			if pz.tipo == "rebusca":
+				ma.bioma = String(pz.p.get("bioma", "bosque"))      # 10/12: de qué `loot_<bioma>_suelo` saca sus restos
 			ma.preparar(pz.celda, "", float(pz.p.get("rebrota", 0.0)), mundo as Node, pz.tipo)
 			cont.add_child(ma)
 			pz.nodo = ma
@@ -4268,6 +4278,8 @@ func _montar_recolectables_azar(pz: Pieza, cont: Node) -> void:
 		rp.tipo = String((r as Dictionary)["tipo"])
 		rp.celda = (r as Dictionary)["celda"]
 		rp.p = {"rebrota": rebrota}
+		if rp.tipo == RecAzar.REBUSCA:
+			rp.p["bioma"] = bioma                    # 10/12: la rebusca tira entre los restos del suelo de SU bioma
 		if String((r as Dictionary)["variante"]) != "":
 			rp.p["variante"] = String((r as Dictionary)["variante"])
 		_crear(rp)

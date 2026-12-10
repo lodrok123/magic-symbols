@@ -33,6 +33,13 @@ static func tabla_de_zona(base: String, zona: String, luz: String = "", botin_zo
 	return "%s_%s" % [base, ZONA_DEFECTO]
 
 
+## 10/12: la tabla de un enemigo según el bioma donde muere: `loot_<bioma>_enemigos_<especie>` (nucleo/datos/loot_biomas_prototipo.tsv) si existe; si no, la de siempre (`especie`:
+## el elemental, el ánima, el gólem en el bosque, cualquier enemigo en la cueva… siguen con su tabla de `botin_tablas.tsv`).
+static func tabla_enemigo(especie: String, bioma: String) -> String:
+	var t: String = "loot_%s_enemigos_%s" % [bioma, especie]
+	return t if existe(t) else especie
+
+
 ## ¿Existe la tabla (tiene alguna fila)?
 static func existe(tabla: String) -> bool:
 	return not BD.tabla(tabla).is_empty()

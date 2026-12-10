@@ -28,6 +28,12 @@ const ORDEN_VARIANTES: Array = ["roja", "azul", "marron"]
 const VISUAL_PLANTA: Dictionary = {"alga": "alga_cueva", "basalto": "basalto_suelto",
 	"tronco_resina": "tronco_resina", "ramas": "ramas_suelo", "bejin": "setas_amarillas"}      # 7/12: tronco con resina, ramas y bejín (piezas ya existentes; no teñidas)
 const VISUAL_PROVISIONAL: Array = []        ## las plantas cuyo modelo es un préstamo teñido (hoy ninguna)
+## 10/12: el MONTÓN DE REBUSCA (`planta = "rebusca"`, `RecolectablesAzar.REBUSCA`): no da un objeto fijo, sino una tirada entre `RecolectablesAzar.restos_suelo(bioma)` (esquirla, mineral, seda, pluma… los objetos del loot de suelo que no tienen
+## planta propia). Tira AL MONTARSE y otra vez AL REBROTAR, así `objeto` y `cantidad` se conocen antes de cogerlo y la mochila llena se comprueba como en cualquier planta. No se transforma con elementos.
+## Pieza ya existente, sin teñir y de decorado (se pisa): rocas pequeñas en las ruinas, montón de hojas en el bosque.
+const REBUSCA: String = "rebusca"
+const VISUAL_REBUSCA: Dictionary = {"ruinas": "rocas_pequenas", "bosque": "hojas_monton"}
+const VISUAL_REBUSCA_DEFECTO: String = "rocas_pequenas"
 const ESCALA_VISUAL: Dictionary = {"basalto": 1.5, "bejin": 2.0}
 ## 11/11: modelos de planta que solo están como escena en `arte/piezas` (no en las bibliotecas de la maqueta): se cargan de ahí sin preguntar a la maqueta,
 ## que si no avisaría «sin pieza» (las plantas del bosque: flor de luna, raíz, lavanda, bayas, flor silvestre).
@@ -67,6 +73,9 @@ const VEL_AGACHARSE: float = 1.8       ## el clip entero dura 3,5 s; a 1,8× las
 var celda: Vector2i = Vector2i.ZERO
 var planta: String = "seta"             ## fila de `Objetos.PLANTAS`
 var objeto: String = "seta"             ## lo que da al cogerla (cambia si se le lanza un elemento)
+var cantidad: int = 1                   ## cuántas unidades da al cogerla (1; la rebusca, entre el min y el max de su fila)
+var bioma: String = "bosque"            ## solo la rebusca: de qué `loot_<bioma>_suelo` saca sus restos (lo pone quien la monta, antes de `preparar`)
+var _tiradas_rebusca: int = 0
 var variante: String = ""
 var rebrota: float = 0.0
 var recogido_ya: bool = false
@@ -95,6 +104,8 @@ func preparar(p_celda: Vector2i, p_variante: String = "", p_rebrota: float = 0.0
 	celda = p_celda
 	planta = p_planta
 	objeto = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
+	if planta == REBUSCA:
+		_tirar_rebusca()
 	variante = p_variante if VARIANTES.has(p_variante) else String(ORDEN_VARIANTES[absi(celda.x * 7 + celda.y * 13) % ORDEN_VARIANTES.size()])
 	rebrota = p_rebrota
 	_mundo = mundo
@@ -126,6 +137,8 @@ func _ready() -> void:
 ## La pieza del decorado que dibuja esta planta: la de siempre (alga, basalto, las tres setas por variante) o, para las plantas nuevas de F1 (musgo, helecho de cueva, seta pálida…), la que
 ## dice la columna `modelo` de su objeto en `objetos.tsv`. "" = no hay pieza y se pone una primitiva (esfera del color del objeto).
 func _id_visual() -> String:
+	if planta == REBUSCA:
+		return String(VISUAL_REBUSCA.get(bioma, VISUAL_REBUSCA_DEFECTO))
 	if VISUAL_PLANTA.has(planta):
 		return String(VISUAL_PLANTA[planta])
 	if planta == "seta":
@@ -133,6 +146,18 @@ func _id_visual() -> String:
 	var base: String = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
 	var m: String = String(BD.objeto(base).get("modelo", ""))
 	return m if m != "" and ResourceLoader.exists("res://arte/piezas/%s.tscn" % m) else ""
+
+
+## 10/12: la tirada de la rebusca (al montarse y al rebrotar): `objeto` y `cantidad` entre las filas de `RecolectablesAzar.restos_suelo(bioma)`. Con `semilla_forzada` >= 0 sale siempre lo mismo en cada
+## casilla y número de tirada (las pruebas); si no, azar de verdad. Sin restos (bioma sin tabla de suelo) no da nada: `objeto` queda vacío y no se puede coger.
+func _tirar_rebusca() -> void:
+	var dado: RandomNumberGenerator = null
+	if RecolectablesAzar.semilla_forzada >= 0:
+		dado = RecolectablesAzar.nuevo_dado("rebusca|%d|%d|%d" % [celda.x, celda.y, _tiradas_rebusca])
+	_tiradas_rebusca += 1
+	var r: Dictionary = RecolectablesAzar.tirar_rebusca(bioma, dado)
+	objeto = String(r.get("objeto", ""))
+	cantidad = int(r.get("n", 0))
 
 
 ## El modelo del pack para `obj`, ya a su escala, o null si no tiene o el pack no está en esta máquina.
@@ -157,7 +182,7 @@ static func modelo_pack(obj: String) -> Node3D:
 
 func _poner_visual() -> void:
 	var id: String = _id_visual()
-	var n: Node3D = modelo_pack(objeto)
+	var n: Node3D = modelo_pack(objeto) if planta != REBUSCA else null      # la rebusca lleva siempre su montón, sea cual sea el objeto de la tirada
 	if n != null:
 		n.set_meta("modelo_pack", objeto)
 	if n == null and planta == "bayas" and ResourceLoader.exists("res://arte/meshy/blender_interacciones/bayas_separadas.glb"):
@@ -290,7 +315,7 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 
 ## Reacciona si aún está sin transformar y su planta tiene algo para ese elemento.
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
-	if rune_data == null or recogido_ya or not disponible:
+	if rune_data == null or recogido_ya or not disponible or planta == REBUSCA:
 		return false
 	var base: String = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
 	var admite_paso: bool = objeto == base or (planta == "seta" and objeto == OBJETO_MADURO)
@@ -401,11 +426,11 @@ func _al_llegar_las_manos() -> void:
 
 ## La coge (sin mirar distancias: también la usan las pruebas y las reglas). Devuelve false si la mochila está llena o no se cumple `coge_si`.
 func recoger() -> bool:
-	if recogido_ya or not puede_cogerse():
+	if recogido_ya or not puede_cogerse() or objeto == "":
 		return false
 	_refrescar_roca()
 	var lanz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
-	if Estado.i().agregar(objeto, 1) <= 0:
+	if Estado.i().agregar(objeto, cantidad) <= 0:
 		if lanz != null and lanz.has_method("avisar"):
 			lanz.call("avisar", "Mochila llena")
 		Sfx.play_ui("no_puedes", DB_MOCHILA_LLENA)       # gamefeel U7
@@ -439,7 +464,7 @@ func recoger() -> bool:
 		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(),global_position+Vector3.UP*0.15,"hoja",Objetos.color(objeto),4,0.5)
 	if _visual != null:
 		_visual.visible = false
-	AvisoObjeto.mostrar(lanz, objeto, 1)      # común: «X (+1)»; épico: borde morado, más largo y destello
+	AvisoObjeto.mostrar(lanz, objeto, cantidad)      # común: «X (+1)»; épico: borde morado, más largo y destello
 	recogido.emit(objeto)                     # el sonido lo pone AvisoObjeto.mostrar, según la calidad (gamefeel S2)
 	if rebrota > 0.0:
 		_t = 0.0
@@ -474,6 +499,8 @@ func _process(delta: float) -> void:
 	set_process(not coge_si.is_empty())
 	recogido_ya = false
 	objeto = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
+	if planta == REBUSCA:
+		_tirar_rebusca()
 	if _visual != null:
 		_visual.queue_free()
 		_visual = null

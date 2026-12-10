@@ -10,6 +10,7 @@ extends RefCounted
 ## como un `Recolectable3D` normal con el camino de siempre de Puzle3D (`_crear`), con nombre `rec_azar_N`. Dentro de una carga el reparto no cambia (lo cogido rebrota en su sitio).
 ## Los sorteados NO son piezas del mapa: no tienen id estable entre cargas, no se pueden enlazar en reglas y no guardan nada (un Recolectable3D solo mete el ingrediente en la mochila).
 ## Esta tabla es la ÚNICA: la leen el generador (que la referencia) y el juego (que sortea).
+## 10/12: salvo en los biomas con `loot_<bioma>_suelo` en el loot por bioma (bosque y ruinas), cuya tabla se construye desde ese TSV (ver `tabla`); `POR_BIOMA` sigue siendo la de cueva y pantano y la de reserva.
 
 ## [pieza de mapa (`escenas/puzle.gd`), peso]. Solo piezas con modelo 3D (`arte/piezas`) y sin condición de hielo ni de viento (`colmena`, `nido` piden viento; `alga` pide
 ## suelo helado; `basalto`, lava enfriada: quedan fuera). La seta sale siempre ROJA (1/12, inventario visual: se acepta el enlace «seta ↔ setas rojas»;
@@ -42,7 +43,91 @@ static var semilla_forzada: int = -1
 static var ultimo_reparto: Array = []
 
 
+## 10/12 · LOOT POR BIOMA (`nucleo/datos/loot_biomas_prototipo.tsv`, tabla `loot_<bioma>_suelo`; la lee `BD.tabla`). Un bioma que la tiene ya NO usa la tabla de código `POR_BIOMA`: su tabla de piezas se
+## construye desde esas filas (cacheada). Cada objeto que sale de una pieza de planta (`Objetos.PLANTAS[pieza].base` == objeto, sin las que piden hielo o viento: `alga`, `basalto`, `colmena`, `nido`)
+## pasa a ser [pieza, peso]; los objetos que NO tienen pieza (esquirla, mineral, seda, pluma…) suman su peso a la pieza `REBUSCA` («montón de rebusca», `Recolectable3D`), que al montarse
+## y al rebrotar tira entre `restos_suelo(bioma)` por peso. Pesos enteros (se redondea). Cueva y pantano, sin tabla de suelo, siguen con `POR_BIOMA`.
+const REBUSCA: String = "rebusca"
+const PREFIJO_SUELO: String = "loot_%s_suelo"
+## Piezas de planta que NO valen para el suelo aunque su objeto aparezca en la tabla: piden hielo o viento (el alga, atrapada en el hielo) o son el paso siguiente de otra (la seta resonante).
+const SIN_SUELO: PackedStringArray = ["alga", "seta_resonante"]
+static var _cache_suelo: Dictionary = {}      ## bioma -> {"tabla": Array de [pieza, peso], "restos": Array de {objeto, peso, min, max}}
+
+
+## Vacía la caché de las tablas de suelo (las pruebas que recargan `BD`).
+static func limpiar_cache() -> void:
+	_cache_suelo = {}
+
+
+## La pieza de planta que da `objeto` al cogerse sin transformar, o "" si no hay (entonces va a la rebusca).
+static func pieza_de_objeto(objeto: String) -> String:
+	for p in Objetos.PIEZAS_PLANTA:
+		if SIN_SUELO.has(p):
+			continue
+		if String((Objetos.PLANTAS.get(p, {}) as Dictionary).get("base", p)) == objeto:
+			return String(p)
+	return ""
+
+
+## {"tabla": [[pieza, peso]…], "restos": [{objeto, peso, min, max}…]} de un bioma con `loot_<bioma>_suelo`, o {} si no la tiene.
+static func _suelo(bioma: String) -> Dictionary:
+	if _cache_suelo.has(bioma):
+		return _cache_suelo[bioma]
+	var filas: Array = BD.tabla(PREFIJO_SUELO % bioma)
+	var res: Dictionary = {}
+	if not filas.is_empty():
+		var tabla_p: Array = []
+		var restos: Array = []
+		var peso_restos: int = 0
+		for f in filas:
+			var d: Dictionary = f as Dictionary
+			var obj: String = String(d.get("objeto", ""))
+			var peso: int = roundi(float(d.get("peso", 0)))
+			if obj == "" or obj == Botin.NADA or peso <= 0:
+				continue
+			var pieza: String = pieza_de_objeto(obj)
+			if pieza != "":
+				tabla_p.append([pieza, peso])
+			else:
+				restos.append({"objeto": obj, "peso": peso, "min": int(d.get("min", 1)), "max": int(d.get("max", 1))})
+				peso_restos += peso
+		if peso_restos > 0:
+			tabla_p.append([REBUSCA, peso_restos])
+		if not tabla_p.is_empty():
+			res = {"tabla": tabla_p, "restos": restos}
+	_cache_suelo[bioma] = res
+	return res
+
+
+## Las filas (objeto, peso, min, max) del suelo del bioma que no tienen pieza y van a la rebusca; [] si no hay (o el bioma no tiene tabla de suelo).
+static func restos_suelo(bioma: String) -> Array:
+	var s: Dictionary = _suelo(bioma)
+	return (s["restos"] as Array) if s.has("restos") else []
+
+
+## La tirada de una rebusca: {objeto, n} entre `restos_suelo(bioma)` por peso, con n entre min y max. {} si no hay restos. `dado` null = azar global.
+static func tirar_rebusca(bioma: String, dado: RandomNumberGenerator = null) -> Dictionary:
+	var restos: Array = restos_suelo(bioma)
+	if restos.is_empty():
+		return {}
+	var total: int = 0
+	for r in restos:
+		total += int((r as Dictionary)["peso"])
+	var x: int = (dado.randi() if dado != null else randi()) % maxi(1, total)
+	for r in restos:
+		x -= int((r as Dictionary)["peso"])
+		if x < 0:
+			var lo: int = int((r as Dictionary)["min"])
+			var hi: int = maxi(lo, int((r as Dictionary)["max"]))
+			var n: int = (dado.randi_range(lo, hi) if dado != null else randi_range(lo, hi))
+			return {"objeto": String((r as Dictionary)["objeto"]), "n": maxi(n, 1)}
+	return {}
+
+
 static func tabla(bioma: String) -> Array:
+	var s: Dictionary = _suelo(bioma)
+	if s.has("tabla"):
+		return s["tabla"]
 	return POR_BIOMA.get(bioma, TABLA_BOSQUE)
 
 

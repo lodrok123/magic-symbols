@@ -61,8 +61,26 @@ static func cargar() -> void:
 	_tiendas = _leer_filas("tiendas.tsv")
 	_fuentes_por_objeto = _agrupar(_fuentes, "objeto")
 	_botin_por_tabla = _agrupar(_botin, "tabla")
+	_cargar_loot_biomas()
 	_reactivos_por_pieza = _agrupar(_reactivos, "pieza")
 	_tiendas_por_id = _agrupar(_tiendas, "tienda")
+
+
+## 10/12: el LOOT POR BIOMA (`loot_biomas_prototipo.tsv`: `loot_<bioma>_enemigos_<especie>` y `loot_<bioma>_suelo`) entra en `_botin_por_tabla` por su columna `tabla`, como una tabla de botín más
+## (`Botin.tirar`, `Botin.validar` y `BD.tabla` la sirven igual; solo se leen objeto, peso, min, max e independiente). SOLO las filas de subcanal `economia` (o vacío): las de `vida` y `tinta`
+## (`recogible_vida`, `recogible_tinta`) no son objetos, las suelta `Combate3D._soltar_recogibles`, y nunca deben llegar a `Botin.tirar`. Una tabla con el nombre de una de `botin_tablas.tsv` no la pisa: se anota.
+static func _cargar_loot_biomas() -> void:
+	var filas: Array = []
+	for f in _leer_filas("loot_biomas_prototipo.tsv"):
+		var sub: String = String((f as Dictionary).get("subcanal", ""))
+		if sub == "" or sub == "economia":
+			filas.append(f)
+	var nuevas: Dictionary = _agrupar(filas, "tabla")
+	for t in nuevas:
+		if _botin_por_tabla.has(t):
+			_errores.append("loot_biomas_prototipo.tsv: la tabla «%s» ya existe en botin_tablas.tsv" % t)
+			continue
+		_botin_por_tabla[t] = nuevas[t]
 
 
 ## Vuelve a leer los archivos (las pruebas que cambian una tabla; el juego no lo necesita).

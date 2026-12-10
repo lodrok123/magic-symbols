@@ -452,6 +452,8 @@ var empujable_golpe: bool = true
 var botin_goblin: bool = true           ## HEREDADO (E3, 28/10): desde F1 (29/10) lo que suelta cada enemigo lo dice su tabla (`tabla_botin`); el gólem tiene la suya (`golem`) y ya no hace falta apagar nada. Se conserva por si alguien lo lee
 ## F1 (29/10, PLAN_BASE_DATOS): la tabla de `nucleo/datos/botin_tablas.tsv` que se tira al morir. Por defecto la del goblin; limo, chamán, gólem y elemental ponen la suya.
 @export var tabla_botin: String = "goblin"
+## 10/12: la tabla que se tiró de verdad en `_soltar_botin` (la de su bioma, `loot_<bioma>_enemigos_<especie>`, o `tabla_botin` si no hay). Solo para las pruebas.
+var tabla_botin_usada: String = ""
 ## Lo marca `Escudo3D` cuando su escudo termina de arder: entonces, al morir, se suma la tirada `goblin_escudo` (los jirones del escudo).
 var escudo_quemado: bool = false
 var botin_soltado: Array = []          ## lo que soltó al morir ([{que, n}]; las pruebas lo leen)
@@ -4568,8 +4570,12 @@ func _sacudir_rigido() -> void:
 
 ## F1 (29/10): el botín de este enemigo, por su tabla (`Botin.tirar(tabla_botin)`; más `goblin_escudo` si su escudo ardió). El oro de la tabla se sustituye por `oro` si la pieza lo fija
 ## (`oro` > 0: el goblin inicial del Bosque da 20, el gato 15…) y se quita si `oro` es 0 (un muñeco sin recompensa). Lo llaman también los enemigos con muerte propia (limo).
+## 10/12: la tabla sale del BIOMA de su casilla (`Rompible3D.zona_de`): `loot_<bioma>_enemigos_<especie>` si existe (goblin, limo, chamán, loberno, canouro en el bosque; goblin, limo, chamán, gólem, mouro en
+## las ruinas); si no, `tabla_botin` como siempre (elemental, ánima, pj, cualquier enemigo en una zona sin tabla). La vida y la tinta no pasan por aquí: `_soltar_recogibles`.
 func _soltar_botin() -> void:
-	var lista: Array = Botin.tirar(tabla_botin)
+	var bioma: String = Rompible3D.zona_de(mundo, Terreno3D.celda_de(position))
+	tabla_botin_usada = Botin.tabla_enemigo(tabla_botin, bioma)
+	var lista: Array = Botin.tirar(tabla_botin_usada)
 	if escudo_quemado:
 		lista.append_array(Botin.tirar("goblin_escudo"))
 	var final: Array = []
