@@ -1,0 +1,3 @@
+prueba_cast_fase_a exit 0
+prueba_cast_points exit 0
+prueba_estados_anim exit 0

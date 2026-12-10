@@ -1,0 +1,182 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK    0 la escena PruebaBosque.tscn carga  
+WARNING: Pj3D[ranger_human]: falta el clip 'walk' de un npc (busca: walking, walk). Clips del GLB: Idle, Stand_Talking
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] cargar (res://jugador/pj_3d.gd:424)
+       [1] _personaje (res://presentacion/prueba_test2.gd:6380)
+       [2] _npc (res://presentacion/prueba_test2.gd:6388)
+       [3] _colocar_letras (res://presentacion/prueba_test2.gd:5460)
+       [4] _ready (res://presentacion/prueba_test2.gd:1564)
+       [5] cargar (res://herramientas/escenario_base.gd:98)
+       [6] _escenario (res://herramientas/prueba_cast_fase_a.gd:76)
+       [7] _initialize (res://herramientas/escenario_base.gd:53)
+Adornos de claro: 47 (9 setas, 38 piedrecitas) + 7 de borde de corro
+[aviso maqueta] sin pieza musgo_suelo
+[aviso maqueta] sin pieza margarita_amarilla_suelo
+[aviso maqueta] sin pieza seta_amarilla_alta
+[aviso maqueta] sin pieza margarita_blanca_suelo
+[aviso maqueta] sin pieza flor_heliconia
+[aviso maqueta] sin pieza seta_pradera
+[aviso maqueta] sin pieza seta_amarilla_fina
+Diario de la prueba: C:/Users/paranda/AppData/Roaming/Godot/app_userdata/Magic_Symbols/playtest_logs/run_2026-12-09T14-02-30.jsonl
+OK    0 la escena monta el Lanzador3D, el jugador y la simulación de agua  tras 0 fotogramas
+OK    0 el jugador puede lanzar (velo de precalentado levantado)  892 ms de pared
+OK    0 la jugadora tiene modelo con AnimationPlayer  
+OK    0 x_mano: tiene `t_disparo` > 0 y `sostener` = 0,05  t_disparo 0.25 · sostener 0.05
+OK    0 x_empuje: tiene `t_disparo` > 0 y `sostener` = 0,05  t_disparo 0.25 · sostener 0.05
+OK    0 alto_cielo: tiene `t_disparo` > 0 y `sostener` = 0,05  t_disparo 0.3 · sostener 0.05
+OK    0 alto_alza: tiene `t_disparo` > 0 y `sostener` = 0,05  t_disparo 0.3 · sostener 0.05
+OK    0 abajo_golpe: tiene `t_disparo` > 0 y `sostener` = 0,05  t_disparo 0.35 · sostener 0.05
+OK    0 x_haz: tiene `t_disparo` > 0 y `sostener` = 0,05  t_disparo 0.25 · sostener 0.05
+OK    0 abajo_deja: tiene `t_disparo` > 0 y `sostener` = 0,05  t_disparo 0.35 · sostener 0.05
+OK    0 los objetivos: x_mano, x_empuje y x_haz 0,25 · alto 0,30 · abajo 0,35  
+OK    0 la tabla del lab imprime `t_disparo` y G lo guarda  
+OK    0 RETARDO_CONJURO defecto ≈ 0,25 s  0.25 (tierra suma 0,35 con los valores pedidos)
+OK    0 RETARDO_CONJURO fuego ≈ 0,25 s  0.25 (tierra suma 0,35 con los valores pedidos)
+OK    0 RETARDO_CONJURO agua ≈ 0,25 s  0.27 (tierra suma 0,35 con los valores pedidos)
+OK    0 RETARDO_CONJURO viento ≈ 0,25 s  0.21 (tierra suma 0,35 con los valores pedidos)
+OK    0 RETARDO_CONJURO rayo ≈ 0,25 s  0.16 (tierra suma 0,35 con los valores pedidos)
+OK    0 RETARDO_CONJURO hielo ≈ 0,25 s  0.27 (tierra suma 0,35 con los valores pedidos)
+OK    0 RETARDO_CONJURO tierra ≈ 0,25 s  0.35 (tierra suma 0,35 con los valores pedidos)
+OK    1 x_mano · fire (×1.0): el cast point activo es x_mano  x_mano
+OK    1 x_mano · fire: soltar → disparo = 0.250 s (± 1 fotograma)  medido 0.267 · previsto por el clip 0.250
+OK    1 x_mano · fire: el lanzamiento acaba (cuenta atrás `_t_lanzar`)  fin 0.600
+OK    1 alto · fire (×1.0): el cast point activo es alto_cielo  alto_cielo
+OK    1 alto · fire: soltar → disparo = 0.300 s (± 1 fotograma)  medido 0.300 · previsto por el clip 0.300
+OK    1 alto · fire: el lanzamiento acaba (cuenta atrás `_t_lanzar`)  fin 0.667
+OK    1 abajo · fire (×1.0): el cast point activo es abajo_golpe  abajo_golpe
+OK    1 abajo · fire: soltar → disparo = 0.350 s (± 1 fotograma)  medido 0.367 · previsto por el clip 0.350
+OK    1 abajo · fire: el lanzamiento acaba (cuenta atrás `_t_lanzar`)  fin 0.867
+OK    1 x_mano · lightning (×0.6): el cast point activo es x_mano  x_mano
+OK    1 x_mano · lightning: soltar → disparo = 0.150 s (± 1 fotograma)  medido 0.167 · previsto por el clip 0.150
+OK    1 x_mano · lightning: el lanzamiento acaba (cuenta atrás `_t_lanzar`)  fin 0.433
+OK    1 x_mano · earth (×1.3): el cast point activo es x_mano  x_mano
+OK    1 x_mano · earth: soltar → disparo = 0.325 s (± 1 fotograma)  medido 0.333 · previsto por el clip 0.325
+OK    1 x_mano · earth: el lanzamiento acaba (cuenta atrás `_t_lanzar`)  fin 0.767
+AVISO 1 tiempos  x_mano/fire: disparo 0.267 s (objetivo 0.250) · fin de _lanzando 0.600 s (devuelto 0.586)
+AVISO 1 tiempos  alto/fire: disparo 0.300 s (objetivo 0.300) · fin de _lanzando 0.667 s (devuelto 0.639)
+AVISO 1 tiempos  abajo/fire: disparo 0.367 s (objetivo 0.350) · fin de _lanzando 0.867 s (devuelto 0.721)
+AVISO 1 tiempos  x_mano/lightning: disparo 0.167 s (objetivo 0.150) · fin de _lanzando 0.433 s (devuelto 0.400)
+AVISO 1 tiempos  x_mano/earth: disparo 0.333 s (objetivo 0.325) · fin de _lanzando 0.767 s (devuelto 0.746)
+OK    4 el libro está `en_mano_abierto` mientras se lanza  en_mano_abierto
+OK    4 al acabar el libro vuelve al cinto  cinto
+OK    2 moverse a los 0.05 s del disparo NO cancela (quedaban 0.35 s)  sigue _lanzando = true
+OK    2 y no suena `libro_cierra` todavía  0 veces
+OK    2 moverse a los 0.12 s del disparo SÍ cancela el cierre (quedaban 0.35 s)  sigue _lanzando = false
+OK    2 y se pide `libro_cierra` (el «clac»)  1 veces
+OK    2 PlayLog anota `cast_cancelado`  
+OK    2 la jugadora vuelve a idle y el libro se va al cinto  
+OK    2 al acabar el lanzamiento sin tocar nada suena `libro_cierra`  1 veces
+Elemento (paleta): fuego
+Sello 'flecha' hacia (0.0, -1.0)  ->  ["flecha"]
+OK    2 pulsar otra página pasada la ventana corta el cierre y empieza a apuntar la nueva  modo_lanzar true
+OK    2 un haz sostenido NO se cancela al moverse (gesto «x_haz»)  
+OK    3 CONJURO_UAL_ELEMENTOS está vacío  
+OK    3 flecha + fuego no usa el conjuro UAL  flecha 1
+OK    3 se apunta con pj.apuntar() (no con el conjuro)  idle
+Elemento (paleta): fuego
+Sello 'flecha' hacia (0.0, -1.0)  ->  ["flecha"]
+OK    3 y se lanza por el cast point de su nombre derivado (x_mano → x_mano)  x_mano
+OK    5 ConjuroVfx3D monta TintaConjuro3D  
+OK    5 el perfil de tinta es el genérico (el mismo para todos los elementos)  
+Elemento (paleta): fuego
+Sello 'linea_x' hacia (0.0, -1.0)  ->  ["linea_x"]
+OK    5 al apuntar hay un círculo de glifos sobre la página  modo_lanzar true
+OK    5 al cancelar el círculo se va  
+OK    5 en «voluta» sale la gota con su hilo, y la voluta elemental de ConjuroVfx3D no se dibuja  hilo true · sin elemental true
+OK    5 al llegar a la mano aparecen los aros y se quedan hasta el «disparo»  vistos true · sin cortes true
+OK    5 tras el disparo los aros se han apagado  
+OK    5 `tiempos_fase_actual` se vacía al disparar  
+OK    5 tras 1 s no quedan aros ni polvo colgando  colgados 0 · polvo 0
+OK    5 el polvo de tinta aparece y se borra solo (0,4 s)  antes 1
+OK    5 con `TintaConjuro3D.activo` = false vuelve la voluta elemental y no hay hilo de tinta  elemental true
+FALLOS: 0
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storageERROR: 11 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 75 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 16 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 171 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 98 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

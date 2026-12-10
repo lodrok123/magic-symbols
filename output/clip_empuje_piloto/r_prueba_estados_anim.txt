@@ -1,0 +1,86 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK    1 la elfa tiene su ArbolAnimPj activo, hermano del AnimationPlayer
+OK    1 el AnimationPlayer propio está parado (el árbol es el único que escribe las pistas)
+OK    1 al cargar queda en «idle» con su clip
+OK    1 pj_3d.gd no llama a play/seek/speed_scale/pause del AnimationPlayer (solo el árbol)
+OK    1 jugador_3d.gd tampoco pausa ningún AnimationPlayer
+OK    1b elfa jugadora: el rol abrir_cofre resuelve a un clip (abrir_cofre, 2.80 s)
+OK    1b elfa jugadora: abrir_cofre dura 2.80 s (esperado 2.80 ±0.05)
+INFO  1b elfa jugadora: abrir_cofre suela -0.020..-0.020 · deriva 0.167 · cadera0 (0.028, 0.041) (idle (0.008, 0.018)) · cierre y 0.200 giro 0.510 rad
+OK    1b elfa jugadora: abrir_cofre no hunde ni levanta los pies (suela -0.020..-0.020 del alto, tope -0.04..0.06)
+OK    1b elfa jugadora: abrir_cofre empieza con la cadera cerca de la del idle (0.031 del alto, tope 0.12)
+OK    1b elfa jugadora: el rol agacharse resuelve a un clip (agacharse, 3.50 s)
+OK    1b elfa jugadora: agacharse dura 3.50 s (esperado 3.50 ±0.05)
+INFO  1b elfa jugadora: agacharse suela -0.020..-0.020 · deriva 0.049 · cadera0 (0.006, 0.073) (idle (0.008, 0.018)) · cierre y 0.006 giro 0.096 rad
+OK    1b elfa jugadora: agacharse no hunde ni levanta los pies (suela -0.020..-0.020 del alto, tope -0.04..0.06)
+OK    1b elfa jugadora: agacharse empieza con la cadera cerca de la del idle (0.055 del alto, tope 0.12)
+OK    1b elfa jugadora: el rol ofrecer resuelve a un clip (ofrecer, 2.97 s)
+OK    1b elfa jugadora: ofrecer dura 2.97 s (esperado 2.97 ±0.05)
+INFO  1b elfa jugadora: ofrecer suela -0.020..-0.020 · deriva 0.018 · cadera0 (-0.001, 0.078) (idle (0.008, 0.018)) · cierre y 0.000 giro 0.044 rad
+OK    1b elfa jugadora: ofrecer no hunde ni levanta los pies (suela -0.020..-0.020 del alto, tope -0.04..0.06)
+OK    1b elfa jugadora: ofrecer empieza con la cadera cerca de la del idle (0.061 del alto, tope 0.12)
+OK    1b elfa jugadora: el rol saludo resuelve a un clip (saludo, 2.00 s)
+OK    1b elfa jugadora: saludo dura 2.00 s (esperado 2.00 ±0.05)
+INFO  1b elfa jugadora: saludo suela -0.020..-0.020 · deriva 0.080 · cadera0 (-0.003, 0.04) (idle (0.008, 0.018)) · cierre y 0.000 giro 0.000 rad
+OK    1b elfa jugadora: saludo no hunde ni levanta los pies (suela -0.020..-0.020 del alto, tope -0.04..0.06)
+OK    1b elfa jugadora: saludo empieza con la cadera cerca de la del idle (0.024 del alto, tope 0.12)
+OK    1b elfa jugadora: el rol empujar resuelve a un clip (empujar, 1.63 s)
+OK    1b elfa jugadora: empujar dura 1.63 s (esperado 1.63 ±0.05)
+INFO  1b elfa jugadora: empujar suela -0.020..-0.020 · deriva 0.000 · cadera0 (0.007, 0.053) (idle (0.008, 0.018)) · cierre y 0.007 giro 0.060 rad
+OK    1b elfa jugadora: empujar no hunde ni levanta los pies (suela -0.020..-0.020 del alto, tope -0.04..0.06)
+OK    1b elfa jugadora: empujar empieza con la cadera cerca de la del idle (0.036 del alto, tope 0.12)
+OK    1b elfa jugadora: empujar no tiene deriva de raíz (0.0000 del alto, tope 0.02)
+OK    1b elfa jugadora: el bucle de empujar cierra (altura de cadera 0.0067, giro medio 0.060 rad entre el último fotograma y el primero)
+OK    1b elfa jugadora: jugar(abrir_cofre) deja estado «abrir_cofre» (abrir_cofre)
+OK    1b elfa jugadora: jugar(agacharse) deja estado «agacharse» (agacharse)
+OK    1b elfa jugadora: jugar(ofrecer) deja estado «ofrecer» (ofrecer)
+OK    1b elfa jugadora: jugar(saludo) deja estado «saludo» (saludo)
+OK    1b elfa jugadora: jugar(empujar) deja estado «empujar» (empujar)
+OK    1b elfa jugadora: `talk` sigue siendo su clip de siempre (StandTalkingAngry), distinto de ofrecer (ofrecer)
+OK    2 hay al menos 13 roles con clip para recorrer (16)
+OK    2 las 240 transiciones (218 permitidas, 22 prohibidas) hacen lo que dice la tabla
+OK    2 hay transiciones de las dos clases (prohibidas 22, permitidas 218)
+OK    3 ningún estado colgado tras las transiciones (estado real = el pedido)
+OK    2 `motivo_prohibida` de la clase coincide con la tabla de la prueba en los 240 pares
+OK    3 600 secuencias al azar acaban en «idle» y con la máquina en el estado pedido
+OK    3 en las secuencias al azar la máquina rechazó transiciones prohibidas (78)
+OK    3 la velocidad de animación vuelve a 1
+OK    4 un rol sin clip no cambia nada (ni animacion_actual ni el estado)
+OK    4 `validar()` de la elfa no echa en falta ningún clip mínimo
+OK    4 ninguna petición llegó al árbol sin estado
+OK    5 el enemigo reproduce idle, andar, correr, atacar, golpeado y muerto
+OK    5 en el grafo reducido los roles que no existen (apuntar, hablar, nadar, rodar, beber) no cambian nada
+OK    5 un modelo con clips de sobra tampoco los usa si el grafo es reducido (rechazos 2)
+OK    5 el enemigo muerto no se levanta (muerto solo sale a idle)
+OK    5 …salvo con un idle explícito (reaparecer)
+OK    6 lanzar con cast point entra en el estado «lanzar_x_mano»
+OK    6 …que es un recorte del clip, sin bucle
+OK    6 la fracción del clip avanza (0.50 → 0.99)
+OK    6 soltar_lanzar vuelve a idle y a velocidad 1
+OK    6 nadando, lanzar devuelve 0 y no cambia nada
+OK    6 beber es el estado «beber», recortado a 2…6 s del clip
+OK    6 …acelerado para durar lo pedido (×8.0)
+OK    6 al acabar vuelve a idle y emite bebida_terminada
+OK    6 giro_al_andar pasa por el estado «giro» sin cambiar animacion_actual
+OK    6 …y vuelve a andar solo
+OK    6 pose_fija pone un clip en un instante y lo retiene (para laboratorios y pruebas)
+OK    6 …y no avanza
+OK    6 al pedir otro estado el árbol deja de retener
+OK    6 set_velocidad_animacion(0) congela (hitstop)
+OK    6 …y con 1 sigue
+OK    6 un clip «una vez» se queda en su último fotograma
+OK    7 al empezar el libro está en el cinto
+OK    7 abrir lo pone en la mano (en_mano_abierto)
+OK    7 …y al lanzar pasa a en_mano_cerrado sin sacar otro libro
+OK    7 cerrar lo manda volando
+OK    7 cerrar otra vez mientras vuela no lo interrumpe (antes dejaba el libro cosido a la mano)
+OK    7 al acabar el vuelo está en el cinto
+OK    7 abrir mientras vuela remata el vuelo y saca otro libro
+OK    7 libro_asentar() termina lo que haya en marcha
+OK    7 1 000 secuencias al azar: el libro está SIEMPRE en un estado válido, y al cerrar vuelve al cinto a la vista
+      estados al asentar: { "en_mano_abierto": 438, "cinto": 504, "en_mano_cerrado": 58 }
+OK    7 las secuencias pasaron por varios estados distintos (["en_mano_abierto", "cinto", "en_mano_cerrado"])
+OK    7 el historial del árbol se mantiene acotado (16)
+FALLOS: 0
+exit 0

@@ -1,0 +1,343 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+OK    0 la escena PruebaBosque.tscn carga  
+WARNING: Pj3D[ranger_human]: falta el clip 'walk' de un npc (busca: walking, walk). Clips del GLB: Idle, Stand_Talking
+   at: push_warning (core/variant/variant_utility.cpp:1033)
+   GDScript backtrace (most recent call first):
+       [0] cargar (res://jugador/pj_3d.gd:424)
+       [1] _personaje (res://presentacion/prueba_test2.gd:6380)
+       [2] _npc (res://presentacion/prueba_test2.gd:6388)
+       [3] _colocar_letras (res://presentacion/prueba_test2.gd:5460)
+       [4] _ready (res://presentacion/prueba_test2.gd:1564)
+       [5] cargar (res://herramientas/escenario_base.gd:98)
+       [6] _escenario (res://herramientas/prueba_cast_points.gd:21)
+       [7] _initialize (res://herramientas/escenario_base.gd:53)
+Adornos de claro: 47 (9 setas, 38 piedrecitas) + 7 de borde de corro
+[aviso maqueta] sin pieza musgo_suelo
+[aviso maqueta] sin pieza margarita_amarilla_suelo
+[aviso maqueta] sin pieza seta_amarilla_alta
+[aviso maqueta] sin pieza margarita_blanca_suelo
+[aviso maqueta] sin pieza flor_heliconia
+[aviso maqueta] sin pieza seta_pradera
+[aviso maqueta] sin pieza seta_amarilla_fina
+Diario de la prueba: C:/Users/paranda/AppData/Roaming/Godot/app_userdata/Magic_Symbols/playtest_logs/run_2026-12-09T13-26-26.jsonl
+OK    0 la escena monta el Lanzador3D, el jugador y la simulación de agua  tras 0 fotogramas
+OK    0 el jugador puede lanzar (velo de precalentado levantado)  2115 ms de pared
+OK    0 la jugadora tiene modelo con AnimationPlayer  
+OK    A hay seis variaciones en el orden del lab, más la del haz (19/11)  
+OK    A cada posición (x_mano, alto, abajo) tiene al menos dos  
+OK    A el nombre derivado elige la variación (x_mano → x_mano, alto → alto_cielo, abajo → abajo_golpe)  
+OK    A un nombre desconocido no tiene variación (sin cast point: se lanza como siempre)  
+OK    A x_mano: la anticipación suma 1, el recorte es válido y el instante está dentro  { "posicion": "x_mano", "clip": "cast_proyectil", "inicio": 0.4, "fin": 0.85, "instante": 0.62, "origen": "mano_libre", "sostener": 0.05, "t_disparo": 0.25, "anticipacion": [0.3, 0.35, 0.35], "mano_libro": "derecha", "velocidad": 1.6, "clip_una_mano": "cast_mano_frente", "desplazamiento": (0.0, 0.0, 0.0), "id": "x_mano" }
+OK    A x_mano: tiene clip a una mano coherente con su origen  cast_mano_frente ← mano_libre
+OK    A x_empuje: la anticipación suma 1, el recorte es válido y el instante está dentro  { "posicion": "x_mano", "clip": "cast_empuje", "inicio": 0.25, "fin": 0.65, "instante": 0.52, "origen": "mano_libre", "sostener": 0.05, "t_disparo": 0.25, "anticipacion": [0.25, 0.35, 0.4], "mano_libro": "izquierda", "velocidad": 1.6, "clip_una_mano": "cast_mano_frente", "id": "x_empuje", "desplazamiento": (0.0, 0.0, 0.0) }
+OK    A x_empuje: tiene clip a una mano coherente con su origen  cast_mano_frente ← mano_libre
+OK    A alto_cielo: la anticipación suma 1, el recorte es válido y el instante está dentro  { "posicion": "alto", "clip": "cast_columna", "inicio": 0.3, "fin": 0.85, "instante": 0.69, "origen": "manos_alto", "sostener": 0.05, "t_disparo": 0.3, "anticipacion": [0.25, 0.35, 0.4], "mano_libro": "izquierda", "velocidad": 1.6, "clip_una_mano": "cast_mano_alto", "id": "alto_cielo", "desplazamiento": (0.0, 0.0, 0.0) }
+OK    A alto_cielo: tiene clip a una mano coherente con su origen  cast_mano_alto ← manos_alto
+OK    A alto_alza: la anticipación suma 1, el recorte es válido y el instante está dentro  { "posicion": "alto", "clip": "cast_proyectil", "inicio": 0.1, "fin": 0.45, "instante": 0.74, "origen": "manos_alto", "sostener": 0.05, "t_disparo": 0.3, "anticipacion": [0.25, 0.35, 0.4], "mano_libro": "derecha", "velocidad": 1.6, "clip_una_mano": "cast_mano_alto", "id": "alto_alza", "desplazamiento": (0.0, 0.0, 0.0) }
+OK    A alto_alza: tiene clip a una mano coherente con su origen  cast_mano_alto ← manos_alto
+OK    A abajo_golpe: la anticipación suma 1, el recorte es válido y el instante está dentro  { "posicion": "abajo", "clip": "cast_corro", "inicio": 0.35, "fin": 0.8, "instante": 0.62, "origen": "suelo_delante", "sostener": 0.05, "t_disparo": 0.35, "anticipacion": [0.25, 0.35, 0.4], "mano_libro": "izquierda", "velocidad": 1.6, "clip_una_mano": "cast_mano_suelo", "id": "abajo_golpe", "desplazamiento": (0.0, 0.0, 0.0) }
+OK    A abajo_golpe: tiene clip a una mano coherente con su origen  cast_mano_suelo ← suelo_delante
+OK    A abajo_deja: la anticipación suma 1, el recorte es válido y el instante está dentro  { "posicion": "abajo", "clip": "pick_up", "inicio": 0.45, "fin": 0.8, "instante": 0.6, "origen": "suelo_delante", "sostener": 0.05, "t_disparo": 0.35, "anticipacion": [0.25, 0.35, 0.4], "mano_libro": "izquierda", "velocidad": 2.5, "clip_una_mano": "cast_mano_suelo", "id": "abajo_deja", "desplazamiento": (0.0, 0.0, 0.0) }
+OK    A abajo_deja: tiene clip a una mano coherente con su origen  cast_mano_suelo ← suelo_delante
+OK    A el reparto raro se normaliza  
+OK    A el elemento escala el tiempo (rayo ×0,6, tierra ×1,3, fuego ×1)  
+OK    A x_mano: el libro en la derecha (MageSoellCast003 lanza con la izquierda); alto_cielo en la izquierda  
+OK    A por defecto la fuente es la original y el modificador está activo  
+OK    A guardar y cargar (a_diccionario / desde_diccionario) devuelve lo guardado  
+OK    A la tabla para volcar al código nombra las seis  
+OK    B el GLB trae el clip del rol cast_proyectil  «MageSoellCast003»
+OK    B el GLB trae el clip del rol cast_empuje  «MageSoellCast001»
+OK    B el GLB trae el clip del rol cast_columna  «ChargedSpellCast002»
+OK    B el GLB trae el clip del rol cast_corro  «ChargedGroundSlam»
+OK    B el GLB trae el clip del rol pick_up  «CollectObject»
+OK    B el GLB trae el clip del rol cast_mano_frente  «CastOneHandFront»
+OK    B el GLB trae el clip del rol cast_mano_alto  «CastOneHandUp»
+OK    B el GLB trae el clip del rol cast_mano_suelo  «CastOneHandGround»
+OK    B los SINONIMOS pedidos resuelven a CastOneHandFront / Up / Ground  
+OK    B x_mano: sus dos clips (original y a una mano) existen  
+OK    B x_empuje: sus dos clips (original y a una mano) existen  
+OK    B alto_cielo: sus dos clips (original y a una mano) existen  
+OK    B alto_alza: sus dos clips (original y a una mano) existen  
+OK    B abajo_golpe: sus dos clips (original y a una mano) existen  
+OK    B abajo_deja: sus dos clips (original y a una mano) existen  
+OK    C lanzar(id) devuelve lo que dura el recorte a su velocidad (0.54 s)  0.545
+OK    C hay un lanzamiento por cast point en curso y es x_mano  
+OK    C fraccion_clip() arranca cerca de 0  0.083
+OK    C el libro está en la mano DERECHA (no vuelve al cinto)  
+OK    C fraccion_clip() solo crece  
+OK    C llega al instante en lo previsto (± 1 fotograma)  real 0.233 · previsto 0.250
+OK    C al llegar a `fin` el clip se queda ahí (fracción 1)  1.000
+OK    C el libro SIGUE en la mano al acabar el clip  
+OK    C al acabar (soltar_lanzar) el libro vuelve al cinto y el lanzamiento termina  
+OK    C la velocidad de la animación se restaura  
+OK    C con sostener 0,5 el lanzamiento dura 0,5 s más (9/12: la tabla trae 0,05)  0.995 vs 0.545
+OK    C sostener congela el clip en el instante (no avanza en 0,2 s)  0.661 → 0.661
+OK    C pasado el sostener el clip sigue  1.000
+OK    D x_empuje: con el modificador el libro apenas se mueve respecto al torso (< 0,03 u o ≤ 13 % de lo que se movería)  sin 0.085 · con 0.006 u
+OK    D alto_cielo: con el modificador el libro apenas se mueve respecto al torso (< 0,03 u o ≤ 13 % de lo que se movería)  sin 0.667 · con 0.049 u
+OK    D sin el modificador el libro se mueve de verdad en alguna variación (> 3× más y > 0,1 u)  x_empuje: sin 0.085 · con 0.006  alto_cielo: sin 0.667 · con 0.049  
+OK    D el modificador existe, está preparado y cuelga del esqueleto  
+OK    D el brazo izquierdo queda en la pose del libro (hacia el lado izquierdo del torso, x > 0)  0.185
+OK    D el derecho queda en el ESPEJO del izquierdo (|x| igual, signo contrario: error < 0,03 u)  izq 0.185 · der -0.188
+OK    E x_mano: la receta de prueba se deriva como «x_mano»  x_mano
+OK    E x_mano: arranca el clip de su cast point  
+OK    E x_mano: origen_conjuro() dice «mano_libre» y da un destino en el suelo  { "origen": "mano_libre", "destino": (21.85, 1.035, 56.35) }
+OK    E x_mano: la mano del libro es derecha  derecha
+OK    E x_mano: las fases salen en orden (runa, voluta, forma, disparo)  ["runa", "voluta", "forma", "disparo"]
+OK    E x_mano: el disparo sale en el instante del clip (previsto 0.250 s, ± 1 fotograma)  real 0.267
+OK    E x_mano: desfase instante ↔ fotograma ≤ 1 fotograma  { "id": "x_mano", "origen": "mano_libre", "instante": 0.62, "fraccion": 0.661, "desfase_s": 0.0167, "desfase_fotogramas": 0.5, "dist_mano": 0.0 }
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'sfase'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'sfase'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+FALLO E x_mano: PlayLog anota `castpoint`  
+OK    E x_mano: el hechizo salió (casillas)  2
+OK    E x_mano: con el origen en la mano libre, distancia mano–origen ≤ 0,15 u  0.000 u
+OK    E x_mano: «forma» sale en el cast point (la posición de conjuro_fase es la del punto, ± 0,6 u)  (15.14186, 1.597497, 56.2593)
+OK    E x_empuje: la receta de prueba se deriva como «x_mano»  x_mano
+OK    E x_empuje: arranca el clip de su cast point  
+OK    E x_empuje: origen_conjuro() dice «mano_libre» y da un destino en el suelo  { "origen": "mano_libre", "destino": (21.46467, 1.035, 56.35) }
+OK    E x_empuje: la mano del libro es izquierda  izquierda
+OK    E x_empuje: las fases salen en orden (runa, voluta, forma, disparo)  ["runa", "voluta", "forma", "disparo"]
+OK    E x_empuje: el disparo sale en el instante del clip (previsto 0.250 s, ± 1 fotograma)  real 0.267
+OK    E x_empuje: desfase instante ↔ fotograma ≤ 1 fotograma  { "id": "x_empuje", "origen": "mano_libre", "instante": 0.52, "fraccion": 0.555, "desfase_s": 0.0167, "desfase_fotogramas": 0.5, "dist_mano": 0.0 }
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+ERROR: Parse JSON failed. Error at line 0: Unexpected character
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+FALLO E x_empuje: PlayLog anota `castpoint`  
+OK    E x_empuje: el hechizo salió (casillas)  2
+OK    E x_empuje: con el origen en la mano libre, distancia mano–origen ≤ 0,15 u  0.000 u
+OK    E x_empuje: «forma» sale en el cast point (la posición de conjuro_fase es la del punto, ± 0,6 u)  (14.96476, 1.616468, 56.40648)
+OK    E alto_cielo: la receta de prueba se deriva como «alto»  alto
+OK    E alto_cielo: arranca el clip de su cast point  
+OK    E alto_cielo: origen_conjuro() dice «manos_alto» y da un destino en el suelo  { "origen": "manos_alto", "destino": (16.47934, 1.035, 56.35) }
+OK    E alto_cielo: la mano del libro es izquierda  izquierda
+OK    E alto_cielo: las fases salen en orden (runa, voluta, forma, disparo)  ["runa", "voluta", "forma", "disparo"]
+OK    E alto_cielo: el disparo sale en el instante del clip (previsto 0.300 s, ± 1 fotograma)  real 0.300
+OK    E alto_cielo: desfase instante ↔ fotograma ≤ 1 fotograma  { "id": "alto_cielo", "origen": "manos_alto", "instante": 0.69, "fraccion": 0.69, "desfase_s": 0.0, "desfase_fotogramas": 0.0, "dist_mano": 0.245 }
+ERROR: Parse JSON failed. Error at line 0: Expected 'EOF'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+ERROR: Parse JSON failed. Error at line 0: Expected 'EOF'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+FALLO E alto_cielo: PlayLog anota `castpoint`  
+OK    E alto_cielo: el hechizo salió (casillas)  1
+OK    E alto_cielo: «forma» sale en el cast point (la posición de conjuro_fase es la del punto, ± 0,6 u)  (14.17934, 2.035, 56.35)
+OK    E alto_cielo: el punto «manos_alto» está sobre la cabeza (más alto que el pecho)  2.04
+OK    E alto_alza: la receta de prueba se deriva como «alto»  alto
+OK    E alto_alza: arranca el clip de su cast point  
+OK    E alto_alza: origen_conjuro() dice «manos_alto» y da un destino en el suelo  { "origen": "manos_alto", "destino": (16.32254, 1.035, 56.35) }
+OK    E alto_alza: la mano del libro es derecha  derecha
+OK    E alto_alza: las fases salen en orden (runa, voluta, forma, disparo)  ["runa", "voluta", "forma", "disparo"]
+OK    E alto_alza: el disparo sale en el instante del clip (previsto 0.300 s, ± 1 fotograma)  real 0.300
+OK    E alto_alza: desfase instante ↔ fotograma ≤ 1 fotograma  { "id": "alto_alza", "origen": "manos_alto", "instante": 0.74, "fraccion": 0.74, "desfase_s": 0.0, "desfase_fotogramas": 0.0, "dist_mano": 0.454 }
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'mento'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 'mento'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+FALLO E alto_alza: PlayLog anota `castpoint`  
+OK    E alto_alza: el hechizo salió (casillas)  1
+OK    E alto_alza: «forma» sale en el cast point (la posición de conjuro_fase es la del punto, ± 0,6 u)  (14.02254, 2.035, 56.35)
+OK    E alto_alza: el punto «manos_alto» está sobre la cabeza (más alto que el pecho)  2.04
+OK    E abajo_golpe: la receta de prueba se deriva como «abajo»  abajo
+OK    E abajo_golpe: arranca el clip de su cast point  
+OK    E abajo_golpe: origen_conjuro() dice «suelo_delante» y da un destino en el suelo  { "origen": "suelo_delante", "destino": (16.16575, 1.035, 56.35) }
+OK    E abajo_golpe: la mano del libro es izquierda  izquierda
+OK    E abajo_golpe: las fases salen en orden (runa, voluta, forma, disparo)  ["runa", "voluta", "forma", "disparo"]
+OK    E abajo_golpe: el disparo sale en el instante del clip (previsto 0.350 s, ± 1 fotograma)  real 0.367
+OK    E abajo_golpe: desfase instante ↔ fotograma ≤ 1 fotograma  { "id": "abajo_golpe", "origen": "suelo_delante", "instante": 0.62, "fraccion": 0.65, "desfase_s": 0.0167, "desfase_fotogramas": 0.5, "dist_mano": 2.2 }
+ERROR: Parse JSON failed. Error at line 0: Expected value, got '':''
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+ERROR: Parse JSON failed. Error at line 0: Expected value, got '':''
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+FALLO E abajo_golpe: PlayLog anota `castpoint`  
+OK    E abajo_golpe: el hechizo salió (casillas)  1
+OK    E abajo_golpe: «forma» sale en el cast point (la posición de conjuro_fase es la del punto, ± 0,6 u)  (16.16575, 1.035, 56.35)
+OK    E abajo_golpe: el punto «suelo_delante» está a los pies, una casilla hacia delante  (16.16575, 1.035, 56.35)
+OK    E abajo_deja: la receta de prueba se deriva como «abajo»  abajo
+OK    E abajo_deja: arranca el clip de su cast point  
+OK    E abajo_deja: origen_conjuro() dice «suelo_delante» y da un destino en el suelo  { "origen": "suelo_delante", "destino": (16.00895, 1.035, 56.35) }
+OK    E abajo_deja: la mano del libro es izquierda  izquierda
+OK    E abajo_deja: las fases salen en orden (runa, voluta, forma, disparo)  ["runa", "voluta", "forma", "disparo"]
+OK    E abajo_deja: el disparo sale en el instante del clip (previsto 0.350 s, ± 1 fotograma)  real 0.367
+OK    E abajo_deja: desfase instante ↔ fotograma ≤ 1 fotograma  { "id": "abajo_deja", "origen": "suelo_delante", "instante": 0.6, "fraccion": 0.629, "desfase_s": 0.0167, "desfase_fotogramas": 0.5, "dist_mano": 2.436 }
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 's'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+ERROR: Parse JSON failed. Error at line 0: Expected 'true', 'false', or 'null', got 's'
+   at: parse_string (core/io/json.cpp:629)
+   GDScript backtrace (most recent call first):
+       [0] eventos (res://herramientas/escenario_base.gd:280)
+       [1] _lanzar_variacion (res://herramientas/prueba_cast_points.gd:458)
+       [2] avanzar (res://herramientas/escenario_base.gd:119)
+FALLO E abajo_deja: PlayLog anota `castpoint`  
+OK    E abajo_deja: el hechizo salió (casillas)  1
+OK    E abajo_deja: «forma» sale en el cast point (la posición de conjuro_fase es la del punto, ± 0,6 u)  (16.00895, 1.035, 56.35)
+OK    E abajo_deja: el punto «suelo_delante» está a los pies, una casilla hacia delante  (16.00895, 1.035, 56.35)
+OK    E2 el proyectil nace en la mano (≤ 0,15 u) y no a la altura fija de 0,9 u  nace en (13.52579, 1.559184, 56.47049), mano en (13.52579, 1.559184, 56.47049) (altura sobre los pies 0.52 u)
+OK    E2b sin gravedad, la flecha de tierra sale de la mano como las demás (altura de la mano, no la fija)  gravedad 0.00 · desplaza (-0.044774, 0.0, 0.120487) · altura 0.228 m (antes 0.391)
+OK    F sin cast point no hay punto activo (clip de siempre)  
+OK    F el disparo sale por reloj (RETARDO_CONJURO fuego ≈ 0,45 s, ± 3 fotogramas)  0.300 s (tres temporizadores: hasta 3 fotogramas de redondeo)
+OK    F con las fases de siempre: runa, voluta, forma, disparo  ["runa", "voluta", "forma", "disparo"]
+OK    HAZ la receta de prueba de x_mano (ᛁ sola) es un haz  
+OK    HAZ un haz usa su propio cast point (x_haz: el clip a una mano al frente)  x_haz · CastOneHandFront
+OK    HAZ el gesto se va a sostener lo que dura el haz (0.90 s)  0.9
+OK    HAZ a mitad del haz el gesto sigue congelado en el instante (mano extendida)  0.43333333333333
+OK    HAZ al acabar el haz el gesto se suelta  
+OK    G con la fuente «una mano» se usa CastOneHandFront  CastOneHandFront
+OK    G el libro va a la izquierda (la derecha lanza) y el modificador del brazo sigue puesto (pose a mano de jugadora_intermedia)  
+OK    G el disparo también sale en el instante (≤ 1 fotograma)  { "id": "x_mano", "origen": "mano_libre", "instante": 0.62, "fraccion": 0.661, "desfase_s": 0.0167, "desfase_fotogramas": 0.5, "dist_mano": 0.0 }
+OK    I CastPoints.de(nombre, elemento) da la variación y el origen (la forma que esperaba el Pipeline)  
+OK    I x_mano con el original + modificador: el libro está sobre la palma (normal a menos de 50° de la vertical; antes ≥ 100°)  22°
+OK    I x_empuje con el original + modificador: el libro está sobre la palma (normal a menos de 50° de la vertical; antes ≥ 100°)  31°
+OK    I alto_cielo con el original + modificador: el libro está sobre la palma (normal a menos de 50° de la vertical; antes ≥ 100°)  25°
+OK    I x_mano con el clip a una mano: el libro está sobre la palma (normal a menos de 50° de la vertical; antes ≥ 100°)  26°
+OK    I x_empuje con el clip a una mano: el libro está sobre la palma (normal a menos de 50° de la vertical; antes ≥ 100°)  25°
+OK    I alto_cielo con el clip a una mano: el libro está sobre la palma (normal a menos de 50° de la vertical; antes ≥ 100°)  24°
+Elemento (paleta): fuego
+Sello 'flecha' hacia (0.0, -1.0)  ->  ["flecha"]
+OK    H al apuntar el libro está en la mano  
+OK    H al SOLTAR para lanzar el libro NO vuelve al cinto (sigue en la mano)  libro grimorio:<Node3D#848977467860>
+OK    H el hechizo salió con el libro aún en la mano  
+OK    H al acabar el lanzamiento el libro vuelve al cinto  cast false libro <null>
+Elemento (paleta): fuego
+Sello 'flecha' hacia (0.0, -1.0)  ->  ["flecha"]
+OK    H cancelar el apuntado guarda el libro (como siempre)  
+OK    H rayo ×0,6 y tierra ×1,3 del tiempo del fuego  fuego 0.250 · rayo 0.150 · tierra 0.325
+OK    I x_mano con EMPUJE_BLENDER: clip cast_empuje_blender, libro en la izquierda, instante f8 (0,40)  { "posicion": "x_mano", "clip": "cast_empuje_blender", "inicio": 0.0, "fin": 1.0, "instante": 0.4, "origen": "mano_libre", "sostener": 0.05, "t_disparo": 0.25, "anticipacion": [0.3, 0.35, 0.35], "mano_libro": "izquierda", "velocidad": 1.4, "clip_una_mano": "cast_mano_frente", "desplazamiento": (0.0, 0.0, 0.0), "sin_brazo": true, "id": "x_mano" }
+OK    I el GLB trae el clip Blender_Empuje (21 fotogramas)  Blender_Empuje
+OK    I el resto de variaciones no cambia (x_empuje sigue con cast_empuje)  
+OK    I con EMPUJE_BLENDER = false vuelve MageSoellCast003 con el libro en la derecha  
+FALLOS: 6
+ERROR: Pages in use exist at exit in PagedAllocator: N20RasterizerSceneDummy21GeometryInstanceDummyE
+   at: ~PagedAllocator (./core/templates/paged_allocator.h:170)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storageERROR: 11 RID allocations of type 'N13RendererDummy15MaterialStorage13DummyMaterialE' were leaked at exit.
+ERROR: 3 RID allocations of type 'N13RendererDummy15MaterialStorage11DummyShaderE' were leaked at exit.
+ERROR: 75 RID allocations of type 'N13RendererDummy9DummyMeshE' were leaked at exit.
+ERROR: 16 RID allocations of type 'PN13RendererDummy14TextureStorage12DummyTextureE' were leaked at exit.
+ERROR: 38 RID allocations of type 'N17RendererSceneCull8InstanceE' were leaked at exit.
+/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: Leaked instance dependency: Bug - did not call instance_notify_deleted when freeing.
+   at: ~Dependency (servers/rendering/storage/utilities.cpp:56)
+WARNING: 171 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 98 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit 1

@@ -1,0 +1,242 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+  ok  conectar devuelve el nodo
+  ok  conectar monta también TintaConjuro3D (9/12)
+  ok  sin señal conjuro_fase no conecta
+  ok  fuego: nace la voluta
+  ok  fuego: sale del libro
+  ok  fuego: llega a la mano (0.000)
+  ok  fuego: hay forma en la mano
+  ok  fuego: tras el disparo no queda forma
+  ok  agua: nace la voluta
+  ok  agua: sale del libro
+  ok  agua: llega a la mano (0.000)
+  ok  agua: hay forma en la mano
+  ok  agua: tras el disparo no queda forma
+  ok  viento: nace la voluta
+  ok  viento: sale del libro
+  ok  viento: llega a la mano (0.000)
+  ok  viento: hay forma en la mano
+  ok  viento: tras el disparo no queda forma
+  ok  rayo: nace la voluta
+  ok  rayo: sale del libro
+  ok  rayo: llega a la mano (0.000)
+  ok  rayo: hay forma en la mano
+  ok  rayo: tras el disparo no queda forma
+  ok  hielo: nace la voluta
+  ok  hielo: sale del libro
+  ok  hielo: llega a la mano (0.000)
+  ok  hielo: hay forma en la mano
+  ok  hielo: tras el disparo no queda forma
+  ok  tierra: nace la voluta
+  ok  tierra: sale del libro
+  ok  tierra: llega a la mano (0.000)
+  ok  tierra: hay forma en la mano
+  ok  tierra: tras el disparo no queda forma
+  ok  tiempo: nace la voluta
+  ok  tiempo: sale del libro
+  ok  tiempo: llega a la mano (0.000)
+  ok  tiempo: hay forma en la mano
+  ok  tiempo: tras el disparo no queda forma
+  ok  inventado: nace la voluta
+  ok  inventado: sale del libro
+  ok  inventado: llega a la mano (0.000)
+  ok  inventado: hay forma en la mano
+  ok  inventado: tras el disparo no queda forma
+  ok  al cabo de un segundo no queda ningún nodo (0)
+-- orígenes de cast point
+  ok  mano_libre/fuego: hay forma
+  ok  mano_libre/fuego: nace en el cast point
+  ok  mano_libre/fuego: origen dibujado = mano_libre
+  ok  mano_libre/fuego: orbe con chispas que convergen
+  ok  mano_libre/fuego: la forma dura hasta el disparo
+  ok  mano_libre/fuego: tras el disparo no hay forma pendiente
+  ok  mano_libre/fuego: destello y onda en el cast point
+  ok  mano_libre/fuego: a los 0,6 s no queda ningún nodo (0)
+  ok  mano_libre/agua: hay forma
+  ok  mano_libre/agua: nace en el cast point
+  ok  mano_libre/agua: origen dibujado = mano_libre
+  ok  mano_libre/agua: orbe con chispas que convergen
+  ok  mano_libre/agua: la forma dura hasta el disparo
+  ok  mano_libre/agua: tras el disparo no hay forma pendiente
+  ok  mano_libre/agua: destello y onda en el cast point
+  ok  mano_libre/agua: a los 0,6 s no queda ningún nodo (0)
+  ok  mano_libre/viento: hay forma
+  ok  mano_libre/viento: nace en el cast point
+  ok  mano_libre/viento: origen dibujado = mano_libre
+  ok  mano_libre/viento: orbe con chispas que convergen
+  ok  mano_libre/viento: la forma dura hasta el disparo
+  ok  mano_libre/viento: tras el disparo no hay forma pendiente
+  ok  mano_libre/viento: destello y onda en el cast point
+  ok  mano_libre/viento: a los 0,6 s no queda ningún nodo (0)
+  ok  mano_libre/rayo: hay forma
+  ok  mano_libre/rayo: nace en el cast point
+  ok  mano_libre/rayo: origen dibujado = mano_libre
+  ok  mano_libre/rayo: orbe con chispas que convergen
+  ok  mano_libre/rayo: la forma dura hasta el disparo
+  ok  mano_libre/rayo: tras el disparo no hay forma pendiente
+  ok  mano_libre/rayo: destello y onda en el cast point
+  ok  mano_libre/rayo: a los 0,6 s no queda ningún nodo (0)
+  ok  mano_libre/hielo: hay forma
+  ok  mano_libre/hielo: nace en el cast point
+  ok  mano_libre/hielo: origen dibujado = mano_libre
+  ok  mano_libre/hielo: orbe con chispas que convergen
+  ok  mano_libre/hielo: la forma dura hasta el disparo
+  ok  mano_libre/hielo: tras el disparo no hay forma pendiente
+  ok  mano_libre/hielo: destello y onda en el cast point
+  ok  mano_libre/hielo: a los 0,6 s no queda ningún nodo (0)
+  ok  mano_libre/tierra: hay forma
+  ok  mano_libre/tierra: nace en el cast point
+  ok  mano_libre/tierra: origen dibujado = mano_libre
+  ok  mano_libre/tierra: orbe con chispas que convergen
+  ok  mano_libre/tierra: la forma dura hasta el disparo
+  ok  mano_libre/tierra: tras el disparo no hay forma pendiente
+  ok  mano_libre/tierra: destello y onda en el cast point
+  ok  mano_libre/tierra: a los 0,6 s no queda ningún nodo (0)
+  ok  mano_libre/tiempo: hay forma
+  ok  mano_libre/tiempo: nace en el cast point
+  ok  mano_libre/tiempo: origen dibujado = mano_libre
+  ok  mano_libre/tiempo: orbe con chispas que convergen
+  ok  mano_libre/tiempo: la forma dura hasta el disparo
+  ok  mano_libre/tiempo: tras el disparo no hay forma pendiente
+  ok  mano_libre/tiempo: destello y onda en el cast point
+  ok  mano_libre/tiempo: a los 0,6 s no queda ningún nodo (0)
+  ok  manos_alto/fuego: hay forma
+  ok  manos_alto/fuego: nace en el cast point
+  ok  manos_alto/fuego: origen dibujado = manos_alto
+  ok  manos_alto/fuego: columna de luz sobre las manos
+  ok  manos_alto/fuego: círculo en el suelo delante, en el destino
+  ok  manos_alto/fuego: la forma dura hasta el disparo
+  ok  manos_alto/fuego: tras el disparo no hay forma pendiente
+  ok  manos_alto/fuego: destello y onda en el cast point
+  ok  manos_alto/fuego: a los 0,6 s no queda ningún nodo (0)
+  ok  manos_alto/agua: hay forma
+  ok  manos_alto/agua: nace en el cast point
+  ok  manos_alto/agua: origen dibujado = manos_alto
+  ok  manos_alto/agua: columna de luz sobre las manos
+  ok  manos_alto/agua: círculo en el suelo delante, en el destino
+  ok  manos_alto/agua: la forma dura hasta el disparo
+  ok  manos_alto/agua: tras el disparo no hay forma pendiente
+  ok  manos_alto/agua: destello y onda en el cast point
+  ok  manos_alto/agua: a los 0,6 s no queda ningún nodo (0)
+  ok  manos_alto/viento: hay forma
+  ok  manos_alto/viento: nace en el cast point
+  ok  manos_alto/viento: origen dibujado = manos_alto
+  ok  manos_alto/viento: columna de luz sobre las manos
+  ok  manos_alto/viento: círculo en el suelo delante, en el destino
+  ok  manos_alto/viento: la forma dura hasta el disparo
+  ok  manos_alto/viento: tras el disparo no hay forma pendiente
+  ok  manos_alto/viento: destello y onda en el cast point
+  ok  manos_alto/viento: a los 0,6 s no queda ningún nodo (0)
+  ok  manos_alto/rayo: hay forma
+  ok  manos_alto/rayo: nace en el cast point
+  ok  manos_alto/rayo: origen dibujado = manos_alto
+  ok  manos_alto/rayo: columna de luz sobre las manos
+  ok  manos_alto/rayo: círculo en el suelo delante, en el destino
+  ok  manos_alto/rayo: la forma dura hasta el disparo
+  ok  manos_alto/rayo: tras el disparo no hay forma pendiente
+  ok  manos_alto/rayo: destello y onda en el cast point
+  ok  manos_alto/rayo: a los 0,6 s no queda ningún nodo (0)
+  ok  manos_alto/hielo: hay forma
+  ok  manos_alto/hielo: nace en el cast point
+  ok  manos_alto/hielo: origen dibujado = manos_alto
+  ok  manos_alto/hielo: columna de luz sobre las manos
+  ok  manos_alto/hielo: círculo en el suelo delante, en el destino
+  ok  manos_alto/hielo: la forma dura hasta el disparo
+  ok  manos_alto/hielo: tras el disparo no hay forma pendiente
+  ok  manos_alto/hielo: destello y onda en el cast point
+  ok  manos_alto/hielo: a los 0,6 s no queda ningún nodo (0)
+  ok  manos_alto/tierra: hay forma
+  ok  manos_alto/tierra: nace en el cast point
+  ok  manos_alto/tierra: origen dibujado = manos_alto
+  ok  manos_alto/tierra: columna de luz sobre las manos
+  ok  manos_alto/tierra: círculo en el suelo delante, en el destino
+  ok  manos_alto/tierra: la forma dura hasta el disparo
+  ok  manos_alto/tierra: tras el disparo no hay forma pendiente
+  ok  manos_alto/tierra: destello y onda en el cast point
+  ok  manos_alto/tierra: a los 0,6 s no queda ningún nodo (0)
+  ok  manos_alto/tiempo: hay forma
+  ok  manos_alto/tiempo: nace en el cast point
+  ok  manos_alto/tiempo: origen dibujado = manos_alto
+  ok  manos_alto/tiempo: columna de luz sobre las manos
+  ok  manos_alto/tiempo: círculo en el suelo delante, en el destino
+  ok  manos_alto/tiempo: la forma dura hasta el disparo
+  ok  manos_alto/tiempo: tras el disparo no hay forma pendiente
+  ok  manos_alto/tiempo: destello y onda en el cast point
+  ok  manos_alto/tiempo: a los 0,6 s no queda ningún nodo (0)
+  ok  suelo_delante/fuego: hay forma
+  ok  suelo_delante/fuego: nace en el cast point
+  ok  suelo_delante/fuego: origen dibujado = suelo_delante
+  ok  suelo_delante/fuego: círculo rúnico en el suelo del cast point
+  ok  suelo_delante/fuego: la forma dura hasta el disparo
+  ok  suelo_delante/fuego: tras el disparo no hay forma pendiente
+  ok  suelo_delante/fuego: destello y onda en el cast point
+  ok  suelo_delante/fuego: a los 0,6 s no queda ningún nodo (0)
+  ok  suelo_delante/agua: hay forma
+  ok  suelo_delante/agua: nace en el cast point
+  ok  suelo_delante/agua: origen dibujado = suelo_delante
+  ok  suelo_delante/agua: círculo rúnico en el suelo del cast point
+  ok  suelo_delante/agua: la forma dura hasta el disparo
+  ok  suelo_delante/agua: tras el disparo no hay forma pendiente
+  ok  suelo_delante/agua: destello y onda en el cast point
+  ok  suelo_delante/agua: a los 0,6 s no queda ningún nodo (0)
+  ok  suelo_delante/viento: hay forma
+  ok  suelo_delante/viento: nace en el cast point
+  ok  suelo_delante/viento: origen dibujado = suelo_delante
+  ok  suelo_delante/viento: círculo rúnico en el suelo del cast point
+  ok  suelo_delante/viento: la forma dura hasta el disparo
+  ok  suelo_delante/viento: tras el disparo no hay forma pendiente
+  ok  suelo_delante/viento: destello y onda en el cast point
+  ok  suelo_delante/viento: a los 0,6 s no queda ningún nodo (0)
+  ok  suelo_delante/rayo: hay forma
+  ok  suelo_delante/rayo: nace en el cast point
+  ok  suelo_delante/rayo: origen dibujado = suelo_delante
+  ok  suelo_delante/rayo: círculo rúnico en el suelo del cast point
+  ok  suelo_delante/rayo: la forma dura hasta el disparo
+  ok  suelo_delante/rayo: tras el disparo no hay forma pendiente
+  ok  suelo_delante/rayo: destello y onda en el cast point
+  ok  suelo_delante/rayo: a los 0,6 s no queda ningún nodo (0)
+  ok  suelo_delante/hielo: hay forma
+  ok  suelo_delante/hielo: nace en el cast point
+  ok  suelo_delante/hielo: origen dibujado = suelo_delante
+  ok  suelo_delante/hielo: círculo rúnico en el suelo del cast point
+  ok  suelo_delante/hielo: la forma dura hasta el disparo
+  ok  suelo_delante/hielo: tras el disparo no hay forma pendiente
+  ok  suelo_delante/hielo: destello y onda en el cast point
+  ok  suelo_delante/hielo: a los 0,6 s no queda ningún nodo (0)
+  ok  suelo_delante/tierra: hay forma
+  ok  suelo_delante/tierra: nace en el cast point
+  ok  suelo_delante/tierra: origen dibujado = suelo_delante
+  ok  suelo_delante/tierra: círculo rúnico en el suelo del cast point
+  ok  suelo_delante/tierra: la forma dura hasta el disparo
+  ok  suelo_delante/tierra: tras el disparo no hay forma pendiente
+  ok  suelo_delante/tierra: destello y onda en el cast point
+  ok  suelo_delante/tierra: a los 0,6 s no queda ningún nodo (0)
+  ok  suelo_delante/tiempo: hay forma
+  ok  suelo_delante/tiempo: nace en el cast point
+  ok  suelo_delante/tiempo: origen dibujado = suelo_delante
+  ok  suelo_delante/tiempo: círculo rúnico en el suelo del cast point
+  ok  suelo_delante/tiempo: la forma dura hasta el disparo
+  ok  suelo_delante/tiempo: tras el disparo no hay forma pendiente
+  ok  suelo_delante/tiempo: destello y onda en el cast point
+  ok  suelo_delante/tiempo: a los 0,6 s no queda ningún nodo (0)
+-- casos límite
+  ok  mano_libre/fuego (origen inventado): hay forma
+  ok  mano_libre/fuego (origen inventado): nace en el cast point
+  ok  mano_libre/fuego (origen inventado): origen dibujado = mano_libre
+  ok  mano_libre/fuego (origen inventado): orbe con chispas que convergen
+  ok  mano_libre/fuego (origen inventado): la forma dura hasta el disparo
+  ok  mano_libre/fuego (origen inventado): tras el disparo no hay forma pendiente
+  ok  mano_libre/fuego (origen inventado): destello y onda en el cast point
+  ok  mano_libre/fuego (origen inventado): a los 0,6 s no queda ningún nodo (0)
+  ok  sin origen_conjuro: forma en la mano, como siempre
+  ok  sin origen_conjuro: nada vivo tras el disparo
+  ok  un conjuro sin disparo se retira en la runa siguiente
+-- Vfx3D.temblor y golpe_estrella
+  ok  temblor: tras sacudidas encadenadas la cámara vuelve a su sitio (-0.5500, 0.1000)
+  ok  golpe_estrella: nace la estrella
+  ok  golpe_estrella: no queda nada a los 0,8 s (0 de 0)
+FALLOS 0
+WARNING: 1 ObjectDB instance was leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+exit 0

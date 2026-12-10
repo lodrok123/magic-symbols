@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+-- 1. runa del suelo con un solo punto
+  ok  sin «No vertices were added» (0)
+  ok  con un tramo sí hay malla
+-- 2. forma de fuego en la mano
+  ok  sin «started with no Tweeners» (0)
+-- 3. metaballs con una malla que se libera en el mismo fotograma
+  ok  sin «Cannot convert argument» (0)
+FALLOS: 0
+exit 0
