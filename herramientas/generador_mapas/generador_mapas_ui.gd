@@ -2351,88 +2351,26 @@ func _llevar_retoques(viejas: Array) -> bool:
 ## 3/12 (fase 2): lo mismo con las parejas ya hechas (sala de antes → sala de ahora). Con receta, la sala i es el nodo i: al borrar o reordenar nodos, las
 ## parejas salen de los ids de los nodos (`EditorRecorrido.pares_entre`), no de la posición.
 func _llevar_retoques_con(pares: Dictionary) -> bool:
-	var antes: String = var_to_str([_puzles, _par.get("tiradas"), _par.get("salas_fijas"), _par.get("salas_vacias"), _par.get("titulos_claros"), _apariciones, _sin_sitio(), _par.get("nombres_salas")])
-	var sin: Array = _sin_sitio().duplicate(true)
-	var motivo: String = "en el plano nuevo no hay ninguna sala donde estaba la sala %d"
-	# Puzles puestos a mano (sala → plantilla).
-	var pz: Dictionary = {}
-	for sid in _puzles:
-		if pares.has(int(sid)):
-			pz[int(pares[int(sid)])] = _puzles[sid]
+	# 11/12: lo hace `Generador.llevar_por_sala` (el mismo código que usan los lotes; antes aquí faltaba «Reflejar», `espejos`).
+	var claves: Array = Array(Generador.CLAVES_POR_SALA)
+	var foto: Callable = func() -> String: return var_to_str([_puzles, _apariciones, _sin_sitio(), claves.map(func(k: String) -> Variant: return _par.get(k))])
+	var antes: String = foto.call()
+	var r: Dictionary = Generador.llevar_por_sala(_par, _puzles, _apariciones, pares)
+	for k in claves:
+		if (r["par"] as Dictionary).has(k):
+			_par[k] = r["par"][k]
 		else:
-			sin.append({"tipo": "puzle", "sala": int(sid), "valor": String(_puzles[sid]), "motivo": motivo % int(sid)})
-	_puzles = pz
-	# Tiradas y salas fijadas («id» → valor).
-	for par_t in [["tiradas", "tirada"], ["salas_fijas", "fija"]]:
-		var d: Variant = _par.get(String(par_t[0]), {})
-		if not d is Dictionary or (d as Dictionary).is_empty():
-			continue
-		var nuevo: Dictionary = {}
-		for k in d:
-			if pares.has(int(k)):
-				nuevo[str(int(pares[int(k)]))] = d[k]
-			else:
-				sin.append({"tipo": String(par_t[1]), "sala": int(k), "valor": d[k], "motivo": motivo % int(k)})
-		if nuevo.is_empty():
-			_par.erase(String(par_t[0]))
-		else:
-			_par[String(par_t[0])] = nuevo
-	# Salas vacías.
-	var vac: Variant = _par.get("salas_vacias", [])
-	if vac is Array and not (vac as Array).is_empty():
-		var nv: Array = []
-		for x in vac:
-			if pares.has(int(x)):
-				nv.append(int(pares[int(x)]))
-			else:
-				sin.append({"tipo": "vacia", "sala": int(x), "valor": true, "motivo": motivo % int(x)})
-		if nv.is_empty():
-			_par.erase("salas_vacias")
-		else:
-			_par["salas_vacias"] = nv
-	# Títulos de claros («3=El arroyo;5=Los tres fuegos»).
-	var tit: String = String(_par.get("titulos_claros", ""))
-	if tit.strip_edges() != "":
-		var partes: PackedStringArray = PackedStringArray()
-		for trozo in tit.split(";", false):
-			var kv: PackedStringArray = trozo.split("=", true, 1)
-			if kv.size() == 2 and kv[0].strip_edges().is_valid_int():
-				var id_t: int = kv[0].strip_edges().to_int()
-				if pares.has(id_t):
-					partes.append("%d=%s" % [int(pares[id_t]), kv[1].strip_edges()])
-				else:
-					sin.append({"tipo": "titulo", "sala": id_t, "valor": kv[1].strip_edges(), "motivo": motivo % id_t})
-			else:
-				partes.append(trozo)
-		_par["titulos_claros"] = ";".join(partes)
+			_par.erase(k)
+	if _par.has("titulos_claros"):
 		_poner_control("titulos_claros", _par["titulos_claros"])
-	# 3/12 (paso 4): los nombres de sala del inspector (`nombres_salas`), igual que los títulos.
-	var ns: Dictionary = _dic_par("nombres_salas")
-	if not ns.is_empty():
-		var ns2: Dictionary = {}
-		for k in ns:
-			if String(k).is_valid_int() and pares.has(String(k).to_int()):
-				ns2[str(int(pares[String(k).to_int()]))] = ns[k]
-			elif String(ns[k]) != "":
-				sin.append({"tipo": "nombre", "sala": String(k).to_int(), "valor": String(ns[k]), "motivo": motivo % String(k).to_int()})
-		_poner_par("nombres_salas", ns2)
-	# Cofres que aparecen al resolver el puzle de una sala (`pz<sala>`).
-	for ap in _apariciones:
-		var quedan: Array = []
-		for e in ap["enemigos"]:
-			var t: String = String(e)
-			if not t.begins_with("pz"):
-				quedan.append(t)
-			elif pares.has(t.substr(2).to_int()):
-				quedan.append("pz%d" % int(pares[t.substr(2).to_int()]))
-			else:
-				sin.append({"tipo": "aparicion", "valor": {"cofre": String(ap["cofre"]), "extremo": t}, "motivo": motivo % t.substr(2).to_int()})
-		ap["enemigos"] = quedan
-	_apariciones = _apariciones.filter(func(ap: Dictionary) -> bool: return not (ap["enemigos"] as Array).is_empty())
+	_puzles = r["puzles"]
+	_apariciones = r["apariciones"]
+	var sin: Array = _sin_sitio().duplicate(true)
+	sin.append_array(r["sin"])
 	_poner_sin_sitio(sin)
 	if _sala_sel >= 0:
 		_sala_sel = int(pares.get(_sala_sel, -1))
-	return antes != var_to_str([_puzles, _par.get("tiradas"), _par.get("salas_fijas"), _par.get("salas_vacias"), _par.get("titulos_claros"), _apariciones, _sin_sitio(), _par.get("nombres_salas")])
+	return antes != foto.call()
 
 
 ## Tras regenerar: lo que el generador no ha podido colocar (`huerfanos`: movidos y cofres enlazados) y lo añadido a mano que no ha encontrado casilla pasan a
@@ -2567,6 +2505,8 @@ func _desc_sin_sitio(h: Dictionary) -> String:
 			t = "Sala %d fijada (su contenido congelado)" % sala
 		"vacia":
 			t = "Sala %d dejada vacía" % sala
+		"espejo":
+			t = "Sala %d: «Reflejar» en «%s»" % [sala, String(v)]
 		"titulo":
 			t = "Título «%s» de la sala %d" % [String(v), sala]
 		# 3/12 (paso 4): los retoques finos.
@@ -2651,6 +2591,10 @@ func _recolocar_sin_sitio(i: int, sala: int = -1) -> void:
 			var fij: Dictionary = (_par.get("salas_fijas", {}) as Dictionary).duplicate()
 			fij[str(sala)] = v
 			_par["salas_fijas"] = fij
+		"espejo":
+			var esp: Dictionary = _dic_par("espejos").duplicate()
+			esp[str(sala)] = v
+			_par["espejos"] = esp
 		"vacia":
 			var vac: Array = (_par.get("salas_vacias", []) as Array).duplicate()
 			if not vac.has(sala):
@@ -2742,7 +2686,7 @@ func _refrescar_sin_sitio() -> void:
 	marco.add_child(lista)
 	lista.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_panel_sin_sitio.add_child(marco)
-	var de_sala: Array[String] = ["puzle", "tirada", "fija", "vacia", "titulo", "nombre"]       # 3/12 (paso 4): y el nombre de sala del inspector
+	var de_sala: Array[String] = ["puzle", "tirada", "fija", "espejo", "vacia", "titulo", "nombre"]       # 3/12 (paso 4): y el nombre de sala del inspector
 	for i in range(sin.size() + pedidos.size()):
 		var h: Dictionary = sin[i] if i < sin.size() else pedidos[i - sin.size()]
 		var tipo: String = String(h["tipo"])

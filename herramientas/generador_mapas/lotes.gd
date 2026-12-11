@@ -52,8 +52,8 @@ const CLAVES_FORMA: Array[String] = ["algoritmo", "semilla", "ancho", "alto", "s
 	"ancho_pasillo", "forma", "relleno", "silueta", "metodo", "octavas", "tamano_sala", "suavizados", "region_min", "agua", "n_salas", "lado_min", "lado_max", "simetria", "pasillos", "bucles",
 	"claros", "tamano_claro", "ancho_camino", "sinuosidad", "bucles_claros", "apertura", "hierba_alta", "rio", "ancho_rio", "lados_salida", "paso_tierra", "ancho_precipicio",
 	"muros_interiores", "muros_irregulares", "tamano", "rio_sinuoso", "tamano_auto", "receta", "salas_grandes"]
-## Los parámetros de la fase 1 que van por SALA (su clave es un id de sala): se llevan con `reanclar` si cambia la forma.
-const CLAVES_POR_SALA: Array[String] = ["salas_fijas", "tiradas", "espejos"]
+## (11/12: lo que va por SALA y se lleva con `reanclar` si cambia la forma es `Generador.CLAVES_POR_SALA`, y lo lleva `Generador.llevar_por_sala`, el mismo
+## código que usa la herramienta: antes aquí faltaban los nombres de sala, los títulos de los claros y los cofres que aparecen al resolver un puzle.)
 ## Las capas del .txt que pone el lote y su prefijo de línea.
 const CAPAS_LOTE: Dictionary = {"puzles": "; puzles ", "anadidos": "; anadidos ", "apariciones": "; apariciones "}
 
@@ -707,11 +707,9 @@ static func _fusionar(entrada: Dictionary, par_lote: Dictionary, col_lote: Dicti
 	var enl: Dictionary = Exportador.enlaces_de(txt)
 	var mov: Dictionary = Exportador.movidos_de(txt)
 	var plano: Dictionary = Exportador.plano_de(txt)
-	for k in CLAVES_POR_SALA:
+	for k in Generador.CLAVES_POR_SALA:
 		if par_txt.has(k) and not par_lote.has(k):
 			inf["retoques"].append(k)
-	if par_txt.has("salas_vacias") and not par_lote.has("salas_vacias"):
-		inf["retoques"].append("salas_vacias")
 	if forma.is_empty():
 		for pareja in [["casillas", ret], ["enlaces", enl], ["movidos", mov], ["plano", plano]]:
 			if not (pareja[1] as Dictionary).is_empty():
@@ -727,39 +725,28 @@ static func _fusionar(entrada: Dictionary, par_lote: Dictionary, col_lote: Dicti
 		enl = {}
 		mov = {}
 		plano = {}
-		# Lo que va por sala se lleva a la sala del mismo sitio.
-		var por_sala: bool = pz_retocados or (par_txt.has("salas_vacias") and not par_lote.has("salas_vacias"))
-		for k in CLAVES_POR_SALA:
-			por_sala = por_sala or (par_txt.has(k) and not par_lote.has(k))
-		if por_sala:
+		# Lo que va por sala se lleva a la sala del mismo sitio (11/12: con `Generador.llevar_por_sala`, como la herramienta).
+		var par_s: Dictionary = {}
+		for k in Generador.CLAVES_POR_SALA:
+			if par_txt.has(k) and not par_lote.has(k):
+				par_s[k] = par_txt[k]
+		var ap_retocadas: bool = (inf["retoques"] as Array).has("apariciones")
+		if pz_retocados or ap_retocadas or not par_s.is_empty():
 			var viejo: Dictionary = Exportador.generar_desde_texto(txt)
 			var nuevo0: Dictionary = _generar(par, {})
 			var pares: Dictionary = Generador.reanclar(viejo.get("salas", []), nuevo0["salas"])["pares"]
+			var r: Dictionary = Generador.llevar_por_sala(par_s, usar["puzles_mano"] if pz_retocados else {}, usar["apariciones"] if ap_retocadas else [], pares)
+			for k in par_s:
+				if (r["par"] as Dictionary).has(k):
+					par[k] = r["par"][k]
+				else:
+					par.erase(k)
 			if pz_retocados:
-				var pz2: Dictionary = {}
-				for sid in usar["puzles_mano"]:
-					if pares.has(int(sid)):
-						pz2[int(pares[int(sid)])] = usar["puzles_mano"][sid]
-					else:
-						(inf["huerfanos"] as Array).append({"tipo": "puzle", "clave": str(int(sid)), "valor": String(usar["puzles_mano"][sid]), "motivo": "en el plano nuevo no hay sala donde estaba la %d" % int(sid)})
-				usar["puzles_mano"] = pz2
-			for k in CLAVES_POR_SALA:
-				if par_txt.has(k) and not par_lote.has(k) and par_txt[k] is Dictionary:
-					var d2: Dictionary = {}
-					for sid in par_txt[k]:
-						if String(sid).is_valid_int() and pares.has(int(String(sid))):
-							d2[str(int(pares[int(String(sid))]))] = par_txt[k][sid]
-						else:
-							(inf["huerfanos"] as Array).append({"tipo": k, "clave": String(sid), "valor": var_to_str(par_txt[k][sid]), "motivo": "en el plano nuevo no hay sala donde estaba la %s" % String(sid)})
-					par[k] = d2
-			if par_txt.has("salas_vacias") and not par_lote.has("salas_vacias") and par_txt["salas_vacias"] is Array:
-				var v2: Array = []
-				for sid in par_txt["salas_vacias"]:
-					if pares.has(int(sid)):
-						v2.append(int(pares[int(sid)]))
-					else:
-						(inf["huerfanos"] as Array).append({"tipo": "salas_vacias", "clave": str(int(sid)), "valor": "", "motivo": "en el plano nuevo no hay sala donde estaba la %d" % int(sid)})
-				par["salas_vacias"] = v2
+				usar["puzles_mano"] = r["puzles"]
+			if ap_retocadas:
+				usar["apariciones"] = r["apariciones"]
+			for h in r["sin"]:
+				(inf["huerfanos"] as Array).append({"tipo": String(h["tipo"]), "clave": str(h.get("sala", "")), "valor": var_to_str(h["valor"]), "motivo": String(h["motivo"])})
 	inf["colocacion"] = {"puzles_mano": col["puzles_mano"], "anadidos": col["anadidos"], "apariciones": col["apariciones"], "semilla": int(par["semilla"])}
 	var m: Dictionary = _generar(par, usar, ret, enl, mov, plano)
 	for h in m.get("huerfanos", []):

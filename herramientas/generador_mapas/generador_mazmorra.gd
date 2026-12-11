@@ -7389,6 +7389,83 @@ static func reanclar(salas_viejas: Array, salas_nuevas: Array) -> Dictionary:
 	return {"pares": pares, "huerfanos": huerf}
 
 
+## 11/12 (Pablo: «revisa que se genere con los ajustes que se hacen en los mapas»): TODO lo que va por SALA, llevado a la sala nueva del mismo sitio con las
+## parejas de `reanclar`. Antes había dos copias que no cuadraban: la herramienta no llevaba «Reflejar» (`espejos`) y los lotes no llevaban los nombres de
+## sala, los títulos de los claros ni los cofres que aparecen al resolver el puzle de una sala. Lo que no se llevaba se quedaba con su número viejo y caía,
+## sin avisar, en la sala que ahora tiene ese número. Ahora lo usan los dos (generador_mapas_ui.gd `_llevar_retoques_con` y lotes.gd `_fusionar`).
+## `par` (se cambia una copia): tiradas, salas_fijas, espejos (id → valor), salas_vacias ([id]), titulos_claros («id=Título;…») y nombres_salas (id → nombre).
+## `puzles`: sala → plantilla. `apariciones`: [{cofre, enemigos}], donde «pz<sala>» es el puzle de una sala.
+## Devuelve {par, puzles, apariciones, sin: [{tipo, sala, valor, motivo}]}; `tipo` es el de «Retoques sin sitio» de la herramienta:
+## puzle · tirada · fija · espejo · vacia · titulo · nombre · aparicion (esta con valor {cofre, extremo}).
+const CLAVES_POR_SALA: Array[String] = ["tiradas", "salas_fijas", "espejos", "salas_vacias", "titulos_claros", "nombres_salas"]
+
+
+static func llevar_por_sala(par: Dictionary, puzles: Dictionary, apariciones: Array, pares: Dictionary) -> Dictionary:
+	var p: Dictionary = par.duplicate(true)
+	var sin: Array = []
+	var motivo: String = "en el plano nuevo no hay ninguna sala donde estaba la sala %d"
+	var pz: Dictionary = {}
+	for sid in puzles:
+		if pares.has(int(sid)):
+			pz[int(pares[int(sid)])] = puzles[sid]
+		else:
+			sin.append({"tipo": "puzle", "sala": int(sid), "valor": String(puzles[sid]), "motivo": motivo % int(sid)})
+	for par_t in [["tiradas", "tirada"], ["salas_fijas", "fija"], ["espejos", "espejo"], ["nombres_salas", "nombre"]]:
+		var d: Variant = p.get(String(par_t[0]), {})
+		if not d is Dictionary or (d as Dictionary).is_empty():
+			continue
+		var nuevo: Dictionary = {}
+		for k in d:
+			if String(k).is_valid_int() and pares.has(String(k).to_int()):
+				nuevo[str(int(pares[String(k).to_int()]))] = d[k]
+			elif not (String(par_t[0]) == "nombres_salas" and String(d[k]) == ""):
+				sin.append({"tipo": String(par_t[1]), "sala": String(k).to_int(), "valor": d[k], "motivo": motivo % String(k).to_int()})
+		if nuevo.is_empty():
+			p.erase(String(par_t[0]))
+		else:
+			p[String(par_t[0])] = nuevo
+	var vac: Variant = p.get("salas_vacias", [])
+	if vac is Array and not (vac as Array).is_empty():
+		var nv: Array = []
+		for x in vac:
+			if pares.has(int(x)):
+				nv.append(int(pares[int(x)]))
+			else:
+				sin.append({"tipo": "vacia", "sala": int(x), "valor": true, "motivo": motivo % int(x)})
+		if nv.is_empty():
+			p.erase("salas_vacias")
+		else:
+			p["salas_vacias"] = nv
+	var tit: String = String(p.get("titulos_claros", ""))
+	if tit.strip_edges() != "":
+		var partes: PackedStringArray = PackedStringArray()
+		for trozo in tit.split(";", false):
+			var kv: PackedStringArray = trozo.split("=", true, 1)
+			if kv.size() == 2 and kv[0].strip_edges().is_valid_int():
+				var id_t: int = kv[0].strip_edges().to_int()
+				if pares.has(id_t):
+					partes.append("%d=%s" % [int(pares[id_t]), kv[1].strip_edges()])
+				else:
+					sin.append({"tipo": "titulo", "sala": id_t, "valor": kv[1].strip_edges(), "motivo": motivo % id_t})
+			else:
+				partes.append(trozo)
+		p["titulos_claros"] = ";".join(partes)
+	var aps: Array = []
+	for ap in apariciones:
+		var quedan: Array = []
+		for e in ap["enemigos"]:
+			var t: String = String(e)
+			if not t.begins_with("pz"):
+				quedan.append(t)
+			elif pares.has(t.substr(2).to_int()):
+				quedan.append("pz%d" % int(pares[t.substr(2).to_int()]))
+			else:
+				sin.append({"tipo": "aparicion", "valor": {"cofre": String(ap["cofre"]), "extremo": t}, "motivo": motivo % t.substr(2).to_int()})
+		if not quedan.is_empty():
+			aps.append({"cofre": String(ap["cofre"]), "enemigos": quedan})
+	return {"par": p, "puzles": pz, "apariciones": aps, "sin": sin}
+
+
 static func _rect_de(r: Variant) -> Rect2i:
 	if r is Rect2i:
 		return r
