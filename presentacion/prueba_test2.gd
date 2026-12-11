@@ -105,6 +105,9 @@ const MEDIDA_ANCHO: Dictionary = Pieza3D.MEDIDA_ANCHO     ## la tabla vive en pi
 ## `ALTO` y `ALTO_AGUA` no cambian de valor: el Lanzador y el Jugador los leen de aquí (ver diario).
 const Y_DECAL: float = ALTO + 0.02        ## discos, runas y marcas sobre el suelo desnudo (igual que Vfx3D._marca)
 const Y_SOBRE_PLANA: float = ALTO + 0.07  ## decal encima de una pieza plana (baldosa de guardado): grosor de la baldosa + 0,03
+## 11/12/2026: letras que un nivel reserva para su script de reglas y que `_colocar_letras` NO interpreta. En Terra Fina la C es el gatopedro
+## (terra_fina_3d.gd), y la maqueta ponía además un cuenco reactivo con agua a ras del suelo, enterrado bajo la terraza +2 y cerrando la casilla.
+const LETRAS_DEL_NIVEL: Dictionary = {"TerraFina": "HC"}
 const HUNDIR: float = 0.03                ## cuánto se entierra cada pieza: la base irregular de Meshy no deja hueco ni flota
 ## Piezas planas: lo que sobresale del suelo, en unidades, da igual lo gruesa que venga la malla (el resto queda enterrado).
 const PLANAS: Dictionary = Pieza3D.PLANAS     ## la tabla vive en pieza_3d.gd (la usa también el editor)
@@ -5520,6 +5523,8 @@ func _colocar_letras() -> void:
 			var c := Vector2i(x, y)
 			var l: String = _letra(c)
 			var h: int = _hash(x, y, 3)
+			if String(LETRAS_DEL_NIVEL.get(nivel, "")).contains(l):
+				continue            # 11/12: letra propia del nivel (la coloca su script de reglas), no la de la maqueta
 			_en_marcador = not "#~.,cUtxV".contains(l)      # pared, agua, suelos, arcos `U`, tienda, empalizada y estandarte son decorado; el resto (también los canales `-` `L`) sale de un marcador
 			if l in [".", "g", "R"] and _ruinas_ss():
 				_adornos_ss(c, l)            # 25/11: escombros, piedras y cajas del pack Stylescape (estilo «ruinas»)

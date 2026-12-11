@@ -27,6 +27,7 @@ const GRAVEDAD: float = 22.0
 const VEL_SALTO: float = 8.4
 const TOLERANCIA_SUELO: float = 0.55        ## desnivel que se camina sin saltar (de puente a suelo, escalón)
 const TOLERANCIA_AIRE: float = 0.35         ## lo que una casilla puede estar por encima de tus pies en el aire
+const RADIO_CUERPO: float = 0.25            ## 11/12/2026: medio ancho del cuerpo contra paredes de altura, muros y casas (antes, 0: medio cuerpo en la roca)
 const MULT_NADO: float = 0.4
 ## NADO DESACTIVADO DE MOMENTO (Pablo, 16/10): nadar se salta los puzles del tronco (el río del Bosque 01 se cruza con el tronco-puente y el estanque
 ## con el tronco del estanque). Con false el jugador NO entra al agua andando: el agua se comporta como una pared. Sigue funcionando el nado si algo lo
@@ -698,7 +699,8 @@ func pisa_agua() -> bool:
 	var c: Vector2i = Terreno3D.celda_de(position)
 	if Terreno3D.es_agua(c):
 		return true
-	if Terreno3D.agua_sim != null and not Terreno3D.hielo_fisico(c) and Terreno3D.agua_sim.casilla_mojada(c):
+	# 10/12: un puente «b» se pisa seco aunque el río pase por debajo (`Terreno3D.agua_bajo_puentes`): no lava ni moja.
+	if Terreno3D.agua_sim != null and not Terreno3D.hielo_fisico(c) and Terreno3D.letra_de(c) != "b" and Terreno3D.agua_sim.casilla_mojada(c):
 		return true
 	return lanz != null and lanz.muro_de_agua_junto_a(c)      # el muro de agua es agua de pie: tocarlo (estar en su casilla o pegada a él) también moja
 
@@ -1876,7 +1878,41 @@ func _mover_con_choque(paso: Vector3) -> void:
 
 
 ## ¿Cabe el jugador (de pie, a su altura actual) en esa posición?
+## 11/12/2026: con cuerpo. Antes se miraba solo el centro y se medía que llegaba a 1 cm de cualquier pared de terraza, muro o casa: medio cuerpo
+## dentro de la roca. Ahora, además del centro, los cuatro puntos a RADIO_CUERPO en x y z no pueden caer en una casilla que sea pared para ella
+## (cerrada, o más alta de lo que sube). Hacia abajo no cuenta: por un borde se sigue cayendo con el centro. Si ya estaba metida, puede salir.
 func _puede_estar(p: Vector3) -> bool:
+	if not _puede_estar_centro(p):
+		return false
+	if nadando or not _caida_plataforma.is_empty():
+		return true
+	for off in [Vector3(RADIO_CUERPO, 0, 0), Vector3(-RADIO_CUERPO, 0, 0), Vector3(0, 0, RADIO_CUERPO), Vector3(0, 0, -RADIO_CUERPO)]:
+		if Terreno3D.celda_de(p + (off as Vector3)) == Terreno3D.celda_de(position):
+			continue                     # la casilla de la que sale (aunque esté cerrada: un hechizo la cerró con ella dentro)
+		if _es_pared(p + (off as Vector3), p) and not _es_pared(position + (off as Vector3), position):
+			return false
+	return true
+
+
+## ¿El punto `q` del cuerpo (de quien tiene el centro en `centro`) cae en una casilla que es pared para la jugadora?
+func _es_pared(q: Vector3, centro: Vector3) -> bool:
+	var cq: Vector2i = Terreno3D.celda_de(q)
+	var cc: Vector2i = Terreno3D.celda_de(centro)
+	if cq == cc:
+		return false
+	if Terreno3D.es_parcial(cq, true):
+		return false                     # objetos con contorno (barriles, rompibles…): ya los mira su huella
+	if Terreno3D.es_vacio(cq) or Terreno3D.es_agua(cq):
+		return false                     # precipicio y agua no son pared: el centro decide (se cae o no se entra)
+	if not Terreno3D.pisable(cq, Terreno3D.altura_en(cc), true, maxi(MAX_NIVELES_SUBIBLES, tope_niveles_nivel), nado_permitido, false):
+		return true
+	var tolerancia: float = TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE
+	if Terreno3D.es_hueco_cauce(cc) and not Terreno3D.es_hueco_cauce(cq):
+		tolerancia += Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)
+	return Terreno3D.y_pies(cq) > position.y + tolerancia
+
+
+func _puede_estar_centro(p: Vector3) -> bool:
 	if not _caida_plataforma.is_empty():
 		return false
 	if TroncoEstanque3D.bloquea_a(p, position.y) and not TroncoEstanque3D.bloquea_a(position, position.y):

@@ -266,9 +266,12 @@ func _montar_terrazas(mapa: PackedStringArray, s: float) -> void:
 			_cuad(st, Vector3(x0, y_top, z0), Vector3(x0 + s, y_top, z0), Vector3(x0 + s, y_top, z0 + s), Vector3(x0, y_top, z0 + s), Vector3.UP, col)
 			for d in [[Vector2i(0, 1), COLOR_ROCA_S], [Vector2i(1, 0), COLOR_ROCA_LADO], [Vector2i(-1, 0), COLOR_ROCA_LADO], [Vector2i(0, -1), COLOR_ROCA_N]]:
 				var vec: Vector2i = c + (d[0] as Vector2i)
-				if vec.x < 0 or vec.y < 0 or vec.x >= ancho or vec.y >= alto_m or String(mapa[vec.y][vec.x]) == "#":
-					continue          # el borde y los muros del mapa ya se ven por sí solos
-				var nv: int = Terreno3D.altura_en(vec)
+				# 11/12/2026: antes se saltaban el borde del mapa y los muros `#` («ya se ven por sí solos»), pero los `#` están a nivel 0: quedaban
+				# 94 caras sin pared (de 1 a 2 u de hueco entre +1, el muro y +2) y la salida (18,4), a +2 en el borde, sin cara sur ni este.
+				# Ahora la cara baja hasta el nivel de la vecina; fuera del mapa, hasta el suelo.
+				var nv: int = 0
+				if vec.x >= 0 and vec.y >= 0 and vec.x < ancho and vec.y < alto_m:
+					nv = Terreno3D.altura_en(vec)
 				if nv >= n:
 					continue
 				var y_bajo: float = Terreno3D.alto_suelo + float(nv) * Terreno3D.ALTO_NIVEL
@@ -321,8 +324,42 @@ func _subir_piezas_de_la_salida(s: float) -> void:
 	var centro: Vector3 = m.call("_centro_celda", _salida_c, 0.0)
 	for h in (m.get("_props") as Node).get_children():
 		var n3 := h as Node3D
-		if n3 != null and n3 != _sello and absf(n3.position.x - centro.x) < s * 0.6 and absf(n3.position.z - centro.z) < s * 0.6:
+		if n3 == null or n3 == _sello:
+			continue
+		if n3 is MultiMeshInstance3D:
+			_subir_instancias(n3 as MultiMeshInstance3D, centro, s, dy)     # 11/12: el portal llega agrupado en un lote (lote_portal_salida_*)
+		elif absf(n3.position.x - centro.x) < s * 0.6 and absf(n3.position.z - centro.z) < s * 0.6:
 			n3.position.y += dy
+	# 11/12: las partículas y la luz del portal cuelgan de «Efectos», no de _props: se quedaban a ras del suelo, bajo la tapa de la terraza.
+	var efectos: Node = (m as Node).get_node_or_null("Efectos")
+	if efectos != null:
+		_subir_efectos(efectos, centro, s, dy, Terreno3D.y_pies(_salida_c))
+
+
+## Baja por el árbol de «Efectos» (hay contenedores en el origen) y sube el primer nodo 3D de cada rama que esté en la casilla y bajo la tapa.
+static func _subir_efectos(n: Node, centro: Vector3, s: float, dy: float, y_tapa: float) -> void:
+	for h in n.get_children():
+		var e3 := h as Node3D
+		if e3 != null and absf(e3.global_position.x - centro.x) < s * 0.6 and absf(e3.global_position.z - centro.z) < s * 0.6 \
+				and e3.global_position.y < y_tapa:
+			e3.global_position.y += dy
+		else:
+			_subir_efectos(h, centro, s, dy, y_tapa)
+
+
+## Sube las instancias de un lote cuyo centro cae en la casilla de la salida (las del resto del lote no se tocan).
+static func _subir_instancias(mmi: MultiMeshInstance3D, centro: Vector3, s: float, dy: float) -> void:
+	var mm: MultiMesh = mmi.multimesh
+	if mm == null:
+		return
+	var inv: Transform3D = mmi.global_transform.affine_inverse()
+	var sube_local: Vector3 = inv.basis * Vector3(0.0, dy, 0.0)
+	for i in range(mm.instance_count):
+		var t: Transform3D = mm.get_instance_transform(i)
+		var g: Vector3 = mmi.global_transform * t.origin
+		if absf(g.x - centro.x) < s * 0.6 and absf(g.z - centro.z) < s * 0.6:
+			t.origin += sube_local
+			mm.set_instance_transform(i, t)
 
 
 ## --- Gatopedros y salida ---
