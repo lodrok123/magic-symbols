@@ -82,6 +82,78 @@ func _determinismo(nombre: String) -> void:
 			n_gen += 1
 	_ok("3 %s: el vestido del disco es el que sale del generador (%d piezas de atrezo)" % [nombre, n_disco], n_disco == n_gen and n_disco > 50, "%d / %d" % [n_disco, n_gen])
 	_ok("3 %s: lleva techo de sombra y antorchas" % nombre, texto.contains("\n; techo -12 -12 ") and texto.contains("\n; antorcha pared "))
+	_estable_ante_retoque(nombre, texto, a)
+
+
+## 3b (11/12, «un dado por sala» del vestido de cueva): pintar un muro en una sala (retoque `#`) solo cambia el vestido de ESA sala. Fuera de ella (con un margen
+## de 3 casillas: la separación entre fuegos y el hueco de las piezas de centro cruzan el borde) las líneas `; atrezo` y `; antorcha` tienen que ser las mismas.
+func _estable_ante_retoque(nombre: String, texto: String, a: Dictionary) -> void:
+	var filas: Array = a["filas"]
+	var sala := Rect2i()
+	var celda := Vector2i(-1, -1)
+	for l in a["lineas"]:
+		var t: PackedStringArray = String(l).split(" ", false)
+		if not String(l).begins_with("; zona ") or not String(l).contains(" nombre=") or t.size() < 3 or not t[2].contains(".."):
+			continue
+		var p0: PackedStringArray = t[2].get_slice("..", 0).split(",")
+		var p1: PackedStringArray = t[2].get_slice("..", 1).split(",")
+		var r := Rect2i(Vector2i(p0[0].to_int(), p0[1].to_int()), Vector2i(p1[0].to_int() - p0[0].to_int() + 1, p1[1].to_int() - p0[1].to_int() + 1))
+		for y in range(r.position.y + 1, r.end.y - 1):
+			for x in range(r.position.x + 1, r.end.x - 1):
+				var todo_suelo: bool = true
+				for j in range(-1, 2):
+					for i in range(-1, 2):
+						todo_suelo = todo_suelo and String(filas[y + j])[x + i] == "."
+				if todo_suelo:
+					celda = Vector2i(x, y)
+					break
+			if celda.x >= 0:
+				break
+		if celda.x >= 0:
+			sala = r
+			break
+	_ok("3b %s: hay una sala con suelo libre donde pintar un muro" % nombre, celda.x >= 0)
+	if celda.x < 0:
+		return
+	var token: String = "%d,%d#" % [celda.x, celda.y]
+	var lineas_txt: PackedStringArray = texto.split("\n")
+	var puesto: bool = false
+	for i in range(lineas_txt.size()):
+		if lineas_txt[i].begins_with("; retoques "):
+			lineas_txt[i] += " " + token
+			puesto = true
+	if not puesto:
+		lineas_txt.append("; retoques " + token)
+	var b: Dictionary = Exportador.generar_desde_texto("\n".join(lineas_txt))
+	var cerca: Rect2i = sala.grow(3)
+	var vestido_fuera: Callable = func(lin: Array) -> PackedStringArray:
+		var res: PackedStringArray = PackedStringArray()
+		for l in lin:
+			var t: PackedStringArray = String(l).split(" ", false)
+			var xy := Vector2i(-999, -999)
+			if String(l).begins_with("; atrezo ") and t.size() >= 5:
+				xy = Vector2i(t[3].to_int(), t[4].to_int())
+			elif String(l).begins_with("; antorcha ") and t.size() >= 5:
+				xy = Vector2i(t[3].to_int(), t[4].to_int())
+			else:
+				continue
+			if not cerca.has_point(xy):
+				res.append(String(l))
+		return res
+	var fa: PackedStringArray = vestido_fuera.call(a["lineas"])
+	var fb: PackedStringArray = vestido_fuera.call(b["lineas"])
+	var distintas: int = 0
+	var ejemplo: String = ""
+	var en_b: Dictionary = {}
+	for l in fb:
+		en_b[l] = true
+	for l in fa:
+		if not en_b.has(l):
+			distintas += 1
+			if ejemplo == "":
+				ejemplo = l
+	_ok("3b %s: un muro pintado en %s (sala %s) no cambia el vestido del resto del mapa (%d líneas fuera de la sala)" % [nombre, str(celda), str(sala), fa.size()],
+		distintas == 0 and fa.size() == fb.size() and fa.size() > 50, "%d distintas, %d / %d; p. ej. «%s»" % [distintas, fa.size(), fb.size(), ejemplo])
 
 
 func _comprobar_aspecto(nombre: String) -> void:

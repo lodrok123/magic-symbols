@@ -4004,6 +4004,8 @@ func _vestir_cueva() -> void:
 			existentes[lz.split(" ", false)[2]] = i
 	var nuevas: PackedStringArray = PackedStringArray()
 	var tema_de: Dictionary = {}                      # casilla → tema (la última declarada manda, como en Zonas3D)
+	var grupo_de: Dictionary = {}                     # 11/12: casilla → clave de su dado (el rectángulo de su sala; ver `dado_de` más abajo)
+	var orden_grupos: Array = []
 	for s in vivas:
 		var r: Rect2i = s["rect"]
 		var tema: String = _tema_cueva(s)
@@ -4014,9 +4016,11 @@ func _vestir_cueva() -> void:
 				lineas[k] = String(lineas[k]) + " tema=" + tema
 		else:
 			nuevas.append("; zona %s %s mezcla=0.5 nombre=sala_%d tema=%s" % [clave, String(p["luz"]), int(s["id"]), tema])
+		orden_grupos.append(clave)
 		for y in range(r.position.y, r.end.y):
 			for x in range(r.position.x, r.end.x):
 				tema_de[Vector2i(x, y)] = tema
+				grupo_de[Vector2i(x, y)] = clave
 	lineas.append_array(nuevas)
 	# --- 2 · El vestido ---
 	var rej: Array = []                               # filas del plano
@@ -4081,8 +4085,21 @@ func _vestir_cueva() -> void:
 		pal["p_borde"] = minf(0.85, float(pal["p_borde"]) + 0.2)            # más densidad junto a las paredes
 		pal["p_suelo"] = float(pal["p_suelo"]) + 0.1
 		paletas[k] = pal
-	var dado := RandomNumberGenerator.new()
-	dado.seed = _h("vestido cueva %d" % semilla)
+	# 11/12 (Pablo: «Sí, empieza», tarjeta «Generador: el vestido de cueva se rebaraja entero con cualquier retoque»): UN DADO POR SALA, como el resto de etapas
+	# con v2. Antes un solo dado recorría el mapa entero: pintar un muro o mover una pieza cambiaba TODO el atrezo y las antorchas que venían detrás. Ahora cada
+	# sala (clave = su rectángulo, que no depende del orden de las salas) tiene un dado para las antorchas y otro para el relleno; lo que no es de ninguna sala
+	# (pasillos anchos, recodos) va por bloques de 8 × 8. Un retoque solo cambia su sala; como mucho, una antorcha o una pieza grande pegada al borde de la
+	# sala vecina (la separación entre fuegos y el hueco de las piezas de centro cruzan el borde).
+	var dados: Dictionary = {}
+	var clave_de: Callable = func(c: Vector2i) -> String:
+		return String(grupo_de[c]) if grupo_de.has(c) else "b%d,%d" % [floori(c.x / 8.0), floori(c.y / 8.0)]
+	var dado_de: Callable = func(c: Vector2i, etapa: String) -> RandomNumberGenerator:
+		var k: String = etapa + " " + String(clave_de.call(c))
+		if not dados.has(k):
+			var nd := RandomNumberGenerator.new()
+			nd.seed = _h("vestido cueva %d %s" % [semilla, k])
+			dados[k] = nd
+		return dados[k]
 	var out: Array = []
 	var cuenta: Dictionary = {}
 	var anch: Callable = func(x: int, y: int) -> int:
@@ -4106,12 +4123,22 @@ func _vestir_cueva() -> void:
 		return (bool(suelo.call(x + 1, y)) and bool(suelo.call(x - 1, y))) or (bool(suelo.call(x, y + 1)) and bool(suelo.call(x, y - 1)))
 	# Antorchas: primero de pared (pared norte, este u oeste GRUESA: la sur queda de espaldas a la cámara y los tabiques son finos), luego de pie donde aún falte luz.
 	out.append("; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)")
-	var celdas: Array = []
+	var celdas_por: Dictionary = {}                   # clave del dado → sus casillas candidatas
 	for y in range(h):
 		for x in range(w):
 			if bool(libre.call(x, y)) and not ocupadas.has(Vector2i(x, y)):
-				celdas.append(Vector2i(x, y))
-	_barajar_con(celdas, dado)
+				var kc: String = clave_de.call(Vector2i(x, y))
+				if not celdas_por.has(kc):
+					celdas_por[kc] = []
+					if not orden_grupos.has(kc):
+						orden_grupos.append(kc)           # los bloques sueltos, detrás de las salas, en orden de lectura
+				(celdas_por[kc] as Array).append(Vector2i(x, y))
+	var celdas: Array = []                            # sala a sala (cada una barajada con su dado), en el orden de las salas
+	for kc in orden_grupos:
+		if celdas_por.has(kc):
+			var lc: Array = celdas_por[kc]
+			_barajar_con(lc, dado_de.call(lc[0], "antorchas"))
+			celdas.append_array(lc)
 	var n_ant: Dictionary = {"pared": 0, "pie": 0}
 	for pasada in ["pared", "pie"]:
 		for c in celdas:
@@ -4143,7 +4170,7 @@ func _vestir_cueva() -> void:
 							llenas += 1
 				if llenas < 9:
 					continue
-				out.append("; antorcha pie %d %d giro=%.0f" % [x, y, dado.randf_range(0.0, 360.0)])
+				out.append("; antorcha pie %d %d giro=%.0f" % [x, y, (dado_de.call(c, "antorchas") as RandomNumberGenerator).randf_range(0.0, 360.0)])
 			fuegos.append(c)
 			n_ant[pasada] = int(n_ant[pasada]) + 1
 			for j in range(-1, 2):
@@ -4155,6 +4182,7 @@ func _vestir_cueva() -> void:
 			var c2 := Vector2i(x, y)
 			if not bool(libre.call(x, y)) or ocupadas.has(c2):
 				continue
+			var dado: RandomNumberGenerator = dado_de.call(c2, "relleno")      # 11/12: el dado de la sala de esta casilla
 			var tema2: String = String(tema_de.get(c2, "galeria"))
 			var pal2: Dictionary = paletas[tema2]
 			var paredes: Array = []
