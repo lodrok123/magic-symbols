@@ -583,9 +583,9 @@ func _menu_abrir() -> void:
 		orden_ok = orden_ok and FileAccess.get_modified_time(Exportador.ruta_mapa(nombres[i])) >= FileAccess.get_modified_time(Exportador.ruta_mapa(nombres[i + 1]))
 	_ok(orden_ok, "el menú está ordenado por fecha de modificación, el más reciente primero")
 	# Se llena al desplegarlo (about_to_popup) con lo mismo.
-	var menu: PopupMenu = (_ui.get("_abrir") as MenuButton).get_popup()
+	var menu: PopupMenu = _ui.get("_abrir")            # 11/12: submenú «Abrir mapa generado» de «Archivo ▾»
 	menu.clear()
-	(_ui.get("_abrir") as MenuButton).about_to_popup.emit()
+	menu.about_to_popup.emit()
 	var textos: PackedStringArray = PackedStringArray()
 	for i in menu.item_count:
 		textos.append(menu.get_item_text(i))
@@ -773,9 +773,9 @@ func _fase1() -> void:
 	var f0: Dictionary = await _asentar()
 	var filas0: String = _filas()
 	# 1 · v2: los dados y las acciones de sala están encendidos; el aviso de mapa antiguo, oculto.
-	var dados: Dictionary = _ui.get("_dados")
-	_ok(dados.size() == 7 and not (dados["enemigos"][0] as Button).disabled and not (_ui.get("_aviso_v") as Control).visible, "con v2 hay 7 dados por etapa encendidos y no sale el aviso de mapa antiguo")
-	_ok(String((dados["puzles"][0] as Button).tooltip_text).contains("barreras"), "la ayuda del dado de puzles avisa de que las barreras dependen de los puzles")
+	# 11/12: los dados por etapa están en el menú «⚄ Una parte ▾» de la barra de abajo (`_dado`, `_texto_dado`… lo despliegan y pulsan como una persona).
+	_ok(_entradas_dados() == 7 and not _dado_apagado("enemigos") and not (_ui.get("_aviso_v") as Control).visible, "con v2 hay 7 dados por etapa encendidos y no sale el aviso de mapa antiguo")
+	_ok(_ayuda_dado("puzles").contains("barreras"), "la ayuda del dado de puzles avisa de que las barreras dependen de los puzles")
 	# 2 · el candado: fijarlo, y los controles de forma se apagan con su ayuda.
 	# 3/12 (paso 1): el candado se llama «Forma libre» / «Forma bloqueada» y el F5 es el dado de todo («⚄ Todo: otro mapa» / «⚄ Todo el contenido»).
 	_ok(String((_ui.get("_btn_candado") as Button).text).contains("Forma libre") and String((_ui.get("_btn_semilla") as Button).text).begins_with("⚄ Todo: otro mapa"), "al empezar: «Forma libre» y «⚄ Todo: otro mapa»")
@@ -804,16 +804,16 @@ func _fase1() -> void:
 	var pz0: String = var_to_str((_ui.get("_mapa") as Dictionary)["puzles"])
 	var filas_f5: String = _filas()
 	var enem0: Array = _objetos().filter(func(t: String) -> bool: return t.begins_with("guerrero") or t.begins_with("arquero"))
-	(dados["enemigos"][0] as Button).pressed.emit()
+	_dado("enemigos")
 	await _asentar()
 	var enem1: Array = _objetos().filter(func(t: String) -> bool: return t.begins_with("guerrero") or t.begins_with("arquero"))
 	_aviso(_filas() == filas_f5, "el dado de enemigos tampoco mueve el agua de las charcas (%s)" % _dif_filas(filas_f5, _filas()))
 	_ok(var_to_str((_ui.get("_mapa") as Dictionary)["puzles"]) == pz0 and _filas(true) == _filas_de(filas_f5, []), "el dado de enemigos no cambia los puzles ni las paredes",
 		"puzles %s → %s · plano igual: %s" % [pz0.replace("\n", " "), str((_ui.get("_mapa") as Dictionary)["puzles"]), _dif_filas(filas_f5, _filas())])
-	_ok(enem1 != enem0 and String((dados["enemigos"][0] as Button).text).contains("tirada 2"), "…cambia los enemigos y el botón enseña la tirada (2)")
-	(dados["enemigos"][1] as Button).pressed.emit()
+	_ok(enem1 != enem0 and _texto_dado("enemigos").contains("tirada 2"), "…cambia los enemigos y el botón enseña la tirada (2)")
+	_dado("enemigos", true)
 	await _asentar()
-	_ok(int(((_ui.get("_par") as Dictionary).get("semillas", {}) as Dictionary).get("enemigos", 0)) == 0, "el «0» devuelve el dado de enemigos a la tirada de serie")
+	_ok(int(((_ui.get("_par") as Dictionary).get("semillas", {}) as Dictionary).get("enemigos", 0)) == 0, "«↺ Enemigos a la tirada de serie» devuelve el dado de enemigos a la de serie")
 	# 5b · elegir una sala con un clic (pincel «ninguno»): sale su panel.
 	var sa: int = _sala_con_enemigos()
 	_ok(sa >= 0, "hay una sala libre con enemigos (%d)" % sa)
@@ -914,11 +914,11 @@ func _fase1() -> void:
 	var dentro_d: Array = _objetos(_sala(sd)["rect"], false)
 	var todo_antes: Array = _objetos()
 	for grupo in ["campamentos", "cofres", "enemigos", "charcas", "decorado"]:
-		(dados[grupo][0] as Button).pressed.emit()
+		_dado(grupo)
 		await _asentar()
 	_ok(_objetos() != todo_antes, "los dados de campamentos, cofres, enemigos, charcas y decorado cambian el mapa…")
 	_ok(_objetos(_sala(sd)["rect"], false) == dentro_d, "…pero no la sala fijada %d" % sd, "%s → %s" % [str(dentro_d), str(_objetos(_sala(sd)["rect"], false))])
-	(dados["barreras"][0] as Button).pressed.emit()
+	_dado("barreras")
 	await _asentar()
 	_aviso(_objetos(_sala(sd)["rect"], false) == dentro_d, "la sala fijada %d resiste también el dado de BARRERAS" % sd)
 	_ui.call("_otra_tirada_contenido")
@@ -1030,7 +1030,7 @@ func _fase1() -> void:
 	_ui.call("_accion_sala", claro, "fijar")
 	await _asentar()
 	for grupo in ["campamentos", "cofres", "enemigos", "charcas", "decorado"]:
-		(dados[grupo][0] as Button).pressed.emit()
+		_dado(grupo)
 		await _asentar()
 	_ok(_objetos(_sala(claro)["rect"], false) == dentro_cl and not (_ui.get("_plano") as Dictionary).is_empty(), "…y fijarlo resiste los dados de campamentos, cofres, enemigos, charcas y decorado (y fijó el plano)",
 		"%s → %s" % [str(dentro_cl), str(_objetos(_sala(claro)["rect"], false))])
@@ -1040,12 +1040,12 @@ func _fase1() -> void:
 	_ui.call("_actualizar_candado")
 	_ui.set("_sucio", true)
 	await _asentar()
-	_ok((_ui.get("_aviso_v") as Control).visible and (dados["puzles"][0] as Button).disabled and String((dados["puzles"][0] as Button).tooltip_text).begins_with("APAGADO"), "sin `v: 2`: aviso de mapa antiguo y dados apagados, con la ayuda que dice por qué")
+	_ok((_ui.get("_aviso_v") as Control).visible and _dado_apagado("puzles") and String((_ui.get("_btn_dados") as MenuButton).tooltip_text).begins_with("APAGADO"), "sin `v: 2`: aviso de mapa antiguo y dados apagados, con la ayuda que dice por qué")
 	_ui.call("_pedir_v2")
 	_ok(dlg.dialog_text.contains("CAMBIA UNA VEZ"), "«Pasar a dados por etapa» explica antes que el reparto cambiará una vez")
 	_contestar(true)
 	await _asentar()
-	_ok(int((_ui.get("_par") as Dictionary).get("v", 1)) == 2 and not (_ui.get("_aviso_v") as Control).visible and not (dados["puzles"][0] as Button).disabled, "al aceptar, el mapa pasa a `v: 2` y los dados se encienden")
+	_ok(int((_ui.get("_par") as Dictionary).get("v", 1)) == 2 and not (_ui.get("_aviso_v") as Control).visible and not _dado_apagado("puzles"), "al aceptar, el mapa pasa a `v: 2` y los dados se encienden")
 
 
 # --- fase 2 (3/12): el recorrido lo dibuja Pablo ---
@@ -2053,7 +2053,7 @@ func _paso1b() -> void:
 	# 8 · la leyenda: plegada; con «?», solo lo que hay en el mapa.
 	var panel: Control = _ui.get("_panel_leyenda")
 	var cerrada: bool = not panel.visible
-	(_ui.get("_btn_leyenda") as Button).pressed.emit()
+	_pulsar_menu(_ui.get("_menu_ver"), "Leyenda")
 	await _frames(2)
 	var g: Dictionary = _ui.call("leyenda_presente")
 	var claves_mapa: Dictionary = {}
@@ -2086,7 +2086,7 @@ func _paso1b() -> void:
 		"paso 1b: la leyenda está plegada; con «?» lista SOLO lo que hay en el mapa (%d iconos, %d entradas de sala)" % [listadas.size(), (g["salas"] as Array).size()],
 		"sobran: %s · faltan: %s" % [", ".join(sobran), ", ".join(faltan)])
 	_ok(_textos_de(panel).contains("ENEMIGOS") and _textos_de(panel).contains("TERRENO"), "…agrupada (salas · enemigos · objetos · cierres · terreno)")
-	(_ui.get("_btn_leyenda") as Button).pressed.emit()
+	_pulsar_menu(_ui.get("_menu_ver"), "Leyenda")
 	await _frames(2)
 	_ok(not panel.visible, "…y «?» otra vez la pliega")
 	# 9 · los iconos: ninguna pareja de letra y color repetida (ni entre variantes) y ninguna letra del plano (g, v, #, c).
@@ -3028,3 +3028,59 @@ func _paso3() -> void:
 	_ui.call("_poner_sin_sitio", [])
 	_ui.set("_sucio", true)
 	await _asentar()
+
+
+# --- 11/12: los menús de la barra de abajo («⚄ Una parte ▾», «Ver ▾»), desplegados y pulsados como lo haría una persona ---
+
+func _entrada_menu(m: MenuButton, empieza: String) -> int:
+	m.about_to_popup.emit()
+	var pm: PopupMenu = m.get_popup()
+	for i in pm.item_count:
+		if pm.get_item_text(i).begins_with(empieza):
+			return i
+	return -1
+
+
+func _pulsar_menu(m: MenuButton, empieza: String) -> void:
+	var i: int = _entrada_menu(m, empieza)
+	if i >= 0 and not m.get_popup().is_item_disabled(i):
+		m.get_popup().id_pressed.emit(m.get_popup().get_item_id(i))
+
+
+func _rotulo_dado(grupo: String) -> String:
+	for et in (_ui.get_script() as Script).get_script_constant_map()["ETAPAS_DADO"]:
+		if String(et[0]) == grupo:
+			return String(et[1])
+	return grupo
+
+
+func _dado(grupo: String, a_cero: bool = false) -> void:
+	var m: MenuButton = _ui.get("_btn_dados")
+	_pulsar_menu(m, ("↺ %s a la tirada" if a_cero else "⚄ %s · tirada") % _rotulo_dado(grupo))
+
+
+func _texto_dado(grupo: String) -> String:
+	var m: MenuButton = _ui.get("_btn_dados")
+	var i: int = _entrada_menu(m, "⚄ %s · tirada" % _rotulo_dado(grupo))
+	return m.get_popup().get_item_text(i) if i >= 0 else ""
+
+
+func _ayuda_dado(grupo: String) -> String:
+	var m: MenuButton = _ui.get("_btn_dados")
+	var i: int = _entrada_menu(m, "⚄ %s · tirada" % _rotulo_dado(grupo))
+	return m.get_popup().get_item_tooltip(i) if i >= 0 else ""
+
+
+func _dado_apagado(grupo: String) -> bool:
+	var m: MenuButton = _ui.get("_btn_dados")
+	var i: int = _entrada_menu(m, "⚄ %s · tirada" % _rotulo_dado(grupo))
+	return m.disabled or i < 0 or m.get_popup().is_item_disabled(i)
+
+
+func _entradas_dados() -> int:
+	var m: MenuButton = _ui.get("_btn_dados")
+	m.about_to_popup.emit()
+	var n: int = 0
+	for i in m.get_popup().item_count:
+		n += 1 if m.get_popup().get_item_text(i).begins_with("⚄ ") else 0
+	return n

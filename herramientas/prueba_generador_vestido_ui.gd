@@ -3,7 +3,7 @@ extends SceneTree
 ## herramienta»). Sin ventana: instancia la herramienta como la abre GENERADOR_MAPAS.cmd, abre CuevaTerrafinaGen01 y la maneja llamando a sus funciones y
 ## controles (los que toca una persona). NO escribe nada en el proyecto (no exporta).
 ##   godot --headless --path . --script res://herramientas/prueba_generador_vestido_ui.gd
-## 1 · la casilla «Vestido» sale con un mapa vestido y no con uno sin vestido (Cueva_Terrafina); apagada, un clic elige la sala como siempre;
+## 1 · «Ver ▸ Vestido» sale con un mapa vestido y no con uno sin vestido (Cueva_Terrafina); sin la capa, un clic elige la sala como siempre;
 ## 2 · encendida, un clic en una casilla con vestido elige su vestido: inspector con sus piezas, acciones (las mismas en el menú), ficha con «vestido:»;
 ## 3 · quitar una pieza, deshacer y rehacer; «Quitar el vestido de esta casilla»; «Volver a poner»;
 ## 4 · mover (arrastre): sus piezas van a otra casilla, la selección las sigue; mover a una pared se rechaza con motivo y no deja nada pedido;
@@ -117,15 +117,16 @@ func _suelo_libre(lejos_de: Vector2i) -> Vector2i:
 
 
 func _todo() -> void:
-	var cb: CheckBox = _ui.get("_cb_ver_vestido")
-	_ok(cb != null, "existe la casilla «Vestido» en el pie de la vista")
+	# 11/12: la capa se pone desde «Ver ▾» (menú de la barra de abajo), que solo ofrece «Vestido» con un mapa que lo lleva.
+	var ver: MenuButton = _ui.get("_menu_ver")
+	_ok(ver != null, "existe el menú «Ver» en la barra de abajo")
 	# --- 1 ---
 	_ok(bool(_ui.call("_abrir_mapa", "Cueva_Terrafina")), "abre Cueva_Terrafina (sin aspecto piloto)")
 	await _asentar()
-	_ok(not cb.visible, "1 · con un mapa sin vestido de cueva, la casilla «Vestido» no se ve")
+	_ok(not _menu_tiene(ver, "Vestido"), "1 · con un mapa sin vestido de cueva, «Ver» no ofrece «Vestido»")
 	_ok(bool(_ui.call("_abrir_mapa", "CuevaTerrafinaGen01")), "abre CuevaTerrafinaGen01")
 	await _asentar()
-	_ok(cb.visible and not cb.button_pressed, "1 · con un mapa vestido, la casilla «Vestido» se ve, apagada")
+	_ok(_menu_tiene(ver, "Vestido") and not bool((_ui.get("_vista") as Control).get("ver_vestido")), "1 · con un mapa vestido, «Ver» ofrece «Vestido», sin marcar")
 	var vest: Array = _mapa().get("vestido", [])
 	_ok(vest.size() == _lineas_vestido().size() and vest.size() > 50, "1 · la herramienta tiene las %d piezas del vestido" % vest.size())
 	var c: Vector2i = _casilla_con_vestido(2)
@@ -133,9 +134,9 @@ func _todo() -> void:
 	_ui.call("_al_clicar_sala", c)
 	_ok(String(_sel().get("clase", "")) != "vestido", "1 · con la capa apagada, el clic en esa casilla NO elige el vestido (elige: %s)" % String(_sel().get("clase", "")))
 	# --- 2 ---
-	cb.button_pressed = true
+	_marcar(ver, "Vestido")
 	await _frames(1)
-	_ok(bool((_ui.get("_vista") as Control).get("ver_vestido")), "2 · encender «Vestido» enciende la capa de la vista")
+	_ok(bool((_ui.get("_vista") as Control).get("ver_vestido")), "2 · marcar «Ver ▸ Vestido» enciende la capa de la vista")
 	_ui.call("_al_clicar_sala", c)
 	_ok(String(_sel().get("clase", "")) == "vestido" and _sel()["c"] == c, "2 · con la capa encendida, el clic elige el vestido de la casilla")
 	var ids: Array = _ids_acciones()
@@ -237,9 +238,29 @@ func _todo() -> void:
 	_ok(not _par().has("vestido_quitado") and not _par().has("vestido_movido") and not _par().has("sin_vestir") and quedan == 0, "5 · «Borrar retoques» limpia también el vestido")
 	# Apagar la capa
 	_ui.call("_seleccionar", _ui.call("_sel_vestido", c))
-	cb.button_pressed = false
+	_marcar(ver, "Vestido")
 	await _frames(1)
 	_ok(String(_sel().get("clase", "")) != "vestido", "1 · apagar la capa deja de tener elegido el vestido")
+
+
+## ¿El menú (desplegado como lo haría una persona) tiene una entrada que empieza por `texto`?
+func _menu_tiene(m: MenuButton, texto: String) -> bool:
+	m.about_to_popup.emit()
+	var pm: PopupMenu = m.get_popup()
+	for i in pm.item_count:
+		if pm.get_item_text(i).begins_with(texto):
+			return true
+	return false
+
+
+## Pulsa la entrada del menú que empieza por `texto`.
+func _marcar(m: MenuButton, texto: String) -> void:
+	m.about_to_popup.emit()
+	var pm: PopupMenu = m.get_popup()
+	for i in pm.item_count:
+		if pm.get_item_text(i).begins_with(texto):
+			pm.id_pressed.emit(pm.get_item_id(i))
+			return
 
 
 func _textos(n: Node) -> String:

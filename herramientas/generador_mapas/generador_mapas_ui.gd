@@ -13,6 +13,10 @@ extends Control
 ## Abajo: «Otra semilla» (F5), deshacer y rehacer (Ctrl+Z, Ctrl+Y o Ctrl+Mayús+Z), «Exportar a Godot» (escribe mundo/datos_nivel/mapas/<Nombre>.txt y
 ## escenas/Prueba<Nombre>.tscn) y «Probar en el juego» (exporta y abre el nivel en otra ventana). NADA se escribe en el proyecto hasta pulsar Exportar.
 ## El generador es `generador_mazmorra.gd` (datos puros) y lo que escribe los archivos, `exportador_mapa.gd`.
+## 11/12 (Pablo: «que sea fácil de usar; aglutina acciones»): la barra de abajo queda en nueve controles: forma, ⚄ todo (F5), «⚄ Una parte ▾» (los dados
+## por etapa, que salen de la pestaña Mapa), deshacer, rehacer, pincel, «Ver ▾» (contenido, recorrido, vestido, leyenda, texto del .txt, encajar), «Archivo ▾»
+## (abrir, exportar, copiar, hornear, regenerar niveles) y «▶ Probar en el juego». «Borrar retoques» es «Volver todo a automático…» del inspector del nivel.
+## Con receta, los controles que anula no salen (una nota lo dice). Los avisos que solo cambian de sala salen en una línea (`avisos_agrupados`).
 ## 3/12 (FASE 1, «que retocar sea barato»): candado del plano en la barra de abajo («Plano libre» / «Plano fijado»; el primer retoque a mano lo fija solo, y
 ## con él F5 es «Otra tirada de contenido»); dados por etapa bajo CONTENIDO (pestaña Mapa); clic en una sala con el pincel «ninguno» = elegirla y retocarla
 ## (panel «Sala N» a la derecha; clic derecho sin arrastrar = su menú): otra tirada, otro puzle, dejar vacía, fijar y «Jugar desde aquí»; y «Retoques sin
@@ -143,6 +147,7 @@ const CAMPOS: Array = [
 	{"k": "receta", "r": "Receta", "t": "receta", "alg": "recorrido"},
 	{"k": "tamano_auto", "r": "Tamaño automático", "t": "bool", "alg": "recorrido",
 		"a": "Marcado: el mapa mide lo que ocupe el recorrido más 2 casillas de roca por lado (ancho y alto no se usan).\nDesmarcado: el recorrido se centra en un mapa de «Ancho» × «Alto» (si no cabe, lo dice)."},
+	{"t": "nota", "r": "Con receta, el tesoro, la llave, los pasos cerrados y las salidas los dice el recorrido: esos controles no salen aquí.", "alg": "recorrido"},
 	{"t": "titulo", "r": "SALAS Y PASILLOS", "alg": "salas"},
 	{"k": "ancho_pasillo", "r": "Ancho de pasillo", "t": "int", "min": 1, "max": 3, "alg": "salas", "a": "Casillas de ancho de cada pasillo. Las salas crecen en la misma proporción. Con 1, los pasillos son de una sola casilla (difícil para combatir)."},
 	{"k": "sala_min", "r": "Sala mínima (huecos)", "t": "int", "min": 1, "max": 8, "alg": "salas", "a": "Lado mínimo de una sala, en huecos de pasillo. Con pasillo de 2, una sala de 3 huecos mide 8 casillas."},
@@ -1006,7 +1011,11 @@ var _texto: TextEdit = null
 var _estado: Label = null
 var _bajo_cursor: Label = null
 var _pincel: OptionButton = null
-var _abrir: MenuButton = null
+var _abrir: PopupMenu = null            ## 11/12: submenú «Abrir mapa generado» del menú «Archivo»
+var _menu_archivo: MenuButton = null     ## 11/12: abrir, exportar, copiar texto, hornear, regenerar niveles (antes cinco botones sueltos)
+var _menu_ver: MenuButton = null         ## 11/12: lo que se ve: contenido, recorrido, vestido, leyenda, texto del .txt, encajar (antes cuatro casillas y dos botones)
+var _btn_dados: MenuButton = null        ## 11/12: «⚄ Una parte»: los dados por etapa (antes catorce botones en la pestaña Mapa)
+var _caja_texto: VBoxContainer = null    ## 11/12: el texto del .txt, plegado de serie (menú «Ver»)
 var _confirmar: ConfirmationDialog = null
 var _tras_confirmar: Callable = Callable()
 var _lista_puzles: VBoxContainer = null  ## pestaña «Biblioteca», plegado de abajo: el reparto y los puzles de este mapa (se rehace cada vez que cambia el mapa)
@@ -1023,8 +1032,7 @@ var _rotulos: Dictionary = {}            ## clave → rótulo del control (para 
 var _etiquetas: Dictionary = {}          ## 3/12 (paso 1): clave → la etiqueta de su fila (en gris cuando la receta anula el control)
 var _lineas_id: Dictionary = {}          ## 3/12 (paso 1b): las líneas `; pieza` del mapa por id: {pieza, claves, c} (de ahí salen variantes, premios y destinos)
 var _iconos_obj: Array = []              ## 3/12 (paso 1b): la clave de icono de cada objeto del mapa (en su orden): la variante si se sabe (`clave_icono`)
-var _panel_leyenda: VBoxContainer = null ## 3/12 (paso 1b): la leyenda, plegada detrás del botón «?»
-var _btn_leyenda: Button = null
+var _panel_leyenda: VBoxContainer = null ## 3/12 (paso 1b): la leyenda, plegada (11/12: se abre desde el menú «Ver»)
 var _confirmar_perder: ConfirmationDialog = null   ## 2/12: «vas a perder retoques»: Seguir / Cancelar
 var _tras_perder: Callable = Callable()
 var _al_cancelar_perder: Callable = Callable()
@@ -1049,7 +1057,6 @@ var _fijado_al_retocar: bool = false      ## el último retoque a mano acaba de 
 var _sala_sel: int = -1                   ## la sala elegida con el pincel «ninguno» (NO entra en deshacer)
 var _btn_candado: Button = null
 var _btn_semilla: Button = null
-var _dados: Dictionary = {}               ## grupo de `semillas` → [botón de tirar, botón de volver a 0]
 var _aviso_v: HBoxContainer = null        ## «mapa antiguo: un solo dado» + «Pasar a dados por etapa»
 var _panel_sala: VBoxContainer = null
 var _panel_sin_sitio: VBoxContainer = null
@@ -1066,9 +1073,7 @@ var _resumen_receta: Label = null
 var _btn_editar: Button = null
 var _dlg_guardar: ConfirmationDialog = null
 var _le_guardar: LineEdit = null
-var _ver_recorrido: bool = false          ## conmutador «Ver recorrido» de la barra de abajo
-var _cb_ver_recorrido: CheckBox = null
-var _cb_ver_vestido: CheckBox = null          ## 11/12: la capa del vestido de cueva (visible solo con un mapa que lo lleva)
+var _ver_recorrido: bool = false          ## «Recorrido» del menú «Ver»
 # 3/12 (fase 3): plantillas que rinden más.
 var _editor_pl: EditorPlantilla = null    ## el editor de plantillas (oculto hasta abrir una)
 var _cuerpo: HBoxContainer = null         ## pestañas + vista + panel derecho (se ocultan con el editor abierto)
@@ -1524,16 +1529,21 @@ func _montar() -> void:
 	_panel_leyenda.add_theme_constant_override("separation", 3)
 	_panel_leyenda.visible = false
 	der.add_child(_panel_leyenda)
+	# 11/12: el texto del .txt ya no ocupa media columna siempre: se enseña desde «Ver ▸ Texto del .txt» (y «Archivo ▸ Copiar texto» lo copia sin verlo).
+	_caja_texto = VBoxContainer.new()
+	_caja_texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_caja_texto.visible = false
+	der.add_child(_caja_texto)
 	var rot: Label = Label.new()
 	rot.text = "Lo que se escribiría en mapas/<Nombre>.txt:"
-	der.add_child(rot)
+	_caja_texto.add_child(rot)
 	_texto = TextEdit.new()
 	_texto.editable = false
 	_texto.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_texto.custom_minimum_size = Vector2(0, 220)          # 3/12: dentro del ScrollContainer, sin mínimo se quedaría en cero
 	_texto.add_theme_font_override("font", _mono)
 	_texto.add_theme_font_size_override("font_size", 13)
-	der.add_child(_texto)
+	_caja_texto.add_child(_texto)
 	# --- abajo: acciones ---
 	# 3/12: HFlowContainer y no HBox: con todos los botones la barra no cabía en una ventana de menos de ~2000 px y empujaba la columna
 	# derecha fuera de la pantalla. Ahora, si falta sitio, los botones bajan a una segunda fila.
@@ -1547,10 +1557,19 @@ func _montar() -> void:
 	_btn_candado = _boton(pie, "□ Forma libre", _al_pulsar_candado, "")
 	_btn_candado.custom_minimum_size = Vector2(170, 0)
 	_btn_semilla = _boton(pie, "⚄ Todo: otro mapa (F5)", _otra_semilla, "")
+	# 11/12 (Pablo: «evita que haya muchas cosas distintas, aglutina acciones»): la barra pasa de 17 controles a 9. Los dados por etapa (antes 14 botones en la
+	# pestaña Mapa) van a «⚄ Una parte ▾»; lo que se ve (contenido, recorrido, vestido, leyenda, texto del .txt, encajar) a «Ver ▾»; abrir, exportar, copiar,
+	# hornear y regenerar niveles a «Archivo ▾»; «Borrar retoques» al inspector del nivel, junto a la lista de lo puesto a mano. Fuera de menú solo queda lo de
+	# cada momento: la forma, el dado de todo, deshacer, el pincel y «Probar en el juego».
+	_btn_dados = MenuButton.new()
+	_btn_dados.text = "⚄ Una parte ▾"
+	_btn_dados.flat = false
+	_btn_dados.about_to_popup.connect(_llenar_menu_dados)
+	_btn_dados.get_popup().id_pressed.connect(_al_menu_dados)
+	pie.add_child(_btn_dados)
 	_btn_deshacer = _boton(pie, "Deshacer", _deshacer_paso, "")
 	_btn_rehacer = _boton(pie, "Rehacer", _rehacer_paso, "")
 	_actualizar_botones_deshacer()
-	_boton(pie, "Encajar vista", func() -> void: _vista.ajustar(), "Vuelve a ver el mapa entero.")
 	var lp: Label = Label.new()
 	lp.text = "   Pincel:"
 	pie.add_child(lp)
@@ -1559,42 +1578,32 @@ func _montar() -> void:
 	_pincel.tooltip_text = "Con un pincel elegido, el botón izquierdo pinta sobre la vista. El contenido (enemigos, cofres…) se recoloca solo."
 	_pincel.item_selected.connect(_al_elegir_pincel)
 	pie.add_child(_pincel)
-	_boton(pie, "Borrar retoques", _pedir_borrar_retoques, "Quita TODOS los retoques a mano: lo pintado, los enlaces cambiados, los puzles puestos a mano, lo movido, lo añadido y lo quitado,\nlas piezas y los premios retocados, los nombres de sala, las salas fijadas, vacías o con tirada propia y la lista de «Retoques sin sitio».\nNo desbloquea la forma ni toca los dados por etapa. Antes pregunta, con el recuento. Se puede deshacer con Ctrl+Z.")
-	var ver: CheckBox = CheckBox.new()
-	ver.text = "Contenido"
-	ver.button_pressed = true
-	ver.tooltip_text = "Desmarcado se ve solo el mapa, sin enemigos, cofres ni salas marcadas."
-	ver.toggled.connect(_al_ver_contenido)
-	pie.add_child(ver)
-	_cb_ver_recorrido = CheckBox.new()
-	_cb_ver_recorrido.text = "Ver recorrido"
-	_cb_ver_recorrido.tooltip_text = "Dibuja sobre el mapa el RECORRIDO: una línea entre las salas unidas, el icono de cada cierre (candado = llave, puerta = barrera,\ncruz = cerrojo, abismo = precipicio), una flecha punteada de lo que abre cada cierre y el orden en que se llega a cada sala (1º, 2º…).\nCon receta es su grafo; sin receta, el que sale del mapa (pasillos, puertas, llave y barreras que puso el generador; el orden es aproximado)."
-	_cb_ver_recorrido.toggled.connect(_al_ver_recorrido)
-	pie.add_child(_cb_ver_recorrido)
-	# 11/12: la capa del vestido de cueva (solo se ve con un mapa que lo lleva: cueva con «Aspecto del piloto»).
-	_cb_ver_vestido = CheckBox.new()
-	_cb_ver_vestido.text = "Vestido"
-	_cb_ver_vestido.visible = false
-	_cb_ver_vestido.tooltip_text = "Enseña el VESTIDO de la cueva: un punto verde por pieza de atrezo, uno naranja por antorcha, una cruz roja en lo quitado, una raya en lo movido\ny las casillas «sin vestir» rayadas. Con la capa encendida, un clic en una casilla con vestido la elige: en el inspector, sus piezas una a una\n(quitar o volver a poner), «Mover…» (también se arrastra), «Quitar el vestido de esta casilla» y «No vestir esta casilla».\nLos retoques se guardan en el mapa y sobreviven a regenerar mientras no cambie la sala. Apagada, los clics eligen salas y objetos como siempre."
-	_cb_ver_vestido.toggled.connect(_al_ver_vestido)
-	pie.add_child(_cb_ver_vestido)
-	# 3/12 (paso 1b): la leyenda, detrás de «?» (se abre en la columna de la derecha, encima del texto del mapa).
-	_btn_leyenda = _boton(pie, "?", func() -> void: _mostrar_leyenda(not _panel_leyenda.visible),
-		"LEYENDA: qué es cada icono, color y marca, solo de lo que hay en este mapa (salas · enemigos · objetos · cierres · terreno).\nPara una casilla concreta, deja el ratón quieto encima: sale su ficha.")
-	_btn_leyenda.toggle_mode = true
-	_btn_leyenda.custom_minimum_size = Vector2(34, 0)
-	_abrir = MenuButton.new()
-	_abrir.text = "Abrir mapa generado ▾"
-	_abrir.flat = false
-	_abrir.tooltip_text = "Recupera los parámetros (y los retoques) de un mapa que exportó esta herramienta."
+	_menu_ver = MenuButton.new()
+	_menu_ver.text = "Ver ▾"
+	_menu_ver.flat = false
+	_menu_ver.tooltip_text = "Qué se dibuja sobre el mapa y qué paneles se enseñan."
+	_menu_ver.about_to_popup.connect(_llenar_menu_ver)
+	_menu_ver.get_popup().id_pressed.connect(_al_menu_ver)
+	_menu_ver.get_popup().hide_on_checkable_item_selection = false
+	pie.add_child(_menu_ver)
+	_menu_archivo = MenuButton.new()
+	_menu_archivo.text = "Archivo ▾"
+	_menu_archivo.flat = false
+	_menu_archivo.tooltip_text = "Abrir un mapa, exportarlo, copiar su texto, hornearlo y regenerar todos los niveles."
+	var pa: PopupMenu = _menu_archivo.get_popup()
+	_abrir = PopupMenu.new()
 	_abrir.about_to_popup.connect(_llenar_abrir)
-	_abrir.get_popup().id_pressed.connect(_al_abrir)
-	pie.add_child(_abrir)
-	_boton(pie, "Copiar texto", _copiar_texto, "Copia el .txt al portapapeles sin escribir nada.")
-	_boton(pie, "Exportar a Godot", func() -> void: _exportar(false), "Escribe mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn.")
-	_boton(pie, "Probar en el juego", func() -> void: _exportar(true), "Exporta y abre el nivel en otra ventana.")
-	_boton(pie, "Regenerar niveles…", _abrir_regenerar, "Comprueba TODOS los niveles generados (o los de un lote) con el código de hoy: cuáles quedan igual, cuáles cambiarían y qué,\ny deja elegir cuáles reescribir (con copia de lo anterior). Los retoques de cada .txt mandan. Mientras comprueba, la herramienta sigue funcionando.")
-	_boton(pie, "Hornear", _hornear, "Exporta y convierte el nivel en mundo/datos_nivel/Nivel_<Nombre>.tscn, EDITABLE en Godot (mover, girar, borrar y añadir piezas a mano).\nEs lo mismo que pulsar F9 dentro del juego. Es el último paso: con el nivel horneado, la herramienta ya no vuelve a exportar ese nombre.")
+	_abrir.id_pressed.connect(_al_abrir)
+	pa.add_submenu_node_item("Abrir mapa generado", _abrir, 0)
+	pa.set_item_tooltip(0, "Recupera los parámetros (y los retoques) de un mapa que exportó esta herramienta.")
+	pa.add_separator()
+	for it in MENU_ARCHIVO:
+		pa.add_item(String(it[1]), int(it[0]))
+		pa.set_item_tooltip(pa.item_count - 1, String(it[2]))
+	pa.id_pressed.connect(_al_menu_archivo)
+	pie.add_child(_menu_archivo)
+	var probar: Button = _boton(pie, "▶ Probar en el juego", func() -> void: _exportar(true), "Exporta (mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn) y abre el nivel en otra ventana.")
+	probar.add_theme_color_override("font_color", Color(0.55, 0.9, 0.6))
 	var pie2: HBoxContainer = HBoxContainer.new()
 	todo.add_child(pie2)
 	_estado = Label.new()
@@ -1667,7 +1676,7 @@ func _montar() -> void:
 	_dlg_comprobar.add_child(scroll_c)
 	add_child(_dlg_comprobar)
 	_actualizar_candado()
-	_decir("Nada se escribe en el proyecto hasta pulsar «Exportar a Godot». Rueda = zoom · botón derecho = mover la vista · clic (pincel «elegir») = elegir lo que hay y verlo en el inspector; clic derecho = su menú; arrastrar lo elegido = moverlo · lo que se pone sale de la «Biblioteca».")
+	_decir("Nada se escribe en el proyecto hasta «▶ Probar en el juego» o «Archivo ▸ Exportar a Godot». Rueda = zoom · botón derecho = mover la vista · clic (pincel «elegir») = elegir lo que hay y verlo en el inspector; clic derecho = su menú; arrastrar lo elegido = moverlo · lo que se pone sale de la «Biblioteca».")
 
 
 ## Los pinceles: SOLO terreno (3/12, paso 2: poner puzles, lugares, jefes, enemigos y cofres es de la biblioteca; paso 3: enlazar y mover son acciones del
@@ -1712,6 +1721,79 @@ func _al_ver_contenido(si: bool) -> void:
 	_vista.queue_redraw()
 
 
+## 11/12: «Archivo ▾» (antes cinco botones en la barra): [id, texto, ayuda]. «Abrir mapa generado» es su submenú (id 0).
+const MENU_ARCHIVO: Array = [
+	[1, "Exportar a Godot", "Escribe mapas/<Nombre>.txt y escenas/Prueba<Nombre>.tscn (sin abrir el juego; para abrirlo, «▶ Probar en el juego»)."],
+	[2, "Copiar texto del .txt", "Copia el .txt al portapapeles sin escribir nada."],
+	[3, "Hornear…", "Exporta y convierte el nivel en mundo/datos_nivel/Nivel_<Nombre>.tscn, EDITABLE en Godot (mover, girar, borrar y añadir piezas a mano).\nEs lo mismo que pulsar F9 dentro del juego. Es el último paso: con el nivel horneado, la herramienta ya no vuelve a exportar ese nombre."],
+	[4, "Regenerar niveles…", "Comprueba TODOS los niveles generados (o los de un lote) con el código de hoy: cuáles quedan igual, cuáles cambiarían y qué,\ny deja elegir cuáles reescribir (con copia de lo anterior). Los retoques de cada .txt mandan. Mientras comprueba, la herramienta sigue funcionando."],
+]
+
+
+func _al_menu_archivo(id: int) -> void:
+	match id:
+		1:
+			_exportar(false)
+		2:
+			_copiar_texto()
+		3:
+			_hornear()
+		4:
+			_abrir_regenerar()
+
+
+## 11/12: «Ver ▾» (antes las casillas «Contenido», «Ver recorrido» y «Vestido» y los botones «?» y «Encajar vista», y el texto del .txt siempre abierto).
+## Se rehace al desplegarlo: «Vestido» solo sale con un mapa que lo lleva.
+enum VerMenu { CONTENIDO, RECORRIDO, VESTIDO, LEYENDA, TEXTO, ENCAJAR }
+
+
+func _llenar_menu_ver() -> void:
+	var m: PopupMenu = _menu_ver.get_popup()
+	m.clear()
+	m.add_check_item("Contenido (enemigos, cofres, piezas…)", VerMenu.CONTENIDO)
+	m.set_item_checked(m.item_count - 1, _vista.ver_contenido)
+	m.set_item_tooltip(m.item_count - 1, "Quitado, se ve solo el mapa, sin enemigos, cofres ni salas marcadas.")
+	m.add_check_item("Recorrido", VerMenu.RECORRIDO)
+	m.set_item_checked(m.item_count - 1, _ver_recorrido)
+	m.set_item_tooltip(m.item_count - 1, "Dibuja sobre el mapa el RECORRIDO: una línea entre las salas unidas, el icono de cada cierre (candado = llave, puerta = barrera,\ncruz = cerrojo, abismo = precipicio), una flecha punteada de lo que abre cada cierre y el orden en que se llega a cada sala (1º, 2º…).\nCon receta es su grafo; sin receta, el que sale del mapa (el orden es aproximado).")
+	if _hay_capa_vestido():
+		m.add_check_item("Vestido (atrezo y antorchas)", VerMenu.VESTIDO)
+		m.set_item_checked(m.item_count - 1, _vista.ver_vestido)
+		m.set_item_tooltip(m.item_count - 1, "Enseña el VESTIDO de la cueva: un punto verde por pieza de atrezo, uno naranja por antorcha, una cruz roja en lo quitado, una raya en lo movido\ny las casillas «sin vestir» rayadas. Con la capa puesta, un clic en una casilla con vestido la elige: en el inspector, sus piezas una a una\n(quitar o volver a poner), «Mover…» (también se arrastra), «Quitar el vestido de esta casilla» y «No vestir esta casilla».\nLos retoques se guardan en el mapa y sobreviven a regenerar mientras no cambie la sala. Sin la capa, los clics eligen salas y objetos como siempre.")
+	m.add_separator()
+	m.add_check_item("Leyenda", VerMenu.LEYENDA)
+	m.set_item_checked(m.item_count - 1, _panel_leyenda.visible)
+	m.set_item_tooltip(m.item_count - 1, "Qué es cada icono, color y marca, solo de lo que hay en este mapa. Para una casilla concreta, deja el ratón quieto encima: sale su ficha.")
+	m.add_check_item("Texto del .txt", VerMenu.TEXTO)
+	m.set_item_checked(m.item_count - 1, _caja_texto.visible)
+	m.set_item_tooltip(m.item_count - 1, "El texto que se escribiría en mapas/<Nombre>.txt, en la columna de la derecha.")
+	m.add_separator()
+	m.add_item("Encajar vista (ver el mapa entero)", VerMenu.ENCAJAR)
+
+
+func _al_menu_ver(id: int) -> void:
+	match id:
+		VerMenu.CONTENIDO:
+			_al_ver_contenido(not _vista.ver_contenido)
+		VerMenu.RECORRIDO:
+			_al_ver_recorrido(not _ver_recorrido)
+		VerMenu.VESTIDO:
+			_al_ver_vestido(not _vista.ver_vestido)
+		VerMenu.LEYENDA:
+			_mostrar_leyenda(not _panel_leyenda.visible)
+		VerMenu.TEXTO:
+			_caja_texto.visible = not _caja_texto.visible
+		VerMenu.ENCAJAR:
+			_vista.ajustar()
+	if _menu_ver.get_popup().visible:
+		_llenar_menu_ver()                                # (el menú sigue abierto al marcar: que enseñe lo de ahora)
+
+
+## ¿El mapa lleva vestido de cueva (o casillas «sin vestir»)? Solo entonces sale «Vestido» en «Ver».
+func _hay_capa_vestido() -> bool:
+	return not (_mapa.get("vestido", []) as Array).is_empty() or not _lista_par("sin_vestir").is_empty()
+
+
 func _al_ver_vestido(si: bool) -> void:
 	_vista.ver_vestido = si
 	if not si and String(_sel.get("clase", "")) == "vestido":
@@ -1727,7 +1809,7 @@ func _pedir_borrar_retoques() -> void:
 	if cuantos == "":
 		_decir("No hay retoques a mano que borrar.")
 		return
-	_pedir_perder("Borrar retoques", "Se borrarán TODOS los retoques a mano: %s.\n\nLa forma y los dados no cambian. Ctrl+Z lo deshace.\n\n¿Borrarlos?" % cuantos,
+	_pedir_perder("Volver todo a automático", "Se borrarán TODOS los retoques a mano: %s.\n\nLa forma y los dados no cambian. Ctrl+Z lo deshace.\n\n¿Borrarlos?" % cuantos,
 		_borrar_retoques, Callable(), "Borrar")
 
 
@@ -1776,8 +1858,12 @@ func _fila(lista: VBoxContainer, campo: Dictionary) -> void:
 		caja.add_child(t)
 		lista.add_child(caja)
 		_filas.append([caja, alg, ""])
-		if String(campo["r"]) == "CONTENIDO" and _dados.is_empty():
-			_fila_dados(lista)                 # 3/12: los dados por etapa, debajo del título CONTENIDO de la pestaña «Mapa»
+		return                                 # (11/12: los dados por etapa ya no van aquí: «⚄ Una parte ▾» de la barra de abajo)
+	if String(campo["t"]) == "nota":
+		# 11/12: una línea de explicación (con receta: qué controles no salen porque los decide el recorrido).
+		var nota: Label = _rotulo_pz(String(campo["r"]), Color(0.7, 0.7, 0.68), 12)
+		lista.add_child(nota)
+		_filas.append([nota, alg, ""])
 		return
 	if String(campo["t"]) == "sub":
 		# 3/12 (paso 1): subtítulo de un grupo dentro de una sección (CONTENIDO: enemigos, puzles, pasos cerrados…).
@@ -2049,7 +2135,7 @@ func _actualizar_candado() -> void:
 	_btn_candado.tooltip_text = ("FORMA BLOQUEADA: las paredes, las salas y sus números ya no cambian (se guarda en el .txt al exportar).\nLos controles de forma están apagados. F5 es el dado de todo el CONTENIDO.\nPúlsalo para DESBLOQUEAR la forma (si hay retoques, te pregunta antes)." if fijo else
 		"FORMA LIBRE: la forma sale de la semilla y de los parámetros de forma.\nPúlsalo para BLOQUEAR la forma tal como se ve. El primer retoque a mano (pintar, poner, mover, enlazar o tocar una sala) la bloquea solo.")
 	_btn_semilla.text = "⚄ Todo el contenido (F5)" if fijo else "⚄ Todo: otro mapa (F5)"
-	_btn_semilla.tooltip_text = ("DADO DE TODO: vuelve a tirar TODO el contenido (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) sin tocar la forma,\nlo puesto a mano ni las salas fijadas. Para una sola etapa, los dados de la pestaña Mapa; para una sala, el de su panel." if fijo else
+	_btn_semilla.tooltip_text = ("DADO DE TODO: vuelve a tirar TODO el contenido (puzles, barreras, campamentos, cofres, enemigos, charcas y decorado) sin tocar la forma,\nlo puesto a mano ni las salas fijadas. Para una sola etapa, «⚄ Una parte ▾»; para una sala, «⚄ Dado de la sala» en su inspector." if fijo else
 		"DADO DE TODO, con la forma libre: otra semilla, es decir, genera otro mapa con los mismos parámetros. Los retoques de cada sala se llevan a la sala del mismo sitio;\nlos que no encajen esperan en «Retoques sin sitio».")
 	# 3/12 (paso 1): un control está APAGADO si la forma está bloqueada (los de forma) o si una capa de más fuerza lo anula (la receta: `motivo_anulado`);
 	# su ayuda empieza diciendo por qué y su etiqueta se ve en gris. Nunca queda activo un control que no hace nada.
@@ -2068,6 +2154,8 @@ func _actualizar_candado() -> void:
 		if por_forma:
 			delante += AYUDA_PLANO_FIJADO
 		c.tooltip_text = delante + String(_ayudas.get(k, ""))
+		if motivo != "" and c.get_parent() is Control:
+			(c.get_parent() as Control).visible = false        # 11/12: lo que la receta anula no sale (lo dice una nota de la sección RECORRIDO)
 		var et: Label = _etiquetas.get(k)
 		if et != null:
 			if motivo != "":
@@ -2102,39 +2190,53 @@ func motivo_anulado(k: String) -> String:
 	return ""
 
 
-## Los dados por etapa: debajo del título CONTENIDO de la pestaña «Mapa». Cada uno sube 1 la tirada de su grupo; el «0» (o clic derecho) la devuelve a 0.
-func _fila_dados(lista: VBoxContainer) -> void:
-	lista.add_child(_rotulo_pz("⚄ Dado de una sola etapa del contenido (la forma no cambia). El número es la tirada; «0» o clic derecho la devuelve a la de serie.", Color(0.75, 0.75, 0.75), 12))
-	var rejilla: GridContainer = GridContainer.new()
-	rejilla.columns = 2
-	for et in ETAPAS_DADO:
-		var grupo: String = String(et[0])
-		var fila: HBoxContainer = HBoxContainer.new()
-		fila.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var b: Button = _boton(fila, "", func() -> void: _tirar_etapa(grupo, false), "")
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.gui_input.connect(func(ev: InputEvent) -> void:
-			if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_RIGHT and (ev as InputEventMouseButton).pressed:
-				_tirar_etapa(grupo, true))
-		var cero: Button = _boton(fila, "0", func() -> void: _tirar_etapa(grupo, true), "")
-		_dados[grupo] = [b, cero, String(et[1]), String(et[2])]
-		rejilla.add_child(fila)
-	lista.add_child(rejilla)
+## 11/12: los dados por etapa, en el menú «⚄ Una parte ▾» de la barra de abajo (antes, 7 botones con su «0» en la pestaña Mapa). Se rehace al desplegarlo:
+## una entrada por etapa (clic = tirada siguiente), otra para devolver a la de serie cada etapa que no esté en 0, y «Todas a la de serie».
+const ID_DADOS_A_CERO: int = 100
+const ID_DADOS_TODAS: int = 200
+
+
+func _llenar_menu_dados() -> void:
+	var m: PopupMenu = _btn_dados.get_popup()
+	m.clear()
+	var v2: bool = _es_v2()
+	var sem: Dictionary = _par.get("semillas", {}) if _par.get("semillas", {}) is Dictionary else {}
+	for i in range(ETAPAS_DADO.size()):
+		var et: Array = ETAPAS_DADO[i]
+		var n: int = int(sem.get(String(et[0]), 0))
+		m.add_item("⚄ %s · tirada %d" % [String(et[1]), n], i)
+		m.set_item_tooltip(m.item_count - 1, String(et[2]) + "\n\nClic: tirada siguiente (ahora la %d)." % n)
+		m.set_item_disabled(m.item_count - 1, not v2)
+	var en_uso: Array = ETAPAS_DADO.filter(func(et: Array) -> bool: return int(sem.get(String(et[0]), 0)) != 0)
+	if not en_uso.is_empty():
+		m.add_separator()
+		for i in range(ETAPAS_DADO.size()):
+			if int(sem.get(String(ETAPAS_DADO[i][0]), 0)) != 0:
+				m.add_item("↺ %s a la tirada de serie" % String(ETAPAS_DADO[i][1]), ID_DADOS_A_CERO + i)
+		if en_uso.size() > 1:
+			m.add_item("↺ Todas a la tirada de serie", ID_DADOS_TODAS)
+
+
+func _al_menu_dados(id: int) -> void:
+	if id == ID_DADOS_TODAS:
+		for et in ETAPAS_DADO:
+			_tirar_etapa(String(et[0]), true)
+		_decir("Todas las etapas, de vuelta a la tirada de serie.")
+	elif id >= ID_DADOS_A_CERO:
+		_tirar_etapa(String(ETAPAS_DADO[id - ID_DADOS_A_CERO][0]), true)
+	else:
+		_tirar_etapa(String(ETAPAS_DADO[id][0]), false)
 
 
 func _actualizar_dados() -> void:
 	var v2: bool = _es_v2()
-	var sem: Dictionary = _par.get("semillas", {}) if _par.get("semillas", {}) is Dictionary else {}
-	for grupo in _dados:
-		var d: Array = _dados[grupo]
-		var n: int = int(sem.get(grupo, 0))
-		(d[0] as Button).text = "⚄ %s · tirada %d" % [String(d[2]), n]
-		(d[0] as Button).disabled = not v2
-		(d[1] as Button).disabled = not v2 or n == 0
-		var por_que: String = "" if v2 else "APAGADO: este mapa es antiguo (un solo dado para todo). Pásalo a dados por etapa con el aviso del panel derecho.\n\n"
-		(d[0] as Button).tooltip_text = por_que + String(d[3]) + "\n\nClic: tirada siguiente (ahora la %d). Clic derecho: vuelve a la 0." % n
-		(d[1] as Button).tooltip_text = por_que + "Vuelve la tirada de «%s» a la de serie (0)." % String(d[2])
+	if _btn_dados != null:
+		_btn_dados.disabled = not v2
+		var sem: Dictionary = _par.get("semillas", {}) if _par.get("semillas", {}) is Dictionary else {}
+		var tocadas: int = ETAPAS_DADO.filter(func(et: Array) -> bool: return int(sem.get(String(et[0]), 0)) != 0).size()
+		_btn_dados.text = "⚄ Una parte ▾" if tocadas == 0 else "⚄ Una parte (%d) ▾" % tocadas
+		_btn_dados.tooltip_text = ("APAGADO: este mapa es antiguo (un solo dado para todo). Pásalo a dados por etapa con el aviso del panel derecho." if not v2 else
+			"Vuelve a tirar SOLO UNA ETAPA del contenido (puzles, barreras, campamentos y jefe, cofres, enemigos, charcas o decorado), sin tocar la forma ni lo demás.\nPara todo el contenido, el botón de al lado (F5); para una sala, «⚄ Dado de la sala» en su inspector.")
 	if _aviso_v != null:
 		_aviso_v.visible = not v2
 
@@ -3212,6 +3314,36 @@ func _jugar_desde(id: int) -> void:
 	_decir("Jugando desde la sala %d (copia temporal «%s»: el nivel «%s» no se toca; se borra al volver a usarlo o al cerrar la herramienta)." % [id, String(r["nombre"]), String(_par["nombre"])])
 
 
+
+## 11/12: los avisos que solo cambian en la sala («Sala de 5×2 en 16,81: la cámara tendrá que…», uno por sala) salen en UNA línea con todas las salas:
+## «8 salas (5×2 en 16,81 · 4×2 en 33,59 · …): la cámara tendrá que…». Los demás, tal cual y en su orden.
+static func avisos_agrupados(avisos: Array) -> PackedStringArray:
+	var re: RegEx = RegEx.create_from_string("^Sala de (\\d+×\\d+ en \\d+,\\d+): (.*)$")
+	var grupos: Dictionary = {}                       # resto → [salas]
+	var orden: Array = []                             # el texto suelto, o ["grupo", resto] en el sitio del primero
+	for a in avisos:
+		var m: RegExMatch = re.search(String(a))
+		if m == null:
+			orden.append(String(a))
+			continue
+		var resto: String = m.get_string(2)
+		if not grupos.has(resto):
+			grupos[resto] = []
+			orden.append(["grupo", resto])
+		(grupos[resto] as Array).append(m.get_string(1))
+	var r: PackedStringArray = PackedStringArray()
+	for o in orden:
+		if o is String:
+			r.append(o)
+			continue
+		var salas: Array = grupos[o[1]]
+		if salas.size() == 1:
+			r.append("Sala de %s: %s" % [salas[0], o[1]])
+		else:
+			var resto2: String = String(o[1]).replace("Agrándala o júntala con otra.", "Agrándalas o júntalas con otras.")
+			r.append("%d salas (%s): %s" % [salas.size(), " · ".join(PackedStringArray(salas)), resto2])
+	return r
+
 func _regenerar() -> void:
 	_sucio = false
 	_registrar_paso()
@@ -3243,12 +3375,8 @@ func _regenerar() -> void:
 	_actualizar_botones_deshacer()
 	var ms: float = (Time.get_ticks_usec() - t0) / 1000.0
 	_calcular_iconos()                                            # 3/12 (paso 1b): antes de dibujar (cada objeto con su variante)
-	if _cb_ver_vestido != null:
-		var con_vestido: bool = not (_mapa.get("vestido", []) as Array).is_empty() or not _lista_par("sin_vestir").is_empty()
-		_cb_ver_vestido.visible = con_vestido
-		if not con_vestido and _cb_ver_vestido.button_pressed:
-			_cb_ver_vestido.set_pressed_no_signal(false)
-			_vista.ver_vestido = false
+	if _vista.ver_vestido and not _hay_capa_vestido():
+		_vista.ver_vestido = false                                # (un mapa sin vestido: la capa se quita sola)
 	_vista.poner(_mapa)
 	_refrescar_puzles()
 	if _sala_por_id(_sala_sel).is_empty():
@@ -3290,7 +3418,7 @@ func _regenerar() -> void:
 			l.append("[color=#ff7a6b]✖ Existe %s (horneado): este nombre ya no se exporta, para no pisar tus ediciones. Edítalo en Godot o cambia el nombre.[/color]" % String(est["horneado"]).get_file())
 		elif String(est["mapa"]) != "":
 			l.append("[color=#e8c56a]● %s ya existe (lo generó esta herramienta): exportar lo sobrescribe.[/color]" % String(est["mapa"]).get_file())
-	for a in _mapa["avisos"]:
+	for a in avisos_agrupados(_mapa["avisos"]):
 		l.append("[color=#e8c56a]● %s[/color]" % EditorRecorrido.dicho_sin_nodo(String(a), "sala"))
 	# Las salidas: bien escritas y a un nivel que el juego conozca.
 	var conocidos: Dictionary = load("res://nucleo/niveles.gd").ESCENAS
@@ -4157,7 +4285,7 @@ func _mapas_abribles() -> PackedStringArray:
 
 ## Se llama cada vez que se despliega el menú (`about_to_popup`): así sale lo que se exportó hace un momento.
 func _llenar_abrir() -> void:
-	var menu: PopupMenu = _abrir.get_popup()
+	var menu: PopupMenu = _abrir
 	menu.clear()
 	for nombre in _mapas_abribles():
 		menu.add_item(nombre)
@@ -4168,7 +4296,7 @@ func _llenar_abrir() -> void:
 
 
 func _al_abrir(id: int) -> void:
-	var menu: PopupMenu = _abrir.get_popup()
+	var menu: PopupMenu = _abrir
 	var i: int = menu.get_item_index(id)
 	_abrir_mapa(String(menu.get_item_metadata(i)) if menu.get_item_metadata(i) != null else menu.get_item_text(i))
 
@@ -4428,8 +4556,6 @@ func _refrescar_recorrido() -> void:
 
 func _al_ver_recorrido(si: bool) -> void:
 	_ver_recorrido = si
-	if _cb_ver_recorrido != null and _cb_ver_recorrido.button_pressed != si:
-		_cb_ver_recorrido.set_pressed_no_signal(si)
 	_vista.recorrido = _datos_recorrido() if si else {}
 	_vista.queue_redraw()
 	if si:
@@ -5409,8 +5535,6 @@ func _mostrar_leyenda(si: bool) -> void:
 	if _panel_leyenda == null:
 		return
 	_panel_leyenda.visible = si
-	if _btn_leyenda != null:
-		_btn_leyenda.set_pressed_no_signal(si)
 	_refrescar_leyenda()
 
 
@@ -5487,7 +5611,7 @@ func _refrescar_leyenda() -> void:
 	var t: Label = _rotulo_pz("LEYENDA · solo lo que hay en este mapa", Color(0.95, 0.75, 0.35), 14)
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	cab.add_child(t)
-	_boton(cab, "✕", func() -> void: _mostrar_leyenda(false), "Cierra la leyenda (vuelve a abrirse con «?», abajo).")
+	_boton(cab, "✕", func() -> void: _mostrar_leyenda(false), "Cierra la leyenda (vuelve a abrirse con «Ver ▸ Leyenda», abajo).")
 	_panel_leyenda.add_child(cab)
 	var g: Dictionary = leyenda_presente()
 	var titulos: Dictionary = {"salas": "SALAS", "enemigos": "ENEMIGOS", "objetos": "OBJETOS", "cierres": "CIERRES Y ENLACES", "terreno": "TERRENO"}
@@ -5646,6 +5770,10 @@ func acciones_de(sel: Dictionary) -> Array:
 	match clase:
 		"nivel":
 			r.append(_accion("ver_mapa", "Parámetros del nivel (pestaña Mapa)", "Lleva a la pestaña Mapa: nombre, estilo, kit, rótulo, salidas, contenido… del nivel.", func() -> void: _ir_a_pestana("Mapa")))
+			# 11/12: «Borrar retoques» deja la barra de abajo y viene aquí, encima de la lista de todo lo puesto a mano (es el «volver a automático» del nivel).
+			var cuantos: String = _texto_recuento()
+			r.append(_accion("borrar_retoques", "Volver todo a automático…", ("Quita TODOS los retoques a mano: %s.\n" % cuantos if cuantos != "" else "No hay retoques a mano.\n") +
+				"No desbloquea la forma ni toca los dados por etapa. Antes pregunta, con el recuento. Ctrl+Z lo deshace.", _pedir_borrar_retoques, cuantos == ""))
 		"sala":
 			r.append_array(_acciones_sala(int(sel["sala"])))
 		"vestido":
@@ -5758,8 +5886,8 @@ func _vestido_movible(c: Vector2i) -> Array:
 
 ## Enciende la capa del vestido y elige el de la casilla `c` (desde la lista de lo puesto a mano).
 func _ver_vestido_en(c: Vector2i) -> void:
-	if _cb_ver_vestido != null and not _cb_ver_vestido.button_pressed:
-		_cb_ver_vestido.button_pressed = true
+	if not _vista.ver_vestido:
+		_al_ver_vestido(true)
 	_seleccionar(_sel_vestido(c))
 
 
