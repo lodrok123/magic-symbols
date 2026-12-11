@@ -18,6 +18,8 @@ var _terrazas: MeshInstance3D = null
 var _mat_nada: ShaderMaterial = null
 var _mat_muro_antes: Material = null
 var _montadas: bool = false
+var _contorno_previo: bool = true      ## ContornoAltura.activo al entrar al lab (se restaura al salir)
+var _contorno_montado: bool = true     ## con qué valor de ContornoAltura.activo está dibujado ahora (terrazas y pared)
 var _rotulo_lab: Label = null
 
 
@@ -27,6 +29,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	ContornoAltura.activo = _contorno_previo
 	Jugador3D.tope_niveles_nivel = 0
 	super._exit_tree()
 
@@ -36,19 +39,15 @@ func montar_alturas() -> void:
 	if _montadas or not is_inside_tree():
 		return
 	_montadas = true
+	_contorno_previo = ContornoAltura.activo
+	ContornoAltura.activo = g_nuevo          # ANTES = lo de hoy de verdad (sin contorno); DESPUÉS = contorno suavizado
+	_contorno_montado = g_nuevo
 	Jugador3D.tope_niveles_nivel = 2
 	for p in PISOS:
 		for y in range(int(p[1]), int(p[3]) + 1):
 			for x in range(int(p[0]), int(p[2]) + 1):
 				Terreno3D.fijar_altura(Vector2i(x, y), int(p[4]))
-	# Sin añadirlo al árbol: dentro, TerraFina3D arranca SU nivel (titán, suelo del escenario) y lo tapa todo.
-	var tf := TerraFina3D.new()
-	tf.m = self
-	tf.call("_montar_terrazas", _mapa, S)
-	tf.free()
-	_terrazas = get_node_or_null("Terrazas") as MeshInstance3D
-	if _terrazas != null and _terrazas.mesh != null and _terrazas.mesh.get_surface_count() > 1:
-		_mat_muro_antes = _terrazas.mesh.surface_get_material(1)
+	_montar_terrazas_lab()
 	_mat_nada = ShaderMaterial.new()
 	var sh := Shader.new()
 	sh.code = "shader_type spatial;\nrender_mode unshaded;\nvoid vertex() { POSITION = vec4(2.0, 2.0, 2.0, 1.0); }\nvoid fragment() { ALBEDO = vec3(0.0); }\n"
@@ -56,9 +55,30 @@ func montar_alturas() -> void:
 	_pared = ParedAltura3D.new()
 	_pared.name = "ParedAlturaLab"
 	add_child(_pared)
-	_pared.construir(bordes_de_altura(), estilo if estilo in ParedAltura3D.BIOMAS else "bosque", _mat_suelo, ALTO, Terreno3D.ALTO_NIVEL, S)
+	_construir_pared()
 	_montar_rotulo()
 	aplicar_modo(g_nuevo)
+
+
+## Dibuja la malla «Terrazas» con el código de Terra Fina (quita la anterior si hay). Con ContornoAltura.activo, tapa y muro siguen el contorno.
+func _montar_terrazas_lab() -> void:
+	var vieja := get_node_or_null("Terrazas")
+	if vieja != null:
+		remove_child(vieja)
+		vieja.free()
+	# Sin añadirlo al árbol: dentro, TerraFina3D arranca SU nivel (titán, suelo del escenario) y lo tapa todo.
+	var tf := TerraFina3D.new()
+	tf.m = self
+	tf.call("_montar_terrazas", _mapa, S, ContornoAltura.activo)
+	tf.free()
+	_terrazas = get_node_or_null("Terrazas") as MeshInstance3D
+	_mat_muro_antes = null
+	if _terrazas != null and _terrazas.mesh != null and _terrazas.mesh.get_surface_count() > 1:
+		_mat_muro_antes = _terrazas.mesh.surface_get_material(1)
+
+
+func _construir_pared() -> void:
+	_pared.construir(bordes_de_altura(), estilo if estilo in ParedAltura3D.BIOMAS else "bosque", _mat_suelo, ALTO, Terreno3D.ALTO_NIVEL, S)
 
 
 ## Cada borde donde una casilla con altura da a una vecina más baja (sin contar el borde del mapa ni los muros «#»).
@@ -83,6 +103,13 @@ func bordes_de_altura() -> Array:
 
 func aplicar_modo(nuevo: bool) -> void:
 	g_nuevo = nuevo
+	# ANTES enseña lo de hoy de verdad: sin contorno ni en la tapa ni en la pared. Si cambia, se rehacen las dos mallas.
+	if _montadas and nuevo != _contorno_montado:
+		ContornoAltura.activo = nuevo
+		_contorno_montado = nuevo
+		_montar_terrazas_lab()
+		if _pared != null:
+			_construir_pared()
 	if _pared != null:
 		_pared.visible = nuevo
 	if _terrazas != null and _terrazas.mesh != null and _terrazas.mesh.get_surface_count() > 1:

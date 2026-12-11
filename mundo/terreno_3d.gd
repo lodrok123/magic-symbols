@@ -1100,6 +1100,15 @@ static func realce_en(p: Vector3) -> float:
 	var rs: Variant = rampas.get(celda_de(p))
 	if rs != null:
 		for r in (rs as Array):
+			if (r as Array).size() == 6:
+				# Cuña de esquina saliente: [n1, n2, esquina, w, alto_arriba_rel, alto_abajo_rel] (11/12).
+				var q := Vector2(p.x, p.z) - (r[2] as Vector2)
+				var d1: float = q.dot(r[0])
+				var d2: float = q.dot(r[1])
+				var m: float = maxf(d1, d2)
+				if d1 >= 0.0 and d2 >= 0.0 and m < float(r[3]):
+					mejor = maxf(mejor, lerpf(float(r[4]), float(r[5]), m / float(r[3])))
+				continue
 			var d: float = Vector2(p.x, p.z).dot(r[0]) - float(r[1])
 			if d >= 0.0 and d < float(r[2]):
 				mejor = maxf(mejor, float(r[3]) * (1.0 - d / float(r[2])))

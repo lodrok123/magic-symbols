@@ -17,6 +17,8 @@ const VISTAS: Dictionary = {
 	"pared_2": [12.5, 4.5, 5.5, 1],
 	"escalon_1_2": [5.0, 4.0, 5.5, 1],
 	"foso": [4.5, 8.5, 5.0, 0],
+	"esquina": [8.5, 5.0, 3.5, 1],            # 11/12: de cerca, la esquina saliente sureste del +1 (casilla 8,5) y el encuentro con el +2
+	"esquina_2": [14.5, 3.0, 3.5, 1],         # la esquina saliente del +2 en el este (casilla 15,3)
 }
 
 

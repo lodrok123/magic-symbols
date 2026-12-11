@@ -229,7 +229,9 @@ static func leer_alturas(nivel: String) -> Array:
 ## Dibuja las terrazas: ni la maqueta ni el Lanzador pintan las alturas fijas (solo la tierra y las columnas de los hechizos).
 ## Una sola malla con color por vértice: la tapa de cada casilla elevada (verde, hierba corta o tierra, según su letra) y, donde la
 ## vecina es más baja, el muro de roca hasta el suelo de esa vecina. Las casillas del mapa de abajo quedan enterradas bajo la tapa.
-func _montar_terrazas(mapa: PackedStringArray, s: float) -> void:
+## `redondear` (11/12, lo usa el lab de alturas; Terra Fina en el juego lo deja en false): con ContornoAltura.activo, la tapa y el muro plano siguen
+## el contorno suavizado común (esquinas redondeadas) para casar con ParedAltura3D. Solo es dibujo: la lógica de alturas no cambia.
+func _montar_terrazas(mapa: PackedStringArray, s: float, redondear: bool = false) -> void:
 	# V7: con `terrazas_shader_suelo` la malla lleva DOS superficies: la tapa con el shader del suelo de la maqueta (`_mat_suelo`: mismo mapa, estados y
 	# textura por posición XZ que el suelo de abajo) y el muro con el material del costado del suelo (`_mat_lado_suelo`, triplanar). Si la maqueta no los
 	# tiene, o el interruptor está apagado, queda una sola superficie de color por vértice como antes (el muro va en el mismo SurfaceTool que la tapa).
@@ -249,6 +251,37 @@ func _montar_terrazas(mapa: PackedStringArray, s: float) -> void:
 	var alto_m: int = int(m.get("_alto"))
 	var n_celdas: int = 0
 	var n_muros: int = 0
+	var contorno: bool = redondear and ContornoAltura.activo
+	var dirs: Array = [[Vector2i(0, 1), COLOR_ROCA_S], [Vector2i(1, 0), COLOR_ROCA_LADO], [Vector2i(-1, 0), COLOR_ROCA_LADO], [Vector2i(0, -1), COLOR_ROCA_N]]
+	# Con contorno: los bordes (la misma regla que el muro: vecina más baja, sin contar el borde del mapa ni «#») y sus cadenas y esquinas.
+	var cadenas: Array = []
+	var salientes: Dictionary = {}       # casilla alta -> arcos salientes que le quitan la punta
+	var rincones: Array = []
+	if contorno:
+		var bordes: Array = []
+		for y in range(alto_m):
+			for x in range(ancho):
+				var c := Vector2i(x, y)
+				var n: int = Terreno3D.altura_en(c)
+				if n <= 0:
+					continue
+				for d in dirs:
+					var vec: Vector2i = c + (d[0] as Vector2i)
+					if vec.x < 0 or vec.y < 0 or vec.x >= ancho or vec.y >= alto_m or String(mapa[vec.y][vec.x]) == "#":
+						continue
+					var nv: int = Terreno3D.altura_en(vec)
+					if nv >= n:
+						continue
+					bordes.append({"c": c, "v": d[0], "y_alto": Terreno3D.alto_suelo + float(n) * Terreno3D.ALTO_NIVEL,
+						"y_bajo": Terreno3D.alto_suelo + float(nv) * Terreno3D.ALTO_NIVEL})
+		cadenas = ContornoAltura.cadenas(bordes, s)
+		for e in ContornoAltura.esquinas(bordes, s):
+			if String(e["tipo"]) == "saliente":
+				if not salientes.has(e["celda"]):
+					salientes[e["celda"]] = []
+				(salientes[e["celda"]] as Array).append(e)
+			else:
+				rincones.append(e)
 	for y in range(alto_m):
 		for x in range(ancho):
 			var c := Vector2i(x, y)
@@ -259,12 +292,14 @@ func _montar_terrazas(mapa: PackedStringArray, s: float) -> void:
 			var y_top: float = Terreno3D.alto_suelo + float(n) * Terreno3D.ALTO_NIVEL
 			var x0: float = float(x) * s
 			var z0: float = float(y) * s
-			var letra: String = String(mapa[y][x])
-			var col: Color = COLOR_TOPE.get(letra, COLOR_TOPE["."])
-			var v: float = float(absi((x * 73856093) ^ (y * 19349663)) % 100) / 100.0
-			col = col.lightened(v * 0.06 - 0.03)
-			_cuad(st, Vector3(x0, y_top, z0), Vector3(x0 + s, y_top, z0), Vector3(x0 + s, y_top, z0 + s), Vector3(x0, y_top, z0 + s), Vector3.UP, col)
-			for d in [[Vector2i(0, 1), COLOR_ROCA_S], [Vector2i(1, 0), COLOR_ROCA_LADO], [Vector2i(-1, 0), COLOR_ROCA_LADO], [Vector2i(0, -1), COLOR_ROCA_N]]:
+			var col: Color = _color_tapa(mapa, c)
+			if salientes.has(c):
+				_tapa_con_puntas(st, x0, z0, s, y_top, col, salientes[c])
+			else:
+				_cuad(st, Vector3(x0, y_top, z0), Vector3(x0 + s, y_top, z0), Vector3(x0 + s, y_top, z0 + s), Vector3(x0, y_top, z0 + s), Vector3.UP, col)
+			if contorno:
+				continue          # el muro lo dibujan las cadenas, abajo
+			for d in dirs:
 				var vec: Vector2i = c + (d[0] as Vector2i)
 				if vec.x < 0 or vec.y < 0 or vec.x >= ancho or vec.y >= alto_m or String(mapa[vec.y][vec.x]) == "#":
 					continue          # el borde y los muros del mapa ya se ven por sí solos
@@ -283,6 +318,35 @@ func _montar_terrazas(mapa: PackedStringArray, s: float) -> void:
 					_cuad(st_muro, Vector3(x0 + s, y_top, z0 + s), Vector3(x0 + s, y_top, z0), Vector3(x0 + s, y_bajo, z0), Vector3(x0 + s, y_bajo, z0 + s), Vector3(1, 0, 0), cc)
 				else:
 					_cuad(st_muro, Vector3(x0, y_top, z0), Vector3(x0, y_top, z0 + s), Vector3(x0, y_bajo, z0 + s), Vector3(x0, y_bajo, z0), Vector3(-1, 0, 0), cc)
+	if contorno:
+		# Rincón: parche de tapa sobre la casilla BAJA, a la altura de la alta (lo que la pared redondeada deja «arriba»).
+		for e in rincones:
+			var arco: PackedVector2Array = e["arco"]
+			var vtx: Vector2 = e["vertice"]
+			var yt: float = float(e["y_alto"])
+			var col_r: Color = _color_tapa(mapa, e["alta"])
+			for i in arco.size() - 1:
+				_tri_n(st, Vector3(vtx.x, yt, vtx.y), Vector3(arco[i].x, yt, arco[i].y), Vector3(arco[i + 1].x, yt, arco[i + 1].y), Vector3.UP, col_r)
+		# Muro plano: una tira vertical por cada tramo de cada cadena (normal horizontal hacia lo bajo).
+		for ch in cadenas:
+			var ps: PackedVector2Array = ch["puntos"]
+			var ns: PackedVector2Array = ch["normales"]
+			var ya: float = float(ch["y_alto"])
+			var yb: float = float(ch["y_bajo"])
+			var tramos: int = ps.size() if bool(ch["cerrada"]) else ps.size() - 1
+			for i in tramos:
+				var j: int = (i + 1) % ps.size()
+				var nm: Vector2 = (ns[i] + ns[j]).normalized()
+				var cc: Color = COLOR_ROCA_S if nm.y > 0.5 else (COLOR_ROCA_N if nm.y < -0.5 else COLOR_ROCA_LADO)
+				var a := Vector3(ps[i].x, ya, ps[i].y)
+				var b := Vector3(ps[j].x, ya, ps[j].y)
+				var c2 := Vector3(ps[j].x, yb, ps[j].y)
+				var d2 := Vector3(ps[i].x, yb, ps[i].y)
+				var n3i := Vector3(ns[i].x, 0.0, ns[i].y)
+				var n3j := Vector3(ns[j].x, 0.0, ns[j].y)
+				_tri_n(st_muro, a, b, c2, Vector3(nm.x, 0.0, nm.y), cc, [n3i, n3j, n3j])
+				_tri_n(st_muro, a, c2, d2, Vector3(nm.x, 0.0, nm.y), cc, [n3i, n3j, n3i])
+				n_muros += 1
 	if n_celdas == 0:
 		return
 	var mi := MeshInstance3D.new()
@@ -300,6 +364,59 @@ func _montar_terrazas(mapa: PackedStringArray, s: float) -> void:
 		mi.material_override = _mat_vertices()
 	mi.set_meta("con_shader_suelo", con_shader)
 	(m as Node).add_child(mi)
+
+
+## Color de la tapa de una casilla elevada (según su letra, con una variación suave por casilla).
+func _color_tapa(mapa: PackedStringArray, c: Vector2i) -> Color:
+	var col: Color = COLOR_TOPE.get(String(mapa[c.y][c.x]), COLOR_TOPE["."])
+	var v: float = float(absi((c.x * 73856093) ^ (c.y * 19349663)) % 100) / 100.0
+	return col.lightened(v * 0.06 - 0.03)
+
+
+## La tapa de una casilla con esquinas salientes redondeadas: 4 cuadrantes desde el centro. Los que no tienen arco, un cuadrado; los que sí,
+## un abanico desde el centro: mitad de un lado → tangente → arco → tangente → mitad del otro lado (la punta fuera del arco queda sin tapa).
+func _tapa_con_puntas(st: SurfaceTool, x0: float, z0: float, s: float, y: float, col: Color, arcos: Array) -> void:
+	var cx: float = x0 + s * 0.5
+	var cz: float = z0 + s * 0.5
+	var centro := Vector3(cx, y, cz)
+	for qz in 2:
+		for qx in 2:
+			var vx: float = x0 + s * float(qx)       # el vértice de la rejilla de este cuadrante
+			var vz: float = z0 + s * float(qz)
+			var arco_q: Dictionary = {}
+			for e in arcos:
+				var vtx: Vector2 = e["vertice"]
+				if absf(vtx.x - vx) < 0.001 and absf(vtx.y - vz) < 0.001:
+					arco_q = e
+			if arco_q.is_empty():
+				var xa: float = minf(cx, vx)
+				var xb: float = maxf(cx, vx)
+				var za: float = minf(cz, vz)
+				var zb: float = maxf(cz, vz)
+				_cuad(st, Vector3(xa, y, za), Vector3(xb, y, za), Vector3(xb, y, zb), Vector3(xa, y, zb), Vector3.UP, col)
+				continue
+			var arco: PackedVector2Array = arco_q["arco"]
+			var lista: Array[Vector3] = [Vector3(cx, y, vz)]          # mitad del lado horizontal (z = vz)
+			var en_horizontal: bool = absf(arco[0].y - vz) < 0.001      # ¿el arco empieza por la tangente de ese lado?
+			for k in arco.size():
+				var q: Vector2 = arco[k] if en_horizontal else arco[arco.size() - 1 - k]
+				lista.append(Vector3(q.x, y, q.y))
+			lista.append(Vector3(vx, y, cz))                          # mitad del lado vertical (x = vx)
+			for k in lista.size() - 1:
+				_tri_n(st, centro, lista[k], lista[k + 1], Vector3.UP, col)
+
+
+## Un triángulo con la cara hacia `n` (se ordena solo: la cara delantera es la horaria vista desde la normal). `normales`: una por vértice (opcional).
+static func _tri_n(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, n: Vector3, col: Color, normales: Array = []) -> void:
+	var vs: Array = [a, b, c]
+	var ns: Array = normales if normales.size() == 3 else [n, n, n]
+	if (b - a).cross(c - a).dot(n) > 0.0:
+		vs = [a, c, b]
+		ns = [ns[0], ns[2], ns[1]]
+	for k in 3:
+		st.set_color(col)
+		st.set_normal(ns[k])
+		st.add_vertex(vs[k])
 
 
 ## Un cuadrilátero a, b, c, d (en sentido horario visto desde la normal) con su normal y color.

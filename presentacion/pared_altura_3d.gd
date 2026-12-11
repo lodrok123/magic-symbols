@@ -104,8 +104,15 @@ func construir(bordes: Array, bioma: String, mat_suelo: Material, alto_suelo: fl
 	var st_sombra := SurfaceTool.new()
 	for st in [st_falda, st_pared, st_labio, st_sombra]:
 		(st as SurfaceTool).begin(Mesh.PRIMITIVE_TRIANGLES)
-	for b in bordes:
-		_un_borde(b, conjunto, st_falda, st_pared, st_labio, st_sombra)
+	var esquinas: Array = []
+	if ContornoAltura.activo:
+		# 11/12: la pared sigue el contorno común (esquinas redondeadas) en vez de tira por lado de casilla.
+		for ch in ContornoAltura.cadenas(bordes, casilla):
+			_una_cadena(ch, st_falda, st_pared, st_labio, st_sombra)
+		esquinas = ContornoAltura.esquinas(bordes, casilla)
+	else:
+		for b in bordes:
+			_un_borde(b, conjunto, st_falda, st_pared, st_labio, st_sombra)
 	var malla := ArrayMesh.new()
 	var mats: Array = []
 	for par in [[st_pared, mat_pared], [st_falda, mat_suelo], [st_labio, mat_suelo]]:
@@ -125,7 +132,7 @@ func construir(bordes: Array, bioma: String, mat_suelo: Material, alto_suelo: fl
 	ms.material_override = mat_sombra
 	ms.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(ms)
-	_vestir(bordes, conjunto)
+	_vestir(bordes, conjunto, esquinas)
 
 
 static func _clave(c: Vector2i, v: Vector2i) -> String:
@@ -244,6 +251,156 @@ func _un_borde(b: Dictionary, conjunto: Dictionary, st_falda: SurfaceTool, st_pa
 			_tri_c(st_sombra, p10, Color(r0, g1, 0), p01, Color(r1, g0, 0), p11, Color(r1, g1, 0))
 
 
+## 11/12: la pared de una CADENA del contorno (ContornoAltura): falda, pared, labio y sombra siguiendo la polilínea redondeada. Mismo perfil y
+## mismo ruido (muestreado por posición de mundo, así no tiene salto al doblar la esquina) que `_un_borde`; la salida va a lo largo de la normal
+## de cada punto. El desvanecido del ruido y de la sombra se aplica SOLO en los extremos de una cadena abierta, nunca en las esquinas.
+## En un arco de RINCÓN la normal apunta al centro del arco (a r = 0,6 u): la falda (0,62) y la sombra (1,5) lo cruzarían y se plegarían, así
+## que ahí la salida se limita a `LIMITE_RINCON`·r (la falda y el labio con suavidad: a mitad de arco entera, en las tangentes sin tocar;
+## la sombra de golpe, porque el resto del suelo del rincón ya lo cubren las franjas de los dos tramos rectos).
+const LIMITE_RINCON: float = 0.9
+
+func _una_cadena(ch: Dictionary, st_falda: SurfaceTool, st_pared: SurfaceTool, st_labio: SurfaceTool, st_sombra: SurfaceTool) -> void:
+	var y_alto: float = float(ch["y_alto"])
+	var y_bajo: float = float(ch["y_bajo"])
+	var h: float = y_alto - y_bajo
+	var cerrada: bool = bool(ch["cerrada"])
+	var r: Dictionary = _remuestrear(ch)
+	var pp: PackedVector2Array = r["p"]
+	var pn: PackedVector2Array = r["n"]
+	var ptipo: PackedInt32Array = r["tipo"]
+	var pu: PackedFloat32Array = r["u"]
+	var pdist: PackedFloat32Array = r["dist"]
+	var largo: float = float(r["largo"])
+	var np: int = pp.size()
+	if np < 2:
+		return
+	var perfil: Array = _perfil(h)
+	var limite: float = ContornoAltura.RADIO_ESQUINA * LIMITE_RINCON
+	var puntos: Array = []
+	var salidas: Array = []
+	var ts: Array = []
+	for f in perfil:
+		var fila: Array = []
+		var fila_s: Array = []
+		for i in np:
+			var base := Vector3(pp[i].x, y_bajo + float(f[0]), pp[i].y)
+			var fade: float = 1.0
+			if not cerrada:
+				fade = minf(smoothstep(0.0, 0.28 * _casilla, pdist[i]), smoothstep(0.0, 0.28 * _casilla, largo - pdist[i]))
+			var sale: float = float(f[1])
+			match int(f[3]):
+				0:
+					sale += _ruido.get_noise_3d(base.x * 0.7, 0.0, base.z * 0.7) * falda_ruido
+				1:
+					sale += (_ruido.get_noise_3d(base.x, base.y * 1.4, base.z) * quiebro + _ruido.get_noise_1d(base.y * 6.0 + 40.0) * estratos) * float(f[2])
+				2:
+					if float(f[1]) > 0.05:
+						sale += _ruido.get_noise_3d(base.x * 0.8, 50.0, base.z * 0.8) * labio_ruido
+			sale *= fade
+			if ptipo[i] == ContornoAltura.PUNTO_RINCON:
+				sale = lerpf(sale, minf(sale, limite), sin(PI * pu[i]))
+			fila.append(base + Vector3(pn[i].x, 0.0, pn[i].y) * sale)
+			fila_s.append(sale)
+		puntos.append(fila)
+		salidas.append(fila_s)
+		ts.append(clampf(float(f[0]) / maxf(h, 0.01), 0.0, 1.0))
+	var tramos: int = np if cerrada else np - 1
+	for k in perfil.size() - 1:
+		var sup: int = int(perfil[k + 1][3])
+		var st: SurfaceTool = [st_falda, st_pared, st_labio][sup]
+		for i in tramos:
+			var i0: int = i
+			var i1: int = (i + 1) % np
+			# La cadena avanza al revés que el `a` de `_un_borde` (deja lo alto a la izquierda): el orden de los triángulos se cambia para
+			# conservar la cara que se ve.
+			var idx: Array = [[k, i0], [k, i1], [k + 1, i1], [k, i0], [k + 1, i1], [k + 1, i0]]
+			for par in idx:
+				var fk: int = par[0]
+				var ci: int = par[1]
+				if sup == 1:
+					st.set_color(Color(ts[fk], 0.0, 0.0))
+				else:
+					st.set_color(Color(0.0, 0.0, 0.0))
+					var sl: float = float(salidas[fk][ci])
+					var doblar := pn[ci]
+					st.set_uv2(-doblar * (maxf(sl, 0.0) + 0.05) if sup == 2 else doblar * 0.05)
+				st.add_vertex(puntos[fk][ci])
+	# Sombra de contacto (como en `_un_borde`, por tramo de la cadena).
+	var nd: int = 8
+	for i in tramos:
+		var i0: int = i
+		var i1: int = (i + 1) % np
+		var g0: float = _g_sombra(cerrada, pdist[i1], largo)
+		var g1: float = _g_sombra(cerrada, pdist[i0], largo)
+		for j in nd:
+			var d0: float = sombra_ancho * pow(float(j) / float(nd), 1.4)
+			var d1: float = sombra_ancho * pow(float(j + 1) / float(nd), 1.4)
+			var p00: Vector3 = _punto_sombra(pp[i1], pn[i1], ptipo[i1], d0, y_bajo, limite)
+			var p10: Vector3 = _punto_sombra(pp[i0], pn[i0], ptipo[i0], d0, y_bajo, limite)
+			var p01: Vector3 = _punto_sombra(pp[i1], pn[i1], ptipo[i1], d1, y_bajo, limite)
+			var p11: Vector3 = _punto_sombra(pp[i0], pn[i0], ptipo[i0], d1, y_bajo, limite)
+			var r0: float = d0 / sombra_ancho
+			var r1: float = d1 / sombra_ancho
+			_tri_c(st_sombra, p10, Color(r0, g1, 0), p00, Color(r0, g0, 0), p01, Color(r1, g0, 0))
+			_tri_c(st_sombra, p10, Color(r0, g1, 0), p01, Color(r1, g0, 0), p11, Color(r1, g1, 0))
+
+
+func _g_sombra(cerrada: bool, dist: float, largo: float) -> float:
+	if cerrada:
+		return 1.0
+	return minf(smoothstep(0.0, 0.3 * _casilla, dist), smoothstep(0.0, 0.3 * _casilla, largo - dist))
+
+
+func _punto_sombra(p: Vector2, n: Vector2, tipo: int, d: float, y_bajo: float, limite: float) -> Vector3:
+	if tipo == ContornoAltura.PUNTO_RINCON:
+		d = minf(d, limite)
+	return Vector3(p.x + n.x * d, y_bajo + _alto_falda(d) + 0.04, p.y + n.y * d)
+
+
+## La cadena con más puntos en los tramos rectos (uno cada casilla/muestras_por_casilla), conservando los del arco. Devuelve
+## {"p", "n", "tipo", "u", "dist" (a lo largo desde el primer punto), "largo"}.
+func _remuestrear(ch: Dictionary) -> Dictionary:
+	var ps: PackedVector2Array = ch["puntos"]
+	var ns: PackedVector2Array = ch["normales"]
+	var ts: PackedInt32Array = ch["tipos"]
+	var us: PackedFloat32Array = ch["u"]
+	var cerrada: bool = bool(ch["cerrada"])
+	var paso: float = _casilla / float(maxi(muestras_por_casilla, 2))
+	var rp := PackedVector2Array()
+	var rn := PackedVector2Array()
+	var rt := PackedInt32Array()
+	var ru := PackedFloat32Array()
+	var n: int = ps.size()
+	for i in n:
+		rp.append(ps[i])
+		rn.append(ns[i])
+		rt.append(ts[i])
+		ru.append(us[i])
+		var j: int = i + 1
+		if j >= n:
+			if not cerrada:
+				break
+			j = 0
+		if ts[i] != ContornoAltura.PUNTO_RECTO and ts[j] != ContornoAltura.PUNTO_RECTO:
+			continue          # dos puntos del mismo arco: ya van juntos
+		var largo: float = ps[i].distance_to(ps[j])
+		var m: int = int(ceilf(largo / paso - 0.001))
+		for q in range(1, m):
+			var k: float = float(q) / float(m)
+			rp.append(ps[i].lerp(ps[j], k))
+			rn.append(ns[i].lerp(ns[j], k).normalized())
+			rt.append(ContornoAltura.PUNTO_RECTO)
+			ru.append(0.0)
+	var dist := PackedFloat32Array()
+	var acum: float = 0.0
+	for i in rp.size():
+		if i > 0:
+			acum += rp[i].distance_to(rp[i - 1])
+		dist.append(acum)
+	var total: float = acum + (rp[rp.size() - 1].distance_to(rp[0]) if cerrada and rp.size() > 1 else 0.0)
+	return {"p": rp, "n": rn, "tipo": rt, "u": ru, "dist": dist, "largo": total}
+
+
 ## Alto (sobre el pie) de la falda a `d` u de la pared, sin su ruido: el mismo perfil que `_perfil` (filas 0–2) y la pared por dentro.
 func _alto_falda(d: float) -> float:
 	var x0: float = falda_ancho * 0.28
@@ -291,7 +448,7 @@ func _pieza(nombre: String) -> Node3D:
 	return n
 
 
-func _vestir(bordes: Array, conjunto: Dictionary) -> void:
+func _vestir(bordes: Array, conjunto: Dictionary, esquinas: Array = []) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = semilla
 	for b in bordes:
@@ -313,7 +470,7 @@ func _vestir(bordes: Array, conjunto: Dictionary) -> void:
 				s.position = linea + n * 0.24 + Vector3(0.0, (y_alto - y_bajo) - 2.07, 0.0)
 				s.rotation.y = giro
 		# Esquina saliente: la pared no sigue a lo largo y la casilla de al lado es más baja.
-		for lado in [1, -1]:
+		for lado in ([] if ContornoAltura.activo else [1, -1]):      # con el contorno, las esquinas van sobre el arco (abajo)
 			var paso: Vector2i = av * lado
 			if _sigue(conjunto, b, paso):
 				continue
@@ -330,3 +487,15 @@ func _vestir(bordes: Array, conjunto: Dictionary) -> void:
 				bo.position = linea + n * rng.randf_range(0.45, 0.85) + a * rng.randf_range(-0.8, 0.8) + Vector3(0.0, -0.06, 0.0)
 				bo.rotation.y = rng.randf() * TAU
 				bo.scale = Vector3.ONE * rng.randf_range(0.55, 0.95)
+	# Con el contorno suavizado: un talud de esquina por cada esquina saliente, sobre el punto medio del arco y girado según su normal.
+	for e in esquinas:
+		if String(e["tipo"]) != "saliente":
+			continue
+		var arco: PackedVector2Array = e["arco"]
+		var nor: PackedVector2Array = e["normales"]
+		var mitad: int = arco.size() / 2
+		var pieza: Node3D = _pieza("talud_esquina")
+		if pieza != null:
+			var alto: float = float(e["y_alto"]) - float(e["y_bajo"])
+			pieza.position = Vector3(arco[mitad].x + nor[mitad].x * 0.12, float(e["y_bajo"]) + alto - 2.07, arco[mitad].y + nor[mitad].y * 0.12)
+			pieza.rotation.y = atan2(nor[mitad].x, nor[mitad].y) + rng.randf_range(-0.2, 0.2)
