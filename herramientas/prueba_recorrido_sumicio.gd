@@ -14,6 +14,7 @@ var _paso := 0
 var _f := 0
 var _espera := 0
 var _camino: Array = []
+var _celda_pendiente := Vector2i(-1, -1)
 var _nivel_antes := ""
 
 
@@ -181,18 +182,35 @@ func _process(_d: float) -> bool:
 			var a_pie := _a_pie(Vector2i(24, 3))
 			_camino = a_pie.keys()
 		7:  # cartografiar ANDANDO: Mid recorre casillas y el nivel registra en su sondeo
-			if not _camino.is_empty() and Cartografia.porcentaje() < Cartografia.META:
-				for i in range(3):
-					if not _camino.is_empty():
-						_poner_celda(_camino.pop_front())
+			# 11/12 (revisión A1): una casilla cada vez y se espera a que el sondeo del nivel (cada 0,1 s) la apunte. Antes se ponían 3 por
+			# paso y el sondeo se saltaba casi todas: se acababan las casillas en el 51 % y fallaba todo lo que venía detrás.
+			if Cartografia.porcentaje() < Cartografia.META and (not _camino.is_empty() or _celda_pendiente != Vector2i(-1, -1)):
+				if _celda_pendiente != Vector2i(-1, -1) and Cartografia.jugador != _celda_pendiente:
+					_espera += 1
+					if _espera < 60:
+						return false
+				_espera = 0
+				_celda_pendiente = Vector2i(-1, -1)
+				if not _camino.is_empty():
+					_celda_pendiente = _camino.pop_front()
+					_poner_celda(_celda_pendiente)
 				return false
 			_ok(Cartografia.porcentaje() >= Cartografia.META, "7.1 andando se cartografía el %d %% (hay %d %%)" % [Cartografia.META, Cartografia.porcentaje()])
-		8:  # planta y nido con E
+		8:  # planta y nido con E (11/12: se deja asentar a Mid unos pasos antes de pulsar, como en la salida)
 			_poner(Terreno3D.centro_de(Vector2i(21, 5), Terreno3D.y_pies(Vector2i(21, 5))) + Vector3(1.4, 0, 0))
+			_espera += 1
+			if _espera < 6:
+				return false
+			_espera = 0
 			_pulsar_e()
 		9:
-			_ok(Flags.i().tiene(EncargoMarimanta.PLANTA), "8.1 E junto al helecho lo anota en el herbario")
+			if _espera == 0:
+				_ok(Flags.i().tiene(EncargoMarimanta.PLANTA), "8.1 E junto al helecho lo anota en el herbario")
 			_poner(Terreno3D.centro_de(Vector2i(28, 6), Terreno3D.y_pies(Vector2i(28, 6))) + Vector3(-1.4, 0, 0))
+			_espera += 1
+			if _espera < 6:
+				return false
+			_espera = 0
 			_pulsar_e()
 		10:
 			_ok(Flags.i().tiene(EncargoMarimanta.CRIATURA), "8.2 E junto al nido lo registra en el bestiario")

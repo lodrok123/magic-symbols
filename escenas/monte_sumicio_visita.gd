@@ -182,9 +182,13 @@ func _physics_process(delta: float) -> void:
 		_pista.text = "[E] Abrir cofre épico" if Flags.i().tiene(ADMISION) else "[E] Examinar cofre épico"
 	elif _puerta_cercana() != null and not Flags.i().tiene(COFRE_UNIFORME):
 		_pista.text = "Puerta cerrada"
+	# 11/12 (revisión A2): el nombre de la planta va DELANTE del objetivo, sin taparlo (antes, en el despacho se perdían «Entrega el
+	# grimorio» y «Recoge el uniforme»).
 	if _interior != null and _interior.torre and _sala_torre != null:
 		if _sala_torre.planta > 0:
-			_objetivo.text = _sala_torre.nombre_planta()
+			var planta := _sala_torre.nombre_planta().trim_prefix("Torre Verde · ")
+			planta = planta.left(1).to_upper() + planta.substr(1)
+			_objetivo.text = planta + (" · " + _objetivo.text if _objetivo.text != "" else "")
 
 
 func _unhandled_input(evento: InputEvent) -> void:
@@ -631,18 +635,24 @@ func _montar_torre(mundo: Node) -> void:
 
 
 func _hablar_con_marimanta() -> void:
-	_dialogo.tecla = "[E] continuar" if _parlamento < AUDIENCIA.size() - 1 else ""
-	_dialogo.text = String(AUDIENCIA[mini(_parlamento, AUDIENCIA.size() - 1)])
-	_dialogo.tecla = ""
+	_decir_parte(AUDIENCIA)
 	_parlamento += 1
 	if _parlamento < AUDIENCIA.size():
 		return
 	Flags.i().poner(ADMISION)
 	_fase = Fase.LIBRE
 	_parlamento = 0
-	# Oro de prueba para poder hacer un intercambio en esta escena aislada.
-	Estado.i().dar_oro(15)
+	# 11/12 (revisión A3): fuera los 15 de oro «de prueba» que daba la admisión; esta escena es la del juego.
 	Partida.autoguardar(get_tree(), "monte_sumicio_admision")
+
+
+## Dice la frase `_parlamento` de una conversación de varias frases, con «[E] continuar» en todas menos la última
+## (11/12, revisión A5: el encargo y la entrega no lo enseñaban; la audiencia sí).
+func _decir_parte(frases: Array) -> void:
+	var i := mini(_parlamento, frases.size() - 1)
+	_dialogo.tecla = "[E] continuar" if i < frases.size() - 1 else ""
+	_dialogo.text = String(frases[i])
+	_dialogo.tecla = ""
 
 
 ## Marimanta después de la admisión: el encargo, el recordatorio o la entrega.
@@ -650,7 +660,7 @@ func _marimanta_despues() -> void:
 	if not Flags.i().tiene(COFRE_UNIFORME):
 		_dialogo.text = "Marimanta · Primero el uniforme: está en el cofre que hay detrás de mí."
 	elif not EncargoMarimanta.recibido():
-		_dialogo.text = String(ENCARGO[_parlamento])
+		_decir_parte(ENCARGO)
 		_parlamento += 1
 		if _parlamento >= ENCARGO.size():
 			_parlamento = 0
@@ -658,7 +668,7 @@ func _marimanta_despues() -> void:
 			EncargoMarimanta.sincronizar()
 			Partida.autoguardar(get_tree(), "monte_sumicio_encargo")
 	elif EncargoMarimanta.listo_para_entregar():
-		_dialogo.text = String(ENTREGA[_parlamento])
+		_decir_parte(ENTREGA)
 		_parlamento += 1
 		if _parlamento >= ENTREGA.size():
 			_parlamento = 0

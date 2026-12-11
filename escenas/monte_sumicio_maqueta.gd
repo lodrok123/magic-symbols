@@ -229,7 +229,14 @@ func _solidos_por_malla() -> void:
 		var padre := pieza.get_parent()
 		if padre == torre or padre == obrador or padre.name == "Empalizada" or padre.get_parent() == casas()[0].get_parent():
 			continue
-		var hecho := _cuerpo_de_modelo(pieza, pieza, "tronco" if padre.name == "Arboles" else "contorno", ColisionPieza.BANDA_MAX)
+		var es_arbol := padre.name == "Arboles"
+		var hecho := _cuerpo_de_modelo(pieza, pieza, "tronco" if es_arbol else "contorno", ColisionPieza.BANDA_MAX)
+		# 11/12 (revisión A6): `arbol_sumicio` elige al azar una variante del pack (VarianteVegetal) y en alguna el modo «tronco» no
+		# encuentra tronco: se prueba la franja baja y, si tampoco, un tronco cilíndrico como el del árbol original (no la casilla entera).
+		if hecho == 0 and es_arbol:
+			hecho = _cuerpo_de_modelo(pieza, pieza, "tronco_bajo", ColisionPieza.BANDA_MAX)
+		if hecho == 0 and es_arbol:
+			hecho = _tronco_cilindrico(pieza)
 		if hecho == 0:
 			Terreno3D.bloquear_celda_completa(celda(pieza))      # sin malla que medir: la casilla, como antes
 			sueltas.append(String(pieza.name))
@@ -269,6 +276,24 @@ func _cuerpo_de_modelo(pieza: Node3D, malla: Node3D, modo: String, tope: float, 
 		sh.points = nube
 		cs.shape = sh
 		cuerpo.add_child(cs)
+	pieza.add_child(cuerpo)
+	return 1
+
+
+## El tronco del `arbol_sumicio` original (cilindro de radio 0,24 en la base) como cuerpo sólido, para las variantes sin tronco medible.
+func _tronco_cilindrico(pieza: Node3D) -> int:
+	var cuerpo := StaticBody3D.new()
+	cuerpo.name = "Solido"
+	cuerpo.collision_layer = Terreno3D.CAPA_SOLIDO
+	cuerpo.collision_mask = 0
+	cuerpo.add_to_group("bloquea")
+	var cs := CollisionShape3D.new()
+	var cil := CylinderShape3D.new()
+	cil.radius = 0.28
+	cil.height = 2.2
+	cs.shape = cil
+	cs.position = Vector3.UP * 1.1
+	cuerpo.add_child(cs)
 	pieza.add_child(cuerpo)
 	return 1
 
