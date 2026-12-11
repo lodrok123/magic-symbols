@@ -9,20 +9,31 @@
 ; barrera si
 ; bioma cueva
 ; diseno 7/12/2026 (MAPA CONCEPTUAL DEMO, «La fila que se apaga», aceptado como idea por Pablo: «tener en cuenta que debe quedar justo después de obtener línea al final de la cueva»).
-;  Cuatro antorchas de pared seguidas (braseros `modelo=pared`, que dejan libre su casilla) que se apagan solas a los 3 s de prender (`dura=3`, sin relé). El
-;  tótem cuenta las cuatro a la vez. Con la flecha, una a una, no da tiempo: entre flecha y flecha hay al menos 1 s de recarga más el trazo. Con la línea
-;  recién cogida, un haz de fuego (fuego + ᛁ horizontal, 3 rayas: 6 casillas) lanzado a lo largo de la pared las prende todas de una pasada.
+;  Antorchas de pared seguidas (braseros `modelo=pared`, que dejan libre su casilla) que se apagan solas a los 3 s de prender (`dura=3`, sin relé). El tótem cuenta todas a la vez.
+;  AJUSTE 11/12/2026 (Pablo, playtest 8/12: «la fila no funciona. No es lo suficiente larga.»; recorrido nuevo de la Cueva de Terra Fina, tras el HAZ SOSTENIDO del 10/12). Por qué no funcionaba: la fila era de 4 antorchas
+;  y el haz de fuego con 2-3 rayas mide 4-6 casillas (`Hechizo.HAZ_ALCANCE_MAX` = 6). En el registro del playtest (8/12, 02:27) Pablo lanzó fuego + 2 rayas (una vez con perforar) desde unas 4 casillas de la primera antorcha:
+;  el haz apenas la alcanzaba y solo se registra un golpe a un brasero; la fila entera no cabía en el haz y con flechas no da tiempo (más de 1 s de recarga entre una y otra, y cada antorcha dura 3 s).
+;  Ahora la fila es de OCHO antorchas (casillas 2 a 9 de la fila): desde el extremo oeste, el haz sin sostener no pasa de la casilla 6 (prende cinco), así que solo las prende todas el haz SOSTENIDO
+;  (mantener la tecla de la página con el haz a la vista: crece 4 casillas/s hasta 10, 3 s como mucho). Con fuego + 2 rayas (4 casillas) hay que sostener ≈ 1,4 s; con 3 rayas, ≈ 0,9 s.
+;  Las primeras antorchas se apagan a los 3 s de prender: hay que llegar al final de la fila antes (sostener 1-2 s).
 ; prueba mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
-; prueba solucion A: golpe fuego 6:1 con linea_x+linea_x+linea_x desde 0:1 | espera luces todos | max 3
-; prueba nada_flechas_rapidas: golpe fuego bc1 desde 2:2 | reposo 1.0 | golpe fuego bc2 desde 3:2 | reposo 1.0 | golpe fuego bc3 desde 4:2 | reposo 1.0 | golpe fuego bc4 desde 5:2 | nunca luces todos | durante 6
+; prueba solucion A: golpe fuego 9:1 con linea_x+linea_x desde 0:1 sostener 1.8 | espera luces todos | max 3
+; prueba solucion B: golpe fuego 9:1 con linea_x+linea_x+linea_x desde 0:1 sostener 1.4 | espera luces todos | max 3
+; prueba nada_haz_sin_sostener: golpe fuego 9:1 con linea_x+linea_x+linea_x desde 0:1 | nunca luces todos | durante 6
+; prueba nada_sostener_poco: golpe fuego 9:1 con linea_x+linea_x desde 0:1 sostener 0.5 | nunca luces todos | durante 6
+; prueba nada_flechas_rapidas: golpe fuego bc1 desde 2:2 | reposo 1.0 | golpe fuego bc2 desde 3:2 | reposo 1.0 | golpe fuego bc3 desde 4:2 | reposo 1.0 | golpe fuego bc4 desde 5:2 | reposo 1.0 | golpe fuego bc5 desde 6:2 | reposo 1.0 | golpe fuego bc6 desde 7:2 | reposo 1.0 | golpe fuego bc7 desde 8:2 | reposo 1.0 | golpe fuego bc8 desde 9:2 | nunca luces todos | durante 6
 ; prueba nada: nunca luces todos | durante 6
 ; prueba una_flecha: golpe fuego bc1 desde 2:2 | espera bc1 encendido | max 2 | espera bc1 apagado | max 5
-#########
-..TTTT...
-.........
-.........
+############
+..TTTTTTTT..
+............
+............
 ; pieza bc1 brasero 2 1 dura=3 modelo=pared
 ; pieza bc2 brasero 3 1 dura=3 modelo=pared
 ; pieza bc3 brasero 4 1 dura=3 modelo=pared
 ; pieza bc4 brasero 5 1 dura=3 modelo=pared
-; pieza luces contador 8 3 de=2,1+3,1+4,1+5,1 modelo=totem
+; pieza bc5 brasero 6 1 dura=3 modelo=pared
+; pieza bc6 brasero 7 1 dura=3 modelo=pared
+; pieza bc7 brasero 8 1 dura=3 modelo=pared
+; pieza bc8 brasero 9 1 dura=3 modelo=pared
+; pieza luces contador 11 3 de=2,1+3,1+4,1+5,1+6,1+7,1+8,1+9,1 modelo=totem

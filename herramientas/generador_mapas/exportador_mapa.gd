@@ -385,6 +385,10 @@ static func texto_escena(m: Dictionary) -> String:
 	for lp in m.get("lugares", []):
 		var pide: Dictionary = (cat_l.get(String(lp["plantilla"]), {}) as Dictionary).get("pide_escena", {})
 		for k in pide:
+			# 11/12 (recorrido nuevo de Terra Fina): con el aspecto piloto de cueva el nodo `Reglas` (escenas/cueva_terrafina_luz.gd) ya lee del mapa TODAS las líneas `; atrezo`
+			# (las del vestido y las propias del lugar, compuestas a mano). `atrezo_en_cueva` las pondría la maqueta otra vez: cada pieza del lugar saldría dos veces.
+			if String(k) == "atrezo_en_cueva" and piloto_cueva(p):
+				continue
 			var ya: bool = false
 			for linea in l:
 				ya = ya or String(linea).begins_with(String(k) + " = ")

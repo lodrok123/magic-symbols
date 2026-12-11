@@ -89,6 +89,14 @@ func _pc_pozos_v3() -> Array:
 	return []
 
 
+## 11/12 (recorrido nuevo de Terra Fina): las salas del tema `obra` (la obra moura del camino principal) se llaman «obra» y llevan las viñetas del santuario (lajas hundidas y rocas), sin
+## cristales: la luz y el reparto de focos son los del resto (el foco de cada sala sale del mapa). Ver `CUEVA_PALETAS["obra"]` en herramientas/generador_mapas/generador_mazmorra.gd.
+func _v4_temas() -> Dictionary:
+	var t: Dictionary = super()
+	t["obra"] = {"laja": 4, "rocas": 2}
+	return t
+
+
 # ---------------------------------------------------------------------------------------------------------------------
 #  Sitio para cada hito
 # ---------------------------------------------------------------------------------------------------------------------

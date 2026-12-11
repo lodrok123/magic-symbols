@@ -1071,7 +1071,7 @@
 				"estilo": "cueva",
 				"luz": "cueva",
 				"tamano": "auto",
-				"semilla": 3
+				"semilla": 1
 			},
 			"colocar": {
 				"modo": "en_orden",
@@ -1094,8 +1094,8 @@
 				}
 			],
 			"puzles_mano": {
-				"2": "muro_fuego_raices",
-				"3": "haz_fila_braseros"
+				"3": "muro_fuego_raices",
+				"4": "haz_fila_braseros"
 			},
 			"anadidos": [
 				{
@@ -1103,8 +1103,8 @@
 					"tipo": "comun",
 					"premio": "",
 					"c": [
-						12,
-						7
+						24,
+						5
 					]
 				}
 			],
@@ -1112,7 +1112,7 @@
 				{
 					"cofre": "a0",
 					"enemigos": [
-						"pz3"
+						"pz4"
 					]
 				}
 			]

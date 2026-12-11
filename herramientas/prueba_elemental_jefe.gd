@@ -206,7 +206,7 @@ func _presentacion() -> void:
 	var g := _nuevo(Vector2i(4, Y))
 	var j: ElementalJefe = g._jefe_elem
 	_ok("1 invocar_elemental_jefe da un elemental con ElementalJefe", g.elemental and j != null)
-	_ok("1 epíteto y nombre de serie", j.epiteto == "Guardián de la frontera" and j.nombre_jefe == "Gigantón" and g.nombre == "Gigantón")
+	_ok("1 epíteto y nombre de serie", j.epiteto == "Guardián de la frontera" and j.nombre_jefe == "Elemental del bosque" and g.nombre == "Elemental del bosque")
 	var capas: int = 0
 	for n in g.get_children():
 		if n is PresentacionJefe:

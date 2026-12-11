@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-08",
+ "fecha": "2026-12-11",
  "autor": "Claude",
  "titulo": "Puzles ya montados (catálogo del generador)",
  "juego": true,
@@ -695,7 +695,7 @@
    "recomendacion": "cambiar"
   },
   "haz_fila_braseros": {
-   "existe": "Montado en PtLineaCueva, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtLineaCueva.tscn (busca la sala 2) 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_flechas_rapidas, nada, una_flecha).",
+   "existe": "Montado en PtLineaCueva, sala 2. Abrir: E:\\magic-symbols\\tools\\Godot_v4.7.2-stable_win64.exe --path E:\\magic-symbols res://escenas/PruebaPtLineaCueva.tscn (busca la sala 2) 8 pruebas en el comprobador (2 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=cueva luz=cueva kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada_haz_sin_sostener, nada_sostener_poco, nada_flechas_rapidas, nada, una_flecha).",
    "falta": "Estado en el catálogo: ajustes.",
    "riesgo": "Playtest: la fila no funciona. No es lo sufcente larga.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
@@ -1118,6 +1118,22 @@
    "coste": "montado",
    "recomendacion": ""
   },
+  "eco_gemelo": {
+   "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_sin_pulso).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "el_peso_de_dos": {
+   "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=ruinas luz=ruinas, nada_solo_mid, nada_solo_roca).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
   "fuga_reja_reloj": {
    "existe": "Montado en sin nivel de playtest. 6 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=70 alto=60 sala_min=4 sala_max=7 estilo=cueva luz=cueva, ventana, nada, nada_fuego, nada_cofre).",
    "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
@@ -1176,6 +1192,14 @@
   },
   "placa_y_boton": {
    "existe": "Montado en sin nivel de playtest. 6 pruebas en el comprobador (2 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=ruinas luz=ruinas, nada, nada_roca, nada_cofre).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "raiz_sedienta": {
+   "existe": "Montado en sin nivel de playtest. 4 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=64 alto=52 sala_min=7 sala_max=9 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0, nada, nada_fuego).",
    "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
    "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
@@ -1296,6 +1320,22 @@
   },
   "totem_a_favor": {
    "existe": "Montado en sin nivel de playtest. 5 pruebas en el comprobador (1 de solución; atajos cerrados: mapa ancho=60 alto=50 estilo=ruinas luz=ruinas, nada, nada_empuje_en_linea, nada_cofre).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "tres_brasas": {
+   "existe": "Montado en sin nivel de playtest. 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada_desorden, nada).",
+   "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
+   "riesgo": "Sin notas de playtest.",
+   "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "vuelta_al_sello": {
+   "existe": "Montado en sin nivel de playtest. 3 pruebas en el comprobador (1 de solución; atajos cerrados: nada, nada_tarde).",
    "falta": "Estado en el catálogo: pendiente. No está en ningún nivel Pt*: no se puede jugar suelto.",
    "riesgo": "Sin notas de playtest.",
    "mejora": "Sin análisis a mano: si lo marcas «A cambiar», Claude lo estudia con tu comentario.",

@@ -1,0 +1,261 @@
+{
+	"nodos": [
+		{
+			"id": "boca",
+			"tipo": "inicio",
+			"titulo": "Boca de la cueva",
+			"a": "MonteSumicio:desde_fraga",
+			"tam": [
+				8,
+				7
+			]
+		},
+		{
+			"id": "pas1",
+			"tipo": "pasillo"
+		},
+		{
+			"id": "p1",
+			"tipo": "puzle",
+			"plantilla": "vagoneta_pista",
+			"titulo": "La vía de la vagoneta",
+			"tema": "obra"
+		},
+		{
+			"id": "r1",
+			"tipo": "puzle",
+			"plantilla": "vagoneta_boton",
+			"titulo": "La vagoneta contra el muro",
+			"tema": "mina"
+		},
+		{
+			"id": "galeria",
+			"tipo": "libre",
+			"titulo": "Galería de los gatopedros",
+			"tam": [
+				12,
+				9
+			],
+			"tema": "obra"
+		},
+		{
+			"id": "p2",
+			"tipo": "puzle",
+			"plantilla": "rele_braseros",
+			"titulo": "El relé de braseros",
+			"tema": "obra"
+		},
+		{
+			"id": "r2",
+			"tipo": "puzle",
+			"plantilla": "braseros_premio",
+			"titulo": "Tres braseros y la savia",
+			"tema": "galeria"
+		},
+		{
+			"id": "pas2",
+			"tipo": "pasillo"
+		},
+		{
+			"id": "cara",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_cara",
+			"titulo": "La sala del rostro",
+			"tema": "obra"
+		},
+		{
+			"id": "arq",
+			"tipo": "puzle",
+			"plantilla": "arqueros_a_cubierto",
+			"titulo": "Arqueros a cubierto",
+			"tema": "obra"
+		},
+		{
+			"id": "r3",
+			"tipo": "puzle",
+			"plantilla": "braseros_puerta",
+			"titulo": "Dos braseros que abren",
+			"tema": "galeria"
+		},
+		{
+			"id": "t1",
+			"tipo": "tesoro",
+			"titulo": "El cofre de los braseros"
+		},
+		{
+			"id": "guar",
+			"tipo": "puzle",
+			"plantilla": "guardia_del_cofre",
+			"titulo": "La guardia del cofre",
+			"tema": "obra"
+		},
+		{
+			"id": "r4",
+			"tipo": "puzle",
+			"plantilla": "barril_muro",
+			"titulo": "El muro que suena hueco",
+			"tema": "mina"
+		},
+		{
+			"id": "pas3",
+			"tipo": "pasillo"
+		},
+		{
+			"id": "haz",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_haz",
+			"titulo": "La vena recta",
+			"tema": "obra"
+		},
+		{
+			"id": "riegos",
+			"tipo": "puzle",
+			"plantilla": "dos_riegos",
+			"titulo": "Dos riegos a la vez",
+			"tema": "obra"
+		},
+		{
+			"id": "r5",
+			"tipo": "puzle",
+			"plantilla": "cristal_receptor",
+			"titulo": "El cristal dormido",
+			"tema": "cristales"
+		},
+		{
+			"id": "t2",
+			"tipo": "tesoro",
+			"titulo": "El cofre del cristal"
+		},
+		{
+			"id": "fila",
+			"tipo": "puzle",
+			"plantilla": "haz_fila_braseros",
+			"titulo": "La fila que se apaga",
+			"tema": "obra"
+		},
+		{
+			"id": "r6",
+			"tipo": "puzle",
+			"plantilla": "pista_dos_piedras",
+			"titulo": "La pista de las dos piedras",
+			"tema": "galeria"
+		},
+		{
+			"id": "jefe",
+			"tipo": "jefe",
+			"plantilla": "jefe_elemental",
+			"titulo": "Arena del elemental del bosque",
+			"tam": [
+				10,
+				10
+			]
+		},
+		{
+			"id": "salida",
+			"tipo": "salida",
+			"titulo": "Salida al bosque",
+			"a": "Bosque_01:inicio",
+			"llegada": "llegada_m1"
+		}
+	],
+	"uniones": [
+		{
+			"de": "boca",
+			"a": "pas1"
+		},
+		{
+			"de": "pas1",
+			"a": "p1"
+		},
+		{
+			"de": "p1",
+			"a": "r1"
+		},
+		{
+			"de": "p1",
+			"a": "galeria",
+			"cierre": "barrera",
+			"abre": "p1"
+		},
+		{
+			"de": "galeria",
+			"a": "p2"
+		},
+		{
+			"de": "p2",
+			"a": "r2"
+		},
+		{
+			"de": "p2",
+			"a": "pas2",
+			"cierre": "barrera",
+			"abre": "p2"
+		},
+		{
+			"de": "pas2",
+			"a": "cara"
+		},
+		{
+			"de": "cara",
+			"a": "arq"
+		},
+		{
+			"de": "arq",
+			"a": "r3"
+		},
+		{
+			"de": "r3",
+			"a": "t1",
+			"cierre": "barrera",
+			"abre": "r3"
+		},
+		{
+			"de": "arq",
+			"a": "guar"
+		},
+		{
+			"de": "guar",
+			"a": "r4"
+		},
+		{
+			"de": "guar",
+			"a": "pas3"
+		},
+		{
+			"de": "pas3",
+			"a": "haz"
+		},
+		{
+			"de": "haz",
+			"a": "riegos"
+		},
+		{
+			"de": "riegos",
+			"a": "r5"
+		},
+		{
+			"de": "r5",
+			"a": "t2",
+			"cierre": "barrera",
+			"abre": "r5"
+		},
+		{
+			"de": "riegos",
+			"a": "fila"
+		},
+		{
+			"de": "fila",
+			"a": "r6"
+		},
+		{
+			"de": "fila",
+			"a": "jefe",
+			"cierre": "barrera",
+			"abre": "fila"
+		},
+		{
+			"de": "jefe",
+			"a": "salida"
+		}
+	]
+}

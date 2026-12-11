@@ -24,9 +24,10 @@ extends RefCounted
 
 static var JEFE_ELEMENTAL: bool = true          ## interruptor: false = `Combate3D.invocar_elemental_jefe` crea un elemental normal
 
-## 8/12 (Pablo): el rótulo dice «Guardián de la frontera» / «Gigantón» (antes «Guardián de la boca de la cueva» / «Elemental del bosque»).
+## 8/12 (Pablo): el rótulo decía «Guardián de la frontera» / «Gigantón» (antes «Guardián de la boca de la cueva» / «Elemental del bosque»).
+## 11/12 (recorrido nuevo de la Cueva de Terra Fina: «el jefe se llama Elemental del bosque»): el nombre vuelve a ser «Elemental del bosque».
 const EPITETO: String = "Guardián de la frontera"
-const NOMBRE: String = "Gigantón"
+const NOMBRE: String = "Elemental del bosque"
 const K_GOLPE_JEFE: float = 1.65                ## 7/12 (Pablo, opción A de ESCALA_MAPAS_Y_ARENAS): escala de SU puñetazo (alcance 2,8·1,65 = 4,6 u, 2,15 u a cada lado, empieza a pegar a 3,3 u); el normal usa la de su altura
 const ESCALA_JEFE: float = 1.7                 ## 1/12 (Pablo): el jefe es un 70 % más grande que el elemental normal
 

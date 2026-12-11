@@ -1,0 +1,75 @@
+{
+ "lote": "cueva_terrafina_recorrido",
+ "descripcion": "11/12/2026 (Pablo: «Sí, la receta»). PRIMERA PASADA del recorrido nuevo de la Cueva de Terra Fina (docs/CONCEPTO_RECORRIDO_TERRAFINA_2026-12-10.md y decisiones de Pablo del 10/12 en el DIARIO): línea recta con ramales, medio ruinas y medio cueva (el camino principal con el tema obra, los ramales de roca), la sala del rostro y la vena recta como lugares únicos, el elemental del bosque al final. Con el aspecto piloto de cueva. Es un nivel NUEVO: no toca Cueva_Terrafina. Pablo lo retoca a mano después.",
+ "script": "",
+ "comun": {},
+ "niveles": [
+  {
+   "nombre": "CuevaTerrafinaRecorrido01",
+   "descripcion": "Primera pasada del recorrido nuevo de Terra Fina (receta cueva_terrafina_recorrido) con el aspecto piloto de cueva.",
+   "parametros": {
+    "algoritmo": "recorrido",
+    "semilla": 104,
+    "ancho": 0.0,
+    "alto": 0.0,
+    "tamano_auto": true,
+    "estilo": "cueva",
+    "luz": "cueva",
+    "paredes": "kit",
+    "kit": "demo",
+    "runas": "fuego,flecha",
+    "solo_aceptados": true,
+    "puzles": 0.0,
+    "enemigos": 0.0,
+    "arqueros": 0.0,
+    "jarrones": 1.0,
+    "braseros": 1.0,
+    "charcas": 0.0,
+    "decorado": true,
+    "terreno": true,
+    "acabado": true,
+    "camara_sala": true,
+    "rotulo": true,
+    "tesoro": true,
+    "titulo_nivel": "Cueva de Terra Fina (recorrido nuevo)",
+    "rotulos_claros": true,
+    "aspecto_piloto": true
+   },
+   "receta_de": "cueva_terrafina_recorrido",
+   "anadidos": [
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      21,
+      65
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      25,
+      64
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      24,
+      68
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      28,
+      68
+     ]
+    }
+   ]
+  }
+ ]
+}

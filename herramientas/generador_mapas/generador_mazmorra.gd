@@ -3843,7 +3843,9 @@ func _vestir_ruinas() -> void:
 ##       sacado del paso 1. Azar con la semilla del mapa (misma semilla = mismo vestido). El guion `laboratorios/piloto_gen/piloto_cueva_gen.gd` lee el tema para sus focos e hitos.
 ## No se viste: el suelo de un pasillo de una casilla, ni a una casilla de ninguna pieza (puzles, cofres, braseros, salidas…), ni las letras T y S. Las piezas con cuerpo
 ## grande que atascarían un paso (CUEVA_BLOQUEANTES) solo van en sitios anchos (5 × 5 con 16 casillas de suelo o más).
-const CUEVA_TEMAS: Array[String] = ["boca", "mina", "santuario", "cristales", "este", "setas", "charca", "galeria"]
+## 11/12 (recorrido nuevo de Terra Fina): + `obra` = la obra moura enterrada del camino principal (docs/IDENTIDAD_CUEVA_TERRAFINA_2026-12-07.md: «camino = obra, ramal = roca»). Solo se
+## pone forzado con `"tema": "obra"` en un nodo de la receta (ninguna regla automática lo elige: los mapas que ya existen no cambian).
+const CUEVA_TEMAS: Array[String] = ["boca", "mina", "santuario", "cristales", "este", "setas", "charca", "galeria", "obra"]
 const CUEVA_MINA_AREA: int = 64
 const CUEVA_U: float = 2.3                 ## lado de la casilla en u
 const CUEVA_SEP_ANTORCHA: float = 6.0      ## casillas mínimas entre dos fuegos
@@ -3916,6 +3918,19 @@ const CUEVA_PALETAS: Dictionary = {
 		"centro": ["pn_fantasyforest_mossyrock_2"],
 		"suelo": ["shd_mossy_grass_01", "pn_fantasyforest_deadleaves1", "lost_clover_cluster", "pn_fantasyforest_grassmoss", "lost_flowers_a"],
 		"p_borde": 0.6, "p_centro": 0.1, "p_suelo": 0.3, "grupos": ["helechos", "matas", "helechos"], "p_grupo": 0.45},
+	# 11/12: la OBRA MOURA enterrada (camino principal del recorrido de Terra Fina). Una entrada puede llevar opciones de la línea `; atrezo` tras una «|»
+	# (`id|escala=0.35 dy=-0.40 sin_cuerpo=si`; el peso, tras el «*»). Todo `sin_cuerpo=si` (solo aspecto: no cambia por dónde se pasa) salvo la columna de `centro`, que solo va en
+	# sitios anchos (como el resto de piezas con cuerpo). Escalas UNIFORMES (las de la sala del rostro: losas 0,35 hundidas, piedras 0,13-0,16, hiedra y pilares a 1).
+	# Losas = el «suelo de ruina» del camino (el suelo base no cambia por zona: el enlosado es atrezo hundido); con raíces y matas de la cueva mezcladas.
+	"obra": {
+		"borde": ["ss_pillar_01_dmg|escala=1.0 sin_cuerpo=si*2", "ss_pillar_02|escala=1.0 sin_cuerpo=si*2", "ss_rubble_01|escala=1.5 sin_cuerpo=si*2", "ss_rubble_02|escala=1.4 sin_cuerpo=si",
+			"lost_stonearray_c|escala=0.16 dy=-0.03 sin_cuerpo=si*2", "lost_calca_symbol_a*2", "lost_calca_symbol_b*2", "lost_calca_symbol_c*2", "lost_calca_symbol_d*2",
+			"lost_smallroot_a", "lost_smallroot_c", "raices_musgo", "lost_wallgrassclump_b"],
+		"borde_bajo": ["ss_rubble_01|escala=1.3 sin_cuerpo=si*2", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si*2", "piedras", "lost_groundcover_b"],
+		"centro": ["lost_stonecolumn_a", "ss_pillar_01_dmg|escala=1.1 sin_cuerpo=si", "ss_pillar_02|escala=1.1 sin_cuerpo=si"],
+		"suelo": ["lost_flatstone_a|escala=0.35 dy=-0.40 sin_cuerpo=si*3", "lost_flatstone_b|escala=0.35 dy=-0.60 sin_cuerpo=si*3", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si",
+			"ss_rubble_01|escala=1.2 sin_cuerpo=si", "lost_groundcover_b", "pn_fantasyforest_grassmoss"],
+		"p_borde": 0.5, "p_centro": 0.12, "p_suelo": 0.35, "grupos": ["matas", "raices"], "p_grupo": 0.12},
 }
 ## Familias de plantas para los GRUPOS (cada grupo usa una sola).
 const CUEVA_GRUPOS: Dictionary = {
@@ -4053,6 +4068,13 @@ func _vestir_cueva() -> void:
 		for dy in range(-1, 2):
 			for dx in range(-1, 2):
 				ocupadas[(c as Vector2i) + Vector2i(dx, dy)] = true
+	# 11/12 (recorrido nuevo de Terra Fina): dentro de un LUGAR ÚNICO no se viste: su atrezo (`; atrezo`, farol, losas) ya viene compuesto a mano en su plantilla.
+	# Su marco entero (el recorte más el anillo de pared) queda fuera del relleno y de las antorchas. Sin lugares no hace nada.
+	for lp in lugares_puestos:
+		var marco: Rect2i = lp["marco"]
+		for y in range(marco.position.y, marco.end.y):
+			for x in range(marco.position.x, marco.end.x):
+				ocupadas[Vector2i(x, y)] = true
 	var paletas: Dictionary = {}
 	for k in CUEVA_PALETAS:
 		var pal: Dictionary = (CUEVA_PALETAS[k] as Dictionary).duplicate()
@@ -4071,10 +4093,14 @@ func _vestir_cueva() -> void:
 					n += 1
 		return n
 	var poner: Callable = func(pid: String, x: int, y: int, giro: float, dx: float, dz: float, con_desp: bool) -> void:
+		var opciones: String = ""
+		if pid.contains("|"):                                                # 11/12: opciones de la línea `; atrezo` (solo el tema `obra`)
+			opciones = " " + pid.get_slice("|", 1)
+			pid = pid.get_slice("|", 0)
 		if CUEVA_BLOQUEANTES.has(pid) and int(anch.call(x, y)) < 16:
 			return                                                           # con cuerpo grande: solo en sitios anchos
 		var extra: String = (" giro=%.2f dx=%.2f dz=%.2f" % [giro, dx, dz]) if con_desp else (" giro=%.2f" % giro)
-		out.append("; atrezo %s %d %d%s" % [pid, x, y, extra])
+		out.append("; atrezo %s %d %d%s%s" % [pid, x, y, extra, opciones])
 		cuenta[pid] = int(cuenta.get(pid, 0)) + 1
 	var tabique: Callable = func(x: int, y: int) -> bool:
 		return (bool(suelo.call(x + 1, y)) and bool(suelo.call(x - 1, y))) or (bool(suelo.call(x, y + 1)) and bool(suelo.call(x, y - 1)))
