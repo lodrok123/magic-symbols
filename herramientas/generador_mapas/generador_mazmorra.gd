@@ -3945,6 +3945,30 @@ const CUEVA_GRUPOS: Dictionary = {
 }
 
 var cueva_cuenta: Dictionary = {}          ## tema → casillas, y piezas por id, del último `_vestir_cueva` (para las pruebas y el informe)
+## 11/12 · RETOQUES DEL VESTIDO (Pablo: «Sí, sigue», tarjeta «Generador: ver y retocar el vestido (atrezo y antorchas) desde la herramienta»). Claves de los
+## parámetros que NO están en `parametros_defecto()` (sin ellas el vestido sale igual, y los mapas que ya existen no cambian):
+##   `vestido_quitado` ([id, …]): piezas del vestido que no se ponen.
+##   `vestido_movido` ({id: [x, y]}): piezas llevadas a otra casilla de suelo libre (con el mismo giro y desplazamiento). Una antorcha de pared no se mueve.
+##   `sin_vestir` (["x,y", …]): casillas sin vestido: se quita lo que el generador ponga en ellas (atrezo y antorchas), aunque cambie la tirada. No gasta dados.
+## El id de una pieza es «x,y:pieza» (la casilla donde la puso el generador; «#k» si hay varias iguales en la casilla): con un dado por casilla para el relleno
+## y por sala para las antorchas, no cambia mientras no cambie lo que la rodea. Lo que no se puede aplicar va a `huerfanos` con tipo «vestido» (clave = id, `que` = quitar o mover, `a` = la casilla pedida).
+## La interfaz lee `vestido` del resultado de `generar`: [{id, pid, c, de, antorcha ("", "pared" o "pie"), quitado}].
+const VESTIDO_RETOQUES: Array[String] = ["vestido_quitado", "vestido_movido", "sin_vestir"]
+var vestido_hecho: Array = []
+
+
+## Una clave de los parámetros que es una lista (vacía si no está o no es una lista).
+func _lista_p(k: String) -> Array:
+	var v: Variant = p.get(k, [])
+	return v if v is Array else []
+
+
+## «x,y» → casilla ((-1, -1) si no se entiende).
+static func _casilla_txt(t: String) -> Vector2i:
+	var xy: PackedStringArray = t.split(",")
+	if xy.size() != 2 or not xy[0].strip_edges().is_valid_int() or not xy[1].strip_edges().is_valid_int():
+		return Vector2i(-1, -1)
+	return Vector2i(xy[0].strip_edges().to_int(), xy[1].strip_edges().to_int())
 
 
 func _aspecto_cueva() -> bool:
@@ -3992,6 +4016,7 @@ func _cv_elegir(lista: Array, dado: RandomNumberGenerator) -> String:
 
 func _vestir_cueva() -> void:
 	cueva_cuenta = {}
+	vestido_hecho = []
 	if not _aspecto_cueva():
 		return
 	var semilla: int = int(p.get("semilla", 0))
@@ -4090,11 +4115,13 @@ func _vestir_cueva() -> void:
 	# sala (clave = su rectángulo, que no depende del orden de las salas) tiene un dado para las antorchas y otro para el relleno; lo que no es de ninguna sala
 	# (pasillos anchos, recodos) va por bloques de 8 × 8. Un retoque solo cambia su sala; como mucho, una antorcha o una pieza grande pegada al borde de la
 	# sala vecina (la separación entre fuegos y el hueco de las piezas de centro cruzan el borde).
+	# 11/12, después (retoques del vestido): el RELLENO va con un dado por CASILLA (las antorchas siguen por sala, porque se reparten barajando la sala). Así,
+	# mover una pieza o pintar un muro solo cambia el relleno de las casillas que la rodean, no el de toda la sala.
 	var dados: Dictionary = {}
 	var clave_de: Callable = func(c: Vector2i) -> String:
 		return String(grupo_de[c]) if grupo_de.has(c) else "b%d,%d" % [floori(c.x / 8.0), floori(c.y / 8.0)]
 	var dado_de: Callable = func(c: Vector2i, etapa: String) -> RandomNumberGenerator:
-		var k: String = etapa + " " + String(clave_de.call(c))
+		var k: String = etapa + " " + (("%d,%d" % [c.x, c.y]) if etapa == "relleno" else String(clave_de.call(c)))
 		if not dados.has(k):
 			var nd := RandomNumberGenerator.new()
 			nd.seed = _h("vestido cueva %d %s" % [semilla, k])
@@ -4102,6 +4129,16 @@ func _vestir_cueva() -> void:
 		return dados[k]
 	var out: Array = []
 	var cuenta: Dictionary = {}
+	# 11/12: cada pieza del vestido con su ID ESTABLE («x,y:pieza», «#k» si se repite en la casilla) y su línea por partes, para poder quitarla o moverla
+	# después (`VESTIDO_RETOQUES`) sin cambiar nada más.
+	var piezas_v: Array = []
+	var n_id: Dictionary = {}
+	var anotar: Callable = func(pid: String, c: Vector2i, pre: String, suf: String, antorcha: String) -> void:
+		var base: String = "%d,%d:%s" % [c.x, c.y, pid]
+		var k: int = int(n_id.get(base, 0))
+		n_id[base] = k + 1
+		piezas_v.append({"id": base + ("" if k == 0 else "#%d" % k), "pid": pid, "c": c, "de": c, "pre": pre, "suf": suf, "i": out.size(), "antorcha": antorcha})
+		out.append("%s%d %d%s" % [pre, c.x, c.y, suf])
 	var anch: Callable = func(x: int, y: int) -> int:
 		var n: int = 0
 		for j in range(-2, 3):
@@ -4117,7 +4154,7 @@ func _vestir_cueva() -> void:
 		if CUEVA_BLOQUEANTES.has(pid) and int(anch.call(x, y)) < 16:
 			return                                                           # con cuerpo grande: solo en sitios anchos
 		var extra: String = (" giro=%.2f dx=%.2f dz=%.2f" % [giro, dx, dz]) if con_desp else (" giro=%.2f" % giro)
-		out.append("; atrezo %s %d %d%s%s" % [pid, x, y, extra, opciones])
+		anotar.call(pid, Vector2i(x, y), "; atrezo %s " % pid, extra + opciones, "")
 		cuenta[pid] = int(cuenta.get(pid, 0)) + 1
 	var tabique: Callable = func(x: int, y: int) -> bool:
 		return (bool(suelo.call(x + 1, y)) and bool(suelo.call(x - 1, y))) or (bool(suelo.call(x, y + 1)) and bool(suelo.call(x, y - 1)))
@@ -4161,7 +4198,7 @@ func _vestir_cueva() -> void:
 						break
 				if elegida.is_empty():
 					continue
-				out.append("; antorcha pared %d %d giro=%.0f dx=%.2f dz=%.2f" % [x, y, float(elegida[2]), float(elegida[0]) * CUEVA_ANTORCHA_DESP * CUEVA_U, float(elegida[1]) * CUEVA_ANTORCHA_DESP * CUEVA_U])
+				anotar.call("antorcha_pared", c, "; antorcha pared ", " giro=%.0f dx=%.2f dz=%.2f" % [float(elegida[2]), float(elegida[0]) * CUEVA_ANTORCHA_DESP * CUEVA_U, float(elegida[1]) * CUEVA_ANTORCHA_DESP * CUEVA_U], "pared")
 			else:
 				var llenas: int = 0
 				for j in range(-1, 2):
@@ -4170,7 +4207,7 @@ func _vestir_cueva() -> void:
 							llenas += 1
 				if llenas < 9:
 					continue
-				out.append("; antorcha pie %d %d giro=%.0f" % [x, y, (dado_de.call(c, "antorchas") as RandomNumberGenerator).randf_range(0.0, 360.0)])
+				anotar.call("antorcha_pie", c, "; antorcha pie ", " giro=%.0f" % (dado_de.call(c, "antorchas") as RandomNumberGenerator).randf_range(0.0, 360.0), "pie")
 			fuegos.append(c)
 			n_ant[pasada] = int(n_ant[pasada]) + 1
 			for j in range(-1, 2):
@@ -4226,6 +4263,63 @@ func _vestir_cueva() -> void:
 				continue
 			if dado.randf() < float(pal2["p_suelo"]):
 				poner.call(_cv_elegir(pal2["suelo"], dado), x, y, dado.randf_range(0.0, 360.0), dado.randf_range(-0.7, 0.7), dado.randf_range(-0.7, 0.7), true)
+	# --- 3 · Los retoques del vestido (`VESTIDO_RETOQUES`): quitar y mover piezas por su id. Lo que no se puede aplicar va a `huerfanos` (tipo «vestido»). ---
+	var por_id: Dictionary = {}
+	for pv in piezas_v:
+		por_id[String(pv["id"])] = pv
+	# Casillas «sin vestir»: se quita lo que el generador puso en ellas (no gasta dados: no cambia nada más). Esas piezas no salen ni en la capa de la herramienta.
+	var sin_v: Dictionary = {}
+	for cv in _lista_p("sin_vestir"):
+		var cs: Vector2i = _casilla_txt(String(cv))
+		if cs.x >= 0:
+			sin_v[cs] = true
+	var quitar_pieza: Callable = func(pq: Dictionary) -> void:
+		out[int(pq["i"])] = ""
+		if String(pq["antorcha"]) != "":
+			n_ant[String(pq["antorcha"])] = int(n_ant[String(pq["antorcha"])]) - 1
+		else:
+			cuenta[String(pq["pid"])] = int(cuenta[String(pq["pid"])]) - 1
+			if int(cuenta[String(pq["pid"])]) <= 0:
+				cuenta.erase(String(pq["pid"]))
+	for pv in piezas_v:
+		if sin_v.has(pv["de"]):
+			pv["sin_vestir"] = true
+			quitar_pieza.call(pv)
+	for idq in _lista_p("vestido_quitado"):
+		var pq: Dictionary = por_id.get(String(idq), {})
+		if pq.is_empty():
+			huerfanos.append({"tipo": "vestido", "clave": String(idq), "que": "quitar", "motivo": "esa pieza del vestido ya no está (lo de su alrededor ha cambiado)"})
+			continue
+		if bool(pq.get("sin_vestir", false)) or bool(pq.get("quitado", false)):
+			continue
+		pq["quitado"] = true
+		quitar_pieza.call(pq)
+	var movs: Variant = p.get("vestido_movido", {})
+	if movs is Dictionary:
+		for idm in movs:
+			var a_v: Variant = movs[idm]
+			var a: Vector2i = Vector2i(int(a_v[0]), int(a_v[1])) if a_v is Array and (a_v as Array).size() >= 2 else Vector2i(-1, -1)
+			var pm: Dictionary = por_id.get(String(idm), {})
+			var motivo: String = ""
+			if pm.is_empty():
+				motivo = "esa pieza del vestido ya no está (lo de su alrededor ha cambiado)"
+			elif bool(pm.get("quitado", false)) or bool(pm.get("sin_vestir", false)):
+				continue
+			elif String(pm["antorcha"]) == "pared":
+				motivo = "una antorcha de pared va pegada a su pared: no se mueve (se puede quitar)"
+			elif not bool(libre.call(a.x, a.y)) or ocup0.has(a):
+				motivo = "ahí no se puede poner: no es suelo libre o es la casilla de una pieza"
+			if motivo != "":
+				huerfanos.append({"tipo": "vestido", "clave": String(idm), "que": "mover", "a": a, "motivo": motivo})
+				continue
+			pm["c"] = a
+			out[int(pm["i"])] = "%s%d %d%s" % [String(pm["pre"]), a.x, a.y, String(pm["suf"])]
+	vestido_hecho = []
+	for pv in piezas_v:
+		if bool(pv.get("sin_vestir", false)):
+			continue
+		vestido_hecho.append({"id": String(pv["id"]), "pid": String(pv["pid"]), "c": pv["c"], "de": pv["de"], "antorcha": String(pv["antorcha"]), "quitado": bool(pv.get("quitado", false))})
+	out = out.filter(func(l: String) -> bool: return l != "")
 	var piezas: int = 0
 	for k in cuenta:
 		piezas += int(cuenta[k])
@@ -6478,6 +6572,7 @@ func _resultado() -> Dictionary:
 		"lugares": lugares_puestos,                         # 3/12: los lugares únicos estampados ({plantilla, sala, inst, rect, marco, desplaza}; el exportador pone su `; pide_escena`)
 		# 3/12 (fase 4): lo que se ha aplicado de cada retoque nuevo (lo que no, está en `huerfanos`) y los nombres de las salas (de `titulos_claros` y `nombres_salas`).
 		"piezas_hechas": piezas_hechas, "quitados_hechos": quitados_hechos, "premios_hechos": premios_hechos, "pincel_hecho": pincel_hecho, "nombres_salas": nombres_de_salas(),
+		"vestido": vestido_hecho,                            # 11/12: las piezas del vestido de cueva con su id, para verlas y retocarlas (ver VESTIDO_RETOQUES)
 
 		"stats": {"salas": _vivas().size(), "puertas": puertas.size(), "enemigos": n_enem, "cofres": n_cofres, "jarrones": n_jarrones,
 			"suelo": pisable, "agua": g.count(AGUA), "ocupacion": pisable / float(maxi(1, w * h)), "tipos_sala": tipos_sala},

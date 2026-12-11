@@ -1091,7 +1091,8 @@ const CLAVES_FASE1: Array[String] = ["v", "semillas", "tiradas", "salas_fijas", 
 const CLAVES_FASE3: Array[String] = ["dificultad", "espejos", "inicio_en"]
 ## 3/12 · Las de la fase 4 (retoques menores; ver la sección «Fase 4» de generador_mazmorra.gd): `piezas_mano` lleva casillas ([x, y]) que vuelven a enteros;
 ## las demás son textos. Vacías no se escriben en `; generador` (así un mapa al que se le quitan todos sus retoques vuelve a su línea de antes).
-const CLAVES_FASE4: Array[String] = ["piezas_mano", "quitados", "premios", "nombres_salas"]
+## 11/12: y los retoques del vestido de cueva (`vestido_movido` lleva casillas [x, y]; ver VESTIDO_RETOQUES en generador_mazmorra.gd).
+const CLAVES_FASE4: Array[String] = ["piezas_mano", "quitados", "premios", "nombres_salas", "vestido_quitado", "vestido_movido", "sin_vestir"]
 
 
 ## 3/12 · RECETAS DEL RECORRIDO (fase 2; formato en la sección «Fase 2» de generador_mazmorra.gd). La receta de un mapa viaja dentro de sus parámetros

@@ -83,6 +83,137 @@ func _determinismo(nombre: String) -> void:
 	_ok("3 %s: el vestido del disco es el que sale del generador (%d piezas de atrezo)" % [nombre, n_disco], n_disco == n_gen and n_disco > 50, "%d / %d" % [n_disco, n_gen])
 	_ok("3 %s: lleva techo de sombra y antorchas" % nombre, texto.contains("\n; techo -12 -12 ") and texto.contains("\n; antorcha pared "))
 	_estable_ante_retoque(nombre, texto, a)
+	_retoques_del_vestido(nombre, texto, a)
+
+
+## El texto del mapa con unos parámetros cambiados (la línea `; generador`).
+func _con_parametros(texto: String, cambios: Dictionary) -> String:
+	var par: Dictionary = Exportador.parametros_de(texto)
+	for k in cambios:
+		par[k] = cambios[k]
+	var l: PackedStringArray = texto.split("\n")
+	for i in range(l.size()):
+		if l[i].begins_with("; generador "):
+			l[i] = "; generador " + JSON.stringify(par)
+	return "\n".join(l)
+
+
+## Las líneas del vestido (`; atrezo` y `; antorcha`) de un resultado de `generar`.
+func _lineas_vestido(m: Dictionary) -> PackedStringArray:
+	var r: PackedStringArray = PackedStringArray()
+	for l in m["lineas"]:
+		if String(l).begins_with("; atrezo ") or String(l).begins_with("; antorcha "):
+			r.append(String(l))
+	return r
+
+
+## 3c (11/12, «ver y retocar el vestido desde la herramienta»): `vestido_quitado`, `vestido_movido` y `sin_vestir` cambian SOLO lo pedido; lo que no se puede
+## (mover a una pared, un id que no existe) va a `huerfanos` con tipo «vestido»; los retoques se guardan en el .txt y vuelven igual; y un retoque sigue
+## valiendo después de pintar un muro lejos de él.
+func _retoques_del_vestido(nombre: String, texto: String, a: Dictionary) -> void:
+	var base: PackedStringArray = _lineas_vestido(a)
+	var vest: Array = a.get("vestido", [])
+	_ok("3c %s: el generador da la lista del vestido con ids (%d piezas, tantas como líneas)" % [nombre, vest.size()], vest.size() == base.size() and vest.size() > 50, "%d / %d" % [vest.size(), base.size()])
+	var ids: Dictionary = {}
+	for v in vest:
+		ids[String(v["id"])] = true
+	_ok("3c %s: los ids del vestido no se repiten" % nombre, ids.size() == vest.size())
+	if vest.size() < 10:
+		return
+	var filas: Array = a["filas"]
+	# Una pieza de atrezo cualquiera, una antorcha de pie (si hay) y una casilla de suelo libre lejos de ellas.
+	var pq: Dictionary = {}
+	var pm: Dictionary = {}
+	for v in vest:
+		if pq.is_empty() and String(v["antorcha"]) == "":
+			pq = v
+		elif pm.is_empty() and String(v["antorcha"]) == "" and (v["c"] as Vector2i).distance_to(pq["c"]) > 6.0:
+			pm = v
+	var ocupadas: Dictionary = {}
+	for v in vest:
+		ocupadas[v["c"]] = true
+	for o in a["objetos"]:
+		ocupadas[o["c"]] = true
+	var destino := Vector2i(-1, -1)
+	for y in range(1, filas.size() - 1):
+		for x in range(1, String(filas[y]).length() - 1):
+			var cc := Vector2i(x, y)
+			if String(filas[y])[x] == "." and not ocupadas.has(cc) and cc.distance_to(pm["c"]) > 3.0 and cc.distance_to(pq["c"]) > 3.0:
+				destino = cc
+				break
+		if destino.x >= 0:
+			break
+	var pared := Vector2i(-1, -1)
+	for y in range(filas.size()):
+		var x2: int = String(filas[y]).find("#")
+		if x2 >= 0:
+			pared = Vector2i(x2, y)
+			break
+	# Quitar
+	var b: Dictionary = Exportador.generar_desde_texto(_con_parametros(texto, {"vestido_quitado": [String(pq["id"])]}))
+	var lb: PackedStringArray = _lineas_vestido(b)
+	var falta: PackedStringArray = PackedStringArray()
+	for l in base:
+		if not lb.has(l):
+			falta.append(l)
+	_ok("3c %s: quitar «%s» quita su línea y nada más" % [nombre, String(pq["id"])], lb.size() == base.size() - 1 and falta.size() == 1 and falta[0].begins_with("; atrezo %s %d %d" % [String(pq["pid"]), (pq["c"] as Vector2i).x, (pq["c"] as Vector2i).y]),
+		"%d → %d, faltan %s" % [base.size(), lb.size(), str(falta)])
+	# Mover
+	var mov: Dictionary = {String(pm["id"]): [destino.x, destino.y]}
+	var t_mov: String = _con_parametros(texto, {"vestido_movido": mov})
+	var cm: Dictionary = Exportador.generar_desde_texto(t_mov)
+	var lc: PackedStringArray = _lineas_vestido(cm)
+	var distintas: PackedStringArray = PackedStringArray()
+	for l in lc:
+		if not base.has(l):
+			distintas.append(l)
+	var movida: bool = false
+	for v in cm.get("vestido", []):
+		movida = movida or (String(v["id"]) == String(pm["id"]) and (v["c"] as Vector2i) == destino and (v["de"] as Vector2i) == (pm["c"] as Vector2i))
+	_ok("3c %s: mover «%s» a %s cambia solo su línea (misma pieza, otra casilla)" % [nombre, String(pm["id"]), str(destino)],
+		destino.x >= 0 and movida and lc.size() == base.size() and distintas.size() == 1 and distintas[0].begins_with("; atrezo %s %d %d" % [String(pm["pid"]), destino.x, destino.y]), str(distintas))
+	# Mover a una pared: no se mueve y va a huérfanos
+	var cp: Dictionary = Exportador.generar_desde_texto(_con_parametros(texto, {"vestido_movido": {String(pm["id"]): [pared.x, pared.y]}}))
+	var h_pared: bool = (cp["huerfanos"] as Array).any(func(h: Dictionary) -> bool: return String(h["tipo"]) == "vestido" and String(h["clave"]) == String(pm["id"]))
+	_ok("3c %s: mover a una pared no se aplica y queda como huérfano con su motivo" % nombre, h_pared and _lineas_vestido(cp) == base)
+	# Un id que no existe
+	var cx: Dictionary = Exportador.generar_desde_texto(_con_parametros(texto, {"vestido_quitado": ["999,999:nada"]}))
+	_ok("3c %s: quitar un id que no existe no cambia nada y queda como huérfano" % nombre,
+		(cx["huerfanos"] as Array).any(func(h: Dictionary) -> bool: return String(h["tipo"]) == "vestido" and String(h["clave"]) == "999,999:nada") and _lineas_vestido(cx) == base)
+	# Sin vestir
+	var cs: Vector2i = pq["c"]
+	var en_cs: int = 0
+	for v in vest:
+		en_cs += 1 if (v["c"] as Vector2i) == cs else 0
+	var d: Dictionary = Exportador.generar_desde_texto(_con_parametros(texto, {"sin_vestir": ["%d,%d" % [cs.x, cs.y]]}))
+	var ld: PackedStringArray = _lineas_vestido(d)
+	var nuevas_d: int = 0
+	for l in ld:
+		nuevas_d += 0 if base.has(l) else 1
+	_ok("3c %s: «sin vestir» en %s quita sus %d piezas y nada más" % [nombre, str(cs), en_cs], ld.size() == base.size() - en_cs and nuevas_d == 0 and en_cs >= 1, "%d → %d, nuevas %d" % [base.size(), ld.size(), nuevas_d])
+	# Ida y vuelta por el .txt
+	var t2: String = Exportador.texto_mapa(cm)
+	_ok("3c %s: el .txt guarda el retoque (`vestido_movido` en la línea del generador)" % nombre, Exportador.parametros_de(t2).has("vestido_movido"))
+	var cm2: Dictionary = Exportador.generar_desde_texto(t2)
+	_ok("3c %s: releído el .txt, sale el mismo vestido retocado" % nombre, _lineas_vestido(cm2) == lc)
+	# Un muro pintado lejos no rompe el retoque (el id sigue existiendo)
+	var lejos := Vector2i(-1, -1)
+	for y in range(1, filas.size() - 1):
+		for x in range(1, String(filas[y]).length() - 1):
+			var c3 := Vector2i(x, y)
+			if c3.distance_to(pm["c"]) > 10.0 and c3.distance_to(destino) > 10.0 and String(filas[y])[x] == "." and String(filas[y - 1])[x] == "." and String(filas[y + 1])[x] == "." and String(filas[y])[x - 1] == "." and String(filas[y])[x + 1] == ".":
+				lejos = c3
+				break
+		if lejos.x >= 0:
+			break
+	var lt: PackedStringArray = t_mov.split("\n")
+	lt.append("; retoques %d,%d#" % [lejos.x, lejos.y])
+	var e: Dictionary = Exportador.generar_desde_texto("\n".join(lt))
+	var sigue: bool = false
+	for v in e.get("vestido", []):
+		sigue = sigue or (String(v["id"]) == String(pm["id"]) and (v["c"] as Vector2i) == destino)
+	var h_e: bool = (e["huerfanos"] as Array).any(func(h: Dictionary) -> bool: return String(h["tipo"]) == "vestido")
+	_ok("3c %s: con un muro pintado lejos en %s, la pieza movida sigue movida" % [nombre, str(lejos)], lejos.x >= 0 and sigue and not h_e)
 
 
 ## 3b (11/12, «un dado por sala» del vestido de cueva): pintar un muro en una sala (retoque `#`) solo cambia el vestido de ESA sala. Fuera de ella (con un margen

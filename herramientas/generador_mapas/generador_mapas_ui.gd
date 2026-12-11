@@ -357,6 +357,9 @@ class Vista extends Control:
 	var _tam: Vector2i = Vector2i.ZERO
 
 	var ver_contenido: bool = true
+	## 11/12: la capa del VESTIDO de cueva (casilla «Vestido» del pie): un punto por pieza de atrezo, las antorchas en naranja, lo quitado con una cruz, lo
+	## movido con una raya desde su sitio y las casillas «sin vestir» rayadas. Con la capa encendida, un clic en una casilla con vestido elige su vestido.
+	var ver_vestido: bool = false
 	## 3/12 (fase 2): «Ver recorrido»: {nodos: [{c: Vector2 (casillas), num, nombre, mal, nudo}], aristas: [{a, b, cierre, icono: Vector2, mal}],
 	## abre: [{de, a, cierre}]} en casillas ({} = no se dibuja). Lo calcula la herramienta (`_datos_recorrido`).
 	var recorrido: Dictionary = {}
@@ -560,6 +563,8 @@ class Vista extends Control:
 			var centro: Vector2 = origen + (Vector2(c) + Vector2(0.5, 0.5)) * e
 			var medio: Vector2 = Vector2(e * 0.5, e * 0.14) if horizontal else Vector2(e * 0.14, e * 0.5)
 			draw_rect(Rect2(centro - medio, medio * 2.0), Color(0.5, 0.33, 0.18))
+		if ver_vestido:
+			_dibujar_vestido(e)
 		# Objetos. 3/12 (paso 1b): cada uno con el icono de su familia (forma) y su elemento (color): la variante, si la herramienta la sabe (`iconos_obj`).
 		var tam_letra: int = int(clampf(e * 0.62, 7.0, 26.0))
 		var objs: Array = mapa["objetos"]
@@ -644,6 +649,45 @@ class Vista extends Control:
 				if String(o["id"]) == seleccion:
 					draw_arc(origen + (Vector2(o["c"]) + Vector2(0.5, 0.5)) * e, e * 0.62, 0.0, TAU, 32, Color(0.2, 0.9, 1.0), 3.0)
 		_dibujar_recorrido(e, fuente)
+
+	## 11/12: la capa del vestido (ver `ver_vestido`). Varias piezas en una casilla se reparten en un corro pequeño para que se cuenten.
+	func _dibujar_vestido(e: float) -> void:
+		var par: Dictionary = mapa["parametros"]
+		var sin_v: Variant = par.get("sin_vestir", [])
+		if sin_v is Array:
+			for t in sin_v:
+				var xy: PackedStringArray = String(t).split(",")
+				if xy.size() != 2:
+					continue
+				var caja: Rect2 = Rect2(origen + Vector2(xy[0].to_int(), xy[1].to_int()) * e, Vector2(e, e))
+				draw_rect(caja, Color(0.35, 0.3, 0.25, 0.35))
+				draw_line(caja.position, caja.end, Color(0.2, 0.15, 0.1, 0.8), 1.5)
+				draw_rect(caja, Color(0.2, 0.15, 0.1, 0.8), false, 1.5)
+		var por_casilla: Dictionary = {}
+		for v in mapa.get("vestido", []):
+			var c: Vector2i = v["c"]
+			if not por_casilla.has(c):
+				por_casilla[c] = []
+			(por_casilla[c] as Array).append(v)
+		var r: float = maxf(1.5, e * 0.11)
+		for c in por_casilla:
+			var lista: Array = por_casilla[c]
+			var cen: Vector2 = origen + (Vector2(c) + Vector2(0.5, 0.5)) * e
+			for k in range(lista.size()):
+				var v: Dictionary = lista[k]
+				var p: Vector2 = cen + (Vector2.from_angle(TAU * k / lista.size()) * e * 0.24 if lista.size() > 1 else Vector2.ZERO)
+				if bool(v["quitado"]):
+					var d: float = r * 1.3
+					draw_line(p + Vector2(-d, -d), p + Vector2(d, d), Color(0.85, 0.2, 0.15, 0.9), 1.5)
+					draw_line(p + Vector2(-d, d), p + Vector2(d, -d), Color(0.85, 0.2, 0.15, 0.9), 1.5)
+					continue
+				var antorcha: bool = String(v["antorcha"]) != ""
+				draw_circle(p, (r * 1.6 if antorcha else r) + 1.0, C_TINTA)
+				draw_circle(p, r * 1.6 if antorcha else r, Color(1.0, 0.55, 0.15) if antorcha else Color(0.62, 0.78, 0.45))
+				if (v["de"] as Vector2i) != c:
+					var p0: Vector2 = origen + (Vector2(v["de"]) + Vector2(0.5, 0.5)) * e
+					draw_dashed_line(p0, p, Color(0.62, 0.78, 0.45, 0.9), 1.5, 3.0)
+					draw_arc(p0, r * 1.4, 0.0, TAU, 12, Color(0.62, 0.78, 0.45, 0.9), 1.0)
 
 	## 3/12 (fase 2): «Ver recorrido», encima de todo: una línea entre los centros de las salas unidas (roja si la unión está mal), el icono de su cierre
 	## en la puerta, una flecha punteada de lo que abre cada cierre y una chapa con el orden en que se llega a cada sala.
@@ -1024,6 +1068,7 @@ var _dlg_guardar: ConfirmationDialog = null
 var _le_guardar: LineEdit = null
 var _ver_recorrido: bool = false          ## conmutador «Ver recorrido» de la barra de abajo
 var _cb_ver_recorrido: CheckBox = null
+var _cb_ver_vestido: CheckBox = null          ## 11/12: la capa del vestido de cueva (visible solo con un mapa que lo lleva)
 # 3/12 (fase 3): plantillas que rinden más.
 var _editor_pl: EditorPlantilla = null    ## el editor de plantillas (oculto hasta abrir una)
 var _cuerpo: HBoxContainer = null         ## pestañas + vista + panel derecho (se ocultan con el editor abierto)
@@ -1234,7 +1279,8 @@ func _recuento_retoques() -> Dictionary:
 	# 3/12 (paso 4): y los retoques finos (piezas, quitados, premios, nombres de sala), que viven en `_par`.
 	return {"casillas": _retoques.size(), "puzles": _puzles.size(), "movidos": _movidos.size(), "anadidos": _anadidos.size(),
 		"enlaces": _enlaces.size(), "apariciones": _apariciones.size(), "salas": _ids_con_estado().size(), "sin_sitio": _sin_sitio().size(),
-		"piezas": _dic_par("piezas_mano").size(), "quitados": _lista_par("quitados").size(), "premios": _dic_par("premios").size(), "nombres": _dic_par("nombres_salas").size()}
+		"piezas": _dic_par("piezas_mano").size(), "quitados": _lista_par("quitados").size(), "premios": _dic_par("premios").size(), "nombres": _dic_par("nombres_salas").size(),
+		"vestido": _lista_par("vestido_quitado").size() + _dic_par("vestido_movido").size() + _lista_par("sin_vestir").size()}
 
 
 ## 3/12 (paso 4): un retoque fino de `_par` que es un diccionario (piezas_mano, premios, nombres_salas) o una lista (quitados); vacío si no está.
@@ -1286,6 +1332,8 @@ func _texto_recuento() -> String:
 		t.append(_pl(int(r["premios"]), "premio de cofre cambiado", "premios de cofre cambiados"))
 	if int(r["nombres"]) > 0:
 		t.append(_pl(int(r["nombres"]), "sala con nombre", "salas con nombre"))
+	if int(r["vestido"]) > 0:
+		t.append(_pl(int(r["vestido"]), "retoque del vestido", "retoques del vestido"))
 	if int(r["sin_sitio"]) > 0:
 		t.append(_pl(int(r["sin_sitio"]), "retoque sin sitio", "retoques sin sitio"))
 	return ", ".join(t)
@@ -1523,6 +1571,13 @@ func _montar() -> void:
 	_cb_ver_recorrido.tooltip_text = "Dibuja sobre el mapa el RECORRIDO: una línea entre las salas unidas, el icono de cada cierre (candado = llave, puerta = barrera,\ncruz = cerrojo, abismo = precipicio), una flecha punteada de lo que abre cada cierre y el orden en que se llega a cada sala (1º, 2º…).\nCon receta es su grafo; sin receta, el que sale del mapa (pasillos, puertas, llave y barreras que puso el generador; el orden es aproximado)."
 	_cb_ver_recorrido.toggled.connect(_al_ver_recorrido)
 	pie.add_child(_cb_ver_recorrido)
+	# 11/12: la capa del vestido de cueva (solo se ve con un mapa que lo lleva: cueva con «Aspecto del piloto»).
+	_cb_ver_vestido = CheckBox.new()
+	_cb_ver_vestido.text = "Vestido"
+	_cb_ver_vestido.visible = false
+	_cb_ver_vestido.tooltip_text = "Enseña el VESTIDO de la cueva: un punto verde por pieza de atrezo, uno naranja por antorcha, una cruz roja en lo quitado, una raya en lo movido\ny las casillas «sin vestir» rayadas. Con la capa encendida, un clic en una casilla con vestido la elige: en el inspector, sus piezas una a una\n(quitar o volver a poner), «Mover…» (también se arrastra), «Quitar el vestido de esta casilla» y «No vestir esta casilla».\nLos retoques se guardan en el mapa y sobreviven a regenerar mientras no cambie la sala. Apagada, los clics eligen salas y objetos como siempre."
+	_cb_ver_vestido.toggled.connect(_al_ver_vestido)
+	pie.add_child(_cb_ver_vestido)
 	# 3/12 (paso 1b): la leyenda, detrás de «?» (se abre en la columna de la derecha, encima del texto del mapa).
 	_btn_leyenda = _boton(pie, "?", func() -> void: _mostrar_leyenda(not _panel_leyenda.visible),
 		"LEYENDA: qué es cada icono, color y marca, solo de lo que hay en este mapa (salas · enemigos · objetos · cierres · terreno).\nPara una casilla concreta, deja el ratón quieto encima: sale su ficha.")
@@ -1657,6 +1712,15 @@ func _al_ver_contenido(si: bool) -> void:
 	_vista.queue_redraw()
 
 
+func _al_ver_vestido(si: bool) -> void:
+	_vista.ver_vestido = si
+	if not si and String(_sel.get("clase", "")) == "vestido":
+		_seleccionar({"clase": "nivel"})
+	_vista.queue_redraw()
+	if si:
+		_decir("Vestido a la vista: %d piezas. Clic en una casilla con puntos para retocar su vestido." % (_mapa.get("vestido", []) as Array).size())
+
+
 ## 3/12 (paso 3): «Borrar retoques» es la única acción destructiva global: antes de hacerlo pregunta, con el recuento de lo que se va.
 func _pedir_borrar_retoques() -> void:
 	var cuantos: String = _texto_recuento()
@@ -1675,7 +1739,7 @@ func _borrar_retoques() -> void:
 	_anadidos.clear()
 	_apariciones.clear()
 	# 3/12: también lo de cada sala y lo que esperaba sitio (y el espejo de cada sala); paso 4: y los retoques finos (piezas, quitados, premios, nombres).
-	for k in ["tiradas", "salas_fijas", "salas_vacias", CLAVE_SIN_SITIO, "espejos", "piezas_mano", "quitados", "premios", "nombres_salas"]:
+	for k in ["tiradas", "salas_fijas", "salas_vacias", CLAVE_SIN_SITIO, "espejos", "piezas_mano", "quitados", "premios", "nombres_salas"] + Array(Generador.VESTIDO_RETOQUES):
 		_par.erase(k)
 	_sucio = true
 	_decir("Retoques borrados (la forma y los dados siguen como estaban). Ctrl+Z los recupera.")
@@ -2310,8 +2374,21 @@ func _recoger_huerfanos(anadidos_pedidos: Array) -> void:
 				ns.erase(String(h["clave"]))
 				_poner_par("nombres_salas", ns)
 				e = {"tipo": "nombre", "sala": String(h["clave"]).to_int(), "valor": String(h.get("nombre", "")), "motivo": String(h.get("motivo", ""))}
+			# 11/12: un retoque del vestido (quitar o mover una pieza) que no se puede aplicar: sale de lo pedido y espera en la lista con su motivo.
+			"vestido":
+				var idv: String = String(h["clave"])
+				if String(h.get("que", "")) == "quitar":
+					var vq: Array = _lista_par("vestido_quitado").duplicate()
+					vq.erase(idv)
+					_poner_par("vestido_quitado", vq)
+				else:
+					var vm: Dictionary = _dic_par("vestido_movido").duplicate()
+					vm.erase(idv)
+					_poner_par("vestido_movido", vm)
+				var av: Variant = h.get("a", Vector2i(-1, -1))
+				e = {"tipo": "vestido", "valor": {"id": idv, "que": String(h.get("que", "")), "a": _xy(av) if av is Vector2i else ""}, "motivo": String(h.get("motivo", ""))}
 		if not e.is_empty():
-			if ["quitado", "premio", "pieza", "pincel", "nombre"].has(String(e["tipo"])):
+			if ["quitado", "premio", "pieza", "pincel", "nombre", "vestido"].has(String(e["tipo"])):
 				_sucio = true              # (lo pedido ha cambiado: una vuelta más para que el texto del mapa lo diga; la siguiente ya no tiene huérfanos de estos)
 			nuevos.append(e)
 	var indices: Variant = _gen.get("_indice_hecho") if _gen != null else null
@@ -2410,6 +2487,8 @@ func _desc_sin_sitio(h: Dictionary) -> String:
 		"pincel":
 			var cp: Vector2i = _de_xy(String(v["c"]))
 			t = "%s pintado a mano en (%d, %d)" % [_mayus(String((TERRENOS.get(String(v["letra"]), ["terreno"]) as Array)[0])), cp.x, cp.y]
+		"vestido":
+			t = ("Pieza del vestido «%s» quitada" if String(v["que"]) == "quitar" else "Pieza del vestido «%s» movida a (" + String(v["a"]).replace(",", ", ") + ")") % _nombre_vestido(String(v["id"]))
 		_:
 			t = String(h["tipo"])
 	return t + ("\n   " + _dicho_ui(String(h.get("motivo", ""))) if String(h.get("motivo", "")) != "" else "")
@@ -2498,6 +2577,17 @@ func _recolocar_sin_sitio(i: int, sala: int = -1) -> void:
 			_poner_par("piezas_mano", pm)
 		"pincel":
 			_retoques[_de_xy(String(v["c"]))] = String(v["letra"])
+		"vestido":
+			if String(v["que"]) == "quitar":
+				var vq: Array = _lista_par("vestido_quitado").duplicate()
+				if not vq.has(String(v["id"])):
+					vq.append(String(v["id"]))
+				_poner_par("vestido_quitado", vq)
+			else:
+				var vm: Dictionary = _dic_par("vestido_movido").duplicate()
+				var av: Vector2i = _de_xy(String(v["a"]))
+				vm[String(v["id"])] = [av.x, av.y]
+				_poner_par("vestido_movido", vm)
 		_:
 			return
 	sin.remove_at(i)
@@ -2819,7 +2909,7 @@ func _refrescar_sala() -> void:
 		_sel = {"clase": "nivel"}
 	_contexto_biblioteca(_sala_sel)                  # 3/12 (paso 2): la biblioteca, con «cabe en esta sala» y el orden de la sala (o sin sala)
 	if _vista != null:
-		_vista.sel_c = _sel.get("c", Vector2i(-1, -1)) if ["objeto", "pieza", "cierre"].has(String(_sel["clase"])) else Vector2i(-1, -1)
+		_vista.sel_c = _sel.get("c", Vector2i(-1, -1)) if ["objeto", "pieza", "cierre", "vestido"].has(String(_sel["clase"])) else Vector2i(-1, -1)
 		_vista.queue_redraw()
 	if _mapa.is_empty():
 		return
@@ -2828,6 +2918,8 @@ func _refrescar_sala() -> void:
 			_insp_sala(_sala_sel)
 		"objeto", "pieza", "cierre":
 			_insp_objeto()
+		"vestido":
+			_insp_vestido()
 		_:
 			_insp_nivel()
 	if not _eligiendo.is_empty():
@@ -3151,6 +3243,12 @@ func _regenerar() -> void:
 	_actualizar_botones_deshacer()
 	var ms: float = (Time.get_ticks_usec() - t0) / 1000.0
 	_calcular_iconos()                                            # 3/12 (paso 1b): antes de dibujar (cada objeto con su variante)
+	if _cb_ver_vestido != null:
+		var con_vestido: bool = not (_mapa.get("vestido", []) as Array).is_empty() or not _lista_par("sin_vestir").is_empty()
+		_cb_ver_vestido.visible = con_vestido
+		if not con_vestido and _cb_ver_vestido.button_pressed:
+			_cb_ver_vestido.set_pressed_no_signal(false)
+			_vista.ver_vestido = false
 	_vista.poner(_mapa)
 	_refrescar_puzles()
 	if _sala_por_id(_sala_sel).is_empty():
@@ -3397,6 +3495,8 @@ func _al_soltar(c: Vector2i) -> void:
 		return
 	if String(_sel.get("clase", "")) == "pieza" and _sel.get("c", Vector2i(-1, -1)) == de:
 		_mover_pieza(String(_sel["id"]), c)
+	elif String(_sel.get("clase", "")) == "vestido" and _sel.get("c", Vector2i(-1, -1)) == de:
+		_mover_vestido(de, c)
 	else:
 		_mover_elemento(de, c)
 
@@ -5266,6 +5366,17 @@ func texto_ficha(d: Dictionary) -> String:
 			l.append(String(d["nombre"]))
 			l.append("en la " + donde if int(d["sala"]) >= 0 else "fuera de las salas")
 			l.append(String(d["origen_dicho"]))
+	# 11/12: con la capa «Vestido», lo que lleva la casilla.
+	if _vista != null and _vista.ver_vestido:
+		var nombres: PackedStringArray = PackedStringArray()
+		for v in _vestido_en(c):
+			if not bool(v["quitado"]):
+				nombres.append(_nombre_vestido(String(v["id"])))
+		if not nombres.is_empty():
+			l.append("vestido: " + ", ".join(nombres))
+		var rv: PackedStringArray = _retoques_vestido_en(c)
+		if not rv.is_empty():
+			l.append("vestido a mano: " + ", ".join(rv))
 	l.append("(%d, %d)" % [c.x, c.y])
 	return "\n".join(l)
 
@@ -5436,6 +5547,8 @@ func _seleccion_en(c: Vector2i) -> Dictionary:
 	var i: int = _objeto_en(c)
 	if i >= 0:
 		return _sel_de_objeto(i)
+	if _vista != null and _vista.ver_vestido and _hay_vestido_en(c):
+		return _sel_vestido(c)
 	var d: Dictionary = describir_en(c)
 	if String(d["clase"]) == "sala":
 		return {"clase": "sala", "sala": int(d["sala"]), "id": "sala:%d" % int(d["sala"]), "c": Vector2i(-1, -1)}
@@ -5497,6 +5610,8 @@ func _se_mueve(sel: Dictionary) -> bool:
 		"objeto":
 			var o: Dictionary = _mapa["objetos"][int(sel["i"])]
 			return o.has("anadido") or (Generador.MOVIBLES.has(String(o["tipo"])) and not String(o.get("id", "")).begins_with("cat") and not o.has("de_salida"))
+		"vestido":
+			return not _vestido_movible(sel["c"]).is_empty()
 	return false
 
 
@@ -5533,6 +5648,8 @@ func acciones_de(sel: Dictionary) -> Array:
 			r.append(_accion("ver_mapa", "Parámetros del nivel (pestaña Mapa)", "Lleva a la pestaña Mapa: nombre, estilo, kit, rótulo, salidas, contenido… del nivel.", func() -> void: _ir_a_pestana("Mapa")))
 		"sala":
 			r.append_array(_acciones_sala(int(sel["sala"])))
+		"vestido":
+			r.append_array(_acciones_vestido(sel))
 		_:
 			r.append_array(_acciones_objeto(sel))
 	var volver: Callable = _volver_de(sel)
@@ -5619,6 +5736,214 @@ func _motivo_no_quitar(o: Dictionary) -> String:
 	return ""
 
 
+# --- 11/12: el VESTIDO de la cueva (capa «Vestido»; retoques `vestido_quitado`, `vestido_movido` y `sin_vestir`, ver VESTIDO_RETOQUES del motor) ---
+
+## Las piezas del vestido que están ahora en `c` (las quitadas se quedan en su casilla, con su cruz).
+func _vestido_en(c: Vector2i) -> Array:
+	var r: Array = []
+	for v in _mapa.get("vestido", []):
+		if (v["c"] as Vector2i) == c:
+			r.append(v)
+	return r
+
+
+func _hay_vestido_en(c: Vector2i) -> bool:
+	return not _vestido_en(c).is_empty() or _lista_par("sin_vestir").has(_xy(c))
+
+
+## Las piezas de `c` que se pueden mover: las que están puestas, menos las antorchas de pared (van pegadas a su pared).
+func _vestido_movible(c: Vector2i) -> Array:
+	return _vestido_en(c).filter(func(v: Dictionary) -> bool: return not bool(v["quitado"]) and String(v["antorcha"]) != "pared")
+
+
+## Enciende la capa del vestido y elige el de la casilla `c` (desde la lista de lo puesto a mano).
+func _ver_vestido_en(c: Vector2i) -> void:
+	if _cb_ver_vestido != null and not _cb_ver_vestido.button_pressed:
+		_cb_ver_vestido.button_pressed = true
+	_seleccionar(_sel_vestido(c))
+
+
+func _sel_vestido(c: Vector2i) -> Dictionary:
+	return {"clase": "vestido", "c": c, "id": "vestido:" + _xy(c), "sala": _sala_en(c), "nombre": "Vestido de la casilla (%d, %d)" % [c.x, c.y]}
+
+
+## «3,4:lost_smallroot_a#1» → «smallroot a» (la pieza, sin el prefijo de su pack).
+static func _nombre_vestido(id: String) -> String:
+	var pid: String = id.get_slice(":", 1).get_slice("#", 0)
+	match pid:
+		"antorcha_pared":
+			return "antorcha de pared"
+		"antorcha_pie":
+			return "antorcha de pie"
+	for pre in ["lost_", "pn_fantasyforest_", "pn_mountains_", "pn_islands_", "shd_", "fe_", "ss_"]:
+		if pid.begins_with(pre):
+			pid = pid.substr(pre.length())
+			break
+	return pid.replace("_", " ")
+
+
+## Lo hecho a mano en el vestido de la casilla `c`, dicho en corto (lo quitado y lo movido que está o estaba en ella, y si va sin vestir).
+func _retoques_vestido_en(c: Vector2i) -> PackedStringArray:
+	var r: PackedStringArray = PackedStringArray()
+	var q: Array = _lista_par("vestido_quitado")
+	var m: Dictionary = _dic_par("vestido_movido")
+	var nq: int = 0
+	var nm: int = 0
+	for v in _mapa.get("vestido", []):
+		var id: String = String(v["id"])
+		if (v["c"] as Vector2i) == c and q.has(id):
+			nq += 1
+		if m.has(id) and ((v["c"] as Vector2i) == c or (v["de"] as Vector2i) == c):
+			nm += 1
+	if nq > 0:
+		r.append(_pl(nq, "pieza quitada", "piezas quitadas"))
+	if nm > 0:
+		r.append(_pl(nm, "pieza movida", "piezas movidas"))
+	if _lista_par("sin_vestir").has(_xy(c)):
+		r.append("sin vestir")
+	return r
+
+
+func _acciones_vestido(sel: Dictionary) -> Array:
+	var c: Vector2i = sel["c"]
+	var r: Array = []
+	var puestas: Array = _vestido_en(c).filter(func(v: Dictionary) -> bool: return not bool(v["quitado"]))
+	var hay_pared: bool = puestas.any(func(v: Dictionary) -> bool: return String(v["antorcha"]) == "pared")
+	r.append(_accion("mover", "Mover…", ("Lleva las piezas de esta casilla a otra de SUELO LIBRE: siguen al ratón y el siguiente clic las deja (Esc lo deja). También se arrastra.\n" +
+		("La antorcha de pared se queda: va pegada a su pared.\n" if hay_pared else "") + "Se guarda en el mapa (`vestido_movido`) y sobrevive a regenerar mientras no cambie lo que la rodea.")
+		if not _vestido_movible(c).is_empty() else "No hay nada que mover aquí (lo quitado no se mueve y una antorcha de pared va pegada a su pared).", func() -> void: _agarrar(c, true), _vestido_movible(c).is_empty()))
+	var ids: Array = puestas.map(func(v: Dictionary) -> String: return String(v["id"]))
+	r.append(_accion("quitar_vestido", "Quitar el vestido de esta casilla", ("Quita sus %s (retoque `vestido_quitado`). Cada una se puede volver a poner desde la lista de abajo." % _pl(ids.size(), "pieza", "piezas"))
+		if not ids.is_empty() else "No queda nada puesto en esta casilla.", func() -> void: _quitar_vestido(ids), ids.is_empty()))
+	var sin: bool = _lista_par("sin_vestir").has(_xy(c))
+	r.append(_accion("sin_vestir", "Volver a vestir esta casilla" if sin else "No vestir esta casilla",
+		"La casilla vuelve a recibir el vestido que le toque." if sin else
+		"Esta casilla no lleva vestido NUNCA, aunque cambie la tirada (retoque `sin_vestir`): para dejar libre un paso, un rincón o la vista de un puzle.\nA diferencia de «Quitar», no depende de qué piezas salgan. No cambia nada más del vestido.",
+		func() -> void: _poner_sin_vestir(c, not sin)))
+	if int(sel.get("sala", -1)) >= 0:
+		var sid: int = int(sel["sala"])
+		r.append(_accion("ver_sala", "Ver su sala (%d)" % sid, "Elige la sala %d." % sid, func() -> void: _seleccionar({"clase": "sala", "sala": sid, "id": "sala:%d" % sid, "c": Vector2i(-1, -1)})))
+	return r
+
+
+## El inspector del vestido de una casilla: sus piezas una a una (quitar o volver a poner) y las acciones.
+func _insp_vestido() -> void:
+	var c: Vector2i = _sel["c"]
+	_insp.cabecera("", String(_sel["nombre"]), _origen_sel(_sel), _volver_de(_sel), _ayuda_volver(_sel), func() -> void: _seleccionar({"clase": "nivel"}))
+	var sid: int = int(_sel.get("sala", -1))
+	_insp.texto("%s · (%d, %d)" % [("Sala %d" % sid) if sid >= 0 else "Pasillo", c.x, c.y], Color(0.75, 0.75, 0.75), 12)
+	if _lista_par("sin_vestir").has(_xy(c)):
+		_insp.texto("Casilla SIN VESTIR: el generador no deja nada aquí (aunque cambie la tirada).", Color(0.95, 0.85, 0.6), 12)
+	_insp.acciones(acciones_de(_sel))
+	var filas: Array = []
+	var m: Dictionary = _dic_par("vestido_movido")
+	for v in _vestido_en(c):
+		var id: String = String(v["id"])
+		var de: Vector2i = v["de"]
+		var txt: String = _mayus(_nombre_vestido(id)) + (" · traída de (%d, %d)" % [de.x, de.y] if de != c else "")
+		if bool(v["quitado"]):
+			filas.append({"grupo": "Quitadas", "texto": txt, "ir": Callable(), "boton": "Volver a poner", "hacer": _volver_a_poner_vestido.bind(id), "ayuda": "Vuelve a estar como la puso el generador."})
+		elif m.has(id):
+			filas.append({"grupo": "Movidas aquí", "texto": txt, "ir": Callable(), "boton": "Devolver", "hacer": _devolver_vestido.bind(id), "ayuda": "Vuelve a su casilla (%d, %d)." % [de.x, de.y]})
+		else:
+			filas.append({"grupo": "Puestas", "texto": txt, "ir": Callable(), "boton": "Quitar", "hacer": _quitar_vestido.bind([id]), "ayuda": "Quita solo esta pieza (retoque `vestido_quitado`)."})
+	for v in _mapa.get("vestido", []):
+		if (v["de"] as Vector2i) == c and (v["c"] as Vector2i) != c:
+			var cv: Vector2i = v["c"]
+			filas.append({"grupo": "Movidas a otra casilla", "texto": "%s · ahora en (%d, %d)" % [_mayus(_nombre_vestido(String(v["id"]))), cv.x, cv.y], "ir": _seleccionar.bind(_sel_vestido(cv)),
+				"boton": "Devolver", "hacer": _devolver_vestido.bind(String(v["id"])), "ayuda": "La devuelve a esta casilla."})
+	_insp.lista_filtrable(filas, "PIEZAS DEL VESTIDO")
+
+
+func _quitar_vestido(ids: Array) -> void:
+	if ids.is_empty():
+		return
+	_fijar_por_retoque()                               # como cualquier retoque con casillas: la forma queda bloqueada
+	var q: Array = _lista_par("vestido_quitado").duplicate()
+	for id in ids:
+		if not q.has(String(id)):
+			q.append(String(id))
+	_poner_par("vestido_quitado", q)
+	_sucio = true
+	_decir("Quitado del vestido: %s. Ctrl+Z lo deshace; «Volver a poner» en el inspector lo devuelve." % ", ".join(PackedStringArray(ids.map(func(i: Variant) -> String: return _nombre_vestido(String(i))))))
+
+
+func _volver_a_poner_vestido(id: String) -> void:
+	var q: Array = _lista_par("vestido_quitado").duplicate()
+	q.erase(id)
+	_poner_par("vestido_quitado", q)
+	_sucio = true
+	_decir("Vuelve a estar: %s." % _nombre_vestido(id))
+
+
+func _devolver_vestido(id: String) -> void:
+	var m: Dictionary = _dic_par("vestido_movido").duplicate()
+	m.erase(id)
+	_poner_par("vestido_movido", m)
+	_sucio = true
+	_decir("Devuelta a su sitio: %s." % _nombre_vestido(id))
+
+
+## Lleva las piezas movibles de `de` a `c`. Si el motor no las deja ahí (no es suelo libre…), no se mueve nada y se dice por qué.
+func _mover_vestido(de: Vector2i, c: Vector2i) -> void:
+	var lista: Array = _vestido_movible(de)
+	if lista.is_empty() or c == de:
+		return
+	var m: Dictionary = _dic_par("vestido_movido").duplicate()
+	for v in lista:
+		if (v["de"] as Vector2i) == c:
+			m.erase(String(v["id"]))                   # vuelve a donde la puso el generador
+		else:
+			m[String(v["id"])] = [c.x, c.y]
+	var primera: String = String(lista[0]["id"])
+	var motivo: String = _probar_retoque(func() -> void: _poner_par("vestido_movido", m), "vestido", primera)
+	if motivo != "":
+		_decir("No se mueve el vestido: %s" % motivo)
+		return
+	_seleccionar(_sel_vestido(c))
+	_decir("Vestido movido de (%d, %d) a (%d, %d): %s. Ctrl+Z lo deshace." % [de.x, de.y, c.x, c.y, _pl(lista.size(), "pieza", "piezas")])
+
+
+func _poner_sin_vestir(c: Vector2i, si: bool) -> void:
+	var l: Array = _lista_par("sin_vestir").duplicate()
+	if si:
+		_fijar_por_retoque()
+		if not l.has(_xy(c)):
+			l.append(_xy(c))
+		# Lo quitado o movido DESDE esta casilla ya no hace falta (no habrá piezas suyas): fuera de lo pedido, para que no quede como «sin sitio».
+		var q: Array = _lista_par("vestido_quitado").duplicate()
+		var m: Dictionary = _dic_par("vestido_movido").duplicate()
+		for v in _mapa.get("vestido", []):
+			if (v["de"] as Vector2i) == c:
+				q.erase(String(v["id"]))
+				m.erase(String(v["id"]))
+		_poner_par("vestido_quitado", q)
+		_poner_par("vestido_movido", m)
+	else:
+		l.erase(_xy(c))
+	_poner_par("sin_vestir", l)
+	_sucio = true
+	_decir(("Casilla (%d, %d) sin vestir." if si else "La casilla (%d, %d) vuelve a vestirse.") % [c.x, c.y] + " Ctrl+Z lo deshace.")
+
+
+## «Volver a automático» del vestido de una casilla: fuera lo quitado y lo movido que está (o estaba) en ella, y el «sin vestir».
+func _volver_vestido(c: Vector2i) -> void:
+	var q: Array = _lista_par("vestido_quitado").duplicate()
+	var m: Dictionary = _dic_par("vestido_movido").duplicate()
+	for v in _mapa.get("vestido", []):
+		if (v["c"] as Vector2i) == c:
+			q.erase(String(v["id"]))
+		if (v["c"] as Vector2i) == c or (v["de"] as Vector2i) == c:
+			m.erase(String(v["id"]))
+	_poner_par("vestido_quitado", q)
+	_poner_par("vestido_movido", m)
+	var l: Array = _lista_par("sin_vestir").duplicate()
+	l.erase(_xy(c))
+	_poner_par("sin_vestir", l)
+	_sucio = true
+	_decir("El vestido de (%d, %d) vuelve a ser automático. Ctrl+Z lo deshace." % [c.x, c.y])
+
+
 # --- origen y «Volver a automático» ---
 
 ## El chip de origen de lo elegido: lo que dice el motor (`origen_de`: automático, receta o «a mano: …») con la caja de la receta si es de una.
@@ -5628,6 +5953,9 @@ func _origen_sel(sel: Dictionary) -> String:
 	match String(sel.get("clase", "nivel")):
 		"nivel":
 			return ""
+		"vestido":
+			var rv: PackedStringArray = _retoques_vestido_en(sel["c"])
+			return ("a mano: " + ", ".join(rv)) if not rv.is_empty() else "automático (vestido de cueva)"
 		"sala":
 			# Lo que dice el motor (`origen_de("sala:N")`), con todo lo hecho a mano en la sala (el motor no sabe del dado propio ni del reflejo) y su caja.
 			var sid: int = int(sel["sala"])
@@ -5654,6 +5982,8 @@ func _origen_sel(sel: Dictionary) -> String:
 ## cambiado de una puerta, y lo hecho a mano en una sala (puzle puesto, fijada, vacía, dado propio, reflejo y nombre).
 func _volver_de(sel: Dictionary) -> Callable:
 	match String(sel.get("clase", "nivel")):
+		"vestido":
+			return _volver_vestido.bind(sel["c"] as Vector2i) if not _retoques_vestido_en(sel["c"]).is_empty() else Callable()
 		"sala":
 			return _volver_sala.bind(int(sel["sala"])) if not _retoques_de_sala(int(sel["sala"])).is_empty() else Callable()
 		"pieza":
@@ -5671,6 +6001,8 @@ func _volver_de(sel: Dictionary) -> Callable:
 
 func _ayuda_volver(sel: Dictionary) -> String:
 	match String(sel.get("clase", "nivel")):
+		"vestido":
+			return "Quita los retoques del vestido de esta casilla (%s): vuelve a como lo pone el generador. Ctrl+Z lo deshace." % ", ".join(_retoques_vestido_en(sel["c"]))
 		"sala":
 			return "Quita lo hecho a mano en esta sala (%s): vuelve a ser como la pone el generador (o la receta). Ctrl+Z lo deshace." % ", ".join(_retoques_de_sala(int(sel["sala"])))
 		"pieza":
@@ -6384,6 +6716,17 @@ func _filas_a_mano() -> Array:
 		var a2: Vector2i = _movidos[de]
 		r.append({"grupo": "Movidos", "texto": "%s movido de (%d, %d) a (%d, %d)" % [_mayus(_nombre_en(a2)), (de as Vector2i).x, (de as Vector2i).y, a2.x, a2.y], "ir": _seleccionar_casilla.bind(a2),
 			"boton": "Volver a automático", "hacer": _volver_objeto.bind(a2, ""), "ayuda": "Lo devuelve a donde lo puso el generador."})
+	# 11/12: el vestido de la cueva, casilla a casilla (lo quitado, lo movido y lo «sin vestir»).
+	var casillas_v: Dictionary = {}
+	for v in _mapa.get("vestido", []):
+		var idv: String = String(v["id"])
+		if _lista_par("vestido_quitado").has(idv) or _dic_par("vestido_movido").has(idv):
+			casillas_v[v["c"]] = true
+	for t in _lista_par("sin_vestir"):
+		casillas_v[_de_xy(String(t))] = true
+	for cv in casillas_v:
+		r.append({"grupo": "Vestido", "texto": "Casilla (%d, %d): %s" % [(cv as Vector2i).x, (cv as Vector2i).y, ", ".join(_retoques_vestido_en(cv))],
+			"ir": func() -> void: _ver_vestido_en(cv), "boton": "Volver a automático", "hacer": _volver_vestido.bind(cv), "ayuda": "El vestido de esa casilla vuelve a como lo pone el generador."})
 	for id in _lista_par("quitados"):
 		var dq: PackedStringArray = String(id).split(":", true, 1)
 		r.append({"grupo": "Quitados", "texto": "%s quitado de (%s)" % [_mayus(_nombre_tipo(dq[1] if dq.size() > 1 else "?")), dq[0].replace(",", ", ")], "ir": Callable(),
