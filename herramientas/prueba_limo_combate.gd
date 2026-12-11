@@ -187,7 +187,7 @@ func _caso_llama_propia() -> void:
 	var c := Vector2i(10, FILA)
 	var l: Limo3D = _limo(c, "fuego")
 	var d: Dictionary = _preparar(Vector2i(12, FILA), "fuego", ["barrera"])
-	var lanzo: bool = _lanzar(d, Vector3(-1, 0, 0), l.position)
+	var lanzo: bool = _lanzar(d, Vector3(-1, 0, 0), _pos(c + Vector2i(1, 0)))      # la barrera nace en la casilla de delante (cast point): se lanza desde la de al lado
 	_ok("7 se levanta una barrera de fuego sobre el limo de fuego", lanzo)
 	var min_vida: float = l.health
 	var t: float = 0.0
@@ -203,7 +203,7 @@ func _caso_llama_propia() -> void:
 	# Sin teñir, la llama lo tiñe (y no lo quema).
 	var l2: Limo3D = _limo(c)
 	d = _preparar(Vector2i(12, FILA), "fuego", ["barrera"])
-	_lanzar(d, Vector3(-1, 0, 0), l2.position)
+	_lanzar(d, Vector3(-1, 0, 0), _pos(c + Vector2i(1, 0)))
 	await avanzar_s(2.0)
 	_ok("7 sin teñir, la llama lo tiñe de fuego sin quemarlo", l2.elemento == "fuego" and l2.health >= Limo3D.VIDA - 0.01 and not l2.grande,
 		"«%s» · vida %.1f · grande %s" % [l2.elemento, l2.health, l2.grande])

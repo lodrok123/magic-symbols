@@ -437,7 +437,8 @@ func _solidez_y_proyectil(runes: Dictionary) -> void:
 		_montar()
 		var combo_muro: Array = ["barrera"] if caso != "muro que refleja" else ["barrera", "rebote"]
 		var hm: Hechizo = Hechizo.construir(fuego, _contadores(combo_muro), 1.0)
-		var vm: HechizoVivo = HechizoVivo.crear(hm, Lanzador3D.centro_de(muro_c, 0.0), Vector3.RIGHT, _l, null, {}, true)
+		# El muro nace en la casilla DE DELANTE de donde se lanza (cast point `x_mano`): se lanza desde la de antes para que caiga en `muro_c`.
+		var vm: HechizoVivo = HechizoVivo.crear(hm, Lanzador3D.centro_de(muro_c - Vector2i(1, 0), 0.0), Vector3.RIGHT, _l, null, {}, true)
 		_ok("A3 [%s] el muro existe: una SolidezV2 en la casilla %s" % [caso, str(muro_c)], _l._solideces_v2.size() == 1 and (_l._solideces_v2[0] as Lanzador3D.SolidezV2).celdas.has(muro_c), "%d" % _l._solideces_v2.size())
 		var zonas_antes: int = _l._zonas_v2.size()                 # el muro de fuego ya trae su propia zona de llamas: lo que cuenta es la que deja la flecha al chocar
 		var flecha: Hechizo = Hechizo.construir(fuego, {"flecha": 3}, 1.0).con({"gravedad": 0.0})            # fuego: sin gravedad, recto; alcance 4 m
