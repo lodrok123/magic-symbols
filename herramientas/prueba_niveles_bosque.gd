@@ -235,7 +235,7 @@ func _comprobar_estatico() -> void:
 			var partes: PackedStringArray = Niveles.partir(dest)
 			var existe: bool = false
 			if not partes.is_empty() and Niveles.existe(partes[0]):
-				existe = _entrada_de(partes[0], partes[1]).x >= 0 or partes[0] == "MonteSumicio"
+				existe = _entrada_de(partes[0], partes[1]).x >= 0 or partes[0] in ["MonteSumicio", "TerraFina"]     # esos dos ponen sus entradas por código (11/12: TerraFina, desde_cueva); el viaje entero lo prueba prueba_ruta_demo
 			detalle += " %s→%s" % [String(o["id"]), dest]
 			salidas_ok = salidas_ok and existe
 	_ok("5 %s: cada salida lleva a un nivel que existe, a una entrada que existe:%s" % [nombre, detalle], salidas_ok)

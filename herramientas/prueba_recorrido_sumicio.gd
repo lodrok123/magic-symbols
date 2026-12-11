@@ -22,7 +22,7 @@ func _initialize() -> void:
 	Partida.carpeta = "user://prueba_recorrido_sumicio"
 	Flags.nuevo()
 	Misiones.nuevo()
-	change_scene_to_file(Niveles.ESCENAS[Niveles.NIVEL_INICIAL])
+	change_scene_to_file(Niveles.ESCENAS["Bosque_02"])     # 11/12: el nivel inicial pasó a TerraFina; el recorrido de Sumicio empieza en Bosque 02
 
 
 func _ok(cond: bool, texto: String) -> void:

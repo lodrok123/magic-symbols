@@ -34,11 +34,24 @@ const ESCENAS: Dictionary = {
 	"BosqueGen02": "res://escenas/PruebaBosqueGen02.tscn",
 	"BosqueCabana": "res://escenas/PruebaBosqueCabana.tscn",
 	# 28/11 (ronda 6): los dos bosques de la demo generados EN PROTO (herramientas/generar_niveles_bosque.gd), con todos sus puzles juntos: Proto01 → Proto02.
-	"Cueva_Terrafina": "res://escenas/PruebaCueva_Terrafina.tscn",     # 28/11 (ronda 6): el nivel a mano de Terrafina, para que la entrada de BosqueProto01 (← Cueva_Terrafina) lleve a algún sitio
+	# 11/12 (ruta de la demo, Pablo: «CuevaTerraFina rehecha»): la escena completa (muros Lost Cave, luz tenue, vestido V5) sobre el nivel rehecho. Antes, PruebaCueva_Terrafina
+	# (el mismo mapa sin vestir), que sigue abriendo tools\probar_cueva_terrafina.cmd.
+	"Cueva_Terrafina": "res://escenas/CuevaTerraFina.tscn",
+	"TerraFina": "res://escenas/PruebaTerraFina.tscn",                # 11/12: el tutorial, primer nivel de la ruta
 	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
 	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
 }
-const NIVEL_INICIAL: String = "Bosque_02"   ## donde entra «Nueva partida» del menú principal (era Bosque_01_v01 hasta el 3/11; antes, la `run/main_scene`)
+const NIVEL_INICIAL: String = "TerraFina"   ## donde entra «Nueva partida» del menú principal (11/12, ruta de la demo: era Bosque_02 desde el 3/11; antes Bosque_01_v01)
+## 11/12/2026 · LA RUTA DE LA DEMO (MAPA CONCEPTUAL DEMO.xlsx, decisiones de Pablo del 11/12). Cada tramo: [nivel, salida que lleva al siguiente (id de pieza o de nodo), destino].
+## Los bosques 01 y 02 aún no tienen versión oficial: van PROVISIONALES los proto generados (cambiar aquí y en sus salidas cuando la haya). Ruinas y pantano aún no existen:
+## la demo acaba en Monte Sumicio y el Bosque del Guardabosques. La comprueba herramientas/prueba_ruta_demo.gd.
+const RUTA_DEMO: Array = [
+	["TerraFina", "salida_cueva", "Cueva_Terrafina:inicio"],
+	["Cueva_Terrafina", "a_salida_2", "BosqueProto01:desde_cueva"],        # provisional: Bosque 01
+	["BosqueProto01", "a_salida_2", "BosqueProto02:desde_proto01"],         # provisional: Bosque 01 → Bosque 02
+	["BosqueProto02", "a_salida_2", "MonteSumicio:desde_fraga"],
+	["MonteSumicio", "a_guardabosques", "BosqueCabana:desde_sumicio"],
+]
 const T_FUNDIDO: float = 0.35
 const CAPA_FUNDIDO: int = 100
 const NOMBRE_FUNDIDO: String = "FundidoNiveles"

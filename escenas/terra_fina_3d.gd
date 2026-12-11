@@ -39,6 +39,11 @@ const COLOR_MUSGO: Color = Color(0.34, 0.46, 0.22)
 const COLOR_PUERTA: Color = Color(0.12, 0.09, 0.07)
 ## Las tareas del nivel son los objetivos de una misión del diario (Fase 14.3): 0 los gatopedros (con cuenta), 1 la salida.
 const MISION: String = "terra_fina"
+## 11/12/2026 (ruta de la demo, Pablo: «Nueva partida» empieza aquí): el túnel de la salida lleva a la Cueva de Terra Fina, y se vuelve por su boca a `desde_cueva`
+## (una casilla al oeste de la salida). Abierta una vez, queda abierta (flag) aunque los gatopedros vuelvan a soñar al recargar el nivel.
+const DESTINO_SALIDA: String = "Cueva_Terrafina:inicio"
+const ENTRADA_VUELTA: String = "desde_cueva"
+const F_SALIDA_ABIERTA: String = "terrafina.salida_abierta"
 const TEXTO_INICIO: String = "TERRA FINA  ·  WASD mover · rueda del ratón: alejar la cámara · F1: dibuja el fuego"
 ## Avisos de la enseñanza: (fila máxima del mapa donde se dicen, texto). Se dicen una vez, de sur a norte.
 const AVISOS: Array = [
@@ -110,6 +115,7 @@ func iniciar(mundo: Variant) -> void:
 	_montar_terrazas(mapa, s)
 	_montar_sello_salida(s, alto)
 	_subir_piezas_de_la_salida(s)
+	_montar_viaje()
 	for c in _celdas_c:
 		_poner_gatopedro(c, alto)
 	Estado.i().enemigo_muerto.connect(_on_muerte)
@@ -416,10 +422,29 @@ func _texto_gatopedros() -> String:
 	return "Derrotar a los gatopedros (%d/%d)" % [_caidos, _esperados]
 
 
-func _abrir_salida() -> void:
+## 11/12 (ruta de la demo): la salida que viaja a la cueva (se pisa; nace desarmada, así que llegar al lado no te devuelve) y la entrada de vuelta. Si el túnel ya se
+## abrió en otra visita, se abre en silencio.
+func _montar_viaje() -> void:
+	if _salida_c.x < 0:
+		return
+	var en := SalidaNivel3D.EntradaNivel3D.new()
+	en.name = ENTRADA_VUELTA
+	en.preparar(_salida_c + Vector2i(-1, 0), ENTRADA_VUELTA, "o")
+	(m as Node).add_child(en)
+	var sa := SalidaNivel3D.new()
+	sa.name = "salida_cueva"
+	sa.preparar([_salida_c], DESTINO_SALIDA, SalidaNivel3D.MODO_PISAR, false, m as Node)
+	(m as Node).add_child(sa)
+	if Flags.i().tiene(F_SALIDA_ABIERTA) and not _salida_abierta:
+		_abrir_salida(false)
+
+
+func _abrir_salida(avisar: bool = true) -> void:
 	_salida_abierta = true
+	Flags.i().poner(F_SALIDA_ABIERTA)
 	m.call("_liberar", _salida_c)
-	_decir("Los gatopedros ya no sueñan por nadie: el túnel está libre.", 6.0)
+	if avisar:
+		_decir("Los gatopedros ya no sueñan por nadie: el túnel está libre.", 6.0)
 	if _sello != null:
 		var tw := create_tween()
 		tw.tween_property(_sello, "scale:y", 0.01, 0.8)
@@ -443,7 +468,7 @@ func _process(delta: float) -> void:
 		_terminado = true
 		Mundo3D.avisar_logro("nivel_completado", pj.position + Vector3.UP, pj)      # fin del nivel (una vez: `_terminado`); la celebracion la pone Logros3D
 		Misiones.i().objetivo_hecho(MISION, 1)
-		_decir("¡Terra Fina completada en %d s! Por el túnel se llega al bosque." % int(_t), 8.0)
+		_decir("¡Terra Fina completada en %d s! El túnel baja a la cueva." % int(_t), 8.0)
 	if _t_aviso <= 0.0 and _aviso != null:
 		_aviso.text = ""
 	_hud.text = "TERRA FINA  ·  %d s  ·  gatopedros %d/%d  ·  salida %s" % [int(_t), _caidos, _esperados, "LIBRE" if _salida_abierta else "sellada"]

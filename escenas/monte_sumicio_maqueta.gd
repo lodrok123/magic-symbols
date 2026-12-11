@@ -73,7 +73,36 @@ func montar() -> void:
 	var entrada := SalidaNivel3D.EntradaNivel3D.new()
 	entrada.preparar(celda(inicio), "desde_fraga", "n")
 	get_parent().add_child(entrada)
+	_salida_guardabosques()
 	_sembrar_vegetacion.call_deferred()      # con el suelo ya vestido (rampas) y la hierba del nivel creada
+
+
+## 11/12/2026 (ruta de la demo, Niveles.RUTA_DEMO): la salida al Bosque del Guardabosques (BosqueCabana:desde_sumicio) y su entrada de vuelta (desde_guardabosques).
+## Fuera de la empalizada, en el claro de llegada: la primera casilla llana y libre al este de InicioFraga (a GUARDABOSQUES_DESDE..+4 casillas). Se pisa (con losa y rótulo).
+const GUARDABOSQUES_DESDE := 4
+var celda_guardabosques := Vector2i(-1, -1)
+
+func _salida_guardabosques() -> void:
+	var c0 := celda(inicio)
+	for dx in range(GUARDABOSQUES_DESDE, GUARDABOSQUES_DESDE + 5):
+		var c := c0 + Vector2i(dx, 0)
+		var lado := c - Vector2i(1, 0)
+		if Terreno3D.en_mapa(c) and not Terreno3D.bloqueada(c) and not Terreno3D.bloqueada(lado) and Terreno3D.altura_en(c) == Terreno3D.altura_en(c0) \
+				and Terreno3D.altura_en(lado) == Terreno3D.altura_en(c0) and not Terreno3D.es_agua(c):
+			celda_guardabosques = c
+			break
+	if celda_guardabosques.x < 0:
+		push_warning("MonteSumicio: no hay sitio para la salida al Guardabosques al este de InicioFraga")
+		return
+	var en := SalidaNivel3D.EntradaNivel3D.new()
+	en.name = "desde_guardabosques"
+	en.preparar(celda_guardabosques - Vector2i(1, 0), "desde_guardabosques", "o")
+	get_parent().add_child(en)
+	var sa := SalidaNivel3D.new()
+	sa.name = "a_guardabosques"
+	sa.rotulo = "Bosque_del_Guardabosques"
+	sa.preparar([celda_guardabosques], "BosqueCabana:desde_sumicio", SalidaNivel3D.MODO_PISAR, true, get_parent())
+	get_parent().add_child(sa)
 
 
 ## Hierba alta, rocas y matas al pie de la valla, de las casas y del empedrado (escenas/monte_sumicio_vegetacion.gd).
@@ -82,6 +111,8 @@ func _sembrar_vegetacion() -> void:
 		marimanta.global_position, porton.global_position]
 	for paso in escolta.get_children():
 		evitar.append((paso as Node3D).global_position)
+	if celda_guardabosques.x >= 0:
+		evitar.append(punto(celda_guardabosques))       # 11/12: que no crezca nada encima de la salida al Guardabosques
 	Vegetacion.sembrar(self, get_parent(), _anillo, casas(), torre, evitar)
 	# 25/11: atrezo del pack «SH assets» (barriles, cajas, leña, cerámica, flores) junto a las casas y la valla (escenas/monte_sumicio_atrezo.gd).
 	Atrezo.sembrar(self, get_parent(), _anillo, casas(), torre, obrador, evitar)
