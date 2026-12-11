@@ -431,7 +431,7 @@ func generar(parametros: Dictionary = {}, retoques: Dictionary = {}, enlaces_man
 	if String(p["algoritmo"]) == ALGORITMO_RECORRIDO:
 		if con_receta:
 			p["v"] = 2
-			_rec = analizar_receta(p["receta"])
+			_rec = analizar_receta(p["receta"], p)
 			errores.append_array(_rec["errores"])
 			for av in _rec["avisos"]:
 				avisos.append(String(av))
@@ -2468,11 +2468,12 @@ const CAMPAMENTO: String = "campamento"
 const CAMPAMENTO_TITULO: String = "Campamento goblin (sala de enemigos)"
 
 ## 24/11: ¿puede el generador repartir SOLA esta plantilla? Se resuelve con las runas elegidas y, si el mapa pide «solo aceptados», está aceptada en playtest.
-func _vale_plantilla(e: Dictionary) -> bool:
+func _vale_plantilla(e: Dictionary, runas_nodo: Variant = null) -> bool:
 	# 27/11: las plantillas con `; bioma` (ruinas, cueva) solo se reparten solas en mapas de ese estilo; las `; solo_mano si` (muestrarios) nunca.
 	# 3/12: un LUGAR único no se reparte solo nunca (y, al quedar fuera aquí, tampoco cambia el barajado de los repartos de los mapas que ya existen).
 	# 3/12 (fase 3): con v2, también el filtro global de dificultad (`dificultad`, `solo_con_dificultad`; sin ellos pasan todas).
-	return not Catalogo.es_lugar(e) and Catalogo.se_puede(e, runas()) and (not bool(p.get("solo_aceptados", false)) or Catalogo.aceptado(e)) and Catalogo.vale_en_estilo(e, String(p.get("estilo", ""))) \
+	# 11/12: `runas_nodo` (receta con `da`): las runas con que se llega a ESE nodo, en vez de las del mapa entero.
+	return not Catalogo.es_lugar(e) and Catalogo.se_puede(e, runas() if runas_nodo == null else runas_nodo) and (not bool(p.get("solo_aceptados", false)) or Catalogo.aceptado(e)) and Catalogo.vale_en_estilo(e, String(p.get("estilo", ""))) \
 		and (not _v2() or pasa_dificultad(e, p.get("dificultad", []), bool(p.get("solo_con_dificultad", false))))
 
 
@@ -3960,6 +3961,9 @@ func _tema_cueva(s: Dictionary) -> String:
 				var forzado: String = String(nd.get("tema", "")).strip_edges()
 				if CUEVA_TEMAS.has(forzado):
 					return forzado
+				# 11/12: el camino principal de la receta es de obra (menos la boca, la salida y el jefe, que tienen el suyo); los ramales, el tema de siempre
+				if String(nd.get("camino", "")) == "principal" and not ["inicio", "salida", "jefe", "pasillo"].has(String(nd["tipo"])):
+					return "obra"
 				break
 	var rol: String = String(s.get("rol", ""))
 	if rol == "inicio" or rol == "salida":
@@ -7349,6 +7353,12 @@ func alternativas_para(id_sala: int) -> Array:
 #      · jefe (`plantilla` jefe_golem | jefe_elemental; sin ella, según el estilo) · campamento · salida (`a` = «Nivel:entrada», como `salida_a`; `llegada` =
 #      nombre de la entrada que la acompaña) · libre (sala corriente: enemigos, jarrones, puzles automáticos si `puzles` > 0) · pasillo (un pasillo de 2 de ancho).
 #      `a` en el nodo inicio: la salida de vuelta que va en la sala del inicio. `tam`: tamaño fijo (en un nodo con plantilla, el mínimo).
+#    · 11/12 (docs/INVESTIGACION_GENERACION_COHERENTE_2026-12-11.md, pasos 1 y 2): campos opcionales de cualquier nodo para que el GLIFO viaje por la receta:
+#      `da`: "haz" | "haz+muro" | ["haz"]  lo que la jugadora consigue en ese nodo (una plantilla con `; da` lo trae de serie; fija o lugar). Cada sala cuenta con las runas del mapa
+#      (parámetro `runas`, o las del kit) MÁS lo que dan los nodos por los que HAY QUE PASAR para llegar a ella (los que la dominan: `analizar_receta` → `runas_en`). Un nodo de filtro solo
+#      coge plantillas que se resuelvan con eso; una plantilla fija que pida algo que aún no se tiene da un aviso (no bloquea). Sin ningún `da` en la receta, todo sigue como antes.
+#      `papel`: ensena | practica | combina | examen | respiro [glifo]  (el glifo, si no se dice, es el último `da` que domina al nodo; en un nodo de filtro, solo coge plantillas con ese
+#      `; papel` y ese glifo) · `glifo`: el glifo del papel, aparte · `camino`: principal | ramal (en una cueva con aspecto piloto, un nodo principal sin `tema` es de obra, salvo inicio, salida y jefe).
 #    · cierre: "" (sin cierre) | llave (puerta con llave; el cofre de la llave en el nodo `abre`; una sola por receta) | barrera (puerta que abre el activador
 #      de la plantilla del nodo `abre`, que tiene que ser un puzle `; tipo salida`) | cerrojo (la sala `abre`, o la que se alcanza después, se cierra hasta
 #      limpiarla) | precipicio (vacío que se cruza con el puente de tierra; sin `abre`). Sin `abre` en una llave o una barrera, se elige el nodo más lejano
@@ -7369,9 +7379,11 @@ const REC_CANDIDATOS: int = 90                             ## sitios que se prue
 ## La receta, comprobada SOBRE EL GRAFO (sin generar nada): la interfaz puede llamarla en cada cambio. Devuelve
 ## {valida, errores, avisos, nodos: [{id, tipo, i, plantilla, filtro, tam, titulo, a, llegada}], uniones: [{k, de, a, i_de, i_a, cierre, abre, i_abre,
 ## abre_auto, ok, motivo}], indice: {id: i}, inicio: i, orden: [i, …] (en el orden en que la jugadora los alcanza, abriendo cada cierre cuando llega a
-## lo que lo abre)}.
-static func analizar_receta(receta: Variant) -> Dictionary:
-	var res: Dictionary = {"valida": false, "errores": PackedStringArray(), "avisos": [], "nodos": [], "uniones": [], "indice": {}, "inicio": -1, "orden": []}
+## lo que lo abre), runas_en: {id: PackedStringArray} (11/12: las runas con que se llega a cada nodo; ver `_analizar_glifos`), usa_da: bool}.
+## `par_mapa` (opcional): los parámetros del mapa (de ahí salen las runas de partida, como `runas_de`). Sin él no se sabe con qué runas empieza la jugadora: `runas_en` solo lleva lo que dan los nodos
+## y no se avisa de plantillas fijas que piden runas que faltan (el editor de recetas no tiene los parámetros).
+static func analizar_receta(receta: Variant, par_mapa: Variant = null) -> Dictionary:
+	var res: Dictionary = {"valida": false, "errores": PackedStringArray(), "avisos": [], "nodos": [], "uniones": [], "indice": {}, "inicio": -1, "orden": [], "runas_en": {}, "usa_da": false}
 	var err: PackedStringArray = res["errores"]
 	if not receta is Dictionary:
 		err.append("La receta no es un diccionario {nodos, uniones}.")
@@ -7443,8 +7455,35 @@ static func analizar_receta(receta: Variant) -> Dictionary:
 			"salida":
 				if String(d.get("a", "")).strip_edges() == "":
 					err.append("La salida «%s» no dice a dónde lleva (`a`: «Nivel:entrada»)." % id)
+		# 11/12: `da`, `papel` (con su glifo) y `camino`
+		var da_nodo: Array = []
+		var da_in: Variant = d.get("da", "")
+		var da_lista: Array = []
+		if da_in is Array:
+			da_lista = da_in
+		else:
+			for g0 in String(da_in).replace("+", " ").replace(",", " ").split(" ", false):
+				da_lista.append(g0)
+		for g in da_lista:
+			var gs: String = String(g).strip_edges()
+			if gs == "" or da_nodo.has(gs):
+				continue
+			if not Catalogo.es_runa(gs):
+				err.append("El nodo «%s» da «%s», que no es una runa del libro." % [id, gs])
+			da_nodo.append(gs)
+		var papel_p: PackedStringArray = String(d.get("papel", "")).strip_edges().split(" ", false)
+		var papel_n: String = papel_p[0] if papel_p.size() > 0 else ""
+		if papel_n != "" and not Catalogo.PAPELES.has(papel_n):
+			err.append("El nodo «%s» tiene el papel «%s», que no existe (%s)." % [id, papel_n, ", ".join(PackedStringArray(Catalogo.PAPELES))])
+			papel_n = ""
+		var glifo_n: String = papel_p[1] if papel_p.size() > 1 else String(d.get("glifo", "")).strip_edges()
+		var camino_n: String = String(d.get("camino", "")).strip_edges()
+		if not ["", "principal", "ramal"].has(camino_n):
+			err.append("El nodo «%s» tiene el camino «%s»: tiene que ser principal o ramal." % [id, camino_n])
+			camino_n = ""
 		nodos.append({"id": id, "tipo": tipo, "i": i, "plantilla": pl, "filtro": filtro, "tam": tam, "titulo": String(d.get("titulo", "")), "tema": String(d.get("tema", "")),
-			"a": String(d.get("a", "")).strip_edges(), "llegada": String(d.get("llegada", "")).strip_edges()})
+			"a": String(d.get("a", "")).strip_edges(), "llegada": String(d.get("llegada", "")).strip_edges(),
+			"da": da_nodo, "papel": papel_n, "papel_propio": papel_n != "", "glifo_papel": glifo_n, "camino": camino_n})
 	res["nodos"] = nodos
 	res["indice"] = indice
 	if inicios.is_empty():
@@ -7554,15 +7593,202 @@ static func analizar_receta(receta: Variant) -> Dictionary:
 			err.append("%s de la unión «%s»–«%s» (en «%s») queda DETRÁS de esa misma puerta, o de otra que depende de ella: no se puede abrir." % [
 				"La llave" if cierre3 == "llave" else "El activador", String(u["de"]), String(u["a"]), String(u["abre"])])
 	res["orden"] = juego["orden"]
+	if err.is_empty():
+		_analizar_glifos(res, cat, par_mapa)
 	res["errores"] = err
 	res["valida"] = err.is_empty()
 	return res
 
 
+## 11/12 (pasos 1 y 2 de docs/INVESTIGACION_GENERACION_COHERENTE_2026-12-11.md): el glifo viaja por la receta. Rellena en `res`: en cada nodo `da` (el suyo más el de su plantilla fija o lugar),
+## `runas_en` (las runas con que se llega: las de partida de `par`, si se dan, más el `da` de cada nodo que lo DOMINA), `papel` y `glifo_papel` (ya resueltos); y `res.runas_en`
+## {id: PackedStringArray}, `res.dominadores` {id: [ids, del más antiguo al más reciente]} y `res.usa_da`. Añade avisos (no errores).
+## DOMINAR: «D domina a N» si TODO camino del inicio a N pasa por D. Se calcula jugando en abstracto con D vedado (`_rec_alcance` con `vetado`): lo que no se alcanza sin entrar en D está
+## detrás de D. Como ese juego abre cada llave o barrera solo cuando se llega al nodo `abre`, los cierres cuentan: una unión cerrada con `abre = A` solo se cruza si A se alcanza SIN pasar
+## por D. (Un cerrojo, un precipicio o la ausencia de cierre no obligan a nada: se pasa siempre.) Limitación: los nodos que abren un cierre se dan por alcanzados en cuanto se pisan;
+## no se mira si el `da` de la sala que abre hace falta para resolver el puzle que abre (eso lo diría una plantilla fija con el aviso de runas).
+static func _analizar_glifos(res: Dictionary, cat: Dictionary, par_mapa: Variant) -> void:
+	var nodos: Array = res["nodos"]
+	var uniones: Array = res["uniones"]
+	var avisos: Array = res["avisos"]
+	var n: int = nodos.size()
+	var ini: int = int(res["inicio"])
+	var orden: Array = res["orden"]
+	var usa_da: bool = false
+	var hay_camino: bool = false
+	# --- 1 · lo que da cada nodo (el suyo y el de su plantilla), y su papel si la plantilla fija lo trae
+	for nd in nodos:
+		var da: Array = (nd["da"] as Array).duplicate()
+		var pl: String = String(nd["plantilla"])
+		if pl != "" and cat.has(pl) and ["lugar", "puzle"].has(String(nd["tipo"])):
+			for g in (cat[pl].get("da", []) as Array):
+				if not da.has(String(g)):
+					da.append(String(g))
+		nd["da"] = da
+		usa_da = usa_da or not da.is_empty()
+		hay_camino = hay_camino or String(nd["camino"]) == "principal"
+	res["usa_da"] = usa_da
+	# --- 2 · quién domina a quién
+	var dominadores: Array = []
+	for i in range(n):
+		dominadores.append([])
+	for d in range(n):
+		if d == ini:
+			for j in range(n):
+				if j != ini:
+					(dominadores[j] as Array).append(d)
+			continue
+		var alc: Dictionary = _rec_alcance(n, uniones, ini, -1, false, d)
+		for j in range(n):
+			if j != d and not (alc["prof"] as Dictionary).has(j):
+				(dominadores[j] as Array).append(d)
+	for i in range(n):
+		(dominadores[i] as Array).sort_custom(func(a: int, b: int) -> bool: return orden.find(a) < orden.find(b))
+	# --- 3 · las runas con que se llega a cada nodo
+	var runas0: Variant = null
+	if par_mapa is Dictionary:
+		runas0 = runas_de(par_mapa)
+	var runas_en: Dictionary = {}
+	var dom_ids: Dictionary = {}
+	for nd in nodos:
+		var i: int = int(nd["i"])
+		var tiene: Array = (runas0 as Array).duplicate() if runas0 != null else []
+		var ids: Array = []
+		for d2 in (dominadores[i] as Array):
+			ids.append(String(nodos[int(d2)]["id"]))
+			for g in (nodos[int(d2)]["da"] as Array):
+				if not tiene.has(String(g)):
+					tiene.append(String(g))
+		nd["runas_en"] = tiene
+		runas_en[String(nd["id"])] = PackedStringArray(tiene)
+		dom_ids[String(nd["id"])] = ids
+	res["runas_en"] = runas_en
+	res["dominadores"] = dom_ids
+	# --- 4 · papel y glifo de cada nodo (el papel del nodo manda; si no lo dice, el de su plantilla fija)
+	for nd in nodos:
+		var i2: int = int(nd["i"])
+		var pl2: String = String(nd["plantilla"])
+		var ep: Dictionary = cat[pl2] if pl2 != "" and cat.has(pl2) and ["lugar", "puzle"].has(String(nd["tipo"])) else {}
+		if not ep.is_empty() and String(ep.get("papel", "")) != "":
+			if String(nd["papel"]) == "":
+				nd["papel"] = String(ep["papel"])
+				if String(nd["glifo_papel"]) == "":
+					nd["glifo_papel"] = Catalogo.glifo_de_papel(ep)
+			elif String(nd["papel"]) != String(ep["papel"]):
+				avisos.append("«%s»: pide el papel «%s» pero su plantilla «%s» es «%s»." % [String(nd["id"]), String(nd["papel"]), pl2, String(ep["papel"])])
+		if String(nd["papel"]) == "respiro":
+			nd["glifo_papel"] = ""
+		elif String(nd["papel"]) != "" and String(nd["glifo_papel"]) == "":
+			# sin glifo explícito: el último `da` que llega a este nodo (el suyo, o el del último nodo que lo domina que dé algo)
+			if not (nd["da"] as Array).is_empty():
+				nd["glifo_papel"] = String((nd["da"] as Array).back())
+			else:
+				for k in range((dominadores[i2] as Array).size() - 1, -1, -1):
+					var dd: Array = nodos[int(dominadores[i2][k])]["da"]
+					if not dd.is_empty():
+						nd["glifo_papel"] = String(dd.back())
+						break
+	# --- 5 · las plantillas fijas que piden runas que aún no se tienen (solo si la receta usa `da` y se sabe con qué runas se parte)
+	if usa_da and runas0 != null:
+		for nd in nodos:
+			var pl3: String = String(nd["plantilla"])
+			if pl3 == "" or not cat.has(pl3) or not ["lugar", "puzle"].has(String(nd["tipo"])):
+				continue
+			var tiene2: Array = (nd["runas_en"] as Array).duplicate()
+			for g in (nd["da"] as Array):
+				if not tiene2.has(String(g)):
+					tiene2.append(String(g))                   # lo que da el propio nodo vale para resolverlo (el tintero da el haz y el primer uso lo pide)
+			if Catalogo.se_puede(cat[pl3], tiene2):
+				continue
+			for r in _runas_que_faltan(cat[pl3], tiene2):
+				var donde: PackedStringArray = PackedStringArray()
+				for otro in nodos:
+					if (otro["da"] as Array).has(r) and String(otro["id"]) != String(nd["id"]):
+						donde.append("«%s»" % String(otro["id"]))
+				avisos.append("«%s»: la plantilla «%s» pide %s, que aquí aún no se tiene (%s)." % [String(nd["id"]), pl3, r,
+					"se consigue en " + ", ".join(donde) if not donde.is_empty() else "no se consigue"])
+	# --- 6 · la regla de Zelda: tras el glifo, una sala que lo ENSEÑE antes del primer examen, y tres salas principales que lo pidan
+	if not hay_camino:
+		return
+	for g_nd in nodos:
+		if String(g_nd["camino"]) != "principal" or (g_nd["da"] as Array).is_empty():
+			continue
+		var pos_g: int = orden.find(int(g_nd["i"]))
+		for x in (g_nd["da"] as Array):
+			var x_s: String = String(x)
+			var primer_ensena: int = -1
+			var primer_examen: int = -1
+			var n_pide: int = 0
+			var quien_ensena: String = ""
+			var quien_examen: String = ""
+			for idx in range(pos_g + 1, orden.size()):
+				var nd2: Dictionary = nodos[int(orden[idx])]
+				if String(nd2["camino"]) != "principal":
+					continue
+				if String(nd2["papel"]) == "ensena" and String(nd2["glifo_papel"]) == x_s and primer_ensena < 0:
+					primer_ensena = idx
+					quien_ensena = String(nd2["id"])
+				if String(nd2["papel"]) == "examen" and String(nd2["glifo_papel"]) == x_s and primer_examen < 0:
+					primer_examen = idx
+					quien_examen = String(nd2["id"])
+				if _nodo_pide_glifo(nd2, cat, x_s):
+					n_pide += 1
+			if primer_ensena < 0:
+				avisos.append("«%s»: tras darte %s no hay en el camino principal ninguna sala que lo ENSEÑE (`papel` ensena %s: el glifo solo, sin peligro)." % [String(g_nd["id"]), x_s, x_s])
+			if primer_examen >= 0 and (primer_ensena < 0 or primer_examen < primer_ensena):
+				avisos.append("«%s»: el primer examen de %s («%s») llega antes de que se enseñe%s." % [String(g_nd["id"]), x_s, quien_examen, "" if primer_ensena < 0 else " («%s»)" % quien_ensena])
+			if n_pide < 3:
+				avisos.append("«%s»: tras darte %s solo hay %d salas de puzle en el camino principal que lo pidan (hacen falta 3 por lo menos: enseñar, practicar y examinar)." % [String(g_nd["id"]), x_s, n_pide])
+
+
+## ¿Pide el nodo `nd` (un puzle) el glifo `x`? Una plantilla fija, si su papel tiene ese glifo o si TODAS sus maneras de resolverse lo piden; un nodo de filtro, si su papel tiene ese glifo o su filtro lo pide.
+static func _nodo_pide_glifo(nd: Dictionary, cat: Dictionary, x: String) -> bool:
+	if String(nd["tipo"]) != "puzle":
+		return false
+	var pl: String = String(nd["plantilla"])
+	if pl != "":
+		if not cat.has(pl):
+			return false
+		var e: Dictionary = cat[pl]
+		if String(e.get("papel", "")) != "" and Catalogo.glifo_de_papel(e) == x:
+			return true
+		var nec: Array = e.get("necesita", [])
+		if nec.is_empty():
+			return false
+		for alt in nec:
+			if not (alt as Array).has(x):
+				return false
+		return true
+	if String(nd["papel"]) != "" and String(nd["glifo_papel"]) == x:
+		return true
+	var f: Variant = (nd["filtro"] as Dictionary).get("necesita", "")
+	if f is Array:
+		return (f as Array).has(x)
+	return String(f).replace(",", "+").split("+", false).has(x)
+
+
+## Las runas que faltan de la manera de resolver `e` a la que menos le faltan (para decir qué falta).
+static func _runas_que_faltan(e: Dictionary, tiene: Array) -> Array:
+	var mejor: Array = []
+	var primero: bool = true
+	var tengo: Array = tiene + ["haz", "muro"] if tiene.has("linea") else tiene
+	for alt in (e.get("necesita", []) as Array):
+		var falta: Array = []
+		for r in (alt as Array):
+			var rr: String = String(r)
+			if (rr == "linea" and not (tengo.has("haz") and tengo.has("muro"))) or (rr != "linea" and not tengo.has(rr)):
+				falta.append(rr)
+		if primero or falta.size() < mejor.size():
+			mejor = falta
+			primero = false
+	return mejor
+
+
 ## Lo que la jugadora alcanza desde `ini`: los cierres sin llave (nada, precipicio, cerrojo) están abiertos; una llave o una barrera se abre en cuanto se
-## llega a su nodo `abre`. `excluida` (>= 0): esa unión no se cruza nunca. `todo`: todas abiertas (para ver si el grafo está unido).
+## llega a su nodo `abre`. `excluida` (>= 0): esa unión no se cruza nunca. `todo`: todas abiertas (para ver si el grafo está unido). `vetado` (>= 0, 11/12): ese NODO no se pisa nunca
+## (para saber qué queda detrás de él: ver `_analizar_glifos`).
 ## {orden: [i…] en el orden en que se alcanzan, prof: {i: pasos}, abiertas: {k: true}}.
-static func _rec_alcance(_n: int, uniones: Array, ini: int, excluida: int, todo: bool) -> Dictionary:
+static func _rec_alcance(_n: int, uniones: Array, ini: int, excluida: int, todo: bool, vetado: int = -1) -> Dictionary:
 	var abiertas: Dictionary = {}
 	for u in uniones:
 		if not bool(u["ok"]) and not todo:
@@ -7587,7 +7813,7 @@ static func _rec_alcance(_n: int, uniones: Array, ini: int, excluida: int, todo:
 					y = int(u["i_a"])
 				elif int(u["i_a"]) == x:
 					y = int(u["i_de"])
-				if y >= 0 and not prof.has(y):
+				if y >= 0 and y != vetado and not prof.has(y):
 					prof[y] = int(prof[x]) + 1
 					orden.append(y)
 					cola.append(y)
@@ -7600,7 +7826,7 @@ static func _rec_alcance(_n: int, uniones: Array, ini: int, excluida: int, todo:
 			cambio = true
 			# lo que había al otro lado de la puerta recién abierta entra en la cola
 			for par in [[int(u["i_de"]), int(u["i_a"])], [int(u["i_a"]), int(u["i_de"])]]:
-				if prof.has(int(par[0])) and not prof.has(int(par[1])):
+				if prof.has(int(par[0])) and not prof.has(int(par[1])) and int(par[1]) != vetado:
 					prof[int(par[1])] = int(prof[int(par[0])]) + 1
 					orden.append(int(par[1]))
 					cola.append(int(par[1]))
@@ -7686,17 +7912,26 @@ func _rec_candidatas_filtro(nd: Dictionary, usadas: Dictionary) -> Array:
 			if String(r).strip_edges() != "":
 				pide.append(String(r).strip_edges())
 	var ids: Array = []
+	# 11/12: con `da` en la receta, las runas son las de ese nodo (`runas_en`); sin él, las del mapa de siempre. Y el `papel` del nodo (con su glifo) filtra por el papel de la plantilla.
+	var runas_nodo: Variant = nd["runas_en"] if bool(_rec.get("usa_da", false)) and nd.has("runas_en") else null
+	var papel_f: String = String(nd.get("papel", ""))
+	var glifo_f: String = String(nd.get("glifo_papel", ""))
 	for cid in cat:
 		var e: Dictionary = cat[cid]
-		if usadas.has(cid) or String(e["estira"]) != "" or not _vale_plantilla(e):
+		if usadas.has(cid) or String(e["estira"]) != "" or not _vale_plantilla(e, runas_nodo):
 			continue
+		if papel_f != "":
+			if String(e.get("papel", "")) != papel_f or (glifo_f != "" and Catalogo.glifo_de_papel(e) != glifo_f):
+				continue
 		if not pasa_dificultad(e, f.get("dificultad", []), bool(f.get("solo_con_dificultad", false))):
 			continue                                     # 3/12 (fase 3): el filtro de dificultad del nodo
 		if tipo_f != "":
 			if String(e["tipo"]) != tipo_f:
 				continue
-		elif Catalogo.es_combate(e):
-			continue
+		elif Catalogo.es_combate(e) and papel_f == "":
+			continue                                     # 11/12: con `papel` (p. ej. de guardia) también valen las salas de combate
+		if bool(f.get("sin_papel", false)) and String(e.get("papel", "")) != "":
+			continue                                     # 11/12: el relleno de un esqueleto no se come las plantillas que otro nodo pide por papel
 		var cumple: bool = true
 		for r in pide:
 			var en_alguna: bool = false

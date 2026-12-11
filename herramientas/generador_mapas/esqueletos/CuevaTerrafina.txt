@@ -1,0 +1,14 @@
+; esqueleto CuevaTerrafina
+; estilo cueva
+; trae fuego+flecha                    ; lo que Mid tiene al entrar
+; ruta 75                              ; segundos corriendo por el camino principal (60-90)
+; solo_aceptados no                    ; las plantillas de guardia aún no están aceptadas en playtest
+inicio  "Boca de la cueva" a=MonteSumicio:desde_fraga
+tramo   20                             ; segundos CORRIENDO por el camino principal hasta el hito siguiente
+lugar   lugar_sala_cara  da=guardia    ; el Brazal del Resguardo
+tramo   25  guardia: ensena practica examen
+lugar   lugar_sala_haz   da=haz        ; la vena recta
+tramo   30  haz: ensena practica combina examen
+jefe    jefe_elemental
+salida  "Salida al bosque" a=Bosque_01:inicio llegada=llegada_m1
+ramales 4                              ; tesoros y respiros fuera del camino, repartidos por los tramos

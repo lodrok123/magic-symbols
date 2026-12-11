@@ -1,0 +1,237 @@
+{
+	"nodos": [
+		{
+			"id": "boca",
+			"tipo": "inicio",
+			"titulo": "Boca de la cueva",
+			"camino": "principal",
+			"a": "MonteSumicio:desde_fraga"
+		},
+		{
+			"id": "t1_puzle1",
+			"tipo": "puzle",
+			"filtro": {
+				"sin_papel": true,
+				"tipo": "salida"
+			},
+			"titulo": "Puzle de relleno",
+			"camino": "principal"
+		},
+		{
+			"id": "t1_combate1",
+			"tipo": "combate",
+			"titulo": "Sala de combate",
+			"camino": "principal"
+		},
+		{
+			"id": "sala_cara",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_cara",
+			"titulo": "La sala del rostro (Giamonios)",
+			"camino": "principal",
+			"da": "guardia"
+		},
+		{
+			"id": "t2_ensena",
+			"tipo": "puzle",
+			"filtro": {},
+			"papel": "ensena",
+			"titulo": "Guardia: ensena",
+			"camino": "principal",
+			"glifo": "guardia"
+		},
+		{
+			"id": "t2_practica",
+			"tipo": "puzle",
+			"filtro": {},
+			"papel": "practica",
+			"titulo": "Guardia: practica",
+			"camino": "principal",
+			"glifo": "guardia"
+		},
+		{
+			"id": "t2_examen",
+			"tipo": "puzle",
+			"filtro": {},
+			"papel": "examen",
+			"titulo": "Guardia: examen",
+			"camino": "principal",
+			"glifo": "guardia"
+		},
+		{
+			"id": "sala_haz",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_haz",
+			"titulo": "La vena recta (sala del haz)",
+			"camino": "principal",
+			"da": "haz"
+		},
+		{
+			"id": "t3_ensena",
+			"tipo": "puzle",
+			"filtro": {},
+			"papel": "ensena",
+			"titulo": "Haz: ensena",
+			"camino": "principal",
+			"glifo": "haz"
+		},
+		{
+			"id": "t3_practica",
+			"tipo": "puzle",
+			"filtro": {},
+			"papel": "practica",
+			"titulo": "Haz: practica",
+			"camino": "principal",
+			"glifo": "haz"
+		},
+		{
+			"id": "t3_combina",
+			"tipo": "puzle",
+			"filtro": {},
+			"papel": "combina",
+			"titulo": "Haz: combina",
+			"camino": "principal",
+			"glifo": "haz"
+		},
+		{
+			"id": "t3_examen",
+			"tipo": "puzle",
+			"filtro": {},
+			"papel": "examen",
+			"titulo": "Haz: examen",
+			"camino": "principal",
+			"glifo": "haz"
+		},
+		{
+			"id": "jefe",
+			"tipo": "jefe",
+			"plantilla": "jefe_elemental",
+			"titulo": "Sala del jefe: elemental del bosque",
+			"camino": "principal",
+			"tam": [
+				10,
+				10
+			]
+		},
+		{
+			"id": "salida",
+			"tipo": "salida",
+			"titulo": "Salida al bosque",
+			"a": "Bosque_01:inicio",
+			"camino": "principal",
+			"llegada": "llegada_m1"
+		},
+		{
+			"id": "ramal1",
+			"tipo": "puzle",
+			"filtro": {
+				"tipo": "premio",
+				"sin_papel": true
+			},
+			"titulo": "Ramal 1",
+			"camino": "ramal"
+		},
+		{
+			"id": "ramal2",
+			"tipo": "puzle",
+			"filtro": {
+				"tipo": "premio",
+				"sin_papel": true
+			},
+			"titulo": "Ramal 2",
+			"camino": "ramal"
+		},
+		{
+			"id": "ramal3",
+			"tipo": "puzle",
+			"filtro": {
+				"tipo": "premio",
+				"sin_papel": true
+			},
+			"titulo": "Ramal 3",
+			"camino": "ramal"
+		},
+		{
+			"id": "ramal4",
+			"tipo": "puzle",
+			"filtro": {
+				"tipo": "premio",
+				"sin_papel": true
+			},
+			"titulo": "Ramal 4",
+			"camino": "ramal"
+		}
+	],
+	"uniones": [
+		{
+			"de": "boca",
+			"a": "t1_puzle1"
+		},
+		{
+			"de": "t1_puzle1",
+			"a": "t1_combate1",
+			"cierre": "barrera",
+			"abre": "t1_puzle1"
+		},
+		{
+			"de": "t1_combate1",
+			"a": "sala_cara"
+		},
+		{
+			"de": "sala_cara",
+			"a": "t2_ensena"
+		},
+		{
+			"de": "t2_ensena",
+			"a": "t2_practica"
+		},
+		{
+			"de": "t2_practica",
+			"a": "t2_examen"
+		},
+		{
+			"de": "t2_examen",
+			"a": "sala_haz"
+		},
+		{
+			"de": "sala_haz",
+			"a": "t3_ensena"
+		},
+		{
+			"de": "t3_ensena",
+			"a": "t3_practica"
+		},
+		{
+			"de": "t3_practica",
+			"a": "t3_combina"
+		},
+		{
+			"de": "t3_combina",
+			"a": "t3_examen"
+		},
+		{
+			"de": "t3_examen",
+			"a": "jefe"
+		},
+		{
+			"de": "jefe",
+			"a": "salida"
+		},
+		{
+			"de": "t2_ensena",
+			"a": "ramal1"
+		},
+		{
+			"de": "t2_examen",
+			"a": "ramal2"
+		},
+		{
+			"de": "t3_practica",
+			"a": "ramal3"
+		},
+		{
+			"de": "t3_examen",
+			"a": "ramal4"
+		}
+	]
+}

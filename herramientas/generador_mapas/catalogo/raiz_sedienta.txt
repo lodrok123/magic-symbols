@@ -2,6 +2,8 @@
 ; titulo La raíz sedienta
 ; tipo premio
 ; necesita agua+haz
+; 11/12: papel propuesto, revisar
+; papel practica haz
 ; validacion pendiente
 ; dificultad 2
 ; espejo no

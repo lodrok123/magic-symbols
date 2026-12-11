@@ -97,12 +97,36 @@ extends RefCounted
 ##   ; peso <decimal>                cuánto la prefiere el reparto estable de v2 (1 sin la línea): peso 2 sale el doble de veces a la larga (ver
 ##                                   `_plantillas_por_puntuacion` en el generador). 0 o negativo no vale.
 ##   ; paso <n> <título> | <texto>  (10/12, opcional, hasta tres) un paso de la LÁMINA del puzle (`lamina_puzle.gd`: plano + tres pasos + captura del juego). El generador la ignora.
+##
+## 11/12/2026 · «EL GLIFO VIAJA POR LA RECETA» (docs/INVESTIGACION_GENERACION_COHERENTE_2026-12-11.md, pasos 1 y 2). Dos directivas nuevas, opcionales (las plantillas de antes no
+## las llevan y salen igual; una línea `;` con otra palabra sigue siendo un comentario):
+##   ; da <glifo>[+<glifo>]          lo que la jugadora CONSIGUE en esta sala (p. ej. el tintero de `lugar_sala_haz`: `; da haz`). Un nodo de la receta que lleva esta plantilla
+##                                   hereda el `da`; las salas que solo se alcanzan pasando por él ya cuentan con ese glifo (`analizar_receta`: `runas_en`).
+##   ; papel <ensena|practica|combina|examen|respiro> [<glifo>]
+##                                   el papel de la sala en el ritmo del nivel (regla de Zelda: se consigue el glifo, se enseña sin presión, se practica, se combina y se examina):
+##                                     ensena   el glifo SOLO, sin peligro ni enemigos; una vez que se tiene, la solución es obvia.
+##                                     practica el mismo glifo en una situación nueva.
+##                                     combina  el glifo con otro elemento o runa.
+##                                     examen   el glifo bajo presión (combate, tiempo) o su uso más difícil.
+##                                     respiro  sin presión de puzle (tesoro, vista, descanso); no lleva glifo.
+##                                   El glifo, si no se dice, es la primera runa que no es un elemento de la primera manera de `; necesita` (`glifo_de_papel`).
+##                                   Un nodo de receta de filtro con `papel` solo coge plantillas con ese papel (y ese glifo).
 ## Y `; entrada` (fase 2) ahora también cuenta fuera de «recorrido» (con v2): la plantilla que la declara solo se reparte sola en una sala con una puerta por
 ## alguno de esos lados (reflejada: e↔o). `analizar_texto` comprueba un texto sin guardarlo; `guardar` lo valida, hace copia y recarga.
 
 const CARPETA: String = "res://herramientas/generador_mapas/catalogo/"
 const DIR_MAPAS: String = "res://mundo/datos_nivel/mapas/"
 const TIPOS: Array[String] = ["premio", "paso", "salida", "combate", "lugar"]
+## 11/12: los papeles de una sala en el ritmo del nivel (`; papel`, ver arriba).
+const PAPELES: Array[String] = ["ensena", "practica", "combina", "examen", "respiro"]
+## 11/12: «glifos» que no son runas del libro pero que una sala puede dar y un papel puede nombrar: la GUARDIA del Brazal (clic derecho o C). Ninguna plantilla la pone en `; necesita`: un
+## papel de glifo `guardia` se filtra SOLO por papel y glifo (las runas que de verdad pide la plantilla, p. ej. fuego+flecha, se miran aparte como siempre).
+const GLIFOS_EXTRA: Array[String] = ["guardia"]
+
+
+## 11/12: ¿es `g` algo que se puede dar o nombrar en `; da` y `; papel`? (una runa del libro o un glifo extra).
+static func es_runa(g: String) -> bool:
+	return GestureLibrary.ELEMENTS.has(g) or GestureLibrary.SIGILS.has(g) or GLIFOS_EXTRA.has(g)
 ## 3/12: las líneas `;` de un mapa que se trasladan con un lugar `desde_mapa` (ver `resolver_lugar`).
 const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado"]
 ## Las que se reconocen pero NO se pueden trasladar (se cuentan en `no_trasladadas`).
@@ -286,7 +310,8 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false, "mixta": "auto",
 		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {},       # 3/12: las de la fase 2 (ver arriba)
 		"espejo": "auto", "dificultad": 0, "peso": 1.0,                                       # 3/12: las de la fase 3 (0 = sin dificultad)
-		"pasos": []}                                                                          # 10/12: `; paso <n> <título> | <texto>` de la lámina (ver `lamina_puzle.gd`)
+		"pasos": [],                                                                          # 10/12: `; paso <n> <título> | <texto>` de la lámina (ver `lamina_puzle.gd`)
+		"da": [], "papel": "", "papel_glifo": ""}                                             # 11/12: `; da` y `; papel` (glifo que viaja por la receta y papel de la sala)
 	for linea in texto.split("\n"):
 		var l: String = String(linea).replace("\r", "")
 		if l.strip_edges() == "":
@@ -366,6 +391,16 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 						var cuerpo: String = resto.substr(pn[0].length()).strip_edges()
 						var barra: int = cuerpo.find("|")
 						(e["pasos"] as Array).append([pn[0].to_int(), (cuerpo.substr(0, barra) if barra >= 0 else cuerpo).strip_edges(), cuerpo.substr(barra + 1).strip_edges() if barra >= 0 else ""])
+				"da":
+					# 11/12: lo que da la sala (glifos separados por + o espacios); sin repetir
+					for g in resto.replace("+", " ").split(" ", false):
+						if not (e["da"] as Array).has(String(g)):
+							(e["da"] as Array).append(String(g))
+				"papel":
+					# 11/12: `; papel examen haz` (el glifo es opcional). Un papel que no existe se queda sin papel (`analizar_texto` lo dice como error)
+					if p.size() >= 2 and PAPELES.has(p[1]):
+						e["papel"] = p[1]
+						e["papel_glifo"] = p[2] if p.size() >= 3 else ""
 				"desde_mapa":
 					e["desde_mapa"] = resto
 				"recorte":
@@ -431,6 +466,21 @@ static func se_puede(e: Dictionary, runas: Array) -> bool:
 		if vale:
 			return true
 	return false
+
+
+## 11/12: el glifo al que se refiere el papel de la plantilla: el que dice `; papel <papel> <glifo>` o, sin él, la primera runa que no es un elemento de la primera manera
+## de `; necesita` ("" si no pide ninguna, o si el papel es `respiro`: ese no lleva glifo).
+static func glifo_de_papel(e: Dictionary) -> String:
+	if String(e.get("papel", "")) == "respiro":
+		return ""
+	if String(e.get("papel_glifo", "")) != "":
+		return String(e["papel_glifo"])
+	var nec: Array = e.get("necesita", [])
+	if not nec.is_empty():
+		for r in nec[0]:
+			if not GestureLibrary.ELEMENTS.has(String(r)):
+				return String(r)
+	return ""
 
 
 ## Lo que pide, dicho para leerlo: «fuego + flecha, o agua + flecha». "" si no pide ninguna runa.
@@ -825,7 +875,7 @@ static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: 
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
-	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso"]
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "da", "papel"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
 const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV"
@@ -881,6 +931,18 @@ static func analizar_texto(texto: String) -> Dictionary:
 			"peso":
 				if not resto.is_valid_float() or resto.to_float() <= 0.0:
 					_hallazgo(hall, n, "ERROR", "`; peso %s`: tiene que ser un número mayor que 0" % resto)
+			"da":
+				# 11/12: glifos del libro (o sellos) separados por +
+				if resto == "":
+					_hallazgo(hall, n, "ERROR", "`; da` sin glifo (p. ej. `; da haz`)")
+				for g in resto.replace("+", " ").split(" ", false):
+					if not es_runa(String(g)):
+						_hallazgo(hall, n, "ERROR", "`; da`: «%s» no es una runa del libro (sellos: %s; glifos: %s; extra: %s)" % [g, ", ".join(GestureLibrary.ELEMENTS), ", ".join(GestureLibrary.SIGILS), ", ".join(PackedStringArray(GLIFOS_EXTRA))])
+			"papel":
+				if p.size() < 2 or not PAPELES.has(p[1]):
+					_hallazgo(hall, n, "ERROR", "`; papel %s` no existe (valen: %s)" % [resto, ", ".join(PackedStringArray(PAPELES))])
+				elif p.size() >= 3 and not es_runa(p[2]):
+					_hallazgo(hall, n, "ERROR", "`; papel %s %s`: «%s» no es una runa del libro" % [p[1], p[2], p[2]])
 			"entrada", "bocas":
 				if resto == "":
 					_hallazgo(hall, n, "ERROR", "`; %s` sin lados (n, e, s, o)" % p[0])

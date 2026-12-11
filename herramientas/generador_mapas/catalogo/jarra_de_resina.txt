@@ -2,6 +2,8 @@
 ; titulo La jarra de resina
 ; tipo combate
 ; necesita fuego+flecha
+; 11/12: papel propuesto, revisar
+; papel combina guardia
 ; validacion rechazado
 ; nota_playtest Hay muchos con goblin ya
 ; nota_playtest Tendriamos que mezclar.

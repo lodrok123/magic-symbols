@@ -2,6 +2,8 @@
 ; titulo La guardia del cofre
 ; tipo combate
 ; necesita fuego+flecha
+; 11/12: papel propuesto, revisar
+; papel examen guardia
 ; validacion aceptado
 ; pide fuego
 ; resuelto vg.todos_derrotados

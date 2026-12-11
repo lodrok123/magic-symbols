@@ -11,8 +11,11 @@ extends "res://herramientas/prueba_cueva_gen.gd"
 ## Los puzles de la receta se resuelven con `comprobar_puzles_agua.gd` (cada plantilla con `; prueba`), no aquí.
 ##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cueva_recorrido.gd [-- rapido]
 ## Acaba con «FALLOS: n».
+## 11/12: otro nivel del lote con la misma receta se prueba con `-- nivel=CuevaTerrafinaRecorrido02`.
 const NIVEL_REC: String = "CuevaTerrafinaRecorrido01"
-const CAMINO: Array = ["boca", "pas1", "p1", "galeria", "p2", "pas2", "cara", "arq", "guar", "pas3", "haz", "riegos", "fila", "jefe", "salida"]
+const LOTE_REC: String = "res://herramientas/generador_mapas/lotes/cueva_terrafina_recorrido.json"
+## 11/12: la receta del nivel que se prueba: la de su `receta_de` en el lote (la original del 01 no lleva `camino`: sus nodos son los de la «_glifos»).
+var _receta_ruta: String = "res://herramientas/generador_mapas/recetas/cueva_terrafina_recorrido_glifos.json"
 const U_POR_CASILLA: float = 2.3
 const V_CORRER: float = 3.0
 
@@ -20,11 +23,21 @@ const V_CORRER: float = 3.0
 func _escenario() -> void:
 	Partida.carpeta = CARPETA
 	kit_de_pruebas = false
-	avisos_permitidos = ["la cámara tendrá que acercarse al máximo"]
+	# 11/12: los avisos de la receta con glifos que son decisión de Pablo, no fallos del generador: el lote declara `runas: fuego,flecha` y `dos_riegos` pide agua; y tras el haz
+	# solo hay 2 salas principales que lo pidan (la regla de Zelda pide 3), y la sala del rostro da la guardia sin que ninguna sala principal la enseñe (la receta de 02 es de antes). Ver docs/INVESTIGACION_GENERACION_COHERENTE_2026-12-11.md.
+	avisos_permitidos = ["la cámara tendrá que acercarse al máximo", "pide agua, que aquí aún no se tiene", "tras darte haz solo hay 2 salas", "tras darte guardia", "el primer examen de guardia"]
 	Flags.nuevo()
 	Estado.nuevo()
 	var rapido: bool = OS.get_cmdline_user_args().has("rapido")
 	var nombre: String = NIVEL_REC
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("nivel="):
+			nombre = String(a).substr(6)
+	var lote: Variant = JSON.parse_string(FileAccess.get_file_as_string(LOTE_REC))
+	if lote is Dictionary:
+		for nv in (lote as Dictionary).get("niveles", []):
+			if String((nv as Dictionary).get("nombre", "")) == nombre and String(nv.get("receta_de", "")) not in ["", "cueva_terrafina_recorrido"]:
+				_receta_ruta = "res://herramientas/generador_mapas/recetas/%s.json" % String(nv["receta_de"])
 	_ok("0 %s: existen el mapa y la escena" % nombre, FileAccess.file_exists(Exportador.ruta_mapa(nombre)) and FileAccess.file_exists(Exportador.ruta_escena(nombre)))
 	_determinismo(nombre)
 	_comprobar_receta(nombre)
@@ -38,6 +51,17 @@ func _escenario() -> void:
 	_tiempo_de_ruta()
 	await _descargar()
 	_borrar_carpeta()
+
+
+## 11/12: el camino principal es lo que dice la receta (`"camino": "principal"`, en el orden de sus nodos), no una lista fija.
+func _camino() -> Array:
+	var res: Array = []
+	var rec: Variant = JSON.parse_string(FileAccess.get_file_as_string(_receta_ruta))
+	if rec is Dictionary:
+		for nd in (rec as Dictionary).get("nodos", []):
+			if String((nd as Dictionary).get("camino", "")) == "principal":
+				res.append(String(nd["id"]))
+	return res
 
 
 func _puerta_entre(m: Dictionary, a: int, b: int) -> bool:
@@ -79,7 +103,7 @@ func _comprobar_receta(nombre: String) -> void:
 	for s in m["salas"]:
 		if s.has("nodo"):
 			por_nodo[String(s["nodo"])] = s
-	var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://herramientas/generador_mapas/recetas/cueva_terrafina_recorrido.json"))
+	var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_receta_ruta))
 	var nodos: Array = rec["nodos"]
 	_ok("7 %s: hay una sala por cada nodo de la receta (%d)" % [nombre, nodos.size()], por_nodo.size() == nodos.size(), "%d salas con nodo" % por_nodo.size())
 	var sin_unir: PackedStringArray = PackedStringArray()
@@ -89,17 +113,19 @@ func _comprobar_receta(nombre: String) -> void:
 		if sa.is_empty() or sb.is_empty() or not _unidas(m, int(sa["id"]), int(sb["id"])):
 			sin_unir.append("%s-%s" % [u["de"], u["a"]])
 	_ok("7 %s: cada unión de la receta es una puerta (directa o por un pasillo)" % nombre, sin_unir.is_empty(), ", ".join(sin_unir))
+	var camino: Array = _camino()
+	_ok("7 %s: la receta marca un camino principal (`camino: principal`: %d nodos)" % [nombre, camino.size()], camino.size() >= 10)
 	var orden_ok: bool = true
 	var salas_ruta: int = 0
-	for i in range(CAMINO.size() - 1):
-		var a: Dictionary = por_nodo.get(String(CAMINO[i]), {})
-		var b: Dictionary = por_nodo.get(String(CAMINO[i + 1]), {})
+	for i in range(camino.size() - 1):
+		var a: Dictionary = por_nodo.get(String(camino[i]), {})
+		var b: Dictionary = por_nodo.get(String(camino[i + 1]), {})
 		if a.is_empty() or b.is_empty() or not _unidas(m, int(a["id"]), int(b["id"])):
 			orden_ok = false
-	for c in CAMINO:
+	for c in camino:
 		if not String(c).begins_with("pas"):
 			salas_ruta += 1
-	_ok("7 %s: el camino principal sigue el orden de la receta (%s)" % [nombre, " → ".join(PackedStringArray(CAMINO))], orden_ok)
+	_ok("7 %s: el camino principal sigue el orden de la receta (%s)" % [nombre, " → ".join(PackedStringArray(camino))], orden_ok)
 	_ok("7 %s: la ruta principal tiene entre 10 y 14 salas (%d, sin los pasillos)" % [nombre, salas_ruta], salas_ruta >= 10 and salas_ruta <= 14)
 	# 8 · lugares: una vez y atrezo una vez
 	_ok("8 %s: los dos lugares únicos están una vez" % nombre, (m["lugares"] as Array).size() == 2, str((m["lugares"] as Array).size()))
@@ -108,11 +134,15 @@ func _comprobar_receta(nombre: String) -> void:
 	var n_haz: int = 0
 	var n_tintero: int = 0
 	for l in lineas:
-		if l.begins_with("; pieza cats8_rostro "):
+		# 11/12: por el TIPO de la pieza (el prefijo `cats<N>_` cambia con el orden en que se estampan los lugares)
+		var tk: PackedStringArray = l.split(" ", false)
+		if not l.begins_with("; pieza ") or tk.size() < 4:
+			continue
+		if tk[3] == "rostro":
 			n_cara += 1
-		elif l.begins_with("; pieza cats15_vena "):
+		elif tk[3] == "vena":
 			n_haz += 1
-		elif l.begins_with("; pieza cats15_tintero ") and l.contains("glifo=haz"):
+		elif tk[3] == "tintero" and l.contains("glifo=haz"):
 			n_tintero += 1
 	_ok("8 %s: la sala del rostro, la vena y el tintero (glifo haz) una sola vez" % nombre, n_cara == 1 and n_haz == 1 and n_tintero == 1, "rostro %d, vena %d, tintero %d" % [n_cara, n_haz, n_tintero])
 	# el atrezo del lugar sale de su propia plantilla (pide_escena atrezo_en_cueva): con el aspecto piloto NO se pide a la escena (no se duplica)
@@ -164,14 +194,30 @@ func _comprobar_obra(nombre: String) -> void:
 			obra.append(nom)
 		else:
 			no_obra.append(nom)
-	var deben: Array = ["pz_vagoneta_pista", "pz_rele_braseros", "pz_lugar_sala_cara", "pz_arqueros_a_cubierto", "pz_guardia_del_cofre", "pz_lugar_sala_haz", "pz_dos_riegos", "pz_haz_fila_braseros"]
+	# 11/12: los nombres de zona salen de la receta (nodos principales con puzle o lugar → obra; ramales, boca, jefe y salida → no) y de las plantillas puestas en cada sala
+	var m: Dictionary = Exportador.generar_desde_texto(texto)
+	var rec: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(_receta_ruta))
+	var sala_de: Dictionary = {}
+	for sa in m["salas"]:
+		if sa.has("nodo"):
+			sala_de[String(sa["nodo"])] = int(sa["id"])
+	var deben: Array = []
+	var no_deben: Array = []
+	for nd in rec["nodos"]:
+		var sid: int = int(sala_de.get(String(nd["id"]), -1))
+		var pl: String = String((m["puzles"] as Dictionary).get(sid, ""))
+		var principal: bool = String(nd.get("camino", "")) == "principal"
+		if ["puzle", "lugar"].has(String(nd["tipo"])) and pl != "":
+			(deben if principal else no_deben).append("pz_" + pl)
+		elif ["inicio", "jefe", "salida"].has(String(nd["tipo"])):
+			no_deben.append("claro_%d" % sid)
 	var faltan: PackedStringArray = PackedStringArray()
 	for d in deben:
 		if not obra.has(d):
 			faltan.append(d)
 	_ok("11 %s: las salas del camino principal con puzle o lugar llevan el tema obra (%d)" % [nombre, obra.size()], faltan.is_empty(), "sin obra: " + ", ".join(faltan))
 	var colado: PackedStringArray = PackedStringArray()
-	for n in ["pz_vagoneta_boton", "pz_braseros_premio", "pz_braseros_puerta", "pz_barril_muro", "pz_cristal_receptor", "pz_pista_dos_piedras", "claro_0", "claro_21", "claro_22"]:
+	for n in no_deben:
 		if obra.has(n):
 			colado.append(n)
 	_ok("11 %s: ni los ramales ni la boca, el jefe y la salida llevan obra" % nombre, colado.is_empty(), ", ".join(colado))
@@ -194,7 +240,7 @@ func _tiempo_de_ruta() -> void:
 	var aqui: Vector2i = _suelo_de(por_nodo["boca"]["rect"])          # (la jugadora ya no está en la entrada si el recorrido a pie acabó antes)
 	var previo: Dictionary = _bfs(aqui, true)
 	var total: int = 0
-	for c in CAMINO:
+	for c in _camino():
 		if not por_nodo.has(c):
 			continue
 		var meta: Vector2i = _suelo_de(por_nodo[c]["rect"])

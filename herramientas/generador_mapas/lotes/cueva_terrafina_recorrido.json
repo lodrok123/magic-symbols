@@ -70,6 +70,106 @@
      ]
     }
    ]
+  },
+  {
+   "nombre": "CuevaTerrafinaRecorrido02",
+   "descripcion": "11/12: el mismo recorrido que el 01 (misma semilla y parámetros) con la receta con glifos (`cueva_terrafina_recorrido_glifos`: `da` haz en la vena recta, `camino` principal/ramal y `papel` en los puzles del haz). El 01 y su receta no se tocan.",
+   "parametros": {
+    "algoritmo": "recorrido",
+    "semilla": 104,
+    "ancho": 0.0,
+    "alto": 0.0,
+    "tamano_auto": true,
+    "estilo": "cueva",
+    "luz": "cueva",
+    "paredes": "kit",
+    "kit": "demo",
+    "runas": "fuego,flecha",
+    "solo_aceptados": true,
+    "puzles": 0.0,
+    "enemigos": 0.0,
+    "arqueros": 0.0,
+    "jarrones": 1.0,
+    "braseros": 1.0,
+    "charcas": 0.0,
+    "decorado": true,
+    "terreno": true,
+    "acabado": true,
+    "camara_sala": true,
+    "rotulo": true,
+    "tesoro": true,
+    "titulo_nivel": "Cueva de Terra Fina (recorrido nuevo)",
+    "rotulos_claros": true,
+    "aspecto_piloto": true
+   },
+   "receta_de": "cueva_terrafina_recorrido_glifos",
+   "anadidos": [
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      21,
+      65
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      25,
+      64
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      24,
+      68
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      28,
+      68
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "CuevaTerrafinaRecorrido03",
+   "descripcion": "11/12: el recorrido que sale del ESQUELETO CuevaTerrafina (esqueletos/CuevaTerrafina.txt → recetas/CuevaTerrafina_esqueleto.json), misma semilla que el 01. Runas del mapa: fuego, flecha + agua y perforar, para que haya plantillas de haz en la cueva (con solo fuego y flecha el esqueleto avisa de que no hay ninguna que enseñe, practique ni combine el haz).",
+   "parametros": {
+    "algoritmo": "recorrido",
+    "semilla": 104,
+    "ancho": 0.0,
+    "alto": 0.0,
+    "tamano_auto": true,
+    "estilo": "cueva",
+    "luz": "cueva",
+    "paredes": "kit",
+    "kit": "demo",
+    "runas": "fuego,flecha,agua,perforar",
+    "solo_aceptados": false,
+    "puzles": 0.0,
+    "enemigos": 0.0,
+    "arqueros": 0.0,
+    "jarrones": 1.0,
+    "braseros": 1.0,
+    "charcas": 0.0,
+    "decorado": true,
+    "terreno": true,
+    "acabado": true,
+    "camara_sala": true,
+    "rotulo": true,
+    "tesoro": true,
+    "titulo_nivel": "Cueva de Terra Fina (recorrido nuevo)",
+    "rotulos_claros": true,
+    "aspecto_piloto": true
+   },
+   "receta_de": "CuevaTerrafina_esqueleto"
   }
  ]
 }

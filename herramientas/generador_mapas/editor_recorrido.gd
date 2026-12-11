@@ -18,6 +18,8 @@ signal pide_plantilla(id: String, tipo: String)
 
 const Generador = preload("res://herramientas/generador_mapas/generador_mazmorra.gd")
 const Catalogo = preload("res://herramientas/generador_mapas/catalogo_puzles.gd")
+const Esqueleto = preload("res://herramientas/generador_mapas/esqueleto.gd")                  # 11/12: el esqueleto del nivel (§6 de la investigación de generación coherente)
+const EsqueletoDibujo = preload("res://herramientas/generador_mapas/esqueleto_dibujo.gd")
 
 const C_TINTA: Color = Color(0.12, 0.1, 0.09)
 const C_LIENZO: Color = Color(0.15, 0.14, 0.13)
@@ -85,6 +87,11 @@ var _props: VBoxContainer = null
 var _lista_err: ItemList = null
 var _banner: HBoxContainer = null
 var _btn_unir: Button = null
+var _dlg_esq: AcceptDialog = null                ## 11/12: «Abrir esqueleto…»: el diagrama y los avisos de un esqueleto, y «Convertir en receta»
+var _sel_esq: OptionButton = null
+var _dib_esq: Control = null
+var _avisos_esq: ItemList = null
+var _esq_actual: Dictionary = {}
 var _btn_deshacer: Button = null
 var _btn_rehacer: Button = null
 var _estado: Label = null
@@ -453,6 +460,7 @@ func _init() -> void:
 	_btn_deshacer = _boton(acc, "Deshacer", deshacer, "")
 	_btn_rehacer = _boton(acc, "Rehacer", rehacer, "")
 	_boton(acc, "Encajar", encajar, "Mueve y acerca el lienzo para ver todas las cajas.")
+	_boton(acc, "Abrir esqueleto…", abrir_esqueleto, "Abre un ESQUELETO de nivel (herramientas/generador_mapas/esqueletos/): lo obligatorio (lo que trae Mid, los hitos y los segundos de cada tramo) dibujado como bloques, con sus avisos. Desde ahí se convierte en receta.")
 	_estado = Label.new()
 	_estado.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_estado.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -494,6 +502,80 @@ func _init() -> void:
 	_menu.id_pressed.connect(_al_menu)
 	add_child(_menu)
 	_actualizar_botones()
+
+
+## 11/12 · «Abrir esqueleto…»: un panel con el desplegable de esqueletos guardados, su diagrama de bloques y los avisos de la comprobación previa. «Convertir en receta» carga la receta
+## resultante en este editor (con deshacer; no se guarda hasta que se guarde como siempre).
+func abrir_esqueleto() -> void:
+	if _dlg_esq == null:
+		_dlg_esq = AcceptDialog.new()
+		_dlg_esq.title = "Esqueleto del nivel"
+		_dlg_esq.ok_button_text = "Cerrar"
+		_dlg_esq.min_size = Vector2i(1100, 640)
+		var caja: VBoxContainer = VBoxContainer.new()
+		_dlg_esq.add_child(caja)
+		_sel_esq = OptionButton.new()
+		_sel_esq.item_selected.connect(func(i: int) -> void: _mostrar_esqueleto(String(_sel_esq.get_item_text(i))))
+		caja.add_child(_sel_esq)
+		var sc: ScrollContainer = ScrollContainer.new()
+		sc.custom_minimum_size = Vector2(1060, 400)
+		sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		caja.add_child(sc)
+		_dib_esq = EsqueletoDibujo.new()
+		sc.add_child(_dib_esq)
+		_avisos_esq = ItemList.new()
+		_avisos_esq.custom_minimum_size = Vector2(0, 110)
+		caja.add_child(_avisos_esq)
+		_dlg_esq.add_button("Convertir en receta", false, "convertir")
+		_dlg_esq.custom_action.connect(func(accion: StringName) -> void:
+			if accion == &"convertir":
+				convertir_esqueleto())
+		add_child(_dlg_esq)
+	_sel_esq.clear()
+	for n in Esqueleto.lista():
+		_sel_esq.add_item(n)
+	if _sel_esq.item_count == 0:
+		_avisar("No hay esqueletos en herramientas/generador_mapas/esqueletos/.")
+		return
+	_mostrar_esqueleto(String(_sel_esq.get_item_text(0)))
+	_dlg_esq.popup_centered(Vector2i(1120, 660))
+
+
+func _mostrar_esqueleto(nombre: String) -> void:
+	_esq_actual = Esqueleto.leer(nombre)
+	var comp: Dictionary = Esqueleto.comprobar(_esq_actual)
+	_avisos_esq.clear()
+	for e in (_esq_actual["errores"] as PackedStringArray):
+		_avisos_esq.add_item("✖ " + String(e))
+		_avisos_esq.set_item_custom_fg_color(_avisos_esq.item_count - 1, Color(1.0, 0.5, 0.42))
+	for t in (comp["textos"] as PackedStringArray):
+		_avisos_esq.add_item("● " + String(t))
+		_avisos_esq.set_item_custom_fg_color(_avisos_esq.item_count - 1, Color(0.92, 0.78, 0.4))
+	if _avisos_esq.item_count == 0:
+		_avisos_esq.add_item("✔ El esqueleto está bien: hay plantillas para cada papel y los tramos suman la ruta.")
+	if (_esq_actual["errores"] as PackedStringArray).is_empty():
+		_dib_esq.call("preparar", _esq_actual, comp)
+	else:
+		_dib_esq.call("preparar", {}, {})
+
+
+## Convierte el esqueleto abierto en receta y la carga en el editor. false si no se ha podido.
+func convertir_esqueleto() -> bool:
+	if _esq_actual.is_empty():
+		return false
+	var r: Dictionary = Esqueleto.a_receta(_esq_actual)
+	if (r["receta"] as Dictionary).is_empty():
+		_avisar("El esqueleto tiene errores: arréglalos antes de convertirlo.")
+		return false
+	if not _aplicar(r["receta"], "cargar la receta del esqueleto"):
+		return false
+	var texto: String = "Receta del esqueleto «%s» cargada (sin guardar)." % String(_esq_actual["nombre"])
+	if (r["avisos"] as PackedStringArray).size() > 0:
+		texto += " " + String(r["avisos"][0])
+	_avisar(texto)
+	if _dlg_esq != null:
+		_dlg_esq.hide()
+	return true
 
 
 func _boton(padre: Node, texto: String, al_pulsar: Callable, ayuda: String) -> Button:

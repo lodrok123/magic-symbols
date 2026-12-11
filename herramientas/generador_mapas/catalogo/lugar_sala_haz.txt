@@ -3,6 +3,9 @@
 ; tipo lugar
 ; solo_mano si
 ; necesita fuego+haz
+; da haz
+; 11/12: papel propuesto, revisar
+; papel ensena haz
 ;  10/12 (Pablo eligió el concepto 1, «La vena recta», de docs/CONCEPTOS_SALA_HAZ_2026-12-10.md): el segundo LUGAR ÚNICO de la Cueva de Terra Fina, PRIMERA PASADA.
 ;  El plano y todo su atrezo salen de mundo/datos_nivel/mapas/SalaVenaRecta.txt cada vez que se genera (se afina a mano allí y se prueba sola con escenas/PruebaSalaVenaRecta.tscn).
 ;  Es la sala donde Mid recibe el glifo de la línea horizontal (el haz): una cámara larga de este a oeste con la gran raíz de Giamonios en la pared oeste, una vena (canal de savia a ras de

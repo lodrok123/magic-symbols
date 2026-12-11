@@ -2,6 +2,8 @@
 ; titulo La cuña y la compuerta
 ; tipo paso
 ; necesita tierra+suelo+flecha+haz
+; 11/12: papel propuesto, revisar
+; papel examen haz
 ; bioma ruinas
 ; validacion pendiente
 ; diseno 8/12 · LÁMINAS de Pablo (arte/conceptos/puzles_agua_tierra_2026-12-07/tierra_4-6.png): tierra 4. Una reja que solo está abierta mientras se pisa una placa, a tres casillas de ella por un pasillo, y se cierra en cuanto se suelta: correr no basta. Con la placa pisada, tierra + suelo + flecha + una línea tiende tierra por el pasillo hasta la casilla de la reja (tierra + suelo + flecha cubre dos casillas; la línea añade la tercera); al soltar la placa la reja intenta cerrarse, se atasca en la cuña de tierra y se pasa por encima hasta que la tierra caduca. La placa es de pisada (`pisada=si`): dejar un escalón encima NO la sujeta, así que el atajo de sujetar la placa con tierra no existe. (decisión 8/12)
