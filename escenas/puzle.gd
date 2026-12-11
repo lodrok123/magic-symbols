@@ -86,7 +86,7 @@ extends Node
 ##              24/11: se ve como el TÓTEM de piedra del pack Lost Cave con un símbolo por reactivo, que se enciende en naranja al arder (sin el pack, o con
 ##              `modelo=placa`, la placa con gemas y el rótulo «ENCENDIDAS n/m» de antes)
 ##   cuerda     sostiene=<id>                                                        Cuerda3D: arde 1 s y se rompe; lo que sostiene (una compuerta o un puente) cae
-##   vigia      de=<lista de casillas> (obligatoria)  flag=<nombre>  puesto=si (no, 27/10: sus arqueros son DE PUESTO, Combate3D.fijo: baten desde donde nacen sin perseguir)  carga=si (no, 8/12: al pisar `de` la jugadora, todos la ven a la vez y van a por ella, salvo los arqueros de puesto)
+##   vigia      de=<lista de casillas> (obligatoria)  flag=<nombre>  puesto=si (no, 27/10: sus arqueros son DE PUESTO, Combate3D.fijo: baten desde donde nacen sin perseguir)  carga=si (no, 8/12: al pisar `de` la jugadora, todos la ven a la vez y van a por ella, salvo los arqueros de puesto)  sale=no (de serie sí, 11/12, MS-341: al llegar la jugadora a la puerta sus enemigos salen hasta donde se les ve, se plantan un momento y pelean; `no` para emboscadas; los jefes no salen nunca)
 ##                              VigiaPuzle (C3): vigila a los Combate3D cuya casilla de PARTIDA (`casa`) está en `de`
 ##              (un rectángulo `x0,y0..x1,y1` es "la zona"). Cuando han caído todos (muertos o hundidos) emite `todos_derrotados` y, si hay
 ##              `flag`, la pone. Mientras no haya encontrado ninguno no se da por cumplido (una lista que no casa con nadie avisa)
@@ -637,7 +637,7 @@ const CLAVES: Dictionary = {
 	"seto": {"mojable": "b", "rebrota": "nombre", "ventana": "f"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
 	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem"},
 	"cuerda": {"sostiene": "id"},
-	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
+	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "sale": "b","debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
 	# 5/12: el atril de préstamo (objetos/atril_prestamo_3d.gd): presta una página (`pagina`), restringe los sellos de la sala (`permite`), empieza solo al entrar en `sala` (`auto`) y acaba con la flag `hasta` o al salir.
 	"atril": {"pagina": "pagina_atril", "permite": "sellos", "auto": "b", "sala": "celdas", "hasta": "flag"},
@@ -1881,6 +1881,16 @@ class VigiaPuzle extends Node:
 	## que se acercan hasta su alcance (los de puesto siguen siendo torretas).
 	var carga: bool = false
 	var _cargado: bool = false
+	## 11/12 (MS-341, Pablo: «los enemigos deben ser visibles para fomentar la preparación salvo casos especiales (emboscadas o jefes)»): `sale` (de serie SÍ;
+	## `sale=no` para emboscadas) → cuando la jugadora llega a la puerta (a SALE_PUERTA casillas o menos de `de`), sus enemigos salen hasta un punto a la vista
+	## delante de ella (SALE_DIST u; SALE_DIST_ARQUERO para los arqueros), se plantan un momento (Combate3D.SALE_PAUSA) y luego pelean. No salen: los jefes,
+	## los arqueros de puesto, los `quieto`, el asesino oculto y los que ya la persiguen.
+	const SALE_PUERTA: int = 1
+	const SALE_RADIO: float = 21.0               ## u (unas 9 casillas: lo que mide de fondo una sala grande desde su puerta): un enemigo suyo la tiene en línea libre a esta distancia → salen todos
+	const SALE_DIST: float = 3.4
+	const SALE_DIST_ARQUERO: float = 4.6
+	var sale: bool = true
+	var _salido: bool = false
 	var debil: String = ""                       ## 6/11 (bloque A2): "" = no toca la debilidad del enemigo (la del nivel); si no, `Combate3D.fijar_debilidad`
 	var resiste: String = ""
 	var _t: float = 0.0
@@ -1943,6 +1953,7 @@ class VigiaPuzle extends Node:
 		recetas.clear()
 		originales.clear()
 		empezado = false
+		_salido = false                              # 11/12: al volver a entrar, salen otra vez a la vista
 		reinicios += 1
 		_t = 0.0                                     # que el siguiente fotograma los vuelva a ver (y a guardar su receta)
 		PlayLog.event("encuentro_reiniciado", {"vigia": String(name), "repuestos": nuevos.size()})
@@ -1964,6 +1975,8 @@ class VigiaPuzle extends Node:
 			return
 		_t = CADA_LOGICA
 		_escanear()
+		if sale and not _salido:
+			_comprobar_sale()
 		if carga:
 			_comprobar_carga()
 		if not empezado:
@@ -2019,6 +2032,65 @@ class VigiaPuzle extends Node:
 				c.investiga = maxf(c.investiga, 6.0)     # y va a buscarla a donde la vio hasta tenerla a la vista
 				n += 1
 		PlayLog.event("vigia_carga", {"vigia": String(name), "cargan": n})
+
+	func _comprobar_sale() -> void:
+		var j: Node3D = null
+		for e in vistos:
+			if is_instance_valid(e) and (e as Combate3D).jugador != null:
+				j = (e as Combate3D).jugador as Node3D
+				break
+		if j == null or not is_instance_valid(j):
+			return
+		# Se dispara cuando ella llega junto a la zona de partida, o cuando cualquiera de ellos la tiene en línea libre a SALE_RADIO u o menos (que es lo
+		# que pasa al cruzar la puerta: `de` es solo donde nacen, la sala es más grande y ella aún no los ve en pantalla).
+		var cj: Vector2i = Terreno3D.celda_de(j.global_position)
+		var cerca: bool = false
+		for dx in range(-SALE_PUERTA, SALE_PUERTA + 1):
+			for dy in range(-SALE_PUERTA, SALE_PUERTA + 1):
+				if de.has(cj + Vector2i(dx, dy)):
+					cerca = true
+		if not cerca:
+			for e in vistos:
+				if is_instance_valid(e) and not (e as Combate3D).muerto and (e as Combate3D)._ve(SALE_RADIO):
+					cerca = true
+					break
+		if not cerca:
+			return
+		_salido = true
+		var n: int = 0
+		for e in vistos:
+			var c: Combate3D = e as Combate3D
+			if not is_instance_valid(c) or c.muerto or c.objetivo != null or c.quieto or (c.arquero and c.fijo) or c.saliendo:
+				continue
+			if c._jefe_elem != null or (c.pj != null and String(c.pj.id).contains("jefe")):
+				continue                                  # los jefes tienen su propia presentación
+			if c._sigilo != null and c._sigilo.oculto():
+				continue                                  # el asesino oculto es una emboscada por diseño
+			var desde: Vector3 = j.global_position
+			var hacia: Vector3 = c.global_position - desde
+			hacia.y = 0.0
+			var dist: float = SALE_DIST_ARQUERO if c.arquero else SALE_DIST
+			if hacia.length() <= dist:
+				continue                                  # ya está a la vista: no hace falta que salga
+			var a: Vector3 = desde + hacia.normalized() * dist
+			# Si el sitio no se pisa (muro, agua), lo busca más atrás, hacia donde está él.
+			var paso: float = 0.0
+			while paso < hacia.length() - dist and not Caminos3D.transitable(Terreno3D.celda_de(a)):
+				paso += 0.5
+				a = desde + hacia.normalized() * (dist + paso)
+			a.y = c.global_position.y
+			if c.get_script() == Combate3D:
+				c.salir_al_encuentro(a)
+			else:
+				# Limo, gólem, chamán, verraco…: llevan su propia IA y no pasan por la de salir. Se despiertan como con `carga`: van hacia ella con la suya.
+				c.objetivo = c.jugador
+				c.ultima_pos = j.position
+				c.vista_perdida = 0.0
+				c.estado = "persigue"
+				c.acosa = true
+				c.investiga = maxf(c.investiga, 6.0)
+			n += 1
+		PlayLog.event("vigia_sale", {"vigia": String(name), "salen": n})
 
 	func _escanear() -> void:
 		for grupo in ["combate3d", "goblins"]:
@@ -3763,6 +3835,7 @@ func _crear(pz: Pieza) -> void:
 			vg.preparar(pz.p["de"], String(pz.p.get("flag", "")))
 			vg.puesto = bool(pz.p.get("puesto", false))
 			vg.carga = bool(pz.p.get("carga", false))
+			vg.sale = bool(pz.p.get("sale", true))         # 11/12 (MS-341): de serie salen a la vista; `sale=no` en emboscadas
 			vg.debil = String(pz.p.get("debil", ""))
 			vg.resiste = String(pz.p.get("resiste", ""))
 			vg.aviso.connect(_avisar)

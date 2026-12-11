@@ -422,6 +422,15 @@ var cegado: float = 0.0                ## B2 (6/11): s que le quedan ciego (agua
 var investiga: float = 0.0
 ## 8/12: lo ha lanzado su vigía a por la jugadora (`carga=si`): no se rinde por distancia hasta RADIO_SOLTAR_ACOSO. Lo pone `VigiaPuzle._comprobar_carga`.
 var acosa: bool = false
+## 11/12 (MS-341, Pablo: «los enemigos deben ser visibles para fomentar la preparación salvo casos especiales (emboscadas o jefes)»): SALIR AL ENCUENTRO.
+## Lo lanza su vigía cuando la jugadora llega a la puerta (`VigiaPuzle._comprobar_sale`): corre hasta `sale_a` (a la vista, delante de ella), se PLANTA
+## `SALE_PAUSA` s mirándola con su «!» y después pelea como siempre (persigue y acosa). Mientras sale no mira, no ataca y no se rinde.
+const SALE_PAUSA: float = 0.8          ## s que se queda plantado a la vista antes de atacar (el tiempo de prepararse)
+const SALE_MAX_S: float = 6.0          ## si en este tiempo no llega (atasco), se planta donde esté
+var saliendo: bool = false
+var sale_a: Vector3 = Vector3.ZERO
+var plantado: float = 0.0
+var _t_sale: float = 0.0
 ## 11/11 (cebo de miel): mientras `cebo_t` > 0 el animal deja a la jugadora y va a `cebo_pos` a comer (estado «cebo»). Lo pone `atraer`.
 var cebo_pos: Vector3 = Vector3.ZERO
 var cebo_t: float = 0.0
@@ -2176,6 +2185,10 @@ func _ia(delta: float) -> void:
 		_cancelar_ataque()
 		return
 
+	if saliendo or plantado > 0.0:
+		_salir(delta)                              # 11/12 (MS-341): sale al encuentro y se planta a la vista; luego sigue como siempre
+		return
+
 	# Animación de ataque a medias: se queda quieto y mirando donde estaba hasta que acabe.
 	if _ataque > 0.0:
 		moviendo = 0
@@ -3077,6 +3090,55 @@ func _conectar(corte_frontal: bool = false) -> void:
 
 func _dist(p: Vector3) -> float:
 	return Vector2(p.x - position.x, p.z - position.z).length()
+
+
+## 11/12 (MS-341) · SALIR AL ENCUENTRO. Lo arranca `salir_al_encuentro`; lo mueve `_process` mientras `saliendo` o `plantado`.
+func salir_al_encuentro(a: Vector3) -> void:
+	if muerto or jugador == null or not is_instance_valid(jugador):
+		return
+	saliendo = true
+	sale_a = a
+	_t_sale = 0.0
+	_cancelar_ataque()
+	flotante(mundo, position + Vector3(0, altura + ALTO_BARRA_EXTRA, 0), "!", Color(1, 0.85, 0.2))
+	Sfx3D.play(self, snd_alerta)
+	PlayLog.event("goblin_sale_al_encuentro", {"distancia": snappedf(_dist(jugador.position), 0.1)})
+
+
+func _salir(delta: float) -> void:
+	var hacia_ella: Vector3 = jugador.position - position if jugador != null and is_instance_valid(jugador) else mirada
+	hacia_ella.y = 0.0
+	if hacia_ella.length() > 0.05:
+		mirada = hacia_ella.normalized()
+	if saliendo:
+		_t_sale += delta
+		var d: Vector3 = sale_a - position
+		d.y = 0.0
+		# Llega a su sitio, se atasca, o le pegan por el camino: se planta (si le pegaron, sin pausa: ya está en la pelea).
+		if d.length() <= 0.35 or _t_sale >= SALE_MAX_S or health < vida_max - 0.01:
+			saliendo = false
+			plantado = SALE_PAUSA if health >= vida_max - 0.01 else 0.0
+			moviendo = 0
+		else:
+			moviendo = 2
+			_v_avance = v_base("run") * vel_mult()
+			_modo_marcha = ""
+			var paso: Vector3 = _dir_hacia(sale_a, delta) * _v_avance * delta
+			if _marcha != null:
+				paso = _marcha.paso_suave(paso, delta)
+			_mover_paso(paso, false, true)
+			return
+	plantado = maxf(0.0, plantado - delta)
+	moviendo = 0
+	if plantado > 0.0:
+		return
+	# Fin de la pausa: a pelear, como si la hubiera visto (y sin rendirse por distancia, como los de `carga`).
+	objetivo = jugador
+	ultima_pos = jugador.position if jugador != null and is_instance_valid(jugador) else position
+	vista_perdida = 0.0
+	estado = "persigue"
+	acosa = true
+	investiga = maxf(investiga, 6.0)
 
 
 ## D2: hacia dónde andar para llegar a `meta`. Si la línea recta está libre (la misma que usa para VER), va derecho como siempre. Si no (un muro, un río, un
