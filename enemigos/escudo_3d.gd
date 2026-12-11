@@ -29,6 +29,7 @@ const T_CONSUMO: float = 4.0                  ## s que tarda en consumirse una v
 const EMPUJE_BLOQUEO: float = 2.2             ## u/s de arranque del retroceso (decae con `Combate3D.DECAIMIENTO_EMPUJE`: recorre ~0,3 u, media casilla corta)
 const CLIP_BLOQUEO: String = "parrybackward002"   ## se busca por nombre en el GLB del guerrero (SwordParryBackward002: el 001 es casi una pose fija, el brazo no se mueve); sin él, el «hit»
 const ESTADO_BLOQUEO: String = "lanzar_bloqueo"   ## estado del grafo reducido (`lanzar*` admite cualquier clip, como el agarre del mouro)
+const T_BLOQUEO_FUEGO: float = 0.45           ## 11/12: s del bloqueo cuando lo que para es una bola de FUEGO (prenda o ya ardiera): solo el gesto de parar el golpe y enseguida se sacude el brazo (bucle del brazo ardiendo), no el clip entero
 const VEL_BLOQUEO: float = 1.6                ## el parry original dura ~1,3 s; acelerado se lee como un golpe parado, no como una pausa
 ## BRAZO ARDIENDO (21/11, Pablo: «una animación del goblin quemándose el brazo; inspírate en cuando a un hilichurl del Genshin se le quema el escudo»): mientras el escudo arde,
 ## el goblin NO ataca ni persigue: sacude el brazo del escudo con el codo doblado, se inclina apartándose de la llama, con la otra mano se palmea el antebrazo y da saltitos.
@@ -351,9 +352,10 @@ func _empujar_bloqueo() -> void:
 	_animar_bloqueo()
 
 
-## El clip de bloqueo (parry) del goblin; sin él, el «hit». No mientras arde (manda el clip del brazo).
-func _animar_bloqueo() -> void:
-	if esta_ardiendo() or combate == null or not is_instance_valid(combate):
+## El clip de bloqueo (parry) del goblin; sin él, el «hit». No mientras arde (manda el clip del brazo), salvo con `forzar` (11/12: el fuego que da de frente a un escudo
+## que ya arde, o que acaba de prender, también se para con el gesto del bloqueo). `t_max` > 0 recorta lo que manda el clip (`_t_anim`) a esos segundos.
+func _animar_bloqueo(forzar: bool = false, t_max: float = -1.0) -> void:
+	if (esta_ardiendo() and not forzar) or combate == null or not is_instance_valid(combate):
 		return
 	var pj: Pj3D = combate.pj
 	if pj == null or not is_instance_valid(pj) or pj._ap == null:
@@ -367,7 +369,8 @@ func _animar_bloqueo() -> void:
 	if clip != "" and arbol != null and arbol.pedir(ESTADO_BLOQUEO, clip, {"bucle": Animation.LOOP_NONE, "vel": VEL_BLOQUEO, "mezcla": 0.08}):
 		pj.animacion_actual = ESTADO_BLOQUEO
 		pj.set_velocidad_animacion(1.0, false)           # la velocidad del clip ya va en `vel` del estado (si no, se multiplicaría dos veces)
-		combate._t_anim = maxf(combate._t_anim, pj._ap.get_animation(clip).length / VEL_BLOQUEO)
+		var dur: float = pj._ap.get_animation(clip).length / VEL_BLOQUEO
+		combate._t_anim = maxf(combate._t_anim, minf(dur, t_max) if t_max > 0.0 else dur)
 	else:
 		combate.anim_orden = "hit"
 
@@ -450,8 +453,14 @@ func _recibir(h: Hechizo) -> void:
 				mojado_t = 0.0                           # fuego sobre mojado = vapor: lo seca y no prende (como el goblin)
 				_avisar(Mundo3D.R_SECADO)
 				_actualizar_mojado()
+				_animar_bloqueo()                        # 11/12: antes no hacía nada; ahora el bloqueo normal (como el agua, sin empuje)
 			else:
-				prender()
+				# 11/12: primero el gesto de parar la bola (bloqueo corto) y luego el bucle del brazo ardiendo, que pide `_physics_process` cuando el bloqueo acaba
+				var ardia: bool = esta_ardiendo()
+				if prender(true) or ardia:
+					_animar_bloqueo(true, T_BLOQUEO_FUEGO)
+				else:
+					_animar_bloqueo()                    # no prendió (no es inflamable…): el bloqueo de siempre
 		"agua":
 			if tiene_papel(PAPEL_INFLAMABLE) and mojado_t <= 0.0:
 				_avisar(Mundo3D.R_MOJADO)
@@ -470,7 +479,7 @@ func _recibir(h: Hechizo) -> void:
 
 
 ## Lo prende el fuego (directo o porque el goblin arde). Devuelve si prendió. No reinicia la cuenta de uno que ya arde.
-func prender() -> bool:
+func prender(por_impacto: bool = false) -> bool:
 	if estado != "entero" or not tiene_papel(PAPEL_INFLAMABLE) or mojado_t > 0.0:
 		return false
 	estado = "ardiendo"
@@ -481,7 +490,10 @@ func prender() -> bool:
 	if combate != null and is_instance_valid(combate):
 		combate._cancelar_ataque()                       # 21/11: se le quema el brazo: el ataque que tuviera a medias se corta
 		combate.texto("¡Se quema el brazo!", Color(1.0, 0.55, 0.2), 0.3)
-	_poner_bucle_ardiendo(true)
+	if por_impacto:
+		_bucle_ardiendo = true               # 11/12: lo para un bola de fuego: `_recibir` pone el bloqueo corto y el bucle lo pide `_physics_process` al acabar (`_t_anim` <= 0,1)
+	else:
+		_poner_bucle_ardiendo(true)          # arde el propio goblin (sin impacto): el bucle entra ya
 	PlayLog.event("escudo_brazo_ardiendo", {})
 	return true
 
@@ -570,8 +582,12 @@ func _physics_process(delta: float) -> void:
 		arde_t -= delta
 		_actualizar_carbon(1.0 - arde_t / T_CONSUMO)
 		if _bucle_ardiendo:
+			# 11/12: el bucle solo se vuelve a pedir cuando lo que lo quitó (hit, bloqueo) ya se ha reproducido: `_t_anim` se mira ANTES de subirlo a 0,1 y sin orden pendiente.
+			# Orden: Escudo3D es hijo de Combate3D, así que su `_physics_process` va DESPUÉS del de Combate3D (que ya restó el delta y puso el «hit» con `_t_anim` = 0,35/ritmo en `_animar`).
+			# Antes se pedía en el mismo fotograma del golpe y el «hit» no llegaba a verse (A→B→A).
+			var libre: bool = combate._t_anim <= 0.1 and combate.anim_orden == ""
 			combate._t_anim = maxf(combate._t_anim, 0.1)     # el clip del bucle manda: ni el andar ni el reposo lo pisan
-			if combate.pj != null and is_instance_valid(combate.pj) and combate.pj.animacion_actual != ESTADO_BRAZO_ARDIENDO \
+			if libre and combate.pj != null and is_instance_valid(combate.pj) and combate.pj.animacion_actual != ESTADO_BRAZO_ARDIENDO \
 					and combate._fase_empuje == Combate3D.FASE_NINGUNA:
 				_poner_bucle_ardiendo(true)                  # un golpe o un empujón lo quitó: se vuelve a pedir
 		if arde_t <= 0.0:
