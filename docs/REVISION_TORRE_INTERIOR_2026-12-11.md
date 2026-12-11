@@ -1,0 +1,47 @@
+# Revisión del interior de la Torre Verde · 11/12/2026
+
+Revisión hecha sin cambiar nada del juego. Revisé `escenas/interior_torre.gd`, las cinco plantas (`escenas/interiores_sumicio/Torre_0..4_*.tscn`, que Pablo montó a mano el 15/11 en el commit `af4ad838`), la visita y fotos nuevas con la cámara del interior. Las fotos están en `docs/capturas/revision_torre_2026-12-11/` y se rehacen con `herramientas/captura_torre_plantas.gd`, que necesita ventana. Son de una partida con la admisión y el uniforme recogido.
+
+## Lo que funciona
+
+- Cinco plantas que se cambian andando por la escalera, con un fundido. `prueba_torre_plantas` da 0 fallos.
+- Marimanta y los cofres solo se ven en su planta. El umbral de la puerta solo existe abajo.
+- Cada planta se distingue por sus muebles: pupitres, atril, anaqueles, camas y el escritorio.
+
+## A. Juego y código (arreglos pequeños)
+
+| # | Qué pasa | Dónde |
+|---|---|---|
+| A1 | **Hay dos Marimantas y la del aula no habla.** Cuando se recoge el uniforme aparece `MarimantaEnAula` en la planta baja (foto p0), pero la que da el encargo y la recompensa está en el despacho de la planta 4. Si sales del despacho sin hablar con ella, el objetivo dice «Habla con Marimanta en la Torre Verde», la ves en el aula y con E no pasa nada. | `monte_sumicio_visita.gd:410-412`, `_interactuar` |
+| A2 | **Rótulos flotantes de edición en las cinco plantas.** Son textos 3D sobre la pared: «Planta baja · sala de lectura», «Salida», «Archivo de mapas · cerrado», «Celda de Mid»… En el despacho hay dos encimados y no se leen (foto p4). El HUD ya dice en qué planta estás. | nodo `Rotulos` de cada `Torre_*.tscn` |
+| A3 | **Los pétalos y las hojas del exterior flotan dentro de la torre**, sobre el cielo (fotos p2 a p4). | partículas del mundo, no las apaga `_entrar` |
+| A4 | **El objetivo dice «en la Torre Verde» cuando ya estás dentro**, y no dice a qué planta subir. | `_objetivo_libre()` |
+| A5 | **Nada de la torre se usa, salvo Marimanta y los cofres.** La celda de Mid es decorado: dormir o guardar quedó sin conectar el 14/11. El archivo de mapas «cerrado» no reacciona a la E. Los aprendices no dicen nada y los libros y el atril no se pueden leer. Son justo los «motivos para volver» que pide el plan. | — |
+
+## B. Lo que se ve (es tu distribución: decides tú)
+
+1. **Por dentro es una caja cuadrada de tablones, y por fuera, un torreón redondo de granito.** El suelo y las paredes tienen la misma madera y el mismo tono, así que no hay contraste (todas las fotos). El plan del 14/11 decía muro de granito con musgo.
+   - **Madera hecha (11/12, Pablo: «usa una madera que sea correspondiente con la fachada del edificio»).** Las tablas del suelo y de los paños llevan ahora el castaño oscuro de las galerías, y las barandillas, los pilares, la ventana y la escalera, el naranja de las barandillas de fuera. Los colores están medidos en la textura de la fachada. Comparación: `lamina_madera_fachada.png`. Siguen abiertas la forma cuadrada y la piedra.
+2. **La sala flota en el cielo.** Por encima de las paredes se ve el azul del fondo, con los pétalos. Con un fondo en penumbra, o una pared más alta al norte, se leería como un interior.
+3. **El primer plano tapa la sala.** La cámara mira desde el sur, así que los muebles de la mitad sur se ven de espaldas, desenfocados y cortados:
+   - en la biblioteca, los anaqueles del sur son un bloque naranja (foto p2);
+   - en el despacho, el escritorio y el sillón de Marimanta están en primer plano y ella, en la otra punta, de pie junto a la ventana (foto p4);
+   - en las celdas, las camas del sur salen cortadas (foto p3).
+4. **El «hueco central» es una barandilla sobre suelo.** No hay hueco ni se ven las plantas de abajo, y la barandilla tiene un lado abierto por el que se entra. Tal como está, parece un corral en mitad de la sala.
+5. **Mid se ve muy pequeña.** La cámara fija abarca la sala entera, de 7 × 7 casillas, y la mitad está vacía.
+6. **Las cinco plantas comparten el mismo cascarón**: ventana, escalera, barandilla y luz. Solo cambian los muebles. Una luz propia por planta ayudaría a distinguirlas: velas en las celdas, luz de ventana en la biblioteca, cálida en el despacho.
+
+## Orden recomendado
+
+1. **A1 a A4 (los hago yo, en una sesión corta):**
+   - La Marimanta del aula te manda arriba: «Te espero en mi despacho».
+   - El objetivo dice «Sube al despacho (planta 4)».
+   - Los rótulos se esconden al jugar y se siguen viendo en el editor.
+   - Las partículas del exterior se apagan al entrar.
+2. **A5, la celda de Mid:** que con E se pueda descansar o guardar, y una frase para cada aprendiz.
+3. **B, cuando lo decidas** (pregunta en el tablero). Propuesta:
+   - muebles altos solo al norte y a los lados, y la mitad sur libre o con piezas bajas de cara a la cámara;
+   - el escritorio de Marimanta detrás de ella;
+   - muro de piedra y suelo de losas o tablas más oscuras;
+   - fondo en penumbra;
+   - un hueco central de verdad, o quitar la barandilla.
