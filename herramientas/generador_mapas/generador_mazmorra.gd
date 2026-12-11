@@ -7511,6 +7511,15 @@ func casilla_de_entrada(id_sala: int) -> Vector2i:
 		if not _ocupada.has(c) and not _bloqueos.has(c) and dist[c.y * w + c.x] >= 0:
 			libres.append(c)
 	if libres.is_empty():
+		# 12/12 (MS-541): una plantilla de puzle puede ocupar TODO el interior, puerta incluida (página, semilla 9, sala 2: el agua de la plantilla llega a la
+		# puerta). Entonces se empieza DELANTE de una de sus puertas: una casilla de suelo libre y alcanzable pegada a la puerta, fuera de la sala.
+		for pu in _puertas_de(id_sala):
+			var pc: Vector2i = pu["c"]
+			for o in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				var c: Vector2i = pc + o
+				if c.x >= 0 and c.y >= 0 and c.x < w and c.y < h and _tipo(c) == SUELO and not _ocupada.has(c) and not _bloqueos.has(c) and dist[c.y * w + c.x] >= 0 and not libres.has(c):
+					libres.append(c)
+	if libres.is_empty():
 		return Vector2i(-1, -1)
 	libres.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		var da: int = (a - meta).length_squared() if meta.x >= 0 else dist[a.y * w + a.x]
