@@ -905,8 +905,9 @@ func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guar
 		Sensacion3D.dano_recibido(self, cantidad, desde, true)     # gamefeel U2: la viñeta y el golpe también en el golpe que mata (G7: como grande), antes del fundido
 		_morir()
 	else:
-		pj.animacion_actual = ""
-		pj.jugar("hit")
+		if pj != null:                                    # una jugadora sin modelo (pruebas sin escena) también recibe daño
+			pj.animacion_actual = ""
+			pj.jugar("hit")
 		Sensacion3D.dano_recibido(self, cantidad, desde)     # gamefeel: viñeta roja (G7: con dirección), temblor, hitstop y sonido según el tamaño
 
 

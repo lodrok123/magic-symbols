@@ -31,7 +31,8 @@ const OTROS: Dictionary = {
 }
 ## Rol -> clip al que resolvía cada modelo ANTES de las alternativas (en minúsculas, como lo devuelve Pj3D.clip_de).
 const ROLES_ANTES: Dictionary = {
-	"goblin_archer_chibi": {"idle": "idle", "walk": "walking", "attack": "archeryshot", "hit": "hitreaction", "death": "dead"},
+	# 7/12: el disparo del arquero es TensarSostenido; 11/12: su reposo pasa a Idle002 (tarjeta «Arquero: su reposo pasa a Idle002»).
+	"goblin_archer_chibi": {"idle": "idle002", "walk": "walking", "attack": "tensarsostenido", "hit": "hitreaction", "death": "dead"},
 	"goblin_warrior_chibi": {"idle": "idle", "walk": "walking", "attack": "leftslash", "hit": "slapreaction", "death": "die"},
 	"marimanta": {"idle": "idle_02", "walk": "elderly_shaky_walk_inplace", "talk": "talk_with_left_hand_on_hip"},
 	"goblin_chaman": {"idle": "idle_02", "walk": "walking", "talk": "talk_with_left_hand_on_hip", "hit": "hit", "death": "death"},

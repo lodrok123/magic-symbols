@@ -21,7 +21,8 @@ const COMBATES: Dictionary = {
 	"arena_reactiva": {"guerrero": 3},
 	"guardia_del_cofre": {"guerrero": 2, "chaman": 1},
 	"limos_entre_columnas": {"limo": 3},
-	"ruinas_trampa_viva": {"guerrero": 3},
+	"ruinas_trampa_viva": {"guerrero": 2},       # rehecha con el dragón en el centro: dos guerreros
+
 }
 ## 30/11: las dos del jabalí (Verraco3D): sin vigía (no es un Combate3D) y `; solo_mano si`; se prueban aparte en prueba_generador_verraco.gd.
 const JABALIES: Array = ["jabali_barda_piedra", "jabali_barda_madera"]
@@ -79,7 +80,9 @@ func _leer_tipo() -> void:
 	combates.sort()
 	var esperados: Array = COMBATES.keys() + JABALIES
 	esperados.sort()
-	_ok(combates == esperados, "1 las plantillas de combate del catálogo son las seis con vigía y los dos jabalíes (esos, sin vigía y `solo_mano`, los prueba prueba_generador_verraco)", str(combates))
+	# 11/12: el catálogo ya tiene muchas más salas de combate (gd01-24, tandas de combate de diciembre); aquí se miran solo estas ocho.
+	var faltan: Array = esperados.filter(func(c) -> bool: return not combates.has(c))
+	_ok(faltan.is_empty(), "1 las seis con vigía y los dos jabalíes son plantillas de combate del catálogo (los jabalíes, sin vigía y `solo_mano`, los prueba prueba_generador_verraco)", "faltan %s" % str(faltan))
 	var puzles: int = cat.size() - combates.size()
 	_ok(puzles >= 60, "1 el resto del catálogo (%d plantillas) sigue siendo de puzle: ninguna cambió de tipo" % puzles)
 	var conteo: Dictionary = Catalogo.contar_tipos({1: "emboscada_goblins", 2: "braseros_premio", 3: "arena_reactiva", 4: Generador.CAMPAMENTO, 5: "jefe_elemental"}, Generador.CAMPAMENTO, Generador.JEFES.keys())
@@ -97,7 +100,8 @@ func _plantillas() -> void:
 		var e: Dictionary = cat[cid]
 		_ok(String(e["titulo"]) != cid and String(e["titulo"]).length() > 8, "2 %s: tiene `; titulo`" % cid, String(e["titulo"]))
 		_ok(not (e["necesita"] as Array).is_empty() and Catalogo.necesita_dicho(e).contains("fuego") and Catalogo.necesita_dicho(e).contains("flecha"), "2 %s: `; necesita` fuego + flecha (lo mínimo para ganar)" % cid, Catalogo.necesita_dicho(e))
-		_ok(String(e["validacion"]) == "pendiente", "2 %s: `; validacion pendiente`" % cid)
+		# Nacieron «pendiente»; Pablo las ha ido validando (aceptado / ajustes). Solo falla si alguna se rechaza.
+		_ok(["pendiente", "aceptado", "ajustes"].has(String(e["validacion"])), "2 %s: `; validacion` pendiente, aceptado o ajustes (no rechazada)" % cid, String(e["validacion"]))
 		var nada: bool = false
 		var sol: bool = false
 		for p in e["pruebas"]:
