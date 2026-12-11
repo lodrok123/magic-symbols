@@ -278,7 +278,9 @@ var _plataformas_tierra: Array[Dictionary] = []
 var _piedra_tierra: PiedraTierra = null  ## 7/12/2026 (Pablo): la piedra escudo de la tierra sola (una sola LEVITANDO a la vez)
 var _piedras_cayendo: Array[PiedraTierra] = []   ## las que ya no levitan (las sustituyó otra o se les acabó el tiempo) y siguen cayendo hasta romperse
 var _suelos: Array = []                 ## ᛒ suelo (18/11): lo plantado en una casilla que sigue vivo (GlifoSuelo: placa de hielo, capas de escarcha y de tierra, trampas). El más antiguo se retira al pasar de GlifoSuelo.MAX_VIVOS
-const ALTO_PLATAFORMA_TIERRA: float = 0.45
+## 11/12/2026 (MS-360): 0,45 → 0,52, medio nivel (ALTO_NIVEL = 1,035): ahora que a +1 no se sube saltando, el escalón de suelo + tierra hace de peldaño
+## (0 → 0,52 → 1,035, cada paso por debajo de `Jugador3D.TOLERANCIA_SUELO` = 0,55).
+const ALTO_PLATAFORMA_TIERRA: float = 0.52
 ## Ronda 5 (Pablo, probando el tramo: «están un poco altas»): lo que sobresale la losa que pone el glifo SUELO (el tramo con flecha, la losa suelta y la tapa de poza: las que pasan `emerge_s`) sobre la cota del borde.
 ## La plataforma de tierra sola (el escalón) y el puente antiguo de barrera siguen con `ALTO_PLATAFORMA_TIERRA`. Una cota menor solo facilita andar (`Jugador3D.TOLERANCIA_SUELO` = 0,55 de escalón sin saltar).
 const ALTO_LOSA_SUELO: float = 0.20

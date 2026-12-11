@@ -94,6 +94,7 @@ func iniciar(mundo: Variant) -> void:
 				Terreno3D.fijar_altura(Vector2i(x, y), int(r[4]))
 		_niveles_max = maxi(_niveles_max, int(r[4]))
 	Jugador3D.tope_niveles_nivel = _niveles_max
+	Jugador3D.sube_saltando_nivel = true        # 11/12 (MS-360): fuera de aquí a +1 ya no se sube saltando; Terra Fina se hizo para subir así y aún no tiene rampas
 	for y in range(mapa.size()):
 		for x in range(mapa[y].length()):
 			var c := Vector2i(x, y)
@@ -129,6 +130,7 @@ func _exit_tree() -> void:
 	if Estado.i().enemigo_muerto.is_connected(_on_muerte):
 		Estado.i().enemigo_muerto.disconnect(_on_muerte)
 	Jugador3D.tope_niveles_nivel = 0            # estático: si no se suelta, el siguiente nivel heredaría el tope de 2
+	Jugador3D.sube_saltando_nivel = false
 
 
 ## --- El escenario: el titán detrás, el suelo bajo él y montes a los lados para que al girar la cámara no se vea el vacío ---

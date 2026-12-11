@@ -197,7 +197,7 @@ func _process(_d: float) -> bool:
 				return false
 			_ok(Cartografia.porcentaje() >= Cartografia.META, "7.1 andando se cartografía el %d %% (hay %d %%)" % [Cartografia.META, Cartografia.porcentaje()])
 		8:  # planta y nido con E (11/12: se deja asentar a Mid unos pasos antes de pulsar, como en la salida)
-			_poner(Terreno3D.centro_de(Vector2i(21, 5), Terreno3D.y_pies(Vector2i(21, 5))) + Vector3(1.4, 0, 0))
+			_poner(Terreno3D.centro_de(Vector2i(9, 41), Terreno3D.y_pies(Vector2i(9, 41))) + Vector3(1.4, 0, 0))
 			_espera += 1
 			if _espera < 6:
 				return false
@@ -206,7 +206,7 @@ func _process(_d: float) -> bool:
 		9:
 			if _espera == 0:
 				_ok(Flags.i().tiene(EncargoMarimanta.PLANTA), "8.1 E junto al helecho lo anota en el herbario")
-			_poner(Terreno3D.centro_de(Vector2i(28, 6), Terreno3D.y_pies(Vector2i(28, 6))) + Vector3(-1.4, 0, 0))
+			_poner(Terreno3D.centro_de(Vector2i(22, 30), Terreno3D.y_pies(Vector2i(22, 30))) + Vector3(-1.4, 0, 0))
 			_espera += 1
 			if _espera < 6:
 				return false

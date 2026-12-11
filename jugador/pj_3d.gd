@@ -126,7 +126,7 @@ const CLIPS_DE: Dictionary = {
 	"goblin_warrior_chibi": {"hit": "slapreaction"},
 	"goblin_espadachin": {"hit": "slapreaction"},
 	# El arquero no tiene clips de espada ni de retroceso con esos nombres: dispara con ArcheryShot y retrocede con Walk002.
-	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002"},   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
+	"goblin_archer_chibi": {"attack": "tensarsostenido", "walk_back": "walk002", "idle": "idle002"},   # 11/12 (MS-356, Pablo: «Sí, Idle 02»): reposo en guardia   # 7/12 (Pablo): dispara con TensarArco sostenido (correcciones_revision_arquero.gd), no con ArcheryShot
 	# Elemental de bosque: su único clip de golpe recibido es el de FUEGO (Meshy «Hit_Fire_Reaction», 4,7 s; el GLB lo trae
 	# como `hit_fire`). El Juego puede usarlo como `hit` o pedirlo por su nombre.
 	"elemental_bosque": {"hit": "hit_fire"},

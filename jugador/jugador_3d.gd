@@ -23,6 +23,11 @@ const MAX_NIVELES_SUBIBLES: int = 1      ## 3/11/2026: lo que la jugadora puede 
 ## Tope propio de un nivel (0 = sin tope propio: vale MAX_NIVELES_SUBIBLES). Terra Fina lo pone a 2 (tres alturas: pies, pelvis y
 ## pecho del titán) y lo suelta al salir; así Bosque y los hechizos siguen con 1.
 static var tope_niveles_nivel: int = 0
+## 11/12/2026 (MS-360, Pablo: «Con rampa y hechizos. Saltar tenemos que ver cómo integrarlo»): a +1 ya NO se sube saltando. En el aire no se entra en una casilla
+## más alta que el suelo del que despegó (`_y_apoyo`) más TOLERANCIA_SUELO: se sube por rampa, escalera o hechizo (el escalón de suelo + tierra mide medio nivel y
+## se encadena: 0 → escalón → +1). El salto sigue para cruzar huecos y bajar. `sube_saltando_nivel = true` devuelve lo de antes en un nivel (Terra Fina y la
+## maqueta de Monte Sumicio, hechos para subir saltando, hasta que tengan sus rampas; lo ponen al montarse y lo sueltan al salir).
+static var sube_saltando_nivel: bool = false
 const GRAVEDAD: float = 22.0
 const VEL_SALTO: float = 8.4
 const TOLERANCIA_SUELO: float = 0.55        ## desnivel que se camina sin saltar (de puente a suelo, escalón)
@@ -207,6 +212,16 @@ var _f7_previa: bool = false
 const TINTA_COMBATE: float = 6.0
 const Y_BARRAS: float = 14.0                 ## px desde arriba donde empiezan la barra de vida y la de tinta (5/12, Pablo: «sube la vida a la esquina superior izquierda»; antes 80, por un texto de depuración que ya no sale en los niveles)
 var _trepando: bool = false                  ## cauce hondo: está saliendo de un foso (sube a TASA_TREPAR hasta pisar el suelo)
+var _y_apoyo: float = 0.0                    ## 11/12 (MS-360): altura de los pies la última vez que pisaba suelo (en el aire no se sube por encima de esto + TOLERANCIA_SUELO)
+
+
+## 11/12 (MS-360): hasta qué altura de pies se puede entrar en otra casilla. En el suelo, lo de siempre; en el aire, además, nunca más alto que el suelo del despegue
+## + TOLERANCIA_SUELO (saltando no se sube a +1), salvo `sube_saltando_nivel`. `extra` = lo que se suma al salir de un cauce hondo.
+func _y_entrada_max(extra: float) -> float:
+	var y: float = position.y + (TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE) + extra
+	if not en_suelo and not sube_saltando_nivel:
+		y = minf(y, _y_apoyo + TOLERANCIA_SUELO + extra)
+	return y
 var caidas_al_agua: int = 0
 var saltos: int = 0
 var _t_roll: float = 0.0                     ## lo que queda de voltereta (0 = no ruedas)
@@ -1023,6 +1038,7 @@ func elevar(altura_u: float, dt: float = 0.016) -> void:
 	if position.y >= objetivo - 0.02:
 		return
 	en_suelo = false
+	_y_apoyo = maxf(_y_apoyo, position.y)       # 11/12 (MS-360): lo que alza un hechizo sí cuenta como apoyo: desde el pilar se pasa a la casilla alta
 	vy = clampf((objetivo - position.y) / maxf(dt, 0.001), 0.0, ELEVAR_VY_MAX)       # sube justo lo que le falta para la cima (sin arrastrar la inercia más allá de ella)
 
 
@@ -1906,10 +1922,10 @@ func _es_pared(q: Vector3, centro: Vector3) -> bool:
 		return false                     # precipicio y agua no son pared: el centro decide (se cae o no se entra)
 	if not Terreno3D.pisable(cq, Terreno3D.altura_en(cc), true, maxi(MAX_NIVELES_SUBIBLES, tope_niveles_nivel), nado_permitido, false):
 		return true
-	var tolerancia: float = TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE
+	var extra: float = 0.0
 	if Terreno3D.es_hueco_cauce(cc) and not Terreno3D.es_hueco_cauce(cq):
-		tolerancia += Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)
-	return Terreno3D.y_pies(cq) > position.y + tolerancia
+		extra = Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)
+	return Terreno3D.y_pies(cq) > _y_entrada_max(extra)
 
 
 func _puede_estar_centro(p: Vector3) -> bool:
@@ -1934,10 +1950,10 @@ func _puede_estar_centro(p: Vector3) -> bool:
 	if nadando:
 		return Terreno3D.altura_en(c) == 0          # del agua solo se sale a suelo llano
 	var y_dest: float = Terreno3D.y_pies(c)
-	var tolerancia: float = TOLERANCIA_SUELO if en_suelo else TOLERANCIA_AIRE
+	var extra: float = 0.0
 	if Terreno3D.es_hueco_cauce(actual) and not Terreno3D.es_hueco_cauce(c):
-		tolerancia += Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)   # 15/10: de una cuenca vacía se sale trepando el borde (un pozo de 0,94 u). 22/10: igual del cauce hondo
-	return y_dest <= position.y + tolerancia
+		extra = Terreno3D.LECHO_AGUA + (Terreno3D.alto_suelo - Terreno3D.alto_agua)   # 15/10: de una cuenca vacía se sale trepando el borde (un pozo de 0,94 u). 22/10: igual del cauce hondo
+	return y_dest <= _y_entrada_max(extra)
 
 
 func _vertical(delta: float, salto: bool) -> void:
@@ -1963,6 +1979,7 @@ func _vertical(delta: float, salto: bool) -> void:
 			position.y = move_toward(position.y, Terreno3D.superficie_agua(c) - HUNDIDO, 3.0 * delta)
 			vy = 0.0
 			en_suelo = true
+			_y_apoyo = position.y
 			_salto_antes = salto
 			return
 
@@ -1997,6 +2014,8 @@ func _vertical(delta: float, salto: bool) -> void:
 			en_suelo = true
 			if agua:
 				_cambiar_nado(true)
+	if en_suelo:
+		_y_apoyo = position.y                  # 11/12 (MS-360): el suelo del despegue, para no subir a +1 saltando
 	_salto_antes = salto
 	# Por si algo ha cambiado el suelo justo debajo (el hielo se derrite bajo los pies ya apoyados)
 	if en_suelo and agua and not nadando and position.y <= Terreno3D.superficie_agua(c) + 0.3:

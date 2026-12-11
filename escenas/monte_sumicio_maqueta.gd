@@ -44,6 +44,7 @@ const Atrezo = preload("res://escenas/monte_sumicio_atrezo.gd")
 func montar() -> void:
 	_tope_anterior = Jugador3D.tope_niveles_nivel
 	Jugador3D.tope_niveles_nivel = 2
+	Jugador3D.sube_saltando_nivel = true        # 11/12 (MS-360): el pueblo se hizo para subir sus terrazas saltando; hasta que tenga rampas, aquí se sigue subiendo así
 	_montada = true
 	var plantas: Dictionary[Vector2i, int] = {}
 	for u in suelo.get_used_cells():
@@ -89,6 +90,7 @@ func _sembrar_vegetacion() -> void:
 func _exit_tree() -> void:
 	if _montada:
 		Jugador3D.tope_niveles_nivel = _tope_anterior
+		Jugador3D.sube_saltando_nivel = false
 
 
 func casas() -> Array[Node3D]:

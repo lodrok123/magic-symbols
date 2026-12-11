@@ -8,6 +8,7 @@ extends RefCounted
 const MISION := "sumicio_encargo_campo"
 const RECIBIDO := "montesumicio.encargo.recibido"
 ## 13/11 (Pablo): el hito del sendero se sustituye por cartografiar el 60 % de Bosque 02 (Cartografia).
+## 11/12 (MS-362, Pablo: B): la meta baja al 45 % y la planta y el nido van a dos claros del bosque, no junto a la salida norte.
 const MAPA := "montesumicio.encargo.mapa"
 const PLANTA := "montesumicio.encargo.planta"
 const CRIATURA := "montesumicio.encargo.criatura"
@@ -18,14 +19,14 @@ const SELLO_GANADO := "global.sello."
 
 const PASOS: Array = [MAPA, PLANTA, CRIATURA]
 const TEXTOS_OBJETIVO: Array = [
-	"Cartografía el 60 % de Bosque 02 (0 %)",
+	"Cartografía el 45 % de Bosque 02 (0 %)",
 	"Identifica una planta para el herbario",
 	"Registra una criatura en el bestiario",
 	"Vuelve a la Torre Verde y habla con Marimanta",
 ]
 ## Lo que se lee al anotar cada cosa junto a la salida norte.
 const AL_ANOTAR: Array = [
-	"El mapa de Bosque 02 ya está cartografiado al 60 %.",
+	"El mapa de Bosque 02 ya está cartografiado al 45 %.",
 	"Helecho común de la fraga húmeda. Mid lo dibuja y guarda una hoja en el herbario.",
 	"Un nido de mirlo entre las raíces. Mid lo registra en el bestiario: canto al alba, huevos azulados.",
 ]

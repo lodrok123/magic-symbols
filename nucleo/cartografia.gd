@@ -2,7 +2,7 @@ class_name Cartografia
 extends RefCounted
 ## EL MAPA QUE SE DIBUJA ANDANDO (13/11/2026, Pablo). Mid cartografía las casillas que ve a su alrededor y marca por dónde pasa.
 ## Se desbloquea con el encargo de Marimanta (EncargoMarimanta.RECIBIDO): antes, la pestaña Mapa sale cerrada y no se registra nada.
-## El 60 % de Bosque 02 cartografiado cumple el primer objetivo del encargo.
+## El 45 % de Bosque 02 cartografiado cumple el primer objetivo del encargo.
 ##
 ## Datos del nivel actual (los pone el nivel al montarse con `preparar`): sus letras, sus salidas y la casilla de Mid.
 ## Lo descubierto se guarda en flags (cadena hexadecimal, un bit por casilla), así sobrevive al viaje y al guardado:
@@ -10,7 +10,7 @@ extends RefCounted
 ##   mapa.<nivel>.porcentaje  entero 0..100 (lo leen Monte Sumicio y el diario sin tener las letras del nivel)
 
 const RADIO_VISTA := 2.6            ## casillas que se cartografían alrededor de Mid
-const META := 60                    ## % de Bosque 02 que pide el encargo
+const META := 45                    ## % de Bosque 02 que pide el encargo (60 hasta el 11/12; MS-362, Pablo: B)
 const NIVEL_ENCARGO := "Bosque_02"
 const NO_CUENTA := "# "             ## letras que no son terreno de la zona (árbol/roca del anillo y fuera del mapa)
 

@@ -2,7 +2,7 @@ extends SceneTree
 ## Prueba del recorrido de Monte Sumicio (13/11/2026): salida norte de Bosque 02, encargo de Marimanta y runa de agua.
 ##   godot --headless --path . --script res://herramientas/prueba_encargo_marimanta.gd
 ## 1. Bosque 02: la salida a Monte Sumicio está en el sendero norte (24,1) y la entrada en (24,3); se llega a pie desde la linde.
-## 2. Los tres puntos del encargo están junto a la salida y no anotan nada antes de recibirlo.
+## 2. Los puntos del encargo (planta y nido, en dos claros desde el 11/12, MS-362) no anotan nada antes de recibirlo.
 ## 3. Monte Sumicio: la audiencia (textos del PPTX) admite a Mid; tras el uniforme, Marimanta da el encargo.
 ## 4. En Bosque 02 se anotan hito, planta y criatura; la misión pasa a 3/4.
 ## 5. Marimanta recibe el trabajo, aparece el cofre legendario y abrirlo da el sello de agua (y queda para otros niveles).
