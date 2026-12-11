@@ -53,6 +53,7 @@ var _ruido := FastNoiseLite.new()
 var _escenas: Dictionary = {}
 var _casilla: float = 2.3
 var _alto_nivel: float = 1.035
+var _y_ancla: float = 1.035          ## y del suelo: las filas del cuerpo de la pared van en una rejilla común anclada aquí
 
 
 ## Material de pared del bioma (lo usan también otras piezas que quieran la misma roca).
@@ -60,8 +61,8 @@ static func crear_material(bioma: String, y_ancla: float, alto_nivel: float, pie
 	var b: Dictionary = BIOMAS.get(bioma, BIOMAS["bosque"])
 	var m := ShaderMaterial.new()
 	m.shader = load(RUTA_SHADER) as Shader
-	var ra: String = String(b.get("pieza_albedo", b["albedo"])) if pieza else String(b["albedo"])
-	var rn: String = String(b.get("pieza_normal", b["normal"])) if pieza else String(b["normal"])
+	var ra: String = _repetible(String(b.get("pieza_albedo", b["albedo"])) if pieza else String(b["albedo"]))
+	var rn: String = _repetible(String(b.get("pieza_normal", b["normal"])) if pieza else String(b["normal"]))
 	if ResourceLoader.exists(ra):
 		m.set_shader_parameter("tex_albedo", load(ra))
 	if ResourceLoader.exists(rn):
@@ -81,12 +82,20 @@ static func crear_material(bioma: String, y_ancla: float, alto_nivel: float, pie
 	return m
 
 
+## 11/12/2026: T_Granite_Rocks no casa por los bordes y dejaba una costura vertical cada 2,3 u. Si existe su copia repetible
+## (`*_Rep_D.png`, la hace herramientas/texturas_repetibles.py; fuera de git, como el pack), se usa esa.
+static func _repetible(ruta: String) -> String:
+	var rep: String = ruta.replace("_D.png", "_Rep_D.png").replace("_N.png", "_Rep_N.png")
+	return rep if rep != ruta and ResourceLoader.exists(rep) else ruta
+
+
 ## Monta la pared de todos los bordes. `mat_suelo`: el material del suelo de la maqueta (labio y falda). Borra lo que hubiera.
 func construir(bordes: Array, bioma: String, mat_suelo: Material, alto_suelo: float, alto_nivel: float, casilla: float) -> void:
 	for h in get_children():
 		h.queue_free()
 	_casilla = casilla
 	_alto_nivel = alto_nivel
+	_y_ancla = alto_suelo
 	_ruido.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_ruido.seed = semilla
 	_ruido.frequency = frecuencia_quiebro
@@ -138,15 +147,28 @@ func _sigue(conjunto: Dictionary, b: Dictionary, paso: Vector2i) -> bool:
 	return o != null and absf(float(o["y_alto"]) - float(b["y_alto"])) < 0.01 and absf(float(o["y_bajo"]) - float(b["y_bajo"])) < 0.01
 
 
+## 11/12/2026: la vecina a lo largo tiene la misma coronación pero otro pie (una pared de +1 a +2 junto a una de 0 a +2, donde acaba
+## un escalón). Devuelve desde qué y la pared sigue igual en las dos (por encima de la falda más alta) o INF si no hay tal vecina.
+## Antes esas dos paredes se aplanaban del todo en la junta y el degradado iba por fracción del alto: costura vertical a media pared.
+func _y_sigue_arriba(conjunto: Dictionary, b: Dictionary, paso: Vector2i) -> float:
+	var o: Variant = conjunto.get(_clave((b["c"] as Vector2i) + paso, b["v"]))
+	if o == null or absf(float(o["y_alto"]) - float(b["y_alto"])) >= 0.01:
+		return INF
+	return maxf(float(o["y_bajo"]), float(b["y_bajo"])) + falda_alto + 0.30
+
+
 ## Perfil del borde: filas [y relativa al pie, salida base, peso del quiebro, superficie (0 falda, 1 pared, 2 labio)].
-func _perfil(h: float) -> Array:
+func _perfil(h: float, y_bajo: float) -> Array:
 	var filas: Array = []
 	filas.append([-0.05, falda_ancho, 0.0, 0])
 	filas.append([falda_alto * 0.45, falda_ancho * 0.55, 0.0, 0])
 	filas.append([falda_alto, falda_ancho * 0.28, 0.0, 0])          # frontera falda / pared
 	filas.append([falda_alto + 0.14, 0.08, 0.6, 1])
-	var y: float = falda_alto + 0.14 + paso_vertical
-	while y < h - 0.16:
+	# 11/12: el cuerpo, en filas de una rejilla común (y_ancla + k·paso), para que dos paredes de distinto pie que se tocan
+	# tengan los mismos vértices en la junta y no quede una grieta ni un quiebro distinto a cada lado.
+	var k: int = ceili((y_bajo + falda_alto + 0.14 + paso_vertical * 0.5 - _y_ancla) / paso_vertical)
+	var y: float = _y_ancla + float(k) * paso_vertical - y_bajo
+	while y < h - 0.16 - paso_vertical * 0.3:
 		filas.append([y, 0.0, 1.0, 1])
 		y += paso_vertical
 	filas.append([h - 0.14, 0.0, 1.0, 1])                             # frontera pared / labio
@@ -170,7 +192,9 @@ func _un_borde(b: Dictionary, conjunto: Dictionary, st_falda: SurfaceTool, st_pa
 	var sigue_menos: bool = _sigue(conjunto, b, -av)
 	var sigue_mas: bool = _sigue(conjunto, b, av)
 	var nu: int = maxi(muestras_por_casilla, 2)
-	var perfil: Array = _perfil(h)
+	var perfil: Array = _perfil(h, y_bajo)
+	var y_arriba_menos: float = INF if sigue_menos else _y_sigue_arriba(conjunto, b, -av)
+	var y_arriba_mas: float = INF if sigue_mas else _y_sigue_arriba(conjunto, b, av)
 	# rejilla de puntos [fila][columna] y, por punto, lo que sale hacia fuera (para doblar el labio: UV2)
 	var puntos: Array = []
 	var salidas: Array = []
@@ -182,10 +206,12 @@ func _un_borde(b: Dictionary, conjunto: Dictionary, st_falda: SurfaceTool, st_pa
 			var s: float = float(i) / float(nu) - 0.5          # −0,5 … 0,5 a lo largo
 			var base: Vector3 = centro + a * (s * _casilla) + Vector3(0.0, float(f[0]), 0.0)
 			# Desvanecido en los extremos que no siguen (esquinas): ahí la pared vuelve al plano y se junta con la de al lado.
+			# 11/12: si la vecina tiene la misma coronación y otro pie, por encima de su falda la pared sigue igual: ahí no se aplana.
 			var fade: float = 1.0
-			if not sigue_menos:
+			var y_abs: float = y_bajo + float(f[0])
+			if not sigue_menos and not (int(f[3]) >= 1 and y_abs >= y_arriba_menos):
 				fade = minf(fade, smoothstep(0.0, 0.28, s + 0.5))
-			if not sigue_mas:
+			if not sigue_mas and not (int(f[3]) >= 1 and y_abs >= y_arriba_mas):
 				fade = minf(fade, smoothstep(0.0, 0.28, 0.5 - s))
 			var q: Vector3 = Vector3(base.x, base.y, base.z)
 			var sale: float = float(f[1])
@@ -201,7 +227,9 @@ func _un_borde(b: Dictionary, conjunto: Dictionary, st_falda: SurfaceTool, st_pa
 			fila_s.append(sale * fade)
 		puntos.append(fila)
 		salidas.append(fila_s)
-		ts.append(clampf(float(f[0]) / maxf(h, 0.01), 0.0, 1.0))
+		# 11/12: degradado en u, no en fracción del alto (dos paredes de distinto alto que se tocan tenían otro tono a la misma y):
+		# r = altura sobre el pie y g = distancia a la coronación, las dos en unidades de 2 niveles.
+		ts.append(Vector2(clampf(float(f[0]) / (2.0 * _alto_nivel), 0.0, 1.0), clampf((h - float(f[0])) / (2.0 * _alto_nivel), 0.0, 1.0)))
 	var doblar := Vector2(n.x, n.z)
 	for k in perfil.size() - 1:
 		# El tramo entre la fila k y la k+1 es de la superficie de la fila k+1: la franja falda→pared ya es pared y la pared→labio, labio.
@@ -213,7 +241,7 @@ func _un_borde(b: Dictionary, conjunto: Dictionary, st_falda: SurfaceTool, st_pa
 				var fk: int = par[0]
 				var ci: int = par[1]
 				if sup == 1:
-					st.set_color(Color(ts[fk], 0.0, 0.0))
+					st.set_color(Color((ts[fk] as Vector2).x, (ts[fk] as Vector2).y, 0.0))
 				else:
 					# Material del suelo: COLOR negro = textura con la posición real del mundo; UV2 lleva el TIPO de casilla al sitio correcto
 					# (el labio lee la casilla alta aunque vuele sobre la baja; la falda, la baja).
@@ -307,7 +335,10 @@ func _vestir(bordes: Array, conjunto: Dictionary) -> void:
 		var h_casilla: int = absi(c.x * 73856093 ^ c.y * 19349663 ^ (v.x + 2) * 83492791 ^ (v.y + 2) * 2654435)
 		# Sillar (2,8 u de ancho, 2,1 u de alto): solo en paredes que miran al sur, con pared a los dos lados para no asomar por la esquina.
 		# En una pared de 1 nivel se hunde en el suelo (no se escala ni se aplasta): la coronación queda a ras del labio.
-		if cada_sillar > 0 and v == Vector2i(0, 1) and h_casilla % cada_sillar == 0 and _sigue(conjunto, b, av) and _sigue(conjunto, b, -av):
+		# 11/12: solo en paredes de 2 niveles o más. En una de 1 asomaban sus dos hiladas de arriba como un panel rectangular pegado, con un
+		# canto recto que cortaba la roca (era la «costura» de la revisión del 11/12).
+		if cada_sillar > 0 and v == Vector2i(0, 1) and h_casilla % cada_sillar == 0 and _sigue(conjunto, b, av) and _sigue(conjunto, b, -av) \
+				and (y_alto - y_bajo) >= 2.0 * _alto_nivel - 0.01:
 			var s: Node3D = _pieza(SILLARES[h_casilla % SILLARES.size()])
 			if s != null:
 				s.position = linea + n * 0.24 + Vector3(0.0, (y_alto - y_bajo) - 2.07, 0.0)
