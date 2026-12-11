@@ -1,0 +1,145 @@
+{
+ "lote": "cueva_terrafina_gen",
+ "descripcion": "11/12/2026 (Pablo: «Sí, sigue», a la tarjeta «Generador: aspecto de cueva (suelo 59, luz tenue, vestido V5, hitos) atado a las salas con nombre»). La receta cueva_terrafina con `aspecto_piloto: true`: la escena sale con el guion laboratorios/piloto_gen/piloto_cueva_gen.gd y el nodo Reglas de escenas/cueva_terrafina_luz.gd, y el generador escribe en el mapa el tema de cada sala y el vestido de la cueva (`_vestir_cueva`). CuevaTerrafinaGen01 lleva la misma semilla que Cueva_Terrafina (para compararla con la escena hecha a mano, CuevaTerraFina.tscn); CuevaTerrafinaGen02, otra semilla. Es una prueba del aspecto: el nivel del juego sigue siendo Cueva_Terrafina.",
+ "script": "",
+ "comun": {},
+ "niveles": [
+  {
+   "nombre": "CuevaTerrafinaGen01",
+   "descripcion": "La Cueva_Terrafina (misma semilla y receta) con el aspecto piloto de cueva, para compararla con la escena hecha a mano.",
+   "parametros": {
+    "algoritmo": "recorrido",
+    "semilla": 2.0,
+    "ancho": 0.0,
+    "alto": 0.0,
+    "tamano_auto": true,
+    "estilo": "cueva",
+    "luz": "cueva",
+    "paredes": "kit",
+    "kit": "demo",
+    "runas": "fuego,flecha",
+    "solo_aceptados": true,
+    "puzles": 0.0,
+    "enemigos": 0.0,
+    "arqueros": 0.0,
+    "jarrones": 1.0,
+    "braseros": 1.0,
+    "charcas": 0.0,
+    "decorado": true,
+    "terreno": true,
+    "acabado": true,
+    "camara_sala": true,
+    "rotulo": true,
+    "tesoro": true,
+    "titulo_nivel": "Cueva de Terra Fina (generada 1)",
+    "piezas_mano": {
+     "cats6_premio": {
+      "claves": {
+       "modelo": "epico",
+       "da": "fragmento_savia:1+oro:40"
+      }
+     },
+     "cats8_cofre": {
+      "claves": {
+       "modelo": "legendario",
+       "da": "hoja_grimorio:1"
+      }
+     }
+    },
+    "rotulos_claros": true,
+    "aspecto_piloto": true
+   },
+   "receta_de": "cueva_terrafina",
+   "anadidos": [
+    {
+     "que": "cofre",
+     "tipo": "legendario",
+     "premio": "glifo:haz",
+     "c": [
+      64.0,
+      15.0
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      24.0,
+      37.0
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      28.0,
+      39.0
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      25.0,
+      41.0
+     ]
+    },
+    {
+     "que": "enemigo",
+     "tipo": "gatopedro",
+     "c": [
+      64.0,
+      9.0
+     ]
+    }
+   ]
+  },
+  {
+   "nombre": "CuevaTerrafinaGen02",
+   "descripcion": "La misma receta con otra semilla y el aspecto piloto de cueva.",
+   "parametros": {
+    "algoritmo": "recorrido",
+    "semilla": 8,
+    "ancho": 0.0,
+    "alto": 0.0,
+    "tamano_auto": true,
+    "estilo": "cueva",
+    "luz": "cueva",
+    "paredes": "kit",
+    "kit": "demo",
+    "runas": "fuego,flecha",
+    "solo_aceptados": true,
+    "puzles": 0.0,
+    "enemigos": 0.0,
+    "arqueros": 0.0,
+    "jarrones": 1.0,
+    "braseros": 1.0,
+    "charcas": 0.0,
+    "decorado": true,
+    "terreno": true,
+    "acabado": true,
+    "camara_sala": true,
+    "rotulo": true,
+    "tesoro": true,
+    "titulo_nivel": "Cueva de Terra Fina (generada 2)",
+    "piezas_mano": {
+     "cats6_premio": {
+      "claves": {
+       "modelo": "epico",
+       "da": "fragmento_savia:1+oro:40"
+      }
+     },
+     "cats8_cofre": {
+      "claves": {
+       "modelo": "legendario",
+       "da": "hoja_grimorio:1"
+      }
+     }
+    },
+    "rotulos_claros": true,
+    "aspecto_piloto": true
+   },
+   "receta_de": "cueva_terrafina"
+  }
+ ]
+}

@@ -111,8 +111,10 @@ func _valor(props: Dictionary, k: String) -> String:
 func _revisar_escena(nombre: String, esc: Dictionary, cab: Dictionary, maqueta: Dictionary) -> void:
 	var props: Dictionary = esc["props"]
 	# 10/12: las escenas con aspecto piloto (5/12) llevan el guion del piloto, no la maqueta: sus propiedades se comparan con el suyo.
-	var piloto: bool = String(esc.get("guion", "")) == Exportador.GUION_PILOTO
-	var lista: Dictionary = _nombres_maqueta(Exportador.GUION_PILOTO) if piloto else maqueta
+	# 11/12: también el de la cueva (piloto_cueva_gen.gd).
+	var guion_esc: String = String(esc.get("guion", ""))
+	var piloto: bool = guion_esc == Exportador.GUION_PILOTO or guion_esc == Exportador.GUION_PILOTO_CUEVA
+	var lista: Dictionary = _nombres_maqueta(guion_esc) if piloto else maqueta
 	var obsoletas: Array = []
 	for k in props:
 		if String(k) in ["script", "metadata/generador_mapas"]:

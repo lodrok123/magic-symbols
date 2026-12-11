@@ -76,7 +76,7 @@ static func texto_mapa(m: Dictionary) -> String:
 	var nombre: String = String(p["nombre"])
 	var st: Dictionary = m["stats"]
 	var l: PackedStringArray = PackedStringArray()
-	l.append_array(filas_cuadradas(m["filas"]) if aspecto_piloto(p) else m["filas"])
+	l.append_array(filas_cuadradas(m["filas"]) if aspecto_piloto(p) and not piloto_cueva(p) else m["filas"])
 	l.append("; " + "=".repeat(118))
 	l.append(";  %s. %s. Nivel «%s», %d × %d, algoritmo «%s», semilla %d." % [MARCA, Time.get_date_string_from_system(), nombre, int(m["ancho"]), int(m["alto"]), String(p["algoritmo"]), int(p["semilla"])])
 	l.append(";  %d salas, %d puertas, %d enemigos, %d cofres, %d jarrones. Escena: escenas/Prueba%s.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir" % [int(st["salas"]), int(st["puertas"]), int(st["enemigos"]), int(st["cofres"]), int(st["jarrones"]), nombre])
@@ -273,8 +273,26 @@ static func lineas_techo(m: Dictionary) -> PackedStringArray:
 ## decorado por bioma ni la riqueza del suelo (el piloto trae su vestido). El mapa se escribe CUADRADO (`filas_cuadradas`): el piloto recorre lado × lado.
 const GUION_MAQUETA: String = "res://presentacion/prueba_test2.gd"
 const GUION_PILOTO: String = "res://laboratorios/piloto_gen/piloto_arte_gen.gd"
+## 11/12/2026 (Pablo: «Sí, sigue», a la tarjeta «Generador: aspecto de cueva … atado a las salas con nombre»): el mismo interruptor en el estilo «cueva». La escena sale con el guion
+## `GUION_PILOTO_CUEVA` (laboratorios/piloto_gen/piloto_cueva_gen.gd: el piloto de cueva V5 con focos, hitos, recorrido y suelo sacados de las salas del mapa) y el nodo `Reglas`
+## de escenas/cueva_terrafina_luz.gd, que lee del propio mapa el vestido (`; atrezo`, `; antorcha`, `; techo`) que escribe `_vestir_cueva` del generador. No hace falta `atrezo_en_cueva`:
+## lo pondría la maqueta y las piezas saldrían dos veces. El mapa NO se escribe cuadrado (la cadena del piloto de cueva recorre ancho × alto, como Cueva_Terrafina).
+const GUION_PILOTO_CUEVA: String = "res://laboratorios/piloto_gen/piloto_cueva_gen.gd"
+const GUION_REGLAS_CUEVA: String = "res://escenas/cueva_terrafina_luz.gd"
 static func aspecto_piloto(p: Dictionary) -> bool:
-	return bool(p.get("aspecto_piloto", false)) and String(p.get("estilo", "")) == "bosque"
+	return bool(p.get("aspecto_piloto", false)) and ["bosque", "cueva"].has(String(p.get("estilo", "")))
+
+
+## ¿El aspecto piloto es el de la cueva?
+static func piloto_cueva(p: Dictionary) -> bool:
+	return aspecto_piloto(p) and String(p.get("estilo", "")) == "cueva"
+
+
+## El guion de la escena: el del piloto que toque o la maqueta.
+static func guion_de(p: Dictionary) -> String:
+	if piloto_cueva(p):
+		return GUION_PILOTO_CUEVA
+	return GUION_PILOTO if aspecto_piloto(p) else GUION_MAQUETA
 
 
 ## Las filas del mapa completadas con masa `#` (por el este y por el sur) hasta que sea cuadrado. Las coordenadas de lo que ya había no cambian.
@@ -298,10 +316,12 @@ static func texto_escena(m: Dictionary) -> String:
 	var l: PackedStringArray = PackedStringArray()
 	l.append("[gd_scene format=3]")
 	l.append("")
-	l.append("[ext_resource type=\"Script\" path=\"%s\" id=\"1_poc\"]" % (GUION_PILOTO if piloto else GUION_MAQUETA))
+	l.append("[ext_resource type=\"Script\" path=\"%s\" id=\"1_poc\"]" % guion_de(p))
 	l.append("[ext_resource type=\"Script\" path=\"res://escenas/puzle.gd\" id=\"2_pz\"]")
 	if cueva:
 		l.append("[ext_resource type=\"Script\" path=\"res://presentacion/luz_portatil_cueva.gd\" id=\"3_luz\"]")
+	if piloto_cueva(p):
+		l.append("[ext_resource type=\"Script\" path=\"%s\" id=\"5_reglas\"]" % GUION_REGLAS_CUEVA)
 	# 26/11: con cabaña (parámetro `cabana`), la guardabosques (letra `m`) habla: un nodo con su diálogo (escenas/guardabosques_cabana_3d.gd).
 	var con_cabana: bool = not (m.get("cabana", {}) as Dictionary).is_empty()
 	if con_cabana:
@@ -312,7 +332,7 @@ static func texto_escena(m: Dictionary) -> String:
 	l.append("fuego_nuevo = true")
 	l.append("nivel = \"%s\"" % nombre)
 	l.append("estilo = \"%s\"" % String(p["estilo"]))
-	if cueva and String(p.get("paredes", "kit")) == "lostcave":
+	if cueva and (String(p.get("paredes", "kit")) == "lostcave" or piloto_cueva(p)):
 		l.append("paredes_cueva = \"lostcave\"")      # 24/11: paredes de rocas del pack Stylized Lost Cave (presentacion/paredes_lostcave.gd)
 	l.append("zona_luz = \"%s\"" % ("mazmorra_techada" if lleva_techo(p) and String(p["luz"]) == "mazmorra" else String(p["luz"])))
 	l.append("agua_fisica = true")
@@ -325,6 +345,14 @@ static func texto_escena(m: Dictionary) -> String:
 		l.append("orilla_integrada = false")
 		l.append("juntas_entremezcladas = false")
 	if piloto:
+		if piloto_cueva(p):
+			# Lo que lleva CuevaTerraFina.tscn (escena hecha a mano) y el piloto de cueva V5 da por hecho: transparencia del jugador, sin adornos de claros ni hierba en matas.
+			l.append("radio_transparencia = 1.45")
+			l.append("adornos_en_claros = false")
+			l.append("hierba_en_matas = false")
+			l.append("detalle_en_bloques = false")
+			l.append("piedra_calida = 1.0")
+			l.append("indice_escena = 1")
 		l.append("usar_escena = false")
 		l.append("modo_inicial = 1")      # cámara A (persecución elevada) del laboratorio de cámara
 	if not cueva and not piloto and bool(p.get("decorado", true)):
@@ -375,6 +403,10 @@ static func texto_escena(m: Dictionary) -> String:
 	l.append("")
 	l.append("[node name=\"Puzles\" type=\"Node\" parent=\".\"]")
 	l.append("script = ExtResource(\"2_pz\")")
+	if piloto_cueva(p):
+		l.append("")
+		l.append("[node name=\"Reglas\" type=\"Node\" parent=\".\"]")
+		l.append("script = ExtResource(\"5_reglas\")")
 	if con_cabana:
 		l.append("")
 		l.append("[node name=\"GuardabosquesCabana\" type=\"Node\" parent=\".\"]")

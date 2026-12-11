@@ -3317,6 +3317,7 @@ func _poblar() -> void:
 	_mover_inicio()                                    # 3/12: `inicio_en` (opcional): la S donde se pide, con todo lo demás ya puesto
 	_aplicar_retoques_finos()                          # 3/12 (fase 4): quitados, premios, piezas retocadas y pincel de terreno (sin las claves, nada)
 	_vestir_ruinas()                                   # 7/12: el vestido de las ruinas según la Ciudadela de Gondemunde (parámetro `vestido`; apagado = no hace nada)
+	_vestir_cueva()                                    # 11/12: el vestido de la Cueva de Terra Fina (parámetro `aspecto_piloto` con estilo cueva; apagado = no hace nada)
 
 
 ## 7/12 (Pablo: «salas mixtas», ESCALA_MAPAS_Y_ARENAS §6.3) · GUARDIA LIGERA DE LOS PUZLES. Con `guardia_puzles` (0..1; de serie 0 = nada, así que los mapas que ya existen salen igual; 0,7 en los
@@ -3826,6 +3827,370 @@ func _vestir_ruinas() -> void:
 	_vestir_zona(VESTIDO_TEMAS["corredor"], pasillo, dens, dado, vedada, false, false)
 	lineas.append("; --- vestido de ruinas (Ciudadela de Gondemunde, 7/12): %d piezas" % _vest_lineas.size())
 	lineas.append_array(_vest_lineas)
+
+
+# =====================================================================================================================
+#  Vestido de la cueva (11/12/2026): el aspecto de la Cueva de Terra Fina SIN coordenadas fijas
+# =====================================================================================================================
+## Pablo (11/12: «Sí, sigue», a la tarjeta «Generador: aspecto de cueva … atado a las salas con nombre»). Con `aspecto_piloto: true` y estilo «cueva» (parámetro
+## que NO está en `parametros_defecto()`: los mapas que ya existen salen igual):
+##   1 · cada sala recibe un TEMA (`tema=<boca|mina|santuario|cristales|este|setas|charca|galeria>`) en su línea `; zona … nombre=…` (las salas sin zona con nombre,
+##       como la galería de una receta, reciben una zona sin rótulo `nombre=sala_<id>`). Regla: inicio y salida → boca; puzle → santuario, salvo cristal/receptor →
+##       cristales y vagoneta/mina/barril → mina; tesoro → setas; combate, campamento y jefe → mina; sala libre de CUEVA_MINA_AREA casillas o más → mina; lo demás → galeria.
+##       Un nodo de la receta puede forzarlo con `"tema": "…"`.
+##   2 · el vestido base de la escena (plantas, piedras, antorchas de pared y de pie, techo de sombra) con las líneas `; atrezo`, `; antorcha` y `; techo` en el propio mapa.
+##       Es el port de `tools/vestido_cueva_terra_fina.py` + `vestir()` de `tools/mapa_cueva_terrafina_luz.py` (mismas paletas, grupos y reglas), con el tema de cada casilla
+##       sacado del paso 1. Azar con la semilla del mapa (misma semilla = mismo vestido). El guion `laboratorios/piloto_gen/piloto_cueva_gen.gd` lee el tema para sus focos e hitos.
+## No se viste: el suelo de un pasillo de una casilla, ni a una casilla de ninguna pieza (puzles, cofres, braseros, salidas…), ni las letras T y S. Las piezas con cuerpo
+## grande que atascarían un paso (CUEVA_BLOQUEANTES) solo van en sitios anchos (5 × 5 con 16 casillas de suelo o más).
+const CUEVA_TEMAS: Array[String] = ["boca", "mina", "santuario", "cristales", "este", "setas", "charca", "galeria"]
+const CUEVA_MINA_AREA: int = 64
+const CUEVA_U: float = 2.3                 ## lado de la casilla en u
+const CUEVA_SEP_ANTORCHA: float = 6.0      ## casillas mínimas entre dos fuegos
+const CUEVA_BORDE_ARRIMO: float = 0.18
+const CUEVA_GRUPO_ABIERTO: float = 0.35
+const CUEVA_ANTORCHA_DESP: float = 0.42
+const CUEVA_DIRS: Array = [[0, -1, 0.0], [-1, 0, 90.0], [0, 1, 180.0], [1, 0, 270.0]]     ## pared al N, O, S, E → giro que hace mirar la pieza al lado contrario
+const CUEVA_BLOQUEANTES: Array = ["lost_wallgrassclump_a", "lost_wallgrassclump_b", "lost_wallgrassclump_c", "lost_glowingplant_a", "lost_singlecrystal_blue_a"]
+## Paletas por tema (las de tools/mapa_cueva_terrafina_luz.py). «id*2» = peso 2. borde = pegado a una pared; borde_bajo = contra la pared SUR (solo cosas bajas);
+## centro = piezas grandes donde la sala es ancha; suelo = menudo esparcido; grupos = familias de CUEVA_GRUPOS con su probabilidad.
+const CUEVA_PALETAS: Dictionary = {
+	"galeria": {
+		"borde": ["lost_smallroot_a*2", "lost_smallroot_b*2", "lost_smallroot_c*2", "lost_smallroot_e*2", "lost_root_c*2", "raices_musgo*2", "musgo_colgante*2",
+			"lost_wallgrassclump_a", "lost_wallgrassclump_b", "roca_musgosa", "pn_fantasyforest_mossyrock_1", "lost_stonearray_c", "estalagmitas_a", "estalagmitas_b",
+			"shd_forestrock_01", "shd_forestrock_03", "pn_fantasyforest_tinderfungus_1", "roca_est_1"],
+		"borde_bajo": ["piedras", "pn_mountains_pebble1", "lost_groundcover_a", "piedra_est_0", "shd_forestrock_scatter_01", "pn_fantasyforest_smallroot1"],
+		"centro": ["lost_stonecolumn_a", "lost_stalagmite_a", "lost_stalagmite_b", "estalagmitas_b", "lost_totemrock_a", "shd_rock_04"],
+		"suelo": ["piedra_est_0", "piedra_est_1", "pn_fantasyforest_grassmoss", "lost_groundcover_a", "lost_groundcover_b", "pn_fantasyforest_smallroot1",
+			"lost_smallgroundcover", "shd_forestrock_scatter_01"],
+		"p_borde": 0.45, "p_centro": 0.10, "p_suelo": 0.16, "grupos": ["raices", "matas", "setas", "helechos"], "p_grupo": 0.30},
+	"mina": {
+		"borde": ["lost_barrel_a", "lost_barrel_c", "lost_barrel_e", "lost_box_a", "lost_box_c", "lost_box_e", "lost_brokenbox_a", "lost_bag_a", "lost_bag_c",
+			"lost_woodsupport", "lost_sidesupport_a", "lost_toolbox", "lost_toolshelf", "lost_pickaxe", "lost_shovel", "lost_dynamite_b", "lost_barrier",
+			"lost_ledder", "fe_woodenplanks01", "fe_barrel01"],
+		"borde_bajo": ["lost_woodenplank", "lost_rope_a", "lost_brokenparts", "lost_pickaxe", "piedras", "lost_dynamite_a"],
+		"centro": ["lost_trolley_c", "lost_brokenrail_a", "lost_brokenrail_b"],
+		"suelo": ["lost_brokenparts", "piedra_est_0", "lost_dynamite_a", "pn_mountains_pebble1", "lost_rope_b"],
+		"p_borde": 0.55, "p_centro": 0.15, "p_suelo": 0.12, "grupos": ["matas"], "p_grupo": 0.08},
+	"charca": {
+		"borde": ["lost_crystal_blue_b", "lost_crystal_blue_c", "lost_singlecrystal_blue_a", "lost_singlecrystal_blue_b", "rocas_salpicadura", "alga_cueva",
+			"lost_glowingplant_a", "lost_glowingplant_b", "lost_glowingplant_c", "lost_wallgrassclump_c", "lost_hex_f", "roca_cristal", "pn_islands_boulder_8"],
+		"borde_bajo": ["lost_smallcrystals", "lost_singlecrystal_blue_d", "lost_hex_f", "rocas_pequenas"],
+		"centro": ["lost_hex_e", "lost_hex_c", "roca_cristal"],
+		"suelo": ["lost_smallcrystals", "esquirla_cristal", "lost_singlecrystal_blue_c", "piedra_est_1"],
+		"p_borde": 0.45, "p_centro": 0.12, "p_suelo": 0.14, "grupos": ["brillantes", "matas"], "p_grupo": 0.30},
+	"setas": {
+		"borde": ["setas_azules", "setas_rojas", "setas_marrones", "lost_largemushrooms_a", "lost_largemushrooms_c", "lost_middlemushrooms_a",
+			"lost_middlemushrooms_b", "pn_fantasyforest_tinderfungus_1", "pn_fantasyforest_tinderfungus_2", "pn_fantasyforest_mushroomsstack_1",
+			"pn_fantasyforest_mushroomsstack_3", "lost_smallmushrooms_a", "pn_fantasyforest_ivyheart01", "pn_fantasyforest_ivyheart05", "musgo_colgante",
+			"lost_glowingplant_b"],
+		"borde_bajo": ["lost_groundmushrooms_a", "lost_groundmushrooms_b", "lost_smallmushrooms_a", "lost_smallmushrooms_c", "pn_fantasyforest_smallmushroom_1",
+			"lost_spiral_plant"],
+		"centro": ["lost_largemushrooms_b", "lost_largemushrooms_a", "setas_rojas", "pn_fantasyforest_mossyrock_3"],
+		"suelo": ["lost_groundmushrooms_b", "lost_smallmushrooms_c", "pn_fantasyforest_grassmoss", "lost_violetflowercluster", "lost_smallmushrooms_b"],
+		"p_borde": 0.55, "p_centro": 0.15, "p_suelo": 0.22, "grupos": ["setas", "setas_azules", "brillantes"], "p_grupo": 0.40},
+	"santuario": {
+		"borde": ["lost_totemrock_a", "lost_totemrock_b", "lost_totemrock_c", "lost_stonearray_c", "lost_totemstone_b", "shd_animalskull_02",
+			"lost_wallgrassclump_b", "pn_fantasyforest_ivyheart01", "lost_calca_symbol_a*2", "lost_calca_symbol_b*2", "lost_calca_symbol_c*2", "lost_calca_symbol_d*2"],
+		"borde_bajo": ["shd_animalskull_01", "piedras", "lost_groundcover_b"],
+		"centro": ["lost_totemrock_b", "lost_stonecolumn_a"],
+		"suelo": ["piedra_est_0", "shd_forestrock_scatter_01", "lost_groundcover_b"],
+		"p_borde": 0.5, "p_centro": 0.10, "p_suelo": 0.10, "grupos": ["matas"], "p_grupo": 0.15},
+	"este": {
+		"borde": ["lost_root_c", "lost_root_d", "lost_smallroot_a", "lost_smallroot_d", "raices_musgo", "roca_musgosa", "pn_fantasyforest_mossyrock_2",
+			"lost_stonearray_c", "lost_crystal_red_a", "lost_crystal_red_c", "lost_singlecrystal_red_a", "shd_forestrock_03", "estalagmitas_a"],
+		"borde_bajo": ["piedras", "lost_singlecrystal_red_b", "pn_fantasyforest_smallroot1", "shd_forestrock_scatter_01"],
+		"centro": ["lost_stalagmite_b", "lost_stonearray_b", "pn_fantasyforest_mossyrock_4", "roca_est_0"],
+		"suelo": ["piedra_est_1", "lost_groundcover_a", "lost_singlecrystal_red_b"],
+		"p_borde": 0.45, "p_centro": 0.10, "p_suelo": 0.14, "grupos": ["raices", "matas", "setas"], "p_grupo": 0.30},
+	"cristales": {
+		"borde": ["lost_hex_c", "lost_hex_d", "lost_crystal_blue_b", "lost_crystal_red_a", "lost_singlecrystal_blue_a", "lost_singlecrystal_red_a", "lost_hex_b"],
+		"borde_bajo": ["lost_hex_f", "lost_smallcrystals"],
+		"centro": ["lost_hex_e", "lost_hex_a"],
+		"suelo": ["lost_smallcrystals", "esquirla_cristal", "lost_singlecrystal_blue_d"],
+		"p_borde": 0.5, "p_centro": 0.12, "p_suelo": 0.15, "grupos": ["brillantes"], "p_grupo": 0.20},
+	"boca": {
+		"borde": ["lost_fern_a", "shd_fern_01", "pn_fantasyforest_largefern1", "pn_fantasyforest_largefern3", "helechos_cueva", "lost_wallgrassclump_a",
+			"lost_bush", "shd_stump_old_02", "lost_smallroot_b", "pn_fantasyforest_ivyheart05", "tronco_musgoso", "roca_musgosa"],
+		"borde_bajo": ["shd_mossy_grass_01", "lost_clover_cluster", "pn_fantasyforest_deadleaves1", "lost_roundleaf_cluster", "shd_branches_01"],
+		"centro": ["pn_fantasyforest_mossyrock_2"],
+		"suelo": ["shd_mossy_grass_01", "pn_fantasyforest_deadleaves1", "lost_clover_cluster", "pn_fantasyforest_grassmoss", "lost_flowers_a"],
+		"p_borde": 0.6, "p_centro": 0.1, "p_suelo": 0.3, "grupos": ["helechos", "matas", "helechos"], "p_grupo": 0.45},
+}
+## Familias de plantas para los GRUPOS (cada grupo usa una sola).
+const CUEVA_GRUPOS: Dictionary = {
+	"helechos": ["lost_fern_a", "helechos_cueva", "shd_fern_01", "pn_fantasyforest_largefern1", "pn_fantasyforest_largefern3"],
+	"setas": ["lost_largemushrooms_a", "lost_largemushrooms_c", "lost_middlemushrooms_a", "lost_middlemushrooms_b", "lost_smallmushrooms_a",
+		"lost_smallmushrooms_b", "lost_smallmushrooms_c", "lost_groundmushrooms_a", "setas_marrones", "pn_fantasyforest_mushroomsstack_1"],
+	"setas_azules": ["setas_azules", "lost_smallmushrooms_a", "lost_smallmushrooms_b", "lost_groundmushrooms_b", "pn_fantasyforest_tinderfungus_1"],
+	"matas": ["lost_wallgrassclump_a", "lost_wallgrassclump_b", "lost_wallgrassclump_c", "lost_roundleaf_cluster", "lost_clover_cluster",
+		"shd_mossy_grass_01", "pn_fantasyforest_grassmoss"],
+	"brillantes": ["lost_glowingplant_a", "lost_glowingplant_b", "lost_glowingplant_c", "lost_spiral_plant", "lost_violetflowercluster"],
+	"raices": ["lost_smallroot_a", "lost_smallroot_b", "lost_smallroot_c", "lost_smallroot_e", "raices_musgo", "pn_fantasyforest_smallroot1"],
+}
+
+var cueva_cuenta: Dictionary = {}          ## tema → casillas, y piezas por id, del último `_vestir_cueva` (para las pruebas y el informe)
+
+
+func _aspecto_cueva() -> bool:
+	return bool(p.get("aspecto_piloto", false)) and String(p.get("estilo", "")) == "cueva"
+
+
+## El tema de una sala (ver la cabecera de esta sección).
+func _tema_cueva(s: Dictionary) -> String:
+	var nodo_id: String = String(s.get("nodo", ""))
+	if nodo_id != "" and not _rec.is_empty():
+		for nd in _rec.get("nodos", []):
+			if String(nd["id"]) == nodo_id:
+				var forzado: String = String(nd.get("tema", "")).strip_edges()
+				if CUEVA_TEMAS.has(forzado):
+					return forzado
+				break
+	var rol: String = String(s.get("rol", ""))
+	if rol == "inicio" or rol == "salida":
+		return "boca"
+	if rol == "tesoro":
+		return "setas"
+	var cat: String = String(s.get("catalogo", "")).to_lower()
+	if rol == "puzle" or cat != "":
+		if cat.contains("cristal") or cat.contains("receptor"):
+			return "cristales"
+		if cat.contains("vagoneta") or cat.contains("mina") or cat.contains("barril"):
+			return "mina"
+		return "santuario"
+	if rol == "combate" or rol == "campamento" or rol == "jefe":
+		return "mina"
+	return "mina" if (s["rect"] as Rect2i).get_area() >= CUEVA_MINA_AREA else "galeria"
+
+
+func _cv_elegir(lista: Array, dado: RandomNumberGenerator) -> String:
+	var total: float = 0.0
+	for e in lista:
+		total += float(String(e).get_slice("*", 1)) if String(e).contains("*") else 1.0
+	var r: float = dado.randf() * total
+	for e in lista:
+		r -= float(String(e).get_slice("*", 1)) if String(e).contains("*") else 1.0
+		if r <= 0.0:
+			return String(e).get_slice("*", 0)
+	return String(lista[lista.size() - 1]).get_slice("*", 0)
+
+
+func _vestir_cueva() -> void:
+	cueva_cuenta = {}
+	if not _aspecto_cueva():
+		return
+	var semilla: int = int(p.get("semilla", 0))
+	# --- 1 · El tema de cada sala, en su línea `; zona` (o en una zona nueva sin rótulo) ---
+	var vivas: Array = _vivas().filter(func(s: Dictionary) -> bool: return not bool(s.get("pasillo", false)))
+	var existentes: Dictionary = {}                   # «x0,y0..x1,y1» → índice de su línea `; zona … nombre=`
+	for i in range(lineas.size()):
+		var lz: String = lineas[i]
+		if lz.begins_with("; zona ") and lz.contains(" nombre="):
+			existentes[lz.split(" ", false)[2]] = i
+	var nuevas: PackedStringArray = PackedStringArray()
+	var tema_de: Dictionary = {}                      # casilla → tema (la última declarada manda, como en Zonas3D)
+	for s in vivas:
+		var r: Rect2i = s["rect"]
+		var tema: String = _tema_cueva(s)
+		var clave: String = "%d,%d..%d,%d" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1]
+		if existentes.has(clave):
+			var k: int = int(existentes[clave])
+			if not String(lineas[k]).contains(" tema="):
+				lineas[k] = String(lineas[k]) + " tema=" + tema
+		else:
+			nuevas.append("; zona %s %s mezcla=0.5 nombre=sala_%d tema=%s" % [clave, String(p["luz"]), int(s["id"]), tema])
+		for y in range(r.position.y, r.end.y):
+			for x in range(r.position.x, r.end.x):
+				tema_de[Vector2i(x, y)] = tema
+	lineas.append_array(nuevas)
+	# --- 2 · El vestido ---
+	var rej: Array = []                               # filas del plano
+	var hueco: Dictionary = {}
+	for c in precipicio:
+		hueco[c] = true
+	for y in range(h):
+		var fila: String = ""
+		for x in range(w):
+			fila += " " if hueco.has(Vector2i(x, y)) else String(letras.get(Vector2i(x, y), LETRA[g[y * w + x]]))
+		rej.append(fila)
+	var L: Callable = func(x: int, y: int) -> String: return String(rej[y])[x] if x >= 0 and y >= 0 and x < w and y < h else "#"
+	var suelo: Callable = func(x: int, y: int) -> bool: return ".gTSWAGR".contains(L.call(x, y))
+	var libre: Callable = func(x: int, y: int) -> bool: return ".g".contains(L.call(x, y))
+	var ocup0: Dictionary = {}                        # casillas de piezas y letras
+	var braseros: Array = []
+	for o in objetos:
+		ocup0[o["c"]] = true
+	for l in lineas:
+		var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
+		if t.size() >= 5 and t[0] == "pieza" and t[2] != "zona_recolectables" and t[3].is_valid_int() and t[4].is_valid_int():
+			var cp := Vector2i(t[3].to_int(), t[4].to_int())
+			ocup0[cp] = true
+			if t[2] == "brasero":
+				braseros.append(cp)
+			for kk in range(5, t.size()):
+				if String(t[kk]).begins_with("celdas="):
+					for par in String(t[kk]).substr(7).split(" ", false)[0].split(";", false):
+						var xy: PackedStringArray = String(par).split(",", false)
+						if xy.size() == 2 and xy[0].is_valid_int() and xy[1].is_valid_int():
+							ocup0[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
+		elif t.size() >= 4 and (t[0] == "atrezo" or t[0] == "ss") and t[2].is_valid_int() and t[3].is_valid_int():
+			ocup0[Vector2i(t[2].to_int(), t[3].to_int())] = true
+		elif t.size() >= 4 and t[0] == "antorcha" and t[2].is_valid_int() and t[3].is_valid_int():
+			ocup0[Vector2i(t[2].to_int(), t[3].to_int())] = true
+	var fuegos: Array = []
+	for y in range(h):
+		for x in range(w):
+			var ch: String = L.call(x, y)
+			if ch == "T" or ch == "S":
+				ocup0[Vector2i(x, y)] = true
+				if ch == "T":
+					fuegos.append(Vector2i(x, y))
+			elif bool(suelo.call(x, y)) and ((not bool(suelo.call(x - 1, y)) and not bool(suelo.call(x + 1, y))) or (not bool(suelo.call(x, y - 1)) and not bool(suelo.call(x, y + 1)))):
+				ocup0[Vector2i(x, y)] = true                                  # pasillo de una casilla: no se viste
+	fuegos.append_array(braseros)
+	var ocupadas: Dictionary = {}
+	for c in ocup0:
+		for dy in range(-1, 2):
+			for dx in range(-1, 2):
+				ocupadas[(c as Vector2i) + Vector2i(dx, dy)] = true
+	var paletas: Dictionary = {}
+	for k in CUEVA_PALETAS:
+		var pal: Dictionary = (CUEVA_PALETAS[k] as Dictionary).duplicate()
+		pal["p_borde"] = minf(0.85, float(pal["p_borde"]) + 0.2)            # más densidad junto a las paredes
+		pal["p_suelo"] = float(pal["p_suelo"]) + 0.1
+		paletas[k] = pal
+	var dado := RandomNumberGenerator.new()
+	dado.seed = _h("vestido cueva %d" % semilla)
+	var out: Array = []
+	var cuenta: Dictionary = {}
+	var anch: Callable = func(x: int, y: int) -> int:
+		var n: int = 0
+		for j in range(-2, 3):
+			for i in range(-2, 3):
+				if bool(suelo.call(x + i, y + j)):
+					n += 1
+		return n
+	var poner: Callable = func(pid: String, x: int, y: int, giro: float, dx: float, dz: float, con_desp: bool) -> void:
+		if CUEVA_BLOQUEANTES.has(pid) and int(anch.call(x, y)) < 16:
+			return                                                           # con cuerpo grande: solo en sitios anchos
+		var extra: String = (" giro=%.2f dx=%.2f dz=%.2f" % [giro, dx, dz]) if con_desp else (" giro=%.2f" % giro)
+		out.append("; atrezo %s %d %d%s" % [pid, x, y, extra])
+		cuenta[pid] = int(cuenta.get(pid, 0)) + 1
+	var tabique: Callable = func(x: int, y: int) -> bool:
+		return (bool(suelo.call(x + 1, y)) and bool(suelo.call(x - 1, y))) or (bool(suelo.call(x, y + 1)) and bool(suelo.call(x, y - 1)))
+	# Antorchas: primero de pared (pared norte, este u oeste GRUESA: la sur queda de espaldas a la cámara y los tabiques son finos), luego de pie donde aún falte luz.
+	out.append("; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)")
+	var celdas: Array = []
+	for y in range(h):
+		for x in range(w):
+			if bool(libre.call(x, y)) and not ocupadas.has(Vector2i(x, y)):
+				celdas.append(Vector2i(x, y))
+	_barajar_con(celdas, dado)
+	var n_ant: Dictionary = {"pared": 0, "pie": 0}
+	for pasada in ["pared", "pie"]:
+		for c in celdas:
+			var x: int = c.x
+			var y: int = c.y
+			if ocupadas.has(c):
+				continue
+			var cerca: bool = false
+			for f in fuegos:
+				if float((x - f.x) * (x - f.x) + (y - f.y) * (y - f.y)) < CUEVA_SEP_ANTORCHA * CUEVA_SEP_ANTORCHA:
+					cerca = true
+					break
+			if cerca:
+				continue
+			if pasada == "pared":
+				var elegida: Array = []
+				for d in CUEVA_DIRS:
+					if int(d[1]) != 1 and L.call(x + int(d[0]), y + int(d[1])) == "#" and not bool(tabique.call(x + int(d[0]), y + int(d[1]))):
+						elegida = d
+						break
+				if elegida.is_empty():
+					continue
+				out.append("; antorcha pared %d %d giro=%.0f dx=%.2f dz=%.2f" % [x, y, float(elegida[2]), float(elegida[0]) * CUEVA_ANTORCHA_DESP * CUEVA_U, float(elegida[1]) * CUEVA_ANTORCHA_DESP * CUEVA_U])
+			else:
+				var llenas: int = 0
+				for j in range(-1, 2):
+					for i in range(-1, 2):
+						if bool(suelo.call(x + i, y + j)):
+							llenas += 1
+				if llenas < 9:
+					continue
+				out.append("; antorcha pie %d %d giro=%.0f" % [x, y, dado.randf_range(0.0, 360.0)])
+			fuegos.append(c)
+			n_ant[pasada] = int(n_ant[pasada]) + 1
+			for j in range(-1, 2):
+				for i in range(-1, 2):
+					ocupadas[Vector2i(x + i, y + j)] = true
+	out.append("; -- relleno por reglas (grupos de plantas, borde, centro, suelo)")
+	for y in range(h):
+		for x in range(w):
+			var c2 := Vector2i(x, y)
+			if not bool(libre.call(x, y)) or ocupadas.has(c2):
+				continue
+			var tema2: String = String(tema_de.get(c2, "galeria"))
+			var pal2: Dictionary = paletas[tema2]
+			var paredes: Array = []
+			for d in CUEVA_DIRS:
+				if not bool(suelo.call(x + int(d[0]), y + int(d[1]))) and L.call(x + int(d[0]), y + int(d[1])) == "#":
+					paredes.append(d)
+			var anchura: int = int(anch.call(x, y))
+			# Grupo de plantas de una misma familia, pegado a la pared: 3-6 piezas repartidas por la casilla y las vecinas de suelo.
+			if not paredes.is_empty() and dado.randf() < float(pal2["p_grupo"]):
+				var fam: Array = CUEVA_GRUPOS[(pal2["grupos"] as Array)[dado.randi() % (pal2["grupos"] as Array).size()]]
+				var dp: Array = paredes[0]
+				for _k in range(dado.randi_range(3, 6)):
+					var ox: float = dado.randf_range(-1.3, 1.3) + float(dp[0]) * CUEVA_BORDE_ARRIMO * CUEVA_U
+					var oz: float = dado.randf_range(-1.3, 1.3) + float(dp[1]) * CUEVA_BORDE_ARRIMO * CUEVA_U
+					var cx: int = x + int(round(ox / CUEVA_U))
+					var cy: int = y + int(round(oz / CUEVA_U))
+					if not bool(suelo.call(cx, cy)) and not (cx == x + int(dp[0]) and cy == y + int(dp[1])):
+						continue
+					poner.call(String(fam[dado.randi() % fam.size()]), x, y, dado.randf_range(0.0, 360.0), ox, oz, true)
+				ocupadas[c2] = true
+				continue
+			if not paredes.is_empty() and dado.randf() < float(pal2["p_borde"]):
+				var dq: Array = paredes[0]
+				var lista: Array = pal2["borde_bajo"] if int(dq[1]) == 1 else pal2["borde"]     # contra la pared sur, solo cosas bajas (no tapan a la jugadora)
+				var hondo: float = CUEVA_BORDE_ARRIMO + (0.35 if bool(tabique.call(x + int(dq[0]), y + int(dq[1]))) else 0.0)
+				var pid: String = _cv_elegir(lista, dado)
+				poner.call(pid, x, y, float(dq[2]) + dado.randf_range(-25.0, 25.0), float(dq[0]) * hondo * CUEVA_U + dado.randf_range(-0.3, 0.3), float(dq[1]) * hondo * CUEVA_U + dado.randf_range(-0.3, 0.3), true)
+				continue
+			# Grupo de plantas en suelo abierto (más densidad sin tapar el paso: son plantas bajas, sin cuerpo).
+			if paredes.is_empty() and anchura >= 18 and dado.randf() < float(pal2["p_grupo"]) * CUEVA_GRUPO_ABIERTO:
+				var fam2: Array = CUEVA_GRUPOS[(pal2["grupos"] as Array)[dado.randi() % (pal2["grupos"] as Array).size()]]
+				for _k2 in range(dado.randi_range(3, 5)):
+					poner.call(String(fam2[dado.randi() % fam2.size()]), x, y, dado.randf_range(0.0, 360.0), dado.randf_range(-1.0, 1.0), dado.randf_range(-1.0, 1.0), true)
+				ocupadas[c2] = true
+				continue
+			if paredes.is_empty() and anchura >= 23 and dado.randf() < float(pal2["p_centro"]):
+				poner.call(_cv_elegir(pal2["centro"], dado), x, y, dado.randf_range(0.0, 360.0), 0.0, 0.0, false)
+				for j in range(-1, 2):
+					for i in range(-1, 2):
+						ocupadas[Vector2i(x + i, y + j)] = true
+				continue
+			if dado.randf() < float(pal2["p_suelo"]):
+				poner.call(_cv_elegir(pal2["suelo"], dado), x, y, dado.randf_range(0.0, 360.0), dado.randf_range(-0.7, 0.7), dado.randf_range(-0.7, 0.7), true)
+	var piezas: int = 0
+	for k in cuenta:
+		piezas += int(cuenta[k])
+	var porte: PackedStringArray = PackedStringArray()
+	porte.append("; --- vestido de cueva (aspecto piloto, 11/12): %d piezas de atrezo, %d antorchas de pared y %d de pie. Port de tools/vestido_cueva_terra_fina.py" % [piezas, int(n_ant["pared"]), int(n_ant["pie"])])
+	porte.append("; techo -12 -12 %d %d alto=9 bruma=0.08 polvo=d8c8a8" % [w + 11, h + 11])
+	lineas.append_array(porte)
+	lineas.append_array(PackedStringArray(out))
+	var claves: Array = cuenta.keys()
+	claves.sort()
+	var resumen: Array = []
+	for k in claves:
+		resumen.append("%s %d" % [k, int(cuenta[k])])
+	lineas.append("; -- recuento: " + ", ".join(PackedStringArray(resumen)))
+	var por_tema: Dictionary = {}
+	for c in tema_de:
+		if bool(suelo.call(c.x, c.y)):
+			por_tema[tema_de[c]] = int(por_tema.get(tema_de[c], 0)) + 1
+	cueva_cuenta = {"piezas": piezas, "distintas": cuenta.size(), "antorchas_pared": int(n_ant["pared"]), "antorchas_pie": int(n_ant["pie"]), "por_id": cuenta, "casillas_por_tema": por_tema}
 
 
 ## El tema de una sala según su papel y su tamaño (estable por sala: no gasta el dado).
@@ -7052,7 +7417,7 @@ static func analizar_receta(receta: Variant) -> Dictionary:
 			"salida":
 				if String(d.get("a", "")).strip_edges() == "":
 					err.append("La salida «%s» no dice a dónde lleva (`a`: «Nivel:entrada»)." % id)
-		nodos.append({"id": id, "tipo": tipo, "i": i, "plantilla": pl, "filtro": filtro, "tam": tam, "titulo": String(d.get("titulo", "")),
+		nodos.append({"id": id, "tipo": tipo, "i": i, "plantilla": pl, "filtro": filtro, "tam": tam, "titulo": String(d.get("titulo", "")), "tema": String(d.get("tema", "")),
 			"a": String(d.get("a", "")).strip_edges(), "llegada": String(d.get("llegada", "")).strip_edges()})
 	res["nodos"] = nodos
 	res["indice"] = indice

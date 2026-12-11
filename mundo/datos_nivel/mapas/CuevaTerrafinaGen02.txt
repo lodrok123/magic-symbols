@@ -1,0 +1,292 @@
+################################################################
+################################################################
+##########################################################....##
+##########################################################....##
+######################.............#######################....##
+######################.###########.##############T.......#....##
+######################.###.###.###.##############........g....##
+######################.###.###.###.##############........#....##
+######################.###.###.###.##############........#....##
+######################.###.###.###.##############........#...T##
+######################.###.###.###.###.........##........#######
+######################.............###.#######.###g#############
+######################.............###.#.....#.#T......#########
+#############################g########.#.....#.#.......#########
+#############################.########.#.....#.#.......#########
+#############################.########.###.###.g.......#########
+################.......######.########.###.###.#################
+################.T...T.######g########.........#################
+#######.......##.......#####.....#####g#########################
+#######.#####.##...T...#####.T.T.g.....#########################
+#######.##.##.##.......#####.....#.....#########################
+#######.##.##.#####g########.....###############################
+#######.##.##.###.........##g###################################
+#######.##.##.###.T.T.T.T.#.....################################
+#######.##.##.###.........g.....################################
+#######.......###.........######################################
+#############g#########g########################################
+############............########################################
+############............########################################
+############............########################################
+###.......##............########################################
+###.#####.##............########################################
+###.##.##.##............########################################
+###.##.##.##............########################################
+###.#...#.##............########################################
+###.#...#.##...........T########################################
+###.#...#.###g##################################################
+###.#...#.###.##################################################
+###.##.##.###.##################################################
+###.##.##.###.##################################################
+###.......###.##################################################
+#######g#####g##################################################
+#######.......##################################################
+#######.#####.##################################################
+#######.##.##.##################################################
+#######.##.##.##################################################
+#######.##.##.##################################################
+#######.##.##.##################################################
+#######.##.##.##################################################
+#######.......##################################################
+############g###################################################
+##........#...##################################################
+##........g...##################################################
+##........######################################################
+##........######################################################
+##...S....######################################################
+##........######################################################
+##.......T######################################################
+################################################################
+################################################################
+; ======================================================================================================================
+;  GENERADO por herramientas/generador_mapas. 2026-12-11. Nivel «CuevaTerrafinaGen02», 64 × 60, algoritmo «recorrido», semilla 8.
+;  18 salas, 17 puertas, 0 enemigos, 1 cofres, 5 jarrones. Escena: escenas/PruebaCuevaTerrafinaGen02.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
+;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
+; ======================================================================================================================
+; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
+; generador {"acabado":true,"agua":8,"algoritmo":"recorrido","alto":0,"ancho":0,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":55,"arqueros":0,"aspecto_piloto":true,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":2,"braseros":1.0,"bucles":30,"bucles_claros":30,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":6,"decorado":true,"densidad_salas":1.0,"enemigos":0.0,"estilo":"cueva","forma":"rectangulo","hierba_alta":15,"jarrones":1.0,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"","llave":true,"luz":"cueva","metodo":"fractal","n_salas":9,"nombre":"CuevaTerrafinaGen02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"piezas_mano":{"cats6_premio":{"claves":{"da":"fragmento_savia:1+oro:40","modelo":"epico"}},"cats8_cofre":{"claves":{"da":"hoja_grimorio:1","modelo":"legendario"}}},"puertas":50,"puzles":0,"receta":{"nodos":[{"a":"MonteSumicio:desde_fraga","id":"boca","tipo":"inicio","titulo":"Boca de la cueva"},{"id":"pas1","tipo":"pasillo"},{"id":"p1","plantilla":"vagoneta_pista","tipo":"puzle","titulo":"La vía de la vagoneta"},{"id":"r1","plantilla":"vagoneta_boton","tipo":"puzle","titulo":"La vagoneta contra el muro"},{"id":"galeria","tam":[12,9],"tipo":"libre","titulo":"Galería de los gatopedros"},{"id":"p2","plantilla":"rele_braseros","tipo":"puzle","titulo":"El relé de braseros"},{"id":"r2","plantilla":"braseros_premio","tipo":"puzle","titulo":"Tres braseros y la savia"},{"id":"pas2","tipo":"pasillo"},{"id":"r3","plantilla":"barril_muro","tipo":"puzle","titulo":"El muro que suena hueco"},{"id":"p3","plantilla":"braseros_puerta","tipo":"puzle","titulo":"Dos braseros que abren"},{"id":"r4","plantilla":"pista_dos_piedras","tipo":"puzle","titulo":"La pista de las dos piedras"},{"id":"pas3","tipo":"pasillo"},{"id":"p4","plantilla":"cristal_receptor","tipo":"puzle","titulo":"El cristal dormido"},{"id":"linea","tipo":"tesoro","titulo":"El cofre de la línea"},{"id":"fin","tam":[8,6],"tipo":"libre","titulo":"Sala de la salida"},{"a":"Bosque_01:inicio","id":"salida","llegada":"llegada_m1","tipo":"salida","titulo":"Salida al bosque"}],"uniones":[{"a":"pas1","de":"boca"},{"a":"p1","de":"pas1"},{"a":"r1","de":"p1"},{"a":"galeria","abre":"p1","cierre":"barrera","de":"p1"},{"a":"p2","de":"galeria"},{"a":"r3","de":"galeria"},{"a":"r2","de":"p2"},{"a":"pas2","abre":"p2","cierre":"barrera","de":"p2"},{"a":"p3","de":"pas2"},{"a":"r4","de":"p3"},{"a":"pas3","abre":"p3","cierre":"barrera","de":"p3"},{"a":"p4","de":"pas3"},{"a":"linea","abre":"p4","cierre":"barrera","de":"p4"},{"a":"fin","de":"linea"},{"a":"salida","de":"fin"}]},"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"fuego,flecha","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":40,"salida_a":"","semilla":8,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":true,"suavizados":2,"tamano_auto":true,"tamano_claro":5,"tamano_sala":10.0,"terreno":true,"tesoro":true,"titulo_nivel":"Cueva de Terra Fina (generada 2)","titulos_claros":"","v":2}
+;
+; zona 1,1..62,58 cueva mezcla=0.8 rotulo=Cueva_de_Terra_Fina_(generada_2)
+;
+; camara 2,51..9,57
+; camara 11,51..13,52
+; camara 7,42..13,49
+; camara 3,30..9,40
+; camara 12,27..23,35
+; camara 17,22..25,25
+; camara 16,16..22,20
+; camara 27,23..31,24
+; camara 7,18..13,25
+; camara 28,18..32,21
+; camara 22,4..34,12
+; camara 34,19..38,20
+; camara 38,10..46,17
+; camara 48,12..54,15
+; camara 49,5..56,10
+; camara 58,2..61,9
+; camara 13,37..13,40
+; camara 29,14..29,16
+;
+; pieza inicio entrada 5 55
+; pieza a_salida_1 salida 5 57 a=MonteSumicio:desde_fraga
+; pieza cats2_vag vagoneta 10 46 rieles=10,44..10,46
+; pieza cats2_placa pulsador 10 44 modo=presencia peso=3 modelo=cueva
+; pieza cats3_cofre cofre 6 32 abierto=cuevaterrafinagen02.cats3.cofre da=oro:30+pocion:1
+; pieza cats3_muro muro 6 33 golpes=6
+; pieza cats3_vag vagoneta 6 36 rieles=6,34..6,36 sentido=n
+; pieza cats3_boton pulsador 7 34 modo=magia rearme=1
+; puzle cats3_lanza cuando=cats3_boton.pulsado hace=cats3_vag.rodar
+; pieza cats5_a brasero 24 23 rele=cats5_b modelo=cueva
+; pieza cats5_b brasero 22 23 rele=cats5_c modelo=cueva
+; pieza cats5_c brasero 20 23 rele=cats5_d modelo=cueva
+; pieza cats5_d brasero 18 23 dura=6 modelo=cueva
+; pieza cats5_luces contador 21 24 de=24,23+18,23 modelo=totem
+; pieza cats6_luces contador 19 17 de=17,17+21,17+19,19 modelo=totem
+; pieza cats6_premio cofre 19 18 aparece_si=flag.cuevaterrafinagen02.cats6.hecho abierto=cuevaterrafinagen02.cats6.cofre da=fragmento_savia:1+oro:40 modelo=epico
+; puzle cats6_listo cuando=cats6_luces.todos hace=flag.poner(cuevaterrafinagen02.cats6.hecho)
+; pieza cats8_cofre cofre 10 20 abierto=cuevaterrafinagen02.cats8.cofre da=hoja_grimorio:1 modelo=legendario
+; pieza cats8_muro muro 10 21 golpes=2
+; pieza cats8_barril barril 10 22
+; pieza cats9_luces contador 30 20 de=29,19+31,19 modelo=totem
+; pieza cats9_luz_a brasero 29 19 luz=2.4 modelo=cueva
+; pieza cats9_luz_b brasero 31 19 luz=2.4 modelo=cueva
+; pieza cats10_pa pulsador 30 6 modo=presencia peso=3 modelo=cueva
+; pieza cats10_pb pulsador 26 6 modo=presencia peso=3 modelo=cueva
+; pieza cats10_ba bloque 30 8 material=piedra
+; pieza cats10_bb bloque 26 8 material=piedra
+; pieza cats10_verja puerta 26 10 modelo=reja
+; puzle cats10_abre cuando=cats10_pa.pulsado hace=cats10_verja.abrir
+; pieza cats10_cofre cofre 28 11 modelo=epico aparece_si=cats10_pa.activo+cats10_pb.activo abierto=cuevaterrafinagen02.cats10.cofre da=tabla:cofre_pequeno
+; pieza cats12_cristal cristal 44 12 cada=0
+; pieza cats12_veta veta 43 12 celdas=41,12..43,12
+; pieza cats12_receptor receptor 40 12 elemento=fuego flag=cuevaterrafinagen02.cats12.fuego
+; pieza a_salida_2 salida 59 9 a=Bosque_01:inicio
+; pieza llegada_m1 entrada 59 7
+; pieza puerta_1 puerta 13 36
+; pieza puerta_2 puerta 26 24
+; pieza puerta_3 puerta 33 19
+; pieza puerta_4 puerta 47 15
+; pieza tesoro cofre 51 13 abierto=cuevaterrafinagen02.tesoro.cofre da=oro:60+pocion:1
+; pieza brasero_s0_1 brasero 9 57 luz=2.4 modelo=cueva
+; pieza jarron_s0_1 jarron 7 51 botin=oro
+; pieza brasero_s4_1 brasero 23 35 luz=2.4 modelo=cueva
+; pieza jarron_s4_1 jarron 15 27 botin=oro
+; pieza brasero_s13_1 brasero 48 12 luz=2.4 modelo=cueva
+; pieza jarron_s13_1 jarron 53 12 botin=oro
+; pieza brasero_s14_1 brasero 49 5 luz=2.4 modelo=cueva
+; pieza jarron_s14_1 jarron 50 5 botin=pocion
+; pieza brasero_s15_1 brasero 61 9 luz=2.4 modelo=cueva
+; pieza jarron_s15_1 jarron 59 2 botin=pocion
+; puzle resuelve_puerta_1 cuando=cats2_placa.pulsado hace=flag.poner(cuevaterrafinagen02.puerta_1.abierta)
+; puzle abre_puerta_1 cuando=flag.cuevaterrafinagen02.puerta_1.abierta hace=puerta_1.abrir
+; puzle resuelve_puerta_2 cuando=cats5_luces.todos hace=flag.poner(cuevaterrafinagen02.puerta_2.abierta)
+; puzle abre_puerta_2 cuando=flag.cuevaterrafinagen02.puerta_2.abierta hace=puerta_2.abrir
+; puzle resuelve_puerta_3 cuando=cats9_luces.todos hace=flag.poner(cuevaterrafinagen02.puerta_3.abierta)
+; puzle abre_puerta_3 cuando=flag.cuevaterrafinagen02.puerta_3.abierta hace=puerta_3.abrir
+; puzle resuelve_puerta_4 cuando=cats12_receptor.activado hace=flag.poner(cuevaterrafinagen02.puerta_4.abierta)
+; puzle abre_puerta_4 cuando=flag.cuevaterrafinagen02.puerta_4.abierta hace=puerta_4.abrir
+; zona 2,51..9,57 cueva mezcla=0.5 nombre=claro_0 rotulo=La_entrada tema=boca
+; zona 7,42..13,49 cueva mezcla=0.5 nombre=pz_vagoneta_pista rotulo=Vagoneta_a_la_placa_a_mano tema=mina
+; zona 3,30..9,40 cueva mezcla=0.5 nombre=pz_vagoneta_boton rotulo=Vagoneta_lanzada_contra_el_muro_mecanismo tema=mina
+; zona 17,22..25,25 cueva mezcla=0.5 nombre=pz_rele_braseros rotulo=Relé_de_braseros tema=santuario
+; zona 16,16..22,20 cueva mezcla=0.5 nombre=pz_braseros_premio rotulo=Tres_braseros_y_un_cofre tema=santuario
+; zona 7,18..13,25 cueva mezcla=0.5 nombre=pz_barril_muro rotulo=Voladura_barril_contra_el_muro tema=mina
+; zona 28,18..32,21 cueva mezcla=0.5 nombre=pz_braseros_puerta rotulo=Dos_braseros_que_abren tema=santuario
+; zona 22,4..34,12 cueva mezcla=0.5 nombre=pz_pista_dos_piedras rotulo=La_pista_de_las_dos_piedras tema=santuario
+; zona 38,10..46,17 cueva mezcla=0.5 nombre=pz_cristal_receptor rotulo=Cristal_dormido_y_receptor_de_fuego tema=cristales
+; zona 48,12..54,15 cueva mezcla=0.5 nombre=claro_13 rotulo=El_claro_del_tesoro tema=setas
+; zona 58,2..61,9 cueva mezcla=0.5 nombre=claro_15 rotulo=El_paso_a_Bosque_01 tema=boca
+; zona 11,51..13,52 cueva mezcla=0.5 nombre=sala_1 tema=galeria
+; zona 12,27..23,35 cueva mezcla=0.5 nombre=sala_4 tema=mina
+; zona 27,23..31,24 cueva mezcla=0.5 nombre=sala_7 tema=galeria
+; zona 34,19..38,20 cueva mezcla=0.5 nombre=sala_11 tema=galeria
+; zona 49,5..56,10 cueva mezcla=0.5 nombre=sala_14 tema=galeria
+; --- vestido de cueva (aspecto piloto, 11/12): 114 piezas de atrezo, 10 antorchas de pared y 0 de pie. Port de tools/vestido_cueva_terra_fina.py
+; techo -12 -12 75 71 alto=9 bruma=0.08 polvo=d8c8a8
+; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)
+; antorcha pared 2 56 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 12 31 giro=90 dx=-0.97 dz=0.00
+; antorcha pared 32 11 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 54 15 giro=270 dx=0.97 dz=0.00
+; antorcha pared 38 20 giro=270 dx=0.97 dz=0.00
+; antorcha pared 13 52 giro=270 dx=0.97 dz=0.00
+; antorcha pared 61 2 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 24 11 giro=0 dx=0.00 dz=-0.97
+; antorcha pared 23 29 giro=270 dx=0.97 dz=0.00
+; antorcha pared 55 5 giro=0 dx=0.00 dz=-0.97
+; -- relleno por reglas (grupos de plantas, borde, centro, suelo)
+; atrezo pn_fantasyforest_ivyheart05 58 4 giro=102.70 dx=-0.61 dz=0.12
+; atrezo pn_fantasyforest_grassmoss 60 4 giro=7.56 dx=0.10 dz=0.67
+; atrezo pn_fantasyforest_tinderfungus_1 52 5 giro=-12.85 dx=-0.19 dz=-0.61
+; atrezo pn_fantasyforest_mossyrock_1 53 5 giro=1.21 dx=-0.01 dz=-0.63
+; atrezo lost_bush 61 5 giro=262.23 dx=0.16 dz=0.20
+; atrezo lost_bush 61 6 giro=263.29 dx=0.57 dz=0.28
+; atrezo piedra_est_0 51 7 giro=135.62 dx=0.20 dz=-0.16
+; atrezo lost_roundleaf_cluster 61 7 giro=24.10 dx=0.00 dz=-1.17
+; atrezo lost_roundleaf_cluster 61 7 giro=189.66 dx=1.33 dz=-0.84
+; atrezo lost_roundleaf_cluster 61 7 giro=55.60 dx=-0.58 dz=-0.55
+; atrezo lost_smallroot_c 49 8 giro=82.55 dx=-0.16 dz=0.09
+; atrezo helechos_cueva 51 8 giro=33.03 dx=0.00 dz=0.51
+; atrezo shd_fern_01 51 8 giro=335.11 dx=0.64 dz=0.29
+; atrezo lost_fern_a 51 8 giro=70.50 dx=0.35 dz=0.26
+; atrezo helechos_cueva 51 8 giro=82.45 dx=0.34 dz=0.53
+; atrezo lost_stalagmite_a 52 8 giro=4.54
+; atrezo shd_forestrock_scatter_01 55 8 giro=341.35 dx=0.38 dz=0.12
+; atrezo lost_smallroot_b 49 9 giro=44.57 dx=0.10 dz=1.15
+; atrezo lost_smallroot_a 49 9 giro=97.70 dx=-0.42 dz=0.23
+; atrezo pn_fantasyforest_smallroot1 49 9 giro=87.04 dx=-0.53 dz=-0.95
+; atrezo lost_smallgroundcover 54 9 giro=84.24 dx=0.15 dz=-0.63
+; atrezo lost_smallroot_e 56 9 giro=273.09 dx=1.08 dz=0.26
+; atrezo piedra_est_1 52 10 giro=285.57 dx=0.20 dz=0.03
+; atrezo piedras 53 10 giro=180.86 dx=0.03 dz=1.37
+; atrezo lost_fern_a 54 10 giro=307.97 dx=-0.24 dz=0.41
+; atrezo helechos_cueva 54 10 giro=13.80 dx=-0.23 dz=-0.84
+; atrezo pn_fantasyforest_largefern1 54 10 giro=231.36 dx=-0.57 dz=0.61
+; atrezo lost_fern_a 54 10 giro=269.52 dx=0.50 dz=0.56
+; atrezo pn_mountains_pebble1 55 10 giro=173.73 dx=0.15 dz=0.39
+; atrezo lost_calca_symbol_b 22 12 giro=113.07 dx=-0.37 dz=0.02
+; atrezo lost_groundcover_b 26 12 giro=167.12 dx=-0.27 dz=0.22
+; atrezo lost_groundcover_b 34 12 giro=161.01 dx=0.27 dz=0.36
+; atrezo lost_singlecrystal_red_a 40 14 giro=111.14 dx=-1.47 dz=-0.03
+; atrezo lost_smallcrystals 44 14 giro=177.81 dx=0.05 dz=0.54
+; atrezo lost_smallmushrooms_a 49 15 giro=156.98 dx=0.21 dz=0.50
+; atrezo lost_spiral_plant 50 15 giro=204.79 dx=-0.06 dz=0.64
+; atrezo lost_smallmushrooms_c 51 15 giro=195.88 dx=-0.09 dz=0.63
+; atrezo lost_smallmushrooms_c 52 15 giro=162.22 dx=0.19 dz=0.14
+; atrezo lost_stonearray_c 16 19 giro=96.63 dx=-0.24 dz=-0.20
+; atrezo pn_fantasyforest_grassmoss 22 19 giro=170.27 dx=-0.27 dz=-0.05
+; atrezo helechos_cueva 35 19 giro=314.96 dx=-0.47 dz=-1.48
+; atrezo pn_fantasyforest_largefern1 35 19 giro=174.29 dx=-0.84 dz=0.64
+; atrezo helechos_cueva 35 19 giro=189.33 dx=-1.14 dz=-0.30
+; atrezo pn_fantasyforest_largefern1 35 19 giro=321.08 dx=0.84 dz=-0.67
+; atrezo raices_musgo 36 19 giro=1.75 dx=-0.25 dz=-0.16
+; atrezo lost_calca_symbol_b 16 20 giro=75.38 dx=-0.45 dz=0.09
+; atrezo lost_groundcover_b 17 20 giro=175.61 dx=-0.05 dz=1.36
+; atrezo shd_animalskull_01 22 20 giro=168.25 dx=-0.27 dz=1.30
+; atrezo shd_forestrock_scatter_01 35 20 giro=158.38 dx=0.06 dz=0.30
+; atrezo shd_animalskull_01 32 21 giro=192.33 dx=-0.10 dz=0.53
+; atrezo pn_fantasyforest_tinderfungus_1 30 23 giro=-20.60 dx=0.18 dz=-1.11
+; atrezo pn_fantasyforest_mushroomsstack_1 31 23 giro=111.84 dx=0.50 dz=-1.62
+; atrezo pn_fantasyforest_mushroomsstack_1 31 23 giro=293.31 dx=-0.53 dz=-1.48
+; atrezo lost_groundmushrooms_a 31 23 giro=167.54 dx=-1.12 dz=0.29
+; atrezo lost_largemushrooms_c 31 23 giro=263.36 dx=-1.09 dz=0.44
+; atrezo lost_groundmushrooms_a 31 23 giro=20.89 dx=1.12 dz=-1.69
+; atrezo setas_marrones 31 23 giro=91.43 dx=-0.38 dz=-0.05
+; atrezo pn_fantasyforest_smallroot1 29 24 giro=183.75 dx=0.24 dz=0.62
+; atrezo lost_groundcover_a 30 24 giro=159.83 dx=0.30 dz=0.26
+; atrezo pn_fantasyforest_smallroot1 31 24 giro=175.50 dx=0.04 dz=0.64
+; atrezo lost_calca_symbol_b 17 25 giro=68.18 dx=-0.24 dz=-0.24
+; atrezo piedras 19 25 giro=156.91 dx=-0.25 dz=1.11
+; atrezo lost_box_a 17 27 giro=-9.23 dx=0.00 dz=-1.41
+; atrezo lost_rope_b 18 27 giro=6.80 dx=-0.59 dz=-0.46
+; atrezo lost_barrier 19 27 giro=18.82 dx=-0.04 dz=-1.11
+; atrezo lost_barrier 21 27 giro=9.69 dx=0.22 dz=-0.97
+; atrezo lost_dynamite_b 12 28 giro=113.21 dx=-0.16 dz=0.12
+; atrezo pn_mountains_pebble1 17 28 giro=184.50 dx=-0.64 dz=0.47
+; atrezo lost_dynamite_a 19 28 giro=177.88 dx=0.21 dz=-0.21
+; atrezo pn_mountains_pebble1 21 28 giro=68.13 dx=0.04 dz=0.04
+; atrezo lost_box_e 12 29 giro=95.57 dx=-0.69 dz=-0.01
+; atrezo lost_brokenrail_a 15 29 giro=28.49
+; atrezo lost_brokenrail_a 19 29 giro=38.81
+; atrezo lost_dynamite_a 21 30 giro=105.60 dx=-0.42 dz=-0.30
+; atrezo piedra_est_0 14 31 giro=38.59 dx=-0.44 dz=-0.57
+; atrezo lost_dynamite_a 17 31 giro=313.14 dx=0.20 dz=-0.42
+; atrezo pn_mountains_pebble1 19 31 giro=266.18 dx=-0.01 dz=0.45
+; atrezo pn_mountains_pebble1 21 31 giro=169.69 dx=-0.36 dz=-0.55
+; atrezo lost_dynamite_a 21 32 giro=104.08 dx=0.32 dz=0.40
+; atrezo lost_rope_b 13 33 giro=126.72 dx=0.14 dz=-0.48
+; atrezo lost_dynamite_a 16 33 giro=260.19 dx=-0.07 dz=-0.03
+; atrezo lost_trolley_c 20 33 giro=265.42
+; atrezo piedra_est_0 13 34 giro=198.14 dx=-0.01 dz=-0.33
+; atrezo piedra_est_0 14 34 giro=5.22 dx=0.31 dz=0.47
+; atrezo lost_brokenparts 15 34 giro=246.05 dx=0.58 dz=0.69
+; atrezo lost_roundleaf_cluster 16 34 giro=119.61 dx=0.91 dz=0.63
+; atrezo lost_roundleaf_cluster 16 34 giro=117.58 dx=-0.12 dz=-0.83
+; atrezo lost_clover_cluster 16 34 giro=308.47 dx=0.89 dz=0.22
+; atrezo lost_wallgrassclump_a 16 34 giro=261.40 dx=0.76 dz=0.17
+; atrezo lost_wallgrassclump_b 16 34 giro=71.58 dx=-0.64 dz=-0.96
+; atrezo lost_brokenparts 15 35 giro=174.82 dx=-0.25 dz=0.26
+; atrezo lost_woodenplank 16 35 giro=155.87 dx=-0.04 dz=0.46
+; atrezo lost_rope_a 17 35 giro=195.30 dx=0.19 dz=0.59
+; atrezo lost_dynamite_a 19 35 giro=174.93 dx=0.27 dz=0.36
+; atrezo lost_brokenparts 20 35 giro=179.61 dx=-0.03 dz=0.70
+; atrezo lost_rope_a 21 35 giro=201.36 dx=0.16 dz=0.71
+; atrezo lost_smallroot_b 2 51 giro=-13.79 dx=0.18 dz=-0.36
+; atrezo lost_fern_a 4 51 giro=-10.90 dx=0.24 dz=-0.37
+; atrezo lost_wallgrassclump_c 5 51 giro=346.93 dx=0.23 dz=-0.68
+; atrezo lost_clover_cluster 5 51 giro=144.48 dx=0.71 dz=0.77
+; atrezo lost_wallgrassclump_c 5 51 giro=333.08 dx=-0.73 dz=0.04
+; atrezo helechos_cueva 2 52 giro=70.41 dx=-0.36 dz=-0.09
+; atrezo pn_fantasyforest_largefern1 2 52 giro=174.11 dx=-1.53 dz=0.65
+; atrezo lost_fern_a 2 52 giro=338.01 dx=-1.33 dz=-0.18
+; atrezo shd_mossy_grass_01 3 53 giro=9.90 dx=-0.56 dz=0.30
+; atrezo lost_flowers_a 4 53 giro=67.84 dx=-0.36 dz=-0.00
+; atrezo lost_flowers_a 5 53 giro=193.66 dx=-0.56 dz=-0.35
+; atrezo shd_mossy_grass_01 6 53 giro=352.04 dx=0.39 dz=-0.09
+; atrezo pn_fantasyforest_deadleaves1 7 53 giro=58.28 dx=0.07 dz=-0.09
+; atrezo pn_fantasyforest_grassmoss 8 53 giro=81.54 dx=-0.69 dz=0.51
+; atrezo lost_clover_cluster 8 55 giro=33.24 dx=0.61 dz=-0.09
+; atrezo helechos_cueva 9 55 giro=29.81 dx=0.52 dz=1.13
+; atrezo helechos_cueva 9 55 giro=107.02 dx=0.21 dz=1.12
+; atrezo shd_mossy_grass_01 7 57 giro=193.10 dx=0.19 dz=0.42
+; -- recuento: helechos_cueva 8, lost_barrier 2, lost_box_a 1, lost_box_e 1, lost_brokenparts 3, lost_brokenrail_a 2, lost_bush 2, lost_calca_symbol_b 3, lost_clover_cluster 3, lost_dynamite_a 6, lost_dynamite_b 1, lost_fern_a 5, lost_flowers_a 2, lost_groundcover_a 1, lost_groundcover_b 3, lost_groundmushrooms_a 2, lost_largemushrooms_c 1, lost_rope_a 2, lost_rope_b 2, lost_roundleaf_cluster 5, lost_singlecrystal_red_a 1, lost_smallcrystals 1, lost_smallgroundcover 1, lost_smallmushrooms_a 1, lost_smallmushrooms_c 2, lost_smallroot_a 1, lost_smallroot_b 2, lost_smallroot_c 1, lost_smallroot_e 1, lost_spiral_plant 1, lost_stalagmite_a 1, lost_stonearray_c 1, lost_trolley_c 1, lost_wallgrassclump_a 1, lost_wallgrassclump_b 1, lost_wallgrassclump_c 2, lost_woodenplank 1, piedra_est_0 4, piedra_est_1 1, piedras 2, pn_fantasyforest_deadleaves1 1, pn_fantasyforest_grassmoss 3, pn_fantasyforest_ivyheart05 1, pn_fantasyforest_largefern1 4, pn_fantasyforest_mossyrock_1 1, pn_fantasyforest_mushroomsstack_1 2, pn_fantasyforest_smallroot1 3, pn_fantasyforest_tinderfungus_1 2, pn_mountains_pebble1 5, raices_musgo 1, setas_marrones 1, shd_animalskull_01 2, shd_fern_01 1, shd_forestrock_scatter_01 2, shd_mossy_grass_01 3

@@ -1,0 +1,162 @@
+extends "res://herramientas/prueba_cueva_terrafina.gd"
+## ASPECTO PILOTO DE CUEVA EN EL GENERADOR (11/12/2026, lote `cueva_terrafina_gen`: CuevaTerrafinaGen01 y CuevaTerrafinaGen02). Sin ventana, con la escena de verdad:
+##   0 · el .txt es lo que el generador saca de sus parámetros, carga sin avisos y cada pieza existe (lo de las otras pruebas de nivel);
+##   1 · la escena lleva el guion piloto_cueva_gen.gd y el nodo Reglas; el laboratorio de suelo y el piloto se montan;
+##   2 · cada zona con nombre y tema tiene su foco, y el foco cae en suelo libre (ni en pared ni en la casilla de una pieza);
+##   3 · el vestido: las líneas `; atrezo`/`; antorcha`/`; techo` están en el mapa, la escena monta todas, y la MISMA semilla da el MISMO vestido;
+##   4 · el vestido no cambia por dónde se pasa: desde la entrada se llega ANDANDO a cada sala (contando lo que abre cada puzle) y a cada salida;
+##   5 · los mapas viejos no cambian: sin `aspecto_piloto` el generador no escribe `tema=` ni vestido de cueva.
+##   godot --headless --fixed-fps 30 --path . --script res://herramientas/prueba_cueva_gen.gd [-- rapido] [-- solo=CuevaTerrafinaGen01]
+## Acaba con «FALLOS: n».
+const NIVELES_GEN: Array = ["CuevaTerrafinaGen01", "CuevaTerrafinaGen02"]
+
+
+func _escenario() -> void:
+	Partida.carpeta = CARPETA
+	kit_de_pruebas = false
+	avisos_permitidos = ["la cámara tendrá que acercarse al máximo"]          # los pasillos estrechos del recorrido (como en las cuevas de revisión)
+	Flags.nuevo()
+	Estado.nuevo()
+	var rapido: bool = OS.get_cmdline_user_args().has("rapido")
+	var solo: String = ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("solo="):
+			solo = a.substr(5)
+	_sin_aspecto_no_cambia()
+	for nombre in NIVELES_GEN:
+		if solo != "" and nombre != solo:
+			continue
+		_ok("0 %s: existen el mapa y la escena" % nombre, FileAccess.file_exists(Exportador.ruta_mapa(nombre)) and FileAccess.file_exists(Exportador.ruta_escena(nombre)))
+		_determinismo(nombre)
+		await _cargar_nivel(nombre)
+		await _comprobar_estatico()
+		_comprobar_aspecto(nombre)
+		await _comparar_colision(nombre)
+		await _apagar_trampas()
+		await _recorrer(not rapido)
+		await _descargar()
+	_borrar_carpeta()
+
+
+func _cargar_nivel(nombre: String) -> void:
+	await cargar(Exportador.ruta_escena(nombre), false)
+	# el suelo y el vestido del piloto se montan después del velo
+	var reglas: Node = maqueta.get_node_or_null("Reglas") if maqueta != null else null
+	var t0: int = Time.get_ticks_msec()
+	while reglas != null and (reglas.get("lab") == null or not bool(reglas.get("lab").get("listo"))) and Time.get_ticks_msec() - t0 < 120000:
+		await process_frame
+	await avanzar(40)
+	await _preparar_nivel(nombre)
+	var t1: int = Time.get_ticks_msec()
+	while maqueta != null and not bool(maqueta.get("v4_listo")) and Time.get_ticks_msec() - t1 < 120000:
+		await process_frame
+	await avanzar(10)
+
+
+## Lo que el generador saca de un mapa viejo (sin `aspecto_piloto`) no lleva ni tema ni vestido de cueva.
+func _sin_aspecto_no_cambia() -> void:
+	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa("Cueva_Terrafina"))
+	var m: Dictionary = Exportador.generar_desde_texto(texto)
+	var t2: String = Exportador.texto_mapa(m)
+	_ok("5 Cueva_Terrafina (sin aspecto piloto): ni `tema=` ni vestido de cueva", not t2.contains(" tema=") and not t2.contains("; atrezo ") and not t2.contains("; antorcha "))
+	_ok("5 Cueva_Terrafina: el texto regenerado es el del disco", Exportador._sin_fecha(t2) == Exportador._sin_fecha(texto))
+	var esc: String = Exportador.texto_escena(m)
+	_ok("5 Cueva_Terrafina: la escena regenerada sigue con la maqueta (no el piloto)", esc.contains("prueba_test2.gd") and not esc.contains("piloto_cueva_gen"))
+
+
+## Misma semilla = mismo vestido: el generador, dos veces desde el .txt, da las mismas líneas, y son las del disco.
+func _determinismo(nombre: String) -> void:
+	var texto: String = FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre))
+	var a: Dictionary = Exportador.generar_desde_texto(texto)
+	var b: Dictionary = Exportador.generar_desde_texto(texto)
+	var la: String = "\n".join(PackedStringArray(a["lineas"]))
+	var lb: String = "\n".join(PackedStringArray(b["lineas"]))
+	_ok("3 %s: dos veces el generador desde el .txt da las mismas líneas (misma semilla, mismo vestido)" % nombre, la == lb and la.length() > 100)
+	var n_disco: int = 0
+	var n_gen: int = 0
+	for l in texto.split("\n"):
+		if l.begins_with("; atrezo "):
+			n_disco += 1
+	for l in a["lineas"]:
+		if String(l).begins_with("; atrezo "):
+			n_gen += 1
+	_ok("3 %s: el vestido del disco es el que sale del generador (%d piezas de atrezo)" % [nombre, n_disco], n_disco == n_gen and n_disco > 50, "%d / %d" % [n_disco, n_gen])
+	_ok("3 %s: lleva techo de sombra y antorchas" % nombre, texto.contains("\n; techo -12 -12 ") and texto.contains("\n; antorcha pared "))
+
+
+func _comprobar_aspecto(nombre: String) -> void:
+	var reglas: Node = maqueta.get_node_or_null("Reglas")
+	_ok("1 %s: la escena lleva el guion del piloto de cueva y el nodo Reglas" % nombre, String(maqueta.get_script().resource_path) == Exportador.GUION_PILOTO_CUEVA and reglas != null)
+	if reglas == null:
+		return
+	_ok("1 %s: el laboratorio de suelo está listo y el piloto V5 montado" % nombre, reglas.get("lab") != null and bool(reglas.get("lab").get("listo")) and bool(maqueta.get("v4_listo")))
+	# 2 · focos
+	var zonas: Array = maqueta.get("_g_zonas")
+	var focos: Array = maqueta.get("_g_focos")
+	var piezas: Dictionary = maqueta.get("_g_piezas")
+	var filas: PackedStringArray = maqueta.get("_g_filas")
+	_ok("2 %s: el mapa trae zonas con tema (%d)" % [nombre, zonas.size()], zonas.size() >= 8)
+	var mal: PackedStringArray = PackedStringArray()
+	var sin_foco: PackedStringArray = PackedStringArray()
+	var con_rotulo: int = 0
+	for z in zonas:
+		var r: Rect2i = z["rect"]
+		if bool(z["rotulo"]):
+			con_rotulo += 1
+		var hay: bool = false
+		for f in focos:
+			var c: Vector2i = f[1]
+			if r.has_point(c) and String(z["tema"]) != "":
+				hay = true
+				var letra: String = filas[c.y][c.x]
+				if letra == "#" or piezas.has(c) or not ".g".contains(letra):
+					mal.append("%s %s «%s»" % [String(z["nombre"]), str(c), letra])
+		if not hay:
+			sin_foco.append(String(z["nombre"]))
+	_ok("2 %s: hay foco en cada sala con nombre y tema (%d zonas, %d con rótulo)" % [nombre, zonas.size(), con_rotulo], sin_foco.is_empty(), "sin foco: " + ", ".join(sin_foco))
+	_ok("2 %s: ningún foco cae en pared ni en la casilla de una pieza" % nombre, mal.is_empty(), ", ".join(mal))
+	# focos distintos entre sí y alguno en cada tema
+	var temas: Dictionary = {}
+	for z in zonas:
+		temas[String(z["tema"])] = true
+	_ok("2 %s: salas de varios temas (%s)" % [nombre, ", ".join(PackedStringArray(temas.keys()))], temas.size() >= 4)
+	# antorchas de pie de cada foco montadas
+	var focos_v3: int = 0
+	var v3: Node = maqueta.get("_v3") as Node
+	if v3 != null:
+		for n in v3.get_children():
+			focos_v3 += 1 if n is PiezaFuego3D else 0
+	_ok("2 %s: el piloto monta una antorcha de pie por foco (%d de %d)" % [nombre, focos_v3, focos.size()], focos_v3 == focos.size(), "%d montadas" % focos_v3)
+	# hitos, recorrido y pozos: informativo + que no haya hito en la casilla de una pieza
+	var hitos: Array = maqueta.get("v5_hitos")
+	var hito_mal: PackedStringArray = PackedStringArray()
+	for h in hitos:
+		var cel: Vector2i = h["celda"]
+		if piezas.has(cel):
+			hito_mal.append("%s en %s" % [String(h["tipo"]), str(cel)])
+	_ok("2 %s: ningún hito sobre una pieza; hitos puestos: %s" % [nombre, str(hitos.map(func(h: Dictionary) -> String: return "%s/%s" % [h["sala"], h["tipo"]]))], hito_mal.is_empty(), ", ".join(hito_mal))
+	_ok("2 %s: al menos el hito de la raíz (sala del inicio) está puesto" % nombre, hitos.any(func(h: Dictionary) -> bool: return String(h["tipo"]) == "raiz"))
+	# 3 · el vestido montado
+	var atrezo: Array = reglas.get("atrezo")
+	var n_lineas: int = 0
+	for l in FileAccess.get_file_as_string(Exportador.ruta_mapa(nombre)).split("\n"):
+		if l.begins_with("; atrezo "):
+			n_lineas += 1
+	_ok("3 %s: la escena monta el atrezo del mapa (%d de %d líneas; el resto, atrezo que el piloto quita para dejar sitio a los hitos)" % [nombre, atrezo.size(), n_lineas], atrezo.size() >= int(n_lineas * 0.7), "%d montadas" % atrezo.size())
+	var n_ant: int = 0
+	for n in maqueta.get_children():
+		n_ant += 1 if String(n.name).begins_with("Antorcha_") else 0
+	_ok("3 %s: monta las antorchas del vestido (%d)" % [nombre, n_ant], n_ant >= 3)
+	var sitios: Array = reglas.get("SITIOS")
+	_ok("3 %s: Reglas.SITIOS trae entrada, salas y salida (%d)" % [nombre, sitios.size()], sitios.size() >= 5 and String(sitios[0][0]) == "entrada")
+	var lab_cfg: Dictionary = reglas.get("lab_config")
+	_ok("3 %s: suelo de la prueba 59: zonas húmedas, lajas y tramo fuera" % nombre, not (lab_cfg.get("ZONAS_HUMEDAS", []) as Array).is_empty() and (lab_cfg.get("LAJAS_FIJAS", []) as Array).size() >= 1 and lab_cfg.get("TRAMO_SUELO") == Vector2i(-50, -50))
+	for c in (lab_cfg.get("LAJAS_FIJAS", []) as Array):
+		_ok("3 %s: la laja fija %s está en suelo libre" % [nombre, str(c)], ".g".contains(filas[c.y][c.x]) and not piezas.has(c))
+	# la luz azul de las zonas, apagada
+	var z3d: Node = maqueta.get_node_or_null("Zonas3D")
+	var azul: bool = false
+	if z3d != null:
+		for zz in z3d.get("zonas"):
+			azul = azul or String((zz as Dictionary).get("luz", "")) != ""
+	_ok("3 %s: sin la luz azul de las zonas" % nombre, z3d != null and not azul)
