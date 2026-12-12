@@ -3,10 +3,10 @@ extends Node
 ## REVISIÓN JUGABLE DE LOS REACTIVOS (12/12/2026, Pablo: «para los reactivos no vale una foto estática, tendría que ser interactuable»).
 ## Va en escenas/PruebaMuestrarioReactivos.tscn. Lleva a la jugadora de pieza en pieza por el muestrario, con el kit de pruebas, para que Pablo
 ## le lance lo que quiera y diga allí mismo qué le parece:
-##   · AvPág / RePág      pieza siguiente / anterior (en el orden de la tanda: primero las que Claude propone cambiar)
+##   · AvPág / RePág      (o Alt+→ / Alt+←) pieza siguiente / anterior (en el orden de la tanda: primero las que Claude propone cambiar)
 ##   · Inicio             la siguiente pieza sin veredicto
 ##   · F5                 reinicia el nivel y vuelve a esta pieza (para repetir una que ya se quemó o se rompió)
-##   · Intro              panel de veredicto: 1 Aceptado · 2 A cambiar · 3 Rechazado, comentario (Tab), Ctrl+Intro guarda, Esc cancela
+##   · Intro              panel de veredicto: 1 Aceptado · 2 A cambiar · 3 Rechazado, comentario (Tab), Intro o Ctrl+Intro guarda, Esc cancela
 ## El panel de la derecha dice qué pieza es y lo que MIDIÓ la matriz con fuego, agua, tierra, E y pulso (docs/MATRIZ_REACTIVOS.md).
 ## Guarda en docs/conceptos/reactivos/revision.json, clave `puzles_juego` (el nivel 2 «en el juego» del laboratorio de conceptos, que lee el mismo archivo).
 
@@ -90,6 +90,7 @@ func _esperar_y_colocar() -> void:
 	for i in 30:
 		await get_tree().process_frame
 	_listo = true
+	_poner_captador_el_primero()
 	var destino: int = 0
 	if _volver_a != "":
 		for i in piezas.size():
@@ -174,40 +175,98 @@ func _process(delta: float) -> void:
 	_t -= delta
 	if _t <= 0.0:
 		_t = 0.4
+		_poner_captador_el_primero()
 		_seguir()
 
 
-func _input(ev: InputEvent) -> void:
-	if not (ev is InputEventKey) or not ev.pressed or ev.echo or not _listo:
+## Las teclas no se leen en el `_input` de este nodo: el libro, el HUD y el menú de pausa se crean después, reciben antes el evento y se lo quedaban
+## (Pablo, 12/12: «algunas ni van»). Las recibe `_Captador`, un nodo que va el último de la raíz y por eso es el primero en verlas.
+class _Captador extends Node:
+	var rev: Node = null
+
+	func _init() -> void:
+		process_mode = Node.PROCESS_MODE_ALWAYS
+
+	func _input(ev: InputEvent) -> void:
+		if rev != null and is_instance_valid(rev) and ev is InputEventKey and rev.call("tecla", ev):
+			get_viewport().set_input_as_handled()
+
+
+var _captador: _Captador = null
+
+
+func _exit_tree() -> void:
+	if _captador != null and is_instance_valid(_captador):
+		_captador.queue_free()
+
+
+func _poner_captador_el_primero() -> void:
+	if not is_inside_tree():
 		return
-	var k: InputEventKey = ev
+	var raiz: Window = get_tree().root
+	if _captador == null:
+		_captador = _Captador.new()
+		_captador.rev = self
+		_captador.name = "CaptadorRevisionReactivos"
+		raiz.add_child(_captador)
+	elif _captador.get_index() != raiz.get_child_count() - 1:
+		raiz.move_child(_captador, raiz.get_child_count() - 1)
+
+
+## Atiende una tecla. true = es nuestra y nadie más debe verla.
+func tecla(k: InputEventKey) -> bool:
+	if not _listo:
+		return false
 	if _abierto:
+		# Con el veredicto abierto el juego no ve NINGUNA tecla (ni al soltarla); solo pasan las de escribir cuando la caja tiene el foco.
+		var escribiendo: bool = _caja.has_focus()
+		if not k.pressed or k.echo:
+			return not escribiendo
+		var intro: bool = k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER
 		if k.keycode == KEY_ESCAPE:
 			_cerrar()
-		elif (k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER) and k.ctrl_pressed:
+		elif intro and k.ctrl_pressed:
 			guardar()
-		elif not _caja.has_focus() and k.keycode in [KEY_1, KEY_2, KEY_3]:
+		elif k.keycode == KEY_TAB:
+			if escribiendo:
+				_caja.release_focus()
+			else:
+				_caja.grab_focus()
+		elif escribiendo:
+			return false
+		elif k.keycode in [KEY_1, KEY_2, KEY_3]:
 			elegir(["aceptado", "cambiar", "rechazado"][k.keycode - KEY_1])
-		else:
-			return
-		get_viewport().set_input_as_handled()
-		return
-	if get_tree().paused:
-		return
+		elif k.keycode in [KEY_KP_1, KEY_KP_2, KEY_KP_3]:
+			elegir(["aceptado", "cambiar", "rechazado"][k.keycode - KEY_KP_1])
+		elif intro:
+			guardar()
+		return true
+	if not k.pressed or k.echo or get_tree().paused:
+		return false
 	match k.keycode:
 		KEY_PAGEDOWN:
 			ir_a(actual + 1)
 		KEY_PAGEUP:
 			ir_a(actual - 1)
+		KEY_RIGHT:
+			if not k.alt_pressed:
+				return false
+			ir_a(actual + 1)
+		KEY_LEFT:
+			if not k.alt_pressed:
+				return false
+			ir_a(actual - 1)
 		KEY_HOME:
 			siguiente_pendiente()
 		KEY_F5:
-			reiniciar()
+			reiniciar.call_deferred()          # diferido: recargar la escena dentro del reparto de la tecla dejaba este nodo sin árbol a media función
 		KEY_ENTER, KEY_KP_ENTER:
+			if k.ctrl_pressed or k.alt_pressed:
+				return false
 			abrir()
 		_:
-			return
-	get_viewport().set_input_as_handled()
+			return false
+	return true
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -226,6 +285,8 @@ func abrir() -> bool:
 		(b as Button).button_pressed = false
 	elegir(String(r.get("decision", "")))
 	_mensaje.text = ""
+	_caja.release_focus()
+	_poner_captador_el_primero()
 	get_tree().paused = true
 	_raiz.visible = true
 	_abierto = true
@@ -364,9 +425,23 @@ func _construir() -> void:
 	_mensaje.add_theme_color_override("font_color", Color(0.95, 0.5, 0.4))
 	col.add_child(_mensaje)
 	var pie := Label.new()
-	pie.text = "1 / 2 / 3 eligen · Ctrl+Intro guarda · Esc cancela"
+	pie.text = "1 / 2 / 3 eligen · Tab = ir a / salir del comentario · Intro o Ctrl+Intro guarda · Esc cancela"
 	pie.add_theme_color_override("font_color", Color(0.75, 0.7, 0.6))
 	col.add_child(pie)
+	var acciones := HBoxContainer.new()
+	acciones.alignment = BoxContainer.ALIGNMENT_END
+	acciones.add_theme_constant_override("separation", 8)
+	col.add_child(acciones)
+	var cancelar := Button.new()
+	cancelar.text = "Cancelar"
+	cancelar.focus_mode = Control.FOCUS_NONE
+	cancelar.pressed.connect(_cerrar)
+	acciones.add_child(cancelar)
+	var boton_guardar := Button.new()
+	boton_guardar.text = "Guardar"
+	boton_guardar.focus_mode = Control.FOCUS_NONE
+	boton_guardar.pressed.connect(guardar)
+	acciones.add_child(boton_guardar)
 
 
 func _pintar() -> void:
@@ -388,7 +463,7 @@ func _pintar() -> void:
 		t += "\n[color=#c8b890]%s[/color]\n" % medido.replace("[", "(").replace("]", ")")
 	if String(p["propone"]) != "":
 		t += "\n[color=#e8c070]Claude: %s[/color]\n" % String(p["propone"])
-	t += "\n[color=#a09880]AvPág/RePág pieza · Inicio siguiente sin veredicto\nF5 reiniciar esta pieza · Intro veredicto[/color]"
+	t += "\n[color=#a09880]AvPág/RePág (o Alt+→ / Alt+←) pieza · Inicio siguiente sin veredicto\nF5 reiniciar esta pieza · Intro veredicto[/color]"
 	_hud.text = t
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_panel.reset_size()
