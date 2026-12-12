@@ -1,0 +1,155 @@
+"""12/12/2026 · Color de las plantas de la Torre Verde (Pablo: «ahora mismo cromáticamente solo hay marrón y satura»).
+
+Una sola pasada sobre escenas/interiores_sumicio/Torre_*.tscn, que se puede repetir (no duplica nada):
+  - los paños de muro (todo lo de Muros/ menos los pilares) pasan de la madera al muro de granito y cal de su planta;
+  - el suelo de la planta baja pasa a losas de granito;
+  - cada planta gana un nodo Alfombras y un nodo Luces, editables en el editor.
+Los materiales quedan en arte/suelo_meshy/ (muro_torre_*.tres, alfombra_torre_*.tres): los colores se retocan allí.
+
+Uso:  python herramientas/color_plantas_torre.py
+"""
+import os, re
+
+RAIZ = os.path.normpath(os.path.join(os.path.dirname(__file__), '..'))
+SALAS = os.path.join(RAIZ, 'escenas', 'interiores_sumicio')
+MATS = os.path.join(RAIZ, 'arte', 'suelo_meshy')
+
+
+def srgb(c):
+    return 'Color(%.3f, %.3f, %.3f, 1)' % c
+
+
+# Muros: color de la cal y cuánta piedra asoma. Todo apagado, nada saturado.
+MUROS = {
+    'aula':       {'cal': (0.86, 0.81, 0.70), 'desconchado': 0.18, 'zocalo': 0.62},   # cal crema: la planta de la puerta, luminosa
+    'estudio':    {'cal': (0.63, 0.69, 0.57), 'desconchado': 0.14, 'zocalo': 0.62},   # verde salvia: la Torre Verde
+    'biblioteca': {'cal': (0.52, 0.58, 0.64), 'desconchado': 0.12, 'zocalo': 0.62},   # azul pizarra: fresca, para leer
+    'celdas':     {'cal': (0.80, 0.80, 0.76), 'desconchado': 0.26, 'zocalo': 0.62},   # cal blanca gastada: austera, mucha piedra
+    'despacho':   {'cal': (0.31, 0.43, 0.35), 'desconchado': 0.06, 'zocalo': 0.90},   # verde botella con zócalo alto: el despacho
+}
+# Alfombras: fondo, cenefa y dibujo.
+ALFOMBRAS = {
+    # Las cenefas, en crema y ocre apagados: con la luz cálida, cualquier dorado se iba a amarillo (primera foto del 12/12).
+    'aula':       ((0.52, 0.27, 0.21), (0.80, 0.74, 0.60), (0.26, 0.31, 0.41)),   # terracota sobre granito
+    'estudio':    ((0.25, 0.29, 0.42), (0.68, 0.59, 0.43), (0.80, 0.75, 0.62)),   # añil
+    'biblioteca': ((0.43, 0.19, 0.21), (0.64, 0.55, 0.40), (0.21, 0.31, 0.25)),   # vino
+    'celdas_a':   ((0.58, 0.46, 0.28), (0.32, 0.25, 0.19), (0.80, 0.75, 0.62)),   # ocre
+    'celdas_b':   ((0.23, 0.41, 0.41), (0.80, 0.75, 0.62), (0.56, 0.27, 0.20)),   # verde azulado
+    'despacho':   ((0.45, 0.18, 0.17), (0.66, 0.56, 0.40), (0.19, 0.31, 0.23)),   # carmesí
+}
+# Por planta: escena, muro, alfombras [(material, x, z, ancho, fondo)], luces [(x, y, z, color, energía, alcance)].
+PLANTAS = [
+    ('Torre_0_Aula.tscn', 'aula', [
+        ('aula', 0.0, -2.3, 4.6, 3.0),          # bajo los pupitres
+        ('aula', 0.0, 4.5, 1.3, 2.4),           # pasillo de la puerta
+    ], [
+        (-2.07, 1.7, -4.9, (0.86, 0.92, 1.00), 1.3, 7.5),   # luz de la ventana, fría
+    ]),
+    ('Torre_1_Estudio.tscn', 'estudio', [
+        ('estudio', 0.0, -3.0, 3.4, 2.4),       # delante del atril
+    ], [
+        (0.0, 1.5, -2.6, (1.00, 0.76, 0.48), 1.1, 6.5),     # velas de los puestos
+    ]),
+    ('Torre_2_Biblioteca.tscn', 'biblioteca', [
+        ('biblioteca', 0.0, -2.6, 4.0, 2.2),    # entre los anaqueles
+    ], [
+        (-2.07, 1.7, -4.9, (0.72, 0.83, 1.00), 1.4, 7.5),   # luz de ventana, azulada
+    ]),
+    ('Torre_3_Celdas.tscn', 'celdas', [
+        ('celdas_a', -2.3, -3.75, 1.1, 0.7),    # a los pies de cada cama
+        ('celdas_b', 1.86, -3.65, 1.1, 0.7),
+        ('celdas_b', -2.36, 3.5, 1.1, 0.7),     # la de Mid
+        ('celdas_a', 1.4, 3.5, 1.1, 0.7),
+    ], [
+        (-2.4, 1.2, -3.6, (1.00, 0.68, 0.40), 0.9, 4.5),    # candil de cada lado
+        (2.0, 1.2, -3.6, (1.00, 0.68, 0.40), 0.9, 4.5),
+        (-2.4, 1.2, 3.2, (1.00, 0.68, 0.40), 0.7, 4.0),
+    ]),
+    ('Torre_4_Despacho.tscn', 'despacho', [
+        ('despacho', 0.0, -3.9, 5.6, 2.4),      # delante de Marimanta y sus cofres
+    ], [
+        (0.0, 1.8, -3.4, (1.00, 0.80, 0.52), 1.4, 7.0),     # luz cálida del despacho
+    ]),
+]
+
+
+def escribir_materiales():
+    for planta, m in MUROS.items():
+        texto = ('[gd_resource type="ShaderMaterial" format=3]\n\n'
+                 '[ext_resource type="Shader" path="res://arte/suelo_meshy/muro_torre_sumicio.gdshader" id="1"]\n\n'
+                 '[resource]\nresource_name = "Muro torre %s"\nrender_priority = 0\nshader = ExtResource("1")\n'
+                 'shader_parameter/cal = %s\nshader_parameter/desconchado = %.2f\nshader_parameter/alto_zocalo = %.2f\n'
+                 % (planta, srgb(m['cal']), m['desconchado'], m['zocalo']))
+        open(os.path.join(MATS, 'muro_torre_%s.tres' % planta), 'w', encoding='utf-8', newline='\n').write(texto)
+    texto = ('[gd_resource type="ShaderMaterial" format=3]\n\n'
+             '[ext_resource type="Shader" path="res://arte/suelo_meshy/muro_torre_sumicio.gdshader" id="1"]\n\n'
+             '[resource]\nresource_name = "Losas torre"\nrender_priority = 0\nshader = ExtResource("1")\n'
+             'shader_parameter/losas = true\n')
+    open(os.path.join(MATS, 'losas_torre_sumicio.tres'), 'w', encoding='utf-8', newline='\n').write(texto)
+    for nombre, (fondo, cenefa, dibujo) in ALFOMBRAS.items():
+        texto = ('[gd_resource type="ShaderMaterial" format=3]\n\n'
+                 '[ext_resource type="Shader" path="res://arte/suelo_meshy/alfombra_torre_sumicio.gdshader" id="1"]\n\n'
+                 '[resource]\nresource_name = "Alfombra %s"\nrender_priority = 0\nshader = ExtResource("1")\n'
+                 'shader_parameter/fondo = %s\nshader_parameter/cenefa = %s\nshader_parameter/dibujo = %s\n'
+                 % (nombre, srgb(fondo), srgb(cenefa), srgb(dibujo)))
+        open(os.path.join(MATS, 'alfombra_torre_%s.tres' % nombre), 'w', encoding='utf-8', newline='\n').write(texto)
+
+
+def anadir_ext(t, tipo, ruta, ident):
+    if 'id="%s"' % ident in t:
+        return t
+    linea = '[ext_resource type="%s" path="%s" id="%s"]\n' % (tipo, ruta, ident)
+    ultimos = list(re.finditer(r'^\[ext_resource [^\n]*\n', t, re.M))
+    pos = ultimos[-1].end()
+    return t[:pos] + linea + t[pos:]
+
+
+def cambiar_material(t, padre, condicion, ident):
+    def sustituir(m):
+        nombre = m.group(1)
+        if not condicion(nombre):
+            return m.group(0)
+        return m.group(0).replace('material_override = ExtResource("madera_torre")',
+                                  'material_override = ExtResource("%s")' % ident)
+    return re.sub(r'\[node name="([^"]+)" type="MeshInstance3D" parent="%s"[^\]]*\]\n(?:[^\[\n].*\n)*' % re.escape(padre),
+                  sustituir, t)
+
+
+def procesar(archivo, planta, alfombras, luces):
+    ruta = os.path.join(SALAS, archivo)
+    t = open(ruta, encoding='utf-8').read()
+    t = anadir_ext(t, 'Material', 'res://arte/suelo_meshy/muro_torre_%s.tres' % planta, 'muro_planta')
+    t = cambiar_material(t, 'Muros', lambda n: not n.startswith('Pilar'), 'muro_planta')
+    if planta == 'aula':
+        t = anadir_ext(t, 'Material', 'res://arte/suelo_meshy/losas_torre_sumicio.tres', 'losas_torre')
+        t = cambiar_material(t, 'Suelo', lambda n: True, 'losas_torre')
+    for nombre in sorted({a[0] for a in alfombras}):
+        t = anadir_ext(t, 'Material', 'res://arte/suelo_meshy/alfombra_torre_%s.tres' % nombre, 'alfombra_' + nombre)
+    # Alfombras y Luces van siempre al final: si ya estaban (otra pasada), se quitan y se vuelven a poner.
+    marca = t.find('\n[node name="Alfombras" type="Node3D" parent="."]')
+    if marca >= 0:
+        t = t[:marca]
+    t = t.rstrip('\n') + '\n'
+    bloque = ['', '[node name="Alfombras" type="Node3D" parent="."]', '']
+    for i, (mat, x, z, ancho, fondo) in enumerate(alfombras):
+        bloque += ['[node name="Alfombra%s" type="MeshInstance3D" parent="Alfombras"]' % ('' if i == 0 else i + 1),
+                   'transform = Transform3D(%.3f, 0, 0, 0, 0.02, 0, 0, 0, %.3f, %.3f, 0.04, %.3f)' % (ancho, fondo, x, z),
+                   'material_override = ExtResource("alfombra_%s")' % mat,
+                   'cast_shadow = 0',
+                   'mesh = SubResource("ModuloMaderaTorre")', '']
+    bloque += ['[node name="Luces" type="Node3D" parent="."]', '']
+    for i, (x, y, z, color, energia, alcance) in enumerate(luces):
+        bloque += ['[node name="Luz%s" type="OmniLight3D" parent="Luces"]' % ('' if i == 0 else i + 1),
+                   'transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, %.3f, %.3f, %.3f)' % (x, y, z),
+                   'light_color = %s' % srgb(color),
+                   'light_energy = %.2f' % energia,
+                   'omni_range = %.2f' % alcance, '']
+    t += '\n'.join(bloque)
+    open(ruta, 'w', encoding='utf-8', newline='\n').write(t)
+    print(archivo, 'listo')
+
+
+if __name__ == '__main__':
+    escribir_materiales()
+    for archivo, planta, alfombras, luces in PLANTAS:
+        procesar(archivo, planta, alfombras, luces)

@@ -18,11 +18,21 @@ Revisión hecha sin cambiar nada del juego. Revisé `escenas/interior_torre.gd`,
 | A4 | **El objetivo dice «en la Torre Verde» cuando ya estás dentro**, y no dice a qué planta subir. | `_objetivo_libre()` |
 | A5 | **Nada de la torre se usa, salvo Marimanta y los cofres.** La celda de Mid es decorado: dormir o guardar quedó sin conectar el 14/11. El archivo de mapas «cerrado» no reacciona a la E. Los aprendices no dicen nada y los libros y el atril no se pueden leer. Son justo los «motivos para volver» que pide el plan. | — |
 
+**A1 a A5 hechos (12/12, Pablo: «haz los arreglos A1–A5 de la torre»):**
+
+- A1: la Marimanta del aula habla y te manda al despacho; su frase cambia con el encargo (`_hablar_con_maestre_en_aula`).
+- A2: los rótulos se esconden al jugar (`interior_torre.gd`, `_preparar_planta`); en el editor se siguen viendo.
+- A3: los pétalos y las hojas del exterior se apagan al entrar en la torre y vuelven al salir (`_ambiente_exterior`).
+- A4: dentro, el objetivo dice «Sube al despacho, arriba del todo, y…» hasta que estás en la planta 4.
+- A5: catorce cosas se usan con E (`USOS` en `interior_torre.gd`): los aprendices hablan, el atril y dos anaqueles se leen, el archivo de mapas contesta que está cerrado, el escritorio se mira y la cama de Mid (celdas, la del suroeste) llena vida y tinta y guarda la partida.
+- Fotos de los diálogos: `usos_a1_maestre_aula.png`, `usos_a5_cama.png`, `usos_a5_archivo.png`.
+
 ## B. Lo que se ve (es tu distribución: decides tú)
 
 1. **Por dentro es una caja cuadrada de tablones, y por fuera, un torreón redondo de granito.** El suelo y las paredes tienen la misma madera y el mismo tono, así que no hay contraste (todas las fotos). El plan del 14/11 decía muro de granito con musgo.
    - **Madera hecha (11/12, Pablo: «usa una madera que sea correspondiente con la fachada del edificio»).** Las tablas del suelo y de los paños llevan ahora el castaño oscuro de las galerías, y las barandillas, los pilares, la ventana y la escalera, el naranja de las barandillas de fuera. Los colores están medidos en la textura de la fachada. Comparación: `lamina_madera_fachada.png`. Siguen abiertas la forma cuadrada y la piedra.
-2. **La sala flota en el cielo.** Por encima de las paredes se ve el azul del fondo, con los pétalos. Con un fondo en penumbra, o una pared más alta al norte, se leería como un interior.
+   - **Color por planta hecho (12/12, Pablo: «mejora los interiores para hacerlos más variados, ahora mismo cromáticamente solo hay marrón y satura»).** Los muros son ahora un zócalo de granito (el gris de la fachada) con encalado de un color por planta: crema en el aula, verde salvia en el estudio, azul pizarra en la biblioteca, cal blanca gastada en las celdas y verde botella en el despacho. El aula tiene suelo de losas de granito. Cada planta tiene alfombras de lana (terracota, añil, vino, ocre y verde azulado, carmesí) y su propia luz: fría de ventana abajo y en la biblioteca, de vela en el estudio y las celdas, cálida en el despacho. Comparación: `lamina_color_plantas.jpg`. Se rehace con `python herramientas/color_plantas_torre.py`; los colores se cambian en `arte/suelo_meshy/muro_torre_*.tres` y `alfombra_torre_*.tres`, y las alfombras y luces se mueven en el editor (nodos `Alfombras` y `Luces` de cada planta).
+2. **La sala flota en el cielo.** Hecho en parte (12/12): la cámara de la torre tiene el fondo en penumbra en vez del cielo. Por encima de las paredes se ve el azul del fondo, con los pétalos. Con un fondo en penumbra, o una pared más alta al norte, se leería como un interior.
 3. **El primer plano tapa la sala.** La cámara mira desde el sur, así que los muebles de la mitad sur se ven de espaldas, desenfocados y cortados:
    - en la biblioteca, los anaqueles del sur son un bloque naranja (foto p2);
    - en el despacho, el escritorio y el sillón de Marimanta están en primer plano y ella, en la otra punta, de pie junto a la ventana (foto p4);

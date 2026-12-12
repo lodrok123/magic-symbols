@@ -32,7 +32,66 @@ const MEDIO_TRAMO := 0.65
 const SALIDA_PUERTA := Vector2i(0, 3)
 const SIN_SALIDA := Vector2i(0, 99)
 
+## 12/12 (revisión del interior, A5): lo que se usa con E en cada planta, aparte de Marimanta y los cofres (eso lo lleva la visita).
+## `nodo` es la ruta dentro de la planta; cada E dice la frase siguiente. `accion` = "descansar" en la cama de Mid.
+## El archivo de mapas no tiene mueble propio: se toma la posición de su rótulo (Rotulos/…), que en el juego está escondido.
+const ALCANCE_USO := 1.6
+const USOS: Array = [
+	[   # 0 · el aula
+		{"nodo": "Habitantes/AprendizUno", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · ¿Tú eres la de Terra Fina? Aquí abajo copiamos runas hasta que la Maestre nos deja subir.",
+			"Aprendiz · Arriba están la sala de estudio, la biblioteca y las celdas. El despacho, arriba del todo."]},
+		{"nodo": "Habitantes/AprendizDos", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · Si te sobra tinta, no la gastes en el aula: la Maestre cuenta los tinteros.",
+			"Aprendiz · Yo voy por mi tercer intento del Nivel I. Este año es el bueno."]},
+		{"nodo": "Habitantes/AprendizTres", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · Lo que no te quepa en la mochila, déjalo en el cofre mágico de la esquina.",
+			"Aprendiz · Los del gorro verde te cambian cualquier cosa. Luego no digas que no te avisé."]},
+	],
+	[   # 1 · la sala de estudio
+		{"nodo": "Muebles/Atril", "pista": "[E] Leer el atril", "frases": [
+			"«La Torre Verde se alzó sobre las piedras de la vieja torre arcana. Quien estudia aquí, estudia para que los Sumicios no vuelvan a olvidar.»",
+			"«Nivel I: Historia, Botánica y Herboristería, Orientación y Cuaderno de Campo, y Competencia Rúnica.»"]},
+		{"nodo": "Habitantes/AprendizUno", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · Shh, que estoy repasando las runas de tierra. Las de agua me las sé de memoria."]},
+		{"nodo": "Habitantes/AprendizDos", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · Dicen que la Maestre aprobó el Nivel I con tu edad. Yo no me lo creo."]},
+		{"nodo": "Habitantes/AprendizTres", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · La escalera sigue hasta el despacho. Si subes, no corras: la Maestre oye los pasos."]},
+	],
+	[   # 2 · la biblioteca
+		{"nodo": "Rotulos/Archivo de mapas · cerrado", "pista": "[E] Archivo de mapas", "frases": [
+			"El archivo de mapas está cerrado con llave. Los mapas de la torre están prohibidos hasta el Nivel I."]},
+		{"nodo": "Habitantes/AyudanteArchivo", "pista": "[E] Hablar", "frases": [
+			"Ayudante · El archivo está cerrado para los de primero. Órdenes de la Maestre: cada uno hace sus propios mapas.",
+			"Ayudante · Cuando tengas el Nivel I, ven a verme. Hay mapas de sitios que ni te imaginas."]},
+		{"nodo": "Habitantes/Lector", "pista": "[E] Hablar", "frases": [
+			"Lector · Shh. Botánica e historia, en los anaqueles de la izquierda. Los de la derecha los estoy usando yo."]},
+		{"nodo": "Muebles/Anaquel", "pista": "[E] Hojear un libro", "frases": [
+			"«Herbario de la Fraga»: el helecho común crece donde el suelo guarda el agua.",
+			"«Aves del norte»: el mirlo hace el nido bajo, entre raíces y piedras."]},
+		{"nodo": "Muebles/Anaquel2", "pista": "[E] Hojear un libro", "frases": [
+			"«Crónica de la Noche de la Fada»: las últimas páginas están arrancadas.",
+			"«Runas básicas, tomo I»: el mismo que usabas en Terra Fina, con más notas al margen."]},
+	],
+	[   # 3 · las celdas
+		{"nodo": "Muebles/Cama4", "pista": "[E] Descansar", "accion": "descansar", "frases": [
+			"Mid descansa un rato en su celda. Vida y tinta al máximo; partida guardada."]},
+		{"nodo": "Habitantes/AprendizEnCelda", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · Esa cama es la tuya. Dormir aquí sale gratis: es lo único gratis en Monte Sumicio."]},
+		{"nodo": "Habitantes/AprendizEnCeldaNorte", "pista": "[E] Hablar", "frases": [
+			"Aprendiz · Si oyes a la Maestre cerrar la puerta de golpe, mejor no subas."]},
+	],
+	[   # 4 · el despacho
+		{"nodo": "Muebles/Escritorio", "pista": "[E] Mirar el escritorio", "frases": [
+			"Sobre el escritorio de la Maestre hay cartas lacradas con el sello de Terra Fina. Mejor no tocarlas."]},
+	],
+]
+## 12/12: el fondo de la torre (antes, el cielo del exterior por encima de los muros: la sala parecía flotar). Penumbra verdosa.
+const FONDO_TORRE := Color(0.14, 0.15, 0.13)
+
 var planta := 0
+var _vueltas: Dictionary = {}
 @onready var _plantas: Node3D = $Plantas
 var _planta_anterior := -1
 var _fov_base: float
@@ -51,8 +110,63 @@ func montar() -> void:
 	position = Terreno3D.centro_de(centro, Terreno3D.alto_suelo)
 	for sala in _plantas.get_children():
 		_montar_colisiones(sala)
+		_preparar_planta(sala)
 	_construir()
 	_ajustar_camara()
+	_fondo_en_penumbra()
+
+
+## 12/12 (revisión A2): los rótulos de cada planta son notas de edición; en el juego se esconden (en el editor se siguen viendo).
+## El muro de granito y cal mide su zócalo desde el suelo de la sala, que en el juego ya no está en y = 0.
+func _preparar_planta(sala: Node) -> void:
+	var rotulos := sala.get_node_or_null("Rotulos") as Node3D
+	if rotulos != null:
+		rotulos.hide()
+	for n in sala.find_children("*", "MeshInstance3D", true, false):
+		var mat := (n as MeshInstance3D).material_override as ShaderMaterial
+		if mat != null and mat.shader != null and mat.shader.resource_path.ends_with("muro_torre_sumicio.gdshader"):
+			mat.set_shader_parameter("suelo_y", global_position.y)
+
+
+## La cámara de la torre usa el ambiente del mundo, pero con fondo liso en penumbra en vez del cielo.
+func _fondo_en_penumbra() -> void:
+	var mundo := camara.get_world_3d()
+	var base: Environment = mundo.environment if mundo != null else null
+	var ambiente := base.duplicate() as Environment if base != null else Environment.new()
+	ambiente.background_mode = Environment.BG_COLOR
+	ambiente.background_color = FONDO_TORRE
+	if base == null or base.sky == null:
+		ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		ambiente.ambient_light_color = Color(0.55, 0.55, 0.5)
+	camara.environment = ambiente
+
+
+## Lo que Mid tiene al alcance en esta planta (`USOS`), el más cercano, o {} si no hay nada.
+func uso_cerca(p: Vector3) -> Dictionary:
+	var sala := _plantas.get_child(planta)
+	var mejor := {}
+	var cerca := ALCANCE_USO
+	for uso in USOS[planta]:
+		var n := sala.get_node_or_null(String(uso["nodo"])) as Node3D
+		if n == null:
+			continue
+		var d := Vector2(p.x - n.global_position.x, p.z - n.global_position.z).length()
+		if d < cerca:
+			cerca = d
+			mejor = uso
+	return mejor
+
+
+## La frase que toca de `uso` (cada E, la siguiente). Si es un habitante, gira la cabeza y habla.
+func usar(uso: Dictionary) -> String:
+	var clave := "%d:%s" % [planta, uso["nodo"]]
+	var vuelta := int(_vueltas.get(clave, 0))
+	_vueltas[clave] = vuelta + 1
+	var n := _plantas.get_child(planta).get_node_or_null(String(uso["nodo"]))
+	if n != null and n.has_method("hablar"):
+		n.hablar()
+	var frases: Array = uso["frases"]
+	return String(frases[vuelta % frases.size()])
 
 
 ## Cambia de planta. Lo llama la visita entre los dos tramos del fundido.
