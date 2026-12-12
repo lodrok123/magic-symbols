@@ -1,7 +1,7 @@
 @echo off
 rem probar_muestrario_reactivos.cmd - abre el MUESTRARIO DE REACTIVOS (12/12/2026): un sello de 7 x 7 casillas por pieza reactiva, con el kit de pruebas.
 rem Es el nivel que mide herramientas\escenario_matriz_reactivos.gd; la tabla de lo medido esta en docs\MATRIZ_REACTIVOS.md.
-rem   probar_muestrario_reactivos.cmd          abre el nivel para jugarlo
+rem   probar_muestrario_reactivos.cmd          abre el nivel para REVISAR JUGANDO: AvPag/RePag pieza, Inicio siguiente sin veredicto, F5 reinicia, Intro veredicto
 rem   probar_muestrario_reactivos.cmd tabla    abre la tabla de resultados
 setlocal EnableExtensions DisableDelayedExpansion
 if /i "%~1"=="tabla" (
