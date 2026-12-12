@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/castano_trasmocho.gltf" id="m0"]
+
+[sub_resource type="ConvexPolygonShape3D" id="forma_0"]
+points = PackedVector3Array(-1.1, 0, -1.1, -1.1, 0, 1.1, -1.1, 2.6, -1.1, -1.1, 2.6, 1.1, 1.1, 0, -1.1, 1.1, 0, 1.1, 1.1, 2.6, -1.1, 1.1, 2.6, 1.1)
+
+
+[node name="castano_trasmocho" type="Node3D"]
+metadata/id = "castano_trasmocho"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/origen = "Meshy (generado por Pablo, 11/12/2026), kit de la cabaña del guardabosques"
+metadata/categoria = "arbol"
+
+[node name="modelo" type="Node3D" parent="."]
+
+[node name="castano_trasmocho_00" parent="modelo" instance=ExtResource("m0")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="cuerpo" type="StaticBody3D" parent="."]
+collision_layer = 1024
+collision_mask = 0
+
+[node name="forma_0" type="CollisionShape3D" parent="cuerpo"]
+shape = SubResource("forma_0")
+

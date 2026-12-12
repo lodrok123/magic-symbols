@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/cabana_guardabosques/godot/patio/banco_castano.gltf" id="1"]
+
+[node name="banco_castano" type="Node3D"]
+metadata/id = "banco_castano"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = true
+metadata/categoria = "atrezo"
+
+[node name="modelo" parent="." instance=ExtResource("1")]
+

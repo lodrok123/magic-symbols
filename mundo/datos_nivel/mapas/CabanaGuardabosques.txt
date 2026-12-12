@@ -1,0 +1,66 @@
+############################
+############################
+############################
+############################
+############################
+#########,v,v,,v,v##########
+#######,vv,,v,,,,,,v########
+#####,,vv.......,,,,,,######
+####,vv...........,,,,~#####
+###,,,.............,,,~~####
+###,,gg..RRRRRRR....,v~~####
+##vggggg.RRRRRRRm...,,~~~###
+##,gg..ggRRRRRRRgggggg,~~###
+##v,,...g...gg.....ggggbbgg#
+###v,,.......gg....vv,v~####
+###,,v,......gg...,,,,,~####
+####,,,v,....gg.,,,,,v,#####
+#####,,,,,,,vgg,,,,v,v######
+#######v,,,vggv,v,,v########
+#########,,,gg,,,v##########
+###########gg###############
+############gg##############
+############Sg##############
+############gg##############
+############################
+############################
+############################
+############################
+; ======================================================================================================================
+;  Nivel «CabanaGuardabosques», 28 × 28. Lugar único hecho a mano (12/12/2026) desde herramientas/cabana_kit/mapa_cabana.py.
+;  La cabaña es la pieza modular arte/piezas/cabana_guardabosques.tscn. Escena: escenas/PruebaCabanaGuardabosques.tscn.
+; ======================================================================================================================
+; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R losas · b pontella · ~ arroyo · m guardabosques · S inicio
+;
+; zona 1,1..26,26 bosque mezcla=0.8 rotulo=La_cabaña_del_guardabosques botin=bosque
+;
+; pieza inicio entrada 12 22
+; pieza cab_casa decorado 12 9 modelo=cabana_guardabosques
+; pieza cab_lenera decorado 14 10 modelo=lenera_pizarra dx=0.2 dz=0.55
+; pieza cab_castano decorado 19 9 modelo=castano_trasmocho
+; pieza cab_cancela decorado 17 12 modelo=cancela_madera
+; pieza cab_muro0 decorado 17 9 modelo=prov_rock_wall_01 giro=90
+; pieza cab_muro1 decorado 17 10 modelo=prov_rock_wall_02 giro=90
+; pieza cab_muro2 decorado 17 11 modelo=prov_rock_wall_01 giro=90
+; pieza cab_muro3 decorado 17 13 modelo=prov_rock_wall_02 giro=90
+; pieza cab_muro4 decorado 14 13 modelo=prov_rock_wall_01 giro=0
+; pieza cab_muro5 decorado 15 13 modelo=prov_rock_wall_02 giro=0
+; pieza cab_muro6 decorado 16 13 modelo=prov_rock_wall_01 giro=0
+; pieza cab_muro7 decorado 9 13 modelo=prov_rock_wall_02 giro=0
+; pieza cab_muro8 decorado 10 13 modelo=prov_rock_wall_01 giro=0
+; pieza cab_muro9 decorado 11 13 modelo=prov_rock_wall_02 giro=0
+; pieza cab_banco decorado 12 11 modelo=banco_castano dx=0.18 dz=-0.85
+; pieza cab_tinaja decorado 12 11 modelo=tinaja_barro dx=-0.34 dz=-0.88
+; pieza cab_maceta decorado 13 11 modelo=prov_flower_pot dx=0.3 dz=-0.9
+; pieza cab_flores0 decorado 10 11 modelo=flores_blancas dx=-0.2 dz=-0.6
+; pieza cab_tocon decorado 16 10 modelo=tocon_alto dx=-0.2
+; pieza cab_cartel decorado 14 15 modelo=cartel
+; pieza cab_pila decorado 15 12 modelo=cuenco_piedra dx=0.25 dz=0.2
+; pieza cab_carro decorado 18 11 modelo=carro_fardos dz=-0.2
+; pieza cab_tocon_hueco decorado 7 15 modelo=tocon_hueco
+; pieza cab_bayas decorado 8 9 modelo=arbusto_bayas dx=0.2
+; pieza cab_arbusto decorado 18 15 modelo=arbusto_flores
+; pieza cab_sauce decorado 21 16 modelo=sauce
+; pieza cab_abedul0 decorado 5 15 modelo=abedul_amarillo
+; pieza cab_abedul1 decorado 9 18 modelo=abedul_amarillo
+; pieza cab_tocon_roca decorado 16 18 modelo=tocon_roca

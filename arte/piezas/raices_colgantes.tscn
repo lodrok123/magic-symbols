@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/pasadizo_cueva/raices_colgantes.gltf" id="1"]
+
+[node name="raices_colgantes" type="Node3D"]
+metadata/id = "raices_colgantes"
+metadata/bloquea = false
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "atrezo"
+
+[node name="modelo" parent="." instance=ExtResource("1")]

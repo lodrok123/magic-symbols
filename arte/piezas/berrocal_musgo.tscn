@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://arte/meshy/pasadizo_cueva/berrocal_musgo.gltf" id="1"]
+
+[sub_resource type="BoxShape3D" id="caja"]
+size = Vector3(1.70, 1.20, 1.20)
+
+[node name="berrocal_musgo" type="Node3D"]
+metadata/id = "berrocal_musgo"
+metadata/bloquea = true
+metadata/reactivo = false
+metadata/inflamable = false
+metadata/categoria = "atrezo"
+
+[node name="modelo" parent="." instance=ExtResource("1")]
+
+[node name="cuerpo" type="StaticBody3D" parent="."]
+collision_layer = 1024
+collision_mask = 0
+
+[node name="forma_0" type="CollisionShape3D" parent="cuerpo"]
+position = Vector3(0, 0.60, 0)
+shape = SubResource("caja")
