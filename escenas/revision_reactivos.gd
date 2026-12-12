@@ -5,6 +5,7 @@ extends Node
 ## le lance lo que quiera y diga allí mismo qué le parece:
 ##   · AvPág / RePág      (o Alt+→ / Alt+←) pieza siguiente / anterior (en el orden de la tanda: primero las que Claude propone cambiar)
 ##   · Inicio             la siguiente pieza sin veredicto
+##   · al llegar          DEMOSTRACIÓN AUTOMÁTICA: se le lanza solo el primer estímulo al que reacciona (Fin = el siguiente; Supr = apagarla)
 ##   · F5                 reinicia el nivel y vuelve a esta pieza (para repetir una que ya se quemó o se rompió)
 ##   · Intro              panel de veredicto: 1 Aceptado · 2 A cambiar · 3 Rechazado, comentario (Tab), Intro o Ctrl+Intro guarda, Esc cancela
 ## El panel de la derecha dice qué pieza es y lo que MIDIÓ la matriz con fuego, agua, tierra, E y pulso (docs/MATRIZ_REACTIVOS.md).
@@ -15,6 +16,7 @@ const TANDA: String = "res://docs/conceptos/reactivos"
 const DECISIONES: Dictionary = {"aceptado": "Aceptado", "cambiar": "A cambiar", "rechazado": "Rechazado"}
 const MARCAS: Dictionary = {"aceptado": "✔", "cambiar": "✎", "rechazado": "✖", "": "○"}
 const ELEMENTOS_LIBRO: Array = ["fuego", "agua", "tierra"]      ## páginas 1, 2 y 3
+const NOMBRE_ESTIMULO: Dictionary = {"fuego": "Fuego", "agua": "Agua", "tierra": "Tierra", "E": "Tecla E", "pulso": "Pulso"}
 const CREMA :=Color(1.0, 0.93, 0.72)
 
 static var _volver_a: String = ""        ## id de la pieza a la que hay que volver tras F5
@@ -34,6 +36,14 @@ var _decision: String = ""
 var _abierto: bool = false
 var _t: float = 0.0
 var _listo: bool = false
+## DEMOSTRACIÓN AUTOMÁTICA (Pablo, 12/12: «simula un lanzamiento fantasma y el efecto para una revisión más rápida»): al llegar a una pieza con AvPág,
+## RePág, Inicio o F5 se le aplica solo el primer estímulo al que reacciona según la matriz. `Fin` la repite con el siguiente estímulo; `Supr` la apaga.
+var demo_activa: bool = true
+var demo_ultima: String = ""             ## lo último que se lanzó solo ("" = nada): lo enseña el panel y lo lee la prueba
+var demos_hechas: int = 0
+var _demo_t: float = -1.0                ## s que faltan para lanzar (-1 = nada pendiente)
+var _demo_intentos: int = 0
+var _demo_turno: int = 0                 ## cuál de los estímulos de la pieza toca
 
 
 func _init() -> void:
@@ -117,8 +127,81 @@ func ir_a(i: int) -> bool:
 	if pj != null:
 		pj.position = p
 	j.position = p
+	demo_ultima = ""
+	_demo_turno = 0
+	_demo_t = 0.9 if demo_activa else -1.0
+	_demo_intentos = 0
 	_pintar()
 	return true
+
+
+## Los estímulos de la demo a los que la pieza `i` reacciona según la matriz, en orden: fuego, agua, tierra, E, pulso.
+func estimulos_de(i: int) -> Array:
+	var res: Array = []
+	for linea in String(piezas[i]["medido"]).split("\n"):
+		for nombre in NOMBRE_ESTIMULO:
+			var pre: String = String(NOMBRE_ESTIMULO[nombre]) + ": "
+			if linea.begins_with(pre):
+				var resto: String = linea.substr(pre.length())
+				if not resto.begins_with("—") and not resto.begins_with("NO MEDIDO") and not resto.begins_with("sin medir"):
+					res.append(nombre)
+	return res
+
+
+## Aplica SOLO el estímulo a la pieza actual, sin que Pablo toque nada. true si salió (una flecha puede no salir si la jugadora aún no pisa el suelo).
+func demostrar(estimulo: String) -> bool:
+	var j: Node3D = _jugador()
+	var lz: Node = get_tree().get_first_node_in_group("spellcaster")
+	if actual < 0 or j == null or lz == null:
+		return false
+	var obj: Vector2i = piezas[actual]["obj"]
+	var hacia: Vector3 = Terreno3D.centro_de(obj, 0.0) - j.global_position
+	hacia.y = 0.0
+	var pagina: int = ELEMENTOS_LIBRO.find(estimulo)
+	if pagina >= 0:
+		if j.has_method("puede_lanzar") and not bool(j.call("puede_lanzar")):
+			return false
+		preparar_libro()
+		(lz.get("cooldown_left") as Array)[pagina] = 0.0
+		var tinta: Variant = lz.get("tinta")
+		if tinta != null:
+			tinta.set("actual", tinta.get("maxima"))
+		if hacia.length() < 0.01 or not bool(lz.call("lanzar_pagina_ya", pagina, j.position, hacia.normalized())):
+			return false
+	elif estimulo == "E":
+		for pulsada in [true, false]:
+			var ev := InputEventKey.new()
+			ev.keycode = KEY_E
+			ev.physical_keycode = KEY_E
+			ev.pressed = pulsada
+			Input.parse_input_event(ev)
+	elif estimulo == "pulso":
+		var origen: Vector2i = Terreno3D.celda_de(j.global_position)
+		var solo_origen: Callable = func(celda: Vector2i) -> bool: return celda == origen
+		Pulso3D.emitir(get_parent(), [origen], "", 2, null, solo_origen, true)
+	else:
+		return false
+	demo_ultima = estimulo
+	demos_hechas += 1
+	_pintar()
+	return true
+
+
+func _demo_pendiente(delta: float) -> void:
+	if _demo_t < 0.0:
+		return
+	_demo_t -= delta
+	if _demo_t > 0.0:
+		return
+	var lista: Array = estimulos_de(actual)
+	if lista.is_empty():
+		_demo_t = -1.0
+		return
+	if demostrar(String(lista[_demo_turno % lista.size()])) or _demo_intentos >= 12:
+		_demo_t = -1.0
+	else:
+		_demo_intentos += 1
+		_demo_t = 0.25
 
 
 ## Deja escritas las páginas 1, 2 y 3 del libro con una flecha de fuego, de agua y de tierra (Pablo, 12/12: «haz que tenga los elementos para hacer
@@ -191,11 +274,15 @@ func _seguir() -> void:
 func _process(delta: float) -> void:
 	if not _listo or _abierto:
 		return
+	_demo_pendiente(delta)
 	_t -= delta
 	if _t <= 0.0:
 		_t = 0.4
 		_poner_captador_el_primero()
 		_seguir()
+		var jg: Node3D = _jugador()
+		if jg != null and jg.get("vida") != null and float(jg.get("vida")) < 100.0 and not bool(jg.get("muerto")):
+			jg.set("vida", 100.0)          # las demostraciones (fuego al lado, trampas) no deben matar a quien revisa
 
 
 ## Las teclas no se leen en el `_input` de este nodo: el libro, el HUD y el menú de pausa se crean después, reciben antes el evento y se lo quedaban
@@ -277,6 +364,17 @@ func tecla(k: InputEventKey) -> bool:
 			ir_a(actual - 1)
 		KEY_HOME:
 			siguiente_pendiente()
+		KEY_END:
+			# Repite la demostración con el siguiente estímulo al que reacciona (si la pieza ya se gastó, F5 la repone y la repite).
+			if demo_ultima != "":
+				_demo_turno += 1
+			_demo_t = 0.05
+			_demo_intentos = 0
+		KEY_DELETE:
+			demo_activa = not demo_activa
+			if not demo_activa:
+				_demo_t = -1.0
+			_pintar()
 		KEY_F5:
 			reiniciar.call_deferred()          # diferido: recargar la escena dentro del reparto de la tecla dejaba este nodo sin árbol a media función
 		KEY_ENTER, KEY_KP_ENTER:
@@ -482,8 +580,22 @@ func _pintar() -> void:
 		t += "\n[color=#c8b890]%s[/color]\n" % medido.replace("[", "(").replace("]", ")")
 	if String(p["propone"]) != "":
 		t += "\n[color=#e8c070]Claude: %s[/color]\n" % String(p["propone"])
+	var lista: Array = estimulos_de(actual)
+	if not demo_activa:
+		t += "\n[color=#e8c070]Demostración automática apagada (Supr la enciende)[/color]"
+	elif lista.is_empty():
+		t += "\n[color=#e8c070]Sin demostración: no reacciona a nada de lo medido[/color]"
+	elif demo_ultima != "":
+		t += "\n[color=#9fd27a]▶ Lanzado solo: %s[/color]" % String(NOMBRE_ESTIMULO[demo_ultima])
+	else:
+		t += "\n[color=#9fd27a]▶ Se lanza solo: %s[/color]" % String(NOMBRE_ESTIMULO[lista[_demo_turno % lista.size()]])
+	if lista.size() > 1:
+		var nombres: Array = []
+		for e in lista:
+			nombres.append(String(NOMBRE_ESTIMULO[e]))
+		t += "[color=#a09880]  (Fin = el siguiente de: %s)[/color]" % ", ".join(nombres)
 	t += "\n[color=#a09880]Libro: 1 fuego · 2 agua · 3 tierra (flecha) · E usar[/color]"
-	t += "\n[color=#a09880]AvPág/RePág (o Alt+→ / Alt+←) pieza · Inicio siguiente sin veredicto\nF5 reiniciar esta pieza · Intro veredicto[/color]"
+	t += "\n[color=#a09880]AvPág/RePág (o Alt+→ / Alt+←) pieza · Inicio siguiente sin veredicto\nF5 reponer la pieza y repetir · Fin repetir · Supr sin demostración\nIntro veredicto[/color]"
 	_hud.text = t
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_panel.reset_size()

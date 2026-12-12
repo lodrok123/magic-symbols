@@ -103,6 +103,33 @@ func _escenario() -> void:
 	await _pulsar(KEY_PAGEUP)
 	await _pulsar(KEY_HOME)
 	_ok("18 Inicio salta las dos ya revisadas", rev.actual == 3, str(rev.actual))
+	# --- demostración automática: al llegar, la pieza recibe sola su estímulo y reacciona ---
+	var puzles: Node = maqueta.get_node_or_null("Puzles")
+	var casos: Dictionary = {"seto": ["fuego", "is_lit"], "cofre": ["E", "es_abierto"], "pulsador_agua": ["agua", "activo"]}
+	for id_caso in casos:
+		var idx: int = -1
+		for i in rev.piezas.size():
+			if String(rev.piezas[i]["id"]) == id_caso:
+				idx = i
+		var nodo: Node = puzles.call("nodo", id_caso) if puzles != null else null
+		var antes_demo: Variant = nodo.get(casos[id_caso][1]) if nodo != null else null
+		rev.ir_a(idx)
+		await avanzar_s(4.0)
+		var ahora_demo: Variant = nodo.get(casos[id_caso][1]) if nodo != null and is_instance_valid(nodo) else "consumida"
+		_ok("18b demostración sola en `%s`: se lanza %s y la pieza reacciona" % [id_caso, casos[id_caso][0]],
+			idx >= 0 and String(rev.demo_ultima) == String(casos[id_caso][0]) and antes_demo == false and ahora_demo != false,
+			"lanzado=%s %s: %s → %s" % [rev.demo_ultima, casos[id_caso][1], str(antes_demo), str(ahora_demo)])
+	if DisplayServer.get_name() != "headless":
+		rev.ir_a(53)
+		await avanzar_s(1.6)
+		await RenderingServer.frame_post_draw
+		root.get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://output/matriz_reactivos/revision_demo.png"))
+	await _pulsar(KEY_DELETE)
+	var hechas: int = int(rev.demos_hechas)
+	rev.ir_a(3)
+	await avanzar_s(2.5)
+	_ok("18c Supr apaga la demostración", not rev.demo_activa and int(rev.demos_hechas) == hechas and rev.actual == 3, str(rev.demos_hechas))
+	await _pulsar(KEY_DELETE)
 	# --- F5: recarga y vuelve a la misma pieza ---
 	current_scene = maqueta          # el armazón cuelga la escena de la raíz a mano; en el juego es la escena actual, y F5 recarga «la escena actual»
 	var antes: int = rev.get_instance_id()
