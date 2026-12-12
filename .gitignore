@@ -117,3 +117,11 @@ arte/meshy/activador_agua/originales/
 # python tools/preparar_vfx_curso.py (ver arte/vfx_curso/LEEME.md).
 arte/vfx_curso/*
 !arte/vfx_curso/LEEME.md
+
+# --- Salidas de trabajo y capturas (decision de Pablo, 12/12/2026; plan de optimizacion, fase 0) ---
+# output/ son salidas de revisiones, registros y renders: se regeneran. Lo que ya estaba en git sigue en git.
+output/
+# Las capturas NUEVAS no van a git. Si un documento vigente cita una, se anade a mano con: git add -f <ruta>
+docs/capturas/
+# Copias automaticas que hace el generador de mapas antes de regenerar un nivel.
+mundo/datos_nivel/mapas/*_copia_20*.txt
