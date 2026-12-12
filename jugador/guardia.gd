@@ -740,6 +740,14 @@ var _brazal: Node3D = null
 var _brazal_mat: StandardMaterial3D = null
 var _brazal_albedo: Color = Color.WHITE
 var _brazal_luz: float = 0.0
+## 10/12 (Pablo, opción A): la pose de guardia del brazo izquierdo (GuardiaBrazo3D), que sube y baja con la guardia.
+static var POSE_SUBE: float = 18.0                 ## rapidez (1/s) con que el brazo entra en la pose al alzar la guardia (~0,15 s)
+static var POSE_BAJA: float = 10.0                 ## ...y con que vuelve al bajarla
+var _pose: GuardiaBrazo3D = null
+## 10/12: con 0,6 u y 0,5 el destello apenas se veía desde la cámara del juego; con esto tiñe la mano y la manga.
+static var BRAZAL_LUZ_RADIO: float = 0.9           ## alcance (u) de la luz de la piedra
+static var BRAZAL_LUZ_OMNI: float = 1.4            ## energía de esa luz por cada unidad de emisión de la piedra
+var _brazal_omni: OmniLight3D = null
 
 
 func _actualizar_brazal(delta: float) -> void:
@@ -751,7 +759,12 @@ func _actualizar_brazal(delta: float) -> void:
 		if _brazal == null:
 			return
 		_brazal_mat = _material_piedra(_brazal)
+		_crear_pose()
 	_brazal.visible = ACTIVA
+	if _pose != null and is_instance_valid(_pose):
+		var quiere: float = 1.0 if (ACTIVA and levantada) else 0.0
+		var vel: float = POSE_SUBE if quiere > _pose.influence else POSE_BAJA
+		_pose.influence = move_toward(_pose.influence, quiere, delta * vel) if delta > 0.0 else quiere
 	if _brazal_mat == null or not ACTIVA:
 		return
 	var color: Color = COLOR_CUPULA_MEDIO
@@ -767,6 +780,37 @@ func _actualizar_brazal(delta: float) -> void:
 	_brazal_mat.emission_enabled = _brazal_luz > 0.01
 	_brazal_mat.emission = color
 	_brazal_mat.emission_energy_multiplier = _brazal_luz
+	# 10/12: una luz pequeña en la piedra, para que el destello se lea desde la cámara del juego (la jugadora ocupa ~100 px; la piedra sola, 2 o 3).
+	if _brazal_omni == null or not is_instance_valid(_brazal_omni):
+		_brazal_omni = OmniLight3D.new()
+		_brazal_omni.name = "LuzPiedra"
+		_brazal_omni.omni_range = BRAZAL_LUZ_RADIO
+		_brazal_omni.shadow_enabled = false
+		_brazal_omni.position = Vector3(0.0, 0.025, 0.06)          # sobre la piedra (+Z de la pieza, hacia la mano)
+		_brazal.add_child(_brazal_omni)
+	_brazal_omni.light_color = color
+	_brazal_omni.light_energy = _brazal_luz * BRAZAL_LUZ_OMNI
+	_brazal_omni.visible = _brazal_luz > 0.05
+
+
+## La pose de guardia (GuardiaBrazo3D) colgada del esqueleto del brazal, la última de sus modificadores (va después de la animación y de los demás).
+func _crear_pose() -> void:
+	var n: Node = _brazal
+	while n != null and not (n is Skeleton3D):
+		n = n.get_parent()
+	if n == null:
+		return
+	var sk: Skeleton3D = n as Skeleton3D
+	for h in sk.get_children():
+		if h is GuardiaBrazo3D:
+			_pose = h as GuardiaBrazo3D
+			return
+	_pose = GuardiaBrazo3D.new()
+	_pose.name = "GuardiaBrazo"
+	sk.add_child(_pose)
+	if not _pose.preparar():
+		_pose.queue_free()
+		_pose = null
 
 
 ## Una copia propia del material «piedra» del brazal, puesta como override en su superficie (para no tocar el recurso del GLB).
