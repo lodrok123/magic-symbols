@@ -304,8 +304,13 @@ func _peso_hierba_v4(x: float, z: float) -> float:
 
 
 ## Claro de luz: 0 pegado a la masa (y dentro de ella), 1 en el interior de una sala. Los pasos estrechos quedan a la sombra.
+## El río y sus orillas cuentan siempre como claro (Pablo, 12/12/2026, «la lámina negra de sombras que se monta a la orilla del río»):
+## las masas de dosel son discos que solo dan sombra y el sol del AGUA no los ve (contrato del agua), así que sobre un río estrecho la
+## sombra tapaba las dos orillas y el agua seguía al sol. No se cuelga dosel a menos de RIBERA_AL_SOL del agua.
+const RIBERA_AL_SOL: float = 5.5      ## u; la sombra de una masa se abre hasta ~3,6 u de su punto
+
 func _claro(p: Vector2) -> float:
-	return smoothstep(1.5, 3.9, _g_muestra(_g_muro, p))
+	return maxf(smoothstep(1.5, 3.9, _g_muestra(_g_muro, p)), 1.0 - smoothstep(RIBERA_AL_SOL - 1.5, RIBERA_AL_SOL, _dist_agua(p)))
 
 
 func _en_puzle(c: Vector2i, margen: int = 0) -> bool:

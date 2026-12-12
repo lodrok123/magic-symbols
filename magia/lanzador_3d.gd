@@ -167,7 +167,10 @@ const PROGRESIONES: Dictionary = {
 ## `construir_interfaz` lo monta. Los tres kits de demo llevan «verde» (el color del grimorio de nivel 1).
 static var libro_ui_del_kit: String = ""
 var libro_rojo: LibroRojo = null              ## el libro nuevo de este nivel (null = el nivel usa el de siempre)
-const GRIMORIO_POR_DEFECTO: int = 2            ## nivel del libro de los kits que no dicen `grimorio` (el azul, el de partida desde el 12/11)
+## Nivel del libro de los kits que no dicen `grimorio`. Era 2 (el azul, de partida desde el 12/11); 10/12/2026 (Pablo: «siempre usa el libro más reciente, en este caso
+## el verde»): el 1, el verde. Y el libro que se abre, el nuevo en verde (LIBRO_UI_POR_DEFECTO). Si sale un libro más nuevo, se cambia aquí.
+const GRIMORIO_POR_DEFECTO: int = 1
+const LIBRO_UI_POR_DEFECTO: String = "verde"
 const PROGRESION_FORZADA: String = ""          ## «nivel1», «todo»…: manda sobre el nombre del nivel (para probar)
 ## 22/11: SOLO PARA LAS PRUEBAS. {kit de la escena: kit que se usa en su lugar}. `escenario_base.cargar` pone {"demo_inicio": "pruebas"} para que los escenarios escritos con el
 ## kit de pruebas sigan como estaban. En el juego está siempre vacío.
@@ -724,7 +727,8 @@ static func aplicar_progresion(nombre: String) -> String:
 	var cap: Array = p.get("capacidad", [0, 0])
 	Repertoire.fijar_capacidad(int(cap[0]), int(cap[1]))
 	Equipo3D.nivel_grimorio = clampi(int(p.get("grimorio", GRIMORIO_POR_DEFECTO)), 1, 3)      # 30/11: el libro (el del cinto y la lámina del libro abierto) es el del kit; el modelo ya montado lo refresca `Jugador3D.montar`
-	libro_ui_del_kit = String(p.get("libro_ui", ""))
+	# 10/12/2026 (Pablo: «siempre usa el libro más reciente, en este caso el verde»): un kit que no dice `libro_ui` lleva el más reciente (LIBRO_UI_POR_DEFECTO).
+	libro_ui_del_kit = String(p.get("libro_ui", LIBRO_UI_POR_DEFECTO))
 	Repertoire.kit_de_demo = Repertoire.KITS_DE_DEMO.has(clave)         # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`)
 	Repertoire.set_active(PackedStringArray(p["sellos"]), PackedStringArray(glifos_del_kit(clave)))
 	return clave

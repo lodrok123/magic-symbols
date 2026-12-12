@@ -382,7 +382,9 @@ static func humedad_pie(pos: Vector3) -> int:
 		return 0
 	if Terreno3D.estados != null and (Terreno3D.estados.tiene(c, EstadosSuelo3D.MOJADA)):
 		return 2
-	if Terreno3D.agua_sim != null and (Terreno3D.agua_sim.profundidad_en(pos) > AguaSim3D.PROF_CHARCO or Terreno3D.agua_sim.casilla_mojada(c)):
+	# 10/12 (Pablo: «cuando paso por el puente me está tomando como si anduviera en el agua»): desde el 5/12 el río pasa BAJO los puentes «b»
+	# (`Terreno3D.agua_bajo_puentes`), así que la simulación ve agua ahí. El puente se pisa seco.
+	if Terreno3D.agua_sim != null and Terreno3D.letra_de(c) != "b" and (Terreno3D.agua_sim.profundidad_en(pos) > AguaSim3D.PROF_CHARCO or Terreno3D.agua_sim.casilla_mojada(c)):
 		return 2
 	var centro: Vector3 = Terreno3D.centro_de(c)
 	var medio: float = Terreno3D.casilla * 0.5
@@ -409,7 +411,7 @@ static func salpica_paso(j, pos_pie: Vector3, k: float, moja: int, elegir_pie: b
 		var signo: float = 1.0 if e.par == 0 else -1.0
 		e.par = 1 - e.par
 		punto = pos_pie + Vector3(-dir.z, 0.0, dir.x) * (POLVO_PASO_LADO * signo) + Vector3(0.0, 0.03, 0.0)
-	if Terreno3D.agua_sim != null:
+	if Terreno3D.agua_sim != null and Terreno3D.letra_de(Terreno3D.celda_de(pos_pie)) != "b":     # 10/12: bajo el puente corre agua, pero la gota sale del puente
 		var prof: float = Terreno3D.agua_sim.profundidad_en(pos_pie)
 		if prof > AguaSim3D.PROF_CHARCO:
 			punto.y = maxf(punto.y, Terreno3D.agua_sim.superficie_en(pos_pie) + 0.02)   # en una lámina de agua, desde su superficie
@@ -679,7 +681,8 @@ static func _agua(j, e: EstCam, delta: float) -> void:
 		e.vel_agua = v if v.length() < 15.0 else Vector3.ZERO
 	e.pos_agua = j.position
 	# Con agua en los pies, aunque sea poca: una cuenca a 0,2 u no es «agua» para el juego (se pisa, por debajo de UMBRAL_AGUA) pero se vadea y deja estela.
-	var en_agua_pies: bool = Terreno3D.en_mapa(c) and (Terreno3D.es_agua(c) or (Terreno3D.agua_sim != null and Terreno3D.agua_sim.profundidad_en(j.position) >= ESTELA_PROF_MIN))
+	# 10/12: sobre un puente «b» no hay estela, aunque la simulación vea el río debajo (`agua_bajo_puentes`).
+	var en_agua_pies: bool = Terreno3D.en_mapa(c) and (Terreno3D.es_agua(c) or (Terreno3D.agua_sim != null and Terreno3D.letra_de(c) != "b" and Terreno3D.agua_sim.profundidad_en(j.position) >= ESTELA_PROF_MIN))
 	if ESTELA_AGUA and en_agua_pies:
 		var o: AguaOndas3D = _ondas(j.mundo)
 		if o != null:
