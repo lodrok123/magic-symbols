@@ -109,6 +109,7 @@ func montar() -> void:
 	entrada = Vector2i(0, 2)
 	position = Terreno3D.centro_de(centro, Terreno3D.alto_suelo)
 	for sala in _plantas.get_children():
+		_poblar_magia(sala)
 		_montar_colisiones(sala)
 		_preparar_planta(sala)
 	_construir()
@@ -126,6 +127,58 @@ func _preparar_planta(sala: Node) -> void:
 		var mat := (n as MeshInstance3D).material_override as ShaderMaterial
 		if mat != null and mat.shader != null and mat.shader.resource_path.ends_with("muro_torre_sumicio.gdshader"):
 			mat.set_shader_parameter("suelo_y", global_position.y)
+
+
+## 12/12 (decisión de Pablo MS-363: «más densidad, ya que tenemos más assets (del tipo mágico)»). Cada Marker3D del nodo Magia de una
+## planta lleva en metadata/pieza una pieza del pack Lost Cave (cristales, frascos, velas, plantas que brillan). El pack está fuera de git
+## (tools\preparar_lostcave.cmd): si no está, la planta sale sin ellas. metadata/luz añade un brillo de ese color.
+## Se ponen y se mueven en el editor (herramientas/color_plantas_torre.py las coloca la primera vez).
+const PIEZA_MAGIA := "res://arte/lostcave/piezas/%s.tscn"
+
+
+func _poblar_magia(sala: Node) -> void:
+	var magia := sala.get_node_or_null("Magia")
+	if magia == null:
+		return
+	for marca in magia.get_children():
+		if not marca is Node3D or marca.get_child_count() > 0:
+			continue
+		var nombre := String(marca.get_meta("pieza", ""))
+		var ruta := nombre if nombre.begins_with("res://") else PIEZA_MAGIA % nombre
+		if nombre == "" or not ResourceLoader.exists(ruta):
+			continue
+		var pieza := (load(ruta) as PackedScene).instantiate()
+		marca.add_child(pieza)
+		_apagar_emision(pieza, marca.get_meta("luz", Color.WHITE))
+		if marca.has_meta("luz"):
+			var brillo := OmniLight3D.new()
+			brillo.light_color = marca.get_meta("luz")
+			brillo.light_energy = 0.8
+			brillo.omni_range = 2.6
+			brillo.position = Vector3(0.0, 0.5, 0.0)
+			marca.add_child(brillo)
+
+
+## Los cristales y las plantas de Lost Cave brillan a 2,4 (pensado para la cueva a oscuras): con la luz de la torre salían blancos.
+## Aquí se bajan a EMISION_MAGIA para que se vea su color. Copia del material: la cueva no cambia.
+const EMISION_MAGIA := 0.45
+
+
+## `tinte`: el color de su brillo (metadata/luz). La textura de los cristales es casi blanca; teñidos se leen como cristal azul o rojo.
+func _apagar_emision(pieza: Node, tinte: Color) -> void:
+	for m in pieza.find_children("*", "MeshInstance3D", true, false):
+		var mi := m as MeshInstance3D
+		for s in mi.get_surface_override_material_count():
+			var mat := mi.get_active_material(s) as BaseMaterial3D
+			if mat == null or not mat.emission_enabled:
+				continue
+			var copia := mat.duplicate() as BaseMaterial3D
+			copia.emission_energy_multiplier = minf(copia.emission_energy_multiplier, EMISION_MAGIA)
+			# Metálicos al 100 % y sin nada que reflejar, los cristales se veían grises: así enseñan su azul o su rojo.
+			copia.metallic = minf(copia.metallic, 0.25)
+			copia.albedo_color = copia.albedo_color * tinte.lerp(Color.WHITE, 0.25)
+			copia.emission = tinte
+			mi.set_surface_override_material(s, copia)
 
 
 ## La cámara de la torre usa el ambiente del mundo, pero con fondo liso en penumbra en vez del cielo.

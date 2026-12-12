@@ -415,3 +415,28 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.000, 1.800, -3.400)
 light_color = Color(1.000, 0.800, 0.520, 1)
 light_energy = 1.40
 omni_range = 7.00
+
+[node name="Magia" type="Node3D" parent="."]
+
+[node name="crystal_red_a" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.9848, 0, -0.1736, 0, 1.0000, 0, 0.1736, 0, 0.9848, -5.000, 0.030, -5.000)
+metadata/pieza = "lost_crystal_red_a"
+metadata/luz = Color(1.000, 0.450, 0.400, 1)
+
+[node name="crystal_blue_b" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.7250, 0, 0.3381, 0, 0.8000, 0, -0.3381, 0, 0.7250, 5.000, 0.030, -5.000)
+metadata/pieza = "lost_crystal_blue_b"
+metadata/luz = Color(0.450, 0.700, 1.000, 1)
+
+[node name="spiral_plant" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.9000, 0, -0.0000, 0, 0.9000, 0, 0.0000, 0, 0.9000, -5.000, 0.030, -2.500)
+metadata/pieza = "lost_spiral_plant"
+
+[node name="glowingplant_a" type="Marker3D" parent="Magia"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 5.100, 0.030, -2.600)
+metadata/pieza = "lost_glowingplant_a"
+metadata/luz = Color(0.550, 1.000, 0.700, 1)
+
+[node name="glowingplant_b" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.3078, 0, -0.8457, 0, 0.9000, 0, 0.8457, 0, 0.3078, 4.850, 0.030, -2.350)
+metadata/pieza = "lost_glowingplant_b"

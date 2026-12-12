@@ -73,6 +73,58 @@ PLANTAS = [
 ]
 
 
+# Densidad mágica (decisión de Pablo MS-363, 11/12: «también puedes añadir más densidad ya que tenemos más assets (del tipo mágico)»).
+# Las piezas son del pack Lost Cave (arte/lostcave, fuera de git): cada una es un Marker3D en el nodo Magia de la planta, con la pieza en
+# metadata/pieza; interior_torre.gd la carga al montar si está (en otra máquina sin el pack, la planta sale sin ellas y no falla).
+# (pieza, x, y, z, giro en grados, escala, luz o None). y = altura del sitio: 0,03 el suelo, 0,83 las mesas, 0,95 los pupitres, 1,55 los anaqueles.
+AZUL = (0.45, 0.70, 1.00)
+ROJO = (1.00, 0.45, 0.40)
+VERDE = (0.55, 1.00, 0.70)
+MAGIA = {
+    'aula': [
+        ('lost_crystal_blue_b', 5.0, 0.03, -5.0, 20, 0.7, AZUL),         # rincón del noreste
+        ('lost_smallcrystals', 5.0, 0.03, 5.0, -30, 0.8, None),          # rincón del sureste
+        ('lost_glowingplant_a', -5.1, 0.03, 4.9, 0, 1.0, VERDE),         # rincón del suroeste
+        ('lost_glowingplant_b', -4.8, 0.03, 5.15, 40, 0.9, None),
+        ('lost_bottle_a', -3.4, 0.83, -4.6, 0, 1.0, None),               # mesa de lectura de la ventana
+        ('lost_candle_c', -0.7, 0.83, -4.5, 15, 1.0, None),
+        ('lost_singlecrystal_blue_a', 1.9, 0.83, -4.7, 10, 0.45, None),  # mesa de lectura del este
+        ('lost_bottle_c', 2.3, 0.83, -4.6, 0, 1.0, None),
+    ],
+    'estudio': [
+        ('lost_crystal_red_a', 5.0, 0.03, -5.0, -15, 0.9, ROJO),
+        ('lost_glowingplant_a', -5.1, 0.03, -5.0, 0, 1.0, VERDE),
+        ('lost_glowingplant_b', -4.8, 0.03, -5.2, 60, 0.9, None),
+        ('lost_bottle_e', -2.5, 0.95, -4.2, 0, 0.8, None),               # puesto 3
+        ('lost_singlecrystal_red_a', 2.45, 0.95, -4.15, 30, 0.45, None), # puesto 4
+        ('lost_smallcrystals', 5.0, 0.03, 5.0, 10, 0.7, None),
+    ],
+    'biblioteca': [
+        ('lost_crystal_blue_a', 5.0, 0.03, -5.0, 25, 0.55, AZUL),
+        ('lost_lantern', -2.8, 1.55, -4.25, 0, 1.0, None),               # encima del anaquel 2
+        ('lost_bottle_a', 1.4, 1.55, -4.25, 0, 1.0, None),               # encima del anaquel 4
+        ('lost_book_a', -1.0, 0.83, -3.4, 25, 1.0, None),                # mesa de lectura
+        ('lost_candle_c', -3.8, 0.83, -3.3, 0, 1.0, None),
+        ('lost_singlecrystal_blue_a', 0.25, 0.83, -3.45, -20, 0.45, None),
+        ('lost_glowingplant_a', -5.1, 0.03, 5.0, 0, 1.0, VERDE),
+    ],
+    'celdas': [
+        ('lost_lantern', -3.55, 0.03, -4.6, 0, 1.0, None),               # junto a cada cama
+        ('lost_bottle_c', 2.95, 0.03, -4.5, 0, 1.0, None),
+        ('lost_glowingplant_b', -3.6, 0.03, 4.6, 0, 1.0, VERDE),         # la cama de Mid
+        ('lost_smallcrystals', 2.7, 0.03, 4.6, 45, 0.5, None),
+        ('lost_crystal_blue_b', 5.0, 0.03, -5.0, -10, 0.6, AZUL),
+    ],
+    'despacho': [
+        ('lost_crystal_red_a', -5.0, 0.03, -5.0, 10, 1.0, ROJO),         # los rincones de la Maestre
+        ('lost_crystal_blue_b', 5.0, 0.03, -5.0, -25, 0.8, AZUL),
+        ('lost_spiral_plant', -5.0, 0.03, -2.5, 0, 0.9, None),
+        ('lost_glowingplant_a', 5.1, 0.03, -2.6, 0, 1.0, VERDE),
+        ('lost_glowingplant_b', 4.85, 0.03, -2.35, 70, 0.9, None),
+    ],
+}
+
+
 def escribir_materiales():
     for planta, m in MUROS.items():
         texto = ('[gd_resource type="ShaderMaterial" format=3]\n\n'
@@ -144,6 +196,19 @@ def procesar(archivo, planta, alfombras, luces):
                    'light_color = %s' % srgb(color),
                    'light_energy = %.2f' % energia,
                    'omni_range = %.2f' % alcance, '']
+    bloque += ['[node name="Magia" type="Node3D" parent="."]', '']
+    vistos = {}
+    for pieza, x, y, z, giro, escala, luz in MAGIA[planta]:
+        vistos[pieza] = vistos.get(pieza, 0) + 1
+        nombre = pieza.replace('lost_', '') + ('' if vistos[pieza] == 1 else str(vistos[pieza]))
+        import math
+        c, s = math.cos(math.radians(giro)) * escala, math.sin(math.radians(giro)) * escala
+        bloque += ['[node name="%s" type="Marker3D" parent="Magia"]' % nombre,
+                   'transform = Transform3D(%.4f, 0, %.4f, 0, %.4f, 0, %.4f, 0, %.4f, %.3f, %.3f, %.3f)' % (c, -s, escala, s, c, x, y, z),
+                   'metadata/pieza = "%s"' % pieza]
+        if luz:
+            bloque.append('metadata/luz = %s' % srgb(luz))
+        bloque.append('')
     t += '\n'.join(bloque)
     open(ruta, 'w', encoding='utf-8', newline='\n').write(t)
     print(archivo, 'listo')

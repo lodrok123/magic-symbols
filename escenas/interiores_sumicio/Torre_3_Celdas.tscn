@@ -550,3 +550,27 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.400, 1.200, 3.200)
 light_color = Color(1.000, 0.680, 0.400, 1)
 light_energy = 0.70
 omni_range = 4.00
+
+[node name="Magia" type="Node3D" parent="."]
+
+[node name="lantern" type="Marker3D" parent="Magia"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -3.550, 0.030, -4.600)
+metadata/pieza = "lost_lantern"
+
+[node name="bottle_c" type="Marker3D" parent="Magia"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, 2.950, 0.030, -4.500)
+metadata/pieza = "lost_bottle_c"
+
+[node name="glowingplant_b" type="Marker3D" parent="Magia"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -3.600, 0.030, 4.600)
+metadata/pieza = "lost_glowingplant_b"
+metadata/luz = Color(0.550, 1.000, 0.700, 1)
+
+[node name="smallcrystals" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.3536, 0, -0.3536, 0, 0.5000, 0, 0.3536, 0, 0.3536, 2.700, 0.030, 4.600)
+metadata/pieza = "lost_smallcrystals"
+
+[node name="crystal_blue_b" type="Marker3D" parent="Magia"]
+transform = Transform3D(0.5909, 0, 0.1042, 0, 0.6000, 0, -0.1042, 0, 0.5909, 5.000, 0.030, -5.000)
+metadata/pieza = "lost_crystal_blue_b"
+metadata/luz = Color(0.450, 0.700, 1.000, 1)
