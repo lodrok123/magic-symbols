@@ -1,8 +1,8 @@
 extends RefCounted
 ## 12/12/2026 (Pablo: «Puedes crear corrales de animales fuera (incluso añadir un jabalí no agresivo para aprovechar el modelo)»).
-## Dos corrales en la subida, FUERA de la empalizada, a los lados del camino:
-##   · el grande, al este, en el llano de abajo (cerca de la Fraga): el jabalí manso que pasea, un cerdo, el abrevadero y el comedero;
-##   · el pequeño, al oeste, junto a la cancela: la vaca rubia tumbada y otro cerdo.
+## Después (Pablo, 12/12: «Mételo todo dentro del pueblo. Amplía el pueblo»): con la empalizada ampliada, los dos corrales van DENTRO:
+##   · el grande, en la loma del sureste (planta 5), al sur del obrador: el jabalí manso que pasea, un cerdo, el abrevadero y el comedero;
+##   · el pequeño, en la hondonada del suroeste (planta 3), al sur de Sabela: la vaca rubia tumbada y otro cerdo.
 ## La cerca es la de troncos y cuerdas de Meshy (arte/meshy/piezas/valla.glb), con el material del juego (Ocluso3D) y la madera parda de la
 ## fase 1. Cada lado lleva un cuerpo en la capa de lo sólido: los corrales están cerrados y la jugadora no entra.
 ## Se monta desde escenas/monte_sumicio_mundo.gd (_antes_de_cargar_partida). `ACTIVO = false` o `-- sumicio-sin-corrales`: sin corrales.
@@ -20,14 +20,14 @@ const ATREZO := "res://arte/sh_assets/atrezo/sh_%s.glb"
 const ESCALA_ATREZO := 0.42
 const TINTE_ATREZO := Color(0.74, 0.61, 0.51)   ## TINTE «contenedor» del atrezo × ATREZO_TINTE de la fase 1
 
-## Rectángulos en el plano (x, z) del mundo. Medidos con las casillas del nivel (output/revision_sumicio_2026-12-11/sondeo_casillas.gd):
-## el grande ocupa las casillas 15-17 × 22-25 (llano a 1,0 m; en las filas 19-21 la 17 ya está vacía: con ellas una esquina quedaba en el aire); el camino baja por las 7-12 y la salida al Guardabosques está en (12, 24);
-## el pequeño, las 5-6 × 17-19 (a 2,0 m), entre el borde oeste y el camino, que ahí va por la 9-11.
+## Rectángulos en el plano (x, z) del mundo, dentro del círculo de la empalizada (centro (26,45; 26,45), radio 24,4 m) con más de 1 m de holgura
+## para la hierba de su pie: el grande, casillas 17-19 × 14-17 (loma a planta 5); el pequeño, 2-4 × 13-15 (hondonada a planta 3).
+## Casillas: floor(p / 2,3). Ninguna esquina sobre casilla vacía (lo comprueba herramientas/prueba_corrales_sumicio.gd).
 const CORRALES := [
-	{"nombre": "CorralGrande", "rect": Rect2(34.9, 50.8, 6.2, 7.9),
+	{"nombre": "CorralGrande", "rect": Rect2(39.4, 33.4, 5.4, 7.0),
 		"animales": [["jabali", Vector2(0.5, 0.45), 0.0], ["cerdo", Vector2(0.25, 0.8), 2.4]],
 		"cosas": [["barril_bajo", Vector2(0.12, 0.14), 0.3], ["cajon_abierto", Vector2(0.86, 0.12), 1.2], ["troncos", Vector2(0.84, 0.88), 0.2]]},
-	{"nombre": "CorralPequeno", "rect": Rect2(11.7, 39.7, 4.3, 5.2),
+	{"nombre": "CorralPequeno", "rect": Rect2(6.0, 31.5, 4.5, 5.0),
 		"animales": [["vaca", Vector2(0.5, 0.42), 2.0], ["cerdo", Vector2(0.62, 0.82), -0.8]],
 		"cosas": [["barril_bajo", Vector2(0.16, 0.85), 0.0]]},
 ]

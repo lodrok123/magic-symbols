@@ -24,6 +24,8 @@ const MEZCLA_HIERBA_SUMICIO := AcabadoSuelo.MEZCLA_HIERBA
 const Aspecto = preload("res://escenas/monte_sumicio_aspecto.gd")
 ## 12/12/2026: corrales con animales fuera de la empalizada, en la subida (y un jabalí manso que pasea).
 const Corrales = preload("res://escenas/monte_sumicio_corrales.gd")
+## 12/12/2026: la escalinata de la Torre (peldaños de granito) y las peñas del cerro.
+const Escalinata = preload("res://escenas/monte_sumicio_escalinata.gd")
 
 
 func _ready() -> void:
@@ -110,6 +112,7 @@ func _antes_de_cargar_partida() -> void:
 	_retirar_base_visual_torre()
 	_vestir_suelo()
 	Aspecto.vestir(self, $Maqueta)
+	Escalinata.montar(self)
 	Corrales.montar(self)
 	var jugador := get_node("Jugador3D") as Jugador3D
 	var inicio := jugador.position

@@ -40,8 +40,19 @@ func _initialize() -> void:
 	# El camino de la subida y la salida al Guardabosques quedan fuera de los corrales.
 	var maq := escena.get_node("Maqueta")
 	var libres: Array = [Vector2i(maq.get("celda_guardabosques")), Terreno3D.celda_de(maq.inicio.global_position), Terreno3D.celda_de(maq.guardia.global_position)]
-	for z in range(17, 26):
-		libres.append(Vector2i(10 if z < 22 else 8, z))
+	for z in range(11, 31):
+		libres.append(Vector2i(11 if z >= 15 else 10, z))      # 12/12: la calle nueva de la cancela a la escalinata y la subida
+	for p in maq.escolta.get_children():
+		libres.append(Terreno3D.celda_de((p as Node3D).global_position))
+	# 12/12 (Pablo: «Mételo todo dentro del pueblo»): los corrales, enteros dentro del círculo de la empalizada.
+	var anillo: Dictionary = maq.get("_anillo")
+	for d in Corrales.CORRALES:
+		var r: Rect2 = d["rect"]
+		var fuera := 0
+		for e in [r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)]:
+			if (e as Vector2).distance_to(Vector2(anillo["centro"].x, anillo["centro"].z)) > float(anillo["radio"]) - 1.0:
+				fuera += 1
+		_ok(fuera == 0, "%s: dentro de la empalizada, con 1 m de holgura" % d["nombre"])
 	var pisado := 0
 	for c in libres:
 		var centro := Terreno3D.centro_de(c)

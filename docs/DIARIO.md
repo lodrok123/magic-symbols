@@ -17529,3 +17529,25 @@ Decisión de Pablo: hacer la fase 1 de `docs/REVISION_PUEBLO_SUMICIO_2026-12-12.
   - recorrido, colisiones, gremio, torre_plantas y encargo.
 - Fotos en `docs/capturas/revision_pueblo_2026-12-12/corrales/` y `lamina_corrales.jpg`.
 - Sin jugar.
+
+### 12/12/2026 — Juego: Monte Sumicio ampliado, con relieve, cerro y escalinata de la Torre, corrales dentro (Pablo: «Mételo todo dentro del pueblo. Amplía el pueblo. Dale la geografía irregular que tiene y unas escaleras para acceder a la torre como en el concept»)
+
+- `herramientas/ampliar_pueblo_sumicio.gd` reescribe una sola vez `mundo/datos_nivel/Nivel_MonteSumicio.tscn`. Lleva una guarda: no se aplica dos veces.
+  - **Empalizada:** el cuadrado de tramos pasa a x 1..21 × z 1..21, y el radio, de 17,5 a 24,4 m: casi el doble de pueblo. Casas, torre y obrador no se mueven.
+  - **Cancela y subida:** la cancela pasa a (11, 21). La subida se corre 5 filas al sur y 1 al este, y la Fraga queda en (9, 29).
+  - **Relieve:** pueblo a planta 4, lomas a 5 (noroeste, noreste con un peñasco a 6, sureste) y hondonadas a 3 (suroeste y la entrada). Entre vecinas hay como mucho una planta.
+  - **Cerro de la Torre:** está a planta 8, +2,07 m. La torre sube con él.
+  - **Escalinata:** casillas (10,10) a 5, (10,9) a 6 y (10,8) a 7, hasta el rellano de la fila 7. Fuera de ella, el cerro es pared.
+  - **Escolta:** dos pasos nuevos, al pie de la escalinata y en el rellano.
+- `escenas/monte_sumicio_escalinata.gd` (nuevo). Interruptor: `-- sumicio-sin-escalinata`.
+  - 13 peldaños de granito, cada uno a la altura de los pies.
+  - Peñas sólidas al pie de las paredes del cerro y a los costados de la escalinata, con rocas de Meshy teñidas a granito.
+- `Jugador3D.tope_niveles_nivel` pasa de 2 a 4 en Sumicio.
+- Corrales dentro de la empalizada: el grande en la loma del sureste y el pequeño en la hondonada del suroeste.
+- Trampas:
+  - las losetas `_MEDIA` quedan 0,26 m más bajas: la del pie de la escalinata dejaba el primer peldaño a 0,78 y no se subía andando;
+  - no usar `Terreno3D.rampas_acotadas` fuera de la torre, porque `interior_torre` las vacía al cambiar de planta. Las rampas de `PendientesSuelo3D` ya suben los pies medio escalón por borde;
+  - la cámara del juego, desde arriba, no deja ver la altura del cerro: hay que mirarlo en las vistas bajas.
+- Pruebas nuevas: `prueba_escalinata_sumicio`, y `prueba_corrales_sumicio` puesta al día.
+- Fotos en `docs/capturas/revision_pueblo_2026-12-12/ampliado/`.
+- Sin jugar.
