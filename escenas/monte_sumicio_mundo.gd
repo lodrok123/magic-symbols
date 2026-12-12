@@ -22,6 +22,8 @@ const MEZCLA_HIERBA_SUMICIO := AcabadoSuelo.MEZCLA_HIERBA
 
 ## 12/12/2026 · fase 1 del pueblo: humo, niebla, montes, color de pallozas, empedrado de granito y luz (interruptor `Aspecto.activo`).
 const Aspecto = preload("res://escenas/monte_sumicio_aspecto.gd")
+## 12/12/2026: corrales con animales fuera de la empalizada, en la subida (y un jabalí manso que pasea).
+const Corrales = preload("res://escenas/monte_sumicio_corrales.gd")
 
 
 func _ready() -> void:
@@ -108,6 +110,7 @@ func _antes_de_cargar_partida() -> void:
 	_retirar_base_visual_torre()
 	_vestir_suelo()
 	Aspecto.vestir(self, $Maqueta)
+	Corrales.montar(self)
 	var jugador := get_node("Jugador3D") as Jugador3D
 	var inicio := jugador.position
 	inicio.y = Terreno3D.y_pies(Terreno3D.celda_de(inicio))

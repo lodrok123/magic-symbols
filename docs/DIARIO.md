@@ -17512,3 +17512,20 @@ Decisión de Pablo: hacer la fase 1 de `docs/REVISION_PUEBLO_SUMICIO_2026-12-12.
 - Lámina antes/ahora en `docs/capturas/revision_pueblo_2026-12-12/`.
 - Sin jugar.
 - Pendiente: los montes de una sola silueta, el borde del mapa en las vistas aéreas y la luz, que cambia poco.
+
+### 12/12/2026 — Juego: Monte Sumicio, corrales en la subida y jabalí manso (Pablo: «Puedes crear corrales de animales fuera (incluso añadir un jabalí no agresivo para aprovechar el modelo)»)
+
+- `escenas/monte_sumicio_corrales.gd` (nuevo). Interruptor: `-- sumicio-sin-corrales`.
+  - Dos corrales fuera de la empalizada, a los lados del camino de la subida.
+  - El grande está al este, en el llano de abajo, y tiene el jabalí, un cerdo, un abrevadero, un comedero y leña. El pequeño está al oeste, junto a la cancela, y tiene la vaca tumbada y un cerdo.
+  - La cerca es de troncos de Meshy (`arte/meshy/piezas/valla.glb`) con la madera parda de la fase 1. Cada lado es sólido.
+  - Quita las rocas y matas sueltas que caigan dentro.
+- `escenas/jabali_manso.gd` (nuevo): el jabalí rigado del Verraco, sin barda ni combate.
+  - Pasea por el corral y se para a comer, mirar o sentarse.
+  - Si Mid se acerca, se aparta trotando.
+- Trampa: las casillas son `floor(p / 2,3)`. En las filas 19-21 la columna 17 está vacía: con ellas la cerca quedaba en el aire.
+- Pruebas con 0 fallos:
+  - `herramientas/prueba_corrales_sumicio.gd` (nueva);
+  - recorrido, colisiones, gremio, torre_plantas y encargo.
+- Fotos en `docs/capturas/revision_pueblo_2026-12-12/corrales/` y `lamina_corrales.jpg`.
+- Sin jugar.
