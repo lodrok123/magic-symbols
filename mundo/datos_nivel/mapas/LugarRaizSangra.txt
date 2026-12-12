@@ -1,0 +1,30 @@
+###############
+###############
+###############
+####.......####
+###.........###
+###.........###
+###....z....###
+###.........###
+###.........###
+####...S...####
+###############
+###############
+###############
+; ======================================================================================================================================
+;  LA RAÍZ QUE SANGRA · LUGAR ÚNICO DEL BOSQUE n.º 2 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_raiz_sangra.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 2). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  Una raíz de Giamonios cruza el claro; cuencos de savia a este lado y, al otro, el cofre épico con un fragmento de savia. Se pasa quemando el zarzal del único hueco.
+;  Se juega solo con escenas/PruebaLugarRaizSangra.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..11,9 bosque mezcla=0.5 nombre=lugar_raiz_sangra rotulo=La_raíz_que_sangra botin=bosque
+; pieza zarza seto 7 6
+; pieza tronco_0 decorado 3 6 modelo=tronco_seco dx=-0.1 escala=5 giro=4
+; pieza tronco_1 decorado 5 6 modelo=tronco_seco dx=-0.5 escala=5 giro=-5
+; pieza tronco_2 decorado 9 6 modelo=tronco_seco dx=0.5 escala=5 giro=-4
+; pieza tronco_3 decorado 11 6 modelo=tronco_seco dx=0.1 escala=5 giro=6
+; pieza cuenco_a decorado 5 7 modelo=campamento_cazo escala=2.2 dz=0.2
+; pieza cuenco_b decorado 9 7 modelo=campamento_cazo escala=2.2 dz=0.2
+; pieza cuenco_c decorado 10 8 modelo=campamento_cazo escala=2 dx=-0.3
+; pieza tabla decorado 4 8 modelo=cartel escala=3.2 giro=20
+; pieza cofre cofre 7 4 modelo=epico abierto=lugarraizsangra.lugar.cofre da=fragmento_savia:1

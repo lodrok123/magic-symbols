@@ -1,0 +1,14 @@
+; catalogo lugar_apostadero_biosbardo
+; titulo El apostadero del biosbardo
+; tipo lugar
+; solo_mano si
+; bioma bosque
+; necesita fuego
+;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 7, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 7).
+;  El saco abierto, el farol apagado y la tabla de la rima. Al encender el farol aparece la nota (un cofre): cogerla pone la flag global.biosbardo.nota, que abre el portón de leño.
+;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarApostaderoBiosbardo.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
+;  se juega solo con escenas/PruebaLugarApostaderoBiosbardo.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
+; validacion pendiente
+; desde_mapa LugarApostaderoBiosbardo
+; entrada s
+; bocas s

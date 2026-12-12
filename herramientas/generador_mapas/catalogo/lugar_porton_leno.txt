@@ -1,0 +1,14 @@
+; catalogo lugar_porton_leno
+; titulo El portón de leño
+; tipo lugar
+; solo_mano si
+; bioma bosque
+; necesita -
+;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 8, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 8).
+;  La empalizada y la puerta de la subida a Monte Sumicio. La puerta solo se abre con la flag global.biosbardo.nota (la nota del apostadero): ponerlo siempre junto con el apostadero.
+;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarPortonLeno.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
+;  se juega solo con escenas/PruebaLugarPortonLeno.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
+; validacion pendiente
+; desde_mapa LugarPortonLeno
+; entrada s
+; bocas n

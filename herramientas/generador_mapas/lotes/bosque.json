@@ -174,6 +174,7 @@
 			"nombre": "BosqueCabana",
 			"descripcion": "La cabaña del guardabosques: un claro grande y seguro con la casa; alrededor, puzles de premio y algún encuentro.",
 			"parametros": {
+				"rotulos_limpios": true,
 				"titulo_nivel": "La senda del guardabosques",
 				"titulos_claros": "0=La senda del guardabosques;1=El claro de la emboscada;7=El calvero de los goblins",
 				"ancho": 84,
@@ -227,6 +228,7 @@
 			"nombre": "BosqueProto01",
 			"descripcion": "Bosque 01 (proto): los 10 puzles de la propuesta, de fuego y empujar, con el del rebote al final.",
 			"parametros": {
+				"rotulos_limpios": true,
 				"titulo_nivel": "Bosque 01 (proto)",
 				"ancho": 96,
 				"alto": 80,
@@ -251,11 +253,11 @@
 			"colocar": {
 				"modo": "claros",
 				"puzles": [
-					"braseros_premio",
+					"manada_al_salto",
 					"piedra_premio",
-					"braseros_puerta",
+					"lf_eje_resina",
 					"contrafuego",
-					"rele_braseros",
+					"arena_reactiva",
 					"piedra_pista",
 					"dragon_brasero",
 					"puente_cuerda",
@@ -274,10 +276,10 @@
 				"6": "rebote_brasero_pared",
 				"7": "setas_veneno",
 				"8": "piedra_premio",
-				"10": "braseros_premio",
-				"11": "braseros_puerta",
+				"10": "manada_al_salto",
+				"11": "lf_eje_resina",
 				"12": "puente_cuerda",
-				"13": "rele_braseros"
+				"13": "arena_reactiva"
 			},
 			"anadidos": [
 				{
@@ -333,6 +335,7 @@
 			"nombre": "BosqueProto02",
 			"descripcion": "Bosque 02 (proto): los 12 puzles de la propuesta (empujar y fuego; los dos de agua, al final), campamento goblin y sala del jefe (elemental del bosque).",
 			"parametros": {
+				"rotulos_limpios": true,
 				"titulo_nivel": "Bosque 02 (proto)",
 				"ancho": 96,
 				"alto": 84,

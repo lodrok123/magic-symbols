@@ -1,0 +1,44 @@
+#################
+#################
+#################
+#####.......#####
+####.........####
+###...........###
+###...........###
+###...........###
+###...........###
+###...........###
+####.........####
+#####...S...#####
+#################
+#################
+#################
+; ======================================================================================================================================
+;  EL CORTÍN · LUGAR ÚNICO DEL BOSQUE n.º 5 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_cortin.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 5). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  Un colmenar cercado con muro de piedra y una puerta estrecha al sur. Fuera, un jabalí con barda de madera (arde). Al vencerlo aparece un cofre entre las colmenas.
+;  Se juega solo con escenas/PruebaLugarCortin.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..13,11 bosque mezcla=0.5 nombre=lugar_cortin rotulo=El_cortín botin=bosque
+; pieza cerca_n1 decorado 6 5 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cerca_n2 decorado 7 5 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cerca_n3 decorado 8 5 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cerca_n4 decorado 9 5 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cerca_n5 decorado 10 5 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cerca_s1 decorado 6 9 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cerca_s2 decorado 7 9 modelo=prov_rock_wall_01 dx=-0.15 dz=0 giro=0
+; pieza cerca_s3 decorado 9 9 modelo=prov_rock_wall_01 dx=0.15 dz=0 giro=0
+; pieza cerca_s4 decorado 10 9 modelo=prov_rock_wall_01 dx=0 dz=0 giro=0
+; pieza cerca_o1 decorado 6 6 modelo=prov_rock_wall_01 dx=0 dz=0 giro=90
+; pieza cerca_o2 decorado 6 7 modelo=prov_rock_wall_01 dx=0 dz=0 giro=90
+; pieza cerca_o3 decorado 6 8 modelo=prov_rock_wall_01 dx=0 dz=0 giro=90
+; pieza cerca_e1 decorado 10 6 modelo=prov_rock_wall_01 dx=0 dz=0 giro=90
+; pieza cerca_e2 decorado 10 7 modelo=prov_rock_wall_01 dx=0 dz=0 giro=90
+; pieza cerca_e3 decorado 10 8 modelo=prov_rock_wall_01 dx=0 dz=0 giro=90
+; pieza colmena_0 colmena 7 6
+; pieza colmena_1 colmena 9 6
+; pieza colmena_2 colmena 7 8
+; pieza colmena_3 colmena 9 8
+; pieza jabali verraco 12 7 mira=o barda=madera
+; puzle gana cuando=jabali.derrotado hace=flag.poner(lugarcortin.lugar.limpio)
+; pieza cofre cofre 8 7 aparece_si=flag.lugarcortin.lugar.limpio abierto=lugarcortin.lugar.cofre da=oro:40+seta_asada:2

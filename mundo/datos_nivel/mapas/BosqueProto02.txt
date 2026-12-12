@@ -83,13 +83,13 @@
 #######################################,.~~v,,##################################################
 ################################################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «BosqueProto02», 96 × 84, algoritmo «bosque», semilla 3.
+;  GENERADO por herramientas/generador_mapas. 2026-12-11. Nivel «BosqueProto02», 96 × 84, algoritmo «bosque», semilla 3.
 ;  17 salas, 0 puertas, 7 enemigos, 3 cofres, 12 jarrones. Escena: escenas/PruebaBosqueProto02.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R vado de piedras · ~ río
-; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":84,"ancho":96,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":40,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":60,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":1,"charcas":0,"claros":15,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.8,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":3.0,"jarrones_zona":true,"kit":"proto_bosques","lado_max":8,"lado_min":4,"lados_salida":"o,n","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueProto02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"runas":"","sala_jefe":"jefe_elemental","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"BosqueProto01:desde_proto02=desde_proto01,MonteSumicio:desde_fraga=desde_proto02","semilla":3,"silueta":60,"simetria":true,"sinuosidad":60,"solo_aceptados":false,"suavizados":2,"tamano_claro":6,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Bosque 02 (proto)","titulos_claros":""}
+; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":84,"ancho":96,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":40,"arqueros":30,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":60,"cabana":"","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":1,"charcas":0,"claros":15,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.8,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":3.0,"jarrones_zona":true,"kit":"proto_bosques","lado_max":8,"lado_min":4,"lados_salida":"o,n","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueProto02","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"ns","rotulo":true,"rotulos_claros":true,"rotulos_limpios":true,"runas":"","sala_jefe":"jefe_elemental","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"BosqueProto01:desde_proto02=desde_proto01,MonteSumicio:desde_fraga=desde_proto02","semilla":3,"silueta":60,"simetria":true,"sinuosidad":60,"solo_aceptados":false,"suavizados":2,"tamano_claro":6,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"Bosque 02 (proto)","titulos_claros":""}
 ; puzles 2>pista_dos_piedras 3>rocas_dos_placas 4>roca_tras_seto 6>cofre_balsa 8>puente_aliviadero 9>riega_pulsador 10>roca_tapa_chorro 11>dos_riegos 12>gotera_brasero 13>vagoneta_curva 15>peso_y_brasero 16>buscar_farol_movil
 ; anadidos cofre|comun|oro:20+flor_luna:2|72,25
 ; apariciones a0<pz9
@@ -185,18 +185,18 @@
 ; pieza fte_2 arbol 79 11 modelo=arbol_redondo
 ; pieza fte_3 arbol 34 49 modelo=pino
 ; zona 1,22..12,34 bosque mezcla=0.5 nombre=claro_0 rotulo=La_entrada botin=bosque
-; zona 77,1..88,11 bosque mezcla=0.5 nombre=claro_1 rotulo=El_paso_a_MonteSumicio botin=bosque
-; zona 53,68..64,79 bosque mezcla=0.5 nombre=pz_pista_dos_piedras rotulo=La_pista_de_las_dos_piedras botin=bosque
-; zona 11,68..22,79 bosque mezcla=0.5 nombre=pz_rocas_dos_placas rotulo=Dos_rocas_dos_placas botin=bosque
-; zona 44,20..55,32 bosque mezcla=0.5 nombre=pz_roca_tras_seto rotulo=La_roca_tras_el_seto botin=bosque
+; zona 77,1..88,11 bosque mezcla=0.5 nombre=claro_1 rotulo=El_paso_a_Monte_Sumicio botin=bosque
+; zona 53,68..64,79 bosque mezcla=0.5 nombre=pz_pista_dos_piedras botin=bosque
+; zona 11,68..22,79 bosque mezcla=0.5 nombre=pz_rocas_dos_placas botin=bosque
+; zona 44,20..55,32 bosque mezcla=0.5 nombre=pz_roca_tras_seto botin=bosque
 ; zona 82,48..93,59 bosque mezcla=0.5 nombre=campamento_5 rotulo=El_campamento_goblin botin=campamento
-; zona 25,2..37,13 bosque mezcla=0.5 nombre=pz_cofre_balsa rotulo=El_cofre_que_viene_a_ti botin=bosque
-; zona 11,44..22,56 bosque mezcla=0.5 nombre=pz_puente_aliviadero rotulo=El_puente_y_el_aliviadero botin=bosque
-; zona 67,21..78,32 bosque mezcla=0.5 nombre=pz_riega_pulsador rotulo=Riega_la_placa botin=bosque
-; zona 59,40..71,52 bosque mezcla=0.5 nombre=pz_roca_tapa_chorro rotulo=La_roca_contra_el_chorro botin=bosque
-; zona 53,3..65,15 bosque mezcla=0.5 nombre=pz_dos_riegos rotulo=Dos_riegos_a_la_vez botin=bosque
-; zona 6,4..19,16 bosque mezcla=0.5 nombre=pz_gotera_brasero rotulo=Brasero_bajo_la_gotera botin=bosque
-; zona 20,29..32,41 bosque mezcla=0.5 nombre=pz_vagoneta_curva rotulo=Vagoneta_por_la_curva_a_mano botin=bosque
+; zona 25,2..37,13 bosque mezcla=0.5 nombre=pz_cofre_balsa botin=bosque
+; zona 11,44..22,56 bosque mezcla=0.5 nombre=pz_puente_aliviadero botin=bosque
+; zona 67,21..78,32 bosque mezcla=0.5 nombre=pz_riega_pulsador botin=bosque
+; zona 59,40..71,52 bosque mezcla=0.5 nombre=pz_roca_tapa_chorro botin=bosque
+; zona 53,3..65,15 bosque mezcla=0.5 nombre=pz_dos_riegos botin=bosque
+; zona 6,4..19,16 bosque mezcla=0.5 nombre=pz_gotera_brasero botin=bosque
+; zona 20,29..32,41 bosque mezcla=0.5 nombre=pz_vagoneta_curva botin=bosque
 ; zona 79,31..89,43 bosque mezcla=0.5 nombre=claro_14 rotulo=La_guarida_del_jefe botin=bosque
-; zona 30,65..42,77 bosque mezcla=0.5 nombre=pz_peso_y_brasero rotulo=Peso_y_brasa botin=bosque
-; zona 64,58..76,69 bosque mezcla=0.5 nombre=pz_buscar_farol_movil rotulo=El_farol_que_no_para botin=bosque
+; zona 30,65..42,77 bosque mezcla=0.5 nombre=pz_peso_y_brasero botin=bosque
+; zona 64,58..76,69 bosque mezcla=0.5 nombre=pz_buscar_farol_movil botin=bosque

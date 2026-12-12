@@ -1,0 +1,27 @@
+###############
+###############
+###############
+#####..g..#####
+####...g..c####
+###....g....###
+###ggggggggg###
+###....g....###
+####...g...####
+#####..S..#####
+###############
+###############
+###############
+; ======================================================================================================================================
+;  LA FUENTE DEL PETO · LUGAR ÚNICO DEL BOSQUE n.º 9 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_fuente_peto.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 9). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  Un cruce de sendas con un peto de ánimas, una pila con agua y un banco. Ningún enemigo. Curar al beber y fijar la reaparición NO están hechos (no existen como pieza).
+;  Se juega solo con escenas/PruebaLugarFuentePeto.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..11,9 bosque mezcla=0.5 nombre=lugar_fuente_peto rotulo=La_fuente_del_peto botin=bosque
+; pieza peto decorado 4 4 modelo=prov_shrine escala=0.6 giro=135 dx=0.3 dz=0.3
+; pieza vela_a decorado 5 5 modelo=lost_candle_a escala=2 dx=-0.3 dz=-0.3
+; pieza vela_b decorado 5 4 modelo=lost_candle_c escala=2 dx=0.3 dz=0.35
+; pieza banco decorado 9 7 modelo=prov_bench dx=0.3 dz=0.1
+; pieza pila decorado 9 4 modelo=pila_ofrenda escala=2.2 dx=0.2
+; pieza fuente manantial 10 4 caudal=0.3 rampa=no
+; pieza pila_agua cuenca 10 4 celdas=10,4 nivel=0.2 estable=si

@@ -3617,7 +3617,13 @@ func _cabana_en(s: Dictionary, c: Vector2i, modelo: String, def: Dictionary) -> 
 ## se les pone nombre a mano, también a los claros sin papel. Cada zona lleva `nombre=` (sale en el diario de partida: PlayLog.zona).
 ## 3/12 (fase 4): `nombres_salas` ({"id": «Título»}, cualquier algoritmo) se suma a `titulos_claros` y manda sobre él (`nombres_de_salas`). Sin `rotulos_claros`,
 ## pero con rótulo en el mapa (`rotulo`), las salas de `nombres_salas` llevan su zona con rótulo y las demás no (los mapas de antes no tienen la clave: igual que siempre).
+## 11/12/2026 (revisión de niveles, Pablo: «Sí, arregla 1 y 2»): con `rotulos_limpios` (fuera de `parametros_defecto`: los mapas que ya existen no cambian; los
+## de revisión Pt* quieren seguir enseñando el título de la plantilla) las salas de puzle no llevan rótulo, salvo el que se les ponga a mano, y el de la
+## salida usa el nombre del lugar, no el del archivo. Los lugares únicos conservan su título, que es un nombre de sitio.
+const NOMBRES_DESTINO: Dictionary = {"MonteSumicio": "Monte Sumicio", "TerraFina": "Terra Fina", "Cueva_Terrafina": "la Cueva de Terra Fina", "BosqueCabana": "el Bosque del Guardabosques"}
+
 func _rotulos_de_claros() -> void:
+	var limpios: bool = bool(p.get("rotulos_limpios", false))
 	var todas: bool = bool(p.get("rotulos_claros", false))
 	var nuevos: Dictionary = _nombres_nuevos()
 	if not todas and (nuevos.is_empty() or not bool(p["rotulo"])):
@@ -3639,11 +3645,18 @@ func _rotulos_de_claros() -> void:
 					for l in lineas:
 						var t: PackedStringArray = String(l).substr(1).strip_edges().split(" ", false)
 						if t.size() >= 6 and t[0] == "pieza" and t[2] == "salida" and (s["rect"] as Rect2i).has_point(Vector2i(t[3].to_int(), t[4].to_int())):
-							titulo = "El paso a " + t[5].substr(2).split(":")[0].replace("_", " ")
+							var destino: String = t[5].substr(2).split(":")[0]
+							if limpios:
+								# El jugador lee este rótulo: nunca el nombre interno del nivel («El paso a BosqueProto02»).
+								titulo = ("El paso a " + String(NOMBRES_DESTINO[destino])) if NOMBRES_DESTINO.has(destino) else ("El paso a otro bosque" if String(p["estilo"]) == "bosque" else "La salida")
+							else:
+								titulo = "El paso a " + destino.replace("_", " ")
 				"puzle":
 					titulo = String(s.get("titulo", "Un puzle"))
 					if s.has("catalogo"):
 						nombre = "pz_" + String(s["catalogo"])
+						if limpios and not s.has("lugar"):
+							titulo = ""                            # el título de la plantilla cuenta la solución («Voladura: barril contra el muro»): la zona se escribe sin rótulo
 					elif JEFES.has(String(puzles_puestos.get(id, ""))):
 						titulo = String(JEFES[String(puzles_puestos[id])]["titulo"])
 						nombre = "jefe_%d" % id
@@ -3660,13 +3673,13 @@ func _rotulos_de_claros() -> void:
 					nombre = "cabana"
 				"tesoro":
 					titulo = "El claro del tesoro"
-		if titulo == "":
+		if titulo == "" and not (limpios and nombre.begins_with("pz_")):
 			continue
 		var txt: String = titulo.replace(":", "").replace("(", "").replace(")", "").replace(",", "").replace("«", "").replace("»", "").strip_edges().replace(" ", "_")
 		var r: Rect2i = s["rect"]
 		# 30/11 (`jarrones_zona`): la zona declara el botín de su bioma (el campamento, el suyo: esta zona, declarada después, pisaría la del campamento).
 		var botin_z: String = "" if botin_zona() == "" else " botin=" + ("campamento" if rol == "campamento" else botin_zona())
-		lineas.append("; zona %d,%d..%d,%d %s mezcla=0.5 nombre=%s rotulo=%s%s" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, String(p["luz"]), nombre, txt, botin_z])
+		lineas.append("; zona %d,%d..%d,%d %s mezcla=0.5 nombre=%s%s%s" % [r.position.x, r.position.y, r.end.x - 1, r.end.y - 1, String(p["luz"]), nombre, "" if txt == "" else " rotulo=" + txt, botin_z])
 
 
 # =====================================================================================================================

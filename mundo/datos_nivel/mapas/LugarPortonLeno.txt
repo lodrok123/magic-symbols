@@ -1,0 +1,33 @@
+###############
+###############
+###############
+#######.#######
+###.........###
+###.........###
+###....g....###
+###....g....###
+####...g...####
+#####..S..#####
+###############
+###############
+###############
+; ======================================================================================================================================
+;  EL PORTÓN DE LEÑO · LUGAR ÚNICO DEL BOSQUE n.º 8 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_porton_leno.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 8). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  La empalizada y la puerta de la subida a Monte Sumicio. La puerta solo se abre con la flag global.biosbardo.nota (la nota del apostadero): ponerlo siempre junto con el apostadero.
+;  Se juega solo con escenas/PruebaLugarPortonLeno.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..11,9 bosque mezcla=0.5 nombre=lugar_porton_leno rotulo=El_portón_de_leño botin=bosque
+; pieza leno_0 decorado 3 4 modelo=empalizada_sumicio dz=-0.5
+; pieza leno_1 decorado 4 4 modelo=empalizada_sumicio dz=-0.5
+; pieza leno_2 decorado 5 4 modelo=empalizada_sumicio dz=-0.5
+; pieza leno_3 decorado 6 4 modelo=empalizada_sumicio dz=-0.5
+; pieza leno_5 decorado 8 4 modelo=empalizada_sumicio dz=-0.5
+; pieza leno_6 decorado 9 4 modelo=empalizada_sumicio dz=-0.5
+; pieza leno_7 decorado 10 4 modelo=empalizada_sumicio dz=-0.5
+; pieza leno_8 decorado 11 4 modelo=empalizada_sumicio dz=-0.5
+; pieza poste_o decorado 6 4 modelo=lost_totem_a dz=-0.45 dx=0.45 escala=0.7 giro=90
+; pieza poste_e decorado 8 4 modelo=lost_totem_a dz=-0.45 dx=-0.45 escala=0.7 giro=90
+; pieza roca_o decorado 4 6 modelo=prov_rock_large_01 escala=0.6 giro=30
+; pieza roca_e decorado 10 7 modelo=prov_rock_large_01 escala=0.5 giro=110
+; pieza porton puerta 7 3 modelo=llave llave=global.biosbardo.nota abierto=lugarportonleno.lugar.porton

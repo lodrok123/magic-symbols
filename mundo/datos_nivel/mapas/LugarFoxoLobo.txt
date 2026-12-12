@@ -1,0 +1,34 @@
+###############
+###############
+###############
+######ccc######
+######ccc######
+#####.....#####
+#####.....#####
+####.......####
+####.......####
+###.........###
+###.........###
+####...S...####
+###############
+###############
+###############
+; ======================================================================================================================================
+;  EL FOXO DEL LOBO · LUGAR ÚNICO DEL BOSQUE n.º 4 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_foxo_lobo.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 4). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  Dos muros de piedra seca en embudo hasta un foso, con un cofre épico al fondo. Tres lobernos al acecho (no salen al encuentro): el cofre se abre al vencerlos.
+;  Se juega solo con escenas/PruebaLugarFoxoLobo.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..11,11 bosque mezcla=0.5 nombre=lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
+; pieza foso cuenca 6 3 celdas=6,3..8,4
+; pieza muro_o1 decorado 5 5 modelo=prov_rock_wall_01 dx=-0.3 dz=0.5 giro=90 escala=1.15
+; pieza muro_e1 decorado 9 5 modelo=prov_rock_wall_01 dx=0.3 dz=0.5 giro=270 escala=1.15
+; pieza muro_o2 decorado 4 7 modelo=prov_rock_wall_01 dx=-0.3 dz=0.5 giro=98 escala=1.15
+; pieza muro_e2 decorado 10 7 modelo=prov_rock_wall_01 dx=0.3 dz=0.5 giro=262 escala=1.15
+; pieza muro_o3 decorado 3 9 modelo=prov_rock_wall_02 dx=-0.2 dz=0.3 giro=105 escala=1.15
+; pieza muro_e3 decorado 11 9 modelo=prov_rock_wall_02 dx=0.2 dz=0.3 giro=255 escala=1.15
+; pieza lb1 loberno 4 9
+; pieza lb2 loberno 10 9
+; pieza lb3 loberno 7 6
+; pieza vg vigia 5 5 de=3,5..11,11 flag=lugarfoxolobo.lugar.limpio sale=no
+; pieza cofre cofre 7 5 modelo=epico abre_si=flag.lugarfoxolobo.lugar.limpio abierto=lugarfoxolobo.lugar.cofre da=oro:60+tonico_tinta:1

@@ -1,0 +1,14 @@
+; catalogo lugar_laxe_laberinto
+; titulo La laxe del laberinto
+; tipo lugar
+; solo_mano si
+; bioma bosque
+; necesita fuego+flecha
+;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 3, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 3).
+;  La losa del laberinto dentro de un corro de piedras fitas: el cofre legendario del glifo Rebote. Dos braseros en el corro: encendidos los dos, aparece un segundo cofre.
+;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarLaxeLaberinto.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
+;  se juega solo con escenas/PruebaLugarLaxeLaberinto.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
+; validacion pendiente
+; desde_mapa LugarLaxeLaberinto
+; entrada s
+; bocas n e o

@@ -1,0 +1,31 @@
+###############
+###############
+###############
+###.........###
+###.........###
+###ccccccccc###
+###ccccccccc###
+###.........###
+###.ccccc...###
+###.........###
+####...S...####
+###############
+###############
+###############
+; ======================================================================================================================================
+;  EL MUÍÑO DE LA RIBERA · LUGAR ÚNICO DEL BOSQUE n.º 6 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_muino_ribera.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 6). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  Un molino junto al río. La compuerta del canal se abre con fuego: el agua corre, la rueda gira y el puente se tiende. Cofre en la otra orilla.
+;  Se juega solo con escenas/PruebaLugarMuinoRibera.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..11,10 bosque mezcla=0.5 nombre=lugar_muino_ribera rotulo=El_muíño_de_la_ribera botin=bosque
+; pieza rio cuenca 3 5 celdas=3,5..11,6 nivel=0.4 estable=si
+; pieza puente puente 9 6 celdas=9,6+9,5
+; puzle tiende cuando=molino.girando hace=puente.tender
+; pieza manantial manantial 4 8 caudal=1.5 rampa=no
+; pieza canal cuenca 5 8 celdas=5,8..6,8
+; pieza molino molino 5 8 umbral=0.3 hechizo=no
+; pieza compuerta compuerta 7 8 abre_con=fuego
+; pieza desague cuenca 8 8 fijo=0.02
+; pieza casa decorado 10 8 modelo=prov_watermill_house escala=0.42 dz=-0.1
+; pieza cofre cofre 10 3 abierto=lugarmuinoribera.lugar.cofre da=oro:45+pocion:1

@@ -1,0 +1,98 @@
+{
+ "fecha": "2026-12-11",
+ "herramienta": "herramientas/tanda_lugares_bosque.py (planos dibujados, no imágenes generadas)",
+ "encargo": "Lugares únicos para el bosque, con referencia en los PPTX (Terra Fina, Monte Sumicio), el mapa conceptual de la demo, Galicia y otros juegos.",
+ "estado": "Propuestas. No hay nada montado: se monta lo que se acepte.",
+ "puzzles": [
+  {
+   "id": 1,
+   "titulo": "LA BOCA DE LOS TÚNELES",
+   "receta": "LLEGADA · sin combate · guion: Terra Fina (diap. 19 y 45) · juegos: salida de la cueva al mundo abierto (Zelda BotW, Tunic)",
+   "objetivo": "El primer sitio del bosque: la boca por la que salen los Mouros Viajeros. Sustituye al claro «La entrada», que hoy está vacío en los cinco bosques. Va en: Bosque 01 (llegada desde la cueva).",
+   "antes": "Un arco de ladrillo mouro encajado en la roca (la «puerta-túnel con enladrillado» del guion), un farol encendido, el carro y los fardos de un viajero que no está. La senda baja recta hacia un hueco entre árboles por el que se ve el primer claro: la vista enseña adónde ir.",
+   "solucion": "Nada que resolver. Un cofre pequeño con poción junto al carro (regalo de viajero) y la tabla con el aviso de los rateros del bosque. Es el punto de reaparición del nivel.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: lost_minearch, lost_lantern, prov_cart, lost_bag_a, lost_box_a, calca de runa, cartel, cofre. Trabajo: plano de 9 × 8 a mano y plantilla de lugar."
+  },
+  {
+   "id": 2,
+   "titulo": "LA RAÍZ QUE SANGRA",
+   "receta": "FUEGO PRECISO → PREMIO DE VIDA · guion: Terra Fina (diap. 14, la sangre de Giamonios) · juegos: raíces del Gran Árbol Deku (Zelda), santuarios de Kena",
+   "objetivo": "Una raíz de Giamonios, gruesa como un tronco, cruza el claro; de sus grietas aflora savia rojiza que alguien recogía en cuencos. Es el sitio del fragmento de savia del nivel. Va en: Bosque 01 o 02 (desvío con premio).",
+   "antes": "La raíz parte el claro en dos. A este lado, tres cuencos de piedra con savia y el atril de un aprendiz. Al otro, el cofre épico, a la vista. Un zarzal seco tapa el único hueco bajo la raíz.",
+   "solucion": "Se quema el zarzal y se pasa por debajo de la raíz. La savia de los cuencos arde: si la flecha va descuidada prende los cuencos y hay que esperar. Premio: fragmento de savia.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: raiz_mundo, raices_musgo, lost_root_*, cuenco_piedra, atril, seto (zarza), cofre épico, pieza vena. Trabajo: plano de 11 × 8 y plantilla; decidir si la savia de los cuencos arde."
+  },
+  {
+   "id": 3,
+   "titulo": "LA LAXE DEL LABERINTO",
+   "receta": "LUGAR DEL GLIFO · guion: mapa conceptual (Bosque 01 da Rebote) · Galicia: petroglifos de Mogor · juegos: páginas doradas de Tunic, santuarios de Zelda",
+   "objetivo": "El sitio donde se gana el glifo del nivel. Hoy el cofre legendario va en un claro cualquiera («El claro del tesoro»). Va en: Bosque 01 (lugar del glifo Rebote).",
+   "antes": "Una losa de granito grande con un laberinto grabado, dentro de un corro de piedras fitas. En el centro, el cofre legendario. Dos braseros apagados a los lados, cada uno detrás de una piedra fita.",
+   "solucion": "El cofre se abre sin más y da el Rebote. Al cogerlo, la salida del corro se cierra con zarzas verdes: los dos braseros solo se encienden rebotando la flecha en las piedras. Encendidos, las zarzas se retiran.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: calca_petroglifo_suelo, calca_espiral_suelo, piedra_est_*, lost_totemrock_*, pila_ofrenda, braseros, cofre legendario; el puzle es rebote_brasero_pared con otra forma. Trabajo: plano de 11 × 10 y plantilla."
+  },
+  {
+   "id": 4,
+   "titulo": "EL FOXO DEL LOBO",
+   "receta": "EMBOSCADA · LOBERNOS · Galicia: foxos do lobo (trampas de muros convergentes) · juegos: arenas que se cierran de Hades y Death's Door",
+   "objetivo": "Un combate con sitio propio y con premio. Hoy los claros de combate apartados no dan nada. Va en: Bosque 02 (combate con premio).",
+   "antes": "Dos muros de piedra seca que se van juntando en embudo hasta un foso. Calaveras de animal en los muros. Al fondo del embudo, antes del foso, un cofre épico a la vista.",
+   "solucion": "Al abrir el cofre, tres lobernos saltan por encima de los muros (es una emboscada: no salen al encuentro). El embudo deja poco sitio: se pelea de espaldas al foso o se sale hacia la boca ancha. Premio: el cofre épico y, al limpiar, un segundo cofre.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: shd_stone_fence, muro_curvo_piedra, shd_animalskull, loberno, vigía con sale=no, foso a −1. Trabajo: plano de 11 × 10 y plantilla."
+  },
+  {
+   "id": 5,
+   "titulo": "EL CORTÍN",
+   "receta": "DEFENSA · JABALÍ · Galicia: cortíns de Os Ancares (colmenares cercados contra el oso) · guion: Botánica y Herboristería (Monte Sumicio, diap. 36)",
+   "objetivo": "Mete en el bosque al jabalí, que está en la tabla del bioma y no sale en ningún nivel. Da un sitio a las colmenas. Va en: Bosque 01 o Bosque del Guardabosques.",
+   "antes": "Un cercado redondo de piedra, alto, con una puerta estrecha. Dentro, colmenas. Fuera, un jabalí con barda de madera hoza junto al muro.",
+   "solucion": "El jabalí embiste a quien se acerca. Su barda es de madera: arde. Dentro del cortín no cabe, así que la puerta es refugio. Vencido el jabalí, se recoge de las colmenas con calma.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: muro_curvo_piedra, colmena, verraco con barda de madera, zona de recolectables. Trabajo: plano de 11 × 9 y plantilla; decidir qué dan las colmenas."
+  },
+  {
+   "id": 6,
+   "titulo": "EL MUÍÑO DE LA RIBERA",
+   "receta": "AGUA → PASO · guion: mapa conceptual («hay un puente que hay que alimentar con agua para pasar») · Galicia: muíños de río · juegos: molinos de Zelda",
+   "objetivo": "Convierte el cruce del río, que hoy es un vado genérico en todos los bosques, en un lugar reconocible. Es el paso con agua que pide el mapa conceptual. Va en: Bosque del Guardabosques (el puente que se alimenta con agua).",
+   "antes": "Un molino de piedra sobre el río con la rueda parada. El canal que lo alimenta está seco: una compuerta lo cierra aguas arriba. El puente de tablas del molino está recogido.",
+   "solucion": "Se llena el canal (agua en la poza de arriba o abrir la compuerta), la rueda gira y tiende el puente. Cofre dentro del molino.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: prov_watermill_house, prov_watermill_wheel, molino (pieza con umbral), cuenca, compuerta, puente que se tiende por regla. Es puente_aliviadero con edificio. Trabajo: plano de 13 × 9 sobre el río y plantilla."
+  },
+  {
+   "id": 7,
+   "titulo": "EL APOSTADERO DEL BIOSBARDO",
+   "receta": "HISTORIA · NOTA · guion: Monte Sumicio (diap. 32, la prueba del Biosbardo) y mapa conceptual (misión 01 b) · juegos: notas de Tunic y Hob",
+   "objetivo": "El sitio donde se encuentran las notas de la misión del biosbardo. Cuenta la broma de los guardias sin diálogo. Va en: Bosque 02 (las notas de la misión).",
+   "antes": "Un claro pequeño y oscuro. Un saco abierto sujeto con estacas, un farol apagado y una tabla con la rima («Biosbardo, vinte pró saco…»). Huellas grandes que no son de biosbardo rodean el saco y se van al bosque.",
+   "solucion": "Se enciende el farol, como manda la rima. No viene ningún biosbardo: la luz enseña la nota dentro del saco. Las huellas señalan hacia la guarida del Canouro.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: lost_bag_a, lost_lantern (farol que se enciende), cartel, calca de huellas (por hacer con una calca existente). Trabajo: plano de 7 × 7; se repite con variantes, una por nota."
+  },
+  {
+   "id": 8,
+   "titulo": "EL PORTÓN DE LEÑO",
+   "receta": "REMATE DEL NIVEL · guion: Monte Sumicio (diap. 3 y 4, el camino de subida y la muralla de leño) · juegos: puertas de aldea de Zelda",
+   "objetivo": "Da final al nivel: hoy el claro de salida está vacío. Es donde los guardias se ríen de Mid hasta que trae las notas. Va en: Bosque 02 (salida hacia Monte Sumicio).",
+   "antes": "La senda sale de los helechos y sube por roca desnuda. Arriba, una empalizada de troncos aguzados y una puerta cerrada. Dos guardias sumicios asoman por encima.",
+   "solucion": "Sin las notas, los guardias sueltan la rima y no abren. Con las notas, la puerta se abre y es la salida a Monte Sumicio.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: empalizada del campamento goblin, prov_fence, puerta con condición (abre con una flag), rocas de montaña. Trabajo: plano de 11 × 8 y plantilla."
+  },
+  {
+   "id": 9,
+   "titulo": "LA FUENTE DEL PETO",
+   "receta": "DESCANSO · Galicia: petos de ánimas y fuentes de cruce de caminos · juegos: fuente de Hades, banco de Hollow Knight, hoguera de Dark Souls",
+   "objetivo": "Una pausa a mitad de la ruta, que hoy tiene tramos de hasta 60 casillas sin nada. Sitio seguro y punto de reaparición. Va en: Cualquier bosque (a media ruta).",
+   "antes": "Un cruce de sendas. Un peto de ánimas de piedra con una vela, una fuente con su pila y un banco. Ningún enemigo se acerca.",
+   "solucion": "Beber de la fuente cura y rellena la tinta. Encender la vela del peto fija aquí la reaparición.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: prov_shrine, prov_shrine_candle, manantial, pila_ofrenda, prov_bench, tintero (rellena tinta). Trabajo: plano de 9 × 7; curar al beber y fijar la reaparición."
+  },
+  {
+   "id": 10,
+   "titulo": "LA MANO DE GIAMONIOS",
+   "receta": "HITO · guion: mapa conceptual («partes visibles del titán a tener en cuenta en el mapa») y Terra Fina (diap. 2 y 12) · juegos: Shadow of the Colossus, Zelda BotW",
+   "objetivo": "El hito del nivel, visible desde lejos por encima de las copas: recuerda que el bosque crece sobre el titán. Va en: Bosque 02 (hito alto del nivel).",
+   "antes": "Cuatro dedos de piedra musgosa salen de la tierra en arco, más altos que los árboles. Entre ellos, la palma hace un claro hundido con helechos.",
+   "solucion": "Se entra entre dos dedos. En la palma, un cofre épico y una vena de savia. Desde aquí la cámara abre y enseña el resto del nivel.",
+   "reutilizacion_y_trabajo_pendiente": "Piezas que ya existen: vena, musgo, helechos, cofre épico; el rostro de Giamonios ya está modelado (misma piedra). Trabajo: modelo de los dedos (Meshy), plano de 11 × 9."
+  }
+ ]
+}

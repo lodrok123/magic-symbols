@@ -46,7 +46,8 @@
       }
      }
     },
-    "rotulos_claros": true
+    "rotulos_claros": true,
+    "rotulos_limpios": true
    },
    "receta_de": "cueva_terrafina",
    "anadidos": [

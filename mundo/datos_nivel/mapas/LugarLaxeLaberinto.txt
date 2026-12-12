@@ -1,0 +1,39 @@
+###############
+###############
+###############
+#####.....#####
+####.......####
+###.........###
+###...RRR...###
+###.T.RRR.T.###
+###...RRR...###
+###.........###
+####.......####
+#####..S..#####
+###############
+###############
+###############
+; ======================================================================================================================================
+;  LA LAXE DEL LABERINTO · LUGAR ÚNICO DEL BOSQUE n.º 3 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_laxe_laberinto.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 3). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  La losa del laberinto dentro de un corro de piedras fitas: el cofre legendario del glifo Rebote. Dos braseros en el corro: encendidos los dos, aparece un segundo cofre.
+;  Se juega solo con escenas/PruebaLugarLaxeLaberinto.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..11,11 bosque mezcla=0.5 nombre=lugar_laxe_laberinto rotulo=La_laxe_del_laberinto botin=bosque
+; pieza fita_0 decorado 5 4 modelo=lost_totemstone_b giro=45 escala=0.95
+; pieza fita_1 decorado 9 4 modelo=lost_totemstone_b giro=-45 escala=0.95
+; pieza fita_2 decorado 4 6 modelo=lost_totemstone_b giro=80 escala=0.95
+; pieza fita_3 decorado 10 6 modelo=lost_totemstone_b giro=-80 escala=0.95
+; pieza fita_4 decorado 4 8 modelo=lost_totemstone_b giro=100 escala=0.95
+; pieza fita_5 decorado 10 8 modelo=lost_totemstone_b giro=-100 escala=0.95
+; pieza fita_6 decorado 5 10 modelo=lost_totemstone_b giro=135 escala=0.95
+; pieza fita_7 decorado 9 10 modelo=lost_totemstone_b giro=-135 escala=0.95
+; pieza laberinto decorado 7 8 modelo=calca_petroglifo_suelo escala=2
+; pieza espiral_a decorado 6 6 modelo=calca_espiral_suelo
+; pieza espiral_b decorado 8 6 modelo=calca_espiral_suelo
+; pieza cofre cofre 7 7 modelo=legendario glifo=rebote abierto=lugarlaxelaberinto.lugar.cofre
+; pieza br_o brasero 4 7
+; pieza br_e brasero 10 7
+; pieza luces contador 7 4 de=4,7+10,7 modelo=totem
+; puzle listo cuando=luces.todos hace=flag.poner(lugarlaxelaberinto.lugar.hecho)
+; pieza premio cofre 7 9 aparece_si=flag.lugarlaxelaberinto.lugar.hecho abierto=lugarlaxelaberinto.lugar.premio da=oro:40+tonico_tinta:1

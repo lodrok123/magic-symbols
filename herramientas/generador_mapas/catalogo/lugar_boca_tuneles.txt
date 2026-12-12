@@ -1,0 +1,14 @@
+; catalogo lugar_boca_tuneles
+; titulo La boca de los túneles
+; tipo lugar
+; solo_mano si
+; bioma bosque
+; necesita -
+;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 1, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 1).
+;  La llegada al bosque: el arco de ladrillo de los Mouros Viajeros en la pared norte, el farol, el carro y los fardos de un viajero, y un cofre con una poción. Sin mecánica.
+;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarBocaTuneles.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
+;  se juega solo con escenas/PruebaLugarBocaTuneles.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
+; validacion pendiente
+; desde_mapa LugarBocaTuneles
+; entrada s
+; bocas s e o

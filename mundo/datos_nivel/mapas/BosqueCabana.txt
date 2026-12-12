@@ -67,13 +67,13 @@
 ##############################################.,.gg..###############################
 ####################################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-03. Nivel «BosqueCabana», 84 × 68, algoritmo «bosque», semilla 1.
+;  GENERADO por herramientas/generador_mapas. 2026-12-11. Nivel «BosqueCabana», 84 × 68, algoritmo «bosque», semilla 1.
 ;  10 salas, 0 puertas, 6 enemigos, 0 cofres, 9 jarrones. Escena: escenas/PruebaBosqueCabana.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
 ; # pared · . suelo · ~ agua honda · S inicio · W goblin guerrero · A goblin arquero · T brasero · g tierra pisada (pasillos) · R losas (o basalto bajo la lava) · G elemental del bosque
 ; bosque: g camino de tierra · . claro · , hierba corta · v hierba alta (arde) · R vado de piedras · ~ río
-; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":68,"ancho":84,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":50,"arqueros":25,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":40,"cabana":"prov_house_02","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":9,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.4,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":3.0,"jarrones_zona":true,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"s","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueCabana","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"eo","rotulo":true,"rotulos_claros":true,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"MonteSumicio:desde_guardabosques=desde_sumicio","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":6,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"La senda del guardabosques","titulos_claros":"0=La senda del guardabosques;1=El claro de la emboscada;7=El calvero de los goblins"}
+; generador {"acabado":true,"agua":8,"algoritmo":"bosque","alto":68,"ancho":84,"ancho_camino":2,"ancho_pasillo":2,"ancho_precipicio":2,"ancho_rio":2,"apertura":50,"arqueros":25,"b_braseros":true,"b_placa":true,"b_precipicio":true,"b_puente":true,"barreras":0,"braseros":0.0,"bucles":30,"bucles_claros":40,"cabana":"prov_house_02","cabana_en":"","callejones":100,"camara_sala":true,"campamentos":0,"charcas":0,"claros":9,"cofres_variados":true,"decorado":true,"densidad_salas":1.0,"enemigos":0.4,"estilo":"bosque","forma":"rectangulo","fuentes_reactivas":1.0,"hierba_alta":15,"jarrones":3.0,"jarrones_zona":true,"kit":"demo","lado_max":8,"lado_min":4,"lados_salida":"s","llave":false,"luz":"bosque","metodo":"fractal","n_salas":9,"nombre":"BosqueCabana","octavas":4,"paredes":"kit","pasillos":30,"paso_tierra":0,"puertas":50,"puzles":0,"recolectables":3.0,"recto":60,"region_min":12,"relleno":56,"reparto":"dispersas","rio":"eo","rotulo":true,"rotulos_claros":true,"rotulos_limpios":true,"runas":"","sala_jefe":"no","sala_max":4,"sala_min":2,"salas_cerradas":0,"salida_a":"MonteSumicio:desde_guardabosques=desde_sumicio","semilla":1,"silueta":60,"simetria":true,"sinuosidad":50,"solo_aceptados":false,"suavizados":2,"tamano_claro":6,"tamano_sala":10.0,"terreno":true,"tesoro":false,"titulo_nivel":"La senda del guardabosques","titulos_claros":"0=La senda del guardabosques;1=El claro de la emboscada;7=El calvero de los goblins"}
 ; puzles 2>estatuas_sellos 3>puente_aliviadero 4>cofre_balsa 5>braseros_orden 6>escondite_muro 9>dragon_brasero
 ;
 ; zona 1,1..82,66 bosque mezcla=0.8 rotulo=La_senda_del_guardabosques botin=bosque
@@ -140,11 +140,11 @@
 ; pieza fte_3 arbol 45 11 modelo=pino
 ; zona 43,55..55,66 bosque mezcla=0.5 nombre=claro_0 rotulo=La_senda_del_guardabosques botin=bosque
 ; zona 11,8..23,20 bosque mezcla=0.5 nombre=claro_1 rotulo=El_claro_de_la_emboscada botin=bosque
-; zona 69,7..81,19 bosque mezcla=0.5 nombre=pz_estatuas_sellos rotulo=Tres_estatuas_fuego_agua_tierra_ᚱ botin=bosque
-; zona 2,48..14,60 bosque mezcla=0.5 nombre=pz_puente_aliviadero rotulo=El_puente_y_el_aliviadero botin=bosque
-; zona 44,26..56,37 bosque mezcla=0.5 nombre=pz_cofre_balsa rotulo=El_cofre_que_viene_a_ti botin=bosque
-; zona 69,50..81,61 bosque mezcla=0.5 nombre=pz_braseros_orden rotulo=Braseros_en_orden_y_mural_de_barro botin=bosque
-; zona 25,37..36,48 bosque mezcla=0.5 nombre=pz_escondite_muro rotulo=Escondite_tras_el_muro_agrietado botin=bosque
+; zona 69,7..81,19 bosque mezcla=0.5 nombre=pz_estatuas_sellos botin=bosque
+; zona 2,48..14,60 bosque mezcla=0.5 nombre=pz_puente_aliviadero botin=bosque
+; zona 44,26..56,37 bosque mezcla=0.5 nombre=pz_cofre_balsa botin=bosque
+; zona 69,50..81,61 bosque mezcla=0.5 nombre=pz_braseros_orden botin=bosque
+; zona 25,37..36,48 bosque mezcla=0.5 nombre=pz_escondite_muro botin=bosque
 ; zona 45,3..57,14 bosque mezcla=0.5 nombre=claro_7 rotulo=El_calvero_de_los_goblins botin=bosque
 ; zona 3,28..15,41 bosque mezcla=0.5 nombre=cabana rotulo=La_cabaña_del_guardabosques botin=bosque
-; zona 64,26..76,38 bosque mezcla=0.5 nombre=pz_dragon_brasero rotulo=El_brasero_tras_el_chorro botin=bosque
+; zona 64,26..76,38 bosque mezcla=0.5 nombre=pz_dragon_brasero botin=bosque

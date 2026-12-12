@@ -1,0 +1,29 @@
+#############
+#############
+#############
+#####...#####
+####.....####
+###.......###
+###...g...###
+###...g...###
+####..g..####
+#####.S.#####
+#############
+#############
+#############
+; ======================================================================================================================================
+;  LA BOCA DE LOS TÚNELES · LUGAR ÚNICO DEL BOSQUE n.º 1 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_boca_tuneles.txt
+;  Concepto: docs/conceptos/lugares_bosque (ficha 1). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
+;  La llegada al bosque: el arco de ladrillo de los Mouros Viajeros en la pared norte, el farol, el carro y los fardos de un viajero, y un cofre con una poción. Sin mecánica.
+;  Se juega solo con escenas/PruebaLugarBocaTuneles.tscn. La S es la entrada del lugar.
+; ======================================================================================================================================
+; zona 3,3..9,9 bosque mezcla=0.5 nombre=lugar_boca_tuneles rotulo=La_boca_de_los_túneles botin=bosque
+; pieza arco decorado 6 3 modelo=lost_minearch dz=-0.35 escala=1.2
+; pieza farol decorado 8 4 modelo=lost_standinglantern escala=0.55 dx=0.1
+; pieza carro decorado 4 6 modelo=prov_cart giro=25 escala=0.8
+; pieza fardo_a decorado 3 5 modelo=lost_bag_a dx=0.25 escala=1.3
+; pieza fardo_b decorado 4 4 modelo=lost_bag_c dx=-0.2 dz=0.3 escala=1.3 giro=40
+; pieza caja_a decorado 5 4 modelo=prov_crate_01 dx=-0.3 escala=0.6 giro=15
+; pieza barril_a decorado 3 6 modelo=prov_barrel dx=0.2 dz=0.3 escala=0.8
+; pieza tabla decorado 7 8 modelo=cartel escala=3.2 dx=0.2 giro=-20
+; pieza cofre cofre 8 6 abierto=lugarbocatuneles.lugar.cofre da=pocion:1
