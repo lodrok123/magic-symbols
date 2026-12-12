@@ -146,8 +146,21 @@ func _medir(s: Dictionary, estimulo: String) -> Dictionary:
 	fila["_antes"] = _foto(fila, obj)
 	if RUNAS.has(estimulo):
 		fila["dice"] = _dice(nodo, estimulo, Terreno3D.centro_de(obj, 0.0) - Terreno3D.centro_de(desde, 0.0))
-		fila["salio"] = await _lanzar_seguro(estimulo, obj, desde)
-	elif estimulo == "reposo":
+	fila["salio"] = await _estimular(estimulo, obj, desde)
+	await avanzar_s(T_PRONTO)
+	fila["pronto"] = _cambios(fila["_antes"], _foto(fila, obj), nombre)
+	if _cargador != null and bool(_cargador.call("ocupa_manos")):
+		(fila["pronto"] as Dictionary)["en_brazos"] = true
+		_cargador.call("soltar")
+		await avanzar_s(0.5)
+	return fila
+
+
+## Aplica un estímulo a la casilla `obj` con la jugadora en `desde`. false solo si era una flecha y no llegó a salir. Lo usa también la captura de la tanda.
+func _estimular(estimulo: String, obj: Vector2i, desde: Vector2i) -> bool:
+	if RUNAS.has(estimulo):
+		return await _lanzar_seguro(estimulo, obj, desde)
+	if estimulo == "reposo":
 		colocar_jugador(desde)          # el control: la jugadora llega y no hace nada (lo que cambie aquí lo cambia el tiempo o su presencia, no un estímulo)
 	elif estimulo == "E":
 		var hacia: Vector3 = (Terreno3D.centro_de(desde, 0.0) - Terreno3D.centro_de(obj, 0.0)).normalized()
@@ -166,13 +179,7 @@ func _medir(s: Dictionary, estimulo: String) -> Dictionary:
 		colocar_jugador(desde)
 		var solo_origen: Callable = func(c: Vector2i) -> bool: return c == origen
 		Pulso3D.emitir(maqueta, [origen], estimulo.trim_prefix("pulso").trim_prefix("_"), 2, null, solo_origen, true)
-	await avanzar_s(T_PRONTO)
-	fila["pronto"] = _cambios(fila["_antes"], _foto(fila, obj), nombre)
-	if _cargador != null and bool(_cargador.call("ocupa_manos")):
-		(fila["pronto"] as Dictionary)["en_brazos"] = true
-		_cargador.call("soltar")
-		await avanzar_s(0.5)
-	return fila
+	return true
 
 
 ## Lanza la flecha con la jugadora ya asentada en `desde` (recién teletransportada no está «en el suelo» y el hechizo no sale), con la tinta llena y reintentando.

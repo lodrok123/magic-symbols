@@ -1,0 +1,1066 @@
+{
+ "fecha": "2026-12-12",
+ "autor": "Claude",
+ "titulo": "Elementos reactivos (muestrario medido)",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude, por la medida",
+ "nota": "Generada por herramientas/matriz_reactivos/tanda_reactivos.py desde la matriz medida y la hoja maestra. Nivel 1: la pieza al llegar. Nivel 2 (J): después del primer estímulo al que reacciona.",
+ "puzles": {
+  "l_seto": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_seto»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_tronco": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_tronco»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_totem_fuego": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_totem_fuego»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_totem_agua": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_totem_agua»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_totem_rayo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_totem_rayo»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide su elemento.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_fogata": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_fogata»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_brasero": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_brasero»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_seta": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_seta»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: está puesta por letra del mapa y la medida no llega a su nodo (límite de la medida, no de la pieza).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_flor": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_flor»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: está puesta por letra del mapa y la medida no llega a su nodo (límite de la medida, no de la pieza).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_raiz": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_raiz»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: está puesta por letra del mapa y la medida no llega a su nodo (límite de la medida, no de la pieza).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_telarana": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_telarana»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_setas": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_setas»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: está puesta por letra del mapa y la medida no llega a su nodo (límite de la medida, no de la pieza).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_emisor": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_emisor»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_cofre": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_cofre»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide llave.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_surtidor": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_surtidor»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_cuenco": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_cuenco»). Verificado en la hoja: Claude (probado).",
+   "falta": "La previsión no cuadra con lo medido en: Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "l_puerta_goblin": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_puerta_goblin»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_torre_goblin": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_torre_goblin»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "l_placa": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_placa»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se pisa.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_hierba": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_hierba»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se siega con viento o golpe.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_suelo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_suelo»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: está puesta por letra del mapa y la medida no llega a su nodo (límite de la medida, no de la pieza).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "l_charca": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «l_charca»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: es agua: se moja y conduce.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "pulsador_magia": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «pulsador_magia»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "pulsador_agua": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «pulsador_agua»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "pulsador_presencia": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «pulsador_presencia»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se pisa (modo presencia).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "barril": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «barril»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "barril_pequeno": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «barril_pequeno»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tinaja_fragil": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tinaja_fragil»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "barril_almacen": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «barril_almacen»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "caldera": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «caldera»). Verificado en la hoja: Claude (probado).",
+   "falta": "La previsión no cuadra con lo medido en: Fuego, Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "nexo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «nexo»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "puerta": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puerta»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: la abren las reglas del puzle.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Funciona pero hay que tocarlo (estado «cambio» del 3/11): ver notas",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "puerta_reja": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puerta_reja»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: la abren las reglas del puzle.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Funciona pero hay que tocarlo (estado «cambio» del 3/11): ver notas",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "puerta_llave": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puerta_llave»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Funciona pero hay que tocarlo (estado «cambio» del 3/11): ver notas",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "brasero": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «brasero»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "brasero_cueva": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «brasero_cueva»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "brasero_pie": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «brasero_pie»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "brasero_pared": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «brasero_pared»). Verificado en la hoja: Claude (probado).",
+   "falta": "La previsión no cuadra con lo medido en: Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "brasero_encendido": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «brasero_encendido»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "seto": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «seto»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "seto_mojable": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «seto_mojable»). Verificado en la hoja: Claude (probado).",
+   "falta": "La previsión no cuadra con lo medido en: Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "cofre": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «cofre»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "cofre_llave": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «cofre_llave»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide llave.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "cofre_epico": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «cofre_epico»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "muro": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «muro»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "muro_termico": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «muro_termico»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "lava": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «lava»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "seta": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «seta»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "flor": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «flor»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "raiz": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «raiz»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "lavanda": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «lavanda»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "bayas": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «bayas»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "helecho": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «helecho»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "flor_silvestre": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «flor_silvestre»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "musgo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «musgo»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "helecho_cueva": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «helecho_cueva»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "seta_palida": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «seta_palida»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "alga": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «alga»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "basalto": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «basalto»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tronco_resina": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tronco_resina»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "ramas": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «ramas»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "bejin": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «bejin»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "brote_chispa": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «brote_chispa»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "cristal_escarcha": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «cristal_escarcha»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "rebusca": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «rebusca»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "nenufar": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «nenufar»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "espadana": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «espadana»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "colmena": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «colmena»). Verificado en la hoja: Claude (probado).",
+   "falta": "La previsión no cuadra con lo medido en: Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "nido": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «nido»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido y no veo por qué: mírala.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "arbol": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «arbol»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se sacude con un golpe cuerpo a cuerpo (F).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "baba": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «baba»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "baba_seca": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «baba_seca»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "condensador": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «condensador»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "liquidos": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «liquidos»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "bancal_tocon": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «bancal_tocon»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide una semilla (tierra con glifo).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "bancal_surco": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «bancal_surco»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide una semilla (tierra con glifo).",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "nube_veneno": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «nube_veneno»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "respiradero": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «respiradero»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "mecanismo_pinchos": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mecanismo_pinchos»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: trampa que funciona sola o al pisar.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "mecanismo_prensa": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mecanismo_prensa»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "mecanismo_pendulo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mecanismo_pendulo»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "mecanismo_roca": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mecanismo_roca»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: trampa que funciona sola o al pisar.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "colgante_contrapeso": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «colgante_contrapeso»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "colgante_cesta": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «colgante_cesta»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide peso o cortar su cuerda.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "colgante_cubo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «colgante_cubo»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide peso o cortar su cuerda.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "colgante_balanza": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «colgante_balanza»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide peso o cortar su cuerda.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "mamoa": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mamoa»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se entra andando.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "atril": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «atril»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "jarron": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «jarron»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "jarron_resina": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «jarron_resina»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "jarron_agua": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «jarron_agua»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "jarron_baba": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «jarron_baba»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "jarron_humo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «jarron_humo»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "jarron_anfora": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «jarron_anfora»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "caja": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «caja»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "caja_pequena": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «caja_pequena»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "bloque_piedra": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «bloque_piedra»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se empuja.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "bloque_hielo": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «bloque_hielo»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se empuja.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "roca_empujable": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «roca_empujable»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se empuja.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "roca_magma": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «roca_magma»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se empuja.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "guardian": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «guardian»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "cristal": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «cristal»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "veta": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «veta»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: conduce un pulso con elemento.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "receptor": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «receptor»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: recibe el haz de un cristal o prisma.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "prisma": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «prisma»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tierra, Tecla E, Pulso.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "geoda": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «geoda»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Pulso.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "estalagmita": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «estalagmita»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Pulso.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "columna": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «columna»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Pulso.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "estatuas": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «estatuas»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Pulso.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "pared_hueca": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «pared_hueca»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Pulso.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "vagoneta": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «vagoneta»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se empuja por los raíles.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "aguja": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «aguja»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "compuerta": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «compuerta»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "molino": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «molino»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "nivel": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «nivel»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: lee el nivel del agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "tinaja": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tinaja»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "totem": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «totem»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: pide su elemento.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "emisor": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «emisor»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "balsa": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «balsa»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: la lleva la corriente.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "puente_losas": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puente_losas»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: lo tienden las reglas o una semilla.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "puente_barro": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puente_barro»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "puente_arde": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puente_arde»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "puente_raices": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puente_raices»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: lo tienden las reglas o una semilla.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "puente_zarcillos": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «puente_zarcillos»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: lo tienden las reglas o una semilla.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "cuerda": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «cuerda»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "trampa_dragon": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «trampa_dragon»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "trampa_flechas": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «trampa_flechas»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "mural": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mural»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: se limpia apagando sus braseros.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "secuencia": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «secuencia»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "contador": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «contador»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: cuenta otras piezas.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "vena": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «vena»). Verificado en la hoja: Claude (probado).",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: la llena el tintero.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": ""
+  },
+  "tintero": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tintero»). Verificado en la hoja: Claude (probado).",
+   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  }
+ }
+}
