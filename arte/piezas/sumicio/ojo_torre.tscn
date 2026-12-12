@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="ArrayMesh" path="res://arte/meshy/piezas/torre_barandilla.res" id="baranda"]
+[ext_resource type="Material" path="res://arte/suelo_meshy/madera_torre_sumicio.tres" id="madera"]
+[ext_resource type="Shader" path="res://arte/suelo_meshy/haz_torre_sumicio.gdshader" id="haz"]
+[ext_resource type="Material" path="res://arte/suelo_meshy/muro_torre_celdas.tres" id="piedra"]
+
+[sub_resource type="CylinderMesh" id="cilindro"]
+top_radius = 0.5
+bottom_radius = 0.5
+height = 1.0
+radial_segments = 24
+rings = 6
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="ShaderMaterial" id="mat_haz"]
+render_priority = 0
+shader = ExtResource("haz")
+shader_parameter/color = Color(0.55, 0.95, 0.75, 1)
+
+[sub_resource type="BoxMesh" id="caja"]
+size = Vector3(1, 1, 1)
+
+[sub_resource type="StandardMaterial3D" id="mat_fondo"]
+albedo_color = Color(0.05, 0.07, 0.06, 1)
+emission_enabled = true
+emission = Color(0.55, 0.95, 0.75, 1)
+emission_energy_multiplier = 0.35
+
+[node name="OjoTorre" type="Node3D"]
+metadata/nota = "Hueco central de la Torre Verde (revisión B4, 12/12/2026)"
+
+[node name="BarandaNorte" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.8, 0, 0, 0, 3.31, 0, -0, 0, 1.45, 0.0000, 0.0000, -1.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaNorte"
+
+[node name="BarandaSur" type="MeshInstance3D" parent="."]
+transform = Transform3D(-5.8, 0, 1.77574e-16, 0, 3.31, 0, -7.10295e-16, 0, -1.45, 0.0000, 0.0000, 1.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaSur"
+
+[node name="BarandaEste" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.55148e-16, 0, 1.45, 0, 3.31, 0, -5.8, 0, 8.87869e-17, 1.0000, 0.0000, 0.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaEste"
+
+[node name="BarandaOeste" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.55148e-16, 0, -1.45, 0, 3.31, 0, 5.8, 0, 8.87869e-17, -1.0000, 0.0000, 0.0000)
+material_override = ExtResource("madera")
+instance_shader_parameters/tablones = false
+mesh = ExtResource("baranda")
+metadata/colision_malla = &"OjoBarandaOeste"
+
+[node name="PozoNorte" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.9, 0, 0, 0, 2.6, 0, 0, 0, 0.1, 0.0000, -1.3600, -0.9000)
+material_override = ExtResource("piedra")
+mesh = SubResource("caja")
+
+[node name="PozoSur" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.9, 0, 0, 0, 2.6, 0, 0, 0, 0.1, 0.0000, -1.3600, 0.9000)
+material_override = ExtResource("piedra")
+mesh = SubResource("caja")
+
+[node name="PozoEste" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0, 0, 0, 2.6, 0, 0, 0, 1.9, 0.9000, -1.3600, 0.0000)
+material_override = ExtResource("piedra")
+mesh = SubResource("caja")
+
+[node name="PozoOeste" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1, 0, 0, 0, 2.6, 0, 0, 0, 1.9, -0.9000, -1.3600, 0.0000)
+material_override = ExtResource("piedra")
+mesh = SubResource("caja")
+
+[node name="Fondo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.9, 0, 0, 0, 0.1, 0, 0, 0, 1.9, 0.0000, -2.6600, 0.0000)
+material_override = SubResource("mat_fondo")
+mesh = SubResource("caja")
+
+[node name="Haz" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.24, 0, 0, 0, 5.2, 0, 0, 0, 1.24, 0.0000, 0.0000, 0.0000)
+cast_shadow = 0
+mesh = SubResource("cilindro")
+surface_material_override/0 = SubResource("mat_haz")
+
+[node name="Luz" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
+light_color = Color(0.55, 0.95, 0.75, 1)
+light_energy = 1.10
+omni_range = 3.40

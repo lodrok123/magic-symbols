@@ -4,7 +4,8 @@ extends "res://escenas/interior_palloza.gd"
 const RADIO := 3
 const PUNTOS: Dictionary = {
 	# 14/11: (±2, −2) caía en el muro redondo y los cofres quedaban dentro de la pared: van a los lados de Marimanta.
-	"marimanta": Vector2i(0, -2),
+	# 12/12 (revisión B3): Marimanta da un paso al frente y deja detrás su escritorio y sus dos cofres (antes estaban en primer plano).
+	"marimanta": Vector2i(0, -1),
 	"cofre_uniforme": Vector2i(1, -2),
 	"cofre_agua": Vector2i(-1, -2),
 	"cofre_magico": Vector2i(-2, 1),
@@ -47,6 +48,8 @@ const USOS: Array = [
 		{"nodo": "Habitantes/AprendizTres", "pista": "[E] Hablar", "frases": [
 			"Aprendiz · Lo que no te quepa en la mochila, déjalo en el cofre mágico de la esquina.",
 			"Aprendiz · Los del gorro verde te cambian cualquier cosa. Luego no digas que no te avisé."]},
+		{"nodo": "HuecoCentral", "pista": "[E] Mirar la piedra rúnica", "alcance": 2.0, "frases": [
+			"Es una piedra de la vieja torre arcana. De ella sube la luz que atraviesa las cinco plantas: el ojo de la torre."]},
 	],
 	[   # 1 · la sala de estudio
 		{"nodo": "Muebles/Atril", "pista": "[E] Leer el atril", "frases": [
@@ -58,9 +61,11 @@ const USOS: Array = [
 			"Aprendiz · Dicen que la Maestre aprobó el Nivel I con tu edad. Yo no me lo creo."]},
 		{"nodo": "Habitantes/AprendizTres", "pista": "[E] Hablar", "frases": [
 			"Aprendiz · La escalera sigue hasta el despacho. Si subes, no corras: la Maestre oye los pasos."]},
+		{"nodo": "HuecoCentral", "pista": "[E] Asomarse al hueco", "alcance": 2.0, "frases": [
+			"Por el hueco sube la luz de la piedra rúnica del aula. Aquí huele a las hierbas que se secan en la pared."]},
 	],
 	[   # 2 · la biblioteca
-		{"nodo": "Rotulos/Archivo de mapas · cerrado", "pista": "[E] Archivo de mapas", "frases": [
+		{"nodo": "Estanteria/ArmarioMapas", "pista": "[E] Archivo de mapas", "frases": [
 			"El archivo de mapas está cerrado con llave. Los mapas de la torre están prohibidos hasta el Nivel I."]},
 		{"nodo": "Habitantes/AyudanteArchivo", "pista": "[E] Hablar", "frases": [
 			"Ayudante · El archivo está cerrado para los de primero. Órdenes de la Maestre: cada uno hace sus propios mapas.",
@@ -73,6 +78,8 @@ const USOS: Array = [
 		{"nodo": "Muebles/Anaquel2", "pista": "[E] Hojear un libro", "frases": [
 			"«Crónica de la Noche de la Fada»: las últimas páginas están arrancadas.",
 			"«Runas básicas, tomo I»: el mismo que usabas en Terra Fina, con más notas al margen."]},
+		{"nodo": "HuecoCentral", "pista": "[E] Asomarse al hueco", "alcance": 2.0, "frases": [
+			"La luz del hueco llega hasta aquí sin perder fuerza. Dicen que se puede leer a su lado toda la noche."]},
 	],
 	[   # 3 · las celdas
 		{"nodo": "Muebles/Cama4", "pista": "[E] Descansar", "accion": "descansar", "frases": [
@@ -81,10 +88,14 @@ const USOS: Array = [
 			"Aprendiz · Esa cama es la tuya. Dormir aquí sale gratis: es lo único gratis en Monte Sumicio."]},
 		{"nodo": "Habitantes/AprendizEnCeldaNorte", "pista": "[E] Hablar", "frases": [
 			"Aprendiz · Si oyes a la Maestre cerrar la puerta de golpe, mejor no subas."]},
+		{"nodo": "HuecoCentral", "pista": "[E] Asomarse al hueco", "alcance": 2.0, "frases": [
+			"Desde las celdas se ve el hueco a oscuras, con el brillo verde al fondo. Se duerme bien con esa luz."]},
 	],
 	[   # 4 · el despacho
-		{"nodo": "Muebles/Escritorio", "pista": "[E] Mirar el escritorio", "frases": [
+		{"nodo": "Muebles/Escritorio", "pista": "[E] Mirar el escritorio", "antes_que_maestre": true, "frases": [
 			"Sobre el escritorio de la Maestre hay cartas lacradas con el sello de Terra Fina. Mejor no tocarlas."]},
+		{"nodo": "HuecoCentral", "pista": "[E] Mirar el cristal", "alcance": 2.0, "frases": [
+			"El cristal flota sobre el hueco y recoge la luz que sube desde el aula. La Maestre no le quita ojo."]},
 	],
 ]
 ## 12/12: el fondo de la torre (antes, el cielo del exterior por encima de los muros: la sala parecía flotar). Penumbra verdosa.
@@ -109,7 +120,8 @@ func montar() -> void:
 	entrada = Vector2i(0, 2)
 	position = Terreno3D.centro_de(centro, Terreno3D.alto_suelo)
 	for sala in _plantas.get_children():
-		_poblar_magia(sala)
+		for grupo in ["Magia", "Atrezo"]:
+			_poblar_magia(sala.get_node_or_null(grupo))
 		_montar_colisiones(sala)
 		_preparar_planta(sala)
 	_construir()
@@ -133,11 +145,12 @@ func _preparar_planta(sala: Node) -> void:
 ## planta lleva en metadata/pieza una pieza del pack Lost Cave (cristales, frascos, velas, plantas que brillan). El pack está fuera de git
 ## (tools\preparar_lostcave.cmd): si no está, la planta sale sin ellas. metadata/luz añade un brillo de ese color.
 ## Se ponen y se mueven en el editor (herramientas/color_plantas_torre.py las coloca la primera vez).
+## 12/12 (B3-B5): el nodo Atrezo funciona igual, con piezas de Lost Cave que no brillan (libros, sacos, escalera de mano);
+## lo coloca herramientas/distribuir_torre.py.
 const PIEZA_MAGIA := "res://arte/lostcave/piezas/%s.tscn"
 
 
-func _poblar_magia(sala: Node) -> void:
-	var magia := sala.get_node_or_null("Magia")
+func _poblar_magia(magia: Node) -> void:
 	if magia == null:
 		return
 	for marca in magia.get_children():
@@ -198,16 +211,23 @@ func _fondo_en_penumbra() -> void:
 func uso_cerca(p: Vector3) -> Dictionary:
 	var sala := _plantas.get_child(planta)
 	var mejor := {}
-	var cerca := ALCANCE_USO
+	var cerca := INF
 	for uso in USOS[planta]:
 		var n := sala.get_node_or_null(String(uso["nodo"])) as Node3D
 		if n == null:
 			continue
-		var d := Vector2(p.x - n.global_position.x, p.z - n.global_position.z).length()
-		if d < cerca:
+		# El ojo de la torre se mira desde fuera de su barandilla: tiene alcance propio. Se compara lo que sobra hasta el alcance.
+		var d := Vector2(p.x - n.global_position.x, p.z - n.global_position.z).length() - float(uso.get("alcance", ALCANCE_USO))
+		if d < 0.0 and d < cerca:
 			cerca = d
 			mejor = uso
 	return mejor
+
+
+## Dónde está la cosa de `uso` en la planta actual (global).
+func posicion_uso(uso: Dictionary) -> Vector3:
+	var n := _plantas.get_child(planta).get_node_or_null(String(uso.get("nodo", ""))) as Node3D
+	return n.global_position if n != null else global_position
 
 
 ## La frase que toca de `uso` (cada E, la siguiente). Si es un habitante, gira la cabeza y habla.
@@ -335,10 +355,47 @@ func _aplicar_invitados() -> void:
 	_planta_anterior = planta
 
 
+## 12/12 (revisión B5, Pablo: «haz también B3 a B5»): Mid se veía muy pequeña porque la cámara abarcaba la sala entera, de 12 m.
+## La cámara se acerca y se cierra (FOV 58 → 40, a 9,6 m del foco): a la altura de Mid sigue cabiendo el ancho de la sala, así que no se
+## mueve de lado; solo acompaña a Mid hacia el norte y el sur, frenando en los bordes (como en las salas confinadas, 20/11).
+## El ángulo y la orientación no cambian nunca (cámara fija). Mid sale el doble de alta que antes.
+const CAMARA_FOV := 40.0
+const CAMARA_DISTANCIA := 9.6
+## Altura del foco sobre el suelo y límites del foco en z (local de la sala): con 2,2 el borde de abajo llega justo al muro sur.
+const CAMARA_ALTO_FOCO := 0.5
+const CAMARA_Z_MIN := -3.0
+const CAMARA_Z_MAX := 2.2
+const CAMARA_SUAVE := 6.0
+var _foco_z := 0.0
+
+
 func _ajustar_camara() -> void:
+	camara.fov = CAMARA_FOV
 	_fov_base = camara.fov
 	get_viewport().size_changed.connect(_encuadrar)
 	_encuadrar()
+	_colocar_camara()
+
+
+## La visita lo llama cada fotograma con la posición de Mid (global). `de_golpe` al entrar o al cambiar de planta, tras el fundido.
+func seguir(p: Vector3, delta: float, de_golpe := false) -> void:
+	var objetivo := clampf(to_local(p).z, CAMARA_Z_MIN, CAMARA_Z_MAX)
+	_foco_z = objetivo if de_golpe else lerpf(_foco_z, objetivo, 1.0 - exp(-CAMARA_SUAVE * delta))
+	_colocar_camara()
+
+
+func _colocar_camara() -> void:
+	var foco := Vector3(0.0, CAMARA_ALTO_FOCO, _foco_z)
+	camara.position = foco + camara.transform.basis.z.normalized() * CAMARA_DISTANCIA
+
+
+## B4: el cristal que flota sobre el hueco del despacho gira despacio y sube y baja un poco.
+func _process(delta: float) -> void:
+	var cristal := _plantas.get_child(planta).get_node_or_null("HuecoCentral/CristalFlotante") as Node3D
+	if cristal == null or not is_visible_in_tree():
+		return
+	cristal.rotate_y(delta * 0.5)
+	cristal.position.y = 0.75 + sin(Time.get_ticks_msec() * 0.0015) * 0.05
 
 
 func _encuadrar() -> void:

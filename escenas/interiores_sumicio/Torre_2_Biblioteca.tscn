@@ -22,6 +22,13 @@
 [ext_resource type="Material" path="res://arte/suelo_meshy/madera_torre_sumicio.tres" id="madera_torre"]
 [ext_resource type="Material" path="res://arte/suelo_meshy/muro_torre_biblioteca.tres" id="muro_planta"]
 [ext_resource type="Material" path="res://arte/suelo_meshy/alfombra_torre_biblioteca.tres" id="alfombra_biblioteca"]
+[ext_resource type="PackedScene" path="res://arte/piezas/sumicio/ojo_torre.tscn" id="ojo_torre"]
+[ext_resource type="ArrayMesh" path="res://arte/meshy/piezas/hogar_cesto.res" id="vest_hogar_cesto"]
+[ext_resource type="PackedScene" path="res://arte/piezas/sumicio/pergamino.tscn" id="vest_pergamino"]
+[ext_resource type="PackedScene" path="res://arte/piezas/sumicio/libro_granate.tscn" id="vest_libro_granate"]
+[ext_resource type="PackedScene" path="res://arte/piezas/sumicio/libro_azul.tscn" id="vest_libro_azul"]
+[ext_resource type="PackedScene" path="res://arte/piezas/sumicio/libro_castano.tscn" id="vest_libro_castano"]
+[ext_resource type="PackedScene" path="res://arte/piezas/estandarte_trisquel.tscn" id="vest_estandarte_trisquel"]
 
 [sub_resource type="BoxMesh" id="ModuloMaderaTorre"]
 size = Vector3(1, 1, 1)
@@ -67,12 +74,32 @@ size = Vector3(0.16, 1.4, 2.15)
 [node name="Suelo" type="Node3D" parent="." unique_id=1099695740]
 
 [node name="Pavimento1" type="MeshInstance3D" parent="Suelo"]
-transform = Transform3D(12, 0, 0, 0, 0.17, 0, 0, 0, 5.24, 0, -0.055, -3.38)
+transform = Transform3D(12.0000, 0, 0, 0, 0.1700, 0, 0, 0, 5.1500, 0.0000, -0.0550, -3.4250)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento1_1" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(5.1500, 0, 0, 0, 0.1700, 0, 0, 0, 0.0900, -3.4250, -0.0550, -0.8050)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento1_2" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(5.1500, 0, 0, 0, 0.1700, 0, 0, 0, 0.0900, 3.4250, -0.0550, -0.8050)
 material_override = ExtResource("madera_torre")
 mesh = SubResource("ModuloMaderaTorre")
 
 [node name="Pavimento2" type="MeshInstance3D" parent="Suelo"]
-transform = Transform3D(9.7, 0, 0, 0, 0.17, 0, 0, 0, 2.33, -1.15, -0.055, 0.405)
+transform = Transform3D(9.7000, 0, 0, 0, 0.1700, 0, 0, 0, 0.7200, -1.1500, -0.0550, 1.2100)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento2_1" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(5.1500, 0, 0, 0, 0.1700, 0, 0, 0, 1.6100, -3.4250, -0.0550, 0.0450)
+material_override = ExtResource("madera_torre")
+mesh = SubResource("ModuloMaderaTorre")
+
+[node name="Pavimento2_2" type="MeshInstance3D" parent="Suelo"]
+transform = Transform3D(2.8500, 0, 0, 0, 0.1700, 0, 0, 0, 1.6100, 2.2750, -0.0550, 0.0450)
 material_override = ExtResource("madera_torre")
 mesh = SubResource("ModuloMaderaTorre")
 
@@ -149,26 +176,7 @@ mesh = SubResource("ModuloMaderaTorre")
 
 [node name="HuecoCentral" type="Node3D" parent="." unique_id=87591274]
 
-[node name="Barandilla1" type="MeshInstance3D" parent="HuecoCentral" unique_id=235437183]
-transform = Transform3D(-4.81956, 0, -0.024595499, 0, 3.3149788, 0, 0.08181143, 0, -1.4489323, -0.31240797, 0, 2.868669)
-material_override = ExtResource("madera_torre")
-instance_shader_parameters/tablones = false
-mesh = ExtResource("2_4oc0s")
-metadata/colision_malla = &"Barandilla1"
-
-[node name="Barandilla2" type="MeshInstance3D" parent="HuecoCentral" unique_id=1431699765]
-transform = Transform3D(2.5626848, 0, -1.3158752, 0, 3.3149788, 0, 4.4317636, 0, 0.76091003, 0.28289557, 0, 1.9816265)
-material_override = ExtResource("madera_torre")
-instance_shader_parameters/tablones = false
-mesh = ExtResource("2_4oc0s")
-metadata/colision_malla = &"Barandilla2"
-
-[node name="Barandilla3" type="MeshInstance3D" parent="HuecoCentral" unique_id=76843523]
-transform = Transform3D(2.4342618, 0, 1.5160165, 0, 3.3149788, 0, -4.674926, 0, 0.7893988, -0.77165604, 0, 1.9074981)
-material_override = ExtResource("madera_torre")
-instance_shader_parameters/tablones = false
-mesh = ExtResource("2_4oc0s")
-metadata/colision_malla = &"Barandilla3"
+[node name="Ojo" parent="HuecoCentral" instance=ExtResource("ojo_torre")]
 
 [node name="VentanaBalcon" type="Node3D" parent="." unique_id=535572916]
 
@@ -275,24 +283,24 @@ mesh = ExtResource("13_4wus8")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 0.85, 0.05)
 
 [node name="ArmarioMapas" type="MeshInstance3D" parent="Estanteria" unique_id=1255783081]
-transform = Transform3D(-2.2048306, 0, -0.018169248, 0, 1.73, 0, 0.029296335, 0, -1.3674104, 5.131861, 0.014999986, 5.3575854)
+transform = Transform3D(1.35005e-16, 0, -1.3674, 0, 1.73, 0, 2.2048, 0, 8.37291e-17, 8.0600, 0.0150, 2.9000)
 mesh = ExtResource("5_tvhq6")
 metadata/colision_malla = "ArmarioMapas"
 
 [node name="ArmarioMapas2" type="MeshInstance3D" parent="Estanteria" unique_id=959981498]
-transform = Transform3D(-2.2048306, 0, -0.018169248, 0, 1.73, 0, 0.029296335, 0, -1.3674104, 3.5493243, 0.014999986, 5.3575854)
+transform = Transform3D(1.35005e-16, 0, -1.3674, 0, 1.73, 0, 2.2048, 0, 8.37291e-17, 8.0600, 0.0150, 4.6500)
 mesh = ExtResource("5_tvhq6")
 metadata/colision_malla = "ArmarioMapas"
 
 [node name="ArmarioMapas3" type="MeshInstance3D" parent="Estanteria" unique_id=850418108]
-transform = Transform3D(-2.2048306, 0, -0.018169248, 0, 1.73, 0, 0.029296335, 0, -1.3674104, 1.9481955, 0.014999986, 5.3575854)
+transform = Transform3D(1.35005e-16, 0, -1.3674, 0, 1.73, 0, 2.2048, 0, 8.37291e-17, 8.0600, 0.0150, -2.6500)
 mesh = ExtResource("5_tvhq6")
 metadata/colision_malla = "ArmarioMapas"
 
 [node name="Rotulos" type="Node3D" parent="." unique_id=255175673]
 
 [node name="Archivo de mapas · cerrado" type="Label3D" parent="Rotulos" unique_id=1343008453]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7, 2.02, 0.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0000, 2.0200, 3.8000)
 pixel_size = 0.012
 billboard = 1
 text = "Archivo de mapas · cerrado"
@@ -419,7 +427,7 @@ estatura = 1.04
 ropa = Color(1.08, 0.88, 0.8, 1)
 
 [node name="AyudanteArchivo" type="Node3D" parent="Habitantes" unique_id=94392124 instance=ExtResource("17_jj3gs")]
-transform = Transform3D(0.62161, 0, -0.7833269, 0, 1, 0, 0.7833269, 0, 0.62161, -1.5, 0, -0.86)
+transform = Transform3D(0.62161, 0, -0.783327, 0, 1, 0, 0.783327, 0, 0.62161, 3.4000, 0.0000, 4.3500)
 script = ExtResource("18_iw747")
 oficio = 1
 estatura = 0.91
@@ -472,3 +480,40 @@ metadata/pieza = "lost_singlecrystal_blue_a"
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0000, 0, 0.0000, 0, 1.0000, -5.100, 0.030, 5.000)
 metadata/pieza = "lost_glowingplant_a"
 metadata/luz = Color(0.550, 1.000, 0.700, 1)
+
+[node name="Vestido" type="Node3D" parent="."]
+
+[node name="hogar_cesto" type="MeshInstance3D" parent="Vestido"]
+transform = Transform3D(2.6, 0, 0, 0, 2.6, 0, -0, 0, 2.6, 4.3500, 0.0000, 5.2000)
+mesh = ExtResource("vest_hogar_cesto")
+metadata/colision_malla = "Vestidohogar_cesto"
+
+[node name="pergamino" parent="Vestido" instance=ExtResource("vest_pergamino")]
+transform = Transform3D(0.6, 0, 1.03923, 0, 1.2, 0, -1.03923, 0, 0.6, 4.3000, 0.5000, 5.1500)
+
+[node name="pergamino2" parent="Vestido" instance=ExtResource("vest_pergamino")]
+transform = Transform3D(1.12763, 0, -0.410424, 0, 1.2, 0, 0.410424, 0, 1.12763, 4.4200, 0.5300, 5.2500)
+
+[node name="libro_granate" parent="Vestido" instance=ExtResource("vest_libro_granate")]
+transform = Transform3D(1.08329, 0, 0.191013, 0, 1.1, 0, -0.191013, 0, 1.08329, -3.9500, 0.0000, -2.2000)
+metadata/colision_malla = "Vestidolibro_granate"
+
+[node name="libro_azul" parent="Vestido" instance=ExtResource("vest_libro_azul")]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -3.9500, 0.0900, -2.2000)
+
+[node name="libro_castano" parent="Vestido" instance=ExtResource("vest_libro_castano")]
+transform = Transform3D(0.727742, 0, 0.610648, 0, 0.95, 0, -0.610648, 0, 0.727742, -3.9500, 0.1700, -2.2000)
+
+[node name="estandarte_trisquel" parent="Vestido" instance=ExtResource("vest_estandarte_trisquel")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, -0, 0, 0.9, 4.2000, 0.0000, -5.8000)
+metadata/colision_malla = "Vestidoestandarte_trisquel"
+
+[node name="Atrezo" type="Node3D" parent="."]
+
+[node name="book_b" type="Marker3D" parent="Atrezo"]
+transform = Transform3D(0.866025, 0, 0.5, 0, 1, 0, -0.5, 0, 0.866025, -3.6000, 0.0300, -4.9500)
+metadata/pieza = "lost_book_b"
+
+[node name="book_e" type="Marker3D" parent="Atrezo"]
+transform = Transform3D(0.939693, 0, -0.34202, 0, 1, 0, 0.34202, 0, 0.939693, 3.6000, 0.0300, -4.9500)
+metadata/pieza = "lost_book_e"

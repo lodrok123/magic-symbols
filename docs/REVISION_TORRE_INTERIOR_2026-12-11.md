@@ -42,6 +42,24 @@ Revisión hecha sin cambiar nada del juego. Revisé `escenas/interior_torre.gd`,
 5. **Mid se ve muy pequeña.** La cámara fija abarca la sala entera, de 7 × 7 casillas, y la mitad está vacía.
 6. **Las cinco plantas comparten el mismo cascarón**: ventana, escalera, barandilla y luz. Solo cambian los muebles. Una luz propia por planta ayudaría a distinguirlas: velas en las celdas, luz de ventana en la biblioteca, cálida en el despacho.
 
+**B3 a B5 hechos (12/12, Pablo: «haz también B3 a B5 de la torre y añade elementos de los packs dentro con sentido»):**
+
+- **B3, el sur despejado.** Ya no queda nada alto entre la cámara y la sala:
+  - en la biblioteca, los tres armarios de mapas pasan a la pared este; ese es ahora el archivo, y el ayudante está delante;
+  - en el estudio, el tercer puesto de pupitres sube al este, junto al cuarto;
+  - en el despacho, Marimanta da un paso al frente (`PUNTOS`, casilla (0,−1)). Detrás de ella quedan su escritorio y el sillón bajo la ventana, con los dos cofres a los lados. La estantería pasa a la pared oeste y el velador al rincón del noreste;
+  - en las celdas, las camas del sur se quedan: son bajas y, con la cámara nueva, ya no salen cortadas.
+- **B4, el ojo de la torre.** El hueco central es ahora un hueco de verdad. Es un pozo cuadrado de granito con barandilla por los cuatro lados, sin entrada, y el suelo está recortado alrededor. Por él sube un haz de luz verde que nace en una piedra rúnica con un cristal, en el centro del aula, y en el despacho acaba en un cristal que flota y gira. En cada planta se mira con E. Las piezas son `arte/piezas/sumicio/ojo_torre.tscn` y `ojo_torre_base.tscn`, y el haz usa `arte/suelo_meshy/haz_torre_sumicio.gdshader`.
+- **B5, Mid más grande.** La cámara de la torre está más cerca y es más cerrada: FOV de 58 a 40, a 9,6 m de Mid. A la altura de Mid sigue cabiendo el ancho de la sala, así que no se mueve de lado. Solo acompaña a Mid de norte a sur y frena en los bordes. El ángulo no cambia. Mid sale el doble de alta.
+- **Piezas de los packs, cada una donde tiene sentido:**
+  - aula: el estandarte del trisquel junto a la ventana y un banco de espera junto a la puerta;
+  - estudio, que es Herboristería: la mesa de síntesis, hierbas secándose en la pared oeste, cestos de recolección y una planta de muestra;
+  - biblioteca: un cesto de pergaminos junto al archivo, una pila de libros por colocar y el estandarte;
+  - celdas: una jarra de agua en cada arcón, el taburete de Mid con su libro y las mochilas (Lost Cave);
+  - despacho: el estandarte detrás del cofre del uniforme, un banco para la audiencia y libros y cartas en el escritorio.
+- **Para retocarlo:** las piezas están en los nodos `Vestido` y `Atrezo` de cada planta y se mueven en el editor. Atrezo son marcadores de Lost Cave, como Magia. Se rehace con `python herramientas/distribuir_torre.py`; después, `python herramientas/color_plantas_torre.py`, que ya no borra el Vestido.
+- **Fotos:** `lamina_b3b5_plantas.jpg` (antes y ahora), `b3_audiencia_despacho.png` y `b3_archivo_mapas.png`.
+
 ## Orden recomendado
 
 1. **A1 a A4 (los hago yo, en una sesión corta):**

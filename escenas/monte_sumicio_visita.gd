@@ -130,6 +130,7 @@ func _physics_process(delta: float) -> void:
 		# La Torre Verde: dentro se sigue con la audiencia, los cofres y Marimanta (abajo).
 		var cambio := _sala_torre.cambio_por_posicion(_posicion_en_torre, _mid.position)
 		_posicion_en_torre = _mid.position
+		_sala_torre.seguir(_mid.position, delta)
 		if cambio != 0:
 			_cambiar_planta(cambio)
 			return
@@ -170,8 +171,10 @@ func _physics_process(delta: float) -> void:
 	# 12/12 (revisión del interior, A1 y A5): la Maestre del aula y lo que se usa en cada planta.
 	if pista == "" and _maestre_en_aula_cerca():
 		pista = "[E] Hablar con Marimanta"
-	if pista == "" and _en_torre():
-		pista = String(_sala_torre.uso_cerca(_mid.position).get("pista", ""))
+	if _en_torre() and (pista == "" or _uso_de_torre()):
+		var uso_pista := String(_sala_torre.uso_cerca(_mid.position).get("pista", ""))
+		if uso_pista != "":
+			pista = uso_pista
 	if _cerca(_maqueta.inicio):
 		pista = "[E] Volver a la Fraga"
 	if _interior != null and _interior.torre and pista == "" and _en_planta_de("cofre_magico") and CofreMagico.cerca(get_tree(), _mid.position):
@@ -228,7 +231,7 @@ func _interactuar() -> bool:
 	if _maestre_en_aula_cerca():
 		_hablar_con_maestre_en_aula()
 		return true
-	if _en_torre():
+	if _en_torre() and (_uso_de_torre() or not (_en_planta_de("marimanta") and _cerca(_maqueta.marimanta))):
 		var uso := _sala_torre.uso_cerca(_mid.position)
 		if not uso.is_empty():
 			_dialogo.text = _sala_torre.usar(uso)
@@ -437,6 +440,7 @@ func _entrar(puerta: Node3D, colocar: bool) -> void:
 		_ambiente_exterior(false)
 		mundo._giro_cam = 0.0
 		mundo.camara_gira = false
+		_sala_torre.seguir(_mid.position, 0.0, true)
 		_interior.camara.make_current()
 	else:
 		_activar_camara_juego(mundo)
@@ -499,6 +503,18 @@ func _maestre_en_aula() -> Node3D:
 	return maestre if maestre != null and maestre.visible else null
 
 
+## 12/12 (revisión B3): en el despacho, el escritorio queda detrás de Marimanta, dentro de su alcance (2,7 m). Si Mid está más cerca
+## del escritorio que de ella, la pista y la E son para el escritorio. Solo lo que lleva `antes_que_maestre` en USOS; el cristal del
+## hueco se mira desde el otro lado, lejos de ella.
+func _uso_de_torre() -> bool:
+	if not _en_torre() or not _en_planta_de("marimanta") or not _cerca(_maqueta.marimanta):
+		return false
+	var uso := _sala_torre.uso_cerca(_mid.position)
+	if uso.is_empty() or not uso.get("antes_que_maestre", false):
+		return false
+	return _distancia_plana(_mid.position, _sala_torre.posicion_uso(uso)) < _distancia_plana(_mid.position, _maqueta.marimanta.global_position)
+
+
 func _maestre_en_aula_cerca() -> bool:
 	var maestre := _maestre_en_aula()
 	return maestre != null and _distancia_plana(_mid.position, maestre.global_position) < 1.9
@@ -552,6 +568,7 @@ func _cambiar_planta(delta: int) -> void:
 	_sala_torre.ir_a_planta(_sala_torre.planta + delta)
 	_colocar_mid(_sala_torre.llegada(delta), Vector3.FORWARD if delta > 0 else Vector3.BACK)
 	_posicion_en_torre = _mid.position
+	_sala_torre.seguir(_mid.position, 0.0, true)
 	_dialogo.text = ""
 	PlayLog.event("torre_planta", {"planta": _sala_torre.planta})
 	_mid.set_physics_process(true)

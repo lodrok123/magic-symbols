@@ -40,7 +40,7 @@ ALFOMBRAS = {
 # Por planta: escena, muro, alfombras [(material, x, z, ancho, fondo)], luces [(x, y, z, color, energía, alcance)].
 PLANTAS = [
     ('Torre_0_Aula.tscn', 'aula', [
-        ('aula', 0.0, -2.3, 4.6, 3.0),          # bajo los pupitres
+        ('aula', 0.0, -2.75, 4.6, 2.6),         # bajo los pupitres (12/12: corrida al norte, deja libre el ojo de la torre)
         ('aula', 0.0, 4.5, 1.3, 2.4),           # pasillo de la puerta
     ], [
         (-2.07, 1.7, -4.9, (0.86, 0.92, 1.00), 1.3, 7.5),   # luz de la ventana, fría
@@ -118,7 +118,7 @@ MAGIA = {
     'despacho': [
         ('lost_crystal_red_a', -5.0, 0.03, -5.0, 10, 1.0, ROJO),         # los rincones de la Maestre
         ('lost_crystal_blue_b', 5.0, 0.03, -5.0, -25, 0.8, AZUL),
-        ('lost_spiral_plant', -5.0, 0.03, -2.5, 0, 0.9, None),
+        ('lost_spiral_plant', -5.0, 0.03, 1.0, 0, 0.9, None),          # 12/12: la estantería ocupa ahora la pared oeste
         ('lost_glowingplant_a', 5.1, 0.03, -2.6, 0, 1.0, VERDE),
         ('lost_glowingplant_b', 4.85, 0.03, -2.35, 70, 0.9, None),
     ],
@@ -177,9 +177,13 @@ def procesar(archivo, planta, alfombras, luces):
         t = cambiar_material(t, 'Suelo', lambda n: True, 'losas_torre')
     for nombre in sorted({a[0] for a in alfombras}):
         t = anadir_ext(t, 'Material', 'res://arte/suelo_meshy/alfombra_torre_%s.tres' % nombre, 'alfombra_' + nombre)
-    # Alfombras y Luces van siempre al final: si ya estaban (otra pasada), se quitan y se vuelven a poner.
+    # Alfombras, Luces y Magia van al final: si ya estaban (otra pasada), se quitan y se vuelven a poner.
+    # Lo que pone después herramientas/distribuir_torre.py (Vestido y Atrezo) se conserva tal cual.
+    cola = ''
     marca = t.find('\n[node name="Alfombras" type="Node3D" parent="."]')
     if marca >= 0:
+        fin = t.find('\n[node name="Vestido" type="Node3D" parent="."]', marca)
+        cola = t[fin:] if fin >= 0 else ''
         t = t[:marca]
     t = t.rstrip('\n') + '\n'
     bloque = ['', '[node name="Alfombras" type="Node3D" parent="."]', '']
@@ -210,6 +214,8 @@ def procesar(archivo, planta, alfombras, luces):
             bloque.append('metadata/luz = %s' % srgb(luz))
         bloque.append('')
     t += '\n'.join(bloque)
+    if cola:
+        t = t.rstrip('\n') + '\n' + cola
     open(ruta, 'w', encoding='utf-8', newline='\n').write(t)
     print(archivo, 'listo')
 

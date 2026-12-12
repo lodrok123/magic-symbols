@@ -10,7 +10,7 @@ var _sufijo := ""
 
 
 func _foto(nombre: String) -> void:
-	for i in 30:
+	for i in 60:
 		await process_frame
 	root.get_texture().get_image().save_png(ProjectSettings.globalize_path(DIR + "/" + nombre + _sufijo + ".png"))
 	print("foto ", nombre)
@@ -42,7 +42,11 @@ func _initialize() -> void:
 		var llegada: Vector3 = sala.llegada(1) if n > 0 else centro + Vector3(0, 0, 2.3)
 		v._colocar_mid(llegada, Vector3.FORWARD)
 		await _foto("p%d_llegada" % n)
-		v._colocar_mid(centro + Vector3(0, 0, 0.6), Vector3.FORWARD)
-		await _foto("p%d_centro" % n)
+		# 12/12 (B4): el centro es ahora el hueco de la torre. Mid se pone delante de él (norte) y en la mitad sur de la sala;
+		# la cámara la sigue (B5).
+		v._colocar_mid(centro + Vector3(0, 0, -1.6), Vector3.FORWARD)
+		await _foto("p%d_norte" % n)
+		v._colocar_mid(centro + Vector3(1.8, 0, 3.4), Vector3.FORWARD)
+		await _foto("p%d_sur" % n)
 	print("camara: ", sala.camara.global_position, " fov ", sala.camara.fov, " ortho=", sala.camara.projection == Camera3D.PROJECTION_ORTHOGONAL)
 	quit()
