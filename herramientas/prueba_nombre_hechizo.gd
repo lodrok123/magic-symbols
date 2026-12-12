@@ -42,6 +42,20 @@ func _initialize() -> void:
 		["fuego", {"retorno": 1, "repeticion": 1}, [], "Orbes de fuego"],
 		["tierra", {"barrera": 1}, [], "Muro de tierra"],
 		["fuego", {"barrera": 1, "linea_x": 3}, [], "Muro de fuego"],
+		# 12/12: los glifos de la demo que no cambiaban el nombre (rebote, buscar, haz largo, flecha ancha, muro de fuego, línea en el suelo) y el toque básico.
+		["fuego", {}, [], "Toque de fuego"],
+		["agua", {}, [], "Toque de agua"],
+		["tierra", {}, [], "Piedra de tierra"],
+		["fuego", {"flecha": 1, "rebote": 1}, [], "Flecha de fuego que rebota"],
+		["agua", {"flecha": 1, "buscar": 1}, [], "Flecha de agua que busca"],
+		["fuego", {"flecha": 2, "rebote": 1}, [], "Flecha de fuego larga que rebota"],
+		["fuego", {"flecha": 1, "buscar": 1, "rebote": 1}, [], "Flecha de fuego que busca"],
+		["fuego", {"flecha": 1, "linea_x": 1}, [], "Flecha de fuego ancha"],
+		["fuego", {"linea_x": 2}, [], "Chorro de fuego largo"],
+		["agua", {"linea_x": 1, "rebote": 1}, [], "Chorro de agua que rebota"],
+		["fuego", {"linea_z": 1}, [], "Muro de fuego"],
+		["fuego", {"suelo": 1, "linea_x": 1}, [], "Trampa de fuego en línea"],
+		["tierra", {"suelo": 1, "linea_z": 1}, [], "Plataforma de tierra en línea"],
 	]
 	for c in casos:
 		var n: String = NombreHechizo.automatico(_h(String(c[0]), c[1], c[2]))
@@ -50,7 +64,7 @@ func _initialize() -> void:
 	var largo_max: int = 0
 	for c in casos:
 		largo_max = maxi(largo_max, NombreHechizo.automatico(_h(String(c[0]), c[1], c[2])).split(" ").size())
-	_ok("1 todos son cortos (como mucho 5 palabras contando «de»)", largo_max <= 5, str(largo_max))
+	_ok("1 todos son cortos (como mucho 6 palabras contando «de»: forma, elemento, un adjetivo y una acción)", largo_max <= 6, str(largo_max))
 
 	# 2 · Renombrar y vaciar en el Grimorio, y guardar en Repertoire.paginas.
 	var paginas0: Array = Repertoire.paginas.duplicate(true)

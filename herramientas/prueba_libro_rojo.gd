@@ -78,6 +78,36 @@ func _escenario() -> void:
 	_ok("2 tras escribir, el destino pasa al siguiente hueco libre", _lr.destino == "hueco:1", _lr.destino)
 	_ok("2 la cabecera tiene nombre (H16): «Flecha de fuego»", lanzador.nombre_pagina(lanzador.page) == "Flecha de fuego", lanzador.nombre_pagina(lanzador.page))
 
+	# 2b · 12/12: el nombre se cambia pulsándolo en la cabecera (campo de texto); vacío vuelve al automático; mientras se escribe, las teclas son del campo.
+	var pag_antes: int = lanzador.page
+	_ok("2b pulsar el nombre abre el campo de texto", _lr.empezar_renombrar() and _lr.renombrando())
+	_ok("2b sin nombre propio el campo sale vacío, con el automático de fondo", _lr._campo_nombre.text == "" and _lr._campo_nombre.placeholder_text == "Flecha de fuego", "«%s» / «%s»" % [_lr._campo_nombre.text, _lr._campo_nombre.placeholder_text])
+	var tecla2 := InputEventKey.new()
+	tecla2.keycode = KEY_2
+	tecla2.physical_keycode = KEY_2
+	tecla2.pressed = true
+	_lr._input(tecla2)
+	_ok("2b escribiendo, la tecla 2 no pasa de página", lanzador.page == pag_antes and _lr.renombrando())
+	_lr._campo_nombre.text = "  Mechero  "
+	_lr.terminar_renombrar(true)
+	_ok("2b guardar pone el nombre propio «Mechero»", not _lr.renombrando() and lanzador.nombre_pagina(lanzador.page) == "Mechero" and lanzador.nombre_es_propio(lanzador.page), lanzador.nombre_pagina(lanzador.page))
+	_lr.empezar_renombrar()
+	_ok("2b al volver a abrirlo, el campo trae el nombre propio", _lr._campo_nombre.text == "Mechero")
+	_lr._campo_nombre.text = "Otra cosa"
+	var esc := InputEventKey.new()
+	esc.keycode = KEY_ESCAPE
+	esc.pressed = true
+	_lr._input(esc)
+	_ok("2b Escape cancela: el nombre no cambia y el libro sigue abierto", not _lr.renombrando() and _lr.abierto and lanzador.nombre_pagina(lanzador.page) == "Mechero")
+	_lr.empezar_renombrar()
+	_lr._campo_nombre.text = ""
+	_lr.terminar_renombrar(true)
+	_ok("2b vaciarlo vuelve al nombre automático", lanzador.nombre_pagina(lanzador.page) == "Flecha de fuego" and not lanzador.nombre_es_propio(lanzador.page), lanzador.nombre_pagina(lanzador.page))
+	_lr.empezar_renombrar()
+	_lr.cerrar()
+	_ok("2b cerrar el libro cierra también el campo", not _lr.renombrando())
+	_lr.abrir()
+
 	# 3 · Un trazo que no se reconoce se queda.
 	_lr.elegir_destino("hueco:1")
 	# Un garabato largo (no «demasiado corto»): espiral que no es ninguna runa.

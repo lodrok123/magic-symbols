@@ -221,6 +221,7 @@ func cerrar(lanzar: bool = false) -> void:
 	if not abierto:
 		return
 	var lz: Grimorio = caster() if lanzar and en_juego() else null
+	terminar_renombrar(false)
 	abierto = false
 	visible = false
 	grabando = false                 # cerrar el libro apaga la grabación
@@ -243,9 +244,83 @@ func en_juego() -> bool:
 	return accion_abrir != ""
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+#  El nombre del hechizo se puede cambiar (12/12, Pablo; cierra el «Falta: renombrar en el libro» de H16)
+# ---------------------------------------------------------------------------------------------------------------------
+## Pulsar el nombre de la cabecera (página derecha) abre un campo de texto encima. Enter o pulsar fuera lo guarda (`Grimorio.renombrar_pagina`: 18 caracteres); Escape lo deja como
+## estaba; VACÍO vuelve al nombre automático (`NombreHechizo`), que se ve de fondo mientras se escribe. Mientras se escribe, las teclas son del campo: ni 1/2/3 ni la del libro ni G.
+var _campo_nombre: LineEdit = null
+var _rect_nombre: Rect2 = Rect2()              ## dónde está el nombre en pantalla (lo pone `_dibujar_conjuro`, lo mira `_clic`)
+
+
+func renombrando() -> bool:
+	return _campo_nombre != null and is_instance_valid(_campo_nombre) and _campo_nombre.visible
+
+
+func empezar_renombrar() -> bool:
+	var c: Grimorio = caster()
+	if c == null or not abierto or catalogo_abierto or ver_anidacion or grabando or _dibujando or renombrando():
+		return false
+	if c.nombre_pagina(c.page) == "":
+		return false                           # una página vacía no tiene qué nombrar
+	if _campo_nombre == null or not is_instance_valid(_campo_nombre):
+		_campo_nombre = LineEdit.new()
+		_campo_nombre.name = "CampoNombre"
+		_campo_nombre.theme = TemaInterfaz.tema_pergamino()
+		_campo_nombre.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_campo_nombre.max_length = NombreHechizo.LARGO_MAX
+		_campo_nombre.context_menu_enabled = false
+		_campo_nombre.add_theme_font_size_override("font_size", 22)
+		_campo_nombre.add_theme_stylebox_override("normal", TemaInterfaz.caja_papel(Color("fbf5e6"), _c_sel, 2, 8, 8.0))
+		_campo_nombre.add_theme_stylebox_override("focus", TemaInterfaz.caja_papel(Color("fbf5e6"), _c_sel, 2, 8, 8.0))
+		_campo_nombre.add_theme_color_override("font_color", TINTA)
+		_campo_nombre.add_theme_color_override("caret_color", TINTA)
+		_campo_nombre.add_theme_color_override("selection_color", Color(_c_sel, 0.3))
+		_campo_nombre.add_theme_color_override("font_placeholder_color", Color(TINTA, 0.4))
+		_campo_nombre.text_submitted.connect(func(_t: String) -> void: terminar_renombrar(true))
+		_campo_nombre.focus_exited.connect(func() -> void: terminar_renombrar(true))
+		add_child(_campo_nombre)
+	var r: Rect2 = pagina_der()
+	var ancho: float = minf(r.size.x - 60.0, 340.0)
+	_campo_nombre.position = Vector2(r.get_center().x - ancho * 0.5, r.position.y + 16.0)
+	_campo_nombre.size = Vector2(ancho, 40.0)
+	_campo_nombre.text = c.nombre_pagina(c.page) if c.nombre_es_propio(c.page) else ""
+	var r0: Dictionary = c.resumen_pagina(c.page)
+	_campo_nombre.placeholder_text = NombreHechizo.automatico(r0.get("hechizo") as Hechizo) if not r0.is_empty() else ""
+	_campo_nombre.visible = true
+	_campo_nombre.grab_focus()
+	_campo_nombre.caret_column = _campo_nombre.text.length()
+	Sfx.play_ui("ui_tick")
+	queue_redraw()
+	return true
+
+
+## Cierra el campo. `guardar` false (Escape, cerrar el libro, cambiar de página) deja el nombre como estaba.
+func terminar_renombrar(guardar: bool) -> void:
+	if not renombrando():
+		return
+	var texto: String = _campo_nombre.text
+	_campo_nombre.visible = false                # antes de soltar el foco: `focus_exited` vuelve a entrar aquí y ya no hace nada
+	_campo_nombre.release_focus()
+	var c: Grimorio = caster()
+	if guardar and c != null:
+		var antes: String = c.nombre_pagina(c.page)
+		c.renombrar_pagina(c.page, texto)
+		if c.nombre_pagina(c.page) != antes:
+			Sfx.play_ui("ui_tick")
+			if en_juego():
+				PlayLog.event("hechizo_renombrado", {"pagina": c.page, "nombre": c.nombre_pagina(c.page), "propio": c.nombre_es_propio(c.page)})
+	queue_redraw()
+
+
 func _input(ev: InputEvent) -> void:
 	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo:
 		var k: Key = (ev as InputEventKey).keycode
+		if renombrando():
+			if k == KEY_ESCAPE:
+				terminar_renombrar(false)        # Escape deja el nombre como estaba y NO cierra el libro
+				get_viewport().set_input_as_handled()
+			return                               # el resto de teclas son del campo de texto (T, 1/2/3 y G no hacen lo suyo)
 		var es_abrir: bool = ev.is_action(accion_abrir) if en_juego() else k == KEY_L
 		if es_abrir and not abierto and en_juego() and get_tree().paused:
 			return                     # 2/12 (interfaz, tanda 3): con la bolsa o las páginas del libro abiertas, T es de ellas (la cinta Glifos): no se traga aquí
@@ -387,6 +462,7 @@ func ir_a_pagina(i: int) -> bool:
 	var c: Grimorio = caster()
 	if c == null or i < 0 or i >= mini(Repertoire.pages_available(Grimorio.PAGES), c.pages.size()):
 		return false
+	terminar_renombrar(false)
 	c.select_page(i)
 	if _pagina_tiene_dos_sellos():
 		Repertoire.libro = "avanzado"
@@ -1238,6 +1314,11 @@ func _process(delta: float) -> void:
 func _gui_input(ev: InputEvent) -> void:
 	if not abierto:
 		return
+	if renombrando():
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed:
+			terminar_renombrar(true)             # pulsar fuera del campo guarda el nombre (ese clic no hace nada más)
+			accept_event()
+		return
 	if catalogo_abierto:
 		_gui_cuaderno(ev)
 		return
@@ -1319,6 +1400,9 @@ func _clic(p: Vector2) -> bool:
 		if (_botones[nombre] as Rect2).has_point(p):
 			_pulsar(String(nombre))
 			return true
+	if not ver_anidacion and _rect_nombre.has_point(p):
+		empezar_renombrar()
+		return true
 	if ver_anidacion:
 		return _clic_anidacion(p)
 	if _pagina_tiene_dos_sellos():
@@ -1472,6 +1556,7 @@ func _draw() -> void:
 	if not abierto:
 		return
 	_botones.clear()
+	_rect_nombre = Rect2()
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.0, 0.55))
 	var b: Rect2 = libro_rect()
 	var tex: Texture2D = lamina()
@@ -1728,7 +1813,19 @@ func _dibujar_conjuro() -> void:
 	var rc: float = radio_conjuro()
 	# Cabecera: el nombre del hechizo (H16).
 	var nombre: String = String(c.call("nombre_pagina", c.page)) if c.has_method("nombre_pagina") else ""
-	_texto(Vector2(r.get_center().x, r.position.y + 44.0), nombre if nombre != "" else "Página %d vacía" % (c.page + 1), 22, TINTA, true, r.size.x - 40.0)
+	if renombrando():
+		_texto(Vector2(r.get_center().x, r.position.y + 72.0), "Enter: guardar · Esc: cancelar · vacío: nombre automático", 11, Color(TINTA, 0.6), true, r.size.x - 40.0)
+	else:
+		_texto(Vector2(r.get_center().x, r.position.y + 44.0), nombre if nombre != "" else "Página %d vacía" % (c.page + 1), 22, TINTA, true, r.size.x - 60.0)
+		if nombre != "":
+			# 12/12: el nombre se pulsa para cambiarlo. Un lápiz pequeño a su derecha lo dice; si el nombre es de la jugadora, el lápiz va en el color del libro.
+			var ancho_n: float = minf(TemaInterfaz.fuente().get_string_size(nombre, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x, r.size.x - 60.0)
+			_rect_nombre = Rect2(Vector2(r.get_center().x - ancho_n * 0.5 - 10.0, r.position.y + 18.0), Vector2(ancho_n + 44.0, 36.0))
+			var lp: Vector2 = Vector2(r.get_center().x + ancho_n * 0.5 + 12.0, r.position.y + 42.0)
+			var col_l: Color = _c_sel if c.nombre_es_propio(c.page) else Color(TINTA, 0.45)
+			draw_line(lp, lp + Vector2(11.0, -11.0), col_l, 2.4, true)
+			draw_line(lp + Vector2(-3.0, 3.0), lp, col_l, 1.2, true)
+			draw_line(lp + Vector2(-4.0, 6.0), lp + Vector2(8.0, 6.0), Color(col_l, col_l.a * 0.6), 1.0)
 	# El doble contorno: una manifestación. Pulso al acabar de combinar.
 	var pulso: float = 0.0
 	if _t_combinar >= T_COMBINAR:
