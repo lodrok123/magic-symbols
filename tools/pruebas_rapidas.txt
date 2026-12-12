@@ -1,0 +1,31 @@
+# pruebas_rapidas.txt - la lista de tools\pruebas_rapidas.cmd (una prueba por linea, sin .gd; se corren en este orden).
+# PROVISIONAL (12/12/2026): se afina con los tiempos de docs\pruebas\bateria_2026-12-12.csv cuando acabe la bateria completa.
+# Criterio: en la bateria completa sale BIEN, tarda poco, y entre todas no pasan de 10 minutos.
+prueba_compila
+prueba_hechizo
+prueba_hechizo_golden
+prueba_eventos_hechizo
+prueba_hechizo_vivo
+prueba_ejecucion_combinaciones
+prueba_dano_tinta
+prueba_campos_ejecutados
+prueba_barrido_hechizos
+prueba_materia_v2
+prueba_receta_v2
+prueba_haz
+prueba_pulso
+prueba_reacciones
+prueba_colisiones_forma
+prueba_prevision_hechizo
+prueba_proyectil_solidez
+prueba_tinta
+prueba_en_punto_proyectil
+prueba_trayectorias
+prueba_agua_sim
+prueba_agua_balance
+prueba_vasos_comunicantes
+prueba_humedad
+prueba_generador_fases
+prueba_generador_regresion
+prueba_kit
+prueba_bd
