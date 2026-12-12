@@ -179,7 +179,7 @@ func _activar_totems() -> void:
 	for c in electrificada:
 		agua[c] = true
 	for r in get_tree().get_nodes_in_group("reactivo3d"):
-		if not is_instance_valid(r) or String(r.get("tipo")) != "totem" or String(r.get("elemento")) != "rayo":
+		if not is_instance_valid(r) or str(r.get("tipo")) != "totem" or str(r.get("elemento")) != "rayo":      # str(): en el grupo hay piezas sin `elemento` de texto (el árbol) y String() revienta
 			continue
 		if bool(r.get("activo")):
 			continue

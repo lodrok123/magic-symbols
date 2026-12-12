@@ -14,14 +14,14 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 - Reaccionan a **pulso**: 6 de 132.
 - No reaccionan a nada de la demo (50): `l_totem_rayo`, `l_seta`, `l_flor`, `l_raiz`, `l_setas`, `l_cofre`, `l_placa`, `l_hierba`, `l_suelo`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `tronco_resina`, `ramas`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `colmena`, `nido`, `arbol`, `bancal_tocon`, `bancal_surco`, `mecanismo_pinchos`, `mecanismo_roca`, `colgante_cesta`, `colgante_cubo`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `roca_magma`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `puente_raices`, `puente_zarcillos`, `mural`, `contador`, `vena`.
 - Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 6 casos: `l_cuenco`+fuego, `caldera`+fuego, `caldera`+agua, `brasero_pared`+fuego, `seto_mojable`+agua, `colmena`+fuego.
-- Errores de script durante la medida: 14.
+- Errores de script durante la medida: 0.
 
 ## Tabla
 
 | Pieza (sello) | Tipo | fuego | agua | tierra | E | pulso |
 |---|---|---|---|---|---|---|
 | `l_seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_totem_fuego` | totem | señal activado; activo false → true | — | — | — | — |
 | `l_totem_agua` | totem | — | señal activado; activo false → true | — | — | — |
 | `l_totem_rayo` | totem | — | — | — | — | — |
@@ -36,8 +36,8 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `l_cofre` | cofre | — | — | — | — | — |
 | `l_surtidor` | surtidor | — | señal activado; señal agua_llega; usado false → true | — | — | — |
 | `l_cuenco` | cuenco | — (dice que reacciona y no cambia nada) | señal activado; usado false → true | — | — | — |
-| `l_puerta_goblin` | puerta_goblin | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_torre_goblin` | torre_goblin | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_puerta_goblin` | puerta_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_torre_goblin` | torre_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_placa` | placa | — | — | — | — | — |
 | `l_hierba` | hierba | — | — | — | — | — |
 | `l_suelo` | casilla_suelo | — | — | — | — | — |
@@ -152,23 +152,6 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `contador` de=3,1 | contador | — | — | — | — | — |
 | `vena` largo=4 dir=e | vena | — | — | — | — | — |
 | `tintero` vena=tintero_v glifo=haz abierto=mr.tintero.escrito | tintero | — | — | — | pidiendo false → true; señal lleno; señal escrito; escrito_ya false → true; esta_lleno false → true | — |
-
-## Errores de script
-
-- **agua** con `puente_losas`: SCRIPT ERROR: Invalid call 'String' constructor: arbol at: EmisorRayo3D._activar_totems (res://objetos/emisor_rayo_3d.gd:182)
-- **agua** con `puente_zarcillos`: SCRIPT ERROR: Invalid call 'String' constructor: arbol at: EmisorRayo3D._activar_totems (res://objetos/emisor_rayo_3d.gd:182)
-- **agua** con `trampa_flechas`: SCRIPT ERROR: Invalid call 'String' constructor: arbol at: EmisorRayo3D._activar_totems (res://objetos/emisor_rayo_3d.gd:182)
-- **agua** con `vena`: SCRIPT ERROR: Invalid call 'String' constructor: arbol at: EmisorRayo3D._activar_totems (res://objetos/emisor_rayo_3d.gd:182)
-- **agua** con `(al final)`: SCRIPT ERROR: Invalid call 'String' constructor: arbol at: EmisorRayo3D._activar_totems (res://objetos/emisor_rayo_3d.gd:182)
-- **E** con `barril_pequeno`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `jarron`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `jarron_resina`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `jarron_agua`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `jarron_baba`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `jarron_humo`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `jarron_anfora`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `caja`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
-- **E** con `caja_pequena`: SCRIPT ERROR: Invalid call. Nonexistent 'bool' constructor. at: CargarObjeto3D.hay_otra_interaccion (res://jugador/cargar_objeto_3d.gd:341)
 
 ## Tipos de pieza que no se miden aquí
 
