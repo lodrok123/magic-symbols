@@ -20,6 +20,16 @@ const BORDE_FUERZA_SUMICIO := AcabadoSuelo.BORDE_FUERZA
 const MEZCLA_HIERBA_SUMICIO := AcabadoSuelo.MEZCLA_HIERBA
 
 
+## 12/12/2026 · fase 1 del pueblo: humo, niebla, montes, color de pallozas, empedrado de granito y luz (interruptor `Aspecto.activo`).
+const Aspecto = preload("res://escenas/monte_sumicio_aspecto.gd")
+
+
+func _ready() -> void:
+	Aspecto.antes_de_montar(self)
+	super._ready()
+	Aspecto.entorno(_env)
+
+
 ## Letra de suelo que pintó el GridMap en cada casilla (sin los marcadores encima).
 var _letra_pintada: Dictionary = {}
 
@@ -97,6 +107,7 @@ func _antes_de_cargar_partida() -> void:
 	$Maqueta.montar()
 	_retirar_base_visual_torre()
 	_vestir_suelo()
+	Aspecto.vestir(self, $Maqueta)
 	var jugador := get_node("Jugador3D") as Jugador3D
 	var inicio := jugador.position
 	inicio.y = Terreno3D.y_pies(Terreno3D.celda_de(inicio))
@@ -164,6 +175,7 @@ func _vestir_suelo() -> void:
 	# El tipo «piedra» de Sumicio es el empedrado (las losas claras del bosque no van aquí).
 	if ResourceLoader.exists(SUELO + "empedrado_sumicio.png"):
 		_mat_suelo.set_shader_parameter("t_piedra", _tex(SUELO + "empedrado_sumicio.png"))
+	Aspecto.suelo(_mat_suelo)
 	# Una malla aparte con la cara de arriba de cada columna (la biblioteca del GridMap no se toca).
 	var suelo: GridMap = $Maqueta.suelo
 	var lib := _laterales_del_terreno(suelo)

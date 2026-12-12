@@ -17489,3 +17489,26 @@ Pablo (chat): «las briznas son muy oscuras y hacen mucho contraste, prueba a ac
 - 12/12/2026 (Claude). **Lugares del bosque remontados según las láminas de arte** (Pablo, chat 12/12: «arte_estilizado mira las láminas de concepto. Úsalas como referencia al montar»). La referencia de cada lugar es `docs/conceptos/lugares_bosque/arte_estilizado/<nn>_<lugar>.png`; las láminas de revisión la enseñan al lado de la foto del juego. Cambios: peñas con musgo, helechos y flores en todos; boca: arco entre peñas, farol a la izquierda, carro y cofre juntos, senda desde el arco; raíz: cuencos de piedra, atril, senda de losas y cofre arriba a la derecha; laxe: corro de trece piedras con musgo, braseros al fondo y el laberinto centrado; foxo: el foso delante y el cofre detrás; cortín: cerco ochavado con portilla abierta, valla y siete colmenas; muíño: el molino y el canal pasan a la otra orilla, la compuerta se abre con flecha de fuego desde esta; apostadero: tabla y farol juntos, peña detrás; portón: senda de losas y peñas a los lados; fuente: peto, fuente y banco juntos. Cargan sin avisos y BosqueLugares01 se regenera y valida. NO jugado. Lo que las láminas piden y no existe como modelo (arco de ladrillo, raíz gruesa, savia roja, laxe redonda, hoyo con estacas, calaveras, cortizos, saco entre estacas, altura en el portón, peto de piedra) está escrito en cada lámina.
 
 - 12/12/2026 (Claude). **Torre Verde por dentro: B3 a B5 y piezas de los packs** (Pablo, chat 12/12: «haz también B3 a B5 de la torre y añade elementos de los packs dentro con sentido»). B3: nada alto en la mitad sur. Los armarios de mapas forman el archivo en la pared este; Marimanta da un paso al frente (`PUNTOS` (0,−1)) con su escritorio y los cofres detrás. B4: el hueco central es el «ojo de la torre», un pozo con barandilla cerrada y un haz verde que nace en la piedra rúnica del aula y acaba en un cristal que flota en el despacho (`arte/piezas/sumicio/ojo_torre*.tscn`). B5: la cámara de la torre está más cerca (FOV 40, a 9,6 m) y solo acompaña a Mid de norte a sur, sin girar ni moverse de lado; Mid sale el doble. Piezas con sentido por planta en los nodos `Vestido` y `Atrezo` (`herramientas/distribuir_torre.py`). Detalle en `docs/REVISION_TORRE_INTERIOR_2026-12-11.md`; lámina `lamina_b3b5_plantas.jpg`. Pruebas de la torre, el recorrido, el encargo, el gremio y las colisiones a 0 fallos. Probado con ventana: cámara, barandilla, audiencia, escritorio y archivo. Sin jugar.
+
+### 12/12/2026 — Juego: Monte Sumicio, fase 1 del pueblo (Pablo: «Sí, fase 1» y, tras revisar la lámina, «Sí, ajústalos»)
+
+Decisión de Pablo: hacer la fase 1 de `docs/REVISION_PUEBLO_SUMICIO_2026-12-12.md`, con una referencia pintada como objetivo de color (paja dorada, verdes naturales, granito gris, montes azules con niebla, humo por la paja). Tras ver la lámina pidió ajustar paja, verdes, tierra y madera.
+
+- `escenas/monte_sumicio_aspecto.gd` (nuevo). No mueve nada de sitio. Interruptor: `-- sumicio-sin-aspecto`.
+  - Humo en el vértice de cada palloza, más flojo en el gremio, y en la chimenea del obrador.
+  - Mar de nubes y dos cordilleras en anillo.
+  - Paja ocre dorada con contraste y puertas viejas, con un shader sobre la textura de la palloza.
+  - Empedrado de granito con relieve y cantos más grandes.
+  - Verdes de la hierba 3D y del suelo.
+  - Subida parda: es la capa «camino» (`tinte_arena`), no la de tierra.
+  - Madera parda en la empalizada (copia del material de VallaMadera, que se comparte entre niveles) y en el atrezo.
+  - Fondo de bruma.
+- Zona de luz `sumicio` en `presentacion/luz_zona_3d.gd`.
+- Rótulos de nombre del pueblo a la mitad y con contorno (B7).
+- Empedrado: `herramientas/granito_empedrado_sumicio.py` saca `arte/suelo_meshy/empedrado_sumicio_granito.png` y su normal.
+- Corrección de la revisión: la chimenea es del obrador (forja), no de la tienda.
+- Descartado: jirones de niebla a ras de suelo, porque con la cámara alta parecen suciedad.
+- Pruebas con 0 fallos: recorrido, colisiones, gremio, torre_plantas y encargo.
+- Lámina antes/ahora en `docs/capturas/revision_pueblo_2026-12-12/`.
+- Sin jugar.
+- Pendiente: los montes de una sola silueta, el borde del mapa en las vistas aéreas y la luz, que cambia poco.

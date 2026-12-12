@@ -852,7 +852,17 @@ func _figura(nombre: String, c: Vector2i, oficio: int, padre: Node3D = null) -> 
 	var contenedor: Node = self if padre == null else padre
 	contenedor.add_child(figura)
 	figura.global_position = Maqueta.punto(c)
+	# 12/12/2026 (revisión del pueblo, B7): el nombre sobre la cabeza era enorme (0,012 m por píxel) y tapaba la cancela. Más pequeño y con
+	# contorno, para que se lea sin taparla.
+	var rotulo := figura.get_node_or_null("Nombre") as Label3D
+	if rotulo != null:
+		rotulo.pixel_size = ROTULO_PIXEL
+		rotulo.outline_size = 10
+		rotulo.outline_modulate = Color(0.12, 0.10, 0.08, 0.85)
 	return figura
+
+
+const ROTULO_PIXEL := 0.0065
 
 
 func _montar_hud() -> void:

@@ -23,7 +23,7 @@ El juego tiene las piezas (cinco pallozas, empalizada, Torre, portón y guardia)
 |---|---|---|---|
 | 1 | **Color:** oliva, gris granito y paja de centeno apagada; niebla y luz blanda (láminas 1, 5 y 22). | Hierba verde lima, paja amarillo-naranja, puertas naranjas, cielo blanco liso. | 10, 07_* |
 | 2 | **Niebla por debajo**, aldea por encima de los mil metros y montes al fondo (láminas 1 y 2). | Una meseta plana que corta en seco contra el vacío. Ni niebla ni montes. | 10, 11, 12 |
-| 3 | **Humo saliendo del techo** en cada palloza: no hay chimeneas (láminas 5, 8 y 10). | No sale humo. La tienda del este es la única casa con **chimenea**, justo lo que el PPTX niega. | 10 |
+| 3 | **Humo saliendo del techo** en cada palloza: no hay chimeneas (láminas 5, 8 y 10). | No sale humo. (Corregido en la fase 1: el edificio con chimenea no es la tienda, es el **obrador**, una forja que no es palloza. Se le deja la chimenea, con su humo.) | 10 |
 | 4 | **Aldea apiñada, calles estrechas empedradas** entre muros de casa (lámina 5). | Explanada central enorme de **tierra cuarteada** y vacía, con casas sueltas y prado entre ellas. | 05, 12 |
 | 5 | **La palloza:** muro bajo de granito y un cono de paja que baja casi hasta el suelo. Puerta única, baja, de tabla vieja (lámina 6). | Colmenas de paja con el muro de piedra muy a la vista y una puerta naranja de tablas nuevas. Las cinco son iguales. | 07_* |
 | 6 | **Muralla de leño:** troncos aguzados altos, el doble que una persona, sobre un muro de piedra seca. Puertas cerradas (láminas 1 y 4). | Empalizada de la altura de Mid, sin zócalo de piedra, que se ve como una valla de huerto. | 03, 04 |
@@ -40,7 +40,7 @@ El juego tiene las piezas (cinco pallozas, empalizada, Torre, portón y guardia)
 
 Hace casi todo el trabajo de «lugar de cuento». No mueve nada de sitio, así que no toca la escolta, las pruebas ni los interiores.
 
-1. **Humo por la paja** en las pallozas familiares: una columna lenta, blanda y gris que sale del vértice. En el gremio sale más débil, porque no tienen el calor de la cuadra (lámina 20). A la tienda se le quita la chimenea o se le tapa, y su humo sale por la paja como en las demás.
+1. **Humo por la paja** en las pallozas familiares: una columna lenta, blanda y gris que sale del vértice. En el gremio sale más débil, porque no tienen el calor de la cuadra (lámina 20). La chimenea es del obrador (la forja), no de la tienda: se queda, y echa humo.
 2. **Niebla por debajo.** Un mar de nubes alrededor de la meseta, con dos o tres siluetas de montes. Esconde de paso el borde del mapa que hoy corta en seco. Es decorado, no niebla de cámara, así que no ensucia la lectura del suelo.
 3. **Paleta propia de Sumicio,** sacada del PPTX:
    - la hierba pasa a la Meadows ya aceptada, más apagada;
@@ -112,3 +112,28 @@ Empezar por la **fase 1**, que da la mayor parte del cambio sin mover nada, y de
 - A7: la segunda visita es igual que la primera. Entra aquí en el punto 15.
 - A8: el plan y MS-66 dicen que la Torre solo tiene planta baja, pero ya tiene cinco.
 - El encargo (C) tiene su propia tarjeta en «Para probar».
+
+## Fase 1 hecha (12/12/2026)
+
+Pablo: «Sí, fase 1», con una referencia pintada como objetivo de color: paja dorada, verdes naturales, granito gris, montes azules con niebla y humo por la paja. Todo está en `escenas/monte_sumicio_aspecto.gd` y no mueve nada de sitio. Se apaga lanzando con `-- sumicio-sin-aspecto` para comparar.
+
+- **Humo:** sale del vértice de las cuatro pallozas familiares. En el gremio sale más flojo y en la chimenea del obrador, más fuerte.
+- **Niebla y montes:** dos capas de mar de nubes por debajo de la meseta y dos cordilleras azules en anillo. Se ven desde los bordes y en las vistas abiertas; con la cámara del juego, en mitad del pueblo, apenas se ven.
+- **Pallozas:** la paja pasa de amarillo-naranja a dorado y las puertas, a tabla vieja gris. Se hace con un shader que recolorea su textura, sin tocar el modelo.
+- **Empedrado:** era pardo y con cantos menudos, y se leía como tierra cuarteada. Ahora es granito gris con relieve y cantos el doble de grandes. Lo hace `herramientas/granito_empedrado_sumicio.py`, que saca `empedrado_sumicio_granito.png` y su mapa de normales.
+- **Verdes:** el lima venía sobre todo de la capa de hierba 3D. Se cambian sus colores y el tinte del suelo.
+- **Luz:** zona `sumicio` en `LuzZona3D`, con sol dorado algo más bajo y cielo azul, y fondo de bruma azulada.
+- **Rótulo del guardia (B7):** la mitad de grande y con contorno. Vale para todos los nombres del pueblo.
+- **Probado y descartado:** jirones de niebla a ras de suelo en la subida. Con la cámara alta se veían como suelo sucio.
+- **Segunda vuelta** (Pablo: «Sí, ajústalos», tras revisar la lámina):
+  - **Paja:** de amarillo pálido y plana a ocre dorado, con las capas más marcadas.
+  - **Verdes:** la hierba 3D y el suelo pasan a un verde de prado más hondo.
+  - **Subida:** pasa a tierra parda. Esa franja se pinta con la capa de «camino» (arena), no con la de tierra; por eso su tinte no hacía nada.
+  - **Madera:** la empalizada y la cancela pasan a parda y gastada. Usan una copia del material de VallaMadera, que se comparte entre niveles. A la leña, las cajas y la cerámica del atrezo se les baja el rojo.
+  - **Granito:** un punto más cálido.
+- **Sigue igual:**
+  - los montes son una sola silueta por anillo;
+  - en las vistas aéreas se ve el borde del mapa;
+  - la luz cambia poco.
+
+Lámina: `docs/capturas/revision_pueblo_2026-12-12/lamina_fase1_antes_ahora.jpg`.
