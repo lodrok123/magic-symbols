@@ -5,6 +5,8 @@
 ; techo -12 -12 94 66 alto=9 bruma=0.08 polvo=d8c8a8
 ;
 ; -- piezas protagonistas de cada sala (a mano) --
+; atrezo arco_moura_ladrillo 9 52 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
+; atrezo arco_penas_musgo 76 8 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
 ; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie) --
 ; antorcha pared 61 11 giro=90 dx=-0.97 dz=0.00
 ; antorcha pared 25 34 giro=0 dx=0.00 dz=-0.97
@@ -20,8 +22,8 @@
 ; atrezo helechos_cueva 75 2 giro=162.75 dx=-1.22 dz=0.86
 ; atrezo helechos_cueva 75 2 giro=93.15 dx=0.31 dz=-0.21
 ; atrezo shd_fern_01 75 2 giro=281.67 dx=-0.71 dz=-1.44
-; atrezo shd_stump_old_02 79 2 giro=-15.30 dx=-0.18 dz=-0.64
-; atrezo roca_musgosa 80 2 giro=-21.00 dx=-0.30 dz=-0.19
+; atrezo carro_fardos 79 2 giro=-15.30 dx=-0.18 dz=-0.64
+; atrezo berrocal_musgo 80 2 giro=-21.00 dx=-0.30 dz=-0.19
 ; atrezo pn_fantasyforest_deadleaves1 75 3 giro=60.39 dx=-0.67 dz=0.35
 ; atrezo helechos_cueva 80 3 giro=213.45 dx=0.55 dz=-0.62
 ; atrezo lost_fern_a 80 3 giro=144.69 dx=1.44 dz=0.44
@@ -55,7 +57,7 @@
 ; atrezo lost_wallgrassclump_b 80 5 giro=330.57 dx=0.80 dz=0.35
 ; atrezo lost_wallgrassclump_c 80 5 giro=175.86 dx=0.07 dz=1.20
 ; atrezo shd_mossy_grass_01 80 5 giro=243.23 dx=0.81 dz=0.63
-; atrezo roca_musgosa 73 6 giro=80.09 dx=-0.32 dz=0.02
+; atrezo berrocal_musgo 73 6 giro=80.09 dx=-0.32 dz=0.02
 ; atrezo shd_mossy_grass_01 74 6 giro=218.71 dx=-0.53 dz=-0.46
 ; atrezo helechos_cueva 78 6 giro=162.09 dx=-0.73 dz=-0.74
 ; atrezo pn_fantasyforest_largefern3 78 6 giro=321.64 dx=0.23 dz=0.42
@@ -230,4 +232,4 @@
 ; atrezo pn_fantasyforest_largefern1 11 48 giro=207.36 dx=-0.12 dz=0.72
 ; atrezo helechos_cueva 11 49 giro=293.30 dx=0.68 dz=0.21
 ; atrezo lost_clover_cluster 11 50 giro=95.01 dx=0.55 dz=-0.08
-; -- recuento: helechos_cueva 11, lost_calca_symbol_b 1, lost_clover_cluster 6, lost_fern_a 8, lost_flowers_a 1, lost_glowingplant_a 1, lost_glowingplant_b 2, lost_glowingplant_c 2, lost_groundcover_a 1, lost_groundcover_b 6, lost_groundmushrooms_a 2, lost_groundmushrooms_b 4, lost_hex_b 1, lost_hex_f 1, lost_largemushrooms_a 4, lost_largemushrooms_c 5, lost_middlemushrooms_b 2, lost_roundleaf_cluster 6, lost_smallgroundcover 5, lost_smallmushrooms_a 4, lost_smallmushrooms_b 5, lost_smallmushrooms_c 5, lost_smallroot_a 4, lost_smallroot_b 2, lost_smallroot_c 3, lost_smallroot_e 8, lost_spiral_plant 6, lost_stonecolumn_a 1, lost_totemrock_a 1, lost_violetflowercluster 6, lost_wallgrassclump_a 7, lost_wallgrassclump_b 5, lost_wallgrassclump_c 8, musgo_colgante 2, piedra_est_0 8, piedras 3, pn_fantasyforest_deadleaves1 2, pn_fantasyforest_grassmoss 6, pn_fantasyforest_largefern1 7, pn_fantasyforest_largefern3 8, pn_fantasyforest_mushroomsstack_1 1, pn_fantasyforest_smallroot1 5, pn_fantasyforest_tinderfungus_1 2, pn_mountains_pebble1 2, raices_musgo 7, roca_musgosa 2, setas_azules 3, setas_marrones 1, shd_animalskull_01 2, shd_animalskull_02 1, shd_fern_01 13, shd_forestrock_scatter_01 1, shd_mossy_grass_01 4, shd_rock_04 1, shd_stump_old_02 1
+; -- recuento: arco_moura_ladrillo 1, arco_penas_musgo 1, berrocal_musgo 2, carro_fardos 1, helechos_cueva 11, lost_calca_symbol_b 1, lost_clover_cluster 6, lost_fern_a 8, lost_flowers_a 1, lost_glowingplant_a 1, lost_glowingplant_b 2, lost_glowingplant_c 2, lost_groundcover_a 1, lost_groundcover_b 6, lost_groundmushrooms_a 2, lost_groundmushrooms_b 4, lost_hex_b 1, lost_hex_f 1, lost_largemushrooms_a 4, lost_largemushrooms_c 5, lost_middlemushrooms_b 2, lost_roundleaf_cluster 6, lost_smallgroundcover 5, lost_smallmushrooms_a 4, lost_smallmushrooms_b 5, lost_smallmushrooms_c 5, lost_smallroot_a 4, lost_smallroot_b 2, lost_smallroot_c 3, lost_smallroot_e 8, lost_spiral_plant 6, lost_stonecolumn_a 1, lost_totemrock_a 1, lost_violetflowercluster 6, lost_wallgrassclump_a 7, lost_wallgrassclump_b 5, lost_wallgrassclump_c 8, musgo_colgante 2, piedra_est_0 8, piedras 3, pn_fantasyforest_deadleaves1 2, pn_fantasyforest_grassmoss 6, pn_fantasyforest_largefern1 7, pn_fantasyforest_largefern3 8, pn_fantasyforest_mushroomsstack_1 1, pn_fantasyforest_smallroot1 5, pn_fantasyforest_tinderfungus_1 2, pn_mountains_pebble1 2, raices_musgo 7, setas_azules 3, setas_marrones 1, shd_animalskull_01 2, shd_animalskull_02 1, shd_fern_01 13, shd_forestrock_scatter_01 1, shd_mossy_grass_01 4, shd_rock_04 1

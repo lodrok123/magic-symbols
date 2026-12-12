@@ -59,7 +59,7 @@
 ################################################################
 ################################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-11. Nivel «CuevaTerrafinaGen02», 64 × 60, algoritmo «recorrido», semilla 8.
+;  GENERADO por herramientas/generador_mapas. 2026-12-12. Nivel «CuevaTerrafinaGen02», 64 × 60, algoritmo «recorrido», semilla 8.
 ;  18 salas, 17 puertas, 0 enemigos, 1 cofres, 5 jarrones. Escena: escenas/PruebaCuevaTerrafinaGen02.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
@@ -161,8 +161,10 @@
 ; zona 27,23..31,24 cueva mezcla=0.5 nombre=sala_7 tema=galeria
 ; zona 34,19..38,20 cueva mezcla=0.5 nombre=sala_11 tema=galeria
 ; zona 49,5..56,10 cueva mezcla=0.5 nombre=sala_14 tema=galeria
-; --- vestido de cueva (aspecto piloto, 11/12): 150 piezas de atrezo, 11 antorchas de pared y 0 de pie. Port de tools/vestido_cueva_terra_fina.py
+; --- vestido de cueva (aspecto piloto, 11/12): 152 piezas de atrezo, 11 antorchas de pared y 0 de pie. Port de tools/vestido_cueva_terra_fina.py
 ; techo -12 -12 75 71 alto=9 bruma=0.08 polvo=d8c8a8
+; atrezo arco_moura_ladrillo 5 57 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
+; atrezo arco_penas_musgo 59 9 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
 ; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)
 ; antorcha pared 2 53 giro=90 dx=-0.97 dz=0.00
 ; antorcha pared 13 52 giro=270 dx=0.97 dz=0.00
@@ -209,7 +211,7 @@
 ; atrezo lost_smallroot_c 53 9 giro=310.69 dx=-0.38 dz=-0.19
 ; atrezo lost_smallroot_e 53 9 giro=128.07 dx=0.35 dz=0.65
 ; atrezo lost_smallroot_b 53 9 giro=53.69 dx=0.74 dz=0.21
-; atrezo roca_musgosa 56 9 giro=280.14 dx=1.02 dz=-0.26
+; atrezo berrocal_musgo 56 9 giro=280.14 dx=1.02 dz=-0.26
 ; atrezo pn_mountains_pebble1 53 10 giro=204.36 dx=-0.26 dz=1.09
 ; atrezo lost_largemushrooms_a 55 10 giro=66.79 dx=0.09 dz=0.65
 ; atrezo lost_middlemushrooms_a 55 10 giro=251.41 dx=1.13 dz=1.58
@@ -326,4 +328,4 @@
 ; atrezo helechos_cueva 7 57 giro=86.54 dx=-1.10 dz=0.05
 ; atrezo shd_fern_01 7 57 giro=47.64 dx=-0.11 dz=1.24
 ; atrezo helechos_cueva 7 57 giro=58.10 dx=0.72 dz=0.61
-; -- recuento: helechos_cueva 9, lost_bag_a 1, lost_bag_c 1, lost_barrel_a 1, lost_barrel_e 1, lost_box_a 1, lost_brokenbox_a 1, lost_brokenparts 2, lost_brokenrail_a 2, lost_calca_symbol_a 2, lost_clover_cluster 1, lost_dynamite_a 2, lost_dynamite_b 2, lost_fern_a 6, lost_flowers_a 1, lost_glowingplant_b 2, lost_glowingplant_c 1, lost_groundcover_a 1, lost_groundcover_b 3, lost_groundmushrooms_a 5, lost_largemushrooms_a 2, lost_middlemushrooms_a 1, lost_middlemushrooms_b 3, lost_pickaxe 3, lost_rope_a 1, lost_roundleaf_cluster 5, lost_shovel 1, lost_sidesupport_a 1, lost_smallcrystals 1, lost_smallgroundcover 1, lost_smallmushrooms_a 1, lost_smallmushrooms_b 1, lost_smallmushrooms_c 4, lost_smallroot_a 4, lost_smallroot_b 3, lost_smallroot_c 2, lost_smallroot_e 3, lost_spiral_plant 3, lost_totemrock_a 1, lost_totemrock_c 1, lost_trolley_c 2, lost_violetflowercluster 1, piedra_est_0 3, piedras 2, pn_fantasyforest_deadleaves1 3, pn_fantasyforest_grassmoss 5, pn_fantasyforest_ivyheart05 2, pn_fantasyforest_largefern1 5, pn_fantasyforest_largefern3 4, pn_fantasyforest_mushroomsstack_1 3, pn_fantasyforest_smallroot1 3, pn_mountains_pebble1 2, roca_musgosa 1, setas_marrones 2, shd_animalskull_01 4, shd_fern_01 10, shd_forestrock_scatter_01 3, shd_mossy_grass_01 6, tronco_musgoso 2
+; -- recuento: arco_moura_ladrillo 1, arco_penas_musgo 1, berrocal_musgo 1, helechos_cueva 9, lost_bag_a 1, lost_bag_c 1, lost_barrel_a 1, lost_barrel_e 1, lost_box_a 1, lost_brokenbox_a 1, lost_brokenparts 2, lost_brokenrail_a 2, lost_calca_symbol_a 2, lost_clover_cluster 1, lost_dynamite_a 2, lost_dynamite_b 2, lost_fern_a 6, lost_flowers_a 1, lost_glowingplant_b 2, lost_glowingplant_c 1, lost_groundcover_a 1, lost_groundcover_b 3, lost_groundmushrooms_a 5, lost_largemushrooms_a 2, lost_middlemushrooms_a 1, lost_middlemushrooms_b 3, lost_pickaxe 3, lost_rope_a 1, lost_roundleaf_cluster 5, lost_shovel 1, lost_sidesupport_a 1, lost_smallcrystals 1, lost_smallgroundcover 1, lost_smallmushrooms_a 1, lost_smallmushrooms_b 1, lost_smallmushrooms_c 4, lost_smallroot_a 4, lost_smallroot_b 3, lost_smallroot_c 2, lost_smallroot_e 3, lost_spiral_plant 3, lost_totemrock_a 1, lost_totemrock_c 1, lost_trolley_c 2, lost_violetflowercluster 1, piedra_est_0 3, piedras 2, pn_fantasyforest_deadleaves1 3, pn_fantasyforest_grassmoss 5, pn_fantasyforest_ivyheart05 2, pn_fantasyforest_largefern1 5, pn_fantasyforest_largefern3 4, pn_fantasyforest_mushroomsstack_1 3, pn_fantasyforest_smallroot1 3, pn_mountains_pebble1 2, setas_marrones 2, shd_animalskull_01 4, shd_fern_01 10, shd_forestrock_scatter_01 3, shd_mossy_grass_01 6, tronco_musgoso 2

@@ -89,7 +89,7 @@
 ###################################################
 ###################################################
 ; ======================================================================================================================
-;  GENERADO por herramientas/generador_mapas. 2026-12-11. Nivel «CuevaTerrafinaRecorrido01», 51 × 90, algoritmo «recorrido», semilla 104.
+;  GENERADO por herramientas/generador_mapas. 2026-12-12. Nivel «CuevaTerrafinaRecorrido01», 51 × 90, algoritmo «recorrido», semilla 104.
 ;  27 salas, 26 puertas, 11 enemigos, 2 cofres, 6 jarrones. Escena: escenas/PruebaCuevaTerrafinaRecorrido01.tscn. Mientras esta cabecera siga aquí, la herramienta puede volver a escribir
 ;  este archivo (guarda copia si lo has retocado). Para adoptarlo como nivel hecho a mano, borra la palabra GENERADO de la línea de arriba.
 ; ======================================================================================================================
@@ -352,8 +352,10 @@
 ; zona 18,62..29,70 cueva mezcla=0.5 nombre=sala_4 tema=obra
 ; zona 33,59..36,60 cueva mezcla=0.5 nombre=sala_7 tema=galeria
 ; zona 23,45..25,46 cueva mezcla=0.5 nombre=sala_14 tema=galeria
-; --- vestido de cueva (aspecto piloto, 11/12): 274 piezas de atrezo, 14 antorchas de pared y 1 de pie. Port de tools/vestido_cueva_terra_fina.py
+; --- vestido de cueva (aspecto piloto, 11/12): 276 piezas de atrezo, 14 antorchas de pared y 1 de pie. Port de tools/vestido_cueva_terra_fina.py
 ; techo -12 -12 62 101 alto=9 bruma=0.08 polvo=d8c8a8
+; atrezo arco_moura_ladrillo 10 87 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
+; atrezo arco_penas_musgo 6 8 giro=180.00 dx=0.00 dz=0.90 sin_cuerpo=si
 ; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)
 ; antorcha pared 9 81 giro=0 dx=0.00 dz=-0.97
 ; antorcha pared 14 87 giro=270 dx=0.97 dz=0.00
@@ -394,7 +396,7 @@
 ; atrezo shd_mossy_grass_01 17 8 giro=258.13 dx=0.56 dz=0.61
 ; atrezo lost_roundleaf_cluster 17 8 giro=219.02 dx=-0.45 dz=-0.51
 ; atrezo lost_dynamite_a 18 8 giro=113.04 dx=-0.09 dz=0.53
-; atrezo fe_barrel01 19 8 giro=282.33 dx=0.63 dz=-0.19
+; atrezo carro_fardos 19 8 giro=282.33 dx=0.63 dz=-0.19 escala=0.85
 ; atrezo lost_box_a 10 9 giro=75.09 dx=-0.50 dz=0.00
 ; atrezo piedra_est_0 11 9 giro=292.50 dx=0.01 dz=-0.60
 ; atrezo lost_dynamite_a 16 9 giro=137.40 dx=0.33 dz=-0.08
@@ -430,7 +432,7 @@
 ; atrezo piedras 18 23 giro=166.12 dx=-0.16 dz=0.61
 ; atrezo lost_stonearray_c 22 23 giro=190.46 dx=0.11 dz=0.13 escala=0.13 dy=-0.03 sin_cuerpo=si
 ; atrezo lost_stonearray_c 24 23 giro=232.05 dx=-0.18 dz=0.20 escala=0.13 dy=-0.03 sin_cuerpo=si
-; atrezo lost_flatstone_a 26 23 giro=10.88 dx=-0.04 dz=0.05 escala=0.35 dy=-0.40 sin_cuerpo=si
+; atrezo losas_musgo 26 23 giro=10.88 dx=-0.04 dz=0.05 dy=-0.05 sin_cuerpo=si
 ; atrezo lost_groundcover_b 27 23 giro=195.63 dx=-0.10 dz=0.71
 ; atrezo lost_violetflowercluster 5 27 giro=204.75 dx=-0.37 dz=0.25
 ; atrezo lost_groundmushrooms_b 6 27 giro=332.38 dx=-0.58 dz=-0.49
@@ -523,7 +525,7 @@
 ; atrezo lost_smallroot_e 43 40 giro=179.81 dx=0.53 dz=-0.50
 ; atrezo lost_smallroot_a 43 40 giro=108.40 dx=-0.73 dz=0.78
 ; atrezo ss_pillar_01_dmg 30 43 giro=68.20 dx=-0.43 dz=-0.12 escala=1.0 sin_cuerpo=si
-; atrezo lost_flatstone_a 32 43 giro=218.25 dx=-0.13 dz=-0.66 escala=0.35 dy=-0.40 sin_cuerpo=si
+; atrezo losas_musgo 32 43 giro=218.25 dx=-0.13 dz=-0.66 dy=-0.05 sin_cuerpo=si
 ; atrezo lost_flatstone_b 29 44 giro=21.71 dx=0.19 dz=-0.64 escala=0.35 dy=-0.60 sin_cuerpo=si
 ; atrezo lost_flatstone_b 31 44 giro=57.77 dx=0.39 dz=-0.27 escala=0.35 dy=-0.60 sin_cuerpo=si
 ; atrezo lost_stonearray_c 32 44 giro=172.40 dx=0.17 dz=0.48 escala=0.13 dy=-0.03 sin_cuerpo=si
@@ -531,8 +533,8 @@
 ; atrezo pn_fantasyforest_smallroot1 33 44 giro=268.64 dx=-0.83 dz=-0.33
 ; atrezo pn_fantasyforest_smallroot1 33 44 giro=298.21 dx=0.15 dz=0.12
 ; atrezo pn_fantasyforest_smallroot1 33 44 giro=137.27 dx=0.30 dz=-0.33
-; atrezo lost_flatstone_a 28 45 giro=109.18 dx=-0.33 dz=0.15 escala=0.35 dy=-0.40 sin_cuerpo=si
-; atrezo lost_flatstone_a 29 45 giro=296.95 dx=-0.06 dz=0.65 escala=0.35 dy=-0.40 sin_cuerpo=si
+; atrezo losas_musgo 28 45 giro=109.18 dx=-0.33 dz=0.15 dy=-0.05 sin_cuerpo=si
+; atrezo losas_musgo 29 45 giro=296.95 dx=-0.06 dz=0.65 dy=-0.05 sin_cuerpo=si
 ; atrezo lost_smallroot_a 31 45 giro=359.35 dx=-0.50 dz=0.60
 ; atrezo pn_fantasyforest_smallroot1 31 45 giro=254.18 dx=-1.06 dz=1.37
 ; atrezo pn_fantasyforest_smallroot1 31 45 giro=19.21 dx=0.19 dz=-0.48
@@ -577,7 +579,7 @@
 ; atrezo lost_groundcover_b 23 60 giro=280.61 dx=-0.26 dz=-0.04
 ; atrezo piedras 24 60 giro=183.18 dx=-0.05 dz=1.36
 ; atrezo ss_rubble_01 25 60 giro=196.82 dx=0.01 dz=1.13 escala=1.3 sin_cuerpo=si
-; atrezo lost_flatstone_a 30 60 giro=283.48 dx=-0.15 dz=-0.20 escala=0.35 dy=-0.40 sin_cuerpo=si
+; atrezo losas_musgo 30 60 giro=283.48 dx=-0.15 dz=-0.20 dy=-0.05 sin_cuerpo=si
 ; atrezo lost_stonearray_c 21 62 giro=197.36 dx=0.65 dz=0.48 escala=0.13 dy=-0.03 sin_cuerpo=si
 ; atrezo ss_pillar_02 22 62 giro=22.21 dx=0.02 dz=-0.62 escala=1.0 sin_cuerpo=si
 ; atrezo lost_wallgrassclump_b 23 62 giro=263.63 dx=1.19 dz=0.88
@@ -588,7 +590,7 @@
 ; atrezo shd_mossy_grass_01 23 62 giro=340.89 dx=0.26 dz=0.33
 ; atrezo lost_calca_symbol_a 25 62 giro=-24.18 dx=0.28 dz=-1.27
 ; atrezo ss_pillar_01_dmg 26 62 giro=-22.57 dx=-0.20 dz=-1.23 escala=1.0 sin_cuerpo=si
-; atrezo lost_flatstone_a 20 63 giro=346.85 dx=0.12 dz=-0.15 escala=0.35 dy=-0.40 sin_cuerpo=si
+; atrezo losas_musgo 20 63 giro=346.85 dx=0.12 dz=-0.15 dy=-0.05 sin_cuerpo=si
 ; atrezo shd_mossy_grass_01 22 63 giro=157.51 dx=-0.25 dz=0.91
 ; atrezo shd_mossy_grass_01 22 63 giro=246.26 dx=-0.20 dz=0.20
 ; atrezo lost_clover_cluster 22 63 giro=210.39 dx=-0.86 dz=-0.63
@@ -602,10 +604,10 @@
 ; atrezo pn_fantasyforest_grassmoss 28 66 giro=206.13 dx=-0.16 dz=0.57
 ; atrezo lost_stonearray_c 29 66 giro=250.85 dx=0.35 dz=-0.29 escala=0.16 dy=-0.03 sin_cuerpo=si
 ; atrezo lost_calca_symbol_a 18 67 giro=82.64 dx=-1.27 dz=-0.06
-; atrezo lost_flatstone_a 19 67 giro=153.80 dx=-0.66 dz=0.07 escala=0.35 dy=-0.40 sin_cuerpo=si
+; atrezo losas_musgo 19 67 giro=153.80 dx=-0.66 dz=0.07 dy=-0.05 sin_cuerpo=si
 ; atrezo lost_wallgrassclump_b 18 68 giro=110.85 dx=-1.33 dz=-0.28
 ; atrezo lost_flatstone_b 19 68 giro=231.10 dx=-0.67 dz=-0.67 escala=0.35 dy=-0.60 sin_cuerpo=si
-; atrezo lost_flatstone_a 19 69 giro=60.05 dx=0.17 dz=-0.02 escala=0.35 dy=-0.40 sin_cuerpo=si
+; atrezo losas_musgo 19 69 giro=60.05 dx=0.17 dz=-0.02 dy=-0.05 sin_cuerpo=si
 ; atrezo lost_stonearray_c 21 70 giro=194.28 dx=0.09 dz=0.95 escala=0.13 dy=-0.03 sin_cuerpo=si
 ; atrezo lost_stonearray_c 22 70 giro=177.11 dx=-0.19 dz=0.53 escala=0.13 dy=-0.03 sin_cuerpo=si
 ; atrezo ss_rubble_01 23 70 giro=190.66 dx=0.28 dz=0.50 escala=1.3 sin_cuerpo=si
@@ -638,11 +640,11 @@
 ; atrezo shd_mossy_grass_01 13 84 giro=90.61 dx=-0.02 dz=0.75
 ; atrezo lost_wallgrassclump_c 13 84 giro=41.93 dx=0.55 dz=0.92
 ; atrezo shd_mossy_grass_01 13 84 giro=286.66 dx=-0.82 dz=0.43
-; atrezo roca_musgosa 14 84 giro=278.35 dx=0.42 dz=0.09
+; atrezo berrocal_musgo 14 84 giro=278.35 dx=0.42 dz=0.09
 ; atrezo lost_flowers_a 7 85 giro=285.52 dx=-0.66 dz=0.40
 ; atrezo lost_clover_cluster 12 85 giro=99.45 dx=-0.63 dz=0.33
 ; atrezo lost_clover_cluster 13 85 giro=336.28 dx=0.41 dz=-0.49
 ; atrezo pn_fantasyforest_grassmoss 14 85 giro=293.09 dx=1.35 dz=0.67
 ; atrezo shd_mossy_grass_01 14 85 giro=215.32 dx=-0.62 dz=-0.72
 ; atrezo lost_roundleaf_cluster 14 85 giro=160.76 dx=0.69 dz=-0.45
-; -- recuento: fe_barrel01 1, helechos_cueva 4, lost_barrier 1, lost_box_a 1, lost_box_c 1, lost_brokenparts 2, lost_brokenrail_a 2, lost_brokenrail_b 1, lost_calca_symbol_a 2, lost_calca_symbol_b 2, lost_calca_symbol_c 2, lost_clover_cluster 10, lost_dynamite_a 3, lost_fern_a 5, lost_flatstone_a 8, lost_flatstone_b 6, lost_flowers_a 2, lost_glowingplant_a 1, lost_glowingplant_b 6, lost_glowingplant_c 5, lost_groundcover_a 1, lost_groundcover_b 6, lost_groundmushrooms_a 4, lost_groundmushrooms_b 10, lost_largemushrooms_a 3, lost_largemushrooms_c 2, lost_middlemushrooms_a 3, lost_middlemushrooms_b 1, lost_pickaxe 2, lost_rope_a 2, lost_rope_b 2, lost_roundleaf_cluster 6, lost_smallmushrooms_a 1, lost_smallmushrooms_b 7, lost_smallmushrooms_c 5, lost_smallroot_a 7, lost_smallroot_c 3, lost_smallroot_e 4, lost_spiral_plant 5, lost_stonearray_c 11, lost_violetflowercluster 10, lost_wallgrassclump_a 1, lost_wallgrassclump_b 4, lost_wallgrassclump_c 4, lost_woodsupport 1, musgo_colgante 1, piedra_est_0 3, piedras 4, pn_fantasyforest_deadleaves1 1, pn_fantasyforest_grassmoss 11, pn_fantasyforest_largefern1 9, pn_fantasyforest_largefern3 9, pn_fantasyforest_mossyrock_1 1, pn_fantasyforest_mushroomsstack_1 6, pn_fantasyforest_smallmushroom_1 3, pn_fantasyforest_smallroot1 7, pn_fantasyforest_tinderfungus_2 1, pn_mountains_pebble1 5, raices_musgo 3, roca_est_1 1, roca_musgosa 1, setas_azules 3, setas_marrones 3, shd_fern_01 6, shd_forestrock_scatter_01 1, shd_mossy_grass_01 12, ss_pillar_01_dmg 3, ss_pillar_02 3, ss_rubble_01 7
+; -- recuento: arco_moura_ladrillo 1, arco_penas_musgo 1, berrocal_musgo 1, carro_fardos 1, helechos_cueva 4, losas_musgo 8, lost_barrier 1, lost_box_a 1, lost_box_c 1, lost_brokenparts 2, lost_brokenrail_a 2, lost_brokenrail_b 1, lost_calca_symbol_a 2, lost_calca_symbol_b 2, lost_calca_symbol_c 2, lost_clover_cluster 10, lost_dynamite_a 3, lost_fern_a 5, lost_flatstone_b 6, lost_flowers_a 2, lost_glowingplant_a 1, lost_glowingplant_b 6, lost_glowingplant_c 5, lost_groundcover_a 1, lost_groundcover_b 6, lost_groundmushrooms_a 4, lost_groundmushrooms_b 10, lost_largemushrooms_a 3, lost_largemushrooms_c 2, lost_middlemushrooms_a 3, lost_middlemushrooms_b 1, lost_pickaxe 2, lost_rope_a 2, lost_rope_b 2, lost_roundleaf_cluster 6, lost_smallmushrooms_a 1, lost_smallmushrooms_b 7, lost_smallmushrooms_c 5, lost_smallroot_a 7, lost_smallroot_c 3, lost_smallroot_e 4, lost_spiral_plant 5, lost_stonearray_c 11, lost_violetflowercluster 10, lost_wallgrassclump_a 1, lost_wallgrassclump_b 4, lost_wallgrassclump_c 4, lost_woodsupport 1, musgo_colgante 1, piedra_est_0 3, piedras 4, pn_fantasyforest_deadleaves1 1, pn_fantasyforest_grassmoss 11, pn_fantasyforest_largefern1 9, pn_fantasyforest_largefern3 9, pn_fantasyforest_mossyrock_1 1, pn_fantasyforest_mushroomsstack_1 6, pn_fantasyforest_smallmushroom_1 3, pn_fantasyforest_smallroot1 7, pn_fantasyforest_tinderfungus_2 1, pn_mountains_pebble1 5, raices_musgo 3, roca_est_1 1, setas_azules 3, setas_marrones 3, shd_fern_01 6, shd_forestrock_scatter_01 1, shd_mossy_grass_01 12, ss_pillar_01_dmg 3, ss_pillar_02 3, ss_rubble_01 7

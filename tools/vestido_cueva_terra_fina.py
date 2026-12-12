@@ -68,6 +68,16 @@ def main():
 	vp.OCUPADAS_ORIGINAL.clear()
 	vp.BRASEROS_ORIGINAL.clear()
 	vp.HEROES.clear()
+	# 12/12 (piezas de Meshy del pasadizo, herramientas/separar_pasadizo_cueva.py): un arco en cada salida, contra la pared que tiene al lado. La que va a un bosque,
+	# el arco de peñas con musgo; la otra (Terra Fina), el arco de ladrillo de los Mouros. Solo aspecto.
+	for n in notas:
+		t = n.lstrip(";").split()
+		if len(t) >= 5 and t[0] == "pieza" and t[2] == "salida":
+			x, y = int(t[3]), int(t[4])
+			for dx, dy, giro in ((0, -1, 0.0), (-1, 0, 90.0), (0, 1, 180.0), (1, 0, 270.0)):
+				if not (0 <= x + dx < ancho and 0 <= y + dy < alto) or rejilla[y + dy][x + dx] in "# ":
+					vp.HEROES.append(("arco_penas_musgo" if "bosque" in n.lower() else "arco_moura_ladrillo", x, y, {"giro": giro, "dx": dx * 0.9, "dz": dy * 0.9, "sin_cuerpo": "si"}))
+					break
 	for n in notas:
 		t = n.lstrip(";").split()
 		if len(t) >= 5 and t[0] == "pieza" and t[3].lstrip("-").isdigit() and t[4].lstrip("-").isdigit():
