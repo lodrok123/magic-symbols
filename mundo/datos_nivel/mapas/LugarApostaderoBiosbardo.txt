@@ -12,14 +12,19 @@
 ; ======================================================================================================================================
 ;  EL APOSTADERO DEL BIOSBARDO · LUGAR ÚNICO DEL BOSQUE n.º 7 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_apostadero_biosbardo.txt
 ;  Concepto: docs/conceptos/lugares_bosque (ficha 7). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
-;  El saco abierto, el farol apagado y la tabla de la rima. Al encender el farol aparece la nota (un cofre): cogerla pone la flag global.biosbardo.nota, que abre el portón de leño.
+;  La tabla de la rima con el farol apagado a su lado, el saco abierto en medio y una peña detrás. Al encender el farol aparece la nota (un cofre) junto al saco: cogerla pone la flag global.biosbardo.nota, que abre el portón de leño.
 ;  Se juega solo con escenas/PruebaLugarApostaderoBiosbardo.tscn. La S es la entrada del lugar.
 ; ======================================================================================================================================
 ; zona 3,3..7,7 bosque mezcla=0.5 nombre=lugar_apostadero_biosbardo rotulo=El_apostadero_del_biosbardo botin=bosque
-; pieza saco decorado 5 4 modelo=lost_bag_a escala=2
-; pieza saco_b decorado 6 4 modelo=lost_bag_c escala=1.4 dx=-0.2 dz=0.3 giro=50
-; pieza monton_paja decorado 4 4 modelo=paja escala=3 dx=0.2 dz=0.2
-; pieza tabla decorado 7 5 modelo=cartel escala=3.2 giro=-30
+; pieza pena_a decorado 5 3 modelo=roca_est_musgo_0 escala=1.3 dz=0.1
+; pieza pena_b decorado 6 3 modelo=roca_est_musgo_4 dx=0.3 dz=0.2
+; pieza tabla decorado 3 4 modelo=cartel escala=3.6 giro=25 dx=0.2 dz=0.3
+; pieza saco decorado 5 4 modelo=lost_bag_a escala=2.4 dz=0.35
+; pieza saco_b decorado 6 4 modelo=lost_bag_c escala=1.4 dx=-0.1 dz=0.45 giro=50
+; pieza monton_paja decorado 4 4 modelo=paja escala=2.6 dx=0.35 dz=0.45
+; pieza helecho_a decorado 7 6 modelo=lost_fern_a escala=1.8
+; pieza helecho_b decorado 3 6 modelo=lost_fern_a dx=0.1 dz=0.3 escala=1.8
+; pieza helecho_c decorado 7 4 modelo=lost_fern_a dx=0.2 escala=1.8
 ; pieza farol brasero 3 5
 ; puzle luz cuando=farol.encendido hace=flag.poner(lugarapostadero.lugar.luz)
 ; pieza nota cofre 5 5 aparece_si=flag.lugarapostadero.lugar.luz abierto=lugarapostadero.lugar.nota da=oro:15

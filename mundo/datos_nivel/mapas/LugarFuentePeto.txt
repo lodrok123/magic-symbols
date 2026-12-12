@@ -2,7 +2,7 @@
 ###############
 ###############
 #####..g..#####
-####...g..c####
+####...g.c.####
 ###....g....###
 ###ggggggggg###
 ###....g....###
@@ -14,14 +14,24 @@
 ; ======================================================================================================================================
 ;  LA FUENTE DEL PETO · LUGAR ÚNICO DEL BOSQUE n.º 9 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_fuente_peto.txt
 ;  Concepto: docs/conceptos/lugares_bosque (ficha 9). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
-;  Un cruce de sendas con un peto de ánimas, una pila con agua y un banco. Ningún enemigo. Curar al beber y fijar la reaparición NO están hechos (no existen como pieza).
+;  Un cruce de sendas. En una esquina, juntos y arrimados a las peñas: el peto de ánimas con su vela, la fuente con su pila y un banco de piedra delante. Ningún enemigo. Curar al beber y fijar la reaparición NO están hechos (no existen como pieza).
 ;  Se juega solo con escenas/PruebaLugarFuentePeto.tscn. La S es la entrada del lugar.
 ; ======================================================================================================================================
 ; zona 3,3..11,9 bosque mezcla=0.5 nombre=lugar_fuente_peto rotulo=La_fuente_del_peto botin=bosque
-; pieza peto decorado 4 4 modelo=prov_shrine escala=0.6 giro=135 dx=0.3 dz=0.3
-; pieza vela_a decorado 5 5 modelo=lost_candle_a escala=2 dx=-0.3 dz=-0.3
-; pieza vela_b decorado 5 4 modelo=lost_candle_c escala=2 dx=0.3 dz=0.35
-; pieza banco decorado 9 7 modelo=prov_bench dx=0.3 dz=0.1
-; pieza pila decorado 9 4 modelo=pila_ofrenda escala=2.2 dx=0.2
-; pieza fuente manantial 10 4 caudal=0.3 rampa=no
-; pieza pila_agua cuenca 10 4 celdas=10,4 nivel=0.2 estable=si
+; pieza peto decorado 10 4 modelo=prov_shrine escala=0.9 giro=225 dx=0.1 dz=-0.1
+; pieza vela_a decorado 10 5 modelo=lost_candle_a escala=2 dx=-0.1 dz=-0.3
+; pieza vela_b decorado 10 5 modelo=lost_candle_c escala=2 dx=0.3 dz=-0.2
+; pieza banco decorado 9 5 modelo=lost_bench dx=0.1 dz=0.25 escala=1.4
+; pieza pila decorado 8 4 modelo=pila_ofrenda escala=1.3 dx=0.4
+; pieza pena_a decorado 9 3 modelo=roca_est_musgo_0 dz=0.1
+; pieza pena_b decorado 8 3 modelo=roca_est_musgo_2 dx=0.2 giro=40
+; pieza pena_c decorado 11 5 modelo=roca_est_musgo_4 dx=0.1
+; pieza pena_d decorado 4 4 modelo=roca_est_musgo_2 giro=-30
+; pieza helecho_a decorado 8 5 modelo=lost_fern_a dx=0.2 dz=-0.2 escala=1.8
+; pieza helecho_b decorado 5 4 modelo=lost_fern_a escala=1.8
+; pieza helecho_c decorado 4 8 modelo=lost_fern_a dx=0.3 escala=1.8
+; pieza helecho_d decorado 10 8 modelo=lost_fern_a escala=1.8
+; pieza flor_a decorado 11 5 modelo=lost_violetflowercluster dx=-0.2 dz=0.3 escala=5
+; pieza flor_b decorado 5 7 modelo=lost_violetflowercluster dx=0.2 escala=4
+; pieza fuente manantial 9 4 caudal=0.3 rampa=no
+; pieza pila_agua cuenca 9 4 celdas=9,4 nivel=0.2 estable=si

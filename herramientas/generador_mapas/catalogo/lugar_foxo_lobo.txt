@@ -5,7 +5,7 @@
 ; bioma bosque
 ; necesita fuego+flecha
 ;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 4, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 4).
-;  Dos muros de piedra seca en embudo hasta un foso, con un cofre épico al fondo. Tres lobernos al acecho (no salen al encuentro): el cofre se abre al vencerlos.
+;  Dos muros de piedra seca en embudo hasta el foso; detrás del foso, el cofre épico, al que se llega bordeándolo. Tres lobernos al acecho (no salen al encuentro): el cofre se abre al vencerlos.
 ;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarFoxoLobo.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
 ;  se juega solo con escenas/PruebaLugarFoxoLobo.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
 ; validacion pendiente

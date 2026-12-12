@@ -5,7 +5,7 @@
 ; bioma bosque
 ; necesita -
 ;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 9, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 9).
-;  Un cruce de sendas con un peto de ánimas, una pila con agua y un banco. Ningún enemigo. Curar al beber y fijar la reaparición NO están hechos (no existen como pieza).
+;  Un cruce de sendas. En una esquina, juntos y arrimados a las peñas: el peto de ánimas con su vela, la fuente con su pila y un banco de piedra delante. Ningún enemigo. Curar al beber y fijar la reaparición NO están hechos (no existen como pieza).
 ;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarFuentePeto.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
 ;  se juega solo con escenas/PruebaLugarFuentePeto.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
 ; validacion pendiente

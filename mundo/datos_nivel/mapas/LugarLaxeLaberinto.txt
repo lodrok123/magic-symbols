@@ -2,12 +2,12 @@
 ###############
 ###############
 #####.....#####
-####.......####
+####.T...T.####
 ###.........###
 ###...RRR...###
-###.T.RRR.T.###
 ###...RRR...###
-###.........###
+###...RRR...###
+###....R....###
 ####.......####
 #####..S..#####
 ###############
@@ -16,24 +16,32 @@
 ; ======================================================================================================================================
 ;  LA LAXE DEL LABERINTO · LUGAR ÚNICO DEL BOSQUE n.º 3 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_laxe_laberinto.txt
 ;  Concepto: docs/conceptos/lugares_bosque (ficha 3). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
-;  La losa del laberinto dentro de un corro de piedras fitas: el cofre legendario del glifo Rebote. Dos braseros en el corro: encendidos los dos, aparece un segundo cofre.
+;  La losa del laberinto dentro de un corro de piedras fitas con musgo: en el centro, el cofre legendario del glifo Rebote. Al fondo, entre las piedras, dos braseros: encendidos los dos, aparece un segundo cofre a la entrada del laberinto.
 ;  Se juega solo con escenas/PruebaLugarLaxeLaberinto.tscn. La S es la entrada del lugar.
 ; ======================================================================================================================================
 ; zona 3,3..11,11 bosque mezcla=0.5 nombre=lugar_laxe_laberinto rotulo=La_laxe_del_laberinto botin=bosque
-; pieza fita_0 decorado 5 4 modelo=lost_totemstone_b giro=45 escala=0.95
-; pieza fita_1 decorado 9 4 modelo=lost_totemstone_b giro=-45 escala=0.95
-; pieza fita_2 decorado 4 6 modelo=lost_totemstone_b giro=80 escala=0.95
-; pieza fita_3 decorado 10 6 modelo=lost_totemstone_b giro=-80 escala=0.95
-; pieza fita_4 decorado 4 8 modelo=lost_totemstone_b giro=100 escala=0.95
-; pieza fita_5 decorado 10 8 modelo=lost_totemstone_b giro=-100 escala=0.95
-; pieza fita_6 decorado 5 10 modelo=lost_totemstone_b giro=135 escala=0.95
-; pieza fita_7 decorado 9 10 modelo=lost_totemstone_b giro=-135 escala=0.95
-; pieza laberinto decorado 7 8 modelo=calca_petroglifo_suelo escala=2
-; pieza espiral_a decorado 6 6 modelo=calca_espiral_suelo
-; pieza espiral_b decorado 8 6 modelo=calca_espiral_suelo
+; pieza pena_f0 decorado 7 4 modelo=roca_est_musgo_0 giro=0 escala=1.4
+; pieza pena_f1 decorado 6 4 modelo=roca_est_musgo_4 giro=20 escala=1.4
+; pieza pena_f2 decorado 8 4 modelo=roca_est_musgo_2 giro=-20 escala=1.4
+; pieza pena_f3 decorado 5 5 modelo=roca_est_musgo_2 giro=45 escala=1.4
+; pieza pena_f4 decorado 9 5 modelo=roca_est_musgo_4 giro=-45 escala=1.4
+; pieza pena_f5 decorado 4 6 modelo=roca_est_musgo_0 giro=80 escala=1.4
+; pieza pena_f6 decorado 10 6 modelo=roca_est_musgo_2 giro=-80 escala=1.4
+; pieza pena_f7 decorado 4 8 modelo=roca_est_musgo_4 giro=100 escala=1.4
+; pieza pena_f8 decorado 10 8 modelo=roca_est_musgo_0 giro=-100 escala=1.4
+; pieza pena_f9 decorado 5 9 modelo=roca_est_musgo_2 giro=135 escala=1.4
+; pieza pena_f10 decorado 9 9 modelo=roca_est_musgo_4 giro=-135 escala=1.4
+; pieza pena_f11 decorado 6 10 modelo=roca_est_musgo_0 giro=160 escala=1.4
+; pieza pena_f12 decorado 8 10 modelo=roca_est_musgo_2 giro=-160 escala=1.4
+; pieza laberinto decorado 7 7 modelo=calca_petroglifo_suelo escala=3
 ; pieza cofre cofre 7 7 modelo=legendario glifo=rebote abierto=lugarlaxelaberinto.lugar.cofre
-; pieza br_o brasero 4 7
-; pieza br_e brasero 10 7
-; pieza luces contador 7 4 de=4,7+10,7 modelo=totem
+; pieza br_o brasero 5 4
+; pieza br_e brasero 9 4
+; pieza luces contador 7 3 de=5,4+9,4 modelo=totem
 ; puzle listo cuando=luces.todos hace=flag.poner(lugarlaxelaberinto.lugar.hecho)
+; pieza helecho_a decorado 3 9 modelo=lost_fern_a escala=1.8
+; pieza helecho_b decorado 11 9 modelo=lost_fern_a escala=1.8
+; pieza helecho_c decorado 3 5 modelo=lost_fern_a escala=1.8
+; pieza flor_a decorado 5 10 modelo=lost_violetflowercluster dx=0.3 escala=4
+; pieza flor_b decorado 10 5 modelo=lost_violetflowercluster escala=4
 ; pieza premio cofre 7 9 aparece_si=flag.lugarlaxelaberinto.lugar.hecho abierto=lugarlaxelaberinto.lugar.premio da=oro:40+tonico_tinta:1

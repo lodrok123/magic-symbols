@@ -1,10 +1,10 @@
 ###############
 ###############
 ###############
-######ccc######
-######ccc######
-#####.....#####
-#####.....#####
+######...######
+######...######
+#####.ccc.#####
+#####.ccc.#####
 ####.......####
 ####.......####
 ###.........###
@@ -16,19 +16,27 @@
 ; ======================================================================================================================================
 ;  EL FOXO DEL LOBO · LUGAR ÚNICO DEL BOSQUE n.º 4 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_foxo_lobo.txt
 ;  Concepto: docs/conceptos/lugares_bosque (ficha 4). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
-;  Dos muros de piedra seca en embudo hasta un foso, con un cofre épico al fondo. Tres lobernos al acecho (no salen al encuentro): el cofre se abre al vencerlos.
+;  Dos muros de piedra seca en embudo hasta el foso; detrás del foso, el cofre épico, al que se llega bordeándolo. Tres lobernos al acecho (no salen al encuentro): el cofre se abre al vencerlos.
 ;  Se juega solo con escenas/PruebaLugarFoxoLobo.tscn. La S es la entrada del lugar.
 ; ======================================================================================================================================
 ; zona 3,3..11,11 bosque mezcla=0.5 nombre=lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
-; pieza foso cuenca 6 3 celdas=6,3..8,4
-; pieza muro_o1 decorado 5 5 modelo=prov_rock_wall_01 dx=-0.3 dz=0.5 giro=90 escala=1.15
-; pieza muro_e1 decorado 9 5 modelo=prov_rock_wall_01 dx=0.3 dz=0.5 giro=270 escala=1.15
-; pieza muro_o2 decorado 4 7 modelo=prov_rock_wall_01 dx=-0.3 dz=0.5 giro=98 escala=1.15
-; pieza muro_e2 decorado 10 7 modelo=prov_rock_wall_01 dx=0.3 dz=0.5 giro=262 escala=1.15
-; pieza muro_o3 decorado 3 9 modelo=prov_rock_wall_02 dx=-0.2 dz=0.3 giro=105 escala=1.15
-; pieza muro_e3 decorado 11 9 modelo=prov_rock_wall_02 dx=0.2 dz=0.3 giro=255 escala=1.15
+; pieza foso cuenca 6 5 celdas=6,5..8,6
+; pieza muro_o0 decorado 5 5 modelo=prov_rock_wall_01 dx=-0.5 giro=90 escala=1.1
+; pieza muro_e0 decorado 9 5 modelo=prov_rock_wall_01 dx=0.5 giro=270 escala=1.1
+; pieza muro_o1 decorado 5 6 modelo=prov_rock_wall_01 dx=-0.5 giro=90 escala=1.1
+; pieza muro_e1 decorado 9 6 modelo=prov_rock_wall_01 dx=0.5 giro=270 escala=1.1
+; pieza muro_o2 decorado 4 7 modelo=prov_rock_wall_01 dx=-0.35 dz=0.4 giro=100 escala=1.15
+; pieza muro_e2 decorado 10 7 modelo=prov_rock_wall_01 dx=0.35 dz=0.4 giro=260 escala=1.15
+; pieza muro_o3 decorado 3 9 modelo=prov_rock_wall_02 dx=-0.2 dz=0.2 giro=108 escala=1.15
+; pieza muro_e3 decorado 11 9 modelo=prov_rock_wall_02 dx=0.2 dz=0.2 giro=252 escala=1.15
+; pieza pena_a decorado 6 3 modelo=roca_est_musgo_0 dx=-0.2 dz=-0.2
+; pieza pena_b decorado 8 3 modelo=roca_est_musgo_2 dx=0.2 dz=-0.2 giro=60
+; pieza helecho_a decorado 4 10 modelo=lost_fern_a escala=1.8
+; pieza helecho_b decorado 10 10 modelo=lost_fern_a dx=0.2 escala=1.8
+; pieza flor_a decorado 5 8 modelo=lost_violetflowercluster dx=-0.2 escala=4
+; pieza flor_b decorado 9 7 modelo=lost_violetflowercluster dx=0.3 escala=4
 ; pieza lb1 loberno 4 9
 ; pieza lb2 loberno 10 9
-; pieza lb3 loberno 7 6
-; pieza vg vigia 5 5 de=3,5..11,11 flag=lugarfoxolobo.lugar.limpio sale=no
-; pieza cofre cofre 7 5 modelo=epico abre_si=flag.lugarfoxolobo.lugar.limpio abierto=lugarfoxolobo.lugar.cofre da=oro:60+tonico_tinta:1
+; pieza lb3 loberno 7 8
+; pieza vg vigia 5 7 de=3,5..11,11 flag=lugarfoxolobo.lugar.limpio sale=no
+; pieza cofre cofre 7 4 modelo=epico abre_si=flag.lugarfoxolobo.lugar.limpio abierto=lugarfoxolobo.lugar.cofre da=oro:60+tonico_tinta:1

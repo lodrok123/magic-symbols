@@ -18,15 +18,15 @@ DEST = os.path.join(TANDA, 'laminas')
 
 # Lo que NO está hecho o no está comprobado de cada lugar (se lee en la lámina).
 FALTA = {
-    1: ['El texto de la tabla (no hay pieza de cartel con texto).', 'El generador no deja ponerlo en el claro de entrada.'],
-    2: ['Los cuencos son los cazos del campamento goblin: falta un cuenco de savia.', 'La savia no arde: es quemar un zarzal, un solo paso.'],
-    3: ['Nada obliga a usar el rebote para los braseros.', 'Las zarzas que cierran el corro al coger el glifo no están.'],
-    4: ['El foso es una pila de piedra, sin fondo propio del bosque.', 'Los lobernos esperan a la vista: no saltan los muros.'],
-    5: ['No hay objeto «miel»: la colmena da lo que ya daba.', 'Sin jugar: no sé si el jabalí cabe por la puerta.'],
-    6: ['La rueda del molino es la pieza de puzle; la casa es decorado.', 'Sin jugar: la compuerta, la rueda y el puente no están probados.'],
-    7: ['No existe el objeto «nota»: el cofre da oro y pone la flag.', 'La rima no se lee (sin cartel con texto). Sin huellas.'],
-    8: ['Sin guardias: no hay personajes que hablen en el bosque.', 'La puerta pide la nota del apostadero. No va en el claro de salida.'],
-    9: ['Beber no cura ni rellena la tinta.', 'No fija la reaparición.'],
+    1: ['El arco es de piedra gris: falta el de ladrillo a franjas metido en la peña.', 'Sin túnel detrás ni farol colgado. No va en el claro de entrada (generador).'],
+    2: ['La raíz son troncos secos: falta la raíz gruesa con musgo que hace arco.', 'Sin savia roja (ni goteo ni cuencos llenos) y sin atril: es una caja con un libro.'],
+    3: ['La losa es cuadrada y el dibujo una calca: falta la laxe redonda con surcos.', 'Nada obliga a usar el rebote para los braseros.'],
+    4: ['El foso es una pila de piedra: falta el hoyo con estacas.', 'Sin calaveras en los muros; los lobernos no se asoman por encima.'],
+    5: ['Las colmenas son las del juego, no los cortizos con tejadillo.', 'El cerco no tiene musgo. Sin jugar: ¿cabe el jabalí por la portilla?'],
+    6: ['La casa es decorado y queda pequeña; la rueda es la pieza de puzle, suelta.', 'Sin jugar: compuerta, rueda y puente no están probados.'],
+    7: ['Falta el saco abierto entre cuatro estacas, las huellas y el texto de la tabla.', 'No existe el objeto «nota»: el cofre da oro y pone la flag.'],
+    8: ['No hay altura: el lomo de peñas y los escalones son losas y rocas a ras de suelo.', 'Sin guardias asomados. La puerta pide la nota del apostadero.'],
+    9: ['El peto es el santuario del pack (blanco): falta el de piedra con cruz y relieve.', 'La fuente no tiene caño; beber no cura ni fija la reaparición.'],
 }
 FONDO, TINTA, GRIS, OCRE = (246, 242, 232), (40, 30, 20), (110, 100, 90), (150, 90, 30)
 
@@ -59,8 +59,10 @@ def lamina(l):
     d.text((30, 20), '%d · %s' % (l['n'], l['titulo'].upper()), font=fuente(40), fill=TINTA)
     d.text((30, 72), 'Lugar único del bosque · primera pasada · plantilla %s · mapa %s' % (l['cat'], l['mapa']), font=fuente(19, False), fill=GRIS)
     # Columna izquierda: el plano del concepto y los textos.
-    concepto = encajar(Image.open(os.path.join(TANDA, '%d.jpg' % l['n'])), 560, 330)
-    d.text((30, 112), 'CONCEPTO', font=fuente(17), fill=OCRE)
+    import glob as _glob
+    _arte = _glob.glob(os.path.join(TANDA, 'arte_estilizado', '%02d_*.png' % l['n']))  # la lámina de arte es la referencia del montaje (Pablo, 12/12)
+    concepto = encajar(Image.open(_arte[0] if _arte else os.path.join(TANDA, '%d.jpg' % l['n'])).convert('RGB'), 560, 330)
+    d.text((30, 112), 'LÁMINA DE ARTE (referencia)', font=fuente(17), fill=OCRE)
     im.paste(concepto, (30, 138))
     y = 138 + concepto.height + 22
     d.text((30, y), 'QUÉ HAY MONTADO', font=fuente(17), fill=OCRE)

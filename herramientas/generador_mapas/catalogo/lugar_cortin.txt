@@ -5,7 +5,7 @@
 ; bioma bosque
 ; necesita fuego+flecha
 ;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 5, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 5).
-;  Un colmenar cercado con muro de piedra y una puerta estrecha al sur. Fuera, un jabalí con barda de madera (arde). Al vencerlo aparece un cofre entre las colmenas.
+;  Un colmenar dentro de un cerco redondo de piedra con su portilla de madera abierta al sur. Fuera, junto a un tramo de valla, hoza un jabalí con barda de madera (arde). Al vencerlo aparece un cofre entre las colmenas.
 ;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarCortin.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
 ;  se juega solo con escenas/PruebaLugarCortin.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
 ; validacion pendiente
