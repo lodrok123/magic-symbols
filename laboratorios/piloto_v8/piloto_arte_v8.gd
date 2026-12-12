@@ -310,5 +310,132 @@ func _farol_v8() -> void:
 
 func poner_piloto(si: bool) -> void:
 	super.poner_piloto(si)
+	if si and luz_blanca:
+		_aplicar_luz_blanca(true)
+	_cerca_camara_decorado(CERCA_CAMARA if si else 0.0)
+	_rotulo_v8()
+
+
+## 10/12 (Pablo: «¿por qué aparece una banda amarilla abajo?»): los árboles grandes del decorado base (SM_BigTree3, Kapokier, árbol viejo…)
+## llevan el material de Ocluso3D, que solo aclara el círculo de la jugadora. Con la cámara A girada, su copa queda pegada a la cámara y
+## tapa la franja de abajo de la pantalla. Aquí se desvanecen con trama a menos de CERCA_CAMARA de la cámara (uniform nuevo, apagado en el juego).
+const CERCA_CAMARA: float = 5.0
+
+func _cerca_camara_decorado(valor: float) -> void:
+	var hechos: Dictionary = {}
+	for nombre in ["Decorado", "ArteFondoBosque", "ArteEntorno"]:
+		var raiz := get_node_or_null(nombre)
+		if raiz == null:
+			continue
+		for obj in raiz.find_children("*", "GeometryInstance3D", true, false):
+			var gi := obj as GeometryInstance3D
+			var mats: Array = [gi.material_override]
+			var malla: Mesh = (gi as MeshInstance3D).mesh if gi is MeshInstance3D else ((gi as MultiMeshInstance3D).multimesh.mesh if gi is MultiMeshInstance3D and (gi as MultiMeshInstance3D).multimesh != null else null)
+			if malla != null:
+				for i in malla.get_surface_count():
+					mats.append(malla.surface_get_material(i))
+					if gi is MeshInstance3D:
+						mats.append((gi as MeshInstance3D).get_surface_override_material(i))
+			for m in mats:
+				if m is ShaderMaterial and not hechos.has(m) and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.code.contains("cerca_camara"):
+					hechos[m] = true
+					(m as ShaderMaterial).set_shader_parameter("cerca_camara", valor)
+	print("V8: %d materiales del decorado se desvanecen cerca de la cámara (%.1f u)" % [hechos.size(), valor])
+
+
+func _rotulo_v8() -> void:
 	if _rotulo_v4 != null:
-		_rotulo_v4.text = ("PILOTO DE ARTE V8 · un mundo que apetezca explorar" if si else "BASE · laboratorio sin vestir") + "\nCtrl+F1 comparar · Ctrl+1..7 visitar · Ins cámara · Esc cursor"
+		_rotulo_v4.text = (("PILOTO DE ARTE V8 · un mundo que apetezca explorar · luz " + ("BLANCA" if luz_blanca else "de tarde")) if piloto_activo else "BASE · laboratorio sin vestir") + "\nCtrl+F1 comparar · Ctrl+F3 luz blanca / de tarde · Ctrl+1..7 visitar · Ins cámara · Esc cursor"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  LUZ BLANCA (10/12/2026, Pablo: «esta sombra no es muy natural. Prueba con una iluminación más blanca»)
+# ---------------------------------------------------------------------------------------------------------------------
+## Lo que hacía la sombra azul turquesa: el ambiente salía entero del cielo azul (top 0,32/0,52/0,85), la sombra del suelo restaba
+## rojo a propósito (SOMBRA_SUELO_V7 con rojo negativo, «que vire a azul violeta») y follaje y piedra llevan una luz de cielo azul.
+## Con la luz blanca: sol de tierra casi blanco, sombra del suelo neutra con algo de rebote, ambiente gris claro, bruma gris y sin
+## saturación extra. El sol y los materiales del AGUA no se tocan (contrato del agua); el ambiente del entorno sí le llega.
+## Ctrl+F3 alterna con la luz de tarde de la V7, en caliente.
+@export var luz_blanca: bool = true
+const SOL_BLANCO: Color = Color(1.0, 0.96, 0.90)
+const SOL_BLANCO_ENERGIA: float = 2.0
+const SOL_BLANCO_MAT: Vector3 = Vector3(1.0, 0.96, 0.90)
+const SOMBRA_SUELO_BLANCA: Vector3 = Vector3(0.07, 0.07, 0.075)     ## rebote neutro en la sombra del suelo (× el sol); con 0,16 la sombra casi no se leía
+const CIELO_BLANCO: Vector3 = Vector3(0.66, 0.70, 0.74)             ## luz de cielo de follaje y corteza en la sombra: gris apenas frío
+const CIELO_PIEDRA_BLANCO: Vector3 = Vector3(0.70, 0.71, 0.73)
+const BRUMA_BLANCA: Vector3 = Vector3(0.72, 0.76, 0.79)
+const AMBIENTE_BLANCO: Color = Color(0.80, 0.82, 0.86)
+const AMBIENTE_BLANCO_ENERGIA: float = 0.36
+var _mats_luz: Array[ShaderMaterial] = []
+var _luz_tarde_guardada: Dictionary = {}
+
+
+func _poner_luz_material(mat: ShaderMaterial) -> void:
+	super._poner_luz_material(mat)
+	if not _mats_luz.has(mat):
+		_mats_luz.append(mat)
+	if luz_blanca and piloto_activo:
+		_luz_blanca_en(mat)
+
+
+func _luz_blanca_en(mat: ShaderMaterial) -> void:
+	mat.set_shader_parameter("color_sol", SOL_BLANCO_MAT)
+	# La piedra lleva su propio cielo (CIELO_PIEDRA_V7, un poco violeta).
+	var era_piedra := _v3(mat.get_shader_parameter("color_cielo")).is_equal_approx(CIELO_PIEDRA_V7)
+	mat.set_shader_parameter("color_cielo", CIELO_PIEDRA_BLANCO if era_piedra else CIELO_BLANCO)
+	mat.set_shader_parameter("color_bruma", BRUMA_BLANCA)
+
+
+## Un parámetro de color de shader puede llegar como Color o como Vector3 (o null si nunca se puso).
+func _v3(x: Variant) -> Vector3:
+	if x is Vector3:
+		return x
+	if x is Color:
+		return Vector3((x as Color).r, (x as Color).g, (x as Color).b)
+	return Vector3.ZERO
+
+
+func _aplicar_luz_blanca(si: bool) -> void:
+	if _sol_tarde == null:
+		return
+	if _luz_tarde_guardada.is_empty():
+		_luz_tarde_guardada = {"sol": _sol_tarde.light_color, "energia": _sol_tarde.light_energy, "amb_fuente": _env.ambient_light_source,
+			"amb_color": _env.ambient_light_color, "amb_energia": _env.ambient_light_energy, "amb_cielo": _env.ambient_light_sky_contribution,
+			"saturacion": _env.adjustment_saturation, "bruma": _env.fog_light_color}
+	var g := _luz_tarde_guardada
+	_sol_tarde.light_color = SOL_BLANCO if si else g["sol"]
+	_sol_tarde.light_energy = SOL_BLANCO_ENERGIA if si else g["energia"]
+	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR if si else g["amb_fuente"]
+	_env.ambient_light_color = AMBIENTE_BLANCO if si else g["amb_color"]
+	_env.ambient_light_energy = AMBIENTE_BLANCO_ENERGIA if si else g["amb_energia"]
+	_env.ambient_light_sky_contribution = 0.0 if si else g["amb_cielo"]
+	_env.adjustment_saturation = 1.0 if si else g["saturacion"]
+	_env.fog_light_color = Color(BRUMA_BLANCA.x, BRUMA_BLANCA.y, BRUMA_BLANCA.z) if si else g["bruma"]
+	_mat_suelo.set_shader_parameter("v4_sombra", SOMBRA_SUELO_BLANCA if si else SOMBRA_SUELO_V7)
+	for mat in _mats_luz:
+		if si:
+			_luz_blanca_en(mat)
+		else:
+			var piedra := _v3(mat.get_shader_parameter("color_cielo")).is_equal_approx(CIELO_PIEDRA_BLANCO)
+			mat.set_shader_parameter("color_sol", COLOR_SOL_MAT)
+			mat.set_shader_parameter("color_cielo", CIELO_PIEDRA_V7 if piedra else CIELO_V7)
+			mat.set_shader_parameter("color_bruma", BRUMA_V7)
+	# Las copas propias de la V7 (v7_copa) tienen su luz de cielo aparte.
+	for obj in find_children("*", "GeometryInstance3D", true, false):
+		var gi := obj as GeometryInstance3D
+		var m: Material = _material_de(gi)
+		if m is ShaderMaterial and (m as ShaderMaterial).shader != null and (m as ShaderMaterial).shader.resource_path.ends_with("v7_copa.gdshader") and not _mats_luz.has(m):
+			_mats_luz.append(m)
+			if si:
+				_luz_blanca_en(m)
+	print("V8: luz %s (%d materiales)" % ["BLANCA" if si else "de tarde", _mats_luz.size()])
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.ctrl_pressed and event.keycode == KEY_F3 and piloto_activo:
+		luz_blanca = not luz_blanca
+		_aplicar_luz_blanca(luz_blanca)
+		_rotulo_v8()
+		get_viewport().set_input_as_handled()
+		return
+	super._unhandled_input(event)

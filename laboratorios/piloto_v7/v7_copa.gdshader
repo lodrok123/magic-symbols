@@ -49,7 +49,9 @@ void fragment() {
 			}
 		}
 		if (PROJECTION_MATRIX[3][3] < 0.5) {
-			opacidad *= smoothstep(2.6, 5.4, -VERTEX.z);
+			// 10/12: antes 2,6–5,4 u. Una copa grande pegada a la cámara quedaba a media trama en toda esa franja y se veía como un
+			// velo verde amarillento sobre la parte baja de la pantalla (Pablo: «banda amarilla abajo»). Ahora el paso es corto y más lejos.
+			opacidad *= smoothstep(4.0, 4.9, -VERTEX.z);
 		}
 	}
 	ALPHA = step(trama, opacidad);
