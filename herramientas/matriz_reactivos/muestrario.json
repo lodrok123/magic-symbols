@@ -1,0 +1,1879 @@
+{
+ "sellos": [
+  {
+   "nombre": "l_seto",
+   "tipo": "seto",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    4,
+    4
+   ],
+   "desde": [
+    4,
+    6
+   ]
+  },
+  {
+   "nombre": "l_tronco",
+   "tipo": "tronco",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    12,
+    4
+   ],
+   "desde": [
+    12,
+    6
+   ]
+  },
+  {
+   "nombre": "l_totem_fuego",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    20,
+    4
+   ],
+   "desde": [
+    20,
+    6
+   ]
+  },
+  {
+   "nombre": "l_totem_agua",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    28,
+    4
+   ],
+   "desde": [
+    28,
+    6
+   ]
+  },
+  {
+   "nombre": "l_totem_rayo",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    36,
+    4
+   ],
+   "desde": [
+    36,
+    6
+   ]
+  },
+  {
+   "nombre": "l_fogata",
+   "tipo": "fogata",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    44,
+    4
+   ],
+   "desde": [
+    44,
+    6
+   ]
+  },
+  {
+   "nombre": "l_brasero",
+   "tipo": "brasero",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    52,
+    4
+   ],
+   "desde": [
+    52,
+    6
+   ]
+  },
+  {
+   "nombre": "l_seta",
+   "tipo": "seta",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    60,
+    4
+   ],
+   "desde": [
+    60,
+    6
+   ]
+  },
+  {
+   "nombre": "l_flor",
+   "tipo": "flor",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    68,
+    4
+   ],
+   "desde": [
+    68,
+    6
+   ]
+  },
+  {
+   "nombre": "l_raiz",
+   "tipo": "raiz",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    76,
+    4
+   ],
+   "desde": [
+    76,
+    6
+   ]
+  },
+  {
+   "nombre": "l_telarana",
+   "tipo": "telarana",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    4,
+    12
+   ],
+   "desde": [
+    4,
+    14
+   ]
+  },
+  {
+   "nombre": "l_setas",
+   "tipo": "setas",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    12,
+    12
+   ],
+   "desde": [
+    12,
+    14
+   ]
+  },
+  {
+   "nombre": "l_emisor",
+   "tipo": "emisor",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    20,
+    12
+   ],
+   "desde": [
+    20,
+    14
+   ]
+  },
+  {
+   "nombre": "l_cofre",
+   "tipo": "cofre",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    28,
+    12
+   ],
+   "desde": [
+    28,
+    14
+   ]
+  },
+  {
+   "nombre": "l_surtidor",
+   "tipo": "surtidor",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    36,
+    12
+   ],
+   "desde": [
+    36,
+    14
+   ]
+  },
+  {
+   "nombre": "l_cuenco",
+   "tipo": "cuenco",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    44,
+    12
+   ],
+   "desde": [
+    44,
+    14
+   ]
+  },
+  {
+   "nombre": "l_puerta_goblin",
+   "tipo": "puerta_goblin",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    52,
+    12
+   ],
+   "desde": [
+    52,
+    14
+   ]
+  },
+  {
+   "nombre": "l_torre_goblin",
+   "tipo": "torre_goblin",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    60,
+    12
+   ],
+   "desde": [
+    60,
+    14
+   ]
+  },
+  {
+   "nombre": "l_placa",
+   "tipo": "placa",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    68,
+    12
+   ],
+   "desde": [
+    68,
+    14
+   ]
+  },
+  {
+   "nombre": "l_hierba",
+   "tipo": "hierba",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    76,
+    12
+   ],
+   "desde": [
+    76,
+    14
+   ]
+  },
+  {
+   "nombre": "l_suelo",
+   "tipo": "casilla_suelo",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    4,
+    20
+   ],
+   "desde": [
+    4,
+    22
+   ]
+  },
+  {
+   "nombre": "l_charca",
+   "tipo": "charca",
+   "params": "",
+   "sin_pieza": true,
+   "obj": [
+    12,
+    20
+   ],
+   "desde": [
+    12,
+    22
+   ]
+  },
+  {
+   "nombre": "pulsador_magia",
+   "tipo": "pulsador",
+   "params": "modo=magia",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    20
+   ],
+   "desde": [
+    20,
+    22
+   ]
+  },
+  {
+   "nombre": "pulsador_agua",
+   "tipo": "pulsador",
+   "params": "modo=agua",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    20
+   ],
+   "desde": [
+    28,
+    22
+   ]
+  },
+  {
+   "nombre": "pulsador_presencia",
+   "tipo": "pulsador",
+   "params": "modo=presencia",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    20
+   ],
+   "desde": [
+    36,
+    22
+   ]
+  },
+  {
+   "nombre": "barril",
+   "tipo": "barril",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    20
+   ],
+   "desde": [
+    44,
+    22
+   ]
+  },
+  {
+   "nombre": "barril_pequeno",
+   "tipo": "barril",
+   "params": "tam=pequeno",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    20
+   ],
+   "desde": [
+    52,
+    22
+   ]
+  },
+  {
+   "nombre": "tinaja_fragil",
+   "tipo": "tinaja_fragil",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    20
+   ],
+   "desde": [
+    60,
+    22
+   ]
+  },
+  {
+   "nombre": "barril_almacen",
+   "tipo": "barril_almacen",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    20
+   ],
+   "desde": [
+    68,
+    22
+   ]
+  },
+  {
+   "nombre": "caldera",
+   "tipo": "caldera",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    20
+   ],
+   "desde": [
+    76,
+    22
+   ]
+  },
+  {
+   "nombre": "nexo",
+   "tipo": "nexo",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    28
+   ],
+   "desde": [
+    4,
+    30
+   ]
+  },
+  {
+   "nombre": "puerta",
+   "tipo": "puerta",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    28
+   ],
+   "desde": [
+    12,
+    30
+   ]
+  },
+  {
+   "nombre": "puerta_reja",
+   "tipo": "puerta",
+   "params": "modelo=reja",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    28
+   ],
+   "desde": [
+    20,
+    30
+   ]
+  },
+  {
+   "nombre": "puerta_llave",
+   "tipo": "puerta",
+   "params": "modelo=llave llave=mr.puerta_llave.llave gasta=no abierto=mr.puerta_llave.puerta",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    28
+   ],
+   "desde": [
+    28,
+    30
+   ]
+  },
+  {
+   "nombre": "brasero",
+   "tipo": "brasero",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    28
+   ],
+   "desde": [
+    36,
+    30
+   ]
+  },
+  {
+   "nombre": "brasero_cueva",
+   "tipo": "brasero",
+   "params": "modelo=cueva",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    28
+   ],
+   "desde": [
+    44,
+    30
+   ]
+  },
+  {
+   "nombre": "brasero_pie",
+   "tipo": "brasero",
+   "params": "modelo=pie",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    28
+   ],
+   "desde": [
+    52,
+    30
+   ]
+  },
+  {
+   "nombre": "brasero_pared",
+   "tipo": "brasero",
+   "params": "modelo=pared dura=6",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    28
+   ],
+   "desde": [
+    60,
+    30
+   ]
+  },
+  {
+   "nombre": "brasero_encendido",
+   "tipo": "brasero",
+   "params": "encendido=si",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    28
+   ],
+   "desde": [
+    68,
+    30
+   ]
+  },
+  {
+   "nombre": "seto",
+   "tipo": "seto",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    28
+   ],
+   "desde": [
+    76,
+    30
+   ]
+  },
+  {
+   "nombre": "seto_mojable",
+   "tipo": "seto",
+   "params": "mojable=si",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    36
+   ],
+   "desde": [
+    4,
+    38
+   ]
+  },
+  {
+   "nombre": "cofre",
+   "tipo": "cofre",
+   "params": "abierto=mr.cofre.abierto da=oro:5",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    36
+   ],
+   "desde": [
+    12,
+    38
+   ]
+  },
+  {
+   "nombre": "cofre_llave",
+   "tipo": "cofre",
+   "params": "abre_si=tener.llave gasta=si abierto=mr.cofre_llave.abierto da=oro:5",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    36
+   ],
+   "desde": [
+    20,
+    38
+   ]
+  },
+  {
+   "nombre": "cofre_epico",
+   "tipo": "cofre",
+   "params": "modelo=epico abierto=mr.cofre_epico.abierto da=oro:5",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    36
+   ],
+   "desde": [
+    28,
+    38
+   ]
+  },
+  {
+   "nombre": "muro",
+   "tipo": "muro",
+   "params": "golpes=2",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    36
+   ],
+   "desde": [
+    36,
+    38
+   ]
+  },
+  {
+   "nombre": "muro_termico",
+   "tipo": "muro",
+   "params": "termica=si",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    36
+   ],
+   "desde": [
+    44,
+    38
+   ]
+  },
+  {
+   "nombre": "lava",
+   "tipo": "lava",
+   "params": "celdas=3,2..3,3 vuelve=10",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    36
+   ],
+   "desde": [
+    52,
+    38
+   ]
+  },
+  {
+   "nombre": "seta",
+   "tipo": "seta",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    36
+   ],
+   "desde": [
+    60,
+    38
+   ]
+  },
+  {
+   "nombre": "flor",
+   "tipo": "flor",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    36
+   ],
+   "desde": [
+    68,
+    38
+   ]
+  },
+  {
+   "nombre": "raiz",
+   "tipo": "raiz",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    36
+   ],
+   "desde": [
+    76,
+    38
+   ]
+  },
+  {
+   "nombre": "lavanda",
+   "tipo": "lavanda",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    44
+   ],
+   "desde": [
+    4,
+    46
+   ]
+  },
+  {
+   "nombre": "bayas",
+   "tipo": "bayas",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    44
+   ],
+   "desde": [
+    12,
+    46
+   ]
+  },
+  {
+   "nombre": "helecho",
+   "tipo": "helecho",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    44
+   ],
+   "desde": [
+    20,
+    46
+   ]
+  },
+  {
+   "nombre": "flor_silvestre",
+   "tipo": "flor_silvestre",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    44
+   ],
+   "desde": [
+    28,
+    46
+   ]
+  },
+  {
+   "nombre": "musgo",
+   "tipo": "musgo",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    44
+   ],
+   "desde": [
+    36,
+    46
+   ]
+  },
+  {
+   "nombre": "helecho_cueva",
+   "tipo": "helecho_cueva",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    44
+   ],
+   "desde": [
+    44,
+    46
+   ]
+  },
+  {
+   "nombre": "seta_palida",
+   "tipo": "seta_palida",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    44
+   ],
+   "desde": [
+    52,
+    46
+   ]
+  },
+  {
+   "nombre": "alga",
+   "tipo": "alga",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    44
+   ],
+   "desde": [
+    60,
+    46
+   ]
+  },
+  {
+   "nombre": "basalto",
+   "tipo": "basalto",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    44
+   ],
+   "desde": [
+    68,
+    46
+   ]
+  },
+  {
+   "nombre": "tronco_resina",
+   "tipo": "tronco_resina",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    44
+   ],
+   "desde": [
+    76,
+    46
+   ]
+  },
+  {
+   "nombre": "ramas",
+   "tipo": "ramas",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    52
+   ],
+   "desde": [
+    4,
+    54
+   ]
+  },
+  {
+   "nombre": "bejin",
+   "tipo": "bejin",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    52
+   ],
+   "desde": [
+    12,
+    54
+   ]
+  },
+  {
+   "nombre": "brote_chispa",
+   "tipo": "brote_chispa",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    52
+   ],
+   "desde": [
+    20,
+    54
+   ]
+  },
+  {
+   "nombre": "cristal_escarcha",
+   "tipo": "cristal_escarcha",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    52
+   ],
+   "desde": [
+    28,
+    54
+   ]
+  },
+  {
+   "nombre": "rebusca",
+   "tipo": "rebusca",
+   "params": "bioma=bosque",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    52
+   ],
+   "desde": [
+    36,
+    54
+   ]
+  },
+  {
+   "nombre": "nenufar",
+   "tipo": "nenufar",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    52
+   ],
+   "desde": [
+    44,
+    54
+   ]
+  },
+  {
+   "nombre": "espadana",
+   "tipo": "espadana",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    52
+   ],
+   "desde": [
+    52,
+    54
+   ]
+  },
+  {
+   "nombre": "colmena",
+   "tipo": "colmena",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    52
+   ],
+   "desde": [
+    60,
+    54
+   ]
+  },
+  {
+   "nombre": "nido",
+   "tipo": "nido",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    52
+   ],
+   "desde": [
+    68,
+    54
+   ]
+  },
+  {
+   "nombre": "arbol",
+   "tipo": "arbol",
+   "params": "modelo=pino",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    52
+   ],
+   "desde": [
+    76,
+    54
+   ]
+  },
+  {
+   "nombre": "baba",
+   "tipo": "baba",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    60
+   ],
+   "desde": [
+    4,
+    62
+   ]
+  },
+  {
+   "nombre": "baba_seca",
+   "tipo": "baba",
+   "params": "seca=si",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    60
+   ],
+   "desde": [
+    12,
+    62
+   ]
+  },
+  {
+   "nombre": "condensador",
+   "tipo": "condensador",
+   "params": "agua=6 capacidad=4",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    60
+   ],
+   "desde": [
+    20,
+    62
+   ]
+  },
+  {
+   "nombre": "liquidos",
+   "tipo": "liquidos",
+   "params": "agua=1 aceite=1 salmuera=1",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    60
+   ],
+   "desde": [
+    28,
+    62
+   ]
+  },
+  {
+   "nombre": "bancal_tocon",
+   "tipo": "bancal",
+   "params": "flag=mr.bancal_tocon.germino modelo=tocon",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    60
+   ],
+   "desde": [
+    36,
+    62
+   ]
+  },
+  {
+   "nombre": "bancal_surco",
+   "tipo": "bancal",
+   "params": "flag=mr.bancal_surco.germino modelo=surco dir=n",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    60
+   ],
+   "desde": [
+    44,
+    62
+   ]
+  },
+  {
+   "nombre": "nube_veneno",
+   "tipo": "nube_veneno",
+   "params": "vida=0 radio=1",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    60
+   ],
+   "desde": [
+    52,
+    62
+   ]
+  },
+  {
+   "nombre": "respiradero",
+   "tipo": "respiradero",
+   "params": "cada=4 vida=3 radio=1",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    60
+   ],
+   "desde": [
+    60,
+    62
+   ]
+  },
+  {
+   "nombre": "mecanismo_pinchos",
+   "tipo": "mecanismo",
+   "params": "tipo=pinchos",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    60
+   ],
+   "desde": [
+    68,
+    62
+   ]
+  },
+  {
+   "nombre": "mecanismo_prensa",
+   "tipo": "mecanismo",
+   "params": "tipo=prensa cada=3 dura=1",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    60
+   ],
+   "desde": [
+    76,
+    62
+   ]
+  },
+  {
+   "nombre": "mecanismo_pendulo",
+   "tipo": "mecanismo",
+   "params": "tipo=pendulo dir=e",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    68
+   ],
+   "desde": [
+    4,
+    70
+   ]
+  },
+  {
+   "nombre": "mecanismo_roca",
+   "tipo": "mecanismo",
+   "params": "tipo=roca dir=n largo=3 cada=4",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    69
+   ],
+   "desde": [
+    12,
+    71
+   ]
+  },
+  {
+   "nombre": "colgante_contrapeso",
+   "tipo": "colgante",
+   "params": "tipo=contrapeso lado=n",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    68
+   ],
+   "desde": [
+    20,
+    70
+   ]
+  },
+  {
+   "nombre": "colgante_cesta",
+   "tipo": "colgante",
+   "params": "tipo=cesta lado=n",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    68
+   ],
+   "desde": [
+    28,
+    70
+   ]
+  },
+  {
+   "nombre": "colgante_cubo",
+   "tipo": "colgante",
+   "params": "tipo=cubo lado=n",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    68
+   ],
+   "desde": [
+    36,
+    70
+   ]
+  },
+  {
+   "nombre": "colgante_balanza",
+   "tipo": "colgante",
+   "params": "tipo=balanza en=4,3 lado=n",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    68
+   ],
+   "desde": [
+    44,
+    70
+   ]
+  },
+  {
+   "nombre": "mamoa",
+   "tipo": "mamoa",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    68
+   ],
+   "desde": [
+    52,
+    70
+   ]
+  },
+  {
+   "nombre": "atril",
+   "tipo": "atril",
+   "params": "pagina=fuego+linea_x permite=fuego sala=1,1..5,5 hasta=mr.atril.limpio",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    68
+   ],
+   "desde": [
+    60,
+    70
+   ]
+  },
+  {
+   "nombre": "jarron",
+   "tipo": "jarron",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    68
+   ],
+   "desde": [
+    68,
+    70
+   ]
+  },
+  {
+   "nombre": "jarron_resina",
+   "tipo": "jarron",
+   "params": "contenido=resina",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    68
+   ],
+   "desde": [
+    76,
+    70
+   ]
+  },
+  {
+   "nombre": "jarron_agua",
+   "tipo": "jarron",
+   "params": "contenido=agua",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    76
+   ],
+   "desde": [
+    4,
+    78
+   ]
+  },
+  {
+   "nombre": "jarron_baba",
+   "tipo": "jarron",
+   "params": "contenido=baba",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    76
+   ],
+   "desde": [
+    12,
+    78
+   ]
+  },
+  {
+   "nombre": "jarron_humo",
+   "tipo": "jarron",
+   "params": "contenido=humo",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    76
+   ],
+   "desde": [
+    20,
+    78
+   ]
+  },
+  {
+   "nombre": "jarron_anfora",
+   "tipo": "jarron",
+   "params": "modelo=anfora_asas_a",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    76
+   ],
+   "desde": [
+    28,
+    78
+   ]
+  },
+  {
+   "nombre": "caja",
+   "tipo": "caja",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    76
+   ],
+   "desde": [
+    36,
+    78
+   ]
+  },
+  {
+   "nombre": "caja_pequena",
+   "tipo": "caja",
+   "params": "pequena=si",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    76
+   ],
+   "desde": [
+    44,
+    78
+   ]
+  },
+  {
+   "nombre": "bloque_piedra",
+   "tipo": "bloque",
+   "params": "material=piedra",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    76
+   ],
+   "desde": [
+    52,
+    78
+   ]
+  },
+  {
+   "nombre": "bloque_hielo",
+   "tipo": "bloque",
+   "params": "material=hielo",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    76
+   ],
+   "desde": [
+    60,
+    78
+   ]
+  },
+  {
+   "nombre": "roca_empujable",
+   "tipo": "roca_empujable",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    76
+   ],
+   "desde": [
+    68,
+    78
+   ]
+  },
+  {
+   "nombre": "roca_magma",
+   "tipo": "roca_empujable",
+   "params": "variante=magma",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    76
+   ],
+   "desde": [
+    76,
+    78
+   ]
+  },
+  {
+   "nombre": "guardian",
+   "tipo": "guardian",
+   "params": "en=3,1",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    84
+   ],
+   "desde": [
+    4,
+    86
+   ]
+  },
+  {
+   "nombre": "cristal",
+   "tipo": "cristal",
+   "params": "cada=0",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    84
+   ],
+   "desde": [
+    12,
+    86
+   ]
+  },
+  {
+   "nombre": "veta",
+   "tipo": "veta",
+   "params": "celdas=3,3..4,3",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    84
+   ],
+   "desde": [
+    20,
+    86
+   ]
+  },
+  {
+   "nombre": "receptor",
+   "tipo": "receptor",
+   "params": "elemento=fuego",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    84
+   ],
+   "desde": [
+    28,
+    86
+   ]
+  },
+  {
+   "nombre": "prisma",
+   "tipo": "prisma",
+   "params": "dir=o",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    84
+   ],
+   "desde": [
+    36,
+    86
+   ]
+  },
+  {
+   "nombre": "geoda",
+   "tipo": "geoda",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    84
+   ],
+   "desde": [
+    44,
+    86
+   ]
+  },
+  {
+   "nombre": "estalagmita",
+   "tipo": "estalagmita",
+   "params": "cae=s",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    84
+   ],
+   "desde": [
+    52,
+    86
+   ]
+  },
+  {
+   "nombre": "columna",
+   "tipo": "columna",
+   "params": "golpes=2 cae=n",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    84
+   ],
+   "desde": [
+    60,
+    86
+   ]
+  },
+  {
+   "nombre": "estatuas",
+   "tipo": "estatuas",
+   "params": "celdas=1,1+3,1+5,1 secuencia=fuego,agua,tierra flag=mr.estatuas.hecha",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    82
+   ],
+   "desde": [
+    68,
+    84
+   ]
+  },
+  {
+   "nombre": "pared_hueca",
+   "tipo": "pared_hueca",
+   "params": "flag=mr.pared_hueca.abierta mira=s",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    83
+   ],
+   "desde": [
+    76,
+    85
+   ]
+  },
+  {
+   "nombre": "vagoneta",
+   "tipo": "vagoneta",
+   "params": "rieles=3,1..3,3",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    92
+   ],
+   "desde": [
+    4,
+    94
+   ]
+  },
+  {
+   "nombre": "aguja",
+   "tipo": "aguja",
+   "params": "a=o b=e tronco=s",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    92
+   ],
+   "desde": [
+    12,
+    90
+   ]
+  },
+  {
+   "nombre": "compuerta",
+   "tipo": "compuerta",
+   "params": "abre_con=fuego vertical=no",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    92
+   ],
+   "desde": [
+    22,
+    92
+   ]
+  },
+  {
+   "nombre": "molino",
+   "tipo": "molino",
+   "params": "umbral=0.3",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    91
+   ],
+   "desde": [
+    30,
+    91
+   ]
+  },
+  {
+   "nombre": "nivel",
+   "tipo": "nivel",
+   "params": "objetivo=0.5",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    92
+   ],
+   "desde": [
+    36,
+    95
+   ]
+  },
+  {
+   "nombre": "tinaja",
+   "tipo": "tinaja",
+   "params": "canal=2,3+2,4",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    92
+   ],
+   "desde": [
+    44,
+    94
+   ]
+  },
+  {
+   "nombre": "totem",
+   "tipo": "totem",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    92
+   ],
+   "desde": [
+    52,
+    94
+   ]
+  },
+  {
+   "nombre": "emisor",
+   "tipo": "emisor",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    92
+   ],
+   "desde": [
+    60,
+    94
+   ]
+  },
+  {
+   "nombre": "balsa",
+   "tipo": "balsa",
+   "params": "ruta=3,1+4,1+4,2+4,3 calado=0.5 vel=1.5",
+   "sin_pieza": false,
+   "obj": [
+    67,
+    90
+   ],
+   "desde": [
+    67,
+    94
+   ]
+  },
+  {
+   "nombre": "puente_losas",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    92
+   ],
+   "desde": [
+    76,
+    94
+   ]
+  },
+  {
+   "nombre": "puente_barro",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 estilo=barro",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    100
+   ],
+   "desde": [
+    4,
+    102
+   ]
+  },
+  {
+   "nombre": "puente_arde",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 arde=si",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    100
+   ],
+   "desde": [
+    12,
+    102
+   ]
+  },
+  {
+   "nombre": "puente_raices",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 estilo=raices tendido_si=flag.mr.puente_raices.germino",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    100
+   ],
+   "desde": [
+    20,
+    103
+   ]
+  },
+  {
+   "nombre": "puente_zarcillos",
+   "tipo": "puente",
+   "params": "celdas=3,3+3,2 estilo=zarcillos dir=n tendido_si=flag.mr.puente_zarcillos.germino",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    100
+   ],
+   "desde": [
+    28,
+    103
+   ]
+  },
+  {
+   "nombre": "cuerda",
+   "tipo": "cuerda",
+   "params": "sostiene=cuerda_p",
+   "sin_pieza": false,
+   "obj": [
+    35,
+    101
+   ],
+   "desde": [
+    35,
+    103
+   ]
+  },
+  {
+   "nombre": "trampa_dragon",
+   "tipo": "trampa_dragon",
+   "params": "mira=e ciclo=90,1 alcance=4",
+   "sin_pieza": false,
+   "obj": [
+    41,
+    100
+   ],
+   "desde": [
+    43,
+    100
+   ]
+  },
+  {
+   "nombre": "trampa_flechas",
+   "tipo": "trampa_flechas",
+   "params": "mira=e cada=1 alcance=4 elemento=ninguno",
+   "sin_pieza": false,
+   "obj": [
+    49,
+    100
+   ],
+   "desde": [
+    51,
+    100
+   ]
+  },
+  {
+   "nombre": "mural",
+   "tipo": "mural",
+   "params": "de=5,3+3,0+1,3 flag=mr.mural.limpio",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    99
+   ],
+   "desde": [
+    60,
+    102
+   ]
+  },
+  {
+   "nombre": "secuencia",
+   "tipo": "secuencia",
+   "params": "de=5,3+3,0+1,3 flag=mr.secuencia.hecha",
+   "sin_pieza": false,
+   "obj": [
+    70,
+    100
+   ],
+   "desde": [
+    70,
+    102
+   ]
+  },
+  {
+   "nombre": "contador",
+   "tipo": "contador",
+   "params": "de=3,1",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    100
+   ],
+   "desde": [
+    76,
+    102
+   ]
+  },
+  {
+   "nombre": "vena",
+   "tipo": "vena",
+   "params": "largo=4 dir=e",
+   "sin_pieza": false,
+   "obj": [
+    3,
+    108
+   ],
+   "desde": [
+    3,
+    110
+   ]
+  },
+  {
+   "nombre": "tintero",
+   "tipo": "tintero",
+   "params": "vena=tintero_v glifo=haz abierto=mr.tintero.escrito",
+   "sin_pieza": false,
+   "obj": [
+    14,
+    108
+   ],
+   "desde": [
+    14,
+    110
+   ]
+  }
+ ],
+ "excluidos": {
+  "cuenca": "solo datos del agua (sin nodo): se mide con nivel, compuerta, molino y balsa",
+  "manantial": "solo datos del agua (sin nodo): se mide con compuerta y molino",
+  "decorado": "adorno sin mecánica",
+  "muestrario": "sala de muestra de piezas de arte, sin mecánica",
+  "rostro": "pieza de escenario (rostro de Giamonios), sin reacción a hechizos",
+  "entrada": "punto de llegada del nivel",
+  "salida": "cambia de nivel: no se puede usar dentro de la prueba",
+  "zona_recolectables": "sortea recolectables que ya se miden uno a uno",
+  "vigia": "lógica de sala: depende de enemigos",
+  "cerrojo": "lógica de sala: depende de enemigos",
+  "limo": "enemigo (hoja Enemigos)",
+  "golem": "enemigo (hoja Enemigos)",
+  "gatopedro": "enemigo (hoja Enemigos)",
+  "goblin_escudo": "enemigo (hoja Enemigos)",
+  "goblin": "enemigo (hoja Enemigos)",
+  "goblin_coraza": "enemigo (hoja Enemigos)",
+  "chaman": "enemigo (hoja Enemigos)",
+  "asesino": "enemigo (hoja Enemigos)",
+  "loberno": "enemigo (hoja Enemigos)",
+  "elemental_jefe": "jefe (hoja Enemigos)",
+  "mouro": "enemigo (hoja Enemigos)",
+  "compana": "enemigo (hoja Enemigos)",
+  "dragon_jefe": "jefe de pruebas (hoja Enemigos)",
+  "verraco": "enemigo (hoja Enemigos)",
+  "coca": "jefe (hoja Enemigos)"
+ }
+}
