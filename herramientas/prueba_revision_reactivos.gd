@@ -27,7 +27,7 @@ func _rev() -> Node:
 
 
 func _escenario() -> void:
-	kit_de_pruebas = true
+	# sin kit_de_pruebas: la escena tiene que traer lo suyo, como cuando la abre Pablo
 	if FileAccess.file_exists(RUTA):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA))
 	root.get_window().size = Vector2i(1600, 900)
@@ -46,6 +46,20 @@ func _escenario() -> void:
 	_ok("2 hay una pieza por sello", rev.piezas.size() >= 130, str(rev.piezas.size()))
 	_ok("3 empieza en la primera pieza, con la jugadora en su casilla", rev.actual == 0 and Terreno3D.celda_de(jugador.global_position) == rev.sitio_de(0),
 		"%s en %s" % [str(rev.actual), str(Terreno3D.celda_de(jugador.global_position))])
+	# El libro viene escrito: páginas 1, 2 y 3 = flecha de fuego, agua y tierra. Sin `kit_de_pruebas` del armazón no vale: lo comprueba el paso 22.
+	print("      paginas: ", Repertoire.paginas if "paginas" in Repertoire else "?")
+	var salen: Array = []
+	for i in 3:
+		lanzador.cooldown_left[i] = 0.0
+		if lanzador.tinta != null:
+			lanzador.tinta.actual = lanzador.tinta.maxima
+		salen.append(lanzador.lanzar_pagina_ya(i, jugador.position, Vector3(1, 0, 0)))
+		await avanzar_s(0.8)
+	_ok("3b las páginas 1, 2 y 3 lanzan sin escribir nada", salen == [true, true, true], str(salen))
+	var lanzados: Array = []
+	for e in eventos("hechizo"):
+		lanzados.append(String((e as Dictionary).get("elemento", (e as Dictionary).get("rune", ""))))
+	print("      hechizos lanzados: ", lanzados)
 	await _pulsar(KEY_PAGEDOWN)
 	_ok("4 AvPág lleva a la segunda pieza", rev.actual == 1 and Terreno3D.celda_de(jugador.global_position) == rev.sitio_de(1), str(rev.actual))
 	_ok("5 el panel dice qué pieza es y lo medido", rev._hud.text.contains(String(rev.piezas[1]["titulo"])) and rev._hud.text.contains("Fuego:"))

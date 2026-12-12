@@ -14,7 +14,8 @@ const INDICE: String = "res://herramientas/matriz_reactivos/muestrario.json"
 const TANDA: String = "res://docs/conceptos/reactivos"
 const DECISIONES: Dictionary = {"aceptado": "Aceptado", "cambiar": "A cambiar", "rechazado": "Rechazado"}
 const MARCAS: Dictionary = {"aceptado": "✔", "cambiar": "✎", "rechazado": "✖", "": "○"}
-const CREMA := Color(1.0, 0.93, 0.72)
+const ELEMENTOS_LIBRO: Array = ["fuego", "agua", "tierra"]      ## páginas 1, 2 y 3
+const CREMA :=Color(1.0, 0.93, 0.72)
 
 static var _volver_a: String = ""        ## id de la pieza a la que hay que volver tras F5
 
@@ -89,6 +90,7 @@ func _esperar_y_colocar() -> void:
 		n += 1
 	for i in 30:
 		await get_tree().process_frame
+	preparar_libro()
 	_listo = true
 	_poner_captador_el_primero()
 	var destino: int = 0
@@ -117,6 +119,23 @@ func ir_a(i: int) -> bool:
 	j.position = p
 	_pintar()
 	return true
+
+
+## Deja escritas las páginas 1, 2 y 3 del libro con una flecha de fuego, de agua y de tierra (Pablo, 12/12: «haz que tenga los elementos para hacer
+## la prueba directamente»): se entra y se lanza con 1, 2 y 3, sin escribir nada. Devuelve cuántas páginas quedaron escritas.
+func preparar_libro() -> int:
+	var lz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
+	if lz == null or not lz.has_method("select_page") or not lz.has_method("place_element"):
+		return 0
+	var hechas: int = 0
+	for i in ELEMENTOS_LIBRO.size():
+		lz.call("select_page", i)
+		lz.call("clear_sequence")
+		lz.call("place_element", ELEMENTOS_LIBRO[i])
+		lz.call("place_sigil", "flecha")
+		hechas += 1
+	lz.call("select_page", 0)
+	return hechas
 
 
 ## Dónde se deja a la jugadora: pegada a la pieza por el lado desde el que se le lanza (así la pieza queda en pantalla); si esa casilla no se pisa, en `desde`.
@@ -463,6 +482,7 @@ func _pintar() -> void:
 		t += "\n[color=#c8b890]%s[/color]\n" % medido.replace("[", "(").replace("]", ")")
 	if String(p["propone"]) != "":
 		t += "\n[color=#e8c070]Claude: %s[/color]\n" % String(p["propone"])
+	t += "\n[color=#a09880]Libro: 1 fuego · 2 agua · 3 tierra (flecha) · E usar[/color]"
 	t += "\n[color=#a09880]AvPág/RePág (o Alt+→ / Alt+←) pieza · Inicio siguiente sin veredicto\nF5 reiniciar esta pieza · Intro veredicto[/color]"
 	_hud.text = t
 	var vp: Vector2 = get_viewport().get_visible_rect().size
