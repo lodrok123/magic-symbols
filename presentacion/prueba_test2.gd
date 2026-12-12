@@ -4029,7 +4029,10 @@ func _pieza(id: String, con_variantes: bool = true) -> Node3D:
 		copia.transform = Transform3D.IDENTITY
 		copia.rotation.y = deg_to_rad(Pieza3D.giro_de(id))       # 4/11: enderezar el modelo (Pieza3D.GIRO_MODELO), antes de medirlo
 		return _a_paleta(_normalizar(copia, id), id)
-	if not _avisos.has("sin pieza " + id):
+	# 13/12: con las bibliotecas ya cerradas (acabado el montaje) no encontrar la pieza aquí es lo normal, no un fallo: quien la pide
+	# entonces (recolectables, jarrón con `modelo=`, la losa del guardián: BrilloPulso3D.modelo) carga después su `arte/piezas/<id>.tscn`.
+	# El aviso se queda para el montaje, que es cuando una pieza que falta deja un hueco en el nivel.
+	if not _bibliotecas_cerradas and not _avisos.has("sin pieza " + id):
 		_avisos.append("sin pieza " + id)
 	return null
 
@@ -8722,7 +8725,13 @@ func _montar_canal() -> void:
 	var dir := Vector2i(roundi(avance.x), roundi(avance.z))
 	var inicio: Vector2i = tinaja.celda + dir
 	if not _es_canal(inicio):
-		_avisos.append("tinaja en %s: no hay canal (`-` o `L`) en la casilla de delante %s" % [tinaja.celda, inicio])
+		# 13/12: solo es un fallo si la tinaja TIENE un canal de ruinas pegado y mira hacia otro lado. Sin ninguno al lado, el nivel no usa
+		# este canal: su cauce «c» lo abre una regla del puzle (`; pieza … tinaja … canal=<casillas>`), y avisar aquí era una falsa alarma.
+		var pegado: bool = false
+		for v: Vector2i in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(0, -1), Vector2i(-1, 0)]:
+			pegado = pegado or _es_canal(tinaja.celda + v)
+		if pegado:
+			_avisos.append("tinaja en %s: tiene un canal (`-` o `L`) al lado, pero no en la casilla de delante %s (hacia donde vierte)" % [tinaja.celda, inicio])
 		return
 	var orden: Array = [inicio]
 	var visto: Dictionary = {inicio: true}
