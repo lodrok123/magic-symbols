@@ -19,6 +19,7 @@ const VER_MAX: float = 4.0               ## u: hasta dónde se busca modelo por 
 const DIRS: Array = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 var _elementos: PackedStringArray = ["fuego"]
+var _glifo: String = "flecha"            ## «glifo=linea_x» mide el HAZ: dónde se ve acabar (su punta) frente al modelo
 
 
 func _escenario() -> void:
@@ -26,6 +27,8 @@ func _escenario() -> void:
 	for a in OS.get_cmdline_user_args():
 		if String(a).begins_with("elem="):
 			_elementos = String(a).trim_prefix("elem=").split(",")
+		elif String(a).begins_with("glifo="):
+			_glifo = String(a).trim_prefix("glifo=")
 		else:
 			lista.append(a)
 	if lista.is_empty():
@@ -67,7 +70,7 @@ func _hechizo_flecha(elemento: String) -> Hechizo:
 	lanzador.select_page(0)
 	lanzador.clear_sequence()
 	lanzador.place_element(elemento)
-	lanzador.place_sigil("flecha")
+	lanzador.place_sigil(_glifo)
 	lanzador.cooldown_left[0] = 0.0
 	lanzador.cast_page(0)
 	if not lanzador.modo_lanzar:
@@ -166,7 +169,7 @@ func _rotulo_de(c: Vector2i) -> String:
 
 func _medir(mapa: String, elemento: String) -> void:
 	var h: Hechizo = _hechizo_flecha(elemento)
-	if h == null or not h.proyectil:
+	if h == null or not (h.proyectil or h.haz):
 		_ok("%s: «%s + flecha» es un proyectil" % [mapa, elemento], false)
 		return
 	var lado: int = int(maqueta.get("_lado"))
@@ -201,7 +204,18 @@ func _medir(mapa: String, elemento: String) -> void:
 						and Terreno3D.altura_en(c2) == Terreno3D.altura_en(c1)) else c1
 				var origen: Vector3 = Terreno3D.centro_de(c0, Terreno3D.y_pies(c0))
 				var dir := Vector3(blanco.x - origen.x, 0.0, blanco.z - origen.z).normalized()
-				var r: Dictionary = _disparo(h, origen, dir)
+				var r: Dictionary = {}
+				if h.haz:
+					var pv: Dictionary = HechizoVivo.prever(h, lanzador, origen, dir)
+					var cam: Array = pv.get("caminos", [])
+					if cam.is_empty() or (cam[0] as PackedVector3Array).size() < 2:
+						continue
+					var punta: Vector3 = (cam[0] as PackedVector3Array)[1]
+					if Vector2(punta.x - origen.x, punta.z - origen.z).length() >= h.alcance_haz * cas - 0.2:
+						continue                                # no se paró contra nada: acabó su alcance
+					r = {"p": punta, "causa": "haz", "radio": 0.0, "y0": Terreno3D.y_pies(c0), "golpes": (pv.get("golpes", []) as Array).size()}
+				else:
+					r = _disparo(h, origen, dir)
 				var p: Vector3 = r["p"]
 				var s_para: float = Vector2(p.x - origen.x, p.z - origen.z).length()
 				var s_ve: float = _primer_modelo(origen, dir, c)
@@ -214,7 +228,7 @@ func _medir(mapa: String, elemento: String) -> void:
 				(por_asset[rot] as Array).append(fila)
 	_volcar_csv(mapa, elemento, filas)
 	print("")
-	print("      %s · %s + flecha · %d disparos a %d assets (radio del proyectil %.2f u, vuela a %.2f u del suelo, %.2f u por paso)" % [mapa, elemento, filas.size(),
+	print("      %s · %s + %s · %d disparos a %d assets (radio del proyectil %.2f u, vuela a %.2f u del suelo, %.2f u por paso)" % [mapa, elemento, _glifo, filas.size(),
 		por_asset.size(), float(filas[0]["radio"]) if not filas.is_empty() else 0.0, float(filas[0]["y"]) if not filas.is_empty() else 0.0, h.velocidad * cas * DT])
 	print("      %-44s %4s  %7s %7s %7s  %5s  %s" % ["asset", "n", "mediana", "mín", "máx", "llena", "causas"])
 	var nombres: Array = por_asset.keys()
@@ -258,7 +272,7 @@ func _u(x: float) -> String:
 
 func _volcar_csv(mapa: String, elemento: String, filas: Array) -> void:
 	DirAccess.make_dir_recursive_absolute("user://impacto_hechizos")
-	var ruta: String = "user://impacto_hechizos/%s_%s.csv" % [mapa, elemento]
+	var ruta: String = "user://impacto_hechizos/%s_%s_%s.csv" % [mapa, elemento, _glifo]
 	var fa: FileAccess = FileAccess.open(ruta, FileAccess.WRITE)
 	if fa == null:
 		return

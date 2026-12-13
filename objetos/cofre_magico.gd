@@ -6,6 +6,8 @@ extends Node3D
 const ALCANCE := 2.4
 const COLOR := Color(0.45, 0.75, 1.0)
 const ESCENA := preload("res://arte/piezas/cofre.tscn")
+## 13/12/2026: la casilla que bloquea (solo con `poner`). Con ella `Terreno3D` encuentra su contorno, como el de cualquier objeto de `objetos/`: la jugadora y los hechizos chocan con el modelo.
+var celda: Vector2i = Vector2i(-9999, -9999)
 
 
 static func poner(mundo: Node3D, c: Vector2i, giro_y: float = 0.0) -> CofreMagico:
@@ -14,7 +16,8 @@ static func poner(mundo: Node3D, c: Vector2i, giro_y: float = 0.0) -> CofreMagic
 	mundo.add_child(cofre)
 	cofre.global_position = Terreno3D.centro_de(c, Terreno3D.y_pies(c))
 	cofre.rotation.y = giro_y
-	Terreno3D.bloquear_celda_completa(c)
+	cofre.celda = c
+	Terreno3D.bloquear_celda(c, cofre)     # 13/12/2026: con su contorno, como los demás cofres (antes la casilla completa: los hechizos impactaban a 0,74 u del modelo y la jugadora chocaba con el aire)
 	return cofre
 
 

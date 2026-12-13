@@ -690,14 +690,19 @@ func _materializar_haz(origen: Vector3, dir: Vector3) -> int:
 	var suelo: float = Terreno3D.y_pies(c0) if Terreno3D.en_mapa(c0) else origen.y
 	var d3 := Vector3(d2.x, 0.0, d2.y)
 	var mano := Vector3(o2.x, suelo + (h.altura_salida + h.elevacion) * cas, o2.y) + d3 * HAZ_BOCA_U                # de donde sale: la altura de la mano de una flecha, un poco por delante
-	var punta := Vector3(fin2.x, suelo + HAZ_PUNTA_Y_U, fin2.y)                                                          # y acaba a ras del suelo, como el lanzallamas de siempre
+	# 13/12/2026 (solo el dibujo): si el haz se paró contra la casilla de un objeto de forma conocida, se VE llegar hasta su modelo (el recorrido, las casillas y los golpes no cambian).
+	var fin_vis: Vector2 = fin2
+	if AFINAR_IMPACTO and cortes.is_empty() and not topes.is_empty() and (topes.back() as Vector2).distance_to(fin2) < 0.01:
+		fin_vis = _haz_fin_visual(fin2, d2)
+		topes[topes.size() - 1] = fin_vis
+	var punta := Vector3(fin_vis.x, suelo + HAZ_PUNTA_Y_U, fin_vis.y)                                                    # y acaba a ras del suelo, como el lanzallamas de siempre
 	var vida_vfx: float = float(_haz_estado["vida"]) if paso_sostenido else Hechizo.HAZ_DURA_S + h.permanencia       # 10/12: un paso intermedio del haz sostenido se ve poco (el siguiente lo sustituye)
 	if seco:
 		prevision["haz"] = PackedVector3Array([mano, punta])       # 28/10 (apuntado): por dónde va el haz, para dibujarlo; no cambia lo que hace
 	var volumen: Dictionary = {"x": g["x"], "y": g["y"], "z": g["z"], "celdas": celdas, "niveles": 1, "persiste": 0.0, "suelo": suelo,
 		"eventos": [{"t": 0.0, "pos": o2, "dir": d2}], "t_caida": 0.0, "viaja": false, "velocidad": 0.0, "permanencia": h.permanencia, "vida_total": vida_vfx,
 		"elevacion": h.elevacion, "separacion": h.separacion, "dispersion": h.dispersion, "gravedad": h.gravedad,
-		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": largo,
+		"haz": {"desde": mano, "hasta": punta, "ancho": Hechizo.HAZ_ANCHO * cas, "alcance": h.alcance_haz, "largo": o2.distance_to(fin_vis),
 			"choques": _haz_choques(topes, golpes_total, o2, d2, mano.y, cortes)}}
 	if not seco:
 		if not paso_sostenido:
@@ -938,6 +943,36 @@ func _estallar(dir: Vector3) -> void:
 	estallidos += 1
 	eventos_vistos.append("estallido")
 	_danar_area(h.radio_estallido, h.dano, _centro_volumen, dir)
+
+
+## SOLO PARA EL VFX (13/12/2026): hasta dónde se VE el haz que se paró en `fin` (el borde de una casilla sólida) yendo hacia `d`. Si esa casilla es la de un objeto de forma conocida, el punto
+## donde la recta toca su modelo; si no lo toca, el más cercano al centro de la casilla; en cualquier otro caso, `fin`.
+func _haz_fin_visual(fin: Vector2, d: Vector2) -> Vector2:
+	var cas: float = Terreno3D.casilla
+	var aqui: Vector2i = Terreno3D.celda_de(Vector3(fin.x, 0.0, fin.y))
+	var c: Vector2i = aqui
+	var s0: float = 0.0
+	while c == aqui and s0 < cas * 0.4:
+		s0 += 0.05
+		c = Terreno3D.celda_de(Vector3(fin.x + d.x * s0, 0.0, fin.y + d.y * s0))
+	if c == aqui or not Terreno3D.en_mapa(c) or not Terreno3D.bloqueada(c) or Terreno3D.altura_en(c) >= 1 or Terreno3D.cubre_hielo(c) or not Terreno3D.es_parcial(c, true):
+		return fin
+	var centro: Vector3 = Terreno3D.centro_de(c, 0.0)
+	var mejor: Vector2 = fin
+	var mejor_d: float = INF
+	var s: float = s0
+	while s < cas * 1.6:
+		var q: Vector2 = fin + d * s
+		if Terreno3D.celda_de(Vector3(q.x, 0.0, q.y)) != c:
+			break
+		if Terreno3D.choca_huella(c, Vector3(q.x, 0.0, q.y)):
+			return q
+		var dc: float = q.distance_to(Vector2(centro.x, centro.z))
+		if dc < mejor_d:
+			mejor_d = dc
+			mejor = q
+		s += 0.05
+	return mejor
 
 
 ## SOLO PARA EL VFX (9/11, haz de fuego: «el fuego envuelve lo que golpea»): los puntos donde el haz CHOCA, a la altura de la mano. `topes` = donde se paró contra una casilla sólida o una barrera
