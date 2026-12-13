@@ -7,6 +7,8 @@ extends Node
 ##   · Inicio             la siguiente pieza sin veredicto
 ##   · al llegar          DEMOSTRACIÓN AUTOMÁTICA: se le lanza solo el primer estímulo al que reacciona (Fin = el siguiente; Supr = apagarla)
 ##   · F5                 reinicia el nivel y vuelve a esta pieza (para repetir una que ya se quemó o se rompió)
+##   · las ACEPTADAS salen de la lista (al aceptarlas y al volver a abrir): solo quedan las pendientes y las marcadas «A cambiar» o «Rechazado»
+##   · las ACEPTADAS salen de la lista (al aceptarlas y al volver a abrir): solo quedan las pendientes y las marcadas «A cambiar» o «Rechazado»
 ##   · Intro              panel de veredicto: 1 Aceptado · 2 A cambiar · 3 Rechazado, comentario (Tab), Intro o Ctrl+Intro guarda, Esc cancela
 ## El panel de la derecha dice qué pieza es y lo que MIDIÓ la matriz con fuego, agua, tierra, E y pulso (docs/MATRIZ_REACTIVOS.md).
 ## Guarda en docs/conceptos/reactivos/revision.json, clave `puzles_juego` (el nivel 2 «en el juego» del laboratorio de conceptos, que lee el mismo archivo).
@@ -21,7 +23,10 @@ const CREMA :=Color(1.0, 0.93, 0.72)
 
 static var _volver_a: String = ""        ## id de la pieza a la que hay que volver tras F5
 
-var ruta_revision: String = TANDA + "/revision.json"     ## redirigible (la prueba lo apunta a user://)
+static var ruta_de_prueba: String = ""   ## la prueba pone aquí su archivo (vale también tras F5, que crea un nodo nuevo)
+
+var ruta_revision: String = TANDA + "/revision.json"
+var aceptadas: int = 0                   ## piezas ya aceptadas por Pablo: no se enseñan (Pablo, 13/12: «las aceptadas quítalas»)
 var piezas: Array = []                   ## [{id, titulo, medido, propone, obj: Vector2i, desde: Vector2i}] en el orden de la tanda
 var revision: Dictionary = {}            ## id -> {decision, comentario, fecha}
 var actual: int = -1
@@ -51,6 +56,8 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	if ruta_de_prueba != "":
+		ruta_revision = ruta_de_prueba
 	_leer()
 	_construir()
 	_esperar_y_colocar.call_deferred()
@@ -83,6 +90,14 @@ func _leer() -> void:
 		piezas.append({"id": id, "titulo": String(f.get("titulo", id)), "medido": String(f.get("antes", "")), "propone": String(an.get("falta", "")),
 			"obj": Vector2i(int(s["obj"][0]), int(s["obj"][1])), "desde": Vector2i(int(s["desde"][0]), int(s["desde"][1]))})
 	_leer_revision()
+	# Lo aceptado está cerrado: sale de la lista. Quedan lo pendiente y lo marcado «A cambiar» o «Rechazado».
+	var quedan: Array = []
+	for pz in piezas:
+		if decision_de(String(pz["id"])) == "aceptado":
+			aceptadas += 1
+		else:
+			quedan.append(pz)
+	piezas = quedan
 
 
 func _leer_revision() -> void:
@@ -521,7 +536,12 @@ func guardar() -> bool:
 	fa.store_string(JSON.stringify(todo, " "))
 	fa.close()
 	revision = todo["puzles_juego"]
+	var aceptada: bool = _decision == "aceptado"
 	_cerrar()
+	if aceptada and piezas.size() > 1:
+		piezas.remove_at(actual)          # aceptada: sale de la lista y se pasa a la que ocupa su sitio
+		aceptadas += 1
+		ir_a(actual)
 	_pintar()
 	return true
 
@@ -636,7 +656,7 @@ func _pintar() -> void:
 	for q in piezas:
 		hechas += int(decision_de(String(q["id"])) != "")
 	var dec: String = decision_de(String(p["id"]))
-	var t: String = "[b]REACTIVOS %d / %d[/b]   (revisadas %d)\n" % [actual + 1, piezas.size(), hechas]
+	var t: String = "[b]REACTIVOS %d / %d[/b]   (a cambiar %d · aceptadas y quitadas %d)\n" % [actual + 1, piezas.size(), hechas, aceptadas]
 	t += "[b]%s[/b]  %s %s\n" % [String(p["titulo"]), String(MARCAS.get(dec, "○")), String(DECISIONES.get(dec, "sin veredicto"))]
 	var com: String = String((revision.get(String(p["id"]), {}) as Dictionary).get("comentario", ""))
 	if com != "":

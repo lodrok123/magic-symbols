@@ -1,0 +1,277 @@
+{
+ "actualizado": "2026-12-13 19:07:16",
+ "puzles": {},
+ "puzles_juego": {
+  "arbol": {
+   "comentario": "Es limite / muro del escenario esta bien.",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:54:45",
+   "origen": "muestrario jugable"
+  },
+  "bancal_surco": {
+   "comentario": "Esto deberia formar un puente.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:00:58",
+   "origen": "muestrario jugable"
+  },
+  "bancal_tocon": {
+   "comentario": "Yo veo unas raices quemadas, deberian ser animables con agua y quemables con fuego en funcion del estado.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:00:19",
+   "origen": "muestrario jugable"
+  },
+  "bejin": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:52:31",
+   "origen": "muestrario jugable"
+  },
+  "bloque_hielo": {
+   "comentario": "Revisar el asset.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:05:13",
+   "origen": "muestrario jugable"
+  },
+  "bloque_piedra": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:04:58",
+   "origen": "muestrario jugable"
+  },
+  "brasero_pared": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:38:01",
+   "origen": "muestrario jugable"
+  },
+  "brote_chispa": {
+   "comentario": "No se ve el asset. Es un palo pequeño.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:52:58",
+   "origen": "muestrario jugable"
+  },
+  "caldera": {
+   "comentario": "Crear un efecto de metal calente",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 17:11:19",
+   "origen": "muestrario jugable"
+  },
+  "cofre_llave": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:48:48",
+   "origen": "muestrario jugable"
+  },
+  "colgante_balanza": {
+   "comentario": "No reacciona al peso. Revisar si es el lab.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:03:04",
+   "origen": "muestrario jugable"
+  },
+  "colgante_cesta": {
+   "comentario": "No sirve como reactivo si no se puede probar.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:01:57",
+   "origen": "muestrario jugable"
+  },
+  "colgante_cubo": {
+   "comentario": "Revisar si deberia poderse probar.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:02:18",
+   "origen": "muestrario jugable"
+  },
+  "colmena": {
+   "comentario": "Lo ideal seria que fuera reaccionable a golpes o viento. Por ejemplo que este colgado en un arbol y un golpe con tierra haga temblar el arbol y tire la colmena con abejas.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:40:12",
+   "origen": "muestrario jugable"
+  },
+  "cristal_escarcha": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:53:07",
+   "origen": "muestrario jugable"
+  },
+  "espadana": {
+   "comentario": "Revisar que se pone cerca de zonas con agua.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:53:57",
+   "origen": "muestrario jugable"
+  },
+  "l_charca": {
+   "comentario": "Deberia poder reaccionar al hielo. Pero ahora mismo para la demo no hace falta.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:47:03",
+   "origen": "muestrario jugable"
+  },
+  "l_cofre": {
+   "comentario": "No veo el asset. Solo necesitamos 3 cofres no hace falta uno con llave.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:45:36",
+   "origen": "muestrario jugable"
+  },
+  "l_cuenco": {
+   "comentario": "reviiisar el shader del agua y su formma no se adapta al cuenco",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 17:10:23",
+   "origen": "muestrario jugable"
+  },
+  "l_flor": {
+   "comentario": "Hacerlo recolectable.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:41:32",
+   "origen": "muestrario jugable"
+  },
+  "l_hierba": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:46:16",
+   "origen": "muestrario jugable"
+  },
+  "l_placa": {
+   "comentario": "Revisar la posición y la reactividad al pisado.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:46:03",
+   "origen": "muestrario jugable"
+  },
+  "l_raiz": {
+   "comentario": "Mejoraria el assets. Tambien le daria una identidad tipo raiz de gimaonios (con savia carmesi).",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:44:08",
+   "origen": "muestrario jugable"
+  },
+  "l_seta": {
+   "comentario": "Ok pero creemos el objeto recolectable para este objeto.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:41:07",
+   "origen": "muestrario jugable"
+  },
+  "l_setas": {
+   "comentario": "Crear el recolectable.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:44:31",
+   "origen": "muestrario jugable"
+  },
+  "l_suelo": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:46:32",
+   "origen": "muestrario jugable"
+  },
+  "l_totem_rayo": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:40:32",
+   "origen": "muestrario jugable"
+  },
+  "mamoa": {
+   "comentario": "Revisar el asset y ver si puede ponerle un suelo para taparlo",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:04:43",
+   "origen": "muestrario jugable"
+  },
+  "mecanismo_pinchos": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:01:09",
+   "origen": "muestrario jugable"
+  },
+  "mecanismo_roca": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:01:22",
+   "origen": "muestrario jugable"
+  },
+  "nenufar": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:53:25",
+   "origen": "muestrario jugable"
+  },
+  "nido": {
+   "comentario": "Recolectable huevo, ponlos encima de arboles y que al golpearlo en el tronco caigan huevos.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:54:29",
+   "origen": "muestrario jugable"
+  },
+  "nivel": {
+   "comentario": "Cambiar prueba para permitir que se pruebe.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:07:16",
+   "origen": "muestrario jugable"
+  },
+  "puerta": {
+   "comentario": "Falta un asset hay varias puertas disponibles (o la reja)",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:48:30",
+   "origen": "muestrario jugable"
+  },
+  "puerta_reja": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:48:37",
+   "origen": "muestrario jugable"
+  },
+  "pulsador_presencia": {
+   "comentario": "No es necesario la runa pintada en amarillo. Quitalo y una vez quitado esta aceptado.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:47:56",
+   "origen": "muestrario jugable"
+  },
+  "ramas": {
+   "comentario": "Vamos a darle reactividad al fuego.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:52:14",
+   "origen": "muestrario jugable"
+  },
+  "rebusca": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:53:16",
+   "origen": "muestrario jugable"
+  },
+  "receptor": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:06:48",
+   "origen": "muestrario jugable"
+  },
+  "roca_empujable": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:05:32",
+   "origen": "muestrario jugable"
+  },
+  "roca_magma": {
+   "comentario": "Debería quemarte.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 19:05:53",
+   "origen": "muestrario jugable"
+  },
+  "seto_mojable": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 18:38:53",
+   "origen": "muestrario jugable"
+  },
+  "tronco_resina": {
+   "comentario": "Revisar las costras que se montan, prefiero que sea un tronco con resina a las costras que se montan que entiendo que eran flores o setas.",
+   "decision": "cambiar",
+   "fecha": "2026-12-13 18:51:43",
+   "origen": "muestrario jugable"
+  },
+  "vagoneta": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:06:56",
+   "origen": "muestrario jugable"
+  },
+  "veta": {
+   "comentario": "",
+   "decision": "aceptado",
+   "fecha": "2026-12-13 19:06:05",
+   "origen": "muestrario jugable"
+  }
+ },
+ "tanda": "Elementos reactivos (muestrario medido)"
+}

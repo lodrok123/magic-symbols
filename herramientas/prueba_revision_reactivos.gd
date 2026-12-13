@@ -31,13 +31,14 @@ func _escenario() -> void:
 	if FileAccess.file_exists(RUTA):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA))
 	root.get_window().size = Vector2i(1600, 900)
+	var guion: GDScript = load("res://escenas/revision_reactivos.gd")
+	guion.set("ruta_de_prueba", RUTA)          # antes de cargar: la lista se filtra al leer (las aceptadas de verdad no cuentan aquí)
 	await cargar("res://escenas/PruebaMuestrarioReactivos.tscn", true, 3000)
 	var rev: Node = maqueta.get_node_or_null("RevisionReactivos")          # sin tipo: el script no declara clase global
 	_ok("1 la escena lleva la revisión jugable", rev != null)
 	if rev == null:
 		return
-	rev.ruta_revision = RUTA
-	rev.revision = {}
+	_ok("1b la prueba usa su propio archivo de revisión", String(rev.ruta_revision) == RUTA, String(rev.ruta_revision))
 	var n: int = 0
 	while not rev._listo and n < 3000:
 		await process_frame
@@ -113,14 +114,20 @@ func _escenario() -> void:
 	var id: String = String(rev.piezas[1]["id"])
 	_ok("16 queda en puzles_juego del archivo", j is Dictionary and String(((j as Dictionary)["puzles_juego"] as Dictionary).get(id, {}).get("decision", "")) == "cambiar")
 	await _pulsar(KEY_PAGEDOWN)
+	var id_tercera: String = String(rev.piezas[2]["id"])
+	var id_cuarta: String = String(rev.piezas[3]["id"])
+	var total_antes: int = rev.piezas.size()
 	await _pulsar(KEY_ENTER)
 	await _pulsar(KEY_1)
 	await _pulsar(KEY_ENTER)
-	_ok("17 1 e Intro: aceptada la tercera", not rev._abierto and rev.decision_de(String(rev.piezas[2]["id"])) == "aceptado")
+	_ok("17 1 e Intro: aceptada la tercera", not rev._abierto and rev.decision_de(id_tercera) == "aceptado")
+	_ok("17b la aceptada sale de la lista y se pasa a la siguiente", rev.piezas.size() == total_antes - 1 and int(rev.aceptadas) == 1
+		and String(rev.piezas[rev.actual]["id"]) == id_cuarta and Terreno3D.celda_de(jugador.global_position) == rev.sitio_de(rev.actual),
+		"%d piezas, actual %s" % [rev.piezas.size(), String(rev.piezas[rev.actual]["id"])])
 	await _pulsar(KEY_PAGEUP)
 	await _pulsar(KEY_PAGEUP)
 	await _pulsar(KEY_HOME)
-	_ok("18 Inicio salta las dos ya revisadas", rev.actual == 3, str(rev.actual))
+	_ok("18 Inicio salta la que tiene veredicto", String(rev.piezas[rev.actual]["id"]) == id_cuarta, String(rev.piezas[rev.actual]["id"]))
 	# --- demostración automática: al llegar, la pieza recibe sola su estímulo y reacciona ---
 	var puzles: Node = maqueta.get_node_or_null("Puzles")
 	var casos: Dictionary = {"seto": ["fuego", "is_lit"], "cofre": ["E", "es_abierto"], "pulsador_agua": ["agua", "activo"]}
@@ -138,7 +145,7 @@ func _escenario() -> void:
 			idx >= 0 and String(rev.demo_ultima) == String(casos[id_caso][0]) and antes_demo == false and ahora_demo != false,
 			"lanzado=%s %s: %s → %s" % [rev.demo_ultima, casos[id_caso][1], str(antes_demo), str(ahora_demo)])
 	if DisplayServer.get_name() != "headless":
-		rev.ir_a(53)
+		rev.ir_a(50)
 		await avanzar_s(1.6)
 		await RenderingServer.frame_post_draw
 		root.get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://output/matriz_reactivos/revision_demo.png"))
@@ -149,6 +156,7 @@ func _escenario() -> void:
 	_ok("18c Supr apaga la demostración", not rev.demo_activa and int(rev.demos_hechas) == hechas and rev.actual == 3, str(rev.demos_hechas))
 	await _pulsar(KEY_DELETE)
 	# --- F5: recarga y vuelve a la misma pieza ---
+	var id_antes_f5: String = String(rev.piezas[rev.actual]["id"])
 	current_scene = maqueta          # el armazón cuelga la escena de la raíz a mano; en el juego es la escena actual, y F5 recarga «la escena actual»
 	var antes: int = rev.get_instance_id()
 	await _pulsar(KEY_F5)
@@ -163,7 +171,10 @@ func _escenario() -> void:
 	_ok("19 F5 recarga el nivel", rev2 != null and rev2.get_instance_id() != antes)
 	if rev2 != null and rev2.get_instance_id() != antes:
 		await avanzar_s(1.0)
-		_ok("20 y vuelve a la misma pieza", int(rev2.actual) == 3, str(rev2.actual))
+		_ok("20 y vuelve a la misma pieza", String(rev2.piezas[rev2.actual]["id"]) == id_antes_f5, String(rev2.piezas[rev2.actual]["id"]))
+		_ok("20b al volver a abrir, la aceptada ya no está", int(rev2.aceptadas) == 1 and rev2.piezas.size() == total_antes - 1, "%d aceptadas, %d piezas" % [rev2.aceptadas, rev2.piezas.size()])
+		var i_f5: int = int(rev2.actual)
 		await _pulsar(KEY_PAGEDOWN)
-		_ok("21 las teclas siguen yendo tras recargar", int(rev2.actual) == 4, str(rev2.actual))
+		_ok("21 las teclas siguen yendo tras recargar", int(rev2.actual) == i_f5 + 1, str(rev2.actual))
+	guion.set("ruta_de_prueba", "")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(RUTA))
