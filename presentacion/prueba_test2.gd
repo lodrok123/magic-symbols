@@ -4243,7 +4243,7 @@ func _poner(id_pedido: String, c: Vector2i, y: float, bloquea: bool, variar: boo
 		_celdas_pieza[c] = true
 		_poner_colision(id_pedido, t_pieza)
 	if decorado_por_lotes:
-		if _plantilla(id).is_empty():
+		if not _tiene_plantilla(id):
 			return null
 		if not _lotes.has(id):
 			_lotes[id] = []
@@ -4621,6 +4621,14 @@ func _golpear_objetos(elemento: String, punto: Vector3) -> void:
 	Lanzador3D.ultimo_impacto = Vector3.INF
 
 
+## 13/12 (variantes sin original): ¿hay algo que dibujar para `id` en un lote? Lo de siempre es mirar la pieza ORIGINAL. Pero siete plantas
+## que Pablo eligió del pack Pure Nature el 26/11 (margaritas, musgo_suelo, flor_heliconia, seta_pradera, setas amarillas) solo existen como
+## variante: mirar su original las daba por ausentes, no se sembraban como adorno en ningún nivel y salía «sin pieza …». Para una pieza cuya
+## lista de TablaVariantes no incluye la original ("") vale su primera variante (lo resuelve `_plantilla`); para las demás no cambia nada.
+func _tiene_plantilla(id: String) -> bool:
+	return not _plantilla(id).is_empty()
+
+
 ## Las mallas de una pieza ya medida (como la deja _pieza), con su transformación respecto a la base.
 ## 26/11: `ruta` = una variante de TablaVariantes (vegetación del pack); "" = la pieza original. Cada una tiene su plantilla.
 func _plantilla(id: String, ruta: String = "") -> Array:
@@ -4629,6 +4637,13 @@ func _plantilla(id: String, ruta: String = "") -> Array:
 		return _plantillas[clave]
 	var res: Array = []
 	var n: Node3D = _a_paleta(Pieza3D.visual_variante(id, ruta), id) if ruta != "" else _pieza(id, false)
+	if n == null and ruta == "":
+		# 13/12: una pieza que solo existe como variante no tiene «original»: quien la pide sin variante recibe la primera, y no es un fallo.
+		var variantes: Array = TablaVariantes.lista(id)
+		if not variantes.is_empty() and not variantes.has(""):
+			n = _a_paleta(Pieza3D.visual_variante(id, String(variantes[0])), id)
+			if n != null:
+				_avisos.erase("sin pieza " + id)
 	if n != null:
 		_mallas_de(n, Transform3D.IDENTITY, res)
 		n.free()
@@ -5914,7 +5929,7 @@ func _instanciar_escena() -> void:
 			if MUROS_COLISION.has(id):
 				_celdas_muro[cp] = true
 		if decorado_por_lotes:
-			if _plantilla(id).is_empty():
+			if not _tiene_plantilla(id):
 				continue
 			if not _lotes.has(id):
 				_lotes[id] = []
@@ -6342,7 +6357,7 @@ func _instanciar_nivel() -> void:
 			else:
 				_avisos.append("pieza %s bloquea pero no tiene `cuerpo`" % pz.name)
 		if decorado_por_lotes:
-			if _plantilla(id).is_empty():
+			if not _tiene_plantilla(id):
 				continue
 			if not _lotes.has(id):
 				_lotes[id] = []
@@ -7016,7 +7031,7 @@ func _adorno_borde(c: Vector2i, ocupado: Dictionary) -> void:
 	if not _lejos_de_no_hierba(p, c) or _cerca_de_algo(p, ocupado):
 		return
 	var real: String = _id_real(_del_papel_en("adorno_borde", rng.randi(), c))      # 26/11: la lista de flores y matas bajas sale de la tabla (papel `adorno_borde`)
-	if real == "" or _plantilla(real).is_empty():
+	if real == "" or not _tiene_plantilla(real):
 		return
 	var esc_r: Vector2 = ADORNOS["borde_escala"]
 	var esc: float = rng.randf_range(esc_r.x, esc_r.y)
@@ -7087,7 +7102,7 @@ func _grupo_adornos(c: Vector2i, ocupado: Dictionary) -> void:
 			else:
 				esc = rng.randf_range(0.65, 1.15) if i == 0 else rng.randf_range(0.5, 0.85)
 		var real: String = _id_real(id)
-		if _plantilla(real).is_empty():
+		if not _tiene_plantilla(real):
 			continue
 		if not _lotes.has(real):
 			_lotes[real] = []
