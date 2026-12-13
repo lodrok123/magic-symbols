@@ -4317,6 +4317,20 @@ func _tocon_reactivo(id_pedido: String, t: Transform3D) -> bool:
 	return true
 
 
+## 13/12 (Pablo, revisión de reactivos: «hacerlo recolectable», «crear el recolectable»): la seta, la flor y el corro de setas de letra (`s`, `f`, `h`) eran decorado
+## sin comportamiento. Ahora son un Recolectable3D con su modelo de siempre: se cogen con E (seta o flor de luna) y un elemento lanzado antes las transforma, como
+## las de `; pieza`. No bloquean el paso. En un nivel que viene de un .tscn se queda como estaba (lo coloca la escena), igual que hace `_poner`.
+func _planta_recogible(planta: String, pieza: String, c: Vector2i) -> void:
+	if _modo_escena or (_modo_nivel and not _en_marcador):
+		return
+	var rc := Recolectable3D.new()
+	rc.name = "recogible_%s_%d_%d" % [planta, c.x, c.y]
+	rc.pieza_propia = pieza
+	rc.preparar(c, "", 0.0, self, planta)
+	rc.position = _centro_celda(c, ALTO)
+	_props.add_child(rc)
+
+
 ## Pone un Reactivo3D con la pieza de Meshy de visual (ya no va a lotes: hace falta como nodo para tintarla).
 func _reactivo_pieza(tipo: String, id_pedido: String, c: Vector2i, y: float, bloquea: bool, variar: bool = true,
 		giro_fijo: float = -1.0, elemento: String = "", encendida: bool = false) -> Reactivo3D:
@@ -5589,7 +5603,7 @@ func _colocar_letras() -> void:
 					else:
 						_poner("tronco", c, ALTO, true)
 				"h":
-					_poner("setas", c, ALTO, false)
+					_planta_recogible("seta", "setas", c)
 				"r":
 					_bloqueadas[c] = true
 					if objetos_reactivos:
@@ -5647,9 +5661,11 @@ func _colocar_letras() -> void:
 						_reglas.registrar_losa(l, c)
 				"D":
 					_poner("dummy", c, ALTO, true, false, 0.0)
-				"s", "f", "q":
-					var planta: String = {"s": "seta_reactiva", "f": "flor_reactiva", "q": "raiz_reactiva"}[l]
-					_poner(planta, c, ALTO, true)
+				"s", "f":
+					_planta_recogible("seta" if l == "s" else "flor", "seta_reactiva" if l == "s" else "flor_reactiva", c)
+					_esporas(_centro_celda(c, ALTO + 0.5))
+				"q":
+					_poner("raiz_reactiva", c, ALTO, true)
 					_esporas(_centro_celda(c, ALTO + 0.5))
 				"A", "W":
 					var quien: Array = PJ_GOBLIN

@@ -77,6 +77,9 @@ var cantidad: int = 1                   ## cuántas unidades da al cogerla (1; l
 var bioma: String = "bosque"            ## solo la rebusca: de qué `loot_<bioma>_suelo` saca sus restos (lo pone quien la monta, antes de `preparar`)
 var _tiradas_rebusca: int = 0
 var variante: String = ""
+## 13/12 (Pablo, revisión de reactivos): la pieza del decorado que la dibuja mientras no la transforme un elemento, si quien la monta quiere otra que la de la tabla
+## (la seta, la flor y el corro de setas de letra `s`, `f`, `h` conservan su modelo de siempre). Se pone ANTES de entrar en el árbol. "" = la de la tabla.
+var pieza_propia: String = ""
 var rebrota: float = 0.0
 var recogido_ya: bool = false
 ## Condición para poder cogerlo (la misma expresión que `si=` de Puzle3D: `casilla(20,14).helada`). Vacía = siempre. Mientras no se cumpla NO se ve ni se coge:
@@ -137,6 +140,8 @@ func _ready() -> void:
 ## La pieza del decorado que dibuja esta planta: la de siempre (alga, basalto, las tres setas por variante) o, para las plantas nuevas de F1 (musgo, helecho de cueva, seta pálida…), la que
 ## dice la columna `modelo` de su objeto en `objetos.tsv`. "" = no hay pieza y se pone una primitiva (esfera del color del objeto).
 func _id_visual() -> String:
+	if _usa_pieza_propia():
+		return pieza_propia
 	if planta == REBUSCA:
 		return String(VISUAL_REBUSCA.get(bioma, VISUAL_REBUSCA_DEFECTO))
 	if VISUAL_PLANTA.has(planta):
@@ -180,9 +185,13 @@ static func modelo_pack(obj: String) -> Node3D:
 	return n
 
 
+func _usa_pieza_propia() -> bool:
+	return pieza_propia != "" and objeto == String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
+
+
 func _poner_visual() -> void:
 	var id: String = _id_visual()
-	var n: Node3D = modelo_pack(objeto) if planta != REBUSCA else null      # la rebusca lleva siempre su montón, sea cual sea el objeto de la tirada
+	var n: Node3D = modelo_pack(objeto) if planta != REBUSCA and not _usa_pieza_propia() else null      # la rebusca lleva siempre su montón, sea cual sea el objeto de la tirada
 	if n != null:
 		n.set_meta("modelo_pack", objeto)
 	if n == null and planta == "bayas" and ResourceLoader.exists("res://arte/meshy/blender_interacciones/bayas_separadas.glb"):

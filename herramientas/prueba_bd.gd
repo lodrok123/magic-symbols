@@ -44,7 +44,7 @@ func _initialize() -> void:
 func _carga() -> void:
 	BD.recargar()
 	_ok("1 las siete tablas cargan sin filas mal formadas", BD.errores().is_empty(), str(BD.errores()))
-	_ok("1 objetos: 115 filas", BD.objetos().size() == 115, str(BD.objetos().size()))      # 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña; 7/12: +brote de chispa y cristal de escarcha
+	_ok("1 objetos: 116 filas", BD.objetos().size() == 116, str(BD.objetos().size()))      # 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña; 13/12: +huevo (nido); 7/12: +brote de chispa y cristal de escarcha
 	_ok("1 las demás tablas no están vacías", not BD.fuentes().is_empty() and not BD.recetas().is_empty() and not BD.mejoras().is_empty()
 		and not BD.estados_mundo().is_empty() and not BD.tabla("goblin").is_empty() and not BD.reactivos("arbol").is_empty())
 	var pocion: Dictionary = BD.objeto("pocion")

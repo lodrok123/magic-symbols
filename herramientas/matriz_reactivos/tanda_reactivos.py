@@ -30,6 +30,15 @@ OTRA_VIA = {"bloque": "se empuja", "roca_empujable": "se empuja", "vagoneta": "s
             "arbol": "se sacude con un golpe cuerpo a cuerpo (F)", "cofre": "pide llave"}
 
 
+# Lo que ya se cambió por un «A cambiar» de Pablo: la ficha lo dice arriba del todo y la pieza pasa al principio de la lista, para que la vuelva a juzgar.
+HECHO = {
+    "l_seta": "13/12 · ya se recoge con E (da una seta) y el fuego o el agua la transforman antes de cogerla. Conserva su modelo.",
+    "l_flor": "13/12 · ya se recoge con E (da una flor de luna) y el fuego o el agua la transforman antes de cogerla. Conserva su modelo.",
+    "l_setas": "13/12 · el corro de setas ya se recoge con E (da una seta) y el fuego o el agua lo transforman antes.",
+    "nido": "13/12 · el nido va en lo alto de un árbol; un golpe de tierra en el tronco lo sacude y caen 1-2 huevos (objeto nuevo «huevo»), como mucho cada 45 s.",
+}
+
+
 def main():
     matriz = json.load(open(os.path.join(SALIDA, "matriz.json"), encoding="utf-8"))
     wb = openpyxl.load_workbook(HOJA, read_only=True)
@@ -71,6 +80,9 @@ def main():
         else:
             rec, orden = "aceptar", 2
             falta = "Nada que yo vea: reacciona a %s." % ", ".join(NOMBRE_EST[e] for e in reacciona)
+        if nombre in HECHO:
+            orden = -1
+            falta = "HECHO tras tu «A cambiar»: " + HECHO[nombre]
         analisis[nombre] = {
             "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «%s»). Verificado en la hoja: %s." % (nombre, h.get("verificado") or "—"),
             "falta": falta,

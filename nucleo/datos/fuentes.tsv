@@ -34,6 +34,7 @@ cristal_tierra	reaccion	raiz	tierra	-	1	1	1	bosque
 resina	tabla	arbol	golpe	-	1	1	1	bosque	tabla `tronco_golpe`: golpe F a un árbol, cada 30 s
 corteza	tabla	arbol	golpe	-	1	1	1	bosque	tabla `tronco_golpe`
 panal	reactivo	colmena	viento	-	1	1	2	bosque	pieza nueva `colmena`: el viento lo descuelga; el fuego lo quema (nada) y suelta esporas de veneno 3 s
+huevo	reactivo	nido	tierra	-	1	1	2	bosque	13/12: un golpe de tierra en el tronco del árbol del nido
 pluma	reactivo	nido	viento	-	1	1	1	bosque	pieza nueva `nido` (en un árbol): el viento lo sacude
 seda	reaccion	telarana	hielo	-	1	1	1	todas	Reactivo3D `telarana` + `+helable`: helada se recoge con E y da seda
 carbon	tabla	seto	consumido	-	0.3	1	1	todas	tabla `seto_quemado`: al consumirse un seto, tronco o puerta goblin

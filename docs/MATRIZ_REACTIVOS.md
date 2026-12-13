@@ -7,13 +7,13 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 ## Resumen
 
 - Piezas medidas: 132 (estímulos: fuego, agua, tierra, E, pulso).
-- Reaccionan a **fuego**: 41 de 132.
-- Reaccionan a **agua**: 34 de 132.
-- Reaccionan a **tierra**: 17 de 132.
-- Reaccionan a **E**: 37 de 132.
+- Reaccionan a **fuego**: 44 de 132.
+- Reaccionan a **agua**: 37 de 132.
+- Reaccionan a **tierra**: 19 de 132.
+- Reaccionan a **E**: 40 de 132.
 - Reaccionan a **pulso**: 6 de 132.
-- No reaccionan a nada de la demo (50): `l_totem_rayo`, `l_seta`, `l_flor`, `l_raiz`, `l_setas`, `l_cofre`, `l_placa`, `l_hierba`, `l_suelo`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `tronco_resina`, `ramas`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `colmena`, `nido`, `arbol`, `bancal_tocon`, `bancal_surco`, `mecanismo_pinchos`, `mecanismo_roca`, `colgante_cesta`, `colgante_cubo`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `roca_magma`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `puente_raices`, `puente_zarcillos`, `mural`, `contador`, `vena`.
-- Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 6 casos: `l_cuenco`+fuego, `caldera`+fuego, `caldera`+agua, `brasero_pared`+fuego, `seto_mojable`+agua, `colmena`+fuego.
+- No reaccionan a nada de la demo (45): `l_totem_rayo`, `l_raiz`, `l_cofre`, `l_placa`, `l_hierba`, `l_suelo`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `tronco_resina`, `ramas`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `colmena`, `bancal_tocon`, `bancal_surco`, `mecanismo_pinchos`, `mecanismo_roca`, `colgante_cesta`, `colgante_cubo`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `roca_magma`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `puente_raices`, `puente_zarcillos`, `mural`, `contador`, `vena`.
+- Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 7 casos: `l_cuenco`+fuego, `caldera`+fuego, `caldera`+agua, `brasero_pared`+fuego, `seto_mojable`+agua, `colmena`+fuego, `arbol`+tierra.
 - Errores de script durante la medida: 0.
 
 ## Tabla
@@ -21,23 +21,23 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | Pieza (sello) | Tipo | fuego | agua | tierra | E | pulso |
 |---|---|---|---|---|---|---|
 | `l_seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_totem_fuego` | totem | señal activado; activo false → true | — | — | — | — |
 | `l_totem_agua` | totem | — | señal activado; activo false → true | — | — | — |
 | `l_totem_rayo` | totem | — | — | — | — | — |
 | `l_fogata` | fogata | — | señal activado; señal llama; is_lit true → false | — | señal hoguera_abierta | — |
 | `l_brasero` | brasero | señal activado; señal llama; is_lit false → true | — | — | — | — |
-| `l_seta` | seta | — | — | — | — | — |
-| `l_flor` | flor | — | — | — | — | — |
+| `l_seta` | seta | objeto seta → seta_asada | objeto seta → seta_humeda | — | señal recogido; recogido_ya false → true; bolsa cambia | — |
+| `l_flor` | flor | objeto flor_luna → flor_ardiente | objeto flor_luna → flor_rocio | — | señal recogido; recogido_ya false → true; bolsa cambia | — |
 | `l_raiz` | raiz | — | — | — | — | — |
 | `l_telarana` | telarana | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_setas` | setas | — | — | — | — | — |
+| `l_setas` | setas | objeto seta → seta_asada | objeto seta → seta_humeda | — | señal recogido; bolsa cambia; recogido_ya false → true | — |
 | `l_emisor` | emisor | — | señal conduce_cambio | — | — | — |
 | `l_cofre` | cofre | — | — | — | — | — |
 | `l_surtidor` | surtidor | — | señal activado; señal agua_llega; usado false → true | — | — | — |
-| `l_cuenco` | cuenco | — (dice que reacciona y no cambia nada) | señal activado; usado false → true | — | — | — |
+| `l_cuenco` | cuenco | — (dice que reacciona y no cambia nada) | señal activado | — | — | — |
 | `l_puerta_goblin` | puerta_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_torre_goblin` | torre_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_torre_goblin` | torre_goblin | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_placa` | placa | — | — | — | — | — |
 | `l_hierba` | hierba | — | — | — | — | — |
 | `l_suelo` | casilla_suelo | — | — | — | — | — |
@@ -88,8 +88,8 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `nenufar` | nenufar | — | — | — | — | — |
 | `espadana` | espadana | — | — | — | — | — |
 | `colmena` | colmena | — (dice que reacciona y no cambia nada) | — | — | — | — |
-| `nido` | nido | — | — | — | — | — |
-| `arbol` modelo=pino | arbol | — | — | — | — | — |
+| `nido` | nido | — | — | señal suelta; botin_en_el_suelo 0 → 1; sacudidas 0 → 1 | — | — |
+| `arbol` modelo=pino | arbol | — | — | bolsa cambia (dice que NO reacciona) | — | — |
 | `baba` | baba | señal cambio; señal secada; esta_seca false → true | — | — | — | — |
 | `baba_seca` seca=si | baba | — | — | señal cambio; señal rota; esta_rota false → true; esta_seca true → false | — | — |
 | `condensador` agua=6 capacidad=4 | condensador | señal cambio | — | — | — | — |
