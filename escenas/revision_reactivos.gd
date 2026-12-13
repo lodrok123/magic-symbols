@@ -319,6 +319,72 @@ func _poner_captador_el_primero() -> void:
 		raiz.move_child(_captador, raiz.get_child_count() - 1)
 
 
+## Escribe la tecla en la caja de comentario A MANO. No se puede dejar pasar el evento para que lo reciba la caja: antes que ella lo ven el libro, el
+## mapa y el HUD, que se quedaban la M y los números (Pablo, 13/12: «teclas que no funcionan cuando le doy a intro»). Así que el juego no ve ninguna.
+func _escribir(k: InputEventKey) -> void:
+	var linea: int = _caja.get_caret_line()
+	var col: int = _caja.get_caret_column()
+	if k.ctrl_pressed and not k.alt_pressed:
+		match k.keycode:
+			KEY_V:
+				_caja.paste()
+			KEY_C:
+				_caja.copy()
+			KEY_X:
+				_caja.cut()
+			KEY_A:
+				_caja.select_all()
+			KEY_Z:
+				_caja.undo()
+			KEY_Y:
+				_caja.redo()
+		return
+	match k.keycode:
+		KEY_BACKSPACE:
+			_caja.backspace()
+		KEY_DELETE:
+			if _caja.has_selection():
+				_caja.delete_selection()
+			elif col < _caja.get_line(linea).length():
+				_caja.set_caret_column(col + 1)
+				_caja.backspace()
+			elif linea < _caja.get_line_count() - 1:
+				_caja.set_caret_line(linea + 1)
+				_caja.set_caret_column(0)
+				_caja.backspace()
+		KEY_ENTER, KEY_KP_ENTER:
+			_caja.insert_text_at_caret("\n")
+		KEY_LEFT:
+			_caja.deselect()
+			if col > 0:
+				_caja.set_caret_column(col - 1)
+			elif linea > 0:
+				_caja.set_caret_line(linea - 1)
+				_caja.set_caret_column(_caja.get_line(linea - 1).length())
+		KEY_RIGHT:
+			_caja.deselect()
+			if col < _caja.get_line(linea).length():
+				_caja.set_caret_column(col + 1)
+			elif linea < _caja.get_line_count() - 1:
+				_caja.set_caret_line(linea + 1)
+				_caja.set_caret_column(0)
+		KEY_UP:
+			_caja.deselect()
+			_caja.set_caret_line(maxi(0, linea - 1))
+		KEY_DOWN:
+			_caja.deselect()
+			_caja.set_caret_line(mini(_caja.get_line_count() - 1, linea + 1))
+		KEY_HOME:
+			_caja.deselect()
+			_caja.set_caret_column(0)
+		KEY_END:
+			_caja.deselect()
+			_caja.set_caret_column(_caja.get_line(linea).length())
+		_:
+			if k.unicode >= 32 and k.unicode != 127:
+				_caja.insert_text_at_caret(String.chr(k.unicode))
+
+
 ## Atiende una tecla. true = es nuestra y nadie más debe verla.
 func tecla(k: InputEventKey) -> bool:
 	if not _listo:
@@ -326,9 +392,12 @@ func tecla(k: InputEventKey) -> bool:
 	if _abierto:
 		# Con el veredicto abierto el juego no ve NINGUNA tecla (ni al soltarla); solo pasan las de escribir cuando la caja tiene el foco.
 		var escribiendo: bool = _caja.has_focus()
-		if not k.pressed or k.echo:
-			return not escribiendo
 		var intro: bool = k.keycode == KEY_ENTER or k.keycode == KEY_KP_ENTER
+		if escribiendo and k.pressed and k.keycode != KEY_ESCAPE and k.keycode != KEY_TAB and not (intro and k.ctrl_pressed):
+			_escribir(k)          # con repetición incluida (dejar pulsada una letra o el retroceso)
+			return true
+		if not k.pressed or k.echo:
+			return true
 		if k.keycode == KEY_ESCAPE:
 			_cerrar()
 		elif intro and k.ctrl_pressed:
@@ -338,8 +407,6 @@ func tecla(k: InputEventKey) -> bool:
 				_caja.release_focus()
 			else:
 				_caja.grab_focus()
-		elif escribiendo:
-			return false
 		elif k.keycode in [KEY_1, KEY_2, KEY_3]:
 			elegir(["aceptado", "cambiar", "rechazado"][k.keycode - KEY_1])
 		elif k.keycode in [KEY_KP_1, KEY_KP_2, KEY_KP_3]:

@@ -86,6 +86,24 @@ func _escenario() -> void:
 	_ok("12 Ctrl+Intro sin comentario no guarda", rev._abierto and rev._mensaje.text != "")
 	await _pulsar(KEY_TAB)
 	_ok("13 Tab lleva al comentario", rev._caja.has_focus())
+	# Escribir de verdad, tecla a tecla, con las letras que el juego usa para otras cosas (E usar, B bolsa, H libro, M mapa, espacio, 1-3 páginas…).
+	var texto_tecleado: String = "ebhm qrfc 123 wasd"
+	for ch in texto_tecleado:
+		var tecla_ch: Key = KEY_SPACE if ch == " " else OS.find_keycode_from_string(ch.to_upper())
+		for pulsada in [true, false]:
+			var evk := InputEventKey.new()
+			evk.keycode = tecla_ch
+			evk.physical_keycode = tecla_ch
+			evk.unicode = ch.unicode_at(0) if pulsada else 0
+			evk.pressed = pulsada
+			Input.parse_input_event(evk)
+			await process_frame
+	await process_frame
+	_ok("13b en el comentario se escriben todas las letras", String(rev._caja.text) == texto_tecleado, "«%s»" % String(rev._caja.text))
+	await _pulsar(KEY_BACKSPACE)
+	await _pulsar(KEY_ENTER)
+	_ok("13b2 retroceso borra e Intro salta de línea sin guardar", String(rev._caja.text) == texto_tecleado.left(-1) + "\n" and rev._abierto, "«%s»" % String(rev._caja.text))
+	_ok("13c y el juego sigue en pausa con el panel abierto", rev._abierto and paused)
 	rev.poner_comentario("prueba automática")
 	await _pulsar(KEY_TAB)
 	_ok("14 Tab sale del comentario", not rev._caja.has_focus())
