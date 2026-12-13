@@ -118,6 +118,8 @@ func _tic_proceso() -> void:
 	for e in _medidos:
 		if not e[2]:
 			continue
+		if not is_instance_valid(e[0]):          # 13/12: un nodo ya liberado cortaba el bucle entero (asignarlo a una variable con tipo es un error) y el resto quedaba sin medir
+			continue
 		var nodo: Node = e[0]
 		if not is_instance_valid(nodo) or not nodo.is_inside_tree() or not nodo.can_process():
 			continue
@@ -135,6 +137,8 @@ func _tic_fisica() -> void:
 	var dt: float = root.get_physics_process_delta_time()
 	for e in _medidos:
 		if not e[3]:
+			continue
+		if not is_instance_valid(e[0]):          # 13/12: un nodo ya liberado cortaba el bucle entero (asignarlo a una variable con tipo es un error) y el resto quedaba sin medir
 			continue
 		var nodo: Node = e[0]
 		if not is_instance_valid(nodo) or not nodo.is_inside_tree() or not nodo.can_process():
