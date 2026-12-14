@@ -154,5 +154,41 @@ func _initialize() -> void:
 	await _segundos(5.0)
 	_ok("6 colmena + fuego: arde y no suelta panal, tampoco con viento después", f.soltado.is_empty() and f.estado in ["ardiendo", "quemada"], "%s %s" % [f.estado, str(f.soltado)])
 
+	# 7 · recarga: las banderas se guardan, se cargan en una partida nueva y la colmena se vuelve a montar. No da un segundo premio por ninguna vía.
+	var g := _colmena()
+	g.name = "recarga_viento"
+	await process_frame
+	g.on_spell_hit(VIENTO, Vector3.RIGHT)
+	await _segundos(1.0)
+	var h := _colmena()
+	h.name = "recarga_fuego"
+	await process_frame
+	h.on_spell_hit(FUEGO)
+	await _segundos(1.0)
+	var guardado: Dictionary = JSON.parse_string(JSON.stringify(Flags.i().a_dic()))
+	var celdas: Array = [g.celda, h.celda]
+	g.queue_free()
+	h.queue_free()
+	await process_frame
+	Flags.nuevo()
+	Flags.i().desde_dic(guardado)
+	var n := 0
+	for nombre in ["recarga_viento", "recarga_fuego"]:
+		var col := Colmena3D.new()
+		col.con_arbol = false
+		col.celda = celdas[n]
+		col.nivel = "rf05"
+		col.name = nombre
+		col.position = Vector3(0.0, 0.0, celdas[n].y * Terreno3D.casilla)
+		_mundo.add_child(col)
+		await process_frame
+		var antes_botin: int = _mundo.find_children("*", "BotinObjeto3D", true, false).size()
+		col.on_spell_hit(VIENTO, Vector3.RIGHT)
+		col.on_spell_hit(FUEGO)
+		await _segundos(1.0)
+		_ok("7 tras recargar, «%s» sigue vacía y no da nada con viento ni con fuego" % nombre,
+			col.estado == "vacia" and col.soltado.is_empty() and _mundo.find_children("*", "BotinObjeto3D", true, false).size() == antes_botin, col.estado)
+		n += 1
+
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)

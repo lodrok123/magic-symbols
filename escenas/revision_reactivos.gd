@@ -27,6 +27,7 @@ const NOMBRE_PASO: Dictionary = {"fuego": "flecha de fuego", "agua": "flecha de 
 const PAUSA_PASO: float = 0.7            ## s entre dos pasos de una demostración propia
 const DIRS: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "o": Vector2i(-1, 0)}
 const CREMA :=Color(1.0, 0.93, 0.72)
+const RUNAS_INSPECTOR: Array = [preload("res://nucleo/fire_rune.tres"), preload("res://nucleo/water_rune.tres"), preload("res://nucleo/earth_rune.tres")]
 
 static var _volver_a: String = ""        ## id de la pieza a la que hay que volver tras F5
 
@@ -51,6 +52,7 @@ var _listo: bool = false
 ## DEMOSTRACIÓN AUTOMÁTICA (Pablo, 12/12: «simula un lanzamiento fantasma y el efecto para una revisión más rápida»): al llegar a una pieza con AvPág,
 ## RePág, Inicio o F5 se le aplica solo el primer estímulo al que reacciona según la matriz. `Fin` la repite con el siguiente estímulo; `Supr` la apaga.
 var demo_activa: bool = true
+var inspector_activo: bool = false       ## RF01 (14/12): Insert enseña en el panel el inspector de la pieza (papeles, material y quién decide)
 var demo_ultima: String = ""             ## lo último que se lanzó solo ("" = nada): lo enseña el panel y lo lee la prueba
 var demos_hechas: int = 0
 var _demo_t: float = -1.0                ## s que faltan para lanzar (-1 = nada pendiente)
@@ -557,6 +559,9 @@ func tecla(k: InputEventKey) -> bool:
 			if not demo_activa:
 				_demo_t = -1.0
 			_pintar()
+		KEY_INSERT:
+			inspector_activo = not inspector_activo
+			_pintar()
 		KEY_F5:
 			reiniciar.call_deferred()          # diferido: recargar la escena dentro del reparto de la tecla dejaba este nodo sin árbol a media función
 		KEY_ENTER, KEY_KP_ENTER:
@@ -794,12 +799,45 @@ func _pintar() -> void:
 		for e in lista:
 			nombres.append(String(NOMBRE_ESTIMULO[e]))
 		t += "[color=#a09880]  (Fin = el siguiente de: %s)[/color]" % ", ".join(nombres)
-	t += "\n[color=#a09880]Libro: %s · E usar[/color]" % _texto_libro()
+	if inspector_activo:
+		t += "\n\n[color=#9ec8e8][b]INSPECTOR[/b] (Insert lo quita)\n%s[/color]" % texto_inspector(actual).replace("[", "(").replace("]", ")")
+	t += "\n[color=#a09880]Libro: %s · E usar · Insert inspector[/color]" % _texto_libro()
 	t += "\n[color=#a09880]AvPág/RePág (o Alt+→ / Alt+←) pieza · Inicio siguiente sin veredicto\nF5 reponer la pieza y repetir · Fin repetir · Supr sin demostración\nIntro veredicto[/color]"
 	_hud.text = t
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	_panel.reset_size()
 	_panel.position = Vector2(vp.x - _panel.size.x - 16.0, 90.0)
+
+
+## RF01: el `Reactivo3D` del sello `i` (el más cercano a su casilla objetivo, a menos de una casilla y media), o null si la pieza es de otra clase.
+func reactivo_de(i: int) -> Reactivo3D:
+	if i < 0 or i >= piezas.size() or get_parent() == null:
+		return null
+	var centro: Vector3 = Terreno3D.centro_de((piezas[i] as Dictionary)["obj"] as Vector2i, 0.0)
+	var mejor: Reactivo3D = null
+	var d_mejor: float = Terreno3D.casilla * 1.5
+	for n in get_parent().find_children("*", "Reactivo3D", true, false):
+		var r: Reactivo3D = n as Reactivo3D
+		if r == null or r.is_queued_for_deletion():
+			continue
+		var d: Vector3 = r.global_position - centro
+		d.y = 0.0
+		if d.length() < d_mejor:
+			d_mejor = d.length()
+			mejor = r
+	return mejor
+
+
+## RF01: lo que el inspector dice de la pieza `i`, con lo que pasaría con fuego, agua y tierra.
+func texto_inspector(i: int) -> String:
+	var r: Reactivo3D = reactivo_de(i)
+	if r == null:
+		return "Esta pieza tiene código propio: no usa papeles ni material."
+	var lineas: PackedStringArray = r.inspeccion_texto(RUNAS_INSPECTOR[0]).split("\n")
+	for k in range(1, RUNAS_INSPECTOR.size()):
+		var otras: PackedStringArray = r.inspeccion_texto(RUNAS_INSPECTOR[k]).split("\n")
+		lineas.append(otras[otras.size() - 1])
+	return "\n".join(lineas)
 
 
 func _jugador() -> Node3D:

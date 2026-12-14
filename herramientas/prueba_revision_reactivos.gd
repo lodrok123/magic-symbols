@@ -61,6 +61,21 @@ func _escenario() -> void:
 	for e in eventos("hechizo"):
 		lanzados.append(String((e as Dictionary).get("elemento", (e as Dictionary).get("rune", ""))))
 	print("      hechizos lanzados: ", lanzados)
+	# RF01: el inspector en el panel. La primera pieza (l_seta) tiene código propio; se busca un sello que sí sea un Reactivo3D.
+	var con_papeles: int = -1
+	for k in range(rev.piezas.size()):
+		if rev.reactivo_de(k) != null:
+			con_papeles = k
+			break
+	_ok("3c hay al menos un sello que es un Reactivo3D", con_papeles >= 0, str(con_papeles))
+	if con_papeles >= 0:
+		var ti: String = rev.texto_inspector(con_papeles)
+		_ok("3d el inspector dice sus papeles, su material y qué pasa con fuego, agua y tierra",
+			ti.contains("de serie:") and ti.contains("material:") and ti.contains("con fuego:") and ti.contains("con agua:") and ti.contains("con tierra:"), ti.replace("\n", " | "))
+	await _pulsar(KEY_INSERT)
+	_ok("3e Insert enseña el inspector en el panel", bool(rev.inspector_activo) and String(rev._hud.text).contains("INSPECTOR"))
+	await _pulsar(KEY_INSERT)
+	_ok("3f y otra vez lo quita", not bool(rev.inspector_activo) and not String(rev._hud.text).contains("INSPECTOR"))
 	await _pulsar(KEY_PAGEDOWN)
 	_ok("4 AvPág lleva a la segunda pieza", rev.actual == 1 and Terreno3D.celda_de(jugador.global_position) == rev.sitio_de(1), str(rev.actual))
 	_ok("5 el panel dice qué pieza es y lo medido", rev._hud.text.contains(String(rev.piezas[1]["titulo"])) and rev._hud.text.contains("Fuego:"))
