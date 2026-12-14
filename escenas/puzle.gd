@@ -421,6 +421,7 @@ const SENALES: Dictionary = {
 	"molino": {"girando": ["girando", 1, true], "parado": ["girando", 1, false]},
 	"nexo": {"conduce": ["cambio", 1, true], "corta": ["cambio", 1, false]},
 	"cable": {"conduce": ["cambio", 1, true], "corta": ["cambio", 1, false], "pulso": ["pulso", 0, null]},
+	"brote": {"regado": ["regado", 0, null], "maduro": ["maduro", 0, null], "cosechado": ["cosechado", 1, null]},
 	"barril": {"explota": ["explota", 2, null]},
 	"tinaja_fragil": {"derramada": ["derramada", 0, null]},
 	"barril_almacen": {"abierto": ["apertura_cambiada", 1, true], "cerrado": ["apertura_cambiada", 1, false]},
@@ -566,6 +567,7 @@ const ACCIONES: Dictionary = {
 	"caldera": {"abollar": 0, "poner_calor": 1},
 	"nexo": {"mojar": 0, "secar": 0},
 	"cable": {"unir": 0, "cortar": 0},
+	"brote": {"regar": 0},
 	"tinaja": {"mojar": 0, "abrir_cauce": 2, "apagar_fuente": 0},
 	"manantial": {"abrir_cauce": 2, "apagar_fuente": 0, "helar": 1},
 	"cuenca": {"helar": 1},
@@ -621,7 +623,8 @@ const CLAVES: Dictionary = {
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f"},
 	"nexo": {},
-	"cable": {"hasta": "celdas", "cortado": "b"},        # RF08: cable de dos contactos (la casilla de la pieza y `hasta=x,y`)
+	"cable": {"hasta": "celdas", "cortado": "b"},
+	"brote": {"planta": "s:bayas|flor|lavanda|helecho|flor_silvestre", "crece": "f"},        # R8: brote que se riega y da UNA cosecha (objetos/brote_regable_3d.gd)        # RF08: cable de dos contactos (la casilla de la pieza y `hasta=x,y`)
 	"puerta": {"modelo": "s:llave|reja", "giro": "f", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag", "atasca": "b"},      # 8/12: `atasca=si`: la tierra en su casilla la atasca al cerrar
 	"emisor": {},
 	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f"},
@@ -3777,6 +3780,13 @@ func _crear(pz: Pieza) -> void:
 			ag.preparar(pz.celda, String(pz.p.get("a", "n")), String(pz.p.get("b", "e")), String(pz.p.get("tronco", "")))
 			cont.add_child(ag)
 			pz.nodo = ag
+		"brote":
+			var br := BroteRegable3D.new()
+			br.name = pz.id
+			br.nivel = nivel
+			br.preparar(pz.celda, String(pz.p.get("planta", "bayas")), float(pz.p.get("crece", 0.0)), mundo as Node)
+			cont.add_child(br)
+			pz.nodo = br
 		"cable":
 			var hasta: Array = pz.p.get("hasta", []) as Array
 			if hasta.is_empty():

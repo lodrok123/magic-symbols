@@ -133,6 +133,7 @@ static func quitar_colisiones(n: Node) -> void:
 
 static func rafaga(padre: Node3D, punto: Vector3, tipo: String, color: Color = Color(0.65,0.61,0.52), cantidad: int = 8, escala: float = 1.0) -> Node3D:
 	if padre == null: return null
+	if not CalidadPresentacion.permite("rafaga"): return null       # RF10: tope de presentación por fotograma
 	var f := Rafaga.new()
 	f.name = "Feedback_"+tipo
 	f.tipo = tipo

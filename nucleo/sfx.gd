@@ -542,6 +542,11 @@ static func play_en(origen: Node, nombre: String, pos: Vector3, tono: float = 0.
 	p.set("pitch_scale", 1.0 if v <= 0.0 else randf_range(1.0 - v, 1.0 + v))
 	if tono > 0.0:
 		p.set("pitch_scale", tono)
+	# RF10: silencio o tope de sonidos por fotograma. Va DESPUÉS de elegir archivo y tono (los mismos sorteos con sonido y sin él) y de anotarlo en el registro:
+	# un sonido que no suena no cambia nada más.
+	if not CalidadPresentacion.permite("sonido"):
+		p.free()
+		return
 
 	# El grimorio detiene el árbol entero (get_tree().paused). Si el
 	# reproductor se pausara con él, abrir el libro cortaría el sonido a
