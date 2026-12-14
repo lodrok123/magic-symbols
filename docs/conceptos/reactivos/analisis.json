@@ -1,5 +1,5 @@
 {
- "fecha": "2026-12-14",
+ "fecha": "2026-12-15",
  "autor": "Claude",
  "titulo": "Elementos reactivos (muestrario medido)",
  "juego": false,
@@ -640,11 +640,11 @@
   },
   "mecanismo_prensa": {
    "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mecanismo_prensa»). Verificado en la hoja: Pablo (visto).",
-   "falta": "Nada que yo vea: reacciona a Tecla E.",
+   "falta": "No reacciona a nada de lo medido. Es lo esperado: trampa que funciona sola o al pisar.",
    "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
    "mejora": "Sin propuesta en la hoja.",
    "coste": "montado",
-   "recomendacion": "aceptar"
+   "recomendacion": ""
   },
   "mecanismo_pendulo": {
    "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «mecanismo_pendulo»). Verificado en la hoja: Pablo (visto).",
@@ -1057,6 +1057,14 @@
   "tintero": {
    "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tintero»). Verificado en la hoja: Pablo (visto).",
    "falta": "HECHO tras tu «A cambiar»: 14/12 · sombreador nuevo de savia líquida: carmesí que se remueve, hilos claros que laten y menisco oscuro.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "arbol_talable": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «arbol_talable»). Verificado en la hoja: Pablo (visto).",
+   "falta": "Nada que yo vea: reacciona a Tierra.",
    "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
    "mejora": "Sin propuesta en la hoja.",
    "coste": "montado",

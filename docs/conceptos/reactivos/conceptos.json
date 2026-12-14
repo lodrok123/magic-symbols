@@ -62,7 +62,7 @@
    "sala": 0,
    "receta": "pieza `cuenco` · en la demo: no · vías de la demo según la hoja: agua",
    "objetivo": "Con agua se llena, se inclina y vierte: llena el cauce seco y lo une al río. El hielo no lo llena. En el mapa: letra «u» más `; pieza <id> tinaja x y canal=…`.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: — (dice que reacciona y no cambia nada)\nAgua: señal activado\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: — (dice que reacciona y no cambia nada)\nAgua: señal activado; usado false → true\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: agua",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/surtidor_3d.gd · objetos/objetos_3d.gd · fila de la hoja: surtidor"
   },
@@ -271,7 +271,7 @@
    "sala": 0,
    "receta": "pieza `bancal` flag=mr.bancal_surco.germino modelo=surco dir=n · en la demo: no · vías de la demo según la hoja: agua",
    "objetivo": "Solo vale en casilla de material tierra o arena (si no, avisa). Basta que la casilla quede MOJADA (decisión de la demo 23/11; antes agua → naturaleza): pone material hierba, la flag y emite `germino`. modelo=tocon: `tronco_seco` pendiente y `tronco_musgoso` al germinar (pop de escala y esporas). modelo=surco: piedra con hueco y nudo de zarcillos dormido; al germinar el agua sube en el hueco (T_AGUA), baja un hilo por el surco (T_HILO) y el nudo se abre; `germino` sale ~0,9 s después de poner la flag para que `cuando=<bancal>.germino hace=<puente>.tender` arranque con el nudo despierto. `dir` ha de coincidir con el del puente. Aspecto: mixto. Mapas: 4 (BosqueGen02, PtAgua2, PuenteRaices, PuenteZarcillos).",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: —\nAgua: señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 278007\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: —\nAgua: señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 191145\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: agua",
    "reutilizacion_y_trabajo_pendiente": "Código: escenas/puzle.gd (clase interna BancalPuzle) · fila de la hoja: bancal"
   },
@@ -293,7 +293,7 @@
    "sala": 0,
    "receta": "pieza `respiradero` cada=4 vida=3 radio=1 · en la demo: sí (2 en la ruta) · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Exhala una NubeVeneno3D cada 8 s (vida 5 s, radio 1 casilla, crece 1,5 s) con aviso de 1 s. Fuego: prende el gas 6 s (no exhala, nube se consume en 0,5 s). Agua/hielo: atascada 8 s y apaga la llama; tierra no hace nada. Aspecto: modelo. Mapas: ~21 mapas (~10 reales): PuzlesFuego, BosqueGen02, PtFuegoBosque, RuinasAlternativasA. Sin confirmar: Usa pieza arte/piezas/setas_pantano.tscn teñida; sin ella, primitivas.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: señal prende; ardiendo false → true; señal se_apaga_llama; en_aviso false → true\nAgua: señal apagado; activo true → false; señal encendido_otra_vez\nTierra: —\nTecla E: en_aviso true → false\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: señal prende; ardiendo false → true; señal se_apaga_llama\nAgua: señal apagado; activo true → false; señal encendido_otra_vez; en_aviso false → true\nTierra: —\nTecla E: en_aviso true → false\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, agua, hielo, regla",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/respiradero_3d.gd · fila de la hoja: respiradero"
   },
@@ -694,6 +694,17 @@
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/trampa_mecanica_ruinas.gd · fila de la hoja: mecanismo"
   },
   {
+   "id": "mecanismo_prensa",
+   "titulo": "Mecanismo de ruinas · mecanismo_prensa",
+   "nivel": "MuestrarioReactivos",
+   "sala": 0,
+   "receta": "pieza `mecanismo` tipo=prensa cada=3 dura=1 · en la demo: no · vías de la demo según la hoja: tierra, empujon, pisar",
+   "objetivo": "Ciclo sin azar: aviso AVISO 0,9 s (la prensa, mínimo 1,4 s con anticipación) → golpe GOLPE 0,65 s → descanso `cada` (2,4 s). Daño a la jugadora y a los enemigos: pinchos 12, péndulo 18, prensa 22, roca 16. Pinchos saltan si hay jugadora o enemigo encima. Algo con peso (roca, bloque, vagoneta, tierra del hechizo) en lo que barre lo ATASCA. Su golpe rompe lo `explosionable` de las casillas que barre (muro agrietado, jarrones, cajas), rasga las cuerdas y la prensa prende la mecha de un barril. La prensa, abajo, PESA 2 (pisa la placa que tenga debajo). El agua no la apaga; `apagar(s)` desactiva s segundos (o hasta `encender`). Aspecto: primitivas. Mapas: 76 (PtActivadorAgua, PtCombinados, PtRevisionAgua…); prensa 26, péndulo 42, pinchos 22, roca 14. Sin confirmar: Sin class_name: puzle.gd la instancia con MECANISMO_RUINAS.new() y preparar(tipo, celda, null, opciones). Para la roca el modelo es arte/piezas/roca_est_0.tscn.",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «nada»):\nFuego: —\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
+   "solucion": "La hoja dice que reacciona a: presencia, enemigo, empujon, tierra, tiempo",
+   "reutilizacion_y_trabajo_pendiente": "Código: objetos/trampa_mecanica_ruinas.gd · fila de la hoja: mecanismo"
+  },
+  {
    "id": "mecanismo_roca",
    "titulo": "Mecanismo de ruinas · mecanismo_roca",
    "nivel": "MuestrarioReactivos",
@@ -799,7 +810,7 @@
    "sala": 0,
    "receta": "pieza `seto` · en la demo: sí (16 en la ruta) · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Arde 3,5 s, se chamusca y desaparece. Contagia a ≤ 1,7 casillas cada 0,8 s; el viento lleva la llama a ≤ 3,6 en su cono. Mojado (12 s) no prende.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: is_lit false → true; estado 0 → 1; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, rayo, agua, hielo, viento",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: seto"
   },
@@ -810,7 +821,7 @@
    "sala": 0,
    "receta": "pieza `tronco` · en la demo: no · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Como el seto, arde 4 s.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, rayo, agua, hielo, viento",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: tronco"
   },
@@ -898,7 +909,7 @@
    "sala": 0,
    "receta": "pieza `puerta_goblin` · en la demo: sí (1 en la ruta) · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Madera del campamento: arde 5 s y deja el paso libre.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, rayo, agua, hielo",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: puerta_goblin"
   },
@@ -1211,17 +1222,6 @@
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/material_puzle_3d.gd · fila de la hoja: materiales"
   },
   {
-   "id": "mecanismo_prensa",
-   "titulo": "Mecanismo de ruinas · mecanismo_prensa",
-   "nivel": "MuestrarioReactivos",
-   "sala": 0,
-   "receta": "pieza `mecanismo` tipo=prensa cada=3 dura=1 · en la demo: no · vías de la demo según la hoja: tierra, empujon, pisar",
-   "objetivo": "Ciclo sin azar: aviso AVISO 0,9 s (la prensa, mínimo 1,4 s con anticipación) → golpe GOLPE 0,65 s → descanso `cada` (2,4 s). Daño a la jugadora y a los enemigos: pinchos 12, péndulo 18, prensa 22, roca 16. Pinchos saltan si hay jugadora o enemigo encima. Algo con peso (roca, bloque, vagoneta, tierra del hechizo) en lo que barre lo ATASCA. Su golpe rompe lo `explosionable` de las casillas que barre (muro agrietado, jarrones, cajas), rasga las cuerdas y la prensa prende la mecha de un barril. La prensa, abajo, PESA 2 (pisa la placa que tenga debajo). El agua no la apaga; `apagar(s)` desactiva s segundos (o hasta `encender`). Aspecto: primitivas. Mapas: 76 (PtActivadorAgua, PtCombinados, PtRevisionAgua…); prensa 26, péndulo 42, pinchos 22, roca 14. Sin confirmar: Sin class_name: puzle.gd la instancia con MECANISMO_RUINAS.new() y preparar(tipo, celda, null, opciones). Para la roca el modelo es arte/piezas/roca_est_0.tscn.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Tecla E»):\nFuego: —\nAgua: —\nTierra: —\nTecla E: golpeando false → true\nPulso: —",
-   "solucion": "La hoja dice que reacciona a: presencia, enemigo, empujon, tierra, tiempo",
-   "reutilizacion_y_trabajo_pendiente": "Código: objetos/trampa_mecanica_ruinas.gd · fila de la hoja: mecanismo"
-  },
-  {
    "id": "mecanismo_pendulo",
    "titulo": "Mecanismo de ruinas · mecanismo_pendulo",
    "nivel": "MuestrarioReactivos",
@@ -1404,7 +1404,7 @@
    "sala": 0,
    "receta": "pieza `molino` umbral=0.3 · en la demo: sí (2 en la ruta) · vías de la demo según la hoja: agua",
    "objetivo": "Gira con corriente > umbral o 6 s tras un hechizo de agua.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: —\nAgua: señal girando\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: —\nAgua: señal girando; enganches 1 → 3; sueltas 0 → 2\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: corriente, agua (hechizo)",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/molino_3d.gd · fila de la hoja: molino"
   },
@@ -1451,6 +1451,17 @@
    "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: señal acierta; aciertos 0 → 1; paso 0 → 1\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/secuencia_braseros_3d.gd · fila de la hoja: secuencia"
+  },
+  {
+   "id": "arbol_talable",
+   "titulo": "Árbol · arbol_talable",
+   "nivel": "MuestrarioReactivos",
+   "sala": 0,
+   "receta": "pieza `arbol` modelo=pino talable=si · en la demo: sí (6 en la ruta) · vías de la demo según la hoja: fuego, golpe",
+   "objetivo": "El golpe cuerpo a cuerpo lo sacude. El fuego (reactivos_mapa: arde 6 s y queda chamuscado) está anotado como «nuevo».",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Tierra»):\nFuego: —\nAgua: —\nTierra: golpes 0 → 1\nTecla E: —\nPulso: —",
+   "solucion": "La hoja dice que reacciona a: golpe (F), fuego",
+   "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: arbol"
   }
  ]
 }

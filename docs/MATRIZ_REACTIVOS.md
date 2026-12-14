@@ -6,13 +6,13 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 
 ## Resumen
 
-- Piezas medidas: 132 (estímulos: fuego, agua, tierra, E, pulso).
-- Reaccionan a **fuego**: 48 de 132.
-- Reaccionan a **agua**: 43 de 132.
-- Reaccionan a **tierra**: 21 de 132.
-- Reaccionan a **E**: 41 de 132.
-- Reaccionan a **pulso**: 6 de 132.
-- No reaccionan a nada de la demo (36): `l_totem_rayo`, `l_raiz`, `l_cofre`, `l_hierba`, `l_suelo`, `l_placa`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `tronco_resina`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `mecanismo_pinchos`, `mecanismo_roca`, `colgante_cesta`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `mural`, `contador`.
+- Piezas medidas: 133 (estímulos: fuego, agua, tierra, E, pulso).
+- Reaccionan a **fuego**: 48 de 133.
+- Reaccionan a **agua**: 43 de 133.
+- Reaccionan a **tierra**: 22 de 133.
+- Reaccionan a **E**: 40 de 133.
+- Reaccionan a **pulso**: 6 de 133.
+- No reaccionan a nada de la demo (37): `l_totem_rayo`, `l_raiz`, `l_cofre`, `l_hierba`, `l_suelo`, `l_placa`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `tronco_resina`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `mecanismo_pinchos`, `mecanismo_prensa`, `mecanismo_roca`, `colgante_cesta`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `mural`, `contador`.
 - Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 5 casos: `l_cuenco`+fuego, `brasero_pared`+fuego, `seto_mojable`+agua, `arbol`+tierra, `colgante_cubo`+agua.
 - Errores de script durante la medida: 0.
 
@@ -20,8 +20,8 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 
 | Pieza (sello) | Tipo | fuego | agua | tierra | E | pulso |
 |---|---|---|---|---|---|---|
-| `l_seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_totem_fuego` | totem | señal activado; activo false → true | — | — | — | — |
 | `l_totem_agua` | totem | — | señal activado; activo false → true | — | — | — |
 | `l_totem_rayo` | totem | — | — | — | — | — |
@@ -35,8 +35,8 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `l_emisor` | emisor | — | señal conduce_cambio | — | — | — |
 | `l_cofre` | cofre | — | — | — | — | — |
 | `l_surtidor` | surtidor | — | señal activado; señal agua_llega; usado false → true | — | — | — |
-| `l_cuenco` | cuenco | — (dice que reacciona y no cambia nada) | señal activado | — | — | — |
-| `l_puerta_goblin` | puerta_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_cuenco` | cuenco | — (dice que reacciona y no cambia nada) | señal activado; usado false → true | — | — | — |
+| `l_puerta_goblin` | puerta_goblin | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_torre_goblin` | torre_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_hierba` | hierba | — | — | — | — | — |
 | `l_suelo` | casilla_suelo | — | — | — | — | — |
@@ -95,11 +95,11 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `condensador` agua=6 capacidad=4 | condensador | señal cambio | — | — | — | — |
 | `liquidos` agua=1 aceite=1 salmuera=1 | liquidos | — | señal cambio | — | — | — |
 | `bancal_tocon` flag=mr.bancal_tocon.germino modelo=tocon | bancal | — | señal germino; germinado false → true | — | — | — |
-| `bancal_surco` flag=mr.bancal_surco.germino modelo=surco dir=n | bancal | — | señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 278007 | — | — | — |
+| `bancal_surco` flag=mr.bancal_surco.germino modelo=surco dir=n | bancal | — | señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 191145 | — | — | — |
 | `nube_veneno` vida=0 radio=1 | nube_veneno | ardiendo false → true; permanente true → false; señal disipada; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | señal envenenado_a; envenenadas 0 → 59 | — |
-| `respiradero` cada=4 vida=3 radio=1 | respiradero | señal prende; ardiendo false → true; señal se_apaga_llama; en_aviso false → true | señal apagado; activo true → false; señal encendido_otra_vez | — | en_aviso true → false | — |
+| `respiradero` cada=4 vida=3 radio=1 | respiradero | señal prende; ardiendo false → true; señal se_apaga_llama | señal apagado; activo true → false; señal encendido_otra_vez; en_aviso false → true | — | en_aviso true → false | — |
 | `mecanismo_pinchos` tipo=pinchos | mecanismo | — | — | — | — | — |
-| `mecanismo_prensa` tipo=prensa cada=3 dura=1 | mecanismo | — | — | — | golpeando false → true | — |
+| `mecanismo_prensa` tipo=prensa cada=3 dura=1 | mecanismo | — | — | — | — | — |
 | `mecanismo_pendulo` tipo=pendulo dir=e | mecanismo | — | — | — | golpeando false → true | — |
 | `mecanismo_roca` tipo=roca dir=n largo=3 cada=4 | mecanismo | — | — | — | — | — |
 | `colgante_contrapeso` tipo=contrapeso lado=n | colgante | is_lit false → true; señal tira; tirando false → true; suelto false → true | — | — | — | — |
@@ -133,7 +133,7 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `vagoneta` rieles=3,1..3,3 | vagoneta | — | — | — | — | — |
 | `aguja` a=o b=e tronco=s | aguja | — | — | — | señal cambia; en_b false → true; cambios 0 → 1; tramo_giros 0 → 1 | — |
 | `compuerta` abre_con=fuego vertical=no | compuerta | señal cambio; abierta false → true; agua false → true | — | — | — | — |
-| `molino` umbral=0.3 | molino | — | señal girando | — | — | — |
+| `molino` umbral=0.3 | molino | — | señal girando; enganches 1 → 3; sueltas 0 → 2 | — | — | — |
 | `nivel` objetivo=0.45 | nivel | — | — | — | — | — |
 | `tinaja` canal=2,3 | tinaja | — | señal activado; señal agua_llega; usado false → true | — | — | — |
 | `totem` | totem | — | — | — | — | — |
@@ -152,6 +152,7 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `contador` de=3,1 | contador | — | — | — | — | — |
 | `vena` largo=4 dir=e | vena | señal empezo; corriendo false → true; señal llena; llena_ya false → true | señal empezo; corriendo false → true; señal llena; llena_ya false → true | señal empezo; corriendo false → true; señal llena; llena_ya false → true | — | — |
 | `tintero` vena=tintero_v glifo=haz abierto=mr.tintero.escrito | tintero | — | — | — | pidiendo false → true; señal lleno; señal escrito; escrito_ya false → true; esta_lleno false → true | — |
+| `arbol_talable` modelo=pino talable=si | arbol | — | — | golpes 0 → 1 | — | — |
 
 ## Tipos de pieza que no se miden aquí
 
@@ -186,7 +187,7 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 La jugadora llega al sello y no hace nada. Lo que cambia aquí lo mueve el tiempo o su presencia, y está descontado de la tabla.
 
 - `respiradero`: senal:exhala, vars:exhalaciones.
-- `mecanismo_prensa`: senal:golpea, vars:_baja_sonada, vars:fase.
+- `mecanismo_prensa`: cond:golpeando, senal:golpea, vars:_baja_sonada, vars:fase.
 - `mecanismo_pendulo`: senal:golpea, vars:fase.
 - `mecanismo_roca`: cond:golpeando, senal:golpea, vars:_avance_roca, vars:fase.
 - `pared_hueca`: vars:_cerca, vars:avisos.
