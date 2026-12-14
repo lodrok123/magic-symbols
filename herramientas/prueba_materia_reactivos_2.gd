@@ -273,6 +273,11 @@ func _material() -> void:
 				var rm: String = obj.reaccion_material(m)
 				var intercepta := obj.spell_reacts(r)
 				_ok("previsión pura " + tipo + "/" + el, antes == _estado_r0(obj) and intercepta == (ra != ""))
+				# R2 (14/12), contrato «consultar no es aplicar»: diez consultas seguidas dan la misma respuesta y no mueven el estado de la pieza.
+				var estable := true
+				for i in range(10):
+					estable = estable and obj.reaccion_a(r) == ra and obj.reaccion_material(m) == rm and obj.spell_reacts(r) == intercepta
+				_ok("R2 consulta repetida " + tipo + "/" + el, estable and antes == _estado_r0(obj))
 				if intercepta:
 					obj.on_spell_hit(r)
 				_registrar(casos, "%s/%d/%s" % [tipo, int(ardiendo), el], ra, rm, intercepta, antes, _estado_r0(obj))
@@ -297,6 +302,10 @@ func _material() -> void:
 			var rm2: String = Materia.reaccion(Materia.de(r2), String(Reactivo3D.MATERIAL_POR_TIPO["barril"]), {"ardiendo": encendido})
 			var acepta := ba.spell_reacts(r2)
 			var previo := ba.encendido
+			var igual := true
+			for i in range(10):
+				igual = igual and ba.spell_reacts(r2) == acepta
+			_ok("R2 consulta repetida barril/%d/%s" % [int(encendido), el], igual and ba.encendido == previo)
 			if acepta:
 				ba.on_spell_hit(r2)
 			_registrar(casos, "barril/%d/%s" % [int(encendido), el], str(acepta), rm2, acepta, [previo], [ba.encendido])
