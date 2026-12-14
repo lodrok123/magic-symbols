@@ -57,6 +57,7 @@ signal consumido(celda: Vector2i)
 ## RF02 (14/12): ha acabado de arder SIN consumirse (no tiene el papel `se_consume`): sigue en su casilla, chamuscada.
 signal chamuscado(celda: Vector2i)
 var agotado: bool = false            ## RF02: ya ardió sin consumirse; no vuelve a prender
+var botin_helado: String = ""        ## RF05: lo que da ESTA pieza al recogerla helada ("seda:1,pluma:1"); "" = lo de `reactivos_mapa.tsv`
 var productos_dados: int = 0         ## RF02: veces que ha soltado la tabla del quemado (0 o 1; lo mira la prueba)
 ## tipo, elemento ("" si no aplica): tótem activado, fuente encendida/apagada, puente tendido, placa pisada.
 signal activado(tipo: String, elemento: String)
@@ -961,12 +962,19 @@ func recoger_helado() -> bool:
 	if not helada or cogida:
 		return false
 	var fila: Dictionary = Botin.fila_reactivo(tipo, "hielo")
-	var lista: Array = Botin.desde_texto(String(fila.get("botin", "")))
+	var lista: Array = Botin.desde_texto(botin_helado if botin_helado != "" else String(fila.get("botin", "")))
 	var lanz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
 	var metido: Array = []
 	for it in lista:
-		var entra: int = Estado.i().agregar(String((it as Dictionary)["que"]), int((it as Dictionary)["n"]))
-		if entra <= 0:
+		var pide: int = int((it as Dictionary)["n"])
+		var entra: int = Estado.i().agregar(String((it as Dictionary)["que"]), pide)
+		if entra < pide:
+			# RF05 (14/12): o entra TODO el lote o no entra nada. Antes, con dos productos y sitio para uno, el primero se quedaba en la bolsa y la pieza seguía
+			# sin coger: al reintentar se duplicaba. Se devuelve lo ya metido y la pieza espera entera.
+			if entra > 0:
+				Estado.i().quitar(String((it as Dictionary)["que"]), entra)
+			for m in metido:
+				Estado.i().quitar(String((m as Dictionary)["que"]), int((m as Dictionary)["n"]))
 			if lanz != null and lanz.has_method("avisar"):
 				lanz.call("avisar", "Mochila llena")
 			return false

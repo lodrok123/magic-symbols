@@ -176,6 +176,12 @@ static func desde_texto(t: String) -> Array:
 	var txt: String = t.strip_edges()
 	if txt == "" or txt == "-":
 		return []
+	if txt.contains(","):
+		# RF05 (14/12): varios productos en una celda, separados por comas ("seda:1,pluma:1"). Cada trozo se lee como una celda sola.
+		var varios: Array = []
+		for trozo in txt.split(",", false):
+			varios.append_array(desde_texto(trozo))
+		return varios
 	var kv: PackedStringArray = txt.split(":", true, 1)
 	if kv.size() != 2:
 		return []
