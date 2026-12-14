@@ -10,7 +10,7 @@
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
-#...r...#...h...#...e...#...Z...#...u...#...C...#...y...#...o...#...K...#...g...#
+#...r...#...h...#...e...#...Z...#...u...#...C...#...y...#...o...#...g...#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
@@ -18,7 +18,7 @@
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#..~~~..#.......#.......#.......#.......#.......#.......#.......#.......#
-#.......#..~~~..#.......#.......#.......#.......#.......#.......#.......#.......#
+#...K...#..~~~..#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
@@ -57,8 +57,8 @@
 #################################################################################
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
-#.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
-#.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
+#.......#.......#.......#.......#.......#~~~~~~~#.......#.......#.......#.......#
+#.......#.......#.......#.......#.......#~~~~~~~#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
@@ -89,18 +89,18 @@
 #################################################################################
 #.......#.......#...c...#...c...#.......#.......#.......#.......#.......#.......#
 #.......#.......#...c...#...c...#.......#.......#.......#.......#..ccc..#.......#
-#.......#.......#...c...#...c...#..ccc..#.......#.......#.......#..ccc..#~~~~~~~#
-#.......#.......#...c...#...c...#..ccc..#..cu...#...i...#...e...#..ccc..#~~~~~~~#
-#.......#.......#...c...#...c...#..ccc..#..c....#.......#.......#.......#.......#
+#.......#.......#...c...#...c...#.ucc...#...ccc.#.......#.......#.uccc..#~~~~~~~#
+#.......#.......#...c...#...c...#..cccc.#.ucccc.#...i...#...e...#..ccc..#~~~~~~~#
+#.......#.......#...c...#...c...#.......#...ccc.#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #.......#.......#.......#.......#.......#.......#.......#.......#.......#.......#
 #################################################################################
-#.......#.......#.......#.......#.......##......##......#...T...#...T...#.......#
-#.......#.......#.......#.......#.......##......##......#.......#.......#...T...#
-#~~~~~~~#~~~~~~~#~~~~~~~#~~~~~~~#~~~~~~~##......##......#.......#.......#.......#
-#~~~~~~~#~~~~~~~#~~~~~~~#~~~~~~~#~~~~~~~##......##......#.T...T.#.T...T.#.......#
-#.......#.......#.......#.......#.......##......##......#.......#.......#.......#
-#.......#.......#.......#.......#.......##......##......#.......#.......#.......#
+#.......#.......#.......#.......#....c..##......##......#...T...#...T...#.......#
+#.......#.......#.......#.......#....c..##......##......#.......#.......#...T...#
+#~~~~~~~#~~~~~~~#~~~~~~~#~~~~~~~#....c..##......##......#.......#.......#.......#
+#~~~~~~~#~~~~~~~#~~~~~~~#~~~~~~~#....c..##......##......#.T...T.#.T...T.#.......#
+#.......#.......#.......#.......#....c..##......##......#.......#.......#.......#
+#.......#.......#.......#.......#....c..##......##......#.......#.......#.......#
 #.......#.......#.......#.......#.......##......##......#.......#.......#.......#
 #################################################################################
 #.......#.......#################################################################
@@ -117,6 +117,7 @@
 ; MUESTRARIO DE REACTIVOS. Nivel de PRUEBA generado por herramientas/matriz_reactivos/generar_muestrario.py: NO editar a mano.
 ; Un sello de 7 x 7 por pieza reactiva; lo mide herramientas/escenario_matriz_reactivos.gd. Lo abre escenas/PruebaMuestrarioReactivos.tscn.
 ; pieza inicio entrada 2 114
+; pieza l_placa_r roca_empujable 4 21 tam=mediana
 ; pieza pulsador_magia pulsador 20 20 modo=magia
 ; pieza pulsador_agua pulsador 28 20 modo=agua
 ; pieza pulsador_presencia pulsador 36 20 modo=presencia
@@ -170,7 +171,9 @@
 ; pieza condensador condensador 20 60 agua=6 capacidad=4
 ; pieza liquidos liquidos 28 60 agua=1 aceite=1 salmuera=1
 ; pieza bancal_tocon bancal 36 60 flag=mr.bancal_tocon.germino modelo=tocon
-; pieza bancal_surco bancal 44 60 flag=mr.bancal_surco.germino modelo=surco dir=n
+; pieza bancal_surco bancal 44 61 flag=mr.bancal_surco.germino modelo=surco dir=n
+; pieza bancal_surco_p puente 44 60 celdas=44,60+44,59 estilo=zarcillos dir=n tendido_si=flag.mr.bancal_surco.germino
+; puzle bancal_surco_crece cuando=bancal_surco.germino hace=bancal_surco_p.tender
 ; pieza nube_veneno nube_veneno 52 60 vida=0 radio=1
 ; pieza respiradero respiradero 60 60 cada=4 vida=3 radio=1
 ; pieza mecanismo_pinchos mecanismo 68 60 tipo=pinchos
@@ -178,10 +181,23 @@
 ; pieza mecanismo_pendulo mecanismo 4 68 tipo=pendulo dir=e
 ; pieza mecanismo_roca mecanismo 12 69 tipo=roca dir=n largo=3 cada=4
 ; pieza colgante_contrapeso colgante 20 68 tipo=contrapeso lado=n
-; pieza colgante_cesta colgante 28 68 tipo=cesta lado=n
-; pieza colgante_cubo colgante 36 68 tipo=cubo lado=n
-; pieza colgante_balanza colgante 44 68 tipo=balanza en=45,68 lado=n
-; pieza colgante_balanza_r roca_empujable 45 69 tam=mediana
+; pieza colgante_cesta colgante 29 68 tipo=cesta pide=2 lado=n
+; pieza colgante_cesta_rj puerta 27 67 modelo=reja
+; puzle colgante_cesta_abre cuando=colgante_cesta.tira hace=colgante_cesta_rj.abrir
+; puzle colgante_cesta_cierra cuando=colgante_cesta.suelta hace=colgante_cesta_rj.cerrar
+; pieza colgante_cesta_r roca_empujable 29 69 tam=mediana
+; pieza colgante_cubo colgante 37 68 tipo=cubo pide=2 gotea=6 lado=n
+; pieza colgante_cubo_rj puerta 35 67 modelo=reja
+; puzle colgante_cubo_abre cuando=colgante_cubo.tira hace=colgante_cubo_rj.abrir
+; puzle colgante_cubo_cierra cuando=colgante_cubo.suelta hace=colgante_cubo_rj.cerrar
+; pieza colgante_cubo_pila pulsador 36 68 modo=agua
+; puzle colgante_cubo_llena cuando=colgante_cubo_pila.pulsado hace=colgante_cubo.llenar
+; pieza colgante_balanza colgante 44 68 tipo=balanza en=46,68 lado=n
+; pieza colgante_balanza_rj puerta 42 67 modelo=reja
+; puzle colgante_balanza_abre cuando=colgante_balanza.tira hace=colgante_balanza_rj.abrir
+; puzle colgante_balanza_cierra cuando=colgante_balanza.suelta hace=colgante_balanza_rj.cerrar
+; pieza colgante_balanza_r roca_empujable 44 69 tam=mediana
+; pieza colgante_balanza_r2 roca_empujable 46 68 tam=pequena
 ; pieza mamoa mamoa 52 68
 ; pieza atril atril 60 68 pagina=fuego+linea_x permite=fuego sala=58,66..62,70 hasta=mr.atril.limpio
 ; pieza jarron jarron 68 68
@@ -196,7 +212,7 @@
 ; pieza bloque_hielo bloque 60 76 material=hielo
 ; pieza roca_empujable roca_empujable 68 76
 ; pieza roca_magma roca_empujable 76 76 variante=magma
-; pieza guardian guardian 4 84 en=4,82
+; pieza guardian guardian 4 84 en=2,84+6,84
 ; pieza cristal cristal 12 84 cada=0
 ; pieza veta veta 20 84 celdas=20,84..21,84
 ; pieza receptor receptor 28 84 elemento=fuego
@@ -217,27 +233,46 @@
 ; pieza molino_m manantial 28 89 caudal=1.5 rampa=no
 ; pieza molino_c cuenca 28 90 celdas=28,90..28,92
 ; pieza molino_d cuenca 28 93 fijo=0.02
-; pieza nivel nivel 36 92 objetivo=0.5
-; pieza nivel_c cuenca 35 91 celdas=35,91..37,93 nivel=0.3 estable=si
-; pieza tinaja tinaja 44 92 canal=43,92+43,93
+; pieza nivel nivel 36 92 objetivo=0.45
+; pieza nivel_c cuenca 35 91 celdas=35,91..36,92 nivel=0.3
+; pieza nivel_t tinaja 34 91 canal=35,91
+; puzle nivel_vierte cuando=nivel_t.agua_llega hace=nivel_t.abrir_cauce(5,9)
+; pieza nivel_k compuerta 37 92 abre_con=fuego cierra_con=agua
+; pieza nivel_d cuenca 38 92 fijo=0.02
+; pieza tinaja tinaja 42 92 canal=43,92
+; pieza tinaja_c cuenca 44 91 celdas=44,91..46,93
+; puzle tinaja_vierte cuando=tinaja.agua_llega hace=tinaja.abrir_cauce(3,22)
 ; pieza totem totem 52 92
 ; pieza emisor emisor 60 92
-; pieza balsa balsa 67 90 ruta=68,90+69,90+69,91+69,92 calado=0.5 vel=1.5
+; pieza balsa balsa 67 90 ruta=68,90+69,90+69,91+69,92 cofre=balsa_cf calado=0.5 vel=1.5
 ; pieza balsa_c cuenca 67 90 celdas=67,90..69,92 nivel=0.35 estable=si
+; pieza balsa_t tinaja 66 91 canal=67,91
+; puzle balsa_vierte cuando=balsa_t.agua_llega hace=balsa_t.abrir_cauce(3,14)
+; pieza balsa_cf cofre 67 90 abre_si=balsa.atracada abierto=mr.balsa.cofre da=oro:5
 ; pieza puente_losas puente 76 92 celdas=76,92+76,91
+; pieza puente_losas_b pulsador 77 93 modo=magia
+; puzle puente_losas_sube cuando=puente_losas_b.pulsado hace=puente_losas.tender
 ; pieza puente_barro puente 4 100 celdas=4,100+4,99 estilo=barro
 ; pieza puente_arde puente 12 100 celdas=12,100+12,99 arde=si
 ; pieza puente_raices puente 20 100 celdas=20,100+20,99 estilo=raices tendido_si=flag.mr.puente_raices.germino
 ; pieza puente_raices_b bancal 20 101 flag=mr.puente_raices.germino modelo=tocon
+; puzle puente_raices_crece cuando=puente_raices_b.germino hace=puente_raices.tender
 ; pieza puente_zarcillos puente 28 100 celdas=28,100+28,99 estilo=zarcillos dir=n tendido_si=flag.mr.puente_zarcillos.germino
 ; pieza puente_zarcillos_b bancal 28 101 flag=mr.puente_zarcillos.germino modelo=surco dir=n
-; pieza cuerda cuerda 35 101 sostiene=cuerda_p
-; pieza cuerda_p puente 36 100 celdas=36,100+36,99
+; puzle puente_zarcillos_crece cuando=puente_zarcillos_b.germino hace=puente_zarcillos.tender
+; pieza cuerda cuerda 36 99 sostiene=cuerda_k
+; pieza cuerda_m manantial 37 97 caudal=1.5 rampa=no
+; pieza cuerda_c cuenca 37 98 celdas=37,98..37,101
+; pieza cuerda_k compuerta 37 99 abierta=si
+; pieza cuerda_mol molino 37 100 umbral=0.3
+; pieza cuerda_d cuenca 37 102 fijo=0.02
 ; pieza trampa_dragon trampa_dragon 41 100 mira=e ciclo=90,1 alcance=4
 ; pieza trampa_flechas trampa_flechas 49 100 mira=e cada=1 alcance=4 elemento=ninguno
 ; pieza mural mural 60 99 de=62,100+60,97+58,100 flag=mr.mural.limpio
 ; pieza secuencia secuencia 68 101 de=70,100+68,97+66,100 flag=mr.secuencia.hecha
 ; pieza contador contador 76 100 de=76,98
-; pieza vena vena 2 108 largo=4 dir=e
+; pieza vena vena 3 108 largo=4 dir=e
+; pieza vena_b pulsador 2 108 modo=magia
+; puzle vena_corre cuando=vena_b.pulsado hace=vena.llenar
 ; pieza tintero tintero 14 108 vena=tintero_v glifo=haz abierto=mr.tintero.escrito
 ; pieza tintero_v vena 10 108 largo=4 dir=e

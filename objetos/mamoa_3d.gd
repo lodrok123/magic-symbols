@@ -100,6 +100,8 @@ func _ready() -> void:
 	_brocal = _cargar(BROCAL, ANCHO_BROCAL)
 	if _brocal != null:
 		_alto_brocal = _alto_de(_brocal)
+		_entonar(_brocal, TONO_PIEDRA)
+		_construir_fondo()
 	_losa = _cargar(LOSA, ANCHO_LOSA)
 	if _losa != null:
 		_losa.position.y += _alto_brocal                 # la losa descansa sobre el brocal
@@ -178,6 +180,46 @@ func _algo_encima() -> bool:
 				and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 			return true
 	return false
+
+
+## 13/12 (Pablo, revisión de reactivos: «Revisar el asset y ver si puede ponerle un suelo para taparlo»). Dos cosas:
+##  · el brocal venía en colores pastel (piedras lilas, verde y naranja lavados) que no casan con la piedra del juego: se ENTONA multiplicando su color
+##    (lila → gris piedra, verde → musgo, naranja → tierra), sin tocar el modelo;
+##  · por el agujero se veía la hierba de la casilla: lleva un FONDO, un disco de tierra oscura que se va a negro hacia el centro (un pozo hondo). Es más
+##    ancho que el agujero: lo recortan las propias piedras. El agua, el núcleo del rebrote y la losa siguen quedando por encima.
+const TONO_PIEDRA: Color = Color(0.80, 0.73, 0.62)
+const RADIO_FONDO: float = 0.40                ## fracción de ANCHO_BROCAL (el agua usa 0,42 más arriba)
+const SOMBRA_FONDO: String = "shader_type spatial;\nrender_mode unshaded, shadows_disabled;\nuniform vec4 tierra : source_color = vec4(0.10, 0.07, 0.05, 1.0);\nuniform vec4 hondo : source_color = vec4(0.02, 0.015, 0.02, 1.0);\nvoid fragment() {\n\tfloat d = length(UV - vec2(0.5)) * 2.0;\n\tif (d > 1.0) {\n\t\tdiscard;\n\t}\n\tALBEDO = mix(hondo.rgb, tierra.rgb, smoothstep(0.35, 1.0, d));\n}\n"
+
+
+func _entonar(raiz: Node3D, tono: Color) -> void:
+	for m in raiz.find_children("*", "MeshInstance3D", true, false):
+		var mi: MeshInstance3D = m as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in range(mi.mesh.get_surface_count()):
+			var mat: BaseMaterial3D = mi.get_active_material(i) as BaseMaterial3D
+			if mat == null:
+				continue
+			var copia: BaseMaterial3D = mat.duplicate() as BaseMaterial3D
+			copia.albedo_color = Color(mat.albedo_color.r * tono.r, mat.albedo_color.g * tono.g, mat.albedo_color.b * tono.b, mat.albedo_color.a)
+			mi.set_surface_override_material(i, copia)
+
+
+func _construir_fondo() -> void:
+	var fondo := MeshInstance3D.new()
+	fondo.name = "FondoPozo"
+	var plano := PlaneMesh.new()
+	plano.size = Vector2.ONE * ANCHO_BROCAL * RADIO_FONDO * 2.0
+	var sh := Shader.new()
+	sh.code = SOMBRA_FONDO
+	var mat := ShaderMaterial.new()
+	mat.shader = sh
+	plano.material = mat
+	fondo.mesh = plano
+	fondo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	fondo.position = Vector3(0.0, 0.05, 0.0)
+	add_child(fondo)
 
 
 func _construir_agua() -> void:

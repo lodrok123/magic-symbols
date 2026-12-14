@@ -54,7 +54,33 @@ func _material_plano(c: Color) -> StandardMaterial3D:
 	return m
 
 
+## 13/12 (Pablo, revisión de reactivos: «Revisar asset de flecha»): la flecha era un palo de cajas con un prisma. Ahora es la FLECHA DE VERDAD, la del arquero
+## goblin (`arte/equipo/flecha.glb`: asta de madera, punta de piedra y plumas; punta hacia +Y), tumbada para que la punta salga por −Z (hacia donde vuela) y
+## escalada a LARGO_MODELO_U para que se vea desde la cámara (el goblin la lleva a 0,6). Solo dibujo: velocidad y radios de acierto, los de siempre. Con su estela.
+const LARGO_MODELO_U: float = 1.3
+
+
+func _poner_modelo() -> bool:
+	var pieza: Node3D = Equipo3D.pieza("flecha")
+	if pieza == null:
+		return false
+	var largo: float = 0.0
+	for m in pieza.find_children("*", "MeshInstance3D", true, false) + ([pieza] if pieza is MeshInstance3D else []):
+		var mi: MeshInstance3D = m as MeshInstance3D
+		if mi.mesh != null:
+			largo = maxf(largo, mi.mesh.get_aabb().size.y)
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var k: float = LARGO_MODELO_U / largo if largo > 0.001 else 1.0
+	pieza.transform = Transform3D(Basis.from_euler(Vector3(-PI * 0.5, 0.0, 0.0)).scaled(Vector3.ONE * k), Vector3.ZERO)
+	pieza.name = "modelo_flecha"
+	add_child(pieza)
+	add_child(EstelaFlecha3D.crear(LARGO_MODELO_U * 0.5))
+	return true
+
+
 func _ready() -> void:
+	if _poner_modelo():
+		return
 	var mi := MeshInstance3D.new()
 	var caja := BoxMesh.new()
 	caja.size = Vector3(ASTA_U, ASTA_U, LARGO_U)

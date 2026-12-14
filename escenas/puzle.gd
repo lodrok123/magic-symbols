@@ -657,7 +657,7 @@ const CLAVES: Dictionary = {
 	"brote_chispa": {"coge_si": "expr", "rebrota": "f"}, "cristal_escarcha": {"coge_si": "expr", "rebrota": "f"},
 	"rebusca": {"coge_si": "expr", "rebrota": "f", "bioma": "s:bosque|ruinas|cueva|pantano"},      # 10/12: montón de rebusca; `bioma=` elige el loot de suelo
 	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
-	"colmena": {"arbol": "s:si|no"},
+	"colmena": {"arbol": "s:si|no", "solido": "b"},
 	"baba": {"seca":"b"},
 	"condensador": {"agua":"f","capacidad":"f"},
 	"liquidos": {"agua":"f","aceite":"f","salmuera":"f"},
@@ -781,8 +781,26 @@ class Pieza extends RefCounted:
 ## verde lima con un pop de escala, se desenrolla girando (cada espira con su giro y su escala) y suelta esporas. La flag y `germinado` se ponen AL INSTANTE (sobreviven a recargar); la SEÑAL `germino`, en cambio,
 ## se emite cuando el nudo EMPIEZA a abrirse (T_AGUA + T_HILO ≈ 0,9 s después): así la regla `cuando=<bancal>.germino hace=<puente>.tender` arranca el puente justo cuando el nudo está despierto, sin
 ## que el puente tenga que esperar nada. (Con `modelo=tocon` o sin modelo, `germino` sigue saliendo al instante.) Ya germinado al cargar: agua en el hueco, hilo y nudo abierto, sin animación.
+## 13/12 (Pablo, revisión de reactivos, bancal de tocón: «deberían ser animables con agua y quemables con fuego en función del estado»): el blanco de hechizos del
+## tocón. Solo recibe: AGUA sobre el tocón seco lo hace germinar; FUEGO sobre el tocón vivo lo quema y vuelve a raíces secas. No bloquea la casilla.
+class BlancoBancal extends Area3D:
+	var bancal: Node = null
+	func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
+		if rune_data != null and bancal != null and is_instance_valid(bancal):
+			bancal.call("al_hechizo", Materia.via(Materia.de(hechizo if hechizo != null else rune_data)))
+	func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
+		if rune_data == null or bancal == null or not is_instance_valid(bancal):
+			return false
+		return bool(bancal.call("reacciona_a_via", Materia.via(Materia.de(hechizo if hechizo != null else rune_data))))
+	func carried_element() -> RuneData:
+		return null
+	func nivel_altura() -> int:
+		return 1
+
+
 class BancalPuzle extends Node3D:
 	signal germino
+	signal quemado                             ## 13/12: el fuego quemó el tocón vivo (vuelve a estar pendiente)
 
 	const ESCENA_TOCON_SECO: String = "res://arte/piezas/tronco_seco.tscn"
 	const ESCENA_TOCON_VIVO: String = "res://arte/piezas/tronco_musgoso.tscn"
@@ -1007,6 +1025,7 @@ void fragment() {
 		germinado = Flags.i().tiene(flag)
 		if con_tocon:
 			_montar_tocon()
+			_montar_blanco()
 		elif con_surco:
 			ARTE_ENTORNO.sin_brote[celda] = true
 			_montar_surco()
@@ -1015,6 +1034,133 @@ void fragment() {
 		else:
 			Terreno3D.estados.germino.connect(_al_germinar)
 			Terreno3D.estados.cambio.connect(_al_cambiar)
+		set_process(not germinado)
+
+	## 13/12 (Pablo, revisión de reactivos: bancal «esto debería formar un puente», puente de zarcillos «no funciona»): el bancal solo germinaba con el ESTADO «mojada» de su
+	## casilla (lo que deja una línea de agua), pero el agua que la jugadora le echa de cerca (el toque básico: agua sola) y la de una tinaja o un charco es agua DE VERDAD en la
+	## simulación, que no pone ese estado: se le regaba y no pasaba nada. Ahora también lo riega el agua de verdad en su casilla, con el mismo criterio que el mural (MuralPuzle3D).
+	const AGUA_MIN: float = 0.02               ## u de agua en la casilla (simulación) que cuentan como regada
+	const CADA_MIRA: float = 0.2
+	var _t_mira: float = 0.0
+
+	func _process(delta: float) -> void:
+		if germinado:
+			set_process(false)
+			return
+		if ardiendo:
+			return
+		_t_mira -= delta
+		if _t_mira > 0.0:
+			return
+		_t_mira = CADA_MIRA
+		if Terreno3D.agua_sim != null and Terreno3D.agua_sim.profundidad_casilla(celda) >= AGUA_MIN:
+			Terreno3D.estados.poner_material(celda, "hierba")
+			_cerrar()
+
+	# ------------------------------------------------------------------ 13/12: agua y fuego AL TOCÓN ------------------------------------------------------------------
+	const T_QUEMA_TOCON: float = 1.8           ## s que arde el tocón vivo antes de volver a raíces secas
+	var quemas: int = 0                        ## veces que el fuego lo ha quemado (las pruebas)
+	var ardiendo: bool = false
+	var _material_seco: String = "tierra"      ## el material de la casilla antes de germinar (al quemarse vuelve a él)
+	var _blanco: Area3D = null
+	var _combustion: Node3D = null
+	var _rescoldo: Node3D = null               ## las últimas llamas, que se apagan solas (el agua las quita ya)
+
+	func _montar_blanco() -> void:
+		var m0: String = Terreno3D.estados.material_de(celda) if Terreno3D.estados != null else "tierra"
+		_material_seco = m0 if m0 in ["tierra", "arena"] else "tierra"
+		_blanco = BlancoBancal.new()
+		_blanco.name = "blanco"
+		_blanco.set("bancal", self)
+		_blanco.monitoring = false
+		_blanco.monitorable = true
+		_blanco.collision_mask = 0
+		_blanco.collision_layer = Lanzador3D.CAPA_REACTIVO
+		var forma := CollisionShape3D.new()
+		var caja := BoxShape3D.new()
+		caja.size = Vector3(1.3, 1.2, 1.0)
+		forma.shape = caja
+		forma.position = Vector3(0.0, 0.6, 0.0)
+		_blanco.add_child(forma)
+		add_child(_blanco)
+
+	func reacciona_a_via(via: String) -> bool:
+		if ardiendo:
+			return false
+		return (via == "agua" and not germinado) or (via == "fuego" and germinado)
+
+	func al_hechizo(via: String) -> void:
+		if not reacciona_a_via(via):
+			return
+		if via == "agua":
+			Terreno3D.estados.poner_material(celda, "hierba")
+			if is_inside_tree() and get_parent() is Node3D:
+				VfxPuzle3D.salpicadura(get_parent() as Node3D, global_position + Vector3(0.0, 0.5, 0.0), 1.0)
+			if is_instance_valid(_rescoldo):
+				_rescoldo.queue_free()
+			_cerrar()
+		else:
+			quemar()
+
+	## FUEGO sobre el tocón vivo: arde T_QUEMA_TOCON s (el fuego de los reactivos) y vuelve a raíces secas: la casilla recupera su tierra, la flag se quita y
+	## el bancal vuelve a esperar agua. Devuelve false si no estaba germinado.
+	func quemar() -> bool:
+		if not germinado or ardiendo or not con_tocon:
+			return false
+		ardiendo = true
+		quemas += 1
+		if _vivo != null and is_inside_tree():
+			if is_instance_valid(_combustion):
+				_combustion.queue_free()
+			_combustion = preload("res://presentacion/combustion_objeto_3d.gd").new()
+			add_child(_combustion)
+			_combustion.set("copiar_materiales", true)
+			_combustion.set("cantidad_focos", 5)
+			_combustion.set("escala_llamas", 0.7)
+			_combustion.call("montar", _vivo, false)
+			_combustion.call("prender", Lanzador3D.ultimo_impacto if Lanzador3D.ultimo_impacto.is_finite() else _combustion.call("punto_frontal"))
+			Mundo3D.avisar_reaccion(Mundo3D.R_PRENDIDO, global_position, self)
+			var tw: Tween = create_tween()
+			tw.tween_method(func(f: float) -> void:
+				if is_instance_valid(_combustion): _combustion.call("actualizar", f), 0.0, 1.0, T_QUEMA_TOCON)
+			tw.tween_callback(_acabar_de_quemar)
+		else:
+			_acabar_de_quemar()
+		return true
+
+	func _acabar_de_quemar() -> void:
+		if is_instance_valid(_combustion):
+			_combustion.call("consumir")
+			var c: Node3D = _combustion
+			_rescoldo = c
+			if is_inside_tree():
+				get_tree().create_timer(0.9).timeout.connect(func() -> void:
+					if is_instance_valid(c): c.queue_free())
+			else:
+				c.queue_free()
+			_combustion = null
+		if _vivo != null:
+			_vivo.queue_free()             # sus materiales quedaron carbonizados: la próxima vez se carga uno nuevo
+			_vivo = null
+		if _seco == null:
+			_seco = _cargar_tocon(ESCENA_TOCON_SECO)
+		if _seco != null:
+			_seco.visible = true
+			if is_inside_tree():
+				_seco.scale = Vector3.ONE * 0.85
+				create_tween().tween_property(_seco, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		germinado = false
+		ardiendo = false
+		Flags.i().quitar(flag)
+		var e: EstadosSuelo3D = Terreno3D.estados
+		e.poner_material(celda, _material_seco)
+		if not e.germino.is_connected(_al_germinar):
+			e.germino.connect(_al_germinar)
+		if not e.cambio.is_connected(_al_cambiar):
+			e.cambio.connect(_al_cambiar)
+		_t_mira = 1.0                      # un respiro antes de volver a mirar el agua de la casilla
+		set_process(true)
+		quemado.emit()
 
 	## El tocón: la pieza se coloca en el centro de la casilla (el bancal es un Node3D en el origen del contenedor) y se carga el modelo que toque; al cargar ya germinado
 	## solo se crea el musgoso. Se le QUITA el `cuerpo` (StaticBody3D de la escena provisional, capa de bloqueo): una casilla bloqueada no recibe hechizos de suelo y el bancal nunca germinaría.
@@ -1698,6 +1844,8 @@ class PuertaPuzle extends Node3D:
 		if modelo == "reja":
 			_poner_reja()
 			return
+		if PiezaPuzle3D.usar_modelos and _poner_madera(mundo):
+			return
 		var losa := MeshInstance3D.new()
 		_losa = losa
 		var b := BoxMesh.new()
@@ -1712,17 +1860,60 @@ class PuertaPuzle extends Node3D:
 
 	## Marco (dos jambas: el modelo es media, la otra va en espejo) y hoja, que se hunde al abrir como la losa. Devuelve false si no hay modelos.
 	func _poner_modelo(mundo: Node) -> bool:
-		var jamba_a: Node3D = _cargar_pieza("puerta_llave_marco", mundo)
-		var jamba_b: Node3D = _cargar_pieza("puerta_llave_marco", mundo)
+		# 13/12 (Pablo, revisión de reactivos: «hay dos puertas y una de ellas es negra»): `puerta_llave_marco` es el ARCO ENTERO, no media jamba. Se ponían dos,
+		# uno a cada lado, y el segundo en espejo (escala X negativa: las caras quedaban del revés y salía negro). Ahora UN arco centrado, con la hoja en su hueco.
+		var marco: Node3D = _cargar_pieza("puerta_llave_marco", mundo)
 		var hoja: Node3D = _cargar_pieza("puerta_llave_hoja", mundo)
-		if jamba_a == null or jamba_b == null or hoja == null:
+		if marco == null or hoja == null:
 			return false
-		var media: float = Terreno3D.casilla * 0.5
-		jamba_a.position.x = -media * ANCHO_MARCO
-		jamba_b.position.x = media * ANCHO_MARCO
-		jamba_b.scale.x = -1.0
-		add_child(jamba_a)
-		add_child(jamba_b)
+		marco.name = "marco"
+		add_child(marco)
+		_losa = hoja
+		_y0 = 0.0
+		add_child(hoja)
+		return true
+
+	## 13/12 (Pablo: «falta un asset, hay varias puertas disponibles»): la puerta SIN `modelo` deja de ser una losa marrón. Es el mismo arco de piedra de la puerta con
+	## llave y, de hoja, la puerta de tablas con aldabón de la Torre Verde (`puerta_torre_sumicio.glb`), a escala uniforme hasta el alto del hueco. La hoja se hunde al abrir
+	## como la losa. false si falta algún modelo (queda la losa de siempre).
+	const PUERTA_MADERA: String = "res://arte/meshy/piezas/puerta_torre_sumicio.glb"
+	const ALTO_HOJA_MADERA: float = 1.85      ## u: alto de la hoja (el hueco del arco)
+	func _poner_madera(mundo: Node) -> bool:
+		if not ResourceLoader.exists(PUERTA_MADERA):
+			return false
+		var marco: Node3D = _cargar_pieza("puerta_llave_marco", mundo)
+		var escena: PackedScene = load(PUERTA_MADERA) as PackedScene
+		var modelo: Node3D = escena.instantiate() as Node3D if escena != null else null
+		if marco == null or modelo == null:
+			if marco != null:
+				marco.free()
+			if modelo != null:
+				modelo.free()
+			return false
+		var caja := AABB()
+		var hay: bool = false
+		for m in modelo.find_children("*", "MeshInstance3D", true, false):
+			var mi: MeshInstance3D = m as MeshInstance3D
+			var t: Transform3D = mi.transform
+			var p: Node = mi.get_parent()
+			while p != null and p != modelo:
+				t = (p as Node3D).transform * t
+				p = p.get_parent()
+			var b: AABB = t * mi.get_aabb()
+			caja = b if not hay else caja.merge(b)
+			hay = true
+		if not hay or caja.size.y < 0.001:
+			marco.free()
+			modelo.free()
+			return false
+		var k: float = ALTO_HOJA_MADERA / caja.size.y
+		var hoja := Node3D.new()
+		hoja.name = "hoja"
+		modelo.scale = Vector3.ONE * k
+		modelo.position = Vector3(-caja.get_center().x, -caja.position.y, -caja.get_center().z) * k
+		hoja.add_child(modelo)
+		marco.name = "marco"
+		add_child(marco)
 		_losa = hoja
 		_y0 = 0.0
 		add_child(hoja)
@@ -4303,6 +4494,8 @@ func _crear(pz: Pieza) -> void:
 			cm.preparar(pz.celda, nivel)
 			cont.add_child(cm)
 			pz.nodo = cm
+			if bool(pz.p.get("solido", false)) and not cm.con_arbol:
+				_cuerpo_jugadora(cm)      # 14/12: la colmena suelta en su banco (el cortín): la jugadora choca con el banco, que se queda aunque el panal caiga o arda
 		"nube_veneno":
 			# F4: una nube de veneno (vida en s, 0 = permanente; radio en casillas). Cuelga del contenedor de piezas y se registra sola en EstadoZona3D.
 			var nb: NubeVeneno3D = NubeVeneno3D.crear(cont, Terreno3D.centro_de(pz.celda, Terreno3D.y_pies(pz.celda)), float(pz.p.get("vida", 6.0)), float(pz.p.get("radio", 1.0)))

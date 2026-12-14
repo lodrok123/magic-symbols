@@ -123,6 +123,7 @@ nenufar	recoger	nenufar	E	-	1	1	1	pantano	modelo shd_waterlily_patch_01 (Stylesc
 espadana	recoger	espadana	E	-	1	1	1	pantano	modelo shd_bulrush_02 (Stylescape HD)
 resina	recoger	tronco_resina	E	-	1	1	1	bosque	7/12: tronco con resina (arte/piezas/tronco_resina); deja tronco_sin_resina hasta que rebrota
 corteza	recoger	ramas	E	-	1	1	1	bosque	7/12: ramas del suelo (arte/piezas/ramas_suelo)
+carbon	reaccion	ramas	fuego	-	1	1	1	bosque	13/12 (Pablo, revisión de reactivos): el montón de ramas arde y queda carbón recogible
 esporas	recoger	bejin	E	-	1	1	1	todas	7/12: bejín, la seta que suelta esporas (arte/piezas/setas_amarillas)
 brote_chispa	recoger	brote_chispa	E	-	1	1	1	cueva	7/12: Lost Cave lost_glowingplant_a (fuera de git); también en el pantano
 cristal_escarcha	recoger	cristal_escarcha	E	-	1	1	1	cueva	7/12: Lost Cave lost_singlecrystal_blue_a (fuera de git)

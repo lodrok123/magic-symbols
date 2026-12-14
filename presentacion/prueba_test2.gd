@@ -1053,6 +1053,10 @@ const ESCALA_VFX_NUEVO: float = 0.6
 ## Objetos que reaccionan a los hechizos (Reactivo3D, tarea 4.7: seto, tronco, telaraña, tótems, fogatas, antorchas, puente
 ## y placa). El prerender del Test 2D los apaga: allí son decorado.
 @export var objetos_reactivos: bool = true
+## 13/12 (Pablo, revisión de reactivos: «no veo el asset» del cofre de letra): la letra `Z` del mapa NO la monta la maqueta (en Bosque 01 el cofre lo hace aparecer
+## el script del nivel; en los laboratorios de puzles `Z` es otra cosa). Con esto a true, cada `Z` se ve como el cofre normal cerrado (arte/piezas/cofre.tscn) y
+## bloquea su casilla. Solo visual: el cofre que se abre y da botín es la pieza `; pieza <id> cofre` del motor de puzles.
+@export var cofres_de_letra: bool = false
 ## Qué nivel monta esta escena: "test2" (el laboratorio de elementos, 40×40) o "jugabilidad" (el Test de jugabilidad
 ## de siempre, 23×23, con sus cuatro tareas: ver jugabilidad_3d.gd). Lo elige PruebaJugabilidad3D.tscn.
 @export var nivel: String = "test2"
@@ -5698,11 +5702,32 @@ func _colocar_letras() -> void:
 						_reglas.registrar_losa(l, c)
 				"D":
 					_poner("dummy", c, ALTO, true, false, 0.0)
+				"Z":
+					if cofres_de_letra and ResourceLoader.exists("res://arte/piezas/cofre.tscn"):      # 13/12: ver `cofres_de_letra`
+						var cofre_z: Node3D = (load("res://arte/piezas/cofre.tscn") as PackedScene).instantiate() as Node3D
+						cofre_z.name = "cofre_letra_%d_%d" % [c.x, c.y]
+						cofre_z.position = _centro_celda(c, ALTO)
+						_props.add_child(cofre_z)
+						_sin_hierba[c] = true
+						_bloqueadas[c] = true
 				"s", "f":
 					_planta_recogible("seta" if l == "s" else "flor", "seta_reactiva" if l == "s" else "flor_reactiva", c)
 					_esporas(_centro_celda(c, ALTO + 0.5))
 				"q":
-					_poner("raiz_reactiva", c, ALTO, true)
+					# 13/12 (Pablo: «mejoraría el asset… identidad tipo raíz de Giamonios (con savia carmesí)»): la raíz retorcida grande (`raiz_mundo`) en vez de la
+					# pequeña con cristales azules, de cara a la cámara, y vestida con las vetas y las gotas de savia (presentacion/raiz_giamonios.gd).
+					# Va como nodo propio (no por lotes: el lote no admite el overlay ni las gotas). Montando desde un .tscn de nivel, o sin la pieza, la raíz de siempre.
+					var raiz_q: Node3D = null if (_modo_escena or _modo_nivel) else _pieza("raiz_mundo", false)
+					if raiz_q != null:
+						raiz_q.name = "raiz_giamonios_%d_%d" % [c.x, c.y]
+						raiz_q.position = _centro_celda(c, ALTO - HUNDIR)
+						raiz_q.scale *= 1.45
+						_props.add_child(raiz_q)
+						_bloqueadas[c] = true
+						_sin_hierba[c] = true
+						preload("res://presentacion/raiz_giamonios.gd").vestir(raiz_q, 1.3)
+					else:
+						_poner("raiz_reactiva", c, ALTO, true)
 					_esporas(_centro_celda(c, ALTO + 0.5))
 				"A", "W":
 					var quien: Array = PJ_GOBLIN

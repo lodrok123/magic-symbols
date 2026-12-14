@@ -83,7 +83,9 @@ func correr() -> void:
 	var nexo := NexoRayo3D.new()
 	escena.add_child(nexo)
 	nexo.mojar()
-	comprobar(nexo._agua.position.y>NexoRayo3D.ALTO and nexo._agua.material_override==nexo._mat_agua,"El agua del nexo se ve sobre la piedra y mantiene su material dinámico")
+	# 13/12: con el modelo (pila de piedra con bornes) el agua va DENTRO del cuenco, con el agua aprobada; sin modelos, sobre la tapa de la primitiva como antes.
+	var agua_ok: bool = (nexo._agua.visible and nexo._agua.position.y>0.2 and nexo._agua.material_override==nexo._mat_liquido) if nexo._pieza!=null else (nexo._agua.position.y>NexoRayo3D.ALTO and nexo._agua.material_override==nexo._mat_agua)
+	comprobar(agua_ok,"El agua del nexo se ve sobre la piedra y mantiene su material dinámico")
 	nexo.secar()
 	comprobar(nexo._feedback.valores.energia==0.0,"Un nexo seco no conserva descargas visuales")
 	var cuenco := Reactivo3D.new()
@@ -101,7 +103,9 @@ func correr() -> void:
 	var y: float = pulsador._cuerpo.position.y
 	pulsador.pulsar()
 	await create_timer(0.12).timeout
-	comprobar(pulsador.activo and pulsador._cuerpo.position.y<y and pulsador.collision_layer==capa,"Hundimiento animado sin cambiar la colisión lógica")
+	# 13/12: el pulsador de magia es ahora el pórtico con campana: no se hunde, la campana se balancea (rotation.x). El botón de respaldo sí se hunde.
+	var se_mueve: bool = absf(pulsador._campana.rotation.x)>0.001 if pulsador._campana!=null else pulsador._cuerpo.position.y<y
+	comprobar(pulsador.activo and se_mueve and pulsador.collision_layer==capa,"Hundimiento animado sin cambiar la colisión lógica")
 	pulsador._rearmar()
 	await create_timer(0.18).timeout
 	comprobar(absf(pulsador._cuerpo.position.y-y)<0.001,"El botón retorna exactamente a su reposo")

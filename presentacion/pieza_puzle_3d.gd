@@ -98,6 +98,7 @@ var _borne_x: float = 0.62                         ## pila: separación de los b
 var _mecha_x: float = 0.1                          ## barril: dónde sale la mecha (con modelo, en el agujero del centro)
 var _hielo_color: Color = C_HIELO                  ## el color que se le pone al hielo entero (con modelo, blanco: manda la textura)
 var _runa_apagada: Color = Color(0.25, 0.23, 0.22, 0.85)   ## la runa de la placa sin pulsar (con modelo, invisible: ya viene tallada en la tapa)
+var runa_luce: bool = true                         ## placa: al hundirse enciende la runa amarilla (Pulsador3D lo apaga en las placas de presencia, 13/12)
 var _n: Dictionary = {}                            ## nodos nombrados de la pieza
 var _m: Dictionary = {}                            ## materiales propios (se animan al cambiar de estado)
 var _tween: Tween = null
@@ -484,10 +485,13 @@ func _c_placa_modelo() -> void:
 func _e_placa(id: String, animar: bool, antes: String) -> void:
 	var hundida: bool = id == "hundida"
 	var ya: float = float((_n["tapa"] as Node).get_meta("y_arriba", 0.08))      # primitiva: 0,08 · modelo: 0
-	_t_(_n["tapa"], "position:y", ya - 0.04 if hundida else ya, 0.12)
+	# 13/12 (Pablo, revisión de reactivos, placa de presencia: «No es necesaria la runa pintada en amarillo. Quítalo cuando se pisa»): con `runa_luce` = false
+	# la runa de luz no se enciende; la losa se hunde un poco más (5 cm en vez de 4; con 7 desaparecía bajo el marco) para que el hundirse se vea solo.
+	_t_(_n["tapa"], "position:y", ya - (0.04 if runa_luce else 0.05) if hundida else ya, 0.12)
 	var m: StandardMaterial3D = _m["runa"]
-	m.albedo_color = Color(1.0, 0.85, 0.4, 1.0) if hundida else _runa_apagada
-	_brillo(m, Color(1.0, 0.85, 0.4), 2.0 if hundida else 0.0)
+	var luce: bool = hundida and runa_luce
+	m.albedo_color = Color(1.0, 0.85, 0.4, 1.0) if luce else _runa_apagada
+	_brillo(m, Color(1.0, 0.85, 0.4), 2.0 if luce else 0.0)
 	if hundida and antes != id:
 		_suena("placa_hunde", animar)
 

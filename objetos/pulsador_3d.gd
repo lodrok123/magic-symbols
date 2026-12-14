@@ -117,6 +117,10 @@ func _dibujar() -> void:
 		_cuerpo = (load(PLACA_CUEVA) as PackedScene).instantiate() as Node3D
 		add_child(_cuerpo)
 		return
+	# 13/12 (Pablo, revisión de reactivos, pulsador de magia: «Mejorar el asset, no es intuitivo»): el botón rojo sobre su pedestal se leía como «písame». En TODOS
+	# los biomas pasa a ser el PÓRTICO CON CAMPANA de las ruinas (lo que cuelga y se golpea desde lejos: «dispárame»). Sin el GLB, el botón.
+	if modo == "magia" and PiezaPuzle3D.usar_modelos and _dibujar_campana():
+		return
 	if USAR_PIEZA and PiezaPuzle3D.usar_modelos and _dibujar_pieza():
 		return
 	_mat = StandardMaterial3D.new()
@@ -171,6 +175,7 @@ func _dibujar_pieza() -> bool:
 	if p == null:
 		return false
 	p.sonido = false
+	p.runa_luce = modo != "presencia"        # 13/12 (Pablo: «No es necesaria la runa pintada en amarillo. Quítalo cuando se pisa»): la placa solo se hunde
 	add_child(p)
 	_pieza = p
 	_cuerpo = p.find_child("tapa" if modo == "presencia" else "boton", true, false) as Node3D
@@ -208,6 +213,20 @@ func _tanir(fuerza: float) -> void:
 		tw.tween_property(_campana, "rotation:x", a, 0.16).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		a = -a * 0.55
 	tw.tween_property(_campana, "rotation:x", 0.0, 0.2).set_trans(Tween.TRANS_SINE)
+
+
+## El pórtico con campana del pulsador de MAGIA (3/12 en las ruinas; 13/12 en todos los biomas). false si falta el GLB.
+func _dibujar_campana() -> bool:
+	var portico: Node3D = activador("campana_portico")
+	if portico == null:
+		return false
+	add_child(portico)
+	encajar(portico, ANCHO_CAMPANA)
+	_campana = portico.find_child("campana", true, false) as Node3D
+	_cuerpo = _campana
+	_mat = StandardMaterial3D.new()      # (sin dibujar: `_rechazar` lo pide)
+	_sin_rotulo = true
+	return true
 
 
 ## Las piezas de las ruinas (ver `modelo_por_defecto`). false si falta alguna: se dibuja como siempre.
@@ -251,14 +270,7 @@ func _dibujar_ruinas() -> bool:
 			_cuerpo = lamina
 			return true
 		"magia":
-			var portico: Node3D = activador("campana_portico")
-			if portico != null:
-				add_child(portico)
-				encajar(portico, ANCHO_CAMPANA)
-				_campana = portico.find_child("campana", true, false) as Node3D
-				_cuerpo = _campana
-				_mat = StandardMaterial3D.new()      # (sin dibujar: `_rechazar` lo pide)
-				_sin_rotulo = true
+			if _dibujar_campana():
 				return true
 			if not ResourceLoader.exists(PUZLE_DUNGEON):
 				return false
@@ -598,7 +610,7 @@ func _clic_visible() -> void:
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1.0, 0.9, 0.6, 0.9)
+	mat.albedo_color = Color(0.96, 0.96, 0.92, 0.8)      # 13/12: blanco piedra (era amarillo pálido; Pablo no quiere amarillo en la placa pisada)
 	var aro := MeshInstance3D.new()
 	aro.mesh = toro
 	aro.material_override = mat

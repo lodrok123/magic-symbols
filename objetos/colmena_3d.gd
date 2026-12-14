@@ -27,7 +27,8 @@ const ALTO_COLGADA: float = 1.4          ## u sobre el suelo a la que cuelga (lo
 const RADIO_HIT: float = 0.7
 const T_NUBE: float = 3.0                ## s que dura la nube de veneno
 const RADIO_NUBE: float = 1.5            ## u alrededor de la colmena donde envenena
-const VENENO_DPS: float = 3.0            ## el mismo veneno que la bola del chamán (BolaVeneno3D)
+const RADIO_NUBE_ARBOL: float = 2.6      ## u con árbol (13/12): cubre el centro de las casillas pegadas al árbol (2,3 u), que es donde se puede estar
+const VENENO_DPS: float = 3.0           ## el mismo veneno que la bola del chamán (BolaVeneno3D)
 const VENENO_S: float = 3.0
 const FLAG_TROZO: String = "colmena"     ## el trozo de en medio de `<nivel>.colmena.<id>`
 const COLOR_CERA: Color = Color(0.95, 0.76, 0.3)
@@ -311,7 +312,8 @@ func _dejar_vacia(con_efecto: bool, suelo: Vector3 = Vector3.INF) -> void:
 ## F4 (29/10): la nube provisional de F1 (una esfera y un radio comprobado aquí) es ahora una `NubeVeneno3D` real: envenena con los números de la tabla, el viento la empuja y la dispersa, y se guarda en la partida.
 ## Dura `T_NUBE` s (lo que cuenta `_t_nube`) y cubre `RADIO_NUBE` u alrededor de la colmena.
 func _poner_nube() -> void:
-	_nube = NubeVeneno3D.crear(self, global_position if is_inside_tree() else position, T_NUBE, RADIO_NUBE / Terreno3D.casilla)
+	# 13/12: con árbol la casilla es suya y nadie puede estar a menos de ~1,5 u del tronco: la nube llega hasta el centro de las casillas vecinas.
+	_nube = NubeVeneno3D.crear(self, global_position if is_inside_tree() else position, T_NUBE, (RADIO_NUBE_ARBOL if _arbol != null else RADIO_NUBE) / Terreno3D.casilla)
 	_nube.name = "nube_veneno"
 	if get_parent() is Node3D and is_inside_tree():
 		VfxPuzle3D.vapor(get_parent() as Node3D, global_position + Vector3(0.0, (_alto if _arbol != null else ALTO_COLGADA * 0.5), _frente), 1.4)

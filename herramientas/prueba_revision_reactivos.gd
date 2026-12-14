@@ -144,6 +144,27 @@ func _escenario() -> void:
 		_ok("18b demostración sola en `%s`: se lanza %s y la pieza reacciona" % [id_caso, casos[id_caso][0]],
 			idx >= 0 and String(rev.demo_ultima) == String(casos[id_caso][0]) and antes_demo == false and ahora_demo != false,
 			"lanzado=%s %s: %s → %s" % [rev.demo_ultima, casos[id_caso][1], str(antes_demo), str(ahora_demo)])
+	# --- 13/12: demostración PROPIA del sello (varios pasos: empujar, toque de agua…), libro propio y la línea «Qué probar» ---
+	var propias: Dictionary = {"colgante_balanza": ["bajada", 5.0], "puente_zarcillos": ["tendido", 6.0], "bancal_surco": ["germinado", 5.0]}
+	for id_caso in propias:
+		var idx2: int = -1
+		for i in rev.piezas.size():
+			if String(rev.piezas[i]["id"]) == id_caso:
+				idx2 = i
+		var nodo2: Node = puzles.call("nodo", id_caso) if puzles != null else null
+		var antes2: Variant = nodo2.get(propias[id_caso][0]) if nodo2 != null else null
+		rev.ir_a(idx2)
+		await avanzar_s(float(propias[id_caso][1]))
+		var ahora2: Variant = nodo2.get(propias[id_caso][0]) if nodo2 != null else null
+		_ok("18d demostración propia en `%s`: hace sus pasos y la pieza reacciona" % id_caso,
+			idx2 >= 0 and not (rev.demo_propia(idx2) as Array).is_empty() and (rev.demo_pasos_hechos as Array).size() == (rev.demo_propia(idx2) as Array).size()
+			and float(antes2) < 0.5 and float(ahora2) > 0.5, "pasos=%s %s: %s → %s" % [str(rev.demo_pasos_hechos), propias[id_caso][0], str(antes2), str(ahora2)])
+		_ok("18e el panel de `%s` dice «Qué probar»" % id_caso, String(rev._hud.text).contains("Qué probar:"))
+		if id_caso == "puente_zarcillos" or id_caso == "bancal_surco":
+			_ok("18f `%s` trae el agua SIN glifo en la página 2 y el panel lo dice" % id_caso, String(rev._hud.text).contains("SIN GLIFO"))
+	rev.ir_a(0)
+	await avanzar_s(0.5)
+	_ok("18g al salir, el libro vuelve a las tres flechas", not String(rev._hud.text).contains("SIN GLIFO"))
 	if DisplayServer.get_name() != "headless":
 		rev.ir_a(50)
 		await avanzar_s(1.6)

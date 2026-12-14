@@ -24,6 +24,7 @@ const ALTO: float = 0.62
 const T_LLENA: float = 1.0              ## s que tarda la superficie en subir y ponerse roja
 const COLOR_VACIO := Color(0.06, 0.04, 0.04)
 const COLOR_LLENO := Color(0.82, 0.08, 0.10)
+const BRILLO_SAVIA: float = 0.38          ## luz propia de la savia llena (el sombreador la reparte: más en los hilos claros)
 const ALCANCE: float = 2.7
 
 var celda: Vector2i = Vector2i.ZERO
@@ -38,7 +39,7 @@ var secuencia: CeremoniaCofre3D = null
 var cuenta: Dictionary = {}
 var _t_llena: float = -1.0
 var _superficie: MeshInstance3D = null
-var _mat_super: StandardMaterial3D = null
+var _mat_super: ShaderMaterial = null     ## 13/12: savia líquida (presentacion/savia_liquida.gdshader); antes, un rojo plano con emisión
 var _mat_surco: StandardMaterial3D = null
 var _luz: OmniLight3D = null
 var _t: float = 0.0
@@ -110,13 +111,13 @@ func _montar() -> void:
 	_superficie = MeshInstance3D.new()
 	_superficie.name = "Superficie"
 	_superficie.mesh = disco
-	_mat_super = StandardMaterial3D.new()
-	_mat_super.albedo_color = COLOR_VACIO
-	_mat_super.roughness = 0.25
-	_mat_super.metallic_specular = 0.8
-	_mat_super.emission_enabled = true
-	_mat_super.emission = COLOR_LLENO
-	_mat_super.emission_energy_multiplier = 0.0
+	# 13/12 (Pablo: «Revisar el shader de la savia»): líquido carmesí que se remueve, con hilos claros, menisco y reflejo; `lleno` y `brillo` lo gobiernan.
+	_mat_super = ShaderMaterial.new()
+	_mat_super.shader = preload("res://presentacion/savia_liquida.gdshader")
+	_mat_super.set_shader_parameter("poso", COLOR_VACIO)
+	_mat_super.set_shader_parameter("radio", RADIO * 0.72)
+	_mat_super.set_shader_parameter("lleno", 0.0)
+	_mat_super.set_shader_parameter("brillo", 0.0)
 	_superficie.material_override = _mat_super
 	_superficie.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_superficie)
@@ -183,8 +184,8 @@ func _poner_lleno(f: float) -> void:
 	esta_lleno = f >= 1.0
 	if _superficie != null:
 		_superficie.position = Vector3(0.0, lerpf(ALTO * 0.42, ALTO * 0.8, f), 0.0)
-		_mat_super.albedo_color = COLOR_VACIO.lerp(COLOR_LLENO, f)
-		_mat_super.emission_energy_multiplier = 1.6 * f
+		_mat_super.set_shader_parameter("lleno", f)
+		_mat_super.set_shader_parameter("brillo", BRILLO_SAVIA * f)
 		_mat_surco.emission_energy_multiplier = 2.2 * f
 		_luz.light_energy = 0.6 * f
 
@@ -201,7 +202,7 @@ func _process(delta: float) -> void:
 			_tras_llenarse()
 	elif esta_lleno:
 		var lat: float = 0.5 + 0.5 * sin(_t * 1.6)
-		_mat_super.emission_energy_multiplier = 1.2 + 0.7 * lat
+		_mat_super.set_shader_parameter("brillo", BRILLO_SAVIA * (0.75 + 0.45 * lat))
 		_luz.light_energy = 0.45 + 0.3 * lat
 
 

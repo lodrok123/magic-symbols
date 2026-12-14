@@ -74,6 +74,15 @@ var efecto_aplicado: int = 0                ## 6/12: cuántas veces soltó su co
 var efecto_ultimo: Dictionary = {}          ## 6/12: lo que hizo (JarronCargado.romper_en)
 var _marca: Node3D = null                   ## 6/12: la marca visible del contenido (provisional)
 var en_brazos: bool = false                 ## la jugadora lo lleva (CargarObjeto3D): sin casilla, sin capa, no se rompe con golpes sueltos
+## 13/12 (Pablo, revisión de reactivos, caja: «También lo haría reactivo al fuego al ser de madera»): la CAJA (grande y pequeña) ARDE. El fuego la prende
+## (CombustionObjeto3D, el fuego de los demás reactivos de madera), quema T_ARDE_CAJA s y se consume: deja tablas carbonizadas y suelta su botín. Cualquier otro
+## golpe la rompe como siempre (también mientras arde). Ardiendo no se puede coger. El jarrón no arde.
+signal arde
+const T_ARDE_CAJA: float = 2.6
+var ardiendo: bool = false
+var quemada: bool = false               ## se consumió ardiendo (no la rompió un golpe)
+var _arde_t: float = 0.0
+var _combustion: Node3D = null
 var _sin_celda: bool = false               ## su casilla ya no la bloquea el: no hay que liberarla al romperse
 
 
@@ -179,7 +188,45 @@ func _poner_modelo() -> void:
 
 ## 13/11 (tarea 11): no mira el elemento ni el tipo del golpe (cualquier hechizo lo rompe), así que no hay propiedad que leer; solo acepta el 3.er argumento del contrato.
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, _hechizo: Hechizo = null) -> void:
-	if rune_data != null:
+	if rune_data == null:
+		return
+	if tipo == "caja" and not ardiendo and Materia.via(Materia.de(_hechizo if _hechizo != null else rune_data)) == "fuego" and prender_fuego():
+		return
+	romper()
+
+
+## 13/12: la caja prende. false si no puede arder (ya rota, en brazos, ya ardiendo o sin modelo que quemar): quien llama la rompe como antes.
+func prender_fuego() -> bool:
+	if tipo != "caja" or roto_ya or en_brazos or ardiendo or _modelo == null or not is_inside_tree():
+		return false
+	if _combustion == null:
+		_combustion = preload("res://presentacion/combustion_objeto_3d.gd").new()
+		add_child(_combustion)
+		_combustion.escala_llamas = 1.25 if not alternativo else 0.95
+		_combustion.cantidad_focos = 7
+		_combustion.copiar_materiales = true
+		_combustion.montar(_modelo, false, true)
+	if _combustion.puntos.is_empty():
+		return false
+	ardiendo = true
+	_arde_t = T_ARDE_CAJA
+	_combustion.prender(Lanzador3D.ultimo_impacto if Lanzador3D.ultimo_impacto.is_finite() else _combustion.punto_frontal())
+	Mundo3D.avisar_reaccion(Mundo3D.R_PRENDIDO, global_position, self)
+	Sfx.play(self, "fuego")
+	arde.emit()
+	set_process(true)
+	return true
+
+
+func _process(delta: float) -> void:
+	if not ardiendo:
+		set_process(false)
+		return
+	_arde_t -= delta
+	if _combustion != null:
+		_combustion.actualizar(1.0 - maxf(_arde_t, 0.0) / T_ARDE_CAJA)
+	if _arde_t <= 0.0:
+		quemada = true
 		romper()
 
 
@@ -220,7 +267,7 @@ func receive_damage(_cantidad: float = 1.0) -> void:
 
 ## La jugadora lo levanta: libera su casilla y deja de ser golpeable. false si ya estaba roto o en brazos.
 func al_coger() -> bool:
-	if roto_ya or en_brazos:
+	if roto_ya or en_brazos or ardiendo:
 		return false
 	en_brazos = true
 	_sin_celda = true
@@ -273,9 +320,15 @@ func romper() -> void:
 		_modelo.visible = false
 	var punto: Vector3 = global_position if is_inside_tree() else position
 	var padre: Node3D = get_parent() as Node3D
-	if padre != null:
+	var estaba_ardiendo: bool = ardiendo
+	ardiendo = false
+	if estaba_ardiendo and _combustion != null:
+		_combustion.consumir()               # 13/12: deja las tablas carbonizadas y la cola de humo
+		Mundo3D.avisar_reaccion(Mundo3D.R_CONSUMIDO, punto, self)
+	if padre != null and not quemada:
 		VfxPuzle3D.polvo(padre, punto + Vector3(0.0, 0.2, 0.0), POLVO_RADIO)
-	_trozos(true)
+	if not quemada:
+		_trozos(true)
 	_soltar_botin(punto)
 	# `zona_botin` y no `zona`: el campo `zona` de TODO evento es donde está la jugadora (PlayLog.zona), y aquí ese dato pisaría el suyo.
 	PlayLog.event("rompible_roto", {"id": String(name), "tipo": tipo, "zona_botin": zona, "botin": botin_efectivo, "soltado": soltado})

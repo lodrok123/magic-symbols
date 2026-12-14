@@ -6,8 +6,9 @@ extends Node
 ##   · AvPág / RePág      (o Alt+→ / Alt+←) pieza siguiente / anterior (en el orden de la tanda: primero las que Claude propone cambiar)
 ##   · Inicio             la siguiente pieza sin veredicto
 ##   · al llegar          DEMOSTRACIÓN AUTOMÁTICA: se le lanza solo el primer estímulo al que reacciona (Fin = el siguiente; Supr = apagarla)
+##                        13/12: un sello puede traer SU demostración (`demo` en muestrario.json: empujar la roca, pisar, regar con agua sola, varios pasos
+##                        seguidos…), SU libro (`libro`) y la línea «Qué probar» (`probar`); los escribe herramientas/matriz_reactivos/generar_muestrario.py
 ##   · F5                 reinicia el nivel y vuelve a esta pieza (para repetir una que ya se quemó o se rompió)
-##   · las ACEPTADAS salen de la lista (al aceptarlas y al volver a abrir): solo quedan las pendientes y las marcadas «A cambiar» o «Rechazado»
 ##   · las ACEPTADAS salen de la lista (al aceptarlas y al volver a abrir): solo quedan las pendientes y las marcadas «A cambiar» o «Rechazado»
 ##   · Intro              panel de veredicto: 1 Aceptado · 2 A cambiar · 3 Rechazado, comentario (Tab), Intro o Ctrl+Intro guarda, Esc cancela
 ## El panel de la derecha dice qué pieza es y lo que MIDIÓ la matriz con fuego, agua, tierra, E y pulso (docs/MATRIZ_REACTIVOS.md).
@@ -19,6 +20,12 @@ const DECISIONES: Dictionary = {"aceptado": "Aceptado", "cambiar": "A cambiar", 
 const MARCAS: Dictionary = {"aceptado": "✔", "cambiar": "✎", "rechazado": "✖", "": "○"}
 const ELEMENTOS_LIBRO: Array = ["fuego", "agua", "tierra"]      ## páginas 1, 2 y 3
 const NOMBRE_ESTIMULO: Dictionary = {"fuego": "Fuego", "agua": "Agua", "tierra": "Tierra", "E": "Tecla E", "pulso": "Pulso"}
+const LIBRO_NORMAL: Array = ["fuego+flecha", "agua+flecha", "tierra+flecha"]      ## lo que llevan las páginas 1, 2 y 3 si el sello no pide otra cosa
+## Cómo se cuenta en el panel cada paso de una demostración propia (los que no están aquí, `ir` y `esperar`, no se cuentan).
+const NOMBRE_PASO: Dictionary = {"fuego": "flecha de fuego", "agua": "flecha de agua", "tierra": "flecha de tierra", "toque_agua": "agua sola (toque)",
+	"toque_fuego": "fuego solo (toque)", "E": "tecla E", "pulso": "pulso", "empujar": "empujar la roca", "accion": "acción de la pieza"}
+const PAUSA_PASO: float = 0.7            ## s entre dos pasos de una demostración propia
+const DIRS: Dictionary = {"n": Vector2i(0, -1), "s": Vector2i(0, 1), "e": Vector2i(1, 0), "o": Vector2i(-1, 0)}
 const CREMA :=Color(1.0, 0.93, 0.72)
 
 static var _volver_a: String = ""        ## id de la pieza a la que hay que volver tras F5
@@ -49,6 +56,8 @@ var demos_hechas: int = 0
 var _demo_t: float = -1.0                ## s que faltan para lanzar (-1 = nada pendiente)
 var _demo_intentos: int = 0
 var _demo_turno: int = 0                 ## cuál de los estímulos de la pieza toca
+var _demo_cola: Array = []               ## pasos que quedan de la demostración propia del sello (`demo` de muestrario.json)
+var demo_pasos_hechos: Array = []        ## los pasos de la demostración propia ya dados en esta pieza (la prueba y el panel)
 
 
 func _init() -> void:
@@ -87,8 +96,10 @@ func _leer() -> void:
 			continue
 		var s: Dictionary = sellos[id]
 		var an: Dictionary = analisis.get(id, {})
+		var origen: Array = s.get("origen", [0, 0])
 		piezas.append({"id": id, "titulo": String(f.get("titulo", id)), "medido": String(f.get("antes", "")), "propone": String(an.get("falta", "")),
-			"obj": Vector2i(int(s["obj"][0]), int(s["obj"][1])), "desde": Vector2i(int(s["desde"][0]), int(s["desde"][1]))})
+			"obj": Vector2i(int(s["obj"][0]), int(s["obj"][1])), "desde": Vector2i(int(s["desde"][0]), int(s["desde"][1])),
+			"origen": Vector2i(int(origen[0]), int(origen[1])), "probar": String(s.get("probar", "")), "demo": s.get("demo", []), "libro": s.get("libro", [])})
 	_leer_revision()
 	# Lo aceptado está cerrado: sale de la lista. Quedan lo pendiente y lo marcado «A cambiar» o «Rechazado».
 	var quedan: Array = []
@@ -144,10 +155,18 @@ func ir_a(i: int) -> bool:
 	j.position = p
 	demo_ultima = ""
 	_demo_turno = 0
+	_demo_cola = []
+	demo_pasos_hechos = []
 	_demo_t = 0.9 if demo_activa else -1.0
 	_demo_intentos = 0
+	preparar_libro()          # cada sello puede pedir su libro (p. ej. agua sola en la página 2 para regar)
 	_pintar()
 	return true
+
+
+## La demostración PROPIA del sello actual (pasos de `demo` en muestrario.json), o [] si se demuestra con lo que midió la matriz.
+func demo_propia(i: int) -> Array:
+	return (piezas[i]["demo"] as Array) if i >= 0 and i < piezas.size() else []
 
 
 ## Los estímulos de la demo a los que la pieza `i` reacciona según la matriz, en orden: fuego, agua, tierra, E, pulso.
@@ -163,26 +182,55 @@ func estimulos_de(i: int) -> Array:
 	return res
 
 
-## Aplica SOLO el estímulo a la pieza actual, sin que Pablo toque nada. true si salió (una flecha puede no salir si la jugadora aún no pisa el suelo).
-func demostrar(estimulo: String) -> bool:
+## Aplica SOLO un paso de demostración a la pieza actual, sin que Pablo toque nada. true si salió (una flecha puede no salir si la jugadora aún no pisa el suelo).
+## `paso` = «nombre[:argumento[:argumento]]» (los de la cabecera de generar_muestrario.py): fuego | agua | tierra [:x,y] · toque_agua | toque_fuego [:x,y] ·
+## E · pulso · ir:x,y · empujar:<id>:n|e|s|o · accion:<id>.<acción> · esperar:<s>. Las casillas son relativas al sello.
+func demostrar(paso: String) -> bool:
 	var j: Node3D = _jugador()
 	var lz: Node = get_tree().get_first_node_in_group("spellcaster")
 	if actual < 0 or j == null or lz == null:
 		return false
+	var trozos: PackedStringArray = paso.split(":")
+	var estimulo: String = trozos[0]
 	var obj: Vector2i = piezas[actual]["obj"]
+	if estimulo in ["fuego", "agua", "tierra", "toque_agua", "toque_fuego", "ir"] and trozos.size() > 1:
+		var xy: PackedStringArray = trozos[1].split(",")
+		obj = (piezas[actual]["origen"] as Vector2i) + Vector2i(int(xy[0]), int(xy[1]))
 	var hacia: Vector3 = Terreno3D.centro_de(obj, 0.0) - j.global_position
 	hacia.y = 0.0
-	var pagina: int = ELEMENTOS_LIBRO.find(estimulo)
+	var elemento: String = estimulo.trim_prefix("toque_")
+	var pagina: int = ELEMENTOS_LIBRO.find(elemento)
 	if pagina >= 0:
 		if j.has_method("puede_lanzar") and not bool(j.call("puede_lanzar")):
 			return false
-		preparar_libro()
+		# La página de ese elemento, con flecha o sola (toque básico: actúa en la casilla de delante). Después el libro vuelve a ser el del sello.
+		_escribir_pagina(lz, pagina, elemento if estimulo.begins_with("toque_") else elemento + "+flecha")
 		(lz.get("cooldown_left") as Array)[pagina] = 0.0
 		var tinta: Variant = lz.get("tinta")
 		if tinta != null:
 			tinta.set("actual", tinta.get("maxima"))
-		if hacia.length() < 0.01 or not bool(lz.call("lanzar_pagina_ya", pagina, j.position, hacia.normalized())):
+		var salio: bool = hacia.length() >= 0.01 and bool(lz.call("lanzar_pagina_ya", pagina, j.position, hacia.normalized()))
+		preparar_libro()
+		if not salio:
 			return false
+	elif estimulo == "ir":
+		var p: Vector3 = Terreno3D.centro_de(obj, Terreno3D.y_pies(obj))
+		var pj: Node3D = j.get("pj") as Node3D
+		if pj != null:
+			pj.position = p
+		j.position = p
+	elif estimulo == "esperar":
+		pass
+	elif estimulo == "empujar":
+		var roca: Node = _pieza_nodo(trozos[1] if trozos.size() > 1 else "")
+		if roca == null or not roca.has_method("empujar") or not bool(roca.call("empujar", DIRS.get(trozos[2] if trozos.size() > 2 else "n", Vector2i(0, -1)))):
+			return false
+	elif estimulo == "accion":
+		var pz: Node = get_parent().get_node_or_null("Puzles")
+		var partes: PackedStringArray = (trozos[1] if trozos.size() > 1 else "").split(".")
+		if pz == null or partes.size() != 2 or not pz.has_method("_ejecutar"):
+			return false
+		pz.call("_ejecutar", {"id": partes[0], "accion": partes[1], "args": []})
 	elif estimulo == "E":
 		for pulsada in [true, false]:
 			var ev := InputEventKey.new()
@@ -202,11 +250,36 @@ func demostrar(estimulo: String) -> bool:
 	return true
 
 
+## El nodo de una pieza del mapa por su id (la roca de un sello, su placa…), o null.
+func _pieza_nodo(id: String) -> Node:
+	var pz: Node = get_parent().get_node_or_null("Puzles") if get_parent() != null else null
+	return pz.call("nodo", id) as Node if pz != null and id != "" and pz.has_method("nodo") else null
+
+
 func _demo_pendiente(delta: float) -> void:
 	if _demo_t < 0.0:
 		return
 	_demo_t -= delta
 	if _demo_t > 0.0:
+		return
+	var propia: Array = demo_propia(actual)
+	if not propia.is_empty():
+		# Demostración propia del sello: sus pasos, uno detrás de otro.
+		if _demo_cola.is_empty() and demo_pasos_hechos.is_empty():
+			_demo_cola = propia.duplicate()
+		if _demo_cola.is_empty():
+			_demo_t = -1.0
+			return
+		var paso: String = String(_demo_cola[0])
+		if demostrar(paso) or _demo_intentos >= 12:
+			_demo_cola.pop_front()
+			demo_pasos_hechos.append(paso)
+			_demo_intentos = 0
+			_demo_t = -1.0 if _demo_cola.is_empty() else (float(paso.get_slice(":", 1)) if paso.begins_with("esperar:") else PAUSA_PASO)
+			_pintar()
+		else:
+			_demo_intentos += 1
+			_demo_t = 0.25
 		return
 	var lista: Array = estimulos_de(actual)
 	if lista.is_empty():
@@ -221,19 +294,44 @@ func _demo_pendiente(delta: float) -> void:
 
 ## Deja escritas las páginas 1, 2 y 3 del libro con una flecha de fuego, de agua y de tierra (Pablo, 12/12: «haz que tenga los elementos para hacer
 ## la prueba directamente»): se entra y se lanza con 1, 2 y 3, sin escribir nada. Devuelve cuántas páginas quedaron escritas.
+## 13/12: si el sello actual trae `libro` (p. ej. «agua» sola en la página 2, que es lo que riega un bancal), se escribe ése.
 func preparar_libro() -> int:
 	var lz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
 	if lz == null or not lz.has_method("select_page") or not lz.has_method("place_element"):
 		return 0
+	var recetas: Array = libro_de(actual)
 	var hechas: int = 0
-	for i in ELEMENTOS_LIBRO.size():
-		lz.call("select_page", i)
-		lz.call("clear_sequence")
-		lz.call("place_element", ELEMENTOS_LIBRO[i])
-		lz.call("place_sigil", "flecha")
+	for i in recetas.size():
+		_escribir_pagina(lz, i, String(recetas[i]))
 		hechas += 1
 	lz.call("select_page", 0)
 	return hechas
+
+
+## Las tres recetas («elemento[+glifo…]») del libro en el sello `i`.
+func libro_de(i: int) -> Array:
+	if i >= 0 and i < piezas.size() and (piezas[i]["libro"] as Array).size() == LIBRO_NORMAL.size():
+		return piezas[i]["libro"]
+	return LIBRO_NORMAL
+
+
+func _escribir_pagina(lz: Node, pagina: int, receta: String) -> void:
+	var partes: PackedStringArray = receta.split("+")
+	lz.call("select_page", pagina)
+	lz.call("clear_sequence")
+	lz.call("place_element", partes[0])
+	for k in range(1, partes.size()):
+		lz.call("place_sigil", partes[k])
+
+
+## «1 fuego (flecha) · 2 agua sola · 3 tierra (flecha)»: lo que lleva el libro en el sello actual, para el panel.
+func _texto_libro() -> String:
+	var res: Array = []
+	var recetas: Array = libro_de(actual)
+	for i in recetas.size():
+		var partes: PackedStringArray = String(recetas[i]).split("+")
+		res.append("%d %s %s" % [i + 1, partes[0], "SIN GLIFO (toque)" if partes.size() == 1 else "+".join(partes.slice(1))])
+	return " · ".join(res)
 
 
 ## Dónde se deja a la jugadora: pegada a la pieza por el lado desde el que se le lanza (así la pieza queda en pantalla); si esa casilla no se pisa, en `desde`.
@@ -450,6 +548,8 @@ func tecla(k: InputEventKey) -> bool:
 			# Repite la demostración con el siguiente estímulo al que reacciona (si la pieza ya se gastó, F5 la repone y la repite).
 			if demo_ultima != "":
 				_demo_turno += 1
+			_demo_cola = []
+			demo_pasos_hechos = []          # una demostración propia se repite entera
 			_demo_t = 0.05
 			_demo_intentos = 0
 		KEY_DELETE:
@@ -661,15 +761,28 @@ func _pintar() -> void:
 	var com: String = String((revision.get(String(p["id"]), {}) as Dictionary).get("comentario", ""))
 	if com != "":
 		t += "[i]%s[/i]\n" % com
+	if String(p["probar"]) != "":
+		t += "\n[color=#ffe9a8][b]Qué probar:[/b] %s[/color]\n" % String(p["probar"])
 	if String(p["medido"]) != "":
 		var medido: String = String(p["medido"])
 		medido = "MEDIDO con una flecha, una E o un pulso:\n" + medido.substr(medido.find("\n") + 1)      # la primera línea de la ficha habla de las fotos del lab
 		t += "\n[color=#c8b890]%s[/color]\n" % medido.replace("[", "(").replace("]", ")")
-	if String(p["propone"]) != "":
+	# Con «Qué probar» sobra el aviso de la medida («No reacciona a nada de lo medido…»): la medida no conoce la demostración propia del sello.
+	if String(p["propone"]) != "" and not (String(p["probar"]) != "" and String(p["propone"]).begins_with("No reacciona")):
 		t += "\n[color=#e8c070]Claude: %s[/color]\n" % String(p["propone"])
 	var lista: Array = estimulos_de(actual)
+	var propia: Array = demo_propia(actual)
 	if not demo_activa:
 		t += "\n[color=#e8c070]Demostración automática apagada (Supr la enciende)[/color]"
+	elif not propia.is_empty():
+		var cuenta: Array = []
+		for paso in propia:
+			var nombre_paso: String = String(NOMBRE_PASO.get(String(paso).get_slice(":", 0), ""))
+			if nombre_paso != "" and not cuenta.has(nombre_paso):
+				cuenta.append(nombre_paso)
+		lista = []          # la demostración propia no rota entre estímulos: Fin la repite entera
+		t += "\n[color=#9fd27a]▶ %s: %s[/color][color=#a09880]  (Fin la repite)[/color]" % [
+			"Hecho solo" if _demo_cola.is_empty() and not demo_pasos_hechos.is_empty() else "Se hace solo", ", ".join(cuenta)]
 	elif lista.is_empty():
 		t += "\n[color=#e8c070]Sin demostración: no reacciona a nada de lo medido[/color]"
 	elif demo_ultima != "":
@@ -681,7 +794,7 @@ func _pintar() -> void:
 		for e in lista:
 			nombres.append(String(NOMBRE_ESTIMULO[e]))
 		t += "[color=#a09880]  (Fin = el siguiente de: %s)[/color]" % ", ".join(nombres)
-	t += "\n[color=#a09880]Libro: 1 fuego · 2 agua · 3 tierra (flecha) · E usar[/color]"
+	t += "\n[color=#a09880]Libro: %s · E usar[/color]" % _texto_libro()
 	t += "\n[color=#a09880]AvPág/RePág (o Alt+→ / Alt+←) pieza · Inicio siguiente sin veredicto\nF5 reponer la pieza y repetir · Fin repetir · Supr sin demostración\nIntro veredicto[/color]"
 	_hud.text = t
 	var vp: Vector2 = get_viewport().get_visible_rect().size

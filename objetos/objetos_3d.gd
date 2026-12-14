@@ -54,6 +54,10 @@ var clave_carbonizacion: String = ""   ## Estado visual parcial, separado de la 
 ## Quien lo coloca (PruebaTest2._reactivo) pone antes `fx`, `celda` y `visual`, y conecta `consumido` para liberar la casilla.
 
 signal consumido(celda: Vector2i)
+## RF02 (14/12): ha acabado de arder SIN consumirse (no tiene el papel `se_consume`): sigue en su casilla, chamuscada.
+signal chamuscado(celda: Vector2i)
+var agotado: bool = false            ## RF02: ya ardió sin consumirse; no vuelve a prender
+var productos_dados: int = 0         ## RF02: veces que ha soltado la tabla del quemado (0 o 1; lo mira la prueba)
 ## tipo, elemento ("" si no aplica): tótem activado, fuente encendida/apagada, puente tendido, placa pisada.
 signal activado(tipo: String, elemento: String)
 ## Solo la tinaja: el arroyo ha llegado al canal (T_CAUDAL s después de empezar a caer el agua). Es la señal para llenar el canal:
@@ -132,25 +136,29 @@ const P_SACUDIBLE: String = "sacudible"            ## un golpe cuerpo a cuerpo (
 const P_HELABLE: String = "helable"                ## el hielo lo hiela: deja de bloquear su casilla, ya no arde y se recoge con E dando lo de `reactivos_mapa.tsv` (la telaraña → `seda`)
 ## 7/11: un recipiente de agua que el calor revienta.
 const P_HACE_VAPOR: String = "hace_vapor"          ## el calor lo revienta y suelta una nube de vapor en su casilla y las de alrededor; se queda vacío y se puede volver a llenar con agua
+## 14/12 (plan de reactividad, RF02): la combustión en cuatro papeles. «Puede arder» (`inflamable`) y «propaga» (`propaga_llama`) ya estaban; estos dos estaban
+## atados al tipo de pieza (todo inflamable se consumía, y el carbón lo daba una lista de tipos).
+const P_SE_CONSUME: String = "se_consume"          ## al acabar de arder DESAPARECE y libera su casilla. Sin él, se apaga sola y se queda en pie, chamuscada, y ya no vuelve a prender (`agotado`)
+const P_DEJA_PRODUCTO: String = "deja_producto"    ## al consumirse suelta la tabla `seto_quemado` (el carbón), una sola vez. Sin `se_consume` no da nada: no hay transición
 const PAPELES_VALIDOS: Array = [
 	P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_MOJABLE, P_PESADO, P_CONDUCE, P_CONGELABLE, P_FUENTE_FUEGO, P_ACTIVABLE, P_RECIBE_AGUA, P_SACUDIBLE, P_HELABLE, P_HACE_VAPOR,
+	P_SE_CONSUME, P_DEJA_PRODUCTO,
 ]
 const T_SACUDIR: float = 30.0                     ## s que el mismo árbol tarda en volver a soltar algo
 const ALCANCE_HOGUERA: float = 2.7               ## u: a cuánto hay que estar de una fogata / un brasero encendidos para usarlos con E (la casilla mide 2,3)
 const ALCANCE_RECOGER: float = 2.0                ## u: a cuánto hay que estar para coger con E lo helado
-## Los tipos que, al consumirse ardiendo, sueltan la tabla `seto_quemado` (el carbón). La telaraña no: su botín es la seda helada.
-const TIPOS_BOTIN_QUEMADO: Array = ["seto", "tronco", "puerta_goblin", "torre_goblin"]
+## La tabla que suelta al consumirse ardiendo quien tiene `deja_producto` (el carbón). La telaraña no lo tiene: su botín es la seda helada.
 const TABLA_QUEMADO: String = "seto_quemado"
 const TABLA_SACUDIR: String = "tronco_golpe"
 ## tipo -> papeles de serie. `mojable` no está en ninguno: sin pedirlo, el agua no le hace nada a la leña sana (diario 100). Seto, tronco, telaraña,
 ## puerta y torre de madera comparten papeles: lo que cambia entre ellos son solo los números de COMBUSTIBLES.
 const PAPELES_POR_TIPO: Dictionary = {
-	"seto": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA],
-	"tronco": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA],
-	"telarana": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_HELABLE],          # F1: además se hiela
+	"seto": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_SE_CONSUME, P_DEJA_PRODUCTO],
+	"tronco": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_SE_CONSUME, P_DEJA_PRODUCTO],
+	"telarana": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_HELABLE, P_SE_CONSUME],          # F1: además se hiela
 	"arbol": [P_SACUDIBLE, P_CONGELABLE],                                                # F1: pieza `arbol` de Puzle3D; también vale `+sacudible` en cualquier otra
-	"puerta_goblin": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_CONGELABLE],
-	"torre_goblin": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_CONGELABLE],
+	"puerta_goblin": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_CONGELABLE, P_SE_CONSUME, P_DEJA_PRODUCTO],
+	"torre_goblin": [P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_CONGELABLE, P_SE_CONSUME, P_DEJA_PRODUCTO],
 	"fogata": [P_FUENTE_FUEGO, P_APAGA],
 	"brasero": [P_FUENTE_FUEGO, P_APAGA],
 	"totem": [P_ACTIVABLE, P_CONGELABLE],
@@ -327,6 +335,8 @@ var _papeles_vale: bool = false
 func tiene_papel(papel: String) -> bool:
 	if not _papeles_vale or _papeles_tipo != tipo:
 		_recalcular_papeles()
+	if agotado and papel == P_INFLAMABLE:
+		return false               # RF02: lo que ardió sin consumirse ya no es combustible (ni lo prenden ni se contagia)
 	return _papeles_ok.has(papel)
 
 
@@ -347,6 +357,17 @@ func _recalcular_papeles() -> void:
 	_papeles_vale = true
 	for p in (PAPELES_POR_TIPO.get(tipo, []) as Array):
 		_papeles_ok[String(p)] = true
+	var era_inflamable: bool = _papeles_ok.has(P_INFLAMABLE)
+	var dicho_consumo: bool = false          # ¿la pieza dice algo de `se_consume`?
+	for t in papeles:
+		dicho_consumo = dicho_consumo or t.strip_edges().trim_prefix("+").trim_prefix("-").strip_edges() == P_SE_CONSUME
+	_recalcular_retoques()
+	# RF02: una pieza que GANA `+inflamable` (un tipo que no lo es de serie) se consume como siempre, salvo que diga `-se_consume`. Así los mapas de antes no cambian.
+	if _papeles_ok.has(P_INFLAMABLE) and not era_inflamable and not dicho_consumo:
+		_papeles_ok[P_SE_CONSUME] = true
+
+
+func _recalcular_retoques() -> void:
 	for t in papeles:
 		var ficha: String = t.strip_edges()
 		var signo: String = ficha.substr(0, 1)
@@ -459,6 +480,9 @@ func _ready() -> void:
 			rotation.z = deg_to_rad(80.0)       # plegado: levantado contra la orilla
 		"placa":
 			_pintar_emision(Color(0.5, 0.9, 0.6), 0.0)
+			if visual != null:
+				visual.position.y += ALZA_PLACA      # 13/12: el centro rehundido del modelo quedaba bajo la hierba y la placa se veía como un aro hueco
+				_y_placa = visual.position.y
 		"emisor_rayo":
 			_montar_emisor()
 		"surtidor":
@@ -1133,6 +1157,8 @@ func _process(delta: float) -> void:
 	if _t >= float(_num_combustible()[0]):
 		if not rebrote_familia.is_empty() and not _familia_prendio_junta():
 			_rebrotar()
+		elif not tiene_papel(P_SE_CONSUME):
+			_quedar_chamuscado()
 		else:
 			_consumir()
 
@@ -1148,6 +1174,22 @@ func _familia_prendio_junta() -> bool:
 		if h.estado != EstadoObj.ARDIENDO or absf(h._t - _t) > rebrote_ventana:
 			return false
 	return true
+
+
+## 14/12 (RF02): lo que arde sin `se_consume` (un tronco que hace de paso) se apaga solo al acabar su tiempo y se queda EN PIE, chamuscado: sigue bloqueando o
+## sirviendo de cruce como antes, no suelta nada y no vuelve a prender (`agotado`). Mientras ardió sí pasó la llama si tiene `propaga_llama`.
+## Límite conocido: `agotado` no se guarda en la partida; al volver al nivel la pieza vuelve a estar sana.
+func _quedar_chamuscado() -> void:
+	estado = EstadoObj.SANO
+	is_lit = false
+	agotado = true
+	_t = 0.0
+	_quitar_fuego()
+	_ver_ardiendo(false)
+	remove_from_group(GRUPO_ARDE)
+	fx.ceniza(global_position)
+	chamuscado.emit(celda)
+	set_process(_mojado_s > 0.0 or _hay_relojes())
 
 
 ## 7/12: la raíz rebrota: vuelve a sana, sin llama y sin chamuscado (el chamuscado vuelve a cero con un fundido).
@@ -1241,13 +1283,15 @@ func _consumir() -> void:
 	is_lit = false
 	_reaccionar(Mundo3D.R_CONSUMIDO)
 	_quitar_fuego()
-	if _combustion != null:
+	var t_derrumbe: float = _derrumbar_torre() if tipo == "torre_goblin" else 0.0      # 13/12: la torre goblin se derrumba antes de deshacerse
+	if _combustion != null and t_derrumbe <= 0.0:
 		_combustion.consumir()
 	fx.ceniza(global_position)
 	collision_layer = 0
 	remove_from_group(GRUPO_ARDE)
 	consumido.emit(celda)
-	if tiene_papel(P_INFLAMABLE) and TIPOS_BOTIN_QUEMADO.has(tipo):
+	if tiene_papel(P_INFLAMABLE) and tiene_papel(P_DEJA_PRODUCTO):
+		productos_dados += 1
 		_soltar(Botin.tirar(TABLA_QUEMADO))        # F1: al consumirse un seto, tronco o puerta goblin cae lo de `seto_quemado` (30 % carbón) en su casilla
 	set_process(false)
 	var tw := create_tween()
@@ -1255,12 +1299,50 @@ func _consumir() -> void:
 	if _hay_comun():
 		# V6: se deshace por celdas con el borde brillante en vez de aplastarse; carbonizado del todo (ceniza) mientras tanto.
 		_poner_quemado(1.0)
-		tw.tween_method(_poner_disolver, 0.0, 1.0, T_DISOLVER)
+		tw.tween_method(_poner_disolver, 0.0, 1.0, T_DISOLVER).set_delay(t_derrumbe)
 	else:
-		tw.tween_property(self, "scale", Vector3(1.0, 0.05, 1.0), T_DISOLVER).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+		tw.tween_property(self, "scale", Vector3(1.0, 0.05, 1.0), T_DISOLVER).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN).set_delay(t_derrumbe)
 	for s in _sprites:
 		tw.tween_property(s[0], "modulate:a", 0.0, 0.5)
 	tw.chain().tween_callback(queue_free)
+
+
+## 13/12 (Pablo, revisión de reactivos, torre goblin: «Mejorar cómo colapsa al final»): la torre quemada no se deshace de pie. Cruje y se ladea, cede y cae de
+## lado hundiéndose un poco, levanta polvo y astillas carbonizadas al dar en el suelo y deja las tablas quemadas; solo entonces se deshace. Devuelve los
+## segundos que dura la caída (lo que espera la disolución); 0 si no hay modelo que tumbar.
+const T_TORRE_CRUJE: float = 0.4
+const T_TORRE_CAE: float = 0.6
+const T_TORRE_REPOSA: float = 0.5
+func _derrumbar_torre() -> float:
+	if visual == null or not is_inside_tree():
+		return 0.0
+	if _combustion != null:
+		_combustion.ardiendo = false
+		for f in _combustion.focos: f.visible = false       # las llamas no giran con el modelo: fuera antes de tumbarlo
+	var alto: float = maxf(1.0, Pieza3D._caja(visual, Transform3D.IDENTITY).size.y)
+	var lado: float = -1.0 if (celda.x + celda.y) % 2 == 0 else 1.0          # hacia el este o el oeste: de lado a la cámara, que se vea caer
+	var base_y: float = visual.position.y
+	var padre: Node3D = get_parent() as Node3D
+	var aqui: Vector3 = global_position
+	var cae := create_tween()
+	cae.tween_property(visual, "rotation:z", 0.10 * lado, T_TORRE_CRUJE * 0.5)
+	cae.tween_property(visual, "rotation:z", 0.06 * lado, T_TORRE_CRUJE * 0.2)
+	cae.tween_property(visual, "rotation:z", 0.20 * lado, T_TORRE_CRUJE * 0.3)
+	cae.tween_callback(func() -> void:
+		Sfx.play(self, "derrumbe", 0.8)
+		if padre != null: VfxPuzle3D.polvo(padre, aqui + Vector3(0.0, 0.3, 0.0), 1.0))
+	cae.tween_property(visual, "rotation:z", 1.42 * lado, T_TORRE_CAE).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	cae.parallel().tween_property(visual, "position:y", base_y - 0.18, T_TORRE_CAE)
+	cae.tween_callback(func() -> void:
+		var golpe: Vector3 = aqui + Vector3(-lado * alto * 0.55, 0.2, 0.0)
+		if padre != null:
+			VfxPuzle3D.polvo(padre, golpe, 1.6)
+			VfxPuzle3D.polvo(padre, aqui + Vector3(-lado * alto * 0.15, 0.2, 0.0), 1.2)
+			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(padre, golpe + Vector3(0.0, 0.3, 0.0), "astilla", Color(0.10, 0.07, 0.05), 14, 3.0)
+		if _combustion != null: _combustion.consumir())     # ahora sí: tablas carbonizadas y cola de humo
+	cae.tween_property(visual, "rotation:z", 1.36 * lado, 0.12)             # rebota un poco y se asienta
+	cae.tween_property(visual, "rotation:z", 1.42 * lado, 0.12)
+	return T_TORRE_CRUJE + T_TORRE_CAE + T_TORRE_REPOSA
 
 
 ## La telaraña de modelos (PruebaTest2._poner_telarana) trae dos hijas en `visual`: "sana" y "ardiendo" (la red con brasas).
@@ -1595,7 +1677,11 @@ func _montar_surtidor() -> void:
 const CUENCO_MODELO: String = "pila_piedra"
 const CUENCO_ESCALA: float = 1.4                 ## la pila mide 1,1: a 1,4 ocupa 1,54 de una casilla de 2,3 y su borde queda a 0,53
 const CUENCO_AGUA_Y: float = 0.30 * CUENCO_ESCALA       ## altura de la lámina (el hueco llega a 0,37 sin escalar)
-const CUENCO_AGUA_RADIO: float = 0.36 * CUENCO_ESCALA   ## menos que el hueco (~0,4): a 0,40 la lámina asomaba por la pared (visto en captura)
+const CUENCO_AGUA_RADIO: float = 0.36 * CUENCO_ESCALA   ## menos que el hueco (~0,4): a 0,40 la lámina asomaba por la pared (visto en captura). Solo para el respaldo de primitivas.
+## 13/12 (Pablo, revisión de reactivos: «el agua no se adapta al cuenco», «no parece un cuenco con agua»): el hueco del modelo NO está centrado ni es un
+## círculo limpio (medido en la malla: centro en x −0,026 z +0,006, radio 0,39–0,47) y su pared es fina, así que ningún disco vale: o deja rendija o asoma.
+## La lámina se hace A LA MEDIDA del hueco (`LaminaHueco`: mide la pared interior de la malla a la altura del agua) y lleva el agua APROBADA.
+const LAMINA_HUECO = preload("res://presentacion/lamina_hueco.gd")
 
 
 func _montar_cuenco() -> void:
@@ -1627,9 +1713,11 @@ func _montar_cuenco() -> void:
 	disco.height = 0.01
 	disco.radial_segments = 24
 	disco.rings = 1
-	disco.material = material_caudal(false, 0.35, 2.0, true)
+	disco.radial_segments = 40
+	var lamina: ArrayMesh = LAMINA_HUECO.malla(malla, CUENCO_AGUA_Y / CUENCO_ESCALA, CUENCO_ESCALA) if malla != null else null
 	_agua_pila = MeshInstance3D.new()
-	_agua_pila.mesh = disco
+	_agua_pila.mesh = lamina if lamina != null else disco
+	_agua_pila.material_override = AcueductoMeshy.material_agua(false)       # 13/12: el agua APROBADA (RecursosElementales.liquido), como en embudos y surcos; antes, `material_caudal`
 	_agua_pila.position = Vector3(0.0, CUENCO_AGUA_Y, 0.0)
 	_agua_pila.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_agua_pila)
@@ -2166,11 +2254,44 @@ func pesar() -> void:
 	if tipo != "placa" or usado:
 		return
 	usado = true
+	_cedida = false
 	var tw := create_tween()
-	tw.tween_property(visual, "position:y", -0.06, 0.2)
+	tw.tween_property(visual, "position:y", _y_placa - HUNDE_PLACA, 0.2)
 	_pintar_emision(Color(0.5, 0.9, 0.6), 0.6)
 	fx.chispazo(global_position + Vector3(0.0, 0.2, 0.0), "agua")
 	activado.emit("placa", "")
+
+
+## 13/12 (Pablo, revisión de reactivos: «revisar la reactividad al pisado»). La jugadora NO pesa bastante para hundir la placa de PESO (el puzle es traerle
+## algo que pese: Bosque_02), pero pisarla ya no es mudo: mientras está encima la placa CEDE un poco y se tiñe tenue; al bajarse vuelve. No emite nada.
+## Medido (exp_reactivos_a.gd): el modelo descansaba en y local −0,195, con el disco del centro bajo la hierba (solo se veía el aro), y al «hundirse» iba a −0,06 ABSOLUTO,
+## es decir, SUBÍA 13 cm. Ahora descansa en −0,085 (aro, musgo y disco a la vista), cede a −0,105 con la jugadora y se hunde a −0,125 con peso
+## (aún a la vista: a −0,155 la hierba ya la tapa casi entera, foto del 14/12).
+const ALZA_PLACA: float = 0.11
+const CEDE_PLACA: float = 0.02
+const HUNDE_PLACA: float = 0.04
+var _y_placa: float = 0.0
+var _cedida: bool = false
+var cedida: bool:
+	get: return _cedida
+
+func _ceder_placa(si: bool) -> void:
+	if si == _cedida or visual == null or usado:
+		return
+	_cedida = si
+	var tw := create_tween()
+	tw.tween_property(visual, "position:y", _y_placa - (CEDE_PLACA if si else 0.0), 0.12)
+	_pintar_emision(Color(0.5, 0.9, 0.6), 0.2 if si else 0.0)
+	if si:
+		Sfx.play(self, "placa_hunde", 0.0, -8.0)
+
+
+func _jugadora_encima() -> bool:
+	var j: Node3D = Puzle3D.jugador_nodo(get_tree(), null) if is_inside_tree() else null
+	if j == null:
+		return false
+	var d: Vector3 = j.global_position - global_position
+	return absf(d.x) <= S * 0.45 and absf(d.z) <= S * 0.45 and absf(d.y) < 1.0
 
 
 func _physics_process(delta: float) -> void:
@@ -2189,6 +2310,7 @@ func _physics_process(delta: float) -> void:
 		if b.is_in_group(GRUPO_PESO):
 			pesar()
 			return
+	_ceder_placa(_jugadora_encima())
 
 
 ## --- Materiales: cada objeto trae sus copias, para tintar uno sin tocar a los demás ---

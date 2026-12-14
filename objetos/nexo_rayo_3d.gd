@@ -47,7 +47,47 @@ func _ready() -> void:
 	set_process(true)
 
 
+## 13/12 (Pablo, revisión de reactivos: «Crear asset»): el nexo era un cilindro gris con dos cajas marrones. Su modelo ya existía y no se usaba: la PILA DE
+## PIEDRA con dos bornes de cobre de PiezaPuzle3D (familia `pila`, láminas de Meshy «puzle_terrain»), hecha para esta pieza. El agua de dentro es la aprobada
+## (`RecursosElementales.liquido`) y, cuando la fuente descarga por aquí, pasa a la lámina amarilla encendida de siempre. Sin modelos, las primitivas de antes.
+const Recursos = preload("res://presentacion/elementos/recursos_elementales.gd")
+var _pieza: PiezaPuzle3D = null
+var _mat_liquido: ShaderMaterial = null
+var _era_electrificada: bool = false
+
+func _dibujar_pieza() -> bool:
+	if not PiezaPuzle3D.usar_modelos:
+		return false
+	var p: PiezaPuzle3D = PiezaPuzle3D.crear("pila")
+	if p == null:
+		return false
+	p.sonido = false                       # el sonido y el efecto del cambio son los del nexo (`nexo_cambia`, FeedbackObjeto3D)
+	add_child(p)
+	var agua: MeshInstance3D = p.find_child("agua", true, false) as MeshInstance3D
+	if agua == null:
+		p.queue_free()
+		return false
+	_pieza = p
+	_agua = agua
+	# La lámina, a la medida del hueco de la pila (no es redondo ni está centrado: un disco asomaba por la pared o dejaba rendija).
+	var lamina: ArrayMesh = preload("res://presentacion/lamina_hueco.gd").malla(PiezaPuzle3D.malla_modelo("pila_piedra"), _agua.position.y)
+	if lamina != null:
+		_agua.mesh = lamina
+	_mat_agua = StandardMaterial3D.new()
+	_mat_agua.albedo_color = COLOR_RAYO
+	_mat_agua.roughness = 0.1
+	_mat_agua.emission_enabled = true
+	_mat_agua.emission = COLOR_RAYO
+	_mat_liquido = Recursos.liquido()
+	_mat_liquido.set_shader_parameter("suavidad_contacto", 0.025)      # la cavidad mide centímetros (como los recipientes de MaterialPuzle3D)
+	_agua.material_override = _mat_liquido
+	_agua.visible = false
+	return true
+
+
 func _dibujar() -> void:
+	if _dibujar_pieza():
+		return
 	var mp := StandardMaterial3D.new()
 	mp.albedo_color = COLOR_PIEDRA
 	mp.roughness = 0.9
@@ -168,7 +208,12 @@ func _process(delta: float) -> void:
 		for em in get_tree().get_nodes_in_group("emisor_rayo"):
 			if (em.get("electrificada") as Array).has(celda):
 				electrificada = true
-		_mat_agua.albedo_color = COLOR_RAYO if electrificada else COLOR_AGUA
-		_mat_agua.emission_enabled = electrificada
-		_mat_agua.emission = COLOR_RAYO
+		if _pieza != null:
+			if electrificada != _era_electrificada:
+				_era_electrificada = electrificada
+				_agua.material_override = _mat_agua if electrificada else _mat_liquido
+		else:
+			_mat_agua.albedo_color = COLOR_RAYO if electrificada else COLOR_AGUA
+			_mat_agua.emission_enabled = electrificada
+			_mat_agua.emission = COLOR_RAYO
 		if _feedback != null: _feedback.estado(mojado/T_MOJADO,0,0,1.0 if electrificada else 0.0)

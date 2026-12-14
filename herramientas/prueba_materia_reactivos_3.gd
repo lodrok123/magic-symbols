@@ -104,9 +104,10 @@ func _colmena_nido() -> void:
 	col.preparar(_celda(), "T11")
 	_poner(col)
 	await process_frame
-	_ok("colmena: calor y aire sin etiquetas reaccionan (también con Hechizo); humedad, frío, corriente, sólido denso, magma y naturaleza no",
+	# 13/12 (Pablo: «un golpe con tierra haga temblar el árbol y tire la colmena con abejas»): con su árbol, el sólido denso (tierra) también la tira.
+	_ok("colmena: calor, aire y (con árbol) sólido denso sin etiquetas reaccionan (también con Hechizo); humedad, frío, corriente, magma y naturaleza no",
 		col.spell_reacts(calor) and col.spell_reacts(soplo) and col.spell_reacts(calor, Vector3.ZERO, _h(calor)) and col.spell_reacts(soplo, Vector3.ZERO, _h(soplo))
-		and not col.spell_reacts(humedo) and not col.spell_reacts(frio) and not col.spell_reacts(rayo) and not col.spell_reacts(pesado) and not col.spell_reacts(magma) and not col.spell_reacts(natur))
+		and not col.spell_reacts(humedo) and not col.spell_reacts(frio) and not col.spell_reacts(rayo) and col.spell_reacts(pesado) == (col._arbol != null) and not col.spell_reacts(magma) and not col.spell_reacts(natur))
 	col.on_spell_hit(humedo, Vector3.ZERO, _h(humedo))
 	_ok("colmena: la humedad no la toca", col.estado == "colgada")
 	col.on_spell_hit(soplo, Vector3.ZERO, _h(soplo))

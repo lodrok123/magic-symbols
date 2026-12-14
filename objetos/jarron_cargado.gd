@@ -15,6 +15,7 @@ extends RefCounted
 ## Sin los consumibles gastados: es un efecto del escenario, no sale de la bolsa.
 
 const Tinaja = preload("res://objetos/tinaja_fragil_3d.gd")
+const HumoToy = preload("res://presentacion/vfx/toy/humo_toy.gd")
 
 ## Interruptor de todo lo de los jarrones cargados. Apagado, un jarrón con `contenido` se rompe como uno vacío (sin efecto ni marca).
 static var ACTIVO: bool = true
@@ -107,8 +108,54 @@ static func romper_en(arbol: SceneTree, contenido: String, punto: Vector3, jugad
 		res["enemigos"] = int(r.get("enemigos", 0))
 		res["objetos"] = int(r.get("objetos", 0))
 		res["casillas"] = int(r.get("casillas", 0))
+		if contenido == "humo":
+			# 13/12 (Pablo, revisión de reactivos: «No sale humo»): `Lanzables.aplicar` solo hace la REGLA (los enemigos pierden de vista a la jugadora); la nube que se
+			# ve la ponía el proyectil `Lanzable3D`, y aquí no hay proyectil. Ahora el jarrón saca su nube, del radio y la duración de la bomba de humo.
+			var ef: Dictionary = Objetos.efecto(String(fila["objeto"]))
+			nube_humo(arbol, punto, float(ef.get("radio", 2.0)) * Terreno3D.casilla, float(ef.get("dura", 4.0)))
+			res["nube"] = true
 	PlayLog.event("jarron_cargado", {"contenido": contenido, "causa": causa, "enemigos": res["enemigos"]})
 	return res
+
+
+## 13/12: la NUBE DE HUMO que se ve al romperse el jarrón de humo: bocanadas grises de humo toon (el mismo módulo del polvo y el viento) que llenan un disco de
+## `radio` u durante `dura` s y luego se deshacen. Solo presentación. Devuelve el nodo (grupo `nube_humo_jarron`; meta `bocanadas` = las emitidas).
+static func nube_humo(arbol: SceneTree, punto: Vector3, radio: float, dura: float) -> Node3D:
+	if arbol == null:
+		return null
+	var padre: Node = arbol.current_scene if arbol.current_scene != null else arbol.root
+	var raiz := Node3D.new()
+	raiz.name = "NubeHumoJarron"
+	raiz.add_to_group("nube_humo_jarron")
+	padre.add_child(raiz)
+	raiz.global_position = punto
+	var humo: Node3D = HumoToy.new()
+	raiz.add_child(humo)
+	humo.montar(120, {"mundo": false, "claro": Color(0.84, 0.84, 0.82), "sombra": Color(0.55, 0.55, 0.57), "viejo": Color(0.46, 0.46, 0.48),
+		"tam_ini": 0.8, "tam_fin": 2.1, "vida": 2.4, "deriva": Vector3(0.0, 0.22, 0.0), "opacidad": 0.92})
+	raiz.set_meta("bocanadas", 0)
+	var dado := RandomNumberGenerator.new()
+	dado.seed = int(absf(punto.x) * 131.0 + absf(punto.z) * 17.0) + 7
+	var soltar: Callable = func(n: int, r_max: float) -> void:
+		for i in n:
+			var ang: float = dado.randf() * TAU
+			var r: float = sqrt(dado.randf()) * r_max
+			var fuera := Vector3(cos(ang), 0.0, sin(ang))
+			humo.emitir(fuera * r + Vector3(0.0, 0.35 + dado.randf() * 0.6, 0.0), fuera * 0.35 + Vector3(0.0, 0.12, 0.0), 0.8 + dado.randf() * 0.4, 0.8 + dado.randf() * 0.5)
+		raiz.set_meta("bocanadas", int(raiz.get_meta("bocanadas")) + n)
+	soltar.call(10, radio * 0.25)                 # el estallido: sale del jarrón…
+	var edad: Array = [0.0]
+	var reloj := Timer.new()
+	reloj.wait_time = 0.12
+	reloj.autostart = true
+	raiz.add_child(reloj)
+	reloj.timeout.connect(func() -> void:
+		edad[0] += 0.12
+		if edad[0] < dura:
+			soltar.call(4, radio * clampf(0.25 + edad[0] / 0.6, 0.25, 0.85))      # …y se abre hasta casi todo el radio en 0,4 s
+		elif edad[0] > dura + 2.8:
+			raiz.queue_free())
+	return raiz
 
 
 ## El derrame sin daño de la tinaja frágil (mismas funciones y mismos contratos que `TinajaFragil3D.romper`), centrado en la casilla de `punto`.

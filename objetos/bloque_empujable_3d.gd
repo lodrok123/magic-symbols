@@ -57,6 +57,7 @@ const T_HUNDIDO: float = 1.2            ## s que pasa hundido en la lava (invisi
 const ALTO: float = 1.5                 ## u: alto de la caja que se golpea con hechizos
 const ESCALA_PIEDRA: Vector3 = Vector3(1.55, 1.9, 1.55)      ## el modelo mide 1,0 × 0,7 × 1,0 (una losa): se ensancha y se alza hasta parecer un bloque en una casilla de 2,3
 const LADO_HIELO: float = 1.56
+const LADO_MODELO_HIELO: float = 0.5    ## u: lado del cubo de `arte/piezas/cubo_hielo.tscn` (un cubo de 0,5 con la base en y = 0)
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 
 ## Registro de los bloques por casilla (la que ocupan o acaban de reservar). Solo para consultas entre bloques y para el pulso.
@@ -104,6 +105,16 @@ var _a_freno: float = 0.0
 var _sost_frame: int = -99
 var _sost_dir: Vector2i = Vector2i.ZERO
 var _sonido: AudioStreamPlayer3D = null
+## 13/12 (Pablo, revisión de reactivos, roca de magma: «Debería quemarte»): la roca `variante=magma` está CALIENTE. Tocarla o empujarla quema a la jugadora
+## (`Jugador3D.dano_ambiental`, el mismo daño y el mismo aviso que el suelo quemado: QUEMA_MAGMA cada T_QUEMA_MAGMA s mientras siga pegada) y se nota: una luz
+## roja que late, ascuas que suben y calima. Hundida en la lava no quema.
+const QUEMA_MAGMA: float = 2.0          ## = Jugador3D.QUEMADA_DANO
+const T_QUEMA_MAGMA: float = 0.5        ## s entre dos quemaduras
+const MARGEN_QUEMA: float = 0.42        ## u desde la cara de la roca a las que ya quema (el radio de la jugadora y un poco más)
+var caliente: bool = false
+var quemaduras: int = 0                 ## veces que ha quemado a la jugadora (las pruebas)
+var _luz_calor: OmniLight3D = null
+var _t_calor: float = 0.0
 
 
 ## `mundo` = la maqueta (da el modelo con su escala); sin ella se carga `arte/piezas/bloque_enlace.tscn`.
@@ -145,6 +156,64 @@ func _ready() -> void:
 			_poner_caja_piedra()
 	elif not _poner_piedra():
 		_poner_caja_piedra()
+	if material == "roca" and variante == "magma":
+		_poner_calor()
+
+
+## La roca de magma: luz que late, ascuas, calima y el reloj que quema a quien la toca.
+func _poner_calor() -> void:
+	caliente = true
+	var alto: float = 1.0
+	if _cuerpo != null:
+		alto = maxf(0.6, Pieza3D._caja(_cuerpo, Transform3D.IDENTITY).size.y)
+	_luz_calor = OmniLight3D.new()
+	_luz_calor.name = "luz_calor"
+	_luz_calor.light_color = Color(1.0, 0.16, 0.03)
+	_luz_calor.omni_range = Terreno3D.casilla * 1.3
+	_luz_calor.light_energy = 1.1
+	_luz_calor.shadow_enabled = false
+	_luz_calor.position = Vector3(0.0, alto * 0.75, 0.6)
+	add_child(_luz_calor)
+	# Ascuas rojas y naranjas que suben despacio (nunca amarillas).
+	var ascuas: GPUParticles3D = VfxPuzle3D._emisor(self, Vector3(0.0, alto * 0.55, 0.0), "", 10, 1.3, 0.11, 0.9,
+		{"color": Color(1.0, 0.20, 0.03, 1.0), "hdr": 1.3, "gravedad": 0.9, "abanico": 35.0, "continuo": true, "radio_emision": 0.55})
+	ascuas.name = "ascuas_calor"
+	# Calima: humo oscuro y fino sobre la roca.
+	var calima: GPUParticles3D = VfxPuzle3D._emisor(self, Vector3(0.0, alto, 0.0), "", 6, 1.6, 0.55, 0.5,
+		{"color": Color(0.16, 0.10, 0.09, 0.42), "gravedad": 0.5, "abanico": 20.0, "continuo": true, "radio_emision": 0.3, "crece": true})
+	calima.name = "calima_calor"
+	var reloj := Timer.new()
+	reloj.name = "reloj_calor"
+	reloj.wait_time = 0.1
+	reloj.autostart = true
+	reloj.timeout.connect(_tic_calor)
+	add_child(reloj)
+
+
+## Cada 0,1 s: late la luz y, si la jugadora está pegada a la roca (o la va empujando), la quema cada T_QUEMA_MAGMA s.
+func _tic_calor() -> void:
+	_t_calor += 0.1
+	if _luz_calor != null:
+		_luz_calor.visible = not hundido_en_lava
+		_luz_calor.light_energy = 1.1 + 0.4 * sin(_t_calor * 5.0)
+	for nombre in ["ascuas_calor", "calima_calor"]:
+		var em: GPUParticles3D = get_node_or_null(nombre) as GPUParticles3D
+		if em != null:
+			em.emitting = not hundido_en_lava
+	if hundido_en_lava or not is_inside_tree():
+		return
+	var j: Jugador3D = Botin.jugador_de(self)
+	if j == null or not is_instance_valid(j) or j.muerto:
+		return
+	var d: Vector3 = j.global_position - global_position
+	var medio: float = Terreno3D.casilla * 0.5 + MARGEN_QUEMA
+	var toca: bool = acoplado or (absf(d.x) <= medio and absf(d.z) <= medio and absf(d.y) < ALTO)
+	if not toca:
+		return
+	if fmod(_t_calor, T_QUEMA_MAGMA) < 0.1:
+		if j.dano_ambiental(QUEMA_MAGMA, "fuego") > 0.0:
+			quemaduras += 1
+			Sfx.play(self, "fuego")
 
 
 func _exit_tree() -> void:
@@ -252,6 +321,22 @@ func _poner_caja_piedra() -> void:
 
 ## El hielo: un cubo translúcido azulado, liso y con un fulgor frío (no hay textura de hielo en `arte/suelo_meshy`).
 func _poner_hielo() -> void:
+	# 13/12 (Pablo, revisión de reactivos: «revisar el asset»; era una caja lisa azul clara, sin aristas ni grietas: se leía como una losa de color, no como hielo).
+	# Ahora el `cubo_hielo` de Meshy (el mismo bloque de hielo de las piezas), a escala uniforme hasta LADO_HIELO de lado. Sin modelo, la caja de siempre.
+	var ruta: String = "res://arte/piezas/cubo_hielo.tscn"
+	if ResourceLoader.exists(ruta):
+		var escena: PackedScene = load(ruta) as PackedScene
+		var n: Node3D = escena.instantiate() as Node3D if escena != null else null
+		if n != null:
+			var cuerpo_pieza: Node = n.get_node_or_null("cuerpo")      # la colisión de la pieza de decorado: aquí la da el propio bloque
+			if cuerpo_pieza != null:
+				n.remove_child(cuerpo_pieza)
+				cuerpo_pieza.free()
+			n.name = "bloque"
+			n.scale = Vector3.ONE * (LADO_HIELO / LADO_MODELO_HIELO)
+			add_child(n)
+			_cuerpo = n
+			return
 	var m := MeshInstance3D.new()
 	m.name = "bloque"
 	var b := BoxMesh.new()

@@ -12,6 +12,7 @@ estilo = "bosque"
 agua_fisica = true
 agua_corre = false
 kit = "pruebas"
+cofres_de_letra = true
 
 [node name="Puzles" type="Node" parent="."]
 script = ExtResource("2_pz")

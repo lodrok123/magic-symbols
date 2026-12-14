@@ -17,6 +17,7 @@ func correr() -> void:
 	var c := Colmena3D.new()
 	c.name = "colmena_qa"
 	c.nivel = "qa_visual"
+	c.con_arbol = false          # 13/12: esta prueba mide el asset suelto (`arbol=no`); con árbol va agrandado y cae hasta el suelo (abajo)
 	root.add_child(c)
 	var partida: AABB = Pieza3D._caja(c._visual,Transform3D.IDENTITY)
 	comprobar(partida.position.is_equal_approx(caja.position) and partida.size.is_equal_approx(caja.size),"Separar conserva las dimensiones del asset real")
@@ -33,12 +34,14 @@ func correr() -> void:
 	var recarga := Colmena3D.new()
 	recarga.name = "colmena_qa"
 	recarga.nivel = "qa_visual"
+	recarga.con_arbol = false
 	root.add_child(recarga)
 	comprobar(recarga.estado == "vacia" and not recarga._panal.visible and recarga._visual.scale == escala,"Recargar conserva la misma representación vacía sin reducir escala")
 	recarga.free()
 	c = Colmena3D.new()
 	c.name = "cera_qa"
 	c.nivel = "qa_visual"
+	c.con_arbol = false
 	root.add_child(c)
 	var rama_antes: Node3D = c._visual.get_node("soporte")
 	var mesh_rama: Mesh = rama_antes.get_child(0).mesh
@@ -60,6 +63,21 @@ func correr() -> void:
 	comprobar(not quemada._panal.visible and quemada._visual.get_node("soporte").visible and quemada._visual.get_node("soporte").get_child(0).mesh.get_faces().size()/3 == 1018,"Recargar cera consumida mantiene solo la rama completa")
 	quemada.free()
 	original.free()
+	# 13/12: con su árbol (lo normal desde hoy): cuelga agrandada, la TIERRA la tira y el panal llega al suelo y desaparece.
+	var ca := Colmena3D.new()
+	ca.name = "arbol_qa"
+	ca.nivel = "qa_visual"
+	ca.preparar(Vector2i(1, 1), "qa_visual")
+	root.add_child(ca)
+	comprobar(ca._arbol != null,"Con árbol: trae su árbol")
+	comprobar(ca._visual.scale.is_equal_approx(Vector3.ONE * Colmena3D.ESCALA_EN_ARBOL),"Con árbol: agrandada por igual en los tres ejes "+str(ca._visual.scale))
+	comprobar(Terreno3D.fuente == null or Terreno3D.bloqueada(Vector2i(1, 1)),"Con árbol: el árbol ocupa la casilla (si hay fuente de solidez)")
+	var cae: Vector2i = ca.casilla_de_caida(Vector3(-1, 0, 0))
+	var botin_t: Array = ca.caer_panal("tierra", Vector3(-1, 0, 0))
+	comprobar(ca.estado == "vacia" and ca.via_caida == "tierra" and not botin_t.is_empty() and cae == Vector2i(2, 1),"Con árbol: la tierra tira el panal a la casilla del lado del golpe")
+	await create_timer(Colmena3D.T_CAIDA + 0.4).timeout
+	comprobar(not ca._panal.visible,"Con árbol: tras caer desaparece el panal")
+	ca.free()
 	for modelos in [true,false]:
 		PiezaFuego3D.usar_modelos = modelos
 		var cuerda := Cuerda3D.new()
