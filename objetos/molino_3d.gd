@@ -569,13 +569,13 @@ func enlazar(destino: Node3D) -> void:
 
 
 ## Un engranaje (disco con dientes) en el plano YZ local: gira alrededor de su X local, como la rueda.
-func _hacer_engranaje(r: float, dientes: int, mat: Material) -> Node3D:
+func _hacer_engranaje(r: float, dientes: int, mat: Material, grosor: float = 0.08) -> Node3D:
 	var g := Node3D.new()
 	var disco := MeshInstance3D.new()
 	var cm := CylinderMesh.new()
 	cm.top_radius = r
 	cm.bottom_radius = r
-	cm.height = 0.08
+	cm.height = grosor
 	disco.mesh = cm
 	disco.rotation.z = PI * 0.5
 	disco.material_override = mat
@@ -585,7 +585,7 @@ func _hacer_engranaje(r: float, dientes: int, mat: Material) -> Node3D:
 		brazo.rotation.x = TAU * float(k) / float(dientes)
 		var d := MeshInstance3D.new()
 		var bm := BoxMesh.new()
-		bm.size = Vector3(0.08, 0.1, 0.09)
+		bm.size = Vector3(grosor, 0.1, 0.09)
 		d.mesh = bm
 		d.position = Vector3(0.0, r + 0.04, 0.0)
 		d.material_override = mat
@@ -740,8 +740,9 @@ func _physics_process(delta: float) -> void:
 ##   · al engranar: se desliza hasta la rueda, suena un golpe seco, se vuelve de latón y gira con ella;
 ##   · al soltar: se separa con un golpe más sordo y se para, aunque la rueda siga dando vueltas por inercia.
 ## Solo dibujo y sonido: no cambia cuándo se emite `girando` ni lo que abre.
-const X_PINON: float = 0.62             ## u desde el centro de la rueda, a lo largo del eje, con el piñón engranado
-const HUECO_PINON: float = 0.16         ## u que se separa cuando no engrana
+const X_PINON: float = 0.39             ## u desde el centro de la rueda, a lo largo del eje, con el piñón engranado: pegado al costado de la rueda (en la foto, a 0,62 quedaba suelto)
+const HUECO_PINON: float = 0.34         ## u que se separa cuando no engrana: un hueco que se ve desde la cámara
+const GROSOR_PINON: float = 0.18        ## u de canto: la cámara lo ve de canto, y con 0,08 era una raya
 const T_EMBRAGAR: float = 0.14          ## s que tarda en deslizarse
 const SFX_EMBRAGUE: String = "vagoneta_junta"      ## golpe metálico de enganche (reaprovechado; no hay uno propio)
 var enganches: int = 0                  ## veces que ha engranado (las pruebas)
@@ -765,7 +766,7 @@ func _montar_embrague() -> void:
 	_mat_pinon.albedo_color = COLOR_HIERRO
 	_mat_pinon.metallic = 0.5
 	_mat_pinon.roughness = 0.5
-	_pinon = _hacer_engranaje(0.3, 10, _mat_pinon)
+	_pinon = _hacer_engranaje(0.3, 10, _mat_pinon, GROSOR_PINON)
 	_eje_fijo.add_child(_pinon)
 	# El extremo que da a la cámara (+Z) si el eje va de norte a sur; si va de este a oeste, el del este.
 	var a: Vector3 = _eje_fijo.basis.x.normalized()
