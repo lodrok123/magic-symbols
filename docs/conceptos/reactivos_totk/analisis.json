@@ -1,0 +1,106 @@
+{
+ "fecha": "2026-12-14",
+ "autor": "Claude",
+ "titulo": "Ideas nuevas de reactivos a partir del estudio de TOTK",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Doce ideas sacadas de docs/ROMFS_REACTIVIDAD_TOTK_2026-12-14.md. Ninguna está montada. La foto es la pieza actual de la que parte cada idea, no el resultado. Solo fuego, agua y tierra.",
+ "puzles": {
+  "nido_fuego": {
+   "existe": "El nido en el árbol con sus dos vías (tierra y viento) y el objeto «huevo». La seta ya hace esto mismo (seta, seta asada, seta húmeda).",
+   "falta": "Objeto «huevo asado» con su icono, la vía de fuego del nido y la fila en reactivos_mapa.tsv.",
+   "riesgo": "Que quemar el nido parezca siempre mejor que sacudirlo. El asado debería servir para otra receta, no ser «mejor».",
+   "mejora": "Que el nido quemado tarde más en volver a tener huevos que el sacudido.",
+   "coste": "pequeño",
+   "recomendacion": "hacer ahora"
+  },
+  "tinaja_volcar": {
+   "existe": "La tinaja que vierte al regarla, el agua aprobada y los canales. La tierra ya da dirección al sacudir el nido.",
+   "falta": "Vía de tierra en la tinaja, cuatro orientaciones de vertido y el modelo tumbado (el mismo, girado; sin deformar).",
+   "riesgo": "Que se pueda volcar hacia un sitio sin canal y el puzle quede sin solución: hay que poder volver a llenarla y enderezarla.",
+   "mejora": "Que una tinaja volcada apague un fuego o moje a un enemigo en esa dirección.",
+   "coste": "medio",
+   "recomendacion": "hacer ahora"
+  },
+  "campana_senuelo": {
+   "existe": "La campana, el estado «busca» de los enemigos (van al último punto visto) y la investigación de la bomba de humo.",
+   "falta": "Que el enemigo tenga oído: una pista de ruido con posición y alcance, separada del último avistamiento. Es el caso RF03 del plan.",
+   "riesgo": "Que sirva para vaciar un campamento entero sin riesgo. Alcance corto y solo los que no te están viendo.",
+   "mejora": "El mismo ruido al caer el tronco puente o al romperse una caja.",
+   "coste": "medio",
+   "recomendacion": "hacer ahora"
+  },
+  "caldera_niebla": {
+   "existe": "La caldera que se pone al rojo y da vapor doble (hecha el 14/12) y la regla de cobertura del vapor, probada en el banco pero apagada en la campaña.",
+   "falta": "Encender la cobertura en la campaña (depende de tu playtest de R1) y colocar una caldera en un sitio con enemigos.",
+   "riesgo": "Que dos calderas seguidas hagan el sigilo gratis. Una por encuentro y que se enfríe sola, como ahora.",
+   "mejora": "Que la caldera al rojo también queme a quien la toca, como la roca de magma.",
+   "coste": "pequeño",
+   "recomendacion": "hacer ahora"
+  },
+  "resina_ambar": {
+   "existe": "El tronco de resina nuevo (tocón con charco ámbar), los objetos resina y corteza, y las ramas que ya dan carbón si las quemas.",
+   "falta": "Objeto «ámbar» con icono, las vías de fuego y tierra, y decidir para qué recetas sirve cada producto.",
+   "riesgo": "Tres productos de una pieza pueden marear. Si el ámbar no tiene receta propia, sobra.",
+   "mejora": "Que la resina derretida prenda el suelo de alrededor un momento.",
+   "coste": "pequeño",
+   "recomendacion": "hacer ahora"
+  },
+  "molino_embrague": {
+   "existe": "Molino3D con las dos velocidades y la señal «girando» con histéresis; el sistema de poleas.",
+   "falta": "La señal visual y sonora del enganche. Es el caso RF07 del plan. No cambia cuándo se abre nada.",
+   "riesgo": "Poco: es solo lectura. Que el clic se confunda con el de las placas.",
+   "mejora": "Una rueda suelta de adorno que gire sin abrir nada, para enseñar la diferencia.",
+   "coste": "pequeño",
+   "recomendacion": "hacer ahora"
+  },
+  "arbol_talar": {
+   "existe": "El árbol sacudible, el tronco puente con caída dirigida (no se toca), el tocón y el tronco libre que arde y deja carbón.",
+   "falta": "La transformación con dos salidas, guardarla en la partida sin duplicar, y qué pasa si la casilla de caída está ocupada. Es el caso RF09.",
+   "riesgo": "Que la jugadora tale árboles que hacen de pared. Solo árboles marcados en el mapa, nunca los de borde.",
+   "mejora": "Que el tronco caído haga ruido y atraiga goblins (con la idea de la campana).",
+   "coste": "grande",
+   "recomendacion": "después"
+  },
+  "tocon_rebrota": {
+   "existe": "El bancal de tocón, que ya brota con agua y se quema con fuego (hecho el 14/12).",
+   "falta": "Unirlo al árbol talado: el mismo tocón, un reloj de rebrote y guardarlo en la partida.",
+   "riesgo": "Bucle de talar y regar para sacar madera sin fin. Hace falta un reloj largo.",
+   "mejora": "Que solo rebrote si la casilla está mojada de verdad (agua real), como el bancal.",
+   "coste": "medio",
+   "recomendacion": "después"
+  },
+  "roca_magma_agua": {
+   "existe": "La roca de magma que quema (hecha el 14/12), las rocas empujables, el vapor del agua y los braseros.",
+   "falta": "La transición magma → roca normal al tocar agua, y el encendido por contacto.",
+   "riesgo": "Que apagarla sin querer deje un puzle sin su fuente de calor: tiene que haber otra manera de encender.",
+   "mejora": "Que la nube sirva de cobertura (con la idea de la caldera).",
+   "coste": "medio",
+   "recomendacion": "después"
+  },
+  "setas_riego": {
+   "existe": "El corro de setas recogible y transformable (hecho el 13/12) y el reloj del nido (45 s).",
+   "falta": "El estado «recogido pero vivo», el reloj y guardarlo.",
+   "riesgo": "Setas infinitas cerca de un río. Reloj largo o tope por visita.",
+   "mejora": "Que según con qué lo riegues salga otra variedad.",
+   "coste": "pequeño",
+   "recomendacion": "después"
+  },
+  "seto_mojado_legible": {
+   "existe": "El papel «mojable», que ya existe pero casi nadie lleva, y el tinte de mojado de las piezas.",
+   "falta": "Decidir si pasa a ser de serie en setos y telarañas (hoy el agua no les hace nada) y la señal visual sin interceptar. Toca la decisión de R2.",
+   "riesgo": "Cambia puzles de fuego aceptados: mojar por accidente un seto que había que quemar.",
+   "mejora": "Empezar solo por los setos nuevos, marcados en el mapa.",
+   "coste": "medio",
+   "recomendacion": "después"
+  },
+  "cuenco_contenido": {
+   "existe": "El cuenco con agua y vapor, el jarrón de resina y los braseros.",
+   "falta": "El contenido como parte del cuenco (caso RF04 del plan), con su aspecto: resina ámbar en el hueco.",
+   "riesgo": "Es montar partes para una sola pieza. El plan pide un segundo uso antes de hacerlo.",
+   "mejora": "Que romper un jarrón de resina encima lo llene.",
+   "coste": "medio",
+   "recomendacion": "aparcar"
+  }
+ }
+}
