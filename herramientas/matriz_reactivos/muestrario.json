@@ -2819,6 +2819,35 @@
    "probar": "",
    "demo": [],
    "libro": []
+  },
+  {
+   "nombre": "arbol_talable",
+   "tipo": "arbol",
+   "params": "modelo=pino talable=si",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    108
+   ],
+   "desde": [
+    20,
+    110
+   ],
+   "origen": [
+    17,
+    105
+   ],
+   "probar": "Tres flechas de tierra (3) al árbol: tiembla dos veces y a la tercera cae hacia donde iba el golpe. Queda el tocón y un tronco suelto; quémalo (1) y deja carbón.",
+   "demo": [
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:2.5",
+    "fuego:3,2"
+   ],
+   "libro": []
   }
  ],
  "excluidos": {

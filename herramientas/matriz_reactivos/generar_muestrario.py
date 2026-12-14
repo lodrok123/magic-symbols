@@ -283,6 +283,9 @@ s("vena", "vena", "largo=4 dir=e", pieza=(2, 3), obj=(1, 3), desde=(1, 5),
   extra=["; pieza vena_b pulsador 1 3 modo=magia", "; puzle vena_corre cuando=vena_b.pulsado hace=vena.llenar"], demo=["fuego"],
   probar="Dale al botón con una flecha: la savia roja corre por el surco hasta el final y se queda latiendo. En el juego la llena el tintero (sello «tintero»).")
 s("tintero", "tintero", "vena=tintero_v glifo=haz abierto=mr.tintero.escrito", obj=(5, 3), desde=(5, 5), extra=["; pieza tintero_v vena 1 3 largo=4 dir=e"])
+# RF09 (14/12, plan de reactividad): el árbol secundario que la tierra derriba. Va al final para no mover los demás sellos.
+s("arbol_talable", "arbol", "modelo=pino talable=si", demo=["tierra", "esperar:0.8", "tierra", "esperar:0.8", "tierra", "esperar:2.5", "fuego:3,2"],
+  probar="Tres flechas de tierra (3) al árbol: tiembla dos veces y a la tercera cae hacia donde iba el golpe. Queda el tocón y un tronco suelto; quémalo (1) y deja carbón.")
 
 
 def _mover(linea, ox, oy):

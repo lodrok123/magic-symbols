@@ -670,7 +670,7 @@ const CLAVES: Dictionary = {
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
-	"arbol": {"modelo": "s:arbol_redondo|arbol_redondo_2|pino|pino_2"},
+	"arbol": {"modelo": "s:arbol_redondo|arbol_redondo_2|pino|pino_2", "talable": "b"},
 	"cristal": {"cada": "f", "alcance": "f"},
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "f", "mineral": "b"},
 	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag", "jefe": "b"},
@@ -4536,7 +4536,19 @@ func _crear(pz: Pieza) -> void:
 				vis_a = (mundo as Object).call("_pieza", id_a) as Node3D
 			if vis_a == null:
 				vis_a = _arbol_primitivo()
-			var ar := Reactivo3D.new()
+			# RF09 (14/12): `talable=si` = tres golpes de tierra lo derriban y deja tocón y tronco (objetos/arbol_talable_3d.gd). Sin la clave, el árbol de siempre.
+			var ar: Reactivo3D = null
+			if bool(pz.p.get("talable", false)):
+				var at := ArbolTalable3D.new()
+				at.nivel = nivel
+				if mundo is Object and (mundo as Object).has_method("_pieza"):
+					at.modelos = func(id_m: String) -> Node3D: return (mundo as Object).call("_pieza", id_m) as Node3D
+				if mundo is Object and (mundo as Object).has_method("_nuevo_reactivo"):
+					at.fabrica_tronco = func(c_t: Vector2i, p_t: Vector3, m_t: Node3D) -> Reactivo3D:
+						return (mundo as Object).call("_nuevo_reactivo", "tronco", c_t, p_t, m_t, "") as Reactivo3D
+				ar = at
+			else:
+				ar = Reactivo3D.new()
 			ar.name = pz.id
 			ar.add_child(vis_a)
 			var fx_a: Variant = (mundo as Object).get("_fx") if mundo is Object else null
