@@ -455,6 +455,11 @@ var muerto: bool = false
 var se_hundio: bool = false              ## murió ahogado (cae al agua), no por daño: sin botín
 var _punto_hundido: Vector3 = Vector3.ZERO   ## dónde se hundió (en la superficie), para el aviso y la animación
 var duracion_hundimiento: float = 0.0    ## s que dura el hundimiento real (el clip de ahogarse o TIEMPO_HUNDIMIENTO); 0 = aún no se ha hundido. Burbujas y sonido la copian
+## 13/12 (canouro jefe, `escenas/pt_canouro_jefe_glifos.gd`): IA de encargo. Si es válida y devuelve true, este fotograma manda ella sobre huir del fuego, ver y perseguir
+## (no sobre aturdido, congelado, `quieto` ni un ataque a medias). Recibe (delta, vel).
+var ia_propia: Callable = Callable()
+## 13/12: true = ahora mismo no teme al fuego (ni huye ni lo rodea: lo cruza y se quema). El canouro jefe lo pone durante la embestida.
+var sin_miedo_fuego: bool = false
 var quieto: bool = false                 ## R4 (17/10): sin IA (ni ve, ni persigue, ni ataca): los laboratorios lo ponen para tener dianas con vida. Sí recibe golpes, empuje y efectos
 ## C1 (28/10): false = el golpe cuerpo a cuerpo de la jugadora (`GolpeCuerpo`) le hace daño pero NO lo mueve (por masa). Lo pone a false el gólem de piedra (`Golem3D`, E3, 28/10).
 var empujable_golpe: bool = true
@@ -2215,6 +2220,8 @@ func _ia(delta: float) -> void:
 		_salto.continuar(delta)                    # 5/12: agazapado, en el aire o vendido tras caer (LobernoSalto): ya no decide nada más hasta que acabe
 		return
 	_forzar_ruta = maxf(0.0, _forzar_ruta - delta)
+	if ia_propia.is_valid() and ia_propia.call(delta, vel):
+		return                                     # 13/12: IA de encargo (canouro jefe)
 	if _huir_del_fuego(delta, vel):
 		return                                     # 21/11: el miedo al fuego manda sobre perseguir y patrullar (no sobre el cebo)
 	if _jefe_elem != null and (_jefe_elem.en_marcha() or (estado == "persigue" and objetivo != null)) and _jefe_elem.ia(delta, vel):
@@ -3171,7 +3178,7 @@ func _rodea_muros() -> bool:
 
 ## 21/11 · ¿Le da miedo el fuego? (ver MIEDO_FUEGO)
 func teme_fuego() -> bool:
-	return MIEDO_FUEGO and not elemental and not muerto and not fijo and not inmune_a("calor") and not inmune_a("fuego")
+	return MIEDO_FUEGO and not sin_miedo_fuego and not elemental and not muerto and not fijo and not inmune_a("calor") and not inmune_a("fuego")
 
 
 ## 21/11 · Casillas con fuego del mundo, Vector2i -> FUEGO_PELIGRO / FUEGO_FUENTE. Se calcula una vez por fotograma de física para todos los enemigos (`olvidar_fuego` lo fuerza).

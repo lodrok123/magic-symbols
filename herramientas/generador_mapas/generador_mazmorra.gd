@@ -2967,7 +2967,15 @@ func _poblar() -> void:
 		if String(nd_ini["a"]) != "":
 			destinos.append(String(nd_ini["a"]))
 			llegadas.append(String(nd_ini["llegada"]))
-	if destinos.size() > 0:
+	# 12/12: un LUGAR único pedido a mano para la sala de inicio (la boca de los túneles) se estampa ya: él dice dónde se llega y dónde va la salida de vuelta.
+	var lugar_ini: bool = _poner_lugar_de_inicio(s_ini, nv)
+	if lugar_ini and destinos.size() > 0:
+		var sal_ini: Vector2i = s_ini.get("lugar_salida", Vector2i(-1, -1))
+		if sal_ini.x >= 0:
+			_poner_salida_en(sal_ini, destinos[0], 1, String(s_ini.get("lugar_salida_extra", "")))
+		elif not _poner_salida_lado(s_ini, destinos[0], 1, inicio, _lado_b(0)):
+			avisos.append("El lugar de la sala de inicio no dice dónde va la salida a %s (`; salida_en x y` en su plantilla) y no queda sitio libre para ponerla." % destinos[0])
+	elif destinos.size() > 0:
 		if _poner_salida_lado(s_ini, destinos[0], 1, inicio, _lado_b(0)):
 			# 24/11 (Pablo: «que la entrada sea acorde a desde donde haya entrado»): el inicio es por donde se entra viniendo del primer
 			# destino, así que se arrima a su salida (a dos casillas, hacia dentro), en vez de quedarse en el centro de la sala.
@@ -3101,7 +3109,20 @@ func _poblar() -> void:
 				lejania = dm
 				sala_k = s
 		var puesta: bool = false
-		if not sala_k.is_empty():
+		if not sala_k.is_empty() and (sala_k.get("lugar_salida", Vector2i(-1, -1)) as Vector2i).x >= 0:
+			# 12/12: el claro de esta salida lleva un LUGAR único (el portón de leño) que dice dónde va la salida y por dónde se llega.
+			var sal_k: Vector2i = sala_k["lugar_salida"]
+			var lleg_k: Vector2i = sala_k.get("lugar_llegada", Vector2i(-1, -1))
+			_poner_salida_en(sal_k, destinos[k], k + 1, String(sala_k.get("lugar_salida_extra", "")))
+			if lleg_k.x < 0:
+				lleg_k = _llegada_junto_a(sal_k, sal_k, sala_k, _lado_b(k))
+			_ocupar(lleg_k)
+			var id_lleg_k: String = llegadas[k] if llegadas[k] != "" else "entrada_%d" % (k + 1)
+			_objeto(lleg_k, "entrada", id_lleg_k)
+			lineas.append("; pieza %s entrada %d %d" % [id_lleg_k, lleg_k.x, lleg_k.y])
+			con_salida.append(sala_k)
+			puesta = true
+		elif not sala_k.is_empty():
 			var llegada: Vector2i = _centro_libre(sala_k)
 			if llegada.x >= 0:
 				_ocupar(llegada)
@@ -3497,6 +3518,13 @@ func _poner_cabana(vivas: Array) -> void:
 	_cabana_hecha = {}
 	var modelo: String = String(p.get("cabana", "")).strip_edges()
 	if modelo == "" or modelo == "no":
+		# 12/12 (Pablo: la cabaña es «una sala única del bosque del guardabosques»): sin `cabana`, un LUGAR único que trae a la guardabosques en su plano
+		# (letra `m`) cuenta como la cabaña del nivel: el exportador pone el nodo de su diálogo y la interfaz la dibuja.
+		for lp in lugares_puestos:
+			var zl: Rect2i = lp["rect"]
+			for cl in letras:
+				if String(letras[cl]) == "m" and zl.has_point(cl) and _cabana_hecha.is_empty():
+					_cabana_hecha = {"c": zl.get_center(), "modelo": String(lp["plantilla"]), "guarda": cl, "sala": int(lp["sala"]), "huella": []}
 		return
 	if String(p["algoritmo"]) != "bosque":
 		avisos.append("La cabaña solo se levanta con el algoritmo «bosque»: no se pone.")
@@ -3869,10 +3897,13 @@ const CUEVA_DIRS: Array = [[0, -1, 0.0], [-1, 0, 90.0], [0, 1, 180.0], [1, 0, 27
 const CUEVA_BLOQUEANTES: Array = ["lost_wallgrassclump_a", "lost_wallgrassclump_b", "lost_wallgrassclump_c", "lost_glowingplant_a", "lost_singlecrystal_blue_a"]
 ## Paletas por tema (las de tools/mapa_cueva_terrafina_luz.py). «id*2» = peso 2. borde = pegado a una pared; borde_bajo = contra la pared SUR (solo cosas bajas);
 ## centro = piezas grandes donde la sala es ancha; suelo = menudo esparcido; grupos = familias de CUEVA_GRUPOS con su probabilidad.
+## 12/12 (Pablo: «intégralo para el bioma cueva y sus niveles»): las seis piezas de Meshy de arte/meshy/pasadizo_cueva (herramientas/separar_pasadizo_cueva.py) entran SUSTITUYENDO una a una
+## piezas de pack (así los dados no se mueven y cada mapa conserva su reparto): raices_colgantes por lost_root_c, berrocal_musgo por roca_musgosa, carro_fardos por el tocón de la boca y
+## el barril fe de la mina, losas_musgo por lost_flatstone_a y arco_moura_ladrillo (arco ciego contra la pared) por un escombro de la obra.
 const CUEVA_PALETAS: Dictionary = {
 	"galeria": {
-		"borde": ["lost_smallroot_a*2", "lost_smallroot_b*2", "lost_smallroot_c*2", "lost_smallroot_e*2", "lost_root_c*2", "raices_musgo*2", "musgo_colgante*2",
-			"lost_wallgrassclump_a", "lost_wallgrassclump_b", "roca_musgosa", "pn_fantasyforest_mossyrock_1", "lost_stonearray_c", "estalagmitas_a", "estalagmitas_b",
+		"borde": ["lost_smallroot_a*2", "lost_smallroot_b*2", "lost_smallroot_c*2", "lost_smallroot_e*2", "raices_colgantes*2", "raices_musgo*2", "musgo_colgante*2",
+			"lost_wallgrassclump_a", "lost_wallgrassclump_b", "berrocal_musgo", "pn_fantasyforest_mossyrock_1", "lost_stonearray_c", "estalagmitas_a", "estalagmitas_b",
 			"shd_forestrock_01", "shd_forestrock_03", "pn_fantasyforest_tinderfungus_1", "roca_est_1"],
 		"borde_bajo": ["piedras", "pn_mountains_pebble1", "lost_groundcover_a", "piedra_est_0", "shd_forestrock_scatter_01", "pn_fantasyforest_smallroot1"],
 		"centro": ["lost_stonecolumn_a", "lost_stalagmite_a", "lost_stalagmite_b", "estalagmitas_b", "lost_totemrock_a", "shd_rock_04"],
@@ -3882,7 +3913,7 @@ const CUEVA_PALETAS: Dictionary = {
 	"mina": {
 		"borde": ["lost_barrel_a", "lost_barrel_c", "lost_barrel_e", "lost_box_a", "lost_box_c", "lost_box_e", "lost_brokenbox_a", "lost_bag_a", "lost_bag_c",
 			"lost_woodsupport", "lost_sidesupport_a", "lost_toolbox", "lost_toolshelf", "lost_pickaxe", "lost_shovel", "lost_dynamite_b", "lost_barrier",
-			"lost_ledder", "fe_woodenplanks01", "fe_barrel01"],
+			"lost_ledder", "fe_woodenplanks01", "carro_fardos|escala=0.85"],
 		"borde_bajo": ["lost_woodenplank", "lost_rope_a", "lost_brokenparts", "lost_pickaxe", "piedras", "lost_dynamite_a"],
 		"centro": ["lost_trolley_c", "lost_brokenrail_a", "lost_brokenrail_b"],
 		"suelo": ["lost_brokenparts", "piedra_est_0", "lost_dynamite_a", "pn_mountains_pebble1", "lost_rope_b"],
@@ -3912,7 +3943,7 @@ const CUEVA_PALETAS: Dictionary = {
 		"suelo": ["piedra_est_0", "shd_forestrock_scatter_01", "lost_groundcover_b"],
 		"p_borde": 0.5, "p_centro": 0.10, "p_suelo": 0.10, "grupos": ["matas"], "p_grupo": 0.15},
 	"este": {
-		"borde": ["lost_root_c", "lost_root_d", "lost_smallroot_a", "lost_smallroot_d", "raices_musgo", "roca_musgosa", "pn_fantasyforest_mossyrock_2",
+		"borde": ["raices_colgantes", "lost_root_d", "lost_smallroot_a", "lost_smallroot_d", "raices_musgo", "berrocal_musgo", "pn_fantasyforest_mossyrock_2",
 			"lost_stonearray_c", "lost_crystal_red_a", "lost_crystal_red_c", "lost_singlecrystal_red_a", "shd_forestrock_03", "estalagmitas_a"],
 		"borde_bajo": ["piedras", "lost_singlecrystal_red_b", "pn_fantasyforest_smallroot1", "shd_forestrock_scatter_01"],
 		"centro": ["lost_stalagmite_b", "lost_stonearray_b", "pn_fantasyforest_mossyrock_4", "roca_est_0"],
@@ -3926,7 +3957,7 @@ const CUEVA_PALETAS: Dictionary = {
 		"p_borde": 0.5, "p_centro": 0.12, "p_suelo": 0.15, "grupos": ["brillantes"], "p_grupo": 0.20},
 	"boca": {
 		"borde": ["lost_fern_a", "shd_fern_01", "pn_fantasyforest_largefern1", "pn_fantasyforest_largefern3", "helechos_cueva", "lost_wallgrassclump_a",
-			"lost_bush", "shd_stump_old_02", "lost_smallroot_b", "pn_fantasyforest_ivyheart05", "tronco_musgoso", "roca_musgosa"],
+			"lost_bush", "carro_fardos|escala=0.85", "lost_smallroot_b", "pn_fantasyforest_ivyheart05", "tronco_musgoso", "berrocal_musgo"],
 		"borde_bajo": ["shd_mossy_grass_01", "lost_clover_cluster", "pn_fantasyforest_deadleaves1", "lost_roundleaf_cluster", "shd_branches_01"],
 		"centro": ["pn_fantasyforest_mossyrock_2"],
 		"suelo": ["shd_mossy_grass_01", "pn_fantasyforest_deadleaves1", "lost_clover_cluster", "pn_fantasyforest_grassmoss", "lost_flowers_a"],
@@ -3936,12 +3967,12 @@ const CUEVA_PALETAS: Dictionary = {
 	# sitios anchos (como el resto de piezas con cuerpo). Escalas UNIFORMES (las de la sala del rostro: losas 0,35 hundidas, piedras 0,13-0,16, hiedra y pilares a 1).
 	# Losas = el «suelo de ruina» del camino (el suelo base no cambia por zona: el enlosado es atrezo hundido); con raíces y matas de la cueva mezcladas.
 	"obra": {
-		"borde": ["ss_pillar_01_dmg|escala=1.0 sin_cuerpo=si*2", "ss_pillar_02|escala=1.0 sin_cuerpo=si*2", "ss_rubble_01|escala=1.5 sin_cuerpo=si*2", "ss_rubble_02|escala=1.4 sin_cuerpo=si",
+		"borde": ["ss_pillar_01_dmg|escala=1.0 sin_cuerpo=si*2", "ss_pillar_02|escala=1.0 sin_cuerpo=si*2", "ss_rubble_01|escala=1.5 sin_cuerpo=si*2", "arco_moura_ladrillo|escala=0.8 sin_cuerpo=si",
 			"lost_stonearray_c|escala=0.16 dy=-0.03 sin_cuerpo=si*2", "lost_calca_symbol_a*2", "lost_calca_symbol_b*2", "lost_calca_symbol_c*2", "lost_calca_symbol_d*2",
 			"lost_smallroot_a", "lost_smallroot_c", "raices_musgo", "lost_wallgrassclump_b"],
 		"borde_bajo": ["ss_rubble_01|escala=1.3 sin_cuerpo=si*2", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si*2", "piedras", "lost_groundcover_b"],
 		"centro": ["lost_stonecolumn_a", "ss_pillar_01_dmg|escala=1.1 sin_cuerpo=si", "ss_pillar_02|escala=1.1 sin_cuerpo=si"],
-		"suelo": ["lost_flatstone_a|escala=0.35 dy=-0.40 sin_cuerpo=si*3", "lost_flatstone_b|escala=0.35 dy=-0.60 sin_cuerpo=si*3", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si",
+		"suelo": ["losas_musgo|dy=-0.05 sin_cuerpo=si*3", "lost_flatstone_b|escala=0.35 dy=-0.60 sin_cuerpo=si*3", "lost_stonearray_c|escala=0.13 dy=-0.03 sin_cuerpo=si",
 			"ss_rubble_01|escala=1.2 sin_cuerpo=si", "lost_groundcover_b", "pn_fantasyforest_grassmoss"],
 		"p_borde": 0.5, "p_centro": 0.12, "p_suelo": 0.35, "grupos": ["matas", "raices"], "p_grupo": 0.12},
 }
@@ -4171,6 +4202,18 @@ func _vestir_cueva() -> void:
 		cuenta[pid] = int(cuenta.get(pid, 0)) + 1
 	var tabique: Callable = func(x: int, y: int) -> bool:
 		return (bool(suelo.call(x + 1, y)) and bool(suelo.call(x - 1, y))) or (bool(suelo.call(x, y + 1)) and bool(suelo.call(x, y - 1)))
+	# 12/12 (piezas de Meshy del pasadizo): cada SALIDA lleva su arco contra la pared que tiene al lado. La que va a un bosque, el arco de peñas con musgo; las demás
+	# (el pueblo, otro tramo de túnel), el arco de ladrillo de los Mouros. Solo aspecto (`sin_cuerpo=si`) y sin dados: el resto del vestido no cambia.
+	for l_sal in lineas:
+		var ts: PackedStringArray = String(l_sal).substr(1).strip_edges().split(" ", false)
+		if ts.size() >= 5 and ts[0] == "pieza" and ts[2] == "salida" and ts[3].is_valid_int() and ts[4].is_valid_int():
+			var cs := Vector2i(ts[3].to_int(), ts[4].to_int())
+			for d_sal in CUEVA_DIRS:
+				if not bool(suelo.call(cs.x + int(d_sal[0]), cs.y + int(d_sal[1]))):
+					var arco: String = "arco_penas_musgo" if String(l_sal).to_lower().contains("bosque") else "arco_moura_ladrillo"
+					anotar.call(arco, cs, "; atrezo %s " % arco, " giro=%.2f dx=%.2f dz=%.2f sin_cuerpo=si" % [float(d_sal[2]), float(d_sal[0]) * 0.9, float(d_sal[1]) * 0.9], "")
+					cuenta[arco] = int(cuenta.get(arco, 0)) + 1
+					break
 	# Antorchas: primero de pared (pared norte, este u oeste GRUESA: la sur queda de espaldas a la cámara y los tabiques son finos), luego de pie donde aún falte luz.
 	out.append("; -- antorchas (las monta escenas/cueva_terrafina_luz.gd con PiezaFuego3D: antorcha_pared / antorcha_pie)")
 	var celdas_por: Dictionary = {}                   # clave del dado → sus casillas candidatas
@@ -6640,7 +6683,9 @@ func _poner_a_mano(vivas: Array, nv: String, hasta: int = -1) -> void:
 		if s.is_empty():
 			avisos.append("El puzle «%s» estaba puesto en la sala %d, que ya no existe." % [cid, int(sid)])
 			huerfanos.append({"tipo": "puzle", "clave": str(int(sid)), "puzle": cid, "motivo": "la sala ya no existe"})
-		elif String(s["rol"]) != "" and String(s["rol"]) != "grande":
+		elif _lugar_con_papel(s, cid) and String(s["rol"]) == "inicio":
+			pass                                           # 12/12: el lugar del claro de inicio ya se puso (o se avisó) en el paso 1 de `_poblar`
+		elif String(s["rol"]) != "" and String(s["rol"]) != "grande" and not _lugar_con_papel(s, cid):
 			avisos.append("El puzle «%s» no se pone en la sala %d: es la sala de %s." % [cid, int(sid), String(s["rol"])])
 			huerfanos.append({"tipo": "puzle", "clave": str(int(sid)), "puzle": cid, "motivo": "es la sala de %s" % String(s["rol"])})
 		elif cid == CAMPAMENTO:
@@ -6664,6 +6709,62 @@ func _poner_a_mano(vivas: Array, nv: String, hasta: int = -1) -> void:
 				avisos.append("El puzle «%s» de la sala %d NO se puede resolver con las runas elegidas: pide %s." % [cid, int(sid), Catalogo.necesita_dicho(cat[cid])])
 			elif cat.has(cid) and bool(p.get("solo_aceptados", false)) and not Catalogo.aceptado(cat[cid]):
 				avisos.append("El puzle «%s» de la sala %d aún no está ACEPTADO en playtest (está «%s»): este mapa pide solo aceptados." % [cid, int(sid), String(cat[cid]["validacion"])])
+
+
+## 12/12 (Pablo: «adaptar el generador para admitir entradas y salidas únicas»): ¿puede ir la plantilla `cid` en la sala `s` AUNQUE tenga papel? Solo un LUGAR
+## único en la sala de inicio o en la de una salida, y sin receta (con receta, las salidas son nodos). La sala conserva su papel: el lugar es la llegada o la
+## salida del nivel (la boca de los túneles, el portón de leño) y dice en qué casillas van (`; llegada`, `; salida_en` de su plantilla).
+func _lugar_con_papel(s: Dictionary, cid: String) -> bool:
+	var rol: String = String(s.get("rol", ""))
+	if (rol != "inicio" and rol != "salida") or _receta_activa():
+		return false
+	var cat: Dictionary = Catalogo.todos()
+	return cat.has(cid) and Catalogo.es_lugar(cat[cid])
+
+
+## 12/12: el lugar único pedido a mano para la sala de INICIO, estampado ya (paso 1 de `_poblar`, antes de poner la salida de vuelta): la `S` pasa a su
+## `; llegada` (o a la `S` del lugar). true si se puso. Si no cabe, se avisa y la sala se queda como siempre.
+func _poner_lugar_de_inicio(s: Dictionary, nv: String) -> bool:
+	var cid: String = ""
+	for k in _puzles_mano:
+		if int(k) == int(s["id"]):
+			cid = String(_puzles_mano[k])
+	if cid == "" or not _lugar_con_papel(s, cid):
+		return false
+	var vieja: Vector2i = inicio
+	letras.erase(vieja)                                # la casilla del inicio queda libre: el lugar la puede pisar (`_estampar` mueve la S)
+	_ocupada.erase(vieja)
+	var motivo: String = _poner_puzle(s, cid, nv)
+	if motivo == "":
+		return true
+	letras[vieja] = "S"
+	_ocupar(vieja)
+	avisos.append("El lugar «%s» no se ha podido poner en la sala de inicio (%d): %s" % [cid, int(s["id"]), motivo])
+	huerfanos.append({"tipo": "puzle", "clave": str(int(s["id"])), "puzle": cid, "motivo": motivo})
+	return false
+
+
+## 12/12: la S del mapa, a la casilla `c` (la llegada de un lugar puesto en la sala de inicio). No toca la casilla vieja (ya está libre o es del lugar) y cambia
+## el objeto y la línea por copias, para que la foto de `_estampar` los pueda deshacer.
+func _inicio_a(c: Vector2i) -> void:
+	inicio = c
+	letras[c] = "S"
+	_ocupar(c)
+	for i in range(objetos.size()):
+		if String(objetos[i]["tipo"]) == "inicio":
+			var o2: Dictionary = (objetos[i] as Dictionary).duplicate()
+			o2["c"] = c
+			objetos[i] = o2
+	for i in range(lineas.size()):
+		if String(lineas[i]).begins_with("; pieza inicio entrada "):
+			lineas[i] = "; pieza inicio entrada %d %d" % [c.x, c.y]
+
+
+## 12/12: la salida `n` en la casilla `c` que dice el lugar (`; salida_en`), con sus claves de más.
+func _poner_salida_en(c: Vector2i, destino: String, n: int, extra: String) -> void:
+	_ocupar(c)
+	_objeto(c, "salida", "a_salida_%d" % n)
+	lineas.append(("; pieza a_salida_%d salida %d %d a=%s %s" % [n, c.x, c.y, destino, extra]).strip_edges())
 
 
 ## El reparto automático de plantillas en salas libres: `combate` = las de `; tipo combate`; si no, todas las demás (los puzles de siempre).
@@ -6777,6 +6878,8 @@ func _poner_puzle(s: Dictionary, cid: String, nv: String, de_barrera: bool = fal
 ## activador que deja queda en `_ultimo_act`.
 func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sitio: Vector2i, nv: String, de_barrera: bool = false, espejo: bool = false) -> bool:
 	_ultimo_act = ""
+	var papel: String = String(s["rol"])               # 12/12: un lugar en la sala de inicio o de una salida la deja con su papel (`_lugar_con_papel`)
+	var inicio_antes: Vector2i = inicio
 	var r: Rect2i = s["rect"]
 	var zona: Rect2i = Rect2i(sitio, Vector2i(tw, th))
 	if not Rect2i(1, 1, w - 2, h - 2).encloses(zona):
@@ -6875,6 +6978,13 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 					"golem": "golem", "verraco": "verraco", "asesino": "asesino", "loberno": "loberno", "cerrojo": "cerrojo"}.get(t[2], "catalogo"))
 				objetos.append({"c": cp, "tipo": icono, "id": t[1], "txt": t[2].substr(0, 1).to_upper()})
 			for k in range(5, t.size()):
+				if es_lugar and t[2] == "puente" and t[k].begins_with("celdas="):
+					# 13/12 (el muíño, con el río como agua `~`): el puente de un LUGAR sobre agua cuenta como paso (lo tiende su puzle), igual que los puentes que pone el generador.
+					# Sin esto la otra orilla queda como isla y el lugar «no cabe». Sobre cauce `c` (suelo para el generador) no cambia nada.
+					for par in t[k].substr(7).split("+", false):
+						var xy_p: PackedStringArray = par.split(",")
+						if xy_p.size() == 2 and _tipo(Vector2i(xy_p[0].to_int(), xy_p[1].to_int())) == AGUA:
+							_puentes[Vector2i(xy_p[0].to_int(), xy_p[1].to_int())] = true
 				if t[2] == "contador" and t[k].begins_with("de="):
 					var cs: Array = []
 					for par in t[k].substr(3).split("+", false):
@@ -6890,6 +7000,21 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			if String(o["id"]) == aid:
 				_activadores[aid] = {"id": aid, "tipo": "catalogo", "celdas": de_contador.get(aid, [o["c"]]), "pos": o["c"], "senal": act[1]}
 		mal = mal or not _activadores.has(aid)
+	# 12/12: un lugar en la sala de inicio se lleva la S a su llegada (`; llegada`; si no, su propia `S`) ANTES de comprobar que el mapa se resuelve desde ahí.
+	var de_papel: bool = es_lugar and not de_barrera and (papel == "inicio" or papel == "salida")
+	var llegada_l: Vector2i = Vector2i(-1, -1)
+	var salida_l: Vector2i = Vector2i(-1, -1)
+	if de_papel:
+		for par in [e.get("llegada_c", Vector2i(-1, -1)), e.get("entrada_c", Vector2i(-1, -1))]:
+			if llegada_l.x < 0 and (par as Vector2i).x >= 0:
+				llegada_l = sitio + (par as Vector2i)
+		if (e.get("salida_c", Vector2i(-1, -1)) as Vector2i).x >= 0:
+			salida_l = sitio + (e["salida_c"] as Vector2i)
+		if papel == "inicio":
+			if llegada_l.x < 0:
+				mal = true                                 # sin `; llegada` ni `S`, no hay dónde aparecer
+			else:
+				_inicio_a(llegada_l)
 	# Todo lo que se pisa sigue unido, la tierra también (contando lo cruzable) y el mapa se puede completar. Si no, se deshace.
 	if mal or (_componentes()[1] as Array).size() > 1 or (_componentes(true, _bloqueos)[1] as Array).size() > 1 or not _resoluble():
 		g = foto[0]
@@ -6902,6 +7027,7 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		_activadores = foto[7]
 		_letras_extra = foto[8]
 		_n_cat -= 1
+		inicio = inicio_antes
 		return false
 	if String(e["tipo"]) == "salida" and String(e["activa"]).contains("."):
 		_ultimo_act = inst + "_" + String(e["activa"]).split(".")[0]
@@ -6929,6 +7055,11 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 		s["catalogo"] = String(e["id"])
 		s["titulo"] = String(e["titulo"])
 		puzles_puestos[int(s["id"])] = String(e["id"])
+	if de_papel:
+		s["rol"] = papel                                # sigue siendo la sala de inicio o la de su salida
+		s["lugar_llegada"] = llegada_l                  # dónde van la llegada y la salida del nivel ((-1, -1): las elige `_poblar` como siempre)
+		s["lugar_salida"] = salida_l
+		s["lugar_salida_extra"] = String(e.get("salida_extra", ""))
 	return true
 
 
@@ -8651,7 +8782,7 @@ func _linea_de_lugar(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv
 		"zona", "camara":
 			if t.size() > 1:
 				t[1] = mover_pares.call(t[1])
-		"techo":
+		"techo", "muros_ruina":      # 12/12: `; muros_ruina x0 y0 x1 y1` (los `#` de ese rectángulo, con muros rectos de ruina) se traslada como el techo
 			if t.size() >= 5:
 				var x0: int = clampi(t[1].to_int() + d.x, marco.position.x, marco.end.x - 1)
 				var y0: int = clampi(t[2].to_int() + d.y, marco.position.y, marco.end.y - 1)

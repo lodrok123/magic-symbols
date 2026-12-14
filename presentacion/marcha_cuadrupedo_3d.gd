@@ -51,6 +51,24 @@ const TIPOS: Dictionary = {
 		"omega_parado": 3.8,
 		"giro_lento": 0.5,
 	},
+	# 12/12: el canouro jefe. Lobo grande y pesado: el modelo ya trae el lomo nivelado y la cabeza baja, así que casi no se le toca la postura; gira despacio.
+	"lobo_jefe": {
+		"lomo": 0.0,
+		"cabeza_parado": 0.0,
+		"cabeza_marcha": 8.0,
+		"cabeza_agachado": 10.0,
+		"estabilizar": 0.6,
+		"estabilizar_lateral": 0.7,
+		"cabeza_base": 0.0,
+		"vaiven_cabeza": 4.0,
+		"vaiven_lomo": 2.0,
+		"balanceo_hombros": 3.0,
+		"limite_mirada": 55.0,
+		"escala_pata_max": 1.0,
+		"omega": 3.2,
+		"omega_parado": 3.6,
+		"giro_lento": 0.5,
+	},
 }
 
 ## Por modelo: tipo, altura con la que se midió, clips (nombre en el GLB) y velocidad a la que NO patinan a reproducción ×1 (u/s medidas con `herramientas/medir_animales.gd` a `alto_ref`),
@@ -70,6 +88,20 @@ const PERFILES: Dictionary = {
 		"v_clip": {"Walk": 0.45, "Gallop": 1.55},
 		"v_patrulla": 0.6, "v_perseguir": 2.2, "v_acecho": 0.4, "v_cambio": 1.4,
 		"vel_min": 0.45, "vel_max": 2.2,
+		"conducta": {"tanteo": {"d_max": 4.6, "d_min": 2.6, "para": 0.4, "atras": 0.55, "v_atras": 0.45, "tanteos": 1},
+			"zigzag": {"grados": 24.0, "periodo": 0.9, "d_min": 1.8},
+			"arrancada": {"mult": 1.4, "t": 0.9, "d_ini": 3.0},
+			"retirada": {"t": 0.6, "v": 0.5}},
+	},
+	# 12/12: el canouro JEFE (arte/modelos/canouro_jefe.glb: mismos clips y esqueleto que el canouro, otra malla). Para Combate3D es un «canouro» (el guion de la sala le cambia
+	# el id después de crear esta capa: `escenas/pt_canouro_jefe.gd`); aquí solo cambian la postura (tipo «lobo_jefe», sin la joroba ni el cabeceo de hiena) y las medidas.
+	# `alto_ref` 0,486 = la altura a la que este modelo tiene las patas del canouro de 0,55 (es más bajo de orejas). A 1,07 u de alto: Walk no patina a ~1,0 u/s y Gallop a ~3,4.
+	"canouro_jefe": {
+		"tipo": "lobo_jefe", "alto_ref": 0.486,
+		"clip_trote": "Walk", "clip_correr": "Gallop", "clip_acecho": "Walk",
+		"v_clip": {"Walk": 0.45, "Gallop": 1.55},
+		"v_patrulla": 0.9, "v_perseguir": 2.2, "v_acecho": 0.6, "v_cambio": 1.9,
+		"vel_min": 0.45, "vel_max": 2.0,
 		"conducta": {"tanteo": {"d_max": 4.6, "d_min": 2.6, "para": 0.4, "atras": 0.55, "v_atras": 0.45, "tanteos": 1},
 			"zigzag": {"grados": 24.0, "periodo": 0.9, "d_min": 1.8},
 			"arrancada": {"mult": 1.4, "t": 0.9, "d_ini": 3.0},
@@ -363,7 +395,17 @@ func _process_modification() -> void:
 		if absf(yaw) > 0.0001:
 			r = Quaternion(Vector3.UP, yaw) * r
 		_girar(huesos[n], r)
+	_llevar_ataduras()
 	_registrar()
+
+
+## 12/12: lo que cuelga de un hueso (los ojos del velo del canouro, `NieblaCanouro3D`) se coloca con la pose FINAL. Un BoneAttachment3D toma la pose de la animación
+## sin esta capa, y con la cabeza girada por la capa (morro abajo, mirada a la presa) los ojos se quedaban flotando fuera de la cabeza.
+func _llevar_ataduras() -> void:
+	for c in _sk.get_children():
+		var at: BoneAttachment3D = c as BoneAttachment3D
+		if at != null and at.bone_idx >= 0:
+			at.transform = _sk.get_bone_global_pose(at.bone_idx)
 
 
 ## Para las pruebas (`medir = true`): la pose FINAL del esqueleto de este fotograma, tomada dentro del modificador. Fuera de él, Skeleton3D devuelve la pose de la animación sin modificadores.

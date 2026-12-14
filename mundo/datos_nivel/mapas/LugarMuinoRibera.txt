@@ -3,39 +3,40 @@
 ###############
 ###.........###
 ###.........###
-###...ccccc.###
-###.........###
-###ccccccccc###
 ###ccccccccc###
 ###.........###
-###.........###
-####...S...####
+###~~~~~~~~~###
+###~~~~R~~~~###
+##.....R.....##
+##...........##
+##.#...S...#.##
 ###############
 ###############
 ###############
 ; ======================================================================================================================================
 ;  EL MUÍÑO DE LA RIBERA · LUGAR ÚNICO DEL BOSQUE n.º 6 · PRIMERA PASADA (12/12/2026). Plantilla: herramientas/generador_mapas/catalogo/lugar_muino_ribera.txt
 ;  Concepto: docs/conceptos/lugares_bosque (ficha 6). ESTE ARCHIVO LO ESCRIBE herramientas/montar_lugares_bosque.py: los cambios se hacen allí.
-;  El molino al otro lado del río, con su canal: la compuerta a la izquierda y la rueda pegada a la casa. Desde esta orilla, una flecha de fuego abre la compuerta: el agua corre, la rueda gira y el puente se tiende. Cofre y salida en la otra orilla.
+;  El molino al otro lado del río, con su canal: la compuerta a la izquierda y la rueda pegada a la casa. Desde el espigón de losa que se mete en el río, AGUA con DOS flechas (a 3 casillas una sola no llega) abre la compuerta (el fuego se apaga al cruzar el río; la ficha pide «agua → paso»): el agua corre, la rueda gira y el puente se tiende. Cofre y salida en la otra orilla.
 ;  Se juega solo con escenas/PruebaLugarMuinoRibera.tscn. La S es la entrada del lugar.
 ; ======================================================================================================================================
 ; zona 3,3..11,11 bosque mezcla=0.5 nombre=lugar_muino_ribera rotulo=El_muíño_de_la_ribera botin=bosque
-; pieza rio cuenca 3 7 celdas=3,7..11,8 nivel=0.4 estable=si
 ; pieza puente puente 4 8 celdas=4,8+4,7
 ; puzle tiende cuando=molino.girando hace=puente.tender
 ; pieza manantial manantial 10 5 caudal=1.5 rampa=no
-; pieza canal cuenca 9 5 celdas=8,5..9,5
-; pieza molino molino 9 5 umbral=0.3 hechizo=no
-; pieza compuerta compuerta 7 5 abre_con=fuego
-; pieza desague cuenca 6 5 fijo=0.02
+; pieza canal cuenca 9 5 celdas=8,5..10,5 nivel=0.85
+; pieza molino molino 9 5 umbral=0.3 hechizo=no vertical=no
+; pieza compuerta compuerta 7 5 abre_con=agua modelo=esclusa
+; pieza tramo cuenca 4 5 celdas=4,5..6,5
+; pieza desague cuenca 3 5 fijo=0.02
+; pieza rebose cuenca 11 5 fijo=0.85
 ; pieza casa decorado 10 4 modelo=prov_watermill_house escala=0.42 dz=-0.15 dx=0.2
 ; pieza pena_a decorado 3 6 modelo=roca_est_musgo_0 dx=0.1
 ; pieza pena_b decorado 11 9 modelo=roca_est_musgo_2 giro=40
-; pieza pena_c decorado 6 9 modelo=roca_est_musgo_4 dz=-0.3
-; pieza pena_d decorado 5 4 modelo=roca_est_musgo_2 giro=-30
+; pieza pena_c decorado 5 9 modelo=roca_est_musgo_4 dz=-0.3
+; pieza pena_d decorado 4 4 modelo=roca_est_musgo_2 giro=-30
 ; pieza helecho_a decorado 3 10 modelo=lost_fern_a escala=1.8
 ; pieza helecho_b decorado 10 10 modelo=lost_fern_a escala=1.8
 ; pieza helecho_c decorado 8 9 modelo=lost_fern_a dz=-0.3 escala=1.8
-; pieza flor_a decorado 5 6 modelo=lost_violetflowercluster dx=0.3 escala=4
+; pieza flor_a decorado 6 6 modelo=lost_violetflowercluster dx=0.3 escala=4
 ; pieza flor_b decorado 3 4 modelo=lost_violetflowercluster escala=4
-; pieza cofre cofre 7 3 abierto=lugarmuinoribera.lugar.cofre da=oro:45+pocion:1
+; pieza cofre cofre 9 6 abierto=lugarmuinoribera.lugar.cofre da=oro:45+pocion:1

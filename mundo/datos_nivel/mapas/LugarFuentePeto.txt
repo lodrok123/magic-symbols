@@ -22,7 +22,7 @@
 ; pieza vela_a decorado 10 5 modelo=lost_candle_a escala=2 dx=-0.1 dz=-0.3
 ; pieza vela_b decorado 10 5 modelo=lost_candle_c escala=2 dx=0.3 dz=-0.2
 ; pieza banco decorado 9 5 modelo=lost_bench dx=0.1 dz=0.25 escala=1.4
-; pieza pila decorado 8 4 modelo=pila_ofrenda escala=1.3 dx=0.4
+; pieza pila decorado 8 4 modelo=pila_ofrenda escala=1.3 dx=0.4 solido=si
 ; pieza pena_a decorado 9 3 modelo=roca_est_musgo_0 dz=0.1
 ; pieza pena_b decorado 8 3 modelo=roca_est_musgo_2 dx=0.2 giro=40
 ; pieza pena_c decorado 11 5 modelo=roca_est_musgo_4 dx=0.1

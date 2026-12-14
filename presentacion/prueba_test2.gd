@@ -2604,6 +2604,16 @@ func _malla_tapa_oscurecida(c: Vector2i, y: float) -> ArrayMesh:
 	return st.commit()
 
 
+## 13/12 (Pablo, el muíño: el dique de la compuerta era un bloque marrón de losas en mitad de la hierba): la tapa de la casilla `c` se dibuja como SUELO (un dique de tierra, la orilla que sigue)
+## en vez de como lecho de losas. Solo dibujo. Lo pide la compuerta con `modelo=esclusa` (Compuerta3D._poner_esclusa).
+var _tapas_como_suelo: Dictionary = {}
+func tapa_cauce_como_suelo(c: Vector2i) -> void:
+	if not _tapas_cauce.has(c) or _mat_suelo == null:
+		return
+	_tapas_como_suelo[c] = true
+	(_tapas_cauce[c] as MeshInstance3D).mesh = _malla_bloque(ALTO, _mat_suelo, _mat_lado_suelo if _mat_lado_suelo != null else _mat_suelo)
+
+
 ## cauce profundo · aplica (o quita) la lectura de profundidad del cauce seco: color del lecho y de la pared, tapas con oclusión, grava nueva y bordes. Se llama sola al cambiar el interruptor.
 func aplicar_cauce_profundo() -> void:
 	if _tapas_cauce.is_empty() or _malla_lecho_plano == null or _mat_lecho_cauce == null:
@@ -2612,6 +2622,8 @@ func aplicar_cauce_profundo() -> void:
 	_mat_lecho_cauce.albedo_color = _albedo_lecho_base * (Color(LECHO_CAUCE_OSCURO, LECHO_CAUCE_OSCURO, LECHO_CAUCE_OSCURO) if p else Color.WHITE)
 	_mat_falda_cauce.albedo_color = _albedo_lecho_base * (Color(PARED_CAUCE_OSCURA, PARED_CAUCE_OSCURA, PARED_CAUCE_OSCURA) if p else Color.WHITE)
 	for c in _tapas_cauce.keys():
+		if _tapas_como_suelo.has(c):
+			continue
 		(_tapas_cauce[c] as MeshInstance3D).mesh = _malla_lecho_oscurecida(c) if p else _malla_lecho_plano
 	# cauce hondo: los fosos se rehacen (fondo con oclusión o liso, pared más oscura, hondo o no) y `_sincronizar_pozos` los vuelve a poner donde toque.
 	for pz in _pozos_cauce.values():
@@ -5101,7 +5113,31 @@ func _enlosada(q: Vector2i) -> bool:
 
 
 func _muro_de_ruina(q: Vector2i) -> bool:
-	return _en_mapa(q) and _letra(q) == "#"
+	return _en_mapa(q) and _letra(q) == "#" and (estilo == "ruinas" or _en_muros_ruina(q))
+
+
+## 12/12/2026 (Pablo, la laxe del laberinto: «para los muros usa muros rectos de ruinas, que se siente más lógico si rebotan»): `; muros_ruina x0 y0 x1 y1` en el mapa.
+## Los `#` de ese rectángulo de casillas se visten con los muros del pack de ruinas (los mismos del estilo «ruinas») aunque el mapa sea un bosque: el árbol no dice «aquí rebota», el muro sí.
+## Solo cambia lo que se ve: la casilla sigue siendo pared entera. Sin el pack generado, se quedan como árboles.
+var _rect_muros_ruina: Array = []
+var _muros_ruina_leidos: bool = false
+
+
+func _en_muros_ruina(q: Vector2i) -> bool:
+	if not _muros_ruina_leidos:
+		_muros_ruina_leidos = true
+		var ruta: String = HorneadorNivel.ruta_mapa(nivel)
+		if ruta != "" and FileAccess.file_exists(ruta):
+			for linea in FileAccess.get_file_as_string(ruta).split("\n"):
+				var t: PackedStringArray = linea.strip_edges().trim_prefix(";").strip_edges().split(" ", false)
+				if t.size() >= 5 and t[0] == "muros_ruina":
+					var a := Vector2i(mini(int(t[1]), int(t[3])), mini(int(t[2]), int(t[4])))
+					var b := Vector2i(maxi(int(t[1]), int(t[3])), maxi(int(t[2]), int(t[4])))
+					_rect_muros_ruina.append(Rect2i(a, b - a + Vector2i.ONE))
+	for r in _rect_muros_ruina:
+		if (r as Rect2i).has_point(q):
+			return true
+	return false
 
 
 ## 25/11: adornos del pack en una casilla de suelo de las ruinas: escombros, piedras y cajas junto a los muros (no en las que tienen una pieza del mapa).
@@ -5568,8 +5604,8 @@ func _colocar_letras() -> void:
 						_bloqueadas[c] = true      # en modo escena el borde sigue cerrado; el resto lo deciden las piezas del .tscn
 					if estilo == "cueva" and _lostcave():
 						_paredes_lostcave(c)
-					elif _ruinas_ss() and _paredes_ss(c):
-						pass                       # 25/11: muro fino del pack Stylescape (los `#` sin suelo al lado siguen abajo: árbol)
+					elif (_ruinas_ss() or (PAREDES_SS.disponible() and _en_muros_ruina(c))) and _paredes_ss(c):
+						pass                       # 25/11: muro fino del pack Stylescape (los `#` sin suelo al lado siguen abajo: árbol). 12/12: también los de un `; muros_ruina` en cualquier estilo
 					elif _interior():
 						pass                       # 2/12: ruinas de interior: la masa de muro es oscuridad (`_suelo_oscuro_interior`), no bosque
 					elif estilo == "cueva":

@@ -3,12 +3,13 @@
 ; tipo lugar
 ; solo_mano si
 ; bioma bosque
-; necesita fuego+flecha
+; necesita agua+flecha
 ;  12/12/2026 (Pablo: «crea del 1-9»): LUGAR ÚNICO DEL BOSQUE n.º 6, PRIMERA PASADA. Concepto: docs/conceptos/lugares_bosque (ficha 6).
-;  El molino al otro lado del río, con su canal: la compuerta a la izquierda y la rueda pegada a la casa. Desde esta orilla, una flecha de fuego abre la compuerta: el agua corre, la rueda gira y el puente se tiende. Cofre y salida en la otra orilla.
+;  El molino al otro lado del río, con su canal: la compuerta a la izquierda y la rueda pegada a la casa. Desde el espigón de losa que se mete en el río, AGUA con DOS flechas (a 3 casillas una sola no llega) abre la compuerta (el fuego se apaga al cruzar el río; la ficha pide «agua → paso»): el agua corre, la rueda gira y el puente se tiende. Cofre y salida en la otra orilla.
 ;  El plano y todo su decorado salen de mundo/datos_nivel/mapas/LugarMuinoRibera.txt cada vez que se genera (lo escribe herramientas/montar_lugares_bosque.py;
 ;  se juega solo con escenas/PruebaLugarMuinoRibera.tscn). El decorado son piezas `decorado` (el bosque no lee `; atrezo`).
 ; validacion pendiente
 ; desde_mapa LugarMuinoRibera
 ; entrada s
-; bocas n
+; bocas s
+; recorte 2 2 12 11

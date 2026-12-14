@@ -56,7 +56,7 @@ extends Node
 ##   tinaja     canal=<lista>                                                         la tinaja de la MAQUETA (letra «u»), solo se enlaza por casilla;
 ##                                                                                   `canal` es el cauce que llena (la primera casilla recibe el agua)
 ##   totem                                                                           el tótem de la MAQUETA (letra «i»), enlazado por casilla
-##   decorado   modelo=<pieza> (obligatoria)  giro=<grados> (0)  escala=<x> (1)         24/10: una pieza de ADORNO sin mecánica en su casilla (geoda_resonante, estalagmita_resonante…). No bloquea.
+##   decorado   modelo=<pieza> (obligatoria)  giro=<grados> (0)  escala=<x> (1)         24/10: una pieza de ADORNO sin mecánica en su casilla (geoda_resonante, estalagmita_resonante…). No bloquea. 13/12: `solido=si` = la jugadora choca con el contorno de su modelo (solo ella: ver `_cuerpo_jugadora`); también vale en `contador`.
 ##              dx=<casillas> dz=<casillas> (0)  24/11: la corre desde el centro de su casilla (las rocas de pared de LostCave van medio fuera del suelo, sobre la oscuridad)
 ##              27/10: también estalagmitas_a|b, cueva_pared_baja, boca_cueva, llave_pequena, bloque_enlace, roca_musgosa, raices_musgo, rocas_salpicadura, helechos_cueva, musgo_colgante
 ##   rostro     lado=n (n; solo vale n) escala=<x> (1) agua=si|no (si) dx=<casillas> (0)   10/12: el ROSTRO DORMIDO de Giamonios (objetos/rostro_giamonios_3d.gd): el modelo metido en la pared del norte, con su chorro de agua y su pila, vetas de savia en la barba y sus luces.
@@ -234,7 +234,7 @@ extends Node
 ##              Si el nivel no existe todavía, avisa en consola y en pantalla y no hace nada
 ##   entrada    mira=n|e|s|o (hacia dentro)                                          EntradaNivel3D: el punto de llegada de otro nivel; el ID de la pieza es su nombre (`a=Cueva:desde_bosque`).
 ##              La jugadora aparece en su casilla mirando a `mira` o, sin ella, hacia donde hay más suelo libre seguido. Es también su punto de reaparición. No dibuja ni bloquea
-##   colmena    (sin claves)                                                        Colmena3D (F1, 29/10): colgada de un árbol. VIENTO: cae el panal (`panal` 1–2, una vez: flag `<nivel>.colmena.<id>`). FUEGO: arde, nube de
+##   colmena    arbol=si|no (si; 13/12: trae su árbol, TIERRA en el tronco la tira con abejas) Colmena3D (F1, 29/10): colgada de un árbol. VIENTO: cae el panal (`panal` 1–2, una vez: flag `<nivel>.colmena.<id>`). FUEGO: arde, nube de
 ##              veneno 3 s y nada de panal. Primitivas hasta que haya pieza. Señales `cae_panal`, `arde`; condición `colgada`|`vacia`
 ##   nube_veneno  vida=<s> (6; 0 = permanente)  radio=<casillas> (1)                 NubeVeneno3D (F4, 29/10): una nube de veneno con vida propia. Envenena a quien esté dentro (2 de vida/s y 3 s después; el antídoto, la capucha de musgo y el
 ##              limo, el chamán y el gólem no se envenenan), el VIENTO la empuja y la dispersa (8 s) y el FUEGO la consume (4 s). Se guarda en la partida. Señal `disipada`
@@ -610,7 +610,7 @@ const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
 	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b"},      # 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
-	"compuerta": {"abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro", "caudal": "f", "tarda": "f"},
+	"compuerta": {"abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
 	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o"},
 	"barril": {"tam": "s:normal|pequeno"},
@@ -626,7 +626,7 @@ const CLAVES: Dictionary = {
 	"totem": {},
 	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f", "sombra": "s:n|e|s|o", "figuras": "celdas", "molde": "celdas", "flag": "flag"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
-	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f"},
+	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f", "bajo": "b", "solido": "b"},      # 12/12: `bajo=si` = murete: cierra el paso a pie, los hechizos pasan por encima
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
 	"muestrario": {"pack": "s:ss|lc|kit", "grupo": "nombre", "ancho": "f", "alto": "f", "luz": "b", "celdas": "celdas"},
 	# 10/12: el rostro de Giamonios (objetos/rostro_giamonios_3d.gd); `dx` en casillas
@@ -635,7 +635,7 @@ const CLAVES: Dictionary = {
 	"vena": {"largo": "f", "dir": "s:e|o|n|s", "llena": "b"},
 	"tintero": {"vena": "id", "glifo": "glifo", "abierto": "flag"},
 	"seto": {"mojable": "b", "rebrota": "nombre", "ventana": "f"},        # 7/12: `rebrota=<grupo>` raíces que rebrotan si su grupo no arde entero a la vez (Reactivo3D.rebrote_familia)
-	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem"},
+	"contador": {"de": "celdas", "minimo": "f", "modelo": "s:placa|totem", "solido": "b"},
 	"cuerda": {"sostiene": "id"},
 	"vigia": {"de": "celdas", "flag": "flag", "puesto": "b", "carga": "b", "sale": "b","debil": "s:fuego|agua|tierra|viento|rayo|hielo", "resiste": "s:fuego|agua|tierra|viento|rayo|hielo"},
 	"cerrojo": {"celdas": "celdas", "sala": "celdas", "hasta": "flag"},
@@ -657,7 +657,7 @@ const CLAVES: Dictionary = {
 	"brote_chispa": {"coge_si": "expr", "rebrota": "f"}, "cristal_escarcha": {"coge_si": "expr", "rebrota": "f"},
 	"rebusca": {"coge_si": "expr", "rebrota": "f", "bioma": "s:bosque|ruinas|cueva|pantano"},      # 10/12: montón de rebusca; `bioma=` elige el loot de suelo
 	"nenufar": {"coge_si": "expr", "rebrota": "f"}, "espadana": {"coge_si": "expr", "rebrota": "f"},
-	"colmena": {},
+	"colmena": {"arbol": "s:si|no"},
 	"baba": {"seca":"b"},
 	"condensador": {"agua":"f","capacidad":"f"},
 	"liquidos": {"agua":"f","aceite":"f","salmuera":"f"},
@@ -3811,6 +3811,8 @@ func _crear(pz: Pieza) -> void:
 			ct.preparar(lista, int(pz.p.get("minimo", 0)), pz.celda)
 			cont.add_child(ct)
 			pz.nodo = ct
+			if bool(pz.p.get("solido", false)):
+				_cuerpo_jugadora(ct)
 			# Respuesta positiva: subir sin completar = «vas bien»; completar = puzle resuelto. `previos` guarda la cuenta anterior (la señal solo trae la nueva).
 			var previos: Array = [ct.encendidos]
 			ct.cambio.connect(func(enc: int, _total: int) -> void:
@@ -4234,6 +4236,12 @@ func _crear(pz: Pieza) -> void:
 			if dec == null:
 				_avisar_pieza(pz, "decorado necesita «modelo=<pieza>» y que la pieza exista")
 				return
+			if bool(pz.p.get("bajo", false)):
+				# 12/12: `bajo=si` = un MURETE: su casilla no se cruza a pie, pero los hechizos le pasan por encima (`Terreno3D.bajas`).
+				Terreno3D.bloquear_celda(pz.celda)
+				Terreno3D.bajas[pz.celda] = true
+			if bool(pz.p.get("solido", false)):
+				_cuerpo_jugadora(dec)
 			pz.nodo = dec
 		"rostro":
 			# 10/12: el rostro dormido de Giamonios con su chorro y su pila (objetos/rostro_giamonios_3d.gd). Solo vale `lado=n`.
@@ -4291,6 +4299,7 @@ func _crear(pz: Pieza) -> void:
 		"colmena":
 			var cm := Colmena3D.new()
 			cm.name = pz.id
+			cm.con_arbol = String(pz.p.get("arbol", "si")) != "no"      # 13/12: cuelga de un árbol propio (el golpe de tierra en el tronco la tira)
 			cm.preparar(pz.celda, nivel)
 			cont.add_child(cm)
 			pz.nodo = cm
@@ -4633,6 +4642,46 @@ func _colocar_pieza_arte(id: String, cont: Node, nombre: String, pos: Vector3, g
 	if bool(n.get_meta("bloquea", false)):
 		_bloquear_huella(n)
 	return n
+
+
+## 13/12 (Pablo: «que las colisiones que pone el juego sean coherentes con su forma»): `solido=si` en un `decorado` o un `contador`. La pieza frena a la JUGADORA por la PLANTA REAL
+## de su modelo a la altura del cuerpo: las casillas finas (0,1 u) que cubre de verdad, no un casco convexo (el arco de los mouros es una U: con cascos se cerraba el hueco de
+## delante). Van como puntos a `Terreno3D.jambas` (los mismos de las jambas de las puertas del pack, MS-174). La casilla sigue libre para enemigos, rutas, agua y hechizos: no
+## cambia ningún puzle. Vale aunque la pieza caiga entre dos casillas. Lo que no pasa de `ColisionPieza.ALTO_MIN_SOLIDO` se pisa, como en las demás piezas.
+const BASE_SOLIDO: float = 0.14          ## un pelo por encima de `ColisionPieza.BANDA_MIN`: los umbrales y las peanas de 0,12 no cuentan
+
+func _cuerpo_jugadora(n: Node3D) -> void:
+	var padre: Node3D = n.get_parent() as Node3D
+	var gt: Transform3D = padre.global_transform if padre != null and padre.is_inside_tree() else Transform3D.IDENTITY
+	var suelo: float = Terreno3D.y_pies(Terreno3D.celda_de(gt * n.position))
+	var tris := PackedVector3Array()
+	var tope: float = -INF
+	for v in ColisionPieza._triangulos(n, Transform3D.IDENTITY):
+		var w: Vector3 = gt * v
+		tris.append(Vector3(w.x, w.y - suelo, w.z))
+		tope = maxf(tope, w.y - suelo)
+	if tope <= ColisionPieza.ALTO_MIN_SOLIDO + ColisionPieza.ALTO_TOLERANCIA:
+		return
+	var planta: Dictionary = ColisionPieza._planta(ColisionPieza._recortar(tris, BASE_SOLIDO, ColisionPieza.BANDA_MAX))
+	var alcance: float = Terreno3D.MARGEN_HUELLA
+	var paso: float = ColisionPieza.CELDA
+	for trozo in ColisionPieza._componentes(planta):
+		if (trozo as Array).size() * paso * paso < ColisionPieza.AREA_MIN:
+			continue                                     # una ramita suelta no es un muro
+		for k in (trozo as Array):
+			var kc: Vector2i = k
+			if (kc.x + kc.y) % 2 != 0 and (trozo as Array).size() > 8:
+				continue                                 # una de cada dos (en damero): el margen del cuerpo (0,3) tapa de sobra el hueco de 0,14
+			var q := Vector2((kc.x + 0.5) * paso, (kc.y + 0.5) * paso)
+			# cada punto se apunta en todas las casillas desde las que el cuerpo puede tocarlo (`choca_jamba` solo mira la casilla del punto que se pregunta)
+			var c0: Vector2i = Terreno3D.celda_de(Vector3(q.x - alcance, 0.0, q.y - alcance))
+			var c1: Vector2i = Terreno3D.celda_de(Vector3(q.x + alcance, 0.0, q.y + alcance))
+			for cy in range(c0.y, c1.y + 1):
+				for cx in range(c0.x, c1.x + 1):
+					var cc := Vector2i(cx, cy)
+					if not Terreno3D.jambas.has(cc):
+						Terreno3D.jambas[cc] = []
+					(Terreno3D.jambas[cc] as Array).append(Vector3(q.x, q.y, 0.0))
 
 
 ## Las casillas que toca la colision de la pieza (la caja XZ de sus cascos convexos, con >= 0,3 u de solape en cada eje) quedan bloqueadas para quien camina: la solidez de los mapas de letras es por casillas

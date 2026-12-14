@@ -18,7 +18,7 @@
 ;  Se juega solo con escenas/PruebaLugarBocaTuneles.tscn. La S es la entrada del lugar.
 ; ======================================================================================================================================
 ; zona 3,3..9,9 bosque mezcla=0.5 nombre=lugar_boca_tuneles rotulo=La_boca_de_los_túneles botin=bosque
-; pieza arco decorado 6 4 modelo=boca_moura dz=-0.25
+; pieza arco decorado 6 4 modelo=boca_moura dz=-0.25 solido=si
 ; pieza pena_fondo decorado 6 3 modelo=roca_est_musgo_0 escala=3.1 dz=-0.38
 ; pieza pena_a decorado 5 3 modelo=roca_est_musgo_1 escala=2.65 dx=-0.25 giro=35
 ; pieza pena_b decorado 7 3 modelo=roca_est_musgo_4 escala=2.5 dx=0.32 giro=-40

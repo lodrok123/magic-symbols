@@ -40,10 +40,10 @@
 ; pieza colmena_4 colmena 9 8
 ; pieza colmena_5 colmena 6 7
 ; pieza colmena_6 colmena 10 7
-; pieza portilla decorado 7 9 modelo=prov_door dx=0.45 dz=0.4 giro=70 escala=2
-; pieza jamba_o decorado 7 9 modelo=prov_rockbrick_medium_01 dx=0.4 escala=1.2 giro=90
-; pieza jamba_e decorado 9 9 modelo=prov_rockbrick_medium_01 dx=-0.4 escala=1.2 giro=90
-; pieza valla_a decorado 5 9 modelo=prov_fence_01 dz=-0.45 escala=1.2
+; pieza portilla decorado 7 9 modelo=prov_door dx=0.45 dz=0.4 giro=70 escala=2 solido=si
+; pieza jamba_o decorado 7 9 modelo=prov_rockbrick_medium_01 dx=0.4 escala=1.2 giro=90 solido=si
+; pieza jamba_e decorado 9 9 modelo=prov_rockbrick_medium_01 dx=-0.4 escala=1.2 giro=90 solido=si
+; pieza valla_a decorado 5 9 modelo=prov_fence_01 dz=-0.45 escala=1.2 solido=si
 ; pieza valla_b decorado 4 8 modelo=prov_fence_01 dz=0.4 dx=-0.1 escala=1.2
 ; pieza pena_a decorado 12 5 modelo=roca_est_musgo_2
 ; pieza pena_b decorado 3 6 modelo=roca_est_musgo_4 dx=0.2

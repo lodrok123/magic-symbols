@@ -28,7 +28,10 @@ func _escenario() -> void:
 	_ocultar_paneles()
 	await _foto_amplia(r, "%s/%s.jpg" % [DIR_LUGARES, ficha])
 	# La foto «cerca» se hace desde el centro del lugar: en la entrada, la jugadora queda bajo las copas del borde sur y no se ve nada.
-	colocar_jugador(_casilla_libre(r))
+	var foco := r.position + Vector2i(3, 1) if mapa == "LugarBocaTuneles" else _casilla_libre(r)
+	if mapa == "LugarLaxeLaberinto":
+		foco = r.position + Vector2i(4, 4)      # 12/12: la casilla de tiro, delante del murete de la capilla (lo que hay que leer es la ventana y el brasero)
+	colocar_jugador(foco)
 	await avanzar_s(1.5)
 	_ocultar_paneles()
 	await _foto_normal("%s/%s_cerca.jpg" % [DIR_LUGARES, ficha])

@@ -78,6 +78,9 @@ static var permanentes: Dictionary = {}
 ## (`VfxToyJuego.usa_toy("tierra")`), la maqueta no pinta terrazas en estas casillas. La escribe `Lanzador3D._recalcular`; la lógica no la lee.
 static var alturas_temporales: Dictionary = {}
 static var plataformas_tierra: Dictionary = {}  ## Casilla → cota de la superficie pisable.
+## 12/12/2026 (la laxe del laberinto, Pablo: «Sí, con Rebote»): casillas con un MURETE (pieza `decorado … bajo=si`): bloqueadas para quien camina, pero NO sólidas para los hechizos
+## (`celda_solida`): la flecha pasa por encima. Es la «ventana» que faltaba: el vacío hace de pared en el bosque y el agua apaga la flecha de fuego.
+static var bajas: Dictionary = {}
 ## Altura a la que se pisa una casilla de puente «b» cuando el puente NO es una losa a ras del agua (el tronco-puente: se anda sobre
 ## su cara de arriba, 0,35 u por encima de la orilla). Vector2i -> y. Sin entrada, la «b» de siempre (alto_agua + 0,12).
 static var y_puentes: Dictionary = {}
@@ -982,8 +985,8 @@ static func celda_solida(c: Vector2i, nivel: int) -> bool:
 	if not en_mapa(c):
 		return true
 	var l: String = letra_de(c)
-	if l != "~" and bloqueada(c):
-		return true
+	if l != "~" and bloqueada(c) and not bajas.has(c):
+		return true                          # 12/12: un MURETE (`bajas`) cierra el paso a pie pero los hechizos le pasan por encima
 	if cubre_hielo(c):
 		return true                          # 11.13: un hielo gordo para proyectiles
 	return altura_en(c) >= 1 + nivel
@@ -1258,6 +1261,7 @@ static func configurar(p_mundo: Node3D) -> void:
 	alturas.clear()
 	alturas_temporales.clear()
 	plataformas_tierra.clear()
+	bajas.clear()
 	permanentes.clear()
 	y_puentes.clear()
 	realces_terreno.clear()

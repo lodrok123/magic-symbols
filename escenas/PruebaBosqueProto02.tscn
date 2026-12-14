@@ -11,7 +11,6 @@ estilo = "bosque"
 zona_luz = "bosque"
 agua_fisica = true
 agua_corre = false
-arqueros = true
 kit = "proto_bosques"
 decorado_bioma = true
 riqueza_suelo = true

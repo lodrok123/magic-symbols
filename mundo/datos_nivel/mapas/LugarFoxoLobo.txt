@@ -2,9 +2,9 @@
 ###############
 ###############
 ######...######
-######...######
-#####.ccc.#####
-#####.ccc.#####
+#####.....#####
+####..ccc..####
+####..ccc..####
 ####.......####
 ####.......####
 ###.........###
@@ -21,10 +21,10 @@
 ; ======================================================================================================================================
 ; zona 3,3..11,11 bosque mezcla=0.5 nombre=lugar_foxo_lobo rotulo=El_foxo_del_lobo botin=bosque
 ; pieza foso cuenca 6 5 celdas=6,5..8,6
-; pieza muro_o0 decorado 5 5 modelo=prov_rock_wall_01 dx=-0.5 giro=90 escala=1.1
-; pieza muro_e0 decorado 9 5 modelo=prov_rock_wall_01 dx=0.5 giro=270 escala=1.1
-; pieza muro_o1 decorado 5 6 modelo=prov_rock_wall_01 dx=-0.5 giro=90 escala=1.1
-; pieza muro_e1 decorado 9 6 modelo=prov_rock_wall_01 dx=0.5 giro=270 escala=1.1
+; pieza muro_o0 decorado 4 5 modelo=prov_rock_wall_01 dx=-0.3 giro=90 escala=1.1
+; pieza muro_e0 decorado 10 5 modelo=prov_rock_wall_01 dx=0.3 giro=270 escala=1.1
+; pieza muro_o1 decorado 4 6 modelo=prov_rock_wall_01 dx=-0.3 giro=90 escala=1.1
+; pieza muro_e1 decorado 10 6 modelo=prov_rock_wall_01 dx=0.3 giro=270 escala=1.1
 ; pieza muro_o2 decorado 4 7 modelo=prov_rock_wall_01 dx=-0.35 dz=0.4 giro=100 escala=1.15
 ; pieza muro_e2 decorado 10 7 modelo=prov_rock_wall_01 dx=0.35 dz=0.4 giro=260 escala=1.15
 ; pieza muro_o3 decorado 3 9 modelo=prov_rock_wall_02 dx=-0.2 dz=0.2 giro=108 escala=1.15

@@ -98,7 +98,8 @@ uniform float usa_normal = 0.0;
 uniform float usa_vertex = 0.0;
 uniform float caras_iguales = 0.0;      // 2/12: tarjetas de hierba con UNA normal fija (hacia arriba): la cara de atrás se ilumina como la de delante (si no, vista por detrás sale negra)
 uniform float alfa_min = 0.12;
-uniform float recorte = 0.0;            // 7/11: recorte por alfa de la textura (follaje de tarjetas). 0 = sin recorte (todo lo que no era alpha scissor); > 0 = umbral del material de origen
+uniform float cerca_camara = 0.0;       // 10/12: > 0 = en perspectiva, lo que está a menos de esto de la cámara (u) se desvanece con trama (una copa pegada a la cámara tapaba media pantalla). 0 = apagado, como siempre
+uniform float recorte = 0.0;           // 7/11: recorte por alfa de la textura (follaje de tarjetas). 0 = sin recorte (todo lo que no era alpha scissor); > 0 = umbral del material de origen
 uniform float margen = 0.5;
 uniform vec3 uv_escala = vec3(1.0);
 uniform vec3 uv_desp = vec3(0.0);
@@ -250,8 +251,12 @@ void vertex() {
 		vec2 dir2 = length(vi_viento.xy) > 0.01 ? normalize(vi_viento.xy) : vec2(0.8, 0.6);
 		float racha = racha_en(base_w.xz, dir2) * vi_viento.z;
 		float balanceo = (sin(TIME * 1.3 + fase) * 0.7 + sin(TIME * 2.1 + fase * 1.9) * 0.3) * (1.0 + 0.8 * racha);
-		float aleteo = sin(TIME * (5.7 + 2.5 * racha) + dot(VERTEX, vec3(4.1, 3.3, 3.7)) + fase) * (1.0 + 1.2 * racha);
+		// 12/12 (Pablo, vídeo: «hay un temblor irreal en los árboles»): la racha multiplicaba a TIME dentro del seno (`TIME * (5.7 + 2.5 * racha)`), así que al
+		// cambiar la racha la fase saltaba `TIME * 2.5 * Δracha`: con un minuto de juego, las puntas vibraban a más de 20 veces por segundo, y peor cuanto más
+		// rato abierto. Ahora la frecuencia es fija y la racha solo cambia cuánto aletean. La fase entre vértices se mide en METROS (antes en unidades de la malla:
+		// en un pino grande cada vértice iba por su cuenta y la copa «hervía»): los vértices vecinos se mueven juntos.
 		float esc = length(MODEL_MATRIX[0].xyz);
+		float aleteo = sin(TIME * 5.7 + dot(VERTEX * esc, vec3(1.7, 1.3, 1.5)) + fase) * (1.0 + 1.2 * racha);
 		float alto_m = caja_y.y * esc;
 		vec3 dir = vec3(dir2.x, 0.0, dir2.y);
 		vec3 lado = vec3(-dir2.y, 0.0, dir2.x);
@@ -474,6 +479,12 @@ void fragment() {
 			if (alfa < ruido) {
 				discard;
 			}
+		}
+	}
+	if (cerca_camara > 0.0 && !IN_SHADOW_PASS && PROJECTION_MATRIX[3][3] < 0.5) {
+		float trama_c = fract(52.9829189 * fract(dot(FRAGCOORD.xy, vec2(0.06711056, 0.00583715))));
+		if (smoothstep(cerca_camara - 0.9, cerca_camara, -VERTEX.z) < trama_c) {
+			discard;
 		}
 	}
 }

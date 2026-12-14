@@ -155,6 +155,8 @@ const PROGRESIONES: Dictionary = {
 	# Sin barrera ni altura (es kit de demo: `Repertoire.KITS_DE_DEMO` filtra `GLIFOS_FUERA_DE_DEMO`) y sin cofres de glifo: las recompensas van después.
 	"proto_bosques": {"sellos": ["fuego", "agua"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
 		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
+	"canouro_fuego": {"sellos": ["fuego"], "glifos": ["flecha", "haz", "muro", "rebote", "buscar"],
+		"paginas": 3, "glifos_por_pagina": 6, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	"demo_inicio": {"sellos": ["fuego"], "glifos": ["flecha", "barrera"],
 		"paginas": 2, "glifos_por_pagina": 2, "libro": "avanzado", "capacidad": CAPACIDAD_PRIMER_LIBRO, "grimorio": 1, "libro_ui": "verde"},
 	# 6/12/2026 (Pablo: concepto del pasadizo de Terra Fina, «una sala con un glifo legendario que dé la barrera antes del jefe… otra recompensa será la línea legendaria»): FUEGO + FLECHA y dos páginas;

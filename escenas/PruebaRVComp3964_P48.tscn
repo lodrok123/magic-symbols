@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1_poc"]
+[ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
+
+[node name="PruebaRVComp3964_P48" type="Node3D"]
+script = ExtResource("1_poc")
+fuego_nuevo = true
+nivel = "RVComp3964_P48"
+estilo = "ruinas"
+zona_luz = "ruinas"
+agua_fisica = true
+agua_corre = false
+kit = "demo"
+orilla_integrada = false
+juntas_entremezcladas = false
+ruinas_completas = true
+ruinas_interior = true
+camara_zona_muerta = Vector2(2.0, 1.39999997615814)
+camara_por_sala = true
+metadata/generador_mapas = true
+
+[node name="Puzles" type="Node" parent="."]
+script = ExtResource("2_pz")

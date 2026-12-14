@@ -7,10 +7,10 @@ const Exportador = preload("res://herramientas/generador_mapas/exportador_mapa.g
 
 const ORIGEN: String = "BosqueProto02"
 const NOMBRE: String = "BosqueLugares01"
-## sala → lugar. OJO: el generador no deja poner nada en la sala de inicio (0) ni en la de salida (1) («es la sala de inicio»): la boca de los túneles y el portón
-## de leño, que son la llegada y la salida del bosque, van aquí en dos claros cualesquiera (11 y 12) hasta que se permita.
-const LUGARES: Dictionary = {11: "lugar_boca_tuneles", 2: "lugar_raiz_sangra", 3: "lugar_laxe_laberinto", 4: "lugar_foxo_lobo", 6: "lugar_cortin", 8: "lugar_muino_ribera",
-	9: "lugar_apostadero_biosbardo", 10: "lugar_fuente_peto", 12: "lugar_porton_leno"}
+## sala → lugar. 12/12 (tarde): la boca de los túneles va en el claro de inicio (0) y el portón de leño en el de la segunda salida (1): son la llegada y la salida
+## del bosque, y dicen ellos dónde se llega y dónde está la salida (`; llegada` y `; salida_en` de su plantilla; `_lugar_con_papel` en el generador).
+const LUGARES: Dictionary = {0: "lugar_boca_tuneles", 2: "lugar_raiz_sangra", 3: "lugar_laxe_laberinto", 4: "lugar_foxo_lobo", 6: "lugar_cortin", 8: "lugar_muino_ribera",
+	9: "lugar_apostadero_biosbardo", 10: "lugar_fuente_peto", 1: "lugar_porton_leno"}
 
 
 func _initialize() -> void:

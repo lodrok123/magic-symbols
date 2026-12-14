@@ -1,0 +1,32 @@
+#############
+#...........#
+#...........#
+#..T.....T..#
+#.T#.....#T.#
+#.#.......#.#
+#...........#
+#..T.....T..#
+#...........#
+#.....S.....#
+#############
+; ======================================================================================================================
+;  Nivel «PtCanouroJefe», 13 × 11, hecho a mano (12/12/2026; era 19 × 15: reducida para que las antorchas se vean con la cámara A). Sala oscura de PRUEBA del canouro como jefe.
+;  Escena: escenas/PruebaPtCanouroJefe.tscn. El jefe lo crea el guion escenas/pt_canouro_jefe.gd (casilla CELDA_JEFE).
+;  Cuatro antorchas que se apagan solas a los 20 s y un cofre con el lote de tres motes de luz (bulbo_luz).
+;  13/12: dos RINCONES de refugio, uno a cada lado. El del oeste: rocas en (3,4) y (2,5), antorcha en (2,4) y el jefe en (1,4), con el
+;  pasillo (1,5) entre la roca y la pared. Desde la arena las rocas tapan la antorcha; desde (2,6), al sur de la roca, una flecha con
+;  rebote contra la pared del oeste la alcanza por el pasillo (3,6 casillas de recorrido). Rodeando por el norte se ve en directo.
+;  El del este es su espejo: rocas (9,4) y (10,5), antorcha (10,4), jefe (11,4). Guion: escenas/pt_canouro_jefe_glifos.gd.
+; ======================================================================================================================
+; # pared · . suelo · S inicio
+;
+; zona 1,1..11,9 cueva mezcla=0.8 rotulo=PtCanouroJefe
+;
+; pieza inicio entrada 6 9
+; pieza antorcha_no brasero 3 3 dura=20 modelo=cueva
+; pieza antorcha_ne brasero 9 3 dura=20 modelo=cueva
+; pieza antorcha_so brasero 3 7 dura=20 modelo=cueva
+; pieza antorcha_se brasero 9 7 dura=20 modelo=cueva
+; pieza antorcha_refugio_o brasero 2 4 dura=20 modelo=cueva
+; pieza antorcha_refugio_e brasero 10 4 dura=20 modelo=cueva
+; pieza lote_motes cofre 8 9 abierto=ptcanourojefe.lote_motes.abierto da=bulbo_luz:3

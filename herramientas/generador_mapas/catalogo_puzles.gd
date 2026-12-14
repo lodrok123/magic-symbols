@@ -87,6 +87,10 @@ extends RefCounted
 ##                                   enteras del mapa) y los comentarios no se trasladan.
 ##   ; recorte x1 y1 x2 y2           (solo con desde_mapa) el rectángulo (casillas del mapa de origen, ambas esquinas incluidas) en vez del automático.
 ##   ; pide_escena clave=valor …     opciones GLOBALES de la escena que el exportador pone si el mapa lleva el lugar (p. ej. `ruinas_completas=true`), salvo que ya estén.
+##   ; llegada x y                   (12/12, solo lugar) LUGAR DE ENTRADA O DE SALIDA DEL NIVEL. Un lugar se puede poner a mano en el claro de inicio o en el de una
+##   ; salida_en x y [clave=valor…]  salida (la boca de los túneles, el portón): la sala conserva su papel y el generador pone ahí la llegada (`inicio` o `entrada_<n>`)
+##                                   y la salida (`a_salida_<n>`, con las claves de más: `marca=no`…) en vez de elegir él las casillas. Casillas del mapa de origen
+##                                   (con `desde_mapa`) o del plano. Sin `; llegada`, se llega por la `S` del lugar. En otra sala cualquiera no hacen nada.
 ##
 ## 3/12 · FASE 3 DEL GENERADOR («plantillas que rinden más»). Directivas nuevas, todas opcionales (las plantillas de antes no las llevan y salen igual):
 ##   ; espejo si | no | auto         si se puede estampar REFLEJADA de este a oeste (solo con `v` >= 2; nunca un lugar). Sin la línea, `auto`: solo si TODAS sus letras,
@@ -104,7 +108,7 @@ const CARPETA: String = "res://herramientas/generador_mapas/catalogo/"
 const DIR_MAPAS: String = "res://mundo/datos_nivel/mapas/"
 const TIPOS: Array[String] = ["premio", "paso", "salida", "combate", "lugar"]
 ## 3/12: las líneas `;` de un mapa que se trasladan con un lugar `desde_mapa` (ver `resolver_lugar`).
-const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado"]
+const LINEAS_LUGAR: Array[String] = ["pieza", "puzle", "zona", "camara", "techo", "boquete", "ss", "atrezo", "muestrario_ss", "giro", "nombre", "marcador", "decorado", "muros_ruina"]
 ## Las que se reconocen pero NO se pueden trasladar (se cuentan en `no_trasladadas`).
 const LINEAS_LUGAR_NO: Array[String] = ["azar_suelo", "generador", "plano", "retoques", "enlaces", "puzles", "movidos", "anadidos", "apariciones"]
 const VALIDACIONES: Array[String] = ["pendiente", "ajustes", "aceptado", "rechazado"]
@@ -204,6 +208,19 @@ static func resolver_lugar(e: Dictionary) -> Dictionary:
 			if t.is_empty():
 				continue
 			if LINEAS_LUGAR.has(t[0]):
+				if rec.size() == 4:
+					# 12/12: con `; recorte` (un trozo de un mapa mayor: la cabaña del guardabosques), las piezas de fuera del trozo no se trasladan y la zona se
+					# encoge al trozo. Sin `; recorte` todo sigue igual (el recorte automático ya abarca todo el suelo del mapa).
+					if t[0] == "pieza" and t.size() >= 5 and t[3].is_valid_int() and t[4].is_valid_int() and not caja.has_point(Vector2i(t[3].to_int(), t[4].to_int())):
+						(r["no_trasladadas"] as Array).append(String(l))
+						continue
+					if t[0] == "zona" and t.size() >= 2 and t[1].contains(".."):
+						var esq: PackedStringArray = t[1].split("..")
+						var a: PackedStringArray = esq[0].split(",")
+						var b: PackedStringArray = esq[1].split(",")
+						if a.size() == 2 and b.size() == 2:
+							t[1] = "%d,%d..%d,%d" % [clampi(a[0].to_int(), caja.position.x, caja.end.x - 1), clampi(a[1].to_int(), caja.position.y, caja.end.y - 1),
+								clampi(b[0].to_int(), caja.position.x, caja.end.x - 1), clampi(b[1].to_int(), caja.position.y, caja.end.y - 1)]
 				lineas.append("; " + " ".join(t))
 			elif LINEAS_LUGAR_NO.has(t[0]):
 				(r["no_trasladadas"] as Array).append(String(l))
@@ -228,6 +245,18 @@ static func resolver_lugar(e: Dictionary) -> Dictionary:
 	r["marco"] = r.get("marco_origen", Rect2i(-1, -1, ancho + 2, filas.size() + 2))
 	if ancho == 0 or filas.is_empty():
 		r["error"] = "el lugar no tiene plano."
+		return r
+	# 12/12: `; llegada` y `; salida_en`, de casillas del mapa de origen a casillas del plano recortado. Tienen que caer en suelo del lugar.
+	for clave in [["llegada", "llegada_c"], ["salida_en", "salida_c"]]:
+		r[clave[1]] = Vector2i(-1, -1)
+		var xy: Array = e.get(clave[0], [])
+		if xy.size() != 2:
+			continue
+		var c: Vector2i = Vector2i(int(xy[0]), int(xy[1])) - (r["origen"] as Vector2i)
+		if c.x < 0 or c.y < 0 or c.y >= filas.size() or c.x >= ancho or "# ~".contains(String(filas[c.y])[c.x]):
+			r["error"] = "`; %s %d %d` no cae en suelo del lugar." % [clave[0], int(xy[0]), int(xy[1])]
+			return r
+		r[clave[1]] = c
 	return r
 
 
@@ -285,6 +314,7 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 	var e: Dictionary = {"id": id_defecto, "titulo": id_defecto, "tipo": "premio", "pide": "", "activa": "", "resuelto": "", "estira": "", "ancho_min": 0, "barrera": false, "filas": [], "lineas": [], "lineas_cueva": [], "ancho": 0, "alto": 0,
 		"necesita": [], "validacion": "pendiente", "notas": [], "cofre_salida": Vector2i(-1, -1), "anchos": [], "pruebas": [], "mapa": {}, "bioma": [], "solo_mano": false, "mixta": "auto",
 		"entrada": [], "bocas": [], "desde_mapa": "", "recorte": [], "pide_escena": {},       # 3/12: las de la fase 2 (ver arriba)
+		"llegada": [], "salida_en": [], "salida_extra": "",                                  # 12/12: lugar de entrada o de salida del nivel (ver arriba)
 		"espejo": "auto", "dificultad": 0, "peso": 1.0,                                       # 3/12: las de la fase 3 (0 = sin dificultad)
 		"pasos": []}                                                                          # 10/12: `; paso <n> <título> | <texto>` de la lámina (ver `lamina_puzle.gd`)
 	for linea in texto.split("\n"):
@@ -368,6 +398,12 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 						(e["pasos"] as Array).append([pn[0].to_int(), (cuerpo.substr(0, barra) if barra >= 0 else cuerpo).strip_edges(), cuerpo.substr(barra + 1).strip_edges() if barra >= 0 else ""])
 				"desde_mapa":
 					e["desde_mapa"] = resto
+				"llegada", "salida_en":
+					# 12/12: la casilla de llegada y la de la salida de un lugar puesto en el claro de inicio o en el de una salida (ver la cabecera)
+					if p.size() >= 3 and p[1].is_valid_int() and p[2].is_valid_int():
+						e[p[0]] = [p[1].to_int(), p[2].to_int()]
+						if p[0] == "salida_en":
+							e["salida_extra"] = " ".join(p.slice(3))
 				"recorte":
 					if p.size() >= 5:
 						e["recorte"] = [p[1].to_int(), p[2].to_int(), p[3].to_int(), p[4].to_int()]
@@ -825,7 +861,7 @@ static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: 
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
-	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso"]
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "llegada", "salida_en"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
 const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV"
@@ -890,6 +926,11 @@ static func analizar_texto(texto: String) -> Dictionary:
 			"cofre_salida":
 				if p.size() < 3 or not p[1].is_valid_int() or not p[2].is_valid_int():
 					_hallazgo(hall, n, "ERROR", "`; cofre_salida` tiene que ser dos enteros (x y)")
+			"llegada", "salida_en":
+				if p.size() < 3 or not p[1].is_valid_int() or not p[2].is_valid_int():
+					_hallazgo(hall, n, "ERROR", "`; %s` tiene que empezar por dos enteros (x y)" % p[0])
+				elif String(e["tipo"]) != "lugar":
+					_hallazgo(hall, n, "AVISO", "`; %s` solo cuenta en un lugar (`; tipo lugar`)" % p[0])
 			"estira":
 				if resto != "x":
 					_hallazgo(hall, n, "ERROR", "`; estira %s`: solo existe `; estira x`" % resto)

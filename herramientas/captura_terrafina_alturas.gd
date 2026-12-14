@@ -7,6 +7,14 @@ extends SceneTree
 const S: float = 2.3
 ## [nombre, casilla x, casilla y, tamaño de cámara, casilla donde se pone a la jugadora]
 const VISTAS: Array = [
+	["cauce", 4.5, 18.9, 9.0, Vector2i(6, 19)],
+	["huerto", 2.0, 14.0, 10.0, Vector2i(3, 15)],
+	["escalera", 9.0, 14.0, 11.0, Vector2i(9, 14)],
+	["puente", 9.0, 20.5, 9.0, Vector2i(9, 20)],
+	["cueva", 12.5, 10.0, 9.0, Vector2i(12, 11)],
+	["pueblo", 9.0, 11.0, 46.0, Vector2i(9, 11)],
+	["templo", 9.0, 2.0, 20.0, Vector2i(9, 2)],
+	["barrio", 5.5, 15.0, 10.0, Vector2i(5, 16)],
 	["general", 9.0, 12.0, 26.0, Vector2i(9, 13)],
 	["acantilado_1_2_oeste", 4.0, 8.5, 7.0, Vector2i(4, 9)],
 	["acantilado_1_2_paso", 9.0, 8.5, 7.0, Vector2i(9, 9)],
@@ -31,11 +39,23 @@ func _correr() -> void:
 		await process_frame
 	_ocultar_ui(root)
 	_medir(m)
+	# Vista de conjunto sin desenfoque para comprobar el encaje de los módulos.
+	var vista := Camera3D.new()
+	m.add_child(vista)
+	vista.position = Vector3(31, 25, 72)
+	vista.look_at(Vector3(21.85, 7, 26))
+	vista.fov = 51
+	vista.make_current()
+	for i in 12:
+		await process_frame
+	root.get_texture().get_image().save_png(carpeta.path_join("tf_conjunto.png"))
+	vista.free()
+	(m.get("_camara") as Camera3D).make_current()
 	var jug: Node3D = m.get("_jugador") as Node3D
 	for v in VISTAS:
 		var cf: Vector2i = v[4]
 		if jug != null:
-			jug.position = Terreno3D.centro_de(cf, Terreno3D.y_pies(cf))
+			jug.position = Terreno3D.centro_de(cf, Terreno3D.y_superficie(Terreno3D.centro_de(cf)))
 		var foco := Vector3((float(v[1]) + 0.5) * S, Terreno3D.y_pies(cf), (float(v[2]) + 0.5) * S)
 		m.set("_foco", foco)
 		m.set("_tam_camara", float(v[3]))

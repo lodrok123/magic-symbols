@@ -12,3 +12,4 @@
 ; desde_mapa LugarRaizSangra
 ; entrada s
 ; bocas s
+; recorte 2 2 12 9

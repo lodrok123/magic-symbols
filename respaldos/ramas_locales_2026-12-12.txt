@@ -1,0 +1,55 @@
+﻿915129a8e20c46f69f045113f3b19ac61be73ee5 claude/agua-paredes-caudal
+6bef4ed89131aa49a75374b404a91a14f530303d claude/canouro-v2
+e219493da66d5f588afee65c99e3b9e519661954 claude/capas-serie
+027c2548134b0a95bca0b188290f860605fb169a claude/chaman-prueba
+b1542fafdc086bd776d048e1a1439f89cd96e90e claude/chaman-v2
+f695e331a14e53062f4ce1d9b42cd77f0f6b97bc claude/elemental-v2
+3783763757eb07993736722818422fc4f793733a claude/errores-consola
+5da47dfcf84491d7c412d9fd9495a0f3f4a2c911 claude/game-spell-system-86c11b
+2f20cfb8242a3c908b5b885e69e02c0c836c94e9 claude/gas-choque-viento
+10da67c3c37e4f449ae55f25573059e96222a7d7 claude/gas-elementos-3070
+2f2d96ce83cdd40f15e29739a384c3e4718d6a0b claude/haces-tamano
+a33b659e672257fd4f3369f1ac236a93aa9a1bb9 claude/haz-fuego-ideas
+1b47b1895c29afa7939321e2db1c32adf45262df claude/haz-fuego-masa
+f50d6cf02e7eca76b5b3faad699e919441bbe4e3 claude/haz-gas-juego
+416daa91ca8423a66761d983c639ee2ce6dad65a claude/hierba-bloques-acb366
+9cd605396e7299405f32a5fabee0713b9bbde13e claude/humo-hechizos
+6cef8af36183d2eaac5ba29060bbdb6fce7f38d0 claude/integracion-agua-libro
+45f26345a78f4c0206aec1a3810edc12298594f9 claude/integracion-rayo-naturaleza
+9216703c343ccc4065c8d4483d4f582c8a14e892 claude/integracion-todo-1011
+d0326a95ba068f0bebc7b3b3b9b3e1d4995ec634 claude/interactuables-database-list-ab3478
+f1cda2efd49436637996ea969e748d91b3db81cd claude/lab-muro-haz
+60189b63ae5b6145f073acdf013ada50fbdb0157 claude/magma-barrera
+b938434950d1e969a67bb11354a23dd07e47b399 claude/merge-cuatro-elementos
+571121bdb19bd803a05e2802212130bf866f56e1 claude/monte-sumicio-editable
+cc82d8916c88c50ae67e429cc120d4d8ae61fca5 claude/niebla-canouro-v2
+dad71b3722822b2d5dc075302da40664e0266508 claude/pinchos-color
+d1f9077afbbe7851afc828d39510e17111d4a58b claude/proyecto-analisis-profundo-bf47f8
+19ce693afbaa891429a8bbdf9c522618ee31368a claude/prueba2-unreal-toon
+b94663cf264e7f8b09262e1565dc1bc5e28606b5 claude/pruebas-arreglo
+f38a21204ba2b3001b6d4e08079ac169f1bf050f claude/pruebas-triaje
+001712eebd76a78e522b25b04fb97fa6f72c781c claude/salpicadura-cruzada
+747cb2c8548cc7fe02f5bae8add65bd5e6ed1b50 claude/trazos-rayo
+0bb6ef313327c2c36d6e4b2d759dddd3ef025167 claude/trazos-rectos
+e2c055a03855c266ce8b467a272f83a517b0208c claude/trazos-runa
+b87ca18e3ba65e15ee3f3c407072111d22b41524 claude/vfx-erosion
+f29a5c67a2e74841025d1f0721bf54c87ddb9dd7 claude/vfx-haz-agua
+8681b9104e53538d4bb3b00edeedbded02175d5a claude/vfx-magma-chispas
+4fe8f24b445a820c016b0b7d8449c0774d4ca1ed claude/vfx-naturaleza-chaman
+668d9a511cf718506bd6371b63c398eb9dfa00bd claude/vfx-nube-veneno
+396b0798e7b4c19085e7aebe6347354f9f1df62d claude/vfx-rayo-ref
+bdaf5b648e9166443b36399b82680e3fa1e958e8 claude/vfx-viento-veneno
+ded6f58f5ddf322b4535274c0da9d8427f1eb22e claude/vfx-viento-visible
+1d03114f8f99e70f3b13966ecf76d487bc5fede3 claude/viento-corte
+6f5679a42ecbe7415f6b472848d71d20891f36d8 codex/cohesion-contacto
+57203156d9c42ef8b8e16da508a100c69723092d hechizos/cuatro-elementos
+65171b0c9a52d5a6386f21ef1c8ae3b75d1c2285 main
+5f922e095012a1b7c64072610b4811e4588d1a72 worktree-agent-a2438e10f07ab6f90
+128be11a21d5f43e241ddeb53003393ef2608bb9 worktree-agent-a53527df1d96f9448
+d3f20172be6d86915d9823056f242f98a1cf5a90 worktree-agent-a700ad4ba44d3369e
+
+# stash borrados el 12/12/2026 (recuperables con: git stash store <commit>, mientras git no limpie)
+7630e77ce339618988eb4964b5db19626829e1b3 2026-11-25 On claude/monte-sumicio-editable: 25/11 antes de traer merge cuatro-elementos: cambios sin commit de otras sesiones en 6 archivos
+c5685d22c11a6a2de05556639b8bd37e1f7af0d3 2026-11-06 On main: antes de ff canouro: niebla v2 (ya en cc82d891) y diario con 399 del libro
+fd4084b64e48c1e94ed59aa6e97a3cce913aa3d9 2026-11-05 On main: editor-project-godot-antes-rayo-naturaleza-0511
+c42eb2cf3dfca985fb53c91a3b24b8f0aed976f6 2026-11-03 On main: editor-project-godot-antes-enganche-0311

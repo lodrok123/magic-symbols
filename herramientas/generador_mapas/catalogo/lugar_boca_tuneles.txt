@@ -12,3 +12,5 @@
 ; desde_mapa LugarBocaTuneles
 ; entrada s
 ; bocas s e o
+; llegada 6 6
+; salida_en 6 4

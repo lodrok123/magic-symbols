@@ -140,6 +140,9 @@ var _pieza: PiezaPuzle3D = null
 func _poner_pieza() -> void:
 	if not USAR_PIEZA or abre_con == "explosion":
 		return
+	if modelo == "esclusa":
+		_poner_esclusa()
+		return
 	var hielo: bool = abre_con == "fuego"
 	_pieza = PiezaPuzle3D.crear("compuerta_hielo" if hielo else "compuerta")
 	if _pieza == null:
@@ -149,6 +152,59 @@ func _poner_pieza() -> void:
 	_pieza.position = Vector3(0.0, -Terreno3D.LECHO_AGUA, 0.0)
 	add_child(_pieza)
 	_losa.visible = false
+
+
+## 13/12 (Pablo, el muíño de la ribera: «no queda natural»): `modelo=esclusa` = la compuerta de un canal de molino. Una TABLA de madera que sube y baja entre dos postes de piedra, y el dique
+## de su casilla dibujado como orilla (tierra) en vez del bloque de losas. La tabla es la propia `_losa` (la lógica y las pruebas la mueven igual). Solo dibujo.
+const C_ESCLUSA_MADERA: Color = Color(0.56, 0.38, 0.22)
+const C_ESCLUSA_LISTON: Color = Color(0.40, 0.26, 0.15)
+const C_ESCLUSA_PIEDRA: Color = Color(0.47, 0.45, 0.42)
+const ALTO_POSTE_ESCLUSA: float = 0.75   ## la cámara mira casi desde arriba: postes bajos y tabla gruesa, que se lean en planta
+func _poner_esclusa() -> void:
+	var ancho: float = Terreno3D.casilla * 0.96
+	var largo: float = ancho - 0.5                       # entre los dos postes
+	var tabla := BoxMesh.new()
+	tabla.size = Vector3(0.34, ALTO + Terreno3D.LECHO_AGUA, largo) if vertical else Vector3(largo, ALTO + Terreno3D.LECHO_AGUA, 0.34)
+	_losa.mesh = tabla
+	var madera := StandardMaterial3D.new()
+	madera.albedo_color = C_ESCLUSA_MADERA
+	madera.roughness = 0.9
+	_losa.material_override = madera
+	var liston_mat := StandardMaterial3D.new()
+	liston_mat.albedo_color = C_ESCLUSA_LISTON
+	liston_mat.roughness = 0.9
+	for y in [(ALTO + Terreno3D.LECHO_AGUA) * 0.5 - 0.05, 0.0]:                              # dos listones cruzados, que la tabla no sea una caja lisa
+		var li := MeshInstance3D.new()
+		var bl := BoxMesh.new()
+		bl.size = Vector3(0.42, 0.12, largo * 0.3) if vertical else Vector3(largo * 0.3, 0.12, 0.42)
+		li.mesh = bl
+		li.material_override = liston_mat
+		li.position = Vector3(0.0, y, 0.0)
+		_losa.add_child(li)
+	var piedra := StandardMaterial3D.new()
+	piedra.albedo_color = C_ESCLUSA_PIEDRA
+	piedra.roughness = 1.0
+	for lado in [-1.0, 1.0]:
+		var poste := MeshInstance3D.new()
+		var bp := BoxMesh.new()
+		bp.size = Vector3(0.6, ALTO_POSTE_ESCLUSA, 0.5)
+		poste.mesh = bp
+		poste.material_override = piedra
+		var d: float = lado * (ancho * 0.5 - 0.25)
+		poste.position = Vector3(0.0, ALTO_POSTE_ESCLUSA * 0.5, d) if vertical else Vector3(d, ALTO_POSTE_ESCLUSA * 0.5, 0.0)
+		add_child(poste)
+		var remate := MeshInstance3D.new()
+		var br := BoxMesh.new()
+		br.size = Vector3(0.7, 0.1, 0.6)
+		remate.mesh = br
+		remate.material_override = piedra
+		remate.position = poste.position + Vector3(0.0, ALTO_POSTE_ESCLUSA * 0.5 + 0.05, 0.0)
+		add_child(remate)
+	var maqueta: Node = get_parent()
+	while maqueta != null and not maqueta.has_method("tapa_cauce_como_suelo"):
+		maqueta = maqueta.get_parent()
+	if maqueta != null:
+		maqueta.call("tapa_cauce_como_suelo", celda)
 
 
 func _estado_pieza(animar: bool) -> void:
@@ -299,12 +355,12 @@ func cerrar() -> void:
 ## suenan si lo que se mueve es PIEDRA: la losa de primitivas o el pedrusco (`abre_con=explosion`). La hoja de madera de la pieza (PiezaPuzle3D
 ## «compuerta»), la de hielo y el muro (derrumbe propio) no los usan.
 func hoja_de_piedra() -> bool:
-	return _muro == null and _pieza == null and abre_con != "fuego"
+	return _muro == null and _pieza == null and abre_con != "fuego" and modelo != "esclusa"
 
 
 ## La hoja de madera de la pieza: muda en la pieza (`sonido = false`), suena aquí con `compuerta_madera` (el sonido de antes).
 func hoja_de_madera() -> bool:
-	return _pieza != null and abre_con != "fuego"
+	return (_pieza != null or modelo == "esclusa") and abre_con != "fuego"
 
 
 func alternar() -> void:

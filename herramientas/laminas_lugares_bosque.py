@@ -18,7 +18,7 @@ DEST = os.path.join(TANDA, 'laminas')
 
 # Lo que NO está hecho o no está comprobado de cada lugar (se lee en la lámina).
 FALTA = {
-    1: ['El arco es de piedra gris: falta el de ladrillo a franjas metido en la peña.', 'Sin túnel detrás ni farol colgado. No va en el claro de entrada (generador).'],
+    1: ['Arco bicolor con farol y umbral. El fondo del túnel es decorativo.', 'Pendiente situarlo en el claro de entrada del generador.'],
     2: ['La raíz son troncos secos: falta la raíz gruesa con musgo que hace arco.', 'Sin savia roja (ni goteo ni cuencos llenos) y sin atril: es una caja con un libro.'],
     3: ['La losa es cuadrada y el dibujo una calca: falta la laxe redonda con surcos.', 'Nada obliga a usar el rebote para los braseros.'],
     4: ['El foso es una pila de piedra: falta el hoyo con estacas.', 'Sin calaveras en los muros; los lobernos no se asoman por encima.'],
