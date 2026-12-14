@@ -141,10 +141,25 @@ const P_HACE_VAPOR: String = "hace_vapor"          ## el calor lo revienta y sue
 ## atados al tipo de pieza (todo inflamable se consumía, y el carbón lo daba una lista de tipos).
 const P_SE_CONSUME: String = "se_consume"          ## al acabar de arder DESAPARECE y libera su casilla. Sin él, se apaga sola y se queda en pie, chamuscada, y ya no vuelve a prender (`agotado`)
 const P_DEJA_PRODUCTO: String = "deja_producto"    ## al consumirse suelta la tabla `seto_quemado` (el carbón), una sola vez. Sin `se_consume` no da nada: no hay transición
+## 15/12 (plan de reactividad, RF04): resolver el impacto POR PARTE. Solo hace algo en los tipos con partes definidas (`PARTES_POR_TIPO`); en los demás no cambia nada.
+const P_POR_PARTES: String = "por_partes"          ## el impacto se resuelve en la parte tocada (objetos/partes_reactivo.gd). De serie nadie lo tiene: se pide con `+por_partes`
 const PAPELES_VALIDOS: Array = [
 	P_INFLAMABLE, P_PROPAGA_LLAMA, P_APAGA, P_MOJABLE, P_PESADO, P_CONDUCE, P_CONGELABLE, P_FUENTE_FUEGO, P_ACTIVABLE, P_RECIBE_AGUA, P_SACUDIBLE, P_HELABLE, P_HACE_VAPOR,
-	P_SE_CONSUME, P_DEJA_PRODUCTO,
+	P_SE_CONSUME, P_DEJA_PRODUCTO, P_POR_PARTES,
 ]
+## RF04: todas las reacciones que `reaccion_a` puede devolver (las lee el validador: una parte no puede cambiar hacia una reacción que no existe).
+const REACCIONES: Array = ["activa", "apaga", "aviva", "brota", "calienta", "congela", "derrite", "enciende", "enreda", "escarcha", "hiela", "libera", "moja", "prende", "seca", "vaporiza"]
+## RF04: las PARTES de cada tipo, por orden de prioridad (formato en objetos/partes_reactivo.gd). Solo cuentan con el papel `por_partes`.
+##   cuenco · `contenido`: la columna sobre el agua (lo que cae en la boca: una zona, algo que llueve). Reacciona como siempre.
+##          · `recipiente`: la pared de piedra (un tiro de lado). El calor ya no revienta el agua: calienta la piedra, que se ve al rojo unos segundos.
+const PARTES_POR_TIPO: Dictionary = {
+	"cuenco": [
+		{"id": "contenido", "cajas": [[Vector3(0.0, 0.9, 0.0), Vector3(0.5, 0.6, 0.5)]]},
+		{"id": "recipiente", "cajas": [[Vector3(0.0, 0.75, 0.0), Vector3(1.0, 0.75, 1.0)]], "cambia": {"vaporiza": "calienta"}},
+	],
+}
+## RF04: radio del impacto en curso (u). 0 = un punto. Lo puede poner quien aplica un efecto con área antes de avisar a las piezas; hoy nadie lo pone (las pruebas sí).
+static var radio_impacto: float = 0.0
 const T_SACUDIR: float = 30.0                     ## s que el mismo árbol tarda en volver a soltar algo
 const ALCANCE_HOGUERA: float = 2.7               ## u: a cuánto hay que estar de una fogata / un brasero encendidos para usarlos con E (la casilla mide 2,3)
 const ALCANCE_RECOGER: float = 2.0                ## u: a cuánto hay que estar para coger con E lo helado
@@ -233,6 +248,9 @@ var _ultima_sacudida: float = -1000000.0   ## reloj de juego (s) de la última v
 var soltado: Array = []              ## F1: lo último que soltó ([{que, n}]; las pruebas lo leen)
 var is_lit: bool = false             ## arde (igual que en el 2D: el hielo y el viento lo miran)
 var activo: bool = false             ## tótem activado
+var ultima_parte: String = ""        ## RF04: la parte en que se resolvió el último impacto ("" = sin partes o fuera de todas)
+var impactos_por_parte: Dictionary = {}     ## RF04: {parte: veces} (las pruebas y el inspector)
+var impactos_descartados: int = 0    ## RF04: avisos repetidos del mismo impacto que no se aplicaron
 var usado: bool = false              ## placa pisada / puente tendido
 
 ## --- 16/10 (Fase 14.6) · BRASERO CON RELÉ ---
@@ -387,6 +405,11 @@ func inspeccion(rune_data: RuneData = null, hechizo: Hechizo = null) -> Dictiona
 		"material_origen": "catalogo" if mat != "" else ("sin_material" if conocido else "tipo_desconocido"),
 		"estado": {"estado": String(EstadoObj.keys()[estado]).to_lower(), "mojado": esta_mojado(), "helada": helada, "agotado": agotado, "con_agua": _lleno_agua, "activo": activo},
 	}
+	var nombres_partes := PackedStringArray()                # RF04: las partes que cuentan AHORA (vacío = receptor único)
+	for d in partes():
+		nombres_partes.append(String((d as Dictionary).get("id", "")))
+	res["partes"] = nombres_partes
+	res["ultima_parte"] = ultima_parte
 	if rune_data != null:
 		var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
 		var previa: Variant = _reaccion_previa(m)
@@ -420,6 +443,8 @@ func inspeccion_texto(rune_data: RuneData = null, hechizo: Hechizo = null) -> St
 	if not (d["desconocidos"] as PackedStringArray).is_empty():
 		l.append("  MAL ESCRITOS (ignorados): %s" % ", ".join(d["desconocidos"]))
 	l.append("  material: %s · %s" % [d["material"] if String(d["material"]) != "" else "—", origen])
+	if not (d["partes"] as PackedStringArray).is_empty():
+		l.append("  partes: %s%s" % [", ".join(d["partes"]), (" · último impacto en «%s»" % d["ultima_parte"]) if String(d["ultima_parte"]) != "" else ""])
 	var e: Dictionary = d["estado"]
 	var ahora: Array = [String(e["estado"])]
 	for k in ["mojado", "helada", "agotado", "con_agua", "activo"]:
@@ -799,7 +824,7 @@ func conduce_ahora() -> bool:
 func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if rune_data != null and (_congelado_s>0.0 or _escarcha_s>0.0) and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)) and get_parent() is Node3D:
 		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(),global_position+Vector3.UP*0.5,"escarcha",Color(0.6,0.82,0.95),6)
-	match reaccion_a(rune_data, hechizo):
+	match _reaccion_por_parte(rune_data, hechizo):
 		"hiela":
 			_helar()
 		"congela":
@@ -857,6 +882,32 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 			brotar()
 		"vaporiza":
 			_vaporizar()
+
+
+## RF04: las partes de esta pieza: las de su tipo si tiene el papel `por_partes`; si no, ninguna (receptor único, como siempre).
+func partes() -> Array:
+	return (PARTES_POR_TIPO.get(tipo, []) as Array) if tiene_papel(P_POR_PARTES) else []
+
+
+## RF04: la reacción de `reaccion_a` pasada por la parte tocada. Sin partes devuelve lo mismo. Con partes: un segundo aviso del mismo impacto se descarta (""),
+## y el punto del impacto (`Lanzador3D.ultimo_impacto`, con `radio_impacto` si es un área) elige UNA parte, la de más prioridad, que puede cambiar la reacción.
+func _reaccion_por_parte(rune_data: RuneData, hechizo: Hechizo = null) -> String:
+	var r: String = reaccion_a(rune_data, hechizo)
+	var defs: Array = partes()
+	if defs.is_empty():
+		return r
+	if not PartesReactivo.consumir(self, PartesReactivo.clave_de(hechizo)):
+		impactos_descartados += 1
+		return ""
+	ultima_parte = ""
+	var p: Vector3 = Lanzador3D.ultimo_impacto
+	if not p.is_finite():
+		return r                                        # impacto sin punto conocido (una regla del mapa, un contagio): lo de siempre
+	ultima_parte = PartesReactivo.resolver(defs, to_local(p) if is_inside_tree() else p - position, radio_impacto)
+	if ultima_parte == "":
+		return r
+	impactos_por_parte[ultima_parte] = int(impactos_por_parte.get(ultima_parte, 0)) + 1
+	return PartesReactivo.reaccion_en(defs, ultima_parte, r)
 
 
 ## H6: el material de esta pieza ("" si el catálogo no le da uno).

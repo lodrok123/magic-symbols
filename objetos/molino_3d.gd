@@ -44,6 +44,16 @@ const RUEDA_MODELO: String = "res://arte/piezas/prov_watermill_wheel.tscn"
 
 var celda: Vector2i = Vector2i.ZERO
 var umbral: float = 0.3                 ## u/s de corriente a partir de la cual gira
+## RF04 (15/12, plan de reactividad): con `partes=si` el agua solo empuja si da en las PALAS; en el EJE (los muñones que asoman a los lados) salpica y no empuja.
+## Sin pedirlo, todo el molino es un solo receptor, como siempre. Cajas en el marco de la rueda SIN girar (X = el eje), ver objetos/partes_reactivo.gd.
+const PARTES: Array = [
+	{"id": "eje", "cajas": [[Vector3(0.62, 0.0, 0.0), Vector3(0.3, 0.3, 0.3)], [Vector3(-0.62, 0.0, 0.0), Vector3(0.3, 0.3, 0.3)]]},
+	{"id": "palas", "cajas": [[Vector3(0.0, 0.0, 0.0), Vector3(0.32, 0.95, 0.95)]]},
+]
+var partes: bool = false
+var ultima_parte: String = ""           ## la parte del último impacto de agua ("" = sin partes o fuera de todas)
+var golpes_eje: int = 0                 ## impactos de agua que dieron en el eje y no empujaron (las pruebas)
+var impactos_descartados: int = 0       ## avisos repetidos del mismo impacto
 var vertical: bool = true               ## el eje cruza la casilla de este a oeste (la rueda mira al norte-sur: agua que corre N-S)
 var hechizo: bool = true                ## ¿lo mueve el chorro de un hechizo de agua como una corriente (T_IMPULSO s)? No: solo un empujón que no cuenta para `girando`
 var velocidad: float = 0.0              ## ω total (rad/s, con signo)
@@ -602,6 +612,14 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		return
 	if rune_data == null or not Materia.riega(Materia.de(hechizo_lanzado if hechizo_lanzado != null else rune_data)):
 		return
+	if partes:
+		if not PartesReactivo.consumir(self, PartesReactivo.clave_de(hechizo_lanzado)):
+			impactos_descartados += 1
+			return
+		ultima_parte = parte_en(Lanzador3D.ultimo_impacto)
+		if ultima_parte == "eje":
+			golpes_eje += 1
+			return
 	if atasco:
 		_w_golpe = 0.0
 		return
@@ -614,6 +632,15 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		_signo_impulso = s
 	else:
 		_w_golpe = s * EMPUJON
+
+
+## RF04: la parte del molino en la que cae un punto del mundo ("" si no se sabe el punto o no cae en ninguna). Marco: el centro de la rueda, con X a lo largo del eje, sin el giro de la rueda.
+func parte_en(punto: Vector3) -> String:
+	if not punto.is_finite():
+		return ""
+	var marco := Transform3D(Basis(Vector3.UP, 0.0 if vertical else PI * 0.5), Vector3(0.0, _cy, 0.0))
+	var local: Vector3 = to_local(punto) if is_inside_tree() else punto - position
+	return PartesReactivo.resolver(PARTES, marco.affine_inverse() * local, Reactivo3D.radio_impacto)
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo_lanzado: Hechizo = null) -> bool:

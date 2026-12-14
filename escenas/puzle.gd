@@ -420,6 +420,7 @@ const SENALES: Dictionary = {
 	"nivel": {"alcanzado": ["nivel_alcanzado", 1, true], "perdido": ["nivel_alcanzado", 1, false]},
 	"molino": {"girando": ["girando", 1, true], "parado": ["girando", 1, false]},
 	"nexo": {"conduce": ["cambio", 1, true], "corta": ["cambio", 1, false]},
+	"cable": {"conduce": ["cambio", 1, true], "corta": ["cambio", 1, false], "pulso": ["pulso", 0, null]},
 	"barril": {"explota": ["explota", 2, null]},
 	"tinaja_fragil": {"derramada": ["derramada", 0, null]},
 	"barril_almacen": {"abierto": ["apertura_cambiada", 1, true], "cerrado": ["apertura_cambiada", 1, false]},
@@ -498,6 +499,7 @@ const CONDICIONES: Dictionary = {
 	"puerta": {"abierta": ["abierta", true], "cerrada": ["abierta", false], "atascada": ["atascada", true]},      # 8/12: `atascada` = la tierra de su casilla la sujeta al cerrar (`abierta` sigue siendo true: se pasa)
 	"nivel": {"alcanzado": ["alcanzado", true], "perdido": ["alcanzado", false]},
 	"nexo": {"conduce": ["conduce", true], "corta": ["conduce", false]},
+	"cable": {"conduce": ["conduce", true], "corta": ["conduce", false]},
 	"molino": {"girando": ["activo", true], "parado": ["activo", false]},
 	"barril": {"explotado": ["explotado", true], "encendido": ["encendido", true], "entero": ["explotado", false]},
 	"tinaja_fragil": {"rota": ["rota", true], "entera": ["rota", false]},
@@ -563,6 +565,7 @@ const ACCIONES: Dictionary = {
 	"barril_almacen": {"abrir": 0, "cerrar": 0},
 	"caldera": {"abollar": 0, "poner_calor": 1},
 	"nexo": {"mojar": 0, "secar": 0},
+	"cable": {"unir": 0, "cortar": 0},
 	"tinaja": {"mojar": 0, "abrir_cauce": 2, "apagar_fuente": 0},
 	"manantial": {"abrir_cauce": 2, "apagar_fuente": 0, "helar": 1},
 	"cuenca": {"helar": 1},
@@ -612,12 +615,13 @@ const CLAVES: Dictionary = {
 	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b"},      # 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
 	"compuerta": {"abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
-	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o"},
+	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o", "partes": "b"},        # RF04: `partes=si`: el agua solo empuja en las palas
 	"barril": {"tam": "s:normal|pequeno"},
 	"tinaja_fragil": {},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f"},
 	"nexo": {},
+	"cable": {"hasta": "celdas", "cortado": "b"},        # RF08: cable de dos contactos (la casilla de la pieza y `hasta=x,y`)
 	"puerta": {"modelo": "s:llave|reja", "giro": "f", "llave": "flag", "gasta": "b", "abierto": "flag", "flag": "flag", "atasca": "b"},      # 8/12: `atasca=si`: la tierra en su casilla la atasca al cerrar
 	"emisor": {},
 	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f"},
@@ -676,7 +680,7 @@ const CLAVES: Dictionary = {
 	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag", "jefe": "b"},
 	"estalagmita": {"cae": "s:n|e|s|o", "flag": "flag"},
 	"geoda": {"flag": "flag", "escala": "f", "cerca": "f"},
-	"bloque": {"material": "s:piedra|hielo"},
+	"bloque": {"material": "s:piedra|hielo", "conductor": "b"},        # RF08: `conductor=si`: parado, su casilla lleva la corriente
 	"roca_empujable": {"tam": "s:mediana|pequena", "variante": "s:musgo|neutra|magma", "forma": "f"},
 	"vagoneta": {"rieles": "celdas", "sentido": "s:n|e|s|o"},
 	"aguja": {"a": "s:n|e|s|o", "b": "s:n|e|s|o", "tronco": "s:n|e|s|o"},
@@ -3681,6 +3685,7 @@ func _crear(pz: Pieza) -> void:
 			mo.hechizo = bool(pz.p.get("hechizo", true))
 			mo.atasco = bool(pz.p.get("atasco", false))       # 8/12: el eje de resina (lámina de fuego del bosque, 9)
 			mo.vapor = bool(pz.p.get("vapor", false))         # 8/12: el molinillo de vapor (lámina de fuego del bosque, 10)
+			mo.partes = bool(pz.p.get("partes", false))
 			mo.cuenco_dir = ({"n": Vector2i(0, -1), "e": Vector2i(1, 0), "s": Vector2i(0, 1), "o": Vector2i(-1, 0)} as Dictionary).get(String(pz.p.get("cuenco", "")), Vector2i.ZERO)      # 8/12: lado del cuenco (playtest del 10)
 			mo.preparar(pz.celda, float(pz.p.get("umbral", 0.3)), bool(pz.p.get("vertical", true)))
 			cont.add_child(mo)
@@ -3747,6 +3752,7 @@ func _crear(pz: Pieza) -> void:
 			var bq := BloqueEmpujable3D.new()
 			bq.name = pz.id
 			bq.preparar(pz.celda, String(pz.p.get("material", "piedra")), mundo as Node)
+			bq.conductor = bool(pz.p.get("conductor", false))
 			cont.add_child(bq)
 			pz.nodo = bq
 		"roca_empujable":
@@ -3771,6 +3777,16 @@ func _crear(pz: Pieza) -> void:
 			ag.preparar(pz.celda, String(pz.p.get("a", "n")), String(pz.p.get("b", "e")), String(pz.p.get("tronco", "")))
 			cont.add_child(ag)
 			pz.nodo = ag
+		"cable":
+			var hasta: Array = pz.p.get("hasta", []) as Array
+			if hasta.is_empty():
+				_avisar_pieza(pz, "el cable necesita su otro contacto: hasta=<x,y>")
+				return
+			var cb := CableRayo3D.new()
+			cb.name = pz.id
+			cb.preparar(pz.celda, hasta[0] as Vector2i, bool(pz.p.get("cortado", false)))
+			cont.add_child(cb)
+			pz.nodo = cb
 		"nexo":
 			var nx := NexoRayo3D.new()
 			nx.name = pz.id

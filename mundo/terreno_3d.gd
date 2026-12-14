@@ -94,6 +94,9 @@ static var agua_bajo_puentes: bool = true      ## 5/12: el agua del río pasa ba
 static var cauces_abiertos: Dictionary = {}
 ## 16/10: casillas que CONDUCEN la electricidad sin ser agua (un NexoRayo3D mojado). Las escribe el objeto; las lee EmisorRayo3D por `conduce`.
 static var conductores: Dictionary = {}
+## RF08 (15/12): SALTOS de la conducción: {casilla: Array[Vector2i]}. Un cable (CableRayo3D) une dos contactos que no se tocan: la corriente que llega a uno sale por el otro.
+## Los escribe el cable; los lee la búsqueda de EmisorRayo3D (`agua_conectada`). Solo cuentan si el destino conduce (los dos contactos están en `conductores`).
+static var saltos_conduccion: Dictionary = {}
 
 ## Un hielo de al menos esta hondura (u) cuenta como sólido para proyectiles y miradas (no para andar).
 const HIELO_COBERTURA: float = 0.5
@@ -843,6 +846,7 @@ static func montar_agua_sim(sub: int = 3) -> AguaSim3D:
 	elevacion_canal.clear()
 	fondos_elevados.clear()
 	conductores.clear()
+	saltos_conduccion.clear()
 	if not hay_mundo() or lado_del_mapa() == 0:
 		return null
 	var lado: int = lado_del_mapa()

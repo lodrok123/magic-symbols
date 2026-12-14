@@ -82,6 +82,10 @@ var variante: String = ""               ## solo `roca`: "musgo" | "neutra" | "ma
 var id_modelo: String = ""              ## solo `roca`: el id de pieza con el que se dibuja (`roca_est_musgo_1`…)
 var peso_valor: int = 3                 ## lo que pesa sobre una placa con `peso=` (grupo `peso`): piedra 3 · roca mediana 2 · roca pequeña 1 · hielo 1
 var moviendo: bool = false
+## RF08 (15/12): bloque CONDUCTOR (`conductor=si` en el mapa): quieto, su casilla lleva la corriente (`Terreno3D.conductores`, como una pila mojada); en marcha u hundido, no.
+var conductor: bool = false
+var _celda_conduce: Vector2i = SIN_CONDUCIR
+const SIN_CONDUCIR: Vector2i = Vector2i(-9999, -9999)
 var hundido_en_lava: bool = false               ## true mientras está hundido en la lava (oculto, fuera de los grupos `peso` y `empujable`) hasta que reaparece en su casilla del mapa
 var hundimientos: int = 0               ## veces que se ha hundido (las pruebas)
 var _t_hundido: float = 0.0
@@ -217,6 +221,8 @@ func _tic_calor() -> void:
 
 
 func _exit_tree() -> void:
+	conductor = false
+	_poner_conduccion()
 	if _sonido != null and is_instance_valid(_sonido):
 		_sonido.queue_free()
 	for c in _ocupadas.keys():
@@ -475,7 +481,21 @@ func _libre_mas_alla() -> bool:
 	return _casilla_libre(_destino + _dir, _destino)
 
 
+## RF08: mantiene `Terreno3D.conductores` al día con dónde está PARADO el bloque conductor. Solo escribe cuando cambia.
+func _poner_conduccion() -> void:
+	var quiere: Vector2i = celda if (conductor and not moviendo and not hundido_en_lava) else SIN_CONDUCIR
+	if quiere == _celda_conduce:
+		return
+	if _celda_conduce != SIN_CONDUCIR:
+		NexoRayo3D.poner_conductor(_celda_conduce, false)
+	_celda_conduce = quiere
+	if quiere != SIN_CONDUCIR:
+		NexoRayo3D.poner_conductor(quiere, true)
+
+
 func _process(delta: float) -> void:
+	if conductor or _celda_conduce != SIN_CONDUCIR:
+		_poner_conduccion()
 	if hundido_en_lava:
 		_t_hundido += delta
 		if _t_hundido >= T_HUNDIDO:
