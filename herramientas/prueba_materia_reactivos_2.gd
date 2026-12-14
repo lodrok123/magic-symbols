@@ -218,9 +218,42 @@ func _objetos() -> void:
 const SEIS: PackedStringArray = ["fire", "water", "ice", "lightning", "wind", "earth"]
 
 
-## `Reactivo3D.reaccion_material` (la tabla por material) frente a `reaccion_a` (la de los papeles): seto, tronco y barril, los seis elementos, sano y ardiendo. Donde no coinciden
-## sale un AVISO «DIFERENCIA»: son decisiones de diseño para Pablo, no fallos (la lógica real sigue siendo la de los papeles).
+## R0. Tipo, estado, entrada → decisión efectiva y respuesta del material.
+## En el barril la decisión pública es únicamente si intercepta.
+const EXCEPCIONES := {
+	"seto/0/water": ["", "crece"], "seto/0/ice": ["", "congela"],
+	"seto/0/lightning": ["prende", ""], "seto/0/wind": ["", "agita"],
+	"tronco/0/water": ["", "moja"], "tronco/0/ice": ["", "escarcha"],
+	"tronco/0/lightning": ["prende", "chamusca"], "tronco/0/earth": ["", "astilla"],
+	"barril/0/water": ["false", "moja"], "barril/0/ice": ["false", "escarcha"],
+	"barril/0/earth": ["false", "astilla"], "barril/1/ice": ["false", "apaga"],
+	"barril/1/wind": ["false", "aviva"],
+}
+
+func _registrar(casos: Dictionary, clave: String, actual: String, material: String, intercepta: bool, antes: Array, despues: Array) -> void:
+	var distinto := (intercepta != (material != "")) if clave.begins_with("barril/") else actual != material
+	var observado: Array = [actual, material] if distinto else []
+	_ok("R0 " + clave, not casos.has(clave) and observado == EXCEPCIONES.get(clave, []),
+		"esperado=%s observado=%s" % [EXCEPCIONES.get(clave, []), observado])
+	casos[clave] = true
+	var partes := clave.split("/")
+	var encendido := partes[1] == "1"
+	var elemento := partes[2]
+	var prende := not encendido and elemento in ["fire", "lightning"]
+	var apaga := encendido and (elemento == "water" or (elemento == "ice" and partes[0] != "barril"))
+	var aviva := encendido and elemento == "wind" and partes[0] != "barril"
+	var arde := encendido and not apaga or prende
+	_ok("intercepción e impacto " + clave, intercepta == (prende or apaga or aviva) and bool(antes[0]) == encendido and bool(despues[0]) == arde)
+	if partes[0] != "barril":
+		var accion := "prende" if prende else ("apaga" if apaga else ("aviva" if aviva else ""))
+		_ok("respuesta y estado " + clave, actual == accion and despues == [int(arde), false, false, 0.0, 0])
+	print("R0_MATRIZ ", JSON.stringify({"caso":clave, "decision":actual, "material":material, "intercepta":intercepta, "antes":antes, "despues":despues}))
+
+func _estado_r0(o: Reactivo3D) -> Array:
+	return [o.estado, o.esta_mojado(), o.helada, o._escarcha_s, o._dosis_calor]
+
 func _material() -> void:
+	var casos := {}
 	_ok("catálogo: seto vegetal, tronco/barril madera, telaraña/cuerda tela, placa/pulsador piedra, nexo metal, el resto \"\"",
 		Reactivo3D.MATERIAL_POR_TIPO["seto"] == "vegetal" and Reactivo3D.MATERIAL_POR_TIPO["tronco"] == "madera" and Reactivo3D.MATERIAL_POR_TIPO["barril"] == "madera"
 		and Reactivo3D.MATERIAL_POR_TIPO["telarana"] == "tela" and Reactivo3D.MATERIAL_POR_TIPO["cuerda"] == "tela" and Reactivo3D.MATERIAL_POR_TIPO["placa"] == "piedra"
@@ -235,15 +268,21 @@ func _material() -> void:
 				if ardiendo:
 					obj.on_spell_hit(load("res://nucleo/fire_rune.tres") as RuneData)
 				var m: Dictionary = Materia.de(r)
+				var antes := _estado_r0(obj)
 				var ra: String = obj.reaccion_a(r)
 				var rm: String = obj.reaccion_material(m)
+				var intercepta := obj.spell_reacts(r)
+				_ok("previsión pura " + tipo + "/" + el, antes == _estado_r0(obj) and intercepta == (ra != ""))
+				if intercepta:
+					obj.on_spell_hit(r)
+				_registrar(casos, "%s/%d/%s" % [tipo, int(ardiendo), el], ra, rm, intercepta, antes, _estado_r0(obj))
 				if ra == rm:
 					coinciden += 1
 				else:
 					difieren += 1
 					print("AVISO DIFERENCIA %s %s + %s: papeles «%s», material (%s) «%s»" % [tipo, "ardiendo" if ardiendo else "sano", el, ra, obj.material(), rm])
 	print("AVISO seto/tronco: %d casos coinciden, %d difieren" % [coinciden, difieren])
-	_ok("seto/tronco: el fuego prende en las dos tablas y el agua apaga en las dos lo que arde", true)
+	_ok("24 pares seto y tronco", coinciden == 16 and difieren == 8)
 	# el barril (no es un Reactivo3D): su spell_reacts frente a la tabla de la madera
 	var bc: int = 0
 	var bd: int = 0
@@ -256,13 +295,19 @@ func _material() -> void:
 			if encendido:
 				ba.encender()
 			var rm2: String = Materia.reaccion(Materia.de(r2), String(Reactivo3D.MATERIAL_POR_TIPO["barril"]), {"ardiendo": encendido})
-			if ba.spell_reacts(r2) == (rm2 != ""):
+			var acepta := ba.spell_reacts(r2)
+			var previo := ba.encendido
+			if acepta:
+				ba.on_spell_hit(r2)
+			_registrar(casos, "barril/%d/%s" % [int(encendido), el], str(acepta), rm2, acepta, [previo], [ba.encendido])
+			if acepta == (rm2 != ""):
 				bc += 1
 			else:
 				bd += 1
 				print("AVISO DIFERENCIA barril %s + %s: reacciona %s, material (madera) «%s»" % ["encendido" if encendido else "apagado", el, str(ba.spell_reacts(r2)), rm2])
 			ba.queue_free()
 	print("AVISO barril: %d casos coinciden, %d difieren" % [bc, bd])
+	_ok("R0 matriz completa y excepciones identificadas", casos.size() == 36 and casos.has_all(EXCEPCIONES.keys()) and bd == 5)
 
 
 func _pieza(tipo: String) -> Reactivo3D:

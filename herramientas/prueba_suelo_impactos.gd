@@ -27,7 +27,7 @@ func _escenario() -> void:
 	if lab == null:
 		return
 	jugador.set("vida", 100.0)
-	# La hierba va PRIMERO: un agua a 2 casillas o menos la deja «mojada» 8 s de reloj de pared (`_mojada` de la maqueta) y no prende, y la sala 5 es pequeña.
+	# La hierba va PRIMERO: un agua a 2 casillas o menos la deja «mojada» 8 s de juego (`_mojada` de la maqueta) y no prende, y la sala 5 es pequeña.
 	await _hierba()
 	await _combinaciones()
 	await _caduca()

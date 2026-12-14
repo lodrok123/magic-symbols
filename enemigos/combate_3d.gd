@@ -451,6 +451,7 @@ var interrupcion: float = 0.0
 var estado: String = "patrulla"         ## patrulla, persigue, busca, vuelve
 var objetivo: Node3D = null
 var vista_perdida: float = 0.0
+var motivo_no_ve: String = ""           ## R1: por qué `_ve` dijo que no la última vez ("sin_objetivo", "cegado", "vapor_extremo", "lejos", "oscuridad", "pared", "vapor_intermedio"; "" = la ve). Solo diagnóstico
 var ultima_pos: Vector3 = Vector3.ZERO
 var mirada: Vector3 = Vector3(0, 0, 1)
 var moviendo: int = 0                   ## 0 quieto, 1 anda, 2 corre
@@ -2546,7 +2547,7 @@ func _ia_asomarse(delta: float) -> void:
 			_volver_a_cubierto = false
 	if not _volver_a_cubierto:
 		for punto in puestos_disparo:
-			if Terreno3D.linea_libre(punto, jugador.position) and not (lanz != null and lanz.muro_entre(punto, jugador.position)):
+			if Terreno3D.linea_libre(punto, jugador.position) and not (lanz != null and lanz.muro_entre(punto, jugador.position)) and not CoberturaVapor.oculta(punto, jugador.position):
 				meta = punto
 				break
 		if meta == puesto_cubierto:
@@ -2898,6 +2899,9 @@ func _soltar_flecha() -> void:
 		return
 	if fijo and not _ve(ARQUERO_FIJO_ALCANCE):
 		_quitar_aviso()
+		return
+	if CoberturaVapor.oculta(position, jugador.position):
+		_quitar_aviso()                                             # R1: se le puso una nube de vapor delante mientras tensaba: la flecha no sale (la que ya voló, sí llega)
 		return
 	var origen: Vector3 = _origen_flecha()
 	var destino: Vector3 = apunte if apunte_fijo else _apunte_vivo()
@@ -3318,24 +3322,38 @@ func _seguir_ruta(meta: Vector3, recto: Vector3, muros: Dictionary, delta: float
 
 
 ## ¿Ve al jugador? Distancia + línea de visión (árboles, muros y torres de tierra la cortan).
+## `motivo_no_ve` deja dicho por qué no (diagnóstico de las pruebas; "" cuando ve).
 func _ve(radio: float) -> bool:
 	if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
+		motivo_no_ve = "sin_objetivo"
 		return false
 	if cegado > 0.0:
+		motivo_no_ve = "cegado"
 		return false                  # B2: el vapor lo ciega; sin esto seguiría persiguiendo a quien ya no ve (todos los tipos pasan por aquí)
 	if Terreno3D.estados != null and (Terreno3D.estados.hay_vapor(Terreno3D.celda_de(position)) or Terreno3D.estados.hay_vapor(Terreno3D.celda_de(jugador.position))):
+		motivo_no_ve = "vapor_extremo"
 		return false                  # B3: una nube de vapor en su casilla o en la de ella corta la vista (el cegado de B2 es del enemigo; esto, del lugar)
 	if _dist(jugador.position) > radio:
+		motivo_no_ve = "lejos"
 		return false
 	# F4: en una zona con OSCURIDAD solo ve a la jugadora a ≤ `vista_enemigo_casillas` (3), salvo que su casilla esté iluminada (fuego, rayo, esporas: `Mundo3D.iluminar`).
 	if EstadoZona3D.actual != null:
 		var zona: Array = Mundo3D.estado_zona(Terreno3D.celda_de(position))
 		if zona.has("oscuridad") and not Mundo3D.iluminada(Terreno3D.celda_de(jugador.position)):
 			if _dist(jugador.position) > EstadoZona3D.numero(zona, "vista_enemigo_casillas") * Terreno3D.casilla:
+				motivo_no_ve = "oscuridad"
 				return false
 	if _jefe_elem != null and _jefe_elem.columna_que_la_esconde() != null:
+		motivo_no_ve = ""
 		return true                                     # 2/12 (Pablo, MS-206): ve a la jugadora escondida tras una columna del puzle (si no, la perdería de vista y no pegaría)
-	return Terreno3D.linea_libre(position, jugador.position)
+	if not Terreno3D.linea_libre(position, jugador.position):
+		motivo_no_ve = "pared"
+		return false
+	if CoberturaVapor.oculta(position, jugador.position):
+		motivo_no_ve = "vapor_intermedio"
+		return false                                    # R1: una nube de vapor de suelo ENTRE los dos (opción de laboratorio `CoberturaVapor.activa`) también corta la vista
+	motivo_no_ve = ""
+	return true
 
 
 ## Un goblin no sube ni nada: casillas a nivel 0 y que no sean agua. Desliza por los ejes.
