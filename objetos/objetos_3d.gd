@@ -352,6 +352,86 @@ func papeles_efectivos() -> PackedStringArray:
 	return res
 
 
+## RF01 (plan de reactividad, 14/12): el INSPECTOR. Dice qué es esta pieza y por qué reacciona o no, sin tocarla:
+##   tipo, tipo_conocido · serie (papeles del tipo) · retoques (los escritos en la pieza) · anadidos / quitados (efectivos frente a serie; incluye lo que
+##   llega solo, como `se_consume` al ganar `+inflamable`) · desconocidos (retoques mal escritos, que se ignoran) · efectivos ·
+##   material y material_origen: «catalogo» (MATERIAL_POR_TIPO) · «sin_material» (tipo conocido sin material: permitido, no tiene respaldo por material) ·
+##   «tipo_desconocido» (el tipo no está en ninguna tabla: casi seguro una errata) · estado (lo que cambia la decisión ahora mismo).
+## Con un hechizo añade `decision`: {reaccion, por}, donde `por` es quién decidió, en el orden de `reaccion_a`: «estado» (enredado, congelado, naturaleza,
+## magma), «papeles», «material» (respaldo) o «nada». Es de solo lectura: llamarlo no cambia la pieza.
+func inspeccion(rune_data: RuneData = null, hechizo: Hechizo = null) -> Dictionary:
+	var serie := PackedStringArray()
+	for p in (PAPELES_POR_TIPO.get(tipo, []) as Array):
+		serie.append(String(p))
+	serie.sort()
+	var efectivos: PackedStringArray = papeles_efectivos()
+	var anadidos := PackedStringArray()
+	var quitados := PackedStringArray()
+	for p in efectivos:
+		if not serie.has(p):
+			anadidos.append(p)
+	for p in serie:
+		if not efectivos.has(p):
+			quitados.append(p)
+	var desconocidos := PackedStringArray()
+	for r in papeles:
+		var ficha: String = r.strip_edges()
+		var nombre: String = ficha.substr(1).strip_edges() if (ficha.begins_with("+") or ficha.begins_with("-")) else ficha
+		if not PAPELES_VALIDOS.has(nombre):
+			desconocidos.append(ficha)
+	var conocido: bool = PAPELES_POR_TIPO.has(tipo) or MATERIAL_POR_TIPO.has(tipo)
+	var mat: String = material()
+	var res: Dictionary = {
+		"tipo": tipo, "tipo_conocido": conocido, "serie": serie, "retoques": papeles.duplicate(), "anadidos": anadidos, "quitados": quitados,
+		"desconocidos": desconocidos, "efectivos": efectivos, "material": mat,
+		"material_origen": "catalogo" if mat != "" else ("sin_material" if conocido else "tipo_desconocido"),
+		"estado": {"estado": String(EstadoObj.keys()[estado]).to_lower(), "mojado": esta_mojado(), "helada": helada, "agotado": agotado, "con_agua": _lleno_agua, "activo": activo},
+	}
+	if rune_data != null:
+		var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+		var previa: Variant = _reaccion_previa(m)
+		var reaccion: String = ""
+		var por: String = "nada"
+		if previa != null:
+			reaccion = String(previa)
+			por = "estado"
+		else:
+			reaccion = _reaccion_papeles(m)
+			if reaccion != "":
+				por = "papeles"
+			else:
+				reaccion = _respaldo_material(m)
+				por = "material" if reaccion != "" else "nada"
+		res["decision"] = {"elemento": String(m.get("elemento", "")), "reaccion": reaccion, "por": por}
+	return res
+
+
+## RF01: lo mismo en texto, para la consola y los laboratorios.
+func inspeccion_texto(rune_data: RuneData = null, hechizo: Hechizo = null) -> String:
+	var d: Dictionary = inspeccion(rune_data, hechizo)
+	var origen: String = {"catalogo": "del catálogo", "sin_material": "sin material (permitido)", "tipo_desconocido": "TIPO DESCONOCIDO: ¿errata?"}[String(d["material_origen"])]
+	var l: Array = ["«%s»" % tipo,
+		"  de serie: %s" % (", ".join(d["serie"]) if not (d["serie"] as PackedStringArray).is_empty() else "ninguno"),
+		"  retoques: %s" % (", ".join(d["retoques"]) if not (d["retoques"] as PackedStringArray).is_empty() else "ninguno")]
+	if not (d["anadidos"] as PackedStringArray).is_empty():
+		l.append("  gana: %s" % ", ".join(d["anadidos"]))
+	if not (d["quitados"] as PackedStringArray).is_empty():
+		l.append("  pierde: %s" % ", ".join(d["quitados"]))
+	if not (d["desconocidos"] as PackedStringArray).is_empty():
+		l.append("  MAL ESCRITOS (ignorados): %s" % ", ".join(d["desconocidos"]))
+	l.append("  material: %s · %s" % [d["material"] if String(d["material"]) != "" else "—", origen])
+	var e: Dictionary = d["estado"]
+	var ahora: Array = [String(e["estado"])]
+	for k in ["mojado", "helada", "agotado", "con_agua", "activo"]:
+		if bool(e[k]):
+			ahora.append(String(k).replace("_", " "))
+	l.append("  ahora: %s" % ", ".join(ahora))
+	if d.has("decision"):
+		var dec: Dictionary = d["decision"]
+		l.append("  con %s: %s · decide: %s" % [dec["elemento"] if String(dec["elemento"]) != "" else "ese hechizo", dec["reaccion"] if String(dec["reaccion"]) != "" else "nada", dec["por"]])
+	return "\n".join(l)
+
+
 func _recalcular_papeles() -> void:
 	_papeles_ok.clear()
 	_papeles_tipo = tipo
