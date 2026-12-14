@@ -38,7 +38,7 @@ const FASE_CENIZAS: int = 4
 ## El shader del suelo pinta «quemado» cuando el canal R pasa de 0,5 (`smoothstep(0.5 - dureza, 0.5 + dureza, e.r)`): la hierba cuenta como
 ## quemada exactamente desde que se VE quemada, ni antes ni después.
 const UMBRAL_QUEMADA: float = 0.5
-## 27/10: s que una casilla de HIERBA queda «mojada» tras el agua (= `Hierba3D.MOJADA_S` y `PruebaTest2.T_MOJADA_MS`: lo que la hierba se ve mojada y tarda en poder prender).
+## 27/10: s que una casilla de HIERBA queda «mojada» tras el agua (= `Hierba3D.MOJADA_S` y `PruebaTest2.T_MOJADA_S`: lo que la hierba se ve mojada y tarda en poder prender).
 const HIERBA_MOJADA_S: float = 8.0
 
 ## Callable(c: Vector2i) -> String: «agua» | «hierba» | «suelo» | «» (no recibe nada). Lo pone Lanzador3D.configurar.

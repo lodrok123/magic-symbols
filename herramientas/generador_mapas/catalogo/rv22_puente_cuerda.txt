@@ -2,6 +2,8 @@
 ; titulo 22 Cuerda y contrapeso
 ; tipo paso
 ; necesita fuego+flecha | agua+haz
+; 11/12: papel propuesto, revisar
+; papel practica haz
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

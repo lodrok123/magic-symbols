@@ -173,7 +173,7 @@ func _rodea_persiguiendo() -> void:
 	j.vida = 100000.0
 	var g: Combate3D = _goblin(o + Vector2i(0, 2))
 	var fuego: Array = [o + Vector2i(2, 1), o + Vector2i(2, 2), o + Vector2i(2, 3)]
-	_zona_fuego(fuego)
+	var zona_muro: Node = _zona_fuego(fuego, 90.0)     # que dure más que el plazo: si llega, no es porque el fuego se apagó
 	g.objetivo = j                                     # ya la ha visto (a 9,2 u, más allá de RADIO_DETECCION, pero dentro de RADIO_SOLTAR: la sigue)
 	g.estado = "persigue"
 	g.ultima_pos = j.position
@@ -181,7 +181,11 @@ func _rodea_persiguiendo() -> void:
 	var llego: bool = false
 	var huyo: bool = false
 	print("DATO  3 claro en %s: goblin %s, fuego %s, jugadora %s" % [str(o), str(Terreno3D.celda_de(g.position)), str(fuego), str(cj)])
-	for _i in range(30 * 12):
+	# El goblin guerrero persigue ANDANDO (walk02, 0,31 u/s), decidido el 14/12/2026; el rodeo medido tarda ≈ 41 s de simulación.
+	const PLAZO_RODEO_S: float = 60.0
+	var t0: float = reloj.t
+	var t_llegada: float = -1.0
+	for _i in range(int(30 * PLAZO_RODEO_S)):
 		await avanzar(1)
 		if _i % 15 == 0 and OS.has_environment("TRAZA_IA"):
 			var ob: Dictionary = g._obstaculos_ruta(j.position)
@@ -191,12 +195,15 @@ func _rodea_persiguiendo() -> void:
 		huyo = huyo or g._huida > 0.0
 		if Vector2(g.position.x - j.position.x, g.position.z - j.position.z).length() <= Combate3D.RANGO_ATAQUE + 0.6:
 			llego = true
+			t_llegada = reloj.t - t0
 			break
 	var piso_fuego: bool = false
 	for c in fuego:
 		piso_fuego = piso_fuego or pisadas.has(c)
 	_ok("3 persiguiendo, no pisa el muro de fuego", not piso_fuego, str(pisadas.keys()))
-	_ok("3 y llega a la jugadora rodeándolo (en ≤ 12 s)", llego, "termina en %s" % str(Terreno3D.celda_de(g.position)))
+	_ok("3 y llega a la jugadora rodeándolo (en ≤ 60 s, andando)", llego, "termina en %s" % str(Terreno3D.celda_de(g.position)))
+	_ok("3 el muro de fuego seguía vivo al llegar (no pasó por apagarse)", is_instance_valid(zona_muro) and not zona_muro.is_queued_for_deletion() and float(zona_muro.get("vida")) > 0.0 and t_llegada < 90.0, "t %.1f s" % t_llegada)
+	print("DATO  3 el goblin llega rodeando el muro a los %.1f s de simulación" % t_llegada)
 	print("DATO  3 ¿huyó en algún momento al pasar cerca? %s" % str(huyo))
 	colocar_jugador(Vector2i(2, FILA - 12))
 	await _limpiar()

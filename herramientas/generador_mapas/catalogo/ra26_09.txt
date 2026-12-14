@@ -2,6 +2,8 @@
 ; titulo 09 Un muro con ventana de tiro
 ; tipo premio
 ; necesita tierra+haz+agua+flecha | agua+flecha
+; 11/12: papel propuesto, revisar
+; papel examen haz
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

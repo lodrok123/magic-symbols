@@ -1330,8 +1330,9 @@ var _tex_estado_juego: ImageTexture = null   ## `Mundo3D.textura_estados()` (R q
 var _img_pisado: Image = null
 var _tex_pisado: ImageTexture = null
 var _pisado_sucio: bool = false
-var _mojada: Dictionary = {}             ## Vector2i -> ms hasta los que la hierba no prende (la acaba de mojar el agua)
-const T_MOJADA_MS: int = 8000
+var _mojada: Dictionary = {}             ## Vector2i -> s de `_reloj_hierba` hasta los que la hierba no prende (la acaba de mojar el agua)
+var _reloj_hierba: float = 0.0           ## s de juego (se para con la pausa y sigue la escala de tiempo)
+const T_MOJADA_S: float = 8.0
 const RADIO_APAGAR: int = 2               ## el agua apaga en un cuadrado de (2r+1) casillas, no solo en la del impacto
 var _hf: Dictionary = {}                  ## Vector2i -> {fase, t, v, frente, contagia, fx}: hierba que no es FINA
 var _pisadas: Dictionary = {}             ## casillas con pisado > 0 (se levantan solas)
@@ -7476,7 +7477,7 @@ func _puede_prender(c: Vector2i) -> bool:
 			ardiendo += 1
 	if ardiendo >= MAX_ARDIENDO:
 		return false
-	return int(_mojada.get(c, 0)) <= Time.get_ticks_msec()
+	return float(_mojada.get(c, 0.0)) <= _reloj_hierba
 
 
 func _quitar_fx(c: Vector2i) -> void:
@@ -7514,13 +7515,13 @@ func _poner_fase(c: Vector2i, fase: int) -> void:
 ## El agua (y el hielo) apagan todo lo que arde alrededor del impacto y dejan la hierba mojada unos segundos.
 ## Bloque 1 EoW: además se VE: el agua la moja y el hielo le pone escarcha (`Hierba3D`, solo aspecto), con menos fuerza hacia el borde.
 func _apagar_area(c: Vector2i, punto: Vector3, con_hielo: bool = false) -> void:
-	var ahora: int = Time.get_ticks_msec() + T_MOJADA_MS
+	var hasta: float = _reloj_hierba + T_MOJADA_S
 	for y in range(c.y - RADIO_APAGAR, c.y + RADIO_APAGAR + 1):
 		for x in range(c.x - RADIO_APAGAR, c.x + RADIO_APAGAR + 1):
 			var q := Vector2i(x, y)
 			if not _en_mapa(q) or not _es_hierba(q):
 				continue
-			_mojada[q] = ahora
+			_mojada[q] = hasta
 			if _hierba != null:
 				var k: float = 1.0 - 0.6 * float(maxi(absi(x - c.x), absi(y - c.y))) / float(maxi(RADIO_APAGAR, 1))
 				if con_hielo:
@@ -7613,7 +7614,7 @@ func _avanzar_estado(dt: float) -> void:
 					var dist: float = Vector2(v).length()
 					if dist > fr or not _en_mapa(q) or not _es_hierba(q):
 						continue
-					if not Terreno3D.estados.puede_prender(q) or int(_mojada.get(q, 0)) > Time.get_ticks_msec():
+					if not Terreno3D.estados.puede_prender(q) or float(_mojada.get(q, 0.0)) > _reloj_hierba:
 						continue
 					var fq: int = int((_hf[q] as Dictionary)["fase"]) if _hf.has(q) else 0
 					if fq != 0 and fq != Fase.CRECIDA:
@@ -8190,6 +8191,7 @@ func _adelanto_muerto_paso() -> Vector3:
 
 
 func _process(delta: float) -> void:
+	_reloj_hierba += delta
 	_dt_camara = delta
 	_cartografiar_ruinas(delta)      # 3/12: el mapa de las ruinas se dibuja andando
 	_actualizar_pozos(delta)

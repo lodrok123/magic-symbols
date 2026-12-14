@@ -63,6 +63,8 @@ func _probar() -> void:
 	combate.moviendo = 2
 	combate._v_avance = combate.v_base("walk02")
 	despues.arbol().grafo = ArbolAnimPj.GRAFO_REDUCIDO
+	combate._dt_anim = Combate3D.LOCO_CAMBIO_MIN         # 11/12: el filtro de locomoción confirma el clip nuevo tras LOCO_CAMBIO_MIN s de pedirlo igual
+	combate._animar()
 	combate._animar()
 	comprobar(despues.animacion_actual == "walk02" and despues.arbol().rechazos == 0, "acercamiento usa Walk002 en el grafo reducido")
 	comprobar(absf(despues.velocidad_animacion() - Combate3D.PASO_GOBLIN) < 0.001, "ritmo de acercamiento acompaña el avance físico")

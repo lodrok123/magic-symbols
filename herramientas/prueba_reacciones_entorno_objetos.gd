@@ -42,10 +42,31 @@ func _initialize() -> void:
 	_datos()
 	_vapor()
 	_cuenco()
+	_controles_r0()
 	Terreno3D.conductores.clear()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
 
+
+func _controles_r0() -> void:
+	var placa := _pieza("placa")
+	var uno := _pieza("cuenco", "agua")
+	var dos := _pieza("cuenco", "agua")
+	var fuego := _rune("fire")
+	var agua := _rune("water")
+	_ok("RM01 piedra compartida y respuestas distintas", placa.material() == "piedra" and uno.material() == placa.material() and not placa.spell_reacts(fuego) and uno.reaccion_a(fuego) == "vaporiza")
+	uno.on_spell_hit(fuego)
+	_ok("RM02 vaciar uno conserva el otro", not uno._lleno_agua and dos._lleno_agua and dos.spell_reacts(fuego))
+	uno.on_spell_hit(agua)
+	_ok("RM02 recarga independiente", uno._lleno_agua and dos._lleno_agua)
+	var surtidor := _pieza("surtidor")
+	_ok("RM03 papeles comunes con estado inicial distinto", surtidor.tiene_papel(Reactivo3D.P_HACE_VAPOR) and surtidor.tiene_papel(Reactivo3D.P_RECIBE_AGUA) and not surtidor.spell_reacts(fuego) and dos.spell_reacts(fuego))
+	var normal := _pieza("seto")
+	var mojable := _pieza("seto")
+	mojable.mojable = true
+	_ok("RM04 la previsión distingue la variante", not normal.spell_reacts(agua) and mojable.reaccion_a(agua) == "moja" and not mojable.esta_mojado())
+	mojable.on_spell_hit(agua)
+	_ok("RM04 solo la variante necesita secarse", normal.reaccion_a(fuego) == "prende" and mojable.reaccion_a(fuego) == "seca")
 
 func _rune(id: String) -> RuneData:
 	return load("res://nucleo/%s_rune.tres" % id) as RuneData

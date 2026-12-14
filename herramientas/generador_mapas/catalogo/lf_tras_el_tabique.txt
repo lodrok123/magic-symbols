@@ -2,6 +2,8 @@
 ; titulo 14 Tras el tabique
 ; tipo salida
 ; necesita fuego+haz+perforar
+; 11/12: papel propuesto, revisar
+; papel combina haz
 ; validacion pendiente
 ; pide fuego, línea (haz) y perforar
 ; activa luces.todos

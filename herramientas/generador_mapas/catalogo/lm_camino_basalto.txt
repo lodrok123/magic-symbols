@@ -2,6 +2,8 @@
 ; titulo El camino de basalto
 ; tipo paso
 ; necesita agua+haz
+; 11/12: papel propuesto, revisar
+; papel combina haz
 ; bioma ruinas
 ; validacion pendiente
 ; diseno 8/12 · LÁMINAS de Pablo (output/conceptos_puzles_2026-12-08/puzzles_agua_10-12.png): agua 10. Un río de lava en L entre la entrada y la reja. Agua + línea (el haz, sin flecha, pasa por encima de la lava y la enfría a su paso; también vale flecha + línea) enfría un tramo de golpe y se cruza antes de que la lava vuelva; el codo pide un segundo golpe. Un toque solo no basta. (decisión 8/12)

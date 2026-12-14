@@ -2,6 +2,8 @@
 ; titulo El camino que nace
 ; tipo paso
 ; necesita tierra+suelo+flecha+haz
+; 11/12: papel propuesto, revisar
+; papel combina haz
 ; bioma ruinas
 ; validacion pendiente
 ; dificultad 2

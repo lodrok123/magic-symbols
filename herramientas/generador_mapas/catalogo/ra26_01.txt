@@ -2,6 +2,8 @@
 ; titulo 01 Dos caños, un solo trazo
 ; tipo paso
 ; necesita agua+haz
+; 11/12: papel propuesto, revisar
+; papel practica haz
 ; bioma ruinas
 ; solo_mano si
 ; validacion pendiente

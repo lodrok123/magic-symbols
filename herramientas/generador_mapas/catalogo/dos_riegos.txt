@@ -2,6 +2,8 @@
 ; titulo Dos riegos a la vez
 ; tipo premio
 ; necesita agua+haz
+; 11/12: papel propuesto, revisar
+; papel ensena haz
 ; validacion aceptado
 ; pide agua y línea
 ; resuelto cofre.aparecido

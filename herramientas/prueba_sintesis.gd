@@ -252,9 +252,9 @@ func _hacer() -> void:
 	Estado.nuevo()
 	e = Estado.i()
 	Estado.i().subir_capacidad(4)
-	_ok("3 Estado.subir_capacidad pasa por la mejora (8 → 12, nivel 1)", e.capacidad == 12 and e.nivel("capacidad") == 1)
+	_ok("3 Estado.subir_capacidad pasa por la mejora (12 → 16, nivel 1)", e.capacidad == 16 and e.nivel("capacidad") == 1)
 	e.subir_capacidad(100)
-	_ok("3 y respeta el tope de la tabla (20)", e.capacidad == 20 and e.nivel("capacidad") == 3)
+	_ok("3 y respeta el tope de la tabla (24)", e.capacidad == 24 and e.nivel("capacidad") == 3)
 	Sintesis.i().hecha.disconnect(h)
 
 
@@ -334,8 +334,13 @@ func _bordado() -> void:
 	_ok("5 se hace en el alquimista", Sintesis.hacer("bordado_escarcha", el, "alquimista"))
 	_ok("5 consume la capa y 2 sedas, da la capa de escarcha y deja lo demás", e.items == {"seda": 1, "tunica": 1, "capa_escarcha": 1}, str(e.items))
 	_ok("5 cobró 40 de oro", e.oro == 60)
-	_ok("5 la bordada se dibuja con la base (base_de, existe, mismo .glb)", Ropa3D.base_de("capa_escarcha") == "capa" and Ropa3D.base_de("tunica_salamandra") == "tunica" and Ropa3D.base_de("capucha_musgo") == "capucha"
-		and Ropa3D.existe("capa_escarcha") and Ropa3D.datos_de("capa_escarcha").get("glb") == "ropa_capa" and Ropa3D.datos_de("capucha_musgo").get("oculta") == ["pelo"])
+	_ok("5 la bordada se dibuja con la base (base_de y existe)", Ropa3D.base_de("capa_escarcha") == "capa" and Ropa3D.base_de("tunica_salamandra") == "tunica" and Ropa3D.base_de("capucha_musgo") == "capucha"
+		and Ropa3D.existe("capa_escarcha") and Ropa3D.existe("capucha_musgo"))
+	_ok("5 la bordada usa el mismo .glb que su base", Ropa3D.datos_de("capa_escarcha").get("glb") == "ropa_capa")
+	var oculta_musgo: Array = Array(Ropa3D.datos_de("capucha_musgo").get("oculta", []))
+	var oculta_capucha: Array = Array(Ropa3D.datos_de("capucha").get("oculta", []))
+	_ok("5 la capucha bordada oculta lo mismo que su base", oculta_musgo == oculta_capucha, "%s vs %s" % [str(oculta_musgo), str(oculta_capucha)])
+	_ok("5 y la capucha oculta el pelo que la pueda atravesar (pelo y pelo_bajo)", oculta_musgo.has("pelo") and oculta_musgo.has("pelo_bajo"), str(oculta_musgo))
 	_ok("5 una prenda que no existe ni tiene base no se dibuja", not Ropa3D.existe("sombrero") and Ropa3D.base_de("capa") == "")
 	_ok("5 efecto de la prenda: inmune y defensa salen de la tabla", Ropa3D.inmune_ids(["capa_escarcha"], "frio") and not Ropa3D.inmune_ids(["capa_escarcha"], "calor")
 		and Ropa3D.inmune_ids(["capucha_musgo"], "veneno") and Ropa3D.inmune_ids(["tunica_salamandra"], "calor") and Ropa3D.defensa_ids(["capa_escarcha", "tunica_salamandra", "capa"]) == 2)
@@ -385,7 +390,7 @@ func _idempotente() -> void:
 	Mejoras.aplicar_todas()
 	var foto2: Array = [e.vida_max, e.cura_pocion, e.defensa, e.vel_extra, e.capacidad, e.frascos_tinta, Repertoire.max_sigils_per_page, Repertoire.max_pages]
 	_ok("7 aplicar_todas tres veces deja lo mismo que una", foto1 == foto2, "%s %s" % [str(foto1), str(foto2)])
-	_ok("7 los valores: vida 140, poción +10, DEF 1, velocidad +10, bolsa 12, libro 3 glifos (máx(2, 1 + 2 engarces)) y 4 páginas", foto1.slice(0, 5) == [140.0, 50.0, 1.0, 10.0, 12] and foto1[6] == 3 and foto1[7] == 4, str(foto1))
+	_ok("7 los valores: vida 140, poción +10, DEF 1, velocidad +10, bolsa 16, libro 3 glifos (máx(2, 1 + 2 engarces)) y 4 páginas", foto1.slice(0, 5) == [140.0, 50.0, 1.0, 10.0, 16] and foto1[6] == 3 and foto1[7] == 4, str(foto1))
 	# El nivel de juego vuelve a fijar el libro (otra sala): la mejora suma sobre la base nueva, no sobre la suma anterior.
 	Repertoire.max_sigils_per_page = 3
 	Repertoire.max_pages = 3
@@ -397,7 +402,7 @@ func _idempotente() -> void:
 	e.mejoras["huecos_glifo"] = 2
 	e.mejoras = {}
 	Mejoras.aplicar_todas()
-	_ok("7 sin mejoras todo vuelve a la base", is_equal_approx(e.vida_max, 100.0) and is_equal_approx(e.defensa, 0.0) and e.capacidad == 8 and Repertoire.max_sigils_per_page == 3 and Repertoire.max_pages == 3, str([e.vida_max, e.defensa, e.capacidad, Repertoire.max_sigils_per_page, Repertoire.max_pages]))
+	_ok("7 sin mejoras todo vuelve a la base", is_equal_approx(e.vida_max, 100.0) and is_equal_approx(e.defensa, 0.0) and e.capacidad == 12 and Repertoire.max_sigils_per_page == 3 and Repertoire.max_pages == 3, str([e.vida_max, e.defensa, e.capacidad, Repertoire.max_sigils_per_page, Repertoire.max_pages]))
 	# 0 = sin límite no se toca.
 	Repertoire.max_sigils_per_page = 0
 	e.mejoras = {"huecos_glifo": 3}
@@ -531,13 +536,13 @@ func _guardado() -> void:
 	Estado.nuevo()
 	Partida.recetas_conocidas = []
 	Partida.tinta = Tinta.new()
-	_ok("10 tras el reinicio no queda nada", Estado.i().nivel("vida_max") == 0 and Estado.i().capacidad == 8 and Partida.recetas_conocidas.is_empty())
+	_ok("10 tras el reinicio no queda nada", Estado.i().nivel("vida_max") == 0 and Estado.i().capacidad == 12 and Partida.recetas_conocidas.is_empty())
 	Repertoire.max_sigils_per_page = 2             # el nivel de juego fija su libro al arrancar
 	var d: Dictionary = Partida.cargar(1)
 	e = Estado.i()
 	_ok("10 se carga", not d.is_empty())
 	_ok("10 las mejoras viajan", e.nivel("vida_max") == 2 and e.nivel("capacidad") == 1 and e.nivel("defensa") == 1 and e.nivel("huecos_glifo") == 1 and e.nivel("frascos_tinta") == 1, str(e.mejoras))
-	_ok("10 lo derivado se recalcula al cargar: vida 140, DEF 1, bolsa 14 (base 10 + 4), 4 frascos", is_equal_approx(e.vida_max, 140.0) and is_equal_approx(e.defensa, 1.0) and e.capacidad == 14 and e.capacidad_base == 10 and Tinta.frascos_max() == 4,
+	_ok("10 lo derivado se recalcula al cargar: vida 140, DEF 1, bolsa 16 (la base antigua 10 sube a 12, + 4), 4 frascos", is_equal_approx(e.vida_max, 140.0) and is_equal_approx(e.defensa, 1.0) and e.capacidad == 16 and e.capacidad_base == 12 and Tinta.frascos_max() == 4,
 		"%s %s %d" % [str(e.vida_max), str(e.defensa), e.capacidad])
 	_ok("10 el libro: la base del nivel (2) y el engarce (1 + 1 = 2): se queda en 2", Repertoire.max_sigils_per_page == 2 and Repertoire.base_sigils_per_page == 2, str(Repertoire.max_sigils_per_page))
 	_ok("10 las recetas conocidas viajan (y la bolsa)", Partida.recetas_conocidas == conocidas_antes and Sintesis.conocidas().has("balsamo_protector") and e.cuenta("colmillo_goblin") == 2, str(Partida.recetas_conocidas))

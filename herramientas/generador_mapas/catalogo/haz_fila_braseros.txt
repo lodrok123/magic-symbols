@@ -2,6 +2,8 @@
 ; titulo La fila que se apaga
 ; tipo salida
 ; necesita fuego+haz
+; 11/12: papel propuesto, revisar
+; papel examen haz
 ; validacion ajustes
 ; nota_playtest la fila no funciona. No es lo sufcente larga.
 ; pide fuego

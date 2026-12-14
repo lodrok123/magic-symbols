@@ -447,7 +447,7 @@ func _hierba_alcanzable() -> Array:
 			var c := Vector2i(x, y)
 			var j := Vector2i(x + 2, y)
 			if maqueta.call("_es_hierba", c) and not hf.has(c) and not Terreno3D.bloqueada(c) and Terreno3D.altura_en(c) == 0 and not Terreno3D.es_agua(j) and not Terreno3D.bloqueada(j) \
-					and Terreno3D.altura_en(j) == 0 and not Terreno3D.bloqueada(c + Vector2i(1, 0)) and int(mojada.get(c, 0)) < Time.get_ticks_msec():
+					and Terreno3D.altura_en(j) == 0 and not Terreno3D.bloqueada(c + Vector2i(1, 0)) and float(mojada.get(c, 0.0)) <= float(maqueta.get("_reloj_hierba")):
 				return [c, j]
 	return []
 

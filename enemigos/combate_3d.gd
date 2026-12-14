@@ -147,6 +147,19 @@ const ZANCADA_GOBLIN: Dictionary = {
 }
 const PASO_GOBLIN: float = 1.1                   ## 29/10: velocidad a la que se mueven los clips de andar/correr de un goblin (×1,1 de su clip); de ahí sale su avance (`v_base`)
 const CLIP_ANDAR_MIN: float = 0.5
+## 11/12: segundos que el clip de locomoción deseado (idle / walk / walk02 / run) de un goblin debe mantenerse igual para que `_animar` cambie de verdad. Sin esto, las ramas de la IA
+## que alternan `moviendo` o `_v_avance` de un fotograma a otro (fuego que corta el paso, arquero en el borde de ARQUERO_ALCANCE/ARQUERO_MIN, `_recolocar`) hacían A→B→A en
+## 2-3 fotogramas con mezclas de 0,15 s y el goblin parpadeaba. Salir de attack/hit/cast/empujado… (o `animacion_actual` vacía) NO espera: entra al instante.
+## Este valor es el de los cambios ENTRE clips de andar; arrancar y parar tienen los suyos (LOCO_ARRANQUE, LOCO_PARADA).
+const LOCO_CAMBIO_MIN: float = 0.12
+## 11/12: el filtro es ASIMÉTRICO (un goblin que arranca no debe deslizarse en idle, ni uno con movimiento intermitente quedarse en idle para siempre):
+## idle → walk/walk02/run se confirma tras LOCO_ARRANQUE s pidiéndolo igual; walk/walk02/run → idle tras LOCO_PARADA s SEGUIDOS sin moverse (cualquier fotograma en que se mueva reinicia la cuenta,
+## así que un movimiento intermitente se queda en el clip de andar). Entre clips de andar (walk ↔ run ↔ walk02) vale LOCO_CAMBIO_MIN, más la histéresis de LOCO_HISTERESIS.
+const LOCO_ARRANQUE: float = 0.05
+const LOCO_PARADA: float = 0.15
+## 11/12: histéresis del paso de walk a run (y de vuelta) de un goblin, como fracción de `umbral_correr()`.
+const LOCO_HISTERESIS: float = 0.08
+const LOCO_CLIPS: PackedStringArray = ["idle", "walk", "walk02", "run"]
 const CLIP_ANDAR_MAX: float = 2.2               ## 5/12: antes 2,5. Con CARRERA_GOBLIN el clip de correr pediría ×2,31: se limita a ×2,2 (pies ≈ 5 % más lentos que el suelo)
 const ELEM_ZANCADA_WALK: float = 3.5            ## metros que avanza el elemental en un ciclo de `walk` a velocidad 1 (ESTIMADO, afinar a ojo)
 const PREPARAR_GOLPE: float = 0.6
@@ -234,6 +247,7 @@ const COLOR_FLASH_FUEGO_ELEM: Color = Color(1.0, 0.24, 0.05)
 ## --- Arquero (modelo goblin_archer*): dispara desde lejos y retrocede si te acercas ---
 const ARQUERO_ALCANCE: float = 6.5
 const ARQUERO_MIN: float = 2.4
+const ARQUERO_HISTERESIS: float = 1.08       ## 11/12: margen de los bordes ARQUERO_ALCANCE (se acerca por encima de ×1,08) y ARQUERO_MIN (deja de retroceder por encima de ×1,08)
 static var PREPARAR_FLECHA: float = 0.4          ## 5/12: s de tensado antes de empezar el clip de disparo (el aviso y el sonido salen al empezar). Antes `const` 0,9
 static var DESCANSO_FLECHA: float = 1.4          ## 5/12: s de descanso tras disparar (cuenta desde que empieza el clip). Antes `const` 2,2
 const ARQUERO_FIJO_ALCANCE: float = 20.0        ## u: un arquero de puesto (`fijo`) dispara hasta aquí (≈ 8,7 casillas), con línea libre
@@ -446,6 +460,7 @@ var interrupcion: float = 0.0
 var estado: String = "patrulla"         ## patrulla, persigue, busca, vuelve
 var objetivo: Node3D = null
 var vista_perdida: float = 0.0
+var motivo_no_ve: String = ""           ## R1: por qué `_ve` dijo que no la última vez ("sin_objetivo", "cegado", "vapor_extremo", "lejos", "oscuridad", "pared", "vapor_intermedio"; "" = la ve). Solo diagnóstico
 var ultima_pos: Vector3 = Vector3.ZERO
 var mirada: Vector3 = Vector3(0, 0, 1)
 var moviendo: int = 0                   ## 0 quieto, 1 anda, 2 corre
@@ -527,6 +542,11 @@ var _suma_continua: float = 0.0
 var _t_suma_ms: int = -100000
 var _perdida_espera: float = 0.0
 var _t_anim: float = 0.0
+var _dt_anim: float = 0.0               ## 11/12: el delta del `_physics_process` en curso, para `_animar` (que no lo recibe: lo sobreescriben otras clases)
+var _loco_deseado: String = ""          ## 11/12: el clip de locomoción que pide la IA y aún no se ha confirmado (filtro de `_animar`; LOCO_CAMBIO_MIN)
+var _arq_acercando: bool = false        ## 11/12: el arquero va acercándose (histéresis de ARQUERO_ALCANCE)
+var _arq_retrocede: bool = false        ## 11/12: el arquero va retrocediendo (histéresis de ARQUERO_MIN)
+var _t_loco: float = 0.0                ## 11/12: cuánto lleva pidiéndose `_loco_deseado` sin cambiar
 var _ataque: float = 0.0       ## s que le quedan a la animación de ataque en curso (bloquea movimiento y giro)
 var _ataque_vel: float = 1.0
 var elemental: bool = false             ## el elemental de bosque (comportamiento propio)
@@ -1783,6 +1803,7 @@ func _physics_process(delta: float) -> void:
 		# `_ajustar_al_suelo` puede haberlo ahogado (`_hundirse` → `_morir(true)`, que ya pidió el clip `drown`): seguir con `_animar` pediría `idle`
 		# y lo pisaría, y `pj.position` pelearía con el tween que lo hunde. Muerto, esta pasada se acaba aquí.
 		return
+	_dt_anim = delta
 	_animar()
 	_sonar_pasos()
 	pj.position = position + Vector3(0.0, _salto_y, 0.0) + respingo
@@ -2486,12 +2507,24 @@ func _ia_arquero(delta: float, vel: float) -> void:
 	var dist: float = d.length()
 	if dist > 0.05:
 		mirada = d.normalized()
-	if dist > ARQUERO_ALCANCE:
+	# 11/12: histéresis en los dos bordes. Quieto en la franja de disparo solo se acerca si dist > ALCANCE · 1,08 (y sigue acercándose hasta ≤ ALCANCE); solo retrocede por debajo de MIN
+	# (y sigue hasta ≥ MIN · 1,08). Sin esto, con la jugadora justo en el borde alternaba andar/parar/disparar cada pocos fotogramas.
+	if dist > ARQUERO_ALCANCE * ARQUERO_HISTERESIS:
+		_arq_acercando = true
+		_arq_retrocede = false
+	elif dist <= ARQUERO_ALCANCE:
+		_arq_acercando = false
+	if dist < ARQUERO_MIN:
+		_arq_retrocede = true
+		_arq_acercando = false
+	elif dist >= ARQUERO_MIN * ARQUERO_HISTERESIS:
+		_arq_retrocede = false
+	if _arq_acercando:
 		_carga = 0.0
 		moviendo = 2 if vel > 0.8 else 1
 		_v_avance = v_base("run") * vel
 		_mover_paso(_dir_hacia(jugador.position, delta) * _v_avance * delta, false, true)
-	elif dist < ARQUERO_MIN:
+	elif _arq_retrocede:
 		_carga = 0.0
 		moviendo = 1
 		_v_avance = (v_base("run") if es_goblin else VEL_PATRULLA * 1.6) * vel
@@ -2534,7 +2567,7 @@ func _ia_asomarse(delta: float) -> void:
 			_volver_a_cubierto = false
 	if not _volver_a_cubierto:
 		for punto in puestos_disparo:
-			if Terreno3D.linea_libre(punto, jugador.position) and not (lanz != null and lanz.muro_entre(punto, jugador.position)):
+			if Terreno3D.linea_libre(punto, jugador.position) and not (lanz != null and lanz.muro_entre(punto, jugador.position)) and not CoberturaVapor.oculta(punto, jugador.position):
 				meta = punto
 				break
 		if meta == puesto_cubierto:
@@ -2886,6 +2919,9 @@ func _soltar_flecha() -> void:
 		return
 	if fijo and not _ve(ARQUERO_FIJO_ALCANCE):
 		_quitar_aviso()
+		return
+	if CoberturaVapor.oculta(position, jugador.position):
+		_quitar_aviso()                                             # R1: se le puso una nube de vapor delante mientras tensaba: la flecha no sale (la que ya voló, sí llega)
 		return
 	var origen: Vector3 = _origen_flecha()
 	var destino: Vector3 = apunte if apunte_fijo else _apunte_vivo()
@@ -3355,24 +3391,38 @@ func _seguir_ruta(meta: Vector3, recto: Vector3, muros: Dictionary, delta: float
 
 
 ## ¿Ve al jugador? Distancia + línea de visión (árboles, muros y torres de tierra la cortan).
+## `motivo_no_ve` deja dicho por qué no (diagnóstico de las pruebas; "" cuando ve).
 func _ve(radio: float) -> bool:
 	if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
+		motivo_no_ve = "sin_objetivo"
 		return false
 	if cegado > 0.0:
+		motivo_no_ve = "cegado"
 		return false                  # B2: el vapor lo ciega; sin esto seguiría persiguiendo a quien ya no ve (todos los tipos pasan por aquí)
 	if Terreno3D.estados != null and (Terreno3D.estados.hay_vapor(Terreno3D.celda_de(position)) or Terreno3D.estados.hay_vapor(Terreno3D.celda_de(jugador.position))):
+		motivo_no_ve = "vapor_extremo"
 		return false                  # B3: una nube de vapor en su casilla o en la de ella corta la vista (el cegado de B2 es del enemigo; esto, del lugar)
 	if _dist(jugador.position) > radio:
+		motivo_no_ve = "lejos"
 		return false
 	# F4: en una zona con OSCURIDAD solo ve a la jugadora a ≤ `vista_enemigo_casillas` (3), salvo que su casilla esté iluminada (fuego, rayo, esporas: `Mundo3D.iluminar`).
 	if EstadoZona3D.actual != null:
 		var zona: Array = Mundo3D.estado_zona(Terreno3D.celda_de(position))
 		if zona.has("oscuridad") and not Mundo3D.iluminada(Terreno3D.celda_de(jugador.position)):
 			if _dist(jugador.position) > EstadoZona3D.numero(zona, "vista_enemigo_casillas") * Terreno3D.casilla:
+				motivo_no_ve = "oscuridad"
 				return false
 	if _jefe_elem != null and _jefe_elem.columna_que_la_esconde() != null:
+		motivo_no_ve = ""
 		return true                                     # 2/12 (Pablo, MS-206): ve a la jugadora escondida tras una columna del puzle (si no, la perdería de vista y no pegaría)
-	return Terreno3D.linea_libre(position, jugador.position)
+	if not Terreno3D.linea_libre(position, jugador.position):
+		motivo_no_ve = "pared"
+		return false
+	if CoberturaVapor.oculta(position, jugador.position):
+		motivo_no_ve = "vapor_intermedio"
+		return false                                    # R1: una nube de vapor de suelo ENTRE los dos (opción de laboratorio `CoberturaVapor.activa`) también corta la vista
+	motivo_no_ve = ""
+	return true
 
 
 ## Un goblin no sube ni nada: casillas a nivel 0 y que no sean agua. Desliza por los ejes.
@@ -3565,20 +3615,48 @@ func _animar() -> void:
 			if _jefe_elem != null:
 				pj.set_velocidad_animacion(_jefe_elem.vel_anim(dur))      # 2/12 (Pablo): la del jefe sigue su velocidad real (inercia) y su zancada grande
 	var clip_andar: String = "run" if moviendo == 2 else "walk"
-	if es_goblin and moviendo > 0:
-		# 28/10 · sin patinar: el clip va a lo que pide el suelo (u/s reales, con ritmo y estados) · duración / zancada medida (ZANCADA_GOBLIN). Sin ritmo extra: ya va incluido en `_v_avance`.
-		clip_andar = "run" if _v_avance > umbral_correr() and not arquero else "walk"     # 6/12 (Pablo): el arquero solo anda
-		if estado == "persigue" and pj.id == "goblin_warrior_chibi":
-			clip_andar = "walk02"
-		var dur_c: float = pj.duracion(clip_andar)
-		var zanc: float = zancada_goblin(clip_andar)
-		if dur_c > 0.0 and zanc > 0.0:
-			pj.set_velocidad_animacion(clampf(_v_avance * dur_c / zanc, CLIP_ANDAR_MIN, CLIP_ANDAR_MAX), false)
-	match moviendo:
-		0:
-			pj.jugar("idle")
-		_:
-			pj.jugar(clip_andar)
+	if es_goblin:
+		# 11/12 · filtro de locomoción estable: se calcula el clip deseado como siempre, pero solo se cambia del que está puesto si se mantiene LOCO_CAMBIO_MIN s.
+		var puesto: String = pj.animacion_actual
+		var deseado: String = "idle"
+		if moviendo > 0:
+			# 28/10 · sin patinar: el clip va a lo que pide el suelo (u/s reales, con ritmo y estados) · duración / zancada medida (ZANCADA_GOBLIN). Sin ritmo extra: ya va incluido en `_v_avance`.
+			# 11/12: histéresis walk↔run: se pasa a run por encima de umbral·1,08 y se vuelve a walk por debajo de umbral·0,92 (según el clip puesto).
+			var corriendo: bool = puesto == "run"
+			var umbral: float = umbral_correr() * (1.0 - LOCO_HISTERESIS if corriendo else 1.0 + LOCO_HISTERESIS)
+			deseado = "run" if _v_avance > umbral and not arquero else "walk"     # 6/12 (Pablo): el arquero solo anda
+			if estado == "persigue" and pj.id == "goblin_warrior_chibi":
+				deseado = "walk02"
+		if deseado == puesto or not LOCO_CLIPS.has(puesto):
+			_loco_deseado = ""                               # sin cambio, o se viene de attack/hit/cast/empujado/aturdido (o de "": primer fotograma): entra al instante
+			_t_loco = 0.0
+		else:
+			var espera: float = LOCO_ARRANQUE if puesto == "idle" else (LOCO_PARADA if deseado == "idle" else LOCO_CAMBIO_MIN)
+			if deseado != _loco_deseado:
+				_loco_deseado = deseado
+				_t_loco = 0.0
+			else:
+				_t_loco += _dt_anim
+			if _t_loco >= espera - 0.0001:
+				_loco_deseado = ""
+				_t_loco = 0.0
+			else:
+				deseado = puesto                             # se sigue con el confirmado mientras tanto
+		clip_andar = deseado
+		if deseado != "idle":
+			var dur_c: float = pj.duracion(deseado)
+			var zanc: float = zancada_goblin(deseado)
+			if dur_c > 0.0 and zanc > 0.0:
+				# parado (`moviendo` 0) y sosteniendo el clip de andar: `_v_avance` se queda con el valor del último paso, así que el clip baja a su mínimo hasta que pase LOCO_PARADA
+				var v_clip: float = _v_avance if moviendo > 0 else 0.0
+				pj.set_velocidad_animacion(clampf(v_clip * dur_c / zanc, CLIP_ANDAR_MIN, CLIP_ANDAR_MAX), false)
+		pj.jugar(deseado)
+	else:
+		match moviendo:
+			0:
+				pj.jugar("idle")
+			_:
+				pj.jugar(clip_andar)
 	if mirada.length() > 0.01 and (moviendo > 0 or estado == "persigue"):
 		pj.mirar(_marcha.rumbo_vec() if _marcha != null else mirada, 0.05)
 

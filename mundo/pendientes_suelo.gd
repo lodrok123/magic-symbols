@@ -107,6 +107,10 @@ func construir() -> void:
 			var yb := Vector3.UP * (y_bajo + 0.015 - y_alto)
 			_tri(st, p, p + n1 * w + yb, p + (n1 + n2) * w + yb)
 			_tri(st, p, p + (n1 + n2) * w + yb, p + n2 * w + yb)
+			# 11/12: la cuña también se apunta, o los pies se hundían hasta 0,52 u bajo ella en la casilla diagonal.
+			var diag: Vector2i = c + v1 + v2
+			if tope.has(diag):
+				_registrar_esquina(p, n1, n2, w, y_alto + 0.02, y_bajo + 0.015, float(tope[diag][0]))
 	var malla := ArrayMesh.new()
 	for item in por_item:
 		var st: SurfaceTool = por_item[item]
@@ -153,6 +157,27 @@ func _registrar_rampa(borde_local: Vector3, normal: Vector3, w: float, desnivel:
 		(Terreno3D.rampas[c] as Array).append(dato)
 		_celdas_rampa.append(c)
 		paso += Terreno3D.casilla
+
+
+## La cuña de una esquina saliente (11/12). Cae entera en la casilla diagonal (c + v1 + v2), porque w < casilla y `p` es
+## su esquina. Se registra solo si esa casilla tiene tope y está más baja que la cuña (si no, la cuña queda enterrada).
+## Las alturas se guardan RELATIVAS al suelo de la diagonal, porque `realce_en` se suma a `y_pies(casilla)`.
+## Dato de 6 elementos (las rampas de lado son de 4): [n1, n2, esquina XZ global, w, alto_arriba_rel, alto_abajo_rel].
+func _registrar_esquina(p_local: Vector3, n1: Vector3, n2: Vector3, w: float, y_alto: float, y_bajo: float, tope_diag_local: float) -> void:
+	if Engine.is_editor_hint() or not is_inside_tree():
+		return
+	var esquina := to_global(Vector3(p_local.x, 0.0, p_local.z))
+	var tope_diag := to_global(Vector3(p_local.x, tope_diag_local, p_local.z)).y
+	var alto := to_global(Vector3(p_local.x, y_alto, p_local.z)).y
+	var bajo := to_global(Vector3(p_local.x, y_bajo, p_local.z)).y
+	if tope_diag >= alto - 0.05:
+		return
+	var dato := [Vector2(n1.x, n1.z), Vector2(n2.x, n2.z), Vector2(esquina.x, esquina.z), w, alto - tope_diag, bajo - tope_diag]
+	var c := Terreno3D.celda_de(esquina + (n1 + n2) * 0.01)
+	if not Terreno3D.rampas.has(c):
+		Terreno3D.rampas[c] = []
+	(Terreno3D.rampas[c] as Array).append(dato)
+	_celdas_rampa.append(c)
 
 
 func _quitar_rampas() -> void:

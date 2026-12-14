@@ -3,6 +3,7 @@
 ; tipo lugar
 ; solo_mano si
 ; necesita -
+; da guardia
 ;  10/12 (Pablo: «la sala de la cara créala como lugar único; hace falta ajustarla, en la pasada de ajuste fino»): el segundo LUGAR ÚNICO, PRIMERA PASADA.
 ;  El plano y todo su atrezo salen de mundo/datos_nivel/mapas/SalaCaraGiamonios.txt cada vez que se genera (se afina a mano allí y se prueba sola con
 ;  escenas/PruebaSalaCaraGiamonios.tscn). Es la sala del rostro dormido de Giamonios: el rostro en la pared norte, su chorro cayendo a una pila, un arco medio

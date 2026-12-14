@@ -2,6 +2,8 @@
 ; titulo Rojo y morado
 ; tipo combate
 ; necesita fuego+flecha
+; 11/12: papel propuesto, revisar
+; papel practica guardia
 ; validacion rechazado
 ; dificultad 3
 ; pide la GUARDIA y la voltereta, y fuego para el barril
