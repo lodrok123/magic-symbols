@@ -119,7 +119,7 @@ func _ready() -> void:
 	if exenta:
 		_construir_peana()
 	# 25/11 (estilo «ruinas»): la piedra de la trampa, la misma que la de los muros del pack (presentacion/paredes_stylescape.gd).
-	if _mundo != null and is_instance_valid(_mundo) and String(_mundo.get("estilo")) == "ruinas" and PAREDES_SS.disponible():
+	if _mundo != null and is_instance_valid(_mundo) and str(_mundo.get("estilo")) == "ruinas" and PAREDES_SS.disponible():      # 14/12 (Q00): `str`, no `String`: un mundo de prueba sin `estilo` da null y `String(null)` es un error de script
 		PAREDES_SS.integrar_trampa(self)
 	set_physics_process(true)
 
