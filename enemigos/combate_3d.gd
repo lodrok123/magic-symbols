@@ -434,6 +434,16 @@ var cegado: float = 0.0                ## B2 (6/11): s que le quedan ciego (agua
 ## 11/11 (bomba de humo, PROPUESTA_CONSUMIBLES §8): s que le quedan INVESTIGANDO. Mientras dure no se rinde aunque no vea a la jugadora: va a buscarla donde la vio por
 ## última vez (`ultima_pos`, estado «busca»). Es la contra del humo: corta la vista pero no borra la alerta.
 var investiga: float = 0.0
+## RF03 (plan de reactividad, 14/12): el OÍDO, separado de la vista. Un ruido es un hecho del mundo (`Combate3D.ruido`), no un sonido: no pasa por el
+## audio, así que silenciar el juego no cambia nada. La pista de oído (`pista_oido`) y el último avistamiento (`ultima_pos`) son registros distintos.
+##   · móvil sin objetivo: va a mirar al origen del ruido (estado «oye») T_OIDO s y vuelve a su sitio. Si por el camino ve a la jugadora, la persigue.
+##   · de puesto (`fijo`): lo oye y mira hacia allí, pero no abandona el puesto.
+##   · si ya persigue o busca a la jugadora, el ruido no lo distrae.
+const T_OIDO: float = 6.0
+const ALCANCE_RUIDO: float = 9.0
+var pista_oido: Vector3 = Vector3.ZERO
+var oido_s: float = 0.0
+var ruidos_oidos: int = 0
 ## 8/12: lo ha lanzado su vigía a por la jugadora (`carga=si`): no se rinde por distancia hasta RADIO_SOLTAR_ACOSO. Lo pone `VigiaPuzle._comprobar_carga`.
 var acosa: bool = false
 ## 11/12 (MS-341, Pablo: «los enemigos deben ser visibles para fomentar la preparación salvo casos especiales (emboscadas o jefes)»): SALIR AL ENCUENTRO.
@@ -2270,15 +2280,20 @@ func _ia(delta: float) -> void:
 		else:
 			estado = "busca"
 
+	if estado == "oye":
+		oido_s -= delta
+		if oido_s <= 0.0:
+			estado = "vuelve"                           # RF03: no encontró nada donde sonó; a su sitio
+
 	match estado:
-		"persigue", "busca":
+		"persigue", "busca", "oye":
 			if arquero and estado == "persigue":
 				_ia_arquero(delta, vel)
 				return
 			if _cv2 != null and estado == "persigue":
 				_cv2.ia(delta, vel)             # 6/11: el canouro acecha en círculo, embiste, muerde y huye (CanouroV2)
 				return
-			var meta: Vector3 = jugador.position if estado == "persigue" else ultima_pos
+			var meta: Vector3 = jugador.position if estado == "persigue" else (pista_oido if estado == "oye" else ultima_pos)
 			var d: Vector3 = meta - position
 			d.y = 0.0
 			if d.length() > 0.05:
@@ -2354,6 +2369,38 @@ func _ia(delta: float) -> void:
 					_medir_atasco(antes_v, paso_v, delta)
 		_:
 			_patrullar(delta, vel)
+
+
+## RF03: este enemigo oye un ruido en `pos` (con `alcance` u). Devuelve si lo ha oído. No toca `ultima_pos` ni `objetivo`.
+func oir(pos: Vector3, alcance: float = ALCANCE_RUIDO) -> bool:
+	if muerto:
+		return false
+	var d: Vector3 = pos - position
+	d.y = 0.0
+	if d.length() > alcance:
+		return false
+	ruidos_oidos += 1
+	pista_oido = pos
+	if objetivo != null:
+		return true                                 # ya está con la jugadora: lo oye, pero no lo distrae
+	if d.length() > 0.05:
+		mirada = d.normalized()
+	if fijo or quieto:
+		return true                                 # de puesto: mira, no se mueve
+	oido_s = T_OIDO
+	estado = "oye"
+	return true
+
+
+## RF03: un ruido en el mundo. Lo oyen los enemigos vivos a `alcance` u o menos; devuelve cuántos. No reproduce ningún sonido.
+static func ruido(arbol: SceneTree, pos: Vector3, alcance: float = ALCANCE_RUIDO) -> int:
+	var n: int = 0
+	if arbol == null:
+		return n
+	for e in arbol.get_nodes_in_group("combate3d"):
+		if e is Combate3D and (e as Combate3D).oir(pos, alcance):
+			n += 1
+	return n
 
 
 ## 11/11 (bomba de humo): pierde de vista a la jugadora `segundos` s y, si la estaba persiguiendo, va a buscarla a donde la vio por última vez sin rendirse

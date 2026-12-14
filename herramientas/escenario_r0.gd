@@ -331,6 +331,7 @@ func _cuenco(k: Reactivo3D, a: Combate3D) -> void:
 		colocar_jugador(tapiada)
 		_ok("V06 sin línea libre sigue sin verse (pared)", not a._ve(30.0) and a.motivo_no_ve == "pared", "%s, motivo «%s»" % [str(tapiada), a.motivo_no_ve])
 	await _r1_movil(a, c, vapor)
+	await _rf03_oido(a, c)
 	CoberturaVapor.activa = activa_antes
 	k.on_spell_hit(AGUA) # Estímulo de laboratorio, no concede el sello.
 	_ok("V09 agua vuelve a llenar", k._lleno_agua and k.reaccion_a(FUEGO) == "vaporiza")
@@ -476,6 +477,100 @@ func _r1_movil(a: Combate3D, centro: Vector2i, nube: Array) -> void:
 	g.position = pos_g
 	for q in est.celdas(EstadosSuelo3D.VAPOR).duplicate():
 		est.poner(q, EstadosSuelo3D.VAPOR, false)
+
+
+## RF03 (14/12): ruido lateral con la jugadora lejos y sin ser vista. El móvil va al origen del ruido y vuelve; el arquero de puesto lo oye y no se mueve;
+## la pista de oído y el último avistamiento son registros distintos; con el sonido silenciado pasa lo mismo.
+func _rf03_oido(a: Combate3D, centro: Vector2i) -> void:
+	var g: Combate3D = null
+	for n in get_nodes_in_group("combate3d"):
+		var e := n as Combate3D
+		if e != null and e != a and not e.fijo and not e.arquero and not e.muerto and e._jefe_elem == null and (g == null or e.position.distance_to(a.position) < g.position.distance_to(a.position)):
+			g = e
+	_ok("RF03: hay un goblin móvil", g != null)
+	if g == null:
+		return
+	var libre := func(q: Vector2i) -> bool: return Terreno3D.pisable(q, 0, false, 0, false) and q != Terreno3D.celda_de(a.position)
+	var punto := func(q: Vector2i) -> Vector3: return Terreno3D.centro_de(q, Terreno3D.y_pies(q))
+	var sitio := Vector2i(-1, -1)
+	var suena := Vector2i(-1, -1)
+	var lejos := Vector2i(-1, -1)
+	for gy in range(-4, 5):
+		for gx in range(-4, 5):
+			if sitio.x >= 0: break
+			var cg := centro + Vector2i(gx, gy)
+			if not libre.call(cg): continue
+			var pg: Vector3 = punto.call(cg)
+			var s := Vector2i(-1, -1)
+			var l := Vector2i(-1, -1)
+			for y in range(-9, 10):
+				for x in range(-9, 10):
+					var q := cg + Vector2i(x, y)
+					if not libre.call(q): continue
+					var pq: Vector3 = punto.call(q)
+					var dist: float = pg.distance_to(pq)
+					if s.x < 0 and dist > 2.5 * Terreno3D.casilla and dist < 3.6 * Terreno3D.casilla and Terreno3D.linea_libre(pg, pq):
+						s = q
+					if l.x < 0 and dist > 13.0:
+						l = q
+			if s.x >= 0 and l.x >= 0 and punto.call(s).distance_to(punto.call(l)) > 6.0:
+				sitio = cg
+				suena = s
+				lejos = l
+	_dato("RF03_geometria", {"goblin_en": sitio, "ruido_en": suena, "jugadora_en": lejos})
+	_ok("RF03: hay sitio para el goblin, un punto de ruido a la vista y la jugadora lejos", sitio.x >= 0)
+	if sitio.x < 0:
+		return
+	var pos_g := g.position
+	var casa_g := g.casa
+	var pos_a := a.position
+	g.position = punto.call(sitio)
+	g.casa = g.position
+	g.objetivo = null
+	g.estado = "patrulla"
+	g.quieto = false
+	colocar_jugador(lejos)
+	await avanzar(5)
+	_ok("RF03: antes del ruido no la ve ni la busca", g.objetivo == null and g.estado != "oye", g.estado)
+	var ultima := g.ultima_pos
+	var p_ruido: Vector3 = punto.call(suena)
+	var oidos_g := g.ruidos_oidos
+	var oidos_a := a.ruidos_oidos
+	var n_oyen: int = Combate3D.ruido(self, p_ruido, 60.0)
+	var d0 := Vector2(g.position.x - p_ruido.x, g.position.z - p_ruido.z).length()
+	_ok("RF03: el móvil oye el ruido y va a mirar", g.ruidos_oidos == oidos_g + 1 and g.estado == "oye" and g.pista_oido.distance_to(p_ruido) < 0.01, "estado %s · lo oyen %d" % [g.estado, n_oyen])
+	_ok("RF03: la pista de oído no pisa el último avistamiento", g.ultima_pos.distance_to(ultima) < 0.01 and g.objetivo == null)
+	_ok("RF03: el arquero de puesto lo oye", a.ruidos_oidos == oidos_a + 1 and a.pista_oido.distance_to(p_ruido) < 0.01)
+	await avanzar_s(1.5)
+	var d1 := Vector2(g.position.x - p_ruido.x, g.position.z - p_ruido.z).length()
+	_dato("RF03_movil", {"goblin": g.name, "estado": g.estado, "dist_antes": d0, "dist_despues": d1})
+	_ok("RF03: el móvil se acerca al origen del ruido", d1 < d0 - 0.5, "%.2f → %.2f u" % [d0, d1])
+	_ok("RF03: el de puesto no abandona el puesto ni cambia de estado", a.position.distance_to(pos_a) < 0.05 and a.estado != "oye", "%.2f u · %s" % [a.position.distance_to(pos_a), a.estado])
+	await avanzar_s(Combate3D.T_OIDO)
+	_ok("RF03: sin encontrar nada, deja de buscar y vuelve", g.estado in ["vuelve", "patrulla"] and g.objetivo == null, g.estado)
+	# Silenciar no cambia la conducta: mismo ruido con el sonido cortado.
+	var bus: int = AudioServer.get_bus_index("Master")
+	var mudo: bool = AudioServer.is_bus_mute(bus)
+	AudioServer.set_bus_mute(bus, true)
+	g.position = punto.call(sitio)
+	g.estado = "patrulla"
+	Combate3D.ruido(self, p_ruido, 60.0)
+	var estado_mudo: String = g.estado
+	await avanzar_s(1.5)
+	var d2 := Vector2(g.position.x - p_ruido.x, g.position.z - p_ruido.z).length()
+	AudioServer.set_bus_mute(bus, mudo)
+	_ok("RF03: con el sonido silenciado hace lo mismo", estado_mudo == "oye" and d2 < d0 - 0.5, "estado %s · %.2f → %.2f u" % [estado_mudo, d0, d2])
+	# Fuera de alcance no se oye.
+	var antes_lejos := g.ruidos_oidos
+	g.estado = "patrulla"
+	g.oir(g.position + Vector3(40.0, 0.0, 0.0), 9.0)
+	_ok("RF03: un ruido fuera de alcance no se oye", g.ruidos_oidos == antes_lejos and g.estado == "patrulla")
+	g.quieto = true
+	g.objetivo = null
+	g.estado = "patrulla"
+	g.oido_s = 0.0
+	g.casa = casa_g
+	g.position = pos_g
 
 
 ## R1: cuántas flechas en vuelo tiene el mundo de `a` lanzadas por él (se marcan con `tirador`). Para saber si dispara.
