@@ -1855,7 +1855,7 @@ const PASO_CORTO: Dictionary = {
 ## cortos de PASO_CORTO, a velocidad normal movía las patas demasiado deprisa para lo poco que avanzan.
 ## goblin_asesino: (28/10) ya no lleva factor aquí: el clip de andar de los goblins va a la velocidad que pide el suelo (Combate3D.ZANCADA_GOBLIN), sin patinar.
 ## jugadora_base roll 1.3 (5/11): la voltereta de Mixamo (Stand_To_Roll, 2,37 s) dura 0,91 s a ×2,6, lo mismo que la de la elfa (RollDodge 1,83 s a ×2); Jugador3D la recorta a 1,0 s como mucho.
-const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6 / ZANCADA_ANDAR_INT, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
+const VEL_CLIP_PJ: Dictionary = {"gato_guardabosques": {"walk": 0.405}, "lince": {"walk": 0.5}, "golem_piedra": {"walk": 1.4}, "jugadora_base": {"walk": 1.6, "run": 1.2, "roll": 1.3}, "jugadora_intermedia": {"walk": 1.6 / ZANCADA_ANDAR_INT * RITMO_ANDAR_INT, "run": 1.2, "roll": 1.3}}   # 11/10: 0,27 en el laboratorio; Pablo pidió +50 % (con VEL_GATO igual, para que no patine)
 
 
 ## Factor de zancada por personaje y clip (12/10, Pablo con LabHumanoide3D): id -> {clip: {grupo: factor}}. Cada hueso del grupo gira solo
@@ -1872,6 +1872,10 @@ const FACTOR_ZANCADA: Dictionary = {
 }
 ## Medido con herramientas/sonda_zancada_intermedia.gd: con 0,82 el muslo abría 51,8° en el ciclo y entre los pies había un 7 % menos que antes (poco).
 const ZANCADA_ANDAR_INT: float = 0.78
+## 15/12/2026 (Pablo: «haría la animación de andar algo más lenta en general, los movimientos son muy acelerados»): con la zancada corta el clip iba a ×2,05
+## (un paso cada 0,25 s). Este factor lo frena sin tocar la velocidad a la que avanza ni el largo del paso; los pies patinan lo que el clip ya no cubre.
+## 1 = sin patinar, como antes. Primero 0,83; tras jugarlo, Pablo: «lo bajaba un 15 %» → 0,70: ×1,44, un paso cada 0,36 s, patina un 30 %.
+const RITMO_ANDAR_INT: float = 0.70
 
 
 func _aplicar_factor_zancada() -> void:

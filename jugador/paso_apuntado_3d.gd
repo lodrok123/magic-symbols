@@ -8,6 +8,7 @@ extends SkeletonModifier3D
 ## pero se lee como un paso. `static var` para afinarlas en vivo.
 static var ZANCADA_LATERAL: float = 0.6       ## parte de la zancada frontal que se lleva de lado (antes 0,94)
 static var SEPARA_LATERAL: float = 0.05       ## separación extra de cada pierna en el paso lateral, en largos de pierna (antes 0,14)
+static var GIRO_PIE_LATERAL: float = 14.0     ## grados que cada pie abre la punta hacia fuera en el paso lateral puro (0 = como el clip)
 var _cuerpo: Node3D
 var _arbol: ArbolAnimPj
 var _muslos: Array[int] = []
@@ -103,4 +104,7 @@ func _orientar_pierna(sk: Skeleton3D, i: int, a_local: Transform3D) -> void:
 	var tibia := Basis(r * giro) * inicial_rodilla.basis.orthonormalized()
 	var arriba := sk.get_bone_global_pose(muslo).basis.orthonormalized()
 	sk.set_bone_pose_rotation(rodilla, (arriba.inverse() * tibia).get_rotation_quaternion())
-	sk.set_bone_pose_rotation(pie, (tibia.inverse() * tobillo.basis.orthonormalized()).get_rotation_quaternion())
+	# 15/12 (Pablo: «gira hacia fuera del cuerpo ligeramente los pies en el paso lateral»): cada pie abre la punta hacia su lado, tanto más cuanto más de lado va.
+	var vertical := (a_local.basis.inverse() * Vector3.UP).normalized()
+	var abre := Basis(vertical, sentido * lateral * deg_to_rad(GIRO_PIE_LATERAL))
+	sk.set_bone_pose_rotation(pie, (tibia.inverse() * abre * tobillo.basis.orthonormalized()).get_rotation_quaternion())

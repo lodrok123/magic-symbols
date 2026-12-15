@@ -127,7 +127,7 @@ func _rampa() -> void:
 			f95 = i + 1
 			break
 	_ok("1 correr: la 1.ª velocidad tras pulsar no salta a tope (%.2f u/s; antes ~2,0 con la aceleración del suelo)" % float(vel[0]), float(vel[0]) < va + 0.3, "andar %.2f" % va)
-	_ok("1 correr: la rampa sube sin saltos (máx +%.2f u/s por fotograma) y sin bajar" % salto_max, salto_max < 0.2 and monotona)
+	_ok("1 correr: la rampa sube sin saltos (máx +%.2f u/s por fotograma) y sin bajar" % salto_max, salto_max < (vc - va) * DT / Jugador3D.T_ANDAR_A_CORRER * 1.3 and monotona)   # 15/12: el tope sale de la rampa (antes 0,2 fijo, que era esto mismo con andar a 1,6)
 	_ok("1 correr: llega al 95 %% de la velocidad de correr en %d fotogramas (%.2f s; meta %.2f s)" % [f95, float(f95) * DT, Jugador3D.T_ANDAR_A_CORRER], f95 >= 8 and f95 <= 12)
 	_ok("1 correr: acaba en %.2f u/s (correr = %.2f)" % [float(vel[19]), vc], absf(float(vel[19]) - vc) < 0.05)
 	_ok("1 corre_real pasa a true a los %d fotogramas (no con la tecla: ≥ 4) y el clip run a los %d" % [f_entra, clip_run], f_entra >= 4 and f_entra <= 9 and clip_run >= 4 and clip_run <= 10, "")

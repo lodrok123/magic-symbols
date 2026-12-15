@@ -9,7 +9,7 @@ const BASE: String = "res://output/revision_anim/frames/"
 const VARIANTES: Array = [["anterior", 0, false], ["mascara", 2, false], ["completo", 2, true]]
 const RUMBOS: Array = [0, 90, 180, 270]
 const FOTOGRAMAS: int = 31
-const VEL: float = 1.6
+const VEL: float = 1.6 * Pj3D.RITMO_ANDAR_INT      ## la velocidad de andar de la jugadora (Jugador3D.montar)
 
 var pj := Pj3D.new()
 var suelo_mat := ShaderMaterial.new()

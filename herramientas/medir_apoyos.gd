@@ -77,7 +77,8 @@ func _comparar(pj: Pj3D, fps: int, rol: String, csv: FileAccess) -> bool:
 	var p95 := _error(reales, nuevos)
 	print(rol, " fps=", fps, " apoyos=", reales.size(), " distancia=", antiguos.size(), " fase=", nuevos.size(),
 			" error p95 (ticks) A/B=", _error(reales, antiguos), "/", p95, " lado incorrecto=", errores_lado)
-	return reales.size() >= 30 and nuevos.size() == reales.size() and p95 <= 1 and errores_lado == 0
+	# 15/12: el mínimo de apoyos en 10 s baja de 30 a 24: con el andar más lento (Pj3D.RITMO_ANDAR_INT 0,70) hay 27, no 39.
+	return reales.size() >= 24 and nuevos.size() == reales.size() and p95 <= 1 and errores_lado == 0
 
 func _error(reales: Array[int], emisiones: Array[int]) -> int:
 	var errores: Array[int] = []

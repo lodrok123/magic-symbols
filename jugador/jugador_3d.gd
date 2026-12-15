@@ -311,6 +311,10 @@ static func montar(p_mundo: Node3D) -> Jugador3D:
 	j._ultima = modelo.position
 	var k: Dictionary = p_mundo.get_script().get_script_constant_map()
 	j._vel_andar = float(k.get("VEL_ANDAR", 1.6))
+	# 15/12/2026 (Pablo: «ralentiza al personaje acorde»): el clip de andar de la jugadora va más lento (Pj3D.RITMO_ANDAR_INT) y ella avanza lo mismo
+	# de menos, para que los pies no patinen: 1,6 × 0,70 = 1,12 u/s. Correr no cambia.
+	if modelo.id == "jugadora_intermedia":
+		j._vel_andar *= Pj3D.RITMO_ANDAR_INT
 	j._vel_correr = float(k.get("VEL_CORRER", 3.0))
 	j.vida = Estado.i().vida_max
 	p_mundo.add_child(j)

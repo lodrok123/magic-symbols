@@ -415,7 +415,7 @@ func _w2_marcha(mapa: String) -> void:
 	Caminar3D.actualizar(jugador, false, DT)
 	_ok("2 %s: parada, `empuje` es 0" % mapa, (h.parametro_apartado("empuje") as Vector2).length() < 0.001)
 	# Radio 0,9 andando y 1,2 corriendo.
-	jugador.vel_suelo = Vector3(1.6, 0.0, 0.0)
+	jugador.vel_suelo = Vector3(float(jugador._vel_andar), 0.0, 0.0)      # 15/12: su velocidad de andar (ya no es 1,6 fijo: Jugador3D.montar)
 	for _i in range(40):
 		Caminar3D.actualizar(jugador, true, DT)
 	var r_andar: float = h.parametro_apartado("radio_pisar")
