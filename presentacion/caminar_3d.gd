@@ -19,6 +19,7 @@ static var POLVO_PASO_ACTIVO: bool = true
 static var POLVO_PASO_N: Vector2i = Vector2i(4, 7)                 ## partículas por paso: andando, corriendo
 static var POLVO_PASO_TAM: Vector2 = Vector2(0.14, 0.24)           ## u (mín, máx). 7/12 (MS-322): antes 0,12-0,2
 static var POLVO_PASO_VIDA: float = 0.5                            ## s
+static var POLVO_PASO_VIDA_PIE: float = 0.28                       ## s: con pisadas por pie (un paso cada 0,25–0,28 s), para que no se vean dos nubes a la vez
 static var POLVO_PASO_SUBE: float = 0.15                           ## u/s de subida
 ## 7/12 (MS-322): más claro que el suelo (antes 0,72/0,62/0,5 con alfa 0,35: sobre la tierra naranja no se veía nada). El polvo levantado es el suelo aclarado.
 static var POLVO_PASO_COLOR: Color = Color(0.88, 0.8, 0.68, 0.5)  ## camino; la tierra, algo más oscura
@@ -354,6 +355,9 @@ static func polvo_paso(j, pos_pie: Vector3, k: float, tipo: int, alternar: bool 
 		col = POLVO_ARENA_COLOR                                            # 7/12 (MS-322): la arena seca, más clara
 	elif tipo == 2:
 		col = Color(col.r * 0.95, col.g * 0.91, col.b * 0.88, col.a)       # la tierra, algo más oscura que el camino (7/12, MS-322: antes ×0,86, no se veía)
+	# 15/12 (Pablo: «andando parece que el humo de los dos pies aparece a la vez»): con las pisadas por pie hay un paso cada 0,25–0,28 s y la nube
+	# anterior (0,5 s) seguía a medio desvanecer cuando salía la del otro pie. Con pisada por pie dura lo que tarda en llegar la siguiente.
+	(e.polvo[pie] as GPUParticles3D).lifetime = POLVO_PASO_VIDA if alternar else minf(POLVO_PASO_VIDA, POLVO_PASO_VIDA_PIE)
 	_disparar(e.polvo[pie] as GPUParticles3D, punto, n_p, POLVO_PASO_N.y, col)
 	cuenta["polvo_paso"] = int(cuenta["polvo_paso"]) + 1
 	return punto

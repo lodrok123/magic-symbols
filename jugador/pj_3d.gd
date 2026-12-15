@@ -2757,6 +2757,9 @@ func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forz
 	var f: float = clampf(desde, 0.0, 0.95)
 	if f > 0.0 and _ap != null and _ap.has_animation(clip):
 		opciones["desde"] = f * _ap.get_animation(clip).length         # 5/12: empieza por esa fracción del clip (el recorte del árbol)
+	elif _recorte(nombre, clip) != Vector2.ZERO:
+		opciones["desde"] = _recorte(nombre, clip).x
+		opciones["hasta"] = _recorte(nombre, clip).y
 	if _arbol.pedir(estado_de(nombre), clip, opciones):
 		animacion_actual = nombre
 		_desde_frac = f
@@ -2769,7 +2772,25 @@ func duracion(nombre: String) -> float:
 	if _ap == null:
 		return 0.0
 	var clip: String = _buscar_clip(nombre)
-	return _ap.get_animation(clip).length / (float(VEL_CLIP.get(nombre, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(nombre, 1.0))) if clip != "" else 0.0
+	if clip == "":
+		return 0.0
+	var r: Vector2 = _recorte(nombre, clip)
+	var largo: float = (r.y - r.x) if r != Vector2.ZERO else _ap.get_animation(clip).length
+	return largo / (float(VEL_CLIP.get(nombre, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(nombre, 1.0)))
+
+
+## 15/12/2026 (Pablo: «la voltereta es muy rápida, parece a cámara rápida»): el clip de Mixamo (Stand_To_Roll, 2,37 s) trae 0,5 s de pie antes de
+## agacharse y otros 0,5 s ya levantada; meterlo entero en los 0,5 s de la voltereta (DUR_VOLTERETA, decisión del 6/12) lo ponía a ×4,7. Se reproduce
+## solo el tramo que rueda (de agacharse a levantarse, 1,25 s): la voltereta dura lo mismo y el gesto va a ×2,5. Segundos del clip: (desde, hasta).
+const RECORTE_CLIP: Dictionary = {"mixamo_voltereta": Vector2(0.55, 1.80)}
+
+
+## El tramo del clip que se reproduce para ese rol (Vector2.ZERO = entero).
+func _recorte(nombre: String, clip: String) -> Vector2:
+	if nombre != "roll" or _ap == null or not RECORTE_CLIP.has(clip.to_lower()):
+		return Vector2.ZERO
+	var r: Vector2 = RECORTE_CLIP[clip.to_lower()]
+	return Vector2(r.x, minf(r.y, _ap.get_animation(clip).length))
 
 
 ## En qué momento del clip `nombre` sale el golpe/la flecha, como fracción de su duración (0..1). Medido a ojo en el clip:

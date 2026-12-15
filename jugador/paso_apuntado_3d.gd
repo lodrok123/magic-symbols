@@ -3,6 +3,11 @@ extends SkeletonModifier3D
 ## Corrige solo la excursión horizontal del andar de la jugadora al leer.
 ## Conserva el plano de flexión y la orientación del tobillo del clip.
 ## La pelvis, el torso, las manos y el desplazamiento físico quedan intactos.
+## 15/12/2026 (Pablo: «revisaría el paso lateral, las piernas están muy arqueadas»): de lado el pie abría el 94 % de la zancada frontal y además cada
+## pierna se separaba un 14 % de su largo, y quedaba una V invertida. Ahora el paso lateral es más corto y casi sin separación extra: resbala algo más,
+## pero se lee como un paso. `static var` para afinarlas en vivo.
+static var ZANCADA_LATERAL: float = 0.6       ## parte de la zancada frontal que se lleva de lado (antes 0,94)
+static var SEPARA_LATERAL: float = 0.05       ## separación extra de cada pierna en el paso lateral, en largos de pierna (antes 0,14)
 var _cuerpo: Node3D
 var _arbol: ArbolAnimPj
 var _muslos: Array[int] = []
@@ -66,7 +71,7 @@ func _orientar_pierna(sk: Skeleton3D, i: int, a_local: Transform3D) -> void:
 	var avance := cadera.z + local.z
 	var lateral := absf(_rumbo.x)
 	# Dejar sitio al pie que pasa por dentro en los pasos laterales.
-	local.x += _rumbo.x * avance * 0.94 + sentido * lateral * local.length() * 0.14
+	local.x += _rumbo.x * avance * ZANCADA_LATERAL + sentido * lateral * local.length() * SEPARA_LATERAL
 	if sentido != 0.0:
 		local.x = sentido * maxf(absf(cadera.x) * 0.30, sentido * (cadera.x + local.x)) - cadera.x
 	local.z += avance * (_rumbo.z - 1.0)

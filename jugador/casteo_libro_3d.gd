@@ -73,7 +73,12 @@ var _ik_izq: TwoBoneIK3D = null
 var _ik_der: TwoBoneIK3D = null
 var _dedo: DedoSenala = null
 var _marcha := 0.0
-var posicion_marcha := Vector3(0.12, -0.04, -0.04)
+## 15/12/2026 (Pablo: «el libro está demasiado pegado a la mano izquierda, debería estar un poco más abajo»): de −0,04 a −0,09, a la altura del cinto.
+## Tan abajo el brazo no llega al borde de fuera de la tapa (la muñeca se quedaba a un 3 % de la altura), así que andando lo agarra más cerca del
+## cuerpo y del lomo (`agarre_marcha`): con eso la muñeca vuelve a llegar justa. A −0,12 ya no llega con ningún agarre probado.
+var posicion_marcha := Vector3(0.12, -0.09, -0.04)
+const AGARRE_IZQ := Vector3(-0.40, -0.12, 0.05)          ## dónde va la muñeca izquierda, en el espacio del libro (borde de fuera de la tapa izquierda, por debajo)
+var agarre_marcha := Vector3(-0.30, -0.12, 0.25)         ## lo mismo al apuntar andando
 var _obj_izq: Node3D = null
 var _obj_der: Node3D = null
 var _polo_izq: Node3D = null
@@ -553,7 +558,7 @@ static func _mezclar(a: Transform3D, b: Transform3D, k: float, arco: float = 0.0
 
 ## La mano izquierda agarra el borde de fuera de la tapa izquierda, por debajo (como en el vídeo), y el codo hacia fuera y abajo.
 func _mano_izq_al_libro() -> void:
-	_obj_izq.global_position = _libro.to_global(Vector3(-0.40, -0.12, 0.05))
+	_obj_izq.global_position = _libro.to_global(AGARRE_IZQ.lerp(agarre_marcha, smoothstep(0.0, 1.0, _marcha)))
 	_polo_izq.global_position = _hueso("LeftArm") + _rel(Vector3(-0.15, -0.45, -0.35))
 
 
