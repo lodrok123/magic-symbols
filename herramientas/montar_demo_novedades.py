@@ -15,7 +15,7 @@ import io
 import os
 import re
 
-ANCHO, ALTO = 49, 28
+ANCHO, ALTO = 49, 49      # cuadrado: lo pide el aspecto piloto (laboratorios/piloto_gen/piloto_arte_gen.gd); las filas de abajo son masa
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 # Cada bloque: (ox, oy, filas, líneas de pieza con coordenadas LOCALES, casillas que se abren en su borde).

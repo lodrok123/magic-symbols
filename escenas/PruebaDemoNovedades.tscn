@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1_poc"]
+[ext_resource type="Script" path="res://laboratorios/piloto_gen/piloto_arte_gen.gd" id="1_poc"]
 [ext_resource type="Script" path="res://escenas/puzle.gd" id="2_pz"]
 
 [node name="PruebaDemoNovedades" type="Node3D"]
@@ -12,6 +12,8 @@ zona_luz = "bosque"
 agua_fisica = true
 agua_corre = false
 kit = "demo"
+usar_escena = false
+modo_inicial = 1
 
 [node name="Puzles" type="Node" parent="."]
 script = ExtResource("2_pz")
