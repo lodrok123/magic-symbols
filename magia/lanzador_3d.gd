@@ -3729,7 +3729,10 @@ func _casilla_helada(c: Vector2i) -> bool:
 func al_impactar(elemento: String, punto: Vector3) -> void:
 	# 11.4: el agua de la simulación Y (21/10) el estado del suelo (mojada, helada, quemada), con la misma regla que la maqueta acaba de pintar.
 	# `aplicar_accion` es el único punto: ningún hechizo escribe estados por su cuenta.
-	Mundo3D.aplicar_accion(AccionElemental.nueva(elemento, punto))
+	var accion := AccionElemental.nueva(elemento, punto)
+	if elemento=="viento" and is_instance_valid(jugador):
+		accion.direccion = punto-jugador.position
+	Mundo3D.aplicar_accion(accion)
 	if elemento != "hielo" and elemento != "agua":
 		return
 	var c: Vector2i = celda_de(punto)

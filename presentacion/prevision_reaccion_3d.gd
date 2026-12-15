@@ -53,7 +53,13 @@ const ESTILO: Dictionary = {
 	"rompe": ["Rompe", Color(0.9, 0.6, 0.4)],
 	"enfria": ["Enfría", Color(0.62, 0.68, 0.78)],
 	"limpia": ["Limpia", Color(0.8, 0.95, 0.88)],              # B3: el viento quita lo electrificado o lo quemado del suelo
-	"escombro": ["Escombro", Color(0.78, 0.53, 0.35)],         # B3: la tierra deja escombro (ralentiza, sólido para proyectiles)
+	"escombro": ["Escombro", Color(0.78, 0.53, 0.35)],
+	"barro": ["Barro", Color("d39962")],
+	"endurece": ["Endurece", Color("f5ba88")],
+	"incandescente": ["Ascuas", Color("ff8142")],
+	"condensa": ["Condensa", Color("54cdf0")],
+	"ventisca": ["Ventisca", Color("b1edff")],
+	"zarzas": ["Zarzas", Color("91d75c")],
 	"vapor": ["Vapor", Color(0.92, 0.92, 0.95)],               # B3: el agua sobre lo quemado (o el calor sobre lo mojado) suelta una nube
 	"germina": ["Germina", Color(0.45, 0.78, 0.35)],           # R1: la naturaleza sobre tierra o arena mojada la convierte en hierba
 	"costra": ["Costra", Color(0.55, 0.38, 0.30)],             # R1: la magma sobre agua o casilla mojada deja una costra (escombro) y vapor

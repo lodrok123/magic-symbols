@@ -33,4 +33,4 @@ Los valores son parámetros de juego. La [sala](../../laboratorios/la_montana.gd
 | M14–M15 | A un segundo, error de rodadura inferior a 0,002 m/s y deslizamiento helado superior a 0,1 m/s. |
 | M16–M18 | Respuesta al impulso, parada en llano y error de momento inferior a 0,001 N·s descontando el rozamiento previo al impacto. |
 
-El modo `montana` debe producir 3 ejecuciones y 54 filas. El modo `completo_montana` debe producir 39 y 227. Devuelve el ZIP de Resultados y anota material, forma, pendiente y teclas para reproducir cualquier incidencia visual. Validación en el segundo PC pendiente.
+El modo `montana` debe producir 3 ejecuciones y 54 filas. El modo `completo_interacciones` debe producir 48 y 503. Devuelve el ZIP de Resultados y anota material, forma, pendiente y teclas para reproducir cualquier incidencia visual. Validación en el segundo PC pendiente.

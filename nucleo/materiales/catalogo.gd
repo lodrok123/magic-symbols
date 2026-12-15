@@ -3,6 +3,13 @@ extends RefCounted
 ## Parámetros de diseño. Densidad relativa al agua, absorción máxima como
 ## fracción de masa seca. Los coeficientes de contacto combinan dos caras.
 const IDS: PackedStringArray = ["madera","vegetal","piedra","metal","cristal","tela","hielo"]
+# Capacidad específica relativa y velocidad de intercambio por segundo.
+const TERMICA := {
+	"madera":Vector2(1.7,0.42), "vegetal":Vector2(2.0,0.5),
+	"piedra":Vector2(0.9,0.85), "metal":Vector2(0.5,2.4),
+	"cristal":Vector2(0.8,0.7), "tela":Vector2(1.3,0.55),
+	"hielo":Vector2(2.1,1.0)
+}
 const POR_TIPO := {
 	"seto":"vegetal","tronco":"madera","puerta_goblin":"madera","torre_goblin":"madera",
 	"puente":"madera","telarana":"tela","cuerda":"tela","barril":"madera",

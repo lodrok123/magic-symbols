@@ -1,14 +1,17 @@
 extends Node3D
 
 const Pista = preload("res://objetos/mecanismos/pista_montana.gd")
+const Red = preload("res://nucleo/materiales/red_ambiental.gd")
+var ambiente := Red.new()
+var clima_activo := false
 const Geo = preload("res://objetos/mecanismos/geometria_mecanismos.gd")
 const AGUA = preload("res://nucleo/water_rune.tres")
 const HIELO = preload("res://nucleo/ice_rune.tres")
 const FUEGO = preload("res://nucleo/fire_rune.tres")
 const MATERIALES: PackedStringArray = Materia.MATERIALES
 const ANGULOS := [26,38,14,0]
-const TECLAS := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_SPACE,KEY_E,KEY_P,KEY_R]
-const BOTONES := ["1  Material","2  Forma","3  Pendiente","4  Agua","5  Hielo","6  Fuego","Espacio  Soltar","E  Impulso","P  Pausa","R  Repetir"]
+const TECLAS := [KEY_1,KEY_2,KEY_3,KEY_4,KEY_5,KEY_6,KEY_SPACE,KEY_E,KEY_P,KEY_R,KEY_C,KEY_M]
+const BOTONES := ["1  Material","2  Forma","3  Pendiente","4  Agua","5  Hielo","6  Fuego","Espacio  Soltar","E  Impulso","P  Pausa","R  Repetir","C  Clima","M  Imán"]
 var material_id := 0
 var inclinacion := 0
 var esfera := false
@@ -85,6 +88,8 @@ func _paisaje() -> void:
 		_cono(pie+Vector3.UP*0.65,0.36,1.15,pino)
 
 func reiniciar() -> void:
+	ambiente = Red.new()
+	clima_activo = false
 	for n in circuito.get_children():
 		n.free()
 	pistas.clear()
@@ -97,6 +102,8 @@ func reiniciar() -> void:
 	for i in range(2):
 		var p := Pista.new(MATERIALES[material_id],ANGULOS[inclinacion],esfera)
 		pistas.append(p)
+		if i==1:
+			ambiente.agregar(p.pieza)
 		var carril := Node3D.new()
 		carril.position.z = -1.65 if i==0 else 1.65
 		circuito.add_child(carril)
@@ -149,6 +156,10 @@ func accion(i: int) -> void:
 		2: inclinacion = (inclinacion+1)%ANGULOS.size()
 		3,4,5:
 			var cambio := pistas[1].aplicar([AGUA,HIELO,FUEGO][i-3])
+			if pistas[1].pieza.helado:
+				pistas[1].pieza.temperatura = -25
+			elif cambio=="deshiela":
+				pistas[1].pieza.temperatura = 5
 			mensaje = "Muestra azul · "+(cambio if not cambio.is_empty() else "sin cambio")
 		6:
 			for p in pistas:
@@ -160,6 +171,17 @@ func accion(i: int) -> void:
 				p.empujar(180)
 			mensaje = "Mismo impulso en ambas pistas · 180 N·s"
 		8: pausa = not pausa
+		10:
+			ambiente.cambiar_clima(ambiente.clima+1)
+			clima_activo = ambiente.clima!=0
+			mensaje = "Solo la muestra azul está expuesta. R restablece el ensayo."
+		11:
+			var pieza := pistas[1].pieza
+			# Pulso de una matriz de imanes dimensionada para los bloques grandes.
+			var j := pieza.fuerza_magnetica(0.5,1)*120
+			if j>0:
+				pistas[1].empujar(j)
+			mensaje = "Pulso magnético en la pista azul · %.0f N·s" % j
 	if i in [0,1,2,9]:
 		reiniciar()
 	_dibujar()
@@ -172,6 +194,9 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 func _physics_process(dt: float) -> void:
 	if not pausa:
+		if clima_activo:
+			ambiente.avanzar(dt)
+			pistas[1].rozamiento = pistas[1].pieza.contacto(pistas[1].pista)
 		for p in pistas:
 			p.avanzar(dt)
 
@@ -195,6 +220,7 @@ func _dibujar() -> void:
 	var m := pistas[1].pieza
 	cabecera.text = "%s   /   %s   /   %d°    ·    Humedad %d %%    ·    Fricción estática %.3f    %s" % [m.id.capitalize(),"Esfera" if esfera else "Bloque",ANGULOS[inclinacion],roundi(m.humedad*100),pistas[1].rozamiento.estatica,"PAUSA" if pausa else ""]
 	lectura.text = "\n".join(filas)
+	cabecera.text += "\n%s   ·   %.1f °C" % [Red.CLIMAS[ambiente.clima] if clima_activo else "Clima desactivado",m.temperatura]
 	aviso.text = mensaje
 
 func _interfaz() -> void:
