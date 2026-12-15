@@ -377,6 +377,84 @@ static func _montar_borde(m: Node, evitar: Array) -> void:
 				poner.call(PIEDRAS, cc + Vector3(rng.randf_range(-0.8, 0.8), 0.0, rng.randf_range(-0.8, 0.8)))
 
 
+## --- Imágenes de árboles para el fondo lejano (16/12/2026, prueba; interruptor `fondo_imagenes` del nivel) ---
+## Los árboles de Meshy no admiten LOD (herramientas/diag_lod_generar.gd). Cada árbol tiene en arte/imagenes_arboles/<id>.png una tira con
+## IMAGEN_VARIANTES fotos suyas (herramientas/hornear_imagenes_arboles.gd), tomadas a IMAGEN_ELEVACION grados sobre la horizontal.
+const IMAGEN_DIR: String = "res://arte/imagenes_arboles"
+const IMAGEN_VARIANTES: int = 4
+const IMAGEN_ELEVACION: float = 24.0
+const IMAGEN_DESDE: float = 2.6          ## casillas fuera del borde del mapa: más cerca, el árbol sigue siendo el modelo
+const IMAGEN_BRILLO: float = 1.0
+static var _atlas: Dictionary = {}       # id -> Texture2D (o null si no hay imagen)
+static var _sh_imagen: Shader = null
+
+
+## Lado de la foto cuadrada (u) y altura a la que va el centro de la tarjeta para que el pie del árbol caiga en el suelo. A escala 1.
+## La usan el horneado y el fondo: así no hay medidas guardadas que se puedan desfasar.
+static func medida_imagen(partes: Array) -> Vector2:
+	var caja := AABB()
+	var primera := true
+	for parte in partes:
+		var c: AABB = (parte[1] as Transform3D) * (parte[0] as Mesh).get_aabb()
+		caja = c if primera else caja.merge(c)
+		primera = false
+	var el: float = deg_to_rad(IMAGEN_ELEVACION)
+	var radio: float = maxf(maxf(absf(caja.position.x), absf(caja.end.x)), maxf(absf(caja.position.z), absf(caja.end.z)))
+	var alto: float = caja.end.y
+	var lado: float = maxf(radio * 2.0, alto * cos(el) + radio * 2.0 * sin(el)) * 1.04
+	return Vector2(lado, alto * 0.5 * cos(el))
+
+
+static func _atlas_imagen(id: String) -> Texture2D:
+	if not _atlas.has(id):
+		var ruta: String = "%s/%s.png" % [IMAGEN_DIR, id]
+		var tex: Texture2D = null
+		if ResourceLoader.exists(ruta):
+			var img: Image = (load(ruta) as Texture2D).get_image()
+			if img != null:
+				if img.is_compressed():
+					img.decompress()
+				img.generate_mipmaps()
+				tex = ImageTexture.create_from_image(img)
+		_atlas[id] = tex
+	return _atlas[id]
+
+
+static func _shader_imagen() -> Shader:
+	if _sh_imagen == null:
+		_sh_imagen = Shader.new()
+		_sh_imagen.code = """shader_type spatial;
+render_mode cull_disabled, depth_draw_opaque;
+// Tarjeta que gira sobre la vertical para mirar a la cámara (o al sol, en la pasada de sombras: así su sombra tiene forma de árbol).
+uniform sampler2D atlas : source_color, filter_linear_mipmap, repeat_disable;
+uniform float variantes = 4.0;
+uniform float brillo = 1.0;
+varying float v_k;
+void vertex() {
+	float esc = length(MODEL_MATRIX[0].xyz);
+	vec3 hacia = INV_VIEW_MATRIX[2].xyz;
+	hacia.y = 0.0;
+	hacia = normalize(hacia + vec3(0.0, 0.0, 0.0001));
+	vec3 lado = normalize(cross(vec3(0.0, 1.0, 0.0), hacia));
+	mat4 mm = mat4(vec4(lado * esc, 0.0), vec4(0.0, esc, 0.0, 0.0), vec4(hacia * esc, 0.0), MODEL_MATRIX[3]);
+	MODELVIEW_MATRIX = VIEW_MATRIX * mm;
+	MODELVIEW_NORMAL_MATRIX = mat3(MODELVIEW_MATRIX);
+	v_k = INSTANCE_CUSTOM.x;
+}
+void fragment() {
+	vec4 t = texture(atlas, vec2((UV.x * 0.96 + 0.02 + v_k) / variantes, UV.y));
+	ALBEDO = t.rgb * brillo;
+	ALPHA = t.a;
+	ALPHA_SCISSOR_THRESHOLD = 0.5;
+	// La foto ya lleva el volumen del árbol: la luz de la escena le llega como a una superficie que mira hacia arriba, pareja en toda la tarjeta.
+	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
+	ROUGHNESS = 1.0;
+	SPECULAR = 0.0;
+}
+"""
+	return _sh_imagen
+
+
 ## --- Fondo: suelo oscuro y segunda línea de árboles por fuera del mapa ---
 static func _montar_fondo(m: Node) -> void:
 	var viejo: Node = m.get_node_or_null("ArteFondoBosque")
@@ -416,6 +494,8 @@ static func _montar_fondo(m: Node) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7122026
 	var puestos: Dictionary = {}      # id -> Array[Transform3D]
+	var tarjetas: Dictionary = {}     # id -> Array de [pie (Vector3), escala, variante]
+	var con_imagenes: bool = m.get("fondo_imagenes") == true
 	var x0: float = -FONDO_BANDA.y * s
 	var x1: float = ancho + FONDO_BANDA.y * s
 	var z0: float = -FONDO_BANDA.y * s
@@ -436,10 +516,47 @@ static func _montar_fondo(m: Node) -> void:
 				continue
 			var id: String = ids[rng.randi() % ids.size()]
 			var esc: float = rng.randf_range(FONDO_ESCALA.x, FONDO_ESCALA.y) * (1.0 + 0.08 * (fuera - FONDO_BANDA.x))
+			var giro: float = rng.randf() * TAU
+			# Con imágenes: lo que queda a más de IMAGEN_DESDE casillas del borde es una tarjeta (si ese árbol tiene imagen horneada).
+			if con_imagenes and fuera >= IMAGEN_DESDE and _atlas_imagen(id) != null:
+				if not tarjetas.has(id):
+					tarjetas[id] = []
+				(tarjetas[id] as Array).append([Vector3(p.x, -0.05, p.y), esc, int(giro / TAU * float(IMAGEN_VARIANTES)) % IMAGEN_VARIANTES])
+				continue
 			if not puestos.has(id):
 				puestos[id] = []
-			(puestos[id] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * esc), Vector3(p.x, -0.05, p.y)))
+			(puestos[id] as Array).append(Transform3D(Basis(Vector3.UP, giro).scaled(Vector3.ONE * esc), Vector3(p.x, -0.05, p.y)))
 		z += FONDO_PASO
+	for id in tarjetas:
+		var medida: Vector2 = medida_imagen(m.call("_plantilla", id))
+		var mat_t := ShaderMaterial.new()
+		mat_t.shader = _shader_imagen()
+		mat_t.set_shader_parameter("atlas", _atlas_imagen(id))
+		mat_t.set_shader_parameter("variantes", float(IMAGEN_VARIANTES))
+		mat_t.set_shader_parameter("brillo", IMAGEN_BRILLO)
+		var sectores_t: Dictionary = {}
+		for t in tarjetas[id]:
+			var sector_t := Vector2i(floori((t[0] as Vector3).x / FONDO_SECTOR), floori((t[0] as Vector3).z / FONDO_SECTOR))
+			if not sectores_t.has(sector_t):
+				sectores_t[sector_t] = []
+			(sectores_t[sector_t] as Array).append(t)
+		for sector_t in sectores_t:
+			var lista: Array = sectores_t[sector_t]
+			var mm_t := MultiMesh.new()
+			mm_t.transform_format = MultiMesh.TRANSFORM_3D
+			mm_t.use_custom_data = true
+			mm_t.mesh = QuadMesh.new()
+			mm_t.instance_count = lista.size()
+			for i in range(lista.size()):
+				var esc_t: float = float(lista[i][1])
+				mm_t.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * medida.x * esc_t), (lista[i][0] as Vector3) + Vector3.UP * medida.y * esc_t))
+				mm_t.set_instance_custom_data(i, Color(float(lista[i][2]), 0.0, 0.0, 0.0))
+			var mi_t := MultiMeshInstance3D.new()
+			mi_t.name = "Imagenes_%s_%d_%d" % [id, sector_t.x, sector_t.y]
+			mi_t.multimesh = mm_t
+			mi_t.material_override = mat_t
+			mi_t.extra_cull_margin = medida.x * FONDO_ESCALA.y
+			raiz.add_child(mi_t)
 	# 16/12/2026 · Un lote por SECTOR (FONDO_SECTOR u de lado), no uno para toda la banda: un MultiMesh se dibuja entero o no se dibuja, y con un solo
 	# lote los ~1.500 árboles del fondo (12.000 triángulos cada uno) entraban siempre en la imagen y en las cascadas de sombra aunque la cámara mirase
 	# a otro lado. Medido en DemoNovedades: 78 millones de triángulos por fotograma. Los mismos árboles en los mismos sitios: no cambia el aspecto.
