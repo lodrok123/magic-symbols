@@ -124,8 +124,8 @@ func _colmena_nido() -> void:
 	ni.preparar(_celda())
 	_poner(ni)
 	await process_frame
-	_ok("nido: el aire sin etiquetas y el sólido denso (13/12: el golpe de tierra tira huevos) reaccionan; calor, humedad, frío, corriente, magma y naturaleza no",
-		ni.spell_reacts(soplo) and ni.spell_reacts(soplo, Vector3.ZERO, _h(soplo)) and not ni.spell_reacts(calor) and not ni.spell_reacts(humedo) and not ni.spell_reacts(frio)
+	_ok("nido: el aire sin etiquetas, el sólido denso (13/12: el golpe de tierra tira huevos) y el calor (15/12: el fuego asa los huevos) reaccionan; humedad, frío, corriente, magma y naturaleza no",
+		ni.spell_reacts(soplo) and ni.spell_reacts(soplo, Vector3.ZERO, _h(soplo)) and ni.spell_reacts(calor) and not ni.spell_reacts(humedo) and not ni.spell_reacts(frio)
 		and not ni.spell_reacts(rayo) and ni.spell_reacts(pesado) and not ni.spell_reacts(magma) and not ni.spell_reacts(natur))
 	ni.on_spell_hit(pesado, Vector3.ZERO, _h(pesado))
 	_ok("nido: el sólido denso (golpe de tierra) lo sacude y caen huevos (13/12)", ni.sacudidas == 1 and int(ni.caidas.get("tierra", 0)) == 1, str(ni.soltado))

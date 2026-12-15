@@ -13,6 +13,13 @@ const T_ENFRIA: float = 10.0            ## s que tarda en enfriarse sola
 const UMBRAL_CALIENTE: float = 0.25
 var caliente := false                   ## condición medible: está al rojo
 var vapores: int = 0                    ## veces que el agua la ha hecho soltar vapor (las pruebas)
+## 15/12/2026 (idea «caldera de niebla», aceptada por Pablo): con `niebla=si` el vapor de la caldera al rojo es una PANTALLA: marca vapor de suelo en su
+## casilla y las de alrededor durante NIEBLA_S s y esas casillas cortan la vista de los enemigos (`CoberturaVapor.pantallas`). Hay que volver a calentarla
+## para repetirlo, y se enfría sola: no es una cortina permanente.
+const NIEBLA_RADIO: int = 1
+const NIEBLA_S: float = 8.0
+var niebla := false
+var nieblas: int = 0                    ## pantallas de vapor dadas (las pruebas)
 var _calentando := false
 var _luz_calor: OmniLight3D
 var _calima: GPUParticles3D
@@ -121,6 +128,13 @@ func enfriar_con_agua() -> bool:
 	_calentando=false
 	if estaba:
 		vapores+=1
+		if niebla and Terreno3D.estados!=null:
+			nieblas+=1
+			for dx in range(-NIEBLA_RADIO,NIEBLA_RADIO+1):
+				for dy in range(-NIEBLA_RADIO,NIEBLA_RADIO+1):
+					var cn:=celda+Vector2i(dx,dy)
+					if Terreno3D.estados.poner(cn,EstadosSuelo3D.VAPOR,true,1.0,NIEBLA_S) or Terreno3D.estados.tiene(cn,EstadosSuelo3D.VAPOR):
+						CoberturaVapor.marcar_pantalla(cn)
 		if get_parent() is Node3D and is_inside_tree():
 			var medida: AABB=Pieza3D._caja(visual,Transform3D.IDENTITY)
 			var arriba: Vector3=global_position+medida.get_center()+Vector3(0,medida.size.y*0.4,0)

@@ -21,7 +21,12 @@ const ALTO_EN_COPA: float = 0.42         ## a qué fracción del alto del árbol
 const FRENTE_EN_COPA: float = 0.30       ## cuánto se adelanta hacia la cámara (+z), en fracción del fondo del árbol: en el centro de la copa no se ve
 const ESCALA_EN_ARBOL: float = 1.7       ## el nido, agrandado por igual en los tres ejes: a su tamaño se pierde en un árbol de 4 u
 const ALTO_TRONCO: float = 1.0           ## u: centro de la caja de acierto del tronco (por ahí vuelan los hechizos)
-const VIAS: Array = ["viento", "tierra"]
+const VIAS: Array = ["viento", "tierra", "fuego"]
+## 15/12/2026 (idea «el fuego asa los huevos», aceptada por Pablo): el FUEGO quema el nido y caen los huevos ASADOS (`huevo_asado`), si quedaban huevos.
+## Un nido da una cosa u otra: quemado, ni tierra ni viento le sacan nada hasta que las aves lo rehacen, y tarda REHACE_FACTOR veces más que tras sacudirlo.
+const REHACE_FACTOR: float = 3.0
+var quemas: int = 0                      ## veces que ha ardido (las pruebas)
+var _quemado_hasta: float = -1.0         ## reloj (s) hasta el que el nido está quemado
 
 var celda: Vector2i = Vector2i.ZERO
 var sacudidas: int = 0                   ## veces que soltó una pluma (las pruebas)
@@ -109,7 +114,20 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 
 
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
-	return rune_data != null and VIAS.has(_via(rune_data, hechizo))
+	return rune_data != null and VIAS.has(_via(rune_data, hechizo)) and not esta_quemado()
+
+
+## ¿Está quemado ahora? (`ahora` = reloj en s; -1 = el del motor). Al pasar el plazo el nido vuelve a verse.
+func esta_quemado(ahora: float = -1.0) -> bool:
+	var t: float = ahora if ahora >= 0.0 else Time.get_ticks_msec() / 1000.0
+	if _quemado_hasta < 0.0:
+		return false
+	if t < _quemado_hasta:
+		return true
+	_quemado_hasta = -1.0
+	if _visual != null:
+		_visual.visible = true
+	return false
 
 
 func _via(rune_data: RuneData, hechizo: Hechizo) -> String:
@@ -129,6 +147,11 @@ func nivel_altura() -> int:
 ## la casilla libre del lado desde el que llegó.
 func sacudir(ahora: float = -1.0, via: String = "viento", direccion: Vector3 = Vector3.ZERO) -> Array:
 	var t: float = ahora if ahora >= 0.0 else Time.get_ticks_msec() / 1000.0
+	if esta_quemado(t):
+		soltado = []
+		return []
+	if via == "fuego":
+		return _quemar(t, direccion)
 	var fx = preload("res://presentacion/feedback_objeto_3d.gd")
 	if is_inside_tree():
 		if _visual != null:
@@ -153,6 +176,32 @@ func sacudir(ahora: float = -1.0, via: String = "viento", direccion: Vector3 = V
 			fx.rafaga(padre, centro_visual, "pluma", Color(0.85, 0.82, 0.68), 3)
 		var cae: Vector2i = casilla_de_caida(direccion)
 		Botin.soltar(padre, Terreno3D.centro_de(cae, Terreno3D.y_pies(cae)), soltado)
+	suelta.emit()
+	return soltado
+
+
+## El fuego quema el nido. Si quedaban huevos (la vía de tierra no está en espera), caen asados; si ya se los habían llevado, arde vacío.
+func _quemar(t: float, direccion: Vector3) -> Array:
+	var fila_t: Dictionary = Botin.fila_reactivo("nido", "tierra")
+	var espera_t: float = float(fila_t.get("cada_s", 0)) if float(fila_t.get("cada_s", 0)) > 0.0 else T_DEFECTO
+	var habia_huevos: bool = t - float(_ultima_de.get("tierra", -1000000.0)) >= espera_t
+	var fila: Dictionary = Botin.fila_reactivo("nido", "fuego")
+	var espera: float = float(fila.get("cada_s", 0)) if float(fila.get("cada_s", 0)) > 0.0 else T_DEFECTO
+	_quemado_hasta = t + espera * REHACE_FACTOR
+	quemas += 1
+	caidas["fuego"] = int(caidas.get("fuego", 0)) + 1
+	soltado = Botin.desde_texto(String(fila.get("botin", "huevo_asado:1"))) if habia_huevos else []
+	Sfx.play(self, "fuego")
+	var padre: Node3D = get_parent() as Node3D
+	if padre != null:
+		if _visual != null:
+			var centro: Vector3 = global_transform * Pieza3D._caja(_visual, Transform3D.IDENTITY).get_center()
+			preload("res://presentacion/feedback_objeto_3d.gd").rafaga(padre, centro, "chispa", Color(1.0, 0.5, 0.15), 6)
+		if not soltado.is_empty():
+			var cae: Vector2i = casilla_de_caida(direccion)
+			Botin.soltar(padre, Terreno3D.centro_de(cae, Terreno3D.y_pies(cae)), soltado)
+	if _visual != null:
+		_visual.visible = false             # el nido ha ardido: no se ve hasta que lo rehacen
 	suelta.emit()
 	return soltado
 

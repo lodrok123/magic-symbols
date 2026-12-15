@@ -2971,6 +2971,138 @@
     "esperar:2"
    ],
    "libro": []
+  },
+  {
+   "nombre": "tocon_rebrota",
+   "tipo": "arbol",
+   "params": "modelo=pino talable=si rebrota=8",
+   "sin_pieza": false,
+   "obj": [
+    68,
+    108
+   ],
+   "desde": [
+    68,
+    110
+   ],
+   "origen": [
+    65,
+    105
+   ],
+   "probar": "Tala el árbol (tres de tierra), quema el tronco caído (1) y riega el tocón (2): sale un brote y a los 8 s vuelve el árbol entero. En el juego serán 90 s.",
+   "demo": [
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:2.5",
+    "fuego:3,2",
+    "esperar:9",
+    "agua",
+    "esperar:9"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "tinaja_vuelca",
+   "tipo": "tinaja",
+   "params": "canal=4,3+3,4 vuelca=si",
+   "sin_pieza": false,
+   "obj": [
+    76,
+    108
+   ],
+   "desde": [
+    76,
+    106
+   ],
+   "origen": [
+    73,
+    105
+   ],
+   "probar": "Hay dos pilas: una al este y otra al sur. Un golpe de tierra (3) gira la tinaja hacia donde va el golpe; luego riégala (2) y llena la pila de ese lado. Hacia el norte o el oeste no hay cauce: no gira.",
+   "demo": [
+    "tierra",
+    "esperar:1",
+    "agua",
+    "esperar:6"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "nido_fuego",
+   "tipo": "nido",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    4,
+    116
+   ],
+   "desde": [
+    4,
+    118
+   ],
+   "origen": [
+    1,
+    113
+   ],
+   "probar": "Fuego (1) al árbol del nido: el nido arde y caen huevos asados. Quemado no da nada (ni con tierra) y tarda el triple en rehacerse. Con tierra (3) siguen cayendo crudos.",
+   "demo": [
+    "fuego",
+    "esperar:2"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "resina_combustible",
+   "tipo": "tronco_resina",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    12,
+    116
+   ],
+   "desde": [
+    12,
+    118
+   ],
+   "origen": [
+    9,
+    113
+   ],
+   "probar": "Fuego (1) al tronco de resina: arde 12 s y prende los dos setos que tiene pegados. Al apagarse, cógelo con E: da ámbar. Si le quitas antes la resina con E, ya no arde.",
+   "demo": [
+    "fuego",
+    "esperar:13"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "caldera_niebla",
+   "tipo": "caldera",
+   "params": "niebla=si",
+   "sin_pieza": false,
+   "obj": [
+    20,
+    116
+   ],
+   "desde": [
+    20,
+    118
+   ],
+   "origen": [
+    17,
+    113
+   ],
+   "probar": "Fuego (1) y luego agua (2) a la caldera: el vapor se queda 8 s en su casilla y alrededor. Con enemigos corta la vista: eso se prueba en probar_senuelos.cmd.",
+   "demo": [
+    "fuego",
+    "esperar:1",
+    "agua",
+    "esperar:3"
+   ],
+   "libro": []
   }
  ],
  "excluidos": {

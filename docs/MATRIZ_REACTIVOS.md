@@ -6,14 +6,14 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 
 ## Resumen
 
-- Piezas medidas: 138 (estímulos: fuego, agua, tierra, E, pulso).
-- Reaccionan a **fuego**: 48 de 138.
-- Reaccionan a **agua**: 46 de 138.
-- Reaccionan a **tierra**: 22 de 138.
-- Reaccionan a **E**: 41 de 138.
-- Reaccionan a **pulso**: 6 de 138.
-- No reaccionan a nada de la demo (38): `l_totem_rayo`, `l_raiz`, `l_cofre`, `l_hierba`, `l_suelo`, `l_placa`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `tronco_resina`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `mecanismo_pinchos`, `mecanismo_roca`, `colgante_cesta`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `mural`, `contador`, `cable`, `bloque_conductor`.
-- Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 5 casos: `l_cuenco`+fuego, `brasero_pared`+fuego, `seto_mojable`+agua, `arbol`+tierra, `colgante_cubo`+agua.
+- Piezas medidas: 143 (estímulos: fuego, agua, tierra, E, pulso).
+- Reaccionan a **fuego**: 54 de 143.
+- Reaccionan a **agua**: 47 de 143.
+- Reaccionan a **tierra**: 27 de 143.
+- Reaccionan a **E**: 41 de 143.
+- Reaccionan a **pulso**: 6 de 143.
+- No reaccionan a nada de la demo (37): `l_totem_rayo`, `l_raiz`, `l_cofre`, `l_hierba`, `l_suelo`, `l_placa`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `mecanismo_pinchos`, `mecanismo_roca`, `colgante_cesta`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `mural`, `contador`, `cable`, `bloque_conductor`.
+- Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 7 casos: `l_cuenco`+fuego, `brasero_pared`+fuego, `seto_mojable`+agua, `arbol`+fuego, `arbol`+tierra, `colgante_cubo`+agua, `resina_combustible`+tierra.
 - Errores de script durante la medida: 0.
 
 ## Tabla
@@ -21,7 +21,7 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | Pieza (sello) | Tipo | fuego | agua | tierra | E | pulso |
 |---|---|---|---|---|---|---|
 | `l_seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_totem_fuego` | totem | señal activado; activo false → true | — | — | — | — |
 | `l_totem_agua` | totem | — | señal activado; activo false → true | — | — | — |
 | `l_totem_rayo` | totem | — | — | — | — | — |
@@ -36,13 +36,13 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `l_cofre` | cofre | — | — | — | — | — |
 | `l_surtidor` | surtidor | — | señal activado; señal agua_llega; usado false → true | — | — | — |
 | `l_cuenco` | cuenco | — (dice que reacciona y no cambia nada) | señal activado; usado false → true | — | — | — |
-| `l_puerta_goblin` | puerta_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_torre_goblin` | torre_goblin | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_puerta_goblin` | puerta_goblin | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_torre_goblin` | torre_goblin | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_hierba` | hierba | — | — | — | — | — |
 | `l_suelo` | casilla_suelo | — | — | — | — | — |
 | `l_placa` | placa | — | — | — | — | — |
 | `l_charca` | charca | — | — | — | — | — |
-| `pulsador_magia` modo=magia | pulsador | señal pulsado; activo false → true; veces 0 → 1 | señal pulsado; activo false → true; veces 0 → 1 | señal pulsado; activo false → true; veces 0 → 1 | — | — |
+| `pulsador_magia` modo=magia | pulsador | señal pulsado; activo false → true; ruidos 0 → 1; veces 0 → 1 | señal pulsado; activo false → true; ruidos 0 → 1; veces 0 → 1 | señal pulsado; activo false → true; ruidos 0 → 1; veces 0 → 1 | — | — |
 | `pulsador_agua` modo=agua | pulsador | — | señal pulsado; activo false → true; veces 0 → 1 | — | — | — |
 | `pulsador_presencia` modo=presencia | pulsador | — | — | — | — | — |
 | `barril` | barril | encendido false → true; señal explota; explotado false → true; roto_ya false → true | — | — | — | — |
@@ -79,7 +79,7 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `seta_palida` | seta_palida | — | — | — | señal recogido; recogido_ya false → true; bolsa cambia | — |
 | `alga` | alga | objeto alga_cueva → alga_seca | — | — | señal recogido; recogido_ya false → true; bolsa cambia | — |
 | `basalto` | basalto | — | — | — | señal recogido; recogido_ya false → true; bolsa cambia | — |
-| `tronco_resina` | tronco_resina | — | — | — | — | — |
+| `tronco_resina` | tronco_resina | objeto resina → ambar | — | — | — | — |
 | `ramas` | ramas | objeto corteza → carbon | — | — | — | — |
 | `bejin` | bejin | — | — | — | — | — |
 | `brote_chispa` | brote_chispa | — | — | — | — | — |
@@ -88,14 +88,14 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `nenufar` | nenufar | — | — | — | — | — |
 | `espadana` | espadana | — | — | — | — | — |
 | `colmena` | colmena | señal arde; colgada true → false; estado colgada → ardiendo; estado (al final) colgada → quemada | — | señal panal_cae; colgada true → false; botin_en_el_suelo 0 → 1; enjambres 0 → 1; estado colgada → vacia; via_caida  → tierra | — | — |
-| `nido` | nido | — | — | señal suelta; bolsa cambia; botin_en_el_suelo 0 → 1; sacudidas 0 → 1 | — | — |
-| `arbol` modelo=pino | arbol | — | — | bolsa cambia (dice que NO reacciona) | — | — |
+| `nido` | nido | señal suelta; botin_en_el_suelo 0 → 1; quemas 0 → 1 | — | señal suelta; bolsa cambia; botin_en_el_suelo 0 → 1; sacudidas 0 → 1 | — | — |
+| `arbol` modelo=pino | arbol | bolsa cambia (dice que NO reacciona) | — | bolsa cambia (dice que NO reacciona) | — | — |
 | `baba` | baba | señal cambio; señal secada; esta_seca false → true | — | — | — | — |
 | `baba_seca` seca=si | baba | — | — | señal cambio; señal rota; esta_rota false → true; esta_seca true → false | — | — |
 | `condensador` agua=6 capacidad=4 | condensador | señal cambio | — | — | — | — |
 | `liquidos` agua=1 aceite=1 salmuera=1 | liquidos | — | señal cambio | — | — | — |
 | `bancal_tocon` flag=mr.bancal_tocon.germino modelo=tocon | bancal | — | señal germino; germinado false → true | — | — | — |
-| `bancal_surco` flag=mr.bancal_surco.germino modelo=surco dir=n | bancal | — | señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 142233 | — | — | — |
+| `bancal_surco` flag=mr.bancal_surco.germino modelo=surco dir=n | bancal | — | señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 146134 | — | — | — |
 | `nube_veneno` vida=0 radio=1 | nube_veneno | ardiendo false → true; permanente true → false; señal disipada; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | señal envenenado_a; envenenadas 0 → 59 | — |
 | `respiradero` cada=4 vida=3 radio=1 | respiradero | señal prende; ardiendo false → true; señal se_apaga_llama | señal apagado; activo true → false; señal encendido_otra_vez | — | en_aviso true → false | — |
 | `mecanismo_pinchos` tipo=pinchos | mecanismo | — | — | — | — | — |
@@ -157,7 +157,12 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `colgante_cubo_dosis` tipo=cubo pide=2 dosis=3 lado=n flag=mr.cubo_dosis.hecho | colgante | — | dosis_dadas 0 → 1 | — | — | — |
 | `cable` hasta=5,3 | cable | — | — | — | — | — |
 | `bloque_conductor` conductor=si | bloque | — | — | — | — | — |
-| `molino_partes` hechizo=si partes=si | molino | — | señal girando; activo false → true; enganches 0 → 1; ultima_parte  → palas | — | — | — |
+| `molino_partes` hechizo=si partes=si | molino | — | señal girando; activo false → true; enganches 0 → 1; ultima_parte  → palas; sueltas 0 → 1 | — | — | — |
+| `tocon_rebrota` modelo=pino talable=si rebrota=8 | arbol | — | — | golpes 0 → 1 | — | — |
+| `tinaja_vuelca` canal=4,3+3,4 vuelca=si | tinaja | — | señal activado; señal agua_llega; usado false → true | señal volcada; lado e → s; vuelcos 0 → 1 | — | — |
+| `nido_fuego` | nido | señal suelta; botin_en_el_suelo 0 → 1; quemas 0 → 1 | — | señal suelta; botin_en_el_suelo 0 → 1; sacudidas 0 → 1 | — | — |
+| `resina_combustible` | tronco_resina | bolsa cambia; objeto resina → ambar; botin_en_el_suelo 0 → 1; prendidos 0 → 2 | — | bolsa cambia (dice que NO reacciona) | — | — |
+| `caldera_niebla` niebla=si | caldera | señal calentada; señal cambiado; caliente false → true; señal enfriada | — | señal cambiado; señal danada; abollada false → true | — | — |
 
 ## Tipos de pieza que no se miden aquí
 
@@ -194,7 +199,7 @@ La jugadora llega al sello y no hace nada. Lo que cambia aquí lo mueve el tiemp
 - `respiradero`: senal:exhala, vars:exhalaciones.
 - `mecanismo_prensa`: senal:golpea, vars:_baja_sonada, vars:fase.
 - `mecanismo_pendulo`: senal:golpea, vars:fase.
-- `mecanismo_roca`: cond:golpeando, senal:golpea, vars:_avance_roca, vars:fase.
+- `mecanismo_roca`: cond:golpeando, senal:golpea, vars:fase.
 - `pared_hueca`: vars:_cerca, vars:avisos.
 - `trampa_dragon`: vars:golpes_jugadora, vars:lanzamientos, vars:ticks, vars:ticks_en_fuego.
 - `trampa_flechas`: senal:dispara, vars:disparos, vars:en_aviso, vars:lanzamientos.

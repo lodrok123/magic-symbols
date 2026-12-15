@@ -484,7 +484,7 @@
    "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
    "mejora": "Sin propuesta en la hoja.",
    "coste": "montado",
-   "recomendacion": "cambiar"
+   "recomendacion": "aceptar"
   },
   "ramas": {
    "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «ramas»). Verificado en la hoja: Pablo (visto).",
@@ -560,7 +560,7 @@
   },
   "arbol": {
    "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «arbol»). Verificado en la hoja: Pablo (visto).",
-   "falta": "La previsión no cuadra con lo medido en: Tierra.",
+   "falta": "La previsión no cuadra con lo medido en: Fuego, Tierra.",
    "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
    "mejora": "Sin propuesta en la hoja.",
    "coste": "montado",
@@ -1105,6 +1105,46 @@
   "molino_partes": {
    "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «molino_partes»). Verificado en la hoja: Pablo (visto).",
    "falta": "Nada que yo vea: reacciona a Agua.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tocon_rebrota": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tocon_rebrota»). Verificado en la hoja: Pablo (visto).",
+   "falta": "Nada que yo vea: reacciona a Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tinaja_vuelca": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tinaja_vuelca»). Verificado en la hoja: —.",
+   "falta": "Nada que yo vea: reacciona a Agua, Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "nido_fuego": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «nido_fuego»). Verificado en la hoja: Pablo (visto).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "resina_combustible": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «resina_combustible»). Verificado en la hoja: Pablo (visto).",
+   "falta": "La previsión no cuadra con lo medido en: Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
+  },
+  "caldera_niebla": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «caldera_niebla»). Verificado en la hoja: —.",
+   "falta": "Nada que yo vea: reacciona a Fuego, Tierra.",
    "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
    "mejora": "Sin propuesta en la hoja.",
    "coste": "montado",

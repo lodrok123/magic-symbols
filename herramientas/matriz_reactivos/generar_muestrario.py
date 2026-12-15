@@ -306,6 +306,24 @@ s("molino_partes", "molino", "hechizo=si partes=si", filas=CAUCE, obj=(3, 2), de
   probar="Agua (2) a las palas: la rueda gira y engrana. Agua al eje (los muñones de los lados): salpica y no empuja.")
 
 
+# 15/12 (Pablo, en el chat: «implementa las 5 primeras, también puedes implementar resina, que sería combustible»): ideas de la tanda reactivos_totk.
+# La campana señuelo y la pantalla de la caldera necesitan enemigos: se prueban en el nivel PruebaSenuelos (tools/probar_senuelos.cmd), no aquí.
+s("tocon_rebrota", "arbol", "modelo=pino talable=si rebrota=8",
+  demo=["tierra", "esperar:0.8", "tierra", "esperar:0.8", "tierra", "esperar:2.5", "fuego:3,2", "esperar:9", "agua", "esperar:9"],
+  probar="Tala el árbol (tres de tierra), quema el tronco caído (1) y riega el tocón (2): sale un brote y a los 8 s vuelve el árbol entero. En el juego serán 90 s.")
+s("tinaja_vuelca", "tinaja", "canal=4,3+3,4 vuelca=si", filas=filas((4, 3, 5, 3, "c"), (3, 4, 3, 5, "c")), obj=(3, 3), desde=(3, 1),
+  extra=["; pieza tinaja_vuelca_e cuenca 4 3 celdas=4,3..5,3", "; pieza tinaja_vuelca_s cuenca 3 4 celdas=3,4..3,5",
+         "; puzle tinaja_vuelca_vierte cuando=tinaja_vuelca.agua_llega hace=tinaja_vuelca.abrir_cauce(3,22)"],
+  demo=["tierra", "esperar:1", "agua", "esperar:6"],
+  probar="Hay dos pilas: una al este y otra al sur. Un golpe de tierra (3) gira la tinaja hacia donde va el golpe; luego riégala (2) y llena la pila de ese lado. Hacia el norte o el oeste no hay cauce: no gira.")
+s("nido_fuego", "nido", demo=["fuego", "esperar:2"],
+  probar="Fuego (1) al árbol del nido: el nido arde y caen huevos asados. Quemado no da nada (ni con tierra) y tarda el triple en rehacerse. Con tierra (3) siguen cayendo crudos.")
+s("resina_combustible", "tronco_resina", filas=filas((4, 3, 4, 3, "z"), (3, 2, 3, 2, "z")), demo=["fuego", "esperar:13"],
+  probar="Fuego (1) al tronco de resina: arde 12 s y prende los dos setos que tiene pegados. Al apagarse, cógelo con E: da ámbar. Si le quitas antes la resina con E, ya no arde.")
+s("caldera_niebla", "caldera", "niebla=si", demo=["fuego", "esperar:1", "agua", "esperar:3"],
+  probar="Fuego (1) y luego agua (2) a la caldera: el vapor se queda 8 s en su casilla y alrededor. Con enemigos corta la vista: eso se prueba en probar_senuelos.cmd.")
+
+
 def _mover(linea, ox, oy):
     if linea.startswith("; puzle "):
         return linea          # las reglas no llevan casillas (si algún día llevan `casilla(x,y)`, hay que moverlas aquí)

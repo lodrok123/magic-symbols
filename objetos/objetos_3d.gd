@@ -64,6 +64,8 @@ signal activado(tipo: String, elemento: String)
 ## Solo la tinaja: el arroyo ha llegado al canal (T_CAUDAL s después de empezar a caer el agua). Es la señal para llenar el canal:
 ## llenarlo con `activado` (que sale al empezar a verter) lo haría arrancar antes de que el agua lo alcance.
 signal agua_llega
+## 15/12/2026 (idea «tinaja que la tierra vuelca», aceptada por Pablo): la tinaja ha girado y ahora vierte hacia `lado` (n, e, s, o).
+signal volcada(lado: String)
 ## 16/10 (Fase 14.6, laboratorio de fuego): la llama de una fogata o un brasero se enciende (true) o se apaga (false). `activado` ya dice
 ## lo mismo pero con dos textos; esta es la que escucha Puzle3D (`brasero.encendido` / `brasero.apagado`).
 signal llama(encendida: bool)
@@ -822,6 +824,9 @@ func conduce_ahora() -> bool:
 
 
 func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
+	if _es_tinaja and vuelca and rune_data != null and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)):
+		volcar_hacia(direccion)
+		return
 	if rune_data != null and (_congelado_s>0.0 or _escarcha_s>0.0) and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)) and get_parent() is Node3D:
 		preload("res://presentacion/feedback_objeto_3d.gd").rafaga(get_parent(),global_position+Vector3.UP*0.5,"escarcha",Color(0.6,0.82,0.95),6)
 	match _reaccion_por_parte(rune_data, hechizo):
@@ -925,6 +930,8 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if _es_tinaja and vuelca and Materia.golpea(m):
+		return not usado and not _llenando and _giraria(_direccion)             # la tierra la gira mientras aún no vierte, si el golpe va hacia otro lado con cauce
 	var previa: Variant = _reaccion_previa(m)           # R2: enredado, congelado, naturaleza, magma (lo mismo que decide `reaccion_a`)
 	if previa != null:
 		return String(previa) != ""
@@ -2372,6 +2379,74 @@ func _abrir_caudal() -> void:
 	var tw: Tween = _arroyo.create_tween()
 	tw.tween_property(_arroyo, "scale:z", 1.0, clampf(_dist_arroyo / VEL_ARROYO, 0.15, T_CAUDAL)).set_trans(Tween.TRANS_SINE)
 	tw.tween_callback(agua_llega.emit)
+
+
+## --- Tinaja que la tierra vuelca (15/12/2026) ---
+## Con `vuelca` (clave `vuelca=si` de la pieza `tinaja`), un golpe de tierra GIRA la tinaja para que vierta hacia donde iba el golpe (norte, este, sur u oeste).
+## Solo mientras no vierte: una vez regada, vierte hacia donde mire. Si el mapa le dice qué lados tienen cauce (`lados_vertido`), no se deja girar hacia un
+## lado sin cauce: tiembla y avisa, así el puzle no puede quedarse sin solución. Es la misma pieza, girada entera (sin deformar).
+const LADOS: Dictionary = {"n": Vector2i(0, -1), "e": Vector2i(1, 0), "s": Vector2i(0, 1), "o": Vector2i(-1, 0)}
+var vuelca: bool = false
+var lado: String = ""                    ## hacia dónde vierte ahora (lo pone `fijar_lado` al enlazar la pieza y cada vuelco)
+var lados_vertido: Array = []            ## Vector2i de los lados con cauce (vacío = cualquiera)
+var vuelcos: int = 0
+var vuelcos_rechazados: int = 0
+
+
+static func nombre_lado(d: Vector2i) -> String:
+	for k in LADOS:
+		if LADOS[k] == d:
+			return k
+	return ""
+
+
+## El lado (casilla vecina) hacia el que vierte la tinaja según su giro actual.
+func lado_de_vertido() -> Vector2i:
+	var d: Vector3 = (global_transform.basis if is_inside_tree() else transform.basis) * dir_vertido()
+	return Vector2i(signi(roundi(d.x)), 0) if absf(d.x) >= absf(d.z) else Vector2i(0, signi(roundi(d.z)))
+
+
+func fijar_lado() -> void:
+	lado = nombre_lado(lado_de_vertido())
+
+
+## ¿Giraría la tinaja con un golpe hacia `direccion`? (sin dirección conocida, sí: no se puede descartar).
+func _giraria(direccion: Vector3) -> bool:
+	if absf(direccion.x) < 0.01 and absf(direccion.z) < 0.01:
+		return true
+	var q: Vector2i = Vector2i(signi(roundi(direccion.x)), 0) if absf(direccion.x) >= absf(direccion.z) else Vector2i(0, signi(roundi(direccion.z)))
+	var actual: Vector2i = LADOS[lado] if LADOS.has(lado) else lado_de_vertido()
+	return q != actual and (lados_vertido.is_empty() or lados_vertido.has(q))
+
+
+## Gira la tinaja para que vierta hacia `direccion` (la del golpe). Devuelve si ha girado.
+func volcar_hacia(direccion: Vector3) -> bool:
+	if not _es_tinaja or usado or _llenando:
+		return false
+	if absf(direccion.x) < 0.01 and absf(direccion.z) < 0.01:
+		return false
+	var q: Vector2i = Vector2i(signi(roundi(direccion.x)), 0) if absf(direccion.x) >= absf(direccion.z) else Vector2i(0, signi(roundi(direccion.z)))
+	if visual != null and is_inside_tree():
+		preload("res://presentacion/feedback_objeto_3d.gd").sacudir(visual, 0.05)
+	var actual: Vector2i = LADOS[lado] if LADOS.has(lado) else lado_de_vertido()
+	if q == actual:
+		return false
+	if not lados_vertido.is_empty() and not lados_vertido.has(q):
+		vuelcos_rechazados += 1
+		var lanz: Node = get_tree().get_first_node_in_group("spellcaster") if is_inside_tree() else null
+		if lanz != null and lanz.has_method("avisar"):
+			lanz.call("avisar", "Por ese lado no hay cauce")
+		return false
+	var giro: float = wrapf(atan2(float(q.x), float(q.y)) - atan2(float(actual.x), float(actual.y)), -PI, PI)
+	lado = nombre_lado(q)
+	vuelcos += 1
+	if is_inside_tree():
+		Sfx.play(self, "tierra")
+		create_tween().tween_property(self, "rotation:y", rotation.y + giro, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	else:
+		rotation.y += giro
+	volcada.emit(lado)
+	return true
 
 
 ## --- Puente y placa ---

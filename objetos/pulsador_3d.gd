@@ -193,6 +193,13 @@ const ACTIVADOR: String = "res://arte/meshy/activadores/piezas/%s.glb"
 const ANCHO_LOSA_PISAR: float = 1.2
 const ANCHO_CAMPANA: float = 1.5
 var _campana: Node3D = null              ## la campana que cuelga del pórtico (se balancea sobre su gancho)
+## 15/12/2026 (idea «campana señuelo» de la tanda reactivos_totk, aceptada por Pablo): la campana del pulsador de MAGIA es un RUIDO del mundo
+## (`Combate3D.ruido`, el oído de RF03): los enemigos sin objetivo que estén a `ruido_casillas` o menos van a mirar; el de puesto solo gira la cabeza.
+## No depende del sonido ni del modelo. `ruido=0` en el mapa la deja muda.
+const RUIDO_CAMPANA: float = 6.0         ## casillas a las que se oye (alcance corto: no vacía un campamento entero)
+var ruido_casillas: float = RUIDO_CAMPANA
+var ruidos: int = 0                      ## tañidos dados como ruido (las pruebas)
+var oyeron: int = 0                      ## enemigos que oyeron el último
 var _sin_rotulo: bool = false
 
 
@@ -559,6 +566,9 @@ func _disparar(como: String) -> void:
 	veces += 1
 	Sfx.play(self, "boton_clic")     # 13/11 (inventario SFX): antes no sonaba
 	_t_rearme = rearme
+	if modo == "magia" and ruido_casillas > 0.0 and is_inside_tree():
+		ruidos += 1
+		oyeron = Combate3D.ruido(get_tree(), global_position, ruido_casillas * Terreno3D.casilla)
 	if _pieza != null:
 		_pieza.poner_estado("hundida" if modo == "presencia" else "hundido")      # 3/12: la pieza modelada se hunde y se enciende sola
 	elif _campana != null:

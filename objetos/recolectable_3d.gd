@@ -104,6 +104,14 @@ var _residuo: Node3D
 ## pack Stylescape HD apiladas y agrandadas por igual; sin el pack, palos de primitivas) en vez de las ramitas esparcidas, que se perdían en la hierba. El FUEGO
 ## las prende (CombustionObjeto3D, el fuego de los demás reactivos): arden `T_ARDE_RAMAS` s y quedan carbonizadas; desde el impacto ya dan `carbon` (fuentes.tsv).
 const T_ARDE_RAMAS: float = 3.0
+## 15/12/2026 (Pablo: «resina, que sería combustible»): el TRONCO DE RESINA con su resina dentro es COMBUSTIBLE. El fuego lo prende, arde T_ARDE_RESINA s
+## (cuatro veces más que las ramas) y, mientras arde, prende lo inflamable que tenga a una casilla (`Reactivo3D.GRUPO_ARDE`) cada T_CONTAGIO_RESINA s.
+## Al apagarse queda ÁMBAR para recoger (fuentes.tsv). Sin resina (recogida con E) no arde.
+const T_ARDE_RESINA: float = 12.0
+const T_CONTAGIO_RESINA: float = 1.0
+const ARDEN: Dictionary = {"ramas": T_ARDE_RAMAS, "tronco_resina": T_ARDE_RESINA}
+var prendidos: int = 0                  ## cosas a las que la resina ardiendo ha pegado fuego (las pruebas)
+var _t_contagio: float = 0.0
 const RAMAS_PACK: Array = ["shd_branches_01", "shd_branches_02", "shd_branches_03"]
 const ESCALA_RAMA: float = 2.3
 var arde_t: float = 0.0                 ## s que le quedan ardiendo al montón de ramas (0 = no arde)
@@ -369,7 +377,7 @@ func _poner_visual() -> void:
 	n.rotation.y = deg_to_rad(90.0 * float(absi(celda.x * 31 + celda.y * 17) % 4))      # 4/11: múltiplo de 90° (antes % 360)
 	add_child(n)
 	_visual = n
-	if planta == "ramas":
+	if ARDEN.has(planta):
 		if is_instance_valid(_combustion): _combustion.queue_free()
 		_combustion = preload("res://presentacion/combustion_objeto_3d.gd").new()
 		add_child(_combustion)
@@ -377,7 +385,7 @@ func _poner_visual() -> void:
 		_combustion.cantidad_focos = 6
 		_combustion.copiar_materiales = true
 		_combustion.montar(n, false)
-		if objeto == "carbon":
+		if objeto in ["carbon", "ambar"]:
 			_combustion.carbonizar()
 	if planta == "nenufar":
 		_al_agua(n)
@@ -527,9 +535,10 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	var via: String = _via(rune_data,hechizo)
 	var nuevo: String = String(_tabla()[via])
 	objeto = nuevo
-	if planta == "ramas" and via == "fuego" and _combustion != null:
-		# 13/12: el montón prende de verdad, arde un rato y queda carbonizado (ya da carbón).
-		arde_t = T_ARDE_RAMAS
+	if ARDEN.has(planta) and via == "fuego" and _combustion != null:
+		# 13/12: el montón prende de verdad, arde un rato y queda carbonizado (ya da carbón). 15/12: el tronco de resina igual, más tiempo, y contagia.
+		arde_t = float(ARDEN[planta])
+		_t_contagio = T_CONTAGIO_RESINA
 		_combustion.prender(Lanzador3D.ultimo_impacto if Lanzador3D.ultimo_impacto.is_finite() else _combustion.punto_frontal())
 		Mundo3D.avisar_reaccion(Mundo3D.R_PRENDIDO, global_position if is_inside_tree() else position, self)
 		Sfx.play(self, via)
@@ -556,6 +565,20 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if get_parent() is Node3D:
 		VfxKit3D.oro_motas(get_parent() as Node3D, global_position + Vector3(0.0, 0.4, 0.0), 8, 0.8, 0.1, 1.0, false, false, 0.2, Vector3.UP, 70.0)
 	Sfx.play(self, "sello_ok")
+
+
+## La resina ardiendo pega fuego a lo inflamable que tenga a una casilla (en las cuatro direcciones y en diagonal).
+func _contagiar_llama() -> void:
+	if not is_inside_tree():
+		return
+	for n in get_tree().get_nodes_in_group(Reactivo3D.GRUPO_ARDE):
+		if n == self or not (n is Node3D) or not is_instance_valid(n) or not n.has_method("can_burn"):
+			continue
+		var d: Vector3 = (n as Node3D).global_position - global_position
+		d.y = 0.0
+		if d.length() <= Terreno3D.casilla * 1.5 and bool(n.call("can_burn")):
+			n.call("ignite", global_position)
+			prendidos += 1
 
 
 ## Reacciona si aún está sin transformar y su planta tiene algo para ese elemento.
@@ -722,8 +745,13 @@ func recoger() -> bool:
 func _process(delta: float) -> void:
 	if arde_t > 0.0:
 		arde_t = maxf(0.0, arde_t - delta)
+		if planta == "tronco_resina" and arde_t > 0.0:
+			_t_contagio -= delta
+			if _t_contagio <= 0.0:
+				_t_contagio = T_CONTAGIO_RESINA
+				_contagiar_llama()
 		if _combustion != null:
-			_combustion.actualizar(1.0 - arde_t / T_ARDE_RAMAS)
+			_combustion.actualizar(1.0 - arde_t / float(ARDEN.get(planta, T_ARDE_RAMAS)))
 			if arde_t <= 0.0:
 				_combustion.ardiendo = false
 				for f in _combustion.focos: f.visible = false

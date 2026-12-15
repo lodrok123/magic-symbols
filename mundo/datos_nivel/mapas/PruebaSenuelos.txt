@@ -1,0 +1,22 @@
+#####################
+#.........#.........#
+#.........#.........#
+#.........#.........#
+#.........#.........#
+########..#.........#
+#.........#.........#
+#.........#.........#
+#.........###.......#
+#.........#.........#
+#.........#.........#
+#.S.................#
+#####################
+; PRUEBA DE SEÑUELOS (15/12/2026). Dos ideas de la tanda reactivos_totk que necesitan enemigos. Lo abre escenas/PruebaSenuelos.tscn (tools/probar_senuelos.cmd).
+; Sala de la izquierda · CAMPANA SEÑUELO: detrás del muro hay dos goblins que no te ven. Desde la esquina de abajo a la izquierda, acierta a la campana (está bajo el hueco del muro): el que anda suelto viene a mirarla; el de puesto solo gira la cabeza.
+; Sala de la derecha · CALDERA DE NIEBLA: escóndete tras el murete, calienta la caldera (fuego) y échale agua: la nube de vapor te tapa del goblin de puesto durante 8 s.
+; pieza inicio entrada 2 11
+; pieza campana pulsador 8 6 modo=magia rearme=3
+; pieza suelto goblin 8 2
+; pieza puesto goblin 5 2 quieto=si
+; pieza caldera caldera 15 6 niebla=si
+; pieza guardia goblin 15 2 quieto=si

@@ -44,7 +44,7 @@ func _initialize() -> void:
 func _carga() -> void:
 	BD.recargar()
 	_ok("1 las siete tablas cargan sin filas mal formadas", BD.errores().is_empty(), str(BD.errores()))
-	_ok("1 objetos: 116 filas", BD.objetos().size() == 116, str(BD.objetos().size()))      # 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña; 13/12: +huevo (nido); 7/12: +brote de chispa y cristal de escarcha
+	_ok("1 objetos: 118 filas", BD.objetos().size() == 118, str(BD.objetos().size()))      # 15/12: +huevo asado (nido con fuego) y ámbar (tronco de resina quemado) · 30/11: 106 objetos existentes + cinco lanzables fabricables; 3/12: +nenúfar y espadaña; 13/12: +huevo (nido); 7/12: +brote de chispa y cristal de escarcha
 	_ok("1 las demás tablas no están vacías", not BD.fuentes().is_empty() and not BD.recetas().is_empty() and not BD.mejoras().is_empty()
 		and not BD.estados_mundo().is_empty() and not BD.tabla("goblin").is_empty() and not BD.reactivos("arbol").is_empty())
 	var pocion: Dictionary = BD.objeto("pocion")
@@ -193,8 +193,8 @@ func _compatibilidad() -> void:
 		and Objetos.PLANTAS["helecho_cueva"] == {"base": "helecho_cueva", "tabla": {}} and Objetos.PLANTAS["seta_palida"] == {"base": "seta_palida", "tabla": {}}
 		and Objetos.PLANTAS.size() == 19 and Objetos.PLANTAS["lavanda"]["base"] == "lavanda" and Objetos.PLANTAS["bayas"]["base"] == "baya"
 		and Objetos.PLANTAS["nenufar"] == {"base": "nenufar", "tabla": {}} and Objetos.PLANTAS["espadana"] == {"base": "espadana", "tabla": {}}, str(Objetos.PLANTAS.keys()))      # 3/12: +nenúfar y espadaña (pantano)
-	_ok("4 PLANTAS 7/12: tronco de resina, ramas, bejín, brote de chispa y cristal de escarcha dan su objeto, sin tabla de reacciones (salvo las ramas: 13/12, con fuego dan carbón)",
-		Objetos.PLANTAS["tronco_resina"] == {"base": "resina", "tabla": {}} and Objetos.PLANTAS["ramas"] == {"base": "corteza", "tabla": {"fuego": "carbon"}}
+	_ok("4 PLANTAS 7/12: tronco de resina, ramas, bejín, brote de chispa y cristal de escarcha dan su objeto, sin tabla de reacciones (salvo las ramas: 13/12, con fuego dan carbón; y el tronco de resina: 15/12, con fuego da ámbar)",
+		Objetos.PLANTAS["tronco_resina"] == {"base": "resina", "tabla": {"fuego": "ambar"}} and Objetos.PLANTAS["ramas"] == {"base": "corteza", "tabla": {"fuego": "carbon"}}
 		and Objetos.PLANTAS["bejin"] == {"base": "esporas", "tabla": {}} and Objetos.PLANTAS["brote_chispa"] == {"base": "brote_chispa", "tabla": {}}
 		and Objetos.PLANTAS["cristal_escarcha"] == {"base": "cristal_escarcha", "tabla": {}}, str(Objetos.PLANTAS.keys()))
 	_ok("4 seta resonante conecta viento e hielo desde fuentes.tsv", Objetos.PLANTAS["seta_resonante"] == {"base":"seta_resonante","tabla":{"viento":"esporas_luminosas","hielo":"seta_cristalizada"}})

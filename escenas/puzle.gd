@@ -430,7 +430,7 @@ const SENALES: Dictionary = {
 	"totem": {"activado": ["activado", 2, null],
 		# R2 (6/11): la naturaleza enreda el tótem y el hielo lo congela (señales de Reactivo3D); un puzle puede esperar a que lo liberen o descongelen.
 		"enredado": ["enredado_cambio", 1, true], "liberado": ["enredado_cambio", 1, false], "congelado": ["congelado_cambio", 1, true], "descongelado": ["congelado_cambio", 1, false]},
-	"tinaja": {"agua_llega": ["agua_llega", 0, null]},
+	"tinaja": {"agua_llega": ["agua_llega", 0, null], "volcada": ["volcada", 1, null]},
 	"emisor": {"descarga": ["descarga", 1, null]},
 	"brasero": {"encendido": ["llama", 1, true], "apagado": ["llama", 1, false]},
 	"contador": {"todos": ["todos", 1, true], "no_todos": ["todos", 1, false]},
@@ -504,6 +504,7 @@ const CONDICIONES: Dictionary = {
 	"molino": {"girando": ["activo", true], "parado": ["activo", false]},
 	"barril": {"explotado": ["explotado", true], "encendido": ["encendido", true], "entero": ["explotado", false]},
 	"tinaja_fragil": {"rota": ["rota", true], "entera": ["rota", false]},
+	"tinaja": {"mira_n": ["lado", "n"], "mira_e": ["lado", "e"], "mira_s": ["lado", "s"], "mira_o": ["lado", "o"]},      # 15/12: hacia dónde vierte (tinaja con `vuelca=si`)
 	"barril_almacen": {"abierto": ["abierto", true], "cerrado": ["abierto", false]},
 	"caldera": {"abollada": ["abollada", true], "entera": ["abollada", false]},
 	"pulsador": {"activo": ["activo", true], "libre": ["activo", false]},
@@ -614,14 +615,14 @@ const ACCIONES: Dictionary = {
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
-	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b"},      # 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
+	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
 	"compuerta": {"abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
 	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o", "partes": "b"},        # RF04: `partes=si`: el agua solo empuja en las palas
 	"barril": {"tam": "s:normal|pequeno"},
 	"tinaja_fragil": {},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
-	"caldera": {"flag": "flag", "giro": "f"},
+	"caldera": {"flag": "flag", "giro": "f", "niebla": "b"},      # 15/12: `niebla=si` = su vapor es una pantalla que corta la vista
 	"nexo": {},
 	"cable": {"hasta": "celdas", "cortado": "b"},
 	"brote": {"planta": "s:bayas|flor|lavanda|helecho|flor_silvestre", "crece": "f"},        # R8: brote que se riega y da UNA cosecha (objetos/brote_regable_3d.gd)        # RF08: cable de dos contactos (la casilla de la pieza y `hasta=x,y`)
@@ -629,7 +630,7 @@ const CLAVES: Dictionary = {
 	"emisor": {},
 	"cuenca": {"celdas": "celdas", "nivel": "f", "fijo": "fijo", "fondo": "f", "bordes": "b", "estable": "b", "tau": "f"},
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
-	"tinaja": {"canal": "celdas"},
+	"tinaja": {"canal": "celdas", "vuelca": "b"},      # 15/12: `vuelca=si` = la tierra la gira; `canal=` lleva entonces UNA casilla de entrada por cada lado con cauce
 	"totem": {},
 	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f", "sombra": "s:n|e|s|o", "figuras": "celdas", "molde": "celdas", "flag": "flag"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
@@ -677,7 +678,7 @@ const CLAVES: Dictionary = {
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
-	"arbol": {"modelo": "s:arbol_redondo|arbol_redondo_2|pino|pino_2", "talable": "b"},
+	"arbol": {"modelo": "s:arbol_redondo|arbol_redondo_2|pino|pino_2", "talable": "b", "rebrota": "f"},      # 15/12: `rebrota=<s>` del riego del tocón al árbol nuevo (90; 0 = no rebrota)
 	"cristal": {"cada": "f", "alcance": "f"},
 	"veta": {"celdas": "celdas", "enlaces": "celdas", "aturde": "f", "mineral": "b"},
 	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag", "jefe": "b"},
@@ -3663,6 +3664,7 @@ func _crear(pz: Pieza) -> void:
 			b.peso_min = maxi(0, int(pz.p.get("peso", 0)))
 			b.solo_pisada = bool(pz.p.get("pisada", false))      # 8/12: la tierra encima no la pulsa (solo una pisada)
 			b.pista = pz.p.get("pista", []) as Array
+			b.ruido_casillas = float(pz.p.get("ruido", Pulsador3D.RUIDO_CAMPANA))
 			b.preparar(pz.celda, String(pz.p.get("modo", "magia")), float(pz.p.get("rearme", 0.0)))
 			cont.add_child(b)
 			pz.nodo = b
@@ -3749,6 +3751,7 @@ func _crear(pz: Pieza) -> void:
 			actor.name=pz.id
 			actor.preparar(pz.celda,pz.tipo,String(pz.p.get("flag",Rompible3D._limpio(nivel)+"."+pz.tipo+"."+Rompible3D._limpio(pz.id))))
 			actor.rotation.y=deg_to_rad(float(pz.p.get("giro",0)))
+			if pz.tipo=="caldera": actor.niebla=bool(pz.p.get("niebla",false))
 			cont.add_child(actor)
 			pz.nodo=actor
 		"bloque":
@@ -3948,6 +3951,13 @@ func _crear(pz: Pieza) -> void:
 				_avisar_pieza(pz, "no hay tinaja de la maqueta en %s (letra «u»)" % pz.celda)
 				return
 			t.sin_arroyo()           # la maqueta no le da su arroyo propio: el cauce lo abre una regla (`abrir_cauce`)
+			t.fijar_lado()
+			if bool(pz.p.get("vuelca", false)):
+				t.vuelca = true
+				for cv in (pz.p.get("canal", []) as Array):
+					var lv: Vector2i = _lado_hacia(pz.celda, cv as Vector2i)
+					if lv != Vector2i.ZERO and not t.lados_vertido.has(lv):
+						t.lados_vertido.append(lv)
 			pz.nodo = t
 		"totem":
 			var to: Reactivo3D = _reactivo("totem", pz.celda)
@@ -4567,6 +4577,7 @@ func _crear(pz: Pieza) -> void:
 			if bool(pz.p.get("talable", false)):
 				var at := ArbolTalable3D.new()
 				at.nivel = nivel
+				at.rebrota_s = float(pz.p.get("rebrota", ArbolTalable3D.REBROTA_S))
 				if mundo is Object and (mundo as Object).has_method("_pieza"):
 					at.modelos = func(id_m: String) -> Node3D: return (mundo as Object).call("_pieza", id_m) as Node3D
 				if mundo is Object and (mundo as Object).has_method("_nuevo_reactivo"):
@@ -5376,6 +5387,14 @@ func _abrir_celdas(celdas: Array) -> void:
 		Terreno3D.agua_sim.solidificar_casilla(c as Vector2i, false)
 
 
+## El lado (n, e, s, o como Vector2i) en el que queda `c` visto desde `origen`; ZERO si es la misma casilla.
+static func _lado_hacia(origen: Vector2i, c: Vector2i) -> Vector2i:
+	var d: Vector2i = c - origen
+	if d == Vector2i.ZERO:
+		return Vector2i.ZERO
+	return Vector2i(signi(d.x), 0) if absi(d.x) >= absi(d.y) else Vector2i(0, signi(d.y))
+
+
 ## Pone a echar agua un manantial o una tinaja. `args` = [caudal, volumen] (lo que falte sale de la pieza o de Surtidor3D).
 func _abrir_cauce(pz: Pieza, args: Array) -> void:
 	var sim: AguaSim3D = Terreno3D.agua_sim
@@ -5392,6 +5411,12 @@ func _abrir_cauce(pz: Pieza, args: Array) -> void:
 		if cauce.is_empty():
 			_avisar_pieza(pz, "abrir_cauce necesita «canal=<lista>»")
 			return
+		if bool(pz.p.get("vuelca", false)) and pz.nodo is Reactivo3D and is_instance_valid(pz.nodo):
+			# 15/12: la tinaja que vuelca echa el agua solo por las casillas de `canal=` que quedan al lado hacia el que mira.
+			var mira: Vector2i = Reactivo3D.LADOS.get((pz.nodo as Reactivo3D).lado, Vector2i.ZERO)
+			cauce = cauce.filter(func(cc: Variant) -> bool: return _lado_hacia(pz.celda, cc as Vector2i) == mira)
+			if cauce.is_empty():
+				return                                  # mira a un lado sin cauce: el agua cae al suelo y no llena nada
 	else:
 		caudal = float(args[0]) if args.size() > 0 else float(pz.p.get("caudal", 0.5))
 		volumen = float(args[1]) if args.size() > 1 else float(pz.p.get("volumen", 0.0))

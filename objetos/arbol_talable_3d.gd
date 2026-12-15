@@ -11,6 +11,9 @@ extends Reactivo3D
 ##   · PERSISTENCIA por banderas, como la colmena: `<nivel>.arbol.<id>` = "x,y" (la casilla del tronco). El tronco lleva `flag_consumido`
 ##     `<esa bandera>.tronco`: quemado, no vuelve. Al recargar se monta el tocón y, si no se quemó, el tronco donde cayó; sin repetir la caída ni el sonido.
 ## Es opcional y por árbol: los árboles de borde y los que hacen de pared no la llevan.
+## 15/12/2026 (idea «el tocón rebrota con agua», aceptada por Pablo): regar el TOCÓN (agua: `Materia.riega`) cuando el tronco ya no está (se quemó) lo hace
+## rebrotar a los `rebrota_s` s: vuelve el árbol entero y se puede talar otra vez. Reloj largo para que no sea madera sin fin. Regado y recargado, ya ha
+## rebrotado. `rebrota=0` en el mapa lo quita.
 
 signal talado(celda_tronco: Vector2i)
 
@@ -31,6 +34,14 @@ var sin_sitio: int = 0                     ## veces que no pudo caer por no habe
 var modelos: Callable = Callable()           ## func(id: String) -> Node3D: el modelo de una pieza del mundo ("tocon", "tronco"); sin él, primitivas
 var fabrica_tronco: Callable = Callable()    ## func(celda, pos, modelo) -> Reactivo3D: el tronco como los hace el mundo (registro, hierba, liberar al consumirse)
 var _tocon: Node3D = null
+const REBROTA_S: float = 90.0
+var rebrota_s: float = REBROTA_S             ## s del riego al árbol nuevo (0 = el tocón no rebrota)
+var regado: bool = false                     ## el tocón está regado y creciendo
+var rebrotes: int = 0                        ## veces que ha rebrotado en esta sesión (las pruebas)
+var _brote: Node3D = null
+var _reloj_rebrote: Timer = null
+var _q_visual: Quaternion = Quaternion.IDENTITY
+var _era_sacudible: bool = false
 
 
 func flag() -> String:
@@ -41,13 +52,18 @@ func _ready() -> void:
 	super._ready()
 	if nivel != "" and Flags.i().tiene(flag()):
 		var v: PackedStringArray = String(Flags.i().valor(flag(), "")).split(",")
-		var c: Vector2i = Vector2i(int(v[0]), int(v[1])) if v.size() == 2 else Vector2i(-1, -1)
+		if v.size() == 3 and v[2] == "regado":
+			# Regado antes de salir: al volver ya es un árbol otra vez (sin animación ni sonido).
+			Flags.i().quitar(flag())
+			Flags.i().quitar(flag() + ".tronco")
+			return
+		var c: Vector2i = Vector2i(int(v[0]), int(v[1])) if v.size() >= 2 else Vector2i(-1, -1)
 		_dejar_talado(c, Vector3.ZERO, false)
 
 
 func spell_reacts(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
 	if esta_talado:
-		return false
+		return rune_data != null and puede_regarse() and Materia.riega(Materia.de(hechizo if hechizo != null else rune_data))
 	if rune_data != null and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)):
 		return true
 	return super.spell_reacts(rune_data, direccion, hechizo)
@@ -55,6 +71,8 @@ func spell_reacts(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 
 func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if esta_talado:
+		if spell_reacts(rune_data, direccion, hechizo):
+			regar_tocon()
 		return
 	if rune_data != null and Materia.golpea(Materia.de(hechizo if hechizo != null else rune_data)):
 		golpear_tala(direccion)
@@ -121,6 +139,9 @@ func _modelo(id: String) -> Node3D:
 func _dejar_talado(c: Vector2i, direccion: Vector3, con_efecto: bool) -> void:
 	esta_talado = true
 	celda_tronco = c
+	if visual != null:
+		_q_visual = visual.quaternion
+	_era_sacudible = is_in_group(GRUPO_SACUDIBLE)
 	if is_in_group(GRUPO_SACUDIBLE):
 		remove_from_group(GRUPO_SACUDIBLE)
 	_tocon = _modelo("tocon")
@@ -182,6 +203,62 @@ func _dejar_talado(c: Vector2i, direccion: Vector3, con_efecto: bool) -> void:
 			padre2.add_child(tronco)
 		else:
 			padre2.add_child.call_deferred(tronco)      # al recargar se llega desde `_ready`: el padre aún está montando a sus hijos
+
+
+## ¿Se puede regar ahora el tocón? Talado, con rebrote, sin regar todavía y con el tronco ya fuera del mundo (quemado).
+func puede_regarse() -> bool:
+	return esta_talado and rebrota_s > 0.0 and not regado and (tronco == null or not is_instance_valid(tronco))
+
+
+## Riega el tocón: sale un brote y a los `rebrota_s` s vuelve el árbol. Devuelve si lo ha regado.
+func regar_tocon() -> bool:
+	if not puede_regarse():
+		return false
+	regado = true
+	if nivel != "":
+		Flags.i().poner(flag(), "%d,%d,regado" % [celda_tronco.x, celda_tronco.y])
+	_brote = _primitiva(Vector3(0.12, 0.34, 0.12), Color(0.36, 0.62, 0.24))
+	_brote.position = Vector3(0.0, 0.6, 0.0)
+	add_child(_brote)
+	if is_inside_tree():
+		Sfx.play(self, "agua")
+		_reloj_rebrote = Timer.new()
+		_reloj_rebrote.one_shot = true
+		_reloj_rebrote.wait_time = rebrota_s
+		_reloj_rebrote.timeout.connect(rebrotar)
+		add_child(_reloj_rebrote)
+		_reloj_rebrote.start()
+	return true
+
+
+## El árbol vuelve: fuera el tocón y el brote, el árbol entero otra vez, sin golpes, y las banderas de la tala borradas (una tala nueva da un tronco nuevo).
+func rebrotar() -> void:
+	if not esta_talado:
+		return
+	esta_talado = false
+	regado = false
+	golpes = 0
+	celda_tronco = Vector2i(-1, -1)
+	rebrotes += 1
+	for n in [_tocon, _brote, _reloj_rebrote]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	_tocon = null
+	_brote = null
+	_reloj_rebrote = null
+	if nivel != "":
+		Flags.i().quitar(flag())
+		Flags.i().quitar(flag() + ".tronco")
+	if _era_sacudible:
+		add_to_group(GRUPO_SACUDIBLE)
+	if visual != null and is_instance_valid(visual):
+		visual.quaternion = _q_visual
+		visual.visible = true
+		if is_inside_tree():
+			var e0: Vector3 = visual.scale
+			visual.scale = e0 * 0.25                 # crece por igual en los tres ejes (sin deformar)
+			create_tween().tween_property(visual, "scale", e0, 0.9).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	rebrotado.emit(celda)
 
 
 func _primitiva(tam: Vector3, color: Color) -> Node3D:

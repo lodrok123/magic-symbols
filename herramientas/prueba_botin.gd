@@ -421,7 +421,7 @@ func _piezas_nuevas() -> void:
 	var p2: Array = ni.sacudir(2020.0)
 	var p3: Array = ni.sacudir(2046.0)
 	_ok("15 nido: el viento suelta una pluma, no otra a los 20 s y sí a los 46 (cada 45 s)", _cuenta(p1, "pluma") == 1 and p2.is_empty() and _cuenta(p3, "pluma") == 1 and ni.sacudidas == 2)
-	_ok("15 el nido solo reacciona al viento", ni.spell_reacts(viento) and not ni.spell_reacts(fuego) and not ni.spell_reacts(agua))
+	_ok("15 el nido reacciona al viento y al fuego (15/12: el fuego asa los huevos), no al agua", ni.spell_reacts(viento) and ni.spell_reacts(fuego) and not ni.spell_reacts(agua))
 	# --- hierba segada ---
 	Botin.olvidar_hierba()
 	Terreno3D.estados.limpiar()

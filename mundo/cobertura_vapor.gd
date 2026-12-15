@@ -8,6 +8,18 @@ extends RefCounted
 ## Opción de laboratorio. Apagada por defecto: la campaña no cambia.
 static var activa: bool = false
 
+## 15/12/2026 (idea «caldera de niebla»): casillas de vapor que SÍ hacen de pantalla aunque la opción general esté apagada, porque las puso una pieza
+## que lo pide (la caldera con `niebla=si`). Una casilla deja de contar en cuanto se le va el vapor.
+static var pantallas: Dictionary = {}
+
+
+static func marcar_pantalla(c: Vector2i) -> void:
+	pantallas[c] = true
+
+
+static func olvidar_pantallas() -> void:
+	pantallas.clear()
+
 ## Longitud cubierta (en casillas) a partir de la cual se pierde la vista. Valor inicial: se ajusta con vídeo.
 const UMBRAL_CASILLAS: float = 1.0
 
@@ -45,11 +57,20 @@ static func casillas(a: Vector3, b: Vector3, celdas: Array, casilla: float) -> f
 
 ## ¿La nube de vapor de suelo que hay entre `a` y `b` les corta la vista? false si la opción está apagada o no hay vapor.
 static func oculta(a: Vector3, b: Vector3) -> bool:
-	if not activa or Terreno3D.estados == null:
+	if Terreno3D.estados == null or (not activa and pantallas.is_empty()):
 		return false
 	if Terreno3D.estados.cuantas(EstadosSuelo3D.VAPOR) == 0:
+		pantallas.clear()
 		return false
-	return casillas(a, b, Terreno3D.estados.celdas(EstadosSuelo3D.VAPOR), Terreno3D.casilla) >= UMBRAL_CASILLAS
+	if activa:
+		return casillas(a, b, Terreno3D.estados.celdas(EstadosSuelo3D.VAPOR), Terreno3D.casilla) >= UMBRAL_CASILLAS
+	var vivas: Array = []
+	for c in pantallas.keys():
+		if Terreno3D.estados.tiene(c, EstadosSuelo3D.VAPOR):
+			vivas.append(c)
+		else:
+			pantallas.erase(c)
+	return not vivas.is_empty() and casillas(a, b, vivas, Terreno3D.casilla) >= UMBRAL_CASILLAS
 
 
 ## Liang–Barsky: longitud (unidades) del segmento a→b dentro del rectángulo de la celda, en XZ.

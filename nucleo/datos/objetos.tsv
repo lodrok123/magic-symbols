@@ -31,9 +31,11 @@ raiz_hinchada	Raíz hinchada	raiz	comun	20	tierra,agua	2	ingrediente	-	bosque	ra
 raiz_magnetica	Raíz magnética	raiz	comun	20	tierra,electrico	2	ingrediente	-	bosque	raiz	#CCD9FF	raiz	hay	Atrae el metal	-
 cristal_tierra	Cristal de tierra	mineral	comun	20	tierra	3	ingrediente	-	bosque	cristal	#B38C4D	cristal_tierra	hay	Se forma al golpear la raíz con tierra	-
 resina	Resina	planta	comun	20	calor,tinta	2	ingrediente	-	bosque	cristal	#E6A640	resina	nuevo	Pegajosa y dorada. Sale del tronco al golpearlo	-
+ambar	Ámbar	mineral	comun	20	calor,tinta	3	ingrediente	-	bosque	cristal	#D98A1E	-	nuevo	Resina que ardió y se endureció. Queda en el tronco de resina quemado	-
 corteza	Corteza	planta	comun	20	proteccion,tierra	2	ingrediente	-	bosque	hoja	#8C6B4D	corteza	nuevo	Dura como un escudo pequeño	-
 panal	Panal	animal	comun	10	vital,tinta	2	ingrediente	-	bosque	cristal	#F2C14E	panal	nuevo	El viento lo descuelga de la colmena	-
 huevo	Huevo	animal	comun	20	vital	2	ingrediente	-	bosque	esfera	#F2E8D0	-	nuevo	Cae del nido al sacudir el árbol	-
+huevo_asado	Huevo asado	animal	comun	20	vital,calor	3	ingrediente	-	bosque	esfera	#C98A4B	-	nuevo	Huele a nido quemado. Sale al prender un nido con huevos	-
 pluma	Pluma	animal	comun	20	viento,vital	1	ingrediente	-	bosque	hoja	#F2F2E6	pluma	nuevo	Cae del nido cuando sopla	-
 seda	Seda de araña	animal	comun	20	frio,proteccion	2	ingrediente	-	todas	cristal	#E6E6F2	seda	nuevo	Una telaraña helada se recoge entera	-
 carbon	Carbón	mineral	comun	20	calor,tierra	2	ingrediente	-	todas	piedra	#333333	carbon	nuevo	Lo que queda de un seto que ardió	-

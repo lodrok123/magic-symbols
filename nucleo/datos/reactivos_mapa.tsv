@@ -7,6 +7,7 @@ colmena	fuego	arde: nube de veneno 3 s (estado `veneno` de 1 casilla) y nada de 
 colmena	tierra	el golpe en el tronco sacude el árbol: cae el panal y sale un enjambre que pica unos segundos	panal:1-2	<nivel>.<sala>.colmena_<id>	0	nuevo	13/12 (Pablo, revisión de reactivos): la colmena cuelga de un árbol propio; una vez
 nido	tierra	el golpe en el tronco sacude el árbol y caen huevos	huevo:1-2	-	45	nuevo	13/12 (Pablo, revisión de reactivos): el nido va sobre un árbol; rebrota
 nido	viento	se sacude y suelta una pluma	pluma:1	-	45	nuevo	rebrota
+nido	fuego	el nido arde y caen los huevos asados; tarda el triple en rehacerse	huevo_asado:1-2	-	45	nuevo	15/12 (Pablo): idea de la tanda reactivos_totk
 telarana	hielo	se hiela: ya no engancha y se recoge con E	seda:1	-	0	nuevo	hoy la telaraña arde (papel) y bloquea; `+helable` es un papel nuevo
 seto|tronco|puerta_goblin|torre_goblin	fuego	arde y se consume (hoy)	tabla:seto_quemado	-	0	cambio	al consumirse, tirar la tabla en su casilla
 charca	hielo	se hiela: el alga se ve y se coge (hoy, coge_si)	-	-	0	hay	Recolectable3D `alga` con coge_si
