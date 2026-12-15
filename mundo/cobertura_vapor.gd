@@ -73,6 +73,22 @@ static func oculta(a: Vector3, b: Vector3) -> bool:
 	return not vivas.is_empty() and casillas(a, b, vivas, Terreno3D.casilla) >= UMBRAL_CASILLAS
 
 
+## Una misma emisión puede tener huella de suelo y gas. Tomar la mayor
+## cobertura evita sumarla dos veces. Puntos y campo en el mismo espacio.
+static func cobertura_emision(a: Vector3, b: Vector3, suelo: Array, lado: float, gas: RefCounted) -> float:
+	var base := casillas(a,b,suelo,lado)
+	if gas == null or a.is_equal_approx(b):
+		return base
+	var largo := a.distance_to(b)
+	var pasos := maxi(1, ceili(largo / (float(gas.lado) * 0.5)))
+	var integral := 0.0
+	for i in range(pasos):
+		var celda: Vector3i = gas.celda(a.lerp(b, (float(i)+0.5)/pasos))
+		if gas.dentro(celda):
+			integral += float(gas.concentracion[gas.indice(celda)]) * largo / pasos
+	return maxf(base, integral / 0.001)
+
+
 ## Liang–Barsky: longitud (unidades) del segmento a→b dentro del rectángulo de la celda, en XZ.
 static func _largo_en_celda(a: Vector3, b: Vector3, celda: Vector2i, casilla: float) -> float:
 	var x0: float = float(celda.x) * casilla

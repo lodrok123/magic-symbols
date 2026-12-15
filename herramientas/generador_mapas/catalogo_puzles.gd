@@ -558,7 +558,10 @@ static func necesita_dicho(e: Dictionary) -> String:
 const ESPEJO_PIEZAS: Dictionary = {
 	"aguja": {"a": "dir", "b": "dir", "tronco": "dir"},
 	"atril": {"pagina": "nada", "permite": "nada", "auto": "nada", "sala": "celdas", "hasta": "nada"},       # 5/12: atril de préstamo (objetos/atril_prestamo_3d.gd)
-	"balsa": {"ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada"},
+	"balsa": {"carga": "nada", "ruta": "orden", "cofre": "nada", "calado": "nada", "vel": "nada", "roca": "nada"},
+	"puente_tablas": {"celdas": "orden", "margen": "nada"},
+	"viga_baja": {"limite": "nada", "eje": "nada"},
+	"vado": {"limite": "nada"},
 	"bancal": {"flag": "nada", "modelo": "nada", "dir": "dir"},
 	"barril": {"tam": "nada"},
 	"tinaja_fragil": {},
@@ -571,7 +574,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"columna": {"golpes": "nada", "cae": "dir", "puente": "nada", "largo": "nada", "flag": "nada", "jefe": "nada"},
 	# Las rutas mantienen su orden al reflejarse; las referencias a mámoas son ids, no coordenadas.
 	"compana": {"animas": "nada", "camino": "orden"},
-	"compuerta": {"abierta": "nada", "abre_con": "nada", "cierra_con": "nada", "estrecha": "nada", "vertical": "nada", "modelo": "nada", "caudal": "nada", "tarda": "nada"},
+	"compuerta": {"minimo": "nada", "demora": "nada", "memoria": "nada", "abierta": "nada", "abre_con": "nada", "cierra_con": "nada", "estrecha": "nada", "vertical": "nada", "modelo": "nada", "caudal": "nada", "tarda": "nada"},
 	"contador": {"de": "celdas", "minimo": "nada", "modelo": "nada"},
 	"cristal": {"cada": "nada", "alcance": "nada"},
 	"cuenca": {"celdas": "celdas", "nivel": "nada", "fijo": "nada", "fondo": "nada", "bordes": "nada", "estable": "nada", "tau": "nada"},
@@ -597,6 +600,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"mural": {"de": "orden", "flag": "nada"},
 	"muro": {"golpes": "nada", "termica": "nada", "calor": "nada", "modelo": "nada", "flag": "nada"},
 	"nivel": {"objetivo": "nada", "banda": "nada", "invertido": "nada"},
+	"mazo_colgado": {"arde": "nada"},
 	"pared_hueca": {"flag": "nada", "mira": "dir"},
 	"prisma": {"_tipo": "no"},
 	"rostro": {"_tipo": "no"},       # 10/12: el rostro de Giamonios solo vale en la pared norte (objetos/rostro_giamonios_3d.gd)
@@ -604,7 +608,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"tintero": {"_tipo": "no"},
 	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada"},
 	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
-	"pulsador": {"modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
+	"pulsador": {"goblins": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
 	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
 	"respiradero": {"cada": "nada", "vida": "nada", "radio": "nada", "crece": "nada", "dir": "dir", "desfase": "nada", "agua": "nada", "quema": "nada", "arde": "nada"},
 	"roca_empujable": {"tam": "nada", "variante": "nada", "forma": "nada"},

@@ -505,6 +505,7 @@ var _vel_jug: Vector3 = Vector3.ZERO    ## velocidad del jugador estimada por el
 var _direccion: float = 1.0
 var _ruta: Array[Vector2i] = []         ## D2: ruta por casillas (Caminos3D) que sigue cuando no hay línea recta libre; vacía = va derecho
 var _ruta_meta: Vector2i = Vector2i(-9999, -9999)   ## casilla a la que se calculó
+var _revision_pasos := -1                ## 15/12 (puentes): revisión de Caminos3D con la que se calculó la ruta
 var _t_ruta: float = 0.0                ## cuenta atrás hasta el próximo recálculo
 var rutas_calculadas: int = 0           ## cuántas veces pidió una ruta (para las pruebas: «con moderación»)
 var _carga: float = 0.0
@@ -3420,8 +3421,9 @@ func _seguir_ruta(meta: Vector3, recto: Vector3, muros: Dictionary, delta: float
 	_t_ruta -= delta
 	var pos_en_ruta: int = _ruta.find(c_ini)
 	# Sin ruta (no la hay) también espera al periodo: si no, la buscaría en cada fotograma.
-	if _t_ruta <= 0.0 or c_fin != _ruta_meta or muros != _ruta_muros or (pos_en_ruta == -1 and not _ruta.is_empty()):
+	if _t_ruta <= 0.0 or _revision_pasos != Caminos3D.revision_pasos or c_fin != _ruta_meta or muros != _ruta_muros or (pos_en_ruta == -1 and not _ruta.is_empty()):
 		_ruta = Caminos3D.camino(c_ini, c_fin, muros)
+		_revision_pasos = Caminos3D.revision_pasos
 		_ruta_muros = muros
 		_ruta_meta = c_fin
 		_t_ruta = PERIODO_CAMINO

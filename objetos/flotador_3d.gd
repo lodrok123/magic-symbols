@@ -38,7 +38,8 @@ const ESTELA_CADA_S: float = 0.3
 @export var con_malla: bool = true
 @export var color: Color = Color(0.55, 0.38, 0.22)
 ## Parte del alto bajo el agua en reposo (0-1). Más de 1 = se hunde.
-@export_range(0.1, 4.0, 0.05) var densidad: float = 0.7
+const Materiales = preload("res://nucleo/materiales/catalogo.gd")
+@export_range(0.1, 4.0, 0.05) var densidad: float = Materiales.DATOS.madera.densidad
 ## 0 = rebota mucho al caer, 1 = se asienta sin rebotar.
 @export_range(0.05, 1.5, 0.05) var amortiguacion: float = 0.5
 ## Cabeceo propio en agua quieta (u arriba y abajo en cada esquina). 0 = quieto.
@@ -84,7 +85,7 @@ static func crear(tipo: String) -> Flotador3D:
 			f.color = Color(0.72, 0.55, 0.32)
 		"piedra":
 			f.tamano = Vector3(0.7, 0.6, 0.7)
-			f.densidad = 2.6
+			f.densidad = Materiales.DATOS.piedra.densidad
 			f.color = Color(0.5, 0.5, 0.53)
 			f.vaiven = 0.0
 		_:

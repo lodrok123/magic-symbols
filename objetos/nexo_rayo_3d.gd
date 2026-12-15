@@ -178,16 +178,28 @@ func _poner(si: bool) -> void:
 	conduce = si
 	# 6/12 revisión SFX H09: un chasquido por transición real (el `return` de arriba descarta la conexión estable); la descarga, más grave.
 	Sfx.play(self, "nexo_cambia", 1.0 if si else 0.8)
-	poner_conductor(celda, si)
+	poner_conductor(celda, si, self)
 	cambio.emit(si)
 
 
-## R2: la única escritura en `Terreno3D.conductores`. La comparte `Reactivo3D` (papel `conduce`: un emisor o una reja mojados) para no duplicar el patrón.
-static func poner_conductor(c: Vector2i, si: bool) -> void:
+func _exit_tree() -> void:
+	if conduce:
+		poner_conductor(celda, false, self)
+
+
+## El registro conserva las fuentes activas por casilla. El id 0 admite altas antiguas.
+static func poner_conductor(c: Vector2i, si: bool, fuente: Object = null) -> void:
+	var id := fuente.get_instance_id() if fuente != null else 0
+	var previo: Variant = Terreno3D.conductores.get(c, {})
+	var fuentes: Dictionary = previo if previo is Dictionary else {0:true}
 	if si:
-		Terreno3D.conductores[c] = true
+		fuentes[id] = true
 	else:
+		fuentes.erase(id)
+	if fuentes.is_empty():
 		Terreno3D.conductores.erase(c)
+	else:
+		Terreno3D.conductores[c] = fuentes
 
 
 func _process(delta: float) -> void:

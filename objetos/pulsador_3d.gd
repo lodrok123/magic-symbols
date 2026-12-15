@@ -743,9 +743,17 @@ func _tierra_de_hechizo() -> bool:
 	return false
 
 
+## 15/12 (pruebas de física): con `goblins=si` en la plantilla, un goblin vivo en la casilla también la pisa.
+var acepta_goblins := false
+
+
 func _alguien_encima() -> bool:
 	if peso_min > 0:
 		return peso_en_casilla() >= peso_min
+	if acepta_goblins and is_inside_tree():
+		for g in get_tree().get_nodes_in_group("combate3d"):
+			if g is Combate3D and g.es_goblin and not g.muerto and Terreno3D.celda_de(g.global_position) == celda:
+				return true
 	for n in cuerpos:
 		if is_instance_valid(n) and Terreno3D.celda_de((n as Node3D).global_position) == celda:
 			return true

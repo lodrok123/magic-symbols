@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://presentacion/prueba_test2.gd" id="1"]
+[ext_resource type="Script" path="res://laboratorios/balsa_escora.gd" id="2"]
+
+[node name="BalsaEscora" type="Node3D"]
+script = ExtResource("1")
+nivel = "BalsaEscora"
+kit = "pruebas"
+agua_fisica = true
+fuego_nuevo = true
+
+[node name="Reglas" type="Node" parent="."]
+script = ExtResource("2")

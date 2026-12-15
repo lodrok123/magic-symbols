@@ -1,0 +1,70 @@
+{
+ "puzzles": [
+  {
+   "id": "carga_calado",
+   "titulo": "Carga: la balsa cargada pasa bajo la viga",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Puzle nuevo · agua y tierra · piezas: balsa, viga baja, vado",
+   "objetivo": "Llevar el cofre de la balsa al muelle. Una viga baja corta el canal y, más allá, hay un vado poco profundo.",
+   "antes": "Qué enseñó la física: el casco cala 0,20 vacío y 0,28 con carga, igual a 30, 60 y 120 pasos (ensayo «carga»). El peso cambia por dónde cabe la balsa.",
+   "solucion": "Tierra sobre la balsa para hundirla y pasar bajo la viga. Antes del vado, romper el bloque (o dejar que caiga) para que vuelva a flotar alta.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: que la balsa de puzle lea su carga (hoy tiene un calado fijo), la viga como obstáculo por altura de flotación y el bloque de tierra apoyado sobre la balsa."
+  },
+  {
+   "id": "carga_escora",
+   "titulo": "Carga: la balsa escora y descarga la roca",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Puzle nuevo · agua y tierra · piezas: balsa, roca empujable, placa de peso",
+   "objetivo": "Pisar con una roca una placa de peso que está al otro lado del agua, en una orilla a la que no llegas.",
+   "antes": "Qué enseñó la física: la carga en un extremo inclina el casco hacia ese lado, de forma simétrica, y sin cambiar el calado medio (ensayo «carga»).",
+   "solucion": "Empujar la roca a la balsa, dejar que la lleve, y en el atraque poner tierra en la punta que mira a la placa: la balsa escora y la roca rueda hasta ella.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: escora visible en la balsa de puzle y que la roca ruede una casilla hacia el lado bajo."
+  },
+  {
+   "id": "cadena_puente",
+   "titulo": "Cadena: puente de tablas que el agua levanta",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Puzle nuevo · agua · piezas: foso, tinaja o compuerta, puente de tablas articulado",
+   "objetivo": "Cruzar un foso. Las tablas del puente cuelgan dentro, unidas por bisagras a un solo borde.",
+   "antes": "Qué enseñó la física: una cadena de bisagras aguanta sin separarse (menos de 3 cm con 18 tramos a 30 pasos) y respeta su tope de giro (ensayo «bisagras»).",
+   "solucion": "Llenar el foso: las tablas flotan y suben con el nivel. A medio llenar hacen rampa y no llegan; lleno, quedan a ras. Vaciarlo las deja caer otra vez.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza «puente de tablas» (bisagras + flotación) y decidir a partir de qué nivel se puede pisar."
+  },
+  {
+   "id": "cadena_pendulo",
+   "titulo": "Cadena: el mazo colgado que la tierra balancea",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Puzle nuevo · tierra y fuego · piezas: mazo colgado, tinaja frágil o pared hueca, placa de peso",
+   "objetivo": "Romper algo que está al otro lado de un foso y, después, pisar la placa del fondo, adonde no puedes bajar.",
+   "antes": "Qué enseñó la física: el tramo único llega justo a su tope de 45° y vuelve; la respuesta al mismo empujón es la misma a 30, 60 y 120 pasos (ensayo «bisagras»).",
+   "solucion": "Golpe de tierra de lado: el mazo oscila hasta el tope y rompe la tinaja del otro lado. Luego, fuego al amarre: el mazo cae y pisa la placa.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la pieza «mazo colgado» que recibe el empujón de la tierra y golpea lo que alcanza en el tope."
+  },
+  {
+   "id": "torno_marchas",
+   "titulo": "Torno: dos marchas y una cuña de tierra",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Puzle nuevo · agua y tierra · piezas: tinaja, molino, torno con palanca, reja pesada",
+   "objetivo": "Subir una reja pesada con un molino que mueve el agua de una tinaja, que no da para subirla de una vez.",
+   "antes": "Qué enseñó la física: con la misma fuerza, la carga 4 no se mueve en marcha directa y sí con reducción 0,35, más despacio; el freno la retiene sin deriva (ensayo «transmisión»).",
+   "solucion": "Palanca a marcha lenta para que el molino pueda. Cuando la tinaja se vacía, tierra en el engranaje para que la reja no baje; rellenar la tinaja y terminar.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la palanca de dos marchas en el torno y que la tierra en el engranaje haga de freno de la reja."
+  },
+  {
+   "id": "torno_contrapeso",
+   "titulo": "Torno: ayudar al molino con la cesta",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Puzle nuevo · agua y tierra · piezas: molino, reja, cesta de contrapeso, rocas",
+   "objetivo": "Abrir una reja que el molino solo no puede subir, pero poder cerrarla después detrás de ti.",
+   "antes": "Qué enseñó la física: la reja se mueve según la diferencia de pesos; con el cazo lleno abre entera y al vaciarlo vuelve, veinte ciclos sin deriva (ensayo «transmisión»).",
+   "solucion": "Una roca en la cesta: el molino ya puede y, sin agua, la reja baja sola. Con dos rocas la reja sube sin molino y no vuelve a bajar.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: sumar la fuerza del molino al sistema de poleas de la cesta. Las dos piezas existen por separado."
+  }
+ ]
+}

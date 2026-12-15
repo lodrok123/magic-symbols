@@ -85,6 +85,10 @@ var carga_otra: float = 0.0
 var flag_estado: String = ""             ## R9: bandera donde se guarda ("" = no se guarda)
 var dosis: int = 0                       ## R9: hechizos de agua para llenar el cubo (0 = el agua no lo llena, como siempre)
 var hecho: bool = false                  ## R9: ya tiró alguna vez en esta partida (calzado)
+var ayuda_peso: float = 1.0              ## 15/12 (torno con contrapeso): lo que tira el molino enlazado (`molino=`, `ayuda=`) mientras gira, en las unidades de `pide`
+var ayudando: bool = false               ## el molino está girando ahora
+var _molino: Node3D = null
+var _soga_molino: MeshInstance3D = null
 var lastre: float = 0.0                  ## R9: peso del calce que lo mantiene abajo una vez hecho
 var agua_recibida: float = 0.0           ## R9: balance: fracciones de cubo vertidas…
 var agua_devuelta: float = 0.0           ## …devueltas por `vaciar`…
@@ -216,6 +220,31 @@ func enlazar(pz: Object) -> void:
 	_montado = true
 	_dibujar()
 
+
+## 15/12 (concepto `torno_contrapeso`): un molino tira de la misma cuerda que la carga. Mientras gira suma `ayuda_peso`; la reja se mueve por la suma.
+func enlazar_molino(molino: Node3D, peso: float) -> void:
+	_molino = molino
+	if peso > 0.0:
+		ayuda_peso = peso
+	if molino.has_signal("girando"):
+		molino.connect("girando", func(si: bool) -> void: ayudando = si)
+	ayudando = bool(molino.get("activo"))
+	# La soga del molino: del eje de la rueda a la polea de lo alto del poste. Tensa mientras ayuda, floja (más oscura) cuando no.
+	_soga_molino = MeshInstance3D.new()
+	_soga_molino.name = "SogaMolino"
+	var caja := BoxMesh.new()
+	var desde: Vector3 = molino.global_position + Vector3(0.0, 0.75, 0.0)
+	var hasta: Vector3 = to_global(_c_a)
+	var largo: float = desde.distance_to(hasta)
+	caja.size = Vector3(R_CUERDA * 2.4, R_CUERDA * 2.4, largo)
+	_soga_molino.mesh = caja
+	var m := StandardMaterial3D.new()
+	m.albedo_color = COLOR_CUERDA
+	_soga_molino.material_override = m
+	add_child(_soga_molino)
+	_soga_molino.top_level = true
+	if largo > 0.01:
+		_soga_molino.look_at_from_position((desde + hasta) * 0.5, hasta, Vector3.UP)
 
 # ---------------------------------------------------------------------------------------------------------------------------------------
 #  Acciones
@@ -428,7 +457,7 @@ func _poner_masas() -> void:
 			sistema.relacion = 1.0
 			sistema.masa_c = maxf(pide - MARGEN_PESO, 0.0) / RELACION_TORNO     # el torno de la reja va en el eje de la polea de aquí
 		_:
-			carga = peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0) + lastre      # R9: el calce de un mecanismo ya hecho
+			carga = peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0) + lastre + (ayuda_peso if ayudando else 0.0)      # R9: el calce de un mecanismo ya hecho
 			sistema.masa_a = MASA_PLATAFORMA + carga
 			sistema.relacion = RELACION_TORNO
 			sistema.masa_b = (MASA_PLATAFORMA + maxf(pide - (MARGEN_AGUA if tipo == "cubo" else MARGEN_PESO), 0.0)) / RELACION_TORNO

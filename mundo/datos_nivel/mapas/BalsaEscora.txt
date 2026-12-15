@@ -1,0 +1,22 @@
+#############
+#...........#
+#..Lu.S.....#
+#..-........#
+#..c........#
+#..c........#
+#..c...###..#
+#..c...#.#..#
+#..cccccc...#
+#...........#
+#...........#
+#############
+; giro 4 2 180
+; giro 3 2 90
+; giro 3 3 90
+; muros_ruina 7 6 9 7
+; pieza foso cuenca 3 4 celdas=3,4..3,8+4,8..8,8
+; pieza tinaja tinaja 4 2 canal=3,2+3,3
+; puzle vierte cuando=tinaja.agua_llega hace=tinaja.abrir_cauce(2.0,40)
+; pieza balsa balsa 3 8 ruta=4,8+5,8+6,8+7,8+8,8 calado=0.2 vel=1.5 roca=mediana
+; pieza placa pulsador 8 7 modo=presencia peso=2
+; pieza cofre cofre 10 5 abre_si=placa.activo da=oro:40

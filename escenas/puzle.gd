@@ -423,6 +423,8 @@ const SENALES: Dictionary = {
 	"cable": {"conduce": ["cambio", 1, true], "corta": ["cambio", 1, false], "pulso": ["pulso", 0, null]},
 	"brote": {"regado": ["regado", 0, null], "maduro": ["maduro", 0, null], "cosechado": ["cosechado", 1, null]},
 	"barril": {"explota": ["explota", 2, null]},
+	"puente_tablas": {"a_ras": ["cambia", 1, true], "cae": ["cambia", 1, false]},        # 15/12: puente de tablas que el agua levanta
+	"mazo_colgado": {"golpea": ["golpea", 1, null], "caido": ["caido_ahora", 0, null]},        # 15/12: mazo colgado (tanda fisica_totk)
 	"tinaja_fragil": {"derramada": ["derramada", 0, null]},
 	"barril_almacen": {"abierto": ["apertura_cambiada", 1, true], "cerrado": ["apertura_cambiada", 1, false]},
 	"caldera": {"abollada": ["danada", 0, null]},
@@ -475,7 +477,7 @@ const SENALES: Dictionary = {
 	"respiradero": {"exhala": ["exhala", 0, null], "apagado": ["apagado", 0, null], "prende": ["prende", 0, null], "se_apaga_llama": ["se_apaga_llama", 0, null]},
 	"mecanismo": {"golpea": ["golpea", 0, null], "atascada": ["atasco_cambio", 1, true], "libre": ["atasco_cambio", 1, false]},
 	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null], "primera_vez": ["primera_vez", 0, null]},        # R9: `primera_vez` sale una vez por partida (con flag=)
-	"balsa": {"atraca": ["atraca", 0, null], "flota": ["a_flote", 1, true], "se_hunde": ["a_flote", 1, false]},
+	"balsa": {"atraca": ["atraca", 0, null], "flota": ["a_flote", 1, true], "se_hunde": ["a_flote", 1, false], "cargada": ["carga_cambia", 1, true], "descargada": ["carga_cambia", 1, false], "suelta_roca": ["roca_descargada", 1, null]},
 	"secuencia": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
 	"mural": {"limpio": ["limpio", 0, null]},
 	"nido": {"suelta": ["suelta", 0, null]},
@@ -503,6 +505,8 @@ const CONDICIONES: Dictionary = {
 	"cable": {"conduce": ["conduce", true], "corta": ["conduce", false]},
 	"molino": {"girando": ["activo", true], "parado": ["activo", false]},
 	"barril": {"explotado": ["explotado", true], "encendido": ["encendido", true], "entero": ["explotado", false]},
+	"puente_tablas": {"a_ras": ["a_ras", true], "colgando": ["a_ras", false]},
+	"mazo_colgado": {"caido": ["caido", true], "colgado": ["caido", false]},
 	"tinaja_fragil": {"rota": ["rota", true], "entera": ["rota", false]},
 	"tinaja": {"mira_n": ["lado", "n"], "mira_e": ["lado", "e"], "mira_s": ["lado", "s"], "mira_o": ["lado", "o"]},      # 15/12: hacia dónde vierte (tinaja con `vuelca=si`)
 	"barril_almacen": {"abierto": ["abierto", true], "cerrado": ["abierto", false]},
@@ -541,7 +545,7 @@ const CONDICIONES: Dictionary = {
 	"mecanismo": {"atascada": ["atascada_ya", true], "libre": ["atascada_ya", false], "activa": ["activa", true], "apagada": ["activa", false], "golpeando": ["golpeando", true]},
 	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true], "hecho": ["hecho", true]},
 	"goblin": {"ardiendo": ["quemando", true], "apagado": ["quemando", false], "ciego": ["cegado", true], "derrotado": ["muerto", true]},      # 8/12: los resuelve `_cumple` aparte (ver `_estado_goblin`): `quemando` es un reloj, no un bool
-	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false]},
+	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false], "cargada": ["cargada", true], "vacia": ["cargada", false], "con_roca": ["lleva_roca", true], "sin_roca": ["lleva_roca", false]},
 	"secuencia": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
 	"mural": {"limpio": ["limpio_ya", true], "tapado": ["limpio_ya", false]},
 	"musgo": {"recogida": ["recogido_ya", true], "en_suelo": ["recogido_ya", false]},
@@ -563,6 +567,7 @@ const ACCIONES: Dictionary = {
 	"compuerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
 	"puerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
 	"barril": {"encender": 0, "apagar": 0},
+	"mazo_colgado": {"soltar": 0},
 	"tinaja_fragil": {"romper": 0},
 	"barril_almacen": {"abrir": 0, "cerrar": 0},
 	"caldera": {"abollar": 0, "poner_calor": 1},
@@ -615,11 +620,13 @@ const ACCIONES: Dictionary = {
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
-	"pulsador": {"modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
-	"compuerta": {"abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
+	"pulsador": {"salida": "id", "goblins": "b", "modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
+	"compuerta": {"minimo": "f", "memoria": "b", "demora": "f", "abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
 	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o", "partes": "b"},        # RF04: `partes=si`: el agua solo empuja en las palas
 	"barril": {"tam": "s:normal|pequeno"},
+	"puente_tablas": {"celdas": "celdas", "margen": "f"},        # 15/12: `celdas` desde la orilla del anclaje; se pisa con el agua a `margen` u del borde (0,15)
+	"mazo_colgado": {"arde": "b"},        # 15/12: `arde=no`: el fuego no suelta el amarre
 	"tinaja_fragil": {},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f", "niebla": "b"},      # 15/12: `niebla=si` = su vapor es una pantalla que corta la vista
@@ -673,8 +680,10 @@ const CLAVES: Dictionary = {
 	"nube_veneno": {"vida": "f", "radio": "f"},
 	"respiradero": {"cada": "f", "vida": "f", "radio": "f", "crece": "f", "dir": "s:n|e|s|o", "desfase": "f", "agua": "b", "quema": "f", "arde": "f"},
 	"mecanismo": {"tipo": "s:pinchos|pendulo|prensa|roca", "dir": "s:n|e|s|o", "cada": "f", "desfase": "f", "largo": "f", "dura": "f"},
-	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f"},
-	"colgante": {"tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f"},        # R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
+	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f", "carga": "b", "roca": "s:mediana|pequena"},        # 15/12: `carga=si`: la tierra la carga (cala más) y el agua la descarga
+	"viga_baja": {"limite": "f", "eje": "s:x|z"},        # 15/12: solo pasa la balsa que cala `limite` o más (0,26); `eje=z`: la viga va de norte a sur
+	"vado": {"limite": "f"},        # 15/12: solo pasa la balsa que cala `limite` o menos (0,24)
+	"colgante": {"tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f"},        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
@@ -3701,6 +3710,25 @@ func _crear(pz: Pieza) -> void:
 			ba.preparar(pz.celda, String(pz.p.get("tam", "normal")) == "pequeno")
 			cont.add_child(ba)
 			pz.nodo = ba
+		"puente_tablas":
+			var pt := PuenteTablas3D.new()
+			pt.name = pz.id
+			pt.preparar(pz.p.get("celdas", [pz.celda]), float(pz.p.get("margen", 0.0)))
+			cont.add_child(pt)
+			pz.nodo = pt
+		"viga_baja", "vado":
+			var ob := ObstaculoBalsa3D.new()
+			ob.name = pz.id
+			ob.preparar(pz.celda, "viga" if pz.tipo == "viga_baja" else "vado", float(pz.p.get("limite", 0.0)), String(pz.p.get("eje", "x")) == "x")
+			cont.add_child(ob)
+			pz.nodo = ob
+		"mazo_colgado":
+			var mz := MazoColgado3D.new()
+			mz.name = pz.id
+			mz.arde = bool(pz.p.get("arde", true))
+			mz.preparar(pz.celda)
+			cont.add_child(mz)
+			pz.nodo = mz
 		"tinaja_fragil":
 			var ti := preload("res://objetos/tinaja_fragil_3d.gd").new()
 			ti.name = pz.id
@@ -4556,6 +4584,9 @@ func _crear(pz: Pieza) -> void:
 			var ruta_b: Array = [pz.celda]
 			ruta_b.append_array(pz.p.get("ruta", []))
 			ba2.preparar(ruta_b, float(pz.p.get("calado", Balsa3D.CALADO_DEFECTO)), float(pz.p.get("vel", Balsa3D.VEL_DEFECTO)))
+			ba2.admite_carga = bool(pz.p.get("carga", false))
+			ba2.roca_tam = String(pz.p.get("roca", ""))        # 15/12 (escora): lleva una roca que la tierra hace rodar a la casilla vecina
+			ba2.mundo_ref = mundo as Node
 			cont.add_child(ba2)
 			pz.nodo = ba2
 		"nido":
@@ -4757,6 +4788,12 @@ func _enlazar(pz: Pieza) -> void:
 				(pz.nodo as Cuerda3D).sostiene = po.nodo
 		"colgante":
 			(pz.nodo as PesoColgante3D).enlazar(self)
+			if pz.p.has("molino"):
+				var pm: Pieza = _piezas.get(pz.p["molino"], null)
+				if pm == null or pm.tipo != "molino" or not is_instance_valid(pm.nodo):
+					_avisar_pieza(pz, "molino=%s: no es un molino que se haya montado" % pz.p["molino"])
+				else:
+					(pz.nodo as PesoColgante3D).enlazar_molino(pm.nodo as Node3D, float(pz.p.get("ayuda", 0.0)))
 		"tintero":
 			# 10/12: la vena que llena (clave `vena=`); arrancar() ya sabe si nace lleno (flag `abierto` puesta).
 			var tn: TinteroSavia3D = pz.nodo as TinteroSavia3D
@@ -5468,7 +5505,50 @@ func _helar(pz: Pieza, segundos: float) -> void:
 #  Conectar las reglas
 # ---------------------------------------------------------------------------------------------------------------------
 
+## 15/12 (pruebas de física): circuitos de placas. Un pulsador con `salida=<compuerta>` entra en el circuito de esa compuerta, que abre cuando hay
+## `minimo` entradas activas (por defecto, todas). `memoria=si` la deja abierta; `demora=<s>` retrasa el cierre. Sin `salida`, nada cambia.
+var _circuitos: Array = []
+
+
+func _montar_circuitos() -> void:
+	var grupos := {}
+	for pz: Pieza in _orden:
+		if not pz.nodo is Pulsador3D:
+			continue
+		if pz.p.get("goblins", false):
+			pz.nodo.acepta_goblins = true
+		if not pz.p.has("salida"):
+			continue
+		var destino := pieza(pz.p.salida)
+		if destino == null or not destino.nodo is Compuerta3D:
+			_avisar_pieza(pz, "salida necesita el id de una compuerta")
+			continue
+		if not grupos.has(destino):
+			grupos[destino] = {}
+		grupos[destino][pz.id] = pz.nodo
+	for destino: Pieza in grupos:
+		var botones: Dictionary = grupos[destino]
+		var minimo := float(destino.p.get("minimo", botones.size()))
+		if minimo < 1 or minimo > botones.size() or minimo != floorf(minimo):
+			_avisar_pieza(destino, "minimo debe ser un entero entre 1 y el número de pulsadores")
+			continue
+		var circuito := preload("res://objetos/mecanismos/logica_sala.gd").new(
+			botones.keys(), int(minimo), destino.p.get("memoria", false), destino.p.get("demora", 0.0))
+		var puerta := destino.nodo as Compuerta3D
+		for id in botones:
+			circuito.conectar(id, botones[id])
+		var aplicar := func(si: bool):
+			if si:
+				puerta.abrir()
+			else:
+				puerta.cerrar()
+		circuito.cambio.connect(aplicar)
+		aplicar.call(circuito.activo)
+		_circuitos.append(circuito)
+
+
 func _conectar() -> void:
+	_montar_circuitos()
 	for r in _reglas:
 		var rr: Dictionary = r
 		if String(rr["cuando_id"]) == ID_FLAG:
@@ -5728,6 +5808,8 @@ func _ejecutar(a: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	for circuito in _circuitos:
+		circuito.avanzar(delta)
 	_vigilar_reaparecer()
 	# Hielos puestos por una regla: caducan como los del hechizo (con el reloj de este nodo: va con la simulación y con las pruebas sin ventana).
 	for c in _hielos.keys():

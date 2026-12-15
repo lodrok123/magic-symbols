@@ -35,6 +35,8 @@ var celda: Vector2i = Vector2i.ZERO
 var estado: EstadoCuerda = EstadoCuerda.ENTERA
 var is_lit: bool = false                 ## arde (lo leen el barril, el contador y el viento)
 var rota_ya: bool = false                ## ya se rompió (la condición `cuerda.rota` de Puzle3D)
+@export var mojable := false
+var humedad_s := 0.0
 var sostiene: Node = null                ## lo que cae al romperse
 var _t: float = 0.0
 var _escarcha_s: float = 0.0             ## R2: s que le quedan rígida por el hielo; > 0 = no se rompe aunque arda
@@ -212,6 +214,15 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if mojable and estado != EstadoCuerda.ROTA:
+		if Materia.riega(m):
+			_apagar()
+			humedad_s = 5.0
+			set_process(true)
+			return
+		if humedad_s > 0.0 and (Materia.calienta(m) or Materia.conduce(m)):
+			humedad_s = 0.0
+			return
 	if Materia.calienta(m) or Materia.conduce(m):
 		arder()
 	elif (Materia.riega(m) or Materia.enfria(m)) and estado == EstadoCuerda.ARDIENDO:
@@ -224,6 +235,8 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if mojable and Materia.riega(m):
+		return estado != EstadoCuerda.ROTA
 	if Materia.calienta(m) or Materia.conduce(m):
 		return estado == EstadoCuerda.ENTERA
 	if (Materia.riega(m) or Materia.enfria(m)) and estado == EstadoCuerda.ARDIENDO:
@@ -246,7 +259,7 @@ func punto_activacion() -> Vector3:
 ## --- Lo que arde (el mismo trato que un seto) ---
 
 func can_burn() -> bool:
-	return estado == EstadoCuerda.ENTERA
+	return estado == EstadoCuerda.ENTERA and humedad_s <= 0.0
 
 
 func ignite(_desde: Vector3 = Vector3.INF) -> void:
@@ -256,7 +269,7 @@ func ignite(_desde: Vector3 = Vector3.INF) -> void:
 ## --- La cuerda ---
 
 func arder() -> void:
-	if estado != EstadoCuerda.ENTERA:
+	if not can_burn():
 		return
 	# R2: con escarcha `_t` arranca igual; `_process` no la rompe hasta que se acabe (no se pausa el reloj de ardiendo: la cuerda ya está al rojo bajo el hielo)
 	estado = EstadoCuerda.ARDIENDO
@@ -294,12 +307,13 @@ func _apagar() -> void:
 
 
 func _process(delta: float) -> void:
+	humedad_s = maxf(humedad_s - delta, 0.0)
 	if _escarcha_s > 0.0:
 		_escarcha_s = maxf(0.0, _escarcha_s - delta)
 		if _escarcha_s <= 0.0 and estado == EstadoCuerda.ENTERA:
 			_tenir(null)                                # se acabó la escarcha y no ardía: vuelve a ser la cuerda de siempre
 	if estado != EstadoCuerda.ARDIENDO:
-		if _escarcha_s <= 0.0:
+		if _escarcha_s <= 0.0 and humedad_s <= 0.0:
 			set_process(false)
 		return
 	_t += delta

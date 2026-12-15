@@ -1,0 +1,15 @@
+{
+ "_leeme": "Casos del laboratorio general de físicas (laboratorios/LabFisicas.tscn). Un caso nuevo es UNA línea aquí: con `mapa` basta el .txt de mundo/datos_nivel/mapas (se monta solo, con sus piezas y reglas); con `escena` se abre esa escena tal cual. `pista` sale arriba en los casos de `mapa`; `teclas` sale en el menú.",
+ "casos": [
+  {"id": "mazo", "grupo": "Puzles de la tanda fisica_totk", "titulo": "Mazo colgado", "escena": "res://laboratorios/MazoColgado.tscn", "teclas": "Tierra lo balancea · fuego lo suelta · R reinicia"},
+  {"id": "calado", "grupo": "Puzles de la tanda fisica_totk", "titulo": "Balsa bajo la viga", "escena": "res://laboratorios/BalsaViga.tscn", "teclas": "Agua a la tinaja · tierra carga la balsa · agua la descarga · R reinicia"},
+  {"id": "escora", "grupo": "Puzles de la tanda fisica_totk", "titulo": "La balsa escora", "escena": "res://laboratorios/BalsaEscora.tscn", "teclas": "Agua a la tinaja · tierra a la balsa atracada · R reinicia"},
+  {"id": "puente", "grupo": "Puzles de la tanda fisica_totk", "titulo": "Puente de tablas", "mapa": "PuenteTablas", "pista": "Las tablas cuelgan en el foso seco · agua a la tinaja: cuando el foso se llena, el puente queda a ras y se cruza", "teclas": "Agua a la tinaja · R reinicia"},
+  {"id": "torno", "grupo": "Puzles de la tanda fisica_totk", "titulo": "Torno con contrapeso", "escena": "res://laboratorios/TornoContrapeso.tscn", "teclas": "Agua al molino · rocas a la cesta · R reinicia"},
+  {"id": "embarcadero", "grupo": "Balsa, viento y placas", "titulo": "Embarcadero", "escena": "res://laboratorios/Embarcadero.tscn", "teclas": "Viento a la vela · fuego al cuenco · agua a la tinaja"},
+  {"id": "montana", "grupo": "Bancos de ensayo (segundo paquete)", "titulo": "La Montaña · materiales y contacto", "escena": "res://laboratorios/LaMontana.tscn", "teclas": "4, 4, 5 y Espacio · 1 material · 2 forma · 3 pendiente · 6 fuego · E impulso · R reinicia"},
+  {"id": "pasos", "grupo": "Bancos de ensayo (segundo paquete)", "titulo": "Pasos del río · plataforma y puentes", "escena": "res://laboratorios/PasosDelRio.tscn", "teclas": "WASD y Espacio · 1 y 2 puentes · 3 giro · 4 altura · 5 enemigo al inicio · R reinicia"},
+  {"id": "viento", "grupo": "Bancos de ensayo (segundo paquete)", "titulo": "Canal del Viento", "escena": "res://laboratorios/CanalDelViento.tscn", "teclas": "1 invierte · 2 intensidad · 3 pantalla · 4 gira vela · 5 recoge · 6 nube · 7 oculta vapor · 8 pausa · R"},
+  {"id": "deposito", "grupo": "Bancos de ensayo (segundo paquete)", "titulo": "Depósito de cuatro elementos", "escena": "res://laboratorios/DepositoCuatroElementos.tscn", "teclas": "1 válvula · 2 hiela · 3 desagüe · 4 funde y evapora · 5 mueve la nube · 6 condensa · F5 guarda · F9 recupera · R"}
+ ]
+}

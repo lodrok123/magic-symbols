@@ -125,3 +125,5 @@ output/
 docs/capturas/
 # Copias automaticas que hace el generador de mapas antes de regenerar un nivel.
 mundo/datos_nivel/mapas/*_copia_20*.txt
+# Informes de la batería de física (herramientas/fisica_pc2/ejecutar.ps1)
+/Resultados/

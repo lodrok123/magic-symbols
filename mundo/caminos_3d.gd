@@ -25,6 +25,9 @@ extends RefCounted
 const AVISOS: PackedStringArray = ["bloqueo", "altura", "agua", "hielo", "letra"]
 ## Diferencia máxima de nivel entre dos casillas vecinas por la que se puede pasar (como el jugador: sube/baja un escalón, no dos).
 const SALTO_MAX: int = 1
+## Una ruta guardada debe revisarse antes del siguiente paso si ha cambiado
+## una superficie de cruce, incluso cuando la ruta anterior estaba vacía.
+static var revision_pasos: int = 0
 const COSTE_DIAGONAL: float = 1.4142135
 ## Tope del contador de versión de las marcas del A* propio (Int32); al llegar se vuelven a poner a cero.
 const VERSION_MAX: int = 2000000000
@@ -493,4 +496,5 @@ func _desconectar() -> void:
 
 func _al_cambiar(c: Vector2i, que: String) -> void:
 	if AVISOS.has(que):
-		avisar_cambio(c)
+		if avisar_cambio(c) and que in ["letra","hielo","agua"]:
+			revision_pasos += 1

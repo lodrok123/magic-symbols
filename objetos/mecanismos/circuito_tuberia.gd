@@ -13,6 +13,8 @@ var volumen_inicial: float = 0.65
 var deposito: float = 0.65
 var capacidad_receptor: float = PI * 0.415 * 0.415 * 0.58
 var receptor: float = 0.0
+## El hielo ya está incluido en receptor. Solo la parte líquida puede salir.
+var hielo: float = 0.0
 var drenado: float = 0.0
 var valvula: bool = false
 var desague: bool = false
@@ -85,10 +87,14 @@ func _paso(dt: float) -> float:
 	receptor -= rebose
 	drenado += rebose
 	if desague:
-		var fuga: float = minf(receptor, caudal_desague * dt)
+		var fuga: float = minf(liquido(), caudal_desague * dt)
 		receptor -= fuga
 		drenado += fuga
 	return salida
+
+
+func liquido() -> float:
+	return maxf(0.0, receptor - hielo)
 
 
 func en_tuberia() -> float:
@@ -104,6 +110,7 @@ func volumen_total() -> float:
 
 func reiniciar() -> void:
 	deposito = volumen_inicial
+	hielo = 0.0
 	receptor = 0.0
 	drenado = 0.0
 	caudal = 0.0

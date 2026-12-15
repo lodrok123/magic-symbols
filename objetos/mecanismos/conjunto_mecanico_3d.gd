@@ -332,7 +332,7 @@ func _dibujar_agua() -> void:
 	_chorro.visible = circuito.caudal_salida > 0.00001
 	if _chorro.visible:
 		Geo.colocar_tubo(_chorro, circuito.puntos[-1], Vector3(X_A, _a.position.y + 0.065 + h, 0.3))
-	_fuga.visible = circuito.desague and circuito.receptor > 0.00001
+	_fuga.visible = circuito.desague and circuito.liquido() > 0.00001
 	if _fuga.visible:
 		Geo.colocar_tubo(_fuga, Vector3(X_A + 0.28, _a.position.y + 0.06, 0.3), Vector3(X_A + 0.28, 0.03, 0.3))
 	_rebose.visible = circuito.receptor >= circuito.capacidad_receptor - 0.00001 and circuito.caudal_salida > 0.00001
@@ -443,7 +443,7 @@ func _dibujar_agua_modelos() -> void:
 		Geo.colocar_tubo(_chorro, circuito.puntos[-1], _a.position + dentro)
 	var tapadera: Node3D = _a.get_node("TaponDesague")
 	tapadera.position.y = _toma_desague.y + (0.25 if circuito.desague else 0.0)
-	_fuga.visible = circuito.desague and circuito.receptor > 0.00001
+	_fuga.visible = circuito.desague and circuito.liquido() > 0.00001
 	if _fuga.visible:
 		var desde: Vector3 = _a.position + _toma_desague
 		Geo.colocar_tubo(_fuga, desde, Vector3(desde.x, 0.03, desde.z))

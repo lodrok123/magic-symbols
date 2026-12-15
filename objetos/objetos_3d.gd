@@ -189,11 +189,7 @@ const PAPELES_POR_TIPO: Dictionary = {
 ## H6 (tercera parte): de QUÉ está hecha cada pieza (`Materia.MATERIALES`), para que la tabla de MEJORAS_POTENCIA §5 (`Materia.reaccion`) pueda decidir por material. Está DISPONIBLE
 ## (`material()`, `reaccion_material`) pero la lógica de arriba sigue siendo la de los papeles: solo la prueba (`prueba_materia_reactivos_2`) las compara. Los tipos de otros archivos
 ## (barril, cuerda, nexo, pulsador) figuran aquí para esa comparación; las hierbas, el cristal y el resto no existen aún como tipo.
-const MATERIAL_POR_TIPO: Dictionary = {
-	"seto": "vegetal", "tronco": "madera", "puerta_goblin": "madera", "torre_goblin": "madera", "puente": "madera", "telarana": "tela",
-	"cuerda": "tela", "barril": "madera", "placa": "piedra", "pulsador": "piedra", "nexo_rayo": "metal",
-	"cuenco": "piedra", "totem": "piedra", "arbol": "vegetal", "emisor_rayo": "metal",       # R2: sin material no hay respaldo (naturaleza enreda tótem y árbol; el magma calienta el metal)
-}
+const MATERIAL_POR_TIPO: Dictionary = Materia.Catalogo.POR_TIPO
 
 ## --- R2 (6/11/2026, docs/REACCIONES_ENTORNO_2026-11-06.md): relojes y dosis de los papeles `conduce`, `congelable` y del respaldo por material ---
 const T_CONDUCE: float = 30.0              ## s que un objeto `conduce` mojado lleva la corriente (los mismos que el nexo: NexoRayo3D.T_MOJADO)
@@ -1191,14 +1187,14 @@ func _actualizar_conductor() -> void:
 	if debe == _conduciendo:
 		return
 	_conduciendo = debe
-	NexoRayo3D.poner_conductor(celda, debe)
+	NexoRayo3D.poner_conductor(celda, debe, self)
 	conduce_cambio.emit(debe)
 
 
 func _exit_tree() -> void:
 	if _conduciendo:
 		_conduciendo = false
-		NexoRayo3D.poner_conductor(celda, false)       # una pieza que sale del árbol no deja la corriente pasando por su casilla
+		NexoRayo3D.poner_conductor(celda, false, self)
 
 
 ## ¿Está empapado (leña mojable regada hace menos de T_MOJADO s)? Mojado no prende, ni por hechizo ni por contagio.
