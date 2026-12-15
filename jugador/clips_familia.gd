@@ -184,6 +184,23 @@ const FUENTE_SANTA_CRUZ: Dictionary = {
 const FUENTE_SANTA_VELA: Dictionary = {
 	"ruta": RUTA_CLIPS_SANTA, "referencia": "Walking", "clips": {"Walking": "Unsteady_Walk", "run": "Running"}}
 
+## CLIPS DE MARCHA (15/12/2026, Pablo: «revisados los clips, aprobados»): frenadas, medias vueltas, arranques, paso lateral y retroceso de Mixamo, juntados en
+## arte/animaciones/marcha_mixamo_clips.glb con herramientas/mixamo_clips_a_glb.gd. Traen el avance en la cadera: `ClipsMarcha` (jugador/clips_marcha.gd) saca
+## la copia «en el sitio» que usa `Pj3D.jugar_marcha`. Los nombres de destino no contienen ninguna clave de Pj3D.SINONIMOS. Si el GLB no está (los FBX de Mixamo
+## no se redistribuyen: cada máquina los baja), la fuente no aporta nada y la jugadora se mueve como antes.
+##   mx_frena_c / mx_frena_p      frenada corriendo / andando          mx_vuelta_c / mx_vuelta_p   media vuelta corriendo / andando
+##   mx_arranca_c / mx_arranca_p  arranque a correr / a andar          mx_lado_i / mx_lado_d / mx_atras   paso lateral izquierda / derecha y retroceso (bucles)
+## El resto de los 16 aprobados van como alternativas (mx_alt_*), sin usar todavía.
+const RUTA_CLIPS_MARCHA: String = "res://arte/animaciones/marcha_mixamo_clips.glb"
+const FUENTE_CLIPS_MARCHA: Dictionary = {
+	"ruta": RUTA_CLIPS_MARCHA, "referencia": "Idle", "clips": {
+		"mx_frena_c": "Run_To_Stop_3", "mx_frena_p": "Female_Stop_Walking", "mx_vuelta_c": "Running_Turn_180", "mx_vuelta_p": "Walking_Turn_180",
+		"mx_arranca_c": "Idle_To_Running", "mx_arranca_p": "Start_Walking_3", "mx_lado_i": "Standing_Walk_Left", "mx_lado_d": "Standing_Walk_Right",
+		"mx_atras": "Walking_Backwards",
+		"mx_alt_frena_c2": "Run_To_Stop_2", "mx_alt_frena_c3": "Standing_Run_Forward_Stop", "mx_alt_frena_p2": "Stop_Walking", "mx_alt_curva": "Sprint_Turn",
+		"mx_alt_vuelta_quieta": "Quick_180_Turn", "mx_alt_lado_i": "Left_Strafe_Walk", "mx_alt_lado_d": "Right_Strafe_Walk",
+	}}
+
 const FUENTES: Dictionary = {
 	"elfo_base": [
 		{"ruta": "res://arte/modelos/chibi_elf.glb", "referencia": "Idle", "clips": {}},
@@ -203,6 +220,7 @@ const FUENTES: Dictionary = {
 	"jugadora_intermedia": [
 		{"ruta": "res://arte/modelos/chibi_elf.glb", "referencia": "Idle", "clips": {}},
 		FUENTE_CLIPS_JUGADORA, FUENTE_UNA_MANO, FUENTE_CLIPS_CARGA, FUENTE_CLIPS_MIXAMO, FUENTE_CLIPS_UAL, FUENTE_CLIPS_UAL2, FUENTE_EMPUJE_BLENDER,
+		FUENTE_CLIPS_MARCHA,         # 15/12: frenadas, medias vueltas, arranques y paso lateral (ver arriba)
 	],
 	# Chamán goblin (28/10): el esqueleto de Marimanta (66 huesos con las MISMAS bases de hueso: tools/autorig_chaman.py) y sus 7 clips (idle, andar de anciana, hablar, tramar, correr); las reacciones
 	# (hit, death, ahogarse), del goblin guerrero como las del asesino. `trazar` y `clavar` los genera AnimacionesChaman. Con `{}` se traen todos los de Marimanta con su nombre.

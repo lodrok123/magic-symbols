@@ -179,7 +179,7 @@ func pedir(p_estado: String, clip: String, o: Dictionary = {}) -> bool:
 		rechazado.emit(estado, p_estado, motivo)
 		return false
 	var largo: float = _ap.get_animation(clip).length
-	if p_estado != "andar":
+	if not p_estado.begins_with("andar"):                      # 15/12: «andar_lado_izq», «andar_atras»… (paso lateral al apuntar) también la conservan
 		poner_mascara_libro(0)
 	var desde: float = clampf(float(o.get("desde", 0.0)), 0.0, maxf(largo - 0.001, 0.0))
 	var hasta: float = float(o.get("hasta", 0.0))

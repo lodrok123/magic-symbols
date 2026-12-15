@@ -122,10 +122,47 @@ const HIELO_FRENO: float = 0.9               ## u/s² sin teclas: cuesta frenar 
 const HIELO_GIRO: float = 0.35               ## el giro de la mirada va a esta fracción de lo normal
 
 ## --- 4/11 (Pablo, Bosque 02) Movimiento: aceleración andar↔correr y giro del cuerpo ---
-const T_ANDAR_A_CORRER: float = 0.3          ## s en pasar de la velocidad de andar a la de correr (rampa lineal) al pulsar correr
-const T_CORRER_A_ANDAR: float = 0.15         ## s en volver de correr a andar al soltar la tecla de correr
-const FRACCION_CORRE_ENTRA: float = 0.6      ## el clip y los pasos pasan a «correr» cuando la velocidad real pasa de andar + 0,6 · (correr − andar)…
-const FRACCION_CORRE_SALE: float = 0.4       ## …y vuelven a «andar» por debajo de andar + 0,4 · (correr − andar) (la histéresis evita que parpadee)
+## 15/12/2026: con la jugadora andando a 1,12 u/s (antes 1,6) el salto a correr (3,0) es mayor. La rampa pasa de 0,3 a 0,4 s y la vuelta de 0,15 a 0,2 s
+## para acelerar lo mismo que antes (4,7 u/s²), y el clip cambia antes (0,4 / 0,25 en vez de 0,6 / 0,4): con la cadencia por velocidad (abajo) el andar
+## se acelera hasta ×1,5 y el correr entra a ×0,6, así que el cambio es un trote y no un tirón.
+const T_ANDAR_A_CORRER: float = 0.4          ## s en pasar de la velocidad de andar a la de correr (rampa lineal) al pulsar correr
+const T_CORRER_A_ANDAR: float = 0.2          ## s en volver de correr a andar al soltar la tecla de correr
+const FRACCION_CORRE_ENTRA: float = 0.4      ## el clip y los pasos pasan a «correr» cuando la velocidad real pasa de andar + 0,4 · (correr − andar)…
+const FRACCION_CORRE_SALE: float = 0.25      ## …y vuelven a «andar» por debajo de andar + 0,25 · (correr − andar) (la histéresis evita que parpadee)
+## 15/12/2026 · CADENCIA POR VELOCIDAD (arranques, frenadas y giros): el clip de andar o correr va a la velocidad a la que se mueve el cuerpo de verdad
+## (`vel_suelo`) y no siempre a la nominal. Al arrancar, al dar media vuelta (el cuerpo frena y vuelve a acelerar), con la guardia alta o en la rampa
+## andar ↔ correr las piernas ya no van a tope con el cuerpo casi parado, ni despacio con el cuerpo lanzado. Entre CADENCIA_MIN y CADENCIA_MAX veces la
+## velocidad nominal del clip. `false` = como antes (siempre ×1).
+static var CADENCIA_POR_VELOCIDAD: bool = true
+static var CADENCIA_MIN: float = 0.6
+static var CADENCIA_MAX: float = 1.5
+## 15/12/2026 · CLIPS DE MARCHA (Pablo: «revisados los clips, aprobados»): al soltar las teclas con el cuerpo en marcha suena la FRENADA; al invertir el rumbo
+## (más de MARCHA_VUELTA_GRADOS) la MEDIA VUELTA, que lleva ella el giro del cuerpo; al echar a andar desde parada, el ARRANQUE. El cuerpo lo sigue moviendo
+## el juego igual que antes (los clips van «en el sitio», Pj3D.MARCHA). Cada interruptor en `false` = como antes. Solo la jugadora del juego.
+static var MARCHA_FRENADAS: bool = true
+static var MARCHA_VUELTAS: bool = true
+static var MARCHA_ARRANQUES: bool = true
+## 15/12 (Pablo, vídeo: «sería mejor un cambio de dirección más natural»): la media vuelta con clip era un pivote en seco sobre el sitio. Con esto encendido,
+## al invertir el rumbo NO suena el clip: sigue andando o corriendo y da la vuelta en una CURVA corta: el cuerpo gira a CURVA_GIRO_* °/s (más despacio que
+## el giro normal), avanza hacia donde mira el cuerpo (no hacia las teclas) a CURVA_VEL de su velocidad, y la cabeza va por delante (Pj3D.girar_hacia).
+## Apagado, vuelve la media vuelta con clip.
+static var MARCHA_VUELTA_CURVA: bool = true
+const CURVA_GIRO_ANDAR: float = 380.0        ## °/s: 180° ≈ 0,5 s
+const CURVA_GIRO_CORRER: float = 460.0       ## °/s: 180° ≈ 0,4 s
+const CURVA_VEL: float = 0.6                 ## parte de la velocidad que lleva en lo más cerrado de la curva
+const CURVA_FIN_GRADOS: float = 25.0         ## ° que faltan al acabar la curva (el resto, el giro normal)
+var _curva: bool = false
+const MARCHA_VUELTA_GRADOS: float = 135.0
+var _marcha_tipo: String = ""               ## el clip de marcha que manda ahora ("" = ninguno)
+var _marcha_t: float = 0.0
+var _marcha_dur: float = 0.0
+var _marcha_yaw0: float = 0.0                ## rumbo del cuerpo al empezar la media vuelta
+var _marcha_n: int = -1                      ## la llamada de `_animar` en que el clip de marcha siguió vivo (si no es la última, ya no manda)
+var _n_animar: int = 0
+var _mov_antes: Vector3 = Vector3.ZERO
+var _dir_marcha: Vector3 = Vector3.ZERO      ## el último rumbo de las teclas (la media vuelta compara el nuevo con este, no con el cuerpo)
+var _rumbo_antes: float = 0.0                ## rumbo del cuerpo antes del giro de este fotograma
+var _v_reciente: float = 0.0                 ## velocidad de marcha reciente (cae a 4 u/s²): la frenada y la vuelta miran esta, no la del fotograma
 const VEL_GIRO_ANDAR: float = 600.0          ## °/s como máximo que gira el cuerpo andando (180° ≈ 0,3 s con la cola del suavizado)
 const VEL_GIRO_CORRER: float = 720.0         ## °/s corriendo
 
@@ -1284,7 +1321,7 @@ func _process(delta: float) -> void:
 		vel *= carga.mult_vel()           # cargando: ×0,7 (CargarObjeto3D.COGIBLES)
 	if guardia != null:
 		vel *= guardia.mult_vel()         # 5/12: con la guardia levantada anda a Guardia.VEL_MULT (×0,45)
-	var objetivo: Vector3 = mov * vel
+	var objetivo: Vector3 = _curva_dir(mov) * vel
 	var en_hielo: bool = not nadando and _t_roll <= 0.0 and Terreno3D.sobre_hielo(position)
 	corriendo = correr and mov != Vector3.ZERO
 	if en_hielo:
@@ -1326,13 +1363,19 @@ func _process(delta: float) -> void:
 	if mov != Vector3.ZERO:
 		if not apuntando_rapido:                       # A1: apuntando, la mirada la manda el Lanzador (hacia el ratón), no el rumbo
 			_mirada = mov                                  # la dirección lógica (voltereta, golpe, lanzar) es la del rumbo, al instante; lo que gira suave es el modelo
-			pj.girar_hacia(mov, delta * (HIELO_GIRO if en_hielo else 1.0), VEL_GIRO_CORRER if corre_real else VEL_GIRO_ANDAR)
+			_rumbo_antes = pj.rumbo()
+			# 15/12: en la media vuelta el giro lo lleva el clip, también en el fotograma en que va a empezar (si no, el cuerpo daría un paso de giro por el
+			# lado corto y el clip lo desharía por el suyo: un vaivén).
+			if _curva:
+				pj.girar_hacia(mov, delta, CURVA_GIRO_CORRER if corre_real else CURVA_GIRO_ANDAR)
+			elif not ((_marcha_tipo.begins_with("vuelta") and _marcha_n == _n_animar) or _marcha_va_a_girar(mov)):
+				pj.girar_hacia(mov, delta * (HIELO_GIRO if en_hielo else 1.0), VEL_GIRO_CORRER if corre_real else VEL_GIRO_ANDAR)
 		if mundo.has_method("marcar_pisado") and not nadando:
 			mundo.call("marcar_pisado", Terreno3D.celda_de(position), Caminar3D.PISADO_CORRER if (corriendo and Sensacion3D.ACTIVA) else Caminar3D.PISADO_ANDAR)    # gamefeel W2: más marcado al correr
 
 	_vertical(delta, salto)
 	_actualizar_apoyos(recorrido_pie, corre_real)
-	_animar(mov, corre_real, avance_pie)
+	_animar(mov, corre_real, avance_pie, delta)
 	# Anclar la entrada antes del siguiente avance. Si el primer tick cruza
 	# una marca al pasar de andar a correr, también le corresponde una pisada.
 	if pasos_por_fase and pj._arbol != null and apoyos.serie != pj._arbol.reproduccion and apoyos.preparar(pj):
@@ -2144,7 +2187,8 @@ func _cambiar_nado(n: bool) -> void:
 var animacion_externa: bool = false
 
 
-func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> void:
+func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, delta: float = 0.0) -> void:
+	_n_animar += 1
 	if animacion_externa:
 		return
 	if _t_roll > 0.0 or _t_beber > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0:
@@ -2158,7 +2202,7 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> 
 		# Andando el clip sigue el ritmo del mundo (a `TIEMPO_PAGINA` los pies no patinan); quieta la pose va a velocidad normal, como en `apuntar_lanzar`.
 		pj.set_velocidad_animacion(1.0 if mov != Vector3.ZERO else 1.0 / maxf(Engine.time_scale, 0.1))
 		if mov != Vector3.ZERO:
-			pj.apuntar_andando(avance_pie)
+			pj.apuntar_andando(avance_pie, vel_suelo.length())
 		elif _conjuro_ual:
 			pj.apuntar_conjuro()                       # 25/11: quieta, el conjuro (entrar → mantener); no lo reinicia si ya suena
 		else:
@@ -2175,6 +2219,9 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> 
 	pj.set_velocidad_animacion(1.0)
 	if not en_suelo:
 		return                                         # en el aire se queda con la pose que tenía
+	if _marcha_paso(mov, delta):
+		_marcha_n = _n_animar
+		return                                         # 15/12: manda un clip de frenada, media vuelta o arranque
 	if mov == Vector3.ZERO:
 		pj.jugar("idle")
 	elif empujando and pj.duracion("empujar") > 0.0:
@@ -2182,6 +2229,115 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> 
 		pj.set_velocidad_animacion(_vel_clip_empuje)    # 28/10: lento mientras carga, proporcional a lo que avanza el bloque después (sin patinar)
 	else:
 		pj.jugar("run" if correr else "walk")
+		pj.set_velocidad_animacion(cadencia_marcha(vel_suelo.length(), _vel_correr if correr else _vel_andar))
+
+
+## 15/12/2026: los clips de marcha (ver MARCHA_FRENADAS). Devuelve true si este fotograma manda uno de ellos (y entonces no se pide idle / andar / correr).
+func _marcha_paso(mov: Vector3, delta: float) -> bool:
+	var hay: bool = mov != Vector3.ZERO
+	var habia: bool = _mov_antes != Vector3.ZERO
+	_mov_antes = mov
+	var gira: bool = hay and not MARCHA_VUELTA_CURVA and _marcha_va_a_girar(mov)
+	if hay:
+		_dir_marcha = mov
+	var v: float = vel_suelo.length()
+	_v_reciente = maxf(v, _v_reciente - 4.0 * delta)
+	if pj == null or pj.id != "jugadora_intermedia" or not Pj3D.clips_marcha or empujando or Terreno3D.sobre_hielo(position):
+		_marcha_tipo = ""
+		return false
+	var medio: float = (_vel_andar + _vel_correr) * 0.5
+	if _marcha_tipo != "":
+		if _marcha_n != _n_animar - 1:
+			_marcha_tipo = ""                          # otro clip (voltereta, lanzar…) lo interrumpió
+		else:
+			_marcha_t += delta
+			var fin: bool = _marcha_t >= _marcha_dur
+			if _marcha_tipo.begins_with("frenar"):
+				if not hay and not fin:
+					return true
+			elif _marcha_tipo.begins_with("arrancar"):
+				if hay and not fin:
+					return true
+			elif hay:
+				if not fin:
+					_marcha_rumbo(mov)
+					return true
+				pj.poner_rumbo(atan2(mov.x, mov.z))
+			_marcha_tipo = ""
+	var tipo: String = ""
+	if gira:
+		tipo = "vuelta_correr" if _v_reciente > medio else "vuelta_andar"
+	elif not hay and habia and MARCHA_FRENADAS and _v_reciente > 0.5 * _vel_andar:
+		tipo = "frenar_correr" if _v_reciente > medio else "frenar_andar"
+	elif hay and not habia and MARCHA_ARRANQUES and _v_reciente < 0.5 * _vel_andar:
+		tipo = "arrancar_correr" if corriendo else "arrancar_andar"
+	if tipo == "":
+		return false
+	var dur: float = pj.jugar_marcha(tipo)
+	if dur <= 0.0:
+		return false
+	_marcha_tipo = tipo
+	_marcha_t = 0.0
+	_marcha_dur = dur
+	if tipo.begins_with("vuelta"):
+		_marcha_yaw0 = _rumbo_antes
+		_v_reciente = 0.0                              # la vuelta ya está en marcha: no encadena otra hasta volver a coger velocidad
+		_marcha_rumbo(mov)
+	return true
+
+
+## ¿Con este rumbo empieza una media vuelta? (lo preguntan el giro del cuerpo, antes de girar, y `_marcha_paso`). `_rumbo_antes` es el rumbo sin el giro de
+## este fotograma.
+func _marcha_va_a_girar(mov: Vector3) -> bool:
+	if not MARCHA_VUELTAS or not Pj3D.clips_marcha or pj == null or pj.id != "jugadora_intermedia" or _marcha_tipo.begins_with("vuelta"):
+		return false
+	if _t_roll > 0.0 or not en_suelo or nadando or apuntando_rapido or empujando or animacion_externa:
+		return false
+	# Las teclas invierten el rumbo que llevaban, y el cuerpo iba ya encarado a ese rumbo (si aún estaba girando hacia él, sigue con el giro normal).
+	if _dir_marcha == Vector3.ZERO or _v_reciente <= 0.5 * _vel_andar or not pj.tiene_marcha("vuelta_andar"):
+		return false
+	var llevaba: float = atan2(_dir_marcha.x, _dir_marcha.z)
+	return absf(angle_difference(llevaba, atan2(mov.x, mov.z))) > deg_to_rad(MARCHA_VUELTA_GRADOS) and absf(angle_difference(_rumbo_antes, llevaba)) < deg_to_rad(45.0)
+
+
+## La vuelta en curva (MARCHA_VUELTA_CURVA): hacia dónde avanza este fotograma. Fuera de la curva, `mov` tal cual; dentro, hacia donde mira el cuerpo y
+## más despacio cuanto más le falta por girar.
+func _curva_dir(mov: Vector3) -> Vector3:
+	if not MARCHA_VUELTA_CURVA or mov == Vector3.ZERO or pj == null or _t_roll > 0.0 or not en_suelo or nadando or apuntando_rapido or empujando \
+			or Terreno3D.sobre_hielo(position):
+		_curva = false
+		return mov
+	if not _curva:
+		_rumbo_antes = pj.rumbo()
+		_curva = _marcha_va_a_girar(mov)
+		if not _curva:
+			return mov
+	var r: float = pj.rumbo()
+	var falta: float = absf(angle_difference(r, atan2(mov.x, mov.z)))
+	if falta < deg_to_rad(CURVA_FIN_GRADOS):
+		_curva = false
+		return mov
+	return Vector3(sin(r), 0.0, cos(r)) * lerpf(1.0, CURVA_VEL, clampf(falta / (PI * 0.5), 0.0, 1.0))
+
+
+## El rumbo del cuerpo durante la media vuelta: el de partida más lo que lleva girado el clip, a escala para acabar mirando hacia `mov` (gira siempre hacia el
+## lado del clip, que no está espejado).
+func _marcha_rumbo(mov: Vector3) -> void:
+	var total: float = pj.giro_marcha(_marcha_tipo, 1.0)
+	if absf(total) < 0.01:
+		return
+	var falta: float = angle_difference(_marcha_yaw0, atan2(mov.x, mov.z))
+	if signf(falta) != signf(total) and absf(falta) > 0.01:
+		falta -= TAU * signf(falta)
+	pj.poner_rumbo(_marcha_yaw0 + pj.giro_marcha(_marcha_tipo, _marcha_t / maxf(_marcha_dur, 0.001)) * (falta / total))
+
+
+## 15/12/2026: a cuántas veces su velocidad va el clip de andar o correr cuando el cuerpo se mueve a `v` u/s y el clip está hecho para `nominal` u/s.
+## Estática para medirla sin escena.
+static func cadencia_marcha(v: float, nominal: float) -> float:
+	if not CADENCIA_POR_VELOCIDAD or nominal <= 0.0:
+		return 1.0
+	return clampf(v / nominal, CADENCIA_MIN, CADENCIA_MAX)
 
 
 func _sincronizar() -> void:

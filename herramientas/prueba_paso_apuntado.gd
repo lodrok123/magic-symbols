@@ -22,6 +22,7 @@ func _initialize() -> void:
 
 func _iniciar() -> void:
 	root.add_child(pj)
+	Pj3D.paso_lateral_clip = false      # 15/12: esta prueba mide la corrección de piernas (C, PasoApuntado); el paso lateral con clip se mide en medir_marcha_clips.gd
 	if not pj.cargar("jugadora_intermedia") or not pj.activar_casteo_libro():
 		quit(1)
 		return

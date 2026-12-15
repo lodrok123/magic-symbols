@@ -6,7 +6,7 @@ extends SceneTree
 ## a la velocidad de andar (1,6 u/s): si el pie apoyado no va con el damero, resbala. Deja PNG en output/revision_anim/frames; los GIF los
 ## monta herramientas/montar_revision_animacion.py. No termina con FALLOS: no es una prueba.
 const BASE: String = "res://output/revision_anim/frames/"
-const VARIANTES: Array = [["anterior", 0, false], ["mascara", 2, false], ["completo", 2, true]]
+const VARIANTES: Array = [["anterior", 0, false], ["mascara", 2, false], ["completo", 2, true], ["clip", 2, true, true]]      ## 15/12: «clip» = paso lateral y retroceso con los clips de marcha
 const RUMBOS: Array = [0, 90, 180, 270]
 const FOTOGRAMAS: int = 31
 const VEL: float = 1.6 * Pj3D.RITMO_ANDAR_INT      ## la velocidad de andar de la jugadora (Jugador3D.montar)
@@ -55,17 +55,22 @@ func _iniciar() -> void:
 	for v in VARIANTES:
 		pj.mascara_apuntar = int(v[1])
 		pj.paso_direccional = bool(v[2])
+		var con_clip: bool = v.size() > 3 and bool(v[3])
+		Pj3D.paso_lateral_clip = con_clip
 		pj.apuntar("x_mano", "fire")
 		pj.apuntar_andando(Vector3.BACK)
 		for i in 40:
 			await process_frame
 		for grados in RUMBOS:
 			var dir: Vector3 = Vector3.BACK.rotated(Vector3.UP, deg_to_rad(float(grados)))
-			pj.apuntar_andando(dir)
+			pj.apuntar_andando(dir, VEL)
 			for i in 20:
 				_correr(dir)
+				if con_clip:
+					pj.apuntar_andando(dir, VEL)
 				await process_frame
-			pj._arbol.pedir("andar", pj.clip_de("walk"), {"reiniciar": true, "vel": pj._arbol.vel_estado})
+			if not con_clip:
+				pj._arbol.pedir("andar", pj.clip_de("walk"), {"reiniciar": true, "vel": pj._arbol.vel_estado})
 			for i in 6:
 				_correr(dir)
 				await process_frame

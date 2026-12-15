@@ -302,7 +302,7 @@ func _una_cadena(ch: Dictionary, st_falda: SurfaceTool, st_pared: SurfaceTool, s
 	var np: int = pp.size()
 	if np < 2:
 		return
-	var perfil: Array = _perfil(h)
+	var perfil: Array = _perfil(h, y_bajo)           # 15/12: tras la fusión d05844854 esta llamada quedó con la firma antigua (un argumento) y el archivo no compilaba
 	var limite: float = ContornoAltura.RADIO_ESQUINA * LIMITE_RINCON
 	var puntos: Array = []
 	var salidas: Array = []

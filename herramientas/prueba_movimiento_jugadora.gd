@@ -23,8 +23,10 @@ func _escenario() -> void:
 		return
 	jugador.set_process(false)
 	await _rampa()
+	Jugador3D.MARCHA_VUELTAS = false      # 15/12: 2 y 3 miden el giro suave del cuerpo (`girar_hacia`); con clips de marcha la media vuelta la lleva el clip (medir_marcha_clips.gd)
 	await _giros()
 	await _cabeza()
+	Jugador3D.MARCHA_VUELTAS = true
 	await _rocas()
 	await _apuntar()
 	_teclas(false, false, false, false, false)
@@ -128,7 +130,7 @@ func _rampa() -> void:
 			break
 	_ok("1 correr: la 1.ª velocidad tras pulsar no salta a tope (%.2f u/s; antes ~2,0 con la aceleración del suelo)" % float(vel[0]), float(vel[0]) < va + 0.3, "andar %.2f" % va)
 	_ok("1 correr: la rampa sube sin saltos (máx +%.2f u/s por fotograma) y sin bajar" % salto_max, salto_max < (vc - va) * DT / Jugador3D.T_ANDAR_A_CORRER * 1.3 and monotona)   # 15/12: el tope sale de la rampa (antes 0,2 fijo, que era esto mismo con andar a 1,6)
-	_ok("1 correr: llega al 95 %% de la velocidad de correr en %d fotogramas (%.2f s; meta %.2f s)" % [f95, float(f95) * DT, Jugador3D.T_ANDAR_A_CORRER], f95 >= 8 and f95 <= 12)
+	_ok("1 correr: llega al 95 %% de la velocidad de correr en %d fotogramas (%.2f s; meta %.2f s)" % [f95, float(f95) * DT, Jugador3D.T_ANDAR_A_CORRER], absf(float(f95) * DT - Jugador3D.T_ANDAR_A_CORRER) <= 0.075)      # 15/12: alrededor de la meta (antes 8–12 fotogramas fijos, que era 0,3 s)
 	_ok("1 correr: acaba en %.2f u/s (correr = %.2f)" % [float(vel[19]), vc], absf(float(vel[19]) - vc) < 0.05)
 	_ok("1 corre_real pasa a true a los %d fotogramas (no con la tecla: ≥ 4) y el clip run a los %d" % [f_entra, clip_run], f_entra >= 4 and f_entra <= 9 and clip_run >= 4 and clip_run <= 10, "")
 	# suelta correr (sigue andando)
@@ -150,7 +152,7 @@ func _rampa() -> void:
 		if float(vel2[i]) <= va + 0.05:
 			f_andar = i + 1
 			break
-	_ok("1 soltar correr: vuelve a la velocidad de andar en %d fotogramas (%.2f s; meta %.2f s)" % [f_andar, float(f_andar) * DT, Jugador3D.T_CORRER_A_ANDAR], f_andar >= 3 and f_andar <= 7)
+	_ok("1 soltar correr: vuelve a la velocidad de andar en %d fotogramas (%.2f s; meta %.2f s)" % [f_andar, float(f_andar) * DT, Jugador3D.T_CORRER_A_ANDAR], absf(float(f_andar) * DT - Jugador3D.T_CORRER_A_ANDAR) <= 0.075)      # 15/12: alrededor de la meta (antes 3–7 fotogramas fijos, que era 0,15 s)
 	_ok("1 soltar correr: corre_real pasa a false a los %d fotogramas y el clip walk a los %d (no a la vez que la tecla: ≥ 2)" % [f_sale, clip_walk], f_sale >= 2 and f_sale <= 6 and clip_walk >= 2 and clip_walk <= 7)
 	# los pasos siguen a la velocidad real: distancia entre pasos andar/correr según corre_real
 	jugador._dist_paso = 0.0

@@ -1647,13 +1647,48 @@ func rol_apuntar() -> String:
 	return "leer"
 
 
-func apuntar_andando(movimiento: Vector3 = Vector3.ZERO) -> void:
-	jugar("walk")
+## 15/12/2026: con clips de marcha, si el cuerpo se mueve de lado o hacia atrás respecto a donde mira (más de 50° del frente) las piernas las pone el clip de
+## paso lateral o de retroceso y la corrección `PasoApuntado` se queda neutra. `paso_lateral_clip = false` = como antes (siempre el andar + PasoApuntado).
+static var paso_lateral_clip: bool = true
+const LATERAL_DESDE: float = 50.0            ## ° respecto al frente a partir de los cuales entra el clip lateral
+const ATRAS_DESDE: float = 130.0             ## ° a partir de los cuales entra el de retroceso
+const LATERAL_HOLGURA: float = 8.0           ## ° de histéresis para no alternar clips en el borde
+var _sector_apuntar: String = ""            ## "" (frente), lado_izq, lado_der o atras
+
+
+func _sector_de(movimiento: Vector3) -> String:
+	if not paso_lateral_clip or movimiento.length() < 0.0001:
+		return ""
+	var local: Vector3 = global_basis.inverse() * movimiento
+	var ang: float = rad_to_deg(atan2(local.x, local.z))          # 0 = al frente, + = hacia su izquierda (+X con la cara en +Z)
+	var a: float = absf(ang)
+	var h: float = LATERAL_HOLGURA
+	var lado: String = "lado_izq" if ang > 0.0 else "lado_der"
+	var nuevo: String = _sector_apuntar
+	if _sector_apuntar == "":
+		nuevo = "atras" if a > ATRAS_DESDE + h else (lado if a > LATERAL_DESDE + h else "")
+	elif _sector_apuntar == "atras":
+		nuevo = "atras" if a > ATRAS_DESDE - h else (lado if a > LATERAL_DESDE - h else "")
+	else:
+		nuevo = "atras" if a > ATRAS_DESDE + h else (lado if a > LATERAL_DESDE - h else "")
+	return nuevo if nuevo == "" or tiene_marcha(nuevo) else ""
+
+
+func apuntar_andando(movimiento: Vector3 = Vector3.ZERO, v_suelo: float = -1.0) -> void:
+	_sector_apuntar = _sector_de(movimiento)
+	if _sector_apuntar != "":
+		jugar_marcha(_sector_apuntar, v_suelo)
+	else:
+		jugar("walk")
 	if _arbol == null:
 		return
 	var frente := _casteo != null and _casteo.fase == "apuntar" and _casteo.variante == "frente"
-	_arbol.poner_mascara_libro(mascara_apuntar if frente and _arbol.estado == "andar" else 0)
+	_arbol.poner_mascara_libro(mascara_apuntar if frente and _arbol.estado.begins_with("andar") else 0)
 	if _arbol.mascara_libro == 0:
+		return
+	if _sector_apuntar != "":
+		if is_instance_valid(paso_apuntado):
+			paso_apuntado.orientar(global_basis.z)             # las piernas ya van de lado en el clip: la corrección, neutra
 		return
 	if not is_instance_valid(paso_apuntado) and paso_direccional:
 		paso_apuntado = PasoApuntado.new()
@@ -2795,6 +2830,108 @@ func _recorte(nombre: String, clip: String) -> Vector2:
 		return Vector2.ZERO
 	var r: Vector2 = RECORTE_CLIP[clip.to_lower()]
 	return Vector2(r.x, minf(r.y, _ap.get_animation(clip).length))
+
+
+## 15/12/2026 · CLIPS DE MARCHA (Pablo: «revisados los clips, aprobados»): frenadas, medias vueltas, arranques, paso lateral y retroceso de Mixamo
+## (ClipsFamilia.FUENTE_CLIPS_MARCHA). Cada tipo: el clip, el tramo que se usa (s del clip; medido con herramientas/medir_clips_candidatos.gd), a cuántas veces
+## su velocidad va, qué se hace con el giro que trae en la cadera (ClipsMarcha.en_sitio: 0 se deja · 1 se quita y lo hace el nodo · 2 se quita en rampa) y,
+## en los bucles, a cuántas u/s anda el clip (para llevar la cadencia con la velocidad real). `clips_marcha = false` = como antes (ningún tipo existe).
+const ClipsMarcha := preload("res://jugador/clips_marcha.gd")
+const MARCHA: Dictionary = {
+	"frenar_correr": {"clip": "mx_frena_c", "desde": 0.10, "hasta": 0.90, "vel": 1.6, "giro": 2},
+	"frenar_andar": {"clip": "mx_frena_p", "desde": 0.85, "hasta": 1.53, "vel": 1.3, "giro": 2},
+	# 15/12 (Pablo: «al cambiar de dirección la pierna izquierda se abre demasiado hacia la izquierda»): la vuelta corriendo usaba Running_Turn_180 (mx_vuelta_c),
+	# que planta la pierna muy abierta; ahora es la de andar más deprisa (los pies van juntos). Para volver: "clip": "mx_vuelta_c", "hasta": 0.67, "vel": 1.4.
+	"vuelta_correr": {"clip": "mx_vuelta_p", "desde": 0.0, "hasta": 1.0, "vel": 2.0, "giro": 1},
+	"vuelta_andar": {"clip": "mx_vuelta_p", "desde": 0.0, "hasta": 1.0, "vel": 1.8, "giro": 1},
+	# «brazos»: el rol del que se toman los brazos (ClipsMarcha.poner_brazos): los arranques de Mixamo llevan los puños delante del pecho.
+	"arrancar_correr": {"clip": "mx_arranca_c", "desde": 0.30, "hasta": 0.90, "vel": 1.5, "giro": 0, "brazos": "run", "tronco": true},
+	"arrancar_andar": {"clip": "mx_arranca_p", "desde": 0.95, "hasta": 1.47, "vel": 1.3, "giro": 0, "brazos": "walk", "tronco": true},
+	"lado_izq": {"clip": "mx_lado_i", "bucle": true, "u_s": 1.29, "giro": 0},
+	"lado_der": {"clip": "mx_lado_d", "bucle": true, "u_s": 1.19, "giro": 0},
+	"atras": {"clip": "mx_atras", "bucle": true, "u_s": 1.21, "giro": 0},
+}
+static var clips_marcha: bool = true
+var _marcha: Dictionary = {}                 ## tipo → {"clip": nombre de la copia en el sitio, "giro": curva (rad)} o {} si no se pudo
+
+
+func _preparar_marcha(tipo: String) -> Dictionary:
+	if _marcha.has(tipo):
+		return _marcha[tipo]
+	var res: Dictionary = {}
+	var d: Dictionary = MARCHA.get(tipo, {})
+	if clips_marcha and not d.is_empty() and _ap != null and _modelo != null:
+		var clip: String = _buscar_clip(String(d["clip"]))
+		var sks: Array[Node] = _modelo.find_children("*", "Skeleton3D", true, false)
+		if clip != "" and not sks.is_empty():
+			var hecho: Dictionary = ClipsMarcha.en_sitio(_ap.get_animation(clip), sks[0] as Skeleton3D, int(d.get("giro", 0)))
+			var nombre: String = clip.replace("/", "_") + "__sitio_" + tipo
+			var rol_brazos: String = String(d.get("brazos", ""))
+			if rol_brazos != "" and _buscar_clip(rol_brazos) != "":
+				var v_bucle: float = float(VEL_CLIP.get(rol_brazos, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(rol_brazos, 1.0))
+				ClipsMarcha.poner_brazos(hecho["anim"], _ap.get_animation(_buscar_clip(rol_brazos)), float(d.get("desde", 0.0)), v_bucle / float(d.get("vel", 1.0)), bool(d.get("tronco", false)))
+			var lib: AnimationLibrary = _ap.get_animation_library("") if _ap.has_animation_library("") else null
+			if lib == null:
+				lib = AnimationLibrary.new()
+				_ap.add_animation_library("", lib)
+			if not lib.has_animation(nombre):
+				lib.add_animation(nombre, hecho["anim"])
+			res = {"clip": nombre, "giro": hecho["giro"]}
+	_marcha[tipo] = res
+	return res
+
+
+func tiene_marcha(tipo: String) -> bool:
+	return not _preparar_marcha(tipo).is_empty()
+
+
+## Reproduce el clip de marcha `tipo`. Los de una vez (frenar, vuelta, arrancar) devuelven lo que duran en segundos reales (0 si no hay clip: quien llama
+## sigue como antes). Los bucles (lado, atrás) devuelven 1 y llevan la cadencia con `v_suelo` (u/s a las que se mueve el cuerpo); se puede llamar cada fotograma.
+func jugar_marcha(tipo: String, v_suelo: float = -1.0) -> float:
+	var p: Dictionary = _preparar_marcha(tipo)
+	if p.is_empty() or _arbol == null:
+		return 0.0
+	var d: Dictionary = MARCHA[tipo]
+	var bucle: bool = bool(d.get("bucle", false))
+	var vel: float = float(d.get("vel", 1.0))
+	if bucle and v_suelo >= 0.0:
+		vel = clampf(v_suelo / float(d["u_s"]), 0.6, 1.5)
+	var rol: String = "marcha_" + tipo
+	if animacion_actual == rol:
+		if bucle:
+			_arbol.poner_vel_estado(vel)
+		return 1.0 if bucle else (float(d["hasta"]) - float(d["desde"])) / vel
+	var o: Dictionary = {"bucle": Animation.LOOP_LINEAR if bucle else Animation.LOOP_NONE, "vel": vel, "mezcla": MEZCLA_CLIPS}
+	if not bucle:
+		o["desde"] = float(d["desde"])
+		o["hasta"] = float(d["hasta"])
+	# Los laterales se llaman «andar_*» para que el árbol no les quite la máscara del libro (solo la conserva en estados de andar).
+	if not _arbol.pedir(("andar_" if bucle else "marcha_") + tipo, String(p["clip"]), o):
+		return 0.0
+	animacion_actual = rol
+	return 1.0 if bucle else (float(d["hasta"]) - float(d["desde"])) / vel
+
+
+## Lo que ha girado (rad, sobre la vertical) el clip de media vuelta `tipo` cuando lleva la fracción `frac` (0..1) de su tramo. El signo es el del clip.
+func giro_marcha(tipo: String, frac: float) -> float:
+	var p: Dictionary = _preparar_marcha(tipo)
+	if p.is_empty():
+		return 0.0
+	var d: Dictionary = MARCHA[tipo]
+	var curva: PackedFloat32Array = p["giro"]
+	var t0: float = float(d.get("desde", 0.0))
+	return ClipsMarcha.muestra(curva, lerpf(t0, float(d.get("hasta", t0)), clampf(frac, 0.0, 1.0))) - ClipsMarcha.muestra(curva, t0)
+
+
+## Pone el rumbo del cuerpo de golpe (rad; el que gira suave es `girar_hacia`). Lo usa la media vuelta, que lleva el giro del clip.
+func poner_rumbo(yaw: float) -> void:
+	_yaw = wrapf(yaw, -PI, PI)
+	rotation.y = _yaw
+	_t_sin_girar = 0.0
+
+
+func rumbo() -> float:
+	return _yaw
 
 
 ## En qué momento del clip `nombre` sale el golpe/la flecha, como fracción de su duración (0..1). Medido a ojo en el clip:
