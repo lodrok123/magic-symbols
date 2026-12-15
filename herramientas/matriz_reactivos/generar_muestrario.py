@@ -37,7 +37,7 @@ INDICE = os.path.join(AQUI, "muestrario.json")
 LADO = 7            # casillas de un sello
 PASO = LADO + 1     # un muro entre sellos
 COLUMNAS = 10
-CLAVES_CASILLAS = ("celdas", "de", "ruta", "en", "canal", "rieles", "sala", "sitios", "enlaces", "camino")
+CLAVES_CASILLAS = ("celdas", "de", "ruta", "en", "canal", "rieles", "sala", "sitios", "enlaces", "camino", "hasta")
 SUELO = ["......."] * LADO
 LETRA_MAQUETA = {"tinaja": "u", "totem": "i", "emisor": "e", "brasero": "T", "seto": "z"}      # = Puzle3D.LETRA_MAQUETA
 
@@ -286,6 +286,24 @@ s("tintero", "tintero", "vena=tintero_v glifo=haz abierto=mr.tintero.escrito", o
 # RF09 (14/12, plan de reactividad): el árbol secundario que la tierra derriba. Va al final para no mover los demás sellos.
 s("arbol_talable", "arbol", "modelo=pino talable=si", demo=["tierra", "esperar:0.8", "tierra", "esperar:0.8", "tierra", "esperar:2.5", "fuego:3,2"],
   probar="Tres flechas de tierra (3) al árbol: tiembla dos veces y a la tercera cae hacia donde iba el golpe. Queda el tocón y un tronco suelto; quémalo (1) y deja carbón.")
+
+# 15/12 (Pablo: «implementa el resto del plan de reactividad; aunque haya elementos excluidos de la demo es mejor ir montando la estructura ya»).
+# Van AL FINAL para no mover los sellos anteriores.
+s("brote", "brote", "planta=bayas crece=6", demo=["agua", "esperar:7"],
+  probar="Riega el brote con agua (2): la tierra se oscurece y a los 6 s sale la mata de bayas. Cógela con E. No vuelve a salir, ni al recargar.")
+s("colgante_cubo_dosis", "colgante", "tipo=cubo pide=2 dosis=3 lado=n flag=mr.cubo_dosis.hecho", pieza=(4, 3), obj=(4, 3), desde=(4, 4),
+  extra=_regla_reja("colgante_cubo_dosis") + ["; pieza colgante_cubo_dosis_r roca_empujable 3 5 tam=mediana"],
+  demo=["agua", "esperar:1", "agua", "esperar:1", "agua", "esperar:4"],
+  probar="Tres flechas de agua (2) al cubo: cada una lo llena un tercio y con la tercera baja y sube la reja. También vale mezclar agua y la roca. Una vez abierto se queda abierto.")
+# Sin tótem de rayo a propósito: la maqueta para TODAS las tinajas cuando se activa uno (regla antigua de prueba_test2), y aquí se activaría solo.
+s("cable", "cable", "hasta=5,3", filas=filas((2, 3, 2, 3, "~"), (6, 3, 6, 4, "~"), (1, 3, 1, 3, "e")), demo=["esperar:6"], extra=["; pieza cable_e emisor 1 3"],      # en un mapa de puzle la fuente necesita su línea, además de la letra
+  probar="No hay que lanzar nada: la fuente descarga cada 4 s. La corriente entra por un poste del cable, sale por el otro y electrifica el agua del otro lado. El tramo seco de en medio no lleva corriente.")
+s("bloque_conductor", "bloque", "conductor=si", pieza=(3, 4), obj=(3, 4), desde=(3, 6),
+  filas=filas((2, 3, 2, 3, "~"), (4, 3, 5, 3, "~"), (1, 3, 1, 3, "e")), demo=["empujar:bloque_conductor:n", "esperar:6"], extra=["; pieza bloque_conductor_e emisor 1 3"],
+  probar="Empuja el bloque al hueco seco entre las dos aguas: parado ahí une la corriente y el agua del otro lado se electrifica con cada descarga. Mientras lo mueves no conduce.")
+s("molino_partes", "molino", "hechizo=si partes=si", filas=CAUCE, obj=(3, 2), desde=(5, 2), demo=["agua", "esperar:2"],
+  extra=["; pieza molino_partes_c cuenca 3 1 celdas=3,1..3,3 fijo=0.02"],      # cauce casi seco: aquí la rueda solo la mueve el hechizo
+  probar="Agua (2) a las palas: la rueda gira y engrana. Agua al eje (los muñones de los lados): salpica y no empuja.")
 
 
 def _mover(linea, ox, oy):

@@ -474,7 +474,7 @@ const SENALES: Dictionary = {
 	"nube_veneno": {"disipada": ["disipada", 0, null]},
 	"respiradero": {"exhala": ["exhala", 0, null], "apagado": ["apagado", 0, null], "prende": ["prende", 0, null], "se_apaga_llama": ["se_apaga_llama", 0, null]},
 	"mecanismo": {"golpea": ["golpea", 0, null], "atascada": ["atasco_cambio", 1, true], "libre": ["atasco_cambio", 1, false]},
-	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null]},
+	"colgante": {"tira": ["tira", 0, null], "suelta": ["suelta", 0, null], "rota": ["rota", 0, null], "primera_vez": ["primera_vez", 0, null]},        # R9: `primera_vez` sale una vez por partida (con flag=)
 	"balsa": {"atraca": ["atraca", 0, null], "flota": ["a_flote", 1, true], "se_hunde": ["a_flote", 1, false]},
 	"secuencia": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
 	"mural": {"limpio": ["limpio", 0, null]},
@@ -538,7 +538,7 @@ const CONDICIONES: Dictionary = {
 	"colmena": {"colgada": ["colgada", true], "vacia": ["colgada", false]},
 	"respiradero": {"activo": ["activo", true], "apagado": ["activo", false], "ardiendo": ["ardiendo", true]},
 	"mecanismo": {"atascada": ["atascada_ya", true], "libre": ["atascada_ya", false], "activa": ["activa", true], "apagada": ["activa", false], "golpeando": ["golpeando", true]},
-	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true]},
+	"colgante": {"tirando": ["tirando", true], "floja": ["tirando", false], "rota": ["rota_ya", true], "hecho": ["hecho", true]},
 	"goblin": {"ardiendo": ["quemando", true], "apagado": ["quemando", false], "ciego": ["cegado", true], "derrotado": ["muerto", true]},      # 8/12: los resuelve `_cumple` aparte (ver `_estado_goblin`): `quemando` es un reloj, no un bool
 	"balsa": {"atracada": ["atracada", true], "en_ruta": ["atracada", false], "a_flote": ["flota", true], "hundida": ["flota", false]},
 	"secuencia": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
@@ -607,7 +607,7 @@ const ACCIONES: Dictionary = {
 	"respiradero": {"apagar": 1, "encender": 0},
 	"mecanismo": {"apagar": 1, "encender": 0},
 	"mural": {"limpiar": 0},
-	"colgante": {"soltar": 0, "llenar": 0, "quemar": 0},
+	"colgante": {"soltar": 0, "llenar": 0, "quemar": 0, "verter": 0, "vaciar": 0},
 	"vena": {"llenar": 0}, "tintero": {"usar": 0},      # 10/12: la sala de la vena recta (`llenar` ya lo despacha `_ejecutar` con el de los pesos colgantes; `usar` con el de la salida)
 }
 ## Otros nombres de un tipo de pieza (se normalizan al leer la línea: la pieza queda con el tipo de la derecha, así que condiciones, acciones y señales son las suyas). 18/11: `seta_veneno` = `respiradero`.
@@ -673,7 +673,7 @@ const CLAVES: Dictionary = {
 	"respiradero": {"cada": "f", "vida": "f", "radio": "f", "crece": "f", "dir": "s:n|e|s|o", "desfase": "f", "agua": "b", "quema": "f", "arde": "f"},
 	"mecanismo": {"tipo": "s:pinchos|pendulo|prensa|roca", "dir": "s:n|e|s|o", "cada": "f", "desfase": "f", "largo": "f", "dura": "f"},
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f"},
-	"colgante": {"tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o"},
+	"colgante": {"tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f"},        # R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
@@ -5672,6 +5672,9 @@ func _ejecutar(a: Dictionary) -> void:
 		"soltar", "llenar":
 			if nd != null:
 				nd.call(String(a["accion"]))         # 7/12: pesos colgando (PesoColgante3D)
+		"verter", "vaciar", "unir", "cortar", "regar":
+			if nd != null and nd.has_method(String(a["accion"])):
+				nd.call(String(a["accion"]))         # 15/12: plan de reactividad (cubo por dosis, cable de rayo, brote)
 		"usar":
 			if nd != null:
 				nd.call("usar")

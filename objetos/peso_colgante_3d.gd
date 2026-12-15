@@ -25,6 +25,14 @@ extends Area3D
 signal tira
 signal suelta
 signal rota
+## R9 (15/12/2026, docs/PLAN_REACTIVIDAD_2026-12-14.md, «mecanismos y retorno»). Todo OPCIONAL: sin `flag=` ni `dosis=` la pieza hace lo de siempre.
+##   · CARGA POR DOSIS (`dosis=<n>`, solo el cubo): cada hechizo de agua vierte 1/n del cubo (`verter`). El cubo ya sumaba agua y peso (`carga`), así que se
+##     abre de DOS maneras: llenándolo, o con rocas en su plataforma, o con parte de cada cosa.
+##   · SALIDA DE RECUPERACIÓN: `vaciar()` devuelve el agua que tenía (acción `vaciar`). `agua_recibida − agua_devuelta − agua_goteada = nivel_agua`: no se crea ni se pierde.
+##   · GUARDADO (`flag=<nivel.sala.hecho>`): la carga PARCIAL de agua se guarda («agua:0.50») y vuelve al recargar. Cuando el mecanismo tira por primera vez,
+##     la bandera pasa a «hecho»: se emite `primera_vez` (UNA vez por partida: para el premio) y queda CALZADO: al volver sigue abajo y la reja arriba aunque
+##     las rocas hayan vuelto a su sitio o el agua se haya ido. El acceso ganado no se pierde; el premio no se repite.
+signal primera_vez
 
 const Sistema = preload("res://objetos/mecanismos/sistema_poleas.gd")
 const Geo = preload("res://objetos/mecanismos/geometria_mecanismos.gd")
@@ -74,6 +82,15 @@ var suelto: bool = false                   ## contrapeso: ya no lo sujeta la ret
 var nivel_agua: float = 0.0
 var carga: float = 0.0                     ## lo que pesa lo que lleva ahora (pruebas)
 var carga_otra: float = 0.0
+var flag_estado: String = ""             ## R9: bandera donde se guarda ("" = no se guarda)
+var dosis: int = 0                       ## R9: hechizos de agua para llenar el cubo (0 = el agua no lo llena, como siempre)
+var hecho: bool = false                  ## R9: ya tiró alguna vez en esta partida (calzado)
+var lastre: float = 0.0                  ## R9: peso del calce que lo mantiene abajo una vez hecho
+var agua_recibida: float = 0.0           ## R9: balance: fracciones de cubo vertidas…
+var agua_devuelta: float = 0.0           ## …devueltas por `vaciar`…
+var agua_goteada: float = 0.0            ## …y perdidas por el goteo
+var dosis_dadas: int = 0                 ## R9: vertidos que han cabido (entero: lo ve la matriz de reactivos)
+var primeras: int = 0                    ## veces que ESTE nodo ha emitido `primera_vez` (las pruebas)
 
 var _reja_v: float = 0.0                   ## velocidad de caída de la reja cuando se rompe la cuerda
 var _reja_dibujada: float = -1.0
@@ -118,6 +135,9 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 	var dirs: Dictionary = {"n": Vector3(0, 0, -1), "s": Vector3(0, 0, 1), "e": Vector3(1, 0, 0), "o": Vector3(-1, 0, 0)}
 	if p.has("lado"):
 		lado = dirs.get(String(p["lado"]), lado)
+	flag_estado = String(p.get("flag", ""))
+	dosis = int(p.get("dosis", 0))
+	_restaurar()
 	position = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
 
 
@@ -133,6 +153,14 @@ func _ready() -> void:
 	forma.shape = caja
 	forma.position = lado * 0.75 + Vector3(0.0, 1.3, 0.0)
 	add_child(forma)
+	if tipo == "cubo" and dosis > 0:
+		# R9: el cubo que se llena con hechizos se golpea en el CUBO (donde se apunta), no solo en el poste, que queda detrás.
+		var forma_cubo := CollisionShape3D.new()
+		var caja_cubo := BoxShape3D.new()
+		caja_cubo.size = Vector3(0.9, 1.2, 0.9)
+		forma_cubo.shape = caja_cubo
+		forma_cubo.position = Vector3(0.0, 0.6, 0.0)
+		add_child(forma_cubo)
 	_mat_cuerda = StandardMaterial3D.new()
 	_mat_cuerda.albedo_color = COLOR_CUERDA
 	_mat_cuerda.roughness = 0.95
@@ -206,7 +234,60 @@ func soltar() -> void:
 func llenar() -> void:
 	if tipo != "cubo" or rota_ya:
 		return
+	agua_recibida += 1.0 - nivel_agua       # R9: el balance cuenta lo que le falta para llenarse
 	_t_agua = T_LLENA
+
+
+## R9: vierte una fracción de cubo (sin argumento, una dosis: 1/`dosis`). Devuelve lo que ha CABIDO; lo que no cabe no se pierde: se queda en quien lo vertía.
+func verter(fraccion: float = -1.0) -> float:
+	if tipo != "cubo" or rota_ya:
+		return 0.0
+	var pedido: float = fraccion if fraccion >= 0.0 else 1.0 / float(maxi(dosis, 1))
+	var cabe: float = clampf(pedido, 0.0, 1.0 - nivel_agua)
+	if cabe <= 0.0:
+		return 0.0
+	nivel_agua += cabe
+	agua_recibida += cabe
+	dosis_dadas += 1
+	if nivel_agua >= 0.999 and gotea > 0.0:
+		_t_agua = -gotea
+	_guardar()
+	return cabe
+
+
+## R9: la salida de recuperación. Vacía el cubo y devuelve el agua que tenía (fracción de cubo).
+func vaciar() -> float:
+	if tipo != "cubo":
+		return 0.0
+	var habia: float = nivel_agua
+	nivel_agua = 0.0
+	_t_agua = 0.0
+	agua_devuelta += habia
+	_guardar()
+	return habia
+
+
+## R9: guarda la carga parcial de agua. Una vez «hecho» ya no se toca la bandera.
+func _guardar() -> void:
+	if flag_estado == "" or hecho:
+		return
+	if nivel_agua > 0.0:
+		Flags.i().poner(flag_estado, "agua:%.3f" % nivel_agua)
+	else:
+		Flags.i().quitar(flag_estado)
+
+
+## R9: lo guardado al montar. «hecho» = calzado (abajo y con la reja arriba, sin repetir `primera_vez`); «agua:x» = el cubo con esa agua.
+func _restaurar() -> void:
+	if flag_estado == "" or not Flags.i().tiene(flag_estado):
+		return
+	var v: String = String(Flags.i().valor(flag_estado, ""))
+	if v.begins_with("agua:"):
+		nivel_agua = clampf(v.substr(5).to_float(), 0.0, 1.0)
+		agua_recibida = nivel_agua
+	else:
+		hecho = true
+		lastre = pide + 1.0
 
 
 func quemar() -> void:
@@ -248,6 +329,9 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if tipo == "cubo" and dosis > 0 and _arde_t < 0.0 and Materia.riega(m):
+		verter()                              # R9: el agua llena el cubo por dosis
+		return
 	if Materia.calienta(m) or Materia.conduce(m):
 		arder()
 	elif (Materia.riega(m) or Materia.enfria(m)) and _arde_t >= 0.0:
@@ -258,6 +342,8 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if tipo == "cubo" and dosis > 0 and _arde_t < 0.0 and Materia.riega(m):
+		return nivel_agua < 1.0 and not rota_ya
 	if Materia.calienta(m) or Materia.conduce(m):
 		return can_burn()
 	return (Materia.riega(m) or Materia.enfria(m)) and _arde_t >= 0.0
@@ -342,7 +428,7 @@ func _poner_masas() -> void:
 			sistema.relacion = 1.0
 			sistema.masa_c = maxf(pide - MARGEN_PESO, 0.0) / RELACION_TORNO     # el torno de la reja va en el eje de la polea de aquí
 		_:
-			carga = peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0)
+			carga = peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0) + lastre      # R9: el calce de un mecanismo ya hecho
 			sistema.masa_a = MASA_PLATAFORMA + carga
 			sistema.relacion = RELACION_TORNO
 			sistema.masa_b = (MASA_PLATAFORMA + maxf(pide - (MARGEN_AGUA if tipo == "cubo" else MARGEN_PESO), 0.0)) / RELACION_TORNO
@@ -379,6 +465,7 @@ func _process(delta: float) -> void:
 			# (empieza a subir algo antes, al bajar de `pide - MARGEN_AGUA - rozamiento`)
 			var umbral: float = (pide - MARGEN_PESO) / maxf(agua_peso, 0.01)
 			var ritmo: float = maxf(1.0 - umbral, 0.05) / gotea
+			agua_goteada += minf(nivel_agua, delta * ritmo)
 			nivel_agua = maxf(0.0, nivel_agua - delta * ritmo)
 			if nivel_agua <= 0.0:
 				_t_agua = 0.0
@@ -401,6 +488,12 @@ func _process(delta: float) -> void:
 		if not tirando and bajada >= 0.98:
 			tirando = true
 			tira.emit()
+			if flag_estado != "" and not hecho:           # R9: la primera vez de la partida: se calza y avisa (el premio va con esta señal)
+				hecho = true
+				lastre = pide + 1.0
+				Flags.i().poner(flag_estado, "hecho")
+				primeras += 1
+				primera_vez.emit()
 		elif tirando and bajada < 0.6:
 			tirando = false
 			suelta.emit()

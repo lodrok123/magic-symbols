@@ -2848,6 +2848,129 @@
     "fuego:3,2"
    ],
    "libro": []
+  },
+  {
+   "nombre": "brote",
+   "tipo": "brote",
+   "params": "planta=bayas crece=6",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    108
+   ],
+   "desde": [
+    28,
+    110
+   ],
+   "origen": [
+    25,
+    105
+   ],
+   "probar": "Riega el brote con agua (2): la tierra se oscurece y a los 6 s sale la mata de bayas. Cógela con E. No vuelve a salir, ni al recargar.",
+   "demo": [
+    "agua",
+    "esperar:7"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "colgante_cubo_dosis",
+   "tipo": "colgante",
+   "params": "tipo=cubo pide=2 dosis=3 lado=n flag=mr.cubo_dosis.hecho",
+   "sin_pieza": false,
+   "obj": [
+    37,
+    108
+   ],
+   "desde": [
+    37,
+    109
+   ],
+   "origen": [
+    33,
+    105
+   ],
+   "probar": "Tres flechas de agua (2) al cubo: cada una lo llena un tercio y con la tercera baja y sube la reja. También vale mezclar agua y la roca. Una vez abierto se queda abierto.",
+   "demo": [
+    "agua",
+    "esperar:1",
+    "agua",
+    "esperar:1",
+    "agua",
+    "esperar:4"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "cable",
+   "tipo": "cable",
+   "params": "hasta=5,3",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    108
+   ],
+   "desde": [
+    44,
+    110
+   ],
+   "origen": [
+    41,
+    105
+   ],
+   "probar": "No hay que lanzar nada: la fuente descarga cada 4 s. La corriente entra por un poste del cable, sale por el otro y electrifica el agua del otro lado. El tramo seco de en medio no lleva corriente.",
+   "demo": [
+    "esperar:6"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "bloque_conductor",
+   "tipo": "bloque",
+   "params": "conductor=si",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    109
+   ],
+   "desde": [
+    52,
+    111
+   ],
+   "origen": [
+    49,
+    105
+   ],
+   "probar": "Empuja el bloque al hueco seco entre las dos aguas: parado ahí une la corriente y el agua del otro lado se electrifica con cada descarga. Mientras lo mueves no conduce.",
+   "demo": [
+    "empujar:bloque_conductor:n",
+    "esperar:6"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "molino_partes",
+   "tipo": "molino",
+   "params": "hechizo=si partes=si",
+   "sin_pieza": false,
+   "obj": [
+    60,
+    107
+   ],
+   "desde": [
+    62,
+    107
+   ],
+   "origen": [
+    57,
+    105
+   ],
+   "probar": "Agua (2) a las palas: la rueda gira y engrana. Agua al eje (los muñones de los lados): salpica y no empuja.",
+   "demo": [
+    "agua",
+    "esperar:2"
+   ],
+   "libro": []
   }
  ],
  "excluidos": {

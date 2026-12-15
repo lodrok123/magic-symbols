@@ -12,6 +12,9 @@ extends SceneTree
 ##   · PAPEL DESCONOCIDO un retoque `papeles=` con un nombre que no existe (se ignoraría en silencio).
 ##   · SALIDA AUSENTE   un botín de `reactivos_mapa.tsv` que nombra un objeto o una tabla que no existe.
 ##   · VUELTA A SÍ MISMO una receta que da el mismo objeto que pide.
+##   · PARTES (15/12, RF04) una definición de partes mal escrita (sin cajas, id repetido, lado nulo, o que cambia hacia una reacción que no existe), y una pieza
+##                      que pide `+por_partes` siendo de un tipo sin partes (no haría nada).
+##   · CABLE / CUBO     (RF08, R9) un cable cuyo otro contacto cae en agua o en pared; un `dosis=` en un colgante que no es un cubo.
 ## Salida: una línea por hallazgo («GRAVEDAD mapa: texto»), resumen e informe en output/validacion_reactividad.md. Código 1 si hay algún ERROR.
 
 const MAPAS: String = "res://mundo/datos_nivel/mapas"
@@ -91,7 +94,29 @@ func validar_texto(nombre: String, texto: String) -> int:
 				var limpio: String = f.substr(1) if (f.begins_with("+") or f.begins_with("-")) else f
 				if not Reactivo3D.PAPELES_VALIDOS.has(limpio):
 					_h("ERROR", nombre, "PAPEL DESCONOCIDO · pieza «%s»: «%s»" % [(pz as Puzle3D.Pieza).id, f])
+				elif f == "+" + Reactivo3D.P_POR_PARTES and not Reactivo3D.PARTES_POR_TIPO.has((pz as Puzle3D.Pieza).tipo):
+					_h("AVISO", nombre, "PARTES · pieza «%s» (%s) pide +por_partes y su tipo no tiene partes" % [(pz as Puzle3D.Pieza).id, (pz as Puzle3D.Pieza).tipo])
+		if (pz as Puzle3D.Pieza).tipo == "cable":
+			for otra in (p.get("hasta", []) as Array):
+				var l: String = _letra(texto, otra as Vector2i)
+				if l == "~" or l == "#" or l == "":
+					_h("ERROR", nombre, "CABLE · «%s»: su otro contacto %s cae en «%s» (tiene que ser suelo seco)" % [(pz as Puzle3D.Pieza).id, otra, l if l != "" else "fuera del mapa"])
+		if (pz as Puzle3D.Pieza).tipo == "colgante" and p.has("dosis") and String(p.get("tipo", "cesta")) != "cubo":
+			_h("AVISO", nombre, "CUBO · «%s»: dosis= solo vale con tipo=cubo" % (pz as Puzle3D.Pieza).id)
 	return _hallazgos.size() - antes
+
+
+## La letra del plano en una casilla ("" fuera). El plano son las líneas que no empiezan por «;».
+func _letra(texto: String, c: Vector2i) -> String:
+	var y: int = 0
+	for l in texto.split("\n"):
+		var fila: String = l.strip_edges(false, true)
+		if fila.begins_with(";") or fila == "":
+			continue
+		if y == c.y:
+			return fila.substr(c.x, 1) if c.x >= 0 and c.x < fila.length() else ""
+		y += 1
+	return ""
 
 
 ## Ciclos simples de un grafo dirigido (cada uno una vez, empezando por su nodo menor).
@@ -116,6 +141,16 @@ func _ciclos(grafo: Dictionary) -> Array:
 				elif not camino.has(s) and camino.size() < 12:
 					pila.append([s, camino + [s]])
 	return res
+
+
+## RF04: las definiciones de partes del código (cuenco, molino). `extra` deja probar una definición rota en la autoprueba.
+func validar_partes(extra: Dictionary = {}) -> void:
+	var todas: Dictionary = Reactivo3D.PARTES_POR_TIPO.duplicate()
+	todas["molino"] = Molino3D.PARTES
+	todas.merge(extra, true)
+	for tipo in todas:
+		for e in PartesReactivo.errores(todas[tipo] as Array, Reactivo3D.REACCIONES if tipo != "molino" else []):
+			_h("ERROR", "partes de «%s»" % tipo, "PARTES · " + e)
 
 
 func validar_datos() -> void:
@@ -178,6 +213,18 @@ func _initialize() -> void:
 			print(("OK    " if visto else "FALLO ") + "autoprueba, montaje roto: detecta " + nombre)
 			fallo_autoprueba = fallo_autoprueba or not visto
 		_hallazgos.clear()
+		validar_partes({"rota": [{"id": "a", "cajas": []}, {"id": "a", "cajas": [[Vector3.ZERO, Vector3(1, 0, 1)]], "cambia": {"vaporiza": "evapora"}}]})
+		var n_partes: int = _hallazgos.size()
+		print(("OK    " if n_partes == 4 else "FALLO ") + "autoprueba, partes rotas: detecta sus cuatro defectos  (%d)" % n_partes)
+		fallo_autoprueba = fallo_autoprueba or n_partes != 4
+		_hallazgos.clear()
+		validar_texto("CABLE", "..~.\n....\n; pieza cb cable 0 0 hasta=2,0\n; pieza cc colgante 1 1 tipo=cesta dosis=3\n")
+		var n_cable: int = _hallazgos.filter(func(h): return String(h[2]).begins_with("CABLE") or String(h[2]).begins_with("CUBO")).size()
+		print(("OK    " if n_cable == 2 else "FALLO ") + "autoprueba: detecta el cable sobre agua y el dosis= fuera de un cubo  (%d)" % n_cable)
+		for h in _hallazgos:
+			print("      ", h[2])
+		fallo_autoprueba = fallo_autoprueba or n_cable != 2
+		_hallazgos.clear()
 		var n_valido: int = validar_texto("VALIDO", VALIDO)
 		print(("OK    " if n_valido == 0 else "FALLO ") + "autoprueba, montaje válido: cero hallazgos  (%d)" % n_valido)
 		for h in _hallazgos:
@@ -196,6 +243,7 @@ func _initialize() -> void:
 	for m in mapas:
 		validar_texto(String(m), FileAccess.get_file_as_string(MAPAS + "/" + String(m)))
 	validar_datos()
+	validar_partes()
 	var cuenta: Dictionary = {"ERROR": 0, "AVISO": 0, "NOTA": 0}
 	var md: String = "# Validación de reactividad\n\n%d mapas · tablas de nucleo/datos\n\n| Gravedad | Dónde | Hallazgo |\n|---|---|---|\n" % mapas.size()
 	for h in _hallazgos:
