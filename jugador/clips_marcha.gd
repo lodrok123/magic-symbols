@@ -88,7 +88,8 @@ const HUESOS_BRAZO: PackedStringArray = ["Shoulder", "Arm", "Hand"]
 ## 15/12 (Pablo, vídeo: «mira el movimiento de cabeza»): el arranque de Mixamo echa el tronco y la cabeza hacia delante y de lado, y con la capucha se ve
 ## como un cabeceo que se endereza de golpe al entrar el andar. Con `tronco` también la columna, el cuello y la cabeza salen del bucle: del clip de arranque
 ## quedan la cadera y las piernas.
-const HUESOS_TRONCO: PackedStringArray = ["Spine", "Neck", "Head"]
+## La cadera tambien (solo su giro; la altura sigue siendo la del clip): la del arranque va torcida hasta 30 grados y arrastraba tronco y cabeza.
+const HUESOS_TRONCO: PackedStringArray = ["Spine", "Neck", "Head", "Hips"]
 
 static func poner_brazos(an: Animation, de: Animation, desde: float, ritmo: float, tronco: bool = false) -> void:
 	if de == null or de.length <= 0.0:

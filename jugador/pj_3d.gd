@@ -403,6 +403,7 @@ func cargar(p_id: String) -> bool:
 	_anular_raiz("roll")
 	_colocar_nado()
 	_acortar_paso()
+	_calmar_cabeza()
 	_aplicar_factor_zancada()
 	_corregir_postura()
 	if id == "jugadora_intermedia" and _ap != null:
@@ -2042,6 +2043,91 @@ func _corregir_postura() -> void:
 				an.track_set_key_value(t, i, extra * (an.track_get_key_value(t, i) as Quaternion))
 
 
+## 15/12 (Pablo: «hay cabeceos poco naturales» → «sí, suavízalos»): CABEZA MÁS QUIETA AL ANDAR Y AL CORRER. Medido con herramientas/medir_cabeza_marcha.gd: andando
+## la cabeza cabeceaba 5,6° en cada paso y corriendo iba a 17–22° de como va quieta (y al arrancar o parar recorría esos 20° en pocos fotogramas); con la capucha
+## grande se nota mucho. Aquí la cabeza de los clips `walk` y `run` se acerca a como va en `idle`, medida RESPECTO AL CUERPO (no respecto al cuello: amortiguar
+## el giro local quita la compensación del vaivén del tronco y la cabeza oscila más de lado; probado): en cada clave, el giro de la cabeza visto desde la raíz
+## del esqueleto queda a CALMA_CABEZA del camino entre el de quieta (0) y el del clip (1), y de ahí se despeja el giro local. Solo los personajes de la tabla.
+const CALMA_CABEZA: Dictionary = {"jugadora_intermedia": 0.4}
+
+func _calmar_cabeza() -> void:
+	if _ap == null or _modelo == null or not CALMA_CABEZA.has(id):
+		return
+	var k: float = float(CALMA_CABEZA[id])
+	var quieta: String = _buscar_clip("idle")
+	var sks: Array = _modelo.find_children("*", "Skeleton3D", true, false)
+	if quieta == "" or sks.is_empty():
+		return
+	var sk: Skeleton3D = sks[0]
+	var cabeza: int = -1
+	for b in sk.get_bone_count():
+		if sk.get_bone_name(b).ends_with("Head"):
+			cabeza = b
+	if cabeza < 0 or sk.get_bone_parent(cabeza) < 0:
+		return
+	var cadena: Array = []                       # de la raíz al padre de la cabeza
+	var h: int = sk.get_bone_parent(cabeza)
+	while h >= 0:
+		cadena.push_front(h)
+		h = sk.get_bone_parent(h)
+	# El giro de la cabeza en idle visto desde la raíz (medio).
+	var an_q: Animation = _ap.get_animation(quieta)
+	var pistas_q: Dictionary = _pistas_giro(an_q, sk)
+	var q0: Quaternion = _giro_cadena(an_q, pistas_q, sk, cadena, 0.0) * _giro_hueso(an_q, pistas_q, sk, cabeza, 0.0)
+	var suma := Vector4(q0.x, q0.y, q0.z, q0.w)
+	for i in range(1, 16):
+		var t: float = an_q.length * float(i) / 16.0
+		var q: Quaternion = _giro_cadena(an_q, pistas_q, sk, cadena, t) * _giro_hueso(an_q, pistas_q, sk, cabeza, t)
+		if q.dot(q0) < 0.0:
+			q = -q
+		suma += Vector4(q.x, q.y, q.z, q.w)
+	var ref: Quaternion = Quaternion(suma.x, suma.y, suma.z, suma.w).normalized()
+	for rol in ["walk", "run"]:
+		var clip: String = _buscar_clip(rol)
+		if clip == "" or clip == quieta:
+			continue
+		var an: Animation = _ap.get_animation(clip)
+		if an.has_meta("cabeza_calmada"):
+			continue          # el clip es un recurso compartido: una sola vez
+		an.set_meta("cabeza_calmada", true)
+		var pistas: Dictionary = _pistas_giro(an, sk)
+		if not pistas.has(cabeza):
+			continue
+		var pt: int = pistas[cabeza]
+		var nuevas: Array = []
+		for i in range(an.track_get_key_count(pt)):
+			var t: float = an.track_get_key_time(pt, i)
+			var padre: Quaternion = _giro_cadena(an, pistas, sk, cadena, t)
+			var mundo: Quaternion = padre * (an.track_get_key_value(pt, i) as Quaternion)
+			nuevas.append((padre.inverse() * ref.slerp(mundo, k)).normalized())
+		for i in range(nuevas.size()):
+			an.track_set_key_value(pt, i, nuevas[i])
+
+
+## {hueso: pista} de las pistas de giro de `an` que mueven huesos de `sk`.
+func _pistas_giro(an: Animation, sk: Skeleton3D) -> Dictionary:
+	var r: Dictionary = {}
+	for t in an.get_track_count():
+		if an.track_get_type(t) == Animation.TYPE_ROTATION_3D and an.track_get_key_count(t) > 0:
+			var b: int = sk.find_bone(str(an.track_get_path(t)).get_slice(":", 1))
+			if b >= 0:
+				r[b] = t
+	return r
+
+
+func _giro_hueso(an: Animation, pistas: Dictionary, sk: Skeleton3D, hueso: int, t: float) -> Quaternion:
+	if pistas.has(hueso):
+		return an.rotation_track_interpolate(pistas[hueso], t)
+	return sk.get_bone_rest(hueso).basis.get_rotation_quaternion()
+
+
+func _giro_cadena(an: Animation, pistas: Dictionary, sk: Skeleton3D, cadena: Array, t: float) -> Quaternion:
+	var q := Quaternion.IDENTITY
+	for b in cadena:
+		q = q * _giro_hueso(an, pistas, sk, b, t)
+	return q
+
+
 func _acortar_paso() -> void:
 	if _ap == null or not PASO_CORTO.has(id):
 		return
@@ -2838,8 +2924,8 @@ func _recorte(nombre: String, clip: String) -> Vector2:
 ## en los bucles, a cuántas u/s anda el clip (para llevar la cadencia con la velocidad real). `clips_marcha = false` = como antes (ningún tipo existe).
 const ClipsMarcha := preload("res://jugador/clips_marcha.gd")
 const MARCHA: Dictionary = {
-	"frenar_correr": {"clip": "mx_frena_c", "desde": 0.10, "hasta": 0.90, "vel": 1.6, "giro": 2},
-	"frenar_andar": {"clip": "mx_frena_p", "desde": 0.85, "hasta": 1.53, "vel": 1.3, "giro": 2},
+	"frenar_correr": {"clip": "mx_frena_c", "desde": 0.10, "hasta": 0.90, "vel": 1.6, "giro": 2, "brazos": "idle", "tronco": true},
+	"frenar_andar": {"clip": "mx_frena_p", "desde": 0.85, "hasta": 1.53, "vel": 1.3, "giro": 2, "brazos": "idle", "tronco": true},
 	# 15/12 (Pablo: «al cambiar de dirección la pierna izquierda se abre demasiado hacia la izquierda»): la vuelta corriendo usaba Running_Turn_180 (mx_vuelta_c),
 	# que planta la pierna muy abierta; ahora es la de andar más deprisa (los pies van juntos). Para volver: "clip": "mx_vuelta_c", "hasta": 0.67, "vel": 1.4.
 	"vuelta_correr": {"clip": "mx_vuelta_p", "desde": 0.0, "hasta": 1.0, "vel": 2.0, "giro": 1},
