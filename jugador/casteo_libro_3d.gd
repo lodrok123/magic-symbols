@@ -71,7 +71,9 @@ var _eventos: Dictionary = {}
 var _sk: Skeleton3D = null
 var _ik_izq: TwoBoneIK3D = null
 var _ik_der: TwoBoneIK3D = null
-var _dedo: SkeletonModifier3D = null
+var _dedo: DedoSenala = null
+var _marcha := 0.0
+var posicion_marcha := Vector3(0.12, -0.04, -0.04)
 var _obj_izq: Node3D = null
 var _obj_der: Node3D = null
 var _polo_izq: Node3D = null
@@ -467,6 +469,9 @@ func volver() -> void:
 
 ## Fin en seco: el libro en el cinto, los IK apagados. No toca el clip del cuerpo (lo pone quien llama).
 func terminar() -> void:
+	_marcha = 0.0
+	if _dedo != null:
+		_dedo.peso_pagina = 0.0
 	var estaba: bool = fase != "quieto"
 	fase = "quieto"
 	_t = 0.0
@@ -478,6 +483,7 @@ func terminar() -> void:
 			pj._brazo_libro_peso(0.0)
 		if pj._arbol != null:
 			pj._arbol.retenido = false
+			pj._arbol.poner_mascara_libro(0)
 	if _libro != null:
 		_libro.visible = false
 	for m in [_ik_izq, _ik_der, _dedo]:
@@ -497,6 +503,9 @@ func _process(delta: float) -> void:
 	var dt: float = delta / maxf(escala_tiempo, 0.01)
 	if tiempo_real_apuntando and fase == "apuntar":
 		dt /= maxf(Engine.time_scale, 0.05)
+	var andando := fase == "apuntar" and variante == "frente" and pj._arbol != null and pj._arbol.mascara_libro != 0
+	_marcha = move_toward(_marcha, 1.0 if andando else 0.0, dt / 0.15)
+	_dedo.peso_pagina = _marcha if fase == "apuntar" and variante == "frente" else 0.0
 	if fase == "soltar" and not nacio:
 		dt *= _vel_antes                                # hasta nacer, al ritmo de `t_disparo`
 	_t += dt
@@ -518,7 +527,8 @@ func _libro_pecho() -> Transform3D:
 	var b := Basis(der, Vector3.UP, -f)                    # x = su derecha (las tapas se abren a los lados), y = las páginas, z = el lomo
 	b = b * Basis(Vector3.RIGHT, deg_to_rad(LIBRO_INCLINA))
 	var esc: float = LIBRO_ANCHO * _alto() / GrimorioArticulado3D.ANCHO_ABIERTO
-	return Transform3D(b.scaled(Vector3.ONE * esc), _hueso("Spine2") + _rel(POS_LIBRO))
+	var posicion := POS_LIBRO.lerp(posicion_marcha, smoothstep(0.0, 1.0, _marcha))
+	return Transform3D(b.scaled(Vector3.ONE * esc), _hueso("Spine2") + _rel(posicion))
 
 
 ## El libro cerrado en la mano izquierda (suelo): sigue a la mano, como el grimorio del juego.
@@ -609,6 +619,7 @@ func _apuntar(t: float) -> void:
 	var k_mojar: float = _tramo(t, T_SACAR, T_MOJAR)
 	_polo_derecho()
 	_obj_der.global_position = _pagina()
+	_dedo.pagina = _obj_der.global_position
 	_ik_der.influence = k_mojar
 	_dedo.influence = _tramo(t, T_SACAR * 0.6, T_MOJAR)
 	var pulso: float = 0.85 + 0.15 * sin(t * 7.0)

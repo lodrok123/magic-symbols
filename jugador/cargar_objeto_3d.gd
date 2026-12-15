@@ -492,6 +492,8 @@ func lanzar() -> bool:
 
 
 func _soltar_al_aire() -> void:
+	if objeto == null or not is_instance_valid(objeto) or _en_vuelo(objeto):
+		return
 	var dir: Vector3 = jugador.mirada()
 	dir.y = 0.0
 	dir = dir.normalized() if dir.length() > 0.01 else Vector3(0, 0, 1)
@@ -504,9 +506,16 @@ func _soltar_al_aire() -> void:
 		"y0": origen.y, "y1": y_fin, "previa": origen, "nivel": jugador.nivel_actual()}
 	_vuelos.append(v)
 	ultimo = {"accion": "lanzar", "tipo": tipo, "origen": origen, "destino_previsto": jugador.position + dir * dist, "dir": dir, "dist": dist}
-	lanzado.emit(tipo, jugador.position + dir * dist)
+	# Los observadores (incluido un golpe en este mismo tick) ya deben
+	# encontrar las manos vacías y un único propietario en vuelo.
+	var liberado := tipo
+	ultimo["t_suelta"] = snappedf(_t, 0.001)
+	ultimo["objetivo_suelta"] = _t_suelta if pequeno else _t_anticipar
 	PlayLog.event("cogible_lanzar", {"tipo": tipo, "dist": snappedf(dist, 0.1)})
 	_limpiar()
+	estado = Estado.LANZANDO
+	_t = 0.0
+	lanzado.emit(liberado, meta)
 
 
 func _volar(v: Dictionary, delta: float) -> bool:
@@ -718,8 +727,6 @@ func _process(delta: float) -> void:
 			_colocar_objeto()
 			if _t >= _t_anticipar:
 				_soltar_al_aire()
-				estado = Estado.LANZANDO
-				_t = 0.0
 		Estado.LANZANDO:
 			var kk: float = clampf(_t / 0.09, 0.0, 1.0)
 			var peso: float = clampf((_t_remate - _t) / T_REMATE_PESO, 0.0, 1.0)
@@ -746,11 +753,8 @@ func _fase_coger() -> void:
 		ultimo = {"accion": "coger", "tipo": tipo, "t_fondo": snappedf(_t, 0.001)}
 	if pequeno and _t >= _t_suelta and objeto != null:
 		# objeto ligero: sale de la mano derecha en el instante medido del clip `coger_lanzar`, hacia donde mira, y la jugadora acaba el gesto (remate)
-		_soltar_al_aire()
-		ultimo["t_suelta"] = snappedf(_t, 0.001)
-		estado = Estado.LANZANDO
 		_t_remate = maxf(_t_total - _t_suelta, 0.05)
-		_t = 0.0
+		_soltar_al_aire()
 		return
 	if _t >= _t_total and not jugador.en_gesto():
 		estado = Estado.CARGANDO
@@ -777,7 +781,7 @@ func _fase_soltar() -> void:
 		_dejar(objeto, _pos_soltar)
 		_sonar_manos("coger_apoyo")          # 6/12 revisión SFX N07: el apoyo, cuando toca el suelo
 		ultimo = {"accion": "soltar", "tipo": tipo, "punto": _pos_soltar, "celda": Terreno3D.celda_de(_pos_soltar)}
-		soltado.emit(tipo, _pos_soltar)
+		var apoyado := tipo
 		PlayLog.event("cogible_soltar", {"tipo": tipo})
 		if _brazos != null:
 			_brazos.influence = 0.0
@@ -787,6 +791,7 @@ func _fase_soltar() -> void:
 			_t = 0.0
 		else:
 			estado = Estado.LIBRE
+		soltado.emit(apoyado, _pos_soltar)
 
 
 ## Pone el objeto donde toca según la fase. Se llama cada fotograma Y cada vez que el esqueleto se actualiza (`skeleton_updated`): solo ahí valen las posiciones de los huesos con las capas

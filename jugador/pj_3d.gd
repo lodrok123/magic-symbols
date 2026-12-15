@@ -295,6 +295,12 @@ var _modelo: Node3D = null
 var _equipo: Array[Node3D] = []
 var _ap: AnimationPlayer = null
 var _arbol: ArbolAnimPj = null   ## A1: la máquina de estados de la animación (ArbolAnimPj). Es lo ÚNICO que reproduce clips: `_ap` solo se lee.
+var enlazar_zancada := true
+## 0 marcha sin capa, 1 brazos, 2 brazos y clavículas.
+var mascara_apuntar := 2
+var paso_direccional := true
+const PasoApuntado = preload("res://jugador/paso_apuntado_3d.gd")
+var paso_apuntado: PasoApuntado
 ## Qué estados existen: ArbolAnimPj.GRAFO_HEROE (todos) o GRAFO_REDUCIDO (enemigos: idle, andar, correr, atacar, lanzar, golpeado, muerto).
 var grafo: String = ArbolAnimPj.GRAFO_HEROE:
 	set(v):
@@ -392,7 +398,7 @@ func cargar(p_id: String) -> bool:
 		_arbol = ArbolAnimPj.new()
 		_arbol.name = "ArbolAnim"
 		_ap.get_parent().add_child(_arbol)
-		_arbol.montar(_ap, grafo)
+		_arbol.montar(_ap, grafo, _buscar_clip("cast_conjuro_mantener") if id == "jugadora_intermedia" else "")
 
 	_anular_raiz("roll")
 	_colocar_nado()
@@ -997,6 +1003,8 @@ func lanzar(forma: String, elemento: String, punto: String = "", sostener: float
 ## Para las partículas de la mano y vuelve a idle. `devolver_libro` false = el libro se queda en la mano (Jugador3D.terminar_apuntar lo usa al SOLTAR
 ## para lanzar: el libro tiene que seguir en la mano durante el lanzamiento); true = lo guarda en el cinto (el final de siempre).
 func soltar_lanzar(devolver_libro: bool = true) -> void:
+	if _arbol != null:
+		_arbol.poner_mascara_libro(0)
 	_quitar_chispas()
 	if _casteo != null and is_instance_valid(_casteo) and _casteo.activo():
 		if devolver_libro:
@@ -1637,6 +1645,23 @@ func rol_apuntar() -> String:
 	if casteo_libro() != null and _buscar_clip("cast_conjuro_mantener") != "":
 		return "cast_conjuro_mantener"
 	return "leer"
+
+
+func apuntar_andando(movimiento: Vector3 = Vector3.ZERO) -> void:
+	jugar("walk")
+	if _arbol == null:
+		return
+	var frente := _casteo != null and _casteo.fase == "apuntar" and _casteo.variante == "frente"
+	_arbol.poner_mascara_libro(mascara_apuntar if frente and _arbol.estado == "andar" else 0)
+	if _arbol.mascara_libro == 0:
+		return
+	if not is_instance_valid(paso_apuntado) and paso_direccional:
+		paso_apuntado = PasoApuntado.new()
+		if not paso_apuntado.preparar(self, _arbol, _casteo._sk):
+			paso_apuntado.free()
+			paso_apuntado = null
+	if is_instance_valid(paso_apuntado):
+		paso_apuntado.orientar(movimiento if paso_direccional else global_basis.z)
 
 
 func _esconder_libro_mano() -> void:
@@ -2725,6 +2750,10 @@ func _reproducir(nombre: String, una_vez: bool, vel: float, mezcla: float, _forz
 	# (walk) de golpe, y si la IA alterna quieto/andando en el borde del rango se ve como tirones. Medido en los GLB.
 	var v: float = vel * float(VEL_CLIP.get(nombre, 1.0)) * float(VEL_CLIP_PJ.get(id, {}).get(nombre, 1.0))
 	var opciones: Dictionary = {"bucle": bucle, "vel": v, "mezcla": mezcla}
+	if id == "jugadora_intermedia" and nombre in ["walk", "run"]:
+		opciones.fase_pie = -1.0
+		if enlazar_zancada and desde == 0.0 and not una_vez:
+			opciones.fase_pie = preload("res://jugador/apoyos_pie.gd").entrada(_arbol, nombre, clip, _ap.get_animation(clip).length)
 	var f: float = clampf(desde, 0.0, 0.95)
 	if f > 0.0 and _ap != null and _ap.has_animation(clip):
 		opciones["desde"] = f * _ap.get_animation(clip).length         # 5/12: empieza por esa fracción del clip (el recorte del árbol)

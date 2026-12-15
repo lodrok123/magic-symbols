@@ -286,12 +286,14 @@ static func _sonido(j: Node, nombre: String, pos: Vector3, db: float, tono: floa
 # ---------------------------------------------------------------------------------------------------------------------
 
 ## Cada paso (lo llama `Jugador3D._sonar_pasos`): polvo y huellas según el suelo, o vadeo si hay agua poco profunda. Piedra y puente: nada.
-static func paso(j, correr: bool) -> void:
+static func paso(j, correr: bool, apoyo: Vector3 = Vector3.INF) -> void:
 	if j == null or j.pj == null or not j.is_inside_tree():
 		return
-	var c: Vector2i = Terreno3D.celda_de(j.position)
+	var alternar := apoyo == Vector3.INF
+	var base: Vector3 = j.position if alternar else apoyo
+	var c: Vector2i = Terreno3D.celda_de(base)
 	if Terreno3D.es_agua(c) and not j.nadando:
-		_paso_agua(j, correr)
+		_paso_agua(j, correr, base)
 		return
 	if not Sensacion3D.ACTIVA:
 		return
@@ -300,16 +302,16 @@ static func paso(j, correr: bool) -> void:
 	var tipo: int = _tipo_pie(j, c)
 	var k: float = 1.0 if correr else 0.0
 	# 7/12 (MS-322): mojado u orilla → gotas bajas en vez de polvo (en hierba siguen además sus motas verdes); seco → el polvo de siempre.
-	var moja: int = humedad_pie(j.position)
-	var punto: Vector3 = j.position
+	var moja: int = humedad_pie(base)
+	var punto: Vector3 = base
 	if moja > 0:
 		if tipo == 0:
-			punto = polvo_paso(j, j.position, k, tipo)                 # motas verdes (ya elige el pie)…
+			punto = polvo_paso(j, base, k, tipo, alternar)
 			salpica_paso(j, punto, k, moja, false)                    # …y las gotas en ese mismo pie
 		else:
-			punto = salpica_paso(j, j.position, k, moja)
+			punto = salpica_paso(j, base, k, moja, alternar)
 	else:
-		punto = polvo_paso(j, j.position, k, tipo)
+		punto = polvo_paso(j, base, k, tipo, alternar)
 	if tipo == 1 or tipo == 2:
 		var hu: Huellas3D = Huellas3D.de(j.mundo)
 		if hu != null:
@@ -319,7 +321,7 @@ static func paso(j, correr: bool) -> void:
 
 ## El polvo de un paso en `pos_pie`: `k` 0 = andando, 1 = corriendo; `tipo` 0 hierba (motas verdes que saltan), 1 camino, 2 tierra; 3 (piedra) nada. El pie alterna a ±POLVO_PASO_LADO de la marcha.
 ## Devuelve el punto donde puso el pie (o `pos_pie` si no hizo nada).
-static func polvo_paso(j, pos_pie: Vector3, k: float, tipo: int) -> Vector3:
+static func polvo_paso(j, pos_pie: Vector3, k: float, tipo: int, alternar: bool = true) -> Vector3:
 	if not Sensacion3D.ACTIVA or not POLVO_PASO_ACTIVO or j == null or not j.is_inside_tree() or tipo < 0 or tipo > 2:
 		return pos_pie
 	var e: EstCam = estado(j)
@@ -329,7 +331,9 @@ static func polvo_paso(j, pos_pie: Vector3, k: float, tipo: int) -> Vector3:
 	var signo: float = 1.0 if e.par == 0 else -1.0
 	var pie: int = e.par
 	e.par = 1 - e.par
-	var punto: Vector3 = pos_pie + Vector3(-dir.z, 0.0, dir.x) * (POLVO_PASO_LADO * signo) + Vector3(0.0, 0.04, 0.0)
+	var punto: Vector3 = pos_pie + Vector3.UP * 0.04
+	if alternar:
+		punto += Vector3(-dir.z, 0.0, dir.x) * (POLVO_PASO_LADO * signo)
 	if tipo == 0:
 		# Hierba: unas motas verdes que saltan MOTAS_PASO_SALTO u y caen (al correr por hierba alta o crecida, más: W2).
 		var n: int = MOTAS_PASO_N
@@ -652,9 +656,9 @@ static func _con_estela(e: EstCam) -> bool:
 
 
 ## Un paso con los pies en agua poco profunda: onda, tres gotas y un chapoteo bajito más agudo.
-static func _paso_agua(j, _correr: bool) -> void:
-	var c: Vector2i = Terreno3D.celda_de(j.position)
-	var p := Vector3(j.position.x, Terreno3D.superficie_agua(c), j.position.z)
+static func _paso_agua(j, _correr: bool, base: Vector3) -> void:
+	var c: Vector2i = Terreno3D.celda_de(base)
+	var p := Vector3(base.x, Terreno3D.superficie_agua(c), base.z)
 	var e: EstCam = estado(j)
 	if not _con_estela(e):
 		_onda(j, p, ONDA_PASO)                                          # las ondas son del mundo: no las apaga Sensacion3D.ACTIVA

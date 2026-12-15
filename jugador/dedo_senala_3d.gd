@@ -14,6 +14,9 @@ var _indice: PackedInt32Array = []
 var _dedos: Array = []                           ## [[f1, f2, f3], …] corazón, anular, meñique
 var _pulgar: PackedInt32Array = []
 var _mano: int = -1
+var pagina := Vector3.ZERO
+var peso_pagina := 0.0
+var _punta := -1
 var _idx1: int = -1
 var _men1: int = -1
 
@@ -21,6 +24,7 @@ var _men1: int = -1
 func _preparar(sk: Skeleton3D) -> void:
 	var pre: String = "mixamorig_%sHand" % lado
 	_mano = sk.find_bone(pre)
+	_punta = sk.find_bone(pre + "Index4")
 	_idx1 = sk.find_bone(pre + "Index1")
 	_men1 = sk.find_bone(pre + "Pinky1")
 	if _mano < 0 or _idx1 < 0 or _men1 < 0:
@@ -65,6 +69,18 @@ func _process_modification_with_delta(_delta: float) -> void:
 	for b in _indice:
 		if b >= 0:
 			sk.set_bone_pose_rotation(b, sk.get_bone_rest(b).basis.get_rotation_quaternion())
+	# El IK extiende el antebrazo por su eje. La punta real del índice no
+	# es colineal. Solo durante la lectura en marcha, cerrar el ángulo residual.
+	if peso_pagina > 0.0 and _punta >= 0:
+		var mano := sk.get_bone_global_pose(_mano)
+		var eje := sk.get_bone_global_pose(_punta).origin - mano.origin
+		var destino := sk.to_local(pagina) - mano.origin
+		if eje.length_squared() > 0.000001 and destino.length_squared() > 0.000001:
+			var q := Quaternion(eje.normalized(), destino.normalized())
+			var k := minf(1.0, deg_to_rad(38.0) / maxf(q.get_angle(), 0.001)) * peso_pagina
+			var padre := sk.get_bone_global_pose(sk.get_bone_parent(_mano)).basis.orthonormalized()
+			var rot := Basis(Quaternion.IDENTITY.slerp(q, k)) * mano.basis.orthonormalized()
+			sk.set_bone_pose_rotation(_mano, (padre.inverse() * rot).get_rotation_quaternion())
 	var eje_g: Vector3 = _lado_palma(sk)
 	for cadena in _dedos:
 		_doblar(sk, cadena, DOBLA, eje_g)

@@ -31,6 +31,9 @@ func _escenario() -> void:
 	_ok("1 el jugador trae el nodo CargarObjeto3D y el interruptor está en true", c != null and CargarObjeto3D.RECOGER_ACTIVO and c.activo)
 	if c == null:
 		return
+	c.lanzado.connect(_comprobar_vuelo)
+	c.soltado.connect(func(_tipo: String, _pos: Vector3):
+		_ok("B1 al apoyar ya no hay objeto en manos", c.objeto == null and c.estado != CargarObjeto3D.Estado.SOLTANDO))
 	lanzador.tinta = null
 	j.vida = 100000.0
 	_claro()
@@ -46,6 +49,19 @@ func _escenario() -> void:
 	await _respaldo()
 	await _interruptor()
 	await _cofre()
+
+
+func _comprobar_vuelo(tipo: String, _destino: Vector3) -> void:
+	var v: Dictionary = c._vuelos.back()
+	var veces := 0
+	for vuelo in c._vuelos:
+		if vuelo.objeto == v.objeto:
+			veces += 1
+	_ok("B1 %s solo en vuelo al emitir" % tipo, veces == 1 and c.objeto == null and c.estado == CargarObjeto3D.Estado.LANZANDO)
+	var error := float(c.ultimo.t_suelta) - float(c.ultimo.objetivo_suelta)
+	_ok("B1 %s suelta en el tick previsto" % tipo, error >= -0.001 and error <= c.get_process_delta_time() + 0.001, str(error))
+	c.al_recibir_golpe()
+	_ok("B1 golpe posterior no recupera ni rompe la carga", c._en_vuelo(v.objeto) and c.objeto == null)
 
 
 # ---------------------------------------------------------------------------------------------------------------------

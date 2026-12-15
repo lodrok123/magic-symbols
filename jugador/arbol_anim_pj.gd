@@ -40,6 +40,7 @@ const MAX_HISTORIAL: int = 16
 
 var grafo: String = GRAFO_HEROE
 var estado: String = ""                  ## el estado al que se ha pedido ir (el destino); `estado_real()` es el que la máquina tiene ahora
+var reproduccion := 0
 var vel_estado: float = 1.0              ## la velocidad con que se pidió la reproducción actual (VEL_CLIP, vel de `jugar`...)
 var rechazos: int = 0
 var historial: Array = []                ## [{de, a, ok, motivo}] los últimos MAX_HISTORIAL cambios y rechazos (para la pestaña F5 del lab)
@@ -62,13 +63,16 @@ var retenido: bool = false:
 
 var _ap: AnimationPlayer = null
 var _sm: AnimationNodeStateMachine = null
+var _brazos: AnimationNodeBlend2
+var _claviculas: Array[NodePath] = []
+var mascara_libro := 0
 var _def: Dictionary = {}                ## estado → {clip, desde, hasta, bucle}
 var _pendiente: Dictionary = {}          ## la petición hecha antes de que el árbol pudiera arrancar (el personaje aún no estaba en la escena)
 var _viejo: bool = false                 ## true entre `pedir()` y la siguiente actualización del árbol: ahí `posicion()` aún es la del estado anterior
 
 
 ## Monta el árbol sobre el AnimationPlayer `ap` del modelo. Hay que llamarlo con el árbol ya colgado del mismo padre que `ap`.
-func montar(ap: AnimationPlayer, p_grafo: String = GRAFO_HEROE) -> void:
+func montar(ap: AnimationPlayer, p_grafo: String = GRAFO_HEROE, pose_libro: String = "") -> void:
 	_ap = ap
 	grafo = p_grafo
 	root_node = get_path_to(ap.get_node(ap.root_node))
@@ -78,13 +82,59 @@ func montar(ap: AnimationPlayer, p_grafo: String = GRAFO_HEROE) -> void:
 	var ts := AnimationNodeTimeScale.new()
 	bt.add_node("SM", _sm, Vector2(0, 0))
 	bt.add_node("TS", ts, Vector2(220, 0))
-	bt.connect_node("TS", 0, "SM")
+	if pose_libro != "" and _montar_pose_libro(bt, pose_libro):
+		bt.connect_node("TS", 0, "Brazos")
+	else:
+		bt.connect_node("TS", 0, "SM")
 	bt.connect_node("output", 0, "TS")
 	tree_root = bt
 	# El árbol manda; el reproductor propio se queda quieto (si no, los dos escribirían las mismas pistas).
 	ap.stop()
 	ap.active = false
 	active = true
+
+
+## El clip de sostener se muestrea en su primera pose, antes del IK del libro.
+## Ninguna pista de raíz, columna, cuello o piernas entra en la máscara.
+func _montar_pose_libro(bt: AnimationNodeBlendTree, clip: String) -> bool:
+	var anim := _ap.get_animation(clip)
+	if anim == null:
+		return false
+	var mezcla := AnimationNodeBlend2.new()
+	mezcla.filter_enabled = true
+	var lados := 0
+	for i in anim.get_track_count():
+		if anim.track_get_type(i) != Animation.TYPE_ROTATION_3D:
+			continue
+		var pista := anim.track_get_path(i)
+		var nombre := String(pista.get_concatenated_subnames()).trim_prefix("mixamorig_")
+		if nombre in ["LeftShoulder", "RightShoulder"]:
+			_claviculas.append(pista)
+		elif nombre in ["LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm", "RightHand"]:
+			mezcla.set_filter_path(pista, true)
+			lados |= 1 if nombre.begins_with("Left") else 2
+	if lados != 3:
+		return false
+	_brazos = mezcla
+	var pose := AnimationNodeAnimation.new()
+	pose.animation = clip
+	bt.add_node("PoseLibro", pose, Vector2(-220, 220))
+	bt.add_node("Sostener", AnimationNodeTimeScale.new(), Vector2(0, 220))
+	bt.add_node("Brazos", mezcla, Vector2(120, 100))
+	bt.connect_node("Sostener", 0, "PoseLibro")
+	bt.connect_node("Brazos", 0, "SM")
+	bt.connect_node("Brazos", 1, "Sostener")
+	return true
+
+
+func poner_mascara_libro(modo: int) -> void:
+	if _brazos == null or modo == mascara_libro:
+		return
+	for pista in _claviculas:
+		_brazos.set_filter_path(pista, modo == 2)
+	mascara_libro = modo
+	set("parameters/Sostener/scale", 0.0)
+	set("parameters/Brazos/blend_amount", 1.0 if modo != 0 else 0.0)
 
 
 func _process(_delta: float) -> void:
@@ -129,13 +179,16 @@ func pedir(p_estado: String, clip: String, o: Dictionary = {}) -> bool:
 		rechazado.emit(estado, p_estado, motivo)
 		return false
 	var largo: float = _ap.get_animation(clip).length
+	if p_estado != "andar":
+		poner_mascara_libro(0)
 	var desde: float = clampf(float(o.get("desde", 0.0)), 0.0, maxf(largo - 0.001, 0.0))
 	var hasta: float = float(o.get("hasta", 0.0))
 	if hasta <= 0.0 or hasta > largo:
 		hasta = largo
 	hasta = maxf(hasta, desde + 0.001)
-	_alta(p_estado, clip, desde, hasta, int(o.get("bucle", Animation.LOOP_LINEAR)))
+	_alta(p_estado, clip, desde, hasta, int(o.get("bucle", Animation.LOOP_LINEAR)), o.has("fase_pie"))
 	var anterior: String = estado
+	reproduccion += 1
 	estado = p_estado
 	_viejo = true
 	vel_estado = float(o.get("vel", 1.0))
@@ -151,6 +204,9 @@ func pedir(p_estado: String, clip: String, o: Dictionary = {}) -> bool:
 	if _pendiente.is_empty() and is_inside_tree() and active:
 		advance(0.0)
 		advance(0.0)
+		if float(o.get("fase_pie", -1.0)) >= 0.0 and estado_real() == p_estado:
+			set("parameters/SM/" + p_estado + "/Entrada/seek_request", float(o.fase_pie) * (hasta - desde))
+			advance(0.0)
 		_viejo = false
 	if anterior != p_estado:
 		estado_cambiado.emit(anterior, p_estado)
@@ -178,15 +234,25 @@ func _en_reducido(a: String) -> bool:
 
 
 ## Da de alta (o actualiza) el estado: su clip, el recorte y el bucle. Y las transiciones con todos los demás.
-func _alta(nombre: String, clip: String, desde: float, hasta: float, bucle: int) -> void:
+func _alta(nombre: String, clip: String, desde: float, hasta: float, bucle: int, con_fase: bool) -> void:
 	var nodo: AnimationNodeAnimation = null
 	if _sm.has_node(nombre):
-		nodo = _sm.get_node(nombre) as AnimationNodeAnimation
+		var actual := _sm.get_node(nombre)
+		nodo = actual.get_node("Clip") if actual is AnimationNodeBlendTree else actual
 	else:
 		nodo = AnimationNodeAnimation.new()
 		nodo.use_custom_timeline = true
 		nodo.stretch_time_scale = false
-		_sm.add_node(nombre, nodo)
+		if con_fase:
+			# Solo se busca dentro del clip entrante. El saliente sigue su curso.
+			var rama := AnimationNodeBlendTree.new()
+			rama.add_node("Clip", nodo)
+			rama.add_node("Entrada", AnimationNodeTimeSeek.new())
+			rama.connect_node("Entrada", 0, "Clip")
+			rama.connect_node("output", 0, "Entrada")
+			_sm.add_node(nombre, rama)
+		else:
+			_sm.add_node(nombre, nodo)
 		for otro in _def:
 			_transicion(otro, nombre)
 			_transicion(nombre, otro)

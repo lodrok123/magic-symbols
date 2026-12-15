@@ -1,11 +1,25 @@
 extends "res://herramientas/escenario_base.gd"
-## 7/12 (MS-322): fotos de la respuesta al paso: polvo tenue en camino/tierra seca y gotas bajas en suelo mojado. NECESITA VENTANA:
+## 7/12 (MS-322): fotos de la respuesta al paso: polvo tenue en camino/tierra seca y gotas bajas en suelo mojado.
 ##   godot --path . --script res://herramientas/captura_pasos.gd -- <carpeta>
+## Con --headless guarda solo CSV. Tras la carpeta, --distancia vuelve al sistema
+## anterior y --sin-enlace conserva los impactos sin alinear la zancada.
 ## Escena Bosque 01 v01. La jugadora anda y corre por un camino seco y, después, por el mismo camino con las casillas «mojadas». De cada toma, la
 ## pantalla entera y un recorte ampliado (×2) alrededor de los pies. Termina con «FALLOS: n».
 const RUTA_V01: String = "res://escenas/PruebaBosque01_v01.tscn"
 
 var _dir: String = ""
+var _traza: FileAccess
+var _tramo := ""
+var _apoyos := 0
+
+func _anotar(lado: int, punto: Vector3, correr: bool, sonido: String) -> void:
+	var j := jugador as Jugador3D
+	var a := j.pj._arbol
+	if lado != 0:
+		_apoyos += 1
+	_traza.store_line(",".join([_tramo, Engine.get_process_frames(), reloj.t, j.pj.id, a.estado_real(),
+			a.clip_actual(), a.posicion(), a.largo(), j.position.x, j.position.z, lado, punto.x, punto.z, int(correr), sonido]))
+	_traza.flush()
 
 
 func _foto(nombre: String) -> void:
@@ -55,15 +69,20 @@ func _fotos_en_marcha(nombre: String, ini: Vector2i) -> void:
 
 ## Anda (o corre) por la tira y saca tres fotos seguidas a mitad de camino.
 func _marcha(ini: Vector2i, d: Vector2i, correr: bool, nombre: String) -> void:
+	_tramo = nombre
+	_apoyos = 0
 	colocar_jugador(ini)
 	await avanzar_s(0.6)
 	var dest: Vector2i = ini + d * 5
 	if correr:
 		Input.action_press("correr")
-	_fotos_en_marcha(nombre, ini)              # sin await: saca las fotos mientras anda
+	if DisplayServer.get_name() != "headless":
+		_fotos_en_marcha(nombre, ini)              # sin await: saca las fotos mientras anda
 	await mover_hacia(dest, 8.0, 0.4)
 	Input.action_release("correr")
 	await avanzar_s(0.5)
+	if jugador.pasos_por_fase:
+		_ok(nombre + " usa apoyos del esqueleto", _apoyos > 0, str(_apoyos))
 	_ok("%s: la jugadora avanzó por la tira" % nombre, celda_jugador() != ini, "de %s a %s (meta %s)" % [ini, celda_jugador(), dest])
 
 
@@ -79,6 +98,11 @@ func _escenario() -> void:
 	if maqueta == null or jugador == null:
 		_ok("carga la escena", false)
 		return
+	jugador.pasos_por_fase = not a.has("--distancia")
+	jugador.pj.enlazar_zancada = jugador.pasos_por_fase and not a.has("--sin-enlace")
+	_traza = FileAccess.open(_dir.path_join("pisadas.csv"), FileAccess.WRITE)
+	_traza.store_line("tramo,frame,t,modelo,estado,clip,posicion,largo,x,z,lado,pie_x,pie_z,correr,sonido")
+	jugador.pisada.connect(_anotar)
 	for n in maqueta.find_children("*", "", true, false):
 		if n is Combate3D:
 			n.queue_free()                       # sin enemigos: solo los pasos

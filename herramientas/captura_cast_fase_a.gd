@@ -119,6 +119,8 @@ func _escenario() -> void:
 	if pj == null or vfx == null or vfx.tinta == null or lanzador.camara == null:
 		_ok("0 montaje completo (jugadora, ConjuroVfx3D con tinta, cámara de juego)", false)
 		return
+	if OS.get_cmdline_user_args().has("--ventanas"):
+		preload("res://herramientas/visor_ventanas_cast.gd").montar(jugador, reloj, SALIDA)
 	lanzador.conjuro_fase.connect(func(f: String, _e: String, _p: Vector3) -> void:
 		fases[f] = reloj.t
 		if f == "voluta" and lanzador.tiempos_fase_actual.size() == 3:

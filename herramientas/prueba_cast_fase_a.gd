@@ -90,6 +90,7 @@ func _escenario() -> void:
 		vfx = ConjuroVfx3D.conectar(lanzador, maqueta)
 	lanzador.conjuro_fase.connect(func(f: String, _e: String, _p: Vector3) -> void: fases.append([f, reloj.t]))
 	Sfx.REGISTRAR = true
+	_probar_ventana()
 
 	# --- 0 · los datos ---
 	for id in CastPoints.VARIACIONES:
@@ -148,8 +149,12 @@ func _escenario() -> void:
 			tl += await avanzar_s(0.03)
 		# 9/12 (merge): la ventana cuenta tiempo de JUEGO; el hitstop de salida del hechizo (Sensacion3D.juice_hechizo) la congela. Se mide desde que acaba.
 		var th: float = 0.0
+		var congelada := true
 		while float(jugador.get("_t_hitstop")) > 0.0 and th < 1.0:
+			var previo := float(jugador.get("_t_cola_lanzar"))
 			th += await avanzar_s(0.005)
+			congelada = congelada and is_equal_approx(previo, float(jugador.get("_t_cola_lanzar")))
+		_ok("B1 la pausa de impacto no consume la cola", congelada, str(th))
 		var resto: float = float(jugador.get("_t_lanzar"))
 		# Se espera con el contador de la propia jugadora (`_t_cola_lanzar`, tiempo de juego), no sumando fotogramas: a --fixed-fps 30 cada uno son 0,033 s
 		# y «esperar 0,05 y dar dos fotogramas» ya se pasaba de la ventana. El caso «pronto» pulsa en cuanto acaba el hitstop y comprueba que la pulsación
@@ -201,7 +206,16 @@ func _escenario() -> void:
 	await avanzar(2)
 	_ok("2 pulsar otra página pasada la ventana corta el cierre y empieza a apuntar la nueva", lanzador.modo_lanzar and not eventos("cast_cancelado").is_empty() and String(eventos("cast_cancelado").back().get("motivo", "")) == "pagina",
 		"modo_lanzar %s" % lanzador.modo_lanzar)
+	var inicio_marcha := jugador.position
+	_tecla(KEY_W, true)
+	await avanzar(12)
+	var libro := pj.casteo_libro()
+	_ok("B2 paso real y gesto de lectura simultáneos", jugador.position.distance_to(inicio_marcha) > 0.01 and pj._arbol.estado_real() == "andar" and pj._arbol.mascara_libro == 2 and libro != null and libro.fase == "apuntar",
+			"%s máscara=%d" % [pj._arbol.estado_real(), pj._arbol.mascara_libro])
+	_tecla(KEY_W, false)
 	lanzador._cancelar_modo()
+	await avanzar(2)
+	_ok("B2 cancelar retira la capa sin esperar al siguiente paso", pj._arbol.mascara_libro == 0)
 	await _reposo()
 	# Un haz (gesto sostenido) no se cancela.
 	CastPoints.POR_NOMBRE = _por_nombre0.duplicate()
@@ -317,6 +331,30 @@ func _escenario() -> void:
 	CastPoints.desde_diccionario(guardado)
 	CastPoints.POR_NOMBRE = (guardado["por_nombre"] as Dictionary).duplicate()
 	Sfx.REGISTRAR = false
+
+
+func _probar_ventana() -> void:
+	var j := Jugador3D.new()
+	var hitos: Array[String] = []
+	j.hito_cast.connect(func(_id: int, h: String, _t: float): hitos.append(h))
+	j._lanzando = true
+	j._avanzar_cola(0.2)
+	_ok("B1 antes del disparo no hay recuperación", not j.recuperando_lanzar() and not j.puede_cancelar_cast())
+	j.marcar_disparo()
+	_ok("B1 guardia y voltereta tienen recuperación inmediata", j.recuperando_lanzar() and not j.puede_cancelar_cast())
+	for i in 3:
+		j._avanzar_cola(1.0 / 60.0)
+	j.marcar_disparo()
+	_ok("B1 a 0,05 no se corta ni se reinicia por confirmación repetida", not j.puede_cancelar_cast() and is_equal_approx(j._t_cola_lanzar, 0.05))
+	for i in 3:
+		j._avanzar_cola(1.0 / 60.0)
+	_ok("B1 a 0,10 se puede cortar", j.puede_cancelar_cast())
+	j._avanzar_cola(0.02)
+	_ok("B1 a 0,12 sigue abierta la misma ventana", j.puede_cancelar_cast() and hitos == ["disparo", "permiso"])
+	j._lanzar_sostenido = true
+	j._avanzar_cola(0.3)
+	_ok("B1 haz sostenido sin salida anticipada", not j.recuperando_lanzar() and not j.puede_cancelar_cast())
+	j.free()
 
 
 func _hubo(fase: String) -> bool:

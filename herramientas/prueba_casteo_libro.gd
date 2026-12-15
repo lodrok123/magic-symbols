@@ -51,6 +51,9 @@ func _escenario() -> void:
 	_ok("0 la jugadora lanza con el libro (CasteoLibro3D montado sobre su esqueleto)", c != null and c._libro != null)
 	if c == null:
 		return
+	var visor := preload("res://herramientas/visor_ventanas_cast.gd").montar(jugador, reloj, "res://output/animacion_b")
+	var hitos: Array[String] = []
+	jugador.hito_cast.connect(func(_id: int, h: String, _cola: float): hitos.append(h))
 	var esperado: Dictionary = {"x_mano": "frente", "x_empuje": "frente", "x_haz": "frente", "alto_cielo": "arriba", "alto_alza": "arriba", "abajo_golpe": "suelo", "abajo_deja": "suelo"}
 	for id in esperado:
 		_ok("0 %s → %s" % [id, esperado[id]], CasteoLibro3D.variante_de_punto(String(id)) == String(esperado[id]), CasteoLibro3D.variante_de_punto(String(id)))
@@ -73,6 +76,7 @@ func _escenario() -> void:
 	await _reposo()
 	for nombre in RECETAS:
 		await _reposo()
+		hitos.clear()
 		_al_disparar = {}
 		t_disparo_fase[0] = -1.0
 		var t0: float = reloj.t
@@ -87,6 +91,8 @@ func _escenario() -> void:
 			await process_frame
 			t = reloj.t - t0
 		var d: Dictionary = _al_disparar
+		_ok("B1 %s un disparo y un cierre" % nombre, hitos.count("disparo") == 1 and hitos.count("cierre") == 1 and hitos.count("permiso") <= 1, str(hitos))
+		_ok("B1 %s el gesto y el disparo pertenecen a la misma acción" % nombre, visor.accion == jugador.accion_cast and visor.marcas.has("nace") and visor.marcas.has("disparo") and absf(visor.marcas.nace - visor.marcas.disparo) <= FOTOGRAMA * 1.5)
 		var t_disp: float = float(t_disparo_fase[0]) - t0
 		_ok("1 %s: el hechizo sale cuando nace el gesto, en t_disparo (%.3f s ± 1 fotograma)" % [nombre, previsto], not d.is_empty() and bool(d["nacio"]) and absf(t_disp - previsto) <= FOTOGRAMA * 1.5,
 			"medido %.3f · nacio %s" % [t_disp, d.get("nacio", "?")])

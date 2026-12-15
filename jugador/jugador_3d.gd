@@ -101,6 +101,11 @@ static var INV_VOLTERETA: float = 1.0
 ## y anotan `cast_cancelado` con el motivo. La ventana cuenta tiempo de juego: el hitstop de salida del hechizo (`Sensacion3D.juice_hechizo`) no la consume.
 static var LIBRE_TRAS_LANZAR: bool = true
 static var T_COLA_LANZAR: float = 0.10
+## La pose y la confirmación de juego se registran por separado. Solo
+## Lanzador3D confirma la salida. Los observadores nunca crean hechizos.
+signal hito_cast(accion: int, hito: String, cola: float)
+var accion_cast := 0
+var _disparo_confirmado := false
 const UMBRAL_ENTRADA_CANCELAR: float = 0.3         ## 9/12: módulo mínimo del vector de entrada de movimiento para cortar la cola
 ## --- 6.7 Beber poción: bloqueado mientras bebe; cura al terminar; un golpe la interrumpe ---
 const T_BEBER: float = 1.5
@@ -260,6 +265,10 @@ const AguaCorriente3D = preload("res://mundo/agua_corriente_3d.gd")   # 30/11: q
 const RADIO_AGUA_CASILLAS: int = AguaCorriente3D.RADIO_CASILLAS   ## a cuántas casillas de agua que corre empieza a oírse el río (30/11: lo decide AguaCorriente3D)
 const DB_AGUA: float = -8.0                  ## volumen del río con el agua pegada (estimado, no medido en el juego)
 var _dist_paso: float = 0.0
+const ApoyosPie = preload("res://jugador/apoyos_pie.gd")
+var apoyos := ApoyosPie.new()
+var pasos_por_fase := true
+signal pisada(lado: int, punto: Vector3, correr: bool, superficie: String)
 var _oyente: AudioListener3D = null
 var _rio: AudioStreamPlayer = null
 var _t_rio: float = 0.0
@@ -365,7 +374,7 @@ func ocupada_un_momento() -> bool:
 
 ## 6/12 (tanda 1): ¿está en la COLA del lanzamiento, con el hechizo ya fuera y solo el remate del clip por delante? Entonces rodar, la guardia y andar la cortan.
 func recuperando_lanzar() -> bool:
-	return LIBRE_TRAS_LANZAR and _lanzando and not _lanzar_sostenido and not muerto and (lanz == null or (not lanz.conjurando and not lanz.modo_lanzar))
+	return LIBRE_TRAS_LANZAR and _lanzando and _disparo_confirmado and not _lanzar_sostenido and not muerto and (lanz == null or (not lanz.conjurando and not lanz.modo_lanzar))
 
 
 ## 6/12 (tanda 1, decisión de Pablo): ¿hay un conjuro en marcha (hechizo aún sin salir) que la voltereta puede cancelar? (`Lanzador3D.cancelar_conjuro` devuelve tinta y recarga).
@@ -466,8 +475,23 @@ func apuntar_lanzar(elemento: String, _forma: String, ralentizado: float, conjur
 
 ## 9/12 (cast fase A): `Lanzador3D._disparar` avisa de que el hechizo acaba de salir: desde aquí cuenta la ventana de la cola (`_t_cola_lanzar`).
 func marcar_disparo() -> void:
-	if _lanzando:
+	if not _lanzando or _disparo_confirmado:
+		return
+	_disparo_confirmado = true
+	_t_cola_lanzar = 0.0
+	hito_cast.emit(accion_cast, "disparo", 0.0)
+
+
+func _avanzar_cola(delta: float) -> void:
+	if not recuperando_lanzar():
 		_t_cola_lanzar = 0.0
+		return
+	var previa := _t_cola_lanzar
+	_t_cola_lanzar += delta
+	# Seis ticks a 60 Hz pueden quedar unas ulp por debajo de 0,10.
+	if previa < T_COLA_LANZAR and _t_cola_lanzar >= T_COLA_LANZAR - 0.0000001:
+		_t_cola_lanzar = maxf(_t_cola_lanzar, T_COLA_LANZAR)
+		hito_cast.emit(accion_cast, "permiso", _t_cola_lanzar)
 
 
 ## ¿Se puede cortar ya la cola andando o con otra página? (hechizo fuera, no es un gesto sostenido y han pasado T_COLA_LANZAR s de juego.)
@@ -486,11 +510,14 @@ func pulsacion_lanzar() -> bool:
 
 ## 9/12 (cast fase A): el cierre del libro tras un lanzamiento REAL (fin natural o cortado; no al cancelar el apuntado sin lanzar): vuelve al cinto, suena el «clac» y sale el polvo de tinta.
 func _cerrar_libro_cast() -> void:
+	var cola_final := _t_cola_lanzar
+	_disparo_confirmado = false
 	_t_cola_lanzar = 0.0
 	var pos: Vector3 = global_position + Vector3(0.0, 0.9, 0.0)
 	if lanz != null and lanz.has_method("pos_libro"):
 		pos = lanz.call("pos_libro") as Vector3
 	pj.soltar_lanzar(true)                  # quita las motas, devuelve el libro al cinto y vuelve a idle
+	hito_cast.emit(accion_cast, "cierre", cola_final)
 	if is_inside_tree():
 		Sfx.play_en(self, "libro_cierra", pos)
 		TintaConjuro3D.polvo(mundo if mundo != null else self, pos)
@@ -499,6 +526,7 @@ func _cerrar_libro_cast() -> void:
 ## Sale del modo apuntar (al soltar o al cancelar): vuelve a idle. Si se soltó, lanzar_clip vuelve a poner el clip.
 ## `lanzando` true = se sale del apuntado PARA LANZAR: el libro se queda en la mano (T-CP1: no vuelve al cinto hasta que acabe el lanzamiento).
 func terminar_apuntar(lanzando: bool = false) -> void:
+	_disparo_confirmado = false
 	_conjuro_ual = false                           # al lanzar, `lanzar_clip` recibe el suyo
 	pj.set_velocidad_animacion(1.0)
 	pj.soltar_lanzar(not lanzando)
@@ -522,6 +550,9 @@ func mirada() -> Vector3:
 ## T-CP1: con `punto` (id de CastPoints) el clip es el del cast point (recortado, a su velocidad, con el libro en la mano que toca) y `_t_lanzar` dura
 ## lo que dura ese recorte; el disparo lo espera `Lanzador3D` mirando `fraccion_cast()`.
 func lanzar_clip(elemento: String, forma: String, punto: String = "", sostener: float = -1.0, conjuro_ual: bool = false) -> void:
+	accion_cast += 1
+	_disparo_confirmado = false
+	hito_cast.emit(accion_cast, "preparacion", 0.0)
 	pj.mirar(_mirada, 1.0)
 	_conjuro_ual = false
 	_lanzar_sostenido = sostener >= 0.0           # 6/12: un haz sostiene el gesto; su cola no se corta
@@ -1128,7 +1159,7 @@ func _process(delta: float) -> void:
 		_lanzando = false
 		_lanzar_sostenido = false
 		_cerrar_libro_cast()                # quita las motas, cierra el libro (clac + polvo de tinta) y vuelve a idle
-	_t_cola_lanzar = _t_cola_lanzar + delta if recuperando_lanzar() else 0.0      # 6/12: lo que lleva con el hechizo ya fuera
+	_avanzar_cola(delta)
 	if _roll_acelerado and _t_roll <= 0.0:
 		_roll_acelerado = false
 		if lanz == null or not lanz.modo_lanzar:      # (si la cortó apuntar en el tiempo bruja, la velocidad ya la manda `apuntar_lanzar`)
@@ -1255,11 +1286,15 @@ func _process(delta: float) -> void:
 		paso = Vector3.ZERO                       # la posición la marca el bloque (ya puesta): no se anda
 		mov = Vector3(float(_dir_empuje.x), 0.0, float(_dir_empuje.y))      # solo para mirar y animar hacia donde empuja
 	_empuje = _empuje.lerp(Vector3.ZERO, clampf(7.0 * delta, 0.0, 1.0))
+	var recorrido_pie := 0.0
+	var avance_pie := Vector3.ZERO
 	if paso.length() > 0.0001:
 		var antes: Vector3 = position
 		_mover_con_choque(paso)
 		if mov != Vector3.ZERO and not acoplada:
-			_sonar_pasos(position.distance_to(antes), corre_real)
+			avance_pie = position - antes
+			avance_pie.y = 0.0
+			recorrido_pie = avance_pie.length()
 		if _t_roll > 0.0 and position.distance_to(antes) < 0.0001:
 			_t_roll = 0.0                           # choca con algo: la voltereta se acaba ahí
 		if en_hielo and position.distance_to(antes) < paso.length() * 0.25:
@@ -1273,7 +1308,14 @@ func _process(delta: float) -> void:
 			mundo.call("marcar_pisado", Terreno3D.celda_de(position), Caminar3D.PISADO_CORRER if (corriendo and Sensacion3D.ACTIVA) else Caminar3D.PISADO_ANDAR)    # gamefeel W2: más marcado al correr
 
 	_vertical(delta, salto)
-	_animar(mov, corre_real)
+	_actualizar_apoyos(recorrido_pie, corre_real)
+	_animar(mov, corre_real, avance_pie)
+	# Anclar la entrada antes del siguiente avance. Si el primer tick cruza
+	# una marca al pasar de andar a correr, también le corresponde una pisada.
+	if pasos_por_fase and pj._arbol != null and apoyos.serie != pj._arbol.reproduccion and apoyos.preparar(pj):
+		var a := pj._arbol
+		if a.estado_real() == a.estado and a.largo() > 0.0:
+			apoyos.anterior = a.posicion() / a.largo()
 	Caminar3D.actualizar(self, mov != Vector3.ZERO, delta)     # 2/11 (gamefeel W1-W5): cuerpo, cámara, rastro de la hierba, agua, hojas y pájaros
 	_actualizar_sonido(delta)
 	_sincronizar()
@@ -1432,9 +1474,28 @@ func _gestionar_empuje(delta: float, mov: Vector3) -> bool:
 	return false
 
 
-## Un paso cada `DIST_PASO_*` unidades recorridas (no cada X segundos: así el ritmo sigue a la velocidad real, también si choca contra
-## una pared y apenas avanza). El sonido depende del suelo de la casilla (`_tipo_suelo` de la maqueta): hierba, piedra, o el paso
-## de siempre (tierra y camino).
+## El clip saliente decide el último impacto de este tick. La distancia
+## posterior al choque habilita la pisada y es el respaldo sin perfil.
+func _actualizar_apoyos(recorrido: float, correr: bool) -> void:
+	if not pasos_por_fase or not apoyos.preparar(pj):
+		if not pasos_por_fase and apoyos.serie >= 0:
+			apoyos.reiniciar()
+		if recorrido > 0.0001:
+			_sonar_pasos(recorrido, correr)
+		return
+	_dist_paso = 0.0
+	var a := pj._arbol
+	var largo := a.largo()
+	var fase := a.posicion() / largo if largo > 0.0 and a.estado_real() == a.estado else -1.0
+	var marcas := apoyos.avanzar(fase, recorrido > 0.0001 and en_suelo and not nadando and _t_roll <= 0.0)
+	if marcas == 3:
+		var primero := 3 - apoyos.ultimo
+		_emitir_pisada(correr, primero, apoyos.punto(pj, primero, position))
+		marcas = apoyos.ultimo
+	if marcas != 0:
+		_emitir_pisada(correr, marcas, apoyos.punto(pj, marcas, position))
+
+
 func _sonar_pasos(recorrido: float, correr: bool) -> void:
 	if nadando or not en_suelo or _t_roll > 0.0:
 		_dist_paso = 0.0
@@ -1443,15 +1504,22 @@ func _sonar_pasos(recorrido: float, correr: bool) -> void:
 	if _dist_paso < (DIST_PASO_CORRER if correr else DIST_PASO_ANDAR):
 		return
 	_dist_paso = 0.0
-	Caminar3D.paso(self, correr)         # 2/11 (gamefeel W1/W4): polvo, huellas y vadeo en cada paso
+	_emitir_pisada(correr)
+
+
+func _emitir_pisada(correr: bool, lado: int = 0, punto: Vector3 = Vector3.INF) -> void:
+	Caminar3D.paso(self, correr, punto)
+	var suelo := position if punto == Vector3.INF else punto
+	var celda := Terreno3D.celda_de(suelo)
 	var tipo: int = 0
 	if mundo.has_method("_tipo_suelo"):
-		tipo = int(mundo.call("_tipo_suelo", Terreno3D.celda_de(position)))
+		tipo = int(mundo.call("_tipo_suelo", celda))
 	# 27/10: sobre un puente (letra «b», tablones) suena a madera.
-	if Terreno3D.letra_de(Terreno3D.celda_de(position)) == "b":
-		Sfx3D.play(self, "paso_madera")
-		return
-	Sfx3D.play(self, "paso_roca" if tipo == 3 else ("paso_hierba" if tipo == 0 else "paso_tierra"))
+	var sonido := "paso_roca" if tipo == 3 else ("paso_hierba" if tipo == 0 else "paso_tierra")
+	if Terreno3D.letra_de(celda) == "b":
+		sonido = "paso_madera"
+	Sfx3D.play(self, sonido)
+	pisada.emit(lado, suelo, correr, sonido)
 
 
 ## El oyente va en los pies del jugador y gira como la cámara (izquierda/derecha del sonido = izquierda/derecha de la pantalla);
@@ -2016,7 +2084,7 @@ func _cambiar_nado(n: bool) -> void:
 var animacion_externa: bool = false
 
 
-func _animar(mov: Vector3, correr: bool) -> void:
+func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO) -> void:
 	if animacion_externa:
 		return
 	if _t_roll > 0.0 or _t_beber > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0:
@@ -2030,7 +2098,7 @@ func _animar(mov: Vector3, correr: bool) -> void:
 		# Andando el clip sigue el ritmo del mundo (a `TIEMPO_PAGINA` los pies no patinan); quieta la pose va a velocidad normal, como en `apuntar_lanzar`.
 		pj.set_velocidad_animacion(1.0 if mov != Vector3.ZERO else 1.0 / maxf(Engine.time_scale, 0.1))
 		if mov != Vector3.ZERO:
-			pj.jugar("walk")
+			pj.apuntar_andando(avance_pie)
 		elif _conjuro_ual:
 			pj.apuntar_conjuro()                       # 25/11: quieta, el conjuro (entrar → mantener); no lo reinicia si ya suena
 		else:
