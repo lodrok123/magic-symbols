@@ -659,7 +659,7 @@ const CLAVES: Dictionary = {
 	"cofre": {"aparece_si": "expr", "abierto": "flag", "modelo": "s:legendario|epico", "abre_si": "expr", "glifo": "glifo", "sello": "sello", "da": "da", "gasta": "b", "reto": "flag", "reto_en": "celdas"},
 	"muro": {"golpes": "f", "termica": "b", "calor": "f", "modelo": "s:muro_agrietado|roca_est_1", "flag": "flag"},
 	"lava": {"celdas": "celdas", "vuelve": "f"},
-	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b"},
+	"seta": {"variante": "s:roja|azul|marron", "rebrota": "f", "madura": "b", "riego": "f"},
 	"zona_recolectables": {"bioma": "s:bosque|ruinas|cueva|pantano", "min": "f", "max": "f", "rebrota": "f", "sitios": "celdas"},      # 1/12: recolectables AL AZAR (mundo/recolectables_azar.gd): se sortea al cargar
 	"alga": {"coge_si": "expr", "rebrota": "f"},
 	"basalto": {"coge_si": "expr", "rebrota": "f"},
@@ -683,7 +683,7 @@ const CLAVES: Dictionary = {
 	"balsa": {"ruta": "celdas", "cofre": "id", "calado": "f", "vel": "f", "carga": "b", "roca": "s:mediana|pequena"},        # 15/12: `carga=si`: la tierra la carga (cala más) y el agua la descarga
 	"viga_baja": {"limite": "f", "eje": "s:x|z"},        # 15/12: solo pasa la balsa que cala `limite` o más (0,26); `eje=z`: la viga va de norte a sur
 	"vado": {"limite": "f"},        # 15/12: solo pasa la balsa que cala `limite` o menos (0,24)
-	"colgante": {"tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f"},        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
+	"colgante": {"alto": "b", "tipo": "s:cesta|cubo|contrapeso|balanza", "pide": "f", "en": "celdas", "agua": "f", "gotea": "f", "arde": "b", "lado": "s:n|e|s|o", "flag": "flag", "dosis": "f", "molino": "id", "ayuda": "f"},        # 15/12: molino= un molino que tira de la misma cuerda mientras gira (suma `ayuda`, 1) · R9: flag= guarda la carga y calza al tirar; dosis= hechizos de agua para llenar el cubo
 	"secuencia": {"de": "celdas", "flag": "flag", "muescas": "b"},
 	"mural": {"de": "celdas", "flag": "flag"},
 	"nido": {},
@@ -3739,6 +3739,7 @@ func _crear(pz: Pieza) -> void:
 			var se := Recolectable3D.new()
 			se.name = pz.id
 			se.madura = bool(pz.p.get("madura", false))
+			se.riego = float(pz.p.get("riego", 0.0))
 			se.preparar(pz.celda, String(pz.p.get("variante", "")), float(pz.p.get("rebrota", 0.0)), mundo as Node)
 			cont.add_child(se)
 			pz.nodo = se
@@ -4609,6 +4610,8 @@ func _crear(pz: Pieza) -> void:
 				var at := ArbolTalable3D.new()
 				at.nivel = nivel
 				at.rebrota_s = float(pz.p.get("rebrota", ArbolTalable3D.REBROTA_S))
+				if mundo != null and (mundo as Object).has_method("_al_tender_losa"):
+					at.al_flotar = func(c_f: Vector2i) -> void: (mundo as Object).call("_al_tender_losa", c_f)
 				if mundo is Object and (mundo as Object).has_method("_pieza"):
 					at.modelos = func(id_m: String) -> Node3D: return (mundo as Object).call("_pieza", id_m) as Node3D
 				if mundo is Object and (mundo as Object).has_method("_nuevo_reactivo"):

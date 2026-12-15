@@ -42,6 +42,58 @@ var _hasta: Vector3 = Vector3.ZERO
 var _vel: float = 0.0
 var _espera: float = 0.0             ## s hasta poder reintentar tras fallar por bolsa llena
 var _visual: Node3D = null
+## 15/12 (idea «comida que se asa en el suelo», aceptada por Pablo): un objeto suelto que tiene versión de fuego (seta → seta asada, huevo → huevo asado…:
+## las mismas tablas de `Objetos.PLANTAS`) se ASA solo si pasa `T_ASAR` s en una casilla con fuego o pegada a una (`Combate3D.celdas_de_fuego`: brasero,
+## fogata, objeto ardiendo, zona de fuego, suelo quemado). Una sola vez por pieza.
+const T_ASAR: float = 2.5
+const CADA_ASAR: float = 0.4
+const HUEVO_ASADO: Dictionary = {"huevo": "huevo_asado"}
+static var _asados: Dictionary = {}
+var asado: bool = false                  ## ya se asó en el suelo
+var _calor: float = 0.0
+var _t_asar: float = 0.0
+
+
+## En qué se convierte `id` con fuego ("" = no se asa).
+static func asado_de(id: String) -> String:
+	if _asados.is_empty():
+		_asados = HUEVO_ASADO.duplicate()
+		for p in Objetos.PLANTAS:
+			var d: Dictionary = Objetos.PLANTAS[p]
+			var f: String = String((d.get("tabla", {}) as Dictionary).get("fuego", ""))
+			if f != "":
+				_asados[String(d.get("base", p))] = f
+	return String(_asados.get(id, ""))
+
+
+func junto_a_fuego() -> bool:
+	if not is_inside_tree():
+		return false
+	var fuego: Dictionary = Combate3D.celdas_de_fuego(get_tree(), get_tree().get_first_node_in_group("spellcaster") as Lanzador3D)
+	if fuego.is_empty():
+		return false
+	var c: Vector2i = Terreno3D.celda_de(global_position)
+	for d in [Vector2i.ZERO, Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		if fuego.has(c + d):
+			return true
+	return false
+
+
+func asar() -> bool:
+	var nuevo: String = asado_de(objeto)
+	if asado or recogido or nuevo == "":
+		return false
+	asado = true
+	objeto = nuevo
+	name = "Botin_" + nuevo
+	if _visual != null:
+		remove_child(_visual)
+		_visual.queue_free()
+		_visual = null
+	_poner_visual()
+	if is_inside_tree():
+		Sfx.play(self, "fuego")
+	return true
 
 
 ## Crea la pieza en `p_mundo` y la devuelve (null si no hay mundo). `pos` = donde cae el botín (los pies de quien lo suelta).
@@ -188,6 +240,16 @@ func _process(delta: float) -> void:
 			_t_salto = -1.0
 			_t = 0.0
 		return
+	if not asado and not imantado:
+		_t_asar += delta
+		if _t_asar >= CADA_ASAR:
+			_t_asar = 0.0
+			if asado_de(objeto) != "" and junto_a_fuego():
+				_calor += CADA_ASAR
+				if _calor >= T_ASAR:
+					asar()
+			else:
+				_calor = 0.0
 	if jugador == null or not is_instance_valid(jugador) or jugador.muerto:
 		position.y = _base_y + sin(_t * 3.0) * 0.06
 		return

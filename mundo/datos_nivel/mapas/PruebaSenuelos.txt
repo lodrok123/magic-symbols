@@ -20,3 +20,6 @@
 ; pieza puesto goblin 5 2 quieto=si
 ; pieza caldera caldera 15 6 niebla=si
 ; pieza guardia goblin 15 2 quieto=si
+; Sala de la derecha, al fondo · AVISPERO: tira la colmena con un golpe de tierra desde lejos: las abejas van a por quien tengan más cerca, que es el goblin de al lado.
+; pieza colmena colmena 18 4
+; pieza zumbado goblin 18 5 quieto=si

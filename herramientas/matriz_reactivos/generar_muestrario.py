@@ -324,6 +324,18 @@ s("caldera_niebla", "caldera", "niebla=si", demo=["fuego", "esperar:1", "agua", 
   probar="Fuego (1) y luego agua (2) a la caldera: el vapor se queda 8 s en su casilla y alrededor. Con enemigos corta la vista: eso se prueba en probar_senuelos.cmd.")
 
 
+# 15/12 (Pablo, en el chat: «ok aceptado»): segunda tanda de ideas de TOTK. El enjambre contra goblins se prueba en PruebaSenuelos.
+s("seta_riego", "seta", "riego=6",
+  probar="Coge la seta con E: queda un pie en el suelo. No vuelve sola: riégala (2) y a los 6 s sale otra. Sin regar, no sale nunca.")
+s("tronco_flota", "arbol", "modelo=pino talable=si", filas=filas((0, 2, 6, 2, "~")), demo=["tierra", "esperar:0.8", "tierra", "esperar:0.8", "tierra", "esperar:3"],
+  probar="Hay un río detrás del árbol. Tálalo (tres de tierra) tirando HACIA el río: el tronco cae al agua, flota y puedes cruzar por él. Si lo talas hacia otro lado cae en tierra, como siempre.")
+s("comida_asada", "nido", filas=filas((4, 4, 4, 4, "T")), extra=["; pieza comida_asada_b brasero 4 4 encendido=si"], demo=["tierra", "esperar:5"],
+  probar="Hay un brasero encendido delante del árbol del nido. Tierra (3) al árbol desde lejos: los huevos caen hacia ti, junto al brasero, y si no te acercas en unos 3 s se asan solos.")
+s("tinaja_apaga", "tinaja", "vuelca=si", filas=filas((3, 4, 3, 4, "T")), extra=["; pieza tinaja_apaga_b brasero 3 4 encendido=si"], obj=(3, 3), desde=(3, 1),
+  demo=["tierra", "esperar:1", "agua", "esperar:7"],
+  probar="Hay un brasero encendido al sur de la tinaja. Golpe de tierra (3) hacia el sur para girarla y luego riégala (2): al verter apaga el brasero y deja el suelo mojado.")
+
+
 def _mover(linea, ox, oy):
     if linea.startswith("; puzle "):
         return linea          # las reglas no llevan casillas (si algún día llevan `casilla(x,y)`, hay que moverlas aquí)

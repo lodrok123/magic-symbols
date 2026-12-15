@@ -81,6 +81,12 @@ var variante: String = ""
 ## (la seta, la flor y el corro de setas de letra `s`, `f`, `h` conservan su modelo de siempre). Se pone ANTES de entrar en el árbol. "" = la de la tabla.
 var pieza_propia: String = ""
 var rebrota: float = 0.0
+## 15/12 (idea «setas que rebrotan con riego», aceptada por Pablo): con `riego` > 0 la planta recogida queda VIVA (un pie en el suelo) y no vuelve sola:
+## el agua (`Materia.riega`) la riega y a los `riego` s vuelve a salir. Un riego por cosecha. Mapa: `riego=<s>`.
+var riego: float = 0.0
+var regada: bool = false                 ## regada y creciendo
+var riegos: int = 0                      ## veces que se ha regado (las pruebas)
+var _plazo: float = 0.0                  ## s del rebrote en curso (`rebrota` o `riego`)
 var recogido_ya: bool = false
 ## Condición para poder cogerlo (la misma expresión que `si=` de Puzle3D: `casilla(20,14).helada`). Vacía = siempre. Mientras no se cumpla NO se ve ni se coge:
 ## el alga aparece atrapada en el hielo y el basalto, sobre la roca recién enfriada; si la condición se pierde (el hielo se funde, la lava vuelve) desaparece.
@@ -508,7 +514,7 @@ func _aplicar_disponible() -> void:
 	if _visual != null:
 		_visual.visible = disponible and not recogido_ya
 	if is_instance_valid(_residuo): _residuo.visible = disponible and recogido_ya
-	collision_layer = Lanzador3D.CAPA_REACTIVO if (disponible and not recogido_ya) else 0
+	collision_layer = Lanzador3D.CAPA_REACTIVO if (disponible and (not recogido_ya or (riego > 0.0 and not regada))) else 0
 
 
 ## El basalto sobre roca enfriada por HIELO es obsidiana. Mira las lavas del nivel (grupo `lava3d`); solo cambia el objeto mientras no se haya transformado ni cogido.
@@ -531,6 +537,9 @@ func _refrescar_roca() -> void:
 
 func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> void:
 	if not spell_reacts(rune_data, _direccion, hechizo):
+		return
+	if recogido_ya:
+		regar()
 		return
 	var via: String = _via(rune_data,hechizo)
 	var nuevo: String = String(_tabla()[via])
@@ -583,6 +592,8 @@ func _contagiar_llama() -> void:
 
 ## Reacciona si aún está sin transformar y su planta tiene algo para ese elemento.
 func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechizo: Hechizo = null) -> bool:
+	if rune_data != null and recogido_ya and riego > 0.0:
+		return disponible and not regada and Materia.riega(Materia.de(hechizo if hechizo != null else rune_data))
 	if rune_data == null or recogido_ya or not disponible or planta == REBUSCA:
 		return false
 	var base: String = String((Objetos.PLANTAS.get(planta, {}) as Dictionary).get("base", planta))
@@ -737,8 +748,45 @@ func recoger() -> bool:
 	recogido.emit(objeto)                     # el sonido lo pone AvisoObjeto.mostrar, según la calidad (gamefeel S2)
 	if rebrota > 0.0:
 		_t = 0.0
+		_plazo = rebrota
 		_rebrotando = true
 		set_process(true)
+	elif riego > 0.0:
+		if not is_instance_valid(_residuo):
+			# El pie que queda vivo: una primitiva baja del color del objeto base (falta modelo).
+			var pie := MeshInstance3D.new()
+			var cil := CylinderMesh.new()
+			cil.top_radius = 0.07
+			cil.bottom_radius = 0.1
+			cil.height = 0.14
+			cil.radial_segments = 8
+			var mat := StandardMaterial3D.new()
+			mat.albedo_color = Color(0.86, 0.8, 0.68)
+			cil.material = mat
+			pie.mesh = cil
+			pie.position.y = 0.07
+			pie.name = "pie_vivo"
+			_residuo = pie
+			add_child(pie)
+		collision_layer = Lanzador3D.CAPA_REACTIVO        # sigue a tiro: se riega
+	return true
+
+
+## Riega la planta recogida: a los `riego` s vuelve a salir. Devuelve si ha servido.
+func regar() -> bool:
+	if not recogido_ya or riego <= 0.0 or regada:
+		return false
+	regada = true
+	riegos += 1
+	_t = 0.0
+	_plazo = riego
+	_rebrotando = true
+	collision_layer = 0
+	set_process(true)
+	if is_inside_tree():
+		Sfx.play(self, "agua")
+		if is_instance_valid(_residuo):
+			preload("res://presentacion/feedback_objeto_3d.gd").brotar(_residuo)
 	return true
 
 
@@ -778,9 +826,10 @@ func _process(delta: float) -> void:
 	if not _rebrotando:
 		return
 	_t += delta
-	if _t < rebrota:
+	if _t < _plazo:
 		return
 	_rebrotando = false
+	regada = false
 	if is_instance_valid(_residuo): _residuo.queue_free()
 	_residuo = null
 	set_process(not coge_si.is_empty())

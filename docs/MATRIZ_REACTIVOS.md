@@ -6,22 +6,28 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 
 ## Resumen
 
-- Piezas medidas: 143 (estímulos: fuego, agua, tierra, E, pulso).
-- Reaccionan a **fuego**: 54 de 143.
-- Reaccionan a **agua**: 47 de 143.
-- Reaccionan a **tierra**: 27 de 143.
-- Reaccionan a **E**: 41 de 143.
-- Reaccionan a **pulso**: 6 de 143.
+- Piezas medidas: 147 (estímulos: fuego, agua, tierra, E, pulso).
+- Reaccionan a **fuego**: 57 de 147.
+- Reaccionan a **agua**: 49 de 147.
+- Reaccionan a **tierra**: 30 de 147.
+- Reaccionan a **E**: 41 de 147.
+- Reaccionan a **pulso**: 6 de 147.
 - No reaccionan a nada de la demo (37): `l_totem_rayo`, `l_raiz`, `l_cofre`, `l_hierba`, `l_suelo`, `l_placa`, `l_charca`, `pulsador_presencia`, `puerta`, `puerta_reja`, `brasero_pared`, `cofre_llave`, `bejin`, `brote_chispa`, `cristal_escarcha`, `rebusca`, `nenufar`, `espadana`, `mecanismo_pinchos`, `mecanismo_roca`, `colgante_cesta`, `colgante_balanza`, `mamoa`, `bloque_piedra`, `bloque_hielo`, `roca_empujable`, `veta`, `receptor`, `vagoneta`, `nivel`, `totem`, `balsa`, `puente_losas`, `mural`, `contador`, `cable`, `bloque_conductor`.
-- Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 7 casos: `l_cuenco`+fuego, `brasero_pared`+fuego, `seto_mojable`+agua, `arbol`+fuego, `arbol`+tierra, `colgante_cubo`+agua, `resina_combustible`+tierra.
+- Lo que contesta la previsión (`spell_reacts`) no cuadra con lo medido en 8 casos: `l_cuenco`+fuego, `brasero_pared`+fuego, `seto_mojable`+agua, `arbol`+fuego, `arbol`+tierra, `colgante_cubo`+agua, `resina_combustible`+tierra, `tinaja_apaga`+fuego.
 - Errores de script durante la medida: 0.
+- FALLO del escenario (reposo): 0 cada tipo de pieza de Puzle3D.CLAVES está en un sello o excluido con motivo  sin medir: ["puente_tablas", "mazo_colgado", "viga_baja", "vado"]
+- FALLO del escenario (fuego): 0 cada tipo de pieza de Puzle3D.CLAVES está en un sello o excluido con motivo  sin medir: ["puente_tablas", "mazo_colgado", "viga_baja", "vado"]
+- FALLO del escenario (agua): 0 cada tipo de pieza de Puzle3D.CLAVES está en un sello o excluido con motivo  sin medir: ["puente_tablas", "mazo_colgado", "viga_baja", "vado"]
+- FALLO del escenario (tierra): 0 cada tipo de pieza de Puzle3D.CLAVES está en un sello o excluido con motivo  sin medir: ["puente_tablas", "mazo_colgado", "viga_baja", "vado"]
+- FALLO del escenario (E): 0 cada tipo de pieza de Puzle3D.CLAVES está en un sello o excluido con motivo  sin medir: ["puente_tablas", "mazo_colgado", "viga_baja", "vado"]
+- FALLO del escenario (pulso): 0 cada tipo de pieza de Puzle3D.CLAVES está en un sello o excluido con motivo  sin medir: ["puente_tablas", "mazo_colgado", "viga_baja", "vado"]
 
 ## Tabla
 
 | Pieza (sello) | Tipo | fuego | agua | tierra | E | pulso |
 |---|---|---|---|---|---|---|
-| `l_seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
+| `l_tronco` | tronco | estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
 | `l_totem_fuego` | totem | señal activado; activo false → true | — | — | — | — |
 | `l_totem_agua` | totem | — | señal activado; activo false → true | — | — | — |
 | `l_totem_rayo` | totem | — | — | — | — | — |
@@ -60,7 +66,7 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `brasero_pared` modelo=pared dura=6 | brasero | — (dice que reacciona y no cambia nada) | — | — | — | — |
 | `brasero_encendido` encendido=si | brasero | — | señal activado; señal llama; is_lit true → false | — | señal hoguera_abierta | — |
 | `seto` | seto | is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | — | — |
-| `seto_mojable` mojable=si | seto | is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — (dice que reacciona y no cambia nada) | — | — | — |
+| `seto_mojable` mojable=si | seto | is_lit false → true; estado 0 → 1; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — (dice que reacciona y no cambia nada) | — | — | — |
 | `cofre` abierto=mr.cofre.abierto da=oro:5 | cofre | — | — | — | señal abierto; es_abierto false → true; es_cerrado true → false; oro 0 → 5 | — |
 | `cofre_llave` abre_si=tener.llave gasta=si abierto=mr.cofre_llave.abierto da=oro:5 | cofre | — | — | — | — | — |
 | `cofre_epico` modelo=epico abierto=mr.cofre_epico.abierto da=oro:5 | cofre | — | — | — | señal abierto; es_abierto false → true; es_cerrado true → false | — |
@@ -95,9 +101,9 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `condensador` agua=6 capacidad=4 | condensador | señal cambio | — | — | — | — |
 | `liquidos` agua=1 aceite=1 salmuera=1 | liquidos | — | señal cambio | — | — | — |
 | `bancal_tocon` flag=mr.bancal_tocon.germino modelo=tocon | bancal | — | señal germino; germinado false → true | — | — | — |
-| `bancal_surco` flag=mr.bancal_surco.germino modelo=surco dir=n | bancal | — | señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 146134 | — | — | — |
+| `bancal_surco` flag=mr.bancal_surco.germino modelo=surco dir=n | bancal | — | señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 309210 | — | — | — |
 | `nube_veneno` vida=0 radio=1 | nube_veneno | ardiendo false → true; permanente true → false; señal disipada; pieza_en_el_mundo true → false; pieza_visible true → (nada) | — | — | señal envenenado_a; envenenadas 0 → 59 | — |
-| `respiradero` cada=4 vida=3 radio=1 | respiradero | señal prende; ardiendo false → true; señal se_apaga_llama | señal apagado; activo true → false; señal encendido_otra_vez | — | en_aviso true → false | — |
+| `respiradero` cada=4 vida=3 radio=1 | respiradero | señal prende; ardiendo false → true; señal se_apaga_llama | señal apagado; activo true → false; señal encendido_otra_vez | — | — | — |
 | `mecanismo_pinchos` tipo=pinchos | mecanismo | — | — | — | — | — |
 | `mecanismo_prensa` tipo=prensa cada=3 dura=1 | mecanismo | — | — | — | golpeando false → true | — |
 | `mecanismo_pendulo` tipo=pendulo dir=e | mecanismo | — | — | — | golpeando false → true | — |
@@ -161,8 +167,12 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 | `tocon_rebrota` modelo=pino talable=si rebrota=8 | arbol | — | — | golpes 0 → 1 | — | — |
 | `tinaja_vuelca` canal=4,3+3,4 vuelca=si | tinaja | — | señal activado; señal agua_llega; usado false → true | señal volcada; lado e → s; vuelcos 0 → 1 | — | — |
 | `nido_fuego` | nido | señal suelta; botin_en_el_suelo 0 → 1; quemas 0 → 1 | — | señal suelta; botin_en_el_suelo 0 → 1; sacudidas 0 → 1 | — | — |
-| `resina_combustible` | tronco_resina | bolsa cambia; objeto resina → ambar; botin_en_el_suelo 0 → 1; prendidos 0 → 2 | — | bolsa cambia (dice que NO reacciona) | — | — |
+| `resina_combustible` | tronco_resina | bolsa cambia; objeto resina → ambar; botin_en_el_suelo 0 → 2; prendidos 0 → 2 | — | bolsa cambia (dice que NO reacciona) | — | — |
 | `caldera_niebla` niebla=si | caldera | señal calentada; señal cambiado; caliente false → true; señal enfriada | — | señal cambiado; señal danada; abollada false → true | — | — |
+| `seta_riego` riego=6 | seta | objeto seta → seta_asada | objeto seta → seta_humeda | — | señal recogido; recogido_ya false → true; bolsa cambia | — |
+| `tronco_flota` modelo=pino talable=si | arbol | — | — | golpes 0 → 1 | — | — |
+| `comida_asada` | nido | señal suelta; botin_en_el_suelo 0 → 1; quemas 0 → 1 | — | señal suelta; botin_en_el_suelo 0 → 1; sacudidas 0 → 1 | — | — |
+| `tinaja_apaga` vuelca=si | tinaja | bolsa cambia (dice que NO reacciona) | señal activado; señal agua_llega; usado false → true | señal volcada; lado e → s; bolsa cambia; vuelcos 0 → 1 | — | — |
 
 ## Tipos de pieza que no se miden aquí
 
@@ -196,7 +206,7 @@ Límites: una sola flecha por pieza (lo que pide dos golpes no se ve), sin hechi
 
 La jugadora llega al sello y no hace nada. Lo que cambia aquí lo mueve el tiempo o su presencia, y está descontado de la tabla.
 
-- `respiradero`: senal:exhala, vars:exhalaciones.
+- `respiradero`: senal:exhala, vars:en_aviso, vars:exhalaciones.
 - `mecanismo_prensa`: senal:golpea, vars:_baja_sonada, vars:fase.
 - `mecanismo_pendulo`: senal:golpea, vars:fase.
 - `mecanismo_roca`: cond:golpeando, senal:golpea, vars:fase.

@@ -3103,6 +3103,105 @@
     "esperar:3"
    ],
    "libro": []
+  },
+  {
+   "nombre": "seta_riego",
+   "tipo": "seta",
+   "params": "riego=6",
+   "sin_pieza": false,
+   "obj": [
+    28,
+    116
+   ],
+   "desde": [
+    28,
+    118
+   ],
+   "origen": [
+    25,
+    113
+   ],
+   "probar": "Coge la seta con E: queda un pie en el suelo. No vuelve sola: riégala (2) y a los 6 s sale otra. Sin regar, no sale nunca.",
+   "demo": [],
+   "libro": []
+  },
+  {
+   "nombre": "tronco_flota",
+   "tipo": "arbol",
+   "params": "modelo=pino talable=si",
+   "sin_pieza": false,
+   "obj": [
+    36,
+    116
+   ],
+   "desde": [
+    36,
+    118
+   ],
+   "origen": [
+    33,
+    113
+   ],
+   "probar": "Hay un río detrás del árbol. Tálalo (tres de tierra) tirando HACIA el río: el tronco cae al agua, flota y puedes cruzar por él. Si lo talas hacia otro lado cae en tierra, como siempre.",
+   "demo": [
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:0.8",
+    "tierra",
+    "esperar:3"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "comida_asada",
+   "tipo": "nido",
+   "params": "",
+   "sin_pieza": false,
+   "obj": [
+    44,
+    116
+   ],
+   "desde": [
+    44,
+    118
+   ],
+   "origen": [
+    41,
+    113
+   ],
+   "probar": "Hay un brasero encendido delante del árbol del nido. Tierra (3) al árbol desde lejos: los huevos caen hacia ti, junto al brasero, y si no te acercas en unos 3 s se asan solos.",
+   "demo": [
+    "tierra",
+    "esperar:5"
+   ],
+   "libro": []
+  },
+  {
+   "nombre": "tinaja_apaga",
+   "tipo": "tinaja",
+   "params": "vuelca=si",
+   "sin_pieza": false,
+   "obj": [
+    52,
+    116
+   ],
+   "desde": [
+    52,
+    114
+   ],
+   "origen": [
+    49,
+    113
+   ],
+   "probar": "Hay un brasero encendido al sur de la tinaja. Golpe de tierra (3) hacia el sur para girarla y luego riégala (2): al verter apaga el brasero y deja el suelo mojado.",
+   "demo": [
+    "tierra",
+    "esperar:1",
+    "agua",
+    "esperar:7"
+   ],
+   "libro": []
   }
  ],
  "excluidos": {

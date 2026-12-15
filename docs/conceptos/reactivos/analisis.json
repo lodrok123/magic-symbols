@@ -1149,6 +1149,38 @@
    "mejora": "Sin propuesta en la hoja.",
    "coste": "montado",
    "recomendacion": "aceptar"
+  },
+  "seta_riego": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «seta_riego»). Verificado en la hoja: Pablo (visto).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Agua, Tecla E.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tronco_flota": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tronco_flota»). Verificado en la hoja: Pablo (visto).",
+   "falta": "Nada que yo vea: reacciona a Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "comida_asada": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «comida_asada»). Verificado en la hoja: Pablo (visto).",
+   "falta": "Nada que yo vea: reacciona a Fuego, Tierra.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "aceptar"
+  },
+  "tinaja_apaga": {
+   "existe": "En el muestrario: tools\\probar_muestrario_reactivos.cmd (sello «tinaja_apaga»). Verificado en la hoja: —.",
+   "falta": "La previsión no cuadra con lo medido en: Fuego.",
+   "riesgo": "Lo que juzgas tú: si se lee qué es, si se entiende con qué se usa y si la reacción se ve. La medida no mira el aspecto.",
+   "mejora": "Sin propuesta en la hoja.",
+   "coste": "montado",
+   "recomendacion": "cambiar"
   }
  }
 }

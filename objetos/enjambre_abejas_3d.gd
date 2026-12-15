@@ -17,6 +17,8 @@ const T_DISPERSA: float = 0.7
 
 var jugador: Jugador3D = null          ## null = la del nivel (`Botin.jugador_de`)
 var picaduras: int = 0                 ## veces que picó (las pruebas)
+## 15/12 (idea «avispero», aceptada por Pablo): el enjambre va a por QUIEN TENGA MÁS CERCA, enemigos incluidos (`Combate3D`, grupo «combate3d»).
+var picaduras_enemigos: int = 0        ## de ellas, las que fueron a un enemigo
 var _t: float = 0.0
 var _pica: float = 0.35
 var _abejas: Array = []                ## [{nodo, radio, vel, fase, alto}]
@@ -94,19 +96,34 @@ func _process(delta: float) -> void:
 		return
 	if _t < DURA:
 		var j: Jugador3D = jugador if jugador != null and is_instance_valid(jugador) else Botin.jugador_de(self)
-		if j != null and is_instance_valid(j) and not j.muerto:
-			var hacia: Vector3 = j.global_position + Vector3(0.0, ALTO, 0.0) - global_position
+		var blanco: Node3D = j if j != null and is_instance_valid(j) and not j.muerto else null
+		var d_min: float = _plano_a(blanco) if blanco != null else INF
+		for e in get_tree().get_nodes_in_group("combate3d"):
+			if e is Combate3D and is_instance_valid(e) and not (e as Combate3D).muerto and _plano_a(e as Node3D) < d_min:
+				blanco = e
+				d_min = _plano_a(e as Node3D)
+		if blanco != null:
+			var hacia: Vector3 = blanco.global_position + Vector3(0.0, ALTO, 0.0) - global_position
 			var plano := Vector3(hacia.x, 0.0, hacia.z)
 			var d: float = plano.length()
 			if d <= RADIO_VE and d > 0.05:
 				global_position += plano / d * minf(VEL * delta, d)
-				global_position.y = lerpf(global_position.y, j.global_position.y + ALTO, minf(1.0, delta * 4.0))
+				global_position.y = lerpf(global_position.y, blanco.global_position.y + ALTO, minf(1.0, delta * 4.0))
 			_pica -= delta
 			if d <= RADIO_PICA and _pica <= 0.0:
 				_pica = CADA_PICA
 				picaduras += 1
-				j.recibir_dano(PICADURA, global_position, true)
+				if blanco is Combate3D:
+					picaduras_enemigos += 1
+					(blanco as Combate3D).recibir_golpe_cuerpo(plano / maxf(d, 0.05), PICADURA, 0.0)
+				else:
+					(blanco as Jugador3D).recibir_dano(PICADURA, global_position, true)
 	_colocar(delta)
+
+
+func _plano_a(n: Node3D) -> float:
+	var v: Vector3 = n.global_position - global_position
+	return Vector2(v.x, v.z).length()
 
 
 func _colocar(_delta: float) -> void:

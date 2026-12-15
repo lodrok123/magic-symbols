@@ -101,6 +101,14 @@
    "mejora": "Que romper un jarrón de resina encima lo llene.",
    "coste": "medio",
    "recomendacion": "aparcar"
+  },
+  "comida_cura": {
+   "existe": "Etiqueta «vital» y potencia en objetos.tsv (seta, bayas, huevo y sus versiones asadas), `Jugador3D.curar`, la poción (cura=40) y la señal de combate que ya usan la tinta y el libro. Desde hoy lo suelto junto al fuego se asa solo.",
+   "falta": "El uso «comer» desde la bolsa, la regla (propuesta: 6 de vida por punto de potencia, repartidos en 4 s; no se acumula, comer otra cosa reinicia), el rechazo en combate con aviso, gesto y sonido. No hace falta arte nuevo.",
+   "riesgo": "Que sobre la poción: por eso la comida no vale en combate y cura despacio. Que una bolsa llena de setas sea vida infinita entre peleas: tope de una comida cada vez y cantidades modestas. Choca con «Savia, sin corazones» solo si sube la vida máxima: aquí no la sube.",
+   "mejora": "Que la comida asada o mojada dé además un efecto corto (asada: algo de resistencia al frío; húmeda: apaga la quemadura), para que elegir qué comer sea una decisión.",
+   "coste": "medio",
+   "recomendacion": "hacer ahora"
   }
  }
 }

@@ -271,7 +271,7 @@
    "sala": 0,
    "receta": "pieza `bancal` flag=mr.bancal_surco.germino modelo=surco dir=n · en la demo: no · vías de la demo según la hoja: agua",
    "objetivo": "Solo vale en casilla de material tierra o arena (si no, avisa). Basta que la casilla quede MOJADA (decisión de la demo 23/11; antes agua → naturaleza): pone material hierba, la flag y emite `germino`. modelo=tocon: `tronco_seco` pendiente y `tronco_musgoso` al germinar (pop de escala y esporas). modelo=surco: piedra con hueco y nudo de zarcillos dormido; al germinar el agua sube en el hueco (T_AGUA), baja un hilo por el surco (T_HILO) y el nudo se abre; `germino` sale ~0,9 s después de poner la flag para que `cuando=<bancal>.germino hace=<puente>.tender` arranque con el nudo despierto. `dir` ha de coincidir con el del puente. Aspecto: mixto. Mapas: 4 (BosqueGen02, PtAgua2, PuenteRaices, PuenteZarcillos).",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: —\nAgua: señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 146134\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Agua»):\nFuego: —\nAgua: señal germino; germinado false → true; nudo_abierto false → true; t_nudo_abierto -1 → 309210\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: agua",
    "reutilizacion_y_trabajo_pendiente": "Código: escenas/puzle.gd (clase interna BancalPuzle) · fila de la hoja: bancal"
   },
@@ -293,7 +293,7 @@
    "sala": 0,
    "receta": "pieza `respiradero` cada=4 vida=3 radio=1 · en la demo: sí (2 en la ruta) · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Exhala una NubeVeneno3D cada 8 s (vida 5 s, radio 1 casilla, crece 1,5 s) con aviso de 1 s. Fuego: prende el gas 6 s (no exhala, nube se consume en 0,5 s). Agua/hielo: atascada 8 s y apaga la llama; tierra no hace nada. Aspecto: modelo. Mapas: ~21 mapas (~10 reales): PuzlesFuego, BosqueGen02, PtFuegoBosque, RuinasAlternativasA. Sin confirmar: Usa pieza arte/piezas/setas_pantano.tscn teñida; sin ella, primitivas.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: señal prende; ardiendo false → true; señal se_apaga_llama\nAgua: señal apagado; activo true → false; señal encendido_otra_vez\nTierra: —\nTecla E: en_aviso true → false\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: señal prende; ardiendo false → true; señal se_apaga_llama\nAgua: señal apagado; activo true → false; señal encendido_otra_vez\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, agua, hielo, regla",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/respiradero_3d.gd · fila de la hoja: respiradero"
   },
@@ -557,7 +557,7 @@
    "sala": 0,
    "receta": "pieza `seto` mojable=si · en la demo: sí (16 en la ruta) · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Arde 3,5 s, se chamusca y desaparece. Contagia a ≤ 1,7 casillas cada 0,8 s; el viento lleva la llama a ≤ 3,6 en su cono. Mojado (12 s) no prende.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: — (dice que reacciona y no cambia nada)\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: is_lit false → true; estado 0 → 1; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: — (dice que reacciona y no cambia nada)\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, rayo, agua, hielo, viento",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: seto"
   },
@@ -579,9 +579,20 @@
    "sala": 0,
    "receta": "pieza `tronco_resina` · en la demo: no · vías de la demo según la hoja: E",
    "objetivo": "Se coge con E a ≤ 2,0 u (la jugadora se agacha); `rebrota` > 0 vuelve a salir a los s s, 0 = una vez. Si hay `coge_si`, solo existe mientras se cumple (desaparece si se pierde, reaparece salvo que ya se cogiera). al cogerla deja la pieza tronco_sin_resina hasta que rebrota. Mochila llena: no_puedes. Aspecto: modelo. Mapas: 1 (RecogiblesPacks). Sin confirmar: No hay fila de reacción a elementos en fuentes.tsv para esta planta (el contrato general de Recolectable3D transforma por Objetos.PLANTAS; no comprobado que tenga tabla).",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: bolsa cambia; objeto resina → ambar; botin_en_el_suelo 0 → 1; prendidos 0 → 2\nAgua: —\nTierra: bolsa cambia (dice que NO reacciona)\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: bolsa cambia; objeto resina → ambar; botin_en_el_suelo 0 → 2; prendidos 0 → 2\nAgua: —\nTierra: bolsa cambia (dice que NO reacciona)\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: E",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/recolectable_3d.gd (Recolectable3D) · fila de la hoja: tronco_resina"
+  },
+  {
+   "id": "tinaja_apaga",
+   "titulo": "tinaja · tinaja_apaga",
+   "nivel": "MuestrarioReactivos",
+   "sala": 0,
+   "receta": "pieza `tinaja` vuelca=si · en la demo: sin fila en la hoja · vías de la demo según la hoja: —",
+   "objetivo": "(sin descripción en la hoja)",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: bolsa cambia (dice que NO reacciona)\nAgua: señal activado; señal agua_llega; usado false → true\nTierra: señal volcada; lado e → s; bolsa cambia; vuelcos 0 → 1\nTecla E: —\nPulso: —",
+   "solucion": "La hoja dice que reacciona a: —",
+   "reutilizacion_y_trabajo_pendiente": "Código: — · fila de la hoja: no tiene"
   },
   {
    "id": "l_totem_rayo",
@@ -832,7 +843,7 @@
    "sala": 0,
    "receta": "pieza `seto` · en la demo: sí (16 en la ruta) · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Arde 3,5 s, se chamusca y desaparece. Contagia a ≤ 1,7 casillas cada 0,8 s; el viento lleva la llama a ≤ 3,6 en su cono. Mojado (12 s) no prende.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: is_lit false → true; estado 0 → 1; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: is_lit false → true; estado 0 → 1; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, rayo, agua, hielo, viento",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: seto"
   },
@@ -843,7 +854,7 @@
    "sala": 0,
    "receta": "pieza `tronco` · en la demo: no · vías de la demo según la hoja: fuego, agua",
    "objetivo": "Como el seto, arde 4 s.",
-   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: estado 0 → 1; is_lit false → true; señal consumido; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: estado 0 → 1; is_lit false → true; señal consumido; botin_en_el_suelo 0 → 1; pieza_en_el_mundo true → false; pieza_visible true → (nada)\nAgua: —\nTierra: —\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: fuego, rayo, agua, hielo, viento",
    "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: tronco"
   },
@@ -1572,6 +1583,39 @@
    "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: señal calentada; señal cambiado; caliente false → true; señal enfriada\nAgua: —\nTierra: señal cambiado; señal danada; abollada false → true\nTecla E: —\nPulso: —",
    "solucion": "La hoja dice que reacciona a: —",
    "reutilizacion_y_trabajo_pendiente": "Código: — · fila de la hoja: no tiene"
+  },
+  {
+   "id": "seta_riego",
+   "titulo": "Seta · seta_riego",
+   "nivel": "MuestrarioReactivos",
+   "sala": 0,
+   "receta": "pieza `seta` riego=6 · en la demo: no · vías de la demo según la hoja: fuego, agua, E, pulso",
+   "objetivo": "El elemento lanzado antes de cogerla la transforma; ya no vuelve a cambiar.",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: objeto seta → seta_asada\nAgua: objeto seta → seta_humeda\nTierra: —\nTecla E: señal recogido; recogido_ya false → true; bolsa cambia\nPulso: —",
+   "solucion": "La hoja dice que reacciona a: E, fuego, agua, hielo, rayo, viento, pulso (madura)",
+   "reutilizacion_y_trabajo_pendiente": "Código: objetos/recolectable_3d.gd · fila de la hoja: seta"
+  },
+  {
+   "id": "tronco_flota",
+   "titulo": "Árbol · tronco_flota",
+   "nivel": "MuestrarioReactivos",
+   "sala": 0,
+   "receta": "pieza `arbol` modelo=pino talable=si · en la demo: sí (6 en la ruta) · vías de la demo según la hoja: fuego, golpe",
+   "objetivo": "El golpe cuerpo a cuerpo lo sacude. El fuego (reactivos_mapa: arde 6 s y queda chamuscado) está anotado como «nuevo».",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Tierra»):\nFuego: —\nAgua: —\nTierra: golpes 0 → 1\nTecla E: —\nPulso: —",
+   "solucion": "La hoja dice que reacciona a: golpe (F), fuego",
+   "reutilizacion_y_trabajo_pendiente": "Código: objetos/objetos_3d.gd · fila de la hoja: arbol"
+  },
+  {
+   "id": "comida_asada",
+   "titulo": "Nido · comida_asada",
+   "nivel": "MuestrarioReactivos",
+   "sala": 0,
+   "receta": "pieza `nido` · en la demo: no · vías de la demo según la hoja: NINGUNA (solo viento)",
+   "objetivo": "Con modelo (arte/piezas/nido.tscn) desde diciembre.",
+   "antes": "MEDIDO (una flecha, una E o un pulso; foto de nivel 2 = después de «Fuego»):\nFuego: señal suelta; botin_en_el_suelo 0 → 1; quemas 0 → 1\nAgua: —\nTierra: señal suelta; botin_en_el_suelo 0 → 1; sacudidas 0 → 1\nTecla E: —\nPulso: —",
+   "solucion": "La hoja dice que reacciona a: viento",
+   "reutilizacion_y_trabajo_pendiente": "Código: objetos/nido_3d.gd · fila de la hoja: nido"
   }
  ]
 }

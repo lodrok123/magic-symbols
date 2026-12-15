@@ -131,6 +131,17 @@
    "antes": "Qué enseñó TOTK: Compartir material no es compartir contenido: ocho aparatos de TOTK usan el mismo perfil de piedra y hacen cosas distintas (§3D).",
    "solucion": "Qué existe ya: El cuenco con agua y vapor, el jarrón de resina y los braseros.",
    "reutilizacion_y_trabajo_pendiente": "Qué falta: El contenido como parte del cuenco (caso RF04 del plan), con su aspecto: resina ámbar en el hueco."
+  },
+  {
+   "id": "comida_cura",
+   "titulo": "Comida: fuera de combate, comer te cura",
+   "nivel": "",
+   "sala": 0,
+   "receta": "Concepto nuevo (Pablo, 15/12) · parte de los objetos «vital» de la bolsa (seta, bayas, huevo y sus asados) · demo: fuego, agua y tierra",
+   "objetivo": "Sin enemigos encima, comes algo de la bolsa y recuperas vida poco a poco. En combate no se puede comer: ahí solo vale la poción. Lo asado cura más que lo crudo, así que asar deja de ser un adorno.",
+   "antes": "Qué enseñó TOTK: la comida es la cura de fuera del combate y cocinar es lo que le da valor a recolectar; la fruta cruda cura poco y la asada o cocinada, bastante más.",
+   "solucion": "Qué existe ya: los objetos de comida llevan la etiqueta «vital» y una potencia (seta 1, huevo 2, seta asada 2, huevo asado 3); la poción cura 40 de golpe; el juego ya sabe si hay combate (frena la tinta y cierra el libro); la jugadora tiene `curar`.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el uso «comer» en la bolsa para lo «vital», cuánta vida da cada punto de potencia y en cuánto tiempo, el aviso de «ahora no puedes comer» en combate, un gesto corto de comer y su sonido."
   }
  ]
 }

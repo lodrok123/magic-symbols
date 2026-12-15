@@ -34,6 +34,14 @@ var sin_sitio: int = 0                     ## veces que no pudo caer por no habe
 var modelos: Callable = Callable()           ## func(id: String) -> Node3D: el modelo de una pieza del mundo ("tocon", "tronco"); sin él, primitivas
 var fabrica_tronco: Callable = Callable()    ## func(celda, pos, modelo) -> Reactivo3D: el tronco como los hace el mundo (registro, hierba, liberar al consumirse)
 var _tocon: Node3D = null
+## 15/12 (idea «tronco que flota», aceptada por Pablo): si el golpe que lo tala va hacia una casilla de AGUA, el tronco cae en ella, FLOTA y hace de paso
+## (la casilla pasa a puente, letra `b`, como el tronco del estanque). Solo hacia donde iba el golpe: nunca cae al agua de rebote. Flotando no arde
+## (no es un Reactivo3D) y por eso su tocón no rebrota. `al_flotar` = cómo tiende el paso el mundo (`_al_tender_losa`); sin él, solo cambia la letra.
+const HUNDIDO: float = 0.22                  ## u por debajo de la orilla a las que queda el eje del tronco
+var flota: bool = false                      ## el tronco está flotando en el agua
+var pasos_tendidos: int = 0                  ## pasos abiertos sobre el agua en esta sesión (las pruebas)
+var al_flotar: Callable = Callable()
+var _flotante: Node3D = null
 const REBROTA_S: float = 90.0
 var rebrota_s: float = REBROTA_S             ## s del riego al árbol nuevo (0 = el tocón no rebrota)
 var regado: bool = false                     ## el tocón está regado y creciendo
@@ -122,6 +130,10 @@ func casilla_de_caida(direccion: Vector3 = Vector3.ZERO) -> Vector2i:
 	for d in [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]:
 		if not orden.has(d):
 			orden.append(d)
+	if not orden.is_empty() and absf(direccion.x) + absf(direccion.z) > 0.01:
+		var c_agua: Vector2i = celda + (orden[0] as Vector2i)
+		if Terreno3D.en_mapa(c_agua) and Terreno3D.es_agua(c_agua):
+			return c_agua              # al agua: flota y hace de paso
 	var j: Node3D = Botin.jugador_de(self)
 	var c_jug: Vector2i = Terreno3D.celda_de(j.global_position) if j != null else Vector2i(-9999, -9999)
 	for d in orden:
@@ -164,7 +176,7 @@ func _dejar_talado(c: Vector2i, direccion: Vector3, con_efecto: bool) -> void:
 				if tronco != null and is_instance_valid(tronco):
 					tronco.visible = true           # el tronco aparece cuando el árbol toca el suelo, no antes
 				var padre: Node3D = get_parent() as Node3D
-				if padre != null and Terreno3D.en_mapa(c):
+				if padre != null and Terreno3D.en_mapa(c) and not flota:
 					VfxPuzle3D.polvo(padre, Terreno3D.centro_de(c, Terreno3D.y_pies(c)) + Vector3(0.0, 0.1, 0.0), 1.2)
 				Sfx3D.play(self, "derrumbe", -6.0, 1.2))
 		else:
@@ -179,6 +191,40 @@ func _dejar_talado(c: Vector2i, direccion: Vector3, con_efecto: bool) -> void:
 	if modelo == null:
 		modelo = _primitiva(Vector3(1.7, 0.45, 0.45), Color(0.45, 0.32, 0.2))
 		modelo.position.y = 0.22
+	if Terreno3D.es_agua(c):
+		# Cae al agua: flota a ras de la orilla y la casilla pasa a ser paso.
+		flota = true
+		_flotante = Node3D.new()
+		_flotante.name = String(name) + "_tronco_flotante"
+		_flotante.add_child(modelo)
+		var d_f: Vector2i = c - celda
+		_flotante.rotation.y = PI * 0.5 if d_f.x == 0 else 0.0
+		_flotante.position = Terreno3D.centro_de(c, Terreno3D.y_pies(celda) - HUNDIDO)
+		if con_efecto and visual != null and is_inside_tree():
+			_flotante.visible = false
+		var padre_f: Node = get_parent()
+		if padre_f != null:
+			if con_efecto:
+				padre_f.add_child(_flotante)
+			else:
+				padre_f.add_child.call_deferred(_flotante)
+		if al_flotar.is_valid():
+			al_flotar.call(c)
+		else:
+			Terreno3D.poner_letra(c, "b")
+		if con_efecto:
+			pasos_tendidos += 1
+			if is_inside_tree():
+				var base_y: float = _flotante.position.y
+				var tw_f := create_tween()
+				tw_f.tween_interval(0.55)
+				tw_f.tween_callback(func() -> void:
+					if is_instance_valid(_flotante):
+						_flotante.visible = true
+						_flotante.position.y = base_y - 0.25
+					Sfx.play(self, "agua"))
+				tw_f.tween_property(_flotante, "position:y", base_y, 0.6).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		return
 	if fabrica_tronco.is_valid():
 		tronco = fabrica_tronco.call(c, pos, modelo) as Reactivo3D
 	else:
@@ -207,7 +253,7 @@ func _dejar_talado(c: Vector2i, direccion: Vector3, con_efecto: bool) -> void:
 
 ## ¿Se puede regar ahora el tocón? Talado, con rebrote, sin regar todavía y con el tronco ya fuera del mundo (quemado).
 func puede_regarse() -> bool:
-	return esta_talado and rebrota_s > 0.0 and not regado and (tronco == null or not is_instance_valid(tronco))
+	return esta_talado and rebrota_s > 0.0 and not regado and not flota and (tronco == null or not is_instance_valid(tronco))
 
 
 ## Riega el tocón: sale un brote y a los `rebrota_s` s vuelve el árbol. Devuelve si lo ha regado.

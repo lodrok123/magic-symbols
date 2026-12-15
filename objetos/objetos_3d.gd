@@ -2273,6 +2273,8 @@ func _poner_brillo(k: float) -> void:
 
 func _empezar_a_verter(instantaneo: bool) -> void:
 	usado = true
+	if vuelca and not instantaneo:
+		_mojar_lado()
 	if instantaneo:
 		for mi in _chorro:
 			(mi as MeshInstance3D).visible = true
@@ -2404,6 +2406,39 @@ func lado_de_vertido() -> Vector2i:
 
 func fijar_lado() -> void:
 	lado = nombre_lado(lado_de_vertido())
+
+
+## 15/12 (mejora de la idea «tinaja que vuelca», aceptada por Pablo): al verter, el agua cae en la casilla del lado al que mira: la deja mojada,
+## le da el agua a lo reactivo que haya allí (apaga un brasero o un seto en llamas) y moja y apaga a los enemigos que estén en ella.
+const MOJA_ENEMIGO_S: float = 4.0
+var mojados: int = 0                     ## enemigos mojados al verter (las pruebas)
+var apagados: int = 0                    ## reactivos que ardían y recibieron el agua
+
+
+func _mojar_lado() -> void:
+	if not is_inside_tree():
+		return
+	var d: Vector2i = LADOS[lado] if LADOS.has(lado) else lado_de_vertido()
+	var c: Vector2i = celda + d
+	if Terreno3D.estados != null and Terreno3D.en_mapa(c) and not Terreno3D.es_agua(c):
+		Terreno3D.estados.poner(c, EstadosSuelo3D.MOJADA, true)
+	var agua: RuneData = load("res://nucleo/water_rune.tres") as RuneData
+	for n in get_tree().get_nodes_in_group(GRUPO_REACTIVO):
+		if n == self or not (n is Reactivo3D) or not is_instance_valid(n) or not (n as Node).is_inside_tree():
+			continue
+		var o: Reactivo3D = n
+		if Terreno3D.celda_de(o.global_position) != c or agua == null or not o.spell_reacts(agua):
+			continue
+		if o.estado == EstadoObj.ARDIENDO or o.esta_ardiendo():
+			apagados += 1
+		o.on_spell_hit(agua, Vector3(float(d.x), 0.0, float(d.y)))
+	for e in get_tree().get_nodes_in_group("combate3d"):
+		if e is Combate3D and is_instance_valid(e) and not (e as Combate3D).muerto and Terreno3D.celda_de((e as Combate3D).global_position) == c:
+			var en: Combate3D = e
+			if not en.arde_siempre:
+				en.quemando = 0
+			en.mojado = maxf(en.mojado, MOJA_ENEMIGO_S)
+			mojados += 1
 
 
 ## ¿Giraría la tinaja con un golpe hacia `direccion`? (sin dirección conocida, sí: no se puede descartar).
