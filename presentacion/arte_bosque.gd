@@ -80,7 +80,8 @@ const AMBIENTE_EN_COMBATE: float = 0.3      ## fracción de partículas con enem
 const FONDO_BANDA: Vector2 = Vector2(1.2, 5.5)     ## casillas fuera del borde: de dónde a dónde van los árboles
 const FONDO_PASO: float = 1.6                      ## u entre árboles (antes del desorden)
 const FONDO_ESCALA: Vector2 = Vector2(1.25, 1.9)   ## uniforme
-const FONDO_HUECOS: float = 0.30                   ## fracción de sitios sin árbol (claros por ruido)
+const FONDO_SECTOR: float = 10.0                   ## u de lado de cada lote del fondo (16/12: para que la cámara y las sombras descarten lo que no ven)
+const FONDO_HUECOS: float = 0.30                  ## fracción de sitios sin árbol (claros por ruido)
 const FONDO_SUELO: Color = Color(0.16, 0.19, 0.12)
 
 ## --- Hierba alta deshilachada (7/12, MS-317): ver `PruebaTest2.hierba_deshilachada`. Solo aspecto. ---
@@ -439,21 +440,32 @@ static func _montar_fondo(m: Node) -> void:
 				puestos[id] = []
 			(puestos[id] as Array).append(Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * esc), Vector3(p.x, -0.05, p.y)))
 		z += FONDO_PASO
+	# 16/12/2026 · Un lote por SECTOR (FONDO_SECTOR u de lado), no uno para toda la banda: un MultiMesh se dibuja entero o no se dibuja, y con un solo
+	# lote los ~1.500 árboles del fondo (12.000 triángulos cada uno) entraban siempre en la imagen y en las cascadas de sombra aunque la cámara mirase
+	# a otro lado. Medido en DemoNovedades: 78 millones de triángulos por fotograma. Los mismos árboles en los mismos sitios: no cambia el aspecto.
 	for id in puestos:
 		var partes: Array = m.call("_plantilla", id)
-		for parte in partes:
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = parte[0] as Mesh
-			var copias: Array = puestos[id]
-			mm.instance_count = copias.size()
-			for i in range(copias.size()):
-				mm.set_instance_transform(i, (copias[i] as Transform3D) * (parte[1] as Transform3D))
-			var mi := MultiMeshInstance3D.new()
-			mi.multimesh = mm
-			if parte[2] != null:
-				mi.material_override = parte[2] as Material
-			raiz.add_child(mi)
+		var sectores: Dictionary = {}      # Vector2i del sector -> Array[Transform3D]
+		for copia in puestos[id]:
+			var o: Vector3 = (copia as Transform3D).origin
+			var sector := Vector2i(floori(o.x / FONDO_SECTOR), floori(o.z / FONDO_SECTOR))
+			if not sectores.has(sector):
+				sectores[sector] = []
+			(sectores[sector] as Array).append(copia)
+		for sector in sectores:
+			var copias: Array = sectores[sector]
+			for parte in partes:
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = parte[0] as Mesh
+				mm.instance_count = copias.size()
+				for i in range(copias.size()):
+					mm.set_instance_transform(i, (copias[i] as Transform3D) * (parte[1] as Transform3D))
+				var mi := MultiMeshInstance3D.new()
+				mi.multimesh = mm
+				if parte[2] != null:
+					mi.material_override = parte[2] as Material
+				raiz.add_child(mi)
 
 
 ## --- Composiciones: helechos y piedras al pie de las rocas; ceniza y ramas junto a los braseros ---

@@ -287,6 +287,27 @@ func _dist_senda(p: Vector2, _solo_principal: bool = false) -> float:
 	return maxf(0.0, _g_muestra(_g_senda, p) + 0.70)
 
 
+## 16/12/2026 · Las casillas de CUENCA (letra `c`: fosos y vasos de los puzles de agua) cuentan como agua para el suelo del piloto. Pablo, jugando
+## DemoNovedades: «se ha dibujado el suelo en vez de pozo para el agua». El suelo continuo solo se abría en `~` y `b`, y tapaba el foso con una losa.
+## Con esto la malla no cubre la cuenca ni su borde (se ve el foso del terreno base), el relieve se aplana al acercarse y dentro no se suma altura.
+func _dist_agua(p: Vector2) -> float:
+	var d := super._dist_agua(p)
+	var c := Vector2i(floori(p.x / S), floori(p.y / S))
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var v := c + Vector2i(dx, dy)
+			if _gl(v.x, v.y) == "c":
+				var q := Vector2(clampf(p.x, v.x * S, (v.x + 1) * S), clampf(p.y, v.y * S, (v.y + 1) * S))
+				d = minf(d, p.distance_to(q))
+	return d
+
+
+func _desplazamiento(p: Vector2) -> float:
+	if _gl(floori(p.x / S), floori(p.y / S)) == "c":
+		return 0.0
+	return super._desplazamiento(p)
+
+
 ## La casilla de camino `g` es prado: la maqueta la pintaba entera de tierra por su letra, y la senda la pone ya la máscara del piloto (`_dist_senda`).
 func _tipo_suelo(c: Vector2i) -> int:
 	if _gl(c.x, c.y) == "g":
