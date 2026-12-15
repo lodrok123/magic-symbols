@@ -1,6 +1,6 @@
 # Cargas y humedad · Protocolo del segundo PC
 
-Ejecuta `PROBAR_CARGAS.cmd` o usa **C** en el menú. El modo `cargas` genera dos registros a 60 Hz y un resumen. En la batería completa `completo_interacciones` son las ejecuciones 07 y 08. Las 13 comprobaciones nuevas se leen en los registros. Se mantienen 48 procesos y 503 filas de medición en la batería completa. Si falta un identificador de éxito, el lanzador marca la ejecución como incompleta aunque el proceso devuelva cero.
+Ejecuta `PROBAR_CARGAS.cmd` o usa **C** en el menú. El modo `cargas` genera dos registros a 60 Hz y un resumen. En la batería completa `completo_valle` son las ejecuciones 07 y 08. Las 13 comprobaciones nuevas se leen en los registros. Se mantienen 51 procesos y 599 filas de medición en la batería completa. Si falta un identificador de éxito, el lanzador marca la ejecución como incompleta aunque el proceso devuelva cero.
 
 ## Comparación visual
 

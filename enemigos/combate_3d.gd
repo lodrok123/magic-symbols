@@ -3329,7 +3329,13 @@ func _reaccion_suelo() -> void:
 	var e := Terreno3D.estados
 	if not EstadosSuelo3D.interacciones or muerto or e==null or not Terreno3D.hay_mundo():
 		return
-	var c := Terreno3D.celda_de(position)
+	reaccion_en_celda(e,Terreno3D.celda_de(position))
+
+
+## Los escenarios independientes tienen su propio suelo y reloj.
+func reaccion_en_celda(e: EstadosSuelo3D, c: Vector2i) -> void:
+	if muerto or e==null:
+		return
 	var corriente := e.tiene(c,EstadosSuelo3D.ELECTRIFICADA)
 	if corriente and not _pisaba_corriente and _evita_corriente():
 		_aturdir(maxf(stun_timer,0.65))

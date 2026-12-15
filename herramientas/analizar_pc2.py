@@ -31,10 +31,10 @@ def analizar(archivo):
     casos = defaultdict(dict)
     avisos = []
     tiempos = []
-    esperadas = {'anterior':21,'completo':29,'quimica':8,'viento':3,'completo_viento':32,'puentes':4,'completo_puentes':36,'montana':3,'completo_montana':39,'completo_cargas':39,'cargas':2,'fundicion':3,'completo_fundicion':42,'viaducto':3,'completo_viaducto':45,'interacciones':3,'completo_interacciones':48}[modo]
+    esperadas = {'anterior':21,'completo':29,'quimica':8,'viento':3,'completo_viento':32,'puentes':4,'completo_puentes':36,'montana':3,'completo_montana':39,'completo_cargas':39,'cargas':2,'fundicion':3,'completo_fundicion':42,'viaducto':3,'completo_viaducto':45,'interacciones':3,'completo_interacciones':48,'valle':3,'completo_valle':51}[modo]
     if len(resumen) != esperadas or len({r['prueba'] for r in resumen}) != esperadas:
         avisos.append(f'Se esperaban {esperadas} ejecuciones diferentes.')
-    if modo in ('cargas','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones'):
+    if modo in ('cargas','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones','completo_valle'):
         for nombre in ('prueba_flotador','prueba_conjuntos_mecanicos'):
             if not any(r['prueba'].endswith('-'+nombre+'-60') for r in resumen):
                 avisos.append('Falta '+nombre)
@@ -60,38 +60,42 @@ def analizar(archivo):
         casos[key][hz] = number(r['valor']) if r['valor'] else None
         if r['ok'].lower() != 'true':
             avisos.append(f'{key[1]} · {hz} Hz fuera de tolerancia')
-    if modo in ('quimica','completo','completo_viento','completo_puentes','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones') and set(quimica)!={f'Q{i:02}' for i in range(1,9)}:
+    if modo in ('quimica','completo','completo_viento','completo_puentes','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones','completo_valle') and set(quimica)!={f'Q{i:02}' for i in range(1,9)}:
         avisos.append('Faltan resultados de química o hay identificadores imprevistos.')
-    n = {'quimica':0,'viento':12,'completo_viento':39,'puentes':16,'completo_puentes':55,'montana':18,'completo_montana':73,'completo_cargas':73,'cargas':0,'fundicion':24,'completo_fundicion':97,'viaducto':32,'completo_viaducto':129,'interacciones':36,'completo_interacciones':165}.get(modo,27)
+    n = {'quimica':0,'viento':12,'completo_viento':39,'puentes':16,'completo_puentes':55,'montana':18,'completo_montana':73,'completo_cargas':73,'cargas':0,'fundicion':24,'completo_fundicion':97,'viaducto':32,'completo_viaducto':129,'interacciones':36,'completo_interacciones':165,'valle':32,'completo_valle':197}.get(modo,27)
     if len(casos)!=n or any(set(serie)!={30,60,120} for serie in casos.values()):
         avisos.append(f'Se esperaban {n*3} mediciones físicas. Revisar pruebas incompletas.')
-    if modo in ('puentes','completo_puentes','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones'):
+    if modo in ('puentes','completo_puentes','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones','completo_valle'):
         pasos = {key[1].split(' ')[0] for key in casos if key[0]=='fisica_pc2/puentes'}
         if pasos!={f'P{i:02}' for i in range(1,17)}:
             avisos.append('Revisar los identificadores P01 a P16.')
         if not any('prueba_caminos' in r['prueba'] for r in resumen):
             avisos.append('Falta el control de rutas del juego.')
-    if modo in ('viento','completo_viento','completo_puentes','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones'):
+    if modo in ('viento','completo_viento','completo_puentes','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones','completo_valle'):
         viento = {key[1].split(' ')[0] for key in casos if key[0]=='fisica_pc2/viento'}
         if viento!={f'V{i:02}' for i in range(1,13)}:
             avisos.append('Revisar los identificadores V01 a V12.')
-    if modo in ('montana','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones'):
+    if modo in ('montana','completo_montana','completo_cargas','completo_fundicion','completo_viaducto','completo_interacciones','completo_valle'):
         montana = {key[1].split(' ')[0] for key in casos if key[0]=='fisica_pc2/montana'}
         if montana!={f'M{i:02}' for i in range(1,19)}:
             avisos.append('Revisar los identificadores M01 a M18.')
-    if modo in ('fundicion','completo_fundicion','completo_viaducto','completo_interacciones'):
+    if modo in ('fundicion','completo_fundicion','completo_viaducto','completo_interacciones','completo_valle'):
         ids = {key[1].split(' ')[0] for key in casos if key[0]=='fisica_pc2/fundicion'}
         if ids!={f'U{i:02}' for i in range(1,25)}:
             avisos.append('Revisar los identificadores U01 a U24.')
-    if modo in ('viaducto','completo_viaducto','completo_interacciones'):
+    if modo in ('viaducto','completo_viaducto','completo_interacciones','completo_valle'):
         ids = {key[1].split(' ')[0] for key in casos if key[0]=='fisica_pc2/viaducto'}
         if ids!={f'E{i:02}' for i in range(1,33)}:
             avisos.append('Revisar los identificadores E01 a E32.')
-    if modo in ('interacciones','completo_interacciones'):
+    if modo in ('interacciones','completo_interacciones','completo_valle'):
         ids = {key[1].split(' ')[0] for key in casos if key[0]=='fisica_pc2/interacciones'}
         if ids!={f'J{i:02}' for i in range(1,37)}:
             avisos.append('Revisar los identificadores J01 a J36.')
-    if modo not in ('quimica','viento','puentes','montana','cargas','fundicion','viaducto','interacciones') and len(tiempos) != 3:
+    if modo in ('valle','completo_valle'):
+        ids = {key[1].split(' ')[0] for key in casos if key[0]=='fisica_pc2/valle'}
+        if ids!={f'L{i:02}' for i in range(1,33)}:
+            avisos.append('Revisar los identificadores L01 a L32.')
+    if modo not in ('quimica','viento','puentes','montana','cargas','fundicion','viaducto','interacciones','valle') and len(tiempos) != 3:
         avisos.append('Faltan tiempos de la simulación de agua.')
     lines = ['# Resultados de física del segundo PC','',f'{len(resumen)} ejecuciones y {len(medidas)} mediciones.','']
     if tiempos:

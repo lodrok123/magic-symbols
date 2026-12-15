@@ -49,4 +49,4 @@ Ejecuta PROBAR_INTERACCIONES.cmd o pulsa **S**. El [ensayo](../../herramientas/f
 | J23–J30 | Velocidad, inmunidades, patinaje, desvío y aturdimiento por entrada. |
 | J31–J36 | Ignición, extinción, selección del refugio y recorrido completo hasta la meta. |
 
-El modo interacciones espera tres procesos y 108 filas. En completo_interacciones son los procesos 46 a 48 de un total de 48 con 503 mediciones. Devuelve el ZIP de Resultados y las observaciones manuales con la secuencia de teclas. Pruebas pendientes de ejecución en el segundo PC.
+El modo interacciones espera tres procesos y 108 filas. En completo_valle son los procesos 46 a 48 de un total de 51 con 599 mediciones. Devuelve el ZIP de Resultados y las observaciones manuales con la secuencia de teclas. Pruebas pendientes de ejecución en el segundo PC.

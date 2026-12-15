@@ -32,4 +32,4 @@ El [ensayo](../../herramientas/fisica_pc2/fundicion.gd) repite los siguientes co
 | U13–U18 | Alcance, selección de material en La Montaña, inversión, llegada al tope, repulsión y retorno a menos de 0,1 m. |
 | U19–U24 | Techo, lluvia en ambas salas, helada, secado, apertura desde la escena y reinicio. |
 
-El modo fundicion debe producir tres ejecuciones y 72 filas. El modo completo_interacciones incluye Fundición en los procesos 40 a 42 y alcanza 503 filas. Devuelve el ZIP de Resultados y anota por separado los problemas visuales, las teclas y el material elegido. Validación en el segundo PC pendiente.
+El modo fundicion debe producir tres ejecuciones y 72 filas. El modo completo_valle incluye Fundición en los procesos 40 a 42 y alcanza 599 filas. Devuelve el ZIP de Resultados y anota por separado los problemas visuales, las teclas y el material elegido. Validación en el segundo PC pendiente.

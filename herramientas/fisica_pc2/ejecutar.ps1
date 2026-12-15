@@ -1,4 +1,4 @@
-﻿param([switch]$SoloQuimica,[switch]$SoloViento,[switch]$SoloPuentes,[switch]$SoloMontana,[switch]$SoloCargas,[switch]$SoloFundicion,[switch]$SoloViaducto,[switch]$SoloInteracciones)
+﻿param([switch]$SoloQuimica,[switch]$SoloViento,[switch]$SoloPuentes,[switch]$SoloMontana,[switch]$SoloCargas,[switch]$SoloFundicion,[switch]$SoloViaducto,[switch]$SoloInteracciones,[switch]$SoloValle)
 $ErrorActionPreference = 'Stop'
 if ($PSBoundParameters.Values.Where({ $_ }).Count -gt 1) { throw 'Elige solo una batería parcial.' }
 $raiz = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
@@ -67,6 +67,12 @@ if ($SoloInteracciones -or $PSBoundParameters.Values.Where({ $_ }).Count -eq 0) 
         $plan += @{ruta='fisica_pc2/interacciones'; fps=$hz; hz=$hz}
     }
 }
+if ($SoloValle) { $plan = @() }
+if ($SoloValle -or $PSBoundParameters.Values.Where({ $_ }).Count -eq 0) {
+    foreach ($hz in 30,60,120) {
+        $plan += @{ruta='fisica_pc2/valle'; fps=$hz; hz=$hz}
+    }
+}
 $i = 0
 foreach ($t in $plan) {
     $i++
@@ -123,7 +129,7 @@ foreach ($t in $plan) {
             $dato = ConvertFrom-Json -InputObject $m.Groups[1].Value
             $medidas += [pscustomobject]@{prueba=$t.ruta; hz=$dato.hz; caso=$dato.caso; valor=$dato.valor; unidad=$dato.unidad; ok=$dato.ok}
         }
-        $esperadas = if ($t.caso) {1} elseif ($t.ruta -eq 'fisica_pc2/viento') {12} elseif ($t.ruta -eq 'fisica_pc2/puentes') {16} elseif ($t.ruta -eq 'fisica_pc2/montana') {18} elseif ($t.ruta -eq 'fisica_pc2/fundicion') {24} elseif ($t.ruta -eq 'fisica_pc2/viaducto') {32} elseif ($t.ruta -eq 'fisica_pc2/interacciones') {36} else {9}
+        $esperadas = if ($t.caso) {1} elseif ($t.ruta -eq 'fisica_pc2/viento') {12} elseif ($t.ruta -eq 'fisica_pc2/puentes') {16} elseif ($t.ruta -eq 'fisica_pc2/montana') {18} elseif ($t.ruta -eq 'fisica_pc2/fundicion') {24} elseif ($t.ruta -eq 'fisica_pc2/viaducto') {32} elseif ($t.ruta -eq 'fisica_pc2/interacciones') {36} elseif ($t.ruta -eq 'fisica_pc2/valle') {32} else {9}
         if ($t.ruta -like 'fisica_pc2/*' -and $estado -eq 'OK' -and $marcas.Count -ne $esperadas) { $estado = 'INCOMPLETA' }
         if ($t.caso -and $estado -eq 'OK' -and $dato.caso -ne $t.caso) { $estado = 'INCOMPLETA' }
         if (!$texto -and (Test-Path -LiteralPath $salida)) { $texto = [IO.File]::ReadAllText($salida) }
@@ -145,7 +151,7 @@ $fallos = @($tabla | Where-Object { $_.estado -notin 'OK','RENDIMIENTO' }).Count
 $lentas = @($tabla | Where-Object { $_.estado -eq 'RENDIMIENTO' }).Count
 $avisos = @($tabla | Where-Object { $_.aviso_cierre }).Count
 $informe = @("Magic Symbols / Física PC2 / $nombre","Ejecuciones $i de $($plan.Count)","Incidencias funcionales o de ejecución $fallos","Avisos de rendimiento $lentas","Avisos de cierre $avisos",($tabla | Format-Table -AutoSize | Out-String -Width 180))
-$modo = if ($SoloQuimica) {'quimica'} elseif ($SoloViento) {'viento'} elseif ($SoloPuentes) {'puentes'} elseif ($SoloMontana) {'montana'} elseif ($SoloCargas) {'cargas'} elseif ($SoloFundicion) {'fundicion'} elseif ($SoloViaducto) {'viaducto'} elseif ($SoloInteracciones) {'interacciones'} else {'completo_interacciones'}
+$modo = if ($SoloQuimica) {'quimica'} elseif ($SoloViento) {'viento'} elseif ($SoloPuentes) {'puentes'} elseif ($SoloMontana) {'montana'} elseif ($SoloCargas) {'cargas'} elseif ($SoloFundicion) {'fundicion'} elseif ($SoloViaducto) {'viaducto'} elseif ($SoloInteracciones) {'interacciones'} elseif ($SoloValle) {'valle'} else {'completo_valle'}
 Set-Content (Join-Path $datos 'modo.txt') -Value $modo -Encoding ASCII
 $informe | Set-Content (Join-Path $datos 'LEER.txt') -Encoding UTF8
 foreach ($linea in $informe) { Write-Host $linea }

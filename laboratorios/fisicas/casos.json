@@ -14,6 +14,7 @@
   {"id": "fundicion", "grupo": "Bancos de ensayo (tercer paquete)", "titulo": "La Fundición · calor, agua, corriente e imán", "escena": "res://laboratorios/LaFundicion.tscn", "teclas": "1 fuente · 5 lluvia · 8 invierte el campo · 6 techo · 3 horno · 2 moja · 4 frío · 9 material · P pausa · R"},
   {"id": "viaducto", "grupo": "Bancos de ensayo (tercer paquete)", "titulo": "El Viaducto · resistencia y colapso", "escena": "res://laboratorios/ElViaducto.tscn", "teclas": "8 quita el apoyo · 1 y 7 eligen apoyo · 3 fuego · 9 agua · 4 hielo · 6 golpe · 2 cajas · A y D las mueven · R"},
   {"id": "interacciones", "grupo": "Bancos de ensayo (tercer paquete)", "titulo": "Interacciones · magia, suelo y enemigo", "escena": "res://laboratorios/Interacciones.tscn", "teclas": "1 agua · 2 tierra · 3 fuego · 4 hielo · 5 viento · 6 rayo · 7 naturaleza · clic casilla · Espacio marcha · R"},
-  {"id": "balanza", "grupo": "Bancos de ensayo (tercer paquete)", "titulo": "Balanza con piezas mojadas (pulsa 3 dentro)", "escena": "res://laboratorios/LabConjuntosMecanicos.tscn", "teclas": "3 balanza · Frenar/soltar · Material izq. · Mojar · Secar · R"}
+  {"id": "balanza", "grupo": "Bancos de ensayo (tercer paquete)", "titulo": "Balanza con piezas mojadas (pulsa 3 dentro)", "escena": "res://laboratorios/LabConjuntosMecanicos.tscn", "teclas": "3 balanza · Frenar/soltar · Material izq. · Mojar · Secar · R"},
+  {"id": "valle", "grupo": "Misión de integración", "titulo": "El Valle de los Elementos · siete pasos sobre el río", "escena": "res://laboratorios/ValleDeLosElementos.tscn", "teclas": "WASD · 1 a 7 runas (agua, tierra, fuego, hielo, viento, rayo, naturaleza) · E cristal y salida · H pistas · P pausa · R"}
  ]
 }

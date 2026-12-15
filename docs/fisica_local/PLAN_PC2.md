@@ -2,16 +2,16 @@
 
 El [estudio de datos locales](README.md) sirve para decidir qué hipótesis probar. Este PC conserva las fuentes de investigación, las distribuciones y el análisis de retorno. El equipo Windows de pruebas recibe los prototipos propios, el proyecto portátil y Godot. No necesita los archivos extraídos de TOTK.
 
-**Entrega de Interacciones.** La batería incluye 48 ejecuciones. Las tres últimas repiten J01–J36 a distintas frecuencias. [Guía de magia, terreno y enemigos](INTERACCIONES_PC2.md). Abre LAB_INTERACCIONES.cmd para la revisión visual o PROBAR_INTERACCIONES.cmd para generar las 108 mediciones. Consulta los protocolos de [resistencia y colapso](VIADUCTO_PC2.md), [La Fundición](FUNDICION_PC2.md) y [cargas](CARGAS_PC2.md). Los ensayos quedan pendientes de ejecución en el equipo de destino.
+**Entrega del Valle de los Elementos.** La batería incluye 51 ejecuciones. Las tres últimas repiten L01–L32 a distintas frecuencias. [Guía de la misión](VALLE_PC2.md). [Guía de magia, terreno y enemigos](INTERACCIONES_PC2.md). Abre LAB_VALLE.cmd para la revisión visual o PROBAR_VALLE.cmd para generar las 96 mediciones. Consulta los protocolos de [resistencia y colapso](VIADUCTO_PC2.md), [La Fundición](FUNDICION_PC2.md) y [cargas](CARGAS_PC2.md). Los ensayos quedan pendientes de ejecución en el equipo de destino.
 
-Extraer MagicSymbols-Interacciones-PC2.zip en una ruta corta. Si ya hay una copia de pruebas, extraer Actualizacion-Interacciones-PC2.zip junto a la carpeta MagicSymbols y reemplazar los archivos coincidentes. Mantener el proyecto de desarrollo separado de esa copia.
+Extraer MagicSymbols-Valle-PC2.zip en una ruta corta. Si ya hay una copia de pruebas, extraer Actualizacion-Valle-PC2.zip junto a la carpeta MagicSymbols y reemplazar los archivos coincidentes. Mantener el proyecto de desarrollo separado de esa copia.
 
 - **LAB_DEPOSITO.cmd** abre la sala interactiva con botones y teclas. La línea de visión representa un observador de laboratorio. No se controla al personaje de campaña.
 - **PROBAR_QUIMICA.cmd** ejecuta las ocho pruebas nuevas por separado. [Código de Q01–Q08](../../herramientas/fisica_pc2/quimica.gd).
 - **LAB_VIENTO.cmd** abre el canal y **PROBAR_VIENTO.cmd** lanza 36 mediciones. [Protocolo de viento](VIENTO_PC2.md).
 - **LAB_PUENTES.cmd** abre Pasos del río y **PROBAR_PUENTES.cmd** lanza la batería parcial. [Protocolo de puentes](PUENTES_PC2.md).
 - **LAB_MONTANA.cmd** abre La Montaña y **PROBAR_MONTANA.cmd** genera 54 mediciones. [Protocolo de materiales](MONTANA_PC2.md).
-- **PROBAR_TODO.cmd** ejecuta la batería completa. Una ejecución correcta produce 495 mediciones físicas y ocho resúmenes de química. Cada registro de química detalla sus comprobaciones individuales.
+- **PROBAR_TODO.cmd** ejecuta la batería completa. Una ejecución correcta produce 591 mediciones físicas y ocho resúmenes de química. Cada registro de química detalla sus comprobaciones individuales.
 
 En la sala, abrir la válvula con 1, esperar la apertura y helar con 2. Activar el desagüe con 3 y observar que la carga permanece. Cerrarlo con 3, pulsar 4 dos veces para fundir y evaporar, 5 para mover la nube y 6 para condensar. La meta es recuperar al menos 35 L en el colector tras ocultar la línea de visión y dejar la reja cerrada. F5 guarda, F9 recupera y R reinicia. El objetivo, la escala de opacidad y la duración de la ráfaga son ajustes iniciales de laboratorio.
 
@@ -32,7 +32,7 @@ Las tolerancias son propuestas de Magic Symbols. Los 18 eslabones constituyen un
 
 El PC de pruebas devuelve únicamente Resultados/Fisica-*.zip. El [analizador](../../herramientas/analizar_pc2.py) lee los CSV sin extraer el contenido ni ejecutar scripts del ZIP. Desde esta carpeta de proyecto se puede invocar con Python 3 y la ruta del ZIP como único argumento. Escribe un informe Markdown junto al archivo recibido.
 
-1. Comprobar el modo en modo.txt. La batería completa debe tener 48 filas diferentes en resumen.csv y 503 en medidas.csv. La de química debe tener ocho en ambos archivos. La de viento debe tener tres y 36 respectivamente. La de puentes debe tener cuatro y 48. La de interacciones debe tener tres y 108. La de El Viaducto debe tener tres y 96. La de Fundición debe tener tres y 72. La de montaña debe tener tres y 54. La de cargas genera dos registros y dos filas de resumen sin medidas.csv. El analizador también admite las entregas de 21, 29, 32 y 36 pruebas. Si falla la compilación, conservar el registro y marcar los ensayos afectados como pendientes.
+1. Comprobar el modo en modo.txt. La batería completa debe tener 51 filas diferentes en resumen.csv y 599 en medidas.csv. La de química debe tener ocho en ambos archivos. La de viento debe tener tres y 36 respectivamente. La de puentes debe tener cuatro y 48. La del valle debe tener tres y 96. La de interacciones debe tener tres y 108. La de El Viaducto debe tener tres y 96. La de Fundición debe tener tres y 72. La de montaña debe tener tres y 54. La de cargas genera dos registros y dos filas de resumen sin medidas.csv. El analizador también admite las entregas de 21, 29, 32 y 36 pruebas. Si falla la compilación, conservar el registro y marcar los ensayos afectados como pendientes.
 2. Separar errores funcionales, errores de ejecución, rendimiento y avisos de cierre. No promediar un fallo físico con un acierto. Revisar cada frecuencia.
-3. Comparar primero las 165 filas a 60 Hz. Usar 30 y 120 Hz para detectar dependencia del paso de integración. Una amplitud pequeña entre tres fallos no indica estabilidad aceptable.
+3. Comparar primero las 197 filas a 60 Hz. Usar 30 y 120 Hz para detectar dependencia del paso de integración. Una amplitud pequeña entre tres fallos no indica estabilidad aceptable.
 4. Antes de integrar un prototipo en campaña, confirmar su comportamiento jugable en pantalla. El ensayo automático no mide presentación, puntería, accesibilidad ni sensaciones de control.

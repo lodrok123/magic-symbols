@@ -37,4 +37,4 @@ Ejecuta PROBAR_VIADUCTO.cmd o pulsa **E** en el menú. El [ensayo](../../herrami
 | E23–E28 | Redundancia, caída de un tramo, pivote, fallo central entre 0,7 y 0,9 s y parada en el fondo. |
 | E29–E32 | Sobrecarga, reparación, pausa y correspondencia entre la escena y el modelo. |
 
-El modo viaducto debe devolver tres ejecuciones y 96 filas. En completo_interacciones son las ejecuciones 43–45 de un total de 48 con 503 mediciones. Conserva el ZIP de Resultados y anota aparte las teclas, el apoyo seleccionado y cualquier fallo visual. La validación en Godot queda pendiente del segundo PC.
+El modo viaducto debe devolver tres ejecuciones y 96 filas. En completo_valle son las ejecuciones 43–45 de un total de 51 con 599 mediciones. Conserva el ZIP de Resultados y anota aparte las teclas, el apoyo seleccionado y cualquier fallo visual. La validación en Godot queda pendiente del segundo PC.
