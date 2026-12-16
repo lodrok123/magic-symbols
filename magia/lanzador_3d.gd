@@ -694,11 +694,22 @@ func _ready() -> void:
 ## Qué progresión toca (11.15): PROGRESION_FORZADA si no está vacía; si no, el `kit` del mundo (si lo tiene y no está vacío); si no,
 ## el nombre del nivel como hasta ahora; y «todo» si no hay mundo. El kit existe para que un mismo nivel (el Bosque) pueda
 ## montarse con otro repertorio sin cambiar su nombre ni su progresión de juego.
+## 16/12/2026 (Pablo: «un solo lote que crezca a lo largo de la ruta»): un nivel de la ruta de la demo (`Niveles.RUTA_DEMO`) no usa el `kit` de su escena sino
+## `PREFIJO_RUTA + <nivel>`, que es lo que da `Niveles.hechizos_ruta`. Las pruebas que sustituyen el kit de la escena (`sustituir_kit`) siguen mandando.
+const PREFIJO_RUTA: String = "ruta_demo:"
+## PROVISIONAL (16/12, pregunta a Pablo en el tablero): el primer libro admitía 6 glifos (27/10), cuando la línea era UN glifo; desde el 10/12 son dos (haz y muro)
+## y la ruta suma 7 (flecha, haz, muro, raido, suelo, rebote, buscar). Con 6, `buscar` no entraba y el puzle del farol de BosqueProto02 se quedaba sin él.
+const CAPACIDAD_RUTA_DEMO: Array = [4, 7]
+
 static func progresion_de(p_mundo: Node) -> String:
 	if PROGRESION_FORZADA != "":
 		return PROGRESION_FORZADA
 	if p_mundo != null:
 		var kit: Variant = p_mundo.get("kit")
+		var nivel_r: Variant = p_mundo.get("nivel")
+		var sustituido: bool = kit != null and sustituir_kit.has(String(kit))
+		if not sustituido and nivel_r != null and Niveles.en_ruta(String(nivel_r)):
+			return PREFIJO_RUTA + String(nivel_r)
 		if kit != null and String(kit) != "":
 			return String(sustituir_kit.get(String(kit), String(kit)))
 		var nivel: Variant = p_mundo.get("nivel")
@@ -710,16 +721,34 @@ static func progresion_de(p_mundo: Node) -> String:
 ## Los glifos con los que ARRANCA un kit, ya sin los que la demo no entrega (barrera y altura en los kits de demo, mientras `Repertoire.DEMO_SIN_BARRERA_NI_ALTURA`). Lo usan `aplicar_progresion` y el
 ## generador de mapas (para saber qué puzles se pueden resolver con ese kit). Un kit desconocido vale «todo».
 static func glifos_del_kit(nombre_kit: String) -> Array:
+	if nombre_kit.begins_with(PREFIJO_RUTA):
+		return Repertoire.glifos_de_kit("demo", (progresion(nombre_kit)["glifos"] as Array).duplicate())
 	var clave: String = nombre_kit if PROGRESIONES.has(nombre_kit) else (nombre_kit.to_lower() if PROGRESIONES.has(nombre_kit.to_lower()) else "todo")
 	return Repertoire.glifos_de_kit(clave, (PROGRESIONES[clave]["glifos"] as Array).duplicate())
+
+
+## La progresión de un nombre: la de la tabla, o la de un nivel de la ruta (`PREFIJO_RUTA`), que es el kit «demo» (libro verde, páginas y capacidad) con los
+## sellos y glifos de `Niveles.hechizos_ruta`. Un nombre desconocido da «todo».
+static func progresion(nombre: String) -> Dictionary:
+	if nombre.begins_with(PREFIJO_RUTA):
+		var p: Dictionary = (PROGRESIONES["demo"] as Dictionary).duplicate(true)
+		var h: Dictionary = Niveles.hechizos_ruta(nombre.trim_prefix(PREFIJO_RUTA))
+		if not h.is_empty():
+			p["sellos"] = h["sellos"]
+			p["glifos"] = h["glifos"]
+		p["capacidad"] = CAPACIDAD_RUTA_DEMO
+		return p
+	var clave: String = nombre if PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
+	return PROGRESIONES[clave]
 
 
 ## Fija el repertorio (qué sellos y glifos se enseñan y se pueden usar), cuántas páginas hay y cuántos glifos caben en una.
 ## Devuelve el nombre de la progresión que se aplicó. Un nombre desconocido aplica «todo».
 static func aplicar_progresion(nombre: String) -> String:
 	# El nombre del nivel llega como lo escribe la escena («Bosque»); las progresiones van en minúsculas.
-	var clave: String = nombre if PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
-	var p: Dictionary = PROGRESIONES[clave]
+	var ruta: bool = nombre.begins_with(PREFIJO_RUTA)
+	var clave: String = nombre if ruta or PROGRESIONES.has(nombre) else (nombre.to_lower() if PROGRESIONES.has(nombre.to_lower()) else "todo")
+	var p: Dictionary = progresion(clave)
 	Repertoire.max_pages = int(p["paginas"])
 	# El libro avanzado se gana jugando (cofre → `Repertoire.cambiar_libro`): si ya se tiene, el nivel no lo pisa con su
 	# lámina ni con sus huecos base. Sin esto, una partida cargada con el avanzado volvía al «bosque» al montar el nivel.
@@ -731,7 +760,7 @@ static func aplicar_progresion(nombre: String) -> String:
 	Equipo3D.nivel_grimorio = clampi(int(p.get("grimorio", GRIMORIO_POR_DEFECTO)), 1, 3)      # 30/11: el libro (el del cinto y la lámina del libro abierto) es el del kit; el modelo ya montado lo refresca `Jugador3D.montar`
 	# 10/12/2026 (Pablo: «siempre usa el libro más reciente, en este caso el verde»): un kit que no dice `libro_ui` lleva el más reciente (LIBRO_UI_POR_DEFECTO).
 	libro_ui_del_kit = String(p.get("libro_ui", LIBRO_UI_POR_DEFECTO))
-	Repertoire.kit_de_demo = Repertoire.KITS_DE_DEMO.has(clave)         # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`)
+	Repertoire.kit_de_demo = ruta or Repertoire.KITS_DE_DEMO.has(clave)         # 28/11: en los kits de demo `Repertoire.unlock_sigil` no entrega barrera ni altura (interruptor `DEMO_SIN_BARRERA_NI_ALTURA`); 16/12: la ruta también
 	Repertoire.set_active(PackedStringArray(p["sellos"]), PackedStringArray(glifos_del_kit(clave)))
 	return clave
 

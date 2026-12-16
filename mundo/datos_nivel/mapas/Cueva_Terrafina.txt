@@ -87,7 +87,7 @@
 ; camara 70,8..71,8
 ;
 ; pieza inicio entrada 9 50
-; pieza a_salida_1 salida 9 52 a=TerraFina:desde_cueva
+; 16/12 (Pablo: la demo empieza en esta cueva): sin salida de vuelta a TerraFina (era `; pieza a_salida_1 salida 9 52 a=TerraFina:desde_cueva`).
 ; pieza cats2_vag vagoneta 10 41 rieles=10,39..10,41
 ; pieza cats2_placa pulsador 10 39 modo=presencia peso=3 modelo=cueva
 ; pieza cats3_cofre cofre 5 24 abierto=cueva_terrafina.cats3.cofre da=oro:30+pocion:1

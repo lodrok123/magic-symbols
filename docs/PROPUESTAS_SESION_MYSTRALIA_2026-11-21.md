@@ -1,5 +1,7 @@
 # Propuestas de la sesión de referencias (21/11/2026)
 
+> **Superado (16/12/2026).** Este documento describe una ruta, unos niveles o unos kits de hechizos que ya no son los de la demo. La ruta vigente está en [RUTA_DEMO.md](RUTA_DEMO.md) (`Niveles.RUTA_DEMO` y `Niveles.HECHIZOS_RUTA`). Se conserva como historia: no lo uses para decidir.
+
 21/11/2026 · contexto **dirección (análisis)** · **lista viva**: se va añadiendo a medida que Pablo juega y comenta. Al final de la sesión se ordena y se convierte en plan.
 
 Recoge las propuestas de `REFERENCIAS_JUEGOS_2026-11-21.md`, `MAGES_OF_MYSTRALIA_2026-11-21.md`, `ECHOES_OF_MYSTRALIA_2026-11-21.md`, `DIBUJAR_EN_GAMEPLAY_2026-11-21.md` y lo observado jugando. Cada fila enlaza al apartado donde está explicada.

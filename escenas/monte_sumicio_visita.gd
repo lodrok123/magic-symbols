@@ -8,7 +8,7 @@ const COFRE_UNIFORME := "montesumicio.torre.uniforme_recogido"
 const VISITA_COMPLETA := "montesumicio.fraga.visita_completa"
 const UNIFORME := "atuendo_sumicio"
 const TIENDA := "sumicio"
-const DESTINO_FRAGA := "Bosque_02:desde_sumicio"
+const DESTINO_FRAGA := "BosqueProto02:desde_proto02"      ## 16/12 (ruta de la demo): la vuelta a la Fraga va al Bosque 02 de la ruta (era Bosque_02:desde_sumicio)
 const SintesisUI = preload("res://presentacion/ui/sintesis_ui.gd")
 const SUMICIU := preload("res://arte/piezas/sumicio/sumiciu.tscn")
 const VisualSumiciu := preload("res://presentacion/sumiciu_3d.gd")
@@ -91,7 +91,7 @@ func _montar() -> void:
 	_montar_cofre_agua()
 	EncargoMarimanta.sincronizar()
 	Cartografia.jugador = Vector2i(-1, -1)      # el mapa sigue enseñando la Fraga, pero Mid no está en ella
-	Niveles.precargar("Bosque_02")              # la vuelta a la Fraga ya leída cuando se pulse E
+	Niveles.precargar(DESTINO_FRAGA.get_slice(":", 0))   # la vuelta a la Fraga ya leída cuando se pulse E
 	var caco := _figura("Caco", Maqueta.celda(_maqueta.caco), 2)
 	caco.position = _maqueta.caco.global_position
 	_montar_hud()
@@ -278,7 +278,7 @@ func _objetivo_libre() -> String:
 
 
 func _volver_a_la_fraga() -> bool:
-	if Niveles.en_curso or not Niveles.existe("Bosque_02"):
+	if Niveles.en_curso or not Niveles.existe(DESTINO_FRAGA.get_slice(":", 0)):
 		return false
 	if _fase == Fase.LIBRE and Flags.i().tiene(COFRE_UNIFORME):
 		_fase = Fase.REGRESO

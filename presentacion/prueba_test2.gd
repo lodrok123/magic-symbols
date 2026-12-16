@@ -8056,6 +8056,13 @@ const CARTO_CADA: float = 0.25
 var _t_carto: float = 0.0
 func _ruinas_mapa_y_camara() -> void:
 	Cartografia.libre = _interior()
+	# 16/12/2026 (ruta de la demo): el bosque del encargo de Marimanta (Cartografia.NIVEL_ENCARGO) lleva su nodo, montado aquí y no en la escena para
+	# que no se pierda si el generador rehace la escena del nivel.
+	if nivel == Cartografia.NIVEL_ENCARGO and get_node_or_null("EncargoMarimanta") == null:
+		var encargo := Node.new()
+		encargo.name = "EncargoMarimanta"
+		encargo.set_script(load("res://escenas/encargo_marimanta_bosque.gd"))
+		add_child(encargo)
 	if not _interior():
 		return
 	camara_por_sala = false

@@ -1,5 +1,7 @@
 # docs/ — cómo está organizado
 
+- **[La ruta de la demo, vigente (16/12/2026)](RUTA_DEMO.md)**: cueva de Terra Fina → Bosque 01 → Bosque 02 → Monte Sumicio → Guardabosques y cabaña → Cueva del Canouro. Incluye los hechizos de cada nivel, el final, el encargo de Marimanta y la exportación. Los documentos de rutas y kits anteriores llevan el aviso «Superado».
+
 - [Mecanismos y conjuntos con lógica física (8/12/2026)](REVISION_MECANISMOS_2026-12-08.md): contrapeso/reja, depósito/canal/cubo y balanza; [integrados con los assets existentes](INTEGRACION_ASSETS_MECANISMOS_2026-12-08.md), banco F6, 49 comprobaciones y 13 capturas nuevas. Revisión de los montajes antiguos y límites de integración.
 
 - [Cuarta tanda de SFX · decisiones registradas (6/12/2026)](REVISION_SFX_CUARTA_TANDA_2026-12-06.html): 14 respuestas guardadas; N02/N05/N06/N08 conservan actual, N13 sigue pendiente y N12 A queda elegido con nivel mucho más suave. [Registro y muestras elegidas](DECISIONES_CUARTA_REVISION_SFX_2026-12-06.md) · [Comparar solo el nivel de curación](REVISION_SFX_CURACION_SUAVE_2026-12-06.html) · [Auditoría y cobertura](AUDITORIA_SFX_AMPLIADA_2026-12-06.md). Sin integrar al juego.

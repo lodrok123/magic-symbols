@@ -747,6 +747,11 @@ func _input(ev: InputEvent) -> void:
 
 
 func _unhandled_input(ev: InputEvent) -> void:
+	# 16/12/2026 (MS-75, ruta de la demo: la Cueva del Canouro usa este guion): en la demo no hay teclas del lab (Insert, Supr, Fin, Tab, que cambiaba de escena).
+	# Z/C siguen girando la cámara, como en la maqueta.
+	if ev is InputEventKey and ev.pressed and not ev.echo and not Repertoire.teclas_de_prueba() and ev.keycode in [KEY_INSERT, KEY_DELETE, KEY_END, KEY_TAB]:
+		get_viewport().set_input_as_handled()
+		return
 	if ev is InputEventKey and ev.pressed and not ev.echo:
 		match ev.keycode:
 			KEY_INSERT:

@@ -11,7 +11,7 @@ extends RefCounted
 
 const RADIO_VISTA := 2.6            ## casillas que se cartografían alrededor de Mid
 const META := 45                    ## % de Bosque 02 que pide el encargo (60 hasta el 11/12; MS-362, Pablo: B)
-const NIVEL_ENCARGO := "Bosque_02"
+const NIVEL_ENCARGO := "BosqueProto02"      ## 16/12 (ruta de la demo): el Bosque 02 de la ruta (era Bosque_02, que ya no está en ella). Cambiar con el Bosque 02 oficial
 const NO_CUENTA := "# "             ## letras que no son terreno de la zona (árbol/roca del anillo y fuera del mapa)
 
 static var nivel := ""

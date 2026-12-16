@@ -1,5 +1,7 @@
 # Plan · Bosque v02 «El corazón del Bosque» (3/11/2026) — lo que hay construido
 
+> **Superado (16/12/2026).** Este documento describe una ruta, unos niveles o unos kits de hechizos que ya no son los de la demo. La ruta vigente está en [RUTA_DEMO.md](RUTA_DEMO.md) (`Niveles.RUTA_DEMO` y `Niveles.HECHIZOS_RUTA`). Se conserva como historia: no lo uses para decidir.
+
 Encargo de Pablo (3/11): «Mapa grande al menos 30×30 con muros lejanos. Guiado sutil (los caminos guían por los puntos de interés). Cofres comunes, al menos 5, como recompensa de actividades (puzles, enemigos…). Cofres épicos por misiones distintas (destruir un campamento, por ejemplo). Cofre legendario al acabar la demo. Usar todo lo que hay en temática bosque y todo lo reactivo. Libertad para ejecutarlo. Revisar y testear que el nivel sea resoluble del principio al final.»
 
 Este documento describe **lo que hay** (el plan de partida se reescribió al construir el nivel; los cambios respecto a él van en el apartado 9).

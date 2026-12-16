@@ -49,8 +49,10 @@ const COLA_S: float = 2.5                   ## s que sigue sin velo al salir de 
 const OBJETO_MOTE: String = "bulbo_luz"
 const COLOR_MOTE: Color = Color(1.0, 0.62, 0.22)   ## luz cálida, como la antorcha (la fría de las setas no le hace nada)
 
+## 16/12/2026 (ruta de la demo: la Cueva del Canouro es el final): al caer el jefe se cierra la demo (`FinDemo`). false = sala de prueba sin final.
+@export var fin_de_demo: bool = true
 var jefe: Combate3D = null
-var en_luz: bool = false                    ## lo leen las pruebas
+var en_luz: bool = false                   ## lo leen las pruebas
 var con_modelo_propio: bool = false         ## salió con arte/modelos/canouro_jefe.glb
 var motes: Array = []                       ## [{p: Vector3, t: float}] charcos de luz vivos
 var presentacion: PresentacionJefe = null
@@ -106,6 +108,8 @@ func _physics_process(delta: float) -> void:
 		for mat in _marcas:
 			mat.set_shader_parameter("restante", 0.0)
 		_hud.text = "El Canouro ha caído."
+		if fin_de_demo and not FinDemo.terminada():
+			FinDemo.terminar(self, jefe.position + Vector3.UP if is_instance_valid(jefe) else Vector3.ZERO)      # 16/12: esta cueva es el final de la ruta de la demo
 		if presentacion != null:
 			presentacion.fijar_vida(0.0)
 			presentacion.ocultar_barra()

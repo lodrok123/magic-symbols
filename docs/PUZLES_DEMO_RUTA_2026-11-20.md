@@ -1,5 +1,7 @@
 # Puzles de la demo, en el orden de la ruta (20/11/2026)
 
+> **Superado (16/12/2026).** Este documento describe una ruta, unos niveles o unos kits de hechizos que ya no son los de la demo. La ruta vigente está en [RUTA_DEMO.md](RUTA_DEMO.md) (`Niveles.RUTA_DEMO` y `Niveles.HECHIZOS_RUTA`). Se conserva como historia: no lo uses para decidir.
+
 Lista propuesta de puzles para la demo, con el concepto de cada uno. Sale de `PUZLES_DEMO_TRES_SELLOS_2026-11-20.md` (inventario,
 diagnóstico y reglas del motor) y de la ruta que fijó Pablo el 20/11.
 

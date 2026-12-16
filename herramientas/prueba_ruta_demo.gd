@@ -1,12 +1,12 @@
 extends SceneTree
 ## 11/12/2026 · LA RUTA DE LA DEMO DE PRINCIPIO A FIN (Niveles.RUTA_DEMO). Empieza en el nivel inicial y, tramo a tramo, busca la salida de la tabla, comprueba
 ## su destino, la usa (el viaje de verdad: Niveles.ir_a, fundido, cargar, colocar) y mira que se llega al nivel siguiente, a la entrada con ese nombre.
-## Al final, la vuelta del Guardabosques a Monte Sumicio. El túnel de Terra Fina se da por abierto (su flag): los gatopedros los prueba prueba_terra_fina.
+## 16/12 (ruta nueva de Pablo: cueva de Terra Fina → bosques → Sumicio → Guardabosques → Cueva del Canouro): en cada nivel mira además que los hechizos
+## son los de la ruta y que no se pierde ninguno de un nivel a otro; al final, que al caer el Canouro sale el «Fin de la demo» (FinDemo).
 ##   godot --headless --path . --script res://herramientas/prueba_ruta_demo.gd
 
-const TerraFina = preload("res://escenas/terra_fina_3d.gd")
 const ESPERA_MS: int = 120000
-const VUELTA: Array = [["BosqueCabana", "a_salida_1", "MonteSumicio:desde_guardabosques"]]
+const VUELTA: Array = []
 
 var _fallos: int = 0
 
@@ -22,8 +22,8 @@ func _initialize() -> void:
 
 
 func _correr() -> void:
-	_ok("0 Nueva partida empieza en TerraFina", Niveles.NIVEL_INICIAL == "TerraFina" and Niveles.existe("TerraFina"), Niveles.NIVEL_INICIAL)
-	Flags.i().poner(TerraFina.F_SALIDA_ABIERTA)
+	_ok("0 Nueva partida empieza en la cueva de Terra Fina", Niveles.NIVEL_INICIAL == "Cueva_Terrafina" and Niveles.existe("Cueva_Terrafina"), Niveles.NIVEL_INICIAL)
+	var antes: Dictionary = {"sellos": [], "glifos": []}
 	var escena: Node = (load(Niveles.escena_de(Niveles.NIVEL_INICIAL)) as PackedScene).instantiate()
 	root.add_child(escena)
 	current_scene = escena
@@ -37,6 +37,7 @@ func _correr() -> void:
 		var destino: String = t[2]
 		var n: String = "%d %s" % [i + 1, nivel]
 		_ok(n + " es el nivel en pantalla", String(current_scene.get("nivel")) == nivel, String(current_scene.get("nivel")))
+		antes = _hechizos(n, nivel, antes)
 		var sa: Node = null
 		for s in get_nodes_in_group("salida_nivel"):
 			if is_instance_valid(s) and String(s.name) == id:
@@ -65,8 +66,50 @@ func _correr() -> void:
 			"%s · %s" % [str(Terreno3D.celda_de(j.global_position)) if j != null else "sin jugadora", Niveles.ultimo_aviso])
 		for _k in range(20):
 			await process_frame
+	var ultimo: String = String(Niveles.RUTA_DEMO[-1][2]).get_slice(":", 0)
+	_ok("F el último nivel es la Cueva del Canouro", current_scene != null and String(current_scene.get("nivel")) == ultimo and ultimo == "PtCanouroJefe", ultimo)
+	if current_scene != null and String(current_scene.get("nivel")) == ultimo:
+		_hechizos("F " + ultimo, ultimo, antes)
+		await _final()
 	print("FALLOS: %d" % _fallos)
 	quit(1 if _fallos > 0 else 0)
+
+
+## Lo que hay en el libro al llegar a `nivel`: lo de la ruta (Niveles.hechizos_ruta) y nada menos que en el nivel anterior.
+func _hechizos(n: String, nivel: String, antes: Dictionary) -> Dictionary:
+	var ahora: Dictionary = {"sellos": Array(Repertoire.active_elements()), "glifos": Array(Repertoire.active_sigils())}
+	var esperado: Dictionary = Niveles.hechizos_ruta(nivel)
+	var faltan: Array = []
+	for clave in ["sellos", "glifos"]:
+		for x in (esperado.get(clave, []) as Array) + (antes[clave] as Array):
+			if not (ahora[clave] as Array).has(x) and not faltan.has(x):
+				faltan.append(x)
+	_ok(n + " tiene los hechizos de la ruta y no ha perdido ninguno", faltan.is_empty() and Repertoire.kit_de_demo,
+		"sellos %s · glifos %s%s" % [str(ahora["sellos"]), str(ahora["glifos"]), (" · faltan %s" % str(faltan)) if not faltan.is_empty() else ""])
+	var barrera: bool = (ahora["glifos"] as Array).has("barrera") or (ahora["glifos"] as Array).has("altura")
+	_ok(n + " sin barrera ni altura", not barrera)
+	return ahora
+
+
+## El Canouro cae: sale el rótulo del final y la flag de la demo terminada (sin ventana no vuelve al menú).
+func _final() -> void:
+	var guion: Node = current_scene.get_node_or_null("CanouroJefe")
+	_ok("F la sala tiene el guion del jefe", guion != null)
+	if guion == null:
+		return
+	var t0: int = Time.get_ticks_msec()
+	while guion.get("jefe") == null and Time.get_ticks_msec() - t0 < ESPERA_MS:
+		await process_frame
+	var jefe: Node = guion.get("jefe")
+	_ok("F el Canouro está en la sala", jefe != null)
+	if jefe == null:
+		return
+	_ok("F la demo no ha acabado antes de vencerlo", not FinDemo.terminada())
+	jefe.set("muerto", true)
+	for _k in range(10):
+		await physics_frame
+	_ok("F al caer el Canouro, «Fin de la demo»", FinDemo.terminada() and FinDemo.rotulo != null and FinDemo.rotulo.text == FinDemo.TITULO,
+		FinDemo.rotulo.text if FinDemo.rotulo != null else "sin rótulo")
 
 
 func _esperar_lista(escena: Node) -> void:
