@@ -1,0 +1,26 @@
+; catalogo lg_orden
+; titulo Orden: I, II, III
+; tipo paso
+; necesita fuego+flecha
+; bioma ruinas
+; validacion pendiente
+; solo_mano si
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno 16/12 · sala de muestra de la pieza `logica` (fase 1, docs/PRINCIPIOS_PUZLES_2026-12-16.md): tres botones que vuelven solos; los cerrojos en escalera, numerados, se abren por turno; uno fuera de turno los cierra todos.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego b1 desde 1:2 | golpe fuego b2 desde 1:2 | golpe fuego b3 desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0
+; prueba nada: nunca rj abierta | durante 3
+; prueba nada_desorden: golpe fuego b2 desde 1:2 | golpe fuego b1 desde 1:2 | golpe fuego b3 desde 1:2 | nunca rj abierta | durante 4
+#R#
+...
+...
+; pieza rj puerta 1 0 modelo=reja
+; pieza b1 pulsador 0 1 modo=magia rearme=2
+; pieza b2 pulsador 2 1 modo=magia rearme=2
+; pieza b3 pulsador 2 2 modo=magia rearme=2
+; pieza lg logica 1 0 modo=orden entradas=b1.activo+b2.activo+b3.activo
+; puzle abre cuando=lg.activado hace=rj.abrir

@@ -1,0 +1,64 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "La pieza lógica"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "lg_o"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "lg_no"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "lg_memoria"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "lg_reloj"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "lg_orden"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "tesoro"
+    }
+  ]
+}

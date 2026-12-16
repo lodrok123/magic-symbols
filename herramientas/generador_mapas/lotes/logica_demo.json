@@ -1,0 +1,46 @@
+{
+  "lote": "logica_demo",
+  "descripcion": "16/12: sala de muestra de la pieza `logica` (fase 1 de puzles): O, NO, memoria, reloj y orden, con sus cerrojos (decisión de Pablo sobre la lámina logica_visible).",
+  "comun": {},
+  "niveles": [
+    {
+      "nombre": "PtLogica",
+      "base": "prueba",
+      "kit": "demo",
+      "parametros": {
+        "algoritmo": "recorrido",
+        "semilla": 1,
+        "ancho": 0,
+        "alto": 0,
+        "tamano_auto": true,
+        "estilo": "ruinas",
+        "luz": "mazmorra",
+        "kit": "demo",
+        "runas": "fuego,agua,tierra,flecha,linea,raido,suelo",
+        "puzles": 0,
+        "enemigos": 0,
+        "arqueros": 0,
+        "jarrones": 0,
+        "decorado": false,
+        "tesoro": true,
+        "ruinas_completas": true,
+        "ruinas_interior": true,
+        "techo_ruinas": true,
+        "titulo_nivel": "Ruinas: la pieza lógica"
+      },
+      "receta_de": "logica_demo",
+      "post_mapa": [
+        "adaptar_huecos",
+        "zonas_playtest"
+      ],
+      "post_escena": [
+        {
+          "nombre": "AtajosPlaytest",
+          "tipo": "Node",
+          "script": "res://escenas/atajos_playtest.gd",
+          "id": "9_atajos"
+        }
+      ]
+    }
+  ]
+}
