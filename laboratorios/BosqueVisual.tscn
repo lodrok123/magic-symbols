@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/PruebaBosque01.tscn" id="1"]
+[ext_resource type="Script" path="res://laboratorios/bosque_visual.gd" id="2"]
+
+[node name="BosqueVisual" instance=ExtResource("1")]
+
+[node name="Comparador" type="CanvasLayer" parent="."]
+process_mode = 3
+layer = 120
+script = ExtResource("2")
