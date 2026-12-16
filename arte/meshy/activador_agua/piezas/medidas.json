@@ -87158,5 +87158,35 @@
   "barra_arriba": 0.418,
   "barra_ancho": 0.0757,
   "ancho": 0.1733
+ },
+ "pasador": {
+  "glb": "pasador.glb",
+  "tam": [
+   0.2295,
+   0.6445,
+   0.1685
+  ],
+  "alto": 0.6445
+ },
+ "clepsidra": {
+  "glb": "clepsidra.glb",
+  "tam": [
+   0.3862,
+   0.6714,
+   0.5483
+  ],
+  "alto": 0.6714,
+  "vidrio_centro": [
+   0.0,
+   0.0,
+   0.3601
+  ],
+  "vidrio_alto": 0.4463,
+  "vidrio_radio": 0.1106,
+  "cuello_y": 0.0,
+  "cuello_radio": 0.0231,
+  "vidrio_arriba": 0.2231,
+  "vidrio_abajo": -0.2231,
+  "delante": 0.5483
  }
 }

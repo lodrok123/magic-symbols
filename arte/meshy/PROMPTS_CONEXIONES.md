@@ -115,8 +115,8 @@ Inventario hecho: en los packs no hay reloj de arena ni perno que valgan.
 
 | Pieza | Para qué | Estado |
 |---|---|---|
-| `pasador_cerrojo` | memoria: cae con un «clac» y clava el cerrojo; se ve encima antes de resolver | A GENERAR |
-| `clepsidra_marco_ruinas` | reloj de una entrada que no es agua; la arena la mueve el juego | A GENERAR |
+| `pasador_cerrojo` | memoria: cae con un «clac» y clava el cerrojo; se ve encima antes de resolver | HECHO (16/12, `activador_agua/piezas/pasador.glb`) |
+| `clepsidra_marco_ruinas` | reloj de una entrada que no es agua; la arena la mueve el juego | HECHO (16/12, `activador_agua/piezas/clepsidra.glb`) |
 | números I, II, III del orden | junto a cada cerrojo de la escalera (hoy, texto flotante) | calca hecha en casa, no Meshy |
 | boca colectora del cerrojo común (O, NO) | varios surcos que llegan a un solo cerrojo | A VALORAR tras el playtest de PtLogica |
 

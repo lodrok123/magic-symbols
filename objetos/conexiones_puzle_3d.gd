@@ -356,6 +356,10 @@ class Conexion extends Node3D:
 	var _arena_arriba: MeshInstance3D = null
 	var _arena_abajo: MeshInstance3D = null
 	var _mat_arena: StandardMaterial3D = null
+	var _arena_h: float = 0.22                 ## alto de cada cono de arena lleno (unidades de la clepsidra)
+	var _arena_cuello: float = 0.03            ## donde se apoya la arena de arriba
+	var _arena_fondo: float = -0.28            ## el fondo del vidrio de abajo
+	var _arena_eje: Vector3 = Vector3.ZERO     ## el eje del vidrio (x, z)
 	var reloj_frac: float = 0.0                ## 0..1 lo que le queda al reloj (para las pruebas)
 
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
@@ -518,7 +522,17 @@ class Conexion extends Node3D:
 			et.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			add_child(et)
 			et.global_position = _pos_cerrojo + hacia_fuera * 0.42 + normal * 0.12
-		if _recuerda():
+		if _recuerda() and AcueductoMeshy.hay("pasador"):
+			# 16/12 · pieza de Meshy (PROMPTS_CONEXIONES §8): perno con anilla, la anilla de cara a la sala
+			_pasador = Node3D.new()
+			add_child(_pasador)
+			var kp: float = 0.42 / float(AcueductoMeshy.m("pasador")["alto"])
+			var mp: Node3D = AcueductoMeshy.pieza("pasador")
+			_pasador.add_child(mp)
+			mp.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(kp, kp, kp)), Vector3.ZERO)
+			_pasador_arriba = _pos_cerrojo + hacia_fuera * 0.2 + normal * 0.16 + Vector3(0.0, 0.5, 0.0)
+			_pasador.global_transform = Transform3D(_basis_cerrojo, _pasador_arriba)
+		elif _recuerda():
 			_pasador = Node3D.new()
 			add_child(_pasador)
 			var barra := ConexionesPuzle3D._caja(Vector3(0.07, 0.34, 0.07), hierro)
@@ -533,7 +547,28 @@ class Conexion extends Node3D:
 			_pasador.add_child(cabeza_p)
 			_pasador_arriba = _pos_cerrojo + hacia_fuera * 0.2 + normal * 0.16 + Vector3(0.0, 0.5, 0.0)
 			_pasador.global_position = _pasador_arriba
-		if _es_reloj() and not es_columna:
+		if _es_reloj() and not es_columna and AcueductoMeshy.hay("clepsidra"):
+			# 16/12 · pieza de Meshy (PROMPTS_CONEXIONES §8): la placa del soporte contra el muro, el vidrio aparte y la arena del juego dentro
+			var mq: Dictionary = AcueductoMeshy.m("clepsidra")
+			var kc: float = 0.6 / float(mq["alto"])
+			var soporte := Node3D.new()
+			add_child(soporte)
+			soporte.global_transform = Transform3D(_basis_cerrojo, _pos_cerrojo + hacia_fuera * 0.5)
+			_clepsidra = AcueductoMeshy.pieza("clepsidra")
+			soporte.add_child(_clepsidra)
+			_clepsidra.transform = Transform3D(Basis(Vector3.UP, PI).scaled(Vector3(kc, kc, kc)), Vector3.ZERO)
+			var vid: Node = _clepsidra.find_child("vidrio", true, false)
+			if vid != null:
+				for mi in ([vid] + vid.find_children("*", "MeshInstance3D", true, false)):
+					if mi is MeshInstance3D:
+						(mi as MeshInstance3D).material_override = ConexionesPuzle3D._material(Color(0.82, 0.9, 0.95), 0.0, 0.22)
+			var vc: Vector3 = AcueductoMeshy.v3(mq["vidrio_centro"])
+			var r: float = float(mq["vidrio_radio"]) * 0.82
+			_arena_h = float(mq["vidrio_alto"]) * 0.5 * 0.86
+			_arena_cuello = vc.y + float(mq["cuello_y"]) + _arena_h * 0.08
+			_arena_fondo = vc.y + float(mq["vidrio_abajo"]) + _arena_h * 0.06
+			_crear_arena(_clepsidra, Vector3(vc.x, 0.0, vc.z), r, float(mq["cuello_radio"]))
+		elif _es_reloj() and not es_columna:
 			_clepsidra = Node3D.new()
 			add_child(_clepsidra)
 			_clepsidra.global_transform = Transform3D(_basis_cerrojo, _pos_cerrojo + hacia_fuera * 0.45 + normal * 0.1)
@@ -553,33 +588,41 @@ class Conexion extends Node3D:
 				cono.material_override = vidrio
 				cono.position = Vector3(0.0, 0.14 * s, 0.0)
 				_clepsidra.add_child(cono)
-			_mat_arena = ConexionesPuzle3D._material(Color(0.84, 0.68, 0.42))
-			_arena_arriba = MeshInstance3D.new()
-			var ca := CylinderMesh.new()
-			ca.top_radius = 0.09
-			ca.bottom_radius = 0.012
-			ca.height = 0.22
-			_arena_arriba.mesh = ca
-			_arena_arriba.material_override = _mat_arena
-			_clepsidra.add_child(_arena_arriba)
-			_arena_abajo = MeshInstance3D.new()
-			var cb := CylinderMesh.new()
-			cb.top_radius = 0.012
-			cb.bottom_radius = 0.09
-			cb.height = 0.22
-			_arena_abajo.mesh = cb
-			_arena_abajo.material_override = _mat_arena
-			_clepsidra.add_child(_arena_abajo)
-			_poner_arena(0.0)
+			_arena_h = 0.22
+			_arena_cuello = 0.03
+			_arena_fondo = -0.28
+			_crear_arena(_clepsidra, Vector3.ZERO, 0.09, 0.012)
+
+	## Los dos conos de arena dentro del vidrio (en las unidades de `padre`): arriba, apoyado en el cuello; abajo, en el fondo.
+	func _crear_arena(padre: Node3D, eje: Vector3, radio: float, cuello: float) -> void:
+		_arena_eje = eje
+		_mat_arena = ConexionesPuzle3D._material(Color(0.84, 0.68, 0.42))
+		_arena_arriba = MeshInstance3D.new()
+		var ca := CylinderMesh.new()
+		ca.top_radius = radio
+		ca.bottom_radius = cuello
+		ca.height = _arena_h
+		_arena_arriba.mesh = ca
+		_arena_arriba.material_override = _mat_arena
+		padre.add_child(_arena_arriba)
+		_arena_abajo = MeshInstance3D.new()
+		var cb := CylinderMesh.new()
+		cb.top_radius = cuello
+		cb.bottom_radius = radio
+		cb.height = _arena_h
+		_arena_abajo.mesh = cb
+		_arena_abajo.material_override = _mat_arena
+		padre.add_child(_arena_abajo)
+		_poner_arena(0.0)
 
 	## La arena de la clepsidra: `f` = lo que queda arriba (0..1). Arriba se vacía desde la boca; abajo crece desde el fondo.
 	func _poner_arena(f: float) -> void:
 		_arena_arriba.visible = f > 0.01
 		_arena_arriba.scale = Vector3(1.0, maxf(f, 0.01), 1.0)
-		_arena_arriba.position = Vector3(0.0, 0.03 + 0.11 * f, 0.0)
+		_arena_arriba.position = _arena_eje + Vector3(0.0, _arena_cuello + _arena_h * 0.5 * f, 0.0)
 		var g: float = 1.0 - f
 		_arena_abajo.scale = Vector3(1.0, maxf(g, 0.01), 1.0)
-		_arena_abajo.position = Vector3(0.0, -0.28 + 0.11 * g, 0.0)
+		_arena_abajo.position = _arena_eje + Vector3(0.0, _arena_fondo + _arena_h * 0.5 * g, 0.0)
 
 	## Ruta a escuadra del principio al final de `pts`. Si el camino por casillas es corto (activador junto a la reja), un solo giro en L
 	## con el ÚLTIMO tramo a lo largo de `ultimo_eje` (la columna: entrando de frente; el cerrojo: pegado al muro). Si es largo, el mismo
