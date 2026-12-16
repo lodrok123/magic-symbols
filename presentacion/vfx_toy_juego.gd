@@ -149,7 +149,62 @@ static func conectar(lanzador: Object, mundo: Node3D) -> VfxToyJuego:
 	if lanzador is Node:
 		(lanzador as Node).child_entered_tree.connect(v._en_nodo)
 	v._enganchar_estados()
+	if activo():
+		v._sujetar_recursos()
 	return v
+
+
+## 16/12/2026 · TIRONES AL LANZAR (Pablo: «hay pequeños tirones de vez en cuando»). Cada toy carga sus shaders y texturas con `load()` y crea sus
+## materiales de partículas y estándar. Cuando se libera el ÚLTIMO toy que los usaba, Godot los saca de la caché, y el siguiente toy los vuelve a leer
+## y a COMPILAR: 30–145 ms en un fotograma, en CADA lanzamiento (entrar a apuntar ya crea la carga de la mano). Medido con
+## herramientas/perfil_toy_construir.gd: montar la bola de fuego, 32 ms; con sus materiales sujetos, 0,8 ms. Aquí se monta una vez cada figura de cada
+## elemento al conectar (detrás del velo de carga del nivel), se guardan sus MATERIALES (que sujetan shaders y texturas) y se liberan los nodos:
+## no queda ningún toy en la escena ni cuenta en `creados`. Es estático: se hace una vez por sesión, no en cada nivel.
+static var _sujetos: Array = []
+static var _sujetos_de: Dictionary = {}          ## elemento -> true (ya sujetos)
+
+
+func _sujetar_recursos() -> void:
+	if _mundo == null or not _mundo.is_inside_tree():
+		return
+	var raiz := Node3D.new()
+	raiz.name = "SujetarRecursosToy"
+	raiz.visible = false
+	_mundo.add_child(raiz)
+	var t0: int = Time.get_ticks_msec()
+	for el in ELEMENTOS:
+		if _sujetos_de.has(el) or not usa_toy(el):
+			continue
+		_sujetos_de[el] = true
+		for fig in range(6 if el in ["tierra", "hielo"] else 5):         # BOLA, MURO, PILAR, BARRERA, HAZ (y SUELO en tierra y hielo)
+			var t: Node3D = _instancia(el)
+			t.call("definir", fig, 0.5, 0.5, 0.5, false)                  # antes de entrar al árbol: construye esa figura una sola vez
+			raiz.add_child(t)
+			_recoger_materiales(t, _sujetos)
+	raiz.free()
+	PlayLog.event("toy_recursos_sujetos", {"materiales": _sujetos.size(), "ms": Time.get_ticks_msec() - t0})
+
+
+static func _recoger_materiales(raiz: Node, dest: Array) -> void:
+	for n in raiz.find_children("*", "", true, false):
+		var mallas: Array = []
+		if n is GeometryInstance3D:
+			dest.append((n as GeometryInstance3D).material_override)
+			dest.append((n as GeometryInstance3D).material_overlay)
+		if n is MeshInstance3D:
+			mallas.append((n as MeshInstance3D).mesh)
+		elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+			mallas.append((n as MultiMeshInstance3D).multimesh.mesh)
+		elif n is GPUParticles3D:
+			dest.append((n as GPUParticles3D).process_material)
+			for p in (n as GPUParticles3D).draw_passes:
+				mallas.append((n as GPUParticles3D).get_draw_pass_mesh(p))
+		for m in mallas:
+			if m is Mesh:
+				for s in (m as Mesh).get_surface_count():
+					dest.append((m as Mesh).surface_get_material(s))
+	while dest.has(null):
+		dest.erase(null)
 
 
 func vivos() -> int:
@@ -227,6 +282,14 @@ static func _dimensiones(n: Node3D) -> Vector2:
 
 
 func _nuevo(elemento: String) -> Node3D:
+	var t: Node3D = _instancia(elemento)
+	creados[elemento] = int(creados[elemento]) + 1
+	ultimo = t
+	return t
+
+
+## El toy de `elemento`, sin colgar ni contar (lo usan `_nuevo` y `_sujetar_recursos`).
+static func _instancia(elemento: String) -> Node3D:
 	var t: Node3D = null
 	match elemento:
 		"agua":
@@ -245,8 +308,6 @@ func _nuevo(elemento: String) -> Node3D:
 		_:
 			t = FuegoToy.new()
 	t.set("casilla", Terreno3D.casilla)
-	creados[elemento] = int(creados[elemento]) + 1
-	ultimo = t
 	return t
 
 

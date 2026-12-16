@@ -108,6 +108,9 @@ func precalentar(origen: Vector3, destino: Vector3, con_formas: bool = false) ->
 		lanzar(String(e), origen, destino)
 		if con_formas:
 			lanzar_forma("columna", String(e), origen, destino, {"dura": 0.4})
+	# 16/12/2026 · El vapor (hielo que caduca, burbuja que se evapora, magma × agua) no sale de ningún lanzamiento: la primera vez costaba 24 ms
+	# en un fotograma (herramientas/perfil_picos_mundo.gd); las siguientes, 0,6 ms. Aquí se paga detrás del velo.
+	vapor(origen)
 
 
 ## Lanza un hechizo de `elemento` desde los pies del lanzador hasta los pies del objetivo.
