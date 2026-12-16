@@ -2202,6 +2202,14 @@ func punto_caida_global() -> Vector3:
 	return global_transform * _punto_caida
 
 
+## 16/12/2026 (fase 0 de PRINCIPIOS_PUZLES, R1): dónde cae AHORA el chorro de esta tinaja (mundo), o INF si no vierte. Lo lee el embudo
+## (`Pulsador3D` modo agua): una tinaja que vierte sobre su casilla lo llena, igual que una flecha de agua.
+func vierte_en() -> Vector3:
+	if not _es_tinaja or not usado or _vertido_parado or not is_inside_tree():
+		return Vector3.INF
+	return punto_caida_global()
+
+
 ## 13/10: el canal empieza donde cae el chorro, así que no hay arroyo que recorrer: el agua llega al canal en cuanto cae.
 func sin_arroyo() -> void:
 	_dist_arroyo = 0.0

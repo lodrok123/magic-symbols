@@ -173,7 +173,7 @@ func _vagoneta_curva() -> void:
 func _vagoneta_boton() -> void:
 	var v: Vagoneta3D = _n("vag") as Vagoneta3D
 	var muro = _n("muro")
-	var boton = _n("boton")
+	var boton = _n("lanzador")       # 16/12 (fase 0, R1): la palanca con E sustituye al botón de cualquier magia
 	if v == null or muro == null or boton == null:
 		_ok("2 botón: piezas", false)
 		return
@@ -184,8 +184,12 @@ func _vagoneta_boton() -> void:
 	# Se vuelve a su sitio (a mano, hacia abajo) y se lanza con el botón.
 	await _empujar(v, Vector2i(0, 1))
 	await _empujar(v, Vector2i(0, 1))
-	var bc: Vector2i = _c("boton")
-	_ok("2 botón: flecha de fuego al botón", await _lanzar("fuego", ["flecha"], bc, bc + Vector2i(0, 2)))     # una flecha llega a unas 2 casillas
+	var bc: Vector2i = _c("lanzador")
+	await _lanzar("fuego", ["flecha"], bc, bc + Vector2i(0, 1))
+	await avanzar_s(1.0)
+	_ok("2 botón: una flecha a la palanca no la acciona (R1)", not boton.activo and v.celda == v.origen, str(v.celda))
+	boton.pulsar()                                   # lo que hace E a su lado (la E de verdad: comprobar_puzles_agua, `usa lanzador`)
+	_ok("2 botón: accionada la palanca", boton.activo)
 	var roto: bool = await _esperar(func() -> bool: return muro.roto_ya, 15.0)      # 24/11: rueda a la velocidad del empuje (~2,3 s por casilla)
 	_ok("2 botón: el botón LANZA la vagoneta, rueda sola, choca y rompe el muro", roto and v.choques >= 1, "choques %d, vagoneta en %s" % [v.choques, str(v.celda)])
 
@@ -194,20 +198,20 @@ func _vagoneta_aguja() -> void:
 	var v: Vagoneta3D = _n("vag") as Vagoneta3D
 	var ag: Aguja3D = _n("aguja") as Aguja3D
 	var placa = _n("placa")
-	var boton = _n("boton")
+	var boton = _n("lanzador")       # 16/12: palanca con E
 	if v == null or ag == null or placa == null or boton == null:
 		_ok("2 aguja: piezas", false)
 		return
-	var bc: Vector2i = _c("boton")
-	_ok("2 aguja: flecha de fuego al botón (la aguja está en el ramal de la izquierda)", await _lanzar("fuego", ["flecha"], bc, bc + Vector2i(2, 0)))
+	boton.pulsar()                                   # E a la palanca (la aguja está en el ramal de la izquierda)
 	await _esperar(func() -> bool: return v.choques >= 1, 25.0)
 	_ok("2 aguja [legible]: por el ramal equivocado acaba en el callejón y la placa no se pisa", v.celda.x < _c("aguja").x and not placa.activo, str(v.celda))
 	var vuelve: bool = await _esperar(func() -> bool: return v.celda == v.origen, 6.0)
 	_ok("2 aguja: atascada en el callejón, a los 3 s vuelve a su sitio", vuelve, str(v.celda))
-	ag.cambiar()                                    # lo que hace un golpe de hechizo a la palanca (on_spell_hit)
+	ag.cambiar()                                    # lo que hace E junto a la aguja
 	_ok("2 aguja: cambiada al ramal de la derecha", ag.en_b)
 	await avanzar_s(1.5)                            # el botón se rearma (rearme=1)
-	_ok("2 aguja: otra flecha al botón", await _lanzar("fuego", ["flecha"], bc, bc + Vector2i(2, 0)))
+	boton.pulsar()
+	_ok("2 aguja: otra vez la palanca", boton.activo)
 	var llega: bool = await _esperar(func() -> bool: return placa.activo, 25.0)
 	_ok("2 aguja: con la aguja puesta, la vagoneta sigue el ramal y la curva hasta la placa", llega, "vagoneta en %s, placa en %s" % [str(v.celda), str(_c("placa"))])
 

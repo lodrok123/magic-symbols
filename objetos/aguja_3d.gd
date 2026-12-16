@@ -96,13 +96,30 @@ var _asa: Node3D = null
 var _pos_mando: Vector3 = Vector3.ZERO
 
 func _poner_detonador(esquina: Vector3) -> bool:
-	if not ResourceLoader.exists(DETONADOR):
+	var partes: Dictionary = Aguja3D.montar_detonador(self, esquina)
+	if partes.is_empty():
 		return false
+	var mando: Node3D = partes["mando"]
+	_asa = partes["asa"]
+	# Su X local, a lo largo de los ramales (de a hacia b): el asa se inclina a +X con el ramal b y a −X con el a.
+	var eje := Vector2(float(ramal_b.x - ramal_a.x), float(ramal_b.y - ramal_a.y))
+	if eje.length() < 0.01:
+		eje = Vector2(1.0, 0.0)
+	mando.rotation.y = atan2(-eje.y, eje.x)
+	_asa.rotation.z = -INCLINA_ASA if en_b else INCLINA_ASA
+	return true
+
+
+## 16/12/2026: el detonador partido en CAJA y ASA, también para la palanca de lanzar de `Pulsador3D` (modo `palanca`, fase 0 de
+## PRINCIPIOS_PUZLES). Lo añade a `padre` en `posicion` y devuelve {mando, asa} (vacío si el pack no está). El asa tiene el pivote abajo.
+static func montar_detonador(padre: Node3D, posicion: Vector3) -> Dictionary:
+	if not ResourceLoader.exists(DETONADOR):
+		return {}
 	var n: Node3D = (load(DETONADOR) as PackedScene).instantiate() as Node3D
 	var malla: MeshInstance3D = n.get_node_or_null("modelo/malla") as MeshInstance3D
 	if malla == null or malla.mesh == null:
 		n.free()
-		return false
+		return {}
 	var caja_idx := PackedInt32Array()
 	var asa_idx := PackedInt32Array()
 	var pivote: Vector3 = Vector3(INF, INF, INF)
@@ -115,17 +132,12 @@ func _poner_detonador(esquina: Vector3) -> bool:
 			caja_idx.append_array(isla["idx"])
 	if asa_idx.is_empty():
 		n.free()
-		return false
+		return {}
 	var mando := Node3D.new()
 	mando.name = "palanca"
-	mando.position = esquina
+	mando.position = posicion
 	mando.scale = Vector3.ONE * ESCALA_DETONADOR
-	# Su X local, a lo largo de los ramales (de a hacia b): el asa se inclina a +X con el ramal b y a −X con el a.
-	var eje := Vector2(float(ramal_b.x - ramal_a.x), float(ramal_b.y - ramal_a.y))
-	if eje.length() < 0.01:
-		eje = Vector2(1.0, 0.0)
-	mando.rotation.y = atan2(-eje.y, eje.x)
-	add_child(mando)
+	padre.add_child(mando)
 	var base := Node3D.new()
 	base.transform = malla.transform           # la de la pieza: escala 0,68 y centrado
 	mando.add_child(base)
@@ -133,18 +145,17 @@ func _poner_detonador(esquina: Vector3) -> bool:
 	mc.mesh = MallaIslas.malla_de(malla.mesh, caja_idx)
 	Vagoneta3D._copiar_materiales(malla, mc)   # el material del pack va en la pieza, no en la malla: sin esto sale blanco
 	base.add_child(mc)
-	_asa = Node3D.new()
-	_asa.name = "asa"
-	_asa.position = pivote
-	base.add_child(_asa)
+	var asa := Node3D.new()
+	asa.name = "asa"
+	asa.position = pivote
+	base.add_child(asa)
 	var ma := MeshInstance3D.new()
 	ma.mesh = MallaIslas.malla_de(malla.mesh, asa_idx, pivote)
 	Vagoneta3D._copiar_materiales(malla, ma)
-	_asa.add_child(ma)
+	asa.add_child(ma)
 	n.free()
 	Ocluso3D.convertir_nodo(mando)
-	_asa.rotation.z = -INCLINA_ASA if en_b else INCLINA_ASA
-	return true
+	return {"mando": mando, "asa": asa}
 
 
 ## 13/12 (Pablo, revisión de reactivos: «Las vías de tren tendrían que moverse físicamente»): el TRAMO MÓVIL de la aguja. El medio tramo de vía que va del

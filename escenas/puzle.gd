@@ -25,7 +25,7 @@ extends Node
 ##   liquidos   agua=<u³> (1) aceite=<u³> (1) salmuera=<u³> (1)                     MaterialPuzle: agua añade (capacidad 8); viento extrae 1 por arriba hacia recipientes conservados. Señales separado/cambio; condición separado (aceite recogido >= 1).
 ##   coca       pozas=<lista> (obligatoria)  bajio=<casilla> (la propia x,y)  vida=<n> (150)  huecos=<lista> (ninguno: casillas de agua del suelo por donde da el coletazo; tapadas, se hace daño)   Coca3D (27/11, prototipo de primitivas): serpiente de agua; emerge por las `pozas` libres (agua sin sólido encima), echa un chorro
 ##              con aviso y, si todas se tapan, sale por el `bajio` y queda varada: con la runa encendida recibe daño de todo. No muere: a vida 0 se calma. Señales `calmada`, `emerge`, `chorro`, `varada`
-##   pulsador   modo=magia|agua|presencia (magia)  rearme=<s> (0)  modelo=cueva          Pulsador3D: botón, pulsador de agua o placa (modelo=cueva: la placa de piedra de la Cueva)
+##   pulsador   modo=magia|agua|presencia|palanca (magia; 16/12: palanca = detonador que se acciona con E, no con hechizos)  rearme=<s> (0)  modelo=cueva          Pulsador3D: botón, pulsador de agua o placa (modelo=cueva: la placa de piedra de la Cueva)
 ##              26/11 `pista=tierra+barrera`: escribe bajo su rótulo el hechizo que pide (sellos y glifos del libro unidos con «+»)
 ##              8/12 `pisada=si` (placa de presencia): solo la PISADA la pulsa; la tierra encima (escalón, tramo, bloque) y lo que pesa NO. Evita dejar un escalón en la placa para sujetar una reja
 ##   compuerta  abierta (no)  abre_con=fuego|agua|hielo|rayo|explosion  cierra_con=…  estrecha (si)  vertical (sola)  caudal=<u³/s>  tarda=<s>   Compuerta3D
@@ -272,7 +272,8 @@ extends Node
 ##   vigía con la sala ya limpia: si su `flag` está puesta al montar, sus enemigos (los de `de=`) NO aparecen: no se repueblan al volver de otro nivel ni al cargar partida
 ##   puerta (con llave)  llave=<flag>  gasta=si|no (no)  abierto=<flag> (o flag=<flag>)          La puerta pide la llave DE VERDAD: con `llave` solo se abre si esa flag está puesta Y la jugadora está delante (la toca o
 ##              pulsa E a ≤ PuertaPuzle.ALCANCE_USAR); sin la flag, tocarla o pulsar E avisa «Hace falta una llave». `gasta=si` quita la flag al abrir (la llave se gasta); `abierto=<flag>`
-##              recuerda que se abrió (con ella puesta nace abierta). Sin `llave`, la puerta es la de siempre (la abre una regla)
+##              recuerda que se abrió (con ella puesta nace abierta). Sin `llave`, la puerta es la de siempre (la abre una regla); 16/12: también sin llave
+##              vale `abierto=<flag>`: al abrirla la regla, la puerta pone la flag y con ella nace abierta (sustituye a la pareja flag.poner + cuando=flag)
 ##   trampa_dragon   mira=n|e|s|o (s)  ciclo=<encendida>,<apagada> (2.0,1.5)  desfase=<s> (0)  alcance=3..6 (5)  elemento=fuego|agua|hielo|rayo|tierra|viento (fuego)  agua=si|no (si)  cerca=<casillas> (0)   TrampaDragon3D (5/11, docs/TRAMPAS_PARED_2026-11-05.md):
 ##              cabeza de dragón de cuello largo metida en el MURO de x,y (una `#`) que da a la casilla de `mira`; ESCUPE un chorro continuo (el haz real de la jugadora, relanzado cada 0,8 s) durante `encendida` s y
 ##              descansa `apagada` s, avisando con brasas y humo 0,5 s antes. `desfase` = punto del ciclo en el que empieza (0 = en reposo). `agua=no`: el agua y el hielo no la apagan (8 s). `cerca=<n>`: dormida (ciclo parado) mientras la jugadora esté a más de n casillas de la casilla de delante. Hiere a la jugadora 10 por tick (20/11: con `elemento=agua` es una GOTERA y no hiere: solo moja y apaga lo que arde)
@@ -620,7 +621,7 @@ const ACCIONES: Dictionary = {
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
-	"pulsador": {"salida": "id", "goblins": "b", "modo": "s:magia|agua|presencia", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
+	"pulsador": {"salida": "id", "goblins": "b", "modo": "s:magia|agua|presencia|palanca", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
 	"compuerta": {"minimo": "f", "memoria": "b", "demora": "f", "abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
 	"molino": {"umbral": "f", "vertical": "b", "hechizo": "b", "atasco": "b", "vapor": "b", "cuenco": "s:n|e|s|o", "partes": "b"},        # RF04: `partes=si`: el agua solo empuja en las palas
@@ -1764,6 +1765,13 @@ class PuertaPuzle extends Node3D:
 			if Flags.i().tiene(flag_abierto):
 				_abrir_ya()
 
+	## 16/12/2026 (fase 0 de PRINCIPIOS_PUZLES, R3 «la lógica se ve»): una puerta SIN llave también puede recordar que se abrió con `abierto=<flag>`.
+	## La regla la abre (`abrir`) y la puerta pone la flag; con la flag ya puesta nace abierta. Así no hace falta la pareja
+	## `cuando=<pieza>.<señal> hace=flag.poner(x)` + `cuando=flag.x hace=<puerta>.abrir`: la memoria es la propia puerta abierta.
+	## Solo para puertas que, una vez abiertas, se quedan así (cerrarla después no quita la flag).
+	func recordar(p_abierto: String) -> void:
+		configurar_llave("", false, p_abierto)
+
 	func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
 		if nombre == flag_abierto and valor != null and not (valor is bool and valor == false) and not abierta:
 			_abrir_ya()
@@ -2064,6 +2072,8 @@ class PuertaPuzle extends Node3D:
 
 	func abrir() -> void:
 		poner(true)
+		if flag_abierto != "" and abierta and not Flags.i().tiene(flag_abierto):
+			Flags.i().poner(flag_abierto)        # 16/12: `abierto=` sin llave (ver `recordar`)
 
 	func cerrar() -> void:
 		poner(false)
@@ -3846,8 +3856,10 @@ func _crear(pz: Pieza) -> void:
 			var abierto_flag: String = String(pz.p.get("abierto", pz.p.get("flag", "")))        # `flag=` es otro nombre de `abierto=`
 			if pz.p.has("llave"):
 				pu.configurar_llave(String(pz.p["llave"]), bool(pz.p.get("gasta", false)), abierto_flag)
-			elif abierto_flag != "" or pz.p.has("gasta"):
-				_avisar_pieza(pz, "«abierto=» (o «flag=») y «gasta=» solo valen con «llave=<flag>»")
+			elif pz.p.has("gasta"):
+				_avisar_pieza(pz, "«gasta=» solo vale con «llave=<flag>»")
+			elif abierto_flag != "":
+				pu.recordar(abierto_flag)        # 16/12: puerta sin llave que recuerda que se abrió (ver PuertaPuzle.recordar)
 			pz.nodo = pu
 		"jarron", "caja":
 			# `celdas=` pone uno en cada casilla (el primero es la pieza; los demás se llaman <id>_2, <id>_3…). `modelo=caja` en un jarrón lo vuelve caja.

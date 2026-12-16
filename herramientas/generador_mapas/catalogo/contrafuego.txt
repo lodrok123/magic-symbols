@@ -17,7 +17,7 @@
 zzzz...
 .......
 ; pieza barril barril 4 4
-; pieza puerta puerta 3 2
-; puzle marca cuando=barril.explota hace=flag.poner($NIVEL.$ID.hecho)
-; puzle abre cuando=flag.$NIVEL.$ID.hecho hace=puerta.abrir
+;  16/12 (fase 0, R3): sin flag intermedia; la puerta abierta es la memoria (abierto= pone la flag al abrirse y la recuerda al cargar).
+; pieza puerta puerta 3 2 abierto=$NIVEL.$ID.hecho
+; puzle abre cuando=barril.explota hace=puerta.abrir
 ; pieza cofre cofre 3 1 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:60+seta_asada:2
