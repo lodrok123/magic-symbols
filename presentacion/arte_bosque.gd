@@ -377,7 +377,7 @@ static func _montar_borde(m: Node, evitar: Array) -> void:
 				poner.call(PIEDRAS, cc + Vector3(rng.randf_range(-0.8, 0.8), 0.0, rng.randf_range(-0.8, 0.8)))
 
 
-## --- Imágenes de árboles para el fondo lejano (16/12/2026, prueba; interruptor `fondo_imagenes` del nivel) ---
+## --- Imágenes de árboles para el fondo lejano (16/12/2026; encendido en todos los bosques, decisión de Pablo; `fondo_imagenes = false` lo apaga) ---
 ## Los árboles de Meshy no admiten LOD (herramientas/diag_lod_generar.gd). Cada árbol tiene en arte/imagenes_arboles/<id>.png una tira con
 ## IMAGEN_VARIANTES fotos suyas (herramientas/hornear_imagenes_arboles.gd), tomadas a IMAGEN_ELEVACION grados sobre la horizontal.
 const IMAGEN_DIR: String = "res://arte/imagenes_arboles"
@@ -495,7 +495,7 @@ static func _montar_fondo(m: Node) -> void:
 	rng.seed = 7122026
 	var puestos: Dictionary = {}      # id -> Array[Transform3D]
 	var tarjetas: Dictionary = {}     # id -> Array de [pie (Vector3), escala, variante]
-	var con_imagenes: bool = m.get("fondo_imagenes") == true
+	var con_imagenes: bool = m.get("fondo_imagenes") != false      # 16/12 (Pablo: «enciende el fondo con imágenes en todos los bosques»): de serie, sí; un nivel lo apaga con `fondo_imagenes = false`
 	var x0: float = -FONDO_BANDA.y * s
 	var x1: float = ancho + FONDO_BANDA.y * s
 	var z0: float = -FONDO_BANDA.y * s

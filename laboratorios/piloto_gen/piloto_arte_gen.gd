@@ -15,9 +15,10 @@ extends "res://laboratorios/piloto_v8/piloto_arte_v8.gd"
 ## El mapa ha de ser CUADRADO (toda la cadena del piloto recorre `_lado` × `_lado`): el exportador lo completa con masa `#` si no lo es.
 ## Sigue siendo el guion del laboratorio (Ctrl+F1 alterna el piloto y la base, Ins la cámara): no toca ningún archivo del juego.
 
-## 16/12/2026 · PRUEBA (Pablo: «para los árboles que estén muy lejos o de fondo, usar imágenes»): los árboles del fondo de fuera del mapa que quedan
-## lejos se dibujan como una imagen plana que mira a la cámara, no como el modelo de 12.000 triángulos. Ver `ArteBosque._montar_fondo`. Apagado por defecto.
-@export var fondo_imagenes: bool = false
+## 16/12/2026 · Pablo: «para los árboles que estén muy lejos o de fondo, usar imágenes»: los árboles del fondo de fuera del mapa que quedan
+## lejos se dibujan como una imagen plana que mira a la cámara, no como el modelo de 12.000 triángulos. Ver `ArteBosque._montar_fondo`.
+## Encendido de serie en todos los bosques desde el 16/12 (Pablo, tras probarlo en DemoNovedades).
+@export var fondo_imagenes: bool = true
 
 const RES_CAMPO: int = 4                ## muestras por casilla de los campos de distancia
 const TOPE_CAMPO: float = 2.0            ## casillas: más lejos de esto, el campo vale el tope
