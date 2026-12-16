@@ -84,9 +84,42 @@ func enlazar(mat: ShaderMaterial) -> void:
 	mat.set_shader_parameter("campo_lab",ancho)
 	materiales.append(mat)
 
+var _ajustes := Vector3.ZERO
+var _color_puesto: Color
+
 func aplicar(ajustes: Vector3) -> void:
+	_ajustes = ajustes
 	for mat in materiales:
 		mat.set_shader_parameter("luz_lab",ajustes)
 	entorno.ambient_light_color = ambiente.lerp(Color(0.75,0.85,1.0),ajustes.y*0.65)
 	entorno.ambient_light_energy = energia*(1.0-0.09*ajustes.y)
 	sol.light_color = tono.lerp(Color(1.0,0.94,0.81),ajustes.x*0.60)
+	_color_puesto = sol.light_color
+	_energia_puesta = entorno.ambient_light_energy
+
+var _energia_puesta := 0.0
+
+## Cada fotograma en el juego: el ciclo de día (y la luz por zonas) reescriben el color
+## y la dirección del sol. El color nuevo pasa a ser la base y se vuelve a calentar; la
+## dirección nueva se lleva a todos los materiales (manchas de luz, sombra y borde de copas).
+## En el laboratorio no hacía falta: tenía el juego en pausa.
+func seguir() -> void:
+	if sol == null or not is_instance_valid(sol):
+		return
+	if not sol.light_color.is_equal_approx(_color_puesto):
+		tono = sol.light_color
+		sol.light_color = tono.lerp(Color(1.0,0.94,0.81),_ajustes.x*0.60)
+		_color_puesto = sol.light_color
+	if not is_equal_approx(entorno.ambient_light_energy,_energia_puesta):
+		energia = entorno.ambient_light_energy
+		entorno.ambient_light_energy = energia*(1.0-0.09*_ajustes.y)
+		_energia_puesta = entorno.ambient_light_energy
+	if not entorno.ambient_light_color.is_equal_approx(ambiente.lerp(Color(0.75,0.85,1.0),_ajustes.y*0.65)):
+		ambiente = entorno.ambient_light_color
+		entorno.ambient_light_color = ambiente.lerp(Color(0.75,0.85,1.0),_ajustes.y*0.65)
+	var eje := sol.global_basis.z
+	var nueva := Vector2(eje.x,eje.z)/maxf(0.1,eje.y)
+	if nueva.distance_to(direccion) > 0.002:
+		direccion = nueva
+		for mat in materiales:
+			mat.set_shader_parameter("sol_lab",direccion)

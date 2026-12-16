@@ -209,6 +209,10 @@ func _montar() -> void:
 	listo = true
 	hecho = true
 	aplicar()
+	# V8 en el juego: el ciclo de día reescribe el sol y el ambiente después de los _process
+	# de los nodos; la luz se corrige justo antes de dibujar cada fotograma.
+	if luz.sol != null and not RenderingServer.frame_pre_draw.is_connected(luz.seguir):
+		RenderingServer.frame_pre_draw.connect(luz.seguir)
 
 
 ## Para el laboratorio (pausa y quita el HUD justo antes de preparar).
@@ -420,6 +424,8 @@ var _tareas: Array[int] = []
 func _exit_tree() -> void:
 	# Si se cambia de nivel con los hilos en marcha, esperarlos: escriben en este nodo.
 	_esperar_tareas()
+	if RenderingServer.frame_pre_draw.is_connected(luz.seguir):
+		RenderingServer.frame_pre_draw.disconnect(luz.seguir)
 
 
 func _esperar_tareas() -> void:
