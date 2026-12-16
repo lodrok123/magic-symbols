@@ -79,6 +79,7 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 				var td: Dictionary = t
 				if String(td.get("tipo", "")) == "pieza" and not bool(td.get("neg", false)):
 					conds.append({"id": String(td["id"]), "cond": String(td["cond"])})
+		conds = _expandir_logica(pz, conds)
 		for o in objetivos:
 			var lista: Array = por_objetivo.get(o, [])
 			for c in conds:
@@ -198,6 +199,30 @@ static func _cruce(tp: Array, tq: Array) -> Dictionary:
 		return {}
 	var x: Vector3 = a.lerp(b, t / dp.length())
 	return {"x": x, "dir_p": up, "dir_q": uq, "dp": minf(t, dp.length() - t), "dq": minf(u, dq.length() - u)}
+
+
+## 16/12/2026 (fase 1, pieza `logica`): una lógica no tiene cuerpo que unir con un surco; lo que se une son SUS ENTRADAS, cada una con su
+## cerrojo en el marco (así una Y hecha con `logica modo=y` se ve igual que la de las dos reglas espejo). Solo `y` (y `o`, a la espera de su
+## objeto propio): en `no`, `reloj` y `orden` un cerrojo por entrada diría otra cosa, y no se dibuja nada hasta que Pablo decida su aspecto.
+## Entra en lógicas anidadas (una lógica que es entrada de otra).
+static func _expandir_logica(pz: Object, conds: Array, hondo: int = 0) -> Array:
+	var fuera: Array = []
+	for c in conds:
+		var p: Object = pz.call("pieza", String((c as Dictionary)["id"]))
+		var nd: Node = p.get("nodo") if p != null else null
+		if p == null or String(p.get("tipo")) != "logica" or not (nd is Logica3D):
+			fuera.append(c)
+			continue
+		var lg: Logica3D = nd as Logica3D
+		if hondo > 4 or not (lg.modo in ["y", "o"]) or String((c as Dictionary)["cond"]) != "activo":
+			continue
+		var dentro: Array = []
+		for t in lg.terminos():
+			var td: Dictionary = t
+			if String(td.get("tipo", "")) == "pieza" and not bool(td.get("neg", false)):
+				dentro.append({"id": String(td["id"]), "cond": String(td["cond"])})
+		fuera.append_array(_expandir_logica(pz, dentro, hondo + 1))
+	return fuera
 
 
 ## La condición que deja cumplida una señal (`pulsado` -> `activo`; `encendido` -> `encendido`). "" = no se sabe leer.

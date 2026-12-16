@@ -608,6 +608,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"tintero": {"_tipo": "no"},
 	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada"},
 	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
+	"logica": {"modo": "nada", "entradas": "expr", "minimo": "nada", "memoria": "nada", "flag": "nada", "dura": "nada", "demora": "nada"},       # 16/12: Logica3D (sin cuerpo; sus entradas se reflejan como un si=)
 	"pulsador": {"goblins": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
 	"receptor": {"elemento": "nada", "flag": "nada", "rearme": "nada"},
 	"respiradero": {"cada": "nada", "vida": "nada", "radio": "nada", "crece": "nada", "dir": "dir", "desfase": "nada", "agua": "nada", "quema": "nada", "arde": "nada"},

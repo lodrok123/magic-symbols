@@ -25,6 +25,10 @@ extends Node
 ##   liquidos   agua=<u³> (1) aceite=<u³> (1) salmuera=<u³> (1)                     MaterialPuzle: agua añade (capacidad 8); viento extrae 1 por arriba hacia recipientes conservados. Señales separado/cambio; condición separado (aceite recogido >= 1).
 ##   coca       pozas=<lista> (obligatoria)  bajio=<casilla> (la propia x,y)  vida=<n> (150)  huecos=<lista> (ninguno: casillas de agua del suelo por donde da el coletazo; tapadas, se hace daño)   Coca3D (27/11, prototipo de primitivas): serpiente de agua; emerge por las `pozas` libres (agua sin sólido encima), echa un chorro
 ##              con aviso y, si todas se tapan, sale por el `bajio` y queda varada: con la runa encendida recibe daño de todo. No muere: a vida 0 se calma. Señales `calmada`, `emerge`, `chorro`, `varada`
+##   logica     modo=y|o|no|reloj|orden (y)  entradas=<cond>+<cond>+… (obligatoria: condiciones como las de si=, unidas con «+»)  minimo=<n>  memoria=si  flag=<flag>  dura=<s> (5, reloj)
+##              demora=<s> (y/o/no)   16/12 · Logica3D (objetos/logica_3d.gd, fase 1 de docs/PRINCIPIOS_PUZLES_2026-12-16.md): combina las entradas EN CONTINUO y avisa con
+##              `activado`/`desactivado` (y `fallo`, `avance` en orden); condiciones `activo`/`inactivo`; acción `reiniciar`. Sustituye a las Y escritas con dos reglas espejo.
+##              Aún sin aspecto propio (lo decide Pablo); con modo=y el surco de cada entrada llega a su cerrojo como antes. No bloquea su casilla.
 ##   pulsador   modo=magia|agua|presencia|palanca (magia; 16/12: palanca = detonador que se acciona con E, no con hechizos)  rearme=<s> (0)  modelo=cueva          Pulsador3D: botón, pulsador de agua o placa (modelo=cueva: la placa de piedra de la Cueva)
 ##              26/11 `pista=tierra+barrera`: escribe bajo su rótulo el hechizo que pide (sellos y glifos del libro unidos con «+»)
 ##              8/12 `pisada=si` (placa de presencia): solo la PISADA la pulsa; la tierra encima (escalón, tramo, bloque) y lo que pesa NO. Evita dejar un escalón en la placa para sujetar una reja
@@ -393,6 +397,7 @@ signal aviso_nuevo(texto: String)
 const SENAL_DEFECTO: Dictionary = {
 	"baba": "seca", "condensador": "lleno", "liquidos": "separado",
 	"pulsador": "pulsado", "compuerta": "abierta", "nivel": "alcanzado", "molino": "girando", "nexo": "conduce", "barril": "explota",
+	"logica": "activado",      # 16/12: pieza de lógica (objetos/logica_3d.gd)
 	"puerta": "abierta", "totem": "activado", "tinaja": "agua_llega", "emisor": "descarga",
 	"brasero": "encendido", "contador": "todos", "cuerda": "rota", "seto": "consumido",
 	"vigia": "todos_derrotados", "cerrojo": "cerrado", "cofre": "abierto", "muro": "roto", "lava": "apagada", "seta": "recogida",
@@ -416,6 +421,7 @@ const SENALES: Dictionary = {
 	"baba": {"seca":["secada",0,null],"rota":["rota",0,null],"cambio":["cambio",0,null]},
 	"condensador": {"lleno":["llenado",0,null],"cambio":["cambio",0,null]},
 	"liquidos": {"separado":["separado",0,null],"cambio":["cambio",0,null]},
+	"logica": {"activado": ["cambio", 1, true], "desactivado": ["cambio", 1, false], "fallo": ["fallo", 0, null], "avance": ["avance", 1, null]},      # 16/12
 	"pulsador": {"pulsado": ["pulsado", 1, null], "soltado": ["soltado", 0, null]},
 	"compuerta": {"abierta": ["cambio", 1, true], "cerrada": ["cambio", 1, false]},
 	"nivel": {"alcanzado": ["nivel_alcanzado", 1, true], "perdido": ["nivel_alcanzado", 1, false]},
@@ -512,6 +518,7 @@ const CONDICIONES: Dictionary = {
 	"tinaja": {"mira_n": ["lado", "n"], "mira_e": ["lado", "e"], "mira_s": ["lado", "s"], "mira_o": ["lado", "o"]},      # 15/12: hacia dónde vierte (tinaja con `vuelca=si`)
 	"barril_almacen": {"abierto": ["abierto", true], "cerrado": ["abierto", false]},
 	"caldera": {"abollada": ["abollada", true], "entera": ["abollada", false]},
+	"logica": {"activo": ["activo", true], "inactivo": ["activo", false]},      # 16/12
 	"pulsador": {"activo": ["activo", true], "libre": ["activo", false]},
 	"brasero": {"encendido": ["is_lit", true], "apagado": ["is_lit", false]},
 	"contador": {"todos": ["completo", true], "no_todos": ["completo", false]},
@@ -564,6 +571,7 @@ const CONDICIONES: Dictionary = {
 }
 ## Acción → cuántos argumentos admite como máximo.
 const ACCIONES: Dictionary = {
+	"logica": {"reiniciar": 0},      # 16/12
 	"pulsador": {"pulsar": 0},
 	"compuerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
 	"puerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
@@ -621,6 +629,7 @@ const ACCIONES: Dictionary = {
 const ALIAS_TIPO: Dictionary = {"seta_veneno": "respiradero"}
 ## Claves de cada tipo de pieza y qué valor admiten: «f» número, «b» sí/no, «celdas» lista de casillas, «fijo» número o sí, «s:a|b» una de esas palabras.
 const CLAVES: Dictionary = {
+	"logica": {"modo": "s:y|o|no|reloj|orden", "entradas": "expr", "minimo": "f", "memoria": "b", "flag": "flag", "dura": "f", "demora": "f"},      # 16/12: Logica3D
 	"pulsador": {"salida": "id", "goblins": "b", "modo": "s:magia|agua|presencia|palanca", "rearme": "f", "modelo": "s:cueva", "peso": "f", "pista": "receta", "pisada": "b", "ruido": "f"},      # 15/12: `ruido=<casillas>` a las que se oye la campana (6; 0 = muda) · 8/12: `pisada=si` = solo la pisada la pulsa (la tierra encima no)
 	"compuerta": {"minimo": "f", "memoria": "b", "demora": "f", "abierta": "b", "abre_con": "s:fuego|agua|hielo|rayo|explosion", "cierra_con": "s:fuego|agua|hielo|rayo", "estrecha": "b", "vertical": "b", "modelo": "s:muro|esclusa", "caudal": "f", "tarda": "f"},
 	"nivel": {"objetivo": "f", "banda": "f", "invertido": "b"},
@@ -2775,6 +2784,9 @@ func iniciar(p_mundo: Variant, p_nivel: String = "", p_texto: String = "") -> vo
 		_enlazar(pz as Pieza)             # lo que apunta a otra pieza (`rele=`, `sostiene=`) se enlaza cuando ya están todas
 	_conectar()
 	ConexionesPuzle3D.montar(self, _contenedor())      # 7/12 (Pablo): el surco de cada activador a lo que abre, con su cerrojo (solo dibujo)
+	for pz in _orden:
+		if (pz as Pieza).tipo == "logica" and is_instance_valid((pz as Pieza).nodo):
+			((pz as Pieza).nodo as Logica3D).arrancar()      # 16/12: con las reglas ya conectadas, aplica su estado de partida
 	_restaurar_glifos()
 	set_process(true)
 	listo = true
@@ -3676,6 +3688,22 @@ func _crear(pz: Pieza) -> void:
 				bancal.fx = fx_b as Vfx3D
 			cont.add_child(bancal)
 			pz.nodo = bancal
+		"logica":
+			# 16/12: las entradas son UN grupo de condiciones unidas con «+» (la lógica dice cómo se combinan; «|» no vale aquí).
+			var ex_l: Array = pz.exprs.get("entradas", [])
+			if ex_l.size() != 1 or (ex_l[0] as Array).is_empty():
+				_avisar_pieza(pz, "la lógica necesita entradas=<cond>+<cond>+… (sin «|»: cómo se combinan lo dice modo=)")
+				return
+			var lg := Logica3D.new()
+			lg.name = pz.id
+			lg.minimo = maxi(0, int(pz.p.get("minimo", 0)))
+			lg.memoria = bool(pz.p.get("memoria", false))
+			lg.flag = String(pz.p.get("flag", ""))
+			lg.dura = maxf(float(pz.p.get("dura", lg.dura)), 0.1)
+			lg.demora = maxf(float(pz.p.get("demora", 0.0)), 0.0)
+			lg.preparar(self, pz.celda, String(pz.p.get("modo", "y")), ex_l[0] as Array)
+			cont.add_child(lg)
+			pz.nodo = lg
 		"pulsador":
 			var b := Pulsador3D.new()
 			b.name = pz.id
@@ -5713,6 +5741,9 @@ func _ejecutar(a: Dictionary) -> void:
 		"pulsar":
 			if nd != null:
 				nd.call("pulsar")
+		"reiniciar":
+			if nd != null:
+				nd.call("reiniciar")      # 16/12: Logica3D
 		"abrir":
 			if nd != null:
 				var estaba_cerrada: bool = (pz.tipo == "compuerta" or pz.tipo == "puerta") and not bool(nd.get("abierta"))

@@ -20,5 +20,6 @@ ccc
 ; pieza pila pulsador 0 2 modo=agua rearme=6
 ; pieza placa pulsador 2 2 modo=presencia peso=1
 ; pieza foso_galeria_vacio cuenca 0 1 celdas=0,1+1,1+2,1
-; puzle abre_a cuando=pila.pulsado si=placa.activo hace=rj.abrir
-; puzle abre_b cuando=placa.pulsado si=pila.activo hace=rj.abrir
+;  16/12 (fase 1, R3): la Y es una pieza `logica` (antes, dos reglas espejo); se ve igual: un cerrojo por entrada en el marco.
+; pieza cierre logica 1 0 modo=y entradas=pila.activo+placa.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir

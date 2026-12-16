@@ -23,5 +23,6 @@ T..
 ; pieza rj puerta 1 0 modelo=reja
 ; pieza br brasero 0 1 $MODELO
 ; pieza pila pulsador 2 1 modo=agua rearme=6
-; puzle abre_a cuando=br.encendido si=pila.activo hace=rj.abrir
-; puzle abre_b cuando=pila.pulsado si=br.encendido hace=rj.abrir
+;  16/12 (fase 1, R3): la Y es una pieza `logica` (antes, dos reglas espejo); se ve igual: un cerrojo por entrada en el marco.
+; pieza cierre logica 1 0 modo=y entradas=br.encendido+pila.activo
+; puzle abre cuando=cierre.activado hace=rj.abrir
