@@ -213,6 +213,11 @@ static func _cruce(tp: Array, tq: Array) -> Dictionary:
 ##     16/12: «puedes usar un cerrojo común para los dos que se libera con un clac al resolver el puzzle»). En la NO el surco lleno es lo
 ##     que lo tiene echado: al vaciarse (la entrada se apaga), se suelta. Úsense en salas cerradas donde el puzle se entienda.
 ## Entra en lógicas anidadas (una lógica que es entrada de otra).
+## 16/12 · El FUEGO no lleva surco (Pablo: «No hace falta un canal para fuego, solo deja el canal para mecanismos con agua»): solo su
+## cerrojo con el cuenco de aceite, que arde al encenderse el brasero. La cuerda de placas y botones, tampoco («quita también el canal
+## de la cuerda»): va por el suelo con sus poleas, y SOLO en puzles de peso («las cuerdas úsalas para puzzles con pesos»); lo demás que
+## tira (botón de magia, palanca…) no lleva línea, solo su cerrojo. Regla de Pablo (16/12): el surco solo para el agua; el fuego se señala
+## solo; la cuerda, para los pesos.
 static func _expandir_logica(pz: Object, conds: Array, hondo: int = 0) -> Array:
 	var fuera: Array = []
 	for c in conds:
@@ -256,6 +261,52 @@ static func contenido_de(fuente: Object, cond: String) -> String:
 	return "cadena"
 
 
+## 16/12 · Para lo que va POR EL SUELO sin surco (la cuerda): en cada tramo que cambia de altura (un escalón entre casillas) va a la altura
+## de arriba hasta el borde y baja (o sube) en 0,1 u, en vez de cruzar en diagonal el canto del escalón. La subida final (vertical), igual.
+static func _escalones(pts: Array) -> Array:
+	var r: Array = [pts[0]]
+	for k in range(pts.size() - 1):
+		var a: Vector3 = pts[k]
+		var b: Vector3 = pts[k + 1]
+		var h := Vector3(b.x - a.x, 0.0, b.z - a.z)
+		var l: float = h.length()
+		if absf(b.y - a.y) < 0.05 or l < 0.05:
+			r.append(b)
+			continue
+		var d: Vector3 = h / l
+		var y_a: float = Terreno3D.y_pies(Terreno3D.celda_de(a))
+		var borde: float = -1.0
+		var s: float = 0.0
+		while s <= l:
+			var q: Vector3 = a + d * s
+			if absf(Terreno3D.y_pies(Terreno3D.celda_de(q)) - y_a) > 0.05:
+				borde = s
+				break
+			s += 0.02
+		if borde < 0.0:
+			r.append(b)
+			continue
+		if b.y < a.y:                                   # baja: arriba hasta el borde
+			r.append(Vector3(a.x, a.y, a.z) + d * borde)
+			r.append(Vector3(a.x, b.y, a.z) + d * minf(borde + 0.1, l))
+		else:                                           # sube: abajo hasta antes del borde
+			r.append(Vector3(a.x, a.y, a.z) + d * maxf(borde - 0.1, 0.0))
+			r.append(Vector3(a.x, b.y, a.z) + d * borde)
+		if r[r.size() - 1].distance_to(b) > 0.01:
+			r.append(b)
+	return r
+
+
+## 16/12 · ¿Es un activador de PESO? (la cuerda solo va en estos): el pulsador `modo=presencia` (la placa que se pisa o carga) o con `peso=`.
+static func es_de_peso(fuente: Object) -> bool:
+	if String(fuente.get("tipo")) != "pulsador":
+		return false
+	var n: Object = fuente.get("nodo")
+	if n == null:
+		return false
+	return String(n.get("modo")) == "presencia" or int(n.get("peso_min") if n.get("peso_min") != null else 0) > 0
+
+
 static func _material(color: Color, emision: float = 0.0, alfa: float = 1.0) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = Color(color.r, color.g, color.b, alfa)
@@ -293,6 +344,8 @@ class Conexion extends Node3D:
 	var largos: Array = []                     ## float: largo acumulado al principio de cada tramo
 	var total: float = 0.0
 	var cabeza: float = 0.0                    ## m de surco llenos desde el activador
+	var sin_surco: bool = false                ## 16/12: solo el agua lleva surco (el fuego y la cuerda, no)
+	var sin_linea: bool = false                ## 16/12: ni surco ni cuerda (el fuego; lo que tira y no es de peso): solo el cerrojo
 	var cola: float = 0.0                      ## m ya vaciados desde el activador (al dejar de cumplirse)
 	var nivel: float = 0.0                     ## 0..1 de la columna (agua de una pila)
 	var cerrojo_abierto: bool = false
@@ -367,6 +420,8 @@ class Conexion extends Node3D:
 		fuente_id = String(fuente.get("id"))
 		cond = p_cond
 		contenido = ConexionesPuzle3D.contenido_de(fuente, cond)
+		if contenido == "fuego" or (contenido == "cadena" and not ConexionesPuzle3D.es_de_peso(fuente)):
+			_t_base = null                        # 16/12: sin línea no hay T que compartir
 		if String(fuente.get("tipo")) == "pulsador" and contenido == "agua":
 			_pulsador = fuente.get("nodo")
 		var c_src: Vector2i = fuente.get("celda")
@@ -474,9 +529,22 @@ class Conexion extends Node3D:
 					d = d.normalized()
 					cano.position = Vector3(d.x * 0.4, 0.1, d.z * 0.4)
 					cano.rotation.y = atan2(d.x, d.z)
+		if contenido == "cadena" and _meshy and not es_columna:
+			pts = ConexionesPuzle3D._escalones(pts)     # 16/12: la cuerda, sin surco, baja los escalones por el borde (no atraviesa el canto)
 		puntos = pts
+		# 16/12 (Pablo: «No hace falta un canal para fuego, solo deja el canal para mecanismos con agua»): el fuego no lleva surco; su
+		# cerrojo, con el cuenco de aceite, arde en cuanto arde el brasero.
+		# La cuerda tampoco (Pablo: «quita también el canal de la cuerda»): va por el suelo con sus poleas, sin piedra debajo. Y solo en los
+		# puzles de PESO (Pablo: «las cuerdas úsalas para puzzles con pesos»): una placa que se pisa o en la que se deja algo. Lo demás que
+		# tira (botón de magia, palanca, campana…) no lleva línea, solo su cerrojo, como el fuego.
+		sin_surco = contenido == "fuego" or contenido == "cadena"
+		sin_linea = contenido == "fuego" or (contenido == "cadena" and not ConexionesPuzle3D.es_de_peso(fuente))
+		if sin_linea:
+			var boca_p := Vector3(pie.x, y_cerrojo, pie.z)
+			puntos = [boca_p, boca_p + Vector3(0.0, 0.01, 0.0)]
 		_medir()
-		_dibujar_surco()
+		if not sin_linea:
+			_dibujar_surco()
 		if con_cano:
 			_preparar_trasvase()
 		if es_columna:
@@ -749,7 +817,7 @@ class Conexion extends Node3D:
 		# 7/12: con las piezas de Meshy, el surco es de rectos y codos, y lo que corre va por el FONDO de su canal, con su ancho.
 		var agua: Vector2 = AcueductoMeshy.agua_surco() if _meshy else Vector2(ALTO * 0.35, ANCHO * 0.62)
 		var surco_n: Node3D = null
-		if _meshy:
+		if _meshy and not sin_surco:
 			# con cuerda, la subida por el marco va al aire (la cuerda sube tensa de la polea del pie al cerrojo): sin surco de pie
 			var pts_surco: Array = puntos
 			if _con_cuerda() and puntos.size() >= 3 and absf(((puntos[puntos.size() - 1] as Vector3) - (puntos[puntos.size() - 2] as Vector3)).normalized().y) > 0.9:
@@ -782,7 +850,7 @@ class Conexion extends Node3D:
 				continue
 			var dir: Vector3 = (p1 - p0) / l
 			var arriba: Vector3 = Vector3.UP if absf(dir.y) < 0.9 else (_normal if _meshy else Vector3(0.0, 0.0, 1.0))
-			if not _meshy:
+			if not _meshy and not sin_surco:
 				# El surco (piedra oscura, un poco más largo para cerrar las esquinas).
 				var s := ConexionesPuzle3D._caja(Vector3(ANCHO, ALTO, l + ANCHO), mat_s)
 				add_child(s)
@@ -1021,6 +1089,20 @@ class Conexion extends Node3D:
 	func poner_t(b: Object) -> Node3D:
 		var surco: Node3D = find_child("SurcoMeshy", false, false) as Node3D
 		if surco == null:
+			if _cuerda != null and b.get("_t_punto") is Vector3:
+				# 16/12 · cuerda sin surco: no hay T de piedra; la otra cuerda va atada a esta con la argolla
+				var jp: Vector3 = b.get("_t_punto")
+				var dd: Vector3 = b.get("_t_dir")
+				var tl: Vector3 = b.get("_t_tallo")
+				var ar := MeshInstance3D.new()
+				ar.name = "Argolla"
+				var to := TorusMesh.new()
+				to.inner_radius = 0.03
+				to.outer_radius = 0.048
+				ar.mesh = to
+				ar.material_override = ConexionesPuzle3D._material(Color(0.2, 0.2, 0.22))
+				add_child(ar)
+				ar.global_transform = Transform3D(Basis(tl, dd, tl.cross(dd)), jp + Vector3(0.0, 0.035, 0.0))
 			return null
 		var j: Vector3 = b.get("_t_punto")
 		var d: Vector3 = b.get("_t_dir")
@@ -1160,6 +1242,8 @@ class Conexion extends Node3D:
 	## Tramos en el suelo de esta conexión (sin la subida; con T, solo lo suyo, desde la T): [a, b, s_a].
 	func tramos_suelo() -> Array:
 		var r: Array = []
+		if sin_surco:
+			return r
 		for k in range(puntos.size() - 1):
 			var a: Vector3 = puntos[k]
 			var b: Vector3 = puntos[k + 1]
@@ -1244,7 +1328,7 @@ class Conexion extends Node3D:
 
 	## 7/12: la cadena de las piezas de Meshy es una cuerda con poleas (la polea, del set de Meshy; sin ella, los eslabones de siempre).
 	func _con_cuerda() -> bool:
-		return contenido == "cadena" and _meshy and AcueductoMeshy.hay("polea") and AcueductoMeshy.hay("cerrojo")
+		return contenido == "cadena" and not sin_linea and _meshy and AcueductoMeshy.hay("polea") and AcueductoMeshy.hay("cerrojo")
 
 	## La cuerda: por el camino de la conexión, con la subida hasta `atada` (debajo del cerrojo, donde tira del pestillo).
 	func _montar_cuerda(atada: Vector3) -> void:
@@ -1511,6 +1595,8 @@ class Conexion extends Node3D:
 					cu.add_child(_llama_cuenco)
 					return
 			"cadena":
+				if sin_linea:
+					return                            # 16/12: sin cuerda, el cerrojo solo (la polea no tendría qué guiar)
 				if _con_cuerda():
 					_montar_cuerda(zocalo - Vector3(0.0, 0.02, 0.0))      # la polea va al pie del muro, con la cuerda
 					return

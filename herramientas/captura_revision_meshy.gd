@@ -37,7 +37,8 @@ func _escenario() -> void:
 	print("T: %d · puentes: %d · cruces sin puente: %d" % [raiz.piezas_t, raiz.puentes, raiz.cruces_sin_puente])
 	if cual == "agua":                # 7/12: el de peso ya no lleva cuerdas por el suelo (pesos colgando: prueba_pesos_colgantes.gd)
 		_ok("hay al menos una T", raiz.piezas_t >= 1, str(raiz.piezas_t))
-		_ok("hay al menos un puente", raiz.puentes >= 1, str(raiz.puentes))
+		# 16/12 · el fuego ya no lleva surco (regla de Pablo): en «El agua pasa por encima del fuego» no hay cruce ni puente
+		_ok("sin puente (el fuego no lleva surco)", raiz.puentes == 0, str(raiz.puentes))
 	_ok("ningún cruce sin puente", raiz.cruces_sin_puente == 0, str(raiz.cruces_sin_puente))
 	lanzador.tinta = null
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(DIR))
