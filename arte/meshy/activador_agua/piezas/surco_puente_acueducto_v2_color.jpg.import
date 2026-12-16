@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ci85o1a32wb7w"
-path="res://.godot/imported/surco_puente_mecanismos_normal.jpg-15e97778bd6a73c82ba0a880ddc0f50e.ctex"
+uid="uid://dwdv17g7a5rne"
+path="res://.godot/imported/surco_puente_acueducto_v2_color.jpg-c8a6efc18d1ed1b3f2cc591e5ad69251.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "03646e1b75b8e3d4c783c864b53bc009"
+"md5": "eea0a388d175f184d33cbba12d4a0beb"
 }
 
 [deps]
 
-source_file="res://arte/meshy/activador_agua/piezas/surco_puente_mecanismos_normal.jpg"
-dest_files=["res://.godot/imported/surco_puente_mecanismos_normal.jpg-15e97778bd6a73c82ba0a880ddc0f50e.ctex"]
+source_file="res://arte/meshy/activador_agua/piezas/surco_puente_acueducto_v2_color.jpg"
+dest_files=["res://.godot/imported/surco_puente_acueducto_v2_color.jpg-c8a6efc18d1ed1b3f2cc591e5ad69251.ctex"]
 
 [params]
 

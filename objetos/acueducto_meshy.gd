@@ -304,8 +304,10 @@ static func k_t() -> float:
 	return k_recto() * float(m("surco_recto")["ancho_int"]) / float(m("surco_t")["ancho_int"])
 
 
+## 16/12 · `aumento` (medidas.json): el puente nuevo es tan ancho como el surco y, a la misma escala, se perdía; se agranda (uniforme,
+## sin deformar) hasta medir lo que el del 7/12. Su canal queda algo más ancho que el del recto, como la boca de un puente.
 static func k_puente() -> float:
-	return k_recto() * float(m("surco_recto")["ancho_int"]) / float(m("surco_puente")["ancho_int"])
+	return k_recto() * float(m("surco_recto")["ancho_int"]) / float(m("surco_puente")["ancho_int"]) * float(m("surco_puente").get("aumento", 1.0))
 
 
 ## 7/12 · Lámina que SIGUE el fondo (el puente sube y baja): `hondo` por encima del fondo de cada casilla de canal de la rejilla (unidades

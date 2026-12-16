@@ -158,6 +158,13 @@ Sin estos GLB vuelven las piezas simples. Se ven en `tools\probar_logica_demo.cm
     blender --background --factory-startup --python scripts/preparar_logica.py -- [<carpeta de renders>]
 
 El mismo día llegaron versiones nuevas del cerrojo, el cuenco, la polea y los surcos (`mecanismos_v2`, `acueducto_v2` en `originales/`).
-No se han cambiado: las de arriba están medidas y probadas con el agua. Comparativa en
-`docs/capturas/meshy_conexiones_v2_2026-12-16/comparativa.jpg`; decide Pablo en el tablero.
+Pablo (16/12): «Solo el puente». `scripts/preparar_puente_v2.py` saca el puente de `acueducto_v2`, le quita el canal de abajo (por
+debajo pasan los rectos de la otra conexión, como con el del 7/12), lo endereza, lo mide igual que `preparar.py` y sustituye
+`piezas/surco_puente.glb` y su entrada de `medidas.json`; después se ejecuta `medir_agua.py` para su rejilla. El nuevo es tan ancho como
+el surco y, escalado a su canal, quedaba en un bulto: `aumento` 1,6 en `medidas.json` (lo aplica `AcueductoMeshy.k_puente`, escala
+uniforme) lo deja del tamaño del de antes, con el canal algo más ancho que el recto. Antes y después:
+`docs/capturas/puente_v2_2026-12-16/antes_despues.jpg`. El cerrojo, el cuenco, la polea y los demás surcos siguen siendo los del 7/12.
+
+    blender --background --factory-startup --python scripts/preparar_puente_v2.py -- [<carpeta de renders>]
+    blender --background --factory-startup --python scripts/medir_agua.py
 
