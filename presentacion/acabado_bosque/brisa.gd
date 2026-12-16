@@ -106,12 +106,13 @@ func _lote(posiciones: Array[Vector3],sh: Shader,polen: bool) -> MultiMeshInstan
 func aplicar(capas: Vector3, instante: float) -> void:
 	var dir := Vector2(inicial.x,inicial.y)
 	Ocluso3D.poner_viento_global(dir, inicial.z*(1.0+0.65*capas.x))
-	hierba.set_rafaga(Vector4.ZERO)
+	if hierba != null:
+		hierba.set_rafaga(Vector4.ZERO)
 	hojas.visible = capas.y > 0
 	motas.visible = capas.z > 0
 	for lote in [hojas,motas]:
 		lote.material_override.set_shader_parameter("muestra",instante)
 
 func _exit_tree() -> void:
-	if hierba != null:
+	if hojas != null:
 		Ocluso3D.poner_viento_global(Vector2(inicial.x,inicial.y),inicial.z)

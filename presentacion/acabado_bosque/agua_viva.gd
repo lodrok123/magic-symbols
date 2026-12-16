@@ -1,5 +1,5 @@
 extends RefCounted
-## Máscara de obstáculos limitada al recodo y trayectoria del río de Bosque 01.
+## V7 · Río vivo: máscara de cantos (estela y espuma) y eje del río para las hojas que bajan.
 var piedras: ImageTexture
 var zona: Vector4
 var linea := Curve2D.new()
@@ -17,39 +17,104 @@ func preparar(bosque, cantos: MultiMeshInstance3D) -> void:
 			var p := Vector2(t.origin.x,t.origin.z)
 			rect = Rect2(p,Vector2.ZERO) if centros.is_empty() else rect.expand(p)
 			centros.append(Vector3(p.x,p.y,t.basis.get_scale().x*0.5))
+	_cauce(bosque)
+	if centros.is_empty():
+		# Sin cantos (mapa sin río): máscara vacía de un píxel lejos del mapa.
+		zona = Vector4(-100.0,-100.0,1.0,1.0)
+		piedras = ImageTexture.create_from_image(Image.create_empty(1,1,false,Image.FORMAT_R8))
+		return
 	rect = rect.grow(0.9)
 	zona = Vector4(rect.position.x,rect.position.y,rect.size.x,rect.size.y)
-	var tam := Vector2i((rect.size*52.0).ceil())
+	# 52 píxeles por unidad (el laboratorio), con tope de 2048 por lado: en un mapa
+	# grande los cantos de todo el río daban una imagen de miles de píxeles.
+	var ppu := minf(52.0,2048.0/maxf(rect.size.x,rect.size.y))
+	var k := ppu/52.0
+	var tam := Vector2i((rect.size*ppu).ceil())
 	var img := Image.create_empty(tam.x,tam.y,false,Image.FORMAT_R8)
 	for punto: Vector3 in centros:
 		var c := (Vector2(punto.x,punto.y)-rect.position)*Vector2(tam)/rect.size
-		var radio := punto.z*52.0
-		var alcance := ceili(radio+19)
+		var radio := punto.z*ppu
+		var alcance := ceili(radio+19.0*k)
 		for y in range(maxi(0,int(c.y)-alcance),mini(tam.y,int(c.y)+alcance)):
 			for x in range(maxi(0,int(c.x)-alcance),mini(tam.x,int(c.x)+alcance)):
 				var d := Vector2(x+0.5,y+0.5).distance_to(c)
-				var peso := 1.0-smoothstep(radio*0.7,radio+17.0,d)
+				var peso := 1.0-smoothstep(radio*0.7,radio+17.0*k,d)
 				if peso > img.get_pixel(x,y).r:
 					img.set_pixel(x,y,Color(peso,0,0))
 	piedras = ImageTexture.create_from_image(img)
-	# El río de este mapa baja hacia el sur. Tomar el eje de cada fila.
-	var columna := 6
+	print("V7 cauce ",linea.point_count," puntos ",linea.get_point_position(0) if linea.point_count > 0 else Vector2.ZERO,
+		" → ",linea.get_point_position(linea.point_count-1) if linea.point_count > 0 else Vector2.ZERO,", ",centros.size()," piedras")
+
+## Eje del río por donde bajan las hojas (el laboratorio lo fijaba a mano para
+## Bosque 01: hacia el sur desde la columna 6). Ahora se busca en cada mapa:
+## se recorre el agua fila a fila (o columna a columna, por el lado en que el
+## agua se extiende más) desde cada cabecera, siguiendo la tira más cercana
+## hasta que se corta o salta más de 3 casillas; se queda el recorrido más largo.
+func _cauce(bosque) -> void:
+	var celdas: Array[Vector2i] = []
 	for y in bosque._lado:
-		var xs := []
-		for x in range(columna-1,columna+2):
+		for x in bosque._lado:
 			if bosque._es_agua(bosque._letra(Vector2i(x,y))):
-				xs.append(x)
-		if xs.is_empty() and linea.point_count > 0:
-			break
-		if not xs.is_empty():
-			var p: Vector2 = Vector2((xs.front()+xs.back()+1.0)*0.5,y+0.5)*bosque.S
-			linea.add_point(p)
-			columna = xs[0] if not xs.has(columna) else columna
-	print("V7 cauce ",linea.get_baked_points().slice(0,2)," final ",linea.sample_baked(linea.get_baked_length())," ",linea.point_count," filas, ",centros.size()," piedras")
+				celdas.append(Vector2i(x,y))
+	if celdas.is_empty():
+		return
+	var caja := Rect2i(celdas[0],Vector2i.ONE)
+	for c in celdas:
+		caja = caja.expand(c).expand(c+Vector2i.ONE)
+	var vertical := caja.size.y >= caja.size.x
+	var largo: int = caja.size.y if vertical else caja.size.x
+	var ancho_eje: int = caja.size.x if vertical else caja.size.y
+	var desde: int = caja.position.y if vertical else caja.position.x
+	var lado0: int = caja.position.x if vertical else caja.position.y
+	var agua := {}
+	for c in celdas:
+		agua[c] = true
+	# Tiras de agua de cada fila: (inicio, fin) en el eje transversal.
+	var filas: Array = []
+	for k in range(desde,desde+largo):
+		var tramos: Array[Vector2] = []
+		var ini := -1
+		for j in range(lado0,lado0+ancho_eje+1):
+			var c := Vector2i(j,k) if vertical else Vector2i(k,j)
+			if agua.has(c) and ini < 0:
+				ini = j
+			elif not agua.has(c) and ini >= 0:
+				tramos.append(Vector2(ini,j-1))
+				ini = -1
+		filas.append(tramos)
+	var mejor_camino: Array[Vector2] = []
+	for f in filas.size():
+		for cabeza: Vector2 in filas[f]:
+			# Cabecera: ninguna tira de la fila anterior la toca.
+			if f > 0 and (filas[f-1] as Array).any(func(t: Vector2): return t.x <= cabeza.y+1 and t.y >= cabeza.x-1):
+				continue
+			var camino: Array[Vector2] = []
+			var eje := (cabeza.x+cabeza.y+1.0)*0.5
+			for g in range(f,filas.size()):
+				var tramos: Array = filas[g]
+				if tramos.is_empty():
+					break
+				var mejor: Vector2 = tramos[0]
+				for t: Vector2 in tramos:
+					if absf((t.x+t.y+1.0)*0.5-eje) < absf((mejor.x+mejor.y+1.0)*0.5-eje):
+						mejor = t
+				var medio := (mejor.x+mejor.y+1.0)*0.5
+				if not camino.is_empty() and absf(medio-eje) > 3.0:
+					break
+				eje = medio
+				var k := desde+g
+				camino.append(Vector2(medio,k+0.5) if vertical else Vector2(k+0.5,medio))
+			if camino.size() > mejor_camino.size():
+				mejor_camino = camino
+	for p in mejor_camino:
+		linea.add_point(p*bosque.S)
 
 func posiciones(t: float) -> PackedVector4Array:
 	var resultado := PackedVector4Array()
 	var largo := linea.get_baked_length()
+	if linea.point_count < 2 or largo < 0.5:
+		resultado.resize(N)
+		return resultado
 	for i in N:
 		var s := fposmod((i+0.4)*largo/N+t*0.83,largo)
 		var p := linea.sample_baked(s,true)

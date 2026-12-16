@@ -1,5 +1,6 @@
 extends CanvasLayer
-## Acabado del laboratorio. El HUD se dibuja en una capa superior.
+## V10 · Diorama: desenfoque de lente, color y contraste. En el juego va en la capa 0
+## (la del tilt-shift y la viñeta, que se apagan) para que el HUD quede por encima.
 const COLOR := """
 shader_type canvas_item;
 render_mode unshaded, blend_disabled;
@@ -30,8 +31,8 @@ var referencia: CameraAttributes
 var lente: CameraAttributesPractical
 var acabado := ShaderMaterial.new()
 
-func preparar(cam: Camera3D) -> void:
-	layer = 110
+func preparar(cam: Camera3D, capa: int = 0) -> void:
+	layer = capa
 	camara = cam
 	referencia = cam.attributes
 	lente = referencia.duplicate() if referencia is CameraAttributesPractical else CameraAttributesPractical.new()
@@ -42,18 +43,19 @@ func preparar(cam: Camera3D) -> void:
 	acabado.shader.code = COLOR
 	pantalla.material = acabado
 	add_child(pantalla)
-	enfocar()
+	enfocar(40.0)
 
-func enfocar() -> void:
-	# La cámara ortogonal del laboratorio está a 40 u del centro del suelo.
+## `distancia`: de la cámara al punto del suelo que se ve en el centro (el
+## laboratorio la deja fija a 40 u; el juego la mide cada fotograma).
+func enfocar(distancia: float) -> void:
 	# Convertir la altura del encuadre en profundidad a lo largo del eje óptico.
 	var eje := camara.global_basis.z
 	var semi := camara.size*0.5*Vector2(eje.x,eje.z).length()/maxf(absf(eje.y),0.15)
 	lente.dof_blur_far_enabled = true
 	lente.dof_blur_near_enabled = true
-	lente.dof_blur_far_distance = 40.0+maxf(1.40,semi*0.56)
+	lente.dof_blur_far_distance = distancia+maxf(1.40,semi*0.56)
 	lente.dof_blur_far_transition = maxf(1.0,semi*0.55)
-	lente.dof_blur_near_distance = 40.0-maxf(3.75,semi*0.88)
+	lente.dof_blur_near_distance = maxf(0.5,distancia-maxf(3.75,semi*0.88))
 	lente.dof_blur_near_transition = maxf(3.8,semi*0.85)
 	lente.dof_blur_amount = lerpf(0.042,0.057,smoothstep(5.0,10.0,camara.size))
 

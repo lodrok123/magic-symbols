@@ -4,8 +4,8 @@
 [ext_resource type="Script" path="res://laboratorios/bosque_visual.gd" id="2"]
 
 [node name="BosqueVisual" instance=ExtResource("1")]
+acabado_bosque = false
 
-[node name="Comparador" type="CanvasLayer" parent="."]
+[node name="Comparador" type="Node" parent="."]
 process_mode = 3
-layer = 120
 script = ExtResource("2")

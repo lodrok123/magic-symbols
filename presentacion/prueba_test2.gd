@@ -1230,6 +1230,10 @@ var _camara_dof: CameraAttributesPractical = null
 @export var zona_luz: String = "bosque"
 ## Banda de tilt-shift (nítido en el centro, borroso arriba y abajo). V1 (21/10): ENCENDIDA de serie (`Posproceso3D.TILT_SHIFT_DEFECTO`); RePág la apaga para comparar.
 @export var tilt_shift: bool = Posproceso3D.TILT_SHIFT_DEFECTO
+## 16/12: acabado visual V1–V10 del laboratorio de Bosque 01 (presentacion/acabado_bosque/), DE SERIE en los mapas de estilo «bosque»
+## (no en cueva ni ruinas). Con el diorama (V10) encendido, sustituye al tilt-shift y a la viñeta. false = el bosque de antes.
+@export var acabado_bosque: bool = true
+var _acabado_bosque = null      # presentacion/acabado_bosque/acabado_bosque_3d.gd
 ## Sonda de reflejos de la sala (el agua y el hielo reflejan lo que hay alrededor). V1 (21/10): ENCENDIDA de serie (`Posproceso3D.SONDA_DEFECTO`); Inicio la quita / la vuelve a hornear.
 @export var sonda_reflejos: bool = Posproceso3D.SONDA_DEFECTO
 ## agua EoW (22/10): UNA sonda por sala con agua o hielo (en vez de una para todo el mapa). Sala = el rectángulo que ofrece el laboratorio (`salas_rects()`), o un bloque de
@@ -1746,6 +1750,12 @@ func _ready() -> void:
 		_reglas.iniciar(self)
 	elif vitrina_vfx:
 		_vitrina_vfx()
+	# MS_ACABADO_BOSQUE=0 lo apaga sin tocar escenas (para medir: herramientas/medir_acabado_bosque.gd).
+	if acabado_bosque and estilo == "bosque" and paredes_cueva == "" and not ruinas_completas and not ruinas_interior \
+			and OS.get_environment("MS_ACABADO_BOSQUE") != "0":
+		_acabado_bosque = preload("res://presentacion/acabado_bosque/acabado_bosque_3d.gd").new()
+		_acabado_bosque.name = "AcabadoBosque3D"
+		add_child(_acabado_bosque)
 	_crono("resto de _ready")
 
 
@@ -8266,7 +8276,10 @@ func _process(delta: float) -> void:
 		# Tiempo REAL (no suma de deltas): si el equipo va lento o compila shaders a tirones, el velo no se eterniza.
 		_f_velo += 1
 		_t_velo = float(Time.get_ticks_msec() - _ms_velo) / 1000.0
-		if _f_velo > 10 and (_t_velo >= PRECALENTAR or _ya_precalentado):
+		# 16/12: y que el acabado de bosque haya terminado (lo calcula un hilo; en un mapa grande tarda más que el velo), para que
+		# el bosque no cambie de aspecto delante del jugador. Tope de 20 s por si no terminara.
+		var acabado_hecho: bool = _acabado_bosque == null or _acabado_bosque.hecho or _t_velo > 20.0
+		if _f_velo > 10 and (_t_velo >= PRECALENTAR or _ya_precalentado) and acabado_hecho:
 			_velo.queue_free()
 			_velo = null
 			_fx.limpiar_restos()      # 7/12: sin esto los cristales de hielo del precalentado se veían en el punto de aparición
