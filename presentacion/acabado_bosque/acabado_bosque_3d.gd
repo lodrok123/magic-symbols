@@ -15,6 +15,14 @@ extends Node
 ##   V8  Luz           motas de sol entre ramas, sombra fría, borde de luz en las copas
 ##   V9  Brisa         rachas más vivas, hojas al vuelo y polen
 ##   V10 Diorama       desenfoque de lente, color sin dominante amarilla y contraste
+##   V11 Copas         cada árbol con su giro, tamaño y matiz; interior de la copa más frío
+##   V12 Musgo         musgo en lo abrigado y desgaste claro en el camino
+##   V13 Atmósfera     bruma baja que se mueve y haces de luz cálida
+##   V14 Huellas       los pasos de la jugadora marcan el suelo y aplastan la hierba (12 s)
+##   V15 Elementos     los impactos dejan su marca: agua, fuego, hielo, rayo, tierra, viento;
+##                     y el suelo mojado, quemado o helado del juego se ve con ese mismo aspecto
+## (V11–V15: commit 72fbd2ca del laboratorio; en el laboratorio las huellas y las marcas se
+## pintaban con el ratón, aquí las ponen `Jugador3D.pisada` y `Vfx3D.impacto`.)
 ##
 ## Cada capa tiene tres interruptores (los mismos que las teclas del laboratorio).
 ## Las del suelo y la hierba se activan con `capas`; las demás, con su vector.
@@ -27,6 +35,8 @@ const Luz := preload("res://presentacion/acabado_bosque/luz.gd")
 const PerfilRio := preload("res://presentacion/acabado_bosque/perfil_rio.gd")
 const Sotobosque := preload("res://presentacion/acabado_bosque/sotobosque.gd")
 const Rejilla := preload("res://presentacion/acabado_bosque/rejilla.gd")
+const Rastros := preload("res://presentacion/acabado_bosque/rastros.gd")
+const ULTIMA := 15
 
 const RES := 10
 const PARAM := """
@@ -96,8 +106,8 @@ const HIERBA := """
 	tinte *= 1.0-0.38*sotobosque.r;
 """
 
-## --- Estado. De serie, todo encendido (V10 con sus 30 interruptores). ---
-var version := 10             ## 0 = original … 10 = diorama (el laboratorio la recorre con V)
+## --- Estado. De serie, todo encendido (V15 con todos sus interruptores). ---
+var version := ULTIMA         ## 0 = original … 15 = elementos (el laboratorio la recorre con V)
 var despues := true           ## false = como antes del acabado (A/B del laboratorio)
 var capas := Vector3.ONE      ## V1–V4: hierba, camino, ribera
 var efectos := Vector3.ONE    ## V5: profundidad, corriente, reflejos
@@ -120,6 +130,11 @@ var brisa = Brisa.new()
 var luz = Luz.new()
 var viva = AguaViva.new()
 var vegetacion = Sotobosque.new()
+var rastros = Rastros.new()
+## true: las huellas y las marcas las ponen la jugadora y los hechizos (el laboratorio, el ratón).
+var marcas_del_juego := true
+var _jugador_oido: Node = null
+var _impactos_oidos := false
 var costa_previa: Mesh
 var costa_curva: Mesh
 var talud: ShaderMaterial
@@ -182,6 +197,12 @@ func _montar() -> void:
 	brisa.preparar(bosque)
 	if bosque._sol != null:
 		luz.preparar(bosque, mapa, instante_fijo >= 0.0)
+	else:
+		luz.preparar_ruido()
+	diorama.acabado.set_shader_parameter("ramas", luz.ruido)
+	diorama.acabado.set_shader_parameter("copas", mapa)
+	diorama.acabado.set_shader_parameter("ancho_mundo", float(bosque._lado) * bosque.S)
+	diorama.acabado.set_shader_parameter("fase_fija", instante_fijo)
 	marcas.append("brisa+luz %d" % (Time.get_ticks_msec() - t0))
 	viva.preparar(bosque, cantos)
 	marcas.append("río vivo %d" % (Time.get_ticks_msec() - t0))
@@ -205,7 +226,7 @@ func _montar() -> void:
 	if bosque.get("_tilt") != null:
 		_tilt_antes = bosque._tilt.encendido
 	ms_montaje = principal + Time.get_ticks_msec() - t0
-	print("Acabado de bosque V10: %d ms en el hilo principal (%s), %d materiales de suelo/hierba, %d de agua" % [ms_montaje, ", ".join(marcas), materiales.size(), superficies.size()])
+	print("Acabado de bosque V%d: %d ms en el hilo principal (%s), %d materiales de suelo/hierba, %d de agua, %d copas" % [version, ms_montaje, ", ".join(marcas), materiales.size(), superficies.size(), luz.copas.size()])
 	listo = true
 	hecho = true
 	aplicar()
@@ -225,8 +246,14 @@ func aplicar() -> void:
 	if not listo:
 		return
 	var activas := capas if despues else Vector3.ZERO
-	var lente_activa := lente if despues and version == 10 else Vector3.ZERO
-	diorama.aplicar(lente_activa)
+	var etapa := version if despues else 0
+	var lente_activa := lente if etapa >= 10 else Vector3.ZERO
+	diorama.aplicar(lente_activa, etapa >= 13)
+	if etapa >= 13:
+		diorama.enfocar(_enfoque())
+	for copa in luz.copas:
+		copa.set_shader_parameter("copa_v11", 1.0 if etapa >= 11 else 0.0)
+	rastros.actualizar(etapa)
 	# El diorama sustituye al tilt-shift y a la viñeta (el laboratorio los quitaba).
 	var sustituye := lente_activa != Vector3.ZERO
 	if bosque.get("_tilt") != null:
@@ -268,8 +295,50 @@ func _process(delta: float) -> void:
 		var posiciones: PackedVector4Array = viva.posiciones(reloj)
 		for mat in superficies:
 			_poner_hojas(mat, posiciones)
-	if despues and version == 10 and lente.x > 0.0:
-		diorama.enfocar(enfoque_fijo if enfoque_fijo >= 0.0 else _distancia_suelo())
+	if despues and version >= 10 and (lente.x > 0.0 or version >= 13):
+		diorama.enfocar(_enfoque())
+	if despues and version >= 14:
+		if marcas_del_juego:
+			_oir_juego()
+		if instante_fijo < 0.0:
+			rastros.tiempo += delta
+		rastros.actualizar(version)
+
+
+func _enfoque() -> float:
+	return enfoque_fijo if enfoque_fijo >= 0.0 else _distancia_suelo()
+
+
+## V14/V15 en el juego: los pasos de la jugadora y los impactos de los hechizos. La jugadora
+## (Jugador3D) la crea el Juego después de la maqueta: se busca hasta encontrarla.
+func _oir_juego() -> void:
+	if not is_instance_valid(_jugador_oido):
+		_jugador_oido = bosque.get_node_or_null("Jugador3D")
+		if _jugador_oido != null and _jugador_oido.has_signal("pisada"):
+			_jugador_oido.pisada.connect(_al_pisar)
+		else:
+			_jugador_oido = null
+	if not _impactos_oidos and bosque.has_signal("impacto_suelo"):
+		# Todo hechizo que llega al suelo pasa por la maqueta (_al_impactar), sea proyectil, flecha o toque.
+		bosque.impacto_suelo.connect(_al_impacto)
+		_impactos_oidos = true
+
+
+func _al_pisar(lado: int, punto: Vector3, _correr: bool, _superficie: String) -> void:
+	if despues and version >= 14:
+		rastros.pisar(Vector2(punto.x, punto.z), lado)
+
+
+## Solo lo que pasa cerca de la jugadora (lo que se ve): los hechizos persistentes de otras
+## zonas del mapa marcan su casilla cada segundo y mantendrían vivas las marcas sin fin.
+const RADIO_MARCAS := 16.0
+
+func _al_impacto(elemento: String, punto: Vector3) -> void:
+	if not (despues and version >= 15):
+		return
+	if is_instance_valid(_jugador_oido) and Vector2(punto.x, punto.z).distance_to(Vector2(_jugador_oido.global_position.x, _jugador_oido.global_position.z)) > RADIO_MARCAS:
+		return
+	rastros.impacto(Vector2(punto.x, punto.z), elemento)
 
 
 ## De la cámara al suelo del centro de la pantalla, a lo largo del eje óptico.
@@ -314,7 +383,7 @@ func _adaptar_agua(mat: ShaderMaterial, mapa: Texture2D) -> void:
 		uniform float ancho_lab;
 		uniform vec3 efectos_lab = vec3(1.0);
 		uniform float contacto_v6 = 0.0;
-		""" + AguaViva.PARAM + luz.codigo() + """
+		""" + AguaViva.PARAM + luz.codigo() + Rastros.PARAM + """
 		void fragment() {
 	""")
 	codigo = codigo.replace(marca, marca + """
@@ -345,7 +414,7 @@ func _adaptar_agua(mat: ShaderMaterial, mapa: Texture2D) -> void:
 			EMISSION *= 1.0-0.26*luz_v5*sombra_v5;
 			EMISSION -= c_fx*(1.0-a_x)*luz_v5*(0.35+0.34*sombra_v5);
 			v_spec *= 1.0-luz_v5*(0.46+0.40*sombra_v5);
-			""" + AguaViva.EFECTOS + """
+			""" + AguaViva.EFECTOS + Rastros.AGUA + """
 			EMISSION *= mix(vec3(1.0),iluminacion_v8(pm.xz),0.66*agua_v5);
 
 	""")
@@ -359,6 +428,7 @@ func _adaptar_agua(mat: ShaderMaterial, mapa: Texture2D) -> void:
 	mat.set_shader_parameter("roca_v7", viva.piedras)
 	mat.set_shader_parameter("region_v7", viva.zona)
 	luz.enlazar(mat)
+	rastros.enlazar(mat)
 	superficies.append(mat)
 
 
@@ -388,19 +458,23 @@ func _adaptar(mat: ShaderMaterial, cabecera: String, marca: String, mapa: Textur
 		return
 	var fin := codigo.find(";", pos) + 1
 	var nuevo := Shader.new()
-	nuevo.code = codigo.insert(fin, SUELO if mat == bosque._mat_suelo else HIERBA).replace(cabecera, PARAM + luz.codigo() + cabecera)
+	nuevo.code = codigo.insert(fin, SUELO if mat == bosque._mat_suelo else HIERBA + Rastros.HIERBA).replace(cabecera, PARAM + luz.codigo() + Rastros.PARAM + cabecera)
 	if mat == bosque._mat_suelo:
-		nuevo.code = nuevo.code.replace("ALBEDO = col * brillo", RIBERA + "ALBEDO = col * brillo")
+		nuevo.code = nuevo.code.replace("ALBEDO = col * brillo", RIBERA + Rastros.SUELO + "ALBEDO = col * brillo")
 		nuevo.code = nuevo.code.replace("NORMAL_MAP_DEPTH = fuerza * 2.2;", """
 		NORMAL_MAP_DEPTH = fuerza * 2.2 * (1.0-0.76*huella_lab) * (1.0-0.64*playa_lab);
 		ROUGHNESS = mix(ROUGHNESS, 0.94, playa_lab*0.91);
 		ROUGHNESS = mix(ROUGHNESS,0.97,lab_v3.z*smoothstep(0.02,0.3,lab.b)*(1.0-w.a));
 		NORMAL_MAP_DEPTH *= 1.0 - 0.46*borde_lab;
+		ROUGHNESS = mix(ROUGHNESS,0.67,max(f15.agua,f15.hielo));
+		NORMAL_MAP_DEPTH *= 1.0-0.72*max(f15.agua,f15.hielo);
+		NORMAL_MAP_DEPTH *= 1.0-0.64*f15.pisada;
 		""")
 	mat.shader = nuevo
 	mat.set_shader_parameter("lab_mapa", mapa)
 	mat.set_shader_parameter("lab_base", vegetacion.mapa)
 	luz.enlazar(mat)
+	rastros.enlazar(mat)
 	materiales.append(mat)
 
 

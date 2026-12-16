@@ -1,25 +1,31 @@
 extends "res://presentacion/acabado_bosque/acabado_bosque_3d.gd"
-## Comparador del acabado de bosque (V1–V10) sobre Bosque 01, con cámara fija y el
+## Comparador del acabado de bosque (V1–V15) sobre Bosque 01, con cámara fija y el
 ## juego en pausa. Desde el 16/12 el acabado es de serie en los bosques: la lógica
 ## vive en presentacion/acabado_bosque/acabado_bosque_3d.gd y aquí solo hay botones.
 ## La escena apaga el acabado del nivel (`acabado_bosque = false`) para no ponerlo dos veces.
+## V14 y V15 (huellas y elementos): aquí se pintan con el ratón; en el juego las ponen la
+## jugadora y los hechizos.
 const VISTAS := [Vector2(11.5, 15.5), Vector2(23.5, 3.5), Vector2(6.5, 5.5), Vector2(6.5, 5.25)]
 const NOMBRES := ["Pradera", "Camino", "Río", "Río · detalle"]
+const ETAPAS := ["Original","V1   Base","V2   Pulido","V3   Transiciones","V4   Sotobosque","V5   Agua","V6   Orilla","V7   Río vivo","V8   Luz del bosque","V9   Brisa","V10   Diorama","V11   Copas","V12   Musgo y desgaste","V13   Atmósfera","V14   Huellas","V15   Elementos"]
 var verificando := "--verificar" in OS.get_cmdline_user_args()
 var midiendo := "--medir" in OS.get_cmdline_user_args()
 var instante := 2.75
+var anterior := ULTIMA - 1
 var filas_previas: Array[HBoxContainer] = []
 var vista := 0
 var foco := Vector2.ZERO
 var interfaz := CanvasLayer.new()
 var panel := PanelContainer.new()
 var titulo := Label.new()
+var pincel := Label.new()
 var botones: Array[Button] = []
 
 func _init() -> void:
 	if "--verificar" in OS.get_cmdline_user_args():
 		instante_fijo = 2.75
 	enfoque_fijo = 40.0
+	marcas_del_juego = false
 
 func _antes_de_preparar() -> void:
 	# Como antes: dos fotogramas para que el agua tenga material, y después la pausa.
@@ -53,11 +59,11 @@ func _interfaz() -> void:
 	titulo.modulate = Color("b8f5cf")
 	var fila := HBoxContainer.new()
 	caja.add_child(fila)
-	for nombre in ["Espacio · A/B","1   Hierba","2   Camino","3   Ribera","Tab   Zona","V   Versión","4   Profundidad","5   Corriente","6   Reflejos","7   Reflejo verde","8   Espuma","9   Hojas","L   Luz","S   Sombra","C   Copas","R   Ráfagas","F   Hojas al vuelo","P   Polen","D   Enfoque","T   Color","K   Contraste"]:
-		if botones.size() in [6,9,12,15,18]:
+	for nombre in ["Espacio · A/B","1   Hierba","2   Camino","3   Ribera","Tab   Zona","V   Versión","4   Profundidad","5   Corriente","6   Reflejos","7   Reflejo verde","8   Espuma","9   Hojas","L   Luz","S   Sombra","C   Copas","R   Ráfagas","F   Hojas al vuelo","P   Polen","D   Enfoque","T   Color","K   Contraste","11  Copas","12  Musgo","13  Bruma","14  Huellas","15  Magia"]:
+		if botones.size() in [6,9,12,15,18,21]:
 			fila = HBoxContainer.new()
 			caja.add_child(fila)
-			if botones.size() < 18:
+			if botones.size() < 21:
 				filas_previas.append(fila)
 				fila.hide()
 		var b := Button.new()
@@ -67,9 +73,11 @@ func _interfaz() -> void:
 		botones.append(b)
 		fila.add_child(b)
 	var ayuda := Label.new()
-	ayuda.text = "A  V9/V10   ·   M  Más   ·   Flechas  Mover   ·   Rueda  Zoom   ·   H  Ocultar   ·   Esc  Salir"
+	ayuda.text = "A  Comparar   ·   M  Más   ·   Flechas  Mover   ·   Rueda  Zoom   ·   H  Ocultar   ·   Esc  Salir"
 	ayuda.add_theme_font_size_override("font_size",13)
 	caja.add_child(ayuda)
+	pincel.add_theme_font_size_override("font_size",13)
+	caja.add_child(pincel)
 
 func _accion(i: int) -> void:
 	if i == 0:
@@ -77,10 +85,16 @@ func _accion(i: int) -> void:
 	elif i == 4:
 		_ir((vista+1)%VISTAS.size())
 	elif i == 5:
-		version = 10 if version == 1 else version - 1
+		version = ULTIMA if version == 1 else version - 1
+		anterior = maxi(0,version-1)
 		despues = true
+	elif i >= 21:
+		version = i-10
+		anterior = version-1
+		despues = true
+		_demostracion()
 	elif i >= 18:
-		version = 10
+		version = maxi(10,version)
 		despues = true
 		lente[i-18] = 1.0-lente[i-18]
 	elif i >= 15:
@@ -114,12 +128,15 @@ func aplicar() -> void:
 	for capa in _vinetas:
 		capa.visible = false
 	var activas := capas if despues else Vector3.ZERO
+	var etapa := version if despues else 0
 	var v5 := despues and version >= 5 and not superficies.is_empty()
-	var nombre: String = ["Original","V1   Base","V2   Pulido","V3   Transiciones","V4   Sotobosque","V5   Agua","V6   Orilla","V7   Río vivo","V8   Luz del bosque","V9   Brisa","V10   Diorama"][version]
-	titulo.text = "BOSQUE 01     /     %s     ·     %s" % [NOMBRES[vista],nombre if despues else "A   Original"]
+	titulo.text = "BOSQUE 01     /     %s     ·     %s" % [NOMBRES[vista],ETAPAS[version] if despues else "A   Original"]
+	_rotulo()
+	for i in 5:
+		botones[21+i].modulate = Color("a1ffba") if etapa==11+i else Color("939e9b")
 	for i in 3:
 		botones[i+1].modulate = Color("a1ffba") if activas[i] else Color("939e9b")
-		botones[i+18].modulate = Color("a1ffba") if despues and version == 10 and lente[i] else Color("939e9b")
+		botones[i+18].modulate = Color("a1ffba") if despues and version >= 10 and lente[i] else Color("939e9b")
 		botones[i+15].modulate = Color("a1ffba") if despues and version >= 9 and aire[i] else Color("939e9b")
 		botones[i+12].modulate = Color("a1ffba") if despues and version >= 8 and iluminacion[i] else Color("939e9b")
 		botones[i+9].modulate = Color("a1ffba") if despues and version >= 7 and detalle[i] else Color("939e9b")
@@ -128,6 +145,7 @@ func aplicar() -> void:
 func _ir(i: int) -> void:
 	vista = i
 	foco = VISTAS[i]
+	_demostracion()
 	bosque._camara.size = 5.0 if i == 3 else 10.0
 	_centrar()
 
@@ -139,6 +157,8 @@ func _centrar() -> void:
 	bosque._hierba.actualizar(centro,true)
 
 func _process(delta: float) -> void:
+	if listo and not verificando and version >= 14 and despues and not rastros.editado and rastros.tiempo > 31.0:
+		_demostracion()
 	super._process(delta)
 	if not listo:
 		return
@@ -146,6 +166,44 @@ func _process(delta: float) -> void:
 	if d != Vector2.ZERO:
 		foco = (foco+d*delta*4.0).clamp(Vector2.ZERO,Vector2.ONE*bosque._lado)
 		_centrar()
+
+func _rotulo() -> void:
+	pincel.visible = despues and version>=14
+	pincel.text = "Arrastra para caminar   ·   Q  Muestra   ·   X  Limpiar"
+	if version == 15:
+		pincel.text += "\nE  Cambiar elemento   ·   Clic derecho   " + rastros.TIPOS[rastros.tipo]
+
+func _demostracion() -> void:
+	rastros.tiempo = 20.0
+	rastros.muestra(foco*bosque.S,vista)
+	rastros.actualizar(version if despues else 0)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not listo or not despues or version<14:
+		return
+	var elemento := false
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			rastros.ultimo = Vector2.INF
+		elif e.button_index == MOUSE_BUTTON_RIGHT and version == 15:
+			elemento = true
+		else:
+			return
+	elif not (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		return
+	var cam: Camera3D = bosque._camara
+	var punto = Plane(Vector3.UP,bosque.ALTO).intersects_ray(cam.project_ray_origin(e.position),cam.project_ray_normal(e.position))
+	if punto == null:
+		return
+	var p := Vector2(punto.x,punto.z)
+	if not rastros.editado:
+		rastros.limpiar()
+		rastros.editado = true
+	if elemento:
+		rastros.poner(p,rastros.tipo)
+	else:
+		rastros.caminar(p)
+	get_viewport().set_input_as_handled()
 
 func _input(e: InputEvent) -> void:
 	if not listo or botones.is_empty():
@@ -172,8 +230,16 @@ func _input(e: InputEvent) -> void:
 				for fila in filas_previas:
 					fila.visible = not fila.visible
 				panel.reset_size()
+			KEY_Q: _demostracion()
+			KEY_E:
+				rastros.tipo = rastros.tipo%7+1
+				_rotulo()
+			KEY_X:
+				rastros.limpiar()
+				rastros.editado = true
 			KEY_A:
-				version = 9 if version == 10 else 10
+				var superior := anterior+1
+				version = anterior if version == superior else superior
 				despues = true
 				aplicar()
 			KEY_TAB: _accion(4)
@@ -189,7 +255,7 @@ func _verificar() -> void:
 	panel.hide()
 	for i in range(VISTAS.size()):
 		_ir(i)
-		for j in [9,10]:
+		for j in range(9,16):
 			instante = 2.75
 			reloj = 2.75
 			despues = j != 0
@@ -198,11 +264,36 @@ func _verificar() -> void:
 			await get_tree().process_frame
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
-				get_viewport().get_texture().get_image().save_png("user://diorama_%d_v%d.png" % [i,j])
-	print("BOSQUE VISUAL ",materiales.size()," materiales ",bosque.orilla_natural_medida," ",OS.get_user_data_dir())
+				get_viewport().get_texture().get_image().save_png("user://etapa_%d_v%d.png" % [i,j])
+	# Los controles y la caducidad de las marcas, fuera de las capturas.
+	_accion(25)
+	var pulsacion := InputEventKey.new()
+	pulsacion.pressed = true
+	pulsacion.keycode = KEY_A
+	_input(pulsacion)
+	var valido := version==14
+	_input(pulsacion)
+	valido = valido and version==15
+	var clic := InputEventMouseButton.new()
+	clic.pressed = true
+	clic.position = get_viewport().get_visible_rect().size*0.5
+	clic.button_index = MOUSE_BUTTON_LEFT
+	_unhandled_input(clic)
+	rastros.caminar(rastros.ultimo+Vector2.RIGHT*1.1)
+	valido = valido and rastros.cuenta==3
+	clic.button_index = MOUSE_BUTTON_RIGHT
+	for i in 7:
+		rastros.tipo = i+1
+		_unhandled_input(clic)
+	rastros.actualizar(15)
+	valido = valido and rastros.cuenta==10 and bosque._mat_suelo.get_shader_parameter("cantidad_lab")==10
+	rastros.tiempo += 13.0
+	rastros.actualizar(15)
+	valido = valido and bosque._mat_suelo.get_shader_parameter("cantidad_lab")==0
+	print("BOSQUE VISUAL controles y caducidad ",valido," materiales ",materiales.size()," copas ",luz.copas.size()," ",OS.get_user_data_dir())
 	await get_tree().process_frame
 	print("Agua V5 superficies ",superficies.size())
-	get_tree().quit(0 if materiales.size() >= 2 and superficies.size() == 2 else 1)
+	get_tree().quit(0 if valido and materiales.size() >= 2 and superficies.size() == 2 else 1)
 
 ## Coste de dibujo: «Original» (A) contra cada versión, en las cuatro vistas.
 ## Tiempo de render del viewport (CPU + GPU), no el tiempo entre fotogramas, que está topado.
@@ -211,8 +302,8 @@ func _medir() -> void:
 	panel.hide()
 	var rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
-	var casos := [[false, 10, "original"]]
-	for v in range(1, 11):
+	var casos := [[false, ULTIMA, "original"]]
+	for v in range(1, ULTIMA + 1):
 		casos.append([true, v, "V%d" % v])
 	for i in range(VISTAS.size()):
 		_ir(i)

@@ -7331,10 +7331,15 @@ func marcar_pisado(c: Vector2i, cantidad: float, radio: int = 0) -> void:
 	_pisado_sucio = true
 
 
+## 16/12: todo hechizo que llega al suelo (proyectil, flecha, toque o forma), antes de aplicarlo. Lo escucha el acabado de bosque (V15).
+signal impacto_suelo(elemento: String, punto: Vector3)
+
+
 ## Qué deja cada hechizo en el suelo, según el tipo de casilla. Un impacto toca UNA casilla (radio 0 como en el 2D).
 func _al_impactar(elemento: String, punto: Vector3) -> void:
 	if _precalentando:
 		return
+	impacto_suelo.emit(elemento, punto)
 	_golpear_objetos(elemento, punto)
 	var c: Vector2i = _celda_de(punto)
 	if not _en_mapa(c):
