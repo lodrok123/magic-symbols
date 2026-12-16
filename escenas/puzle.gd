@@ -259,6 +259,10 @@ extends Node
 ##              (`cuando=<id>.tira hace=<reja>.abrir`; `cuando=<id>.suelta hace=<reja>.cerrar`) y la reja SUBE mientras baja el peso. La cesta baja con `pide`
 ##              de rocas o tierra; el cubo con agua (`hace=<id>.llenar`); el contrapeso cae con `hace=<id>.soltar` o quemando su cuerda de retención; en la balanza
 ##              baja el platillo que más pesa. Señales `tira`, `suelta`, `rota`; condiciones `tirando`|`floja`, `rota`; acciones `soltar`, `llenar`, `quemar`.
+##   torno      molino=<id> (obligatoria)  pide=<peso> (2)  ayuda=<peso> (1)  lado=n|e|s|o (n)
+##              TornoMarchas3D (16/12, concepto `torno_marchas`): torno de DOS MARCHAS movido por un molino. E en la palanca cambia de rápida (1:1) a lenta
+##              (piñón engranado: fuerza × 2, velocidad ÷ 2). TIERRA al torno: cuña que no deja bajar la reja; AGUA la saca. La reja de `cuando=<id>.arriba
+##              hace=<reja>.abrir` sube con el tambor. Señales `arriba`, `abajo`, `lenta`, `rapida`, `cuna`; condiciones `arriba`|`abajo`, `lenta`|`rapida`, `calzado`; acción `cambiar_marcha`.
 ##   nido       (sin claves)                                                        Nido3D (F1): el viento suelta una `pluma`, como mucho cada 45 s. Señal `suelta`
 ##   bancal     flag=<nivel.sala.hecho> (obligatoria)                                Tierra o arena. Agua (o agua → naturaleza) germina la casilla y guarda la flag. 23/11: basta el agua, decisión de la demo.
 ##              Señal `germino`; condiciones `germinado` y `pendiente`. La flag restaura la hierba al volver al mapa.
@@ -414,6 +418,7 @@ const SENAL_DEFECTO: Dictionary = {
 	"bancal": "germino", "mamoa": "tapada", "dragon_jefe": "derrotado", "verraco": "derrotado", "coca": "calmada",
 	"mecanismo": "golpea",
 	"colgante": "tira",
+	"torno": "arriba",      # 16/12: torno de dos marchas (TornoMarchas3D)
 	"vena": "llena", "tintero": "escrito",      # 10/12: la sala de la vena recta
 }
 ## Señal de usuario → [señal de Godot, cuántos argumentos trae, filtro]: un filtro `true`/`false` deja pasar solo ese valor del primer argumento.
@@ -432,6 +437,7 @@ const SENALES: Dictionary = {
 	"barril": {"explota": ["explota", 2, null]},
 	"puente_tablas": {"a_ras": ["cambia", 1, true], "cae": ["cambia", 1, false]},        # 15/12: puente de tablas que el agua levanta
 	"mazo_colgado": {"golpea": ["golpea", 1, null], "caido": ["caido_ahora", 0, null]},        # 15/12: mazo colgado (tanda fisica_totk)
+	"torno": {"arriba": ["arriba", 0, null], "abajo": ["abajo", 0, null], "lenta": ["marcha", 1, true], "rapida": ["marcha", 1, false], "cuna": ["cuna", 1, true]},        # 16/12: torno de dos marchas
 	"tinaja_fragil": {"derramada": ["derramada", 0, null]},
 	"barril_almacen": {"abierto": ["apertura_cambiada", 1, true], "cerrado": ["apertura_cambiada", 1, false]},
 	"caldera": {"abollada": ["danada", 0, null]},
@@ -514,6 +520,7 @@ const CONDICIONES: Dictionary = {
 	"barril": {"explotado": ["explotado", true], "encendido": ["encendido", true], "entero": ["explotado", false]},
 	"puente_tablas": {"a_ras": ["a_ras", true], "colgando": ["a_ras", false]},
 	"mazo_colgado": {"caido": ["caido", true], "colgado": ["caido", false]},
+	"torno": {"arriba": ["en_lo_alto", true], "abajo": ["en_lo_alto", false], "lenta": ["lenta", true], "rapida": ["lenta", false], "calzado": ["puesta_cuna", true]},
 	"tinaja_fragil": {"rota": ["rota", true], "entera": ["rota", false]},
 	"tinaja": {"mira_n": ["lado", "n"], "mira_e": ["lado", "e"], "mira_s": ["lado", "s"], "mira_o": ["lado", "o"]},      # 15/12: hacia dónde vierte (tinaja con `vuelca=si`)
 	"barril_almacen": {"abierto": ["abierto", true], "cerrado": ["abierto", false]},
@@ -577,6 +584,7 @@ const ACCIONES: Dictionary = {
 	"puerta": {"abrir": 0, "cerrar": 0, "alternar": 0},
 	"barril": {"encender": 0, "apagar": 0},
 	"mazo_colgado": {"soltar": 0},
+	"torno": {"cambiar_marcha": 0},
 	"tinaja_fragil": {"romper": 0},
 	"barril_almacen": {"abrir": 0, "cerrar": 0},
 	"caldera": {"abollar": 0, "poner_calor": 1},
@@ -637,6 +645,7 @@ const CLAVES: Dictionary = {
 	"barril": {"tam": "s:normal|pequeno"},
 	"puente_tablas": {"celdas": "celdas", "margen": "f"},        # 15/12: `celdas` desde la orilla del anclaje; se pisa con el agua a `margen` u del borde (0,15)
 	"mazo_colgado": {"arde": "b"},        # 15/12: `arde=no`: el fuego no suelta el amarre
+	"torno": {"molino": "id", "pide": "f", "ayuda": "f", "lado": "s:n|e|s|o"},        # 16/12: torno de dos marchas
 	"tinaja_fragil": {},
 	"barril_almacen": {"flag": "flag", "giro": "f"},
 	"caldera": {"flag": "flag", "giro": "f", "niebla": "b"},      # 15/12: `niebla=si` = su vapor es una pantalla que corta la vista
@@ -3760,6 +3769,12 @@ func _crear(pz: Pieza) -> void:
 			ob.preparar(pz.celda, "viga" if pz.tipo == "viga_baja" else "vado", float(pz.p.get("limite", 0.0)), String(pz.p.get("eje", "x")) == "x")
 			cont.add_child(ob)
 			pz.nodo = ob
+		"torno":
+			var tm := TornoMarchas3D.new()
+			tm.name = pz.id
+			tm.preparar(pz.celda, pz.p)
+			cont.add_child(tm)
+			pz.nodo = tm
 		"mazo_colgado":
 			var mz := MazoColgado3D.new()
 			mz.name = pz.id
@@ -4837,6 +4852,13 @@ func _enlazar(pz: Pieza) -> void:
 					_avisar_pieza(pz, "molino=%s: no es un molino que se haya montado" % pz.p["molino"])
 				else:
 					(pz.nodo as PesoColgante3D).enlazar_molino(pm.nodo as Node3D, float(pz.p.get("ayuda", 0.0)))
+		"torno":
+			(pz.nodo as TornoMarchas3D).enlazar(self)
+			var pmt: Pieza = _piezas.get(String(pz.p.get("molino", "")), null)
+			if pmt == null or pmt.tipo != "molino" or not is_instance_valid(pmt.nodo):
+				_avisar_pieza(pz, "molino=%s: no es un molino que se haya montado" % pz.p.get("molino", ""))
+			else:
+				(pz.nodo as TornoMarchas3D).enlazar_molino(pmt.nodo as Node3D)
 		"tintero":
 			# 10/12: la vena que llena (clave `vena=`); arrancar() ya sabe si nace lleno (flag `abierto` puesta).
 			var tn: TinteroSavia3D = pz.nodo as TinteroSavia3D

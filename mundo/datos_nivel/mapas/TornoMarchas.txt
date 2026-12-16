@@ -1,0 +1,21 @@
+#############
+######.######
+######R######
+#...........#
+#...........#
+#.ccccc.....#
+#...........#
+#...........#
+#.....S.....#
+#############
+; pieza embudo pulsador 2 4 modo=agua rearme=1
+; pieza fuente manantial 2 5 caudal=1.5 volumen=8 inicia=no
+; puzle vierte cuando=embudo.pulsado hace=fuente.abrir_cauce(1.5,8)
+; pieza foso cuenca 2 5 celdas=2,5..5,5
+; pieza desague cuenca 6 5 fijo=0
+; pieza molino molino 4 5 vertical=no hechizo=no
+; pieza reja puerta 6 2 modelo=reja
+; pieza torno torno 9 4 molino=molino pide=2 ayuda=1 lado=n
+; puzle abre cuando=torno.arriba hace=reja.abrir
+; puzle cierra cuando=torno.abajo hace=reja.cerrar
+; pieza cofre cofre 6 1 da=oro:40
