@@ -19,7 +19,10 @@ func _escenario() -> void:
 	await _memoria_flag()
 	await _anidada_y_piezas()
 	await _avisos_plantilla()
-	# Los surcos de una Y hecha con logica: prueba_conexiones_combinaciones.gd (cb_fuego_y_agua y cb_grieta_pila_placa ya la usan).
+	# Los surcos de una Y hecha con `logica`: prueba_conexiones_combinaciones.gd (cb_fuego_y_agua y cb_grieta_pila_placa ya la usan).
+	await _visible_orden()
+	await _visible_memoria()
+	await _visible_reloj()
 
 
 func _f(n: String, si: bool) -> void:
@@ -195,5 +198,133 @@ func _avisos_plantilla() -> void:
 	_ok("entrada a una pieza que no existe: aviso y no se monta", s.nodo("b") == null)
 	_ok("«|» en entradas: aviso y no se monta", s.nodo("c") == null)
 	_ok("modo desconocido: aviso", s.nodo("d") == null or str(s.avisos).contains("quiza"), str(s.avisos))
+	s.queue_free()
+	await avanzar(2)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+#  16/12 · Lo que se ve (decisión de Pablo sobre la lámina docs/conceptos/logica_visible): orden en escalera, pasador, reloj.
+# ---------------------------------------------------------------------------------------------------------------------
+
+func _conexiones() -> Array:
+	var r: Array = []
+	var pila: Array = [maqueta]
+	while not pila.is_empty():
+		var n: Node = pila.pop_back()
+		if n is ConexionesPuzle3D and not n.is_queued_for_deletion():
+			r.append_array((n as ConexionesPuzle3D).conexiones)
+		pila.append_array(n.get_children())
+	return r
+
+
+func _limpiar_conexiones() -> void:
+	var pila: Array = [maqueta]
+	while not pila.is_empty():
+		var n: Node = pila.pop_back()
+		if n is ConexionesPuzle3D:
+			n.queue_free()
+			continue
+		pila.append_array(n.get_children())
+
+
+const SALA_TRES := """; pieza rj puerta 12 27 modelo=reja
+; pieza b1 pulsador 10 30 modo=magia
+; pieza b2 pulsador 11 30 modo=magia
+; pieza b3 pulsador 12 30 modo=magia
+"""
+
+
+func _visible_orden() -> void:
+	_limpiar_conexiones()
+	await avanzar(2)
+	var s := _sala("LogVerOrden", SALA_TRES + """; pieza q logica 12 28 modo=orden entradas=b1.activo+b2.activo+b3.activo
+; puzle abre cuando=q.activado hace=rj.abrir""")
+	await avanzar(3)
+	if not s.avisos.is_empty():
+		print("  avisos: ", s.avisos)
+	var cx: Array = _conexiones()
+	_ok("orden: un cerrojo por entrada (3)", cx.size() == 3, str(cx.size()))
+	if cx.size() != 3:
+		s.queue_free()
+		return
+	var por_turno: Dictionary = {}
+	for c in cx:
+		por_turno[(c as ConexionesPuzle3D.Conexion).turno] = c
+	_ok("orden: cada cerrojo sabe su turno (0, 1, 2)", por_turno.has(0) and por_turno.has(1) and por_turno.has(2), str(por_turno.keys()))
+	var p0: Vector3 = (por_turno[0] as ConexionesPuzle3D.Conexion)._pos_cerrojo
+	var p1: Vector3 = (por_turno[1] as ConexionesPuzle3D.Conexion)._pos_cerrojo
+	var p2: Vector3 = (por_turno[2] as ConexionesPuzle3D.Conexion)._pos_cerrojo
+	_ok("orden: escalera en un solo lado del marco", Vector2(p0.x, p0.z).distance_to(Vector2(p1.x, p1.z)) < 0.05 and Vector2(p0.x, p0.z).distance_to(Vector2(p2.x, p2.z)) < 0.05, "%s %s %s" % [p0, p1, p2])
+	_ok("orden: el I arriba, el III abajo", p0.y > p1.y and p1.y > p2.y, "%.2f %.2f %.2f" % [p0.y, p1.y, p2.y])
+	var etiquetas: int = 0
+	for c in cx:
+		for h in (c as Node).get_children():
+			if h is Label3D:
+				etiquetas += 1
+	_ok("orden: cada cerrojo lleva su número", etiquetas == 3, str(etiquetas))
+	(s.nodo("b1") as Pulsador3D).pulsar()
+	await avanzar_s(2.0)
+	_ok("orden: la I en su turno abre su cerrojo y solo ese", (por_turno[0] as ConexionesPuzle3D.Conexion).cerrojo_abierto and not (por_turno[1] as ConexionesPuzle3D.Conexion).cerrojo_abierto)
+	(s.nodo("b3") as Pulsador3D).pulsar()
+	await avanzar_s(2.0)
+	_ok("orden: la III fuera de turno cierra los cerrojos (también el de la I)", not (por_turno[0] as ConexionesPuzle3D.Conexion).cerrojo_abierto and not (por_turno[2] as ConexionesPuzle3D.Conexion).cerrojo_abierto)
+	_limpiar_conexiones()
+	s.queue_free()
+	await avanzar(2)
+
+
+func _visible_memoria() -> void:
+	_limpiar_conexiones()
+	await avanzar(2)
+	var s := _sala("LogVerMem", """; pieza rj puerta 12 27 modelo=reja
+; pieza b1 pulsador 10 30 modo=magia rearme=1
+; pieza b2 pulsador 12 30 modo=magia rearme=1
+; pieza m logica 12 28 modo=y memoria=si entradas=b1.activo+b2.activo
+; puzle abre cuando=m.activado hace=rj.abrir""")
+	await avanzar(3)
+	if not s.avisos.is_empty():
+		print("  avisos: ", s.avisos)
+	var cx: Array = _conexiones()
+	var con_pasador: int = cx.filter(func(c: Object) -> bool: return c.get("_pasador") != null).size()
+	_ok("memoria: cada cerrojo lleva su pasador, a la vista antes de resolver", cx.size() == 2 and con_pasador == 2, "%d de %d" % [con_pasador, cx.size()])
+	(s.nodo("b1") as Pulsador3D).pulsar()
+	(s.nodo("b2") as Pulsador3D).pulsar()
+	await avanzar_s(0.6)
+	_ok("memoria: resuelto, los pasadores caen (clavado)", cx.all(func(c: Object) -> bool: return bool(c.get("clavado"))))
+	await avanzar_s(3.0)
+	_ok("memoria: soltados los botones, los cerrojos siguen abiertos (clavados)", cx.all(func(c: Object) -> bool: return bool(c.get("cerrojo_abierto")) and bool(c.get("clavado"))))
+	_limpiar_conexiones()
+	s.queue_free()
+	await avanzar(2)
+
+
+func _visible_reloj() -> void:
+	_limpiar_conexiones()
+	await avanzar(2)
+	var s := _sala("LogVerReloj", """; pieza rj puerta 12 27 modelo=reja
+; pieza b1 pulsador 10 30 modo=magia rearme=0.5
+; pieza r logica 12 28 modo=reloj dura=4 entradas=b1.activo
+; puzle abre cuando=r.activado hace=rj.abrir
+; puzle cierra cuando=r.desactivado hace=rj.cerrar""")
+	await avanzar(3)
+	if not s.avisos.is_empty():
+		print("  avisos: ", s.avisos)
+	var cx: Array = _conexiones()
+	_ok("reloj: entrada que no es agua = clepsidra junto al cerrojo", cx.size() == 1 and (cx[0] as Object).get("_clepsidra") != null)
+	if cx.size() != 1:
+		s.queue_free()
+		return
+	var c: ConexionesPuzle3D.Conexion = cx[0]
+	(s.nodo("b1") as Pulsador3D).pulsar()
+	await avanzar_s(0.5)
+	var f0: float = c.reloj_frac
+	_ok("reloj: al armarse la arena está arriba y el cerrojo abierto", f0 > 0.8 and c.cerrojo_abierto, "%.2f" % f0)
+	await avanzar_s(2.0)
+	_ok("reloj: la arena baja con el tiempo", c.reloj_frac < f0 - 0.3, "%.2f" % c.reloj_frac)
+	await avanzar_s(1.2)
+	_ok("reloj: al final avisa (la arena se enciende)", c._mat_arena.emission_enabled, "%.2f" % c.reloj_frac)
+	await avanzar_s(1.0)
+	_ok("reloj: acabado, el cerrojo se cierra", not c.cerrojo_abierto)
+	_limpiar_conexiones()
 	s.queue_free()
 	await avanzar(2)

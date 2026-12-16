@@ -124,6 +124,8 @@ static func montar(pz: Object, cont: Node) -> ConexionesPuzle3D:
 					break
 			if primera != null and primera._meshy:
 				cx._t_base = primera
+			cx.logica = c.get("logica", null)
+			cx.turno = int(c.get("turno", -1))
 			cx.preparar(pz, fuente, String(c["cond"]), obj, ocupadas, lado_usado, i, lista.size())
 			raiz.conexiones.append(cx)
 			if cx._t_base != null:
@@ -202,8 +204,13 @@ static func _cruce(tp: Array, tq: Array) -> Dictionary:
 
 
 ## 16/12/2026 (fase 1, pieza `logica`): una lógica no tiene cuerpo que unir con un surco; lo que se une son SUS ENTRADAS, cada una con su
-## cerrojo en el marco (así una Y hecha con `logica modo=y` se ve igual que la de las dos reglas espejo). Solo `y` (y `o`, a la espera de su
-## objeto propio): en `no`, `reloj` y `orden` un cerrojo por entrada diría otra cosa, y no se dibuja nada hasta que Pablo decida su aspecto.
+## cerrojo en el marco (así una Y hecha con `logica modo=y` se ve igual que la de las dos reglas espejo). Cada entrada lleva su lógica y su
+## turno (`logica`, `turno`) para que el cerrojo enseñe el modo (decisión de Pablo, 16/12, lámina docs/conceptos/logica_visible):
+##   · orden  = cerrojos en escalera en un solo lado, el I arriba, con su número; se abren por turno y un fallo los cierra todos.
+##   · reloj  = la columna con flotador que gotea si la entrada es agua; si no, una clepsidra junto al cerrojo. Avisan al final.
+##   · memoria (memoria=si o flag=) = un pasador que cae y clava el cerrojo.
+## `o` y `no` NO llevan objeto propio (Pablo, 16/12: «puedes dejarlo con una sala cerrada siempre que tenga claridad en el puzzle»): `o`, un
+## cerrojo por entrada; `no`, sin dibujo. Úsense solo en salas cerradas donde el puzle se entienda sin él.
 ## Entra en lógicas anidadas (una lógica que es entrada de otra).
 static func _expandir_logica(pz: Object, conds: Array, hondo: int = 0) -> Array:
 	var fuera: Array = []
@@ -214,13 +221,14 @@ static func _expandir_logica(pz: Object, conds: Array, hondo: int = 0) -> Array:
 			fuera.append(c)
 			continue
 		var lg: Logica3D = nd as Logica3D
-		if hondo > 4 or not (lg.modo in ["y", "o"]) or String((c as Dictionary)["cond"]) != "activo":
+		if hondo > 4 or not (lg.modo in ["y", "o", "orden", "reloj"]) or String((c as Dictionary)["cond"]) != "activo":
 			continue
 		var dentro: Array = []
-		for t in lg.terminos():
-			var td: Dictionary = t
+		var terms: Array = lg.terminos()
+		for k in range(terms.size()):
+			var td: Dictionary = terms[k]
 			if String(td.get("tipo", "")) == "pieza" and not bool(td.get("neg", false)):
-				dentro.append({"id": String(td["id"]), "cond": String(td["cond"])})
+				dentro.append({"id": String(td["id"]), "cond": String(td["cond"]), "logica": lg, "turno": k})
 		fuera.append_array(_expandir_logica(pz, dentro, hondo + 1))
 	return fuera
 
@@ -334,6 +342,19 @@ class Conexion extends Node3D:
 	var _chorro: MeshInstance3D = null         ## 7/12: el agua que cae del caño del embudo al surco mientras se vacía
 	var _chorro_arriba: Vector3 = Vector3.ZERO
 	var _chorro_alto: float = 0.0
+	# 16/12 · lógica visible (fase 1): la pieza `logica` de la que esta conexión es entrada, y su turno en ella
+	var logica: Object = null
+	var turno: int = -1
+	var _pos_cerrojo: Vector3 = Vector3.INF
+	var _basis_cerrojo: Basis = Basis()
+	var _pasador: Node3D = null                ## memoria: el pasador que cae y clava el cerrojo
+	var _pasador_arriba: Vector3 = Vector3.ZERO
+	var clavado: bool = false
+	var _clepsidra: Node3D = null              ## reloj (entrada que no es agua): la arena que queda
+	var _arena_arriba: MeshInstance3D = null
+	var _arena_abajo: MeshInstance3D = null
+	var _mat_arena: StandardMaterial3D = null
+	var reloj_frac: float = 0.0                ## 0..1 lo que le queda al reloj (para las pruebas)
 
 	func preparar(pz: Object, fuente: Object, p_cond: String, objetivo: Object, ocupadas: Dictionary, lado_usado: Dictionary, i: int, n: int) -> void:
 		puzle = pz
@@ -362,6 +383,14 @@ class Conexion extends Node3D:
 			lado = -lado
 		var piso: int = int(lado_usado.get(lado, 0))
 		lado_usado[lado] = piso + 1
+		# 16/12 · orden: todos en el lado del primero, el I arriba (escalera)
+		if _es_orden():
+			var clave_l: String = "orden_lado_%d" % (logica as Node).get_instance_id()
+			if lado_usado.has(clave_l):
+				lado = float(lado_usado[clave_l])
+			else:
+				lado_usado[clave_l] = lado
+			piso = ((logica as Object).call("terminos") as Array).size() - 1 - turno
 		var jamba: float = PuertaPuzle_ancho() + 0.25
 		var es_columna: bool = _pulsador != null
 		_normal = normal
@@ -444,7 +473,97 @@ class Conexion extends Node3D:
 			_dibujar_cerrojo_meshy(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
 		else:
 			_dibujar_cerrojo(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
+		_dibujar_logica(a * lado, normal, es_columna)
 		set_process(true)
+
+	func _es_orden() -> bool:
+		return logica != null and is_instance_valid(logica) and String(logica.get("modo")) == "orden" and turno >= 0
+
+	func _es_reloj() -> bool:
+		return logica != null and is_instance_valid(logica) and String(logica.get("modo")) == "reloj"
+
+	func _recuerda() -> bool:
+		return logica != null and is_instance_valid(logica) and (bool(logica.get("memoria")) or String(logica.get("flag")) != "")
+
+	## 16/12 · Lo que enseña el modo de la lógica junto al cerrojo: el número del turno (orden), el pasador (memoria) y la clepsidra (reloj
+	## de una entrada que no es agua; con agua, la columna ya es el reloj).
+	func _dibujar_logica(hacia_fuera: Vector3, normal: Vector3, es_columna: bool) -> void:
+		if logica == null or _pos_cerrojo == Vector3.INF:
+			return
+		var hierro: StandardMaterial3D = ConexionesPuzle3D._material(Color(0.2, 0.2, 0.23))
+		if _es_orden():
+			var et := Label3D.new()
+			et.text = ["I", "II", "III", "IV", "V", "VI"][mini(turno, 5)]
+			et.font_size = 96
+			et.pixel_size = 0.004
+			et.outline_size = 18
+			et.modulate = Color(0.95, 0.9, 0.8)
+			et.outline_modulate = Color(0.12, 0.1, 0.08)
+			et.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			add_child(et)
+			et.global_position = _pos_cerrojo + hacia_fuera * 0.42 + normal * 0.12
+		if _recuerda():
+			_pasador = Node3D.new()
+			add_child(_pasador)
+			var barra := ConexionesPuzle3D._caja(Vector3(0.07, 0.34, 0.07), hierro)
+			_pasador.add_child(barra)
+			var cabeza_p := MeshInstance3D.new()
+			var esf := SphereMesh.new()
+			esf.radius = 0.06
+			esf.height = 0.12
+			cabeza_p.mesh = esf
+			cabeza_p.material_override = hierro
+			cabeza_p.position = Vector3(0.0, 0.2, 0.0)
+			_pasador.add_child(cabeza_p)
+			_pasador_arriba = _pos_cerrojo + hacia_fuera * 0.2 + normal * 0.16 + Vector3(0.0, 0.5, 0.0)
+			_pasador.global_position = _pasador_arriba
+		if _es_reloj() and not es_columna:
+			_clepsidra = Node3D.new()
+			add_child(_clepsidra)
+			_clepsidra.global_transform = Transform3D(_basis_cerrojo, _pos_cerrojo + hacia_fuera * 0.45 + normal * 0.1)
+			var madera: StandardMaterial3D = ConexionesPuzle3D._material(Color(0.45, 0.3, 0.18))
+			for yy in [-0.3, 0.3]:
+				var tapa := ConexionesPuzle3D._caja(Vector3(0.26, 0.04, 0.26), madera)
+				tapa.position = Vector3(0.0, yy, 0.0)
+				_clepsidra.add_child(tapa)
+			var vidrio := ConexionesPuzle3D._material(Color(0.8, 0.88, 0.95), 0.0, 0.3)
+			for s in [1.0, -1.0]:
+				var cono := MeshInstance3D.new()
+				var cm := CylinderMesh.new()
+				cm.top_radius = 0.11 if s > 0.0 else 0.015
+				cm.bottom_radius = 0.015 if s > 0.0 else 0.11
+				cm.height = 0.28
+				cono.mesh = cm
+				cono.material_override = vidrio
+				cono.position = Vector3(0.0, 0.14 * s, 0.0)
+				_clepsidra.add_child(cono)
+			_mat_arena = ConexionesPuzle3D._material(Color(0.84, 0.68, 0.42))
+			_arena_arriba = MeshInstance3D.new()
+			var ca := CylinderMesh.new()
+			ca.top_radius = 0.09
+			ca.bottom_radius = 0.012
+			ca.height = 0.22
+			_arena_arriba.mesh = ca
+			_arena_arriba.material_override = _mat_arena
+			_clepsidra.add_child(_arena_arriba)
+			_arena_abajo = MeshInstance3D.new()
+			var cb := CylinderMesh.new()
+			cb.top_radius = 0.012
+			cb.bottom_radius = 0.09
+			cb.height = 0.22
+			_arena_abajo.mesh = cb
+			_arena_abajo.material_override = _mat_arena
+			_clepsidra.add_child(_arena_abajo)
+			_poner_arena(0.0)
+
+	## La arena de la clepsidra: `f` = lo que queda arriba (0..1). Arriba se vacía desde la boca; abajo crece desde el fondo.
+	func _poner_arena(f: float) -> void:
+		_arena_arriba.visible = f > 0.01
+		_arena_arriba.scale = Vector3(1.0, maxf(f, 0.01), 1.0)
+		_arena_arriba.position = Vector3(0.0, 0.03 + 0.11 * f, 0.0)
+		var g: float = 1.0 - f
+		_arena_abajo.scale = Vector3(1.0, maxf(g, 0.01), 1.0)
+		_arena_abajo.position = Vector3(0.0, -0.28 + 0.11 * g, 0.0)
 
 	## Ruta a escuadra del principio al final de `pts`. Si el camino por casillas es corto (activador junto a la reja), un solo giro en L
 	## con el ÚLTIMO tramo a lo largo de `ultimo_eje` (la columna: entrando de frente; el cerrojo: pegado al muro). Si es largo, el mismo
@@ -1097,6 +1216,8 @@ class Conexion extends Node3D:
 		var base := Node3D.new()
 		add_child(base)
 		base.global_transform = Transform3D(Basis.looking_at(normal, Vector3.UP), pos)   # -Z local mira a la sala
+		_pos_cerrojo = pos
+		_basis_cerrojo = base.global_basis
 		var caja := ConexionesPuzle3D._caja(Vector3(0.34, 0.42, 0.2), hierro)
 		base.add_child(caja)
 		_pestillo = ConexionesPuzle3D._caja(Vector3(0.42, 0.1, 0.1), ConexionesPuzle3D._material(Color(0.55, 0.55, 0.6)))
@@ -1286,6 +1407,8 @@ class Conexion extends Node3D:
 		var base := Node3D.new()
 		add_child(base)
 		base.global_transform = Transform3D(Basis.looking_at(normal, Vector3.UP), pos)   # -Z local mira a la sala
+		_pos_cerrojo = pos
+		_basis_cerrojo = base.global_basis
 		var k: float = 0.55 / float(mc["alto"])
 		var modelo: Node3D = AcueductoMeshy.pieza("cerrojo")
 		base.add_child(modelo)
@@ -1425,7 +1548,13 @@ class Conexion extends Node3D:
 		# Columna con flotador.
 		if _flotador != null:
 			var objetivo: float = 0.0
-			if lleno and _pulsador != null:
+			if _es_reloj():
+				# 16/12 · la columna es el reloj de la lógica: llena al armarse, baja con lo que le queda
+				var dura_l: float = maxf(float(logica.get("dura")), 0.1)
+				objetivo = clampf(float(logica.call("queda")) / dura_l, 0.0, 1.0) if bool(logica.get("activo")) else 0.0
+				if objetivo > nivel + 0.3:
+					nivel = objetivo                  # se rearma de golpe: vuelve a estar llena
+			elif lleno and _pulsador != null:
 				var rearme: float = float(_pulsador.get("rearme"))
 				# Se llena hasta arriba y, con `rearme`, baja por la fuga en lo que le queda al reloj (7/12: el agua ya no llega al instante;
 				# la fuga empieza cuando el flotador llega arriba y acaba justo al rearmarse).
@@ -1441,7 +1570,9 @@ class Conexion extends Node3D:
 				nivel = move_toward(nivel, objetivo, delta * SUBE_COLUMNA)   # sube en ≈ 1 s
 			else:
 				nivel = move_toward(nivel, objetivo, delta * (1.5 if cumplida else 4.0))
-			if cumplida and nivel >= 0.9:
+			if _es_reloj():
+				_col_arriba = bool(logica.get("activo"))
+			elif cumplida and nivel >= 0.9:
 				_col_arriba = true
 			elif not cumplida:
 				_col_arriba = false
@@ -1453,10 +1584,17 @@ class Conexion extends Node3D:
 				_agua_col.position.y = 0.18 + _agua_col.scale.y * 0.5
 				_flotador.position.y = 0.18 + sube
 				_engranaje.rotation.z = -nivel * TAU * 0.6
-			if nivel > 0.02 and nivel < antes_n and _pulsador != null and float(_pulsador.get("rearme")) > 0.0:
-				_gotear(delta)
+			if nivel > 0.02 and nivel < antes_n and (_es_reloj() or _pulsador != null and float(_pulsador.get("rearme")) > 0.0):
+				_gotear(delta * (3.0 if _es_reloj() and nivel < 0.3 else 1.0))      # 16/12: al final gotea más deprisa (el aviso)
 		# Cerrojo.
 		var abrir: bool = _col_arriba if _flotador != null else lleno     # la columna: abierto desde que el flotador llega arriba hasta que la pila se rearma
+		_logica_visible(delta)
+		if _es_orden():
+			abrir = bool(logica.get("activo")) or int(logica.get("hechas")) > turno      # por turno; un fallo los cierra todos
+		elif _es_reloj():
+			abrir = bool(logica.get("activo"))
+		elif clavado:
+			abrir = true
 		if abrir != cerrojo_abierto:
 			cerrojo_abierto = abrir
 			if abrir:
@@ -1470,6 +1608,29 @@ class Conexion extends Node3D:
 			_boca_mat.emission = col
 			_boca_mat.emission_energy_multiplier = 1.4
 			_boca_mat.albedo_color = col if lleno else col.darkened(0.45)
+
+	## 16/12 · Pasador (memoria) y clepsidra (reloj).
+	func _logica_visible(_delta: float) -> void:
+		if logica == null or not is_instance_valid(logica):
+			return
+		var activo: bool = bool(logica.get("activo"))
+		if _pasador != null and clavado != (activo and _recuerda()):
+			clavado = activo and _recuerda()
+			var tw: Tween = create_tween()
+			tw.tween_property(_pasador, "global_position", _pasador_arriba - Vector3(0.0, 0.3, 0.0) if clavado else _pasador_arriba, 0.14 if clavado else 0.3).set_trans(Tween.TRANS_BOUNCE if clavado else Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+			if clavado:
+				Sfx.play(self, "mecanismo_asienta")       # el «clac»
+		if _es_reloj():
+			var dura_l: float = maxf(float(logica.get("dura")), 0.1)
+			reloj_frac = clampf(float(logica.call("queda")) / dura_l, 0.0, 1.0) if activo else 0.0
+			if _clepsidra != null:
+				_poner_arena(reloj_frac)
+				# aviso de los últimos segundos: la arena se enciende a pulsos, cada vez más deprisa
+				var avisa: bool = activo and reloj_frac < 0.3
+				_mat_arena.emission_enabled = avisa
+				if avisa:
+					_mat_arena.emission = Color(0.95, 0.35, 0.12)
+					_mat_arena.emission_energy_multiplier = 0.6 + 0.6 * sin(_t * (10.0 + 20.0 * (0.3 - reloj_frac)))
 
 	## 7/12 · CUERDA CON PESO (Pablo: «las cuerdas deben funcionar con peso, no tiene sentido que actúen como agua»). La cuerda no estira:
 	## se mueve entera. Mientras se cumple la condición, el peso de la placa la tira (acelera hacia 1 y asienta con un rebote corto);
