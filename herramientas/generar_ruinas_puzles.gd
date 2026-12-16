@@ -4,7 +4,7 @@ extends SceneTree
 ## Sin --exportar, comprueba el montaje sin escribir niveles.
 ##   godot --headless --path . --script res://herramientas/generar_ruinas_puzles.gd [-- --exportar]
 const Lotes = preload("res://herramientas/generador_mapas/lotes.gd")
-const PLANTILLAS: Array = ["rv_pila_dos_rejas", "cb_fuego_y_agua", "rv_peso_largo", "lg_o", "lg_no", "lg_memoria", "lg_reloj", "lg_orden"]
+const PLANTILLAS: Array = ["rv_pila_dos_rejas", "cb_fuego_y_agua", "rv_peso_largo", "pe_cubo_al_vacio", "lg_o", "lg_no", "lg_memoria", "lg_reloj", "lg_orden"]
 
 
 func _initialize() -> void:

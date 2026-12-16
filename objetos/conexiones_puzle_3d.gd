@@ -300,6 +300,9 @@ static func _escalones(pts: Array) -> Array:
 
 ## 16/12 · ¿Es un activador de PESO? (la cuerda solo va en estos): el pulsador `modo=presencia` (la placa que se pisa o carga) o con `peso=`.
 static func es_de_peso(fuente: Object) -> bool:
+	if String(fuente.get("tipo")) in ["bloque", "roca_empujable"]:
+		var nb: Object = fuente.get("nodo")
+		return nb != null and bool(nb.get("atado"))          # 16/12: el bloque atado que se empuja al vacío
 	if String(fuente.get("tipo")) != "pulsador":
 		return false
 	var n: Object = fuente.get("nodo")
@@ -407,6 +410,7 @@ class Conexion extends Node3D:
 	var clavado: bool = false
 	var _sin_cerrojo: bool = false             ## o / no: esta entrada llega al cerrojo común que dibuja otra
 	var _clepsidra: Node3D = null              ## reloj (entrada que no es agua): la arena que queda
+	var _fuente_nodo: Node3D = null            ## 16/12: el nodo del activador (el bloque atado: la cuerda lo sigue)
 	var _arena_arriba: MeshInstance3D = null
 	var _arena_abajo: MeshInstance3D = null
 	var _mat_arena: StandardMaterial3D = null
@@ -425,6 +429,7 @@ class Conexion extends Node3D:
 			_t_base = null                        # 16/12: sin línea no hay T que compartir
 		if String(fuente.get("tipo")) == "pulsador" and contenido == "agua":
 			_pulsador = fuente.get("nodo")
+		_fuente_nodo = fuente.get("nodo") as Node3D
 		var c_src: Vector2i = fuente.get("celda")
 		var c_obj: Vector2i = objetivo.get("celda")
 		var puerta: Node3D = objetivo.get("nodo") as Node3D
@@ -1350,7 +1355,25 @@ class Conexion extends Node3D:
 		_cuerda = ESTRUCTURA_CUERDA.new()
 		_cuerda.name = "EstructuraCuerda"
 		add_child(_cuerda)
-		_cuerda.call("montar", suelo, _pos_cerrojo + Vector3(0.0, 0.3, 0.0), _normal, not rama)
+		# 16/12 (Pablo: «un cubo con una cuerda que empujes al vacío»): el bloque atado cuelga de una polea sobre la sima más cercana en línea recta
+		var hueco := Vector3.INF
+		var colgante: Node3D = null
+		if _fuente_nodo is BloqueEmpujable3D and bool(_fuente_nodo.get("atado")) and not rama:
+			var o: Vector2i = _fuente_nodo.get("origen")
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				for k in range(1, 5):
+					var cc: Vector2i = o + d * k
+					if Terreno3D.es_vacio(cc):
+						hueco = Terreno3D.centro_de(cc, Terreno3D.y_pies(o))
+						break
+					if Terreno3D.letra_de(cc) == "#":
+						break
+				if hueco != Vector3.INF:
+					break
+			colgante = _fuente_nodo
+			if hueco != Vector3.INF:
+				suelo[0] = Terreno3D.centro_de(o, Terreno3D.y_pies(o))
+		_cuerda.call("montar", suelo, _pos_cerrojo + Vector3(0.0, 0.3, 0.0), _normal, not rama, hueco, colgante if hueco != Vector3.INF else null)
 
 	func _colocar_eslabones(desliz: float) -> void:
 		for k in range(_eslabones.size()):

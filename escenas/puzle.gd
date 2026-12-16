@@ -469,8 +469,8 @@ const SENALES: Dictionary = {
 	"columna": {"cae": ["roto", 0, null]},
 	"estalagmita": {"cae": ["cae", 0, null]},
 	"geoda": {"explota": ["explota", 2, null]},
-	"bloque": {"movido": ["movido", 1, null], "reaparece": ["reaparecio", 0, null]},
-	"roca_empujable": {"movido": ["movido", 1, null], "reaparece": ["reaparecio", 0, null]},
+	"bloque": {"movido": ["movido", 1, null], "reaparece": ["reaparecio", 0, null], "colgado": ["cuelga", 0, null]},     # 16/12: `colgado`, el atado cae al vacío
+	"roca_empujable": {"movido": ["movido", 1, null], "reaparece": ["reaparecio", 0, null], "colgado": ["cuelga", 0, null]},
 	"vagoneta": {"movido": ["movido", 1, null], "choca": ["choca", 1, null], "reaparece": ["reaparecio", 0, null]},
 	"aguja": {"cambia": ["cambia", 1, null]},
 	"estatuas": {"completa": ["completa", 0, null], "falla": ["falla", 0, null], "acierta": ["acierta", 2, null]},
@@ -546,8 +546,8 @@ const CONDICIONES: Dictionary = {
 	"columna": {"caida": ["roto_ya", true], "en_pie": ["roto_ya", false]},
 	"estalagmita": {"caida": ["caida_ya", true], "en_pie": ["caida_ya", false]},
 	"geoda": {"explotada": ["explotada", true], "intacta": ["explotada", false]},
-	"bloque": {"quieto": ["moviendo", false], "en_marcha": ["moviendo", true]},
-	"roca_empujable": {"quieto": ["moviendo", false], "en_marcha": ["moviendo", true]},
+	"bloque": {"quieto": ["moviendo", false], "en_marcha": ["moviendo", true], "colgado": ["colgado", true]},
+	"roca_empujable": {"quieto": ["moviendo", false], "en_marcha": ["moviendo", true], "colgado": ["colgado", true]},
 	"vagoneta": {"quieto": ["moviendo", false], "en_marcha": ["moviendo", true]},
 	"aguja": {"en_a": ["en_b", false], "en_b": ["en_b", true]},
 	"estatuas": {"completa": ["hecha", true], "pendiente": ["hecha", false]},
@@ -712,8 +712,8 @@ const CLAVES: Dictionary = {
 	"columna": {"golpes": "f", "cae": "s:n|e|s|o", "puente": "id", "largo": "f", "flag": "flag", "jefe": "b"},
 	"estalagmita": {"cae": "s:n|e|s|o", "flag": "flag"},
 	"geoda": {"flag": "flag", "escala": "f", "cerca": "f"},
-	"bloque": {"material": "s:piedra|hielo", "conductor": "b"},        # RF08: `conductor=si`: parado, su casilla lleva la corriente
-	"roca_empujable": {"tam": "s:mediana|pequena", "variante": "s:musgo|neutra|magma", "forma": "f"},
+	"bloque": {"material": "s:piedra|hielo", "conductor": "b", "atado": "b"},     # 16/12: `atado=si`: con cuerda, se empuja al vacío y cuelga        # RF08: `conductor=si`: parado, su casilla lleva la corriente
+	"roca_empujable": {"tam": "s:mediana|pequena", "variante": "s:musgo|neutra|magma", "forma": "f", "atado": "b"},
 	"vagoneta": {"rieles": "celdas", "sentido": "s:n|e|s|o"},
 	"aguja": {"a": "s:n|e|s|o", "b": "s:n|e|s|o", "tronco": "s:n|e|s|o"},
 	"estatuas": {"celdas": "celdas", "secuencia": "secuencia", "flag": "flag"},
@@ -3841,12 +3841,14 @@ func _crear(pz: Pieza) -> void:
 			bq.name = pz.id
 			bq.preparar(pz.celda, String(pz.p.get("material", "piedra")), mundo as Node)
 			bq.conductor = bool(pz.p.get("conductor", false))
+			bq.atado = bool(pz.p.get("atado", false))
 			cont.add_child(bq)
 			pz.nodo = bq
 		"roca_empujable":
 			var rq := BloqueEmpujable3D.new()
 			rq.name = pz.id
 			rq.preparar(pz.celda, "roca", mundo as Node, String(pz.p.get("tam", "mediana")), String(pz.p.get("variante", "")), int(pz.p.get("forma", -1)))
+			rq.atado = bool(pz.p.get("atado", false))
 			cont.add_child(rq)
 			pz.nodo = rq
 		"vagoneta":

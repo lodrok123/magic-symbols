@@ -6924,6 +6924,12 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 			match ch:
 				" ":
 					pass
+				"_":
+					# 16/12 (el cubo al vacío): una SIMA de la plantilla. Es vacío en el mapa (letra « », como el precipicio del paso de tierra).
+					g[c.y * w + c.x] = SUELO
+					_ocupar(c)
+					if not precipicio.has(c):
+						precipicio.append(c)
 				"#":
 					g[c.y * w + c.x] = MURO
 				".":

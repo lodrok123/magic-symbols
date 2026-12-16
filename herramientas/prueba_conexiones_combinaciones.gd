@@ -343,7 +343,7 @@ func _cuerda(c: Object, n: String, tensa: bool) -> void:
 				ultimo = pts[k]
 		# el último giro, si queda a menos de una casilla del cerrojo, no lleva poste (el último vano va en diagonal)
 		var fin: Vector3 = pts[pts.size() - 1]
-		if giros > 0 and Vector2(ultimo.x - fin.x, ultimo.z - fin.z).length() < float(cu.get("SIN_GIRO_MURO")):
+		if giros > 0 and Vector2(ultimo.x - fin.x, ultimo.z - fin.z).length() < preload("res://objetos/estructura_cuerda_3d.gd").SIN_GIRO_MURO:
 			giros -= 1
 		var al_pie: int = ruedas.filter(func(x: Dictionary) -> bool: return bool(x["pie"])).size()
 		var en_placa: int = ruedas.filter(func(x: Dictionary) -> bool: return bool(x.get("placa", false))).size()

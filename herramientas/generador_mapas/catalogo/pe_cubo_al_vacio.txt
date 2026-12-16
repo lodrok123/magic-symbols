@@ -1,0 +1,25 @@
+; catalogo pe_cubo_al_vacio
+; titulo El cubo al vacío
+; tipo paso
+; necesita
+; bioma ruinas
+; solo_mano si
+; validacion pendiente
+; dificultad 1
+; espejo no
+; entrada s
+; bocas n
+; resuelto rj.abierta
+; diseno (`_` = sima: vacío.) 16/12 · PESO COLGANDO (Pablo, al ver la cuerda de la placa: «sigue sin tener sentido al no ser un peso colgando. Puedes hacer eso haciendo un cubo con una cuerda que empujes al vacío»). Un bloque de piedra atado a una cuerda está junto a una sima; la cuerda sube a una polea en un poste sobre la sima y va por el aire hasta el cerrojo de la reja. Empuja el bloque a la sima: cae, queda colgando y su peso tira de la cuerda y abre.
+; prueba mapa ancho=64 alto=52 sala_min=4 sala_max=8 estilo=ruinas luz=mazmorra kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: empuja bq n 2 | espera rj abierta | max 8
+; prueba nada: nunca rj abierta | durante 3
+#####R#
+.__....
+.__....
+.......
+.......
+.......
+; pieza rj puerta 5 0 modelo=reja
+; pieza bq bloque 1 4 atado=si
+; puzle abre cuando=bq.colgado hace=rj.abrir

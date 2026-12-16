@@ -41,6 +41,10 @@ signal movido(celda: Vector2i)
 signal paso_dado(celda: Vector2i, vel: float)      ## al llegar al centro de CADA casilla (también al encadenar sin parar); `vel` = u/s con que pasa
 signal reaparecio
 signal se_hundio_en_lava                                   ## 20/11: la lava volvió bajo él y se hundió (ver `hundirse`)
+## 16/12 · ATADO AL VACÍO (Pablo: «un cubo con una cuerda que empujes al vacío»). Con `atado=si` el bloque lleva una cuerda (la dibuja la conexión:
+## objetos/estructura_cuerda_3d.gd) y SÍ se puede empujar a una casilla de vacío (letra « »): al llegar al borde cae `CAIDA` u, acelerando, y se queda
+## COLGANDO de su cuerda (`colgado`, señal `cuelga`): su peso tira de la cuerda. Ya no se empuja ni vuelve a su casilla.
+signal cuelga
 
 const MODELO_PIEDRA: String = "bloque_enlace"
 ## --- PESO (28/10, Pablo: «movimientos lentos y sostenidos»): cifras para afinar de oído ---
@@ -84,6 +88,13 @@ var peso_valor: int = 3                 ## lo que pesa sobre una placa con `peso
 var moviendo: bool = false
 ## RF08 (15/12): bloque CONDUCTOR (`conductor=si` en el mapa): quieto, su casilla lleva la corriente (`Terreno3D.conductores`, como una pila mojada); en marcha u hundido, no.
 var conductor: bool = false
+var atado: bool = false                 ## 16/12: lleva cuerda: se puede empujar al vacío y queda colgando
+var colgado: bool = false
+var _cayendo: bool = false
+var _v_caida: float = 0.0
+var _y_colgado: float = 0.0
+const CAIDA: float = 1.05               ## u que baja bajo el borde hasta que la cuerda lo sujeta (asoma un poco: se ve colgando)
+const ALTO_ATADO: float = 1.2           ## u: alto del contrapeso del bloque atado (la cuerda se ata en su argolla, arriba)
 var _celda_conduce: Vector2i = SIN_CONDUCIR
 const SIN_CONDUCIR: Vector2i = Vector2i(-9999, -9999)
 var hundido_en_lava: bool = false               ## true mientras está hundido en la lava (oculto, fuera de los grupos `peso` y `empujable`) hasta que reaparece en su casilla del mapa
@@ -153,7 +164,9 @@ func _ready() -> void:
 	forma.shape = caja
 	forma.position = Vector3(0.0, ALTO * 0.5, 0.0)
 	add_child(forma)
-	if material == "hielo":
+	if atado and material == "piedra" and _poner_contrapeso():
+		pass                                 # 16/12: el atado es el contrapeso de piedra de los mecanismos, con su argolla
+	elif material == "hielo":
 		_poner_hielo()
 	elif material == "roca":
 		if not _poner_roca():
@@ -304,6 +317,26 @@ func _poner_roca() -> bool:
 	return true
 
 
+## 16/12 · El bloque ATADO: el contrapeso de piedra de los conjuntos mecánicos (`bloque_encaje`, Meshy) con una argolla de hierro arriba, donde se ata la cuerda.
+func _poner_contrapeso() -> bool:
+	var n: Node3D = preload("res://objetos/mecanismos/assets_conjuntos.gd").pieza(self, "bloque_encaje", ALTO_ATADO, 1)
+	if n == null:
+		return false
+	n.name = "bloque"
+	_cuerpo = n
+	Ocluso3D.convertir_nodo(n)
+	var ar := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 0.07
+	t.outer_radius = 0.12
+	ar.mesh = t
+	ar.material_override = preload("res://objetos/mecanismos/geometria_mecanismos.gd").comun("hierro")
+	ar.rotation.x = PI * 0.5
+	ar.position = Vector3(0.0, ALTO_ATADO + 0.08, 0.0)
+	add_child(ar)
+	return true
+
+
 ## ¿Avanza como la piedra (lento, constante, con arrastre)? Todo menos el hielo.
 func _es_lento() -> bool:
 	return material != "hielo"
@@ -371,13 +404,15 @@ func _poner_hielo() -> void:
 
 ## ¿Cabe el bloque en la casilla vecina en esa dirección cardinal?
 func puede_moverse(dir: Vector2i) -> bool:
-	if hundido_en_lava or absi(dir.x) + absi(dir.y) != 1:
+	if hundido_en_lava or colgado or _cayendo or absi(dir.x) + absi(dir.y) != 1:
 		return false
 	return _casilla_libre(celda + dir, celda)
 
 
 ## `ref` = la casilla desde la que se mira (la altura no puede cambiar respecto a ella).
 func _casilla_libre(c: Vector2i, ref: Vector2i) -> bool:
+	if atado and Terreno3D.en_mapa(c) and Terreno3D.es_vacio(c):          # 16/12: el atado, al vacío
+		return not (_ocupadas.has(c) and _ocupadas[c] != self)
 	if not Terreno3D.en_mapa(c) or Terreno3D.bloqueada(c) or Terreno3D.es_agua(c):
 		return false
 	# Una barrera de tierra (altura ≥ 1) o una cornisa: otro nivel. No se sube ni se cae.
@@ -501,6 +536,11 @@ func _process(delta: float) -> void:
 		if _t_hundido >= T_HUNDIDO:
 			_volver_del_hundimiento()
 		return
+	if _cayendo:
+		_caer(minf(delta, 0.05))
+		return
+	if colgado:
+		return
 	if moviendo:
 		_mover(minf(delta, 0.1))
 		return
@@ -543,6 +583,9 @@ func _mover(dt: float) -> void:
 	if _s >= S - 0.0005:
 		var resto: float = maxf(_s - S, 0.0)
 		_acabar_casilla()
+		if atado and Terreno3D.es_vacio(celda):
+			_empezar_caida()
+			return
 		if _frenando or not puede_moverse(_dir):
 			_golpear_enemigo_delante()
 			_parar()
@@ -568,7 +611,7 @@ func _colocar() -> void:
 	var a: Vector3 = Terreno3D.centro_de(celda, Terreno3D.y_pies(celda))
 	var f: float = clampf(_s / Terreno3D.casilla, 0.0, 1.0)
 	position = a + d * _s
-	position.y = lerpf(a.y, Terreno3D.y_pies(_destino), f)
+	position.y = a.y if (atado and Terreno3D.es_vacio(_destino)) else lerpf(a.y, Terreno3D.y_pies(_destino), f)
 
 
 func _acabar_casilla() -> void:
@@ -579,6 +622,35 @@ func _acabar_casilla() -> void:
 	_olvidar(anterior)
 	_ocupadas[celda] = self
 	paso_dado.emit(celda, vel)
+
+
+## 16/12 · El atado ha llegado sobre el vacío: cae acelerando hasta que la cuerda lo sujeta (`_caer`).
+func _empezar_caida() -> void:
+	vel = 0.0
+	acoplado = false
+	moviendo = false
+	_cayendo = true
+	_v_caida = 0.0
+	_y_colgado = position.y - CAIDA
+	if _sonido != null:
+		Sfx3D.parar(_sonido)
+		_sonido = null
+	remove_from_group("peso")
+	remove_from_group("empujable")
+
+
+func _caer(dt: float) -> void:
+	_v_caida += 9.8 * dt
+	position.y -= _v_caida * dt
+	if position.y > _y_colgado:
+		return
+	position.y = _y_colgado
+	_cayendo = false
+	colgado = true
+	if _cuerpo != null:
+		preload("res://presentacion/feedback_objeto_3d.gd").sacudir(_cuerpo, 0.05)
+	Sfx.play(self, "clavar")                # el tirón seco de la cuerda
+	cuelga.emit()
 
 
 func _parar() -> void:

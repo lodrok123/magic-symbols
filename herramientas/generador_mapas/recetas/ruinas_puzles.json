@@ -23,25 +23,30 @@
     {
       "id": "s4",
       "tipo": "puzle",
-      "plantilla": "lg_o"
+      "plantilla": "pe_cubo_al_vacio"
     },
     {
       "id": "s5",
       "tipo": "puzle",
-      "plantilla": "lg_no"
+      "plantilla": "lg_o"
     },
     {
       "id": "s6",
       "tipo": "puzle",
-      "plantilla": "lg_memoria"
+      "plantilla": "lg_no"
     },
     {
       "id": "s7",
       "tipo": "puzle",
-      "plantilla": "lg_reloj"
+      "plantilla": "lg_memoria"
     },
     {
       "id": "s8",
+      "tipo": "puzle",
+      "plantilla": "lg_reloj"
+    },
+    {
+      "id": "s9",
       "tipo": "puzle",
       "plantilla": "lg_orden"
     },
@@ -85,6 +90,10 @@
     },
     {
       "de": "s8",
+      "a": "s9"
+    },
+    {
+      "de": "s9",
       "a": "tesoro"
     }
   ]

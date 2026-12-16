@@ -40,12 +40,17 @@ var _f: float = 0.0
 var _madera: Material = null
 var _hierro: Material = null
 var _piedra: Material = null
+var _colgante: Node3D = null
+const ALTO_COLGANTE: float = 1.3          ## u: de los pies del bloque a donde se ata la cuerda (su argolla, arriba)
 
 
 ## `suelo`: el camino de la conexión por el suelo (globales), del activador al pie del muro (sin la subida vertical). `atada`: lo alto del cerrojo.
 ## `normal`: hacia la sala desde el muro de la reja. `desde_placa`: empieza en una placa (polea sobre ella); si no (rama de una T), empieza ya en el
 ## aire, atada con una argolla a la otra cuerda.
-func montar(suelo: Array, atada: Vector3, normal: Vector3, desde_placa: bool = true) -> void:
+## 16/12 · `hueco` (centro de una casilla de vacío) y `colgante` (el bloque atado): la cuerda sale de lo alto del bloque y sube a una polea en un poste
+## sobre la sima. Mientras el bloque se mueve o cae, el primer tramo lo sigue (`_process`).
+func montar(suelo: Array, atada: Vector3, normal: Vector3, desde_placa: bool = true, hueco: Vector3 = Vector3.INF, colgante: Node3D = null) -> void:
+	_colgante = colgante
 	_madera = Geo.comun("madera")
 	_hierro = Geo.comun("hierro")
 	_piedra = Geo.comun("piedra")
@@ -55,6 +60,8 @@ func montar(suelo: Array, atada: Vector3, normal: Vector3, desde_placa: bool = t
 		var v := Vector3((q as Vector3).x, 0.0, (q as Vector3).z)
 		if xz.is_empty() or v.distance_to(xz[xz.size() - 1]) > 0.05:
 			xz.append(v)
+	if hueco != Vector3.INF:
+		xz[0] = Vector3(hueco.x, 0.0, hueco.z)       # la cuerda sale de la sima (el bloque no es un giro: sin poste junto a él)
 	var fin := Vector3(atada.x, 0.0, atada.z)
 	if xz.size() >= 2 and (xz[xz.size() - 1] as Vector3).distance_to(fin) < 0.6:
 		xz[xz.size() - 1] = fin
@@ -86,7 +93,11 @@ func montar(suelo: Array, atada: Vector3, normal: Vector3, desde_placa: bool = t
 		var c0: Vector3 = p0 + d0 * R_POLEA + Vector3(0.0, Y - R_POLEA, 0.0)
 		_arco(pts, c0, -d0, Vector3.UP - d0, Vector3.UP)
 		_polea(c0, d0, Vector3.UP, false, {"placa": true})
-		_horca(p0, d0, c0, y_placa)
+		if hueco != Vector3.INF:
+			_horca_sima(p0, (suelo[0] as Vector3), c0)
+			pts[0] = _punto_colgante()
+		else:
+			_horca(p0, d0, c0, y_placa)
 		var argolla := MeshInstance3D.new()
 		var t := TorusMesh.new()
 		t.inner_radius = 0.035
@@ -168,6 +179,45 @@ func _horca(p0: Vector3, d0: Vector3, c0: Vector3, y_placa: float) -> void:
 	_viga(a + lado * 0.11, b, 0.16, _madera)
 	_viga(Vector3(base.x, y_brazo - 0.7, base.z), a - lado * 0.6, 0.09, _madera)          # tornapunta
 	_viga(Vector3(c0.x, y_brazo - 0.06, c0.z), Vector3(c0.x, c0.y + 0.03, c0.z), 0.05, _hierro)    # colgadero
+
+
+## 16/12 · Poste al borde de la sima, a un lado del camino del bloque (que llega empujado desde `origen`), con el brazo sobre el centro del hueco.
+func _horca_sima(hueco: Vector3, origen: Vector3, c0: Vector3) -> void:
+	var cas: float = Terreno3D.casilla
+	var empuje: Vector3 = Vector3(hueco.x - origen.x, 0.0, hueco.z - origen.z).normalized()
+	var perp: Vector3 = empuje.cross(Vector3.UP).normalized()
+	var base: Vector3 = Vector3.INF
+	for lado in [perp, -perp]:
+		var q: Vector3 = hueco - empuje * (cas * 0.56) + (lado as Vector3) * (cas * 0.44)
+		var cq: Vector2i = Terreno3D.celda_de(q)
+		if not Terreno3D.es_vacio(cq) and Terreno3D.letra_de(cq) != "#":
+			base = q
+			break
+	if base == Vector3.INF:
+		base = hueco - empuje * (cas * 0.56) + perp * (cas * 0.44)
+	base.y = origen.y
+	var y_brazo: float = c0.y + R_POLEA + 0.32
+	_viga(base, Vector3(base.x, y_brazo + 0.12, base.z), 0.22, _madera)
+	_caja(Vector3(0.46, 0.14, 0.46), base + Vector3(0.0, 0.07, 0.0), _piedra)
+	var a := Vector3(base.x, y_brazo, base.z)
+	var b := Vector3(c0.x, y_brazo, c0.z)
+	var u: Vector3 = (b - a).normalized()
+	_viga(a - u * 0.11, b + u * 0.1, 0.16, _madera)
+	_viga(Vector3(base.x, y_brazo - 0.7, base.z), a + u * 0.6, 0.09, _madera)          # tornapunta
+	_viga(Vector3(c0.x, y_brazo - 0.06, c0.z), Vector3(c0.x, c0.y + 0.03, c0.z), 0.05, _hierro)
+
+
+func _punto_colgante() -> Vector3:
+	return _colgante.global_position + Vector3(0.0, ALTO_COLGANTE, 0.0)
+
+
+func _process(_delta: float) -> void:
+	if _colgante == null or not is_instance_valid(_colgante) or _tenso.is_empty():
+		return
+	var p: Vector3 = _punto_colgante()
+	if p.distance_to(_tenso[0]) > 0.004:
+		_tenso[0] = p
+		tirar(_f)
 
 
 ## Poste de esquina por el lado de FUERA del giro, con un brazo corto hasta encima de la rueda.

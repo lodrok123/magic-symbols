@@ -47,19 +47,22 @@ func _escenario() -> void:
 	# 3 · peso: cuerda con poleas por el suelo, sin surco
 	var c3: Array = de.call("cats3")
 	_ok("3 peso: cuerda con poleas y sin surco", c3.size() == 1 and String(c3[0].contenido) == "cadena" and c3[0].get("_cuerda") != null and not con_surco.call(c3[0]))
-	# 4-8 · la pieza lógica (lo mismo que PtLogica, desplazado tres salas)
+	# 4 · el cubo al vacío: cuerda con poleas desde el bloque atado (16/12)
+	var c4: Array = de.call("cats4")
+	_ok("4 cubo: cuerda con poleas desde el bloque atado", c4.size() == 1 and String(c4[0].contenido) == "cadena" and c4[0].get("_cuerda") != null)
+	# 5-9 · la pieza lógica (lo mismo que PtLogica, desplazado cuatro salas)
 	var cerrojos := func(s: String) -> int:
 		return (de.call(s) as Array).filter(func(c: Object) -> bool: return not bool(c.get("_sin_cerrojo"))).size()
-	_ok("4 O: dos activadores y un cerrojo común", (de.call("cats4") as Array).size() == 2 and cerrojos.call("cats4") == 1)
-	_ok("5 NO: una conexión y su cerrojo", (de.call("cats5") as Array).size() == 1)
-	_ok("6 memoria: dos cerrojos con pasador", (de.call("cats6") as Array).filter(func(c: Object) -> bool: return c.get("_pasador") != null).size() == 2)
-	var c7: Array = de.call("cats7")
-	_ok("7 reloj: clepsidra del botón y columna de la pila", c7.size() == 2 and c7.any(func(c: Object) -> bool: return c.get("_clepsidra") != null) and c7.any(func(c: Object) -> bool: return c.get("_flotador") != null))
-	var c8: Array = de.call("cats8")
-	_ok("8 orden: tres cerrojos en escalera", c8.size() == 3 and c8.all(func(c: Object) -> bool: return int(c.get("turno")) >= 0))
+	_ok("5 O: dos activadores y un cerrojo común", (de.call("cats5") as Array).size() == 2 and cerrojos.call("cats5") == 1)
+	_ok("6 NO: una conexión y su cerrojo", (de.call("cats6") as Array).size() == 1)
+	_ok("7 memoria: dos cerrojos con pasador", (de.call("cats7") as Array).filter(func(c: Object) -> bool: return c.get("_pasador") != null).size() == 2)
+	var c7: Array = de.call("cats8")
+	_ok("8 reloj: clepsidra del botón y columna de la pila", c7.size() == 2 and c7.any(func(c: Object) -> bool: return c.get("_clepsidra") != null) and c7.any(func(c: Object) -> bool: return c.get("_flotador") != null))
+	var c8: Array = de.call("cats9")
+	_ok("9 orden: tres cerrojos en escalera", c8.size() == 3 and c8.all(func(c: Object) -> bool: return int(c.get("turno")) >= 0))
 	# los botones y campanas de la lógica, sin línea
 	var sin: Array = []
-	for s in ["cats5", "cats6", "cats8"]:
+	for s in ["cats6", "cats7", "cats9"]:
 		for c in de.call(s):
 			if String(c.contenido) != "agua" and (con_surco.call(c) or c.get("_cuerda") != null):
 				sin.append(String(c.fuente_id))
@@ -73,6 +76,26 @@ func _escenario() -> void:
 		br.call("encender_llama")
 		await avanzar_s(3.0)
 		_ok("2 brasero: al arder, su cerrojo se abre", fuego.size() == 1 and bool(fuego[0].cerrojo_abierto))
+	var bq: BloqueEmpujable3D = pz.nodo("cats4_bq") as BloqueEmpujable3D
+	if bq != null:
+		var pasos: int = 0
+		while not bq.colgado and pasos < 4:
+			var dir := Vector2i(0, -1)
+			for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				for k in range(1, 4):
+					if Terreno3D.es_vacio(bq.celda + d * k):
+						dir = d
+						break
+			bq.empujar(dir)
+			for i in range(120):
+				bq.sostener(dir)
+				await avanzar(1)
+				if not bq.moviendo:
+					break
+			pasos += 1
+		await avanzar_s(4.0)
+		_ok("4 cubo: empujado al vacío, cuelga", bq.colgado, "pasos %d, celda %s" % [pasos, str(bq.celda)])
+		_ok("4 cubo: su peso abre el cerrojo", c4.size() == 1 and bool(c4[0].cerrojo_abierto))
 	var placa: Pulsador3D = pz.nodo("cats3_placa") as Pulsador3D
 	if placa != null:
 		placa.set("activo", true)

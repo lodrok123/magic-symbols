@@ -644,7 +644,7 @@ const ESPEJO_DEFECTOS: Dictionary = {
 const ESPEJO_REGLAS: Dictionary = {"cuando": "expr", "si": "expr", "hace": "expr", "y": "expr"}
 ## Letras del plano que se pueden reflejar tal cual (no tienen lado): pared, suelo, agua, cauce, vacío, brasero, goblins, seto, vado/roca, suelos del bosque.
 ## Las demás (p. ej. los trozos de canal `-` y `L` del juego, que sí tienen forma) cuentan como «no se sabe».
-const ESPEJO_LETRAS: String = "#.~c TWAzRgvb,"
+const ESPEJO_LETRAS: String = "#.~c TWAzRgvb,_"
 
 
 ## 3/12: los lados n|e|s|o de `l`, reflejados este-oeste (e ↔ o).
@@ -919,7 +919,7 @@ const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesi
 	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "llegada", "salida_en", "da", "papel"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
-const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV"
+const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV_"      # 16/12: `_` = sima (vacío)
 const ESTILOS: Array[String] = ["cueva", "bosque", "pantano", "ruinas"]
 
 
