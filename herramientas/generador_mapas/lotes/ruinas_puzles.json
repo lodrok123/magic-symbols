@@ -1,6 +1,6 @@
 {
   "lote": "ruinas_puzles",
-  "descripcion": "16/12: mazmorra de ruinas con los puzles de hoy (Pablo: «todo lo de hoy», «mazmorra, sala por puzle»): agua con surco y T, brasero sin línea con pila, placa de peso con cuerda por el suelo, y los cinco de la pieza lógica.",
+  "descripcion": "16/12: mazmorra de ruinas con los puzles de hoy (Pablo: «todo lo de hoy», «mazmorra, sala por puzle»): agua con surco y T, brasero sin línea con pila, placa de peso con cuerda por el suelo, y los cinco de la pieza lógica. Con cámara A (Pablo: «recuerda usarlo con cámara A»).",
   "comun": {},
   "niveles": [
     {
@@ -27,7 +27,8 @@
         "ruinas_interior": true,
         "techo_ruinas": true,
         "titulo_nivel": "Ruinas: los puzles de hoy",
-        "vestido": 1.0
+        "vestido": 1.0,
+        "camara_a": true
       },
       "receta_de": "ruinas_puzles",
       "post_mapa": [
