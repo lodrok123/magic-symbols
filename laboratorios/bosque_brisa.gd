@@ -6,6 +6,9 @@ render_mode unshaded, cull_disabled, depth_draw_never;
 global uniform vec4 vi_viento;
 uniform bool polen;
 uniform float muestra = -1.0;
+uniform float bioma_cantidad = 1.0;
+uniform float bioma_caida = 0.0;
+uniform vec3 bioma_polvo = vec3(1.0,0.91,0.68);
 varying vec3 tono;
 varying float opacidad;
 
@@ -23,11 +26,12 @@ void vertex(){
 	vec2 avance = dir*(ciclo*(polen?3.6:4.7)+0.29*racha+0.13*sin(f));
 	avance += lat*(sin(f*0.65)*0.32+0.16*cos(f*1.72));
 	float altura = polen ? 0.5+1.9*sem.z+0.18*sin(f*0.56) : (3.3+1.1*sem.w)*(1.0-ciclo)+0.12*sin(f*1.4);
+	if(polen) altura += (0.5-ciclo)*bioma_caida*2.7;
 	vec3 centro = MODEL_MATRIX[3].xyz+vec3(avance.x,altura,avance.y);
 	vec3 vert = (VIEW_MATRIX*vec4(centro,1.0)).xyz;
 	if(polen){
 		vert.xy += VERTEX.xy*(0.085+sem.w*0.072);
-		tono = vec3(1.65,1.37,0.73);
+		tono = bioma_polvo*vec3(1.65,1.50549,1.07353);
 		opacidad = peso*(0.44+0.24*sin(f*0.62)+0.12*racha);
 	}else{
 		float ang = f*0.57+0.36*sin(f);
@@ -36,6 +40,7 @@ void vertex(){
 		tono = mix(vec3(0.43,0.59,0.079),vec3(0.95,0.43,0.056),sem.y)*(0.86+0.17*cos(f));
 		opacidad = peso;
 	}
+	opacidad *= 1.0-step(bioma_cantidad,sem.w);
 	POSITION = PROJECTION_MATRIX*vec4(vert,1.0);
 }
 void fragment(){

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://presentacion/biomas/perfil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Montaña"
+zona_luz = "agua"
+hierba = Vector3(0.69,0.84,1.14)
+tierra = Vector3(0.86,0.91,1.08)
+arena = Vector3(0.92,1,1.1)
+humedad = 0.08
+musgo = 0.28
+vegetacion = 0.46
+agua = Color(0.05,0.42,0.59,1)
+densidad = 0.62
+opacidad = 0.26
+corriente = 1
+bruma = Color(0.75,0.87,0.98,1)
+niebla = 1.38
+haces = 0.64
+viento = 1.78
+hojas = 0.47
+particulas = 0.32
+color_particula = Color(0.88,0.94,1,1)
+caida = 0.22

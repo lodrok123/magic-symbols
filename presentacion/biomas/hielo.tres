@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://presentacion/biomas/perfil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Hielo"
+zona_luz = "hielo"
+hierba = Vector3(0.72,0.94,1.47)
+tierra = Vector3(0.85,1.02,1.42)
+arena = Vector3(1.05,1.17,1.48)
+humedad = 0.32
+musgo = 0.08
+vegetacion = 0.19
+agua = Color(0.22,0.58,0.84,1)
+densidad = 0.84
+opacidad = 0.46
+corriente = 0.31
+bruma = Color(0.78,0.92,1,1)
+niebla = 1.77
+haces = 0.62
+viento = 1.22
+hojas = 0
+particulas = 0.97
+color_particula = Color(0.84,0.96,1,1)
+caida = 1

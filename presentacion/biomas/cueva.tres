@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://presentacion/biomas/perfil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Cueva"
+zona_luz = "cueva"
+hierba = Vector3(0.35,0.61,0.77)
+tierra = Vector3(0.55,0.63,0.77)
+arena = Vector3(0.55,0.67,0.81)
+humedad = 0.65
+musgo = 0.45
+vegetacion = 0.12
+agua = Color(0.08,0.32,0.49,1)
+densidad = 0.85
+opacidad = 0.34
+corriente = 0.2
+bruma = Color(0.38,0.54,0.76,1)
+niebla = 1.3
+haces = 0
+viento = 0.03
+hojas = 0
+particulas = 0.32
+color_particula = Color(0.52,0.8,1,1)
+caida = 0.18

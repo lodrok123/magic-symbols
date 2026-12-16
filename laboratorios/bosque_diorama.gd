@@ -12,6 +12,9 @@ uniform vec2 centro_bosque;
 uniform vec2 escala_vista;
 uniform float ancho_mundo;
 uniform float atmosfera;
+uniform vec3 bioma_bruma = vec3(0.70,0.85,0.86);
+uniform float bioma_niebla = 1.0;
+uniform float bioma_haces = 1.0;
 uniform float fase_fija = -1.0;
 void fragment(){
 	vec3 c = textureLod(escena,SCREEN_UV,0.0).rgb;
@@ -36,13 +39,13 @@ void fragment(){
 		float velo = texture(ramas,p/29.0+vec2(-0.006,0.002)*t).r;
 		float niebla = (0.25+entorno.b*0.52+entorno.a*0.28)*smoothstep(0.23,0.81,velo);
 		niebla *= 0.26+0.74*(1.0-smoothstep(0.02,0.64,SCREEN_UV.y));
-		c = mix(c,vec3(0.70,0.85,0.86),niebla*0.32);
+		c = mix(c,bioma_bruma,niebla*0.32*bioma_niebla);
 		float eje = p.x+0.41*p.y+sin(t*0.31+p.x*0.8)*0.065;
 		float franja = texture(ramas,vec2(eje*0.035,p.y*0.002)).r;
 		float detalle = texture(ramas,vec2(eje*0.13,p.y*0.008)).r;
 		float haz = smoothstep(0.54,0.79,franja*0.70+detalle*0.30);
 		float paso = 1.0-smoothstep(0.04,0.77,SCREEN_UV.y);
-		c += (1.0-c)*vec3(1.0,0.91,0.56)*haz*paso*0.34;
+		c += (1.0-c)*vec3(1.0,0.91,0.56)*haz*paso*0.34*bioma_haces;
 	}
 	COLOR = vec4(clamp(c,0.0,1.0),1.0);
 }

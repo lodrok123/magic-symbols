@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://presentacion/biomas/perfil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Bosque"
+zona_luz = "bosque"
+hierba = Vector3(1,1,1)
+tierra = Vector3(1,1,1)
+arena = Vector3(1,1,1)
+humedad = 0
+musgo = 1
+vegetacion = 1
+agua = Color(0.06,0.33,0.38,1)
+densidad = 1
+opacidad = 0.45
+corriente = 1
+bruma = Color(0.7,0.85,0.86,1)
+niebla = 1
+haces = 1
+viento = 1
+hojas = 1
+particulas = 1
+color_particula = Color(1,0.91,0.68,1)
+caida = 0

@@ -81,6 +81,10 @@ func actualizar(v: int) -> void:
 
 const PARAM := """
 uniform sampler2D rastros_lab : filter_nearest, repeat_disable;
+uniform float bioma_musgo = 1.0;
+uniform float bioma_humedad = 0.0;
+uniform vec3 bioma_hierba = vec3(1.0);
+uniform float bioma_densidad = 1.0;
 uniform int etapa_lab = 0;
 uniform int cantidad_lab = 0;
 uniform int primero_lab = 0;
@@ -137,7 +141,8 @@ const SUELO := """
 		float grano12=texture(ramas_lab,pm_real*0.23).r;
 		float abrigo12=max(base_lab.g, max(lab.b*0.78,copa_lab*0.72));
 		float musgo12=smoothstep(0.48,0.76,grano12+abrigo12*0.36)*abrigo12;
-		col=mix(col,vec3(0.105,0.205,0.038)*(0.65+grano12),musgo12*0.68*(1.0-w.b));
+		col=mix(col,vec3(0.105,0.205,0.038)*(0.65+grano12),min(1.0,musgo12*0.68*bioma_musgo)*(1.0-w.b));
+		col *= 1.0-bioma_humedad*(0.14+grano12*0.28);
 		float desgaste12=smoothstep(0.24,0.92,lab.g)*(1.0-w.a);
 		col*=mix(vec3(1.),vec3(1.13,1.08,0.96),desgaste12*grano12);
 		col*=1.0-0.21*desgaste12*smoothstep(0.55,0.82,grano12);
@@ -163,6 +168,9 @@ const SUELO := """
 """
 const HIERBA := """
 	ContactoLab pie15 = contacto_lab(origen.xz);
+	tinte *= bioma_hierba;
+	float semilla16 = fract(sin(dot(origen.xz,vec2(17.37,31.43)))*21737.0);
+	VERTEX *= 1.0-step(bioma_densidad,semilla16);
 	VERTEX.y *= 1.0-0.76*pie15.pisada;
 	VERTEX *= (1.0-0.89*pie15.carbon)*(1.0+0.56*pie15.brote);
 	VERTEX.xz += pie15.soplo*0.25*max(VERTEX.y,0.);

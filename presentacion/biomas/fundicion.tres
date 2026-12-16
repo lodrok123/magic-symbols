@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://presentacion/biomas/perfil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Fundición"
+zona_luz = "cueva_lava"
+hierba = Vector3(0.74,0.41,0.19)
+tierra = Vector3(0.62,0.37,0.31)
+arena = Vector3(0.59,0.41,0.35)
+humedad = 0
+musgo = 0
+vegetacion = 0.06
+agua = Color(0.23,0.14,0.12,1)
+densidad = 2.4
+opacidad = 0.74
+corriente = 0.15
+bruma = Color(0.78,0.42,0.24,1)
+niebla = 1.65
+haces = 0.16
+viento = 0.28
+hojas = 0
+particulas = 0.78
+color_particula = Color(1,0.36,0.065,1)
+caida = -0.83

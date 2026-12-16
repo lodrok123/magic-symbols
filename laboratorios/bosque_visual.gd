@@ -73,8 +73,15 @@ const HIERBA := """
 var materiales: Array[ShaderMaterial] = []
 var capas := Vector3.ONE
 var despues := true
-var version := 15
-var anterior := 14
+const Biomas = preload("res://presentacion/biomas/configuracion.gd")
+@export var perfil_inicial: Biomas.Perfil
+var version := 16
+var biomas := Biomas.new()
+var selector := OptionButton.new()
+var perfiles: Array = Biomas.PERFILES.values()
+var bioma: Biomas.Perfil
+var objetivos := {}
+var anterior := 15
 var rastros := preload("res://laboratorios/bosque_rastros.gd").new()
 var pincel := Label.new()
 var diorama := preload("res://laboratorios/bosque_diorama.gd").new()
@@ -136,8 +143,9 @@ func _montar() -> void:
 	for mat in [bosque._hierba._mat_matojo, bosque._hierba._mat_tarjeta]:
 		if mat != null:
 			_adaptar(mat, "void vertex()", "vec2 uv_e = origen.xz / (celda * lado);", mapa)
+	_preparar_perfiles()
 	_interfaz()
-	_ir(0)
+	_ir(2)
 	listo = true
 	_actualizar()
 	if "--verificar" in OS.get_cmdline_user_args():
@@ -168,9 +176,11 @@ func _adaptar_agua(mat: ShaderMaterial, mapa: Texture2D) -> void:
 		uniform float ancho_lab;
 		uniform vec3 efectos_lab = vec3(1.0);
 		uniform float contacto_v6 = 0.0;
+		uniform float bioma_flujo = 1.0;
 		""" + viva.PARAM + luz.codigo() + rastros.PARAM + """
 		void fragment() {
 	""")
+	codigo = codigo.replace("float vel = length(corr);","float vel = length(corr)*bioma_flujo;")
 	codigo = codigo.replace(marca, marca + """
 			vec4 costa_v5 = texture(costa_lab,pm.xz/ancho_lab);
 			float agua_v5 = (1.0-hielo)*(1.0-cauce_f)*smoothstep(0.01,0.12,pf);
@@ -330,6 +340,28 @@ func _extender(img: Image, zona: Rect2, radio: float, canal: int) -> void:
 			c[canal] = maxf(c[canal],1.0-smoothstep(0.0,ancho,d))
 			img.set_pixel(x,y,c)
 
+func _preparar_perfiles() -> void:
+	bioma = perfil_inicial if perfil_inicial != null else Biomas.resolver(bosque.estilo,bosque.zona_luz)
+	if not perfiles.has(bioma):
+		perfiles.append(bioma)
+	objetivos = {
+		"sol":bosque._sol, "entorno":bosque._env, "suelo":bosque._mat_suelo,
+		"agua":superficies, "vegetacion":materiales.slice(1), "hierba":bosque._hierba,
+		"grupos":vegetacion.get_children(), "atmosfera":diorama.acabado,
+		"hojas":brisa.hojas.material_override, "particulas":brisa.motas.material_override
+	}
+
+func _seleccionar(indice: int) -> void:
+	bioma = perfiles[indice]
+	selector.select(indice)
+	version = 16
+	anterior = 15
+	despues = true
+	_actualizar()
+
+func _exit_tree() -> void:
+	biomas.restaurar()
+
 func _interfaz() -> void:
 	add_child(panel)
 	panel.position = Vector2(16,16)
@@ -341,6 +373,17 @@ func _interfaz() -> void:
 	var caja := VBoxContainer.new()
 	panel.add_child(caja)
 	caja.add_child(titulo)
+	var eleccion := HBoxContainer.new()
+	caja.add_child(eleccion)
+	var etiqueta := Label.new()
+	etiqueta.text = "V16    B · Bioma"
+	eleccion.add_child(etiqueta)
+	eleccion.add_child(selector)
+	selector.focus_mode = Control.FOCUS_NONE
+	selector.item_selected.connect(_seleccionar)
+	for p in perfiles:
+		selector.add_item(p.nombre)
+	selector.select(perfiles.find(bioma))
 	titulo.modulate = Color("b8f5cf")
 	var fila := HBoxContainer.new()
 	caja.add_child(fila)
@@ -370,7 +413,7 @@ func _accion(i: int) -> void:
 	elif i == 4:
 		_ir((vista+1)%VISTAS.size())
 	elif i == 5:
-		version = 15 if version == 1 else version - 1
+		version = 16 if version == 1 else version - 1
 		anterior = maxi(0,version-1)
 		despues = true
 	elif i >= 21:
@@ -404,6 +447,7 @@ func _accion(i: int) -> void:
 	_actualizar()
 
 func _actualizar() -> void:
+	biomas.restaurar()
 	var activas := capas if despues else Vector3.ZERO
 	var etapa := version if despues else 0
 	diorama.aplicar(lente if etapa >= 10 else Vector3.ZERO,etapa >= 13)
@@ -435,7 +479,11 @@ func _actualizar() -> void:
 	cantos.visible = version >= 2 and activas.z > 0.0
 	if talud != null:
 		bosque._orilla_natural.set_surface_override_material(1,talud if version >= 3 and activas.z > 0 else null)
-	var nombre: String = ["Original","V1   Base","V2   Pulido","V3   Transiciones","V4   Sotobosque","V5   Agua","V6   Orilla","V7   Río vivo","V8   Luz del bosque","V9   Brisa","V10   Diorama","V11   Copas","V12   Musgo y desgaste","V13   Atmósfera","V14   Huellas","V15   Elementos"][version]
+	if etapa == 16:
+		biomas.aplicar(bioma,objetivos)
+		for mat in superficies:
+			mat.set_shader_parameter("capas_v7",Vector3(detalle.x,detalle.y*bioma.corriente,detalle.z*bioma.corriente))
+	var nombre: String = ["Original","V1   Base","V2   Pulido","V3   Transiciones","V4   Sotobosque","V5   Agua","V6   Orilla","V7   Río vivo","V8   Luz del bosque","V9   Brisa","V10   Diorama","V11   Copas","V12   Musgo y desgaste","V13   Atmósfera","V14   Huellas","V15   Elementos","V16   "+bioma.nombre][version]
 	titulo.text = "BOSQUE 01     /     %s     ·     %s" % [NOMBRES[vista],nombre if despues else "A   Original"]
 	for i in 5:
 		botones[21+i].modulate = Color("a1ffba") if etapa==11+i else Color("939e9b")
@@ -470,7 +518,7 @@ func _process(delta: float) -> void:
 		return
 	if not verificando and version >= 14 and despues:
 		rastros.tiempo += delta
-		if not rastros.editado and rastros.tiempo > 31.0:
+		if version < 16 and not rastros.editado and rastros.tiempo > 31.0:
 			_demostracion()
 		rastros.actualizar(version)
 	if not verificando and version >= 7 and despues and detalle.z > 0.0:
@@ -486,12 +534,14 @@ func _process(delta: float) -> void:
 func _rotulo() -> void:
 	pincel.visible = despues and version>=14
 	pincel.text = "Arrastra para caminar   ·   Q  Muestra   ·   X  Limpiar"
-	if version == 15:
+	if version >= 15:
 		pincel.text += "\nE  Cambiar elemento   ·   Clic derecho   " + rastros.TIPOS[rastros.tipo]
 
 func _demostracion() -> void:
 	rastros.tiempo = 20.0
 	rastros.muestra(foco*bosque.S,vista)
+	if version==16:
+		rastros.limpiar()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if not listo or not despues or version<14:
@@ -500,7 +550,7 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_LEFT:
 			rastros.ultimo = Vector2.INF
-		elif e.button_index == MOUSE_BUTTON_RIGHT and version == 15:
+		elif e.button_index == MOUSE_BUTTON_RIGHT and version >= 15:
 			elemento = true
 		else:
 			return
@@ -545,7 +595,10 @@ func _input(e: InputEvent) -> void:
 				for fila in filas_previas:
 					fila.visible = not fila.visible
 				panel.reset_size()
-			KEY_Q: _demostracion()
+			KEY_B: _seleccionar((selector.selected+1)%perfiles.size())
+			KEY_Q:
+				rastros.tiempo = 20.0
+				rastros.muestra(foco*bosque.S,vista)
 			KEY_E:
 				rastros.tipo = rastros.tipo%7+1
 				_rotulo()
@@ -568,25 +621,33 @@ func _input(e: InputEvent) -> void:
 
 func _verificar() -> void:
 	panel.hide()
-	for i in range(VISTAS.size()):
+	biomas.restaurar()
+	var musgo_inicial: Variant = bosque._mat_suelo.get_shader_parameter("bioma_musgo")
+	var densidad_inicial: Variant = superficies[0].get_shader_parameter("filtro_dens")
+	var perfiles_ok := true
+	for i in [1,2]:
 		_ir(i)
-		for j in range(10,16):
+		for j in range(perfiles.size()):
 			instante = 2.75
 			reloj = 2.75
 			despues = j != 0
-			version = j
-			_actualizar()
+			rastros.limpiar()
+			_seleccionar(j)
+			perfiles_ok = perfiles_ok and is_equal_approx(float(superficies[0].get_shader_parameter("filtro_dens")),bioma.densidad)
 			await get_tree().process_frame
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
-				get_viewport().get_texture().get_image().save_png("user://etapa_%d_v%d.png" % [i,j])
+				get_viewport().get_texture().get_image().save_png("user://bioma_%d_%d.png" % [i,j])
 	# Verificar los controles y la caducidad fuera de las capturas.
 	_accion(25)
 	var pulsacion := InputEventKey.new()
 	pulsacion.pressed = true
 	pulsacion.keycode = KEY_A
 	_input(pulsacion)
-	var valido := version==14
+	var valido := version==14 and perfiles_ok
+	valido = valido and is_same(musgo_inicial,bosque._mat_suelo.get_shader_parameter("bioma_musgo"))
+	valido = valido and is_same(densidad_inicial,superficies[0].get_shader_parameter("filtro_dens"))
+	print("V16 perfiles ",perfiles.size()," restauración ",valido)
 	_input(pulsacion)
 	valido = valido and version==15
 	var clic := InputEventMouseButton.new()

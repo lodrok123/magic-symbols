@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://presentacion/biomas/perfil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Ruinas"
+zona_luz = "ruinas"
+hierba = Vector3(0.78,0.78,0.62)
+tierra = Vector3(0.82,0.81,0.76)
+arena = Vector3(0.91,0.89,0.83)
+humedad = 0.21
+musgo = 1.48
+vegetacion = 0.51
+agua = Color(0.11,0.38,0.35,1)
+densidad = 1.35
+opacidad = 0.56
+corriente = 0.27
+bruma = Color(0.83,0.77,0.61,1)
+niebla = 0.8
+haces = 1.42
+viento = 0.48
+hojas = 0.23
+particulas = 0.54
+color_particula = Color(1,0.81,0.52,1)
+caida = 0.2

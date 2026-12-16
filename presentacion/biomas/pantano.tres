@@ -1,0 +1,26 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://presentacion/biomas/perfil.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+nombre = "Pantano"
+zona_luz = "pantano"
+hierba = Vector3(0.74,0.72,0.44)
+tierra = Vector3(0.6,0.55,0.44)
+arena = Vector3(0.62,0.58,0.41)
+humedad = 0.78
+musgo = 1.55
+vegetacion = 0.94
+agua = Color(0.22,0.32,0.13,1)
+densidad = 2.65
+opacidad = 0.83
+corriente = 0
+bruma = Color(0.61,0.76,0.56,1)
+niebla = 2.45
+haces = 0.38
+viento = 0.26
+hojas = 0.4
+particulas = 0.55
+color_particula = Color(0.78,1,0.31,1)
+caida = 0
