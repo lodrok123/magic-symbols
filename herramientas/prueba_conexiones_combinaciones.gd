@@ -322,64 +322,63 @@ func _cuerda(c: Object, n: String, tensa: bool) -> void:
 	if String(c.contenido) != "cadena" or bool(c.get("sin_linea")) or not bool(c.get("_meshy")) or not AcueductoMeshy.hay("polea"):
 		return
 	var cu: Object = c.get("_cuerda")
-	_ok("%s: la cadena es una cuerda con poleas" % n, cu != null)
+	_ok("%s: la cadena de peso es una cuerda con poleas" % n, cu != null)
 	if cu == null:
 		return
 	var estado: String = "tensa" if tensa else "floja"
+	# 16/12 (Pablo: «crea una estructura para las cuerdas»): por el AIRE, en postes con poleas (objetos/estructura_cuerda_3d.gd)
+	var ruedas: Array = cu.get("ruedas")
 	if not tensa:
-		# una rueda por giro de 90° en el suelo y la polea entera al pie del muro
 		var pts: Array = c.puntos
 		var giros: int = 0
-		# (7/12: la de una T empieza en la T, atada a la otra: sus giros, de ahí en adelante)
+		var ultimo: Vector3 = Vector3.INF
 		var desde_k: int = int(c.get("_t_k")) + 1 if c.get("_t_base") != null else 1
 		for k in range(desde_k, pts.size() - 1):
-			var din: Vector3 = ((pts[k] as Vector3) - (pts[k - 1] as Vector3)).normalized()
-			var dout: Vector3 = ((pts[k + 1] as Vector3) - (pts[k] as Vector3)).normalized()
-			if absf(din.y) < 0.1 and absf(dout.y) < 0.1 and absf(din.dot(dout)) < 0.2:
+			var din: Vector3 = ((pts[k] as Vector3) - (pts[k - 1] as Vector3))
+			var dout: Vector3 = ((pts[k + 1] as Vector3) - (pts[k] as Vector3))
+			din.y = 0.0
+			dout.y = 0.0
+			if din.length() > 0.05 and dout.length() > 0.05 and absf(din.normalized().dot(dout.normalized())) < 0.2:
 				giros += 1
-		var ruedas: Array = cu.get("ruedas")
+				ultimo = pts[k]
+		# el último giro, si queda a menos de una casilla del cerrojo, no lleva poste (el último vano va en diagonal)
+		var fin: Vector3 = pts[pts.size() - 1]
+		if giros > 0 and Vector2(ultimo.x - fin.x, ultimo.z - fin.z).length() < float(cu.get("SIN_GIRO_MURO")):
+			giros -= 1
 		var al_pie: int = ruedas.filter(func(x: Dictionary) -> bool: return bool(x["pie"])).size()
-		_ok("%s: una rueda en cada giro (%d) y la polea al pie" % [n, giros], ruedas.size() - al_pie == giros and al_pie == 1, "%d ruedas, %d al pie" % [ruedas.size(), al_pie])
+		var en_placa: int = ruedas.filter(func(x: Dictionary) -> bool: return bool(x.get("placa", false))).size()
+		var rama: bool = c.get("_t_base") != null
+		_ok("%s: una rueda en cada giro (%d), la polea de la placa y la del muro" % [n, giros],
+				ruedas.size() - al_pie - en_placa == giros and al_pie == 1 and en_placa == (0 if rama else 1), "%d ruedas, %d al muro, %d en la placa" % [ruedas.size(), al_pie, en_placa])
 		var eje_f: PackedVector3Array = cu.call("eje_actual")
 		var eje_t: PackedVector3Array = cu.call("eje_tenso")
 		var aparte: float = 0.0
-		for i in range(eje_f.size()):
+		for i in range(mini(eje_f.size(), eje_t.size())):
 			aparte = maxf(aparte, eje_f[i].distance_to(eje_t[i]))
-		_ok("%s: en reposo la cuerda está floja (se aparta del camino tenso)" % n, aparte > 0.02, "%.3f u" % aparte)
+		_ok("%s: en reposo la cuerda está floja (hace barriga)" % n, aparte > 0.02, "%.3f u" % aparte)
 	else:
 		var eje_f2: PackedVector3Array = cu.call("eje_actual")
 		var eje_t2: PackedVector3Array = cu.call("eje_tenso")
 		var aparte2: float = 0.0
-		for i in range(eje_f2.size()):
-			# en planta (la altura sigue el fondo de verdad del canal, que en ruinas no es plano)
-			aparte2 = maxf(aparte2, Vector2(eje_f2[i].x - eje_t2[i].x, eje_f2[i].z - eje_t2[i].z).length())
-		_ok("%s: activada, la cuerda está tensa (recta entre poleas, en planta)" % n, aparte2 < 0.002, "%.4f u" % aparte2)
+		for i in range(mini(eje_f2.size(), eje_t2.size())):
+			aparte2 = maxf(aparte2, eje_f2[i].distance_to(eje_t2[i]))
+		_ok("%s: activada, la cuerda está tensa" % n, aparte2 < 0.01, "%.4f u" % aparte2)
 		var giradas: int = 0
-		for rd in (cu.get("ruedas") as Array):
-			if absf((rd["nodo"] as Node3D).rotation.x - float(rd["giro0"])) > 0.5:
+		for rd in ruedas:
+			if absf((rd["nodo"] as Node3D).rotation.z - float(rd["giro0"])) > 0.5:
 				giradas += 1
-		_ok("%s: las ruedas han girado lo que corre la cuerda" % n, giradas == (cu.get("ruedas") as Array).size(), "%d de %d" % [giradas, (cu.get("ruedas") as Array).size()])
-	# 16/12 · sin surco: la cuerda apoya en el SUELO (ni flota ni se hunde), salvo la subida por el marco y lo que abraza las ruedas
+		_ok("%s: las ruedas han girado lo que corre la cuerda" % n, giradas == ruedas.size(), "%d de %d" % [giradas, ruedas.size()])
+	# por el aire: los tramos horizontales, por encima de la cabeza (2 u sobre el suelo de debajo), y nada se mete en el suelo
 	var eje: PackedVector3Array = cu.call("eje_actual")
-	var mu: Array = cu.get("muestras")
-	var malos: Array = []
-	var radio: float = CuerdaPolea3D.RADIO
-	for i in range(mini(eje.size(), mu.size())):
-		if bool((mu[i] as Dictionary).get("aire", false)):
-			continue
-		var p: Vector3 = eje[i]
-		# el suelo de alrededor (±0,12 u): junto a un escalón la cuerda baja por el borde, entre las dos alturas
-		var y_min: float = INF
-		var y_max: float = -INF
-		for o in [Vector3.ZERO, Vector3(0.12, 0, 0), Vector3(-0.12, 0, 0), Vector3(0, 0, 0.12), Vector3(0, 0, -0.12)]:
-			var yf: float = Terreno3D.y_pies(Terreno3D.celda_de(p + o))
-			y_min = minf(y_min, yf)
-			y_max = maxf(y_max, yf)
-		var bajo: float = p.y - radio - y_min           # no se mete en el suelo
-		var alto: float = p.y - radio - y_max           # ni flota
-		if bajo < -0.01 or alto > 0.04:
-			malos.append("%.3f/%.3f u en %s" % [bajo, alto, str(p)])
-	_ok("%s: la cuerda %s apoya en el suelo" % [n, estado], malos.is_empty(), "%d puntos; %s" % [malos.size(), "; ".join(PackedStringArray(malos.slice(0, 3)))])
+	var y_c: float = float(cu.get("y_cuerda"))
+	var bajos: Array = []
+	for p in eje:
+		var yf: float = Terreno3D.y_pies(Terreno3D.celda_de(p))
+		if p.y < yf - 0.01:
+			bajos.append("bajo el suelo en %s" % str(p))
+		elif absf(p.y - y_c) < 0.4 and p.y - yf < 2.0:
+			bajos.append("a %.2f u del suelo en %s" % [p.y - yf, str(p)])
+	_ok("%s: la cuerda %s va por el aire, por encima de la cabeza" % [n, estado], bajos.is_empty(), "%d; %s" % [bajos.size(), "; ".join(PackedStringArray(bajos.slice(0, 3)))])
 
 
 func _buscar(x: Node, f: Callable) -> Node:

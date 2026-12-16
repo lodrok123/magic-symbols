@@ -44,6 +44,7 @@ const COLOR: Dictionary = {
 }
 const TIPOS_OBJETIVO: Array = ["puerta", "compuerta"]
 const CUERDA_POLEA = preload("res://objetos/cuerda_polea_3d.gd")     ## 7/12: la cuerda con poleas de las conexiones de cadena
+const ESTRUCTURA_CUERDA = preload("res://objetos/estructura_cuerda_3d.gd")     ## 16/12: la de PESO va por el aire, en postes con poleas
 const ACCIONES_ABREN: Array = ["abrir", "alternar"]
 
 var conexiones: Array = []                 ## las Conexion montadas (para las pruebas)
@@ -1102,6 +1103,9 @@ class Conexion extends Node3D:
 				ar.mesh = to
 				ar.material_override = ConexionesPuzle3D._material(Color(0.2, 0.2, 0.22))
 				add_child(ar)
+				var y_t: Variant = _cuerda.get("y_cuerda")    # 16/12: la cuerda de peso va por el aire
+				if y_t != null:
+					jp.y = float(y_t)
 				ar.global_transform = Transform3D(Basis(tl, dd, tl.cross(dd)), jp + Vector3(0.0, 0.035, 0.0))
 			return null
 		var j: Vector3 = b.get("_t_punto")
@@ -1331,15 +1335,22 @@ class Conexion extends Node3D:
 		return contenido == "cadena" and not sin_linea and _meshy and AcueductoMeshy.hay("polea") and AcueductoMeshy.hay("cerrojo")
 
 	## La cuerda: por el camino de la conexión, con la subida hasta `atada` (debajo del cerrojo, donde tira del pestillo).
+	## 16/12 (Pablo: «crea una estructura para las cuerdas, eso no es un sistema con pesos y poleas»): la cuerda de PESO (la única que queda,
+	## regla del 16/12) va por el AIRE: poste con polea sobre la placa, postes con rueda en los giros y polea en el muro sobre el cerrojo
+	## (`estructura_cuerda_3d.gd`). Tira de lo alto del cerrojo. La de por el suelo (`cuerda_polea_3d.gd`) queda para las pruebas viejas.
 	func _montar_cuerda(atada: Vector3) -> void:
 		var pts: Array = puntos.duplicate()
 		pts[pts.size() - 1] = atada
-		if _t_base != null and _t_k > 0:
+		var rama: bool = _t_base != null and _t_k > 0
+		if rama:
 			pts = pts.slice(_t_k)              # 7/12: con T, esta cuerda va atada a la de la primera en la T (una argolla)
-		_cuerda = CUERDA_POLEA.new()
-		_cuerda.name = "CuerdaPolea"
+		var suelo: Array = pts.slice(0, pts.size() - 1)
+		while suelo.size() >= 2 and absf(((suelo[suelo.size() - 1] as Vector3) - (suelo[suelo.size() - 2] as Vector3)).normalized().y) > 0.9:
+			suelo.pop_back()                   # sin la subida vertical por el marco
+		_cuerda = ESTRUCTURA_CUERDA.new()
+		_cuerda.name = "EstructuraCuerda"
 		add_child(_cuerda)
-		_cuerda.call("montar", pts, _normal, find_child("SurcoMeshy", false, false))
+		_cuerda.call("montar", suelo, _pos_cerrojo + Vector3(0.0, 0.3, 0.0), _normal, not rama)
 
 	func _colocar_eslabones(desliz: float) -> void:
 		for k in range(_eslabones.size()):
