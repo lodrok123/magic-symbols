@@ -73,7 +73,10 @@ const HIERBA := """
 var materiales: Array[ShaderMaterial] = []
 var capas := Vector3.ONE
 var despues := true
-var version := 10
+var version := 15
+var anterior := 14
+var rastros := preload("res://laboratorios/bosque_rastros.gd").new()
+var pincel := Label.new()
 var diorama := preload("res://laboratorios/bosque_diorama.gd").new()
 var lente := Vector3.ONE
 var filas_previas: Array[HBoxContainer] = []
@@ -116,6 +119,10 @@ func _montar() -> void:
 	bosque.add_child(brisa)
 	brisa.preparar(bosque)
 	luz.preparar(bosque,mapa,verificando)
+	diorama.acabado.set_shader_parameter("ramas",luz.ruido)
+	diorama.acabado.set_shader_parameter("copas",mapa)
+	diorama.acabado.set_shader_parameter("ancho_mundo",luz.ancho)
+	diorama.acabado.set_shader_parameter("fase_fija",2.75 if verificando else -1.0)
 	viva.preparar(bosque,cantos)
 	_preparar_agua(mapa)
 	bosque.add_child(vegetacion)
@@ -161,7 +168,7 @@ func _adaptar_agua(mat: ShaderMaterial, mapa: Texture2D) -> void:
 		uniform float ancho_lab;
 		uniform vec3 efectos_lab = vec3(1.0);
 		uniform float contacto_v6 = 0.0;
-		""" + viva.PARAM + luz.codigo() + """
+		""" + viva.PARAM + luz.codigo() + rastros.PARAM + """
 		void fragment() {
 	""")
 	codigo = codigo.replace(marca, marca + """
@@ -192,7 +199,7 @@ func _adaptar_agua(mat: ShaderMaterial, mapa: Texture2D) -> void:
 			EMISSION *= 1.0-0.26*luz_v5*sombra_v5;
 			EMISSION -= c_fx*(1.0-a_x)*luz_v5*(0.35+0.34*sombra_v5);
 			v_spec *= 1.0-luz_v5*(0.46+0.40*sombra_v5);
-			""" + viva.EFECTOS + """
+			""" + viva.EFECTOS + rastros.AGUA + """
 			EMISSION *= mix(vec3(1.0),iluminacion_v8(pm.xz),0.66*agua_v5);
 
 	""")
@@ -206,6 +213,7 @@ func _adaptar_agua(mat: ShaderMaterial, mapa: Texture2D) -> void:
 	mat.set_shader_parameter("roca_v7",viva.piedras)
 	mat.set_shader_parameter("region_v7",viva.zona)
 	luz.enlazar(mat)
+	rastros.enlazar(mat)
 	superficies.append(mat)
 
 func _preparar_talud() -> void:
@@ -233,19 +241,23 @@ func _adaptar(mat: ShaderMaterial, cabecera: String, marca: String, mapa: Textur
 		return
 	var fin := codigo.find(";", pos) + 1
 	var nuevo := Shader.new()
-	nuevo.code = codigo.insert(fin, SUELO if mat == bosque._mat_suelo else HIERBA).replace(cabecera, PARAM + luz.codigo() + cabecera)
+	nuevo.code = codigo.insert(fin, SUELO if mat == bosque._mat_suelo else HIERBA + rastros.HIERBA).replace(cabecera, PARAM + luz.codigo() + rastros.PARAM + cabecera)
 	if mat == bosque._mat_suelo:
-		nuevo.code = nuevo.code.replace("ALBEDO = col * brillo", RIBERA + "ALBEDO = col * brillo")
+		nuevo.code = nuevo.code.replace("ALBEDO = col * brillo", RIBERA + rastros.SUELO + "ALBEDO = col * brillo")
 		nuevo.code = nuevo.code.replace("NORMAL_MAP_DEPTH = fuerza * 2.2;", """
 		NORMAL_MAP_DEPTH = fuerza * 2.2 * (1.0-0.76*huella_lab) * (1.0-0.64*playa_lab);
 		ROUGHNESS = mix(ROUGHNESS, 0.94, playa_lab*0.91);
 		ROUGHNESS = mix(ROUGHNESS,0.97,lab_v3.z*smoothstep(0.02,0.3,lab.b)*(1.0-w.a));
 		NORMAL_MAP_DEPTH *= 1.0 - 0.46*borde_lab;
+		ROUGHNESS = mix(ROUGHNESS,0.67,max(f15.agua,f15.hielo));
+		NORMAL_MAP_DEPTH *= 1.0-0.72*max(f15.agua,f15.hielo);
+		NORMAL_MAP_DEPTH *= 1.0-0.64*f15.pisada;
 		""")
 	mat.shader = nuevo
 	mat.set_shader_parameter("lab_mapa", mapa)
 	mat.set_shader_parameter("lab_base",vegetacion.mapa)
 	luz.enlazar(mat)
+	rastros.enlazar(mat)
 	materiales.append(mat)
 
 # R vigor vegetal, G sendero, B línea de agua, A cobertura de copas.
@@ -332,11 +344,11 @@ func _interfaz() -> void:
 	titulo.modulate = Color("b8f5cf")
 	var fila := HBoxContainer.new()
 	caja.add_child(fila)
-	for nombre in ["Espacio · A/B","1   Hierba","2   Camino","3   Ribera","Tab   Zona","V   Versión","4   Profundidad","5   Corriente","6   Reflejos","7   Reflejo verde","8   Espuma","9   Hojas","L   Luz","S   Sombra","C   Copas","R   Ráfagas","F   Hojas al vuelo","P   Polen","D   Enfoque","T   Color","K   Contraste"]:
-		if botones.size() in [6,9,12,15,18]:
+	for nombre in ["Espacio · A/B","1   Hierba","2   Camino","3   Ribera","Tab   Zona","V   Versión","4   Profundidad","5   Corriente","6   Reflejos","7   Reflejo verde","8   Espuma","9   Hojas","L   Luz","S   Sombra","C   Copas","R   Ráfagas","F   Hojas al vuelo","P   Polen","D   Enfoque","T   Color","K   Contraste","11  Copas","12  Musgo","13  Bruma","14  Huellas","15  Magia"]:
+		if botones.size() in [6,9,12,15,18,21]:
 			fila = HBoxContainer.new()
 			caja.add_child(fila)
-			if botones.size() < 18:
+			if botones.size() < 21:
 				filas_previas.append(fila)
 				fila.hide()
 		var b := Button.new()
@@ -346,9 +358,11 @@ func _interfaz() -> void:
 		botones.append(b)
 		fila.add_child(b)
 	var ayuda := Label.new()
-	ayuda.text = "A  V9/V10   ·   M  Más   ·   Flechas  Mover   ·   Rueda  Zoom   ·   H  Ocultar   ·   Esc  Salir"
+	ayuda.text = "A  Comparar   ·   M  Más   ·   Flechas  Mover   ·   Rueda  Zoom   ·   H  Ocultar   ·   Esc  Salir"
 	ayuda.add_theme_font_size_override("font_size",13)
 	caja.add_child(ayuda)
+	pincel.add_theme_font_size_override("font_size",13)
+	caja.add_child(pincel)
 
 func _accion(i: int) -> void:
 	if i == 0:
@@ -356,10 +370,16 @@ func _accion(i: int) -> void:
 	elif i == 4:
 		_ir((vista+1)%VISTAS.size())
 	elif i == 5:
-		version = 10 if version == 1 else version - 1
+		version = 15 if version == 1 else version - 1
+		anterior = maxi(0,version-1)
 		despues = true
+	elif i >= 21:
+		version = i-10
+		anterior = version-1
+		despues = true
+		_demostracion()
 	elif i >= 18:
-		version = 10
+		version = maxi(10,version)
 		despues = true
 		lente[i-18] = 1.0-lente[i-18]
 	elif i >= 15:
@@ -385,7 +405,12 @@ func _accion(i: int) -> void:
 
 func _actualizar() -> void:
 	var activas := capas if despues else Vector3.ZERO
-	diorama.aplicar(lente if despues and version == 10 else Vector3.ZERO)
+	var etapa := version if despues else 0
+	diorama.aplicar(lente if etapa >= 10 else Vector3.ZERO,etapa >= 13)
+	for copa in luz.copas:
+		copa.set_shader_parameter("copa_v11",1.0 if etapa>=11 else 0.0)
+	rastros.actualizar(etapa)
+	_rotulo()
 	brisa.aplicar(aire if despues and version >= 9 else Vector3.ZERO,instante if verificando else -1.0)
 	luz.aplicar(iluminacion if despues and version >= 8 else Vector3.ZERO)
 	var perfil := version >= 6 and activas.z > 0.0 and costa_curva != null
@@ -410,11 +435,13 @@ func _actualizar() -> void:
 	cantos.visible = version >= 2 and activas.z > 0.0
 	if talud != null:
 		bosque._orilla_natural.set_surface_override_material(1,talud if version >= 3 and activas.z > 0 else null)
-	var nombre: String = ["Original","V1   Base","V2   Pulido","V3   Transiciones","V4   Sotobosque","V5   Agua","V6   Orilla","V7   Río vivo","V8   Luz del bosque","V9   Brisa","V10   Diorama"][version]
+	var nombre: String = ["Original","V1   Base","V2   Pulido","V3   Transiciones","V4   Sotobosque","V5   Agua","V6   Orilla","V7   Río vivo","V8   Luz del bosque","V9   Brisa","V10   Diorama","V11   Copas","V12   Musgo y desgaste","V13   Atmósfera","V14   Huellas","V15   Elementos"][version]
 	titulo.text = "BOSQUE 01     /     %s     ·     %s" % [NOMBRES[vista],nombre if despues else "A   Original"]
+	for i in 5:
+		botones[21+i].modulate = Color("a1ffba") if etapa==11+i else Color("939e9b")
 	for i in 3:
 		botones[i+1].modulate = Color("a1ffba") if activas[i] else Color("939e9b")
-		botones[i+18].modulate = Color("a1ffba") if despues and version == 10 and lente[i] else Color("939e9b")
+		botones[i+18].modulate = Color("a1ffba") if despues and version >= 10 and lente[i] else Color("939e9b")
 		botones[i+15].modulate = Color("a1ffba") if despues and version >= 9 and aire[i] else Color("939e9b")
 		botones[i+12].modulate = Color("a1ffba") if despues and version >= 8 and iluminacion[i] else Color("939e9b")
 		botones[i+9].modulate = Color("a1ffba") if despues and version >= 7 and detalle[i] else Color("939e9b")
@@ -423,6 +450,7 @@ func _actualizar() -> void:
 func _ir(i: int) -> void:
 	vista = i
 	foco = VISTAS[i]
+	_demostracion()
 	bosque._camara.size = 5.0 if i == 3 else 10.0
 	_centrar()
 
@@ -440,6 +468,11 @@ func _poner_hojas(mat: ShaderMaterial, posiciones: PackedVector4Array) -> void:
 func _process(delta: float) -> void:
 	if not listo:
 		return
+	if not verificando and version >= 14 and despues:
+		rastros.tiempo += delta
+		if not rastros.editado and rastros.tiempo > 31.0:
+			_demostracion()
+		rastros.actualizar(version)
 	if not verificando and version >= 7 and despues and detalle.z > 0.0:
 		reloj += delta
 		var posiciones := viva.posiciones(reloj)
@@ -449,6 +482,43 @@ func _process(delta: float) -> void:
 	if d != Vector2.ZERO:
 		foco = (foco+d*delta*4.0).clamp(Vector2.ZERO,Vector2.ONE*bosque._lado)
 		_centrar()
+
+func _rotulo() -> void:
+	pincel.visible = despues and version>=14
+	pincel.text = "Arrastra para caminar   ·   Q  Muestra   ·   X  Limpiar"
+	if version == 15:
+		pincel.text += "\nE  Cambiar elemento   ·   Clic derecho   " + rastros.TIPOS[rastros.tipo]
+
+func _demostracion() -> void:
+	rastros.tiempo = 20.0
+	rastros.muestra(foco*bosque.S,vista)
+
+func _unhandled_input(e: InputEvent) -> void:
+	if not listo or not despues or version<14:
+		return
+	var elemento := false
+	if e is InputEventMouseButton and e.pressed:
+		if e.button_index == MOUSE_BUTTON_LEFT:
+			rastros.ultimo = Vector2.INF
+		elif e.button_index == MOUSE_BUTTON_RIGHT and version == 15:
+			elemento = true
+		else:
+			return
+	elif not (e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		return
+	var cam: Camera3D = bosque._camara
+	var punto = Plane(Vector3.UP,bosque.ALTO).intersects_ray(cam.project_ray_origin(e.position),cam.project_ray_normal(e.position))
+	if punto == null:
+		return
+	var p := Vector2(punto.x,punto.z)
+	if not rastros.editado:
+		rastros.limpiar()
+		rastros.editado = true
+	if elemento:
+		rastros.poner(p,rastros.tipo)
+	else:
+		rastros.caminar(p)
+	get_viewport().set_input_as_handled()
 
 func _input(e: InputEvent) -> void:
 	if not listo:
@@ -475,8 +545,16 @@ func _input(e: InputEvent) -> void:
 				for fila in filas_previas:
 					fila.visible = not fila.visible
 				panel.reset_size()
+			KEY_Q: _demostracion()
+			KEY_E:
+				rastros.tipo = rastros.tipo%7+1
+				_rotulo()
+			KEY_X:
+				rastros.limpiar()
+				rastros.editado = true
 			KEY_A:
-				version = 9 if version == 10 else 10
+				var superior := anterior+1
+				version = anterior if version == superior else superior
 				despues = true
 				_actualizar()
 			KEY_TAB: _accion(4)
@@ -492,7 +570,7 @@ func _verificar() -> void:
 	panel.hide()
 	for i in range(VISTAS.size()):
 		_ir(i)
-		for j in [9,10]:
+		for j in range(10,16):
 			instante = 2.75
 			reloj = 2.75
 			despues = j != 0
@@ -501,8 +579,33 @@ func _verificar() -> void:
 			await get_tree().process_frame
 			if DisplayServer.get_name() != "headless":
 				await RenderingServer.frame_post_draw
-				get_viewport().get_texture().get_image().save_png("user://diorama_%d_v%d.png" % [i,j])
-	print("BOSQUE VISUAL ",materiales.size()," materiales ",bosque.orilla_natural_medida," ",OS.get_user_data_dir())
+				get_viewport().get_texture().get_image().save_png("user://etapa_%d_v%d.png" % [i,j])
+	# Verificar los controles y la caducidad fuera de las capturas.
+	_accion(25)
+	var pulsacion := InputEventKey.new()
+	pulsacion.pressed = true
+	pulsacion.keycode = KEY_A
+	_input(pulsacion)
+	var valido := version==14
+	_input(pulsacion)
+	valido = valido and version==15
+	var clic := InputEventMouseButton.new()
+	clic.pressed = true
+	clic.position = get_viewport().get_visible_rect().size*0.5
+	clic.button_index = MOUSE_BUTTON_LEFT
+	_unhandled_input(clic)
+	rastros.caminar(rastros.ultimo+Vector2.RIGHT*1.1)
+	valido = valido and rastros.cuenta==3
+	clic.button_index = MOUSE_BUTTON_RIGHT
+	for i in 7:
+		rastros.tipo = i+1
+		_unhandled_input(clic)
+	rastros.actualizar(15)
+	valido = valido and rastros.cuenta==10 and bosque._mat_suelo.get_shader_parameter("cantidad_lab")==10
+	rastros.tiempo += 13.0
+	rastros.actualizar(15)
+	valido = valido and bosque._mat_suelo.get_shader_parameter("cantidad_lab")==0
+	print("BOSQUE VISUAL controles y caducidad ",valido," materiales ",materiales.size()," ",OS.get_user_data_dir())
 	await get_tree().process_frame
 	print("Agua V5 superficies ",superficies.size())
-	get_tree().quit(0 if materiales.size() >= 2 and superficies.size() == 2 else 1)
+	get_tree().quit(0 if valido and materiales.size() >= 2 and superficies.size() == 2 else 1)
