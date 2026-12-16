@@ -209,8 +209,9 @@ static func _cruce(tp: Array, tq: Array) -> Dictionary:
 ##   · orden  = cerrojos en escalera en un solo lado, el I arriba, con su número; se abren por turno y un fallo los cierra todos.
 ##   · reloj  = la columna con flotador que gotea si la entrada es agua; si no, una clepsidra junto al cerrojo. Avisan al final.
 ##   · memoria (memoria=si o flag=) = un pasador que cae y clava el cerrojo.
-## `o` y `no` NO llevan objeto propio (Pablo, 16/12: «puedes dejarlo con una sala cerrada siempre que tenga claridad en el puzzle»): `o`, un
-## cerrojo por entrada; `no`, sin dibujo. Úsense solo en salas cerradas donde el puzle se entienda sin él.
+##   · o y no = UN cerrojo común al que llegan los surcos de todas sus entradas; se suelta con un «clac» al resolverse la lógica (Pablo,
+##     16/12: «puedes usar un cerrojo común para los dos que se libera con un clac al resolver el puzzle»). En la NO el surco lleno es lo
+##     que lo tiene echado: al vaciarse (la entrada se apaga), se suelta. Úsense en salas cerradas donde el puzle se entienda.
 ## Entra en lógicas anidadas (una lógica que es entrada de otra).
 static func _expandir_logica(pz: Object, conds: Array, hondo: int = 0) -> Array:
 	var fuera: Array = []
@@ -221,7 +222,7 @@ static func _expandir_logica(pz: Object, conds: Array, hondo: int = 0) -> Array:
 			fuera.append(c)
 			continue
 		var lg: Logica3D = nd as Logica3D
-		if hondo > 4 or not (lg.modo in ["y", "o", "orden", "reloj"]) or String((c as Dictionary)["cond"]) != "activo":
+		if hondo > 4 or not (lg.modo in ["y", "o", "no", "orden", "reloj"]) or String((c as Dictionary)["cond"]) != "activo":
 			continue
 		var dentro: Array = []
 		var terms: Array = lg.terminos()
@@ -350,6 +351,7 @@ class Conexion extends Node3D:
 	var _pasador: Node3D = null                ## memoria: el pasador que cae y clava el cerrojo
 	var _pasador_arriba: Vector3 = Vector3.ZERO
 	var clavado: bool = false
+	var _sin_cerrojo: bool = false             ## o / no: esta entrada llega al cerrojo común que dibuja otra
 	var _clepsidra: Node3D = null              ## reloj (entrada que no es agua): la arena que queda
 	var _arena_arriba: MeshInstance3D = null
 	var _arena_abajo: MeshInstance3D = null
@@ -383,8 +385,17 @@ class Conexion extends Node3D:
 			lado = -lado
 		var piso: int = int(lado_usado.get(lado, 0))
 		lado_usado[lado] = piso + 1
+		# 16/12 · o / no: cerrojo común. Todos los surcos van al mismo sitio del marco (lado y altura del primero) y solo el primero lo dibuja.
+		if _es_comun():
+			var clave_c: String = "comun_%d" % (logica as Node).get_instance_id()
+			if lado_usado.has(clave_c):
+				lado = float((lado_usado[clave_c] as Array)[0])
+				piso = int((lado_usado[clave_c] as Array)[1])
+				_sin_cerrojo = true
+			else:
+				lado_usado[clave_c] = [lado, piso]
 		# 16/12 · orden: todos en el lado del primero, el I arriba (escalera)
-		if _es_orden():
+		elif _es_orden():
 			var clave_l: String = "orden_lado_%d" % (logica as Node).get_instance_id()
 			if lado_usado.has(clave_l):
 				lado = float(lado_usado[clave_l])
@@ -469,12 +480,17 @@ class Conexion extends Node3D:
 				_dibujar_columna_meshy(pie, a * lado, normal)
 			else:
 				_dibujar_columna(pie, a * lado, normal)
+		elif _sin_cerrojo:
+			pass                                  # 16/12: el cerrojo común lo pone el primer surco de la O / NO
 		elif _meshy and AcueductoMeshy.hay("cerrojo"):
 			_dibujar_cerrojo_meshy(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
 		else:
 			_dibujar_cerrojo(Vector3(pie.x, y_cerrojo, pie.z), a * lado, normal)
 		_dibujar_logica(a * lado, normal, es_columna)
 		set_process(true)
+
+	func _es_comun() -> bool:
+		return logica != null and is_instance_valid(logica) and String(logica.get("modo")) in ["o", "no"]
 
 	func _es_orden() -> bool:
 		return logica != null and is_instance_valid(logica) and String(logica.get("modo")) == "orden" and turno >= 0
@@ -1589,7 +1605,9 @@ class Conexion extends Node3D:
 		# Cerrojo.
 		var abrir: bool = _col_arriba if _flotador != null else lleno     # la columna: abierto desde que el flotador llega arriba hasta que la pila se rearma
 		_logica_visible(delta)
-		if _es_orden():
+		if _es_comun():
+			abrir = bool(logica.get("activo"))         # o / no: el común se suelta (con el «clac» de abajo) al resolverse
+		elif _es_orden():
 			abrir = bool(logica.get("activo")) or int(logica.get("hechas")) > turno      # por turno; un fallo los cierra todos
 		elif _es_reloj():
 			abrir = bool(logica.get("activo"))
@@ -1597,8 +1615,8 @@ class Conexion extends Node3D:
 			abrir = true
 		if abrir != cerrojo_abierto:
 			cerrojo_abierto = abrir
-			if abrir:
-				Sfx.play(self, "mecanismo_asienta")
+			if abrir and not _sin_cerrojo:
+				Sfx.play(self, "mecanismo_asienta")       # el «clac» (el cerrojo común suena una vez, no por cada surco)
 			if _pestillo != null and _cuerda == null:
 				var tw: Tween = create_tween()
 				tw.tween_property(_pestillo, "position", _pestillo_abierto if abrir else _pestillo_cerrado, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

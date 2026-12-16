@@ -23,6 +23,8 @@ func _escenario() -> void:
 	await _visible_orden()
 	await _visible_memoria()
 	await _visible_reloj()
+	await _visible_o()
+	await _visible_no()
 
 
 func _f(n: String, si: bool) -> void:
@@ -325,6 +327,61 @@ func _visible_reloj() -> void:
 	_ok("reloj: al final avisa (la arena se enciende)", c._mat_arena.emission_enabled, "%.2f" % c.reloj_frac)
 	await avanzar_s(1.0)
 	_ok("reloj: acabado, el cerrojo se cierra", not c.cerrojo_abierto)
+	_limpiar_conexiones()
+	s.queue_free()
+	await avanzar(2)
+
+## 16/12 · O y NO: un cerrojo común al que llegan todos los surcos; se suelta con el «clac» al resolverse.
+func _comun(cx: Array) -> Array:
+	return cx.filter(func(c: Object) -> bool: return not bool(c.get("_sin_cerrojo")))
+
+
+func _visible_o() -> void:
+	_limpiar_conexiones()
+	await avanzar(2)
+	var s := _sala("LogVerO", SALA_TRES + """; pieza q logica 12 28 modo=o entradas=b1.activo+b2.activo+b3.activo
+; puzle abre cuando=q.activado hace=rj.abrir""")
+	await avanzar(3)
+	if not s.avisos.is_empty():
+		print("  avisos: ", s.avisos)
+	var cx: Array = _conexiones()
+	var con: Array = _comun(cx)
+	_ok("O: un surco por entrada y UN cerrojo común", cx.size() == 3 and con.size() == 1, "%d surcos, %d cerrojos" % [cx.size(), con.size()])
+	if cx.size() != 3 or con.size() != 1:
+		s.queue_free()
+		return
+	var fin0: Vector3 = (cx[0] as ConexionesPuzle3D.Conexion).puntos.back()
+	_ok("O: los tres surcos suben al mismo punto del marco", cx.all(func(c: Object) -> bool: return ((c as ConexionesPuzle3D.Conexion).puntos.back() as Vector3).distance_to(fin0) < 0.05))
+	(s.nodo("b2") as Pulsador3D).pulsar()
+	await avanzar_s(1.5)
+	_ok("O: con una sola entrada, el cerrojo común se suelta", (con[0] as ConexionesPuzle3D.Conexion).cerrojo_abierto)
+	_limpiar_conexiones()
+	s.queue_free()
+	await avanzar(2)
+
+
+func _visible_no() -> void:
+	_limpiar_conexiones()
+	await avanzar(2)
+	_f("no_v", true)
+	var s := _sala("LogVerNo", """; pieza rj puerta 12 27 modelo=reja
+; pieza b1 pulsador 10 30 modo=magia rearme=2
+; pieza n logica 12 28 modo=no entradas=b1.activo
+; puzle abre cuando=n.activado hace=rj.abrir
+; puzle cierra cuando=n.desactivado hace=rj.cerrar""")
+	(s.nodo("b1") as Pulsador3D).pulsar()
+	await avanzar(3)
+	var cx: Array = _conexiones()
+	_ok("NO: su entrada llega a un cerrojo", cx.size() == 1 and _comun(cx).size() == 1, str(cx.size()))
+	if cx.size() != 1:
+		s.queue_free()
+		return
+	var c: ConexionesPuzle3D.Conexion = cx[0]
+	await avanzar_s(0.5)
+	_ok("NO: con la entrada activa, el surco lleno tiene el cerrojo echado", c.cumplida and not c.cerrojo_abierto)
+	await avanzar_s(2.5)
+	_ok("NO: al soltarse la entrada, el cerrojo común se suelta", not c.cumplida and c.cerrojo_abierto)
+	_f("no_v", false)
 	_limpiar_conexiones()
 	s.queue_free()
 	await avanzar(2)
