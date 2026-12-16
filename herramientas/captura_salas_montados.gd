@@ -5,10 +5,11 @@ extends "res://herramientas/escenario_base.gd"
 ##   <id>.jpg        la sala entera, desde la dirección de la cámara del juego pero más lejos (encuadra el rectángulo de la zona);
 ##   <id>_cerca.jpg  lo que ve la jugadora con la cámara normal, de pie en la entrada de la sala.
 ## NECESITA VENTANA. Un nivel por proceso (cargar varios en el mismo proceso arrastra estado): lo recorre todo tools\capturas_salas_montados.cmd.
-##   godot --path . --script res://herramientas/captura_salas_montados.gd -- PtFuegoBosque2 [solo=<id>,<id>]
+##   godot --path . --script res://herramientas/captura_salas_montados.gd -- PtFuegoBosque2 [solo=<id>,<id>] [dir=res://otra/carpeta]
+## (16/12: `dir=` guarda las fotos en otra carpeta, para niveles que no son de la tanda «montados»)
 
 const RUTA_MAPA: String = "res://mundo/datos_nivel/mapas/%s.txt"
-const DIR: String = "res://docs/conceptos/montados/juego"
+var DIR: String = "res://docs/conceptos/montados/juego"
 
 
 func _escenario() -> void:
@@ -16,7 +17,9 @@ func _escenario() -> void:
 	var nivel: String = ""
 	var solo: Array = []
 	for a in OS.get_cmdline_user_args():
-		if a.begins_with("solo="):
+		if a.begins_with("dir="):
+			DIR = a.trim_prefix("dir=")
+		elif a.begins_with("solo="):
 			solo = Array(a.trim_prefix("solo=").split(","))
 		elif a.begins_with("Pt"):
 			nivel = a
