@@ -75,6 +75,7 @@ const MUSGO_CORRO_ANCHO: Vector2 = Vector2(0.22, 0.17)   ## desviación (u) de l
 const MUSGO_TAM: Vector2 = Vector2(0.07, 0.20)   ## radio del cojín (u), mínimo y máximo
 const MUSGO_ALTO: Vector2 = Vector2(1.3, 2.1)    ## alto del cojín respecto a su radio (la malla ya es baja)
 const MUSGO_VARIA: float = 0.14                  ## variación de tono entre cojines
+const MUSGO_TROZO: float = 16.0                  ## lado (u) de cada trozo de musgo: lo que cae fuera de cámara no se dibuja
 const CUBIERTA_V3: Array = [LC3 + "lost_groundcover_a.tscn", LC3 + "lost_smallgroundcover.tscn", PN3 + "pn_fantasyforest_grassmoss.tscn"]
 const ESCONDER: Array = ["lost_clover_cluster", "lost_roundleaf_cluster"]
 ## --- 7 · Plantas del agua ---
@@ -99,6 +100,7 @@ var _v3_orilla: Array = []                        ## MeshInstance3D de plantas d
 var _v3_islas: Array = []                         ## [sala, Array[Vector2i]]
 var _v3_luces_frias: Array = []                   ## casillas de plantas luminosas y cristales (para el musgo)
 var _v3_t := 0.0
+var _v3_luces: Array = []                         ## todas las Light3D de debajo (17/12: para no buscarlas cada 0,3 s)
 var _v3_musgo: ArrayMesh
 var _v3_tierra0: Texture2D                        ## textura de tierra de la base
 var _v3_tierra: Texture2D                         ## la misma, apagada
@@ -252,10 +254,27 @@ func _v3_repartir_sombras() -> void:
 	var con: Dictionary = {}
 	for i in mini(SOMBRAS_MAX, orden.size()):
 		con[orden[i]] = true
-	for nd in find_children("*", "Light3D", true, false):
+	# 17/12/2026: buscar las luces en toda la escena (28.000 nodos) costaba 11,6 ms y daba un tirón cada 0,3 s. Se buscan una vez y las
+	# que nacen después se apuntan al entrar en el árbol (`_v3_luz_nueva`). Mismo resultado: las de foco elegidas con sombra, el resto sin ella.
+	if _v3_luces.is_empty():
+		_v3_luces = find_children("*", "Light3D", true, false)
+		get_tree().node_added.connect(_v3_luz_nueva)
+	var vivas: Array = []
+	for nd in _v3_luces:
+		if not is_instance_valid(nd) or not is_ancestor_of(nd):
+			continue
+		vivas.append(nd)
 		if nd is DirectionalLight3D or nd.name == "LuzPortatilCueva":
 			continue
-		(nd as Light3D).shadow_enabled = con.has(nd)
+		var sombra: bool = con.has(nd)
+		if (nd as Light3D).shadow_enabled != sombra:
+			(nd as Light3D).shadow_enabled = sombra
+	_v3_luces = vivas
+
+
+func _v3_luz_nueva(nd: Node) -> void:
+	if nd is Light3D and is_ancestor_of(nd) and not _v3_luces.has(nd):
+		_v3_luces.append(nd)
 
 
 func _process(delta: float) -> void:
@@ -592,22 +611,39 @@ func _v3_xf_musgo(pos: Vector3, mas: float = 1.0) -> Transform3D:
 func _v3_lote_musgo(xfs: Array) -> void:
 	if xfs.is_empty():
 		return
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = _v3_musgo
-	mm.instance_count = xfs.size()
+	# Cada cojín, un poco más claro u oscuro y algo más amarillo o más azul: la masa deja de ser de un solo verde.
+	# Los colores se sortean en el orden de siempre (el generador sigue usando el mismo dado después).
+	var colores: Array = []
 	for i in xfs.size():
-		mm.set_instance_transform(i, xfs[i])
-		# Cada cojín, un poco más claro u oscuro y algo más amarillo o más azul: la masa deja de ser de un solo verde.
 		var v: float = _v3_rng.randf_range(1.0 - MUSGO_VARIA, 1.0 + MUSGO_VARIA)
 		var h: float = _v3_rng.randf_range(-1.0, 1.0) * MUSGO_VARIA
-		mm.set_instance_color(i, Color(v * (1.0 + h), v, v * (1.0 - h)))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "MusgoCueva"
-	mmi.multimesh = mm
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	(_v3 if _v3 != null else _v2).add_child(mmi)
+		colores.append(Color(v * (1.0 + h), v, v * (1.0 - h)))
+	# 17/12/2026: una multimalla se recorta entera o nada; con todo el musgo en una sola (11.503 cojines, 2,25 M de triángulos) se dibujaba
+	# el de toda la cueva aunque se viera una sala. Ahora va en trozos de MUSGO_TROZO unidades: los que quedan fuera de cámara no se dibujan.
+	var trozos: Dictionary = {}
+	for i in xfs.size():
+		var o: Vector3 = (xfs[i] as Transform3D).origin
+		var clave := Vector2i(floori(o.x / MUSGO_TROZO), floori(o.z / MUSGO_TROZO))
+		if not trozos.has(clave):
+			trozos[clave] = []
+		trozos[clave].append(i)
+	var claves: Array = trozos.keys()
+	claves.sort()
+	for clave in claves:
+		var ids: Array = trozos[clave]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = _v3_musgo
+		mm.instance_count = ids.size()
+		for k in ids.size():
+			mm.set_instance_transform(k, xfs[ids[k]])
+			mm.set_instance_color(k, colores[ids[k]])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "MusgoCueva_%d_%d" % [clave.x, clave.y]
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		(_v3 if _v3 != null else _v2).add_child(mmi, true)
 
 
 ## Sustituye las masas de la V2. El musgo va PEGADO a algo: a la orilla del agua, al pie de las paredes y alrededor de los cristales y plantas
