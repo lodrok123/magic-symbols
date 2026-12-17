@@ -1058,6 +1058,8 @@ void light() {
 @export_range(0.5, 1.0, 0.05) var escala_render: float = 1.0
 ## Bloque 4 EoW: la sombra de árboles y pinos la proyecta una copia reducida (`SOMBRA_REDUCIDA`). Desmarcar = la malla entera, como antes.
 @export var sombra_reducida: bool = true
+## 17/12 (Pablo): árboles por distancia (modo Rápido) en los bosques: calidad normal cerca; lejos, LOD basto y sin sombra. Desmarcar = como antes.
+@export var arboles_por_distancia: bool = true
 ## Bloque 3 EoW: bruma baja en el fondo de los cauces secos hondos (NieblaFoso3D). Desmarcar = sin niebla.
 @export var niebla_fosos: bool = true
 ## 8/11 (Pantano): bruma baja sobre el AGUA de la simulación (NieblaFoso3D.montar_agua: las mismas láminas que los fosos, en las casillas con agua). Desmarcada por defecto.
@@ -1785,6 +1787,13 @@ func _ready() -> void:
 		_acabado_bosque = preload("res://presentacion/acabado_bosque/acabado_bosque_3d.gd").new()
 		_acabado_bosque.name = "AcabadoBosque3D"
 		add_child(_acabado_bosque)
+	# 17/12 (Pablo: «que de base los niveles de bosque se implementen así»): árboles por distancia en modo Rápido. Cerca de la cámara, calidad
+	# normal; lejos, LOD basto y sin sombra. Ver laboratorios/piloto_gen/arboles_por_distancia.gd. ARBOLES_DISTANCIA=0 lo deja como antes (para medir).
+	if arboles_por_distancia and estilo == "bosque" and paredes_cueva == "" and not ruinas_completas and not ruinas_interior \
+			and get_node_or_null("ArbolesPorDistancia") == null:
+		var arboles: Node = preload("res://laboratorios/piloto_gen/arboles_por_distancia.gd").new()
+		arboles.name = "ArbolesPorDistancia"
+		add_child(arboles)
 	_crono("resto de _ready")
 
 
