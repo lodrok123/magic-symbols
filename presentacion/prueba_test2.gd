@@ -374,8 +374,34 @@ uniform vec3 tinte_tierra = vec3(1.0);
 uniform float macro_tierra = 0.0;
 uniform vec3 macro_tierra_oscuro = vec3(0.80, 0.78, 0.76);
 uniform vec3 macro_tierra_claro = vec3(1.12, 1.08, 1.0);
+// 17/12 (plan de capacidades F3): embaldosado HEXAGONAL contra la repetición. La textura se muestrea tres veces, cada una desplazada al azar
+// según la celda de una rejilla triangular, y se mezcla con pesos que conservan el contraste (potencia 4): la misma textura deja de dibujar la
+// cuadrícula de repetición. Sin giros: la hierba y las vetas de la roca mantienen su dirección. Lo enciende Capacidades3D (hex_tiling = 1).
+uniform float hex_tiling = 0.0;
+uniform float hex_escala = 1.6;            // celdas hexagonales por cada repetición de la textura
+vec2 hex_azar(vec2 c) { return fract(sin(vec2(dot(c, vec2(127.1, 311.7)), dot(c, vec2(269.5, 183.3)))) * 43758.5453); }
+vec3 hex_muestra(sampler2D t, vec2 p) {
+	vec2 sk = mat2(vec2(1.0, -0.57735027), vec2(0.0, 1.15470054)) * (p * hex_escala * 1.7320508);
+	vec2 b = floor(sk);
+	vec2 f = fract(sk);
+	float z = 1.0 - f.x - f.y;
+	vec2 v1; vec2 v2; vec2 v3; vec3 w;
+	if (z > 0.0) { w = vec3(z, f.y, f.x); v1 = b; v2 = b + vec2(0.0, 1.0); v3 = b + vec2(1.0, 0.0); }
+	else { w = vec3(-z, 1.0 - f.y, 1.0 - f.x); v1 = b + vec2(1.0); v2 = b + vec2(1.0, 0.0); v3 = b + vec2(0.0, 1.0); }
+	vec2 dx = dFdx(p);
+	vec2 dy = dFdy(p);
+	vec3 c1 = textureGrad(t, p + hex_azar(v1), dx, dy).rgb;
+	vec3 c2 = textureGrad(t, p + hex_azar(v2), dx, dy).rgb;
+	vec3 c3 = textureGrad(t, p + hex_azar(v3), dx, dy).rgb;
+	w = pow(w, vec3(4.0));
+	w /= max(dot(w, vec3(1.0)), 0.0001);
+	return c1 * w.x + c2 * w.y + c3 * w.z;
+}
 vec3 muestra(sampler2D t, vec2 p, float mezcla) {
 	vec2 q = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p * 0.73 + vec2(0.37, 0.11);
+	if (hex_tiling > 0.5) {
+		return hex_muestra(t, p);
+	}
 	return mix(texture(t, p).rgb, texture(t, q).rgb, mezcla);
 }
 // albedos: la muestra de cada familia, con su compresión de contraste hacia la media de su textura y su ajuste de valor.
@@ -1728,6 +1754,9 @@ func _ready() -> void:
 		ContrasteLuz3D.aplicar(self)
 		_panel_luz = PanelLuz3D.montar(self)          # F3: luz del mapa afinable en caliente (oculto)
 	AmbienteZona.montar(self)
+	# 17/12 (plan de capacidades F0-F6, aprobado por Pablo): mejoras de luz, aire, haces de cueva, AA y sonido de lugar ENCIMA de lo de cada nivel.
+	# Ctrl+F6 las apaga y enciende para comparar; MS_CAPACIDADES=0 las quita. Ver presentacion/capacidades_3d.gd.
+	Capacidades3D.montar(self)
 	# Bloque 3 EoW: bruma baja en el fondo de los cauces secos hondos (NieblaFoso3D); se va cuando se llenan.
 	if niebla_fosos:
 		# 30/11 (v2): con el sistema general NO hay bruma de foso: eran láminas con borde recto por casilla («bandas grises» y «bloques», en la cueva tapaban el agua). La profundidad la dan la pared, el fondo y el agua.
@@ -5331,18 +5360,30 @@ func _techos_del_mapa(lineas: PackedStringArray) -> void:
 		var lado: float = S / TECHO_SUB
 		var rng := RandomNumberGenerator.new()
 		rng.seed = hash(Vector4i(x0, y0, x1, y1))
+		# 17/12 (plan de capacidades F0, medido): antes era UNA loseta por instancia (436 536 en la cueva de Terra Fina) y costaba 15 ms de GPU
+		# en las salas con techo. Ahora cada tira de losetas seguidas de una fila es UNA caja estirada en X: la sombra es la misma loseta a loseta
+		# (los bordes de los boquetes siguen igual de irregulares) y las instancias bajan a unos pocos miles.
 		var xfs: Array = []
+		var i0: int = x0 * TECHO_SUB
+		var i1: int = (x1 + 1) * TECHO_SUB
 		for j in range(y0 * TECHO_SUB, (y1 + 1) * TECHO_SUB):
-			for i in range(x0 * TECHO_SUB, (x1 + 1) * TECHO_SUB):
-				var cx: float = (float(i) + 0.5) / TECHO_SUB       # en casillas: el centro de la casilla (x, y) es x + 0,5
-				var cz: float = (float(j) + 0.5) / TECHO_SUB
-				var hueco: bool = false
-				for b in boquetes:
-					if Vector2(cx - 0.5 - b.x, cz - 0.5 - b.y).length() < b.z + rng.randf_range(-0.16, 0.16):
-						hueco = true
-						break
+			var cz: float = (float(j) + 0.5) / TECHO_SUB
+			var tira: int = -1                                   # primera loseta de la tira abierta (-1 = ninguna)
+			for i in range(i0, i1 + 1):
+				var hueco: bool = i == i1                       # la columna de después del borde cierra la última tira
 				if not hueco:
-					xfs.append(Transform3D(Basis.IDENTITY, Vector3(cx * S, y_techo, cz * S)))
+					var cx: float = (float(i) + 0.5) / TECHO_SUB       # en casillas: el centro de la casilla (x, y) es x + 0,5
+					for b in boquetes:
+						if Vector2(cx - 0.5 - b.x, cz - 0.5 - b.y).length() < b.z + rng.randf_range(-0.16, 0.16):
+							hueco = true
+							break
+				if not hueco and tira < 0:
+					tira = i
+				elif hueco and tira >= 0:
+					var n_tira: int = i - tira
+					var centro_x: float = (float(tira) + float(n_tira) * 0.5) / TECHO_SUB
+					xfs.append(Transform3D(Basis.from_scale(Vector3(float(n_tira), 1.0, 1.0)), Vector3(centro_x * S, y_techo, cz * S)))
+					tira = -1
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		var caja := BoxMesh.new()

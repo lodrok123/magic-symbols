@@ -240,6 +240,7 @@ static func ambiente(origen: Node3D, nombre: String) -> AudioStreamPlayer3D:
 	p.unit_size = float(cfg.get("unidad", UNIDAD))
 	p.max_distance = float(cfg.get("alcance", ALCANCE))
 	p.position = Vector3(0.0, float(cfg.get("alto", 0.5)), 0.0)
+	p.add_to_group("sfx_ambiente")             # 17/12 (plan de capacidades F4): Capacidades3D baja los ambientes en combate
 	p.tree_entered.connect(_arrancar.bind(p), CONNECT_ONE_SHOT)
 	origen.add_child(p)
 	return p

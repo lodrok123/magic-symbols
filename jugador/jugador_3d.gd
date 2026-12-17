@@ -2458,6 +2458,7 @@ func _iniciar_golpe_cuerpo() -> bool:
 	if _pegar_dir.length() < 0.01:
 		_pegar_dir = Vector3(0, 0, 1)
 	_pegar_dir = _pegar_dir.normalized()
+	_pegar_dir = Capacidades3D.guiar_golpe(self, _pegar_dir)      # 17/12 (plan de capacidades F5): hacia el enemigo cercano si está casi delante
 	_vel_hielo = Vector3.ZERO
 	pj.mirar(_pegar_dir, 1.0)
 	pj.animacion_actual = ""
