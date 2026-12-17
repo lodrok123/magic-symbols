@@ -3,8 +3,7 @@
 ; tipo combate
 ; necesita fuego+flecha
 ; bioma ruinas
-; validacion ajustes
-; nota_playtest Añade verrancos a la sala
+; validacion aceptado
 ; pide fuego (y llevar a los verracos contra la columna o al chorro)
 ; resuelto vg.todos_derrotados
 ; prueba mapa estilo=ruinas luz=ruinas

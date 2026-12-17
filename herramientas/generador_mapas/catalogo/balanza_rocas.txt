@@ -2,8 +2,7 @@
 ; titulo Balanza: dos rocas y un bloque de tierra
 ; tipo premio
 ; necesita tierra
-; validacion ajustes
-; nota_playtest 26/11: revisa la hitbox de cuando empieza a empujar la roca pequeña; por lo demás bien (corregido, falta volver a jugarlo)
+; validacion rechazado
 ; pide empujar y tierra
 ; resuelto cofre.aparecido
 ; prueba solucion A: muro_geometria | empuja rm n 2 | empuja rp n 2 | golpe tierra pc con linea_z desde 5:3 | espera cofre cerrado | max 6

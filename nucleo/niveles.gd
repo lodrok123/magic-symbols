@@ -41,6 +41,9 @@ const ESCENAS: Dictionary = {
 	"BosqueProto01": "res://escenas/PruebaBosqueProto01.tscn",
 	"BosqueProto02": "res://escenas/PruebaBosqueProto02.tscn",
 	"PtCanouroJefe": "res://escenas/PruebaPtCanouroJefe.tscn",        # 16/12: la Cueva del Canouro, final de la demo
+	# 17/12: los prototipos (no son de la ruta): se dan de alta para que sus salidas viajen (la del Bosque 01 vuelve a la cueva prototipo).
+	"CuevaTerrafinaPrototipo01": "res://escenas/PruebaCuevaTerrafinaPrototipo01.tscn",
+	"Bosque01Prototipo01": "res://escenas/PruebaBosque01Prototipo01.tscn",
 }
 ## Donde entra «Nueva partida» del menú principal. 16/12 (Pablo: la demo empieza en la cueva de Terra Fina): era TerraFina desde el 11/12; antes Bosque_02 y Bosque_01_v01.
 const NIVEL_INICIAL: String = "Cueva_Terrafina"
@@ -63,6 +66,11 @@ const HECHIZOS_RUTA: Dictionary = {
 	"Cueva_Terrafina": {"sellos": ["fuego", "agua", "tierra"], "glifos": ["flecha", "haz", "muro", "raido", "suelo"]},
 	"BosqueProto01": {"glifos": ["rebote", "buscar"]},
 }
+
+
+## 17/12/2026 (Pablo, kit del Bosque 01: «empezar en la cueva con 2 huecos»): niveles de prueba que NO están en la ruta pero se juegan con el kit de un nivel de ella
+## (`Lanzador3D.progresion_de`). Solo el kit: lo demás de la ruta (salidas, teclas de prueba) no cambia. La cueva prototipo del 16/12 hace de Cueva de Terra Fina.
+const KIT_COMO_RUTA: Dictionary = {"CuevaTerrafinaPrototipo01": "Cueva_Terrafina"}
 
 
 ## ¿Es un nivel de la ruta de la demo?

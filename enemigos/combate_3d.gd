@@ -395,7 +395,9 @@ var resiste: String = ""
 ## Debilidad de los goblins por nivel: se busca la primera clave que sea PREFIJO del `nivel` del mundo (Bosque, Bosque_01, Bosque_01_v01, Bosque_02...). Un nivel que no esté aquí
 ## no pone debilidad a nadie. Se eligió una tabla aquí y no una clave de `Lanzador3D.PROGRESIONES` porque las progresiones se buscan por el nombre EXACTO del nivel y Bosque_01 / Bosque_02
 ## caen en «todo» (o en el kit «pruebas»): la clave no llegaría a los mapas del Bosque.
-const DEBILIDAD_GOBLIN_POR_NIVEL: Dictionary = {"Bosque": {"debil": "agua", "resiste": "fuego"}}
+## 17/12/2026 (Pablo, kit del Bosque 01: goblins neutros): el agua no llega en la demo, así que el Bosque deja de poner «débil agua / resiste fuego».
+## Tabla vacía: ningún nivel pone debilidad de serie; la pieza `vigia debil= resiste=` sigue valiendo.
+const DEBILIDAD_GOBLIN_POR_NIVEL: Dictionary = {}
 var nombre: String = "Goblin guerrero"
 var snd_alerta: String = "goblin_grito"      ## sonido al descubrir al jugador (Gatopedro usa otro)
 var snd_muere: String = "goblin_muere"       ## sonido al morir

@@ -88,7 +88,10 @@ const EMPUJE_MURO_K: float = 0.5
 const COLA_SOLIDEZ_S: float = 0.3
 ## 6/11 (bloque B7, fuego amigo suave; Magicka): las zonas vivas de TU hechizo (la llama que deja el fuego, la descarga de tu rayo sobre el agua que pisas) también te dañan. Fallo que evita: poner
 ## una barrera de fuego o un rayo sobre el agua no tenía riesgo ninguno, así que dónde la ponías daba igual. `static var` y no `const` para que las pruebas que no lo quieran lo apaguen.
-static var FUEGO_AMIGO: bool = true
+## 17/12/2026 (Pablo: «quita el fuego amigo para evitar daños indeseados», con el muro de fuego ya a la altura de la mano): APAGADO. Tus hechizos no te dañan.
+static var FUEGO_AMIGO: bool = false
+## 17/12/2026 (Pablo: «rebote suma alcance, es como si volviera a lanzarse»): cada rebote devuelve al proyectil su alcance entero (aquí y en `Lanzador3D.trazar`).
+static var REBOTE_RENUEVA_ALCANCE: bool = true
 const INTERVALO_LATIDO: float = 0.6      ## 6/11 (C2): s por mitad del latido de una barrera `late` cuando el hechizo no fija `intervalo` (0,25 s por defecto latiria demasiado rapido para verse)
 const DANO_PROPIO_POR_TIC: float = 2.0    ## lo que te quita cada pulso de la zona (el mismo `intervalo` que a los enemigos); pasa por tu defensa y tu invulnerabilidad (`Jugador3D.dano_ambiental`)
 const GRACIA_PROPIA_S: float = 0.6         ## s tras lanzar sin daño propio: el hechizo sale de TU casilla y sin esto te quemarías al nacer
@@ -2691,6 +2694,9 @@ func _golpear_celdas(celdas: Array) -> void:
 func _rebotar() -> void:
 	_sonar_impacto_vuelo("golpe")
 	rebotes_usados += 1
+	if REBOTE_RENUEVA_ALCANCE:
+		# 17/12/2026 (Pablo: «rebote suma alcance, es como si volviera a lanzarse»): desde el rebote vuelve a tener su alcance entero (también en la previsión).
+		_max_recorrido = recorrido + (h.distancia_max if h.distancia_max > 0.0 else Hechizo.LIM_DISTANCIA) * Terreno3D.casilla
 	if seco:
 		prevision["rebotes"] = int(prevision.get("rebotes", 0)) + 1
 		return                                         # `al_rebotar` son acciones (hijos, sonidos): en seco no

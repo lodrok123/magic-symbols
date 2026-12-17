@@ -1,0 +1,17 @@
+{
+  "fecha": "2026-12-17",
+  "titulo": "Bosque 01 · La campana del carballo",
+  "juego": false,
+  "etiqueta_recomendacion": "Propuesta de diseño",
+  "carpeta_laminas": "res://docs/conceptos/bosque01_campana_carballo",
+  "puzles": {
+    "carballo": {
+      "existe": "Cofre legendario con glifo=rebote, muro de ruina liso, ss_wall_dmg_02 bajo=si y campana_portico del pulsador de magia. Vincular campana.pulsado a puente.tender y guardar el paso como en puente_cuerda.",
+      "falta": "Montar la sala y probar el tiro en Godot. En BosqueProto01, retirar Rebote del kit inicial y trasladar aquí su entrega de la Laxe si se elige esta versión.",
+      "riesgo": "La campana responde a cualquier magia. Comprobar que ni el haz ni el muro ni una flecha directa alcanzan el bronce desde las orillas. Cerrar el pie del pórtico con piedra maciza y dejar libre el paso por el norte.",
+      "mejora": "La losa y el bloque de granito comparten una veta blanca. Si se agota la tinta, permitir recuperarla junto al cofre. Mantener abierta la vuelta al sur.",
+      "coste": "pequeño",
+      "recomendacion": "aceptar"
+    }
+  }
+}

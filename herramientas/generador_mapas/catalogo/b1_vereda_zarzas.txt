@@ -1,0 +1,26 @@
+; catalogo b1_vereda_zarzas
+; titulo La vereda de las zarzas
+; tipo paso
+; necesita fuego+haz
+; validacion aceptado
+; pide fuego y haz
+; bioma bosque
+; entrada s
+; bocas n
+; espejo no
+;  Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha.
+;  Una vereda de una casilla entre maleza cerrada por dos zarzas secas, una detrás de otra (`seto … rebrota`, la pieza de `muro_fuego_raices`): solo caen si
+;  arden juntas. La flecha prende la primera y rebrota. Fuego + haz de una raya (2 casillas) desde la boca las prende a la vez y se abre el paso.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 2:1 con linea_x desde 2:3 | espera za consumido | espera zb consumido | max 6 | cruza 2:5 a 2:0
+; prueba nada_flecha: golpe fuego za desde 2:3 | nunca zb consumido | durante 6
+; prueba nada_flechas_rapidas: golpe fuego za desde 2:3 | reposo 1.0 | golpe fuego za desde 2:3 | nunca zb consumido | durante 6
+; prueba nada: nunca za consumido | durante 4
+##.##
+##z##
+##z##
+##.##
+.....
+.....
+; pieza zb seto 2 1 rebrota=$ID
+; pieza za seto 2 2 rebrota=$ID

@@ -118,7 +118,8 @@ func _mapa_de(nombre: String) -> Dictionary:
 
 
 func _cargar_nivel(nombre: String) -> void:
-	await cargar(Exportador.ruta_escena(nombre), false)
+	# 17/12: `-- --horneado` prueba el Nivel_<Nombre>.tscn (el editable, el que abre el juego) en vez de las letras, si existe.
+	await cargar(Exportador.ruta_escena(nombre), OS.get_cmdline_user_args().has("--horneado") and HorneadorNivel.existe_nivel(nombre))
 	await _preparar_nivel(nombre)
 
 

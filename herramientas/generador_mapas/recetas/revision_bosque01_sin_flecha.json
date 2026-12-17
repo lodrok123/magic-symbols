@@ -1,0 +1,73 @@
+{
+  "nodos": [
+    {
+      "id": "inicio",
+      "tipo": "inicio",
+      "titulo": "Bosque 01: sin flecha"
+    },
+    {
+      "id": "s1",
+      "tipo": "puzle",
+      "plantilla": "b1_vereda_zarzas"
+    },
+    {
+      "id": "s2",
+      "tipo": "puzle",
+      "plantilla": "b1_antorchas_tronco"
+    },
+    {
+      "id": "s3",
+      "tipo": "puzle",
+      "plantilla": "b1_cortina_zarzas"
+    },
+    {
+      "id": "s4",
+      "tipo": "puzle",
+      "plantilla": "b1_tres_braseros"
+    },
+    {
+      "id": "s5",
+      "tipo": "puzle",
+      "plantilla": "b1_antorcha_oculta"
+    },
+    {
+      "id": "s6",
+      "tipo": "puzle",
+      "plantilla": "b1_doble_rebote"
+    },
+    {
+      "id": "tesoro",
+      "tipo": "tesoro"
+    }
+  ],
+  "uniones": [
+    {
+      "de": "inicio",
+      "a": "s1"
+    },
+    {
+      "de": "s1",
+      "a": "s2"
+    },
+    {
+      "de": "s2",
+      "a": "s3"
+    },
+    {
+      "de": "s3",
+      "a": "s4"
+    },
+    {
+      "de": "s4",
+      "a": "s5"
+    },
+    {
+      "de": "s5",
+      "a": "s6"
+    },
+    {
+      "de": "s6",
+      "a": "tesoro"
+    }
+  ]
+}

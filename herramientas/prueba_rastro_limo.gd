@@ -73,7 +73,8 @@ func _probar_division() -> void:
 	_ok("16/12 los hijos no crecen con el rastro de otro limo (6 s persiguiendo)", crecidos == 0, "%d de %d crecieron" % [crecidos, hijos.size()])
 	for h in hijos:
 		if is_instance_valid(h):
-			_ok("16/12 un pequeño de agua con fuego muere (no se vuelve a partir)", (h as Limo3D).accion_elemento("fuego") == "muere")
+			# 17/12/2026 (kit del Bosque 01): el de agua ya no se parte ni muere de golpe con fuego: recibe el doble de daño.
+			_ok("16/12 un pequeño de agua con fuego no se vuelve a partir (17/12: daño ×2)", (h as Limo3D).accion_elemento("fuego") == "" and is_equal_approx((h as Limo3D).multiplicador("fuego"), Limo3D.MULT_FUEGO_VULNERABLE))
 			break
 	for h in hijos:
 		if is_instance_valid(h):

@@ -37,8 +37,8 @@
 ; pieza cofre cofre 11 7 modelo=legendario glifo=rebote abierto=lugarlaxelaberinto.lugar.cofre
 ; pieza br_o brasero 13 4 encendido=si
 ; pieza br_e brasero 9 4 encendido=si
-; pieza murete_a decorado 6 6 modelo=ss_wall_half_04 giro=-90 bajo=si
-; pieza murete_b decorado 6 7 modelo=ss_wall_half_04 giro=-90 bajo=si
+; pieza murete_a decorado 6 6 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza murete_b decorado 6 7 modelo=ss_wall_dmg_02 giro=-90 bajo=si
 ; muros_ruina 3 3 7 8
 ; pieza br_capilla brasero 5 4
 ; pieza luces contador 11 3 de=5,4 modelo=totem solido=si

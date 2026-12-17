@@ -111,9 +111,61 @@ func _ready() -> void:
 	_capa.add_child(_panel)
 	get_tree().set_auto_accept_quit(false)
 	PlayLog.event("medicion_3d_activa", {"ventana": VENTANA})
+	_metricas_inicio()
+
+
+## --- 17/12/2026 · MÉTRICAS DE JUEGO (Pablo: «añade métricas en el nivel para ver mis acciones») ---
+## Lo que no dice el chat: con qué entra en cada nivel, qué consigue y cuándo (flags: cofres, puzles, jefes), y por dónde anda (posición cada
+## PASO_RECORRIDO s). Lo resume herramientas/metricas_partida.py. Las acciones (hechizos, golpes, daños) ya las apuntaban los demás.
+const PASO_RECORRIDO: float = 2.0
+var _t_recorrido: float = 0.0
+
+
+func _metricas_inicio() -> void:
+	PlayLog.event("nivel_info", {"nivel": String(mundo.get("nivel")) if mundo != null and mundo.get("nivel") != null else "",
+		"kit": Lanzador3D.progresion_de(mundo), "sellos": Array(Repertoire.active_elements()), "glifos": Array(Repertoire.active_sigils()),
+		"huecos": Repertoire.max_sigils_per_page, "paginas": Repertoire.max_pages})      # la vida va en cada «pos» (aquí la jugadora aún no está)
+	if not Flags.i().flag_cambio.is_connected(_al_cambiar_flag):
+		Flags.i().flag_cambio.connect(_al_cambiar_flag)
+
+
+func _al_cambiar_flag(nombre: String, valor: Variant) -> void:
+	PlayLog.event("flag", {"nombre": nombre, "valor": valor, "celda": _celda_jugadora()})
+
+
+func _recorrido(delta: float) -> void:
+	_t_recorrido += delta
+	if _t_recorrido < PASO_RECORRIDO:
+		return
+	_t_recorrido = 0.0
+	var c: Array = _celda_jugadora()
+	if not c.is_empty():
+		PlayLog.event("pos", {"celda": c, "vida": _vida_jugadora()})
+
+
+func _jugadora() -> Node3D:
+	if mundo == null:
+		return null
+	var j: Variant = mundo.get("_jugador")
+	return j as Node3D if j is Node3D and is_instance_valid(j) else null
+
+
+func _celda_jugadora() -> Array:
+	var j: Node3D = _jugadora()
+	if j == null:
+		return []
+	var c: Vector2i = Terreno3D.celda_de(j.position)
+	return [c.x, c.y]
+
+
+func _vida_jugadora() -> float:
+	var j: Node3D = _jugadora()
+	return snappedf(float(j.get("vida")), 0.1) if j != null and j.get("vida") != null else -1.0
 
 
 func _exit_tree() -> void:
+	if Flags.i().flag_cambio.is_connected(_al_cambiar_flag):
+		Flags.i().flag_cambio.disconnect(_al_cambiar_flag)
 	if _captura != null:
 		OS.remove_logger(_captura)
 		_captura = null
@@ -146,6 +198,8 @@ func _process(delta: float) -> void:
 	var real: float = delta / maxf(Engine.time_scale, 0.01) * 1000.0
 	_ms[_i % VENTANA] = real
 	_i += 1
+	if not get_tree().paused:
+		_recorrido(delta)
 	_t_vivas += delta
 	if _t_vivas >= 0.5:
 		_t_vivas = 0.0

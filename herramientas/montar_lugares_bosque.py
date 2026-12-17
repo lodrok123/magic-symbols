@@ -106,7 +106,7 @@ def lugares():
                 '; pieza cofre cofre %s modelo=legendario glifo=rebote abierto=%s.cofre' % (p(3, 4), n),
                 '; pieza br_o brasero %s encendido=si' % p(1, 1), '; pieza br_e brasero %s encendido=si' % p(5, 1),
                 # 12/12 (Pablo: «para los muros usa muros rectos de ruinas, que se siente más lógico si rebotan»): la capilla es de muro de ruina (`; muros_ruina`) y el murete, el muro BAJO del mismo pack
-                dec('murete_a', 'ss_wall_half_04', 8, 3, giro=90.0, bajo='si'), dec('murete_b', 'ss_wall_half_04', 8, 4, giro=90.0, bajo='si'),
+                dec('murete_a', 'ss_wall_dmg_02', 8, 3, giro=90.0, bajo='si'), dec('murete_b', 'ss_wall_dmg_02', 8, 4, giro=90.0, bajo='si'),     # 17/12 (Pablo, ejemplo de la pared rota): el paso de la llama es la pared rota, no el muro bajo
                 '; muros_ruina %s %s' % (p(7, 0), p(11, 5)),
                 '; pieza br_capilla brasero %s' % p(9, 1),
                 '; pieza luces contador %s de=%s modelo=totem solido=si' % (p(3, 0), c(9, 1)),

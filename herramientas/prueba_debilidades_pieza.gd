@@ -165,12 +165,13 @@ func _defecto_del_bosque() -> void:
 		var m: Mundo3D = _mundo_de_nivel(nivel)
 		var g: Combate3D = _goblin(m, "guerrero", cx, 10)
 		cx += 1
-		_ok("3 goblin en el nivel «%s»: débil agua, resiste fuego (como siempre)" % nivel, g.debil == "agua" and g.resiste == "fuego", "debil «%s» resiste «%s»" % [g.debil, g.resiste])
-	_ok("3 la tabla por nivel lo dice: solo «Bosque» (prefijo)", Combate3D.DEBILIDAD_GOBLIN_POR_NIVEL.keys() == ["Bosque"] and String(Combate3D.DEBILIDAD_GOBLIN_POR_NIVEL["Bosque"]["debil"]) == "agua" and String(Combate3D.DEBILIDAD_GOBLIN_POR_NIVEL["Bosque"]["resiste"]) == "fuego")
+		# 17/12/2026 (Pablo, kit del Bosque 01): goblins NEUTROS también en los bosques.
+		_ok("3 goblin en el nivel «%s»: neutro (17/12)" % nivel, g.debil == "" and g.resiste == "", "debil «%s» resiste «%s»" % [g.debil, g.resiste])
+	_ok("3 la tabla por nivel está vacía (17/12)", Combate3D.DEBILIDAD_GOBLIN_POR_NIVEL.is_empty())
 	var agua: Hechizo = Hechizo.construir(load("res://nucleo/water_rune.tres") as RuneData, {})
 	var fuego: Hechizo = Hechizo.construir(load("res://nucleo/fire_rune.tres") as RuneData, {})
 	var gb: Combate3D = _goblin(_mundo_de_nivel("Bosque_02"), "guerrero", 8, 10)
-	_ok("3 y el daño del Bosque no cambia: agua ×1,5 · fuego ×0,75", is_equal_approx(float(gb.decidir_golpe(agua)["mult"]), 1.5) and is_equal_approx(float(gb.decidir_golpe(fuego)["mult"]), 0.75))
+	_ok("3 en el Bosque agua y fuego hacen ×1", is_equal_approx(float(gb.decidir_golpe(agua)["mult"]), 1.0) and is_equal_approx(float(gb.decidir_golpe(fuego)["mult"]), 1.0))
 
 
 # --- 4 · la pieza manda sobre el defecto del Bosque ----------------------------------------------------------------------------
@@ -180,10 +181,10 @@ func _pieza_sobrescribe_el_bosque() -> void:
 	var a: Combate3D = _goblin(m, "guerrero", 3, 13)
 	var b: Combate3D = _goblin(m, "guerrero", 5, 13)
 	var c: Combate3D = _goblin(m, "guerrero", 7, 13)
-	_ok("4 antes de la pieza, los tres tienen el defecto del Bosque", a.debil == "agua" and b.debil == "agua" and c.debil == "agua")
+	_ok("4 antes de la pieza, los tres son neutros (17/12)", a.debil == "" and b.debil == "" and c.debil == "")
 	var z: Puzle3D = _levantar(m, "; pieza p1 vigia 1 1 de=3,13 debil=rayo resiste=agua\n; pieza p2 vigia 2 1 de=5,13 debil=hielo")
 	await _espera(0.3)
-	_ok("4 la pieza sobrescribe el defecto: rayo / agua", a.debil == "rayo" and a.resiste == "agua", "%s/%s" % [a.debil, a.resiste])
-	_ok("4 con solo `debil=` se conserva la resistencia del nivel (hielo / fuego)", b.debil == "hielo" and b.resiste == "fuego", "%s/%s" % [b.debil, b.resiste])
-	_ok("4 el que ninguna pieza toca sigue con el defecto del Bosque", c.debil == "agua" and c.resiste == "fuego")
+	_ok("4 la pieza fija debilidad y resistencia: rayo / agua", a.debil == "rayo" and a.resiste == "agua", "%s/%s" % [a.debil, a.resiste])
+	_ok("4 con solo `debil=` la resistencia sigue vacía (hielo / «»)", b.debil == "hielo" and b.resiste == "", "%s/%s" % [b.debil, b.resiste])
+	_ok("4 el que ninguna pieza toca sigue neutro", c.debil == "" and c.resiste == "")
 	_ok("4 sin avisos", z.avisos.is_empty(), str(z.avisos))

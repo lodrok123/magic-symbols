@@ -449,6 +449,14 @@ static func leer_texto(texto: String, id_defecto: String = "") -> Dictionary:
 							(e["pide_escena"] as Dictionary)[par_e[0]] = par_e[1]
 				"pieza", "puzle":
 					(e["lineas"] as Array).append("; " + t)
+				"muros_ruina":
+					# 17/12/2026 (b1_antorcha_oculta): `; muros_ruina x0 y0 x1 y1` en una PLANTILLA de puzle (antes solo la llevaban los lugares): los `#` de ese
+					# rectángulo salen como muros rectos de ruina (`prueba_test2._en_muros_ruina`). El generador lo traslada (y refleja) al estampar.
+					var mr: PackedStringArray = resto.split(" ", false)
+					if mr.size() >= 4:
+						if not e.has("muros_ruina"):
+							e["muros_ruina"] = []
+						(e["muros_ruina"] as Array).append([mr[0].to_int(), mr[1].to_int(), mr[2].to_int(), mr[3].to_int()])
 			continue
 		(e["filas"] as Array).append(l)
 	var ancho: int = 0
@@ -916,7 +924,7 @@ static func _hay_suelo_en(filas: Array, x: int, y: int, dx: int, dy: int, sala: 
 ## Las directivas que se reconocen (las de arriba). Las líneas `;` que empiezan por otra palabra son comentarios; solo se avisa de las que PARECEN una directiva mal
 ## escrita (ver `_parece_directiva`). `alternativa`, `fuente` y `diseno` son notas que usan muchas plantillas.
 const DIRECTIVAS: Array[String] = ["catalogo", "titulo", "tipo", "pide", "necesita", "validacion", "nota_playtest", "activa", "resuelto", "barrera", "cofre_salida",
-	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "llegada", "salida_en", "da", "papel"]
+	"estira", "ancho_min", "prueba", "cueva", "bioma", "solo_mano", "mixta", "entrada", "bocas", "desde_mapa", "recorte", "pide_escena", "pieza", "puzle", "espejo", "dificultad", "peso", "paso", "llegada", "salida_en", "da", "papel", "muros_ruina"]
 const NOTAS_CONOCIDAS: Array[String] = ["alternativa", "fuente", "diseno", "nota"]
 ## Letras del plano a las que el juego da un sentido (las demás valen, pero quedan como «suelo con esa letra» y la vista les pone un «?»).
 const LETRAS_CONOCIDAS: String = "#.~c TWAzRgvb,uieSGMm-LUtxV_"      # 16/12: `_` = sima (vacío)

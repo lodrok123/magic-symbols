@@ -394,6 +394,8 @@ static func _zonas_playtest(m: Dictionary) -> void:
 	for s in m["salas"]:
 		salas[int(s["id"])] = s
 	var elegido: Dictionary = m.get("puzles_mano", {})
+	if elegido.is_empty():
+		elegido = m.get("puzles", {})      # 17/12/2026: un lote con receta y sin colocación guardada (PtBosque01Tanda) no trae `puzles_mano`: los puzles de la receta
 	var orden: Array = elegido.keys().filter(func(sid: Variant) -> bool: return salas.has(int(sid)))
 	orden.sort_custom(func(a, b) -> bool: return int(salas[a]["dist"]) < int(salas[b]["dist"]))
 	var n: int = 0
@@ -904,7 +906,34 @@ static func escribir_nivel(inf: Dictionary) -> Dictionary:
 	return Exportador.exportar(inf["mapa"], false, {"nodos_escena": inf["nodos"], "dir_copias": dir_copias()})
 
 
-## EXPORTA UN LOTE. `opciones`: "escribir" (bool, true de serie), "solo" (nombre de un nivel), "recolocar", "buscar" (ver `construir`).
+## 17/12/2026 (Pablo, tras quedarse encerrado en el corro de la laxe del Bosque 01: «diseña una prueba al hornear el nivel de que el camino sea transitable de
+## principio al final»). Lanza `herramientas/prueba_camino_transitable.gd` sobre el nivel recién escrito en otro Godot sin ventana (necesita la escena de verdad
+## cargada) y espera. Devuelve {ok, fallos, texto (las líneas FALLO / AVISO / «se corta junto a»), ms}. Sin ejecutable o sin salida legible, ok con aviso.
+static func comprobar_camino(nivel: String) -> Dictionary:
+	var t0: int = Time.get_ticks_msec()
+	var salida: Array = []
+	var args: PackedStringArray = ["--headless", "--fixed-fps", "30", "--path", ProjectSettings.globalize_path("res://"),
+		"--script", "res://herramientas/prueba_camino_transitable.gd", "--", nivel]
+	var codigo: int = OS.execute(OS.get_executable_path(), args, salida, true)
+	var texto: String = "\n".join(PackedStringArray(salida))
+	var lineas: PackedStringArray = []
+	var fallos: int = -1
+	for l in texto.split("\n"):
+		var s: String = String(l).strip_edges()
+		if s.begins_with("FALLO ") or s.begins_with("AVISO ") or s.begins_with("se corta"):
+			lineas.append(s)
+		if s.begins_with("FALLOS:"):
+			fallos = s.substr(7).strip_edges().to_int()
+	var res: Dictionary = {"ok": fallos == 0, "fallos": fallos, "texto": " | ".join(lineas), "ms": Time.get_ticks_msec() - t0}
+	if fallos < 0:
+		res["ok"] = true
+		res["texto"] = "AVISO: no se pudo comprobar el camino (código %d)" % codigo
+	print("  camino transitable %s: %s (%d ms) %s" % [nivel, "OK" if bool(res["ok"]) else "FALLO", int(res["ms"]), String(res["texto"])])
+	return res
+
+
+## EXPORTA UN LOTE. `opciones`: "escribir" (bool, true de serie), "solo" (nombre de un nivel), "recolocar", "buscar" (ver `construir`),
+## "sin_camino" (17/12: no lanzar la prueba del camino transitable tras escribir; de serie se lanza en cada nivel escrito).
 ## Con "escribir", si se ha recolocado, la colocación nueva se guarda en el lote. Devuelve {ok, lote, niveles: [informes], escritos: [rutas], errores: [textos]}.
 static func exportar_lote(nombre: String, opciones: Dictionary = {}) -> Dictionary:
 	var res: Dictionary = {"ok": true, "lote": nombre, "niveles": [], "escritos": [], "errores": []}
@@ -935,6 +964,13 @@ static func exportar_lote(nombre: String, opciones: Dictionary = {}) -> Dictiona
 			continue
 		(res["escritos"] as Array).append_array(w["escritos"])
 		inf["avisos"].append_array(w.get("avisos", []))
+		# 17/12/2026 (Pablo): al hornear, que el camino se ande de principio a fin con las colisiones de verdad (prueba_camino_transitable).
+		if not (w["escritos"] as Array).is_empty() and not bool(opciones.get("sin_camino", false)):
+			var cam: Dictionary = comprobar_camino(String(inf["nombre"]))
+			inf["camino"] = cam
+			if not bool(cam["ok"]):
+				res["ok"] = false
+				(res["errores"] as Array).append("%s: el camino no se anda de principio a fin. %s" % [String(inf["nombre"]), String(cam["texto"])])
 		if bool(inf["recolocado"]) and not (inf["colocacion"] as Dictionary).is_empty():
 			var c: Dictionary = colocado_a_json(inf["colocacion"])
 			for k in c:

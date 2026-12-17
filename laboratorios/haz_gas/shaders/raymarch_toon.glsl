@@ -1,16 +1,9 @@
 #[compute]
 #version 450
-// MODO TOON del haz de gas (9/11/2026, prototipo A de Pablo): la SIMULACION es la del port de lejrimostfa/force-field-vfx-threejs (MIT), pero el DIBUJO es el lenguaje
-// aprobado del fuego del juego (presentacion/vfx/toy/fuego_lelu.gdshaderinc + la rampa de la bola de FuegoToy):
-//   · no se acumula densidad: se busca la SUPERFICIE del campo de fuego f = T·k_T + combustible·k_c, deformado en el borde con las MISMAS texturas de Le Lu
-//     (lenguas, ruido_a, ruido_fino) proyectadas en los planos verticales del dominio, subiendo con el tiempo y arrastradas por la velocidad del gas
-//     (mapa de flujo de dos fases, como el agua de los juegos);
-//   · opacidad = smoothstep(umbral - blandura/2, umbral + blandura/2, f máximo a lo largo del rayo) (el borde de las lenguas: ni duro ni borroso) · transparencia 0,95;
-//   · color = rampa de la bola indexada por (f - umbral) dentro de la superficie (unos centímetros hacia dentro: el centro del chorro sale en el tono claro), con pow(contraste)
-//     y cortada en el tope (0,62 = HAZ_TOPE_CALOR de FuegoToy: naranja con contraste, nunca el tramo amarillo);
-//   · humo: donde manda el hollin, una franja PARDA PLANA de dos tonos (los del humo del haz y del FuegoToy), con el mismo borde recortado.
-// Sin luz por volumenes, sin ACES propio, sin viñeta: sale tal cual al color de la escena del lab (el entorno normal del lab hace su tonemap como con FuegoToy).
-// Salida igual que el raymarch realista (rgb premultiplicado, a = lo que queda del fondo) para que compone.glsl no cambie.
+// Fuego volumétrico V4. Simulación de lejrimostfa/force-field-vfx-threejs (MIT).
+// El gas determina la superficie. La envolvente se abre y se afina hacia la punta.
+// El pigmento depende de la profundidad y de dos trazos en coordenadas del dominio.
+// Se conserva la interfaz compartida de HazGasRaymarch y su salida premultiplicada.
 layout(local_size_x = 8, local_size_y = 8, local_size_z = 1) in;
 #include "gas_comun.glslinc"
 #include "vista_comun.glslinc"
@@ -94,9 +87,49 @@ Campo campo(vec3 pos) {
 	// solo en la franja del borde se gasta en ruido: el interior ya es solido y lo vacio, vacio
 	if (abs(f - UMBRAL) < AMP || abs(h - UMBRAL_HUMO) < AMP) {
 		float n = lenguas_en(pos, textureLod(vel, uvw, 0.0).xyz) - 0.5;
-		c.fuego = f + n * AMP;
+		c.fuego = f + n * AMP * 0.43;
 		c.humo = h + n * AMP * 0.45;         // el humo, menos roto que la llama (bocanadas planas, como humo_toon)
 	}
+	// Surcos en el volumen, en coordenadas del dominio. Dos escalas de
+	// curva avanzan hacia -X. Se protege el eje y el campo de gas no cambia.
+	if (f > 0.035) {
+		vec3 a = (pos-P.nozzle.xyz) / ESC_M;
+		float avance = max(0.,-pos.x)/max(1.,abs(P.target.x));
+		float pluma = smoothstep(.34,.98,avance);
+		vec2 yz = (pos.yz-mix(P.nozzle.yz,P.target.yz,clamp(avance,0.,1.)))/ESC_M;
+		float fase = .99*a.x + T_TOON*5.2 + .38*sin(.49*a.x+T_TOON*2.7);
+		float rot = .52*sin(fase*.68)+.23*sin(fase*1.25);
+		vec2 u = mat2(cos(rot),sin(rot),-sin(rot),cos(rot))*yz;
+		u += vec2(.29*sin(fase+u.y*.9),.24*cos(fase*.88+u.x*.82))*pluma;
+		float hueco = .53*sin(u.x*3.1+.75*sin(u.y*1.55+fase))+
+					  .47*cos(u.y*3.35+.91*sin(fase*.63+u.x*1.30));
+		float exterior = smoothstep(.28,1.52,length(yz));
+		float erosion = smoothstep(-.19,.67,hueco);
+		// Conservar la raiz y dejar que el gas abra dos puntas de distinta longitud.
+		float d = (P.target.x-pos.x)/ESC_M;
+		float apertura = smoothstep(.40,1.10,avance);
+		float ala = smoothstep(-1.3,1.65,d);
+		vec2 lateral = yz;
+		lateral.x -= max(d,0.)*.29;
+		float latido = sin(fase*.68+.21*yz.y);
+		float lado = sin(.71*d-2.7*T_TOON);
+		vec2 alto = lateral - vec2(.60+.44*latido,.78+.43*lado)*ala;
+		vec2 bajo = lateral + vec2(.34-.18*lado,.95+.36*latido)*ala;
+		float env = mix(.62,1.52,apertura) + .13*latido*apertura;
+		float rA = length(alto*vec2(.90,1.06))/(env*(1.-.72*smoothstep(.70,4.7,d)));
+		float rB = length(bajo*vec2(1.05,.94))/(env*(1.-.78*smoothstep(.05,3.55,d)));
+		float borde = min(rA,rB+.09*ala);
+		float cola = smoothstep(2.40,5.25,d+.53*hueco+.34*lado);
+		float perfil = (1.-smoothstep(.76,1.54,borde+.12*hueco))*(1.-cola);
+		float factor = mix(1.,perfil,smoothstep(.34,.88,avance));
+		float peso = pluma*(.16+.84*exterior);
+		float llama = max(0.,c.fuego*(1.-peso*(.15+.58*erosion))-.11*peso*erosion);
+		c.fuego = llama*factor;
+	}
+	// El humo se dispersa al rebasar la punta. Mantener el color del humo original.
+	float salida = (P.target.x-pos.x)/ESC_M;
+	float desvanece = smoothstep(-1.4,5.5,salida);
+	c.humo *= 1.-.83*desvanece;
 	return c;
 }
 
@@ -169,11 +202,29 @@ void main() {
 		// FUEGO: el borde de las lenguas de fuego_lelu
 		float a_f = smoothstep(UMBRAL - BLANDURA * 0.5, UMBRAL + BLANDURA * 0.5, f_max) * 0.95;
 		float fi = max(f_dentro, f_max * step(1e8, t_fuego));
-		float idx = clamp((fi - UMBRAL) * ESC_RAMPA, 0.0, 1.0);
-		idx = pow(idx, CONTRASTE) * TOPE;
-		vec3 c_f = srgb_a_lineal(textureLod(rampa, vec2(idx, 0.5), 0.0).rgb);
+		// Pinceladas orientadas en el dominio del gas. La superficie y su profundidad
+		// siguen procediendo de la marcha por la textura 3D del juego.
+		vec3 c_f = vec3(0.55,0.055,0.009);
+		if (a_f > 0.001) {
+			vec3 hit = ro + rd * min(t_fuego,tFar);
+			vec3 q = (hit-P.nozzle.xyz)/ESC_M;
+			float phase = q.x*.94+T_TOON*5.2;
+			float sweep = .33*sin(phase+.85*q.z)+.16*sin(.59*phase+q.y*1.9);
+			vec2 arc = vec2(q.y+sweep, q.z+.36*cos(phase*.74+.8*q.y));
+			float curl = sin(arc.x*3.6+1.6*sin(arc.y*2.+phase*.63));
+			float ribbon = 1.-smoothstep(.10,.64,abs(curl+.25*cos(phase+arc.y)));
+			float wash = textureLod(ruido_a,vec2(q.x*.096+T_TOON*.54,arc.x*.56+arc.y*.39),0.).r;
+			float bristle = textureLod(ruido_fino,vec2(q.x*.17+T_TOON*.77,arc.y*1.07+arc.x*.68),0.).r;
+			float mass = clamp((fi-UMBRAL)*ESC_RAMPA,0.,1.);
+			float v = .90*pow(mass,max(.01,CONTRASTE/1.5))*(TOPE/.62) + .23*(wash-.5)+.038*(bristle-.5)
+					+ .24*ribbon*smoothstep(.04,.44,mass)+.07*curl;
+			c_f = mix(c_f,vec3(1.04,.185,.014),smoothstep(.0,.32,v));
+			c_f = mix(c_f,vec3(1.36,.51,.048),smoothstep(.31,.74,v));
+			c_f = mix(c_f,vec3(1.48,1.02,.37),smoothstep(.76,1.10,v));
+			c_f *= .98+.04*bristle;
+		}
 		// HUMO: franja parda plana de dos tonos (humo del FuegoToy 0,20 0,10 0,06 y el del haz 0,30 0,15 0,09, en sRGB), borde recortado igual
-		float a_h = smoothstep(UMBRAL_HUMO - BLANDURA * 0.5, UMBRAL_HUMO + BLANDURA * 0.5, h_max) * OPAC_HUMO;
+		float a_h = smoothstep(UMBRAL_HUMO - BLANDURA * 0.5, UMBRAL_HUMO + BLANDURA * 0.5, h_max) * OPAC_HUMO * .52;
 		// tonos en sRGB (como los Color() del humo de FuegoToy y del haz) pasados a lineal
 		vec3 c_h = srgb_a_lineal(mix(vec3(0.20, 0.10, 0.06), vec3(0.30, 0.15, 0.09), h_tono));
 		if (t_humo < t_fuego) {

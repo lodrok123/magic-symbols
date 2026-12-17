@@ -1,0 +1,94 @@
+; catalogo b1_doble_rebote
+; titulo La antorcha de los dos rebotes
+; tipo premio
+; necesita fuego+flecha+rebote
+; validacion pendiente
+; pide fuego, flecha y dos rebotes
+; resuelto cofre.abierto
+; bioma bosque
+; espejo no
+;  Pablo, 17/12/2026: «un puzzle de rebote que necesites 2 glifos de rebote (dos muros que rebotan hasta llegar a una antorcha lejana)». En el juego la
+;  primera versión salió «a cambiar: no es resolvible»; después Pablo decidió que cada rebote suma el vuelo de una flecha (Hechizo.REBOTE_SUMA_FLECHA) y
+;  que cada rebote reinicia el vuelo: fuego + flecha + rebote + rebote = tramos de unas 4 casillas. Rehecha: un pasillo bajo (una casilla de alto) dentro
+;  de la ruina, con la antorcha al fondo, a 4 casillas; se entra por dos muretes (pasa la llama, no se pasa a pie). La llama entra por los muretes, rebota
+;  en el fondo o en el techo, otra vez en el techo o el suelo, y recorre el pasillo hasta la antorcha. Con un solo rebote (aunque sean dos flechas) muere
+;  en la segunda pared; de frente no se ve. Se tira desde cuatro casillas de la sala. Diseño buscado con un trazador de rayos (17/12).
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego -5:-1 con flecha+rebote+rebote desde 2:3 | espera br encendido | max 5 | abre cofre
+; prueba solucion B: golpe fuego -6:-1 con flecha+rebote+rebote desde 3:3 | espera br encendido | max 5
+; prueba solucion C: golpe fuego -5:-1 con flecha+rebote+rebote desde 3:4 | espera br encendido | max 5
+; prueba solucion D: golpe fuego 6:-3 con flecha+rebote+rebote desde 1:3 | espera br encendido | max 5
+; prueba nada_cofre: nunca cofre cerrado | durante 4
+; prueba nu_13_m5m1: golpe fuego -5:-1 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_13_m6m1: golpe fuego -6:-1 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_13_6m3: golpe fuego 6:-3 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_13_m4m1: golpe fuego -4:-1 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_13_m3m1: golpe fuego -3:-1 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_13_51: golpe fuego 5:1 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_13_40: golpe fuego 4:0 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_13_00: golpe fuego 0:0 con flecha+flecha+rebote desde 1:3 | nunca br encendido | durante 4
+; prueba nu_23_m5m1: golpe fuego -5:-1 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_23_m6m1: golpe fuego -6:-1 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_23_6m3: golpe fuego 6:-3 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_23_m4m1: golpe fuego -4:-1 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_23_m3m1: golpe fuego -3:-1 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_23_51: golpe fuego 5:1 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_23_40: golpe fuego 4:0 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_23_00: golpe fuego 0:0 con flecha+flecha+rebote desde 2:3 | nunca br encendido | durante 4
+; prueba nu_33_m5m1: golpe fuego -5:-1 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_33_m6m1: golpe fuego -6:-1 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_33_6m3: golpe fuego 6:-3 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_33_m4m1: golpe fuego -4:-1 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_33_m3m1: golpe fuego -3:-1 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_33_51: golpe fuego 5:1 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_33_40: golpe fuego 4:0 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_33_00: golpe fuego 0:0 con flecha+flecha+rebote desde 3:3 | nunca br encendido | durante 4
+; prueba nu_14_m5m1: golpe fuego -5:-1 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_14_m6m1: golpe fuego -6:-1 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_14_6m3: golpe fuego 6:-3 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_14_m4m1: golpe fuego -4:-1 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_14_m3m1: golpe fuego -3:-1 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_14_51: golpe fuego 5:1 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_14_40: golpe fuego 4:0 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_14_00: golpe fuego 0:0 con flecha+flecha+rebote desde 1:4 | nunca br encendido | durante 4
+; prueba nu_24_m5m1: golpe fuego -5:-1 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_24_m6m1: golpe fuego -6:-1 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_24_6m3: golpe fuego 6:-3 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_24_m4m1: golpe fuego -4:-1 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_24_m3m1: golpe fuego -3:-1 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_24_51: golpe fuego 5:1 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_24_40: golpe fuego 4:0 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_24_00: golpe fuego 0:0 con flecha+flecha+rebote desde 2:4 | nunca br encendido | durante 4
+; prueba nu_34_m5m1: golpe fuego -5:-1 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nu_34_m6m1: golpe fuego -6:-1 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nu_34_6m3: golpe fuego 6:-3 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nu_34_m4m1: golpe fuego -4:-1 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nu_34_m3m1: golpe fuego -3:-1 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nu_34_51: golpe fuego 5:1 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nu_34_40: golpe fuego 4:0 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nu_34_00: golpe fuego 0:0 con flecha+flecha+rebote desde 3:4 | nunca br encendido | durante 4
+; prueba nd_1_3: golpe fuego br con flecha+flecha+flecha desde 1:3 | nunca br encendido | durante 3
+; prueba nd_2_3: golpe fuego br con flecha+flecha+flecha desde 2:3 | nunca br encendido | durante 3
+; prueba nd_3_3: golpe fuego br con flecha+flecha+flecha desde 3:3 | nunca br encendido | durante 3
+; prueba nd_1_4: golpe fuego br con flecha+flecha+flecha desde 1:4 | nunca br encendido | durante 3
+; prueba nd_2_4: golpe fuego br con flecha+flecha+flecha desde 2:4 | nunca br encendido | durante 3
+; prueba nd_3_4: golpe fuego br con flecha+flecha+flecha desde 3:4 | nunca br encendido | durante 3
+; prueba nd_0_5: golpe fuego br con flecha+flecha+flecha desde 0:5 | nunca br encendido | durante 3
+; prueba nd_1_5: golpe fuego br con flecha+flecha+flecha desde 1:5 | nunca br encendido | durante 3
+; prueba nd_2_5: golpe fuego br con flecha+flecha+flecha desde 2:5 | nunca br encendido | durante 3
+; prueba nd_3_5: golpe fuego br con flecha+flecha+flecha desde 3:5 | nunca br encendido | durante 3
+; prueba nd_4_5: golpe fuego br con flecha+flecha+flecha desde 4:5 | nunca br encendido | durante 3
+; prueba nd_5_5: golpe fuego br con flecha+flecha+flecha desde 5:5 | nunca br encendido | durante 3
+; prueba nd_6_5: golpe fuego br con flecha+flecha+flecha desde 6:5 | nunca br encendido | durante 3
+#######
+#....T#
+#..####
+#...###
+#...###
+.......
+; muros_ruina 0 0 6 4
+; pieza mv0 decorado 1 2 modelo=ss_wall_dmg_02 bajo=si
+; pieza mv1 decorado 2 2 modelo=ss_wall_dmg_02 bajo=si
+; pieza br brasero 5 1 $MODELO
+; puzle marca cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza cofre cofre 1 4 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=oro:40+pocion:1

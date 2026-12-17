@@ -22,12 +22,15 @@ const PIEZAS: String = "res://arte/piezas/"
 const PIEZAS_LOSTCAVE: String = "res://arte/lostcave/piezas/"
 ## 25/11: los muros finos del pack Stylescape: Ruins (`ss_*`, estilo «ruinas»), también fuera de git.
 const PIEZAS_STYLESCAPE: String = "res://arte/stylescape/piezas/"
+const PIEZAS_PURE_NATURE: String = "res://arte/pure_nature/piezas/"
 const BIBLIOTECA: String = "res://mundo/datos_nivel/suelo_tipos.tres"
 
 
 static func ruta_pieza(id: String) -> String:
 	if id.begins_with("ss_"):
 		return PIEZAS_STYLESCAPE + id + ".tscn"
+	if id.begins_with("pn_"):
+		return PIEZAS_PURE_NATURE + id + ".tscn"      # 17/12/2026: los árboles y rocas de Pure Nature que pone el bosque de hoy (sin esto, al hornear el Bosque 01 se quedaban fuera ~2300)
 	return (PIEZAS_LOSTCAVE if id.begins_with("lost_") else PIEZAS) + id + ".tscn"
 const S: float = 2.3
 const ALTO: float = 2.3 * 0.45

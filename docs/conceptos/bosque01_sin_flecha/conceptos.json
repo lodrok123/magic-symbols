@@ -1,0 +1,70 @@
+{
+ "puzzles": [
+  {
+   "id": "vereda_zarzas",
+   "titulo": "1 · La vereda de las zarzas (haz)",
+   "nivel": "Bosque 01 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva de bosque con dos `seto … rebrota=$ID` en fila (la pieza de `muro_fuego_raices`).",
+   "objetivo": "Que el haz siga haciendo falta en el bosque desde el principio, con lo que trae la jugadora de la cueva.",
+   "antes": "Una vereda estrecha entre maleza, cerrada por dos zarzas secas una detrás de otra.",
+   "solucion": "Fuego + haz de una raya desde la boca: prende las dos a la vez y caen.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la plantilla y su `; prueba` (solución con haz y `nada_flecha`)."
+  },
+  {
+   "id": "antorchas_tronco",
+   "titulo": "2 · Las cuatro antorchas del tronco (haz) · épico de vida",
+   "nivel": "Bosque 01 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva desde `haz_fila_braseros` (a cambiar): 4 antorchas `dura=2` y tótem; cofre épico `da=fragmento_savia:1`.",
+   "objetivo": "El examen del haz en el bosque, que cabe en el haz normal (Pablo no descubrió el haz sostenido, 17/12).",
+   "antes": "Claro con un tronco caído y cuatro antorchas apagadas clavadas a lo largo; un tótem al fondo.",
+   "solucion": "Fuego + haz de dos rayas desde la punta: prende las cuatro juntas; el tótem hace aparecer el cofre épico.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la plantilla y medir que el haz de 2 rayas llega a la cuarta desde la punta."
+  },
+  {
+   "id": "cortina_zarzas",
+   "titulo": "3 · La cortina de zarzas (muro)",
+   "nivel": "Bosque 01 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "`muro_fuego_raices` (a cambiar: «no puedo pasar el puzzle») pasado a bosque, con la marca de dónde ponerse.",
+   "objetivo": "Enseñar el muro recién ganado, sin poder seguir sin él.",
+   "antes": "Un paso de tres casillas entre maleza cerrado por zarzas secas en fila de lado a lado.",
+   "solucion": "Ponerse pegada a la fila y lanzar fuego + muro de tres rayas: arden juntas y caen.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la versión de bosque y la pista de dónde ponerse."
+  },
+  {
+   "id": "tres_braseros",
+   "titulo": "4 · Los tres braseros del santuario (muro) · épico de tinta",
+   "nivel": "Bosque 01 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "Plantilla nueva: tres `brasero dura=1.5` y tótem `contador`; cofre épico `da=fragmento_tintero:1`.",
+   "objetivo": "Segundo uso del muro, ahora para encender (no para despejar), con premio.",
+   "antes": "Un pequeño santuario entre rocas con tres braseros en fila de lado a lado.",
+   "solucion": "Fuego + muro de tres rayas delante del centro: los tres prenden a la vez y aparece el cofre épico.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: la plantilla y comprobar que el muro de fuego enciende braseros (hasta ahora se ha usado contra setos)."
+  },
+  {
+   "id": "antorcha_oculta",
+   "titulo": "5 · La antorcha escondida tras la ruina (rebote)",
+   "nivel": "Bosque 01 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "`rebote_brasero_pared` (pendiente, ya en BosqueProto01) con muros de ruina rectos (`; muros_ruina`) en vez de roca.",
+   "objetivo": "Usar el rebote recién ganado en la laxe; Pablo: «antorcha oculta que solo se pueda encender rebotando una llama».",
+   "antes": "Claro con una capilla de ruina cerrada; dos casillas de ventana dejan ver solo su parte baja.",
+   "solucion": "Flecha de fuego con rebote por la ventana contra la pared del fondo: rebota hasta la antorcha; aparece un cofre.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: pasar las paredes de la capilla a ruina y medir el alcance (hoy pide cinco flechas + rebote: 6 glifos, más que los 3 huecos)."
+  },
+  {
+   "id": "orden",
+   "titulo": "Orden: dónde va cada puzle y dónde se ganan el muro y el rebote",
+   "nivel": "Bosque 01 (oficial, en diseño)",
+   "sala": 0,
+   "receta": "Receta nueva del Bosque 01 (algoritmo de bosque, mapa más extenso).",
+   "objetivo": "Aceptar el orden antes de montar el nivel.",
+   "antes": "Decisión de Pablo del 17/12 (kit del Bosque 01).",
+   "solucion": "Haz primero (lo que trae de la cueva), muro en el primer tercio, rebote a mitad.",
+   "reutilizacion_y_trabajo_pendiente": "Qué falta: el cofre legendario del muro (qué puzle lo guarda) y la receta del nivel."
+  }
+ ]
+}

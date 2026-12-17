@@ -17842,3 +17842,89 @@ Decisión de Pablo: hacer la fase 1 de `docs/REVISION_PUEBLO_SUMICIO_2026-12-12.
 - Sala del haz (SalaVenaRecta): dos raíces (`ventana=0.8`) en vez de nueve; las cubre el haz recién ganado sin sostener. Pablo no encontró el haz sostenido (mantener antes de soltar es la sobrecarga). El resto de la fila, atrezo.
 - Sala central: mecha de arriba de dos raíces; braseros `solo_mecha=si` (nuevo en Puzle3D/Reactivo3D: un hechizo o pulso de lleno no los enciende). Pablo: «he hecho trampa con flecha». Las raíces que arden juntas encienden ya el brasero de mecha que tocan.
 - Cofre del jefe: `JEFE_DA` empieza por `fragmento_savia` (la ceremonia presenta lo primero); icono `arte/iconos/fragmento_savia.png` de la lámina de Meshy. Pablo: «tiene que aparecer en el botín, no el oro».
+
+
+17/12 (Claude). **Decisiones de Pablo (chat, 17/12): las 13 preguntas de «Decide Pablo»**, contestadas en el chat tras el análisis del proyecto del 17/12. Tarjetas borradas del tablero una vez anotadas.
+1. **Primer libro y glifos** («Primer libro: ¿7 glifos…?»): «No hay problema entre los distintos glifos que hay y los huecos disponibles». La ruta lleva los 7 glifos (flecha, haz, muro, raido, suelo, rebote, buscar); `Lanzador3D.CAPACIDAD_RUTA_DEMO` deja de ser provisional.
+2. **Sima** (MS-361): caer a una sima quita un daño pequeño y devuelve al borde. Caer a un foso −1 con fondo sigue sin daño.
+3. **Arqueros y lobernos fuera de pantalla**: el arquero solo dispara si está en pantalla (alcance recortado o se acerca hasta verse); los lobernos siguen acechando fuera y se ven al saltar.
+4. **pista_dos_piedras**: las dos placas abren la verja, cada una con su cerrojo; el cofre queda detrás.
+5. **Receptor de pulso**: lee el estado «vibra» venga de donde venga (regla R1 de PRINCIPIOS_PUZLES_2026-12-16).
+6. **Reactividad R2** (13 casos de seto, tronco y barril): **la tabla manda**. Las piezas pasan a hacer lo que dice la tabla general de materiales (el seto crece con agua, el tronco se astilla con tierra…), aunque cambie puzles ya aceptados: hay que revisar los puzles afectados.
+7. **Titán de Terra Fina**: plano de presentación una sola vez al cruzar el puente (escena corta sin control) y luego la cámara fija. Hace falta el titán de lejos (cabeza, hombros y brazos).
+8. **Aspecto del piloto en el bosque del juego** (MS-351): todavía no. «Vamos a hacer un nivel bosque 01 para ir creando una demo».
+9. **Sombra del piloto de bosque** (MS-352): más oscuro solo fuera del camino (interior de las masas y bordes); claros y recorrido como están.
+10. **Casteo con el libro** (MS-339): entre lanzamientos el libro se queda 1,5 s en la mano y luego vuelve a la cadera; apuntar con el bucle de UAL para todos los hechizos se queda como está. La 3 (libro que se abre) ya está hecha con el grimorio articulado (MS-441, en revisión).
+11. **Animaciones del bloque A**: grito de guerra de los goblins solo al matar a la jugadora; la Santa Compaña reza como letanía mientras nadie la mira; la electrocución espera al rayo; los clips kim_* de NPC: Claude propone quién y dónde en Monte Sumicio.
+12. **SFX abiertos** (MS-355): lo recomendado (N12 a −18 dB, la salida sin sonido, la falta de tinta con el fallo común `sello_no`); el resto se afina jugando.
+13. **Commit e78e47b**: olvidarlo, no hace falta.
+Criba del tablero (chat, 17/12): lo de «Para probar» y «Para revisar» que no toca la ruta de la demo pasa a una lista aparte, «Fuera de la ruta (criba 17/12)», sin cerrarlo.
+
+
+## 17/12/2026 · Kit del Bosque 01 (segunda zona de la ruta) · decisión de Pablo (chat, tarjeta «Kit de hechizos del Bosque 01»)
+Se parte de lo que la jugadora gana en la Cueva de Terra Fina prototipo (fuego; flecha y haz; brazal de resguardo, hoja de grimorio, tintero, savia).
+- **Recompensas obligatorias:** la segunda geometría, el **muro** (línea vertical); el **tercer hueco de glifo** (antes había dos); el glifo **rebote a mitad del nivel**.
+- **Puzles:** los propios de esas geometrías, y que pidan expresamente hacer la geometría concreta.
+- **Mapa:** más extenso, para explorar, con cofres básicos más repartidos y **dos cofres épicos** (mejora de vida y mejora de tinta) en dos puzles que pidan expresamente haz y muro.
+- **Muros físicos:** evitarlos, salvo algún puzle posterior al rebote (por ejemplo, una antorcha oculta que solo se enciende rebotando una llama).
+- **Enemigos:** limos de agua y de tierra (vulnerables al fuego); goblins guerrero, arquero y chamán, no siempre todos juntos.
+- **Agua:** no se da hasta el final; como la demo acaba en el Canouro, la demo se juega sin el sello de agua.
+
+
+## 17/12/2026 · Bosque 01: ajustes del kit · decisión de Pablo (chat, tarjeta «Bosque 01: cuatro ajustes para que el kit funcione»)
+1. **Goblins neutros en los bosques**: ya no resisten el fuego ni son débiles al agua (no hay agua en la demo).
+2. **Limos de agua y de tierra vulnerables al fuego**: el fuego les hace el doble de daño y no los parte.
+3. **Huecos de glifo**: la cueva empieza con **2 huecos** por página y **el elemental (Xigantón) da el tercero**. El tercer hueco deja de ser recompensa del Bosque 01, que se queda con el muro y el rebote a mitad.
+4. La tierra se sigue dando en las ruinas. Pablo: dividir el trabajo en tareas pequeñas e ir atacándolas poco a poco.
+5. **Métricas en el nivel**: registrar las acciones de Pablo al jugar para tener información que él no cuenta en el chat; si al revisarlas se ve algo, preguntarle directamente.
+6. **Tanda pequeña de puzles que no se puedan pasar con flecha**, para el laboratorio de conceptos.
+
+
+## 17/12/2026 · Tanda bosque01_sin_flecha: veredicto de Pablo (laboratorio de conceptos)
+Aceptados los cinco puzles y el orden: vereda de las zarzas (haz), cuatro antorchas del tronco (haz, épico de vida), cortina de zarzas (muro), tres braseros del santuario (muro, épico de tinta), antorcha escondida tras la ruina (rebote) y el orden haz → muro (primer tercio) → rebote (mitad).
+- Cortina de zarzas, comentario de Pablo: «Revisar que muro se puede crear dentro de las zarzas; si no es posible, permitir hacerlo».
+
+## 17/12/2026 · Muro de fuego pegado a la mano y sin fuego amigo (respuesta de Pablo a la pregunta del muro)
+Pablo: «a la altura de la mano. Quita el fuego amigo para evitar daños indeseados».
+- El muro de fuego sigue naciendo pegado a la mano: en la casilla de delante de la jugadora (DISTANCIA_MURO 1; con 0,5 o 0 caía en su propia casilla y dejaba de tocar las zarzas, medido). La cortina de zarzas se resuelve pegada a ellas, con la marca en el suelo de la lámina.
+- Fuego amigo apagado de serie (HechizoVivo.FUEGO_AMIGO = false): los hechizos de la jugadora no la dañan, tampoco el rayo sobre el agua que pisa.
+
+
+## 17/12/2026 · Rendimiento de la cabaña: probar los árboles por distancia (respuesta de Pablo)
+Pregunta del tablero: la cabaña pintada va a 30 fps por los árboles de Meshy y la sombra del sol del agua; cómo arreglarlo. Pablo (chat): «sí, pruébalo en la cabaña con botón para comparar y mide el rendimiento y si afecta visualmente al aspecto». Se monta como prueba la opción A: lotes troceados, calidad normal cerca, LOD más basto lejos y sombra del sol del agua solo cerca. No pasa a los demás bosques hasta que Pablo vea la comparación.
+
+
+## 17/12/2026 · Árboles por distancia: modo Rápido para todos los bosques (veredicto de Pablo)
+Pablo, tras probar la cabaña con la tecla L: «probado con lod 0,12 no aprecio empeoramiento de la calidad y sí veo mejora en el rendimiento, vamos por ahí».
+- Modo Rápido de serie: árboles con calidad normal a menos de 18 u de la cámara; más lejos, LOD 0,12 y sin sombra. Sombra del sol del agua hasta 15 u.
+- Se lleva a todos los bosques con piloto, no solo a la cabaña.
+
+## 17/12/2026 · El rebote renueva el alcance (respuesta de Pablo, antorcha escondida)
+Pablo: «rebote suma alcance (es como si volviera a lanzarse)». Al rebotar, la flecha recupera su alcance entero desde el punto del rebote. Así la antorcha escondida del Bosque 01 cabe en 3 huecos (fuego + flecha + flecha + rebote).
+
+## 17/12/2026 · Puzle de doble rebote: viajar + 2 rebotes (respuesta de Pablo)
+Pablo: «viajar + 2x rebote (rebota dos veces). Cada rebote reinicia el vuelo (da más alcance)». El puzle de la antorcha lejana se hace con fuego + flecha + rebote + rebote (3 huecos); cada rebote reinicia el vuelo (ya en el juego desde la decisión anterior del 17/12).
+
+## 17/12/2026 · Bosque 01: veredicto jugando PtBosque01Tanda (revisiones.jsonl)
+Aceptados en el juego: la vereda de las zarzas, las cuatro antorchas del tronco, la cortina de zarzas y los tres braseros. «A cambiar: no es resolvible»: la antorcha escondida y la antorcha de los dos rebotes. Causa (registro de la partida): Pablo escribió fuego + flecha + rebote y lanzó 19 veces; la escondida pedía dos flechas y la doble dos rebotes, y con un glifo de flecha cada tramo vuela unas 2 casillas. Además cada intento cuesta 22 de tinta (11 veces sin tinta). Con tramos de 2 casillas no sale ningún diseño con margen (unas 150.000 salas probadas con el trazador): pregunta en «Decide Pablo».
+
+## 17/12/2026 · El rebote suma el vuelo de una flecha (respuesta de Pablo a «Rebote: ¿cuánto vuela cada tramo?»)
+Pablo: «Rebote suma una flecha». En lo que vuela, cada glifo de rebote suma +1 casilla de vuelo, como una flecha más (tope el de la flecha, 6), y con la decisión anterior cada rebote reinicia el vuelo entero: fuego + flecha + rebote = tramos de unas 3 casillas; + rebote + rebote = 4. Interruptor `Hechizo.REBOTE_SUMA_FLECHA`. Vale para todo el juego. La antorcha escondida pasa a resolverse con fuego + flecha + rebote; la de los dos rebotes se rehace como un pasillo bajo con la antorcha al fondo.
+
+## 17/12/2026 · Puzles de rebote: el concepto vale; que se lea por dónde pasa la llama
+Playtest de PtBosque01Tanda (segunda vuelta): Pablo resuelve la antorcha escondida y la de los dos rebotes. Veredicto: «el concepto ya está bien; solo lo haría más claro dónde puedes disparar y dónde no» y, en la doble, «aprovechar las paredes con hueco para que el rebote salga de ahí; ahora mismo solo es un problema geométrico». Aplicado: los muros de un `; muros_ruina` (donde rebota el hechizo) salen LISOS, sin ventanas ni desperfectos (`paredes_stylescape.muros(…, sin_huecos)`), y el paso de la llama es un muro con ventanas (`ss_wall_windows_01 bajo=si`): hueco = pasa la llama, liso = rebota.
+
+## 17/12/2026 · Paso de la llama: la pared rota
+Pablo puso de ejemplo un muro de ruina con un hueco roto: el paso de la llama en los puzles de rebote es `ss_wall_dmg_02` (huecos con alféizar), no las ventanas en arco.
+
+## 17/12/2026 · Prototipo del Bosque 01 para el playtest
+Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado. Crea el prototipo para el playtesteo». Nivel nuevo Bosque01Prototipo01 (receta y lote bosque01_prototipo; no toca BosqueProto01 ni la ruta), con el kit del 17/12: se entra con fuego, flecha y haz y 3 huecos; la piedra del muro da el MURO en el primer tercio (la cortina de zarzas es su primer uso) y la laxe da el REBOTE a mitad. Épicos: vida en las antorchas del tronco (haz) y tinta en los tres braseros (muro). Muros de ruina solo en las salas de rebote (y en la fila de antorchas del tronco, aceptada así). Enemigos: limos de agua y tierra, goblins en la emboscada y goblins con chamán al final. La capilla de la laxe pasa a tener la pared rota, como el resto de pasos de la llama. Pendiente de jugar.
+
+
+- 17/12/2026 · Playtest del prototipo del Bosque 01 (Pablo: «no he podido pasar la sala de los goblins»). Los goblins de una sala de combate salen al encuentro por el pasillo; si ella entraba en la sala con uno fuera, la puerta (cerrojo) se cerraba y lo dejaba fuera para siempre, y la sala no se abría nunca. Arreglado para todas las salas con cerrojo: la puerta espera a que no quede fuera ninguno vivo de los que nacen dentro. Prueba en prueba_bosque01_prototipo.
+
+- 17/12/2026 · Playtest 2 del prototipo del Bosque 01. Decisiones de Pablo: (1) «No hagas colisiones por grid, porque generan muros invisibles» (en la laxe no se podía salir del corro de piedras). Desde ahora el decorado, los braseros, las antorchas y los cofres chocan solo con su modelo; la franja anti-colarse del 12/11 queda solo en lo que cierra un paso de puzle (seto, bloque, puerta, muro rompible, barril) (Terreno3D.FuenteSolidez._cierra_paso). (2) «El puzzle de rebote ha funcionado bien y se entiende bien. Este es el mejor puzzle que tenemos» (b1_antorcha_oculta / b1_doble_rebote con muros lisos y pared rota ss_wall_dmg_02). (3) «El muro debe tener más impacto a lo ancho»: el muro va a la rejilla (Lanzador3D.GeometriaV2._celdas_muro_rejilla): siempre la fila de delante de la casilla de la jugadora, con tantas casillas a cada lado como casillas enteras mida su semieje (3 rayas = 3 casillas), esté donde esté dentro de su casilla.
+
+- 17/12/2026 · Pablo: «para evitar este problema, diseña una prueba al hornear el nivel de que el camino sea transitable de principio al final». Hecho: herramientas/prueba_camino_transitable.gd carga la escena y anda el suelo por una rejilla fina (0,25 u) con la misma pregunta que mueve a la jugadora (Jugador3D._puede_estar), dando por resueltos solo los puzles que cierran pasos (setos, puertas, puentes, muros rompibles, bloques…; el decorado, braseros y cofres siguen como en el juego). Falla si no se llega a una salida, cofre o claro que el generador da por alcanzable, y dice dónde se corta. Lotes.exportar_lote la lanza en cada nivel que escribe (opción sin_camino para saltarla) y el botón Exportar del generador también; unos 50 s por nivel. Con las colisiones de antes falla en la laxe del prototipo; con las de ahora pasan Bosque01Prototipo01, BosqueProto01 y CuevaTerrafinaPrototipo01.
+
+- 17/12/2026 · Playtest 3 del prototipo del Bosque 01: el nivel entero en 5:51 sin atascos. Decisión de Pablo: «vamos a ponerlo en editable para el ajuste fino». Hecho: horneado en mundo/datos_nivel/Nivel_Bosque01Prototipo01.tscn (suelo, árboles del borde, decorado, marcadores); el juego abre ese. Pablo lo ajusta en el editor (tools/editar_bosque01_prototipo.cmd); los puzles, las zonas y la cámara siguen en mapas/Bosque01Prototipo01.txt. El lote ya no lo regenera (el exportador se niega con un horneado). Tres fallos que solo salían al hornear: (1) HorneadorNivel.ruta_pieza no buscaba las piezas `pn_*` en arte/pure_nature/piezas (2300 árboles y rocas sin colocar); (2) en un nivel horneado, una pieza que bloquea sin `cuerpo` (los árboles de Pure Nature) solo daba aviso y se atravesaba: ahora bloquea su casilla, como con las letras; las piezas `ss_`/`lost_` se montan con `_instanciar_escena_pack`, igual que con las letras; (3) Terreno3D.activar_fuente_nodos creaba una fuente nueva sin los nodos apuntados con su forma (peñas y fitas de los lugares), y esas casillas volvían a ser muro invisible entero: ahora la fuente nueva los hereda (`heredar_formas`). prueba_camino_transitable prueba el horneado si existe (y `--todas` lista todas las casillas sueltas); prueba_niveles_bosque acepta `-- --horneado`. Camino a pie idéntico al de las letras (884 casillas, las mismas 28 sueltas).

@@ -4,7 +4,6 @@
 ; necesita fuego+flecha+agua
 ; bioma ruinas
 ; validacion aceptado
-; nota_playtest 6/12 Pablo: aceptado. Repensar la pila para que sea un dispositivo o mecanismo que se lea que se activa con agua.
 ; dificultad 2
 ; espejo no
 ; entrada s

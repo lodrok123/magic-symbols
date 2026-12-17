@@ -1,0 +1,28 @@
+; catalogo b1_cortina_zarzas
+; titulo La cortina de zarzas
+; tipo paso
+; necesita fuego+muro
+; validacion aceptado
+; pide fuego y muro
+; bioma bosque
+; entrada s
+; bocas n
+; espejo no
+;  Tanda bosque01_sin_flecha del laboratorio de conceptos, ACEPTADA por Pablo el 17/12/2026 (DIARIO). No se pasa con flecha.
+;  `muro_fuego_raices` pasado al bosque. Tres zarzas secas cierran de lado a lado un paso de tres casillas; solo caen si arden juntas. El muro de fuego
+;  (fuego + tres rayas verticales, 3 de ancho) nace PEGADO a la mano: hay que ponerse junto a la fila (Pablo, 17/12: «a la altura de la mano»; sin fuego amigo
+;  no quema a la jugadora). Comentario de Pablo en el lab: que el muro se pueda crear dentro de las zarzas: medido, sí, pegada a ellas.
+; prueba mapa ancho=70 alto=60 sala_min=5 sala_max=8 estilo=bosque luz=bosque kit=demo enemigos=0.0 arqueros=0 charcas=0 barreras=0 llave=0 tesoro=0 decorado=0 acabado=0
+; prueba solucion A: golpe fuego 3:1 con linea_z+linea_z+linea_z desde 3:2 | espera ra consumido | espera rb consumido | espera rc consumido | max 8 | cruza 3:5 a 3:0 sin_dano
+; prueba nada_flechas_rapidas: golpe fuego ra desde 2:2 | reposo 1.0 | golpe fuego rb desde 3:2 | reposo 1.0 | golpe fuego rc desde 4:2 | nunca ra consumido | durante 8
+; prueba nada_haz: golpe fuego 3:1 con linea_x+linea_x desde 3:3 | nunca rb consumido | durante 6
+; prueba nada: nunca ra consumido | durante 4
+##...##
+##zzz##
+##...##
+.......
+.......
+.......
+; pieza ra seto 2 1 rebrota=$ID
+; pieza rb seto 3 1 rebrota=$ID
+; pieza rc seto 4 1 rebrota=$ID

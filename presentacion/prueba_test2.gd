@@ -5568,7 +5568,7 @@ func _atrezo_del_mapa(t: PackedStringArray) -> void:
 
 ## true si la casilla `#` se ha vestido con muros del pack (si no, la maqueta le pone su árbol como en el bosque).
 func _paredes_ss(c: Vector2i) -> bool:
-	var piezas: Array = PAREDES_SS.muros(c, Callable(self, "_suelo_de_cueva"), Callable(self, "_muro_de_ruina"), ALTO, _contrafuerte_ss(c))
+	var piezas: Array = PAREDES_SS.muros(c, Callable(self, "_suelo_de_cueva"), Callable(self, "_muro_de_ruina"), ALTO, _contrafuerte_ss(c), _en_muros_ruina(c))      # 17/12: muros de rebote, lisos
 	for p in piezas:
 		_poner_escena(String(p[0]), c, p[1], true)
 	if not piezas.is_empty():
@@ -5599,6 +5599,11 @@ func _poner_escena(id: String, c: Vector2i, t: Transform3D, bloquea: bool) -> No
 		return null
 	if bloquea:
 		_bloqueadas[c] = true
+	return _instanciar_escena_pack(id, t)
+
+
+## La pieza de pack (`ss_` Stylescape, `lost_` Lost Cave) en `t`, con sus materiales del juego. La usan las letras (`_poner_escena`) y el nivel horneado (17/12).
+func _instanciar_escena_pack(id: String, t: Transform3D) -> Node3D:
 	var ruta: String = (PAREDES_SS.RUTA if id.begins_with("ss_") else PAREDES_LC.RUTA) + id + ".tscn"     # 25/11: ss_ = muros del pack Stylescape
 	if not ResourceLoader.exists(ruta):
 		return null
@@ -6505,7 +6510,13 @@ func _instanciar_nivel() -> void:
 				# la fuente de solidez como bloqueo de casilla (`_activar_solidez_por_nodos`). Si se mueve la pieza en el editor, bloquea donde quede.
 				_bloqueadas[_celda_de(p)] = true
 			else:
-				_avisos.append("pieza %s bloquea pero no tiene `cuerpo`" % pz.name)
+				# 17/12/2026 (Bosque 01 horneado para el ajuste fino): los árboles y rocas de Pure Nature (`pn_*`) bloquean pero su escena no trae `cuerpo`.
+				# Antes solo se avisaba y en el horneado se atravesaban; ahora bloquean su casilla, IGUAL que con las letras (`_poner`: `_bloqueadas[c]`),
+				# que es lo que se jugó. Si se mueven en el editor, bloquean donde queden.
+				_bloqueadas[_celda_de(p)] = true
+		if (id.begins_with("ss_") or id.begins_with("lost_")) and _instanciar_escena_pack(id, t) != null:
+			colocadas += 1      # 17/12: las piezas de pack (`; ss`, vestido de ruinas) se montan como con las letras (`_poner_escena`): mismo material, musgo y transparencia
+			continue
 		if decorado_por_lotes:
 			if not _tiene_plantilla(id):
 				continue

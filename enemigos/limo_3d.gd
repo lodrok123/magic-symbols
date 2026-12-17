@@ -46,6 +46,10 @@ const GRACIA_SUELO: float = 1.0               ## s tras absorber en que el suelo
 const ORO_LIMO: int = 5
 ## --- D3 (6/11/2026): dividirse con fuego, bloque con hielo, el elemento en el ataque ---
 const DIVIDE_CON: String = "fuego"            ## el elemento que lo parte en dos (si no es el suyo)
+## 17/12/2026 (Pablo, kit del Bosque 01: «limos de agua y tierra vulnerables al fuego»): teñidos de estos elementos, el fuego NO los parte ni remata
+## al pequeño: les hace su daño de siempre multiplicado por MULT_FUEGO_VULNERABLE (`multiplicador`).
+const VULNERABLES_AL_FUEGO: PackedStringArray = ["agua", "tierra"]
+const MULT_FUEGO_VULNERABLE: float = 2.0
 const BLOQUE_CON: String = "hielo"            ## el elemento que lo congela en un bloque empujable (si no es el suyo)
 const ESCALA_PEQUENO: float = 0.6             ## escala del limo pequeño (= LimoVisual3D.TAMANO_PEQUENO)
 const FRACCION_VIDA_HIJO: float = 0.5         ## cada hijo nace con esta fracción de la vida (máxima y actual) del que se divide
@@ -206,6 +210,8 @@ func accion_elemento(el: String) -> String:
 	if elemento == "":
 		return "tine"
 	if el != elemento:
+		if el == DIVIDE_CON and VULNERABLES_AL_FUEGO.has(elemento):
+			return ""                                       # 17/12: golpe normal, con el ×2 de `multiplicador`
 		if el == DIVIDE_CON:
 			if pequeno:
 				return "muere"
@@ -214,6 +220,13 @@ func accion_elemento(el: String) -> String:
 			return "bloque"
 		return ""
 	return "cura" if grande else "crece"
+
+
+## 17/12/2026: teñido de agua o de tierra, el fuego le hace el doble (VULNERABLES_AL_FUEGO). El resto, la tabla de `Combate3D`.
+func multiplicador(el: String) -> float:
+	if el == DIVIDE_CON and VULNERABLES_AL_FUEGO.has(elemento):
+		return MULT_FUEGO_VULNERABLE
+	return super(el)
 
 
 ## A2: con su elemento (o sin teñir) no hay daño, ni estado, ni empuje: se absorbe. `absorbe` dice cómo (la previsión lo pinta). El resto, la tabla de siempre.

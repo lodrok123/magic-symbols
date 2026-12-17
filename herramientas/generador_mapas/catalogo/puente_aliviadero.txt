@@ -2,7 +2,8 @@
 ; titulo El puente y el aliviadero
 ; tipo paso
 ; necesita fuego+flecha
-; validacion aceptado
+; validacion ajustes
+; nota_playtest En concepto funciona pero no es legible tendria que poderse leer si hago estocurrira esto. Aqui parece que surgira un puente de la nada.
 ; pide fuego
 ; estira x
 ; ancho_min 5

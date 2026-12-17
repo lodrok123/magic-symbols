@@ -29,7 +29,7 @@ const FICHAS: Dictionary = {
 	"altura": {"verbo": "Altura", "frase": "Lo hace más alto.", "bases": "bloque, barrera"},
 	"pulso": {"verbo": "Crecer", "frase": "Crece mientras vive.", "bases": "bola, barrera"},
 	"permanencia": {"verbo": "Dura", "frase": "Dura más tiempo.", "bases": "barrera, bloque, zona"},
-	"rebote": {"verbo": "Rebotes", "frase": "Rebota en las paredes.", "bases": "flecha"},
+	"rebote": {"verbo": "Rebotes", "frase": "Rebota en las paredes y vuela más lejos.", "bases": "flecha"},
 	"buscar": {"verbo": "Busca", "frase": "Persigue al enemigo más cercano.", "bases": "flecha"},
 	"repeticion": {"verbo": "Copias", "frase": "Sale más de uno a la vez.", "bases": "flecha, bola, barrera"},
 	"retorno": {"verbo": "Vuelve", "frase": "Vuelve hacia ti al acabar.", "bases": "flecha"},

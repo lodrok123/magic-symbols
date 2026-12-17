@@ -1,0 +1,36 @@
+{
+	"nodos": [
+		{"id": "boca", "tipo": "inicio", "titulo": "La salida de la cueva", "a": "CuevaTerrafinaPrototipo01:llegada_m1", "tam": [8, 7], "camino": "principal"},
+		{"id": "vereda", "tipo": "puzle", "plantilla": "b1_vereda_zarzas", "titulo": "La vereda de las zarzas", "camino": "principal"},
+		{"id": "limos", "tipo": "libre", "titulo": "El claro de los limos", "tam": [10, 8], "camino": "principal"},
+		{"id": "tronco", "tipo": "puzle", "plantilla": "b1_antorchas_tronco", "titulo": "Las cuatro antorchas del tronco", "camino": "ramal"},
+		{"id": "braseros", "tipo": "puzle", "plantilla": "braseros_premio", "titulo": "Tres braseros y un cofre", "camino": "ramal"},
+		{"id": "piedra", "tipo": "puzle", "plantilla": "b1_piedra_muro", "titulo": "La piedra del muro", "camino": "principal"},
+		{"id": "cortina", "tipo": "puzle", "plantilla": "b1_cortina_zarzas", "titulo": "La cortina de zarzas", "camino": "principal"},
+		{"id": "emboscada", "tipo": "combate", "titulo": "La emboscada", "tam": [10, 8], "camino": "principal"},
+		{"id": "santuario", "tipo": "puzle", "plantilla": "b1_tres_braseros", "titulo": "Los tres braseros del santuario", "camino": "ramal"},
+		{"id": "contrafuego", "tipo": "puzle", "plantilla": "contrafuego", "titulo": "Contrafuego", "camino": "ramal"},
+		{"id": "laxe", "tipo": "lugar", "plantilla": "lugar_laxe_laberinto", "titulo": "La laxe del laberinto", "da": "rebote", "camino": "principal"},
+		{"id": "oculta", "tipo": "puzle", "plantilla": "b1_antorcha_oculta", "titulo": "La antorcha escondida tras la ruina", "camino": "ramal"},
+		{"id": "doble", "tipo": "puzle", "plantilla": "b1_doble_rebote", "titulo": "La antorcha de los dos rebotes", "camino": "ramal"},
+		{"id": "chaman", "tipo": "combate", "titulo": "El corro del chamán", "tam": [10, 9], "camino": "principal"},
+		{"id": "salida", "tipo": "salida", "titulo": "Hacia el Bosque 02", "a": "BosqueProto02:desde_proto01", "llegada": "llegada_b2", "camino": "principal"}
+	],
+	"uniones": [
+		{"de": "boca", "a": "vereda"},
+		{"de": "vereda", "a": "limos"},
+		{"de": "limos", "a": "tronco"},
+		{"de": "tronco", "a": "braseros"},
+		{"de": "limos", "a": "piedra"},
+		{"de": "piedra", "a": "cortina"},
+		{"de": "cortina", "a": "emboscada"},
+		{"de": "emboscada", "a": "santuario"},
+		{"de": "santuario", "a": "contrafuego"},
+		{"de": "emboscada", "a": "laxe"},
+		{"de": "laxe", "a": "oculta"},
+		{"de": "oculta", "a": "doble"},
+		{"de": "laxe", "a": "chaman"},
+		{"de": "chaman", "a": "salida"}
+	],
+	"nota": "17/12/2026 (Pablo: «plantea una sala prototipo con bosque 01 con lo que habíamos comentado»): PROTOTIPO del Bosque 01 con el kit del 17/12. Se entra con fuego, flecha y haz (3 huecos). Primer tercio: haz (vereda) y el épico de vida (antorchas del tronco); la piedra del muro da el MURO y la cortina es su primer uso; el épico de tinta (tres braseros) tras la emboscada. A mitad, la laxe da el REBOTE; tras ella, las dos antorchas de rebote (únicas salas con muros de ruina para rebotar). Enemigos: limos de agua y tierra en el claro, goblins en la emboscada y goblins con chamán al final (añadidos del lote)."
+}

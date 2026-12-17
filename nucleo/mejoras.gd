@@ -109,7 +109,10 @@ static func _fijar_huecos(engarces: int) -> void:
 	if base <= 0:
 		return
 	Repertoire._desde_mejoras = true
-	Repertoire.max_sigils_per_page = maxi(base, mini(1 + engarces, HUECOS_MAX))
+	if Repertoire.engarce_suma:
+		Repertoire.max_sigils_per_page = mini(base + engarces, HUECOS_MAX)       # 17/12: ruta de la demo, cada engarce un hueco más sobre la base
+	else:
+		Repertoire.max_sigils_per_page = maxi(base, mini(1 + engarces, HUECOS_MAX))
 	Repertoire._desde_mejoras = false
 	_libro_puesto["max_sigils_per_page"] = Repertoire.max_sigils_per_page
 	_libro_sumado["max_sigils_per_page"] = Repertoire.max_sigils_per_page - base

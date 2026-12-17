@@ -2517,6 +2517,11 @@ const JEFE_BOCAS_MAX: int = 6
 ## 17/12 (Pablo, playtest de Terra Fina: «el fragmento de savia cuando derrotas al elemental tiene que aparecer en el botín, no el oro»): la savia va PRIMERO,
 ## porque la ceremonia del cofre presenta lo primero que da.
 const JEFE_DA: String = "fragmento_savia:1+oro:150+pocion_grande:2"
+## 17/12/2026 (Pablo, kit del Bosque 01: «empezar en la cueva con 2 huecos y el elemental da otro hueco más»): un nivel puede cambiar el botín del jefe con el
+## parámetro `jefe_da` (la Cueva de Terra Fina prototipo añade el `engarce_glifo`). Sin él, JEFE_DA.
+func jefe_da() -> String:
+	var propio: String = String(p.get("jefe_da", "")).strip_edges()
+	return propio if propio != "" else JEFE_DA
 
 
 func _poner_jefes(vivas: Array, dmax: int, nv: String) -> void:
@@ -2593,7 +2598,7 @@ func _jefe_en(s: Dictionary, cid: String, n: int, nv: String) -> bool:
 		return false
 	_ocupar(cc, true)
 	_objeto(cc, "cofre_legendario", pre + "_cofre")
-	lineas.append("; pieza %s_cofre cofre %d %d modelo=legendario aparece_si=flag.%s abierto=%s.%s.cofre da=%s" % [pre, cc.x, cc.y, flag, nv, pre, JEFE_DA])
+	lineas.append("; pieza %s_cofre cofre %d %d modelo=legendario aparece_si=flag.%s abierto=%s.%s.cofre da=%s" % [pre, cc.x, cc.y, flag, nv, pre, jefe_da()])
 	# El jefe (y su escolta).
 	if cid == "jefe_elemental":
 		letras[cj] = "G"
@@ -7011,6 +7016,15 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 							cs.append(Vector2i(xy[0].to_int(), xy[1].to_int()))
 					de_contador[t[1]] = cs
 		lineas.append(l2)
+	if not es_lugar:
+		for mr in e.get("muros_ruina", []):
+			# 17/12/2026: el rectángulo de muros de ruina de una plantilla de puzle, trasladado (y reflejado este-oeste si la plantilla va en espejo).
+			var x0: int = int(mr[0])
+			var x1: int = int(mr[2])
+			if espejo:
+				x0 = tw - 1 - int(mr[2])
+				x1 = tw - 1 - int(mr[0])
+			lineas.append("; muros_ruina %d %d %d %d" % [x0 + sitio.x, int(mr[1]) + sitio.y, x1 + sitio.x, int(mr[3]) + sitio.y])
 	if String(e["tipo"]) == "salida" and String(e["activa"]).contains("."):
 		var act: PackedStringArray = String(e["activa"]).split(".")
 		var aid: String = inst + "_" + act[0]
@@ -9957,7 +9971,7 @@ func _poner_premio(id: String, premio: String) -> String:
 			t = _con_clave(t, "glifo", premio.substr(6))
 		else:
 			t = _sin_clave(t, "glifo")
-			t = _con_clave(t, "da", (JEFE_DA if id.begins_with("jefe") else String(COFRES["legendario"]["da"])) + "+" + premio)
+			t = _con_clave(t, "da", (jefe_da() if id.begins_with("jefe") else String(COFRES["legendario"]["da"])) + "+" + premio)
 	else:
 		t = _con_clave(t, "da", premio)
 	lineas[i] = "; " + " ".join(t)

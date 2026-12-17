@@ -950,11 +950,29 @@ func liberar_raices() -> void:
 
 ## 5/12: `atraviesa_guardia` = el golpe viene del suelo o es pesado (puñetazo y raíces del elemental, mazazo del gólem, salto del limo, embestida del verraco, explosión, trampas): la GUARDIA no lo para
 ## (los avisos de esos golpes son morados, `AvisoAtaque3D.marcar_imparable`). La guardia se consulta ANTES que la defensa, la barrera y el bálsamo, con el daño BRUTO.
+## 17/12/2026 (métricas de juego): el nombre del enemigo más cercano a `desde` (a menos de 3 u), o «» si no hay (trampa, caída, hechizo propio).
+func _quien_golpea(desde: Vector3) -> String:
+	if desde == Vector3.ZERO or not is_inside_tree():
+		return ""
+	var mejor: String = ""
+	var dmin: float = 3.0
+	for n in get_tree().get_nodes_in_group("combate3d"):
+		if not is_instance_valid(n) or not (n is Node3D):
+			continue
+		var dd: float = Vector2((n as Node3D).global_position.x - desde.x, (n as Node3D).global_position.z - desde.z).length()
+		if dd < dmin:
+			dmin = dd
+			var nom: Variant = n.get("nombre")
+			mejor = String(nom) if nom != null else String(n.name)
+	return mejor
+
+
 func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guardia: bool = false) -> void:
 	golpe_absorbido_por_barrera = false
 	if muerto or _t_inv > 0.0 or cantidad <= 0.0:
 		return
 	if guardia != null and guardia.golpe(cantidad, desde, atraviesa_guardia):
+		PlayLog.event("guardia_para", {"cantidad": cantidad, "de": _quien_golpea(desde)})      # 17/12: métricas, ¿usa la guardia?
 		return                                       # la guardia lo ha parado (o lo ha roto: el golpe que la rompe no hace daño)
 	cantidad = Dano.tras_defensa(cantidad, defensa_total())   # F3: la misma fórmula que los enemigos, D_final = máx(0,2·D, D − DEF)
 	if lanz != null and lanz.absorber_golpe(cantidad, desde):
@@ -982,7 +1000,7 @@ func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guar
 	if desde != Vector3.ZERO and d.length() > 0.01:
 		push(d.normalized(), EMPUJE_GOLPE_GRANDE if tam == 2 else EMPUJE_GOLPE)
 	destello_golpe()                                  # G7: blanco, rojo y luego el parpadeo de la invulnerabilidad, sin desaparecer
-	PlayLog.event("dano_jugador", {"cantidad": cantidad, "vida": vida, "tamano": tam})
+	PlayLog.event("dano_jugador", {"cantidad": cantidad, "vida": vida, "tamano": tam, "de": _quien_golpea(desde)})      # 17/12: métricas, quién la daña
 	dano_recibido.emit(cantidad)                      # A3: lo cuenta `Estadisticas` (daño que de verdad entró, tras defensa, barrera y bálsamo)
 	vida_cambiada.emit(vida, Estado.i().vida_max)
 	if mata:

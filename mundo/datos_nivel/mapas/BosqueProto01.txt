@@ -191,8 +191,8 @@
 ; pieza cat4_cofre cofre 58 70 modelo=legendario glifo=rebote abierto=bosqueproto01.cat4.lugar.cofre
 ; pieza cat4_br_o brasero 60 67 encendido=si
 ; pieza cat4_br_e brasero 56 67 encendido=si
-; pieza cat4_murete_a decorado 53 69 modelo=ss_wall_half_04 giro=-90 bajo=si
-; pieza cat4_murete_b decorado 53 70 modelo=ss_wall_half_04 giro=-90 bajo=si
+; pieza cat4_murete_a decorado 53 69 modelo=ss_wall_dmg_02 giro=-90 bajo=si
+; pieza cat4_murete_b decorado 53 70 modelo=ss_wall_dmg_02 giro=-90 bajo=si
 ; muros_ruina 50 66 54 71
 ; pieza cat4_br_capilla brasero 52 67
 ; pieza cat4_luces contador 58 66 de=52,67 modelo=totem solido=si

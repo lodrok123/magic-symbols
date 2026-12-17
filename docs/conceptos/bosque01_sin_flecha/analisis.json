@@ -1,0 +1,58 @@
+{
+ "fecha": "2026-12-17",
+ "autor": "Claude",
+ "titulo": "Bosque 01: puzles que no se pasan con flecha",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Cinco puzles de solo fuego para el Bosque 01: dos de haz, dos de muro y uno de rebote, y el orden. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "vereda_zarzas": {
+   "existe": "`seto … rebrota=` (familia que solo cae entera), haz de 2 casillas con una raya, vereda de una casilla en el generador de bosque.",
+   "falta": "La plantilla de bosque y sus pruebas.",
+   "riesgo": "Si la vereda tiene más de una casilla de ancho se rodea. Que la maleza de los lados no se queme (no inflamable).",
+   "mejora": "Que la zarza que rebrota lo haga con un crujido y unas hojas: se entiende que falta prender la otra a la vez.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "antorchas_tronco": {
+   "existe": "Antorchas `brasero … dura= modelo=pared`, tótem `contador`, cofre épico con `aparece_si`, `fragmento_savia`.",
+   "falta": "La plantilla de bosque y la medida del alcance (en `haz_fila_braseros` el haz de 3 rayas desde la punta prendía cinco).",
+   "riesgo": "Que se pueda prender desde un lado con el muro (si llega a 3 de ancho). Poner la fila de 4: el muro solo cubre 3.",
+   "mejora": "Una antorcha de muestra ya encendida al lado del tótem: enseña que se apagan solas.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "cortina_zarzas": {
+   "existe": "`muro_fuego_raices` con sus pruebas (solución con 3 rayas de muro, nada con flechas), `rebrota`.",
+   "falta": "La pista en el suelo y averiguar por qué no lo pasaste en el playtest del 8/12.",
+   "riesgo": "Lo más probable del «no puedo pasar»: el muro nace pegado a la jugadora y desde dos casillas no llega. Necesita los 3 huecos (el tercero lo da el elemental).",
+   "mejora": "Que el muro lanzado demasiado lejos deje humo justo antes de la fila: se ve que se quedó corto.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "tres_braseros": {
+   "existe": "Braseros con `dura=`, tótem `contador`, cofre épico, `fragmento_tintero`.",
+   "falta": "Comprobar que el muro enciende braseros de pie y la plantilla.",
+   "riesgo": "Que las rocas de los lados no dejen ponerse en diagonal (el muro saldría torcido).",
+   "mejora": "Que el santuario tenga tres marcas en el suelo que se iluminan al prender: refuerza que son «los tres a la vez».",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "antorcha_oculta": {
+   "existe": "`rebote_brasero_pared` con 14 pruebas de «no se puede sin rebote», `; muros_ruina`, la laxe que da el rebote.",
+   "falta": "ACORTAR: hoy necesita fuego + cinco flechas + rebote (6 glifos) y la página tendrá 3 huecos. Capilla más pequeña para que baste flecha + flecha + rebote.",
+   "riesgo": "Al acortar, que aparezca un tiro directo: repetir las pruebas «nd_*» de la plantilla.",
+   "mejora": "Una chispa o un hilo de humo saliendo por encima de la capilla: se sabe que dentro hay algo que encender.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "orden": {
+   "existe": "Laxe que da el rebote (lugar único de BosqueProto01), cofres legendarios con `glifo=`, generador de bosque con claros y lugares.",
+   "falta": "Decidir qué guarda el cofre del muro; recortar los hechizos de la ruta (tarjeta 4/5).",
+   "riesgo": "Con solo fuego, el combate y los puzles pueden sentirse iguales: los cofres normales del mapa deberían premiar mirar, no lanzar.",
+   "mejora": "Que el cofre del muro esté a la vista desde el claro de inicio, inalcanzable: es la meta del primer tercio.",
+   "coste": "grande",
+   "recomendacion": "aceptar"
+  }
+ }
+}

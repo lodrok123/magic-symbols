@@ -296,6 +296,8 @@ func _sin_dano_propio() -> void:
 	lanz.mundo = mundo
 	j.position = Vector3(5.5, 0.0, 5.5)
 	var celdas: Dictionary = {Lanzador3D.celda_de(j.global_position): true}
+	var amigo_antes: bool = HechizoVivo.FUEGO_AMIGO
+	HechizoVivo.FUEGO_AMIGO = true          # 17/12/2026: de serie está apagado; aquí se mira el flag de la zona con el fuego amigo encendido
 	for caso in [[false, true], [true, false]]:
 		var z := Lanzador3D.ZonaV2.new()
 		z.lanz = lanz
@@ -309,6 +311,7 @@ func _sin_dano_propio() -> void:
 		HechizoVivo.pulso_plasma(lanz, z)
 		_ok((j.quitado > 0.0) == bool((caso as Array)[1]), "zona con sin_dano_propio=%s: la jugadora pierde %s (¿debía perder? %s)" % [str((caso as Array)[0]), j.quitado, str((caso as Array)[1])])
 		z.free()
+	HechizoVivo.FUEGO_AMIGO = amigo_antes
 	Hechizo.MURO_POR_GEOMETRIA = true
 	_ok(_h("fire", {"linea_z": 1}).muro_geo and not _h("fire", {"barrera": 1, "linea_z": 1}).muro_geo, "el flag sale de muro_geo: el muro de la variante sí, el de barrera no")
 	Hechizo.MURO_POR_GEOMETRIA = false

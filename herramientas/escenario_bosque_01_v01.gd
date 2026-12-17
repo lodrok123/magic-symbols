@@ -478,7 +478,8 @@ func _gente() -> void:
 		_aviso("5.22 sin goblin asesino en este entorno", "falta arte/modelos/goblin_asesino.glb: sale un guerrero o nada")
 	else:
 		_ok("5.22 el goblin asesino nace DENTRO de la hierba alta (31,17), con su modelo y su nombre", Terreno3D.celda_de(ase.casa) == Vector2i(31, 17) and Terreno3D.letra_de(Vector2i(31, 17)) == "v" and ase.pj.id.begins_with("goblin_asesino") and ase.nombre == "Goblin asesino", "%s / %s" % [ase.pj.id, ase.nombre])
-		_ok("5.23 pelea como el guerrero: resiste el fuego (quemar la hierba lo deja a la vista, no lo mata)", ase.resiste == "fuego")
+		# 17/12/2026 (Pablo, kit del Bosque 01): goblins neutros también en el bosque.
+		_ok("5.23 pelea como el guerrero: neutro, sin resistencia al fuego (17/12)", ase.resiste == "")
 		ase.quieto = false
 		colocar_jugador(Vector2i(31, 15))
 		await avanzar_s(1.0)

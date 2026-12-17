@@ -4,7 +4,8 @@
 ; necesita agua+haz
 ; 11/12: papel propuesto, revisar
 ; papel ensena haz
-; validacion aceptado
+; validacion ajustes
+; nota_playtest Cambiar el asset no se entiende que haya que hacer un haz de agua ahi
 ; pide agua y línea
 ; resuelto cofre.aparecido
 ; prueba solucion A: golpe agua riego_a con linea_x+linea_x desde 1:1 | espera cofre cerrado | max 4 | abre cofre

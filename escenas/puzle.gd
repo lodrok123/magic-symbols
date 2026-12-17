@@ -2423,8 +2423,22 @@ class CerrojoPuzle extends Node3D:
 			return
 		var c: Vector2i = Terreno3D.celda_de(j.global_position)
 		# Pisar la propia puerta no cuenta como entrar (cerrarla encima del jugador lo dejaría atrapado dentro de la losa).
-		if sala.has(c) and not celdas.has(c):
+		if sala.has(c) and not celdas.has(c) and _enemigos_fuera().is_empty():
 			_poner(false)
+
+	## 17/12 (playtest del Bosque 01, «no he podido pasar la sala de los goblins»): los de la sala salen al encuentro (VigiaPuzle `sale`) y pueden estar
+	## en el pasillo cuando ella entra. Si la puerta se cierra entonces, el que quedó fuera no vuelve a casa, el vigía nunca da la sala por limpia y
+	## la sala queda cerrada para siempre. Por eso no se cierra mientras quede FUERA alguno vivo que nació dentro: se cierra cuando vuelva (o la siga).
+	func _enemigos_fuera() -> Array:
+		var fuera: Array = []
+		for grupo in ["combate3d", "goblins"]:
+			for n in get_tree().get_nodes_in_group(grupo):
+				if not (n is Combate3D) or fuera.has(n) or bool((n as Combate3D).muerto):
+					continue
+				var e: Combate3D = n as Combate3D
+				if sala.has(Terreno3D.celda_de(e.casa)) and not sala.has(Terreno3D.celda_de(e.global_position)):
+					fuera.append(e)
+		return fuera
 
 
 ## C3 · COFRE: la LÓGICA del cofre (cuándo existe, cuándo se abre, qué se recuerda); el dibujo y la animación son de Cofre3D (Pipeline), al que solo se le
@@ -2434,6 +2448,7 @@ class CofrePuzle extends Node3D:
 	signal aparecido
 	signal abierto
 	var celda: Vector2i = Vector2i.ZERO
+	var sella_paso: bool = false                 ## 17/12: un cofre no cierra pasos; la jugadora choca solo con su modelo (FuenteSolidez._cierra_paso)
 	var expr: Array = []                         ## aparece_si= (vacío = siempre)
 	var expr_abre: Array = []                    ## abre_si= (vacío = siempre): mientras no se cumpla el cofre está SELLADO (se ve, pero E avisa y no lo abre). PLAN_PULSO_RESONANTE §8
 	var da: Array = []                           ## da= ([{que, n}] o {tabla}): el botín que da al abrirse

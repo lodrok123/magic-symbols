@@ -3531,6 +3531,10 @@ func _hacer_exportar(probar: bool, sustituir: bool = false) -> void:
 	else:
 		_decir(txt + ". Para viajar a él desde otro nivel, añade «%s» a Niveles.ESCENAS.%s" % [nombre, de_lote])
 	_sucio = true                  # el resumen pasa a decir que el archivo ya existe
+	# 17/12/2026 (Pablo): al hornear, el camino se anda de principio a fin con las colisiones de verdad (unos segundos: abre la escena sin ventana).
+	var cam: Dictionary = Lotes.comprobar_camino(nombre)
+	if not bool(cam["ok"]):
+		_decir(txt + ". OJO, EL CAMINO NO SE ANDA de principio a fin: " + String(cam["texto"]))
 	if probar:
 		var pid: int = OS.create_process(OS.get_executable_path(), ["--path", ProjectSettings.globalize_path("res://"), Exportador.ruta_escena(nombre)])
 		if pid <= 0:
