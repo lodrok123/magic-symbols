@@ -1,0 +1,66 @@
+{
+ "fecha": "2026-12-16",
+ "autor": "Claude",
+ "titulo": "Prototipo de la Cueva de Terra Fina: puzles nuevos",
+ "juego": false,
+ "etiqueta_recomendacion": "Claude recomienda",
+ "nota": "Puzles nuevos del guion del 16/12 y el recorrido entero. Plano de arriba en casillas, el norte arriba; esquema, no el aspecto final. «Aceptado» = se monta así; «A cambiar» con el comentario; lo rechazado no se monta.",
+ "puzles": {
+  "grieta_brasero": {
+   "existe": "Brasero de puzle con `encendido=si`, puerta que abre con braseros, sima `_` en las plantillas, `braseros_puerta` aceptada.",
+   "falta": "La plantilla nueva y su línea `; prueba` para el comprobador.",
+   "riesgo": "La flecha de fuego llega a 2 casillas: si la grieta es más ancha no se alcanza; si mide 1, que no se pueda saltar.",
+   "mejora": "Que el brasero encendido ilumine la puerta y el apagado quede en penumbra: el contraste guía la mirada.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "raices_dormidas": {
+   "existe": "Pieza `seto` que arde y propaga (con `rebrota` si hace falta), decorado de raíces de Lost Cave, cofres épicos, `roca_tras_seto` como idea parecida.",
+   "falta": "Premio `fragmento_tinta` (no existe: copiar el de la savia) y la plantilla.",
+   "riesgo": "Si las raíces del secreto se ven distintas, no es secreto; si son idénticas al decorado, nadie las quema. Hace falta una marca mínima (un hilo de aire, un brillo dentro).",
+   "mejora": "Que el decorado de raíces de toda la cueva sea de otra pieza que no arde: así la jugadora aprende a probar con fuego.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "puente_suspendido": {
+   "existe": "Plantilla `lf_puente_suspendido` (fuego + flecha), `puente_cuerda` (aceptada), regla `hace=puente.tender`.",
+   "falta": "La roca que obliga a cambiar de ángulo y validar la plantilla.",
+   "riesgo": "Alcance: con una sola flecha (2 casillas) no se llega a cuerdas tras una sima de 2. O sima de 1, o la página ya permite dos flechas.",
+   "mejora": "Que cada cuerda quemada baje un lado del puente (queda torcido con una): se ve que falta la otra.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "guardia_limos": {
+   "existe": "Limo3D (acometida con aviso, el fuego lo divide si está teñido de otro elemento), `limo elemento=` en los mapas, cierre de boca, guardia del Brazal.",
+   "falta": "La plantilla y comprobar en una prueba que la guardia para la acometida (si solo para proyectiles, la sala no enseña nada).",
+   "riesgo": "Rodar también esquiva la acometida: la guardia puede no hacer falta. Si pasa, que los pequeños salten desde dos lados a la vez.",
+   "mejora": "Que la guardia perfecta contra un limo lo rebote y lo deje aturdido: premia cubrirse en el momento justo.",
+   "coste": "pequeño",
+   "recomendacion": "aceptar"
+  },
+  "sala_central": {
+   "existe": "Resina de `lf_eje_resina` (aceptado), propagación del fuego por casillas, haz de fuego (2 casillas con 1 trazo, 4 con 2), puerta que abre con flags, lugares únicos en el generador.",
+   "falta": "Mecha de resina como pieza que propaga a lo largo y se para en un hueco; que el haz encienda la mecha al otro lado; el arte de la puerta circular.",
+   "riesgo": "Si los tres huecos piden el haz, es repetitivo. Recomiendo dos huecos que pida el haz y el tercero ya cerrado (la mecha derecha lleva a un cofre).",
+   "mejora": "Que la inscripción solo se ilumine cuando la llama se para en un hueco: la pista llega en el momento justo.",
+   "coste": "grande",
+   "recomendacion": "aceptar"
+  },
+  "galeria_minera": {
+   "existe": "Resina inflamable de `lf_eje_resina`, rejas de puzle, atrezo de mina (vagonetas, puntales) del piloto de cueva.",
+   "falta": "Que la reja pare los proyectiles (hoy, ¿los para?) y la pieza mecha de resina compartida con la sala central.",
+   "riesgo": "Si la flecha pasa entre los barrotes, se salta el puzle. Hay que comprobar la colisión de la reja con proyectiles.",
+   "mejora": "Que la resina humee un poco junto al brasero: se ve adónde lleva antes de encenderla.",
+   "coste": "medio",
+   "recomendacion": "aceptar"
+  },
+  "recorrido": {
+   "existe": "Receta del 11/12 con la sala del rostro, la vena recta y la arena; tema «obra» en el camino y roca en los ramales; 8 plantillas de cofre aceptadas.",
+   "falta": "Tercer lugar único (sala central), cierre que abre un nodo posterior, enemigos por sala (MS-537), fragmento de tinta.",
+   "riesgo": "Duración: la versión del 11/12 dio 165 s de camino puro (objetivo 60-90). Con la sala central dos veces hay que acortar pasillos.",
+   "mejora": "Que desde la sala central se vea la puerta circular desde el principio: es la meta del nivel.",
+   "coste": "grande",
+   "recomendacion": "aceptar"
+  }
+ }
+}

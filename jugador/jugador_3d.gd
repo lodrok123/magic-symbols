@@ -147,6 +147,18 @@ static var MARCHA_ARRANQUES: bool = true
 ## el giro normal), avanza hacia donde mira el cuerpo (no hacia las teclas) a CURVA_VEL de su velocidad, y la cabeza va por delante (Pj3D.girar_hacia).
 ## Apagado, vuelve la media vuelta con clip.
 static var MARCHA_VUELTA_CURVA: bool = true
+## 15/12 (Pablo: «ok 1, 2 y 4»): GIRO EN PARADO Y ARRANQUE GIRANDO. Quieta, si pulsas hacia un lado o hacia atrás:
+##  · más de GIRO_PARADO_GRADOS (casi de espaldas): pivota sobre el sitio con el clip de giro (Pj3D.MARCHA «vuelta_parada_*») y luego echa a andar;
+##  · entre ARRANQUE_GIRO_GRADOS y eso: gira el cuerpo con el giro normal mientras arranca.
+## En los dos casos NO avanza de espaldas ni de lado mientras gira (antes iba a toda velocidad hacia las teclas con el cuerpo aún girando): la velocidad
+## entra según el cuerpo se encara (`_freno_giro`).
+static var MARCHA_GIRO_PARADO: bool = true
+const GIRO_PARADO_GRADOS: float = 110.0
+const ARRANQUE_GIRO_GRADOS: float = 50.0
+var _arranca_girando: bool = false
+## 15/12: inclinación en las curvas (Pj3D.inclinar): grados por cada °/s de giro a la velocidad de correr, y tope.
+const INCLINA_POR_GIRO: float = 0.035
+const INCLINA_MAX: float = 9.0
 const CURVA_GIRO_ANDAR: float = 380.0        ## °/s: 180° ≈ 0,5 s
 const CURVA_GIRO_CORRER: float = 460.0       ## °/s: 180° ≈ 0,4 s
 const CURVA_VEL: float = 0.6                 ## parte de la velocidad que lleva en lo más cerrado de la curva
@@ -979,7 +991,8 @@ func recibir_dano(cantidad: float, desde: Vector3 = Vector3.ZERO, atraviesa_guar
 	else:
 		if pj != null:                                    # una jugadora sin modelo (pruebas sin escena) también recibe daño
 			pj.animacion_actual = ""
-			pj.jugar("hit")
+			if not (tam == 2 and pj.jugar_golpe_grande()):     # 15/12: el golpe grande tiene su clip (Mixamo_GolpeGrande en el sitio); si no lo hay, el de siempre
+				pj.jugar("hit")
 		Sensacion3D.dano_recibido(self, cantidad, desde)     # gamefeel: viñeta roja (G7: con dirección), temblor, hitstop y sonido según el tamaño
 
 
@@ -1321,7 +1334,7 @@ func _process(delta: float) -> void:
 		vel *= carga.mult_vel()           # cargando: ×0,7 (CargarObjeto3D.COGIBLES)
 	if guardia != null:
 		vel *= guardia.mult_vel()         # 5/12: con la guardia levantada anda a Guardia.VEL_MULT (×0,45)
-	var objetivo: Vector3 = _curva_dir(mov) * vel
+	var objetivo: Vector3 = _curva_dir(mov) * vel * _freno_giro(mov)
 	var en_hielo: bool = not nadando and _t_roll <= 0.0 and Terreno3D.sobre_hielo(position)
 	corriendo = correr and mov != Vector3.ZERO
 	if en_hielo:
@@ -1360,6 +1373,8 @@ func _process(delta: float) -> void:
 		if en_hielo and position.distance_to(antes) < paso.length() * 0.25:
 			_empujar_bloque_al_resbalar(_vel_hielo)   # 13/11: si es un bloque de hielo y chocó de frente, lo empuja
 			_vel_hielo = Vector3.ZERO               # choca contra algo: se para (si no, seguiría empujando la pared)
+	if mov == Vector3.ZERO and pj != null:
+		pj.inclinar(0.0)
 	if mov != Vector3.ZERO:
 		if not apuntando_rapido:                       # A1: apuntando, la mirada la manda el Lanzador (hacia el ratón), no el rumbo
 			_mirada = mov                                  # la dirección lógica (voltereta, golpe, lanzar) es la del rumbo, al instante; lo que gira suave es el modelo
@@ -1368,8 +1383,11 @@ func _process(delta: float) -> void:
 			# lado corto y el clip lo desharía por el suyo: un vaivén).
 			if _curva:
 				pj.girar_hacia(mov, delta, CURVA_GIRO_CORRER if corre_real else CURVA_GIRO_ANDAR)
+			elif _marcha_va_a_pivotar(mov) != "":
+				pass                                       # el giro lo lleva el clip de giro en parado, desde este fotograma
 			elif not ((_marcha_tipo.begins_with("vuelta") and _marcha_n == _n_animar) or _marcha_va_a_girar(mov)):
 				pj.girar_hacia(mov, delta * (HIELO_GIRO if en_hielo else 1.0), VEL_GIRO_CORRER if corre_real else VEL_GIRO_ANDAR)
+		_inclinar_en_curva(delta)
 		if mundo.has_method("marcar_pisado") and not nadando:
 			mundo.call("marcar_pisado", Terreno3D.celda_de(position), Caminar3D.PISADO_CORRER if (corriendo and Sensacion3D.ACTIVA) else Caminar3D.PISADO_ANDAR)    # gamefeel W2: más marcado al correr
 
@@ -2185,6 +2203,7 @@ func _cambiar_nado(n: bool) -> void:
 
 ## A1: true = otro (el laboratorio, pestaña F5) lleva la animación del personaje; el Jugador3D no pide idle/andar/correr/nadar cada fotograma. Solo el laboratorio lo pone.
 var animacion_externa: bool = false
+const ATURDIDA_GOLPE_S: float = 0.45       ## 16/12: s del golpe de la guardia rota antes de pasar al tambaleo de aturdida
 
 
 func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, delta: float = 0.0) -> void:
@@ -2194,7 +2213,10 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, del
 	if _t_roll > 0.0 or _t_beber > 0.0 or _t_gesto > 0.0 or _t_pegar > 0.0:
 		return                                         # el clip de voltereta / beber / gesto ya está sonando
 	if esta_aturdida():
-		return                                         # 5/12: guardia rota: se queda en el clip `hit` que puso `Guardia.romper`
+		# 5/12: guardia rota: el clip `hit` que puso `Guardia.romper`. 16/12 (Kimodo): pasado el golpe, se tambalea aturdida en bucle (rol `aturdido`, si lo tiene).
+		if guardia.t_aturdida < Guardia.ATURDIDA_S - ATURDIDA_GOLPE_S and pj.duracion("aturdido") > 0.0:
+			pj.jugar("aturdido")
+		return
 	if carga != null and carga.animar(mov):
 		return                                         # 4/11: cargando un objeto (andar a su ritmo, idle al lanzar o soltar)
 	if apuntando_rapido and _t_lanzar <= 0.0 and _t_golpe <= 0.0 and lanz != null and lanz.modo_lanzar and not nadando and en_suelo:
@@ -2236,6 +2258,7 @@ func _animar(mov: Vector3, correr: bool, avance_pie: Vector3 = Vector3.ZERO, del
 func _marcha_paso(mov: Vector3, delta: float) -> bool:
 	var hay: bool = mov != Vector3.ZERO
 	var habia: bool = _mov_antes != Vector3.ZERO
+	var pivote: String = _marcha_va_a_pivotar(mov)
 	_mov_antes = mov
 	var gira: bool = hay and not MARCHA_VUELTA_CURVA and _marcha_va_a_girar(mov)
 	if hay:
@@ -2267,6 +2290,8 @@ func _marcha_paso(mov: Vector3, delta: float) -> bool:
 	var tipo: String = ""
 	if gira:
 		tipo = "vuelta_correr" if _v_reciente > medio else "vuelta_andar"
+	elif hay and pivote != "":
+		tipo = pivote
 	elif not hay and habia and MARCHA_FRENADAS and _v_reciente > 0.5 * _vel_andar:
 		tipo = "frenar_correr" if _v_reciente > medio else "frenar_andar"
 	elif hay and not habia and MARCHA_ARRANQUES and _v_reciente < 0.5 * _vel_andar:
@@ -2300,6 +2325,53 @@ func _marcha_va_a_girar(mov: Vector3) -> bool:
 	return absf(angle_difference(llevaba, atan2(mov.x, mov.z))) > deg_to_rad(MARCHA_VUELTA_GRADOS) and absf(angle_difference(_rumbo_antes, llevaba)) < deg_to_rad(45.0)
 
 
+## ¿Empieza este fotograma un giro en parado? Devuelve el tipo de clip (el del lado hacia el que hay que girar) o "".
+func _marcha_va_a_pivotar(mov: Vector3) -> String:
+	if not MARCHA_GIRO_PARADO or not Pj3D.clips_marcha or pj == null or pj.id != "jugadora_intermedia" or mov == Vector3.ZERO or not (_marcha_tipo == "" or _marcha_tipo.begins_with("frenar")):
+		return ""
+	if _mov_antes != Vector3.ZERO or vel_suelo.length() >= 0.5 * _vel_andar:
+		return ""
+	if _t_roll > 0.0 or not en_suelo or nadando or apuntando_rapido or empujando or animacion_externa or Terreno3D.sobre_hielo(position):
+		return ""
+	var falta: float = angle_difference(pj.rumbo(), atan2(mov.x, mov.z))
+	if absf(falta) < deg_to_rad(GIRO_PARADO_GRADOS) or not pj.tiene_marcha("vuelta_parada_a"):
+		return ""
+	return "vuelta_parada_a" if signf(pj.giro_marcha("vuelta_parada_a", 1.0)) == signf(falta) else "vuelta_parada_b"
+
+
+## Parte de la velocidad que se deja pasar mientras el cuerpo se encara al arrancar girando (1 = toda). Durante el giro en parado, casi nada hasta el final;
+## arrancando hacia un lado, según lo que falta por girar.
+func _freno_giro(mov: Vector3) -> float:
+	# Sobre hielo o empujando no: ahí el cuerpo gira despacio o no gira, y la velocidad no entraría nunca (batería 15/12: prueba_bloque_enemigos C1).
+	if not MARCHA_GIRO_PARADO or pj == null or mov == Vector3.ZERO or pj.id != "jugadora_intermedia" or empujando or Terreno3D.sobre_hielo(position):
+		_arranca_girando = false
+		return 1.0
+	if _marcha_tipo.begins_with("vuelta_parada"):
+		return pow(clampf(_marcha_t / maxf(_marcha_dur, 0.001), 0.0, 1.0), 2.0)
+	if _marcha_va_a_pivotar(mov) != "":
+		return 0.0
+	var falta: float = absf(angle_difference(pj.rumbo(), atan2(mov.x, mov.z)))
+	if _mov_antes == Vector3.ZERO and vel_suelo.length() < 0.5 * _vel_andar and not apuntando_rapido and _t_roll <= 0.0 and en_suelo and not nadando:
+		_arranca_girando = falta > deg_to_rad(ARRANQUE_GIRO_GRADOS)
+	if not _arranca_girando:
+		return 1.0
+	if falta < deg_to_rad(20.0) or apuntando_rapido or _t_roll > 0.0:
+		_arranca_girando = false
+		return 1.0
+	return clampf(1.0 - (falta - deg_to_rad(20.0)) / deg_to_rad(70.0), 0.0, 1.0)
+
+
+## Inclinación en las curvas: según lo que ha girado el cuerpo este fotograma y lo deprisa que va.
+func _inclinar_en_curva(delta: float) -> void:
+	if pj == null or delta <= 0.0:
+		return
+	var grados: float = 0.0
+	if en_suelo and not nadando and not apuntando_rapido and _t_roll <= 0.0 and not empujando:
+		var giro: float = rad_to_deg(angle_difference(_rumbo_antes, pj.rumbo())) / delta
+		grados = clampf(giro * INCLINA_POR_GIRO * clampf(vel_suelo.length() / maxf(_vel_correr, 0.01), 0.0, 1.0), -INCLINA_MAX, INCLINA_MAX)
+	pj.inclinar(grados)
+
+
 ## La vuelta en curva (MARCHA_VUELTA_CURVA): hacia dónde avanza este fotograma. Fuera de la curva, `mov` tal cual; dentro, hacia donde mira el cuerpo y
 ## más despacio cuanto más le falta por girar.
 func _curva_dir(mov: Vector3) -> Vector3:
@@ -2309,7 +2381,9 @@ func _curva_dir(mov: Vector3) -> Vector3:
 		return mov
 	if not _curva:
 		_rumbo_antes = pj.rumbo()
-		_curva = _marcha_va_a_girar(mov)
+		# Solo si de verdad se está moviendo: `_v_reciente` recuerda la velocidad de hace un momento, y soltar y pulsar la contraria (ya parada) no es una
+		# vuelta en marcha sino un giro en parado (batería 15/12: la calibración de teclas de los escenarios).
+		_curva = _marcha_va_a_girar(mov) and vel_suelo.length() > 0.5 * _vel_andar
 		if not _curva:
 			return mov
 	var r: float = pj.rumbo()
@@ -2317,7 +2391,10 @@ func _curva_dir(mov: Vector3) -> Vector3:
 	if falta < deg_to_rad(CURVA_FIN_GRADOS):
 		_curva = false
 		return mov
-	return Vector3(sin(r), 0.0, cos(r)) * lerpf(1.0, CURVA_VEL, clampf(falta / (PI * 0.5), 0.0, 1.0))
+	# 15/12 (batería: escenario_bosque_01_ramas se atascaba): de espaldas al rumbo nuevo NO sigue avanzando por donde iba (se pasaba de largo ~0,4 u y un
+	# recorrido que corrige a pasos cortos no llegaba nunca): frena, y la velocidad entra desde que está de lado (CURVA_VEL) hasta encararse (1).
+	var de_lado: float = clampf((PI - falta) / (PI * 0.5), 0.0, 1.0)            # 0 de espaldas, 1 de lado o mejor
+	return Vector3(sin(r), 0.0, cos(r)) * (CURVA_VEL * de_lado if falta > PI * 0.5 else lerpf(1.0, CURVA_VEL, falta / (PI * 0.5)))
 
 
 ## El rumbo del cuerpo durante la media vuelta: el de partida más lo que lleva girado el clip, a escala para acabar mirando hacia `mov` (gira siempre hacia el

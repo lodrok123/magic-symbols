@@ -1,0 +1,15 @@
+; catalogo tf_cofre_savia
+; titulo El cofre de la savia
+; tipo premio
+; necesita -
+; bioma cueva
+; validacion pendiente
+; solo_mano si
+; resuelto cofre.abierto
+; prueba solucion A: abre cofre desde 1:1
+;  16/12/2026 (Pablo, guion del prototipo de Terra Fina: «Épico - Fragmento de vida adicional (puzle con línea más elaborado)»). Nicho detrás de «La fila que se apaga»
+;  (haz sostenido) con el cofre ÉPICO que da un fragmento de savia (3 = +20 de vida). Sin puzle propio: el puzle es la fila.
+...
+...
+...
+; pieza cofre cofre 1 0 modelo=epico abierto=$NIVEL.$ID.cofre da=fragmento_savia:1

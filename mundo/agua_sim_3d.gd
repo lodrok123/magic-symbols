@@ -846,6 +846,9 @@ func casilla_mojada(c: Vector2i) -> bool:
 const MOJADO_SECA_FRAC: float = 0.75
 const ORILLA_1: float = 0.75
 const ORILLA_2: float = 0.3
+## 15/12 (Pablo, balsa bajo la viga: «el río pasa por debajo»): el agua de un cauce hundido humedecía la ribera de arriba (a casi 1 u) y la hierba
+## brillaba como si el río corriera por debajo. La orilla solo se humedece si su suelo no queda más alto que esto sobre la lámina de agua.
+const ORILLA_ALTO_MAX: float = 0.2
 var _img_mojado: Image = null
 var _tex_mojado: ImageTexture = null
 var _bytes_mojado := PackedByteArray()
@@ -873,6 +876,7 @@ func textura_mojado() -> ImageTexture:
 			if x > 0 and x < w - 1 and y > 0 and y < h - 1 and prof[i - 1] > PROF_CHARCO and prof[i + 1] > PROF_CHARCO 					and prof[i - w] > PROF_CHARCO and prof[i + w] > PROF_CHARCO:
 				continue                         # agua por los cuatro lados: no es borde
 			# Agua que se ve: humedece los trocitos de alrededor (1.ª corona ORILLA_1, 2.ª ORILLA_2), sin pisar lo que ya esté más mojado.
+			var tope: float = suelo[i] + prof[i] + ORILLA_ALTO_MAX
 			for dy in range(-2, 3):
 				var yy: int = y + dy
 				if yy < 0 or yy >= h:
@@ -882,6 +886,8 @@ func textura_mojado() -> ImageTexture:
 					if xx < 0 or xx >= w or (dx == 0 and dy == 0):
 						continue
 					var j: int = yy * w + xx
+					if suelo[j] > tope:
+						continue                 # una ribera alta: el agua de abajo no la moja
 					var v: int = o1 if maxi(absi(dx), absi(dy)) == 1 else o2
 					if _bytes_mojado[j] < v:
 						_bytes_mojado[j] = v

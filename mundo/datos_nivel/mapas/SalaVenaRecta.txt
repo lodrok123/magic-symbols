@@ -1,6 +1,6 @@
 ##################
 ###g##############
-##zzzzzzzzz.....##
+##zz............##
 ##..............##
 ##..............##
 ##..............##
@@ -40,15 +40,13 @@
 ; --- el brasero del rincón sudeste ---
 ; pieza brasero_sala brasero 15 7 luz=2.4 modelo=cueva
 ; --- la fila de nueve raíces secas (una familia que rebrota; `ventana=3`: el haz sostenido las prende en menos de 3 s) ---
-; pieza raiz_1 seto 2 2 rebrota=raices_vena ventana=3
-; pieza raiz_2 seto 3 2 rebrota=raices_vena ventana=3
-; pieza raiz_3 seto 4 2 rebrota=raices_vena ventana=3
-; pieza raiz_4 seto 5 2 rebrota=raices_vena ventana=3
-; pieza raiz_5 seto 6 2 rebrota=raices_vena ventana=3
-; pieza raiz_6 seto 7 2 rebrota=raices_vena ventana=3
-; pieza raiz_7 seto 8 2 rebrota=raices_vena ventana=3
-; pieza raiz_8 seto 9 2 rebrota=raices_vena ventana=3
-; pieza raiz_9 seto 10 2 rebrota=raices_vena ventana=3
+; pieza raiz_1 seto 2 2 rebrota=raices_vena ventana=0.8
+; pieza raiz_2 seto 3 2 rebrota=raices_vena ventana=0.8
+; --- 17/12 (Pablo, tercer playtest: «no se puede acceder, la línea no cubre todo»): solo DOS raíces delante de la boca, lo que cubre el haz recién ganado
+;     (2 casillas con una ᛁ) desde (4,2) mirando al oeste. `ventana=0.8`: dos flechas seguidas no llegan (entre una y otra hay más de 1 s). El resto de la fila es atrezo.
+; atrezo raices_secas 5 2 giro=180.0 dz=-0.55 escala=1.60 sin_cuerpo=si
+; atrezo raices_secas 7 2 giro=150.0 dz=-0.60 escala=1.40 sin_cuerpo=si
+; atrezo raices_secas 9 2 giro=200.0 dz=-0.55 escala=1.50 sin_cuerpo=si
 ; --- OESTE: la gran raíz de Giamonios saliendo de la pared (SUSTITUTOS agrandados; el pie en el suelo, tocando la pared) ---
 ; atrezo tronco_seco 2 4 giro=90.0 dx=-0.55 dz=0.00 dy=0.10 escala=2.60 sin_cuerpo=si
 ; atrezo tronco_enredadera 2 3 giro=12.0 dx=-0.85 dz=0.15 escala=2.40 sin_cuerpo=si

@@ -127,3 +127,9 @@ docs/capturas/
 mundo/datos_nivel/mapas/*_copia_20*.txt
 # Informes de la batería de física (herramientas/fisica_pc2/ejecutar.ps1)
 /Resultados/
+
+# Restos de prueba_conexiones_combinaciones.gd cuando se corta a medias (llevan el id del proceso).
+escenas/PruebaConxComb*.tscn
+mundo/datos_nivel/mapas/ConxComb*.txt
+# Godot las crea al importar los CSV de docs/qa.
+docs/qa/**/*.translation

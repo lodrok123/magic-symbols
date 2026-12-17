@@ -2514,7 +2514,9 @@ const JEFES: Dictionary = {
 ## Mínimo general (por defecto) de una sala de jefe; cada jefe de `JEFES` fija el suyo en `lado_min` (10/12).
 const JEFE_LADO_MIN: Vector2i = Vector2i(6, 6)
 const JEFE_BOCAS_MAX: int = 6
-const JEFE_DA: String = "oro:150+pocion_grande:2+fragmento_savia:1"
+## 17/12 (Pablo, playtest de Terra Fina: «el fragmento de savia cuando derrotas al elemental tiene que aparecer en el botín, no el oro»): la savia va PRIMERO,
+## porque la ceremonia del cofre presenta lo primero que da.
+const JEFE_DA: String = "fragmento_savia:1+oro:150+pocion_grande:2"
 
 
 func _poner_jefes(vivas: Array, dmax: int, nv: String) -> void:
@@ -4201,6 +4203,10 @@ func _vestir_cueva() -> void:
 			pid = pid.get_slice("|", 0)
 		if CUEVA_BLOQUEANTES.has(pid) and int(anch.call(x, y)) < 16:
 			return                                                           # con cuerpo grande: solo en sitios anchos
+		# 16/12 (Pablo, playtest de Terra Fina: «no se puede acceder al cofre, las colisiones están por grid»): una roca de borde (lost_stonearray_c)
+		# metía su cuerpo convexo en un pasillo de una casilla. Las paredes ya son sólidas por casillas: el vestido es solo aspecto salvo los bloqueantes.
+		if not CUEVA_BLOQUEANTES.has(pid) and not opciones.contains("sin_cuerpo"):
+			opciones += " sin_cuerpo=si"
 		var extra: String = (" giro=%.2f dx=%.2f dz=%.2f" % [giro, dx, dz]) if con_desp else (" giro=%.2f" % giro)
 		anotar.call(pid, Vector2i(x, y), "; atrezo %s " % pid, extra + opciones, "")
 		cuenta[pid] = int(cuenta.get(pid, 0)) + 1
@@ -6960,7 +6966,9 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 						continue
 					# 10/12: en un LUGAR único el seto `z` no cuenta como bloqueo de plano: es el tapón que se QUEMA (la fila de raíces de la sala de la vena recta cierra la boca norte) y el plano a mano
 					# ya está pensado para que se resuelva; tratarlo como muro partía el nivel en dos y el lugar «no cabía». Fuera de los lugares no cambia nada.
-					_ocupar(c, ch == "T" or (ch == "z" and not es_lugar))   # un brasero bloquea su casilla; un seto seco (contrafuego) también
+					# 16/12 (prototipo de Terra Fina, raíces dormidas): en un PASO el seto tampoco cuenta como muro: es lo que se quema para pasar, como el agua `~` de un paso
+					# (que va a `_puentes`). Antes la plantilla «cortaba el paso» y no cabía en ninguna semilla.
+					_ocupar(c, ch == "T" or (ch == "z" and not es_lugar and not paso))   # un brasero bloquea su casilla; un seto seco (contrafuego) también
 					# 30/11 (salas de combate como plantillas): una `W` / `A` del plano es un goblin guerrero / arquero de verdad (cuenta como enemigo y se dibuja como tal); el resto, como siempre.
 					var tipo_letra: String = "brasero" if ch == "T" else ("guerrero" if ch == "W" else ("arquero" if ch == "A" else "catalogo"))
 					objetos.append({"c": c, "tipo": tipo_letra, "id": inst, "txt": ch})
@@ -7075,7 +7083,9 @@ func _estampar(s: Dictionary, e: Dictionary, filas: Array, tw: int, th: int, sit
 
 ## Una línea `; pieza` / `; puzle` de la plantilla, llevada al mapa: comodines, casillas trasladadas e ids con el prefijo de la instancia.
 func _linea_de_catalogo(l: String, e: Dictionary, sitio: Vector2i, inst: String, nv: String, tw: int, th: int, espejo: bool = false) -> String:
-	var t: String = l.substr(1).strip_edges().replace("$NIVEL", nv).replace("$ID", inst).replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1))
+	var xc: int = int((tw - 1) * 0.5)
+	# 16/12: `$XC-1` y `$XC+1` (las dos casillas a los lados del centro: las anillas del puente levadizo centrado).
+	var t: String = l.substr(1).strip_edges().replace("$NIVEL", nv).replace("$ID", inst).replace("$XC-1", str(xc - 1)).replace("$XC+1", str(xc + 1)).replace("$XC", str(xc)).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1))
 	t = t.replace("$MODELO", "modelo=cueva" if String(p["estilo"]) == "cueva" else "")
 	if espejo:
 		t = Catalogo.reflejar_linea("; " + t, tw).substr(2)          # 3/12: reflejada en coordenadas de la plantilla, ya con los comodines puestos (ver la tabla en catalogo_puzles.gd)
@@ -7731,7 +7741,7 @@ const MARGEN_RECORRIDO: int = 2
 const TIPOS_NODO: Array[String] = ["inicio", "lugar", "puzle", "combate", "tesoro", "jefe", "campamento", "salida", "libre", "pasillo"]
 const CIERRES: Array[String] = ["", "llave", "barrera", "cerrojo", "precipicio"]
 const LADOS: Array[String] = ["n", "e", "s", "o"]          ## mismo orden que DIRS
-const REC_INTENTOS: int = 40                               ## veces que se rehace la colocación entera antes de rendirse
+const REC_INTENTOS: int = 400                              ## veces que se rehace la colocación entera antes de rendirse (16/12: 40 → 400 para recetas con muchas salas de lados fijos, como el prototipo de Terra Fina; un mapa que ya salía usa el mismo intento que antes)
 const REC_CANDIDATOS: int = 90                             ## sitios que se prueban para cada sala
 
 
@@ -8733,6 +8743,8 @@ func _gen_recorrido() -> void:
 				peor = int(fallos[f])
 				motivo = String(f)
 		errores.append(motivo)
+		if OS.has_environment("MS_DEPURA_RECORRIDO"):
+			print("DEPURA fallos: ", fallos)
 		_recorrido_de_reserva()
 		return
 	var off: Vector2i

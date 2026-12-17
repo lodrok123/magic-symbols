@@ -42,6 +42,7 @@ const Y_POLEA: float = 2.75                ## u: altura del eje de la polea/tamb
 const SUBE_REJA: float = 1.5               ## u que sube la reja (PuertaPuzle.colgada) = lo que corre la cuerda de la reja
 const ALTO_HOJA: float = 2.1               ## u: alto de la hoja de la reja (la cuerda se ata a su borde de arriba)
 const H_ARRIBA: float = 0.45               ## u: altura de la plataforma en reposo (la sujeta el peso de la reja)
+const H_ALTO: float = H_ABAJO + SUBE_REJA      ## 1,55 u: la cesta `alto=si` en reposo
 const H_ABAJO: float = 0.05                ## u: apoyada en el suelo
 const CARRERA_CARGA: float = H_ARRIBA - H_ABAJO     ## 0,40 u: lo que baja una carga que se carga a ras de suelo
 const RELACION_TORNO: float = SUBE_REJA / CARRERA_CARGA   ## 3,75: radio del tambor / radio de la polea chica
@@ -85,6 +86,10 @@ var carga_otra: float = 0.0
 var flag_estado: String = ""             ## R9: bandera donde se guarda ("" = no se guarda)
 var dosis: int = 0                       ## R9: hechizos de agua para llenar el cubo (0 = el agua no lo llena, como siempre)
 var hecho: bool = false                  ## R9: ya tiró alguna vez en esta partida (calzado)
+var alto: bool = false                   ## 15/12 (Pablo: «no debería funcionar porque no está en alto»): `alto=si` en una cesta: cuelga a H_ALTO y baja SUBE_REJA hasta el suelo, 1:1 con la reja (sin torno). Arriba no le entran rocas empujadas; abajo sí.
+var piedras: int = 0                     ## cesta `alto=si`: piedras que le ha echado la tierra (1 de peso cada una, hasta MAX_PIEDRAS); el agua la vacía. Como la balsa con `carga=si`.
+const MAX_PIEDRAS: int = 2
+var _piedras_vis: Array = []
 var ayuda_peso: float = 1.0              ## 15/12 (torno con contrapeso): lo que tira el molino enlazado (`molino=`, `ayuda=`) mientras gira, en las unidades de `pide`
 var ayudando: bool = false               ## el molino está girando ahora
 var _molino: Node3D = null
@@ -133,6 +138,7 @@ func preparar(p_celda: Vector2i, p: Dictionary) -> void:
 	agua_peso = float(p.get("agua", 3.0))
 	gotea = float(p.get("gotea", 0.0))
 	arde = bool(p.get("arde", tipo == "contrapeso"))
+	alto = bool(p.get("alto", false)) and tipo == "cesta"
 	var en: Array = p.get("en", [])
 	if not en.is_empty():
 		otra = en[0]
@@ -157,6 +163,15 @@ func _ready() -> void:
 	forma.shape = caja
 	forma.position = lado * 0.75 + Vector3(0.0, 1.3, 0.0)
 	add_child(forma)
+	if alto:
+		add_to_group("reactivo3d")        # como la zona de carga de la balsa: la tierra y el agua lanzadas le llegan
+		# la cesta alta se golpea en su columna (donde se apunta), no solo en el poste
+		var forma_cesta := CollisionShape3D.new()
+		var caja_cesta := BoxShape3D.new()
+		caja_cesta.size = Vector3(0.9, 2.2, 0.9)
+		forma_cesta.shape = caja_cesta
+		forma_cesta.position = Vector3(0.0, 1.1, 0.0)
+		add_child(forma_cesta)
 	if tipo == "cubo" and dosis > 0:
 		# R9: el cubo que se llena con hechizos se golpea en el CUBO (donde se apunta), no solo en el poste, que queda detrás.
 		var forma_cubo := CollisionShape3D.new()
@@ -191,7 +206,7 @@ func _ready() -> void:
 		_plataforma_b.name = "PlatilloB"
 		_plataforma_b.position = o
 	sistema.gravedad = G_JUEGO
-	sistema.recorrido = SUBE_REJA if tipo == "contrapeso" else CARRERA_CARGA
+	sistema.recorrido = SUBE_REJA if tipo == "contrapeso" or alto else CARRERA_CARGA
 	sistema.relacion_c = RELACION_TORNO
 	_armar_mecanica()
 	set_process(true)
@@ -358,6 +373,17 @@ func on_spell_hit(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if alto and not rota_ya and _arde_t < 0.0:
+		if Materia.golpea(m):
+			if piedras < MAX_PIEDRAS:
+				piedras += 1
+				_poner_piedras()
+				Sfx.play(self, "placa_hunde")
+			return
+		if (Materia.riega(m) or Materia.moja(m)) and piedras > 0:
+			piedras = 0
+			_poner_piedras()
+			return
 	if tipo == "cubo" and dosis > 0 and _arde_t < 0.0 and Materia.riega(m):
 		verter()                              # R9: el agua llena el cubo por dosis
 		return
@@ -371,11 +397,41 @@ func spell_reacts(rune_data: RuneData, _direccion: Vector3 = Vector3.ZERO, hechi
 	if rune_data == null:
 		return false
 	var m: Dictionary = Materia.de(hechizo if hechizo != null else rune_data)
+	if alto and not rota_ya and _arde_t < 0.0:
+		if Materia.golpea(m):
+			return piedras < MAX_PIEDRAS
+		if (Materia.riega(m) or Materia.moja(m)) and piedras > 0:
+			return true
 	if tipo == "cubo" and dosis > 0 and _arde_t < 0.0 and Materia.riega(m):
 		return nivel_agua < 1.0 and not rota_ya
 	if Materia.calienta(m) or Materia.conduce(m):
 		return can_burn()
 	return (Materia.riega(m) or Materia.enfria(m)) and _arde_t >= 0.0
+
+
+## Las piedras de la cesta alta: tantas rocas pequeñas a la vista como `piedras`.
+func _poner_piedras() -> void:
+	if _plataforma == null:
+		return
+	while _piedras_vis.size() > piedras:
+		(_piedras_vis.pop_back() as Node).queue_free()
+	while _piedras_vis.size() < piedras:
+		var i: int = _piedras_vis.size()
+		var v: Node3D = Pieza3D.crear_visual(RocasEstilizadas.id_de(String(RocasEstilizadas.FORMA_DEFECTO["pequena"]), ""))
+		if v == null:
+			var bola := MeshInstance3D.new()
+			var esf := SphereMesh.new()
+			esf.radius = 0.2
+			esf.height = 0.36
+			bola.mesh = esf
+			bola.material_override = _mat_piedra
+			v = bola
+		v.name = "Piedra%d" % i
+		_plataforma.add_child(v)
+		v.scale = Vector3.ONE * 0.55
+		v.position = Vector3(-0.15 + 0.3 * float(i), 0.06, 0.08 - 0.16 * float(i))
+		v.rotation.y = 1.3 * float(i)
+		_piedras_vis.append(v)
 
 
 func carried_element() -> RuneData:
@@ -457,10 +513,11 @@ func _poner_masas() -> void:
 			sistema.relacion = 1.0
 			sistema.masa_c = maxf(pide - MARGEN_PESO, 0.0) / RELACION_TORNO     # el torno de la reja va en el eje de la polea de aquí
 		_:
-			carga = peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0) + lastre + (ayuda_peso if ayudando else 0.0)      # R9: el calce de un mecanismo ya hecho
+			carga = float(piedras) + peso_en(celda) + (nivel_agua * agua_peso if tipo == "cubo" else 0.0) + lastre + (ayuda_peso if ayudando else 0.0)      # R9: el calce de un mecanismo ya hecho
 			sistema.masa_a = MASA_PLATAFORMA + carga
-			sistema.relacion = RELACION_TORNO
-			sistema.masa_b = (MASA_PLATAFORMA + maxf(pide - (MARGEN_AGUA if tipo == "cubo" else MARGEN_PESO), 0.0)) / RELACION_TORNO
+			var rel: float = 1.0 if alto else RELACION_TORNO
+			sistema.relacion = rel
+			sistema.masa_b = (MASA_PLATAFORMA + maxf(pide - (MARGEN_AGUA if tipo == "cubo" else MARGEN_PESO), 0.0)) / rel
 			sistema.masa_c = 0.0
 	if rota_ya:
 		# Sin cuerda no hay nada que sostenga: la carga cae libre y la reja cae por su peso.
@@ -530,6 +587,14 @@ func _process(delta: float) -> void:
 	for o in _objetivos:
 		if is_instance_valid(o) and o.has_method("altura_colgada"):
 			o.call("altura_colgada", reja_sube / SUBE_REJA)
+	if alto:
+		# arriba, la casilla no admite rocas empujadas (pasarían por debajo); abajo, sí
+		var oc: Dictionary = BloqueEmpujable3D._ocupadas
+		if bajada < 0.9 and not rota_ya:
+			if not oc.has(celda):
+				oc[celda] = self
+		elif oc.get(celda) == self:
+			oc.erase(celda)
 	_llevar_encima(celda, _altura_a())
 	if tipo == "balanza":
 		_llevar_encima(otra, _altura_b())
@@ -540,7 +605,7 @@ func _process(delta: float) -> void:
 
 ## Altura de la plataforma de aquí (o del cubo): baja lo que corre la cuerda.
 func _altura_a() -> float:
-	return H_ARRIBA - sistema.posicion
+	return (H_ALTO if alto else H_ARRIBA) - sistema.posicion
 
 
 ## Altura del otro platillo de la balanza: sube lo que baja el de aquí.
@@ -630,7 +695,7 @@ func _armar_mecanica() -> void:
 	_mecanica = Node3D.new()
 	_mecanica.name = "Mecanica"
 	add_child(_mecanica)
-	var con_torno: bool = tipo != "contrapeso"
+	var con_torno: bool = tipo != "contrapeso" and not alto
 	_dp = _hacia_reja()
 	_d = _dp
 	var o_b: Vector3 = Vector3.ZERO
@@ -762,6 +827,12 @@ func _montar_plataforma() -> Node3D:
 		for z in [-ancho * 0.42, ancho * 0.42]:
 			var trav := _caja_m(Vector3(ancho, 0.07, 0.1), _mat_madera, p)
 			trav.position = Vector3(0.0, -0.075, z)
+	if alto:
+		# cuatro costados bajos: de plataforma a cesta
+		var m: float = ancho * 0.5
+		for s in [Vector3(1, 0, 0), Vector3(-1, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, -1)]:
+			var costado := _caja_m(Vector3(0.06 if s.x != 0.0 else ancho, 0.26, ancho if s.x != 0.0 else 0.06), _mat_madera, p)
+			costado.position = s * m + Vector3(0.0, 0.15, 0.0)
 	var anilla := MeshInstance3D.new()
 	var t := TorusMesh.new()
 	t.inner_radius = 0.05
@@ -920,7 +991,7 @@ func _dibujar() -> void:
 			var q: Vector3 = to_local(o.global_position)
 			var w: Vector3 = pw["w"]
 			var hoja: Vector3 = Vector3(q.x, q.y + ALTO_HOJA + reja_sube, q.z)
-			if tipo == "contrapeso":
+			if tipo == "contrapeso" or alto:
 				var fi: float = _angulo_tangente(_c_a, w, _dp)
 				lineas.append_array(_arco(_c_a, _dp, PI, fi))
 				lineas.append([_c_a + (_dp * cos(fi) + Vector3.UP * sin(fi)) * R_POLEA, w + (_dp * cos(fi) + Vector3.UP * sin(fi)) * R_POLEA])

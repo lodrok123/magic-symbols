@@ -24,6 +24,7 @@ var alcance: float = 0.0            ## 0..1: cuánto del vano cubre la punta (so
 var _dir := Vector3.RIGHT
 var _alto: float = 0.9              ## del fondo del foso al borde
 var _y_flota: float = 0.0           ## altura sobre el fondo a la que están ahora las tablas que flotan
+var _y_vis: float = 0.05            ## altura a la que se DIBUJAN las tablas: va hacia su objetivo sin saltos (Pablo, 15/12: «hay un tirón» al quedar a ras)
 var _largo: float = 1.0
 var _tramos: Array = []
 var _letras: Dictionary = {}
@@ -130,12 +131,14 @@ func _physics_process(delta: float) -> void:
 		if a_ras:
 			Sfx.play(self, "balsa_atraca")
 		cambia.emit(a_ras)
+	# A ras, las tablas suben lo que falta hasta el borde (`margen`) poco a poco, no de golpe; al caer, lo mismo.
+	_y_vis = move_toward(_y_vis, _alto if a_ras else maxf(_y_flota, 0.05), SUBE_U_S * 0.6 * delta)
 	_colocar()
 
 
 ## Coloca los tramos: cada uno baja lo que le falta hasta la altura a la que flota (con tope), y a partir de ahí va tumbado sobre el agua o el fondo.
 func _colocar() -> void:
-	var y_obj: float = _alto if a_ras else maxf(_y_flota, 0.05)
+	var y_obj: float = _y_vis
 	var p := Vector3(0.0, _alto, 0.0)
 	var lado := Vector3(-_dir.z, 0.0, _dir.x)
 	for tramo in _tramos:

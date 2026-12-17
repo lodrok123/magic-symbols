@@ -1,0 +1,32 @@
+; catalogo tf_puente_dos_cuerdas
+; titulo El puente de las dos cuerdas
+; tipo paso
+; necesita fuego+flecha
+; bioma cueva
+; validacion pendiente
+; resuelto puente.tendido
+; pide fuego
+; estira x
+; prueba solucion A: golpe fuego ca desde $XC-1:6 | espera ca rota | golpe fuego cb desde $XC+1:6 | espera puente tendido | max 15 | espera premio cerrado | max 3
+; prueba media: golpe fuego ca desde $XC-1:6 | espera ca rota | nunca puente tendido | durante 5
+;  16/12/2026 (Pablo, guion del prototipo de Terra Fina, puzle 3 «el puente suspendido»; tanda docs/conceptos/terrafina_1612, lámina puente_suspendido).
+;  El tablero gira sobre una bisagra en un bastidor de madera y cuelga de DOS cuerdas: hay que quemar las dos.
+;  El puente cae cuando la segunda se rompe con la primera ya rota (dos reglas espejo; sin `sostiene`, que solo admite una cuerda).
+;  16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`).
+;  16/12, segundo playtest (Pablo: «¿por qué no usas el asset de cuerda aquí? además no es lo pedido; el puente no tiene que estar a la izquierda»):
+;  como en su lámina, el puente va en el CENTRO ($XC) y cada cuerda sube desde una anilla en el suelo, a un lado del pie del puente ($XC-1 y $XC+1),
+;  pasa por la polea del bastidor y baja a la punta del tablero. La cuerda es el modelo de siempre (`cuerda_tensa`), repetido sin estirar.
+.....
+.....
+~~~~~
+~~~~~
+.....
+.....
+.....
+; pieza puente puente $XC 3 celdas=$XC,3+$XC,2 estilo=levadizo cuerda_a=ca cuerda_b=cb tendido_si=flag.$NIVEL.$ID.puente
+; pieza ca cuerda $XC-1 4
+; pieza cb cuerda $XC+1 4
+; puzle cae_a cuando=ca.rota si=cb.rota hace=puente.tender
+; puzle cae_b cuando=cb.rota si=ca.rota hace=puente.tender
+; puzle marca cuando=puente.tendido hace=flag.poner($NIVEL.$ID.puente)
+; pieza premio cofre 0 0 aparece_si=flag.$NIVEL.$ID.puente abierto=$NIVEL.$ID.premio da=tabla:cofre_pequeno

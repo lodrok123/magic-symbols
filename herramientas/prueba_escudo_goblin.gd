@@ -240,8 +240,9 @@ func _mano() -> void:
 	var g := _goblin(2, 4)
 	var e: Escudo3D = Escudo3D.equipar(g)
 	var p: Pj3D = g.pj
-	_ok("4.1 el goblin tiene el clip `mano_quemada` (construido por código: no viene en el GLB)", p.tiene_mano_quemada() and p.clip_de("mano_quemada") == Pj3D.ANIM_MANO_QUEMADA)
-	_ok("4.2 dura lo que T_MANO_QUEMADA", is_equal_approx(p.duracion("mano_quemada"), Escudo3D.T_MANO_QUEMADA), "%.2f" % p.duracion("mano_quemada"))
+	# 16/12: el rol es ahora la sacudida de Kimodo (kim_quemarse, 1,5 s; Pj3D.CLIPS_DE) y la de código queda de reserva; el escudo añade `interrupcion` por lo que dure de más.
+	_ok("4.1 el goblin tiene el clip `mano_quemada` (sacudirse el fuego de Kimodo, o el de código)", p.tiene_mano_quemada() and p.clip_de("mano_quemada") in ["kim_quemarse", Pj3D.ANIM_MANO_QUEMADA], p.clip_de("mano_quemada"))
+	_ok("4.2 dura al menos T_MANO_QUEMADA", p.duracion("mano_quemada") >= Escudo3D.T_MANO_QUEMADA - 0.01, "%.2f" % p.duracion("mano_quemada"))
 	_ok("4.3 `mano_quemada` está en ESTADOS_REDUCIDO y en SINONIMOS", ArbolAnimPj.ESTADOS_REDUCIDO.has("mano_quemada") and Pj3D.SINONIMOS.has("mano_quemada"))
 	var mueve: bool = false
 	for h in Pj3D.MANO_QUEMADA_HUESOS.keys():

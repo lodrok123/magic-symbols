@@ -151,7 +151,74 @@ static func conectar(lanzador: Object, mundo: Node3D) -> VfxToyJuego:
 	v._enganchar_estados()
 	if activo():
 		v._sujetar_recursos()
+	if mundo.is_inside_tree() and not mundo.get_tree().node_added.is_connected(v._al_nodo_nuevo):
+		mundo.get_tree().node_added.connect(v._al_nodo_nuevo)
 	return v
+
+
+## 16/12/2026 · EL TIRÓN AL IMPACTAR (playtest del prototipo de Terra Fina: «revisa un pequeño tirón que ocurre cuando impacta la flecha de fuego»). Medido con
+## herramientas/medir_tiron_flecha_fuego.gd (con ventana): CADA flecha compilaba ~12 pipelines al lanzar, 8 con el polvo de tinta y 8 con el impacto
+## (ImpactoFuegoToy: StandardMaterial3D, ShaderMaterial y luz nuevos), 40–70 ms con fotogramas de 17. `_sujetar_recursos` solo cubre las figuras de los toys.
+## Aquí, de CUALQUIER nodo que entra en el árbol, se guarda UN material por «firma» (el shader de un ShaderMaterial; los interruptores y texturas presentes de un
+## material estándar o de partículas, que es lo que decide su shader generado): Godot ya no libera ese shader al morir el efecto y el siguiente no recompila.
+## Memoria acotada: una entrada por firma distinta (decenas), no por efecto. Estático: dura la sesión.
+static var _por_firma: Dictionary = {}           ## firma → Material sujeto
+static var SUJETAR_AL_VUELO: bool = true
+
+func _al_nodo_nuevo(n: Node) -> void:
+	if not SUJETAR_AL_VUELO or not (n is GeometryInstance3D):
+		return
+	_mirar_nodo.call_deferred(n)                        # al final del fotograma: muchos efectos ponen el material DESPUÉS de add_child
+
+
+func _mirar_nodo(n_v: Variant) -> void:
+	if not is_instance_valid(n_v) or not (n_v is GeometryInstance3D):
+		return                                          # ya liberado (efecto de un fotograma) o reutilizado
+	var n: Node = n_v
+	var mats: Array = []
+	var g: GeometryInstance3D = n as GeometryInstance3D
+	mats.append(g.material_override)
+	mats.append(g.material_overlay)
+	var mallas: Array = []
+	if n is MeshInstance3D:
+		mallas.append((n as MeshInstance3D).mesh)
+		for s in (n as MeshInstance3D).get_surface_override_material_count():
+			mats.append((n as MeshInstance3D).get_surface_override_material(s))
+	elif n is MultiMeshInstance3D and (n as MultiMeshInstance3D).multimesh != null:
+		mallas.append((n as MultiMeshInstance3D).multimesh.mesh)
+	elif n is GPUParticles3D:
+		mats.append((n as GPUParticles3D).process_material)
+		for p in (n as GPUParticles3D).draw_passes:
+			mallas.append((n as GPUParticles3D).get_draw_pass_mesh(p))
+	for m in mallas:
+		if m is Mesh:
+			for s in (m as Mesh).get_surface_count():
+				mats.append((m as Mesh).surface_get_material(s))
+	for m in mats:
+		if m is Material:
+			var f: String = _firma(m as Material)
+			if f != "" and not _por_firma.has(f):
+				_por_firma[f] = m
+
+
+static func _firma(m: Material) -> String:
+	if m is ShaderMaterial:
+		var sh: Shader = (m as ShaderMaterial).shader
+		if sh == null:
+			return ""
+		return "S:" + (sh.resource_path if sh.resource_path != "" else str(sh.get_instance_id()))
+	if not (m is BaseMaterial3D or m is ParticleProcessMaterial):
+		return ""
+	var partes: PackedStringArray = PackedStringArray([m.get_class()])
+	for p in m.get_property_list():
+		if not (int(p["usage"]) & PROPERTY_USAGE_STORAGE):
+			continue
+		match int(p["type"]):
+			TYPE_BOOL, TYPE_INT:
+				partes.append(str(m.get(p["name"])))
+			TYPE_OBJECT:
+				partes.append("1" if m.get(p["name"]) != null else "0")
+	return "|".join(partes)
 
 
 ## 16/12/2026 · TIRONES AL LANZAR (Pablo: «hay pequeños tirones de vez en cuando»). Cada toy carga sus shaders y texturas con `load()` y crea sus
@@ -181,6 +248,15 @@ func _sujetar_recursos() -> void:
 			t.call("definir", fig, 0.5, 0.5, 0.5, false)                  # antes de entrar al árbol: construye esa figura una sola vez
 			raiz.add_child(t)
 			_recoger_materiales(t, _sujetos)
+	# 16/12 (el tirón al impactar): también el impacto de fuego (sus tres variantes) y el polvo de tinta del cierre del libro, que crean sus materiales en cada uso.
+	if not _sujetos_de.has("_impacto"):
+		_sujetos_de["_impacto"] = true
+		for v in ImpactoFuegoToy.Variante.values():
+			var imp: Node3D = ImpactoFuegoToy.crear(v, Vector3.UP, 0.5)
+			raiz.add_child(imp)
+			_recoger_materiales(imp, _sujetos)
+		TintaConjuro3D.polvo(raiz, Vector3.ZERO)
+		_recoger_materiales(raiz, _sujetos)
 	raiz.free()
 	PlayLog.event("toy_recursos_sujetos", {"materiales": _sujetos.size(), "ms": Time.get_ticks_msec() - t0})
 

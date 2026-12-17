@@ -32,6 +32,8 @@ func _process(_delta: float) -> void:
 		+ "Alt+5  Paso lateral al apuntar .... %s\n" % _si(Pj3D.paso_lateral_clip) \
 		+ "Alt+6  Cadencia por velocidad ..... %s\n" % _si(Jugador3D.CADENCIA_POR_VELOCIDAD) \
 		+ "Alt+7  Vuelta en curva (no: clip) .. %s\n" % _si(Jugador3D.MARCHA_VUELTA_CURVA) \
+		+ "Alt+8  Giro en parado / arranque .. %s\n" % _si(Jugador3D.MARCHA_GIRO_PARADO) \
+		+ "Alt+9  Inclinación en curvas ...... %s\n" % _si(Pj3D.inclinacion_curvas) \
 		+ "Ahora suena: %s   (%s)" % [clip, estado]
 
 
@@ -60,6 +62,10 @@ func _input(e: InputEvent) -> void:
 			Jugador3D.CADENCIA_POR_VELOCIDAD = not Jugador3D.CADENCIA_POR_VELOCIDAD
 		KEY_7:
 			Jugador3D.MARCHA_VUELTA_CURVA = not Jugador3D.MARCHA_VUELTA_CURVA
+		KEY_8:
+			Jugador3D.MARCHA_GIRO_PARADO = not Jugador3D.MARCHA_GIRO_PARADO
+		KEY_9:
+			Pj3D.inclinacion_curvas = not Pj3D.inclinacion_curvas
 		_:
 			return
 	get_viewport().set_input_as_handled()

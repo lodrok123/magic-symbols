@@ -117,3 +117,4 @@ nenufar	Nenúfar	planta	comun	20	agua,vital	1	ingrediente	-	pantano	hoja	#7FA65A
 espadana	Espadaña	planta	comun	20	agua,tierra	1	ingrediente	-	pantano	hoja	#8C8A4D	shd_bulrush_02	nuevo	La anea del pantano: tallo y mazorca parda	-
 brote_chispa	Brote de chispa	planta	comun	20	electrico,resonante	1	ingrediente	-	cueva	hoja	#9FE0FF	lost_glowingplant_a	nuevo	Chisporrotea al rozarlo	-
 cristal_escarcha	Cristal de escarcha	mineral	comun	20	frio,resonante	1	ingrediente	-	cueva	cristal	#CDEBFF	lost_singlecrystal_blue_a	nuevo	Frío al tacto aunque no haya hielo	-
+brazal_resguardo	Brazal del Resguardo	clave	legendario	1	-	0	clave	-	cueva	cristal	#BFE3FF	-	nuevo	Brazal de piedra lunar de la sala del rostro de Giamonios: con él levantas la guardia (clic derecho o C)	-

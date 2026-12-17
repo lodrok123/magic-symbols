@@ -92,7 +92,7 @@ static func casilla(t: String) -> Variant:
 
 
 static func _comodines(s: String, tw: int, th: int) -> String:
-	return s.replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1))
+	return s.replace("$XC-1", str(int((tw - 1) * 0.5) - 1)).replace("$XC+1", str(int((tw - 1) * 0.5) + 1)).replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1))
 
 
 ## Las casillas de una lista `celdas=x,y+x,y` (también rangos `x,y..x,y`).

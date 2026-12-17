@@ -1,0 +1,23 @@
+; catalogo tf_pared_tintero
+; titulo La pared que suena hueca (tintero)
+; tipo premio
+; necesita fuego+flecha
+; bioma cueva
+; validacion pendiente
+; solo_mano si
+; pide fuego
+; resuelto muro.roto
+; prueba solucion A: golpe fuego barril desde 2:5 | espera muro roto | max 8 | abre cofre desde 2:2
+; prueba nada: nunca muro roto | durante 4
+;  16/12/2026 (Pablo, guion del prototipo de Terra Fina: «Épico - Fragmento de tinta adicional (cofre oculto en una pared explosiva)»). Es `barril_muro`
+;  (aceptada) con el cofre ÉPICO y un fragmento de tintero: un nicho tapado por un muro agrietado y un barril pegado; fuego al barril, revienta el muro.
+;  Va en un ramal sin rótulo ni pista: es el secreto del nivel.
+#####
+##.##
+##.##
+##.##
+##.##
+##.##
+; pieza cofre cofre 2 1 modelo=epico abierto=$NIVEL.$ID.cofre da=fragmento_tintero:1
+; pieza muro muro 2 2 golpes=2
+; pieza barril barril 2 3

@@ -233,6 +233,9 @@ var start_lit: bool = false          ## fogata: nace encendida
 ## que alumbrar de verdad. Multiplica la energía y abre un poco el alcance (la mitad de lo que sube).
 var mult_luz: float = 1.0
 var enciende_por_hierba: bool = false
+## 17/12 (Pablo, playtest de Terra Fina: «he hecho trampa con flecha»): brasero `solo_mecha=si` que solo enciende la llama de una mecha (seto o hierba
+## vecinos que arden), nunca un hechizo ni un pulso dados de lleno.
+var solo_mecha: bool = false
 var mult_emision: float = 1.0           ## 3/12: cuánto se tiñe el modelo al arder. Los braseros del pack (piedra, objetos/brasero_pack.gd) lo bajan: a 1 el pedestal entero salía naranja
 var datos_fuente: Array = []            ## 24/10: [alto de las llamas, escala, radio, alto del cuerpo] propios de este brasero (si el modelo no mide lo de siempre); vacío = la fila de FUENTES
 ## Lo que el nivel hace para que el fuego de un objeto prenda la hierba: (posicion: Vector3, radio: float, viento: Vector3).
@@ -876,7 +879,8 @@ func on_spell_hit(rune_data: RuneData, direccion: Vector3 = Vector3.ZERO, hechiz
 		"aviva":
 			_contagiar(CONTAGIO_VIENTO, direccion)
 		"enciende":
-			_encender(true)
+			if not solo_mecha:
+				_encender(true)
 		"activa":
 			_activar_totem()
 		"brota":
@@ -974,7 +978,7 @@ func _spell_reacts_papeles(m: Dictionary) -> bool:
 ## FASE 3 DEL PULSO (PLAN_PULSO_RESONANTE §4: «un brasero ya es un receptor de fuego»): el frente de un pulso de FUEGO que toca una fuente de fuego (brasero, fogata) la enciende, como si
 ## le hubiera dado un hechizo de fuego. Con otro elemento (o sin él) no hace nada. Devuelve true si la encendió.
 func on_pulso(pulso: Pulso3D) -> bool:
-	if pulso == null or pulso.elemento != "fuego" or not tiene_papel(P_FUENTE_FUEGO) or is_lit:
+	if pulso == null or pulso.elemento != "fuego" or not tiene_papel(P_FUENTE_FUEGO) or is_lit or solo_mecha:
 		return false
 	_encender(true)
 	return true
@@ -1537,14 +1541,19 @@ func toca_punto(p: Vector3, radio: float = 0.0) -> bool:
 ## A2: esto es el «vecino de rejilla» (ver la cabecera): el contacto entre PIEZAS de casillas vecinas. El contacto con CUERPOS (goblins, flechas)
 ## va por `toca_punto` desde `Combate3D`.
 func _contagiar(radio: float, viento: Vector3) -> void:
+	# 17/12: las raíces que rebrotan no pasan la llama a otros setos, pero si TODO su grupo arde a la vez sí encienden el brasero de mecha que tocan
+	# (la mecha de la sala central de Terra Fina no podía llegar nunca a su brasero).
+	var solo_braseros: bool = false
 	if not tiene_papel(P_PROPAGA_LLAMA):      # lo que arde pero no propaga (`-propaga_llama`) se consume sin pasar la llama
-		return
+		if rebrote_familia.is_empty() or not _familia_prendio_junta():
+			return
+		solo_braseros = true
 	for otro in get_tree().get_nodes_in_group(GRUPO_ARDE):
 		if otro == self or not is_instance_valid(otro) or not otro.has_method("can_burn"):
 			continue
 		# 7/12 (lámina de fuego del bosque, «la mecha bifurcada»): un brasero `por_hierba` también lo prende la llama de un seto vecino, no solo la hierba.
 		var brasero_mecha: bool = otro is Reactivo3D and (otro as Reactivo3D).enciende_por_hierba and not (otro as Reactivo3D).is_lit
-		if not otro.can_burn() and not brasero_mecha:
+		if not brasero_mecha and (solo_braseros or not otro.can_burn()):
 			continue
 		var hacia: Vector3 = (otro as Node3D).global_position - global_position
 		hacia.y = 0.0
@@ -1556,7 +1565,7 @@ func _contagiar(radio: float, viento: Vector3) -> void:
 			(otro as Reactivo3D).encender_llama()
 		else:
 			otro.ignite(global_position)
-	if hierba_cerca.is_valid():
+	if hierba_cerca.is_valid() and not solo_braseros:
 		hierba_cerca.call(global_position, radio, viento)
 
 

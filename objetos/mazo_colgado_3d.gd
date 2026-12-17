@@ -32,6 +32,8 @@ var caido: bool = false
 var golpes: int = 0
 var peso_valor: int = 2
 var _quema: float = -1.0
+var _soga: MeshInstance3D = null
+var _mat_soga: StandardMaterial3D = null
 var _en_tope: bool = false
 var _preparado: bool = false
 var _brazo: Node3D
@@ -73,7 +75,31 @@ func _montar_visual() -> void:
 	add_child(_brazo)
 	_cadena = Node3D.new()
 	_brazo.add_child(_cadena)
-	if ResourceLoader.exists(CADENA):
+	if arde:
+		# 15/12 (Pablo: «está bien si es la cuerda lo que se quema»): lo que arde es una SOGA; la cadena queda para `arde=no`.
+		_soga = MeshInstance3D.new()
+		var cil := CylinderMesh.new()
+		cil.top_radius = 0.04
+		cil.bottom_radius = 0.04
+		cil.height = LARGO_CADENA
+		cil.radial_segments = 8
+		_soga.mesh = cil
+		_mat_soga = StandardMaterial3D.new()
+		_mat_soga.albedo_color = Color(0.62, 0.47, 0.28)
+		_mat_soga.roughness = 0.95
+		_soga.material_override = _mat_soga
+		_soga.position.y = -LARGO_CADENA * 0.5
+		_cadena.add_child(_soga)
+		for i in range(3):        # tres nudos, para que se lea cuerda y no barra
+			var nudo := MeshInstance3D.new()
+			var esf := SphereMesh.new()
+			esf.radius = 0.065
+			esf.height = 0.11
+			nudo.mesh = esf
+			nudo.material_override = _mat_soga
+			nudo.position.y = -LARGO_CADENA * (0.08 + 0.42 * float(i))
+			_cadena.add_child(nudo)
+	elif ResourceLoader.exists(CADENA):
 		var muestra: Node3D = (load(CADENA) as PackedScene).instantiate()
 		var cc: AABB = Pulsador3D.aabb_de(muestra)
 		muestra.free()
@@ -125,6 +151,16 @@ func on_spell_hit(runa: RuneData, direccion: Vector3 = Vector3.ZERO, hechizo: He
 	elif arde and _quema < 0.0 and _es_fuego(runa, hechizo):
 		_quema = QUEMA_S
 		Sfx.play(self, "fuego_impacto")
+		if _mat_soga != null:        # la soga se pone al rojo mientras se quema
+			_mat_soga.albedo_color = Color(1.0, 0.5, 0.15)
+			_mat_soga.emission_enabled = true
+			_mat_soga.emission = Color(1.0, 0.45, 0.1)
+			_mat_soga.emission_energy_multiplier = 2.5
+			var luz := OmniLight3D.new()
+			luz.light_color = Color(1.0, 0.55, 0.2)
+			luz.omni_range = 2.5
+			luz.position.y = -LARGO_CADENA * 0.5
+			_cadena.add_child(luz)
 
 
 func push(fuerza: Vector3) -> void:

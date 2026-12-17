@@ -1,0 +1,37 @@
+; catalogo tf_galeria_minera
+; titulo La galería minera
+; tipo paso
+; necesita fuego+flecha
+; bioma cueva
+; validacion pendiente
+; solo_mano si
+; espejo no
+; entrada s
+; bocas n
+; pide fuego
+; resuelto rj.abierta
+; prueba solucion A: golpe fuego m1 desde 6:4 | espera br encendido | max 25 | espera rj abierta | max 4 | espera premio cerrado | max 30
+; prueba nada: nunca rj abierta | durante 6
+;  16/12/2026 (Pablo, guion del prototipo de Terra Fina, puzle 5; tanda docs/conceptos/terrafina_1612, lámina galeria_minera). REACCIÓN EN CADENA.
+;  El brasero que abre la reja de salida está al fondo de un túnel estrecho y doblado: ninguna flecha llega. El túnel está lleno de resina
+;  (prototipo: setos); prenderla desde la sala hace correr la llama por el codo hasta el brasero. Prepara el Haz: el fuego recorre un camino.
+;  CAMBIO frente a la lámina: la lámina ponía una reja que para los hechizos con la resina por debajo; una reja no puede compartir casilla con la
+;  resina, así que el «no llega la flecha» lo hace el codo del túnel. Falta el aspecto de resina (decisión de Pablo del 16/12: resina inflamable).
+;  16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`).
+#####R######
+#.......#T##
+#.......#z##
+#.......#z##
+#.......zz##
+#.......####
+#.......####
+#####.######
+; pieza rj puerta 5 0 modelo=reja
+; pieza br brasero 9 1 por_hierba=si luz=2.4 modelo=cueva
+; pieza m1 seto 8 4
+; pieza m2 seto 9 4
+; pieza m3 seto 9 3
+; pieza m4 seto 9 2
+; puzle abre cuando=br.encendido hace=rj.abrir
+; puzle listo cuando=br.encendido hace=flag.poner($NIVEL.$ID.hecho)
+; pieza premio cofre 2 1 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.premio da=tabla:cofre_pequeno

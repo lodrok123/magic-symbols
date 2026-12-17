@@ -1,0 +1,14 @@
+; catalogo lugar_sala_central
+; titulo La sala central (el mecanismo incompleto)
+; tipo lugar
+; solo_mano si
+; bioma cueva
+; necesita fuego+flecha+haz
+; validacion pendiente
+;  16/12/2026 (Pablo: la sala central es un LUGAR ÚNICO, el tercero de la Cueva de Terra Fina; lámina sala_central de docs/conceptos/terrafina_1612). PRIMERA PASADA.
+;  El plano y sus piezas salen de mundo/datos_nivel/mapas/SalaCentralTerraFina.txt cada vez que se genera (se afina allí y se prueba sola con
+;  escenas/PruebaSalaCentralTerraFina.tscn y herramientas/prueba_sala_central.gd). Se visita dos veces: la primera enseña que falta algo (la llama se para en
+;  el hueco) y la salida oeste lleva a la galería minera y a la vena recta; al volver con el Haz se cruza el hueco y se abre la reja norte, hacia el Xigantón.
+; desde_mapa SalaCentralTerraFina
+; entrada s
+; bocas n o

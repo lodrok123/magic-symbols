@@ -23,5 +23,5 @@
 ;  16/12 (fase 0, R1): la palanca (detonador, E) va junto a la vagoneta y la lanza; antes era un botón de cualquier magia en 3,3.
 ; pieza lanzador pulsador 3 5 modo=palanca rearme=1
 ; puzle lanza cuando=lanzador.pulsado hace=vag.rodar
-; prueba solucion A: usa lanzador | espera muro roto | max 8
+; prueba solucion A: usa lanzador | espera muro roto | max 8 | abre cofre
 ; prueba nada: golpe fuego lanzador | nunca muro roto | durante 5

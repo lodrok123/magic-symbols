@@ -1,0 +1,16 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://dibnn3l7bytu3"
+
+[deps]
+
+source_file="res://docs/pruebas/bateria_2026-12-15_andar.csv"
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

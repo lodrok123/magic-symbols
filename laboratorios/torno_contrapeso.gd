@@ -35,14 +35,14 @@ func _unhandled_key_input(e: InputEvent) -> void:
 func _process(_delta: float) -> void:
 	if not is_instance_valid(cesta):
 		return
-	var rocas: float = cesta.carga - (cesta.ayuda_peso if cesta.ayudando else 0.0)
-	var pista := "La reja pide 2 · roca chica = 1, roca grande = 2, molino girando = 1"
+	var rocas: int = cesta.piedras
+	var pista := "La reja pide 2 · cada tierra a la cesta = 1 piedra · molino girando = 1 · el agua vacía la cesta"
 	if cesta.tirando and not cesta.ayudando:
-		pista = "Las rocas bastan solas: la reja se queda abierta"
+		pista = "Dos piedras bastan solas: la reja se queda abierta · agua a la cesta para vaciarla"
 	elif cesta.tirando:
-		pista = "Roca + molino: la reja sube · cuando el molino pare, bajará"
+		pista = "Piedra + molino: la cesta baja y la reja sube · cuando el molino pare, volverá a subir"
 	elif cesta.ayudando:
-		pista = "El molino solo no puede: falta peso en la cesta"
-	elif rocas > 0.0:
+		pista = "El molino solo no puede: falta peso en la cesta (tierra)"
+	elif rocas > 0:
 		pista = "Falta fuerza: agua al molino para que ayude"
-	estado.text = "TORNO CON CONTRAPESO   /   cesta %d + molino %d de 2   /   %s\nR reinicia" % [int(rocas), int(cesta.ayuda_peso) if cesta.ayudando else 0, pista]
+	estado.text = "TORNO CON CONTRAPESO   /   cesta %d + molino %d de 2   /   %s\nR reinicia" % [rocas, int(cesta.ayuda_peso) if cesta.ayudando else 0, pista]

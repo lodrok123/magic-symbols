@@ -33,7 +33,7 @@ const OTROS: Dictionary = {
 const ROLES_ANTES: Dictionary = {
 	# 7/12: el disparo del arquero es TensarSostenido; 11/12: su reposo pasa a Idle002 (tarjeta «Arquero: su reposo pasa a Idle002»).
 	"goblin_archer_chibi": {"idle": "idle002", "walk": "walking", "attack": "tensarsostenido", "hit": "hitreaction", "death": "dead"},
-	"goblin_warrior_chibi": {"idle": "idle", "walk": "walking", "attack": "leftslash", "hit": "slapreaction", "death": "die"},
+	"goblin_warrior_chibi": {"idle": "idle", "walk": "walking", "attack": "leftslash", "hit": "kim_golpe", "death": "die"},   # 16/12: hit = golpe de Kimodo (Pablo: «v2 están bien»)
 	"marimanta": {"idle": "idle_02", "walk": "elderly_shaky_walk_inplace", "talk": "talk_with_left_hand_on_hip"},
 	"goblin_chaman": {"idle": "idle_02", "walk": "walking", "talk": "talk_with_left_hand_on_hip", "hit": "hit", "death": "death"},
 	"alchemist_elf": {"idle": "idle", "walk": "walking", "talk": "standtalkingangry"},

@@ -353,11 +353,20 @@ func _bfs(desde: Vector2i, abierto: bool = false) -> Dictionary:
 	var k: int = 0
 	var filas: PackedStringArray = _m["filas"]
 	var piezas: Dictionary = {}
+	var puentes_abiertos: Dictionary = {}
 	if abierto:
 		for linea in _m["lineas"]:
 			var t: PackedStringArray = String(linea).substr(1).strip_edges().split(" ", false)
 			if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
 				piezas[Vector2i(t[3].to_int(), t[4].to_int())] = true
+				# 16/12 (prototipo de Terra Fina, puente de dos cuerdas): las casillas de un PUENTE sobre agua se pisan al tenderlo.
+				if t[2] == "puente":
+					for kp in range(5, t.size()):
+						if t[kp].begins_with("celdas="):
+							for par in t[kp].substr(7).split("+", false):
+								var xy: PackedStringArray = par.split(",")
+								if xy.size() == 2:
+									puentes_abiertos[Vector2i(xy[0].to_int(), xy[1].to_int())] = true
 	while k < cola.size():
 		var c: Vector2i = cola[k]
 		k += 1
@@ -368,6 +377,8 @@ func _bfs(desde: Vector2i, abierto: bool = false) -> Dictionary:
 			var vale: bool = _pisable(v)
 			if not vale and abierto and filas[v.y][v.x] != "#" and filas[v.y][v.x] != "~" and (piezas.has(v) or not ".,gvRSm".contains(filas[v.y][v.x])):
 				vale = true               # lo que cierra una pieza de puzle (o su suelo con letra propia): se abre al resolverlo
+			if not vale and abierto and puentes_abiertos.has(v):
+				vale = true
 			if vale:
 				previo[v] = c
 				cola.append(v)

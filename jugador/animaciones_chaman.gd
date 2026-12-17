@@ -45,10 +45,7 @@ const POLO_CODO_D: Vector3 = Vector3(-0.5, -0.8, -0.3)
 const POLO_CODO_I: Vector3 = Vector3(0.5, -0.8, -0.3)
 ## 7/12 (Pablo, revisión: en «clavar» «están los brazos metidos dentro del cuerpo»): al clavar los codos van hacia FUERA (a los lados) y no hacia abajo, que con
 ## las manos juntas delante del pecho los metía en el torso.
-const POLO_CLAVAR_D: Vector3 = Vector3(-1.0, 0.1, -0.1)
-const POLO_CLAVAR_I: Vector3 = Vector3(1.0, 0.1, -0.1)
 ## 7/12, segunda vuelta (Pablo: «separa los hombros del cuerpo»): en clavar las clavículas se alzan hacia fuera estos grados.
-const HOMBROS_CLAVAR: float = 40.0
 const POLO_RODILLA: Vector3 = Vector3(0.0, 0.0, 1.0)
 const MANO_IZQ_PALMA: Vector3 = Vector3(0.012, 0.035, 0.0)  ## el centro de la palma izquierda, en el espacio de su hueso (simétrico al de la derecha)
 
@@ -165,40 +162,50 @@ static func _suave(u: float) -> float:
 	return u * u * (3.0 - 2.0 * u)
 
 
+## 15/12/2026 (Pablo, revisión: «Sigue mal. Los brazos desaparecen»; «sí, rehazlo»): CLAVAR REHECHO A UNA MANO. Medido con herramientas/medidas_clavar_chaman.gd: los brazos
+## del chamán miden 0,157 y sus hombros están a ±0,09; con las DOS manos en el bastón sobre la línea central, las manos quedaban a 1–2 cm por delante del pecho y a la
+## altura de la cabeza (dentro de la malla) y el orbe, que sigue 0,14 más allá de la mano, dentro de la cara. No hay sitio en el centro para un bastón de 0,84 agarrado
+## a 0,60 de la punta. Ahora lo lleva con la DERECHA, por su costado (x −0,13…−0,15, fuera del cuerpo), y el brazo izquierdo va libre de contrapeso:
+##   plantado (el bastón de pie a su lado) · se encoge (anticipación) · lo ALZA (la punta sale del suelo hacia delante, el cuerpo se estira y se arquea atrás) ·
+##   lo CLAVA en el centro del sello (la punta en x 0, a RHO_CLAVAR delante; el cuerpo se vuelca) · vibra y se asienta.
+## Cada pose se da por la PALMA derecha y la PUNTA; de ahí sale la dirección del palo (la punta real queda a BASTON_CHAMAN_AGARRE de la palma).
+const CLAVAR_PALMA: Array = [Vector3(-0.15, 0.59, 0.07), Vector3(-0.15, 0.56, 0.07), Vector3(-0.14, 0.63, 0.03), Vector3(-0.13, 0.52, 0.10)]     ## plantado, encogido, alzado, clavado
+const CLAVAR_PUNTA: Array = [Vector3(-0.15, 0.0, 0.16), Vector3(-0.15, 0.0, 0.285), Vector3(-0.12, 0.10, 0.31), Vector3(0.0, 0.0, 0.38)]
+const CLAVAR_INCL: Array = [6.0, 18.0, -16.0, 46.0]
+const CLAVAR_CADERA: Array = [Vector3(0.0, -0.01, -0.01), Vector3(0.0, -0.045, -0.02), Vector3(0.0, 0.01, -0.01), Vector3(0.0, -0.07, 0.0)]
+const CLAVAR_POLO: Vector3 = Vector3(-0.9, -0.4, -0.1)          ## el codo derecho, hacia fuera y abajo
+## Brazo libre (izquierdo), giros en °: caído, adelantado mientras se encoge, abierto al alzar, atrás al clavar.
+const CLAVAR_IZQ: Array = [Vector3(-18.0, 0.0, 6.0), Vector3(-30.0, 0.0, 8.0), Vector3(-45.0, 0.0, 16.0), Vector3(22.0, 0.0, 12.0)]
+const CLAVAR_IZQ_ANTEBRAZO: Array = [Vector3(-25.0, 0.0, 0.0), Vector3(-30.0, 0.0, 0.0), Vector3(-20.0, 0.0, 0.0), Vector3(-35.0, 0.0, 0.0)]
+const T_CLAVAR_ATRAS: float = 0.2               ## s en que acaba de encogerse (6/12: con 0,12 el antebrazo giraba 50° por fotograma al empezar)
+
+
+## La pose `i` de clavar (0 plantado, 1 encogido, 2 alzado, 3 clavado) como estado del bastón a una mano.
+static func _pose_clavar(i: int) -> Dictionary:
+	var palma: Vector3 = CLAVAR_PALMA[i]
+	var d: Vector3 = (palma - (CLAVAR_PUNTA[i] as Vector3)).normalized()
+	return {"punta": palma - d * Equipo3D.BASTON_CHAMAN_AGARRE, "d": d, "incl": float(CLAVAR_INCL[i]), "cadera": CLAVAR_CADERA[i], "izq": -1.0, "polo_d": CLAVAR_POLO,
+		"izq_brazo": CLAVAR_IZQ[i], "izq_antebrazo": CLAVAR_IZQ_ANTEBRAZO[i]}
+
+
 static func _estado_clavar(t: float) -> Dictionary:
-	var ini: Dictionary = _estado_trazar(0.0)
-	ini["polo_d"] = POLO_CLAVAR_D
-	ini["polo_i"] = POLO_CLAVAR_I
-	# ANTICIPACIÓN: se echa un poco atrás y baja el bastón antes de subirlo; arriba, el palo vertical lo más alto que dan sus brazos, con el cuerpo erguido y arqueado hacia atrás
-	var atras: Dictionary = {"punta": Vector3(0.0, 0.0, 0.40), "d": Vector3(0, 0.80, -0.6).normalized(), "incl": 30.0, "cadera": Vector3(0.0, -0.05, -0.04), "izq": AGARRE_IZQ,
-		"polo_d": POLO_CLAVAR_D, "polo_i": POLO_CLAVAR_I}
-	# 6/12: arriba, las muñecas dentro del alcance de los brazos (0,159 u). Con la punta a 0,07 y 0,10 se quedaban 4 cm cortas y el brazo se ponía rígido de golpe.
-	# Se arquea más hacia atrás (−12°) para que el gesto de alzar se lea con el cuerpo, ya que el bastón apenas puede subir.
-	var arriba: Dictionary = {"punta": Vector3(-0.02, 0.035, 0.13), "d": Vector3(0, 0.99, -0.12).normalized(), "incl": -12.0, "cadera": Vector3(0.0, 0.01, -0.01), "izq": 0.58,
-		"polo_d": POLO_CLAVAR_D, "polo_i": POLO_CLAVAR_I}
-	var impacto: Dictionary = _estado_rho(RHO_CLAVAR, 0.0)
-	impacto["polo_d"] = POLO_CLAVAR_D
-	impacto["polo_i"] = POLO_CLAVAR_I
-	for e0 in [ini, atras, arriba, impacto]:
-		e0["hombros"] = HOMBROS_CLAVAR
-	const T_ATRAS: float = 0.2      # 6/12: con 0,12 el antebrazo giraba 50° por fotograma al empezar
-	if t <= T_ATRAS:
-		return _mezcla(ini, atras, _suave(t / T_ATRAS))
-	if t <= T_CLAVAR_ALZADO:
-		return _mezcla(atras, arriba, _suave((t - T_ATRAS) / (T_CLAVAR_ALZADO - T_ATRAS)))
-	if t <= T_CLAVAR_BAJA:
-		var temblor: float = sin(TAU * 18.0 * t) * 0.004
-		var e: Dictionary = arriba.duplicate(true)
-		e["punta"] = (e["punta"] as Vector3) + Vector3(temblor, 0.0, 0.0)
-		return e
-	var u: float = clampf((t - T_CLAVAR_BAJA) / (INSTANTE_CLAVAR - T_CLAVAR_BAJA), 0.0, 1.0)
-	var m: Dictionary = _mezcla(arriba, impacto, u * u)
+	var m: Dictionary
+	if t <= T_CLAVAR_ATRAS:
+		m = _mezcla(_pose_clavar(0), _pose_clavar(1), _suave(t / T_CLAVAR_ATRAS))
+	elif t <= T_CLAVAR_ALZADO:
+		m = _mezcla(_pose_clavar(1), _pose_clavar(2), _suave((t - T_CLAVAR_ATRAS) / (T_CLAVAR_ALZADO - T_CLAVAR_ATRAS)))
+	elif t <= T_CLAVAR_BAJA:
+		m = _pose_clavar(2)
+		m["punta"] = (m["punta"] as Vector3) + Vector3(sin(TAU * 18.0 * t) * 0.004, 0.0, 0.0)      # arriba, el bastón tiembla un instante
+	else:
+		var u: float = clampf((t - T_CLAVAR_BAJA) / (INSTANTE_CLAVAR - T_CLAVAR_BAJA), 0.0, 1.0)
+		m = _mezcla(_pose_clavar(2), _pose_clavar(3), u * u)
+		if t > INSTANTE_CLAVAR:
+			var dt: float = t - INSTANTE_CLAVAR
+			var env: float = exp(-dt * 10.0)
+			m["incl"] = float(CLAVAR_INCL[3]) + 3.0 * sin(TAU * 8.0 * dt) * env
+			m["cadera"] = (CLAVAR_CADERA[3] as Vector3) + Vector3(0, -0.01 * sin(TAU * 8.0 * dt) * env, 0)
 	m["d"] = (m["d"] as Vector3).normalized()
-	if t > INSTANTE_CLAVAR:
-		var d: float = t - INSTANTE_CLAVAR
-		var env: float = exp(-d * 10.0)
-		m["incl"] = INCLINACION + 3.0 * sin(TAU * 8.0 * d) * env
-		m["cadera"] = CADERA_TRAZAR + Vector3(0, -0.01 * sin(TAU * 8.0 * d) * env, 0)
 	return m
 
 

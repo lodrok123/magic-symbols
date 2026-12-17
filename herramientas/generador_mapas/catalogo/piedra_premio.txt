@@ -17,4 +17,4 @@
 ; pieza bloque bloque 2 3 material=piedra
 ; pieza placa pulsador 2 1 modo=presencia peso=3 $MODELO
 ; puzle marca cuando=placa.pulsado hace=flag.poner($NIVEL.$ID.hecho)
-; pieza cofre cofre 4 6 modelo=epico aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=tabla:cofre_pequeno
+; pieza cofre cofre 4 6 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.cofre da=tabla:cofre_pequeno

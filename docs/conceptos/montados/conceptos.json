@@ -1,24 +1,13 @@
 {
  "puzzles": [
   {
-   "id": "cb_fuego_y_agua",
-   "titulo": "Brasero y pila",
-   "nivel": "PtActivadorAgua",
-   "sala": 1,
-   "receta": "necesita fuego+flecha+agua · tipo paso · PtActivadorAgua, sala 1 · bioma ruinas",
-   "objetivo": "(la plantilla no trae descripción)",
-   "antes": "Piezas: rj = puerta, br = brasero, pila = pulsador\nReglas: abre_a cuando=br.encendido si=pila.activo hace=rj.abrir · abre_b cuando=pila.pulsado si=br.encendido hace=rj.abrir",
-   "solucion": "solucion A: golpe fuego br desde 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0",
-   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/cb_fuego_y_agua.txt"
-  },
-  {
    "id": "dos_riegos",
    "titulo": "Dos riegos a la vez",
    "nivel": "PtAgua2",
    "sala": 1,
    "receta": "necesita agua+haz · tipo premio · PtAgua2, sala 1",
-   "objetivo": "Q11 del laboratorio de agua («dos riegos a la vez», propuesta 4 del catálogo de 18/11). Dos pulsadores de AGUA en la misma fila, a dos casillas, con un rearme cortísimo (0,35 s). El cofre aparece cuando se pulsa uno y el otro sigue activo: hay que mojar los dos casi a la vez. Dos flechas sueltas no llegan: la primera para en el primer pulsador y la segunda tarda más de 0,35 s. UNA LÍNEA de agua (dos glifos ᛁ: un haz de cuatro casillas que golpea todo su recorrido en el mismo fotograma) lanzada desde un lado, en la fila, los moja a los dos. Enseña la línea.",
-   "antes": "Piezas: riego_a = pulsador, riego_b = pulsador, cofre = cofre\nReglas: a_luego_b cuando=riego_a.pulsado si=riego_b.activo hace=flag.poner($NIVEL.$ID.riegos) · b_luego_a cuando=riego_b.pulsado si=riego_a.activo hace=flag.poner($NIVEL.$ID.riegos)",
+   "objetivo": "Q11 del laboratorio de agua («dos riegos a la vez», propuesta 4 del catálogo de 18/11). Dos pulsadores de AGUA en la misma fila, a dos casillas, con un rearme cortísimo (0,35 s). El cofre aparece cuando se pulsa uno y el otro sigue activo: hay que mojar los dos casi a la vez. Dos flechas sueltas no llegan: la primera para en el primer pulsador y la segunda tarda más de 0,35 s. UNA LÍNEA de agua (dos glifos ᛁ: un haz de cuatro casillas que golpea todo su recorrido en el mismo fotograma) lanzada desde un lado, en la fila, los moja a los dos. Enseña la línea. 16/12 (fase 1, R3): «los dos a la vez» es una pieza `logica` que pone la flag (antes, dos reglas espejo).",
+   "antes": "Piezas: riego_a = pulsador, riego_b = pulsador, a_la_vez = logica, cofre = cofre",
    "solucion": "solucion A: golpe agua riego_a con linea_x+linea_x desde 1:1 | espera cofre cerrado | max 4 | abre cofre",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/dos_riegos.txt"
   },
@@ -1178,6 +1167,17 @@
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/lm_muro_esquina.txt"
   },
   {
+   "id": "cb_fuego_y_agua",
+   "titulo": "Brasero y pila",
+   "nivel": "PtRuinasPuzles",
+   "sala": 2,
+   "receta": "necesita fuego+flecha+agua · tipo paso · PtRuinasPuzles, sala 2 · bioma ruinas",
+   "objetivo": "16/12 (fase 1, R3): la Y es una pieza `logica` (antes, dos reglas espejo); se ve igual: un cerrojo por entrada en el marco.",
+   "antes": "Piezas: rj = puerta, br = brasero, pila = pulsador, cierre = logica\nReglas: abre cuando=cierre.activado hace=rj.abrir",
+   "solucion": "solucion A: golpe fuego br desde 1:2 | golpe agua pila desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0",
+   "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/cb_fuego_y_agua.txt"
+  },
+  {
    "id": "braseros_premio",
    "titulo": "Tres braseros y un cofre",
    "nivel": "PtTabiques",
@@ -1249,8 +1249,8 @@
    "nivel": "PtTabiquesRuinas",
    "sala": 5,
    "receta": "necesita fuego+flecha · tipo premio · PtTabiquesRuinas, sala 5",
-   "objetivo": "La cámara B del Bosque 01 (F4, «contrafuego»). Cuatro setos secos (z) en fila y un barril al final. Fuego al primer seto: el fuego corre por la fila, prende el barril y su explosión abre la puerta de la trastienda, donde aparece el cofre. Se dispara desde lejos: la explosión también hace daño a la jugadora. La trastienda va hacia ARRIBA, con paredes de dos casillas de grueso, como las pistas. Debajo de los setos queda una fila libre: desde ahí (o desde la izquierda) se le dispara al primero.",
-   "antes": "Piezas: barril = barril, puerta = puerta, cofre = cofre\nReglas: marca cuando=barril.explota hace=flag.poner($NIVEL.$ID.hecho) · abre cuando=flag.$NIVEL.$ID.hecho hace=puerta.abrir",
+   "objetivo": "La cámara B del Bosque 01 (F4, «contrafuego»). Cuatro setos secos (z) en fila y un barril al final. Fuego al primer seto: el fuego corre por la fila, prende el barril y su explosión abre la puerta de la trastienda, donde aparece el cofre. Se dispara desde lejos: la explosión también hace daño a la jugadora. La trastienda va hacia ARRIBA, con paredes de dos casillas de grueso, como las pistas. Debajo de los setos queda una fila libre: desde ahí (o desde la izquierda) se le dispara al primero. 16/12 (fase 0, R3): sin flag intermedia; la puerta abierta es la memoria (abierto= pone la flag al abrirse y la recuerda al cargar).",
+   "antes": "Piezas: barril = barril, puerta = puerta, cofre = cofre\nReglas: abre cuando=barril.explota hace=puerta.abrir",
    "solucion": "(sin prueba de solución)",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/contrafuego.txt"
   },
@@ -1392,9 +1392,9 @@
    "nivel": "PtVagonetas",
    "sala": 3,
    "receta": "necesita fuego+flecha | agua+flecha | tierra+flecha · tipo premio · PtVagonetas, sala 3",
-   "objetivo": "Un nicho tapado por un muro agrietado (con un cofre detrás) y, delante, una vía que va recta hacia él. Empujada a mano la vagoneta llega despacio y no rompe nada; hay que LANZARLA: un hechizo al botón de la derecha la hace rodar sola, choca contra el muro y lo rompe. El muro aguanta 6 golpes de tierra: la manera buena es la vagoneta.",
-   "antes": "Piezas: cofre = cofre, muro = muro, vag = vagoneta, boton = pulsador\nReglas: lanza cuando=boton.pulsado hace=vag.rodar",
-   "solucion": "(sin prueba de solución)",
+   "objetivo": "Un nicho tapado por un muro agrietado (con un cofre detrás) y, delante, una vía que va recta hacia él. Empujada a mano la vagoneta llega despacio y no rompe nada; hay que LANZARLA: un hechizo al botón de la derecha la hace rodar sola, choca contra el muro y lo rompe. El muro aguanta 6 golpes de tierra: la manera buena es la vagoneta. 16/12 (fase 0, R1): la palanca (detonador, E) va junto a la vagoneta y la lanza; antes era un botón de cualquier magia en 3,3.",
+   "antes": "Piezas: cofre = cofre, muro = muro, vag = vagoneta, lanzador = pulsador\nReglas: lanza cuando=lanzador.pulsado hace=vag.rodar",
+   "solucion": "solucion A: usa lanzador | espera muro roto | max 8",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/vagoneta_boton.txt"
   },
   {
@@ -1403,9 +1403,9 @@
    "nivel": "PtVagonetas",
    "sala": 4,
    "receta": "necesita fuego+flecha | agua+flecha | tierra+flecha · tipo salida · PtVagonetas, sala 4",
-   "objetivo": "Una vía en Y. La vagoneta espera abajo; un hechizo al botón (abajo a la izquierda) la lanza. En el cruce, la AGUJA la manda por el ramal que tenga puesto: nace en el de la izquierda, que acaba en un callejón (la vagoneta se queda allí y a los 3 s vuelve a su sitio). Hay que CAMBIAR la aguja antes (E a su lado, «E · cambiar vía»: el asa del detonador y la flecha del suelo pasan a señalar la derecha) para que llegue a la placa de la derecha. También se puede llevar a mano, empujándola, una vez puesta la aguja. La entrada es de dos filas (con una, sus paredes quedan de punta).",
-   "antes": "Piezas: vag = vagoneta, aguja = aguja, placa = pulsador, boton = pulsador\nReglas: lanza cuando=boton.pulsado hace=vag.rodar",
-   "solucion": "(sin prueba de solución)",
+   "objetivo": "Una vía en Y. La vagoneta espera abajo; un hechizo al botón (abajo a la izquierda) la lanza. En el cruce, la AGUJA la manda por el ramal que tenga puesto: nace en el de la izquierda, que acaba en un callejón (la vagoneta se queda allí y a los 3 s vuelve a su sitio). Hay que CAMBIAR la aguja antes (E a su lado, «E · cambiar vía»: el asa del detonador y la flecha del suelo pasan a señalar la derecha) para que llegue a la placa de la derecha. También se puede llevar a mano, empujándola, una vez puesta la aguja. La entrada es de dos filas (con una, sus paredes quedan de punta). 16/12 (fase 0, R1): la palanca (detonador, E) va junto a la vagoneta y la lanza; antes era un botón de cualquier magia en 1,6.",
+   "antes": "Piezas: vag = vagoneta, aguja = aguja, placa = pulsador, lanzador = pulsador\nReglas: lanza cuando=lanzador.pulsado hace=vag.rodar",
+   "solucion": "solucion A: usa aguja | usa lanzador | espera placa activo | max 20",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/vagoneta_aguja.txt"
   },
   {
@@ -1436,8 +1436,8 @@
    "nivel": "",
    "sala": 0,
    "receta": "necesita agua+flecha+tierra · tipo paso · sin nivel de playtest · bioma ruinas",
-   "objetivo": "(la plantilla no trae descripción)",
-   "antes": "Piezas: rj = puerta, brasa = brasero, placa = pulsador, pi = mecanismo\nReglas: abre_a cuando=brasa.apagado si=placa.activo hace=rj.abrir · abre_b cuando=placa.pulsado si=brasa.apagado hace=rj.abrir",
+   "objetivo": "16/12 (fase 1, R3): la Y es una pieza `logica` (antes, dos reglas espejo); se ve igual: un cerrojo por entrada en el marco.",
+   "antes": "Piezas: rj = puerta, brasa = brasero, placa = pulsador, pi = mecanismo, cierre = logica\nReglas: abre cuando=cierre.activado hace=rj.abrir",
    "solucion": "solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pi atascada | max 3 | golpe agua brasa desde 1:2 | golpe tierra placa con suelo desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0 sin_dano",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/cb_brasa_placa_pinchos.txt"
   },
@@ -1458,8 +1458,8 @@
    "nivel": "",
    "sala": 0,
    "receta": "necesita tierra+flecha+raido+fuego · tipo paso · sin nivel de playtest · bioma ruinas",
-   "objetivo": "(la plantilla no trae descripción)",
-   "antes": "Piezas: rj = puerta, rec = receptor, veta = veta, br = brasero, pr = mecanismo\nReglas: abre_a cuando=rec.activado si=br.encendido hace=rj.abrir · abre_b cuando=br.encendido si=rec.activo hace=rj.abrir",
+   "objetivo": "16/12 (fase 1, R3): la Y es una pieza `logica` (antes, dos reglas espejo); se ve igual: un cerrojo por entrada en el marco.",
+   "antes": "Piezas: rj = puerta, rec = receptor, veta = veta, br = brasero, pr = mecanismo, cierre = logica\nReglas: abre cuando=cierre.activado hace=rj.abrir",
    "solucion": "solucion A: golpe tierra 1:1 con suelo desde 1:2 | espera pr atascada | max 3 | golpe fuego br desde 1:2 | golpe tierra rec con flecha+raido desde 1:2 | espera rj abierta | max 5 | cruza 1:2 a 1:0",
    "reutilizacion_y_trabajo_pendiente": "Plantilla herramientas/generador_mapas/catalogo/cb_eco_brasero_prensa.txt"
   },

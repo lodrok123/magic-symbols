@@ -33,7 +33,12 @@ func _escenario() -> void:
 	for a in OS.get_cmdline_user_args():
 		if String(a).begins_with("nivel="):
 			nombre = String(a).substr(6)
-	var lote: Variant = JSON.parse_string(FileAccess.get_file_as_string(LOTE_REC))
+	# 16/12: el prototipo de Terra Fina (lote `cueva_terrafina_v3`) se prueba con `-- nivel=CuevaTerrafinaPrototipo01 lote=cueva_terrafina_v3`.
+	var lote_ruta: String = LOTE_REC
+	for a in OS.get_cmdline_user_args():
+		if String(a).begins_with("lote="):
+			lote_ruta = "res://herramientas/generador_mapas/lotes/%s.json" % String(a).substr(5)
+	var lote: Variant = JSON.parse_string(FileAccess.get_file_as_string(lote_ruta))
 	if lote is Dictionary:
 		for nv in (lote as Dictionary).get("niveles", []):
 			if String((nv as Dictionary).get("nombre", "")) == nombre and String(nv.get("receta_de", "")) not in ["", "cueva_terrafina_recorrido"]:

@@ -283,6 +283,8 @@ signal flecha_ardiente_impacta(objetivo: Node3D)
 ## --- CONTRATO DE REACCIONES Y «CAE AL AGUA» (21/10, A3 de docs/PLAN_EOW.md) ---
 ## Todo enemigo responde a las mismas siete reacciones (nombres fijos, los de `reacciones_soportadas()`); la prueba herramientas/prueba_contrato_enemigo.gd
 ## recorre cada tipo y comprueba que lo que declara es lo que de verdad hace. Una reacción que un tipo NO tiene se declara ausente, no se finge.
+const ROL_QUEMARSE: String = "quemarse"          ## 16/12: clip de sacudirse el fuego al prenderse (Pj3D.SINONIMOS; Kimodo)
+const ROL_ATURDIDO: String = "aturdido"          ## 16/12: clip de tambaleo mientras dura `stun_timer` (Kimodo); sin él, reposo
 const REACCIONES: PackedStringArray = ["quemado", "mojado", "congelado", "electrocutado", "empujado", "aturdido", "cae_al_agua"]
 
 ## --- 6/11/2026 · BLOQUE B (docs/PROPUESTAS_COMBATE_2026-11-06.md §2 y §6.2): reacciones nuevas SOBRE EL ENEMIGO ---
@@ -470,6 +472,7 @@ var _forzar_ruta: float = 0.0           ## 21/11: s que le quedan siguiendo la r
 var costra: float = 0.0                 ## 21/11 (triángulo de la demo): s que le quedan con costra de tierra cocida; tierra o golpe F encima = ROTO (ver COSTRA_S)
 var stun_timer: float = 0.0
 var interrupcion: float = 0.0
+var _quemaba: bool = false               ## 16/12: ardía en el fotograma anterior (para sacudirse el fuego solo al prenderse; `_animar`)
 
 var estado: String = "patrulla"         ## patrulla, persigue, busca, vuelve
 var objetivo: Node3D = null
@@ -3322,31 +3325,36 @@ func _evita_corriente() -> bool:
 
 func _peligro_suelo(c: Vector2i) -> bool:
 	var e := Terreno3D.estados
-	return EstadosSuelo3D.interacciones and e != null and ((_evita_corriente() and e.tiene(c,EstadosSuelo3D.ELECTRIFICADA)) or (teme_fuego() and e.tiene(c,EstadosSuelo3D.ASCUAS)))
+	if e == null:
+		return false
+	if EstadosSuelo3D.interacciones and _evita_corriente() and e.tiene(c,EstadosSuelo3D.ELECTRIFICADA):
+		return true
+	return (EstadosSuelo3D.interacciones or EstadosSuelo3D.ascuas_demo) and teme_fuego() and e.tiene(c,EstadosSuelo3D.ASCUAS)
 
 
 func _reaccion_suelo() -> void:
 	var e := Terreno3D.estados
-	if not EstadosSuelo3D.interacciones or muerto or e==null or not Terreno3D.hay_mundo():
+	var todo := EstadosSuelo3D.interacciones
+	if not (todo or EstadosSuelo3D.ascuas_demo or EstadosSuelo3D.busca_charco) or muerto or e==null or not Terreno3D.hay_mundo():
 		return
-	reaccion_en_celda(e,Terreno3D.celda_de(position))
+	reaccion_en_celda(e,Terreno3D.celda_de(position),todo,todo or EstadosSuelo3D.ascuas_demo,todo or EstadosSuelo3D.busca_charco)
 
 
 ## Los escenarios independientes tienen su propio suelo y reloj.
-func reaccion_en_celda(e: EstadosSuelo3D, c: Vector2i) -> void:
+func reaccion_en_celda(e: EstadosSuelo3D, c: Vector2i, corriente_y_hielo: bool = true, con_ascuas: bool = true, con_charco: bool = true) -> void:
 	if muerto or e==null:
 		return
 	var corriente := e.tiene(c,EstadosSuelo3D.ELECTRIFICADA)
-	if corriente and not _pisaba_corriente and _evita_corriente():
+	if corriente_y_hielo and corriente and not _pisaba_corriente and _evita_corriente():
 		_aturdir(maxf(stun_timer,0.65))
 	_pisaba_corriente = corriente
 	var hielo := e.tiene(c,EstadosSuelo3D.HELADA)
-	if hielo and not _pisaba_hielo and not fijo and not elemental and not inmune_a("frio") and moviendo>0:
+	if corriente_y_hielo and hielo and not _pisaba_hielo and not fijo and not elemental and not inmune_a("frio") and moviendo>0:
 		patinar(mirada)
 	_pisaba_hielo = hielo
-	if e.tiene(c,EstadosSuelo3D.ASCUAS) and not elemental and not inmune_a("calor") and not inmune_a("fuego"):
+	if con_ascuas and e.tiene(c,EstadosSuelo3D.ASCUAS) and not elemental and not inmune_a("calor") and not inmune_a("fuego"):
 		prender_por_contacto()
-	elif quemando>0 and not arde_siempre and not elemental and not corriente and not hielo and e.tiene(c,EstadosSuelo3D.MOJADA):
+	elif con_charco and quemando>0 and not arde_siempre and not elemental and not corriente and not hielo and e.tiene(c,EstadosSuelo3D.MOJADA):
 		quemando = 0
 		mojado = maxf(mojado,2)
 		_reaccionar(Mundo3D.R_APAGADO_AGUA)
@@ -3359,7 +3367,7 @@ func _charco_seguro(c: Vector2i) -> bool:
 
 
 func _buscar_agua(delta: float, vel: float) -> bool:
-	if not EstadosSuelo3D.interacciones or quemando<=0 or arde_siempre or not teme_fuego() or Terreno3D.estados==null:
+	if not (EstadosSuelo3D.interacciones or EstadosSuelo3D.busca_charco) or quemando<=0 or arde_siempre or not teme_fuego() or Terreno3D.estados==null:
 		_buscar_charco_s = 0
 		return false
 	_buscar_charco_s -= delta
@@ -3708,6 +3716,16 @@ func _animar() -> void:
 		if _fase_empuje == FASE_LEVANTANDOSE:
 			pj.mirar(_dir_previa, 0.02)         # se gira poco a poco a su postura de antes mientras se incorpora
 		return
+	# 16/12 (Kimodo, tanda 1; MS-451 «faltaría una animación de quemándose»): al PRENDERSE se sacude el fuego a palmadas (rol `quemarse`, 1,5 s) y se para mientras
+	# tanto (`interrupcion`). Solo si no está atacando ni cargando, como el `hit` de los tics de quemadura: el fuego no le corta un ataque que ya ha empezado.
+	var ardiendo: bool = quemando > 0.0 and not muerto
+	if ardiendo and not _quemaba and (anim_orden == "" or anim_orden == "hit") and _ataque <= 0.0 and _carga <= 0.0 and not _golpe_pendiente and not _aviso_carga \
+			and stun_timer <= 0.0 and congelado <= 0.0 and pj.duracion(ROL_QUEMARSE) > 0.0:
+		anim_orden = ROL_QUEMARSE
+		interrupcion = maxf(interrupcion, pj.duracion(ROL_QUEMARSE) / ritmo())
+	_quemaba = ardiendo
+	if anim_orden == "hit" and _t_anim > 0.0 and pj.animacion_actual == ROL_QUEMARSE:
+		anim_orden = ""                 # los tics de la quemadura no cortan la sacudida (el `hit` de un golpe de verdad, tampoco: dura 1,5 s y ya está parado)
 	if anim_orden != "":
 		var orden: String = anim_orden
 		anim_orden = ""
@@ -3719,7 +3737,7 @@ func _animar() -> void:
 			pj.set_velocidad_animacion(_ataque_vel)
 			pj.jugar(orden, true, 1.0, _ataque_desde)       # 5/12: el arquero empieza el clip por ARQUERO_CLIP_INICIO
 			_ataque_desde = 0.0
-		elif orden == Escudo3D.ROL_MANO_QUEMADA:
+		elif orden == Escudo3D.ROL_MANO_QUEMADA or orden == ROL_QUEMARSE:
 			pj.set_velocidad_animacion(1.0)
 			pj.jugar(orden, true)
 			_t_anim = maxf(_t_anim, pj.duracion(orden) / ritmo())        # sin esto el aturdimiento lo pasaría a reposo en el fotograma siguiente
@@ -3734,9 +3752,9 @@ func _animar() -> void:
 		pj.set_velocidad_animacion(0.0)          # congelado: se queda en la pose a propósito
 		return
 	if stun_timer > 0.0:
-		# Aturdido: sin esto se quedaba en el último fotograma de attack/cast; pasa a reposo.
+		# Aturdido: sin esto se quedaba en el último fotograma de attack/cast; pasa a reposo. 16/12: con clip de aturdido (Kimodo), se tambalea en bucle.
 		pj.set_velocidad_animacion(1.0)
-		pj.jugar("idle")
+		pj.jugar(ROL_ATURDIDO if pj.duracion(ROL_ATURDIDO) > 0.0 else "idle")
 		return
 	pj.set_velocidad_animacion(1.0)
 	if _marcha != null and moviendo > 0:

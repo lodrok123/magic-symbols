@@ -192,6 +192,12 @@ func mover_hacia(c: Vector2i, max_s: float = 15.0, tol: float = 0.5) -> bool:
 
 ## Hacia dónde se desplaza el jugador (plano XZ, normalizado) al mantener una tecla 0,3 s. Vuelve a donde estaba.
 func _empuje(tecla: Key) -> Vector2:
+	# 15/12: sin el giro en parado ni la vuelta en curva mientras calibra: con ellos, en los 0,3 s de la pulsación la jugadora pivota y casi no avanza,
+	# y lo que aquí se mide es hacia dónde lleva cada tecla, no la maniobra.
+	var giro_parado: bool = Jugador3D.MARCHA_GIRO_PARADO
+	var vuelta_curva: bool = Jugador3D.MARCHA_VUELTA_CURVA
+	Jugador3D.MARCHA_GIRO_PARADO = false
+	Jugador3D.MARCHA_VUELTA_CURVA = false
 	var antes: Vector3 = jugador.position
 	_tecla(tecla, true)
 	await avanzar_s(0.3)
@@ -200,6 +206,8 @@ func _empuje(tecla: Key) -> Vector2:
 	var v := Vector2(jugador.position.x - antes.x, jugador.position.z - antes.z)
 	colocar_jugador(Terreno3D.celda_de(antes))
 	await avanzar(2)
+	Jugador3D.MARCHA_GIRO_PARADO = giro_parado
+	Jugador3D.MARCHA_VUELTA_CURVA = vuelta_curva
 	return v.normalized() if v.length() > 0.001 else Vector2.ZERO
 
 

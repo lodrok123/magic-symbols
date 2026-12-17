@@ -1,0 +1,15 @@
+; catalogo tf_cofre_pagina
+; titulo El cofre de la página
+; tipo premio
+; necesita -
+; bioma cueva
+; validacion pendiente
+; solo_mano si
+; resuelto cofre.abierto
+; prueba solucion A: abre cofre desde 1:1
+;  16/12/2026 (Pablo, guion del prototipo de Terra Fina: «la del glifo con línea + una página de libro en un cofre épico cercano»). Un nicho junto a la
+;  vena recta con el cofre ÉPICO que da una hoja del grimorio (una página más en el libro). Sin puzle: es el premio de llegar al santuario.
+...
+...
+...
+; pieza cofre cofre 1 0 modelo=epico abierto=$NIVEL.$ID.cofre da=hoja_grimorio:1

@@ -1,0 +1,83 @@
+{
+	"lote": "cueva_terrafina_v3",
+	"descripcion": "16/12/2026 (Pablo: «sí, ve montando»). PROTOTIPO de la Cueva de Terra Fina con el guion de Pablo del 16/12 (receta cueva_terrafina_v3). Nivel nuevo: no toca Cueva_Terrafina ni los recorridos del 11/12.",
+	"script": "herramientas/crear_cueva_terrafina_v3.gd",
+	"comun": {},
+	"niveles": [
+		{
+			"nombre": "CuevaTerrafinaPrototipo01",
+			"descripcion": "Prototipo del 16/12: grieta y brasero, galería de gatipedros, raíces dormidas, puente suspendido, sala del rostro, guardia con limos, sala central (dos visitas), galería minera, vena recta, Xigantón.",
+			"parametros": {
+				"algoritmo": "recorrido",
+				"semilla": 38.0,
+				"ancho": 0.0,
+				"alto": 0.0,
+				"tamano_auto": true,
+				"estilo": "cueva",
+				"luz": "cueva",
+				"paredes": "kit",
+				"kit": "demo",
+				"runas": "fuego,flecha,haz",
+				"solo_aceptados": false,
+				"puzles": 0.0,
+				"enemigos": 0.0,
+				"arqueros": 0.0,
+				"jarrones": 1.0,
+				"braseros": 1.0,
+				"charcas": 0.0,
+				"decorado": true,
+				"terreno": true,
+				"acabado": true,
+				"camara_sala": true,
+				"rotulo": true,
+				"tesoro": true,
+				"titulo_nivel": "Cueva de Terra Fina (prototipo 16/12)",
+				"rotulos_claros": true,
+				"aspecto_piloto": true
+			},
+			"receta_de": "cueva_terrafina_v3",
+			"anadidos": [
+				{
+					"que": "enemigo",
+					"tipo": "gatopedro",
+					"c": [
+						23,
+						106
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "gatopedro",
+					"c": [
+						28,
+						106
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "gatopedro",
+					"c": [
+						25,
+						109
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "gatopedro",
+					"c": [
+						30,
+						110
+					]
+				},
+				{
+					"que": "enemigo",
+					"tipo": "gatopedro",
+					"c": [
+						27,
+						111
+					]
+				}
+			]
+		}
+	]
+}

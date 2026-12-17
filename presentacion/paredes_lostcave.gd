@@ -87,7 +87,9 @@ static func _rocas_homogeneas(c: Vector2i, es_suelo: Callable, y: float) -> Arra
 	# entre roca y roca, y el muro se lee continuo y no como una fila de pilares.
 	if HOMO_DOBLE:
 		for d in DIRS:
-			if es_suelo.call(c + d):
+			# 16/12 (Pablo, playtest de Terra Fina: «no se puede acceder al cofre, las colisiones están por grid»): la segunda roca va media casilla
+			# corrida a lo largo del muro; si ahí el muro se acaba (la boca de un pasillo), caía ENCIMA de la casilla de suelo y su cuerpo la tapaba.
+			if es_suelo.call(c + d) and not es_suelo.call(c + Vector2i(d.y, d.x)):
 				var a_lo_largo := Vector3(float(d.y), 0.0, float(d.x))
 				var p3: Vector3 = centro + a_lo_largo * (0.5 * S) + Vector3(float(d.x), 0.0, float(d.y)) * (HOMO_DOBLE_AVANCE * S)
 				var g3: float = 90.0 * float(_hash(c, 6) % 4) + 45.0 + _jitter(c, 7) * HOMO_GIRO

@@ -226,13 +226,13 @@
 ; pieza cat6_cerca_o1 decorado 28 7 modelo=prov_rock_wall_01 dx=0.3 dz=-0.5 giro=90
 ; pieza cat6_cerca_o2 decorado 28 7 modelo=prov_rock_wall_01 dx=0.3 dz=0.5 giro=90
 ; pieza cat6_cerca_no decorado 29 5 modelo=prov_rock_wall_01 dx=-0.2 dz=0.4 giro=45
-; pieza cat6_colmena_0 colmena 30 6
-; pieza cat6_colmena_1 colmena 31 6
-; pieza cat6_colmena_2 colmena 32 6
-; pieza cat6_colmena_3 colmena 30 8
-; pieza cat6_colmena_4 colmena 32 8
-; pieza cat6_colmena_5 colmena 29 7
-; pieza cat6_colmena_6 colmena 33 7
+; pieza cat6_colmena_0 colmena 30 6 arbol=no solido=si
+; pieza cat6_colmena_1 colmena 31 6 arbol=no solido=si
+; pieza cat6_colmena_2 colmena 32 6 arbol=no solido=si
+; pieza cat6_colmena_3 colmena 30 8 arbol=no solido=si
+; pieza cat6_colmena_4 colmena 32 8 arbol=no solido=si
+; pieza cat6_colmena_5 colmena 29 7 arbol=no solido=si
+; pieza cat6_colmena_6 colmena 33 7 arbol=no solido=si
 ; pieza cat6_portilla decorado 30 9 modelo=prov_door dx=0.45 dz=0.4 giro=70 escala=2 solido=si
 ; pieza cat6_jamba_o decorado 30 9 modelo=prov_rockbrick_medium_01 dx=0.4 escala=1.2 giro=90 solido=si
 ; pieza cat6_jamba_e decorado 32 9 modelo=prov_rockbrick_medium_01 dx=-0.4 escala=1.2 giro=90 solido=si

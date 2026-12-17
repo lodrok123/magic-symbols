@@ -46,7 +46,8 @@ static var MODELO_JABALI: bool = true
 static var LARGO_MODELO: float = 2.5          ## u, del hocico a la punta de la cola
 static var VEL_CLIP_GALOPE: float = 1.6       ## velocidad del clip Gallop durante la embestida
 ## Clip de cada fase (nombres del GLB). ATURDIDO encadena el golpe con el reposo.
-static var CLIPS: Dictionary = {"acecha": "Idle", "pose": "Idle_2_HeadLow", "embiste": "Gallop", "aturdido": "Idle_HitReact1", "muerto": "Death"}
+static var CLIPS: Dictionary = {"acecha": "Idle", "pose": "Idle_2_HeadLow", "embiste": "Gallop", "aturdido": "Idle_HitReact1", "muerto": "Death", "pasta": "Eating"}
+var _lejos: bool = false                 ## la jugadora no está a la vista (o no hay): hocica
 const RUTA_MODELO: String = "res://arte/modelos/jabali.glb"
 ## 30/11: la barda es de MADERA o de PIEDRA (piezas de Meshy encajadas en el jabalí, herramientas/rig/encajar_barda.py, colgadas de los huesos).
 ## Cada una tiene una debilidad: el 1.er golpe de ese elemento la agrieta (piedra: modelo agrietado; madera: se chamusca) y el
@@ -217,6 +218,8 @@ func _cambiar(nueva: int) -> void:
 ## Mira a la jugadora; si la ve en línea libre, a tiro, y sin barrera en medio, se prepara (pose + línea en el suelo).
 func _acechar() -> void:
 	var j: Node3D = jugadora()
+	# 15/12/2026 (Pablo: «sí, primero A + B»): sin nadie a la vista, hocica (clip «Eating» del jabalí, que no usaba nadie) en vez de quedarse en el reposo.
+	_lejos = j == null or bool(j.get("muerto")) or Vector2(j.global_position.x - global_position.x, j.global_position.z - global_position.z).length() > VISTA_CASILLAS * Terreno3D.casilla
 	if j == null or bool(j.get("muerto")) or _t < REPOSO_S:
 		return
 	var rel: Vector3 = j.global_position - global_position
@@ -913,6 +916,8 @@ func _animar(_delta: float) -> void:
 	if _modelo != null:
 		# El clip hace el galope y la cabeza; aquí solo la inclinación de la pose y el tambaleo.
 		var clave: String = {Fase.ACECHA: "acecha", Fase.POSE: "pose", Fase.EMBISTE: "embiste", Fase.ATURDIDO: "aturdido"}.get(fase, "acecha")
+		if fase == Fase.ACECHA and _lejos and _ap != null and _ap.has_animation(String(CLIPS.get("pasta", ""))):
+			clave = "pasta"
 		_poner_clip(String(CLIPS.get(clave, "")))
 		_raiz.rotation.x = inclina * 0.5
 		var flash: Material = _mat_destello if _destello > 0.0 else _mat_quemado

@@ -70,7 +70,7 @@ func _c(x: int, y: int) -> Vector2i:
 ## La esquina de la plantilla sin ancla dada: la primera pieza de la plantilla con casilla numérica fija la traslación.
 func _origen_generico(e: Dictionary) -> Vector2i:
 	for l in (e["lineas"] as Array):
-		var t: PackedStringArray = String(l).substr(1).strip_edges().replace("$XC", str(int((_tw - 1) * 0.5))).replace("$X1", str(_tw - 1)).replace("$Y1", str(_th - 1)).split(" ", false)
+		var t: PackedStringArray = String(l).substr(1).strip_edges().replace("$XC-1", str(int((_tw - 1) * 0.5) - 1)).replace("$XC+1", str(int((_tw - 1) * 0.5) + 1)).replace("$XC", str(int((_tw - 1) * 0.5))).replace("$X1", str(_tw - 1)).replace("$Y1", str(_th - 1)).split(" ", false)
 		if t.size() >= 5 and t[0] == "pieza" and t[3].is_valid_int() and t[4].is_valid_int():
 			var mapeada: PackedStringArray = _linea_local(t[1])
 			if mapeada.size() >= 5:

@@ -393,7 +393,10 @@ func _subir_cerrado() -> void:
 		_cerrado_tex = ImageTexture.create_from_image(img)
 	else:
 		_cerrado_tex.update(img)
-	_cerrado_prev = sim.cerrado
+	# 15/12 (Pablo: «la tinaja no llena un cauce que llega al canal»): COPIA. Los arrays empaquetados se asignan por referencia: sin `duplicate()` esto era el mismo array que
+	# `sim.cerrado`, la comparación de arriba salía siempre igual y el mapa no se volvía a subir. Un cauce que se abre después (el canal de una tinaja) seguía cerrado para el shader
+	# y su agua se descartaba: el canal se veía seco con 0,4 u de agua dentro.
+	_cerrado_prev = sim.cerrado.duplicate()
 	if _material_redondo != null: _material_redondo.set_shader_parameter("cerrado_mapa", _cerrado_tex)
 
 

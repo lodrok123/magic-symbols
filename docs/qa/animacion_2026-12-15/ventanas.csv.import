@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bkx18pldes64u"
+
+[deps]
+
+files=["res://docs/qa/animacion_2026-12-15/ventanas.hito.translation", "res://docs/qa/animacion_2026-12-15/ventanas.frame.translation", "res://docs/qa/animacion_2026-12-15/ventanas.segundos.translation", "res://docs/qa/animacion_2026-12-15/ventanas.cola.translation"]
+
+source_file="res://docs/qa/animacion_2026-12-15/ventanas.csv"
+dest_files=["res://docs/qa/animacion_2026-12-15/ventanas.hito.translation", "res://docs/qa/animacion_2026-12-15/ventanas.frame.translation", "res://docs/qa/animacion_2026-12-15/ventanas.segundos.translation", "res://docs/qa/animacion_2026-12-15/ventanas.cola.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

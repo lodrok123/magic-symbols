@@ -167,6 +167,14 @@ void fragment() {
 		if (cg.x < 0.0 && jp_o < 0.5) {
 			discard;
 		}
+		// 15/12 (canal de piedra de la tinaja): junto a una pared el agua no se recorta (llega plana hasta la piedra) y lo que sobra lo tapa la pared, que es más alta. En un canal
+		// de piedra el suelo de al lado queda MÁS BAJO que el agua y el sobrante asomaba por fuera del cajón: en las casillas con tope (los canales), el agua no entra en un trocito cerrado.
+		if (topes_activos > 0.5) {
+			ivec2 tr_o = ivec2(floor(v_xz / lado_trocito));
+			if (es_cerrado(tr_o) && texelFetch(topes, clamp(tr_o, ivec2(0), textureSize(topes, 0) - 1), 0).r > 0.0) {
+				discard;
+			}
+		}
 		vec2 gg = cg.yz;
 		float glen = max(length(gg), 0.0001);
 		float tt = cg.x / glen / (lado_trocito * PERFIL_ANCHO);

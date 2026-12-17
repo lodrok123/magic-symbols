@@ -142,7 +142,7 @@ def lugares():
     L.append(dict(n=5, mapa='LugarCortin', cat='lugar_cortin', titulo='El cortín', necesita='fuego+flecha', entrada='s', bocas='s e o',
         que='Un colmenar dentro de un cerco redondo de piedra con su portilla de madera abierta al sur. Fuera, junto a un tramo de valla, hoza un jabalí con barda de madera (arde). Al vencerlo aparece un cofre entre las colmenas.',
         plano=['##.......##', '#.........#', '...........', '...........', '...........', '...........', '...........', '#.........#', '##...S...##'],
-        lineas=lin + ['; pieza colmena_%d colmena %s' % (k, p(x, y)) for k, (x, y) in enumerate([(4, 3), (5, 3), (6, 3), (4, 5), (6, 5), (3, 4), (7, 4)])] + [
+        lineas=lin + ['; pieza colmena_%d colmena %s arbol=no solido=si' % (k, p(x, y)) for k, (x, y) in enumerate([(4, 3), (5, 3), (6, 3), (4, 5), (6, 5), (3, 4), (7, 4)])] + [
                 dec('portilla', 'prov_door', 4, 6, dx=0.45, dz=0.4, giro=70.0, escala=2.0, solido='si'),
                 dec('jamba_o', 'prov_rockbrick_medium_01', 4, 6, dx=0.4, escala=1.2, giro=90.0, solido='si'), dec('jamba_e', 'prov_rockbrick_medium_01', 6, 6, dx=-0.4, escala=1.2, giro=90.0, solido='si'),
                 dec('valla_a', 'prov_fence_01', 2, 6, dz=-0.45, escala=1.2, solido='si'), dec('valla_b', 'prov_fence_01', 1, 5, dz=0.4, dx=-0.1, escala=1.2),

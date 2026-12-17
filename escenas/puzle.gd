@@ -658,7 +658,7 @@ const CLAVES: Dictionary = {
 	"manantial": {"caudal": "f", "volumen": "f", "rampa": "b", "inicia": "b", "celdas": "celdas", "sin_piedra": "b", "bloque": "celdas", "terraza": "f", "pilares": "b", "espuma": "f"},
 	"tinaja": {"canal": "celdas", "vuelca": "b"},      # 15/12: `vuelca=si` = la tierra la gira; `canal=` lleva entonces UNA casilla de entrada por cada lado con cauce
 	"totem": {},
-	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "encendido": "b", "ruta": "celdas", "vel": "f", "sombra": "s:n|e|s|o", "figuras": "celdas", "molde": "celdas", "flag": "flag"},
+	"brasero": {"rele": "id", "espera": "f", "dura": "f", "luz": "f", "modelo": "s:cueva|pie|pared|juego", "por_hierba": "b", "solo_mecha": "b", "encendido": "b", "ruta": "celdas", "vel": "f", "sombra": "s:n|e|s|o", "figuras": "celdas", "molde": "celdas", "flag": "flag"},
 	# 27/10: todo el kit de la Cueva se puede poner de adorno desde el mapa (estalagmitas, pared baja, boca, llave, bloque de enlace, rocas y raíces con musgo)
 	"decorado": {"modelo": "decorado:geoda_resonante|estalagmita_resonante|estalagmita_rota|rocas_salpicadura|helechos_cueva|musgo_colgante|estalagmitas_a|estalagmitas_b|cueva_pared_baja|boca_cueva|llave_pequena|bloque_enlace|roca_musgosa|raices_musgo", "giro": "f", "escala": "f", "dx": "f", "dz": "f", "bajo": "b", "solido": "b"},      # 12/12: `bajo=si` = murete: cierra el paso a pie, los hechizos pasan por encima
 	# 27/11: sala muestrario de piezas de un pack (objetos/muestrario_piezas_3d.gd): x,y = esquina de arriba a la izquierda; `ancho` y `alto` en casillas
@@ -725,7 +725,7 @@ const CLAVES: Dictionary = {
 	"salida": {"a": "destino", "escena": "nombre", "entrada": "nombre", "modelo": "nombre", "celdas": "celdas", "modo": "s:pisar|usar", "marca": "b", "rotulo":"nombre"},
 	"entrada": {"mira": "s:n|e|s|o"},
 	"guardian": {"en": "celdas", "cada": "f", "elemento": "s:fuego|agua|hielo|tierra|rayo|viento", "cerca": "f", "roto": "b"},
-	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos|barro", "tendido_si": "expr", "dir": "s:n|e|s|o", "arde": "b", "reaviva": "f"},      # 8/12: `arde=si` = el puente en llamas (objetos/puente_arde_3d.gd)
+	"puente": {"celdas": "celdas", "estilo": "s:losas|raices|zarcillos|barro|levadizo", "tendido_si": "expr", "dir": "s:n|e|s|o", "arde": "b", "reaviva": "f", "cuerda_a": "id", "cuerda_b": "id"},
 	"limo": {"elemento": "s:fuego|agua|hielo|rayo|tierra|viento", "grande": "b", "coraza": "s:barro|brasa"},
 	"golem": {"quieto": "b"},
 	"gatopedro": {},
@@ -4058,6 +4058,7 @@ func _crear(pz: Pieza) -> void:
 				return
 			br.mult_luz = maxf(float(pz.p.get("luz", 1.0)), 0.1)
 			br.enciende_por_hierba = bool(pz.p.get("por_hierba", false))
+			br.solo_mecha = br.enciende_por_hierba and bool(pz.p.get("solo_mecha", false))      # 17/12: solo lo enciende la mecha, no una flecha de lleno
 			if pz.p.has("sombra"):
 				# 8/12 (lámina de fuego del bosque, 11 «el secreto de las sombras»): tres rocas empujables hacen de figuras (`figuras`); encendido, sus sombras
 				# caen en el muro y, cuando encajan en los huecos tallados del `molde`, sale la flecha de sombra y se pone `flag` (objetos/sombra_pista_3d.gd).
@@ -4408,6 +4409,16 @@ func _crear(pz: Pieza) -> void:
 				pa.losa_lista.connect(al_lista)
 				pa.arrancar()
 				pz.nodo = pa
+			elif String(pz.p.get("estilo", "losas")) == "levadizo":
+				if not _vano_recto(celdas_p):
+					_avisar_pieza(pz, "el puente levadizo necesita dos o más celdas consecutivas en línea recta, desde la bisagra")
+					return
+				var pl := preload("res://objetos/puente_levadizo_3d.gd").new()
+				pl.name = pz.id
+				pl.preparar(celdas_p)
+				pl.losa_lista.connect(al_lista)
+				cont.add_child(pl)
+				pz.nodo = pl
 			elif String(pz.p.get("estilo", "losas")) == "barro":
 				# 8/12 (lámina de fuego del bosque, 12 «el paso de barro»): tierra lo moldea, fuego lo cuece y entonces se pisa (objetos/puente_barro_3d.gd).
 				var pb := PuenteBarro3D.new()
@@ -4800,6 +4811,18 @@ func _encendible_en(c: Vector2i) -> Node:
 	return null
 
 
+func _vano_recto(celdas: Array) -> bool:
+	if celdas.size() < 2:
+		return false
+	var paso: Vector2i = celdas[1] - celdas[0]
+	if absi(paso.x) + absi(paso.y) != 1:
+		return false
+	for i in range(2, celdas.size()):
+		if celdas[i] - celdas[i - 1] != paso:
+			return false
+	return true
+
+
 ## Segunda pasada: enlaza lo que apunta a otra pieza. Un enlace que no se puede hacer es un aviso, no un fallo.
 func _enlazar(pz: Pieza) -> void:
 	if not is_instance_valid(pz.nodo):
@@ -4808,6 +4831,13 @@ func _enlazar(pz: Pieza) -> void:
 		"cofre":
 			(pz.nodo as CofrePuzle).arrancar()      # ya están todas las piezas: aparece_si puede mirarlas
 		"puente":
+			if String(pz.p.get("estilo", "losas")) == "levadizo" and pz.nodo.has_method("enlazar_cuerdas"):
+				var a := nodo(String(pz.p.get("cuerda_a", ""))) as Cuerda3D
+				var b := nodo(String(pz.p.get("cuerda_b", ""))) as Cuerda3D
+				if a == null or b == null or a == b:
+					_avisar_pieza(pz, "el puente levadizo necesita dos piezas cuerda distintas en cuerda_a y cuerda_b")
+				else:
+					pz.nodo.enlazar_cuerdas(a, b)
 			# 23/11: `tendido_si` (p. ej. la flag del bancal) cumplida al montar: el puente nace ya tendido, sin animación. Va aquí porque la expresión puede mirar otras piezas.
 			if pz.exprs.has("tendido_si") and cumple_expr(pz.exprs["tendido_si"]):
 				pz.nodo.call("tender_ya")

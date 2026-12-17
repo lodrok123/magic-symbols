@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://bg4kqu8dkxtdu"
+
+[deps]
+
+files=["res://docs/qa/animacion_2026-12-15/ciclos.fps.translation", "res://docs/qa/animacion_2026-12-15/ciclos.tick.translation", "res://docs/qa/animacion_2026-12-15/ciclos.fase.translation", "res://docs/qa/animacion_2026-12-15/ciclos.izq.translation", "res://docs/qa/animacion_2026-12-15/ciclos.der.translation", "res://docs/qa/animacion_2026-12-15/ciclos.izq.translation", "res://docs/qa/animacion_2026-12-15/ciclos.der.translation", "res://docs/qa/animacion_2026-12-15/ciclos.contacto.translation", "res://docs/qa/animacion_2026-12-15/ciclos.distancia.translation", "res://docs/qa/animacion_2026-12-15/ciclos.fase.translation"]
+
+source_file="res://docs/qa/animacion_2026-12-15/ciclos.csv"
+dest_files=["res://docs/qa/animacion_2026-12-15/ciclos.fps.translation", "res://docs/qa/animacion_2026-12-15/ciclos.tick.translation", "res://docs/qa/animacion_2026-12-15/ciclos.fase.translation", "res://docs/qa/animacion_2026-12-15/ciclos.izq.translation", "res://docs/qa/animacion_2026-12-15/ciclos.der.translation", "res://docs/qa/animacion_2026-12-15/ciclos.izq.translation", "res://docs/qa/animacion_2026-12-15/ciclos.der.translation", "res://docs/qa/animacion_2026-12-15/ciclos.contacto.translation", "res://docs/qa/animacion_2026-12-15/ciclos.distancia.translation", "res://docs/qa/animacion_2026-12-15/ciclos.fase.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

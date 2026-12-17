@@ -57,6 +57,10 @@ func _escenario() -> void:
 		["vuelta_correr", "correr", [[30, [true, false, false, false, true]], [36, [false, true, false, false, true]]]],
 		["arrancar_andar", "andar", [[10, [false, false, false, false, false]], [36, [true, false, false, false, false]]]],
 		["arrancar_correr", "correr", [[10, [false, false, false, false, false]], [36, [true, false, false, false, true]]]],
+		# 15/12: giro en parado (quieta, pulsa hacia atrás en diagonal: un lado y el otro, que es el clip espejado) y arranque hacia un lado.
+		["pivote_izq", "andar", [[10, [false, false, false, false, false]], [30, [false, true, true, false, false]]]],
+		["pivote_der", "andar", [[10, [false, false, false, false, false]], [30, [false, true, false, true, false]]]],
+		["arrancar_lado", "correr", [[10, [false, false, false, false, false]], [30, [false, false, false, true, true]]]],
 	]
 	print("maniobra;clips;salto_max_u;veces_la_marcha;en_fotograma;clip_en_ese_fotograma;giro_max_grados;resbalon_u;clips_que_sonaron")
 	for man in maniobras:
@@ -89,6 +93,10 @@ func _escenario() -> void:
 			print("%s;%s;%.3f;%.2f;%d;%s;%.0f;%.2f;%s" % [man[0], "con" if con else "sin", float(tot["salto"]), veces, int(tot["f"]), tot["clip"], float(tot["giro"]), float(tot["resbalon"]), " > ".join(PackedStringArray(tot["clips"]))])
 			if con and String(man[0]).begins_with("vuelta") and Jugador3D.MARCHA_VUELTA_CURVA:
 				_ok("%s: en curva, sin clip de vuelta" % man[0], not (tot["clips"] as Array).has("marcha_" + String(man[0])), " > ".join(PackedStringArray(tot["clips"])))
+				_ok("%s: sin tirón de postura (%.2f veces la marcha normal, tope %.1f)" % [man[0], veces, TIRON], veces <= TIRON, "fotograma %d, clip %s" % [int(tot["f"]), tot["clip"]])
+			elif con and (String(man[0]).begins_with("pivote") or String(man[0]) == "arrancar_lado"):
+				var esperado: String = "marcha_vuelta_parada" if String(man[0]).begins_with("pivote") else "marcha_arrancar_correr"
+				_ok("%s: suena %s" % [man[0], esperado], " ".join(PackedStringArray(tot["clips"])).contains(esperado), " > ".join(PackedStringArray(tot["clips"])))
 				_ok("%s: sin tirón de postura (%.2f veces la marcha normal, tope %.1f)" % [man[0], veces, TIRON], veces <= TIRON, "fotograma %d, clip %s" % [int(tot["f"]), tot["clip"]])
 			elif con:
 				_ok("%s: suena su clip de marcha" % man[0], (tot["clips"] as Array).has("marcha_" + String(man[0])), " > ".join(PackedStringArray(tot["clips"])))

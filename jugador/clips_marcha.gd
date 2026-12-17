@@ -121,6 +121,40 @@ static func poner_brazos(an: Animation, de: Animation, desde: float, ritmo: floa
 			an.rotation_track_insert_key(i, t, de.rotation_track_interpolate(j, fposmod((t - desde) * ritmo, de.length)))
 
 
+## ESPEJA `an` de izquierda a derecha (15/12: el giro en parado de Mixamo, Quick_180_Turn, solo gira hacia un lado): cada hueso toma la pista de su gemelo
+## (Left <-> Right; los del centro, la suya) reflejada en el plano que parte el cuerpo en dos (giro (x, y, z, w) -> (x, -y, -z, w); posición x -> -x). Vale para
+## esqueletos cuyo reposo es simétrico, como el de Mixamo. Devuelve una copia.
+static func espejar(an: Animation) -> Animation:
+	var r: Animation = an.duplicate(true) as Animation
+	var por_ruta: Dictionary = {}
+	for i in an.get_track_count():
+		por_ruta["%d|%s" % [an.track_get_type(i), String(an.track_get_path(i))]] = i
+	for i in r.get_track_count():
+		var tipo: int = r.track_get_type(i)
+		if tipo != Animation.TYPE_ROTATION_3D and tipo != Animation.TYPE_POSITION_3D:
+			continue
+		var ruta: String = String(r.track_get_path(i))
+		var gemela: String = ruta
+		if ruta.contains("Left"):
+			gemela = ruta.replace("Left", "Right")
+		elif ruta.contains("Right"):
+			gemela = ruta.replace("Right", "Left")
+		var j: int = int(por_ruta.get("%d|%s" % [tipo, gemela], -1))
+		if j < 0:
+			continue
+		while r.track_get_key_count(i) > 0:
+			r.track_remove_key(i, 0)
+		for k in an.track_get_key_count(j):
+			var t: float = an.track_get_key_time(j, k)
+			if tipo == Animation.TYPE_ROTATION_3D:
+				var q: Quaternion = an.track_get_key_value(j, k)
+				r.rotation_track_insert_key(i, t, Quaternion(q.x, -q.y, -q.z, q.w))
+			else:
+				var p: Vector3 = an.track_get_key_value(j, k)
+				r.position_track_insert_key(i, t, Vector3(-p.x, p.y, p.z))
+	return r
+
+
 ## El valor de una curva de `en_sitio` en el segundo `t` del clip (interpolado).
 static func muestra(curva: PackedFloat32Array, t: float) -> float:
 	if curva.is_empty():

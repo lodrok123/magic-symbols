@@ -33,13 +33,13 @@
 ; pieza cerca_o1 decorado 5 7 modelo=prov_rock_wall_01 dx=0.3 dz=-0.5 giro=90
 ; pieza cerca_o2 decorado 5 7 modelo=prov_rock_wall_01 dx=0.3 dz=0.5 giro=90
 ; pieza cerca_no decorado 6 5 modelo=prov_rock_wall_01 dx=-0.2 dz=0.4 giro=45
-; pieza colmena_0 colmena 7 6
-; pieza colmena_1 colmena 8 6
-; pieza colmena_2 colmena 9 6
-; pieza colmena_3 colmena 7 8
-; pieza colmena_4 colmena 9 8
-; pieza colmena_5 colmena 6 7
-; pieza colmena_6 colmena 10 7
+; pieza colmena_0 colmena 7 6 arbol=no solido=si
+; pieza colmena_1 colmena 8 6 arbol=no solido=si
+; pieza colmena_2 colmena 9 6 arbol=no solido=si
+; pieza colmena_3 colmena 7 8 arbol=no solido=si
+; pieza colmena_4 colmena 9 8 arbol=no solido=si
+; pieza colmena_5 colmena 6 7 arbol=no solido=si
+; pieza colmena_6 colmena 10 7 arbol=no solido=si
 ; pieza portilla decorado 7 9 modelo=prov_door dx=0.45 dz=0.4 giro=70 escala=2 solido=si
 ; pieza jamba_o decorado 7 9 modelo=prov_rockbrick_medium_01 dx=0.4 escala=1.2 giro=90 solido=si
 ; pieza jamba_e decorado 9 9 modelo=prov_rockbrick_medium_01 dx=-0.4 escala=1.2 giro=90 solido=si

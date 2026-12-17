@@ -606,7 +606,7 @@ const ESPEJO_PIEZAS: Dictionary = {
 	"rostro": {"_tipo": "no"},       # 10/12: el rostro de Giamonios solo vale en la pared norte (objetos/rostro_giamonios_3d.gd)
 	"vena": {"_tipo": "no"},         # 10/12: la vena y el tintero de la sala de la vena recta (objetos/vena_savia_3d.gd, tintero_savia_3d.gd): solo de oeste a este
 	"tintero": {"_tipo": "no"},
-	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada"},
+	"puente": {"celdas": "orden", "estilo": "nada", "tendido_si": "expr", "dir": "dir", "arde": "nada", "reaviva": "nada", "cuerda_a": "nada", "cuerda_b": "nada"},
 	"puerta": {"modelo": "nada", "giro": "angulo", "llave": "nada", "gasta": "nada", "abierto": "nada", "flag": "nada", "atasca": "nada"},
 	"logica": {"modo": "nada", "entradas": "expr", "minimo": "nada", "memoria": "nada", "flag": "nada", "dura": "nada", "demora": "nada"},       # 16/12: Logica3D (sin cuerpo; sus entradas se reflejan como un si=)
 	"pulsador": {"goblins": "nada", "salida": "nada", "modo": "nada", "rearme": "nada", "modelo": "nada", "peso": "nada", "pista": "nada", "pisada": "nada"},
@@ -1146,7 +1146,7 @@ static func _filas_estiradas(e: Dictionary, tw: int) -> Array:
 
 ## Los comodines con valores de ejemplo (los mismos que pondría el generador en un nivel «nivel», instancia `cat1`, con la plantilla a `tw` × `th`).
 static func _con_comodines(l: String, tw: int, th: int, cueva: bool) -> String:
-	return l.replace("$NIVEL", "nivel").replace("$ID", "cat1").replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1)).replace("$MODELO", "modelo=cueva" if cueva else "")
+	return l.replace("$NIVEL", "nivel").replace("$ID", "cat1").replace("$XC-1", str(int((tw - 1) * 0.5) - 1)).replace("$XC+1", str(int((tw - 1) * 0.5) + 1)).replace("$XC", str(int((tw - 1) * 0.5))).replace("$X1", str(tw - 1)).replace("$Y1", str(th - 1)).replace("$MODELO", "modelo=cueva" if cueva else "")
 
 
 static func _n_de_aviso(av: String) -> int:

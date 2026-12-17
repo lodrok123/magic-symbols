@@ -48,6 +48,7 @@ var _capa: StandardMaterial3D = null     ## capa translúcida (material_overlay)
 var _mat: StandardMaterial3D = null
 var _luz: OmniLight3D = null
 var _combustion: Node3D
+var _tope_anclaje: float = -1.0         ## > 0: montada como anclaje de un levadizo (como_anclaje); alto del extremo de arriba
 
 
 func preparar(p_celda: Vector2i, p_sostiene: Node = null) -> void:
@@ -256,6 +257,74 @@ func punto_activacion() -> Vector3:
 	return to_global(Vector3(0.0, ALTO * 0.5, 0.0))
 
 
+## 16/12 (Pablo, playtest del puente de Terra Fina: «¿por qué no usas el asset de cuerda aquí?», con su lámina de un levadizo): la cuerda de un puente
+## levadizo no cuelga de un poste propio, SUBE desde una anilla clavada en el suelo hacia la polea del bastidor. Sin poste ni cabo: la cuerda tensa
+## (el modelo de siempre) de pie sobre la anilla; su extremo de arriba es donde sigue el tiro (`extremo_superior`). Solo con modelos.
+const ALTO_ANCLAJE: float = 0.22
+func como_anclaje() -> void:
+	if not _modelo:
+		return
+	var poste: Node = get_node_or_null("poste")
+	if poste != null:
+		(poste as Node3D).visible = false
+	_cabo.visible = false
+	var caja: AABB = _caja_local(_cuerda)
+	if caja.size.y < 0.1:
+		caja = AABB(Vector3(0.0, -1.3, 0.0), Vector3(0.1, 1.3, 0.1))     # el modelo cuelga 1,3 desde su origen
+	_cuerda.position = Vector3(0.0, ALTO_ANCLAJE - caja.position.y, 0.0)
+	_tope_anclaje = ALTO_ANCLAJE + caja.size.y
+	_caida.position = Vector3(0.25, 0.0, 0.15)
+	var hierro := StandardMaterial3D.new()
+	hierro.albedo_color = Color(0.22, 0.21, 0.22)
+	hierro.metallic = 0.7
+	hierro.roughness = 0.45
+	var estaca := MeshInstance3D.new()
+	estaca.name = "anclaje"
+	var em := CylinderMesh.new()
+	em.top_radius = 0.07
+	em.bottom_radius = 0.1
+	em.height = 0.16
+	estaca.mesh = em
+	estaca.position = Vector3(0.0, 0.08, 0.0)
+	estaca.material_override = hierro
+	add_child(estaca)
+	var anilla := MeshInstance3D.new()
+	anilla.name = "anilla"
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.07
+	tm.outer_radius = 0.12
+	anilla.mesh = tm
+	anilla.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+	anilla.position = Vector3(0.0, ALTO_ANCLAJE - 0.02, 0.0)
+	anilla.material_override = hierro
+	add_child(anilla)
+
+
+## Caja de las mallas de `n` en el espacio de `n` (sin su propia transformación).
+static func _caja_local(n: Node3D) -> AABB:
+	var res := AABB()
+	var hay := false
+	for vi in n.find_children("*", "VisualInstance3D", true, false):
+		var t: Transform3D = n.global_transform.affine_inverse() * (vi as VisualInstance3D).global_transform if n.is_inside_tree() else Transform3D.IDENTITY
+		var a: AABB = t * (vi as VisualInstance3D).get_aabb()
+		res = a if not hay else res.merge(a)
+		hay = true
+	return res
+
+
+## Extremo del tramo inflamable, donde continúa el tiro de un puente levadizo.
+func extremo_superior() -> Vector3:
+	if _tope_anclaje > 0.0:
+		return to_global(Vector3(0.0, _tope_anclaje, 0.0))
+	if _modelo:
+		return _cuerda.global_position
+	return _cuerda.to_global(Vector3.UP * ALTO * 0.35)
+
+
+func restaurar_rota() -> void:
+	_romper(false)
+
+
 ## --- Lo que arde (el mismo trato que un seto) ---
 
 func can_burn() -> bool:
@@ -335,15 +404,16 @@ func _escarchar() -> void:
 	set_process(true)
 
 
-func _romper() -> void:
+func _romper(en_vivo: bool = true) -> void:
 	if estado == EstadoCuerda.ROTA:
 		return
 	estado = EstadoCuerda.ROTA
 	rota_ya = true
-	Sfx.play(self, "cuerda_rompe")      # 6/12 revisión SFX H07: tensión + corte, una vez al pasar a ROTA (el crepitar lo pone la presentación)
+	if en_vivo:
+		Sfx.play(self, "cuerda_rompe")
 	is_lit = false
 	_quitar_luz()
-	if _combustion != null: _combustion.consumir()
+	if en_vivo and _combustion != null: _combustion.consumir()
 	remove_from_group(Reactivo3D.GRUPO_ARDE)
 	collision_layer = 0
 	_tenir(COLOR_CENIZA if not _modelo else null, 0.0)
@@ -360,14 +430,18 @@ func _romper() -> void:
 		ceniza.montar(_caida,false)
 		ceniza.carbonizar()
 	# La cuerda cae al suelo hecha un cabo; la anilla se queda donde estaba.
-	elif is_inside_tree():
+	elif en_vivo and is_inside_tree():
 		var tw: Tween = create_tween()
 		tw.set_parallel(true)
 		tw.tween_property(_cuerda, "position", Vector3(0.28, 0.1, 0.0), 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 		tw.tween_property(_cuerda, "scale", Vector3(1.0, 0.15, 1.0), 0.35)
-	ardiendo_cambio.emit(false)
-	rota.emit()
-	_soltar()
+	else:
+		_cuerda.visible = false
+		_cabo.visible = false
+	if en_vivo:
+		ardiendo_cambio.emit(false)
+		rota.emit()
+		_soltar()
 
 
 ## Lo sostenido cae: un puente se tiende, una compuerta levantada baja y cierra.

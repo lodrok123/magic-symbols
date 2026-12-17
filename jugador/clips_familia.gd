@@ -153,8 +153,8 @@ const EXTRAS: Dictionary = {
 	"chibi_elf": [FUENTE_CLIPS_JUGADORA, FUENTE_CLIPS_CARGA],
 	"chibi_elf_v2": [FUENTE_CLIPS_JUGADORA, FUENTE_CLIPS_CARGA],
 	# 5/11: alternativas de Mixamo (ver FUENTE_MIXAMO_*). Los goblins tienen el rig de Meshy de 27 huesos (sin dedos ni Toe_End): se copian los huesos que tienen.
-	"goblin_archer_chibi": [FUENTE_MIXAMO_GOBLIN],
-	"goblin_warrior_chibi": [FUENTE_MIXAMO_GOBLIN],
+	"goblin_archer_chibi": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN],       # 16/12: + los de Kimodo (quemarse, aturdido, golpe…)
+	"goblin_warrior_chibi": [FUENTE_MIXAMO_GOBLIN, FUENTE_KIMODO_GOBLIN],
 	"marimanta": [FUENTE_MIXAMO_ANCIANA],
 	"alchemist_elf": [FUENTE_MIXAMO_NPC],
 	"elemental_bosque": [FUENTE_ELEMENTAL_SENTADO],        # 1/12: sentado y levantarse del jefe (ver FUENTE_ELEMENTAL_SENTADO)
@@ -201,6 +201,37 @@ const FUENTE_CLIPS_MARCHA: Dictionary = {
 		"mx_alt_vuelta_quieta": "Quick_180_Turn", "mx_alt_lado_i": "Left_Strafe_Walk", "mx_alt_lado_d": "Right_Strafe_Walk",
 	}}
 
+## CLIPS DE KIMODO (15/12/2026, Pablo: «para sentarse, tumbarse, asustarse, reír y llorar están correctas»): animación generada por IA (Kimodo de NVIDIA en UE 5.9,
+## modelo Kimodo-SOMA-RP con NVIDIA Open Model License) sobre el esqueleto de jugadora_intermedia y juntada en arte/animaciones/kimodo_clips.glb con
+## herramientas/mixamo_clips_a_glb.gd (funde el hueso raíz de Unreal y saca los bucles). Sin dedos (se quedan en Pj3D.MANO_RELAJADA). Ningún rol los usa todavía:
+## están para NPC y escenas. Los nombres de destino no contienen ninguna clave de Pj3D.SINONIMOS.
+##   kim_sentarse / kim_sentada   se sienta en el suelo (5 s, una vez) / sentada, bucle 2 s      kim_tumbarse / kim_tumbada   se tumba a dormir (6 s) / tumbada, bucle 2 s
+##   kim_llorar / kim_llorando    llora de pie (4 s) / bucle 2 s      kim_asustarse  susto, una vez (3 s)      kim_reir / kim_reir2  se ríe, dos versiones (4 s)
+## «referencia»: «andar» (el andar de Kimodo, de pie) fija la altura de los pies. «bucle»: clips de la fuente que se marcan en bucle (el GLB no guarda el modo).
+## 16/12/2026 (Pablo, tanda 1 de docs/KIMODO_LISTA_ANIMACIONES_2026-12-15.md: «v2 están bien. Puedes utilizarlos»): seis clips más en el mismo GLB, para la jugadora
+## y para los goblins (FUENTE_KIMODO_GOBLIN; el retarget de ClipsFamilia los lleva a su rig de Meshy). Roles en Pj3D.SINONIMOS y CLIPS_DE:
+##   kim_quemarse  se sacude el fuego a palmadas (sacudirse_fuego_v2, recortado a 1,5 s): el «mano_quemada» del escudo y el prenderse (Combate3D)
+##   kim_aturdido  tambaleo de aturdido, bucle de 2 s (aturdido_v2): goblin aturdido y la jugadora con la guardia rota
+##   kim_golpe     encaja un golpe en el pecho y se recompone en el sitio (golpe_estomago_v2): `hit` del asesino y del guerrero
+##   kim_morir     se tambalea, cae de rodillas y de bruces (morir_lado_v2): `death` del asesino
+##   kim_asustado  encogido con los brazos sobre la cabeza, bucle (idle_asustado_v2) · kim_celebra  salta con el puño arriba (celebrar_v2): sin regla que los pida todavía
+const RUTA_CLIPS_KIMODO: String = "res://arte/animaciones/kimodo_clips.glb"
+const KIMODO_TANDA1: Dictionary = {
+	"kim_quemarse": "sacudirse_fuego_v2", "kim_aturdido": "aturdido_v2_bucle", "kim_golpe": "golpe_estomago_v2", "kim_morir": "morir_lado_v2",
+	"kim_asustado": "idle_asustado_v2_bucle", "kim_celebra": "celebrar_v2"}
+const KIMODO_BUCLES: Array = ["descansar_sentada_bucle", "dormir_bucle", "llorar_bucle", "idle_asustado_v2_bucle", "aturdido_v2_bucle"]
+## El tramo de la sacudida que se usa: lo bastante corto para el aturdimiento del escudo (1,2 s) y para no dejar quieto al que arde mucho rato.
+const KIMODO_RECORTES: Dictionary = {"sacudirse_fuego_v2": [0.3, 1.8]}
+const FUENTE_CLIPS_KIMODO: Dictionary = {
+	"ruta": RUTA_CLIPS_KIMODO, "referencia": "andar", "bucle": KIMODO_BUCLES, "recortar": KIMODO_RECORTES, "clips": {
+		"kim_sentarse": "descansar_sentada", "kim_sentada": "descansar_sentada_bucle", "kim_tumbarse": "dormir", "kim_tumbada": "dormir_bucle",
+		"kim_llorar": "llorar", "kim_llorando": "llorar_bucle", "kim_asustarse": "asustarse", "kim_reir": "reir", "kim_reir2": "reir_v2",
+		"kim_quemarse": "sacudirse_fuego_v2", "kim_aturdido": "aturdido_v2_bucle", "kim_golpe": "golpe_estomago_v2", "kim_morir": "morir_lado_v2",
+		"kim_asustado": "idle_asustado_v2_bucle", "kim_celebra": "celebrar_v2",
+	}}
+const FUENTE_KIMODO_GOBLIN: Dictionary = {
+	"ruta": RUTA_CLIPS_KIMODO, "referencia": "andar", "bucle": KIMODO_BUCLES, "recortar": KIMODO_RECORTES, "clips": KIMODO_TANDA1}
+
 const FUENTES: Dictionary = {
 	"elfo_base": [
 		{"ruta": "res://arte/modelos/chibi_elf.glb", "referencia": "Idle", "clips": {}},
@@ -221,6 +252,7 @@ const FUENTES: Dictionary = {
 		{"ruta": "res://arte/modelos/chibi_elf.glb", "referencia": "Idle", "clips": {}},
 		FUENTE_CLIPS_JUGADORA, FUENTE_UNA_MANO, FUENTE_CLIPS_CARGA, FUENTE_CLIPS_MIXAMO, FUENTE_CLIPS_UAL, FUENTE_CLIPS_UAL2, FUENTE_EMPUJE_BLENDER,
 		FUENTE_CLIPS_MARCHA,         # 15/12: frenadas, medias vueltas, arranques y paso lateral (ver arriba)
+		FUENTE_CLIPS_KIMODO,         # 15/12: sentarse, tumbarse, asustarse, reír y llorar generados con Kimodo (ver arriba)
 	],
 	# Chamán goblin (28/10): el esqueleto de Marimanta (66 huesos con las MISMAS bases de hueso: tools/autorig_chaman.py) y sus 7 clips (idle, andar de anciana, hablar, tramar, correr); las reacciones
 	# (hit, death, ahogarse), del goblin guerrero como las del asesino. `trazar` y `clavar` los genera AnimacionesChaman. Con `{}` se traen todos los de Marimanta con su nombre.
@@ -277,6 +309,7 @@ const FUENTES: Dictionary = {
 			"estocada": "Double_Dagger_Stab", "estocada_zancada": "Standing_Torch_Melee_Attack_Stab",
 			"idle_cuchillo": "Knife_Idle", "asesinato": "Stealth_Assassination_2",
 		}},
+		FUENTE_KIMODO_GOBLIN,        # 16/12: golpe y muerte propios (kim_golpe, kim_morir; ver Pj3D.CLIPS_DE), quemarse y aturdido
 	],
 }
 
@@ -496,6 +529,11 @@ static func _traer_de(f: Dictionary, modelo_d: Node3D, sk_d: Skeleton3D, res: Di
 		c.plantar = (f.get("plantar", []) as Array).has(origen)
 		c.suela_objetivo = float(f.get("suela_objetivo", NAN))
 		var traducido: Animation = (c.traducir(ap_s.get_animation(origen), base) as Array)[0]
+		var tramo: Variant = (f.get("recortar", {}) as Dictionary).get(origen)
+		if tramo != null:
+			traducido = recortar(traducido, float(tramo[0]), float(tramo[1]))       # 16/12: solo un tramo del clip (KIMODO_RECORTES)
+		if (f.get("bucle", []) as Array).has(origen):
+			traducido.loop_mode = Animation.LOOP_LINEAR
 		if (f.get("centrar", []) as Array).has(origen):
 			_centrar_cadera(traducido, sk_d)
 		if (f.get("espejo", []) as Array).has(origen):
@@ -506,6 +544,34 @@ static func _traer_de(f: Dictionary, modelo_d: Node3D, sk_d: Skeleton3D, res: Di
 			quitar_dedos(traducido, String(lado_r))
 		res[destino] = traducido
 	fuente.free()
+
+
+## Copia del tramo [desde, hasta] s de `an`, empezando en 0 (para «recortar» de una fuente). Cada pista lleva claves en los dos extremos, muestreadas del original.
+static func recortar(an: Animation, desde: float, hasta: float) -> Animation:
+	var r := Animation.new()
+	hasta = minf(hasta, an.length)
+	r.length = hasta - desde
+	r.loop_mode = an.loop_mode
+	for i in an.get_track_count():
+		var tipo: int = an.track_get_type(i)
+		var t: int = r.add_track(tipo)
+		r.track_set_path(t, an.track_get_path(i))
+		r.track_set_interpolation_type(t, an.track_get_interpolation_type(i))
+		var extremos: Array = [desde, hasta]
+		for e in extremos:
+			var v: Variant
+			match tipo:
+				Animation.TYPE_POSITION_3D: v = an.position_track_interpolate(i, e)
+				Animation.TYPE_ROTATION_3D: v = an.rotation_track_interpolate(i, e)
+				Animation.TYPE_SCALE_3D: v = an.scale_track_interpolate(i, e)
+				_: v = an.value_track_interpolate(i, e) if tipo == Animation.TYPE_VALUE else null
+			if v != null:
+				r.track_insert_key(t, float(e) - desde, v)
+		for k in an.track_get_key_count(i):
+			var kt: float = an.track_get_key_time(i, k)
+			if kt > desde + 0.0001 and kt < hasta - 0.0001:
+				r.track_insert_key(t, kt - desde, an.track_get_key_value(i, k))
+	return r
 
 
 ## Quita al clip `an` el desplazamiento medio de la cadera en el plano del suelo, para que quede centrado sobre el personaje (los clips «en el sitio» de Mixamo traen la

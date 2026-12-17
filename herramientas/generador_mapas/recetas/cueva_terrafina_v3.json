@@ -1,0 +1,318 @@
+{
+	"nodos": [
+		{
+			"id": "boca",
+			"tipo": "inicio",
+			"titulo": "Boca de la cueva",
+			"a": "MonteSumicio:desde_fraga",
+			"tam": [
+				8,
+				7
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "p1",
+			"tipo": "puzle",
+			"plantilla": "tf_grieta_brasero",
+			"titulo": "El brasero al otro lado de la grieta",
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "r1",
+			"tipo": "puzle",
+			"plantilla": "piedra_premio",
+			"titulo": "La piedra del cofre",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "galeria",
+			"tipo": "libre",
+			"titulo": "Galería de los gatipedros",
+			"tam": [
+				12,
+				9
+			],
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "r2",
+			"tipo": "puzle",
+			"plantilla": "vagoneta_boton",
+			"titulo": "La vagoneta contra el muro",
+			"tema": "mina",
+			"camino": "ramal"
+		},
+		{
+			"id": "p2",
+			"tipo": "puzle",
+			"plantilla": "tf_raices_dormidas",
+			"titulo": "Raíces dormidas",
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "r3",
+			"tipo": "puzle",
+			"plantilla": "pista_dos_piedras",
+			"titulo": "La pista de las dos piedras",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "p3",
+			"tipo": "puzle",
+			"plantilla": "tf_puente_dos_cuerdas",
+			"titulo": "El puente de las dos cuerdas",
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "tinta",
+			"tipo": "puzle",
+			"plantilla": "tf_pared_tintero",
+			"titulo": "",
+			"tema": "mina",
+			"camino": "ramal"
+		},
+		{
+			"id": "cara",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_cara",
+			"titulo": "La sala del rostro",
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "r4",
+			"tipo": "puzle",
+			"plantilla": "contrafuego",
+			"titulo": "Contrafuego",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "guar",
+			"tipo": "puzle",
+			"plantilla": "tf_guardia_limos",
+			"titulo": "La guardia y los limos",
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "r5",
+			"tipo": "puzle",
+			"plantilla": "limos_entre_columnas",
+			"titulo": "Limos entre columnas",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "central",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_central",
+			"titulo": "La sala central",
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "pas_m",
+			"tipo": "pasillo",
+			"camino": "principal",
+			"tam": [
+				7,
+				7
+			]
+		},
+		{
+			"id": "minera",
+			"tipo": "puzle",
+			"plantilla": "tf_galeria_minera",
+			"titulo": "La galería minera",
+			"tema": "obra",
+			"camino": "principal"
+		},
+		{
+			"id": "r6",
+			"tipo": "puzle",
+			"plantilla": "barril_muro",
+			"titulo": "Voladura: barril contra el muro",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "haz",
+			"tipo": "lugar",
+			"plantilla": "lugar_sala_haz",
+			"titulo": "La vena recta",
+			"tema": "obra",
+			"da": "haz",
+			"camino": "principal"
+		},
+		{
+			"id": "pagina",
+			"tipo": "puzle",
+			"plantilla": "tf_cofre_pagina",
+			"titulo": "El cofre de la página",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "savia",
+			"tipo": "puzle",
+			"plantilla": "tf_cofre_savia",
+			"titulo": "El cofre de la savia",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "fila",
+			"tipo": "puzle",
+			"plantilla": "haz_fila_braseros",
+			"titulo": "La fila que se apaga",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "r7",
+			"tipo": "puzle",
+			"plantilla": "cristal_receptor",
+			"titulo": "El cristal dormido",
+			"tema": "cristales",
+			"camino": "ramal"
+		},
+		{
+			"id": "r8",
+			"tipo": "puzle",
+			"plantilla": "braseros_premio",
+			"titulo": "Tres braseros y un cofre",
+			"tema": "galeria",
+			"camino": "ramal"
+		},
+		{
+			"id": "jefe",
+			"tipo": "jefe",
+			"plantilla": "jefe_elemental",
+			"titulo": "Arena de Xigantón",
+			"tam": [
+				10,
+				10
+			],
+			"camino": "principal"
+		},
+		{
+			"id": "salida",
+			"tipo": "salida",
+			"titulo": "Salida al bosque",
+			"a": "BosqueProto01:desde_cueva",
+			"llegada": "llegada_m1",
+			"camino": "principal"
+		}
+	],
+	"uniones": [
+		{
+			"de": "boca",
+			"a": "p1"
+		},
+		{
+			"de": "boca",
+			"a": "r1"
+		},
+		{
+			"de": "p1",
+			"a": "galeria",
+			"cierre": "barrera",
+			"abre": "p1"
+		},
+		{
+			"de": "galeria",
+			"a": "r2"
+		},
+		{
+			"de": "galeria",
+			"a": "p2"
+		},
+		{
+			"de": "r2",
+			"a": "r3"
+		},
+		{
+			"de": "p2",
+			"a": "p3"
+		},
+		{
+			"de": "guar",
+			"a": "tinta"
+		},
+		{
+			"de": "p3",
+			"a": "cara"
+		},
+		{
+			"de": "r7",
+			"a": "r4"
+		},
+		{
+			"de": "cara",
+			"a": "guar"
+		},
+		{
+			"de": "r8",
+			"a": "r5"
+		},
+		{
+			"de": "guar",
+			"a": "central",
+			"cierre": "barrera",
+			"abre": "guar"
+		},
+		{
+			"de": "central",
+			"a": "pas_m"
+		},
+		{
+			"de": "pas_m",
+			"a": "minera"
+		},
+		{
+			"de": "r7",
+			"a": "r6"
+		},
+		{
+			"de": "minera",
+			"a": "haz"
+		},
+		{
+			"de": "fila",
+			"a": "pagina"
+		},
+		{
+			"de": "haz",
+			"a": "fila"
+		},
+		{
+			"de": "savia",
+			"a": "r7"
+		},
+		{
+			"de": "central",
+			"a": "jefe"
+		},
+		{
+			"de": "jefe",
+			"a": "salida"
+		},
+		{
+			"de": "r3",
+			"a": "r8"
+		},
+		{
+			"de": "fila",
+			"a": "savia"
+		}
+	],
+	"nota": "16/12/2026 (Pablo: «sí, ve montando»): prototipo de la Cueva de Terra Fina con el guion del 16/12 y la tanda docs/conceptos/terrafina_1612 (pendiente de veredicto en el laboratorio). Camino principal de ruina (tema obra), ramales de roca; tres lugares únicos (rostro, sala central, vena recta); la sala central se visita dos veces: su salida oeste lleva a la galería minera y a la vena recta, y con el Haz se abre su reja norte hacia el Xigantón."
+}

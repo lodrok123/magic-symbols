@@ -1,0 +1,16 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://biv5cw31f6n21"
+
+[deps]
+
+source_file="res://docs/pruebas/bateria_2026-12-15_giros.csv"
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

@@ -129,3 +129,4 @@ ambar	reaccion	tronco_resina	fuego	-	1	1	1	bosque	15/12 (Pablo: la resina es com
 esporas	recoger	bejin	E	-	1	1	1	todas	7/12: bejín, la seta que suelta esporas (arte/piezas/setas_amarillas)
 brote_chispa	recoger	brote_chispa	E	-	1	1	1	cueva	7/12: Lost Cave lost_glowingplant_a (fuera de git); también en el pantano
 cristal_escarcha	recoger	cristal_escarcha	E	-	1	1	1	cueva	7/12: Lost Cave lost_singlecrystal_blue_a (fuera de git)
+brazal_resguardo	cofre	cofre_legendario	abrir	-	1	1	1	cueva	16/12: cofre legendario de la sala del rostro (Cueva de Terra Fina)

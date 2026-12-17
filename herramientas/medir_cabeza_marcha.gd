@@ -46,6 +46,10 @@ func _escenario() -> void:
 		["esquina_correr", [[40, AC], [40, [false, false, false, true, true]]], 1],
 		["andar_a_correr", [[40, A], [40, AC]], 1],
 		["correr_a_andar", [[40, AC], [40, A]], 1],
+		["parada_atras_andar", [[10, N], [40, [false, true, false, false, false]]], 0],
+		["parada_atras_correr", [[10, N], [40, [false, true, false, false, true]]], 0],
+		["parada_lado_andar", [[10, N], [40, [false, false, false, true, false]]], 0],
+		["parada_lado_izq_correr", [[10, N], [40, [false, false, true, false, true]]], 0],
 		["toques_cortos", [[6, A], [8, N], [6, A], [8, N], [6, A], [20, N]], 0],
 	]
 	print("maniobra;cabeceo_min;cabeceo_max;ladeo_min;ladeo_max;giro_min;giro_max;cambio_max_grados_por_fotograma;en_fotograma;clip;clips")
@@ -74,6 +78,8 @@ func _escenario() -> void:
 					if not (r["clips"] as Array).has(_pj().animacion_actual):
 						(r["clips"] as Array).append(_pj().animacion_actual)
 					antes = a
+				if OS.get_cmdline_user_args().has("rumbo") and String(man[0]).begins_with("parada"):
+					print("R;%d;%s;%s;rumbo %.0f;v %.2f;pos %.2f %.2f;incl %.1f" % [_f, man[0], _pj().animacion_actual, rad_to_deg(_pj().rumbo()), (jugador.vel_suelo as Vector3).length(), jugador.position.x, jugador.position.z, rad_to_deg(_pj()._modelo.rotation.z)])
 				if _serie:
 					print("S;%d;%s;%s;%.1f;%.1f;%.1f;%.1f" % [_f, man[0], _pj().animacion_actual, a.x, a.y, a.z, _angulos(_tronco).x])
 				_f += 1

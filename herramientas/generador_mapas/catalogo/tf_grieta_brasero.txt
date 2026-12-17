@@ -1,0 +1,27 @@
+; catalogo tf_grieta_brasero
+; titulo El brasero al otro lado de la grieta
+; tipo salida
+; necesita fuego+flecha
+; bioma cueva
+; validacion pendiente
+; pide fuego
+; activa luces.todos
+; resuelto luces.todos
+; barrera si
+; prueba solucion A: golpe fuego br desde 3:3 | espera luces todos | max 6 | espera premio cerrado | max 3
+; prueba nada: nunca luces todos | durante 4
+;  16/12/2026 (Pablo, guion del prototipo de Terra Fina, puzle 1; tanda docs/conceptos/terrafina_1612, lámina grieta_brasero). PRIMER HECHIZO DEL JUEGO, SIN TEXTO.
+;  Dos braseros al otro lado de una grieta de una casilla (foso vacío, como cb_grieta_brasero): el de la izquierda ya ARDE (es la pista), el de
+;  la derecha está apagado. Fuego + flecha desde la orilla (la flecha llega a 2 casillas) al apagado y la puerta de la sala se abre (`barrera si`,
+;  como `braseros_puerta`). Con salidas fijas (`; bocas`) el generador no la encajaba en la receta; las paredes de los lados (16/12) impiden rodear la grieta andando.
+;  16/12 (Pablo, playtest del prototipo: «pon cofres comunes en la resolución de los puzles pequeños»): al resolverlo aparece un cofre común (`premio`).
+#####
+#T.T#
+#ccc#
+.....
+; pieza pista brasero 1 1 encendido=si luz=2.4 modelo=cueva
+; pieza br brasero 3 1 luz=2.4 modelo=cueva
+; pieza grieta cuenca 1 2 celdas=1,2+2,2+3,2
+; pieza luces contador 2 3 de=3,1 modelo=totem
+; puzle listo cuando=luces.todos hace=flag.poner($NIVEL.$ID.hecho)
+; pieza premio cofre 0 3 aparece_si=flag.$NIVEL.$ID.hecho abierto=$NIVEL.$ID.premio da=tabla:cofre_pequeno
