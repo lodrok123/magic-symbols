@@ -20,6 +20,12 @@ extends "res://laboratorios/piloto_v8/piloto_arte_v8.gd"
 ## Encendido de serie en todos los bosques desde el 16/12 (Pablo, tras probarlo en DemoNovedades).
 @export var fondo_imagenes: bool = true
 
+## 17/12/2026 · Pablo, tras probarlo en la cabaña: «con lod 0,12 no aprecio empeoramiento de la calidad y sí veo mejora en el rendimiento, vamos por ahí».
+## Árboles por distancia, modo Rápido de serie: calidad normal cerca de la cámara; lejos, LOD basto y sin sombra (ver arboles_por_distancia.gd).
+## En la cabaña bajó de 31 a 11–13 ms de GPU. `arboles_comparar` enseña el rótulo y la tecla L (Original / Equilibrado / Rápido) para compararlo.
+@export var arboles_por_distancia: bool = true
+@export var arboles_comparar: bool = false
+
 const RES_CAMPO: int = 4                ## muestras por casilla de los campos de distancia
 const TOPE_CAMPO: float = 2.0            ## casillas: más lejos de esto, el campo vale el tope
 const FUERA := Vector2(-1000.0, -1000.0)
@@ -50,6 +56,11 @@ func _ready() -> void:
 		_hud_cp.visible = false
 	if _rotulo_v4 != null:
 		_rotulo_v4.visible = false
+	if arboles_por_distancia:
+		var arboles: Node = preload("res://laboratorios/piloto_gen/arboles_por_distancia.gd").new()
+		arboles.name = "ArbolesPorDistancia"
+		arboles.comparar = arboles_comparar
+		add_child(arboles)
 	print("GEN: mapa %d × %d, %d huellas de puzle, %d casillas sin vestir, %d corros, %d manchas de flores, %d rocas" % [_g_lado, _g_lado, _g_huellas.size(),
 		_g_no_vestir.size(), GRUPOS.size(), FLORES.size(), ROQUEDOS.size()])
 
