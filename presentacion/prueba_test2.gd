@@ -1261,6 +1261,8 @@ var _camara_dof: CameraAttributesPractical = null
 ## 16/12: acabado visual V1–V10 del laboratorio de Bosque 01 (presentacion/acabado_bosque/), DE SERIE en los mapas de estilo «bosque»
 ## (no en cueva ni ruinas). Con el diorama (V10) encendido, sustituye al tilt-shift y a la viñeta. false = el bosque de antes.
 @export var acabado_bosque: bool = true
+## 17/12: estilo pintado de serie en los bosques con acabado (laboratorios/bosque_01_pintado.gd). False = como antes.
+@export var estilo_pintado: bool = true
 var _acabado_bosque = null      # presentacion/acabado_bosque/acabado_bosque_3d.gd
 ## Sonda de reflejos de la sala (el agua y el hielo reflejan lo que hay alrededor). V1 (21/10): ENCENDIDA de serie (`Posproceso3D.SONDA_DEFECTO`); Inicio la quita / la vuelve a hornear.
 @export var sonda_reflejos: bool = Posproceso3D.SONDA_DEFECTO
@@ -1787,6 +1789,14 @@ func _ready() -> void:
 		_acabado_bosque = preload("res://presentacion/acabado_bosque/acabado_bosque_3d.gd").new()
 		_acabado_bosque.name = "AcabadoBosque3D"
 		add_child(_acabado_bosque)
+		# 17/12 (Pablo: «implementar el estilo pintado a los niveles bosque»): la pintura de Bosque01Pintado (P5 + filtro) de serie. Necesita el
+		# acabado de bosque. No va en los pilotos (llevan su propio suelo y su pintura de prueba) ni si la escena ya trae su nodo «Pintura» (el lab).
+		# MS_ESTILO_PINTADO=0 o estilo_pintado = false lo dejan como antes.
+		if estilo_pintado and get("_v4") == null and get_node_or_null("Pintura") == null and OS.get_environment("MS_ESTILO_PINTADO") != "0":
+			var pintura: Node = preload("res://laboratorios/bosque_01_pintado.gd").new()
+			pintura.name = "Pintura"
+			pintura.comparar = false
+			add_child(pintura)
 	# 17/12 (Pablo: «que de base los niveles de bosque se implementen así»): árboles por distancia en modo Rápido. Cerca de la cámara, calidad
 	# normal; lejos, LOD basto y sin sombra. Ver laboratorios/piloto_gen/arboles_por_distancia.gd. ARBOLES_DISTANCIA=0 lo deja como antes (para medir).
 	if arboles_por_distancia and estilo == "bosque" and paredes_cueva == "" and not ruinas_completas and not ruinas_interior \
@@ -4808,6 +4818,8 @@ const BLOQUE_LOTE: float = S * 7.0
 ## Se conserva el punto de apoyo y se aplica también al lote de sombras.
 func _transformar_vista(id: String, mm: MultiMesh, indice: int, colocacion: Transform3D, local: Transform3D) -> void:
 	var original: Transform3D = colocacion * local
+	if indice == 0:
+		mm.set_meta("modelo_bosque", id)   # 17/12: la pintura del bosque reconoce cada lote por su modelo (Godot renombra los nodos repetidos)
 	var arcos: Array = _lotes.get("arco_ruina", [])
 	if _contacto_tex == null or not VERDES_COPA.has(id) or arcos.is_empty():
 		mm.set_instance_transform(indice, original)

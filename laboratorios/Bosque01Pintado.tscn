@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://escenas/PruebaBosque01.tscn" id="1"]
+[ext_resource type="Script" path="res://laboratorios/bosque_01_pintado.gd" id="2"]
+[ext_resource type="Script" path="res://laboratorios/bosque_01_lotes.gd" id="3"]
+
+[node name="PruebaBosque01" instance=ExtResource("1")]
+script = ExtResource("3")
+
+[node name="Pintura" type="Node" parent="."]
+script = ExtResource("2")
