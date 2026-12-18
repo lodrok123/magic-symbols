@@ -39,4 +39,4 @@ En los niveles de la ruta no responden las teclas de prueba (MS-75): ni la palet
 ## Comprobar y exportar
 
 - `herramientas/prueba_ruta_demo.gd` recorre la ruta viajando de verdad, mira los hechizos de cada nivel y el final.
-- `tools\exportar_demo.cmd` exporta para Windows con el preset «Windows (demo)» de `export_presets.cfg`. Hacen falta las plantillas de exportación de Godot 4.7.2. `export_presets.cfg` está en `.gitignore`.
+- `tools\preparar_demo.cmd` comprueba, exporta para Windows con el preset «Windows (demo)» de `export_presets.cfg` (en git desde el 18/12), abre cada nivel de la ruta en la build y deja un informe. Proceso entero: `docs/PROCESO_DEMO.md`.
